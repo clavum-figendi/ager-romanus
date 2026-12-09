@@ -1,0 +1,82 @@
+# Ager Romanus · 1.54.0
+
+**Govern a town of the Roman Republic. Feed it, build it, keep your office.**
+
+Ager Romanus is a historical city-builder that runs in a browser. You are one of a town's two elected magistrates. You commission the public works (streets, wells, granaries, temples, walls) and the households decide the rest for themselves: where to build, what to sow, whom to vote for. Harvests fail, Rome calls for soldiers and grain, rivals court the voters, and the town votes again every year.
+
+- **Fourteen towns** from Alba Fucens in 303 BCE to Corinth in 44 BCE, each on its own ground with its own history, neighbours and leading families, and a colony on land drawn from a seed.
+- **Seven short lessons** on the title screen, each teaching one part of the game with only the tools it needs.
+- **Three scales:** the town, its countryside of estates and hamlets, and the region with its roads, rivers and sea routes.
+- **Sources on request.** A Compendium quotes Cato, Varro and Polybius; a Sources switch in Settings shows where names, dates and rules come from.
+
+## Play
+
+Open **`Ager Romanus.html`** in a current Chrome, Edge, Firefox or Safari. It is one file with everything inside: no installation, no account, and no network requests in single-player.
+
+To put it online, upload the contents of **`Ager-Romanus-web.zip`** to any static host or games portal: the game is its `index.html`, beside the credits and licence texts. The page is about 27 MB (17 MB compressed in transit).
+
+1. Start with **lesson 1** on the title screen, or pick a town on the map and press **Take office**.
+2. Time starts paused. Hover anything for its name; click a parcel to inspect it.
+3. Open a category in the bar at the foot of the screen, choose a work and click public land. Press the sundial (or Space) to let the builders work.
+4. The top bar shows coins, grain, people, timber, stone and how many households can eat. Click a figure to see where it comes from.
+5. The rail on the left opens the registers: goals, overview, households, council, trade, records.
+6. The three medallions at the top switch between town, countryside and region.
+
+### Keys
+
+| Key | Action |
+|---|---|
+| Space · 1–5 | Pause · speed |
+| B · V · P | Works bar · map lenses · photo mode |
+| G · A · H · C · J · L | Goals · almanac · households · council · chronicle · Compendium |
+| R · M | Region · trade and neighbours |
+| X | The next thing that needs you |
+| Drag · wheel · right-drag | Pan · zoom · turn (also arrows, + and −, Q and E) |
+| Home · Escape · ? | Reset the camera · close or cancel · all keys (they can be rebound) |
+
+### Saves
+
+The game saves in the browser every 30 seconds and when you leave the page. Browser storage can be cleared, so use **Settings → Download** for a copy you keep. A `.rsave` file holds the whole campaign; **Load** reads it back on any machine.
+
+## What is in it
+
+- **A living town.** Births and deaths month by month, settlers who come when there is room and bread, households with their own stores, debts and votes.
+- **The farmer's year.** Emmer, barley, beans, vines and olives each in their season; estates, tenants and rents; flocks, fishing and a household kitchen that threshes, mills and bakes.
+- **Public life.** Two magistrates and a yearly vote, a council of leading houses with their land, clients and priesthoods, petitions to answer, a patron at Rome, a festal calendar to keep.
+- **Rome and the world.** The dilectus and the tributum, grain for the legions, wars and pestilences from the annals on their dates, neighbours and border peoples, trade by road, river and sea.
+- **Options.** Latin names for works, goods and dates; history on its documented dates, slightly shifted, or left out; three difficulties; exact figures or estimates and late news.
+
+## Extras
+
+- **Content packs and lenses.** Settings → Tabularium installs `.rmod` content packs and `.rpanel` read-only lenses, and opens a map editor. See [docs/CONTENT-PACKS.md](docs/CONTENT-PACKS.md) and [docs/EXTENSIONS.md](docs/EXTENSIONS.md).
+- **Multiplayer on a trusted network.** `Ager-Romanus-server.zip` holds a small Node server for several towns sharing one region. It has no accounts and no encryption: do not expose it to the public Internet. See [docs/NETWORK.md](docs/NETWORK.md).
+- **A second core in Rust.** The simulation exists twice, in JavaScript and in Rust (compiled to WebAssembly and to a native binary), and the two must agree hash for hash. Settings → Tabularium → Rust core switches the browser to it.
+
+## Build and verify
+
+Node 22 or later builds the game; Python 3 packages it; Rust is needed only to rebuild the second core.
+
+```sh
+npm ci --no-audit --no-fund
+npm run validate
+npm test
+npm run build                 # dist/Ager Romanus.html
+npx playwright install chromium
+npm run test:browser:all
+npm run build:rust && npm run conformance:rust
+python3 tools/package.py      # source, server and web archives in dist/
+```
+
+`node tools/build-credits.mjs` rewrites `CREDITS.md` from the list the game shows. After a deliberate change to the simulation, `node tools/export-rust-data.mjs` carries the data tables to the Rust core and `node tools/update-fixtures.mjs` rewrites the state hashes the tests pin. `docs/` holds the guides for content packs, lenses and the server, and the licence texts.
+
+## Credits and licences
+
+The program, its text and its original art are under the [MIT licence](LICENSE). Illustrations made for the game are AI generated. Some material keeps its own licence:
+
+- **0 A.D. art, music and sound** by Wildfire Games and contributors: [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+- **Map data:** Itiner-e roads (CC BY 4.0), Pleiades places (CC BY 3.0), OpenStreetMap river geometry (ODbL 1.0), Copernicus, USGS and NOAA relief, Natural Earth coastlines.
+- **Ancient texts** in public-domain translations; **three.js** and **fflate** under MIT.
+
+The full list, with what was changed, is in [CREDITS.md](CREDITS.md) and on the game's Credits screen (title screen and Settings). Licence texts are in `docs/licenses/`; every asset is recorded in `ASSET-MANIFEST.json`.
+
+What changed in each release is in [CHANGELOG.md](CHANGELOG.md).
