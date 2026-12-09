@@ -1,0 +1,13 @@
+[package]
+name = "ager-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Linux command-line host for the Ager Romanus Rust core"
+
+[[bin]]
+name = "ager"
+path = "src/main.rs"
+
+[dependencies]
+ager-core = { path = "../ager-core" }

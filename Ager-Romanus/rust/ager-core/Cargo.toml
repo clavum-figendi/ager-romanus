@@ -1,0 +1,10 @@
+[package]
+name = "ager-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Deterministic Ager Romanus simulation core (Rust port of src/sim.js)"
+
+[dependencies]
+# fdlibm-derived `sin`, as in V8's Math.sin: map generation must not depend on the host's libm.
+libm = "0.2"

@@ -1,0 +1,304 @@
+{
+  "revision": "coverage-v1",
+  "geography": "Inland Sicily; schematic Agyrium district, NOT surveyed ancient parcels",
+  "chronology": {
+    "startYearBCE": 73,
+    "endYearBCE": 63,
+    "eventIds": [],
+    "absence": "The dated events of this campaign are news that reaches the town from the province and from Rome: Verres and Apronius, the pirates, the civil wars. The grain target, the elections and the recurring pressures are gameplay and follow no dated fiscal record."
+  },
+  "relations": [
+    {
+      "neighbor": 0,
+      "name": "Herbita",
+      "trust": 55,
+      "history": "sicily-cult"
+    },
+    {
+      "neighbor": 1,
+      "name": "Henna",
+      "trust": 55,
+      "history": "sicily-cult"
+    },
+    {
+      "neighbor": 2,
+      "name": "Catina",
+      "trust": 55,
+      "history": "sicily-cult"
+    },
+    {
+      "neighbor": 3,
+      "name": "Syracuse",
+      "trust": 55,
+      "history": "sicily-cult"
+    }
+  ],
+  "policy": {
+    "annualGrain": 200,
+    "destination": "n3",
+    "history": "sicily-tithe"
+  },
+  "requiredMarkets": [
+    {
+      "to": "n3",
+      "quantity": 200,
+      "reason": "Annual grain mandate to the Syracuse depot",
+      "from": "city"
+    },
+    {
+      "from": "n0",
+      "to": "city",
+      "quantity": 1,
+      "reason": "Initial regional grain market access"
+    },
+    {
+      "from": "n1",
+      "to": "city",
+      "quantity": 1,
+      "reason": "Initial regional grain market access"
+    },
+    {
+      "from": "n2",
+      "to": "city",
+      "quantity": 1,
+      "reason": "Initial regional grain market access"
+    },
+    {
+      "from": "n3",
+      "to": "city",
+      "quantity": 1,
+      "reason": "Initial regional grain market access"
+    }
+  ],
+  "coverage": [
+    {
+      "id": "agriculture",
+      "targets": [
+        {
+          "table": "buildings",
+          "id": "farm",
+          "origin": "base"
+        },
+        {
+          "table": "crops",
+          "id": "grain",
+          "origin": "base"
+        },
+        {
+          "table": "crops",
+          "id": "barley",
+          "origin": "base"
+        }
+      ],
+      "history": [
+        "agriculture"
+      ],
+      "classification": "abstraction",
+      "bias": "Agronomic elite prescriptions are comparative evidence, not a survey of Agyrium.",
+      "abstraction": "Seed, labor, soil, weather, cattle and crop yields use authored coefficients.",
+      "gap": "No measured Agyrium production series or local sowing chronology."
+    },
+    {
+      "id": "transport",
+      "targets": [
+        {
+          "table": "buildings",
+          "id": "road",
+          "origin": "base"
+        },
+        {
+          "table": "buildings",
+          "id": "landing",
+          "origin": "base"
+        }
+      ],
+      "history": [
+        "road",
+        "landing",
+        "neighbors",
+        "sicily-cult"
+      ],
+      "classification": "inferred",
+      "bias": "Roman and elite agronomic perspectives do not establish surveyed Sicilian routes.",
+      "abstraction": "Directed cargo, finite capacity, freight, closure and arrival use schematic roads and distances.",
+      "gap": "No archaeological route calibration or period-specific transport chronology."
+    },
+    {
+      "id": "storage",
+      "targets": [
+        {
+          "table": "buildings",
+          "id": "granary",
+          "origin": "base"
+        }
+      ],
+      "history": [
+        "granary"
+      ],
+      "classification": "abstraction",
+      "bias": "Owner-oriented storage advice is not evidence of this public grain system.",
+      "abstraction": "Separate public/private stocks and spoilage are model rules.",
+      "gap": "No Agyrium granary inventory."
+    },
+    {
+      "id": "exchange",
+      "targets": [
+        {
+          "table": "buildings",
+          "id": "market",
+          "origin": "base"
+        }
+      ],
+      "history": [
+        "market"
+      ],
+      "classification": "abstraction",
+      "bias": "Agronomic accounts privilege owners, not household purchasing power.",
+      "abstraction": "Wealth, debt, food access and price solver are analytical rules.",
+      "gap": "No local price series or quantified household accounts."
+    },
+    {
+      "id": "cult",
+      "targets": [
+        {
+          "table": "buildings",
+          "id": "temple",
+          "origin": "base"
+        }
+      ],
+      "history": [
+        "temple",
+        "sicily-cult"
+      ],
+      "classification": "inferred",
+      "bias": "Cicero is a partisan prosecutor; Henna testimony is not an Agyrium cult calendar.",
+      "abstraction": "Paid food, visitors and lost work are finite model flows; cult officers are composites.",
+      "gap": "No attested Agyrium sanctuary or festival date."
+    },
+    {
+      "id": "resources",
+      "targets": [
+        {
+          "table": "buildings",
+          "id": "quarry",
+          "origin": "base"
+        },
+        {
+          "table": "buildings",
+          "id": "forester",
+          "origin": "base"
+        },
+        {
+          "table": "buildings",
+          "id": "mine",
+          "origin": "base"
+        },
+        {
+          "table": "buildings",
+          "id": "smithy",
+          "origin": "base"
+        }
+      ],
+      "history": [
+        "resources"
+      ],
+      "classification": "abstraction",
+      "bias": "Elite revenue accounts are not extraction accounts for this locality.",
+      "abstraction": "Finite deposits, timber regeneration and recipes compress ownership and processing.",
+      "gap": "No calibrated local ore, fuel or woodland quantities."
+    },
+    {
+      "id": "herds",
+      "targets": [
+        {
+          "table": "buildings",
+          "id": "pasture",
+          "origin": "base"
+        }
+      ],
+      "history": [
+        "pasture"
+      ],
+      "classification": "abstraction",
+      "bias": "Agronomic owner prescriptions do not reconstruct local herds.",
+      "abstraction": "Cattle traction, wool, meat, disease and grazing use aggregate stocks.",
+      "gap": "No Agyrium herd census or measured ecological parameters."
+    },
+    {
+      "id": "health",
+      "targets": [
+        {
+          "table": "buildings",
+          "id": "well",
+          "origin": "base"
+        },
+        {
+          "table": "buildings",
+          "id": "clinic",
+          "origin": "base"
+        },
+        {
+          "table": "buildings",
+          "id": "firewatch",
+          "origin": "base"
+        }
+      ],
+      "history": [
+        "well",
+        "health"
+      ],
+      "classification": "abstraction",
+      "bias": "Later water and siting advice is not proof of a municipal clinic or watch.",
+      "abstraction": "Nutrition, hazard damage, building protection and recovery use authored rules.",
+      "gap": "No local disease series or attested clinic institution."
+    },
+    {
+      "id": "property",
+      "targets": [
+        {
+          "table": "buildings",
+          "id": "housing",
+          "origin": "base"
+        },
+        {
+          "table": "buildings",
+          "id": "forum",
+          "origin": "base"
+        }
+      ],
+      "history": [
+        "property",
+        "people",
+        "sicily-rights"
+      ],
+      "classification": "abstraction",
+      "bias": "Elite property writing and prosecution rhetoric do not give a civic charter.",
+      "abstraction": "Consensual acquisitions, leases, household debt, elections and tenure are simplified; no coercive levy or tithe editing.",
+      "gap": "No Agyrium charter, election schedule or reconstructed households."
+    },
+    {
+      "id": "provincial-government",
+      "targets": [
+        {
+          "table": "offices",
+          "id": "sicilian-delegate",
+          "origin": "sicily-community"
+        },
+        {
+          "table": "scenarios",
+          "id": "sicily-agyrium",
+          "origin": "sicily-community"
+        }
+      ],
+      "history": [
+        "sicily-tithe",
+        "sicily-rights",
+        "sicily-cult"
+      ],
+      "classification": "disputed",
+      "bias": "Cicero In Verrem II.3.12–15 and 67–74 is partisan prosecution rhetoric; second-action speeches were published, not delivered. Pointers are editorial leads, not newly collated passages.",
+      "abstraction": "Initial regional trust 55 is invented. The grain delegation, 200-unit annual mandate to the Syracuse depot, generic fiscal share and 360-day calendar are game rules, not attested quantities or chronology.",
+      "gap": "No 73 BCE period-specific fiscal events are implemented. Annual elections, transport pressure and the mandate are generic mechanics, not dated Verres episodes."
+    }
+  ]
+}

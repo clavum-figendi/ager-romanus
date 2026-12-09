@@ -1,0 +1,20 @@
+{
+  "note": "Captured before Phase 2 calendar/evidence edits; seed 77, chronology, 360 days.",
+  "rows": [
+    {
+      "label": "classic",
+      "initial": "48d57cf91f78ec61",
+      "day360": "53cd97d124f3ba8d"
+    },
+    {
+      "label": "living",
+      "initial": "17026cdd62d67abb",
+      "day360": "6b6d1bef0a60c02f"
+    },
+    {
+      "label": "living-immersive",
+      "initial": "c33a1d0a54a7b700",
+      "day360": "b4c35b71d45e8605"
+    }
+  ]
+}

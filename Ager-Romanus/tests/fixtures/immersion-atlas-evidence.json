@@ -1,0 +1,5190 @@
+[
+ {
+  "id": "ostia",
+  "pleiadesId": "422995",
+  "name": "Ostia",
+  "description": "The port city of ancient Rome located at the mouth of the river Tiber.",
+  "nameRecord": {
+   "nameType": "geographic",
+   "transcriptionAccuracy": "accurate",
+   "associationCertainty": "certain",
+   "romanized": "Ostia",
+   "attestations": [
+    {
+     "timePeriod": "archaic",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/archaic",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "classical",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/classical",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "hellenistic-republican",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/hellenistic-republican",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "roman",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/roman",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "late-antique",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/late-antique",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    }
+   ],
+   "references": [],
+   "id": "ostia",
+   "end": 640,
+   "contributors": [
+    {
+     "username": null,
+     "name": "R. Talbert"
+    },
+    {
+     "username": null,
+     "name": "T. Elliott"
+    },
+    {
+     "username": "sgillies",
+     "homepage": null,
+     "name": "Sean Gillies",
+     "uri": "https://pleiades.stoa.org/author/sgillies"
+    }
+   ],
+   "provenance": "Barrington Atlas: BAtlas 43 B2 Ostia",
+   "associationCertaintyURI": "https://pleiades.stoa.org/vocabularies/association-certainty/certain",
+   "start": -750,
+   "details": "",
+   "review_state": "published",
+   "description": "",
+   "transcriptionCompleteness": "complete",
+   "language": "",
+   "created": "2010-11-10T22:33:08Z",
+   "uri": "https://pleiades.stoa.org/places/422995/ostia",
+   "creators": [
+    {
+     "username": null,
+     "name": "L. Quilici"
+    },
+    {
+     "username": null,
+     "name": "S. Quilici Gigli"
+    }
+   ],
+   "attested": "",
+   "@type": "Name",
+   "history": [
+    {
+     "comment": "Global migration and reindexing of citations and provenance, February 2012",
+     "modifiedBy": "admin",
+     "modified": "2012-02-15T04:56:25Z"
+    },
+    {
+     "action": "Publish externally",
+     "modifiedBy": "thomase",
+     "modified": "2010-11-11T05:13:00Z"
+    },
+    {
+     "action": "Submit for review",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-10T22:39:11Z"
+    },
+    {
+     "action": "Create",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-10T22:33:08Z"
+    }
+   ]
+  },
+  "coordinate": [
+   12.289357418323796,
+   41.753575752221614
+  ],
+  "cache": "immersion-place-422995.json",
+  "sha256": "d597af3c7e00a0254a0d28a3d101a2e400b54f53ebbbc3f7ee68e91a51919ce5"
+ },
+ {
+  "id": "roma",
+  "pleiadesId": "423025",
+  "name": "Roma",
+  "description": "The capital of the Roman Republic and Empire.",
+  "nameRecord": {
+   "nameType": "geographic",
+   "transcriptionAccuracy": "accurate",
+   "associationCertainty": "certain",
+   "romanized": "Roma, Rōma",
+   "attestations": [
+    {
+     "timePeriod": "archaic",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/archaic",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "classical",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/classical",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "hellenistic-republican",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/hellenistic-republican",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "roman",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/roman",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "late-antique",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/late-antique",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    }
+   ],
+   "references": [
+    {
+     "alternateURI": "",
+     "accessURI": "https://en.wikipedia.org/wiki/Rome",
+     "citationDetail": "Rome",
+     "citationTypeURI": "http://purl.org/spar/cito/citesAsEvidence",
+     "shortTitle": "Wikipedia (English)",
+     "bibliographicURI": "https://www.zotero.org/groups/2533/items/CI6F6W7W",
+     "formattedCitation": "Wikipedia: the free encyclopedia that anyone can edit (2001-), Rome.",
+     "otherIdentifier": " ",
+     "type": "citesAsEvidence"
+    }
+   ],
+   "id": "roma",
+   "end": 640,
+   "contributors": [
+    {
+     "username": null,
+     "name": "R. Talbert"
+    },
+    {
+     "username": "sgillies",
+     "homepage": null,
+     "name": "Sean Gillies",
+     "uri": "https://pleiades.stoa.org/author/sgillies"
+    },
+    {
+     "username": "thomase",
+     "homepage": null,
+     "name": "Tom Elliott",
+     "uri": "https://pleiades.stoa.org/author/thomase"
+    },
+    {
+     "username": "jbecker",
+     "homepage": null,
+     "name": "Jeffrey Becker",
+     "uri": "https://pleiades.stoa.org/author/jbecker"
+    }
+   ],
+   "provenance": "Barrington Atlas: BAtlas 43 B2 Roma",
+   "associationCertaintyURI": "https://pleiades.stoa.org/vocabularies/association-certainty/certain",
+   "start": -750,
+   "details": "",
+   "review_state": "published",
+   "description": "",
+   "transcriptionCompleteness": "complete",
+   "language": "la",
+   "created": "2010-11-10T22:33:36Z",
+   "uri": "https://pleiades.stoa.org/places/423025/roma",
+   "creators": [
+    {
+     "username": null,
+     "name": "L. Quilici"
+    },
+    {
+     "username": null,
+     "name": "S. Quilici Gigli"
+    }
+   ],
+   "attested": "Roma",
+   "@type": "Name",
+   "history": [
+    {
+     "comment": "moved romanization from attested field to romanized field",
+     "modifiedBy": "thomase",
+     "modified": "2018-01-12T20:33:11Z"
+    },
+    {
+     "comment": "added reference",
+     "modifiedBy": "jbecker",
+     "modified": "2014-02-16T15:09:17Z"
+    },
+    {
+     "comment": "Global migration and reindexing of citations and provenance, February 2012",
+     "modifiedBy": "admin",
+     "modified": "2012-02-15T04:56:44Z"
+    },
+    {
+     "action": "Publish externally",
+     "modifiedBy": "sgillies",
+     "modified": "2011-06-17T04:56:03Z"
+    },
+    {
+     "action": "Submit for review",
+     "modifiedBy": "sgillies",
+     "modified": "2011-06-17T04:55:38Z"
+    },
+    {
+     "action": "Create",
+     "modifiedBy": "sebs",
+     "modified": "2011-01-24T17:57:27Z"
+    },
+    {
+     "action": "Publish externally",
+     "modifiedBy": "thomase",
+     "modified": "2010-11-11T05:13:04Z"
+    },
+    {
+     "action": "Submit for review",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-10T22:39:18Z"
+    },
+    {
+     "action": "Create",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-10T22:33:36Z"
+    }
+   ]
+  },
+  "coordinate": [
+   12.491258174554883,
+   41.8899769864849
+  ],
+  "cache": "immersion-place-423025.json",
+  "sha256": "9144be351f58145be411ffc464fdb80076fb009cc11c33b46f935090b43e96a8"
+ },
+ {
+  "id": "ficulea",
+  "pleiadesId": "422922",
+  "name": "Ficulea",
+  "description": "Ficulea was an ancient city of Latium situated between Rome and Nomentum.",
+  "nameRecord": {
+   "nameType": "geographic",
+   "transcriptionAccuracy": "accurate",
+   "associationCertainty": "certain",
+   "romanized": "Ficulea",
+   "attestations": [
+    {
+     "timePeriod": "archaic",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/archaic",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "classical",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/classical",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "hellenistic-republican",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/hellenistic-republican",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "roman",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/roman",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "late-antique",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/late-antique",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    }
+   ],
+   "references": [
+    {
+     "alternateURI": "",
+     "accessURI": "http://latin.packhum.org/loc/914/1/38/850-857",
+     "citationDetail": "",
+     "citationTypeURI": "http://purl.org/spar/cito/citesAsEvidence",
+     "shortTitle": "",
+     "bibliographicURI": "",
+     "formattedCitation": "Liv. 1.38.4.4",
+     "otherIdentifier": " ",
+     "type": "citesAsEvidence"
+    }
+   ],
+   "id": "ficulea",
+   "end": 640,
+   "contributors": [
+    {
+     "username": null,
+     "name": "R. Talbert"
+    },
+    {
+     "username": "sgillies",
+     "homepage": null,
+     "name": "Sean Gillies",
+     "uri": "https://pleiades.stoa.org/author/sgillies"
+    },
+    {
+     "username": "thomase",
+     "homepage": null,
+     "name": "Tom Elliott",
+     "uri": "https://pleiades.stoa.org/author/thomase"
+    },
+    {
+     "username": "jbecker",
+     "homepage": null,
+     "name": "Jeffrey Becker",
+     "uri": "https://pleiades.stoa.org/author/jbecker"
+    }
+   ],
+   "provenance": "Barrington Atlas: BAtlas 43 C2 Ficulea",
+   "associationCertaintyURI": "https://pleiades.stoa.org/vocabularies/association-certainty/certain",
+   "start": -750,
+   "details": "",
+   "review_state": "published",
+   "description": "",
+   "transcriptionCompleteness": "complete",
+   "language": "la",
+   "created": "2010-11-10T22:32:00Z",
+   "uri": "https://pleiades.stoa.org/places/422922/ficulea",
+   "creators": [
+    {
+     "username": null,
+     "name": "L. Quilici"
+    },
+    {
+     "username": null,
+     "name": "S. Quilici Gigli"
+    }
+   ],
+   "attested": "",
+   "@type": "Name",
+   "history": [
+    {
+     "comment": "added reference",
+     "modifiedBy": "jbecker",
+     "modified": "2014-06-15T15:56:19Z"
+    },
+    {
+     "comment": "Global migration and reindexing of citations and provenance, February 2012",
+     "modifiedBy": "admin",
+     "modified": "2012-02-15T04:55:36Z"
+    },
+    {
+     "action": "Publish externally",
+     "modifiedBy": "thomase",
+     "modified": "2010-11-11T05:12:49Z"
+    },
+    {
+     "action": "Submit for review",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-10T22:38:53Z"
+    },
+    {
+     "action": "Create",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-10T22:32:00Z"
+    }
+   ]
+  },
+  "coordinate": [
+   12.619129,
+   41.996708
+  ],
+  "cache": "immersion-place-422922.json",
+  "sha256": "5342a37728a2b6015b6064d74e9f5889db665a8bab3a1fec9e51c2741b6510b9"
+ },
+ {
+  "id": "nomentum",
+  "pleiadesId": "422986",
+  "name": "Nomentum",
+  "description": "The Latin town of Nomentum and Rome were linked by means of the Via Nomentana. In Livy's history the town, a member of the Latin League, is captured by Lucius Tarquinius Priscus. Nomentum was one of a number of towns captured by Tarquinius. The Romans granted the town civitas sine suffragio after 338 B.C.",
+  "nameRecord": {
+   "nameType": "geographic",
+   "transcriptionAccuracy": "accurate",
+   "associationCertainty": "certain",
+   "romanized": "Nomentum",
+   "attestations": [
+    {
+     "timePeriod": "archaic",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/archaic",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "classical",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/classical",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "hellenistic-republican",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/hellenistic-republican",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "roman",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/roman",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "late-antique",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/late-antique",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    }
+   ],
+   "references": [
+    {
+     "alternateURI": "",
+     "accessURI": "http://latin.packhum.org/loc/914/1/38/909-917",
+     "citationDetail": "1.38.4.5",
+     "citationTypeURI": "http://purl.org/spar/cito/citesAsEvidence",
+     "shortTitle": "Liv. (OCT: PHI)",
+     "bibliographicURI": "https://www.zotero.org/groups/pleiades/items/MCDKGDL9",
+     "formattedCitation": "<div class=\"csl-entry\">Titus Livius. <i>Titi Livi Ab Urbe Condita</i>. 5 vols. Clarendon: Oxford U.P, 1908. https://latin.packhum.org/loc/914/1/0#0.</div>",
+     "otherIdentifier": " ",
+     "type": "citesAsEvidence"
+    }
+   ],
+   "id": "nomentum",
+   "end": 640,
+   "contributors": [
+    {
+     "username": null,
+     "name": "R. Talbert"
+    },
+    {
+     "username": "sgillies",
+     "homepage": null,
+     "name": "Sean Gillies",
+     "uri": "https://pleiades.stoa.org/author/sgillies"
+    },
+    {
+     "username": "thomase",
+     "homepage": null,
+     "name": "Tom Elliott",
+     "uri": "https://pleiades.stoa.org/author/thomase"
+    },
+    {
+     "username": "jbecker",
+     "homepage": null,
+     "name": "Jeffrey Becker",
+     "uri": "https://pleiades.stoa.org/author/jbecker"
+    }
+   ],
+   "provenance": "Barrington Atlas: BAtlas 43 C1 Nomentum",
+   "associationCertaintyURI": "https://pleiades.stoa.org/vocabularies/association-certainty/certain",
+   "start": -750,
+   "details": "",
+   "review_state": "published",
+   "description": "",
+   "transcriptionCompleteness": "complete",
+   "language": "la",
+   "created": "2010-11-10T22:33:00Z",
+   "uri": "https://pleiades.stoa.org/places/422986/nomentum",
+   "creators": [
+    {
+     "username": null,
+     "name": "L. Quilici"
+    },
+    {
+     "username": null,
+     "name": "S. Quilici Gigli"
+    }
+   ],
+   "attested": "Nomentum",
+   "@type": "Name",
+   "history": [
+    {
+     "comment": "reference",
+     "modifiedBy": "jbecker",
+     "modified": "2020-05-20T02:34:14Z"
+    },
+    {
+     "comment": "added reference",
+     "modifiedBy": "jbecker",
+     "modified": "2014-06-15T02:37:16Z"
+    },
+    {
+     "comment": "Global migration and reindexing of citations and provenance, February 2012",
+     "modifiedBy": "admin",
+     "modified": "2012-02-15T04:56:19Z"
+    },
+    {
+     "action": "Publish externally",
+     "modifiedBy": "thomase",
+     "modified": "2010-11-11T05:12:58Z"
+    },
+    {
+     "action": "Submit for review",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-10T22:39:09Z"
+    },
+    {
+     "action": "Create",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-10T22:33:00Z"
+    }
+   ]
+  },
+  "coordinate": [
+   12.6423486,
+   42.033697950000004
+  ],
+  "cache": "immersion-place-422986.json",
+  "sha256": "a495fc51a909b3212462e7ae42fcfcd5ba8af91fa56e868fa49419c86c36cbb2"
+ },
+ {
+  "id": "tibur",
+  "pleiadesId": "423081",
+  "name": "Tibur",
+  "description": "A Sabine town, 30 km east-north-east of Rome, Tibur was the seat of the Tiburtine Sibyl.",
+  "nameRecord": {
+   "nameType": "geographic",
+   "transcriptionAccuracy": "accurate",
+   "associationCertainty": "certain",
+   "romanized": "Tibur",
+   "attestations": [
+    {
+     "timePeriod": "archaic",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/archaic",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "classical",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/classical",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "hellenistic-republican",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/hellenistic-republican",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "roman",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/roman",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "late-antique",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/late-antique",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    }
+   ],
+   "references": [
+    {
+     "alternateURI": "",
+     "accessURI": "http://www.worldcat.org/oclc/43970336",
+     "citationDetail": "43 D2 Tibur",
+     "citationTypeURI": "http://purl.org/spar/cito/seeFurther",
+     "shortTitle": "BAtlas",
+     "bibliographicURI": "https://www.zotero.org/groups/pleiades/items/MIAGQ5C6",
+     "formattedCitation": "<div class=\"csl-entry\">Talbert, Richard J. A., ed. <i>Barrington Atlas of the Greek and Roman World</i>. Princeton, N.J.: Princeton University Press, 2000. http://www.worldcat.org/oclc/43970336.</div>",
+     "otherIdentifier": "",
+     "type": "seeFurther"
+    }
+   ],
+   "id": "tibur",
+   "end": 640,
+   "contributors": [
+    {
+     "username": null,
+     "name": "R. Talbert"
+    },
+    {
+     "username": "sgillies",
+     "homepage": null,
+     "name": "Sean Gillies",
+     "uri": "https://pleiades.stoa.org/author/sgillies"
+    },
+    {
+     "username": "thomase",
+     "homepage": null,
+     "name": "Tom Elliott",
+     "uri": "https://pleiades.stoa.org/author/thomase"
+    },
+    {
+     "username": "jbecker",
+     "homepage": null,
+     "name": "Jeffrey Becker",
+     "uri": "https://pleiades.stoa.org/author/jbecker"
+    }
+   ],
+   "provenance": "Barrington Atlas: BAtlas 43 D2 Tibur",
+   "associationCertaintyURI": "https://pleiades.stoa.org/vocabularies/association-certainty/certain",
+   "start": -750,
+   "details": "",
+   "review_state": "published",
+   "description": "",
+   "transcriptionCompleteness": "complete",
+   "language": "la",
+   "created": "2010-11-10T22:34:41Z",
+   "uri": "https://pleiades.stoa.org/places/423081/tibur",
+   "creators": [
+    {
+     "username": null,
+     "name": "L. Quilici"
+    },
+    {
+     "username": null,
+     "name": "S. Quilici Gigli"
+    }
+   ],
+   "attested": "",
+   "@type": "Name",
+   "history": [
+    {
+     "comment": "add batlas 43 D2 Tibur",
+     "modifiedBy": "jbecker",
+     "modified": "2025-07-04T21:13:16Z"
+    },
+    {
+     "comment": "Global migration and reindexing of citations and provenance, February 2012",
+     "modifiedBy": "admin",
+     "modified": "2012-02-15T04:57:23Z"
+    },
+    {
+     "action": "Publish externally",
+     "modifiedBy": "thomase",
+     "modified": "2010-11-11T05:13:17Z"
+    },
+    {
+     "action": "Submit for review",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-10T22:39:31Z"
+    },
+    {
+     "action": "Create",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-10T22:34:41Z"
+    }
+   ]
+  },
+  "coordinate": [
+   12.79818,
+   41.963602
+  ],
+  "cache": "immersion-place-423081.json",
+  "sha256": "3ee89ec23f4f43213ac35870cc1109aba4978e03d525665ff0985c7eba3bc255"
+ },
+ {
+  "id": "praeneste",
+  "pleiadesId": "423013",
+  "name": "Praeneste",
+  "description": "An ancient city of central Italy, the eighth and seventh century B.C. origins of which demonstrate high-level trade contact with the Eastern Mediterranean world. The city withdrew from the Latin League (499 B.C.) and opposed Rome in the Latin war; Cincinnatus eventually subdued Praeneste. Sulla founded a new colony there in the first century B.C.",
+  "nameRecord": {
+   "nameType": "geographic",
+   "transcriptionAccuracy": "accurate",
+   "associationCertainty": "certain",
+   "romanized": "Praeneste",
+   "attestations": [
+    {
+     "timePeriod": "archaic",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/archaic",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "classical",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/classical",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "hellenistic-republican",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/hellenistic-republican",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "roman",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/roman",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "late-antique",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/late-antique",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    }
+   ],
+   "references": [
+    {
+     "alternateURI": "",
+     "accessURI": "http://latin.packhum.org/loc/978/1/983/527-536",
+     "citationDetail": "",
+     "citationTypeURI": "http://purl.org/spar/cito/citesAsEvidence",
+     "shortTitle": "",
+     "bibliographicURI": "",
+     "formattedCitation": "Plin. HN (Mayhoff: PHI) 13.5.3",
+     "otherIdentifier": "",
+     "type": "citesAsEvidence"
+    }
+   ],
+   "id": "praeneste",
+   "end": 640,
+   "contributors": [
+    {
+     "username": null,
+     "name": "R. Talbert"
+    },
+    {
+     "username": "sgillies",
+     "homepage": null,
+     "name": "Sean Gillies",
+     "uri": "https://pleiades.stoa.org/author/sgillies"
+    },
+    {
+     "username": "thomase",
+     "homepage": null,
+     "name": "Tom Elliott",
+     "uri": "https://pleiades.stoa.org/author/thomase"
+    },
+    {
+     "username": "jbecker",
+     "homepage": null,
+     "name": "Jeffrey Becker",
+     "uri": "https://pleiades.stoa.org/author/jbecker"
+    }
+   ],
+   "provenance": "Barrington Atlas: BAtlas 43 D2 Praeneste",
+   "associationCertaintyURI": "https://pleiades.stoa.org/vocabularies/association-certainty/certain",
+   "start": -750,
+   "details": "",
+   "review_state": "published",
+   "description": "",
+   "transcriptionCompleteness": "complete",
+   "language": "la",
+   "created": "2010-11-10T22:33:25Z",
+   "uri": "https://pleiades.stoa.org/places/423013/praeneste",
+   "creators": [
+    {
+     "username": null,
+     "name": "L. Quilici"
+    },
+    {
+     "username": null,
+     "name": "S. Quilici Gigli"
+    }
+   ],
+   "attested": "Praeneste",
+   "@type": "Name",
+   "history": [
+    {
+     "comment": "added reference",
+     "modifiedBy": "jbecker",
+     "modified": "2017-02-19T14:42:56Z"
+    },
+    {
+     "comment": "Global migration and reindexing of citations and provenance, February 2012",
+     "modifiedBy": "admin",
+     "modified": "2012-02-15T04:56:37Z"
+    },
+    {
+     "action": "Publish externally",
+     "modifiedBy": "thomase",
+     "modified": "2010-11-11T05:13:03Z"
+    },
+    {
+     "action": "Submit for review",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-10T22:39:15Z"
+    },
+    {
+     "action": "Create",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-10T22:33:25Z"
+    }
+   ]
+  },
+  "coordinate": [
+   12.892307500000001,
+   41.8394835
+  ],
+  "cache": "immersion-place-423013.json",
+  "sha256": "f1121880b825d07c77ee67ccc894e4693da4690e947e24bb1e09471922372f2b"
+ },
+ {
+  "id": "ardea",
+  "pleiadesId": "422843",
+  "name": "Ardea",
+  "description": "Ardea was an ancient settlement of the Rutuli in Latium.",
+  "nameRecord": {
+   "nameType": "geographic",
+   "transcriptionAccuracy": "accurate",
+   "associationCertainty": "certain",
+   "romanized": "Ardea",
+   "attestations": [
+    {
+     "timePeriod": "archaic",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/archaic",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "classical",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/classical",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "hellenistic-republican",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/hellenistic-republican",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "roman",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/roman",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "late-antique",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/late-antique",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    }
+   ],
+   "references": [
+    {
+     "alternateURI": "",
+     "accessURI": "https://latin.packhum.org/loc/914/1/57/36-41,470-475",
+     "citationDetail": "1.57.1.1, 1.57.3.2",
+     "citationTypeURI": "http://purl.org/spar/cito/citesAsEvidence",
+     "shortTitle": "Liv. (OCT: PHI)",
+     "bibliographicURI": "https://www.zotero.org/groups/pleiades/items/MCDKGDL9",
+     "formattedCitation": "<div class=\"csl-entry\">Titus Livius. <i>Titi Livi Ab Urbe Condita</i>. 5 vols. Clarendon: Oxford U.P, 1908. https://latin.packhum.org/loc/914/1/0#0.</div>",
+     "otherIdentifier": "",
+     "type": "citesAsEvidence"
+    }
+   ],
+   "id": "ardea",
+   "end": 640,
+   "contributors": [
+    {
+     "username": null,
+     "name": "R. Talbert"
+    },
+    {
+     "username": "sgillies",
+     "homepage": null,
+     "name": "Sean Gillies",
+     "uri": "https://pleiades.stoa.org/author/sgillies"
+    },
+    {
+     "username": "thomase",
+     "homepage": null,
+     "name": "Tom Elliott",
+     "uri": "https://pleiades.stoa.org/author/thomase"
+    },
+    {
+     "username": "jbecker",
+     "homepage": null,
+     "name": "Jeffrey Becker",
+     "uri": "https://pleiades.stoa.org/author/jbecker"
+    }
+   ],
+   "provenance": "Barrington Atlas: BAtlas 43 C3 Ardea",
+   "associationCertaintyURI": "https://pleiades.stoa.org/vocabularies/association-certainty/certain",
+   "start": -750,
+   "details": "",
+   "review_state": "published",
+   "description": "",
+   "transcriptionCompleteness": "complete",
+   "language": "la",
+   "created": "2021-06-26T14:30:06Z",
+   "uri": "https://pleiades.stoa.org/places/422843/ardea",
+   "creators": [
+    {
+     "username": null,
+     "name": "L. Quilici"
+    },
+    {
+     "username": null,
+     "name": "S. Quilici Gigli"
+    }
+   ],
+   "attested": "Ardea",
+   "@type": "Name",
+   "history": [
+    {
+     "comment": "ref., name, Latin",
+     "modifiedBy": "thomase",
+     "modified": "2021-06-29T16:23:22Z"
+    },
+    {
+     "comment": "Baseline created",
+     "modifiedBy": "jbecker",
+     "modified": "2021-06-26T14:30:06Z"
+    },
+    {
+     "comment": "Global migration and reindexing of citations and provenance, February 2012",
+     "modifiedBy": "admin",
+     "modified": "2012-02-15T04:54:46Z"
+    },
+    {
+     "action": "Publish externally",
+     "modifiedBy": "thomase",
+     "modified": "2010-11-11T05:12:37Z"
+    },
+    {
+     "action": "Submit for review",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-10T22:38:38Z"
+    },
+    {
+     "action": "Create",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-10T22:30:37Z"
+    }
+   ]
+  },
+  "coordinate": [
+   12.547028,
+   41.609389
+  ],
+  "cache": "immersion-place-422843.json",
+  "sha256": "96674b0a6fdf8114107e42e0846cd532c5a97950f0c118382eefc4f67de1d6e7"
+ },
+ {
+  "id": "antium",
+  "pleiadesId": "422837",
+  "name": "Antium",
+  "description": "Antium ranked as one of the most important and most powerful centers of Latium and was captured by Rome at the close of the Latin War in the fourth century B.C. Imperial Antium was well known for its number of coastal villas.",
+  "nameRecord": {
+   "nameType": "geographic",
+   "transcriptionAccuracy": "accurate",
+   "associationCertainty": "certain",
+   "romanized": "Antium",
+   "attestations": [
+    {
+     "timePeriod": "archaic",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/archaic",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "classical",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/classical",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "hellenistic-republican",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/hellenistic-republican",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "roman",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/roman",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "late-antique",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/late-antique",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    }
+   ],
+   "references": [
+    {
+     "alternateURI": "",
+     "accessURI": "https://www.cambridge.org/us/talbert/talbertdatabase/TPPlace1430.html",
+     "citationDetail": "5B1 (Talbert 1430)",
+     "citationTypeURI": "http://purl.org/spar/cito/citesAsEvidence",
+     "shortTitle": "TP (Talbert: CUP)",
+     "bibliographicURI": "https://www.zotero.org/groups/pleiades/items/QT8GLGGI",
+     "formattedCitation": "<div class=\"csl-entry\">Talbert, Richard. “Database: Peutinger Map Names and Features, with Commentary and User’s Guide.” In <i>Explore the Peutinger Map</i>. Cambridge UP, 2010. http://www.cambridge.org/us/talbert/talbertdatabase/prm.html.</div>",
+     "otherIdentifier": "",
+     "type": "citesAsEvidence"
+    }
+   ],
+   "id": "antium",
+   "end": 640,
+   "contributors": [
+    {
+     "username": null,
+     "name": "R. Talbert"
+    },
+    {
+     "username": "sgillies",
+     "homepage": null,
+     "name": "Sean Gillies",
+     "uri": "https://pleiades.stoa.org/author/sgillies"
+    },
+    {
+     "username": "thomase",
+     "homepage": null,
+     "name": "Tom Elliott",
+     "uri": "https://pleiades.stoa.org/author/thomase"
+    },
+    {
+     "username": "jbecker",
+     "homepage": null,
+     "name": "Jeffrey Becker",
+     "uri": "https://pleiades.stoa.org/author/jbecker"
+    }
+   ],
+   "provenance": "Barrington Atlas: BAtlas 43 C4 Antium",
+   "associationCertaintyURI": "https://pleiades.stoa.org/vocabularies/association-certainty/certain",
+   "start": -750,
+   "details": "",
+   "review_state": "published",
+   "description": "",
+   "transcriptionCompleteness": "complete",
+   "language": "la",
+   "created": "2025-12-26T01:49:53Z",
+   "uri": "https://pleiades.stoa.org/places/422837/antium",
+   "creators": [
+    {
+     "username": null,
+     "name": "L. Quilici"
+    },
+    {
+     "username": null,
+     "name": "S. Quilici Gigli"
+    }
+   ],
+   "attested": "Antivm",
+   "@type": "Name",
+   "history": [
+    {
+     "comment": "TP reference added by @jbecker",
+     "modifiedBy": "thomase",
+     "modified": "2026-02-06T17:35:14Z"
+    },
+    {
+     "comment": "Baseline created",
+     "modifiedBy": "jbecker",
+     "modified": "2025-12-26T01:49:53Z"
+    },
+    {
+     "comment": "Global migration and reindexing of citations and provenance, February 2012",
+     "modifiedBy": "admin",
+     "modified": "2012-02-15T04:54:42Z"
+    },
+    {
+     "action": "Publish externally",
+     "modifiedBy": "thomase",
+     "modified": "2010-11-11T05:12:36Z"
+    },
+    {
+     "action": "Submit for review",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-10T22:38:37Z"
+    },
+    {
+     "action": "Create",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-10T22:30:31Z"
+    }
+   ]
+  },
+  "coordinate": [
+   12.628995,
+   41.44795
+  ],
+  "cache": "immersion-place-422837.json",
+  "sha256": "24f3cc5ca0290f3a787d2e5ddaf7ca52954035589add98a45c752efdfe26a0f7"
+ },
+ {
+  "id": "tusculum",
+  "pleiadesId": "423108",
+  "name": "Tusculum",
+  "description": "Tusculum was a Latin city of the Alban Hills in central Italy. After 381 B.C., Tusculum became the first \"municipium cum suffragio\".",
+  "nameRecord": {
+   "nameType": "geographic",
+   "transcriptionAccuracy": "accurate",
+   "associationCertainty": "certain",
+   "romanized": "Tusculum",
+   "attestations": [
+    {
+     "timePeriod": "archaic",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/archaic",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "classical",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/classical",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "hellenistic-republican",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/hellenistic-republican",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "roman",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/roman",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "late-antique",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/late-antique",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    }
+   ],
+   "references": [
+    {
+     "alternateURI": "",
+     "accessURI": "https://latin.packhum.org/loc/914/1/143/51-59",
+     "citationDetail": "3.18.1.1",
+     "citationTypeURI": "http://purl.org/spar/cito/citesAsEvidence",
+     "shortTitle": "Liv. (OCT: PHI)",
+     "bibliographicURI": "https://www.zotero.org/groups/pleiades/items/MCDKGDL9",
+     "formattedCitation": "<div class=\"csl-entry\">Titus Livius. <i>Titi Livi Ab Urbe Condita</i>. 5 vols. Clarendon: Oxford U.P, 1908. https://latin.packhum.org/loc/914/1/0#0.</div>",
+     "otherIdentifier": "",
+     "type": "citesAsEvidence"
+    }
+   ],
+   "id": "tusculum",
+   "end": 640,
+   "contributors": [
+    {
+     "username": "jmuccigr",
+     "homepage": null,
+     "name": "John Muccigrosso",
+     "uri": "https://pleiades.stoa.org/author/jmuccigr"
+    },
+    {
+     "username": null,
+     "name": "R. Talbert"
+    },
+    {
+     "username": "sgillies",
+     "homepage": null,
+     "name": "Sean Gillies",
+     "uri": "https://pleiades.stoa.org/author/sgillies"
+    },
+    {
+     "username": "thomase",
+     "homepage": null,
+     "name": "Tom Elliott",
+     "uri": "https://pleiades.stoa.org/author/thomase"
+    },
+    {
+     "username": "jbecker",
+     "homepage": null,
+     "name": "Jeffrey Becker",
+     "uri": "https://pleiades.stoa.org/author/jbecker"
+    }
+   ],
+   "provenance": "Barrington Atlas: BAtlas 43 C2 Tusculum",
+   "associationCertaintyURI": "https://pleiades.stoa.org/vocabularies/association-certainty/certain",
+   "start": -750,
+   "details": "",
+   "review_state": "published",
+   "description": "",
+   "transcriptionCompleteness": "complete",
+   "language": "la",
+   "created": "2024-07-24T17:36:42Z",
+   "uri": "https://pleiades.stoa.org/places/423108/tusculum",
+   "creators": [
+    {
+     "username": null,
+     "name": "L. Quilici"
+    },
+    {
+     "username": null,
+     "name": "S. Quilici Gigli"
+    }
+   ],
+   "attested": "Tusculum",
+   "@type": "Name",
+   "history": [
+    {
+     "comment": "Language = Latin; Edited; Edited; add Liv. 3.18.1.1 to complete contribution b4 checkin",
+     "modifiedBy": "jbecker",
+     "modified": "2024-07-24T21:23:00Z"
+    },
+    {
+     "comment": "Baseline created",
+     "modifiedBy": "jmuccigr",
+     "modified": "2024-07-24T17:36:42Z"
+    },
+    {
+     "comment": "Global migration and reindexing of citations and provenance, February 2012",
+     "modifiedBy": "admin",
+     "modified": "2012-02-15T04:57:40Z"
+    },
+    {
+     "action": "Publish externally",
+     "modifiedBy": "thomase",
+     "modified": "2010-11-11T05:13:39Z"
+    },
+    {
+     "action": "Submit for review",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-10T22:39:38Z"
+    },
+    {
+     "action": "Create",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-10T22:35:09Z"
+    }
+   ]
+  },
+  "coordinate": [
+   12.707207283463395,
+   41.79807670079089
+  ],
+  "cache": "immersion-place-423108.json",
+  "sha256": "423aca2d4655368b9077914d136001d533fcb9223c83b08f0c5e94499740129f"
+ },
+ {
+  "id": "caere",
+  "pleiadesId": "422859",
+  "name": "Caere",
+  "description": "Caere (also known as Cisra or Cerveteri) was a major Etruscan polis located ca. 50 km north-northwest of Rome in southern Etruria.",
+  "nameRecord": {
+   "nameType": "geographic",
+   "transcriptionAccuracy": "accurate",
+   "associationCertainty": "certain",
+   "romanized": "Caere",
+   "attestations": [
+    {
+     "timePeriod": "archaic",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/archaic",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "classical",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/classical",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "hellenistic-republican",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/hellenistic-republican",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "roman",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/roman",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "late-antique",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/late-antique",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    }
+   ],
+   "references": [
+    {
+     "alternateURI": "",
+     "accessURI": "http://www.worldcat.org/oclc/84250862",
+     "citationDetail": "",
+     "citationTypeURI": "http://purl.org/spar/cito/cites",
+     "shortTitle": "Cristofani 1988",
+     "bibliographicURI": "https://www.zotero.org/groups/pleiades/items/INFDG3XR",
+     "formattedCitation": "<div class=\"csl-entry\">Cristofani, Mauro. <i>Caere</i>. Roma: Consiglio nazionale delle ricerche; Centro di studio per l’archeologia etrusco-italica; Italy: Soprintendenza archeologica per l’Etruria meridionale, 1988. http://www.worldcat.org/oclc/84250862.</div>",
+     "otherIdentifier": "",
+     "type": "cites"
+    },
+    {
+     "alternateURI": "",
+     "accessURI": "",
+     "citationDetail": "Caere",
+     "citationTypeURI": "http://purl.org/spar/cito/cites",
+     "shortTitle": "NPauly",
+     "bibliographicURI": "https://www.zotero.org/groups/pleiades/items/SCT4S8PW",
+     "formattedCitation": "<div class=\"csl-entry\">Cancik, Hubert, Helmuth Schneider, and Manfred Landfester, eds. <i>Der Neue Pauly: Enzyklopädie Der Antike</i>. Stuttgart: J.B. Metzler, 1996.</div>",
+     "otherIdentifier": "",
+     "type": "cites"
+    },
+    {
+     "alternateURI": "",
+     "accessURI": "https://latin.packhum.org/loc/914/1/2/467-472",
+     "citationDetail": "1.2.3.3",
+     "citationTypeURI": "http://purl.org/spar/cito/citesAsEvidence",
+     "shortTitle": "Liv. (OCT: PHI)",
+     "bibliographicURI": "https://www.zotero.org/groups/pleiades/items/MCDKGDL9",
+     "formattedCitation": "<div class=\"csl-entry\">Titus Livius. <i>Titi Livi Ab Urbe Condita</i>. 5 vols. Clarendon: Oxford U.P, 1908. https://latin.packhum.org/loc/914/1/0#0.</div>",
+     "otherIdentifier": "",
+     "type": "citesAsEvidence"
+    }
+   ],
+   "id": "caere",
+   "end": 640,
+   "contributors": [
+    {
+     "username": null,
+     "name": "R. Talbert"
+    },
+    {
+     "username": "sgillies",
+     "homepage": null,
+     "name": "Sean Gillies",
+     "uri": "https://pleiades.stoa.org/author/sgillies"
+    },
+    {
+     "username": "thomase",
+     "homepage": null,
+     "name": "Tom Elliott",
+     "uri": "https://pleiades.stoa.org/author/thomase"
+    },
+    {
+     "username": "jbecker",
+     "homepage": null,
+     "name": "Jeffrey Becker",
+     "uri": "https://pleiades.stoa.org/author/jbecker"
+    }
+   ],
+   "provenance": "Barrington Atlas: BAtlas 43 A1 Caere",
+   "associationCertaintyURI": "https://pleiades.stoa.org/vocabularies/association-certainty/certain",
+   "start": -750,
+   "details": "",
+   "review_state": "published",
+   "description": "",
+   "transcriptionCompleteness": "complete",
+   "language": "la",
+   "created": "2010-11-10T22:30:51Z",
+   "uri": "https://pleiades.stoa.org/places/422859/caere",
+   "creators": [
+    {
+     "username": null,
+     "name": "L. Quilici"
+    },
+    {
+     "username": null,
+     "name": "S. Quilici Gigli"
+    }
+   ],
+   "attested": "Caere",
+   "@type": "Name",
+   "history": [
+    {
+     "comment": "update references; add Livy reference",
+     "modifiedBy": "jbecker",
+     "modified": "2023-04-19T21:12:08Z"
+    },
+    {
+     "comment": "Global migration and reindexing of citations and provenance, February 2012",
+     "modifiedBy": "admin",
+     "modified": "2012-02-15T04:54:55Z"
+    },
+    {
+     "action": "Publish externally",
+     "modifiedBy": "thomase",
+     "modified": "2010-11-11T05:12:40Z"
+    },
+    {
+     "action": "Submit for review",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-10T22:38:40Z"
+    },
+    {
+     "action": "Create",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-10T22:30:51Z"
+    }
+   ]
+  },
+  "coordinate": [
+   12.107778468896973,
+   42.00248696534444
+  ],
+  "cache": "immersion-place-422859.json",
+  "sha256": "628f6323ce9e586f15edfe3a939988c486e781cfe0e1890a852b2e2e89b7b22a"
+ },
+ {
+  "id": "falerii-novi",
+  "pleiadesId": "413125",
+  "name": "Falerii Novi",
+  "description": "A fortified town located some 6 km from Falerii Veteres and established by the ancient Romans ca. 241 B.C.",
+  "nameRecord": {
+   "nameType": "geographic",
+   "transcriptionAccuracy": "accurate",
+   "associationCertainty": "certain",
+   "romanized": "Falerii Novi",
+   "attestations": [
+    {
+     "timePeriod": "hellenistic-republican",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/hellenistic-republican",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "roman",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/roman",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "late-antique",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/late-antique",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    }
+   ],
+   "references": [
+    {
+     "alternateURI": "",
+     "accessURI": "https://en.wikipedia.org/wiki/Falerii_Novi",
+     "citationDetail": "Falerii Novi",
+     "citationTypeURI": "http://purl.org/spar/cito/citesAsEvidence",
+     "shortTitle": "Wikipedia (English)",
+     "bibliographicURI": "https://www.zotero.org/groups/2533/items/CI6F6W7W",
+     "formattedCitation": "Wikipedia: the free encyclopedia that anyone can edit (2001-), Falerii Novi.",
+     "otherIdentifier": " ",
+     "type": "citesAsEvidence"
+    },
+    {
+     "alternateURI": "",
+     "accessURI": "http://vocab.getty.edu/page/tgn/7006787",
+     "citationDetail": "7006787: Falerii Novi (deserted settlement)",
+     "citationTypeURI": "http://purl.org/spar/cito/cites",
+     "shortTitle": "TGN",
+     "bibliographicURI": "https://www.zotero.org/groups/pleiades/items/ZLJQ5AZJ",
+     "formattedCitation": "<div class=\"csl-entry\"><i>Getty Thesaurus of Geographic Names® Online</i>, n.d. https://www.getty.edu/research/tools/vocabularies/tgn/.</div>",
+     "otherIdentifier": "",
+     "type": "cites"
+    }
+   ],
+   "id": "falerii-novi",
+   "end": 640,
+   "contributors": [],
+   "provenance": "Pleiades",
+   "associationCertaintyURI": "https://pleiades.stoa.org/vocabularies/association-certainty/certain",
+   "start": -330,
+   "details": "",
+   "review_state": "published",
+   "description": "",
+   "transcriptionCompleteness": "complete",
+   "language": "la",
+   "created": "2012-03-26T17:07:52Z",
+   "uri": "https://pleiades.stoa.org/places/413125/falerii-novi",
+   "creators": [
+    {
+     "username": "jbecker",
+     "homepage": null,
+     "name": "Jeffrey Becker",
+     "uri": "https://pleiades.stoa.org/author/jbecker"
+    }
+   ],
+   "attested": "Falerii Novi",
+   "@type": "Name",
+   "history": [
+    {
+     "action": "Publish externally",
+     "modifiedBy": "thomase",
+     "modified": "2023-04-06T10:08:26Z"
+    },
+    {
+     "action": "Submit for review",
+     "modifiedBy": "jbecker",
+     "modified": "2023-04-05T23:20:33Z"
+    },
+    {
+     "comment": "reference",
+     "modifiedBy": "jbecker",
+     "modified": "2023-04-05T23:20:27Z"
+    },
+    {
+     "comment": "added reference",
+     "modifiedBy": "jbecker",
+     "modified": "2013-11-03T05:27:58Z"
+    },
+    {
+     "action": "Send back",
+     "modifiedBy": "thomase",
+     "modified": "2013-03-21T21:51:57Z"
+    },
+    {
+     "action": "Submit for review",
+     "modifiedBy": "jbecker",
+     "modified": "2012-03-26T17:08:05Z"
+    },
+    {
+     "comment": "added name",
+     "modifiedBy": "jbecker",
+     "modified": "2012-03-26T17:07:54Z"
+    },
+    {
+     "action": "Create",
+     "modifiedBy": "jbecker",
+     "modified": "2012-03-26T17:07:52Z"
+    }
+   ]
+  },
+  "coordinate": [
+   12.358892775930675,
+   42.29983908955136
+  ],
+  "cache": "immersion-place-413125.json",
+  "sha256": "06887a1156d779c9fd5df62db9e847648aef909605698605b7bfdc816d0c2229"
+ },
+ {
+  "id": "tarracina",
+  "pleiadesId": "433143",
+  "name": "Tarracina",
+  "description": "A strategic Volscian city that had come under Roman control by 509 B.C.; a Roman citizen colony was established there in 329 B.C. The site is particularly notable for the remains of the terraced sanctuary of Iuppiter Anxur.",
+  "nameRecord": {
+   "nameType": "geographic",
+   "transcriptionAccuracy": "accurate",
+   "associationCertainty": "certain",
+   "romanized": "Tarracina",
+   "attestations": [
+    {
+     "timePeriod": "classical",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/classical",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "hellenistic-republican",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/hellenistic-republican",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "roman",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/roman",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "late-antique",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/late-antique",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    }
+   ],
+   "references": [
+    {
+     "alternateURI": "",
+     "accessURI": "http://latin.packhum.org/loc/929/1/1/24702-24711",
+     "citationDetail": "2.71.2",
+     "citationTypeURI": "http://purl.org/spar/cito/citesAsEvidence",
+     "shortTitle": "Mela (Ranstrand: PHI)",
+     "bibliographicURI": "https://www.zotero.org/groups/pleiades/items/QWWQR674",
+     "formattedCitation": "<div class=\"csl-entry\">Mela, Pomponius. <i>De chorographia libri tres</i>. Edited by Gunnar Ranstrand. Studia Graeca et Latina Gothoburgensia 28. Göteborg; Stockholm: Published by the Institute of Classical Studies of the University of Göteborg] ; Almqvist &amp; Wiksell [distributor], 1971. http://latin.packhum.org/loc/929/1/0.</div>",
+     "otherIdentifier": "",
+     "type": "citesAsEvidence"
+    }
+   ],
+   "id": "tarracina",
+   "end": 640,
+   "contributors": [
+    {
+     "username": null,
+     "name": "R. Talbert"
+    },
+    {
+     "username": "sgillies",
+     "homepage": null,
+     "name": "Sean Gillies",
+     "uri": "https://pleiades.stoa.org/author/sgillies"
+    },
+    {
+     "username": "thomase",
+     "homepage": null,
+     "name": "Tom Elliott",
+     "uri": "https://pleiades.stoa.org/author/thomase"
+    },
+    {
+     "username": "jbecker",
+     "homepage": null,
+     "name": "Jeffrey Becker",
+     "uri": "https://pleiades.stoa.org/author/jbecker"
+    }
+   ],
+   "provenance": "Barrington Atlas: BAtlas 44 D3 Tarracina(e)/Anxur",
+   "associationCertaintyURI": "https://pleiades.stoa.org/vocabularies/association-certainty/certain",
+   "start": -550,
+   "details": "",
+   "review_state": "published",
+   "description": "",
+   "transcriptionCompleteness": "complete",
+   "language": "la",
+   "created": "2010-11-11T23:29:56Z",
+   "uri": "https://pleiades.stoa.org/places/433143/tarracina",
+   "creators": [
+    {
+     "username": null,
+     "name": "N. Purcell"
+    }
+   ],
+   "attested": "Tarracina",
+   "@type": "Name",
+   "history": [
+    {
+     "comment": "update Mela reference",
+     "modifiedBy": "jbecker",
+     "modified": "2023-01-16T14:02:14Z"
+    },
+    {
+     "comment": "added reference",
+     "modifiedBy": "jbecker",
+     "modified": "2016-10-12T23:32:51Z"
+    },
+    {
+     "comment": "Global migration and reindexing of citations and provenance, February 2012",
+     "modifiedBy": "admin",
+     "modified": "2012-02-15T05:04:26Z"
+    },
+    {
+     "action": "Publish externally",
+     "modifiedBy": "thomase",
+     "modified": "2010-11-14T13:59:25Z"
+    },
+    {
+     "action": "Submit for review",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-12T00:54:10Z"
+    },
+    {
+     "action": "Create",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-11T23:29:56Z"
+    }
+   ]
+  },
+  "coordinate": [
+   13.24885,
+   41.291169
+  ],
+  "cache": "immersion-place-433143.json",
+  "sha256": "112f5b501c7e8ba953be0200d1f9a9f73cf5728df242e88020b3a8f78d232076"
+ },
+ {
+  "id": "capua",
+  "pleiadesId": "432754",
+  "name": "Capua",
+  "description": "An important ancient city of Campania with Villanovan and Etruscan origins.",
+  "nameRecord": {
+   "nameType": "geographic",
+   "transcriptionAccuracy": "accurate",
+   "associationCertainty": "certain",
+   "romanized": "Capua",
+   "attestations": [
+    {
+     "timePeriod": "archaic",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/archaic",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "classical",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/classical",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "hellenistic-republican",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/hellenistic-republican",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "roman",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/roman",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "late-antique",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/late-antique",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    }
+   ],
+   "references": [
+    {
+     "alternateURI": "",
+     "accessURI": "http://latin.packhum.org/loc/914/1/0#234",
+     "citationDetail": "",
+     "citationTypeURI": "http://purl.org/spar/cito/citesAsEvidence",
+     "shortTitle": "",
+     "bibliographicURI": "",
+     "formattedCitation": "Liv. 4.37.4",
+     "otherIdentifier": " ",
+     "type": "citesAsEvidence"
+    },
+    {
+     "alternateURI": "",
+     "accessURI": "http://www.britannica.com/place/Capua-ancient-city-Italy",
+     "citationDetail": "",
+     "citationTypeURI": "http://purl.org/spar/cito/seeFurther",
+     "shortTitle": "",
+     "bibliographicURI": "",
+     "formattedCitation": "\"Capua ANCIENT CITY, ITALY.\" In Encyclopedia Britannica",
+     "otherIdentifier": " ",
+     "type": "seeFurther"
+    }
+   ],
+   "id": "capua",
+   "end": 640,
+   "contributors": [
+    {
+     "username": "wtuttle",
+     "homepage": null,
+     "name": "Wade Tuttle",
+     "uri": "https://pleiades.stoa.org/author/wtuttle"
+    },
+    {
+     "username": null,
+     "name": "R. Talbert"
+    },
+    {
+     "username": "sgillies",
+     "homepage": null,
+     "name": "Sean Gillies",
+     "uri": "https://pleiades.stoa.org/author/sgillies"
+    },
+    {
+     "username": "thomase",
+     "homepage": null,
+     "name": "Tom Elliott",
+     "uri": "https://pleiades.stoa.org/author/thomase"
+    },
+    {
+     "username": "jbecker",
+     "homepage": null,
+     "name": "Jeffrey Becker",
+     "uri": "https://pleiades.stoa.org/author/jbecker"
+    }
+   ],
+   "provenance": "Barrington Atlas: BAtlas 44 F3 Capua",
+   "associationCertaintyURI": "https://pleiades.stoa.org/vocabularies/association-certainty/certain",
+   "start": -750,
+   "details": "<p>Capua was founded approximately 600 BCE by the Etruscans.  In the following years, it quickly gained power over local communities such as Casilinum, Calatia, and Atella.  Capua was later taken over by the Samnites in 440 BCE.  In 340 BCE, the populace of Capua supported the Latin Confederacy against Rome, but ended up losing the war.  Rome made Capua into a <em>municipium</em>, granting its citizens Roman citizenship without the right to vote in elections.  This allowed Capua to remain self-governed.  It became connected to Rome through the Via Appia in 312 BCE, making it one of the most powerful cities in Italy in terms of trading and population.  In terms of trading, it was most well known for its bronzes, and perfumes such as seplasium.  Capua was called \"Altera Roma\" by Cicero because of the wealth and opulence the city became known for.</p>\r\n<p>Capua sided against the Romans once again in the Second Punic War.  Livy believed Capua to be Hannibal's own \"Cannae\", as the luxurious conditions of the city may have softened his troops.  Capua was recaptured in 211 BCE.  As punishment, the Romans rescinded their citizenship rights and their self-governance was replaced with being ruled over by Roman prefects.  As was often the case with recent Roman conquests, settlements were founded nearby; two such settlements, called Volternum and Liternum, were founded in 194 BCE.  </p>\r\n<p>Capua was perhaps most known for its gladiatorial games.  The city was home to the second largest amphitheater in Italy (following the Colosseum) and could hold as many as 60,000 spectators.  Many gladiatorial schools (ludi) were situated in Capua and produced some of the greatest gladiators in the Republic.  The largest ludus in the Republic, belonging to Lentulus Batiatus, produced Spartacus and his followers who went on to organize one of the largest slave revolts in history in 73 BCE.</p>\r\n<p>Capua, though a Roman stronghold throughout the reign of the empire, fell in 456 CE when it was invaded by the Vandals under their leader Genseric.  The little that was left standing in this ancient city was destroyed by Muslim invaders approximately four hundred years later around 840 CE.  The town that currently stands in its place is Santa Maria Capua Vetere, named for the sole church the Muslim invaders spared.   </p>",
+   "review_state": "published",
+   "description": "",
+   "transcriptionCompleteness": "complete",
+   "language": "la",
+   "created": "2010-11-11T23:24:10Z",
+   "uri": "https://pleiades.stoa.org/places/432754/capua",
+   "creators": [
+    {
+     "username": null,
+     "name": "N. Purcell"
+    }
+   ],
+   "attested": "Capua",
+   "@type": "Name",
+   "history": [
+    {
+     "comment": "check in of working copy",
+     "modifiedBy": "jbecker",
+     "modified": "2019-04-06T20:15:29Z"
+    },
+    {
+     "comment": "Baseline created",
+     "modifiedBy": "wtuttle",
+     "modified": "2015-07-23T16:53:17Z"
+    },
+    {
+     "comment": "added reference",
+     "modifiedBy": "jbecker",
+     "modified": "2014-06-21T02:37:39Z"
+    },
+    {
+     "comment": "Global migration and reindexing of citations and provenance, February 2012",
+     "modifiedBy": "admin",
+     "modified": "2012-02-15T04:59:42Z"
+    },
+    {
+     "action": "Publish externally",
+     "modifiedBy": "thomase",
+     "modified": "2010-11-14T13:58:28Z"
+    },
+    {
+     "action": "Submit for review",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-12T00:53:27Z"
+    },
+    {
+     "action": "Create",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-11T23:24:10Z"
+    }
+   ]
+  },
+  "coordinate": [
+   14.250207,
+   41.0860925
+  ],
+  "cache": "immersion-place-432754.json",
+  "sha256": "3f3a03a8b247bbbb398c89deddcb6550ef5d67afaaa44a68c5b41bde5921a2c5"
+ },
+ {
+  "id": "neapolis-italy",
+  "pleiadesId": "433014",
+  "name": "Neapolis",
+  "description": "Founded as Parthenope by Greeks in the eighth century B.C., the site eventually gave rise to Neapolis in the sixth century B.C. and was one of the most prominent cities of Magna Graecia. Present-day Naples, Italy.",
+  "nameRecord": {
+   "nameType": "geographic",
+   "transcriptionAccuracy": "accurate",
+   "associationCertainty": "certain",
+   "romanized": "Neapolis",
+   "attestations": [
+    {
+     "timePeriod": "archaic",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/archaic",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "classical",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/classical",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "hellenistic-republican",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/hellenistic-republican",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "roman",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/roman",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "late-antique",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/late-antique",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    }
+   ],
+   "references": [
+    {
+     "alternateURI": "",
+     "accessURI": "http://data.perseus.org/citations/urn:cts:greekLit:tlg0099.tlg001.perseus-grc1:5.4.7",
+     "citationDetail": "",
+     "citationTypeURI": "http://purl.org/spar/cito/citesAsEvidence",
+     "shortTitle": "",
+     "bibliographicURI": "",
+     "formattedCitation": "Strabo (Meineke: Perseus) 5.4.7",
+     "otherIdentifier": " ",
+     "type": "citesAsEvidence"
+    }
+   ],
+   "id": "neapolis",
+   "end": 640,
+   "contributors": [
+    {
+     "username": null,
+     "name": "R. Talbert"
+    },
+    {
+     "username": "sgillies",
+     "homepage": null,
+     "name": "Sean Gillies",
+     "uri": "https://pleiades.stoa.org/author/sgillies"
+    },
+    {
+     "username": "thomase",
+     "homepage": null,
+     "name": "Tom Elliott",
+     "uri": "https://pleiades.stoa.org/author/thomase"
+    },
+    {
+     "username": "jbecker",
+     "homepage": null,
+     "name": "Jeffrey Becker",
+     "uri": "https://pleiades.stoa.org/author/jbecker"
+    }
+   ],
+   "provenance": "Barrington Atlas: BAtlas 44 F4 Parthenope/Neapolis",
+   "associationCertaintyURI": "https://pleiades.stoa.org/vocabularies/association-certainty/certain",
+   "start": -750,
+   "details": "",
+   "review_state": "published",
+   "description": "",
+   "transcriptionCompleteness": "complete",
+   "language": "grc",
+   "created": "2010-11-11T23:27:59Z",
+   "uri": "https://pleiades.stoa.org/places/433014/neapolis",
+   "creators": [
+    {
+     "username": null,
+     "name": "N. Purcell"
+    }
+   ],
+   "attested": "Νεάπολις",
+   "@type": "Name",
+   "history": [
+    {
+     "comment": "added reference",
+     "modifiedBy": "jbecker",
+     "modified": "2015-08-08T03:18:53Z"
+    },
+    {
+     "comment": "Global migration and reindexing of citations and provenance, February 2012",
+     "modifiedBy": "admin",
+     "modified": "2012-02-15T05:01:42Z"
+    },
+    {
+     "comment": "Time periods copied from sibling. See http://atlantides.org/trac/pleiades/wiki/PlaceUpgradesAndMigrations",
+     "modifiedBy": "sgillies",
+     "modified": "2011-01-20T03:28:54Z"
+    },
+    {
+     "action": "Publish externally",
+     "modifiedBy": "thomase",
+     "modified": "2010-11-14T13:59:04Z"
+    },
+    {
+     "action": "Submit for review",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-12T00:53:56Z"
+    },
+    {
+     "action": "Create",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-11T23:27:59Z"
+    }
+   ]
+  },
+  "coordinate": [
+   14.25287,
+   40.839995
+  ],
+  "cache": "immersion-place-433014.json",
+  "sha256": "f134720ffecb855a6756743ca83de43fb98943b74c655c2625a2c559b8635e82"
+ },
+ {
+  "id": "cumae",
+  "pleiadesId": "432808",
+  "name": "Cumae",
+  "description": "An ancient settlement of Campania, Cumae was the first Greek colony established on the Italian mainland in the eighth century BC.",
+  "nameRecord": {
+   "nameType": "geographic",
+   "transcriptionAccuracy": "accurate",
+   "associationCertainty": "certain",
+   "romanized": "Cumae",
+   "attestations": [
+    {
+     "timePeriod": "archaic",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/archaic",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "classical",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/classical",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "hellenistic-republican",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/hellenistic-republican",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "roman",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/roman",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "late-antique",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/late-antique",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    }
+   ],
+   "references": [],
+   "id": "cumae",
+   "end": 640,
+   "contributors": [
+    {
+     "username": null,
+     "name": "R. Talbert"
+    },
+    {
+     "username": null,
+     "name": "T. Elliott"
+    },
+    {
+     "username": "sgillies",
+     "homepage": null,
+     "name": "Sean Gillies",
+     "uri": "https://pleiades.stoa.org/author/sgillies"
+    }
+   ],
+   "provenance": "Barrington Atlas: BAtlas 44 F4 Cumae",
+   "associationCertaintyURI": "https://pleiades.stoa.org/vocabularies/association-certainty/certain",
+   "start": -750,
+   "details": "",
+   "review_state": "published",
+   "description": "",
+   "transcriptionCompleteness": "complete",
+   "language": "",
+   "created": "2010-11-11T23:24:52Z",
+   "uri": "https://pleiades.stoa.org/places/432808/cumae",
+   "creators": [
+    {
+     "username": null,
+     "name": "N. Purcell"
+    }
+   ],
+   "attested": "",
+   "@type": "Name",
+   "history": [
+    {
+     "comment": "Global migration and reindexing of citations and provenance, February 2012",
+     "modifiedBy": "admin",
+     "modified": "2012-02-15T05:00:07Z"
+    },
+    {
+     "action": "Publish externally",
+     "modifiedBy": "thomase",
+     "modified": "2010-11-14T13:58:35Z"
+    },
+    {
+     "action": "Submit for review",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-12T00:53:34Z"
+    },
+    {
+     "action": "Create",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-11T23:24:52Z"
+    }
+   ]
+  },
+  "coordinate": [
+   14.0563813,
+   40.847949650000004
+  ],
+  "cache": "immersion-place-432808.json",
+  "sha256": "f0377eed9e32c49d586c8e685eb049cd81be78aab7602602f3bf54c68ba9d874"
+ },
+ {
+  "id": "pompeii",
+  "pleiadesId": "433032",
+  "name": "Pompeii",
+  "description": "An ancient city of Campania destroyed by the volcanic eruption of Mt. Vesuvius in A.D. 79, Pompeii was named as a UNESCO World Heritage Site in 1997.",
+  "nameRecord": {
+   "nameType": "geographic",
+   "transcriptionAccuracy": "accurate",
+   "associationCertainty": "certain",
+   "romanized": "Pompeii",
+   "attestations": [
+    {
+     "timePeriod": "archaic",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/archaic",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "classical",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/classical",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "hellenistic-republican",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/hellenistic-republican",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "roman",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/roman",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    }
+   ],
+   "references": [
+    {
+     "alternateURI": "",
+     "accessURI": "http://www.trismegistos.org/place/2788",
+     "citationDetail": "GEO ID 2788: Pompeii",
+     "citationTypeURI": "http://purl.org/spar/cito/cites",
+     "shortTitle": "TM",
+     "bibliographicURI": "https://www.zotero.org/groups/pleiades/items/TN3GJAU8",
+     "formattedCitation": "<div class=\"csl-entry\">Depauw, Mark, Tom Gheldof, Herbert Verreth, Nico Dogaer, Willy Clarysse, Yanne Broux, Gert Baetens, and Heinz-Josef Thissen. <i>Trismegistos: An Interdisciplinary Portal of the Ancient World</i>. Leuven, 2006. http://www.trismegistos.org/.</div>",
+     "otherIdentifier": " ",
+     "type": "cites"
+    }
+   ],
+   "id": "pompeii",
+   "end": 300,
+   "contributors": [
+    {
+     "username": null,
+     "name": "R. Talbert"
+    },
+    {
+     "username": "sgillies",
+     "homepage": null,
+     "name": "Sean Gillies",
+     "uri": "https://pleiades.stoa.org/author/sgillies"
+    },
+    {
+     "username": "thomase",
+     "homepage": null,
+     "name": "Tom Elliott",
+     "uri": "https://pleiades.stoa.org/author/thomase"
+    },
+    {
+     "username": "jbecker",
+     "homepage": null,
+     "name": "Jeffrey Becker",
+     "uri": "https://pleiades.stoa.org/author/jbecker"
+    }
+   ],
+   "provenance": "Barrington Atlas: BAtlas 44 F4 Pompeii",
+   "associationCertaintyURI": "https://pleiades.stoa.org/vocabularies/association-certainty/certain",
+   "start": -750,
+   "details": "",
+   "review_state": "published",
+   "description": "",
+   "transcriptionCompleteness": "complete",
+   "language": "la",
+   "created": "2010-11-11T23:28:13Z",
+   "uri": "https://pleiades.stoa.org/places/433032/pompeii",
+   "creators": [
+    {
+     "username": null,
+     "name": "N. Purcell"
+    }
+   ],
+   "attested": "",
+   "@type": "Name",
+   "history": [
+    {
+     "comment": "update reference",
+     "modifiedBy": "jbecker",
+     "modified": "2024-06-14T19:54:35Z"
+    },
+    {
+     "comment": "added reference",
+     "modifiedBy": "jbecker",
+     "modified": "2016-06-29T15:40:48Z"
+    },
+    {
+     "comment": "Global migration and reindexing of citations and provenance, February 2012",
+     "modifiedBy": "admin",
+     "modified": "2012-02-15T05:01:50Z"
+    },
+    {
+     "action": "Publish externally",
+     "modifiedBy": "thomase",
+     "modified": "2010-11-14T13:59:07Z"
+    },
+    {
+     "action": "Submit for review",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-12T00:53:57Z"
+    },
+    {
+     "action": "Create",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-11T23:28:13Z"
+    }
+   ]
+  },
+  "coordinate": [
+   14.485429,
+   40.74941
+  ],
+  "cache": "immersion-place-433032.json",
+  "sha256": "d2108776594d3ab7f26f2c546c4f2f44ad4af38555a06462509d4c1f6d572191"
+ },
+ {
+  "id": "paestum",
+  "pleiadesId": "442733",
+  "name": "Paestum",
+  "description": "Greeks from Sybaris originally founded Poseidonia/Paestum, a major Greco-Roman center of south Italy, in the seventh-century BCE. It was originally named Poseidonia. After the Pyrrhic war, the city became a Latin colony named Paestum ca. 273 BCE.",
+  "nameRecord": {
+   "nameType": "geographic",
+   "transcriptionAccuracy": "accurate",
+   "associationCertainty": "certain",
+   "romanized": "Paestum",
+   "attestations": [
+    {
+     "timePeriod": "hellenistic-republican",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/hellenistic-republican",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "roman",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/roman",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "late-antique",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/late-antique",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    }
+   ],
+   "references": [],
+   "id": "paestum",
+   "end": 640,
+   "contributors": [
+    {
+     "username": null,
+     "name": "R. Talbert"
+    },
+    {
+     "username": "sgillies",
+     "homepage": null,
+     "name": "Sean Gillies",
+     "uri": "https://pleiades.stoa.org/author/sgillies"
+    },
+    {
+     "username": "thomase",
+     "homepage": null,
+     "name": "Tom Elliott",
+     "uri": "https://pleiades.stoa.org/author/thomase"
+    },
+    {
+     "username": "jbecker",
+     "homepage": null,
+     "name": "Jeffrey Becker",
+     "uri": "https://pleiades.stoa.org/author/jbecker"
+    }
+   ],
+   "provenance": "Barrington Atlas: BAtlas 45 B4 Poseidonia/Paestum",
+   "associationCertaintyURI": "https://pleiades.stoa.org/vocabularies/association-certainty/certain",
+   "start": -330,
+   "details": "",
+   "review_state": "published",
+   "description": "",
+   "transcriptionCompleteness": "complete",
+   "language": "la",
+   "created": "2010-11-11T20:42:55Z",
+   "uri": "https://pleiades.stoa.org/places/442733/paestum",
+   "creators": [
+    {
+     "username": null,
+     "name": "I.E.M. Edlund Berry"
+    },
+    {
+     "username": null,
+     "name": "A.M. Small"
+    }
+   ],
+   "attested": "Paestum",
+   "@type": "Name",
+   "history": [
+    {
+     "comment": "Edited",
+     "modifiedBy": "jbecker",
+     "modified": "2012-11-05T16:15:38Z"
+    },
+    {
+     "comment": "Edited",
+     "modifiedBy": "jbecker",
+     "modified": "2012-11-05T16:15:21Z"
+    },
+    {
+     "comment": "edited temporal range",
+     "modifiedBy": "jbecker",
+     "modified": "2012-11-05T16:14:49Z"
+    },
+    {
+     "comment": "Global migration and reindexing of citations and provenance, February 2012",
+     "modifiedBy": "admin",
+     "modified": "2012-02-15T05:10:29Z"
+    },
+    {
+     "action": "Publish externally",
+     "modifiedBy": "thomase",
+     "modified": "2011-02-23T18:08:18Z"
+    },
+    {
+     "action": "Submit for review",
+     "modifiedBy": "thomase",
+     "modified": "2011-02-23T18:08:06Z"
+    },
+    {
+     "action": "Create",
+     "modifiedBy": "jmuccigr",
+     "modified": "2011-01-27T03:35:41Z"
+    },
+    {
+     "action": "Publish externally",
+     "modifiedBy": "thomase",
+     "modified": "2010-11-12T12:53:59Z"
+    },
+    {
+     "action": "Submit for review",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-11T21:05:05Z"
+    },
+    {
+     "action": "Create",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-11T20:42:55Z"
+    }
+   ]
+  },
+  "coordinate": [
+   15.005078600555327,
+   40.420848339395185
+  ],
+  "cache": "immersion-place-442733.json",
+  "sha256": "28853f08b363b7f99d5b4e8b72ed21be463d76c32f07b1c69c60575eff4a3165"
+ },
+ {
+  "id": "tarentum",
+  "pleiadesId": "442810",
+  "name": "Tarentum",
+  "description": "A Greek colonial city founded in 706 B.C.",
+  "nameRecord": {
+   "nameType": "geographic",
+   "transcriptionAccuracy": "accurate",
+   "associationCertainty": "certain",
+   "romanized": "Tarentum",
+   "attestations": [
+    {
+     "timePeriod": "archaic",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/archaic",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "classical",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/classical",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "hellenistic-republican",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/hellenistic-republican",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "roman",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/roman",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "late-antique",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/late-antique",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    }
+   ],
+   "references": [],
+   "id": "tarentum",
+   "end": 640,
+   "contributors": [
+    {
+     "username": null,
+     "name": "R. Talbert"
+    },
+    {
+     "username": null,
+     "name": "T. Elliott"
+    },
+    {
+     "username": "sgillies",
+     "homepage": null,
+     "name": "Sean Gillies",
+     "uri": "https://pleiades.stoa.org/author/sgillies"
+    }
+   ],
+   "provenance": "Barrington Atlas: BAtlas 45 F4 Taras/Tarentum/Neptunia",
+   "associationCertaintyURI": "https://pleiades.stoa.org/vocabularies/association-certainty/certain",
+   "start": -750,
+   "details": "",
+   "review_state": "published",
+   "description": "",
+   "transcriptionCompleteness": "complete",
+   "language": "",
+   "created": "2010-11-11T20:44:09Z",
+   "uri": "https://pleiades.stoa.org/places/442810/tarentum",
+   "creators": [
+    {
+     "username": null,
+     "name": "I.E.M. Edlund Berry"
+    },
+    {
+     "username": null,
+     "name": "A.M. Small"
+    }
+   ],
+   "attested": "",
+   "@type": "Name",
+   "history": [
+    {
+     "comment": "Global migration and reindexing of citations and provenance, February 2012",
+     "modifiedBy": "admin",
+     "modified": "2012-02-15T05:11:19Z"
+    },
+    {
+     "action": "Publish externally",
+     "modifiedBy": "thomase",
+     "modified": "2010-11-12T12:54:18Z"
+    },
+    {
+     "action": "Submit for review",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-11T21:05:14Z"
+    },
+    {
+     "action": "Create",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-11T20:44:09Z"
+    }
+   ]
+  },
+  "coordinate": [
+   17.2330416,
+   40.4737866
+  ],
+  "cache": "immersion-place-442810.json",
+  "sha256": "9cae2b95db4a4e4685f4dc8e72aeddd1b0187866626f607aeb2a76ee6f098d13"
+ },
+ {
+  "id": "brundisium",
+  "pleiadesId": "442509",
+  "name": "Brundisium",
+  "description": "A Greek and Roman port, terminus of the Via Appia.",
+  "nameRecord": {
+   "nameType": "geographic",
+   "transcriptionAccuracy": "accurate",
+   "associationCertainty": "certain",
+   "romanized": "Brundisium",
+   "attestations": [
+    {
+     "timePeriod": "archaic",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/archaic",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "classical",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/classical",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "hellenistic-republican",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/hellenistic-republican",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "roman",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/roman",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "late-antique",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/late-antique",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    }
+   ],
+   "references": [
+    {
+     "alternateURI": "",
+     "accessURI": "http://latin.packhum.org/loc/978/1/270/146-156",
+     "citationDetail": "",
+     "citationTypeURI": "http://purl.org/spar/cito/citesAsEvidence",
+     "shortTitle": "",
+     "bibliographicURI": "",
+     "formattedCitation": "Plin. HN (Mayhoff: PHI) 3.151.3",
+     "otherIdentifier": " ",
+     "type": "citesAsEvidence"
+    }
+   ],
+   "id": "brundisium",
+   "end": 640,
+   "contributors": [
+    {
+     "username": null,
+     "name": "R. Talbert"
+    },
+    {
+     "username": "sgillies",
+     "homepage": null,
+     "name": "Sean Gillies",
+     "uri": "https://pleiades.stoa.org/author/sgillies"
+    },
+    {
+     "username": "thomase",
+     "homepage": null,
+     "name": "Tom Elliott",
+     "uri": "https://pleiades.stoa.org/author/thomase"
+    },
+    {
+     "username": "jbecker",
+     "homepage": null,
+     "name": "Jeffrey Becker",
+     "uri": "https://pleiades.stoa.org/author/jbecker"
+    }
+   ],
+   "provenance": "Barrington Atlas: BAtlas 45 G3 Brundisium/Brentesion",
+   "associationCertaintyURI": "https://pleiades.stoa.org/vocabularies/association-certainty/certain",
+   "start": -750,
+   "details": "",
+   "review_state": "published",
+   "description": "",
+   "transcriptionCompleteness": "complete",
+   "language": "la",
+   "created": "2010-11-11T20:38:58Z",
+   "uri": "https://pleiades.stoa.org/places/442509/brundisium",
+   "creators": [
+    {
+     "username": null,
+     "name": "I.E.M. Edlund Berry"
+    },
+    {
+     "username": null,
+     "name": "A.M. Small"
+    }
+   ],
+   "attested": "Brundisium",
+   "@type": "Name",
+   "history": [
+    {
+     "comment": "added reference to primary source",
+     "modifiedBy": "jbecker",
+     "modified": "2016-02-20T14:49:10Z"
+    },
+    {
+     "comment": "Global migration and reindexing of citations and provenance, February 2012",
+     "modifiedBy": "admin",
+     "modified": "2012-02-15T05:08:16Z"
+    },
+    {
+     "action": "Publish externally",
+     "modifiedBy": "thomase",
+     "modified": "2010-11-12T12:52:46Z"
+    },
+    {
+     "action": "Submit for review",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-11T21:04:36Z"
+    },
+    {
+     "action": "Create",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-11T20:38:58Z"
+    }
+   ]
+  },
+  "coordinate": [
+   17.9429115,
+   40.638663
+  ],
+  "cache": "immersion-place-442509.json",
+  "sha256": "de2e4811813eaf7bdd0071cf9ff83af7418f6dc3115fe6f5e2e334e9138da019"
+ },
+ {
+  "id": "syracusae",
+  "pleiadesId": "462503",
+  "name": "Syracusae",
+  "description": "An important ancient city on the island of Sicily.",
+  "nameRecord": {
+   "nameType": "geographic",
+   "transcriptionAccuracy": "accurate",
+   "associationCertainty": "certain",
+   "romanized": "Syracusae",
+   "attestations": [
+    {
+     "timePeriod": "archaic",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/archaic",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "classical",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/classical",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "hellenistic-republican",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/hellenistic-republican",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "roman",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/roman",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "late-antique",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/late-antique",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    }
+   ],
+   "references": [],
+   "id": "syracusae",
+   "end": 640,
+   "contributors": [
+    {
+     "username": null,
+     "name": "R. Talbert"
+    },
+    {
+     "username": null,
+     "name": "T. Elliott"
+    },
+    {
+     "username": "sgillies",
+     "homepage": null,
+     "name": "Sean Gillies",
+     "uri": "https://pleiades.stoa.org/author/sgillies"
+    }
+   ],
+   "provenance": "Barrington Atlas: BAtlas 47 G4 Syracusae",
+   "associationCertaintyURI": "https://pleiades.stoa.org/vocabularies/association-certainty/certain",
+   "start": -750,
+   "details": "",
+   "review_state": "published",
+   "description": "",
+   "transcriptionCompleteness": "complete",
+   "language": "",
+   "created": "2010-11-11T15:15:09Z",
+   "uri": "https://pleiades.stoa.org/places/462503/syracusae",
+   "creators": [
+    {
+     "username": null,
+     "name": "R.J.A. Wilson"
+    }
+   ],
+   "attested": "",
+   "@type": "Name",
+   "history": [
+    {
+     "comment": "Global migration and reindexing of citations and provenance, February 2012",
+     "modifiedBy": "admin",
+     "modified": "2012-02-15T05:23:50Z"
+    },
+    {
+     "action": "Publish externally",
+     "modifiedBy": "thomase",
+     "modified": "2011-12-17T20:16:52Z"
+    },
+    {
+     "action": "Submit for review",
+     "modifiedBy": "thomase",
+     "modified": "2011-12-17T20:16:52Z"
+    },
+    {
+     "action": "Create",
+     "modifiedBy": "thomase",
+     "modified": "2011-12-17T20:16:50Z"
+    },
+    {
+     "action": "Publish externally",
+     "modifiedBy": "thomase",
+     "modified": "2010-11-11T20:01:30Z"
+    },
+    {
+     "action": "Submit for review",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-11T15:24:48Z"
+    },
+    {
+     "action": "Create",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-11T15:15:09Z"
+    }
+   ]
+  },
+  "coordinate": [
+   15.283335658142617,
+   37.070078971013665
+  ],
+  "cache": "immersion-place-462503.json",
+  "sha256": "f5c7df73eadef247159a5bab22a38c4224a7925ca632bdeb811b35dec11f0f2f"
+ },
+ {
+  "id": "akragas",
+  "pleiadesId": "462086",
+  "name": "Akragas",
+  "description": "Akragas/Agrigentum was an ancient city of Sicily and is now known as Agrigento. The Archaeological Area of Agrigento was inscribed as a UNESCO World Heritage Site in 1997.",
+  "nameRecord": {
+   "nameType": "geographic",
+   "transcriptionAccuracy": "accurate",
+   "associationCertainty": "certain",
+   "romanized": "Akragas",
+   "attestations": [
+    {
+     "timePeriod": "archaic",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/archaic",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "classical",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/classical",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "hellenistic-republican",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/hellenistic-republican",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "roman",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/roman",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "late-antique",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/late-antique",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    }
+   ],
+   "references": [],
+   "id": "akragas",
+   "end": 640,
+   "contributors": [
+    {
+     "username": null,
+     "name": "R. Talbert"
+    },
+    {
+     "username": null,
+     "name": "T. Elliott"
+    },
+    {
+     "username": "sgillies",
+     "homepage": null,
+     "name": "Sean Gillies",
+     "uri": "https://pleiades.stoa.org/author/sgillies"
+    }
+   ],
+   "provenance": "Barrington Atlas: BAtlas 47 D4 Akragas/Agrigentum",
+   "associationCertaintyURI": "https://pleiades.stoa.org/vocabularies/association-certainty/certain",
+   "start": -750,
+   "details": "",
+   "review_state": "published",
+   "description": "",
+   "transcriptionCompleteness": "complete",
+   "language": "",
+   "created": "2010-11-11T15:06:45Z",
+   "uri": "https://pleiades.stoa.org/places/462086/akragas",
+   "creators": [
+    {
+     "username": null,
+     "name": "R.J.A. Wilson"
+    }
+   ],
+   "attested": "",
+   "@type": "Name",
+   "history": [
+    {
+     "comment": "Global migration and reindexing of citations and provenance, February 2012",
+     "modifiedBy": "admin",
+     "modified": "2012-02-15T05:19:13Z"
+    },
+    {
+     "action": "Publish externally",
+     "modifiedBy": "thomase",
+     "modified": "2011-12-16T15:10:40Z"
+    },
+    {
+     "action": "Submit for review",
+     "modifiedBy": "thomase",
+     "modified": "2011-12-16T15:10:40Z"
+    },
+    {
+     "action": "Create",
+     "modifiedBy": "thomase",
+     "modified": "2011-12-16T15:10:40Z"
+    },
+    {
+     "action": "Publish externally",
+     "modifiedBy": "thomase",
+     "modified": "2010-11-11T20:00:17Z"
+    },
+    {
+     "action": "Submit for review",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-11T15:23:36Z"
+    },
+    {
+     "action": "Create",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-11T15:06:45Z"
+    }
+   ]
+  },
+  "coordinate": [
+   13.585475,
+   37.290594
+  ],
+  "cache": "immersion-place-462086.json",
+  "sha256": "9a627b70d9f13e673d34a646fb04a96270e11f7d4b5d54dc15df6ad3103ba89f"
+ },
+ {
+  "id": "lilybaeum",
+  "pleiadesId": "462281",
+  "name": "Lilybaeum",
+  "description": "Lilybaeum (modern Marsala) is located at the extreme westernmost point of Sicily. Lilybaeum was a Punic settlement that was conquered by the Romans in 241 B.C.",
+  "nameRecord": {
+   "nameType": "geographic",
+   "transcriptionAccuracy": "accurate",
+   "associationCertainty": "certain",
+   "romanized": "Lilybaeum",
+   "attestations": [
+    {
+     "timePeriod": "archaic",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/archaic",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "classical",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/classical",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "hellenistic-republican",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/hellenistic-republican",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "roman",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/roman",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "late-antique",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/late-antique",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    }
+   ],
+   "references": [
+    {
+     "alternateURI": "",
+     "accessURI": "http://latin.packhum.org/loc/914/1/579/1055-1064,1220-1229,1589-1598",
+     "citationDetail": "",
+     "citationTypeURI": "http://purl.org/spar/cito/citesAsEvidence",
+     "shortTitle": "",
+     "bibliographicURI": "",
+     "formattedCitation": "Liv. (PHI) 21.49.6.2, 21.49.8.1, 21.49.9.2",
+     "otherIdentifier": " ",
+     "type": "citesAsEvidence"
+    }
+   ],
+   "id": "lilybaeum",
+   "end": 640,
+   "contributors": [
+    {
+     "username": null,
+     "name": "R. Talbert"
+    },
+    {
+     "username": "sgillies",
+     "homepage": null,
+     "name": "Sean Gillies",
+     "uri": "https://pleiades.stoa.org/author/sgillies"
+    },
+    {
+     "username": "thomase",
+     "homepage": null,
+     "name": "Tom Elliott",
+     "uri": "https://pleiades.stoa.org/author/thomase"
+    },
+    {
+     "username": "jbecker",
+     "homepage": null,
+     "name": "Jeffrey Becker",
+     "uri": "https://pleiades.stoa.org/author/jbecker"
+    }
+   ],
+   "provenance": "Barrington Atlas: BAtlas 47 A3 Lilybaeum",
+   "associationCertaintyURI": "https://pleiades.stoa.org/vocabularies/association-certainty/certain",
+   "start": -750,
+   "details": "",
+   "review_state": "published",
+   "description": "",
+   "transcriptionCompleteness": "complete",
+   "language": "la",
+   "created": "2010-11-11T15:10:46Z",
+   "uri": "https://pleiades.stoa.org/places/462281/lilybaeum",
+   "creators": [
+    {
+     "username": null,
+     "name": "R.J.A. Wilson"
+    }
+   ],
+   "attested": "Lilybaeum",
+   "@type": "Name",
+   "history": [
+    {
+     "comment": "added reference to primary source",
+     "modifiedBy": "jbecker",
+     "modified": "2016-01-16T17:14:33Z"
+    },
+    {
+     "comment": "Global migration and reindexing of citations and provenance, February 2012",
+     "modifiedBy": "admin",
+     "modified": "2012-02-15T05:21:21Z"
+    },
+    {
+     "action": "Publish externally",
+     "modifiedBy": "thomase",
+     "modified": "2010-11-11T20:00:55Z"
+    },
+    {
+     "action": "Submit for review",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-11T15:24:11Z"
+    },
+    {
+     "action": "Create",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-11T15:10:46Z"
+    }
+   ]
+  },
+  "coordinate": [
+   12.429664909941717,
+   37.80273436048924
+  ],
+  "cache": "immersion-place-462281.json",
+  "sha256": "00b133e618e3e95fa6137a6be32c2a4dc8ead0b7a1cb3d9516e9a54a527c561e"
+ },
+ {
+  "id": "messana",
+  "pleiadesId": "462538",
+  "name": "Messana",
+  "description": "Zancle was founded as Greek colony in the eighth century B.C. Home of the Mamertines who called for Roman assistance against Carthaginian forces in 264 B.C., sparking the First Punic War.",
+  "nameRecord": {
+   "nameType": "geographic",
+   "transcriptionAccuracy": "accurate",
+   "associationCertainty": "certain",
+   "romanized": "Messana",
+   "attestations": [
+    {
+     "timePeriod": "archaic",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/archaic",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "classical",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/classical",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "hellenistic-republican",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/hellenistic-republican",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "roman",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/roman",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "late-antique",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/late-antique",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    }
+   ],
+   "references": [
+    {
+     "alternateURI": "",
+     "accessURI": "http://latin.packhum.org/loc/474/5/51/150-157",
+     "citationDetail": "",
+     "citationTypeURI": "http://purl.org/spar/cito/citesAsEvidence",
+     "shortTitle": "",
+     "bibliographicURI": "",
+     "formattedCitation": "Cic. In Verr. 2.2.19.3",
+     "otherIdentifier": " ",
+     "type": "citesAsEvidence"
+    },
+    {
+     "alternateURI": "",
+     "accessURI": "https://www.cambridge.org/us/talbert/talbertdatabase/TPPlace1499.html",
+     "citationDetail": "6B2 (Talbert 1499)",
+     "citationTypeURI": "http://purl.org/spar/cito/citesAsEvidence",
+     "shortTitle": "TP (Talbert: CUP)",
+     "bibliographicURI": "https://www.zotero.org/groups/pleiades/items/QT8GLGGI",
+     "formattedCitation": "<div class=\"csl-entry\">Talbert, Richard. “Database: Peutinger Map Names and Features, with Commentary and User’s Guide.” In <i>Explore the Peutinger Map</i>. Cambridge UP, 2010. http://www.cambridge.org/us/talbert/talbertdatabase/prm.html.</div>",
+     "otherIdentifier": "",
+     "type": "citesAsEvidence"
+    }
+   ],
+   "id": "messana",
+   "end": 640,
+   "contributors": [
+    {
+     "username": null,
+     "name": "R. Talbert"
+    },
+    {
+     "username": "sgillies",
+     "homepage": null,
+     "name": "Sean Gillies",
+     "uri": "https://pleiades.stoa.org/author/sgillies"
+    },
+    {
+     "username": "thomase",
+     "homepage": null,
+     "name": "Tom Elliott",
+     "uri": "https://pleiades.stoa.org/author/thomase"
+    },
+    {
+     "username": "jbecker",
+     "homepage": null,
+     "name": "Jeffrey Becker",
+     "uri": "https://pleiades.stoa.org/author/jbecker"
+    }
+   ],
+   "provenance": "Barrington Atlas: BAtlas 47 H2 Zancle/Messana",
+   "associationCertaintyURI": "https://pleiades.stoa.org/vocabularies/association-certainty/certain",
+   "start": -750,
+   "details": "",
+   "review_state": "published",
+   "description": "",
+   "transcriptionCompleteness": "complete",
+   "language": "la",
+   "created": "2010-11-11T15:15:44Z",
+   "uri": "https://pleiades.stoa.org/places/462538/messana",
+   "creators": [
+    {
+     "username": null,
+     "name": "R.J.A. Wilson"
+    }
+   ],
+   "attested": "Messana",
+   "@type": "Name",
+   "history": [
+    {
+     "comment": "update references, add TP ref.",
+     "modifiedBy": "jbecker",
+     "modified": "2025-05-28T21:47:03Z"
+    },
+    {
+     "comment": "added reference",
+     "modifiedBy": "jbecker",
+     "modified": "2015-05-17T00:04:07Z"
+    },
+    {
+     "comment": "Global migration and reindexing of citations and provenance, February 2012",
+     "modifiedBy": "admin",
+     "modified": "2012-02-15T05:24:12Z"
+    },
+    {
+     "comment": "Time periods copied from sibling. See http://atlantides.org/trac/pleiades/wiki/PlaceUpgradesAndMigrations",
+     "modifiedBy": "sgillies",
+     "modified": "2011-01-20T03:33:56Z"
+    },
+    {
+     "action": "Publish externally",
+     "modifiedBy": "thomase",
+     "modified": "2010-11-11T20:01:34Z"
+    },
+    {
+     "action": "Submit for review",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-11T15:24:53Z"
+    },
+    {
+     "action": "Create",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-11T15:15:44Z"
+    }
+   ]
+  },
+  "coordinate": [
+   15.556634,
+   38.192251
+  ],
+  "cache": "immersion-place-462538.json",
+  "sha256": "51eacbdb5067aefa050aeeb94f693dc50bfe71d67b4a450bcae4508d86634903"
+ },
+ {
+  "id": "carthago",
+  "pleiadesId": "314921",
+  "name": "Carthago",
+  "description": "The ancient city of Carthage, located in modern Tunis (Tunisia). Carthage engaged the Roman state in a series of wars conventionally referred to as the Punic Wars by scholars.",
+  "nameRecord": {
+   "nameType": "geographic",
+   "transcriptionAccuracy": "accurate",
+   "associationCertainty": "certain",
+   "romanized": "Carthago",
+   "attestations": [
+    {
+     "timePeriod": "archaic",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/archaic",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "classical",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/classical",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "hellenistic-republican",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/hellenistic-republican",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "roman",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/roman",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "late-antique",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/late-antique",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    }
+   ],
+   "references": [
+    {
+     "alternateURI": "",
+     "accessURI": "https://latin.packhum.org/loc/914/1/835/1297-1307",
+     "citationDetail": "26.42.7.1",
+     "citationTypeURI": "http://purl.org/spar/cito/citesAsEvidence",
+     "shortTitle": "Liv. (OCT: PHI)",
+     "bibliographicURI": "https://www.zotero.org/groups/pleiades/items/MCDKGDL9",
+     "formattedCitation": "<div class=\"csl-entry\">Titus Livius. <i>Titi Livi Ab Urbe Condita</i>. 5 vols. Clarendon: Oxford U.P, 1908. https://latin.packhum.org/loc/914/1/0#0.</div>",
+     "otherIdentifier": "",
+     "type": "citesAsEvidence"
+    }
+   ],
+   "id": "carthago",
+   "end": 640,
+   "contributors": [
+    {
+     "username": null,
+     "name": "R. Warner"
+    },
+    {
+     "username": null,
+     "name": "R. Talbert"
+    },
+    {
+     "username": "sgillies",
+     "homepage": null,
+     "name": "Sean Gillies",
+     "uri": "https://pleiades.stoa.org/author/sgillies"
+    },
+    {
+     "username": "thomase",
+     "homepage": null,
+     "name": "Tom Elliott",
+     "uri": "https://pleiades.stoa.org/author/thomase"
+    },
+    {
+     "username": "jbecker",
+     "homepage": null,
+     "name": "Jeffrey Becker",
+     "uri": "https://pleiades.stoa.org/author/jbecker"
+    }
+   ],
+   "provenance": "Barrington Atlas: BAtlas 32 F3 Carthago",
+   "associationCertaintyURI": "https://pleiades.stoa.org/vocabularies/association-certainty/certain",
+   "start": -750,
+   "details": "",
+   "review_state": "published",
+   "description": "",
+   "transcriptionCompleteness": "complete",
+   "language": "la",
+   "created": "2023-07-28T05:20:46Z",
+   "uri": "https://pleiades.stoa.org/places/314921/carthago",
+   "creators": [
+    {
+     "username": null,
+     "name": "R.B. Hitchner"
+    }
+   ],
+   "attested": "Carthago",
+   "@type": "Name",
+   "history": [
+    {
+     "comment": "add Latin name, add Livy reference,",
+     "modifiedBy": "thomase",
+     "modified": "2023-07-28T18:53:47Z"
+    },
+    {
+     "comment": "Baseline created",
+     "modifiedBy": "jbecker",
+     "modified": "2023-07-28T05:20:46Z"
+    },
+    {
+     "comment": "Global migration and reindexing of citations and provenance, February 2012",
+     "modifiedBy": "admin",
+     "modified": "2012-02-15T04:08:09Z"
+    },
+    {
+     "action": "Publish externally",
+     "modifiedBy": "thomase",
+     "modified": "2011-11-21T14:17:43Z"
+    },
+    {
+     "action": "Submit for review",
+     "modifiedBy": "thomase",
+     "modified": "2011-11-21T14:17:43Z"
+    },
+    {
+     "action": "Create",
+     "modifiedBy": "thomase",
+     "modified": "2011-11-21T14:17:42Z"
+    },
+    {
+     "action": "Publish externally",
+     "modifiedBy": "thomase",
+     "modified": "2010-09-29T10:30:04Z"
+    },
+    {
+     "action": "Submit for review",
+     "modifiedBy": "sgillies",
+     "modified": "2010-09-28T05:09:06Z"
+    },
+    {
+     "action": "Create",
+     "modifiedBy": "sgillies",
+     "modified": "2010-09-28T04:55:42Z"
+    }
+   ]
+  },
+  "coordinate": [
+   10.323056,
+   36.853056
+  ],
+  "cache": "immersion-place-314921.json",
+  "sha256": "de79d09ce0bc2100071bc87947e5c2c1884a117cb115b4475909e119b928bb45"
+ },
+ {
+  "id": "utica",
+  "pleiadesId": "315248",
+  "name": "Utica",
+  "description": "A Punic center located west of Carthage.",
+  "nameRecord": {
+   "nameType": "geographic",
+   "transcriptionAccuracy": "accurate",
+   "associationCertainty": "certain",
+   "romanized": "Utica",
+   "attestations": [
+    {
+     "timePeriod": "archaic",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/archaic",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "classical",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/classical",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "hellenistic-republican",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/hellenistic-republican",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "roman",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/roman",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "late-antique",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/late-antique",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    }
+   ],
+   "references": [
+    {
+     "alternateURI": "",
+     "accessURI": "https://latin.packhum.org/loc/426/1/87/60-65,1174-1179,1483-1488,1568-1573",
+     "citationDetail": "88.1.1, 88.5.4, 88.7.2, 88.7.3",
+     "citationTypeURI": "http://purl.org/spar/cito/citesAsEvidence",
+     "shortTitle": "BAfr. (PHI: Klotz)",
+     "bibliographicURI": "https://www.zotero.org/groups/pleiades/items/KLSPTK5N",
+     "formattedCitation": "<div class=\"csl-entry\">Caesar, Julius, Alfred Klotz, and Aulus Hirtius. <i>Bellum Africum ; Bellum Alexandrinum ; Bellum Hispaniense</i>. [Text only ed.]. Los Altos, Calif.: Packard Humanities Institute, 1991. http://latin.packhum.org/loc/426/1/0#0.</div>",
+     "otherIdentifier": "",
+     "type": "citesAsEvidence"
+    }
+   ],
+   "id": "utica",
+   "end": 640,
+   "contributors": [
+    {
+     "username": null,
+     "name": "R. Warner"
+    },
+    {
+     "username": null,
+     "name": "R. Talbert"
+    },
+    {
+     "username": "sgillies",
+     "homepage": null,
+     "name": "Sean Gillies",
+     "uri": "https://pleiades.stoa.org/author/sgillies"
+    },
+    {
+     "username": "thomase",
+     "homepage": null,
+     "name": "Tom Elliott",
+     "uri": "https://pleiades.stoa.org/author/thomase"
+    },
+    {
+     "username": "jbecker",
+     "homepage": null,
+     "name": "Jeffrey Becker",
+     "uri": "https://pleiades.stoa.org/author/jbecker"
+    }
+   ],
+   "provenance": "Barrington Atlas: BAtlas 32 F2 Utica",
+   "associationCertaintyURI": "https://pleiades.stoa.org/vocabularies/association-certainty/certain",
+   "start": -750,
+   "details": "",
+   "review_state": "published",
+   "description": "",
+   "transcriptionCompleteness": "complete",
+   "language": "la",
+   "created": "2023-12-02T17:43:24Z",
+   "uri": "https://pleiades.stoa.org/places/315248/utica",
+   "creators": [
+    {
+     "username": null,
+     "name": "R.B. Hitchner"
+    }
+   ],
+   "attested": "Utica",
+   "@type": "Name",
+   "history": [
+    {
+     "comment": "add reference; update reference",
+     "modifiedBy": "thomase",
+     "modified": "2023-12-04T23:31:15Z"
+    },
+    {
+     "comment": "Baseline created",
+     "modifiedBy": "jbecker",
+     "modified": "2023-12-02T17:43:24Z"
+    },
+    {
+     "comment": "Global migration and reindexing of citations and provenance, February 2012",
+     "modifiedBy": "admin",
+     "modified": "2012-02-15T04:13:32Z"
+    },
+    {
+     "action": "Publish externally",
+     "modifiedBy": "thomase",
+     "modified": "2010-09-29T10:31:43Z"
+    },
+    {
+     "action": "Submit for review",
+     "modifiedBy": "sgillies",
+     "modified": "2010-09-28T05:10:08Z"
+    },
+    {
+     "action": "Create",
+     "modifiedBy": "sgillies",
+     "modified": "2010-09-28T05:05:02Z"
+    }
+   ]
+  },
+  "coordinate": [
+   10.060007765147134,
+   37.05587745032564
+  ],
+  "cache": "immersion-place-315248.json",
+  "sha256": "da7bc2ee9c4dc0d1c852cafe37032f39f71bde7fdb676ca86b26e4329e9d7ecc"
+ },
+ {
+  "id": "massalia",
+  "pleiadesId": "148127",
+  "name": "Massalia",
+  "description": "Massalia/Massilia (modern Marseille, France) was founded by Phocaean Greeks ca. 600 B.C. as a trading outpost. Massalia, in turn, established its own secondary colonies. During the Punic Wars Massalia, was allied to Rome and, following the sacking of Carthage in 146 B.C., the settlement enjoyed increased economic vitality.",
+  "nameRecord": {
+   "nameType": "geographic",
+   "transcriptionAccuracy": "accurate",
+   "associationCertainty": "certain",
+   "romanized": "Massalia",
+   "attestations": [
+    {
+     "timePeriod": "archaic",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/archaic",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "classical",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/classical",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "hellenistic-republican",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/hellenistic-republican",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "roman",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/roman",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    }
+   ],
+   "references": [],
+   "id": "massalia",
+   "end": 300,
+   "contributors": [
+    {
+     "username": null,
+     "name": "R. Talbert"
+    },
+    {
+     "username": null,
+     "name": "T. Elliott"
+    },
+    {
+     "username": "sgillies",
+     "homepage": null,
+     "name": "Sean Gillies",
+     "uri": "https://pleiades.stoa.org/author/sgillies"
+    }
+   ],
+   "provenance": "Barrington Atlas: BAtlas 15 E3 Massalia/Massilia",
+   "associationCertaintyURI": "https://pleiades.stoa.org/vocabularies/association-certainty/certain",
+   "start": -750,
+   "details": "",
+   "review_state": "published",
+   "description": "",
+   "transcriptionCompleteness": "complete",
+   "language": "",
+   "created": "2009-11-01T16:52:20Z",
+   "uri": "https://pleiades.stoa.org/places/148127/massalia",
+   "creators": [
+    {
+     "username": null,
+     "name": "S. Loseby"
+    }
+   ],
+   "attested": "",
+   "@type": "Name",
+   "history": [
+    {
+     "comment": "Global migration and reindexing of citations and provenance, February 2012",
+     "modifiedBy": "admin",
+     "modified": "2012-02-15T02:30:14Z"
+    },
+    {
+     "comment": "Global migration and reindexing of citations and provenance, February 2012",
+     "modifiedBy": "admin",
+     "modified": "2012-02-15T00:08:21Z"
+    },
+    {
+     "action": "Publish externally",
+     "modifiedBy": "thomase",
+     "modified": "2010-05-19T02:20:13Z"
+    },
+    {
+     "action": "Submit for review",
+     "modifiedBy": "sgillies",
+     "modified": "2009-11-01T21:03:07Z"
+    },
+    {
+     "action": "Create",
+     "modifiedBy": "sgillies",
+     "modified": "2009-11-01T16:52:20Z"
+    }
+   ]
+  },
+  "coordinate": [
+   5.382499,
+   43.296854
+  ],
+  "cache": "immersion-place-148127.json",
+  "sha256": "562fbe4b087cf06399fd06acf3f336167c6b9b542d06a8d56defb94f9276454b"
+ },
+ {
+  "id": "emporion",
+  "pleiadesId": "246382",
+  "name": "Emporion",
+  "description": "A major economic center in the Iberian peninsula, Emporiae (modern Empúries) had indigenous origins but would be the site of a large Greek colonial city.",
+  "nameRecord": {
+   "nameType": "geographic",
+   "transcriptionAccuracy": "accurate",
+   "associationCertainty": "certain",
+   "romanized": "Emporion",
+   "attestations": [
+    {
+     "timePeriod": "archaic",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/archaic",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "classical",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/classical",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "hellenistic-republican",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/hellenistic-republican",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "roman",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/roman",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "late-antique",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/late-antique",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    }
+   ],
+   "references": [
+    {
+     "alternateURI": "",
+     "accessURI": "http://data.perseus.org/citations/urn:cts:greekLit:tlg0099.tlg001.perseus-grc1:3.4.8",
+     "citationDetail": "3.4.8",
+     "citationTypeURI": "http://purl.org/spar/cito/citesAsEvidence",
+     "shortTitle": "Str. (Meineke: Perseus)",
+     "bibliographicURI": "https://www.zotero.org/groups/pleiades/items/FEVTVBA7",
+     "formattedCitation": "<div class=\"csl-entry\">Strabo. <i>Strabonis Geographica: recognovit Augustus Meineke.</i> Edited by August Meineke. 3 in 2 vols. Lipsiae, 1877.</div>",
+     "otherIdentifier": " ",
+     "type": "citesAsEvidence"
+    }
+   ],
+   "id": "emporion",
+   "end": 640,
+   "contributors": [
+    {
+     "username": null,
+     "name": "R. Talbert"
+    },
+    {
+     "username": "sgillies",
+     "homepage": null,
+     "name": "Sean Gillies",
+     "uri": "https://pleiades.stoa.org/author/sgillies"
+    },
+    {
+     "username": "thomase",
+     "homepage": null,
+     "name": "Tom Elliott",
+     "uri": "https://pleiades.stoa.org/author/thomase"
+    },
+    {
+     "username": "jbecker",
+     "homepage": null,
+     "name": "Jeffrey Becker",
+     "uri": "https://pleiades.stoa.org/author/jbecker"
+    }
+   ],
+   "provenance": "Barrington Atlas: BAtlas 25 I3 Emporiae",
+   "associationCertaintyURI": "https://pleiades.stoa.org/vocabularies/association-certainty/certain",
+   "start": -750,
+   "details": "",
+   "review_state": "published",
+   "description": "",
+   "transcriptionCompleteness": "complete",
+   "language": "grc",
+   "created": "2010-11-09T18:58:14Z",
+   "uri": "https://pleiades.stoa.org/places/246382/emporion",
+   "creators": [
+    {
+     "username": null,
+     "name": "H.S. Sivan"
+    },
+    {
+     "username": null,
+     "name": "S.J. Keay"
+    },
+    {
+     "username": null,
+     "name": "R.W. Mathisen"
+    }
+   ],
+   "attested": "Ἐμποριτῶν",
+   "@type": "Name",
+   "history": [
+    {
+     "comment": "Edited",
+     "modifiedBy": "jbecker",
+     "modified": "2020-11-25T00:52:08Z"
+    },
+    {
+     "comment": "added reference",
+     "modifiedBy": "jbecker",
+     "modified": "2014-03-23T03:43:00Z"
+    },
+    {
+     "comment": "Global migration and reindexing of citations and provenance, February 2012",
+     "modifiedBy": "admin",
+     "modified": "2012-02-15T03:31:58Z"
+    },
+    {
+     "comment": "Time periods copied from sibling. See http://atlantides.org/trac/pleiades/wiki/PlaceUpgradesAndMigrations",
+     "modifiedBy": "sgillies",
+     "modified": "2011-01-20T03:21:57Z"
+    },
+    {
+     "action": "Publish externally",
+     "modifiedBy": "thomase",
+     "modified": "2010-11-10T17:48:17Z"
+    },
+    {
+     "action": "Submit for review",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-09T19:11:11Z"
+    },
+    {
+     "action": "Create",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-09T18:58:14Z"
+    }
+   ]
+  },
+  "coordinate": [
+   3.1145495,
+   42.13342
+  ],
+  "cache": "immersion-place-246382.json",
+  "sha256": "fd02b68ca2caf07d089d3d10c8efe536f92303a3437cb091d3463714ded02d66"
+ },
+ {
+  "id": "arse",
+  "pleiadesId": "266021",
+  "name": "Arse",
+  "description": "An ancient place, cited: BAtlas 27 E2 Saguntum/Arse",
+  "nameRecord": {
+   "nameType": "geographic",
+   "transcriptionAccuracy": "accurate",
+   "associationCertainty": "certain",
+   "romanized": "Arse",
+   "attestations": [
+    {
+     "timePeriod": "classical",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/classical",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "hellenistic-republican",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/hellenistic-republican",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "roman",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/roman",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "late-antique",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/late-antique",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    }
+   ],
+   "references": [],
+   "id": "arse",
+   "end": 640,
+   "contributors": [
+    {
+     "username": null,
+     "name": "R. Warner"
+    },
+    {
+     "username": null,
+     "name": "R. Talbert"
+    },
+    {
+     "username": null,
+     "name": "T. Elliott"
+    },
+    {
+     "username": "sgillies",
+     "homepage": null,
+     "name": "Sean Gillies",
+     "uri": "https://pleiades.stoa.org/author/sgillies"
+    }
+   ],
+   "provenance": "Barrington Atlas: BAtlas 27 E2 Saguntum/Arse",
+   "associationCertaintyURI": "https://pleiades.stoa.org/vocabularies/association-certainty/certain",
+   "start": -550,
+   "details": "",
+   "review_state": "published",
+   "description": "",
+   "transcriptionCompleteness": "complete",
+   "language": "",
+   "created": "2010-09-24T19:05:28Z",
+   "uri": "https://pleiades.stoa.org/places/266021/arse",
+   "creators": [
+    {
+     "username": null,
+     "name": "P.O. Spann"
+    }
+   ],
+   "attested": "",
+   "@type": "Name",
+   "history": [
+    {
+     "comment": "Global migration and reindexing of citations and provenance, February 2012",
+     "modifiedBy": "admin",
+     "modified": "2012-02-15T03:52:30Z"
+    },
+    {
+     "comment": "Time periods copied from sibling. See http://atlantides.org/trac/pleiades/wiki/PlaceUpgradesAndMigrations",
+     "modifiedBy": "sgillies",
+     "modified": "2011-01-20T03:20:02Z"
+    },
+    {
+     "action": "Publish externally",
+     "modifiedBy": "thomase",
+     "modified": "2010-09-24T19:34:38Z"
+    },
+    {
+     "action": "Submit for review",
+     "modifiedBy": "sgillies",
+     "modified": "2010-09-24T19:10:39Z"
+    },
+    {
+     "action": "Create",
+     "modifiedBy": "sgillies",
+     "modified": "2010-09-24T19:05:28Z"
+    }
+   ]
+  },
+  "coordinate": [
+   -0.2772475,
+   39.678125
+  ],
+  "cache": "immersion-place-266021.json",
+  "sha256": "49329b0b4a2d8fce61e7a371783da80686173396f2ead789aa5340a7f8a281dd"
+ },
+ {
+  "id": "gadeira",
+  "pleiadesId": "256177",
+  "name": "Gadeira",
+  "description": "Gadeira/Gades/Col. Augusta Gaditana (modern Cadiz, Spain) is an ancient city of Spain and one of the oldest continuously occupied cities of Europe. Its origins may be Phoenician (Gadir (Phoenician: גדר)).",
+  "nameRecord": {
+   "nameType": "geographic",
+   "transcriptionAccuracy": "accurate",
+   "associationCertainty": "certain",
+   "romanized": "Gadeira",
+   "attestations": [
+    {
+     "timePeriod": "archaic",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/archaic",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "classical",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/classical",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "hellenistic-republican",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/hellenistic-republican",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "roman",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/roman",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "late-antique",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/late-antique",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    }
+   ],
+   "references": [
+    {
+     "alternateURI": "",
+     "accessURI": "http://data.perseus.org/citations/urn:cts:greekLit:tlg0099.tlg001.perseus-grc1:3.1.9",
+     "citationDetail": "3.1.9",
+     "citationTypeURI": "http://purl.org/spar/cito/citesAsEvidence",
+     "shortTitle": "Str. (Meineke: Perseus)",
+     "bibliographicURI": "https://www.zotero.org/groups/pleiades/items/FEVTVBA7",
+     "formattedCitation": "<div class=\"csl-entry\">Strabo. <i>Strabonis Geographica: recognovit Augustus Meineke.</i> Edited by August Meineke. 3 in 2 vols. Lipsiae, 1877.</div>",
+     "otherIdentifier": "",
+     "type": "citesAsEvidence"
+    }
+   ],
+   "id": "gadeira",
+   "end": 640,
+   "contributors": [
+    {
+     "username": null,
+     "name": "R. Warner"
+    },
+    {
+     "username": null,
+     "name": "R. Talbert"
+    },
+    {
+     "username": "sgillies",
+     "homepage": null,
+     "name": "Sean Gillies",
+     "uri": "https://pleiades.stoa.org/author/sgillies"
+    },
+    {
+     "username": "thomase",
+     "homepage": null,
+     "name": "Tom Elliott",
+     "uri": "https://pleiades.stoa.org/author/thomase"
+    },
+    {
+     "username": "jbecker",
+     "homepage": null,
+     "name": "Jeffrey Becker",
+     "uri": "https://pleiades.stoa.org/author/jbecker"
+    }
+   ],
+   "provenance": "Barrington Atlas: BAtlas 26 D5 Gadeira/Gades/Col. Augusta Gaditana",
+   "associationCertaintyURI": "https://pleiades.stoa.org/vocabularies/association-certainty/certain",
+   "start": -750,
+   "details": "",
+   "review_state": "published",
+   "description": "",
+   "transcriptionCompleteness": "complete",
+   "language": "grc",
+   "created": "2010-11-09T19:34:15Z",
+   "uri": "https://pleiades.stoa.org/places/256177/gadeira",
+   "creators": [
+    {
+     "username": null,
+     "name": "Jr."
+    },
+    {
+     "username": null,
+     "name": "F.H. Stanley"
+    },
+    {
+     "username": null,
+     "name": "R.C. Knapp"
+    }
+   ],
+   "attested": "Γάδειρα",
+   "@type": "Name",
+   "history": [
+    {
+     "comment": "reference",
+     "modifiedBy": "jbecker",
+     "modified": "2019-06-13T16:55:04Z"
+    },
+    {
+     "comment": "Global migration and reindexing of citations and provenance, February 2012",
+     "modifiedBy": "admin",
+     "modified": "2012-02-15T03:43:56Z"
+    },
+    {
+     "action": "Publish externally",
+     "modifiedBy": "thomase",
+     "modified": "2010-11-10T17:52:23Z"
+    },
+    {
+     "action": "Submit for review",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-09T20:26:48Z"
+    },
+    {
+     "action": "Create",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-09T19:34:15Z"
+    }
+   ]
+  },
+  "coordinate": [
+   -6.293120666666667,
+   36.529277666666665
+  ],
+  "cache": "immersion-place-256177.json",
+  "sha256": "84cca31da191b883d4eb9962a8c2085a0d38a919ef7220751d792b4e6de12959"
+ },
+ {
+  "id": "athenae",
+  "pleiadesId": "579885",
+  "name": "Athenae",
+  "description": "A major Greek city-state and the principal city of Attika. Modern Athens in Greece.",
+  "nameRecord": {
+   "nameType": "geographic",
+   "transcriptionAccuracy": "accurate",
+   "associationCertainty": "certain",
+   "romanized": "Athenae",
+   "attestations": [
+    {
+     "timePeriod": "archaic",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/archaic",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "classical",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/classical",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "hellenistic-republican",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/hellenistic-republican",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "roman",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/roman",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "late-antique",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/late-antique",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    }
+   ],
+   "references": [
+    {
+     "alternateURI": "",
+     "accessURI": "http://latin.packhum.org/loc/978/1/438/287-294#438",
+     "citationDetail": "",
+     "citationTypeURI": "http://purl.org/spar/cito/citesAsEvidence",
+     "shortTitle": "",
+     "bibliographicURI": "",
+     "formattedCitation": "Plin. HN (Mayhoff: PHI) 6.215.5",
+     "otherIdentifier": " ",
+     "type": "citesAsEvidence"
+    }
+   ],
+   "id": "athenae",
+   "end": 640,
+   "contributors": [
+    {
+     "username": null,
+     "name": "R. Talbert"
+    },
+    {
+     "username": "sgillies",
+     "homepage": null,
+     "name": "Sean Gillies",
+     "uri": "https://pleiades.stoa.org/author/sgillies"
+    },
+    {
+     "username": "thomase",
+     "homepage": null,
+     "name": "Tom Elliott",
+     "uri": "https://pleiades.stoa.org/author/thomase"
+    }
+   ],
+   "provenance": "Barrington Atlas: BAtlas 59 B3 Athenae",
+   "associationCertaintyURI": "https://pleiades.stoa.org/vocabularies/association-certainty/certain",
+   "start": -750,
+   "details": "",
+   "review_state": "published",
+   "description": "Ancient Latin name of Athens.",
+   "transcriptionCompleteness": "complete",
+   "language": "la",
+   "created": "2016-06-11T21:05:19Z",
+   "uri": "https://pleiades.stoa.org/places/579885/athenae",
+   "creators": [
+    {
+     "username": null,
+     "name": "J.S. Traill"
+    }
+   ],
+   "attested": "Athenae",
+   "@type": "Name",
+   "history": [
+    {
+     "comment": "added language/script, attested form, Pliny reference",
+     "modifiedBy": "thomase",
+     "modified": "2016-06-11T21:07:10Z"
+    },
+    {
+     "comment": "Baseline created",
+     "modifiedBy": "thomase",
+     "modified": "2016-06-11T21:05:15Z"
+    },
+    {
+     "comment": "Global migration and reindexing of citations and provenance, February 2012",
+     "modifiedBy": "admin",
+     "modified": "2012-02-15T06:40:35Z"
+    },
+    {
+     "action": "Publish externally",
+     "modifiedBy": "thomase",
+     "modified": "2011-11-17T18:49:36Z"
+    },
+    {
+     "action": "Submit for review",
+     "modifiedBy": "thomase",
+     "modified": "2011-11-17T18:44:23Z"
+    },
+    {
+     "action": "Create",
+     "modifiedBy": "thomase",
+     "modified": "2011-11-17T18:43:33Z"
+    },
+    {
+     "action": "Publish externally",
+     "modifiedBy": "thomase",
+     "modified": "2010-11-10T22:07:17Z"
+    },
+    {
+     "action": "Submit for review",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-10T22:04:17Z"
+    },
+    {
+     "action": "Create",
+     "modifiedBy": "sgillies",
+     "modified": "2010-11-10T21:31:33Z"
+    }
+   ]
+  },
+  "coordinate": [
+   23.723954796773654,
+   37.97164747289856
+  ],
+  "cache": "immersion-place-579885.json",
+  "sha256": "28f046aeabcbfc94741b1ed2e98be13d5203405532211368c0663cf512990bb4"
+ },
+ {
+  "id": "korinthos",
+  "pleiadesId": "570182",
+  "name": "Korinthos",
+  "description": "The ancient Greek and Roman city of Corinth, located in the Peloponnese, Greece. Also known today as Archaia Korinthos and not to be confused with the nearby modern town.",
+  "nameRecord": {
+   "nameType": "geographic",
+   "transcriptionAccuracy": "accurate",
+   "associationCertainty": "certain",
+   "romanized": "Korinthos",
+   "attestations": [
+    {
+     "timePeriod": "roman",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/roman",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "hellenistic-republican",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/hellenistic-republican",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    }
+   ],
+   "references": [
+    {
+     "alternateURI": "",
+     "accessURI": "http://data.perseus.org/citations/urn:cts:greekLit:tlg0099.tlg001.perseus-grc1:8.6.10",
+     "citationDetail": "8.6.10",
+     "citationTypeURI": "http://purl.org/spar/cito/citesAsEvidence",
+     "shortTitle": "Str. (Meineke: Perseus)",
+     "bibliographicURI": "https://www.zotero.org/groups/pleiades/items/FEVTVBA7",
+     "formattedCitation": "<div class=\"csl-entry\">Strabo. <i>Strabonis Geographica: recognovit Augustus Meineke.</i> Edited by August Meineke. 3 in 2 vols. Lipsiae, 1877. http://data.perseus.org/texts/urn:cts:greekLit:tlg0099.tlg001.perseus-grc1.</div>",
+     "otherIdentifier": " ",
+     "type": "citesAsEvidence"
+    }
+   ],
+   "id": "korinthos",
+   "end": 300,
+   "contributors": [
+    {
+     "username": "jbecker",
+     "homepage": null,
+     "name": "Jeffrey Becker",
+     "uri": "https://pleiades.stoa.org/author/jbecker"
+    },
+    {
+     "username": "sgillies",
+     "homepage": null,
+     "name": "Sean Gillies",
+     "uri": "https://pleiades.stoa.org/author/sgillies"
+    }
+   ],
+   "provenance": "Barrington Atlas: BAtlas 58 D2 Corinthus",
+   "associationCertaintyURI": "https://pleiades.stoa.org/vocabularies/association-certainty/certain",
+   "start": -330,
+   "details": "",
+   "review_state": "published",
+   "description": "",
+   "transcriptionCompleteness": "complete",
+   "language": "grc",
+   "created": "2011-10-28T13:17:40Z",
+   "uri": "https://pleiades.stoa.org/places/570182/korinthos",
+   "creators": [
+    {
+     "username": "thomase",
+     "homepage": null,
+     "name": "Tom Elliott",
+     "uri": "https://pleiades.stoa.org/author/thomase"
+    }
+   ],
+   "attested": "Κόρινθος",
+   "@type": "Name",
+   "history": [
+    {
+     "comment": "Update Perseus uri for Strabo",
+     "modifiedBy": "jbecker",
+     "modified": "2024-02-25T13:27:34Z"
+    },
+    {
+     "comment": "Update Strabo reference ",
+     "modifiedBy": "jbecker",
+     "modified": "2024-02-25T13:26:25Z"
+    },
+    {
+     "comment": "Global migration and reindexing of citations and provenance, February 2012",
+     "modifiedBy": "admin",
+     "modified": "2012-02-15T06:26:24Z"
+    },
+    {
+     "action": "Publish externally",
+     "modifiedBy": "thomase",
+     "modified": "2011-10-28T13:24:57Z"
+    },
+    {
+     "action": "Submit for review",
+     "modifiedBy": "thomase",
+     "modified": "2011-10-28T13:24:12Z"
+    },
+    {
+     "action": "Create",
+     "modifiedBy": "thomase",
+     "modified": "2011-10-28T13:21:12Z"
+    },
+    {
+     "action": "Publish externally",
+     "modifiedBy": "thomase",
+     "modified": "2011-10-28T13:17:59Z"
+    },
+    {
+     "action": "Submit for review",
+     "modifiedBy": "thomase",
+     "modified": "2011-10-28T13:17:52Z"
+    },
+    {
+     "action": "Create",
+     "modifiedBy": "thomase",
+     "modified": "2011-10-28T13:17:41Z"
+    }
+   ]
+  },
+  "coordinate": [
+   22.878614390874485,
+   37.90564164345828
+  ],
+  "cache": "immersion-place-570182.json",
+  "sha256": "a841b39d6cdbc8f4f5ac53225f137c3cac9bed7ce9e753d45317ffcbc2e93b44"
+ },
+ {
+  "id": "sparta",
+  "pleiadesId": "570685",
+  "name": "Sparta",
+  "description": "Sparta was a prominent city-state (polis) of ancient Greece.",
+  "nameRecord": {
+   "nameType": "geographic",
+   "transcriptionAccuracy": "accurate",
+   "associationCertainty": "certain",
+   "romanized": "Sparta",
+   "attestations": [
+    {
+     "timePeriod": "archaic",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/archaic",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "classical",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/classical",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "hellenistic-republican",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/hellenistic-republican",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "roman",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/roman",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    }
+   ],
+   "references": [],
+   "id": "sparta",
+   "end": 300,
+   "contributors": [
+    {
+     "username": null,
+     "name": "R. Talbert"
+    },
+    {
+     "username": null,
+     "name": "T. Elliott"
+    },
+    {
+     "username": "sgillies",
+     "homepage": null,
+     "name": "Sean Gillies",
+     "uri": "https://pleiades.stoa.org/author/sgillies"
+    }
+   ],
+   "provenance": "Barrington Atlas: BAtlas 58 C3 Sparta",
+   "associationCertaintyURI": "https://pleiades.stoa.org/vocabularies/association-certainty/certain",
+   "start": -750,
+   "details": "",
+   "review_state": "published",
+   "description": "",
+   "transcriptionCompleteness": "complete",
+   "language": "",
+   "created": "2010-09-20T20:55:12Z",
+   "uri": "https://pleiades.stoa.org/places/570685/sparta",
+   "creators": [
+    {
+     "username": null,
+     "name": "J. McK. Camp II"
+    },
+    {
+     "username": null,
+     "name": "G. Reger"
+    }
+   ],
+   "attested": "",
+   "@type": "Name",
+   "history": [
+    {
+     "comment": "Global migration and reindexing of citations and provenance, February 2012",
+     "modifiedBy": "admin",
+     "modified": "2012-02-15T06:33:29Z"
+    },
+    {
+     "action": "Publish externally",
+     "modifiedBy": "thomase",
+     "modified": "2010-09-22T18:39:06Z"
+    },
+    {
+     "action": "Submit for review",
+     "modifiedBy": "sgillies",
+     "modified": "2010-09-20T22:19:57Z"
+    },
+    {
+     "action": "Create",
+     "modifiedBy": "sgillies",
+     "modified": "2010-09-20T20:55:12Z"
+    }
+   ]
+  },
+  "coordinate": [
+   22.424672282445528,
+   37.0817824552019
+  ],
+  "cache": "immersion-place-570685.json",
+  "sha256": "047a9be71a057100b64683a020aba261e4a134d3de25db48616fb710d6715bfb"
+ },
+ {
+  "id": "alexandria",
+  "pleiadesId": "727070",
+  "name": "Alexandria",
+  "description": "The ancient port city in Egypt's Nile Delta, founded by Alexander the Great in 332/331 BCE.",
+  "nameRecord": {
+   "nameType": "geographic",
+   "transcriptionAccuracy": "accurate",
+   "associationCertainty": "certain",
+   "romanized": "Alexandria",
+   "attestations": [
+    {
+     "timePeriod": "hellenistic-republican",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/hellenistic-republican",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "roman",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/roman",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "late-antique",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/late-antique",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    }
+   ],
+   "references": [],
+   "id": "alexandria",
+   "end": 640,
+   "contributors": [
+    {
+     "username": null,
+     "name": "R. Talbert"
+    },
+    {
+     "username": null,
+     "name": "T. Elliott"
+    },
+    {
+     "username": "sgillies",
+     "homepage": null,
+     "name": "Sean Gillies",
+     "uri": "https://pleiades.stoa.org/author/sgillies"
+    }
+   ],
+   "provenance": "Barrington Atlas: BAtlas 74 B2 Alexandria",
+   "associationCertaintyURI": "https://pleiades.stoa.org/vocabularies/association-certainty/certain",
+   "start": -330,
+   "details": "",
+   "review_state": "published",
+   "description": "",
+   "transcriptionCompleteness": "complete",
+   "language": "",
+   "created": "2009-09-09T06:40:27Z",
+   "uri": "https://pleiades.stoa.org/places/727070/alexandria",
+   "creators": [
+    {
+     "username": null,
+     "name": "A. Bernand"
+    }
+   ],
+   "attested": "",
+   "@type": "Name",
+   "history": [
+    {
+     "comment": "Global migration and reindexing of citations and provenance, February 2012",
+     "modifiedBy": "admin",
+     "modified": "2012-02-15T08:06:43Z"
+    },
+    {
+     "action": "Publish externally",
+     "modifiedBy": "thomase",
+     "modified": "2009-09-09T17:26:57Z"
+    },
+    {
+     "action": "Submit for review",
+     "modifiedBy": "admin",
+     "modified": "2009-09-09T17:06:40Z"
+    },
+    {
+     "action": "Create",
+     "modifiedBy": "sgillies",
+     "modified": "2009-09-09T06:40:27Z"
+    }
+   ]
+  },
+  "coordinate": [
+   29.909773,
+   31.201435
+  ],
+  "cache": "immersion-place-727070.json",
+  "sha256": "ec3473ceebccfde0b1552f0a4ef536ae985e76e78a02934eaaa38b56fa068e40"
+ },
+ {
+  "id": "rhodos",
+  "pleiadesId": "590030",
+  "name": "Rhodos",
+  "description": "A settlement on the island of Rhodes.",
+  "nameRecord": {
+   "nameType": "geographic",
+   "transcriptionAccuracy": "accurate",
+   "associationCertainty": "certain",
+   "romanized": "Rhodos",
+   "attestations": [
+    {
+     "timePeriod": "classical",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/classical",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "hellenistic-republican",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/hellenistic-republican",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "roman",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/roman",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "late-antique",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/late-antique",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    }
+   ],
+   "references": [],
+   "id": "rhodos",
+   "end": 640,
+   "contributors": [
+    {
+     "username": null,
+     "name": "R. Talbert"
+    },
+    {
+     "username": null,
+     "name": "T. Elliott"
+    },
+    {
+     "username": "sgillies",
+     "homepage": null,
+     "name": "Sean Gillies",
+     "uri": "https://pleiades.stoa.org/author/sgillies"
+    }
+   ],
+   "provenance": "Barrington Atlas: BAtlas 60 G3 Rhodos",
+   "associationCertaintyURI": "https://pleiades.stoa.org/vocabularies/association-certainty/certain",
+   "start": -550,
+   "details": "",
+   "review_state": "published",
+   "description": "",
+   "transcriptionCompleteness": "complete",
+   "language": "",
+   "created": "2010-09-22T19:25:17Z",
+   "uri": "https://pleiades.stoa.org/places/590030/rhodos",
+   "creators": [
+    {
+     "username": null,
+     "name": "J. Bennet"
+    },
+    {
+     "username": null,
+     "name": "G. Reger"
+    }
+   ],
+   "attested": "",
+   "@type": "Name",
+   "history": [
+    {
+     "comment": "Global migration and reindexing of citations and provenance, February 2012",
+     "modifiedBy": "admin",
+     "modified": "2012-02-15T06:50:54Z"
+    },
+    {
+     "action": "Publish externally",
+     "modifiedBy": "thomase",
+     "modified": "2010-09-22T20:04:39Z"
+    },
+    {
+     "action": "Submit for review",
+     "modifiedBy": "sgillies",
+     "modified": "2010-09-22T19:58:53Z"
+    },
+    {
+     "action": "Create",
+     "modifiedBy": "sgillies",
+     "modified": "2010-09-22T19:25:17Z"
+    }
+   ]
+  },
+  "coordinate": [
+   28.227611,
+   36.443113
+  ],
+  "cache": "immersion-place-590030.json",
+  "sha256": "88c41d33bd5c615998b411ac54877ecc4014df7d393bec460eb0087250bcaeb8"
+ },
+ {
+  "id": "byzantium",
+  "pleiadesId": "520985",
+  "name": "Byzantium",
+  "description": "An ancient Greek settlement at the southern end of the Bosphorus, where modern-day Istanbul, Turkey, now stands. It flourished and grew throughout the Greek and Roman periods. The city was renamed Constantinopolis (q.v..) and much expanded by the fourth-century emperor, Constantine, and his successors.",
+  "nameRecord": {
+   "nameType": "geographic",
+   "transcriptionAccuracy": "accurate",
+   "associationCertainty": "certain",
+   "romanized": "Byzantium",
+   "attestations": [
+    {
+     "timePeriod": "archaic",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/archaic",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "classical",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/classical",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "hellenistic-republican",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/hellenistic-republican",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "roman",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/roman",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "late-antique",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/late-antique",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    }
+   ],
+   "references": [],
+   "id": "byzantium",
+   "end": 640,
+   "contributors": [
+    {
+     "username": null,
+     "name": "R. Talbert"
+    },
+    {
+     "username": null,
+     "name": "T. Elliott"
+    },
+    {
+     "username": "sgillies",
+     "homepage": null,
+     "name": "Sean Gillies",
+     "uri": "https://pleiades.stoa.org/author/sgillies"
+    }
+   ],
+   "provenance": "Barrington Atlas: BAtlas 53 A2 Byzantium",
+   "associationCertaintyURI": "https://pleiades.stoa.org/vocabularies/association-certainty/certain",
+   "start": -750,
+   "details": "",
+   "review_state": "published",
+   "description": "",
+   "transcriptionCompleteness": "complete",
+   "language": "",
+   "created": "2010-06-24T13:34:04Z",
+   "uri": "https://pleiades.stoa.org/places/520985/byzantium",
+   "creators": [
+    {
+     "username": null,
+     "name": "C. Foss"
+    }
+   ],
+   "attested": "",
+   "@type": "Name",
+   "history": [
+    {
+     "comment": "Global migration and reindexing of citations and provenance, February 2012",
+     "modifiedBy": "admin",
+     "modified": "2012-02-15T05:54:02Z"
+    },
+    {
+     "action": "Publish externally",
+     "modifiedBy": "thomase",
+     "modified": "2010-06-24T13:38:59Z"
+    },
+    {
+     "action": "Submit for review",
+     "modifiedBy": "sgillies",
+     "modified": "2010-06-24T13:37:17Z"
+    },
+    {
+     "action": "Create",
+     "modifiedBy": "sgillies",
+     "modified": "2010-06-24T13:34:04Z"
+    }
+   ]
+  },
+  "coordinate": [
+   28.973881499999997,
+   41.005902
+  ],
+  "cache": "immersion-place-520985.json",
+  "sha256": "a61a817e2b5d5bd3970b3a3b934b2e466d7999df29c7de5e27e6820cfcf0b70f"
+ },
+ {
+  "id": "ephesus",
+  "pleiadesId": "599612",
+  "name": "Ephesus",
+  "description": "Ephesus/Arsinoe(ia) was the most important ancient metropolis of Ionian Asia Minor.",
+  "nameRecord": {
+   "nameType": "geographic",
+   "transcriptionAccuracy": "accurate",
+   "associationCertainty": "certain",
+   "romanized": "Ephesus",
+   "attestations": [
+    {
+     "timePeriod": "archaic",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/archaic",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "classical",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/classical",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "hellenistic-republican",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/hellenistic-republican",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "roman",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/roman",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "late-antique",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/late-antique",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    }
+   ],
+   "references": [
+    {
+     "alternateURI": "",
+     "accessURI": "",
+     "citationDetail": "Ephesos",
+     "citationTypeURI": "http://purl.org/spar/cito/cites",
+     "shortTitle": "RE",
+     "bibliographicURI": "https://www.zotero.org/groups/pleiades/items/HSGNAEBR",
+     "formattedCitation": "<div class=\"csl-entry\">Pauly, August Friedrich von, Georg Wissowa, Wilhelm Kroll, Kurt Witte, Karl Mittelhaus, and Konrat Ziegler, eds. <i>Real-Encyclopaedie der classischen Altertumswissenschaft</i>. 83 vols. Stuttgart: J. B. Metzler, 1894.</div>",
+     "otherIdentifier": "",
+     "type": "cites"
+    },
+    {
+     "alternateURI": "",
+     "accessURI": "",
+     "citationDetail": "",
+     "citationTypeURI": "http://purl.org/spar/cito/cites",
+     "shortTitle": "Scherrer 1995",
+     "bibliographicURI": "https://www.zotero.org/groups/pleiades/items/RXC78WBJ",
+     "formattedCitation": "<div class=\"csl-entry\">Scherrer, Peter, and Efes Müzesi. <i>Ephesos, Der Neue Führer: 100 Jahre Österreichische Ausgrabungen 1895-1995</i>. Wien: Österreichisches Archäologisches Institut (Vienna, Austria), 1995.</div>",
+     "otherIdentifier": "",
+     "type": "cites"
+    },
+    {
+     "alternateURI": "",
+     "accessURI": "http://latin.packhum.org/loc/978/1/365/1563-1570",
+     "citationDetail": "5.115.3",
+     "citationTypeURI": "http://purl.org/spar/cito/citesAsEvidence",
+     "shortTitle": "Plin., NH (Mayhoff: PHI)",
+     "bibliographicURI": "https://www.zotero.org/groups/pleiades/items/8AK7HSRG",
+     "formattedCitation": "<div class=\"csl-entry\">Plinius Secundus Maior, C. <i>Naturalis Historiae</i>. Edited by Karl Friedrich Theodor Mayhoff. Bibliotheca Scriptorum Graecorum et Romanorum Teubneriana. Lipsiae: Teubner, 1906. http://latin.packhum.org/loc/978/1/0.</div>",
+     "otherIdentifier": " ",
+     "type": "citesAsEvidence"
+    }
+   ],
+   "id": "ephesus",
+   "end": 640,
+   "contributors": [
+    {
+     "username": null,
+     "name": "R. Talbert"
+    },
+    {
+     "username": "sgillies",
+     "homepage": null,
+     "name": "Sean Gillies",
+     "uri": "https://pleiades.stoa.org/author/sgillies"
+    },
+    {
+     "username": "thomase",
+     "homepage": null,
+     "name": "Tom Elliott",
+     "uri": "https://pleiades.stoa.org/author/thomase"
+    },
+    {
+     "username": "jbecker",
+     "homepage": null,
+     "name": "Jeffrey Becker",
+     "uri": "https://pleiades.stoa.org/author/jbecker"
+    }
+   ],
+   "provenance": "Barrington Atlas: BAtlas 61 E2 Ephesus/Arsinoe(ia)",
+   "associationCertaintyURI": "https://pleiades.stoa.org/vocabularies/association-certainty/certain",
+   "start": -750,
+   "details": "",
+   "review_state": "published",
+   "description": "",
+   "transcriptionCompleteness": "complete",
+   "language": "la",
+   "created": "2009-10-15T09:05:22Z",
+   "uri": "https://pleiades.stoa.org/places/599612/ephesus",
+   "creators": [
+    {
+     "username": null,
+     "name": "C. Foss"
+    },
+    {
+     "username": null,
+     "name": "G. Reger"
+    }
+   ],
+   "attested": "Ephesus",
+   "@type": "Name",
+   "history": [
+    {
+     "comment": "update references",
+     "modifiedBy": "jbecker",
+     "modified": "2025-06-04T05:33:44Z"
+    },
+    {
+     "comment": "added reference",
+     "modifiedBy": "jbecker",
+     "modified": "2015-07-05T16:16:57Z"
+    },
+    {
+     "comment": "Global migration and reindexing of citations and provenance, February 2012",
+     "modifiedBy": "admin",
+     "modified": "2012-02-15T06:59:35Z"
+    },
+    {
+     "action": "Publish externally",
+     "modifiedBy": "thomase",
+     "modified": "2009-10-15T18:02:09Z"
+    },
+    {
+     "action": "Submit for review",
+     "modifiedBy": "sgillies",
+     "modified": "2009-10-15T09:17:49Z"
+    },
+    {
+     "action": "Create",
+     "modifiedBy": "sgillies",
+     "modified": "2009-10-15T09:05:22Z"
+    }
+   ]
+  },
+  "coordinate": [
+   27.34240298195866,
+   37.940164271971945
+  ],
+  "cache": "immersion-place-599612.json",
+  "sha256": "bd74d00654acadfb9daf7150af3484c3d8b32262cfab83d7fcb564e615b95e76"
+ },
+ {
+  "id": "delos",
+  "pleiadesId": "599587",
+  "name": "Delos",
+  "description": "The ancient settlement of Delos, located on the Aegean island of the same name.",
+  "nameRecord": {
+   "nameType": "geographic",
+   "transcriptionAccuracy": "accurate",
+   "associationCertainty": "certain",
+   "romanized": "Delos",
+   "attestations": [
+    {
+     "timePeriod": "archaic",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/archaic",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "classical",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/classical",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "hellenistic-republican",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/hellenistic-republican",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "roman",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/roman",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    }
+   ],
+   "references": [],
+   "id": "delos",
+   "end": 300,
+   "contributors": [
+    {
+     "username": null,
+     "name": "R. Talbert"
+    },
+    {
+     "username": null,
+     "name": "T. Elliott"
+    },
+    {
+     "username": "sgillies",
+     "homepage": null,
+     "name": "Sean Gillies",
+     "uri": "https://pleiades.stoa.org/author/sgillies"
+    }
+   ],
+   "provenance": "Barrington Atlas: BAtlas 61 A3 Delos",
+   "associationCertaintyURI": "https://pleiades.stoa.org/vocabularies/association-certainty/certain",
+   "start": -750,
+   "details": "",
+   "review_state": "published",
+   "description": "",
+   "transcriptionCompleteness": "complete",
+   "language": "",
+   "created": "2009-10-15T09:04:55Z",
+   "uri": "https://pleiades.stoa.org/places/599587/delos",
+   "creators": [
+    {
+     "username": null,
+     "name": "C. Foss"
+    },
+    {
+     "username": null,
+     "name": "G. Reger"
+    }
+   ],
+   "attested": "",
+   "@type": "Name",
+   "history": [
+    {
+     "comment": "Global migration and reindexing of citations and provenance, February 2012",
+     "modifiedBy": "admin",
+     "modified": "2012-02-15T06:57:30Z"
+    },
+    {
+     "action": "Publish externally",
+     "modifiedBy": "thomase",
+     "modified": "2009-10-15T18:02:04Z"
+    },
+    {
+     "action": "Submit for review",
+     "modifiedBy": "sgillies",
+     "modified": "2009-10-15T09:17:45Z"
+    },
+    {
+     "action": "Create",
+     "modifiedBy": "sgillies",
+     "modified": "2009-10-15T09:04:55Z"
+    }
+   ]
+  },
+  "coordinate": [
+   25.268194,
+   37.397274
+  ],
+  "cache": "immersion-place-599587.json",
+  "sha256": "5d5d45aa28b09a13ce5b857e13e1dabda016f0127f77581a314d33edb5fb2d45"
+ },
+ {
+  "id": "qart-hadasht-iberia",
+  "pleiadesId": "265849",
+  "name": "Qart Hadasht",
+  "description": "Carthago Nova/Col. Urbs Iulia (modern Cartagena, Spain) was originally an indigenous settlement that was subsequently refounded first as a Punic site Qart Hadasht (\"New City\") in 228 BC and later as a Roman city.",
+  "nameRecord": null,
+  "coordinate": [
+   -0.9879534999999999,
+   37.602787
+  ],
+  "cache": "immersion-place-265849.json",
+  "sha256": "0de8b1bfc200ddc56c1925d0c99184c5dd54cf4c8869eb256a89671088a3b58a"
+ },
+ {
+  "id": "neapolis-africa",
+  "pleiadesId": "344448",
+  "name": "Neapolis",
+  "description": "Originally a Phoenician colony founded ca. 1100 B.C., Lepcis Magna became a prominent Roman city and birthplace of the emperor Septimius Severus.",
+  "nameRecord": {
+   "nameType": "geographic",
+   "transcriptionAccuracy": "accurate",
+   "associationCertainty": "certain",
+   "romanized": "Neapolis",
+   "attestations": [
+    {
+     "timePeriod": "hellenistic-republican",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/hellenistic-republican",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    }
+   ],
+   "references": [
+    {
+     "alternateURI": "",
+     "accessURI": "",
+     "citationDetail": "",
+     "citationTypeURI": "http://purl.org/spar/cito/cites",
+     "shortTitle": "",
+     "bibliographicURI": "http://atlantides.org/bibliography/d.html#Desanges-1978-100",
+     "formattedCitation": "Desanges 1978 100",
+     "otherIdentifier": "",
+     "type": "cites"
+    }
+   ],
+   "id": "neapolis",
+   "end": -30,
+   "contributors": [
+    {
+     "username": null,
+     "name": "R. Talbert"
+    },
+    {
+     "username": null,
+     "name": "T. Elliott"
+    },
+    {
+     "username": "sgillies",
+     "homepage": null,
+     "name": "Sean Gillies",
+     "uri": "https://pleiades.stoa.org/author/sgillies"
+    }
+   ],
+   "provenance": "Barrington Atlas: BAtlas 35 G2 Neapolis/Lepcis Magna",
+   "associationCertaintyURI": "https://pleiades.stoa.org/vocabularies/association-certainty/certain",
+   "start": -330,
+   "details": "",
+   "review_state": "published",
+   "description": "",
+   "transcriptionCompleteness": "complete",
+   "language": "",
+   "created": "2009-09-08T19:44:31Z",
+   "uri": "https://pleiades.stoa.org/places/344448/neapolis",
+   "creators": [
+    {
+     "username": null,
+     "name": "D.J. Mattingly"
+    }
+   ],
+   "attested": "",
+   "@type": "Name",
+   "history": [
+    {
+     "comment": "Global migration and reindexing of citations and provenance, February 2012",
+     "modifiedBy": "admin",
+     "modified": "2012-02-15T04:25:00Z"
+    },
+    {
+     "action": "Publish externally",
+     "modifiedBy": "thomase",
+     "modified": "2009-09-09T16:09:52Z"
+    },
+    {
+     "action": "Submit for review",
+     "modifiedBy": "admin",
+     "modified": "2009-09-09T16:08:00Z"
+    },
+    {
+     "action": "Retract",
+     "modifiedBy": "admin",
+     "modified": "2009-09-09T16:06:50Z"
+    },
+    {
+     "action": "Publish externally",
+     "modifiedBy": "thomase",
+     "modified": "2009-09-09T12:56:32Z"
+    },
+    {
+     "action": "Submit for review",
+     "modifiedBy": "sgillies",
+     "modified": "2009-09-08T20:33:20Z"
+    },
+    {
+     "action": "Create",
+     "modifiedBy": "sgillies",
+     "modified": "2009-09-08T19:44:31Z"
+    }
+   ]
+  },
+  "coordinate": [
+   14.297093517366152,
+   32.636447832647285
+  ],
+  "cache": "immersion-place-344448.json",
+  "sha256": "1f98990aaab49c5d116ebff1d8727423d8ef8a83d5c7b2b4253c175a936902b5"
+ },
+ {
+  "id": "laurentum",
+  "pleiadesId": "422959",
+  "name": "Laurentes",
+  "description": "Laurentum was an ancient city of Latium located some 16 miles from Rome, between Ostia and Lavinium. Its precise location can no longer be determined. In Rome's legendary history Laurentum is the site of king Latinus' dwelling.",
+  "nameRecord": {
+   "nameType": "ethnic",
+   "transcriptionAccuracy": "accurate",
+   "associationCertainty": "certain",
+   "romanized": "Laurentes",
+   "attestations": [
+    {
+     "timePeriod": "archaic",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/archaic",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "classical",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/classical",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "hellenistic-republican",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/hellenistic-republican",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "roman",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/roman",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    }
+   ],
+   "uri": "https://pleiades.stoa.org/places/422959/laurentes"
+  },
+  "coordinate": [
+   12.3932255,
+   41.6793411
+  ],
+  "coordinateNote": "Pleiades gives no representative point; Tor Paterno, the usual candidate site, is used and marked approximate."
+ },
+ {
+  "id": "lavinium",
+  "pleiadesId": "422960",
+  "name": "Lavinium",
+  "description": "An ancient city of Latium on the Numicus River that was founded, according to Virgil, by Aeneas.",
+  "nameRecord": {
+   "nameType": "geographic",
+   "transcriptionAccuracy": "accurate",
+   "associationCertainty": "certain",
+   "romanized": "Lavinium",
+   "attestations": [
+    {
+     "timePeriod": "archaic",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/archaic",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "classical",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/classical",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "hellenistic-republican",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/hellenistic-republican",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "roman",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/roman",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "late-antique",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/late-antique",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    }
+   ],
+   "uri": "https://pleiades.stoa.org/places/422960/lavinium"
+  },
+  "coordinate": [
+   12.4807205,
+   41.664474
+  ]
+ },
+ {
+  "id": "fregenae",
+  "pleiadesId": "422930",
+  "name": "Fregenae",
+  "description": "An ancient town of Etruria, Fregenae was located between Alsium and the mouth of the river Tiber.",
+  "nameRecord": {
+   "nameType": "geographic",
+   "transcriptionAccuracy": "accurate",
+   "associationCertainty": "certain",
+   "romanized": "Fregenae",
+   "attestations": [
+    {
+     "timePeriod": "hellenistic-republican",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/hellenistic-republican",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    },
+    {
+     "timePeriod": "roman",
+     "timePeriodURI": "https://pleiades.stoa.org/vocabularies/time-periods/roman",
+     "confidence": "confident",
+     "confidenceURI": "https://pleiades.stoa.org/vocabularies/attestation-confidence/confident"
+    }
+   ],
+   "uri": "https://pleiades.stoa.org/places/422930/fregenae"
+  },
+  "coordinate": [
+   12.1957055,
+   41.8545491
+  ]
+ }
+]

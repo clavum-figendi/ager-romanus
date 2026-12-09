@@ -1,0 +1,41 @@
+0 A.D. audio — separately licensed asset collection
+
+Original author credit: Wildfire Games
+https://www.wildfiregames.com/
+License: Creative Commons Attribution-ShareAlike 3.0 Unported
+https://creativecommons.org/licenses/by-sa/3.0/
+
+The original directory notice is reproduced in assets/audio-0ad/LICENSE.txt.
+It states Copyright (C) 2009 Wildfire Games. The program's MIT license does
+not replace the license on these recordings or their embedded copies.
+
+Source repository: https://gitea.wildfiregames.com/0ad/0ad
+Pinned commit: 14b258b1026030c3c44e49e092a2771f3bff5245
+Source directory: binaries/data/mods/public/audio/
+
+Recordings included (original, unmodified Ogg bytes):
+- music/The_Governor.ogg — The Governor
+- music/Roman_Ingenuity.ogg — Roman Ingenuity
+- music/Harvest_Festival.ogg — Harvest Festival
+- ambient/building/amb_port_21.ogg — port ambience
+- interface/select/building/sel_forge.ogg — forge selection
+
+Changes: selected and base64-embedded for an offline game. Playback gain,
+panning, scheduling and fades are applied by the independently authored
+application. No audio file was cut, synthesized or relabelled as original
+Ager Romanus composition. The source package and `--full-media` builds embed
+the original, unmodified Ogg bytes. The default (lean) single-file build
+re-encodes each recording to Ogg Vorbis quality 1 (ffmpeg libvorbis -q:a 1,
+metadata stripped) to reduce download size; its embedded
+`ager-media-manifest` lists, per recording, the original SHA-256 and the exact
+transcoding applied. Embedded audio data, original or transcoded, remains
+CC BY-SA 3.0.
+
+The source archive retains original bytes, directory notice, per-file pinned
+URLs and SHA-256 hashes (assets/audio-0ad/intake.json), and the deterministic
+embedding tool (tools/build-audio-pack.py). src/audio-pack-data.js contains
+the separately licensed data; src/audio.js and src/recorded-score.js contain
+original MIT playback code and synthesis fallback.
+
+Soundtrack context and contributor information: https://play0ad.com/media/music/
+No third-party endorsement is implied.

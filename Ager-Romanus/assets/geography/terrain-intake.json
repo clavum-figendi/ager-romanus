@@ -1,0 +1,132 @@
+{
+  "accessedAt": "2026-11-17T19:39:39.940270+00:00",
+  "provider": "Mapzen Terrain Tiles",
+  "source": "https://registry.opendata.aws/terrain-tiles/",
+  "bounds": [
+    11.6,
+    41.2,
+    13.3,
+    42.45
+  ],
+  "projection": "EPSG:3857 pixel grid; Terrarium RGB metres",
+  "credit": "Mapzen; produced using Copernicus data and information funded by the European Union \u2014 EU-DEM layers; USGS SRTM/GMTED2010; NOAA ETOPO1.",
+  "tiles": [
+    {
+      "x": 272,
+      "y": 189,
+      "z": 9,
+      "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/9/272/189.png",
+      "file": "terrain/9-272-189.png",
+      "bytes": 126654,
+      "sha256": "ac419b9b62d862c7c206cbbdf5f1dab3bc50c5fc19955b5e4ba05d08b47ea18e",
+      "headers": {
+        "ETag": "\"505a8324653bdbf87370b4a5ddf8f297\"",
+        "Last-Modified": "Thu, 16 Nov 2017 02:13:35 GMT"
+      }
+    },
+    {
+      "x": 273,
+      "y": 189,
+      "z": 9,
+      "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/9/273/189.png",
+      "file": "terrain/9-273-189.png",
+      "bytes": 139239,
+      "sha256": "d01b3c3579060e96a5d522ef94ef3f7c1dfc862f0c46c6b14685be0258a9a605",
+      "headers": {
+        "ETag": "\"ee4ffbaaf9d3d039c884b8af22954879\"",
+        "Last-Modified": "Thu, 16 Nov 2017 02:11:58 GMT"
+      }
+    },
+    {
+      "x": 274,
+      "y": 189,
+      "z": 9,
+      "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/9/274/189.png",
+      "file": "terrain/9-274-189.png",
+      "bytes": 151946,
+      "sha256": "e50dfa6ebdb67f7f16941e468faf17c952b4366639147366d4858066b93603e5",
+      "headers": {
+        "ETag": "\"b7720d0457f8c4e608cbcc21ac65ceed\"",
+        "Last-Modified": "Thu, 16 Nov 2017 02:20:08 GMT"
+      }
+    },
+    {
+      "x": 272,
+      "y": 190,
+      "z": 9,
+      "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/9/272/190.png",
+      "file": "terrain/9-272-190.png",
+      "bytes": 130519,
+      "sha256": "52f98d535e1c4367050c4753df3d2c0081b7b684919b0a434f9c27033ea03b32",
+      "headers": {
+        "ETag": "\"3d2011955a172bee0a3e1b6e115608e8\"",
+        "Last-Modified": "Thu, 16 Nov 2017 02:27:56 GMT"
+      }
+    },
+    {
+      "x": 273,
+      "y": 190,
+      "z": 9,
+      "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/9/273/190.png",
+      "file": "terrain/9-273-190.png",
+      "bytes": 124021,
+      "sha256": "4e0eb310da750bc18c038ec104cde15df3f5a0181fe95dbc094bc79bf4b1dfa3",
+      "headers": {
+        "ETag": "\"de8707dffac372d14afc3e9aae7969fb\"",
+        "Last-Modified": "Thu, 16 Nov 2017 02:29:11 GMT"
+      }
+    },
+    {
+      "x": 274,
+      "y": 190,
+      "z": 9,
+      "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/9/274/190.png",
+      "file": "terrain/9-274-190.png",
+      "bytes": 145391,
+      "sha256": "43c39c4a239f8d45272d4545a7151f8320e7772034352e5ec1daf609c6993dab",
+      "headers": {
+        "ETag": "\"0cf9709cda7ae19d5c8c5a21aa55ea76\"",
+        "Last-Modified": "Thu, 16 Nov 2017 02:21:48 GMT"
+      }
+    },
+    {
+      "x": 272,
+      "y": 191,
+      "z": 9,
+      "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/9/272/191.png",
+      "file": "terrain/9-272-191.png",
+      "bytes": 136148,
+      "sha256": "7779c5421493ac17ce54b25a475c98436884ad6a615a53d30f59b5c9c37fce01",
+      "headers": {
+        "ETag": "\"90e3451fbb0c6037dbcdf970d9bf1f0d\"",
+        "Last-Modified": "Thu, 16 Nov 2017 02:31:53 GMT"
+      }
+    },
+    {
+      "x": 273,
+      "y": 191,
+      "z": 9,
+      "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/9/273/191.png",
+      "file": "terrain/9-273-191.png",
+      "bytes": 131636,
+      "sha256": "6c5b8b715add631735e8bde189e35b364b8490c20b6abf8cb979be47f4bd1065",
+      "headers": {
+        "ETag": "\"79fc5ddea334a5758ca14384b6554e3d\"",
+        "Last-Modified": "Thu, 16 Nov 2017 02:30:39 GMT"
+      }
+    },
+    {
+      "x": 274,
+      "y": 191,
+      "z": 9,
+      "url": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/9/274/191.png",
+      "file": "terrain/9-274-191.png",
+      "bytes": 119672,
+      "sha256": "8a6becdab3e739daaeb3daf6654124d6f511eed675fc534649a1c70e3aa0305c",
+      "headers": {
+        "ETag": "\"7997facac825f4eca6731b41b8686ffa\"",
+        "Last-Modified": "Thu, 16 Nov 2017 02:26:38 GMT"
+      }
+    }
+  ]
+}

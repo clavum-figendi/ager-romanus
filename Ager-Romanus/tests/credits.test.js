@@ -1,0 +1,27 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {CREDITS,RELEASE,creditsHTML,creditsMarkdown} from '../src/credits.js';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+
+test('CREDITS.md and the release number are the ones the game shows',()=>{
+ assert.equal(read('CREDITS.md'),creditsMarkdown(),'run node tools/build-credits.mjs');
+ assert.equal(JSON.parse(read('package.json')).version,RELEASE);
+ assert.match(read('README.md').split('\n')[0],new RegExp(RELEASE.replaceAll('.','\\.')));
+ assert.match(read('CHANGELOG.md'),new RegExp('^## '+RELEASE.replaceAll('.','\\.'),'m'));
+});
+test('every separately licensed asset in the manifest is credited to its author under its licence',()=>{
+ const html=creditsHTML(),assets=JSON.parse(read('ASSET-MANIFEST.json')).assets;
+ for(const [id,name,licence] of [['art.0ad-shells','Wildfire Games','creativecommons.org/licenses/by-sa/3.0/'],['audio.0ad-recordings','Wildfire Games','creativecommons.org/licenses/by-sa/3.0/'],['data.itiner-e','Itiner-e','creativecommons.org/licenses/by/4.0/'],['data.regional-relief','Copernicus','land.copernicus.eu/en/data-policy'],['data.historical-atlas','Pleiades','creativecommons.org/licenses/by/3.0/'],['data.historical-atlas','OpenStreetMap contributors','opendatacommons.org/licenses/odbl/1-0/'],['text.ancient-passages','W. R. Paton','']]){
+  assert.ok(assets.some(a=>a.id===id),id);assert.ok(html.includes(name),name);assert.ok(html.includes(licence),licence);
+ }
+ const separate=assets.filter(a=>!['MIT','CC0-1.0'].includes(a.license)).map(a=>a.id).sort();
+ assert.deepEqual(separate,['art.0ad-shells','audio.0ad-recordings','data.historical-atlas','data.itiner-e','data.regional-relief','text.ancient-passages']);
+ for(const a of assets)assert.equal(a.redistributionPermission,true,a.id);
+ for(const [,items] of CREDITS)for(const c of items)assert.ok(c.what&&c.who&&c.licence[0],JSON.stringify(c));
+});
+test('generated work is credited to the project as AI generated or AI-assisted',()=>{
+ const html=creditsHTML(),assets=JSON.parse(read('ASSET-MANIFEST.json')).assets;
+ assert.match(html,/AI generated for this game/);assert.match(html,/Written with AI assistance/);
+ for(const a of assets.filter(a=>/AI/.test(a.author)))assert.match(a.author,/^Ager Romanus contributors(, AI-assisted|; AI generated)$/,a.id);
+});

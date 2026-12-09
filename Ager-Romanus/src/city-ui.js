@@ -1,0 +1,49 @@
+import {getBuildings} from './content.js';
+import {SETTLEMENT_VISUALS} from './settlement-catalog.js';
+import {publicStock} from './logistics.js';
+import {hasRoadAccess,connectedRoads} from './transport-graph.js';
+export function constructionGroups(definitions){
+ const groups=[['routes','Roads & bridges',['road','bridge']],['sea','Sea & river',['landing','harbor','shipyard','fishery']],['water','Water & care',['well','cistern','clinic','baths']],['food','Food & land',['granary','market','macellum','pasture','bakery']],['industry','Industry',['quarry','mine','forester','smithy','tannery','garum','foundry','dyeworks']],['trades','Trades & crafts',['craft','warehouse','emporium','tavern']],['military','Watch & defence',['firewatch','tower','barracks','wall','armoury']],['civic','Civic works',['temple','shrine','comitium','curia','basilica','theatre','monument','necropolis']],['other','Other',[]]].map(([id,label,roles])=>({id,label,roles,items:[]}));
+ // Towns & trades workshops share the producer role with mod recipes, which stay under Other.
+ for(const [id,d]of Object.entries(definitions))if(d.placeable){const key=d.role==='producer'&&SETTLEMENT_VISUALS.includes(d.visual)?(['tannery','garum','armoury','foundry','dyeworks'].includes(id)?id:'craft'):d.role;(groups.find(g=>g.roles.includes(key))||groups.at(-1)).items.push(id);}
+ return groups.filter(g=>g.items.length);
+}
+export function parcelStatus(world,id){
+ const t=world.map.tiles[id],b=t?.building,d=getBuildings(world)[b?.type],l=world.logistics;
+ if(!b||!d)return null;
+ const status={state:b.progress<100?'Under construction':b.condition<25?'Needs repair':'Functioning',blocker:'',workers:null,stock:[],inputs:[],outputs:[],panel:'resources',road:hasRoadAccess(world.map,id)};
+ if(b.progress<100){status.blocker=world.labor<12?'Available labour below one work crew.':'Construction completes as days advance.';return status;}
+ if(b.condition<25){status.blocker='Condition below 25%. Check public maintenance funds.';status.panel='economy';return status;}
+ if(l&&t.owner==='public'){
+ const k={quarry:'stone',mine:'ore',forester:'timber'}[d.role];
+ if(k){
+ status.workers=l.workers[id]??8;
+ const deposits=l.deposits.filter(a=>a.commodity===k&&a.remaining>0&&world.map.tiles[a.tile].owner==='public'&&(a.tile===id||k==='timber'&&Math.abs(world.map.tiles[a.tile].x-t.x)+Math.abs(world.map.tiles[a.tile].y-t.y)===1));
+ status.stock=l.stores.filter(s=>s.tile===id||deposits.some(d=>d.tile===s.tile)).flatMap(s=>Object.entries(s.goods).filter(([,q])=>q>0).map(([commodity,quantity])=>({tile:s.tile,commodity,quantity})));
+ status.inputs=[['Tools',world.tools],...(k==='ore'?[['Timber fuel',world.timber]]:[])];status.outputs=[[k,'Monthly extraction']];
+ status.blocker=!deposits.length?'No remaining publicly owned deposit.':world.tools<1?'No tools in the public store.':world.labor<1?'No available labour.':k==='ore'&&world.timber<1?'No timber fuel in the public store.':'';
+ }
+ if(d.production){status.inputs=Object.entries(d.production.inputs).map(([k,q])=>[k,`${publicStock(world,k)} / ${q} needed`]);status.outputs=Object.entries(d.production.outputs);status.blocker=Object.entries(d.production.inputs).some(([k,q])=>publicStock(world,k)<q)?'Recipe inputs missing from the public store.':world.labor<d.production.labor?'Available labour below recipe requirement.':status.blocker;}
+ if(d.role==='baths'){status.inputs=[['Timber fuel',`${world.timber} / 3 a month`]];if(world.timber<3)status.blocker='No timber to heat the baths.';}
+ if(d.role==='tavern'){status.inputs=[['Wine',`${world.inventory.wine??0} / 2 a month`]];if((world.inventory.wine??0)<2)status.blocker='No wine to serve.';}
+ if(d.role==='smithy'){status.inputs=[['Ore',world.ore],['Timber',world.timber],['Iron',world.iron]];status.outputs=[['iron / tools','Monthly processing']];if(world.labor<1||world.iron<1&&(world.ore<1||world.timber<1))status.blocker='No usable input or labour for smithing.';}
+ }
+ if(status.blocker)status.state='Blocked';
+ return status;
+}
+export function cityDiagnostics(world){
+ const groups=new Map();const add=(key,label,id,overlay='resources',panel='resources')=>{if(!groups.has(key))groups.set(key,{key,label,tiles:[],overlay,panel});groups.get(key).tiles.push(id);};
+ const reached=connectedRoads(world.map);
+ for(const t of world.map.tiles){if(!t.building)continue;const s=parcelStatus(world,t.id);if(s?.state==='Blocked'||s?.state==='Needs repair')add('block:'+s.blocker,s.blocker,t.id,'resources',s.panel);if(t.building.progress<100)add('construction','Works under construction',t.id,'density');if(t.owner==='public'&&!hasRoadAccess(world.map,t.id,reached))add('access','Public works without forum-connected street access',t.id,'access','land');}
+ for(const s of world.logistics?.stores??[])if(world.map.tiles[s.tile].owner==='public'&&Object.values(s.goods).some(q=>q>0))add('stock','Materials waiting at outlying stores',s.tile,'resources');
+ return [...groups.values()];
+}
+export function minimapTile(map,x,y){return Math.min(map.height-1,Math.max(0,Math.floor(y*map.height)))*map.width+Math.min(map.width-1,Math.max(0,Math.floor(x*map.width)));}
+export class CityMinimap{
+ // A press goes to the parcel and selects it; dragging on carries the camera along without changing the selection.
+ constructor(canvas,{getWorld,focus,pan=focus}){this.canvas=canvas;this.getWorld=getWorld;this.focus=focus;this.cursor=0;
+  const at=event=>{const r=canvas.getBoundingClientRect();return minimapTile(getWorld().map,(event.clientX-r.left)/r.width,(event.clientY-r.top)/r.height);};
+  canvas.addEventListener('pointerdown',event=>{if(event.button!==0)return;event.preventDefault();canvas.setPointerCapture?.(event.pointerId);this.cursor=at(event);focus(this.cursor);canvas.focus({preventScroll:true});});
+  canvas.addEventListener('pointermove',event=>{if(!canvas.hasPointerCapture?.(event.pointerId))return;const tile=at(event);if(tile!==this.cursor){this.cursor=tile;pan(tile);}});canvas.addEventListener('keydown',event=>{const m=getWorld().map,steps={ArrowLeft:-1,ArrowRight:1,ArrowUp:-m.width,ArrowDown:m.width};if(event.key in steps){event.preventDefault();this.cursor=Math.max(0,Math.min(m.tiles.length-1,this.cursor+steps[event.key]));focus(this.cursor);}else if(event.key==='Enter'||event.code==='Space'){event.preventDefault();focus(this.cursor);}});}
+ draw(view,selected){const c=this.canvas,ctx=c.getContext('2d'),m=this.getWorld().map,sx=c.width/m.width,sy=c.height/m.height;ctx.clearRect(0,0,c.width,c.height);for(const t of m.tiles){ctx.fillStyle=t.building?'#b46a43':t.road?'#e0c99a':({water:'#4e8795',forest:'#445b36',hill:'#9b9274',field:'#af9c5e'}[t.terrain]||'#7c8857');ctx.fillRect(t.x*sx,t.y*sy,Math.ceil(sx),Math.ceil(sy));}if(view){ctx.strokeStyle='#fff0bc';ctx.lineWidth=2;const width=view.span??20;ctx.strokeRect((view.center.x-width/2)*sx,(view.center.z-width/2)*sy,width*sx,width*sy);}if(selected!==null&&m.tiles[selected]){const t=m.tiles[selected];ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.strokeRect(t.x*sx-2,t.y*sy-2,sx+4,sy+4);}}
+}

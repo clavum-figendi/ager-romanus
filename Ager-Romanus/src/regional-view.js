@@ -1,0 +1,377 @@
+import {AtlasView} from './atlas-view.js';
+import {ATLAS_GEOGRAPHY,ATLAS_CREDITS,placeForWorld} from './atlas-data.js';
+import {REGIONAL_BOUNDS,terrainElevation,regionalRoads} from './regional-geography.js';
+import {meander,roughRing} from './landscape-edges.js';
+import {refineCoastRing,regionalCargoObservation,regionalProject,terrainColor,settlementLayout} from './regional-rendering.js';
+import {buildingPreview} from './building-previews.js';
+import {FRONTIER_REGIONS,CONSULAR_ROADS} from './frontier-region.js';
+import {noise} from './scene-model.js';
+import {strategicMarkers} from './settlement-world.js';
+import {PLACE_COORDINATES} from './settlement-catalog.js';
+import {landBetween} from './hinterland-geo.js';
+import {marketOf,passage} from './realm.js';
+import {seaRoute} from './sea-lanes.js';
+import {townOf} from './towns.js';
+import {travellers} from './travellers.js';
+import {ANCIENT_SEA,ANCIENT_RIVERS,MARSHES,ancientSeaRing} from './ancient-coast.js';
+import {POWER_STYLE,politicalEra} from './political-map.js';
+import {reliefImage,profileElevation,worldElevation,engraveCoast,engraveSea,agePaper,woodGlyph,mapName,compassRose,scaleBar,cartouche,fbm,WORLD_SEAS,WORLD_RIVERS} from './cartography.js';
+
+const reliefs=new Map();
+const relief=(key,make)=>{if(!reliefs.has(key))reliefs.set(key,make());return reliefs.get(key);};
+
+// Enrich the continental outline with the finer, same-source Latium coast.
+// This keeps continuous land outside the DEM without adding clipped-box shores.
+const detail=ATLAS_GEOGRAPHY.latium.land.features[0].geometry.coordinates[0];
+const refine=coordinates=>typeof coordinates[0]?.[0]==='number'?refineCoastRing(coordinates,detail):coordinates.map(refine);
+const LAND=ATLAS_GEOGRAPHY.world.land.features.map(f=>({...f,geometry:{...f.geometry,coordinates:refine(f.geometry.coordinates)}}));
+
+/** Observational Canvas map. Miniatures are symbols, never simulated city stock. */
+const overlaps=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
+// A hand-drawn river course that stops short of the shore is carried on to it when the sea lies within a few miles.
+function toSea(course){
+ const [ax,ay]=course.at(-2),[bx,by]=course.at(-1),length=Math.hypot(bx-ax,by-ay)||1,land=landBetween(by-.2,by+.2);
+ if(!land(bx,by))return course;
+ for(let i=1;i<=15;i++){const x=bx+(bx-ax)/length*.008*i,y=by+(by-ay)/length*.008*i;if(!land(x,y))return [...course,[x,y]];}
+ return course;
+}
+// The course of a route over a grid of the map window: the cheapest chain of cells of its element (open water for a
+// sea lane; dry land clear of lakes for a road, lakes being [name, lon, lat, rx, ry]) from any such cell near one town
+// to any near the other. Returns [lon, lat] points from town to town, or null when the element does not join them.
+function gridCourse(from,to,{land,lakes,sea,bounds}){
+ const [w,s,e,n]=bounds,cols=150,cell=(e-w)/cols,rows=Math.ceil((n-s)/cell),N=cols*rows;
+ const at=i=>[w+(i%cols+.5)*cell,n-(Math.floor(i/cols)+.5)*cell],index=([x,y])=>Math.min(rows-1,Math.max(0,Math.floor((n-y)/cell)))*cols+Math.min(cols-1,Math.max(0,Math.floor((x-w)/cell)));
+ const inLake=([x,y])=>lakes.some(([,lon,lat,rx,ry])=>Math.hypot((x-lon)/rx,(y-lat)/ry)<1.1);
+ const ok=new Uint8Array(N);for(let i=0;i<N;i++){const p=at(i);ok[i]=sea?!land(...p):land(...p)&&!inLake(p)?1:0;}
+ // Cells of the element within a few miles of a town (the walk down to its harbour). A town beyond the window is met where its bearing leaves the window: the search widens by the distance outside.
+ const near=p=>{const out=[],q=[Math.min(e,Math.max(w,p[0])),Math.min(n,Math.max(s,p[1]))],c=index(q),r=Math.ceil(((sea?.14:.03)+Math.min(.5,Math.hypot(p[0]-q[0],p[1]-q[1])))/cell);for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const x=c%cols+dx,y=Math.floor(c/cols)+dy;if(x>=0&&y>=0&&x<cols&&y<rows&&ok[y*cols+x]&&dx*dx+dy*dy<=r*r)out.push(y*cols+x);}return out;};
+ const starts=near(from),goals=new Set(near(to));if(!starts.length||!goals.size)return null;
+ const cost=new Float64Array(N).fill(Infinity),prev=new Int32Array(N).fill(-1),heap=[];
+ const push=(i,c)=>{heap.push([c,i]);let k=heap.length-1;while(k){const u=(k-1)>>1;if(heap[u][0]<=heap[k][0])break;[heap[u],heap[k]]=[heap[k],heap[u]];k=u;}};
+ const pop=()=>{const top=heap[0],last=heap.pop();if(heap.length){heap[0]=last;let k=0;for(;;){const l=2*k+1,r=l+1;let m=k;if(l<heap.length&&heap[l][0]<heap[m][0])m=l;if(r<heap.length&&heap[r][0]<heap[m][0])m=r;if(m===k)break;[heap[m],heap[k]]=[heap[k],heap[m]];k=m;}}return top;};
+ for(const i of starts){const [x,y]=at(i),c=Math.hypot(x-from[0],y-from[1])/cell;cost[i]=c;push(i,c);}
+ let end=-1;
+ while(heap.length){const [c,i]=pop();if(c>cost[i])continue;if(goals.has(i)){end=i;break;}const x=i%cols,y=Math.floor(i/cols);
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=cols||ny>=rows)continue;const j=ny*cols+nx,d=c+(dx&&dy?1.414:1);if(ok[j]&&d<cost[j]){cost[j]=d;prev[j]=i;push(j,d);}}}
+ if(end<0)return null;
+ const cells=[];for(let i=end;i>=0;i=prev[i])cells.push(at(i));cells.reverse();
+ const step=Math.max(1,Math.round(cells.length/14));return [from,...cells.filter((_,k)=>k%step===0),cells.at(-1),to];
+}
+export class RegionalView extends AtlasView{
+ constructor(canvas,options={}){
+  super(canvas,options);
+  this.level='region';this.cameras.region={zoom:1.65,x:0,y:0};this.cameras.world.zoom=1.4;
+  this.images={};this.imagesReady=false;this.terrain=null;this.terrainBuilds=0;
+  this.sprites=new Map();this.credits=ATLAS_CREDITS;
+  this.assetErrors=[];
+  // Image handlers never access incomplete state, or resurrect a disposed view.
+  const keys=['housing','granary','temple'];let pending=keys.length;
+  for(const key of keys){
+   const image=new Image();this.images[key]=image;
+   const finish=()=>{if(this.destroyed)return;if(!image.naturalWidth)this.assetErrors.push(key);if(--pending===0){this.imagesReady=true;this.sprites.clear();this.invalidate();}};
+   image.onload=finish;image.onerror=finish;image.src=buildingPreview(key);
+  }
+  this.resize();this.invalidate();
+ }
+ // Towns beyond the Latium relief raster get their own window, rivers and peaks.
+ get profile(){const id=placeForWorld(this.world)?.id;return id&&Object.hasOwn(FRONTIER_REGIONS,id)?FRONTIER_REGIONS[id]:null;}
+ get data(){if(this.level==='world')return ATLAS_GEOGRAPHY.world;const p=this.profile;return p?{bounds:p.bounds,land:ATLAS_GEOGRAPHY.world.land,rivers:(this.courses??=new Map()).get(p)??this.courses.set(p,{features:p.rivers.map(c=>({geometry:{type:'LineString',coordinates:(w=>meander(meander(toSea(toSea(c).toReversed()).toReversed(),w/16,w/55),w/70,w/240))(p.bounds[2]-p.bounds[0])}}))}).get(p)}:ATLAS_GEOGRAPHY.latium;}
+ get camera(){return this.cameras[this.level]||this.cameras.hinterland;}
+ project(lon,lat){return regionalProject(lon,lat,this.data.bounds,this.width,this.height,this.camera);}
+ invalidate(){this.dirty=true;}
+ setLevel(level){if(!['region','world'].includes(level))throw new Error('Unknown regional level');this.level=level;this.pointer=null;this.invalidate();}
+ setWorld(world){this.world=world;this.invalidate();}
+ setReducedMotion(value){this.reducedMotion=!!value;this.invalidate();}
+ resetCamera(){Object.assign(this.camera,{zoom:this.level==='region'?1.65:1.4,x:0,y:0});this.invalidate();}
+ zoomBy(factor){if(!Number.isFinite(factor)||factor<=0)return;this.camera.zoom=Math.max(.65,Math.min(8,this.camera.zoom*factor));this.invalidate();}
+ getViewContext(){
+  return {level:this.level,camera:{...this.camera},bounds:[...this.data.bounds],placeId:this.selected,
+   provenance:{credits:this.credits,sourceDocuments:['docs/licenses/regional-geography.txt','docs/licenses/geography.txt','docs/licenses/0ad-art.txt'],terrain:'assets/geography/terrain-intake.json',roads:regionalRoads((this.world?.startYearBCE||240)-Math.floor((this.world?.day||0)/360)).map(r=>({id:r.id,label:r.label,basis:r.periodBasis,source:r.periodSource})),settlements:'Cartographic building miniatures at Pleiades representative coordinates.',cargo:regionalCargoObservation(this.world)}};
+ }
+ // Sampling is performed once, independent of pan, zoom, DPR and viewport size.
+ buildTerrain(){
+  const image=document.createElement('canvas');image.width=1024;image.height=1024;
+  const ctx=image.getContext('2d'),pixels=ctx.createImageData(1024,1024),[w,s,e,n]=REGIONAL_BOUNDS;
+  for(let y=0;y<1024;y++)for(let x=0;x<1024;x++){
+   const u=x/1023,v=y/1023,lon=w+u*(e-w),lat=n-v*(n-s),h=terrainElevation(lon,lat);
+   const dx=((terrainElevation(Math.min(e,lon+.003),lat)??h)-(terrainElevation(Math.max(w,lon-.003),lat)??h))/500;
+   const dy=((terrainElevation(lon,Math.max(s,lat-.003))??h)-(terrainElevation(lon,Math.min(n,lat+.003))??h))/665;
+   const color=terrainColor(h,dx,dy,lon,lat),i=(y*1024+x)*4;
+   pixels.data.set(color,i);pixels.data[i+3]=Math.round(255*Math.min(1,Math.min(u,1-u,v,1-v)/.065));
+  }
+  ctx.putImageData(pixels,0,0);this.terrain=image;this.terrainBuilds++;
+ }
+ // Sheet order: sea, shallows and engraved ripples, land, relief, woods, coast ink, rivers, roads, names, paper.
+ landscape(c){
+  const world=this.level==='world',profile=!world&&this.profile,coast=new Path2D();for(const f of LAND)this.paths(coast,f.geometry);
+  const sea=c.createLinearGradient(0,0,this.width,this.height);sea.addColorStop(0,'#46737a');sea.addColorStop(1,'#1f4656');c.fillStyle=sea;c.fillRect(0,0,this.width,this.height);
+  engraveSea(c,this.width,this.height);
+  this.rippleLayer??=document.createElement('canvas');engraveCoast(c,coast,this.rippleLayer,this.dpr,world?.5:1);
+  c.fillStyle='#99a36f';c.fill(coast,'evenodd');c.save();c.clip(coast,'evenodd');
+  const raster=world?relief('world',()=>reliefImage({bounds:[-11,27,40,48],features:LAND,width:1400,elevation:worldElevation(),shade:1.1})):profile?relief(placeForWorld(this.world).id,()=>{const [w,s,e,n]=profile.bounds,dw=(e-w)*.5,dh=(n-s)*.5;return reliefImage({bounds:[w-dw,s-dh,e+dw,n+dh],features:LAND,width:900,elevation:profileElevation(profile),shade:1.3});}):null;
+  if(raster){const [w,s,e,n]=raster.bounds,a=this.project(w,n),b=this.project(e,s);c.imageSmoothingEnabled=true;c.drawImage(raster.image,a.x,a.y,b.x-a.x,b.y-a.y);}
+  else{if(!this.terrain)this.buildTerrain();const [w,s,e,n]=REGIONAL_BOUNDS,a=this.project(w,n),b=this.project(e,s);c.imageSmoothingEnabled=true;c.drawImage(this.terrain,a.x,a.y,b.x-a.x,b.y-a.y);}
+  if(!world){const elevation=raster?(lon,lat)=>raster.sample(lon,lat):terrainElevation;this.fields(c,elevation);this.woods(c,elevation);}
+  this.towns=this.layoutTowns(c);this.taken=[...this.towns.boxes];
+  if(profile)this.peaks(c);
+  if(!world)this.ancientWaters(c);
+  if(profile?.lakes)this.lakes(c);
+  if(world)this.politics(c);
+  c.restore();
+  if(profile)this.peakNames(c);
+  this.landNames=this.taken.slice(this.towns.boxes.length);
+  c.save();c.lineJoin='round';c.strokeStyle='#efe2b4aa';c.lineWidth=2.4;c.stroke(coast);c.strokeStyle='#3d3a26';c.lineWidth=world?.8:1.1;c.stroke(coast);c.restore();
+  const rivers=world?[...this.data.rivers.features,...WORLD_RIVERS.map(([,course])=>({geometry:{type:'LineString',coordinates:course}}))]:this.data.rivers.features;
+  c.lineCap='round';c.lineJoin='round';
+  for(const f of rivers){c.beginPath();this.paths(c,f.geometry);c.strokeStyle='#e6dfb98f';c.lineWidth=world?2.6:5;c.stroke();c.strokeStyle='#3f7486';c.lineWidth=world?1.1:2.2;c.stroke();}
+  if(!world){
+   const year=(this.world?.startYearBCE||240)-Math.floor((this.world?.day||0)/360);
+   for(const road of regionalRoads(year)){c.beginPath();this.paths(c,{type:'MultiLineString',coordinates:road.lines});c.strokeStyle='#f3e4c0bb';c.lineWidth=4.4;c.stroke();c.strokeStyle='#7a5638';c.lineWidth=1.7;c.setLineDash([7,3]);c.stroke();c.setLineDash([]);}
+   for(const [name,built,course] of CONSULAR_ROADS[placeForWorld(this.world)?.id]??[]){
+    if(year>built)continue;
+    const pts=course.map(([lon,lat])=>this.project(lon,lat));c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));
+    c.strokeStyle='#f3e4c0cc';c.lineWidth=5.2;c.stroke();c.strokeStyle='#7a5638';c.lineWidth=2;c.setLineDash([9,3]);c.stroke();c.setLineDash([]);
+    const [p,q]=[pts[Math.floor(pts.length/2)-1],pts[Math.floor(pts.length/2)]],angle=Math.atan2(q.y-p.y,q.x-p.x);
+    mapName(c,`${name} · ${built}`,(p.x+q.x)/2,(p.y+q.y)/2-10,{size:12,spacing:1.2,angle:Math.abs(angle)>Math.PI/2?angle+Math.PI:angle,color:'#5a3e26',alpha:.9});
+   }
+  }else{
+   const z=Math.sqrt(this.camera.zoom/1.4);
+   for(const r of this.era().realms){const p=this.project(...r.at);if(p.x>40&&p.x<this.width-40&&p.y>60&&p.y<this.height-40)mapName(c,r.name,p.x,p.y,{size:Math.round(13*z),spacing:2.2*z,color:POWER_STYLE[r.kind].ink,alpha:.92});}
+  }
+  agePaper(c,this.width,this.height);
+ }
+ // Waters of c. 200 BCE on today's land: the sea over the later Tiber delta, lagoons and marshes.
+ ancientWaters(c){
+  const ring=r=>{c.beginPath();r.forEach(([lon,lat],i)=>{const p=this.project(lon,lat);i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y);});c.closePath();};
+  for(const s of ANCIENT_SEA){ring(ancientSeaRing(s));c.fillStyle='#3f6c74';c.fill();}
+  for(const r of ANCIENT_RIVERS){c.beginPath();r.line.forEach(([lon,lat],i)=>{const p=this.project(lon,lat);i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y);});c.strokeStyle='#3f7486';c.lineWidth=2.2;c.stroke();}
+  for(const m of MARSHES){ring(m.ring);c.fillStyle='#6f907fb0';c.fill();c.save();c.clip();c.strokeStyle='#4f6b4a';c.lineWidth=1;const b=m.ring.map(([lon,lat])=>this.project(lon,lat)),x0=Math.min(...b.map(p=>p.x)),x1=Math.max(...b.map(p=>p.x)),y0=Math.min(...b.map(p=>p.y)),y1=Math.max(...b.map(p=>p.y));
+   for(let y=y0;y<y1;y+=6)for(let x=x0+(y%12?3:0);x<x1;x+=8){c.beginPath();c.moveTo(x,y);c.lineTo(x-1,y-4);c.moveTo(x+2,y);c.lineTo(x+2.5,y-3.5);c.stroke();}c.restore();
+   if(x1-x0>60)mapName(c,m.name,(x0+x1)/2,(y0+y1)/2,{size:11,spacing:1,color:'#24453a',alpha:.9});}
+  for(const s of ANCIENT_SEA){c.beginPath();s.shore.forEach(([lon,lat],i)=>{const p=this.project(lon,lat);i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y);});c.strokeStyle='#3d3a26';c.lineWidth=1.1;c.stroke();c.setLineDash([4,4]);c.strokeStyle='#efe2b4aa';c.lineWidth=1;c.stroke();c.setLineDash([]);}
+ }
+ // Named lakes of a frontier window (the Fucine Lake, Avernus): open water with a shore line and its name.
+ lakes(c){
+  for(const [name,lon,lat,rx,ry] of this.profile.lakes){
+   // An irregular shore from a few stable harmonics, so no lake reads as a drawn oval.
+   c.beginPath();for(let i=0;i<=48;i++){const a=Math.PI*2*i/48,k=1+.09*Math.sin(3*a+lon*7)+.06*Math.sin(5*a+lat*11)+.04*Math.sin(9*a),p=this.project(lon+Math.cos(a)*rx*k,lat+Math.sin(a)*ry*k);i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y);}c.closePath();
+   c.fillStyle='#3f6c74';c.fill();c.strokeStyle='#efe2b4aa';c.lineWidth=2.4;c.stroke();c.strokeStyle='#3d3a26';c.lineWidth=1.1;c.stroke();
+   const p=this.project(lon,lat),span=Math.abs(this.project(lon+rx,lat).x-p.x);
+   if(span>40)this.name(c,name,p.x,p.y,{size:Math.min(18,8+span/14),spacing:2,color:'#eef3ea',halo:'#2f5a63',alpha:.9},[[0,0]],true);
+  }
+ }
+ // The town's neighbours and the routes that reach them: roads, rivers and sea lanes, with travel days;
+ // a closed route is drawn red. Only for frontier windows, whose neighbours the atlas does not list.
+ neighbourRoutes(c,atlasNames){
+  const w=this.world,home=placeForWorld(w);if(!home||!w?.routes)return;
+  const from=this.project(home.lon,home.lat),drawn=new Set(),lakes=this.profile.lakes??[];
+  for(const r of w.routes){
+   // A neighbour reached by ship is drawn with its sea lane only: the schematic road would run across open water.
+   const n=w.neighbors[r.from],at=n&&PLACE_COORDINATES[n.name];if(!at||drawn.has(r.from+r.type)||(r.type==='road'&&w.routes.some(o=>o.from===r.from&&o.type==='sea')))continue;drawn.add(r.from+r.type);
+   const to=this.project(at[0],at[1]),closed=!r.open||r.closedUntil>w.day,sea=r.type==='sea',river=r.type==='river';
+   // Sea lanes bow out to sea in one sweep; roads and rivers wind across the country between the two towns.
+   const mx=(from.x+to.x)/2,my=(from.y+to.y)/2,dx=to.x-from.x,dy=to.y-from.y,len=Math.hypot(dx,dy)||1,bow=(sea?.22:river?.08:.05)*len*(r.from%2?1:-1),cx=mx-dy/len*bow,cy=my+dx/len*bow;
+   c.save();c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(from.x,from.y);
+   const key=`${home.id}/${r.from}/${r.type}`,course=river?null:(this.courses2??=new Map()).get(key)??this.courses2.set(key,gridCourse([home.lon,home.lat],at,{land:this.land(),lakes,sea,bounds:this.profile.bounds})).get(key);
+   let mid=null;
+   if(course){const p=course.map(([lon,lat])=>this.project(lon,lat));mid=p[Math.floor(p.length/2)];for(let i=1;i<p.length-1;i++)c.quadraticCurveTo(p[i].x,p[i].y,(p[i].x+p[i+1].x)/2,(p[i].y+p[i+1].y)/2);c.lineTo(to.x,to.y);}
+   else if(sea)c.quadraticCurveTo(cx,cy,to.x,to.y);
+   else{const gx=at[0]-home.lon,gy=at[1]-home.lat,g=(river?.08:.05)*(r.from%2?1:-1),span=Math.hypot(gx,gy),curve=Array.from({length:9},(_,i)=>{const t=i/8,k=2*t*(1-t)*g;return [home.lon+gx*t+gy*k,home.lat+gy*t-gx*k];});
+    const bends=meander(curve,span/(river?16:10),span/(river?30:45)).map(([lon,lat])=>this.project(lon,lat));
+    for(let i=1;i<bends.length-1;i++)c.quadraticCurveTo(bends[i].x,bends[i].y,(bends[i].x+bends[i+1].x)/2,(bends[i].y+bends[i+1].y)/2);c.lineTo(to.x,to.y);}
+   c.strokeStyle=sea?'#e9f0ef99':'#f3e4c0bb';c.lineWidth=sea?2.4:4.4;c.setLineDash(sea?[2,6]:[]);c.stroke();
+   c.strokeStyle=closed?'#a3362a':sea?'#2d5866':river?'#3f7486':'#7a5638';c.lineWidth=sea?1.4:1.8;c.setLineDash(sea?[2,6]:river?[10,4]:[7,3]);c.stroke();c.setLineDash([]);
+   const lx=mid?.x??(mx+cx)/2,ly=mid?.y??(my+cy)/2,label=`${closed?'✕ ':''}${r.travelDays} d`;c.font='bold 11px Georgia';const tw=c.measureText(label).width+10;
+   c.fillStyle=closed?'#a3362a':'#efe4c4';c.strokeStyle='#5d4b2f';c.lineWidth=1;c.beginPath();c.roundRect?.(lx-tw/2,ly-8,tw,16,8);c.fill();c.stroke();c.fillStyle=closed?'#fff6e6':'#3a2a1d';c.textAlign='center';c.textBaseline='middle';c.fillText(label,lx,ly+.5);c.restore();
+   if(to.x>-40&&to.x<this.width+40&&to.y>-40&&to.y<this.height+40&&!atlasNames.has(n.name)){
+    c.save();c.fillStyle='#40503a33';c.beginPath();c.ellipse(to.x,to.y+6,16,7,0,0,Math.PI*2);c.fill();
+    for(const [ox,oy] of [[-7,0],[2,-4],[7,2],[-1,4]]){c.fillStyle='#e2d3ad';c.fillRect(to.x+ox-4,to.y+oy-4,8,6);c.fillStyle='#a6604a';c.beginPath();c.moveTo(to.x+ox-5,to.y+oy-4);c.lineTo(to.x+ox,to.y+oy-8);c.lineTo(to.x+ox+5,to.y+oy-4);c.closePath();c.fill();}
+    c.restore();mapName(c,n.name,...this.towns.at.get(n.name),{size:13,spacing:1,color:'#303c2a',alpha:.95});
+   }
+  }
+ }
+ // Woods on moderate ground, in clusters from a stable, world-anchored noise field.
+ woods(c,elevation){
+  const o=this.project(0,40),pxLon=this.project(1,40).x-o.x,pxLat=o.y-this.project(0,41).y,step=.004*2**Math.max(0,Math.ceil(Math.log2(15/pxLat/.004)));
+  const home=placeForWorld(this.world),west=-o.x/pxLon,east=(this.width-o.x)/pxLon,north=40+o.y/pxLat,south=40-(this.height-o.y)/pxLat,r=Math.max(1.8,Math.min(4.5,step*pxLat*.16));
+  for(let lat=Math.floor(south/step)*step;lat<=north;lat+=step)for(let lon=Math.floor(west/step)*step;lon<=east;lon+=step){
+   const i=Math.round(lon/step),j=Math.round(lat/step),x=lon+(noise(i,j)-.5)*step*.8,y=lat+(noise(j,i+5000)-.5)*step*.8,h=elevation(x,y);
+   if(h===null||h<70||h>1300||fbm(x*9,y*9,41,4)<(y<38.5?.63:.5)||home&&Math.hypot((x-home.lon)/.154,(y-home.lat)/.132)<1)continue;const p=this.project(x,y);c.fillStyle='#46613a26';c.beginPath();c.ellipse(p.x,p.y,step*pxLon*.9,step*pxLat*.75,0,0,Math.PI*2);c.fill();woodGlyph(c,p.x,p.y,r,i*7919+j);
+  }
+ }
+ // The town's ploughland: a patchwork of plots on the low ground around it.
+ fields(c,elevation){
+  const home=placeForWorld(this.world);if(!home)return;const cell=.011,tones=['#d4bf7aa8','#a9b56c99','#e0c98aa8','#97a76399','#c6ab68a0','#b9b77c99'];
+  c.lineWidth=.7;c.strokeStyle='#6f5d3c66';
+  for(let j=-12;j<=12;j++)for(let i=-14;i<=14;i++){
+   const lon=home.lon+i*cell,lat=home.lat+j*cell,d=Math.hypot(i/14,j/12),h=elevation(lon+cell/2,lat+cell/2);
+   if(d>1||h===null||h<2||h>260||noise(i+500,j+500)<.18+d*.45)continue;
+   const a=this.project(lon+cell*.06,lat+cell*.94),b=this.project(lon+cell*.94,lat+cell*.06);c.fillStyle=tones[Math.floor(noise(i,j+900)*tones.length)];c.fillRect(a.x,a.y,b.x-a.x,b.y-a.y);c.strokeRect(a.x,a.y,b.x-a.x,b.y-a.y);
+  }
+ }
+ // Where the names of the home town and its neighbours go. The home town keeps the spot under its marker; a neighbour
+ // takes the first free spot below, above, right or left of its own, nearer first. `boxes` are [x0,y0,x1,y1] on screen.
+ layoutTowns(c){
+  const out={boxes:[],at:new Map()},w=this.world,home=placeForWorld(w);
+  if(this.level!=='region'||!this.profile||!home||!w?.neighbors)return out;
+  const scale=Math.max(.73,Math.min(1.45,Math.sqrt(this.camera.zoom/1.65))),h=this.project(home.lon,home.lat),atlas=new Set(this.places().map(p=>p.name));
+  c.save();c.font='bold 15px Georgia';const hw=c.measureText(home.name).width/2+6;out.boxes.push([h.x-hw,h.y+23*scale,h.x+hw,h.y+23*scale+23],[h.x-46*scale,h.y-34*scale,h.x+46*scale,h.y+23*scale]);
+  c.font='italic 13px Georgia, "Times New Roman", serif';
+  for(const n of w.neighbors){
+   const at=PLACE_COORDINATES[n.name];if(!at||atlas.has(n.name)||out.at.has(n.name))continue;
+   const p=this.project(at[0],at[1]),half=(c.measureText(n.name).width+n.name.length)/2+5;
+   const spots=[[0,20],[0,-24],[half+16,2],[-half-16,2],[half+60,2],[-half-60,2],[0,48],[0,-54]].map(([dx,dy])=>[p.x+dx,p.y+dy]),box=([x,y])=>[x-half,y-9,x+half,y+9];
+   const spot=spots.find(s=>!out.boxes.some(b=>overlaps(b,box(s))))??spots[0];out.at.set(n.name,spot);out.boxes.push(box(spot));
+  }
+  c.restore();return out;
+ }
+ // Writes a name at the first free spot around its anchor (on it, below, above, right, left) and claims the spot; a name
+ // with nowhere to go is left out unless it must be written.
+ name(c,text,x,y,options,shifts=[[0,0],[0,1],[0,-1],[1,0],[-1,0]],always=false){
+  c.save();c.font=`italic ${options.size}px Georgia, "Times New Roman", serif`;const half=(c.measureText(text).width+options.spacing*text.length)/2+4,tall=options.size*.7;c.restore();
+  const spots=shifts.map(([sx,sy])=>[x+sx*(half+12),y+sy*tall*2.2]),box=([px,py])=>[px-half,py-tall,px+half,py+tall];
+  const spot=spots.find(s=>!this.taken.some(b=>overlaps(b,box(s))))??(always?spots[0]:null);if(!spot)return;
+  this.taken.push(box(spot));mapName(c,text,...spot,options);
+ }
+ // The dry-land test of the frontier window, built once per window.
+ land(){const id=placeForWorld(this.world)?.id,[,s,,n]=this.profile.bounds;if(this.landKey!==id){this.landKey=id;this.landTest=landBetween(s-1,n+1);}return this.landTest;}
+ // Named landmark peaks of a frontier window: a drawn summit over the shaded relief.
+ peaks(c){
+  for(const [name,lon,lat,size] of this.profile.peaks){
+   const p=this.project(lon,lat),k=(9+size*7)*Math.sqrt(this.camera.zoom);
+   c.fillStyle='#3b3a2a30';c.beginPath();c.ellipse(p.x+k*.3,p.y+2,k*1.2,k*.28,0,0,Math.PI*2);c.fill();
+   c.beginPath();c.moveTo(p.x-k*1.15,p.y);c.quadraticCurveTo(p.x-k*.35,p.y-k*.95,p.x,p.y-k*1.2);c.quadraticCurveTo(p.x+k*.35,p.y-k*.95,p.x+k*1.15,p.y);c.closePath();
+   const m=c.createLinearGradient(p.x-k,p.y,p.x+k,p.y);m.addColorStop(0,'#cfc6a2');m.addColorStop(.48,'#bdb38f');m.addColorStop(.52,'#8d8466');m.addColorStop(1,'#77705a');c.fillStyle=m;c.fill();c.strokeStyle='#4a4430';c.lineWidth=1;c.stroke();
+   c.strokeStyle='#4a443088';c.lineWidth=.8;for(let i=1;i<6;i++){const t=i/6;c.beginPath();c.moveTo(p.x+k*.06,p.y-k*1.15*(1-t*.2));c.lineTo(p.x+k*(.2+t*.9),p.y-k*.1*(1-t));c.stroke();}
+  }
+ }
+ // Their names, written over land and sea alike; a peak that carries a town leaves the name to the town.
+ peakNames(c){
+  for(const [name,lon,lat] of this.profile.peaks){const p=this.project(lon,lat);if(!this.towns.at.has(name))this.name(c,name,p.x,p.y+14,{size:12,spacing:1,color:'#433b26',alpha:.9});}
+ }
+ sprite(id){
+  if(this.sprites.has(id))return this.sprites.get(id);
+  const image=document.createElement('canvas');image.width=180;image.height=132;const c=image.getContext('2d');
+  c.translate(90,65);const major=id==='roma',fort=id==='ostia';
+  c.fillStyle='#40503a33';c.beginPath();c.ellipse(0,9,major?56:fort?31:35,major?27:17,0,0,Math.PI*2);c.fill();
+  if(fort){
+   // Early compact castrum: no Imperial harbor, theatre or outer city wall.
+   c.fillStyle='#d6cbac';c.strokeStyle='#77775a';c.lineWidth=3;c.beginPath();c.moveTo(-29,-13);c.lineTo(19,-19);c.lineTo(33,12);c.lineTo(-18,21);c.closePath();c.fill();c.stroke();
+  }
+  for(const b of settlementLayout(id)){
+   const picture=this.images[b.key];
+   if(picture?.naturalWidth){c.drawImage(picture,b.x-b.size/2,b.y-b.size*.72,b.size,b.size);}
+  }
+  if(fort){c.strokeStyle='#d3c8a5';c.lineWidth=4;c.beginPath();c.moveTo(-18,21);c.lineTo(33,12);c.stroke();for(const [x,y]of[[-29,-13],[19,-19],[33,12],[-18,21]]){c.fillStyle='#e4d6b7';c.fillRect(x-3,y-7,6,8);c.fillStyle='#929075';c.fillRect(x-3,y-1,6,3);}}
+  this.sprites.set(id,image);return image;
+ }
+ hit(p){
+  return [...this.markers].reverse().find(m=>Math.abs(p.x-m.x)<Math.max(22,m.hitWidth/2)&&Math.abs(p.y-m.y)<Math.max(22,m.hitHeight/2)||m.labelBox&&p.x>=m.labelBox.x&&p.x<=m.labelBox.x+m.labelBox.w&&p.y>=m.labelBox.y&&p.y<=m.labelBox.y+m.labelBox.h);
+ }
+ draw(time=0){
+  if(this.destroyed)return;
+  const cargo=this.level==='region'?regionalCargoObservation(this.world):{ships:[],unmapped:[]};
+  if(!this.dirty&&(this.reducedMotion||!cargo.ships.some(s=>!s.held)))return;
+  const c=this.ctx,key=JSON.stringify([this.level,placeForWorld(this.world)?.id,this.camera,this.width,this.height,this.dpr,(this.world?.startYearBCE||240)-Math.floor((this.world?.day||0)/360)]);
+  if(!this.base||this.backgroundKey!==key){
+   const image=document.createElement('canvas');image.width=this.canvas.width;image.height=this.canvas.height;
+   const background=image.getContext('2d');background.setTransform(this.dpr,0,0,this.dpr,0,0);this.landscape(background);this.base=image;this.backgroundKey=key;
+  }
+  c.setTransform(1,0,0,1,0,0);c.drawImage(this.base,0,0);c.setTransform(this.dpr,0,0,this.dpr,0,0);
+  this.markers=[];const occupied=[],home=placeForWorld(this.world),world=this.level==='world';
+  const scale=world ? .48 : Math.max(.73,Math.min(1.45,Math.sqrt(this.camera.zoom/1.65)));
+  // Important places paint last, with labels reserved first below.
+  const places=this.places().sort((a,b)=>Number(a.id==='roma')-Number(b.id==='roma'));
+  this.towns=this.layoutTowns(c);
+  if(this.level==='region'&&this.profile)this.neighbourRoutes(c,new Set(places.map(p=>p.name)));
+  for(const place of places){
+   const p=this.project(place.lon,place.lat);if(p.x<-70||p.x>this.width+70||p.y<-50||p.y>this.height+50)continue;
+   const selected=this.selected===place.id,isHome=home?.id===place.id;
+   const marker={...p,place,hitWidth:(place.id==='roma'?112:72)*scale,hitHeight:58*scale};
+   if(selected||isHome){c.save();c.strokeStyle=selected?'#fff0b6':'#862e23';c.lineWidth=selected?2:1.5;c.beginPath();c.ellipse(p.x,p.y+9*scale,marker.hitWidth/2+5,marker.hitHeight/2,0,0,Math.PI*2);c.stroke();c.restore();}
+   if(this.imagesReady)c.drawImage(this.sprite(place.id),p.x-90*scale,p.y-65*scale,180*scale,132*scale);
+   this.markers.push(marker);
+  }
+  const priorities=[...this.markers].sort((a,b)=>Number(b.place.id===this.selected)*8+Number(b.place.id==='roma')*4+Number(b.place.id==='ostia')*3-(Number(a.place.id===this.selected)*8+Number(a.place.id==='roma')*4+Number(a.place.id==='ostia')*3));
+  for(const m of priorities){
+   const important=['roma','ostia'].includes(m.place.id)||m.place.id===this.selected||m.place.id===home?.id;
+   c.font=`${important?'bold ':''}${world?12:m.place.id==='roma'?19:15}px Georgia`;
+   const w=c.measureText(m.place.name).width+12,box={x:m.x-w/2,y:m.y+(m.place.id==='roma'?32:23)*scale,w,h:23};
+   if(occupied.some(b=>box.x<b.x+b.w&&box.x+box.w>b.x&&box.y<b.y+b.h&&box.y+box.h>b.y)&&!important)continue;
+   c.textAlign='center';c.lineJoin='round';c.strokeStyle='#eee5c9';c.lineWidth=4;c.strokeText(m.place.name,m.x,box.y+16);c.fillStyle='#303c2a';c.fillText(m.place.name,m.x,box.y+16);m.labelBox=box;occupied.push(box);
+  }
+  for(const shipment of cargo.ships){const p=this.project(shipment.lon,shipment.lat);this.vessel(c,p.x,p.y,shipment.held?0:time);}
+  this.ventures(c,home);this.roadTravellers(c,home);
+  this.strategic(c);
+  this.furniture(c);this.dirty=false;this.lastDraw=time;
+ }
+ // Armies, fleets and threats of the year (Towns & trades v4): a pennant, a sail or a warning mark.
+ strategic(c){
+  for(const m of strategicMarkers(this.world)){
+   const p=this.project(m.lon,m.lat);if(p.x<-40||p.x>this.width+40||p.y<-40||p.y>this.height+40)continue;
+   c.save();c.translate(p.x,p.y);c.lineWidth=1.5;c.strokeStyle='#2b1d14';
+   if(m.kind==='army'){c.fillStyle='#8e2a1e';c.beginPath();c.moveTo(0,8);c.lineTo(0,-16);c.stroke();c.beginPath();c.moveTo(0,-16);c.lineTo(14,-11);c.lineTo(0,-6);c.closePath();c.fill();c.stroke();}
+   else if(m.kind==='fleet'){c.fillStyle='#3b2a20';c.beginPath();c.moveTo(-11,2);c.lineTo(11,2);c.lineTo(7,7);c.lineTo(-7,7);c.closePath();c.fill();c.fillStyle='#b8402c';c.beginPath();c.moveTo(0,0);c.lineTo(0,-15);c.lineTo(9,-3);c.closePath();c.fill();c.stroke();}
+   else{c.fillStyle='#c4462f';c.beginPath();c.moveTo(0,-14);c.lineTo(12,7);c.lineTo(-12,7);c.closePath();c.fill();c.stroke();c.fillStyle='#fff3dc';c.fillRect(-1.2,-7,2.4,8);c.fillRect(-1.2,3,2.4,2.4);}
+   c.font='italic 12px Georgia';c.textAlign='center';c.lineJoin='round';c.strokeStyle='#efe4c6';c.lineWidth=3.5;c.strokeText(m.label,0,22);c.fillStyle='#5a1f15';c.fillText(m.label,0,22);c.restore();
+  }
+ }
+ era(){return politicalEra((this.world?.startYearBCE||240)-Math.floor((this.world?.day||0)/360));}
+ /** The powers of the era, washed over the land (each realm replaces what lies beneath it) with dashed frontiers. Runs inside the land clip. */
+ politics(c){
+  const era=this.era(),layer=document.createElement('canvas');layer.width=Math.round(this.width*this.dpr);layer.height=Math.round(this.height*this.dpr);const p=layer.getContext('2d');p.scale(this.dpr,this.dpr);
+  // Frontiers follow ridges and rivers, not rulers: each traced edge is broken into a wandering line, the same for both neighbours.
+  const rough=(this.frontiers??=new Map()).get(era)??this.frontiers.set(era,new Map(era.realms.map(r=>[r,r.polys.map(poly=>roughRing(poly,.3,.11))]))).get(era);
+  const shape=(ctx,r)=>{ctx.beginPath();for(const poly of rough.get(r))this.paths(ctx,{type:'Polygon',coordinates:[poly]});};
+  for(const r of era.realms){shape(p,r);p.globalCompositeOperation='destination-out';p.fill();p.globalCompositeOperation='source-over';p.fillStyle=POWER_STYLE[r.kind].fill;p.fill();}
+  c.save();c.globalAlpha=.44;c.drawImage(layer,0,0,this.width,this.height);c.globalAlpha=.8;c.setLineDash([6,3]);c.lineWidth=1.2;
+  for(const r of era.realms){shape(c,r);c.strokeStyle=POWER_STYLE[r.kind].ink;c.stroke();}
+  c.restore();
+ }
+ /** The town's ventures under way: a dashed track to the market and a marker where the carrier is now, outbound or homeward. */
+ ventures(c,home){
+  const w=this.world,r=w?.settlement?.realm;if(!r||!home)return;
+  for(const v of r.voyages){
+   const m=marketOf(w,v.market),at=PLACE_COORDINATES[m.name]??m.at;if(!at)continue;
+   // A voyage follows the sea lanes round capes and through straits; a caravan or a coasting trip is drawn straight.
+   const harbour=townOf(w.options.scenario)?.harbour,course=(m.distant&&harbour?seaRoute(harbour,m):[[home.lon,home.lat],at]).map(([lon,lat])=>this.project(lon,lat)),a=course[0],b=course.at(-1);
+   if(Math.hypot(b.x-a.x,b.y-a.y)<24)continue;
+   const legs=course.slice(1).map((p,i)=>Math.hypot(p.x-course[i].x,p.y-course[i].y)),whole=legs.reduce((n,d)=>n+d,0);
+   const days=2*(passage(w,v.market,v.mode)??10)+2,left=Math.max(0,v.returns-w.day),f=1-left/days,k=f<.5?f*2:(1-f)*2,label=`${f<.5?'→':'←'} ${m.name} · ${left} d`;
+   let run=k*whole,i=0;while(i<legs.length-1&&run>legs[i])run-=legs[i++];
+   const x=course[i].x+(course[i+1].x-course[i].x)*run/(legs[i]||1),y=course[i].y+(course[i+1].y-course[i].y)*run/(legs[i]||1);
+   c.save();c.setLineDash([6,5]);c.strokeStyle='#6e1f16cc';c.lineWidth=1.6;c.lineJoin='round';c.beginPath();course.forEach((p,j)=>j?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.stroke();c.setLineDash([]);
+   c.fillStyle=v.mode==='road'?'#e9d29a':'#f3e7c6';c.strokeStyle='#6e1f16';c.lineWidth=2;c.beginPath();c.arc(x,y,7,0,7);c.fill();c.stroke();
+   c.font='bold 11px Georgia';c.textAlign='left';c.lineJoin='round';c.lineWidth=3;c.strokeStyle='#f1e7c8';c.strokeText(label,x+11,y+4);c.fillStyle='#3c2d1c';c.fillText(label,x+11,y+4);c.restore();
+  }
+ }
+ /** Messengers, voters, the levy and carts of grain on the roads: a figure on the line to where they are bound, nearer as their days say. */
+ roadTravellers(c,home){
+  const w=this.world;if(!w||!home)return;
+  const from=this.project(home.lon,home.lat);
+  for(const t of travellers(w)){
+   if(t.id.startsWith('voyage-')||(t.id.startsWith('grain-')&&t.mode!=='road'))continue;
+   const at=t.to.rome?PLACE_COORDINATES.Roma:t.to.neighbor!==undefined?PLACE_COORDINATES[w.neighbors[t.to.neighbor]?.name]:null;if(!at)continue;
+   const to=this.project(...at),x=from.x+(to.x-from.x)*t.k,y=from.y+(to.y-from.y)*t.k,label=`${t.out?'→':'←'} ${t.label} · ${Math.max(0,t.left)} d`;
+   if(Math.hypot(to.x-from.x,to.y-from.y)<24)continue;
+   c.save();c.setLineDash([3,4]);c.strokeStyle='#3c2d1c99';c.lineWidth=1.4;c.beginPath();c.moveTo(from.x,from.y);c.lineTo(x,y);c.stroke();c.setLineDash([]);
+   c.fillStyle=t.kind==='soldiers'?'#a5483a':t.kind==='voters'?'#efe9da':t.kind==='envoy'?'#d9b25a':'#e9d29a';c.strokeStyle='#3c2d1c';c.lineWidth=2;c.beginPath();c.moveTo(x,y-8);c.lineTo(x+7,y);c.lineTo(x,y+8);c.lineTo(x-7,y);c.closePath();c.fill();c.stroke();
+   c.font='bold 11px Georgia';c.textAlign='left';c.lineJoin='round';c.lineWidth=3;c.strokeStyle='#f1e7c8';c.strokeText(label,x+11,y+4);c.fillStyle='#3c2d1c';c.fillText(label,x+11,y+4);c.restore();
+  }
+ }
+ furniture(c){
+  const world=this.level==='world',home=placeForWorld(this.world),year=(this.world?.startYearBCE||240)-Math.floor((this.world?.day||0)/360);
+  const seas=world?WORLD_SEAS:this.profile?this.profile.seas.map(([name,lon,lat])=>[name,lon,lat,17,0]):[['Mare Tyrrhenum',11.96,41.59,17,0]];
+  const z=world?Math.sqrt(this.camera.zoom/1.4):1;
+  for(const [name,lon,lat,size,angle] of seas){const p=this.project(lon,lat);if(p.x>90&&p.x<this.width-90&&p.y>80&&p.y<this.height-80)mapName(c,name,p.x,p.y,{size:Math.round(size*z),spacing:5*z,angle,color:'#e9f0e0',halo:'#2a4b5600',alpha:.72});}
+  if(!world&&this.profile){this.taken=[...this.towns.boxes,...this.landNames];for(const [name,lon,lat] of this.profile.riverNames){const p=this.project(lon,lat);this.name(c,name,p.x,p.y,{size:12,spacing:1.5,color:'#24566a',alpha:.95});}}
+  cartouche(c,96,96,world?this.era().label:`Territory of ${home?.name??'the town'}`,`${year} BCE · ${world?'powers and frontiers':'relief, woods, rivers and roads'}`);
+  compassRose(c,this.width-64,205,32);
+  const a=this.project(12,42),b=this.project(12,42+10/111.32);scaleBar(c,100,this.height-58,Math.abs(a.y-b.y)/10);
+  c.save();c.font='10px Georgia';c.fillStyle='#fff0cb';c.textAlign='right';c.fillText(world?'Pleiades · Natural Earth · © OpenStreetMap':'Pleiades · Natural Earth · © OSM · Mapzen / Copernicus · Itiner-e',this.width-200,this.height-12);c.restore();
+ }
+ destroy(){
+  if(this.destroyed)return;for(const image of Object.values(this.images||{})){image.onload=null;image.onerror=null;}
+  super.destroy();this.sprites?.clear();this.terrain=null;this.images={};
+ }
+}

@@ -1,0 +1,8 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Latium · isolated regional proof</title><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#173e49}canvas{display:block;width:100%;height:100%;touch-action:none;outline:none}nav{position:absolute;left:24px;top:22px;color:#f7eccc;text-shadow:0 2px 4px #193634;pointer-events:none}h1{font:28px Georgia;margin:0 0 7px}small{font:12px Georgia;letter-spacing:2px}#selection{position:absolute;left:24px;bottom:70px;font:18px Georgia;color:#fcf0cc;pointer-events:none}</style><canvas id="map" tabindex="0" aria-label="Regional landscape. Arrow keys pan; plus and minus zoom; Enter opens selected settlement."></canvas><nav><small>AGER ROMANUS</small><h1>Latium</h1></nav><output id="selection"></output><script type="module">
+import {RegionalView} from '../src/regional-view.js';
+import {createWorld,stateHash} from '../src/sim.js';
+import {immersiveContent} from '../src/immersive-campaign.js';
+window.createWorld=createWorld;window.world=createWorld(240,{content:immersiveContent()});window.before=stateHash(world);window.events=[];window.hash=()=>stateHash(world);
+window.view=new RegionalView(document.querySelector('canvas'),{onPlace:p=>{events.push(['place',p.id]);document.querySelector('output').textContent=p.name;},onEnter:p=>events.push(['enter',p.id])});
+view.setWorld(world);view.setVisible(true);window.ready=true;
+</script></html>

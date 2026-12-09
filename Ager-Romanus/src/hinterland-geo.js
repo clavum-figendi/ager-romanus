@@ -1,0 +1,105 @@
+// Georeferenced countryside: a 9 × 7 km window around the real town, with land, ancient waters,
+// relief, rivers and roads from the atlas data. Allotments are laid on a centuriation grid of
+// 20 × 20 actus (about 710 m) on open, low ground; Greek Agyrium keeps irregular fields.
+// The grid and the allotments are illustrative: they show how the ager was organised, not the
+// surveyed limits of any recorded estate.
+import { ATLAS_GEOGRAPHY, placeForWorld } from './atlas-data.js';
+import { REGIONAL_BOUNDS, terrainElevation, regionalRoads } from './regional-geography.js';
+import { FRONTIER_REGIONS } from './frontier-region.js';
+import { PLACE_COORDINATES } from './settlement-catalog.js';
+import { profileElevation } from './cartography.js';
+import { ancientWater, marshAt, ANCIENT_RIVERS } from './ancient-coast.js';
+import { noise } from './scene-model.js';
+
+export const RURAL_WIDTH = 1800, RURAL_HEIGHT = 1360, METRES_PER_PX = 5, CENTURIA_M = 710;
+const LAND = ATLAS_GEOGRAPHY.world.land.features.flatMap(f => f.geometry.type === 'Polygon' ? f.geometry.coordinates : f.geometry.coordinates.flat());
+/**
+ * Dry land between two latitudes. Land polygons do not overlap and their holes lie inside them, so a point is on land
+ * when a ray from it crosses an odd number of ring edges; only the edges that span the band can be crossed.
+ */
+export function landBetween(south, north) {
+  const edges = [];
+  for (const ring of LAND) for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i], [xj, yj] = ring[j];
+    if (Math.max(yi, yj) >= south && Math.min(yi, yj) <= north) edges.push(xi, yi, xj, yj);
+  }
+  return (lon, lat) => {
+    if (lat < south || lat > north) return landBetween(lat, lat)(lon, lat);
+    let inside = false;
+    for (let k = 0; k < edges.length; k += 4) {
+      const xi = edges[k], yi = edges[k + 1], xj = edges[k + 2], yj = edges[k + 3];
+      if ((yi > lat) !== (yj > lat) && lon < (xj - xi) * (lat - yi) / (yj - yi) + xi) inside = !inside;
+    }
+    return inside && !ancientWater(lon, lat);
+  };
+}
+
+const cache = new Map();
+/** The town's rural window, or null for places without real coordinates. */
+export function ruralGeography(w) {
+  const place = placeForWorld(w);
+  if (!place || w.options?.scenario === 'generated-colony' || !Number.isFinite(place.lon)) return null;
+  const key = `${place.id}:${w.options.scenario}`;
+  if (cache.has(key)) return cache.get(key);
+  const cos = Math.cos(place.lat * Math.PI / 180), latSpan = RURAL_HEIGHT * METRES_PER_PX / 111320, lonSpan = RURAL_WIDTH * METRES_PER_PX / (111320 * cos);
+  const bounds = [place.lon - lonSpan / 2, place.lat - latSpan / 2, place.lon + lonSpan / 2, place.lat + latSpan / 2];
+  const project = (lon, lat) => [(lon - bounds[0]) / lonSpan * RURAL_WIDTH, (bounds[3] - lat) / latSpan * RURAL_HEIGHT];
+  const unproject = (x, y) => [bounds[0] + x / RURAL_WIDTH * lonSpan, bounds[3] - y / RURAL_HEIGHT * latSpan];
+  const [W0, S0, E0, N0] = REGIONAL_BOUNDS, inDem = place.lon > W0 && place.lon < E0 && place.lat > S0 && place.lat < N0;
+  const profile = FRONTIER_REGIONS[place.id], hills = profile ? profileElevation(profile) : null;
+  const elevation = (lon, lat, coastKm = 12) => inDem ? Math.max(0, terrainElevation(lon, lat) ?? 0) : hills ? hills(lon, lat, coastKm) : 40;
+  const onLand = landBetween(bounds[1] - latSpan, bounds[3] + latSpan);
+  const town = { x: RURAL_WIDTH / 2, y: RURAL_HEIGHT / 2, name: place.name, elevation: elevation(place.lon, place.lat) };
+  const irregular = place.id === 'agyrium', cell = CENTURIA_M / METRES_PER_PX;
+  const ok = (x, y) => { const [lon, lat] = unproject(x, y); return onLand(lon, lat) && !marshAt(lon, lat); };
+  // Candidate allotments: grid cells (or jittered points) on dry land, near the town, away from steep or high ground.
+  // Strict pass first (whole cell dry), then cells with a dry centre and most corners, until every estate has land.
+  const want = w.estates?.length ?? 20, candidates = [];
+  for (const corners of [5, 3]) {
+    if (candidates.length >= want) break;
+    candidates.length = 0;
+    for (let j = -5; j <= 5; j++) for (let i = -7; i <= 7; i++) {
+      const jitter = irregular ? [(noise(i + 40, j + 40) - .5) * cell * .5, (noise(j + 80, i + 80) - .5) * cell * .5] : [0, 0];
+      const x = town.x + (i + .5) * cell + jitter[0], y = town.y + (j + .5) * cell + jitter[1], d = Math.hypot(x - town.x, y - town.y);
+      if (d < cell * 1.2 || x < 50 || y < 70 || x > RURAL_WIDTH - 50 || y > RURAL_HEIGHT - 50 || !ok(x, y)) continue;
+      const h = cell * .42;
+      if ([[-h, -h], [h, -h], [h, h], [-h, h]].filter(([dx, dy]) => ok(x + dx, y + dy)).length < corners - 1) continue;
+      const [lon, lat] = unproject(x, y), e = elevation(lon, lat), [l2, t2] = unproject(x + cell / 2, y), slope = Math.abs(elevation(l2, t2) - e);
+      candidates.push({ x, y, score: d + Math.max(0, e - town.elevation - 60) * 2.2 + slope * 6 });
+    }
+  }
+  candidates.sort((a, b) => a.score - b.score || a.y - b.y || a.x - b.x);
+  // Estates go round the town in order of bearing, so each hamlet's five holdings lie together.
+  const cells = candidates.slice(0, want).sort((a, b) => Math.atan2(a.y - town.y, a.x - town.x) - Math.atan2(b.y - town.y, b.x - town.x)).map(({ x, y }) => ({ x, y, polygon: irregular ? null : [[x - cell / 2 + 6, y - cell / 2 + 6], [x + cell / 2 - 6, y - cell / 2 + 6], [x + cell / 2 - 6, y + cell / 2 - 6], [x - cell / 2 + 6, y + cell / 2 - 6]] }));
+  if (irregular) for (const c of cells) {
+    let polygon = Array.from({ length: 10 }, (_, k) => { const a = k / 10 * Math.PI * 2, r = cell * (.62 + noise(Math.round(c.x), k) * .18); return [c.x + Math.cos(a) * r, c.y + Math.sin(a) * r]; });
+    for (const o of cells) {
+      if (o === c) continue;
+      const nx = o.x - c.x, ny = o.y - c.y, k = (o.x ** 2 + o.y ** 2 - c.x ** 2 - c.y ** 2) / 2, next = [];
+      for (let i = 0; i < polygon.length; i++) { const a = polygon[i], b = polygon[(i + 1) % polygon.length], da = a[0] * nx + a[1] * ny - k, db = b[0] * nx + b[1] * ny - k; if (da <= 0) next.push(a); if ((da <= 0) !== (db <= 0)) { const t = da / (da - db); next.push([a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]); } }
+      polygon = next;
+    }
+    c.polygon = polygon;
+  }
+  // Lines drawn over the land only: rivers, roads and tracks are split where they leave it.
+  const landRuns = line => { const runs = []; let run = [];
+    for (let i = 0; i < line.length; i++) { const steps = i ? Math.max(1, Math.ceil(Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]) / 14)) : 1;
+      for (let k = i ? 1 : 0; k <= steps; k++) { const t = i ? k / steps : 0, p = i ? [line[i - 1][0] + (line[i][0] - line[i - 1][0]) * t, line[i - 1][1] + (line[i][1] - line[i - 1][1]) * t] : line[0], [lon, lat] = unproject(...p);
+        if (onLand(lon, lat)) run.push(p); else { if (run.length > 1) runs.push(run); run = []; } } }
+    if (run.length > 1) runs.push(run); return runs; };
+  const visible = line => line.some(([x, y]) => x > -100 && y > -100 && x < RURAL_WIDTH + 100 && y < RURAL_HEIGHT + 100);
+  // Roads: surveyed Roman roads where the Latium data has them, otherwise tracks towards the neighbours.
+  const roads = inDem ? regionalRoads(w.startYearBCE ?? 240).flatMap(r => r.lines).map(line => line.map(([lon, lat]) => project(lon, lat))).filter(visible).flatMap(landRuns) : [];
+  const tracks = (w.neighbors ?? []).map(n => PLACE_COORDINATES[n.name]).filter(Boolean).map(([lon, lat]) => {
+    const [x, y] = project(lon, lat), a = Math.atan2(y - town.y, x - town.x), r = Math.hypot(RURAL_WIDTH, RURAL_HEIGHT);
+    return [[town.x, town.y], [town.x + Math.cos(a) * r * .25 + Math.sin(a) * 24, town.y + Math.sin(a) * r * .25 - Math.cos(a) * 24], [town.x + Math.cos(a) * r, town.y + Math.sin(a) * r]];
+  }).flatMap(landRuns);
+  const rivers = [...ANCIENT_RIVERS.map(r => r.line), ...(inDem ? ATLAS_GEOGRAPHY.latium.rivers.features.flatMap(f => f.geometry.type === 'LineString' ? [f.geometry.coordinates] : f.geometry.coordinates) : profile?.rivers ?? [])]
+    .map(line => line.map(([lon, lat]) => project(lon, lat))).filter(visible).flatMap(landRuns);
+  const sanctuary = [1.5, 2.2, 3].flatMap(r => Array.from({ length: 12 }, (_, k) => ({ x: town.x + Math.cos(k * Math.PI / 6 + .3) * r * cell, y: town.y + Math.sin(k * Math.PI / 6 + .3) * r * cell }))).find(p => ok(p.x, p.y) && !cells.some(c => Math.hypot(c.x - p.x, c.y - p.y) < cell * .6)) ?? { x: town.x, y: town.y + cell * 1.2 };
+  // The compass bearing from the town towards each neighbour, for anything that comes or goes by that road.
+  const bearings = (w.neighbors ?? []).map((n, i) => { const at = PLACE_COORDINATES[n.name]; if (!at) return i * Math.PI / 2 + Math.PI / 4; const [x, y] = project(...at); return Math.atan2(y - town.y, x - town.x); });
+  const geo = { place, bounds, cos, project, unproject, elevation, onLand, town, cell, irregular, cells, roads, tracks, bearings, rivers, sanctuary, inDem, profile };
+  cache.set(key, geo);
+  return geo;
+}

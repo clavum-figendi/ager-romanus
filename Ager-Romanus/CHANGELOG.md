@@ -1,0 +1,486 @@
+# Ager Romanus · Changelog
+
+## 1.54.0 — A tidier source tree, a roomier phone screen
+
+- **The source archive holds the game and its guides only.** `docs/` keeps the guides for content packs, lenses and the server beside the licence texts; tests and their outputs carry plain names.
+- **Phone.** The registers sit in one row of eight above the works bar, which gives the map more of the screen. An adviser's remedy sits under his note instead of squeezing it into a narrow column.
+- **Full screen.** A button on the title screen and a tile in the game menu fill the screen, for play inside a portal's frame.
+- **Agyrium is a Greek city.** Its leading family bears Greek names in place of Roman ones, and is no longer called Roman citizens. Its temples are those of Zeus, Demeter and Kore, and Heracles, whom the city honoured with yearly games (Diodorus 4.24). The Roman festal year, with its Parilia and Saturnalia, no longer runs there. The note on what its rules rest on is in plain words and no longer denies the campaign its own chronicle.
+- **News of the roads** no longer reports a port that lies in ruins (Carthage after 146, Delos after 69) as closed "this year", and a late campaign is not told of pestilences a century past.
+- **The town's years** show both magistrates of each year, and no longer leave a year blank when the vote fell outside it.
+- **Tabularium.** One folded Diagnostics section in plain words replaces two.
+- **Offices** are shown without "(gameplay office)" after their names.
+- **Small things.** A label left by the key that opened a panel no longer sits over it.
+
+## 1.53.0 — Credits, hosting, and Ostia's council
+
+- **Credits and licences in one place.** A Credits screen, on the title screen and in Settings, lists who made what and on which terms: the game, the AI generated illustrations and sounds, the 0 A.D. art and music of Wildfire Games (CC BY-SA 3.0, with what was changed), the map data, the translations and the libraries. `CREDITS.md` and the notice inside the game file are written from the same list, and a test keeps them in step with `ASSET-MANIFEST.json`. The older painted plates have a manifest entry; no tool or vendor is named.
+- **Ready to host.** `Ager-Romanus-web.zip` holds the game as `index.html` beside its credits and licence texts. The page says so if it cannot start in a browser, runs with storage blocked, and carries a description for link previews. The README is a short guide; release notes moved here.
+- **Ostia has a council.** The default town had rivals with names only. Its three campaigns and the seeded colony now have six leading houses with land, clients, priesthoods, patrons and trades, like every other town. The Compendium says what is and is not known of Ostia's early government.
+- **History.** Placentia is counted among the eighteen colonies that kept faith in 209 (Livy 27.10), and Alba Fucens, one of the twelve that refused, receives the senate's penalty of 204 (Livy 29.15).
+- **Phone.** The title screen offers the towns as a list above the map, whose pins were too close to tap. A label shown by touch no longer stays on screen, and drops the key it names.
+- **Trimmed.** The second, older settings screen inside the Tabularium is gone; its only unique part, the simulation diagnostics, stays. Settings gained Credits and Title.
+- **Small things.** The overview names the works that lack a street instead of listing coordinates; "0/20 estates reach town" now says what it counted (farm tracks); a blocked save is explained in plain words; the options on the title screen scroll into view when opened.
+
+## 1.52 — More paintings, feast days, a shorter land register
+
+- **Six more works have their own card picture:** weavers and fullers, amphitheatre, street fountain, schoolroom, bridge and aqueduct. Every work in the tray now has a painted or modelled portrait of its own, with the painting still appearing only on hover.
+- **Feast days are kept in view.** On each feast the town pays for, a wide painting of the procession appears with what is done that day and where the account comes from: the Parilia's leap through burning straw, the garlanded mill-asses of the Vestalia, the new wine of the Meditrinalia. The same notes sit under each feast in Gods & vows.
+- **More occasions have a wide painting:** a finished aqueduct, bridge, schoolroom or street fountain, and proclaimed festivals. A petition keeps its small picture and now opens the council.
+- **Fixed.** The Land register drew a button for every parcel of the map, 5,734 of them; it lists buildings first and at most the 240 parcels nearest the forum. Agyrium was described as "a colony of Roman citizens" that could enrol Roman citizens, and its service ledger spoke of Latins and the dilectus. A long works tray hid its last card past the edge. A line in Goals was printed pale on cream and could not be read. On a phone the holdings table lost three columns and the honours ran one to a row.
+- **Trimmed.** A lesson's Goals panel shows the lesson only (no standing, no honours), and a lesson no longer announces a year of office. Source notes in the Sicilian scenario are links instead of printed addresses.
+- **Small things.** "1 coins"; sales without thousands separators; "Estate 3 · grain" for a named estate; "harvest day 240" is now a date; herds are capitalised.
+
+## 1.51 — Paintings on hover and on occasions
+
+- **Pictures appear on hover, not everywhere.** A works card and the inspector's portrait keep their sober model; the painted plate fades in over it, inside the picture frame, when you point at it. The Compendium's index does the same, and each topic opens under its painting. Five works whose model is a pit or a sheet of water (clay pit, cistern, street fountain, aqueduct, salting works) show their plate outright.
+- **Occasions are lavish.** A finished public work is announced by a picture card that says what it does for the town. The vote for the magistracy and seven workshops get a wide painting. The campaign briefing opens under the town's own painted view.
+- **Text runs the width of the panel.** Paragraphs in every panel stopped at about two-thirds of the width and wrapped mid-screen; they now fill it.
+- **Fixed.** A stat card (treasury, grain, timber) stayed on screen over every panel and view until its own cross was clicked; Escape, a click elsewhere, a panel or a change of view now puts it away. Hover cards in the works tray were cut off with an ellipsis. Escape left a deselected work's reach painted on the map. On a phone the leading-houses table, the festal year and the feast list ran off the screen.
+- **Trimmed.** Household goods lists only goods held or moved; the three reserves in the landscape are one row; Goals no longer repeats the Timeline's story of the town; the four gatherings are one line and one row of controls each; reported signs are a short list; neighbours on the same terms share a line; two routes to the same town are one row; the farmer's year is two rows of six.
+- **Corrected.** Groups without land were listed as "Holds land"; "known in rome"; "1 parcels"; goats and sheep credited with traction; "latin colonial magistracy"; How to play named panels that have been renamed (Arms, Public accounts, Region).
+
+## 1.50 — Painted works, seals and inscriptions
+
+- **Eleven painted plates** for the works that had none or shared one: amphitheatre, street fountain, arch, schoolroom, inn and stable, bridge, aqueduct, porticus, bronze foundry, dyers' yard and Capitolium. They show when you hover a card in the works tray and on event cards. Every work now has a plate.
+- **Painted card pictures** for eleven works in the works tray and the inspector: the salt pans (whose preview was a see-through block), the potter's kiln, wine press, olive press and tavern (which looked alike), and the inn, provisions market, arch, Capitolium, baths and porticus.
+- **Signet seals** beside the leading houses, a **limestone ground** under the inscriptions, and an olive-press picture at the head of Provisions.
+- `tools/build-plates.mjs` merges `assets/plates/*.webp` into `src/plates.js`, so adding a plate is one file and one command.
+
+## 1.49 — Provisions
+
+- **Provisions has its own tab** (Town › Provisions). The town's plots, flocks, kitchen and boats were appended to Materials; they now open on their own, with a line on what they are, the farming year above the fields, and the sources in a footnote. Coastal and river towns show *Coasting trade* or *River navigation* with their own notes, where every town used to be called "Cosa cabotage" or "Ostia river navigation" and every inland town "Fregellae". Boats, animals and landings have names, and each number field says what it counts.
+- **The starting coin on the town card** is what you actually begin with: the 600 coins set aside for provisions are taken off.
+- **Latin names** leave verbs alone ("Go fishing", "Salt the catch"), no longer touch soundtrack titles, translate the stat labels in the top bar, and drop the seasons, which turned phrases such as "Summer pastures" into half-Latin.
+
+## 1.48 — The household's food in every campaign, Latin names
+
+- **Food and navigation is part of the game.** The household economy (emmer, barley and beans on your own plots, threshing, milling and baking, flocks and dairy, fishing, a riverboat and a coaster) was an option on the title screen and already on in every town of the atlas. It is now on in every Living-rules campaign, Ostia, the Sicilian and wartime scenarios and generated colonies included, and the option is gone. Its panel sits in *Materials*.
+- **Latin names.** A new option, on the title screen and in Settings, writes works, goods and crops by their Latin names (*Horreum publicum*, *Pistrinum*, *Fornix*, *Frumentum*, *Garum*) and dates the Roman way, counted to the next Kalends, Nones or Ides (*a.d. XIV Kal. Apr.*). It changes concrete names only: buttons, verbs and sentences stay in English. The month cards, the year strip and the crop calendar follow it; the English date moves to the date's tooltip.
+- **Roman institutions in Latin in every mode:** the *dilectus* (the levy of men), the *comitia* (the town's and Rome's voting assemblies), *nundinae* (market days), the *pontifices*, the *ager publicus* of the territory, and the *comitium* and *curia* of the forum.
+
+## 1.47 — Lighter registers, honest titles, a wider works tray
+
+- **One household register.** The three tables that each listed every household (standing in law, lawful participation, and coins and food) are now one: who they are, what the law allows them, their number, coins, debt and how well they eat. The legal notes sit under a Sources footnote.
+- **Land is held by those who work it.** The poorest group of a classic colony is now *Smallholders*, who hold small lots and hire out their labour, as Varro describes (*Rust.* 1.17.2); a group that holds land shows as such. A founded colony, where only the farmers and the landed receive lots, keeps its *Landless households*.
+- **Shorter panels.** Materials lists only goods in store (other market offers fold away), sums what each household sows instead of twenty identical rows, names owners instead of internal ids, and shows the stock audit only when something fails to reconcile. The chronicle counts repeated reports ("Grain contracted 13× since 9 May"); a followed tenant's book does the same for rent days. Routes are one line per neighbour, consuls one line per year, and older votes fold under the last one.
+- **The works tray wraps** into two rows for long categories, so no building hides past the edge, and a cost you cannot meet is marked on the card.
+- **Corrections.** Latins in Rome could vote in a tribe drawn by lot (Livy 25.3.16); the text no longer says they could not. The legal note no longer says Latin tenants have no ballot in a Latin colony, where they are the citizen body. Your campaign runs several years with a vote every year, and the goals say so. Report ages read in months and years, and prices in coins a measure.
+
+## 1.46 — The town's houses, a working economy, Rome's hand, inscriptions
+
+- **Six leading houses in every town, besides yours.** Each has its land, its clients, a priesthood or none, a patron family at Rome and a trade it lives by. The first three stand for the magistracy; the rest sit in the council. Heads grow old and die; a son succeeds, a grown man is adopted into the name, or the line ends, its land is sold and a new man takes its place: a freedman of the old house in the ports. Land, clients, a priesthood and a patron who is consul that year all bring votes. Your house can buy land, and the college may co-opt your head as pontifex or augur when the priests favour you (*Your house*, The leading houses).
+- **An economy that holds together.** A labourer's family earns a little more than its bread at an ordinary price, and the landed pay most of that wage; households spend what they hold beyond a few months' needs, so coin no longer piles up with the rich while the poor starve. Estates bring in about two-fifths more grain than the founding population eats; newcomers come only while the stores and the last harvest can feed them; farmers keep back their seed. A well-run town now holds its own for decades, and a neglected one declines over twenty years instead of crashing in eight.
+- **Rome's hand in the town.** Latins sent home from Rome (187), the Gracchan land commissioners with their 500-iugera limit (133), the allies' appeal to Scipio Aemilianus (129), and prodigies the town may report to the senate, besides the Julian law, Sulla's colonists and the triumvirs' confiscations already in the game.
+- **Inscriptions.** Every public work finished is recorded with the names of the two magistrates in office, in the formula of the Italian towns, Latin and English, in *Records*, Timeline.
+- **Festal days and the farming year in the streets** (drawn map): garlands on the temples and a procession leading the ox to the altar on the town's feast days, sheaves carted to the granary in summer and grapes to the press at the vintage.
+- **Fewer screens.** *Statuses* joins the Civic registers under Households & statuses; marriages fold under one button per person. Sources are hidden unless you turn them on in Settings.
+
+## 1.45 — Bridges in one stroke, a calmer glance, a tidier countryside
+
+- **Drag a bridge.** Choose Bridge and drag from bank to bank: one commission spans the water and lays street on both banks, priced and checked as a whole, as roads already were.
+- **At a glance** keeps one set of figures and one list of trouble spots (Locate & act); the duplicate tiles and the second row of figures are gone.
+- **The countryside** draws the town before its holdings, so no farm or label is cut by the town's ground, and hamlet names are drawn last, over every house, cart and traveller.
+- **On a phone** the header is two rows: the button that folds the accounts sits at the end of the accounts row and shows a chevron.
+
+## 1.44 — Two magistrates, a cleaner screen, the sea named as sea
+
+- **Two magistrates.** The town elects two chief magistrates with the same powers, as colonies did. You begin in office with a colleague from one of the rival houses; first or second at the poll keeps your house in office, and only third place puts it out. Your colleague is named under Offices & votes and in *Your house*; a colleague who speaks for the commons can still veto a steep tax rise.
+- **Out of office** is a wine-red banner with a gilt seal: who holds the magistracy, the day of the next vote, and a Campaign button. What your house keeps folds beneath it.
+- **Rich and poor lodes.** Each hill's iron is a poor, fair, good or rich share of the town's ore. A rich lode shows its rust on the map, and the parcel card names the worth of every hill.
+- **Water named for what it is.** The open sea, the lagoons of Cosa, Narbo and Aquileia, Brundisium's harbour, Lake Fucinus at Alba and the Po at Placentia are named as such in the cards and drawn as open water in 3D; only rivers are called rivers.
+- **A lighter interface.** Wider panels; advisers' notes only in *At a glance*; no second set of support bars or second price chart; legends of what each choice does fold under their heading; the header drops the title at mid widths so the date never runs off.
+
+## 1.43 — New works, town masonry, street fronts, pictures in the guide
+
+- **Two new works.** A schoolroom (*ludus*), a master's room open to the street with an awning and benches, counts for civic pride like a statue (Livy 3.44.6; Plutarch, *Roman Questions* 59). An inn and stable (*stabulum*) serves its quarter like a tavern, as at the gates of Pompeii (Horace, *Satires* 1.5).
+- **Walls built as each town built them.** Polygonal limestone blocks at Cosa and Alba Fucens; at Tarraco a footing of great rough blocks under ashlar, and Minerva in relief on one tower; squared courses elsewhere.
+- **Street fronts.** Houses next to one another along a street are joined by party walls under a tiled coping.
+- **Coasts.** The Pomptine lagoons of Fogliano, the Monaci, Caprolace and Paola behind their dunes, and the marsh of the Salso at Paestum (Strabo 5.4.13).
+- **The guide shows what it asks for:** the painted work to build, or the panel's engraving, and names the buttons as they appear on screen.
+- **Out of office** is one line at the top of a panel; what you keep opens beneath it.
+
+## 1.42 — Rivals who act, consuls on their day, plainer screens
+
+- **Rivals of each town.** Every colony has its own three rival houses: the Sestii at Cosa, Marcus Sextilius at Fregellae, the Granii and Vestorius at Puteoli, the Barbii at Aquileia, the Laenii at Brundisium, the Babbii at Corinth. Between the votes they court the commons, the landowners or the priests, and they bring charges against a sitting magistrate.
+- **Consuls enter office on their day.** 1 March before 222, the Ides of March from 222 to 154, the Kalends of January from 153 (Livy 22.1.4; Periochae 47). The vote at Rome is for the year that actually starts next. Suffect consuls are named in the governance panel.
+- **Corinth has neighbours.** The Sicyonians, who held the site after 146, and the Greeks of the Corinthia (Strabo 8.6.23; Pausanias 2.2.2).
+- **The town in the country.** The country view draws the town's own plan, walls and towers instead of a generic sign. Open lots inside the walls of the city map are kitchen gardens and yards.
+- **Screens.** *At a glance* no longer repeats the advisers; the verdict, the standing orders and the house score read correctly; *Service, the watch and the vote at Rome* is written in plain words with the contingents as a table; the header fits from 761 to 1600 px and folds to one row on a phone.
+
+## 1.41 — Towns of their own, people on the roads, a town worth defending
+
+- **Fighting you can direct.** Raiders make for an estate, a village or the town. Send citizens out against them from *Defence*; men fall on both sides; the town's reputation for defence keeps bands away.
+- **Every colony its own plan.** Paestum's long Greek blocks, Placentia's square castrum, Cosa on its hill, Alba between its three hills, Brundisium between its harbours. Walls close round the built town, leave fields and estates outside, run out to a nearby landing and open a gate wherever a street goes through. The flat map draws them too.
+- **Everyone you send out is on the road.** Messengers, caravans, ships, grain coming in, voters walking to Rome, the levy, a son riding to the army, funerals and weddings: on the town's road or quay, across the country and along the region map.
+- **The long game.** Chapters for each town with a verdict on your house and the colony, a *Timeline* of the years, trend lines, a list of what needs you now, standing orders for routine petitions, and a toast of which numbers each decision moved.
+- **History.** Two magistrates (the runner-up is your colleague and may veto a steep tax rise), votes only on comitial days, the census of the quinquennales every fifth year, patrons from the founding houses, consular roads from the year they were built, the Lacus Rubresus at Narbo and the Lucrine lake at Puteoli, Greek temples at Paestum and Corinth, snow at Alba, the year's work on the estates.
+- **Plainer screens.** Sale, lease, credit, household mergers and each approach to a border people are explained where you use them; disclaimers are gone. The phone header folds away.
+
+## 1.40.1 — Fixes
+
+- Summer transhumance and merges across a rent dispute no longer leave the world invalid (both found by a randomised play-through of every town and era).
+- Roads to neighbours keep to dry land and sea lanes to water, found by a path search on the map: Aquileia's roads no longer cross the bay, Corinth's lane to Athens leaves by Cenchreae.
+- The header keeps the date and every chip on screen from 761 to 1600 px; countryside sites carry their building's name.
+
+## 1.40 — Sources checked, maps corrected, a faster core
+
+- **Every citation re-read.** The 246 citations in the game were checked against the texts (Livy, the Periochae, Polybius, Appian, Plutarch, Strabo, Gellius, Suetonius, Ovid) and some forty entries corrected: what Livy actually says of Tarentum's captives, the Great Mother's arrival, the Oppian law, the gold of Tolosa, Viriathus, Arausio, Fregellae, Sardinia, the eighteen towns of 43 BCE.
+- **Maps that hold up.** Marruvium is on the east shore of a Fucine Lake of the right size, and roads go round lakes. Rivers reach the sea. Names on the regional and country maps no longer sit on each other; a subject village stands on dry ground on the road it lives by. The Turano has its Latin name, Tolenus.
+- **Alba in the Italian war.** The siege of Alba (Livy, Periochae 72) and the death of the consul Rutilius on the Tolenus on 11 June 90 (Appian; Ovid) are in its chronicle. At Fregellae in 169 the spear that burned without being consumed is reported, and Rome sets it aside because Fregellae is foreign soil (Livy 43.13).
+- **Faster.** A simulated day costs about 40% less; checking a civic command no longer copies the registers (the conformance run fell from eleven minutes to two); the country view opens in a quarter of the time. On a phone the header no longer hides the stores.
+- **Less code.** The frozen rules of version 2 and the migration of its saves are gone from both cores; duplicate helpers and unused imports are removed.
+
+## 1.39 — The house, the calendar and the register
+
+- **The Roman civil calendar.** Months of 31 and 29 days, a year of 355, and a month of 27 put in after the Terminalia when the pontiffs at Rome decide. The calendar drifts against the sun as the sources date it (four months ahead in 190 BCE), Caesar mends it in 46, and a year of office is a civil year.
+- **The festal year.** Within ten days of taking office the magistrate fixes which feasts the town keeps and pays for (lex Ursonensis 64). Rites kept make the augurs easier at the vote; no assembly meets on a feast.
+- **Your house.** Head, wife, brother, sons and daughters with ages, deaths and births. While any man of the house holds the magistracy you direct the town. Send a son to the army so he may stand young, marry into a rival house so it stands aside, adopt an heir.
+- **Armies to lodge.** In years of war an army may pass or winter: a camp at the granary's cost, or soldiers under every roof.
+- **Statuses.** A register of who is Roman, Latin, a resident foreigner or enslaved, and who votes. Resident foreigners are enrolled with the senate's leave; a Latin house becomes Roman by holding office; the Julian law of 90 makes a Latin colony a municipium. Alba Fucens can be opened in 91.
+- **Villages of the territory.** Dues in kind, days of labour, judgment, settlement in town and guest-friendship, with a temper that can break.
+- **The ground.** Outcrops, woodland and shores now differ from tile to tile.
+
+## 1.38 — A governing family: envoys that take days, a town with a centre, a country at work
+
+Saves from earlier versions do not load.
+
+**Governing**
+- **Business at a distance takes the days the road takes.** Gifts and requests at Rome, envoys to a border people, delegations to a neighbour and the proclamation of a festival go by messenger. The button shows the days, a rider leaves by the road, and the thing is done when he arrives (or comes to nothing if the money has gone meanwhile). Rome is twice the town's days from Rome; a neighbour is thirty Roman miles a day and a day of talk.
+- **Out of office you are still a leading family.** The new magistrate holds the treasury, granary, tax, levy and dealings abroad. You keep your estates, clients, enquiries and vote, and you may build for the town from your own purse (the work plus the town's price for its timber and stone), which is remembered at the next vote.
+- **The family purse is on the top bar beside the town's treasury**, and every cost says which of the two pays.
+- **Augurs.** At dawn on election day the auspices are taken. Unfavourable signs put the vote off, for three days at most. Rites kept in the last three months and a temple of Jupiter lower the chance.
+- **The goodwill bars are explained**: each group's share of the vote and what moves it.
+- **Each town opens at more than one date.** Cosa in 218 or 197, Alba Fucens in 303, 209 or 167, Placentia in 218 or 190, Narbo in 118 or 45, and so on: the same place and office with the consuls, wars, peoples and chronicle of that year.
+- **A card for each town** says how it is governed and what is particular to it, with sources.
+
+**The world**
+- **Twelve distant ports instead of four**, each with days at sea from your own harbour by the sea lanes (Aquileia must round Italy to reach Massalia), and closed in the years a war or a sack closed them. Voyages are drawn along their course.
+- **Every city on the world map opens a card**: distance, days by road and sea, what the town can do there, and why not when it cannot.
+- **Three or four peoples on most borders**, including the subject and allied peoples who live under the town's hand; their villages stand in the countryside and open the dealings with them.
+- **Earthquakes, floods, gales and locusts** where the country is known for them, and the dated ones the annals record (the earthquakes of 217 and 193, the locusts of 173, Mutina in 91). Left unanswered, a disaster takes its course.
+- **A friendly neighbour will send men against raiders.** News of the roads is gathered in one place.
+- **Newcomers follow the town's reputation**, and outsiders among them settle as resident foreigners, not citizens.
+
+**The map**
+- **A town with a centre.** Houses line the street fronts of every block, the lots on the forum are an open paved square, the landed families' houses stand round it, and the smiths have a forge. Out in the country the poor live in thatched huts.
+- **A country at work.** Gangs in the fields by the season (hoeing, reaping, ox teams at the plough and sowers), a third of the ploughland in fallow with sheep on it, kitchen gardens by the houses, an estate's vines and olives on its own parcel. The ploughland round each estate belongs to it.
+- **People** are redrawn in both views, with limbs that swing from the joint; men and a pack mule go between the forum and every building site.
+- **Ground by climate**: tawny, stony and scrubby in the dry south, deep green in the wet north, with the woods each favours. Woods are dense with an understory, edges between kinds of country waver and straggle, crags of stone and seams of ore show on the hills, clay in the river banks.
+- **Messengers, caravans, war bands and a Roman column** appear in the countryside as they travel.
+
+**Smaller things**
+- A still title card covers the page until everything behind it is drawn. Carteia, Narbo and Corinth have their picture on the title screen, which now fits the window.
+- The game ships music only: sound effects and ambience are removed.
+- Notes such as "(composite)", "(inferred)" and "(schematic)" are gone from the screen. A person the sources name is underlined and opens a reference; an invented one is plain.
+- The three tenant households are introduced as three to follow among many. The defence panel says what the number does and sets out the three kinds of danger.
+
+## 1.37 — A sharper, richer town; bridges; a first dilemma for every colony
+
+- **The illustrated view is sharp at every zoom.** Since the maps grew to 96 × 96 the whole-map painting was drawn magnified and soft. The parcels in front of the camera are now repainted at screen resolution whenever it comes to rest.
+- **Whole inlets were missing from the illustrated view.** Where two water parcels touched only at a corner the shoreline tracer lost the loop and drew meadow. Fixed.
+- **Fields show their crop and the season.** Cereals in strips that green, ripen, stand in stooks and are ploughed; pulses in dotted rows; vines on stakes that leaf, fruit and redden; olive groves. Strips turn a quarter on some parcels.
+- **Streets and roads.** Once paving comes into use, town streets are slabs between kerbs with stepping stones; country roads are gravel with ruts. Meadows have drifts of wild flowers, hills have contour strokes and scree, shores have pebbles, foam and reeds.
+- **Houses with character.** Four limewashes and four socle colours, shop counters with set-in jars, striped awnings or painted signs, benches for clients, election notices, vines on a wall, upper rooms over the whole front or one end, timber balconies, a walled peristyle with hedges and a basin for the best.
+- **Bridges.** A span of timber on stone piers across water up to three parcels wide, bank to bank; it carries a road like any parcel. Drawn in both views.
+- **A first dilemma for every town**, a month in, from what the sources say of its founding: the Aequi watching Alba's walls go up, the Boii attacking Placentia's surveyors, Fregellae answering for the loyal eighteen, the size of the lots at Aquileia, the old Carteians, Caesar's death at Corinth, and six more.
+- **Decrees of Rome as choices.** The Bacchanalia decree (186), the lex Fannia (161), the offer of citizenship (90), Sulla's commissioners (81) and the triumvirs' confiscations (41) arrive in their month and ask for an answer.
+- **Rivals move.** A rival feasts the commons, or sues your steward. Petitions from neighbours and strangers come about once in four months, where it was six.
+- **Civic registers is tabbed.** The row of ledger buttons shows one ledger at a time.
+- Saves from 1.36 are not expected to load.
+
+## 1.36 — Roman houses, a wider chronicle, more to decide
+
+- **Houses look Roman again.** 1.33 stretched richer houses upward, which turned courtyard houses into towers. A richer house is now a larger one, never a taller one, and every house turns its door to the street it stands on. In the illustrated 2D view houses were gabled cottages with chimneys: they are now atrium houses with inward-sloping tile roofs round the compluvium, a red socle, shops beside the door and an upper room over the street range, and the best have a colonnaded garden behind.
+- **A chronicle for every town.** The general chronicle covered 238–167 BCE only, so Alba Fucens (303), Carteia (171), Narbo (118) and Corinth (44) had almost no news of the world. Forty entries now run from the Ogulnian law of 300 to the fall of Alexandria in 30 BCE, each with its source and caveat, and Carteia, Narbo and Corinth have their own local entries. A fault that held back a town's early local entries behind a later one (Paestum, Brundisium) is fixed.
+- **Twelve new petitions.** Hoarding grain dealers, Atellan players, a prodigy, a washed-out road, a fullers' collegium, a marriage alliance, a Greek schoolmaster, the censors' lists, wolves, games at a neighbour, storm-bound grain ships and a wreck. Petitions carry an icon, and an answer you cannot afford is greyed with the reason.
+- **Aqueduct and porticus.** The aqueduct (from 130 BCE) waters every house within 12 parcels; the porticus (from 193 BCE) is a colonnade with shops that honours the town.
+- **See what a work reaches.** While placing a well, market, temple, bakery, baths, tavern, theatre or statue, and when one is selected, the block it serves is outlined and the houses inside it are tinted.
+- **Peoples for Cosa and Fregellae.** Ligurian raiders by sea; the Samnites under truce.
+- **Passed over.** Lose three votes running and the town says so, with your record and the choice to campaign on or begin again.
+- **Smaller things.** Civic registers has a row of ledger buttons; gods are drawn in colour; the guide has icons.
+- **Saves from 1.35 are not expected to load**: the catalogue of works and events changed.
+
+## 1.35 — Offices you can see, real consuls, dates that agree
+
+- **Losing office is no longer silent.** The town votes every year and the loser cannot build, spend or tax. Until now the only sign was an unexplained red cross on the build cards. A chip in the top bar now counts down to the vote and says how it looks; losing or regaining the seat is announced; the build tray, every panel with closed actions and the goals page say why and point to the way back.
+- **A fair first vote.** A quiet, well-fed first year could still lose the vote on a random margin. The sitting holder now starts 25 votes ahead: a good year is returned, a neglected town still turns you out the year after.
+- **Real consuls.** Each year's consuls are those of the Fasti for 303–27 BCE (276 years; `src/fasti.js`), shared by both cores, in place of "Composite consular administration B". Counterfactual play leaves them unnamed.
+- **January and February carry the right year.** They showed the year that had ended. The top bar now uses the same English months as the chronicle, with the Roman date in its tooltip, and ledgers show dates ("1 July") where they showed raw day numbers.
+- **Civic registers rewritten for reading.** Votes are bars per candidate with each constituency's share, in place of raw data dumps; rights are ticks and crosses; households, lenders and tenants are named, not numbered; goodwill meters show how the next vote looks.
+- **The farmer's year is a picture.** A March-to-February strip shows each crop's sowing and harvest windows, the day it comes in and today, above the twelve months after Cato, Varro and Columella.
+- **Small things.** Each god has an emblem; pigs, goats and poultry have their own icons; the price trend has a caption; the Border peoples tab hides where a town has none; notices no longer cover the Town/Country/Region switch; the guide gives the right harvest date and covers threats, `X` and keeping office; the Compendium opens on the town you are playing, not Ostia; the year's reckoning reports the vote; chronicle entries carry an icon; "tax rate" has one name.
+- **Saves from 1.34 do not load** where Republican governance is on: the consular record changed shape.
+
+## 1.34 — No whistle, a bigger start, a faster and tidier game
+
+- **The whistling is gone, with a check that keeps it gone.** It had four sources: a 3 kHz tone in the default click sound, bird calls in the field ambience and the "garden" fill, a sine-wave pipe carrying the tune in the three original pieces, and oscillator fallbacks. All are removed; the tunes are plucked. `tools/city/check_tonal.py` fails the build of the sound set if any clip holds a pure tone in the whistle register. Three recorded pieces with long flute notes (Elysian Fields, Juno Protect You, Mediterranean Waves) were dropped; six pieces remain.
+- **Larger start screen.** The map of towns is about twice the size and the start button stays on screen at any window height.
+- **A third answer to a threat.** Besides mustering or paying, the council can bring the country inside the walls: a quarter as much is lost if the enemy comes, and the owners resent the idle fields. Threats now strike on the day they arrive, not at the next month's reckoning.
+- **Enemies look like who they are.** Italic hill peoples, Celts, Iberians, pirates and brigands are dressed and armed differently. A marker stands over the band at any zoom, the clock drops to normal speed at contact, and `X` jumps to the next thing that needs you (fire, enemy, petition).
+- **Captions on controls.** The rail, the build bar, the three map scales and the stocks in the top bar are labelled when the window has room.
+- **Saves from 1.33 and earlier do not load.** The shape of saved stores changed (see Faster).
+- **Faster.** The state fingerprint is six times quicker and a day on a 96 by 96 map takes 45% less time; empty per-commodity lines in outlying stores (a third of every save) are gone; the client no longer copies the whole world on every action. The download is 10 MB smaller (23.5 MB).
+- **Consistency.** One spelling on screen (labour, harbour, defence, neighbour): interface texts were rewritten, and the rules' own texts are respelled where they are shown, so saved state is untouched; invented persons are marked with a dagger instead of "(composite)" in every headline; the simple 2D renderer now draws soldiers, enemies and burning farms; the minimap can be dragged.
+
+## 1.33 — Wider country, towns overseas, soldiers you can see
+
+- **96 by 96 maps with country that runs on.** The belt round each site now continues its coast, woods, hills and fields with a seeded wander instead of copying the edge row, and carries hamlets, farms, pastures and wayside shrines. Maps hold 44% more parcels than in 1.32.
+- **Three towns outside Italy.** Carteia (171 BCE, the first Latin colony overseas), Narbo Martius (118 BCE) and Caesar's Corinth (44 BCE), each with its own plan, neighbours, peoples and tenant families: fourteen towns in all.
+- **Visible soldiers and enemies.** Sentries pace at barracks, towers and gates; the levy drills in the forum during a tumultus; a war band camps at the edge of the map, marches on the town and is met outside the last houses; pirates lie offshore. Afterwards a trophy or burning farms mark the place for five days. Click any of them for strength, defence and days left; a banner in the top bar jumps to them. All of it is drawn from the record and changes no rule.
+- **Buildings sized by standing.** Temples, council houses and towers stand taller than the houses round them, shrines and wells are small, and houses differ lot by lot and gain height with each level.
+- **Four new works.** Capitolium and amphitheatre (both four parcels), street fountain and arch.
+- **Compressed saves.** Browser saves are packed to about a ninth of their size, so the larger worlds fit local storage with room to spare.
+- **No ruled lines.** Fields, rock and marsh meet along wandering edges in the town view; holdings in the countryside have uneven balks and the woods close in irregularly; roads and rivers on the territory map wind; frontiers on the Mediterranean map follow broken lines.
+
+## 1.32 — Larger maps, tenant households, quieter gods
+
+- **80 by 80 campaign maps.** Each town's site now sits inside a belt of country with outlying works: 56% more parcels. (From 1.29.)
+- **Tenant households.** Three named families hold five-year leases from the start. The Land & tenants ledger follows each one: harvest and the quarter they keep, each rent day, arrears, mediation or eviction. (After 1.29; rents are lower so that distress comes with bad years, not on day one.)
+- **Religion without a meter.** Mars and a public vow no longer add to defence, and no god's effect is shown as a number. Each cult is described by what its people do.
+- **Ventures on the map.** Caravans and ships under way show on the regional and Mediterranean maps, outbound or homeward, with days left.
+
+## 1.31 — Markets, carriers and a shorter rail
+
+- **Navigation.** The rail has seven buttons instead of twelve. Town, People, Council, Trade and Records each open one register with tabs, so every screen is one click and one tab away. Press **/** (or Ctrl+K) to find any register, view or building group by name. Controls use symbolic icons throughout.
+- **Markets & carriers** (key **M**). One planner replaces the separate caravan and voyage forms: pick a market, a carrier, what to send and what to bring home, and read the quote before you commit.
+  - **Imports.** A carrier can bring a market's goods home. Goods cost less where they are made.
+  - **Hired carriers.** A muleteer or shipmaster for hire needs no mules or ships of your own, for a fee.
+  - **Emporia.** Coastal towns can reach Massalia (tin), Carthage (dyestuffs; closed in the Punic Wars and after 149 BCE), Rhodes (copper) and the head of the Adriatic (amber).
+  - **Gluts.** Each delivery lowers the next offer at that market; the glut clears over a few months.
+- **New works:** a bronze foundry (copper and tin into bronze ware) and a dyers' yard (cloth and dyestuffs into dyed cloth). **New goods:** copper, tin, dyestuffs, amber, bronze ware, dyed cloth.
+- **Land & tenants.** A ledger of every holding: owner, tenant, soil, granary, rent and arrears.
+- **Artwork.** Painted plates appear where a picture helps: the town picker, and on hover in the construction catalogue.
+- **Fixes.** Ships now launch and ventures return on the promised day; loaned men, the tumultus and vows also end on their day. Before, these were only checked monthly, and a hull or venture past its date could make a save fail validation.
+
+## 1.27 — Town & realm
+
+New campaigns use the realm ruleset (settlement-v6). A new **Town & realm** panel (key **M**) has five tabs, each with a summary medallion at the top.
+- **Harbour & roads.** Build fishing boats, river barges, merchant ships and triremes at a landing or shipyard. Send cargoes by sea, river or road to a neighbour for coin, and open trade routes that bring market dues and the neighbour's goods each month. Boats land fish that households buy, which keeps them healthier. Foreign ships and caravans arrive with offers.
+- **Arms.** A defence bar breaks down every source of defence against the threat that is coming. You can keep a garrison, which eats grain and takes men from the fields. In an emergency you can declare a *tumultus*, a levy without exemptions. Walls and armouries add to defence.
+- **Peoples.** Border towns face the peoples beyond them: the Aequi and Marsi, Lucanians, Boii and Insubres, Messapians and Illyrian pirates, Istri and Carni, Cessetani and Ilergetes. You can buy a truce, parley, raid in reprisal, open trade, enlist warriors or demand tribute. War, peace and alliances follow Roman law: they need the senate's sanction, except at Tarraco, where the prefect holds that power. Hostile peoples raid, and their envoys offer peace for a price.
+- **Gods.** Dedicate temples to ten gods, each with its own benefit. Aesculapius is available only after 291 BC. You can vow games in a time of danger and must pay them within the year.
+- **Rome.** Three friends in the senate, each with favour, and the town's influence at Rome. Send gifts and embassies. Ask for troops, grain, colonists, funds or the senate's sanction.
+- **Neighbours** send petitions about famines, festivals, moved boundary stones and calls for help.
+- **New works:** tannery, armourer's workshop, garum vats, curia, wall and gate, emporium. **New goods:** fish, garum, leather, arms. All six works have their own art and icons.
+- **Maps.** The Mediterranean map shows the powers of each era as coloured territories with dashed frontiers. Eras run from c. 300 BC through the Punic Wars and the provinces to Caesar. On the countryside map, each estate now lies in the same direction from town as its parcel on the town map, and the town map's area is outlined.
+- **Fixes.** The Agyrium campaign refused to start under the new works, because its coverage inventory did not recognise them. Answering a petition now refreshes the town at once, so a benefactor's repairs no longer leave housing totals stale until the next day.
+
+## 1.26 — Seven new towns
+
+- **New campaigns.** Each town has its own map, neighbours, chronicle of attested events and three local deeds.
+  - **Alba Fucens, 303 BC.** Six thousand Latin colonists on a height among the Aequi, above the Fucine Lake. The Aequi rise the next year.
+  - **Paestum, 273 BC.** A Latin colony planted in Greek Poseidonia, beside its Doric temples. The First Punic War and the golden bowls sent after Cannae.
+  - **Brundisium, 244 BC.** The Adriatic harbour at the end of the First Punic War, and later Rome's crossing to Greece.
+  - **Placentia, 218 BC.** Founded on the Po months before Hannibal. The Boii attack at once, Hasdrubal besieges it in 207 and the Gauls sack it in 200.
+  - **Tarraco, 218 BC.** The Scipios' base in Spain, run by an appointed prefect. The garrison serves overseas, so no one walks to Rome to vote.
+  - **Puteoli, 194 BC.** A citizen colony of three hundred families on the bay. Its propertied citizens travel to Rome for the elections, and its wealth comes from trade.
+  - **Aquileia, 181 BC.** The far northern march, with a lagoon and river port. The Istrian war follows, then a plea for more settlers.
+- **New buildings** (new campaigns): a crossroads shrine of the Lares, a comitium that lifts the least contented faction, a basilica (from 184 BC) that earns court fees, and a provisions market (from 179 BC) that rents stalls to herders and fishers.
+- **Maps.** The title map now takes in the north Adriatic, with an inset for Hispania. Regional maps draw the roads, rivers and sea lanes to each neighbour, with travel days, and closed routes in red. Lakes have real shorelines. Briefing paintings now show each town's own scenery: a lake under snowy peaks, Greek temples, a harbour or an army camp.
+- **Clearer text.** Disclaimers that only said "this is an abstraction" are gone. The evidence drawer now lists each event's effects in words, not code, and it works for local events too. The farming year is shown as a calendar strip instead of a paragraph of day numbers.
+- **Fixes.** Local chronicle events had no evidence drawer. The Agyrium panel described a 28×28 map that no longer exists. A deed could be complete on the first day.
+
+## 1.25.1 — Quieter streets
+
+- (1.25; superseded in 1.34, which removed the bird fill as well.) The synthesized whistles are gone. They stood for birdsong, building work, crowds and cattle. In their place are recorded fills: a garden of sparrows and a turtle dove, a carpenter, courtyard voices and the flock. Each plays quietly between district sounds and then rests for a while.
+- News arrives with the sound of a writing tablet, and urgent news rings the sanctuary bronze. Errors close a tablet, and other orders tap the stylus. Synthesized tones remain only as a fallback when recordings cannot be decoded.
+
+## 1.25 — Painted city, sounding streets
+
+- **New art.** Meadow, wear and shade on the ground, imbrex roofs, a painted palmette frieze, a polychrome Tuscan temple, furnished yards, painted Mediterranean trees and water with surf on the shore. The figures wear draped tunics and mantles, and the animals have ears, muzzles and tails.
+- **Streets of their time.** Streets are rammed gravel until 174 BC, when the censors first contracted to pave streets with basalt. From then on they are fitted basalt setts. Forums and temple precincts are gravel courts, not mosaic.
+- **Sound.** Three new pieces and seventeen new effects. Settings has a soundtrack picker with nine pieces. District sounds follow the camera and its rotation, and workshops fall quiet while the game is paused. Panels, pausing and speed changes have their own sounds.
+- **Ostia's neighbours.** Laurentum, Lavinium and Fregenae, with Rome shown as the mother city, replace neighbours that were too far away to be Ostia's.
+- **Clearer interface.** The comitia note offers to pay the journey from the note itself. Photo mode hides markers. The street-access warning counts only public works, and the lessons list folds away once you have done one.
+- **Faster.** The 2D town redraws only when the town changes, and nothing is drawn behind the title screen. Textures load once.
+
+## 1.23 — Voters on the road to Rome, and a town that ages
+
+- **Census classes.** Every Roman-citizen household group is rated on cash plus land and placed in one of Livy's classes (1.43), from the equites down to the proletarii. Equites must be freeborn. Latins, allies, provincials and the enslaved are not enrolled.
+- **Comitia at Rome.** Romans could vote only in person, so each year heads of household walk to Rome to elect the consuls.
+  - Turnout follows class: most of the equites and first class, few of the poor. Each patron of the equites or first class brings a client, freed clients first.
+  - The trip is announced 20 days ahead. Voters are away from Ostia for 5 days, longer from further towns, and their labour goes with them. In the town view a procession walks out along the road.
+  - The town may pay poorer voters' journeys (60 coins): half as many again go.
+  - If the town's voters carry enough weight (120 or more), the new consuls cut its recruitment assessment by a tenth.
+  - Latin colonies, a Latin founding included, have no vote at Rome; Latin colonists gave up Roman citizenship.
+- **Malaria.** The fevers now rise in Quinctilis (July) and peak in Sextilis (August) and September. Low-lying houses in fever country, Ostia by the salt marsh and Cosa by its lagoon, suffer every year, not only those beside marsh parcels.
+- **A town that ages.** Each building weathers from new to ancient. Age counts from when its work started; buildings already standing date from the town's recorded foundation, and neglect makes a building look older.
+  - Limewash darkens and old roofs gather lichen. Ivy climbs old houses, and new buildings still have spare stone and timber at the door.
+  - Trees mature as the town ages, and honorific statues collect in the forum, one a generation.
+- **One art style.** The 3D town, the painted 2D town and the imported house shells share one palette and one weathering curve. The procedural roofs are toned down to match the fired terracotta of the house shells.
+- **More varied houses.** Street-front houses open tabernae under awnings, and houses gain pergolas, amphora stacks and walled gardens with fruit trees.
+
+## 1.22 — Market days and benefactors
+
+- **Market days (nundinae).** Every eighth day, country people crowd the town's markets. On each market day the town's artisans and traders pay a stall fee for each working market (up to two). The fee is a tenth of their number, and never more than they hold.
+  - The date in the top bar reads "Nundinae" on market days, and crowds gather round each market in the town view.
+  - The treasury explanation shows market-day fees as their own line.
+- **Benefactors.** Once the landed families are content (support 55 or more, after the first year), one of them may offer to pay for public works. This is euergetism: leading men in Italian towns paid for public works, as the builders of Pompeii's covered theatre did "with their own money".
+  - Accepting a restoration renews the most worn public building.
+  - Accepting the money puts 300 coins in the treasury, and needs no spending authority.
+  - Either way the landed families gain standing. Declining keeps the town independent but offends the family.
+- Petitions can now offer three answers. Both cores agree, and the conformance fixtures have been regenerated.
+
+## 1.21 — Founding and the real land
+
+- **Found a colony.** Starting "A new foundation" (194 BCE) now opens a founding ceremony led by the board of three commissioners. You make three choices, then the colonists draw lots for their allotments and you plough the founding furrow.
+  - **Charter.** A Roman citizen colony gives about 300 families small lots of 5–7 iugera; common households trust the council more. A Latin colony gives larger lots of 12–14 iugera, and 20 for richer colonists; the estates feed the town better and landed families gain weight in the council.
+  - **Survey.** Laying the grid along the land improves soil by 4 on every allotment. Orienting it to the heavens wins the priesthood's approval.
+  - **Auspices.** The seed decides whether the signs are favourable today. You can found at once, or wait for clear signs at the cost of 300 grain.
+
+  The choices are recorded in the campaign. Both the JavaScript and Rust cores apply them, with two new conformance vectors.
+- **The countryside is the real land.** Ostia, Cosa, Fregellae and Agyrium each now show a 9 × 7 km window around the town.
+  - Coast, relief, rivers and roads come from the atlas data. Woods grow on the ground the allotments leave.
+  - Allotments sit on a 710 m centuriation grid on open, low, dry ground; Agyrium keeps irregular Greek fields.
+  - Hamlets lie among their own fields, the town is drawn with its walls, and farm tracks lead towards the neighbouring towns.
+- **Ancient waters.** The Tiber delta is shown as it was around 200 BCE: Ostia stood at the river mouth on the shore, and the later harbours are under water. The Tiber's old lower course runs past Ostia, and the Ostian salt marsh, the Campus salinarum, the Maccarese lagoon, the Pomptine marshes, the lagoon of Cosa and Lake Pergusa are drawn. All appear on both the region map and the countryside. The lines are generalised reconstructions.
+
+## 1.20 — Why, undo and fewer screens
+
+- **Every top-bar number explains itself.** Click the treasury, grain, timber or stone to see the last 30 days broken down:
+  - treasury: taxes, upkeep, grain bought, freight, new works and land purchases;
+  - grain: harvest tithe, imports, distributions, rations, feasts, aid and spoilage;
+  - timber and stone: what was cut against what was built.
+
+  Anything the ledgers do not name appears as "Other", so the rows always add up to the real change. Residents shows the free room in homes, food access and health.
+- **Undo (Ctrl+Z).** A placed building, blueprint or road can be taken back completely while the day has not moved on. After that, Ctrl+Z cancels your last project if it is still unfinished.
+- **Cancel a project.** A new command: cancelling an unfinished public work returns the unspent share of its coin, timber, stone and materials. Work already done stays paid for. The inspector shows the refund before you click. Both the JavaScript and Rust cores support it, and the conformance tour exercises it.
+- **Goals & honours.** The Honours screen is folded into Goals, so one place shows your term, your standing and your deeds. The G key opens it.
+- **Colour-blind friendly.**
+  - The food overlay runs from vermilion to blue instead of red to green.
+  - Fact-sheet lines and advisors' notes carry ✓, ! or ✕ marks.
+  - Countryside road seals use a tick or a cross instead of a coloured dot.
+- **Compatibility.** Backwards compatibility is no longer a goal. The pinned conformance hashes were regenerated for the new command.
+
+## 1.19 — Lessons and goals
+
+- **Seven lessons.** The title screen now has a numbered ladder of short lessons, each on a small teaching map:
+  1. A well and a street
+  2. The first harvest
+  3. Stone and timber
+  4. Owners and tenants
+  5. The river road
+  6. The council
+  7. Fire, fever and war
+
+  Each lesson shows only the tools, panels, views and lenses it teaches. A goals card on the map gives the next hint, and a completion panel leads on to the next lesson. Progress is remembered, and the ladder points on to the real towns: Ostia → Cosa → Fregellae → Agyrium.
+- **Goals for the real towns.** Each campaign has a term of office (3–5 years) with four goals, for example "Grow to 650 residents" or "Run a care house and a fire watch". Goals count once they are reached within the term. When the term ends, a review opens.
+- **Standing.** A score out of 100, with a rank from Disgraced to Celebrated, judges food access, a year's growth, health, months of upkeep in the treasury, the condition of public works and faction support. It sits in a small card on the map and in the new Goals panel (key G).
+- No rules changed. Lessons are a separate content layer under the base rules, and goals and standing only read the town, so released campaigns, saves and hashes are unchanged.
+
+## 1.18 — Maps you can read
+
+- **Boats are real.** Each boat on the town map is a real cargo leg, a boat moored at a working landing, or a fishing boat. Click one to see its cargo, its owner, where it is going and how far along it is. Ox carts and herds can be clicked too. The tan shapes that used to drift on the river were the base of the map showing through wave troughs; the base now sits lower, so they are gone.
+- **Fact sheets.** Clicking a parcel or building now explains what it is for and the rule behind it, alongside live figures: houses in reach, upkeep and condition, grain spoiling, recipe inputs in store, deposits left, street link and which services are in reach. Problems are colour-coded.
+- **Advisors' notes.** At a glance, Public accounts and Households now explain their numbers. For example, how many months the reserve would last, how long the treasury covers upkeep, and what dear grain means for poor households. Each note comes with a button that opens the screen where you can act.
+- **Region and world maps redrawn as cartography.** They now have shaded relief, with the Latium elevation data or relief built from coasts, chains, peaks and river valleys. Coasts are engraved, and there are woods, a patchwork of ploughland around the town, and seas and lands named in Latin. A compass rose, a scale bar in Roman miles and a title cartouche complete the sheet.
+- **Livelier countryside.** Homes now show who owns them: cottages, farmsteads and villas. Large holdings have hedgerows and small ones dry-stone walls. Threshing floors and haystacks appear after the harvest, and the land beyond is wooded with oak, stone pine and cypress. Crop labels appear only when you zoom in or select an estate.
+- **Town details.** Stone pines grow on meadows and in woods, kitchen gardens sit behind houses, and coasts follow the sloping bank instead of the parcel grid.
+
+## 1.17 — Towns & trades in Rust
+
+- **The Rust/WebAssembly core runs every campaign.** All four Towns & trades rulesets are ported, byte-identical with JavaScript, so the optional wasm clock now covers the default campaigns too.
+- **Five new conformance vectors** tour every settlement command and petition (15 in all). They are checked by the WebAssembly core, the native CLI and a seven-year native run.
+- **Fixes.** Shipyard upkeep now books its timber, so saves with a working shipyard validate again. Epidemic end dates no longer trip validation.
+
+## 1.16 — The wider world
+
+- **Threats without battles.** Brigands, pirates (until 67 BCE) and wartime foragers. Scouts give warning: muster the militia or buy the raiders off. Towers and barracks matter.
+- **Neighbours with memories.** Fear, dependence and resentment, built by aid, roads, gifts and slights, and fading every season.
+- **Disease and disaster.** Pestilences in the years Livy records them, Etna at Agyrium, and murrain among the herds.
+- **Animals.** Pigs, goats and poultry; public mules for haulage; summer pastures for the sheep along the drove roads.
+- **Enslaved labour and Rome's demands.** Owners profit, free labourers lose work and people run away; captives flood the markets after Rome's victories. Latin colonies supply their yearly contingent or fall into arrears, and veterans come home asking for land.
+- **Difficulty and information.** Gentle, Standard or Harsh; Full or Strict information, where figures are estimates and news arrives late.
+- **A strategic map.** Hannibal, Hasdrubal, Spartacus, pirates and Sextus Pompeius appear on the region and world maps in their years.
+- On for new campaigns (*Towns & trades*).
+
+## 1.15 — Characters and stories
+
+- **People who want things.** A patron in Rome, a rival, the leading priest and a merchant each want one thing at a time. Favour rises when you deliver, falls when you neglect them, and fades back toward indifference.
+- **Story arcs from the record.** The Liris bridge and Hasdrubal at Fregellae; Verres, Apronius and Cicero at Agyrium; Cosa's envoys; Ostia's oath and the Great Mother; and Fregellae's choice in 125 BCE.
+- **Everyday troubles.** Hail, strikes, moneylenders, holy-day disputes, shrine repairs, damp stores, merchants' cargoes, the rival's canvass and the patron's favours.
+- **Goals and a career.** Three goals a year and five ranks, from *Newly in office* to *Known in Rome*, shown in Res gestae.
+- **Fix.** Saves no longer break after a local chronicle report under the Mediterranean v1 calendar.
+- On for new campaigns (*Towns & trades*).
+
+## 1.14 — Geography and maps
+
+- **Ground that matters.** Parcels have elevation. Open sea, marsh and shore are told apart. Marsh must be drained before building and breeds summer fever; low ground by the water floods in storms; high ground is healthier. A new *Elevation & marsh* lens shows it all.
+- **Large works.** Baths, theatres and warehouses fill 2×2 blocks.
+- **Burials outside the walls.** A burial ground beyond the town circuit keeps the priests content.
+- **A new foundation.** A campaign on a map drawn from the world seed: coast, river, hills, fields and a gridded town.
+- **Centuriated countryside.** Colonial estates are laid out in the squares of the Roman land survey.
+- **Real distances.** Journeys from Ostia, Cosa, Fregellae and Agyrium follow measured road, river and sea distances.
+- On for new campaigns (*Towns & trades*).
+
+## 1.13 — Towns & trades
+
+- **Wine, oil, pottery and cloth.** Estates grow vines and olives, mixed among their grain or as full vineyards and groves that take years to bear. The town buys the harvest, which travels by farm track or mule. Kilns, presses and weavers turn it into amphorae, roof tiles, wine, oil and cloth. Salt comes from coastal salt pans or from overland traders.
+- **Houses that grow.** Every house climbs from simple to comfortable, prosperous and elegant as water, markets, sanctuaries, bread, baths or taverns, theatres or statues, and goods come within reach. Higher steps hold more people. A new comfort lens and the house inspector show what each house lacks.
+- **Thirteen new works:**
+  - **Trades & crafts:** clay pit, potter's kiln, wine and olive presses, weavers and fullers, salt pans, tavern, warehouse.
+  - **Water & care:** cistern; public baths (from 150 BCE).
+  - **Food & land:** mill-bakery (from 171 BCE).
+  - **Civic works:** theatre (from 120 BCE); honorific statue.
+- **Merchants export your surplus** by quay or road. The Trades register at the top of *Materials* shows the whole economy.
+- On by default for new Living campaigns (*Options → Towns & trades*). Older saves are unchanged.
+
+## 1.12 — Rust core for Linux and WebAssembly
+
+- **The whole simulation, ported to Rust** (`rust/`), byte-identical with the JavaScript core: same state, saves, replays and hashes, checked against 10 pinned conformance vectors (over 6,000 attempted commands, valid and invalid) and the released simulation-2 rules.
+- **`ager`, a native Linux command line:** create, run, command, inspect, replay and verify towns, or play a text session. Saves move freely between it, the browser and the server.
+- **Optional WebAssembly core in the browser** (*Settings → Tabularium → Rust core*): runs the clock and crash-recovery hashes in wasm (hashing about 4× faster) after proving it reproduces your town's hash. JavaScript stays the default.
+
+## 1.11 — leaner and faster
+
+- **Download 48.7 MB → 20.4 MB.** The offline file re-encodes music (Ogg Vorbis q1) and textures and thumbnails (WebP q90) at build time, cached by source hash; builds are byte-reproducible. `npm run build:full` keeps the original bytes.
+- **Opens in about half the time.** Media sits in inert blocks read on first use, so the script the browser parses drops from 47 MB to 4 MB (heap 72 → 50 MB). Procedural textures share one speckle layer (boot texture work 674 → under 90 ms).
+- **Simulation up to 2.7× faster** on 64×64 maps, with identical results: role lookups, neighbour and road scans and fire risk no longer rescan the map.
+- **Ready for a Rust/WebAssembly core.** `npm run conformance` writes seed + options + command journals with monthly state hashes; tests pin them and check the core stays free of clocks, entropy, DOM and timers.
+
+## 1.10
+
+- **Spreading fires.** Fires catch in crowded, dry quarters and spread from building to building. Weather, crowding, wells and night watches all change the odds; rain damps a blaze.
+  - A pulsing *Fire!* button in the top bar takes you to the blaze. Send a bucket chain from the inspector (20 coins, 20 free hands).
+  - Burned buildings stay as charred ruins until rebuilt. A burning granary loses grain.
+  - The *Fire risk* lens shows where the next blaze would do most harm.
+  - On by default for new campaigns (Options: *Spreading fires*).
+- **Next deed in the top bar.** The town deed you are closest to, with its progress line, opens Honours.
+- **A livelier town.** Flames, sparks and smoke over burning roofs, with neighbours passing buckets. Roe deer and wild boar in the woods. Festivals dress the sanctuary and forum with banners, incense and a ring of dancers.
+
+## 1.9.1 — restorations
+
+Translator and passage credits are back on every Compendium quotation. Multiplayer can host the current catalogue (`node src/server.js --expanded`). Keyboard shortcuts work straight after the briefing. The phone layout fits again. The Sicilian deed is the tithe to Syracuse, and downloads are named after the town.
+
+## 1.9
+
+- **Big towns.** Cosa, Fregellae and Agyrium now have their own 64 × 64 maps, as large as Ostia's: Cosa on its hill above the sea, with the port lagoon, the Via Aurelia and an arx; Fregellae on its plateau above the Liris and the Sacco; Agyrium on its height above the Chrysas valley and its wheat plains.
+- **Sea, river and war.** Five new public works, each with a real effect:
+  - **Stone quay:** works as a landing, carries 30% more by water (60% with two) and keeps river traffic moving in storms.
+  - **Shipyard:** spends timber each month to restore water routes.
+  - **Fish-salting works:** salted fish and fish sauce earn coins every month.
+  - **Watchtower:** roads and coasts are safer, and wartime road closures are shorter.
+  - **Drill ground:** trained men, so levies take less of the town's labour.
+
+  The build bar has new *Sea & river* and *Watch & defence* groups.
+- **The countryside matters.** Estates without a road to town cannot sell their harvest. Pick one in the countryside view and *Lay a farm track*: the shortest road to the town's streets, costed and built in one click.
+- **Maps always open.** The town, countryside and region views work in every campaign. Each frontier town has its own regional map, with its rivers, seas and landmarks (Etna smokes over Agyrium). The advisor screen opens with three map cards: the town, the countryside (with how many estates reach town and when the harvest comes) and the region. A strip shows what your quays, towers and drill grounds are doing.
+- **Living landscape.** Rooks wheel over the fields, gulls over the water, fish leap and hens peck about the house yards.
+- **Plainer screens.** Disclaimers are gone from the countryside, briefings, trade map and Sicilian mandate. The grain mandate is now a card with progress bars and two buttons.
+
+## 1.8
+
+- **Town deeds.** With the local chronicle, each frontier town has three deeds drawn from its history, shown in the opening briefing and in Honours with live progress bars: Cosa (*Among the eighteen*, *Portus Cosanus*, *Refounded*), Fregellae (*Sextilius’ promise*, *Granary of the Liris*, *A magnet for migrants*) and Agyrium (*The ploughmen stay*, *Heracles and Iolaus*, *Rome’s granary*). Deeds add dignitas.
+- **Cosa's own ground.** No river runs through Cosa any more: the stream becomes the channel cut to the lagoon and sea, and the Capitolium stands on the arx with a lane climbing to it inside the walls.
+- **Agyrium painted.** The Sicilian briefing shows Agyrium on its height facing Etna, with wheat terraces, a threshing floor and a grain cart.
+- **Real hills.** Hills rise as smooth relief, covered in sun-dried scrub with limestone outcrops, broom and olives, instead of flat rock tiles.
+
+## 1.7
+
+- **Choose a town on the map.** The title screen shows Roman Italy with Cosa, Ostia, Fregellae and Agyrium. Pick a town, then a starting year; each shows its pitch, features and starting stores.
+- **Local chronicle** (Options, on by default for new Living campaigns with Contracts v1). Each town gets its own dated, sourced history: supply ships taken off Cosa (217), the eighteen loyal colonies and M. Sextilius of Fregellae (209), a thousand new settlers for Cosa (197), Ostia's exemption and naval call-ups (207, 191), four thousand migrant families at Fregellae (177), and for Agyrium the age of Verres, Apronius and Cicero, Spartacus, Pompey's war on the pirates, Diodorus, the civil wars and Sextus Pompeius (73–36 BCE). Sicilian towns are asked for the governor's purchased grain (*frumentum*) instead of the citizens' tributum. Every entry has an evidence record in the Compendium.
+- **Walled towns.** Colonies are drawn with a stone wall circuit, square towers and gates where streets cross it.
+- **Visual provisioning ledger.** Pantry tiles with icons, field cards, recipe flows (emmer → flour → bread, olives → oil, fish + salt → salted fish), herds and boats; explanations and sources folded away.
+- **Clearer briefings and countryside.** Each campaign opens with three illustrated goals; estate labels show crop and road access at a glance.
+- Sharper building pictures (rendered at double resolution), a higher-resolution software renderer, and a fixed season label in the countryside.

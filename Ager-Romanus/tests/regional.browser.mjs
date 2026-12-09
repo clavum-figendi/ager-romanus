@@ -1,0 +1,60 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {spawn} from 'node:child_process';
+import {mkdir,writeFile,readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+const root=new URL('../',import.meta.url).pathname,dir=root+'artifacts/regional';
+await mkdir(dir,{recursive:true});
+const sourceFiles=['src/regional-view.js','src/regional-rendering.js','src/regional-geography.js','src/atlas-view.js','src/atlas-data.js','src/atlas-cargo.js','src/building-previews.js','src/sim.js','src/logistics.js','src/immersive-campaign.js','content/geography/regional-terrain.js','content/geography/regional-road-candidates.js','content/geography/places.js','content/geography/offline-geometry.js','assets/0ad/converted/previews.js','tests/regional.browser.mjs','tests/regional-harness.html'];
+const hashes=async()=>Object.fromEntries(await Promise.all(sourceFiles.map(async path=>[path,createHash('sha256').update(await readFile(root+path)).digest('hex')])));
+const sources=await hashes();
+const server=spawn(process.execPath,['tools/serve.mjs','.'],{cwd:root,env:{...process.env,PORT:'4187'},stdio:'pipe'});
+let browser;
+try{
+ await new Promise((resolve,reject)=>{server.stdout.once('data',resolve);server.once('error',reject);server.once('exit',c=>reject(new Error('server exit '+c)));});
+ browser=await chromium.launch({headless:true,args:['--disable-gpu']});
+ const page=await browser.newPage({viewport:{width:1440,height:900},deviceScaleFactor:1});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('http://127.0.0.1:4187/tests/regional-harness.html');
+ await page.waitForFunction(()=>window.ready,null,{timeout:10000});
+ await page.waitForFunction(()=>view.imagesReady&&view.markers.length>5);
+ const repeatedLandscapes=await page.evaluate(()=>{const original=view.landscape.bind(view);let calls=0;view.landscape=(...args)=>{calls++;return original(...args);};view.invalidate();view.draw();view.invalidate();view.draw();view.landscape=original;return calls;});
+ assert.equal(repeatedLandscapes,0,'selection/content repaint must reuse the viewport landscape cache');
+ assert.equal(await page.evaluate(()=>view.level),'region');
+ const loaded=await page.evaluate(()=>Object.values(view.images).map(i=>{const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const ctx=c.getContext('2d');ctx.drawImage(i,0,0);const p=ctx.getImageData(0,0,c.width,c.height).data;let opaque=0,colored=0;for(let j=0;j<p.length;j+=4){if(p[j+3]>100){opaque++;if(p[j]!==p[j+1]||p[j+1]!==p[j+2])colored++;}}return {w:i.naturalWidth,h:i.naturalHeight,opaque,colored};}));
+ assert.ok(loaded.every(i=>i.w>50&&i.h>50&&i.opaque>400&&i.colored>200));
+ const p=await page.evaluate(()=>view.screenForPlace('ostia'));await page.mouse.click(p.x,p.y);await page.waitForTimeout(100);
+ assert.deepEqual(await page.evaluate(()=>events.at(-1)),['place','ostia']);
+ await page.keyboard.press('Enter');assert.deepEqual(await page.evaluate(()=>events.at(-1)),['enter','ostia']);
+ await page.mouse.dblclick(p.x,p.y);assert.deepEqual(await page.evaluate(()=>events.at(-1)),['enter','ostia']);
+ await page.screenshot({path:dir+'/desktop.png'});
+ const old=await page.evaluate(()=>({...view.camera}));await page.mouse.move(700,550);await page.mouse.down();await page.mouse.move(750,580,{steps:4});await page.mouse.up();
+ assert.equal(await page.evaluate(()=>view.camera.x),old.x+50);
+ await page.mouse.wheel(0,-80);await page.waitForTimeout(100);assert.ok(await page.evaluate(()=>view.camera.zoom)>old.zoom);
+ await page.evaluate(()=>view.zoomBy(1.3));assert.ok(await page.evaluate(()=>view.camera.zoom)>old.zoom);
+ const builds=await page.evaluate(()=>view.terrainBuilds);await page.evaluate(()=>{view.setReducedMotion(true);view.setWorld(world);view.resetCamera();});await page.waitForTimeout(200);
+ assert.equal(await page.evaluate(()=>view.terrainBuilds),builds);
+ assert.equal(await page.evaluate(()=>hash()),await page.evaluate(()=>before));
+ await page.evaluate(()=>view.setLevel('world'));await page.waitForTimeout(100);assert.ok(await page.evaluate(()=>view.markers.length)>15);
+ await page.screenshot({path:dir+'/world.png'});
+ assert.ok(await page.evaluate(()=>{const p=view.ctx.getImageData(Math.floor(view.canvas.width/2),5,1,1).data;return p[0]>p[2];}),'world overview default frames source bounds outside viewport');
+ await page.evaluate(()=>view.setLevel('region'));await page.setViewportSize({width:390,height:844});await page.waitForTimeout(200);await page.screenshot({path:dir+'/mobile.png'});
+ assert.ok(await page.evaluate(()=>view.markers.some(m=>m.place.id==='ostia')));
+ const motionParked=await page.evaluate(()=>{view.draw();const time=view.lastDraw;view.draw(99999);return view.lastDraw===time;});assert.ok(motionParked);
+ const cargoRendered=await page.evaluate(async()=>{
+  const {command,advance,stateHash}=await import('../src/sim.js'),{immersiveContent}=await import('../src/immersive-campaign.js');
+  const w=createWorld(240,{content:immersiveContent(),scenario:'harbor'});w.routes.find(r=>r.id===7).travelDays=2;command(w,{type:'import',neighbor:0,quantity:50});
+  for(let i=0;i<25;i++){
+   view.setWorld(w);const ships=view.getViewContext().provenance.cargo.ships;
+   if(ships.length){const hash=stateHash(w),original=view.vessel;let rendered=0;view.vessel=function(...a){rendered++;return original.apply(this,a);};view.draw();view.vessel=original;view.setWorld(world);return rendered===ships.length&&stateHash(w)===hash;}
+   advance(w,1);
+  }return false;
+ });assert.ok(cargoRendered,'actual current ship legs must render without mutating cargo');
+ const legacyPurity=await page.evaluate(()=>{const w=createWorld(91),before=JSON.stringify(w);const freeze=o=>{if(o&&typeof o==='object'&&!Object.isFrozen(o)){Object.freeze(o);Object.values(o).forEach(freeze);}};freeze(w);view.setWorld(w);view.draw();view.getViewContext();const same=JSON.stringify(w)===before&&!w.geography;view.setWorld(world);return same;});assert.ok(legacyPurity);
+ const lateSafe=await page.evaluate(async()=>{const {RegionalView}=await import('../src/regional-view.js');const c=document.createElement('canvas');document.body.append(c);const v=new RegionalView(c);const late=Object.values(v.images).map(i=>i.onload);v.destroy();late.forEach(f=>f());v.draw();c.remove();return v.destroyed&&v.terrain===null&&Object.keys(v.images).length===0;});assert.ok(lateSafe);
+ await page.evaluate(()=>{view.focusPlace('roma');view.setVisible(false);view.setVisible(true);view.draw();view.destroy();view.destroy();});
+ assert.equal(await page.evaluate(()=>view.destroyed),true);
+ assert.equal(errors.length,0,errors.join('\n'));
+ assert.deepEqual(await hashes(),sources,'source files changed during browser verification');
+ const receipt={status:'pass',sources,browser:await browser.version(),gpu:'--disable-gpu',loaded,terrainBuilds:builds,checks:['real immersive world hash unchanged','decoded colored building pixels','click select','keyboard Enter','pan','zoom','cached relief and viewport landscape','reduced motion parked','world overview default source-bound framing','actual ship cargo draw without mutation','390px mobile','frozen legacy world remains unchanged','late image callback after disposal','visibility','idempotent destroy'],errors};
+ await writeFile(dir+'/browser.json',JSON.stringify(receipt,null,2));console.log(JSON.stringify(receipt,null,2));
+}finally{await browser?.close();server.kill();}

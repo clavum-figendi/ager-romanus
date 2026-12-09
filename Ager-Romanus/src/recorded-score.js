@@ -1,0 +1,42 @@
+// Stream the separately licensed score; do not decode multi-minute tracks into PCM buffers.
+import {SOUNDS,MUSIC} from './city-sounds.js';
+export class RecordedScore {
+ constructor(ctx,bus,{Audio=globalThis.Audio,random=Math.random}={}){
+  this.random=random;this.bag=[];
+  this.ctx=ctx;this.bus=bus;this.Audio=Audio;this.media=null;this.source=null;this.level=null;this.active=false;this.playing=false;this.disposed=false;this.generation=0;this.timer=null;this.key=MUSIC[Math.floor(random()*MUSIC.length)];this.loadedKey=null;this.view='city';this.status='idle';
+ }
+ // A piece plays to its end across views; changing view no longer cuts it off.
+ select(view){this.view=view;}
+ /** Plays a chosen piece now (the soundtrack menu). */
+ choose(key){if(this.disposed||SOUNDS[key]?.bus!=='music')return;clearTimeout(this.timer);this.key=key;this.bag=this.bag.filter(k=>k!==key);if(this.active)this.play();}
+ setActive(value){
+  if(this.disposed)return Promise.resolve(false);value=Boolean(value);
+  if(this.active===value)return this.pending??Promise.resolve(this.playing);
+  this.active=value;
+  if(!value){this.generation++;clearTimeout(this.timer);this.timer=null;this.media?.pause();this.playing=false;this.status='paused';return Promise.resolve(false);}
+  return this.play();
+ }
+ play(){this.pending=this.start();return this.pending;}
+ nextTrack(){
+  if(!this.bag.length){
+   this.bag=[...MUSIC];
+   for(let i=this.bag.length-1;i>0;i--){const j=Math.floor(this.random()*(i+1));[this.bag[i],this.bag[j]]=[this.bag[j],this.bag[i]];}
+   if(this.bag.at(-1)===this.key&&this.bag.length>1)[this.bag[0],this.bag[this.bag.length-1]]=[this.bag.at(-1),this.bag[0]];
+  }
+  return this.bag.pop();
+ }
+ async start(){
+  if(this.disposed||!this.active||!this.Audio)return false;const token=++this.generation;
+  try{
+   if(!this.media){this.media=new this.Audio();this.media.preload='metadata';this.source=this.ctx.createMediaElementSource(this.media);this.level=this.ctx.createGain();this.level.gain.setValueAtTime(0,this.ctx.currentTime);this.source.connect(this.level);this.level.connect(this.bus);this.media.onended=()=>{this.playing=false;if(this.active&&!this.disposed){this.key=this.nextTrack();this.play();}};}
+   if(this.loadedKey!==this.key){this.media.src=SOUNDS[this.key].url;this.loadedKey=this.key;this.media.load();}
+   this.status='loading';this.level.gain.cancelScheduledValues(this.ctx.currentTime);this.level.gain.setValueAtTime(0,this.ctx.currentTime);await this.media.play();
+   if(token!==this.generation||!this.active||this.disposed){if(!this.active||this.disposed)this.media.pause();return false;}
+   this.level.gain.setTargetAtTime(.5,this.ctx.currentTime,.5);this.playing=true;this.status='playing';return true;
+  }catch{if(token===this.generation&&!this.disposed){this.playing=false;this.status='failed';this.media?.pause();}return false;}
+ }
+ dispose(){
+  if(this.disposed)return;this.disposed=true;this.active=false;this.playing=false;this.status='destroyed';this.generation++;clearTimeout(this.timer);this.timer=null;
+  if(this.media){this.media.pause();this.media.onended=null;this.media.src='';this.media.load();}this.source?.disconnect();this.level?.disconnect();
+ }
+}

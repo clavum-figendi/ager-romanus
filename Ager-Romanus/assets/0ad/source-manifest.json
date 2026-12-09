@@ -1,0 +1,239 @@
+{
+  "commit": "14b258b1026030c3c44e49e092a2771f3bff5245",
+  "author": "Wildfire Games and contributors",
+  "website": "https://wildfiregames.com/",
+  "license": "CC-BY-SA-3.0 (art); root license retained only as evidence",
+  "files": [
+    {
+      "path": "LICENSE.md",
+      "local": "assets/0ad/originals/LICENSE.md",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/raw/commit/14b258b1026030c3c44e49e092a2771f3bff5245/LICENSE.md",
+      "bytes": 3019,
+      "sha256": "d3150187644372bfdc41ad287e1670cb7f7f0e34d162a5d493bfb3eb92ee5f31"
+    },
+    {
+      "path": "binaries/data/mods/public/art/LICENSE.txt",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/LICENSE.txt",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/raw/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/LICENSE.txt",
+      "bytes": 1426,
+      "sha256": "ef98babd771c206032e005f3d440a1e610df409d9a9191f03e64deaa4abefbd9"
+    },
+    {
+      "path": "binaries/data/mods/public/art/meshes/structural/roman_house_a.dae",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/meshes/structural/roman_house_a.dae",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/meshes/structural/roman_house_a.dae",
+      "bytes": 184610,
+      "sha256": "2ab540ad518de662ba9a4dbe4d0d0590b6ee0b771bc482073296c949ee33d571"
+    },
+    {
+      "path": "binaries/data/mods/public/art/meshes/structural/roman_house_b.dae",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/meshes/structural/roman_house_b.dae",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/meshes/structural/roman_house_b.dae",
+      "bytes": 213561,
+      "sha256": "39a6a575b8bbb0f82ed8cf4056e0df932a59fd6e3343005625b3b76644c6879c"
+    },
+    {
+      "path": "binaries/data/mods/public/art/meshes/structural/roman_house_c.dae",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/meshes/structural/roman_house_c.dae",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/meshes/structural/roman_house_c.dae",
+      "bytes": 144784,
+      "sha256": "93341f17ad185e28ce62a533f1db457aec4b69bb2f67c98e4b89e4bcf9503b6a"
+    },
+    {
+      "path": "binaries/data/mods/public/art/meshes/structural/roman_house_d.dae",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/meshes/structural/roman_house_d.dae",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/meshes/structural/roman_house_d.dae",
+      "bytes": 212447,
+      "sha256": "dc27dba302816891bb8f33bc65d9d68b2b330f946256aa966e5d684714af9fe2"
+    },
+    {
+      "path": "binaries/data/mods/public/art/meshes/structural/rome_fc.dae",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/meshes/structural/rome_fc.dae",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/meshes/structural/rome_fc.dae",
+      "bytes": 379583,
+      "sha256": "7ab9d71def3cf145418e8142a3ba8b24cd841398f565c05f63d1280b594ae753"
+    },
+    {
+      "path": "binaries/data/mods/public/art/meshes/structural/rome_workshop.dae",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/meshes/structural/rome_workshop.dae",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/meshes/structural/rome_workshop.dae",
+      "bytes": 2097013,
+      "sha256": "cc1cd33463d5787816144dd2a0baeef7c8de44c2ee36b1b8f2bcd9fdd52baafa"
+    },
+    {
+      "path": "binaries/data/mods/public/art/meshes/structural/rome_storehouse.dae",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/meshes/structural/rome_storehouse.dae",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/meshes/structural/rome_storehouse.dae",
+      "bytes": 125095,
+      "sha256": "baf2928cfe83f556260144258dcd0369c5c80cf9df4f30f30985d07ad34dc192"
+    },
+    {
+      "path": "binaries/data/mods/public/art/textures/skins/structural/ao/rome_house_a.png",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/textures/skins/structural/ao/rome_house_a.png",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/textures/skins/structural/ao/rome_house_a.png",
+      "bytes": 69721,
+      "sha256": "11600c6abd73cdf8144ea492aaacba01200e951d392be03d677b1d83ebe90caf"
+    },
+    {
+      "path": "binaries/data/mods/public/art/textures/skins/structural/ao/rome_house_b.png",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/textures/skins/structural/ao/rome_house_b.png",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/textures/skins/structural/ao/rome_house_b.png",
+      "bytes": 75922,
+      "sha256": "f6326e81ef62e76c2e95e93c29ad7fa82b1b7c2320a888942fcc08d992aa8463"
+    },
+    {
+      "path": "binaries/data/mods/public/art/textures/skins/structural/ao/rome_house_c.png",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/textures/skins/structural/ao/rome_house_c.png",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/textures/skins/structural/ao/rome_house_c.png",
+      "bytes": 68711,
+      "sha256": "c97eea81a065edc388d695c5cbf4e015661b5095fee345a8cd6a919cd67d0e00"
+    },
+    {
+      "path": "binaries/data/mods/public/art/textures/skins/structural/ao/rome_house_d.png",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/textures/skins/structural/ao/rome_house_d.png",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/textures/skins/structural/ao/rome_house_d.png",
+      "bytes": 65664,
+      "sha256": "5117aba087c68fd815fe8028c2fd23e2f346ad41c0d513981714462ff6048bdc"
+    },
+    {
+      "path": "binaries/data/mods/public/art/textures/skins/structural/ao/rome_fc.png",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/textures/skins/structural/ao/rome_fc.png",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/textures/skins/structural/ao/rome_fc.png",
+      "bytes": 79112,
+      "sha256": "76545e2a7c20851c79fa57ea9c764f450b1aa236ce65971bcb1d63dc3914320f"
+    },
+    {
+      "path": "binaries/data/mods/public/art/textures/skins/structural/ao/rome_workshop.png",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/textures/skins/structural/ao/rome_workshop.png",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/textures/skins/structural/ao/rome_workshop.png",
+      "bytes": 336829,
+      "sha256": "3a1af68512657ed590187f0f95c6b38462da764db6dd66d705d7f5593365d654"
+    },
+    {
+      "path": "binaries/data/mods/public/art/textures/skins/structural/ao/rome_storehouse.png",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/textures/skins/structural/ao/rome_storehouse.png",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/textures/skins/structural/ao/rome_storehouse.png",
+      "bytes": 68488,
+      "sha256": "d840a3b90c487964cacd66b6978f9db546d8254c7c5c40e051bba3cbd9d49852"
+    },
+    {
+      "path": "binaries/data/mods/public/art/textures/skins/structural/rome_struct_2.png",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/textures/skins/structural/rome_struct_2.png",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/textures/skins/structural/rome_struct_2.png",
+      "bytes": 2411592,
+      "sha256": "7ebc61edaa4e4febb00c769f825e8cb833cce2c6f83eef0528f64982b9dd8825"
+    },
+    {
+      "path": "binaries/data/mods/public/art/textures/skins/structural/rome_struct_2_norm.png",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/textures/skins/structural/rome_struct_2_norm.png",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/textures/skins/structural/rome_struct_2_norm.png",
+      "bytes": 2291384,
+      "sha256": "40408f41f39a030faccba786e01e00c7da89f74db8095cda7902f7b86840bc02"
+    },
+    {
+      "path": "binaries/data/mods/public/art/textures/skins/structural/rome_struct_2_spec.png",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/textures/skins/structural/rome_struct_2_spec.png",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/textures/skins/structural/rome_struct_2_spec.png",
+      "bytes": 168415,
+      "sha256": "ab7c0bd35c6963684d348710f2ee80b3e0c9b92110bf1ece61e0c2bd1c758f66"
+    },
+    {
+      "path": "binaries/data/mods/public/art/textures/terrain/types/medit_dirt.dds",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/textures/terrain/types/medit_dirt.dds",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/textures/terrain/types/medit_dirt.dds",
+      "bytes": 349680,
+      "sha256": "6b5bba1d76e74ad4d62076f39c1cc25cbed70dff1bc134b670e746eb5b6dc877"
+    },
+    {
+      "path": "binaries/data/mods/public/art/textures/terrain/types/medit_farmland.png",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/textures/terrain/types/medit_farmland.png",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/textures/terrain/types/medit_farmland.png",
+      "bytes": 2481798,
+      "sha256": "d8554499c468e8f7e2b8588a725f3612b1da325eb18c2ea1d3022177494f89ed"
+    },
+    {
+      "path": "binaries/data/mods/public/art/textures/terrain/types/medit_road_broken.png",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/textures/terrain/types/medit_road_broken.png",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/textures/terrain/types/medit_road_broken.png",
+      "bytes": 2166887,
+      "sha256": "3cce9dcef9c6a7cfbbfcb6de1f3c5a6d09eeb935477676fa75fbf7e7d24fbab1"
+    },
+    {
+      "path": "binaries/data/mods/public/art/textures/terrain/types/medit_grass_shrubs.dds",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/textures/terrain/types/medit_grass_shrubs.dds",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/textures/terrain/types/medit_grass_shrubs.dds",
+      "bytes": 699192,
+      "sha256": "397d1bc4bbc21c7c2c5b45b173e8c6f014dc1e848bf85f33c268f953c5807eb3"
+    },
+    {
+      "path": "binaries/data/mods/public/art/textures/terrain/types/medit_grass_field_dry.dds",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/textures/terrain/types/medit_grass_field_dry.dds",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/textures/terrain/types/medit_grass_field_dry.dds",
+      "bytes": 1398256,
+      "sha256": "de3c5e0d38841a66aad044e2ba8ba196a98456e44155d8b117cb04f9961baf5b"
+    },
+    {
+      "path": "binaries/data/mods/public/art/actors/structures/romans/house.xml",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/actors/structures/romans/house.xml",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/raw/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/actors/structures/romans/house.xml",
+      "bytes": 2216,
+      "sha256": "b5f4b2d1cd88cd85ab7db6dedf805144ba3acdd5c409fec141b04d508fcc9edc"
+    },
+    {
+      "path": "binaries/data/mods/public/art/actors/structures/romans/farmstead.xml",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/actors/structures/romans/farmstead.xml",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/raw/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/actors/structures/romans/farmstead.xml",
+      "bytes": 1191,
+      "sha256": "a5863c68e5b3a5ffa6374546eed6b2c3a55807e4cf481b4702513cb9a6decf33"
+    },
+    {
+      "path": "binaries/data/mods/public/art/actors/structures/romans/workshop.xml",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/actors/structures/romans/workshop.xml",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/raw/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/actors/structures/romans/workshop.xml",
+      "bytes": 1084,
+      "sha256": "4fbed915e88a05ea20496cec6502069960a63fe8c448805b7741b767077cda18"
+    },
+    {
+      "path": "binaries/data/mods/public/art/actors/structures/romans/storehouse.xml",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/actors/structures/romans/storehouse.xml",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/raw/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/actors/structures/romans/storehouse.xml",
+      "bytes": 1185,
+      "sha256": "5b07cf0405db89b7a31689975327a91273da8a741292cf80c0df09b6926e0e36"
+    },
+    {
+      "path": "binaries/data/mods/public/art/terrains/biome-mediterranean/medit_dirt.xml",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/terrains/biome-mediterranean/medit_dirt.xml",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/raw/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/terrains/biome-mediterranean/medit_dirt.xml",
+      "bytes": 298,
+      "sha256": "83827e3baa14a14b7f7c287aa1c71dcd321bdc90b87a80f73cc6b837af0c2ca7"
+    },
+    {
+      "path": "binaries/data/mods/public/art/terrains/biome-mediterranean/medit_farmland.xml",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/terrains/biome-mediterranean/medit_farmland.xml",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/raw/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/terrains/biome-mediterranean/medit_farmland.xml",
+      "bytes": 302,
+      "sha256": "68146968a4738e75d699451da94a8223a78710e3f18d394df3afb5d839ffc33c"
+    },
+    {
+      "path": "binaries/data/mods/public/art/terrains/biome-mediterranean/medit_road_broken.xml",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/terrains/biome-mediterranean/medit_road_broken.xml",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/raw/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/terrains/biome-mediterranean/medit_road_broken.xml",
+      "bytes": 369,
+      "sha256": "e05fc1dad25a44472fb6ce9d9f9c74d5dfcf944426843742fda28cfee756660e"
+    },
+    {
+      "path": "binaries/data/mods/public/art/terrains/biome-mediterranean/medit_grass_field_dry.xml",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/terrains/biome-mediterranean/medit_grass_field_dry.xml",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/raw/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/terrains/biome-mediterranean/medit_grass_field_dry.xml",
+      "bytes": 331,
+      "sha256": "550c510228e99047b5561f28ee28bb109f6fd2889479598633a1d46576c74cc1"
+    },
+    {
+      "path": "binaries/data/mods/public/art/materials/player_trans_ao_parallax_spec.xml",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/materials/player_trans_ao_parallax_spec.xml",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/raw/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/materials/player_trans_ao_parallax_spec.xml",
+      "bytes": 932,
+      "sha256": "0399d6f9fc924ec0d310dd641cc746959fac8fda40acb56725f1da5522b7d190"
+    }
+  ]
+}

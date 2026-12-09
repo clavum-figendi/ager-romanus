@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import * as scene from '../src/scene-model.js';
+test('renderer budget retains rich hardware detail without overriding software safety limits',()=>{assert.equal(typeof scene.renderBudget,'function');assert.equal(scene.renderBudget('auto',true),'economy');assert.equal(scene.renderBudget('auto',false),'high');assert.equal(scene.renderBudget('low',false),'economy');assert.equal(scene.renderBudget('high',true),'economy');assert.equal(scene.renderBudget('invalid',true),'economy');});

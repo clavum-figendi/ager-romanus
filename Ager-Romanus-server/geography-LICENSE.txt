@@ -1,0 +1,21 @@
+Ager Romanus — geography and quotation credits
+
+Historical place records: Pleiades contributors, CC BY 3.0.
+https://pleiades.stoa.org/credits
+https://creativecommons.org/licenses/by/3.0/
+Selected representative WGS84 points, curated ancient display names and campaign date windows are recorded in content/geography/places.js. Individual source and name-record URLs are retained. Changes: selection, rounding and campaign filtering.
+
+Land and Tiber geometry: Natural Earth, public domain.
+https://www.naturalearthdata.com/
+https://www.naturalearthdata.com/about/terms-of-use/
+Changes: clipping and simplification of 1:10m geography for an offline map.
+
+Anio / Aniene river geometry: © OpenStreetMap contributors, Open Database License 1.0.
+https://www.openstreetmap.org/relation/2069637
+https://www.openstreetmap.org/copyright
+https://opendatacommons.org/licenses/odbl/1-0/
+Derived via the geometry record associated with Pleiades place 422834, relation version37 (2023-08-21). Changes: simplification and coordinate rounding. The assembled geometry database in content/geography/offline-geometry.js is distributed under ODbL1.0; its original Natural Earth components remain public domain. The source package supplies the complete derived geometry database. This data license does not change the MIT license of the independent game code.
+
+Ancient quotations: Cato and Varro, translated by William Davis Hooper and revised by Harrison Boyd Ash (1934); Polybius, translated by William Roger Paton (1923). Public-domain translations transcribed by Bill Thayer at LacusCurtius. Each short excerpt in src/ancient-excerpts.js retains its exact source URL, passage, translator, rights statement and evidence hash. Modern web apparatus and whole fetched translations are not distributed.
+
+Original 3D architecture, procedural textures, rendered building miniatures, colored relief icons, music and audio synthesis: Ager Romanus project contributors, MIT. Created with AI-assisted programming; no commercial asset or soundtrack library was copied.

@@ -1,0 +1,34 @@
+{
+  "name": "ager-romanus",
+  "version": "1.54.0",
+  "private": true,
+  "type": "module",
+  "description": "An offline historical Roman settlement game with a deterministic simulation",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "build": "node tools/build.mjs",
+    "build:full": "node tools/build.mjs --full-media",
+    "conformance": "node tools/conformance.mjs",
+    "start": "node tools/serve.mjs",
+    "headless": "node tools/headless.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "test:browser:all": "node tools/browser-suite.mjs",
+    "validate": "node tools/validate.mjs",
+    "package": "python3 tools/package.py",
+    "server": "node src/server.js",
+    "build:rust": "node tools/build-wasm.mjs",
+    "conformance:rust": "node tools/conformance.mjs --out dist/conformance && rust/target/release/ager conformance dist/conformance"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "playwright": "1.58.2"
+  },
+  "dependencies": {
+    "fflate": "0.8.3",
+    "three": "0.187.0"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT"
+}

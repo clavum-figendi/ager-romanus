@@ -1,0 +1,41 @@
+{
+  "commit": "14b258b1026030c3c44e49e092a2771f3bff5245",
+  "files": [
+    {
+      "path": "music/The_Governor.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/audio/music/The_Governor.ogg",
+      "bytes": 1777290,
+      "sha256": "93b4e5d6aa10aa3f924a89201ea9b17e6ad1b03b97cf165ad51b3cb444899d85"
+    },
+    {
+      "path": "ambient/building/amb_port_21.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/audio/ambient/building/amb_port_21.ogg",
+      "bytes": 182955,
+      "sha256": "fc85c8b5df60220fc854d4142190d9b82ff181469b19000c445fbe0f1fa5db75"
+    },
+    {
+      "path": "interface/select/building/sel_forge.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/audio/interface/select/building/sel_forge.ogg",
+      "bytes": 47431,
+      "sha256": "0dc758d4e219931cfd7b2fd4e64661d0e7bd8e9026a892946c0175f1c379e464"
+    },
+    {
+      "path": "LICENSE.txt",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/audio/LICENSE.txt",
+      "bytes": 836,
+      "sha256": "dabb2ee881522112ee70539aec179f3a639b8fc58e6a7ca06df2791fabd51537"
+    },
+    {
+      "path": "music/Roman_Ingenuity.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/audio/music/Roman_Ingenuity.ogg",
+      "bytes": 5129515,
+      "sha256": "6ad7f7cebf09b721a39552594eff6db07b5aa48b6a8bd20bcf9a8d0b5080c534"
+    },
+    {
+      "path": "music/Harvest_Festival.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/audio/music/Harvest_Festival.ogg",
+      "bytes": 4090963,
+      "sha256": "c15bbaf451b931bbee6e943e0c085f00b14c7f58795e16c2d714483d9c721212"
+    }
+  ]
+}

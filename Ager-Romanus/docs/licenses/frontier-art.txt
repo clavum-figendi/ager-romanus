@@ -1,0 +1,11 @@
+Frontiers: original landscape illustration suite
+
+Original SVG/Canvas geometry in src/frontier-art.js, src/frontier-hinterland-art.js and regional additions to src/hinterland-art.js is dedicated to the public domain under CC0 1.0 Universal.
+https://creativecommons.org/publicdomain/zero/1.0/
+Creator: Ager Romanus contributors, AI-assisted (vector/code authoring; no image generation service). No third-party photographs, scans, fonts, textures or models are included in these drawings. Surrounding program code retains the project MIT license.
+
+Geographic reading, not incorporated visual assets:
+Cosa Excavations, https://www.cosaexcavations.org/welcome and https://www.cosaexcavations.org/history — colonial hilltop site and research on the port below it.
+Museo Archeologico di Fregellae A. Maiuri, https://www.sifcultura.it/museo-archeologico-a-maiuri-di-ceprano/ — colony founded in 328 BCE on a plateau on the left of the Liris, near its confluence with the Sacco.
+
+Illustrative interpretation: coastal Etruria for Cosa; inland Liris–Sacco valley for Fregellae. Hills, shoreline, river curves, crossing, buildings, walls, trees, agricultural activity and ships are authored compositions, not georeferenced cadastral evidence, surveyed Republican architecture or attested positions. Later archaeological remains are not asserted to be present in 218/209 BCE. No additional stock, crop, actor or transport authority is created. All art is embedded offline; source links are optional further reading.

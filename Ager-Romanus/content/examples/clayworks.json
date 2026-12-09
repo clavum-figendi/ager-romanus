@@ -1,0 +1,17 @@
+{
+  "manifest": {"id":"example.clayworks","version":"1.0.0","dependencies":{}},
+  "content": {
+    "commodities": {
+      "clay":{"name":"Clay","unit":"basket","initial":0},
+      "pottery":{"name":"Pottery","unit":"crate","initial":0}
+    },
+    "buildings": {
+      "claypit":{"name":"Clay diggers’ yard","cost":85,"timber":10,"stone":8,"days":6,"description":"Each month an eight-person crew consumes one tool and produces twelve clay baskets, if inputs and labor are available.","history":"An intentionally compressed gameplay production recipe, not an attested productivity measurement.","placeable":true,"role":"producer","visual":"quarry","terrain":"grass","production":{"inputs":{"tools":1},"outputs":{"clay":12},"labor":8}},
+      "pottery-kiln":{"name":"Pottery kiln","cost":110,"timber":12,"stone":18,"days":8,"description":"Consumes four clay and two timber each month to produce three pottery crates.","history":"Recipe, cost and labor are gameplay abstractions.","placeable":true,"role":"producer","visual":"smithy","asset":"kiln-mark","materials":{"clay":2},"production":{"inputs":{"clay":4,"timber":2},"outputs":{"pottery":3},"labor":6}}
+    },
+    "history": {"claywork-abstraction":{"title":"A deliberately abstract clay economy","text":"This fictional example demonstrates declarative production. It does not claim that a Roman workshop used these quantities or a municipal office had these exact powers.","classification":"abstraction","sources":[]}},
+    "offices": {"workshop-magistrate":{"name":"Workshop commissioner (gameplay office)","capabilities":["construct","spend","tax","trade","ritual","levy"],"termDays":360}},
+    "scenarios": {"clay-colony":{"id":"clay-colony","name":"The clay-working colony","startYearBCE":240,"geography":"Fictional central Italian settlement","office":"workshop-magistrate","history":["claywork-abstraction"],"initial":{"treasury":3600,"tools":60,"inventory":{"clay":8}},"climate":"normal"}},
+    "assets": {"kiln-mark":{"name":"Original one-pixel kiln marker","mediaType":"image/png","data":"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGPYEGPwHwAFOAI8KoAkqwAAAABJRU5ErkJggg==","license":"CC0-1.0; original generated minimal marker, unrestricted redistribution"}}
+  }
+}

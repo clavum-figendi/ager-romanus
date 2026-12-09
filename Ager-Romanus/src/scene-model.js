@@ -1,0 +1,132 @@
+// Pure presentation helpers. Never read or advance the simulation RNG.
+import { TOWNS } from './towns.js';
+export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+export const renderBudget=(quality,software)=>quality==='ultra'?'high':quality==='low'||software?'economy':'high';
+export function noise(a,b=0){let n=Math.imul(a|0,374761393)^Math.imul(b|0,668265263);n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967296;}
+export const visualFor=(type,definitions)=>definitions?.[type]?.visual||type;
+export function sceneSignature(world,definitions){
+ if(!world?.map)return '';
+ const m=world.map;let h=2166136261;
+ const feed=s=>{for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}};
+ feed(`${m.width}/${m.height}/${world.geography?.atlasId||''}/${Math.floor((world.day||0)/90)}/${snowDepth(world)}/${Math.floor(townYears(world)/10)}/${+pavedStreets(world)}/${world.options?.climate||''}/${(world.logistics?.crops??[]).map(c=>c.crop[0]).join('')}/${(world.settlement?.groves??[]).map(g=>g.estate+g.crop[0]).join('')}`);
+ for(const t of m.tiles){const v=t.building&&visualFor(t.building.type,definitions);feed(`${t.id}:${t.terrain}${t.ground?'/'+t.ground:''}:${+!!t.road}:${v?`${v}:${t.building.progress??100}:${t.building.level??1}${t.building.condition===0?':ruin':''}:${t.building.progress===100?wearStage(world,t,v):1}`:''};`);}
+ return h>>>0;
+}
+// Hills are relief, not a tile tint: the hill share at each vertex is blurred
+// over its 3×3 vertex neighbourhood so an arx rises in a smooth shoulder.
+export function terrainHeights(map,geography={}){
+ const W=map.width+1,H=map.height+1,share=new Float32Array(W*H),wet=new Uint8Array(W*H),out=new Float32Array(W*H),lift=geography?.atlasId==='ostia-castrum'?.06:1.15;
+ for(let z=0;z<H;z++)for(let x=0;x<W;x++){
+  let hills=0,count=0;
+  for(let dz=-1;dz<=0;dz++)for(let dx=-1;dx<=0;dx++){
+   const xx=x+dx,zz=z+dz;if(xx<0||zz<0||xx>=map.width||zz>=map.height)continue;
+   const t=map.tiles[zz*map.width+xx];if(!t)continue;count++;hills+=t.terrain==='hill';wet[z*W+x]||=t.terrain==='water';
+  }
+  share[z*W+x]=hills/Math.max(count,1);
+ }
+ for(let z=0;z<H;z++)for(let x=0;x<W;x++){
+  const i=z*W+x;if(wet[i]){out[i]=-.035;continue;}
+  let sum=share[i]*4,weight=4;
+  for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,zz=z+dz;if((dx||dz)&&xx>=0&&zz>=0&&xx<W&&zz<H){sum+=share[zz*W+xx];weight++;}}
+  const s=sum/weight;out[i]=.075+s*s*(3-2*s)*lift+noise(x,z)*.025;
+ }
+ return out;
+}
+export function heightAt(x,z,map,heights){
+ const ix=clamp(Math.floor(x),0,map.width-1),iz=clamp(Math.floor(z),0,map.height-1),u=clamp(x-ix,0,1),v=clamp(z-iz,0,1),w=map.width+1;
+ const a=heights[iz*w+ix]*(1-u)+heights[iz*w+ix+1]*u,b=heights[(iz+1)*w+ix]*(1-u)+heights[(iz+1)*w+ix+1]*u;
+ return a*(1-v)+b*v;
+}
+export const isRoad=t=>!!t&&(t.road||t.building?.type==='road');
+export function neighbors(tile,map){return [[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dz])=>{const x=tile.x+dx,z=tile.y+dz;return x>=0&&z>=0&&x<map.width&&z<map.height?map.tiles[z*map.width+x]:null;}).filter(Boolean);}
+export function roadSegments(map){const out=[];for(const t of map.tiles)if(isRoad(t)){const ns=neighbors(t,map).filter(isRoad);if(ns.length)for(const n of ns)out.push({tile:t,x:t.x+.5,z:t.y+.5,dx:(n.x-t.x)*.51,dz:(n.y-t.y)*.51});else out.push({tile:t,x:t.x+.5,z:t.y+.5,dx:.35,dz:0});}return out;}
+// A visual hint, not an authority check. The onSelect consumer must validate.
+export function placementHint(tile,type,map,definitions){
+ if(!tile||!type)return 'blocked';
+ const visual=visualFor(type,definitions),role=definitions?.[type]?.role||visual;
+ if(role==='bridge')return tile.terrain==='water'&&!tile.road&&!tile.building?'eligible':'blocked';
+ if(tile.owner!=='public'||tile.terrain==='water'||(tile.building&&!(role==='road'&&!tile.road)))return 'blocked';
+ if(['mine','quarry'].includes(role)&&tile.terrain!=='hill')return 'blocked';
+ if(role==='forester'&&tile.terrain!=='forest')return 'blocked';
+ if(role==='landing'&&!neighbors(tile,map).some(t=>t.terrain==='water'))return 'blocked';
+ return 'eligible';
+}
+// How old the town and each building look. Presentation only: read from the world, never stored.
+// A project carries the day its work started; buildings standing when the campaign opens date
+// from the town's foundation, houses rebuilt at different times since.
+/** Foundation dates (years BCE). Ostia's castrum: c. 300 (Meiggs, Roman Ostia); Cosa: 273
+ * (Velleius 1.14; Livy, Per. 14); Fregellae: 328 (Livy 8.22); Agyrium refounded by Timoleon, 339
+ * (Diodorus 16.82). A generated colony is founded when the campaign opens. */
+export const FOUNDED = Object.freeze({ ostia: 300, agyrium: 339, ...Object.fromEntries(Object.values(TOWNS).map(t => [t.place, t.founded])) });
+/** An Italian allied town is older than Rome's reach: its streets have stood for generations. */
+const ALLIED_AGE = 250;
+const CIVIC = new Set(['temple', 'forum', 'basilica', 'wall', 'gate', 'granary', 'well', 'market']);
+/** Years the town had stood when the campaign opened. */
+export function foundedYearsBefore(w) {
+  if (w.options?.scenario === 'italian-allied-town') return ALLIED_AGE;
+  const founded = FOUNDED[w.geography?.placeId];
+  return founded ? Math.max(0, founded - w.startYearBCE) : 0;
+}
+export const townYears = w => foundedYearsBefore(w) + Math.floor((w.day ?? 0) / 360);
+/** Age of the building on tile `t` in years. */
+export function buildingAge(w, t, visual = t.building.type) {
+  const b = t.building;
+  if (Number.isInteger(b.started)) return Math.max(0, Math.floor((w.day - b.started) / 360));
+  const before = foundedYearsBefore(w);
+  return Math.floor((w.day ?? 0) / 360) + (CIVIC.has(visual) ? Math.floor(before * (.8 + .2 * noise(t.id, 701))) : Math.floor(before * (.25 + .75 * noise(t.id, 702))));
+}
+/** Weathering stage 0–4 (see WEAR_STAGES): age, then neglect makes a building look older. */
+export function wearStage(w, t, visual) {
+  const age = buildingAge(w, t, visual), c = t.building.condition ?? 100;
+  const stage = age < 4 ? 0 : age < 15 ? 1 : age < 40 ? 2 : age < 80 ? 3 : 4;
+  return Math.min(4, stage + (c < 30 ? 2 : c < 55 ? 1 : 0));
+}
+/** Streets are compacted gravel until the censors of 174 BCE contracted the first silex paving (Livy 41.27). */
+const PAVING_YEAR_BCE=174;
+/** How many houses round the forum are shown as the houses of the landed families. */
+const STATELY_HOUSES=12;
+/**
+ * A house's standing by where it stands, apart from the comfort it has reached: the houses on the forum are the landed
+ * families' (the nearest of all, 'family', is the player's own), and a dwelling off by itself in the country is a 'hut'.
+ * Returns tile id → 'family' | 'stately' | 'hut'; other houses are ordinary street houses.
+ */
+export function housingStanding(map,definitions){
+ const home=t=>!!t?.building&&visualFor(t.building.type,definitions)==='housing',forum=map.tiles.find(t=>t.building?.type==='forum'),out=new Map();
+ if(!forum)return out;
+ const reach=t=>Math.max(Math.abs(t.x-forum.x),Math.abs(t.y-forum.y)),homes=map.tiles.filter(home);
+ homes.filter(t=>reach(t)<=3).sort((a,b)=>reach(a)-reach(b)||a.id-b.id).slice(0,STATELY_HOUSES).forEach((t,i)=>out.set(t.id,i?'stately':'family'));
+ for(const t of homes){
+  if(reach(t)<=9)continue;
+  let near=0;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const x=t.x+dx,y=t.y+dy;if(x>=0&&y>=0&&x<map.width&&y<map.height&&home(map.tiles[y*map.width+x]))near++;}
+  if(near<=3)out.set(t.id,'hut');
+ }
+ return out;
+}
+/** The comfort a house is drawn at: its own, or the least its standing allows. */
+export const houseLevel=(tile,standing)=>Math.max(tile.building.level??1,{family:4,stately:3}[standing]??1);
+export const pavedStreets=w=>(w?.startYearBCE??240)-Math.floor((w?.day??0)/360)<=PAVING_YEAR_BCE;
+// The Greek temples that stood before the Romans came: Paestum's three Doric temples (the "Basilica" and the temples of
+// Hera and Athena, sixth and fifth centuries) and the archaic temple of Apollo that survived the sack of Corinth. Parcels
+// are the town plan's (towns.js), centred in the larger campaign map.
+const GREEK_TEMPLES = Object.freeze({ 'paestum-273': [[28, 37], [28, 39], [31, 23]], 'corinth-44': [[30, 46]] });
+export function greekTemples(world) {
+  const map = world?.map, list = GREEK_TEMPLES[world?.options?.scenario];
+  if (!list || !map) return new Set();
+  const pad = (map.width - 64) / 2;
+  return new Set(list.map(([x, y]) => (y + pad) * map.width + x + pad).filter(id => map.tiles[id]?.building?.type === 'temple'));
+}
+// How each town's walls were built. Cosa and Alba Fucens have circuits of polygonal limestone blocks fitted without
+// mortar (third century). At Tarraco the lower courses are huge rough blocks and the upper ashlar, of the second century;
+// one tower carries the relief of Minerva and the oldest Latin inscription in Spain (the Torre de Minerva). Elsewhere,
+// squared ashlar.
+const MASONRY = Object.freeze({ 'cosa-218': 'polygonal', 'alba-fucens-303': 'polygonal', 'tarraco-218': 'cyclopean' });
+export const masonryOf = world => MASONRY[world?.options?.scenario] ?? 'ashlar';
+/** The tower that carries a relief: Minerva's at Tarraco, the first of the circuit. */
+export const reliefTower = world => masonryOf(world) === 'cyclopean';
+// Snow on the mountain towns in winter (Alba Fucens lies at a thousand metres in the Apennines): 0 to 1, deepest in January.
+const SNOW = Object.freeze({ 'alba-fucens-303': 1 });
+export function snowDepth(world) {
+  const k = SNOW[world?.options?.scenario]; if (!k) return 0;
+  const doy = ((world.day ?? 0) % 360 + 360) % 360, month = Math.floor(doy / 30);
+  return k * ({ 8: .25, 9: .7, 10: 1, 11: .6, 0: .15 }[month] ?? 0);
+}

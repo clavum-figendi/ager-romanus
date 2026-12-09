@@ -1,0 +1,113 @@
+// Plain-language fact sheets for the inspector: what a work does, how it is doing right now,
+// and what the ground under it means. Read-only: every figure comes from the world state or
+// the rules that act on it, so the sheet never promises an effect the simulation lacks.
+import { seaParcels } from './water-bodies.js';
+import { getBuildings } from './content.js';
+import { hasRoadAccess, connectedRoads } from './transport-graph.js';
+import { RADIUS, HOUSE_LEVELS } from './settlement-catalog.js';
+import { publicStock } from './logistics.js';
+import { functioning } from './built.js';
+
+const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
+
+/** What each kind of work is for, in a sentence the player can act on. */
+const GUIDE = {
+  road: 'A street. Works only count as part of the town when a street links them to the forum.',
+  well: 'Fresh water. A working well keeps households healthier, lowers the chance of disaster and limits fire damage.',
+  cistern: 'A covered water tank. Like a well, it waters the houses around it.',
+  granary: 'The public grain store. With a working granary a thousandth of the reserve spoils each month; without one, a hundredth.',
+  market: 'Where households buy food and goods. Markets let families turn their wealth into meals.',
+  temple: 'A sanctuary. Festivals need one, and the priesthood judges the town by its care.',
+  forum: 'The civic heart. Every street network starts here: a work is connected when a street leads to it.',
+  quarry: 'Cuts stone from the hillside it stands on. Needs tools and a crew.',
+  mine: 'Digs ore from the hill. Needs tools, timber for fuel and a crew.',
+  forester: 'Fells timber from the woodland on or beside it. Needs tools and a crew.',
+  smithy: 'Turns ore and timber into iron, and iron into tools.',
+  pasture: 'Managed grazing: each one feeds more cattle and sheep before the grass gives out.',
+  landing: 'A river quay. Boats dock here, so grain and goods can come by water in loads far larger than carts carry.',
+  clinic: 'A care house for the sick. It softens epidemics and helps the town recover.',
+  firewatch: 'Night watchmen with buckets. Fires near a watch do far less damage.',
+  housing: 'Private homes. Owners build them beside streets; the household’s comfort grows with services nearby.',
+  farm: 'An estate farmstead. Its owners work the fields around it.',
+  producer: 'A workshop that turns stored materials into goods each month.',
+  harbor: 'A sea harbour for coasting ships.',
+  shipyard: 'Keeps boats and water routes in repair, using timber each month.',
+  fishery: 'A fish-salting house. Its boat’s catch is sold in town.',
+  tower: 'A watchtower. Raiders think twice about a town that can see them coming.',
+  barracks: 'Quarters for the militia, adding to the town’s defence.',
+  baths: 'Public baths. Burns timber; keeps the town healthier and lets houses near it grow.',
+  theatre: 'A theatre. Common households grow fonder of the council, and the best houses need one nearby.',
+  tavern: 'A tavern. Pours wine each month; lets houses near it grow more comfortable.',
+  warehouse: 'Storage for trade goods: more room before surplus spoils.',
+  bakery: 'A mill-bakery. Bread within reach lets houses grow.',
+  monument: 'A statue in honour of the town’s patrons. Landed families like to see it.',
+  necropolis: 'The burial ground, outside the walls as Roman law required.',
+};
+const SERVICE_RADIUS = { well: RADIUS.water, cistern: RADIUS.water, market: RADIUS.market, temple: RADIUS.temple, granary: RADIUS.granary, bakery: RADIUS.bakery, baths: RADIUS.baths, tavern: RADIUS.tavern, theatre: RADIUS.theatre, monument: RADIUS.monument, shrine: RADIUS.shrine, macellum: RADIUS.macellum };
+const TERRAIN = { grass: 'Open grassland, easy to build on.', field: 'Ploughed farmland belonging to an estate.', forest: 'Woodland: timber for woodcutters, cover for game.', hill: 'Rocky hillside: quarries and mines must stand on hills.', water: 'Water: boats only.' };
+
+/** A fact sheet for a parcel: a lead sentence and lines of live facts, each with an icon. */
+// The worth of a hill's iron, against the town's average share: poor, fair, good or rich (logistics.js, LODE_WEIGHTS).
+function lodeOf(world, id) {
+  const ores = world.logistics.deposits.filter(d => d.commodity === 'ore'), d = ores.find(o => o.tile === id);
+  if (!d) return 'No iron here.';
+  const mean = ores.reduce((n, o) => n + o.capacity, 0) / ores.length, k = d.capacity / mean, worth = k >= 2 ? 'a rich lode' : k >= 1.25 ? 'a good lode' : k >= .75 ? 'a fair lode' : 'a poor lode';
+  return `Iron: ${worth}, ${d.remaining.toLocaleString('en')} of ${d.capacity.toLocaleString('en')} ore left.`;
+}
+export function parcelFacts(world, id) {
+  const map = world.map, t = map.tiles[id]; if (!t) return null;
+  const defs = getBuildings(world), b = t.building, d = b ? defs[b.type] : null, role = d?.role, lines = [];
+  const add = (icon, text, tone = '') => lines.push({ icon, text, tone });
+  const houses = r => map.tiles.filter(o => functioning(o) && defs[o.building.type]?.role === 'housing' && Math.max(Math.abs(o.x - t.x), Math.abs(o.y - t.y)) <= r).length;
+  let lead;
+  if (b) {
+    lead = GUIDE[role] ?? d?.description ?? 'A work of the town.';
+    if (b.progress < 100) add('hourglass', `Under construction: ${b.progress}% done. A crew of six works on it each day while free hands allow.`);
+    else {
+      const reached = connectedRoads(map), road = hasRoadAccess(map, id, reached);
+      if (role !== 'road' && t.owner !== 'private') add('road', road ? 'Joined to the forum by street.' : 'No street to the forum: it cannot serve the town until one is built.', road ? 'ok' : 'bad');
+      if (t.owner !== 'private') add('coin', `Adds 3 coins to the town’s monthly upkeep. While upkeep is paid its condition rises 2% a month; unpaid, it falls 2%. Now ${b.condition}%.`, b.condition < 25 ? 'bad' : b.condition < 60 ? 'warn' : '');
+      if (world.settlement && SERVICE_RADIUS[role]) { const n = houses(SERVICE_RADIUS[role]); add('housing', `Serves ${plural(n, 'house')} within ${SERVICE_RADIUS[role]} parcels.`, n ? 'ok' : 'warn'); }
+      if (role === 'granary') add('grain', `Keeps ${world.grain.toLocaleString('en')} grain. About ${Math.floor(world.grain / 1000)} spoils each month, instead of ${Math.floor(world.grain / 100)} without it.`);
+      if (role === 'housing') {
+        const capacity = world.settlement ? HOUSE_LEVELS[b.level].capacity : 28;
+        add('people', `Room for ${capacity} residents. The town has ${world.population.toLocaleString('en')} people in ${world.housing.toLocaleString('en')} places.`, world.population > world.housing ? 'warn' : '');
+      }
+      if (d?.production) {
+        const p = d.production, inputs = Object.entries(p.inputs ?? {}), outputs = Object.entries(p.outputs ?? {});
+        add('tools', `Each month: ${inputs.length ? inputs.map(([k, q]) => `${q} ${k}`).join(' + ') : 'nothing'} → ${outputs.map(([k, q]) => `${q} ${k}`).join(' + ')}, with ${plural(p.labor ?? 0, 'worker')}.`);
+        const short = inputs.filter(([k, q]) => publicStock(world, k) < q);
+        add('resources', short.length ? `Short of ${short.map(([k, q]) => `${k} (${publicStock(world, k)} of ${q})`).join(', ')}.` : `Inputs in store: ${inputs.map(([k]) => `${publicStock(world, k)} ${k}`).join(', ') || 'none needed'}.`, short.length ? 'bad' : 'ok');
+      }
+      if (['quarry', 'mine', 'forester'].includes(role) && world.logistics) {
+        const k = { quarry: 'stone', mine: 'ore', forester: 'timber' }[role];
+        const left = world.logistics.deposits.filter(a => a.commodity === k && (a.tile === id || (k === 'timber' && Math.abs(map.tiles[a.tile].x - t.x) + Math.abs(map.tiles[a.tile].y - t.y) === 1))).reduce((n, a) => n + a.remaining, 0);
+        add('resources', `${left.toLocaleString('en')} ${k} left within reach. Crew: ${world.logistics.workers[id] ?? 8}; tools in store: ${world.tools}.`, left ? '' : 'bad');
+        if (k === 'ore') add('mine', lodeOf(world, id));
+      }
+      if (role === 'forum') {
+        const works = map.tiles.filter(o => o.building && o.owner !== 'private' && o.building.progress === 100 && !['road', 'forum', 'annex'].includes(defs[o.building.type]?.role));
+        const cut = works.filter(o => !hasRoadAccess(map, o.id, reached)).length;
+        add('road', `${works.length - cut} of ${plural(works.length, 'public work')} reach the forum by street.`, cut ? 'warn' : 'ok');
+      }
+      if (role === 'pasture') add('pasture', `${(world.herds ?? []).map(h => `${h.count} ${h.species}`).join(' and ')} graze the town’s land.`);
+      if (role === 'landing') add('landing', 'Moored boats show it is working; click one to see what it carries.');
+      if (['tower', 'barracks'].includes(role) && world.settlement?.world) add('fort', `Adds ${role === 'tower' ? 15 : 10} to the town’s defence against raiders.`);
+    }
+  } else {
+    lead = t.road ? GUIDE.road : t.terrain === 'water' ? (seaParcels(map).has(t.id) ? 'Sea water: boats and ships only.' : 'River water: boats only.') : TERRAIN[t.terrain] ?? 'Open ground.';
+    if (t.owner === 'public' && t.terrain !== 'water' && !t.road) add('ownership', 'Public land: you may build a public work here.', 'ok');
+    if (t.terrain === 'hill' && world.logistics) add('mine', lodeOf(world, id), /rich|good/.test(lodeOf(world, id)) ? 'ok' : '');
+    else if (t.owner === 'private') add('coin', t.terrain === 'field' ? 'Part of a private estate; not for sale.' : 'A private parcel: buy it for 120 coins to build on it, or leave it for owners to add houses.');
+    else if (t.owner === 'sacred') add('temple', 'Sacred ground: it cannot be taken for building.');
+    if (t.terrain !== 'water') add('farm', `Soil fertility ${t.fertility}%.`);
+    const road = map.tiles.reduce((m, o) => (o.road ? Math.min(m, Math.abs(o.x - t.x) + Math.abs(o.y - t.y)) : m), 99);
+    if (!t.road && t.terrain !== 'water') add('road', road <= 1 ? 'Beside a street.' : road < 99 ? `${road} parcels from the nearest street.` : 'No street anywhere near.', road <= 1 ? 'ok' : road <= 3 ? '' : 'warn');
+  }
+  if (world.settlement && t.terrain !== 'water' && b?.type !== 'annex') {
+    const near = (r, roles) => map.tiles.some(o => functioning(o) && roles.includes(defs[o.building.type]?.role) && Math.max(Math.abs(o.x - t.x), Math.abs(o.y - t.y)) <= (defs[o.building.type].reach ?? r));
+    const reach = [['Water', near(RADIUS.water, ['well', 'cistern'])], ['Market', near(RADIUS.market, ['market', 'macellum'])], ['Sanctuary', near(RADIUS.temple, ['temple']) || near(RADIUS.shrine, ['shrine'])]];
+    add('check', `In reach: ${reach.map(([k, ok]) => `${k} ${ok ? '✓' : '✗'}`).join(' · ')}.`, reach.every(([, ok]) => ok) ? 'ok' : '');
+  }
+  return { lead, lines };
+}

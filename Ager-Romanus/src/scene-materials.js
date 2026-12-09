@@ -1,0 +1,164 @@
+import * as THREE from 'three';
+import {noise} from './scene-model.js';
+import {PALETTE,weathered} from './art-palette.js';
+/** Materials that weather with a building's age: `name~stage` variants for stages 0, 2, 3 and 4. */
+export const AGEING=Object.freeze({plaster:'plaster',ochre:'plaster',stone:'stone',roof:'roof',roofDark:'roof',timber:'wood',wood:'wood',door:'wood'});
+export const agedMaterial=(name,stage)=>stage===1||!Object.hasOwn(AGEING,name)?name:`${name}~${stage}`;
+
+// All textures are original, deterministic, seamless procedural canvases.
+// Dense, hand-tuned surface detail: imbrex/tegula roofing, weathered stucco,
+// ashlar coursing, planked timber, woven linen. Seamless by wrapping every
+// mark that crosses an edge.
+const SPECKLES=new Map();
+function speckle(S,wood){
+ const key=S*2+wood;let canvas=SPECKLES.get(key);if(canvas)return canvas;
+ canvas=document.createElement('canvas');canvas.width=canvas.height=S;const c=canvas.getContext('2d'),k=S/256;
+ for(let i=0;i<22000*k*k;i++){
+  const x=noise(i,11)*S,y=noise(i,12)*S,a=.02+noise(i,13)*.11;
+  c.fillStyle=i%3?`rgba(255,244,205,${a})`:`rgba(40,34,22,${a})`;
+  c.fillRect(x,y,wood?1:(.8+noise(i,14)*2.2)*k,wood?7*k:(.8+noise(i,15)*2.2)*k);
+ }
+ SPECKLES.set(key,canvas);return canvas;
+}
+function texture(kind,size=512){
+ const S=size,canvas=document.createElement('canvas');canvas.width=canvas.height=S;const c=canvas.getContext('2d'),k=S/256;
+ const base={grass:'#8d995e',earth:'#b6a27a',stone:'#bcae8f',plaster:'#e6d7b4',roof:'#b06b54',wood:'#8a6946',wheat:'#c9ad62',water:'#3a817e',linen:'#d8cba7'};
+ c.fillStyle=base[kind]||base.earth;c.fillRect(0,0,S,S);
+ const wrap=(fn)=>{for(const dx of [-S,0,S])for(const dy of [-S,0,S]){c.save();c.translate(dx,dy);fn();c.restore();}};
+ const blot=(x,y,r,color)=>wrap(()=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);});
+ // soft large-scale tonal variation first
+ for(let i=0;i<(kind==='plaster'?26:14);i++)blot(noise(i,41)*S,noise(i,42)*S,(30+noise(i,43)*70)*k,i%2?'rgba(255,246,214,.16)':'rgba(70,52,30,.12)');
+ // fine speckle: kind-independent apart from wood grain, so drawn once per size and composited
+ // (source-over is associative, so one layer equals the 22 000·k² individual marks)
+ c.drawImage(speckle(S,kind==='wood'),0,0);
+ if(kind==='roof'){
+  // tegulae courses with rounded imbrices; each tile slightly different fired colour
+  const rows=8,cols=16,h=S/rows,w=S/cols;
+  for(let r=0;r<rows;r++)for(let q=0;q<cols;q++){
+   const n=noise(r*31+q,7),x=q*w,y=r*h,hue=n<.33?'rgba(150,74,52,.3)':n<.66?'rgba(192,116,88,.28)':'rgba(124,64,48,.26)';
+   c.fillStyle=hue;c.fillRect(x,y,w,h);
+   const g=c.createLinearGradient(x,0,x+w,0);g.addColorStop(0,'rgba(60,26,16,.32)');g.addColorStop(.35,'rgba(255,200,160,.3)');g.addColorStop(.6,'rgba(230,150,110,.12)');g.addColorStop(1,'rgba(50,22,14,.36)');
+   c.fillStyle=g;c.fillRect(x+w*.18,y,w*.64,h);
+   c.fillStyle='rgba(50,20,12,.42)';c.fillRect(x,y+h-2*k,w,2*k);
+   if(noise(r,q+90)>.86){c.fillStyle='rgba(150,150,96,.28)';c.beginPath();c.arc(x+w*.5,y+h*(.3+noise(q,r)*.4),(2+noise(q,r+3)*3)*k,0,7);c.fill();}
+  }
+ }else if(kind==='stone'){
+  const rows=8,h=S/rows;
+  for(let r=0;r<rows;r++){let x=r%2?-S/12:0;while(x<S){const w=(S/6)*(.7+noise(r,Math.round(x))*.7),t=noise(r*13,Math.round(x)+5);
+   c.fillStyle=t<.5?`rgba(255,248,226,${.05+t*.18})`:`rgba(60,50,36,${(t-.5)*.24})`;c.fillRect(x+1.5*k,r*h+1.5*k,w-3*k,h-3*k);
+   c.fillStyle='rgba(255,250,232,.18)';c.fillRect(x+1.5*k,r*h+1.5*k,w-3*k,1.3*k);
+   c.fillStyle='rgba(58,48,34,.42)';c.fillRect(x,r*h,1.6*k,h);x+=w;}
+   c.fillStyle='rgba(58,48,34,.45)';c.fillRect(0,r*h,S,1.8*k);}
+ }else if(kind==='wood'){
+  const planks=8,w=S/planks;
+  for(let q=0;q<planks;q++){const t=noise(q,61);c.fillStyle=t<.5?`rgba(255,222,170,${t*.2})`:`rgba(40,24,12,${(t-.5)*.3})`;c.fillRect(q*w,0,w,S);
+   c.strokeStyle='rgba(50,30,15,.25)';c.lineWidth=.8*k;for(let l=0;l<5;l++){c.beginPath();for(let y=0;y<=S;y+=8*k)c.lineTo(q*w+w*(.15+l*.17)+Math.sin(y/(18*k)+l+q)*2*k,y);c.stroke();}
+   if(noise(q,62)>.5){const ky=noise(q,63)*S;c.fillStyle='rgba(50,28,12,.5)';c.beginPath();c.ellipse(q*w+w*.5,ky,3*k,5*k,0,0,7);c.fill();}
+   c.fillStyle='rgba(30,18,8,.55)';c.fillRect(q*w,0,1.8*k,S);c.fillStyle='rgba(230,196,140,.2)';c.fillRect(q*w+2*k,0,1*k,S);}
+ }else if(kind==='wheat'){
+  for(let x=0;x<S;x+=12*k){c.fillStyle='rgba(81,65,34,.28)';c.fillRect(x,0,3*k,S);c.fillStyle='rgba(255,226,140,.32)';c.fillRect(x+5*k,0,3*k,S);}
+  for(let i=0;i<3000*k;i++){const x=noise(i,81)*S,y=noise(i,82)*S;c.fillStyle=i%2?'rgba(255,233,160,.4)':'rgba(120,92,40,.3)';c.fillRect(x,y,1*k,3*k);}
+ }else if(kind==='grass'){
+  for(let i=0;i<2600*k;i++){const x=noise(i,22)*S,y=noise(i,23)*S;c.strokeStyle=i%3?'#a2a96e':i%2?'#768a50':'#c0b77a';c.lineWidth=.8*k;c.beginPath();c.moveTo(x,y);c.lineTo(x+(noise(i,25)-.5)*4*k,y-(3+noise(i,24)*5)*k);c.stroke();}
+ }else if(kind==='plaster'){
+  for(let i=0;i<40;i++){const x=noise(i,51)*S,y=noise(i,52)*S;c.strokeStyle='rgba(90,70,45,.12)';c.lineWidth=.7*k;c.beginPath();c.moveTo(x,y);for(let j=0;j<4;j++)c.lineTo(x+(noise(i,j+53)-.5)*30*k,y+(noise(i,j+57)-.3)*30*k);c.stroke();}
+ }else if(kind==='linen'){
+  for(let y=0;y<S;y+=3*k){c.fillStyle='rgba(90,70,40,.1)';c.fillRect(0,y,S,1*k);}for(let x=0;x<S;x+=3*k){c.fillStyle='rgba(255,250,230,.1)';c.fillRect(x,0,1*k,S);}
+ }else if(kind==='earth'){
+  for(let i=0;i<900*k;i++){const x=noise(i,71)*S,y=noise(i,72)*S,r=(1+noise(i,73)*2.6)*k;c.fillStyle=i%2?'rgba(240,226,196,.35)':'rgba(80,64,42,.3)';c.beginPath();c.ellipse(x,y,r,r*.7,noise(i,74)*3,0,7);c.fill();}
+ }else if(kind==='water'){
+  for(let i=0;i<240;i++){const x=noise(i,91)*S,y=noise(i,92)*S;c.strokeStyle='rgba(220,250,245,.16)';c.lineWidth=1*k;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+8*k,y-3*k,x+16*k,y);c.stroke();}
+ }
+ const t=new THREE.CanvasTexture(canvas);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;
+}
+export function createMaterials(quality){
+ const maps={},materials={},time={value:0};
+ const economyVertex=`uniform float presentationTime; uniform float effect; varying vec2 vUV; varying float vLight;
+ void main(){vec3 p=position;vUV=uv;float e=effect;
+  if(e>1.5)p.y+=sin(p.x*8.+presentationTime*.9)*.009+cos(p.z*9.-presentationTime*.6)*.009;
+  else if(e>.5)p.x+=sin(presentationTime*1.2+p.y*3.)*.018*max(p.y,0.);
+  vec3 n=normal;vec4 point=vec4(p,1.);
+  #ifdef USE_INSTANCING
+   mat3 im=mat3(instanceMatrix);n/=vec3(dot(im[0],im[0]),dot(im[1],im[1]),dot(im[2],im[2]));n=im*n;point=instanceMatrix*point;
+  #endif
+  n=normalize(mat3(modelMatrix)*n);vLight=.7+.65*max(0.,dot(n,normalize(vec3(-.4,1.25,-.6))));
+  vec4 mv=modelViewMatrix*point;gl_Position=projectionMatrix*mv;
+ }`;
+ const economyFragment=`uniform sampler2D surfaceMap;uniform vec3 tint;uniform float opacity;varying vec2 vUV;varying float vLight;
+ void main(){vec2 uv=vUV;vec3 color=tint;
+  vec4 texel=texture2D(surfaceMap,uv);vec3 c=texel.rgb*color*vLight;
+  gl_FragColor=vec4(c,opacity*texel.a);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+ }`;
+ const make=(name,color,kind,extra={})=>{
+  const map=kind?(maps[kind]??=texture(kind,quality==='economy'?256:512)):null;
+  if(quality==='economy'){
+   if(map){map.anisotropy=1;map.minFilter=THREE.LinearFilter;map.generateMipmaps=false;}
+   if(!maps.white){maps.white=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1);maps.white.needsUpdate=true;}
+   return materials[name]=new THREE.ShaderMaterial({uniforms:{surfaceMap:{value:map||maps.white},tint:{value:new THREE.Color(color)},opacity:{value:extra.opacity??1},presentationTime:time,effect:{value:name==='water'?2:['leaf','leafLight','cypress','crop','reed','olive','shrub'].includes(name)?1:0}},vertexShader:economyVertex,fragmentShader:economyFragment,transparent:!!extra.transparent});
+  }
+  return materials[name]=new THREE.MeshStandardMaterial({color,map,bumpMap:map,bumpScale:kind==='roof'?.028:kind==='stone'?.022:.012,roughness:.91,metalness:0,...extra});
+ };
+ make('grass','#d0d5a1','grass');make('earth','#ddc8a1','earth');make('wheat','#e6d18f','wheat');make('rock','#d4c7a6','stone');make('bank','#d0bc8e','earth');make('marsh','#8e9b62','grass');make('sand','#e4d4a6','earth');
+ for(const [name,kind]of Object.entries(AGEING)){make(name,PALETTE[name],kind);for(const stage of [0,2,3,4])make(agedMaterial(name,stage),weathered(PALETTE[name],stage,kind==='roof'),kind);}
+ make('ivy','#4f6b34');make('dark','#343b30');
+ make('leaf','#5b7638');make('leafLight','#86a05a');make('cypress','#2f4d34');make('olive','#8e9d72');make('shrub','#55703a');make('flowerR','#c8553f');make('flowerY','#e3c457');make('flowerW','#efe9d8');make('trunk','#756047','wood');make('crop','#dbc47c');make('reed','#7f8c4b');
+ make('linen','#f4e7c4','linen');make('red','#a9553c','linen');make('sage','#6c8b7b','linen');make('skin','#bb9069');make('hair','#2b2018');make('hairBrown','#5d3d24');make('hairGrey','#9b958a');make('toga','#f3eee0','linen');make('tunicBlue','#557693','linen');make('leather','#5c3b22');make('bronze','#b08544',null,{roughness:.45,metalness:.55});make('marble','#efe9dc','plaster');make('gold','#d9b25a',null,{roughness:.35,metalness:.7});make('wool','#eee3c9');make('cattle','#81593b');make('pot','#bd7953');make('iron','#53605a',null,{roughness:.7});
+ const water=make('water','#5faeb0','water',{roughness:.18,metalness:.3,transparent:true,opacity:.93});
+ const sea=make('sea','#3f879c','water',{roughness:.18,metalness:.3,transparent:true,opacity:.95});
+ if(quality!=='economy')water.onBeforeCompile=shader=>{
+  shader.uniforms.presentationTime=time;
+  shader.vertexShader='uniform float presentationTime; varying vec3 vWaterWorld;\n'+shader.vertexShader;
+  shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvWaterWorld = position; transformed.y += sin(position.x*8.0+presentationTime*.9)*.009 + cos(position.z*9.0-presentationTime*.6)*.009;');
+  shader.fragmentShader='uniform float presentationTime; varying vec3 vWaterWorld;\n'+shader.fragmentShader;
+  shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat ripple=sin(vWaterWorld.x*35.0+vWaterWorld.z*22.0+presentationTime*1.5)*sin(vWaterWorld.z*42.0-presentationTime);diffuseColor.rgb += vec3(.065,.11,.10)*smoothstep(.55,1.,ripple);');
+ };
+ if(quality!=='economy')sea.onBeforeCompile=water.onBeforeCompile;
+ // Wind is a shader-only presentation effect; no per-tree matrix writes.
+ if(quality!=='economy')for(const key of ['leaf','leafLight','cypress','crop','reed','olive','shrub']){
+  const m=materials[key];m.onBeforeCompile=s=>{s.uniforms.presentationTime=time;s.vertexShader='uniform float presentationTime;\n'+s.vertexShader;s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed.x += sin(presentationTime*1.2+position.y*3.0)*.018*max(position.y,0.0);');};
+ }
+
+ materials.smoke=new THREE.MeshBasicMaterial({color:'#d6cbb6',transparent:true,opacity:.16,depthWrite:false});
+ materials.flame=new THREE.MeshBasicMaterial({color:'#ff9a2e',transparent:true,opacity:.85,depthWrite:false});materials.ember=new THREE.MeshBasicMaterial({color:'#ffd36b',transparent:true,opacity:.9,depthWrite:false});materials.soot=new THREE.MeshBasicMaterial({color:'#4a423c',transparent:true,opacity:.2,depthWrite:false});
+ materials.ghost=new THREE.MeshBasicMaterial({color:'#b8e4b8',transparent:true,opacity:.28,depthWrite:false});
+
+ return {materials,time,dispose(){for(const m of Object.values(materials))m.dispose();for(const t of Object.values(maps))t.dispose();}};
+}
+// 'high' adds facets for rounder figures, trees and columns; instancing keeps the cost low.
+/** A tunic as a lathe with folds at the hem. */
+function drapedTunic(detailed){
+ const profile=[[.97,-.5],[1,-.45],[.73,-.09],[.64,.05],[.72,.25],[.81,.39],[.64,.47],[.34,.50]];
+ const mesh=new THREE.LatheGeometry(profile.map(([r,y])=>new THREE.Vector2(r,y)),detailed?24:6),pos=mesh.attributes.position;
+ for(let i=0;i<pos.count;i++){const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),fold=1+.055*Math.cos(8*Math.atan2(x,z))*Math.max(0,.5-y);pos.setXYZ(i,x*fold,y,z*fold);}
+ mesh.computeVertexNormals();return mesh;
+}
+
+export function createGeometries(detail='economy'){
+ const hi=detail==='high';
+ const sphere=new THREE.IcosahedronGeometry(1,hi?2:0),cone=new THREE.ConeGeometry(1,1,hi?14:5,1,true),cylinder=new THREE.CylinderGeometry(1,1,1,hi?16:4,1,true);
+ const ring=new THREE.TorusGeometry(.25,.055,4,hi?10:8);ring.rotateX(Math.PI/2);
+ const pot=new THREE.LatheGeometry([new THREE.Vector2(.02,0),new THREE.Vector2(.07,.035),new THREE.Vector2(.09,.12),new THREE.Vector2(.065,.18),new THREE.Vector2(.035,.2),new THREE.Vector2(.035,.24)],hi?16:4);
+ // Triangular prism with its ridge along x: pediments and gables.
+ const prism=new THREE.CylinderGeometry(1,1,1,3,1,false);prism.rotateZ(Math.PI/2);prism.rotateX(-Math.PI/2);prism.translate(0,.5,0);prism.scale(1,1/1.5,1/1.7320508);prism.computeVertexNormals();
+ const column=new THREE.CylinderGeometry(1,1,1,hi?14:8,1,false);
+ // Twelve-triangle scatter/crown mesh; keep the same axial envelope as the
+ // economy icosahedron so LOD does not shrink trees or ground cover.
+ const foliage=new THREE.SphereGeometry(1,6,2);foliage.scale(.8506508,.8506508,.9822469);
+ // A limb: unit height and radius like `cylinder`, tapering to rounded ends (a plain tube on the economy budget).
+ const capsule=hi?new THREE.CapsuleGeometry(1,2,3,8):cylinder;if(hi){capsule.scale(1,.25,1);capsule.computeVertexNormals();}
+ return {box:new THREE.BoxGeometry(1,1,1),sphere,foliage,cone,cylinder,capsule,ring,pot,prism,column,tunic:drapedTunic(hi)};
+}
+export class Batches{
+ constructor(geometries,materials){this.geometries=geometries;this.materials=materials;this.entries=new Map();this.dummy=new THREE.Object3D();}
+ add(shape,material,x,y,z,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0,color=null){
+  const key=`${shape}/${material}`;if(!this.entries.has(key))this.entries.set(key,[]);
+  this.dummy.position.set(x,y,z);this.dummy.scale.set(sx,sy,sz);this.dummy.rotation.set(rx,ry,rz);this.dummy.updateMatrix();
+  this.entries.get(key).push({matrix:this.dummy.matrix.clone(),color});
+ }
+ build(parent){
+
+  const meshes=[];for(const [key,list]of this.entries){const [shape,material]=key.split('/');const mesh=new THREE.InstancedMesh(this.geometries[shape],this.materials[material],list.length);mesh.name=key;list.forEach((e,i)=>{mesh.setMatrixAt(i,e.matrix);if(e.color)mesh.setColorAt(i,new THREE.Color(e.color));});mesh.castShadow=!['grass','wheat','reed','crop','smoke'].includes(material);mesh.receiveShadow=true;mesh.computeBoundingSphere();parent.add(mesh);meshes.push(mesh);}return meshes;
+ }
+}

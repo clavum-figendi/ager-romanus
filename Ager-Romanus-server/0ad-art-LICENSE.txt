@@ -1,0 +1,69 @@
+0 A.D. architectural and terrain art — Ager Romanus 1.3
+======================================================
+Original author: Wildfire Games and contributors
+https://wildfiregames.com/ • https://play0ad.com/
+Original repository: https://gitea.wildfiregames.com/0ad/0ad
+Pinned commit: 14b258b1026030c3c44e49e092a2771f3bff5245
+
+License: Creative Commons Attribution-ShareAlike 3.0 Unported
+https://creativecommons.org/licenses/by-sa/3.0/
+https://creativecommons.org/licenses/by-sa/3.0/legalcode
+
+The original meshes, texture artwork and adapted/converted art data under
+assets/0ad/ remain CC BY-SA 3.0, NOT MIT. Please retain this attribution and
+license link when redistributing the art or adaptations. Converted geometry,
+colour/AO/terrain bitmaps, embedded data containers and derived imported-building
+thumbnail images are distributed under the same CC BY-SA 3.0 terms. Independent
+JavaScript/Python conversion and rendering implementation is MIT; no 0 A.D.
+C++, GPL GUI code, or upstream shader implementation is included in it.
+
+Scope: roman_house_a/b/c/d, rome_fc (farmstead), rome_workshop,
+rome_storehouse; shared rome_struct_2 atlas plus per-shell AO; Mediterranean
+dirt, farmland, broken-road and dry-grass textures. The shrubs terrain image,
+normal and specular originals are retained for editable-source/comparison
+provenance only, and are not sampled by the renderer. XML actor/material/terrain
+files are retained as source evidence, not used as runtime executable code.
+The root LICENSE.md is retained as license-scope evidence, not an assertion
+that the selected art is GPL. Its longest-path rules override the general
+binaries/data GPL rule with CC BY-SA 3.0 for art. Original art/LICENSE.txt is
+retained verbatim inside assets/0ad/originals/binaries/data/mods/public/art/.
+
+Changes by Ager Romanus contributors:
+- Static COLLADA geometry flattened with MIT Three.js ColladaLoader offline;
+  Z-up converted to Y-up, all world matrices/unit conversions baked, horizontally
+  centred and uniformly fitted to a maximum .88 game parcel footprint.
+- Preserve the authored actor Y=0 ground plane, including subterranean plinths;
+  do not raise model bounding-box minima to ground and expose blank foundations.
+- Preserve independent atlas UV0 and baked AO UV1. Apply baked ambient/contact
+  shading with AO. Opaque shell material: atlas alpha is a player-colour mask,
+  not transparency. Bake a fixed muted ochre player tint; omit faction flags.
+- Fixed nonmetallic roughness: upstream specular is NOT used as a roughness map.
+  Normal/parallax maps are not used, so no unvalidated normal handedness change.
+- Default (lean) single-file builds re-encode embedded PNG textures and
+  thumbnails to WebP quality 90 (ffmpeg libwebp, lossless alpha); the embedded
+  `ager-media-manifest` records each source SHA-256 and the transcoding.
+  `--full-media` builds and the source package keep the PNG bytes.
+- Downsample terrain to maximum 512px; decode DDS into PNG; shade/desaturate in
+  independent renderer code; feather field/grass boundaries and soil/road/contact
+  decals. External plants/wood, flags, destruction particles and monument assets
+  are deliberately omitted from this bounded civilian-shell adaptation.
+- Render offline construction thumbnails from the same adapted geometry and
+  materials used in the playable scene.
+
+All seven DAE author metadata fields read "Blender User" and identify Blender
+as the authoring tool. These original metadata are retained in editable DAEs;
+no more specific individual authorship is asserted. Mandatory upstream project
+attribution is Wildfire Games. Exact upstream paths, URLs, original SHA-256s,
+converted SHA-256s and dependency decisions are in assets/0ad/source-manifest.json,
+conversion.json, preview-conversion.json and dependencies.json.
+
+Upstream art license notice: Some textures derive from CGTextures materials.
+Wildfire Games' LICENSE.txt states that special permission grants distribution
+of those altered derivatives as CC BY-SA. That does not grant rights to the
+unmodified original CGTextures stock. No such stock originals are included.
+
+Historical boundary: these are adapted domestic/agricultural/utilitarian game
+shells, not archaeological certification of a specific building in 240 BCE
+Ostia. No Imperial Pantheon, triumphal arch, amphitheatre or faction banners
+were imported. Existing original Ager Romanus civic/nature/fallback artwork is
+separate; the overall application code retains its existing MIT license.

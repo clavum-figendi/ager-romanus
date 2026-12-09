@@ -1,0 +1,168 @@
+// Painted city art: Tuscan temple, painted tree atlas, Tiber water, furnished yards,
+// fired-clay roofs and a ground map of building shade and trampled earth. Streets are period-correct: compacted gravel
+// (glarea) until the censors of 174 BCE contracted the first silex paving (Livy 41.27).
+import * as THREE from 'three';
+import {TREE} from './city-sprites.js';
+import {AGEING,agedMaterial} from './scene-materials.js';
+import {weathered} from './art-palette.js';
+
+
+const daylitVertex=`varying vec2 surfaceUV;varying float daylight;
+void main(){surfaceUV=uv;vec4 p=vec4(position,1.);vec3 n=normal;
+#ifdef USE_INSTANCING
+ mat3 im=mat3(instanceMatrix);n=im*(n/max(vec3(.00001),vec3(dot(im[0],im[0]),dot(im[1],im[1]),dot(im[2],im[2]))));p=instanceMatrix*p;
+#endif
+daylight=.74+.39*max(0.,dot(normalize(mat3(modelMatrix)*n),normalize(vec3(-.4,1.25,-.6))));gl_Position=projectionMatrix*modelViewMatrix*p;}`;
+const surfaceMaterial=(budget,map,tint='#ffffff')=>budget==='economy'
+ ?new THREE.ShaderMaterial({uniforms:{surface:{value:map},tint:{value:new THREE.Color(tint)}},vertexShader:daylitVertex,fragmentShader:`varying vec2 surfaceUV;varying float daylight;uniform sampler2D surface;uniform vec3 tint;
+void main(){gl_FragColor=vec4(texture2D(surface,surfaceUV).rgb*tint*daylight,1.);
+#include <colorspace_fragment>
+}`})
+ :new THREE.MeshStandardMaterial({map,roughness:.88,color:tint});
+
+/** Adds the painted materials and geometries to an art resource set. `load(key,colorSpace,repeat)` returns a texture. */
+export function createCityArt(materials,geometries,load,budget,season){
+ const time={value:0},srgb=THREE.SRGBColorSpace;
+ materials['painted-palmettes']=surfaceMaterial(budget,load('painted-palmettes',srgb,true));
+ // Fired-clay tegulae and imbrices on every roof, weathering with the building.
+ const imbrex=load('imbrex-roof',srgb,true);
+ for(const [name,kind]of Object.entries(AGEING))if(kind==='roof')for(const stage of [0,1,2,3,4])
+  // The painted tiles already carry weather: age them at half strength.
+  materials[agedMaterial(name,stage)]=surfaceMaterial(budget,imbrex,new THREE.Color(name==='roofDark'?'#e6dcd4':'#ffffff').lerp(new THREE.Color(weathered('#ffffff',stage,true)),.5));
+ const glarea=load('glarea',srgb,true);
+ materials['forum-court']=surfaceMaterial(budget,glarea,'#f2ece0');
+ const shaft=[[.051,0],[.052,.026],[.040,.038],[.045,.054],[.035,.070],[.033,.17],[.028,.64],[.031,.67],[.039,.684],[.045,.705],[.046,.72]];
+ geometries.tuscanColumn=new THREE.LatheGeometry(shaft.map(([r,y])=>new THREE.Vector2(r,y)),budget==='economy'?6:22);
+ const front=[[-.5,0,.5],[.5,0,.5],[0,1,.5]],back=front.map(([x,y])=>[x,y,-.5]),triangles=[...front,back[2],back[1],back[0]];
+ for(let k=0;k<3;k++){const j=(k+1)%3;triangles.push(front[k],back[k],back[j],front[k],back[j],front[j]);}
+ const pediment=new THREE.BufferGeometry();
+ pediment.setAttribute('position',new THREE.Float32BufferAttribute(triangles.flat(),3));
+ pediment.setAttribute('uv',new THREE.Float32BufferAttribute(triangles.flatMap(([x,y])=>[x+.5,y]),2));
+ pediment.computeVertexNormals();geometries.pediment=pediment;
+ // Billboard trees are batched; their feet stay on the terrain as the camera turns.
+ materials.paintedTrees=new THREE.ShaderMaterial({uniforms:{grove:{value:load('grove',srgb)},time,season},side:THREE.DoubleSide,
+  vertexShader:`attribute vec2 offset;attribute vec2 variation;varying vec2 treeUV;varying float shade;uniform float time;
+void main(){vec4 p=modelViewMatrix*vec4(position,1.);float sway=sin(time*1.1+variation.x*17.)*.009*offset.y*offset.y;
+p.xy+=vec2(offset.x*variation.y+sway,offset.y);treeUV=uv;shade=.89+.17*variation.x;gl_Position=projectionMatrix*p;}`,
+  fragmentShader:`uniform sampler2D grove;uniform float season;varying vec2 treeUV;varying float shade;
+void main(){vec4 leaf=texture2D(grove,treeUV);if(leaf.a<.38)discard;
+vec3 seasonal=season>2.5?vec3(.91,.95,.97):season>1.5?vec3(1.06,.98,.89):vec3(1.);gl_FragColor=vec4(leaf.rgb*shade*seasonal,1.);
+#include <colorspace_fragment>
+}`});
+ materials.treeShade=new THREE.ShaderMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,side:THREE.DoubleSide,
+  vertexShader:'varying vec2 st;void main(){st=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`varying vec2 st;void main(){vec2 p=st*2.-1.;gl_FragColor=vec4(.071,.082,.032,.24*(1.-smoothstep(.05,1.,dot(p,p))));
+#include <colorspace_fragment>
+}`});
+ // River and sea: depth from the shore grid deepens the colour; glints and foam lines drift.
+ for(const sea of [false,true])materials[sea?'sea':'water']=new THREE.ShaderMaterial({uniforms:{time,sea:{value:sea?1:0}},
+  vertexShader:'attribute float shore;varying float depth;varying vec2 location;void main(){depth=shore;location=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`varying float depth;varying vec2 location;uniform float time;uniform float sea;
+float hash(vec2 v){return fract(sin(dot(v,vec2(41.7,289.1)))*23421.37);}
+float flowNoise(vec2 p){vec2 c=floor(p),v=fract(p);v=v*v*(3.-2.*v);return mix(mix(hash(c),hash(c+vec2(1.,0.)),v.x),mix(hash(c+vec2(0.,1.)),hash(c+1.),v.x),v.y);}
+void main(){vec2 p=location;float t=time*.36;
+float pool=sin(dot(p,vec2(1.24,.78))+sin(p.y*.72-t*.1))*.5+sin(dot(p,vec2(-.63,1.16)))*.5;
+vec2 flow=p+.36*vec2(flowNoise(p*2.1),flowNoise(p*1.5+.37))+vec2(sin(p.y*1.9+p.x*.74+t*.25),cos(p.x*1.24-p.y*.83-t*.2))*.17;
+float swell=sin(flow.y*4.3+flow.x*2.+t)*.16+sin(flow.x*6.-flow.y*3.-t*.7)*.11;
+float wave=sin(dot(flow,vec2(14.,32.))+swell*6.+t*2.1),seam=sin(dot(flow,vec2(-34.,19.))+pool*2.-t*1.5);
+float farWater=smoothstep(0.,2.8,depth+.22*pool);
+vec3 shallow=vec3(.093,.205,.162),deep=mix(vec3(.043,.139,.134),vec3(.034,.115,.136),sea);
+vec3 color=mix(shallow,deep,farWater)*(1.+.14*pool)+.004*wave;
+color+=smoothstep(.72,.97,wave)*smoothstep(.54,.96,seam)*vec3(.070,.085,.075)/(1.+length(fwidth(p))*16.);
+float edge=(1.-smoothstep(.02,.22,abs(depth-.14-.085*pool)))*smoothstep(.38,.79,flowNoise(p*4.2+t*.15));
+gl_FragColor=vec4(mix(color,vec3(.43,.49,.36),edge*(.075+.045*wave)),1.);
+#include <colorspace_fragment>
+}`});
+ function batchTrees(group,trees,ground){
+  if(!trees.length)return;
+  const points=[],offsets=[],uvs=[],variation=[],shadows=[],shadowUV=[],corners=[[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]];
+  for(const {x,z,height,species,seed}of trees){
+   const y=ground(x,z),size=height*(species===TREE.cypress?.25:.49);
+   for(const [u,v]of corners){
+    points.push(x,y+.008,z);offsets.push((u-.5)*height,v*height);variation.push(seed,seed>.5?-1:1);
+    uvs.push(((species%2)+u)/2,1-(Math.floor(species/2)+1-v)/2);
+    const sx=x+(u-.5)*size*2+.18*height,sz=z+(v-.5)*size*1.35+.14*height;shadows.push(sx,ground(sx,sz)+.016,sz);shadowUV.push(u,v);
+   }
+  }
+  const tree=new THREE.BufferGeometry();
+  for(const [name,values,size]of [['position',points,3],['offset',offsets,2],['variation',variation,2],['uv',uvs,2]])tree.setAttribute(name,new THREE.Float32BufferAttribute(values,size));
+  const mesh=new THREE.Mesh(tree,materials.paintedTrees);mesh.name='painted grove';mesh.frustumCulled=false;group.add(mesh);
+  const shadow=new THREE.BufferGeometry();shadow.setAttribute('position',new THREE.Float32BufferAttribute(shadows,3));shadow.setAttribute('uv',new THREE.Float32BufferAttribute(shadowUV,2));
+  const shade=new THREE.Mesh(shadow,materials.treeShade);shade.name='grove shade';shade.renderOrder=1;group.add(shade);
+ }
+ return {batchTrees,time};
+}
+
+/** Distance from shore, interpolated at parcel corners, for the water shader. */
+export function coastGrid(map){
+ const {width,height,tiles}=map,distance=new Uint8Array(width*height).fill(8);
+ for(let i=0;i<tiles.length;i++){if(tiles[i].terrain!=='water'){distance[i]=0;continue;}if(i%width)distance[i]=Math.min(distance[i],distance[i-1]+1);if(i>=width)distance[i]=Math.min(distance[i],distance[i-width]+1);}
+ for(let i=tiles.length-1;i>=0;i--){if(i%width<width-1)distance[i]=Math.min(distance[i],distance[i+1]+1);if(i+width<tiles.length)distance[i]=Math.min(distance[i],distance[i+width]+1);}
+ const cell=(a,b)=>distance[Math.max(0,Math.min(height-1,b))*width+Math.max(0,Math.min(width-1,a))];
+ return (x,z)=>(cell(x,z)+cell(x-1,z)+cell(x,z-1)+cell(x-1,z-1))/4-.45;
+}
+
+/** An Etrusco-Italic (Tuscan) temple: high podium, deep porch, stuccoed columns, painted terracotta
+ * frieze and antefixes under a tiled roof (Vitruvius 4.7). `put` is the batch's add, weathered by the caller. */
+export function addTuscanTemple(put,x,ground,z,detailed=true){
+ const at=(shape,material,dx,y,dz,w,h,d,rx=0,ry=0,rz=0)=>put(shape,material,x+dx,ground+y,z+dz,w,h,d,rx,ry,rz),box=(m,dx,y,dz,w,h,d)=>at('box',m,dx,y,dz,w,h,d);
+ box('stone',0,.082,-.055,.78,.164,.78);box('marble',0,.168,-.055,.81,.025,.81);box('ochre',0,.405,-.19,.55,.45,.43);box('red',0,.214,-.19,.557,.064,.434);
+ box('door',0,.35,.033,.172,.32,.022);box('bronze',0,.497,.049,.19,.018,.025);
+ for(const side of [-1,1]){box('bronze',side*.089,.348,.049,.013,.315,.019);at('sphere','gold',side*.023,.355,.055,.009,.009,.008);}
+ for(let step=0;step<5;step++)box('stone',0,.017*(step+1),.475-step*.032,.39,.034*(step+1),.043);
+ for(const dz of [.242,.07,-.35])for(const dx of [-.30,-.10,.10,.30]){if(dz!==.242&&Math.abs(dx)<.2)continue;box('marble',dx,.193,dz,.081,.025,.081);if(detailed)at('tuscanColumn','marble',dx,.204,dz,.86,.61,.86);else at('column','marble',dx,.204+.22,dz,.034,.44,.034);box('marble',dx,.649,dz,.091,.02,.091);}
+ box('timber',0,.669,-.049,.79,.036,.81);box('painted-palmettes',0,.710,-.049,.8,.057,.82);box('marble',0,.748,-.049,.834,.018,.85);at('pediment','ochre',0,.754,-.049,.84,.164,.852);
+ for(const end of [-1,1]){const face=-.049+end*.43;at('pediment','red',0,.764,face,.708,.123,.013);at('sphere','gold',0,.812,face+end*.01,.037,.038,.009);
+  for(const sign of [-1,1]){at('box','marble',sign*.213,.838,face,.457,.018,.035,0,0,-sign*.373);at('box','gold',sign*.114,.805,face+end*.011,.084,.01,.01,0,0,-sign*.29);}}
+ for(const sign of [-1,1]){at('box','roof',sign*.215,.849,-.049,.472,.034,.90,0,0,-sign*.373);if(detailed)for(let i=0;i<12;i++)at('sphere','pot',sign*.432,.782,-.468+i*.077,.014,.022,.015);at('pot','pot',sign*.405,.765,.387,.29,.49,.29);}
+ at('cylinder','roofDark',0,.947,-.049,.023,.90,.023,Math.PI/2);
+ box('stone',.30,.056,.39,.13,.112,.104);box('marble',.30,.117,.39,.147,.014,.118);at('pot','bronze',.30,.124,.39,.46,.34,.46);
+}
+
+/** Yard furniture by role: a taberna's awning and counter on a street front, otherwise a walled garden bed;
+ * amphorae, timber stacks, vegetable rows. */
+export function furnishYard(put,tile,role,x,y,z,shopfront=false,detailed=true){
+ // The software path keeps one jar per yard to hold its triangle budget.
+ let jars=0;const id=tile.id,at=(shape,m,dx,h,dz,w,sy,d,rx=0,ry=0,rz=0)=>put(shape,m,x+dx,y+h,z+dz,w,sy,d,rx,ry,rz),jar=(dx,dz,s)=>{if(detailed||!jars++)at('pot','pot',dx,.026,dz,s,s,s);};
+ if(role==='housing'){
+  const side=id%2===0?1:-1;
+  if(shopfront){for(const dx of [-.16,.16])for(const dz of [.26,.45])at('cylinder','timber',dx,.159,dz,.011,.27,.011);
+   for(let strip=0;strip<7;strip++)at('box',strip%3?'linen':id%2?'sage':'red',(strip-3)*.052,.303,.352,.053,.016,.23,-.09);at('box','wood',0,.092,.39,.23,.08,.10);jar(-.18,.38,.49);}
+  else{at('box','stone',side*.43,.076,.10,.047,.12,.60);at('box','stone',side*.31,.078,.402,.29,.12,.045);for(let i=0;i<4;i++)at('sphere',i%2?'olive':'leaf',side*.35,.105,-.12+i*.13,.043,.06,.047);
+   at('box','wood',-.16,.089,.415,.23,.026,.06);for(const dx of [-.23,-.09])at('box','stone',dx,.056,.415,.031,.055,.046);}
+  jar(side*.36,-.40,.62);jar(side*.27,-.40,.45);
+ }else if(role==='granary'||role==='workshop'||role==='smithy'){
+  for(let i=0;i<5;i++)jar(-.37+i%3*.082,.31+Math.floor(i/3)*.08,.54+(i%2)*.12);
+  for(let i=0;i<3;i++)at('cylinder','timber',.32,.07+i*.047,.35,.031,.24,.031,0,0,Math.PI/2);
+ }else if(role==='farm')for(let i=0;i<3;i++){at('box','earth',-.28+i*.095,.033,.34,.081,.026,.21);for(let j=0;j<3;j++)at('sphere','shrub',-.28+i*.095,.07,.25+j*.072,.031,.044,.029);}
+}
+
+// Red stores building shade, green trampled earth. One map shades grass, fields and streets, so a
+// gate's shadow crosses the edge of the road continuously.
+const SHADOW_SHAPES=/^(roman_house_|rome_|box$|pediment$|tuscanColumn$|column$)/,NO_SHADOW=/^(earth|artRoad|artRoadPaved|forum-court|flame|ghost)$/;
+export function townGroundMap(canvas,map,definitions,batches,ground){
+ const pixels=Math.min(24,2048/Math.max(map.width,map.height));
+ canvas.width=Math.ceil(map.width*pixels);canvas.height=Math.ceil(map.height*pixels);
+ const ctx=canvas.getContext('2d',{willReadFrequently:true});
+ ctx.fillStyle='#000';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.scale(pixels,pixels);ctx.globalCompositeOperation='lighter';
+ const yard=(x,z,w,d)=>{ctx.save();ctx.translate(x,z);ctx.scale(w,d);const wash=ctx.createRadialGradient(0,0,.27,0,0,1);wash.addColorStop(0,'rgba(0,235,0,1)');wash.addColorStop(.61,'rgba(0,162,0,.77)');wash.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=wash;ctx.fillRect(-1,-1,2,2);ctx.restore();};
+ for(const t of map.tiles){const b=t.building;if(t.road)yard(t.x+.5,t.y+.5,.77,.77);if(!b||b.type==='annex'||b.type==='road')continue;const size=definitions?.[b.type]?.footprint===2?2:1;yard(t.x+size*.5,t.y+size*.5,size*.96,size*1.05);}
+ // Project mesh silhouettes along the sunlight; imported houses keep their own orientation and roof heights.
+ ctx.globalCompositeOperation='lighten';ctx.fillStyle='rgb(160,0,0)';ctx.shadowColor='#7b0000';ctx.shadowBlur=1.7;
+ const corners=(lo,hi)=>[lo.x,hi.x].flatMap(x=>[lo.y,hi.y].flatMap(y=>[lo.z,hi.z].map(z=>[x,y,z]))),cache=new Map(),silhouette=new Path2D();
+ for(const [key,instances]of batches.entries){
+  const [shape,material]=key.split('/');if(!SHADOW_SHAPES.test(shape)||NO_SHADOW.test(material))continue;
+  if(!cache.has(shape)){const geometry=batches.geometries[shape];geometry.computeBoundingBox();const bounds=geometry.boundingBox;
+   if(shape==='box'||shape==='column'||shape==='tuscanColumn')cache.set(shape,corners(bounds.min,bounds.max));
+   else{const pts=geometry.attributes.position,vertices=[],stride=Math.max(1,Math.floor(pts.count/240));for(let i=0;i<pts.count;i+=stride)vertices.push([pts.getX(i),pts.getY(i),pts.getZ(i)]);cache.set(shape,vertices);}}
+  for(const {matrix}of instances){
+   const m=matrix.elements,base=ground(m[12],m[14]);
+   const pts=cache.get(shape).map(([x,y,z])=>{const h=Math.max(0,m[1]*x+m[5]*y+m[9]*z+m[13]-base);return [m[0]*x+m[4]*y+m[8]*z+m[12]+h*.36,m[2]*x+m[6]*y+m[10]*z+m[14]+h*.48];}).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+   if(pts.at(-1)[0]-pts[0][0]<.09)continue;
+   // Monotone-chain convex hull of the projected silhouette.
+   const hull=[];for(const half of [pts,pts.slice().reverse()]){const lower=[];for(const p of half){while(lower.length>1){const a=lower.at(-2),b=lower.at(-1);if((b[0]-a[0])*(p[1]-a[1])>(b[1]-a[1])*(p[0]-a[0]))break;lower.pop();}lower.push(p);}hull.push(...lower.slice(0,-1));}
+   hull.forEach(([x,z],i)=>i?silhouette.lineTo(x,z):silhouette.moveTo(x,z));silhouette.closePath();
+  }
+ }
+ ctx.fill(silhouette);
+}

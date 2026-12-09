@@ -1,0 +1,12 @@
+{
+ "manifest":{"id":"example.efficient-clayworks","version":"1.0.0","dependencies":{"example.clayworks":"^1.0.0"}},
+ "content":{
+  "commodities":{"tiles":{"name":"Roof tiles","unit":"stack","initial":0}},
+  "buildings":{"roofkiln":{"name":"Roof-tile kiln","cost":90,"timber":8,"stone":14,"days":4,"description":"Consumes six clay and one timber per month to produce five stacks of roof tiles.","history":"A fictional gameplay recipe; not a measured historical ratio.","placeable":true,"role":"producer","visual":"smithy","asset":"kiln-mark","materials":{"clay":2},"production":{"inputs":{"clay":6,"timber":1},"outputs":{"tiles":5},"labor":5}},"small-cistern":{"name":"Small neighborhood cistern","cost":45,"timber":2,"stone":10,"days":4,"description":"A smaller public work using the normal well water and fire-protection role.","history":"The numerical effects are gameplay abstractions.","placeable":true,"role":"well","visual":"well","materials":{"tiles":2}}},
+  "patches":[
+   {"table":"buildings","id":"claypit","field":"cost","expect":85,"value":70},
+   {"table":"buildings","id":"claypit","field":"days","expect":6,"value":3},
+   {"table":"buildings","id":"claypit","field":"production","expect":{"inputs":{"tools":1},"outputs":{"clay":12},"labor":8},"value":{"inputs":{"tools":1},"outputs":{"clay":18},"labor":8}}
+  ]
+ }
+}

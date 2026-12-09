@@ -1,0 +1,3 @@
+import test from'node:test';import assert from'node:assert/strict';import{readFileSync}from'node:fs';
+const m=await import('../src/asset-view.js').catch(()=>({}));
+test('embedded image previews reject oversized decoded dimensions before browser decoding',()=>{assert.equal(typeof m.assetImageURL,'function');const a=JSON.parse(readFileSync(new URL('../content/examples/clayworks.json',import.meta.url))).content.assets['kiln-mark'];assert.ok(m.assetImageURL(a).startsWith('data:image/png;base64,'));const b=Buffer.from(a.data,'base64');b.writeUInt32BE(100000,16);assert.equal(m.assetImageURL({...a,data:b.toString('base64')}),null);assert.equal(m.assetImageURL({...a,data:'not an image'}),null);assert.equal(m.assetImageURL({...a,mediaType:'text/html'}),null);});

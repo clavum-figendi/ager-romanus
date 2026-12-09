@@ -1,0 +1,37 @@
+// Canvas renderer art: the painted grove atlas and civic sprites rendered from the 3D models.
+// No three.js here: the canvas fallback stays light.
+import {CITY_MEDIA} from './city-media.js';
+/** Tree species in the grove atlas: umbrella pine, cypress, olive, holm oak. */
+export const TREE=Object.freeze({pine:0,cypress:1,olive:2,oak:3});
+let canvasArt=null;const grove={image:null,sprites:[]},civicSprites={};
+const CIVIC_SPRITES=Object.freeze(['forum','temple','well','market']);
+/** Decodes the grove atlas and civic sprites once; calls `repaint` when they are ready. */
+export function loadCanvasArt(repaint){
+ if(typeof Image==='undefined')return;
+ if(!canvasArt){const read=key=>{const image=new Image();image.src=CITY_MEDIA[key];return image;};grove.image=read('grove');for(const type of CIVIC_SPRITES)civicSprites[type]=read('civic-'+type);
+  canvasArt=Promise.allSettled([grove.image,...Object.values(civicSprites)].map(image=>image.decode()));}
+ canvasArt.then(repaint);
+}
+/** A painted card picture for a work, where one exists (works tray and inspector only). */
+export const cardArtURL=type=>CITY_MEDIA['card-'+type]??null;
+/** A wide painted scene for an occasion or a Compendium page, where one exists. */
+export const sceneArtURL=key=>CITY_MEDIA['scene-'+key]??null;
+export const civicSpriteURL=visual=>CIVIC_SPRITES.includes(visual)?CITY_MEDIA['civic-'+visual]:null;
+/** Draws a civic sprite at `base` (screen point of the parcel centre); false while not available. */
+export function drawCivicSprite(ctx,visual,base,wear){
+ const image=civicSprites[visual];if(!image?.naturalWidth)return false;
+ // The sprite camera covers two parcels, with its ground origin at 77.5% of its height.
+ const side=2*36*Math.SQRT2;ctx.save();if(wear>=3)ctx.filter='saturate(.76) brightness(.9)';ctx.drawImage(image,base.x-side/2,base.y-side*.775,side,side);ctx.restore();return true;
+}
+export function drawIllustratedTree(ctx,point,species,height){
+ const image=grove.image;if(!image?.naturalWidth)return false;
+ if(!grove.sprites[species]){const size=image.width/2,sprite=document.createElement('canvas');sprite.width=sprite.height=144;const s=sprite.getContext('2d');s.imageSmoothingQuality='high';s.drawImage(image,(species%2)*size,Math.floor(species/2)*size,size,size,0,0,144,144);grove.sprites[species]=sprite;}
+ // The tree stands in its own shade: a wide soft pool under the crown and a darker one at the foot, then grass grown up round the trunk.
+ const spread=height*(species===TREE.cypress?.12:.25);
+ ctx.save();ctx.fillStyle='rgba(40,50,28,.13)';ctx.beginPath();ctx.ellipse(point.x+height*.1,point.y+1,spread*1.25,height*.095,.24,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='rgba(36,44,24,.2)';ctx.beginPath();ctx.ellipse(point.x+height*.04,point.y+.5,spread*.6,height*.05,.24,0,Math.PI*2);ctx.fill();
+ ctx.drawImage(grove.sprites[species],point.x-height/2,point.y-height*.985,height,height);
+ ctx.strokeStyle='rgba(112,136,74,.8)';ctx.lineWidth=Math.max(.6,height*.018);ctx.beginPath();
+ for(let k=-2;k<=2;k++){const x=point.x+k*height*.035;ctx.moveTo(x,point.y+1);ctx.lineTo(x+k*.5,point.y-height*(.04+.012*(k&1)));}
+ ctx.stroke();ctx.restore();return true;
+}

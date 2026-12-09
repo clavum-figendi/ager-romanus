@@ -1,0 +1,66 @@
+REGIONAL GEOGRAPHY — THIRD-PARTY DATA AND ADAPTATIONS
+
+The application's MIT license does not replace the terms below. No author,
+research institution, Mapzen, USGS, NOAA or European Union endorsement is implied.
+
+1. Itiner-e roads — Creative Commons Attribution 4.0 International
+
+Pau de Soto, Adam Pažout, Tom Brughmans and Itiner-e contributors (2025),
+A High-Resolution Dataset of Roads of the Roman Empire: Itiner-e static version 2024.
+Dataset: https://doi.org/10.5281/zenodo.17122148
+Project and explicit data license: https://www.itiner-e.org/about
+License: https://creativecommons.org/licenses/by/4.0/
+Article: https://doi.org/10.1038/s41597-025-06140-z
+
+Changes: 122 records intersecting the regional display bounds were selected from
+the pinned GeoPackage. Original properties and geometry bytes are preserved in
+assets/geography/road-source-subset.json. EPSG:3395 ellipsoidal Mercator coordinates
+were transformed to WGS84, unused Z coordinates discarded and results rounded to
+seven decimal places. A smaller, separately curated corridor selection is rendered.
+This is not the complete Itiner-e network. Source date9999 means unknown; it is
+not evidence that a road existed in a Republican campaign. Later recorded
+alignments used for early corridors are reconstructions, not new period surveys.
+The full input GeoPackage SHA256 and record identity remain in the source subset.
+
+2. Measured terrain — Mapzen Terrain Tiles and underlying providers
+
+Terrain Tiles accessed 2026-11-17 from
+https://registry.opendata.aws/terrain-tiles/
+Public source endpoint and byte format:
+https://www.mapzen.com/blog/terrain-tile-service/
+Provider terms and attribution:
+https://github.com/tilezen/joerd/blob/master/docs/attribution.md
+https://github.com/tilezen/joerd/blob/master/docs/data-sources.md
+
+Credit: Mapzen.
+Produced using Copernicus data and information funded by the European Union —
+EU-DEM layers. Generated using European Union's Copernicus Land Monitoring
+Service information. Copernicus products are available on full, open and free
+access terms, requiring source attribution, identification of adaptations and
+no implication of European Union endorsement:
+https://land.copernicus.eu/en/data-policy
+
+SRTM and GMTED2010 terrain data courtesy of the U.S. Geological Survey.
+Global ETOPO1 terrain data: DOC/NOAA/NESDIS/NCEI > National Centers for
+Environmental Information, NESDIS, NOAA, U.S. Department of Commerce.
+These U.S. Government data are not subject to copyright protection within the
+United States. Original provider notices, limitations and distribution details
+are preserved in assets/geography/terrain-attribution.md and terrain-data-sources.md.
+Do not relabel this composite worldwide provider dataset as uniformly MIT or CC0.
+
+Changes: nine original zoom9 RGB Terrarium tiles retained with URL, ETag and
+SHA256 in assets/geography/terrain-intake.json. Heights were decoded to metres,
+bilinearly sampled at pixel centers into a257×257 longitude/latitude grid, and
+rounded to integral metres, retaining negative ocean depths. The display bounds
+are11.6–13.3°E and41.2–42.45°N. Hillshade, color and vegetation treatments are
+presentation adaptations. Modern measured relief does not establish a precisely
+surveyed ancient shoreline, forest distribution or private estate boundary.
+
+The included data regenerate offline using tools/build-regional-data.py and
+tools/region_geo.py. Terrain decoding uses Pillow at authoring/test time only.
+No network access or GIS/image package is required by the playable game.
+
+Existing Pleiades, Natural Earth and OpenStreetMap layers retain their separate
+terms and credits in geography.txt. Building miniatures derived from0A.D. retain
+CC BY-SA3.0 under0ad-art.txt; combining them visually with terrain does not turn
+those imported images into original MIT artwork.

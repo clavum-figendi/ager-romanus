@@ -1,0 +1,343 @@
+import * as THREE from 'three';
+import {noise,heightAt,visualFor} from './scene-model.js';
+import {townJourneys,waterTraffic,sampleJourney,localCargo,roadOut,pathPosition} from './town-journeys.js';
+import {NUNDINAE} from './sim.js';
+import {nearTown,placeName} from './travellers.js';
+
+const nameOf=(type,definitions)=>definitions?.[type]?.name??String(type??'').replace(/^./,c=>c.toUpperCase());
+/** Days after setting out, and before coming home, that a messenger is seen on the road out of town. */
+const ERRAND_SHOWN=2;
+/** Hands in a field gang. */
+const GANG=4;
+const PICK_RADIUS={envoy:14,caravan:16,levy:14,funeral:14,wedding:14,sortie:16,boat:22,cargo:16,sheep:12,cattle:14,guard:12,drill:16,band:18,raidship:24,fighter:18,looter:16,column:14,trophy:14};
+const OWNERS={public:'The town (public account)',private:'A landed family',trade:'Merchants trading with the town'};
+/** Plain-language facts for a selectable figure on the town map. */
+function unitInfo(a,world,definitions,picture){
+ const f=a.facts,commodity=k=>world.content?.commodities?.[k]?.name??k;
+ if(a.kind==='boat'&&f?.vessel&&a.traffic==='cargo')return {kind:'boat',icon:'landing',title:`${f.vessel} · ${f.quantity} ${commodity(f.commodity)}`,progress:f.progress,
+  rows:[['From',f.from,'route'],['To',f.to,'landing'],[f.incoming?'Docks in':'Reaches its port in',f.days?`${f.days} day${f.days>1?'s':''}`:'today','hourglass'],['Cargo owner',OWNERS[f.owner]??f.owner,'coin']],
+  text:f.incoming?(f.commodity==='grain'?(f.owner==='private'?'Grain a landed family bought from a neighbour. It goes to their own stores when it docks.':'Grain bought for the public granary. It is added to the reserve when it docks.'):'Goods for the town’s stores, unloaded at the quay on arrival.'):'Goods sold out of town by export merchants. The town was paid when they left.'};
+ if(a.kind==='boat'&&a.traffic==='moored')return {kind:'boat',icon:'landing',title:'Moored boat',tile:f.tile,rows:[['Tied up at',nameOf(f.building,definitions),'landing']],text:'Waiting at the quay. While this landing works, grain and goods can come by water, which carries far larger loads than carts.'};
+ if(a.kind==='boat'&&a.traffic==='fishing')return {kind:'boat',icon:'fishery',title:'Fishing boat',tile:f.tile,rows:[['Works for',nameOf(world.map.tiles[f.tile]?.building?.type,definitions),'fishery']],text:'Its catch is salted and sold in town; each working fish-salting house earns the treasury 24 coins a month.'};
+ if(a.kind==='cargo'&&a.cargo)return {kind:'cart',icon:'cattle',title:`Ox cart · ${a.cargo.quantity} ${commodity(a.cargo.commodity)}`,progress:a.cargo.progress,rows:[['Going to','The town stores at the forum','forum']],text:'A real haul from an estate or deposit. The load joins public stores when the cart arrives.'};
+ if(a.kind==='sheep'||a.kind==='cattle'){const h=(world.herds||[]).find(h=>h.species===a.kind),g=world.logistics?.grazing?.find(g=>world.herds?.[g.herd]?.species===a.kind);
+  return {kind:'herd',icon:'pasture',title:a.kind==='sheep'?'Flock of sheep':'Herd of cattle',rows:[['Animals in the herd',h?String(h.count):'—','pasture'],['Pasture grass',g?`${g.grass}%`:'—','farm'],['Disease',g?.disease?'Present':'None','health']],text:a.kind==='sheep'?'Privately owned sheep give wool and meat to their owners’ estates.':'Plough oxen and cattle. Twenty or more healthy beasts make ploughing faster at harvest.'};}
+ if(a.trav){const t=a.trav,place=placeName(world,t.to);return {kind:'traveller',icon:t.kind==='envoy'?'route':t.kind==='soldiers'?'tower':'cattle',title:t.label,
+  rows:[[t.out?'Bound for':'Coming home from',place,'route'],[t.out?'Back in':'Home in',`${Math.max(0,t.left)} day${t.left===1?'':'s'}`,'hourglass'],...(t.good?[['Carrying',`${t.quantity} ${commodity(t.good)}`,'coin']]:[])],
+  text:t.kind==='funeral'?'The house carries its dead out to the tombs along the road beyond the walls, the masks of the ancestors worn by men walking before the bier.':t.kind==='wedding'?'Torches, flute players and the bride’s friends lead her through the streets to her new house.':t.kind==='envoy'?'The town’s messengers ride with letters and gifts. What they bring back is read out in the council.':t.kind==='soldiers'?'Men of the town called to serve with Rome’s legions. Their fields wait for them and their families do the work.':'Pack mules with the town’s goods. The price is settled at the market and the return cargo comes back with them.'};}
+ const m=a.military?picture:null,days=n=>n?`${n} day${n>1?'s':''}`:'today';
+ if(m&&a.kind==='guard')return {kind:'soldier',icon:'tower',title:'Sentry',tile:a.tile,rows:[['Garrison',`${m.garrison} men`,'people'],['Rations',`${Math.ceil(m.garrison/2)} grain a month`,'grain']],text:m.garrison?'A man of the garrison on watch. Soldiers under arms do no farm work and eat from the public granary.':'A watchman of the town militia, who stands his turn and goes home to his field.'};
+ if(m&&a.kind==='drill')return {kind:'soldier',icon:'tower',title:'The dilectus at drill',rows:[['Called out','Half the working men','people'],['Adds to defence','60','tower']],text:'A tumultus: every man who can carry a spear drills in the forum until the danger passes. The fields wait.'};
+ if(m&&a.kind==='column')return {kind:'soldier',icon:'tower',title:'The column on the road',rows:[['Men under arms',String(m.garrison),'people']],text:'The town’s own raid: men of the garrison on the road to or from the hills.'};
+ if(m?.band&&(a.kind==='band'||a.kind==='raidship'||a.kind==='fighter')){const b=m.band;return {kind:'enemy',icon:'tower',title:a.kind==='fighter'?'Skirmish outside the town':b.name,progress:b.progress,
+  rows:[['Their strength',String(b.strength),'people'],['The town’s defence',String(b.defence),'tower'],[b.phase==='fight'?'Decided in':'Reach the town in',days(b.days),'hourglass']],
+  text:b.phase==='camp'?'Scouts report them camped at the edge of the territory. There is still time to muster, pay them off or call for help.':b.phase==='march'?'They are on the move towards the farms. What stands ready when they arrive decides the day.':b.phase==='parley'?'Paid their price, they wait for it to be counted out.':b.defenders?'Pickets and scouts are already at spear’s length. If the defence matches their strength they will turn away.':b.prepared==='shelter'?'The gates are shut. Families and herds are inside; the empty farms are theirs to burn.':'Nobody stands in their way.'};}
+ if(m?.aftermath&&(a.kind==='looter'||a.kind==='trophy'||a.kind==='fighter')){const f=m.aftermath;return {kind:'enemy',icon:'tower',title:f.title,rows:[['Seen for',days(f.days),'hourglass']],text:f.outcome==='repelled'?'The enemy found the town ready and turned away. A trophy of captured arms marks the place.':'The raiders carry off what they can. Farms burn and animals are driven away.'};}
+ return null;
+}
+export function createActivity(world,definitions,heights,geometries,materials,quality,military=null){
+ const group=new THREE.Group(),map=world.map,actors=[],parts=new Map(),meshes=new Map(),dummy=new THREE.Object3D(),parent=new THREE.Matrix4(),local=new THREE.Matrix4(),result=new THREE.Matrix4();
+ const ground=(x,z)=>heightAt(x,z,map,heights);
+ const actor=(kind,x,z,extra={})=>{const a={kind,x,z,seed:actors.length,parts:[],...extra};actors.push(a);return a;};
+ const part=(a,shape,m,x,y,z,sx,sy,sz,rx=0,ry=0,rz=0,limb=0)=>{
+  const key=`${shape}/${m}`;if(!parts.has(key))parts.set(key,[]);const list=parts.get(key),p={index:list.length,x,y,z,sx,sy,sz,rx,ry,rz,limb};list.push({a,p});a.parts.push(p);return p;
+ };
+ // Townsfolk: tunic and belt, long stola and palla for women, togas for a few
+ // citizens on business, children, hair and hats; some carry amphorae or baskets.
+ // In wartime a few soldiers in bronze helmets cross the town.
+ const HAIR=['hair','hairBrown','hair','hairGrey'];
+ // A figure some six and a half heads tall. Limbs are tapered capsules hung from the hip and shoulder, so a stride
+ // swings from the joint; hands, sandalled feet, a neck, a nose to show which way the head faces, and hair.
+ const person=(a,color,role=null)=>{
+  const v=role||(world.living?.war&&a.seed%9===3?'soldier':['man','woman','man','child','woman','citizen','man'][a.seed%7]);
+  const k=v==='child'?.7:1,woman=v==='woman',soldier=v==='soldier',dress=soldier?'red':v==='citizen'?'toga':color;
+  const hung=(shape,m,x,y,z,sx,sy,sz,side,joint,rz=0)=>{const p=part(a,shape,m,x*k,y*k,z*k,sx*k,sy*k,sz*k,0,0,rz,side);p.joint=joint*k;return p;};
+  for(const s of [-1,1]){hung('capsule','skin',s*.021,.088,0,.0125,.172,.0125,-s,.086);hung('box',soldier?'leather':'door',s*.021,.007,.011,.017,.012,.043,-s,.167);}
+  // Draped tunic to the knee (a stola to the ankle for women), belt, shoulders and neck.
+  const hem=woman?.03:.125;part(a,'tunic',dress,0,(.3+hem)/2*k,0,(woman?.07:.058)*k,(.3-hem)*k,.046*k);
+  part(a,'cylinder',soldier?'bronze':'leather',0,.212*k,0,.043*k,.008*k,.034*k);part(a,'sphere',dress,0,.283*k,0,.052*k,.024*k,.03*k);part(a,'cylinder','skin',0,.312*k,0,.011*k,.02*k,.011*k);
+  // A palla for women or a toga for citizens on business, pinned at the shoulder with a bronze fibula.
+  const mantle=woman?(a.seed%2?'red':'sage'):v==='citizen'?'toga':null;
+  if(mantle){part(a,'sphere',mantle,0,.27*k,-.008*k,.055*k,.036*k,.038*k);part(a,'box',mantle,.011*k,.235*k,.03*k,.02*k,.115*k,.01*k,0,0,-.53);part(a,'sphere','bronze',-.03*k,.288*k,.026*k,.007*k,.007*k,.005*k);}
+  for(const s of [-1,1]){hung('sphere',dress,s*.05,.283,0,.017,.022,.018,s,.008,s*.2);hung('capsule','skin',s*.058,.236,.002,.0098,.1,.0098,s,.05,s*.1);hung('foliage','skin',s*.064,.181,.004,.011,.014,.011,s,.105);}
+  part(a,'sphere','skin',0,.346*k,0,.027*k,.032*k,.029*k);part(a,'foliage','skin',0,.342*k,.027*k,.005*k,.007*k,.006*k);
+  if(soldier){part(a,'sphere','bronze',0,.357,0,.032,.025,.033);part(a,'box','red',0,.388,0,.007,.026,.042);part(a,'box','red',-.068,.22,.02,.012,.15,.1);part(a,'sphere','bronze',-.076,.22,.02,.012,.02,.02);part(a,'cylinder','timber',.068,.3,0,.006,.42,.006);part(a,'cone','iron',.068,.53,0,.012,.05,.012);return;}
+  part(a,'sphere',HAIR[a.seed%4],0,.358*k,-.006*k,.029*k,.022*k,.031*k);
+  if(v==='warrior'){
+   // Arms by people (military-picture.js): shield on the left arm, weapon in the right hand.
+   const spear=()=>{part(a,'cylinder','timber',.068,.28,0,.005,.38,.005);part(a,'cone','iron',.068,.49,0,.01,.045,.01);},blade=(length)=>{part(a,'box','iron',.068,.2+length/2,.03,.012,length,.006);part(a,'box','bronze',.068,.2,.03,.03,.008,.012);};
+   const shield=(wide,tall,m)=>{part(a,'cylinder',m,-.074,.22,.02,tall,.012,wide,0,0,Math.PI/2);part(a,'sphere','iron',-.084,.22,.02,.016,.016,.016);};
+   if(a.culture==='gaul'){shield(.062,.115,a.seed%2?'red':'ochre');blade(.17);part(a,'box','sage',0,.085,0,.062,.12,.046);}
+   else if(a.culture==='iberian'){shield(.048,.048,'wood');blade(.11);part(a,'box','red',0,.165,0,.078,.014,.055);}
+   else if(a.culture==='pirate'){blade(.12);part(a,'sphere','red',0,.36,-.004,.031,.018,.032);}
+   else if(a.culture==='brigand')part(a,'cylinder','trunk',.068,.24,0,.012,.2,.012);
+   else{shield(.055,.1,'wood');spear();part(a,'sphere','bronze',0,.357,0,.032,.025,.033);part(a,'box','red',0,.386,0,.007,.026,.042);}
+   return;
+  }
+  if(woman){part(a,'sphere',HAIR[a.seed%4],0,.35,-.031,.017,.017,.017);if(a.seed%3===0)part(a,'sphere',a.seed%2?'red':'linen',0,.362,-.005,.033,.02,.034);}
+  else if(a.seed%5===0)part(a,'cylinder','crop',0,.379*k,0,.056*k,.008,.056*k);
+  if(v!=='child'&&a.seed%6===2)part(a,'pot','pot',.046,.3,-.012,.34,.34,.34,0,0,.5);
+  else if(woman&&a.seed%4===1)part(a,'pot','crop',0,.384,0,.4,.16,.4);
+ };
+ // Cattle and sheep, and the mules and oxen that work: a barrel, a head carried low, four legs, ears, muzzle and tail.
+ const beast=(a,kind,ox=0,oz=0)=>{
+  const cow=kind==='cattle'||kind==='ox',mule=kind==='mule',s=cow?1.4:mule?1.25:1,hide=cow?'cattle':mule?'leather':'wool',face=cow?'cattle':mule?'leather':'dark',from=a.parts.length;
+  part(a,'sphere',hide,0,.17*s,0,(mule?.085:.105)*s,.09*s,.16*s);part(a,'sphere',face,0,(mule?.27:.22)*s,.17*s,.05*s,.06*s,.065*s);
+  for(const x of [-.06,.06])for(const z of [-.1,.1])hungLeg(a,x*s,.065*s,z*s,.013*s,.13*s,x>0?1:-1);
+  for(const side of [-1,1])part(a,'sphere',face,side*.046*s,(mule?.33:.245)*s,.17*s,(mule?.012:.028)*s,(mule?.035:.01)*s,.017*s,0,0,side*.25);
+  part(a,'sphere',cow?'leather':'dark',0,(mule?.25:.205)*s,.213*s,.035*s,.024*s,.031*s);part(a,'sphere',cow?'hairBrown':mule?'hair':'wool',0,.155*s,-.151*s,.02*s,.036*s,.021*s);
+  if(cow)for(const sign of [-1,1])part(a,'cone','linen',sign*.05*s,.28*s,.17*s,.013,.07,.013,0,0,-sign*.7);
+  for(const p of a.parts.slice(from)){p.x+=ox;p.z+=oz;}
+ };
+ const hungLeg=(a,x,y,z,r,len,side)=>{part(a,'capsule','door',x,y,z,r,len,r,0,0,0,side).joint=len/2;};
+ const cart=a=>{
+   part(a,'box','wood',0,.15,0,.27,.05,.34);for(const s of [-1,1]){part(a,'box','wood',s*.13,.24,0,.025,.18,.34);part(a,'cylinder','door',s*.17,.11,0,.105,.025,.105,0,0,Math.PI/2);part(a,'cylinder','wood',s*.184,.11,0,.035,.029,.035,0,0,Math.PI/2);part(a,'box','wood',s*.1,.14,.29,.02,.025,.32);}
+   for(let j=0;j<3;j++)part(a,'sphere','linen',(j-1)*.07,.23,0,.055,.07,.09).load=true;
+   const mule=a.parts.length;part(a,'sphere','cattle',0,.2,0,.07,.075,.15);part(a,'sphere','cattle',0,.27,.15,.035,.04,.06,.5);for(const x of [-.04,.04])for(const z of [-.09,.09])part(a,'cylinder','door',x,.075,z,.011,.14,.011,0,0,0,x>0?1:-1);part(a,'box','leather',0,.27,.0,.12,.02,.04);for(const p of a.parts.slice(mule))p.z+=.4;
+  const start=a.parts.length;person(a,'ochre','man');for(const p of a.parts.slice(start)){p.z+=.62;p.x+=.12;}
+ };
+ for(const journey of townJourneys(world,definitions,quality==='low'?36:100)){
+  const first=journey.points[0],a=actor(journey.kind,first.x,first.z,{journey,loaded:false,moving:false});
+  if(a.kind==='citizen')person(a,['linen','red','sage','ochre','tunicBlue','wool'][a.seed%6]);else cart(a);
+ }
+ // Fixed, hidden instance slots avoid allocating meshes when a real shipment departs.
+ const cargoActors=Array.from({length:quality==='low'?4:8},()=>{const a=actor('cargo',0,0,{visible:false,moving:false});cart(a);return a;});
+ function setCargo(next){const loads=localCargo(next,definitions,cargoActors.length);for(let i=0;i<cargoActors.length;i++){const a=cargoActors[i];a.cargo=loads[i]??null;a.visible=!!a.cargo;a.loaded=a.visible;a.moving=a.visible;}}
+ setCargo(world);
+ const grazing=map.tiles.filter(t=>!t.road&&((!t.building&&t.terrain==='grass')||visualFor(t.building?.type,definitions)==='pasture'));
+ for(const herd of (world.herds||[{species:'sheep',count:12},{species:'cattle',count:6}])){
+  const n=Math.min(quality==='low'?8:22,Math.ceil((herd.count||0)/4));
+  for(let i=0;i<n&&grazing.length;i++){
+   const t=grazing[Math.floor(noise(i,herd.species==='sheep'?87:88)*grazing.length)],cow=herd.species==='cattle';
+   beast(actor(cow?'cattle':'sheep',t.x+.5,t.y+.5),herd.species);
+  }
+ }
+ // The country at work, by the season: most of an ancient town's people are in its fields, not its streets.
+ // Spring and winter, hoeing and weeding; summer, reaping with the sickle; autumn, ox teams at the plough and sowers behind them.
+ // They work in gangs, in the fields nearest the town first.
+ const season=Math.floor((world.day||0)/90)%4,centre=map.tiles.find(t=>visualFor(t.building?.type,definitions)==='forum')??map.tiles[(map.height>>1)*map.width+(map.width>>1)];
+ const plough=map.tiles.filter(t=>t.terrain==='field'&&!t.building&&!t.road).sort((a,b)=>Math.hypot(a.x-centre.x,a.y-centre.y)-Math.hypot(b.x-centre.x,b.y-centre.y)||a.id-b.id).slice(0,360);
+ for(let i=0,n=plough.length?(quality==='low'?2:18)*GANG:0;i<n;i++){
+  const gang=Math.floor(i/GANG),t=plough[Math.floor(noise(gang,330)*plough.length)],team=season===2&&i%GANG===0,face=noise(gang,333)<.5?0:Math.PI/2,along=(i%GANG-(GANG-1)/2)*.42;
+  const a=actor(team?'ploughteam':'fieldhand',t.x+.5+Math.cos(face)*along+(noise(i,331)-.5)*.2,t.y+.5-Math.sin(face)*along+(noise(i,332)-.5)*.2,{face});
+  const from=a.parts.length;person(a,['ochre','wool','linen','sage'][i%4],!team&&i%4===3?'woman':'man');
+  if(team){
+   // An ard drawn by a yoke of oxen: beam, share and stilt, the ploughman walking behind.
+   for(const p of a.parts.slice(from))p.z-=.22;
+   beast(a,'ox',-.09,.3);beast(a,'ox',.09,.3);part(a,'box','timber',0,.3,.42,.26,.018,.03);part(a,'cylinder','timber',0,.17,.08,.009,.56,.009,1.2);part(a,'box','iron',0,.03,-.14,.02,.02,.09,.5);part(a,'cylinder','timber',0,.16,-.19,.008,.24,.008,-.3);
+  }
+  else if(season===1){part(a,'box','iron',.07,.2,.055,.006,.006,.05);part(a,'cylinder','timber',.068,.19,.02,.006,.04,.006,1.57);part(a,'sphere','crop',-.06,.2,.03,.03,.05,.03);}
+  else if(season===2)part(a,'pot','crop',-.055,.2,.035,.5,.24,.5);
+  else{part(a,'cylinder','timber',.068,.2,.07,.005,.3,.005,.9);part(a,'box','iron',.068,.085,.185,.032,.008,.02);}
+ }
+ // Men and mules going to a site with timber and stone, as long as it is building.
+ const forumTile=map.tiles.find(t=>t.building?.progress===100&&visualFor(t.building.type,definitions)==='forum'),sites=forumTile?map.tiles.filter(t=>t.building&&t.building.progress<100&&visualFor(t.building.type,definitions)!=='annex').slice(0,quality==='low'?3:8):[];
+ for(const t of sites)for(let i=0;i<3;i++){
+  const a=actor('builder',forumTile.x+.5,forumTile.y+.5,{from:forumTile,to:t,slot:i});
+  if(i===1){beast(a,'mule');for(const s of [-1,1])part(a,'box','timber',s*.1,.26,0,.04,.04,.3);const from=a.parts.length;person(a,'ochre','man');for(const p of a.parts.slice(from)){p.z+=.3;p.x+=.1;}}
+  else{person(a,i?'wool':'ochre','man');part(a,i?'box':'pot',i?'timber':'pot',.045,.3,0,i?.03:.55,i?.03:.55,i?.34:.55,0,0,i?0:.5);}
+ }
+ // Travellers on the road out of town as they leave and come home: messengers riding, caravans of pack mules, men of the
+ // levy marching in file; and a delegation waiting at the forum. Fixed hidden slots keep the instance budget flat.
+ const rider=a=>{beast(a,'mule');const from=a.parts.length;person(a,'red','man');for(const p of a.parts.slice(from)){p.y+=.13;if(p.limb)p.limb=0;}};
+ const train=a=>{beast(a,'mule');for(const s of [-1,1])part(a,'box','linen',s*.09,.27,0,.05,.07,.18);const from=a.parts.length;person(a,'ochre','man');for(const p of a.parts.slice(from))p.z+=.3;beast(a,'mule',0,-.42);part(a,'box','linen',0,.3,-.42,.16,.06,.16);};
+ const roadSlots=[['envoy',quality==='low'?1:2,rider],['caravan',quality==='low'?1:2,train],['levy',quality==='low'?2:8,a=>person(a,'red','soldier')],['funeral',quality==='low'?2:8,(a,i)=>person(a,i%4===0?'linen':'dark',i%4===0?'citizen':null)],['wedding',quality==='low'?2:8,(a,i)=>person(a,i===1?'ochre':i%3?'linen':'sage',i===1?'woman':null)]].flatMap(([kind,n,make])=>Array.from({length:n},(_,i)=>{const a=actor(kind,0,0,{visible:false,slot:i,moving:true});make(a,i);return a;}));
+ const delegation=forumTile?[0,1,2].map(i=>{const a=actor('delegate',forumTile.x+.5+(i-1)*.16,forumTile.y+1.12,{visible:false,face:Math.PI,moving:false});if(i===1){beast(a,'mule');}else person(a,i?'sage':'red','citizen');return a;}):[];
+ function setErrands(next){
+  const near=nearTown(next,ERRAND_SHOWN).filter(t=>t.mode==='road'),of=kinds=>near.filter(t=>kinds.includes(t.kind)),pools={envoy:of(['envoy']),caravan:of(['caravan','cargo']),levy:of(['soldiers']),funeral:of(['funeral']),wedding:of(['wedding'])};
+  for(const a of roadSlots){const file=['levy','funeral','wedding'].includes(a.kind),t=file?pools[a.kind][0]:pools[a.kind][a.slot];a.trav=t??null;a.visible=!!t&&road.length>1&&(!file||a.slot<Math.min(8,Math.max(1,Math.ceil(t.count/6))));a.inbound=!!t&&!t.out;}
+  const waiting=!!next.settlement?.realm?.event&&(next.settlement.realm.event.neighbor!==null||next.settlement.realm.event.people!==null);
+  for(const a of delegation)a.visible=waiting;
+ }
+ // Boats: fixed hidden slots filled from the real water traffic (cargo legs, moorings, fisheries).
+ const hull=a=>{
+  part(a,'sphere','door',0,.035,0,.17,.1,.42);part(a,'box','wood',0,.09,0,.27,.025,.64);part(a,'box','wood',0,.1,.33,.1,.04,.08,.3,0,0);part(a,'box','wood',0,.1,-.33,.12,.05,.06,-.25,0,0);
+  for(const s of [-1,1]){part(a,'box','wood',s*.145,.13,0,.026,.11,.55);part(a,'cylinder','timber',s*.17,.12,-.12,.008,.3,.008,.9,0,s*.4,s);}
+  part(a,'cylinder','timber',0,.5,0,.015,.9,.015);part(a,'box','linen',.16,.62,0,.3,.43,.013,0,.25,0).sail=true;part(a,'box','timber',.15,.85,0,.4,.017,.017);
+  part(a,'box','red',0,.97,0,.06,.04,.004);for(let j=0;j<3;j++)part(a,'pot','pot',0,.11,(j-1)*.15,.55,.55,.55).load=true;
+  part(a,'box','timber',0,.12,-.38,.012,.16,.05,.4,0,0);const start=a.parts.length;person(a,'ochre','man');for(const p of a.parts.slice(start)){p.z-=.3;p.y+=.08;}
+ };
+ const boatActors=Array.from({length:quality==='low'?4:8},()=>{const a=actor('boat',0,0,{visible:false,heading:0});hull(a);return a;});
+ let current=world;
+ function setBoats(next){const traffic=waterTraffic(next,definitions,boatActors.length);for(let i=0;i<boatActors.length;i++){const a=boatActors[i],b=traffic[i];a.visible=!!b;a.traffic=b?.kind??null;a.moving=a.traffic==='cargo'||a.traffic==='fishing';a.facts=b?.facts??null;a.loaded=b?.kind==='cargo'?b.facts.incoming:false;if(b){a.x=b.x;a.z=b.z;a.heading=b.heading;}}}
+ setBoats(world);
+ const work=map.tiles.filter(t=>t.building&&(['smithy','workshop','housing','forester'].includes(visualFor(t.building.type,definitions))||t.building.progress<100));
+ for(const t of work.slice(0,quality==='low'?12:32)){
+  if(t.building.progress<100){const a=actor('worker',t.x+.86,t.y+.8);person(a,'ochre','man');part(a,'box','iron',.09,.23,.05,.03,.03,.16);}
+  else if(t.id%3===0||visualFor(t.building.type,definitions)==='smithy'){
+   const a=actor('smoke',t.x+.69,t.y+.35,{base:visualFor(t.building.type,definitions)==='smithy'?1.02:.78});for(let i=0;i<4;i++)part(a,'sphere','smoke',0,i*.13,0,.06,.05,.06);
+  }
+ }
+ // Natural life: rooks wheel over fields, gulls over water, fish leap, hens peck
+ // about the house yards. Presentation only; sized to the map.
+ if(quality!=='low'){
+  const water=map.tiles.filter(t=>t.terrain==='water'),open=map.tiles.filter(t=>!t.building&&(t.terrain==='field'||t.terrain==='grass'));
+  for(let f=0;f<Math.min(6,2+Math.floor(map.width/20));f++){
+   const gull=f%2===1&&water.length>0,src=gull?water:open;if(!src.length)continue;
+   const c=src[Math.floor(noise(f,201)*src.length)],m=gull?'marble':'dark',dir=f%3?1:-1;
+   for(let i=0;i<(gull?4:7);i++){
+    const a=actor('bird',c.x+.5,c.y+.5,{cx:c.x+.5,cz:c.y+.5,r:1+noise(f,i+210)*2.6,h:(gull?1.5:2.3)+noise(f,i+220)*1.1,speed:(.22+noise(f,i+230)*.18)*dir});
+    part(a,'sphere',m,0,0,0,.028,.024,.075);part(a,'sphere',m,0,.008,.06,.018,.018,.022);
+    for(const sgn of [-1,1])part(a,'box',m,sgn*.075,0,0,.14,.006,.045,0,0,0,sgn);
+   }
+  }
+  for(let i=0;i<Math.min(12,Math.floor(water.length/30));i++){const t=water[Math.floor(noise(i,240)*water.length)],a=actor('fish',t.x+.5,t.y+.5);part(a,'sphere','iron',0,0,0,.028,.02,.07);part(a,'cone','iron',0,0,-.07,.02,.04,.006,Math.PI/2,0,0);}
+  const homes=map.tiles.filter(t=>visualFor(t.building?.type,definitions)==='housing');
+  for(let i=0;i<Math.min(16,homes.length);i++){const t=homes[Math.floor(noise(i,250)*homes.length)];for(let j=0;j<2;j++){const a=actor('hen',t.x+.18+noise(i,j+260)*.64,t.y+.86);part(a,'sphere',j?'hairBrown':'linen',0,.035,0,.028,.028,.04);part(a,'sphere',j?'hairBrown':'linen',0,.06,.03,.016,.018,.016);part(a,'cone','red',0,.082,.032,.006,.012,.012);}}
+ }
+ // Burning parcels: licking flames, sparks and a dark smoke column; a bucket
+ // chain of neighbours runs from the nearest street.
+ for(const f of world.fires||[]){
+  const t=map.tiles[f.tile];if(!t)continue;
+  for(let i=0;i<4+f.intensity*2;i++){const a=actor('flame',t.x+.18+noise(f.tile,i)*.64,t.y+.18+noise(f.tile,i+40)*.64,{base:.38+noise(f.tile,i+80)*.2,heat:f.intensity});part(a,'cone','flame',0,.2,0,.11,.42,.11);part(a,'cone','ember',0,.12,0,.06,.22,.06);}
+  for(let i=0;i<6;i++){const a=actor('spark',t.x+.3+noise(f.tile,i+120)*.4,t.y+.3+noise(f.tile,i+140)*.4,{base:.6});part(a,'sphere','ember',0,0,0,.012,.012,.012);}
+  const plume=actor('plume',t.x+.5,t.y+.5,{base:.75,heat:f.intensity});for(let i=0;i<8;i++)part(plume,'sphere','soot',0,i*.12,0,.1,.09,.1);
+  for(let i=0;i<4;i++){const a=actor('bucket',t.x+.5+(i-1.5)*.22,t.y+1.15,{});person(a,['linen','ochre','sage','red'][i]);part(a,'cylinder','wood',.06,.24,.04,.03,.04,.03).load=false;}
+ }
+ // Wildlife: roe deer and wild boar keep to the woods.
+ if(quality!=='low'){
+  const woods=map.tiles.filter(t=>t.terrain==='forest');
+  for(let i=0;i<Math.min(10,Math.floor(woods.length/25));i++){
+   const t=woods[Math.floor(noise(i,300)*woods.length)],boar=i%3===0,m=boar?'hairBrown':'leather',a=actor(boar?'boar':'deer',t.x+.5,t.y+.5);
+   part(a,'sphere',m,0,boar?.1:.16,0,boar?.07:.05,boar?.07:.06,boar?.13:.12);part(a,'sphere',m,0,boar?.1:.22,boar?.13:.12,boar?.04:.03,boar?.045:.035,boar?.06:.05);
+   for(const x of [-.03,.03])for(const z of [-.07,.07])part(a,'cylinder',boar?'hair':'leather',x,boar?.04:.07,z,.01,boar?.08:.14,.01);
+   if(!boar)for(const s of [-1,1])part(a,'cylinder','trunk',s*.015,.28,.13,.004,.05,.004,0,0,s*.4);
+  }
+ }
+ // A festival dresses the sanctuary and forum: garlands, banners, incense and a crowd.
+ if((world.festivalUntil??0)>(world.day??0)){
+  for(const t of map.tiles.filter(t=>['temple','forum'].includes(visualFor(t.building?.type,definitions)))){
+   for(let i=0;i<8;i++){const ang=i/8*Math.PI*2,a=actor('reveller',t.x+.5+Math.cos(ang)*.85,t.y+.5+Math.sin(ang)*.85,{cx:t.x+.5,cz:t.y+.5,r:.85,phase:ang});person(a,['linen','red','sage','toga','tunicBlue','ochre'][i%6]);}
+   for(const [dx,dz] of [[-.48,-.48],[.48,-.48],[-.48,.48],[.48,.48]]){const a=actor('banner',t.x+.5+dx,t.y+.5+dz);part(a,'cylinder','timber',0,.35,0,.01,.7,.01);part(a,'box',(dx>0)===(dz>0)?'red':'gold',.06,.6,0,.12,.16,.008);part(a,'sphere','leaf',0,.72,0,.05,.03,.05);}
+   const incense=actor('smoke',t.x+.5,t.y+.5,{base:.4});for(let i=0;i<4;i++)part(incense,'sphere','smoke',0,i*.13,0,.05,.04,.05);
+  }
+ }
+ const road=roadOut(world,definitions);
+ setErrands(world);
+ // Soldiers and enemies (see military-picture.js). Figures stand in formation round an anchor that follows the record.
+ let picture=military;const soldiers=[],anchorOf=a=>a.side==='town'?picture.band?.meet??picture.aftermath?.meet:a.shore?picture.band?.to:picture.band?bandAt(picture.band):picture.aftermath?.to;
+ const bandAt=b=>({x:b.from.x+(b.to.x-b.from.x)*b.progress,z:b.from.z+(b.to.z-b.from.z)*b.progress});
+ const rank=(i,n,dir,sign)=>{const wide=Math.ceil(n/2),back=sign*(Math.floor(i/wide)*.26+.02+noise(i,570+n)*.08),col=i%wide-(wide-1)/2+(noise(i,580+n)-.5)*.3;return {ox:-dir.z*col*.27+dir.x*back,oz:dir.x*col*.27+dir.z*back};};
+ const DRESS={gaul:['skin','skin','sage','skin'],iberian:['linen','linen','wool','linen'],pirate:['sage','ochre','leather','red'],brigand:['leather','wool','leather','ochre'],italic:['leather','ochre','sage','wool']},foe=()=>picture.band?.culture??picture.aftermath?.culture??'italic';
+ const fighter=(kind,side,i,n,dir,role,extra={})=>{const sign=side==='town'?-1:1,culture=role==='warrior'?foe():undefined,a=actor(kind,0,0,{military:true,scale:1.35,side,dir,culture,face:Math.atan2(-dir.x*sign,-dir.z*sign),...rank(i,n,dir,sign),...extra});person(a,role==='warrior'?DRESS[culture][i%4]:'red',role);soldiers.push(a);return a;};
+ const prop=(x,z,build,extra={})=>{const a=actor('prop',x,z,extra);build(a);return a;};
+ const blaze=(tile,heat)=>{const t=map.tiles[tile];for(let i=0;i<5;i++){const a=actor('flame',t.x+.2+noise(tile,i+500)*.6,t.y+.2+noise(tile,i+520)*.6,{base:.3+noise(tile,i+540)*.2,heat});part(a,'cone','flame',0,.2,0,.11,.42,.11);part(a,'cone','ember',0,.12,0,.06,.22,.06);}const plume=actor('plume',t.x+.5,t.y+.5,{base:.7,heat});for(let i=0;i<8;i++)part(plume,'sphere','soot',0,i*.12,0,.1,.09,.1);};
+ if(picture){
+  for(const g of picture.guards){const a=actor('guard',g.x,g.z,{military:true,tile:g.tile,ax:g.ax,az:g.az});person(a,'red','soldier');}
+  if(picture.drill)for(let i=0;i<12;i++){const a=actor('drill',picture.drill.x+(i%4-1.5)*.17,picture.drill.z+(Math.floor(i/4)-1)*.17,{military:true});person(a,'red','soldier');}
+  if(picture.drill)prop(picture.drill.x-.42,picture.drill.z,a=>{part(a,'cylinder','timber',0,.3,0,.008,.6,.008);part(a,'box','red',0,.52,0,.12,.12,.006);part(a,'sphere','bronze',0,.62,0,.02,.02,.02);});
+  const b=picture.band,f=picture.aftermath;
+  if(b){
+   if(b.sea)for(let i=0;i<Math.min(3,Math.ceil(b.count/8));i++){const a=actor('raidship',0,0,{military:true,side:'foe',dir:b.dir,face:Math.atan2(-b.dir.x,-b.dir.z),ox:-b.dir.z*(i-1)*.9,oz:b.dir.x*(i-1)*.9});hull(a);for(let j=0;j<4;j++)part(a,'sphere',j%2?'red':'bronze',.16,.16,(j-1.5)*.13,.012,.05,.05);part(a,'box','dark',0,.97,0,.07,.05,.005);soldiers.push(a);}
+   else for(let i=0;i<b.count-b.fallen.foe;i++)fighter(b.phase==='fight'&&b.defenders?'fighter':'band','foe',i,b.count,b.dir,'warrior',{still:b.phase==='camp'||b.phase==='parley'});
+   // Pirates who have beached their boats fight on the shore.
+   if(b.sea&&b.phase==='fight')for(let i=0;i<Math.min(12,b.count-b.fallen.foe);i++)fighter('fighter','foe',i,12,b.dir,'warrior',{shore:true});
+   // The men sent out string along from the forum while the band comes on, then stand in line where they will meet it.
+   for(let i=0;i<b.defenders-b.fallen.town;i++)b.sortie&&b.sortie.progress<1?fighter('sortie','town',i,b.defenders,b.dir,'soldier',{lag:i*.04}):fighter('fighter','town',i,b.defenders,b.dir,'soldier');
+   // Men down where the lines met.
+   const down=(n,side,at,seed)=>{for(let i=0;i<n;i++){const a=actor('prop',at.x+(noise(i,seed)-.5)*.9,at.z+(noise(i,seed+1)-.5)*.9,{tilt:Math.PI/2,face:noise(i,seed+2)*6,culture:foe(),military:true,scale:1.35});person(a,side==='town'?'red':DRESS[foe()][i%4],side==='town'?'soldier':'warrior');}};
+   down(b.fallen.foe,'foe',b.sea?b.to:{x:(b.meet.x+b.to.x)/2,z:(b.meet.z+b.to.z)/2},600+b.id);down(b.fallen.town,'town',b.meet,640+b.id);
+   if(b.phase==='camp'&&!b.sea){for(let i=0;i<3;i++)prop(b.from.x-b.dir.z*(i-1)*.7-b.dir.x*.6,b.from.z+b.dir.x*(i-1)*.7-b.dir.z*.6,a=>{part(a,'cone','linen',0,.14,0,.22,.28,.22);part(a,'box','dark',0,.07,.2,.07,.12,.01);});const fire=actor('flame',b.from.x-b.dir.x*1.1,b.from.z-b.dir.z*1.1,{base:.02,heat:0});part(fire,'cone','flame',0,.08,0,.05,.16,.05);const smoke=actor('smoke',fire.x,fire.z,{base:.15});for(let i=0;i<4;i++)part(smoke,'sphere','smoke',0,i*.13,0,.05,.04,.05);}
+   if(b.phase==='fight'&&b.defenders&&!b.sea){const dust=actor('smoke',(b.to.x+b.meet.x)/2,(b.to.z+b.meet.z)/2,{base:.03});for(let i=0;i<4;i++)part(dust,'sphere','smoke',0,i*.13,0,.09,.05,.09);}
+  }
+  if(f){
+   for(const tile of f.burning)blaze(tile,2);
+   if(f.outcome==='plundered'&&!f.sea)f.burning.forEach((tile,k)=>{const t=map.tiles[tile];for(let i=0;i<4;i++){const ang=i/4*Math.PI*2+k,a=actor('looter',0,0,{military:true,culture:foe(),cx:t.x+.5,cz:t.y+.5,r:.8,phase:ang});person(a,DRESS[foe()][i],'warrior');}});
+   if(f.outcome==='repelled'&&!f.sea){
+    prop(f.to.x,f.to.z,a=>{part(a,'cylinder','trunk',0,.25,0,.02,.5,.02);part(a,'box','trunk',0,.38,0,.26,.02,.02);part(a,'sphere','bronze',0,.53,0,.045,.04,.045);part(a,'cylinder','wood',-.1,.34,.02,.08,.012,.08,Math.PI/2,0,0);part(a,'box','leather',0,.3,0,.09,.14,.04);},{kind:'trophy',military:true});
+    for(let i=0;i<8;i++)fighter('fighter','town',i,8,f.dir,'soldier',{cheer:true});
+    for(let i=0;i<3;i++){const a=actor('prop',f.to.x+(noise(i,560)-.5)*1.2,f.to.z+(noise(i,561)-.5)*1.2,{tilt:Math.PI/2,face:noise(i,562)*6,culture:foe()});person(a,DRESS[foe()][i],'warrior');}
+   }
+  }
+  if(picture.column&&road.length>1)for(let i=0;i<8;i++){const a=actor('column',0,0,{military:true,slot:i});person(a,'red','soldier');}
+ }
+ // One pool of townsfolk: on market days (nundinae) they crowd the markets; while citizens are away at
+ // the comitia in Rome they walk out along the road in procession, togate heads of household first.
+ const marketDay=w=>(w.day??0)%NUNDINAE===0;
+ const crowdMode=w=>w.governance?.comitia?.status==='away'&&road.length?'road':marketDay(w)?'market':null;
+ const shoppers=[];
+ // Fixed slots at the first three markets keep the instance budget flat however many are built.
+ for(const t of map.tiles.filter(t=>t.building?.progress===100&&visualFor(t.building.type,definitions)==='market').slice(0,quality==='low'?1:3)){
+  for(let i=0;i<(quality==='low'?6:12);i++){const ang=noise(t.id,i+400)*Math.PI*2,r=.62+noise(t.id,i+420)*.38,a=actor('shopper',t.x+.5+Math.cos(ang)*r,t.y+.5+Math.sin(ang)*r,{heading:Math.PI/2-ang+Math.PI,slot:shoppers.length,mode:crowdMode(world),visible:!!crowdMode(world)});person(a,['linen','wool','sage','ochre','tunicBlue','red'][i%6],i%5===4?'citizen':null);shoppers.push(a);}
+ }
+ // Windblown rain is visible only when the authoritative weather calls for it.
+ const rainy=/rain|storm|wet/.test(world.weather||'');
+ if(rainy&&quality!=='low')for(let i=0;i<200;i++){const a=actor('rain',noise(i,61)*map.width,noise(i,62)*map.height);part(a,'cylinder','linen',0,1,0,.003,.16,.003,0,0,-.18);}
+ for(const [key,list]of parts){const [shape,m]=key.split('/');const mesh=new THREE.InstancedMesh(geometries[shape],materials[m],list.length);mesh.name=`activity/${key}`;mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);mesh.castShadow=m!=='smoke';mesh.frustumCulled=false;group.add(mesh);meshes.set(key,mesh);}
+ function update(time){
+  for(const a of actors){
+   let x=a.x,z=a.z,y=ground(x,z),heading=0,bob=0;
+   if(a.journey){const p=sampleJourney(a.journey,time);x=p.x;z=p.z;heading=p.heading;a.moving=p.moving;a.loaded=p.loaded;a.journeyState=p.state;y=ground(x,z);}
+   else if(a.cargo){x=a.cargo.x;z=a.cargo.z;heading=a.cargo.heading;y=ground(x,z);}
+
+   if(a.kind==='boat'){if(a.traffic==='fishing'){const t=time*.18+a.seed;x+=Math.cos(t)*.32;z+=Math.sin(t)*.32;heading=-t;}else if(a.traffic==='moored')heading=a.heading+Math.sin(time*.4+a.seed)*.08;else heading=a.heading;y=.01+Math.sin(time+a.seed)*.015;}
+   else if(a.kind==='citizen'&&a.moving)bob=Math.sin(time*8+a.seed)*.007;
+   else if(a.kind==='sheep'||a.kind==='cattle'){heading=Math.sin(time*.13+a.seed)*.7;x+=Math.sin(time*.15+a.seed)*.14;z+=Math.cos(time*.17+a.seed)*.13;y=ground(x,z);}
+   else if(a.kind==='smoke')y+=a.base;
+   else if(a.kind==='worker')heading=Math.sin(time*2)*.15;
+   else if(a.kind==='fieldhand'){
+    // Working down the row: a step, a stoop to the ground, and up again.
+    const row=Math.sin(time*.06+a.seed)*.3;x+=Math.sin(a.face)*row;z+=Math.cos(a.face)*row;heading=a.face+(Math.cos(time*.06+a.seed)<0?Math.PI:0);a.tilt=.3+Math.sin(time*2.4+a.seed)*.28;a.moving=false;y=ground(x,z);
+   }
+   else if(a.kind==='ploughteam'){const row=Math.sin(time*.05+a.seed)*.42;x+=Math.sin(a.face)*row;z+=Math.cos(a.face)*row;heading=a.face+(Math.cos(time*.05+a.seed)<0?Math.PI:0);a.moving=true;y=ground(x,z);}
+   else if(a.kind==='builder'){
+    // Out along the street grid to the site and back: east–west first, then north–south.
+    const f=((time*.022+a.slot*.31+a.seed*.07)%2+2)%2,k=f<=1?f:2-f,dx=a.to.x-a.from.x,dz=a.to.y-a.from.y,total=Math.abs(dx)+Math.abs(dz)||1,d=k*total,onX=d<Math.abs(dx);
+    x=a.from.x+.5+(onX?Math.sign(dx)*d:dx);z=a.from.y+.5+(onX?0:Math.sign(dz)*(d-Math.abs(dx)));heading=Math.atan2(onX?Math.sign(dx)*(f<=1?1:-1):0,onX?0:Math.sign(dz)*(f<=1?1:-1));a.moving=true;bob=Math.sin(time*8+a.seed)*.006;y=ground(x,z);
+   }
+   else if(a.kind==='envoy'||a.kind==='caravan'||a.kind==='levy'||a.kind==='funeral'||a.kind==='wedding'){const f=a.kind==='levy'||a.kind==='funeral'||a.kind==='wedding'?((time*.02-a.slot*.018)%1+1)%1:((time*.03+a.slot*.37)%1+1)%1,p=pathPosition(road,a.inbound?1-f:f);x=p.x;z=p.z;heading=p.heading+(a.inbound?Math.PI:0);bob=Math.abs(Math.sin(time*9+a.seed))*.012;y=ground(x,z);}
+   else if(a.kind==='rain')y=((a.seed*.43-time*2)%3+3)%3;
+   else if(a.kind==='bird'){const t=time*a.speed+a.seed,sg=Math.sign(a.speed);x=a.cx+Math.cos(t)*a.r;z=a.cz+Math.sin(t)*a.r;y=ground(a.cx,a.cz)+a.h+Math.sin(time*.7+a.seed)*.12;heading=Math.atan2(-Math.sin(t)*sg,Math.cos(t)*sg);}
+   else if(a.kind==='fish'){const ph=(time*.45+a.seed*.37)%4;a.visible=ph<.7;const k=ph/.7;y=-.03+Math.sin(Math.min(1,k)*Math.PI)*.22;x+=(k-.5)*.3;heading=a.seed;}
+   else if(a.kind==='flame'){y=ground(x,z)+a.base;}
+   else if(a.kind==='spark'){const f=(time*.6+a.seed*.37)%1;y=ground(x,z)+a.base+f*1.1;x+=Math.sin(time*2+a.seed)*.08*f;}
+   else if(a.kind==='plume'){y=ground(x,z)+a.base;}
+   else if(a.kind==='bucket'){x+=Math.sin(time*3+a.seed)*.05;heading=Math.PI+Math.sin(time*3+a.seed)*.4;bob=Math.abs(Math.sin(time*6+a.seed))*.01;}
+   else if(a.kind==='deer'||a.kind==='boar'){const k=a.kind==='deer'?.21:.13;x+=Math.sin(time*k+a.seed)*.32;z+=Math.cos(time*k*.8+a.seed*1.3)*.28;heading=Math.atan2(Math.cos(time*k+a.seed),-Math.sin(time*k*.8+a.seed*1.3)*.8);y=ground(x,z);}
+   else if(a.kind==='reveller'){const ang=a.phase+time*.25;x=a.cx+Math.cos(ang)*a.r;z=a.cz+Math.sin(ang)*a.r;heading=-ang;bob=Math.abs(Math.sin(time*6+a.seed))*.025;y=ground(x,z);}
+   else if(a.kind==='shopper'&&a.mode==='road'){const i=a.slot,p=pathPosition(road,((time*.02+i/shoppers.length)%1+1)%1);x=p.x+Math.sin(i*2.4)*.18;z=p.z+Math.cos(i*2.4)*.18;heading=p.heading;a.moving=true;y=ground(x,z);}
+   else if(a.kind==='shopper'){x+=Math.sin(time*.3+a.seed)*.06;z+=Math.cos(time*.27+a.seed)*.06;heading=a.heading+Math.sin(time*.5+a.seed)*.5;y=ground(x,z);}
+   else if(a.kind==='guard'){const k=Math.sin(time*.22+a.seed)*.5+.5;x=a.x+(a.ax-a.x)*k;z=a.z+(a.az-a.z)*k;heading=Math.atan2((a.ax-a.x)*Math.cos(time*.22+a.seed),(a.az-a.z)*Math.cos(time*.22+a.seed));a.moving=true;y=ground(x,z);}
+   else if(a.kind==='drill'){const k=Math.sin(time*.5);x+=k*.3;heading=Math.cos(time*.5)>0?Math.PI/2:-Math.PI/2;a.moving=true;bob=Math.abs(Math.sin(time*7))*.006;y=ground(x,z);}
+   else if(a.kind==='sortie'){const b=picture.band,k=Math.max(0,(b?.sortie?.progress??1)-a.lag),from=b?.sortie?.from??b?.meet??a,to=b?.meet??a;x=from.x+(to.x-from.x)*k+a.ox*.4;z=from.z+(to.z-from.z)*k+a.oz*.4;heading=Math.atan2(to.x-from.x,to.z-from.z);a.moving=true;y=ground(x,z);}
+   else if(a.kind==='band'||a.kind==='fighter'||a.kind==='raidship'){const at=anchorOf(a)??a,beat=time*2.6+a.seed*1.9,lunge=a.kind==='fighter'&&!a.cheer?Math.max(0,Math.sin(beat))*.13*(a.side==='town'?1:-1):0,side=a.kind==='fighter'&&!a.cheer?Math.sin(time*1.3+a.seed*2.7)*.05:0;
+    x=at.x+a.ox+a.dir.x*lunge-a.dir.z*side;z=at.z+a.oz+a.dir.z*lunge+a.dir.x*side;heading=a.face+(a.still?Math.sin(time*.4+a.seed)*.8:0);a.moving=!a.still&&!a.cheer;
+    if(a.kind==='raidship')y=.01+Math.sin(time+a.seed)*.015;else{y=ground(x,z);bob=a.cheer?Math.abs(Math.sin(time*5+a.seed))*.05:0;}}
+   else if(a.kind==='looter'){const ang=a.phase+time*.5;x=a.cx+Math.cos(ang)*a.r;z=a.cz+Math.sin(ang)*a.r;heading=-ang;a.moving=true;y=ground(x,z);}
+   else if(a.kind==='column'){const p=pathPosition(road,((time*.015+a.slot*.012)%1+1)%1);x=p.x+(a.slot%2-.5)*.14;z=p.z+(a.slot%2-.5)*.14;heading=p.heading;a.moving=true;y=ground(x,z);}
+   else if(a.face!==undefined)heading=a.face;
+   else if(a.kind==='hen'){x+=Math.sin(time*.5+a.seed)*.09;z+=Math.cos(time*.43+a.seed)*.05;heading=Math.sin(time*.6+a.seed)*2;bob=-Math.max(0,Math.sin(time*3.1+a.seed))*.012;}
+   dummy.position.set(x,y+bob,z);dummy.rotation.set(a.kind==='boat'||a.kind==='raidship'?Math.sin(time+a.seed)*.02:a.tilt??0,heading,0);dummy.scale.setScalar(a.visible===false?0:a.scale??1);dummy.updateMatrix();a.matrix??=new THREE.Matrix4();a.matrix.copy(dummy.matrix);
+  }
+  for(const [key,list]of parts){const mesh=meshes.get(key);for(const {a,p}of list){let px=p.x,py=p.y,pz=p.z,s=1;
+   if(a.kind==='smoke'){const f=(time*.16+p.y+a.seed*.1)%1;px+=f*.23;py=f*.7;s=.7+f*2;}
+   else if(a.kind==='flame'){const f=Math.sin(time*11+a.seed*3.1+p.y*20);s=(.75+.25*f)*(.7+a.heat*.15);py=p.y*s;}
+   else if(a.kind==='plume'){const f=(time*.22+p.y*.8+a.seed*.1)%1;px+=f*.5;py=f*(1+a.heat*.25);s=.8+f*(2+a.heat*.3);}
+   else if(a.kind==='banner'&&p.sx>.1){dummy.rotation.y=Math.sin(time*2+a.seed)*.3;}
+   if(p.load&&!a.loaded)s=0;
+   if(p.sail&&a.traffic==='moored')s=.35;
+   dummy.position.set(px,py,pz);if(a.kind==='bird')dummy.rotation.set(p.rx,p.ry,p.rz+(p.limb?Math.sin(time*9+a.seed)*.55*p.limb:0));
+   else if(a.kind==='fish')dummy.rotation.set(p.rx+(((time*.45+a.seed*.37)%4)/.7-.5)*1.4,p.ry,p.rz);
+   else{
+    // A limb swings about its joint (hip, shoulder), `joint` above the part's centre, not about its own middle.
+    const swing=p.limb&&a.moving!==false?Math.sin(time*7+a.seed)*.33*p.limb:0;
+    if(swing&&p.joint)dummy.position.set(px,py+p.joint*(1-Math.cos(swing)),pz-p.joint*Math.sin(swing));
+    dummy.rotation.set(p.rx+swing,p.ry,p.rz);
+   }
+   dummy.scale.set(p.sx*s,p.sy*s,p.sz*s);dummy.updateMatrix();result.multiplyMatrices(a.matrix,dummy.matrix);mesh.setMatrixAt(p.index,result);
+  }mesh.instanceMatrix.needsUpdate=true;}
+ }
+ update(0);
+ function setWorld(next,nextPicture=picture){current=next;picture=nextPicture;setCargo(next);setBoats(next);setErrands(next);const mode=crowdMode(next);for(const a of shoppers){a.mode=mode;a.visible=!!mode;}}
+ /** The selectable figure nearest a screen point, with its facts. Walkers are street-use texture, not tracked people, so they are not selectable. */
+ function pick(point,project){
+  let best=null,gap=Infinity;
+  for(const a of actors){
+   const reach=PICK_RADIUS[a.kind];if(a.visible===false||!a.matrix||!reach)continue;
+   const p=project(a.matrix.elements[12],a.matrix.elements[13]+.15,a.matrix.elements[14]),d=Math.hypot(p.x-point.x,p.y-point.y);
+   if(d<reach&&d<gap){const info=unitInfo(a,current,definitions,picture);if(info){gap=d;best={actor:a,info};}}
+  }
+  return best;
+ }
+ return {group,actors,update,setWorld,pick,describe:a=>unitInfo(a,current,definitions,picture),get counts(){return actors.reduce((r,a)=>(r[a.kind]=(r[a.kind]||0)+(a.visible===false?0:1),r),{});},dispose(){for(const mesh of meshes.values())mesh.dispose();}};
+}

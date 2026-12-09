@@ -1,0 +1,79 @@
+{
+  "id": "ager.civic-ledger",
+  "name": "Civic ledger",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "panels": [
+    {
+      "id": "stores",
+      "title": "What belongs to the community",
+      "description": "A read-only extension of the public accounts. These figures are read from the live presentation model, not independently simulated.",
+      "metrics": [
+        {
+          "label": "Treasury",
+          "path": "treasury",
+          "format": "currency"
+        },
+        {
+          "label": "Public grain",
+          "path": "grain"
+        },
+        {
+          "label": "Residents",
+          "path": "population"
+        },
+        {
+          "label": "Private works completed",
+          "path": "stats.privateBuildings"
+        }
+      ],
+      "table": {
+        "path": "cohorts",
+        "columns": [
+          {
+            "label": "Households",
+            "field": "name"
+          },
+          {
+            "label": "Residents",
+            "field": "count"
+          },
+          {
+            "label": "Food access",
+            "field": "food"
+          }
+        ]
+      },
+      "chart": {
+        "path": "stats.priceHistory",
+        "x": "day",
+        "y": "price"
+      }
+    }
+  ],
+  "overlays": [
+    {
+      "id": "work-progress",
+      "label": "Extension: construction progress",
+      "path": "map.tiles",
+      "value": "building.progress",
+      "colors": [
+        {
+          "upto": 49,
+          "color": "#b98648",
+          "label": "Early works"
+        },
+        {
+          "upto": 99,
+          "color": "#c2ac68",
+          "label": "Taking shape"
+        },
+        {
+          "upto": 100,
+          "color": "#5f8057",
+          "label": "Complete"
+        }
+      ]
+    }
+  ]
+}

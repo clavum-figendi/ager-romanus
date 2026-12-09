@@ -1,0 +1,86 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+import {pathToFileURL} from 'node:url';
+import {resolve} from 'node:path';
+import {mkdir, writeFile, readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {createWorld,advance,saveWorld,stateHash} from '../src/sim.js';
+import {immersiveContent} from '../src/immersive-campaign.js';
+import {openCompat} from './helpers/welcome.mjs';
+
+const browser=await chromium.launch({headless:true});
+try{
+ const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[],network=[];
+ await page.addInitScript(()=>{const key='ager-romanus.settings.v1';if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({graphicsQuality:'canvas',audio:false,sources:true}));});
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.route(/^https?:/,r=>{network.push(r.request().url());return r.abort();});
+ await page.goto(pathToFileURL(resolve('dist/Ager Romanus.html')).href);
+ await page.waitForFunction(()=>!!window.__AGER__);
+ assert.equal(await page.locator('#history-mode').inputValue(),'grounded');
+ assert.equal(await (await openCompat(page)).locator('#evidence-profile').inputValue(),'mediterranean-v1');
+ await page.locator('[data-action="new"]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();
+ let w=await page.evaluate(()=>__AGER__.snapshot());
+ assert.equal(w.options.historyMode,'grounded');assert.equal(w.options.evidenceProfile,'mediterranean-v1');
+ const hash=await page.evaluate(()=>__AGER__.hash());
+ await page.keyboard.press('a');
+ assert.match(await page.locator('#modal-body').innerText(),/Crop production/);
+ const summary=page.locator('#calendar-evidence > summary');await summary.focus();await page.keyboard.press('Enter');
+ assert.equal(await page.locator('#calendar-evidence').getAttribute('open'),'');
+ assert.match(await page.locator('#calendar-evidence').innerText(),/Columella/);
+ assert.match(await page.locator('#calendar-evidence').innerText(),/advisory/);
+ assert.equal(await page.evaluate(()=>__AGER__.hash()),hash);
+ await page.keyboard.press('Escape');await page.keyboard.press('l');
+ await page.keyboard.press('Escape');
+ await page.locator('.rail [data-panel="settings"]').click();
+ assert.match(await page.locator('#modal-body').innerText(),/Mediterranean evidence\) is fixed at creation/);
+ await page.locator('[data-action="save"]').click();
+ await page.waitForTimeout(800);await page.reload();await page.locator('[data-action="continue"]').click();
+ assert.equal(await page.evaluate(()=>__AGER__.hash()),hash);
+ // Import an actually advanced public-API campaign; inspect real structured report.
+ const historical=createWorld(240,{content:immersiveContent(),scenario:'wartime-218',rules:'living',historyMode:'grounded',evidenceProfile:'mediterranean-v1'});
+ advance(historical,90);
+ await page.locator('#import-file').setInputFiles({name:'evidence.rsave',mimeType:'application/json',buffer:Buffer.from(saveWorld(historical))});
+ await page.waitForFunction(h=>__AGER__.hash()===h,stateHash(historical));
+ await page.keyboard.press('j');
+ const claim=page.locator('[data-chronicle-claim="chronicle:punic-war:v1"]');
+ await claim.locator('summary').focus();await page.keyboard.press('Space');
+ assert.equal(await claim.getAttribute('open'),'');
+ assert.match(await claim.innerText(),/21.18/);assert.match(await claim.innerText(),/day within the year is invented/);
+ assert.match(await claim.innerText(),/In the game\./);
+ assert.equal(await page.evaluate(()=>__AGER__.hash()),stateHash(historical));
+ assert.ok(await claim.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Expanded evidence does not overflow');
+ await page.setViewportSize({width:800,height:900});
+ assert.ok(await claim.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Evidence wraps at narrow desktop width');
+ await page.setViewportSize({width:1440,height:1000});
+ await mkdir('artifacts/evidence-ui',{recursive:true});
+ await page.screenshot({path:'artifacts/evidence-ui/chronicle.png'});
+ await page.keyboard.press('Escape');
+ // Imported released campaigns never acquire the selected welcome profile.
+ const legacy=createWorld(77,{rules:'living',historyMode:'chronology'}),legacyHash=stateHash(legacy);
+ await page.locator('#import-file').setInputFiles({name:'legacy.rsave',mimeType:'application/json',buffer:Buffer.from(saveWorld(legacy))});
+ await page.waitForFunction(h=>__AGER__.hash()===h,legacyHash);
+ await page.locator('.rail [data-panel="settings"]').click();
+ {const text=await page.locator('#modal-body').innerText();assert.match(text,/farming calendar is fixed at creation/);assert.doesNotMatch(text,/Mediterranean evidence/);}
+ await page.locator('[data-action="save"]').click();await page.reload();
+ await page.locator('[data-action="continue"]').click();
+ assert.equal(await page.evaluate(()=>__AGER__.hash()),legacyHash);
+ assert.ok(!Object.hasOwn((await page.evaluate(()=>__AGER__.snapshot())).options,'evidenceProfile'));
+ // Explicit released chronology selection, then Classic, via visible new-game UI.
+ await page.locator('[data-action="game-menu"]').click();
+ await page.locator('[data-action="menu"]').click();
+ if(!await page.locator('#rules-mode').isVisible())await page.locator('.welcome-options > summary').click();
+ await (await openCompat(page)).locator('#evidence-profile').selectOption('legacy-v1');
+ await page.locator('#history-mode').selectOption('chronology');
+ await page.locator('[data-action="new"]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();
+ w=await page.evaluate(()=>__AGER__.snapshot());assert.equal(w.options.historyMode,'chronology');assert.ok(!Object.hasOwn(w.options,'evidenceProfile'));
+ await page.locator('[data-action="game-menu"]').click();await page.locator('[data-action="menu"]').click();
+ await page.locator('#rules-mode').selectOption('classic');
+ assert.equal(await (await openCompat(page)).locator('#evidence-profile').isDisabled(),true);
+ await page.locator('[data-action="new"]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();
+ w=await page.evaluate(()=>__AGER__.snapshot());assert.ok(!w.living);assert.ok(!Object.hasOwn(w.options,'evidenceProfile'));
+ assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
+ const files=['index.html','src/main.js','src/panels.js','src/panel-visuals.js','src/evidence-ui.js','src/sim.js','src/living.js','src/crop-calendars.js','src/chronicle-evidence.js','src/almanac.js','src/immersive-campaign.js','dist/Ager Romanus.html','tests/evidence-ui.browser.mjs'];
+ const hashes=Object.fromEntries(await Promise.all(files.map(async f=>[f,createHash('sha256').update(await readFile(f)).digest('hex')])));
+ await writeFile('artifacts/evidence-ui/receipt.json',JSON.stringify({status:'PASS',browser:browser.version(),hash,legacyHash,reportDay:historical.day,errors,network,hashes},null,2));
+ console.log('Evidence offline UI PASS: recommended defaults, actual new campaign, keyboard evidence disclosures, real stable-ID chronicle, identity-preserving save/continue and legacy import, explicit released chronology and Classic, zero HTTP/page errors.');
+}finally{await browser.close();}

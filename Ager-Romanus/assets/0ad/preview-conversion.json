@@ -1,0 +1,13 @@
+{
+  "tool": "tools/render-0ad-previews.mjs",
+  "file": "assets/0ad/converted/previews.js",
+  "sha256": "db584330de834d57c5f978cdcf4aa6041e14b74825264826720c08515279e3fd",
+  "keys": [
+    "housing",
+    "farm",
+    "workshop",
+    "smithy",
+    "granary"
+  ],
+  "changes": "Rendered from the same imported geometry, UV0 atlas, UV1 AO and actor ground transform as playable scene; 144px offline construction thumbnails."
+}

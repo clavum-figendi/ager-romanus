@@ -1,0 +1,27 @@
+import {spawn} from 'node:child_process';
+import {runBrowserScript} from './browser-script-runner.mjs';
+import {buildGame} from './build.mjs';
+import {mkdir} from 'node:fs/promises';
+import {resolve} from 'node:path';
+// Offline journeys exercise this exact source snapshot, never a stale dist.
+await buildGame();
+process.env.JOURNEY_OUTPUT ||= resolve('artifacts/contracts-keyboard');
+await mkdir(process.env.JOURNEY_OUTPUT,{recursive:true});
+let server;
+if(process.argv.includes('--reuse')){const r=await fetch('http://127.0.0.1:4173/index.html',{signal:AbortSignal.timeout(10000)});if(!r.ok||!(await r.text()).includes('Ager Romanus'))throw new Error('The reused port is not the game server');}
+else{server=spawn(process.execPath,['tools/serve.mjs'],{env:{...process.env,PORT:'4173'},stdio:['ignore','pipe','inherit']});await new Promise((resolve,reject)=>{const timer=setTimeout(()=>{server.kill();reject(new Error('Static server startup timed out'));},10000);server.stdout.on('data',data=>{if(data.toString().includes('Ager Romanus at')){clearTimeout(timer);resolve();}});server.on('error',error=>{clearTimeout(timer);reject(error);});server.on('exit',code=>{clearTimeout(timer);reject(new Error('Static server exited '+code));});});}
+const scripts=['browser.mjs','decisions.browser.mjs','content.browser.mjs','content-security.browser.mjs','society.browser.mjs','logistics.browser.mjs','animals.browser.mjs','editor.browser.mjs','extensions.browser.mjs','extension-import-race.browser.mjs','renderer.browser.mjs','typography.browser.mjs','ui-smoke.browser.mjs','join-diagnosis.browser.mjs','keyboard-and-legend.browser.mjs','client-flows.browser.mjs','multiplayer.browser.mjs','multiplayer-expanded.browser.mjs','multiplayer-content.browser.mjs','offline.browser.mjs','immersion-city.browser.mjs','immersion-atlas.browser.mjs','immersion-detail.browser.mjs','immersion-editor.browser.mjs','soundscape-immersion.browser.mjs','scene-renderer.browser.mjs','scene-performance.browser.mjs','scene-previews.browser.mjs'];
+scripts.push('client-journey.browser.mjs','client-journey-gaps.browser.mjs','presentation-regressions.browser.mjs','presentation-details.browser.mjs');
+scripts.push('scene-fallback-motion.browser.mjs');
+scripts.push('audio-pack.browser.mjs');
+scripts.push('build-planner.browser.mjs','input-preservation.browser.mjs','shared-ui.browser.mjs','route-confirm.browser.mjs','imported-art.browser.mjs','imported-art.offline.mjs');
+scripts.push('scene-static-batches.browser.mjs');
+scripts.push('territory-targets.browser.mjs');
+scripts.push('city-picture.browser.mjs','hinterland-browser.mjs','territory-integration-browser.mjs','regional.browser.mjs','territory-region-integration.browser.mjs');
+scripts.push('living-offline.browser.mjs','layout.browser.mjs');
+scripts.push('sicily-browser.mjs','evidence-ui.browser.mjs');
+scripts.push('contracts-keyboard.browser.mjs','public-projects.browser.mjs','forced-recovery.browser.mjs','all-campaigns-offline.browser.mjs');
+scripts.push('civic-intro.browser.mjs','hinterland-rich-browser.mjs','frontiers-integrated.browser.mjs');
+scripts.push('rust-core.browser.mjs','towns-trades.browser.mjs','geography.browser.mjs','story.browser.mjs','world.browser.mjs','map-ui.browser.mjs','lessons.browser.mjs','flows-undo.browser.mjs','markets.browser.mjs','house-calendar.browser.mjs');
+try{for(const file of scripts){console.log('\nBROWSER CHECK '+file);await runBrowserScript('tests/'+file,{timeoutMs:file==='client-flows.browser.mjs'?900000:600000});}console.log('\nAll '+scripts.length+' browser checks passed.');}
+finally{if(server&&server.exitCode===null&&server.signalCode===null)await new Promise(resolve=>{server.once('exit',resolve);server.kill();});}

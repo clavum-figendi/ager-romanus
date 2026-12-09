@@ -1,0 +1,13 @@
+import {keyedRandom} from './kernel.js';
+// Only the year-level chronology is historical. Within-year dates and all
+// modifier values/durations are explicitly gameplay abstractions.
+export const HISTORICAL_TIMELINE=Object.freeze([
+ {id:'world.hannibal-italy',yearBCE:218,withinYear:210,title:'Hannibal reaches northern Italy',claim:'claim.hannibal-218',text:'The wider war alters military demand and the security of roads. Its consequences here depend on supplies, routes and policy.',duration:360,modifiers:{roadSecurityDelta:-1800,seaSecurityDelta:-800,militaryDemandBp:14000,externalSupplyBp:8500}},
+ {id:'world.trasimene',yearBCE:217,withinYear:90,title:'News from Lake Trasimene',claim:'claim.trasimene-217',text:'A Roman defeat intensifies uncertainty in central Italy. Officials seek supplies and travelers report disrupted traffic.',duration:270,modifiers:{roadSecurityDelta:-3000,seaSecurityDelta:0,militaryDemandBp:16000,externalSupplyBp:8000}},
+ {id:'world.cannae',yearBCE:216,withinYear:150,title:'The war after Cannae',claim:'claim.cannae-216',text:'War and changing allegiances put pressure on transport and obligations. No local famine or population loss is imposed by this event.',duration:540,modifiers:{roadSecurityDelta:-2500,seaSecurityDelta:-1400,militaryDemandBp:18000,externalSupplyBp:7000}}
+]);
+export function scheduleTimeline(seed,startYearBCE,mode){
+ if(!Number.isSafeInteger(seed)||seed<0||!Number.isSafeInteger(startYearBCE)||startYearBCE<1||startYearBCE>1000||!['chronology','grounded','counterfactual'].includes(mode))throw new Error('Invalid historical schedule request');
+ if(mode==='counterfactual')return Array.from({length:12},(_,i)=>{const day=360+i*720+keyedRandom(seed,'counterfactual-boundary',i)%360;return {id:'counterfactual.pressure-'+i,day,yearBCE:startYearBCE-Math.floor(day/360),title:'Uncertain pressure from beyond the region',claim:null,text:'A hypothetical regional disturbance changes trade risk and military demand. This event is invented.',duration:180+keyedRandom(seed,'counterfactual-duration',i)%181,modifiers:{roadSecurityDelta:-1000-(keyedRandom(seed,'counterfactual-risk',i)%2000),seaSecurityDelta:-800,militaryDemandBp:13000,externalSupplyBp:8500},dateBasis:'Counterfactual procedural event'};});
+ return HISTORICAL_TIMELINE.filter(e=>e.yearBCE<=startYearBCE).map(e=>({...structuredClone(e),day:Math.max(0,(startYearBCE-e.yearBCE)*360+e.withinYear+(mode==='grounded'?(keyedRandom(seed,'historical-timing',e.id)%361)-180:0)),dateBasis:mode==='chronology'?'Historical year; within-year placement uses the simplified game calendar':'Historically grounded timing with seeded variation'})).sort((a,b)=>a.day-b.day||(a.id<b.id?-1:1));
+}

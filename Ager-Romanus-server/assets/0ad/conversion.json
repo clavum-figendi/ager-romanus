@@ -1,0 +1,247 @@
+{
+  "tool": "tools/convert-0ad-art.mjs + tools/convert-0ad-textures.py",
+  "three": "0.187.0",
+  "format": "LE float32 attributes / uint16 indices, base64; all transforms baked",
+  "changes": "Z-up and unit conversion via Three MIT ColladaLoader; world matrices flattened; shell centred horizontally, authored Y=0 actor ground preserved (underground plinths remain buried); uniform fit to .88 tile maximum horizontal dimension. UV0 atlas and UV1 AO independently preserved. Player-colour mask baked muted ochre into opaque atlas. Normal/parallax/specular intentionally not used: diffuse + AO + fixed nonmetallic roughness, no specular-as-roughness.",
+  "models": [
+    {
+      "name": "roman_house_a",
+      "sourceAxis": "Z_UP",
+      "sourceUnit": "<unit name=\"inch\" meter=\"0.0254\"/>",
+      "contributor": "Blender User",
+      "sourceBounds": {
+        "min": [
+          -0.2241856231482328,
+          -0.16519248466491704,
+          -0.22508192763020088
+        ],
+        "max": [
+          0.21255902790899453,
+          0.2840687799453736,
+          0.22632961726480846
+        ]
+      },
+      "normalizedSize": [
+        0.8514077614469295,
+        0.8758081562778981,
+        0.88
+      ],
+      "metresToTile": 1.9494406156685093,
+      "meshCount": 1,
+      "vertices": 2098,
+      "triangles": 1173
+    },
+    {
+      "name": "roman_house_b",
+      "sourceAxis": "Z_UP",
+      "sourceUnit": "<unit name=\"inch\" meter=\"0.0254\"/>",
+      "contributor": "Blender User",
+      "sourceBounds": {
+        "min": [
+          -0.1978985430717468,
+          -0.23477891063690187,
+          -0.18314342384338383
+        ],
+        "max": [
+          0.20227678842544555,
+          0.3253760211944581,
+          0.1748802412033082
+        ]
+      },
+      "normalizedSize": [
+        0.88,
+        1.2318009162817551,
+        0.7873069638309264
+      ],
+      "metresToTile": 2.199036099270837,
+      "meshCount": 1,
+      "vertices": 2465,
+      "triangles": 1376
+    },
+    {
+      "name": "roman_house_c",
+      "sourceAxis": "Z_UP",
+      "sourceUnit": "<unit name=\"inch\" meter=\"0.0254\"/>",
+      "contributor": "Blender User",
+      "sourceBounds": {
+        "min": [
+          -0.19142547645568847,
+          -0.15336615953445437,
+          -0.20834726333618167
+        ],
+        "max": [
+          0.19659277248382567,
+          0.257331967163086,
+          0.1677372542381287
+        ]
+      },
+      "normalizedSize": [
+        0.88,
+        0.9314364787780233,
+        0.8529350781050085
+      ],
+      "metresToTile": 2.267934568554733,
+      "meshCount": 1,
+      "vertices": 1685,
+      "triangles": 925
+    },
+    {
+      "name": "roman_house_d",
+      "sourceAxis": "Z_UP",
+      "sourceUnit": "<unit name=\"inch\" meter=\"0.0254\"/>",
+      "contributor": "Blender User",
+      "sourceBounds": {
+        "min": [
+          -0.18589670782089232,
+          -0.23192516040802003,
+          -0.20426744937896732
+        ],
+        "max": [
+          0.223845033454895,
+          0.25609904823303226,
+          0.1783891476631165
+        ]
+      },
+      "normalizedSize": [
+        0.8799999999999999,
+        1.048126808528072,
+        0.8218293902606901
+      ],
+      "metresToTile": 2.1476942946061555,
+      "meshCount": 1,
+      "vertices": 2049,
+      "triangles": 1085
+    },
+    {
+      "name": "rome_fc",
+      "sourceAxis": "Z_UP",
+      "sourceUnit": "<unit name=\"inch\" meter=\"0.0254\"/>",
+      "contributor": "Blender User",
+      "sourceBounds": {
+        "min": [
+          -0.2767792297363281,
+          -0.07088296747207647,
+          -0.21108115653991702
+        ],
+        "max": [
+          0.2980822172164917,
+          0.3253760211944581,
+          0.22869306602478034
+        ]
+      },
+      "normalizedSize": [
+        0.8800000000000001,
+        0.6065947053415284,
+        0.6732079841296015
+      ],
+      "metresToTile": 1.5308036478435536,
+      "meshCount": 1,
+      "vertices": 3639,
+      "triangles": 1932
+    },
+    {
+      "name": "rome_workshop",
+      "sourceAxis": "Z_UP",
+      "sourceUnit": "<unit name=\"meter\" meter=\"1\"/>",
+      "contributor": "Blender User",
+      "sourceBounds": {
+        "min": [
+          -14.822019577026367,
+          -12.633870124816898,
+          -14.39109039306641
+        ],
+        "max": [
+          13.32096004486084,
+          11.225270271301273,
+          14.446649551391603
+        ]
+      },
+      "normalizedSize": [
+        0.8587989944759937,
+        0.7280752093965315,
+        0.88
+      ],
+      "metresToTile": 0.030515567506153227,
+      "meshCount": 1,
+      "vertices": 20646,
+      "triangles": 10740
+    },
+    {
+      "name": "rome_storehouse",
+      "sourceAxis": "Z_UP",
+      "sourceUnit": "<unit name=\"inch\" meter=\"0.0254\"/>",
+      "contributor": "Blender User",
+      "sourceBounds": {
+        "min": [
+          -0.1924962910103497,
+          -0.006926160931587258,
+          -0.21072200333557728
+        ],
+        "max": [
+          0.2011906842527888,
+          0.2929757944107056,
+          0.17605333695410563
+        ]
+      },
+      "normalizedSize": [
+        0.88,
+        0.6703643688613753,
+        0.8645505714976333
+      ],
+      "metresToTile": 2.2352784198964475,
+      "meshCount": 1,
+      "vertices": 1299,
+      "triangles": 656
+    }
+  ],
+  "converted": {
+    "models.json": {
+      "bytes": 1951561,
+      "sha256": "4dbcaa49a759ea3edd4989357cbcfb35e1a7dd7450245dfd8ff5eb49e26ed979"
+    },
+    "pack.js": {
+      "bytes": 7490467,
+      "sha256": "769478a408aca496952f0cd1d2b1555a4af7aee20e0214b06b6d73e4347bf6fe"
+    },
+    "atlas.png": {
+      "bytes": 2172065,
+      "sha256": "2f549b145f6c863006630d2105b4dbfd8cbaef610a4cc3e555b6cec975df78d9"
+    },
+    "dirt.png": {
+      "bytes": 609700,
+      "sha256": "85bd01777a6e69efe0e3ec5df8a553f5ac63ac28db0cf4ebb0e58c9edb5fd2ff"
+    },
+    "farmland.png": {
+      "bytes": 623248,
+      "sha256": "037eca70ceb8ce058d861006c6e41ed1fa3a0df6ee9d1125bdffbd23175710ae"
+    },
+    "rome_house_a.png": {
+      "bytes": 68372,
+      "sha256": "3bd663a7e5241d17a40ba5fb4f4cdc1f538da9c6fb500724d39dacd9b401aa94"
+    },
+    "rome_house_b.png": {
+      "bytes": 74853,
+      "sha256": "cf4add781f1c339e67713a37471801547ae724d1f97ccbb98473346ad3256b9e"
+    },
+    "rome_house_c.png": {
+      "bytes": 67548,
+      "sha256": "2af0655a4025dcac5abda390621ad36f0b5a84399137eb3568f45e60c53b5744"
+    },
+    "rome_house_d.png": {
+      "bytes": 64265,
+      "sha256": "024a301c606562b9de6001bbc44389dbac75d455af310a9eb8b454da6cc90a0a"
+    },
+    "rome_fc.png": {
+      "bytes": 77295,
+      "sha256": "9579fbcd79d326c1caed50e5675dce879a8da730dc50eb1feb1805f5d92084a2"
+    },
+    "rome_workshop.png": {
+      "bytes": 329482,
+      "sha256": "275f890e0bdb9f293eea651a2d7ab9abe0c47110347c3fa6686883d6aa00ac77"
+    },
+    "rome_storehouse.png": {
+      "bytes": 66959,
+      "sha256": "569bc22fb1f0860efa2d3d2b150acf697f6d1a350c8b036329b45678e5ebce68"
+    }
+  }
+}

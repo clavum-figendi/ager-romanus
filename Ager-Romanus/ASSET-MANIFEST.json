@@ -1,0 +1,358 @@
+{
+  "schemaVersion": 1,
+  "package": "ager-romanus.core",
+  "assets": [
+    {
+      "id": "art.frontier-landscapes",
+      "source": "Original SVG and Canvas geometry; geography informed by Cosa Excavations and Museo Archeologico di Fregellae A. Maiuri",
+      "author": "Ager Romanus contributors, AI-assisted",
+      "generator": "src/frontier-art.js; src/hinterland-art.js; src/hinterland-view.js",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "licenseFile": "docs/licenses/frontier-art.txt",
+      "acquisitionDate": "2026-11-22",
+      "originalLocation": "src/frontier-art.js",
+      "modifications": "Original layered Cosa coastal and Fregellae inland panoramas, farm and sailing pieces, rural palettes and schematic water-margin scenery. Not georeferenced or a surveyed ancient reconstruction. No third-party visual asset, image-model service or runtime network dependency.",
+      "redistributionPermission": true,
+      "attributionRequired": false
+    },
+    {
+      "id": "data.regional-relief",
+      "source": "https://registry.opendata.aws/terrain-tiles/",
+      "author": "Mapzen; Copernicus/EU-DEM; USGS; NOAA",
+      "generator": "tools/build-regional-data.py",
+      "license": "Copernicus open-data terms / U.S. Government public-domain data; provider notices retained",
+      "licenseUrl": "https://land.copernicus.eu/en/data-policy",
+      "licenseFile": "docs/licenses/regional-geography.txt",
+      "acquisitionDate": "2026-11-17",
+      "originalLocation": "assets/geography/terrain/",
+      "manifest": "assets/geography/terrain-intake.json",
+      "modifications": "Nine verified Terrarium tiles decoded and bilinearly resampled at pixel centers to a257×257 measured height grid; rounded metres, retained bathymetry; artistic hillshade and colors. Modern relief is not a surveyed ancient shoreline.",
+      "redistributionPermission": true,
+      "attributionRequired": true
+    },
+    {
+      "id": "data.itiner-e",
+      "source": "https://doi.org/10.5281/zenodo.17122148",
+      "author": "de Soto, Pažout, Brughmans and Itiner-e contributors",
+      "generator": "tools/build-regional-data.py",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "licenseFile": "docs/licenses/regional-geography.txt",
+      "acquisitionDate": "2026-11-17",
+      "originalLocation": "Itiner-e static2024 itinere_roads.gpkg",
+      "manifest": "assets/geography/road-source-subset.json",
+      "modifications": "Bounded122-record original geometry/property subset; EPSG3395 transformed toWGS84, unusedZ discarded, coordinates rounded. Only separately curated Republican corridors rendered; unknown dates never approve the entire Imperial network.",
+      "redistributionPermission": true,
+      "attributionRequired": true
+    },
+    {
+      "id": "art.0ad-shells",
+      "source": "https://gitea.wildfiregames.com/0ad/0ad",
+      "author": "Wildfire Games and contributors",
+      "authorUrl": "https://www.wildfiregames.com/",
+      "generator": "tools/convert-0ad-art.mjs",
+      "license": "CC-BY-SA-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "licenseFile": "docs/licenses/0ad-art.txt",
+      "acquisitionDate": "2026-11-17",
+      "originalLocation": "binaries/data/mods/public/art at 14b258b1026030c3c44e49e092a2771f3bff5245",
+      "manifest": "assets/0ad/source-manifest.json",
+      "modifications": "Seven civilian shells fitted to game parcels with original ground origin and UV0/AO1; opaque ochre atlas, selected Mediterranean terrain, derived construction previews. Exact conversions and omissions in assets/0ad/conversion.json and dependencies.json.",
+      "redistributionPermission": true,
+      "attributionRequired": true
+    },
+    {
+      "id": "art.immersive-scene",
+      "source": "original Three.js geometry and procedural textures",
+      "author": "Ager Romanus contributors, AI-assisted",
+      "generator": "src/scene-renderer.js",
+      "license": "MIT",
+      "acquisitionDate": "2026-11-16",
+      "originalLocation": "src/scene-architecture.js",
+      "modifications": "Original textured models, terrain, lighting and activity",
+      "redistributionPermission": true,
+      "attributionRequired": true,
+      "aiMetadata": {
+        "method": "AI-assisted geometry and shader programming",
+        "historicalReview": "Early Republican visual vocabulary; local layout sources in the Civilopedia"
+      }
+    },
+    {
+      "id": "art.building-miniatures",
+      "source": "renders of original project models, excluding separately licensed imported-shell previews",
+      "author": "Ager Romanus contributors",
+      "generator": "src/building-previews.js",
+      "license": "MIT",
+      "acquisitionDate": "2026-11-16",
+      "originalLocation": "src/scene-renderer.js createBuildingPreview",
+      "modifications": "Original miniatures retained as fallback; imported-shell previews are covered by art.0ad-shells and remain CC BY-SA 3.0",
+      "redistributionPermission": true,
+      "attributionRequired": true,
+      "aiMetadata": {
+        "method": "Rendered original procedural geometry",
+        "historicalReview": "Same architecture as the interactive city"
+      }
+    },
+    {
+      "id": "data.historical-atlas",
+      "source": "Pleiades, Natural Earth and OpenStreetMap",
+      "author": "Pleiades contributors; Natural Earth; OpenStreetMap contributors",
+      "generator": "src/atlas-data.js",
+      "license": "CC-BY-3.0 / ODbL-1.0 / public domain",
+      "acquisitionDate": "2026-11-16",
+      "originalLocation": "src/atlas-data.js ATLAS_CREDITS",
+      "modifications": "Selected historical names and points; clipped/simplified land and river geometry",
+      "redistributionPermission": true,
+      "attributionRequired": true,
+      "aiMetadata": {
+        "method": "Retrieved data processing; no generated substitute coordinates",
+        "historicalReview": "Period windows, source links and site-layout evidence are retained"
+      }
+    },
+    {
+      "id": "text.ancient-passages",
+      "source": "public-domain translations retrieved from LacusCurtius",
+      "author": "Cato, Varro, Polybius; translators Hooper/Ash and Paton",
+      "generator": "src/ancient-excerpts.js",
+      "license": "Public domain translations",
+      "acquisitionDate": "2026-11-16",
+      "originalLocation": "Each excerpt retains sourceUrl, translator, passage and rights metadata",
+      "modifications": "Short verbatim excerpts; whitespace normalized",
+      "redistributionPermission": true,
+      "attributionRequired": true,
+      "aiMetadata": {
+        "method": "Literal retrieval verification, not generated quotations",
+        "historicalReview": "Composition, context and translator metadata available on demand"
+      }
+    },
+    {
+      "id": "art.landscape-buildings",
+      "source": "original procedural Canvas 2D code",
+      "author": "Ager Romanus contributors, AI-assisted",
+      "generator": "src/renderer.js",
+      "license": "MIT",
+      "acquisitionDate": "2026-11-15",
+      "originalLocation": "src/renderer.js",
+      "modifications": "Original creation; no external source asset",
+      "redistributionPermission": true,
+      "attributionRequired": true,
+      "aiMetadata": {
+        "method": "AI-assisted source-code generation, not image-model output",
+        "historicalReview": "Evocative artwork only; not a verified archaeological reconstruction"
+      }
+    },
+    {
+      "id": "art.ui-icons",
+      "source": "original inline SVG paths and system text glyphs",
+      "author": "Ager Romanus contributors, AI-assisted",
+      "generator": "src/main.js",
+      "license": "MIT",
+      "acquisitionDate": "2026-11-15",
+      "originalLocation": "src/main.js",
+      "modifications": "Original creation",
+      "redistributionPermission": true,
+      "attributionRequired": true,
+      "aiMetadata": {
+        "method": "AI-assisted vector source-code generation",
+        "historicalReview": "Functional interface symbols, not historical artifacts"
+      }
+    },
+    {
+      "id": "audio.soundscape",
+      "source": "original WebAudio synthesis and playback code",
+      "author": "Ager Romanus contributors, AI-assisted",
+      "generator": "src/audio.js",
+      "license": "MIT",
+      "acquisitionDate": "2026-11-15",
+      "originalLocation": "src/audio.js",
+      "modifications": "Original synthesized fallback score, ambience and cues; imported recordings are separately listed",
+      "redistributionPermission": true,
+      "attributionRequired": true,
+      "aiMetadata": {
+        "method": "AI-assisted audio-program generation",
+        "historicalReview": "Atmospheric sound; not reconstructed Roman music"
+      }
+    },
+    {
+      "id": "audio.0ad-recordings",
+      "source": "https://gitea.wildfiregames.com/0ad/0ad",
+      "author": "Wildfire Games",
+      "authorUrl": "https://www.wildfiregames.com/",
+      "generator": "tools/build-audio-pack.py",
+      "license": "CC-BY-SA-3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "licenseFile": "docs/licenses/0ad-audio.txt",
+      "acquisitionDate": "2026-11-17",
+      "originalLocation": "binaries/data/mods/public/audio at 14b258b1026030c3c44e49e092a2771f3bff5245",
+      "manifest": "assets/audio-0ad/intake.json",
+      "modifications": "Three music tracks (The Governor, Roman Ingenuity, Harvest Festival), one harbour ambience and one forge sound. The source archive and --full-media builds embed the original Ogg bytes; the default single-file build re-encodes each recording to Ogg Vorbis quality 1 and records the original SHA-256 and the transcoding in its media manifest. Playback gain, panning, scheduling and fades are applied by original program code.",
+      "redistributionPermission": true,
+      "attributionRequired": true
+    },
+    {
+      "id": "text.historical-commentary",
+      "source": "original summaries with links to Cato, Polybius and Varro",
+      "author": "Ager Romanus contributors, AI-assisted",
+      "generator": "src/history.js",
+      "license": "MIT",
+      "acquisitionDate": "2026-11-15",
+      "originalLocation": "src/history.js",
+      "modifications": "No translations reproduced; original contextual commentary",
+      "redistributionPermission": true,
+      "attributionRequired": true,
+      "aiMetadata": {
+        "method": "AI-assisted historical synthesis checked against retrieved primary-source pages",
+        "historicalReview": "Later-source chronology and bias explicitly disclosed; numerical parameters uncalibrated"
+      }
+    },
+    {
+      "id": "art.tiber-harbour",
+      "source": "Original generated harbour painting for the title and Ostia briefing",
+      "author": "Ager Romanus contributors; AI generated",
+      "license": "MIT",
+      "licenseFile": "LICENSE",
+      "originalLocation": "assets/city/art/ostia-harbour.webp",
+      "modifications": "Image-generation artwork created for this release, encoded as 1536 × 1024 WebP.",
+      "redistributionPermission": true,
+      "attributionRequired": true,
+      "generator": "image generation",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "acquisitionDate": "2026-12-01"
+    },
+    {
+      "id": "art.mediterranean-grove",
+      "source": "Original painted tree atlas",
+      "author": "Ager Romanus contributors; AI generated",
+      "license": "MIT",
+      "licenseFile": "LICENSE",
+      "originalLocation": "assets/city/art/grove.webp",
+      "modifications": "Four transparent botanical illustrations, arranged in a 1280 × 1280 runtime atlas. Used by both map renderers.",
+      "redistributionPermission": true,
+      "attributionRequired": true,
+      "generator": "image generation",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "acquisitionDate": "2026-12-01"
+    },
+    {
+      "id": "art.common-land",
+      "source": "Original Mediterranean meadow surface",
+      "author": "Ager Romanus contributors; AI generated",
+      "license": "MIT",
+      "licenseFile": "LICENSE",
+      "originalLocation": "assets/city/art/common-land.webp",
+      "modifications": "Original generated overhead terrain illustration, prepared as a 1024 × 1024 texture.",
+      "redistributionPermission": true,
+      "attributionRequired": true,
+      "generator": "image generation",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "acquisitionDate": "2026-12-01"
+    },
+    {
+      "id": "art.civic-work",
+      "source": "Original Tuscan architecture, painted materials, wardrobe and shop details",
+      "author": "Ager Romanus contributors, AI-assisted",
+      "license": "MIT",
+      "licenseFile": "LICENSE",
+      "originalLocation": "src/city-art.js",
+      "modifications": "Modeled in JavaScript (src/city-art.js). Civic sprites rendered from the civic models (tools/city/render_civic_sprites.py); frieze, roof tiles and basalt setts from tools/city/make_surfaces.py. The forum floor is a gravel court (tools/city/make_era_surfaces.py): mosaic floors in an open forum are anachronistic before the late Republic.",
+      "redistributionPermission": true,
+      "attributionRequired": true,
+      "generator": "src/city-art.js; tools/city/make_surfaces.py; tools/city/make_era_surfaces.py; tools/city/render_civic_sprites.py",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "acquisitionDate": "2026-12-01"
+    },
+    {
+      "id": "audio.original-trio",
+      "source": "Original compositions and stereo instruments",
+      "author": "Ager Romanus contributors, AI-assisted",
+      "license": "MIT",
+      "licenseFile": "LICENSE",
+      "originalLocation": "tools/city/render_audio.py",
+      "modifications": "The Salt Road, Courts of Olive, and Lamps on the Tiber. Original written melodies and arrangements, rendered from additive and noise synthesis with room responses.",
+      "redistributionPermission": true,
+      "attributionRequired": true,
+      "generator": "tools/city/render_audio.py",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "acquisitionDate": "2026-12-01"
+    },
+    {
+      "id": "audio.city-foley",
+      "source": "Original synthesized environmental and interface sounds",
+      "author": "Ager Romanus contributors, AI-assisted",
+      "license": "MIT",
+      "licenseFile": "LICENSE",
+      "originalLocation": "tools/city/render_audio.py",
+      "modifications": "Eighteen new stereo cues, including formant-synthesized crowd voices, sheep, clay, carts, water, wood, bronze, cloth and kiln sounds, and a garden of sparrows and a turtle dove.",
+      "redistributionPermission": true,
+      "attributionRequired": true,
+      "generator": "tools/city/render_audio.py",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "acquisitionDate": "2026-12-01"
+    },
+    {
+      "id": "art.period-streets",
+      "source": "Original procedural compacted-gravel surface",
+      "author": "Ager Romanus contributors",
+      "generator": "tools/city/make_era_surfaces.py",
+      "license": "MIT",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "licenseFile": "LICENSE",
+      "acquisitionDate": "2026-12-01",
+      "originalLocation": "assets/city/art/glarea.webp",
+      "modifications": "Deterministic NumPy texture of glarea strata for streets and forum courts before the 174 BCE censorial silex paving (Livy 41.27).",
+      "redistributionPermission": true,
+      "attributionRequired": false
+    },
+    {
+      "id": "art.illustrations",
+      "source": "Painted scenes of towns, works, carriers and occasions; card pictures of works; wide scenes for occasions; family seals; the inscription stone",
+      "author": "Ager Romanus contributors; AI generated",
+      "generator": "image generation; tools/build-plates.mjs; tools/build-city-media.mjs",
+      "license": "MIT",
+      "licenseUrl": "https://opensource.org/license/mit",
+      "licenseFile": "LICENSE",
+      "acquisitionDate": "2026-12-07",
+      "originalLocation": "src/plates.js; assets/plates/*.webp; assets/city/art/card-*.webp, scene-*.webp, seal-*.webp, inscription-stone.webp",
+      "modifications": "Cut from larger sheets and paintings, cropped, scaled (plates 288x288, town views 627x627, wide scenes 720x400, seals 96x96) and encoded as WebP. Illegible lettering under one relief was painted over.",
+      "redistributionPermission": true,
+      "attributionRequired": true
+    }
+  ],
+  "runtimeExternalAssets": [],
+  "thirdPartyRuntimeLibraries": [
+    {
+      "name": "fflate",
+      "version": "0.8.3",
+      "author": "Arjun Barrett",
+      "license": "MIT",
+      "role": "Bundled offline ZIP reader/writer for content packs",
+      "source": "https://www.npmjs.com/package/fflate",
+      "licenseFile": "docs/licenses/fflate.txt"
+    },
+    {
+      "name": "three",
+      "version": "0.187.0",
+      "author": "Three.js authors",
+      "license": "MIT",
+      "role": "Bundled local 3D renderer",
+      "source": "https://www.npmjs.com/package/three",
+      "licenseFile": "docs/licenses/three.txt"
+    }
+  ],
+  "fonts": "System fonts only; no font files are distributed.",
+  "thirdPartyDevelopmentTools": [
+    {
+      "name": "esbuild",
+      "version": "0.25.12",
+      "license": "MIT",
+      "role": "Build-time bundler, not a remote/runtime dependency"
+    },
+    {
+      "name": "playwright",
+      "version": "1.58.2",
+      "license": "Apache-2.0",
+      "role": "Development browser test harness, not bundled in game"
+    }
+  ]
+}

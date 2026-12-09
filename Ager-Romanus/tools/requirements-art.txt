@@ -1,0 +1,3 @@
+# Art/geography regeneration and geography reproducibility tests.
+# Ordinary playable-game builds use included converted assets.
+Pillow==13.0.0

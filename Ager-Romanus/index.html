@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Ager Romanus: govern a town of the Roman Republic. Feed it, build it, keep your office. A historical city-builder that runs in the browser.">
+<meta property="og:title" content="Ager Romanus"><meta property="og:type" content="website">
+<meta property="og:description" content="Govern a town of the Roman Republic. Feed it, build it, keep your office.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2329352c'/%3E%3Ccircle cx='32' cy='32' r='26' stroke='%23cfb17e' fill='none'/%3E%3Ctext x='32' y='43' font-family='serif' font-size='32' text-anchor='middle' fill='%23f4dfb1'%3EAR%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#1f1813"><title>Ager Romanus</title>
+<style>
+/* The first paint: a still title card that covers the page until every panel behind it is drawn. */
+.boot{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;background:#1c1712;color:#f1e4c3;font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;transition:opacity .4s ease}
+.boot.done{opacity:0;pointer-events:none}
+.boot-inner{display:grid;gap:14px;justify-items:center}
+.boot-title{margin:0;font-size:clamp(34px,6vw,72px);letter-spacing:.04em;text-transform:uppercase;font-weight:400}
+.boot-line{margin:0;font-style:italic;font-size:17px;opacity:.75}
+.boot-rule{display:block;width:min(260px,50vw);height:2px;background:linear-gradient(90deg,transparent,#c9a45a,transparent);animation:boot-rule 1.6s ease-in-out infinite alternate}
+@keyframes boot-rule{from{transform:scaleX(.25)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.boot{transition:none}.boot-rule{animation:none}}
+</style>
+<link rel="stylesheet" href="styles.css">
+<script type="importmap">{"imports":{"fflate":"./vendor/fflate.js","three":"./vendor/three.module.js"}}</script>
+</head>
+<body>
+<div id="boot" class="boot" role="status"><div class="boot-inner"><p class="boot-title">Ager Romanus</p><i class="boot-rule"></i><p class="boot-line">Unrolling the maps</p><noscript><p class="boot-line">The game needs JavaScript to run.</p></noscript></div></div>
+<script>
+// If the game's script fails before the title appears, say so instead of leaving the card up for ever.
+addEventListener('error',function(){var b=document.getElementById('boot');if(!b||b.classList.contains('done'))return;b.querySelector('.boot-line').textContent='The game could not start in this browser. It needs a current Chrome, Edge, Firefox or Safari.';b.querySelector('.boot-rule').style.animation='none';});
+</script>
+<div id="app">
+ <canvas id="world" tabindex="0" aria-label="Settlement map. Drag to pan, scroll to zoom, right-drag to turn. Click a parcel to inspect it."></canvas>
+ <canvas id="hinterland" tabindex="0" aria-label="Countryside. Drag to pan. Choose an estate or hamlet." hidden></canvas>
+ <canvas id="atlas" tabindex="0" aria-label="Historical atlas. Drag to pan, scroll to zoom, choose a named place." hidden></canvas>
+ <div class="vignette" aria-hidden="true"></div>
+ <div id="weather-veil" class="weather-veil" aria-hidden="true"></div>
+ <nav id="city-landmarks" aria-label="Civic landmarks"></nav>
+ <div id="hover-card" class="hover-card" hidden aria-hidden="true"></div>
+
+ <header class="hud" data-ui>
+  <button class="crest" data-action="game-menu" aria-label="Game menu" data-tip="Menu"><span class="crest-mark">AR</span><i id="dignitas" class="dignitas" hidden data-tip="Dignitas"></i><span class="crest-name"><b>Ager Romanus</b><small id="scenario-name">Ostia</small></span></button>
+  <div class="ledger" aria-label="Accounts">
+   <button data-label="Treasury" class="stat" data-flow="treasury" data-open="economy" aria-haspopup="dialog" data-tip="The town’s treasury. Public money: only the sitting magistrate spends it."><i data-ico="coin"></i><strong id="treasury">—</strong><em id="treasury-trend" class="trend"></em></button>
+   <button data-label="Grain" class="stat" data-flow="grain" data-open="economy" aria-haspopup="dialog" data-tip="The town’s granary. Public grain: rations, festivals and aid come out of it."><i data-ico="grain"></i><strong id="grain">—</strong><em id="grain-trend" class="trend"></em></button>
+   <button data-label="People" class="stat" data-flow="population" data-open="people" aria-haspopup="dialog" data-tip="Residents"><i data-ico="people"></i><strong id="population">—</strong><em id="population-trend" class="trend"></em></button>
+   <button data-label="Timber" class="stat" data-flow="timber" data-open="resources" aria-haspopup="dialog" data-tip="Timber"><i data-ico="timber"></i><strong id="timber">—</strong></button>
+   <button data-label="Stone" class="stat" data-flow="stone" data-open="resources" aria-haspopup="dialog" data-tip="Stone"><i data-ico="stone"></i><strong id="stone">—</strong></button>
+   <button data-label="Fed" class="stat ring-stat" data-panel="people" data-tip="Households able to eat"><svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="ring-track"/><circle cx="18" cy="18" r="15" class="ring-fill" id="food-ring"/></svg><i data-ico="bread" class="ring-ico"></i><strong id="food">—</strong></button>
+   <button id="purse" class="stat purse" data-panel="realm:house" hidden data-label="Family" data-tip="Your family’s own purse. It pays for your estates, your clients, your enquiries, and anything you build for the town out of office."><i data-ico="domus"></i><strong id="purse-coins">—</strong></button>
+  </div>
+  <div id="war-ribbon" class="war-ribbon" hidden data-tip="At war"><i data-ico="military"></i><span></span></div>
+  <button id="fire-alert" class="fire-alert" data-action="fire-alert" hidden data-tip="Fire! Go to the blaze"><i data-ico="fire"></i><span></span></button>
+  <button id="war-alert" class="fire-alert war-alert" data-action="war-alert" hidden data-tip="Go to the enemy"><i data-ico="tower"></i><span></span></button>
+  <button id="office-chip" class="fire-alert office-alert" data-panel="society" hidden data-tip="The town elects two magistrates each year: the first and second at the poll share the powers over works, spending and taxes. Goodwill, patronage and a platform win votes (Civic registers)."><i data-ico="laurel"></i><span></span></button>
+  <button id="needs-chip" class="fire-alert office-alert needs-alert" data-action="needs" hidden aria-label="What needs you now"><i data-ico="petition"></i><span></span></button>
+  <button id="errand-chip" class="fire-alert office-alert errand-alert" data-panel="region" hidden><i data-ico="route"></i><span></span></button>
+  <button id="deed-chip" class="deed-chip" data-panel="honours" hidden><i></i><span><strong></strong><small></small></span><b></b></button>
+  <button id="hud-fold" class="hud-fold" data-action="hud-fold" aria-expanded="true" aria-label="Fold or unfold the accounts" data-ico-btn="chevron"></button>
+  <button id="date" class="almanac" data-panel="economy" data-tip="Season & weather"><span id="season-ico" class="almanac-ico"></span><span class="almanac-text"><strong id="date-label">1 March</strong><small id="year-label">240 BCE</small></span><span id="weather-ico" class="almanac-weather"></span></button>
+ </header>
+
+ <nav class="rail" aria-label="Administration" data-ui>
+  <button data-label="Goals" data-panel="goals" data-tip="Goals & honours · G" data-ico-btn="target" data-size="32"></button>
+  <button data-label="Overview" data-hub="town" data-tip="Town: at a glance, works, farmer’s year" data-ico-btn="advisors" data-size="32"></button>
+  <button data-label="People" data-hub="people" data-tip="People: households, tenants, gods · H" data-ico-btn="people" data-size="32"></button>
+  <button data-label="Council" data-hub="council" data-tip="Council: petitions, accounts, defence, Rome · C" data-ico-btn="council"><i id="petition-count" class="badge" hidden></i></button>
+  <button data-label="Trade" data-hub="trade" data-tip="Trade & neighbours · M" data-ico-btn="ship" data-size="32"></button>
+  <button data-label="Records" data-hub="records" data-tip="Chronicle & compendium · J" data-ico-btn="chronicle" data-size="32"></button>
+  <button data-label="Find" data-action="palette" data-tip="Find anything · /" data-ico-btn="search" data-size="32"></button>
+  <span class="rail-gap"></span>
+  <button data-label="Settings" data-panel="settings" data-tip="Settings" data-ico-btn="settings" data-size="32"></button>
+ </nav>
+
+ <nav class="scales" aria-label="Map scale" data-ui>
+  <button data-label="Town" data-view-level="city" aria-pressed="true" data-tip="City" data-ico-btn="city" data-size="32"></button>
+  <button data-label="Country" data-view-level="hinterland" aria-pressed="false" data-tip="Countryside" data-ico-btn="hinterland" data-size="32"></button>
+  <button data-label="Region" data-view-level="world" aria-pressed="false" data-tip="Region" data-ico-btn="world" data-size="32"></button>
+ </nav>
+
+ <div class="lenses" aria-label="Map lens" data-ui>
+  <button id="lens-toggle" class="lens-toggle" data-action="lenses" aria-expanded="false" data-tip="Lens" data-ico-btn="eye" data-size="32"></button>
+  <div id="lens-list" class="lens-list" hidden>
+   <button data-overlay="none" data-tip="Landscape" data-ico-btn="landscape" data-size="32"></button>
+   <button data-overlay="ownership" data-tip="Ownership" data-ico-btn="ownership" data-size="32"></button>
+   <button data-overlay="access" data-tip="Road access" data-ico-btn="access" data-size="32"></button>
+   <button data-overlay="food" data-tip="Food security" data-ico-btn="food" data-size="32"></button>
+   <button data-overlay="resources" data-tip="Resources" data-ico-btn="resources" data-size="32"></button>
+   <button data-overlay="density" data-tip="Density" data-ico-btn="density" data-size="32"></button>
+   <button data-overlay="risk" data-tip="Fire risk" data-ico-btn="fire" data-size="32"></button>
+   <button data-overlay="comfort" data-tip="House comfort" data-ico-btn="housing" data-size="32"></button>
+   <button data-overlay="ground" data-tip="Elevation &amp; marsh" data-ico-btn="landscape" data-size="32"></button>
+  </div>
+  <select id="overlay" aria-label="Map overlay" hidden><option value="none">Landscape</option><option value="ownership">Land ownership</option><option value="food">Food security</option><option value="access">Road access</option><option value="resources">Resources</option><option value="density">Settlement density</option><option value="risk">Fire risk</option><option value="comfort">House comfort</option><option value="ground">Elevation &amp; marsh</option></select>
+ </div>
+ <div id="overlay-legend" class="overlay-legend" hidden data-ui></div>
+
+ <section id="feed" class="feed" aria-label="Recent events" data-ui></section>
+
+ <label class="finder rural-finder" hidden data-ui><span data-ico-inline="hinterland"></span><select id="rural-location" aria-label="Estate or hamlet"><option value="">Choose estate or hamlet</option></select></label>
+ <aside id="rural-inspector" class="inspector rural-dock" aria-label="Rural inspector" hidden data-ui></aside>
+ <label class="finder atlas-finder" hidden data-ui><span data-ico-inline="world"></span><select id="atlas-location" aria-label="Historical place"><option value="">Choose a place</option></select><button data-action="outer-atlas" data-tip="Mediterranean">World</button></label>
+ <aside id="atlas-inspector" class="inspector atlas-inspector" aria-label="Place inspector" hidden data-ui></aside>
+ <aside id="inspector" class="inspector" aria-label="Parcel inspector" hidden tabindex="-1" data-ui></aside>
+
+ <section class="chart-room" aria-label="City overview" data-ui>
+  <canvas id="city-minimap" width="208" height="208" tabindex="0" aria-label="City minimap. Click to locate; arrow keys to move between parcels."></canvas>
+  <div class="chart-tools">
+   <button data-action="zoom-in" aria-label="Zoom in" data-tip="Zoom in" data-ico-btn="plus" data-size="32"></button>
+   <button data-action="zoom-out" aria-label="Zoom out" data-tip="Zoom out" data-ico-btn="minus" data-size="32"></button>
+   <button data-action="civic" aria-label="Civic core" data-tip="Forum" data-ico-btn="home" data-size="32"></button>
+   <button data-action="home" aria-label="Whole map" data-tip="Whole map" data-ico-btn="target" data-size="32"></button>
+  </div>
+ </section>
+
+ <section id="guide" class="guide" aria-label="First year guide" hidden data-ui></section>
+ <section id="flow-pop" class="flow-pop" role="dialog" aria-label="Why this number changed" hidden data-ui></section>
+ <section id="goals-card" class="goals-card" aria-label="Goals" hidden data-ui></section>
+ <div id="placement" class="placement" hidden data-ui></div>
+ <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+ <div id="toast" hidden></div>
+
+ <footer class="works" data-ui>
+  <nav id="construction-categories" class="work-tabs" aria-label="Construction categories"></nav>
+  <section id="build-flyout" class="work-tray" hidden aria-label="Public works catalogue"><header class="tray-head"><strong id="category-title">Public works</strong><button data-action="close-catalogue" aria-label="Close catalogue" data-ico-btn="close" data-size="32"></button></header><div id="build-tray" class="build-tray"></div></section>
+  <button id="works-toggle" hidden data-action="works">Works</button>
+ </footer>
+
+ <div class="clock" aria-label="Simulation speed" data-ui>
+  <button id="road-undo" class="undo-chip" data-action="undo-road" hidden data-tip="Undo · Ctrl+Z" data-ico-btn="undo" data-size="32"></button>
+  <button id="pause" class="sundial" data-action="pause" aria-label="Resume"></button>
+  <div class="speeds"><button data-speed="1" class="active" aria-label="Normal speed" data-tip="1× · 1"><i></i></button><button data-speed="2" aria-label="Double speed" data-tip="2× · 2"><i></i><i></i></button><button data-speed="5" aria-label="Five times speed" data-tip="5× · 3"><i></i><i></i><i></i></button><button data-speed="20" aria-label="Twenty times speed" data-tip="20× · 4"><i></i><i></i><i></i><i></i></button><button data-speed="80" aria-label="Maximum speed" data-tip="Maximum · 5"><i></i><i></i><i></i><i></i><i></i></button></div>
+  <small id="time-status" class="sr-only">Paused</small>
+ </div>
+
+ <section id="welcome" class="welcome" aria-label="Welcome to Ager Romanus">
+  <div class="welcome-inner">
+   <h1 class="title"><span>Ager</span><span>Romanus</span></h1>
+   <p class="tagline" id="tagline">Govern a Roman town. Feed it, build it, keep it.</p>
+   <div id="lesson-ladder"></div>
+   <div class="campaign-pick"><div id="title-map" class="title-map-wrap"></div><div id="place-card" class="place-card" aria-live="polite"></div></div>
+   <div id="scenario-cards" class="scenario-cards" role="radiogroup" aria-label="Starting office" hidden></div>
+   <div class="welcome-actions">
+    <button class="cta" data-action="new"><span data-ico-inline="laurel"></span>Take office</button>
+    <button id="continue" class="cta-quiet" data-action="continue" hidden><span data-ico-inline="play"></span>Continue</button>
+   </div>
+   <div class="welcome-minor">
+    <button data-action="import" data-tip="Load a save" data-ico-btn="upload" data-size="32"></button>
+    <button data-panel="howto" data-tip="How to play" data-ico-btn="howto" data-size="32"></button>
+    <button data-panel="history" data-tip="Compendium" data-ico-btn="history" data-size="32"></button>
+    <button data-panel="settings" data-tip="Settings" data-ico-btn="settings" data-size="32"></button>
+    <button data-panel="credits" data-tip="Credits &amp; licences" data-ico-btn="laurel" data-size="32"></button>
+    <button id="welcome-fullscreen" data-action="fullscreen" data-tip="Full screen" data-ico-btn="fullscreen" data-size="32"></button>
+    <details class="welcome-options"><summary data-tip="Rules, history, seed"><span data-ico-inline="key"></span>Options</summary>
+     <div class="start-options">
+      <label>Rules <select id="rules-mode"><option value="living">Living: births, deaths, history, honours</option><option value="classic">Classic (1.4)</option></select></label>
+      <label>History <select id="history-mode"><option value="grounded">Grounded: real events, slightly shifted</option><option value="chronology">Chronology: documented dates</option><option value="counterfactual">Counterfactual: your own history</option></select></label>
+      <label class="check"><input type="checkbox" id="latin-names"> Latin names <small>(works, goods, crops and Roman dates; also in Settings)</small></label>
+      <label class="check"><input type="checkbox" id="local-chronicle" checked> Local chronicle <small>(town-specific history; Living rules)</small></label>
+      <label class="check"><input type="checkbox" id="spatial-fire" checked> Spreading fires <small>(blazes spread between buildings; fight them with bucket chains)</small></label>
+      <label class="check"><input type="checkbox" id="towns-trades" checked> Towns &amp; trades <small>(wine, oil, pottery and cloth; houses grow with services; Living rules)</small></label>
+      <label>Difficulty <select id="difficulty"><option value="easy">Gentle: fewer troubles, more coin</option><option value="normal" selected>Standard</option><option value="hard">Harsh: frequent raids and plagues, less coin</option></select></label>
+      <label>Information <select id="information"><option value="full" selected>Full: exact figures</option><option value="strict">Strict: estimates and late news</option></select></label>
+      <details class="compat"><summary>Compatibility &amp; seed</summary>
+       <label>World seed <span class="seed-row"><input id="seed" type="number" min="0" max="2147483647" value="240" aria-label="World seed"><button type="button" data-action="random-seed" aria-label="Random seed" data-ico-btn="dice" data-size="32"></button></span></label>
+       <label>Contracts <select id="contract-revision" aria-describedby="contracts-choice-note"><option value="contracts-v1">Contracts v1 (recommended)</option><option value="legacy">Released contracts (1.6, multiplayer)</option></select></label>
+       <label>Crop calendar <select id="evidence-profile" aria-describedby="evidence-choice-note"><option value="mediterranean-v1">Mediterranean v1 (recommended)</option><option value="legacy-v1">Released calendar (1.6, multiplayer)</option></select></label>
+       <p id="contracts-choice-note" class="fine-print">Contracts v1 adds lawful pressure and routed aid and is single-player only.</p>
+       <p id="evidence-choice-note" class="fine-print">Mediterranean v1 gives each crop its own season. Multiplayer needs both released options. Saves keep the settings they were made with.</p>
+      </details>
+     </div>
+    </details>
+    <small class="welcome-version" id="welcome-version"></small>
+   </div>
+  </div>
+  <p class="welcome-foot" id="welcome-foot">Ostia, at the mouth of the Tiber — Latium</p>
+ </section>
+
+ <div id="modal-backdrop" class="modal-backdrop" hidden><section id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1"><header class="modal-header"><span id="panel-emblem" aria-hidden="true"></span><div><div id="modal-kicker" class="kicker"></div><h2 id="modal-title"></h2></div><button class="modal-close" data-action="close" aria-label="Close panel" data-ico-btn="close" data-size="32"></button></header><nav id="hub-tabs" class="hub-tabs" role="tablist" hidden></nav><div id="office-note" class="office-note" role="status" hidden></div><div id="modal-body" class="modal-body"></div></section></div>
+ <div id="keys" class="keys" hidden></div>
+ <div id="palette" class="palette" hidden><div class="palette-card"><input id="palette-input" type="search" placeholder="Find a register, a view or a work…" aria-label="Find anything" autocomplete="off"><ul id="palette-list" role="listbox"></ul></div></div>
+ <input id="import-file" type="file" accept=".rsave,.rreplay,.rworld,.robject,.json" hidden>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

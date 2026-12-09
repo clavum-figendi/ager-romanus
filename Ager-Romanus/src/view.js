@@ -1,0 +1,77 @@
+import { civil, civilYear, yearLabel, romanDay, CIVIL_MONTHS, LATIN_MONTHS } from './civil-calendar.js';
+import { latinNames } from './latin-names.js';
+import { townOf } from './towns.js';
+import { sitsIn } from './house.js';
+/** The months of the farmer's year, by the sun: tables of sowing and harvest use these, not the civil date. */
+const MONTH_NAMES = ['March','April','May','June','July','August','September','October','November','December','January','February'];
+/** The twelve months of the farmer's year by the sun, from the spring; in Latin, by their Republican names. */
+export const monthNames = () => latinNames() ? LATIN_MONTHS.slice(0, 12) : MONTH_NAMES;
+/** The player's own household group: its coin is the family purse, apart from the town's treasury. */
+export const familyOf=w=>w.society?.groups.find(g=>g.id===w.society.actors.find(a=>a.id===w.society.player)?.group)??null;
+/** Messengers on the road, soonest first: { command, sent, due }. */
+export const errandsOf=w=>w.queue.filter(e=>e.type==='errand').map(e=>({command:e.data.command,sent:e.data.sent,due:e.day})).sort((a,b)=>a.due-b.due);
+const ERRAND_NAMES={'realm.people':(w,c)=>`Envoys to the ${townPeoples(w)[c.people]?.name??'border'}`,'realm.rome':()=>'Legate to Rome','society.negotiate':(w,c)=>`Delegation to ${w.neighbors[c.neighbor].name}`,diplomacy:(w,c)=>`Delegation to ${w.neighbors[c.neighbor].name}`,festival:()=>'Festival being made ready'};
+const townPeoples=w=>townOf(w.options.scenario)?.peoples??[];
+/** What a messenger is about, in a few words. */
+export const errandName=(w,c)=>ERRAND_NAMES[c.type](w,c);
+/** The seat the player's household contests, and whether another household holds it. */
+export const seatOf=w=>w.society?.offices.find(o=>o.id===w.society.primaryOffice);
+export const outOfOffice=w=>{const seat=seatOf(w);return !!seat&&!sitsIn(w,seat,w.society.player);};
+/** Passed over: the town has chosen another household at each of its last three votes. */
+export const passedOver=w=>{const last=(w.society?.elections??[]).filter(x=>x.office===w.society.primaryOffice).slice(-3);return last.length===3&&last.every(x=>x.winner!==w.society.player);};
+/** A day index as day and month only, for ledgers where the year is plain from context. */
+export const dayLabel=(w,day)=>dateLabel(day,w.startYearBCE??240).split(' · ')[0];
+/** How the next vote looks from the three constituencies' goodwill. A challenger must overcome the holder's margin, so needs more of it. */
+export const votePrognosis=w=>{const mean=w.factions.reduce((n,f)=>n+f.support,0)/w.factions.length,out=outOfOffice(w);return mean>=(out?73:60)?(out?'likely won':'likely to hold'):mean>=(out?64:52)?'open':out?'out of reach for now':'likely lost';};
+export function dateLabel(day,startYearBCE=240) {
+ // The civil date, as the town counted it: republican months of 31 and 29 days, an intercalary month when the pontiffs
+ // put one in, and a calendar that may run weeks or months ahead of the sun (see civil-calendar.js).
+ const c = civil(day, startYearBCE);
+ return `${latinNames() ? romanDay(c) : `${c.day} ${CIVIL_MONTHS[c.month]}`} · ${yearLabel(civilYear(c))}`;
+}
+export function season(day) { return ['Spring','Summer','Autumn','Winter'][Math.floor(day % 360 / 90)]; }
+export function number(value) { return Math.round(Number(value) || 0).toLocaleString('en-US'); }
+/** Source notes written as "Label: https://…" become a link on the label; anything else is shown as written. */
+export const sourceLinks = list => list.map(s => { const m = /^(.*?):\s*(https?:\/\/\S+)$/.exec(s); return m ? `<a href="${escapeHTML(m[2])}" target="_blank" rel="noopener noreferrer">${escapeHTML(m[1])}</a>` : escapeHTML(s); }).join(' · ');
+/** A neighbour's report: its estimate in plain units and how stale it is. */
+export const reportLine = o => `${o.subject === 'price' ? (o.estimate / 100).toFixed(2) + ' coins a measure' : '≈ ' + number(o.estimate) + ' grain'} · ${o.confidence}% sure · ${o.age < 60 ? o.age + ' days' : o.age < 720 ? Math.round(o.age / 30) + ' months' : Math.round(o.age / 360) + ' years'} old`;
+// The record marks an invented person, a drawn-for-play parcel or an office of the game's own making "(composite)",
+// "(inferred)", "(schematic)" or "(gameplay office)"; the screen shows the bare name. A person the sources name is underlined and opens a reference (see personHTML); an invented one is plain.
+// One spelling on screen. The rules' own texts (and content packs) keep whatever spelling they were written in, because
+// they are part of saved state; prose is respelled where it is shown. Identifiers (one lower-case word), citations, command lines and code are left alone.
+const BRITISH = { labor: 'labour', laborer: 'labourer', laborers: 'labourers', laboring: 'labouring', harbor: 'harbour', harbors: 'harbours', defense: 'defence', defenses: 'defences', neighbor: 'neighbour', neighbors: 'neighbours', neighboring: 'neighbouring', favor: 'favour', favors: 'favours', favorable: 'favourable', honor: 'honour', honors: 'honours', honoring: 'honouring', honored: 'honoured', favored: 'favoured', favoring: 'favouring', neighborhood: 'neighbourhood', plow: 'plough', plowing: 'ploughing', traveler: 'traveller', travelers: 'travellers', theater: 'theatre' };
+const AMERICAN = new RegExp(`\\b(${Object.keys(BRITISH).join('|')})\\b`, 'gi');
+const respell = text => (/ /.test(text) || /^[A-Z]/.test(text)) && !/et al\.|\b(1[89]|20)\d\d\b|--|[{}=;]|\.m?js\b/.test(text) ? text.replace(AMERICAN, w => { const r = BRITISH[w.toLowerCase()]; return w === w.toLowerCase() ? r : w === w.toUpperCase() ? w : r[0].toUpperCase() + r.slice(1); }) : text;
+export const shown = value => respell(String(value ?? '').replace(/ \((?:composite|inferred|schematic|gameplay office|fictional[^)]*)\)|; schematic Agyrium district, NOT surveyed ancient parcels/g, ''));
+/** Patrons and commissioners the sources name, by the short form of the name the game uses. */
+const REAL_PEOPLE = new Set(['Gaius Lutatius', 'Lucius Manlius', 'Gnaeus Cornelius Scipio', 'Quintus Minucius Thermus', 'Lucius Canuleius', 'Lucius Licinius Crassus', 'Gaius Julius Caesar', 'Claudius Marcellus', 'Apollodorus Pyragrus']);
+const bare = name => String(name ?? '').replace(/ \((?:composite|inferred|schematic)\)/g, '');
+/** Whether the sources name this person (as opposed to a typical figure the game invents). */
+export const isRealPerson = name => REAL_PEOPLE.has(bare(name));
+/**
+ * A person's name for the screen. A real person is underlined and opens a reference search in a new tab, so their
+ * history can be checked; an invented one is plain text. `real` forces the link (every consul in the Fasti is real);
+ * `hint` narrows the search (an office and year).
+ */
+export const personHTML = (name, { real = isRealPerson(name), hint = 'Roman Republic' } = {}) => real
+  ? `<a class="real-person" href="https://en.wikipedia.org/w/index.php?search=${encodeURIComponent(`${bare(name)} ${hint}`)}" target="_blank" rel="noopener" title="A person the sources name. Opens a reference search.">${escapeHTML(name)}</a>` : escapeHTML(name);
+export function escapeHTML(value) { return shown(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+export function foodSummary(world) {
+ const total = world.cohorts.reduce((n,c)=>n+c.count,0);
+ return total ? Math.round(world.cohorts.reduce((n,c)=>n+c.count*c.food,0)/total) : 0;
+}
+export function guideSteps(world) {
+ const commands = world.journal.map(j=>j.cmd||j.command||j);
+ const built = type => commands.some(c=>c.type==='build'&&c.building===type&&world.map.tiles[c.tile]?.building?.type===type&&world.map.tiles[c.tile].building.progress===100);
+ return [
+  {title:'Make water a public good',text:'Open Water in the works bar at the foot of the screen, choose Well, then a free public parcel near the houses. Unpause to let the builders finish.',done:built('well'),tool:'well'},
+  {title:'Open a new street',text:'Lay a road beside private parcels. Access gives landowners a reason to invest; you do not place their houses.',done:commands.some(c=>c.type==='build'&&c.building==='road'),tool:'road'},
+  {title:'A town cannot live alone',text:'Open Trade, then Neighbours & supply, and arrange a grain purchase. Watch it travel rather than appear instantly.',done:commands.some(c=>c.type==='import'),panel:'region'},
+  {title:'Listen beyond the forum',text:'Open People, then Households. Food in a granary does not mean every household can afford to eat.',done:commands.some(c=>c.type==='release')||world.ration,panel:'people'},
+  {title:'Bring in the harvest',text:'Let the seasons turn. Prepare reserves, keep labour available, and see what the land yields.',done:(world.stats?.harvestHistory?.length||0)>0||world.day>=240,panel:'economy'},
+  {title:'A place worth keeping',text:'Complete your first year. There is no final score: your community, its debts, and its relationships endure.',done:world.day>=360,panel:'chronicle'}
+ ];
+}
+export const CATEGORY_LABELS = {agriculture:'Agriculture',economy:'Economy',politics:'Council',religion:'Religion',region:'Region',external:'Rome',construction:'Works',population:'People',environment:'Environment',transport:'Transport',administration:'Administration'};
+/** A horizontal gauge filled to a percentage. */
+export const supplyBar = pct => `<span class="supply-bar"><i style="width:${pct}%"></i></span>`;
