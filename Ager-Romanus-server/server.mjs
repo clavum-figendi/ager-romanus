@@ -1044,7 +1044,6 @@ var TOWNS = deepFreeze({
       at: [1.258, 41.117],
       icon: "military",
       label: "right",
-      inset: true,
       tags: [["military", "Army base"], ["amphora", "Supply by sea"], ["people", "Iberian neighbours"]],
       blurb: "The Scipios\u2019 base on an Iberian height above the sea. Feed the legions in Spain while Hannibal ravages Italy."
     },
@@ -1180,7 +1179,7 @@ var TOWNS = deepFreeze({
       ["farms", 20, 6, 8, 4],
       ["estates", 0, 4, 62, 40]
     ] },
-    title: { region: "Hispania Ulterior \xB7 Strait of Gades", at: [-5.41, 36.18], icon: "fishery", label: "right", inset: true, tags: [["people", "Sons of soldiers"], ["fishery", "Tunny and fish sauce"], ["military", "Lusitanian raids"]], blurb: "Four thousand sons of Roman soldiers and Spanish mothers, given a town of their own on the strait. The first Latin colony beyond Italy." },
+    title: { region: "Hispania Ulterior \xB7 Strait of Gades", at: [-5.41, 36.18], icon: "fishery", label: "right", tags: [["people", "Sons of soldiers"], ["fishery", "Tunny and fish sauce"], ["military", "Lusitanian raids"]], blurb: "Four thousand sons of Roman soldiers and Spanish mothers, given a town of their own on the strait. The first Latin colony beyond Italy." },
     briefing: [["people", "A town for the soldiers\u2019 sons", "Your colonists have Roman fathers and Spanish mothers and, until now, no city. The Punic-speaking townsfolk already here are enrolled beside them."], ["fishery", "Live off the strait", "Tunny run past the bay every spring. Boats, salt and vats turn them into the fish sauce the whole sea buys."], ["military", "Watch the north", "Lusitanian bands raid down into the valley of the Baetis. Rome\u2019s one praetor for both Spains is far away."]],
     landscape: { scenery: ["harbour"], name: "Carteia \xB7 Bay of Calpe", landform: "Bay shore \xB7 river mouth \xB7 the Rock", waterLabel: "Fretum Gaditanum", sanctuary: "Shrine of Hercules-Melqart", clusters: ["Bay farms", "River farms", "Marsh-edge farms", "Hill pastures"], palette: { land: "#b3a56f", roof: "#b06c48", water: "#4a8cab" }, caption: "Carteia on its low hill by the river mouth, the Rock of Calpe across the bay and Africa beyond the strait." },
     region: { bounds: [-6.4, 35.7, -4.3, 36.9], rivers: [[[-5.45, 36.5], [-5.44, 36.3], [-5.43, 36.18]], [[-5.9, 36.85], [-6, 36.7], [-6.2, 36.6]]], riverNames: [["Palmones", -5.5, 36.32]], seas: [["Fretum Gaditanum", -5.5, 35.95], ["Oceanus", -6.25, 36.2]], peaks: [["Calpe", -5.345, 36.14, 1], ["Abila", -5.3, 35.89, 1]] },
@@ -1246,7 +1245,7 @@ var TOWNS = deepFreeze({
       ["farms", 14, 6, 8, 4],
       ["estates", 0, 2, 62, 50]
     ] },
-    title: { region: "Gallia Transalpina \xB7 Atax mouth", at: [3, 43.18], icon: "amphora", label: "right", inset: true, tags: [["amphora", "Wine for Gaul"], ["route", "Road to Spain"], ["people", "Volcae neighbours"]], blurb: "Roman citizens planted on the new road from Italy to Spain, where the tin route from the Ocean meets the sea. Gaul is thirsty for Italian wine." },
+    title: { region: "Gallia Transalpina \xB7 Atax mouth", at: [3, 43.18], icon: "amphora", label: "right", tags: [["amphora", "Wine for Gaul"], ["route", "Road to Spain"], ["people", "Volcae neighbours"]], blurb: "Roman citizens planted on the new road from Italy to Spain, where the tin route from the Ocean meets the sea. Gaul is thirsty for Italian wine." },
     briefing: [["route", "Hold the road", "The Domitian road is being measured out as the colony is founded. Everything that goes by land between Italy and Spain passes your gate."], ["amphora", "Sell wine, buy tin", "Gallic chiefs pay extravagantly for wine. Tin from the Ocean comes down from Tolosa by the Atax and the portage."], ["people", "Mind the Volcae", "The Volcae Arecomici keep their own town beside yours and their truce with Rome. The Arverni were beaten only three years ago."]],
     landscape: { scenery: ["harbour"], name: "Narbo \xB7 Atax lagoons", landform: "River plain \xB7 lagoons behind the shore", waterLabel: "Lacus Rubresus", sanctuary: "Altar of Mars", clusters: ["Farms of the plain", "River meadows", "Lagoon-side farms", "Garrigue pastures"], palette: { land: "#a9a26e", roof: "#b4704a", water: "#5490a4" }, caption: "Narbo on the Atax, lagoons between the town and the open sea, the road to Spain running west." },
     region: { bounds: [2.2, 42.6, 4, 43.7], rivers: [[[2.3, 43.2], [2.7, 43.22], [3, 43.18], [3.1, 43.05]], [[3, 43.6], [3.2, 43.35], [3.3, 43.28]]], riverNames: [["Atax", 2.6, 43.24], ["Orbis", 3.15, 43.45]], seas: [["Sinus Gallicus", 3.5, 42.95]], lakes: [["Lacus Rubresus", 3.03, 43.08, 0.05, 0.04]], peaks: [["Mons Cebenna", 2.9, 43.62, 2]] },
@@ -1310,7 +1309,7 @@ var TOWNS = deepFreeze({
       ["farms", 8, 13, 6, 4],
       ["estates", 2, 10, 56, 44]
     ] },
-    title: { region: "Achaia \xB7 the Isthmus", at: [22.88, 37.91], icon: "temple", label: "right", box: [236, 52, "Achaia"], tags: [["people", "Freedmen colonists"], ["amphora", "Two harbours"], ["temple", "Ruins of a great city"]], blurb: "A hundred years after Rome destroyed it, Caesar refounds Corinth with freedmen and veterans. Two seas meet at your door." },
+    title: { region: "Achaia \xB7 the Isthmus", at: [22.88, 37.91], icon: "temple", label: "right", tags: [["people", "Freedmen colonists"], ["amphora", "Two harbours"], ["temple", "Ruins of a great city"]], blurb: "A hundred years after Rome destroyed it, Caesar refounds Corinth with freedmen and veterans. Two seas meet at your door." },
     briefing: [["temple", "Build among ruins", "The old temple still stands over a field of rubble. The settlers dig the graves for bronzes to sell at Rome."], ["amphora", "Join two seas", "Lechaeum faces Italy and Cenchreae faces Asia. Cargoes cross the Isthmus rather than round the capes."], ["people", "Freedmen in the council", "Caesar let freedmen hold office here. Your colonists are ambitious, and the Greek cities around you remember who they are."]],
     landscape: { scenery: ["harbour", "temples"], name: "Corinth \xB7 the Isthmus", landform: "Coastal terrace \xB7 Acrocorinth behind", waterLabel: "Sinus Corinthiacus", sanctuary: "Temple of Apollo", clusters: ["Coastal plain farms", "Terrace farms", "Isthmus farms", "Mountain pastures"], palette: { land: "#b6a878", roof: "#b06a46", water: "#4b8fb0" }, caption: "Corinth on its terrace between the gulf and the rock of Acrocorinth, the Isthmus running east." },
     region: { bounds: [22.2, 37.5, 23.6, 38.3], rivers: [[[22.6, 37.75], [22.72, 37.9], [22.8, 37.97]]], riverNames: [["Asopus", 22.66, 37.86]], seas: [["Sinus Corinthiacus", 22.7, 38.12], ["Sinus Saronicus", 23.3, 37.75]], peaks: [["Acrocorinthus", 22.87, 37.89, 2], ["Geraneia", 23.1, 38.03, 2]] },
@@ -1378,7 +1377,7 @@ var TOWNS = deepFreeze({
       ["farms", 10, 16, 5, 5],
       ["estates", 0, 10, 48, 50]
     ] },
-    title: { region: "Africa \xB7 Gulf of Carthage", at: [10.33, 36.85], icon: "grain", label: "right", box: [88, 330, "Africa"], tags: [["people", "Six thousand settlers"], ["temple", "Cursed ground"], ["grain", "African wheat"]], blurb: "Gaius Gracchus plants six thousand Italians on the ruins of Carthage. The omens are bad, the senate is hostile, and no province grows more wheat." },
+    title: { region: "Africa \xB7 Gulf of Carthage", at: [10.33, 36.85], icon: "grain", label: "right", tags: [["people", "Six thousand settlers"], ["temple", "Cursed ground"], ["grain", "African wheat"]], blurb: "Gaius Gracchus plants six thousand Italians on the ruins of Carthage. The omens are bad, the senate is hostile, and no province grows more wheat." },
     briefing: [["people", "Settle the six thousand", "More colonists came than the law allowed, each promised up to two hundred iugera. The lots must be marked out and the first harvest brought in."], ["temple", "Build on cursed ground", "Scipio cursed the site when he destroyed the city. The wind breaks the standards and wolves pull up the boundary marks, and Gracchus\u2019 enemies make the most of it."], ["grain", "Hold on when Rome lets go", "Within two years the law that founded you may be repealed. A colony can lose its name and still keep its land."]],
     landscape: { scenery: ["harbour"], name: "Carthage \xB7 the Byrsa and the lake", landform: "Headland between gulf and lagoon \xB7 wheat plain", waterLabel: "Mare Africum", sanctuary: "Precinct of Juno Caelestis", clusters: ["Farms of the isthmus", "Lakeside farms", "Farms on the Utica road", "Hill pastures"], palette: { land: "#bfa66a", roof: "#b46e48", water: "#4a94a8" }, caption: "The Byrsa hill above the old harbours, the lake of Tunes behind and the wheat plain running west toward Utica." },
     region: { bounds: [9.5, 36.4, 11.2, 37.4], rivers: [[[9.55, 36.62], [9.85, 36.74], [10.02, 36.92], [10.1, 37.04]]], riverNames: [["Bagradas", 9.82, 36.7]], seas: [["Mare Africum", 10.65, 37.15]], lakes: [["Lake of Tunes", 10.25, 36.8, 0.07, 0.04]], peaks: [["Byrsa", 10.323, 36.853, 1], ["Promunturium Mercurii", 11.03, 37.07, 1]] },
@@ -1444,7 +1443,7 @@ var TOWNS = deepFreeze({
       ["farms", 40, 16, 6, 6],
       ["estates", 0, 10, 62, 40]
     ] },
-    title: { region: "Insulae Baliares \xB7 bay of Palma", at: [2.65, 39.57], icon: "landing", label: "right", inset: true, tags: [["military", "Slingers"], ["landing", "An island harbour"], ["people", "Romans from Iberia"]], blurb: "Metellus has cleared the pirates\u2019 islands and left three thousand settlers from Spain on the great bay. The islanders\u2019 sling-stones break shields and helmets (Diodorus 5.18)." },
+    title: { region: "Insulae Baliares \xB7 bay of Palma", at: [2.65, 39.57], icon: "landing", label: "right", tags: [["military", "Slingers"], ["landing", "An island harbour"], ["people", "Romans from Iberia"]], blurb: "Metellus has cleared the pirates\u2019 islands and left three thousand settlers from Spain on the great bay. The islanders\u2019 sling-stones break shields and helmets (Diodorus 5.18)." },
     briefing: [["landing", "Make the bay a port", "Everything the town needs and everything it sells crosses the sea. A harbour first; ships to Tarraco and to Italy after."], ["military", "Win the slingers", "The islanders fought Metellus from rafts with three slings apiece. Rome will pay well for such men, if they will serve."], ["people", "Plant an Iberian Rome", "Your settlers were born in Spain to Roman fathers. The island has wine to plant, salt to rake and no town but yours and Pollentia."]],
     landscape: { scenery: ["harbour"], name: "Palma \xB7 the great bay", landform: "Bay shore \xB7 plain under a mountain wall", waterLabel: "Mare Balearicum", sanctuary: "Shrine on the shore", clusters: ["Farms of the plain", "Bayside farms", "Foothill farms", "Mountain pastures"], palette: { land: "#b8a870", roof: "#b46e48", water: "#3f93a6" }, caption: "Palma on its low rise above the bay, pine hills behind and the plain running east." },
     region: { bounds: [1.9, 39.1, 3.6, 40.1], rivers: [], riverNames: [], seas: [["Mare Balearicum", 2.45, 39.28]], peaks: [] },
@@ -1512,7 +1511,7 @@ var TOWNS = deepFreeze({
       ["farms", 10, 36, 6, 4],
       ["estates", 0, 30, 62, 48]
     ] },
-    title: { region: "Pontus \xB7 the Euxine shore", at: [35.15, 42.03], icon: "fishery", label: "right", box: [236, 14, "Pontus"], tags: [["fishery", "Tunny shoals"], ["harbor", "Two harbours"], ["people", "A Greek city beside you"]], blurb: "Mithridates\u2019 old capital on its isthmus, with a harbour on either side. Caesar\u2019s colonists share the walls with a proud Greek city." },
+    title: { region: "Pontus \xB7 the Euxine shore", at: [35.15, 42.03], icon: "fishery", label: "right", tags: [["fishery", "Tunny shoals"], ["harbor", "Two harbours"], ["people", "A Greek city beside you"]], blurb: "Mithridates\u2019 old capital on its isthmus, with a harbour on either side. Caesar\u2019s colonists share the walls with a proud Greek city." },
     briefing: [["people", "Share the city", "The Greeks of Sinope keep their own council, part of the town and part of the land. Your colonists hold the rest."], ["fishery", "Fish the Euxine", "The young tunny come along this coast every year, and Sinope takes them before Byzantium does. Salt them, jar them and ship them south."], ["harbor", "Trade the whole sea", "Olives and timber grow behind the town, and red earth comes down from Cappadocia to be shipped under your name."]],
     landscape: { scenery: ["harbour"], name: "Sinope \xB7 the isthmus", landform: "Headland and isthmus \xB7 wooded hills behind", waterLabel: "Pontus Euxinus", sanctuary: "Temple of Sarapis", clusters: ["Isthmus gardens", "Olive farms", "Farms on the Amisus road", "Forest pastures"], palette: { land: "#8fa468", roof: "#b06a46", water: "#3d7692" }, caption: "Sinope on the neck of its headland, harbours east and west, the Pontic forest climbing behind." },
     region: { bounds: [34.2, 41.3, 36.1, 42.35], rivers: [[[35.45, 41.3], [35.7, 41.45], [35.9, 41.6], [35.96, 41.72]]], riverNames: [["Halys", 35.62, 41.42]], seas: [["Pontus Euxinus", 35, 42.22]], peaks: [] },
@@ -1578,7 +1577,7 @@ var TOWNS = deepFreeze({
       ["farms", 4, 38, 5, 4],
       ["estates", 0, 6, 46, 54]
     ] },
-    title: { region: "Gallia Comata \xB7 Arar and Rhodanus", at: [4.82, 45.76], icon: "route", label: "right", box: [2, 86, "Gallia"], tags: [["people", "Exiles from Vienna"], ["route", "Where the rivers meet"], ["military", "Armies in the balance"]], blurb: "Romans driven out of Vienna by the Allobroges, given a hill above two rivers by a senate that wants its generals kept busy. All Gaul\u2019s traffic passes below." },
+    title: { region: "Gallia Comata \xB7 Arar and Rhodanus", at: [4.82, 45.76], icon: "route", label: "right", tags: [["people", "Exiles from Vienna"], ["route", "Where the rivers meet"], ["military", "Armies in the balance"]], blurb: "Romans driven out of Vienna by the Allobroges, given a hill above two rivers by a senate that wants its generals kept busy. All Gaul\u2019s traffic passes below." },
     briefing: [["people", "House the exiles", "Your first citizens lost their homes at Vienna and camped at the confluence. Plancus\u2019 veterans join them on the hill."], ["route", "Take the rivers\u2019 trade", "The Arar comes down from the north and the Rhodanus from the lake; below you they run to the sea. Wine goes up, tin, hides and corn come down."], ["military", "Outlast the generals", "Plancus, Lepidus and Antony command the armies of the West, and the senate commands none of them. Whoever wins will want the colony\u2019s loyalty proved."]],
     landscape: { scenery: [], name: "Lugdunum \xB7 the confluence", landform: "Hill above two rivers \xB7 green plateau", waterLabel: "Arar", sanctuary: "Sanctuary on the hill", clusters: ["Plateau farms", "Arar-side farms", "Farms between the rivers", "Hill pastures"], palette: { land: "#8fa666", roof: "#a86a4c", water: "#5c8f9e" }, caption: "The colony on its hill above the Arar, the Rhodanus coming in from the east and the two rivers running south together." },
     region: { bounds: [4, 45.2, 5.7, 46.3], rivers: [[[4.86, 46.3], [4.83, 46.05], [4.8, 45.85], [4.83, 45.73]], [[5.7, 45.82], [5.3, 45.84], [4.95, 45.79], [4.83, 45.73], [4.78, 45.5], [4.8, 45.2]]], riverNames: [["Arar", 4.72, 46.1], ["Rhodanus", 5.3, 45.9]], seas: [], peaks: [["Iura", 5.6, 46.2, 2]] },
@@ -2978,8 +2977,8 @@ function validateContent(db) {
     applied.set(m.id, m.version);
   }
   validateScenarioContracts(db, base);
-  const { hash, ...payload } = db;
-  check(hash === canonicalHash(payload), "content hash mismatch");
+  const { hash: hash2, ...payload } = db;
+  check(hash2 === canonicalHash(payload), "content hash mismatch");
   return true;
 }
 function validateManifest(m) {
@@ -4776,7 +4775,7 @@ function earned(w, id2) {
     case "harvest":
       return w.stats.harvestHistory.length > 0;
     case "year":
-      return w.day >= YEAR;
+      return w.day >= YEAR && termsHeld(w) >= 1;
     case "water":
       return w.map.tiles.filter((t) => t.building?.type === "well" && t.building.progress === 100 && (t.building.condition ?? 100) >= 25).length >= 2;
     case "trade":
@@ -4800,7 +4799,7 @@ function earned(w, id2) {
     case "thriving":
       return w.population >= 1e3;
     case "decade":
-      return w.day >= YEAR * 10;
+      return w.day >= YEAR * 10 && termsHeld(w) >= 5;
     case "agy-ploughmen":
       return w.day >= YEAR * 3 && w.cohorts[1].count >= 150;
     case "agy-heracles":
@@ -4879,6 +4878,7 @@ function validateLiving(w, requireState4) {
   requireState4(Array.isArray(L.honours) && L.honours.every((h) => HONOUR_IDS.includes(h.id) && (!DEEDS.some((d) => d.id === h.id) || deedsFor(w).some((d) => d.id === h.id)) && int(h.day, 0, w.day)) && new Set(L.honours.map((h) => h.id)).size === L.honours.length, "living honours");
 }
 var honourOf = (id2) => HONOURS.find((x) => x.id === id2) || DEEDS.find((x) => x.id === id2);
+var termsHeld = (w) => w.settlement?.realm?.house?.members.reduce((sum2, m) => sum2 + m.terms, 0) ?? Infinity;
 var dignitas = (w) => (w.living?.honours || []).reduce((s, h) => s + (honourOf(h.id)?.points || 0), 0);
 
 // src/contracts.js
@@ -6183,6 +6183,8 @@ var ORIGINS = Object.freeze(["colonist", "native", "freedman"]);
 var PATRONS = Object.freeze(["Cornelius", "Fabius", "Claudius", "Aemilius", "Fulvius", "Sempronius", "Valerius", "Caecilius", "Licinius", "Domitius"]);
 var LAND_LOT = 10;
 var LAND_PRICE = 150;
+var TIE_YEARS = 5;
+var TIE_PRICE = 180;
 var PRAENOMINA2 = Object.freeze(["Marcus", "Lucius", "Gaius", "Quintus", "Publius", "Titus", "Gnaeus", "Aulus", "Sextus", "Decimus"]);
 var NOMINA = Object.freeze(["Vibius", "Pacuvius", "Herennius", "Cluvius", "Seius", "Lollius", "Mamilius", "Salvius", "Trebius", "Veturius", "Allius", "Numisius"]);
 var GREEK = Object.freeze(["Philinus", "Eros", "Hilarus", "Antiochus", "Diodotus", "Pamphilus", "Hermes", "Philargyrus"]);
@@ -6194,7 +6196,7 @@ var death = (age) => age < 50 ? 12 : age < 60 ? 40 : age < 70 ? 80 : 180;
 var housesOf = (w) => w.settlement?.realm?.houses ?? null;
 var houseOfActor = (w, actor2) => housesOf(w)?.find((h) => h.actor === actor2) ?? null;
 function house(w, id2, name, trade, origin, born) {
-  return { id: id2, actor: "", name, born, heir: -1, land: 60 + roll(w, "house-land", id2, 60), clients: 4 + roll(w, "house-clients", id2, 8), priest: "", patron: PATRONS[roll(w, "house-patron", id2, PATRONS.length)], trade, origin, risen: w.day };
+  return { id: id2, actor: "", backs: -1, bound: 0, name, born, heir: -1, land: 60 + roll(w, "house-land", id2, 60), clients: 4 + roll(w, "house-clients", id2, 8), priest: "", patron: PATRONS[roll(w, "house-patron", id2, PATRONS.length)], trade, origin, risen: w.day };
 }
 function createTownHouses(w) {
   const s = w.society, seats = ["fabia", "junius", "terentia"];
@@ -6209,14 +6211,60 @@ function createTownHouses(w) {
     return h;
   });
   for (const h of list2) if (h.actor) s.actors.find((a) => a.id === h.actor).name = h.name;
-  list2.push({ id: list2.length, actor: s.player, name: s.actors.find((a) => a.id === s.player).name, born: 0, heir: -1, land: 240, clients: 24, priest: "", patron: PATRONS[roll(w, "house-patron", list2.length, PATRONS.length)], trade: "grain", origin: "colonist", risen: 0 });
+  list2.push({ id: list2.length, actor: s.player, backs: -1, bound: 0, name: s.actors.find((a) => a.id === s.player).name, born: 0, heir: -1, land: 240, clients: 24, priest: "", patron: PATRONS[roll(w, "house-patron", list2.length, PATRONS.length)], trade: "grain", origin: "colonist", risen: 0 });
+  follow(w, list2);
   return list2;
+}
+var nearness = (a, b) => (a.patron === b.patron ? 4 : 0) + (a.trade === b.trade ? 2 : 0) + (a.origin === b.origin ? 1 : 0) + (a.priest && b.priest ? 1 : 0);
+function follow(w, list2) {
+  const standing2 = list2.filter((h) => h.actor), moved = [];
+  for (const h of list2) {
+    if (h.actor) {
+      h.backs = -1;
+      h.bound = 0;
+      continue;
+    }
+    if (w.day < h.bound) continue;
+    let chosen = standing2[0], best = -1;
+    for (const c3 of standing2) {
+      const score = nearness(h, c3) * 8 + Math.floor(c3.clients / 20) + Math.floor(c3.land / 200);
+      if (score > best) {
+        best = score;
+        chosen = c3;
+      }
+    }
+    if (h.backs !== chosen.id) {
+      h.backs = chosen.id;
+      h.bound = 0;
+      moved.push([h, chosen]);
+    }
+  }
+  return moved;
+}
+function upgradeTownHouses(w) {
+  const list2 = housesOf(w);
+  if (!list2?.some((h) => !Object.hasOwn(h, "backs"))) return;
+  for (const h of list2) Object.assign(h, { backs: h.backs ?? -1, bound: h.bound ?? 0 });
+  follow(w, list2);
+}
+var followerVotes = (w, h) => housesOf(w).reduce((votes, f) => f.backs === h.id ? votes + Math.floor(f.clients / 3) + Math.floor(f.land / 80) : votes, 0);
+function tieIssue(w, id2, coins) {
+  const h = housesOf(w).find((x) => String(x.id) === id2 && !x.actor), you = houseOfActor(w, w.society.player);
+  if (!h) return "Choose a house of the council that does not itself stand for office.";
+  if (h.backs === you.id && w.day < h.bound) return `The house of ${nomen(h.name)} is already bound to yours.`;
+  return coins < TIE_PRICE ? `The loan is ${TIE_PRICE} coins from the family purse.` : null;
+}
+function tieHouse(w, id2) {
+  const h = housesOf(w).find((x) => String(x.id) === id2);
+  h.backs = houseOfActor(w, w.society.player).id;
+  h.bound = w.day + TIE_YEARS * YEAR2;
+  return h;
 }
 function houseVotes(w, actor2) {
   const h = houseOfActor(w, actor2);
   if (!h) return 0;
   const consuls2 = w.historyMode !== "counterfactual" ? FASTI[w.startYearBCE - Math.floor(w.day / YEAR2)] ?? [] : [];
-  return Math.floor(h.clients / 2) + Math.floor(h.land / 40) + (h.priest ? 6 : 0) + (consuls2.some((c3) => c3.split(" ").includes(h.patron)) ? 8 : 0);
+  return Math.floor(h.clients / 2) + Math.floor(h.land / 40) + (h.priest ? 6 : 0) + (consuls2.some((c3) => c3.split(" ").includes(h.patron)) ? 8 : 0) + followerVotes(w, h);
 }
 function rivalGains(w, actor2, lean) {
   const h = houseOfActor(w, actor2);
@@ -6280,10 +6328,11 @@ function townHousesYear(w, ctx) {
     if (h.actor && list2.includes(h)) s.actors.find((a) => a.id === h.actor).name = h.name;
     if (priest) coopt(w, priest, ctx);
   }
+  for (const [h, chosen] of follow(w, list2)) report3("politics", `${h.name} follows ${chosen === you ? "your house" : chosen.name}`, `The house of ${nomen(h.name)} will bring its clients to the poll for ${chosen === you ? "your man" : `the house of ${nomen(chosen.name)}`}.`, chosen === you ? "significant" : "info");
 }
 function validateTownHouses(w, requireState4, int6) {
   const list2 = housesOf(w), keys = (o) => Object.keys(o).sort().join(), s = w.society;
-  requireState4(Array.isArray(list2) && list2.length === housesFor(w.options.scenario).length + 1 && list2.every((h) => keys(h) === "actor,born,clients,heir,id,land,name,origin,patron,priest,risen,trade" && int6(h.id) && typeof h.name === "string" && h.name.length <= 60 && Number.isSafeInteger(h.born) && h.born <= w.day && Number.isSafeInteger(h.heir) && h.heir <= w.day && int6(h.land, 0, 4e3) && int6(h.clients, 0, 400) && PRIESTHOODS.includes(h.priest) && PATRONS.includes(h.patron) && TRADES.includes(h.trade) && ORIGINS.includes(h.origin) && int6(h.risen, 0, w.day) && (h.actor === "" || s.actors.some((a) => a.id === h.actor))), "town houses");
+  requireState4(Array.isArray(list2) && list2.length === housesFor(w.options.scenario).length + 1 && list2.every((h) => keys(h) === "actor,backs,born,bound,clients,heir,id,land,name,origin,patron,priest,risen,trade" && Number.isSafeInteger(h.bound) && h.bound >= 0 && (h.actor ? h.backs === -1 && h.bound === 0 : list2.some((x) => x.actor && x.id === h.backs)) && int6(h.id) && typeof h.name === "string" && h.name.length <= 60 && Number.isSafeInteger(h.born) && h.born <= w.day && Number.isSafeInteger(h.heir) && h.heir <= w.day && int6(h.land, 0, 4e3) && int6(h.clients, 0, 400) && PRIESTHOODS.includes(h.priest) && PATRONS.includes(h.patron) && TRADES.includes(h.trade) && ORIGINS.includes(h.origin) && int6(h.risen, 0, w.day) && (h.actor === "" || s.actors.some((a) => a.id === h.actor))), "town houses");
   requireState4(new Set(list2.map((h) => h.id)).size === list2.length && list2.filter((h) => h.actor).length === new Set(list2.filter((h) => h.actor).map((h) => h.actor)).size && list2.some((h) => h.actor === s.player), "town house seats");
 }
 
@@ -6299,7 +6348,7 @@ var BRIDE_AGE = 14;
 var ADOPTION = 300;
 var ALLIANCE_YEARS = 5;
 var PER_MAGISTRATUM = 124;
-var HOUSE_ACTS = Object.freeze(["stand", "serve", "wed", "adopt", "buy"]);
+var HOUSE_ACTS = Object.freeze(["stand", "serve", "wed", "adopt", "buy", "bind"]);
 var TIES = Object.freeze(["head", "wife", "widow", "brother", "son", "daughter"]);
 var PRAENOMINA3 = Object.freeze(["Marcus", "Lucius", "Gaius", "Quintus", "Publius", "Titus", "Gnaeus", "Aulus", "Sextus", "Decimus"]);
 var BRIDES = Object.freeze(["Caecilia", "Papiria", "Hostilia", "Vibia"]);
@@ -6404,6 +6453,10 @@ function houseIssue(w, c3) {
       const why = buyLandIssue(w, coins);
       return why ? fail5("FUNDS", why) : null;
     }
+    case "bind": {
+      const why = tieIssue(w, c3.house, coins);
+      return why ? fail5(why.startsWith("The loan") ? "FUNDS" : "HOUSE", why) : null;
+    }
     case "adopt":
       return men(w, h).length > 1 ? fail5("HEIRS", "The house already has two grown men.") : coins < ADOPTION ? fail5("FUNDS", `Adopting a grown kinsman costs ${ADOPTION} coins from the family purse.`) : null;
     default:
@@ -6440,6 +6493,12 @@ function executeHouse(w, c3, ctx) {
       pay(w, LAND_PRICE);
       const mine = buyLand(w);
       report3("politics", `Your house buys ${LAND_LOT} iugera`, `It now holds ${mine.land} iugera. Land brings clients and the votes of the landed.`);
+      break;
+    }
+    case "bind": {
+      pay(w, TIE_PRICE);
+      const bound = tieHouse(w, c3.house);
+      report3("politics", `${bound.name} is bound to your house`, `A loan of ${TIE_PRICE} coins from your purse, and a place at your table. For ${TIE_YEARS} years his clients and tenants vote for your man.`, "significant");
       break;
     }
     case "adopt": {
@@ -8331,6 +8390,52 @@ var roads = (w, days) => {
   for (const r of w.routes) if (r.type === "road") r.closedUntil = Math.max(r.closedUntil, w.day + days);
 };
 var PATRONS2 = { colony: "Quintus Marcius", harbor: "Quintus Marcius", "wartime-218": "Quintus Marcius", "cosa-218": "Gaius Claudius Canina", "fregellae-209": "Publius Plautius Proculus", "sicily-agyrium": "Claudius Marcellus", "generated-colony": "Publius Aelius", ...Object.fromEntries(Object.entries(TOWNS).filter(([, t]) => t.patron).map(([id2, t]) => [id2, t.patron])) };
+var FOUNDED = { colony: 240, harbor: 240, "wartime-218": 218, "cosa-218": 273, "fregellae-209": 328, "generated-colony": 194 };
+var MURDER = "Caesar was murdered on the Ides of March. His heir, the young Caesar, takes up his colonies.";
+var AUGUSTUS = [27, "Imperator Caesar Augustus", "The senate has voted the young Caesar the name Augustus. His colonies are his still."];
+var HEIRS = {
+  // Cn. Scipio fell in 211 (Livy 25.36); his nephew took the Spanish command in 210 (Livy 26.18–19) and died in 183 (Livy 39.52).
+  "tarraco-218": [[210, "Publius Cornelius Scipio", "Gnaeus Cornelius Scipio has fallen in Spain with his army. His nephew Publius, sent out to command, takes up the patronage of the town."], [183, null]],
+  // Thermus was killed in Thrace in 188 (Livy 38.41.3). L. Crassus the orator died in 91 (Cic. De or. 3.1–6).
+  "puteoli-194": [[188, null, "Quintus Minucius Thermus has been killed fighting in Thrace."]],
+  // Ti. Claudius Nero settled Caesar’s veterans at Narbo and Arelate (Suet. Tib. 4.1).
+  "narbo-118": [[91, null, "Lucius Licinius Crassus has died at Rome, a week after his last speech in the senate."], [45, "Tiberius Claudius Nero", "Caesar has sent Tiberius Claudius Nero to settle the veterans of the Tenth. The colony looks to him now."]],
+  // Balearicus’ son Nepos was consul in 98.
+  "palma-123": [[100, "Quintus Caecilius Metellus Nepos"]],
+  // Caesar ordered both colonies and was killed on the Ides of March 44; his heir took up his clients and colonies.
+  // He was named Augustus in January 27 and outlived the Republic; the line is not carried past him.
+  "corinth-44": [[43, "Gaius Julius Caesar Octavianus", MURDER], AUGUSTUS],
+  "carthage-122": [[44, "Gaius Julius Caesar", "Caesar has ordered Carthage founded again. The colony is his."], [43, "Gaius Julius Caesar Octavianus", MURDER], AUGUSTUS]
+};
+var PRAENOMINA4 = ["Gaius", "Lucius", "Marcus", "Publius", "Quintus", "Gnaeus", "Titus", "Aulus"];
+var hash = (text4) => {
+  let h = 2166136261;
+  for (let i = 0; i < text4.length; i++) h = Math.imul(h ^ text4.charCodeAt(i), 16777619) >>> 0;
+  return h;
+};
+function sonOf(name, salt) {
+  const cut = name.indexOf(" "), at2 = PRAENOMINA4.indexOf(name.slice(0, cut));
+  return at2 < 0 ? null : `${PRAENOMINA4[(at2 + 1 + hash(name + salt) % (PRAENOMINA4.length - 1)) % PRAENOMINA4.length]}${name.slice(cut)}`;
+}
+function patronLine(id2, founder) {
+  const line = [[FOUNDED[id2] ?? Number(id2.slice(id2.lastIndexOf("-") + 1)), founder, ""]], known = [...HEIRS[id2] ?? []];
+  if (!Number.isFinite(line[0][0])) return line;
+  for (let [year2, name] = line[0], n = 0; year2 > -60; n++) {
+    const natural = year2 - 21 - hash(id2 + n) % 10, [at2, heir, how] = known[0] && known[0][0] > natural - 12 ? known.shift() : [natural, null, ""];
+    const next = heir ?? sonOf(name, id2 + n);
+    if (!next) break;
+    line.push([at2, next, how || `${name} has died at Rome. ${next}, of his house, takes up the patronage of the town.`]);
+    [year2, name] = [at2, next];
+  }
+  return line;
+}
+var PATRON_LINES = Object.freeze(Object.fromEntries(Object.entries(PATRONS2).map(([id2, founder]) => [id2, patronLine(id2, founder)])));
+function patronIndex(w, day = w.day) {
+  const line = PATRON_LINES[w.options.scenario], year2 = w.startYearBCE - Math.floor(day / YEAR5);
+  let at2 = 0;
+  if (line) while (at2 + 1 < line.length && line[at2 + 1][0] >= year2) at2++;
+  return at2;
+}
 var ROLES2 = Object.freeze({
   patron: { title: "Patron in Rome", start: 55, agendas: ["loyalty", "works", "concord", "revenue"] },
   rival: { title: "Rival", start: 30, actor: "fabia", agendas: ["lowtax", "feast", "order"] },
@@ -8355,7 +8460,7 @@ var AGENDAS = Object.freeze({
 function nameOf(w, role3) {
   const actor2 = ROLES2[role3].actor && w.society.actors.find((a) => a.id === ROLES2[role3].actor);
   if (actor2) return actor2.name;
-  return role3 === "patron" ? PATRONS2[w.options.scenario] ?? "Publius Aelius" : w.options.scenario === "sicily-agyrium" ? "Heraclius of Syracuse (composite)" : "Lucius Ofellius (composite)";
+  return role3 === "patron" ? PATRON_LINES[w.options.scenario]?.[patronIndex(w)][1] ?? "Publius Aelius" : w.options.scenario === "sicily-agyrium" ? "Heraclius of Syracuse (composite)" : "Lucius Ofellius (composite)";
 }
 function markOf(w, agenda) {
   if (agenda === "loyalty") return (w.living?.served ?? 0) + w.stats.levied;
@@ -8717,6 +8822,15 @@ function monthlyStory(w, ctx) {
       else break;
     }
   }
+  const heir = patronIndex(w);
+  if (w.day >= 30 && heir !== patronIndex(w, w.day - 30)) {
+    const p = person(w, "patron"), [, name, how] = PATRON_LINES[w.options.scenario][heir], old = PATRON_LINES[w.options.scenario][heir - 1][1];
+    p.favour = Math.round((p.favour + ROLES2.patron.start) / 2);
+    setAgenda(w, p, ROLES2.patron.agendas[0]);
+    const friend2 = w.settlement.realm?.rome.friends.find((f) => f.name === old);
+    if (friend2) Object.assign(friend2, { name, favour: Math.round(friend2.favour / 2) });
+    ctx.report?.("politics", `${name} is the town\u2019s patron`, how, "significant");
+  }
   for (const p of st.people) {
     const name = nameOf(w, p.role), pool = ROLES2[p.role].agendas;
     if (agendaMet(w, p)) {
@@ -8768,7 +8882,7 @@ function monthlyStory(w, ctx) {
     ctx.report?.("administration", "The year in review", `${met} of ${st.goals.length} goals met: ${2 * met} career points. New goals are set for the year ahead.`, "significant");
     st.goals = newGoals(w);
   }
-  const rank = rankOf(careerScore(w));
+  const score = careerScore(w), rank = Math.max(rankOf(score), Math.min(st.career.rank, rankOf(score + 3)));
   if (rank !== st.career.rank) {
     ctx.report?.("administration", rank > st.career.rank ? `Career: ${RANKS[rank][1]}` : `Career: back to ${RANKS[rank][1].toLowerCase()}`, rank > st.career.rank ? "Your standing in the town and in Rome has grown." : "Your standing has slipped.", "significant");
     st.career.rank = rank;
@@ -8909,7 +9023,7 @@ var TUMULTUS_DAYS = 30;
 var SCRIPTED_WINDOW = 120;
 var DAMAGE = 40;
 function initializeRealm(w) {
-  const town = townOf(w.options.scenario), patron = PATRONS2[w.options.scenario] ?? "Publius Aelius", friends = [{ name: patron, favour: 40 }];
+  const town = townOf(w.options.scenario), patron = nameOf(w, "patron"), friends = [{ name: patron, favour: 40 }];
   for (let i = 0, k = roll(w, "realm-friend", 0, ROMANS.length); friends.length < 3; i++) {
     const name = ROMANS[(k + i * 3) % ROMANS.length];
     if (!friends.some((f) => f.name === name)) friends.push({ name, favour: friends.length === 1 ? 20 : 10 });
@@ -12179,8 +12293,14 @@ function weather(w) {
   const year2 = Math.floor(w.day / 360), anomaly = roll(w, "climate", year2, 61) - 30;
   w.climateMemory = clamp(Math.trunc((w.climateMemory * 2 + anomaly) / 3), -25, 25);
   const bias = w.options.climate === "dry" ? -38 : w.options.climate === "wet" ? 12 : 0;
-  w.harvestForecast = clamp(100 + w.climateMemory + bias, 40, 125);
-  w.weather = w.harvestForecast < 82 ? "dry" : w.harvestForecast > 112 ? "rain" : "fair";
+  if (settlementLevel(w) >= 6) {
+    const lean = Math.sign(bias) * -4;
+    w.weather = w.climateMemory <= lean - 10 ? "dry" : w.climateMemory >= lean + 10 ? "rain" : "fair";
+    w.harvestForecast = clamp(100 + w.climateMemory + bias - (w.weather === "dry" ? 12 : 0), 40, 125);
+  } else {
+    w.harvestForecast = clamp(100 + w.climateMemory + bias, 40, 125);
+    w.weather = w.harvestForecast < 82 ? "dry" : w.harvestForecast > 112 ? "rain" : "fair";
+  }
   if (roll(w, "storm", year2, 11) === 0 && w.weather !== "dry") w.weather = "storm";
   report2(w, "agriculture", w.weather === "dry" ? "A dry growing season" : "The growing season", "Farmers estimate a " + w.harvestForecast + "% harvest. This is a regional outlook and may change.", w.weather === "dry" ? "significant" : "info");
   schedule(w, (year2 + 1) * 360 + 1, 1, "weather");
@@ -12342,7 +12462,7 @@ function petitions(w) {
     choice("relief", "Fund debt relief \xB7 180 coins", "Pay creditors, reduce poor households\u2019 debt by up to 180 and restore common support; landed patrons resent intervention."),
     choice("defer", "Leave contracts untouched", "No public cost; common households lose support and debts continue.")
   ]);
-  if (w.harvestForecast < 85) addDecision(w, "harvest", "Farmers ask for a reserve policy", "The dry outlook threatens both local farms and neighboring reserves.", [
+  if (settlementLevel(w) >= 6 ? w.weather === "dry" : w.harvestForecast < 85) addDecision(w, "harvest", "Farmers ask for a reserve policy", "The dry outlook threatens both local farms and neighboring reserves.", [
     choice("ration", "Open the civic ration", "Monthly grain distributions use the actual public reserve."),
     choice("watch", "Watch the stores", "Keep the reserve intact; households must continue to purchase their own grain.")
   ]);
@@ -12978,10 +13098,15 @@ function loadWorld(text4) {
   record4(e, "format version checksum state");
   requireState2(e.format === "ager-romanus-save", "unsupported save format");
   requireState2(e.version === VERSION, "unsupported save version");
+  requireState2(e.state && typeof e.state === "object" && e.checksum === stateHash(e.state), "integrity checksum mismatch");
+  upgradeWorld(e.state);
   validateWorld(e.state);
-  requireState2(e.checksum === stateHash(e.state), "integrity checksum mismatch");
   deepFreeze2(e.state.content);
   return e.state;
+}
+function upgradeWorld(w) {
+  for (const state of [w, w?.origin?.state]) if (state && typeof state === "object") upgradeTownHouses(state);
+  return w;
 }
 
 // src/network.js
@@ -13135,20 +13260,20 @@ var CampaignServer = class _CampaignServer {
   }
   #identity(token) {
     if (typeof token !== "string" || !/^[a-f0-9]{64}$/.test(token)) return -1;
-    const hash = Buffer.from(digest(token), "hex");
-    return this.#state.administrations.findIndex((a) => a.tokenHash && timingSafeEqual(Buffer.from(a.tokenHash, "hex"), hash));
+    const hash2 = Buffer.from(digest(token), "hex");
+    return this.#state.administrations.findIndex((a) => a.tokenHash && timingSafeEqual(Buffer.from(a.tokenHash, "hex"), hash2));
   }
   #room() {
     return this.#state.journal.length < 5e4;
   }
   // Every successful mutation ends here synchronously. Cache only this exact
   // authoritative state; replay still verifies every recorded event hash.
-  #record(type, slot, data, hash = canonicalHash2(this.#state)) {
+  #record(type, slot, data, hash2 = canonicalHash2(this.#state)) {
     const s = this.#state;
-    this.#authorityHash = hash;
-    s.journal.push({ seq: s.journal.length, day: s.day, type, slot, data: copy(data), hash });
+    this.#authorityHash = hash2;
+    s.journal.push({ seq: s.journal.length, day: s.day, type, slot, data: copy(data), hash: hash2 });
     if (type === "advance" && s.day % 30 === 0) {
-      s.checkpoints.push({ day: s.day, seq: s.journal.length - 1, hash, snapshot: checkpoint(s) });
+      s.checkpoints.push({ day: s.day, seq: s.journal.length - 1, hash: hash2, snapshot: checkpoint(s) });
       if (s.checkpoints.length > 8) s.checkpoints.shift();
     }
   }

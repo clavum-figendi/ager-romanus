@@ -184,9 +184,9 @@
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
       "licenseFile": "docs/licenses/0ad-audio.txt",
       "acquisitionDate": "2026-11-17",
-      "originalLocation": "binaries/data/mods/public/audio at 14b258b1026030c3c44e49e092a2771f3bff5245",
+      "originalLocation": "binaries/data/mods/public/audio at 61a3b9507d974084e6badb88a0826bd89a6d5b8b",
       "manifest": "assets/audio-0ad/intake.json",
-      "modifications": "Three music tracks (The Governor, Roman Ingenuity, Harvest Festival), one harbour ambience and one forge sound. The source archive and --full-media builds embed the original Ogg bytes; the default single-file build re-encodes each recording to Ogg Vorbis quality 1 and records the original SHA-256 and the transcoding in its media manifest. Playback gain, panning, scheduling and fades are applied by original program code.",
+      "modifications": "Eight music tracks (The Governor, Roman Ingenuity, Harvest Festival, Juno Protect You, Helen Leaves Sparta, Celtica, The Hellespont, Peaks of Atlas), seven ambiences (harbour, trading, farmyard, beach, river, birdsong, wind in leaves), thunder, and four effects (forge, stone gate, ship, building collapse). The source archive and --full-media builds embed the original Ogg bytes; the default single-file build re-encodes each recording to Ogg Vorbis quality 1 and records the original SHA-256 and the transcoding in its media manifest. Playback gain, panning, scheduling and fades are applied by original program code.",
       "redistributionPermission": true,
       "attributionRequired": true
     },
@@ -269,7 +269,7 @@
       "license": "MIT",
       "licenseFile": "LICENSE",
       "originalLocation": "tools/city/render_audio.py",
-      "modifications": "The Salt Road, Courts of Olive, and Lamps on the Tiber. Original written melodies and arrangements, rendered from additive and noise synthesis with room responses.",
+      "modifications": "The Salt Road, Courts of Olive, and Lamps on the Tiber. Original written melodies and arrangements, rendered from additive and noise synthesis with room responses. Song of Seikilos: the public-domain melody of the Seikilos stele (first or second century CE), its pitches as read from the stone, played on a synthesized plucked string and reed pipe.",
       "redistributionPermission": true,
       "attributionRequired": true,
       "generator": "tools/city/render_audio.py",
@@ -315,6 +315,20 @@
       "acquisitionDate": "2026-12-07",
       "originalLocation": "src/plates.js; assets/plates/*.webp; assets/city/art/card-*.webp, scene-*.webp, seal-*.webp, inscription-stone.webp",
       "modifications": "Cut from larger sheets and paintings, cropped, scaled (plates 288x288, town views 627x627, wide scenes 720x400, seals 96x96) and encoded as WebP. Illegible lettering under one relief was painted over.",
+      "redistributionPermission": true,
+      "attributionRequired": true
+    },
+    {
+      "id": "art.town-views-rendered",
+      "source": "Captures of the game's own 3D towns (which use 0 A.D. houses and ground textures by Wildfire Games and contributors), with sky and far country painted procedurally",
+      "author": "Ager Romanus contributors, AI-assisted",
+      "generator": "tools/render-town-plates.mjs; tools/paint-town-plates.py; tools/build-plates.mjs",
+      "license": "CC-BY-SA-3.0",
+      "licenseFile": "docs/licenses/0ad-art.txt",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "acquisitionDate": "2026-12-11",
+      "originalLocation": "assets/plates/carteia.webp, narbo.webp, corinth.webp, carthage.webp, palma.webp, sinope.webp, lugdunum.webp; src/plates.js",
+      "modifications": "Seven town views, 627x627. Each town is grown eight idle years in the simulation and captured from the built game at its lowest tilt (the houses and ground textures in the capture are the game's adapted 0 A.D. art, so these views are shared under the same CC BY-SA 3.0 licence); a sky, a sea where the town has one and the mountains the place is known for are drawn above it, and the picture is passed through an oil-painting filter.",
       "redistributionPermission": true,
       "attributionRequired": true
     }

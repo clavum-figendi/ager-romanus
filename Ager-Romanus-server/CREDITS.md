@@ -1,4 +1,4 @@
-# Ager Romanus 1.56.0 · Credits and licences
+# Ager Romanus 1.57.0 · Credits and licences
 
 ## The game
 
@@ -7,12 +7,14 @@
 ## Illustrations
 
 - **Painted scenes of towns, works and occasions; card pictures; family seals; the inscription stone; the title painting; trees and meadow.** Ager Romanus contributors · [MIT](https://opensource.org/license/mit). AI generated for this game, then cut, scaled and encoded for it.
+- **Town views of Carteia, Narbo, Corinth, Carthage, Palma, Sinope and Lugdunum.** [Ager Romanus contributors, from the game’s 3D town, which is built with art by Wildfire Games and contributors, from 0 A.D.](https://www.wildfiregames.com/) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Each is the town as the game builds it, photographed in the game’s own 3D view; the sky and the far country are painted in code, and the whole worked into brushwork. Shared under the licence of the art it shows.
 - **Roman houses, farmstead, workshop and storehouse; Mediterranean ground textures.** [Wildfire Games and contributors, from 0 A.D.](https://www.wildfiregames.com/) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Adapted: models converted and fitted to the game’s parcels, textures recompressed, previews rendered from them. The adapted art stays under CC BY-SA 3.0.
 
 ## Music and sound
 
-- **“The Governor”, “Roman Ingenuity” and “Harvest Festival”; a harbour ambience and a forge.** [Wildfire Games, from 0 A.D.](https://www.wildfiregames.com/) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). © 2009 Wildfire Games. The soundtrack’s main composer is Omri Lahav (play0ad.com/media/music). Re-encoded at a lower bitrate for the single-file game; the source archive keeps the original recordings.
+- **“The Governor”, “Roman Ingenuity”, “Harvest Festival”, “Juno Protect You”, “Helen Leaves Sparta”, “Celtica”, “The Hellespont” and “Peaks of Atlas”; harbour, market, farmyard, shore, river, birdsong, wind and thunder; a forge, a gate, a ship and a falling building.** [Wildfire Games, from 0 A.D.](https://www.wildfiregames.com/) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). © 2009 Wildfire Games. The soundtrack’s main composer is Omri Lahav (play0ad.com/media/music). Re-encoded at a lower bitrate for the single-file game; the source archive keeps the original recordings.
 - **“The Salt Road”, “Courts of Olive” and “Lamps on the Tiber”; the sounds of the town and the interface.** Ager Romanus contributors · [MIT](https://opensource.org/license/mit). AI generated for this game: written and synthesised in code.
+- **“Song of Seikilos”.** The melody cut on the Seikilos stele (Tralles, first or second century CE) · [MIT](https://opensource.org/license/mit). The oldest complete melody that survives, in the public domain. Its notes are played on a plucked string and a reed pipe synthesised in code for this game; the note lengths follow the long and short marks on the stone.
 
 ## Maps and geographic data
 

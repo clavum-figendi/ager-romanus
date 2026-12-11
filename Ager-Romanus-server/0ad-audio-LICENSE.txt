@@ -9,8 +9,8 @@ The original directory notice is reproduced in assets/audio-0ad/LICENSE.txt.
 It states Copyright (C) 2009 Wildfire Games. The program's MIT license does
 not replace the license on these recordings or their embedded copies.
 
-Source repository: https://gitea.wildfiregames.com/0ad/0ad
-Pinned commit: 14b258b1026030c3c44e49e092a2771f3bff5245
+Source repository: https://gitea.wildfiregames.com/0ad/0ad (fetched from its mirror, https://github.com/0ad/0ad)
+Pinned commit: 61a3b9507d974084e6badb88a0826bd89a6d5b8b
 Source directory: binaries/data/mods/public/audio/
 
 Recordings included (original, unmodified Ogg bytes):
@@ -19,6 +19,21 @@ Recordings included (original, unmodified Ogg bytes):
 - music/Harvest_Festival.ogg — Harvest Festival
 - ambient/building/amb_port_21.ogg — port ambience
 - interface/select/building/sel_forge.ogg — forge selection
+- music/Juno_Protect_You.ogg — Juno Protect You
+- music/Helen_Leaves_Sparta.ogg — Helen Leaves Sparta
+- music/Celtica.ogg — Celtica
+- music/The_Hellespont.ogg — The Hellespont
+- music/Peaks_of_Atlas.ogg — Peaks of Atlas
+- ambient/water/wave_21.ogg — waves on a beach
+- ambient/water/river_slow_21.ogg — slow river
+- ambient/building/amb_farm_10.ogg — farmyard ambience
+- ambient/building/amb_trade_10.ogg — trading ambience
+- ambient/dayscape/day_temperate_11.ogg — daytime birdsong
+- ambient/weather/windleaves_10.ogg — wind in leaves
+- ambient/weather/thunder_10.ogg — thunder
+- attack/destruction/building_collapse_large_01.ogg — building collapse
+- actor/gate/stonegate_open_21.ogg — stone gate
+- actor/ship/ship_move.ogg — ship under way
 
 Changes: selected and base64-embedded for an offline game. Playback gain,
 panning, scheduling and fades are applied by the independently authored
