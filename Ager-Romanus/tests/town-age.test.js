@@ -12,7 +12,7 @@ const content = expandedContent(frontierContent(bundledContent()));
 const town = (scenario, extra = {}) => sim.createWorld(7, { scenario, content, rules: 'living', contractRevision: 'contracts-v1', ...extra });
 
 test('towns date from their recorded foundations', () => {
-  assert.deepEqual(FOUNDED, { ostia: 300, agyrium: 339, cosa: 273, fregellae: 328, 'alba-fucens': 303, paestum: 273, placentia: 218, brundisium: 244, aquileia: 181, tarraco: 218, puteoli: 194, carteia: 171, narbo: 118, corinth: 44 });
+  assert.deepEqual(FOUNDED, { ostia: 300, agyrium: 339, cosa: 273, fregellae: 328, 'alba-fucens': 303, paestum: 273, placentia: 218, brundisium: 244, aquileia: 181, tarraco: 218, puteoli: 194, carteia: 171, narbo: 118, corinth: 44, carthage: 122, palma: 123, sinope: 45, lugdunum: 43 });
   assert.equal(foundedYearsBefore(town('colony')), 60, 'Ostia\'s castrum had stood sixty years in 240 BCE');
   assert.equal(foundedYearsBefore(town('cosa-218')), 55);
   assert.equal(foundedYearsBefore(town('fregellae-209')), 119);

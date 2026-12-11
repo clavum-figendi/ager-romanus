@@ -91,7 +91,7 @@ test('the panel shows the census and the comitia', () => {
 });
 
 test('malaria peaks in late summer and haunts the fever country of Ostia', () => {
-  assert.deepEqual(FEVER_COUNTRY, { ostia: 2, cosa: 1, paestum: 1, placentia: 1, aquileia: 2, narbo: 1 });
+  assert.deepEqual(FEVER_COUNTRY, { ostia: 2, cosa: 1, paestum: 1, placentia: 1, aquileia: 2, narbo: 1, carthage: 1, palma: 1 });
   const w = town('colony', { settlementRevision: 'settlement-v4' }), fevers = [];
   for (let d = 0; d < 360; d += 30) { sim.advance(w, 30); fevers.push(...w.events.filter(r => r.title === 'Late-summer fever' && r.day > w.day - 30)); }
   assert.equal(fevers.length, 1, 'the fever is reported once, in Sextilis');

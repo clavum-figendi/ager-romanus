@@ -4,6 +4,7 @@
  * height. Presentation randomness is a coordinate hash, never simulation RNG.
  * Importing this module is safe in Node. Only Renderer requires a browser.
  */
+import {lookFor,DEFAULT_LOOK} from './place-look.js';
 import {PALETTE,weathered} from './art-palette.js';
 import {housingStanding,houseLevel,wearStage,sceneSignature,pavedStreets,greekTemples,snowDepth,masonryOf,reliefTower} from './scene-model.js';
 import {TREE,loadCanvasArt,drawIllustratedTree,drawCivicSprite} from './city-sprites.js';
@@ -771,7 +772,19 @@ const BIOMES={
   normal:{base:'#a5ad77',tint:['190,181,125','136,154,94'],wood:'84,110,60',scrub:.14,stones:.1,trees:[2,1,3,4]},
   wet:{base:'#94a86d',tint:['156,176,108','110,146,84'],wood:'66,102,58',scrub:.06,stones:.04,trees:[2,0,1,7]},
 };
-const biomeOf=world=>BIOMES[world?.options?.climate]??BIOMES.normal;
+// The climate's ground, shifted to the place's own soil, leaf and trees (place-look.js).
+const placeBiomes=new Map();
+const biomeOf=world=>{
+  const climate=Object.hasOwn(BIOMES,world?.options?.climate)?world.options.climate:'normal',b=BIOMES[climate],look=lookFor(world?.geography);
+  if(look===DEFAULT_LOOK)return b;
+  const key=`${climate}/${world.geography?.placeId??world.geography?.atlasId}`;
+  if(!placeBiomes.has(key)){
+    const wash=(rgb,by)=>rgb.map((v,i)=>Math.max(0,Math.min(255,Math.round(v*by[i])))),list=text=>text.split(',').map(Number),hex=rgb=>'#'+rgb.map(v=>v.toString(16).padStart(2,'0')).join('');
+    placeBiomes.set(key,{base:hex(wash([1,3,5].map(i=>parseInt(b.base.slice(i,i+2),16)),look.land)),tint:b.tint.map(t=>wash(list(t),look.land).join(',')),wood:wash(list(b.wood),look.leaf).join(','),
+      scrub:Math.min(.5,b.scrub+look.arid*.25),stones:Math.min(.4,b.stones+look.arid*.2),trees:[look.trees.pine,look.trees.cypress,look.trees.olive,look.trees.oak].map(n=>n*10)});
+  }
+  return placeBiomes.get(key);
+};
 /** A map vertex pushed off the grid, the same for every parcel that shares it, so neighbours of a kind still meet. */
 const J=(x,y,z=0)=>P(x+(noise(x*2,y*2,71)-.5)*.46,y+(noise(x*2,y*2,72)-.5)*.46,z);
 /** A parcel's outline through its wandering corners and mid-edges: where two kinds of country meet, the line between them wavers. */

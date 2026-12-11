@@ -1,5 +1,20 @@
 # Ager Romanus · Changelog
 
+## 1.56.0 — Every town on its own ground; four colonies beyond the sea
+
+- **Each place now looks like itself.** Until now every town was the same meadow with the same trees. Each of the eighteen places has a look of its own, drawn from its geography: the colour of its soil and rock (red earth at Brundisium, yellow tufa and dark sand at Puteoli, grey limestone at Alba Fucens, ochre at Carthage), the colour of its sea and rivers (a green lagoon at Aquileia, a dark Euxine at Sinope, the brown Po), and what grows there (olive and cypress at Corinth, oak alone on the Po and in the mountains, pine on the Spanish coasts). Houses take the place's stone and clay: Corinth has its pale buff roof tiles. The painted 2D view follows the same soil and trees.
+- **Relief.** A hilltop town now stands on its plateau; it used to sit in a bowl ringed by its own slopes. Wild country takes the lie of the land: wooded ridges, rolling ground, and high ground climbing toward the map's edge where a place has mountains (the Velino over Alba, the Tramuntana behind Palma, the Pontic hills behind Sinope). Worked land, streets and buildings keep level ground, and the Po plain stays flat. High ground goes bare to the place's rock.
+- **The horizon.** Where the map ends in sea, the sea now runs on to the haze. Beyond the land stand the mountains each place is known by: Etna from Agyrium, Vesuvius across the bay from Puteoli, the Rock of Calpe from Carteia, Acrocorinth over Corinth, Monte Argentario off Cosa, the Alps on a clear northern sky from Placentia, Aquileia and Lugdunum.
+- **Four new colonies outside Italy.**
+  - **Carthage, 122 BCE.** Gaius Gracchus' colony of Junonia on the cursed site: six thousand settlers, wolves at the boundary stones, and a founding law repealed within two years. A second opening in 44 BCE, when Caesar orders the city founded again.
+  - **Palma, 123 BCE.** Metellus' settlement of three thousand Romans from Iberia on the slingers' island.
+  - **Sinope, 45 BCE.** Caesar's colony on the Euxine, sharing its walls with a Greek city, with a harbour on either side of the isthmus.
+  - **Lugdunum, 43 BCE.** Plancus' colony for the Romans driven out of Vienna, on the hill above the Arar and the Rhodanus.
+  Each has its own map, leading houses, neighbours, peoples, opening decision, charter and dated chronicle with sources (Plutarch, Appian, Strabo, Sallust, Cassius Dio, Velleius). Sea lanes now reach the Euxine by the Hellespont and the Bosporus. The four places are in the gazetteer with their Pleiades records.
+- **Existing towns are unchanged in play.** Thirty months of each of the sixteen older campaigns, of the seeded colony and of one later opening give the same state as 1.55, apart from the content hash, which changes because the catalogue has four more scenarios. Old saves load, as they carry their content with them. The conformance fixtures are regenerated; the JavaScript and native Rust cores agree on all thirty-one vectors, five of them new.
+- **The WebAssembly core must be rebuilt** (`npm run build:rust`) before release: it still carries the old catalogue, so its conformance tests fail and the optional Rust core in Advanced settings declines to take over and says so.
+- **Fixed.** In the countryside view, a hamlet whose holdings lay round a bay could be drawn in the water; it now stands beside its nearest holding.
+
 ## 1.55.0 — The town is heard, and has weather
 
 - **Occasions have a sound.** What the game announces is now also heard: a horn for the levy and for war, bronze beaten fast for raiders and fire, a frame drum for a feast, a crowd for the vote, a slack drum for a death or a defeat, struck bronze for omens, carts for the harvest, coins for a cargo. Orders, building, opening a register and the clock have short sounds of their own. Seven new clips join the seventeen that were shipped but silent; none holds a pure tone, and the whistle check covers them.

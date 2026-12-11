@@ -1,10 +1,10 @@
-# Ager Romanus · 1.55.0
+# Ager Romanus · 1.56.0
 
 **Govern a town of the Roman Republic. Feed it, build it, keep your office.**
 
 Ager Romanus is a historical city-builder that runs in a browser. You are one of a town's two elected magistrates. You commission the public works (streets, wells, granaries, temples, walls) and the households decide the rest for themselves: where to build, what to sow, whom to vote for. Harvests fail, Rome calls for soldiers and grain, rivals court the voters, and the town votes again every year.
 
-- **Fourteen towns** from Alba Fucens in 303 BCE to Corinth in 44 BCE, each on its own ground with its own history, neighbours and leading families, and a colony on land drawn from a seed.
+- **Eighteen towns** from Alba Fucens in 303 BCE to Lugdunum in 43 BCE, eight of them beyond Italy: Tarraco, Carteia, Palma, Narbo, Carthage, Corinth, Sinope and Lugdunum. Each stands on its own ground, with its own soil, trees, water and horizon, its own history, neighbours and leading families. There is also a colony on land drawn from a seed.
 - **Seven short lessons** on the title screen, each teaching one part of the game with only the tools it needs.
 - **Three scales:** the town, its countryside of estates and hamlets, and the region with its roads, rivers and sea routes.
 - **Sources on request.** A Compendium quotes Cato, Varro and Polybius; a Sources switch in Settings shows where names, dates and rules come from.

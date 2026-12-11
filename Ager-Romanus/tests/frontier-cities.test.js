@@ -20,7 +20,7 @@ test('visible ancient passage presents exact quotation, author, period and direc
 
 test('registry towns join the expanded catalogue on their own sites and round-trip through save and replay',()=>{
  const db=expandedContent(frontierContent(bundledContent())),sites=Object.entries(FRONTIER_CITIES).filter(([,t])=>t.map);
- assert.equal(sites.length,10);assert.ok(sites.every(([id])=>!frontierContent(bundledContent()).scenarios[id]&&db.scenarios[id]));
+ assert.equal(sites.length,14);assert.ok(sites.every(([id])=>!frontierContent(bundledContent()).scenarios[id]&&db.scenarios[id]));
  for(const [scenario,t] of sites){
   const w=createWorld(t.start,{scenario,content:db,rules:'living',contractRevision:'contracts-v1'});
   assert.deepEqual(w.geography,{atlasId:t.atlas,placeId:t.place});assert.equal(w.map.width,64);assert.deepEqual(w.neighbors.map(n=>n.name),t.neighbors);

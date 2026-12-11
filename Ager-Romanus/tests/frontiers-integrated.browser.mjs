@@ -23,7 +23,7 @@ const sourceBefore=await hashes(sourceFiles),distFiles=(await tree('dist')).filt
 const bundle=await build({entryPoints:['src/main.js'],bundle:true,format:'iife',target:'es2022',write:false});
 const html=assembleHTML(await readFile('index.html','utf8'),await readFile('styles.css','utf8'),bundle.outputFiles[0].text),candidate=resolve(out,'Frontiers-source.html');await writeFile(candidate,html);
 const expected=Object.keys(expandedContent(frontierContent(bundledContent())).scenarios).sort(),results=[],errors=[],network=[];
-assert.equal(expected.length,16);
+assert.equal(expected.length,20);
 const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined});
 let page;
 const closeModal=async()=>{if(await page.locator('#modal').isVisible())await page.keyboard.press('Escape');};

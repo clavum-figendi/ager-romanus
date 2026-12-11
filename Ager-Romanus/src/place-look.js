@@ -1,0 +1,104 @@
+// How each place looks: relief, the colour of its soil, rock and water, what grows there, what its houses are built
+// of, and what stands on the horizon. Presentation only: the rules never read this, and a place without an entry is
+// drawn with the defaults. Each entry follows the site's known geography; the notes say what it stands for.
+//
+// relief   lift     height of hill parcels (a hilltop town stands on its plateau)
+//          wood     extra height under woodland, so wooded country reads as ridges
+//          inland   rise of the open country away from water
+//          roll     rolling of the open country
+//          ramps    [side, height, reach]: high ground climbing toward a map edge (n, e, s, w), reach as a share of the map
+// land     multiplies the painted meadow; earth and rock are the colours of bare soil and outcrop; arid bares the soil
+// altRock  heights between which turf gives way to bare rock
+// sea, fresh, leaf   multiply the colours of salt water, fresh water and foliage
+// trees    shares of pine, cypress, oak and olive among the trees; scrubOlive puts wild olive in the macchia
+// tints    multiply plaster, roof tile and building stone
+// ranges   what stands beyond the map: {side, from, to (along the side, 0–1), height, dist (parcels beyond the edge),
+//          kind: 'range' | 'cone' | 'rock', tone: [r, g, b], snow: height above which it is white, peaks}
+const deepFreeze = v => { if (v && typeof v === 'object') { Object.values(v).forEach(deepFreeze); Object.freeze(v); } return v; };
+const LIMESTONE = [.80, .77, .69], GREY = [.70, .70, .68], WOODED = [.36, .44, .27], DRY = [.66, .60, .42], BLUE = [.52, .58, .62];
+export const DEFAULT_LOOK = deepFreeze({
+  relief: { lift: 1.15, wood: 0, inland: 0, roll: 0, ramps: [] },
+  land: [1, 1, 1], earth: [.57, .49, .375], rock: LIMESTONE, arid: 0, altRock: [50, 60],
+  sea: [1, 1, 1], fresh: [1, 1, 1], leaf: [1, 1, 1],
+  trees: { pine: .3, cypress: .15, oak: .55, olive: 0 }, scrubOlive: true,
+  tints: { plaster: [1, 1, 1], roof: [1, 1, 1], stone: [1, 1, 1] },
+  ranges: [],
+});
+const look = spec => ({ ...DEFAULT_LOOK, ...spec, relief: { ...DEFAULT_LOOK.relief, ...spec.relief }, tints: { ...DEFAULT_LOOK.tints, ...spec.tints } });
+
+export const PLACE_LOOK = deepFreeze({
+  // The Tiber mouth: flat alluvium, salt pans, umbrella pines, and the yellow river ("flavus Tiberis").
+  ostia: look({ relief: { lift: .06 }, land: [.97, 1.03, .92], fresh: [1.5, 1.3, .7], trees: { pine: .6, cypress: .1, oak: .3, olive: 0 },
+    ranges: [{ side: 'e', from: .5, to: 1, height: 3.5, dist: 46, kind: 'range', tone: BLUE, peaks: 3 }] }),
+  // A limestone headland above a lagoon, in macchia; Monte Argentario stands in the sea to the west.
+  cosa: look({ relief: { lift: 1.7, wood: .5, roll: .12, ramps: [['n', 1.6, .2]] }, rock: [.82, .80, .74], arid: .15, altRock: [1.5, 2.6], trees: { pine: .4, cypress: .1, oak: .5, olive: 0 },
+    ranges: [{ side: 'w', from: .45, to: .95, height: 7, dist: 22, kind: 'range', tone: WOODED, peaks: 2 }, { side: 'n', from: 0, to: 1, height: 4, dist: 30, kind: 'range', tone: WOODED, peaks: 5 }] }),
+  // A plateau over the Liris among the wooded Apennine valleys.
+  fregellae: look({ relief: { lift: 1.5, wood: .9, roll: .2, ramps: [['e', 2.4, .22], ['n', 1.6, .15]] }, land: [.92, 1.05, .9], fresh: [.95, 1.15, .95], altRock: [2.4, 3.6], trees: { pine: .08, cypress: .12, oak: .8, olive: 0 },
+    ranges: [{ side: 'e', from: 0, to: 1, height: 9, dist: 16, kind: 'range', tone: WOODED, snow: 8.2, peaks: 6 }, { side: 'w', from: .2, to: 1, height: 6, dist: 26, kind: 'range', tone: WOODED, peaks: 4 }, { side: 'n', from: 0, to: 1, height: 7, dist: 22, kind: 'range', tone: WOODED, peaks: 5 }] }),
+  // The Sicilian interior: a steep height over golden wheat country, with Etna on the eastern sky.
+  agyrium: look({ relief: { lift: 2.3, wood: .4, roll: .45, ramps: [['n', 1.8, .2]] }, land: [1.13, 1.02, .8], earth: [.62, .52, .36], rock: [.78, .72, .58], arid: .45, altRock: [1.6, 2.8], leaf: [1.03, .98, .88], trees: { pine: .2, cypress: .2, oak: .3, olive: .3 },
+    ranges: [{ side: 'e', from: .25, to: .8, height: 15, dist: 44, kind: 'cone', tone: [.42, .40, .42], snow: 9 }, { side: 'n', from: 0, to: 1, height: 5.5, dist: 20, kind: 'range', tone: DRY, peaks: 5 }, { side: 'w', from: 0, to: 1, height: 5, dist: 22, kind: 'range', tone: DRY, peaks: 4 }] }),
+  // A mountain basin a thousand metres up: beech and oak, no olive, Monte Velino over the town and the Fucine lake below.
+  'alba-fucens': look({ relief: { lift: 1.7, wood: 1.5, roll: .3, ramps: [['n', 3.6, .26], ['w', 2.4, .16]] }, land: [.86, 1.04, .9], rock: GREY, altRock: [2.6, 3.8], fresh: [.85, 1, 1.12], leaf: [.9, 1.02, .92], trees: { pine: .1, cypress: 0, oak: .9, olive: 0 }, scrubOlive: false,
+    tints: { plaster: [.95, .95, .95], stone: [.93, .94, .97] },
+    ranges: [{ side: 'n', from: 0, to: 1, height: 15, dist: 12, kind: 'range', tone: GREY, snow: 11, peaks: 4 }, { side: 'w', from: 0, to: 1, height: 10, dist: 16, kind: 'range', tone: GREY, snow: 9, peaks: 5 }, { side: 'e', from: 0, to: .7, height: 9, dist: 24, kind: 'range', tone: GREY, snow: 8.4, peaks: 4 }, { side: 's', from: .0, to: .45, height: 8, dist: 40, kind: 'range', tone: BLUE, snow: 7, peaks: 3 }] }),
+  // The Sele plain under the pale wall of the Alburni.
+  paestum: look({ relief: { lift: 1.1, wood: .3, roll: .1, ramps: [['e', 2.2, .16]] }, land: [.95, 1.05, .9], rock: [.84, .78, .62], altRock: [1.8, 3], trees: { pine: .3, cypress: .15, oak: .55, olive: 0 },
+    ranges: [{ side: 'e', from: 0, to: 1, height: 11, dist: 16, kind: 'range', tone: [.74, .72, .66], peaks: 3 }, { side: 'n', from: .5, to: 1, height: 6, dist: 30, kind: 'range', tone: BLUE, peaks: 3 }] }),
+  // The Po plain: dead flat, deep green, oak and elm, a broad brown river; Apennines to the south, the Alps far north.
+  placentia: look({ relief: { lift: .35, roll: .04 }, land: [.84, 1.09, .82], earth: [.50, .44, .33], fresh: [1.3, 1.25, .85], leaf: [.92, 1.06, .9], trees: { pine: 0, cypress: 0, oak: 1, olive: 0 }, scrubOlive: false,
+    tints: { plaster: [.93, .88, .8], roof: [.92, .9, .88] },
+    ranges: [{ side: 's', from: 0, to: 1, height: 5.5, dist: 34, kind: 'range', tone: WOODED, peaks: 6 }, { side: 'n', from: 0, to: 1, height: 9, dist: 60, kind: 'range', tone: BLUE, snow: 4.5, peaks: 7 }] }),
+  // The Sallentine plain: red earth, olives, a deep-blue Adriatic harbour, nothing on the horizon.
+  brundisium: look({ relief: { lift: .5, roll: .08 }, land: [1.07, 1, .84], earth: [.66, .40, .28], rock: [.84, .76, .62], arid: .35, sea: [.8, .95, 1.25], leaf: [1, 1, .94], trees: { pine: .25, cypress: .05, oak: .1, olive: .6 } }),
+  // Lagoon country at the head of the Adriatic, with the Julian Alps white on the northern sky.
+  aquileia: look({ relief: { lift: .3, roll: .04 }, land: [.86, 1.07, .86], earth: [.50, .45, .35], sea: [1.25, 1.3, .9], fresh: [1.05, 1.25, 1], leaf: [.93, 1.05, .92], trees: { pine: .2, cypress: 0, oak: .8, olive: 0 }, scrubOlive: false,
+    tints: { plaster: [.93, .88, .8], roof: [.92, .9, .88] },
+    ranges: [{ side: 'n', from: 0, to: 1, height: 13, dist: 50, kind: 'range', tone: BLUE, snow: 6, peaks: 8 }, { side: 'e', from: 0, to: .6, height: 4.5, dist: 30, kind: 'range', tone: [.6, .62, .56], peaks: 3 }] }),
+  // A coastal hill of golden stone in dry pine country, the Prades hills inland.
+  tarraco: look({ relief: { lift: 1.8, wood: .6, roll: .25, ramps: [['n', 2.4, .2]] }, land: [1.08, 1, .84], earth: [.63, .50, .34], rock: [.86, .74, .50], arid: .3, altRock: [1.6, 2.8], sea: [.9, 1, 1.12], trees: { pine: .55, cypress: .1, oak: .1, olive: .25 },
+    tints: { plaster: [1.02, .97, .86], stone: [1.06, .98, .8] },
+    ranges: [{ side: 'n', from: 0, to: 1, height: 8, dist: 20, kind: 'range', tone: DRY, peaks: 5 }, { side: 'w', from: 0, to: .6, height: 6, dist: 28, kind: 'range', tone: DRY, peaks: 3 }] }),
+  // The Burning Fields: yellow tufa and dark volcanic sand, crater rims, Vesuvius across the bay.
+  puteoli: look({ relief: { lift: 2, wood: .7, roll: .4, ramps: [['n', 2, .2]] }, land: [.98, 1.03, .88], earth: [.42, .38, .34], rock: [.82, .70, .40], arid: .2, altRock: [1.4, 2.4], sea: [.82, .95, 1.2], trees: { pine: .5, cypress: .1, oak: .4, olive: 0 },
+    tints: { plaster: [1.04, .98, .82], stone: [1.08, .98, .72] },
+    ranges: [{ side: 'e', from: .3, to: .85, height: 13, dist: 46, kind: 'cone', tone: [.44, .46, .44] }, { side: 'n', from: .1, to: .9, height: 6, dist: 16, kind: 'range', tone: WOODED, peaks: 3 }] }),
+  // The bay of Calpe: dry cork-oak country, the Rock across the bay and Africa beyond the strait.
+  carteia: look({ relief: { lift: 1.4, wood: .7, roll: .25, ramps: [['n', 2.2, .2]] }, land: [1.06, 1.01, .84], earth: [.62, .49, .34], arid: .3, altRock: [1.8, 3], sea: [.85, 1.05, 1.1], trees: { pine: .35, cypress: .05, oak: .3, olive: .3 },
+    ranges: [{ side: 'e', from: .5, to: .78, height: 11, dist: 14, kind: 'rock', tone: [.74, .73, .70] }, { side: 's', from: .1, to: .9, height: 8, dist: 60, kind: 'range', tone: BLUE, peaks: 3 }, { side: 'n', from: 0, to: 1, height: 6.5, dist: 22, kind: 'range', tone: WOODED, peaks: 5 }] }),
+  // Lagoons behind the shore, pale garrigue limestone, Aleppo pine; the Pyrenees far to the south-west.
+  narbo: look({ relief: { lift: 1.2, wood: .4, roll: .12 }, land: [1.05, 1.01, .86], earth: [.60, .50, .37], rock: [.86, .84, .78], arid: .28, altRock: [1.2, 2.2], sea: [1.1, 1.2, .98], fresh: [1.1, 1.2, .95], trees: { pine: .5, cypress: .1, oak: .3, olive: .1 },
+    ranges: [{ side: 'w', from: .3, to: 1, height: 9, dist: 52, kind: 'range', tone: BLUE, snow: 5.5, peaks: 5 }, { side: 'n', from: 0, to: 1, height: 5, dist: 34, kind: 'range', tone: [.58, .6, .52], peaks: 5 }] }),
+  // The Isthmus: pale marl and poros stone, cypress and olive, buff Corinthian roof tiles, Acrocorinth over the town.
+  corinth: look({ relief: { lift: 1.6, wood: .5, roll: .3, ramps: [['s', 3.4, .2]] }, land: [1.1, 1.02, .84], earth: [.68, .60, .44], rock: [.86, .82, .70], arid: .42, altRock: [1.5, 2.8], sea: [.72, .9, 1.3], leaf: [1, .98, .9], trees: { pine: .3, cypress: .3, oak: .05, olive: .35 },
+    tints: { plaster: [1.06, 1.04, .98], roof: [1.2, 1.18, .95], stone: [1.05, 1.03, .96] },
+    ranges: [{ side: 's', from: .3, to: .75, height: 16, dist: 9, kind: 'rock', tone: [.72, .68, .58] }, { side: 's', from: 0, to: 1, height: 8, dist: 24, kind: 'range', tone: DRY, peaks: 5 }, { side: 'n', from: .1, to: 1, height: 9, dist: 60, kind: 'range', tone: BLUE, snow: 7.5, peaks: 4 }] }),
+  // The Byrsa above the lake of Tunis: red-ochre soil, olive and dry scrub, the two horns of Bou Kornine across the gulf.
+  carthage: look({ relief: { lift: 1.5, wood: .3, roll: .18 }, land: [1.13, 1, .8], earth: [.68, .46, .30], rock: [.84, .74, .56], arid: .55, altRock: [1.3, 2.4], sea: [.85, 1.15, 1.1], fresh: [1.2, 1.25, .9], leaf: [1.02, .97, .86], trees: { pine: .25, cypress: .1, oak: .1, olive: .55 },
+    tints: { plaster: [1.05, 1, .9], stone: [1.06, .97, .8] },
+    ranges: [{ side: 's', from: .55, to: .72, height: 10, dist: 48, kind: 'cone', tone: BLUE }, { side: 's', from: .68, to: .86, height: 9, dist: 50, kind: 'cone', tone: BLUE }, { side: 'w', from: 0, to: 1, height: 4, dist: 36, kind: 'range', tone: DRY, peaks: 4 }] }),
+  // The bay of Palma: pine and holm oak on limestone, the Tramuntana range behind.
+  palma: look({ relief: { lift: 1.4, wood: .8, roll: .2, ramps: [['n', 2.8, .22], ['w', 2, .15]] }, land: [1.05, 1.02, .85], earth: [.64, .47, .33], rock: [.84, .80, .72], arid: .28, altRock: [1.7, 2.9], sea: [.78, 1.1, 1.18], trees: { pine: .6, cypress: .05, oak: .15, olive: .2 },
+    ranges: [{ side: 'n', from: 0, to: 1, height: 12, dist: 14, kind: 'range', tone: [.66, .66, .60], peaks: 6 }, { side: 'w', from: 0, to: .8, height: 9, dist: 18, kind: 'range', tone: [.62, .64, .56], peaks: 4 }] }),
+  // The hill over the meeting of Arar and Rhodanus: cool green country, no olive; on a clear day the Alps to the east.
+  lugdunum: look({ relief: { lift: 2, wood: 1, roll: .3, ramps: [['w', 2.6, .22]] }, land: [.86, 1.06, .86], earth: [.52, .46, .35], rock: GREY, altRock: [2.6, 3.8], fresh: [.9, 1.1, 1.15], leaf: [.9, 1.04, .9], trees: { pine: .05, cypress: 0, oak: .95, olive: 0 }, scrubOlive: false,
+    tints: { plaster: [.93, .88, .8], roof: [.92, .9, .88] },
+    ranges: [{ side: 'e', from: 0, to: 1, height: 13, dist: 64, kind: 'range', tone: BLUE, snow: 5.5, peaks: 7 }, { side: 'w', from: 0, to: 1, height: 6, dist: 18, kind: 'range', tone: WOODED, peaks: 4 }] }),
+  // A headland in the Euxine: rain-green Pontic forest, a dark sea, olives all the same (Strabo 12.3.12).
+  sinope: look({ relief: { lift: 1.9, wood: 1.1, roll: .25, ramps: [['s', 3, .22]] }, land: [.84, 1.06, .84], earth: [.60, .40, .30], rock: [.62, .60, .58], altRock: [2.4, 3.6], sea: [.62, .78, .98], leaf: [.88, 1.03, .88], trees: { pine: .25, cypress: 0, oak: .55, olive: .2 },
+    ranges: [{ side: 's', from: 0, to: 1, height: 11, dist: 16, kind: 'range', tone: [.28, .40, .28], peaks: 6 }, { side: 's', from: 0, to: 1, height: 14, dist: 40, kind: 'range', tone: BLUE, snow: 11.5, peaks: 5 }] }),
+});
+
+/** The look of a world's place, from its geography record ({ placeId, atlasId }); the defaults when it has none. */
+export function lookFor(geography) {
+  const id = geography?.placeId ?? (geography?.atlasId === 'ostia-castrum' ? 'ostia' : null);
+  return (id && Object.hasOwn(PLACE_LOOK, id) && PLACE_LOOK[id]) || DEFAULT_LOOK;
+}
+/** A tree species (pine, cypress, oak, olive) for a draw in [0, 1), by the place's shares. */
+export function treeFor(look, draw) {
+  const shares = look?.trees ?? DEFAULT_LOOK.trees, total = shares.pine + shares.cypress + shares.oak + shares.olive || 1;
+  let left = draw * total;
+  for (const kind of ['oak', 'pine', 'cypress', 'olive']) { left -= shares[kind]; if (left < 0) return kind; }
+  return 'oak';
+}

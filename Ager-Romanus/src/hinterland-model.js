@@ -46,7 +46,9 @@ export function hinterlandModel(w){
   let shift=0,best=Infinity;for(let s=0;s<n;s++){const err=order.reduce((m,e,j)=>m+gap(e,cells[(j+s)%n]),0);if(err<best){best=err;shift=s;}}
   order.forEach((e,j)=>{const c=cells[(j+shift)%n];e.x=c.x;e.y=c.y;e.polygon=c.polygon;});
   geo.window={x:geo.town.x-mw*k/2,y:geo.town.y-mh*k/2,w:mw*k,h:mh*k};
-  for(const [i,h] of hamlets.entries()){const group=estates.filter(e=>e.hamlet===h.id),cx=group.reduce((n,e)=>n+e.x,0)/group.length,cy=group.reduce((n,e)=>n+e.y,0)/group.length,a=Math.atan2(cy-geo.town.y,cx-geo.town.x);h.x=cx+Math.cos(a)*geo.cell*.55;h.y=cy+Math.sin(a)*geo.cell*.55;}
+  for(const [i,h] of hamlets.entries()){const group=estates.filter(e=>e.hamlet===h.id),cx=group.reduce((n,e)=>n+e.x,0)/group.length,cy=group.reduce((n,e)=>n+e.y,0)/group.length,a=Math.atan2(cy-geo.town.y,cx-geo.town.x);h.x=cx+Math.cos(a)*geo.cell*.55;h.y=cy+Math.sin(a)*geo.cell*.55;
+   // On a broken coast the middle of a hamlet's holdings may lie in a bay: the hamlet then stands beside its nearest holding.
+   const dry=(x,y)=>geo.onLand(...geo.unproject(x,y));if(!dry(h.x,h.y)&&group.length){const near=[...group].sort((p,q)=>Math.hypot(p.x-cx,p.y-cy)-Math.hypot(q.x-cx,q.y-cy))[0],spot=[[.42,0],[-.42,0],[0,.42],[0,-.42],[0,0]].map(([dx,dy])=>[near.x+dx*geo.cell,near.y+dy*geo.cell]).find(([x,y])=>dry(x,y))??[near.x,near.y];[h.x,h.y]=spot;}}
  }
  else if(grid){
   for(const e of estates){const c=e.id%5,r=Math.floor(e.id/5),x=grid.x0+c*grid.cw,y=grid.y0+r*grid.ch,g=12;e.x=x+grid.cw/2;e.y=y+grid.ch/2;e.polygon=[[x+g,y+g],[x+grid.cw-g,y+g],[x+grid.cw-g,y+grid.ch-g],[x+g,y+grid.ch-g]];}

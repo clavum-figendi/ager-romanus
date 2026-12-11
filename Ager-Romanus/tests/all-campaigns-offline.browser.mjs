@@ -13,7 +13,7 @@ const candidate=resolve(process.env.OFFLINE_CANDIDATE||'dist/Ager Romanus.html')
 const out=resolve(process.env.CAMPAIGN_OUTPUT||'artifacts/campaigns');await mkdir(out,{recursive:true});
 // Match ContentController.campaignCatalog, not the frozen four-campaign base.
 const expected=Object.keys(expandedContent(frontierContent(bundledContent())).scenarios).sort(),results=[],network=[],errors=[];
-assert.equal(expected.length,16,'sixteen shipped campaigns remain independently selectable');
+assert.equal(expected.length,20,"twenty shipped campaigns remain independently selectable");
 const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined});
 try{
  for(const id of expected){

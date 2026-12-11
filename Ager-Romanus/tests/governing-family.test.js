@@ -74,7 +74,7 @@ test('a town opens at each of its dates with the peoples of that year', () => {
   assert.throws(() => town('placentia-218', 3, { era: 0 }), /Unknown era/);
   sim.advance(later, 40); assert.equal(sim.validateWorld(later), true);
   assert.ok(!later.decisions.some(d => d.kind.startsWith('open-')) && !Object.keys(later.petitionHistory).some(k => k.startsWith('open-')), 'the founding dilemma belongs to the founding year');
-  for (const [id, t] of Object.entries(TOWNS)) for (const e of t.eras ?? []) { assert.ok(e.start < t.start && e.start >= 45, `${id}: ${e.start}`); assert.ok(!e.peoples || e.peoples.length === t.peoples.length, id); }
+  for (const [id, t] of Object.entries(TOWNS)) for (const e of t.eras ?? []) { assert.ok(e.start < t.start && e.start >= 44, `${id}: ${e.start}`); assert.ok(!e.peoples || e.peoples.length === t.peoples.length, id); }
 });
 
 test('every town on the sea has its own days to the distant markets, and war shuts them', () => {

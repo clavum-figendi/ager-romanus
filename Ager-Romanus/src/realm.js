@@ -47,7 +47,7 @@ const emporium = (name, at, via, offers, seeks, closed, note) => ({ name, at, vi
  */
 export const EMPORIA = Object.freeze([
   emporium('Massalia', [5.37, 43.3], ['lion'], ['tin', 'wine'], ['oil', 'arms', 'finecloth'], [[49, 49]], 'Rome’s old Greek ally near the mouth of the Rhône. Tin from the Atlantic comes down the river to its quays. Caesar’s legates besieged it in 49 BCE.'),
-  emporium('Carthage', [10.32, 36.85], ['africa'], ['dye', 'cloth'], ['wine', 'timber', 'iron'], [[264, 241], [218, 201], [149, 45]], 'By the treaties a Roman may do and sell at Carthage whatever a citizen may (Polybius 3.24). Punic purple and textiles; no trade in wartime. Destroyed in 146 BCE, the site lay empty until Caesar’s colony of 44.'),
+  emporium('Carthage', [10.32, 36.85], ['africa'], ['dye', 'cloth'], ['wine', 'timber', 'iron'], [[264, 241], [218, 201], [149, 45]], 'By the treaties a Roman may do and sell at Carthage whatever a citizen may (Polybius 3.24). Punic purple and textiles; no trade in wartime. Destroyed in 146 BCE. Gracchus’ colony of 122 was disowned within two years, and the city rose again only with Caesar’s colony of 44.'),
   emporium('Rhodes', [28.22, 36.44], ['carpathian'], ['copper', 'wine'], ['oil', 'garum', 'bronze'], [[42, 42]], 'The great carrying port of the Aegean: Cypriot copper and Rhodian wine in stamped amphorae. Cassius took and plundered the city in 42 BCE.'),
   emporium('Head of the Adriatic', [12.9, 45.45], ['histria'], ['amber'], ['wine', 'bronze', 'finecloth'], [], 'Venetic markets where Baltic amber reaches the sea after its long road south.'),
   emporium('Syracuse', [15.29, 37.06], ['pachynus'], ['wine', 'cloth'], ['timber', 'iron', 'bronze'], [[264, 263], [214, 212]], 'Hiero’s kingdom was Rome’s friend from 263 BCE to his death; the city went over to Carthage in 214 and fell to Marcellus in 212. Afterwards it is the seat of the governor of Sicily.'),
@@ -95,7 +95,7 @@ export const godOf = (w, id) => (greekCity(w) ? GREEK_GODS : GODS)[id];
 export const TENANT_FAMILIES = Object.freeze({
   default: ['Aelia’s family', 'The household of Dama', 'Lucius’ household'], agyrium: ['Thaleia’s household', 'The family of Damon', 'Myrto’s family'],
   aquileia: ['Vesna’s family', 'The household of Attius', 'Tertia’s household'], paestum: ['The family of Nika', 'The household of Statius', 'Mara’s family'],
-  tarraco: ['The household of Bilos', 'Tertia’s family', 'The family of Edekon'], carteia: ['The household of Hanno', 'Tertia’s family', 'The family of Attenes'], narbo: ['The family of Bitu', 'The household of Marcus', 'Litavia’s family'], corinth: ['The household of Philinos', 'Eutychia’s family', 'The family of Babbius'], placentia: ['The family of Banna', 'The household of Gaius', 'Secunda’s family'],
+  tarraco: ['The household of Bilos', 'Tertia’s family', 'The family of Edekon'], carteia: ['The household of Hanno', 'Tertia’s family', 'The family of Attenes'], narbo: ['The family of Bitu', 'The household of Marcus', 'Litavia’s family'], carthage: ['The household of Bodmelqart', 'Arishat’s family', 'The family of Lucius'], palma: ['The household of Caecilius', 'Paulla’s family', 'The family of Bilistages'], lugdunum: ['The family of Togirix', 'The household of Sextus', 'Litugena’s family'], sinope: ['The household of Pharnakes', 'Kleopatra’s family', 'The family of Diogenes'], corinth: ['The household of Philinos', 'Eutychia’s family', 'The family of Babbius'], placentia: ['The family of Banna', 'The household of Gaius', 'Secunda’s family'],
 });
 export const GOD_IDS = Object.freeze(Object.keys(GODS));
 export const ROMANS = Object.freeze(['Marcus Claudius', 'Lucius Aemilius', 'Publius Sempronius', 'Gnaeus Fulvius', 'Titus Quinctius', 'Gaius Valerius', 'Aulus Postumius', 'Quintus Caecilius']);
@@ -638,6 +638,22 @@ export const REALM_PETITIONS = Object.freeze({
     ch('market', 'Open the market to them without dues', 'Wine for tin and cattle; the Volcae take a liking to the town.', { strength: -6, support: [1, -1, 0] }),
     ch('gifts', 'Gifts for the chiefs · 80 coins', 'Courtesy is understood in every language.', { coins: 80, strength: -4 }),
     ch('walls', 'Show them the walls and the garrison', 'They are not impressed.', { strength: 5, support: [0, 1, 0] })] },
+  'open-carthage': { town: 'carthage-122', day: 30, people: 1, title: 'More settlers than the law allows', text: 'The Rubrian law set a number for the colony. Gracchus and Flaccus have enrolled six thousand from all Italy, and every one of them wants his two hundred iugera before the sowing.', choices: [
+    ch('all', 'Mark out lots for all six thousand', 'The surveyors work to the lake and beyond; the senate takes note of the number.', { support: [2, 0, -1], influence: -1 }),
+    ch('law', 'Keep to the number in the law', 'The late-comers camp on the Byrsa and complain to Gracchus.', { support: [-2, 1, 0] }),
+    ch('punic', 'Buy out the Punic farmers on the best land · 120 coins', 'Room is made near the town, and the old farmers go west with silver.', { coins: 120, support: [1, 0, 0], strength: -3 })] },
+  'open-palma': { town: 'palma-123', day: 30, people: 0, title: 'The islanders come down', text: 'The Baliares fought Metellus’ ships with slings and lost. Now their headmen come to the new town to learn what is wanted of them.', choices: [
+    ch('slingers', 'Ask for slingers, and pay them', 'Rome has always hired such men. A company is promised for the next levy.', { coins: 60, strength: -5, support: [1, 1, 0] }),
+    ch('tribute', 'Set a tribute in wool and cheese', 'They agree; they have little choice.', { grain: 120, strength: 3, support: [0, 1, 0] }),
+    ch('land', 'Leave them their upland and take only the plain', 'The headmen go home content, and the colonists grumble at the size of their lots.', { strength: -7, support: [-1, 0, 0] })] },
+  'open-sinope': { town: 'sinope-45', day: 30, people: 0, title: 'Two cities within one wall', text: 'Caesar’s colonists have their part of the town and the land, and the Greeks of Sinope keep theirs. The Greek council asks how the market, the harbour dues and the tunny watch are to be shared.', choices: [
+    ch('share', 'Share the harbour dues evenly', 'The Greeks are surprised and pleased; the colonists less so.', { strength: -6, support: [-1, 0, 1] }),
+    ch('colony', 'The colony collects; the Greeks are paid a fixed sum · 80 coins', 'An arrangement both councils can live with.', { coins: 80, strength: -2, support: [0, 1, 0] }),
+    ch('conquest', 'Remind them who holds the citadel', 'They withdraw with dignity. Greeks have long memories.', { strength: 5, support: [1, 0, -1] })] },
+  'open-lugdunum': { town: 'lugdunum-43', day: 30, people: 0, title: 'The men who drove you out', text: 'The Allobroges turned the Romans out of Vienna and now see them building on the hill a day’s walk upstream. Their envoys come to say it was none of their chiefs’ doing.', choices: [
+    ch('accept', 'Accept their excuses and open the market', 'Trade down the Rhodanus begins again as if nothing had happened.', { strength: -6, support: [0, -1, 1] }),
+    ch('compensation', 'Ask for cattle and corn for the exiles', 'They pay something, and count it.', { grain: 200, strength: 2, support: [1, 1, 0] }),
+    ch('plancus', 'Refer them to Plancus and his legions · 2 influence', 'He has other uses for his legions this year, but the envoys do not know it.', { influence: -2, strength: -3, support: [0, 1, 0] })] },
   'open-corinth': { town: 'corinth-44', day: 30, title: 'The founder is dead', text: 'Caesar planned the colony and was killed before its walls were up. The settlers, freedmen for the most part, ask who at Rome will answer for them now.', choices: [
     ch('antony', 'Send envoys to Antony · 80 coins', 'He confirms Caesar’s acts: influence +6.', { coins: 80, influence: 6 }),
     ch('games', 'Hold funeral games for Caesar · 60 coins', 'The settlers were his men.', { coins: 60, support: [4, 0, 2] }),

@@ -40,13 +40,13 @@ export function createCityArt(materials,geometries,load,budget,season){
  pediment.setAttribute('uv',new THREE.Float32BufferAttribute(triangles.flatMap(([x,y])=>[x+.5,y]),2));
  pediment.computeVertexNormals();geometries.pediment=pediment;
  // Billboard trees are batched; their feet stay on the terrain as the camera turns.
- materials.paintedTrees=new THREE.ShaderMaterial({uniforms:{grove:{value:load('grove',srgb)},time,season},side:THREE.DoubleSide,
+ materials.paintedTrees=new THREE.ShaderMaterial({uniforms:{grove:{value:load('grove',srgb)},time,season,leafTone:{value:new THREE.Vector3(1,1,1)}},side:THREE.DoubleSide,
   vertexShader:`attribute vec2 offset;attribute vec2 variation;varying vec2 treeUV;varying float shade;uniform float time;
 void main(){vec4 p=modelViewMatrix*vec4(position,1.);float sway=sin(time*1.1+variation.x*17.)*.009*offset.y*offset.y;
 p.xy+=vec2(offset.x*variation.y+sway,offset.y);treeUV=uv;shade=.89+.17*variation.x;gl_Position=projectionMatrix*p;}`,
-  fragmentShader:`uniform sampler2D grove;uniform float season;varying vec2 treeUV;varying float shade;
+  fragmentShader:`uniform sampler2D grove;uniform float season;uniform vec3 leafTone;varying vec2 treeUV;varying float shade;
 void main(){vec4 leaf=texture2D(grove,treeUV);if(leaf.a<.38)discard;
-vec3 seasonal=season>2.5?vec3(.91,.95,.97):season>1.5?vec3(1.06,.98,.89):vec3(1.);gl_FragColor=vec4(leaf.rgb*shade*seasonal,1.);
+vec3 seasonal=season>2.5?vec3(.91,.95,.97):season>1.5?vec3(1.06,.98,.89):vec3(1.);gl_FragColor=vec4(leaf.rgb*shade*seasonal*leafTone,1.);
 #include <colorspace_fragment>
 }`});
  materials.treeShade=new THREE.ShaderMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,side:THREE.DoubleSide,
@@ -55,9 +55,9 @@ vec3 seasonal=season>2.5?vec3(.91,.95,.97):season>1.5?vec3(1.06,.98,.89):vec3(1.
 #include <colorspace_fragment>
 }`});
  // River and sea: depth from the shore grid deepens the colour; glints and foam lines drift.
- for(const sea of [false,true])materials[sea?'sea':'water']=new THREE.ShaderMaterial({uniforms:{time,sea:{value:sea?1:0}},
+ for(const sea of [false,true])materials[sea?'sea':'water']=new THREE.ShaderMaterial({uniforms:{time,sea:{value:sea?1:0},tone:{value:new THREE.Vector3(1,1,1)}},
   vertexShader:'attribute float shore;varying float depth;varying vec2 location;void main(){depth=shore;location=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`varying float depth;varying vec2 location;uniform float time;uniform float sea;
+  fragmentShader:`varying float depth;varying vec2 location;uniform float time;uniform float sea;uniform vec3 tone;
 float hash(vec2 v){return fract(sin(dot(v,vec2(41.7,289.1)))*23421.37);}
 float flowNoise(vec2 p){vec2 c=floor(p),v=fract(p);v=v*v*(3.-2.*v);return mix(mix(hash(c),hash(c+vec2(1.,0.)),v.x),mix(hash(c+vec2(0.,1.)),hash(c+1.),v.x),v.y);}
 void main(){vec2 p=location;float t=time*.36;
@@ -67,7 +67,7 @@ float swell=sin(flow.y*4.3+flow.x*2.+t)*.16+sin(flow.x*6.-flow.y*3.-t*.7)*.11;
 float wave=sin(dot(flow,vec2(14.,32.))+swell*6.+t*2.1),seam=sin(dot(flow,vec2(-34.,19.))+pool*2.-t*1.5);
 float farWater=smoothstep(0.,2.8,depth+.22*pool);
 vec3 shallow=vec3(.093,.205,.162),deep=mix(vec3(.043,.139,.134),vec3(.034,.115,.136),sea);
-vec3 color=mix(shallow,deep,farWater)*(1.+.14*pool)+.004*wave;
+vec3 color=mix(shallow,deep,farWater)*tone*(1.+.14*pool)+.004*wave;
 color+=smoothstep(.72,.97,wave)*smoothstep(.54,.96,seam)*vec3(.070,.085,.075)/(1.+length(fwidth(p))*16.);
 float edge=(1.-smoothstep(.02,.22,abs(depth-.14-.085*pool)))*smoothstep(.38,.79,flowNoise(p*4.2+t*.15));
 gl_FragColor=vec4(mix(color,vec3(.43,.49,.36),edge*(.075+.045*wave)),1.);

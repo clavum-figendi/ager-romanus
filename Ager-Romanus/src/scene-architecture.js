@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {lookFor,treeFor} from './place-look.js';
 import {wallPieces} from './town-circuit.js';
 import {seaParcels} from './water-bodies.js';
 import {noise,heightAt,visualFor,roadSegments,wearStage,townYears,pavedStreets,housingStanding,houseLevel,greekTemples,masonryOf,reliefTower} from './scene-model.js';
@@ -56,7 +57,7 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
  // Weathering stage of the building being drawn (1 = settled: the base materials).
  let wear=1;const W=m=>agedMaterial(m,wear);
  // Painted city art: billboard trees are collected here and batched once; `put` weathers like box().
- const cityArt=art?.cityArt,trees=[],put=(shape,m,...rest)=>b.add(shape,W(m),...rest),grove=(x,z,height,species)=>trees.push({x,z,height,species,seed:noise(Math.round(x*37),Math.round(z*53))});
+ const look=lookFor(world.geography),cityArt=art?.cityArt,trees=[],put=(shape,m,...rest)=>b.add(shape,W(m),...rest),grove=(x,z,height,species)=>trees.push({x,z,height,species,seed:noise(Math.round(x*37),Math.round(z*53))});
  const box=(m,x,y,z,w,h,d,ry=0)=>b.add('box',W(m),x,y,z,w,h,d,0,ry);
  const post=(x,y,z,h=.5,r=.025,m='timber')=>b.add('cylinder',W(m),x,y+h/2,z,r,h,r);
  const scatterMaterials=new Set(['ivy','leaf','leafLight','shrub','olive','cypress','rock','flowerR','flowerW','flowerY']);
@@ -77,8 +78,12 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
   for(const s of [-1,1]){beam('timber',[x+s*w/2,y,z-d/2],[x+s*w/2,y+h,z],.018);beam('timber',[x+s*w/2,y+h,z],[x+s*w/2,y,z+d/2],.018);}
  };
  const pot=(x,z,y=ground(x,z),s=1)=>b.add('pot','pot',x,y,z,s,s,s);
- const tree=(x,z,s=1,cypress=false)=>{
-  if(cityArt){grove(x,z,s*(cypress?1.42:1.14),cypress?TREE.cypress:noise(Math.round(x*37),Math.round(z*53))>.45?TREE.oak:TREE.pine);return;}
+ // A tree of the place: `kind` is a species (pine, cypress, oak, olive), true for a planted cypress, or left out for
+ // the old mix of oak and pine.
+ const tree=(x,z,s=1,kind=false)=>{
+  const cypress=kind===true||kind==='cypress';
+  if(kind==='olive'){olive(x,z,s*1.25);return;}
+  if(cityArt){grove(x,z,s*(cypress?1.42:1.14),cypress?TREE.cypress:kind==='oak'?TREE.oak:kind==='pine'?TREE.pine:noise(Math.round(x*37),Math.round(z*53))>.45?TREE.oak:TREE.pine);return;}
   const y=ground(x,z);post(x,y,z,.48*s,.045*s,'trunk');
   if(cypress){b.add('cone','cypress',x,y+.85*s,z,.19*s,1.2*s,.19*s);b.add('cone','shrub',x+.03*s,y+.7*s,z+.02*s,.16*s,.9*s,.16*s);b.add('sphere','cypress',x,y+.44*s,z,.17*s,.29*s,.17*s);b.add('sphere','shrub',x-.04*s,y+.62*s,z-.03*s,.12*s,.22*s,.12*s);}
   else if(economy){
@@ -536,11 +541,11 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
   if(t.building){const visual=visualFor(t.building.type,definitions),civic=['forum','temple','granary','market','landing'].includes(visual),starts=civic?new Map([...b.entries].map(([k,v])=>[k,v.length])):null;if(visual==='annex')continue;if(definitions?.[t.building.type]?.footprint===2)largeWork(t,visual);else if(t.building.progress===100&&t.building.condition!==0&&!['farm','pasture','road','wall','landing','fishery','shipyard'].includes(visual))sizedWork(t,visual);else building(t,visual);if(civic){const bounds=new THREE.Box3();for(const [key,entries]of b.entries){const g=b.geometries[key.split('/')[0]];if(!g.boundingBox)g.computeBoundingBox();for(const entry of entries.slice(starts.get(key)||0))bounds.union(g.boundingBox.clone().applyMatrix4(entry.matrix));}landmarkBounds.push({id:t.id,visual,bounds});}continue;}
   if(t.road)continue;
   if(t.ground==='marsh'){for(let i=0;i<(economy?2:5);i++)b.add('cone','reed',t.x+.1+noise(t.id,i+50)*.8,y+.1,t.y+.1+noise(t.id,i+60)*.8,.035,.24,.035,0,0,(noise(t.id,i+70)-.5)*.4);continue;}
-  if(t.terrain==='forest'){const count=quality==='low'||(large&&softwareBatching)?1:2;for(let i=0;i<count;i++){const px=t.x+.16+noise(t.id,i+2)*.65,pz=t.y+.16+noise(t.id,i+9)*.65,k=noise(t.id,i+4);k>.9&&!economy?pine(px,pz,.8+noise(t.id,i+10)*.3):tree(px,pz,.67+noise(t.id,i+10)*.4,k>.78);}if(!economy)for(let i=0;i<2;i++)sphere('shrub',t.x+.15+noise(t.id,i+40)*.7,y+.05,t.y+.15+noise(t.id,i+41)*.7,.09+noise(t.id,i+42)*.06,.07,.1);}
+  if(t.terrain==='forest'){const count=quality==='low'||(large&&softwareBatching)?1:2;for(let i=0;i<count;i++){const px=t.x+.16+noise(t.id,i+2)*.65,pz=t.y+.16+noise(t.id,i+9)*.65,k=noise(t.id,i+4);const kind=treeFor(look,k);kind==='pine'&&!economy&&!cityArt?pine(px,pz,.8+noise(t.id,i+10)*.3):tree(px,pz,.67+noise(t.id,i+10)*.4,kind);}if(!economy)for(let i=0;i<2;i++)sphere('shrub',t.x+.15+noise(t.id,i+40)*.7,y+.05,t.y+.15+noise(t.id,i+41)*.7,.09+noise(t.id,i+42)*.06,.07,.1);}
   else if(t.terrain==='hill'){
    for(let i=0;i<2;i++)sphere('rock',t.x+.2+noise(t.id,i)*.6,y+.08,t.y+.2+noise(t.id,i+8)*.6,.1+noise(t.id,i+7)*.13,.12,.14);
    // Macchia: broom, lentisk and the odd olive on the slopes.
-   if(!t.building&&!economy&&quality!=='low'){for(let i=0;i<3;i++)sphere(i?'shrub':'olive',t.x+.12+noise(t.id,i+30)*.76,y+.06,t.y+.12+noise(t.id,i+33)*.76,.08+noise(t.id,i+36)*.07,.07,.09);if(r>.82)olive(x+(noise(t.id,5)-.5)*.4,z+(noise(t.id,6)-.5)*.4,.5+noise(t.id,7)*.3);}
+   if(!t.building&&!economy&&quality!=='low'){for(let i=0;i<3;i++)sphere(i||!look.scrubOlive?'shrub':'olive',t.x+.12+noise(t.id,i+30)*.76,y+.06,t.y+.12+noise(t.id,i+33)*.76,.08+noise(t.id,i+36)*.07,.07,.09);if(r>.82&&look.scrubOlive)olive(x+(noise(t.id,5)-.5)*.4,z+(noise(t.id,6)-.5)*.4,.5+noise(t.id,7)*.3);}
   }
   else if(t.terrain==='field'&&quality!=='low'){
    // Vines stand in staked rows and olives as a grove; cereals and pulses keep the standing-crop cones.
@@ -555,9 +560,8 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
    else if(t.id%3===1){awning(x-.18,z,y+.36,.34,.28,true);awning(x+.22,z+.1,y+.36,.34,.28,false);pot(x-.2,z+.2,y,.5);pot(x+.25,z+.28,y,.45);}
    else box('stone',x,y+.05,z+.3,.6,.07,.1);
   }else if(t.terrain==='grass'){
-   if(r>.975)tree(x,z,.7,r>.994);
-   else if(r>.955)pine(x+(noise(t.id,8)-.5)*.3,z+(noise(t.id,9)-.5)*.3,.75+noise(t.id,10)*.35);
-   else if(r>.9)olive(x+(noise(t.id,5)-.5)*.4,z+(noise(t.id,6)-.5)*.4,.55+noise(t.id,7)*.35);
+   if(r>.955){const kind=treeFor(look,noise(t.id,12));kind==='pine'?pine(x+(noise(t.id,8)-.5)*.3,z+(noise(t.id,9)-.5)*.3,.75+noise(t.id,10)*.35):tree(x,z,.7,kind);}
+   else if(r>.9&&(look.scrubOlive||look.trees.olive>0))olive(x+(noise(t.id,5)-.5)*.4,z+(noise(t.id,6)-.5)*.4,.55+noise(t.id,7)*.35);
    if(quality!=='low')meadow(t);
    // Private kitchen gardens behind houses: beds of greens inside a wattle fence.
    if(quality!=='low'&&!economy&&t.owner==='private'&&r<.6&&[[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dz])=>visualFor(map.tiles[(t.y+dz)*map.width+t.x+dx]?.building?.type,definitions)==='housing'&&Math.abs(dx)+Math.abs(dz)===1&&t.x+dx>=0&&t.x+dx<map.width)){

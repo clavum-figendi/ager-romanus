@@ -173,6 +173,10 @@ export const PLACE_COORDINATES = Object.freeze({
   Corinth: [22.88, 37.91], Sicyon: [22.72, 37.98], Argos: [22.72, 37.63], Athens: [23.73, 37.98], Patrae: [21.73, 38.25],
   Tarraco: [1.258, 41.117], Emporiae: [3.120, 42.135], Ilerda: [0.620, 41.615], Hibera: [0.520, 40.810], Massalia: [5.370, 43.300],
   Puteoli: [14.122, 40.826], Cumae: [14.050, 40.850], Capua: [14.255, 41.085], Liternum: [14.030, 40.920],
+  Carthage: [10.323, 36.853], Utica: [10.062, 37.057], Tunes: [10.17, 36.8], 'Hippo Diarrhytus': [9.874, 37.274], Clupea: [11.1, 36.85],
+  Palma: [2.65, 39.57], Pollentia: [3.12, 39.85], Ebusus: [1.435, 38.908], Bocchoris: [3.08, 39.9],
+  Lugdunum: [4.82, 45.76], Vienna: [4.874, 45.525], Matisco: [4.83, 46.31], Genava: [6.14, 46.2], Bibracte: [4.04, 46.92],
+  Sinope: [35.15, 42.03], Amisus: [36.33, 41.29], Amastris: [32.38, 41.75], 'Heraclea Pontica': [31.42, 41.28], Amaseia: [35.83, 40.65],
 });
 
 /** Comfort steps of a courtyard house: capacity and what lifts it to the next step. */

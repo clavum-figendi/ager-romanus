@@ -1,3 +1,4 @@
+import {lookFor} from './place-look.js';
 // Pure presentation helpers. Never read or advance the simulation RNG.
 import { TOWNS } from './towns.js';
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -23,21 +24,56 @@ export function sceneSignature(world,definitions){
 }
 // Hills are relief, not a tile tint: the hill share at each vertex is blurred
 // over its 3×3 vertex neighbourhood so an arx rises in a smooth shoulder.
+/** Smooth value noise in [0,1] for broad relief. */
+const smoothNoise=(x,z,seed=0)=>{const ix=Math.floor(x),iz=Math.floor(z),u=x-ix,v=z-iz,a=u*u*(3-2*u),b=v*v*(3-2*v),n=(i,k)=>noise(i+seed*131,k);return (n(ix,iz)*(1-a)+n(ix+1,iz)*a)*(1-b)+(n(ix,iz+1)*(1-a)+n(ix+1,iz+1)*a)*b;};
+const smooth01=v=>{const t=clamp(v,0,1);return t*t*(3-2*t);};
+/** Steps (4-neighbour, capped) from every parcel to the nearest one passing `test`. */
+function parcelDistance(map,test,cap){
+ const {width,height,tiles}=map,d=new Uint8Array(width*height).fill(cap),queue=[];
+ for(let i=0;i<tiles.length;i++)if(tiles[i]&&test(tiles[i])){d[i]=0;queue.push(i);}
+ for(let q=0;q<queue.length;q++){const i=queue[q],x=i%width;if(d[i]>=cap)continue;for(const n of [x?i-1:-1,x<width-1?i+1:-1,i-width,i+width])if(n>=0&&n<d.length&&d[n]>d[i]+1){d[n]=d[i]+1;queue.push(n);}}
+ return d;
+}
+/** Parcels of level ground shut in by a ring of hill: the top of a hilltop town, which stands as high as its slopes. */
+function plateau(map){
+ const {width,height,tiles}=map,open=new Uint8Array(width*height),queue=[];
+ const enter=i=>{if(!open[i]&&tiles[i]?.terrain!=='hill'){open[i]=1;queue.push(i);}};
+ for(let x=0;x<width;x++){enter(x);enter((height-1)*width+x);}for(let y=0;y<height;y++){enter(y*width);enter(y*width+width-1);}
+ for(let q=0;q<queue.length;q++){const i=queue[q],x=i%width;if(x)enter(i-1);if(x<width-1)enter(i+1);if(i>=width)enter(i-width);if(i+width<open.length)enter(i+width);}
+ return open;
+}
+/**
+ * Height at every parcel corner. Hill parcels and the plateaux they ring stand up by the place's lift; water lies flat.
+ * A place's look (place-look.js) adds the lie of its country where the land is wild: wooded ridges, a rise away from
+ * the water, rolling ground, and high ground climbing toward the edges where its mountains stand. Worked land, streets
+ * and buildings keep level ground, so nothing built ever stands on a slope it was not drawn for.
+ */
 export function terrainHeights(map,geography={}){
- const W=map.width+1,H=map.height+1,share=new Float32Array(W*H),wet=new Uint8Array(W*H),out=new Float32Array(W*H),lift=geography?.atlasId==='ostia-castrum'?.06:1.15;
+ const W=map.width+1,H=map.height+1,share=new Float32Array(W*H),wood=new Float32Array(W*H),wild=new Float32Array(W*H),dry=new Float32Array(W*H),wet=new Uint8Array(W*H),out=new Float32Array(W*H),relief=lookFor(geography).relief,lift=relief.lift;
+ const shaped=relief.wood||relief.inland||relief.roll||relief.ramps.length,open=plateau(map);
+ const tame=shaped?parcelDistance(map,t=>t.terrain==='water'||t.terrain==='field'||t.road||!!t.building||t.owner!=='public',8):null,shore=shaped?parcelDistance(map,t=>t.terrain==='water',24):null;
  for(let z=0;z<H;z++)for(let x=0;x<W;x++){
-  let hills=0,count=0;
+  let hills=0,trees=0,far=0,inland=0,count=0;
   for(let dz=-1;dz<=0;dz++)for(let dx=-1;dx<=0;dx++){
    const xx=x+dx,zz=z+dz;if(xx<0||zz<0||xx>=map.width||zz>=map.height)continue;
-   const t=map.tiles[zz*map.width+xx];if(!t)continue;count++;hills+=t.terrain==='hill';wet[z*W+x]||=t.terrain==='water';
+   const i=zz*map.width+xx,t=map.tiles[i];if(!t)continue;count++;hills+=t.terrain==='hill'||(!open[i]&&t.terrain!=='water');trees+=t.terrain==='forest';wet[z*W+x]||=t.terrain==='water';
+   if(shaped){far+=tame[i];inland+=shore[i];}
   }
-  share[z*W+x]=hills/Math.max(count,1);
+  const i=z*W+x,n=Math.max(count,1);share[i]=hills/n;wood[i]=trees/n;wild[i]=smooth01((far/n-1)/6);dry[i]=Math.min(1,inland/n/20);
  }
+ // Woodland is spread wide, so a wood stands on one swell of ground, not a bump under each parcel.
+ const spread=(field,passes)=>{let a=field;for(let p=0;p<passes;p++){const b=new Float32Array(a.length);for(let z=0;z<H;z++)for(let x=0;x<W;x++){let sum=0,k=0;for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,zz=z+dz;if(xx>=0&&zz>=0&&xx<W&&zz<H){sum+=a[zz*W+xx];k++;}}b[z*W+x]=sum/k;}a=b;}return a;};
+ const ridge=relief.wood?spread(wood,3):wood,size=Math.max(map.width,map.height);
  for(let z=0;z<H;z++)for(let x=0;x<W;x++){
   const i=z*W+x;if(wet[i]){out[i]=-.035;continue;}
   let sum=share[i]*4,weight=4;
   for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,zz=z+dz;if((dx||dz)&&xx>=0&&zz>=0&&xx<W&&zz<H){sum+=share[zz*W+xx];weight++;}}
   const s=sum/weight;out[i]=.075+s*s*(3-2*s)*lift+noise(x,z)*.025;
+  if(!shaped||!wild[i])continue;
+  let rise=relief.wood*ridge[i]+relief.inland*dry[i]+relief.roll*(smoothNoise(x*.09,z*.09,3)+.5*smoothNoise(x*.21,z*.21,5)-.5);
+  for(const [side,height,reach]of relief.ramps){const from=side==='n'?z:side==='s'?map.height-z:side==='w'?x:map.width-x,along=side==='n'||side==='s'?x:z;
+   rise+=height*smooth01(1-from/(reach*size))*(.55+.75*smoothNoise(along*.07,from*.05,side.charCodeAt(0)));}
+  out[i]+=Math.max(-.02,rise)*wild[i];
  }
  return out;
 }
