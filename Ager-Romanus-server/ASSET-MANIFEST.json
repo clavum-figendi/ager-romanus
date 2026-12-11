@@ -283,7 +283,7 @@
       "license": "MIT",
       "licenseFile": "LICENSE",
       "originalLocation": "tools/city/render_audio.py",
-      "modifications": "Eighteen new stereo cues, including formant-synthesized crowd voices, sheep, clay, carts, water, wood, bronze, cloth and kiln sounds, and a garden of sparrows and a turtle dove.",
+      "modifications": "Twenty-four stereo clips rendered from additive and noise synthesis: crowd voices and an assembly, sheep, clay, carts, water, wood, struck bronze and an alarm, a frame drum and rattles, a bronze horn, a slack drum, rain and distant thunder, and the sounds of tablet, stylus, latch and coins.",
       "redistributionPermission": true,
       "attributionRequired": true,
       "generator": "tools/city/render_audio.py",
