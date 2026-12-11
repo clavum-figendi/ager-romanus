@@ -47,8 +47,7 @@ fn store(w: &V, good: &str, q: f64) -> R<()> { change_public(w, good, q); if q >
 
 // ── State ─────────────────────────────────────────────────────────────────
 pub fn initialize_realm(w: &V) {
-    let patron = crate::data::get("STORY").get("PATRONS").get(&w.get("options").sv("scenario"));
-    let mut friends = vec![obj! {"name" => if patron.is_nullish() { V::str("Publius Aelius") } else { patron }, "favour" => 40}];
+    let mut friends = vec![obj! {"name" => crate::settlement_story::name_of(w, "patron"), "favour" => 40}];
     let romans = data("ROMANS"); let n = romans.len();
     let k = roll(w, "realm-friend", &V::from(0.0), n as f64) as usize;
     let mut i = 0;

@@ -223,13 +223,15 @@ fn deed_measures(w: &V, test: &V) -> Vec<(f64, f64)> {
         }
     }).collect()
 }
+/// Magistracies the men of your house have won (and decorations counted with them); where no house is kept the office is yours throughout.
+fn terms_held(w: &V) -> f64 { let h = w.get("settlement").get("realm").get("house"); if h.truthy() { h.get("members").items().iter().map(|m| m.f("terms")).sum() } else { f64::INFINITY } }
 fn earned(w: &V, id: &str) -> bool {
     if let Some(d) = deeds().into_iter().find(|d| d.is("id", id) && d.get("test").is_obj()) { return deed_measures(w, &d.get("test")).iter().all(|(v, goal)| v >= goal); }
     let l = w.get("living"); let st = w.get("stats"); let tiles = w.get("map").get("tiles");
     match id {
         "benefactor" => w.get("journal").some(|j| j.get("command").is("type", "build") && tiles.getv(&j.get("command").get("tile")).get("building").f("progress") == 100.0),
         "harvest" => st.get("harvestHistory").len() > 0,
-        "year" => w.f("day") >= YEAR,
+        "year" => w.f("day") >= YEAR && terms_held(w) >= 1.0,
         "water" => tiles.count(working_type(w, "well")) >= 2,
         "trade" => st.f("imported") > 0.0,
         "plenty" => l.get("years").some(|y| y.f("minFood") >= 85.0),
@@ -241,7 +243,7 @@ fn earned(w: &V, id: &str) -> bool {
         "treasury" => w.f("treasury") >= 10000.0,
         "survivor" => l.f("wars") > 0.0,
         "thriving" => w.f("population") >= 1000.0,
-        "decade" => w.f("day") >= YEAR * 10.0,
+        "decade" => w.f("day") >= YEAR * 10.0 && terms_held(w) >= 5.0,
         "agy-ploughmen" => w.f("day") >= YEAR * 3.0 && w.get("cohorts").at(1).f("count") >= 150.0,
         "agy-heracles" => w.get("factions").at(2).f("support") >= 75.0 && tiles.some(working_type(w, "temple")),
         "agy-frumentum" => { let d = provincial_duty(w); d.f("delivered") >= d.f("required") }

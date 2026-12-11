@@ -540,7 +540,7 @@ function earned(w, id) {
   switch (id) {
     case 'benefactor': return w.journal.some(j => j.command?.type === 'build' && w.map.tiles[j.command.tile]?.building?.progress === 100);
     case 'harvest': return w.stats.harvestHistory.length > 0;
-    case 'year': return w.day >= YEAR;
+    case 'year': return w.day >= YEAR && termsHeld(w) >= 1;
     case 'water': return w.map.tiles.filter(t => t.building?.type === 'well' && t.building.progress === 100 && (t.building.condition ?? 100) >= 25).length >= 2;
     case 'trade': return w.stats.imported > 0;
     case 'plenty': return L.years.some(y => y.minFood >= 85);
@@ -552,7 +552,7 @@ function earned(w, id) {
     case 'treasury': return w.treasury >= 10000;
     case 'survivor': return L.wars > 0;
     case 'thriving': return w.population >= 1000;
-    case 'decade': return w.day >= YEAR * 10;
+    case 'decade': return w.day >= YEAR * 10 && termsHeld(w) >= 5;
     case 'agy-ploughmen': return w.day >= YEAR * 3 && w.cohorts[1].count >= 150;
     case 'agy-heracles': return w.factions[2].support >= 75 && w.map.tiles.some(t => t.building?.type === 'temple' && t.building.progress === 100 && (t.building.condition ?? 100) >= 25);
     case 'agy-frumentum': { const d = provincialDuty(w); return d.delivered >= d.required; }
@@ -626,4 +626,8 @@ export function validateLiving(w, requireState) {
 }
 
 export const honourOf = id => HONOURS.find(x => x.id === id) || DEEDS.find(x => x.id === id);
+// The two honours for office keep their old wording (a chronicle entry quotes it, and older rules are frozen with it);
+// to govern is to hold the magistracy, so where it is elected a year in office is one won and ten years are five.
+/** Magistracies the men of your house have won (and decorations counted with them); where no house is kept the office is yours throughout. */
+const termsHeld = w => w.settlement?.realm?.house?.members.reduce((sum, m) => sum + m.terms, 0) ?? Infinity;
 export const dignitas = w => (w.living?.honours || []).reduce((s, h) => s + (honourOf(h.id)?.points || 0), 0);

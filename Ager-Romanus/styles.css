@@ -565,24 +565,27 @@ kbd { font: 600 12px var(--sans); padding: 4px 8px; border-radius: 6px; backgrou
 /* ── Title: map of Roman Italy ───────────────────────────────────────── */
 .welcome-inner { width: min(780px, 100%); }
 .welcome { padding: 5vh 7vw 7vh; }
-.campaign-pick { display: grid; grid-template-columns: 300px 1fr; gap: 18px; align-items: stretch; margin-bottom: 22px; }
-.title-map { display: block; width: 300px; height: 366px; filter: drop-shadow(0 12px 28px #0008); }
-.title-map .land { fill: #e9dcb8; stroke: #6b5332; stroke-width: 1.1; stroke-linejoin: round; }
+.campaign-pick { display: grid; grid-template-columns: 560px 1fr; gap: 18px; align-items: stretch; margin-bottom: 22px; }
+.title-map { display: block; width: 560px; height: auto; filter: drop-shadow(0 12px 28px #0008); }
+.title-map .land { fill: #e9dcb8; }
+.title-map .land-edge { fill: none; stroke: #6b5332; stroke-width: 1.6; stroke-linejoin: round; }
 .title-map .land-hatch { fill: url(#hatch); opacity: .35; pointer-events: none; }
 .title-map .hatch { stroke: #b39a6a; stroke-width: 1; }
-.title-map .inset-frame { fill: #1b3a5c99; stroke: #cfe1f566; stroke-width: 1; stroke-dasharray: 3 2; }
-.title-map .inset-label { font: italic 9px var(--display); fill: #cfe1f5; letter-spacing: .08em; }
-.title-map .river { fill: none; stroke: #3f7fb0; stroke-width: 1.4; stroke-linecap: round; }
+.title-map .land-label { font: italic 8.5px var(--display); fill: #5d4a2c; opacity: .7; letter-spacing: .22em; text-transform: uppercase; pointer-events: none; }
+.title-map .city rect { fill: #5d4a2c; opacity: .75; }
+.title-map .city text { font: italic 6.5px var(--display); fill: #4a3a22; opacity: .8; pointer-events: none; }
+.title-map .pin-reach { fill: transparent; }
+.title-map .pin-dot { fill: var(--gilt-l); }
+.title-map .river { fill: none; stroke: #3f7fb0; stroke-width: 1; stroke-linecap: round; }
 .title-map .waves path { fill: none; stroke: #9cc4e8; stroke-width: 1; opacity: .5; }
-.title-map .sea-label { font: italic 10px var(--display); fill: #cfe1f5; opacity: .75; letter-spacing: .08em; }
+.title-map .sea-label { font: italic 7.5px var(--display); pointer-events: none; fill: #cfe1f5; opacity: .75; letter-spacing: .08em; }
 .title-map .roma path { fill: var(--cinnabar); stroke: #fff6; stroke-width: .6; }
-.title-map .roma text { font: italic 600 10px var(--display); fill: #3a2a1d; }
 .title-map .pin { cursor: pointer; outline: none; }
-.title-map .pin-disc { fill: #2a2119; stroke: var(--gilt); stroke-width: 2; transition: r .2s; }
-.title-map .pin:hover .pin-disc, .title-map .pin:focus-visible .pin-disc { stroke: var(--gilt-l); stroke-width: 3; }
-.title-map .pin.on .pin-disc { fill: #3b2f24; stroke: var(--gilt-l); stroke-width: 3; filter: drop-shadow(0 0 6px #f0d38c); }
-.title-map .pin-label { font: 600 10.5px var(--display); fill: #2b2118; paint-order: stroke; stroke: #f4e9cd; stroke-width: 3px; stroke-linejoin: round; }
-.title-map .pin.on .pin-label { font-size: 12px; fill: #6e2219; }
+.title-map .pin-disc { fill: #2a2119; stroke: var(--gilt); stroke-width: 1.5; transition: r .2s; }
+.title-map .pin:hover .pin-disc, .title-map .pin:focus-visible .pin-disc { stroke: var(--gilt-l); stroke-width: 2.4; }
+.title-map .pin.on .pin-disc { fill: #3b2f24; stroke: var(--gilt-l); stroke-width: 2.2; filter: drop-shadow(0 0 6px #f0d38c); }
+.title-map .pin-label { font: 600 8.8px var(--display); fill: #2b2118; paint-order: stroke; stroke: #f4e9cd; stroke-width: 2.4px; stroke-linejoin: round; }
+.title-map .pin.on .pin-label { font-size: 10.5px; fill: #6e2219; }
 .title-map .pin .ico g, .title-map .pin g g { stroke: #f3e3bd; }
 .place-card { display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 18px; background: #1f1813d9; box-shadow: inset 0 0 0 1px #c99a4555, 0 14px 30px #0007; backdrop-filter: blur(3px); }
 .place-head { display: flex; align-items: center; gap: 12px; }
@@ -1088,19 +1091,20 @@ dialog.campaign-briefing .briefing-caption { font-size: 12px; opacity: .8; }
 .lesson-ladder summary {display:list-item;cursor:pointer;width:fit-content;padding:4px 0;color:#efdfb9;font:600 15px var(--display);}
 .lesson-ladder summary small {margin-left:7px;color:#c4bda6;font:12px var(--sans);}
 .lesson-ladder ol {margin-top:8px;}
-.welcome .campaign-pick {grid-template-columns:minmax(155px,1.12fr) minmax(270px,1fr);gap:0;margin-bottom:18px;
+.welcome .campaign-pick {grid-template-columns:minmax(300px,1.5fr) minmax(270px,1fr);gap:0;margin-bottom:18px;
   background:linear-gradient(118deg,#243832ed,#212b24f2 68%); border:1px solid #ab946f9e;border-radius:4px;box-shadow:0 10px 40px #10130e55,inset 0 0 0 3px #e4c79a09;}
 .title-map-wrap {position:relative;display:grid;place-items:center;padding:5px;border-right:1px solid #b39f744c;overflow:hidden;
   background:radial-gradient(ellipse,#46574b,#283a36 70%,#21322d);}
 .welcome .title-map {width:100%;height:auto;max-height:clamp(280px,calc(100vh - 505px),640px);filter:none;}
 .title-map #sea stop {stop-color:#324c4c;stop-opacity:1;}
 .title-map #sea stop:last-child {stop-color:#263c3d;}
-.title-map .land {fill:#c5ba91;stroke:#91835f;}
+.title-map .land {fill:#c5ba91;}
+.title-map .land-edge {stroke:#91835f;}
 .title-map .land-hatch {opacity:.23;}
 .title-map .river {stroke:#668b90;}
 .title-map .pin-disc {fill:#384b43;stroke:#d4bb81;}
 .title-map .pin.on .pin-disc {fill:#924d38;filter:drop-shadow(0 0 3px #ddbd83);}
-.title-map .pin-label {font-size:10.5px;fill:#342d20;stroke:#dbd1a8;}
+.title-map .pin-label {fill:#342d20;stroke:#dbd1a8;}
 .welcome .place-card {padding:15px 19px;gap:8px;background:transparent;border-radius:0;box-shadow:none;backdrop-filter:none;}
 .welcome .place-head {gap:10px;margin-bottom:2px;}
 .welcome .place-head h2 {font:400 31px/.97 var(--display);letter-spacing:.005em;color:#f0dfb9;}
@@ -1133,7 +1137,8 @@ dialog.campaign-briefing .briefing-caption { font-size: 12px; opacity: .8; }
 .campaign-briefing .briefing-art.harbour svg {display:none;}
 @media (max-width:760px) {
   .welcome {padding:20px 15px;background:linear-gradient(90deg,#16201be8,#17201baa 72%,#17201b66),var(--harbour) 63% center / cover;}
-  .welcome .campaign-pick {grid-template-columns:minmax(125px,.55fr) 1fr;}
+  .welcome .campaign-pick {grid-template-columns:minmax(0,1fr);}
+  .title-map-wrap {border:0;border-bottom:1px solid #b39f744c;}
   .welcome .place-card {padding:12px;}
   .welcome .welcome-foot {position:static;display:none;}
 }
@@ -1141,7 +1146,7 @@ dialog.campaign-briefing .briefing-caption { font-size: 12px; opacity: .8; }
   .welcome .title {font-size:clamp(34px,10.4vw,46px);}
   .welcome .campaign-pick {grid-template-columns:minmax(0,1fr);}
   .title-map-wrap {border:0;border-bottom:1px solid #b39f744c;}
-  .welcome .title-map {width:100%;height:144px;max-height:none;}
+  .welcome .title-map {width:100%;height:auto;max-height:none;}
   .welcome .place-card {gap:6px;}
 }
 @media (max-height:620px) and (min-width:761px) {

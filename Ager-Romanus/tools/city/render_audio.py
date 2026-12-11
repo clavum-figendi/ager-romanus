@@ -243,10 +243,48 @@ def occasions():
     clip('thunder', 5.5, [(noise(t, 28, 170) * env(t, .12, 1.3) * (1 + .5 * np.sin(2 * np.pi * 2.3 * t) * np.exp(-t / 2)), 0, 1, -.2), (noise(t, 60, 420) * env(t, .05, .5), .2, .35, .3)])
 
 
+def reed(freq, length):
+    """A double reed pipe: odd harmonics strongest, a slow waver, breath at the edges."""
+    t = seconds(length)
+    swell = np.minimum(1, t / .07) * np.minimum(1, (length - t) / .12)
+    phase = 2 * np.pi * np.cumsum(freq * (1 + .003 * np.sin(2 * np.pi * 4.6 * t))) / SR
+    wave = sum(np.sin(h * phase + .4 * h) / (h ** (1.1 if h % 2 else 1.7) * (1 + (freq * h / 2600) ** 2)) for h in range(1, 15) if freq * h < 6000)
+    return (wave + .04 * noise(t, 900, 5200)) * swell
+
+
+def ancient():
+    """The song cut on the Seikilos stele (Tralles, first or second century AD), the oldest complete melody that survives.
+    Pitches as they are read from the stone's notation; note lengths follow its long and short marks in a rocking six. Seeded apart."""
+    global rng
+    rng = np.random.default_rng(2402)
+    A, B, Cs, D, E, G, Fs, Elow = 69, 71, 73, 74, 76, 67, 66, 64
+    # Four lines of twelve short beats: (note, beats).
+    song = [(A,1),(E,2),(E,3),(Cs,1),(D,1),(E,1),(D,3),
+            (Cs,2),(D,1),(E,1),(D,1),(Cs,.5),(B,.5),(A,1),(B,2),(G,3),
+            (A,2),(Cs,1),(E,2),(D,1),(Cs,1),(D,1),(Cs,.5),(A,.5),(B,1),(G,2),
+            (A,1),(Cs,2),(B,1),(D,1),(E,1),(Cs,1),(A,1),(A,2),(A,.5),(Fs,.5),(Elow,1)]
+    beat, verse = .36, 48 * .36 + 1.4
+    buf = np.zeros((round((3 * verse + 2.5) * SR), 2))
+    for turn in range(3):
+        at = .3 + turn * verse
+        # A lyre keeps the tonic and fifth under the second and third verses.
+        if turn:
+            for bar in range(8): mix(buf, string(45 if bar % 2 == 0 else 52, 3.2, True), at + bar * 6 * beat, .34, -.25)
+        for note, beats in song:
+            length = beats * beat
+            mix(buf, string(note - 12, max(1.6, length + 1.1)), at + rng.uniform(0, .012), .8, .12)
+            if turn == 1: mix(buf, reed(pitch(note), length * .96), at, .13, -.3)
+            if turn == 2: mix(buf, string(note, max(1.2, length + .8)), at + .018, .38, .3)
+            at += length
+    encode('seikilos', buf)
+
+
 if __name__=='__main__':
     OUT.mkdir(parents=True,exist_ok=True)
     import sys
-    if sys.argv[1:]!=['occasions']:
+    only=sys.argv[1] if len(sys.argv)>1 else None
+    if only is None:
         for composition in SCORES:score(*composition)
         effects()
-    occasions()
+    if only in (None,'occasions'):occasions()
+    if only in (None,'ancient'):ancient()

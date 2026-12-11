@@ -9,7 +9,7 @@ use crate::settlement_world::bump;
 use crate::sim::{report, report_s, require_state};
 use crate::society::{actor, change_group_wealth, player_group, reconcile_society};
 use crate::towns::town_of;
-use crate::town_houses::{town_houses_year, rival_gains, buy_land, LAND_LOT, LAND_PRICE};
+use crate::town_houses::{town_houses_year, rival_gains, buy_land, tie_house, tie_issue, LAND_LOT, LAND_PRICE, TIE_YEARS, TIE_PRICE};
 use crate::value::*;
 use crate::{arr, obj};
 
@@ -24,7 +24,7 @@ const BRIDE_AGE: f64 = 14.0;
 const ADOPTION: f64 = 300.0;
 const ALLIANCE_YEARS: f64 = 5.0;
 const PER_MAGISTRATUM: f64 = 124.0;
-pub const HOUSE_ACTS: [&str; 5] = ["stand", "serve", "wed", "adopt", "buy"];
+pub const HOUSE_ACTS: [&str; 6] = ["stand", "serve", "wed", "adopt", "buy", "bind"];
 const TIES: [&str; 6] = ["head", "wife", "widow", "brother", "son", "daughter"];
 const PRAENOMINA: [&str; 10] = ["Marcus", "Lucius", "Gaius", "Quintus", "Publius", "Titus", "Gnaeus", "Aulus", "Sextus", "Decimus"];
 const BRIDES: [&str; 4] = ["Caecilia", "Papiria", "Hostilia", "Vibia"];
@@ -165,6 +165,7 @@ pub fn house_issue(w: &V, c: &V) -> Option<V> {
             if female && coins < DOWRY { fail("FUNDS", &format!("Her dowry is {} coins from the family purse.", s(DOWRY))) } else { None }
         }
         "buy" => if coins < LAND_PRICE { fail("FUNDS", &format!("{} iugera cost {} coins from the family purse.", s(LAND_LOT), s(LAND_PRICE))) } else { None },
+        "bind" => match tie_issue(w, c.get("house").as_str(), coins) { Some(why) => fail(if why.starts_with("The loan") { "FUNDS" } else { "HOUSE" }, &why), None => None },
         "adopt" => if men(w, &h) > 1 { fail("HEIRS", "The house already has two grown men.") } else if coins < ADOPTION { fail("FUNDS", &format!("Adopting a grown kinsman costs {} coins from the family purse.", s(ADOPTION))) } else { None },
         _ => fail("MALFORMED", "Unknown act."),
     }
@@ -191,6 +192,10 @@ pub fn execute_house(w: &V, c: &V) -> R<()> {
         "buy" => {
             pay(w, LAND_PRICE)?; let mine = buy_land(w);
             report(w, "politics", &format!("Your house buys {} iugera", s(LAND_LOT)), &format!("It now holds {} iugera. Land brings clients and the votes of the landed.", s(mine.f("land"))));
+        }
+        "bind" => {
+            pay(w, TIE_PRICE)?; let bound = tie_house(w, c.get("house").as_str());
+            report_s(w, "politics", &format!("{} is bound to your house", bound.sv("name")), &format!("A loan of {} coins from your purse, and a place at your table. For {} years his clients and tenants vote for your man.", s(TIE_PRICE), s(TIE_YEARS)), "significant");
         }
         "adopt" => {
             pay(w, ADOPTION)?; let son = join(w, &h, "son", "m", 24.0, true, None);

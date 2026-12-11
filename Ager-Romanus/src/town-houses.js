@@ -9,6 +9,12 @@
 // Strabo says Corinth was settled mostly with freedmen, 8.6.23), and the strongest house of the council takes up any
 // seat it held among the candidates. A priest serves for life; the college fills a vacancy by co-optation, as the
 // colonial charter of Urso has it (Lex Ursonensis 66–68).
+//
+// The houses that do not stand are not idle at the poll. Each follows one of the houses that do, and brings it the votes
+// of its own clients and tenants: the canvass ran through friends and neighbours of the candidate (Q. Cicero, Comm. Pet.
+// 16–19, 29–31), and the painted notices of Pompeii name the backers: Vesonius Primus rogat (CIL IV). A house follows the
+// one nearest it (the same patron family at Rome, the same trade, the same stock, a seat in the same colleges) and,
+// among those, the stronger. A loan from your purse binds one to your house for some years whatever its leanings.
 import {roll} from './kernel.js';
 import {housesFor} from './towns.js';
 import {FASTI} from './fasti.js';
@@ -21,6 +27,8 @@ export const ORIGINS = Object.freeze(['colonist', 'native', 'freedman']);
 export const PATRONS = Object.freeze(['Cornelius', 'Fabius', 'Claudius', 'Aemilius', 'Fulvius', 'Sempronius', 'Valerius', 'Caecilius', 'Licinius', 'Domitius']);
 /** Iugera a house buys at a time, and their price from the family purse. */
 export const LAND_LOT = 10, LAND_PRICE = 150;
+/** Years a house stays bound to yours once you have lent it money, and the loan. */
+export const TIE_YEARS = 5, TIE_PRICE = 180;
 const PRAENOMINA = Object.freeze(['Marcus', 'Lucius', 'Gaius', 'Quintus', 'Publius', 'Titus', 'Gnaeus', 'Aulus', 'Sextus', 'Decimus']);
 const NOMINA = Object.freeze(['Vibius', 'Pacuvius', 'Herennius', 'Cluvius', 'Seius', 'Lollius', 'Mamilius', 'Salvius', 'Trebius', 'Veturius', 'Allius', 'Numisius']);
 const GREEK = Object.freeze(['Philinus', 'Eros', 'Hilarus', 'Antiochus', 'Diodotus', 'Pamphilus', 'Hermes', 'Philargyrus']);
@@ -33,7 +41,7 @@ export const housesOf = w => w.settlement?.realm?.houses ?? null;
 const houseOfActor = (w, actor) => housesOf(w)?.find(h => h.actor === actor) ?? null;
 
 function house(w, id, name, trade, origin, born) {
-  return { id, actor: '', name, born, heir: -1, land: 60 + roll(w, 'house-land', id, 60), clients: 4 + roll(w, 'house-clients', id, 8), priest: '', patron: PATRONS[roll(w, 'house-patron', id, PATRONS.length)], trade, origin, risen: w.day };
+  return { id, actor: '', backs: -1, bound: 0, name, born, heir: -1, land: 60 + roll(w, 'house-land', id, 60), clients: 4 + roll(w, 'house-clients', id, 8), priest: '', patron: PATRONS[roll(w, 'house-patron', id, PATRONS.length)], trade, origin, risen: w.day };
 }
 /** The houses as the campaign opens: the campaign's six (towns.js) and yours. */
 export function createTownHouses(w) {
@@ -46,14 +54,43 @@ export function createTownHouses(w) {
   });
   // The rivals bear their houses' names (a registry town's were given with the society).
   for (const h of list) if (h.actor) s.actors.find(a => a.id === h.actor).name = h.name;
-  list.push({ id: list.length, actor: s.player, name: s.actors.find(a => a.id === s.player).name, born: 0, heir: -1, land: 240, clients: 24, priest: '', patron: PATRONS[roll(w, 'house-patron', list.length, PATRONS.length)], trade: 'grain', origin: 'colonist', risen: 0 });
+  list.push({ id: list.length, actor: s.player, backs: -1, bound: 0, name: s.actors.find(a => a.id === s.player).name, born: 0, heir: -1, land: 240, clients: 24, priest: '', patron: PATRONS[roll(w, 'house-patron', list.length, PATRONS.length)], trade: 'grain', origin: 'colonist', risen: 0 });
+  follow(w, list);
   return list;
 }
-/** Votes a house brings its man at the poll: its clients, its land, a priesthood, and a patron who is consul this year. */
+// How near two houses stand to one another.
+const nearness = (a, b) => (a.patron === b.patron ? 4 : 0) + (a.trade === b.trade ? 2 : 0) + (a.origin === b.origin ? 1 : 0) + (a.priest && b.priest ? 1 : 0);
+/** Each house that does not stand chooses whom it follows; one bound by a loan keeps to your house until the term is out. Returns those that changed. */
+function follow(w, list) {
+  const standing = list.filter(h => h.actor), moved = [];
+  for (const h of list) {
+    if (h.actor) { h.backs = -1; h.bound = 0; continue; }
+    if (w.day < h.bound) continue;
+    let chosen = standing[0], best = -1;
+    for (const c of standing) { const score = nearness(h, c) * 8 + Math.floor(c.clients / 20) + Math.floor(c.land / 200); if (score > best) { best = score; chosen = c; } }
+    if (h.backs !== chosen.id) { h.backs = chosen.id; h.bound = 0; moved.push([h, chosen]); }
+  }
+  return moved;
+}
+/** A town saved before the houses took sides: each is given its place now. */
+export function upgradeTownHouses(w) { const list = housesOf(w); if (!list?.some(h => !Object.hasOwn(h, 'backs'))) return; for (const h of list) Object.assign(h, { backs: h.backs ?? -1, bound: h.bound ?? 0 }); follow(w, list); }
+/** The house a council house follows, or null for one that stands itself. */
+export const followed = (w, h) => h.backs < 0 ? null : housesOf(w).find(x => x.id === h.backs) ?? null;
+/** Votes a house's followers bring it. */
+export const followerVotes = (w, h) => housesOf(w).reduce((votes, f) => f.backs === h.id ? votes + Math.floor(f.clients / 3) + Math.floor(f.land / 80) : votes, 0);
+export function tieIssue(w, id, coins) {
+  const h = housesOf(w).find(x => String(x.id) === id && !x.actor), you = houseOfActor(w, w.society.player);
+  if (!h) return 'Choose a house of the council that does not itself stand for office.';
+  if (h.backs === you.id && w.day < h.bound) return `The house of ${nomen(h.name)} is already bound to yours.`;
+  return coins < TIE_PRICE ? `The loan is ${TIE_PRICE} coins from the family purse.` : null;
+}
+/** A loan binds a council house to yours. */
+export function tieHouse(w, id) { const h = housesOf(w).find(x => String(x.id) === id); h.backs = houseOfActor(w, w.society.player).id; h.bound = w.day + TIE_YEARS * YEAR; return h; }
+/** Votes a house brings its man at the poll: its clients, its land, a priesthood, a patron who is consul this year, and the houses that follow it. */
 export function houseVotes(w, actor) {
   const h = houseOfActor(w, actor); if (!h) return 0;
   const consuls = w.historyMode !== 'counterfactual' ? FASTI[w.startYearBCE - Math.floor(w.day / YEAR)] ?? [] : [];
-  return Math.floor(h.clients / 2) + Math.floor(h.land / 40) + (h.priest ? 6 : 0) + (consuls.some(c => c.split(' ').includes(h.patron)) ? 8 : 0);
+  return Math.floor(h.clients / 2) + Math.floor(h.land / 40) + (h.priest ? 6 : 0) + (consuls.some(c => c.split(' ').includes(h.patron)) ? 8 : 0) + followerVotes(w, h);
 }
 /** A rival's monthly work for the vote: land bought from smallholders, or new clients fed. */
 export function rivalGains(w, actor, lean) {
@@ -107,10 +144,12 @@ export function townHousesYear(w, ctx) {
     if (h.actor && list.includes(h)) s.actors.find(a => a.id === h.actor).name = h.name;
     if (priest) coopt(w, priest, ctx);
   }
+  for (const [h, chosen] of follow(w, list)) report('politics', `${h.name} follows ${chosen === you ? 'your house' : chosen.name}`, `The house of ${nomen(h.name)} will bring its clients to the poll for ${chosen === you ? 'your man' : `the house of ${nomen(chosen.name)}`}.`, chosen === you ? 'significant' : 'info');
 }
 export function validateTownHouses(w, requireState, int) {
   const list = housesOf(w), keys = o => Object.keys(o).sort().join(), s = w.society;
-  requireState(Array.isArray(list) && list.length === housesFor(w.options.scenario).length + 1 && list.every(h => keys(h) === 'actor,born,clients,heir,id,land,name,origin,patron,priest,risen,trade'
+  requireState(Array.isArray(list) && list.length === housesFor(w.options.scenario).length + 1 && list.every(h => keys(h) === 'actor,backs,born,bound,clients,heir,id,land,name,origin,patron,priest,risen,trade'
+    && Number.isSafeInteger(h.bound) && h.bound >= 0 && (h.actor ? h.backs === -1 && h.bound === 0 : list.some(x => x.actor && x.id === h.backs))
     && int(h.id) && typeof h.name === 'string' && h.name.length <= 60 && Number.isSafeInteger(h.born) && h.born <= w.day && Number.isSafeInteger(h.heir) && h.heir <= w.day && int(h.land, 0, 4000) && int(h.clients, 0, 400)
     && PRIESTHOODS.includes(h.priest) && PATRONS.includes(h.patron) && TRADES.includes(h.trade) && ORIGINS.includes(h.origin) && int(h.risen, 0, w.day) && (h.actor === '' || s.actors.some(a => a.id === h.actor))), 'town houses');
   requireState(new Set(list.map(h => h.id)).size === list.length && list.filter(h => h.actor).length === new Set(list.filter(h => h.actor).map(h => h.actor)).size && list.some(h => h.actor === s.player), 'town house seats');

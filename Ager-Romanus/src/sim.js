@@ -9,6 +9,7 @@ import {colleagueVeto,sitsIn} from './house.js';
 import {inscribe} from './inscriptions.js';
 import {NUNDINAE} from './civil-calendar.js';
 import {REALM_PETITION_CHOICES,realmDecisionIssue,resolveRealmDecision,realmLabor,dailyRealm,errandDays} from './realm.js';
+import {upgradeTownHouses} from './town-houses.js';
 import {placeAnnexes,settlementSyntax,settlementIssue,executeSettlementCommand,validateSettlementOptions,settlementLevel,settlementContent,settlementBuildIssue,initializeSettlement,monthlySettlement,housingCapacity,validateSettlement} from './settlement.js';
 import {HAZARD_REVISION,hasSpatialFire,createFires,ignite,dailyFire,fightIssue,fightFire,validateFires} from './fire.js';
 import {firstGovernanceDemandDay,datedLatinObligation,republicanGovernance,validateGovernanceOptions,initializeGovernance,civicDutyLabor,comitiaLabor,governanceSyntax,validateGovernanceCommand,executeGovernanceCommand,governanceLevyIssue,departDilectus,returnDilectus,advanceGovernance,validateGovernance} from './republican-governance.js';
@@ -464,8 +465,16 @@ function weather(w) {
  const year=Math.floor(w.day/360),anomaly=roll(w,'climate',year,61)-30;
  w.climateMemory=clamp(Math.trunc((w.climateMemory*2+anomaly)/3),-25,25);
  const bias=w.options.climate==='dry'?-38:w.options.climate==='wet'?12:0;
- w.harvestForecast=clamp(100+w.climateMemory+bias,40,125);
- w.weather=w.harvestForecast<82?'dry':w.harvestForecast>112?'rain':'fair';
+ // A drought or a wet year is a departure from what the country is used to: dry country has them oftener, not every year.
+ // Rules before settlement-v6 keep their reckoning, where a dry climate was a drought every year.
+ if(settlementLevel(w)>=6){
+  const lean=Math.sign(bias)*-4;
+  w.weather=w.climateMemory<=lean-10?'dry':w.climateMemory>=lean+10?'rain':'fair';
+  w.harvestForecast=clamp(100+w.climateMemory+bias-(w.weather==='dry'?12:0),40,125);
+ }else{
+  w.harvestForecast=clamp(100+w.climateMemory+bias,40,125);
+  w.weather=w.harvestForecast<82?'dry':w.harvestForecast>112?'rain':'fair';
+ }
  if(roll(w,'storm',year,11)===0&&w.weather!=='dry') w.weather='storm';
  report(w,'agriculture',w.weather==='dry'?'A dry growing season':'The growing season', 'Farmers estimate a '+w.harvestForecast+'% harvest. This is a regional outlook and may change.',w.weather==='dry'?'significant':'info');
  schedule(w,(year+1)*360+1,1,'weather');
@@ -573,7 +582,7 @@ function petitions(w) {
  if(w.cohorts[0].debt>150) addDecision(w,'debt','A plea from indebted households','Laboring families report rising debts. Their grain needs and ability to pay are not the same.',[
   choice('relief','Fund debt relief · 180 coins','Pay creditors, reduce poor households’ debt by up to 180 and restore common support; landed patrons resent intervention.'),
   choice('defer','Leave contracts untouched','No public cost; common households lose support and debts continue.')]);
- if(w.harvestForecast<85) addDecision(w,'harvest','Farmers ask for a reserve policy','The dry outlook threatens both local farms and neighboring reserves.',[
+ if(settlementLevel(w)>=6?w.weather==='dry':w.harvestForecast<85) addDecision(w,'harvest','Farmers ask for a reserve policy','The dry outlook threatens both local farms and neighboring reserves.',[
   choice('ration','Open the civic ration','Monthly grain distributions use the actual public reserve.'),choice('watch','Watch the stores','Keep the reserve intact; households must continue to purchase their own grain.')]);
  if(w.day-w.lastFestival>=180&&complete(w,'temple')) addDecision(w,'festival','A feast for the community','The priesthood asks for a civic gathering with shared food and visiting neighbors.',[
   choice('fund','Fund the feast · 100 coins, 120 grain','Three days away from work, food distributed and improved regional ties.'),choice('postpone','Postpone this season','Preserve resources; the priesthood loses some confidence.')]);
@@ -961,7 +970,12 @@ export function loadWorld(text) {
  record(e,'format version checksum state');
  requireState(e.format==='ager-romanus-save','unsupported save format');
  requireState(e.version===VERSION,'unsupported save version');
- validateWorld(e.state);requireState(e.checksum===stateHash(e.state),'integrity checksum mismatch');deepFreeze(e.state.content);return e.state;
+ requireState(e.state&&typeof e.state==='object'&&e.checksum===stateHash(e.state),'integrity checksum mismatch');upgradeWorld(e.state);validateWorld(e.state);deepFreeze(e.state.content);return e.state;
+}
+/** Brings a state saved by an earlier release up to this one's schema, in place (the state and the opening state kept with it). */
+export function upgradeWorld(w) {
+ for(const state of [w,w?.origin?.state]) if(state&&typeof state==='object') upgradeTownHouses(state);
+ return w;
 }
 export function exportReplay(w) {
  validateWorld(w);replayBudget(w.day,w.journal);

@@ -580,9 +580,18 @@ fn weather(w: &W) {
     w.set("climateMemory", clamp(trunc((w.f("climateMemory") * 2.0 + anomaly) / 3.0), -25.0, 25.0));
     let climate = w.get("options").sv("climate");
     let bias = match &*climate { "dry" => -38.0, "wet" => 12.0, _ => 0.0 };
-    w.set("harvestForecast", clamp(100.0 + w.f("climateMemory") + bias, 40.0, 125.0));
+    // A drought or a wet year is a departure from what the country is used to: dry country has them oftener, not every year.
+    // Rules before settlement-v6 keep their reckoning, where a dry climate was a drought every year.
+    let memory = w.f("climateMemory");
+    if crate::settlement::settlement_level(w) >= 6.0 {
+        let lean = if bias < 0.0 { 4.0 } else if bias > 0.0 { -4.0 } else { 0.0 };
+        w.set("weather", if memory <= lean - 10.0 { "dry" } else if memory >= lean + 10.0 { "rain" } else { "fair" });
+        w.set("harvestForecast", clamp(100.0 + memory + bias - if w.is("weather", "dry") { 12.0 } else { 0.0 }, 40.0, 125.0));
+    } else {
+        w.set("harvestForecast", clamp(100.0 + memory + bias, 40.0, 125.0));
+        w.set("weather", if w.f("harvestForecast") < 82.0 { "dry" } else if w.f("harvestForecast") > 112.0 { "rain" } else { "fair" });
+    }
     let hf = w.f("harvestForecast");
-    w.set("weather", if hf < 82.0 { "dry" } else if hf > 112.0 { "rain" } else { "fair" });
     if roll(w, "storm", &V::from(year), 11.0) == 0.0 && !w.is("weather", "dry") { w.set("weather", "storm"); }
     let dry = w.is("weather", "dry");
     report_s(w, "agriculture", if dry { "A dry growing season" } else { "The growing season" }, &format!("Farmers estimate a {}% harvest. This is a regional outlook and may change.", num_to_string(hf)), if dry { "significant" } else { "info" });
@@ -711,7 +720,7 @@ fn petitions(w: &W) -> R<()> {
     if w.get("cohorts").at(0).f("debt") > 150.0 { add_decision(w, "debt", "A plea from indebted households", "Laboring families report rising debts. Their grain needs and ability to pay are not the same.", arr![
         choice("relief", "Fund debt relief · 180 coins", "Pay creditors, reduce poor households’ debt by up to 180 and restore common support; landed patrons resent intervention."),
         choice("defer", "Leave contracts untouched", "No public cost; common households lose support and debts continue.")], 90.0); }
-    if w.f("harvestForecast") < 85.0 { add_decision(w, "harvest", "Farmers ask for a reserve policy", "The dry outlook threatens both local farms and neighboring reserves.", arr![
+    if (if crate::settlement::settlement_level(w) >= 6.0 { w.is("weather", "dry") } else { w.f("harvestForecast") < 85.0 }) { add_decision(w, "harvest", "Farmers ask for a reserve policy", "The dry outlook threatens both local farms and neighboring reserves.", arr![
         choice("ration", "Open the civic ration", "Monthly grain distributions use the actual public reserve."), choice("watch", "Watch the stores", "Keep the reserve intact; households must continue to purchase their own grain.")], 90.0); }
     if w.f("day") - w.f("lastFestival") >= 180.0 && complete(w, "temple") != 0.0 { add_decision(w, "festival", "A feast for the community", "The priesthood asks for a civic gathering with shared food and visiting neighbors.", arr![
         choice("fund", "Fund the feast · 100 coins, 120 grain", "Three days away from work, food distributed and improved regional ties."), choice("postpone", "Postpone this season", "Preserve resources; the priesthood loses some confidence.")], 90.0); }

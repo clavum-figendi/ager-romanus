@@ -1,41 +1,131 @@
 {
-  "commit": "14b258b1026030c3c44e49e092a2771f3bff5245",
+  "commit": "61a3b9507d974084e6badb88a0826bd89a6d5b8b",
   "files": [
     {
       "path": "music/The_Governor.ogg",
-      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/audio/music/The_Governor.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/The_Governor.ogg",
       "bytes": 1777290,
       "sha256": "93b4e5d6aa10aa3f924a89201ea9b17e6ad1b03b97cf165ad51b3cb444899d85"
     },
     {
       "path": "ambient/building/amb_port_21.ogg",
-      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/audio/ambient/building/amb_port_21.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/ambient/building/amb_port_21.ogg",
       "bytes": 182955,
       "sha256": "fc85c8b5df60220fc854d4142190d9b82ff181469b19000c445fbe0f1fa5db75"
     },
     {
       "path": "interface/select/building/sel_forge.ogg",
-      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/audio/interface/select/building/sel_forge.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/interface/select/building/sel_forge.ogg",
       "bytes": 47431,
       "sha256": "0dc758d4e219931cfd7b2fd4e64661d0e7bd8e9026a892946c0175f1c379e464"
     },
     {
       "path": "LICENSE.txt",
-      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/audio/LICENSE.txt",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/LICENSE.txt",
       "bytes": 836,
       "sha256": "dabb2ee881522112ee70539aec179f3a639b8fc58e6a7ca06df2791fabd51537"
     },
     {
       "path": "music/Roman_Ingenuity.ogg",
-      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/audio/music/Roman_Ingenuity.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/Roman_Ingenuity.ogg",
       "bytes": 5129515,
       "sha256": "6ad7f7cebf09b721a39552594eff6db07b5aa48b6a8bd20bcf9a8d0b5080c534"
     },
     {
       "path": "music/Harvest_Festival.ogg",
-      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/audio/music/Harvest_Festival.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/Harvest_Festival.ogg",
       "bytes": 4090963,
       "sha256": "c15bbaf451b931bbee6e943e0c085f00b14c7f58795e16c2d714483d9c721212"
+    },
+    {
+      "path": "actor/gate/stonegate_open_21.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/actor/gate/stonegate_open_21.ogg",
+      "bytes": 39207,
+      "sha256": "fd53d7a6eb6b0a7144ec0a22fe21cdd5c1d1cf92246b87c0c31028dafd54e715"
+    },
+    {
+      "path": "actor/ship/ship_move.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/actor/ship/ship_move.ogg",
+      "bytes": 37316,
+      "sha256": "4ae49b47dd6456cb23f797517fb2ed414bc235d4da74b20ddfdd1aeebba59ece"
+    },
+    {
+      "path": "ambient/building/amb_farm_10.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/ambient/building/amb_farm_10.ogg",
+      "bytes": 199203,
+      "sha256": "4d6a99a700fd8a661c81c233a5ee6812f4a33a26edd1c046bb7c8cbce6fdca9e"
+    },
+    {
+      "path": "ambient/building/amb_trade_10.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/ambient/building/amb_trade_10.ogg",
+      "bytes": 205398,
+      "sha256": "fccdb61ff8f412cc36eedbff096f00ec952b184838e0401afcf3fe03011624f7"
+    },
+    {
+      "path": "ambient/dayscape/day_temperate_11.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/ambient/dayscape/day_temperate_11.ogg",
+      "bytes": 387783,
+      "sha256": "757fe246e165e82a890318fea0ee7bbe17435b889cccb90f380e8c32bed5441c"
+    },
+    {
+      "path": "ambient/water/river_slow_21.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/ambient/water/river_slow_21.ogg",
+      "bytes": 388179,
+      "sha256": "c2c0c5817ff556825a739609930c7d424982539f9e40cb5cc96b1b50e5e7ad9e"
+    },
+    {
+      "path": "ambient/water/wave_21.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/ambient/water/wave_21.ogg",
+      "bytes": 472753,
+      "sha256": "6c7d4ade0408579a8015d198494ebe32ed310c2d7e42759772355ed2b071037e"
+    },
+    {
+      "path": "ambient/weather/thunder_10.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/ambient/weather/thunder_10.ogg",
+      "bytes": 206915,
+      "sha256": "340e3981cb7a5f7bd6dbe28c73e4067b75751f44ed8a115f9d59b31cad4e4d6a"
+    },
+    {
+      "path": "ambient/weather/windleaves_10.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/ambient/weather/windleaves_10.ogg",
+      "bytes": 80409,
+      "sha256": "1934ce4125ff721640473f741926ee406bdc87040d8fb073052d4c0f4dc5d8f2"
+    },
+    {
+      "path": "attack/destruction/building_collapse_large_01.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/attack/destruction/building_collapse_large_01.ogg",
+      "bytes": 69024,
+      "sha256": "6819d3873433fd16ebf69112f776969a35fb4ff7aa64084a1e5dd1a256121655"
+    },
+    {
+      "path": "music/Celtica.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/Celtica.ogg",
+      "bytes": 3830032,
+      "sha256": "77df565d8ca8d7c2bd7c962b35dc4be40892eae376ff9acc4cdaa8f684ef1c10"
+    },
+    {
+      "path": "music/Helen_Leaves_Sparta.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/Helen_Leaves_Sparta.ogg",
+      "bytes": 4572954,
+      "sha256": "99f8d940a275ea0a19d42aea0842653521ed2bb32816c2eec8dcf9c0649caa2c"
+    },
+    {
+      "path": "music/Juno_Protect_You.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/Juno_Protect_You.ogg",
+      "bytes": 4597621,
+      "sha256": "48a48373d635944a055b1a2687f63d32e877cc51f7ff2b537f3023539a9ef41d"
+    },
+    {
+      "path": "music/Peaks_of_Atlas.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/Peaks_of_Atlas.ogg",
+      "bytes": 3281507,
+      "sha256": "a71c1667f5ea916cdf73f8f80bbf7d9d12c2bed3deb266c92d6da392592f39b5"
+    },
+    {
+      "path": "music/The_Hellespont.ogg",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/61a3b9507d974084e6badb88a0826bd89a6d5b8b/binaries/data/mods/public/audio/music/The_Hellespont.ogg",
+      "bytes": 2464754,
+      "sha256": "88341456c46a1b7446ab3fb4d7ece9aa3b71b611137c0ea9f1d5ccb60813b0e2"
     }
   ]
 }

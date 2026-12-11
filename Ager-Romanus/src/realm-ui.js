@@ -3,7 +3,7 @@
 // the simulation's own reason when that command would be refused.
 import { CITY_MEDIA } from './city-media.js';
 import { ico, explainer, footnote } from './icons.js';
-import { housesOf, LAND_LOT, LAND_PRICE } from './town-houses.js';
+import { housesOf, followed, followerVotes, LAND_LOT, LAND_PRICE, TIE_YEARS, TIE_PRICE } from './town-houses.js';
 import { FASTI } from './fasti.js';
 import { validateCommand, getBuildings, ERRANDS } from './sim.js';
 import { defenceOf, targetOf, sallyCap, visibleDefence } from './settlement-world.js';
@@ -270,15 +270,18 @@ function house(w, r) {
 // Each house seals with a signet device: its trade's where one fits, otherwise one of its own.
 const SEAL = { grain: 'wheat', amphorae: 'amphorae', fish: 'dolphin', oil: 'wreath' }, SEALS = ['bull', 'eagle', 'horse', 'bee', 'star'];
 const SEAT = { colonist: 'colonists', native: 'of the old people', freedman: 'freedmen' };
+// Why a house follows the one it does, in a word or two.
+const nearTo = (h, c) => [h.patron === c.patron && `both clients of the ${h.patron.replace(/us$/, 'i')}`, h.trade === c.trade && 'the same trade', h.origin === c.origin && 'the same stock'].filter(Boolean).slice(0, 2).join(', ') || 'the stronger house';
 function councilHouses(w) {
   const list = housesOf(w), me = w.society.player, purse = familyOf(w), consuls = w.historyMode !== 'counterfactual' ? FASTI[w.startYearBCE - Math.floor(w.day / 360)] ?? [] : [];
   const rows = [...list].sort((a, b) => (b.actor === me) - (a.actor === me) || !!b.actor - !!a.actor || b.land - a.land || a.id - b.id).map(h => {
     const age = h.actor === me ? '' : `${Math.floor((w.day - h.born) / 360)} years${h.heir >= 0 ? ', an heir' : ', no heir'}`;
     const consul = consuls.some(c => c.split(' ').includes(h.patron));
-    return `<tr class="${h.actor === me ? 'mine' : ''}"><td><img class="rl-seal" src="${CITY_MEDIA['seal-' + (SEAL[h.trade] ?? SEALS[h.id % SEALS.length])]}" alt="" width="34" height="34">${esc(h.name)}<small>${h.actor === me ? 'Your house' : h.actor ? 'Stands for office' : 'In the council'}${age ? ` · ${age}` : ''}</small></td><td class="num">${n(h.land)}</td><td class="num">${n(h.clients)}</td><td>${h.priest ? (h.priest === 'augur' ? 'Augur' : 'Pontifex') : '—'}</td><td>The ${esc(h.patron.replace(/us$/, 'i'))}${consul ? '<small>consul this year</small>' : ''}</td><td>${esc(TRADE_NAMES[h.trade])}<small>${greekCity(w) ? 'citizens' : SEAT[h.origin]}${h.risen ? `, risen ${yearLabel(w, h.risen)}` : ''}</small></td></tr>`;
+    const patron = followed(w, h);
+    return `<tr class="${h.actor === me ? 'mine' : ''}"><td><img class="rl-seal" src="${CITY_MEDIA['seal-' + (SEAL[h.trade] ?? SEALS[h.id % SEALS.length])]}" alt="" width="34" height="34">${esc(h.name)}<small>${h.actor === me ? 'Your house' : h.actor ? 'Stands for office' : 'In the council'}${age ? ` · ${age}` : ''}</small></td><td class="num">${n(h.land)}</td><td class="num">${n(h.clients)}</td><td>${h.priest ? (h.priest === 'augur' ? 'Augur' : 'Pontifex') : '—'}</td><td>The ${esc(h.patron.replace(/us$/, 'i'))}${consul ? '<small>consul this year</small>' : ''}</td><td>${esc(TRADE_NAMES[h.trade])}<small>${greekCity(w) ? 'citizens' : SEAT[h.origin]}${h.risen ? `, risen ${yearLabel(w, h.risen)}` : ''}</small></td><td>${h.actor ? `<b>${followerVotes(w, h)}</b><small>votes from its followers</small>` : `${patron.actor === me ? 'Your house' : esc(patron.name)}<small>${w.day < h.bound ? `bound until ${yearLabel(w, h.bound)}` : nearTo(h, patron)}</small>${patron.actor === me && w.day < h.bound ? '' : act(w, { type: 'realm.house', act: 'bind', member: -1, house: String(h.id) }, 'coin', `Lend ${TIE_PRICE}`)}`}</td></tr>`;
   }).join('');
-  return `<h3 class="vnotes-title">The leading houses</h3><div class="table-scroll"><table class="rl-houses"><thead><tr><th>House</th><th class="num">Iugera</th><th class="num">Clients</th><th>Priesthood</th><th>Patron at Rome</th><th>Lives by</th></tr></thead><tbody>${rows}</tbody></table></div>
-    <p class="small">Land and clients bring votes at the poll, a priesthood more, a patron who is consul this year more still.</p>
+  return `<h3 class="vnotes-title">The leading houses</h3><div class="table-scroll"><table class="rl-houses"><thead><tr><th>House</th><th class="num">Iugera</th><th class="num">Clients</th><th>Priesthood</th><th>Patron at Rome</th><th>Lives by</th><th>Follows</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="small">Land and clients bring votes at the poll, a priesthood more, a patron who is consul this year more still. A house that does not stand brings its clients to the poll for the house it follows: the one nearest it by patron, trade and stock, and among those the stronger. A loan of ${TIE_PRICE} coins from your purse binds it to yours for ${TIE_YEARS} years.</p>
     <div class="rl-acts">${act(w, { type: 'realm.house', act: 'buy', member: -1, house: '' }, 'estate', `Buy ${LAND_LOT} iugera · ${LAND_PRICE}`)}<span class="small">Family purse: ${n(purse?.wealth ?? 0)}</span></div>`;
 }
 const TRADE_NAMES = { grain: 'Grain', wine: 'Wine', oil: 'Oil', wool: 'Wool and flocks', cloth: 'Cloth', amphorae: 'Amphorae and pottery', fish: 'Fishing', salt: 'Salt pans', iron: 'Iron' };

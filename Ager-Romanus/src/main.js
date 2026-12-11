@@ -24,7 +24,7 @@ import { buildingPreview } from './building-previews.js';
 import { illustration } from './illustrations.js';
 import { civicSpriteURL, cardArtURL, sceneArtURL } from './city-sprites.js';
 import { CITY_MEDIA } from './city-media.js';
-import { SOUNDS, MUSIC, eventCue, districtClip } from './city-sounds.js';
+import { SOUNDS, MUSIC, eventCue, districtClip, countryClip } from './city-sounds.js';
 import { skyOf } from './scene-model.js';
 import { Soundscape } from './audio.js';
 import { setLatinNames, latinNames } from './latin-names.js';
@@ -510,6 +510,7 @@ function updateHUD(redraw = false) {
   if (roadPlan && (roadPlan.day !== world.day || roadPlan.revision !== commandRevision || roadPlan.campaign !== campaignGeneration || roadPlan.remote !== remote.generation || remote.view || remote.joining || remote.token)) cancelRoadPlan();
   atlas.setWorld(world); rural.setWorld(world); updateRuralInspector();
   sound.setScene(started ? viewLevel : 'title');
+  sound.setPlace(started ? world.geography?.placeId ?? null : null);
   renderer.setActivity?.({ paused, speed });
   const scenario = getContent(world).scenarios[world.options.scenario || 'colony'];
   if (scenario) $('#scenario-name').textContent = readable(scenario.name.split(' · ')[0]);
@@ -1880,14 +1881,20 @@ document.addEventListener('keydown', ev => {
 }, true);
 
 /** The works within earshot of the camera, as the soundscape wants them: nearer and closer-in is louder; far out, nothing. */
+// Whether the town's water is the sea (it reaches the edge of the map on a broad front) or a river; kept per map.
+const COASTS = new WeakMap();
+function seaCoast(map) {
+  if (!COASTS.has(map)) { const right = map.width - 1, bottom = map.height - 1; let wet = 0; for (const t of map.tiles) if (t.terrain === 'water' && (t.x === 0 || t.y === 0 || t.x === right || t.y === bottom)) wet++; COASTS.set(map, wet > (map.width + map.height) * .3); }
+  return COASTS.get(map);
+}
 function districtSounds(context) {
   if (!context || !world.map || context.span > 44) return [];
-  const reach = Math.max(4, context.span * .55), zoom = Math.min(1, (44 - context.span) / 26), heard = new Map();
+  const reach = Math.max(4, context.span * .55), zoom = Math.min(1, (44 - context.span) / 26), heard = new Map(), coastal = seaCoast(world.map);
   for (const t of world.map.tiles) {
-    const b = t.building; if (!b || b.progress < 100) continue;
+    const b = t.building; if (b && b.progress < 100) continue;
     const dx = t.x + .5 - context.center.x, dz = t.y + .5 - context.center.z, d = Math.hypot(dx, dz); if (d > reach) continue;
-    const clip = districtClip(b.type, BUILDINGS[b.type]?.visual); if (!clip) continue;
-    const near = (1 - d / reach) * zoom * (clip === 'hearth' ? .5 : 1), old = heard.get(clip);
+    const clip = b ? districtClip(b.type, BUILDINGS[b.type]?.visual) : countryClip(t.terrain, coastal); if (!clip) continue;
+    const near = (1 - d / reach) * zoom * (clip === 'hearth' ? .5 : b ? 1 : .35), old = heard.get(clip);
     if (!old || near > old.near) heard.set(clip, { clip, near, pan: (dx * context.right.x + dz * context.right.z) / reach });
   }
   return [...heard.values()].sort((a, b) => b.near - a.near).slice(0, 6);
@@ -1947,7 +1954,7 @@ document.addEventListener('visibilitychange', () => {
 function compactJournal() { if ((recovery.active?.entries.length ?? 0) >= 500) saveLocal(true); }
 window.addEventListener('pagehide', compactJournal);
 renderLadder();
-Object.defineProperty(window, '__AGER__', { value: Object.freeze({ open: name => openPanel(name), audio: () => ({ enabled: sound.enabled, state: sound.ctx?.state || 'idle', track: sound.score?.key, status: sound.score?.status, cues: [...sound.lastCue.keys()], weather: sound.weather, raining: !!sound.rain, street: sound.district.map(d => d.clip) }), snapshot: () => JSON.parse(JSON.stringify(world)), hash: () => stateHash(world), screenForTile: id => renderer.screenForTile(id), show: w => renderer.setWorld(w), focus: (x, z, span) => renderer.focusPoint?.(x, z, span), military: () => renderer.military, unitScreens: kind => renderer.unitScreens?.(kind) || [], landmarkExtents: () => renderer.landmarkExtents?.() || [], view: () => viewLevel, graphics: () => renderer.diagnostics?.(), screenForPlace: id => atlas.screenForPlace(id), regional: () => atlas.getViewContext(), rural: () => rural.getViewContext(), screenForRural: s => rural.screenForEntity(s) }), writable: false });
+Object.defineProperty(window, '__AGER__', { value: Object.freeze({ open: name => openPanel(name), audio: () => ({ enabled: sound.enabled, state: sound.ctx?.state || 'idle', track: sound.score?.key, status: sound.score?.status, cues: [...sound.lastCue.keys()], weather: sound.weather, raining: !!sound.rain, street: sound.district.map(d => d.clip) }), snapshot: () => JSON.parse(JSON.stringify(world)), hash: () => stateHash(world), screenForTile: id => renderer.screenForTile(id), show: w => renderer.setWorld(w), focus: (x, z, span) => renderer.focusPoint?.(x, z, span), orbit: (yaw, pitch) => renderer.orbitTo?.(yaw, pitch), military: () => renderer.military, unitScreens: kind => renderer.unitScreens?.(kind) || [], landmarkExtents: () => renderer.landmarkExtents?.() || [], view: () => viewLevel, graphics: () => renderer.diagnostics?.(), screenForPlace: id => atlas.screenForPlace(id), regional: () => atlas.getViewContext(), rural: () => rural.getViewContext(), screenForRural: s => rural.screenForEntity(s) }), writable: false });
 updateHUD();
 syncLenses();
 // Everything behind the title card is drawn: let it go.

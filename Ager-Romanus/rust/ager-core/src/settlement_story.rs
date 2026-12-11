@@ -31,8 +31,15 @@ fn scenario(w: &V) -> std::rc::Rc<str> { w.get("options").sv("scenario") }
 pub fn name_of(w: &V, role: &str) -> String {
     let actor_id = data("ROLES").get(role).get("actor");
     if actor_id.truthy() { let a = w.get("society").get("actors").find(|a| a.get("id").same(&actor_id)); if a.truthy() { return a.sv("name").to_string(); } }
-    if role == "patron" { let p = data("PATRONS").get(&scenario(w)); return if p.is_nullish() { "Publius Aelius".into() } else { p.as_str().into() }; }
+    if role == "patron" { let line = data("PATRON_LINES").get(&scenario(w)); return if line.is_nullish() { "Publius Aelius".into() } else { line.at(patron_index(w, w.f("day"))).at(1).as_str().into() }; }
     if &*scenario(w) == "sicily-agyrium" { "Heraclius of Syracuse (composite)".into() } else { "Lucius Ofellius (composite)".into() }
+}
+/// The patron's place in his town's line on a day (the founder is 0).
+pub fn patron_index(w: &V, day: f64) -> usize {
+    let line = data("PATRON_LINES").get(&scenario(w)); let year = w.f("startYearBCE") - (day / YEAR).floor();
+    let mut at = 0;
+    if !line.is_nullish() { while at + 1 < line.len() && line.at(at + 1).at(0).n() >= year { at += 1; } }
+    at
 }
 fn mark_of(w: &V, agenda: &str) -> f64 {
     match agenda {
@@ -263,8 +270,18 @@ pub fn monthly_story(w: &V) -> R<()> {
             else { break; }
         }
     }
-    // People: a satisfied wish earns favour and gives way to a new one; a year's neglect costs favour.
     let roles = data("ROLES"); let agendas = data("AGENDAS");
+    // A patron dies: his heir inherits the town, but not all of the regard its magistrate had earned.
+    let heir = patron_index(w, day);
+    if day >= 30.0 && heir != patron_index(w, day - 30.0) {
+        let line = data("PATRON_LINES").get(&scenario(w)); let p = person(w, "patron"); let name = line.at(heir).at(1); let name = name.as_str(); let old = line.at(heir - 1).at(1);
+        p.set("favour", ((p.f("favour") + roles.get("patron").f("start")) / 2.0 + 0.5).floor());
+        set_agenda(w, &p, roles.get("patron").get("agendas").at(0).as_str());
+        let realm = w.get("settlement").get("realm");
+        if realm.truthy() { let friend = realm.get("rome").get("friends").find(|f| f.get("name").same(&old)); if friend.truthy() { friend.set("name", name); friend.set("favour", (friend.f("favour") / 2.0 + 0.5).floor()); } }
+        report_s(w, "politics", &format!("{name} is the town’s patron"), line.at(heir).at(2).as_str(), "significant");
+    }
+    // People: a satisfied wish earns favour and gives way to a new one; a year's neglect costs favour.
     for p in st.get("people").items() {
         let role = p.sv("role"); let name = name_of(w, &role); let pool = roles.get(&role).get("agendas");
         if agenda_met(w, &p) {
@@ -311,7 +328,8 @@ pub fn monthly_story(w: &V) -> R<()> {
         report_s(w, "administration", "The year in review", &format!("{} of {} goals met: {} career points. New goals are set for the year ahead.", num_to_string(met), st.get("goals").len(), num_to_string(2.0 * met)), "significant");
         st.set("goals", new_goals(w));
     }
-    let rank = rank_of(career_score(w)); let current = st.get("career").f("rank");
+    // A name once made is not lost for a point or two: a rank is given up only when the score falls three below its mark.
+    let score = career_score(w); let current = st.get("career").f("rank"); let rank = max(rank_of(score), min(current, rank_of(score + 3.0)));
     if rank != current {
         let label = data("RANKS").at(rank as usize).at(1).as_str().to_string();
         if rank > current { report_s(w, "administration", &format!("Career: {label}"), "Your standing in the town and in Rome has grown.", "significant"); }

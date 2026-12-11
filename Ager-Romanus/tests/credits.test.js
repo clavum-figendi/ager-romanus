@@ -16,7 +16,7 @@ test('every separately licensed asset in the manifest is credited to its author 
   assert.ok(assets.some(a=>a.id===id),id);assert.ok(html.includes(name),name);assert.ok(html.includes(licence),licence);
  }
  const separate=assets.filter(a=>!['MIT','CC0-1.0'].includes(a.license)).map(a=>a.id).sort();
- assert.deepEqual(separate,['art.0ad-shells','audio.0ad-recordings','data.historical-atlas','data.itiner-e','data.regional-relief','text.ancient-passages']);
+ assert.deepEqual(separate,['art.0ad-shells','art.town-views-rendered','audio.0ad-recordings','data.historical-atlas','data.itiner-e','data.regional-relief','text.ancient-passages']);
  for(const a of assets)assert.equal(a.redistributionPermission,true,a.id);
  for(const [,items] of CREDITS)for(const c of items)assert.ok(c.what&&c.who&&c.licence[0],JSON.stringify(c));
 });

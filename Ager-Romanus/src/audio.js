@@ -3,7 +3,7 @@
 // oscillator: every sound is a recording or a noise-excited string, so no pure tone (a whistle) can be produced.
 // Effects and ambience have their own levels, and either can be turned to nothing.
 import {RecordedScore} from './recorded-score.js';
-import {CLIPS,CUES} from './city-sounds.js';
+import {CLIPS,CUES,BEDS} from './city-sounds.js';
 const RAIN={rain:.55,storm:.85};
 const SCORES={
  title:{beat:.88,notes:[0,7,12,15,12,7,5,3],bass:[0,-5,-7,-2]},
@@ -16,7 +16,7 @@ export class Soundscape {
   this.ctx=null;this.enabled=false;this.timer=null;this.master=null;this.music=null;this.effects=null;this.ambience=null;this.generation=0;
   this.mix={master:.7,music:.48,effects:.55,ambience:.35};this.view='city';
   this.clips=new Map();this.lastCue=new Map();this.paused=true;this.weather='fair';this.district=[];this.nextStreet=0;this.nextThunder=0;this.rain=null;this.random=Math.random;
-  this.voices=new Set();this.buffers=new Map();this.beat=0;this.nextBeat=0;this.destroyed=false;this.score=null;
+  this.voices=new Set();this.beds=new Set();this.place=null;this.buffers=new Map();this.beat=0;this.nextBeat=0;this.destroyed=false;this.score=null;
  }
  setMix(values){
   if(!values||typeof values!=='object'||Array.isArray(values))throw new Error('Invalid audio mix');
@@ -28,6 +28,8 @@ export class Soundscape {
   this.master.gain.setTargetAtTime(this.mix.master*.65,now,.04);this.music.gain.setTargetAtTime(this.mix.music,now,.04);this.effects.gain.setTargetAtTime(this.mix.effects,now,.04);this.ambience.gain.setTargetAtTime(this.mix.ambience,now,.04);
   this.syncScore();
  }
+ /** The town governed, or null on the title screen: decides which country's music is in the rotation. */
+ setPlace(place){this.place=place||null;this.score?.setPlace(this.place);}
  syncScore(){return this.score?.setActive(this.enabled&&this.mix.music>0&&!globalThis.document?.hidden&&this.ctx?.state==='running'&&!this.destroyed);}
  /** The view on screen chooses the piece: title, city, hinterland or world. */
  setScene(view){
@@ -46,7 +48,7 @@ export class Soundscape {
   reverb.buffer=impulse;const wet=c.createGain();wet.gain.value=.16;this.music.connect(reverb);reverb.connect(wet);wet.connect(this.master);
   // The same stone room for the town's sounds, drier than for the score.
   const room=c.createGain();room.gain.value=.5;this.effects.connect(room);this.ambience.connect(room);room.connect(reverb);
-  this.score=new RecordedScore(c,this.music);this.score.select(this.view);this.visibilityHandler=()=>this.syncScore();globalThis.document?.addEventListener('visibilitychange',this.visibilityHandler);c.addEventListener('statechange',this.visibilityHandler);
+  this.score=new RecordedScore(c,this.music);this.score.select(this.view);this.score.setPlace(this.place);this.visibilityHandler=()=>this.syncScore();globalThis.document?.addEventListener('visibilitychange',this.visibilityHandler);c.addEventListener('statechange',this.visibilityHandler);
   this.applyMix();return true;
  }
  async setEnabled(value){
@@ -69,7 +71,7 @@ export class Soundscape {
   }
   const source=c.createBufferSource(),g=c.createGain(),panner=c.createStereoPanner(),start=c.currentTime+Math.max(0,delay);source.buffer=buffer;g.gain.setValueAtTime(0,start);g.gain.linearRampToValueAtTime(volume,start+.005);g.gain.exponentialRampToValueAtTime(.0001,start+2.9);
   panner.pan.value=Math.max(-1,Math.min(1,pan));source.connect(g);g.connect(panner);panner.connect(this.music);this.voices.add(source);
-  source.onended=()=>{source.disconnect();g.disconnect();panner.disconnect();this.voices.delete(source);};
+  source.onended=()=>{source.disconnect();g.disconnect();panner.disconnect();this.voices.delete(source);this.beds.delete(key);};
   source.start(start);source.stop(start+3);
  }
 
@@ -84,7 +86,8 @@ export class Soundscape {
   if(!this.ready()||this.mix[bus]<=0)return false;const generation=this.generation,buffer=await this.clip(key);
   if(!buffer||generation!==this.generation||!this.ready())return false;
   const c=this.ctx,source=c.createBufferSource(),g=c.createGain(),panner=c.createStereoPanner();source.buffer=buffer;g.gain.value=Math.max(0,Math.min(1,level));panner.pan.value=Math.max(-1,Math.min(1,pan));
-  source.connect(g);g.connect(panner);panner.connect(this[bus]);this.voices.add(source);source.onended=()=>{source.disconnect();g.disconnect();panner.disconnect();this.voices.delete(source);};source.start();return true;
+  if(BEDS.has(key)){if(this.beds.has(key))return false;this.beds.add(key);}
+  source.connect(g);g.connect(panner);panner.connect(this[bus]);this.voices.add(source);source.onended=()=>{source.disconnect();g.disconnect();panner.disconnect();this.voices.delete(source);this.beds.delete(key);};source.start();return true;
  }
  /** Something happened (see CUES). A cue that has just sounded is not repeated at once. */
  cue(name){
@@ -107,7 +110,7 @@ export class Soundscape {
  /** Now and then a sound of the street nearest the camera, and thunder in a storm. Silent while time stands still. */
  street(now){
   if(this.paused||this.view==='title'||this.mix.ambience<=0)return;
-  if(this.weather==='storm'&&now>=this.nextThunder){if(this.nextThunder)this.sample('thunder',{bus:'ambience',level:.5+this.random()*.4,pan:this.random()*1.2-.6});this.nextThunder=now+9+this.random()*16;}
+  if(this.weather==='storm'&&now>=this.nextThunder){if(this.nextThunder)this.sample(this.random()<.5?'thunder':'thunderclap',{bus:'ambience',level:.5+this.random()*.4,pan:this.random()*1.2-.6});this.nextThunder=now+9+this.random()*16;}
   if(now<this.nextStreet)return;this.nextStreet=now+3.5+this.random()*5.5;
   if(this.view!=='city'||!this.district.length)return;
   const total=this.district.reduce((sum,d)=>sum+d.near,0);let pick=this.random()*total,chosen=this.district[0];for(const d of this.district){pick-=d.near;if(pick<=0){chosen=d;break;}}

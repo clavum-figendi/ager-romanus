@@ -3,7 +3,7 @@
 import { ATLAS_CREDITS } from './atlas-data.js';
 import { escapeHTML as e } from './view.js';
 
-export const RELEASE = '1.56.0';
+export const RELEASE = '1.57.0';
 const MIT = ['MIT', 'https://opensource.org/license/mit'], BY_SA = ['CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/'],
   PUBLIC = ['Public domain', ''], WILDFIRE = 'https://www.wildfiregames.com/', OWN = 'Ager Romanus contributors';
 const item = (what, who, licence, note = '', url = '') => ({ what, who, licence, note, url });
@@ -16,11 +16,13 @@ export const CREDITS = Object.freeze([
   ]],
   ['Illustrations', [
     item('Painted scenes of towns, works and occasions; card pictures; family seals; the inscription stone; the title painting; trees and meadow', OWN, MIT, 'AI generated for this game, then cut, scaled and encoded for it.'),
+    item('Town views of Carteia, Narbo, Corinth, Carthage, Palma, Sinope and Lugdunum', 'Ager Romanus contributors, from the game’s 3D town, which is built with art by Wildfire Games and contributors, from 0 A.D.', BY_SA, 'Each is the town as the game builds it, photographed in the game’s own 3D view; the sky and the far country are painted in code, and the whole worked into brushwork. Shared under the licence of the art it shows.', WILDFIRE),
     item('Roman houses, farmstead, workshop and storehouse; Mediterranean ground textures', 'Wildfire Games and contributors, from 0 A.D.', BY_SA, 'Adapted: models converted and fitted to the game’s parcels, textures recompressed, previews rendered from them. The adapted art stays under CC BY-SA 3.0.', WILDFIRE),
   ]],
   ['Music and sound', [
-    item('“The Governor”, “Roman Ingenuity” and “Harvest Festival”; a harbour ambience and a forge', 'Wildfire Games, from 0 A.D.', BY_SA, '© 2009 Wildfire Games. The soundtrack’s main composer is Omri Lahav (play0ad.com/media/music). Re-encoded at a lower bitrate for the single-file game; the source archive keeps the original recordings.', WILDFIRE),
+    item('“The Governor”, “Roman Ingenuity”, “Harvest Festival”, “Juno Protect You”, “Helen Leaves Sparta”, “Celtica”, “The Hellespont” and “Peaks of Atlas”; harbour, market, farmyard, shore, river, birdsong, wind and thunder; a forge, a gate, a ship and a falling building', 'Wildfire Games, from 0 A.D.', BY_SA, '© 2009 Wildfire Games. The soundtrack’s main composer is Omri Lahav (play0ad.com/media/music). Re-encoded at a lower bitrate for the single-file game; the source archive keeps the original recordings.', WILDFIRE),
     item('“The Salt Road”, “Courts of Olive” and “Lamps on the Tiber”; the sounds of the town and the interface', OWN, MIT, 'AI generated for this game: written and synthesised in code.'),
+    item('“Song of Seikilos”', 'The melody cut on the Seikilos stele (Tralles, first or second century CE)', MIT, 'The oldest complete melody that survives, in the public domain. Its notes are played on a plucked string and a reed pipe synthesised in code for this game; the note lengths follow the long and short marks on the stone.'),
   ]],
   ['Maps and geographic data', ATLAS_CREDITS.map(c => item(c.what, c.label, [c.rights, c.licenseUrl], c.changes, c.url))],
   ['Ancient texts', [

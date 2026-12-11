@@ -13,6 +13,8 @@ const ORIGINS: [&str; 3] = ["colonist", "native", "freedman"];
 const PATRONS: [&str; 10] = ["Cornelius", "Fabius", "Claudius", "Aemilius", "Fulvius", "Sempronius", "Valerius", "Caecilius", "Licinius", "Domitius"];
 pub const LAND_LOT: f64 = 10.0;
 pub const LAND_PRICE: f64 = 150.0;
+pub const TIE_YEARS: f64 = 5.0;
+pub const TIE_PRICE: f64 = 180.0;
 const PRAENOMINA: [&str; 10] = ["Marcus", "Lucius", "Gaius", "Quintus", "Publius", "Titus", "Gnaeus", "Aulus", "Sextus", "Decimus"];
 const NOMINA: [&str; 12] = ["Vibius", "Pacuvius", "Herennius", "Cluvius", "Seius", "Lollius", "Mamilius", "Salvius", "Trebius", "Veturius", "Allius", "Numisius"];
 const GREEK: [&str; 8] = ["Philinus", "Eros", "Hilarus", "Antiochus", "Diodotus", "Pamphilus", "Hermes", "Philargyrus"];
@@ -29,7 +31,7 @@ fn of_actor(w: &V, actor: &V) -> V { let l = houses(w); if l.is_arr() { l.find(|
 fn actor_named(w: &V, id: &V) -> V { w.get("society").get("actors").find(|a| a.get("id").same(id)) }
 
 fn house(w: &V, id: f64, name: &str, trade: &str, origin: &str, born: f64) -> V {
-    obj! {"id" => id, "actor" => "", "name" => name, "born" => born, "heir" => -1.0, "land" => 60.0 + roll_n(w, "house-land", id, 60.0), "clients" => 4.0 + roll_n(w, "house-clients", id, 8.0),
+    obj! {"id" => id, "actor" => "", "backs" => -1.0, "bound" => 0.0, "name" => name, "born" => born, "heir" => -1.0, "land" => 60.0 + roll_n(w, "house-land", id, 60.0), "clients" => 4.0 + roll_n(w, "house-clients", id, 8.0),
         "priest" => "", "patron" => PATRONS[roll_n(w, "house-patron", id, PATRONS.len() as f64) as usize], "trade" => trade, "origin" => origin, "risen" => w.f("day")}
 }
 /// The houses as the campaign opens: the campaign's six (towns.js) and yours.
@@ -46,17 +48,46 @@ pub fn create_town_houses(w: &V) -> V {
     for h in &list { if h.get("actor").truthy() { actor_named(w, &h.get("actor")).set("name", h.get("name")); } }
     let n = list.len() as f64; let player = s.get("player");
     let mut all = list;
-    all.push(obj! {"id" => n, "actor" => player.clone(), "name" => actor_named(w, &player).get("name"), "born" => 0.0, "heir" => -1.0, "land" => 240.0, "clients" => 24.0, "priest" => "",
+    all.push(obj! {"id" => n, "actor" => player.clone(), "backs" => -1.0, "bound" => 0.0, "name" => actor_named(w, &player).get("name"), "born" => 0.0, "heir" => -1.0, "land" => 240.0, "clients" => 24.0, "priest" => "",
         "patron" => PATRONS[roll_n(w, "house-patron", n, PATRONS.len() as f64) as usize], "trade" => "grain", "origin" => "colonist", "risen" => 0.0});
-    V::arr(all)
+    let all = V::arr(all); follow(w, &all);
+    all
 }
+/// How near two houses stand to one another.
+fn nearness(a: &V, b: &V) -> f64 {
+    let same = |k: &str| a.get(k).same(&b.get(k));
+    (if same("patron") { 4.0 } else { 0.0 }) + (if same("trade") { 2.0 } else { 0.0 }) + (if same("origin") { 1.0 } else { 0.0 }) + (if !a.sv("priest").is_empty() && !b.sv("priest").is_empty() { 1.0 } else { 0.0 })
+}
+/// Each house that does not stand chooses whom it follows; one bound by a loan keeps to your house until the term is out. Returns those that changed.
+fn follow(w: &V, list: &V) -> Vec<(V, V)> {
+    let items = list.items(); let standing: Vec<&V> = items.iter().filter(|h| !h.sv("actor").is_empty()).collect(); let day = w.f("day"); let mut moved = Vec::new();
+    for h in &items {
+        if !h.sv("actor").is_empty() { h.set("backs", -1.0); h.set("bound", 0.0); continue; }
+        if day < h.f("bound") { continue; }
+        let mut chosen = standing[0]; let mut best = -1.0;
+        for c in &standing { let score = nearness(h, c) * 8.0 + floor(c.f("clients") / 20.0) + floor(c.f("land") / 200.0); if score > best { best = score; chosen = c; } }
+        if h.f("backs") != chosen.f("id") { h.set("backs", chosen.f("id")); h.set("bound", 0.0); moved.push((h.clone(), chosen.clone())); }
+    }
+    moved
+}
+/// Votes a house's followers bring it.
+fn follower_votes(w: &V, h: &V) -> f64 { let id = h.f("id"); houses(w).items().iter().filter(|f| f.f("backs") == id).map(|f| floor(f.f("clients") / 3.0) + floor(f.f("land") / 80.0)).sum() }
+fn council_house(w: &V, id: &str) -> V { houses(w).find(|x| num_to_string(x.f("id")) == id && x.sv("actor").is_empty()) }
+pub fn tie_issue(w: &V, id: &str, coins: f64) -> Option<String> {
+    let h = council_house(w, id); let you = of_actor(w, &w.get("society").get("player"));
+    if !h.truthy() { return Some("Choose a house of the council that does not itself stand for office.".into()); }
+    if h.f("backs") == you.f("id") && w.f("day") < h.f("bound") { return Some(format!("The house of {} is already bound to yours.", word(&h.sv("name"), 1))); }
+    if coins < TIE_PRICE { Some(format!("The loan is {} coins from the family purse.", num_to_string(TIE_PRICE))) } else { None }
+}
+/// A loan binds a council house to yours.
+pub fn tie_house(w: &V, id: &str) -> V { let h = council_house(w, id); h.set("backs", of_actor(w, &w.get("society").get("player")).f("id")); h.set("bound", w.f("day") + TIE_YEARS * YEAR); h }
 /// Votes a house brings its man at the poll: its clients, its land, a priesthood, and a patron who is consul this year.
 pub fn house_votes(w: &V, actor: &V) -> f64 {
     let h = of_actor(w, actor); if !h.truthy() { return 0.0; }
     let year = w.f("startYearBCE") - floor(w.f("day") / YEAR);
     let consuls = if w.is("historyMode", "counterfactual") { V::Undef } else { crate::data::get("FASTI").get(&num_to_string(year)) };
     let patron = h.sv("patron").to_string(); let consul = consuls.is_arr() && consuls.items().iter().any(|c| c.as_str().split(' ').any(|p| p == patron));
-    floor(h.f("clients") / 2.0) + floor(h.f("land") / 40.0) + if h.sv("priest").is_empty() { 0.0 } else { 6.0 } + if consul { 8.0 } else { 0.0 }
+    floor(h.f("clients") / 2.0) + floor(h.f("land") / 40.0) + if h.sv("priest").is_empty() { 0.0 } else { 6.0 } + if consul { 8.0 } else { 0.0 } + follower_votes(w, &h)
 }
 /// A rival's monthly work for the vote: land bought from smallholders, or new clients fed.
 pub fn rival_gains(w: &V, actor: &V, lean: &str) {
@@ -127,11 +158,17 @@ pub fn town_houses_year(w: &V) {
         if alive && !h.sv("actor").is_empty() { actor_named(w, &h.get("actor")).set("name", h.get("name")); }
         if !priest.is_empty() { coopt(w, &priest); }
     }
+    for (h, chosen) in follow(w, &list) {
+        let mine = chosen.get("id").same(&you.get("id"));
+        report_s(w, "politics", &format!("{} follows {}", h.sv("name"), if mine { "your house".to_string() } else { chosen.sv("name").to_string() }),
+            &format!("The house of {} will bring its clients to the poll for {}.", word(&h.sv("name"), 1), if mine { "your man".to_string() } else { format!("the house of {}", word(&chosen.sv("name"), 1)) }), if mine { "significant" } else { "info" });
+    }
 }
 pub fn validate_town_houses(w: &V) -> R<()> {
     let list = houses(w); let s = w.get("society"); let day = w.f("day"); let expected = houses_for(w).len() + 1;
     let is_actor = |id: &V| s.get("actors").some(|a| a.get("id").same(id));
-    require_state(list.is_arr() && list.len() == expected && list.items().iter().all(|h| crate::settlement::sorted_keys(h) == "actor,born,clients,heir,id,land,name,origin,patron,priest,risen,trade"
+    require_state(list.is_arr() && list.len() == expected && list.items().iter().all(|h| crate::settlement::sorted_keys(h) == "actor,backs,born,bound,clients,heir,id,land,name,origin,patron,priest,risen,trade"
+        && h.get("bound").is_safe_int() && h.f("bound") >= 0.0 && (if h.sv("actor").is_empty() { list.some(|x| !x.sv("actor").is_empty() && x.f("id") == h.f("backs")) } else { h.f("backs") == -1.0 && h.f("bound") == 0.0 })
         && h.get("id").int_in(0.0, 1e9) && h.get("name").is_str() && h.sv("name").chars().count() <= 60 && h.get("born").is_safe_int() && h.f("born") <= day && h.get("heir").is_safe_int() && h.f("heir") <= day
         && h.get("land").int_in(0.0, 4000.0) && h.get("clients").int_in(0.0, 400.0) && PRIESTHOODS.contains(&&*h.sv("priest")) && PATRONS.contains(&&*h.sv("patron"))
         && TRADES.contains(&&*h.sv("trade")) && ORIGINS.contains(&&*h.sv("origin")) && h.get("risen").int_in(0.0, day) && h.get("actor").is_str() && (h.sv("actor").is_empty() || is_actor(&h.get("actor")))), "town houses")?;

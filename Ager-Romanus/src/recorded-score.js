@@ -1,12 +1,14 @@
 // Stream the separately licensed score; do not decode multi-minute tracks into PCM buffers.
-import {SOUNDS,MUSIC} from './city-sounds.js';
+import {SOUNDS,MUSIC,musicFor} from './city-sounds.js';
 export class RecordedScore {
  constructor(ctx,bus,{Audio=globalThis.Audio,random=Math.random}={}){
-  this.random=random;this.bag=[];
+  this.random=random;this.bag=[];this.place=null;
   this.ctx=ctx;this.bus=bus;this.Audio=Audio;this.media=null;this.source=null;this.level=null;this.active=false;this.playing=false;this.disposed=false;this.generation=0;this.timer=null;this.key=MUSIC[Math.floor(random()*MUSIC.length)];this.loadedKey=null;this.view='city';this.status='idle';
  }
  // A piece plays to its end across views; changing view no longer cuts it off.
  select(view){this.view=view;}
+ /** The town being governed (null on the title screen): its country's pieces join the rotation, other countries' leave it. The piece playing is left to finish. */
+ setPlace(place){place=place||null;if(place===this.place)return;this.place=place;this.bag=[];}
  /** Plays a chosen piece now (the soundtrack menu). */
  choose(key){if(this.disposed||SOUNDS[key]?.bus!=='music')return;clearTimeout(this.timer);this.key=key;this.bag=this.bag.filter(k=>k!==key);if(this.active)this.play();}
  setActive(value){
@@ -19,7 +21,7 @@ export class RecordedScore {
  play(){this.pending=this.start();return this.pending;}
  nextTrack(){
   if(!this.bag.length){
-   this.bag=[...MUSIC];
+   this.bag=[...musicFor(this.place)];
    for(let i=this.bag.length-1;i>0;i--){const j=Math.floor(this.random()*(i+1));[this.bag[i],this.bag[j]]=[this.bag[j],this.bag[i]];}
    if(this.bag.at(-1)===this.key&&this.bag.length>1)[this.bag[0],this.bag[this.bag.length-1]]=[this.bag.at(-1),this.bag[0]];
   }

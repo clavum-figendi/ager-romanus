@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Soundscape} from '../src/audio.js';
-import {SOUNDS,MUSIC,CLIPS,CUES,eventCue,districtClip} from '../src/city-sounds.js';
+import {SOUNDS,MUSIC,MUSIC_PLACES,BEDS,CLIPS,CUES,eventCue,districtClip,countryClip,musicFor} from '../src/city-sounds.js';
+import {RecordedScore} from '../src/recorded-score.js';
 
 test('the mix is four bounded levels, set without starting audio',()=>{
  const sound=new Soundscape();
@@ -22,11 +23,26 @@ test('the view on screen chooses the piece and unknown views are ignored',()=>{
  assert.equal(sound.ctx,null);
 });
 
-test('six pieces of music, and every cue names a clip that is shipped',()=>{
- assert.equal(MUSIC.length,6);
+test('twelve pieces of music, and every cue names a clip that is shipped',()=>{
+ assert.equal(MUSIC.length,12);
  assert.ok(Object.values(SOUNDS).every(s=>s.bus==='music'&&typeof s.title==='string'));
  for(const [name,[clip,level,rest]] of Object.entries(CUES)){assert.ok(Object.hasOwn(CLIPS,clip),name);assert.match(CLIPS[clip](),/^data:audio\/ogg;base64,T2dnUw/,clip);assert.ok(level>0&&level<=1&&rest>0,name);}
  assert.ok(MUSIC.every(key=>!Object.hasOwn(CLIPS,key)),'the score is streamed, never decoded as a clip');
+});
+
+test('a country’s music is heard in its own towns and on the title screen, and nowhere else',()=>{
+ for(const [key,places] of Object.entries(MUSIC_PLACES)){assert.ok(MUSIC.includes(key),key);assert.ok(places.length>0,key);}
+ assert.deepEqual(musicFor(null),MUSIC);
+ assert.ok(musicFor('lugdunum').includes('celtica'));assert.ok(!musicFor('ostia').includes('celtica'));assert.ok(!musicFor('lugdunum').includes('helen'));
+ assert.ok(musicFor('corinth').includes('seikilos'));assert.ok(musicFor('carthage').includes('atlas'));assert.ok(musicFor('ostia').includes('juno'));
+ for(const place of ['ostia','cosa','lugdunum','sinope','carthage'])assert.ok(musicFor(place).length>=6,place);
+ const score=new RecordedScore(null,null,{Audio:null,random:()=>.5});score.setPlace('ostia');const heard=new Set();for(let i=0;i<40;i++)heard.add(score.nextTrack());
+ assert.deepEqual([...heard].sort(),[...musicFor('ostia')].sort());
+});
+
+test('open country has its own beds of sound, one of each at a time',()=>{
+ assert.equal(countryClip('water',true),'waves');assert.equal(countryClip('water',false),'river');assert.equal(countryClip('forest',true),'leaves');assert.equal(countryClip('field',false),'birds');assert.equal(countryClip('grass',false),null);assert.equal(countryClip('hill',true),null);
+ for(const key of BEDS)assert.ok(Object.hasOwn(CLIPS,key),key);
 });
 
 test('a chronicle entry is heard for what it is',()=>{
@@ -40,6 +56,7 @@ test('a chronicle entry is heard for what it is',()=>{
  assert.equal(cue('Harvest gathered',{category:'agriculture'}),'harvest');
  assert.equal(cue('Street fountain completed',{category:'construction',severity:'info'}),'finished');
  assert.equal(cue('A foreign ship in port'),'coins');
+ assert.equal(cue('The old granary collapses'),'ruin');assert.equal(cue('The fleet sails for Africa'),'sail');assert.equal(cue('The gates are shut'),'gate');
  assert.equal(cue('Boundary stones moved'),'news');assert.equal(cue('A daughter is born to the house',{severity:'info'}),null);
  assert.equal(eventCue(null),null);
  for(const title of ['Brigands in the hills','Office transferred','Harvest gathered','x'])assert.ok(cue(title)===null||Object.hasOwn(CUES,cue(title)));
@@ -47,7 +64,7 @@ test('a chronicle entry is heard for what it is',()=>{
 
 test('works near the camera give the street its sounds; most give none',()=>{
  assert.equal(districtClip('market','market'),'market');assert.equal(districtClip('street-fountain','well'),'fountain');assert.equal(districtClip('landing','landing'),'port');
- assert.equal(districtClip('smithy','smithy'),'forge');assert.equal(districtClip('housing','housing'),'hearth');assert.equal(districtClip('road','road'),null);assert.equal(districtClip('wall','wall'),null);assert.equal(districtClip(undefined,undefined),null);
+ assert.equal(districtClip('smithy','smithy'),'forge');assert.equal(districtClip('emporium','emporium'),'trade');assert.equal(districtClip('farm','farm'),'farmyard');assert.equal(districtClip('shipyard','shipyard'),'ship');assert.equal(districtClip('housing','housing'),'hearth');assert.equal(districtClip('road','road'),null);assert.equal(districtClip('wall','wall'),null);assert.equal(districtClip(undefined,undefined),null);
  for(const type of ['market','well','landing','smithy','pottery','granary','pasture','forester','housing'])assert.ok(Object.hasOwn(CLIPS,districtClip(type,type)),type);
 });
 

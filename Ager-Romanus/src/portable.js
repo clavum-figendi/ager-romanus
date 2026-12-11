@@ -1,4 +1,4 @@
-import {command,validateWorld,getBuildings,getContent} from './sim.js';
+import {command,validateWorld,upgradeWorld,getBuildings,getContent} from './sim.js';
 import {canonicalHash} from './kernel.js';
 import {DEFAULT_CONTENT,deepFreeze} from './content.js';
 const MAX_BYTES=16000000;
@@ -55,5 +55,5 @@ export function loadWorldPackage(text){
  const p=bounded(text),d=checked(p,'rworld');record(d,'title seed options description state');record(d.options,'historyMode climate scenario','rules evidenceProfile contractRevision populationRevision governanceRevision economyRevision');
  if(typeof d.title!=='string'||d.title.length>80||typeof d.description!=='string'||d.description.length>500||!Number.isSafeInteger(d.seed))throw new Error('Invalid world metadata');
  const w=d.state;if(!w||w.origin||w.journal?.length||w.seed!==d.seed||canonicalHash(w.options)!==canonicalHash(d.options)||w.contentHash!==p.contentHash)throw new Error('Invalid authored world metadata');
- validateWorld(w);w.origin={state:structuredClone(w)};deepFreeze(w.content);return w;
+ upgradeWorld(w);validateWorld(w);w.origin={state:structuredClone(w)};deepFreeze(w.content);return w;
 }

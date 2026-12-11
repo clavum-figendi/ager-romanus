@@ -16,7 +16,7 @@
 // themselves off as colonists (32.2). In a Latin colony a man who had held the magistracy became a Roman citizen
 // (Asconius, In Pisonem 3C); the right is usually dated after the revolt of Fregellae in 125, and is given here from 124.
 
-import { townHousesYear, rivalGains, buyLand, buyLandIssue, LAND_LOT, LAND_PRICE } from './town-houses.js';
+import { townHousesYear, rivalGains, buyLand, buyLandIssue, tieHouse, tieIssue, LAND_LOT, LAND_PRICE, TIE_YEARS, TIE_PRICE } from './town-houses.js';
 import { roll } from './kernel.js';
 import { townOf } from './towns.js';
 import { civil, intercalationDay, NUNDINAE } from './civil-calendar.js';
@@ -28,7 +28,7 @@ import { bump } from './settlement-story.js';
 
 const YEAR = 360;
 export const MAJORITY = 17, OFFICE_AGE = 30, SERVED_AGE = 20, SERVICE_YEARS = 3, SERVICE_COST = 150, DOWRY = 600, BRIDE_AGE = 14, ADOPTION = 300, ALLIANCE_YEARS = 5, PER_MAGISTRATUM = 124;
-export const HOUSE_ACTS = Object.freeze(['stand', 'serve', 'wed', 'adopt', 'buy']);
+export const HOUSE_ACTS = Object.freeze(['stand', 'serve', 'wed', 'adopt', 'buy', 'bind']);
 export const TIES = Object.freeze(['head', 'wife', 'widow', 'brother', 'son', 'daughter']);
 const PRAENOMINA = Object.freeze(['Marcus', 'Lucius', 'Gaius', 'Quintus', 'Publius', 'Titus', 'Gnaeus', 'Aulus', 'Sextus', 'Decimus']);
 const BRIDES = Object.freeze(['Caecilia', 'Papiria', 'Hostilia', 'Vibia']);
@@ -141,6 +141,7 @@ export function houseIssue(w, c) {
       return m.sex === 'f' && coins < DOWRY ? fail('FUNDS', `Her dowry is ${DOWRY} coins from the family purse.`) : null;
     }
     case 'buy': { const why = buyLandIssue(w, coins); return why ? fail('FUNDS', why) : null; }
+    case 'bind': { const why = tieIssue(w, c.house, coins); return why ? fail(why.startsWith('The loan') ? 'FUNDS' : 'HOUSE', why) : null; }
     case 'adopt': return men(w, h).length > 1 ? fail('HEIRS', 'The house already has two grown men.') : coins < ADOPTION ? fail('FUNDS', `Adopting a grown kinsman costs ${ADOPTION} coins from the family purse.`) : null;
     default: return fail('MALFORMED', 'Unknown act.');
   }
@@ -159,6 +160,7 @@ export function executeHouse(w, c, ctx) {
       report('politics', `A marriage with the house of ${rival.name}`, `${m.name} ${m.sex === 'f' ? `is given with a dowry of ${DOWRY} coins` : `takes a bride, who brings ${DOWRY / 2} coins`}. For ${ALLIANCE_YEARS} years ${rival.name} will not stand against your house.`, 'significant'); break;
     }
     case 'buy': { pay(w, LAND_PRICE); const mine = buyLand(w); report('politics', `Your house buys ${LAND_LOT} iugera`, `It now holds ${mine.land} iugera. Land brings clients and the votes of the landed.`); break; }
+    case 'bind': { pay(w, TIE_PRICE); const bound = tieHouse(w, c.house); report('politics', `${bound.name} is bound to your house`, `A loan of ${TIE_PRICE} coins from your purse, and a place at your table. For ${TIE_YEARS} years his clients and tenants vote for your man.`, 'significant'); break; }
     case 'adopt': {
       pay(w, ADOPTION); const son = join(w, h, 'son', 'm', 24, true);
       report('politics', `${son.name} adopted`, 'A grown kinsman who has served takes the family’s name and its gods. He may stand for office.', 'significant'); break;

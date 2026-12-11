@@ -13,6 +13,21 @@ ITEMS = [
     ('harvest', 'music/Harvest_Festival.ogg', 'Harvest Festival', 'music'),
     ('port', 'ambient/building/amb_port_21.ogg', 'Port ambience', 'ambience'),
     ('forge', 'interface/select/building/sel_forge.ogg', 'Forge selection', 'effects'),
+    ('juno', 'music/Juno_Protect_You.ogg', 'Juno Protect You', 'music'),
+    ('helen', 'music/Helen_Leaves_Sparta.ogg', 'Helen Leaves Sparta', 'music'),
+    ('celtica', 'music/Celtica.ogg', 'Celtica', 'music'),
+    ('hellespont', 'music/The_Hellespont.ogg', 'The Hellespont', 'music'),
+    ('atlas', 'music/Peaks_of_Atlas.ogg', 'Peaks of Atlas', 'music'),
+    ('waves', 'ambient/water/wave_21.ogg', 'Waves on a beach', 'ambience'),
+    ('river', 'ambient/water/river_slow_21.ogg', 'Slow river', 'ambience'),
+    ('farmyard', 'ambient/building/amb_farm_10.ogg', 'Farmyard ambience', 'ambience'),
+    ('trade', 'ambient/building/amb_trade_10.ogg', 'Trading ambience', 'ambience'),
+    ('birds', 'ambient/dayscape/day_temperate_11.ogg', 'Daytime birdsong', 'ambience'),
+    ('leaves', 'ambient/weather/windleaves_10.ogg', 'Wind in leaves', 'ambience'),
+    ('thunderclap', 'ambient/weather/thunder_10.ogg', 'Thunder', 'ambience'),
+    ('collapse', 'attack/destruction/building_collapse_large_01.ogg', 'Building collapse', 'effects'),
+    ('gate', 'actor/gate/stonegate_open_21.ogg', 'Stone gate', 'effects'),
+    ('ship', 'actor/ship/ship_move.ogg', 'Ship under way', 'effects'),
 ]
 
 def main():

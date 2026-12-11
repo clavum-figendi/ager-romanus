@@ -107,7 +107,7 @@ export function tour(w,m){
   if(w.settlement.realm.peoples.length)out.push({type:'errand',command:{type:'realm.people',people:r('erp')%w.settlement.realm.peoples.length,act:['gifts','parley','trade','peace'][r('epa')%4]}});
   // The house, the festal year and the register; and the dealings open only with villages of the territory.
   const house=w.settlement.realm.house,kin=house.members[r('hkm')%house.members.length].id;
-  out.push({type:'realm.sacra',plan:['lean','customary','lavish'][r('sac')%3]},{type:'realm.house',act:'stand',member:r('hst')%3?kin:-1,house:''},{type:'realm.house',act:['serve','wed','adopt'][r('hac')%3],member:kin,house:['fabia','junius','terentia',''][r('hho')%4]},{type:'realm.enrol',count:5*(1+r('enr')%4)});
+  out.push({type:'realm.sacra',plan:['lean','customary','lavish'][r('sac')%3]},{type:'realm.house',act:'stand',member:r('hst')%3?kin:-1,house:''},{type:'realm.house',act:['serve','wed','adopt'][r('hac')%3],member:kin,house:['fabia','junius','terentia',''][r('hho')%4]},{type:'realm.house',act:r('hbi')%3?'bind':'buy',member:-1,house:String(r('hbh')%8)},{type:'realm.enrol',count:5*(1+r('enr')%4)});
   if(w.settlement.realm.peoples.length)out.push({type:'errand',command:{type:'realm.people',people:r('hmp')%w.settlement.realm.peoples.length,act:['dues-light','dues-heavy','hear','works','settle','hospitium'][r('hma')%6]}});
  }
  if(w.economy){

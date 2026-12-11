@@ -133,3 +133,34 @@ test('a merchant offer is bought by road with conserved goods', () => {
   sim.advance(w, 30);
   assert.equal(sim.validateWorld(w), true);
 });
+
+const full = (id, seed = 5) => sim.createWorld(seed, { scenario: id, content, ...RULES, populationRevision: 'legal-populations-v1', governanceRevision: 'republican-governance-v1', settlementRevision: 'settlement-v6' });
+test('a patron dies and his house keeps the town: the heir is named, known heirs where history records them', async () => {
+  const { PATRON_LINES, patronIndex, nameOf } = await import('../src/settlement-story.js');
+  for (const [id, line] of Object.entries(PATRON_LINES)) {
+    assert.ok(line.length >= 1 && line.every(([, name]) => typeof name === 'string' && name.length > 3), id);
+    for (let i = 1; i < line.length; i++) { assert.ok(line[i][0] < line[i - 1][0], `${id}: years descend`); assert.notEqual(line[i][1], line[i - 1][1], id); assert.ok(line[i][2].length > 20, id); }
+  }
+  const at = (id, year) => { const line = PATRON_LINES[id]; return line[patronIndex({ options: { scenario: id }, startYearBCE: year, day: 0 })][1]; };
+  assert.equal(at('tarraco-218', 218), 'Gnaeus Cornelius Scipio'); assert.equal(at('tarraco-218', 211), 'Gnaeus Cornelius Scipio'); assert.equal(at('tarraco-218', 210), 'Publius Cornelius Scipio'); assert.notEqual(at('tarraco-218', 182), 'Publius Cornelius Scipio');
+  assert.equal(at('corinth-44', 44), 'Gaius Julius Caesar'); assert.equal(at('corinth-44', 43), 'Gaius Julius Caesar Octavianus'); assert.equal(at('corinth-44', 20), 'Imperator Caesar Augustus'); assert.equal(PATRON_LINES['corinth-44'].length, 3);
+  assert.equal(at('carthage-122', 122), 'Gaius Rubrius'); assert.equal(at('carthage-122', 44), 'Gaius Julius Caesar');
+  assert.equal(at('narbo-118', 45), 'Tiberius Claudius Nero'); assert.equal(at('puteoli-194', 187).split(' ').slice(1).join(' '), 'Minucius Thermus');
+  assert.notEqual(at('cosa-218', 218), 'Gaius Claudius Canina', 'the consul of 273 is not alive in 218'); assert.match(at('cosa-218', 218), / Claudius Canina$/);
+  assert.equal(PATRON_LINES['sicily-agyrium'].length, 1, 'a house without a praenomen does not die');
+  // In play: the heir is announced once, takes the old man's place among the town's friends at Rome, and starts cooler.
+  const w = full('tarraco-218'), story = w.settlement.story, patron = story.people.find(p => p.role === 'patron');
+  assert.equal(nameOf(w, 'patron'), 'Gnaeus Cornelius Scipio'); assert.equal(w.settlement.realm.rome.friends[0].name, 'Gnaeus Cornelius Scipio');
+  patron.favour = 90; sim.advance(w, 360 * 8 + 31);
+  assert.equal(nameOf(w, 'patron'), 'Publius Cornelius Scipio'); assert.ok(patron.favour < 90);
+  assert.equal(w.settlement.realm.rome.friends.some(f => f.name === 'Gnaeus Cornelius Scipio'), false); assert.equal(w.settlement.realm.rome.friends.filter(f => f.name === 'Publius Cornelius Scipio').length, 1);
+  assert.equal(w.events.filter(e => e.title === 'Publius Cornelius Scipio is the town’s patron').length, 1);
+  assert.equal(w.events.some(e => e.day > 360 * 8 + 30 && /^Gnaeus Cornelius Scipio (grows impatient|is cold|is pleased)/.test(e.title)), false);
+  assert.equal(sim.validateWorld(w), true);
+});
+test('a drought is a bad year for the country, not its climate: dry lands have more of them, never one every year', () => {
+  const tally = id => { const w = full(id, 11), seen = {}; for (let y = 0; y < 60; y++) { sim.advance(w, 360); seen[w.weather] = (seen[w.weather] ?? 0) + 1; assert.ok(w.weather !== 'dry' || w.harvestForecast <= 100 - 10 - 12 + ({ dry: -38, wet: 12 }[w.options.climate] ?? 0) + 4, id); } return seen; };
+  const dry = tally('carthage-122'), wet = tally('placentia-218');
+  assert.ok((dry.dry ?? 0) >= 2 && dry.dry <= 24, JSON.stringify(dry)); assert.ok(dry.fair >= 24, JSON.stringify(dry));
+  assert.ok((wet.dry ?? 0) <= (dry.dry ?? 0), JSON.stringify(wet)); assert.ok((wet.rain ?? 0) >= (dry.rain ?? 0), JSON.stringify(wet));
+});

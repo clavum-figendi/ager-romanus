@@ -12,7 +12,7 @@ import { getBuildings } from './content.js';
 import { changePublic, consumeCommodity, produceCommodity, publicStock } from './logistics.js';
 import { TOWNS, townOf, eraOf } from './towns.js';
 import { sailingDays } from './sea-lanes.js';
-import { PATRONS, bump, working } from './settlement-story.js';
+import { nameOf, bump, working } from './settlement-story.js';
 import { splitTenantFamily, termOf } from './society.js';
 import { createTownHouses, validateTownHouses, housesOf } from './town-houses.js';
 import { validateInscriptions } from './inscriptions.js';
@@ -122,7 +122,7 @@ const DAMAGE = 40;
 
 // ── State ─────────────────────────────────────────────────────────────────
 export function initializeRealm(w) {
-  const town = townOf(w.options.scenario), patron = PATRONS[w.options.scenario] ?? 'Publius Aelius', friends = [{ name: patron, favour: 40 }];
+  const town = townOf(w.options.scenario), patron = nameOf(w, 'patron'), friends = [{ name: patron, favour: 40 }];
   for (let i = 0, k = roll(w, 'realm-friend', 0, ROMANS.length); friends.length < 3; i++) { const name = ROMANS[(k + i * 3) % ROMANS.length]; if (!friends.some(f => f.name === name)) friends.push({ name, favour: friends.length === 1 ? 20 : 10 }); }
   w.settlement.realm = {
     fleet: { fishing: landing(w) ? 2 : 0, barge: 0, merchant: 0, warship: 0 },
