@@ -1,4 +1,5 @@
 import {townOf} from './towns.js';
+import {localCulture} from './place-look.js';
 import {travellers} from './travellers.js';
 import {ruralAsset} from './hinterland-art.js';
 import {hinterlandModel,localFreight} from './hinterland-model.js';
@@ -13,6 +14,33 @@ import {townMask,townWalls,wallPieces} from './town-circuit.js';
 const ORCHARD=/olive|fruit|vine|grape/;
 
 const DWELLINGS=['cottage','estate','estate','villa'],wealth=e=>Number(String(e.owner).replace(/\D/g,''))%4||0;
+const VILLAGE_MATERIALS={
+ hellenic:['#ecd9b0','#b65f45','#826552'],
+ punic:['#e1bd87','#e8cca0','#9d774d'],
+ iberian:['#c5a278','#a88a65','#735d4b'],
+ italic:['#c7ad7d','#aa9170','#765f49'],
+};
+/** Small rural buildings, with local roof forms and materials. */
+function villageDwelling(ctx,x,y,scale,culture){
+ ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+ const draw=(points,fill,stroke)=>{ctx.beginPath();for(const [i,[px,py]] of points.entries())i?ctx.lineTo(px,py):ctx.moveTo(px,py);ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=stroke;ctx.lineWidth=1.4;ctx.stroke();};
+ ctx.fillStyle='#303a2445';ctx.beginPath();ctx.ellipse(7,7,31,11,0,0,Math.PI*2);ctx.fill();
+ if(culture==='gallic'){
+  ctx.fillStyle='#bb9a6f';ctx.beginPath();ctx.ellipse(0,-5,20,15,0,0,Math.PI*2);ctx.fill();
+  draw([[-23,-10],[0,-40],[23,-10],[11,-5],[-11,-5]],'#9a7c4d','#6d5738');
+  ctx.strokeStyle='#ba9a60';for(const dx of [-17,-9,0,9,17]){ctx.beginPath();ctx.moveTo(0,-36);ctx.lineTo(dx,-10);ctx.stroke();}
+ }else{
+  const [wall,roof,edge]=VILLAGE_MATERIALS[culture]??VILLAGE_MATERIALS.italic;
+  draw([[-20,-15],[18,-15],[18,9],[-20,9]],wall,edge);
+  draw([[18,-15],[29,-24],[29,0],[18,9]],edge,edge);
+  const flat=culture==='punic'||culture==='iberian';
+  draw(flat?[[-22,-16],[-10,-26],[31,-26],[20,-16]]:[[-23,-14],[-7,-30],[31,-24],[20,-14]],roof,edge);
+  if(culture==='punic')draw([[-22,-16],[-22,-22],[20,-22],[31,-31],[31,-26],[20,-16]],wall,edge);
+  if(culture==='iberian')for(let i=-13;i<17;i+=8){ctx.fillStyle=edge;ctx.fillRect(i,-15,2,5);}
+ }
+ ctx.fillStyle='#614c38';ctx.fillRect(-6,-7,9,16);
+ ctx.restore();
+}
 const inside=(x,y,p)=>{let hit=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])hit=!hit;}return hit;};
 export class HinterlandView{
  constructor(canvas,{onSelect=()=>{},onCommand=()=>{}}={}){
@@ -141,7 +169,7 @@ export class HinterlandView{
   * brigands closing in from the side they come by, a Roman column in a year of war, and the villages of the peoples who
   * live under the town's hand. Each is placed along the bearing of the neighbour it travels by, as far out as its days say.
   */
- drawTraffic(c,town,house){
+ drawTraffic(c,town){
   const w=this.world,geo=this.model.geo,reach=geo?geo.cell*4.6:430,bearing=i=>geo?.bearings?.[i]??i*Math.PI/2+Math.PI/4,at=(a,k)=>[town.x+Math.cos(a)*reach*k,town.y+Math.sin(a)*reach*k];
   const tag=(x,y,text,fill='#f3e7c6',ink='#3c2d1c')=>{c.font='600 13px Palatino, "Book Antiqua", Georgia, serif';c.textAlign='center';const tw=c.measureText(text).width+16;[x,y]=this.spot(c,text,[0,28,-34,56].map(dy=>[x,y+21+dy]));y-=21;c.fillStyle=fill;c.strokeStyle='#6b5a3a';c.lineWidth=1.2;c.beginPath();c.roundRect(x-tw/2,y+10,tw,22,11);c.fill();c.stroke();c.fillStyle=ink;c.fillText(text,x,y+26);};
   const rider=(x,y,cloak)=>{c.fillStyle='#2f2a1c44';c.beginPath();c.ellipse(x+5,y+3,17,5,0,0,7);c.fill();c.fillStyle='#8f7355';c.beginPath();c.ellipse(x,y-9,14,7,0,0,7);c.fill();c.beginPath();c.ellipse(x+15,y-15,6,5,-.5,0,7);c.fill();c.fillRect(x+13,y-23,2,5);c.fillRect(x+17,y-23,2,5);for(const u of [-9,-4,6,10])c.fillRect(x+u,y-5,2.4,9);c.fillStyle=cloak;c.fillRect(x-4,y-25,8,14);c.fillStyle='#b9946b';c.beginPath();c.arc(x,y-29,4.2,0,7);c.fill();c.fillStyle='#4a3a2a';c.beginPath();c.arc(x,y-30.5,4.2,Math.PI,0);c.fill();};
@@ -151,12 +179,17 @@ export class HinterlandView{
   const realm=w.settlement?.realm,peoples=townOf(w.options.scenario)?.peoples??[];
   this.villages=[];
   for(const [i,p] of peoples.entries()){
-   if(!p.subject||!realm?.peoples[i])continue;
-   const [x,y]=[.22,-.22,.5,-.5,.8,-.8].map(turn=>at(bearing(p.from)+turn,.72)).find(([px,py])=>{if(!geo)return true;const [lon,lat]=geo.unproject(px,py);return geo.onLand(lon,lat)&&!marshAt(lon,lat);})??at(bearing(p.from)+.22,.72),stance=realm.peoples[i].stance,angry=stance==='hostile';
-   for(const [dx,dy,k] of [[-26,4,.5],[4,-10,.6],[30,8,.45]])house(x+dx,y+dy,k);
+   if(!realm?.peoples[i] || (!p.subject&&p.from==='sea'))continue;
+   const distance=p.subject?.72:.94,side=bearing(p.from);
+   const site=[.22,-.22,.5,-.5,.8,-.8].map(turn=>at(side+turn,distance)).find(([px,py])=>{if(!geo)return true;const [lon,lat]=geo.unproject(px,py);return geo.onLand(lon,lat)&&!marshAt(lon,lat);});
+   if(!site&&!p.subject)continue;
+   const [x,y]=site??at(side+.22,distance),stance=realm.peoples[i].stance,angry=stance==='hostile';
+   const culture=localCulture(w.geography,true);
+   for(const [dx,dy,k] of [[-26,4,.5],[4,-10,.6],[30,8,.45]])villageDwelling(c,x+dx,y+dy,k,culture);
    if(angry){c.fillStyle='#8a2f22';c.beginPath();c.moveTo(x+44,y-34);c.lineTo(x+62,y-28);c.lineTo(x+44,y-22);c.closePath();c.fill();c.fillRect(x+43,y-34,2,30);}
    const temper=realm.peoples[i].temper;
-   tag(x,y+18,angry?`${p.name} · risen`:`${p.name} · ${temper>=70?'loyal':temper<30?'sullen':'quiet'}${realm.peoples[i].client?' · your guest-friends':''}`,angry?'#e9c8b8':temper<30?'#ecdcc0':'#e6ecd2');this.villages.push({people:i,x,y,name:p.name});
+   const standing=p.subject?(angry?'risen':temper>=70?'loyal':temper<30?'sullen':'quiet'):({hostile:'at war',ally:'allied',tributary:'pays tribute'})[stance]??stance;
+   tag(x,y+18,`${p.name} · ${standing}${realm.peoples[i].client?' · your guest-friends':''}`,angry?'#e9c8b8':p.subject&&temper<30?'#ecdcc0':'#e6ecd2');this.villages.push({people:i,x,y,name:p.name});
   }
   // Everyone the town has sent out: messengers, caravans and ships, grain on its way in, voters walking to Rome and men
   // marching to the legions, each on the bearing of the place they travel to, as far out as their days say.
@@ -282,7 +315,7 @@ export class HinterlandView{
   const shrine=this.model.sanctuary??{x:575,y:480};sprite('sanctuary',shrine.x,shrine.y,155);c.fillStyle='#293d2e';c.font='italic 13px Georgia';c.textAlign='center';c.fillText(this.model.region.id==='sicily'?'Shrine of Demeter and Kore':'Wayside shrine',shrine.x,shrine.y+55);
   // Only a real, active estate haul edge may position freight in this local view.
   for(const cargo of localFreight(this.model,this.world.day)){const {x,y}=cargo;sprite('cart',x,y,60);if(s>.8){c.font='12px sans-serif';c.fillStyle='#fff0c6';c.strokeStyle='#354b3b';c.lineWidth=3;const label=`${cargo.quantity} ${cargo.commodity} · ${cargo.remaining}d`;c.strokeText(label,x,y+27);c.fillText(label,x,y+27);}}
-  this.drawTraffic(c,town,house);
+  this.drawTraffic(c,town);
   // Hamlet names last, over every house and cart.
   for(const h of this.model.hamlets){c.textAlign='center';c.font='bold 18px Georgia';c.fillStyle='#fff0c6';c.strokeStyle='#3c503b';c.lineWidth=4;const at=this.spot(c,h.name,[65,92,-48].map(dy=>[h.x,h.y+dy]));c.strokeText(h.name,...at);c.fillText(h.name,...at);}
   c.restore();

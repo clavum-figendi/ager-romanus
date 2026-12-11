@@ -104,7 +104,7 @@ export class Soundscape {
   if(!level){if(this.rain){this.rain.level.gain.setTargetAtTime(0,this.ctx.currentTime,.6);if(!this.rain.ending)this.rain.ending=setTimeout(()=>this.stopRain(),2500);}return;}
   if(this.rain){clearTimeout(this.rain.ending);this.rain.ending=null;this.rain.level.gain.setTargetAtTime(level,this.ctx.currentTime,1.2);return;}
   const rain=this.rain={level:this.ctx.createGain(),source:null,ending:null};rain.level.gain.value=0;rain.level.connect(this.ambience);rain.level.gain.setTargetAtTime(level,this.ctx.currentTime,1.2);
-  this.clip('rain').then(buffer=>{if(!buffer||this.rain!==rain)return;rain.source=this.ctx.createBufferSource();rain.source.buffer=buffer;rain.source.loop=true;rain.source.loopStart=.1;rain.source.loopEnd=buffer.duration-.1;rain.source.connect(rain.level);rain.source.start();});
+  this.clip('rain-recorded').then(buffer=>{if(!buffer||this.rain!==rain)return;rain.source=this.ctx.createBufferSource();rain.source.buffer=buffer;rain.source.loop=true;rain.source.loopStart=.1;rain.source.loopEnd=buffer.duration-.1;rain.source.connect(rain.level);rain.source.start();});
  }
  stopRain(){const rain=this.rain;if(!rain)return;this.rain=null;clearTimeout(rain.ending);try{rain.source?.stop();}catch{}rain.source?.disconnect();rain.level.disconnect();}
  /** Now and then a sound of the street nearest the camera, and thunder in a storm. Silent while time stands still. */

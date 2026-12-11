@@ -192,16 +192,448 @@
       "meshCount": 1,
       "vertices": 1299,
       "triangles": 656
+    },
+    {
+      "name": "hele_house_a",
+      "sourceAxis": "Z_UP",
+      "sourceUnit": "<unit name=\"inch\" meter=\"0.0254\"/>",
+      "contributor": "Blender User",
+      "sourceBounds": {
+        "min": [
+          -0.19351352729797364,
+          -0.12831570775164441,
+          -0.17588530101005678
+        ],
+        "max": [
+          0.18806726331710816,
+          0.24396729574457385,
+          0.17161037691018394
+        ]
+      },
+      "normalizedSize": [
+        0.8799999999999999,
+        0.8585574828035473,
+        0.8013930577503379
+      ],
+      "metresToTile": 2.3061957562944952,
+      "meshCount": 1,
+      "vertices": 4549,
+      "triangles": 1676
+    },
+    {
+      "name": "hele_house_b",
+      "sourceAxis": "Z_UP",
+      "sourceUnit": "<unit name=\"inch\" meter=\"0.0254\"/>",
+      "contributor": "Blender User",
+      "sourceBounds": {
+        "min": [
+          -0.17539809287572874,
+          -0.11965664592886008,
+          -0.1797653623895638
+        ],
+        "max": [
+          0.17809721028761646,
+          0.24396726148206224,
+          0.1918014970680208
+        ]
+      },
+      "normalizedSize": [
+        0.8372002477235297,
+        0.8611883174638703,
+        0.88
+      ],
+      "metresToTile": 2.3683489999205767,
+      "meshCount": 1,
+      "vertices": 4174,
+      "triangles": 1488
+    },
+    {
+      "name": "hele_storehouse",
+      "sourceAxis": "Z_UP",
+      "sourceUnit": "<unit name=\"meter\" meter=\"0.0254\"/>",
+      "contributor": "Blender User",
+      "sourceBounds": {
+        "min": [
+          -0.16516482162475588,
+          -0.10981430602072603,
+          -0.1593125871628533
+        ],
+        "max": [
+          0.16790967588424688,
+          0.30369079566002966,
+          0.1508003879576912
+        ]
+      },
+      "normalizedSize": [
+        0.88,
+        1.0925018042524541,
+        0.8193344736599141
+      ],
+      "metresToTile": 2.6420515727903013,
+      "meshCount": 1,
+      "vertices": 4389,
+      "triangles": 1833
+    },
+    {
+      "name": "hele_workshop",
+      "sourceAxis": "Z_UP",
+      "sourceUnit": "<unit name=\"meter\" meter=\"1\"/>",
+      "contributor": "Blender User",
+      "sourceBounds": {
+        "min": [
+          -14.600879669189453,
+          -9.79000282287598,
+          -13.473010063171388
+        ],
+        "max": [
+          13.38385009765625,
+          9.478215217590336,
+          14.174130439758303
+        ]
+      },
+      "normalizedSize": [
+        0.88,
+        0.6059030055633643,
+        0.8693842622486908
+      ],
+      "metresToTile": 0.031445720838889815,
+      "meshCount": 1,
+      "vertices": 5214,
+      "triangles": 2423
+    },
+    {
+      "name": "kart_house_01",
+      "sourceAxis": "Z_UP",
+      "sourceUnit": "<unit name=\"meter\" meter=\"1\"/>",
+      "contributor": "Blender User",
+      "sourceBounds": {
+        "min": [
+          -6.316319942474365,
+          -12.51815986633301,
+          -5.819696903228762
+        ],
+        "max": [
+          6.315281867980957,
+          5.078323841094972,
+          7.264550209045411
+        ]
+      },
+      "normalizedSize": [
+        0.8495566842950465,
+        1.183477010917229,
+        0.88
+      ],
+      "metresToTile": 0.06725644910622963,
+      "meshCount": 1,
+      "vertices": 617,
+      "triangles": 308
+    },
+    {
+      "name": "kart_house_02",
+      "sourceAxis": "Z_UP",
+      "sourceUnit": "<unit name=\"meter\" meter=\"1\"/>",
+      "contributor": "Blender User",
+      "sourceBounds": {
+        "min": [
+          -5.2982001304626465,
+          -10.579620361328127,
+          -6.372887134552005
+        ],
+        "max": [
+          4.783298969268799,
+          10.356399536132814,
+          6.628645896911624
+        ]
+      },
+      "normalizedSize": [
+        0.6823594714787992,
+        1.4170403955580002,
+        0.8799999999999999
+      ],
+      "metresToTile": 0.06768432598451317,
+      "meshCount": 1,
+      "vertices": 418,
+      "triangles": 214
+    },
+    {
+      "name": "kart_storehouse",
+      "sourceAxis": "Z_UP",
+      "sourceUnit": "<unit name=\"inch\" meter=\"0.0254\"/>",
+      "contributor": "Blender User",
+      "sourceBounds": {
+        "min": [
+          -0.16958856816777954,
+          -0.00013788168945183532,
+          -0.17135730868471222
+        ],
+        "max": [
+          0.1673781529076599,
+          0.24860389232380775,
+          0.1741811807349507
+        ]
+      },
+      "normalizedSize": [
+        0.8581698526390346,
+        0.6334830064786766,
+        0.88
+      ],
+      "metresToTile": 2.5467495718869793,
+      "meshCount": 1,
+      "vertices": 873,
+      "triangles": 501
+    },
+    {
+      "name": "kart_workshop",
+      "sourceAxis": "Z_UP",
+      "sourceUnit": "<unit name=\"meter\" meter=\"1\"/>",
+      "contributor": "Blender User",
+      "sourceBounds": {
+        "min": [
+          -14.637999534606934,
+          -10.980710029602054,
+          -14.26712989807129
+        ],
+        "max": [
+          13.55171012878418,
+          10.328619956970218,
+          14.778499603271486
+        ]
+      },
+      "normalizedSize": [
+        0.8540680622066517,
+        0.6456121182471424,
+        0.88
+      ],
+      "metresToTile": 0.03029715709757014,
+      "meshCount": 1,
+      "vertices": 15444,
+      "triangles": 9516
+    },
+    {
+      "name": "gaul_house_a",
+      "sourceAxis": "Z_UP",
+      "sourceUnit": "<unit name=\"inch\" meter=\"0.0254\"/>",
+      "contributor": "Blender User",
+      "sourceBounds": {
+        "min": [
+          -0.1468161111831665,
+          -0.14346458368301396,
+          -0.17150380001068116
+        ],
+        "max": [
+          0.12548371658325194,
+          0.1883922313690186,
+          0.19194736804962162
+        ]
+      },
+      "normalizedSize": [
+        0.6593013573550838,
+        0.8035027065791003,
+        0.8800000000000001
+      ],
+      "metresToTile": 2.421233104563838,
+      "meshCount": 1,
+      "vertices": 2887,
+      "triangles": 1336
+    },
+    {
+      "name": "gaul_house_b",
+      "sourceAxis": "Z_UP",
+      "sourceUnit": "<unit name=\"inch\" meter=\"0.0254\"/>",
+      "contributor": "Blender User",
+      "sourceBounds": {
+        "min": [
+          -0.1973520521973235,
+          -0.15271572685241705,
+          -0.16613393570805104
+        ],
+        "max": [
+          0.1308368132274061,
+          0.18844844160079957,
+          0.19907888875446295
+        ]
+      },
+      "normalizedSize": [
+        0.790788773638494,
+        0.8220534661691381,
+        0.8800000000000001
+      ],
+      "metresToTile": 2.409553939665458,
+      "meshCount": 1,
+      "vertices": 2868,
+      "triangles": 1335
+    },
+    {
+      "name": "gaul_storehouse_a",
+      "sourceAxis": "Z_UP",
+      "sourceUnit": "<unit name=\"inch\" meter=\"0.0254\"/>",
+      "contributor": "Stanislas Daniel Claude Dolcini",
+      "sourceBounds": {
+        "min": [
+          -0.16654713792800901,
+          -0.12784061002731328,
+          -0.21844592018127443
+        ],
+        "max": [
+          0.15080213241577148,
+          0.29711497974395756,
+          0.19430268697738654
+        ]
+      },
+      "normalizedSize": [
+        0.6766039983150717,
+        0.9060258775263835,
+        0.88
+      ],
+      "metresToTile": 2.1320483818416065,
+      "meshCount": 1,
+      "vertices": 4843,
+      "triangles": 2544
+    },
+    {
+      "name": "gaul_workshop",
+      "sourceAxis": "Z_UP",
+      "sourceUnit": "<unit name=\"meter\" meter=\"1\"/>",
+      "contributor": "Blender User",
+      "sourceBounds": {
+        "min": [
+          -15.573220252990723,
+          -5.070158004760746,
+          -13.132019996643068
+        ],
+        "max": [
+          14.490500450134277,
+          13.200269699096683,
+          14.433460235595707
+        ]
+      },
+      "normalizedSize": [
+        0.88,
+        0.5347966254131445,
+        0.8068736017045504
+      ],
+      "metresToTile": 0.029271160701959544,
+      "meshCount": 1,
+      "vertices": 17796,
+      "triangles": 12679
+    },
+    {
+      "name": "iber_house_1",
+      "sourceAxis": "Z_UP",
+      "sourceUnit": "<unit name=\"inch\" meter=\"0.0254\"/>",
+      "contributor": "Blender User",
+      "sourceBounds": {
+        "min": [
+          -0.16025857873509525,
+          -0.1790490019796802,
+          -0.15164249778437505
+        ],
+        "max": [
+          0.15368376535822753,
+          0.21423421144500246,
+          0.19051011566472176
+        ]
+      },
+      "normalizedSize": [
+        0.8074445494283081,
+        1.0115054341539016,
+        0.88
+      ],
+      "metresToTile": 2.5719517122172166,
+      "meshCount": 1,
+      "vertices": 1033,
+      "triangles": 642
+    },
+    {
+      "name": "iber_house_2",
+      "sourceAxis": "Z_UP",
+      "sourceUnit": "<unit name=\"inch\" meter=\"0.0254\"/>",
+      "contributor": "Blender User",
+      "sourceBounds": {
+        "min": [
+          -0.15239596538300687,
+          -0.1947264816298636,
+          -0.15167104822953176
+        ],
+        "max": [
+          0.16216640248304784,
+          0.1903896497497353,
+          0.17851462343765542
+        ]
+      },
+      "normalizedSize": [
+        0.838361284196322,
+        1.026398855840255,
+        0.88
+      ],
+      "metresToTile": 2.665167133257684,
+      "meshCount": 1,
+      "vertices": 777,
+      "triangles": 512
+    },
+    {
+      "name": "iber_storehouse",
+      "sourceAxis": "Z_UP",
+      "sourceUnit": "<unit name=\"inch\" meter=\"0.0254\"/>",
+      "contributor": "Blender User",
+      "sourceBounds": {
+        "min": [
+          -0.14869413980621338,
+          -2.054138220630719e-9,
+          -0.16374871711257935
+        ],
+        "max": [
+          0.1609572598062134,
+          0.15304516205413823,
+          0.17015713711257938
+        ]
+      },
+      "normalizedSize": [
+        0.8160780298125245,
+        0.40334646042014677,
+        0.88
+      ],
+      "metresToTile": 2.6354734092400793,
+      "meshCount": 1,
+      "vertices": 457,
+      "triangles": 181
+    },
+    {
+      "name": "iber_siege_workshop_struct1",
+      "sourceAxis": "Z_UP",
+      "sourceUnit": "<unit name=\"inch\" meter=\"0.0254\"/>",
+      "contributor": "Stanislas Daniel Claude Dolcini",
+      "sourceBounds": {
+        "min": [
+          -0.36614862937927245,
+          -0.21720711498260506,
+          -0.49641965065002447
+        ],
+        "max": [
+          0.3605943899154663,
+          0.28314548358917246,
+          0.3338080646514893
+        ]
+      },
+      "normalizedSize": [
+        0.7703113798689684,
+        0.530348817111287,
+        0.88
+      ],
+      "metresToTile": 1.0599501603971513,
+      "meshCount": 1,
+      "vertices": 8569,
+      "triangles": 4796
     }
   ],
   "converted": {
     "models.json": {
-      "bytes": 1951561,
-      "sha256": "4dbcaa49a759ea3edd4989357cbcfb35e1a7dd7450245dfd8ff5eb49e26ed979"
+      "bytes": 6286405,
+      "sha256": "80383b778e6df9f26ba84339d5711c9317478ddab3a0c50b70aab0c9ba804547"
     },
     "pack.js": {
-      "bytes": 7490467,
-      "sha256": "769478a408aca496952f0cd1d2b1555a4af7aee20e0214b06b6d73e4347bf6fe"
+      "bytes": 16591508,
+      "sha256": "525713248174f4114d02fcadbeb39227fb5b61921045ee64a9ae2878c5911a0a"
     },
     "atlas.png": {
       "bytes": 2172065,
@@ -242,6 +674,106 @@
     "rome_storehouse.png": {
       "bytes": 66959,
       "sha256": "569bc22fb1f0860efa2d3d2b150acf697f6d1a350c8b036329b45678e5ebce68"
+    },
+    "hele_house_a.png": {
+      "bytes": 89556,
+      "sha256": "841adc844fda5fe2f9abd3061c7dadc290465cf1d11ebbb6f1e7bff7acc4fda7"
+    },
+    "hele_house_b.png": {
+      "bytes": 91790,
+      "sha256": "56fefc8fd1ba15a47b2badd63ba7e9d4717a7060e85f3d207204db57ab3de2a0"
+    },
+    "hele_storehouse.png": {
+      "bytes": 125368,
+      "sha256": "a6fd6d66ac2fca251dcffe21300f9e016352554849cb1e54b4d6aca8d038d8a1"
+    },
+    "hele_workshop.png": {
+      "bytes": 105516,
+      "sha256": "6c8a5f1dcfa713f07e16d98878b76217f4ce123673f3d93e38b1c1b35c535ebe"
+    },
+    "kart_house_01.png": {
+      "bytes": 32964,
+      "sha256": "8ffb7bf1eeb6af3264ba591b71aec1d8a146c442ac2e291620da869b308943f0"
+    },
+    "kart_house_02.png": {
+      "bytes": 26297,
+      "sha256": "a1a05326984c2395cd842ec1d38357d9c717168e605dc8241c903c93987d3791"
+    },
+    "kart_storehouse.png": {
+      "bytes": 66587,
+      "sha256": "a2138e709f55c1d37f72fa341df8115c134b68bd2c4e5caac61839f816ee46ec"
+    },
+    "kart_workshop.png": {
+      "bytes": 112874,
+      "sha256": "7ed57b72807fa0bf7542e6365fb0d339847f9bdad8ba62ce7d7f50b3556451d5"
+    },
+    "gaul_house_a.png": {
+      "bytes": 90477,
+      "sha256": "6fa55e4443825010ab7db62f46609766d71786a244fe0696addf08da345091b1"
+    },
+    "gaul_house_b.png": {
+      "bytes": 100383,
+      "sha256": "7e94454f87646fd52d0a67d9dc9a620dae35d8db19a6b6b0c458a407d1bc46ec"
+    },
+    "gaul_storehouse_a.png": {
+      "bytes": 106079,
+      "sha256": "cf3ef549d26cdb2204c86f849248abab1201f13f7de3367ab07767df16ddf4a5"
+    },
+    "gaul_workshop.png": {
+      "bytes": 122230,
+      "sha256": "5a27c6348a5790a8a48493d52130a5f4a29d5c122b80983858dc848ae52cc75d"
+    },
+    "iber_house_1.png": {
+      "bytes": 74902,
+      "sha256": "89371d4b162fed0b833abb8804e50699fe9a60ffd61cc58bcd5d926952fe4b03"
+    },
+    "iber_house_2.png": {
+      "bytes": 61055,
+      "sha256": "0a0be1d6c336aad5d070f31d7ba877baafa122602dddb6f656dc991dc337c39c"
+    },
+    "iber_storehouse.png": {
+      "bytes": 80817,
+      "sha256": "dd5cf5d175246565d48132a0f459aa1a30f32a39648021a722e925fc69e3ff2f"
+    },
+    "iber_siege_workshop_struct1.png": {
+      "bytes": 115384,
+      "sha256": "3646cfbfa6e94aba7cdc3b2672ff91683c305f6a2437d45a372d2b7bbdd4161d"
+    },
+    "atlas-hele_struct_b.webp": {
+      "bytes": 264326,
+      "sha256": "a518f599d5052c4e6dd9c2b700029de7b25704d68bd670c9ea30a4ed1f9a26f1"
+    },
+    "atlas-kart_struct.webp": {
+      "bytes": 505196,
+      "sha256": "4542e37e9b5df46c5256d6327d1ba9ea0640aa19adbc6de8544b3d6526098dab"
+    },
+    "atlas-celt_struct_1.webp": {
+      "bytes": 150700,
+      "sha256": "73509eb6489812f61f7ebd9edeea55f4bd4d8ab20d266a5b12cc81508bb9889a"
+    },
+    "atlas-celt_struct.webp": {
+      "bytes": 596614,
+      "sha256": "ca13e55f636c27fedbc5f469fc871b7cb28b2fcd3646203c25e71ea30cbc15a6"
+    },
+    "atlas-iber_struct.webp": {
+      "bytes": 232730,
+      "sha256": "144a158e033e69aa30ae7d9c35cdf93d44977a9b6dedf45ee4095eaa61b6d98f"
+    },
+    "anatolia.webp": {
+      "bytes": 114182,
+      "sha256": "bf73fb6f36d834d113e8c5fc41ad0437778342f5e9cc562482b325410208dc50"
+    },
+    "savanna.webp": {
+      "bytes": 124404,
+      "sha256": "2d0ab0eff0aac5f182e85f73bd6beff057d57a8c227b0c86ab317c60426c395f"
+    },
+    "alpine.webp": {
+      "bytes": 124036,
+      "sha256": "facdfdc49aa849f64257b08a148c315e65d02b6852a1e327272ff844444969a9"
+    },
+    "savanna-sand.webp": {
+      "bytes": 59364,
+      "sha256": "3c2381339ecb32565d59ea47f2892cace687188348817724853a83c85a1961f6"
     }
   }
 }

@@ -10,7 +10,7 @@
 // land     multiplies the painted meadow; earth and rock are the colours of bare soil and outcrop; arid bares the soil
 // altRock  heights between which turf gives way to bare rock
 // sea, fresh, leaf   multiply the colours of salt water, fresh water and foliage
-// trees    shares of pine, cypress, oak and olive among the trees; scrubOlive puts wild olive in the macchia
+// trees    shares of species among the trees; scrubOlive puts wild olive in the macchia
 // tints    multiply plaster, roof tile and building stone
 // ranges   what stands beyond the map: {side, from, to (along the side, 0–1), height, dist (parcels beyond the edge),
 //          kind: 'range' | 'cone' | 'rock', tone: [r, g, b], snow: height above which it is white, peaks}
@@ -25,6 +25,28 @@ export const DEFAULT_LOOK = deepFreeze({
   ranges: [],
 });
 const look = spec => ({ ...DEFAULT_LOOK, ...spec, relief: { ...DEFAULT_LOOK.relief, ...spec.relief }, tints: { ...DEFAULT_LOOK.tints, ...spec.tints } });
+
+const LOCAL_ART = deepFreeze({
+  agyrium: {culture:'hellenic', ground:'anatolia'},
+  paestum: {culture:'hellenic', ground:'anatolia'},
+  corinth: {culture:'hellenic', ground:'anatolia'},
+  sinope: {culture:'hellenic', ground:'anatolia'},
+  carthage: {culture:'punic', ground:'savanna', trees:{palm:.36}},
+  carteia: {culture:'punic', trees:{palm:.21}},
+  tarraco: {culture:'iberian'},
+  palma: {culture:'iberian', trees:{palm:.22}},
+  narbo: {culture:'gallic', ground:'alpine'},
+  lugdunum: {culture:'gallic', ground:'alpine', trees:{fir:.36,beech:.35}},
+  aquileia: {ground:'alpine', trees:{fir:.32,beech:.22}},
+  'alba-fucens': {ground:'alpine', trees:{fir:.22,beech:.36}},
+  fregellae: {trees:{fir:.1,beech:.30}},
+  placentia: {villageCulture:'gallic'},
+});
+
+export function localCulture(geography, countryside=false) {
+  const local = LOCAL_ART[geography?.placeId];
+  return (countryside && local?.villageCulture) || local?.culture || 'italic';
+}
 
 export const PLACE_LOOK = deepFreeze({
   // The Tiber mouth: flat alluvium, salt pans, umbrella pines, and the yellow river ("flavus Tiberis").
@@ -95,10 +117,14 @@ export function lookFor(geography) {
   const id = geography?.placeId ?? (geography?.atlasId === 'ostia-castrum' ? 'ostia' : null);
   return (id && Object.hasOwn(PLACE_LOOK, id) && PLACE_LOOK[id]) || DEFAULT_LOOK;
 }
-/** A tree species (pine, cypress, oak, olive) for a draw in [0, 1), by the place's shares. */
-export function treeFor(look, draw) {
-  const shares = look?.trees ?? DEFAULT_LOOK.trees, total = shares.pine + shares.cypress + shares.oak + shares.olive || 1;
+export const localGround = geography => LOCAL_ART[geography?.placeId]?.ground ?? null;
+export const localTrees = geography => LOCAL_ART[geography?.placeId]?.trees ?? null;
+/** A tree species for a draw in [0, 1), by the place's shares. */
+export function treeFor(look, draw, extra) {
+  const shares = look?.trees ?? DEFAULT_LOOK.trees;
+  const weights = [['oak',shares.oak],['pine',shares.pine],['cypress',shares.cypress],['olive',shares.olive],...Object.entries(extra??{})];
+  const total = weights.reduce((sum,[,weight])=>sum+weight,0) || 1;
   let left = draw * total;
-  for (const kind of ['oak', 'pine', 'cypress', 'olive']) { left -= shares[kind]; if (left < 0) return kind; }
+  for (const [kind,weight] of weights) { left -= weight; if (left < 0) return kind; }
   return 'oak';
 }

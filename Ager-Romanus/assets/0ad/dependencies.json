@@ -536,6 +536,1585 @@
           "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
         }
       ]
+    },
+    {
+      "source": "binaries/data/mods/public/art/actors/structures/hellenes/house.xml",
+      "dependencies": [
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/hele_struct_b.png",
+          "role": "baseTex",
+          "retainedOriginal": true,
+          "rendered": true,
+          "adaptation": "Imported shell / independent atlas UV0 and AO UV1."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/hele_struct_b_norm.png",
+          "role": "normTex",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/hele_struct_b_spec.png",
+          "role": "specTex",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/meshes/structural/hele_house_a.dae",
+          "role": "mesh",
+          "retainedOriginal": true,
+          "rendered": true,
+          "adaptation": "Imported shell / independent atlas UV0 and AO UV1."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/hellenes/house_a_shields.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/hellenes/house_a_nature.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/hellenes/house_a_struct.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/hellenes/house_a_props_a.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/hellenes/house_a_decor.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/decals/dirt_small.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/ao/hele_house_a.png",
+          "role": "aoTex",
+          "retainedOriginal": true,
+          "rendered": true,
+          "adaptation": "Imported shell / independent atlas UV0 and AO UV1."
+        },
+        {
+          "path": "binaries/data/mods/public/art/meshes/structural/hele_house_b.dae",
+          "role": "mesh",
+          "retainedOriginal": true,
+          "rendered": true,
+          "adaptation": "Imported shell / independent atlas UV0 and AO UV1."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/hellenes/house_b_shields.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/hellenes/house_b_nature.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/hellenes/house_b_struct.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/hellenes/house_b_props_a.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/hellenes/house_b_decor.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/decals/dirt_small.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/ao/hele_house_b.png",
+          "role": "aoTex",
+          "retainedOriginal": true,
+          "rendered": true,
+          "adaptation": "Imported shell / independent atlas UV0 and AO UV1."
+        },
+        {
+          "path": "binaries/data/mods/public/art/meshes/structural/hele_house_c.dae",
+          "role": "mesh",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/hellenes/house_c_shields.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/hellenes/house_c_nature.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/hellenes/house_c_struct.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/hellenes/house_c_props_a.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/hellenes/house_c_decor.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/decals/dirt_small.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/ao/hele_house_c.png",
+          "role": "aoTex",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/meshes/structural/hele_house_d.dae",
+          "role": "mesh",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/hellenes/house_d_shields.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/hellenes/house_d_nature.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/hellenes/house_d_struct.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/hellenes/house_d_props_a.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/hellenes/house_d_decor.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/decals/dirt_small.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/ao/hele_house_d.png",
+          "role": "aoTex",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/meshes/structural/hele_house_e.dae",
+          "role": "mesh",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/hellenes/house_e_shields.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/hellenes/house_e_nature.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/hellenes/house_e_struct.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/hellenes/house_e_props_a.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/decals/dirt_small.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/ao/hele_house_e.png",
+          "role": "aoTex",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/special/common/garrison_flag_hele.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/variants/structures/destruction_small.xml",
+          "role": "variant",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/materials/no_trans_ao_parallax_spec.xml",
+          "role": "material",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        }
+      ]
+    },
+    {
+      "source": "binaries/data/mods/public/art/actors/structures/hellenes/storehouse.xml",
+      "dependencies": [
+        {
+          "path": "binaries/data/mods/public/art/meshes/structural/hele_storehouse.dae",
+          "role": "mesh",
+          "retainedOriginal": true,
+          "rendered": true,
+          "adaptation": "Imported shell / independent atlas UV0 and AO UV1."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/hellenes/storehouse_blocks.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/hellenes/storehouse_roof.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/hellenes/storehouse_props.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/hellenes/storehouse_wood.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/decals/celt_sb1_mud.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/hele_struct_b.png",
+          "role": "baseTex",
+          "retainedOriginal": true,
+          "rendered": true,
+          "adaptation": "Imported shell / independent atlas UV0 and AO UV1."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/hele_struct_b_norm.png",
+          "role": "normTex",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/hele_struct_b_spec.png",
+          "role": "specTex",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/ao/hele_storehouse.png",
+          "role": "aoTex",
+          "retainedOriginal": true,
+          "rendered": true,
+          "adaptation": "Imported shell / independent atlas UV0 and AO UV1."
+        },
+        {
+          "path": "binaries/data/mods/public/art/variants/structures/destruction_small.xml",
+          "role": "variant",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/hellenes/storehouse_blocks.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/hellenes/storehouse_roof.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/hellenes/storehouse_props.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/hellenes/storehouse_wood.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/materials/player_trans_ao_parallax_spec.xml",
+          "role": "material",
+          "retainedOriginal": true,
+          "rendered": false,
+          "adaptation": "Original retained as material evidence only; no normal/parallax/specular approximation."
+        }
+      ]
+    },
+    {
+      "source": "binaries/data/mods/public/art/actors/structures/hellenes/workshop.xml",
+      "dependencies": [
+        {
+          "path": "binaries/data/mods/public/art/meshes/structural/hele_workshop.dae",
+          "role": "mesh",
+          "retainedOriginal": true,
+          "rendered": true,
+          "adaptation": "Imported shell / independent atlas UV0 and AO UV1."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/hellenes/workshop_2.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/hellenes/workshop_struct.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/decals/spart_5x5.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/hele_struct_b.png",
+          "role": "baseTex",
+          "retainedOriginal": true,
+          "rendered": true,
+          "adaptation": "Imported shell / independent atlas UV0 and AO UV1."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/hele_struct_b_norm.png",
+          "role": "normTex",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/hele_struct_b_spec.png",
+          "role": "specTex",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/ao/hele_workshop.png",
+          "role": "aoTex",
+          "retainedOriginal": true,
+          "rendered": true,
+          "adaptation": "Imported shell / independent atlas UV0 and AO UV1."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/special/common/garrison_flag_hele.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/variants/structures/destruction_medium.xml",
+          "role": "variant",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/hellenes/workshop_2.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/hellenes/workshop_struct.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/materials/player_trans_ao_parallax_spec.xml",
+          "role": "material",
+          "retainedOriginal": true,
+          "rendered": false,
+          "adaptation": "Original retained as material evidence only; no normal/parallax/specular approximation."
+        }
+      ]
+    },
+    {
+      "source": "binaries/data/mods/public/art/actors/structures/carthaginians/house.xml",
+      "dependencies": [
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/decals/dirt_small.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/kart_struct.dds",
+          "role": "baseTex",
+          "retainedOriginal": true,
+          "rendered": true,
+          "adaptation": "Imported shell / independent atlas UV0 and AO UV1."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/kart_struct_norm.png",
+          "role": "normTex",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/kart_struct_spec.png",
+          "role": "specTex",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/meshes/structural/kart_house_01.dae",
+          "role": "mesh",
+          "retainedOriginal": true,
+          "rendered": true,
+          "adaptation": "Imported shell / independent atlas UV0 and AO UV1."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/carthaginians/house_a.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/ao/kart_house_01.png",
+          "role": "aoTex",
+          "retainedOriginal": true,
+          "rendered": true,
+          "adaptation": "Imported shell / independent atlas UV0 and AO UV1."
+        },
+        {
+          "path": "binaries/data/mods/public/art/meshes/structural/kart_house_02.dae",
+          "role": "mesh",
+          "retainedOriginal": true,
+          "rendered": true,
+          "adaptation": "Imported shell / independent atlas UV0 and AO UV1."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/carthaginians/house_b.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/ao/kart_house_02.png",
+          "role": "aoTex",
+          "retainedOriginal": true,
+          "rendered": true,
+          "adaptation": "Imported shell / independent atlas UV0 and AO UV1."
+        },
+        {
+          "path": "binaries/data/mods/public/art/meshes/structural/kart_house_03.dae",
+          "role": "mesh",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/carthaginians/house_c.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/ao/kart_house_03.png",
+          "role": "aoTex",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/special/common/garrison_flag_kart.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/construction/scaf_4x4.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/particle/destruction_dust_small.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/variants/structures/cart/light_damage.xml",
+          "role": "variant",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/variants/structures/cart/medium_damage.xml",
+          "role": "variant",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/variants/structures/cart/heavy_damage.xml",
+          "role": "variant",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/variants/structures/cart/destruction_small.xml",
+          "role": "variant",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/materials/player_trans_ao_parallax_spec.xml",
+          "role": "material",
+          "retainedOriginal": true,
+          "rendered": false,
+          "adaptation": "Original retained as material evidence only; no normal/parallax/specular approximation."
+        }
+      ]
+    },
+    {
+      "source": "binaries/data/mods/public/art/actors/structures/carthaginians/storehouse.xml",
+      "dependencies": [
+        {
+          "path": "binaries/data/mods/public/art/meshes/structural/kart_storehouse.dae",
+          "role": "mesh",
+          "retainedOriginal": true,
+          "rendered": true,
+          "adaptation": "Imported shell / independent atlas UV0 and AO UV1."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/carthaginians/storehouse.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/decals/dirt_small.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/kart_struct.dds",
+          "role": "baseTex",
+          "retainedOriginal": true,
+          "rendered": true,
+          "adaptation": "Imported shell / independent atlas UV0 and AO UV1."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/kart_struct_norm.png",
+          "role": "normTex",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/kart_struct_spec.png",
+          "role": "specTex",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/ao/kart_storehouse.png",
+          "role": "aoTex",
+          "retainedOriginal": true,
+          "rendered": true,
+          "adaptation": "Imported shell / independent atlas UV0 and AO UV1."
+        },
+        {
+          "path": "binaries/data/mods/public/art/variants/structures/cart/light_damage.xml",
+          "role": "variant",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/variants/structures/cart/medium_damage.xml",
+          "role": "variant",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/variants/structures/cart/heavy_damage.xml",
+          "role": "variant",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/variants/structures/cart/destruction_small.xml",
+          "role": "variant",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/carthaginians/storehouse.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/materials/player_trans_ao_parallax_spec.xml",
+          "role": "material",
+          "retainedOriginal": true,
+          "rendered": false,
+          "adaptation": "Original retained as material evidence only; no normal/parallax/specular approximation."
+        }
+      ]
+    },
+    {
+      "source": "binaries/data/mods/public/art/actors/structures/carthaginians/workshop.xml",
+      "dependencies": [
+        {
+          "path": "binaries/data/mods/public/art/meshes/structural/kart_workshop.dae",
+          "role": "mesh",
+          "retainedOriginal": true,
+          "rendered": true,
+          "adaptation": "Imported shell / independent atlas UV0 and AO UV1."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/decals/spart_5x5.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/kart_struct.dds",
+          "role": "baseTex",
+          "retainedOriginal": true,
+          "rendered": true,
+          "adaptation": "Imported shell / independent atlas UV0 and AO UV1."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/kart_struct_spec.png",
+          "role": "specTex",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/kart_struct_norm.png",
+          "role": "normTex",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/ao/kart_workshop_AO.png",
+          "role": "aoTex",
+          "retainedOriginal": true,
+          "rendered": true,
+          "adaptation": "Imported shell / independent atlas UV0 and AO UV1."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/special/common/garrison_flag_kart.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/variants/structures/cart/light_damage.xml",
+          "role": "variant",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/variants/structures/cart/medium_damage.xml",
+          "role": "variant",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/variants/structures/cart/heavy_damage.xml",
+          "role": "variant",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/variants/structures/cart/destruction_medium.xml",
+          "role": "variant",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/materials/player_trans_ao_parallax_spec.xml",
+          "role": "material",
+          "retainedOriginal": true,
+          "rendered": false,
+          "adaptation": "Original retained as material evidence only; no normal/parallax/specular approximation."
+        }
+      ]
+    },
+    {
+      "source": "binaries/data/mods/public/art/actors/structures/gauls/house.xml",
+      "dependencies": [
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/celt_struct_1.dds",
+          "role": "baseTex",
+          "retainedOriginal": true,
+          "rendered": true,
+          "adaptation": "Imported shell / independent atlas UV0 and AO UV1."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/celt_struct_1_norm.png",
+          "role": "normTex",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/celt_struct_1_spec.png",
+          "role": "specTex",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/meshes/structural/gaul_house_a.dae",
+          "role": "mesh",
+          "retainedOriginal": true,
+          "rendered": true,
+          "adaptation": "Imported shell / independent atlas UV0 and AO UV1."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/gauls/house_a_props_1.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/gauls/house_a_props_new.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/ao/gaul_house_a.png",
+          "role": "aoTex",
+          "retainedOriginal": true,
+          "rendered": true,
+          "adaptation": "Imported shell / independent atlas UV0 and AO UV1."
+        },
+        {
+          "path": "binaries/data/mods/public/art/meshes/structural/gaul_house_b.dae",
+          "role": "mesh",
+          "retainedOriginal": true,
+          "rendered": true,
+          "adaptation": "Imported shell / independent atlas UV0 and AO UV1."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/gauls/house_b_props_new.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/gauls/house_b_props_1.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/ao/gaul_house_b.png",
+          "role": "aoTex",
+          "retainedOriginal": true,
+          "rendered": true,
+          "adaptation": "Imported shell / independent atlas UV0 and AO UV1."
+        },
+        {
+          "path": "binaries/data/mods/public/art/meshes/structural/gaul_house_c.dae",
+          "role": "mesh",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/gauls/house_c_props_new.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/gauls/house_c_props_1.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/gauls/house_c_scaffold.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/ao/gaul_house_c.png",
+          "role": "aoTex",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/meshes/structural/gaul_house_d.dae",
+          "role": "mesh",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/gauls/house_d_props_new.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/gauls/house_d_props_1.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/ao/gaul_house_d.png",
+          "role": "aoTex",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/special/common/garrison_flag_celt.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/variants/structures/destruction_small.xml",
+          "role": "variant",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/materials/player_trans_ao_parallax_spec.xml",
+          "role": "material",
+          "retainedOriginal": true,
+          "rendered": false,
+          "adaptation": "Original retained as material evidence only; no normal/parallax/specular approximation."
+        }
+      ]
+    },
+    {
+      "source": "binaries/data/mods/public/art/actors/structures/gauls/storehouse.xml",
+      "dependencies": [
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/gauls/storehouse_barrel_a.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/gauls/storehouse_barrel_b.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/gauls/storehouse_ore.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/gauls/storehouse_foliage.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/decals/celt_tavern.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/celt_struct.dds",
+          "role": "baseTex",
+          "retainedOriginal": true,
+          "rendered": true,
+          "adaptation": "Imported shell / independent atlas UV0 and AO UV1."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/celt_struct_norm.png",
+          "role": "normTex",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/celt_struct_spec.png",
+          "role": "specTex",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/meshes/structural/gaul_storehouse_a.dae",
+          "role": "mesh",
+          "retainedOriginal": true,
+          "rendered": true,
+          "adaptation": "Imported shell / independent atlas UV0 and AO UV1."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/ao/gaul_storehouse_a_ao.png",
+          "role": "aoTex",
+          "retainedOriginal": true,
+          "rendered": true,
+          "adaptation": "Imported shell / independent atlas UV0 and AO UV1."
+        },
+        {
+          "path": "binaries/data/mods/public/art/meshes/structural/gaul_storehouse_b.dae",
+          "role": "mesh",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/ao/gaul_storehouse_b_ao.png",
+          "role": "aoTex",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/variants/structures/destruction_small.xml",
+          "role": "variant",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/materials/player_trans_ao_parallax_spec.xml",
+          "role": "material",
+          "retainedOriginal": true,
+          "rendered": false,
+          "adaptation": "Original retained as material evidence only; no normal/parallax/specular approximation."
+        }
+      ]
+    },
+    {
+      "source": "binaries/data/mods/public/art/actors/structures/gauls/workshop.xml",
+      "dependencies": [
+        {
+          "path": "binaries/data/mods/public/art/meshes/structural/gaul_workshop.dae",
+          "role": "mesh",
+          "retainedOriginal": true,
+          "rendered": true,
+          "adaptation": "Imported shell / independent atlas UV0 and AO UV1."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/decals/spart_5x5.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/celt_struct.dds",
+          "role": "baseTex",
+          "retainedOriginal": true,
+          "rendered": true,
+          "adaptation": "Imported shell / independent atlas UV0 and AO UV1."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/celt_struct_norm.png",
+          "role": "normTex",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/celt_struct_spec.png",
+          "role": "specTex",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/ao/gaul_workshop.png",
+          "role": "aoTex",
+          "retainedOriginal": true,
+          "rendered": true,
+          "adaptation": "Imported shell / independent atlas UV0 and AO UV1."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/special/common/garrison_flag_celt.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/variants/structures/destruction_medium.xml",
+          "role": "variant",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/materials/player_trans_ao_parallax_spec.xml",
+          "role": "material",
+          "retainedOriginal": true,
+          "rendered": false,
+          "adaptation": "Original retained as material evidence only; no normal/parallax/specular approximation."
+        }
+      ]
+    },
+    {
+      "source": "binaries/data/mods/public/art/actors/structures/iberians/house.xml",
+      "dependencies": [
+        {
+          "path": "binaries/data/mods/public/art/meshes/structural/iber_house_1.dae",
+          "role": "mesh",
+          "retainedOriginal": true,
+          "rendered": true,
+          "adaptation": "Imported shell / independent atlas UV0 and AO UV1."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/ao/iber_house_1_AO.png",
+          "role": "aoTex",
+          "retainedOriginal": true,
+          "rendered": true,
+          "adaptation": "Imported shell / independent atlas UV0 and AO UV1."
+        },
+        {
+          "path": "binaries/data/mods/public/art/meshes/structural/iber_house_2.dae",
+          "role": "mesh",
+          "retainedOriginal": true,
+          "rendered": true,
+          "adaptation": "Imported shell / independent atlas UV0 and AO UV1."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/ao/iber_house_2_AO.png",
+          "role": "aoTex",
+          "retainedOriginal": true,
+          "rendered": true,
+          "adaptation": "Imported shell / independent atlas UV0 and AO UV1."
+        },
+        {
+          "path": "binaries/data/mods/public/art/meshes/structural/iber_house_3.dae",
+          "role": "mesh",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/ao/iber_house_3_AO.png",
+          "role": "aoTex",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/meshes/structural/iber_house_4.dae",
+          "role": "mesh",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/ao/iber_house_4_AO.png",
+          "role": "aoTex",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/meshes/structural/iber_house_5.dae",
+          "role": "mesh",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/ao/iber_house_5_AO.png",
+          "role": "aoTex",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/special/eyecandy/vase_iberians_a.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/special/eyecandy/basket_iber_a.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/special/eyecandy/vase_iberians_a.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/special/eyecandy/basket_iber_a.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/special/eyecandy/vase_iberians_a.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/special/eyecandy/basket_iber_a.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/special/eyecandy/vase_iberians_a.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/special/eyecandy/basket_iber_a.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/special/eyecandy/vase_iberians_a.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/special/eyecandy/basket_iber_a.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/iber_struct.png",
+          "role": "baseTex",
+          "retainedOriginal": true,
+          "rendered": true,
+          "adaptation": "Imported shell / independent atlas UV0 and AO UV1."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/iber_struct_norm.png",
+          "role": "normTex",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/iber_struct_spec.png",
+          "role": "specTex",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/special/eyecandy/woodcord.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/decals/dirt_2x2.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/special/common/garrison_flag_iber.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/variants/structures/destruction_small.xml",
+          "role": "variant",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/materials/player_trans_ao_parallax_spec.xml",
+          "role": "material",
+          "retainedOriginal": true,
+          "rendered": false,
+          "adaptation": "Original retained as material evidence only; no normal/parallax/specular approximation."
+        }
+      ]
+    },
+    {
+      "source": "binaries/data/mods/public/art/actors/structures/iberians/storehouse.xml",
+      "dependencies": [
+        {
+          "path": "binaries/data/mods/public/art/meshes/structural/iber_storehouse.dae",
+          "role": "mesh",
+          "retainedOriginal": true,
+          "rendered": true,
+          "adaptation": "Imported shell / independent atlas UV0 and AO UV1."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/iberians/storehouse.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/decals/dirt_small.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/iber_struct.png",
+          "role": "baseTex",
+          "retainedOriginal": true,
+          "rendered": true,
+          "adaptation": "Imported shell / independent atlas UV0 and AO UV1."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/ao/iber_storehouse.png",
+          "role": "aoTex",
+          "retainedOriginal": true,
+          "rendered": true,
+          "adaptation": "Imported shell / independent atlas UV0 and AO UV1."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/iber_struct_norm.png",
+          "role": "normTex",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/iber_struct_spec.png",
+          "role": "specTex",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/variants/structures/destruction_small.xml",
+          "role": "variant",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/iberians/storehouse.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/materials/player_trans_ao_parallax_spec.xml",
+          "role": "material",
+          "retainedOriginal": true,
+          "rendered": false,
+          "adaptation": "Original retained as material evidence only; no normal/parallax/specular approximation."
+        }
+      ]
+    },
+    {
+      "source": "binaries/data/mods/public/art/actors/structures/iberians/workshop.xml",
+      "dependencies": [
+        {
+          "path": "binaries/data/mods/public/art/meshes/structural/iber_siege_workshop_struct1.dae",
+          "role": "mesh",
+          "retainedOriginal": true,
+          "rendered": true,
+          "adaptation": "Imported shell / independent atlas UV0 and AO UV1."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/iberians/workshop_nature.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/iberians/workshop_shields.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/decals/spart_5x5.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/iber_struct.png",
+          "role": "baseTex",
+          "retainedOriginal": true,
+          "rendered": true,
+          "adaptation": "Imported shell / independent atlas UV0 and AO UV1."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/iber_struct_norm.png",
+          "role": "normTex",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/iber_struct_spec.png",
+          "role": "specTex",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/textures/skins/structural/ao/iber_workshop_ao1.png",
+          "role": "aoTex",
+          "retainedOriginal": true,
+          "rendered": true,
+          "adaptation": "Imported shell / independent atlas UV0 and AO UV1."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/special/common/garrison_flag_iber.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/variants/structures/destruction_medium.xml",
+          "role": "variant",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/iberians/workshop_nature.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/actors/props/structures/iberians/workshop_shields.xml",
+          "role": "prop",
+          "retainedOriginal": false,
+          "rendered": false,
+          "adaptation": "Omitted from bounded alive civilian shell adaptation: faction flags, destruction particles, external plants/wood props and upstream renderer material alternatives are not loaded."
+        },
+        {
+          "path": "binaries/data/mods/public/art/materials/player_trans_ao_parallax_spec.xml",
+          "role": "material",
+          "retainedOriginal": true,
+          "rendered": false,
+          "adaptation": "Original retained as material evidence only; no normal/parallax/specular approximation."
+        }
+      ]
     }
   ]
 }

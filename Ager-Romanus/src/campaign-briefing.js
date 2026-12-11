@@ -3,8 +3,8 @@ import {frontierLandscape,frontierPanorama,sicilyPanorama,FRONTIER_ART_LICENSE} 
 import {installBriefingStyles} from './campaign-briefing-styles.js';
 import {ico} from './icons.js';
 import {deedsFor} from './living.js';
-import {TOWNS,townOf} from './towns.js';
-import {PLATES} from './plates.js';
+import {TOWNS,eraOf,townOf} from './towns.js';
+import {campaignPainting} from './campaign-art.js';
 const art=`<svg viewBox="0 0 960 260" role="img" aria-label="The Tiber, fields and a Roman town"><defs><linearGradient id="dawn" x2="0" y2="1"><stop stop-color="#263f53"/><stop offset="1" stop-color="#e4bc7a"/></linearGradient></defs><path fill="url(#dawn)" d="M0 0h960v260H0z"/><circle cx="750" cy="62" r="34" fill="#efc66a"/><path fill="#77846a" d="M0 160Q180 15 350 150T670 125T960 110V260H0"/><path fill="#b5a167" d="M0 205Q260 95 510 192T960 164V260H0"/><path fill="#657b67" d="M0 240l370-83 50 22-320 81zm190 20l300-66 50 20-200 46"/><path fill="#597f89" d="M580 260q-110-65 60-102-84 56 96 102"/><g fill="#e7d3a6" stroke="#8c6650" stroke-width="3"><path d="M125 147h130v63H125zM300 162h72v49h-72zM710 139h110v71H710z"/><path fill="#a75e40" d="M112 147l78-34 78 34zm176 15l47-27 47 27zm410-23l66-35 68 35z"/><path d="M148 174h18v36h-18zm38 0h18v36h-18zm38 0h18v36h-18z"/></g><g stroke="#384d42" stroke-width="8" stroke-linecap="round"><path d="M70 184v-35m795 45v-36m34 25v-35"/></g><g fill="#3f5f48"><ellipse cx="70" cy="143" rx="23" ry="17"/><ellipse cx="868" cy="154" rx="22" ry="18"/><ellipse cx="900" cy="144" rx="18" ry="17"/></g></svg>`;
 // Three goals per campaign: an icon, a two-word headline and one plain sentence.
 const GOALS={
@@ -18,15 +18,16 @@ const GOALS={
 const goalsFor=(w,key,s)=>{const deeds=deedsFor(w);return deeds.length?deeds.map(d=>({icon:d.icon,title:d.title,text:d.text,points:d.points})):(GOALS[key]||[['forum','Your office',`${s?.geography||'Latium'}. You control public works; households and farms decide for themselves.`],['grain','Feed the town','Watch grain, households and the harvest calendar.'],['road','Lay streets','Private owners build where your streets reach.']]).map(([icon,title,text])=>({icon,title,text}));};
 export function campaignBriefing(w){
  const db=getContent(w),s=db.scenarios[w.options.scenario],sicily=w.options.scenario==='sicily-agyrium',landscape=frontierLandscape(w.options.scenario);
- if(landscape){const goals=goalsFor(w,landscape.id,s);return {title:s?.name||landscape.name,town:townOf(w.options.scenario).town,office:db.offices[s?.office]?.name||'Latin colonial magistracy',illustration:frontierPanorama(w.options.scenario),plate:PLATES[landscape.id]??null,landscape:landscape.landform,caption:landscape.caption,source:landscape.source,provenance:FRONTIER_ART_LICENSE,goals,cards:goals.map(g=>g.text)};}
+ const town=townOf(w.options.scenario),era=eraOf(w.options),plate=campaignPainting(w.options.scenario,w.geography?.placeId??landscape?.id??town?.place??(sicily?'agyrium':null),era?.start);
+ if(landscape){const goals=goalsFor(w,landscape.id,s);return {title:s?.name||landscape.name,town:town.town,office:db.offices[s?.office]?.name||'Latin colonial magistracy',illustration:frontierPanorama(w.options.scenario),plate,landscape:landscape.landform,caption:landscape.caption,source:landscape.source,provenance:FRONTIER_ART_LICENSE,goals,cards:goals.map(g=>g.text)};}
  const goals=goalsFor(w,w.options.scenario,s);
- return {title:s?.name||'Your administration begins',town:sicily?'Agyrium':s?.name?.split(' · ')[0]||'the town',office:(db.offices[s?.office]?.name||'Local administration').replace(/\s*\([^)]*\)/,''),illustration:sicily?sicilyPanorama():art,plate:sicily?PLATES.agyrium??null:null,goals,cards:goals.map(g=>g.text)};
+ return {title:s?.name||'Your administration begins',town:sicily?'Agyrium':s?.name?.split(' · ')[0]||'the town',office:(db.offices[s?.office]?.name||'Local administration').replace(/\s*\([^)]*\)/,''),illustration:sicily?sicilyPanorama():art,plate,goals,cards:goals.map(g=>g.text)};
 }
 export function showCampaignBriefing(w,onEnter){
  installBriefingStyles();const brief=campaignBriefing(w),dialog=document.createElement('dialog');dialog.className='campaign-briefing';dialog.setAttribute('aria-labelledby','campaign-briefing-title');
  const heading=document.createElement('h1');heading.id='campaign-briefing-title';heading.textContent=brief.title;
  // SVG comes only from project-authored geometry, never content-pack HTML.
- const figure=document.createElement('div');figure.className='briefing-art'+(w.geography?.placeId==='ostia'?' harbour':'');if(brief.plate){const img=document.createElement('img');img.src=brief.plate;img.alt='';figure.append(img);}else figure.innerHTML=brief.illustration;
+ const figure=document.createElement('div');figure.className='briefing-art'+(!brief.plate&&w.geography?.placeId==='ostia'?' harbour':'');if(brief.plate){const img=document.createElement('img');img.src=brief.plate;img.alt='';figure.append(img);}else figure.innerHTML=brief.illustration;
  const office=document.createElement('p');office.className='briefing-office';office.textContent=brief.office;
  const cards=document.createElement('div');cards.className='briefing-cards';for(const g of brief.goals){const card=document.createElement('div');card.className='briefing-goal';const icon=document.createElement('span');icon.innerHTML=ico(g.icon,48);const t=document.createElement('strong');t.textContent=g.title;const p=document.createElement('p');p.textContent=g.text;if(g.points){const b=document.createElement('b');b.className='briefing-points';b.textContent='●'.repeat(g.points)+' dignitas';card.append(icon,t,p,b);}else card.append(icon,t,p);cards.append(card);}
  const button=document.createElement('button');button.innerHTML=ico('laurel',24);button.append(`Enter ${brief.town}`);button.className='cta';// Leaving the briefing hands focus straight to the map so shortcuts work at once.

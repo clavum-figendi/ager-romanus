@@ -3,6 +3,7 @@ import { ico } from './icons.js';
 import { ROLES, AGENDAS, ARCS, PETITIONS, GOALS, RANKS, nameOf, goalProgress, careerScore } from './settlement-story.js';
 
 import { personHTML, escapeHTML as esc, supplyBar as bar } from './view.js';
+import { personPortrait } from './city-sprites.js';
 const ROLE_ICON = { patron: 'council', rival: 'warning', priest: 'temple', trader: 'amphora' };
 const mood = f => f < 25 ? 'Hostile' : f < 45 ? 'Cool' : f < 60 ? 'Indifferent' : f < 75 ? 'Friendly' : 'Devoted';
 
@@ -20,7 +21,7 @@ export function storyPanel(w) {
   const st = w.settlement?.story; if (!st) return '';
   const score = careerScore(w), rank = st.career.rank, next = RANKS[rank + 1];
   const goals = st.goals.map(g => `<li>${ico(g.done ? 'check' : 'laurel', 18)}<span>${esc(GOALS[g.id].text(g.target))}</span>${bar(goalProgress(w, g))}</li>`).join('');
-  const people = st.people.map(p => `<article class="story-person"><h4>${ico(ROLE_ICON[p.role], 20)}${personHTML(nameOf(w, p.role))}</h4><small>${esc(ROLES[p.role].title)} · ${mood(p.favour)}</small>${bar(p.favour)}<p>${esc(AGENDAS[p.agenda].replace(/^./, c => c.toUpperCase()))}.</p></article>`).join('');
+  const people = st.people.map(p => `<article class="story-person"><h4>${personPortrait(p.role) || ico(ROLE_ICON[p.role], 20)}${personHTML(nameOf(w, p.role))}</h4><small>${esc(ROLES[p.role].title)} · ${mood(p.favour)}</small>${bar(p.favour)}<p>${esc(AGENDAS[p.agenda].replace(/^./, c => c.toUpperCase()))}.</p></article>`).join('');
   return `<section class="story"><h3>${ico('laurel', 22)}${esc(RANKS[rank][1])}</h3>
    <p class="intro">Career ${score}${next ? ` · ${next[0] - score} more to become ${esc(next[1].replace(/^./, c => c.toLowerCase()))}` : ''}. Points come from honours, goals met at each year’s review, your patron’s letters and the choices you make in the town’s stories.</p>
    ${next ? bar(Math.min(100, Math.max(0, Math.floor((score - RANKS[rank][0]) * 100 / (next[0] - RANKS[rank][0]))))) : ''}

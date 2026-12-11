@@ -1,0 +1,5 @@
+# Keep the exact upstream bytes recorded in source-manifest.json.
+*.dae -text -diff
+*.xml -text -diff
+*.md -text
+*.txt -text

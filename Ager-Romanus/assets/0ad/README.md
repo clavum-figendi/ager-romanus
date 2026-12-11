@@ -3,7 +3,7 @@
 **Wildfire Games and contributors · CC BY-SA 3.0.**
 [Licence](https://creativecommons.org/licenses/by-sa/3.0/) · [Wildfire Games](https://wildfiregames.com/) · [0 A.D.](https://play0ad.com/)
 
-Seven Roman civilian buildings (four houses, a farmstead, a workshop, a storehouse) and four Mediterranean ground
+Roman, Hellenic, Punic, Gallic and Iberian civilian buildings and Mediterranean, North African, Aegean and Alpine ground
 textures, taken from the 0 A.D. repository at commit `14b258b1026030c3c44e49e092a2771f3bff5245` and adapted for this
 game. The full notice, with what was changed, is `docs/licenses/0ad-art.txt`. The adapted art stays under
 CC BY-SA 3.0; the converter and renderer code around it are MIT. No 0 A.D. program code is used.
@@ -15,7 +15,8 @@ CC BY-SA 3.0; the converter and renderer code around it are MIT. No 0 A.D. progr
 - `dependencies.json`: which upstream files each building needs, and what was kept, rendered or left out. Farm
   props, plants and faction or destruction props are left out.
 - `converted/models.json`: the meshes as indexed buffers (position, normal, two UV sets), transforms baked in.
-- `converted/*.png`: the shared building atlas, seven baked ambient-occlusion maps and four terrain maps.
+- `converted/*.png`: the Roman building atlas, baked ambient-occlusion maps and legacy terrain maps.
+- `converted/*.webp`: regional building atlases and ground textures. `regional-art.json` selects their pinned sources.
 - `converted/pack.js`: the same data as a module the build embeds in the game file.
 - `converted/previews.js`: thumbnails rendered from the converted models (derived art, CC BY-SA 3.0).
 - `conversion.json`, `preview-conversion.json`: conversion parameters and hashes of the results.

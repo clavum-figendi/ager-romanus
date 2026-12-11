@@ -23,8 +23,8 @@ test('the view on screen chooses the piece and unknown views are ignored',()=>{
  assert.equal(sound.ctx,null);
 });
 
-test('twelve pieces of music, and every cue names a clip that is shipped',()=>{
- assert.equal(MUSIC.length,12);
+test('every track and every event clip is shipped',()=>{
+ assert.equal(MUSIC.length,19);
  assert.ok(Object.values(SOUNDS).every(s=>s.bus==='music'&&typeof s.title==='string'));
  for(const [name,[clip,level,rest]] of Object.entries(CUES)){assert.ok(Object.hasOwn(CLIPS,clip),name);assert.match(CLIPS[clip](),/^data:audio\/ogg;base64,T2dnUw/,clip);assert.ok(level>0&&level<=1&&rest>0,name);}
  assert.ok(MUSIC.every(key=>!Object.hasOwn(CLIPS,key)),'the score is streamed, never decoded as a clip');
@@ -35,6 +35,7 @@ test('a country’s music is heard in its own towns and on the title screen, and
  assert.deepEqual(musicFor(null),MUSIC);
  assert.ok(musicFor('lugdunum').includes('celtica'));assert.ok(!musicFor('ostia').includes('celtica'));assert.ok(!musicFor('lugdunum').includes('helen'));
  assert.ok(musicFor('corinth').includes('seikilos'));assert.ok(musicFor('carthage').includes('atlas'));assert.ok(musicFor('ostia').includes('juno'));
+ assert.ok(musicFor('ostia').includes('alba-longa'));assert.ok(musicFor('cosa').includes('etruscan-hills'));assert.ok(musicFor('alba-fucens').includes('mountain-idyll'));
  for(const place of ['ostia','cosa','lugdunum','sinope','carthage'])assert.ok(musicFor(place).length>=6,place);
  const score=new RecordedScore(null,null,{Audio:null,random:()=>.5});score.setPlace('ostia');const heard=new Set();for(let i=0;i<40;i++)heard.add(score.nextTrack());
  assert.deepEqual([...heard].sort(),[...musicFor('ostia')].sort());
@@ -62,10 +63,11 @@ test('a chronicle entry is heard for what it is',()=>{
  for(const title of ['Brigands in the hills','Office transferred','Harvest gathered','x'])assert.ok(cue(title)===null||Object.hasOwn(CUES,cue(title)));
 });
 
-test('works near the camera give the street its sounds; most give none',()=>{
+test('works near the camera give the street its sounds',()=>{
  assert.equal(districtClip('market','market'),'market');assert.equal(districtClip('street-fountain','well'),'fountain');assert.equal(districtClip('landing','landing'),'port');
  assert.equal(districtClip('smithy','smithy'),'forge');assert.equal(districtClip('emporium','emporium'),'trade');assert.equal(districtClip('farm','farm'),'farmyard');assert.equal(districtClip('shipyard','shipyard'),'ship');assert.equal(districtClip('housing','housing'),'hearth');assert.equal(districtClip('road','road'),null);assert.equal(districtClip('wall','wall'),null);assert.equal(districtClip(undefined,undefined),null);
  for(const type of ['market','well','landing','smithy','pottery','granary','pasture','forester','housing'])assert.ok(Object.hasOwn(CLIPS,districtClip(type,type)),type);
+ for(const type of ['temple','capitolium','clinic','firewatch','tower','barracks','armoury','claypit','winepress','oilpress','weaver','tannery','dyeworks','garum','necropolis','compitum','comitium'])assert.ok(Object.hasOwn(CLIPS,districtClip(type,type)),type);
 });
 
 // A stand-in for WebAudio that records what was started.

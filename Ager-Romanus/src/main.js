@@ -6,6 +6,7 @@ import { pack, unpack } from './pack-text.js';
 import {SICILY_ID,SICILY_PACK,provincialContent,provincialDuty} from './provincial-scenario.js';
 import {canonicalHash} from './kernel.js';
 import {showCampaignBriefing} from './campaign-briefing.js';
+import {campaignPainting} from './campaign-art.js';
 import {frontierCity,frontierContent} from './frontier-cities.js';
 import { BUCKET_CHAIN, HAZARD_REVISION, fireRisk, guardSites } from './fire.js';
 import {ECONOMY_REVISION, ECONOMY_FUND} from './frontier-economy.js';
@@ -432,17 +433,38 @@ function eventIcon(ev) {
 }
 /** Occasions shown as a picture card when they happen: what was done, and what came of it. First match wins. */
 const SCENES = [
-  [/^(Envoys set out|A legate leaves for Rome|A delegation sets out)/, 'caravan'], [/^A festival is proclaimed|festival|feast|games/i, 'festival-procession', 'festival-procession'],
-  [/^(Office transferred|Second of the two magistrates)/, 'forum', 'office'], [/auspices|vow|prodigy|supplicatio|holy day/i, 'temple'], [/^(A gift for|Regional agreement|.* speaks for the town|The senate)/, 'curia'],
-  [/^(Alliance with|The .* submit|Truce with|Peace with|Trade with the|Gifts for the|Parley with)/, 'border-fair'], [/^(Raiders driven off|Brigands raid|War bands|Pirates strike|Foragers|The raiders take)/, 'tower'],
-  [/harvest/i, 'tenant-harvest'], [/market|caravan|cargo|voyage/i, 'market-day'], [/^(The earth shakes|A year of earthquakes|Earthquakes without end|The river is over|A gale on the coast|Locusts|The mountains at Mutina|An errand comes to nothing)/, null],
+  [/^(The earth shakes|A year of earthquakes|Earthquakes without end|The mountains at Mutina)/i, null, 'earthquake'],
+  [/^(The river is over|.*\bflood carries)/i, null, 'flood'],
+  [/^A gale on the coast/i, null, 'gale'],
+  [/^Locusts/i, null, 'locusts'],
+  [/^Fire\b|\bis burning\b/i, null, 'fire'],
+  [/\bpestilence\b/i, null, 'pestilence'],
+  [/\bfever\b/i, null, 'fever'],
+  [/is the town’s patron$|^The patron dies/i, null, 'patron-heir'],
+  [/has died$|dies out$|heads the house$/i, null, 'house-death'],
+  [/\bcensus\b/i, null, 'census'],
+  [/^(A recruitment demand|Rome calls for|The legions need|War (?:with|is declared|at)\b)|\b(?:levy|dilectus)\b/i, 'barracks', 'levy'],
+  [/^(Raiders|Brigands|War bands|Pirates strike|Pirate ships|Foragers|Enemy foragers|The raiders take)/i, 'tower', 'raid'],
+  [/^(Envoys (?:set out|to the senate)|A legate leaves for Rome|A delegation sets out)/i, 'caravan', 'caravan'],
+  [/^A festival is proclaimed|festival|feast|games/i, 'festival-procession', 'festival-procession'],
+  [/^(Office transferred|Second of the two magistrates)/, 'forum', 'office'],
+  [/auspices|vow|prodigy|portent|supplicatio|holy day|The spear that burned|Etna erupts/i, 'temple', 'omen'],
+  [/^(Regional agreement|Alliance with|The .* submit|Truce with|Peace with|Trade with the|Gifts for the|Parley with)|border fair/i, 'border-fair', 'border-fair'],
+  [/^(A gift for|.* speaks for the town|The senate)/i, 'curia', 'senate-answer'],
+  [/harvest/i, 'tenant-harvest', 'tenant-harvest'],
+  [/market|caravan|cargo|voyage/i, 'market-day', 'market-day'],
+  [/^An errand comes to nothing/, null],
 ];
 /** The occasion an event is, as [plate, wide scene]: a listed one, or the completion of a public work. */
 function occasionOf(event) {
+  if (event.category === 'construction' && event.title.endsWith(' completed')) {
+    const type = Object.keys(BUILDINGS).find(key => BUILDINGS[key].name + ' completed' === event.title);
+    if (!type) return null;
+    const def = BUILDINGS[type], scene = [type, def.visual, def.role].find(key => sceneArtURL(key));
+    return scene || plateFor(type, def) ? [type, scene] : null;
+  }
   const listed = SCENES.find(([test]) => test.test(event.title));
-  if (listed) return listed.slice(1);
-  const type = event.category === 'construction' && event.title.endsWith(' completed') ? Object.keys(BUILDINGS).find(k => BUILDINGS[k].name + ' completed' === event.title) : null;
-  return type && !['road', 'wall'].includes(BUILDINGS[type].role) && plateFor(type, BUILDINGS[type]) ? [type, type] : null;
+  return listed?.slice(1) ?? null;
 }
 /** A picture card for an occasion: the painting, the title and the account of it; opens the chronicle. */
 function showScene(event, plate, scene, opens = 'chronicle') {
@@ -597,10 +619,10 @@ function updateHUD(redraw = false) {
   const event = world.events[0];
   if (started && event && event.id !== lastEvent) {
     lastEvent = event.id;
-    // A petition keeps its small plate and opens the council; the wide paintings are for things that happen.
+    // Petitions open the council so the player can act directly from their card.
     const occasion = occasionOf(event), honour = event.title.startsWith('Honour: '), petition = world.decisions.some(d => d.title === event.title);
     const announced = !panel && ((occasion && !honour) || ['urgent', 'significant'].includes(event.severity));
-    if (occasion && !panel && !honour) showScene(event, occasion[0], petition ? null : occasion[1], petition ? 'council' : 'chronicle');
+    if (occasion && !panel && !honour) showScene(event, occasion[0], occasion[1], petition ? 'council' : 'chronicle');
     else if (['urgent', 'significant'].includes(event.severity) && !panel) notify(honour ? event.title.slice(8) : event.title, false, eventIcon(event), honour ? 'honour' : '');
     // What is announced is also heard: the horn for the levy, beaten bronze for an alarm, the drum for a feast.
     if (announced) sound.cue(honour ? 'news' : eventCue(event));
@@ -1397,7 +1419,10 @@ function syncScenarioCards() {
   const others = options.filter(o => !known.has(o.value));
   const variants = place ? options.filter(o => place.scenarios.includes(o.value)) : options.filter(o => o.value === current);
   const s = db.scenarios?.[current];
-  $('#place-card').innerHTML = `${PLATES[place?.id] ? `<img class="place-plate" src="${PLATES[place.id]}" alt="">` : frontierLandscape(current) ? `<div class="place-plate painted">${frontierPanorama(current, 'title').replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" ')}</div>` : ''}<div class="place-head">${ico(place?.icon || 'city', 46)}<div><h2>${e(place?.name || label(options.find(o => o.value === current) || options[0]).where)}</h2><small>${e(place?.region || s?.geography || '')}</small></div></div>
+  const painting = campaignPainting(current, place?.id, era?.start);
+  const townView = era || place?.id === 'ostia' ? painting : PLATES[place?.id] ?? painting;
+  $('#welcome').style.setProperty('--harbour', `url("${painting ?? CITY_MEDIA['ostia-harbour']}")`);
+  $('#place-card').innerHTML = `${townView ? `<img class="place-plate" src="${townView}" alt="">` : frontierLandscape(current) ? `<div class="place-plate painted">${frontierPanorama(current, 'title').replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" ')}</div>` : ''}<div class="place-head">${ico(place?.icon || 'city', 46)}<div><h2>${e(place?.name || label(options.find(o => o.value === current) || options[0]).where)}</h2><small>${e(place?.region || s?.geography || '')}</small></div></div>
    <div class="variants" role="radiogroup" aria-label="Campaign">${variants.map(chip).join('')}${eraChips}</div>
    <p class="pitch">${e(era?.blurb || PITCH[current] || s?.geography || '')}</p>
    ${place?.tags ? `<div class="place-tags">${place.tags.map(([i, t]) => `<span>${ico(i, 22)}${e(t)}</span>`).join('')}</div>` : ''}

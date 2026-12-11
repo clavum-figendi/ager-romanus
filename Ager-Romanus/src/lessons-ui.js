@@ -3,6 +3,7 @@
 import { ico } from './icons.js';
 import { escapeHTML as e, outOfOffice, passedOver } from './view.js';
 import { LESSONS, lessonOf, nextLesson, goalStatus, campaignGoals, standing } from './lessons.js';
+import { sceneArtURL } from './city-sprites.js';
 
 export const PROGRESS_KEY = 'ager-romanus.progress.v1';
 /** Parses the stored progress, tolerating absence or damage. */
@@ -50,7 +51,8 @@ export function goalsPanel(w, ui, progress) {
   let head = '';
   if (set?.kind === 'lesson') {
     const next = nextLesson(set.lesson);
-    head = `<div class="lesson-brief">${set.lesson.briefing.map(p => `<p>${e(p)}</p>`).join('')}</div><h3>Goals</h3>${checklist(set.goals)}
+    const painting = sceneArtURL(set.lesson.id);
+    head = `<div class="lesson-brief">${painting ? `<img class="lesson-painting" src="${painting}" alt="">` : ''}${set.lesson.briefing.map(p => `<p>${e(p)}</p>`).join('')}</div><h3>Goals</h3>${checklist(set.goals)}
      ${set.goals.every(g => g.state === 'done') ? `<p class="lesson-done">${ico('laurel', 22)}${e(set.lesson.success)}</p><div class="button-row">${next ? `<button class="cta" data-action="lesson" data-lesson="${next.id}">Lesson ${LESSONS.indexOf(next) + 1}: ${e(next.title)}</button>` : `<button class="cta" data-action="menu">Choose a real town</button>`}</div>` : ''}`;
   } else if (set) {
     const year = Math.floor(w.day / 360), years = set.deadline / 360;

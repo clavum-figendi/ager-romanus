@@ -8,7 +8,7 @@ import {promisify} from 'node:util';
 import {createHash} from 'node:crypto';
 import {tmpdir} from 'node:os';
 import {resolve,join} from 'node:path';
-export const MEDIA_SOURCES=/[\\/](?:audio-pack-data|building-previews|previews|pack|city-media)\.js$/;
+export const MEDIA_SOURCES=/[\\/](?:audio-pack-data|building-previews|previews|pack|city-media|plates)\.js$/;
 export const LEAN_PROFILE=Object.freeze({
  'audio/ogg':{mime:'audio/ogg',ext:'ogg',args:['-c:a','libvorbis','-q:a','1'],settings:'ffmpeg libvorbis -q:a 1'},
  'image/png':{mime:'image/webp',ext:'webp',args:['-c:v','libwebp','-quality','90','-compression_level','6'],settings:'ffmpeg libwebp -quality 90'}

@@ -234,6 +234,377 @@
       "url": "https://gitea.wildfiregames.com/0ad/0ad/raw/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/materials/player_trans_ao_parallax_spec.xml",
       "bytes": 932,
       "sha256": "0399d6f9fc924ec0d310dd641cc746959fac8fda40acb56725f1da5522b7d190"
+    },
+    {
+      "path": "binaries/data/mods/public/art/meshes/structural/hele_house_a.dae",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/meshes/structural/hele_house_a.dae",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/meshes/structural/hele_house_a.dae",
+      "bytes": 332784,
+      "sha256": "4f208d4771cd8b0353ce65e18771ff343985dce54ec3879f4a227d8197f2f87e"
+    },
+    {
+      "path": "binaries/data/mods/public/art/actors/structures/hellenes/house.xml",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/actors/structures/hellenes/house.xml",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/raw/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/actors/structures/hellenes/house.xml",
+      "bytes": 4633,
+      "sha256": "012c96f92f281dec5f25cce058bb63ecedf6689324432fde194b681b7509da91"
+    },
+    {
+      "path": "binaries/data/mods/public/art/textures/skins/structural/hele_struct_b.png",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/textures/skins/structural/hele_struct_b.png",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/textures/skins/structural/hele_struct_b.png",
+      "bytes": 1429849,
+      "sha256": "5da908b9e4d0565501398810fbff71abc33ba1f429a1443becbf99cca19c6c84"
+    },
+    {
+      "path": "binaries/data/mods/public/art/textures/skins/structural/ao/hele_house_a.png",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/textures/skins/structural/ao/hele_house_a.png",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/textures/skins/structural/ao/hele_house_a.png",
+      "bytes": 267681,
+      "sha256": "b8209b4790cafbb08d2ed09fe62015b654ba52ca751a36bb32e5c89f31116ac3"
+    },
+    {
+      "path": "binaries/data/mods/public/art/meshes/structural/hele_house_b.dae",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/meshes/structural/hele_house_b.dae",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/meshes/structural/hele_house_b.dae",
+      "bytes": 299425,
+      "sha256": "54b1ecc173a1bc01314220d96408db1c58d2f4dcf9719a7b52317f3de102a940"
+    },
+    {
+      "path": "binaries/data/mods/public/art/textures/skins/structural/ao/hele_house_b.png",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/textures/skins/structural/ao/hele_house_b.png",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/textures/skins/structural/ao/hele_house_b.png",
+      "bytes": 270310,
+      "sha256": "6d42392eaf65191fe00f588ffe29cfa0f6a1ab08d3cffed54e12a53af506e105"
+    },
+    {
+      "path": "binaries/data/mods/public/art/meshes/structural/hele_storehouse.dae",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/meshes/structural/hele_storehouse.dae",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/meshes/structural/hele_storehouse.dae",
+      "bytes": 369194,
+      "sha256": "d9d8b44674b10cc748ea135ccf2bb465d9eccc78f2542ff11ccb3f8c6ebb2e69"
+    },
+    {
+      "path": "binaries/data/mods/public/art/actors/structures/hellenes/storehouse.xml",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/actors/structures/hellenes/storehouse.xml",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/raw/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/actors/structures/hellenes/storehouse.xml",
+      "bytes": 1604,
+      "sha256": "0e64372f2a62b06b94ac7841b6bc5e4eea1999c7152bec0f20a0c0c66983ef9d"
+    },
+    {
+      "path": "binaries/data/mods/public/art/textures/skins/structural/ao/hele_storehouse.png",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/textures/skins/structural/ao/hele_storehouse.png",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/textures/skins/structural/ao/hele_storehouse.png",
+      "bytes": 345462,
+      "sha256": "e70e9b80d88e84123c70d6d844978e09c5c05135a6d23b31b625e2921fabd5a3"
+    },
+    {
+      "path": "binaries/data/mods/public/art/meshes/structural/hele_workshop.dae",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/meshes/structural/hele_workshop.dae",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/meshes/structural/hele_workshop.dae",
+      "bytes": 474665,
+      "sha256": "f3612aadd82a64c0a0c7cfe0b03dcb0748b89748131f2bc80938ce1387bfa681"
+    },
+    {
+      "path": "binaries/data/mods/public/art/actors/structures/hellenes/workshop.xml",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/actors/structures/hellenes/workshop.xml",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/raw/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/actors/structures/hellenes/workshop.xml",
+      "bytes": 1471,
+      "sha256": "3bf0372c8a421bc32ecd1c3ad32e4e6b16090ed01792471622281bcd61e36fab"
+    },
+    {
+      "path": "binaries/data/mods/public/art/textures/skins/structural/ao/hele_workshop.png",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/textures/skins/structural/ao/hele_workshop.png",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/textures/skins/structural/ao/hele_workshop.png",
+      "bytes": 316458,
+      "sha256": "b1b29a5b3d0207b1a702422af798b005ee82fe7e7e8fe4facff4c27b3cd1cdb5"
+    },
+    {
+      "path": "binaries/data/mods/public/art/meshes/structural/kart_house_01.dae",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/meshes/structural/kart_house_01.dae",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/meshes/structural/kart_house_01.dae",
+      "bytes": 58045,
+      "sha256": "98905b42f0fc638a9bae03470d80e4d37ce97fe6b5b5012948c8a0c6ae887088"
+    },
+    {
+      "path": "binaries/data/mods/public/art/actors/structures/carthaginians/house.xml",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/actors/structures/carthaginians/house.xml",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/raw/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/actors/structures/carthaginians/house.xml",
+      "bytes": 2445,
+      "sha256": "247e03210ac9ca14df2875298929db25a23da16c91dc893ef411352104578e16"
+    },
+    {
+      "path": "binaries/data/mods/public/art/textures/skins/structural/kart_struct.dds",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/textures/skins/structural/kart_struct.dds",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/textures/skins/structural/kart_struct.dds",
+      "bytes": 1398256,
+      "sha256": "8c8eada206a62372a0fbe872afadf8d8e82577a424916173755893e2ddaae683"
+    },
+    {
+      "path": "binaries/data/mods/public/art/textures/skins/structural/ao/kart_house_01.png",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/textures/skins/structural/ao/kart_house_01.png",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/textures/skins/structural/ao/kart_house_01.png",
+      "bytes": 126733,
+      "sha256": "0e6db63c13571704e72904da8986b556c74a0e7e31dd458cbbc1aefb9629b158"
+    },
+    {
+      "path": "binaries/data/mods/public/art/meshes/structural/kart_house_02.dae",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/meshes/structural/kart_house_02.dae",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/meshes/structural/kart_house_02.dae",
+      "bytes": 42630,
+      "sha256": "dacf8f8f9a609b93c9d084431f82080ff1a9f33d98b496ed09b695413d4e32d9"
+    },
+    {
+      "path": "binaries/data/mods/public/art/textures/skins/structural/ao/kart_house_02.png",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/textures/skins/structural/ao/kart_house_02.png",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/textures/skins/structural/ao/kart_house_02.png",
+      "bytes": 89288,
+      "sha256": "5d61f4e34d6a93521beb0c7605c0cbcb61182824a78a7e21632d4830ef2ad2fd"
+    },
+    {
+      "path": "binaries/data/mods/public/art/meshes/structural/kart_storehouse.dae",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/meshes/structural/kart_storehouse.dae",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/meshes/structural/kart_storehouse.dae",
+      "bytes": 100106,
+      "sha256": "8df0ad0f7236dd067bbfb089d4c31ab15628fff5f1ab0303c274e220bb88399b"
+    },
+    {
+      "path": "binaries/data/mods/public/art/actors/structures/carthaginians/storehouse.xml",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/actors/structures/carthaginians/storehouse.xml",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/raw/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/actors/structures/carthaginians/storehouse.xml",
+      "bytes": 1212,
+      "sha256": "629a16b06b3c9510be40107975aa91b4858cc38d2b7ff33c6df3e0068bc88446"
+    },
+    {
+      "path": "binaries/data/mods/public/art/textures/skins/structural/ao/kart_storehouse.png",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/textures/skins/structural/ao/kart_storehouse.png",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/textures/skins/structural/ao/kart_storehouse.png",
+      "bytes": 199964,
+      "sha256": "676df92acaa50ac8a8fc09732e72de9143839e532a28fd903bce8450bec960f8"
+    },
+    {
+      "path": "binaries/data/mods/public/art/meshes/structural/kart_workshop.dae",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/meshes/structural/kart_workshop.dae",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/meshes/structural/kart_workshop.dae",
+      "bytes": 1824885,
+      "sha256": "851da1a878c6dde6d55044e56028c0d09e93221b61c5fcfd261f3bd2e9442da8"
+    },
+    {
+      "path": "binaries/data/mods/public/art/actors/structures/carthaginians/workshop.xml",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/actors/structures/carthaginians/workshop.xml",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/raw/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/actors/structures/carthaginians/workshop.xml",
+      "bytes": 1258,
+      "sha256": "0b0e7eac1a801835ebd92b446ca129151387f84a6a1dfead52812e7ce40dc4fa"
+    },
+    {
+      "path": "binaries/data/mods/public/art/textures/skins/structural/ao/kart_workshop_AO.png",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/textures/skins/structural/ao/kart_workshop_AO.png",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/textures/skins/structural/ao/kart_workshop_AO.png",
+      "bytes": 330314,
+      "sha256": "f40723b985eddb9ba4fa5052967ee1486cf6917fa75fcc918c7ee40bd3528189"
+    },
+    {
+      "path": "binaries/data/mods/public/art/meshes/structural/gaul_house_a.dae",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/meshes/structural/gaul_house_a.dae",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/meshes/structural/gaul_house_a.dae",
+      "bytes": 272274,
+      "sha256": "1416efa429cd64471d50e969c43ee723382c031c676414433f8fcd58176cfa77"
+    },
+    {
+      "path": "binaries/data/mods/public/art/actors/structures/gauls/house.xml",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/actors/structures/gauls/house.xml",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/raw/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/actors/structures/gauls/house.xml",
+      "bytes": 2668,
+      "sha256": "5d0ec3f8a83a2c56596ba270bc56653724068009c122695d3e4cf726990709f9"
+    },
+    {
+      "path": "binaries/data/mods/public/art/textures/skins/structural/celt_struct_1.dds",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/textures/skins/structural/celt_struct_1.dds",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/textures/skins/structural/celt_struct_1.dds",
+      "bytes": 349680,
+      "sha256": "704dcb25bef11e3ca5c2d77cf014f136bc26cca66763633f75f4893f76e74e86"
+    },
+    {
+      "path": "binaries/data/mods/public/art/textures/skins/structural/ao/gaul_house_a.png",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/textures/skins/structural/ao/gaul_house_a.png",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/textures/skins/structural/ao/gaul_house_a.png",
+      "bytes": 233208,
+      "sha256": "83d5a8d88b5a58daf9fcc44287a29fd145bce52ed3fb27d8e4f0ced9f21a2ffc"
+    },
+    {
+      "path": "binaries/data/mods/public/art/meshes/structural/gaul_house_b.dae",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/meshes/structural/gaul_house_b.dae",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/meshes/structural/gaul_house_b.dae",
+      "bytes": 274543,
+      "sha256": "9f9e6debd5f2a9659e19e74b5826d3488167edb9a897ae1ed6e4db10742d94e8"
+    },
+    {
+      "path": "binaries/data/mods/public/art/textures/skins/structural/ao/gaul_house_b.png",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/textures/skins/structural/ao/gaul_house_b.png",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/textures/skins/structural/ao/gaul_house_b.png",
+      "bytes": 264149,
+      "sha256": "8507b129b6395dde77d5e50e5b2447ac02c56f89f6cb006ebe1885246a40e9f4"
+    },
+    {
+      "path": "binaries/data/mods/public/art/meshes/structural/gaul_storehouse_a.dae",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/meshes/structural/gaul_storehouse_a.dae",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/meshes/structural/gaul_storehouse_a.dae",
+      "bytes": 523269,
+      "sha256": "36d247549b78af7ba21404282e669bdc00a01f9782308326fc77f7de8483fc91"
+    },
+    {
+      "path": "binaries/data/mods/public/art/actors/structures/gauls/storehouse.xml",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/actors/structures/gauls/storehouse.xml",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/raw/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/actors/structures/gauls/storehouse.xml",
+      "bytes": 1577,
+      "sha256": "0e37cf9d7fe1acbe0f74dde782215723f724ac30c374f9af7aa7c0a36d1ab655"
+    },
+    {
+      "path": "binaries/data/mods/public/art/textures/skins/structural/celt_struct.dds",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/textures/skins/structural/celt_struct.dds",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/textures/skins/structural/celt_struct.dds",
+      "bytes": 1398256,
+      "sha256": "22b7f008856b980ab7b7cd6bb5b97a2b237db58f94452b4f2b61fe594b8f554a"
+    },
+    {
+      "path": "binaries/data/mods/public/art/textures/skins/structural/ao/gaul_storehouse_a_ao.png",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/textures/skins/structural/ao/gaul_storehouse_a_ao.png",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/textures/skins/structural/ao/gaul_storehouse_a_ao.png",
+      "bytes": 334370,
+      "sha256": "e4c018a02f1b0a7ae9b46be0fc921261f8e8ea4bda03e91323b6e6da2d988877"
+    },
+    {
+      "path": "binaries/data/mods/public/art/meshes/structural/gaul_workshop.dae",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/meshes/structural/gaul_workshop.dae",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/meshes/structural/gaul_workshop.dae",
+      "bytes": 2399463,
+      "sha256": "622aaf459078ca0db70d7ce4fd27e61b0c673bae62a33c6bf7c5c0bbe3e88269"
+    },
+    {
+      "path": "binaries/data/mods/public/art/actors/structures/gauls/workshop.xml",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/actors/structures/gauls/workshop.xml",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/raw/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/actors/structures/gauls/workshop.xml",
+      "bytes": 1084,
+      "sha256": "8d45bd166ea4db9270d2cc74bf6c9ce47e155b2d922de95260b7b993f3d2f1c8"
+    },
+    {
+      "path": "binaries/data/mods/public/art/textures/skins/structural/ao/gaul_workshop.png",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/textures/skins/structural/ao/gaul_workshop.png",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/textures/skins/structural/ao/gaul_workshop.png",
+      "bytes": 346587,
+      "sha256": "0b09b08615a29fadf2bd4f1ca3c66915c60b67300a1040d7f1de3b68c151775d"
+    },
+    {
+      "path": "binaries/data/mods/public/art/meshes/structural/iber_house_1.dae",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/meshes/structural/iber_house_1.dae",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/meshes/structural/iber_house_1.dae",
+      "bytes": 102099,
+      "sha256": "dccc1521e6e626e75ac2f05d2c8b2c2963ee751da08a9e819e4c28954b19f01a"
+    },
+    {
+      "path": "binaries/data/mods/public/art/actors/structures/iberians/house.xml",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/actors/structures/iberians/house.xml",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/raw/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/actors/structures/iberians/house.xml",
+      "bytes": 4346,
+      "sha256": "bb49765b1826f36753e8525cb948eeeea30a60774ee3ccc74717190ab889a17e"
+    },
+    {
+      "path": "binaries/data/mods/public/art/textures/skins/structural/iber_struct.png",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/textures/skins/structural/iber_struct.png",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/textures/skins/structural/iber_struct.png",
+      "bytes": 4328021,
+      "sha256": "482998da47ac80587b47c0adef49b437e8d82827eb9b42bd2c6598c29dab02ae"
+    },
+    {
+      "path": "binaries/data/mods/public/art/textures/skins/structural/ao/iber_house_1_AO.png",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/textures/skins/structural/ao/iber_house_1_AO.png",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/textures/skins/structural/ao/iber_house_1_AO.png",
+      "bytes": 189026,
+      "sha256": "3947dfa4b1a0e89ef37f5e03d7117d753cfdb1552a67dd3025184d3751e9c134"
+    },
+    {
+      "path": "binaries/data/mods/public/art/meshes/structural/iber_house_2.dae",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/meshes/structural/iber_house_2.dae",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/meshes/structural/iber_house_2.dae",
+      "bytes": 83027,
+      "sha256": "ae1042461639bca3d3d73fb3e723ca404c8a897ee0e2ad417af1eebb5849d23f"
+    },
+    {
+      "path": "binaries/data/mods/public/art/textures/skins/structural/ao/iber_house_2_AO.png",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/textures/skins/structural/ao/iber_house_2_AO.png",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/textures/skins/structural/ao/iber_house_2_AO.png",
+      "bytes": 165134,
+      "sha256": "7a89cc6042b7585a31f11a97fe0e235ae0eaea702aad1874560549d98f3600fa"
+    },
+    {
+      "path": "binaries/data/mods/public/art/meshes/structural/iber_storehouse.dae",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/meshes/structural/iber_storehouse.dae",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/meshes/structural/iber_storehouse.dae",
+      "bytes": 39265,
+      "sha256": "c71328c794f00bd4bc16653d16f601e7eb68a52290bbaa1ff918f4b06bdbe9bd"
+    },
+    {
+      "path": "binaries/data/mods/public/art/actors/structures/iberians/storehouse.xml",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/actors/structures/iberians/storehouse.xml",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/raw/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/actors/structures/iberians/storehouse.xml",
+      "bytes": 1031,
+      "sha256": "c881dbc46c30582cf7631ea4395042a9e01d8c788de67d775addf86f2615c528"
+    },
+    {
+      "path": "binaries/data/mods/public/art/textures/skins/structural/ao/iber_storehouse.png",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/textures/skins/structural/ao/iber_storehouse.png",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/textures/skins/structural/ao/iber_storehouse.png",
+      "bytes": 235821,
+      "sha256": "96c37d772a9f0e300761e135308a5f41ccba569446d45ff61c3a89fbdfd2f808"
+    },
+    {
+      "path": "binaries/data/mods/public/art/meshes/structural/iber_siege_workshop_struct1.dae",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/meshes/structural/iber_siege_workshop_struct1.dae",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/meshes/structural/iber_siege_workshop_struct1.dae",
+      "bytes": 955372,
+      "sha256": "009c8905182248d8b1a5c10c1fbbe3684a2c07937ba82e1d4aee9bdc908c4229"
+    },
+    {
+      "path": "binaries/data/mods/public/art/actors/structures/iberians/workshop.xml",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/actors/structures/iberians/workshop.xml",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/raw/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/actors/structures/iberians/workshop.xml",
+      "bytes": 1493,
+      "sha256": "0e8977bd7fb53154f83e522459feaa32741366caf2b56748c2393a35567220a9"
+    },
+    {
+      "path": "binaries/data/mods/public/art/textures/skins/structural/ao/iber_workshop_ao1.png",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/textures/skins/structural/ao/iber_workshop_ao1.png",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/textures/skins/structural/ao/iber_workshop_ao1.png",
+      "bytes": 383633,
+      "sha256": "29616952d1bdd865a5541317e95086165105066a70e3e86bd5bd4223d7108a8d"
+    },
+    {
+      "path": "binaries/data/mods/public/art/textures/terrain/types/aegean_anatolia/grass_dirt_02.png",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/textures/terrain/types/aegean_anatolia/grass_dirt_02.png",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/textures/terrain/types/aegean_anatolia/grass_dirt_02.png",
+      "bytes": 10783539,
+      "sha256": "79dc98cd6f6ec412c0c84c8e45a81ebc91347d1ba8c16e908ae4256c287aeb1c"
+    },
+    {
+      "path": "binaries/data/mods/public/art/textures/terrain/types/african_savanna/dirt_plants_01.png",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/textures/terrain/types/african_savanna/dirt_plants_01.png",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/textures/terrain/types/african_savanna/dirt_plants_01.png",
+      "bytes": 2751023,
+      "sha256": "a2a603eb804e84b102044c375aed0f4f44fe8bc0d3a5003d3b9fea91de935242"
+    },
+    {
+      "path": "binaries/data/mods/public/art/textures/terrain/types/alpine_arctic/grass_01.png",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/textures/terrain/types/alpine_arctic/grass_01.png",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/textures/terrain/types/alpine_arctic/grass_01.png",
+      "bytes": 2318326,
+      "sha256": "e958edbd7a9aba54fdccdcd0007ae67980976dbdb046afc499b2448903edc8b9"
+    },
+    {
+      "path": "binaries/data/mods/public/art/textures/terrain/types/savanna_sand_dunes_100.png",
+      "local": "assets/0ad/originals/binaries/data/mods/public/art/textures/terrain/types/savanna_sand_dunes_100.png",
+      "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/art/textures/terrain/types/savanna_sand_dunes_100.png",
+      "bytes": 566937,
+      "sha256": "fc8b569ef1ef32d64d6224be601620bc9e2b2b5dbc96c750a2d76cdb98766cc8"
     }
   ]
 }

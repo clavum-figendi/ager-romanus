@@ -4,7 +4,7 @@
  * height. Presentation randomness is a coordinate hash, never simulation RNG.
  * Importing this module is safe in Node. Only Renderer requires a browser.
  */
-import {lookFor,DEFAULT_LOOK} from './place-look.js';
+import {localTrees,lookFor,DEFAULT_LOOK} from './place-look.js';
 import {PALETTE,weathered} from './art-palette.js';
 import {housingStanding,houseLevel,wearStage,sceneSignature,pavedStreets,greekTemples,snowDepth,masonryOf,reliefTower} from './scene-model.js';
 import {TREE,loadCanvasArt,drawIllustratedTree,drawCivicSprite} from './city-sprites.js';
@@ -780,8 +780,9 @@ const biomeOf=world=>{
   const key=`${climate}/${world.geography?.placeId??world.geography?.atlasId}`;
   if(!placeBiomes.has(key)){
     const wash=(rgb,by)=>rgb.map((v,i)=>Math.max(0,Math.min(255,Math.round(v*by[i])))),list=text=>text.split(',').map(Number),hex=rgb=>'#'+rgb.map(v=>v.toString(16).padStart(2,'0')).join('');
+    const shares={...look.trees,...localTrees(world.geography)}, total=Object.values(shares).reduce((sum,weight)=>sum+weight,0);
     placeBiomes.set(key,{base:hex(wash([1,3,5].map(i=>parseInt(b.base.slice(i,i+2),16)),look.land)),tint:b.tint.map(t=>wash(list(t),look.land).join(',')),wood:wash(list(b.wood),look.leaf).join(','),
-      scrub:Math.min(.5,b.scrub+look.arid*.25),stones:Math.min(.4,b.stones+look.arid*.2),trees:[look.trees.pine,look.trees.cypress,look.trees.olive,look.trees.oak].map(n=>n*10)});
+      scrub:Math.min(.5,b.scrub+look.arid*.25),stones:Math.min(.4,b.stones+look.arid*.2),trees:Object.keys(TREE).map(species=>(shares[species]??0)*10/total)});
   }
   return placeBiomes.get(key);
 };
@@ -1024,7 +1025,7 @@ function wallTower(ctx,{x,y,masonry='ashlar',relief=false}) {
   if(relief){const p=P(x,y+.17,18);polygon(ctx,[{x:p.x-6,y:p.y-8},{x:p.x+2,y:p.y-4},{x:p.x+2,y:p.y+6},{x:p.x-6,y:p.y+2}],'#efe3c2','#8d7a55',.8);ellipse(ctx,p.x-2,p.y-4,1.6,2,'#a9946a');line(ctx,[{x:p.x-2,y:p.y-2},{x:p.x-2,y:p.y+3}],'#8d7a55',1);ellipse(ctx,p.x,p.y+1,1.8,2.2,'#b59f73');}
   for(const [ox,oy] of [[-.17,-.17],[.07,-.17],[-.17,.07],[.07,.07]])box(ctx,x+ox,y+oy,.1,.1,4,WALL,27);
 }
-const DECOR={tree:(ctx,i)=>i.species===TREE.cypress?cypress(ctx,i.x,i.y,i.size):olive(ctx,i.x,i.y,i.size,[5,0,1,3][i.species]),olive:(ctx,i)=>olive(ctx,i.x,i.y,i.size,i.seed),cypress:(ctx,i)=>cypress(ctx,i.x,i.y,i.size),rock:(ctx,i)=>rock(ctx,i.x,i.y,i.size),shrub:(ctx,i)=>shrub(ctx,i.x,i.y,i.size),hortus:(ctx,i)=>field(ctx,i.tile,i.season,'garden'),wall:wallRun,tower:wallTower};
+const DECOR={tree:(ctx,i)=>{const height=43*i.size;if(i.species>=TREE.palm&&drawIllustratedTree(ctx,P(i.x,i.y),i.species,height))return;return i.species===TREE.cypress||i.species===TREE.fir?cypress(ctx,i.x,i.y,i.size):olive(ctx,i.x,i.y,i.size,[5,0,1,3][i.species]??3);},olive:(ctx,i)=>olive(ctx,i.x,i.y,i.size,i.seed),cypress:(ctx,i)=>cypress(ctx,i.x,i.y,i.size),rock:(ctx,i)=>rock(ctx,i.x,i.y,i.size),shrub:(ctx,i)=>shrub(ctx,i.x,i.y,i.size),hortus:(ctx,i)=>field(ctx,i.tile,i.season,'garden'),wall:wallRun,tower:wallTower};
 
 export class Renderer {
   constructor(canvas,{onSelect=()=>{},onHover=()=>{}}={}) {

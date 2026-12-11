@@ -4,7 +4,7 @@ import {Renderer as CanvasRenderer} from './renderer.js';
 import {nearTown} from './travellers.js';
 import {feriaOn} from './house.js';
 import {clamp,renderBudget,sceneSignature,terrainHeights,heightAt,placementHint,visualFor,isRoad,snowDepth,skyOf} from './scene-model.js';
-import {lookFor} from './place-look.js';
+import {localCulture,localGround,lookFor} from './place-look.js';
 import {buildHorizon} from './scene-horizon.js';
 import {createMaterials,createGeometries} from './scene-materials.js';
 import {buildLandscape} from './scene-architecture.js';
@@ -32,9 +32,9 @@ export function createBuildingPreview(type,size=144,definitions=null){
   previewState={canvas,renderer,scene,camera,geometries:createGeometries('high'),materialSet:createMaterials('economy'),cache:new Map()};
   const state=previewState;state.art=createArtResources('economy',{onChange:()=>{if(previewState===state)state.cache.clear();}});
  }
- const p=previewState;if(!p.art.diagnostics().ready)return null;const key=`${visual}/${size}`;if(p.cache.has(key))return p.cache.get(key);
- const map={width:1,height:1,tiles:[{id:0,x:0,y:0,terrain:visual==='farm'?'field':visual==='mine'||visual==='quarry'?'hill':'grass',owner:'public',road:visual==='road',building:{type:visual,progress:100,level:1}}]},world={map,day:0};
- const heights=terrainHeights(map);heights.fill(-.02);const landscape=buildLandscape(world,null,heights,p.geometries,p.materialSet.materials,'high',p.art);
+ const p=previewState;if(!p.art.diagnostics().ready)return null;const key=`${type}/${visual}/${size}`;if(p.cache.has(key))return p.cache.get(key);
+ const map={width:1,height:1,tiles:[{id:0,x:0,y:0,terrain:visual==='farm'?'field':visual==='mine'||visual==='quarry'?'hill':'grass',owner:'public',road:visual==='road',building:{type,progress:100,level:1}}]},world={map,day:0};
+ const heights=terrainHeights(map);heights.fill(-.02);const landscape=buildLandscape(world,definitions,heights,p.geometries,p.materialSet.materials,'high',p.art);
  p.scene.add(landscape.group);if(p.canvas.width!==size||p.canvas.height!==size)p.renderer.setSize(size,size,false);
  let url;try{p.renderer.render(p.scene,p.camera);url=p.canvas.toDataURL('image/png');}finally{p.scene.remove(landscape.group);landscape.dispose();}
  p.cache.set(key,url);if(p.cache.size>128)p.cache.delete(p.cache.keys().next().value);return url;
@@ -83,7 +83,7 @@ export class Renderer{
   // Late-morning Mediterranean light: warm key, cool sky fill, olive-earth bounce.
   this.lightBase={hemi:this.budget==='economy'?2.3:1.55,sun:this.budget==='economy'?3.4:3.9};this.hemi=new THREE.HemisphereLight('#dfe9f0','#6b6440',this.lightBase.hemi);this.scene.add(this.hemi);this.sun=new THREE.DirectionalLight('#ffe0a8',this.lightBase.sun);this.sun.castShadow=this.budget!=='economy';this.sun.shadow.mapSize.set(4096,4096);this.sun.shadow.bias=-.00025;this.sun.shadow.normalBias=.03;this.sun.shadow.radius=2.5;this.scene.add(this.sun,this.sun.target);
   this.materialSet=createMaterials(this.budget);this.materials=this.materialSet.materials;this.geometries=createGeometries(this.budget==='high'?'high':'economy');
-  this.art=createArtResources(this.budget,{onChange:()=>{if(!this.destroyed){this.webgl.shadowMap.needsUpdate=true;this.dirty=true;}}});this.artReady=this.art.ready;
+  this.setArt('italic',null);
   this.overlayMaterial=new THREE.MeshBasicMaterial({transparent:true,opacity:.38,depthWrite:false,depthTest:false,side:THREE.DoubleSide});
   this.selectionMaterial=new THREE.LineBasicMaterial({color:'#fff0ac',depthTest:false,transparent:true,opacity:1});
   const points=[[-.48,0,-.48],[.48,0,-.48],[.48,0,.48],[-.48,0,.48],[-.48,0,-.48]].map(p=>new THREE.Vector3(...p));
@@ -121,6 +121,12 @@ export class Renderer{
   };
   Object.defineProperty(this,'dirty',{configurable:true,get:()=>this._dirty,set:value=>{this._dirty=!!value;if(value)this.scheduleFrame();}});this.dirty=true;
  }
+ setArt(culture,ground){
+  if(this.art?.culture===culture&&this.art?.ground===ground)return;
+  this.art?.dispose();
+  this.art=createArtResources(this.budget,{culture,ground,onChange:()=>{if(!this.destroyed){this.webgl.shadowMap.needsUpdate=true;this.dirty=true;}}});
+  this.artReady=this.art.ready;
+ }
  scheduleFrame(){if(this.frame&&!this.raf&&!this.destroyed&&this.visible&&!document.hidden&&!this.contextLost)this.raf=requestAnimationFrame(this.frame);}
  resize(){if(this.destroyed)return;const r=this.canvas.getBoundingClientRect();this.width=Math.max(1,r.width);this.height=Math.max(1,r.height);// The canvas backing store is CSS size × pixel ratio; compare like with like or every call reallocates it.
   const scale=this.budget==='economy'?Math.min(1,880/this.width,560/this.height):1;const w=Math.round(this.width*scale),h=Math.round(this.height*scale),ratio=this.webgl.getPixelRatio();if(this.canvas.width!==Math.floor(w*ratio)||this.canvas.height!==Math.floor(h*ratio))this.webgl.setSize(w,h,false);this.updateCamera();}
@@ -146,6 +152,7 @@ export class Renderer{
  rebuild(){
   if(this.landscape){this.scene.remove(this.landscape.group);this.landscape.dispose();this.landscape=null;}
   if(!this.world?.map){this.terrainMeshes=[];this.clearActivity();return;}
+  this.setArt(localCulture(this.world.geography),localGround(this.world.geography));
   this.heights=terrainHeights(this.world.map,this.world.geography);this.art?.setSeason?.(this.world.day,snowDepth(this.world));
   // The place's own colours: soil, rock, water and leaf, and what its houses are built of.
   const look=this.look=lookFor(this.world.geography);this.art?.setLook?.(look);

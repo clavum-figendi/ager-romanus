@@ -1,8 +1,9 @@
 // Canvas renderer art: the painted grove atlas and civic sprites rendered from the 3D models.
 // No three.js here: the canvas fallback stays light.
 import {CITY_MEDIA} from './city-media.js';
-/** Tree species in the grove atlas: umbrella pine, cypress, olive, holm oak. */
-export const TREE=Object.freeze({pine:0,cypress:1,olive:2,oak:3});
+/** Tree species in the four-column grove atlas. */
+export const TREE=Object.freeze({pine:0,cypress:1,olive:2,oak:3,palm:4,fir:5,beech:6});
+export const TREE_ATLAS_COLUMNS=4;
 let canvasArt=null;const grove={image:null,sprites:[]},civicSprites={};
 const CIVIC_SPRITES=Object.freeze(['forum','temple','well','market']);
 /** Decodes the grove atlas and civic sprites once; calls `repaint` when they are ready. */
@@ -16,6 +17,11 @@ export function loadCanvasArt(repaint){
 export const cardArtURL=type=>CITY_MEDIA['card-'+type]??null;
 /** A wide painted scene for an occasion or a Compendium page, where one exists. */
 export const sceneArtURL=key=>CITY_MEDIA['scene-'+key]??null;
+/** Role and household illustrations. These represent characters in play. */
+export function personPortrait(key) {
+ const src=CITY_MEDIA['portrait-'+key];
+ return src?`<img class="person-portrait" src="${src}" alt="" width="44" height="44" loading="lazy">`:'';
+}
 export const civicSpriteURL=visual=>CIVIC_SPRITES.includes(visual)?CITY_MEDIA['civic-'+visual]:null;
 /** Draws a civic sprite at `base` (screen point of the parcel centre); false while not available. */
 export function drawCivicSprite(ctx,visual,base,wear){
@@ -25,7 +31,7 @@ export function drawCivicSprite(ctx,visual,base,wear){
 }
 export function drawIllustratedTree(ctx,point,species,height){
  const image=grove.image;if(!image?.naturalWidth)return false;
- if(!grove.sprites[species]){const size=image.width/2,sprite=document.createElement('canvas');sprite.width=sprite.height=144;const s=sprite.getContext('2d');s.imageSmoothingQuality='high';s.drawImage(image,(species%2)*size,Math.floor(species/2)*size,size,size,0,0,144,144);grove.sprites[species]=sprite;}
+ if(!grove.sprites[species]){const size=image.width/TREE_ATLAS_COLUMNS,sprite=document.createElement('canvas');sprite.width=sprite.height=144;const s=sprite.getContext('2d');s.imageSmoothingQuality='high';s.drawImage(image,(species%TREE_ATLAS_COLUMNS)*size,Math.floor(species/TREE_ATLAS_COLUMNS)*size,size,size,0,0,144,144);grove.sprites[species]=sprite;}
  // The tree stands in its own shade: a wide soft pool under the crown and a darker one at the foot, then grass grown up round the trunk.
  const spread=height*(species===TREE.cypress?.12:.25);
  ctx.save();ctx.fillStyle='rgba(40,50,28,.13)';ctx.beginPath();ctx.ellipse(point.x+height*.1,point.y+1,spread*1.25,height*.095,.24,0,Math.PI*2);ctx.fill();

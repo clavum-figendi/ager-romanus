@@ -20,6 +20,15 @@ files += [ART+'textures/terrain/types/'+n for n in ['medit_dirt.dds','medit_farm
 files += [ART+f'actors/structures/romans/{a}.xml' for a in ['house','farmstead','workshop','storehouse']]
 files += [ART+f'terrains/biome-mediterranean/{a}.xml' for a in ['medit_dirt','medit_farmland','medit_road_broken','medit_grass_field_dry']]
 files += [ART+'materials/player_trans_ao_parallax_spec.xml']
+regional=json.loads((PACK/'regional-art.json').read_text())
+for name, model in regional['models'].items():
+    files += [ART+f'meshes/structural/{name}.dae',
+              ART+'actors/structures/'+model['actor'],
+              ART+'textures/skins/structural/'+model['atlas'],
+              ART+'textures/skins/structural/ao/'+model['ao']]
+files += [ART+'textures/terrain/types/'+name for name in regional['terrain'].values()]
+files=list(dict.fromkeys(files))
+
 cache={}
 def fetch(path):
     dest=PACK/'originals'/path;dest.parent.mkdir(parents=True,exist_ok=True)

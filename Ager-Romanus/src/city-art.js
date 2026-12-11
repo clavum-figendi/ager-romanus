@@ -2,7 +2,7 @@
 // fired-clay roofs and a ground map of building shade and trampled earth. Streets are period-correct: compacted gravel
 // (glarea) until the censors of 174 BCE contracted the first silex paving (Livy 41.27).
 import * as THREE from 'three';
-import {TREE} from './city-sprites.js';
+import {TREE,TREE_ATLAS_COLUMNS} from './city-sprites.js';
 import {AGEING,agedMaterial} from './scene-materials.js';
 import {weathered} from './art-palette.js';
 
@@ -80,7 +80,7 @@ gl_FragColor=vec4(mix(color,vec3(.43,.49,.36),edge*(.075+.045*wave)),1.);
    const y=ground(x,z),size=height*(species===TREE.cypress?.25:.49);
    for(const [u,v]of corners){
     points.push(x,y+.008,z);offsets.push((u-.5)*height,v*height);variation.push(seed,seed>.5?-1:1);
-    uvs.push(((species%2)+u)/2,1-(Math.floor(species/2)+1-v)/2);
+    uvs.push(((species%TREE_ATLAS_COLUMNS)+u)/TREE_ATLAS_COLUMNS,1-(Math.floor(species/TREE_ATLAS_COLUMNS)+1-v)/2);
     const sx=x+(u-.5)*size*2+.18*height,sz=z+(v-.5)*size*1.35+.14*height;shadows.push(sx,ground(sx,sz)+.016,sz);shadowUV.push(u,v);
    }
   }
