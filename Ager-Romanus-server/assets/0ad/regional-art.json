@@ -1,0 +1,90 @@
+{
+  "models": {
+    "hele_house_a": {
+      "actor": "hellenes/house.xml",
+      "atlas": "hele_struct_b.png",
+      "ao": "hele_house_a.png"
+    },
+    "hele_house_b": {
+      "actor": "hellenes/house.xml",
+      "atlas": "hele_struct_b.png",
+      "ao": "hele_house_b.png"
+    },
+    "hele_storehouse": {
+      "actor": "hellenes/storehouse.xml",
+      "atlas": "hele_struct_b.png",
+      "ao": "hele_storehouse.png"
+    },
+    "hele_workshop": {
+      "actor": "hellenes/workshop.xml",
+      "atlas": "hele_struct_b.png",
+      "ao": "hele_workshop.png"
+    },
+    "kart_house_01": {
+      "actor": "carthaginians/house.xml",
+      "atlas": "kart_struct.dds",
+      "ao": "kart_house_01.png"
+    },
+    "kart_house_02": {
+      "actor": "carthaginians/house.xml",
+      "atlas": "kart_struct.dds",
+      "ao": "kart_house_02.png"
+    },
+    "kart_storehouse": {
+      "actor": "carthaginians/storehouse.xml",
+      "atlas": "kart_struct.dds",
+      "ao": "kart_storehouse.png"
+    },
+    "kart_workshop": {
+      "actor": "carthaginians/workshop.xml",
+      "atlas": "kart_struct.dds",
+      "ao": "kart_workshop_AO.png"
+    },
+    "gaul_house_a": {
+      "actor": "gauls/house.xml",
+      "atlas": "celt_struct_1.dds",
+      "ao": "gaul_house_a.png"
+    },
+    "gaul_house_b": {
+      "actor": "gauls/house.xml",
+      "atlas": "celt_struct_1.dds",
+      "ao": "gaul_house_b.png"
+    },
+    "gaul_storehouse_a": {
+      "actor": "gauls/storehouse.xml",
+      "atlas": "celt_struct.dds",
+      "ao": "gaul_storehouse_a_ao.png"
+    },
+    "gaul_workshop": {
+      "actor": "gauls/workshop.xml",
+      "atlas": "celt_struct.dds",
+      "ao": "gaul_workshop.png"
+    },
+    "iber_house_1": {
+      "actor": "iberians/house.xml",
+      "atlas": "iber_struct.png",
+      "ao": "iber_house_1_AO.png"
+    },
+    "iber_house_2": {
+      "actor": "iberians/house.xml",
+      "atlas": "iber_struct.png",
+      "ao": "iber_house_2_AO.png"
+    },
+    "iber_storehouse": {
+      "actor": "iberians/storehouse.xml",
+      "atlas": "iber_struct.png",
+      "ao": "iber_storehouse.png"
+    },
+    "iber_siege_workshop_struct1": {
+      "actor": "iberians/workshop.xml",
+      "atlas": "iber_struct.png",
+      "ao": "iber_workshop_ao1.png"
+    }
+  },
+  "terrain": {
+    "anatolia": "aegean_anatolia/grass_dirt_02.png",
+    "savanna": "african_savanna/dirt_plants_01.png",
+    "alpine": "alpine_arctic/grass_01.png",
+    "savanna-sand": "savanna_sand_dunes_100.png"
+  }
+}

@@ -58,7 +58,7 @@
       "acquisitionDate": "2026-11-17",
       "originalLocation": "binaries/data/mods/public/art at 14b258b1026030c3c44e49e092a2771f3bff5245",
       "manifest": "assets/0ad/source-manifest.json",
-      "modifications": "Seven civilian shells fitted to game parcels with original ground origin and UV0/AO1; opaque ochre atlas, selected Mediterranean terrain, derived construction previews. Exact conversions and omissions in assets/0ad/conversion.json and dependencies.json.",
+      "modifications": "Roman, Hellenic, Punic, Gallic and Iberian civilian shells fitted to game parcels at the original ground origin. Independent atlas UV0 and AO UV1. Mediterranean, Aegean-Anatolian, North African and Alpine ground textures. Exact conversions and omissions in assets/0ad/conversion.json and dependencies.json.",
       "redistributionPermission": true,
       "attributionRequired": true
     },
@@ -70,7 +70,7 @@
       "license": "MIT",
       "acquisitionDate": "2026-11-16",
       "originalLocation": "src/scene-architecture.js",
-      "modifications": "Original textured models, terrain, lighting and activity",
+      "modifications": "Original textured models, terrain, lighting and activity; Capitolium, dyeworks, and foundry models and regional countryside village silhouettes",
       "redistributionPermission": true,
       "attributionRequired": true,
       "aiMetadata": {
@@ -227,7 +227,7 @@
       "license": "MIT",
       "licenseFile": "LICENSE",
       "originalLocation": "assets/city/art/grove.webp",
-      "modifications": "Four transparent botanical illustrations, arranged in a 1280 × 1280 runtime atlas. Used by both map renderers.",
+      "modifications": "Seven transparent botanical illustrations in a 2560 × 1280 runtime atlas, used by both map renderers. Palm, silver fir and beech added to the original umbrella pine, cypress, olive and oak.",
       "redistributionPermission": true,
       "attributionRequired": true,
       "generator": "image generation",
@@ -269,10 +269,10 @@
       "license": "MIT",
       "licenseFile": "LICENSE",
       "originalLocation": "tools/city/render_audio.py",
-      "modifications": "The Salt Road, Courts of Olive, and Lamps on the Tiber. Original written melodies and arrangements, rendered from additive and noise synthesis with room responses. Song of Seikilos: the public-domain melody of the Seikilos stele (first or second century CE), its pitches as read from the stone, played on a synthesized plucked string and reed pipe.",
+      "modifications": "The Salt Road, Courts of Olive, and Lamps on the Tiber. Original written melodies and arrangements, rendered from additive and noise synthesis with room responses. Song of Seikilos: the public-domain melody of the Seikilos stele (first or second century CE), its pitches as read from the stone, played on a synthesized plucked string and reed pipe. The Hills of Etruria is an original Etrurian campaign score.",
       "redistributionPermission": true,
       "attributionRequired": true,
-      "generator": "tools/city/render_audio.py",
+      "generator": "tools/city/render_audio.py; tools/city/render_regional_audio.py",
       "licenseUrl": "https://opensource.org/license/mit",
       "acquisitionDate": "2026-12-01"
     },
@@ -283,10 +283,10 @@
       "license": "MIT",
       "licenseFile": "LICENSE",
       "originalLocation": "tools/city/render_audio.py",
-      "modifications": "Twenty-four stereo clips rendered from additive and noise synthesis: crowd voices and an assembly, sheep, clay, carts, water, wood, struck bronze and an alarm, a frame drum and rattles, a bronze horn, a slack drum, rain and distant thunder, and the sounds of tablet, stylus, latch and coins.",
+      "modifications": "Twenty-four stereo clips rendered from additive and noise synthesis: crowd voices and an assembly, sheep, clay, carts, water, wood, struck bronze and an alarm, a frame drum and rattles, a bronze horn, a slack drum, rain and distant thunder, and the sounds of tablet, stylus, latch and coins. Regional works add care house, street watch, clay cutting, presses, loom, soaking vats and fish salting.",
       "redistributionPermission": true,
       "attributionRequired": true,
-      "generator": "tools/city/render_audio.py",
+      "generator": "tools/city/render_audio.py; tools/city/render_regional_audio.py",
       "licenseUrl": "https://opensource.org/license/mit",
       "acquisitionDate": "2026-12-01"
     },
@@ -306,31 +306,200 @@
     },
     {
       "id": "art.illustrations",
-      "source": "Painted scenes of towns, works, carriers and occasions; card pictures of works; wide scenes for occasions; family seals; the inscription stone",
+      "source": "Original paintings of towns, campaign openings, lessons, works, events, Compendium subjects and character portraits",
       "author": "Ager Romanus contributors; AI generated",
       "generator": "image generation; tools/build-plates.mjs; tools/build-city-media.mjs",
       "license": "MIT",
       "licenseUrl": "https://opensource.org/license/mit",
       "licenseFile": "LICENSE",
       "acquisitionDate": "2026-12-07",
-      "originalLocation": "src/plates.js; assets/plates/*.webp; assets/city/art/card-*.webp, scene-*.webp, seal-*.webp, inscription-stone.webp",
-      "modifications": "Cut from larger sheets and paintings, cropped, scaled (plates 288x288, town views 627x627, wide scenes 720x400, seals 96x96) and encoded as WebP. Illegible lettering under one relief was painted over.",
+      "originalLocation": "src/plates.js; assets/plates/*.webp; assets/city/art/card-*.webp, scene-*.webp, seal-*.webp, inscription-stone.webp; assets/city/art/portrait-*.webp",
+      "modifications": "Cut from larger sheets and paintings, cropped, scaled (plates 288x288, town views 627x627, wide scenes 720x400, seals 96x96) and encoded as WebP. Illegible lettering under one relief was painted over. Country portraits are role illustrations. Added Republican town views and wide scenes, sized to 627 × 627 and 720 × 400. Added 192 × 192 character portraits.",
       "redistributionPermission": true,
       "attributionRequired": true
     },
     {
-      "id": "art.town-views-rendered",
-      "source": "Captures of the game's own 3D towns (which use 0 A.D. houses and ground textures by Wildfire Games and contributors), with sky and far country painted procedurally",
-      "author": "Ager Romanus contributors, AI-assisted",
-      "generator": "tools/render-town-plates.mjs; tools/paint-town-plates.py; tools/build-plates.mjs",
-      "license": "CC-BY-SA-3.0",
-      "licenseFile": "docs/licenses/0ad-art.txt",
-      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "id": "audio.seikilos-sung",
+      "source": "https://commons.wikimedia.org/wiki/File:%CE%9F_%CE%95%CF%80%CE%B9%CF%84%CE%AC%CF%86%CE%B9%CE%BF%CF%82_%CF%84%CE%BF%CF%85_%CE%A3%CE%B5%E1%BF%96%CE%BA%CE%B9%CE%BB%CE%BF%CF%85_-_Epitaph_of_Seikilos.ogg",
+      "author": "Marcus Harvey (User:Byz)",
+      "license": "CC-BY-SA-2.5",
       "acquisitionDate": "2026-12-11",
-      "originalLocation": "assets/plates/carteia.webp, narbo.webp, corinth.webp, carthage.webp, palma.webp, sinope.webp, lugdunum.webp; src/plates.js",
-      "modifications": "Seven town views, 627x627. Each town is grown eight idle years in the simulation and captured from the built game at its lowest tilt (the houses and ground textures in the capture are the game's adapted 0 A.D. art, so these views are shared under the same CC BY-SA 3.0 licence); a sky, a sea where the town has one and the mountains the place is known for are drawn above it, and the picture is passed through an oil-painting filter.",
+      "originalLocation": "assets/city/audio/seikilos-sung.ogg",
+      "modifications": "Resampled and re-encoded as Ogg Vorbis.",
       "redistributionPermission": true,
-      "attributionRequired": true
+      "attributionRequired": true,
+      "sourceFile": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/b/b6/%CE%9F_%CE%95%CF%80%CE%B9%CF%84%CE%AC%CF%86%CE%B9%CE%BF%CF%82_%CF%84%CE%BF%CF%85_%CE%A3%CE%B5%E1%BF%96%CE%BA%CE%B9%CE%BB%CE%BF%CF%85_-_Epitaph_of_Seikilos.ogg",
+        "bytes": 918000,
+        "sha256": "f8b5fdfdd3358d49e8b4cd2f7d8887c18a3640b42c1f643b9bdb4e2454f9cca4"
+      },
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5/"
+    },
+    {
+      "id": "audio.seikilos-midi",
+      "source": "https://commons.wikimedia.org/wiki/File:Seikilos.mid",
+      "author": "Chinasaur",
+      "license": "Public domain",
+      "acquisitionDate": "2026-12-11",
+      "originalLocation": "assets/city/audio/seikilos-midi.ogg; assets/city/audio/sources/seikilos-midi.mid",
+      "modifications": "Rendered from the original MIDI with plucked synthesis and room response.",
+      "redistributionPermission": true,
+      "attributionRequired": false,
+      "sourceFile": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/6/6f/Seikilos.mid",
+        "bytes": 640,
+        "sha256": "191a34defb6cb41feb6904ac64f5e16c2d7ebb6ace19f314ea26d75b7cf54688"
+      },
+      "generator": "tools/city/render_regional_audio.py"
+    },
+    {
+      "id": "audio.delphic-hymn",
+      "source": "https://commons.wikimedia.org/wiki/File:1st_delphic_hymn.mid",
+      "author": "Rnabet, revised by Codell",
+      "license": "Public domain",
+      "acquisitionDate": "2026-12-11",
+      "originalLocation": "assets/city/audio/delphic-hymn.ogg; assets/city/audio/sources/delphic-hymn.mid",
+      "modifications": "Rendered from the original MIDI with plucked synthesis and room response.",
+      "redistributionPermission": true,
+      "attributionRequired": false,
+      "sourceFile": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/0/09/1st_delphic_hymn.mid",
+        "bytes": 1917,
+        "sha256": "7f32f75adcac4cc386d15f609c2db9550376391bc3d6455bb1e43dd2c16b1ffb"
+      },
+      "generator": "tools/city/render_regional_audio.py"
+    },
+    {
+      "id": "audio.carnyx",
+      "source": "https://commons.wikimedia.org/wiki/File:Carnyx.ogg",
+      "author": "Kabuto 7",
+      "license": "CC-BY-SA-3.0",
+      "acquisitionDate": "2026-12-11",
+      "originalLocation": "assets/city/audio/carnyx.ogg",
+      "modifications": "Resampled and re-encoded as Ogg Vorbis.",
+      "redistributionPermission": true,
+      "attributionRequired": true,
+      "sourceFile": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Carnyx.ogg",
+        "bytes": 233289,
+        "sha256": "cf84161f4b772f608dae29c5ccbd6ca4fd900d436c109a368c0a9cfcbe9879f4"
+      },
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+    },
+    {
+      "id": "audio.alba-longa",
+      "source": "https://gitea.wildfiregames.com/0ad/0ad/src/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/audio/music/Alba_Longa_Burns.ogg",
+      "author": "Wildfire Games and contributors",
+      "license": "CC-BY-SA-3.0",
+      "acquisitionDate": "2026-12-11",
+      "originalLocation": "assets/city/audio/alba-longa.ogg",
+      "modifications": "Resampled and re-encoded as Ogg Vorbis.",
+      "redistributionPermission": true,
+      "attributionRequired": true,
+      "sourceFile": {
+        "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/audio/music/Alba_Longa_Burns.ogg",
+        "bytes": 3220508,
+        "sha256": "7535efb5c6117a4e76e2bad76213f7512c61bd567b3c4aa3f2ff4db763c2dd30"
+      },
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+    },
+    {
+      "id": "audio.mountain-idyll",
+      "source": "https://gitea.wildfiregames.com/0ad/0ad/src/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/audio/music/Mountain_Idyll.ogg",
+      "author": "Wildfire Games and contributors",
+      "license": "CC-BY-SA-3.0",
+      "acquisitionDate": "2026-12-11",
+      "originalLocation": "assets/city/audio/mountain-idyll.ogg",
+      "modifications": "Resampled and re-encoded as Ogg Vorbis.",
+      "redistributionPermission": true,
+      "attributionRequired": true,
+      "sourceFile": {
+        "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/audio/music/Mountain_Idyll.ogg",
+        "bytes": 1690841,
+        "sha256": "3cea8ffeed840fc0aea11f7ce6faa1108d30dc110008b4df325c548e4867f60b"
+      },
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+    },
+    {
+      "id": "audio.rain-recorded",
+      "source": "https://gitea.wildfiregames.com/0ad/0ad/src/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/audio/ambient/weather/rain_11.ogg",
+      "author": "Wildfire Games and contributors",
+      "license": "CC-BY-SA-3.0",
+      "acquisitionDate": "2026-12-11",
+      "originalLocation": "assets/city/audio/rain-recorded.ogg",
+      "modifications": "Excerpt (15–33 s), resampled and re-encoded as Ogg Vorbis.",
+      "redistributionPermission": true,
+      "attributionRequired": true,
+      "sourceFile": {
+        "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/audio/ambient/weather/rain_11.ogg",
+        "bytes": 4845179,
+        "sha256": "e06fedc54b75e9191124f4cfa3fe0d2a8cdb98d72cb13d53f42a60996a5f7eba"
+      },
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+    },
+    {
+      "id": "audio.assembly-recorded",
+      "source": "https://gitea.wildfiregames.com/0ad/0ad/src/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/audio/ambient/building/amb_trade_11.ogg",
+      "author": "Wildfire Games and contributors",
+      "license": "CC-BY-SA-3.0",
+      "acquisitionDate": "2026-12-11",
+      "originalLocation": "assets/city/audio/assembly-recorded.ogg",
+      "modifications": "Six-second excerpt with a two-second fade, also mixed under the synthesized Latin vote crier.",
+      "redistributionPermission": true,
+      "attributionRequired": true,
+      "sourceFile": {
+        "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/audio/ambient/building/amb_trade_11.ogg",
+        "bytes": 188931,
+        "sha256": "ea5a446489d5852ea7891df91a61f054459554a8060567ffca69aa6a0f41f219"
+      },
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+    },
+    {
+      "id": "audio.alarm-recorded",
+      "source": "https://gitea.wildfiregames.com/0ad/0ad/src/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/audio/interface/alarm/alarmattackcity_1.ogg",
+      "author": "Wildfire Games and contributors",
+      "license": "CC-BY-SA-3.0",
+      "acquisitionDate": "2026-12-11",
+      "originalLocation": "assets/city/audio/alarm-recorded.ogg",
+      "modifications": "Resampled and re-encoded as Ogg Vorbis.",
+      "redistributionPermission": true,
+      "attributionRequired": true,
+      "sourceFile": {
+        "url": "https://gitea.wildfiregames.com/0ad/0ad/media/commit/14b258b1026030c3c44e49e092a2771f3bff5245/binaries/data/mods/public/audio/interface/alarm/alarmattackcity_1.ogg",
+        "bytes": 46018,
+        "sha256": "c2f408e10b92d16c220dd9eb68305389863e891be39a36a642b134b3d53760c7"
+      },
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+    },
+    {
+      "id": "audio.latin-census-herald",
+      "source": "Original Latin call “Civēs Rōmānī, ad cēnsum adeste!”",
+      "author": "Ager Romanus contributors, AI-assisted",
+      "license": "MIT",
+      "licenseFile": "LICENSE",
+      "generator": "eSpeak NG 1.52 Latin voice; ffmpeg",
+      "originalLocation": "assets/city/audio/census-herald.ogg",
+      "modifications": "Synthesized voice with filtering and stone-courtyard echo.",
+      "redistributionPermission": true,
+      "attributionRequired": true,
+      "acquisitionDate": "2026-12-11"
+    },
+    {
+      "id": "audio.feast-drum",
+      "source": "https://commons.wikimedia.org/wiki/File:Headless_tambourine.wav",
+      "author": "Michielderoo; arrangement by Ager Romanus contributors",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquisitionDate": "2026-12-11",
+      "originalLocation": "assets/city/audio/feast-drum.ogg",
+      "modifications": "Filtered four-second excursion from the recorded tambourine mixed with the original synthesized frame-drum rhythm and encoded to Ogg Vorbis.",
+      "redistributionPermission": true,
+      "attributionRequired": false,
+      "sourceFile": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/0/03/Headless_tambourine.wav",
+        "bytes": 2506336,
+        "sha256": "807eb244c37bb8f3881f4c6b0a1c803629ce5f7ae153d8d5fefe7a6bff30c4c0"
+      }
     }
   ],
   "runtimeExternalAssets": [],
