@@ -510,7 +510,8 @@ function updateHUD(redraw = false) {
   if (roadPlan && (roadPlan.day !== world.day || roadPlan.revision !== commandRevision || roadPlan.campaign !== campaignGeneration || roadPlan.remote !== remote.generation || remote.view || remote.joining || remote.token)) cancelRoadPlan();
   atlas.setWorld(world); rural.setWorld(world); updateRuralInspector();
   sound.setScene(started ? viewLevel : 'title');
-  sound.setPlace(started ? world.geography?.placeId ?? null : null);
+  // A town with no place of its own (a lesson, a seeded colony) hears the pieces common to every country.
+  sound.setPlace(started ? world.geography?.placeId ?? 'italia' : null);
   renderer.setActivity?.({ paused, speed });
   const scenario = getContent(world).scenarios[world.options.scenario || 'colony'];
   if (scenario) $('#scenario-name').textContent = readable(scenario.name.split(' · ')[0]);

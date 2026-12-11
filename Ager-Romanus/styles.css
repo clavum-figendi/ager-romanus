@@ -1147,6 +1147,10 @@ dialog.campaign-briefing .briefing-caption { font-size: 12px; opacity: .8; }
   .welcome .campaign-pick {grid-template-columns:minmax(0,1fr);}
   .title-map-wrap {border:0;border-bottom:1px solid #b39f744c;}
   .welcome .title-map {width:100%;height:auto;max-height:none;}
+  /* The names are too small to read at this width: the list above the map names the towns, and the map keeps the chosen one. */
+  .title-map .pin:not(.on) .pin-label, .title-map .city, .title-map .sea-label {display:none;}
+  .title-map .pin.on .pin-label {font-size:17px;stroke-width:4px;}
+  .title-map .land-label {font-size:12px;}
   .welcome .place-card {gap:6px;}
 }
 @media (max-height:620px) and (min-width:761px) {
@@ -1606,3 +1610,8 @@ body.sources .fn { display: block; }
 
 /* A button and the link beside it keep a little air between them. */
 button + .text-button, .primary + .text-button { margin-left: 10px; }
+/* On a phone the office is taken from a bar across the foot of the screen, not a button laid over the town's name. */
+@media (max-width:470px) {
+  .welcome .welcome-actions {width:auto;margin:0 -15px;bottom:0;padding:8px 15px;border-radius:0;}
+  .welcome .welcome-actions .cta {width:100%;justify-content:center;}
+}

@@ -81,7 +81,7 @@ export function groundMonth(w, ctx, publishHealth, homes, damage) {
     const loss = (Math.ceil(3 * sick / homes.length) + Math.ceil(country * low.length / homes.length)) * peak;
     if (loss) {
       publishHealth(-loss);
-      if (doy === 240) ctx.report?.('population', 'Late-summer fever', `${sick ? `${sick} household${sick > 1 ? 's' : ''} near the marsh fall ill` : 'The fever comes in from the marshes around the town'}${country && low.length ? `, and the low-lying quarters suffer as every year here` : ''}. Drain the marsh and build on higher ground.`, 'significant');
+      if (doy === 240) ctx.report?.('population', 'Late-summer fever', `${sick ? `${sick} household${sick > 1 ? 's' : ''} near the marsh fall ill` : 'The fever comes in from the marshes around the town'}${country && low.length ? `, and the low-lying quarters suffer as every year here` : ''}. Drain the marsh and build on higher ground.`, w.day < 360 || sick > 2 ? 'significant' : 'info');
     }
   }
   // Storm floods: low buildings beside the water lose condition; granaries there lose grain.

@@ -6,7 +6,7 @@ import { escapeHTML as esc, supplyBar as bar } from './view.js';
 import { townOf } from './towns.js';
 import { EMPORIA } from './realm.js';
 import { institutionalProfile } from './republican-governance.js';
-const KIND = { brigands: 'Brigands', pirates: 'Pirates', foragers: 'Enemy foragers' };
+const KIND = { brigands: 'Brigands', pirates: 'Pirates', foragers: 'Enemy foragers', raiders: 'A war band' };
 const word = v => v < 20 ? 'none' : v < 40 ? 'slight' : v < 60 ? 'some' : v < 80 ? 'strong' : 'intense';
 
 /**

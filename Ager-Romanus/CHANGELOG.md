@@ -1,5 +1,16 @@
 # Ager Romanus · Changelog
 
+## 1.57.1 — The sea beyond the map; smaller repairs
+
+- **The sea runs on past the edge of the map.** It was meant to since 1.56 and never did: the water beyond the edge was built facing downward, so it was not drawn, and every coast ended in a straight cut against the haze. It is now drawn. The sea is also read along stretches of each side, not a whole side at a time, so a bay that takes part of a side opens onto water there and onto haze where the side is land, and the haze shades from one to the other.
+- **"undefined on the road from Tunes."** A war band sent by a border people had no name in Neighbours & supply. It is "A war band".
+- **Region card.** The small map in At a glance was cropped so close that the town's name ran off it; it now shows the country round the town.
+- **Phone.** On the title screen the names on the map were too small to read and are left to the list above it, with the chosen town named large; Take office is a bar across the foot of the screen instead of a button lying over the town's name.
+- **Late-summer fever** in marsh country was announced as urgent news every year. It is urgent in the first year, and whenever more than two households fall ill; otherwise it is an ordinary entry.
+- **Music in the lessons.** A town with no country of its own (a lesson, a seeded colony) hears the common pieces, not another country's.
+- **Assets wanted.** `ASSETS-WANTED.md` lists what the game still lacks or makes do with: town views, occasion pictures, portraits, building sets, ground textures, trees, recordings.
+- Checked and found clean: every register rendered for all sixteen registry towns over fourteen played years shows no stray "undefined", "NaN" or "null".
+
 ## 1.57.0 — The whole sea on the title map; heirs, followers and droughts; more to hear
 
 - **The title map is the Mediterranean.** The old map was Italy with an inset for Spain and four boxes floating in the sea. It now runs from the Pillars of Hercules to Pontus, with every town in its true place on a real coastline (Natural Earth), the lands and seas named, and a dozen great cities marked for bearings. The small Region card in At a glance crops the same map.

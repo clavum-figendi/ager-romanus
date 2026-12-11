@@ -75,7 +75,7 @@ export const PITCH = {
 export const placeOf = scenario => PLACES.find(p => p.scenarios.includes(scenario)) || null;
 
 /** A close crop of the map around one town, for small cards. */
-export function titleMapCrop(placeId, w = 92, h = 52) {
+export function titleMapCrop(placeId, w = 176, h = 99) {
   const p = PLACES.find(x => x.id === placeId), [x, y] = p ? pinAt(p) : project(12.48, 41.89);
   return titleMapSVG(placeId).replace(`viewBox="0 0 ${W} ${H}"`, `viewBox="${(x - w / 2).toFixed(1)} ${(y - h / 2).toFixed(1)} ${w} ${h}" preserveAspectRatio="xMidYMid slice"`);
 }

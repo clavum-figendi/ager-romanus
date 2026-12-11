@@ -142,7 +142,7 @@ pub fn ground_month(w: &V, homes: &[V], damage: impl Fn(&V)) {
             if doy == 240.0 {
                 let head = if sick > 0.0 { format!("{} household{} near the marsh fall ill", num_to_string(sick), if sick > 1.0 { "s" } else { "" }) } else { "The fever comes in from the marshes around the town".to_string() };
                 let tail = if country > 0.0 && !low.is_empty() { ", and the low-lying quarters suffer as every year here" } else { "" };
-                report_s(w, "population", "Late-summer fever", &format!("{head}{tail}. Drain the marsh and build on higher ground."), "significant");
+                report_s(w, "population", "Late-summer fever", &format!("{head}{tail}. Drain the marsh and build on higher ground."), if w.f("day") < 360.0 || sick > 2.0 { "significant" } else { "info" });
             }
         }
     }

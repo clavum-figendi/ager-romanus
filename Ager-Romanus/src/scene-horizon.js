@@ -17,32 +17,49 @@ export function seaSides(map){
  const {width:w,height:h,tiles}=map,wet=(pick,n)=>{let count=0;for(let i=0;i<n;i++)count+=pick(i)?.terrain==='water';return count/n>=.8;};
  return {n:wet(i=>tiles[i],w),s:wet(i=>tiles[(h-1)*w+i],w),w:wet(i=>tiles[i*w],h),e:wet(i=>tiles[i*w+w-1],h)};
 }
-/** Haze: the land dissolves into it at the map's edge; over the sea it only gathers far out. Where a land side meets
- *  a sea side the haze thins toward the corner, so the coast runs out into open water, not into a wall of fog. */
-const NEXT={n:'e',e:'s',s:'w',w:'n'},BEFORE={n:'w',e:'n',s:'e',w:'s'},CUTS=12;
-function mist(w,h,sea){
+/** How far each stretch of each side is open water, 0–1: a side is read in CUTS stretches, and a stretch is sea when
+ *  at least four of its edge parcels in five are water. A bay that takes half a side is sea along that half only. */
+const CUTS=12;
+export function seaCuts(map){
+ const {width:w,height:h,tiles}=map,edge={n:i=>tiles[i],s:i=>tiles[(h-1)*w+w-1-i],w:i=>tiles[(h-1-i)*w],e:i=>tiles[i*w+w-1]},out={};
+ for(const side of ['n','e','s','w']){
+  const n=side==='n'||side==='s'?w:h;
+  out[side]=Array.from({length:CUTS},(_,c)=>{const from=Math.floor(c*n/CUTS),to=Math.max(from+1,Math.floor((c+1)*n/CUTS));let wet=0;for(let i=from;i<to;i++)wet+=edge[side](i)?.terrain==='water';return wet/(to-from)>=.8?1:0;});
+ }
+ return out;
+}
+/** Haze: the land dissolves into it at the map's edge; over the sea it only gathers far out. Between a stretch of
+ *  land and a stretch of sea the one shades into the other, so a coast runs out into open water and not into a wall
+ *  of fog, and the sea beyond the edge is lost in haze before it can end in a line. */
+const NEXT={n:'e',e:'s',s:'w',w:'n'},BEFORE={n:'w',e:'n',s:'e',w:'s'},RINGS=[-2,0,.8,6,14,26,46,REACH],landHaze=d=>d<=-2?0:d<=0?.85*(d+2)/2:d<.8?.85+.15*d/.8:1,seaHaze=d=>d<=0?0:d<=14?.3*d/14:d<=46?.3+.7*(d-14)/32:1;
+function mist(w,h,cuts){
  const positions=[],colors=[];
  for(const side of ['n','e','s','w']){
-  const f=frame(side,w,h),rings=sea[side]?[[-2,0],[0,0],[14,.3],[46,1],[REACH,1]]:[[-2,0],[0,.85],[.8,1],[REACH,1]];
-  // Along a land side, 0 at a corner shared with a sea side and 1 a third of the way in.
-  const thin=u=>sea[side]?1:Math.min(sea[BEFORE[side]]?smooth(u/.3):1,sea[NEXT[side]]?smooth((1-u)/.3):1);
-  for(let r=0;r<rings.length-1;r++)for(let c=0;c<CUTS;c++){
-   const [d0,a0]=rings[r],[d1,a1]=rings[r+1],u0=c/CUTS,u1=(c+1)/CUTS,corners=[[u0,d0,a0],[u1,d0,a0],[u0,d1,a1],[u1,d1,a1]];
-   for(const i of [0,2,1,1,2,3]){const [u,d,a]=corners[i],[x,z]=f.at(f.fan(u,d),d);positions.push(x,.1,z);colors.push(1,1,1,a*(d>0?thin(u):Math.max(thin(u),.35)));}
+  // How much of the sea each cut line sees: the mean of the stretches either side of it. At a corner the
+  // neighbour is the first or last stretch of the side that meets it there.
+  const f=frame(side,w,h),c=cuts[side],seen=Array.from({length:CUTS+1},(_,i)=>((c[i-1]??cuts[BEFORE[side]][CUTS-1])+(c[i]??cuts[NEXT[side]][0]))/2);
+  for(let r=0;r<RINGS.length-1;r++)for(let k=0;k<CUTS;k++){
+   const corners=[[k,RINGS[r]],[k+1,RINGS[r]],[k,RINGS[r+1]],[k+1,RINGS[r+1]]];
+   for(const i of [0,2,1,1,2,3]){const [cut,d]=corners[i],u=cut/CUTS,[x,z]=f.at(f.fan(u,d),d);positions.push(x,.1,z);colors.push(1,1,1,landHaze(d)*(1-seen[cut])+seaHaze(d)*seen[cut]);}
   }
  }
  const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,4));
  const mesh=new THREE.Mesh(geometry,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,depthTest:false,depthWrite:false,fog:false,toneMapped:false,side:THREE.DoubleSide}));
  mesh.name='mist';mesh.renderOrder=5;mesh.frustumCulled=false;return mesh;
 }
-/** The sea running on past the map's edge, in the same water as the map's own. */
-function seaApron(map,sea,material){
+/** The sea running on past the map's edge wherever the edge is sea, in the same water as the map's own. It fans out
+ *  with the haze over it, so its far side is never seen. */
+function seaApron(map,cuts,material){
  const {width:w,height:h}=map,shore=coastGrid(map),positions=[],uvs=[],depths=[];
  for(const side of ['n','e','s','w']){
-  if(!sea[side])continue;const f=frame(side,w,h),n=Math.round(f.length),rings=[0,6,SEAWARD];
-  for(let i=0;i<n;i++)for(let r=0;r<rings.length-1;r++){
-   const corners=[[i/n,rings[r]],[(i+1)/n,rings[r]],[i/n,rings[r+1]],[(i+1)/n,rings[r+1]]];
-   for(const k of [0,2,1,1,2,3]){const [u,d]=corners[k],[x,z]=f.at(f.fan(u,d,5),d),[ex,ez]=f.at(u,0);positions.push(x,-.035,z);uvs.push(x*2,z*2);depths.push(Math.min(8,Math.max(0,shore(Math.round(ex),Math.round(ez)))+d));}
+  const f=frame(side,w,h),n=Math.round(f.length),rings=[0,6,SEAWARD];
+  for(let i=0;i<n;i++){
+   if(!cuts[side][Math.min(CUTS-1,Math.floor(i*CUTS/n))])continue;
+   for(let r=0;r<rings.length-1;r++){
+    const corners=[[i/n,rings[r]],[(i+1)/n,rings[r]],[i/n,rings[r+1]],[(i+1)/n,rings[r+1]]];
+    // Wound to face the sky: the sea's material draws one face only.
+    for(const k of [0,1,2,2,1,3]){const [u,d]=corners[k],[x,z]=f.at(f.fan(u,d),d),[ex,ez]=f.at(u,0);positions.push(x,-.035,z);uvs.push(x*2,z*2);depths.push(Math.min(8,Math.max(0,shore(Math.round(ex),Math.round(ez)))+d));}
+   }
   }
  }
  if(!positions.length)return null;
@@ -81,7 +98,7 @@ function ranges(map,list){
 }
 /** Everything beyond the map for one place. `setMist` follows the weather; `dispose` frees what was made here. */
 export function buildHorizon(map,look,seaMaterial){
- const group=new THREE.Group(),sea=seaSides(map),haze=mist(map.width,map.height,sea),apron=seaMaterial?seaApron(map,sea,seaMaterial):null,far=ranges(map,look.ranges??[]);
+ const group=new THREE.Group(),sea=seaSides(map),cuts=seaCuts(map),haze=mist(map.width,map.height,cuts),apron=seaMaterial?seaApron(map,cuts,seaMaterial):null,far=ranges(map,look.ranges??[]);
  group.name='horizon';for(const mesh of [apron,haze,far])if(mesh)group.add(mesh);
  return {group,sea,features:(look.ranges??[]).length,
   setMist(colour){haze.material.color.set(colour);if(far){const c=new THREE.Color(colour);far.material.color.setRGB(c.r/FAIR_MIST.r,c.g/FAIR_MIST.g,c.b/FAIR_MIST.b);}},
