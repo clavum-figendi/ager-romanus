@@ -1,5 +1,17 @@
 # Ager Romanus · Changelog
 
+## 1.58.0 — Painted towns, regional building, and recordings
+
+The assets listed as wanted in 1.57.1, supplied and wired in.
+
+- **Every town and every opening has its painting.** The seven towns whose views were rendered from the game (Carteia, Narbo, Corinth, Carthage, Palma, Sinope, Lugdunum) have painted views. Each later opening has its own picture (Cosa 197, Fregellae 177, Alba Fucens 209, 167 and 91, Paestum 216, Placentia 190, Brundisium 200, Aquileia 169, Tarraco 197, Puteoli 105, Narbo 45, Carthage 44), as do Ostia's three campaigns, the seeded colony and the seven lessons. The title screen shows the painting of the town chosen.
+- **Occasions are pictured.** Earthquake, flood, gale, locusts, fire, pestilence, fever, a death in a leading house, a patron's heir, the census, the levy, a raid, omens and the senate's answer now have picture cards. Every one of the 57 buildings has a wide scene for its completion, and every Compendium topic a painting.
+- **Faces.** Portraits for the patron, the rival, the priest, the merchant, the heads of the six houses, your kin and the envoys of Gallic, Greek, Iberian and Punic peoples.
+- **Towns are built in their own manner.** Greek houses at Agyrium, Paestum, Corinth and Sinope; Punic at Carthage and Carteia; Iberian at Tarraco and Palma; Gallic at Narbo and Lugdunum (0 A.D., CC BY-SA 3.0). Three regional grounds (Anatolian, savanna, alpine) replace the tinted common one where they belong. Palms grow at Carthage, Carteia and Palma; fir and beech at Lugdunum and Aquileia.
+- **Recordings.** The Epitaph of Seikilos sung (Marcus Harvey) and from Chinasaur's notation, the First Delphic Hymn, and the carnyx, as on the playlist. "Alba Longa Burns" at Ostia and "Mountain Idyll" at Fregellae and Alba Fucens from 0 A.D., and an original piece, "The Hills of Etruria", at Cosa: every town now has music of its own country. Recorded rain, crowd and alarm replace synthesised ones; the feast has a recorded tambourine; the vote and the census have a Latin crier (a synthesised voice). Sixteen more works are heard when the camera is near them.
+- **The WebAssembly core is rebuilt** and reproduces every conformance vector, so its 28 tests pass again.
+- **Size.** The single-file game is 62.8 MB, up from 41.1 MB.
+
 ## 1.57.1 — The sea beyond the map; smaller repairs
 
 - **The sea runs on past the edge of the map.** It was meant to since 1.56 and never did: the water beyond the edge was built facing downward, so it was not drawn, and every coast ended in a straight cut against the haze. It is now drawn. The sea is also read along stretches of each side, not a whole side at a time, so a bay that takes part of a side opens onto water there and onto haze where the side is land, and the haze shades from one to the other.

@@ -4,21 +4,21 @@ version = 4
 
 [[package]]
 name = "ager-cli"
-version = "1.57.1"
+version = "1.58.0"
 dependencies = [
  "ager-core",
 ]
 
 [[package]]
 name = "ager-core"
-version = "1.57.1"
+version = "1.58.0"
 dependencies = [
  "libm",
 ]
 
 [[package]]
 name = "ager-wasm"
-version = "1.57.1"
+version = "1.58.0"
 dependencies = [
  "ager-core",
 ]

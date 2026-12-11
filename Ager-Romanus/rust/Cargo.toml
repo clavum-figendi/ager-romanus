@@ -3,7 +3,7 @@ members = ["ager-core", "ager-cli", "ager-wasm"]
 resolver = "3"
 
 [workspace.package]
-version = "1.57.1"
+version = "1.58.0"
 edition = "2024"
 license = "MIT"
 
