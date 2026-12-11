@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {noise,heightAt,visualFor} from './scene-model.js';
+import {noise,heightAt,visualFor,skyOf} from './scene-model.js';
 import {townJourneys,waterTraffic,sampleJourney,localCargo,roadOut,pathPosition} from './town-journeys.js';
 import {NUNDINAE} from './sim.js';
 import {nearTown,placeName} from './travellers.js';
@@ -260,9 +260,9 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
  for(const t of map.tiles.filter(t=>t.building?.progress===100&&visualFor(t.building.type,definitions)==='market').slice(0,quality==='low'?1:3)){
   for(let i=0;i<(quality==='low'?6:12);i++){const ang=noise(t.id,i+400)*Math.PI*2,r=.62+noise(t.id,i+420)*.38,a=actor('shopper',t.x+.5+Math.cos(ang)*r,t.y+.5+Math.sin(ang)*r,{heading:Math.PI/2-ang+Math.PI,slot:shoppers.length,mode:crowdMode(world),visible:!!crowdMode(world)});person(a,['linen','wool','sage','ochre','tunicBlue','red'][i%6],i%5===4?'citizen':null);shoppers.push(a);}
  }
- // Windblown rain is visible only when the authoritative weather calls for it.
- const rainy=/rain|storm|wet/.test(world.weather||'');
- if(rainy&&quality!=='low')for(let i=0;i<200;i++){const a=actor('rain',noise(i,61)*map.width,noise(i,62)*map.height);part(a,'cylinder','linen',0,1,0,.003,.16,.003,0,0,-.18);}
+ // Windblown rain falls on the wet days of the year (skyOf); the streaks stand ready and are shown or hidden, never rebuilt.
+ const drops=[],wet=w=>/rain|storm/.test(skyOf(w));
+ if(quality!=='low')for(let i=0;i<200;i++){const a=actor('rain',noise(i,61)*map.width,noise(i,62)*map.height);part(a,'cylinder','linen',0,1,0,.003,.16,.003,0,0,-.18);a.visible=wet(world);drops.push(a);}
  for(const [key,list]of parts){const [shape,m]=key.split('/');const mesh=new THREE.InstancedMesh(geometries[shape],materials[m],list.length);mesh.name=`activity/${key}`;mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);mesh.castShadow=m!=='smoke';mesh.frustumCulled=false;group.add(mesh);meshes.set(key,mesh);}
  function update(time){
   for(const a of actors){
@@ -328,7 +328,7 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
   }mesh.instanceMatrix.needsUpdate=true;}
  }
  update(0);
- function setWorld(next,nextPicture=picture){current=next;picture=nextPicture;setCargo(next);setBoats(next);setErrands(next);const mode=crowdMode(next);for(const a of shoppers){a.mode=mode;a.visible=!!mode;}}
+ function setWorld(next,nextPicture=picture){current=next;picture=nextPicture;setCargo(next);setBoats(next);setErrands(next);const mode=crowdMode(next);for(const a of shoppers){a.mode=mode;a.visible=!!mode;}const rain=wet(next);for(const a of drops)a.visible=rain;}
  /** The selectable figure nearest a screen point, with its facts. Walkers are street-use texture, not tracked people, so they are not selectable. */
  function pick(point,project){
   let best=null,gap=Infinity;

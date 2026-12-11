@@ -24,7 +24,8 @@ import { buildingPreview } from './building-previews.js';
 import { illustration } from './illustrations.js';
 import { civicSpriteURL, cardArtURL, sceneArtURL } from './city-sprites.js';
 import { CITY_MEDIA } from './city-media.js';
-import { SOUNDS, MUSIC } from './city-sounds.js';
+import { SOUNDS, MUSIC, eventCue, districtClip } from './city-sounds.js';
+import { skyOf } from './scene-model.js';
 import { Soundscape } from './audio.js';
 import { setLatinNames, latinNames } from './latin-names.js';
 import { CIVIL_MONTHS } from './civil-calendar.js';
@@ -159,6 +160,8 @@ function hideTip(el) { if (!el || el === tipFor) { tip.hidden = true; tipFor = n
 document.addEventListener('pointerover', ev => { tipTouch = ev.pointerType === 'touch'; const el = ev.target.closest?.('[data-tip]'); if (el) showTip(el); });
 document.addEventListener('pointerout', ev => { const el = ev.target.closest?.('[data-tip]'); if (el && !el.contains(ev.relatedTarget)) hideTip(el); });
 document.addEventListener('focusin', ev => { const el = ev.target.closest?.('[data-tip]'); if (el) showTip(el); });
+// A label has done its work once its button is pressed; left up, it sits over whatever the button opened beneath it.
+document.addEventListener('click', () => { if (!tipTouch) hideTip(); }, true);
 document.addEventListener('focusout', ev => hideTip(ev.target.closest?.('[data-tip]')));
 document.addEventListener('pointerdown', ev => { tipTouch = ev.pointerType === 'touch'; hideTip(); }, true);
 
@@ -444,7 +447,7 @@ function occasionOf(event) {
 /** A picture card for an occasion: the painting, the title and the account of it; opens the chronicle. */
 function showScene(event, plate, scene, opens = 'chronicle') {
   const box = $('#toasts'), t = document.createElement('button'), wide = sceneArtURL(scene), picture = wide ?? PLATES[plate] ?? plateFor(plate, BUILDINGS[plate]);
-  t.className = `toast scene${wide ? ' lavish' : ''}`; t.dataset.panel = opens;
+  t.className = `toast scene${wide ? ' lavish' : ''}`; t.dataset.panel = opens; t.dataset.day = world.day; t.dataset.shown = performance.now();
   // A finished work is announced by what it does for the town.
   const text = event.category === 'construction' && BUILDINGS[plate] ? BUILDINGS[plate].description : event.text;
   t.innerHTML = `${picture ? `<img src="${picture}" alt="">` : `<i class="scene-ico">${ico(eventIcon(event), 44)}</i>`}<span><strong>${e(event.title)}</strong><small>${e(readable(text))}</small></span>`;
@@ -454,6 +457,7 @@ function showScene(event, plate, scene, opens = 'chronicle') {
 }
 function notify(text, error = false, icon = null, kind = '') {
   text = readable(text);
+  if (error && icon !== 'military') sound.cue('refuse');
   if (panel) {
     modalNotice.textContent = text; modalNotice.classList.toggle('error', error); modalNotice.hidden = false;
     clearTimeout(modalNotice.timer); modalNotice.timer = setTimeout(() => (modalNotice.hidden = true), error ? 6500 : 4500);
@@ -479,7 +483,9 @@ function renderFeed() {
 }
 
 // ── HUD ─────────────────────────────────────────────────────────────────────
-const WEATHER_TIP = { fair: 'Fair skies', rain: 'Rain', storm: 'Storm', dry: 'Dry season' };
+// The year's outlook, which the harvest follows, and the sky of the day.
+const WEATHER_TIP = { fair: 'An ordinary year for the crops', rain: 'A wet year', storm: 'A year of storms', dry: 'A dry year' };
+const SKY_TIP = { fair: 'Fair today', dry: 'Clear and dry today', rain: 'Rain today', storm: 'A storm today' };
 function trendMark(id, now, before) {
   const el = $(id), d = now - before;
   if (!el) return;
@@ -513,7 +519,7 @@ function updateHUD(redraw = false) {
   alert.hidden = !started || !fires; if (fires) alert.querySelector('span').textContent = fires > 1 ? `${fires} fires` : 'Fire!';
   const field = renderer.military, band = field?.band, war = $('#war-alert');
   // At contact the clock drops to normal speed, once: the fight should not pass unseen at ×5.
-  if (band?.phase === 'fight' && contactSeen !== band.id) { contactSeen = band.id; if (speed > 1) speed = 1; notify(`${band.name}: they have reached ${band.place}.`, true, 'military'); }
+  if (band?.phase === 'fight' && contactSeen !== band.id) { contactSeen = band.id; if (speed > 1) speed = 1; sound.cue('alarm'); notify(`${band.name}: they have reached ${band.place}.`, true, 'military'); }
   war.hidden = !started || !(band || field?.aftermath);
   if (!war.hidden) war.querySelector('span').textContent = band ? (band.phase === 'fight' ? (band.defenders ? `Fighting at ${band.place}` : band.prepared === 'shelter' ? 'The enemy is at the empty farms' : `The enemy is at ${band.place}`) : band.phase === 'parley' ? 'The raiders wait for their price' : `${band.sea ? 'Pirates offshore' : band.phase === 'camp' ? 'War band camped' : 'War band on the march'} · ${band.days} d${band.sally ? ` · ${band.sally} men out` : ''}`) : field.aftermath.outcome === 'repelled' ? 'The enemy is driven off' : 'Farms are burning';
   // Out of office: the reason every works button is refused must be one glance away.
@@ -554,8 +560,10 @@ function updateHUD(redraw = false) {
   $('#year-label').textContent = nundinae ? `Nundinae · ${when.yearLabel}` : world.settlement?.realm && comitial(world, world.day) ? `Comitial day · ${when.yearLabel}` : when.yearLabel;
   const s = season(world.day);
   if ($('#season-ico').dataset.s !== s) { $('#season-ico').dataset.s = s; $('#season-ico').innerHTML = ico(s.toLowerCase(), 34); }
-  if ($('#weather-ico').dataset.w !== world.weather) { $('#weather-ico').dataset.w = world.weather; $('#weather-ico').innerHTML = ico(world.weather === 'dry' ? 'drought' : world.weather, 26); }
-  $('#date').dataset.tip = `${latinNames() ? `${when.day} ${CIVIL_MONTHS[when.civil.month]}` : when.roman} · ${when.auc} AUC · ${s} by the sun${when.civil.julian ? '' : when.civil.ahead > 20 ? `: the calendar runs ${when.civil.ahead} days ahead` : ''}${when.civil.added && !when.civil.julian ? ` · a year of ${when.civil.days} days, with an intercalary month` : ''} · ${WEATHER_TIP[world.weather] || world.weather}${nundinae ? ' · Market day: stall-holders pay fees at each working market' : ''}`;
+  // The icon is today's sky; the year's outlook, which the harvest follows, is in the label.
+  const sky = skyOf(world);
+  if ($('#weather-ico').dataset.w !== sky) { $('#weather-ico').dataset.w = sky; $('#weather-ico').innerHTML = ico(sky === 'dry' ? 'drought' : sky, 26); }
+  $('#date').dataset.tip = `${latinNames() ? `${when.day} ${CIVIL_MONTHS[when.civil.month]}` : when.roman} · ${when.auc} AUC · ${s} by the sun${when.civil.julian ? '' : when.civil.ahead > 20 ? `: the calendar runs ${when.civil.ahead} days ahead` : ''}${when.civil.added && !when.civil.julian ? ` · a year of ${when.civil.days} days, with an intercalary month` : ''} · ${SKY_TIP[sky]} · ${WEATHER_TIP[world.weather] || world.weather}${nundinae ? ' · Market day: stall-holders pay fees at each working market' : ''}`;
   const L = world.living, ribbon = $('#war-ribbon');
   ribbon.hidden = !started || !L?.war;
   if (L?.war) { ribbon.querySelector('span').textContent = readable(L.war); ribbon.dataset.tip = `At war: ${readable(L.war)}`; }
@@ -564,7 +572,8 @@ function updateHUD(redraw = false) {
   dig.hidden = !points;
   dig.textContent = points;
   checkYear();
-  document.body.dataset.weather = started ? world.weather : '';
+  // The veil over the map follows the day's sky; the icon beside the date keeps the year's outlook.
+  document.body.dataset.weather = started && viewLevel === 'city' ? skyOf(world) : '';
   document.body.dataset.season = s.toLowerCase();
   const pauseBtn = $('#pause');
   pauseBtn.innerHTML = ico(paused ? 'play' : 'pause', 34);
@@ -588,14 +597,19 @@ function updateHUD(redraw = false) {
     lastEvent = event.id;
     // A petition keeps its small plate and opens the council; the wide paintings are for things that happen.
     const occasion = occasionOf(event), honour = event.title.startsWith('Honour: '), petition = world.decisions.some(d => d.title === event.title);
+    const announced = !panel && ((occasion && !honour) || ['urgent', 'significant'].includes(event.severity));
     if (occasion && !panel && !honour) showScene(event, occasion[0], petition ? null : occasion[1], petition ? 'council' : 'chronicle');
     else if (['urgent', 'significant'].includes(event.severity) && !panel) notify(honour ? event.title.slice(8) : event.title, false, eventIcon(event), honour ? 'honour' : '');
+    // What is announced is also heard: the horn for the levy, beaten bronze for an alarm, the drum for a feast.
+    if (announced) sound.cue(honour ? 'news' : eventCue(event));
   }
+  // At speed a card would outlive its news by months: one is taken down once its day is a month past (and it has had a few seconds).
+  for (const t of $$('#toasts .scene[data-day]')) if (!t.classList.contains('out') && (world.day < Number(t.dataset.day) || (world.day - Number(t.dataset.day) > 30 && performance.now() - Number(t.dataset.shown) > 4000))) { t.classList.add('out'); setTimeout(() => t.remove(), 400); }
   // A feast the town keeps: the procession, and what is done that day.
   if (started && !remote.view && world.day !== feastDay) {
     feastDay = world.day;
     const feast = feriaOn(world, world.day);
-    if (feast && !panel && !lessonOf(world) && !world.events.some(x => x.day === world.day && x.title.endsWith(' unkept'))) showScene({ title: feast[2].replace(/^t/, 'T'), text: FERIA_RITES[feast[2]], category: 'religion' }, 'festival-procession', 'festival-procession', 'realm:gods');
+    if (feast && !panel && !lessonOf(world) && !world.events.some(x => x.day === world.day && x.title.endsWith(' unkept'))) { showScene({ title: feast[2].replace(/^t/, 'T'), text: FERIA_RITES[feast[2]], category: 'religion' }, 'festival-procession', 'festival-procession', 'realm:gods'); sound.cue('feast'); }
   }
 }
 
@@ -751,7 +765,8 @@ function updateLandmarks() {
   const signature = tiles.map(t => `${t.id}:${t.building.type}`).join('/');
   if (nav.dataset.signature !== signature) {
     nav.dataset.signature = signature; nav.replaceChildren();
-    for (const t of tiles) {
+    const rank = t => ['forum', 'temple', 'market', 'granary', 'landing'].indexOf(BUILDINGS[t.building.type].role || t.building.type);
+    for (const t of [...tiles].sort((x, y) => rank(x) - rank(y) || x.id - y.id)) {
       const d = BUILDINGS[t.building.type], role = d.role || t.building.type, b = document.createElement('button');
       b.dataset.landmark = String(t.id); b.setAttribute('aria-label', `Inspect ${d.name}`); b.dataset.tip = d.name;
       b.innerHTML = ico(ALIAS[role] || role, 30);
@@ -762,10 +777,13 @@ function updateLandmarks() {
   const at = renderer.screenForPoint ? enemyPlace() : null; let foe = nav.querySelector('.enemy');
   if (!at) foe?.remove();
   else if (!foe) { foe = document.createElement('button'); foe.className = 'enemy'; foe.dataset.action = 'war-alert'; foe.dataset.tip = 'The enemy'; foe.setAttribute('aria-label', 'Go to the enemy'); foe.innerHTML = ico('military', 30); nav.append(foe); }
+  // Seen from far off the badges would pile on one another: a badge gives way to one already placed within its own width.
+  const placed = [];
   for (const b of nav.children) {
     const p = b === foe ? renderer.screenForPoint(at.x, at.z) : renderer.screenForTile(Number(b.dataset.landmark));
-    b.hidden = !p || p.x < 90 || p.x > innerWidth - 24 || p.y < 110 || p.y > innerHeight - 170;
+    b.hidden = !p || p.x < 90 || p.x > innerWidth - 24 || p.y < 110 || p.y > innerHeight - 170 || (b !== foe && placed.some(q => Math.hypot(q.x - p.x, q.y - p.y) < 44));
     if (p) { b.style.left = `${p.x}px`; b.style.top = `${p.y - (b === foe ? 96 : 70)}px`; }
+    if (!b.hidden && b !== foe) placed.push(p);
   }
 }
 
@@ -1005,12 +1023,14 @@ function issue(cmd) {
   renderer.feedback?.({ type: cmd.type, tile: cmd.tile, ok: result.ok });
   if (!result.ok) notify(result.message || result.code, true);
   else {
+    sound.cue(ORDER_CUES[cmd.type] ?? 'order');
     updateHUD(true);
     if (panel) renderPanel();
     showMoves(cmd, moved(before, moveSnapshot(world), world));
   }
   return result;
 }
+const ORDER_CUES = { build: 'build', road: 'build', demolish: 'build', purchase: 'coins', import: 'coins', tax: 'coins', release: 'coins', 'settlement.exports': 'coins', 'realm.dedicate': 'omen', festival: 'feast' };
 // After an answer or an order, say which numbers it moved and flash them where they live in the header.
 const QUIET = new Set(['build', 'road', 'demolish', 'construction.set', 'construction.cancel', 'purchase', 'tax', 'ration', 'conserve']);
 const STAT_OF = { treasury: '[data-flow="treasury"]', grain: '[data-flow="grain"]', population: '[data-flow="population"]', family: '#purse' };
@@ -1118,14 +1138,14 @@ function setHeader(name, title, kicker = '') {
 }
 const toggle = (id, label, icon, checked, tipText = '') => `<label class="opt" ${tipText ? `data-tip="${e(tipText)}"` : ''}>${ico(icon, 30)}<span>${label}</span><input type="checkbox" id="${id}" ${checked ? 'checked' : ''}><i class="switch"></i></label>`;
 
-/** Soundtrack menu: pick any of the nine pieces; the shuffle continues from there. */
+/** Soundtrack menu: pick any of the six pieces; the shuffle continues from there. */
 function soundtrackChoice() {
   const key = sound.score?.key;
   return `<label class="opt soundtrack-choice">${ico('music', 30)}<span>Soundtrack</span><select id="score-choice" translate="no" aria-label="Play a soundtrack piece" ${sound.enabled ? '' : 'disabled'}>${MUSIC.map(k => `<option value="${k}" ${k === key ? 'selected' : ''}>${e(SOUNDS[k].title)}</option>`).join('')}</select></label>`;
 }
 function simpleSettings() {
   const q = ['ultra', 'low', 'canvas'].includes(settings.graphicsQuality) ? settings.graphicsQuality : 'auto';
-  const mix = Object.entries({ master: ['sound', 'Volume'], music: ['music', 'Music'] })
+  const mix = Object.entries({ master: ['sound', 'Volume'], music: ['music', 'Music'], effects: ['festival', 'Events'], ambience: ['rain', 'Ambience'] })
     .map(([k, [i, l]]) => `<label class="opt slider" data-tip="${l}">${ico(i, 30)}<span>${l}</span><input type="range" min="0" max="1" step="0.05" value="${sound.mix[k]}" data-audio-mix="${k}" aria-label="${l}"><output>${Math.round(sound.mix[k] * 100)}</output></label>`).join('');
   return `<div class="opts">
    ${toggle('audio-setting', 'Sound', 'sound', settings.audio)}
@@ -1307,7 +1327,7 @@ function openPanel(name) {
   hideTip(); // a label left by the key or button that opened the panel would sit over it
   modalNotice.hidden = true;
   cancelRoadPlan(); category = null; renderBuildTray(); hideHoverCard(); closeFlow();
-  if (!panel) { wasPaused = paused; modalFocus = document.activeElement; }
+  if (!panel) { wasPaused = paused; modalFocus = document.activeElement; sound.cue('open'); }
   panel = name; paused = true;
   $('#modal').dataset.panel = name;
   $('#modal-backdrop').hidden = false;
@@ -1317,6 +1337,7 @@ function openPanel(name) {
   updateHUD();
 }
 function closePanel() {
+  if (panel) sound.cue('close');
   panel = null; historyKey = null;
   $('#modal-backdrop').hidden = true;
   paused = started ? wasPaused : true;
@@ -1484,7 +1505,7 @@ async function action(name, el = null) {
     }
     case 'pause':
       if (remote.view) { await remote.request('/clock', { paused: !remote.view.region.paused, speed: remote.view.region.speed }); await refreshRemote(); }
-      else if (started) { paused = !paused; updateHUD(); }
+      else if (started) { paused = !paused; sound.cue('time'); updateHUD(); }
       break;
     case 'close': closePanel(); break;
     case 'cancel-tool': clearTool(); break;
@@ -1668,7 +1689,7 @@ document.addEventListener('click', ev => {
     else if (b.dataset.panel) { historyKey = null; if (b.closest('#flow-pop')) closeFlow(); openPanel(b.dataset.panel); }
     else if (b.dataset.tool) { if (tool === b.dataset.tool) clearTool(); else chooseTool(b.dataset.tool); }
     else if (b.dataset.history) showHistory(b.dataset.history);
-    else if (b.dataset.speed) { speed = Number(b.dataset.speed); if (paused && started && !remote.view) paused = false; updateHUD(); }
+    else if (b.dataset.speed) { speed = Number(b.dataset.speed); if (paused && started && !remote.view) paused = false; sound.cue('time'); updateHUD(); }
     else if (b.dataset.import !== undefined) issue({ type: 'import', neighbor: Number(b.dataset.import), quantity: Number($(`#buy-${b.dataset.import}`).value) });
     else if (b.dataset.diplomacy) issue({ type: 'diplomacy', neighbor: Number(b.dataset.neighbor), action: b.dataset.diplomacy });
     else if (b.dataset.decision !== undefined) issue({ type: 'decide', id: b.dataset.decision, choice: b.dataset.choice });
@@ -1858,6 +1879,20 @@ document.addEventListener('keydown', ev => {
   else action(id).catch(err => notify(err.message,true));
 }, true);
 
+/** The works within earshot of the camera, as the soundscape wants them: nearer and closer-in is louder; far out, nothing. */
+function districtSounds(context) {
+  if (!context || !world.map || context.span > 44) return [];
+  const reach = Math.max(4, context.span * .55), zoom = Math.min(1, (44 - context.span) / 26), heard = new Map();
+  for (const t of world.map.tiles) {
+    const b = t.building; if (!b || b.progress < 100) continue;
+    const dx = t.x + .5 - context.center.x, dz = t.y + .5 - context.center.z, d = Math.hypot(dx, dz); if (d > reach) continue;
+    const clip = districtClip(b.type, BUILDINGS[b.type]?.visual); if (!clip) continue;
+    const near = (1 - d / reach) * zoom * (clip === 'hearth' ? .5 : 1), old = heard.get(clip);
+    if (!old || near > old.near) heard.set(clip, { clip, near, pan: (dx * context.right.x + dz * context.right.z) / reach });
+  }
+  return [...heard.values()].sort((a, b) => b.near - a.near).slice(0, 6);
+}
+
 // ── Main loop ───────────────────────────────────────────────────────────────
 let lastTime = performance.now(), budget = 0, lastDistrict = 0;
 function loop(time) {
@@ -1879,6 +1914,7 @@ function loop(time) {
     const context = renderer.getViewContext?.();
     minimap.draw(context, selected);
     updateLandmarks();
+    sound.setAmbience({ paused: paused || !!panel || !!remote.view?.region.paused, weather: skyOf(world), district: viewLevel === 'city' ? districtSounds(context) : [] });
     lastDistrict = time;
   }
   if (started && time - lastSave > 3e4) { saveLocal(true); lastSave = time; }
@@ -1911,7 +1947,7 @@ document.addEventListener('visibilitychange', () => {
 function compactJournal() { if ((recovery.active?.entries.length ?? 0) >= 500) saveLocal(true); }
 window.addEventListener('pagehide', compactJournal);
 renderLadder();
-Object.defineProperty(window, '__AGER__', { value: Object.freeze({ open: name => openPanel(name), audio: () => ({ enabled: sound.enabled, state: sound.ctx?.state || 'idle', track: sound.score?.key, status: sound.score?.status }), snapshot: () => JSON.parse(JSON.stringify(world)), hash: () => stateHash(world), screenForTile: id => renderer.screenForTile(id), show: w => renderer.setWorld(w), focus: (x, z, span) => renderer.focusPoint?.(x, z, span), military: () => renderer.military, unitScreens: kind => renderer.unitScreens?.(kind) || [], landmarkExtents: () => renderer.landmarkExtents?.() || [], view: () => viewLevel, graphics: () => renderer.diagnostics?.(), screenForPlace: id => atlas.screenForPlace(id), regional: () => atlas.getViewContext(), rural: () => rural.getViewContext(), screenForRural: s => rural.screenForEntity(s) }), writable: false });
+Object.defineProperty(window, '__AGER__', { value: Object.freeze({ open: name => openPanel(name), audio: () => ({ enabled: sound.enabled, state: sound.ctx?.state || 'idle', track: sound.score?.key, status: sound.score?.status, cues: [...sound.lastCue.keys()], weather: sound.weather, raining: !!sound.rain, street: sound.district.map(d => d.clip) }), snapshot: () => JSON.parse(JSON.stringify(world)), hash: () => stateHash(world), screenForTile: id => renderer.screenForTile(id), show: w => renderer.setWorld(w), focus: (x, z, span) => renderer.focusPoint?.(x, z, span), military: () => renderer.military, unitScreens: kind => renderer.unitScreens?.(kind) || [], landmarkExtents: () => renderer.landmarkExtents?.() || [], view: () => viewLevel, graphics: () => renderer.diagnostics?.(), screenForPlace: id => atlas.screenForPlace(id), regional: () => atlas.getViewContext(), rural: () => rural.getViewContext(), screenForRural: s => rural.screenForEntity(s) }), writable: false });
 updateHUD();
 syncLenses();
 // Everything behind the title card is drawn: let it go.

@@ -247,7 +247,7 @@ function house(w, r) {
   const latin = civicStatus(w) === 'latin', inOffice = sitsIn(w, w.society.offices.find(o => o.id === w.society.primaryOffice), w.society.player);
   const cards = h.members.map(m => {
     const age = ageOf(w, m), cmd = (act, house = '') => ({ type: 'realm.house', act, member: m.id, house });
-    const badges = [m.id === h.last && inOffice ? 'Holds the magistracy' : '', m.terms ? `${m.terms} ${m.terms === 1 ? 'term' : 'terms'} or honours` : '', m.served ? 'Served his campaigns' : '', m.service ? `With the army ${m.service - w.day} more days` : '', m.wed ? `Married into the house of ${esc(actorName(m.wed))}` : ''].filter(Boolean);
+    const badges = [m.id === h.last && inOffice ? 'Holds the magistracy' : '', m.terms ? m.terms === 1 ? '1 term or honour' : `${m.terms} terms or honours` : '', m.served ? 'Served his campaigns' : '', m.service ? `With the army ${m.service - w.day} more days` : '', m.wed ? `Married into the house of ${esc(actorName(m.wed))}` : ''].filter(Boolean);
     const buttons = [
       m.sex === 'm' && age >= MAJORITY ? (h.candidate === m.id ? '<b class="rl-badge">Named to stand</b>' : act(w, cmd('stand'), 'laurel', 'Name him to stand')) : '',
       m.sex === 'm' && age >= MAJORITY && age < OFFICE_AGE && !m.served && !m.service ? act(w, cmd('serve'), 'military', `Send to the army · ${SERVICE_COST}`) : '',

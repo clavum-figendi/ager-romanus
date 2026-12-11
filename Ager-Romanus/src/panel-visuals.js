@@ -58,13 +58,13 @@ function works(w) {
     k.tower && ['tower', `+${securityBonusBp(k) / 100}%`, 'Road and coast safety'],
     k.barracks && ['barracks', `−${(10000 - levyShareBp(k)) / 100}%`, 'Labour lost to levies'],
   ].filter(Boolean);
-  return items.length ? `<div class="vstrip">${items.map(([i, v, l]) => tile(i, v, l)).join('')}</div>` : '';
+  return items.map(([i, v, l]) => tile(i, v, l)).join('');
 }
 
 const notesBlock = notes => notes.length ? `<h3 class="vnotes-title">Advisors’ notes</h3><div class="vnotes">${notes.map(m => `<article class="vnote-card ${m.tone}">${ico(m.icon, 34)}<div><strong>${e(m.title)}</strong><p>${e(m.text)}</p></div>${m.action?.command ? `<form class="note-form" data-society-command="${e(m.action.command)}"><button type="submit" class="text-button">${e(m.action.label)}</button></form>` : m.action ? `<button class="text-button" ${m.action.panel ? `data-panel="${m.action.panel}"` : m.action.overlay ? `data-overlay="${m.action.overlay}"` : `data-diagnostic="${e(m.action.diagnostic)}"`}>${e(m.action.label)}</button>` : ''}</article>`).join('')}</div>` : '';
 
 function advisors(w) {
-  return `${lands(w)}${works(w)}<div class="vstrip">${gauge(foodSummary(w), 'Can eat', 'bread')}${tile('people', n(w.labor), 'Free hands')}${tile('grain', n(w.grain), 'Public grain')}${tile('coin', n(w.treasury), 'Treasury')}</div>
+  return `${lands(w)}<div class="vstrip">${gauge(foodSummary(w), 'Can eat', 'bread')}${tile('people', n(w.labor), 'Free hands')}${tile('grain', n(w.grain), 'Public grain')}${tile('coin', n(w.treasury), 'Treasury')}${works(w)}</div>
   ${notesBlock(advisorNotes(w))}`;
 }
 
@@ -117,7 +117,7 @@ function honours(w) {
 function cropYear(w, crops) {
   const pct = day => `${((day - 1) * 100 / 360).toFixed(2)}%`, today = w.day % 360 + 1;
   const span = ([from, to], kind, label) => (from <= to ? [[from, to]] : [[from, 360], [1, to]]).map(([a, b]) => `<i class="${kind}" style="left:${pct(a)};width:${((b - a + 1) * 100 / 360).toFixed(2)}%" title="${e(label)}"></i>`).join('');
-  return `<figure class="vyear"><figcaption>Crop production through the year</figcaption><div class="vyear-months"><span></span><div>${monthNames().map((m, i) => `<b class="${i === Math.floor((today - 1) / 30) ? 'now' : ''}">${m.slice(0, 3)}</b>`).join('')}</div></div>
+  return `<figure class="vyear"><figcaption>Crop production through the year</figcaption><div class="vyear-months"><span></span><div>${monthNames().map((m, i) => `<b class="${i === Math.floor((today - 1) / 30) ? 'now' : ''}">${m[0]}<span>${m.slice(1, 3)}</span></b>`).join('')}</div></div>
   ${crops.map(c => `<div class="vyear-row"><span>${ico(c.id, 20)}${e(c.label)}</span><div>${c.sowing.map(x => span(x, 'sow', `Sowing: ${dayLabel(w, x[0] - 1)} to ${dayLabel(w, x[1] - 1)}`)).join('')}${c.harvestWindow ? span(c.harvestWindow, 'reap', `Harvest: ${dayLabel(w, c.harvestWindow[0] - 1)} to ${dayLabel(w, c.harvestWindow[1] - 1)}`) : ''}<u style="left:${pct(c.harvestDay % 360 + 1)}" title="Comes in on ${e(dayLabel(w, c.harvestDay))}"></u><s style="left:${pct(today)}"></s></div><small>${e(c.harvestNow ? 'Harvest' : c.sowingNow ? 'Sowing' : `In on ${dayLabel(w, c.harvestDay)}`)}</small></div>`).join('')}
   <div class="vkey"><span><i class="sow"></i>Sowing</span><span><i class="reap"></i>Harvest</span><span><i class="in"></i>Crop comes in</span><span><i class="today"></i>Today</span></div></figure>`;
 }

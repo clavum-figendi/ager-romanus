@@ -3,6 +3,15 @@ import { TOWNS } from './towns.js';
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 export const renderBudget=(quality,software)=>quality==='ultra'?'high':quality==='low'||software?'economy':'high';
 export function noise(a,b=0){let n=Math.imul(a|0,374761393)^Math.imul(b|0,668265263);n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967296;}
+/** The day's sky, for the eye and the ear only. The rules know one outlook for the whole year (world.weather: fair, dry,
+ * rain or storm); the wet days within that year are drawn here from the seed, in spells of three days, and summers are
+ * nearly dry. A wet year has more such days and a stormy year more storms among them; the clear days of a dry year's summer are 'dry'. */
+const WET_DAYS={fair:[.14,.03,.2,.24],dry:[.05,0,.08,.12],rain:[.3,.08,.38,.42],storm:[.3,.1,.4,.42]};
+export function skyOf(world){
+ const outlook=Object.hasOwn(WET_DAYS,world?.weather)?world.weather:'fair',day=Number(world?.day)||0,season=Math.floor(((day%360)+360)%360/90),chance=WET_DAYS[outlook][season],r=noise(Math.floor(day/3),(world?.seed|0)+977);
+ if(r>=chance)return outlook==='dry'&&season===1?'dry':'fair';
+ return r<chance*(outlook==='storm'?.4:.08)?'storm':'rain';
+}
 export const visualFor=(type,definitions)=>definitions?.[type]?.visual||type;
 export function sceneSignature(world,definitions){
  if(!world?.map)return '';

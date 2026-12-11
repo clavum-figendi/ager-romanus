@@ -3,7 +3,7 @@ import {civicFrame} from './city-framing.js';
 import {Renderer as CanvasRenderer} from './renderer.js';
 import {nearTown} from './travellers.js';
 import {feriaOn} from './house.js';
-import {clamp,renderBudget,sceneSignature,terrainHeights,heightAt,placementHint,visualFor,isRoad,snowDepth} from './scene-model.js';
+import {clamp,renderBudget,sceneSignature,terrainHeights,heightAt,placementHint,visualFor,isRoad,snowDepth,skyOf} from './scene-model.js';
 import {createMaterials,createGeometries} from './scene-materials.js';
 import {buildLandscape} from './scene-architecture.js';
 import {createActivity} from './scene-activity.js';
@@ -55,6 +55,20 @@ function fallback(canvas,options,reason){
 }
 function available(){try{const c=document.createElement('canvas'),gl=c.getContext('webgl2');if(!gl)return false;gl.getExtension('WEBGL_lose_context')?.loseContext();return true;}catch{return false;}}
 
+/** The light of the season: the sun's colour and strength, how high it stands, and the colour of sky and ground fill. */
+const SEASON_LIGHT=[{sun:'#ffe4b0',power:1,lift:1.25,sky:'#dfe9f0',ground:'#6b6a40'},{sun:'#fff0c6',power:1.07,lift:1.6,sky:'#e7edee',ground:'#7a6c3e'},{sun:'#ffd79c',power:.95,lift:1.02,sky:'#dde4ea',ground:'#70603c'},{sun:'#f1e3cf',power:.84,lift:.8,sky:'#d6dfe8',ground:'#5f6048'}];
+/** The sky of the day's weather: what is left of the sun, how much the cloud gives back, and the haze at the edge of the map. */
+const WEATHER_LIGHT={fair:{sun:1,fill:1,cloud:null,mist:'#cfd5c4'},dry:{sun:1.06,fill:.95,cloud:null,mist:'#d8d3b8'},rain:{sun:.46,fill:1.34,cloud:'#cbd3d8',mist:'#b7bfbf'},storm:{sun:.34,fill:1.38,cloud:'#b6bfc6',mist:'#a2aaad'}};
+/** How far inside its edge the map begins to dissolve into haze, and how far the haze runs beyond it. */
+const MIST_INSET=2,MIST_REACH=400;
+function mistMesh(width,height){
+ const rings=[[-MIST_INSET,0],[0,.85],[.8,1],[MIST_REACH,1]],positions=[],colors=[],index=[];
+ for(const [out,alpha]of rings)for(const [x,z]of [[-out,-out],[width+out,-out],[width+out,height+out],[-out,height+out]]){positions.push(x,.1,z);colors.push(1,1,1,alpha);}
+ for(let ring=0;ring<rings.length-1;ring++)for(let side=0;side<4;side++){const a=ring*4+side,b=ring*4+(side+1)%4,c=a+4,d=b+4;index.push(a,c,b,b,c,d);}
+ const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,4));geometry.setIndex(index);
+ const mesh=new THREE.Mesh(geometry,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,depthTest:false,depthWrite:false,fog:false,toneMapped:false,side:THREE.DoubleSide}));
+ mesh.name='mist';mesh.renderOrder=5;mesh.frustumCulled=false;return mesh;
+}
 /** Ground tints by climate (see BIOMES in renderer.js for the painted plan). */
 const GROUND_TINTS={grass:{dry:'#dccf98',normal:'#d0d5a1',wet:'#bcd39a'},rock:{dry:'#dccba2',normal:'#d4c7a6',wet:'#c8c4a6'},earth:{dry:'#e2c99a',normal:'#ddc8a1',wet:'#cfbf9c'}};
 export class Renderer{
@@ -75,7 +89,7 @@ export class Renderer{
   this.scene=new THREE.Scene();this.scene.background=skyTexture();this.scene.fog=new THREE.FogExp2('#c9cfb8',.0045);
   this.camera=new THREE.OrthographicCamera(-10,10,10,-10,.1,400);this.raycaster=new THREE.Raycaster();
   // Late-morning Mediterranean light: warm key, cool sky fill, olive-earth bounce.
-  this.hemi=new THREE.HemisphereLight('#dfe9f0','#6b6440',this.budget==='economy'?2.3:1.55);this.scene.add(this.hemi);this.sun=new THREE.DirectionalLight('#ffe0a8',this.budget==='economy'?3.4:3.9);this.sun.castShadow=this.budget!=='economy';this.sun.shadow.mapSize.set(4096,4096);this.sun.shadow.bias=-.00025;this.sun.shadow.normalBias=.03;this.sun.shadow.radius=2.5;this.scene.add(this.sun,this.sun.target);
+  this.lightBase={hemi:this.budget==='economy'?2.3:1.55,sun:this.budget==='economy'?3.4:3.9};this.hemi=new THREE.HemisphereLight('#dfe9f0','#6b6440',this.lightBase.hemi);this.scene.add(this.hemi);this.sun=new THREE.DirectionalLight('#ffe0a8',this.lightBase.sun);this.sun.castShadow=this.budget!=='economy';this.sun.shadow.mapSize.set(4096,4096);this.sun.shadow.bias=-.00025;this.sun.shadow.normalBias=.03;this.sun.shadow.radius=2.5;this.scene.add(this.sun,this.sun.target);
   this.materialSet=createMaterials(this.budget);this.materials=this.materialSet.materials;this.geometries=createGeometries(this.budget==='high'?'high':'economy');
   this.art=createArtResources(this.budget,{onChange:()=>{if(!this.destroyed){this.webgl.shadowMap.needsUpdate=true;this.dirty=true;}}});this.artReady=this.art.ready;
   this.overlayMaterial=new THREE.MeshBasicMaterial({transparent:true,opacity:.38,depthWrite:false,depthTest:false,side:THREE.DoubleSide});
@@ -118,19 +132,21 @@ export class Renderer{
  scheduleFrame(){if(this.frame&&!this.raf&&!this.destroyed&&this.visible&&!document.hidden&&!this.contextLost)this.raf=requestAnimationFrame(this.frame);}
  resize(){if(this.destroyed)return;const r=this.canvas.getBoundingClientRect();this.width=Math.max(1,r.width);this.height=Math.max(1,r.height);// The canvas backing store is CSS size × pixel ratio; compare like with like or every call reallocates it.
   const scale=this.budget==='economy'?Math.min(1,880/this.width,560/this.height):1;const w=Math.round(this.width*scale),h=Math.round(this.height*scale),ratio=this.webgl.getPixelRatio();if(this.canvas.width!==Math.floor(w*ratio)||this.canvas.height!==Math.floor(h*ratio))this.webgl.setSize(w,h,false);this.updateCamera();}
- updateCamera(){if(!this.camera)return;const aspect=this.width/this.height;this.camera.left=-this.span*aspect/2;this.camera.right=this.span*aspect/2;this.camera.top=this.span/2;this.camera.bottom=-this.span/2;const dist=100;this.camera.position.set(this.target.x+Math.sin(this.yaw)*Math.cos(this.pitch)*dist,this.target.y+Math.sin(this.pitch)*dist,this.target.z+Math.cos(this.yaw)*Math.cos(this.pitch)*dist);this.camera.lookAt(this.target);this.camera.updateProjectionMatrix();this.camera.updateMatrixWorld();this.dirty=true;}
+ /** The widest useful view: the whole map on screen. Beyond it there is only haze. */
+ fitSpan(){const m=this.world?.map;if(!m)return 128;const footprint=(m.width+m.height)*Math.SQRT1_2;return Math.max(footprint*Math.sin(this.pitch)+2,footprint/(this.width/this.height))*1.08;}
+ updateCamera(){if(!this.camera)return;const aspect=this.width/this.height,m=this.world?.map;if(m){this.target.x=clamp(this.target.x,0,m.width);this.target.z=clamp(this.target.z,0,m.height);}this.camera.left=-this.span*aspect/2;this.camera.right=this.span*aspect/2;this.camera.top=this.span/2;this.camera.bottom=-this.span/2;const dist=100;this.camera.position.set(this.target.x+Math.sin(this.yaw)*Math.cos(this.pitch)*dist,this.target.y+Math.sin(this.pitch)*dist,this.target.z+Math.cos(this.yaw)*Math.cos(this.pitch)*dist);this.camera.lookAt(this.target);this.camera.updateProjectionMatrix();this.camera.updateMatrixWorld();this.dirty=true;}
  pan(dx,dy){const k=this.span/this.height;this.target.x-=dx*Math.cos(this.yaw)*k;this.target.z+=dx*Math.sin(this.yaw)*k;this.target.x-=dy*Math.sin(this.yaw)*k/Math.sin(this.pitch);this.target.z-=dy*Math.cos(this.yaw)*k/Math.sin(this.pitch);}
- resetCamera(){if(!this.world)return;const m=this.world.map;this.target.set(m.width*.5,.12,m.height*.5);this.yaw=Math.PI/4;this.pitch=.77;const footprint=(m.width+m.height)*Math.SQRT1_2;this.span=Math.max(footprint*Math.sin(this.pitch)+2,footprint/(this.width/this.height))*1.08;this.updateCamera();}
+ resetCamera(){if(!this.world)return;const m=this.world.map;this.target.set(m.width*.5,.12,m.height*.5);this.yaw=Math.PI/4;this.pitch=.77;this.span=this.fitSpan();this.updateCamera();}
  focusCivic(){if(!this.world)return;const f=civicFrame(this.world.map,this.width,this.height,this.definitions);this.target.set(f.center.x,.12,f.center.z);this.yaw=Math.PI/4;this.pitch=.77;this.span=this.width>900?f.span*.82:f.span;this.updateCamera();}
- zoomBy(factor){if(!Number.isFinite(factor)||factor<=0)return;this.span=clamp(this.span/factor,3,Math.max(this.world?.map.width||64,this.world?.map.height||64)*2);this.updateCamera();}
+ zoomBy(factor){if(!Number.isFinite(factor)||factor<=0)return;this.span=clamp(this.span/factor,3,Math.max(this.fitSpan(),this.span));this.updateCamera();}
  setWorld(world){
   if(this.destroyed)return;const old=this.mapDimensions,next=world?.map?`${world.map.width}/${world.map.height}`:null;this.world=world;
   this.military=militaryPicture(world,this.definitions,this.military);
   const signature=sceneSignature(world,this.definitions);if(signature!==this.signature||this.forceRebuild){this.signature=signature;this.forceRebuild=false;this.rebuild();}else{this.activity?.setWorld?.(world,this.military);this.activity?.update(this.animationTime);}
-  const activityKey=`${world?.weather}/${(world?.herds||[]).map(h=>`${h.species}:${Math.min(88,h.count)}`).join(',')}/${(world?.fires||[]).map(f=>f.tile+':'+f.intensity).join(',')}/${(world?.festivalUntil??0)>(world?.day??0)}/${this.military.key}`;
+  const activityKey=`${(world?.herds||[]).map(h=>`${h.species}:${Math.min(88,h.count)}`).join(',')}/${(world?.fires||[]).map(f=>f.tile+':'+f.intensity).join(',')}/${(world?.festivalUntil??0)>(world?.day??0)}/${this.military.key}`;
   if(this.world?.map&&activityKey!==this.activityKey){this.activityKey=activityKey;this.rebuildActivity();}
   if(old!==next){this.mapDimensions=next;this.resetCamera();}
-  if(this.world?.map)this.art?.setSeason?.(this.world.day,snowDepth(this.world));
+  if(this.world?.map){this.art?.setSeason?.(this.world.day,snowDepth(this.world));this.applyLight();}
   this.updateOverlay();this.updatePlanPreview();this.updateMarkers();this.dirty=true;
  }
  rebuild(){
@@ -139,7 +155,16 @@ export class Renderer{
   this.heights=terrainHeights(this.world.map,this.world.geography);this.art?.setSeason?.(this.world.day,snowDepth(this.world));
   // The country's climate colours its ground: tawny in the dry south, deep green in the wet north.
   for(const [name,tints] of Object.entries(GROUND_TINTS))this.materials[name]?.uniforms?.tint?.value.set(tints[this.world.options?.climate]??tints.normal);this.landscape=buildLandscape(this.world,this.definitions,this.heights,this.geometries,this.materials,this.quality,this.art,{softwareBatching:this.software});this.scene.add(this.landscape.group);this.terrainMeshes=this.landscape.group.children.filter(o=>o.name.startsWith('terrain/'));this.rebuilds++;
-  const {width:w,height:h}=this.world.map,size=Math.max(w,h),s=this.sun.shadow.camera;s.left=s.bottom=-size*.75;s.right=s.top=size*.75;s.near=.1;s.far=size*5+100;s.updateProjectionMatrix();this.sun.position.set(w*.5-size*.4,size*1.25,h*.5-size*.6);this.sun.target.position.set(w/2,0,h/2);this.webgl.shadowMap.needsUpdate=true;this.rebuildActivity();
+  const {width:w,height:h}=this.world.map,size=Math.max(w,h),s=this.sun.shadow.camera;s.left=s.bottom=-size*.75;s.right=s.top=size*.75;s.near=.1;s.far=size*5+100;s.updateProjectionMatrix();this.sun.target.position.set(w/2,0,h/2);this.lightKey=null;this.applyLight();
+  if(this.mist){this.scene.remove(this.mist);this.mist.geometry.dispose();this.mist.material.dispose();}this.mist=mistMesh(w,h);this.mist.material.color.set(this.mistColor);this.scene.add(this.mist);this.rebuildActivity();
+ }
+ /** Sun and sky follow the season and the day's weather: a high white summer sun, a low pale winter one, grey light under rain. */
+ applyLight(){
+  const map=this.world?.map;if(!map)return;const season=Math.floor((((Number(this.world.day)||0)%360)+360)%360/90),weather=skyOf(this.world),key=`${season}/${weather}/${map.width}/${map.height}`;
+  if(key===this.lightKey)return;this.lightKey=key;const s=SEASON_LIGHT[season],sky=WEATHER_LIGHT[weather],size=Math.max(map.width,map.height);
+  this.sun.color.set(sky.cloud??s.sun);this.sun.intensity=this.lightBase.sun*s.power*sky.sun;this.hemi.color.set(sky.cloud??s.sky);this.hemi.groundColor.set(s.ground);this.hemi.intensity=this.lightBase.hemi*sky.fill*(sky.cloud?1:2-s.power);
+  this.sun.position.set(map.width*.5-size*.4,size*s.lift,map.height*.5-size*.6);this.mistColor=sky.mist;this.mist?.material.color.set(sky.mist);this.scene.fog.color.set(sky.mist);
+  this.webgl.shadowMap.needsUpdate=true;this.dirty=true;
  }
  screenFor(x,y,z){const v=new THREE.Vector3(x,y,z).project(this.camera);return{x:(v.x+1)/2*this.width,y:(1-v.y)/2*this.height};}
  /** Selects a moving figure (boat, cart, herd, townsperson); null clears it. Reports its facts. */
@@ -194,6 +219,6 @@ export class Renderer{
  focusTile(id){const t=Number.isSafeInteger(id)?this.world?.map.tiles[id]:null;return !!t&&this.focusPoint(t.x+.5,t.y+.5);}
  gpuReady(){if(!this.gpuFence)return true;const gl=this.webgl.getContext(),status=gl.clientWaitSync(this.gpuFence,0,0);if(status===gl.TIMEOUT_EXPIRED)return false;gl.deleteSync(this.gpuFence);this.gpuFence=null;return true;}
  draw(time=performance.now()){if(this.destroyed||this.contextLost||!this.gpuReady())return;const start=performance.now();this.webgl.render(this.scene,this.camera);const gl=this.webgl.getContext();this.gpuFence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();this.renderSamples.push(performance.now()-start);if(this.renderSamples.length>120)this.renderSamples.shift();this.frames++;this.lastDraw=time;this.dirty=false;}
- diagnostics(){const samples=[...this.renderSamples].sort((a,b)=>a-b);return{artReady:this.art?.diagnostics().ready||false,art:this.art?.diagnostics(),artCounts:{...this.landscape?.artCounts},planCells:this.planPreview?.length||0,mode:this.mode,quality:this.quality,budget:this.budget,gpu:this.gpu,gpuFramesInFlight:this.gpuFence?1:0,bufferWidth:this.canvas.width,bufferHeight:this.canvas.height,width:this.width,height:this.height,mapWidth:this.world?.map.width,mapHeight:this.world?.map.height,rebuilds:this.rebuilds,frames:this.frames,drawCalls:this.webgl.info.render.calls,triangles:this.webgl.info.render.triangles,geometries:this.webgl.info.memory.geometries,textures:this.webgl.info.memory.textures,animationTime:this.animationTime,visualCounts:this.landscape?.visualCounts||{},actors:this.activity?.counts||{},cpuFrameMedianMs:samples[Math.floor(samples.length*.5)]||0,cpuFrameP95Ms:samples[Math.floor(samples.length*.95)]||0,destroyed:this.destroyed,contextLost:this.contextLost};}
- destroy({loseContext=false}={}){if(this.destroyed)return;this.destroyed=true;this.unitRing.geometry.dispose();this.unitRing.material.dispose();cancelAnimationFrame(this.raf);this.raf=null;this.resizeObserver.disconnect();for(const [target,type,fn,opts]of this.listeners)target.removeEventListener(type,fn,opts);this.listeners=[];this.landscape?.dispose();this.art?.dispose();disposeBuildingPreviews();this.clearActivity();this.overlayMesh?.dispose();this.planMesh?.dispose();this.overlayMaterial.dispose();this.selection.geometry.dispose();this.selectionMaterial.dispose();this.hoverMaterial.dispose();this.feedbackMesh.geometry.dispose();this.feedbackMaterial.dispose();for(const g of Object.values(this.geometries))g.dispose();this.materialSet.dispose();if(this.gpuFence)this.webgl.getContext().deleteSync(this.gpuFence);this.gpuFence=null;this.webgl.dispose();if(loseContext)this.webgl.forceContextLoss();this.canvas.style.touchAction=this.oldTouchAction;this.canvas.style.cursor='';this.world=null;}
+ diagnostics(){const samples=[...this.renderSamples].sort((a,b)=>a-b);return{artReady:this.art?.diagnostics().ready||false,art:this.art?.diagnostics(),artCounts:{...this.landscape?.artCounts},planCells:this.planPreview?.length||0,light:this.lightKey,sun:this.sun.intensity,mode:this.mode,quality:this.quality,budget:this.budget,gpu:this.gpu,gpuFramesInFlight:this.gpuFence?1:0,bufferWidth:this.canvas.width,bufferHeight:this.canvas.height,width:this.width,height:this.height,mapWidth:this.world?.map.width,mapHeight:this.world?.map.height,rebuilds:this.rebuilds,frames:this.frames,drawCalls:this.webgl.info.render.calls,triangles:this.webgl.info.render.triangles,geometries:this.webgl.info.memory.geometries,textures:this.webgl.info.memory.textures,animationTime:this.animationTime,visualCounts:this.landscape?.visualCounts||{},actors:this.activity?.counts||{},cpuFrameMedianMs:samples[Math.floor(samples.length*.5)]||0,cpuFrameP95Ms:samples[Math.floor(samples.length*.95)]||0,destroyed:this.destroyed,contextLost:this.contextLost};}
+ destroy({loseContext=false}={}){if(this.destroyed)return;this.destroyed=true;this.unitRing.geometry.dispose();this.unitRing.material.dispose();cancelAnimationFrame(this.raf);this.raf=null;this.resizeObserver.disconnect();for(const [target,type,fn,opts]of this.listeners)target.removeEventListener(type,fn,opts);this.listeners=[];this.landscape?.dispose();this.art?.dispose();disposeBuildingPreviews();this.clearActivity();this.overlayMesh?.dispose();this.planMesh?.dispose();this.mist?.geometry.dispose();this.mist?.material.dispose();this.overlayMaterial.dispose();this.selection.geometry.dispose();this.selectionMaterial.dispose();this.hoverMaterial.dispose();this.feedbackMesh.geometry.dispose();this.feedbackMaterial.dispose();for(const g of Object.values(this.geometries))g.dispose();this.materialSet.dispose();if(this.gpuFence)this.webgl.getContext().deleteSync(this.gpuFence);this.gpuFence=null;this.webgl.dispose();if(loseContext)this.webgl.forceContextLoss();this.canvas.style.touchAction=this.oldTouchAction;this.canvas.style.cursor='';this.world=null;}
 }

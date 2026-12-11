@@ -1,5 +1,20 @@
 # Ager Romanus · Changelog
 
+## 1.55.0 — The town is heard, and has weather
+
+- **Occasions have a sound.** What the game announces is now also heard: a horn for the levy and for war, bronze beaten fast for raiders and fire, a frame drum for a feast, a crowd for the vote, a slack drum for a death or a defeat, struck bronze for omens, carts for the harvest, coins for a cargo. Orders, building, opening a register and the clock have short sounds of their own. Seven new clips join the seventeen that were shipped but silent; none holds a pure tone, and the whistle check covers them.
+- **The street and the weather.** Zoomed in, with time running, the works near the camera are heard now and then: a market, a fountain, a quay, a forge, a mill, a flock. Rain is heard on wet days, and thunder in a storm. Street and weather fall silent while the game is paused.
+- **Two new levels in Settings,** Events and Ambience, beside Volume and Music. Either can be turned to nothing.
+- **Days of rain, not years of it.** The rules give each year one outlook (ordinary, dry, wet or stormy), and the map showed it every day: a wet year lay under rain from March to March, and a town in dry country under a yellow haze for good. The map now has a sky of its own for each day, drawn within the year's outlook: rain comes in spells of a few days, mostly from autumn to spring, and a dry year shows in a parched summer. The icon beside the date is today's sky; its label names the year's outlook. The rules, saves and hashes are unchanged.
+- **Light by season and weather.** The sun stands high and white in summer and low and pale in winter, and shadows follow it. Under rain the light is grey and even.
+- **The map no longer floats.** Its edges dissolve into haze instead of ending in a cliff above an empty sky. The view cannot be zoomed out past the whole map or dragged off it.
+- **Occasion cards keep pace with the clock.** At the higher speeds a picture card stayed up for months of game time, so the Cerialia was still on screen at the end of June. A card is now taken down once its day is a month past.
+- **Landmark badges** no longer pile on one another when the map is seen from far off; the forum's stays on top.
+- **Phone.** The months over the crop calendar ran off its edge; they are shown by their first letter.
+- **History.** Narbo's briefing called the Domitian road "three years old" in 118 BCE, the year the game's own chronicle has it built. Carteia's put Rome's praetor at Corduba in 171 BCE, before there was a Roman Corduba; one praetor held both Spains that year (Livy 42.28).
+- **Small things.** At a glance shows the waterfront and defence works in the same row as the other figures, not one tile across the whole panel. "1 term or honours" is "1 term or honour". A button and the Compendium link beside it no longer touch.
+- **Fixed.** A label stayed over the place list it had just opened in the countryside and region views. "Holds Prefect of the garrison" reads "takes office as prefect of the garrison", and a lapsed petition's title is set in quotation marks.
+
 ## 1.54.0 — A tidier source tree, a roomier phone screen
 
 - **The source archive holds the game and its guides only.** `docs/` keeps the guides for content packs, lenses and the server beside the licence texts; tests and their outputs carry plain names.
