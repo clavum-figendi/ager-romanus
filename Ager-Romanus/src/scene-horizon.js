@@ -64,6 +64,7 @@ function seaApron(map,cuts,material){
  }
  if(!positions.length)return null;
  const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));geometry.setAttribute('uv1',new THREE.Float32BufferAttribute(uvs,2));
+ geometry.setAttribute('bankHeight',new THREE.BufferAttribute(new Float32Array(depths.length),1));
  geometry.setAttribute('shore',new THREE.Float32BufferAttribute(depths,1));geometry.setAttribute('edges',new THREE.Float32BufferAttribute(new Float32Array(positions.length/3*4),4));geometry.computeVertexNormals();
  const mesh=new THREE.Mesh(geometry,material);mesh.name='sea beyond the map';mesh.frustumCulled=false;return mesh;
 }

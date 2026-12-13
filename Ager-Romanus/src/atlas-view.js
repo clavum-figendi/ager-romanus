@@ -1,3 +1,4 @@
+import {pixelDensity} from './scene-scale.js';
 import {ATLAS_GEOGRAPHY,ATLAS_NEIGHBOR_LINKS,atlasPlace,visiblePlaces} from './atlas-data.js';
 import {atlasCargoMarkers} from './atlas-cargo.js';
 
@@ -26,7 +27,7 @@ export class AtlasView{
  get camera(){return this.cameras[this.level];}
  get data(){return ATLAS_GEOGRAPHY[this.level==='world'?'world':'latium'];}
  project(lon,lat){return atlasProject(lon,lat,this.data.bounds,this.width,this.height,this.camera);}
- resize(){const r=this.canvas.getBoundingClientRect();if(!r.width||!r.height)return;this.width=r.width;this.height=r.height;this.dpr=Math.min(2,devicePixelRatio||1);this.canvas.width=Math.round(this.width*this.dpr);this.canvas.height=Math.round(this.height*this.dpr);this.invalidate();}
+ resize(){const r=this.canvas.getBoundingClientRect();if(!r.width||!r.height)return;this.width=r.width;this.height=r.height;this.dpr=pixelDensity(this.width,this.height,globalThis.devicePixelRatio,'map');this.canvas.width=Math.round(this.width*this.dpr);this.canvas.height=Math.round(this.height*this.dpr);this.invalidate();}
  invalidate(){this.base=null;this.dirty=true;}
  setWorld(world){this.world=world;this.dirty=true;}
  setLevel(level){if(!['hinterland','world'].includes(level))throw new Error('Unknown atlas level');this.level=level;this.invalidate();}

@@ -23,15 +23,17 @@ export function artModelFor(visual,id=0,culture='italic'){
  switch(visual){case 'farm':return 'rome_fc';case 'workshop':case 'smithy':return 'rome_workshop';case 'granary':return 'rome_storehouse';default:return null;}
 }
 function decode(text,Type){const raw=atob(text),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);return new Type(bytes.buffer);}
-const vertex=`varying vec2 atlasUV;varying vec2 contactUV;varying vec3 worldPoint;varying float daylight;
+const vertex=`uniform vec3 sunDirection;varying vec2 atlasUV;varying vec2 contactUV;varying vec3 worldPoint;varying float daylight;
 attribute vec2 uv1;
 void main(){atlasUV=uv;contactUV=uv1;vec4 p=vec4(position,1.);vec3 n=normal;
 #ifdef USE_INSTANCING
  mat3 im=mat3(instanceMatrix);n/=vec3(dot(im[0],im[0]),dot(im[1],im[1]),dot(im[2],im[2]));n=im*n;p=instanceMatrix*p;
 #endif
-n=normalize(mat3(modelMatrix)*n);daylight=.72+.5*max(0.,dot(n,normalize(vec3(-.4,1.25,-.6))));worldPoint=(modelMatrix*p).xyz;gl_Position=projectionMatrix*modelViewMatrix*p;}`;
-const fragment=`uniform sampler2D atlasMap;uniform sampler2D aoMap;uniform vec3 tint;varying vec2 atlasUV;varying vec2 contactUV;varying float daylight;
-void main(){vec3 color=texture2D(atlasMap,atlasUV).rgb*tint;float ao=texture2D(aoMap,contactUV).r;gl_FragColor=vec4(color*daylight*mix(.28,1.,ao),1.);
+n=normalize(mat3(modelMatrix)*n);daylight=.72+.5*max(0.,dot(n,sunDirection));worldPoint=(modelMatrix*p).xyz;gl_Position=projectionMatrix*modelViewMatrix*p;}`;
+const fragment=`uniform vec3 roofTint,wallTint;uniform sampler2D atlasMap;uniform sampler2D aoMap;uniform vec3 tint;varying vec2 atlasUV;varying vec2 contactUV;varying float daylight;
+void main(){vec3 color=texture2D(atlasMap,atlasUV).rgb*tint;float tile=smoothstep(.2,.4,(color.r-color.b)/max(.001,color.r));
+ color*=mix(wallTint,roofTint,tile);
+ float ao=texture2D(aoMap,contactUV).r;gl_FragColor=vec4(color*daylight*mix(.28,1.,ao),1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }`;
@@ -47,7 +49,7 @@ export function createArtResources(quality,{onChange=()=>{},loadTextures=true,lo
  const textures=new Map();
  const load=(key,colorSpace=THREE.NoColorSpace,repeat=false)=>{
   const id=`${key}|${colorSpace}|${repeat}`;if(textures.has(id))return textures.get(id);
-  const t=new THREE.Texture();textures.set(id,t);if(typeof document!=='undefined'){const c=document.createElement('canvas');c.width=c.height=2;const ctx=c.getContext('2d');ctx.fillStyle=key==='atlas'?'#cbb59a':key.startsWith('rome_')?'#ffffff':key==='common-land'?'#8d9166':'#b6a27b';ctx.fillRect(0,0,2,2);t.image=c;t.needsUpdate=true;}t.colorSpace=colorSpace;t.wrapS=t.wrapT=repeat?THREE.RepeatWrapping:THREE.ClampToEdgeWrapping;t.anisotropy=quality==='economy'?1:4;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;maps[key]=t;
+  const t=new THREE.Texture();textures.set(id,t);if(typeof document!=='undefined'){const c=document.createElement('canvas');c.width=c.height=2;const ctx=c.getContext('2d');ctx.fillStyle=key==='atlas'?'#cbb59a':key.startsWith('rome_')?'#ffffff':key==='common-land'?'#8d9166':'#b6a27b';ctx.fillRect(0,0,2,2);t.image=c;t.needsUpdate=true;}t.colorSpace=colorSpace;t.wrapS=t.wrapT=repeat?THREE.RepeatWrapping:THREE.ClampToEdgeWrapping;t.anisotropy=quality==='economy'?4:12;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;maps[key]=t;
   if(loadTextures){pending++;jobs.push(new Promise(resolve=>{const finish=(image,error)=>{pending--;if(disposed){resolve(false);return;}if(error)errors.push(key);else{t.dispose();t.image=image;t.needsUpdate=true;loaded++;}onChange();resolve(!error);};try{imageLoader.load(CITY_MEDIA[key]??encodedTextures[key],image=>finish(image,false),undefined,()=>finish(null,true));}catch{finish(null,true);}}));}
   return t;
  };
@@ -60,7 +62,7 @@ export function createArtResources(quality,{onChange=()=>{},loadTextures=true,lo
   const aoKey=name.replace('roman_','rome_'),ao=load(aoKey);ao.channel=1;aoTextures[aoKey]=ao;
   // The same weathering curve as the procedural buildings: `name~stage` shells for stages 0, 2, 3 and 4.
   for(const stage of [1,0,2,3,4]){const key=stage===1?name:`${name}~${stage}`,tint=weathered('#ffffff',stage,true);
-   materials[key]=quality==='economy'?new THREE.ShaderMaterial({uniforms:{atlasMap:{value:atlas},aoMap:{value:ao},tint:{value:new THREE.Color(tint)}},vertexShader:vertex,fragmentShader:fragment,transparent:false})
+   materials[key]=quality==='economy'?new THREE.ShaderMaterial({uniforms:{...houseTints,sunDirection:{value:new THREE.Vector3(-.93,1.25,.32).normalize()},atlasMap:{value:atlas},aoMap:{value:ao},tint:{value:new THREE.Color(tint)}},vertexShader:vertex,fragmentShader:fragment,transparent:false})
     :new THREE.MeshStandardMaterial({map:atlas,aoMap:ao,aoMapIntensity:.9,roughness:.94,metalness:0,color:tint,transparent:false});
    // A place's building stone and roof clay: fired tile is picked out by its redness, the rest is wall.
    if(quality!=='economy'){materials[key].onBeforeCompile=shader=>{Object.assign(shader.uniforms,houseTints);shader.fragmentShader='uniform vec3 wallTint;uniform vec3 roofTint;\n'+shader.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n{float tile=smoothstep(.2,.4,(diffuseColor.r-diffuseColor.b)/max(diffuseColor.r,.001));diffuseColor.rgb*=mix(wallTint,roofTint,tile);}');};materials[key].customProgramCacheKey=()=>'ager-house';}}
@@ -69,15 +71,16 @@ export function createArtResources(quality,{onChange=()=>{},loadTextures=true,lo
  const regionalGrass=ground?load(ground,THREE.SRGBColorSpace,true):grass;
  // Ground map (city-art townGroundMap): red = building shade, green = trampled earth; redrawn per landscape.
  const shadeCanvas=typeof document!=='undefined'?document.createElement('canvas'):null,groundShade=new THREE.Texture(shadeCanvas);if(shadeCanvas){shadeCanvas.width=shadeCanvas.height=1;}groundShade.flipY=false;maps.groundShade=groundShade;
- const groundUniforms={townShade:{value:groundShade},townSize:{value:new THREE.Vector2(1,1)},landTint:{value:new THREE.Vector3(1,1,1)},earthTone:{value:new THREE.Vector3(.57,.49,.375)},rockTone:{value:new THREE.Vector3(.8,.77,.69)},arid:{value:0},altRock:{value:new THREE.Vector2(50,60)}};
+ const groundUniforms={roadMap:{value:gravel},paved:{value:0},sunDirection:{value:new THREE.Vector3(-.93,1.25,.32).normalize()},townShade:{value:groundShade},townSize:{value:new THREE.Vector2(1,1)},landTint:{value:new THREE.Vector3(1,1,1)},earthTone:{value:new THREE.Vector3(.57,.49,.375)},rockTone:{value:new THREE.Vector3(.8,.77,.69)},arid:{value:0},altRock:{value:new THREE.Vector2(50,60)}};
  // Terrain transitions use semantic neighbour boundaries, never random parcel
  // colours. The source bitmap is sampled in world space across tile edges.
- const terrainVertex=vertex.replace('attribute vec2 uv1;','attribute vec2 uv1;attribute vec4 edges;varying vec4 edgeMask;').replace('atlasUV=uv;','edgeMask=edges;atlasUV=uv;');
+ const terrainVertex=vertex.replace('attribute vec2 uv1;','attribute vec2 uv1;attribute vec4 edges;varying vec4 edgeMask;varying float slope;').replace('atlasUV=uv;','slope=1.-normal.y;edgeMask=edges;atlasUV=uv;');
  // Painterly Mediterranean ground: the 0 A.D. bitmap supplies grain detail only;
  // colour comes from seasonal palettes broken up by low-frequency value noise,
  // bare-earth patches and (in spring) scattered flowers. Presentation only.
  const season={value:0},snow={value:0};
- const terrainGLSL=`uniform sampler2D townShade;uniform vec2 townSize;uniform sampler2D surfaceMap;uniform sampler2D grassMap;uniform sampler2D regionalGrass;uniform float regionalBlend;uniform float field;uniform float rock;uniform float season;uniform float snow;uniform vec3 landTint;uniform vec3 earthTone;uniform vec3 rockTone;uniform float arid;uniform vec2 altRock;
+ const terrainGLSL=`uniform sampler2D townShade;uniform vec2 townSize;uniform sampler2D surfaceMap;uniform sampler2D grassMap;uniform sampler2D regionalGrass;uniform float regionalBlend;uniform float field;varying float slope;uniform float season;uniform float snow;uniform vec3 landTint;uniform vec3 earthTone;uniform vec3 rockTone;uniform float arid;uniform vec2 altRock;
+uniform sampler2D roadMap;uniform float paved;
 float tAlt=0.;
 float tHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float tNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(tHash(i),tHash(i+vec2(1.,0.)),f.x),mix(tHash(i+vec2(0.,1.)),tHash(i+vec2(1.,1.)),f.x),f.y);}
@@ -90,25 +93,51 @@ vec3 terrainColor(vec2 p,vec4 edgeMask){
  if(regionalBlend>0.)turf=mix(turf,texture2D(regionalGrass,p*.26).rgb,regionalBlend);
  float lum=dot(turf,vec3(.30,.59,.11));
  float macro=smoothstep(.15,.82,tFbm(p*.13)),micro=tFbm(p*1.25);
- vec3 tint=season<.5?vec3(.86,1.08,.84):season<1.5?vec3(1.13,1.03,.83):season<2.5?vec3(1.09,.96,.83):vec3(.90,.98,1.);
- vec3 ground=pow(max(vec3(.0001),mix(turf,echo,.19)),vec3(1./2.1))*tint*landTint*(.82+.31*macro);
+ vec3 tint=season<.5?vec3(.73,1.01,.92):season<1.5?vec3(1.13,1.03,.83):season<2.5?vec3(1.09,.96,.83):vec3(.90,.98,1.);
+ vec3 ground=pow(max(vec3(.0001),mix(turf,echo,.19)),vec3(1./2.1))*tint*landTint*(.74+.40*macro);
+ // Broad patches of cool clover among the sunlit grasses.
+ float clover=smoothstep(.3,.69,micro*.38+tFbm(p*.46)*.62);
+ ground*=mix(vec3(1.1,1.04,.97),vec3(.64,.83,.91),clover*(1.-arid));
  // Dry country shows its soil between the turf; the soil has the colour of the place.
  ground=mix(ground,earthTone*(.86+.5*pow(lum,.42)),arid*smoothstep(.38,.74,tFbm(p*.21+3.1)));
- vec2 local=texture2D(townShade,p/townSize).rg;
+ vec3 local=texture2D(townShade,p/townSize).rgb;
  ground=mix(ground,earthTone*(.79+.67*pow(lum,.42)),local.g*(.64+.32*micro));
- // Hills: sun-dried macchia over limestone, with pale outcrops breaking through.
- float outcrop=smoothstep(.52,.72,tFbm(p*.62+9.7))*rock;
- ground=mix(ground,ground*vec3(1.08,.98,.8),rock*.55);
- ground=mix(ground,rockTone*(.62+.6*lum),outcrop*.8);
- // High ground is bare: turf thins to the place's rock toward the tops.
- ground=mix(ground,rockTone*(.58+.6*lum)*(.9+.2*micro),.85*smoothstep(altRock.x,altRock.y,tAlt+.9*(tFbm(p*.37+5.3)-.5)));
+ // Derive exposed beds from actual steepness and elevation, so stone
+ // bands cross parcel boundaries even at the edge of a plateau.
+ float cliff=smoothstep(.035,.23,slope+.095*(tFbm(p*1.6)-.5));
+ float high=smoothstep(altRock.x,altRock.y,tAlt+.85*(tFbm(p*.37+5.3)-.5));
+ float stone=max(high,cliff*(1.-local.g));
+ float strata=tAlt*4.+.32*p.x+.21*p.y+1.5*tNoise(p*1.8)+.15*tNoise(p*12.);
+ float cracks=1.-smoothstep(.015,.103+fwidth(strata),abs(fract(strata)-.5));
+ float flank=.69+.35*micro+.21*tNoise(p*6.)-.135*cracks;
+ ground=mix(ground,rockTone*flank,stone*.94);
+ ground*=.96+.09*tNoise(p*28.);
  vec2 cell=floor(p*9.);float fl=tHash(cell);
  if(season<.5&&fl>.982)ground=mix(ground,fl>.992?vec3(.97,.86,.36):fl>.987?vec3(.93,.92,.86):vec3(.82,.30,.27),.8*smoothstep(.22,.0,length(fract(p*9.)-.5)));
+ // Below the meadow, a broken band of dark silt and dry gravel.
+ float waterline=tAlt+.026*(tNoise(p*8.)-.5)+.018*(micro-.5);
+ vec3 bank=mix(vec3(.27,.233,.155),earthTone*1.25,smoothstep(-.015,.026,waterline));
+ ground=mix(bank*(.74+.45*micro+.24*lum),ground,smoothstep(.021,.061,waterline));
  // Winter snow on a mountain town, lying in drifts and thinning on trodden ground.
- ground=mix(ground,vec3(.93,.94,.96)*(.92+.1*micro),snow*smoothstep(.25,.6,macro+.35*micro)*(1.-.75*local.g));
+ ground=mix(ground,vec3(.93,.94,.96)*(.92+.1*micro),snow*(1.-cliff*.7)*smoothstep(.25,.6,macro+.35*micro)*(1.-.75*local.g));
  vec3 c=pow(texture2D(surfaceMap,p*.48).rgb,vec3(1./2.1))*vec3(1.02,.94,.8)*(.86+.28*macro);
+ // Rows of stubble over tilled soil. Fade the grooves at distance.
+ float row=p.x*8.+.19*tNoise(p*2.);
+ float furrow=pow(abs(cos(3.14159*row)),6.);
+ if(field>.5&&field<1.5)c*=vec3(1.,.89,.64)*(1.-.24*furrow*(1.-smoothstep(.12,.48,fwidth(row))));
  // palettes are authored as display colours; convert to linear light
- return pow(mix(ground,c,field*a),vec3(2.1))*(1.-local.r*.53);
+ vec3 base=pow(mix(ground,c,min(field,1.)*a),vec3(2.1));
+ float dist=1.-local.b;
+ float gravel=tNoise(p*57.);
+ float wear=dist+.15*(micro-.5)+.14*(gravel-.5);
+ float tracks=1.-smoothstep(.01,.095+fwidth(dist),abs(wear-.32));
+ float lane=1.-smoothstep(.52,.86,wear);
+ vec3 road=texture2D(roadMap,p*(paved>.5?1.35:1.)).rgb;
+ if(paved<.5){
+  road=mix(road,pow(earthTone,vec3(2.1)),.36);
+  road*=vec3(1.,.93,.84)*(.86+.26*gravel-.21*tracks-.15*dist);
+ }
+ return mix(base,road,lane)*(1.-local.r*.48);
 }
 `;
  const terrainFragment=`varying vec3 worldPoint;varying float daylight;varying vec4 edgeMask;
@@ -119,26 +148,61 @@ ${terrainGLSL}void main(){tAlt=worldPoint.y;gl_FragColor=vec4(terrainColor(world
  const surfaces=[['grass',grass],['wheat',farmland],['rock',dirt]];
  if(ground==='savanna')surfaces.push(['sand',load('savanna-sand',THREE.SRGBColorSpace,true)]);
  for(const [key,map]of surfaces){
-  const uniforms={...groundUniforms,surfaceMap:{value:map},grassMap:{value:grass},regionalGrass:{value:regionalGrass},regionalBlend:{value:ground ? .67 : 0},field:{value:key==='wheat'||key==='sand'?1:0},rock:{value:key==='rock'?1:0},season,snow};
+  const uniforms={...groundUniforms,surfaceMap:{value:map},grassMap:{value:grass},regionalGrass:{value:regionalGrass},regionalBlend:{value:ground ? .67 : 0},field:{value:key==='wheat'?1:key==='sand'?2:0},season,snow};
   if(quality==='economy'){materials[key]=new THREE.ShaderMaterial({uniforms,vertexShader:terrainVertex,fragmentShader:terrainFragment});continue;}
   // Full detail: physically lit and shadow-receiving, so buildings and trees
   // ground themselves with contact shadows.
   const m=new THREE.MeshStandardMaterial({roughness:.97,metalness:0,color:'#ffffff'});
   m.onBeforeCompile=shader=>{Object.assign(shader.uniforms,uniforms);
-   shader.vertexShader='attribute vec4 edges;varying vec4 edgeMask;varying vec3 terrainWorld;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nedgeMask=edges;terrainWorld=(modelMatrix*vec4(position,1.)).xyz;');
+   shader.vertexShader='attribute vec4 edges;varying vec4 edgeMask;varying float slope;varying vec3 terrainWorld;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nslope=1.-normal.y;edgeMask=edges;terrainWorld=(modelMatrix*vec4(position,1.)).xyz;');
    shader.fragmentShader='varying vec4 edgeMask;varying vec3 terrainWorld;\n'+terrainGLSL+shader.fragmentShader.replace('#include <map_fragment>','tAlt=terrainWorld.y;diffuseColor.rgb=terrainColor(terrainWorld.xz,edgeMask);');};
   m.customProgramCacheKey=()=>'ager-terrain';
   materials[key]=m;
  }
  const plane=new THREE.PlaneGeometry(1,1);plane.rotateX(-Math.PI/2);plane.setAttribute('uv1',plane.attributes.uv.clone());geometries.artFoundation=plane;
- const decal=(map,isRoad)=>new THREE.ShaderMaterial({uniforms:{...groundUniforms,surfaceMap:{value:map},dirtMap:{value:dirt}},vertexShader:vertex,fragmentShader:`uniform sampler2D townShade;uniform vec2 townSize;uniform sampler2D surfaceMap;uniform sampler2D dirtMap;varying vec2 atlasUV;varying vec3 worldPoint;varying float daylight;
-void main(){vec2 f=atlasUV;float border=min(min(f.x,1.-f.x),min(f.y,1.-f.y));float a=smoothstep(0.,${isRoad?'.22':'.24'},border);vec3 c=texture2D(surfaceMap,worldPoint.xz*${isRoad?'.98':'.65'}).rgb;${isRoad?'c=mix(c,texture2D(dirtMap,worldPoint.xz*.65).rgb,.14)*vec3(.96,.94,.91);':'c*=mix(.9,.68,smoothstep(0.,.3,border));'}gl_FragColor=vec4(c*daylight*(1.-.48*texture2D(townShade,worldPoint.xz/townSize).r),a*${isRoad?'.95':'.9'});
-#include <tonemapping_fragment>
-#include <colorspace_fragment>
-}`,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});
- materials.artFoundation=decal(dirt,false);materials.artRoad=decal(gravel,true);materials.artRoadPaved=decal(setts,true);
+ const decal=(map,road=false,paved=false)=>new THREE.ShaderMaterial({
+  uniforms:{...groundUniforms,surfaceMap:{value:map},dirtMap:{value:dirt}},
+  defines:{ROAD:Number(road),PAVED:Number(paved)},vertexShader:vertex,
+  fragmentShader:`uniform sampler2D townShade,surfaceMap,dirtMap;
+   uniform vec2 townSize;
+   varying vec2 atlasUV;
+   varying vec3 worldPoint;
+   varying float daylight;
+   void main(){
+    vec2 p=worldPoint.xz;
+    vec2 edge=min(atlasUV,1.-atlasUV);
+    float d=min(edge.x,edge.y);
+    vec3 soil=texture2D(dirtMap,p*.67).rgb;
+    float grain=texture2D(dirtMap,p*3.4).g;
+    float a=smoothstep(.01,.19,d+.115*(grain-.42));
+    vec3 c;
+    #if ROAD == 1
+     c=texture2D(surfaceMap,p*.89).rgb;
+     #if PAVED == 0
+      // Compacted wheel tracks and shoulders of loose gravel.
+      float across=abs(atlasUV.x-.5);
+      float rut=abs(across-.196+.011*sin(p.x*3.+p.y*2.)+.02*(grain-.4));
+      float track=1.-smoothstep(.009,.048+fwidth(across),rut);
+      float verge=smoothstep(.245,.42,across);
+      c=mix(c,soil,.24+.42*verge)*vec3(.97,.87,.77);
+      c*=.91+.27*grain-.16*track-.19*verge;
+     #endif
+    #else
+     c=soil*mix(.9,.68,smoothstep(0.,.3,d));
+    #endif
+    float contact=texture2D(townShade,p/townSize).r;
+    gl_FragColor=vec4(c*daylight*(1.-.37*contact),a*.96);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+   }`,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});
+ materials.artFoundation=decal(dirt);
+ materials.artRoad=decal(gravel,true);
+ materials.artRoadPaved=decal(setts,true,true);
  const cityArt=createCityArt(materials,geometries,load,quality,season);
- cityArt.updateGround=(map,definitions,batches,ground)=>{if(!shadeCanvas)return;groundUniforms.townSize.value.set(map.width,map.height);const {width,height}=shadeCanvas;townGroundMap(shadeCanvas,map,definitions,batches,ground);// A resized canvas cannot be uploaded into the old allocation.
+ cityArt.updateGround=(map,definitions,batches,ground,paved=false)=>{
+  groundUniforms.roadMap.value=paved?setts:gravel;
+  groundUniforms.paved.value=Number(paved);
+  if(!shadeCanvas)return;groundUniforms.townSize.value.set(map.width,map.height);const {width,height}=shadeCanvas;townGroundMap(shadeCanvas,map,definitions,batches,ground);// A resized canvas cannot be uploaded into the old allocation.
   if(shadeCanvas.width!==width||shadeCanvas.height!==height)groundShade.dispose();groundShade.needsUpdate=true;};
  const ready=Promise.all(jobs).then(()=>!disposed&&!errors.length);
  const api={cityArt,geometries,materials,maps,aoTextures,ready,season,culture,ground,

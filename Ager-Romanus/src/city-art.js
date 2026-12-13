@@ -1,3 +1,6 @@
+import {roadSegments} from './scene-model.js';
+import {wallSurface,doricShaft} from './scene-masonry.js';
+import {floraMaterial} from './scene-flora.js';
 // Painted city art: Tuscan temple, painted tree atlas, Tiber water, furnished yards,
 // fired-clay roofs and a ground map of building shade and trampled earth. Streets are period-correct: compacted gravel
 // (glarea) until the censors of 174 BCE contracted the first silex paving (Livy 41.27).
@@ -7,14 +10,14 @@ import {AGEING,agedMaterial} from './scene-materials.js';
 import {weathered} from './art-palette.js';
 
 
-const daylitVertex=`varying vec2 surfaceUV;varying float daylight;
+const daylitVertex=`uniform vec3 sunDirection;varying vec2 surfaceUV;varying float daylight;
 void main(){surfaceUV=uv;vec4 p=vec4(position,1.);vec3 n=normal;
 #ifdef USE_INSTANCING
  mat3 im=mat3(instanceMatrix);n=im*(n/max(vec3(.00001),vec3(dot(im[0],im[0]),dot(im[1],im[1]),dot(im[2],im[2]))));p=instanceMatrix*p;
 #endif
-daylight=.74+.39*max(0.,dot(normalize(mat3(modelMatrix)*n),normalize(vec3(-.4,1.25,-.6))));gl_Position=projectionMatrix*modelViewMatrix*p;}`;
+daylight=.74+.39*max(0.,dot(normalize(mat3(modelMatrix)*n),sunDirection));gl_Position=projectionMatrix*modelViewMatrix*p;}`;
 const surfaceMaterial=(budget,map,tint='#ffffff')=>budget==='economy'
- ?new THREE.ShaderMaterial({uniforms:{surface:{value:map},tint:{value:new THREE.Color(tint)}},vertexShader:daylitVertex,fragmentShader:`varying vec2 surfaceUV;varying float daylight;uniform sampler2D surface;uniform vec3 tint;
+ ?new THREE.ShaderMaterial({uniforms:{sunDirection:{value:new THREE.Vector3(-.93,1.25,.32).normalize()},surface:{value:map},tint:{value:new THREE.Color(tint)}},vertexShader:daylitVertex,fragmentShader:`varying vec2 surfaceUV;varying float daylight;uniform sampler2D surface;uniform vec3 tint;
 void main(){gl_FragColor=vec4(texture2D(surface,surfaceUV).rgb*tint*daylight,1.);
 #include <colorspace_fragment>
 }`})
@@ -31,6 +34,9 @@ export function createCityArt(materials,geometries,load,budget,season){
   materials[agedMaterial(name,stage)]=surfaceMaterial(budget,imbrex,new THREE.Color(name==='roofDark'?'#e6dcd4':'#ffffff').lerp(new THREE.Color(weathered('#ffffff',stage,true)),.5));
  const glarea=load('glarea',srgb,true);
  materials['forum-court']=surfaceMaterial(budget,glarea,'#f2ece0');
+ materials.ashlar=wallSurface(false);
+ materials.polygonal=wallSurface(true);
+ geometries.doric=doricShaft();
  const shaft=[[.051,0],[.052,.026],[.040,.038],[.045,.054],[.035,.070],[.033,.17],[.028,.64],[.031,.67],[.039,.684],[.045,.705],[.046,.72]];
  geometries.tuscanColumn=new THREE.LatheGeometry(shaft.map(([r,y])=>new THREE.Vector2(r,y)),budget==='economy'?6:22);
  const front=[[-.5,0,.5],[.5,0,.5],[0,1,.5]],back=front.map(([x,y])=>[x,y,-.5]),triangles=[...front,back[2],back[1],back[0]];
@@ -54,24 +60,41 @@ vec3 seasonal=season>2.5?vec3(.91,.95,.97):season>1.5?vec3(1.06,.98,.89):vec3(1.
   fragmentShader:`varying vec2 st;void main(){vec2 p=st*2.-1.;gl_FragColor=vec4(.071,.082,.032,.24*(1.-smoothstep(.05,1.,dot(p,p))));
 #include <colorspace_fragment>
 }`});
+ materials.flora=floraMaterial(time,season,materials.paintedTrees.uniforms.leafTone);
  // River and sea: depth from the shore grid deepens the colour; glints and foam lines drift.
  for(const sea of [false,true])materials[sea?'sea':'water']=new THREE.ShaderMaterial({uniforms:{time,sea:{value:sea?1:0},tone:{value:new THREE.Vector3(1,1,1)}},
-  vertexShader:'attribute float shore;varying float depth;varying vec2 location;void main(){depth=shore;location=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`varying float depth;varying vec2 location;uniform float time;uniform float sea;uniform vec3 tone;
+  vertexShader:'attribute float shore,bankHeight;varying float depth,bed;varying vec2 location;void main(){depth=shore;bed=bankHeight;location=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`varying float depth,bed;varying vec2 location;uniform float time;uniform float sea;uniform vec3 tone;
 float hash(vec2 v){return fract(sin(dot(v,vec2(41.7,289.1)))*23421.37);}
 float flowNoise(vec2 p){vec2 c=floor(p),v=fract(p);v=v*v*(3.-2.*v);return mix(mix(hash(c),hash(c+vec2(1.,0.)),v.x),mix(hash(c+vec2(0.,1.)),hash(c+1.),v.x),v.y);}
-void main(){vec2 p=location;float t=time*.36;
-float pool=sin(dot(p,vec2(1.24,.78))+sin(p.y*.72-t*.1))*.5+sin(dot(p,vec2(-.63,1.16)))*.5;
-vec2 flow=p+.36*vec2(flowNoise(p*2.1),flowNoise(p*1.5+.37))+vec2(sin(p.y*1.9+p.x*.74+t*.25),cos(p.x*1.24-p.y*.83-t*.2))*.17;
-float swell=sin(flow.y*4.3+flow.x*2.+t)*.16+sin(flow.x*6.-flow.y*3.-t*.7)*.11;
-float wave=sin(dot(flow,vec2(14.,32.))+swell*6.+t*2.1),seam=sin(dot(flow,vec2(-34.,19.))+pool*2.-t*1.5);
-float farWater=smoothstep(0.,2.8,depth+.22*pool);
-vec3 shallow=vec3(.093,.205,.162),deep=mix(vec3(.043,.139,.134),vec3(.034,.115,.136),sea);
-vec3 color=mix(shallow,deep,farWater)*tone*(1.+.14*pool)+.004*wave;
-color+=smoothstep(.72,.97,wave)*smoothstep(.54,.96,seam)*vec3(.070,.085,.075)/(1.+length(fwidth(p))*16.);
-float edge=(1.-smoothstep(.02,.22,abs(depth-.14-.085*pool)))*smoothstep(.38,.79,flowNoise(p*4.2+t*.15));
-gl_FragColor=vec4(mix(color,vec3(.43,.49,.36),edge*(.075+.045*wave)),1.);
-#include <colorspace_fragment>
+void main(){
+ vec2 p=location;
+ float t=time*.28;
+ // Slow currents distort three scales of wind ripples. The highlights are
+ // broken by gusts so the two wave directions never form a regular lattice.
+ float pool=flowNoise(p*.86+vec2(.02*t,0.));
+ float gust=flowNoise(p*2.9-vec2(0.,t*.17));
+ vec2 q=p+vec2(pool,gust)*.115;
+ float sweep=flowNoise(q*vec2(3.,14.)+vec2(t*.23,-t));
+ float chop=flowNoise(q*vec2(9.,28.)+vec2(-t*.73,t*1.4));
+ float ripple=flowNoise(q*vec2(18.,64.)+vec2(t*.7,t*2.3));
+ float lod=1.-smoothstep(.015,.07,length(fwidth(p)));
+ float light=.52*sweep+.31*chop+.17*mix(.5,ripple,lod);
+ float shore=depth+.16*(gust-.5)+.07*(chop-.5);
+ float channel=smoothstep(-.09,mix(.49,1.54,sea),shore);
+ vec3 edge=vec3(.083,.25,.207);
+ vec3 deep=mix(vec3(.019,.106,.123),vec3(.012,.063,.127),sea);
+ vec3 c=mix(edge,deep,channel)*tone*(.66+.52*pool+.31*light);
+ float glint=smoothstep(.68,.88,light)*smoothstep(.2,.65,gust);
+ c+=vec3(.046,.071,.094)*(sweep-.27)+vec3(.74,.83,.86)*glint*lod;
+ float rim=1.-smoothstep(.008,.058,abs(shore+.026));
+ c+=vec3(.38,.46,.39)*rim*smoothstep(.28,.78,chop);
+ // Blend to the same silt as the dry bank just before the two surfaces meet.
+ float shallows=smoothstep(.003,.023,bed+.016*(chop-.5)+.018*(gust-.5));
+ c=mix(c,vec3(.068,.046,.021)*(.66+.76*ripple),shallows);
+ gl_FragColor=vec4(max(c,vec3(.001)),1.);
+ #include <tonemapping_fragment>
+ #include <colorspace_fragment>
 }`});
  function batchTrees(group,trees,ground){
   if(!trees.length)return;
@@ -141,13 +164,13 @@ export function furnishYard(put,tile,role,x,y,z,shopfront=false,detailed=true){
 // gate's shadow crosses the edge of the road continuously.
 const SHADOW_SHAPES=/^(roman_house_|rome_|box$|pediment$|tuscanColumn$|column$)/,NO_SHADOW=/^(earth|artRoad|artRoadPaved|forum-court|flame|ghost)$/;
 export function townGroundMap(canvas,map,definitions,batches,ground){
- const pixels=Math.min(24,2048/Math.max(map.width,map.height));
+ const pixels=Math.min(48,4096/Math.max(map.width,map.height));
  canvas.width=Math.ceil(map.width*pixels);canvas.height=Math.ceil(map.height*pixels);
  const ctx=canvas.getContext('2d',{willReadFrequently:true});
  ctx.fillStyle='#000';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.scale(pixels,pixels);ctx.globalCompositeOperation='lighter';
  const yard=(x,z,w,d)=>{ctx.save();ctx.translate(x,z);ctx.scale(w,d);const wash=ctx.createRadialGradient(0,0,.27,0,0,1);wash.addColorStop(0,'rgba(0,235,0,1)');wash.addColorStop(.61,'rgba(0,162,0,.77)');wash.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=wash;ctx.fillRect(-1,-1,2,2);ctx.restore();};
  for(const t of map.tiles){const b=t.building;if(t.road)yard(t.x+.5,t.y+.5,.77,.77);if(!b||b.type==='annex'||b.type==='road')continue;const size=definitions?.[b.type]?.footprint===2?2:1;yard(t.x+size*.5,t.y+size*.5,size*.96,size*1.05);}
- // Project mesh silhouettes along the sunlight; imported houses keep their own orientation and roof heights.
+ // Bake local contact underneath the footprints; imported houses keep their own orientation and roof heights.
  ctx.globalCompositeOperation='lighten';ctx.fillStyle='rgb(160,0,0)';ctx.shadowColor='#7b0000';ctx.shadowBlur=1.7;
  const corners=(lo,hi)=>[lo.x,hi.x].flatMap(x=>[lo.y,hi.y].flatMap(y=>[lo.z,hi.z].map(z=>[x,y,z]))),cache=new Map(),silhouette=new Path2D();
  for(const [key,instances]of batches.entries){
@@ -157,7 +180,7 @@ export function townGroundMap(canvas,map,definitions,batches,ground){
    else{const pts=geometry.attributes.position,vertices=[],stride=Math.max(1,Math.floor(pts.count/240));for(let i=0;i<pts.count;i+=stride)vertices.push([pts.getX(i),pts.getY(i),pts.getZ(i)]);cache.set(shape,vertices);}}
   for(const {matrix}of instances){
    const m=matrix.elements,base=ground(m[12],m[14]);
-   const pts=cache.get(shape).map(([x,y,z])=>{const h=Math.max(0,m[1]*x+m[5]*y+m[9]*z+m[13]-base);return [m[0]*x+m[4]*y+m[8]*z+m[12]+h*.36,m[2]*x+m[6]*y+m[10]*z+m[14]+h*.48];}).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+   const pts=cache.get(shape).map(([x,y,z])=>{const h=Math.max(0,m[1]*x+m[5]*y+m[9]*z+m[13]-base);return [m[0]*x+m[4]*y+m[8]*z+m[12]+h*.045,m[2]*x+m[6]*y+m[10]*z+m[14]+h*.015];}).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
    if(pts.at(-1)[0]-pts[0][0]<.09)continue;
    // Monotone-chain convex hull of the projected silhouette.
    const hull=[];for(const half of [pts,pts.slice().reverse()]){const lower=[];for(const p of half){while(lower.length>1){const a=lower.at(-2),b=lower.at(-1);if((b[0]-a[0])*(p[1]-a[1])>(b[1]-a[1])*(p[0]-a[0]))break;lower.pop();}lower.push(p);}hull.push(...lower.slice(0,-1));}
@@ -165,4 +188,18 @@ export function townGroundMap(canvas,map,definitions,batches,ground){
   }
  }
  ctx.fill(silhouette);
+ // Blue is a continuous street cross section. Taking the maximum across
+ // strokes joins bends and junctions without a seam or stacked decals.
+ ctx.shadowColor='transparent';
+ ctx.lineCap='round';
+ ctx.beginPath();
+ for(const {tile,x,z,dx,dz} of roadSegments(map)){
+  if(tile.terrain==='water')continue;
+  ctx.moveTo(x,z);ctx.lineTo(x+dx,z+dz);
+ }
+ for(let i=0;i<12;i++){
+  ctx.lineWidth=.61-i*.05;
+  ctx.strokeStyle='rgb(0,0,'+Math.round(255*(i+1)/12)+')';
+  ctx.stroke();
+ }
 }

@@ -1,0 +1,39 @@
+import {placeForWorld} from './atlas-data.js';
+
+// The city grid abstracts plots of different sizes. Use the doorways of the
+// residential models as a visual ruler. All passengers and loads on an actor
+// inherit its transform, so hands, reins and wheels stay together.
+export const ADULT_HEIGHT=.166;
+const humanScale=ADULT_HEIGHT/.38;
+const wildlife={sheep:.33,cattle:.41,hen:.28,boar:.44,deer:.53,fish:.44,bird:.48};
+export function actorScale(a){
+ if(a.kind==='boat'||a.kind==='raidship')return 1;
+ if(Object.hasOwn(wildlife,a.kind))return wildlife[a.kind];
+ if(a.human || a.kind==='cart'||a.kind==='cargo')return humanScale;
+ return a.scale??1;
+}
+
+// North is -Z. Follow the solar declination through the game's 360-day
+// farming year, which starts in March. Hold local solar time at mid-afternoon.
+export function solarDirection(world){
+ const rad=Math.PI/180;
+ const latitude=(placeForWorld(world)?.lat??41.76)*rad;
+ const declination=23.44*rad*Math.sin(2*Math.PI*((world.day??0)-20)/360);
+ const hour=35*rad;
+ const meridian=Math.cos(declination)*Math.cos(hour);
+ return [
+  -Math.cos(declination)*Math.sin(hour),
+  Math.sin(latitude)*Math.sin(declination)+Math.cos(latitude)*meridian,
+  Math.sin(latitude)*meridian-Math.cos(latitude)*Math.sin(declination)
+ ];
+}
+
+// Bound the render target by area as well as the device's hardware limit.
+// Keep CSS coordinates intact for picking and landmark labels.
+export function pixelDensity(width,height,dpr,mode,maxSize=8192){
+ const [minimum,maximum,pixels]={
+  low:[1,1,1250000],software:[1.25,2,2500000],
+  high:[1.45,2.5,6000000],ultra:[1.8,3,9600000],map:[1.5,3,9000000]
+ }[mode];
+ return Math.min(Math.max(minimum,dpr||1),maximum,Math.sqrt(pixels/(width*height)),maxSize/Math.max(width,height));
+}

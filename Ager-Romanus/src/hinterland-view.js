@@ -1,3 +1,4 @@
+import {pixelDensity} from './scene-scale.js';
 import {townOf} from './towns.js';
 import {localCulture} from './place-look.js';
 import {travellers} from './travellers.js';
@@ -58,7 +59,7 @@ export class HinterlandView{
  setWorld(w){if(this.destroyed)return;this.world=w;this.model=hinterlandModel(w);this.loadArt(this.model.region.id);const key=this.model.geo?.place.id??null;if(key!==this.cameraKey){this.cameraKey=key;this.resetCamera();}else this.draw();}
  setVisible(v){this.visible=!!v;if(v)this.draw();}
  setReducedMotion(v){this.reducedMotion=!!v;}
- resize(width=this.canvas.clientWidth||1100,height=this.canvas.clientHeight||760){if(this.destroyed)return;this.width=Math.max(1,width);this.height=Math.max(1,height);const dpr=Math.min(globalThis.devicePixelRatio||1,2);this.dpr=dpr;this.canvas.width=Math.round(width*dpr);this.canvas.height=Math.round(height*dpr);this.draw();}
+ resize(width=this.canvas.clientWidth||1100,height=this.canvas.clientHeight||760){if(this.destroyed)return;this.width=Math.max(1,width);this.height=Math.max(1,height);const dpr=pixelDensity(this.width,this.height,globalThis.devicePixelRatio,'map');this.dpr=dpr;this.canvas.width=Math.round(width*dpr);this.canvas.height=Math.round(height*dpr);this.draw();}
  get originY(){return this.width<600?this.height*.38:this.height/2+65;}
  get scale(){return Math.max(.08,Math.min(this.width/1100,Math.max(180,this.height-170)/590))*this.zoom;}
  project(x,y){return {x:(x-this.center.x)*this.scale+this.width/2,y:(y-this.center.y)*this.scale*.72+this.originY};}

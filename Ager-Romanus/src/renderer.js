@@ -1,3 +1,4 @@
+import {pixelDensity} from './scene-scale.js';
 /*
  * Ager Romanus — original procedural Canvas2D artwork, no runtime assets.
  * Geometry lives in ground coordinates; illustration primitives use pixels of
@@ -1080,7 +1081,7 @@ export class Renderer {
     this.raf=requestAnimationFrame(frame);
   }
   resize() {
-    const rect=this.canvas.getBoundingClientRect(),width=Math.max(1,rect.width),height=Math.max(1,rect.height),dpr=Math.min(2,window.devicePixelRatio||1);
+    const rect=this.canvas.getBoundingClientRect(),width=Math.max(1,rect.width),height=Math.max(1,rect.height),dpr=pixelDensity(width,height,globalThis.devicePixelRatio,'map');
     if(width===this.width&&height===this.height&&dpr===this.dpr)return;
     const oldW=this.width,oldH=this.height;
     this.width=width;this.height=height;this.dpr=dpr;

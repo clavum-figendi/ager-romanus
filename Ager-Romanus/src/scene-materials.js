@@ -1,3 +1,4 @@
+import {figureMaterial} from './scene-figures.js';
 import * as THREE from 'three';
 import {noise} from './scene-model.js';
 import {PALETTE,weathered} from './art-palette.js';
@@ -73,7 +74,7 @@ function texture(kind,size=512){
 }
 export function createMaterials(quality){
  const maps={},materials={},time={value:0};
- const economyVertex=`uniform float presentationTime; uniform float effect; varying vec2 vUV; varying float vLight;
+ const economyVertex=`uniform vec3 sunDirection;uniform float presentationTime; uniform float effect; varying vec2 vUV; varying float vLight;
  void main(){vec3 p=position;vUV=uv;float e=effect;
   if(e>1.5)p.y+=sin(p.x*8.+presentationTime*.9)*.009+cos(p.z*9.-presentationTime*.6)*.009;
   else if(e>.5)p.x+=sin(presentationTime*1.2+p.y*3.)*.018*max(p.y,0.);
@@ -81,7 +82,7 @@ export function createMaterials(quality){
   #ifdef USE_INSTANCING
    mat3 im=mat3(instanceMatrix);n/=vec3(dot(im[0],im[0]),dot(im[1],im[1]),dot(im[2],im[2]));n=im*n;point=instanceMatrix*point;
   #endif
-  n=normalize(mat3(modelMatrix)*n);vLight=.7+.65*max(0.,dot(n,normalize(vec3(-.4,1.25,-.6))));
+  n=normalize(mat3(modelMatrix)*n);vLight=.7+.65*max(0.,dot(n,sunDirection));
   vec4 mv=modelViewMatrix*point;gl_Position=projectionMatrix*mv;
  }`;
  const economyFragment=`uniform sampler2D surfaceMap;uniform vec3 tint;uniform float opacity;varying vec2 vUV;varying float vLight;
@@ -92,11 +93,11 @@ export function createMaterials(quality){
   #include <colorspace_fragment>
  }`;
  const make=(name,color,kind,extra={})=>{
-  const map=kind?(maps[kind]??=texture(kind,quality==='economy'?256:512)):null;
+  const map=kind?(maps[kind]??=texture(kind,quality==='economy'?512:1024)):null;
   if(quality==='economy'){
-   if(map){map.anisotropy=1;map.minFilter=THREE.LinearFilter;map.generateMipmaps=false;}
+   if(map)map.anisotropy=2;
    if(!maps.white){maps.white=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1);maps.white.needsUpdate=true;}
-   return materials[name]=new THREE.ShaderMaterial({uniforms:{surfaceMap:{value:map||maps.white},tint:{value:new THREE.Color(color)},opacity:{value:extra.opacity??1},presentationTime:time,effect:{value:name==='water'?2:['leaf','leafLight','cypress','crop','reed','olive','shrub'].includes(name)?1:0}},vertexShader:economyVertex,fragmentShader:economyFragment,transparent:!!extra.transparent});
+   return materials[name]=new THREE.ShaderMaterial({uniforms:{sunDirection:{value:new THREE.Vector3(-.93,1.25,.32).normalize()},surfaceMap:{value:map||maps.white},tint:{value:new THREE.Color(color)},opacity:{value:extra.opacity??1},presentationTime:time,effect:{value:name==='water'?2:['leaf','leafLight','cypress','crop','reed','olive','shrub'].includes(name)?1:0}},vertexShader:economyVertex,fragmentShader:economyFragment,transparent:!!extra.transparent});
   }
   return materials[name]=new THREE.MeshStandardMaterial({color,map,bumpMap:map,bumpScale:kind==='roof'?.028:kind==='stone'?.022:.012,roughness:.91,metalness:0,...extra});
  };
@@ -120,6 +121,10 @@ export function createMaterials(quality){
   const m=materials[key];m.onBeforeCompile=s=>{s.uniforms.presentationTime=time;s.vertexShader='uniform float presentationTime;\n'+s.vertexShader;s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed.x += sin(presentationTime*1.2+position.y*3.0)*.018*max(position.y,0.0);');};
  }
 
+ materials.figure=figureMaterial();
+ materials.figure.side=THREE.DoubleSide;
+ materials.cloth=figureMaterial();
+ materials.cloth.defines={CLOTH:1};
  materials.smoke=new THREE.MeshBasicMaterial({color:'#d6cbb6',transparent:true,opacity:.16,depthWrite:false});
  materials.flame=new THREE.MeshBasicMaterial({color:'#ff9a2e',transparent:true,opacity:.85,depthWrite:false});materials.ember=new THREE.MeshBasicMaterial({color:'#ffd36b',transparent:true,opacity:.9,depthWrite:false});materials.soot=new THREE.MeshBasicMaterial({color:'#4a423c',transparent:true,opacity:.2,depthWrite:false});
  materials.ghost=new THREE.MeshBasicMaterial({color:'#b8e4b8',transparent:true,opacity:.28,depthWrite:false});
@@ -148,7 +153,14 @@ export function createGeometries(detail='economy'){
  const foliage=new THREE.SphereGeometry(1,6,2);foliage.scale(.8506508,.8506508,.9822469);
  // A limb: unit height and radius like `cylinder`, tapering to rounded ends (a plain tube on the economy budget).
  const capsule=hi?new THREE.CapsuleGeometry(1,2,3,8):cylinder;if(hi){capsule.scale(1,.25,1);capsule.computeVertexNormals();}
- return {box:new THREE.BoxGeometry(1,1,1),sphere,foliage,cone,cylinder,capsule,ring,pot,prism,column,tunic:drapedTunic(hi)};
+ const sail=new THREE.PlaneGeometry(1,1,12,10);
+ const vertices=sail.attributes.position;
+ for(let i=0;i<vertices.count;i++){
+  const x=vertices.getX(i),y=vertices.getY(i);
+  vertices.setZ(i,(1-4*y*y)*(.9-x*x+.04*Math.cos(44*x)));
+ }
+ sail.computeVertexNormals();
+ return {sail,round:new THREE.SphereGeometry(1,9,6),solid:new THREE.CylinderGeometry(1,1,1,10),robe:drapedTunic(true),box:new THREE.BoxGeometry(1,1,1),sphere,foliage,cone,cylinder,capsule,ring,pot,prism,column,tunic:drapedTunic(hi)};
 }
 export class Batches{
  constructor(geometries,materials){this.geometries=geometries;this.materials=materials;this.entries=new Map();this.dummy=new THREE.Object3D();}
