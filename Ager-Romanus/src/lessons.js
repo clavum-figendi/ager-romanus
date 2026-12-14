@@ -18,6 +18,11 @@ const roads = w => w.map.tiles.filter(t => t.road).length;
 const SOUTH_LANE = [...Array.from({ length: 12 }, (_, i) => [8 + i, 17]), ...Array.from({ length: 6 }, (_, i) => [13, 18 + i])];
 const SOUTH_HOUSES = [[9, 18], [11, 18], [14, 18], [16, 18], [12, 20], [14, 20]];
 
+export function missingLane(w) {
+  const reached = connectedRoads(w.map);
+  return SOUTH_HOUSES.map(([x, y]) => at(x, y)).filter(id => !hasRoadAccess(w.map, id, reached));
+}
+
 /** The lesson ladder. `tools`, `panels` and `views` list what the interface shows during the lesson. */
 export const LESSONS = deepFreeze([
   {
@@ -31,7 +36,7 @@ export const LESSONS = deepFreeze([
     initial: { treasury: 1400, parcels: [...SOUTH_LANE.map(([x, y]) => parcel(x, y)), parcel(14, 14)] },
     goals: [
       { id: 'well', text: 'Build a well', hint: 'Water tray → well → click public land.', done: w => working(w, 'well') >= 1 },
-      { id: 'lane', text: 'Reconnect the six southern houses to the forum', hint: 'Use the road tool and drag a street from the cardo to the houses.', done: w => { const r = connectedRoads(w.map); return SOUTH_HOUSES.every(([x, y]) => hasRoadAccess(w.map, at(x, y), r)); } },
+      { id: 'lane', text: 'Reconnect the six southern houses to the forum', hint: 'Use the road tool and drag a street from the cardo to the houses.', done: w => !missingLane(w).length },
       { id: 'upkeep', text: 'Pay upkeep for two months', hint: 'Let time run to the start of the third month with coins in the treasury.', done: w => w.day >= 60 && w.treasury > 0 },
     ],
     success: 'Water and streets are the bones of a town. Every house you connect can be reached by markets, services and builders.',

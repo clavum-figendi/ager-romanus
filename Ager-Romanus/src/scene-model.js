@@ -1,4 +1,4 @@
-import {lookFor} from './place-look.js';
+import {lookFor,localCulture} from './place-look.js';
 // Pure presentation helpers. Never read or advance the simulation RNG.
 import { TOWNS } from './towns.js';
 export const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -147,6 +147,18 @@ export function housingStanding(map,definitions){
  }
  return out;
 }
+// Local building traditions coexist with the colonial houses. The same parcels
+// carry their local features in the plan and the perspective view.
+export function houseTradition(geography, tile, level) {
+ if(level>=3 || noise(tile.id,735)>.64)return null;
+ const culture=localCulture(geography);
+ if(culture==='gallic'&&level===1)return 'timber';
+ if(culture==='punic')return 'terrace';
+ if(culture==='hellenic'&&level===2)return 'portico';
+ if(culture==='iberian'&&level===1)return 'stoneBase';
+ return null;
+}
+
 /** The comfort a house is drawn at: its own, or the least its standing allows. */
 export const houseLevel=(tile,standing)=>Math.max(tile.building.level??1,{family:4,stately:3}[standing]??1);
 export const pavedStreets=w=>(w?.startYearBCE??240)-Math.floor((w?.day??0)/360)<=PAVING_YEAR_BCE;

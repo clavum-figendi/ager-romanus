@@ -1,3 +1,4 @@
+import {roadFraction} from './town-feedback.js';
 import {actorScale,ADULT_HEIGHT} from './scene-scale.js';
 import {dressFigure,quadruped} from './scene-figures.js';
 import * as THREE from 'three';
@@ -11,11 +12,18 @@ const nameOf=(type,definitions)=>definitions?.[type]?.name??String(type??'').rep
 const ERRAND_SHOWN=2;
 /** Hands in a field gang. */
 const GANG=4;
-const PICK_RADIUS={envoy:14,caravan:16,levy:14,funeral:14,wedding:14,sortie:16,boat:22,cargo:16,sheep:12,cattle:14,guard:12,drill:16,band:18,raidship:24,fighter:18,looter:16,column:14,trophy:14};
+const PICK_RADIUS={distribution:14,builder:12,voters:14,envoy:14,caravan:16,levy:14,funeral:14,wedding:14,sortie:16,boat:22,cargo:16,sheep:12,cattle:14,guard:12,drill:16,band:18,raidship:24,fighter:18,looter:16,column:14,trophy:14};
 const OWNERS={public:'The town (public account)',private:'A landed family',trade:'Merchants trading with the town'};
 /** Plain-language facts for a selectable figure on the town map. */
 function unitInfo(a,world,definitions,picture){
  const f=a.facts,commodity=k=>world.content?.commodities?.[k]?.name??k;
+ if(a.kind==='distribution'&&a.order)return {kind:'cart',icon:'grain',title:'Public distribution',tile:a.order.source,rows:[],text:a.order.text+' The cart illustrates the distribution. Households have received their shares.'};
+ if(a.kind==='builder'){
+  const site=world.map.tiles[a.to.id],b=site?.building;
+  if(!b||b.progress===100)return null;
+  return {kind:'builder',icon:'construction',title:nameOf(b.type,definitions),tile:site.id,progress:b.progress/100,
+   text:'The crew carries supplies from the forum to the work site.',rows:[['Built',b.progress+'%','tools'],['Work remaining',String(b.required-b.work)+' labour days','hourglass']]};
+ }
  if(a.kind==='boat'&&f?.vessel&&a.traffic==='cargo')return {kind:'boat',icon:'landing',title:`${f.vessel} · ${f.quantity} ${commodity(f.commodity)}`,progress:f.progress,
   rows:[['From',f.from,'route'],['To',f.to,'landing'],[f.incoming?'Docks in':'Reaches its port in',f.days?`${f.days} day${f.days>1?'s':''}`:'today','hourglass'],['Cargo owner',OWNERS[f.owner]??f.owner,'coin']],
   text:f.incoming?(f.commodity==='grain'?(f.owner==='private'?'Grain a landed family bought from a neighbour. It goes to their own stores when it docks.':'Grain bought for the public granary. It is added to the reserve when it docks.'):'Goods for the town’s stores, unloaded at the quay on arrival.'):'Goods sold out of town by export merchants. The town was paid when they left.'};
@@ -26,7 +34,7 @@ function unitInfo(a,world,definitions,picture){
   return {kind:'herd',icon:'pasture',title:a.kind==='sheep'?'Flock of sheep':'Herd of cattle',rows:[['Animals in the herd',h?String(h.count):'—','pasture'],['Pasture grass',g?`${g.grass}%`:'—','farm'],['Disease',g?.disease?'Present':'None','health']],text:a.kind==='sheep'?'Privately owned sheep give wool and meat to their owners’ estates.':'Plough oxen and cattle. Twenty or more healthy beasts make ploughing faster at harvest.'};}
  if(a.trav){const t=a.trav,place=placeName(world,t.to);return {kind:'traveller',icon:t.kind==='envoy'?'route':t.kind==='soldiers'?'tower':'cattle',title:t.label,
   rows:[[t.out?'Bound for':'Coming home from',place,'route'],[t.out?'Back in':'Home in',`${Math.max(0,t.left)} day${t.left===1?'':'s'}`,'hourglass'],...(t.good?[['Carrying',`${t.quantity} ${commodity(t.good)}`,'coin']]:[])],
-  text:t.kind==='funeral'?'The house carries its dead out to the tombs along the road beyond the walls, the masks of the ancestors worn by men walking before the bier.':t.kind==='wedding'?'Torches, flute players and the bride’s friends lead her through the streets to her new house.':t.kind==='envoy'?'The town’s messengers ride with letters and gifts. What they bring back is read out in the council.':t.kind==='soldiers'?'Men of the town called to serve with Rome’s legions. Their fields wait for them and their families do the work.':'Pack mules with the town’s goods. The price is settled at the market and the return cargo comes back with them.'};}
+  text:t.kind==='voters'?'Citizens travel to Rome to vote in the assembly.':t.kind==='funeral'?'The house carries its dead out to the tombs along the road beyond the walls, the masks of the ancestors worn by men walking before the bier.':t.kind==='wedding'?'Torches, flute players and the bride’s friends lead her through the streets to her new house.':t.kind==='envoy'?'The town’s messengers ride with letters and gifts. What they bring back is read out in the council.':t.kind==='soldiers'?'Men of the town called to serve with Rome’s legions. Their fields wait for them and their families do the work.':'Pack mules with the town’s goods. The price is settled at the market and the return cargo comes back with them.'};}
  const m=a.military?picture:null,days=n=>n?`${n} day${n>1?'s':''}`:'today';
  if(m&&a.kind==='guard')return {kind:'soldier',icon:'tower',title:'Sentry',tile:a.tile,rows:[['Garrison',`${m.garrison} men`,'people'],['Rations',`${Math.ceil(m.garrison/2)} grain a month`,'grain']],text:m.garrison?'A man of the garrison on watch. Soldiers under arms do no farm work and eat from the public granary.':'A watchman of the town militia, who stands his turn and goes home to his field.'};
  if(m&&a.kind==='drill')return {kind:'soldier',icon:'tower',title:'The dilectus at drill',rows:[['Called out','Half the working men','people'],['Adds to defence','60','tower']],text:'A tumultus: every man who can carry a spear drills in the forum until the danger passes. The fields wait.'};
@@ -118,6 +126,8 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
   if(a.kind==='citizen')person(a,['linen','red','sage','ochre','tunicBlue','wool'][a.seed%6]);else cart(a);
  }
  // Fixed, hidden instance slots avoid allocating meshes when a real shipment departs.
+ const distribution=actor('distribution',0,0,{visible:false,moving:true,loaded:true});
+ cart(distribution);
  const cargoActors=Array.from({length:quality==='low'?4:8},()=>{const a=actor('cargo',0,0,{visible:false,moving:false});cart(a);return a;});
  function setCargo(next){const loads=localCargo(next,definitions,cargoActors.length);for(let i=0;i<cargoActors.length;i++){const a=cargoActors[i];a.cargo=loads[i]??null;a.visible=!!a.cargo;a.loaded=a.visible;a.moving=a.visible;}}
  setCargo(world);
@@ -158,11 +168,11 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
  // levy marching in file; and a delegation waiting at the forum. Fixed hidden slots keep the instance budget flat.
  const rider=a=>{beast(a,'mule');const from=a.parts.length;person(a,'red','man');for(const p of a.parts.slice(from)){p.y+=.13;if(p.limb)p.limb=0;}};
  const train=a=>{beast(a,'mule');for(const s of [-1,1])part(a,'box','linen',s*.09,.27,0,.05,.07,.18);const from=a.parts.length;person(a,'ochre','man');for(const p of a.parts.slice(from))p.z+=.3;beast(a,'mule',0,-.42);part(a,'box','linen',0,.3,-.42,.16,.06,.16);};
- const roadSlots=[['envoy',quality==='low'?1:2,rider],['caravan',quality==='low'?1:2,train],['levy',quality==='low'?2:8,a=>person(a,'red','soldier')],['funeral',quality==='low'?2:8,(a,i)=>person(a,i%4===0?'linen':'dark',i%4===0?'citizen':null)],['wedding',quality==='low'?2:8,(a,i)=>person(a,i===1?'ochre':i%3?'linen':'sage',i===1?'woman':null)]].flatMap(([kind,n,make])=>Array.from({length:n},(_,i)=>{const a=actor(kind,0,0,{visible:false,slot:i,moving:true});make(a,i);return a;}));
+ const roadSlots=[['envoy',quality==='low'?1:2,rider],['caravan',quality==='low'?1:2,train],['voters',quality==='low'?2:6,a=>person(a,'linen','citizen')],['levy',quality==='low'?2:8,a=>person(a,'red','soldier')],['funeral',quality==='low'?2:8,(a,i)=>person(a,i%4===0?'linen':'dark',i%4===0?'citizen':null)],['wedding',quality==='low'?2:8,(a,i)=>person(a,i===1?'ochre':i%3?'linen':'sage',i===1?'woman':null)]].flatMap(([kind,n,make])=>Array.from({length:n},(_,i)=>{const a=actor(kind,0,0,{visible:false,slot:i,moving:true});make(a,i);return a;}));
  const delegation=forumTile?[0,1,2].map(i=>{const a=actor('delegate',forumTile.x+.5+(i-1)*.16,forumTile.y+1.12,{visible:false,face:Math.PI,moving:false});if(i===1){beast(a,'mule');}else person(a,i?'sage':'red','citizen');return a;}):[];
  function setErrands(next){
-  const near=nearTown(next,ERRAND_SHOWN).filter(t=>t.mode==='road'),of=kinds=>near.filter(t=>kinds.includes(t.kind)),pools={envoy:of(['envoy']),caravan:of(['caravan','cargo']),levy:of(['soldiers']),funeral:of(['funeral']),wedding:of(['wedding'])};
-  for(const a of roadSlots){const file=['levy','funeral','wedding'].includes(a.kind),t=file?pools[a.kind][0]:pools[a.kind][a.slot];a.trav=t??null;a.visible=!!t&&road.length>1&&(!file||a.slot<Math.min(8,Math.max(1,Math.ceil(t.count/6))));a.inbound=!!t&&!t.out;}
+  const near=nearTown(next,ERRAND_SHOWN).filter(t=>t.mode==='road'),of=kinds=>near.filter(t=>kinds.includes(t.kind)),pools={envoy:of(['envoy']),caravan:of(['caravan','cargo']),voters:of(['voters']),levy:of(['soldiers']),funeral:of(['funeral']),wedding:of(['wedding'])};
+  for(const a of roadSlots){const file=['voters','levy','funeral','wedding'].includes(a.kind),t=file?pools[a.kind][0]:pools[a.kind][a.slot];a.trav=t??null;a.visible=!!t&&road.length>1&&(!file||a.slot<Math.min(8,Math.max(1,Math.ceil(t.count/6))));a.inbound=!!t&&!t.out;}
   const waiting=!!next.settlement?.realm?.event&&(next.settlement.realm.event.neighbor!==null||next.settlement.realm.event.people!==null);
   for(const a of delegation)a.visible=waiting;
  }
@@ -188,7 +198,7 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
  };
  const boatActors=Array.from({length:quality==='low'?4:8},()=>{const a=actor('boat',0,0,{visible:false,heading:0});hull(a);return a;});
  let current=world;
- function setBoats(next){const traffic=waterTraffic(next,definitions,boatActors.length);for(let i=0;i<boatActors.length;i++){const a=boatActors[i],b=traffic[i];a.visible=!!b;a.traffic=b?.kind??null;a.moving=a.traffic==='cargo'||a.traffic==='fishing';a.facts=b?.facts??null;a.loaded=b?.kind==='cargo'?b.facts.incoming:false;if(b){a.x=b.x;a.z=b.z;a.heading=b.heading;}}}
+ function setBoats(next){const traffic=waterTraffic(next,definitions,boatActors.length);for(let i=0;i<boatActors.length;i++){const a=boatActors[i],b=traffic[i];a.visible=!!b;a.tripId=b?.id;a.traffic=b?.kind??null;a.moving=a.traffic==='cargo'||a.traffic==='fishing';a.facts=b?.facts??null;a.loaded=b?.kind==='cargo'?b.facts.incoming:false;if(b){a.x=b.x;a.z=b.z;a.heading=b.heading;}}}
  setBoats(world);
  const work=map.tiles.filter(t=>t.building&&(['smithy','workshop','housing','forester'].includes(visualFor(t.building.type,definitions))||t.building.progress<100));
  for(const t of work.slice(0,quality==='low'?12:32)){
@@ -280,10 +290,9 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
   }
   if(picture.column&&road.length>1)for(let i=0;i<8;i++){const a=actor('column',0,0,{military:true,slot:i});person(a,'red','soldier');}
  }
- // One pool of townsfolk: on market days (nundinae) they crowd the markets; while citizens are away at
- // the comitia in Rome they walk out along the road in procession, togate heads of household first.
+ // Market-day crowds and voters travelling to Rome have separate instance pools.
  const marketDay=w=>(w.day??0)%NUNDINAE===0;
- const crowdMode=w=>w.governance?.comitia?.status==='away'&&road.length?'road':marketDay(w)?'market':null;
+ const crowdMode=w=>marketDay(w)?'market':null;
  const shoppers=[];
  // Fixed slots at the first three markets keep the instance budget flat however many are built.
  for(const t of map.tiles.filter(t=>t.building?.progress===100&&visualFor(t.building.type,definitions)==='market').slice(0,quality==='low'?1:3)){
@@ -301,7 +310,11 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
  function update(time,camera=null){
   for(const a of actors){
    let x=a.x,z=a.z,y=ground(x,z),heading=0,bob=0;
-   if(a.journey){const p=sampleJourney(a.journey,time);x=p.x;z=p.z;heading=p.heading;a.moving=p.moving;a.loaded=p.loaded;a.journeyState=p.state;y=ground(x,z);}
+   if(a===distribution){
+    a.visible=!!a.order;
+    if(a.order){x=a.order.x;z=a.order.z;heading=a.order.heading;y=ground(x,z);}
+   }
+   else if(a.journey){const p=sampleJourney(a.journey,time);x=p.x;z=p.z;heading=p.heading;a.moving=p.moving;a.loaded=p.loaded;a.journeyState=p.state;y=ground(x,z);}
    else if(a.cargo){x=a.cargo.x;z=a.cargo.z;heading=a.cargo.heading;y=ground(x,z);}
 
    if(a.kind==='boat'){if(a.traffic==='fishing'){const t=time*.18+a.seed;x+=Math.cos(t)*.32;z+=Math.sin(t)*.32;heading=-t;}else if(a.traffic==='moored')heading=a.heading+Math.sin(time*.4+a.seed)*.08;else heading=a.heading;y=.01+Math.sin(time+a.seed)*.015;}
@@ -319,7 +332,11 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
     const f=((time*.022+a.slot*.31+a.seed*.07)%2+2)%2,k=f<=1?f:2-f,dx=a.to.x-a.from.x,dz=a.to.y-a.from.y,total=Math.abs(dx)+Math.abs(dz)||1,d=k*total,onX=d<Math.abs(dx);
     x=a.from.x+.5+(onX?Math.sign(dx)*d:dx);z=a.from.y+.5+(onX?0:Math.sign(dz)*(d-Math.abs(dx)));heading=Math.atan2(onX?Math.sign(dx)*(f<=1?1:-1):0,onX?0:Math.sign(dz)*(f<=1?1:-1));a.moving=true;bob=Math.sin(time*8+a.seed)*.006;y=ground(x,z);
    }
-   else if(a.kind==='envoy'||a.kind==='caravan'||a.kind==='levy'||a.kind==='funeral'||a.kind==='wedding'){const f=a.kind==='levy'||a.kind==='funeral'||a.kind==='wedding'?((time*.02-a.slot*.018)%1+1)%1:((time*.03+a.slot*.37)%1+1)%1,p=pathPosition(road,a.inbound?1-f:f);x=p.x;z=p.z;heading=p.heading+(a.inbound?Math.PI:0);bob=Math.abs(Math.sin(time*9+a.seed))*.012;y=ground(x,z);}
+   else if(a.trav){
+    const k=roadFraction(a.trav,activity.dayFraction),lag=a.slot*.018;
+    const p=pathPosition(road,Math.min(1,Math.max(0,k+(a.inbound?lag:-lag))));
+    x=p.x;z=p.z;heading=p.heading+(a.inbound?Math.PI:0);bob=Math.abs(Math.sin(time*9+a.seed))*.012;y=ground(x,z);
+   }
    else if(a.kind==='rain')y=((a.seed*.43-time*2)%3+3)%3;
    else if(a.kind==='bird'){const t=time*a.speed+a.seed,sg=Math.sign(a.speed);x=a.cx+Math.cos(t)*a.r;z=a.cz+Math.sin(t)*a.r;y=ground(a.cx,a.cz)+a.h+Math.sin(time*.7+a.seed)*.12;heading=Math.atan2(-Math.sin(t)*sg,Math.cos(t)*sg);}
    else if(a.kind==='fish'){const ph=(time*.45+a.seed*.37)%4;a.visible=ph<.7;const k=ph/.7;y=-.03+Math.sin(Math.min(1,k)*Math.PI)*.22;x+=(k-.5)*.3;heading=a.seed;}
@@ -329,7 +346,6 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
    else if(a.kind==='bucket'){x+=Math.sin(time*3+a.seed)*.05;heading=Math.PI+Math.sin(time*3+a.seed)*.4;bob=Math.abs(Math.sin(time*6+a.seed))*.01;}
    else if(a.kind==='deer'||a.kind==='boar'){const k=a.kind==='deer'?.21:.13;x+=Math.sin(time*k+a.seed)*.32;z+=Math.cos(time*k*.8+a.seed*1.3)*.28;heading=Math.atan2(Math.cos(time*k+a.seed),-Math.sin(time*k*.8+a.seed*1.3)*.8);y=ground(x,z);}
    else if(a.kind==='reveller'){const ang=a.phase+time*.25;x=a.cx+Math.cos(ang)*a.r;z=a.cz+Math.sin(ang)*a.r;heading=-ang;bob=Math.abs(Math.sin(time*6+a.seed))*.025;y=ground(x,z);}
-   else if(a.kind==='shopper'&&a.mode==='road'){const i=a.slot,p=pathPosition(road,((time*.02+i/shoppers.length)%1+1)%1);x=p.x+Math.sin(i*2.4)*.18;z=p.z+Math.cos(i*2.4)*.18;heading=p.heading;a.moving=true;y=ground(x,z);}
    else if(a.kind==='shopper'){x+=Math.sin(time*.3+a.seed)*.06;z+=Math.cos(time*.27+a.seed)*.06;heading=a.heading+Math.sin(time*.5+a.seed)*.5;y=ground(x,z);}
    else if(a.kind==='guard'){const k=Math.sin(time*.22+a.seed)*.5+.5;x=a.x+(a.ax-a.x)*k;z=a.z+(a.az-a.z)*k;heading=Math.atan2((a.ax-a.x)*Math.cos(time*.22+a.seed),(a.az-a.z)*Math.cos(time*.22+a.seed));a.moving=true;y=ground(x,z);}
    else if(a.kind==='drill'){const k=Math.sin(time*.5);x+=k*.3;heading=Math.cos(time*.5)>0?Math.PI/2:-Math.PI/2;a.moving=true;bob=Math.abs(Math.sin(time*7))*.006;y=ground(x,z);}
@@ -341,7 +357,7 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
    else if(a.kind==='column'){const p=pathPosition(road,((time*.015+a.slot*.012)%1+1)%1);x=p.x+(a.slot%2-.5)*.14;z=p.z+(a.slot%2-.5)*.14;heading=p.heading;a.moving=true;y=ground(x,z);}
    else if(a.face!==undefined)heading=a.face;
    else if(a.kind==='hen'){x+=Math.sin(time*.5+a.seed)*.09;z+=Math.cos(time*.43+a.seed)*.05;heading=Math.sin(time*.6+a.seed)*2;bob=-Math.max(0,Math.sin(time*3.1+a.seed))*.012;}
-   if(a.journey||a.kind==='shopper'||a.kind==='cargo'){
+   if(a.journey||a===distribution||a.kind==='shopper'||a.kind==='cargo'){
     const tile=map.tiles[Math.floor(z)*map.width+Math.floor(x)];
     if(tile?.road&&tile.terrain==='water')y+=.273;
     else if(tile?.building&&tile.building.type!=='road')y+=.035;
@@ -391,7 +407,6 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
    if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
    mesh.instanceMatrix.needsUpdate=true;}
  }
- update(0);
  function setWorld(next,nextPicture=picture){current=next;picture=nextPicture;setCargo(next);setBoats(next);setErrands(next);const mode=crowdMode(next);for(const a of shoppers){a.mode=mode;a.visible=!!mode;}const rain=wet(next);for(const a of drops)a.visible=rain;}
  /** The selectable figure nearest a screen point, with its facts. Walkers are street-use texture, not tracked people, so they are not selectable. */
  function pick(point,project){
@@ -403,5 +418,7 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
   }
   return best;
  }
- return {group,actors,update,setWorld,pick,describe:a=>unitInfo(a,current,definitions,picture),get counts(){return actors.reduce((r,a)=>(r[a.kind]=(r[a.kind]||0)+(a.visible===false?0:1),r),{});},dispose(){for(const mesh of meshes.values())mesh.dispose();}};
+ const activity={group,actors,distribution,trafficActors:[...roadSlots,...boatActors,...actors.filter(a=>a.kind==='builder'&&a.slot===1)],update,setWorld,pick,describe:a=>unitInfo(a,current,definitions,picture),get counts(){return actors.reduce((r,a)=>(r[a.kind]=(r[a.kind]||0)+(a.visible===false?0:1),r),{});},dispose(){for(const mesh of meshes.values())mesh.dispose();}};
+ update(0);
+ return activity;
 }

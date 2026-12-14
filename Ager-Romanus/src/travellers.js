@@ -35,7 +35,7 @@ export function travellers(w) {
   for (const g of w.governance?.cohorts ?? []) if (g.status === 'away') list.push({ id: g.id, kind: 'soldiers', label: `${g.count} men with the legions`, mode: 'road', to: { rome: true }, ...away(day, g.depart, g.returns, MARCH), left: g.returns - day, count: g.count });
   if (w.activeLevy > 0 && !w.governance?.cohorts?.some(g => g.status === 'away')) {
     const back = (w.queue ?? []).find(e => e.type === 'returnLevy');
-    if (back) list.push({ id: 'levy', kind: 'soldiers', label: `${w.activeLevy} men with the dilectus`, mode: 'road', to: { rome: true }, span: MARCH, ...(back.day - day < MARCH ? { k: (back.day - day) / MARCH, out: false } : { k: 1, out: true }), left: back.day - day, count: w.activeLevy });
+    if (back) list.push({ id: 'levy', kind: 'soldiers', label: `${w.activeLevy} men with the dilectus`, mode: 'road', to: { rome: true }, ...away(day, back.day - 180, back.day, MARCH), left: back.day - day, count: w.activeLevy });
   }
   // The house in the streets: a son riding off to the army and home again, a funeral carried out to the tombs along the
   // road beyond the walls, a bride led to her new home.

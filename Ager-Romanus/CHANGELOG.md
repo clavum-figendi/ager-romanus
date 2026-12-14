@@ -1,5 +1,13 @@
 # Ager Romanus · Changelog
 
+## 1.59.0 · Town reports and public promises
+
+* Ordinary houses can now show local terraces, timber construction, stone foundations and porticoes. The plan and the perspective view use the same parcel choices.
+* Follow the work of crews, journeys, fires and finished buildings on the town map. Town reports links observations to their sites and outstanding petitions to the council. Reports retain the most important news when several days pass at once.
+* Check recent resource trends, election prospects and the number of homes in range before building. The first lesson marks houses without a street to the forum.
+* Choose a local promise in Goals. Both targets count at the close of the term. Progress belongs to this browser, like the other campaign milestones.
+* New Fregellae campaigns with the standard works catalogue allow the baths attested there in the third century BCE.
+
 ## 1.58.0 — Painted towns, regional building, and recordings
 
 The assets listed as wanted in 1.57.1, supplied and wired in.

@@ -414,3 +414,18 @@ export function validateSettlement(w, requireState, int) {
   if (settlementLevel(w) >= 6) validateRealm(w, requireState, int);
   for (const t of w.map.tiles) if (t.building && roles[t.building.type]?.role === 'housing') requireState(int(t.building.level, 1, 4), 'house comfort step');
 }
+
+// Apply only when starting the built-in campaign. The saved catalogue carries the
+// local rule to both cores, leaving older worlds and custom definitions intact.
+export function fregellaeContent(base) {
+  if (base.buildings.baths) return base;
+  const db = structuredClone(settlementContent(base, LEVELS[SETTLEMENT_REVISION]));
+  const baths = db.buildings.baths;
+  delete baths.fromYearBCE;
+  baths.description = baths.description.replace(' Available from 150 BCE.', '');
+  baths.history = 'Fregellae had public baths by the mid-third century BCE. A second phase followed around 185 to 150 BCE. The game uses one bath building for both phases. Source: University of Padua, TESS, Fregellae, terme, record 9308.';
+  delete db.hash;
+  db.hash = canonicalHash(db);
+  validateContent(db);
+  return deepFreeze(db);
+}

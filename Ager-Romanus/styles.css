@@ -1618,3 +1618,66 @@ button + .text-button, .primary + .text-button { margin-left: 10px; }
   .welcome .welcome-actions {width:auto;margin:0 -15px;bottom:0;padding:8px 15px;border-radius:0;}
   .welcome .welcome-actions .cta {width:100%;justify-content:center;}
 }
+
+/* Reports stay attached to their source as the camera pans. */
+#town-signals { position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:3; }
+.town-pin, #dispatch {
+  display:flex; align-items:center; gap:6px; background:#281e15f5; color:#fff0ce;
+  box-shadow:0 3px 9px #170e0966; border:1px solid #c69a56; border-radius:18px;
+  padding:5px 10px; font:600 13px/1.25 system-ui; white-space:nowrap;
+}
+.town-pin { position:absolute; top:0; left:0; }
+.town-pin::after { content:""; position:absolute; bottom:-10px; left:50%; height:9px; border-left:2px solid #f6cd81; }
+button.town-pin { pointer-events:auto; }
+.town-pin.compact { padding:5px; }
+.town-pin.compact span { display:none; }
+.town-pin.done { background:#29432e; }
+.town-pin.in-transit { background:#173b3d; }
+.town-pin.danger, .town-pin.lost { background:#8c3424; }
+.town-pin:hover, #dispatch:hover { border-color:#fff3c5; box-shadow:0 0 0 2px #f7d08e; }
+.town-pin span, #dispatch span { overflow:hidden; text-overflow:ellipsis; max-width:185px; }
+#dispatch { position:absolute; right:78px; top:146px; z-index:6; min-height:36px; }
+.news-row { width:100%; display:flex; align-items:center; gap:12px; padding:14px 10px; color:#36291c; text-align:left; border-bottom:1px solid #90663844; }
+.news-row:hover, .news-row:focus-visible { background:#af833924; }
+.news-row span { flex:1; }
+.news-row small { display:block; margin-top:4px; line-height:1.45; }
+.news-row.urgent { border-left:4px solid #953421; }
+.news-row b { color:#704025; }
+.stat.depleting { position:relative; color:#ffbf9f; }
+.runway { position:absolute; top:100%; background:#842e1c; color:#fff; border-radius:10px; padding:2px 7px; white-space:nowrap; }
+.projection { padding:9px; background:#87632218; font-size:.9rem; }
+.sundial:not(.running) { background:radial-gradient(circle at 36% 25%,#bc8a45,#794920 74%); border:2px solid #e2bb70; }
+@media(max-width:1100px) { #dispatch { top:208px; right:12px; } }
+@media(max-width:760px) {
+  #dispatch { right:12px; top:264px; width:44px; height:44px; justify-content:center; }
+  #dispatch span { display:none; }
+  body.hud-folded #dispatch { top:216px; }
+  .hud .ledger { scroll-snap-type:x proximity; }
+  .ledger .stat { scroll-snap-align:start; }
+  .news-row { gap:6px; padding:10px 4px; flex-wrap:wrap; }
+}
+.goals-card .promise { display:flex; align-items:center; gap:6px; color:#f4d296; font-size:13px; margin-top:4px; }
+.goals-card .promise:hover { text-decoration:underline; }
+.guide { top:174px; }
+.pledges,.race { display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); margin:12px 0; }
+.pledges article,.race>* { border:1px solid #85633766; border-radius:10px; padding:14px; background:#fff8e36b; text-align:left; color:#392817; }
+.pledges ul { list-style:none; padding:0; }
+.pledges li { margin:8px 0; }
+.race>* { display:flex; align-items:center; gap:10px; font-size:13px; }
+.race button:hover { background:#fff2ce; }
+.race strong,.race small { display:block; margin-bottom:4px; }
+.race strong { font:600 17px Georgia,serif; }
+.race img { flex:none; border-radius:50%; object-fit:cover; }
+@media(max-width:760px) {
+  .guide { top:auto; }
+  .hud .ledger .stat { flex:0 0 25%; justify-content:center; gap:3px; padding:0 2px; min-width:0; }
+  .hud .ledger .stat strong { font-size:clamp(11px,3.5vw,15px); }
+  .hud .ledger .stat .ico { width:20px; }
+  .hud .ledger .trend { display:none; }
+  .hud .ledger .runway { top:auto; bottom:0; padding:0 3px; font-size:10px; }
+  .hud .ledger .depleting { padding-bottom:10px; }
+  .goals-card .promise { max-width:185px; }
+}
+#dispatch.alarm { background:#832b1e; }
+@media(min-width:1101px) { body:has(#inspector:not([hidden])) #dispatch { top:88px; right:310px; max-width:175px; } }
+@media(max-width:1100px) and (min-width:761px) { body:has(#inspector:not([hidden])) #dispatch { right:325px; } }

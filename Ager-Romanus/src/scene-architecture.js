@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {localTrees,lookFor,treeFor} from './place-look.js';
 import {wallPieces} from './town-circuit.js';
 import {seaParcels} from './water-bodies.js';
-import {noise,heightAt,visualFor,roadSegments,wearStage,townYears,pavedStreets,housingStanding,houseLevel,greekTemples,masonryOf,reliefTower} from './scene-model.js';
+import {houseTradition,noise,heightAt,visualFor,roadSegments,wearStage,townYears,pavedStreets,housingStanding,houseLevel,greekTemples,masonryOf,reliefTower} from './scene-model.js';
 import {coastGrid,addTuscanTemple,furnishYard} from './city-art.js';
 import {TREE} from './city-sprites.js';
 import {Batches,agedMaterial} from './scene-materials.js';
@@ -175,7 +175,25 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
    return;
   }
   const rank=type==='housing'?standing.get(t.id):null,level=type==='housing'?houseLevel(t,rank):1;
-  if(rank==='hut'&&level===1&&p===100){hut(t,x,z,y);return;}
+  const local=type==='housing'?houseTradition(world.geography,t,level):null;
+  if((rank==='hut'&&level===1||local==='timber')&&p===100){hut(t,x,z,y);return;}
+  if(local==='terrace'){
+   const h=level===2?.54:.37;
+   box('stone',x,y+.025,z,.9,.05,.9);
+   box('plaster',x,y+h/2,z-.12,.76,h,.52);
+   for(const side of [-1,1])box('plaster',x+side*.36,y+h+.035,z-.12,.04,.07,.52);
+   box('plaster',x,y+h+.035,z-.36,.76,.07,.04);
+   box('door',x,y+.14,z+.15,.14,.25,.025);
+   for(const dx of [-.23,.23])post(x+dx,y,z+.35,.28,.014);
+   box('linen',x,y+.28,z+.25,.5,.018,.23);
+   pot(x+.33,z+.32,y+.05,.55);
+   return;
+  }
+  if(local==='stoneBase')box('stone',x,y+.06,z,.88,.12,.8);
+  if(local==='portico'){
+   for(const dx of [-.33,-.11,.11,.33])post(x+dx,y,z+.45,.32,.019,'plaster');
+   box('stone',x,y+.33,z+.42,.8,.04,.13);
+  }
   const model=regionalModel(type,t.id);
   if(model){
    // Cardinal deterministic variation preserves the validated one-parcel bounds.

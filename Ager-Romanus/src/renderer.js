@@ -1,3 +1,4 @@
+import {roadFraction} from './town-feedback.js';
 import {pixelDensity} from './scene-scale.js';
 /*
  * Ager Romanus — original procedural Canvas2D artwork, no runtime assets.
@@ -7,7 +8,7 @@ import {pixelDensity} from './scene-scale.js';
  */
 import {localTrees,lookFor,DEFAULT_LOOK} from './place-look.js';
 import {PALETTE,weathered} from './art-palette.js';
-import {housingStanding,houseLevel,wearStage,sceneSignature,pavedStreets,greekTemples,snowDepth,masonryOf,reliefTower} from './scene-model.js';
+import {houseTradition,housingStanding,houseLevel,wearStage,sceneSignature,pavedStreets,greekTemples,snowDepth,masonryOf,reliefTower} from './scene-model.js';
 import {TREE,loadCanvasArt,drawIllustratedTree,drawCivicSprite} from './city-sprites.js';
 import {wallPieces,townMask} from './town-circuit.js';
 // Weathering stage of the building being painted; walls and roofs share the 3D town's curve.
@@ -628,7 +629,23 @@ function drawBuilding(ctx,tile) {
         // Houses by standing: a street house with a yard; an atrium house; one with shops and an upper room;
         // a domus whose colonnaded garden lies behind the atrium.
         const level=houseLevel(tile,tile.standing),shops=!!tile.shopfront;
-        if(tile.standing==='hut'&&level===1)hut(ctx,x,y,tile.id);
+        const local=houseTradition(tile.geography,tile,level);
+        if((tile.standing==='hut'&&level===1)||local==='timber')hut(ctx,x,y,tile.id);
+        else if(local==='terrace'){
+          const white=WASHES[1],h=level===2?22:15;
+          parcel(ctx,x+.05,y+.05,.9,.9,'#d8bb89');
+          box(ctx,x+.08,y+.08,.78,.55,h,white);
+          box(ctx,x+.08,y+.08,.78,.04,2,white,h);
+          box(ctx,x+.08,y+.08,.04,.55,2,white,h);
+          box(ctx,x+.82,y+.08,.04,.55,2,white,h);
+          door(ctx,x+.38,y+.63,.15,10);
+          awning(ctx,x+.21,y+.64,.46,8,tile.id);
+          amphora(ctx,x+.8,y+.81);
+        }else if(local==='stoneBase'){
+          box(ctx,x+.07,y+.21,.84,.68,4,STONE);
+          house(ctx,x+.1,y+.24,.78,.62,18,r);
+          amphora(ctx,x+.22,y+.12);
+        }
         else if(level>=4){
           peristyle(ctx,x+.06,y+.05,.88,.39,tile.id);
           domus(ctx,x+.06,y+.44,.88,.5,21,r,{shops,storey:true,fine:true,seed:tile.id});
@@ -640,6 +657,10 @@ function drawBuilding(ctx,tile) {
           parcel(ctx,x+.1,y+.08,.8,.2,'#c9b98a');amphora(ctx,x+.78,y+.2);shrub(ctx,x+.24,y+.18,.7);
           if(tile.id%4===1){const q=P(x+.5,y+.16);ellipse(ctx,q.x,q.y,5,2.2,'#d9cdb0');ellipse(ctx,q.x,q.y-.5,3.6,1.5,'#3b3026');}
           domus(ctx,x+.1,y+.3,.8,.62,18,r,{seed:tile.id});
+          if(local==='portico'){
+            for(const u of [.16,.39,.62,.85])column(ctx,x+u,y+.96,12);
+            box(ctx,x+.1,y+.85,.8,.14,2,STONE,12);
+          }
         } else if(r%2){
           parcel(ctx,x+.12,y+.1,.76,.3,'#d9c898');amphora(ctx,x+.7,y+.26);barrel(ctx,x+.26,y+.24,2.4);
           house(ctx,x+.12,y+.42,.76,.48,16,r);
@@ -1190,7 +1211,7 @@ export class Renderer {
         WEAR=t.building.progress===100&&t.building.condition!==0?wearStage(this.world,t,visual||t.building.type):1;
         if(this.definitions?.[t.building.type]?.footprint===2){const o=P(t.x,t.y);ctx.save();ctx.translate(o.x,o.y);ctx.scale(2,2);ctx.translate(-o.x,-o.y);drawBuilding(ctx,{...t,building:{...t.building,type:visual}});ctx.restore();}
         else if(this.greek.has(t.id))drawBuilding(ctx,{...t,greek:true});
-        else drawBuilding(ctx,visual||t.building.type==='housing'?{...t,standing:this.standing.get(t.id),shopfront:!!map.tiles[(t.y+1)*map.width+t.x]?.road&&t.y+1<map.height,joinEast:t.x+1<map.width&&map.tiles[t.id+1].building?.type==='housing'&&map.tiles[t.id+1].building.progress===100&&this.standing.get(t.id+1)!=='hut',building:visual?{...t.building,type:visual}:t.building}:t);
+        else drawBuilding(ctx,visual||t.building.type==='housing'?{...t,standing:this.standing.get(t.id),geography:this.world.geography,shopfront:!!map.tiles[(t.y+1)*map.width+t.x]?.road&&t.y+1<map.height,joinEast:t.x+1<map.width&&map.tiles[t.id+1].building?.type==='housing'&&map.tiles[t.id+1].building.progress===100&&this.standing.get(t.id+1)!=='hut',building:visual?{...t.building,type:visual}:t.building}:t);
         WEAR=1;
       }
       else DECOR[item.kind](ctx,item);
@@ -1291,11 +1312,17 @@ export class Renderer {
    * messenger on the road while an errand is leaving or coming home.
    */
   drawCountry(ctx,t,animated) {
+    this.travelPins ??= []; this.travelPins.length = 0;
     const season=Math.floor((this.world.day||0)/90)%4,carry=['hoe','sickle','basket','hoe'][season];
     for(const [i,g] of this.gangs.entries()) {
       const row=animated?Math.sin(t*.05+g.gang)*.3:0,x=g.x+(g.along?row:0),y=g.y+(g.along?0:row),p=P(x,y);
       if(season===2&&i%GANG===0){beast(ctx,{x:p.x+9,y:p.y-2},{ox:true,hide:'#c8b08a',step:animated?t*3+i:0});beast(ctx,{x:p.x+6,y:p.y+1},{ox:true,hide:'#a98a62',step:animated?t*3+i+1:0});line(ctx,[{x:p.x+1,y:p.y-4},{x:p.x+8,y:p.y-5}],'#7b6142',1.2);line(ctx,[{x:p.x+1,y:p.y-4},{x:p.x-1,y:p.y}],'#5c6266',1.4);person(ctx,{x:p.x-3,y:p.y},{tunic:'#d2bb84',step:animated?t*5+i:0,hat:true});}
       else person(ctx,p,{tunic:TUNICS[(i+2)%TUNICS.length],stoop:season===2?.1:animated?.45+Math.sin(t*2.4+i)*.4:.5,carry,hat:i%2===0,long:i%GANG===3});
+    }
+    if(this.distribution){
+      const {x,z}=this.distribution,p=P(x,z);
+      beast(ctx,p,{pack:true,step:animated?t*6:0});
+      person(ctx,{x:p.x-9,y:p.y},{tunic:'#a5483a',step:animated?t*6:0,carry:'basket'});
     }
     if(!this.forum)return;
     // East–west first, then north–south: the way the street grid runs.
@@ -1321,9 +1348,10 @@ export class Renderer {
     // messengers, pack trains, the levy in file, voters walking to the comitia, funerals and weddings.
     const edge=this.gate;
     if(edge)for(const [i,v] of (this.travellers??[]).filter(v=>v.mode==='road').slice(0,4).entries()){
-      const f=animated?((t*.03+i*.37)%1+1)%1:.4,file=['soldiers','voters','funeral','wedding'].includes(v.kind)?Math.min(8,Math.max(1,Math.ceil(v.count/6))):v.kind==='envoy'?1:2;
+      const f=roadFraction(v,this.dayFraction),file=['soldiers','voters','funeral','wedding'].includes(v.kind)?Math.min(8,Math.max(1,Math.ceil(v.count/6))):v.kind==='envoy'?1:2;
       for(let j=0;j<file;j++){
-        const p=along(this.forum,edge,Math.max(0,Math.min(1,(v.out?f:1-f)-j*.03)));
+        const p=along(this.forum,edge,Math.max(0,Math.min(1,f+(v.out?-1:1)*j*.03)));
+        if(!j)this.travelPins.push({trip:v,point:p});
         if(v.kind==='envoy'){beast(ctx,p,{hide:'#8f7355',step:animated?t*8+i:0});person(ctx,{x:p.x-.5,y:p.y-5.4},{tunic:'#a5483a',s:1.3});}
         else if(v.kind==='caravan'||v.kind==='cargo'){beast(ctx,p,{pack:true,step:animated?t*7+j:0});if(!j)person(ctx,{x:p.x-8,y:p.y+1},{tunic:'#d2bb84',step:animated?t*7:0});}
         else person(ctx,p,{tunic:v.kind==='soldiers'?'#a5483a':v.kind==='funeral'?(j%4?'#3b332c':'#efe9da'):v.kind==='wedding'?(j===1?'#d9a441':'#efe4c8'):'#efe9da',step:animated?t*6+j:0,carry:v.kind==='soldiers'?'pole':null,long:v.kind!=='soldiers'});
