@@ -1,0 +1,186 @@
+import { distributionRoute, pathPosition } from './town-journeys.js';
+import { activeSites, civicAnchor, siteChanges } from './town-feedback.js';
+import { missingLane, lessonOf } from './lessons.js';
+import { travellers } from './travellers.js';
+import { escapeHTML as e } from './view.js';
+import { ico } from './icons.js';
+
+const iconFor = t => t.kind === 'envoy' ? 'route' : t.kind === 'ship' ? 'landing' : t.kind === 'cargo' || t.kind === 'caravan' ? 'cart' : 'people';
+const badge = (icon, text) => ico(icon, 20) + '<span>' + e(text) + '</span>';
+const eta = t => t.left > 0 ? t.left + ' d' : 'today';
+
+// Keep only observations for the current campaign. Site locations never enter save data.
+export class StreetNews {
+  constructor(layer, button) {
+    this.layer = layer;
+    this.button = button;
+    this.pins = new Map();
+  }
+
+  reset(w) {
+    this.layer.replaceChildren();
+    this.pins.clear();
+    this.sites = activeSites(w);
+    this.anchors = new Map();
+    this.flashes = new Map();
+    this.trips = [];
+    this.delivery = null;
+    this.missing = [];
+    this.last = null;
+    this.button.hidden = true;
+    this.button.textContent = '';
+    this.button.removeAttribute('data-summary');
+  }
+
+  flash(tile, label, icon, urgent = false) {
+    if (!Number.isInteger(tile)) return;
+    this.flashes.set(tile, { label, icon, urgent, until: performance.now() + 7600 });
+  }
+
+  observe(w, defs, batch, moves = []) {
+    const current = activeSites(w), completed = siteChanges(this.sites, current, w, defs);
+    const locations = new Map();
+    const locate = (title, id) => {
+      if (!locations.has(title)) locations.set(title, []);
+      locations.get(title).push(id);
+    };
+    for (const [id, type] of current) if (this.sites.get(id) !== type) {
+      locate(defs[type].name + ' commissioned', id);
+      this.flashes.delete(id);
+    }
+    for (const change of completed) {
+      locate(change.title, change.id);
+      this.flash(change.id, change.title, 'check');
+    }
+    this.sites = current;
+    this.missing = lessonOf(w)?.id === 'lesson-1' ? missingLane(w) : [];
+    this.trips = travellers(w);
+    const oldest = w.events.at(-1)?.id ?? Infinity;
+    for (const id of this.anchors.keys()) if (id < oldest) this.anchors.delete(id);
+    const places = new Map();
+    const institution = role => {
+      if (!places.has(role)) places.set(role, w.map.tiles.find(t => t.building?.progress === 100 && defs[t.building.type]?.role === role)?.id);
+      return places.get(role);
+    };
+    for (let i = batch.length - 1; i >= 0; i--) {
+      const ev = batch[i], role = civicAnchor(ev);
+      if (ev.title === 'Grain reaches households') {
+        const route = distributionRoute(w, defs);
+        if (route) {
+          this.delivery = { ...route, text:ev.text, elapsed:0, when:performance.now() };
+          this.anchors.set(ev.id, route.source);
+          continue;
+        }
+      }
+      const tile = locations.get(ev.title)?.pop() ?? (role ? institution(role) : undefined);
+      if (tile === undefined) continue;
+      this.anchors.set(ev.id, tile);
+      if (role && ev.title !== 'Grain reaches households') this.flash(tile, ev.title, role, ev.severity === 'urgent');
+    }
+    for (const move of moves) {
+      const tile = move.tile ?? institution(move.role);
+      if (move.icon === 'grain' && this.delivery) this.delivery.label = move.label;
+      if (tile !== undefined) this.flash(tile, move.label, move.icon);
+    }
+  }
+
+  summary(w, event) {
+    if (event && (event.severity === 'urgent' || !this.last || this.last.severity !== 'urgent' || w.day - this.last.day > 5)) this.last = event;
+    const first = this.trips[0], urgent = w.decisions.length;
+    const text = this.last?.severity === 'urgent' && w.day - this.last.day <= 5 ? this.last.title : urgent ? urgent + (urgent === 1 ? ' petition awaits' : ' petitions await') :
+      first ? first.label + ' · ' + eta(first) : this.last?.title ?? 'Town reports';
+    const icon = urgent ? 'council' : first ? iconFor(first) : 'chronicle';
+    const key = icon + text;
+    this.button.classList.toggle('alarm', this.last?.severity === 'urgent' && w.day - this.last.day <= 5);
+    if (this.button.dataset.summary !== key) {
+      this.button.dataset.summary = key;
+      this.button.innerHTML = badge(icon, text);
+      this.button.setAttribute('aria-label', 'Town reports · ' + text);
+      this.button.dataset.tip = text + ' · View reports and journeys';
+    }
+  }
+
+  panel(w, defs, date) {
+    const lines = [];
+    if (this.delivery) lines.push(`<button class="news-row" data-tile="${this.delivery.source}">${badge('grain',this.delivery.text)}<b>Distribution</b></button>`);
+    for (const trip of this.trips) lines.push(`<button class="news-row" data-trip="${e(String(trip.id))}">${badge(iconFor(trip), trip.label)}<b>${trip.out ? 'Outbound' : 'Inbound'} · ${eta(trip)}</b></button>`);
+    for (const [id, type] of this.sites) lines.push(`<button class="news-row" data-tile="${id}">${badge('construction', defs[type].name)}<b>${w.map.tiles[id].building.progress}% · Locate</b></button>`);
+    const rows = w.events.slice(0, 40).map(ev => {
+      const tile = this.anchors.get(ev.id), petition = w.decisions.some(d => d.title === ev.title);
+      const action = petition ? 'data-panel="council"' : tile !== undefined ? 'data-tile="' + tile + '"' : 'data-panel="chronicle"';
+      return `<button class="news-row ${ev.severity}" ${action}>${ico(ev.severity === 'urgent' ? 'warning' : 'chronicle', 24)}<span><strong>${e(ev.title)}</strong><small>${e(date(ev.day))} · ${e(ev.text)}</small></span><b>${petition ? 'Answer' : tile !== undefined ? 'Locate' : 'Records'}</b></button>`;
+    });
+    return (lines.length ? '<h3>Journeys and works</h3>' + lines.join('') : '') +
+      '<h3>Recent reports</h3>' + (rows.join('') || '<p>No reports yet.</p>');
+  }
+
+  // Pin a single label to the lead figure of each party. Reuse nodes while the camera moves.
+  draw(w, renderer, defs, time, placing, stopped, reduced) {
+    const seen = new Set(), occupied = [];
+    const pin = (key, p, text, icon, action, tone = '') => {
+      if (!p || !Number.isFinite(p.x + p.y) || p.x < 22 || p.x > innerWidth - 22 || p.y < 105 || p.y > innerHeight - 45) return;
+      if (seen.has(key) || occupied.length >= 14) return;
+      const compact = tone === 'lost' || innerWidth < 700 || occupied.some(q => Math.abs(q.x - p.x) < 150 && Math.abs(q.y - p.y) < 40);
+      if (tone !== 'lost' && occupied.some(q => Math.abs(q.x - p.x) < 31 && Math.abs(q.y - p.y) < 31)) return;
+      occupied.push(p); seen.add(key);
+      let node = this.pins.get(key);
+      if (!node) {
+        node = document.createElement(action ? 'button' : 'span');
+        if (action) Object.assign(node.dataset, action);
+        this.layer.append(node); this.pins.set(key, node);
+      }
+      const style = 'town-pin ' + tone + (compact ? ' compact' : '');
+      if (node.className !== style) node.className = style;
+      if (node.dataset.tip !== text || node.dataset.icon !== icon) {
+        node.dataset.tip = text; node.dataset.icon = icon;
+        node.setAttribute('aria-label', text);
+        node.innerHTML = badge(icon, text);
+      }
+      node.style.transform = 'translate(' + Math.round(p.x) + 'px,' + Math.round(p.y - 12) + 'px) translate(-50%,-100%)';
+    };
+    const delivery = this.delivery;
+    let cart = null;
+    if (delivery) {
+      if (!stopped) delivery.elapsed += Math.min(150, Math.max(0, time - delivery.when));
+      delivery.when = time;
+      if (delivery.elapsed >= 5400) this.delivery = null;
+      else {
+        const fraction = reduced ? .5 : delivery.elapsed / 5400;
+        cart = { ...pathPosition(delivery.points, fraction), fraction, source:delivery.source, text:delivery.text };
+        if (!placing) pin('distribution', renderer.screenForPoint(cart.x,cart.z), delivery.label ?? 'Grain distributed', 'grain', {tile:delivery.source}, 'in-transit');
+      }
+    }
+    if (cart?.text !== renderer.distribution?.text || cart?.fraction !== renderer.distribution?.fraction || cart?.source !== renderer.distribution?.source ||
+        (renderer.activity && renderer.activity.distribution.order !== renderer.distribution)) {
+      renderer.distribution = cart;
+      if (renderer.activity) renderer.activity.distribution.order = cart;
+      renderer.dirty = true;
+    }
+    for (const fire of w.fires ?? []) if (!placing) pin('fire'+fire.tile, renderer.screenForTile(fire.tile), 'Fire', 'warning', {tile:fire.tile}, 'danger');
+    for (const [id, f] of this.flashes) {
+      if (time >= f.until) { this.flashes.delete(id); continue; }
+      if (!placing && !this.sites.has(id)) pin('flash'+id, renderer.screenForTile(id), f.label, f.icon, null, f.urgent ? 'danger' : 'done');
+    }
+    for (const id of this.missing) pin('lane'+id, renderer.screenForTile(id), 'House needs a street to the forum', 'road', null, 'lost');
+    if (!placing) {
+      for (const a of renderer.activity?.trafficActors ?? []) {
+        if (!a.matrix || a.visible === false) continue;
+        const v = a.matrix.elements, trip = a.trav;
+        const p = renderer.screenFor(v[12], v[13] + .38, v[14]);
+        if (trip) pin('trip'+trip.id, p, trip.label + ' · ' + eta(trip), iconFor(trip), {trip:trip.id}, 'in-transit');
+        else if (a.traffic === 'cargo') pin('ship'+a.tripId, p, a.facts.quantity + ' ' + a.facts.commodity + ' · ' + a.facts.days + ' d', 'landing', {ship:a.tripId}, 'in-transit');
+        else if (a.kind === 'builder' && this.sites.has(a.to.id)) pin('crew'+a.to.id, p, 'Crew · ' + defs[this.sites.get(a.to.id)].name, 'tools', {tile:a.to.id}, 'in-transit');
+      }
+      for (const {trip, point} of renderer.travelPins ?? []) {
+        const c = renderer.camera;
+        pin('trip'+trip.id, {x:c.x+point.x*c.zoom,y:c.y+point.y*c.zoom}, trip.label + ' · ' + eta(trip), iconFor(trip), {trip:trip.id}, 'in-transit');
+      }
+      for (const [id,type] of this.sites) {
+        if (occupied.length >= 14) break;
+        const b = w.map.tiles[id].building;
+        if (b) pin('site'+id, renderer.screenForTile(id), defs[type].name + ' · ' + b.progress + '%' + (this.flashes.has(id) ? ' · ' + this.flashes.get(id).label : ''), 'construction', {tile:id});
+      }
+    }
+    for (const [key, node] of this.pins) if (!seen.has(key)) { node.remove(); this.pins.delete(key); }
+  }
+}

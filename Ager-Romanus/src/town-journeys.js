@@ -128,3 +128,25 @@ export function waterTraffic(world,definitions=null,limit=8){
  for(const f of map.tiles.filter(t=>ready(t)&&visualFor(t.building.type,definitions)==='fishery').slice(0,4)){const w=neighbors(f,map).find(n=>water.has(n.id));if(w)out.push({kind:'fishing',id:`fishing-${f.id}`,x:w.x+.5,z:w.y+.5,heading:0,facts:{vessel:'Fishing boat',tile:f.id}});}
  return out;
 }
+
+/** A public distribution is booked immediately. Show the order on a connected
+ * street as a short illustration, never as a second shipment or a delayed credit. */
+export function distributionRoute(w, defs) {
+ const map=w.map, role=t=>defs[t.building?.type]?.role;
+ const {roads,links}=streetGraph(map,defs);
+ const source=kind=>map.tiles.find(t=>ready(t)&&role(t)===kind&&entry(t,map,roads)!==undefined);
+ const depot=source('forum')??source('granary');
+ if(!depot)return null;
+ const start=entry(depot,map,roads),tree=pathsFrom(links,start);
+ let dest, end, best=Infinity;
+ for(const t of map.tiles){
+  if(!ready(t)||role(t)!=='housing')continue;
+  const street=entry(t,map,roads);
+  if(street===start||!tree.has(street))continue;
+  const distance=Math.abs(t.x-depot.x)+Math.abs(t.y-depot.y);
+  if(distance>=3&&distance<best){dest=t;end=street;best=distance;}
+  else if(!dest){dest=t;end=street;}
+ }
+ if(!dest)return null;
+ return {source:depot.id,destination:dest.id,points:points(map,pathTo(tree,end))};
+}

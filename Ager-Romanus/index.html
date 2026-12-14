@@ -33,6 +33,7 @@ addEventListener('error',function(){var b=document.getElementById('boot');if(!b|
  <canvas id="atlas" tabindex="0" aria-label="Historical atlas. Drag to pan, scroll to zoom, choose a named place." hidden></canvas>
  <div class="vignette" aria-hidden="true"></div>
  <div id="weather-veil" class="weather-veil" aria-hidden="true"></div>
+ <div id="town-signals" data-ui hidden></div>
  <nav id="city-landmarks" aria-label="Civic landmarks"></nav>
  <div id="hover-card" class="hover-card" hidden aria-hidden="true"></div>
 
@@ -93,6 +94,7 @@ addEventListener('error',function(){var b=document.getElementById('boot');if(!b|
  </div>
  <div id="overlay-legend" class="overlay-legend" hidden data-ui></div>
 
+ <button id="dispatch" data-ui data-panel="dispatch" hidden></button>
  <section id="feed" class="feed" aria-label="Recent events" data-ui></section>
 
  <label class="finder rural-finder" hidden data-ui><span data-ico-inline="hinterland"></span><select id="rural-location" aria-label="Estate or hamlet"><option value="">Choose estate or hamlet</option></select></label>
