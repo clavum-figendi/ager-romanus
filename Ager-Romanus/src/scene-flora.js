@@ -31,7 +31,16 @@ export function floraMaterial(time,season,leafTone){
     h+=dot(h,h.yzx+33.33);
     float fleck=fract((h.x+h.y)*h.z);
     float fade=1.-smoothstep(.01,.04,length(fwidth(localPoint)));
-    gl_FragColor=vec4(pigment*(1.+fade*(fleck-.5)*.54),1.);
+    // Broken groups of leaves catch sunlight at a coarser scale than
+    // the stipple. Filter both scales as the camera draws away.
+    vec3 b=floor(localPoint*27.+sin(localPoint.zxy*38.)*.65);
+    b=fract(b*vec3(.103,.107,.109));
+    b+=dot(b,b.zxy+37.7);
+    float dapple=fract((b.z+b.x)*b.y);
+    float catchLight=smoothstep(.69,.94,.58*dapple+.42*fleck);
+    vec3 c=pigment*(1.+fade*(fleck-.5)*.69+.44*(dapple-.5)*(1.-smoothstep(.02,.08,length(fwidth(localPoint)))));
+    c+=vec3(.11,.098,.027)*catchLight*fade;
+    gl_FragColor=vec4(c,1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
    }`
@@ -73,20 +82,20 @@ export function plantLandscape(group,trees,map,ground,material,crops,compact){
   const bottom=point(x,y-h,z,color,.28,.004,green);
   for(let row=0;row<2;row++)for(let i=0;i<n;i++){
    const a=i*Math.PI*2/n+row*.32+seed;
-   const f=noise(seed,i+row*n),r=w*(.76+.36*f)*(row?.78:1);
+   const f=noise(seed,i+row*n),r=w*(.64+.45*f)*(row?.78:1);
    point(x+Math.cos(a)*r,y+h*(row-.53+.36*(f-.5)),z+Math.sin(a)*r,
     color,(.45+row*.56+.27*f)*(1-.28*Math.cos(a)),.007+row*.004,green);
   }
   // Folded sprays at the sunlit margins of each branch.
   for(let i=0;i<n*(compact?3:5);i++){
    const a=i*2.4+seed,dx=Math.cos(a),dz=Math.sin(a);
-   const t=noise(seed,i+79)-.43,r=w*(.83+.21*noise(seed,i+46)-t*t*.43);
+   const t=noise(seed,i+79)-.43,r=w*(.78+.33*noise(seed,i+46)-t*t*.43);
    const v=y+h*t,light=(.77+.47*noise(seed,i+63)+t*.57)*(1-.23*dx);
    const u=x+r*dx,q=z+r*dz,b=.105*w;
    const k=point(u-.23*w*dx,v-.19*h,q-.23*w*dz,color,light*.58,.008,green);
    point(u-b*dz,v,q+b*dx,color,light,.011,green);
    point(u+b*dz,v,q-b*dx,color,light*.87,.011,green);
-   point(u+.14*w*dx,v+h*(noise(i,seed)*.39-.13),q+.14*w*dz,color,light+.26,.014,green);
+   point(u+.19*w*dx,v+h*(noise(i,seed)*.39-.13),q+.19*w*dz,color,light+.26,.014,green);
    patch.index.push(k,k+1,k+2,k+1,k+2,k+3);
   }
   const top=point(x,y+h,z,color,1.57,.014,green);

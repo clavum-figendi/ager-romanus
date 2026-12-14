@@ -13,7 +13,7 @@ Ager Romanus is a historical city-builder that runs in a browser. You are one of
 
 Open **`Ager Romanus.html`** in a current Chrome, Edge, Firefox or Safari. It is one file with everything inside: no installation, no account, and no network requests in single-player.
 
-To put it online, upload the contents of **`Ager-Romanus-web.zip`** to any static host or games portal: the game is its `index.html`, beside the credits and licence texts. The page is about 27 MB (17 MB compressed in transit).
+To put it online, upload the contents of **`Ager-Romanus-web.zip`** to any static host or games portal: the game is its `index.html`, beside the credits and licence texts. The offline game is about 51 MB including its soundtrack, models and textures.
 
 1. Start with **lesson 1** on the title screen, or pick a town on the map and press **Take office**.
 2. Time starts paused. Hover anything for its name; click a parcel to inspect it.

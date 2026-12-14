@@ -1,10 +1,12 @@
 // The sound catalogue: the 0 A.D. score and the original score, and the short clips heard when something happens.
 import {AUDIO_PACK} from './audio-pack-data.js';
 import {CITY_MEDIA} from './city-media.js';
+import {TOWN_RECORDINGS} from './town-recordings.js';
+const recording=key=>TOWN_RECORDINGS[key]??CITY_MEDIA[key];
 const CITY_SCORE={
- 'salt-road':'The Salt Road','olive-courts':'Courts of Olive','lamps-on-the-tiber':'Lamps on the Tiber','seikilos':'Song of Seikilos',
+ 'salt-road':'Salt and Laurel','olive-courts':'The Potter’s Garden','lamps-on-the-tiber':'Night Ferries','seikilos':'Song of Seikilos',
  'seikilos-sung':'Epitaph of Seikilos · Marcus Harvey','seikilos-midi':'Epitaph of Seikilos · Chinasaur','delphic-hymn':'First Delphic Hymn','carnyx':'Carnyx',
- 'alba-longa':'Alba Longa Burns','etruscan-hills':'The Hills of Etruria','mountain-idyll':'Mountain Idyll'
+ 'alba-longa':'Alba Longa Burns','etruscan-hills':'Travertine Steps','mountain-idyll':'Mountain Idyll'
 };
 /** Pieces that belong to one country: heard only in the towns named, and on the title screen. A piece not listed is heard everywhere. */
 const GREEK_TOWNS=['paestum','brundisium','agyrium','corinth','sinope','puteoli'];
@@ -17,14 +19,14 @@ export const MUSIC_PLACES=Object.freeze({
 /** The pieces heard at a place (null or unknown: every piece). */
 export function musicFor(place){return place?MUSIC.filter(key=>!MUSIC_PLACES[key]||MUSIC_PLACES[key].includes(place)):MUSIC;}
 /** Every piece by key: {title, bus, url}. */
-export const SOUNDS=Object.freeze({...Object.fromEntries(Object.entries(AUDIO_PACK).filter(([,v])=>v.bus==='music')),...Object.fromEntries(Object.entries(CITY_SCORE).map(([key,title])=>[key,{title,bus:'music',get url(){return CITY_MEDIA[key];}}]))});
+export const SOUNDS=Object.freeze({...Object.fromEntries(Object.entries(AUDIO_PACK).filter(([,v])=>v.bus==='music')),...Object.fromEntries(Object.entries(CITY_SCORE).map(([key,title])=>[key,{title,bus:'music',get url(){return recording(key);}}]))});
 export const MUSIC=Object.freeze(Object.keys(SOUNDS));
 const CITY_CLIPS=['alarm','alarm-recorded','assembly','assembly-recorded','carpenter','cartwheel','coins','cornu','courtyard','dirge','flock','fountain','hearth','latch','mallet','market','millstone','pottery','rain','rain-recorded','ratchet','sanctuary','shut','stylus','tablet','thunder','tympanum',
  'care-house','street-watch','clay-cutting','feast-drum','press-beam','loom','soaking-vats','salting-fish','census-herald','vote-crier'];
 /** Long beds of country sound: one of each at a time. */
 export const BEDS=Object.freeze(new Set(['waves','river','farmyard','trade','birds','leaves','port']));
 /** Every short clip by key, as a function that returns its data URL (read on first use). */
-export const CLIPS=Object.freeze({...Object.fromEntries(CITY_CLIPS.map(key=>[key,()=>CITY_MEDIA[key]])),...Object.fromEntries(Object.entries(AUDIO_PACK).filter(([,v])=>v.bus!=='music').map(([key,v])=>[key,()=>v.url]))});
+export const CLIPS=Object.freeze({...Object.fromEntries(CITY_CLIPS.map(key=>[key,()=>recording(key)])),...Object.fromEntries(Object.entries(AUDIO_PACK).filter(([,v])=>v.bus!=='music').map(([key,v])=>[key,()=>v.url]))});
 /** What is heard when something happens: [clip, level, seconds before it may sound again]. */
 export const CUES=Object.freeze({
  order:['stylus',.5,.12],build:['mallet',.7,.2],coins:['coins',.5,.4],open:['latch',.4,.15],close:['shut',.32,.15],time:['ratchet',.4,.15],refuse:['shut',.6,.3],

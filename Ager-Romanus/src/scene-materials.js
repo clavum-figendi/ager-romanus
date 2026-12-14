@@ -160,7 +160,26 @@ export function createGeometries(detail='economy'){
   vertices.setZ(i,(1-4*y*y)*(.9-x*x+.04*Math.cos(44*x)));
  }
  sail.computeVertexNormals();
- return {sail,round:new THREE.SphereGeometry(1,9,6),solid:new THREE.CylinderGeometry(1,1,1,10),robe:drapedTunic(true),box:new THREE.BoxGeometry(1,1,1),sphere,foliage,cone,cylinder,capsule,ring,pot,prism,column,tunic:drapedTunic(hi)};
+ // A canvas strip between the raised back rail and the front cord.
+ // The turned-down edge is integral to the strip and shadows its counter.
+ const awning=new THREE.PlaneGeometry(1,1,hi?6:1,hi?18:6);
+ const cloth=awning.attributes.position;
+ for(let i=0;i<cloth.count;i++){
+  const x=cloth.getX(i),v=.5-cloth.getY(i),u=Math.min(1,v*1.2);
+  const fold=Math.cos(x*6.283)*.013;
+  const droop=Math.max(0,v-5/6);
+  cloth.setXYZ(i,x,.1-.14*u-.081*Math.sin(Math.PI*u)-droop*(.66+fold*7)-fold,u-.5);
+ }
+ awning.computeVertexNormals();
+ // An open transport jar with a rolled lip and recessed throat.
+ const profile=[[.009,0],[.012,.014],[.029,.061],[.03,.074],[.026,.084],
+  [.011,.094],[.011,.108],[.014,.11],[.014,.114],[.008,.114],[.008,.091],[0,.089]];
+ const amphora=new THREE.LatheGeometry(profile.map(p=>new THREE.Vector2(...p)),hi?24:10);
+ const handle=new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+  new THREE.Vector3(.009,.105,0),new THREE.Vector3(.022,.103,0),
+  new THREE.Vector3(.025,.095,0),new THREE.Vector3(.021,.083,0)
+ ]),hi?12:6,.003,hi?7:4,false);
+ return {amphora,handle,awning,sail,round:new THREE.SphereGeometry(1,9,6),solid:new THREE.CylinderGeometry(1,1,1,10),robe:drapedTunic(true),box:new THREE.BoxGeometry(1,1,1),sphere,foliage,cone,cylinder,capsule,ring,pot,prism,column,tunic:drapedTunic(hi)};
 }
 export class Batches{
  constructor(geometries,materials){this.geometries=geometries;this.materials=materials;this.entries=new Map();this.dummy=new THREE.Object3D();}

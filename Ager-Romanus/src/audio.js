@@ -1,6 +1,6 @@
 // The recorded score, with plucked strings while a piece loads; short clips for what happens in the town (a vote,
 // an alarm, a feast, a finished work); and the street and the weather near the camera. Nothing here is an
-// oscillator: every sound is a recording or a noise-excited string, so no pure tone (a whistle) can be produced.
+// oscillator: every sound is a recording or a modelled instrument, so no pure tone (a whistle) can be produced.
 // Effects and ambience have their own levels, and either can be turned to nothing.
 import {RecordedScore} from './recorded-score.js';
 import {CLIPS,CUES,BEDS} from './city-sounds.js';
@@ -64,9 +64,19 @@ export class Soundscape {
  pluck(frequency,delay=0,volume=.24,pan=0){
   if(!this.ready())return;const c=this.ctx,key=frequency.toFixed(2);let buffer=this.buffers.get(key);
   if(!buffer){
-   buffer=c.createBuffer(1,Math.floor(c.sampleRate*3),c.sampleRate);const a=buffer.getChannelData(0),ring=new Float32Array(Math.max(2,Math.round(c.sampleRate/frequency)));
-   for(let i=0;i<ring.length;i++)ring[i]=(Math.random()*2-1)*.8;
-   for(let i=0;i<a.length;i++){const j=i%ring.length;a[i]=ring[j];ring[j]=.497*(ring[j]+ring[(j+1)%ring.length]);}
+   // Two slightly detuned courses. Sample a short damped response
+   // once per pitch, including the missing harmonics at the pluck point.
+   buffer=c.createBuffer(1,Math.floor(c.sampleRate*2),c.sampleRate);
+   const a=buffer.getChannelData(0);
+   for(let h=1;h<=7&&frequency*h<c.sampleRate*.45;h++){
+    const w=2*Math.PI*frequency*h*(1+.000033*h*h)/c.sampleRate;
+    const decay=Math.exp(-(1.55+.56*h)/c.sampleRate);
+    let gain=.48*Math.sin(.71*h)/h;
+    for(let i=0;i<a.length;i++){
+     a[i]+=gain*(Math.sin(i*w)+.42*Math.sin(i*w*1.0022));
+     gain*=decay;
+    }
+   }
    if(this.buffers.size>=32)this.buffers.delete(this.buffers.keys().next().value);this.buffers.set(key,buffer);
   }
   const source=c.createBufferSource(),g=c.createGain(),panner=c.createStereoPanner(),start=c.currentTime+Math.max(0,delay);source.buffer=buffer;g.gain.setValueAtTime(0,start);g.gain.linearRampToValueAtTime(volume,start+.005);g.gain.exponentialRampToValueAtTime(.0001,start+2.9);

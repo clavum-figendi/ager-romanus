@@ -81,18 +81,26 @@ void main(){
  float lod=1.-smoothstep(.015,.07,length(fwidth(p)));
  float light=.52*sweep+.31*chop+.17*mix(.5,ripple,lod);
  float shore=depth+.16*(gust-.5)+.07*(chop-.5);
- float channel=smoothstep(-.09,mix(.49,1.54,sea),shore);
- vec3 edge=vec3(.083,.25,.207);
- vec3 deep=mix(vec3(.019,.106,.123),vec3(.012,.063,.127),sea);
- vec3 c=mix(edge,deep,channel)*tone*(.66+.52*pool+.31*light);
- float glint=smoothstep(.68,.88,light)*smoothstep(.2,.65,gust);
- c+=vec3(.046,.071,.094)*(sweep-.27)+vec3(.74,.83,.86)*glint*lod;
- float rim=1.-smoothstep(.008,.058,abs(shore+.026));
- c+=vec3(.38,.46,.39)*rim*smoothstep(.28,.78,chop);
+ float channel=smoothstep(-.09,mix(.38,1.54,sea),shore);
+ vec3 edge=mix(vec3(.076,.203,.184),vec3(.078,.364,.35),sea);
+ vec3 deep=mix(vec3(.017,.102,.137),vec3(.009,.059,.133),sea);
+ vec3 c=mix(edge,deep,channel)*tone*(.73+.39*pool+.27*light);
+ // Intersect refracted ridges on the bed. Fade in deep water and at distance.
+ vec2 rays=q*19.+vec2(chop,ripple)*1.9;
+ float lens=abs(sin(rays.x+t*.7)+cos(rays.y-.4*t)+sin(dot(rays,vec2(.61,.76))-t));
+ float caustic=1.-smoothstep(.01,.19+fwidth(lens),lens);
+ c+=vec3(.094,.122,.082)*caustic*lod*(1.-channel);
+ float glint=smoothstep(.695,.88,light)*smoothstep(.28,.69,gust);
+ float crest=smoothstep(.63,.78,ripple)*smoothstep(.53,.76,chop);
+ c+=vec3(.056,.089,.116)*(sweep-.25)+vec3(.72,.73,.62)*(glint+.33*crest)*lod;
+ float wash=shore+.037*sin(3.*t+pool*14.)+.051*(ripple-.5);
+ float rim=1.-smoothstep(.006,.077,abs(wash+.018));
+ float lace=1.-smoothstep(.002,.022,abs(wash-.073));
+ c+=vec3(.37,.45,.42)*mix(.27,1.,sea)*(rim+.39*lace)*smoothstep(.28,.78,chop);
  // Blend to the same silt as the dry bank just before the two surfaces meet.
  float shallows=smoothstep(.003,.023,bed+.016*(chop-.5)+.018*(gust-.5));
  c=mix(c,vec3(.068,.046,.021)*(.66+.76*ripple),shallows);
- gl_FragColor=vec4(max(c,vec3(.001)),1.);
+ gl_FragColor=vec4(max(c,vec3(.001)),.3+.27*(light-.5));
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
 }`});

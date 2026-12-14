@@ -126,12 +126,24 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
   roof(x,z,y+h+.04,w,d,.11,variant%2?'roof':'roofDark');
   for(const s of [-1,1])box('wood',x+s*w*.42,y+h*.5,z+d/2+.018,.022,h,.022);
  };
+ const richStalls=!economy||map.tiles.filter(t=>t.building?.type==='market').length<=6;
+ // Market furniture is compressed vertically, so restore the jars'
+ // aspect ratio locally and set the upper band just below the handles.
+ const jar=(x,y,z,size)=>{
+  const h=size/.52;
+  b.add('amphora','pot',x,y,z,size,h,size);
+  for(const side of [0,Math.PI])b.add('handle','pot',x,y,z,size,h,size,0,side);
+  b.add('cylinder','red',x,y+.075*h,z,size*.0303,h*.005,size*.0303);
+ };
  const awning=(x,z,y,w=.6,d=.35,red=true)=>{
-  for(let i=0;i<6;i++)b.add('box',i%2?'linen':red?'red':'sage',x-w/2+(i+.5)*w/6,y,z,w/6,.025,d,-.16);
-  if(quality!=='low'&&(!large||!economy)){
-   for(let i=0;i<6;i++)box(i%2?'linen':red?'red':'sage',x-w/2+(i+.5)*w/6,y-.025+d*.08,z+d*.49,w/6,.059,.012);
+  for(let i=0;i<6;i++)
+   b.add('awning',i%2?'linen':red?'red':'sage',x-w/2+(i+.5)*w/6,y,z,w/6,d,d);
+  for(const side of [-1,1]){
+   post(x+side*w*.46,y-.54,z+d*.46,.54,.008);
+   if(richStalls)post(x+side*w*.46,y-.54,z-d*.46,.54+d*.11,.008);
   }
-  for(const s of [-1,1])post(x+s*w*.46,y-.52,z+d*.42,.52,.009);
+  if(richStalls)for(const sign of [-1,1])
+   box('wood',x,y+(sign<0?.085:-.062)*d,z+sign*d*.46,w+.013,.014,.012);
  };
  const fence=(x,z,y)=>{for(const a of [-.44,.44]){for(let i=0;i<5;i++)post(x-.44+i*.22,y,z+a,.22,.017);for(const yy of [.09,.18])box('wood',x,y+yy,z+a,.9,.018,.018);}for(const a of [-.44,.44])for(const yy of [.09,.18])box('wood',x+a,y+yy,z,.018,.018,.9);};
  const standing=housingStanding(map,definitions),forumTile=map.tiles.find(t=>t.building?.progress===100&&visualFor(t.building.type,definitions)==='forum');
@@ -257,9 +269,32 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
   }
   if(type==='market'){
    for(let i=0;i<3;i++){const xx=x-.31+i*.31,zz=z+(i%2?.13:-.16);box('wood',xx,y+.094,zz+.035,.24,.155,.12);box('linen',xx,y+.175,zz+.035,.25,.01,.135);awning(xx,zz,y+.54,.28,.4,i!==1);
-    for(let j=0;j<4;j++)sphere(['crop','leafLight','red','flowerY'][(i+j)%4],xx-.09+j*.06,y+.2,zz+(j%2?.05:.026),.023,.032,.023);
-    b.add('pot','linen',xx+.09,y+.18,zz-.004,.24,.32,.24);pot(xx,zz+.27,y,.5);}
-   for(let k=0;k<5;k++)b.add('pot','pot',x+.24+(k%3)*.07,y+(k<3?0:.12),z+.36+(k<3?0:-.005),.55,.55,.55,k<3?0:Math.PI/2,0,0);
+    if(richStalls){
+     // Shallow trays with raised rims, each piled with a single crop.
+     for(let tray=0;tray<2;tray++){
+      const u=xx-.068+tray*.102,v=zz+.043;
+      for(const sign of [-1,1]){
+       box('wood',u+sign*.046,y+.202,v,.008,.044,.096);
+       box('wood',u,y+.202,v+sign*.046,.091,.044,.008);
+      }
+      for(let fruit=0;fruit<13;fruit++){
+       const tier=fruit>=9,index=tier?fruit-9:fruit;
+       const px=tier?index%2-.5:index%3-1,pz=tier?Math.floor(index/2)-.5:Math.floor(index/3)-1;
+       sphere(['red','flowerY','leafLight','purple','crop','sage'][i*2+tray],u+px*.028,y+(tier?.242:.207),v+pz*.028,.015,.027,.015);
+      }
+     }
+    }else for(let j=0;j<4;j++)sphere(['crop','leafLight','red','flowerY'][(i+j)%4],xx-.09+j*.06,y+.2,zz+(j%2?.05:.026),.023,.032,.023);
+    b.add('pot','linen',xx+.09,y+.18,zz-.004,.2,.29,.2);
+    if(richStalls)jar(xx-.043,y+.024,zz+.259,.83);
+    else pot(xx,zz+.27,y,.5);
+   }
+   if(richStalls){
+    for(const side of [-1,1]){
+     box('timber',x+.31,y+.049,z+.34+.042*side,.267,.062,.013);
+     box('timber',x+.31+.13*side,y+.049,z+.34,.014,.062,.094);
+    }
+    for(let i=0;i<4;i++)jar(x+.216+i*.063,y+.025,z+.34,.91+.04*(i%2));
+   }else for(let k=0;k<3;k++)pot(x+.24+k*.08,z+.36,y,.43);
    box('wood',x-.36,y+.06,z+.4,.14,.12,.08);for(let j=0;j<3;j++)sphere('wool',x-.4+j*.04,y+.14,z+.4,.03,.03,.03);return;
   }
   // Waterfront and military works. The quay side faces the nearest water parcel.

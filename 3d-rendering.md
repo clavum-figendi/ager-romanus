@@ -33,3 +33,15 @@ The civic renderer uses the existing scenario locations for the three Doric temp
 ## Resolution
 
 The town, countryside and atlas sample above CSS resolution when the pixel budget allows. Software rendering has a 2.5 megapixel town budget. High and Ultra on hardware allow 6 and 9.6 megapixels respectively. Low is capped at 1.25 megapixels. Procedural textures and street masks gain detail independently of screen resolution. Imported artwork retains its original source resolution.
+
+## Water and markets
+
+Near the camera, water uses the color buffer's alpha channel to carry ripple displacement into the lighting pass. The reflected ray samples visible banks and buildings in screen space. Objects outside the frame cannot appear in these reflections. The front edges of the striped awnings hang below their cloth roofs. Small markets have individually modelled produce, pottery and timber racks. Large towns with many markets use fewer objects when rendering in software.
+
+[Market close-up](previews/market.png) · [Town view](previews/town.png)
+
+## Sound
+
+[Listen to a one-minute selection](previews/town-audition.mp3). The last four excerpts are *Salt and Laurel*, *The Potter’s Garden*, *Night Ferries* and *Travertine Steps*, in that order. These are new compositions inspired by Mediterranean instruments. The catalogue keeps the former track identifiers so existing choices continue to work. The two herald clips include existing Latin speech. Historical arrangements and separately licensed recordings retain their credits in the game.
+
+The normal build uses the checked-in bank. To recreate it from the Ager-Romanus source directory, run `python3 tools/render-town.py` with NumPy, SciPy and FFmpeg with libvorbis and MP3 support. The script writes the Ogg data to `src/town-recordings.js` and the audition to `dist/town-audition.mp3`. The offline bundler excludes superseded recordings from the original catalogue.

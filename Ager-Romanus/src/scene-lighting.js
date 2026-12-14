@@ -7,6 +7,7 @@ varying vec2 st;
 uniform sampler2D imageMap, depthMap, sunMap;
 uniform mat4 toSun;
 uniform vec2 pixel;
+uniform float pitch, altitude, focusDepth;
 uniform float rangeZ, span, texel, bias, sunlight;
 
 float shadow(vec3 p) {
@@ -25,9 +26,33 @@ float horizon(vec2 offset,float d,float r) {
  float z=(d-texture2D(depthMap,st+offset).r)*rangeZ;
  return z*inversesqrt(z*z+r*r)*(1.-smoothstep(.12,.55,abs(z)));
 }
+// Trace the reflected view ray in an orthographic camera. The vertical
+// displacement on screen is sin(2*pitch) times the distance along the ray.
+// The water pass encodes its ripple displacement in the unused alpha channel.
+vec3 reflection(vec3 water,float d,float wave){
+ vec2 ray=vec2(sin(2.*pitch)/span,cos(2.*pitch)/rangeZ);
+ for(int i=1;i<=12;i++){
+  float r=float(i)*(.026+.009*float(i));
+  vec2 uv=st+vec2(wave*(.006+.038*r)/span,r*ray.x);
+  if(uv.y>=1.||uv.x<0.||uv.x>1.)break;
+  float z=texture2D(depthMap,uv).r;
+  float separation=(d+r*ray.y-z)*rangeZ;
+  if(separation>0.&&separation<.08+.24*r){
+   vec4 hit=texture2D(imageMap,uv);
+   if(hit.a>.95){
+    float amount=.39*(1.-smoothstep(.87,1.,uv.y))*(1.-smoothstep(.65,1.6,r));
+    return mix(water,hit.rgb*vec3(.44,.63,.74),amount);
+   }
+  }
+ }
+ return water;
+}
 void main(){
  float d=texture2D(depthMap,st).r;
- vec3 c=texture2D(imageMap,st).rgb;
+ vec4 sampleColor=texture2D(imageMap,st);
+ vec3 c=sampleColor.rgb;
+ if(sampleColor.a>.15&&sampleColor.a<.46&&span<17.)
+  c=reflection(c,d,(sampleColor.a-.3)*7.);
  float occlusion=0.;
  for(int i=0;i<6;i++){
   float a=float(i)*2.4;
@@ -36,11 +61,16 @@ void main(){
   occlusion+=max(0.,horizon(delta,d,r)+horizon(-delta,d,r)-.12);
  }
  float shade=shadow(vec3(st,d))*sunlight;
- c*=mix(vec3(1.08,1.03,.94),vec3(.34,.44,.61),shade);
+ float amber=(1.-smoothstep(.12,.77,altitude))*sunlight;
+ c*=mix(vec3(1.12,1.046,.935)+amber*vec3(.16,.005,-.134),vec3(.325,.424,.575),shade);
  c*=exp(-.135*occlusion);
  // Cool skylight and a gentle falloff towards the edge of the lens.
  c+=vec3(.006,.009,.015)*(1.+shade);
- c*=1.-.43*dot(st-.5,st-.5);
+ // Use view depth for aerial perspective. Preserve sharp nearby detail.
+ float distanceBehind=max(0.,d*rangeZ-focusDepth);
+ float haze=(1.-exp(-distanceBehind*.024))*.54;
+ c=mix(c,vec3(.56,.67,.775)+amber*vec3(.22,.05,-.075),haze);
+ c*=1.-.38*dot(st-.5,st-.5);
  gl_FragColor=vec4(c,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
@@ -63,7 +93,7 @@ export function createLighting(renderer,economy) {
  const uniforms={
   imageMap:{value:frame.texture},depthMap:{value:frame.depthTexture},sunMap:{value:sun.depthTexture},
   toSun:{value:new THREE.Matrix4()},pixel:{value:new THREE.Vector2()},
-  rangeZ:{value:0},span:{value:0},texel:{value:1/size},bias:{value:0},sunlight:{value:1}
+  pitch:{value:0},altitude:{value:0},focusDepth:{value:0},rangeZ:{value:0},span:{value:0},texel:{value:1/size},bias:{value:0},sunlight:{value:1}
  };
  const material=new THREE.ShaderMaterial({uniforms,depthTest:false,depthWrite:false,
   vertexShader:'varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader});
@@ -78,9 +108,12 @@ export function createLighting(renderer,economy) {
    uniforms.pixel.value.set(1/w,1/h);
    uniforms.rangeZ.value=camera.far-camera.near;
    uniforms.span.value=span;
+   uniforms.pitch.value=pitch;
+   uniforms.focusDepth.value=camera.position.distanceTo(focus)-camera.near;
    uniforms.sunlight.value=Math.min(1,light.intensity/3.2);
    const radius=Math.hypot(camera.right,camera.top/Math.sin(pitch))+2;
    sunView.position.subVectors(light.position,light.target.position).setLength(180).add(focus);
+   uniforms.altitude.value=(sunView.position.y-focus.y)/180;
    sunView.lookAt(focus);
    sunView.left=sunView.bottom=-radius;
    sunView.right=sunView.top=radius;

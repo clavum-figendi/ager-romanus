@@ -2,6 +2,7 @@
 // <script type="application/octet-stream"> blocks read on first use, and are optionally
 // transcoded (Ogg Vorbis q1, WebP q90) from the pinned originals. CC BY-SA 3.0 derivatives:
 // the manifest embedded in the build records each source sha256 and the transcoding applied.
+import {TOWN_RECORDINGS} from '../src/town-recordings.js';
 import {pack} from './compact-blocks.mjs';
 import {readFile,writeFile,mkdir,rm} from 'node:fs/promises';
 import {spawnSync,execFile} from 'node:child_process';
@@ -9,7 +10,7 @@ import {promisify} from 'node:util';
 import {createHash} from 'node:crypto';
 import {tmpdir} from 'node:os';
 import {resolve,join} from 'node:path';
-export const MEDIA_SOURCES=/[\\/](?:audio-pack-data|building-previews|previews|pack|city-media|plates)\.js$/;
+export const MEDIA_SOURCES=/[\\/](?:audio-pack-data|building-previews|previews|pack|town-recordings|city-media|plates)\.js$/;
 export const LEAN_PROFILE=Object.freeze({
  'audio/ogg':{mime:'audio/ogg',ext:'ogg',args:['-c:a','libvorbis','-q:a','1'],settings:'ffmpeg libvorbis -q:a 1'},
  'image/png':{mime:'image/webp',ext:'webp',args:['-c:v','libwebp','-quality','90','-compression_level','6'],settings:'ffmpeg libwebp -quality 90'}
@@ -66,7 +67,20 @@ export function leanMedia({root,full=false,cacheDir=resolve(root,'.cache/lean-me
   b.onResolve({filter:/^ager:media$/},()=>({path:'media',namespace:'ager'}));
   b.onLoad({filter:/^media$/,namespace:'ager'},()=>({contents:RUNTIME,loader:'js'}));
   b.onLoad({filter:MEDIA_SOURCES},async({path})=>{
-   const text=await readFile(path,'utf8'),found=findDataUrls(text);
+   let text=await readFile(path,'utf8');
+   // The source catalogue still supplies the paintings and licensed tracks.
+   // Remove superseded audio before encoding or adding it to the manifest.
+   if(path.endsWith('city-media.js')){
+    const parts=[];
+    let end=0;
+    for(const f of findDataUrls(text)){
+     if(!Object.hasOwn(TOWN_RECORDINGS,f.key))continue;
+     parts.push(text.slice(end,f.start),JSON.stringify(f.key)+':null');
+     end=f.end;
+    }
+    text=parts.join('')+text.slice(end);
+   }
+   const found=findDataUrls(text);
    if(!found.length)return {contents:text,loader:'js'};
    const encoded=await Promise.all(found.map(f=>encode(f.mime,f.base64)));
    const origin=path.slice(root.length+1).replaceAll('\\','/'),parts=['import {media as __agerMedia} from "ager:media";'];let last=0;
