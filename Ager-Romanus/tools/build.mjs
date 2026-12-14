@@ -3,6 +3,8 @@ import {existsSync} from 'node:fs';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {resolve,dirname} from 'node:path';
 import {createHash} from 'node:crypto';
+import {deflateRawSync} from 'node:zlib';
+import {pack} from './compact-blocks.mjs';
 import {build} from 'esbuild';
 import {validateContent} from './validate.mjs';
 import {leanMedia,mediaBlocks} from './lean-media.mjs';
@@ -17,8 +19,21 @@ export async function buildGame({full=process.argv.includes('--full-media')||pro
  const result=await build({entryPoints:[resolve(root,'src/main.js')],bundle:true,format:'iife',target:'es2022',write:false,minify:true,legalComments:'inline',plugins:[lean.plugin]});
  const [html,css]=await Promise.all(['index.html','styles.css'].map(p=>readFile(resolve(root,p),'utf8')));
  const licenses=[creditsMarkdown(),...await Promise.all(['LICENSE','docs/licenses/fflate.txt','docs/licenses/three.txt','docs/licenses/geography.txt','docs/licenses/regional-geography.txt','docs/licenses/0ad-audio.txt','docs/licenses/0ad-art.txt','docs/licenses/frontier-art.txt','docs/licenses/hinterland-art.md'].map(p=>readFile(resolve(root,p),'utf8')))];
- const wasm=resolve(root,'src/wasm/ager_core.wasm'),core=existsSync(wasm)?`<script type="application/octet-stream" id="ager-wasm-core">${(await readFile(wasm)).toString('base64')}</script>`:'';
- const output=assembleHTML(html,css,result.outputFiles[0].text,mediaBlocks(lean.media)+core)+'\n<!-- Credits and licences of everything in this file\n'+licenses.join('\n\n').replaceAll('-->','-- >')+'\n-->\n';
+ const loader=await build({entryPoints:[resolve(root,'tools/offline-loader.mjs')],bundle:true,format:'iife',target:'es2022',write:false,minify:true});
+ function block(id,bytes){
+  const data=deflateRawSync(bytes,{level:9});
+  return `<script type="application/octet-stream" id="${id}" data-bytes="${data.length}">${pack(data)}</script>`;
+ }
+ const wasm=resolve(root,'src/wasm/ager_core.wasm');
+ const core=existsSync(wasm)?block('ager-wasm-core',await readFile(wasm)):'';
+ const blocks=mediaBlocks(lean.media,true)+core+block('ager-js',result.outputFiles[0].contents);
+ // Keep the large raw-text blocks in a single-byte HTML document.
+ // Only convert markup and CSS, never scan the packed payloads.
+ const ascii=markup=>markup.replace(/[^\x00-\x7f]/gu,c=>'&#'+c.codePointAt(0)+';');
+ const styles=css.replace(/[^\x00-\x7f]/gu,c=>'\\'+c.codePointAt(0).toString(16)+' ');
+ const credits=ascii(licenses.join('\n\n').replaceAll('&','&amp;').replaceAll('<','&lt;'));
+ const output=assembleHTML(ascii(html),styles,loader.outputFiles[0].text,blocks)
+  .replace('</body>',()=>'<pre hidden id="ager-licenses">Credits and licences of everything in this file\n'+credits+'</pre>\n</body>');
  await mkdir(resolve(root,'dist'),{recursive:true});
  const dest=resolve(root,'dist/Ager Romanus.html');await writeFile(dest,output);
  const serverBuild=await build({entryPoints:[resolve(root,'src/server.js')],bundle:true,platform:'node',format:'esm',target:'node22',write:false,legalComments:'inline'});

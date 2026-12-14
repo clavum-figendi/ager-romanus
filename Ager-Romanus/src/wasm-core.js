@@ -4,9 +4,10 @@
 const enc=new TextEncoder(),dec=new TextDecoder();
 const EMBEDDED='ager-wasm-core';
 
-/** Bytes of the bundled core: embedded base64 by the single-file build, else served beside index.html. */
+/** Bytes of the bundled core: embedded bytes by the single-file build, else served beside index.html. */
 async function coreBytes(){
  const block=document.getElementById(EMBEDDED);
+ if(block?.readCore)return block.readCore();
  if(block)return Uint8Array.from(atob(block.textContent.trim()),c=>c.charCodeAt(0));
  const response=await fetch(new URL('src/wasm/ager_core.wasm',document.baseURI));
  if(!response.ok)throw new Error(`Rust core unavailable (${response.status})`);

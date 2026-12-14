@@ -2,6 +2,7 @@
 // <script type="application/octet-stream"> blocks read on first use, and are optionally
 // transcoded (Ogg Vorbis q1, WebP q90) from the pinned originals. CC BY-SA 3.0 derivatives:
 // the manifest embedded in the build records each source sha256 and the transcoding applied.
+import {pack} from './compact-blocks.mjs';
 import {readFile,writeFile,mkdir,rm} from 'node:fs/promises';
 import {spawnSync,execFile} from 'node:child_process';
 import {promisify} from 'node:util';
@@ -25,11 +26,19 @@ export function findDataUrls(text){
  }
  return out;
 }
-const RUNTIME='const cache=new Map();export function media(id){let v=cache.get(id);if(v===undefined){const e=document.getElementById("ager-media-"+id);v="data:"+e.dataset.mime+";base64,"+e.textContent;cache.set(id,v);}return v;}';
+const RUNTIME='const cache=new Map();export function media(id){let v=cache.get(id);if(v===undefined){const e=document.getElementById("ager-media-"+id);v="data:"+e.dataset.mime+";base64,"+(e.readBase64?e.readBase64():e.textContent);cache.set(id,v);}return v;}';
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const run=promisify(execFile),ffmpegReady=()=>spawnSync('ffmpeg',['-hide_banner','-version'],{stdio:'ignore'}).status===0;
 export function mediaManifest(media){return [...media.values()].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0).map(({base64,uses,...m})=>({...m,uses:[...uses].sort()}));}
-export function mediaBlocks(media){const manifest=mediaManifest(media);return manifest.map(m=>`<script type="application/octet-stream" id="ager-media-${m.id}" data-mime="${m.mime}">${media.get(m.id).base64}</script>`).join('')+`<script type="application/json" id="ager-media-manifest">${JSON.stringify(manifest)}</script>`;}
+export function mediaBlocks(media,compact=false){
+ const manifest=mediaManifest(media);
+ return manifest.map(m=>{
+  const data=media.get(m.id).base64;
+  const size=compact?` data-bytes="${m.bytes}"`:'';
+  const body=compact?pack(Buffer.from(data,'base64')):data;
+  return `<script type="application/octet-stream" id="ager-media-${m.id}"${size} data-mime="${m.mime}">${body}</script>`;
+ }).join('')+`<script type="application/json" id="ager-media-manifest">${JSON.stringify(manifest)}</script>`;
+}
 export function leanMedia({root,full=false,cacheDir=resolve(root,'.cache/lean-media')}={}){
  const media=new Map(),pending=new Map(),canTranscode=!full&&ffmpegReady();
  function transcode(bytes,profile,source){
