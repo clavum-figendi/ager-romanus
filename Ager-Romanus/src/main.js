@@ -735,10 +735,6 @@ function updateGoals() {
     const key = campaignKey(world), record = progress.campaigns[key] ??= {};
     let changed = false;
     for (const g of set.goals) if (g.state === 'met') { record[g.id] = world.day; changed = true; notify(`Goal reached: ${g.text}`, false, 'laurel', 'honour'); }
-    if (record.pledge && !record.verdict && world.day >= set.deadline) {
-      record.verdict = pledgeStatus(world, record.pledge);
-      changed = true;
-    }
     if (world.day > set.deadline && !termReviewed) { termReviewed = record.reviewed = true; changed = true; if (!panel) openPanel('goals'); }
     if (passedOver(world) && !record.passedOver) { record.passedOver = world.day; changed = true; paused = true; openPanel('goals'); }
     if (changed) saveProgress();
@@ -1173,7 +1169,7 @@ async function setRustCore(on, quiet = false) {
       rustCore ??= await loadRustCore();
       const twin = rustCore.adopt(world), agree = twin.stateHash() === stateHash(world); twin.release();
       if (!agree) throw new Error('its state hash disagrees with the JavaScript core');
-      rustStatus = `Rust core ${rustCore.version} (WebAssembly) is the local authority.`;
+      rustStatus = `Rust core ${rustCore.version} is ready. Campaigns with a public promise use JavaScript.`;
     } else rustStatus = '';
     useRustCore(on ? rustCore : null);
     if (!quiet) notify(on ? rustStatus : 'JavaScript core restored.', false, 'key');
@@ -1279,7 +1275,7 @@ function advancedSettings() {
    <button class="tile-btn" data-panel="land">${ico('land', 40)}<span>Land register</span></button>
    <button class="tile-btn" data-panel="society">${ico('society', 40)}<span>Civic registers</span></button>
   </div>
-  <div class="opts">${toggle('commentary-setting', 'Expanded evidence', 'history', settings.commentary === true, 'Claim-level evidence in the library')}${toggle('rust-core-setting', 'Rust core', 'key', settings.rustCore === true, 'Run the clock and integrity hashes on the WebAssembly port of the simulation; results are byte-identical')}</div>${rustStatus ? `<p role="status">${e(rustStatus)}</p>` : ''}
+  <div class="opts">${toggle('commentary-setting', 'Expanded evidence', 'history', settings.commentary === true, 'Claim-level evidence in the library')}${toggle('rust-core-setting', 'Rust core', 'key', settings.rustCore === true, 'Use WebAssembly for the clock and integrity hashes in games without a public promise')}</div>${rustStatus ? `<p role="status">${e(rustStatus)}</p>` : ''}
   <details class="legacy"><summary>${ico('settings', 20)} Diagnostics</summary>${panelContent(world, 'diagnostics', { hash: stateHash(world) })}${recoveryControls()}</details>`;
 }
 
@@ -1775,12 +1771,15 @@ document.addEventListener('click', ev => {
       rebinding = b.dataset.rebind;
       $('#key-status').textContent = `Press a key for ${KEY_COMMANDS[rebinding][0]}; Escape cancels.`;
     }
+    else if (b.dataset.kin) {
+      const card = document.getElementById('kin-' + b.dataset.kin);
+      card?.focus({preventScroll:true});
+      card?.scrollIntoView({block:'center'});
+    }
     else if (b.dataset.pledge) {
       const choice = Number(b.dataset.pledge), plan = campaignGoals(world);
-      const record = progress.campaigns[campaignKey(world)];
-      if (plan && world.day < plan.years * 360 && record && !record.pledge && [1,2].includes(choice) && mandates[world.options.scenario]) {
-        record.pledge = choice;
-        saveProgress(); updateGoals(); renderPanel();
+      if (plan && mandates[world.options.scenario] && issue({type:'promise',choice}).ok) {
+        updateGoals(); renderPanel();
         news.flash(world.map.tiles.find(t => BUILDINGS[t.building?.type]?.role === 'forum')?.id, pledgeStatus(world,choice).name, 'laurel');
       }
     }

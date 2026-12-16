@@ -1,4 +1,4 @@
-# Ager Romanus · 1.59.0
+# Ager Romanus · 1.60.0
 
 **Govern a town of the Roman Republic. Feed it, build it, keep your office.**
 
@@ -11,7 +11,7 @@ Ager Romanus is a historical city-builder that runs in a browser. You are one of
 
 ## Play
 
-**Town reports** follows active journeys and works. Choose a report to locate its site or answer a petition. Open **Goals** to make a local promise, then keep both targets until the end of the term. The laurel in the header opens the electoral register.
+**Town reports** follows active journeys and works. Choose a report to locate its site or answer a petition. Open **Goals** to make a local promise, then keep both targets until the end of the term. The laurel in the header opens a two-seat forecast. The leading challenger’s usual tactic and the margin against the second rival show where to concentrate your efforts. A new public promise travels with your save and replay. At the campaign deadline each constituency gains up to six support points for success or loses up to nine for failure.
 
 Open **`Ager Romanus.html`** in a current Chrome, Edge, Firefox or Safari. It is one file with everything inside: no installation, no account, and no network requests in single-player.
 

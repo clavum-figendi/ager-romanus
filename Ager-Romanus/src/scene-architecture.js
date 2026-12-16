@@ -699,7 +699,28 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
     for(let i=0;i<7;i++){post(x-.33+i*.11,y,z-.28,.12,.01);post(x-.33+i*.11,y,z+.28,.12,.01);}box('timber',x,y+.09,z-.28,.68,.012,.012);box('timber',x,y+.09,z+.28,.68,.012,.012);
    }
   }
-  if(t.terrain==='water'&&noise(t.id,80)>.82){const ns=[[1,0],[-1,0],[0,1],[0,-1]];for(const [dx,dz]of ns){const n=map.tiles[(t.y+dz)*map.width+t.x+dx];if(n&&Math.abs(n.x-t.x)+Math.abs(n.y-t.y)===1&&n.terrain!=='water')for(let j=0;j<3;j++)b.add('cone','reed',x+dx*.43+(noise(j,t.id)-.5)*.15,.12,z+dz*.43,.025,.3,.025);}}
+  // Broken shingle along exposed coasts, rushes only in sheltered fresh water.
+  if(t.terrain==='water'&&!economy&&quality!=='low'){
+   const salt=seaSet.has(t.id);
+   for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
+    const bank=tileAt(t.x+dx,t.y+dz);
+    if(!loose(bank))continue;
+    const seed=t.id*4+2*dx+dz;
+    if(noise(seed,80)>.43)continue;
+    const centre=(noise(seed,81)-.5)*.54;
+    for(let j=0;j<(salt?4:6);j++){
+     const along=centre+(noise(seed,82+j)-.5)*.32;
+     const inset=.49+noise(seed,90+j)*.13;
+     const px=x+dx*inset-dz*along,pz=z+dz*inset+dx*along;
+     const bed=ground(px,pz),size=.025+.064*noise(seed,100+j);
+     if(salt||j===0)sphere(j%3?'rock':'stone',px,bed,pz,size,size*.58,size*.83);
+     else{
+      const h=.085+size*2;
+      b.add('cone',j%3?'reed':'leafLight',px,bed+h*.43,pz,.018,h,.018,0,0,(noise(seed,110+j)-.35)*.48);
+     }
+    }
+   }
+  }
  }
  // A temple or forum's own court is the visible paving where streets cross its parcel.
  const streetMaterial=pavedStreets(world)?'artRoadPaved':'artRoad';

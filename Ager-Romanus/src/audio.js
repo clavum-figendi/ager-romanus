@@ -4,7 +4,7 @@
 // Effects and ambience have their own levels, and either can be turned to nothing.
 import {RecordedScore} from './recorded-score.js';
 import {CLIPS,CUES,BEDS} from './city-sounds.js';
-const RAIN={rain:.55,storm:.85};
+const RAIN={rain:.27,storm:.43};
 const SCORES={
  title:{beat:.88,notes:[0,7,12,15,12,7,5,3],bass:[0,-5,-7,-2]},
  city:{beat:.62,notes:[0,7,12,10,7,3,5,7,0,7,15,12,10,7,5,3],bass:[0,-5,-2,-7]},
@@ -15,7 +15,7 @@ export class Soundscape {
  constructor(){
   this.ctx=null;this.enabled=false;this.timer=null;this.master=null;this.music=null;this.effects=null;this.ambience=null;this.generation=0;
   this.mix={master:.7,music:.48,effects:.55,ambience:.35};this.view='city';
-  this.clips=new Map();this.lastCue=new Map();this.paused=true;this.weather='fair';this.district=[];this.nextStreet=0;this.nextThunder=0;this.rain=null;this.random=Math.random;
+  this.clips=new Map();this.lastCue=new Map();this.paused=true;this.weather='fair';this.district=[];this.lastStreet=null;this.nextStreet=0;this.nextThunder=0;this.rain=null;this.random=Math.random;
   this.voices=new Set();this.beds=new Set();this.place=null;this.buffers=new Map();this.beat=0;this.nextBeat=0;this.destroyed=false;this.score=null;
  }
  setMix(values){
@@ -93,10 +93,18 @@ export class Soundscape {
  }
  /** Plays a clip once on a bus ('effects' or 'ambience'); returns whether it was started. */
  async sample(key,{bus='effects',level=1,pan=0}={}){
-  if(!this.ready()||this.mix[bus]<=0)return false;const generation=this.generation,buffer=await this.clip(key);
-  if(!buffer||generation!==this.generation||!this.ready())return false;
-  const c=this.ctx,source=c.createBufferSource(),g=c.createGain(),panner=c.createStereoPanner();source.buffer=buffer;g.gain.value=Math.max(0,Math.min(1,level));panner.pan.value=Math.max(-1,Math.min(1,pan));
-  if(BEDS.has(key)){if(this.beds.has(key))return false;this.beds.add(key);}
+  if(!this.ready()||this.mix[bus]<=0||(BEDS.has(key)&&this.beds.size))return false;const generation=this.generation,buffer=await this.clip(key);
+  if(!buffer||generation!==this.generation||!this.ready()||this.mix[bus]<=0)return false;
+  if(bus==='ambience'&&(this.paused||this.view==='title'||(BEDS.has(key)&&this.beds.size)))return false;
+  const c=this.ctx,source=c.createBufferSource(),g=c.createGain(),panner=c.createStereoPanner();source.buffer=buffer;level=Math.max(0,Math.min(1,level));g.gain.value=level;panner.pan.value=Math.max(-1,Math.min(1,pan));
+  if(BEDS.has(key)){
+   this.beds.add(key);
+   const start=c.currentTime,end=start+buffer.duration,fade=Math.min(1.5,buffer.duration*.25);
+   g.gain.setValueAtTime(0,start);
+   g.gain.linearRampToValueAtTime(level,start+fade);
+   g.gain.setValueAtTime(level,end-fade);
+   g.gain.linearRampToValueAtTime(0,end);
+  }
   source.connect(g);g.connect(panner);panner.connect(this[bus]);this.voices.add(source);source.onended=()=>{source.disconnect();g.disconnect();panner.disconnect();this.voices.delete(source);this.beds.delete(key);};source.start();return true;
  }
  /** Something happened (see CUES). A cue that has just sounded is not repeated at once. */
@@ -120,11 +128,29 @@ export class Soundscape {
  /** Now and then a sound of the street nearest the camera, and thunder in a storm. Silent while time stands still. */
  street(now){
   if(this.paused||this.view==='title'||this.mix.ambience<=0)return;
-  if(this.weather==='storm'&&now>=this.nextThunder){if(this.nextThunder)this.sample(this.random()<.5?'thunder':'thunderclap',{bus:'ambience',level:.5+this.random()*.4,pan:this.random()*1.2-.6});this.nextThunder=now+9+this.random()*16;}
-  if(now<this.nextStreet)return;this.nextStreet=now+3.5+this.random()*5.5;
-  if(this.view!=='city'||!this.district.length)return;
-  const total=this.district.reduce((sum,d)=>sum+d.near,0);let pick=this.random()*total,chosen=this.district[0];for(const d of this.district){pick-=d.near;if(pick<=0){chosen=d;break;}}
-  this.sample(chosen.clip,{bus:'ambience',level:.25+.6*chosen.near,pan:chosen.pan*.8});
+  if(this.weather==='storm'){
+   if(now>=this.nextThunder){
+    if(this.nextThunder)this.sample(this.random()<.5?'thunder':'thunderclap',{bus:'ambience',level:.23+this.random()*.15,pan:this.random()*.7-.35});
+    this.nextThunder=now+21+this.random()*33;
+   }
+   return;
+  }
+  this.nextThunder=0;
+  if(now<this.nextStreet||this.view!=='city'||!this.district.length)return;
+  this.nextStreet=now+9+this.random()*12;
+  // Let the rain fill the distance. Leave space between calls from a solitary source.
+  const audible=this.district.filter(d=>d.near>0&&(!this.beds.size||!BEDS.has(d.clip))&&
+   (this.weather!=='rain'||(!BEDS.has(d.clip)&&d.near>.55)));
+  if(!audible.length)return;
+  const others=audible.filter(d=>d.clip!==this.lastStreet);
+  if(!others.length&&this.random()<.55)return;
+  const pool=others.length?others:audible;
+  let pick=this.random()*pool.reduce((sum,d)=>sum+d.near*d.near,0),chosen=pool[0];
+  for(const d of pool){pick-=d.near*d.near;if(pick<=0){chosen=d;break;}}
+  this.lastStreet=chosen.clip;
+  const near=Math.min(1,chosen.near);
+  const level=(.05+.40*near*near)*(this.weather==='rain'?.48:1)*(.86+.14*this.random());
+  this.sample(chosen.clip,{bus:'ambience',level,pan:chosen.pan*.58});
  }
  tick(){
   if(!this.ready())return;const now=this.ctx.currentTime,score=SCORES[this.view];

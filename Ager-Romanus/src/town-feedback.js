@@ -53,9 +53,9 @@ export function siteChanges(before, after, w, defs) {
 
 // A civic marker is the relevant institution, never a guessed disaster location.
 export function civicAnchor(ev) {
-  if (/harvest gathered|grain reaches households|grain distribution|convoy safely arrived/i.test(ev.title)) return 'granary';
-  if (/festival|feast|auspices|vow/i.test(ev.title)) return 'temple';
-  if (/council answers|office transferred|magistrates|petition|delegation|envoys|legate leaves/i.test(ev.title)) return 'forum';
+  if (/gives a grain dole|harvest gathered|grain reaches households|grain distribution|convoy safely arrived/i.test(ev.title)) return 'granary';
+  if (/pays for a sacrifice|festival|feast|auspices|vow/i.test(ev.title)) return 'temple';
+  if (/public promise|brings a charge|buys out a smallholder|council answers|office transferred|magistrates|petition|delegation|envoys|legate leaves/i.test(ev.title)) return 'forum';
   if (/market day|border fair/i.test(ev.title)) return 'market';
   return null;
 }

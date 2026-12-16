@@ -1,3 +1,4 @@
+import {pledgeStatus,promiseDeadline,promiseReward,promisePenalty} from './public-promise.js';
 import {validateFounding,applyFounding} from './founding.js';
 import {initializeLegalPopulation,validatePopulationOptions} from './legal-population.js';
 import {makeFrontierMap,ATLAS_IDS,placeOfAtlas} from './frontier-maps.js';
@@ -198,6 +199,7 @@ function safeCommandType(c){
 }
 function syntax(c,w) {
  const type=safeCommandType(c);if(type===null)return false;
+ if(type==='promise')return Object.keys(c).length===2&&int(c.choice,1,2);
  if(type.startsWith('economy.'))return Boolean(w.options.economyRevision)&&economySyntax(c);
  if(type==='fire.fight')return hasSpatialFire(w)&&Object.keys(c).length===2&&int(c.tile,0,w.map.tiles.length-1);
  if(type==='construction.cancel')return Object.keys(c).length===2&&int(c.tile,0,w.map.tiles.length-1);
@@ -272,6 +274,7 @@ function validate(w,c) {
   return validate(w,c.command);
  }
  if(!syntax(c,w)) return fail('MALFORMED','The command contains an invalid value, is incomplete, or has unexpected fields.');
+ if(type==='promise')return !w.settlement||w.options.information==='strict'||w.promise||w.day>=promiseDeadline(w)||!pledgeStatus(w,c.choice)?fail('PROMISE','No public promise is available.'):null;
  switch(c.type) {
  case 'construction.cancel': {
   if(!w.authority.construct)return fail('AUTHORITY','Your current office cannot direct public works.');
@@ -335,6 +338,10 @@ function apply(w,c) {
  if(c.type.startsWith('settlement.')||c.type.startsWith('realm.')){executeSettlementCommand(w,c,{report:(...a)=>report(w,...a),refresh:()=>refresh(w)});refresh(w);return {ok:true};}
  if(c.type.startsWith('society.')){const r=executeSocietyCommand(w,c,societyContext(w));if(r.ok)syncProducts(w);return r;}
  switch(c.type) {
+ case 'promise':
+  w.promise={pledge:c.choice,values:null};
+  report(w,'politics','Public promise made',pledgeStatus(w,c.choice).name+' · judgment on day '+promiseDeadline(w)+'.','significant');
+  break;
  case 'errand': {
   const days=errandDays(w,c.command);
   schedule(w,w.day+days,2,'errand',{command:c.command,sent:w.day});
@@ -745,7 +752,19 @@ function nundinae(w){
  const fee=Math.min(g.wealth,markets*Math.floor(g.count/10));if(!fee)return;
  changeGroupWealth(w,g.id,-fee);w.treasury+=fee;w.settlement.fees+=fee;
 }
-function closeDay(w,c){runCrops(w,c);w.day=c.day;advanceLogistics(w,societyContext(w));dailySociety(w);advanceGovernance(w,societyContext(w));advanceEconomy(w);if(w.settlement?.realm)dailyRealm(w,{report:(...a)=>report(w,...a),refresh:()=>refresh(w)});if(w.settlement?.world?.threats.length){dailyWorld(w,{report:(...a)=>report(w,...a)});refresh(w);}if(w.settlement&&w.day%NUNDINAE===0)nundinae(w);if(w.fires){dailyFire(w,k=>role(w,k),fireCtx(w));refresh(w);}constructionReservations.delete(w);inspectionDays.delete(w);}
+// Freeze the readings before any change in support can affect a target.
+function judgePromise(w){
+ const status=pledgeStatus(w,w.promise.pledge);
+ w.promise.values=status.targets.map(t=>t.value);
+ const delta=status.kept?promiseReward:-promisePenalty;
+ const changes=w.factions.map(f=>{
+  const before=f.support;
+  f.support=clamp(before+delta,0,100);
+  return f.name+' '+(f.support>before?'+':'')+(f.support-before);
+ });
+ report(w,'politics','Public promise '+(status.kept?'kept':'broken'),status.name+' · '+changes.join(', ')+'.','significant');
+}
+function closeDay(w,c){runCrops(w,c);w.day=c.day;advanceLogistics(w,societyContext(w));dailySociety(w);advanceGovernance(w,societyContext(w));advanceEconomy(w);if(w.settlement?.realm)dailyRealm(w,{report:(...a)=>report(w,...a),refresh:()=>refresh(w)});if(w.settlement?.world?.threats.length){dailyWorld(w,{report:(...a)=>report(w,...a)});refresh(w);}if(w.settlement&&w.day%NUNDINAE===0)nundinae(w);if(w.fires){dailyFire(w,k=>role(w,k),fireCtx(w));refresh(w);}if(w.promise&&!w.promise.values&&w.day===promiseDeadline(w))judgePromise(w);constructionReservations.delete(w);inspectionDays.delete(w);}
 function runEvent(w,c){const e=popEvent(w.queue);w.day=e.day;if(e.phase>2)runCrops(w,c);dispatchEvent(w,e,c.allocation,c.options);return structuredClone(e);}
 export function stepOneEvent(w){
  for(let n=0;n<36000;n++){
@@ -789,7 +808,13 @@ function record(value,required,optional='') {
 }
 const PETITION_CHOICES={levy:['accept','refuse'],debt:['relief','defer'],harvest:['ration','watch'],festival:['fund','postpone'],woodland:['protect','work'],crowding:['credit','wait'],...LIVING_PETITIONS,...STORY_PETITIONS,...WORLD_PETITION_CHOICES,...REALM_PETITION_CHOICES};
 function validateSchema(w) {
- record(w,'version contentHash seed startYearBCE options day treasury grain timber stone iron ore tools price population housing labor baseLabor weather harvestForecast taxRate ration conserve historyMode health activeLevy levyDue festivalUntil lastFestival climateMemory disruptionUntil authority cohorts estates neighbors routes shipments factions herds pasture petitionHistory privateReviews deposits events decisions journal queue nextSeq nextEvent nextShipment nextDecision stats map content inventory society logistics','origin geography living governance economy fires settlement');
+ record(w,'version contentHash seed startYearBCE options day treasury grain timber stone iron ore tools price population housing labor baseLabor weather harvestForecast taxRate ration conserve historyMode health activeLevy levyDue festivalUntil lastFestival climateMemory disruptionUntil authority cohorts estates neighbors routes shipments factions herds pasture petitionHistory privateReviews deposits events decisions journal queue nextSeq nextEvent nextShipment nextDecision stats map content inventory society logistics','origin geography living governance economy fires settlement promise');
+ if(Object.hasOwn(w,'promise')){
+  record(w.promise,'pledge values');
+  const {pledge,values}=w.promise;
+  requireState(w.settlement&&w.options.information!=='strict'&&promiseDeadline(w)>0&&int(pledge,1,2),'public promise');
+  requireState(w.day<promiseDeadline(w)?values===null:Array.isArray(values)&&values.length===2&&values.every(v=>Number.isSafeInteger(v)),'promise readings');
+ }
  record(w.options,'historyMode climate scenario','rules evidenceProfile contractRevision populationRevision governanceRevision economyRevision chronicleRevision hazardRevision settlementRevision difficulty information founding era');validateFounding(w.options);validateContractRevision(w.options);validatePopulationOptions(w.options);validateGovernanceOptions(w.options);validateNativeEconomyOptions(w.options);validateChronicleOptions(w.options);evidenceProfileOf(w);record(w.authority,'construct spend tax trade ritual levy');
  record(w.map,'width height tiles');requireState(Array.isArray(w.map.tiles),'tiles');
  for(const t of w.map.tiles) {
@@ -949,6 +974,12 @@ export function validateWorld(w) {
  for(const cap of Object.keys(w.authority))requireState(w.authority[cap]===w.society.offices.some(o=>sitsIn(w,o,w.society.player)&&o.capabilities.includes(cap)),'office authority accounting');
  const religion=w.society.religion;requireState(w.society.dailyLaborDelta===(religion.workUntil>w.day?-(religion.activeWork??0):0)+religion.visitors.filter(v=>v.depart>w.day).reduce((n,v)=>n+v.labor,0),'society labor accounting');
  validateJournal(w.journal,w.day,w);
+ let promised=w.origin?.state?.promise?.pledge;
+ for(const entry of w.journal)if(entry.command.type==='promise'){
+  requireState(!promised&&entry.day<promiseDeadline(w),'promise already made or too late');
+  promised=entry.command.choice;
+ }
+ requireState(promised===w.promise?.pledge,'promise and journal disagree');
  if(w.origin){record(w.origin,'state');const s=w.origin.state;requireState(!s.origin&&s.journal?.length===0&&s.day<=w.day&&s.seed===w.seed&&s.contentHash===w.contentHash&&canonicalHash(s.options)===canonicalHash(w.options)&&canonicalHash(s.migration??null)===canonicalHash(w.migration??null),'authored origin');validateWorld(s);}
  return true;
 }

@@ -113,11 +113,16 @@ vec3 terrainColor(vec2 p,vec4 edgeMask){
  ground=mix(ground,rockTone*flank,stone*.94);
  ground*=.96+.09*tNoise(p*28.);
  vec2 cell=floor(p*9.);float fl=tHash(cell);
- if(season<.5&&fl>.982)ground=mix(ground,fl>.992?vec3(.97,.86,.36):fl>.987?vec3(.93,.92,.86):vec3(.82,.30,.27),.8*smoothstep(.22,.0,length(fract(p*9.)-.5)));
+ if(season<.5&&fl>.982)ground=mix(ground,fl>.992?vec3(.97,.86,.36):fl>.987?vec3(.93,.92,.86):vec3(.82,.30,.27),.8*(1.-smoothstep(.05,.22,length(fract(p*9.)-.5)))*(1.-smoothstep(.14,.45,fwidth(p.x)*9.)));
  // Below the meadow, a broken band of dark silt and dry gravel.
  float waterline=tAlt+.026*(tNoise(p*8.)-.5)+.018*(micro-.5);
  vec3 bank=mix(vec3(.27,.233,.155),earthTone*1.25,smoothstep(-.015,.026,waterline));
  ground=mix(bank*(.74+.45*micro+.24*lum),ground,smoothstep(.021,.061,waterline));
+ // Thin damp fringe and mineral fragments at the high-water mark.
+ float strand=(1.-smoothstep(.006,.028,abs(waterline-.018)))*(1.-local.g);
+ ground*=mix(vec3(1.),vec3(.73,.8,.83),strand);
+ float chips=smoothstep(.69,.91,fl)*(1.-smoothstep(.12,.33,length(fract(p*9.)-.5)));
+ ground=mix(ground,rockTone, strand*chips*(1.-smoothstep(.15,.6,fwidth(p.x)*9.)));
  // Winter snow on a mountain town, lying in drifts and thinning on trodden ground.
  ground=mix(ground,vec3(.93,.94,.96)*(.92+.1*micro),snow*(1.-cliff*.7)*smoothstep(.25,.6,macro+.35*micro)*(1.-.75*local.g));
  vec3 c=pow(texture2D(surfaceMap,p*.48).rgb,vec3(1./2.1))*vec3(1.02,.94,.8)*(.86+.28*macro);

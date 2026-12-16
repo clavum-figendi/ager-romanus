@@ -106,3 +106,21 @@ test('the street is heard only while time runs in the town view, and rain only i
  sound.setAmbience({weather:'fair'});assert.ok(sound.rain.ending,'rain fades out');sound.stopRain();assert.equal(sound.rain,null);
  sound.setMix({ambience:0});sound.setAmbience({weather:'storm'});assert.equal(sound.rain,null);sound.street(500);await settle();assert.equal(fake.started.length,2);
 });
+
+test('a single country bed leaves room for nearby activity and storm silences the street',async()=>{
+ const {sound,fake}=sounding();
+ sound.random=()=>.5;
+ sound.setAmbience({paused:false,district:[{clip:'river',near:1,pan:0}]});
+ sound.street(1);await settle();
+ assert.equal(fake.started.length,1);
+ assert.equal(sound.nextStreet,16);
+ sound.setAmbience({district:[{clip:'birds',near:1,pan:0}]});
+ sound.street(17);await settle();
+ assert.equal(fake.started.length,1);
+ sound.setAmbience({district:[{clip:'market',near:1,pan:0}],weather:'storm'});
+ sound.street(40);await settle();
+ assert.equal(fake.started.filter(s=>!s.loop).length,1);
+ sound.setAmbience({weather:'fair'});
+ sound.street(42);await settle();
+ assert.equal(fake.started.filter(s=>!s.loop).length,2);
+});

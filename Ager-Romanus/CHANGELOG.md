@@ -1,5 +1,12 @@
 # Ager Romanus · Changelog
 
+## 1.60.0 · The magistrate
+
+* Make one public promise in any of the twenty campaign starts. The simulation records the choice, freezes both readings at the deadline and reports the political consequences in the forum. Earlier browser-only choices are left out of the simulation. Players can choose anew in an unfinished campaign.
+* See who would take the two seats on present support, how close the second seat is and which tactic the leading rival favours. Election-day uncertainty remains hidden. Open a living relative’s card from the family diagram.
+* Street sounds follow distance, leave longer pauses and give way to storm weather. Only one country recording plays at once, with gentle fades.
+* Rocky beaches, river rushes, wet gravel, spring flowers and reflected light give the landscape finer detail.
+
 ## 1.59.0 · Town reports and public promises
 
 * Ordinary houses can now show local terraces, timber construction, stone foundations and porticoes. The plan and the perspective view use the same parcel choices.

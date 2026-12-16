@@ -11,7 +11,8 @@ export function useRustCore(core){rust=core;}
 const hash=w=>(rust&&rustHash(w))||stateHash(w);
 function applyOperation(w,op){
  if(inspectionPending(w)&&!['advance','event'].includes(op.kind))return {ok:false,message:'Finish the inspected day first'};
- if(op.kind==='advance'&&rust&&!inspectionPending(w)&&Number.isInteger(op.days)&&op.days>=0&&op.days<=36000){rustAdvance(rust,w,op.days);return {ok:true};}
+ // The optional WASM engine predates campaign judgments.
+ if(op.kind==='advance'&&rust&&!w.promise&&!inspectionPending(w)&&Number.isInteger(op.days)&&op.days>=0&&op.days<=36000){rustAdvance(rust,w,op.days);return {ok:true};}
  invalidate(w);
  if(op.kind==='blueprint')return placeObject(w,op.object,op.tile);
  if(op.kind==='road')return commissionRoad(w,planRoad(w,op.start,op.end,op.type),op.context);

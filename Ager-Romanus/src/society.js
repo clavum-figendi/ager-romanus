@@ -216,7 +216,8 @@ function postpone(w,office,d,ctx){
 }
 /** Days a term of office lasts when it begins on a day: where the town keeps the civil calendar (a realm campaign) a year's office runs to the same civil date, so 355 days, or 377 or 378 when the pontiffs put in a month. */
 export const termOf=(w,office,day)=>office.termDays===360&&w.settlement?.realm?civilYearDays(day,w.startYearBCE):office.termDays;
-function election(w,office,ctx){
+// A forecast uses the same electorate and alliances, without revealing election-day luck.
+function rankCandidates(w,office,poll){
  const s=w.society,h=office.id===s.primaryOffice?w.settlement?.realm?.house:null,runner=h?houseRunner(w):null;
  const candidates=s.actors.filter(a=>a.eligible&&officeEligible(w,a)&&(office.id==='priest'?a.kind==='priest'||a.kind==='sanctuary':a.kind==='candidate'||a.kind==='elite')&&(a.cohort===3||a.legitimacy>=40)&&(!h||(a.id===s.player?!!runner:!houseAllied(w,a.id))));
  const ballots=candidates.map(a=>{
@@ -230,9 +231,25 @@ function election(w,office,ctx){
   // The sitting holder's name and clients are worth a margin wider than chance (settlement campaigns).
   // A man of the governing house who seeks to follow himself forfeits that margin; another of his house keeps it.
   const own=h&&a.id===s.player;
-  votes+=(w.settlement&&a.id===office.holder&&!(own&&runner.id===h.last)?INCUMBENCY:0)+(own?standing(h,runner):0)+(h?houseVotes(w,a.id):0)+keyedRandom(w.seed,'election',office.id,office.nextElection,a.id)%31;
+  votes+=(w.settlement&&a.id===office.holder&&!(own&&runner.id===h.last)?INCUMBENCY:0)+(own?standing(h,runner):0)+(h?houseVotes(w,a.id):0);
+  if(poll)votes+=keyedRandom(w.seed,'election',office.id,office.nextElection,a.id)%31;
   return {actor:a.id,votes,factions};
  }).sort((a,b)=>b.votes-a.votes||a.actor.localeCompare(b.actor));
+ return ballots;
+}
+export function electionForecast(w){
+ const s=w.society,office=s?.offices.find(o=>o.id===s.primaryOffice);
+ if(!office||!w.settlement?.realm?.house||w.options.information==='strict')return null;
+ const ballots=rankCandidates(w,office,false);
+ const own=ballots.find(b=>b.actor===s.player),rivals=ballots.filter(b=>b!==own);
+ // The second strongest opponent must pass the player to take the last seat.
+ const margin=own&&rivals[1]?own.votes-rivals[1].votes:null;
+ const outlook=!own?'no eligible candidate':margin===null?'unopposed for a seat':margin>30?'favoured for a seat':margin< -30?'outside both seats':'too close to call';
+ return {ballots,margin,outlook,rival:rivals[0]};
+}
+function election(w,office,ctx){
+ const s=w.society,h=office.id===s.primaryOffice?w.settlement?.realm?.house:null,runner=h?houseRunner(w):null;
+ const ballots=rankCandidates(w,office,true);
  if(ballots.length){
   const old=office.holder,served=sitsIn(w,office,s.player);office.holder=ballots[0].actor;
   s.elections.push({day:office.nextElection,office:office.id,winner:office.holder,ballots});if(s.elections.length>40)s.elections.shift();

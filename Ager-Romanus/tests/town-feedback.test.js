@@ -87,3 +87,53 @@ test('regional house details are stable and leave the grand houses distinct', as
     assert.equal(houseTradition(geography,t,4),null);
   }
 });
+
+import { exportReplay, playReplay } from '../src/sim.js';
+import { electionForecast } from '../src/society.js';
+import { promiseDeadline } from '../src/public-promise.js';
+
+test('a promise belongs to one save and replays exactly', () => {
+  const w = town('colony');
+  assert.equal(command(w,{type:'promise',choice:3}).ok,false);
+  assert.ok(command(w,{type:'promise',choice:2}).ok);
+  assert.equal(command(w,{type:'promise',choice:1}).ok,false);
+  advance(w,4);
+  assert.deepEqual(loadWorld(saveWorld(w)).promise,w.promise);
+  assert.equal(stateHash(playReplay(exportReplay(w))),stateHash(w));
+  assert.equal(town('colony').promise,undefined);
+});
+
+test('campaign judgment freezes readings and changes political support exactly once', () => {
+  const w = town('colony');
+  advance(w,promiseDeadline(w)-1);
+  for (const kept of [true,false]) {
+    const run = structuredClone(w);
+    if (kept) run.stats.grainExported = 700;
+    else run.stats.grainExported = 0;
+    run.grain = 12000;
+    const control = structuredClone(run);
+    assert.ok(command(run,{type:'promise',choice:1}).ok);
+    advance(run,1);
+    advance(control,1);
+    assert.equal(pledgeStatus(run,1).kept,kept);
+    assert.deepEqual(run.factions.map(f=>f.support),control.factions.map(f=>Math.max(0,Math.min(100,f.support+(kept?6:-9)))));
+    assert.equal(command(control,{type:'promise',choice:1}).ok,false);
+    const verdict = pledgeStatus(run,1);
+    run.grain = 0;
+    advance(run,2);
+    assert.deepEqual(pledgeStatus(run,1),verdict);
+    assert.equal(run.events.filter(e=>/^Public promise (kept|broken)/.test(e.title)).length,1);
+  }
+});
+
+test('the two-seat forecast excludes allies and protects strict information', () => {
+  const w = town('colony'), hash = stateHash(w), race = electionForecast(w);
+  assert.equal(stateHash(w),hash);
+  assert.ok(race.rival);
+  const rivals = race.ballots.filter(b=>b.actor!==w.society.player);
+  assert.equal(race.margin,rivals[1]?race.ballots.find(b=>b.actor===w.society.player).votes-rivals[1].votes:null);
+  w.settlement.realm.house.alliances.push({actor:race.rival.actor,until:w.day+10});
+  assert.ok(!electionForecast(w).ballots.some(b=>b.actor===race.rival.actor));
+  w.options.information='strict';
+  assert.equal(electionForecast(w),null);
+});

@@ -214,6 +214,8 @@ export function houseDay(w, ctx) {
 // the priests, each binding a part of the town to them; and against a sitting magistrate, a charge before the council.
 // Favours fade: every year each house's hold on each part of the town slips by two.
 const RIVAL_MOVES = { people: ['gives a grain dole to his clients', 'The commons he feeds will remember it at the vote, and two families become his clients.'], landowners: ['buys out a smallholder', `His house gains ${LAND_LOT} iugera, and the landed take note at the vote.`], priests: ['pays for a sacrifice and a banquet for the priests', 'The priesthood will remember it at the vote.'] };
+export const rivalFocus = a => Object.keys(a.appeal).sort((x, y) => a.appeal[y] - a.appeal[x] || (x < y ? -1 : 1))[0];
+export const rivalStrategy = a => RIVAL_MOVES[rivalFocus(a)][0];
 function rivalMoves(w, ctx) {
   const s = w.society, office = s.offices.find(o => o.id === s.primaryOffice), you = s.actors.find(a => a.id === s.player);
   if (w.day % 360 === 15) for (const a of s.actors) for (const f of Object.keys(a.patronage)) a.patronage[f] = Math.max(0, a.patronage[f] - 2);
@@ -224,7 +226,7 @@ function rivalMoves(w, ctx) {
       ctx.report?.('politics', `${a.name} brings a charge against you`, 'He accuses the magistrate of favouring his friends with the town’s contracts. Nothing is proved, but the charge is repeated in the forum: your house’s standing −2.', 'info');
       return;
     }
-    const lean = Object.keys(a.appeal).sort((x, y) => a.appeal[y] - a.appeal[x] || (x < y ? -1 : 1))[0];
+    const lean = rivalFocus(a);
     a.patronage[lean] = Math.min(100, a.patronage[lean] + 4); rivalGains(w, a.id, lean);
     ctx.report?.('politics', `${a.name} ${RIVAL_MOVES[lean][0]}`, RIVAL_MOVES[lean][1], 'info');
   });

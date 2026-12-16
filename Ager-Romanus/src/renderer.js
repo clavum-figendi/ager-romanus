@@ -975,7 +975,10 @@ function water(ctx,map,path,near) {
   for(const t of map.tiles)if(t.terrain==='water'&&near(t)) {
     for(let j=0;j<3;j++) {
       const p=P(t.x+noise(t.id,j),t.y+noise(t.id,j+10));
-      line(ctx,[{x:p.x-7,y:p.y},{x:p.x+7+noise(t.id,j+20)*10,y:p.y-2}],j%2?'rgba(191,216,185,.28)':'rgba(35,110,110,.16)',.8);
+      // Catch the light on the crest, leaving a cooler trough just below it.
+      const span=3+noise(t.id,j+20)*9,tilt=noise(t.id,j+25)*2-1;
+      line(ctx,[{x:p.x-span,y:p.y+tilt},{x:p.x,y:p.y+1},{x:p.x+span,y:p.y-tilt}],'rgba(27,85,88,.17)',1.2);
+      line(ctx,[{x:p.x-span*.65,y:p.y+tilt*.65-.6},{x:p.x,y:p.y-.2},{x:p.x+span*.82,y:p.y-tilt*.82-.7}],'rgba(222,239,207,.34)',.75);
     }
     if(noise(t.id,33)>.8){const p=P(t.x+noise(t.id,34),t.y+noise(t.id,35));for(const [dx,dy] of [[0,0],[3,1],[-2,1.5]])ellipse(ctx,p.x+dx,p.y+dy,.9,.4,'rgba(250,250,235,.6)');}
   }
