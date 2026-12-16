@@ -93,6 +93,48 @@ test('a cue sounds once, rests, and is silent with effects at nothing or sound o
  sound.setMix({effects:.5});sound.enabled=false;assert.equal(sound.cue('alarm'),false);
 });
 
+test('title effects can be silenced without changing the mix or swallowing the next town cue',async()=>{
+ const {sound,fake}=sounding();const mix={...sound.mix};
+ sound.setScene('title');
+ assert.equal(sound.cue('open'),true);await settle();assert.equal(fake.started.length,1);
+ sound.setMenuEffects(false);
+ fake.ctx.currentTime=2;
+ assert.equal(sound.cue('close'),false);
+ assert.equal(await sound.sample('alarm'),false);
+ assert.deepEqual(sound.mix,mix);assert.equal(sound.enabled,true);
+ sound.setScene('city');assert.equal(sound.cue('close'),true);await settle();assert.equal(fake.started.length,2);
+ sound.setScene('title');assert.equal(sound.cue('alarm'),false);
+ sound.setMenuEffects(true);assert.equal(sound.cue('alarm'),true);
+ sound.setMix({effects:0});assert.equal(sound.cue('vote'),false);
+});
+
+test('returning to the title stops town sounds but not music, even after a late decode',async()=>{
+ const {sound,fake}=sounding();
+ sound.setMenuEffects(false);
+ sound.setAmbience({paused:false,weather:'rain'});
+ await sound.sample('alarm');await settle();
+ const active=fake.started.filter(s=>!s.loop);assert.equal(active.length,1);
+ assert.ok(sound.rain?.source?.loop);
+ let stopped=false;active[0].stop=()=>{stopped=true;};
+ let resolve;const pending=new Promise(r=>{resolve=r;});
+ sound.clips.set('market',pending);
+ const late=sound.sample('market',{bus:'ambience'});
+ sound.setScene('title');
+ const rain=sound.rain;sound.stopRain();
+ sound.setScene('city');resolve({duration:2});
+ assert.equal(await late,false,'a delayed street clip must not follow the user into a new town');
+ assert.equal(rain,null);assert.equal(stopped,true);
+ assert.equal(await sound.sample('market',{bus:'ambience'}),true);
+});
+
+test('silencing then restoring menu effects does not revive a delayed latch',async()=>{
+ const {sound,fake}=sounding();sound.setScene('title');
+ let resolve;sound.clips.set('latch',new Promise(r=>{resolve=r;}));
+ const late=sound.sample('latch');sound.setMenuEffects(false);sound.setMenuEffects(true);
+ resolve({duration:1});assert.equal(await late,false);assert.equal(fake.started.length,0);
+ assert.equal(await sound.sample('latch'),true);
+});
+
 test('the street is heard only while time runs in the town view, and rain only in rain',async()=>{
  const {sound,fake}=sounding();sound.random=()=>.5;
  const district=[{clip:'market',pan:-.4,near:.8},{clip:'nonsense',pan:0,near:1},{clip:'fountain',pan:NaN,near:.2}];

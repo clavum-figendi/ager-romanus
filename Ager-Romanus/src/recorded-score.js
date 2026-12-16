@@ -1,9 +1,14 @@
 // Stream the separately licensed score; do not decode multi-minute tracks into PCM buffers.
 import {SOUNDS,MUSIC,musicFor} from './city-sounds.js';
 export class RecordedScore {
- constructor(ctx,bus,{Audio=globalThis.Audio,random=Math.random}={}){
+ constructor(ctx,bus,{Audio=globalThis.Audio,random=Math.random,onStatus}={}){
+  this.onStatus=onStatus;
   this.random=random;this.bag=[];this.place=null;
   this.ctx=ctx;this.bus=bus;this.Audio=Audio;this.media=null;this.source=null;this.level=null;this.active=false;this.playing=false;this.disposed=false;this.generation=0;this.timer=null;this.key=MUSIC[Math.floor(random()*MUSIC.length)];this.loadedKey=null;this.view='city';this.status='idle';
+ }
+ setStatus(status){
+  this.status=status;this.playing=status==='playing';
+  this.onStatus?.();
  }
  // A piece plays to its end across views; changing view no longer cuts it off.
  select(view){this.view=view;if(view==='title'&&!this.loadedKey)this.key='salt-road';}
@@ -15,7 +20,7 @@ export class RecordedScore {
   if(this.disposed)return Promise.resolve(false);value=Boolean(value);
   if(this.active===value)return this.pending??Promise.resolve(this.playing);
   this.active=value;
-  if(!value){this.generation++;clearTimeout(this.timer);this.timer=null;this.media?.pause();this.playing=false;this.status='paused';return Promise.resolve(false);}
+  if(!value){this.generation++;clearTimeout(this.timer);this.timer=null;this.media?.pause();this.setStatus('paused');return Promise.resolve(false);}
   return this.play();
  }
  play(){this.pending=this.start();return this.pending;}
@@ -32,13 +37,13 @@ export class RecordedScore {
   try{
    if(!this.media){this.media=new this.Audio();this.media.preload='metadata';this.source=this.ctx.createMediaElementSource(this.media);this.level=this.ctx.createGain();this.level.gain.setValueAtTime(0,this.ctx.currentTime);this.source.connect(this.level);this.level.connect(this.bus);this.media.onended=()=>{this.playing=false;if(this.active&&!this.disposed){this.key=this.nextTrack();this.play();}};}
    if(this.loadedKey!==this.key){this.media.src=SOUNDS[this.key].url;this.loadedKey=this.key;this.media.load();}
-   this.status='loading';this.level.gain.cancelScheduledValues(this.ctx.currentTime);this.level.gain.setValueAtTime(0,this.ctx.currentTime);await this.media.play();
+   this.setStatus('loading');this.level.gain.cancelScheduledValues(this.ctx.currentTime);this.level.gain.setValueAtTime(0,this.ctx.currentTime);await this.media.play();
    if(token!==this.generation||!this.active||this.disposed){if(!this.active||this.disposed)this.media.pause();return false;}
-   this.level.gain.setTargetAtTime(.5,this.ctx.currentTime,.5);this.playing=true;this.status='playing';return true;
-  }catch{if(token===this.generation&&!this.disposed){this.playing=false;this.status='failed';this.media?.pause();}return false;}
+   this.level.gain.setTargetAtTime(.5,this.ctx.currentTime,.5);this.setStatus('playing');return true;
+  }catch{if(token===this.generation&&!this.disposed){this.setStatus('failed');this.media?.pause();}return false;}
  }
  dispose(){
-  if(this.disposed)return;this.disposed=true;this.active=false;this.playing=false;this.status='destroyed';this.generation++;clearTimeout(this.timer);this.timer=null;
+  if(this.disposed)return;this.disposed=true;this.active=false;this.setStatus('destroyed');this.generation++;clearTimeout(this.timer);this.timer=null;
   if(this.media){this.media.pause();this.media.onended=null;this.media.src='';this.media.load();}this.source?.disconnect();this.level?.disconnect();
  }
 }

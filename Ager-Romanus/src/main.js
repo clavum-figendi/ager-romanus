@@ -183,17 +183,32 @@ let world = createWorld(240, { content: bundledContent() }), started = false, pa
 let BUILDINGS = getBuildings(world);
 const dateLabel = day => calendarDate(day, world.startYearBCE ?? 240);
 const contentUI = new ContentController({ notify, refreshPanel: () => { if (panel === 'content') renderPanel(); } });
-const sound = new Soundscape();
+const sound = new Soundscape({onScoreStatus:titleState});
 try { sound.setMix(settings.audioMix || {}); } catch { delete settings.audioMix; }
-const scoreButton=$('#title-score');
+const scoreButton=$('#title-score'), effectsButton=$('#title-effects');
+function setMenuEffects(enabled){
+  settings.menuEffects=enabled;
+  sound.setMenuEffects(enabled);
+  effectsButton.setAttribute('aria-pressed',String(enabled));
+  effectsButton.querySelector('span').textContent=enabled?'On':'Off';
+}
+setMenuEffects(settings.menuEffects!==false);
+effectsButton.addEventListener('click',()=>{
+  setMenuEffects(!settings.menuEffects);
+  persistSettings();
+});
 function titleState(){
   const active=settings.audio && sound.ready() && sound.score?.playing && sound.mix.music>0 && sound.mix.master>0;
   scoreButton.dataset.tip=active?'Mute sound':'Play title music';
   scoreButton.setAttribute('aria-label',scoreButton.dataset.tip);
   scoreButton.setAttribute('aria-pressed',String(!!active));
+  if(tipFor===scoreButton&&tip.textContent!==scoreButton.dataset.tip)showTip(scoreButton);
+  const menu=$('#score-choice');
+  if(menu){menu.disabled=!sound.enabled;if(sound.score)menu.value=sound.score.key;}
 }
+titleState();
 function startTitle(ev){
-  if(started || !settings.audio || ev?.target?.closest?.('#title-score'))return;
+  if(started || !settings.audio || ev?.target?.closest?.('.title-audio'))return;
   sound.setScene('title');
   if(sound.ready() && sound.score?.status!=='failed'){titleState();return;}
   if(sound.score?.status==='failed')sound.score.play();
@@ -1286,12 +1301,13 @@ function soundtrackChoice() {
 }
 function simpleSettings() {
   const q = ['ultra', 'low', 'canvas'].includes(settings.graphicsQuality) ? settings.graphicsQuality : 'auto';
-  const mix = Object.entries({ master: ['sound', 'Volume'], music: ['music', 'Music'], effects: ['festival', 'Events'], ambience: ['rain', 'Ambience'] })
-    .map(([k, [i, l]]) => `<label class="opt slider" data-tip="${l}">${ico(i, 30)}<span>${l}</span><input type="range" min="0" max="1" step="0.05" value="${sound.mix[k]}" data-audio-mix="${k}" aria-label="${l}"><output>${Math.round(sound.mix[k] * 100)}</output></label>`).join('');
+  const mix = Object.entries({ master: ['sound', 'Volume'], music: ['music', 'Music'], effects: ['festival', 'Effects'], ambience: ['rain', 'Ambience'] })
+    .map(([k, [i, l]]) => `<label class="opt slider" data-tip="${l}">${ico(i, 30)}<span>${l}</span><input type="range" min="0" max="1" step="0.01" value="${sound.mix[k]}" data-audio-mix="${k}" aria-label="${l}"><output>${Math.round(sound.mix[k] * 100)}</output></label>`).join('');
   return `<div class="opts">
    <label class="opt">${ico('hourglass',30)}<span>Slowest speed</span><select id="day-seconds">${paces.map(v=>`<option value="${v}" ${v===1/dayRate(1,settings.daySeconds)?'selected':''}>${v} s per day</option>`).join('')}</select></label>
    ${toggle('feast-cards','Festival cards','festival',settings.feastCards!==false,'Show each rite once per visit. Full calendar under Almanac.')}
    ${toggle('audio-setting', 'Sound', 'sound', settings.audio)}
+   ${toggle('menu-effects-setting','Menu effects','festival',settings.menuEffects,'Title menu sounds only · Music and town sounds stay the same')}
    ${mix}
    ${soundtrackChoice()}
    <label class="opt">${ico('camera', 30)}<span>Detail</span><select id="graphics-setting" aria-label="Landscape detail"><option value="auto" ${q === 'auto' ? 'selected' : ''}>Adaptive</option><option value="ultra" ${q === 'ultra' ? 'selected' : ''}>Full (any GPU)</option><option value="low" ${q === 'low' ? 'selected' : ''}>Light</option><option value="canvas" ${q === 'canvas' ? 'selected' : ''}>Illustrated 2D</option></select></label>
@@ -1923,7 +1939,7 @@ bindConstructionForms(issue);
 document.addEventListener('input', ev => {
   const el = ev.target;
   if (el.dataset.audioMix) {
-    sound.setMix({ [el.dataset.audioMix]: Number(el.value) });
+    sound.setMix({ [el.dataset.audioMix]: Number(el.value) }); titleState();
     const output = el.parentElement.querySelector('output');
     if (output) output.textContent = Math.round(Number(el.value) * 100);
   }
@@ -1946,10 +1962,11 @@ document.addEventListener('change', ev => {
   else if (el.id === 'day-seconds') { settings.daySeconds=Number(el.value); persistSettings(); updateHUD(); }
   else if (el.id === 'feast-cards') { settings.feastCards=el.checked; persistSettings(); if(!el.checked) $('#feast-card')?.remove(); }
   else if (el.dataset.standingKind) { settings.standing = { ...settings.standing, [el.dataset.standingKind]: el.value || undefined }; persistSettings(); updateHUD(true); if (panel) renderPanel(); }
-  else if (el.id === 'audio-setting') { settings.audio = el.checked; persistSettings(); sound.setEnabled(el.checked).then(() => sound.score?.pending).then(() => { titleState(); const menu = $('#score-choice'); if (menu) { menu.disabled = !sound.enabled; menu.value = sound.score?.key ?? ''; } }).catch(() => notify('Audio is unavailable in this browser.', true)); }
+  else if (el.id === 'menu-effects-setting') { setMenuEffects(el.checked); persistSettings(); }
+  else if (el.id === 'audio-setting') { settings.audio = el.checked; persistSettings(); sound.setEnabled(el.checked).then(titleState).catch(() => notify('Audio is unavailable in this browser.', true)); }
   else if (el.id === 'score-choice') sound.score?.choose(el.value);
   else if (el.id === 'graphics-setting') { settings.graphicsQuality = el.value; persistSettings(); notify('Detail applies the next time the game opens.', false, 'camera'); }
-  else if (el.dataset.audioMix) { sound.setMix({ [el.dataset.audioMix]: Number(el.value) }); settings.audioMix = { ...sound.mix }; persistSettings(); }
+  else if (el.dataset.audioMix) { sound.setMix({ [el.dataset.audioMix]: Number(el.value) }); titleState(); settings.audioMix = { ...sound.mix }; persistSettings(); }
   else if (el.id === 'motion-setting') {
     settings.reducedMotion = el.checked;
     renderer.setReducedMotion(el.checked); atlas.setReducedMotion(el.checked); rural.setReducedMotion(el.checked);

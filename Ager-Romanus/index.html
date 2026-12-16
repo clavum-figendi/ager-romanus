@@ -135,7 +135,13 @@ addEventListener('error',function(){var b=document.getElementById('boot');if(!b|
 
  <section id="welcome" class="welcome" aria-label="Welcome to Ager Romanus">
   <div class="welcome-inner">
-   <h1 class="title"><span>Ager</span><span>Romanus</span></h1>
+   <div class="welcome-heading">
+    <h1 class="title"><span>Ager</span><span>Romanus</span></h1>
+    <div class="title-audio" role="group" aria-label="Title audio">
+     <button id="title-score" type="button" aria-label="Play title music" data-tip="Play title music" data-ico-btn="music" data-size="24"></button>
+     <button id="title-effects" type="button" aria-label="Menu effects" aria-pressed="true" data-tip="Title menu sounds only · Music and town sounds stay the same">Menu effects <span aria-hidden="true">On</span></button>
+    </div>
+   </div>
    <p class="tagline" id="tagline">Govern a Roman town. Feed it, build it, keep it.</p>
    <div id="lesson-ladder"></div>
    <div class="campaign-pick"><div id="title-map" class="title-map-wrap"></div><div id="place-card" class="place-card" aria-live="polite"></div></div>
@@ -145,7 +151,6 @@ addEventListener('error',function(){var b=document.getElementById('boot');if(!b|
     <button id="continue" class="cta-quiet" data-action="continue" hidden><span data-ico-inline="play"></span>Continue</button>
    </div>
    <div class="welcome-minor">
-    <button id="title-score" type="button" aria-label="Play title music" data-tip="Play title music" data-ico-btn="music" data-size="32"></button>
     <button data-action="import" data-tip="Load a save" data-ico-btn="upload" data-size="32"></button>
     <button data-panel="howto" data-tip="How to play" data-ico-btn="howto" data-size="32"></button>
     <button data-panel="history" data-tip="Compendium" data-ico-btn="history" data-size="32"></button>

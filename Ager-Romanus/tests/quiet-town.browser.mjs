@@ -23,6 +23,20 @@ try {
   await page.locator('#title-score').click();
   await page.waitForFunction(()=>__AGER__.audio().status==='playing');
   console.log('PASS: title playback, mute, resume');
+  // The actual mixer can change after the welcome page's controls were painted.
+  const score=page.locator('#title-score'), mixer=page.locator('#welcome [data-panel=settings]');
+  await mixer.click();await page.locator('[data-audio-mix=music]').press('Home');
+  await page.waitForFunction(()=>__AGER__.audio().status==='paused');
+  assert.equal(await score.getAttribute('aria-pressed'),'false','silent music must not be presented as playing');
+  assert.equal(await score.getAttribute('aria-label'),'Play title music');
+  await page.locator('[data-audio-mix=music]').press('End');
+  await page.waitForFunction(()=>__AGER__.audio().status==='playing');
+  assert.equal(await score.getAttribute('aria-pressed'),'true');
+  await page.locator('[data-audio-mix=master]').press('Home');
+  assert.equal(await score.getAttribute('aria-pressed'),'false');
+  await page.keyboard.press('Escape');await score.click();
+  await page.waitForFunction(()=>__AGER__.audio().status==='playing'&&document.querySelector('#title-score').getAttribute('aria-pressed')==='true');
+  console.log('PASS: title sound follows music and master levels');
   await pickCampaign(page, 'colony'); await page.locator('[data-action="new"]').click(); await page.getByRole('button', { name: /^Enter /, exact: true }).click();
   await page.waitForFunction(() => window.__AGER__?.snapshot().day === 0);
   if (await page.locator('#modal').isVisible()) await page.keyboard.press('Escape');

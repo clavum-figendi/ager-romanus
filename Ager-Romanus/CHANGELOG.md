@@ -1,5 +1,10 @@
 # Ager Romanus · Changelog
 
+## 1.62.1 · Title audio
+
+* Add a saved **Menu effects** switch beside the music note and in Settings. It silences the title screen's interface sounds without changing music, town effects or ambience.
+* Stop town sounds and pending clips when returning to the title. Keep the music control in sync with playback, and let the mixer display and set exact percentage points. Rename the Events slider to Effects to clarify what it controls.
+
 ## 1.62.0 · The civic year
 
 * Four seed-varied fictional foundations with connected streets, productive sites and landscape-specific travel. Preserve the original survey and fix changing a charter after drawing lots.

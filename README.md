@@ -1,4 +1,4 @@
-# Ager Romanus · 1.62.0
+# Ager Romanus · 1.62.1
 
 **Govern a town of the Roman Republic. Feed it, build it, keep your office.**
 
@@ -21,7 +21,7 @@ Ager Romanus is a historical city-builder that runs in a browser. In most campai
 
 ## Play
 
-**Calendar and sound.** The first speed now takes five seconds per day. Adjust it in Settings (0.5–20 seconds). The other buttons advance 4, 10, 40 or 160 days per second. Close festival cards with × or Escape, or turn them off in Settings. The opening theme is *Salt and Laurel*; click the music control if the browser blocks playback.
+**Calendar and sound.** The first speed now takes five seconds per day. Adjust it in Settings (0.5–20 seconds). The other buttons advance 4, 10, 40 or 160 days per second. Close festival cards with × or Escape, or turn them off in Settings. The opening theme is *Salt and Laurel*; click the music control if the browser blocks playback. Switch **Menu effects** off beside the music note to silence title-screen clicks without changing music or town sounds. The switch is also in Settings and is remembered in this browser. Set **Settings → Effects** to zero to silence effects during play as well.
 
 **Campaigns.** Promises travel with your save. After making one you can also adopt its suggested platform; this is optional and affects electoral appeal. Milestones and closing accounts remain local to the browser. Closing balances are not inferred when loading an older save past the deadline.
 

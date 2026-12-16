@@ -13,9 +13,11 @@ const SCORES={
  world:{beat:.76,notes:[0,7,10,12,7,5,3,0,5,12,14,10,7,5,2,7],bass:[0,-2,-5,-7]}
 };
 export class Soundscape {
- constructor(){
+ constructor({onScoreStatus}={}){
+  this.onScoreStatus=onScoreStatus;
   this.ctx=null;this.enabled=false;this.timer=null;this.master=null;this.music=null;this.effects=null;this.ambience=null;this.generation=0;
-  this.mix={master:.7,music:.48,effects:.55,ambience:.35};this.view='city';
+  this.mix={master:.7,music:.48,effects:.55,ambience:.35};this.view='city';this.menuEffects=true;
+  this.sampleEpoch=0;this.samples=new Set();
   this.clips=new Map();this.lastCue=new Map();this.paused=true;this.weather='fair';this.district=[];this.lastStreet=null;this.nextStreet=0;this.nextThunder=0;this.rain=null;this.random=Math.random;
   this.voices=new Set();this.beds=new Set();this.place=null;this.buffers=new Map();this.beat=0;this.nextBeat=0;this.destroyed=false;this.score=null;
  }
@@ -29,12 +31,25 @@ export class Soundscape {
   this.master.gain.setTargetAtTime(this.mix.master*.65,now,.04);this.music.gain.setTargetAtTime(this.mix.music,now,.04);this.effects.gain.setTargetAtTime(this.mix.effects,now,.04);this.ambience.gain.setTargetAtTime(this.mix.ambience,now,.04);
   this.syncScore();
  }
+ // A title-screen preference is not a change to the player's four mixer levels.
+ setMenuEffects(value){
+  this.menuEffects=!!value;
+  if(this.view==='title'&&!this.menuEffects)this.stopSamples();
+ }
+ // Clear short clips (including pending decodes), never the score or its playback timer.
+ stopSamples(){
+  this.sampleEpoch++;
+  for(const source of this.samples){try{source.stop();}catch{}this.voices.delete(source);}
+  this.samples.clear();this.beds.clear();
+ }
+ get effectsEnabled(){return this.mix.effects>0&&(this.view!=='title'||this.menuEffects);}
  /** The town governed, or null on the title screen: decides which country's music is in the rotation. */
  setPlace(place){this.place=place||null;this.score?.setPlace(this.place);}
  syncScore(){return this.score?.setActive(this.enabled&&this.mix.music>0&&!globalThis.document?.hidden&&this.ctx?.state==='running'&&!this.destroyed);}
  /** The view on screen chooses the piece: title, city, hinterland or world. */
  setScene(view){
   if(!Object.hasOwn(SCORES,view)||view===this.view)return;
+  if(view==='title'||this.view==='title'){this.stopSamples();this.stopRain();}
   this.view=view;
   if(this.ctx){this.beat=0;this.nextBeat=this.ctx.currentTime+.2;this.score?.select(view);}
  }
@@ -49,13 +64,13 @@ export class Soundscape {
   reverb.buffer=impulse;const wet=c.createGain();wet.gain.value=.16;this.music.connect(reverb);reverb.connect(wet);wet.connect(this.master);
   // The same stone room for the town's sounds, drier than for the score.
   const room=c.createGain();room.gain.value=.26;this.effects.connect(room);this.ambience.connect(room);room.connect(reverb);
-  this.score=new RecordedScore(c,this.music);this.score.select(this.view);this.score.setPlace(this.place);this.visibilityHandler=()=>this.syncScore();globalThis.document?.addEventListener('visibilitychange',this.visibilityHandler);c.addEventListener('statechange',this.visibilityHandler);
+  this.score=new RecordedScore(c,this.music,{onStatus:this.onScoreStatus});this.score.select(this.view);this.score.setPlace(this.place);this.visibilityHandler=()=>this.syncScore();globalThis.document?.addEventListener('visibilitychange',this.visibilityHandler);c.addEventListener('statechange',this.visibilityHandler);
   this.applyMix();return true;
  }
  async setEnabled(value){
   if(this.destroyed)return;
   const token=++this.generation;this.enabled=Boolean(value);clearInterval(this.timer);this.timer=null;
-  if(!this.enabled){this.score?.setActive(false);this.stopRain();for(const voice of this.voices)try{voice.stop();}catch{}if(this.ctx?.state==='running')await this.ctx.suspend();return;}
+  if(!this.enabled){this.score?.setActive(false);this.stopRain();this.stopSamples();for(const voice of this.voices)try{voice.stop();}catch{}if(this.ctx?.state==='running')await this.ctx.suspend();return;}
   if(!this.ctx&&!this.initialize()){this.enabled=false;return;}
   const ctx=this.ctx;await ctx.resume();if(token!==this.generation||!this.enabled||this.destroyed){if(!this.enabled&&ctx.state==='running')await ctx.suspend();return;}
   this.nextBeat=this.ctx.currentTime+.15;this.beat=0;
@@ -94,9 +109,11 @@ export class Soundscape {
  }
  /** Plays a clip once on a bus ('effects' or 'ambience'); returns whether it was started. */
  async sample(key,{bus='effects',level=1,pan=0,near=1,tactile=false}={}){
-  if(!this.ready()||this.mix[bus]<=0||(BEDS.has(key)&&this.beds.size))return false;const generation=this.generation,buffer=await this.clip(key);
-  if(!buffer||generation!==this.generation||!this.ready()||this.mix[bus]<=0)return false;
-  if(bus==='ambience'&&(this.paused||this.view==='title'||(BEDS.has(key)&&this.beds.size)))return false;
+  const allowed=()=>this.ready()&&(!BEDS.has(key)||!this.beds.size)&&
+   (bus==='effects'?this.effectsEnabled:bus==='ambience'&&this.mix.ambience>0&&!this.paused&&this.view!=='title');
+  if(!allowed())return false;
+  const generation=this.generation,epoch=this.sampleEpoch,buffer=await this.clip(key);
+  if(!buffer||generation!==this.generation||epoch!==this.sampleEpoch||!allowed())return false;
   const c=this.ctx,source=c.createBufferSource(),g=c.createGain(),panner=c.createStereoPanner();source.buffer=buffer;level=Math.max(0,Math.min(1,level));g.gain.value=level;panner.pan.value=Math.max(-1,Math.min(1,pan));
   // Small variations in hand strikes, never pitch-shift voices or music.
   if(tactile && source.playbackRate)source.playbackRate.value=.945+.085*this.random();
@@ -109,11 +126,16 @@ export class Soundscape {
    g.gain.setValueAtTime(0,start);g.gain.linearRampToValueAtTime(gain,start+fade);g.gain.setValueAtTime(gain,end-fade);g.gain.linearRampToValueAtTime(0,end);
    source.connect(filter);filter.connect(g);
   }else source.connect(g);
-  g.connect(panner);panner.connect(this[bus]);this.voices.add(source);source.onended=()=>{source.disconnect();filter?.disconnect();g.disconnect();panner.disconnect();this.voices.delete(source);this.beds.delete(key);};source.start();return true;
+  g.connect(panner);panner.connect(this[bus]);this.voices.add(source);this.samples.add(source);
+  source.onended=()=>{
+   source.disconnect();filter?.disconnect();g.disconnect();panner.disconnect();this.voices.delete(source);
+   if(this.samples.delete(source))this.beds.delete(key);
+  };
+  source.start();return true;
  }
  /** Something happened (see CUES). A cue that has just sounded is not repeated at once. */
  cue(name){
-  const cue=CUES[name];if(!cue||!this.ready()||this.mix.effects<=0)return false;const now=this.ctx.currentTime,last=this.lastCue.get(name);
+  const cue=CUES[name];if(!cue||!this.ready()||!this.effectsEnabled)return false;const now=this.ctx.currentTime,last=this.lastCue.get(name);
   const tactile=['open','close','time','build','order','coins'].includes(name);
   if(last!==undefined&&now-last<cue[2])return false;
   if(tactile && now<(this.nextTouch??0))return false;
@@ -174,5 +196,5 @@ export class Soundscape {
    this.beat++;this.nextBeat+=score.beat;
   }
  }
- async destroy(){if(this.destroyed)return;this.destroyed=true;this.generation++;this.enabled=false;clearInterval(this.timer);this.timer=null;globalThis.document?.removeEventListener('visibilitychange',this.visibilityHandler);this.ctx?.removeEventListener('statechange',this.visibilityHandler);this.score?.dispose();this.stopRain();this.clips.clear();for(const voice of this.voices)try{voice.stop();}catch{}if(this.ctx&&this.ctx.state!=='closed')await this.ctx.close();this.voices.clear();this.buffers.clear();}
+ async destroy(){if(this.destroyed)return;this.destroyed=true;this.generation++;this.enabled=false;clearInterval(this.timer);this.timer=null;globalThis.document?.removeEventListener('visibilitychange',this.visibilityHandler);this.ctx?.removeEventListener('statechange',this.visibilityHandler);this.score?.dispose();this.stopRain();this.stopSamples();this.clips.clear();for(const voice of this.voices)try{voice.stop();}catch{}if(this.ctx&&this.ctx.state!=='closed')await this.ctx.close();this.voices.clear();this.buffers.clear();}
 }
