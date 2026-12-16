@@ -6,7 +6,7 @@ export class RecordedScore {
   this.ctx=ctx;this.bus=bus;this.Audio=Audio;this.media=null;this.source=null;this.level=null;this.active=false;this.playing=false;this.disposed=false;this.generation=0;this.timer=null;this.key=MUSIC[Math.floor(random()*MUSIC.length)];this.loadedKey=null;this.view='city';this.status='idle';
  }
  // A piece plays to its end across views; changing view no longer cuts it off.
- select(view){this.view=view;}
+ select(view){this.view=view;if(view==='title'&&!this.loadedKey)this.key='salt-road';}
  /** The town being governed (null on the title screen): its country's pieces join the rotation, other countries' leave it. The piece playing is left to finish. */
  setPlace(place){place=place||null;if(place===this.place)return;this.place=place;this.bag=[];}
  /** Plays a chosen piece now (the soundtrack menu). */

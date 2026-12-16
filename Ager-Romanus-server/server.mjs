@@ -1618,7 +1618,7 @@ function canvas(w) {
     tiles.push({ id: id2, x, y, terrain: "grass", owner: "public", road: false, building: null, fertility: 75 + roll(w, "soil", id2, 25) });
   }
   w.map = { width: SIZE, height: SIZE, tiles };
-  const at2 = (x, y) => x >= 0 && y >= 0 && x < SIZE && y < SIZE ? tiles[y * SIZE + x] : null;
+  const at3 = (x, y) => x >= 0 && y >= 0 && x < SIZE && y < SIZE ? tiles[y * SIZE + x] : null;
   const paint = (test, terrain) => {
     for (const t of tiles) if (test(t.x, t.y)) t.terrain = terrain;
   };
@@ -1633,23 +1633,23 @@ function canvas(w) {
     let [x, y] = a;
     const [ex, ey] = b, dx = Math.abs(ex - x), dy = Math.abs(ey - y), sx = x < ex ? 1 : -1, sy = y < ey ? 1 : -1;
     let error = dx - dy;
-    mark(at2(x, y));
+    mark(at3(x, y));
     while (x !== ex || y !== ey) {
       const e = 2 * error;
       if (e > -dy && x !== ex) {
         error -= dy;
         x += sx;
-        mark(at2(x, y));
+        mark(at3(x, y));
       }
       if (e < dx && y !== ey) {
         error += dx;
         y += sy;
-        mark(at2(x, y));
+        mark(at3(x, y));
       }
     }
   };
   const put2 = (x, y, type, owner = "public", terrain) => {
-    const t = at2(x, y);
+    const t = at3(x, y);
     t.owner = owner;
     t.road = false;
     t.terrain = terrain ?? (type === "farm" ? "field" : "grass");
@@ -1664,12 +1664,12 @@ function canvas(w) {
       t.estateId = i;
     }
     for (const e of tiles.filter((t) => t.estateId !== void 0)) for (let dy = -ESTATE_REACH; dy <= ESTATE_REACH; dy++) for (let dx = -ESTATE_REACH; dx <= ESTATE_REACH; dx++) {
-      const t = at2(e.x + dx, e.y + dy);
+      const t = at3(e.x + dx, e.y + dy);
       if (t && t.terrain === "field" && !t.building && !t.road) t.owner = "private";
     }
   };
   const wobble = (x, y, a, b) => Math.sin(x * a + y * b) + Math.sin(x * b * 1.7 - y * a * 1.3) * 0.5;
-  return { tiles, at: at2, mark, paint, lane, put: put2, estates, wobble };
+  return { tiles, at: at3, mark, paint, lane, put: put2, estates, wobble };
 }
 function hillTown(m, cx, cy, r, { gates, slope = 3, shape: shape5, stretch = 1 }) {
   m.paint((x, y) => {
@@ -1772,33 +1772,33 @@ function agyrium(w) {
   m.estates(() => true);
 }
 function generated(w) {
-  const m = canvas(w), { tiles, at: at2, paint, put: put2 } = m, r = (key, n, id2 = 0) => roll(w, "generated-" + key, id2, n);
+  const m = canvas(w), { tiles, at: at3, paint, put: put2 } = m, r = (key, n, id2 = 0) => roll(w, "generated-" + key, id2, n);
   const coast = r("coast", 3);
   let edge = 5 + r("shore", 4);
   for (let i = 0; i < SIZE; i++) {
     edge = Math.max(3, Math.min(10, edge + r("shore-step", 3, i) - 1));
     for (let j = 0; j < edge; j++) {
-      const t = coast === 1 ? at2(j, i) : coast === 2 ? at2(i, SIZE - 1 - j) : null;
+      const t = coast === 1 ? at3(j, i) : coast === 2 ? at3(i, SIZE - 1 - j) : null;
       if (t) t.terrain = "water";
     }
   }
   let rx = 20 + r("river", 24);
   for (let y = 0; y < SIZE; y++) {
     rx = Math.max(6, Math.min(SIZE - 8, rx + r("meander", 3, y) - 1));
-    for (const x of [rx, rx + 1]) at2(x, y).terrain = "water";
+    for (const x of [rx, rx + 1]) at3(x, y).terrain = "water";
   }
   const blob = (key, terrain, count2, radius) => {
     for (let k = 0; k < count2; k++) {
       const bx = 6 + r(key + "-x", SIZE - 12, k), by = 6 + r(key + "-y", SIZE - 12, k), rad = radius + r(key + "-r", 3, k);
-      paint((x, y) => at2(x, y).terrain !== "water" && (x - bx) ** 2 + (y - by) ** 2 <= rad * rad - r(key + "-edge", rad + 1, y * SIZE + x), terrain);
+      paint((x, y) => at3(x, y).terrain !== "water" && (x - bx) ** 2 + (y - by) ** 2 <= rad * rad - r(key + "-edge", rad + 1, y * SIZE + x), terrain);
     }
   };
   blob("hill", "hill", 2, 4);
   blob("wood", "forest", 3, 4);
-  paint((x, y) => at2(x, y).terrain === "grass" && (x < 2 || y < 2 || x > SIZE - 3 || y > SIZE - 3), "forest");
+  paint((x, y) => at3(x, y).terrain === "grass" && (x < 2 || y < 2 || x > SIZE - 3 || y > SIZE - 3), "forest");
   const clear = (cx2, cy2) => {
     for (let y = cy2 - 8; y <= cy2 + 8; y++) for (let x = cx2 - 9; x <= cx2 + 9; x++) {
-      const t = at2(x, y);
+      const t = at3(x, y);
       if (!t || t.terrain === "water" || t.terrain === "hill") return false;
     }
     return true;
@@ -1816,9 +1816,9 @@ function generated(w) {
   const [cx, cy] = site;
   paint((x, y) => Math.abs(x - cx) <= 9 && Math.abs(y - cy) <= 8, "grass");
   core(m, grid(m, cx, cy, [], [3 + r("cols", 2), 2 + r("rows", 2), 3 + r("sx", 2), 3 + r("sy", 2)]), { forum: [-1, 0], temple: [1, -4], granary: [1, 0], market: [-1, 4], well: [3, 2] });
-  for (const [ex, ey] of [[cx, 2], [cx, SIZE - 3], [2, cy], [SIZE - 3, cy]]) if (at2(ex, ey).terrain !== "water") m.lane([cx, cy], [ex, ey]);
+  for (const [ex, ey] of [[cx, 2], [cx, SIZE - 3], [2, cy], [SIZE - 3, cy]]) if (at3(ex, ey).terrain !== "water") m.lane([cx, cy], [ex, ey]);
   paint((x, y) => {
-    const t = at2(x, y), d = Math.abs(x - cx) + Math.abs(y - cy);
+    const t = at3(x, y), d = Math.abs(x - cx) + Math.abs(y - cy);
     return t.terrain === "grass" && !t.road && !t.building && d >= 12 && d <= 30 && r("field", 100, y * SIZE + x) < 72;
   }, "field");
   for (let i = 0; i < 6; i++) {
@@ -1973,13 +1973,13 @@ function edgeAvailable(edge, { day, quantity, waterLevel = 100, minSecurity = 0,
 }
 function connectedRoads(map, starts = null) {
   if (!map || !integer(map.width, 1, 128) || !integer(map.height, 1, 128) || !Array.isArray(map.tiles) || map.tiles.length !== map.width * map.height) throw new Error("Invalid urban map");
-  const W = map.width, H = map.height, tiles = map.tiles;
+  const W2 = map.width, H = map.height, tiles = map.tiles;
   const neighbors = (id2) => {
-    const x = id2 % W, y = (id2 - x) / W, out = [];
+    const x = id2 % W2, y = (id2 - x) / W2, out = [];
     if (x > 0) out.push(id2 - 1);
-    if (x < W - 1) out.push(id2 + 1);
-    if (y > 0) out.push(id2 - W);
-    if (y < H - 1) out.push(id2 + W);
+    if (x < W2 - 1) out.push(id2 + 1);
+    if (y > 0) out.push(id2 - W2);
+    if (y < H - 1) out.push(id2 + W2);
     return out;
   };
   const origins = starts || tiles.filter((t) => t.building?.type === "forum" || t.building?.role === "forum").flatMap((t) => [t.id, ...neighbors(t.id)]);
@@ -1990,11 +1990,11 @@ function connectedRoads(map, starts = null) {
     if (seen[id2]) continue;
     seen[id2] = 1;
     reached.add(id2);
-    const x = id2 % W, y = (id2 - x) / W;
+    const x = id2 % W2, y = (id2 - x) / W2;
     if (x > 0 && !seen[id2 - 1] && tiles[id2 - 1].road) queue.push(id2 - 1);
-    if (x < W - 1 && !seen[id2 + 1] && tiles[id2 + 1].road) queue.push(id2 + 1);
-    if (y > 0 && !seen[id2 - W] && tiles[id2 - W].road) queue.push(id2 - W);
-    if (y < H - 1 && !seen[id2 + W] && tiles[id2 + W].road) queue.push(id2 + W);
+    if (x < W2 - 1 && !seen[id2 + 1] && tiles[id2 + 1].road) queue.push(id2 + 1);
+    if (y > 0 && !seen[id2 - W2] && tiles[id2 - W2].road) queue.push(id2 - W2);
+    if (y < H - 1 && !seen[id2 + W2] && tiles[id2 + W2].road) queue.push(id2 + W2);
   }
   return reached;
 }
@@ -2002,8 +2002,8 @@ function hasRoadAccess(map, tileId, reached = connectedRoads(map)) {
   const t = map.tiles[tileId];
   if (!t) return false;
   if (reached.has(tileId)) return true;
-  const W = map.width;
-  return t.x > 0 && reached.has(tileId - 1) || t.x < W - 1 && reached.has(tileId + 1) || t.y > 0 && reached.has(tileId - W) || t.y < map.height - 1 && reached.has(tileId + W);
+  const W2 = map.width;
+  return t.x > 0 && reached.has(tileId - 1) || t.x < W2 - 1 && reached.has(tileId + 1) || t.y > 0 && reached.has(tileId - W2) || t.y < map.height - 1 && reached.has(tileId + W2);
 }
 function bucket(graph) {
   validateGraph(graph);
@@ -3223,14 +3223,14 @@ function makeOstiaMap(w) {
     tiles.push({ id: id2, x, y, terrain, owner, road: false, building: null, fertility: 75 + roll(w, "soil", id2, 25) });
   }
   w.map = { width: size, height: size, tiles };
-  const at2 = (x, y) => tiles[y * size + x];
+  const at3 = (x, y) => tiles[y * size + x];
   const local = (u, v) => [32 + Math.round((883 * u + 469 * v) / 1e3), 32 + Math.round((-469 * u + 883 * v) / 1e3)];
   const lane = (a, b) => {
     let [x, y] = a;
     const [ex, ey] = b, dx = Math.abs(ex - x), dy = Math.abs(ey - y), sx = x < ex ? 1 : -1, sy = y < ey ? 1 : -1;
     let error = dx - dy;
     const mark = () => {
-      const t = at2(x, y);
+      const t = at3(x, y);
       if (t.terrain !== "water") {
         t.road = true;
         t.owner = "public";
@@ -3259,7 +3259,7 @@ function makeOstiaMap(w) {
   lane([34, 36], [43, 61]);
   lane([38, 46], [55, 47]);
   const put2 = (x, y, type, owner = "public") => {
-    const t = at2(x, y);
+    const t = at3(x, y);
     t.owner = owner;
     t.terrain = type === "farm" ? "field" : "grass";
     t.building = { type, progress: 100, level: 1, condition: 100 };
@@ -3273,13 +3273,13 @@ function makeOstiaMap(w) {
   for (const p of houses) put2(...local(...p), "housing", "private");
   for (let i = 0; i < 6; i++) put2(40 + i % 3 * 3, 42 + Math.floor(i / 3) * 4, "farm", "private");
   for (let i = 0; i < 20; i++) {
-    const t = at2(38 + i % 10, 39 + Math.floor(i / 10));
+    const t = at3(38 + i % 10, 39 + Math.floor(i / 10));
     t.terrain = "field";
     t.owner = "private";
     t.estateId = i;
   }
   for (const [x, y] of [[40, 27], [41, 27], [42, 27], [43, 27], [44, 27], [45, 26], [46, 26], [47, 26], [48, 26], [42, 29], [44, 29], [46, 28]]) {
-    const t = at2(x, y);
+    const t = at3(x, y);
     if (t.owner === "public" && t.terrain === "grass" && !t.road && !t.building && t.estateId === void 0) t.owner = "private";
   }
 }
@@ -4324,7 +4324,7 @@ var CHRONICLE_REVISION = "local-v1";
 var OSTIA = ["colony", "harbor", "wartime-218"];
 var LOYAL_EIGHTEEN = ["cosa-218", "fregellae-209", "paestum-273", "brundisium-244", "placentia-218"];
 var TOWNS2 = ["cosa-218", "fregellae-209", "alba-fucens-303", "paestum-273", "placentia-218", "brundisium-244", "aquileia-181", "tarraco-218", "puteoli-194", "carteia-171", "narbo-118", "corinth-44", "carthage-122", "palma-123", "sinope-45", "lugdunum-43"];
-var era = (id2, yearBCE2, at2, kind2, title2, text4, extra = {}) => ({ id: id2, places: TOWNS2, yearBCE: yearBCE2, at: at2, kind: kind2, title: title2, text: text4, ...extra });
+var era = (id2, yearBCE2, at3, kind2, title2, text4, extra = {}) => ({ id: id2, places: TOWNS2, yearBCE: yearBCE2, at: at3, kind: kind2, title: title2, text: text4, ...extra });
 var ERA = [
   era("lex-ogulnia", 300, 90, "politics", "Plebeians enter the priesthoods", "The Ogulnian law adds plebeian seats to the colleges of pontifices and augurs (Livy 10.6\u20139)."),
   era("samnite-war-3", 298, 60, "war", "War with the Samnites", "The Lucanians ask for protection and Rome goes to war with the Samnites for the third time (Livy 10.11\u201312).", { war: "Third Samnite War", petition: "requisition" }),
@@ -4639,7 +4639,7 @@ function applyEffects(w, ctx, effects = {}) {
     for (const [i, d] of effects.support.entries()) if (w.factions[i]) w.factions[i].support = clamp(w.factions[i].support + d, 0, 100);
   }
   if (effects.closeRoutes) {
-    const defs = getBuildings(w), works = worksCount(w, (k) => defs[k]?.role), days = works.tower ? closureDays(effects.closeRoutes, works) : effects.closeRoutes;
+    const defs = getBuildings(w), works2 = worksCount(w, (k) => defs[k]?.role), days = works2.tower ? closureDays(effects.closeRoutes, works2) : effects.closeRoutes;
     for (const r of w.routes) if (r.type === "road" && roll(w, "living-route", w.day * 8 + r.id, 3) === 0) r.closedUntil = Math.max(r.closedUntil, w.day + days);
   }
   if (effects.roads) {
@@ -5168,8 +5168,8 @@ var RAW = `303 Ser. Cornelius Lentulus|L. Genucius Aventinensis
 27 Imp. Caesar Augustus VII|M. Vipsanius Agrippa III`;
 var spelled = (name) => name.replace(/^([A-Z][a-z']*)\. /, (_, p) => `${PRAENOMINA[p]} `);
 var FASTI = Object.freeze(Object.fromEntries(RAW.split("\n").map((line) => {
-  const at2 = line.indexOf(" ");
-  return [line.slice(0, at2), Object.freeze(line.slice(at2 + 1).split("|").map(spelled))];
+  const at3 = line.indexOf(" ");
+  return [line.slice(0, at3), Object.freeze(line.slice(at3 + 1).split("|").map(spelled))];
 })));
 var SUFFECTS = Object.freeze({
   215: "M. Claudius Marcellus for the fallen L. Postumius Albinus; he abdicated on a flaw in the auspices, and Q. Fabius Maximus took his place (Livy 23.31)",
@@ -6559,6 +6559,7 @@ function houseDay(w, ctx) {
   if (w.day % 30 === 15) rivalMoves(w, ctx);
 }
 var RIVAL_MOVES = { people: ["gives a grain dole to his clients", "The commons he feeds will remember it at the vote, and two families become his clients."], landowners: ["buys out a smallholder", `His house gains ${LAND_LOT} iugera, and the landed take note at the vote.`], priests: ["pays for a sacrifice and a banquet for the priests", "The priesthood will remember it at the vote."] };
+var rivalFocus = (a) => Object.keys(a.appeal).sort((x, y) => a.appeal[y] - a.appeal[x] || (x < y ? -1 : 1))[0];
 function rivalMoves(w, ctx) {
   const s = w.society, office = s.offices.find((o) => o.id === s.primaryOffice), you = s.actors.find((a) => a.id === s.player);
   if (w.day % 360 === 15) for (const a of s.actors) for (const f of Object.keys(a.patronage)) a.patronage[f] = Math.max(0, a.patronage[f] - 2);
@@ -6569,7 +6570,7 @@ function rivalMoves(w, ctx) {
       ctx.report?.("politics", `${a.name} brings a charge against you`, "He accuses the magistrate of favouring his friends with the town\u2019s contracts. Nothing is proved, but the charge is repeated in the forum: your house\u2019s standing \u22122.", "info");
       return;
     }
-    const lean = Object.keys(a.appeal).sort((x, y) => a.appeal[y] - a.appeal[x] || (x < y ? -1 : 1))[0];
+    const lean = rivalFocus(a);
     a.patronage[lean] = Math.min(100, a.patronage[lean] + 4);
     rivalGains(w, a.id, lean);
     ctx.report?.("politics", `${a.name} ${RIVAL_MOVES[lean][0]}`, RIVAL_MOVES[lean][1], "info");
@@ -6932,7 +6933,7 @@ function postpone(w, office, d, ctx) {
   report(ctx, "religion", "The auspices forbid the vote", `At dawn the augur announced that ${sign}. The comitia for ${office.name} are put off to another day.`, "significant");
 }
 var termOf = (w, office, day) => office.termDays === 360 && w.settlement?.realm ? civilYearDays(day, w.startYearBCE) : office.termDays;
-function election(w, office, ctx) {
+function rankCandidates(w, office, poll) {
   const s = w.society, h = office.id === s.primaryOffice ? w.settlement?.realm?.house : null, runner = h ? houseRunner(w) : null;
   const candidates = s.actors.filter((a) => a.eligible && officeEligible(w, a) && (office.id === "priest" ? a.kind === "priest" || a.kind === "sanctuary" : a.kind === "candidate" || a.kind === "elite") && (a.cohort === 3 || a.legitimacy >= 40) && (!h || (a.id === s.player ? !!runner : !houseAllied(w, a.id))));
   const ballots = candidates.map((a) => {
@@ -6950,9 +6951,15 @@ function election(w, office, ctx) {
       votes += factions[f.id];
     }
     const own = h && a.id === s.player;
-    votes += (w.settlement && a.id === office.holder && !(own && runner.id === h.last) ? INCUMBENCY : 0) + (own ? standing(h, runner) : 0) + (h ? houseVotes(w, a.id) : 0) + keyedRandom(w.seed, "election", office.id, office.nextElection, a.id) % 31;
+    votes += (w.settlement && a.id === office.holder && !(own && runner.id === h.last) ? INCUMBENCY : 0) + (own ? standing(h, runner) : 0) + (h ? houseVotes(w, a.id) : 0);
+    if (poll) votes += keyedRandom(w.seed, "election", office.id, office.nextElection, a.id) % 31;
     return { actor: a.id, votes, factions };
   }).sort((a, b) => b.votes - a.votes || a.actor.localeCompare(b.actor));
+  return ballots;
+}
+function election(w, office, ctx) {
+  const s = w.society, h = office.id === s.primaryOffice ? w.settlement?.realm?.house : null, runner = h ? houseRunner(w) : null;
+  const ballots = rankCandidates(w, office, true);
   if (ballots.length) {
     const old = office.holder, served = sitsIn(w, office, s.player);
     office.holder = ballots[0].actor;
@@ -7203,24 +7210,24 @@ var open = (t) => t.terrain !== "water" && t.terrain !== "field" && t.ground !==
 var kind = (t) => built(t) && CORE.has(t.building.type) ? 1 : built(t) && DOCKS.has(t.building.type) ? 2 : open(t) ? 3 : 0;
 var masks = /* @__PURE__ */ new WeakMap();
 function townMask(map) {
-  const { width: W, height: H, tiles } = map, kinds = new Uint8Array(W * H);
+  const { width: W2, height: H, tiles } = map, kinds = new Uint8Array(W2 * H);
   let sig = 0;
-  for (let i = 0; i < W * H; i++) {
+  for (let i = 0; i < W2 * H; i++) {
     kinds[i] = kind(tiles[i]);
     sig = Math.imul(sig ^ kinds[i], 16777619) + i | 0;
   }
   const cached = masks.get(map);
   if (cached?.sig === sig) return cached.mask;
-  const mask = new Uint8Array(W * H), near3 = (i, steps, f) => {
-    const x = i % W, y = (i - x) / W;
+  const mask = new Uint8Array(W2 * H), near3 = (i, steps, f) => {
+    const x = i % W2, y = (i - x) / W2;
     for (const [dx, dy] of steps) {
       const u = x + dx, v = y + dy;
-      if (u >= 0 && v >= 0 && u < W && v < H) f(v * W + u);
+      if (u >= 0 && v >= 0 && u < W2 && v < H) f(v * W2 + u);
     }
   };
   const forum = tiles.findIndex((t) => built(t) && t.building.type === "forum");
   if (forum >= 0 && kinds.filter((k) => k === 1).length >= 3) {
-    const grown = new Uint8Array(W * H);
+    const grown = new Uint8Array(W2 * H);
     kinds.forEach((k, i) => {
       if (k === 1) {
         grown[i] = 1;
@@ -7256,9 +7263,9 @@ function townMask(map) {
       if (k !== 2 || mask[i]) return;
       const from = /* @__PURE__ */ new Map([[i, -1]]), queue = [[i, 0]];
       for (let q = 0; q < queue.length; q++) {
-        const [at2, d] = queue[q];
-        if (mask[at2]) {
-          for (let p = from.get(at2); p >= 0; p = from.get(p)) {
+        const [at3, d] = queue[q];
+        if (mask[at3]) {
+          for (let p = from.get(at3); p >= 0; p = from.get(p)) {
             mask[p] = 1;
             near3(p, STEPS4, (j) => {
               if (kinds[j] >= 2) mask[j] = 1;
@@ -7266,18 +7273,18 @@ function townMask(map) {
           }
           break;
         }
-        if (d < 6) near3(at2, STEPS4, (j) => {
+        if (d < 6) near3(at3, STEPS4, (j) => {
           if (!from.has(j) && (mask[j] || kinds[j] >= 2)) {
-            from.set(j, at2);
+            from.set(j, at3);
             queue.push([j, d + 1]);
           }
         });
       }
     });
-    const outside = new Uint8Array(W * H), edge = [];
-    for (let i = 0; i < W * H; i++) {
-      const x = i % W, y = (i - x) / W;
-      if (!mask[i] && (x === 0 || y === 0 || x === W - 1 || y === H - 1)) {
+    const outside = new Uint8Array(W2 * H), edge = [];
+    for (let i = 0; i < W2 * H; i++) {
+      const x = i % W2, y = (i - x) / W2;
+      if (!mask[i] && (x === 0 || y === 0 || x === W2 - 1 || y === H - 1)) {
         outside[i] = 1;
         edge.push(i);
       }
@@ -7288,7 +7295,7 @@ function townMask(map) {
         edge.push(j);
       }
     });
-    for (let i = 0; i < W * H; i++) if (!outside[i]) mask[i] = 1;
+    for (let i = 0; i < W2 * H; i++) if (!outside[i]) mask[i] = 1;
   }
   masks.set(map, { sig, mask });
   return mask;
@@ -7883,14 +7890,14 @@ var worksAt = (level) => ({ ...BUILDINGS, ...level >= 2 ? BUILDINGS_V2 : {}, ...
 function settlementContent(base2, rulesetLevel = 1) {
   const level = tierOf(rulesetLevel), cache5 = caches[level];
   if (cache5.has(base2)) return cache5.get(base2);
-  const db = structuredClone(base2), works = worksAt(level);
+  const db = structuredClone(base2), works2 = worksAt(level);
   for (const [k, [name, unit]] of Object.entries({ ...COMMODITIES, ...level >= 6 ? REALM_COMMODITIES : {} })) db.commodities[k] ??= { name, unit, initial: 0 };
   for (const [k, d] of Object.entries(CROPS)) db.crops[k] ??= structuredClone(d);
-  for (const [k, d] of Object.entries(works)) if (!Object.hasOwn(db.buildings, k)) db.buildings[k] = { ...structuredClone(d), ...level >= 2 && LARGE_WORKS.includes(k) ? { footprint: 2 } : {} };
+  for (const [k, d] of Object.entries(works2)) if (!Object.hasOwn(db.buildings, k)) db.buildings[k] = { ...structuredClone(d), ...level >= 2 && LARGE_WORKS.includes(k) ? { footprint: 2 } : {} };
   if (level >= 2) db.scenarios[GENERATED_SCENARIO.id] ??= structuredClone(GENERATED_SCENARIO);
   for (const c3 of Object.values(db.scenarioContracts ?? {})) if (!c3.coverage.some((r) => r.id === "settlement-works")) c3.coverage.push({
     id: "settlement-works",
-    targets: [...Object.keys(works).map((id2) => ({ table: "buildings", id: id2, origin: "settlement" })), ...Object.keys(CROPS).filter((id2) => !Object.hasOwn(base2.crops, id2)).map((id2) => ({ table: "crops", id: id2, origin: "settlement" }))],
+    targets: [...Object.keys(works2).map((id2) => ({ table: "buildings", id: id2, origin: "settlement" })), ...Object.keys(CROPS).filter((id2) => !Object.hasOwn(base2.crops, id2)).map((id2) => ({ table: "crops", id: id2, origin: "settlement" }))],
     history: [],
     classification: "abstraction",
     bias: "Kilns, presses, workshops, baths, taverns and theatres are generic Roman forms of the period.",
@@ -7956,11 +7963,11 @@ function initializeSettlement(w) {
 }
 function byAccess(w, ids) {
   const open3 = new Set(logisticsGraph(w).edges.filter((e) => e.open && /^estate\d+:haul$/.test(e.id)).map((e) => Number(e.id.slice(6, -5))));
-  const roads2 = w.map.tiles.filter((t) => t.road), tile = /* @__PURE__ */ new Map();
+  const roads3 = w.map.tiles.filter((t) => t.road), tile = /* @__PURE__ */ new Map();
   for (const t of w.map.tiles) if (t.estateId !== void 0 && !tile.has(t.estateId)) tile.set(t.estateId, t);
   const gap = (id2) => {
     const t = tile.get(id2);
-    return roads2.reduce((m, r) => Math.min(m, Math.abs(r.x - t.x) + Math.abs(r.y - t.y)), 1e9);
+    return roads3.reduce((m, r) => Math.min(m, Math.abs(r.x - t.x) + Math.abs(r.y - t.y)), 1e9);
   };
   return ids.map((id2) => [id2, open3.has(id2) ? 0 : 1, gap(id2)]).sort((a, b) => a[1] - b[1] || a[2] - b[2] || a[0] - b[0]).map(([id2]) => id2);
 }
@@ -7976,7 +7983,7 @@ function cartTrack(w, estate) {
   for (let i = 0; i < queue.length; i++) {
     const id2 = queue[i];
     if (hasRoadAccess(map, id2, reached)) {
-      for (let at2 = id2; at2 !== -1; at2 = prev.get(at2)) map.tiles[at2].road = true;
+      for (let at3 = id2; at3 !== -1; at3 = prev.get(at3)) map.tiles[at3].road = true;
       return;
     }
     for (const n of step2(map.tiles[id2])) if (open3(n) && !prev.has(n.id)) {
@@ -8414,27 +8421,27 @@ var hash = (text4) => {
   return h;
 };
 function sonOf(name, salt) {
-  const cut = name.indexOf(" "), at2 = PRAENOMINA4.indexOf(name.slice(0, cut));
-  return at2 < 0 ? null : `${PRAENOMINA4[(at2 + 1 + hash(name + salt) % (PRAENOMINA4.length - 1)) % PRAENOMINA4.length]}${name.slice(cut)}`;
+  const cut = name.indexOf(" "), at3 = PRAENOMINA4.indexOf(name.slice(0, cut));
+  return at3 < 0 ? null : `${PRAENOMINA4[(at3 + 1 + hash(name + salt) % (PRAENOMINA4.length - 1)) % PRAENOMINA4.length]}${name.slice(cut)}`;
 }
 function patronLine(id2, founder) {
   const line = [[FOUNDED[id2] ?? Number(id2.slice(id2.lastIndexOf("-") + 1)), founder, ""]], known = [...HEIRS[id2] ?? []];
   if (!Number.isFinite(line[0][0])) return line;
   for (let [year2, name] = line[0], n = 0; year2 > -60; n++) {
-    const natural = year2 - 21 - hash(id2 + n) % 10, [at2, heir, how] = known[0] && known[0][0] > natural - 12 ? known.shift() : [natural, null, ""];
+    const natural = year2 - 21 - hash(id2 + n) % 10, [at3, heir, how] = known[0] && known[0][0] > natural - 12 ? known.shift() : [natural, null, ""];
     const next = heir ?? sonOf(name, id2 + n);
     if (!next) break;
-    line.push([at2, next, how || `${name} has died at Rome. ${next}, of his house, takes up the patronage of the town.`]);
-    [year2, name] = [at2, next];
+    line.push([at3, next, how || `${name} has died at Rome. ${next}, of his house, takes up the patronage of the town.`]);
+    [year2, name] = [at3, next];
   }
   return line;
 }
 var PATRON_LINES = Object.freeze(Object.fromEntries(Object.entries(PATRONS2).map(([id2, founder]) => [id2, patronLine(id2, founder)])));
 function patronIndex(w, day = w.day) {
   const line = PATRON_LINES[w.options.scenario], year2 = w.startYearBCE - Math.floor(day / YEAR5);
-  let at2 = 0;
-  if (line) while (at2 + 1 < line.length && line[at2 + 1][0] >= year2) at2++;
-  return at2;
+  let at3 = 0;
+  if (line) while (at3 + 1 < line.length && line[at3 + 1][0] >= year2) at3++;
+  return at3;
 }
 var ROLES2 = Object.freeze({
   patron: { title: "Patron in Rome", start: 55, agendas: ["loyalty", "works", "concord", "revenue"] },
@@ -8936,15 +8943,15 @@ var IMPORTS = Object.freeze(["wine", "oil", "salt", "cloth", "copper", "tin", "d
 var HIRED_HOLD = Object.freeze({ road: 120, river: 150, sea: 150 });
 var MAX_VOYAGES = 6;
 var OSTIA3 = Object.freeze({ at: [12.29, 41.75], via: ["tyrrhenian"] });
-var emporium = (name, at2, via, offers, seeks, closed, note) => ({
+var emporium = (name, at3, via, offers, seeks, closed, note) => ({
   name,
-  at: at2,
+  at: at3,
   via,
   offers,
   seeks,
   closed,
   note,
-  days: Object.freeze({ default: sailingDays(OSTIA3, { at: at2, via }), ...Object.fromEntries(Object.entries(TOWNS).filter(([, t]) => t.harbour).map(([id2, t]) => [id2, sailingDays(t.harbour, { at: at2, via })])) })
+  days: Object.freeze({ default: sailingDays(OSTIA3, { at: at3, via }), ...Object.fromEntries(Object.entries(TOWNS).filter(([, t]) => t.harbour).map(([id2, t]) => [id2, sailingDays(t.harbour, { at: at3, via })])) })
 });
 var EMPORIA = Object.freeze([
   emporium("Massalia", [5.37, 43.3], ["lion"], ["tin", "wine"], ["oil", "arms", "finecloth"], [[49, 49]], "Rome\u2019s old Greek ally near the mouth of the Rh\xF4ne. Tin from the Atlantic comes down the river to its quays. Caesar\u2019s legates besieged it in 49 BCE."),
@@ -10161,11 +10168,11 @@ function produceCommodity(w, k, q) {
   if (k === "meat" || k === "wool") w.logistics.productLedger[k + "Produced"] = w.logistics.ledger[k].produced;
 }
 function adj(w, t) {
-  const { width: W, height: H, tiles: T } = w.map, out = [];
-  if (t.y > 0) out.push(T[t.id - W]);
+  const { width: W2, height: H, tiles: T } = w.map, out = [];
+  if (t.y > 0) out.push(T[t.id - W2]);
   if (t.x > 0) out.push(T[t.id - 1]);
-  if (t.x < W - 1) out.push(T[t.id + 1]);
-  if (t.y < H - 1) out.push(T[t.id + W]);
+  if (t.x < W2 - 1) out.push(T[t.id + 1]);
+  if (t.y < H - 1) out.push(T[t.id + W2]);
   return out;
 }
 function access(w) {
@@ -10253,10 +10260,10 @@ function buildGraph(w) {
   const ostia = w.geography?.atlasId === "ostia-castrum";
   const forum = w.geography ? builtTiles(w).find((t) => functioning(t) && role(w, t) === "forum") : null, cx = forum?.x ?? 12, cy = forum?.y ?? 13;
   const l = w.logistics, reached = access(w), nodes = [{ id: "city" }, { id: "external" }, ...w.neighbors.map((n) => ({ id: "n" + n.id })), ...w.neighbors.map((n) => ({ id: "port" + n.id })), ...l.stores.map((s) => ({ id: s.node })), ...w.estates.map((e) => ({ id: "estate" + e.id }))], edges = [];
-  const risk = l.strategic, works = worksCount(w, (k) => getBuildings(w)[k]?.role), landing2 = hasWaterAccess(works), guard = securityBonusBp(works);
+  const risk = l.strategic, works2 = worksCount(w, (k) => getBuildings(w)[k]?.role), landing2 = hasWaterAccess(works2), guard = securityBonusBp(works2);
   for (const r of w.routes) {
-    const water = r.type === "river" ? w.weather === "dry" ? 45 : w.weather === "storm" ? stormFactor(works) : 100 : 100;
-    const cap = Math.max(1, Math.floor(r.capacity * water * r.condition * (r.type === "road" ? 1e4 : harborCapacityBp(works)) / 1e8)), open3 = r.open && r.closedUntil <= w.day && r.condition >= 20 && (r.type === "road" || landing2);
+    const water = r.type === "river" ? w.weather === "dry" ? 45 : w.weather === "storm" ? stormFactor(works2) : 100 : 100;
+    const cap = Math.max(1, Math.floor(r.capacity * water * r.condition * (r.type === "road" ? 1e4 : harborCapacityBp(works2)) / 1e8)), open3 = r.open && r.closedUntil <= w.day && r.condition >= 20 && (r.type === "road" || landing2);
     const security = clamp(1e4 + (r.type === "road" ? risk.roadSecurityDelta : r.type === "sea" ? risk.seaSecurityDelta : 0) + (r.type === "river" ? 0 : guard), 0, 1e4);
     const days = r.travelDays, first = Math.max(1, Math.floor(days / 2)), second = Math.max(1, days - first), cost = r.type === "road" ? 18 : r.type === "river" ? 8 : 6;
     const a = "n" + r.from, b = ostia && r.id >= 4 && r.id <= 6 ? "n3" : "port" + r.from;
@@ -10700,9 +10707,9 @@ function consumeMeat(w) {
   function meal(g, q2) {
     if (!q2) return;
     consumeCommodity(w, "meat", q2);
-    const food = Math.min(10, Math.floor(q2 * 100 / Math.max(1, g.count))), health = Math.min(3, q2);
+    const food = Math.min(10, Math.floor(q2 * 100 / Math.max(1, g.count))), health2 = Math.min(3, q2);
     g.food = clamp(g.food + food, 0, 100);
-    g.health = clamp(g.health + health, 0, 100);
+    g.health = clamp(g.health + health2, 0, 100);
   }
   for (const s of l.productStores) {
     const g = w.society.groups.find((g2) => g2.id === title(w, s.estate)), q2 = g.count ? Math.min(6, s.goods.meat) : 0;
@@ -10956,6 +10963,355 @@ function validateLogistics(w) {
 // src/network.js
 import { randomBytes, createHash, timingSafeEqual } from "node:crypto";
 
+// src/latin-names.js
+var LATIN_NAMES = Object.freeze({
+  // Works. Terms after Vitruvius, Varro, Cato and Pliny; macellum, fornix and lacus as Republican Rome used them.
+  "Gravel road": "Via glarea strata",
+  "Public well": "Puteus publicus",
+  "Public granary": "Horreum publicum",
+  "Market colonnade": "Tabernae",
+  "Civic sanctuary": "Aedes sacra",
+  Sanctuary: "Aedes",
+  "Stone quarry": "Lapicidinae",
+  "Woodcutters\u2019 lodge": "Casa lignatorum",
+  "Iron working": "Ferrariae",
+  "Smith\u2019s workshop": "Fabrica ferraria",
+  "Managed pasture": "Pascua",
+  "River landing": "Portus fluvialis",
+  "Care house": "Valetudinarium",
+  "Night watch": "Vigiliae",
+  "Private courtyard house": "Domus",
+  Farmstead: "Villa rustica",
+  "Stone quay": "Crepido",
+  Shipyard: "Navalia",
+  "Fish-salting works": "Cetariae",
+  Watchtower: "Specula",
+  "Drill ground": "Campus",
+  "Clay pit": "Cretifodina",
+  "Potter\u2019s kiln": "Figlinae",
+  "Wine press": "Torcular",
+  "Olive press": "Trapetum",
+  "Weavers and fullers": "Fullonica",
+  "Salt pans": "Salinae",
+  Cistern: "Cisterna",
+  "Mill-bakery": "Pistrinum",
+  Tavern: "Caupona",
+  "Public baths": "Balneae",
+  Theatre: "Theatrum",
+  Warehouse: "Horrea",
+  "Honorific statue": "Statua",
+  "Burial ground": "Sepulcretum",
+  "Crossroads shrine": "Compitum",
+  "Provisions market": "Macellum",
+  Tannery: "Officina coriaria",
+  "Armourer\u2019s workshop": "Fabrica armorum",
+  "Garum vats": "Officina gari",
+  "Bronze foundry": "Officina aeraria",
+  "Dyers\u2019 yard": "Officina infectoria",
+  Amphitheatre: "Amphitheatrum",
+  "Street fountain": "Lacus",
+  Arch: "Fornix",
+  Schoolroom: "Ludus litterarius",
+  "Inn and stable": "Stabulum",
+  Bridge: "Pons",
+  Aqueduct: "Aquae ductus",
+  "Wall and gate": "Murus et porta",
+  // Goods and crops.
+  Grain: "Frumentum",
+  Timber: "Materia",
+  Stone: "Lapis",
+  Iron: "Ferrum",
+  Ore: "Metallum",
+  Tools: "Ferramenta",
+  Wool: "Lana",
+  Meat: "Caro",
+  Clay: "Argilla",
+  "Roof tiles": "Tegulae",
+  Grapes: "Uvae",
+  Olives: "Olivae",
+  Wine: "Vinum",
+  "Olive oil": "Oleum",
+  "Woollen cloth": "Pannus",
+  Salt: "Sal",
+  Fish: "Pisces",
+  "Fish sauce": "Garum",
+  Leather: "Corium",
+  "Arms and armour": "Arma",
+  Copper: "Aes Cyprium",
+  Tin: "Plumbum album",
+  Dyestuffs: "Pigmenta",
+  Amber: "Sucinum",
+  "Bronze ware": "Vasa aenea",
+  "Dyed cloth": "Pannus tinctus",
+  "Barley (bulk grain)": "Hordeum",
+  Barley: "Hordeum",
+  Vineyard: "Vinea",
+  "Olive grove": "Olivetum",
+  Emmer: "Far",
+  "Emmer (hulled)": "Far",
+  "Emmer (clean)": "Far purgatum",
+  "Fresh fish": "Pisces recentes",
+  Beans: "Faba",
+  Hay: "Faenum",
+  Milk: "Lac",
+  Cheese: "Caseus",
+  "Salted fish": "Salsamenta",
+  Flour: "Farina",
+  Bread: "Panis",
+  Manure: "Stercus"
+});
+var NAME = new RegExp(`(?<![\\p{L}\u2019-])(?:${Object.keys(LATIN_NAMES).sort((a, b) => b.length - a.length).map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})(?![\\p{L}\u2019-])`, "gu");
+var ORIGINAL = Symbol("english");
+
+// src/view.js
+var BRITISH = { labor: "labour", laborer: "labourer", laborers: "labourers", laboring: "labouring", harbor: "harbour", harbors: "harbours", defense: "defence", defenses: "defences", neighbor: "neighbour", neighbors: "neighbours", neighboring: "neighbouring", favor: "favour", favors: "favours", favorable: "favourable", honor: "honour", honors: "honours", honoring: "honouring", honored: "honoured", favored: "favoured", favoring: "favouring", neighborhood: "neighbourhood", plow: "plough", plowing: "ploughing", traveler: "traveller", travelers: "travellers", theater: "theatre" };
+var AMERICAN = new RegExp(`\\b(${Object.keys(BRITISH).join("|")})\\b`, "gi");
+function foodSummary(world) {
+  const total = world.cohorts.reduce((n, c3) => n + c3.count, 0);
+  return total ? Math.round(world.cohorts.reduce((n, c3) => n + c3.count * c3.food, 0) / total) : 0;
+}
+
+// src/lessons.js
+var W = 28;
+var at2 = (x, y) => y * W + x;
+var parcel = (x, y, terrain = "grass", owner = "public", road = false, building = null) => ({ tile: at2(x, y), terrain, owner, road, building });
+var working2 = (w, role3) => w.map.tiles.filter((t) => t.building?.progress === 100 && (t.building.condition ?? 100) >= 25 && getBuildings(w)[t.building.type]?.role === role3).length;
+var commands = (w, type) => w.journal.filter((j) => j.command?.type === type);
+var roads2 = (w) => w.map.tiles.filter((t) => t.road).length;
+var SOUTH_LANE = [...Array.from({ length: 12 }, (_, i) => [8 + i, 17]), ...Array.from({ length: 6 }, (_, i) => [13, 18 + i])];
+var SOUTH_HOUSES = [[9, 18], [11, 18], [14, 18], [16, 18], [12, 20], [14, 20]];
+function missingLane(w) {
+  const reached = connectedRoads(w.map);
+  return SOUTH_HOUSES.map(([x, y]) => at2(x, y)).filter((id2) => !hasRoadAccess(w.map, id2, reached));
+}
+var LESSONS = deepFreeze2([
+  {
+    id: "lesson-1",
+    title: "A well and a street",
+    teaches: "Building, streets, water and upkeep",
+    briefing: [
+      "This small town has lost its well, and the lane to the southern houses has washed out.",
+      "Pick the well from the tray at the bottom and click open public land near the houses. Then draw a street from the forum to the southern houses: pick the road tool, drag along the route and confirm the plan.",
+      "Press \u25B6 to let time pass. Builders need days to finish, and every public work adds to the monthly upkeep."
+    ],
+    tools: ["road", "well"],
+    panels: [],
+    views: ["city"],
+    initial: { treasury: 1400, parcels: [...SOUTH_LANE.map(([x, y]) => parcel(x, y)), parcel(14, 14)] },
+    goals: [
+      { id: "well", text: "Build a well", hint: "Water tray \u2192 well \u2192 click public land.", done: (w) => working2(w, "well") >= 1 },
+      { id: "lane", text: "Reconnect the six southern houses to the forum", hint: "Use the road tool and drag a street from the cardo to the houses.", done: (w) => !missingLane(w).length },
+      { id: "upkeep", text: "Pay upkeep for two months", hint: "Let time run to the start of the third month with coins in the treasury.", done: (w) => w.day >= 60 && w.treasury > 0 }
+    ],
+    success: "Water and streets are the bones of a town. Every house you connect can be reached by markets, services and builders."
+  },
+  {
+    id: "lesson-2",
+    title: "The first harvest",
+    teaches: "Food, granary, distributions and prices",
+    briefing: [
+      "Households buy grain from the market with their own money; the poorest run short first. The public reserve is yours, and it is finite.",
+      "Build a granary: without one, a tenth of the reserve rots each year. Open Households to see who eats, and Accounts to distribute grain.",
+      "The harvest comes in on day 240. Speed up time and see the town through it."
+    ],
+    tools: ["road", "well", "granary"],
+    panels: ["people", "economy"],
+    views: ["city"],
+    initial: { treasury: 1800, grain: 2600, parcels: [parcel(10, 14)] },
+    goals: [
+      { id: "granary", text: "Build a granary", hint: "Food tray \u2192 granary.", done: (w) => working2(w, "granary") >= 1 },
+      { id: "release", text: "Distribute public grain to households once", hint: "Accounts \u2192 Distribute.", done: (w) => commands(w, "release").length > 0 },
+      { id: "harvest", text: "Bring in the harvest with 90% of households fed", hint: "Watch Households; distribute again if food access falls.", done: (w) => w.stats.harvestHistory.length > 0 && foodSummary(w) >= 90 }
+    ],
+    success: "A full granary is not the same as fed households. Prices, wages and distributions decide who eats."
+  },
+  {
+    id: "lesson-3",
+    title: "Stone and timber",
+    teaches: "Worksites, crews and materials",
+    briefing: [
+      "Public works need stone and timber as well as coin. Both come from finite deposits worked by crews.",
+      "Build a quarry on the hill to the north-west and a woodcutter in the western woods; lanes already reach both. Then assign a crew to the quarry from its inspector.",
+      "Materials travel to the town stores. Open Materials to follow them."
+    ],
+    tools: ["road", "quarry", "forester"],
+    panels: ["resources", "economy"],
+    views: ["city"],
+    initial: { treasury: 1600, stone: 60, timber: 200, parcels: [[5, 9], [5, 10], [5, 11], [5, 12], [3, 13], [4, 13]].map(([x, y]) => parcel(x, y, "grass", "public", true)) },
+    goals: [
+      { id: "quarry", text: "Build a quarry on the hill", hint: "Industry tray \u2192 quarry \u2192 a hill parcel by the lane at the top of the hill.", done: (w) => working2(w, "quarry") >= 1 },
+      { id: "forester", text: "Build a woodcutter in the woods", hint: "Industry tray \u2192 woodcutter \u2192 a wooded parcel by the western lane.", done: (w) => working2(w, "forester") >= 1 },
+      { id: "crew", text: "Assign a crew to a worksite", hint: "Click the quarry \u2192 Details \u2192 Crew \u2192 Assign.", done: (w) => commands(w, "logistics.extract").length > 0 },
+      { id: "stone", text: "Quarry 100 stone", hint: "Let time pass; crews cut stone each month.", done: (w) => (w.stats.resourceProduced?.stone ?? 0) >= 100 }
+    ],
+    success: "Deposits run out and crews draw on the same free hands as builders. Plan materials before you plan monuments."
+  },
+  {
+    id: "lesson-4",
+    title: "Owners and tenants",
+    teaches: "Private land, streets and housing growth",
+    briefing: [
+      "You cannot build houses. Private owners do, on their own parcels beside streets, when the town is fed and has room to grow.",
+      "Switch the lens to Ownership to see public, private and sacred land. Lay new streets past private parcels and watch owners build.",
+      "You may also buy a private parcel for the town."
+    ],
+    tools: ["road", "well", "market"],
+    panels: ["land", "people", "economy"],
+    views: ["city"],
+    overlays: ["ownership", "access"],
+    initial: { treasury: 2200, timber: 320, stone: 260 },
+    goals: [
+      { id: "streets", text: "Lay 8 new street parcels", hint: "Drag the road tool through private land.", done: (w) => roads2(w) >= START_ROADS + 8 },
+      { id: "houses", text: "See owners build 2 new houses", hint: "Houses rise beside streets on private parcels; give it a few months.", done: (w) => w.stats.privateBuildings >= 2 },
+      { id: "purchase", text: "Buy a private parcel", hint: "Click a private parcel \u2192 Buy parcel.", done: (w) => commands(w, "purchase").length > 0 }
+    ],
+    success: "The town grows through other people\u2019s decisions. Streets, food and room to build are your levers."
+  },
+  {
+    id: "lesson-5",
+    title: "The river road",
+    teaches: "Trade, routes and boats",
+    briefing: [
+      "Neighbouring communities sell grain from their own finite stocks. Carts are slow and small; river boats carry far more.",
+      "Build a river landing on the bank at the east end of the main street. Then open Region & trade and buy grain.",
+      "Boats on the river are real cargoes: click one to see what it carries and when it docks. The Region map shows your neighbours."
+    ],
+    tools: ["road", "landing", "granary"],
+    panels: ["region", "economy"],
+    views: ["city", "world"],
+    initial: { treasury: 3200, grain: 1500, parcels: [parcel(22, 13, "grass", "public", true), parcel(23, 13)] },
+    goals: [
+      { id: "landing", text: "Build a river landing", hint: "Sea & river tray \u2192 landing \u2192 the bank beside the river.", done: (w) => working2(w, "landing") >= 1 },
+      { id: "import", text: "Bring 400 grain into the town", hint: "Region & trade \u2192 buy from a neighbour.", done: (w) => w.stats.imported >= 400 },
+      { id: "region", text: "Look at the region map", hint: "The globe button at the top switches to the region.", done: (w, ui) => !!ui?.seen?.has("view:world") }
+    ],
+    success: "Every load has a route, a time and a cost. Rivers and seas let a town reach far beyond its own fields."
+  },
+  {
+    id: "lesson-6",
+    title: "The council",
+    teaches: "Petitions, factions and feasts",
+    briefing: [
+      "Common households, landowners and priests each judge you. Their petitions arrive at the council with two choices and a deadline.",
+      "Open the Council when the badge appears, weigh the costs and decide. A civic feast pleases the priesthood and neighbours, but stops work for three days.",
+      "Keep every faction\u2019s support at 50 or more."
+    ],
+    tools: ["road", "well", "market", "temple"],
+    panels: ["council", "chronicle", "people", "economy"],
+    views: ["city"],
+    initial: { treasury: 2600, grain: 4200 },
+    goals: [
+      { id: "decide", text: "Answer two petitions", hint: "Council \u2192 choose one option on each petition.", done: (w) => commands(w, "decide").length >= 2 },
+      { id: "feast", text: "Hold a civic feast", hint: "Fund the priesthood\u2019s petition, or Accounts \u2192 Feast.", done: (w) => w.lastFestival >= 0 },
+      { id: "support", text: "Reach day 180 with every faction at 50 or more", hint: "Petitions and feasts move support; so do hunger and unpaid upkeep.", done: (w) => w.day >= 180 && w.factions.every((f) => f.support >= 50) }
+    ],
+    success: "Authority rests on consent. A choice that pleases one group usually costs another."
+  },
+  {
+    id: "lesson-7",
+    title: "Fire, fever and war",
+    teaches: "Hazards, health and levies",
+    briefing: [
+      "It is 218 BCE. Rome calls for men, the summer is dry, and timber houses burn.",
+      "Fires spread between crowded buildings: build a fire watch, keep wells near houses, and send a bucket chain to any blaze (the red alert at the top).",
+      "A care house helps the sick. Keep the town healthy and fed until the harvest."
+    ],
+    tools: ["road", "well", "firewatch", "clinic", "granary"],
+    panels: ["people", "economy", "council", "chronicle"],
+    views: ["city"],
+    overlays: ["risk"],
+    options: { hazardRevision: "spatial-v1" },
+    startYearBCE: 218,
+    climate: "dry",
+    initial: { treasury: 2400, grain: 3600, levy: { workers: 40, days: 150 } },
+    goals: [
+      { id: "watch", text: "Build a fire watch", hint: "Water tray \u2192 fire watch, among the houses.", done: (w) => working2(w, "firewatch") >= 1 },
+      { id: "clinic", text: "Build a care house", hint: "Civic tray \u2192 care house.", done: (w) => working2(w, "clinic") >= 1 },
+      { id: "health", text: "Reach the harvest with health at 80% or more", hint: "Wells, a care house and full bellies keep households healthy.", done: (w) => w.stats.harvestHistory.length > 0 && health(w) >= 80 }
+    ],
+    success: "Disasters are certain; their size is not. Water, watchmen and reserves turn catastrophes into setbacks."
+  }
+]);
+var START_ROADS = (() => {
+  let n = 0;
+  for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
+    const riverX = 22 + Math.floor(y % 14 / 5) - (y > 17 ? 1 : 0), water = x >= riverX && x <= riverX + 1;
+    if (!water && (y === 13 && x >= 5 && x <= 21 || x === 13 && y >= 6 && y <= 23 || y === 17 && x >= 8 && x <= 19)) n++;
+  }
+  return n;
+})();
+var health = (w) => Math.round(w.cohorts.reduce((s, c3) => s + c3.health * c3.count, 0) / Math.max(1, w.cohorts.reduce((s, c3) => s + c3.count, 0)));
+var residents = (n) => ({ id: "residents", text: `Grow to ${n.toLocaleString("en")} residents`, done: (w) => w.population >= n });
+var fed = (p) => ({ id: "fed", text: `Feed ${p}% of households after the first year`, done: (w) => w.day >= 360 && foodSummary(w) >= p });
+var works = (roles) => ({ id: "works", text: `Run ${roles.map((r) => `a ${ROLE_NAMES[r] ?? r}`).join(" and ")}`, done: (w) => roles.every((r) => working2(w, r) >= 1) });
+var coin = (n) => ({ id: "coin", text: `Hold ${n.toLocaleString("en")} coins in the treasury`, done: (w) => w.treasury >= n });
+var reserve = (n) => ({ id: "reserve", text: `Hold ${n.toLocaleString("en")} grain in reserve after two years`, done: (w) => w.day >= 720 && w.grain >= n });
+var ROLE_NAMES = { clinic: "care house", market: "market", firewatch: "fire watch", landing: "landing", granary: "granary", temple: "temple", well: "well", tower: "watchtower", pasture: "managed pasture", harbor: "stone quay", barracks: "drill ground", warehouse: "warehouse", shipyard: "shipyard" };
+var GOAL_KINDS = { residents, fed, works, reserve, coin };
+var CAMPAIGN_GOALS = deepFreeze2({
+  colony: { years: 5, goals: [residents(650), fed(90), works(["clinic", "firewatch"]), coin(5e3)] },
+  harbor: { years: 5, goals: [residents(650), { id: "imports", text: "Bring 3,000 grain in by trade", done: (w) => w.stats.imported >= 3e3 }, fed(90), coin(7e3)] },
+  "wartime-218": { years: 3, goals: [reserve(1500), fed(85), { id: "levy", text: "Answer Rome\u2019s dilectus", done: (w) => w.stats.levied > 0 }, works(["clinic"])] },
+  "cosa-218": { years: 4, goals: [residents(600), fed(85), works(["market", "clinic"]), reserve(3e3)] },
+  "fregellae-209": { years: 4, goals: [residents(600), reserve(4e3), fed(90), works(["market", "firewatch"])] },
+  "sicily-agyrium": { years: 4, goals: [residents(560), fed(90), coin(8e3), works(["clinic"])] },
+  ...Object.fromEntries(Object.entries(TOWNS).filter(([, t]) => t.lessons).map(([id2, t]) => [id2, { years: t.lessons.years, goals: t.lessons.goals.map(([kind2, n]) => GOAL_KINDS[kind2](n)) }]))
+});
+var campaignGoals = (w) => CAMPAIGN_GOALS[w?.options?.scenario] ?? null;
+
+// src/public-promise.js
+var promiseDeadline = (w) => (campaignGoals(w)?.years ?? 0) * 360;
+var promiseReward = 6;
+var promisePenalty = 9;
+var metrics = {
+  grain: ["grain in reserve", (w) => w.grain],
+  coins: ["coins in the treasury", (w) => w.treasury],
+  homes: ["private buildings completed", (w) => w.stats.privateBuildings],
+  works: ["public works completed", (w) => w.stats.publicBuildings],
+  sold: ["goods exported", (w) => Object.values(w.settlement.exported).reduce((a, b) => a + b, 0)],
+  received: ["grain imported", (w) => w.stats.imported],
+  distributed: ["grain distributed by order", (w) => w.stats.grainLedger.releases],
+  aided: ["grain sent away as aid, levies or exports", (w) => w.stats.grainExported],
+  people: ["common household support", (w) => w.factions.find((f) => f.id === "people").support],
+  council: ["landed council support", (w) => w.factions.find((f) => f.id === "landowners").support],
+  health: ["town health", (w) => w.health],
+  fed: ["percent of households fed", foodSummary],
+  population: ["residents", (w) => w.population]
+};
+var mandates = {
+  colony: ["Who eats first at the Tiber mouth?", ["Supply Rome", "aided", 600, "grain", 2500], ["Feed the port", "distributed", 900, "fed", 95]],
+  harbor: ["What will the harbour earn?", ["A commercial quay", "sold", 250, "coins", 6e3], ["An assured supply", "received", 3500, "fed", 95]],
+  "wartime-218": ["A port at war", ["Honour requisitions", "aided", 600, "grain", 1500], ["Protect the porters", "distributed", 800, "health", 65]],
+  "cosa-218": ["How much can Cosa spare?", ["Stand by Rome", "aided", 400, "population", 600], ["Keep the farms occupied", "homes", 3, "fed", 93]],
+  "fregellae-209": ["Whose crossing is the Liris?", ["Fund the public roads", "works", 14, "council", 65], ["Settle new households", "homes", 3, "people", 65]],
+  "sicily-agyrium": ["The tithe and the hungry", ["Keep a reserve", "grain", 5e3, "coins", 7500], ["Relieve the poorest", "distributed", 1200, "people", 70]],
+  "alba-fucens-303": ["Winter in the mountains", ["Provision the heights", "grain", 4500, "health", 65], ["Expand the settlement", "works", 12, "population", 675]],
+  "paestum-273": ["The coast and the marshes", ["Safer quarters", "health", 75, "fed", 93], ["Profit from the coast", "sold", 250, "coins", 5500]],
+  "placentia-218": ["A colony under pressure", ["Keep the roads supplied", "received", 1200, "grain", 2500], ["Keep settlers at home", "population", 620, "health", 65]],
+  "brundisium-244": ["The Adriatic crossing", ["Load the merchants", "sold", 400, "coins", 5e3], ["Secure the return cargo", "received", 2e3, "grain", 4e3]],
+  "aquileia-181": ["A new frontier market", ["Attract households", "homes", 4, "population", 625], ["Establish trade", "sold", 300, "received", 1e3]],
+  "tarraco-218": ["The Scipios need supplies", ["Supply the expedition", "aided", 500, "received", 1200], ["Protect the depot", "grain", 5e3, "fed", 90]],
+  "puteoli-194": ["A port for whom?", ["Build up the quay", "works", 16, "received", 1500], ["Reward merchants", "sold", 350, "council", 65]],
+  "carteia-171": ["Who prospers from the fish trade?", ["Share the proceeds", "distributed", 800, "people", 70], ["Build a trading house", "sold", 300, "coins", 4500]],
+  "narbo-118": ["A market on the Domitian road", ["Provision travellers", "grain", 5e3, "works", 14], ["Back the exporters", "sold", 350, "coins", 6e3]],
+  "corinth-44": ["Rebuilding Corinth", ["Restore public life", "works", 18, "people", 65], ["Reopen commerce", "sold", 400, "population", 650]],
+  "carthage-122": ["A lasting foundation", ["Plant a community", "homes", 4, "fed", 95], ["Secure the treasury", "coins", 7e3, "grain", 4e3]],
+  "palma-123": ["An island dependent on ships", ["Stockpile imports", "received", 2200, "grain", 3500], ["Pay for the crossings", "sold", 300, "coins", 5e3]],
+  "sinope-45": ["The Black Sea trade", ["Supply the coast", "sold", 350, "grain", 4200], ["Feed the harbour", "distributed", 900, "health", 70]],
+  "lugdunum-43": ["A city at the confluence", ["Settle both banks", "homes", 4, "works", 15], ["Broker river trade", "sold", 300, "received", 1800]]
+};
+function pledgeStatus(w, choice2) {
+  const values = w.promise?.pledge === choice2 ? w.promise.values : null;
+  const path = mandates[w.options.scenario]?.[choice2];
+  if (!path || ![1, 2].includes(choice2)) return null;
+  const [name, a, x, b, y] = path;
+  const targets = [[a, x], [b, y]].map(([key, target], i) => {
+    const [label, read] = metrics[key];
+    return { label, target, value: values?.[i] ?? read(w) };
+  });
+  return { name, targets, kept: targets.every((t) => t.value >= t.target) };
+}
+
 // src/founding.js
 var FOUNDING_SCENARIO = "generated-colony";
 var CHARTERS = Object.freeze({
@@ -11043,12 +11399,12 @@ function enlargeMap(w, atlas, size) {
   for (let by = 0; by < size / 8; by++) for (let bx = 0; bx < size / 8; bx++) {
     const block = by * (size / 8) + bx, x = bx * 8 + 2 + roll(w, "belt-wx", block, 4), y = by * 8 + 2 + roll(w, "belt-wy", block, 4), kind2 = roll(w, "belt-work", block, 8);
     if (planned(x) && planned(y) || x >= pad && x < pad + 64 && y >= pad && y < pad + 64 || kind2 > 4) continue;
-    const at2 = (dx, dy) => tiles[(y + dy) * size + x + dx];
+    const at3 = (dx, dy) => tiles[(y + dy) * size + x + dx];
     if (kind2 < 2) {
-      place(at2(0, 0), "housing");
-      place(at2(1, 0), "housing");
-      place(at2(0, 1), "farm");
-    } else place(at2(0, 0), kind2 === 2 ? "farm" : kind2 === 3 ? "pasture" : "compitum");
+      place(at3(0, 0), "housing");
+      place(at3(1, 0), "housing");
+      place(at3(0, 1), "farm");
+    } else place(at3(0, 0), kind2 === 2 ? "farm" : kind2 === 3 ? "pasture" : "compitum");
   }
   w.map = { width: size, height: size, tiles };
 }
@@ -11207,9 +11563,9 @@ function householdFoodMarket(w, { markets: markets2, well, buyFood: buyFood2, re
   });
   for (const g of bids) {
     const need = g.count * 3;
-    let fed = Math.min(need, g.inventory);
-    g.inventory -= fed;
-    const missing = need - fed, stock3 = () => w.estates.reduce((n, e) => n + Math.max(0, e.grain - e.seed), 0);
+    let fed2 = Math.min(need, g.inventory);
+    g.inventory -= fed2;
+    const missing = need - fed2, stock3 = () => w.estates.reduce((n, e) => n + Math.max(0, e.grain - e.seed), 0);
     if (legalPopulations(w) && g.legalCondition === "enslaved") {
       const controller = groups.find((x) => x.id === g.controller), q = Math.min(controller.wealth, Math.max(0, Math.ceil(Math.min(missing, stock3()) * w.price / 100) - g.wealth));
       controller.wealth -= q;
@@ -11223,12 +11579,12 @@ function householdFoodMarket(w, { markets: markets2, well, buyFood: buyFood2, re
       g.debt += borrowed;
       purchase = Math.min(missing, Math.floor(g.wealth * 100 / w.price), stock3());
     }
-    fed += buyFood2(g, purchase, settlements);
-    w.stats.consumed += fed;
-    const access2 = need ? Math.floor(fed * 100 / need) : 100;
+    fed2 += buyFood2(g, purchase, settlements);
+    w.stats.consumed += fed2;
+    const access2 = need ? Math.floor(fed2 * 100 / need) : 100;
     g.food = Math.floor((g.food + access2 * 2) / 3);
     g.hungryMonths = access2 < 85 ? g.hungryMonths + 1 : 0;
-    g.lastMarket = { day: w.day, need, purchased: purchase, consumed: fed, borrowed, access: access2 };
+    g.lastMarket = { day: w.day, need, purchased: purchase, consumed: fed2, borrowed, access: access2 };
     const claims = w.society.loans.filter((l) => l.borrower === g.id && l.status !== "paid").reduce((n, l) => n + l.principal, 0);
     const unsecured = Math.max(0, g.debt - claims);
     if (unsecured && g.wealth > g.count * 5 && g !== creditor && (!legalPopulations(w) || g.legalCondition !== "enslaved")) {
@@ -11362,10 +11718,10 @@ function navigableEconomyLeg(w, mode) {
   const route2 = w.routes?.find((r) => r.id === 7), routeType = mode === "coast" ? "sea" : "river";
   return !!landing2 && !!route2 && route2.type === routeType && route2.open && route2.condition > 0 && route2.closedUntil <= w.day && w.weather !== "storm" && (mode !== "coast" || season(w) >= 30 && season(w) <= 300) && (mode !== "river" || w.weather !== "dry");
 }
-var commands = { sow: ["plot"], tend: ["plot"], harvest: ["plot"], process: ["recipe", "batches"], husbandry: [], shear: [], slaughter: ["species", "quantity"], fish: ["boat", "quantity"], sail: ["boat", "direction", "commodity", "quantity"], eat: ["commodity", "quantity"], ration: ["commodity", "quantity"] };
+var commands2 = { sow: ["plot"], tend: ["plot"], harvest: ["plot"], process: ["recipe", "batches"], husbandry: [], shear: [], slaughter: ["species", "quantity"], fish: ["boat", "quantity"], sail: ["boat", "direction", "commodity", "quantity"], eat: ["commodity", "quantity"], ration: ["commodity", "quantity"] };
 function economySyntax(c3) {
   const a = typeof c3?.type === "string" && c3.type.startsWith("economy.") ? c3.type.slice(8) : "";
-  if (!has(commands, a) || !shape2(c3, ["type", ...commands[a]])) return false;
+  if (!has(commands2, a) || !shape2(c3, ["type", ...commands2[a]])) return false;
   if (has(c3, "plot") && !integer5(c3.plot, 0, 4) || has(c3, "batches") && !integer5(c3.batches, 1, 20) || has(c3, "quantity") && !integer5(c3.quantity, a === "ration" ? 0 : 1, 1e5)) return false;
   for (const k of ["recipe", "species", "boat", "direction", "commodity"]) if (has(c3, k) && (typeof c3[k] !== "string" || !/^[a-z][A-Za-z-]{0,31}$/.test(c3[k]))) return false;
   return true;
@@ -11373,7 +11729,7 @@ function economySyntax(c3) {
 function validateEconomyCommand(w, c3) {
   const e = w.economy, action = typeof c3?.type === "string" ? c3.type.slice(8) : "";
   if (w.options?.economyRevision !== ECONOMY_REVISION || !e) return fail8("This campaign was started without the food and navigation economy.");
-  if (!has(commands, action) || c3.type !== "economy." + action || !shape2(c3, ["type", ...commands[action]])) return fail8("Invalid economy command fields.");
+  if (!has(commands2, action) || c3.type !== "economy." + action || !shape2(c3, ["type", ...commands2[action]])) return fail8("Invalid economy command fields.");
   if (!w.authority?.spend) return fail8("Public provisioning requires spending authority.");
   const h = e.stores.home, p = e.plots[c3.plot];
   if (["sow", "tend", "harvest"].includes(action)) {
@@ -11879,6 +12235,7 @@ function safeCommandType(c3) {
 function syntax(c3, w) {
   const type = safeCommandType(c3);
   if (type === null) return false;
+  if (type === "promise") return Object.keys(c3).length === 2 && int5(c3.choice, 1, 2);
   if (type.startsWith("economy.")) return Boolean(w.options.economyRevision) && economySyntax(c3);
   if (type === "fire.fight") return hasSpatialFire(w) && Object.keys(c3).length === 2 && int5(c3.tile, 0, w.map.tiles.length - 1);
   if (type === "construction.cancel") return Object.keys(c3).length === 2 && int5(c3.tile, 0, w.map.tiles.length - 1);
@@ -11921,11 +12278,11 @@ var benefactionCost = (d) => d.cost + MATERIAL_PRICE * (d.timber + d.stone);
 var MATERIAL_PRICE = 2;
 var BENEFACTION_CREDIT = 3;
 function crossing(w, t) {
-  const { tiles, width, height } = w.map, at2 = (x, y) => x >= 0 && y >= 0 && x < width && y < height ? tiles[y * width + x] : null;
+  const { tiles, width, height } = w.map, at3 = (x, y) => x >= 0 && y >= 0 && x < width && y < height ? tiles[y * width + x] : null;
   return [[1, 0], [0, 1]].some(([dx, dy]) => {
     let run = 1, ends = 0;
     for (const s of [1, -1]) for (let k = 1; ; k++) {
-      const o = at2(t.x + dx * s * k, t.y + dy * s * k);
+      const o = at3(t.x + dx * s * k, t.y + dy * s * k);
       if (o?.terrain === "water") {
         if (++run > 3) return false;
       } else {
@@ -11993,6 +12350,7 @@ function validate(w, c3) {
     return validate(w, c3.command);
   }
   if (!syntax(c3, w)) return fail9("MALFORMED", "The command contains an invalid value, is incomplete, or has unexpected fields.");
+  if (type === "promise") return !w.settlement || w.options.information === "strict" || w.promise || w.day >= promiseDeadline(w) || !pledgeStatus(w, c3.choice) ? fail9("PROMISE", "No public promise is available.") : null;
   switch (c3.type) {
     case "construction.cancel": {
       if (!w.authority.construct) return fail9("AUTHORITY", "Your current office cannot direct public works.");
@@ -12081,6 +12439,10 @@ function apply2(w, c3) {
     return r;
   }
   switch (c3.type) {
+    case "promise":
+      w.promise = { pledge: c3.choice, values: null };
+      report2(w, "politics", "Public promise made", pledgeStatus(w, c3.choice).name + " \xB7 judgment on day " + promiseDeadline(w) + ".", "significant");
+      break;
     case "errand": {
       const days = errandDays(w, c3.command);
       schedule(w, w.day + days, 2, "errand", { command: c3.command, sent: w.day });
@@ -12359,9 +12721,9 @@ function households(w) {
     c3.wealth -= tax;
     w.treasury += tax;
     w.stats.taxCollected += tax;
-    let fed = Math.min(need, c3.inventory);
-    c3.inventory -= fed;
-    const missing = need - fed, afford = Math.floor(c3.wealth * 100 / w.price);
+    let fed2 = Math.min(need, c3.inventory);
+    c3.inventory -= fed2;
+    const missing = need - fed2, afford = Math.floor(c3.wealth * 100 / w.price);
     let purchase = Math.min(missing, afford, privateStock(w));
     if (purchase < missing && privateStock(w) > purchase) {
       const borrowed = Math.min(Math.ceil((missing - purchase) * w.price / 100), Math.max(0, c3.count * 8 - c3.debt));
@@ -12369,9 +12731,9 @@ function households(w) {
       c3.wealth += borrowed;
       purchase = Math.min(missing, Math.floor(c3.wealth * 100 / w.price), privateStock(w));
     }
-    fed += buyFood(w, c3, purchase, settlements);
-    w.stats.consumed += fed;
-    const access2 = need ? Math.floor(fed * 100 / need) : 100;
+    fed2 += buyFood(w, c3, purchase, settlements);
+    w.stats.consumed += fed2;
+    const access2 = need ? Math.floor(fed2 * 100 / need) : 100;
     c3.food = Math.floor((c3.food + access2 * 2) / 3);
     if (c3.debt && c3.wealth > c3.count * 5) {
       const pay3 = Math.min(c3.debt, Math.floor(c3.wealth / 10));
@@ -12581,9 +12943,9 @@ function levyIssue(w, accept) {
 function levy(w, accept) {
   if (accept && republicanGovernance(w)) departDilectus(w, societyContext(w));
   else if (accept) {
-    const works = worksCount(w, (k) => role2(w, k));
+    const works2 = worksCount(w, (k) => role2(w, k));
     let men2 = Math.floor(w.baseLabor / 5 * (w.logistics?.strategic.militaryDemandBp ?? 1e4) / 1e4);
-    if (works.barracks) men2 = Math.floor(men2 * levyShareBp(works) / 1e4);
+    if (works2.barracks) men2 = Math.floor(men2 * levyShareBp(works2) / 1e4);
     w.activeLevy = Math.min(w.baseLabor, Math.max(12, men2));
     w.stats.levied += w.activeLevy;
     w.grain -= 200;
@@ -12687,10 +13049,10 @@ function month(w, regionalEconomy = true) {
   resources(w);
   maintenance(w);
   {
-    const works = worksCount(w, (k) => role2(w, k));
-    if (works.shipyard || works.fishery) {
+    const works2 = worksCount(w, (k) => role2(w, k));
+    if (works2.shipyard || works2.fishery) {
       const timber = w.timber;
-      monthlyWorks(w, works);
+      monthlyWorks(w, works2);
       consumeCommodity(w, "timber", timber - w.timber);
     }
   }
@@ -12760,6 +13122,17 @@ function nundinae(w) {
   w.treasury += fee;
   w.settlement.fees += fee;
 }
+function judgePromise(w) {
+  const status = pledgeStatus(w, w.promise.pledge);
+  w.promise.values = status.targets.map((t) => t.value);
+  const delta = status.kept ? promiseReward : -promisePenalty;
+  const changes = w.factions.map((f) => {
+    const before = f.support;
+    f.support = clamp(before + delta, 0, 100);
+    return f.name + " " + (f.support > before ? "+" : "") + (f.support - before);
+  });
+  report2(w, "politics", "Public promise " + (status.kept ? "kept" : "broken"), status.name + " \xB7 " + changes.join(", ") + ".", "significant");
+}
 function closeDay(w, c3) {
   runCrops(w, c3);
   w.day = c3.day;
@@ -12777,6 +13150,7 @@ function closeDay(w, c3) {
     dailyFire(w, (k) => role2(w, k), fireCtx(w));
     refresh(w);
   }
+  if (w.promise && !w.promise.values && w.day === promiseDeadline(w)) judgePromise(w);
   constructionReservations.delete(w);
   inspectionDays.delete(w);
 }
@@ -12834,7 +13208,13 @@ function record4(value, required, optional = "") {
 }
 var PETITION_CHOICES = { levy: ["accept", "refuse"], debt: ["relief", "defer"], harvest: ["ration", "watch"], festival: ["fund", "postpone"], woodland: ["protect", "work"], crowding: ["credit", "wait"], ...LIVING_PETITIONS, ...STORY_PETITIONS, ...WORLD_PETITION_CHOICES, ...REALM_PETITION_CHOICES };
 function validateSchema(w) {
-  record4(w, "version contentHash seed startYearBCE options day treasury grain timber stone iron ore tools price population housing labor baseLabor weather harvestForecast taxRate ration conserve historyMode health activeLevy levyDue festivalUntil lastFestival climateMemory disruptionUntil authority cohorts estates neighbors routes shipments factions herds pasture petitionHistory privateReviews deposits events decisions journal queue nextSeq nextEvent nextShipment nextDecision stats map content inventory society logistics", "origin geography living governance economy fires settlement");
+  record4(w, "version contentHash seed startYearBCE options day treasury grain timber stone iron ore tools price population housing labor baseLabor weather harvestForecast taxRate ration conserve historyMode health activeLevy levyDue festivalUntil lastFestival climateMemory disruptionUntil authority cohorts estates neighbors routes shipments factions herds pasture petitionHistory privateReviews deposits events decisions journal queue nextSeq nextEvent nextShipment nextDecision stats map content inventory society logistics", "origin geography living governance economy fires settlement promise");
+  if (Object.hasOwn(w, "promise")) {
+    record4(w.promise, "pledge values");
+    const { pledge, values } = w.promise;
+    requireState2(w.settlement && w.options.information !== "strict" && promiseDeadline(w) > 0 && int5(pledge, 1, 2), "public promise");
+    requireState2(w.day < promiseDeadline(w) ? values === null : Array.isArray(values) && values.length === 2 && values.every((v) => Number.isSafeInteger(v)), "promise readings");
+  }
   record4(w.options, "historyMode climate scenario", "rules evidenceProfile contractRevision populationRevision governanceRevision economyRevision chronicleRevision hazardRevision settlementRevision difficulty information founding era");
   validateFounding(w.options);
   validateContractRevision(w.options);
@@ -13065,6 +13445,12 @@ function validateWorld(w) {
   const religion = w.society.religion;
   requireState2(w.society.dailyLaborDelta === (religion.workUntil > w.day ? -(religion.activeWork ?? 0) : 0) + religion.visitors.filter((v) => v.depart > w.day).reduce((n, v) => n + v.labor, 0), "society labor accounting");
   validateJournal(w.journal, w.day, w);
+  let promised = w.origin?.state?.promise?.pledge;
+  for (const entry of w.journal) if (entry.command.type === "promise") {
+    requireState2(!promised && entry.day < promiseDeadline(w), "promise already made or too late");
+    promised = entry.command.choice;
+  }
+  requireState2(promised === w.promise?.pledge, "promise and journal disagree");
   if (w.origin) {
     record4(w.origin, "state");
     const s = w.origin.state;
@@ -13158,7 +13544,7 @@ function canonical(s) {
   const { journal, checkpoints, origin, ...rest } = s;
   return { ...rest, origin: { ...origin, content: origin.content.hash }, administrations: s.administrations.map((a) => {
     const { tokenHash, city, ...fields2 } = a;
-    const { journal: commands2, content, map, ...world } = city;
+    const { journal: commands3, content, map, ...world } = city;
     return { ...fields2, occupied: !!tokenHash, city: { ...world, mapHash: mapHash(map) } };
   }) };
 }

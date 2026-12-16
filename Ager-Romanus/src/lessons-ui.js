@@ -2,7 +2,7 @@
 // a client preference store, never campaign state.
 import { mandates, pledgePanel, pledgeStatus } from './mandates.js';
 import { ico } from './icons.js';
-import { escapeHTML as e, outOfOffice, passedOver } from './view.js';
+import { foodSummary, escapeHTML as e, outOfOffice, passedOver } from './view.js';
 import { missingLane, LESSONS, lessonOf, nextLesson, goalStatus, campaignGoals, standing } from './lessons.js';
 import { sceneArtURL } from './city-sprites.js';
 
@@ -23,7 +23,30 @@ export function ladderHTML(progress) {
    <ol>${LESSONS.map((l, i) => `<li><button class="lesson-step ${progress.lessons[l.id] ? 'done' : ''} ${l === next ? 'next' : ''}" data-action="lesson" data-lesson="${l.id}" aria-label="Lesson ${i + 1}: ${e(l.title)}${progress.lessons[l.id] ? ', completed' : ''}" data-tip="${e(l.teaches)}"><b>${progress.lessons[l.id] ? ico('check', 18) : i + 1}</b><span>${e(l.title)}</span></button></li>`).join('')}</ol></details>`;
 }
 
-const checklist = goals => `<ul class="goal-list">${goals.map(g => `<li class="${g.state}">${ico(g.state === 'done' || g.state === 'met' ? 'check' : g.state === 'missed' ? 'cross' : 'target', 18)}<span>${e(g.text)}${g.hint && g.state === 'open' ? `<small>${e(g.hint)}</small>` : ''}</span></li>`).join('')}</ul>`;
+const checklist = goals => `<ul class="goal-list">${goals.map(g => `<li class="${g.state}">${ico(g.state === 'done' || g.state === 'met' || g.state === 'holding' ? 'check' : g.state === 'missed' ? 'cross' : 'target', 18)}<span>${e(g.text)}${g.hint && g.state === 'open' ? `<small>${e(g.hint)}</small>` : ''}</span></li>`).join('')}</ul>`;
+
+const closing = id => ['fed','reserve','coin'].includes(id);
+
+// A portable save opened after the boundary cannot tell us what was in the
+// granary on that day. Never invent a closing balance from later play.
+export function closeTerm(w, record) {
+  const plan = campaignGoals(w);
+  if (!plan || w.day !== plan.years * 360 || record.closing) return false;
+  const fed = foodSummary(w), coins = w.treasury, score = standing(w).score;
+  const verdict = w.promise ? pledgeStatus(w, w.promise.pledge) : null;
+  const title = coins <= 0 ? 'Empty coffers' : fed < 80 ? 'Hungry streets' :
+    verdict && !verdict.kept ? 'A broken word' : outOfOffice(w) ? 'A town in other hands' :
+    score >= 70 && verdict?.kept ? 'A house remembered' : 'The town endures';
+  const held = plan.goals.filter(g => closing(g.id) && g.done(w)).map(g => g.id);
+  record.closing = {held, title, fed, coins, score, population:w.population};
+  return true;
+}
+
+function accounts(w,set,record) {
+  const final = w.day >= set.deadline && record.closing;
+  const seal = final ? `<div class="verdict-card">${ico('laurel',34)}<div><strong>${e(final.title)}</strong><p>Closing day · ${e(String(final.population))} residents · ${e(String(final.fed))}% fed · ${e(String(final.coins))} coins · Standing ${e(String(final.score))}/100</p></div></div>` : '';
+  return `${seal}<h3>Milestones</h3>${checklist(set.goals.filter(g=>!closing(g.id)))}<h3>Hold on closing day</h3>${checklist(set.goals.filter(g=>closing(g.id)))}`;
+}
 
 /** Goals with their state: done (recorded), met (true now), missed (term over) or open. */
 export function goalsFor(w, ui, progress) {
@@ -32,7 +55,14 @@ export function goalsFor(w, ui, progress) {
   const plan = campaignGoals(w);
   if (!plan) return null;
   const record = progress.campaigns[campaignKey(w)] ?? {}, deadline = plan.years * 360;
-  return { kind: 'campaign', deadline, goals: goalStatus(w, plan.goals, ui).map(g => ({ ...g, state: record[g.id] !== undefined ? 'done' : g.met && w.day <= deadline ? 'met' : w.day > deadline ? 'missed' : 'open' })) };
+  const goals = goalStatus(w, plan.goals, ui).map(g => {
+    if (!closing(g.id)) return {...g, state:record[g.id] !== undefined ? 'done' : g.met && w.day <= deadline ? 'met' : w.day > deadline ? 'missed' : 'open'};
+    if (w.day < deadline) return {...g, state:g.met ? 'holding' : 'open'};
+    if (record.closing) return {...g, state:record.closing.held.includes(g.id) ? 'done' : 'missed'};
+    if (w.day === deadline) return {...g, state:g.met ? 'done' : 'missed'};
+    return {...g, state:'unknown', text:g.text + ' · Closing balance not recorded'};
+  });
+  return {kind:'campaign', deadline, goals};
 }
 
 /** Compact card on the map: the lesson checklist, or the term's goals and standing. */
@@ -42,7 +72,7 @@ export function goalsCard(w, ui, progress) {
     const n = set.goals.filter(g => g.state === 'done').length, current = set.goals.find(g => g.state === 'open');
     return `<button class="goals-head" data-panel="goals"><span>Lesson ${LESSONS.indexOf(set.lesson) + 1} · ${e(set.lesson.title)}</span><b>${n}/${set.goals.length}</b></button>${checklist(set.goals.map(g => ({ ...g, hint: g === current ? g.hint : '' })))}`;
   }
-  const done = set ? set.goals.filter(g => g.state === 'done' || g.state === 'met').length : 0;
+  const done = set ? set.goals.filter(g => g.state === 'done' || g.state === 'met' || g.state === 'holding').length : 0;
   const pledge = w.promise ? pledgeStatus(w,w.promise.pledge) : null;
   const label = pledge ? (pledge.kept ? '✓ ' : '') + pledge.name : 'Choose a promise';
   const link = set && mandates[w.options.scenario] && w.settlement && w.options.information !== 'strict' && (pledge || w.day < set.deadline) ? `<button class="promise" data-panel="goals">${ico('laurel',16)}${e(label)}</button>` : '';
@@ -60,7 +90,7 @@ export function goalsPanel(w, ui, progress) {
      ${set.goals.every(g => g.state === 'done') ? `<p class="lesson-done">${ico('laurel', 22)}${e(set.lesson.success)}</p><div class="button-row">${next ? `<button class="cta" data-action="lesson" data-lesson="${next.id}">Lesson ${LESSONS.indexOf(next) + 1}: ${e(next.title)}</button>` : `<button class="cta" data-action="menu">Choose a real town</button>`}</div>` : ''}`;
   } else if (set) {
     const year = Math.floor(w.day / 360), years = set.deadline / 360;
-    head = `<p class="intro">Your campaign runs ${years} years, with a vote every year. ${w.day > set.deadline ? 'It has ended: these are the results.' : `Year ${year + 1} of ${years}.`} A goal counts once it has been reached within those years.</p>${passedOver(w) ? `<div class="verdict-card">${ico('laurel', 34)}<div><strong>Passed over</strong><p>Three votes running the town has chosen another household. Your friends at Rome write that the family should look to its estates. The record below is what your years in office amount to; you may campaign on, watch the town under other hands, or begin again elsewhere.</p><div class="button-row"><button class="secondary" data-panel="society">Campaign on</button><button class="secondary" data-action="menu">Begin again</button></div></div></div>` : ''}${outOfOffice(w) && !passedOver(w) ? `<p class="small">${ico('laurel', 18)} You are out of office. Until you win the next vote you cannot build, spend or tax. <button class="text-button" data-panel="society">Campaign ↗</button></p>` : ''}${checklist(set.goals)}${pledgePanel(w, set.deadline)}`;
+    head = `<p class="intro">Your campaign runs ${years} years, with a vote every year. ${w.day >= set.deadline ? 'It has ended: these are the results.' : `Year ${year + 1} of ${years}.`} Milestones stay earned. Food and reserves can slip before the accounts close.</p>${passedOver(w) ? `<div class="verdict-card">${ico('laurel', 34)}<div><strong>Passed over</strong><p>Three votes running the town has chosen another household. Your friends at Rome write that the family should look to its estates. The record below is what your years in office amount to; you may campaign on, watch the town under other hands, or begin again elsewhere.</p><div class="button-row"><button class="secondary" data-panel="society">Campaign on</button><button class="secondary" data-action="menu">Begin again</button></div></div></div>` : ''}${outOfOffice(w) && !passedOver(w) ? `<p class="small">${ico('laurel', 18)} You are out of office. Until you win the next vote you cannot build, spend or tax. <button class="text-button" data-panel="society">Campaign ↗</button></p>` : ''}${accounts(w,set,progress.campaigns[campaignKey(w)] ?? {})}${pledgePanel(w, set.deadline)}`;
   }
   // A lesson teaches one thing: the town's standing and its honours wait for a real campaign.
   if (set?.kind === 'lesson') return head;

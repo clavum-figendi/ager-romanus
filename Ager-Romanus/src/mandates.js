@@ -3,6 +3,28 @@ import { ico } from './icons.js';
 import { mandates, pledgeStatus, promiseReward, promisePenalty } from './public-promise.js';
 export { mandates, pledgeStatus };
 
+// Campaign bargaining blocs, not claims about historical party membership.
+const platforms = {
+  colony:['owners','tenants'], harbor:['owners','tenants'], 'wartime-218':['civic','tenants'],
+  'cosa-218':['civic','tenants'], 'fregellae-209':['owners','tenants'], 'sicily-agyrium':['owners','tenants'],
+  'alba-fucens-303':['civic','tenants'], 'paestum-273':['civic','owners'], 'placentia-218':['civic','tenants'],
+  'brundisium-244':['owners','civic'], 'aquileia-181':['tenants','owners'], 'tarraco-218':['civic','tenants'],
+  'puteoli-194':['civic','owners'], 'carteia-171':['tenants','owners'], 'narbo-118':['civic','owners'],
+  'corinth-44':['civic','owners'], 'carthage-122':['tenants','owners'], 'palma-123':['civic','owners'],
+  'sinope-45':['owners','tenants'], 'lugdunum-43':['tenants','owners'],
+};
+const appeal = {
+  owners:'Defend property · Council +12, households −10, priests −3',
+  tenants:'Protect tenants · Households +15, council −15',
+  civic:'Civic duties · Priests +10, households +2, council −3',
+};
+const incumbent = w => w.society.actors.find(a=>a.id===w.society.player);
+export function pledgeOrder(w,choice) {
+  const policy = platforms[w.options.scenario]?.[choice-1];
+  if (!policy || incumbent(w).platform === policy) return null;
+  return {type:'society.platform',candidate:w.society.player,policy};
+}
+
 export function pledgePanel(w, deadline) {
   const mandate = mandates[w.options.scenario];
   if (!mandate || !w.settlement || w.options.information === 'strict') return '';
@@ -12,7 +34,9 @@ export function pledgePanel(w, deadline) {
     const status = pledgeStatus(w, choice);
     if (!status) return '';
     const targets = status.targets.map(t => `<li>${ico(t.value >= t.target ? 'check' : 'target',18)} ${t.value.toLocaleString('en')} of ${t.target.toLocaleString('en')} ${e(t.label)}</li>`).join('');
-    return `<article><strong>${e(status.name)}</strong><ul>${targets}</ul>${chosen ? '<b>' + (ended ? status.kept ? 'Promise kept' : 'Promise broken' : status.kept ? 'On course' : 'Still to do') + '</b>' : '<button class="secondary" data-pledge="' + choice + '">Make this promise</button>'}</article>`;
+    const policy=platforms[w.options.scenario][choice-1];
+    const backing=!chosen||ended?'':`<p class="small">${appeal[policy]}<br>${incumbent(w).platform===policy?'Already adopted':`<button class="secondary" data-back-pledge>Adopt this platform${incumbent(w).platform?' · replaces current appeal, −2 legitimacy':''}</button>`}</p>`;
+    return `<article><strong>${e(status.name)}</strong><ul>${targets}</ul>${chosen ? '<b>' + (ended ? status.kept ? 'Promise kept' : 'Promise broken' : status.kept ? 'On course' : 'Still to do') + '</b>' : '<button class="secondary" data-pledge="' + choice + '">Make this promise</button>'}${backing}</article>`;
   });
   return `<h3>${e(mandate[0])}</h3><p>${chosen ? 'Both targets are judged on day ' + deadline + '.' : 'Choose one additional objective for this campaign. Both targets must hold at the end. The choice is final.'} Each constituency gains up to ${promiseReward} support for success or loses up to ${promisePenalty} for failure.</p><div class="pledges">${paths.join('')}</div>`;
 }

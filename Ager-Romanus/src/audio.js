@@ -3,6 +3,7 @@
 // oscillator: every sound is a recording or a modelled instrument, so no pure tone (a whistle) can be produced.
 // Effects and ambience have their own levels, and either can be turned to nothing.
 import {RecordedScore} from './recorded-score.js';
+import {contactSound} from './contact-sound.js';
 import {CLIPS,CUES,BEDS} from './city-sounds.js';
 const RAIN={rain:.27,storm:.43};
 const SCORES={
@@ -47,7 +48,7 @@ export class Soundscape {
   for(let channel=0;channel<2;channel++){const a=impulse.getChannelData(channel);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/a.length,3)*.35;}
   reverb.buffer=impulse;const wet=c.createGain();wet.gain.value=.16;this.music.connect(reverb);reverb.connect(wet);wet.connect(this.master);
   // The same stone room for the town's sounds, drier than for the score.
-  const room=c.createGain();room.gain.value=.5;this.effects.connect(room);this.ambience.connect(room);room.connect(reverb);
+  const room=c.createGain();room.gain.value=.26;this.effects.connect(room);this.ambience.connect(room);room.connect(reverb);
   this.score=new RecordedScore(c,this.music);this.score.select(this.view);this.score.setPlace(this.place);this.visibilityHandler=()=>this.syncScore();globalThis.document?.addEventListener('visibilitychange',this.visibilityHandler);c.addEventListener('statechange',this.visibilityHandler);
   this.applyMix();return true;
  }
@@ -88,29 +89,37 @@ export class Soundscape {
  /** Decodes a clip once; null when it cannot be had. */
  clip(key){
   if(!this.ctx||!Object.hasOwn(CLIPS,key))return Promise.resolve(null);
-  if(!this.clips.has(key))this.clips.set(key,(async()=>{try{const url=CLIPS[key](),raw=atob(url.slice(url.indexOf(',')+1)),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);return await this.ctx.decodeAudioData(bytes.buffer);}catch{return null;}})());
+  if(!this.clips.has(key))this.clips.set(key,(async()=>{try{const contact=contactSound(this.ctx,key);if(contact)return contact;const url=CLIPS[key](),raw=atob(url.slice(url.indexOf(',')+1)),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);return await this.ctx.decodeAudioData(bytes.buffer);}catch{return null;}})());
   return this.clips.get(key);
  }
  /** Plays a clip once on a bus ('effects' or 'ambience'); returns whether it was started. */
- async sample(key,{bus='effects',level=1,pan=0}={}){
+ async sample(key,{bus='effects',level=1,pan=0,near=1,tactile=false}={}){
   if(!this.ready()||this.mix[bus]<=0||(BEDS.has(key)&&this.beds.size))return false;const generation=this.generation,buffer=await this.clip(key);
   if(!buffer||generation!==this.generation||!this.ready()||this.mix[bus]<=0)return false;
   if(bus==='ambience'&&(this.paused||this.view==='title'||(BEDS.has(key)&&this.beds.size)))return false;
   const c=this.ctx,source=c.createBufferSource(),g=c.createGain(),panner=c.createStereoPanner();source.buffer=buffer;level=Math.max(0,Math.min(1,level));g.gain.value=level;panner.pan.value=Math.max(-1,Math.min(1,pan));
-  if(BEDS.has(key)){
-   this.beds.add(key);
-   const start=c.currentTime,end=start+buffer.duration,fade=Math.min(1.5,buffer.duration*.25);
-   g.gain.setValueAtTime(0,start);
-   g.gain.linearRampToValueAtTime(level,start+fade);
-   g.gain.setValueAtTime(level,end-fade);
-   g.gain.linearRampToValueAtTime(0,end);
-  }
-  source.connect(g);g.connect(panner);panner.connect(this[bus]);this.voices.add(source);source.onended=()=>{source.disconnect();g.disconnect();panner.disconnect();this.voices.delete(source);this.beds.delete(key);};source.start();return true;
+  // Small variations in hand strikes, never pitch-shift voices or music.
+  if(tactile && source.playbackRate)source.playbackRate.value=.945+.085*this.random();
+  if(BEDS.has(key)){if(this.beds.has(key))return false;this.beds.add(key);}
+  // Air absorbs brightness with distance. Gentle clip edges keep incidental sound unobtrusive.
+  const filter=(bus==='ambience'||tactile)&&c.createBiquadFilter?c.createBiquadFilter():null;
+  if(filter){
+   filter.type='lowpass';filter.frequency.value=tactile?5400:900+Math.max(0,Math.min(1,near))**2*7100;filter.Q.value=.5;
+   const start=c.currentTime,end=start+buffer.duration/(source.playbackRate?.value||1),fade=Math.min(BEDS.has(key)?1.5:tactile?.005:.12,(end-start)/4),gain=g.gain.value;
+   g.gain.setValueAtTime(0,start);g.gain.linearRampToValueAtTime(gain,start+fade);g.gain.setValueAtTime(gain,end-fade);g.gain.linearRampToValueAtTime(0,end);
+   source.connect(filter);filter.connect(g);
+  }else source.connect(g);
+  g.connect(panner);panner.connect(this[bus]);this.voices.add(source);source.onended=()=>{source.disconnect();filter?.disconnect();g.disconnect();panner.disconnect();this.voices.delete(source);this.beds.delete(key);};source.start();return true;
  }
  /** Something happened (see CUES). A cue that has just sounded is not repeated at once. */
  cue(name){
   const cue=CUES[name];if(!cue||!this.ready()||this.mix.effects<=0)return false;const now=this.ctx.currentTime,last=this.lastCue.get(name);
-  if(last!==undefined&&now-last<cue[2])return false;this.lastCue.set(name,now);this.sample(cue[0],{level:cue[1]});return true;
+  const tactile=['open','close','time','build','order','coins'].includes(name);
+  if(last!==undefined&&now-last<cue[2])return false;
+  if(tactile && now<(this.nextTouch??0))return false;
+  if(tactile)this.nextTouch=now+.45;
+  this.lastCue.set(name,now);
+  this.sample(cue[0],{level:cue[1]*(tactile?.48:name==='alarm'?.9:.68),tactile});return true;
  }
  /** The town as it is heard: whether time runs, the weather, and the buildings near the camera as [{clip,pan,near}] (near 0..1). */
  setAmbience({paused=this.paused,weather=this.weather,district=this.district}={}){
@@ -139,7 +148,7 @@ export class Soundscape {
   if(now<this.nextStreet||this.view!=='city'||!this.district.length)return;
   this.nextStreet=now+9+this.random()*12;
   // Let the rain fill the distance. Leave space between calls from a solitary source.
-  const audible=this.district.filter(d=>d.near>0&&(!this.beds.size||!BEDS.has(d.clip))&&
+  const audible=this.district.filter(d=>d.near>0&&(this.lastCue.get('street:'+d.clip)??-Infinity)<=now-24&&(!this.beds.size||!BEDS.has(d.clip))&&
    (this.weather!=='rain'||(!BEDS.has(d.clip)&&d.near>.55)));
   if(!audible.length)return;
   const others=audible.filter(d=>d.clip!==this.lastStreet);
@@ -147,10 +156,10 @@ export class Soundscape {
   const pool=others.length?others:audible;
   let pick=this.random()*pool.reduce((sum,d)=>sum+d.near*d.near,0),chosen=pool[0];
   for(const d of pool){pick-=d.near*d.near;if(pick<=0){chosen=d;break;}}
-  this.lastStreet=chosen.clip;
+  this.lastStreet=chosen.clip;this.lastCue.set('street:'+chosen.clip,now);
   const near=Math.min(1,chosen.near);
-  const level=(.05+.40*near*near)*(this.weather==='rain'?.48:1)*(.86+.14*this.random());
-  this.sample(chosen.clip,{bus:'ambience',level,pan:chosen.pan*.58});
+  const level=(.32*near*near)*(this.weather==='rain'?.48:1)*(.86+.14*this.random());
+  this.sample(chosen.clip,{bus:'ambience',level,near,pan:chosen.pan*.7});
  }
  tick(){
   if(!this.ready())return;const now=this.ctx.currentTime,score=SCORES[this.view];
@@ -158,7 +167,7 @@ export class Soundscape {
   if(this.nextBeat<now-.5)this.nextBeat=now;
   while(this.nextBeat<now+.3){
    const step=this.beat%score.notes.length,delay=this.nextBeat-now,f=146.83*Math.pow(2,score.notes[step]/12);
-   if(this.mix.music>0&&!this.score?.playing){
+   if(this.mix.music>0&&!this.score?.playing && (this.view!=='title'||!this.score?.Audio)){
     this.pluck(f,delay,step%4===0?.31:.2,Math.sin(this.beat*.7)*.38);
     if(step%4===0)this.pluck(73.415*Math.pow(2,score.bass[Math.floor(step/4)]/12),delay,.26,-.2);
    }

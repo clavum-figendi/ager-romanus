@@ -1,3 +1,4 @@
+import {paintNaturalGround} from './natural-terrain.js';
 import {roadFraction} from './town-feedback.js';
 import {pixelDensity} from './scene-scale.js';
 /*
@@ -8,7 +9,7 @@ import {pixelDensity} from './scene-scale.js';
  */
 import {localTrees,lookFor,DEFAULT_LOOK} from './place-look.js';
 import {PALETTE,weathered} from './art-palette.js';
-import {houseTradition,housingStanding,houseLevel,wearStage,sceneSignature,pavedStreets,greekTemples,snowDepth,masonryOf,reliefTower} from './scene-model.js';
+import {scaffoldStage,houseTradition,housingStanding,houseLevel,wearStage,sceneSignature,pavedStreets,greekTemples,snowDepth,masonryOf,reliefTower} from './scene-model.js';
 import {TREE,loadCanvasArt,drawIllustratedTree,drawCivicSprite} from './city-sprites.js';
 import {wallPieces,townMask} from './town-circuit.js';
 // Weathering stage of the building being painted; walls and roofs share the 3D town's curve.
@@ -509,7 +510,7 @@ function landing(ctx,x,y) {
   amphora(ctx,x+.3,y+.27);barrel(ctx,x+.4,y+.4);
 }
 function scaffolding(ctx,tile) {
-  const {x,y}=tile,p=tile.building.progress/100;
+  const {x,y}=tile,p=scaffoldStage(tile.building.progress)/100;
   parcel(ctx,x+.08,y+.08,.84,.84,'#bfae83');
   shadow(ctx,x+.16,y+.16,.67,.67,32);
   box(ctx,x+.15,y+.15,.7,.7,Math.max(2,p*25));
@@ -904,6 +905,7 @@ function ground(ctx,map,day,near,world) {
       if([[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>wet(t.x+dx,t.y+dy))&&noise(t.id,150)>.45)for(let i=0;i<5;i++){const q=P(t.x+.2+noise(t.id,i+151)*.6,t.y+.2+noise(t.id,i+161)*.6);line(ctx,[q,{x:q.x+.8,y:q.y-7}],'#748248',.9);ellipse(ctx,q.x+.9,q.y-7.6,.7,1.6,'#7a5b36');}
     }
   }
+  paintNaturalGround(ctx,map,world?.geography,P,near);
 }
 const urban=(map,t)=>{for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const o=map.tiles[(t.y+dy)*map.width+t.x+dx];if(o&&Math.abs(o.x-t.x)<=1&&o.building&&o.building.type!=='farm'&&o.building.type!=='pasture')return true;}return false;};
 /**
@@ -1191,8 +1193,9 @@ export class Renderer {
     const scenario=this.world.options?.scenario;
     if(scenario&&scenario!=='sicily-agyrium'){const masonry=masonryOf(this.world);let relief=reliefTower(this.world);for(const p of wallPieces(map)){this.items.push({...p,masonry,relief:p.kind==='tower'&&relief,depth:p.x+p.y+(p.kind==='tower'?.1:.05)});if(p.kind==='tower')relief=false;}}
     this.items.sort((a,b)=>a.depth-b.depth||a.x-b.x);
-    const ctx=this.scene.getContext('2d');ctx.scale(this.sceneScale,this.sceneScale);ctx.translate(-this.sceneOffset.x,-this.sceneOffset.y);
-    this.paintScene(ctx);this.sceneVersion=(this.sceneVersion??0)+1;
+    // When zoomed in, only the detail canvas is visible. Defer the full
+    // map raster until a pan or zoom actually requests that backing image.
+    this.sceneVersion=(this.sceneVersion??0)+1;
   }
   /** Paints the static landscape and its buildings; `seen` limits the work to the parcels in front of the camera. */
   paintScene(ctx,seen=null) {
@@ -1247,6 +1250,13 @@ export class Renderer {
       if(this.detailKey===key&&this.detailVersion!==this.sceneVersion)this.paintDetail();
       if(this.detailKey===key){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(this.detail,0,0);ctx.restore();return;}
       if(this.detailPending!==key){this.detailPending=key;clearTimeout(this.detailTimer);this.detailTimer=setTimeout(()=>{if(this.destroyed||!this.world?.map||this.viewKey()!==key)return;this.paintDetail();this.dirty=true;},110);}
+    }
+    if(this.overviewVersion!==this.sceneVersion){
+      const backing=this.scene.getContext('2d');
+      backing.scale(this.sceneScale,this.sceneScale);
+      backing.translate(-this.sceneOffset.x,-this.sceneOffset.y);
+      this.paintScene(backing);
+      this.overviewVersion=this.sceneVersion;
     }
     ctx.drawImage(this.scene,this.sceneOffset.x,this.sceneOffset.y,this.scene.width/this.sceneScale,this.scene.height/this.sceneScale);
   }

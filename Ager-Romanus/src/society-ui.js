@@ -35,8 +35,8 @@ export function societyPanel(w,{strict=true}={}){
  const rival=forecast?forecast.rival:last?.ballots.find(b=>b.actor!==s.player&&!houseAllied(w,b.actor));
  const challenger=forecast?.rival&&w.society.actors.find(a=>a.id===forecast.rival.actor);
  const strategy=challenger?`<p>${e(challenger.name)} usually ${e(rivalStrategy(challenger))}.</p>`:'';
- const raceTable=forecast?`<section class="petition"><h4>Race for two seats · ${forecast.outlook}</h4>
- ${forecast.ballots.map((b,i)=>`<div class="row"><span>${i+1}. ${e(b.actor===s.player?runner.name:actors.get(b.actor))}</span><strong>${b.votes} points</strong></div>`).join('')}
+ const raceTable=forecast?`<section class="petition canvass"><h4>Current canvass · Race for two seats · ${forecast.outlook}</h4>
+ ${forecast.ballots.map((b,i)=>`<div class="row"><span>${i+1}. ${e(b.actor===s.player?runner.name:actors.get(b.actor))}</span><strong>${b.votes}–${b.votes+30} points</strong></div><small>${w.factions.map(f=>e(f.name)+' '+b.factions[f.id]).join(' · ')} · Personal ${b.votes-Object.values(b.factions).reduce((a,b)=>a+b,0)}</small>`).join('')}
  <p class="small">If the vote were today, each candidate could gain another 0 to 30 points.${forecast.margin==null?'':' Your margin against the second rival is '+(forecast.margin>0?'+':'')+forecast.margin+'.'} The first two take office.</p>${strategy}</section>`:'';
  const opponent=rival?.actor??colleague?.id;
  const rivalHouse=w.settlement?.realm?.houses?.find(h=>h.actor===opponent);

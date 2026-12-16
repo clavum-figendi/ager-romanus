@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+import { pathToFileURL } from 'node:url';
+import { resolve } from 'node:path';
+import { pickCampaign } from './helpers/welcome.mjs';
+const browser = await chromium.launch({args:['--enable-unsafe-swiftshader']});
+try {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } }), errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.addInitScript(processQuality => { if (!sessionStorage.getItem('flows')) { sessionStorage.setItem('flows', '1'); localStorage.setItem('ager-romanus.settings.v1', JSON.stringify({ guide: false, audio: false, graphicsQuality: processQuality })); } }, process.env.AGER_QUALITY || 'canvas');
+  await page.goto(pathToFileURL(resolve('dist/Ager Romanus.html')).href);
+  await pickCampaign(page, 'colony'); await page.locator('[data-action="new"]').click(); await page.getByRole('button', { name: /^Enter /, exact: true }).click();
+  await page.waitForFunction(() => window.__AGER__?.snapshot().day === 0);
+  if (await page.locator('#modal').isVisible()) await page.keyboard.press('Escape');
+  const snap = () => page.evaluate(() => __AGER__.snapshot());
+  if (process.env.AGER_SHOT) await page.screenshot({path:process.env.AGER_SHOT});
+  await page.locator('#office-chip').click();
+  await page.locator('.canvass').waitFor();
+  const before = await page.locator('.canvass').innerText();
+  await page.keyboard.press('Escape');
+  await page.locator('.promise').click();
+  await page.locator('[data-pledge="2"]').click();
+  assert.equal((await snap()).promise.pledge,2);
+  await page.locator('[data-back-pledge]').click();
+  const w = await snap();
+  assert.equal(w.society.actors.find(a=>a.id===w.society.player).platform,'tenants');
+  assert.match(await page.locator('.pledges').innerText(),/Already adopted/);
+  await page.keyboard.press('Escape');
+  await page.locator('#office-chip').click();
+  assert.notEqual(await page.locator('.canvass').innerText(),before);
+  await page.setViewportSize({width:390,height:844});
+  assert.ok(await page.locator('.canvass').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  assert.deepEqual(errors,[]);
+  console.log('PASS: offline promise → platform → new canvass; portrait width fits.');
+} finally { await browser.close(); }

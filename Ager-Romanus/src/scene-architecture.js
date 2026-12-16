@@ -1,10 +1,11 @@
+import {naturalGroundMesh} from './natural-terrain.js';
 import {forumCourt,tower,doricTemple} from './scene-civic.js';
 import {plantLandscape,streamFlora} from './scene-flora.js';
 import * as THREE from 'three';
 import {localTrees,lookFor,treeFor} from './place-look.js';
 import {wallPieces} from './town-circuit.js';
 import {seaParcels} from './water-bodies.js';
-import {houseTradition,noise,heightAt,visualFor,roadSegments,wearStage,townYears,pavedStreets,housingStanding,houseLevel,greekTemples,masonryOf,reliefTower} from './scene-model.js';
+import {scaffoldStage,houseTradition,noise,heightAt,visualFor,roadSegments,wearStage,townYears,pavedStreets,housingStanding,houseLevel,greekTemples,masonryOf,reliefTower} from './scene-model.js';
 import {coastGrid,addTuscanTemple,furnishYard} from './city-art.js';
 import {TREE} from './city-sprites.js';
 import {Batches,agedMaterial} from './scene-materials.js';
@@ -157,7 +158,7 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
   if(!economy)for(let i=0;i<3;i++)sphere('shrub',x-.3+i*.2,y+.035,z-.2+noise(t.id,841+i)*.1,.06,.04,.06);
  };
  const drawBuilding=(t,type)=>{
-  const x=t.x+.5,z=t.y+.5,y=ground(x,z),p=t.building.progress??100;visualCounts[type]=(visualCounts[type]||0)+1;
+  const x=t.x+.5,z=t.y+.5,y=ground(x,z),p=scaffoldStage(t.building.progress);visualCounts[type]=(visualCounts[type]||0)+1;
   if(type==='road')return;
   // Burned out: blackened wall stubs, fallen beams and ash until rebuilt.
   if(p===100&&t.building.condition===0&&type!=='well'){
@@ -801,8 +802,10 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
   mesh.receiveShadow=true;
   group.add(mesh);
  }
+ group.add(naturalGroundMesh(map,world.geography,ground,{compact:economy||large}));
  cityArt?.updateGround(map,definitions,b,ground,pavedStreets(world));
  const instances=b.build(group),ownedMaterials=bake?bakeStaticBatches(group):[];
+ ownedMaterials.push(group.getObjectByName('natural-ground').material);
  if(botanical)plantLandscape(group,trees,map,ground,art.materials.flora,cropOf,economy||large);
  else cityArt?.batchTrees(group,trees,ground);
  const updateView=large&&cityArt&&quality!=='low'?streamFlora(group,trees,map,ground,art.materials.flora,cropOf,economy):null;

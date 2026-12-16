@@ -4,7 +4,7 @@
 // river courses are generalised schematic lines (degrees, WGS84), not surveys,
 // and nothing here is read by the simulation.
 import {noise} from './scene-model.js';
-import {terrainColor} from './regional-rendering.js';
+import {coastDistances,shadeRaster} from './relief-kernel.js';
 
 const smooth=t=>t*t*(3-2*t),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /** Smoothly interpolated lattice noise in [0,1). */
@@ -73,17 +73,13 @@ export function reliefImage({bounds,features,width,elevation,shade=1,water=null,
  const lonPx=(e-w)/W,latPx=(n-s)/H,kmPx=lonPx*111.32*cos;
  const mask=document.createElement('canvas');mask.width=W;mask.height=H;const m=mask.getContext('2d',{willReadFrequently:true});
  m.beginPath();for(const f of features)tracePath(m,f.geometry,(lon,lat)=>[(lon-w)/lonPx,(n-lat)/latPx]);m.fill('evenodd');
- const alpha=m.getImageData(0,0,W,H).data,dist=new Float32Array(W*H),D=1.4142;
+ const alpha=m.getImageData(0,0,W,H).data,dist=new Float32Array(W*H);
  for(let i=0;i<W*H;i++)dist[i]=alpha[i*4+3]>127&&!(water&&water(w+(i%W+.5)*lonPx,n-(Math.floor(i/W)+.5)*latPx))?1e9:0;
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(!dist[i])continue;let d=dist[i];if(x)d=Math.min(d,dist[i-1]+1);if(y){d=Math.min(d,dist[i-W]+1);if(x)d=Math.min(d,dist[i-W-1]+D);if(x<W-1)d=Math.min(d,dist[i-W+1]+D);}dist[i]=d;}
- for(let y=H-1;y>=0;y--)for(let x=W-1;x>=0;x--){const i=y*W+x;if(!dist[i])continue;let d=dist[i];if(x<W-1)d=Math.min(d,dist[i+1]+1);if(y<H-1){d=Math.min(d,dist[i+W]+1);if(x<W-1)d=Math.min(d,dist[i+W+1]+D);if(x)d=Math.min(d,dist[i+W-1]+D);}dist[i]=d;}
+ coastDistances(dist,W,H);
  const heights=new Float32Array(W*H);
  for(let y=0;y<H;y++){const lat=n-(y+.5)*latPx;for(let x=0;x<W;x++){const i=y*W+x;heights[i]=dist[i]?Math.max(0,elevation(w+(x+.5)*lonPx,lat,dist[i]*kmPx)):-1;}}
- const out=m.createImageData(W,H),px=out.data,at=(x,y)=>Math.max(0,heights[clamp(y,0,H-1)*W+clamp(x,0,W-1)]);
- for(let y=0;y<H;y++){const lat=n-(y+.5)*latPx,arid=clamp((33.5-lat)/3.5,0,1);for(let x=0;x<W;x++){const i=y*W+x;if(heights[i]<0)continue;
-  const lon=w+(x+.5)*lonPx,dx=(at(x+1,y)-at(x-1,y))*shade/500,dy=(at(x,y+1)-at(x,y-1))*shade/665,color=terrainColor(heights[i],dx,dy,lon,lat),k=dx*.7+dy*.74;
-  const sand=[214*(1.03-k),196*(1.03-k),150*(1.03-k)];for(let j=0;j<3;j++)px[i*4+j]=clamp(Math.round(color[j]*(1-arid)+sand[j]*arid),0,255);
-  px[i*4+3]=fade?Math.round(255*Math.min(1,Math.min(x,W-1-x,y,H-1-y)/(W*.04))):255;}}
+ const out=m.createImageData(W,H);
+ shadeRaster(out.data,heights,W,H,w,n,lonPx,latPx,shade,fade);
  m.putImageData(out,0,0);
  return {image:mask,bounds,heights,width:W,height:H,sample(lon,lat){const x=Math.floor((lon-w)/lonPx),y=Math.floor((n-lat)/latPx);return x<0||y<0||x>=W||y>=H?null:heights[y*W+x];}};
 }

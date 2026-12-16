@@ -1,5 +1,13 @@
 # Ager Romanus · Changelog
 
+## 1.60.1 · A slower calendar
+
+* Choose the first calendar speed. Dismiss compact festival notices with × or Escape; each rite has its own illustration and appears at most once per visit.
+* Salt and Laurel opens the title screen. Six stereo contact sounds model wood, wax, clay and bronze. Distant activity loses brightness and volume.
+* Public promises can be backed by a platform. See each candidate’s support by constituency and the final balance of the town separately from milestones.
+* Regional and hinterland relief use a Rust/WebAssembly raster kernel with JavaScript fallback. Rebuild with `node tools/build-relief.mjs` and benchmark with `node tools/bench-relief.mjs`.
+* The illustrated view defers offscreen map painting and scaffolds rise in stages. Both town views share patches of local ground cover.
+
 ## 1.60.0 · The magistrate
 
 * Make one public promise in any of the twenty campaign starts. The simulation records the choice, freezes both readings at the deadline and reports the political consequences in the forum. Earlier browser-only choices are left out of the simulation. Players can choose anew in an unfinished campaign.

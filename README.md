@@ -1,4 +1,4 @@
-# Ager Romanus · 1.60.0
+# Ager Romanus · 1.60.1
 
 **Govern a town of the Roman Republic. Feed it, build it, keep your office.**
 
@@ -10,6 +10,10 @@ Ager Romanus is a historical city-builder that runs in a browser. You are one of
 - **Sources on request.** A Compendium quotes Cato, Varro and Polybius; a Sources switch in Settings shows where names, dates and rules come from.
 
 ## Play
+
+**Calendar and sound.** The first speed now takes five seconds per day. Adjust it in Settings (0.5–20 seconds). The other buttons advance 4, 10, 40 or 160 days per second. Close festival cards with × or Escape, or turn them off in Settings. The opening theme is *Salt and Laurel*; click the music control if the browser blocks playback.
+
+**Campaigns.** Promises travel with your save. After making one you can also adopt its suggested platform; this is optional and affects electoral appeal. Milestones and closing accounts remain local to the browser. Closing balances are not inferred when loading an older save past the deadline.
 
 **Town reports** follows active journeys and works. Choose a report to locate its site or answer a petition. Open **Goals** to make a local promise, then keep both targets until the end of the term. The laurel in the header opens a two-seat forecast. The leading challenger’s usual tactic and the margin against the second rival show where to concentrate your efforts. A new public promise travels with your save and replay. At the campaign deadline each constituency gains up to six support points for success or loses up to nine for failure.
 

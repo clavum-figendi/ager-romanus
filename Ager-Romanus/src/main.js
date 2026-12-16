@@ -56,7 +56,7 @@ import { colleagueOf, comitial, feriaOn } from './house.js';
 import { foundingCeremony } from './founding-ui.js';
 import { LESSONS, lessonOf, lessonContent, campaignGoals } from './lessons.js';
 import { RELEASE } from './credits.js';
-import { PROGRESS_KEY, readProgress, campaignKey, ladderHTML, goalsFor, goalsCard, goalsPanel } from './lessons-ui.js';
+import { closeTerm, PROGRESS_KEY, readProgress, campaignKey, ladderHTML, goalsFor, goalsCard, goalsPanel } from './lessons-ui.js';
 import { inspectorHTML, bindHinterlandInspector } from './hinterland-ui.js';
 import { hinterlandModel } from './hinterland-model.js';
 import { atlasBounds } from './atlas-view.js';
@@ -64,7 +64,7 @@ import { RegionalView } from './regional-view.js';
 import { atlasPlace, placeForWorld, ATLAS_NEIGHBOR_LINKS } from './atlas-data.js';
 import { civilopediaPanel, CivilopediaHints } from './civilopedia-ui.js';
 import { ico, ALIAS } from './icons.js';
-import { mandates, pledgeStatus } from './mandates.js';
+import { mandates, pledgeOrder, pledgeStatus } from './mandates.js';
 import { fregellaeContent, SETTLEMENT_REVISION } from './settlement.js';
 import { GENERATED_SCENARIO, RADIUS } from './settlement-catalog.js';
 import { storyPanel } from './settlement-story-ui.js';
@@ -90,6 +90,8 @@ import { campaignEvidence } from './evidence-ui.js';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const STORAGE = 'ager-romanus.save.v1', SETTINGS = 'ager-romanus.settings.v1';
+import {dayRate,paces,FestivalDiary,festivalScene} from './quiet-town.js';
+let diary = new FestivalDiary();
 const SPEEDS = [1, 2, 5, 20, 80];
 
 // Download names follow the town: Cosa-day-90.rsave, Ostia.rworld, Agyrium-day-12.rreplay.
@@ -175,15 +177,33 @@ let BUILDINGS = getBuildings(world);
 const dateLabel = day => calendarDate(day, world.startYearBCE ?? 240);
 const contentUI = new ContentController({ notify, refreshPanel: () => { if (panel === 'content') renderPanel(); } });
 const sound = new Soundscape();
-// Browser autoplay policy requires a real gesture, including on the title screen.
-const unlockTitleMusic=()=>{if(!started&&settings.audio){sound.setScene('title');sound.setEnabled(true).catch(()=>{});}};
-document.addEventListener('pointerdown',unlockTitleMusic,{once:true});
-document.addEventListener('keydown',unlockTitleMusic,{once:true});
 try { sound.setMix(settings.audioMix || {}); } catch { delete settings.audioMix; }
-// Browsers unlock audio on a gesture: the title page's music starts with the first click or key.
-const unlockAudio = () => { if (!started && settings.audio) { sound.setScene('title'); sound.setEnabled(true).catch(() => {}); } };
-document.addEventListener('pointerdown', unlockAudio, { once: true });
-document.addEventListener('keydown', unlockAudio, { once: true });
+const scoreButton=$('#title-score');
+function titleState(){
+  const active=settings.audio && sound.ready() && sound.score?.playing && sound.mix.music>0 && sound.mix.master>0;
+  scoreButton.dataset.tip=active?'Mute sound':'Play title music';
+  scoreButton.setAttribute('aria-label',scoreButton.dataset.tip);
+  scoreButton.setAttribute('aria-pressed',String(!!active));
+}
+function startTitle(ev){
+  if(started || !settings.audio || ev?.target?.closest?.('#title-score'))return;
+  sound.setScene('title');
+  if(sound.ready() && sound.score?.status!=='failed'){titleState();return;}
+  if(sound.score?.status==='failed')sound.score.play();
+  sound.setEnabled(true).then(()=>sound.score?.pending).then(titleState).catch(titleState);
+}
+scoreButton.addEventListener('click',()=>{
+  settings.audio=scoreButton.getAttribute('aria-pressed')!=='true';
+  if(settings.audio){
+    if(!sound.mix.music||!sound.mix.master){sound.setMix({music:sound.mix.music||.48,master:sound.mix.master||.7});settings.audioMix={...sound.mix};}
+    startTitle();
+  }else sound.setEnabled(false).then(titleState);
+  persistSettings();
+});
+// A suspended autoplay attempt may be resumed only by a real gesture.
+document.addEventListener('pointerdown',startTitle);
+document.addEventListener('keydown',startTitle);
+startTitle();
 let viewLevel = 'city';
 // Lesson and goal progress is a client preference store, like settings; never campaign state.
 let progress = readProgress((() => { try { return localStorage.getItem(PROGRESS_KEY); } catch { return null; } })());
@@ -472,7 +492,18 @@ function occasionOf(event) {
   return listed?.slice(1) ?? null;
 }
 /** A picture card for an occasion: the painting, the title and the account of it; opens the chronicle. */
+function festivalCard(title,text,scene,opens) {
+  if(settings.feastCards===false || !diary.admit(title,performance.now())) return;
+  const card=document.createElement('div'), picture=sceneArtURL(scene);
+  card.id='feast-card';card.className='toast';card.dataset.ui='';
+  card.innerHTML=`<button class="feast-open" data-panel="${e(opens)}">${picture?`<img alt="" src="${picture}">`:''}<span><strong>${e(title)}</strong><small>${e(text)}</small></span></button><button aria-label="Dismiss festival" class="feast-close">×</button>`;
+  card.addEventListener('click',ev=>{card.remove();if(ev.target.closest('.feast-close'))ev.stopPropagation();});
+  $('#toasts').prepend(card);setTimeout(()=>card.remove(),5000);
+}
 function showScene(event, plate, scene, opens = 'chronicle') {
+  if(plate==='festival-procession' && event.severity!=='urgent' && opens!=='council') {
+    festivalCard(event.title,event.text,scene,opens);return;
+  }
   const box = $('#toasts'), t = document.createElement('button'), wide = sceneArtURL(scene), picture = wide ?? PLATES[plate] ?? plateFor(plate, BUILDINGS[plate]);
   t.className = `toast scene${wide ? ' lavish' : ''}`; t.dataset.panel = opens; t.dataset.day = world.day; t.dataset.shown = performance.now();
   // A finished work is announced by what it does for the town.
@@ -620,7 +651,7 @@ function updateHUD(redraw = false, effects = []) {
   pauseBtn.setAttribute('aria-label', paused ? 'Resume' : 'Pause');
   pauseBtn.dataset.tip = `${paused ? 'Resume' : 'Pause'} · ${keyLabel(keyBindings.pause)}`;
   pauseBtn.classList.toggle('running', !paused);
-  $('#time-status').textContent = paused ? 'Paused' : speed === 80 ? 'Maximum speed' : `${speed}× speed`;
+  $('#time-status').textContent = paused ? 'Paused' : speed === 1 ? `${1/dayRate(1,settings.daySeconds)} s/day` : `${dayRate(speed)} days/s`;
   $$('[data-speed]').forEach(b => b.classList.toggle('active', Number(b.dataset.speed) === speed));
   if (remote.view) { $('#time-status').textContent = remote.view.region.paused ? 'Shared clock paused' : 'Shared clock'; pauseBtn.disabled = !remote.view.own.host; }
   else pauseBtn.disabled = false;
@@ -647,15 +678,21 @@ function updateHUD(redraw = false, effects = []) {
     if (occasion && !panel && !honour) showScene(event, occasion[0], occasion[1], petition ? 'council' : 'chronicle');
     else if (['urgent', 'significant'].includes(event.severity) && !panel) notify(honour ? event.title.slice(8) : event.title, false, eventIcon(event), honour ? 'honour' : '');
     // What is announced is also heard: the horn for the levy, beaten bronze for an alarm, the drum for a feast.
-    if (announced) sound.cue(honour ? 'news' : eventCue(event));
+    if (announced && occasion?.[0] !== 'festival-procession') sound.cue(honour ? 'news' : eventCue(event));
   }
   // At speed a card would outlive its news by months: one is taken down once its day is a month past (and it has had a few seconds).
   for (const t of $$('#toasts .scene[data-day]')) if (!t.classList.contains('out') && (world.day < Number(t.dataset.day) || (world.day - Number(t.dataset.day) > 30 && performance.now() - Number(t.dataset.shown) > 4000))) { t.classList.add('out'); setTimeout(() => t.remove(), 400); }
   // A feast the town keeps: the procession, and what is done that day.
   if (started && !remote.view && world.day !== feastDay) {
-    feastDay = world.day;
-    const feast = feriaOn(world, world.day);
-    if (feast && !panel && !lessonOf(world) && !world.events.some(x => x.day === world.day && x.title.endsWith(' unkept'))) { showScene({ title: feast[2].replace(/^t/, 'T'), text: FERIA_RITES[feast[2]], category: 'religion' }, 'festival-procession', 'festival-procession', 'realm:gods'); sound.cue('feast'); }
+    const previous=feastDay; feastDay=world.day;
+    if(!panel && !lessonOf(world) && settings.feastCards!==false && event?.severity!=='urgent') {
+      for(let d=world.day;d>Math.max(previous,world.day-32);d--){
+        const feast=feriaOn(world,d);
+        if(!feast || world.events.some(x=>x.day===d && x.title.endsWith(' unkept')))continue;
+        festivalCard(feast[2].replace(/^t/,'T'),FERIA_RITES[feast[2]],festivalScene(feast[2]),'realm:gods');
+        break;
+      }
+    }
   }
 }
 
@@ -735,7 +772,8 @@ function updateGoals() {
     const key = campaignKey(world), record = progress.campaigns[key] ??= {};
     let changed = false;
     for (const g of set.goals) if (g.state === 'met') { record[g.id] = world.day; changed = true; notify(`Goal reached: ${g.text}`, false, 'laurel', 'honour'); }
-    if (world.day > set.deadline && !termReviewed) { termReviewed = record.reviewed = true; changed = true; if (!panel) openPanel('goals'); }
+    if (closeTerm(world,record)) changed=true;
+    if (world.day >= set.deadline && !termReviewed) { termReviewed = record.reviewed = true; changed = true; if (!panel) openPanel('goals'); }
     if (passedOver(world) && !record.passedOver) { record.passedOver = world.day; changed = true; paused = true; openPanel('goals'); }
     if (changed) saveProgress();
   }
@@ -1148,6 +1186,7 @@ function startGame(candidate, generation) {
   trend = { day: -1, samples: [] }; series = [];
   seenYears = candidate.living?.years.length || 0; dismissedTips.clear();
   lastEvent = world.events[0]?.id ?? -1; feastDay = world.day;
+  speed = 1; budget = 0; diary = new FestivalDiary();
   document.body.classList.add('playing');
   $('#welcome').hidden = true; $('#placement').hidden = true;
   renderer.setTool(null); renderer.setSelected(null); renderer.setWorld(world); renderer.resetCamera();
@@ -1239,6 +1278,8 @@ function simpleSettings() {
   const mix = Object.entries({ master: ['sound', 'Volume'], music: ['music', 'Music'], effects: ['festival', 'Events'], ambience: ['rain', 'Ambience'] })
     .map(([k, [i, l]]) => `<label class="opt slider" data-tip="${l}">${ico(i, 30)}<span>${l}</span><input type="range" min="0" max="1" step="0.05" value="${sound.mix[k]}" data-audio-mix="${k}" aria-label="${l}"><output>${Math.round(sound.mix[k] * 100)}</output></label>`).join('');
   return `<div class="opts">
+   <label class="opt">${ico('hourglass',30)}<span>Slowest speed</span><select id="day-seconds">${paces.map(v=>`<option value="${v}" ${v===1/dayRate(1,settings.daySeconds)?'selected':''}>${v} s per day</option>`).join('')}</select></label>
+   ${toggle('feast-cards','Festival cards','festival',settings.feastCards!==false,'Show each rite once per visit. Full calendar under Almanac.')}
    ${toggle('audio-setting', 'Sound', 'sound', settings.audio)}
    ${mix}
    ${soundtrackChoice()}
@@ -1776,6 +1817,12 @@ document.addEventListener('click', ev => {
       card?.focus({preventScroll:true});
       card?.scrollIntoView({block:'center'});
     }
+    else if (b.hasAttribute('data-back-pledge')) {
+      if(!remote.view && world.promise && !world.promise.values){
+        const order=pledgeOrder(world,world.promise.pledge);
+        if(order)issue(order);
+      }
+    }
     else if (b.dataset.pledge) {
       const choice = Number(b.dataset.pledge), plan = campaignGoals(world);
       if (plan && mandates[world.options.scenario] && issue({type:'promise',choice}).ok) {
@@ -1856,8 +1903,10 @@ document.addEventListener('change', ev => {
     const place = atlasPlace(el.value);
     if (place) { atlas.selected = place.id; atlas.dirty = true; showAtlasPlace(place); }
   } else if (el.dataset.policy) issue({ type: el.dataset.policy, enabled: el.checked });
+  else if (el.id === 'day-seconds') { settings.daySeconds=Number(el.value); persistSettings(); updateHUD(); }
+  else if (el.id === 'feast-cards') { settings.feastCards=el.checked; persistSettings(); if(!el.checked) $('#feast-card')?.remove(); }
   else if (el.dataset.standingKind) { settings.standing = { ...settings.standing, [el.dataset.standingKind]: el.value || undefined }; persistSettings(); updateHUD(true); if (panel) renderPanel(); }
-  else if (el.id === 'audio-setting') { settings.audio = el.checked; persistSettings(); sound.setEnabled(el.checked).then(() => { const menu = $('#score-choice'); if (menu) { menu.disabled = !sound.enabled; menu.value = sound.score?.key ?? ''; } }).catch(() => notify('Audio is unavailable in this browser.', true)); }
+  else if (el.id === 'audio-setting') { settings.audio = el.checked; persistSettings(); sound.setEnabled(el.checked).then(() => sound.score?.pending).then(() => { titleState(); const menu = $('#score-choice'); if (menu) { menu.disabled = !sound.enabled; menu.value = sound.score?.key ?? ''; } }).catch(() => notify('Audio is unavailable in this browser.', true)); }
   else if (el.id === 'score-choice') sound.score?.choose(el.value);
   else if (el.id === 'graphics-setting') { settings.graphicsQuality = el.value; persistSettings(); notify('Detail applies the next time the game opens.', false, 'camera'); }
   else if (el.dataset.audioMix) { sound.setMix({ [el.dataset.audioMix]: Number(el.value) }); settings.audioMix = { ...sound.mix }; persistSettings(); }
@@ -1956,6 +2005,7 @@ document.addEventListener('keydown', ev => {
     else if (flowOpen) closeFlow();
     else if (document.body.classList.contains('photo')) togglePhoto(false);
     else if (panel) closePanel();
+    else if ($('#feast-card')) $('#feast-card').remove();
     else if (keyboardTile !== null) { keyboardTile = null; renderer.canvas.focus(); }
     else if (tool) { clearTool(); $('#construction-categories button')?.focus(); }
     else if (category) { category = null; renderBuildTray(); }
@@ -2034,7 +2084,7 @@ function loop(time) {
   const elapsed = Math.min(0.2, (time - lastTime) / 1e3);
   lastTime = time;
   if (started && !remote.view && !paused && !document.hidden) {
-    budget += elapsed * speed * 2;
+    budget += elapsed * dayRate(speed,settings.daySeconds);
     const term = campaignGoals(world)?.years * 360;
     const days = Math.min(32, Math.floor(budget), term > world.day ? term - world.day : Infinity);
     if (days) {
