@@ -355,7 +355,7 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
    else if(a.kind==='sortie'){const b=picture.band,k=Math.max(0,(b?.sortie?.progress??1)-a.lag),from=b?.sortie?.from??b?.meet??a,to=b?.meet??a;x=from.x+(to.x-from.x)*k+a.ox*.4;z=from.z+(to.z-from.z)*k+a.oz*.4;heading=Math.atan2(to.x-from.x,to.z-from.z);a.moving=true;y=ground(x,z);}
    else if(clash&&a.kind==='fighter'){
     const u=clash.units.find(u=>u.side===a.side&&u.i===a.unitIndex);
-    if(u){x=u.x;z=u.z;y=ground(x,z);heading=a.face+(u.power?u.press*.32:Math.PI);a.moving=!!u.power;bob=u.power?u.press*.035:0;a.power=u.power;}
+    if(u){x=u.x;z=u.z;y=ground(x,z);heading=a.face+(u.power&&!u.retreat?u.press*.32:Math.PI);a.moving=u.retreat||!!u.power;bob=u.power?u.press*.035:0;a.power=u.power;}
    }
    else if(a.kind==='band'||a.kind==='fighter'||a.kind==='raidship'){const at=anchorOf(a)??a,beat=time*2.6+a.seed*1.9,lunge=a.kind==='fighter'&&!a.cheer?Math.max(0,Math.sin(beat))*.13*(a.side==='town'?1:-1):0,side=a.kind==='fighter'&&!a.cheer?Math.sin(time*1.3+a.seed*2.7)*.05:0;
     x=at.x+a.ox+a.dir.x*lunge-a.dir.z*side;z=at.z+a.oz+a.dir.z*lunge+a.dir.x*side;heading=a.face+(a.still?Math.sin(time*.4+a.seed)*.8:0);a.moving=!a.still&&!a.cheer;

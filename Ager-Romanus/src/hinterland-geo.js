@@ -34,12 +34,41 @@ export function landBetween(south, north) {
   };
 }
 
+// Reserve complete groups of five. On a headland a simple list of the
+// closest plots can split a hamlet between opposite sides of a bay.
+function groupPlots(candidates, want, cell, town, dry) {
+  const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+  const anchors=[];
+  for(const c of candidates) for(const [dx,dy] of [[-1,-1],[-1,1],[1,-1],[1,1]]){
+    const a={x:c.x+dx*cell/2,y:c.y+dy*cell/2};
+    if(distance(a,town)<cell*1.35 || a.x<55 || a.y<50 || a.x>RURAL_WIDTH-55 || a.y>RURAL_HEIGHT-50)continue;
+    if(anchors.some(b=>distance(a,b)<1)||!dry(a.x,a.y))continue;
+    anchors.push(a);
+  }
+  const groups=[];
+  let available=candidates;
+  for(let i=0;i<want;i+=5){
+    const count=Math.min(5,want-i);
+    let best=null,score=Infinity;
+    for(const a of anchors){
+      if(groups.some(g=>distance(g.anchor,a)<cell))continue;
+      const near=available.filter(c=>distance(a,c)<3.8*cell)
+        .sort((b,c)=>distance(a,b)-distance(a,c)||b.score-c.score).slice(0,count);
+      if(near.length<count)continue;
+      const cost=near.reduce((v,c)=>v+c.score+distance(a,c)*1.6,0);
+      if(cost<score){score=cost;best={anchor:a,plots:near};}
+    }
+    if(!best)return null;
+    groups.push(best);available=available.filter(c=>!best.plots.includes(c));
+  }
+  return groups;
+}
 const cache = new Map();
 /** The town's rural window, or null for places without real coordinates. */
 export function ruralGeography(w) {
   const place = placeForWorld(w);
   if (!place || w.options?.scenario === 'generated-colony' || !Number.isFinite(place.lon)) return null;
-  const key = `${place.id}:${w.options.scenario}`;
+  const key = `${place.id}:${w.options.scenario}:${w.estates?.length??20}`;
   if (cache.has(key)) return cache.get(key);
   const cos = Math.cos(place.lat * Math.PI / 180), latSpan = RURAL_HEIGHT * METRES_PER_PX / 111320, lonSpan = RURAL_WIDTH * METRES_PER_PX / (111320 * cos);
   const bounds = [place.lon - lonSpan / 2, place.lat - latSpan / 2, place.lon + lonSpan / 2, place.lat + latSpan / 2];
@@ -53,24 +82,32 @@ export function ruralGeography(w) {
   const irregular = place.id === 'agyrium', cell = CENTURIA_M / METRES_PER_PX;
   const ok = (x, y) => { const [lon, lat] = unproject(x, y); return onLand(lon, lat) && !marshAt(lon, lat); };
   // Candidate allotments: grid cells (or jittered points) on dry land, near the town, away from steep or high ground.
-  // Strict pass first (whole cell dry), then cells with a dry centre and most corners, until every estate has land.
+  // Move the entire survey grid on narrow coasts instead of filling the last
+  // holdings with partial sea cells. Preserve the spacing and the town anchor.
   const want = w.estates?.length ?? 20, candidates = [];
-  for (const corners of [5, 3]) {
-    if (candidates.length >= want) break;
+  const offsets = [0,1,-1,2,-2,3,-3,4].map(n=>n*cell/8);
+  const shifts = offsets.flatMap(dx=>offsets.map(dy=>[dx,dy]));
+  let gridShift, groups;
+  for (const shift of shifts) {
+    gridShift = shift;
     candidates.length = 0;
     for (let j = -5; j <= 5; j++) for (let i = -7; i <= 7; i++) {
       const jitter = irregular ? [(noise(i + 40, j + 40) - .5) * cell * .5, (noise(j + 80, i + 80) - .5) * cell * .5] : [0, 0];
-      const x = town.x + (i + .5) * cell + jitter[0], y = town.y + (j + .5) * cell + jitter[1], d = Math.hypot(x - town.x, y - town.y);
-      if (d < cell * 1.2 || x < 50 || y < 70 || x > RURAL_WIDTH - 50 || y > RURAL_HEIGHT - 50 || !ok(x, y)) continue;
-      const h = cell * .42;
-      if ([[-h, -h], [h, -h], [h, h], [-h, h]].filter(([dx, dy]) => ok(x + dx, y + dy)).length < corners - 1) continue;
+      const x = town.x + (i + .5) * cell + shift[0] + jitter[0], y = town.y + (j + .5) * cell + shift[1] + jitter[1], d = Math.hypot(x - town.x, y - town.y);
+      const h = cell / 2 - 6;
+      if (d < cell * 1.2 || x < h || y < h || x > RURAL_WIDTH - h || y > RURAL_HEIGHT - h || !ok(x, y)) continue;
+      if (![[-h,-h],[h,-h],[h,h],[-h,h],[0,-h],[0,h],[-h,0],[h,0]].every(([dx,dy])=>ok(x+dx,y+dy))) continue;
       const [lon, lat] = unproject(x, y), e = elevation(lon, lat), [l2, t2] = unproject(x + cell / 2, y), slope = Math.abs(elevation(l2, t2) - e);
       candidates.push({ x, y, score: d + Math.max(0, e - town.elevation - 60) * 2.2 + slope * 6 });
     }
+    if(candidates.length<want)continue;
+    groups=groupPlots(candidates,want,cell,town,ok);
+    if(groups)break;
   }
-  candidates.sort((a, b) => a.score - b.score || a.y - b.y || a.x - b.x);
-  // Estates go round the town in order of bearing, so each hamlet's five holdings lie together.
-  const cells = candidates.slice(0, want).sort((a, b) => Math.atan2(a.y - town.y, a.x - town.x) - Math.atan2(b.y - town.y, b.x - town.x)).map(({ x, y }) => ({ x, y, polygon: irregular ? null : [[x - cell / 2 + 6, y - cell / 2 + 6], [x + cell / 2 - 6, y - cell / 2 + 6], [x + cell / 2 - 6, y + cell / 2 - 6], [x - cell / 2 + 6, y + cell / 2 - 6]] }));
+  // Unknown places without room for all their plots use the authored
+  // countryside rather than showing wet fields or dropping real holdings.
+  if(!groups){cache.set(key,null);return null;}
+  const cells = groups.flatMap(({plots})=>plots).map(({ x, y }) => ({ x, y, polygon: irregular ? null : [[x - cell / 2 + 6, y - cell / 2 + 6], [x + cell / 2 - 6, y - cell / 2 + 6], [x + cell / 2 - 6, y + cell / 2 - 6], [x - cell / 2 + 6, y + cell / 2 - 6]] }));
   if (irregular) for (const c of cells) {
     let polygon = Array.from({ length: 10 }, (_, k) => { const a = k / 10 * Math.PI * 2, r = cell * (.62 + noise(Math.round(c.x), k) * .18); return [c.x + Math.cos(a) * r, c.y + Math.sin(a) * r]; });
     for (const o of cells) {
@@ -99,7 +136,7 @@ export function ruralGeography(w) {
   const sanctuary = [1.5, 2.2, 3].flatMap(r => Array.from({ length: 12 }, (_, k) => ({ x: town.x + Math.cos(k * Math.PI / 6 + .3) * r * cell, y: town.y + Math.sin(k * Math.PI / 6 + .3) * r * cell }))).find(p => ok(p.x, p.y) && !cells.some(c => Math.hypot(c.x - p.x, c.y - p.y) < cell * .6)) ?? { x: town.x, y: town.y + cell * 1.2 };
   // The compass bearing from the town towards each neighbour, for anything that comes or goes by that road.
   const bearings = (w.neighbors ?? []).map((n, i) => { const at = PLACE_COORDINATES[n.name]; if (!at) return i * Math.PI / 2 + Math.PI / 4; const [x, y] = project(...at); return Math.atan2(y - town.y, x - town.x); });
-  const geo = { place, bounds, cos, project, unproject, elevation, onLand, town, cell, irregular, cells, roads, tracks, bearings, rivers, sanctuary, inDem, profile };
+  const geo = { place, bounds, cos, project, unproject, elevation, onLand, town, cell, gridShift, anchors:groups.map(g=>g.anchor), irregular, cells, roads, tracks, bearings, rivers, sanctuary, inDem, profile };
   cache.set(key, geo);
   return geo;
 }

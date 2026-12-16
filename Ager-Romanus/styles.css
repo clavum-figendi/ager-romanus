@@ -1698,3 +1698,60 @@ button.town-pin { pointer-events:auto; }
  .rl-kindred { grid-template-columns:minmax(0,1fr); }
  .family-branches button { flex:1 1 42%; font-size:13px; }
 }
+
+/* Phone: one thumb dock and a single expanding sheet over the map. */
+[data-mobile-tray] { display:none; }
+.command-review h3,.civic-case h3,.watch-orders h4 {display:flex;align-items:center;gap:8px}
+.watch-orders button[aria-pressed=true] {border-color:#98672f; box-shadow:inset 0 0 0 2px #98672f66}
+@media (max-width:760px) {
+ body.playing { --foot: max(6px,env(safe-area-inset-bottom)); --safe: max(6px,env(safe-area-inset-top)); --maps: calc(var(--safe) + 108px); --above:calc(var(--foot) + 118px); }
+ body.playing.hud-folded { --maps:calc(var(--safe) + 62px); }
+ body.playing .hud {top:var(--safe);left:6px;right:6px;gap:2px; padding:4px;justify-content:space-between;align-content:flex-start;}
+ .playing .hud .crest,.playing .hud .hud-fold,.playing .hud .fire-alert {margin:0;width:44px;height:44px;min-width:44px;flex-shrink:0;justify-content:center;padding:0;order:0;}
+ .playing .hud .hud-fold {order:2}
+ .playing .hud #date {order:1;height:44px;min-width:44px;flex:1;justify-content:center;overflow:hidden;padding:0;white-space:nowrap;}
+ .playing .hud .fire-alert span,.playing .hud .war-ribbon {display:none}
+ .playing .hud .ledger {order:3;flex:0 0 100%;width:100%;gap:0;scrollbar-width:none;overflow-y:hidden;}
+ .playing .hud .ledger .stat {flex:0 0 20%;min-width:44px;height:44px;flex-direction:column;justify-content:center;gap:0;padding:0;overflow:hidden;}
+ .playing .hud .ledger .stat strong {font-size:13px;line-height:16px;}
+ .playing .hud .ledger .stat .ico {width:22px;height:22px;}
+ .playing .hud .ledger .stat .runway {position:absolute;top:0;right:0;bottom:auto;}
+ .playing .hud .ledger .stat:after {display:none;}
+ .playing .hud .ledger .ring {width:20px;height:20px;}
+ body.playing .scales,body.playing .lenses,body.playing .feed {top:var(--maps);}
+ .playing .scales {left:6px;padding:3px;}
+ .playing .scales button {width:46px;height:44px;}
+ .playing .lenses {right:6px;}
+ body.playing .finder,body.playing .goals-card,body.playing #dispatch {top:calc(var(--maps) + 58px);}
+ body.playing .finder {max-width:calc(100vw - 12px);}
+ body.playing .goals-card {left:6px;max-width:calc(100vw - 72px);max-height:24vh;overflow:auto;}
+ body.playing #dispatch {right:6px;}
+ body.playing .undo-chip {top:calc(var(--maps) + 2px);left:163px;}
+ .playing .rail {bottom:calc(var(--foot) + 60px);width:calc(100vw - 12px);max-width:480px;grid-template-columns:repeat(8,minmax(44px,1fr));overflow:auto;scrollbar-width:none;padding:2px;gap:0;}
+ .playing .rail button {width:100%;min-width:44px;height:46px;}
+ .playing .clock {bottom:var(--foot);left:50%;right:auto;transform:translateX(-50%);width:min(480px,calc(100vw - 12px));height:54px;padding:3px 6px;gap:5px;z-index:18;}
+ .playing .clock #pause {width:46px;height:46px;flex:none;}
+ .playing .clock #pause svg {width:40px;height:40px;}
+ [data-mobile-tray] {display:flex;flex:1;gap:4px;align-items:center;}
+ [data-mobile-tray] button {min-width:44px;height:46px;flex:1;display:grid;place-items:center;align-content:center;gap:1px;border-radius:9px;color:#faeccb;font:600 12px var(--ui,sans-serif);}
+ [data-mobile-tray] button[aria-expanded=true] {background:#76582e;box-shadow:inset 0 0 0 1px #d4ae62;}
+ body:not([data-view=city]) [data-sheet=build] {display:none;}
+ .playing .clock .speeds {position:absolute;bottom:112px;right:0;gap:4px;border:1px solid #977445;background:#281f19f7;padding:7px;border-radius:14px;}
+ .playing .speeds button {min-width:44px;height:44px;}
+ .playing .chart-room {bottom:var(--above);left:auto;right:6px;}
+ .playing .works,.playing #guide,.playing .inspector {bottom:var(--above);top:auto;z-index:16;}
+ .playing .works {width:min(550px,calc(100vw - 12px));max-width:none;gap:6px;}
+ .playing .work-tabs {width:100%;padding:4px;}
+ .playing .work-tray {max-width:100%;max-height:44vh;overflow:auto;}
+ .playing .inspector {left:6px;right:6px;max-height:min(42vh,calc(100vh - var(--maps) - 248px));}
+ .playing #guide {left:6px;right:6px;max-height:40vh;overflow:auto;padding-right:54px;min-height:110px;}
+ .playing #guide button,.playing .inspector .x {min-width:44px;min-height:44px;}
+ .playing #guide .guide-picture,.playing #guide .guide-picture img {width:44px;height:44px;}
+ .playing:not([data-sheet=guide]) #guide,.playing:not([data-sheet=time]) .speeds,.playing:not([data-sheet=build]) .works,
+ .playing[data-sheet] .chart-room,.playing[data-sheet] .inspector {display:none;}
+ .playing #placement {bottom:var(--above);max-width:calc(100vw - 120px);left:6px;transform:none;}
+ .playing .toasts {top:calc(var(--maps) + 132px);pointer-events:none;}
+ .playing[data-sheet] .toasts {display:none;}
+ .watch-orders button,.civic-case button {min-height:44px;}
+}
+@media(max-width:370px){.playing .rail{width:100%;}.playing .hud #date small{display:none;}}

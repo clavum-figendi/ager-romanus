@@ -1,3 +1,4 @@
+import {appointed} from './civic-year.js';
 import { escapeHTML as e } from './view.js';
 import { ico } from './icons.js';
 import { mandates, pledgeStatus, promiseReward, promisePenalty } from './public-promise.js';
@@ -20,6 +21,7 @@ const appeal = {
 };
 const incumbent = w => w.society.actors.find(a=>a.id===w.society.player);
 export function pledgeOrder(w,choice) {
+  if(appointed(w))return null;
   const policy = platforms[w.options.scenario]?.[choice-1];
   if (!policy || incumbent(w).platform === policy) return null;
   return {type:'society.platform',candidate:w.society.player,policy};
@@ -35,7 +37,7 @@ export function pledgePanel(w, deadline) {
     if (!status) return '';
     const targets = status.targets.map(t => `<li>${ico(t.value >= t.target ? 'check' : 'target',18)} ${t.value.toLocaleString('en')} of ${t.target.toLocaleString('en')} ${e(t.label)}</li>`).join('');
     const policy=platforms[w.options.scenario][choice-1];
-    const backing=!chosen||ended?'':`<p class="small">${appeal[policy]}<br>${incumbent(w).platform===policy?'Already adopted':`<button class="secondary" data-back-pledge>Adopt this platform${incumbent(w).platform?' · replaces current appeal, −2 legitimacy':''}</button>`}</p>`;
+    const backing=!chosen||ended||appointed(w)?'':`<p class="small">${appeal[policy]}<br>${incumbent(w).platform===policy?'Already adopted':`<button class="secondary" data-back-pledge>Adopt this platform${incumbent(w).platform?' · replaces current appeal, −2 legitimacy':''}</button>`}</p>`;
     return `<article><strong>${e(status.name)}</strong><ul>${targets}</ul>${chosen ? '<b>' + (ended ? status.kept ? 'Promise kept' : 'Promise broken' : status.kept ? 'On course' : 'Still to do') + '</b>' : '<button class="secondary" data-pledge="' + choice + '">Make this promise</button>'}${backing}</article>`;
   });
   return `<h3>${e(mandate[0])}</h3><p>${chosen ? 'Both targets are judged on day ' + deadline + '.' : 'Choose one additional objective for this campaign. Both targets must hold at the end. The choice is final.'} Each constituency gains up to ${promiseReward} support for success or loses up to ${promisePenalty} for failure.</p><div class="pledges">${paths.join('')}</div>`;

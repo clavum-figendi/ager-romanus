@@ -9,6 +9,7 @@ import {validateCredit,executeCredit,advanceCredit,resolveDebt} from './society-
 import {validateSocietyState} from './society-validation.js';
 import {realmLabor,recordTenant} from './realm.js';
 import {civilYearDays} from './civil-calendar.js';
+import {appointed,review} from './civic-year.js';
 import {houseRunner,houseAllied,houseElection,standing,comitial,sitsIn} from './house.js';
 import {houseVotes} from './town-houses.js';
 import {townOf} from './towns.js';
@@ -238,6 +239,7 @@ function rankCandidates(w,office,poll){
  return ballots;
 }
 export function electionForecast(w){
+ if(appointed(w))return null;
  const s=w.society,office=s?.offices.find(o=>o.id===s.primaryOffice);
  if(!office||!w.settlement?.realm?.house||w.options.information==='strict')return null;
  const ballots=rankCandidates(w,office,false);
@@ -268,7 +270,13 @@ export function advanceSociety(w,ctx={}){
   for(let d=s.lastDay+1;d<=target;d++){
    w.day=d;advanceTenures(w,d,ctx);advanceCredit(w,d,ctx,memory);advanceReligion(w,d,ctx,memory);advanceInformation(w,d,ctx,memory);
    // The comitia never meet on a feast day the town keeps.
-   for(const office of s.offices)if(d>=office.nextElection&&comitial(w,d)){if(auspicesForbid(w,office,d))postpone(w,office,d,ctx);else election(w,office,ctx);}
+   for(const office of s.offices)if(d>=office.nextElection){
+    if(appointed(w)){
+     review(w,office,ctx);office.termStart=d;office.nextElection=d+termOf(w,office,d);authority(w);
+    }else if(comitial(w,d)){
+     if(auspicesForbid(w,office,d))postpone(w,office,d,ctx);else election(w,office,ctx);
+    }
+   }
   }
  }finally{w.day=target;}
  function trimDisputes(){

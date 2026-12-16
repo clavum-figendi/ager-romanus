@@ -14,7 +14,7 @@ const scripts=['browser.mjs','decisions.browser.mjs','content.browser.mjs','cont
 scripts.push('quiet-town.browser.mjs','magistrate.browser.mjs','street-news.browser.mjs','distribution.browser.mjs');
 scripts.push('client-journey.browser.mjs','client-journey-gaps.browser.mjs','presentation-regressions.browser.mjs','presentation-details.browser.mjs');
 scripts.push('scene-fallback-motion.browser.mjs');
-scripts.push('audio-pack.browser.mjs','encounter.browser.mjs');
+scripts.push('audio-pack.browser.mjs','encounter.browser.mjs','civic-year.browser.mjs','country-clock.browser.mjs','mobile-hud.browser.mjs');
 scripts.push('build-planner.browser.mjs','input-preservation.browser.mjs','shared-ui.browser.mjs','route-confirm.browser.mjs','imported-art.browser.mjs','imported-art.offline.mjs');
 scripts.push('scene-static-batches.browser.mjs');
 scripts.push('territory-targets.browser.mjs');

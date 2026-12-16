@@ -29,10 +29,37 @@ export function encounterFrame(attack,defence,progress){
 }
 export function battleScene(b,fraction=0){
  if(b?.phase!=='fight'||!b.defenders)return null;
- const frame=encounterFrame(b.strength,b.defence,(4-b.days+fraction)/4),d=b.dir;
+ const progress=Math.min(1,(4-b.days+fraction)/4),d=b.dir;
+ const frame=encounterFrame(b.strength,b.withdrawing??b.defence,b.withdrawing?0:progress);
  const x=b.sea?b.meet.x:(b.meet.x+b.to.x)/2,z=b.sea?b.meet.z:(b.meet.z+b.to.z)/2;
  for(const u of frame.units){const s=u.side==='town'?-1:1;
+  if(b.formation){
+   if(b.formation==='reserve'&&u.side==='town'){
+    u.across=(u.i%4-1.5)*.4;u.back+=Math.floor(u.i/4)*.26;
+   }
+   const losing=u.side==='town'?b.defence<b.strength:b.defence>=b.strength;
+   const fall=b.formation==='withdraw'&&u.side==='town'?progress:losing?Math.max(0,(progress-.7)/.3):0;
+   u.retreat=fall>0;if(u.retreat){u.press=0;u.back+=fall*1.6;}
+  }
   u.x=x+d.x*s*u.back-d.z*u.across;u.z=z+d.z*s*u.back+d.x*u.across;
  }
  return frame;
+}
+// Abstract civic watch. Strength is a rating, not a population or casualty ledger.
+export const formations=Object.freeze({line:'Line',reserve:'Reserve',withdraw:'Withdraw'});
+export function watchIssue(w,formation){
+ if(!w.civic||!w.authority.levy)return 'Only the current office can direct the watch.';
+ if(w.civic.watch.formation===formation)return 'Standing order already in effect.';
+ if(w.settlement.world.threats.some(t=>t.arrives-w.day<=4))return 'The watch is already in contact.';
+ return null;
+}
+export function watchStrength(w,base){
+ const watch=w.civic?.watch;if(!watch)return base;
+ if(watch.formation==='withdraw')return 0;
+ return Math.max(0,Math.floor(base*((watch.formation==='reserve'?90:100)+Math.trunc((watch.morale-60)/2))/100));
+}
+export function watchResult(w,won){
+ const g=w.civic.watch,keep=g.formation==='reserve';
+ g.last=g.formation==='withdraw'?'withdraw':won?'held':'retreat';
+ g.day=w.day;g.morale=Math.max(0,Math.min(100,g.morale+(g.last==='withdraw'?-4:won?8:keep?-8:-18)));
 }

@@ -1,3 +1,5 @@
+import {formations,watchIssue} from './encounter.js';
+import {answerHearing,objection,civicDay,beginCivic,validateCivic,appointed,appraisal} from './civic-year.js';
 import {pledgeStatus,promiseDeadline,promiseReward,promisePenalty} from './public-promise.js';
 import {validateFounding,applyFounding} from './founding.js';
 import {initializeLegalPopulation,validatePopulationOptions} from './legal-population.js';
@@ -99,7 +101,7 @@ function makeMap(w) {
 }
 export function createWorld(seed=240,options={}) {
  if(!int(seed,0,4294967295)||!options||typeof options!=='object'||Array.isArray(options)) throw new Error('Invalid scenario seed/options');
- if(Object.keys(options).some(k=>!['historyMode','climate','scenario','content','rules','evidenceProfile','contractRevision','populationRevision','governanceRevision','economyRevision','chronicleRevision','hazardRevision','settlementRevision','difficulty','information','founding','era'].includes(k)))throw new Error('Unknown scenario option');
+ if(Object.keys(options).some(k=>!['historyMode','climate','scenario','content','rules','evidenceProfile','contractRevision','populationRevision','governanceRevision','economyRevision','chronicleRevision','hazardRevision','settlementRevision','difficulty','information','founding','era','civicRevision'].includes(k)))throw new Error('Unknown scenario option');
  validateContractRevision(options);validateSettlementOptions(options);validateFounding(options);validatePopulationOptions(options);validateGovernanceOptions(options);validateNativeEconomyOptions(options);
  const content=settlementLevel({options})?settlementContent(options.content??DEFAULT_CONTENT,settlementLevel({options})):options.content??DEFAULT_CONTENT;validateContent(content);
  const scenario=options.scenario??'colony',definition=content.scenarios[scenario];if(!definition)throw new Error('Unknown scenario');
@@ -165,6 +167,7 @@ export function createWorld(seed=240,options={}) {
  if(Object.hasOwn(options,'settlementRevision'))w.options.settlementRevision=options.settlementRevision;
  for(const k of ['difficulty','information'])if(Object.hasOwn(options,k))w.options[k]=options[k];
  initializeSettlement(w);
+ beginCivic(w,options);
  return w;
 }
 function validateNativeEconomyOptions(options){validateEconomyOptions(options);if(Object.hasOwn(options,'economyRevision')&&options.contractRevision!=='contracts-v1')throw new Error('The frontier economy requires Contracts v1');}
@@ -199,6 +202,8 @@ function safeCommandType(c){
 }
 function syntax(c,w) {
  const type=safeCommandType(c);if(type===null)return false;
+ if(type==='civic.watch')return !!w.civic&&Object.keys(c).length===2&&typeof c.formation==='string'&&Object.hasOwn(formations,c.formation);
+ if(type==='civic.answer')return !!w.civic&&Object.keys(c).length===3&&int(c.stage,1,2)&&int(c.choice,1,2);
  if(type==='promise')return Object.keys(c).length===2&&int(c.choice,1,2);
  if(type.startsWith('economy.'))return Boolean(w.options.economyRevision)&&economySyntax(c);
  if(type==='fire.fight')return hasSpatialFire(w)&&Object.keys(c).length===2&&int(c.tile,0,w.map.tiles.length-1);
@@ -274,6 +279,8 @@ function validate(w,c) {
   return validate(w,c.command);
  }
  if(!syntax(c,w)) return fail('MALFORMED','The command contains an invalid value, is incomplete, or has unexpected fields.');
+ if(type==='civic.watch'){const reason=watchIssue(w,c.formation);return reason?fail('WATCH',reason):null;}
+ if(type==='civic.answer'){const reason=objection(w,c);return reason?fail('HEARING',reason):null;}
  if(type==='promise')return !w.settlement||w.options.information==='strict'||w.promise||w.day>=promiseDeadline(w)||!pledgeStatus(w,c.choice)?fail('PROMISE','No public promise is available.'):null;
  switch(c.type) {
  case 'construction.cancel': {
@@ -338,6 +345,8 @@ function apply(w,c) {
  if(c.type.startsWith('settlement.')||c.type.startsWith('realm.')){executeSettlementCommand(w,c,{report:(...a)=>report(w,...a),refresh:()=>refresh(w)});refresh(w);return {ok:true};}
  if(c.type.startsWith('society.')){const r=executeSocietyCommand(w,c,societyContext(w));if(r.ok)syncProducts(w);return r;}
  switch(c.type) {
+ case 'civic.watch':w.civic.watch.formation=c.formation;break;
+ case 'civic.answer':answerHearing(w,c,societyContext(w),release);break;
  case 'promise':
   w.promise={pledge:c.choice,values:null};
   report(w,'politics','Public promise made',pledgeStatus(w,c.choice).name+' · judgment on day '+promiseDeadline(w)+'.','significant');
@@ -764,7 +773,7 @@ function judgePromise(w){
  });
  report(w,'politics','Public promise '+(status.kept?'kept':'broken'),status.name+' · '+changes.join(', ')+'.','significant');
 }
-function closeDay(w,c){runCrops(w,c);w.day=c.day;advanceLogistics(w,societyContext(w));dailySociety(w);advanceGovernance(w,societyContext(w));advanceEconomy(w);if(w.settlement?.realm)dailyRealm(w,{report:(...a)=>report(w,...a),refresh:()=>refresh(w)});if(w.settlement?.world?.threats.length){dailyWorld(w,{report:(...a)=>report(w,...a)});refresh(w);}if(w.settlement&&w.day%NUNDINAE===0)nundinae(w);if(w.fires){dailyFire(w,k=>role(w,k),fireCtx(w));refresh(w);}if(w.promise&&!w.promise.values&&w.day===promiseDeadline(w))judgePromise(w);constructionReservations.delete(w);inspectionDays.delete(w);}
+function closeDay(w,c){runCrops(w,c);w.day=c.day;advanceLogistics(w,societyContext(w));if(appointed(w))w.civic.marks+=appraisal(w).score;dailySociety(w);advanceGovernance(w,societyContext(w));advanceEconomy(w);if(w.settlement?.realm)dailyRealm(w,{report:(...a)=>report(w,...a),refresh:()=>refresh(w)});if(w.settlement?.world?.threats.length){dailyWorld(w,{report:(...a)=>report(w,...a)});refresh(w);}if(w.settlement&&w.day%NUNDINAE===0)nundinae(w);if(w.fires){dailyFire(w,k=>role(w,k),fireCtx(w));refresh(w);}if(w.promise&&!w.promise.values&&w.day===promiseDeadline(w))judgePromise(w);if(w.civic)civicDay(w,societyContext(w));constructionReservations.delete(w);inspectionDays.delete(w);}
 function runEvent(w,c){const e=popEvent(w.queue);w.day=e.day;if(e.phase>2)runCrops(w,c);dispatchEvent(w,e,c.allocation,c.options);return structuredClone(e);}
 export function stepOneEvent(w){
  for(let n=0;n<36000;n++){
@@ -808,14 +817,14 @@ function record(value,required,optional='') {
 }
 const PETITION_CHOICES={levy:['accept','refuse'],debt:['relief','defer'],harvest:['ration','watch'],festival:['fund','postpone'],woodland:['protect','work'],crowding:['credit','wait'],...LIVING_PETITIONS,...STORY_PETITIONS,...WORLD_PETITION_CHOICES,...REALM_PETITION_CHOICES};
 function validateSchema(w) {
- record(w,'version contentHash seed startYearBCE options day treasury grain timber stone iron ore tools price population housing labor baseLabor weather harvestForecast taxRate ration conserve historyMode health activeLevy levyDue festivalUntil lastFestival climateMemory disruptionUntil authority cohorts estates neighbors routes shipments factions herds pasture petitionHistory privateReviews deposits events decisions journal queue nextSeq nextEvent nextShipment nextDecision stats map content inventory society logistics','origin geography living governance economy fires settlement promise');
+ record(w,'version contentHash seed startYearBCE options day treasury grain timber stone iron ore tools price population housing labor baseLabor weather harvestForecast taxRate ration conserve historyMode health activeLevy levyDue festivalUntil lastFestival climateMemory disruptionUntil authority cohorts estates neighbors routes shipments factions herds pasture petitionHistory privateReviews deposits events decisions journal queue nextSeq nextEvent nextShipment nextDecision stats map content inventory society logistics','origin geography living governance economy fires settlement promise civic');
  if(Object.hasOwn(w,'promise')){
   record(w.promise,'pledge values');
   const {pledge,values}=w.promise;
   requireState(w.settlement&&w.options.information!=='strict'&&promiseDeadline(w)>0&&int(pledge,1,2),'public promise');
   requireState(w.day<promiseDeadline(w)?values===null:Array.isArray(values)&&values.length===2&&values.every(v=>Number.isSafeInteger(v)),'promise readings');
  }
- record(w.options,'historyMode climate scenario','rules evidenceProfile contractRevision populationRevision governanceRevision economyRevision chronicleRevision hazardRevision settlementRevision difficulty information founding era');validateFounding(w.options);validateContractRevision(w.options);validatePopulationOptions(w.options);validateGovernanceOptions(w.options);validateNativeEconomyOptions(w.options);validateChronicleOptions(w.options);evidenceProfileOf(w);record(w.authority,'construct spend tax trade ritual levy');
+ record(w.options,'historyMode climate scenario','rules evidenceProfile contractRevision populationRevision governanceRevision economyRevision chronicleRevision hazardRevision settlementRevision difficulty information founding era civicRevision');validateFounding(w.options);validateContractRevision(w.options);validatePopulationOptions(w.options);validateGovernanceOptions(w.options);validateNativeEconomyOptions(w.options);validateChronicleOptions(w.options);evidenceProfileOf(w);record(w.authority,'construct spend tax trade ritual levy');
  record(w.map,'width height tiles');requireState(Array.isArray(w.map.tiles),'tiles');
  for(const t of w.map.tiles) {
   record(t,'id x y terrain owner road building fertility',settlementLevel(w)>=2?'estateId ground elevation':'estateId');
@@ -895,7 +904,14 @@ function validateSchema(w) {
  for(const s of w.shipments) requireState(w.queue.filter(e=>e.type==='arrival'&&e.data.id===s.id).length===(s.status==='transit'?1:0),'shipment event cardinality');
 }
 const EVENT_PHASES={weather:1,month:4,harvest:2,boundary:0,hazard:5,construction:2,arrival:3,festivalEnd:7,returnLevy:0,decisionExpire:6,errand:2};
-export function validateWorld(w) {
+export function validateWorld(w) { return validateSnapshot(w,false); }
+// A portable starting state deliberately has no journal. This is not a
+// recovery fallback: an ordinary save must account for its orders.
+export function validateAuthored(w) {
+ requireState(!w.origin&&w.journal?.length===0,'recursive/nonempty authored state');
+ return validateSnapshot(w,true);
+}
+function validateSnapshot(w,baseline) {
  safeTree(w);requireState(w&&typeof w==='object'&&!Array.isArray(w),'missing world');
  validateSchema(w);validateEconomy(w);validateFires(w,requireState,int);validateSettlement(w,requireState,int);if(Object.hasOwn(w.options,'hazardRevision'))requireState(w.options.hazardRevision===HAZARD_REVISION,'hazard revision');
  validateContent(w.content);requireState(w.version===VERSION&&w.contentHash===w.content.hash,'unsupported simulation/content version');
@@ -974,13 +990,14 @@ export function validateWorld(w) {
  for(const cap of Object.keys(w.authority))requireState(w.authority[cap]===w.society.offices.some(o=>sitsIn(w,o,w.society.player)&&o.capabilities.includes(cap)),'office authority accounting');
  const religion=w.society.religion;requireState(w.society.dailyLaborDelta===(religion.workUntil>w.day?-(religion.activeWork??0):0)+religion.visitors.filter(v=>v.depart>w.day).reduce((n,v)=>n+v.labor,0),'society labor accounting');
  validateJournal(w.journal,w.day,w);
- let promised=w.origin?.state?.promise?.pledge;
+ validateCivic(w,requireState,int,record,baseline);
+ let promised=baseline?w.promise?.pledge:w.origin?.state?.promise?.pledge;
  for(const entry of w.journal)if(entry.command.type==='promise'){
   requireState(!promised&&entry.day<promiseDeadline(w),'promise already made or too late');
   promised=entry.command.choice;
  }
  requireState(promised===w.promise?.pledge,'promise and journal disagree');
- if(w.origin){record(w.origin,'state');const s=w.origin.state;requireState(!s.origin&&s.journal?.length===0&&s.day<=w.day&&s.seed===w.seed&&s.contentHash===w.contentHash&&canonicalHash(s.options)===canonicalHash(w.options)&&canonicalHash(s.migration??null)===canonicalHash(w.migration??null),'authored origin');validateWorld(s);}
+ if(w.origin){record(w.origin,'state');const s=w.origin.state;requireState(!s.origin&&s.journal?.length===0&&s.day<=w.day&&s.seed===w.seed&&s.contentHash===w.contentHash&&canonicalHash(s.options)===canonicalHash(w.options)&&canonicalHash(s.migration??null)===canonicalHash(w.migration??null),'authored origin');validateAuthored(s);}
  return true;
 }
 function validateJournal(journal,day,w) {
@@ -1016,11 +1033,11 @@ export function exportReplay(w) {
 export function playReplay(text) {
  const e=parsePortable(text),{checksum,...data}=e;
  record(e,'format version contentHash content seed options day journal origin finalHash checksum');
- record(e.options,'historyMode climate scenario','rules evidenceProfile contractRevision populationRevision governanceRevision economyRevision chronicleRevision hazardRevision settlementRevision difficulty information founding era');validateFounding(e.options);validateContractRevision(e.options);validatePopulationOptions(e.options);validateGovernanceOptions(e.options);validateNativeEconomyOptions(e.options);validateChronicleOptions(e.options);replayBudget(e.day,e.journal);
+ record(e.options,'historyMode climate scenario','rules evidenceProfile contractRevision populationRevision governanceRevision economyRevision chronicleRevision hazardRevision settlementRevision difficulty information founding era civicRevision');validateFounding(e.options);validateContractRevision(e.options);validatePopulationOptions(e.options);validateGovernanceOptions(e.options);validateNativeEconomyOptions(e.options);validateChronicleOptions(e.options);replayBudget(e.day,e.journal);
  requireState(e.format==='ager-romanus-replay'&&e.version===VERSION&&e.contentHash===e.content.hash&&int(e.day,0,1000000000),'unsupported replay');
  validateContent(e.content);requireState(checksum===canonicalHash(data),'replay checksum');
  let w;
- if(e.origin){record(e.origin,'state');requireState(!e.origin.state.origin&&e.origin.state.journal?.length===0,'recursive/nonempty replay origin');validateWorld(e.origin.state);w=structuredClone(e.origin.state);requireState(w.seed===e.seed&&w.contentHash===e.contentHash&&canonicalHash(w.options)===canonicalHash(e.options)&&w.day<=e.day,'replay origin mismatch');w.origin=structuredClone(e.origin);deepFreeze(w.content);}
+ if(e.origin){record(e.origin,'state');requireState(!e.origin.state.origin&&e.origin.state.journal?.length===0,'recursive/nonempty replay origin');validateAuthored(e.origin.state);w=structuredClone(e.origin.state);requireState(w.seed===e.seed&&w.contentHash===e.contentHash&&canonicalHash(w.options)===canonicalHash(e.options)&&w.day<=e.day,'replay origin mismatch');w.origin=structuredClone(e.origin);deepFreeze(w.content);}
  else w=createWorld(e.seed,{...e.options,content:e.content});
  validateJournal(e.journal,e.day,w);
  const until=day=>{requireState(day>=w.day,'replay before authored origin');while(w.day<day)advance(w,Math.min(360000,day-w.day));};

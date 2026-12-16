@@ -5,7 +5,7 @@
 import {cityEncounter,encounterFrame} from './encounter.js';
 import { visualFor } from './scene-model.js';
 import { PLACE_COORDINATES } from './settlement-catalog.js';
-import { HOME, THREAT_NAMES, defenceOf, targetOf } from './settlement-world.js';
+import { HOME, THREAT_NAMES, defenceOf, responseStrength, targetOf } from './settlement-world.js';
 import { townOf } from './towns.js';
 
 const OUTCOMES = Object.freeze({ 'Raiders driven off': 'repelled', 'The band is caught in the fields': 'repelled', 'An estate is plundered': 'plundered', 'War bands burn the farms': 'plundered', 'Brigands raid the farms': 'plundered', 'Foragers strip the countryside': 'plundered', 'Pirates strike': 'plundered' });
@@ -80,13 +80,13 @@ export function militaryPicture(world, definitions, last = null) {
   if (threat) {
     const left = Math.max(0, threat.arrives - day), phase = left > CAMP_DAYS ? 'camp' : left > FIGHT_DAYS ? 'march' : threat.prepared === 'tribute' ? 'parley' : 'fight';
     const field = threat.target === 'estate' || threat.target === 'village', way = (threat.target === 'estate' && toEstate(world, threat.from, forum, threat.site)) || approach(world, definitions, threat.from, forum);
-    const progress = phase === 'camp' ? 0 : phase === 'march' ? (CAMP_DAYS - left) / (CAMP_DAYS - FIGHT_DAYS) : 1, defence = field ? threat.sally + (threat.prepared === 'muster' ? 25 : threat.prepared === 'allies' ? 20 : 0) : defenceOf(world, threat) + threat.sally;
+    const progress = phase === 'camp' ? 0 : phase === 'march' ? (CAMP_DAYS - left) / (CAMP_DAYS - FIGHT_DAYS) : 1, defence = responseStrength(world,threat);
     // Who stands against them: the men sent out wherever the band strikes; at the town also the garrison, the levy and the muster.
     const stand = threat.prepared !== 'shelter' && threat.prepared !== 'tribute' && (threat.sally || threat.prepared === 'allies' || threat.prepared === 'muster' || (!field && (garrison || levy || posts.length)));
     const defenders = stand && phase !== 'camp' ? clamp(Math.ceil(defence / 8), 4, 20) : 0, count = clamp(6 + Math.floor(threat.strength / 5), 8, 24);
     // In the last days the line closes; men fall on both sides as the fight goes on.
     const fought = phase === 'fight' && defenders ? (FIGHT_DAYS - left) / FIGHT_DAYS : 0, winning = defence >= threat.strength;
-    band = { id: threat.id, kind: threat.kind, culture: cultureOf(world, threat), name: THREAT_NAMES[threat.kind], target: threat.target, place: targetOf(world, threat), sally: threat.sally, ...way, phase, progress, days: left, strength: threat.strength, defence, prepared: threat.prepared, count, defenders,
+    band = { formation:world.civic?.watch.formation, id: threat.id, kind: threat.kind, culture: cultureOf(world, threat), name: THREAT_NAMES[threat.kind], target: threat.target, place: targetOf(world, threat), sally: threat.sally, ...way, phase, progress, days: left, strength: threat.strength, defence, prepared: threat.prepared, count, defenders,
       // The men sent out march from the forum to where they will stand while the band comes on, and wait there.
       sortie: defenders && phase !== 'camp' ? { from: forum, progress: phase === 'march' ? Math.min(1, progress * 1.6) : 1 } : null,
       fallen: { foe: Math.floor(count * (winning ? .35 : .15) * fought), town: Math.floor(defenders * (winning ? .12 : .3) * fought) } };
@@ -108,8 +108,9 @@ export function cityPicture(w,definitions,last=null){
  else if(b){
   b.progress=Math.min(1,(8-b.days)/4);
   if(b.sortie)b.sortie.progress=Math.min(1,b.progress*1.6);
-  if(b.phase==='fight'&&b.prepared!=='shelter'&&b.defence>0){
-   const units=encounterFrame(b.strength,b.defence,0).units;
+  if(b.phase==='fight'&&b.prepared!=='shelter'&&(b.defence>0||b.formation==='withdraw')){
+   if(b.formation==='withdraw')b.withdrawing=defenceOf(w,w.settlement.world.threats[0])+b.sally;
+   const units=encounterFrame(b.strength,b.withdrawing??b.defence,0).units;
    b.count=units.filter(u=>u.side==='foe').length;b.defenders=units.length-b.count;
    b.fallen={foe:0,town:0}; // spent strength means withdrawal, not population loss
   }

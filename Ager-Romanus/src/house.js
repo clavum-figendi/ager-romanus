@@ -1,3 +1,4 @@
+import {appointed} from './civic-year.js';
 // The governing house, the town's sacred year and its register of statuses (settlementRevision 'settlement-v6').
 //
 // The house. Office belongs to a man, power to his family. The player is the house: while any man of it holds the
@@ -89,6 +90,7 @@ export const houseAllied = (w, actor) => !!houseOf(w)?.alliances.some(x => x.act
 // Colonies elected two chief magistrates with equal powers (duoviri, or praetors in the older Latin colonies): the winner
 // of the vote for the town's office holds it, and the runner-up sits beside him as his colleague (Lex Ursonensis 62; Cicero, De lege agraria 2.93, on the duoviri of Capua who styled themselves praetors).
 const secondOf = w => {
+  if(appointed(w))return null;
   const s = w.society, office = houseOf(w) && s?.offices?.find(o => o.id === s.primaryOffice), poll = office && s.elections.filter(x => x.office === office.id).at(-1);
   // Before the first vote the town's founding colleague is the first of the rival houses.
   if (!poll) return office && office.holder !== 'fabia' && s.actors.some(a => a.id === 'fabia') ? 'fabia' : null;

@@ -1,0 +1,41 @@
+// A phone changes the arrangement, never the command path. Keep the existing
+// clock, works catalogue and guide, including their desktop state and handlers.
+import {ico} from './icons.js';
+export function installMobileHUD(){
+ const phone=matchMedia('(max-width:760px)'),body=document.body;
+ const clock=document.querySelector('.clock'),guide=document.querySelector('#guide');
+ if(clock.hasAttribute('data-mobile-hud'))return;
+ clock.setAttribute('data-mobile-hud','');
+ const tray=document.createElement('nav');tray.setAttribute('data-mobile-tray','');tray.setAttribute('aria-label','Phone controls');
+ const controls=[['build','workshop','Build','construction-categories'],['guide','chronicle','Guide','guide'],['time','hourglass','Speed','calendar-speeds']];
+ clock.querySelector('.speeds').id='calendar-speeds';
+ tray.innerHTML=controls.map(([id,icon,label,target])=>`<button data-sheet="${id}" aria-controls="${target}" aria-expanded="false">${ico(icon,23)}<span>${label}</span></button>`).join('');
+ clock.append(tray);
+ const hint=tray.querySelector('[data-sheet="guide"]');
+ function show(sheet=''){
+  const previous=body.dataset.sheet;
+  if(previous==='build'&&sheet!=='build'&&!document.querySelector('#build-flyout').hidden)document.querySelector('[data-action="close-catalogue"]').click();
+  if(sheet)body.dataset.sheet=sheet;else delete body.dataset.sheet;
+  for(const button of tray.children)button.setAttribute('aria-expanded',String(button.dataset.sheet===sheet));
+ }
+ function update(){
+  hint.querySelector('span').textContent=guide.hidden?'Goals':'Guide';
+  hint.setAttribute('aria-controls',guide.hidden?'modal':'guide');
+  if(guide.hidden&&body.dataset.sheet==='guide')show();
+ }
+ new MutationObserver(update).observe(guide,{attributes:true,attributeFilter:['hidden']});update();
+ tray.addEventListener('click',ev=>{
+  const button=ev.target.closest('[data-sheet]');if(!button||!tray.contains(button))return;
+  if(button===hint&&guide.hidden){show();document.querySelector('.rail [data-panel="goals"]').click();return;}
+  show(body.dataset.sheet===button.dataset.sheet?'':button.dataset.sheet);button.focus({preventScroll:true});
+ });
+ document.addEventListener('click',ev=>{
+  if(!phone.matches||!body.dataset.sheet||tray.contains(ev.target))return;
+  if(ev.target.closest('[data-category],#build-flyout :not(button),[data-action="close-catalogue"]')&&!ev.target.closest('[data-tool]'))return;
+  if(ev.target.closest('.guide')&&!ev.target.closest('button'))return;
+  show();
+ },true);
+ document.addEventListener('keydown',ev=>{if(phone.matches&&ev.key==='Escape'&&body.dataset.sheet)show();});
+ phone.addEventListener('change',()=>show());
+}
+if(typeof window!=='undefined')window.installMobileHUD=installMobileHUD;

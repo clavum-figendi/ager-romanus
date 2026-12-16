@@ -1,5 +1,14 @@
 # Ager Romanus · Changelog
 
+## 1.62.0 · The civic year
+
+* Four seed-varied fictional foundations with connected streets, productive sites and landscape-specific travel. Preserve the original survey and fix changing a charter after drawing lots.
+* Opt-in civic rules, enabled for new compatible Living starts. Twenty local petitions branch into second hearings, with journaled decisions, actual debits, goodwill and a saved closing account. At Tarraco a single commission, recall and restoration replace the local ballot. Comitia in Rome remain separate. The cases, review criteria and timing are reconstructions.
+* Standing watch orders change the encounter calculation and visible formations. Carry morale and results forward, freeze orders at contact and respect withdrawal.
+* Regional houses and animated field crews; smooth rural travel, clock-aware pause and reduced motion. Keep workers within irregular plots, group holdings near their hamlets, and shift the survey grid to keep coastal fields dry. Label generated landscapes honestly and keep ships off dry surveys.
+* Phone controls share one build, guide or speed sheet. Keep resource and camera access, and avoid first-card tooltip occlusion. No extra simulation dispatchers.
+* Repair authored-world imports for modern options and preserve orders, promises and hearings at the starting boundary without re-execution. Old saves keep their original rules.
+
 ## 1.61.0 · Beyond the gates
 
 * Reconstructed approach streets in new named campaigns: concentrate housing along roads towards productive ground, leaving civic sites intact. Turn the option off to keep the older plan. These are plausible game layouts, not excavated plans.

@@ -1,4 +1,6 @@
 // Dangers, neighbours, animals and obligations (settlement-v4) for the Region & trade panel.
+import {watchPanel} from './civic-ui.js';
+import {responseStrength} from './settlement-world.js';
 import { ico } from './icons.js';
 import { defenceOf, difficultyOf, strictInformation, LIVESTOCK_CAPS, MULE_PRICE, MAX_MULES, PESTILENCES } from './settlement-world.js';
 
@@ -37,7 +39,7 @@ export function worldPanel(w) {
   const strict = strictInformation(w), t = s.threats[0];
   const level = v => strict ? `<td>${word(v)}</td>` : `<td>${bar(v)}<small>${v}</small></td>`;
   const threat = t ? `<div class="world-threat">${ico('warning', 22)}<div><strong>${KIND[t.kind]} ${t.from === 'sea' ? 'at sea' : `on the road from ${esc(w.neighbors[t.from].name)}`}</strong>
-     <small>${strict ? 'Strength unknown' : `About ${t.strength} strong`} · our defence ${defenceOf(w, t)} · expected within ${Math.max(0, t.arrives - w.day)} days · ${t.prepared === 'muster' ? 'militia mustered' : t.prepared === 'tribute' ? 'paid off' : t.prepared === 'shelter' ? 'country brought inside' : 'no preparations'}</small></div></div>`
+     <small>${strict ? 'Strength unknown' : `About ${t.strength} strong`} · our defence ${responseStrength(w,t)} · expected within ${Math.max(0, t.arrives - w.day)} days · ${t.prepared === 'muster' ? 'militia mustered' : t.prepared === 'tribute' ? 'paid off' : t.prepared === 'shelter' ? 'country brought inside' : 'no preparations'}</small></div></div>`
     : `<p>${ico('check', 18)}No raiders reported. Towers and barracks strengthen the town’s defence (now ${defenceOf(w)} before mustering).</p>`;
   // Rome is the mother city, not a rival to fear or resent the colony.
   const rows = s.relations.map(r => w.neighbors[r.neighbor].name === 'Roma' ? `<tr><th>Roma</th><td colspan="3"><small>The mother city: it sets the dilectus and buys the grain, but is no rival.</small></td></tr>` : `<tr><th>${esc(w.neighbors[r.neighbor].name)}</th>${level(r.fear)}${level(r.dependence)}${level(r.resentment)}</tr>`).join('');
@@ -47,7 +49,7 @@ export function worldPanel(w) {
   return `<section class="world"><h3>${ico('region', 22)}Dangers &amp; neighbours</h3>
    <p class="intro">${esc(difficultyOf(w).label)} difficulty${strict ? ' · strict information: figures are estimates and distant news arrives late' : ''}.</p>
    ${newsOfTheRoads(w)}
-   ${threat}
+   ${threat}${watchPanel(w)}
    <div class="table-scroll"><table><thead><tr><th>Neighbour</th><th>Fears us</th><th>Depends on us</th><th>Resents us</th></tr></thead><tbody>${rows}</tbody></table></div>
    <p class="fine-print">Aid and joint roads build dependence; gifts soften resentment; slights and refusals feed it. A strong, well-defended town is feared. Every season, grudges and favours fade a little.</p>
    <h4>Health</h4><p>${e ? `${ico('health', 18)}Pestilence: health falls by ${e.severity} a month for another ${Math.max(0, e.until - w.day)} days${e.source ? ` (${esc(e.source)})` : ''}.` : `${ico('check', 18)}No epidemic. Crowding and poor health invite one; baths, cisterns and care houses soften it.${plagues.length ? ` The annals record pestilences in ${plagues.join(', ')} BCE.` : ''}`}</p>

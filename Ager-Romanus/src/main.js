@@ -2,6 +2,8 @@
 // The client is a view and command surface over the deterministic simulation
 // (sim.js). Nothing here owns authoritative state: every change goes through
 // command()/validateCommand(), the shared server, or portable-file loaders.
+import {installMobileHUD} from './mobile-hud.js';
+import {appointed} from './civic-year.js';
 import {approachContent} from './approach-streets.js';
 import {cityEncounter,contactStep} from './encounter.js';
 import {territoryTravellers} from './travellers.js';
@@ -56,6 +58,7 @@ import { newsSince, headline, forecast } from './town-feedback.js';
 import { flowSnapshot, flowReport } from './flows.js';
 import { sampleSeries, sparkline, trendStrip, needsNow, needsHTML, chapterHTML, timelineHTML, moveSnapshot, moved, standingHTML, standingAnswers, rivalsHTML, inscriptionsHTML } from './town-glance.js';
 import { colleagueOf, comitial, feriaOn } from './house.js';
+import {surveyContent} from './survey-content.js';
 import { foundingCeremony } from './founding-ui.js';
 import { LESSONS, lessonOf, lessonContent, campaignGoals } from './lessons.js';
 import { RELEASE } from './credits.js';
@@ -101,6 +104,7 @@ const SPEEDS = [1, 2, 5, 20, 80];
 const fileStem = () => (placeForWorld(world)?.name || getContent(world).scenarios[world.options.scenario]?.name.split(/ · |,/)[0] || 'Settlement').replace(/[^A-Za-z0-9-]+/g, '-');
 function stored(key) { try { return localStorage.getItem(key); } catch { return null; } }
 function readSettings() { try { return JSON.parse(stored(SETTINGS)) || {}; } catch { return {}; } }
+installMobileHUD();
 const settings = { audio: true, reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches, guide: true, fontSize: 15, hoverCards: true, ...readSettings() };
 document.body.classList.toggle('hud-folded', !!settings.hudFolded);
 document.body.classList.toggle('sources', !!settings.sources);
@@ -394,14 +398,14 @@ function renderBuildTray() {
   $('#build-flyout').hidden = !group;
   $('#category-title').textContent = readable(group?.label || 'Public works');
   const own = benefaction(world);
-  $('#build-tray').innerHTML = (world.authority.construct && world.authority.spend ? '' : own ? `<p class="tray-note">${ico('domus', 18)} Out of office you build as a benefactor: the cost comes from your family’s purse (${n(familyOf(world).wealth)} coins), the town sells you its timber and stone, and your name goes on the work. Each gift is remembered at the next vote.</p>` : `<p class="tray-note">${ico('laurel', 18)} You hold no office with works and spending powers, so nothing can be commissioned until you win the next vote.</p>`) + (group?.items || []).map(key => {
+  $('#build-tray').innerHTML = (world.authority.construct && world.authority.spend ? '' : own ? `<p class="tray-note">${ico('domus', 18)} Out of office you build as a benefactor: the cost comes from your family’s purse (${n(familyOf(world).wealth)} coins), the town sells you its timber and stone, and your name goes on the work. ${appointed(world)?'The next command review decides your return.':'Each gift is remembered at the next vote.'}</p>` : `<p class="tray-note">${ico('laurel', 18)} You hold no office with works and spending powers, so nothing can be commissioned until ${appointed(world)?'the commander restores your commission':'you win the next vote'}.</p>`) + (group?.items || []).map(key => {
     const d = BUILDINGS[key], eligible = world.map.tiles.some(t => validateCommand(world, { type: 'build', building: key, tile: t.id }).ok);
     return `<button class="card ${eligible ? '' : 'blocked'} ${tool === key ? 'active' : ''}" data-tool="${e(key)}" aria-label="Build ${e(d.name)}" data-tip="${e(d.description)}"><span class="card-art">${portrait(key, 168)}${hoverPlate(key)}</span><span class="card-name">${e(nameOf(key))}</span>${eraNote(world, d)}${costChips(own ? { ...d, cost: benefactionCost(d) } : d, { own })}<span class="card-flag" title="${eligible ? 'A site is available' : 'No eligible site or materials'}">${ico(eligible ? 'check' : 'cross', 18)}</span></button>`;
   }).join('');
   const many = (group?.items?.length ?? 0) > 5; $('#build-tray').classList.toggle('many', many); $('#build-tray').style.setProperty('--cols', many ? Math.ceil(group.items.length / 2) : '');
   $$('#construction-categories [data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === tool));
 }
-function showCategory(id) { category = category === id ? null : id; renderBuildTray(); if (category) $('#build-tray button')?.focus(); }
+function showCategory(id) { category = category === id ? null : id; renderBuildTray(); if (tipTouch) hideTip(); else if (category) $('#build-tray button')?.focus(); }
 
 /** Runs a placement; on success keeps a snapshot that can be restored while nothing else has happened. */
 function undoable(label, run) {
@@ -598,13 +602,13 @@ function updateHUD(redraw = false, effects = []) {
   // Out of office: the reason every works button is refused must be one glance away.
   const seat = seatOf(world), out = started && outOfOffice(world), office = $('#office-chip'), toVote = seat ? Math.max(0, seat.nextElection - world.day) : 0;
   office.hidden = !started || !seat || !!lessonOf(world);
-  office.dataset.tip = seat ? seat.name + ' · ' + toVote + ' days to the next vote · ' + votePrognosis(world) + '. Open offices and votes.' : '';
+  office.dataset.tip = appointed(world)?`Command review in ${toVote} days · ${votePrognosis(world)}`:seat ? seat.name + ' · ' + toVote + ' days to the next vote · ' + votePrognosis(world) + '. Open offices and votes.' : '';
   office.classList.toggle('held', !out);
   if (!office.hidden) {
-    office.querySelector('span').textContent = out ? `Out · ${toVote} d` : `Vote · ${toVote} d`;
+    office.querySelector('span').textContent = out ? `Out · ${toVote} d` : `${appointed(world)?'Review':'Vote'} · ${toVote} d`;
     office.setAttribute('aria-label', office.dataset.tip);
   }
-  if (out !== wasOut && started && officeCampaign === campaignGeneration) { if (out) notify(`You lost the vote for ${seat.name}. Works, spending and taxes pass to the new holder until you win it back.`, true, 'laurel'); else if (wasOut) notify(`You hold ${seat.name} again.`, false, 'laurel'); }
+  if (out !== wasOut && started && officeCampaign === campaignGeneration) { if(appointed(world))notify(out?'The commander has recalled you.':'Your commission has been restored.',out,'laurel'); else if (out) notify(`You lost the vote for ${seat.name}. Works, spending and taxes pass to the new holder until you win it back.`, true, 'laurel'); else if (wasOut) notify(`You hold ${seat.name} again.`, false, 'laurel'); }
   wasOut = out; officeCampaign = campaignGeneration;
   const next = deedsFor(world).filter(d => !world.living.honours.some(h => h.id === d.id)).map(d => ({ d, p: deedProgress(world, d.id) })).sort((a, b) => b.p - a.p)[0], chip = $('#deed-chip');
   chip.hidden = !started || !next;
@@ -1215,7 +1219,7 @@ async function setRustCore(on, quiet = false) {
       rustCore ??= await loadRustCore();
       const twin = rustCore.adopt(world), agree = twin.stateHash() === stateHash(world); twin.release();
       if (!agree) throw new Error('its state hash disagrees with the JavaScript core');
-      rustStatus = `Rust core ${rustCore.version} is ready. Campaigns with a public promise use JavaScript.`;
+      rustStatus = `Rust core ${rustCore.version} is ready. Civic years, new surveys and promised campaigns use JavaScript.`;
     } else rustStatus = '';
     useRustCore(on ? rustCore : null);
     if (!quiet) notify(on ? rustStatus : 'JavaScript core restored.', false, 'key');
@@ -1323,7 +1327,7 @@ function advancedSettings() {
    <button class="tile-btn" data-panel="land">${ico('land', 40)}<span>Land register</span></button>
    <button class="tile-btn" data-panel="society">${ico('society', 40)}<span>Civic registers</span></button>
   </div>
-  <div class="opts">${toggle('commentary-setting', 'Expanded evidence', 'history', settings.commentary === true, 'Claim-level evidence in the library')}${toggle('rust-core-setting', 'Rust core', 'key', settings.rustCore === true, 'Use WebAssembly for the clock and integrity hashes in games without a public promise')}</div>${rustStatus ? `<p role="status">${e(rustStatus)}</p>` : ''}
+  <div class="opts">${toggle('commentary-setting', 'Expanded evidence', 'history', settings.commentary === true, 'Claim-level evidence in the library')}${toggle('rust-core-setting', 'Rust core', 'key', settings.rustCore === true, 'Legacy campaigns only · new civic rules and surveys use JavaScript')}</div>${rustStatus ? `<p role="status">${e(rustStatus)}</p>` : ''}
   <details class="legacy"><summary>${ico('settings', 20)} Diagnostics</summary>${panelContent(world, 'diagnostics', { hash: stateHash(world) })}${recoveryControls()}</details>`;
 }
 
@@ -1349,6 +1353,9 @@ function renderOfficeNote() {
   const open = note.querySelector('details')?.open ? ' open' : '', key = `${holder}|${colleague}|${days}|${open}`;
   if (note.dataset.key === key) return;
   note.dataset.key = key;
+  if(appointed(world)){
+    note.innerHTML=`<div class="office-copy"><strong>Recalled</strong><span>${e(holder)} holds command. Review in ${days} days.</span></div><button class="office-cta" data-panel="society">Accounts</button>`;return;
+  }
   note.innerHTML = `<span class="office-seal">${ico('laurel', 30)}</span><div class="office-copy"><strong>Out of office</strong><span>${e(holder)}${colleague ? ` and ${e(colleague)}` : ''} hold the magistracy. The town votes again on ${e(calendarDate(seat.nextElection, world.startYearBCE))}, in ${days} days.</span><details${open}><summary>What your house keeps</summary><p>Your seat in the council, your estates and clients, your vote on petitions that cost the town nothing, and the right to build for the town from your own purse. Any man of your house may stand at the vote (People, then Your house); coming first or second puts him in office.</p></details></div><button class="office-cta" data-panel="society" aria-label="Campaign">${ico('council', 20)}<span>Campaign</span></button>`;
 }
 function renderPanelBody() {
@@ -1429,7 +1436,7 @@ function renderPanelBody() {
     const asks = needsNow(world);
     (body.querySelector('.vnotes-title') ?? body.querySelector('.register')).insertAdjacentHTML('beforebegin', trendStrip(series) + (asks.length ? `<h3 class="vnotes-title">Waiting for you</h3>${needsHTML(asks)}` : ''));
   }
-  const ledger = { people: 'Household registers', council: 'Offices & votes', region: 'Letters & agreements', land: 'Deeds, leases & credit' }[panel];
+  const ledger = { people: 'Household registers', council: appointed(world)?'Command review':'Offices & votes', region: 'Letters & agreements', land: 'Deeds, leases & credit' }[panel];
   if (ledger) body.querySelector('.register').insertAdjacentHTML('afterbegin', `<button class="secondary with-ico" data-panel="society" data-tip="Open Civic registers">${ico('society', 20)} ${ledger}</button>`);
   body.scrollTop = scroll;
 }
@@ -1631,14 +1638,19 @@ async function action(name, el = null) {
           catch (error) { coverageGap = 'Mod coverage gap: ' + error.message + '. Active definitions are preserved; no validated coverage inventory is claimed.'; }
         } else coverageGap = 'Mod coverage gap: this customized Sicilian scenario does not match the built-in coverage inventory. Active definitions are preserved.';
       }
+      let surveySite;
       if (scenario === GENERATED_SCENARIO.id && rules.settlementRevision) {
         const founding = await foundingCeremony(seed);
         if (intent !== campaignGeneration || !founding) return;
-        rules.founding = founding;
+        const {landscape,...terms}=founding;
+        rules.founding=terms;
+        surveySite=landscape;
       }
       content = expandedContent(content);
       if (rules.settlementRevision) content = enlargedContent(content);
+      if (surveySite) content=surveyContent(content,surveySite);
       if (scenario === 'fregellae-209' && rules.settlementRevision && content.scenarios[scenario].office === 'fregellae-magistracy') content = fregellaeContent(content);
+      if(rules.settlementRevision&&!coverageGap&&$('#civic-year').checked&&(scenario===GENERATED_SCENARIO.id||Object.hasOwn(mandates,scenario))) rules.civicRevision='civic-v1';
       const options = { historyMode: $('#history-mode').value, scenario, content, ...rules, ...(chosenEra && rules.settlementRevision && TOWNS[scenario]?.eras?.[chosenEra - 1] ? { era: chosenEra } : {}) };
       let candidate=createWorld(seed,options);
       if (rules.settlementRevision && campaignGoals(candidate) && $('#approach-streets').checked && !coverageGap) {
@@ -1849,6 +1861,8 @@ document.addEventListener('click', ev => {
         if(order)issue(order);
       }
     }
+    else if (b.dataset.hearing) issue({type:'civic.answer',stage:Number(b.dataset.hearing),choice:Number(b.dataset.choice)});
+    else if (b.dataset.formation) issue({type:'civic.watch',formation:b.dataset.formation});
     else if (b.dataset.pledge) {
       const choice = Number(b.dataset.pledge), plan = campaignGoals(world);
       if (plan && mandates[world.options.scenario] && issue({type:'promise',choice}).ok) {
@@ -2129,6 +2143,7 @@ function loop(time) {
     renderer.dayFraction = Math.min(1, budget);
     if (renderer.activity) renderer.activity.dayFraction = renderer.dayFraction;
   }
+  if(started&&viewLevel==='hinterland')rural.setPresentationTime({dayFraction:budget,paused:paused||document.hidden||!!remote.view,reducedMotion:settings.reducedMotion});
   const signalsVisible = started && !remote.view && viewLevel === 'city' && !document.hidden && !document.body.classList.contains('photo');
   if (news.layer.hidden === signalsVisible) news.layer.hidden = !signalsVisible;
   if (signalsVisible && !panel && time - signalFrame > 48) {
@@ -2172,7 +2187,7 @@ document.addEventListener('visibilitychange', () => {
 function compactJournal() { if ((recovery.active?.entries.length ?? 0) >= 500) saveLocal(true); }
 window.addEventListener('pagehide', compactJournal);
 renderLadder();
-Object.defineProperty(window, '__AGER__', { value: Object.freeze({ open: name => openPanel(name), audio: () => ({ enabled: sound.enabled, state: sound.ctx?.state || 'idle', track: sound.score?.key, status: sound.score?.status, cues: [...sound.lastCue.keys()], weather: sound.weather, raining: !!sound.rain, street: sound.district.map(d => d.clip) }), snapshot: () => JSON.parse(JSON.stringify(world)), hash: () => stateHash(world), screenForTile: id => renderer.screenForTile(id), show: w => renderer.setWorld(w), focus: (x, z, span) => renderer.focusPoint?.(x, z, span), orbit: (yaw, pitch) => renderer.orbitTo?.(yaw, pitch), military: () => renderer.military, unitScreens: kind => renderer.unitScreens?.(kind) || [], landmarkExtents: () => renderer.landmarkExtents?.() || [], view: () => viewLevel, graphics: () => renderer.diagnostics?.(), screenForPlace: id => atlas.screenForPlace(id), regional: () => atlas.getViewContext(), rural: () => rural.getViewContext(), screenForRural: s => rural.screenForEntity(s) }), writable: false });
+Object.defineProperty(window, '__AGER__', { value: Object.freeze({ open: name => openPanel(name), audio: () => ({ enabled: sound.enabled, state: sound.ctx?.state || 'idle', track: sound.score?.key, status: sound.score?.status, cues: [...sound.lastCue.keys()], weather: sound.weather, raining: !!sound.rain, street: sound.district.map(d => d.clip) }), snapshot: () => JSON.parse(JSON.stringify(world)), hash: () => stateHash(world), screenForTile: id => renderer.screenForTile(id), show: w => renderer.setWorld(w), focus: (x, z, span) => renderer.focusPoint?.(x, z, span), orbit: (yaw, pitch) => renderer.orbitTo?.(yaw, pitch), military: () => renderer.military, unitScreens: kind => renderer.unitScreens?.(kind) || [], landmarkExtents: () => renderer.landmarkExtents?.() || [], view: () => viewLevel, countryside:()=>rural.getViewContext(), graphics: () => renderer.diagnostics?.(), screenForPlace: id => atlas.screenForPlace(id), regional: () => atlas.getViewContext(), rural: () => rural.getViewContext(), screenForRural: s => rural.screenForEntity(s) }), writable: false });
 updateHUD();
 syncLenses();
 // Everything behind the title card is drawn: let it go.

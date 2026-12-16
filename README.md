@@ -1,8 +1,18 @@
-# Ager Romanus · 1.61.0
+# Ager Romanus · 1.62.0
 
 **Govern a town of the Roman Republic. Feed it, build it, keep your office.**
 
-Ager Romanus is a historical city-builder that runs in a browser. You are one of a town's two elected magistrates. You commission the public works (streets, wells, granaries, temples, walls) and the households decide the rest for themselves: where to build, what to sow, whom to vote for. Harvests fail, Rome calls for soldiers and grain, rivals court the voters, and the town votes again every year.
+Ager Romanus is a historical city-builder that runs in a browser. In most campaigns you are one of a town's two elected magistrates. With The civic year enabled, you serve by appointment at Tarraco instead. You commission the public works (streets, wells, granaries, temples, walls) and the households decide the rest for themselves: where to build, what to sow, whom to vote for. Harvests fail, Rome calls for soldiers and grain, rivals court the voters, and your term comes up for review.
+
+### New in 1.62 · The civic year
+
+* On the title screen, choose **A new foundation** and draw lots on a ridge, a river bend, a headland or a plain. The original survey remains available. These are fictional sites, not archaeological plans.
+* In named Living campaigns, open **Goals** on day 20 and again on day 80. Each local dispute has two decisions. The first changes the second; ignoring either for 30 days costs goodwill. Read the final account at the campaign deadline. Cases and outcomes are authored historical fiction.
+* At Tarraco, open **Review** for the annual command assessment. Provisioning, household food, neighbours, finances and arrears contribute to a daily score. An average of 60 retains or restores command. The score and the review interval are game rules.
+* Under **Trade → Neighbours & supply → Dangers & neighbours**, set standing orders for the town watch. Orders lock during the final four days. Morale recovers towards 60 in quiet months. This remains a strategic game, not a separate tactical simulator.
+* **Country** shows regional farm buildings, field crews and traffic on the game clock. On phones tap **Build**, **Guide** or **Speed** beside the clock. Swipe the resource strip for more accounts. Open or close one sheet without leaving the map.
+* Turn **The civic year** off at campaign creation for the previous rules. Old saves and replays keep their rules. New surveys, civic campaigns and public promises advance in JavaScript; legacy-compatible games can still use WebAssembly.
+
 
 - **Eighteen towns** from Alba Fucens in 303 BCE to Lugdunum in 43 BCE, eight of them beyond Italy: Tarraco, Carteia, Palma, Narbo, Carthage, Corinth, Sinope and Lugdunum. Each stands on its own ground, with its own soil, trees, water and horizon, its own history, neighbours and leading families. There is also a colony on land drawn from a seed.
 - **Seven short lessons** on the title screen, each teaching one part of the game with only the tools it needs.

@@ -1413,7 +1413,7 @@ export class Renderer {
       if(fight){
         const frame=battleScene(b,this.dayFraction);
         for(const u of frame.units){const sign=u.side==='town'?1:-1;
-          soldier(u.x,u.z,sign===1?town:foe,u.i,{face:screenFace(b.dir)*sign*(u.power?1:-1),step:u.press*3,thrust:u.power?u.press:0});
+          soldier(u.x,u.z,sign===1?town:foe,u.i,{face:screenFace(b.dir)*sign*(u.power&&!u.retreat?1:-1),step:u.press*3,thrust:u.power?u.press:0});
         }
       }else if(b.defenders){const s=b.sortie,live=b.defenders-b.fallen.town;
         // On the march out the column strings along from the forum; then the men stand in line where they will meet the band.

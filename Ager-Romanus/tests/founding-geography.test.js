@@ -47,3 +47,29 @@ test('the countryside is georeferenced: allotments on dry land, Ostia by the anc
   }
   assert.equal(ruralGeography(found(5, { charter: 'latin', rite: 'terrain', auspices: 'proceed' })), null, 'the fictional foundation keeps the authored countryside');
 });
+import {cases} from '../src/local-cases.js';
+import {ruralWorkers} from '../src/hinterland-detail.js';
+test('coastal strips and field hands keep to dry ground across the named founding catalogue',async()=>{
+ const {enlargedContent}=await import('../src/enlarged-content.js');
+ const errors=[];
+ const content=enlargedContent(towns.content);
+ for(const scenario of Object.keys(cases)){
+  const w=sim.createWorld(11,{...towns,content,scenario,settlementRevision:'settlement-v6'}),model=hinterlandModel(w),g=model.geo;
+  assert.ok(g,scenario);assert.equal(g.cells.length,w.estates.length,scenario);
+  for(const h of model.hamlets){
+   assert.ok(g.onLand(...g.unproject(h.x,h.y)),scenario+' hamlet');
+   const far=model.estates.filter(e=>h.members.includes(e.id)&&Math.hypot(e.x-h.x,e.y-h.y)>=g.cell*4);
+   if(far.length)errors.push(`${scenario} ${h.id}: ${far.length} holdings too far from the hamlet`);
+  }
+  for(const e of model.estates){
+   const dry=(x,y)=>g.onLand(...g.unproject(x,y))&&!marshAt(...g.unproject(x,y));
+   if(!e.polygon.every(([x,y])=>dry(x,y)))errors.push(`${scenario} estate ${e.id}: wet corners`);
+   if(!g.irregular){
+    const grid=model.centuriation;
+    for(const [a,b] of [[e.x,grid.x0],[e.y,grid.y0]])assert.ok(Math.abs((a-b)%g.cell-g.cell/2)<.00001,`${scenario} off grid`);
+   }
+   for(const day of [0,90.25,197.5,304])if(ruralWorkers(e,day).some(a=>!dry(a.x,a.y)))errors.push(`${scenario} estate ${e.id}: wet crew at ${day}`);
+  }
+ }
+ assert.deepEqual(errors,[]);
+});

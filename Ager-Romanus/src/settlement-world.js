@@ -1,4 +1,4 @@
-import {encounterFrame} from './encounter.js';
+import {encounterFrame,watchStrength,watchResult} from './encounter.js';
 // The wider world (settlementRevision 'settlement-v4'): raids,
 // neighbours who fear, depend on or resent the town, epidemics, Etna and murrain, livestock and
 // transhumance, enslaved labour on the estates, Latin troop contingents and returning veterans,
@@ -162,11 +162,12 @@ export function targetOf(w, t) {
   if (t.target === 'village') return `the villages of the ${peopleDef(w, t.site)?.name ?? 'subject people'}`;
   return t.target === 'coast' ? 'the coast' : 'the town';
 }
+export const coastalRisk=w=>w.geography?.atlasId?.startsWith('survey-')?w.geography.atlasId==='survey-headland':COASTAL.includes(w.options.scenario)||w.routes.some(r=>r.type==='sea');
 function raiseThreat(w, ctx) {
   const s = w.settlement.world, war = w.living.war, year = yearOf(w);
   // A band that has heard of the town's soldiers, or seen its towers, looks for easier prey.
   if (roll(w, 'world-deterred', w.day, 100) < Math.floor(s.repute * 3 / 5)) return;
-  const kinds = ['brigands', ...(war ? ['foragers'] : []), ...((COASTAL.includes(w.options.scenario) || w.routes.some(r => r.type === 'sea')) && (year > 67 || (year <= 42 && year >= 36)) ? ['pirates'] : [])];
+  const kinds = ['brigands', ...(war ? ['foragers'] : []), ...(coastalRisk(w) && (year > 67 || (year <= 42 && year >= 36)) ? ['pirates'] : [])];
   const kind = kinds[roll(w, 'world-threat-kind', w.day, kinds.length)];
   // Raiders come by way of the neighbour that most resents the town.
   const angry = s.relations.reduce((a, b) => (b.resentment > a.resentment ? b : a));
@@ -190,10 +191,12 @@ const shift = (s, n) => { s.repute = clamp(s.repute + n, 0, 100); };
  * sent out; at an estate or a village only the men sent out, a mustered militia and any allies do. Men sent out fall: a third of them in a
  * defeat, one for every twelve of the enemy's strength in a victory.
  */
-function strike(w, t, ctx) {
+function strike(w,t,ctx){
   const s = w.settlement.world, field = t.target === 'estate' || t.target === 'village', where = t.from === 'sea' ? 'the coast' : w.neighbors[t.from].name;
-  const defence = field ? t.sally + (t.prepared === 'muster' ? 25 : t.prepared === 'allies' ? 20 : 0) : defenceOf(w, t) + t.sally, d = t.prepared === 'tribute' ? 0 : encounterFrame(t.strength, defence, 1).foe;
-  const fallen = !t.sally || t.prepared === 'tribute' ? 0 : Math.min(t.sally, d ? Math.ceil(t.sally / 3) : Math.ceil(t.strength / 12)), lost = fallen ? ` ${fallen} of the ${t.sally} men sent out are killed.` : '';
+  const defence = responseStrength(w,t), d = t.prepared === 'tribute' ? 0 : encounterFrame(t.strength, defence, 1).foe;
+  const order=w.civic?.watch.formation;
+  if(w.civic&&t.prepared!=='tribute')watchResult(w,!d);
+  const fallen = !t.sally || order==='withdraw' || t.prepared === 'tribute' ? 0 : Math.min(t.sally, d ? Math.ceil(t.sally / (order==='reserve'?6:3)) : Math.ceil(t.strength / (order==='reserve'?24:12))), lost = fallen ? ` ${fallen} of the ${t.sally} men sent out are killed.` : '';
   if (fallen) w.cohorts[0].count = Math.max(1, w.cohorts[0].count - fallen);
   if (t.prepared === 'tribute') { shift(s, -12); ctx.report?.('region', 'The raiders take their price', `Paid off, the ${t.kind} leave ${where} alone this time. Word gets round that the town pays.`, 'info'); }
   else if (!d) {
@@ -398,4 +401,8 @@ export function validateWorldState(w, requireState, int) {
   requireState(keys(s.livestock) === 'goats,pigs,poultry' && Object.entries(s.livestock).every(([k, v]) => int(v, 0, LIVESTOCK_CAPS[k])) && int(s.mules, 0, MAX_MULES) && typeof s.transhumance === 'boolean' && typeof s.murrain === 'boolean', 'world livestock');
   requireState(int(s.enslaved) && int(s.arrears, 0, 3) && (s.war === null || typeof s.war === 'string'), 'world labour and obligations');
   requireState(!w.decisions.some(d => d.kind === 'threat') || s.threats.length === 1, 'threat petition without a threat');
+}
+export function responseStrength(w,t){
+ const field=t.target==='estate'||t.target==='village';
+ return watchStrength(w,t.sally+(field?(t.prepared==='muster'?25:t.prepared==='allies'?20:0):defenceOf(w,t)));
 }

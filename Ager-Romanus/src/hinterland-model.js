@@ -1,3 +1,4 @@
+import {landscapes} from './survey.js';
 import {logisticsGraph} from './logistics.js';
 import {connectedRoads,hasRoadAccess} from './transport-graph.js';
 import {ROAD_LIMIT} from './construction-planner.js';
@@ -8,6 +9,8 @@ import {settlementLevel} from './settlement.js';
 import {ruralGeography,RURAL_WIDTH,RURAL_HEIGHT} from './hinterland-geo.js';
 function ruralRegion(w){
  const sicily=w.options?.scenario==='sicily-agyrium',day=(w.day-1+360)%360+1,seasonName=['Spring','Summer','Autumn','Winter'][Math.floor((((w.day%360)+360)%360)/90)],frontier=frontierLandscape(w.options?.scenario);
+ const id=w.geography?.atlasId,site=id?.startsWith('survey-')?id.slice(7):null;
+ if(Object.hasOwn(landscapes,site))return {id,name:landscapes[site]+' · fictional countryside',season:seasonName,day,sanctuary:'Rural shrine',palette:{land:({ridge:'#999268',vale:'#8caa76',headland:'#a4a675',plain:'#b5ac72'})[site],roof:'#ab664a',water:'#548c95'}};
  if(frontier)return {...frontier,season:seasonName,day};
  return {id:sicily?'sicily':'latium',name:sicily?'Agyrium · Sicilian interior':'Latium · lowland countryside',season:seasonName,day,sanctuary:sicily?'Shrine of Demeter and Kore':'Rural shrine',palette:sicily?{land:'#b8ad77',roof:'#ad674b',water:'#749c9c'}:{land:'#93a077',roof:'#a75f47',water:'#648f92'}};
 }
@@ -32,23 +35,44 @@ export function hinterlandModel(w){
  // Towns & trades v2: colonial land is surveyed into centuriae (squares bounded by limites), five
  // allotments to a row and one hamlet per row. Greek Agyrium keeps its irregular fields.
  const geo=ruralGeography(w);
- const grid=geo?(geo.irregular?null:{cols:14,rows:10,x0:geo.town.x-geo.cell*7,y0:geo.town.y-geo.cell*5,cw:geo.cell,ch:geo.cell}):settlementLevel(w)>=2&&w.options?.scenario!=='sicily-agyrium'?{cols:5,rows:Math.ceil(estates.length/5),x0:60,y0:150,cw:216,ch:180}:null;
+ const grid=geo?(geo.irregular?null:{cols:14,rows:10,x0:geo.town.x+geo.gridShift[0]-geo.cell*7,y0:geo.town.y+geo.gridShift[1]-geo.cell*5,cw:geo.cell,ch:geo.cell}):settlementLevel(w)>=2&&w.options?.scenario!=='sicily-agyrium'?{cols:5,rows:Math.ceil(estates.length/5),x0:60,y0:150,cw:216,ch:180}:null;
  // Georeferenced towns: allotments on the real land around the town, hamlets among their fields.
- // Each allotment lies out in the ager in the direction of its farmstead on the town map: estates sorted by
- // the bearing of their parcel from the map centre take the bearing-sorted cells, rotated for the least error.
- // Hamlets keep their members (estates are numbered in reading order on the town map, so each five lie together).
+ // Keep each hamlet's five titles together. Fit the groups to their town
+ // access parcels first, then fit each holding within its own group.
  // The town map itself is drawn as a square window round the town, its estate parcels marked at their places.
  if(geo){
   const mw=w.map?.width??64,mh=w.map?.height??64,side=geo.cell*2.1,k=side/Math.max(mw,mh),bearing=(x,y)=>Math.atan2(y,x);
   for(const e of estates){const t=tiles[e.tile];e.farmstead=t?{x:geo.town.x+(t.x+.5-mw/2)*k,y:geo.town.y+(t.y+.5-mh/2)*k}:{x:geo.town.x,y:geo.town.y};}
-  const order=[...estates].sort((a,b)=>bearing(a.farmstead.x-geo.town.x,a.farmstead.y-geo.town.y)-bearing(b.farmstead.x-geo.town.x,b.farmstead.y-geo.town.y)||a.id-b.id),n=order.length,cells=geo.cells.slice(0,n);
-  const gap=(e,c)=>{const d=Math.abs(bearing(e.farmstead.x-geo.town.x,e.farmstead.y-geo.town.y)-bearing(c.x-geo.town.x,c.y-geo.town.y));return Math.min(d,2*Math.PI-d);};
-  let shift=0,best=Infinity;for(let s=0;s<n;s++){const err=order.reduce((m,e,j)=>m+gap(e,cells[(j+s)%n]),0);if(err<best){best=err;shift=s;}}
-  order.forEach((e,j)=>{const c=cells[(j+shift)%n];e.x=c.x;e.y=c.y;e.polygon=c.polygon;});
+  const angle=p=>bearing(p.x-geo.town.x,p.y-geo.town.y);
+  const blocks=geo.anchors.map((anchor,i)=>({anchor,plots:geo.cells.slice(i*5,i*5+5).sort((a,b)=>angle(a)-angle(b))}));
+  const fits=hamlets.map(h=>{
+   const members=estates.filter(e=>e.hamlet===h.id).sort((a,b)=>angle(a.farmstead)-angle(b.farmstead)||a.id-b.id);
+   return blocks.map(({anchor,plots})=>{
+    if(members.length!==plots.length)return null;
+    let best=null;
+    for(let s=0;s<plots.length;s++){
+     const cells=members.map((e,j)=>plots[(j+s)%plots.length]);
+     const error=members.reduce((sum,e,j)=>{const d=Math.abs(angle(e.farmstead)-angle(cells[j]));return sum+Math.min(d,2*Math.PI-d);},0);
+     if(!best||error<best.error)best={error,anchor,members,cells};
+    }
+    return best;
+   });
+  });
+  // Four blocks: at most 24 matchings, deterministic ties in survey order.
+  let best=Infinity,plan;
+  function match(ids,error){
+   if(error>=best)return;
+   if(ids.length===fits.length){plan=ids;best=error;return;}
+   fits[ids.length].forEach((fit,j)=>{if(fit&&!ids.includes(j))match([...ids,j],error+fit.error);});
+  }
+  match([],0);
+  plan.forEach((j,i)=>{
+   const {anchor,members,cells}=fits[i][j];
+   Object.assign(hamlets[i],anchor);
+   members.forEach((e,k)=>Object.assign(e,cells[k]));
+  });
   geo.window={x:geo.town.x-mw*k/2,y:geo.town.y-mh*k/2,w:mw*k,h:mh*k};
-  for(const [i,h] of hamlets.entries()){const group=estates.filter(e=>e.hamlet===h.id),cx=group.reduce((n,e)=>n+e.x,0)/group.length,cy=group.reduce((n,e)=>n+e.y,0)/group.length,a=Math.atan2(cy-geo.town.y,cx-geo.town.x);h.x=cx+Math.cos(a)*geo.cell*.55;h.y=cy+Math.sin(a)*geo.cell*.55;
-   // On a broken coast the middle of a hamlet's holdings may lie in a bay: the hamlet then stands beside its nearest holding.
-   const dry=(x,y)=>geo.onLand(...geo.unproject(x,y));if(!dry(h.x,h.y)&&group.length){const near=[...group].sort((p,q)=>Math.hypot(p.x-cx,p.y-cy)-Math.hypot(q.x-cx,q.y-cy))[0],spot=[[.42,0],[-.42,0],[0,.42],[0,-.42],[0,0]].map(([dx,dy])=>[near.x+dx*geo.cell,near.y+dy*geo.cell]).find(([x,y])=>dry(x,y))??[near.x,near.y];[h.x,h.y]=spot;}}
+
  }
  else if(grid){
   for(const e of estates){const c=e.id%5,r=Math.floor(e.id/5),x=grid.x0+c*grid.cw,y=grid.y0+r*grid.ch,g=12;e.x=x+grid.cw/2;e.y=y+grid.ch/2;e.polygon=[[x+g,y+g],[x+grid.cw-g,y+g],[x+grid.cw-g,y+grid.ch-g],[x+g,y+grid.ch-g]];}
@@ -70,7 +94,11 @@ export function hinterlandModel(w){
   nearest?.sites.push({tile:t.id,role:db[t.building.type].role,name:db[t.building.type].name,owner:t.owner,workers:w.logistics?.workers[t.id]??8,goods:{...w.logistics?.stores.find(s=>s.tile===t.id)?.goods},buffers:(w.logistics?.stores??[]).filter(s=>s.tile===t.id||(db[t.building.type].role==='forester'&&Math.abs(tiles[s.tile].x-t.x)+Math.abs(tiles[s.tile].y-t.y)===1)).map(s=>({tile:s.tile,goods:{...s.goods},haul:{...graph.edges.find(e=>e.id===s.node+':haul')}})),remaining:(w.logistics?.deposits??[]).filter(d=>d.tile===t.id).map(d=>({...d}))});
  }
  if(geo)return {estates,hamlets,centuriation:grid,region:ruralRegion(w),geo,city:{x:geo.town.x,y:geo.town.y,name:geo.town.name},sanctuary:geo.sanctuary,extent:{width:RURAL_WIDTH,height:RURAL_HEIGHT},provenance:{historicalParcels:false,georeferenced:true,text:`A 9 × 7 km window around ${geo.town.name}: coast, ancient waters, relief, rivers and roads come from the atlas data. Allotments sit on open, low land on a 710 m centuriation grid${geo.irregular?' (irregular Greek fields here)':''}; their shapes and the hamlets are illustrative.`}};
- return {estates,hamlets,centuriation:grid,region:ruralRegion(w),city:{x:570,y:45,name:'Town connection'},extent:{width:1200,height:930},provenance:{historicalParcels:false,georeferenced:false,text:'Authored local countryside: field shapes, farmsteads, fruit-tree gardens and dependent settlement clusters are illustrative. Gardens create no crop stocks. Cluster membership groups existing estates only. Access status comes from actual town roads; drawn lanes are illustrative and carry no traffic of their own.'}};
+ // The fictional district is an inland-facing diagram. Its shipping channel
+ // leaves the quay along the north edge, beyond the surveyed holdings.
+ const mode=region.id==='survey-vale'?'river':region.id==='survey-headland'?'sea':null;
+ const waterway=mode?{mode,route:Array.from({length:25},(_,i)=>[657+25*i,42+Math.sin(i*.27)*16-i*1.1])}:null;
+ return {estates,hamlets,centuriation:grid,region,waterway,city:{x:570,y:45,name:'Town connection'},extent:{width:1200,height:930},provenance:{historicalParcels:false,georeferenced:false,text:'Authored local countryside: field shapes, farmsteads, fruit-tree gardens and dependent settlement clusters are illustrative. Gardens create no crop stocks. Cluster membership groups existing estates only. Access status comes from actual town roads; drawn lanes are illustrative and carry no traffic of their own.'}};
 }
 
 // Positions are illustrative fractions of a real leg's remaining duration, never

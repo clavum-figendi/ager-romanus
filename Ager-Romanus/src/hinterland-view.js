@@ -1,10 +1,9 @@
 import {pixelDensity} from './scene-scale.js';
 import {townOf} from './towns.js';
-import {localCulture} from './place-look.js';
-import {territoryTravellers} from './travellers.js';
+
 import {cityEncounter} from './encounter.js';
 import {ruralAsset} from './hinterland-art.js';
-import {hinterlandModel,localFreight,estateLane} from './hinterland-model.js';
+import {hinterlandModel,estateLane} from './hinterland-model.js';
 import {hinterlandActions} from './hinterland-ui.js';
 import {noise} from './scene-model.js';
 import {reliefImage,fbm} from './cartography.js';
@@ -13,37 +12,13 @@ import {ANCIENT_SEA,MARSHES,ancientWater,marshAt,inRing} from './ancient-coast.j
 import {RURAL_WIDTH,RURAL_HEIGHT} from './hinterland-geo.js';
 import {roughRing} from './landscape-edges.js';
 import {townMask,townWalls,wallPieces} from './town-circuit.js';
-import {estateScene,hamletSummary} from './hinterland-detail.js';
+import {estateScene,hamletSummary,ruralCulture} from './hinterland-detail.js';
+import {drawRuralBuilding} from './rural-architecture.js';
+import {drawRuralWorkers,drawRuralCart} from './rural-life.js';
+import {ruralTravellers,ruralFreight,ruralRoadRoute,ruralRoutePoint} from './rural-journeys.js';
 const ORCHARD=/olive|fruit|vine|grape/;
 
-const DWELLINGS=['cottage','estate','estate','villa'],wealth=e=>Number(String(e.owner).replace(/\D/g,''))%4||0;
-const VILLAGE_MATERIALS={
- hellenic:['#ecd9b0','#b65f45','#826552'],
- punic:['#e1bd87','#e8cca0','#9d774d'],
- iberian:['#c5a278','#a88a65','#735d4b'],
- italic:['#c7ad7d','#aa9170','#765f49'],
-};
-/** Small rural buildings, with local roof forms and materials. */
-function villageDwelling(ctx,x,y,scale,culture){
- ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
- const draw=(points,fill,stroke)=>{ctx.beginPath();for(const [i,[px,py]] of points.entries())i?ctx.lineTo(px,py):ctx.moveTo(px,py);ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=stroke;ctx.lineWidth=1.4;ctx.stroke();};
- ctx.fillStyle='#303a2445';ctx.beginPath();ctx.ellipse(7,7,31,11,0,0,Math.PI*2);ctx.fill();
- if(culture==='gallic'){
-  ctx.fillStyle='#bb9a6f';ctx.beginPath();ctx.ellipse(0,-5,20,15,0,0,Math.PI*2);ctx.fill();
-  draw([[-23,-10],[0,-40],[23,-10],[11,-5],[-11,-5]],'#9a7c4d','#6d5738');
-  ctx.strokeStyle='#ba9a60';for(const dx of [-17,-9,0,9,17]){ctx.beginPath();ctx.moveTo(0,-36);ctx.lineTo(dx,-10);ctx.stroke();}
- }else{
-  const [wall,roof,edge]=VILLAGE_MATERIALS[culture]??VILLAGE_MATERIALS.italic;
-  draw([[-20,-15],[18,-15],[18,9],[-20,9]],wall,edge);
-  draw([[18,-15],[29,-24],[29,0],[18,9]],edge,edge);
-  const flat=culture==='punic'||culture==='iberian';
-  draw(flat?[[-22,-16],[-10,-26],[31,-26],[20,-16]]:[[-23,-14],[-7,-30],[31,-24],[20,-14]],roof,edge);
-  if(culture==='punic')draw([[-22,-16],[-22,-22],[20,-22],[31,-31],[31,-26],[20,-16]],wall,edge);
-  if(culture==='iberian')for(let i=-13;i<17;i+=8){ctx.fillStyle=edge;ctx.fillRect(i,-15,2,5);}
- }
- ctx.fillStyle='#614c38';ctx.fillRect(-6,-7,9,16);
- ctx.restore();
-}
+const wealth=e=>Number(String(e.owner).replace(/\D/g,''))%4||0;
 const inside=(x,y,p)=>{let hit=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])hit=!hit;}return hit;};
 export class HinterlandView{
  constructor(canvas,{onSelect=()=>{},onCommand=()=>{}}={}){
@@ -61,9 +36,16 @@ export class HinterlandView{
   canvas.style&&(canvas.style.touchAction='none');this.resize();
  }
  loadArt(region){if(typeof Image==='undefined'||this.artRegion===region)return;this.artRegion=region;for(const key of ['estate','cottage','villa','hamlet','sanctuary','cart']){const image=new Image();this.images[key]=image;image.onload=()=>{if(!this.destroyed)this.draw();};image.src=ruralAsset(key,region);}}
- setWorld(w){if(this.destroyed)return;this.world=w;this.model=hinterlandModel(w);this.loadArt(this.model.region.id);const key=this.model.geo?.place.id??null;if(key!==this.cameraKey){this.cameraKey=key;this.resetCamera();}else this.draw();}
+ setWorld(w){if(this.destroyed)return;if(this.clockDay!==w.day){this.dayFraction=0;this.clockDay=w.day;}this.world=w;this.model=hinterlandModel(w);this.loadArt(this.model.region.id);const key=this.model.geo?.place.id??null;if(key!==this.cameraKey){this.cameraKey=key;this.resetCamera();}else this.draw();}
  setVisible(v){this.visible=!!v;if(v)this.draw();}
- setReducedMotion(v){this.reducedMotion=!!v;}
+ setReducedMotion(v){this.reducedMotion=!!v;this.draw();}
+ // The host supplies its simulation-day budget. No wall clock or private RAF.
+ setPresentationTime({dayFraction=0,paused=false,reducedMotion=this.reducedMotion}={}){
+  const old=this.presentationDay;this.paused=!!paused;this.reducedMotion=!!reducedMotion;
+  if(!this.paused&&!this.reducedMotion)this.dayFraction=Number.isFinite(dayFraction)?Math.max(0,Math.min(.999999,dayFraction)):0;
+  if(this.presentationDay!==old)this.draw();
+ }
+ get presentationDay(){return (this.world?.day??0)+(this.reducedMotion?0:this.dayFraction??0);}
  hitEntity(p){const h=this.model?.hamlets.find(h=>Math.hypot(p.x-h.x,(p.y-h.y)*.72)<36/this.scale);if(h)return {kind:'hamlet',id:h.id};const e=this.model?.estates.find(e=>inside(p.x,p.y,e.polygon));return e?{kind:'estate',id:e.id}:null;}
  resize(width=this.canvas.clientWidth||1100,height=this.canvas.clientHeight||760){if(this.destroyed)return;this.width=Math.max(1,width);this.height=Math.max(1,height);const dpr=pixelDensity(this.width,this.height,globalThis.devicePixelRatio,'map');this.dpr=dpr;this.canvas.width=Math.round(width*dpr);this.canvas.height=Math.round(height*dpr);this.draw();}
  get originY(){return this.width<600?this.height*.38:this.height/2+65;}
@@ -76,7 +58,7 @@ export class HinterlandView{
  focusTraveller(id){const point=this.partyPositions?.get(id);if(!point)return false;this.center={...point};this.zoom=Math.max(this.zoom,1.35);this.draw();return true;}
  focusThreat(id){const point=this.threatPositions?.get(id);if(!point)return false;this.center={x:point.x,y:point.y};this.zoom=Math.max(this.zoom,this.width<600?2.5:1.6);this.draw();return true;}
  focusEntity(selection,id){if(typeof selection==='string')selection={kind:selection,id};const e=(selection?.kind==='hamlet'?this.model?.hamlets:this.model?.estates)?.find(e=>e.id===selection?.id);if(!e)return false;this.center={x:e.x,y:e.y};this.zoom=Math.max(this.zoom,this.width<600?3:selection.kind==='estate'?2:1.6);this.selection={...selection};this.draw();return true;}
- getViewContext(){return {kind:'hinterland',renderer:'canvas2d',zoom:this.zoom,center:{...this.center},selection:this.selection?{...this.selection}:null,estateCount:this.model?.estates.length??0,hamletCount:this.model?.hamlets.length??0,georeferenced:false,visible:this.visible};}
+ getViewContext(){return {kind:'hinterland',renderer:'canvas2d',zoom:this.zoom,center:{...this.center},selection:this.selection?{...this.selection}:null,estateCount:this.model?.estates.length??0,hamletCount:this.model?.hamlets.length??0,georeferenced:!!this.model?.geo,visible:this.visible,architectureCulture:ruralCulture(this.world),workerCount:this.workerCount??0,presentationDay:this.presentationDay,paused:!!this.paused,reducedMotion:!!this.reducedMotion};}
  dispatchAction(id){const a=hinterlandActions(this.world,this.selection).find(a=>a.id===id);if(!a?.enabled)return false;for(const command of a.commands??[a.command])this.onCommand({...command});return true;}
  destroy(){for(const [k,f]of Object.entries(this.events))this.canvas.removeEventListener(k,f);this.events={};this.world=null;this.model=null;this.destroyed=true;}
  // A holding's drawn boundary: surveyed allotments keep their square with balks that wander a little; unsurveyed land wanders more.
@@ -161,26 +143,6 @@ export class HinterlandView{
   const ty=Y(y0)-16;c.font='bold 22px Georgia';c.textAlign='center';c.lineWidth=5;c.strokeStyle='#f3e8c8';c.strokeText(town.name,town.x,ty);c.fillStyle='#2f2416';c.fillText(town.name,town.x,ty);
   return true;
  }
- // The year's work on an estate, by the month (the farming year opens in March): hoeing the young grain, the harvest with
- // sickles, oxen treading the threshing floor, the vintage and the autumn ploughing, olives picked in November, vines
- // pruned in winter.
- yearsWork(c,e,month){
-  const vines=/grape|vine/.test(e.crop)||e.grove==='grapes',olives=/olive/.test(e.crop)||e.grove==='olives',grain=!vines&&!olives&&!e.grazing?.length;
-  const man=(x,y,tunic,tool,bend=0)=>{c.fillStyle='#2f2a1c33';c.beginPath();c.ellipse(x+2,y+2,5,1.8,0,0,7);c.fill();c.fillStyle=tunic;c.beginPath();c.moveTo(x-3,y);c.lineTo(x+3,y);c.lineTo(x+2+bend,y-10);c.lineTo(x-2+bend,y-10);c.closePath();c.fill();c.fillStyle='#b9946b';c.beginPath();c.arc(x+bend*1.4,y-13,2.6,0,7);c.fill();
-   c.strokeStyle='#5c4a30';c.lineWidth=1.2;c.beginPath();if(tool==='hoe'){c.moveTo(x+bend+2,y-8);c.lineTo(x+bend+8,y+1);}else if(tool==='sickle'){c.arc(x+bend+5,y-5,3,-1.2,1.6);}else if(tool==='basket'){c.fillStyle='#a07c4c';c.fillRect(x+3,y-7,5,4);}c.stroke();};
-  const ox=(x,y)=>{c.fillStyle='#2f2a1c33';c.beginPath();c.ellipse(x+2,y+3,11,3,0,0,7);c.fill();c.fillStyle='#b8a07a';c.beginPath();c.ellipse(x,y-5,10,5,0,0,7);c.fill();c.beginPath();c.ellipse(x+10,y-8,4,3.4,0,0,7);c.fill();c.fillStyle='#8a7350';for(const u of [-6,-2,4,7])c.fillRect(x+u,y-2,2,6);};
-  const sheaf=(x,y)=>{c.fillStyle='#d6b25c';c.beginPath();c.moveTo(x-4,y);c.lineTo(x,y-11);c.lineTo(x+4,y);c.closePath();c.fill();};
-  if(!(e.labor>0))return;
-  const at=(i,n)=>[e.x-58+i*18,e.y+34+(i%2)*6];
-  if(grain&&month<=1)for(let i=0;i<3;i++)man(...at(i),'#d2bb84','hoe',2);
-  else if(grain&&month<=3){for(let i=0;i<3;i++)man(...at(i),'#e4d3a8','sickle',2.5);sheaf(e.x-10,e.y+44);sheaf(e.x-2,e.y+42);}
-  else if(grain&&month<=5){const x=e.x+62,y=e.y+22,a=(month*1.7+e.id)%6.28;ox(x+Math.cos(a)*10,y+Math.sin(a)*4);ox(x-Math.cos(a)*10,y-Math.sin(a)*4);man(x,y+2,'#d2bb84',null);}
-  else if(grain&&month<=7){ox(e.x-46,e.y+40);ox(e.x-30,e.y+40);man(e.x-14,e.y+42,'#d2bb84',null,1);}
-  else if(grain&&month===8)for(let i=0;i<2;i++)man(...at(i),'#c9b98a','basket');
-  else if(vines&&month>=6&&month<=7)for(let i=0;i<3;i++)man(...at(i),i?'#e4d3a8':'#b66f4d','basket');
-  else if(olives&&month>=8&&month<=9)for(let i=0;i<3;i++)man(...at(i),'#c9b98a','basket',i===1?-1:0);
-  else if((vines||olives)&&month>=10)man(...at(1),'#9a8a6a','sickle');
- }
  // Names share the sheet: a name takes the first of its spots (x, y, in map units) that no earlier name covers and
  // claims it; with nowhere free it keeps its first spot, or is left out when it can be spared.
  spot(c,text,spots,pad=10,spare=false){
@@ -207,8 +169,8 @@ export class HinterlandView{
    const site=[.22,-.22,.5,-.5,.8,-.8].map(turn=>at(side+turn,distance)).find(([px,py])=>{if(!geo)return true;const [lon,lat]=geo.unproject(px,py);return geo.onLand(lon,lat)&&!marshAt(lon,lat);});
    if(!site&&!p.subject)continue;
    const [x,y]=site??at(side+.22,distance),stance=realm.peoples[i].stance,angry=stance==='hostile';
-   const culture=localCulture(w.geography,true);
-   for(const [dx,dy,k] of [[-26,4,.5],[4,-10,.6],[30,8,.45]])villageDwelling(c,x+dx,y+dy,k,culture);
+   const culture=ruralCulture(w);
+   for(const [dx,dy,k] of [[-26,4,.5],[4,-10,.6],[30,8,.45]])drawRuralBuilding(c,x+dx,y+dy,{culture,rank:0,scale:k});
    if(angry){c.fillStyle='#8a2f22';c.beginPath();c.moveTo(x+44,y-34);c.lineTo(x+62,y-28);c.lineTo(x+44,y-22);c.closePath();c.fill();c.fillRect(x+43,y-34,2,30);}
    const temper=realm.peoples[i].temper;
    const standing=p.subject?(angry?'risen':temper>=70?'loyal':temper<30?'sullen':'quiet'):({hostile:'at war',ally:'allied',tributary:'pays tribute'})[stance]??stance;
@@ -226,12 +188,16 @@ export class HinterlandView{
   const walkers=(x,y,n,dress)=>{for(let i=0;i<n;i++){const u=x+(i%5-2)*9+(Math.floor(i/5)%2)*4,v=y+Math.floor(i/5)*8;c.fillStyle='#2f2a1c33';c.beginPath();c.ellipse(u+3,v+2,5,2,0,0,7);c.fill();c.fillStyle=dress;c.beginPath();c.moveTo(u-3.5,v);c.lineTo(u+3.5,v);c.lineTo(u+2.5,v-12);c.lineTo(u-2.5,v-12);c.closePath();c.fill();c.fillStyle='#b9946b';c.beginPath();c.arc(u,v-15,2.8,0,7);c.fill();}};
   const lanes=new Map();
   this.partyPositions=new Map();
-  for(const t of territoryTravellers(w)){
+  for(const t of ruralTravellers(w,this.presentationDay)){
    if(t.to.local||t.k>=.999&&(t.kind==='soldiers'||t.kind==='voters'))continue;
    const a=aim(t.to),lane=lanes.get(a)??0,ship=t.kind==='ship';lanes.set(a,lane+1);
    const k0=ship&&t.mode==='sea'?shore(a)??.3:0,k=k0+(1-k0)*(t.k*.9+.06),side=a+(lane%2?1:-1)*.05*Math.ceil(lane/2);
    // Those on foot keep to dry land: a straight bearing that would cross a bay bends round it.
-   const [x,y]=ship?at(side,k):[0,1,-1,2,-2,3,-3,4,-4,6,-6].map(i=>at(side+i*.15,k)).find(p=>!water(...p))??at(side,k);
+   if(this.roadRouteGeo!==geo){this.roadRouteGeo=geo;this.roadRoutes=new Map();}
+   const routeKey=`${town.x}/${town.y}/${reach}/${side}`;this.roadRoutes??=new Map();
+   if(!ship&&!this.roadRoutes.has(routeKey))this.roadRoutes.set(routeKey,ruralRoadRoute(town,reach,side,water));
+   const channel=ship&&this.model.waterway;
+   const point=channel?ruralRoutePoint(channel.route,t.k):ship?null:ruralRoutePoint(this.roadRoutes.get(routeKey),t.k),[x,y]=point?[point.x,point.y]:at(side,k);
    this.partyPositions.set(t.id,{x,y});
    if(t.kind==='envoy')rider(x,y,'#a5483a');
    else if(ship)boat(x,y,t.out?'#efe4c8':'#e7d3a4');
@@ -245,10 +211,13 @@ export class HinterlandView{
   this.threatPositions=new Map();
   for(const t of w.settlement?.world?.threats??[]){
    if(cityEncounter(t,w.day))continue;
-   const left=Math.max(0,t.arrives-w.day),k=Math.min(1,left/45),start=t.from==='sea'?[town.x-reach*.2,town.y+reach]:at(bearing(t.from)-.1,1);
+   const left=Math.max(0,t.arrives-w.day),k=Math.min(1,Math.max(0,t.arrives-this.presentationDay)/45),start=t.from==='sea'?[town.x-reach*.2,town.y+reach]:at(bearing(t.from)-.1,1);
    const estate=t.target==='estate'?this.model.estates.find(e=>e.id===t.site):null,village=t.target==='village'?this.villages.find(v=>v.people===t.site):null;
    const goal=estate?[estate.x,estate.y]:village?[village.x,village.y]:[town.x+(start[0]-town.x)*.16,town.y+(start[1]-town.y)*.16];
-   const [x,y]=[goal[0]+(start[0]-goal[0])*k,goal[1]+(start[1]-goal[1])*k],held=t.sally||t.prepared==='muster',fight=left<=4&&held;
+   const sea=t.from==='sea'&&this.model.waterway?.mode==='sea'?this.model.waterway.route:null;
+   const landing=sea&&left>4?ruralRoutePoint(sea,(t.arrives-this.presentationDay-4)/41):null;
+   const land=sea?sea[0]:start,f=sea?Math.max(0,Math.min(1,(t.arrives-this.presentationDay)/4)):k;
+   const [x,y]=landing?[landing.x,landing.y]:[goal[0]+(land[0]-goal[0])*f,goal[1]+(land[1]-goal[1])*f],held=w.civic?.watch.formation!=='withdraw'&&(t.sally||t.prepared==='muster'),fight=left<=4&&held;
    this.threatPositions.set(t.id,{x,y});
    // Pirates come in their light galleys until they beach them in the last days.
    if(t.from==='sea'&&left>4)for(let i=0;i<Math.min(3,Math.ceil(t.strength/14));i++){const bx=x+(i-1)*44,by=y+(i%2)*14;c.fillStyle='#2f2a1c44';c.beginPath();c.ellipse(bx+4,by+4,30,6,0,0,7);c.fill();c.fillStyle='#4a3526';c.beginPath();c.moveTo(bx-30,by-4);c.lineTo(bx+30,by-4);c.lineTo(bx+22,by+5);c.lineTo(bx-22,by+5);c.closePath();c.fill();c.strokeStyle='#3b2a1e';c.lineWidth=1.4;for(let k=-3;k<=3;k++){c.beginPath();c.moveTo(bx+k*7,by+1);c.lineTo(bx+k*7-4,by+11);c.stroke();}c.fillStyle='#3b332c';c.beginPath();c.moveTo(bx-2,by-6);c.lineTo(bx+16,by-16);c.lineTo(bx-2,by-34);c.closePath();c.fill();}
@@ -291,6 +260,13 @@ export class HinterlandView{
   belt.sort((a,b)=>a[1]-b[1]);for(const [x,y,i] of belt){const k=noise(i,19);k<.18?pine(x,y,11+k*20):k<.3?cypress(x,y,8+k*10):tree(x,y,9+k*7);}
   }
   const town=this.model.city;this.inked=[];
+  if(this.model.waterway){
+   const {route,mode}=this.model.waterway;
+   if(mode==='sea')poly([...route,[1650,-25],[1650,-600],[630,-600],[615,-50]],'#477d88','#649596');
+   line(route,'#e1cc91',65);line(route,'#7eb1ac',55);line(route,'#457f8c',40);
+   line(route,'#d7e8d480',2,[20,35]);line([[600,57],[652,48]],'#795740',15);
+   for(let x=612;x<=652;x+=7)line([[x,48-(x-612)*.18],[x+2,61-(x-612)*.18]],'#cbab78',5);
+  }
   // Limites: the surveyed balks and tracks between centuriae, drawn under the fields.
   const grid=this.model.centuriation;if(geo){for(const e of this.model.estates){const [[x0,y0],,[x1,y1]]=e.polygon.length===4?e.polygon:[[e.x-geo.cell/2,e.y-geo.cell/2],0,[e.x+geo.cell/2,e.y+geo.cell/2]];if(!geo.irregular){c.fillStyle='#cdb98a';c.fillRect(x0-6,y0-6,x1-x0+12,y1-y0+12);}}}else if(grid){c.strokeStyle='#cdb98a';c.lineWidth=10;c.beginPath();for(let i=0;i<=grid.cols;i++){c.moveTo(grid.x0+i*grid.cw,grid.y0-20);c.lineTo(grid.x0+i*grid.cw,grid.y0+grid.rows*grid.ch+20);}for(let j=0;j<=grid.rows;j++){c.moveTo(grid.x0-20,grid.y0+j*grid.ch);c.lineTo(grid.x0+grid.cols*grid.cw+20,grid.y0+j*grid.ch);}c.stroke();}
   for(const e of this.model.estates){const selected=this.selection?.kind==='estate'&&this.selection.id===e.id,vines=/grape|vine/.test(e.crop)||e.grove==='grapes',orchard=ORCHARD.test(e.crop),pasture=e.grazing.length>0;
@@ -337,7 +313,7 @@ export class HinterlandView{
    c.font='italic 13px Georgia';c.textAlign='left';c.fillStyle='#2f2416';c.fillText('Town map',win.x+6,win.y+win.h-8);}
   else{for(const [dx,dy,k]of [[-35,3,1.1],[0,-15,1.7],[40,4,1],[-6,28,.8]])house(town.x+dx,town.y+dy,k);
   c.fillStyle='#344a32';c.font='bold 21px Georgia';c.textAlign='center';c.fillText('TO TOWN',town.x,town.y-58);}
-  const month=Math.floor(((this.world?.day??0)%360+360)%360/30);
+  this.workerCount=0;
   for(const e of this.model.estates){const rank=wealth(e),selected=this.selection?.kind==='estate'&&this.selection.id===e.id;
    const detail=estateScene(e,this.world.day),yard=detail.yard;
    c.beginPath();c.ellipse(yard.x,yard.y,yard.rx,yard.ry,0,0,Math.PI*2);c.fillStyle='#cbb88c';c.fill();c.strokeStyle='#e2d2ac';c.lineWidth=2;c.stroke();
@@ -346,10 +322,10 @@ export class HinterlandView{
    line([[e.x-27,e.y+40],[e.x+27,e.y+40]],'#806948',2);for(let dx=-27;dx<=27;dx+=9)line([[e.x+dx,e.y+44],[e.x+dx,e.y+34]],'#9f895e',2);
    if(!/olive|fruit|vine|grape/.test(e.crop)&&!e.grazing.length){const x=e.x+62,y=e.y+22;c.fillStyle='#3a3a2a30';c.beginPath();c.ellipse(x+3,y+3,21,9,0,0,Math.PI*2);c.fill();c.fillStyle='#dcc68d';c.strokeStyle='#a39673';c.lineWidth=3;c.beginPath();c.ellipse(x,y,20,8.5,0,0,Math.PI*2);c.fill();c.stroke();
     if(e.production.stage!=='Growing')for(const [dx,dy] of [[-14,-16],[12,-19]]){c.fillStyle='#d6b25c';c.beginPath();c.moveTo(x+dx-9,y+dy+6);c.quadraticCurveTo(x+dx-9,y+dy-14,x+dx,y+dy-16);c.quadraticCurveTo(x+dx+9,y+dy-14,x+dx+9,y+dy+6);c.closePath();c.fill();c.strokeStyle='#a3823f';c.lineWidth=1.5;c.stroke();}}
-   this.yearsWork(c,e,month);
-   c.save();c.shadowColor='#30261470';c.shadowOffsetX=5*s;c.shadowOffsetY=6*s;c.shadowBlur=6*s;
-   if(!sprite(DWELLINGS[rank],e.x,e.y+10,[118,150,158,182][rank]*(geo?.8:1))){house(e.x+33,e.y+20,.55);house(e.x-4,e.y+12,1.05);}
+   c.save();
+   drawRuralBuilding(c,e.x,e.y+10,{culture:ruralCulture(this.world),rank,scale:geo?.8:1});
    c.restore();
+   this.workerCount+=drawRuralWorkers(c,e,this.presentationDay,{reducedMotion:this.reducedMotion}).length;
    if(selected){c.fillStyle='#fff1ba';c.beginPath();c.arc(e.x,e.y-42,8,0,Math.PI*2);c.fill();}
    if(selected||this.hover?.kind==='estate'&&this.hover.id===e.id){c.textAlign='center';c.font='bold 15px Georgia';c.lineWidth=4;c.strokeStyle='#f7edcf';c.strokeText(e.name,e.x,e.y-68);c.fillStyle='#342b1e';c.fillText(e.name,e.x,e.y-68);c.font='12px Georgia';c.strokeText(detail.activity,e.x,e.y+78);c.fillText(detail.activity,e.x,e.y+78);}
    if(!selected&&s>(geo?1.3:.5)&&!this.world.settlement?.world?.threats.length){const sx=e.x+46,y=e.y+49;c.fillStyle='#f4e9cdee';c.strokeStyle='#6b5332aa';c.lineWidth=1;c.beginPath();c.arc(sx,y,10,0,7);c.fill();c.stroke();c.strokeStyle=e.connected?'#2f6f4a':'#b0402a';c.lineWidth=2.6;c.lineCap='round';c.beginPath();if(e.connected){c.moveTo(sx-4.5,y);c.lineTo(sx-1,y+3.5);c.lineTo(sx+5,y-4);}else{c.moveTo(sx-4,y-4);c.lineTo(sx+4,y+4);c.moveTo(sx+4,y-4);c.lineTo(sx-4,y+4);}c.stroke();}
@@ -364,13 +340,13 @@ export class HinterlandView{
   }
   for(const h of this.model.hamlets){const selected=this.selection?.kind==='hamlet'&&this.selection.id===h.id;
    c.beginPath();c.ellipse(h.x,h.y+12,geo?57:77,geo?30:40,0,0,Math.PI*2);c.fillStyle=selected?'#e1ce97':'#c5b28a';c.fill();c.strokeStyle=selected?'#fff0b0':'#a49470';c.lineWidth=selected?4:2;c.stroke();
-   if(!sprite('hamlet',h.x,h.y+4,geo?140:190))for(const [dx,dy,k]of [[-22,-6,.7],[12,-17,.8],[25,9,.65],[-7,16,.75]])house(h.x+dx,h.y+dy,k);
+   for(const [dx,dy,k]of [[-29,-13,.55],[14,-25,.64],[33,11,.5],[-13,21,.58]])drawRuralBuilding(c,h.x+dx,h.y+dy,{culture:ruralCulture(this.world),rank:0,scale:k*(geo?.85:1)});
    // Communal well: an architectural feature, not a simulated water service.
    c.beginPath();c.ellipse(h.x+38,h.y+28,7,4,0,0,7);c.fillStyle='#c7c0a1';c.fill();c.strokeStyle='#6b6852';c.lineWidth=2;c.stroke();c.fillStyle='#536b68';c.beginPath();c.ellipse(h.x+38,h.y+27,4,2,0,0,7);c.fill();
    }
   const shrine=this.model.sanctuary??{x:575,y:480};sprite('sanctuary',shrine.x,shrine.y,155);c.fillStyle='#293d2e';c.font='italic 13px Georgia';c.textAlign='center';c.fillText(this.model.region.id==='sicily'?'Shrine of Demeter and Kore':'Wayside shrine',shrine.x,shrine.y+55);
   // Only a real, active estate haul edge may position freight in this local view.
-  for(const cargo of localFreight(this.model,this.world.day)){const {x,y}=cargo;sprite('cart',x,y,60);if(s>.8){c.font='12px sans-serif';c.fillStyle='#fff0c6';c.strokeStyle='#354b3b';c.lineWidth=3;const label=`${cargo.quantity} ${cargo.commodity} · ${cargo.remaining}d`;c.strokeText(label,x,y+27);c.fillText(label,x,y+27);}}
+  for(const cargo of ruralFreight(this.model,this.world.day,this.presentationDay)){const {x,y}=cargo;drawRuralCart(c,cargo,this.presentationDay,{reducedMotion:this.reducedMotion});if(s>.8){c.font='12px sans-serif';c.fillStyle='#fff0c6';c.strokeStyle='#354b3b';c.lineWidth=3;const label=`${cargo.quantity} ${cargo.commodity} · ${cargo.remaining}d`;c.strokeText(label,x,y+27);c.fillText(label,x,y+27);}}
   this.drawTraffic(c,town);
   // Hamlet names last, over every house and cart.
   for(const h of this.model.hamlets){c.textAlign='center';c.font=`bold ${Math.max(18,14/s)}px Georgia`;const summary=hamletSummary(this.model,h),status=`${summary.holdings} holdings · ${summary.connected} linked`,at=this.spot(c,h.name,[65,105,-58].map(dy=>[h.x,h.y+dy])),font=Math.max(12,11/s),expanded=[this.hover,this.selection].some(q=>q?.kind==='hamlet'&&q.id===h.id),w=Math.max(c.measureText(h.name).width,expanded?c.measureText(status).width:0)+20;c.fillStyle='#25382ce8';c.beginPath();c.roundRect(at[0]-w/2,at[1]-19,w,expanded?46:27,8);c.fill();c.fillStyle='#fff0c6';c.fillText(h.name,...at);c.font=`${font}px Georgia`;c.fillStyle='#d5d9bb';if(expanded)c.fillText(status,at[0],at[1]+18);}

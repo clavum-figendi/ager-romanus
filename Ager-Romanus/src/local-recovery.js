@@ -8,11 +8,12 @@ const MAX=1000;
 let rust=null;
 /** Routes clock advances and state hashes through a Rust/WebAssembly core; null restores JavaScript. */
 export function useRustCore(core){rust=core;}
-const hash=w=>(rust&&rustHash(w))||stateHash(w);
+const nativeClock=w=>rust&&!w.promise&&!w.civic&&!w.geography?.atlasId?.startsWith('survey-');
+const hash=w=>(nativeClock(w)&&rustHash(w))||stateHash(w);
 function applyOperation(w,op){
  if(inspectionPending(w)&&!['advance','event'].includes(op.kind))return {ok:false,message:'Finish the inspected day first'};
  // The optional WASM engine predates campaign judgments.
- if(op.kind==='advance'&&rust&&!w.promise&&!inspectionPending(w)&&Number.isInteger(op.days)&&op.days>=0&&op.days<=36000){rustAdvance(rust,w,op.days);return {ok:true};}
+ if(op.kind==='advance'&&nativeClock(w)&&!inspectionPending(w)&&Number.isInteger(op.days)&&op.days>=0&&op.days<=36000){rustAdvance(rust,w,op.days);return {ok:true};}
  invalidate(w);
  if(op.kind==='blueprint')return placeObject(w,op.object,op.tile);
  if(op.kind==='road')return commissionRoad(w,planRoad(w,op.start,op.end,op.type),op.context);

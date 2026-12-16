@@ -1,3 +1,4 @@
+import {appointed,appraisal} from './civic-year.js';
 import { civil, civilYear, yearLabel, romanDay, CIVIL_MONTHS, LATIN_MONTHS } from './civil-calendar.js';
 import { latinNames } from './latin-names.js';
 import { townOf } from './towns.js';
@@ -19,11 +20,11 @@ export const errandName=(w,c)=>ERRAND_NAMES[c.type](w,c);
 export const seatOf=w=>w.society?.offices.find(o=>o.id===w.society.primaryOffice);
 export const outOfOffice=w=>{const seat=seatOf(w);return !!seat&&!sitsIn(w,seat,w.society.player);};
 /** Passed over: the town has chosen another household at each of its last three votes. */
-export const passedOver=w=>{const last=(w.society?.elections??[]).filter(x=>x.office===w.society.primaryOffice).slice(-3);return last.length===3&&last.every(x=>x.winner!==w.society.player);};
+export const passedOver=w=>{if(appointed(w))return false;const last=(w.society?.elections??[]).filter(x=>x.office===w.society.primaryOffice).slice(-3);return last.length===3&&last.every(x=>x.winner!==w.society.player);};
 /** A day index as day and month only, for ledgers where the year is plain from context. */
 export const dayLabel=(w,day)=>dateLabel(day,w.startYearBCE??240).split(' · ')[0];
 /** How the next vote looks from the three constituencies' goodwill. A challenger must overcome the holder's margin, so needs more of it. */
-export const votePrognosis=w=>{const forecast=electionForecast(w);if(forecast)return forecast.outlook;const mean=w.factions.reduce((n,f)=>n+f.support,0)/w.factions.length,out=outOfOffice(w);return mean>=(out?73:60)?(out?'likely won':'likely to hold'):mean>=(out?64:52)?'open':out?'out of reach for now':'likely lost';};
+export const votePrognosis=w=>{if(appointed(w))return appraisal(w).average>=60?'on course for appointment':'at risk of recall';const forecast=electionForecast(w);if(forecast)return forecast.outlook;const mean=w.factions.reduce((n,f)=>n+f.support,0)/w.factions.length,out=outOfOffice(w);return mean>=(out?73:60)?(out?'likely won':'likely to hold'):mean>=(out?64:52)?'open':out?'out of reach for now':'likely lost';};
 export function dateLabel(day,startYearBCE=240) {
  // The civil date, as the town counted it: republican months of 31 and 29 days, an intercalary month when the pontiffs
  // put one in, and a calendar that may run weeks or months ahead of the sun (see civil-calendar.js).

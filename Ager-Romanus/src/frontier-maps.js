@@ -3,6 +3,7 @@
 // Geography follows each site's known form (Cosa's coastal hill and port lagoon,
 // Fregellae's plateau above the Liris–Sacco confluence, Agyrium's height above
 // the Chrysas valley); street grids, houses and estates are gameplay layouts.
+import {survey,surveys} from './survey.js';
 import {roll} from './kernel.js';
 import {TOWNS,SITE_ATLASES} from './towns.js';
 
@@ -13,7 +14,7 @@ const FRONTIER_ATLASES = Object.freeze({
   'agyrium-height': 'agyrium',
   ...SITE_ATLASES,
 });
-export const ATLAS_IDS = Object.freeze(['ostia-castrum', ...Object.keys(FRONTIER_ATLASES), 'generated']);
+export const ATLAS_IDS = Object.freeze(['ostia-castrum', ...Object.keys(FRONTIER_ATLASES), 'generated', ...surveys]);
 export const placeOfAtlas = id => id === 'ostia-castrum' ? 'ostia' : FRONTIER_ATLASES[id] ?? null;
 
 function canvas(w) {
@@ -237,6 +238,7 @@ function siteMap(w, { town: [cx, cy], ops }) {
 const MAKERS = { 'cosa-arx': cosa, 'fregellae-plateau': fregellae, 'agyrium-height': agyrium, generated };
 export function makeFrontierMap(w, atlasId) {
   if (Object.hasOwn(SPECS, atlasId)) return siteMap(w, SPECS[atlasId]);
+  if (surveys.includes(atlasId)) return survey(w, canvas(w), atlasId.slice(7));
   const make = MAKERS[atlasId];
   if (!make) throw new Error('Unknown frontier atlas');
   make(w);
