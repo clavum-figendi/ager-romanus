@@ -2,6 +2,8 @@
 import {AUDIO_PACK} from './audio-pack-data.js';
 import {CITY_MEDIA} from './city-media.js';
 import {TOWN_RECORDINGS} from './town-recordings.js';
+import {FIELD_RECORDINGS} from './field-recordings.js';
+import {crowCawURL} from './ambient-crow.js';
 const recording=key=>TOWN_RECORDINGS[key]??CITY_MEDIA[key];
 const CITY_SCORE={
  'salt-road':'Salt and Laurel','olive-courts':'The Potter’s Garden','lamps-on-the-tiber':'Night Ferries','seikilos':'Song of Seikilos',
@@ -21,15 +23,20 @@ export function musicFor(place){return place?MUSIC.filter(key=>!MUSIC_PLACES[key
 /** Every piece by key: {title, bus, url}. */
 export const SOUNDS=Object.freeze({...Object.fromEntries(Object.entries(AUDIO_PACK).filter(([,v])=>v.bus==='music')),...Object.fromEntries(Object.entries(CITY_SCORE).map(([key,title])=>[key,{title,bus:'music',get url(){return recording(key);}}]))});
 export const MUSIC=Object.freeze(Object.keys(SOUNDS));
-const CITY_CLIPS=['alarm','alarm-recorded','assembly','assembly-recorded','carpenter','cartwheel','coins','cornu','courtyard','dirge','flock','fountain','hearth','latch','mallet','market','millstone','pottery','rain','rain-recorded','ratchet','sanctuary','shut','stylus','tablet','thunder','tympanum',
- 'care-house','street-watch','clay-cutting','feast-drum','press-beam','loom','soaking-vats','salting-fish','census-herald','vote-crier'];
-/** Long beds of country sound: one of each at a time. */
-export const BEDS=Object.freeze(new Set(['waves','river','farmyard','trade','birds','leaves','port']));
-/** Every short clip by key, as a function that returns its data URL (read on first use). */
-export const CLIPS=Object.freeze({...Object.fromEntries(CITY_CLIPS.map(key=>[key,()=>recording(key)])),...Object.fromEntries(Object.entries(AUDIO_PACK).filter(([,v])=>v.bus!=='music').map(([key,v])=>[key,()=>v.url]))});
+// Keep logical cue names stable. Only recorded material is used for effects;
+// the four original compositions still belong to the separate music player.
+const civic=['alarm-recorded','assembly-recorded','rain-recorded','crow-caw'];
+const field=Object.fromEntries(Object.keys(FIELD_RECORDINGS).map(key=>[key,()=>FIELD_RECORDINGS[key]]));
+const imported=Object.fromEntries(Object.entries(AUDIO_PACK).filter(([,v])=>v.bus!=='music').map(([key,v])=>[key,()=>v.url]));
+const crowd=()=>CITY_MEDIA['assembly-recorded'];
+export const BEDS=Object.freeze(new Set(['waves','river','farmyard','trade','birds','leaves','port','songbirds','field-calls','summer-insects','crow-caw']));
+export const CLIPS=Object.freeze({
+...field,...imported,...Object.fromEntries(civic.map(key=>[key,()=>CITY_MEDIA[key]])),
+ 'vote-crier':crowd,market:crowd,courtyard:crowd,alarm:()=>CITY_MEDIA['alarm-recorded']
+});
 /** What is heard when something happens: [clip, level, seconds before it may sound again]. */
 export const CUES=Object.freeze({
- order:['stylus',.5,.12],build:['mallet',.7,.2],coins:['coins',.5,.4],open:['latch',.4,.15],close:['shut',.32,.15],time:['ratchet',.4,.15],refuse:['shut',.6,.3],
+order:['stylus',.5,.12],build:['mallet',.7,.2],coins:['coins',.5,.4],open:['latch',.4,.15],close:['shut',.32,.15],time:['ratchet',.4,.15],refuse:['shut',.6,.3],crow:['crow-caw',.45,.6],
  news:['tablet',.6,1.5],omen:['sanctuary',.5,8],finished:['carpenter',.55,5],feast:['feast-drum',.6,10],vote:['vote-crier',.55,10],census:['census-herald',.5,10],alarm:['alarm-recorded',.6,10],levy:['cornu',.5,12],death:['dirge',.6,10],harvest:['cartwheel',.5,10],ruin:['collapse',.55,10],sail:['ship',.5,10],gate:['gate',.5,10]
 });
 /** The cue for a chronicle entry, or null: what kind of news it is decides what is heard. First match wins. */
@@ -68,3 +75,26 @@ export function districtClip(type,visual){
 }
 /** The bed a stretch of open country gives: sea or river by the water, leaves in a wood, birds over tilled land. */
 export function countryClip(terrain,coastal){return terrain==='water'?(coastal?'waves':'river'):terrain==='forest'?'leaves':terrain==='field'?'birds':null;}
+
+/** Project existing field centres through the very same camera as the painter.
+ * Do not turn a remote herd, a cattle pasture or an empty field into a flock. */
+export function ruralSounds(view){
+ const {model,width,height}=view;
+ if(!model||!(width>0&&height>0))return [];
+ const heard=new Map();
+ const air=({Spring:'songbirds',Summer:'summer-insects',Autumn:'field-calls',Winter:'leaves'})[model.region?.season]??'field-calls';
+ function offer(site,clip,strength){
+  const {x,y}=view.project(site.x,site.y);
+  if(!(x>=0&&x<=width&&y>=0&&y<=height))return;
+  const pan=2*x/width-1,dy=2*y/height-1;
+  const near=strength*(1-.59*Math.min(1,Math.hypot(pan,dy)));
+  if(!heard.has(clip)||near>heard.get(clip).near)heard.set(clip,{clip,near,pan});
+ }
+ for(const field of model.estates){
+  offer(field,air,.89);
+  if(field.grazing?.some(h=>h.species==='sheep'&&h.count>0))offer(field,'flock',.77);
+  if(field.labor>0)offer(field,'footfall',.54);
+ }
+ for(const yard of model.hamlets)offer(yard,'hearth',.54);
+ return [...heard.values()].sort((a,b)=>b.near-a.near);
+}
