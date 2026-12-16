@@ -14,7 +14,8 @@ import { COMMODITIES, REALM_COMMODITIES } from './settlement-catalog.js';
 import { publicStock } from './logistics.js';
 
 import { escapeHTML as esc, personHTML, dayLabel, familyOf, number as n } from './view.js';
-import { greekCity, sitsIn, houseRunner, mayStand, standing, ageOf, incolae, enrolLeave, ENROL_FEE, civicStatus, feriaeAhead, termStart, SACRA, SACRA_COST, SACRA_DAYS, FERIAE, MAJORITY, OFFICE_AGE, SERVICE_YEARS, SERVICE_COST, DOWRY, BRIDE_AGE, ADOPTION, ALLIANCE_YEARS, PER_MAGISTRATUM } from './house.js';
+import { greekCity, sitsIn, houseRunner, mayStand, standing, ageOf, incolae, enrolLeave, ENROL_FEE, civicStatus, feriaeAhead, termStart, SACRA, SACRA_COST, SACRA_DAYS, FERIAE, MAJORITY, OFFICE_AGE, SERVICE_YEARS, SERVICE_COST, DOWRY, BRIDE_AGE, ADOPTION, ALLIANCE_YEARS, PER_MAGISTRATUM, successorOrder, SERVED_AGE } from './house.js';
+import { appointed } from './civic-year.js';
 import { institutionalProfile } from './republican-governance.js';
 import { populationRights } from './legal-population.js';
 import { civil } from './civil-calendar.js';
@@ -53,6 +54,38 @@ function act(w, cmd, icon, label, cls = 'secondary') {
 }
 const goodName = g => (REALM_COMMODITIES[g] ?? COMMODITIES[g])?.[0] ?? g[0].toUpperCase() + g.slice(1);
 const MODE_ICON = { road: 'caravan', river: 'barge', sea: 'ship' };
+
+export function townLandscapeSVG(look, opts = {}) {
+  const { skyA = '#c7dcc0', skyB = '#bcd0a6', hillA = '#9fb07a', hillB = '#7e8f58', rimA = '#6c6145', lowA = '#7d6a45', lowB = '#5b4d32', radA = '#f6e7c4', radB = '#d9c28a' } = opts;
+  const relief = look?.relief ?? {};
+  const hills = relief.ranges?.slice(0, 2).map(r => {
+    const h = Math.max(8, Math.round(r.height * 3.2));
+    const base = 52 - h * 0.82;
+    const a = [-(relief.roll * 6), -(relief.roll * 4) - h * 0.22, -(relief.ink * 2 || 0)];
+    return `M0 ${base} q ${a[0]} ${h*-0.0 + a[1]} 40 ${a[1]} q 34 ${-h*0.06 + a[2]} 68 ${a[1]+a[2]} T140 ${base + a[1] + a[2]} q 30 ${-h*0.08} 60 ${-h*0.02} T220 ${base - h*0.04} q 55 ${h*0.06} 78 ${h*0.03} T300 ${base + h*0.02} q 22 ${h*0.03} 44 ${h*0.04} T380 ${base - h*0.02} q 32 ${h*0.07} 64 ${h*0.12} T460 ${base + h*0.04} q 14 ${h*0.04} 28 ${h*0.03} T490 ${base} z`;
+  }) ?? [];
+  const low = hills[1] ? `M0 50 q 30 -8 64 -5 T138 50 q 26 -6 52 -3 T218 50 q 22 -7 46 -3 T288 50 q 30 -6 60 -2 T360 50 q 22 -7 44 -3 T424 50 q 22 -7 44 -3 T488 50 L490 62 L0 62 Z` : '';
+  const sun = `<circle cx="386" cy="22" r="8.5" fill="${radA}"/>`;
+  const hillPath = hills[0] ?? `M0 50 L490 50 L490 62 L0 62 Z`;
+  return `<svg viewBox="0 0 490 62" preserveAspectRatio="xMidYMax meet" focusable="false" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The town’s surrounding country">
+    <defs>
+      <linearGradient id="bg-sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="${skyA}"/>
+        <stop offset="1" stop-color="${skyB}"/>
+      </linearGradient>
+      <linearGradient id="bg-low" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="${lowA}"/>
+        <stop offset="1" stop-color="${lowB}"/>
+      </linearGradient>
+    </defs>
+    <rect x="0" y="0" width="490" height="62" fill="url(#bg-sky)"/>
+    ${hillPath ? `<path d="${hillPath}" fill="url(#bg-low)"/>` : ''}
+    ${low ? `<path d="${low}" fill="url(#bg-low)" opacity="0.7"/>` : ''}
+    ${hills.map((p, i) => i === 0 ? `<path d="${p}" fill="${hillA}" opacity="0.85"/>` : `<path d="${p}" fill="${hillB}" opacity="0.7"/>`).join('')}
+    <path d="M0 51 L490 51" stroke="${rimA}" stroke-width="1.4" opacity="0.85"/>
+    ${sun}
+  </svg>`;
+}
 
 export function realmPanel(w) {
   const r = w.settlement?.realm; if (!r) return '';
@@ -240,37 +273,51 @@ function sacra(w, r) {
 }
 
 // ── The house ─────────────────────────────────────────────────────────────
-const TIE = { head: 'Head of the house', wife: 'His wife', widow: 'Widow of the last head', brother: 'Brother', son: 'Son', daughter: 'Daughter' };
+const TIE = { head: 'Head of the house', wife: 'Wife', widow: 'Widow of the last head', brother: 'Brother', son: 'Son', daughter: 'Daughter' };
 /** The family name of a house's head: the second name of a Roman, the only name of a Greek. */
 const gens = name => { const parts = name.replace(/ \([^)]*\)$/, '').split(' '); return parts[1] ?? parts[0]; };
 function house(w, r) {
-  const h = r.house, runner = houseRunner(w), purse = familyOf(w), actorName = id => w.society.actors.find(a => a.id === id)?.name ?? id;
+  const h = r.house, byAppointment = appointed(w), runner = byAppointment ? null : houseRunner(w), purse = familyOf(w), actorName = id => w.society.actors.find(a => a.id === id)?.name ?? id;
   const rivals = w.society.actors.filter(a => a.id !== w.society.player && ['candidate', 'elite'].includes(a.kind));
   const latin = civicStatus(w) === 'latin', inOffice = sitsIn(w, w.society.offices.find(o => o.id === w.society.primaryOffice), w.society.player);
-  // Group living kin by recorded ties. After succession the game retains roles, not a full pedigree.
-  const row = members => members.length ? `<div>${members.map(m =>
-    `<button class="secondary" data-kin="${m.id}"><strong>${esc(m.name)}</strong><small>${m.id===h.head?'Head of the house':TIE[m.tie]} · ${ageOf(w,m)}${runner?.id===m.id?' · Candidate':''}</small>${m.wed?`<small>Married into the house of ${esc(actorName(m.wed))}</small>`:''}</button>`).join('')}</div>` : '';
-  const junior=m=>m.id!==h.head&&['son','daughter'].includes(m.tie);
-  const kin=`<nav class="family-branches" aria-label="Living family and marriages">${row(h.members.filter(m=>!junior(m)))}${row(h.members.filter(junior))}</nav>`;
+  const [head, ...line] = successorOrder(w), heir = line[0];
+  const relation = m => m.id === h.head ? 'Head of the house' : TIE[m.tie];
+  const portrait = m => personPortrait('kin-' + (ageOf(w,m) < 13 ? 'child' : m.tie)) || ico(m.sex === 'm' ? 'council' : 'people', 36);
+  const status = m => {
+    if (m.service) return ' · Away on service';
+    if (byAppointment || m.sex !== 'm' || ageOf(w,m) < MAJORITY) return '';
+    if (mayStand(w,m)) return m.id === runner?.id ? ' · Candidate' : ' · May stand';
+    return ` · May stand at ${m.served ? SERVED_AGE : OFFICE_AGE}`;
+  };
+  // The stored ties describe membership, not parent IDs. Show priority for a
+  // vacancy now; never draw a parent/child edge inferred from name or age.
+  const link = (m,role,title) => `<button class="kin-link ${role}" data-kin="${m.id}">${portrait(m)}<span><small>${title}</small><strong>${esc(m.name)}</strong><span>${m.id===h.head?'':relation(m)+' · '}${ageOf(w,m)} years${status(m)}</span></span></button>`;
+  const kin = `<nav class="family-branches" aria-label="Household succession">
+    <div class="rl-succession">${link(head,'rl-head','Head of the house')}<span class="kin-arrow" aria-hidden="true"></span>${heir?link(heir,'rl-heir','Next in line'):'<span class="kin-empty">No living heir. If the line ends, a cousin takes the name.</span>'}</div>
+    ${line.length?`<div class="rl-succession-order"><strong>Succession today</strong><small>Choose a name to see their duties and family ties.</small>
+      <ol>${line.map((m,i)=>`<li><button data-kin="${m.id}"><b>${i+1}</b><span>${esc(m.name)}<small>${relation(m)} · ${ageOf(w,m)}${m.service?' · Away':''}</small></span></button></li>`).join('')}</ol></div>`:''}
+  </nav>`;
   const cards = h.members.map(m => {
     const age = ageOf(w, m), cmd = (act, house = '') => ({ type: 'realm.house', act, member: m.id, house });
-    const badges = [m.id === h.last && inOffice ? 'Holds the magistracy' : '', m.terms ? m.terms === 1 ? '1 term or honour' : `${m.terms} terms or honours` : '', m.served ? 'Served his campaigns' : '', m.service ? `With the army ${m.service - w.day} more days` : '', m.wed ? `Married into the house of ${esc(actorName(m.wed))}` : ''].filter(Boolean);
+    const badges = [!byAppointment && m.id === h.last && inOffice ? 'Holds the magistracy' : '', !byAppointment && mayStand(w,m) ? `Name worth ${standing(h,m)} votes` : '', m.terms ? m.terms === 1 ? '1 term or honour' : `${m.terms} terms or honours` : '', m.served ? 'Served his campaigns' : '', m.service ? `With the army ${m.service - w.day} more days` : '', m.wed ? `Married into the house of ${esc(actorName(m.wed))}` : ''].filter(Boolean);
     const buttons = [
-      m.sex === 'm' && age >= MAJORITY ? (h.candidate === m.id ? '<b class="rl-badge">Named to stand</b>' : act(w, cmd('stand'), 'laurel', 'Name him to stand')) : '',
+      !byAppointment && mayStand(w,m) ? (h.candidate === m.id ? '<b class="rl-badge">Named to stand</b>' : act(w, cmd('stand'), 'laurel', 'Name him to stand')) : '',
       m.sex === 'm' && age >= MAJORITY && age < OFFICE_AGE && !m.served && !m.service ? act(w, cmd('serve'), 'military', `Send to the army · ${SERVICE_COST}`) : '',
       ...(!m.wed && ['son', 'daughter', 'brother'].includes(m.tie) && age >= (m.sex === 'f' ? BRIDE_AGE : MAJORITY) ? [`<details class="rl-wed"><summary>${ico('vow', 16)}Arrange a marriage${m.sex === 'f' ? ` · dowry ${DOWRY}` : ''}</summary>${rivals.map(a => act(w, cmd('wed', a.id), 'vow', `House of ${gens(a.name)}`)).join('')}</details>`] : [])].filter(Boolean);
-    return `<article id="kin-${m.id}" tabindex="-1" class="rl-kin${m.id === runner?.id ? ' lit' : ''}"><header>${personPortrait('kin-' + (age < 13 ? 'child' : m.tie)) || ico(m.sex === 'm' ? (m.service ? 'military' : 'council') : 'people', 30)}<div><strong>${esc(m.name)}</strong><small>${TIE[m.tie]} · ${age < 1 ? 'an infant' : `${age} years`}${m.sex === 'm' && age >= MAJORITY ? ` · ${mayStand(w, m) ? `may stand (name worth ${standing(h, m)} votes)` : m.service ? 'away' : `too young to stand before ${OFFICE_AGE} unless he serves`}` : ''}</small></div></header>
+    const isHead = m.id === h.head;
+    const isHeir = heir && heir.id === m.id;
+    return `<article id="kin-${m.id}" tabindex="-1" class="rl-kin${isHead ? ' head' : ''}${isHeir && !isHead ? ' heir' : ''}${m.id === runner?.id ? ' lit' : ''}"><header>${portrait(m)}<div><strong>${esc(m.name)}</strong><small>${relation(m)} · ${age < 1 ? 'an infant' : `${age} years`}${status(m)}</small></div>${isHead || isHeir ? `<span class="rl-head-mark">${isHead?'Head':'Heir'}</span>` : ''}</header>
       ${badges.length ? `<p class="rl-meta">${badges.join(' · ')}</p>` : ''}<div class="rl-acts">${buttons.join('')}</div></article>`;
   }).join('');
   const allies = h.alliances.map(x => `<b class="rl-badge">${ico('vow', 14)}House of ${esc(actorName(x.actor))}: ${Math.ceil((x.until - w.day) / 360)} more years</b>`).join('');
   const again = runner && runner.id === h.last && inOffice;
-  return `<div class="rl-house-head">
-     <article class="rl-card">${ico('domus', 30)}<strong>The house</strong><small>${greekCity(w) ? 'Citizens of their own city, which keeps its laws and council under Rome’s governor and pays him a tenth of its harvest.' : h.citizenship === 'roman' ? (latin ? 'Roman citizens among Latins: your house has held the magistracy, and with it won the citizenship of Rome.' : 'Roman citizens.') : `Latins, like the colony.${yearOf(w) <= PER_MAGISTRATUM ? ' A term of office completed makes the house Roman citizens.' : ` Rome does not yet give its citizenship for a magistracy held here (it will from about ${PER_MAGISTRATUM} BCE).`}`}</small><b class="rl-badge">${ico('domus', 14)}Family purse ${n(purse?.wealth ?? 0)}</b></article>
-     <article class="rl-card">${ico('laurel', 30)}<strong>${runner ? `${esc(runner.name)} will stand` : 'No man of the house can stand'}</strong><small>${runner ? `${again ? 'He seeks to follow himself: the voters give him none of the margin a sitting house enjoys (25 votes). Put forward a kinsman and the house keeps it. ' : inOffice ? 'A kinsman of the sitting magistrate: the house keeps its margin of 25 votes. ' : ''}While any man of your house holds the magistracy, you direct the town.` : `A man stands at ${OFFICE_AGE}, or from 20 once he has served ${SERVICE_YEARS} campaigns (Tabula Heracleensis 89–94). Until one can, another house will hold the office; you keep your land, your clients and your purse.`}</small>
-      ${h.candidate === -1 ? '<b class="rl-badge">The house chooses its best man</b>' : act(w, { type: 'realm.house', act: 'stand', member: -1, house: '' }, 'laurel', 'Let the house choose')}</article>
-     <article class="rl-card">${ico('vow', 30)}<strong>Marriages and heirs</strong><small>A daughter given with a dowry of ${DOWRY}, or a bride brought home with ${DOWRY / 2}, allies you to another leading house: for ${ALLIANCE_YEARS} years it will not stand against yours. A house with fewer than two grown men may adopt one.</small>${allies}${act(w, { type: 'realm.house', act: 'adopt', member: -1, house: '' }, 'people', `Adopt a grown kinsman · ${ADOPTION}`)}</article>
-    </div>${kin}<div class="rl-kindred">${cards}</div>
-    ${councilHouses(w)}${footnote(`${greekCity(w) ? 'Apollodorus Pyragrus is the leading man of Agyrium whom Cicero names (Verrines 2.3.67–74). His family is invented, with names the Verrines give to other Sicilians; succession and marriage follow the game’s Roman rules. ' : ''}The persons of your house are invented; the rules they live under are the Republic’s. Each year some may die and a child may be born. If the head dies his eldest grown son succeeds him, then a brother; a widow holds the house until a boy comes of age. The town’s leading families are attested where the sources name them: the Sestii at Cosa (amphora stamps), Marcus Sextilius at Fregellae (Livy 27.10.3), the Granii and Vestorius at Puteoli (Plutarch, <i>Sulla</i> 37; Cicero, <i>Att.</i> 4.6), Marcus Cluvius there too (Cicero, <i>Fam.</i> 13.56), the Barbii and Caesernii at Aquileia, the Laenii at Brundisium (Cicero, <i>Pro Plancio</i> 97), the Babbii at Corinth. At Ostia the Lucilii and Cartilii are known from the first century BCE (CIL XIV 375), and their names are lent to the early colony. The rest are invented with names of their region. Priesthoods filled for life and by co-optation follow the charter of Urso (chapters 66–68); how often houses died out, K. Hopkins, <i>Death and Renewal</i> (1983).`)}`;
+  return `${kin}<div class="rl-house-head">
+    <article class="rl-card">${ico('domus', 30)}<strong>The house</strong><small>${greekCity(w) ? 'Citizens of their own city, which keeps its laws and council under Rome’s governor and pays him a tenth of its harvest.' : h.citizenship === 'roman' ? (latin ? 'Roman citizens among Latins: your house has held the magistracy, and with it won the citizenship of Rome.' : 'Roman citizens.') : `Latins, like the colony.${yearOf(w) <= PER_MAGISTRATUM ? ' A term of office completed makes the house Roman citizens.' : ` Rome does not yet give its citizenship for a magistracy held here (it will from about ${PER_MAGISTRATUM} BCE).`}`}</small><b class="rl-badge">${ico('domus', 14)}Family purse ${n(purse?.wealth ?? 0)}</b></article>
+    ${byAppointment ? `<article class="rl-card">${ico('laurel',30)}<strong>Appointment at Tarraco</strong><small>The commander reviews the prefect each year. Succession passes the household to its heir, not the prefecture.</small></article>` : `<article class="rl-card">${ico('laurel', 30)}<strong>${runner ? `${esc(runner.name)} will stand` : 'No man of the house can stand'}</strong><small>${runner ? `${again ? 'He seeks to follow himself: the voters give him none of the margin a sitting house enjoys (25 votes). Put forward a kinsman and the house keeps it. ' : inOffice ? 'A kinsman of the sitting magistrate: the house keeps its margin of 25 votes. ' : ''}While any man of your house holds the magistracy, you direct the town.` : `A man stands at ${OFFICE_AGE}, or from 20 once he has served ${SERVICE_YEARS} campaigns (Tabula Heracleensis 89–94). Until one can, another house will hold the office; you keep your land, your clients and your purse.`}</small>
+      ${h.candidate === -1 ? '<b class="rl-badge">The house chooses its best man</b>' : act(w, { type: 'realm.house', act: 'stand', member: -1, house: '' }, 'laurel', 'Let the house choose')}</article>`}
+    <article class="rl-card">${ico('vow', 30)}<strong>Marriages and heirs</strong><small>A daughter given with a dowry of ${DOWRY}, or a bride brought home with ${DOWRY / 2}, allies you to another leading house: the alliance lasts ${ALLIANCE_YEARS} years. A house with fewer than two grown men may adopt one.</small>${allies}${act(w, { type: 'realm.house', act: 'adopt', member: -1, house: '' }, 'people', `Adopt a grown kinsman · ${ADOPTION}`)}</article>
+    </div><div class="rl-kindred">${cards}</div>
+    ${councilHouses(w)}${footnote(`${greekCity(w) ? 'Apollodorus Pyragrus is the leading man of Agyrium whom Cicero names (Verrines 2.3.67–74). His family is invented, with names the Verrines give to other Sicilians; succession and marriage follow the game’s Roman rules. ' : ''}The family is fictional. In this game the eldest grown son has priority, then other grown sons, grown brothers, the surviving wife and finally the eldest remaining relative. This is a household rule, not a reconstruction of Roman inheritance law. The town’s leading families are attested where the sources name them: the Sestii at Cosa (amphora stamps), Marcus Sextilius at Fregellae (Livy 27.10.3), the Granii and Vestorius at Puteoli (Plutarch, <i>Sulla</i> 37; Cicero, <i>Att.</i> 4.6), Marcus Cluvius there too (Cicero, <i>Fam.</i> 13.56), the Barbii and Caesernii at Aquileia, the Laenii at Brundisium (Cicero, <i>Pro Plancio</i> 97), the Babbii at Corinth. At Ostia the Lucilii and Cartilii are known from the first century BCE (CIL XIV 375), and their names are lent to the early colony. The rest are invented with names of their region. Priesthoods filled for life and by co-optation follow the charter of Urso (chapters 66–68); how often houses died out, K. Hopkins, <i>Death and Renewal</i> (1983).`)}`;
 }
 
 // The council's leading houses: land, clients, priesthood, patron at Rome, trade; who stands and who waits.
@@ -280,15 +327,16 @@ const SEAT = { colonist: 'colonists', native: 'of the old people', freedman: 'fr
 // Why a house follows the one it does, in a word or two.
 const nearTo = (h, c) => [h.patron === c.patron && `both clients of the ${h.patron.replace(/us$/, 'i')}`, h.trade === c.trade && 'the same trade', h.origin === c.origin && 'the same stock'].filter(Boolean).slice(0, 2).join(', ') || 'the stronger house';
 function councilHouses(w) {
+  const byAppointment = appointed(w);
   const list = housesOf(w), me = w.society.player, purse = familyOf(w), consuls = w.historyMode !== 'counterfactual' ? FASTI[w.startYearBCE - Math.floor(w.day / 360)] ?? [] : [];
   const rows = [...list].sort((a, b) => (b.actor === me) - (a.actor === me) || !!b.actor - !!a.actor || b.land - a.land || a.id - b.id).map(h => {
     const age = h.actor === me ? '' : `${Math.floor((w.day - h.born) / 360)} years${h.heir >= 0 ? ', an heir' : ', no heir'}`;
     const consul = consuls.some(c => c.split(' ').includes(h.patron));
     const patron = followed(w, h);
-    return `<tr class="${h.actor === me ? 'mine' : ''}"><td>${personPortrait('house-' + (h.id % 6))}<img class="rl-seal" src="${CITY_MEDIA['seal-' + (SEAL[h.trade] ?? SEALS[h.id % SEALS.length])]}" alt="" width="34" height="34">${esc(h.name)}<small>${h.actor === me ? 'Your house' : h.actor ? 'Stands for office' : 'In the council'}${age ? ` · ${age}` : ''}</small></td><td class="num">${n(h.land)}</td><td class="num">${n(h.clients)}</td><td>${h.priest ? (h.priest === 'augur' ? 'Augur' : 'Pontifex') : '—'}</td><td>The ${esc(h.patron.replace(/us$/, 'i'))}${consul ? '<small>consul this year</small>' : ''}</td><td>${esc(TRADE_NAMES[h.trade])}<small>${greekCity(w) ? 'citizens' : SEAT[h.origin]}${h.risen ? `, risen ${yearLabel(w, h.risen)}` : ''}</small></td><td>${h.actor ? `<b>${followerVotes(w, h)}</b><small>votes from its followers</small>` : `${patron.actor === me ? 'Your house' : esc(patron.name)}<small>${w.day < h.bound ? `bound until ${yearLabel(w, h.bound)}` : nearTo(h, patron)}</small>${patron.actor === me && w.day < h.bound ? '' : act(w, { type: 'realm.house', act: 'bind', member: -1, house: String(h.id) }, 'coin', `Lend ${TIE_PRICE}`)}`}</td></tr>`;
+    return `<tr class="${h.actor === me ? 'mine' : ''}"><td>${personPortrait('house-' + (h.id % 6))}<img class="rl-seal" src="${CITY_MEDIA['seal-' + (SEAL[h.trade] ?? SEALS[h.id % SEALS.length])]}" alt="" width="34" height="34">${esc(h.name)}<small>${h.actor === me ? 'Your house' : h.actor && !byAppointment ? 'Stands for office' : 'In the council'}${age ? ` · ${age}` : ''}</small></td><td class="num">${n(h.land)}</td><td class="num">${n(h.clients)}</td><td>${h.priest ? (h.priest === 'augur' ? 'Augur' : 'Pontifex') : '—'}</td><td>The ${esc(h.patron.replace(/us$/, 'i'))}${consul ? '<small>consul this year</small>' : ''}</td><td>${esc(TRADE_NAMES[h.trade])}<small>${greekCity(w) ? 'citizens' : SEAT[h.origin]}${h.risen ? `, risen ${yearLabel(w, h.risen)}` : ''}</small></td><td>${h.actor ? byAppointment ? '—' : `<b>${followerVotes(w, h)}</b><small>votes from its followers</small>` : `${patron.actor === me ? 'Your house' : esc(patron.name)}<small>${w.day < h.bound ? `bound until ${yearLabel(w, h.bound)}` : nearTo(h, patron)}</small>${patron.actor === me && w.day < h.bound ? '' : act(w, { type: 'realm.house', act: 'bind', member: -1, house: String(h.id) }, 'coin', `Lend ${TIE_PRICE}`)}`}</td></tr>`;
   }).join('');
   return `<h3 class="vnotes-title">The leading houses</h3><div class="table-scroll"><table class="rl-houses"><thead><tr><th>House</th><th class="num">Iugera</th><th class="num">Clients</th><th>Priesthood</th><th>Patron at Rome</th><th>Lives by</th><th>Follows</th></tr></thead><tbody>${rows}</tbody></table></div>
-    <p class="small">Land and clients bring votes at the poll, a priesthood more, a patron who is consul this year more still. A house that does not stand brings its clients to the poll for the house it follows: the one nearest it by patron, trade and stock, and among those the stronger. A loan of ${TIE_PRICE} coins from your purse binds it to yours for ${TIE_YEARS} years.</p>
+    <p class="small">${byAppointment ? 'The commander appoints the prefect. The other households retain their private ties.' : `Land and clients bring votes at the poll, a priesthood more, a patron who is consul this year more still. A house that does not stand brings its clients to the poll for the house it follows: the one nearest it by patron, trade and stock, and among those the stronger.`} A loan of ${TIE_PRICE} coins from your purse binds it to yours for ${TIE_YEARS} years.</p>
     <div class="rl-acts">${act(w, { type: 'realm.house', act: 'buy', member: -1, house: '' }, 'estate', `Buy ${LAND_LOT} iugera · ${LAND_PRICE}`)}<span class="small">Family purse: ${n(purse?.wealth ?? 0)}</span></div>`;
 }
 const TRADE_NAMES = { grain: 'Grain', wine: 'Wine', oil: 'Oil', wool: 'Wool and flocks', cloth: 'Cloth', amphorae: 'Amphorae and pottery', fish: 'Fishing', salt: 'Salt pans', iron: 'Iron' };

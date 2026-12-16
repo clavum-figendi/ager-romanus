@@ -76,7 +76,26 @@ export function createHouse(w) {
   return h;
 }
 
-/** A man of the house may stand at thirty, or from twenty once he has served, and not while he is away with the army. */
+// Rank the survivors for one vacancy today, not a forecast of future births,
+// marriages or deaths. Keep the original eldest-first fallback and ID tie break.
+function successionPool(w,h) {
+  const priority=m=>{
+    const adult=m.sex==='m' && ageOf(w,m)>=MAJORITY;
+    if(adult && m.tie==='son')return 0;
+    if(adult && m.tie==='brother')return 1;
+    if(m.tie==='wife')return 2;
+    return 3;
+  };
+  return h.members.filter(m=>m.id!==h.head).sort((a,b)=>priority(a)-priority(b)||a.born-b.born||a.id-b.id);
+}
+export function successorOrder(w) {
+  const h=houseOf(w); if(!h)return [];
+  const head=h.members.find(m=>m.id===h.head);
+  return [...(head?[head]:[]), ...successionPool(w,h)];
+}
+export function heirOf(w) {
+  const h=houseOf(w);return h ? successionPool(w,h)[0]??null : null;
+}
 export const mayStand = (w, m) => m.sex === 'm' && !m.service && (ageOf(w, m) >= OFFICE_AGE || (m.served && ageOf(w, m) >= SERVED_AGE));
 /** What a man's own name adds to the house's votes: terms held, campaigns served, headship of the house. */
 export const standing = (h, m) => 2 * Math.min(4, m.terms) + (m.served ? 3 : 0) + (m.id === h.head ? 4 : 0);
@@ -174,9 +193,8 @@ export function executeHouse(w, c, ctx) {
 /** Deaths in a thousand, by age; a man with the army runs a soldier's risk besides. */
 const mortality = (age, serving) => (age < 5 ? 60 : age < 50 ? 12 : age < 60 ? 40 : age < 70 ? 80 : 180) + (serving ? 40 : 0);
 function succeed(w, h, ctx) {
-  const adult = t => h.members.filter(m => m.sex === 'm' && m.tie === t && ageOf(w, m) >= MAJORITY).sort((a, b) => a.born - b.born || a.id - b.id)[0];
   const widow = h.members.find(m => m.tie === 'wife'), extinct = !h.members.length;
-  const heir = adult('son') ?? adult('brother') ?? widow ?? h.members.slice().sort((a, b) => a.born - b.born || a.id - b.id)[0] ?? join(w, h, 'head', 'm', OFFICE_AGE, true);
+  const heir = successionPool(w,h)[0] ?? join(w, h, 'head', 'm', OFFICE_AGE, true);
   h.head = heir.id;
   if (heir.sex === 'm') { heir.tie = 'head'; if (widow) widow.tie = 'widow'; if (heir.wed) join(w, h, 'wife', 'f', 24, false, brides(w)[roll(w, 'house-bride', heir.id, BRIDES.length)]); }
   ctx.report?.('politics', `${heir.name} heads the house`, extinct ? 'No one of the old line is left. A cousin from the mother city takes up the name, the land and the clients.'

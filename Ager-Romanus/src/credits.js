@@ -3,7 +3,8 @@
 import { ATLAS_CREDITS } from './atlas-data.js';
 import { escapeHTML as e } from './view.js';
 
-export const RELEASE = '1.62.1';
+export const RELEASE = '1.63.0';
+const CC_ZERO = ['CC0', 'https://creativecommons.org/publicdomain/zero/1.0/'];
 const MIT = ['MIT', 'https://opensource.org/license/mit'], BY_SA = ['CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/'],
   PUBLIC = ['Public domain', ''], WILDFIRE = 'https://www.wildfiregames.com/', OWN = 'Ager Romanus contributors';
 const item = (what, who, licence, note = '', url = '') => ({ what, who, licence, note, url });
@@ -20,15 +21,24 @@ export const CREDITS = Object.freeze([
   ]],
   ['Music and sound', [
     item('“The Governor”, “Roman Ingenuity”, “Harvest Festival”, “Juno Protect You”, “Helen Leaves Sparta”, “Celtica”, “The Hellespont” and “Peaks of Atlas”; harbour, market, farmyard, shore, river, birdsong, wind and thunder; a forge, a gate, a ship and a falling building', 'Wildfire Games, from 0 A.D.', BY_SA, '© 2009 Wildfire Games. The soundtrack’s main composer is Omri Lahav (play0ad.com/media/music). Re-encoded at a lower bitrate for the single-file game; the source archive keeps the original recordings.', WILDFIRE),
-    item('“Alba Longa Burns”, “Mountain Idyll”, rain, outdoor crowd and town alarm', 'Wildfire Games and contributors, from 0 A.D.', BY_SA, 'Resampled and re-encoded for the game. The crowd is also mixed with a synthesized Latin crier.', WILDFIRE),
+    item('“Alba Longa Burns”, “Mountain Idyll”, rain, outdoor crowd and town alarm', 'Wildfire Games and contributors, from 0 A.D.', BY_SA, 'Resampled and re-encoded for the game.', WILDFIRE),
     item('Epitaph of Seikilos, sung', 'Marcus Harvey (User:Byz)', ['CC BY-SA 2.5', 'https://creativecommons.org/licenses/by-sa/2.5/'], 'Re-encoded as Ogg Vorbis.', 'https://commons.wikimedia.org/wiki/File:%CE%9F_%CE%95%CF%80%CE%B9%CF%84%CE%AC%CF%86%CE%B9%CE%BF%CF%82_%CF%84%CE%BF%CF%85_%CE%A3%CE%B5%E1%BF%96%CE%BA%CE%B9%CE%BB%CE%BF%CF%85_-_Epitaph_of_Seikilos.ogg'),
     item('Epitaph of Seikilos, MIDI', 'Chinasaur', PUBLIC, 'Rendered with a synthesized plucked instrument.', 'https://commons.wikimedia.org/wiki/File:Seikilos.mid'),
     item('First Delphic Hymn, MIDI', 'Rnabet, revised by Codell', PUBLIC, 'Rendered with synthesized plucked instruments.', 'https://commons.wikimedia.org/wiki/File:1st_delphic_hymn.mid'),
-    item('Feast percussion, recorded tambourine', 'Michielderoo', ['CC0', 'https://creativecommons.org/publicdomain/zero/1.0/'], 'A filtered excerpt mixed with the game’s original frame-drum rhythm.', 'https://commons.wikimedia.org/wiki/File:Headless_tambourine.wav'),
     item('Carnyx', 'Kabuto 7', BY_SA, 'Re-encoded as Ogg Vorbis.', 'https://commons.wikimedia.org/wiki/File:Carnyx.ogg'),
     item('“Salt and Laurel”, “The Potter’s Garden”, “Night Ferries” and “Travertine Steps”', OWN, MIT, 'Original compositions for paired strings, pipe and frame drum. Rendered with tools/render-town.py.'),
-    item('Town, district and interface sounds', OWN, MIT, 'Original stereo effects made from modelled resonances and filtered noise. The two spoken Latin calls reuse the game’s eSpeak voices.'),
     item('“Song of Seikilos”', 'The melody cut on the Seikilos stele (Tralles, first or second century CE)', MIT, 'The oldest complete melody that survives, in the public domain. Its notes are played on a plucked string and a reed pipe synthesised in code for this game; the note lengths follow the long and short marks on the stone.'),
+  ]],
+  ['Field recordings and Foley', [
+    item('Cloth, locks, doors, coins, paper and tableware', 'OwlishMedia', CC_ZERO, 'Excerpt · trimmed, filtered and levelled for the game.', 'https://opengameart.org/content/202-more-sound-effects'),
+    item('Wood, stone and hand tools', 'Bart', CC_ZERO, 'Excerpt · trimmed, filtered and levelled for the game.', 'https://opengameart.org/content/68-workshop-sounds'),
+    item('Steps on stone and sand', 'Fantozzi via qubodup', CC_ZERO, 'Excerpt · trimmed, filtered and levelled for the game.', 'https://opengameart.org/content/fantozzis-footsteps-grasssand-stone'),
+    item('Bird calls', 'isaiah658', CC_ZERO, 'Excerpt · trimmed, filtered and levelled for the game.', 'https://opengameart.org/content/ambient-bird-sounds'),
+    item('Summer insects', 'syncopika', CC_ZERO, 'Excerpt · trimmed, filtered and levelled for the game.', 'https://opengameart.org/content/cicada-sounds'),
+    item('Fireplace', 'AntumDeluge', CC_ZERO, 'Excerpt · trimmed, filtered and levelled for the game.', 'https://opengameart.org/content/fire-crackling'),
+    item('Sheep', 'mikewest via AntumDeluge', CC_ZERO, 'Excerpt · trimmed, filtered and levelled for the game.', 'https://opengameart.org/content/sheep-baa'),
+    item('Running water', 'TyberiusGames', CC_ZERO, 'Excerpt · trimmed, filtered and levelled for the game.', 'https://opengameart.org/content/waterflow-sound'),
+    item('Headless tambourine', 'Michielderoo', CC_ZERO, 'Excerpt · trimmed, filtered and levelled for the game.', 'https://commons.wikimedia.org/wiki/File:Headless_tambourine.wav'),
   ]],
   ['Maps and geographic data', ATLAS_CREDITS.map(c => item(c.what, c.label, [c.rights, c.licenseUrl], c.changes, c.url))],
   ['Ancient texts', [
@@ -40,7 +50,7 @@ export const CREDITS = Object.freeze([
     item('fflate, for content packs', '© Arjun Barrett', MIT, '', 'https://github.com/101arrowz/fflate'),
   ]],
 ]);
-export const CREDITS_NOTE = 'Each licence covers its own material only. No author or institution named here endorses the game. The source archive holds the full licence texts (docs/licenses), the record of every asset (ASSET-MANIFEST.json) and the original files with their conversion records.';
+export const CREDITS_NOTE = 'Each licence covers its own material only. No author or institution named here endorses the game. The source archive holds the full licence texts (docs/licenses), the record of every asset (ASSET-MANIFEST.json) and the conversion records. Field recordings are included as game-ready excerpts with pinned links to the originals.';
 
 const link = (text, url) => url ? `<a href="${e(url)}" target="_blank" rel="noopener noreferrer">${e(text)}</a>` : e(text);
 /** The credits as a panel body. */
