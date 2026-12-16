@@ -62,10 +62,7 @@ export const isRealPerson = name => REAL_PEOPLE.has(bare(name));
 export const personHTML = (name, { real = isRealPerson(name), hint = 'Roman Republic' } = {}) => real
   ? `<a class="real-person" href="https://en.wikipedia.org/w/index.php?search=${encodeURIComponent(`${bare(name)} ${hint}`)}" target="_blank" rel="noopener" title="A person the sources name. Opens a reference search.">${escapeHTML(name)}</a>` : escapeHTML(name);
 export function escapeHTML(value) { return shown(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-export function foodSummary(world) {
- const total = world.cohorts.reduce((n,c)=>n+c.count,0);
- return total ? Math.round(world.cohorts.reduce((n,c)=>n+c.count*c.food,0)/total) : 0;
-}
+export {foodSummary} from './food-summary.js';
 export function guideSteps(world) {
  const commands = world.journal.map(j=>j.cmd||j.command||j);
  const built = type => commands.some(c=>c.type==='build'&&c.building===type&&world.map.tiles[c.tile]?.building?.type===type&&world.map.tiles[c.tile].building.progress===100);

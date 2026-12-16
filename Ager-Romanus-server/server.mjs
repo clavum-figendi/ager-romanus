@@ -7417,6 +7417,30 @@ function validateGround(w, requireState4, int6) {
   }
 }
 
+// src/encounter.js
+function encounterFrame(attack, defence, progress) {
+  const group3 = (side, total) => {
+    const n = Math.min(16, Math.ceil(total / 4));
+    return Array.from({ length: n }, (_, i) => ({ side, i, power: Math.floor(total / n) + (i < total % n ? 1 : 0), press: 0, recoil: 0 }));
+  };
+  const a = group3("foe", attack), b = group3("town", defence), capacity = Math.min(attack, defence);
+  const clock = Math.max(0, Math.min(1, progress)) * capacity, done = Math.floor(clock);
+  for (let k = 0; k < done; k++) {
+    a[k % a.length].power--;
+    b[k % b.length].power--;
+  }
+  for (const row of [a, b]) for (const u of row) {
+    const cycle = (clock + row.length - u.i) % row.length / row.length;
+    const wave = Math.sin(cycle * Math.PI * 2) * (u.side === "foe" ? 1 : -1);
+    u.press = Math.max(0, wave);
+    u.recoil = Math.max(0, -wave);
+    const lane = u.i % 6 - 2.5, depth = Math.floor(u.i / 6);
+    u.across = lane * 0.38 + 0.04 * Math.sin(cycle * 6.28);
+    u.back = u.power === 0 ? 0.85 + depth * 0.36 + cycle * 0.24 : 0.23 + depth * 0.36 - u.press * 0.14 + u.recoil * 0.09;
+  }
+  return { foe: attack - done, town: defence - done, units: [...a, ...b] };
+}
+
 // src/settlement-world.js
 var YEAR4 = 360;
 var yearOf2 = (w) => w.startYearBCE - Math.floor(w.day / YEAR4);
@@ -7638,7 +7662,7 @@ var shift = (s, n) => {
 };
 function strike(w, t, ctx) {
   const s = w.settlement.world, field = t.target === "estate" || t.target === "village", where = t.from === "sea" ? "the coast" : w.neighbors[t.from].name;
-  const defence = field ? t.sally + (t.prepared === "muster" ? 25 : t.prepared === "allies" ? 20 : 0) : defenceOf(w, t) + t.sally, d = t.prepared === "tribute" ? 0 : Math.max(0, t.strength - defence);
+  const defence = field ? t.sally + (t.prepared === "muster" ? 25 : t.prepared === "allies" ? 20 : 0) : defenceOf(w, t) + t.sally, d = t.prepared === "tribute" ? 0 : encounterFrame(t.strength, defence, 1).foe;
   const fallen = !t.sally || t.prepared === "tribute" ? 0 : Math.min(t.sally, d ? Math.ceil(t.sally / 3) : Math.ceil(t.strength / 12)), lost = fallen ? ` ${fallen} of the ${t.sally} men sent out are killed.` : "";
   if (fallen) w.cohorts[0].count = Math.max(1, w.cohorts[0].count - fallen);
   if (t.prepared === "tribute") {
@@ -10963,109 +10987,7 @@ function validateLogistics(w) {
 // src/network.js
 import { randomBytes, createHash, timingSafeEqual } from "node:crypto";
 
-// src/latin-names.js
-var LATIN_NAMES = Object.freeze({
-  // Works. Terms after Vitruvius, Varro, Cato and Pliny; macellum, fornix and lacus as Republican Rome used them.
-  "Gravel road": "Via glarea strata",
-  "Public well": "Puteus publicus",
-  "Public granary": "Horreum publicum",
-  "Market colonnade": "Tabernae",
-  "Civic sanctuary": "Aedes sacra",
-  Sanctuary: "Aedes",
-  "Stone quarry": "Lapicidinae",
-  "Woodcutters\u2019 lodge": "Casa lignatorum",
-  "Iron working": "Ferrariae",
-  "Smith\u2019s workshop": "Fabrica ferraria",
-  "Managed pasture": "Pascua",
-  "River landing": "Portus fluvialis",
-  "Care house": "Valetudinarium",
-  "Night watch": "Vigiliae",
-  "Private courtyard house": "Domus",
-  Farmstead: "Villa rustica",
-  "Stone quay": "Crepido",
-  Shipyard: "Navalia",
-  "Fish-salting works": "Cetariae",
-  Watchtower: "Specula",
-  "Drill ground": "Campus",
-  "Clay pit": "Cretifodina",
-  "Potter\u2019s kiln": "Figlinae",
-  "Wine press": "Torcular",
-  "Olive press": "Trapetum",
-  "Weavers and fullers": "Fullonica",
-  "Salt pans": "Salinae",
-  Cistern: "Cisterna",
-  "Mill-bakery": "Pistrinum",
-  Tavern: "Caupona",
-  "Public baths": "Balneae",
-  Theatre: "Theatrum",
-  Warehouse: "Horrea",
-  "Honorific statue": "Statua",
-  "Burial ground": "Sepulcretum",
-  "Crossroads shrine": "Compitum",
-  "Provisions market": "Macellum",
-  Tannery: "Officina coriaria",
-  "Armourer\u2019s workshop": "Fabrica armorum",
-  "Garum vats": "Officina gari",
-  "Bronze foundry": "Officina aeraria",
-  "Dyers\u2019 yard": "Officina infectoria",
-  Amphitheatre: "Amphitheatrum",
-  "Street fountain": "Lacus",
-  Arch: "Fornix",
-  Schoolroom: "Ludus litterarius",
-  "Inn and stable": "Stabulum",
-  Bridge: "Pons",
-  Aqueduct: "Aquae ductus",
-  "Wall and gate": "Murus et porta",
-  // Goods and crops.
-  Grain: "Frumentum",
-  Timber: "Materia",
-  Stone: "Lapis",
-  Iron: "Ferrum",
-  Ore: "Metallum",
-  Tools: "Ferramenta",
-  Wool: "Lana",
-  Meat: "Caro",
-  Clay: "Argilla",
-  "Roof tiles": "Tegulae",
-  Grapes: "Uvae",
-  Olives: "Olivae",
-  Wine: "Vinum",
-  "Olive oil": "Oleum",
-  "Woollen cloth": "Pannus",
-  Salt: "Sal",
-  Fish: "Pisces",
-  "Fish sauce": "Garum",
-  Leather: "Corium",
-  "Arms and armour": "Arma",
-  Copper: "Aes Cyprium",
-  Tin: "Plumbum album",
-  Dyestuffs: "Pigmenta",
-  Amber: "Sucinum",
-  "Bronze ware": "Vasa aenea",
-  "Dyed cloth": "Pannus tinctus",
-  "Barley (bulk grain)": "Hordeum",
-  Barley: "Hordeum",
-  Vineyard: "Vinea",
-  "Olive grove": "Olivetum",
-  Emmer: "Far",
-  "Emmer (hulled)": "Far",
-  "Emmer (clean)": "Far purgatum",
-  "Fresh fish": "Pisces recentes",
-  Beans: "Faba",
-  Hay: "Faenum",
-  Milk: "Lac",
-  Cheese: "Caseus",
-  "Salted fish": "Salsamenta",
-  Flour: "Farina",
-  Bread: "Panis",
-  Manure: "Stercus"
-});
-var NAME = new RegExp(`(?<![\\p{L}\u2019-])(?:${Object.keys(LATIN_NAMES).sort((a, b) => b.length - a.length).map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})(?![\\p{L}\u2019-])`, "gu");
-var ORIGINAL = Symbol("english");
-
-// src/view.js
-var BRITISH = { labor: "labour", laborer: "labourer", laborers: "labourers", laboring: "labouring", harbor: "harbour", harbors: "harbours", defense: "defence", defenses: "defences", neighbor: "neighbour", neighbors: "neighbours", neighboring: "neighbouring", favor: "favour", favors: "favours", favorable: "favourable", honor: "honour", honors: "honours", honoring: "honouring", honored: "honoured", favored: "favoured", favoring: "favouring", neighborhood: "neighbourhood", plow: "plough", plowing: "ploughing", traveler: "traveller", travelers: "travellers", theater: "theatre" };
-var AMERICAN = new RegExp(`\\b(${Object.keys(BRITISH).join("|")})\\b`, "gi");
+// src/food-summary.js
 function foodSummary(world) {
   const total = world.cohorts.reduce((n, c3) => n + c3.count, 0);
   return total ? Math.round(world.cohorts.reduce((n, c3) => n + c3.count * c3.food, 0) / total) : 0;

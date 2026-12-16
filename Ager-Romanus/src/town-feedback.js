@@ -1,3 +1,4 @@
+import {gateDays} from './travellers.js';
 // Client-only observations. The native and JS kernels share the same queue and report log.
 export function newsSince(events, last) {
   const fresh = [];
@@ -62,6 +63,6 @@ export function civicAnchor(ev) {
 
 export function roadFraction(trip, fraction = 0) {
   // Only the first and last two days of long journeys are visible on the town map.
-  const visible = Math.max(.5, Math.min(2, trip.span));
+  const visible = trip.to?.local ? trip.span : gateDays(trip);
   return Math.min(1, Math.max(0, (trip.k * trip.span + (trip.out ? fraction : -fraction)) / visible));
 }

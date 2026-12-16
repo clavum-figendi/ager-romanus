@@ -75,11 +75,20 @@ export function hinterlandModel(w){
 
 // Positions are illustrative fractions of a real leg's remaining duration, never
 // fabricated regional travel. No wall-clock animation, so pause/replay stays true.
+export function estateLane(model,e){
+ const h=model.hamlets.find(h=>h.id===e.hamlet),town=model.city;
+ if(!h)return [[e.x,e.y],[town.x,town.y]];
+ const farm=[[e.x,e.y],[e.x-16,e.y+20],[e.x-35,e.y+36],[h.x,h.y]];
+ return model.geo?[...farm,[(h.x+town.x)/2+(h.y-town.y)*.08,(h.y+town.y)/2-(h.x-town.x)*.08],[town.x,town.y]]:[...farm,[h.x+(h.x<500?70:-70),h.y-8],[h.y<400?560:550,h.y],[550,130],[town.x,town.y]];
+}
 export function localFreight(model,day){
  const out=[];
  for(const e of model.estates){const h=model.hamlets.find(h=>h.id===e.hamlet);
   for(const cargo of e.shipments){if(cargo.status==='arrived'||cargo.edge!==`estate${e.id}:haul`)continue;
-   const route=model.geo?[[e.x,e.y],[h.x,h.y],[model.city.x,model.city.y]]:[[e.x,e.y],[e.x-35,e.y+36],[h.x,h.y],[h.x+(h.x<500?70:-70),h.y-8],[h.y<400?560:550,h.y],[550,130],[model.city.x,model.city.y]];
+   // The final day of a longer estate haul belongs to the city access parcel.
+   // A one-day haul stays rural throughout; never draw the same cargo twice.
+   if(Number.isFinite(cargo.depart)&&cargo.due-cargo.depart>1&&cargo.due-day<=1)continue;
+   const route=estateLane(model,e);
    const progress=Math.max(0,Math.min(1,1-(cargo.due-day)/Math.max(1,e.haul?.days??1))),lengths=route.slice(1).map((p,i)=>Math.hypot(p[0]-route[i][0],p[1]-route[i][1]));let remaining=progress*lengths.reduce((n,l)=>n+l,0),point=route.at(-1);
    for(let i=0;i<lengths.length;i++){if(remaining<=lengths[i]){const f=remaining/Math.max(1,lengths[i]);point=[route[i][0]+f*(route[i+1][0]-route[i][0]),route[i][1]+f*(route[i+1][1]-route[i][1])];break}remaining-=lengths[i]}
    out.push({...cargo,path:[...(cargo.path??[])],route,x:point[0],y:point[1],remaining:Math.max(0,cargo.due-day)});

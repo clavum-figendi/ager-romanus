@@ -1,7 +1,7 @@
 // Observational street journeys. Never consume the simulation RNG or change stores/services.
 import {noise,neighbors,visualFor} from './scene-model.js';
 import {logisticsGraph} from './logistics.js';
-import {nearTown,placeName} from './travellers.js';
+import {nearTown,placeName,gateDays,atGate} from './travellers.js';
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const ready=t=>t.building?.progress===100&&(t.building.condition??100)>=25;
 function streetGraph(map,definitions){
@@ -78,6 +78,7 @@ export function localCargo(world,definitions=null,limit=8){
  for(const s of active.slice(0,Math.min(16,Math.max(0,limit)))){
   const edge=edges.get(s.edge);if(!edge||edge.to!=='city'||edge.type!=='road')continue;
   const tileMatch=/^tile(\d+)$/.exec(edge.from),estateMatch=/^estate(\d+)$/.exec(edge.from),source=tileMatch?map.tiles[Number(tileMatch[1])]:estateMatch?map.tiles.find(t=>t.estateId===Number(estateMatch[1])):null;if(!source)continue;
+  if(estateMatch&&(edge.days<=1||s.due-world.day>1))continue;
   const origin=entry(source,map,roads);if(origin===undefined)continue;const path=pathTo(tree,origin).reverse();if(!path.length)continue;
   const progress=clamp(1-(s.due-world.day)/edge.days,0,1);out.push({id:s.id,commodity:s.commodity,quantity:s.quantity,path,points:points(map,path),progress,...pathPosition(points(map,path),progress)});
  }
@@ -113,13 +114,17 @@ export function waterTraffic(world,definitions=null,limit=8){
    for(const l of legs){
     const e=edges.get(l.leg.edge);if(!e||!['river','sea'].includes(e.type)||(e.to!=='city'&&e.from!=='city'))continue;
     const progress=clamp(1-(l.leg.due-day)/Math.max(1,e.days),0,1),incoming=e.to==='city',path=incoming?inbound:[...inbound].reverse(),pts=points(map,path);
+    if(typeof l.id==='string'&&l.id.startsWith('grain-')){
+     const shipment=world.shipments.find(s=>`grain-${s.id}`===l.id),span=Math.max(1,shipment.arrival-shipment.depart);
+     if(!atGate({to:{},span,out:false,k:(shipment.arrival-day)/span}))continue;
+    }else if(e.days>2&&(incoming?l.leg.due-day>2:l.leg.due-day<=e.days-2))continue;
     out.push({kind:'cargo',id:`ship-${l.id}`,points:pts,progress,...pathPosition(pts,progress),facts:{vessel:e.type==='sea'?'Coasting ship':'River barge',commodity:l.commodity,quantity:l.quantity,owner:l.owner,incoming,from:incoming?names(e.from):'town',to:incoming?'town':names(e.to),days:Math.max(0,l.leg.due-day),progress}});
     if(out.length>=limit)break;
    }
    // The town's own ventures by water, seen on the last stretch out of port or the first stretch home.
    for(const t of nearTown(world).filter(t=>t.kind==='ship'&&t.id.startsWith('voyage'))){
     if(out.length>=limit)break;
-    const incoming=!t.out,path=incoming?inbound:[...inbound].reverse(),pts=points(map,path),progress=clamp(incoming?1-t.k*t.span/2:t.k*t.span/2,0,1);
+    const incoming=!t.out,path=incoming?inbound:[...inbound].reverse(),pts=points(map,path),progress=clamp(incoming?1-t.k*t.span/gateDays(t):t.k*t.span/gateDays(t),0,1);
     out.push({kind:'cargo',id:t.id,points:pts,progress,...pathPosition(pts,progress),facts:{vessel:t.mode==='sea'?'Coasting ship':'River barge',commodity:incoming&&t.back?t.back:t.good||t.back,quantity:incoming&&t.back?t.backQuantity:t.quantity||t.backQuantity,owner:'public',incoming,from:incoming?placeName(world,t.to):'town',to:incoming?'town':placeName(world,t.to),days:Math.max(0,t.left)}});
    }
   }

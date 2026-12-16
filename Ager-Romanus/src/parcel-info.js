@@ -44,7 +44,7 @@ const GUIDE = {
   necropolis: 'The burial ground, outside the walls as Roman law required.',
 };
 const SERVICE_RADIUS = { well: RADIUS.water, cistern: RADIUS.water, market: RADIUS.market, temple: RADIUS.temple, granary: RADIUS.granary, bakery: RADIUS.bakery, baths: RADIUS.baths, tavern: RADIUS.tavern, theatre: RADIUS.theatre, monument: RADIUS.monument, shrine: RADIUS.shrine, macellum: RADIUS.macellum };
-const TERRAIN = { grass: 'Open grassland, easy to build on.', field: 'Ploughed farmland belonging to an estate.', forest: 'Woodland: timber for woodcutters, cover for game.', hill: 'Rocky hillside: quarries and mines must stand on hills.', water: 'Water: boats only.' };
+const TERRAIN = { grass: 'Open grassland, easy to build on.', field: 'Cultivated land on the edge of town. The wider holdings are shown in the hinterland.', forest: 'Woodland: timber for woodcutters, cover for game.', hill: 'Rocky hillside: quarries and mines must stand on hills.', water: 'Water: boats only.' };
 
 /** A fact sheet for a parcel: a lead sentence and lines of live facts, each with an icon. */
 // The worth of a hill's iron, against the town's average share: poor, fair, good or rich (logistics.js, LODE_WEIGHTS).

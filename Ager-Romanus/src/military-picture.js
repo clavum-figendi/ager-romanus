@@ -2,6 +2,7 @@
 // drilling in the forum, a war band camped at the edge of the territory, marching on the town and met
 // outside it, and what is left on the ground afterwards. Presentation only: every figure is derived from
 // the authoritative record (garrison, tumultus, the threat and the event log) and changes no state.
+import {cityEncounter,encounterFrame} from './encounter.js';
 import { visualFor } from './scene-model.js';
 import { PLACE_COORDINATES } from './settlement-catalog.js';
 import { HOME, THREAT_NAMES, defenceOf, targetOf } from './settlement-world.js';
@@ -12,7 +13,7 @@ const AFTERMATH_DAYS = 5, CAMP_DAYS = 20, FIGHT_DAYS = 4, MAX_GUARDS = 16, GAP =
 // How a band is dressed and armed, from the people it belongs to. Italic hill peoples carry the oblong shield and a
 // crested bronze helmet; Celts fight bare-chested behind tall oval shields with long swords; Iberians wear white
 // tunics and carry the small round caetra; pirates and brigands have what they could find.
-const CULTURES = Object.freeze({ gaul: ['Boii', 'Insubres', 'Carni', 'Volcae Arecomici', 'Volcae Tectosages', 'Istri', 'Illyrians'], iberian: ['Cessetani', 'Ilergetes', 'Lusitani', 'Turdetani'] });
+const CULTURES = Object.freeze({ gaul: ['Boii', 'Insubres', 'Carni', 'Volcae Arecomici', 'Volcae Tectosages'], iberian: ['Cessetani', 'Ilergetes', 'Lusitani', 'Turdetani'] });
 const cultureOf = (world, threat) => {
   if (threat.kind === 'pirates' || threat.kind === 'brigands') return threat.kind === 'pirates' ? 'pirate' : 'brigand';
   const name = townOf(world.options?.scenario)?.peoples?.find(p => p.from === threat.from)?.name;
@@ -81,7 +82,7 @@ export function militaryPicture(world, definitions, last = null) {
     const field = threat.target === 'estate' || threat.target === 'village', way = (threat.target === 'estate' && toEstate(world, threat.from, forum, threat.site)) || approach(world, definitions, threat.from, forum);
     const progress = phase === 'camp' ? 0 : phase === 'march' ? (CAMP_DAYS - left) / (CAMP_DAYS - FIGHT_DAYS) : 1, defence = field ? threat.sally + (threat.prepared === 'muster' ? 25 : threat.prepared === 'allies' ? 20 : 0) : defenceOf(world, threat) + threat.sally;
     // Who stands against them: the men sent out wherever the band strikes; at the town also the garrison, the levy and the muster.
-    const stand = threat.prepared !== 'shelter' && threat.prepared !== 'tribute' && (threat.sally || threat.prepared === 'muster' || (!field && (garrison || levy || posts.length)));
+    const stand = threat.prepared !== 'shelter' && threat.prepared !== 'tribute' && (threat.sally || threat.prepared === 'allies' || threat.prepared === 'muster' || (!field && (garrison || levy || posts.length)));
     const defenders = stand && phase !== 'camp' ? clamp(Math.ceil(defence / 8), 4, 20) : 0, count = clamp(6 + Math.floor(threat.strength / 5), 8, 24);
     // In the last days the line closes; men fall on both sides as the fight goes on.
     const fought = phase === 'fight' && defenders ? (FIGHT_DAYS - left) / FIGHT_DAYS : 0, winning = defence >= threat.strength;
@@ -99,4 +100,21 @@ export function militaryPicture(world, definitions, last = null) {
   }
   const column = !!recent && !Object.hasOwn(OUTCOMES, recent.title), drill = levy ? forum : null;
   return { key: `${guards.length}/${+levy}/${band ? `${band.id}:${band.phase}:${band.count}:${band.defenders}:${band.fallen.foe}:${band.fallen.town}:${band.sortie ? Math.round(band.sortie.progress * 10) : ''}` : ''}/${aftermath ? `${aftermath.event}:${aftermath.burning}` : ''}/${+column}`, guards, drill, band, aftermath, column, garrison, levy };
+}
+// Preserve the full strategic picture for observers; only the last leg is drawable here.
+export function cityPicture(w,definitions,last=null){
+ const m=militaryPicture(w,definitions,last),b=m.band;
+ if(b&&!cityEncounter(w.settlement.world.threats[0],w.day))m.band=null;
+ else if(b){
+  b.progress=Math.min(1,(8-b.days)/4);
+  if(b.sortie)b.sortie.progress=Math.min(1,b.progress*1.6);
+  if(b.phase==='fight'&&b.prepared!=='shelter'&&b.defence>0){
+   const units=encounterFrame(b.strength,b.defence,0).units;
+   b.count=units.filter(u=>u.side==='foe').length;b.defenders=units.length-b.count;
+   b.fallen={foe:0,town:0}; // spent strength means withdrawal, not population loss
+  }
+ }
+ if(['An estate is plundered','The band is caught in the fields'].includes(m.aftermath?.title))m.aftermath=null;
+ m.key+=`/gate:${m.band?.phase??'-'}:${m.band?.sortie?.progress??''}`;
+ return m;
 }

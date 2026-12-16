@@ -2,6 +2,9 @@
 // The client is a view and command surface over the deterministic simulation
 // (sim.js). Nothing here owns authoritative state: every change goes through
 // command()/validateCommand(), the shared server, or portable-file loaders.
+import {approachContent} from './approach-streets.js';
+import {cityEncounter,contactStep} from './encounter.js';
+import {territoryTravellers} from './travellers.js';
 import { pack, unpack } from './pack-text.js';
 import {SICILY_ID,SICILY_PACK,provincialContent,provincialDuty} from './provincial-scenario.js';
 import {canonicalHash} from './kernel.js';
@@ -584,11 +587,14 @@ function updateHUD(redraw = false, effects = []) {
   // Fire alert and the next town deed: always one glance away.
   const fires = world.fires?.length ?? 0, alert = $('#fire-alert');
   alert.hidden = !started || !fires; if (fires) alert.querySelector('span').textContent = fires > 1 ? `${fires} fires` : 'Fire!';
+  if (redraw && started) renderer.setWorld(world);
+  const threat=world.settlement?.world?.threats[0], remoteRaid=threat&&!cityEncounter(threat,world.day);
   const field = renderer.military, band = field?.band, war = $('#war-alert');
   // At contact the clock drops to normal speed, once: the fight should not pass unseen at ×5.
-  if (band?.phase === 'fight' && contactSeen !== band.id) { contactSeen = band.id; if (speed > 1) speed = 1; sound.cue('alarm'); notify(`${band.name}: they have reached ${band.place}.`, true, 'military'); }
-  war.hidden = !started || !(band || field?.aftermath);
-  if (!war.hidden) war.querySelector('span').textContent = band ? (band.phase === 'fight' ? (band.defenders ? `Fighting at ${band.place}` : band.prepared === 'shelter' ? 'The enemy is at the empty farms' : `The enemy is at ${band.place}`) : band.phase === 'parley' ? 'The raiders wait for their price' : `${band.sea ? 'Pirates offshore' : band.phase === 'camp' ? 'War band camped' : 'War band on the march'} · ${band.days} d${band.sally ? ` · ${band.sally} men out` : ''}`) : field.aftermath.outcome === 'repelled' ? 'The enemy is driven off' : 'Farms are burning';
+  if (band?.phase === 'fight' && contactSeen !== band.id) { contactSeen = band.id; if (speed > 1) { speed = 1; renderer.setActivity?.({paused,speed}); } sound.cue('alarm'); notify(`${band.name}: they have reached ${band.place}.`, true, 'military'); }
+  war.hidden = !started || !(threat || band || field?.aftermath);
+  if (!war.hidden && remoteRaid) war.querySelector('span').textContent = `Hinterland · ${threat.kind} · ${Math.max(0,threat.arrives-world.day)} d ↗`;
+  else if (!war.hidden) war.querySelector('span').textContent = band ? (band.phase === 'fight' ? (band.defenders ? `Fighting at ${band.place}` : band.prepared === 'shelter' ? 'The enemy is at the empty farms' : `The enemy is at ${band.place}`) : band.phase === 'parley' ? 'The raiders wait for their price' : `${band.sea ? 'Pirates offshore' : band.phase === 'camp' ? 'War band camped' : 'War band on the march'} · ${band.days} d${band.sally ? ` · ${band.sally} men out` : ''}`) : field.aftermath.outcome === 'repelled' ? 'The enemy is driven off' : 'Farms are burning';
   // Out of office: the reason every works button is refused must be one glance away.
   const seat = seatOf(world), out = started && outOfOffice(world), office = $('#office-chip'), toVote = seat ? Math.max(0, seat.nextElection - world.day) : 0;
   office.hidden = !started || !seat || !!lessonOf(world);
@@ -658,7 +664,7 @@ function updateHUD(redraw = false, effects = []) {
   $$('[data-speed]').forEach(b => (b.disabled = !!remote.view));
   $('#petition-count').hidden = !world.decisions.length;
   $('#petition-count').textContent = world.decisions.length;
-  if (redraw && started) renderer.setWorld(world);
+
   updateGuide(); updateInspector(); renderFeed(); updateGoals(); updateFlows();
   minimap.draw(renderer.getViewContext?.(), selected);
   refreshUndo();
@@ -958,6 +964,7 @@ function updateInspector() {
   const verdict = status ? `<span class="verdict ${blocked ? 'bad' : building ? 'build' : 'ok'}" title="${e(status.blocker || status.state)}">${ico(blocked ? 'warning' : building ? 'hourglass' : 'check', 18)}${e(status.state)}</span>` : '';
 
   let actions = '';
+  if (t.estateId !== undefined && world.settlement && !lessonOf(world) && !remote.view) actions += `<button class="act wide" data-action="estate-gate" data-estate="${t.estateId}">${ico('hinterland',26)}<span>Access parcel · Visit estate ↗</span></button>`;
   if (tool && !t.building) actions += construction.ok ? `<button class="act primary wide" data-action="build-selected">${ico(roleIcon(tool), 26)}<span>Build ${e(nameOf(tool))}</span></button>` : `<p class="why">${ico('cross', 18)}${e(construction.message)}</p>`;
   if (t.owner === 'private' && !t.building && t.terrain !== 'field') actions += `<button class="act wide" data-action="purchase">${ico('coin', 26)}<span>Buy parcel</span><span class="chips"><span class="chip">${ico('coin', 16)}120</span></span></button>`;
   if (building) actions += `<p class="hint">${ico(paused ? 'play' : 'hourglass', 18)}${paused ? 'Resume time to build' : 'Builders at work'}</p>`;
@@ -1174,7 +1181,7 @@ function startGame(candidate, generation) {
   BUILDINGS = getBuildings(candidate);
   renderer.setDefinitions(BUILDINGS);
   editor.draft = null; editor.undo = []; blueprint = null;
-  world = candidate;
+  world = candidate; contactSeen=null; renderer.military=null;
   news.reset(world); renderer.distribution = null; renderer.dayFraction = 0;
   $('#toasts').replaceChildren();
   $$('[data-view-level]').forEach(b=>{b.disabled=false;});
@@ -1632,7 +1639,13 @@ async function action(name, el = null) {
       content = expandedContent(content);
       if (rules.settlementRevision) content = enlargedContent(content);
       if (scenario === 'fregellae-209' && rules.settlementRevision && content.scenarios[scenario].office === 'fregellae-magistracy') content = fregellaeContent(content);
-      startGame(createWorld(seed, { historyMode: $('#history-mode').value, scenario, content, ...rules, ...(chosenEra && rules.settlementRevision && TOWNS[scenario]?.eras?.[chosenEra - 1] ? { era: chosenEra } : {}) }));
+      const options = { historyMode: $('#history-mode').value, scenario, content, ...rules, ...(chosenEra && rules.settlementRevision && TOWNS[scenario]?.eras?.[chosenEra - 1] ? { era: chosenEra } : {}) };
+      let candidate=createWorld(seed,options);
+      if (rules.settlementRevision && campaignGoals(candidate) && $('#approach-streets').checked && !coverageGap) {
+        const adapted=approachContent(content,candidate);
+        if(adapted!==content)candidate=createWorld(seed,{...options,content:adapted});
+      }
+      startGame(candidate);
       if (coverageGap) notify(coverageGap, true);
       showCampaignBriefing(world, scenario === SICILY_ID ? () => openPanel('society') : undefined);
       break;
@@ -1753,9 +1766,22 @@ async function action(name, el = null) {
     case 'realm-voyage': issue(realmPlanCommand(world)); renderPanel(); break;
     case 'buy-mules': issue({ type: 'settlement.mules', count: 5 }); break;
     case 'transhumance': issue({ type: 'settlement.transhumance', enabled: el?.dataset.enabled === 'true' }); break;
-    case 'war-alert': { const at = enemyPlace(); if (at) { setViewLevel('city'); renderer.focusPoint?.(at.x, at.z); } break; }
+    case 'estate-gate': {
+      const site={kind:'estate',id:Number(el.dataset.estate)};
+      setViewLevel('hinterland'); selectRural(site); rural.focusEntity(site); break;
+    }
+    case 'war-alert': {
+      const t=world.settlement?.world?.threats[0];
+      if(t&&!cityEncounter(t,world.day)){
+        ruralSelection=null;rural.selection=null;setViewLevel('hinterland');rural.focusThreat(t.id);
+      }else{
+        const at = renderer.military?.band?.phase==='fight'?renderer.military.band.meet:enemyPlace();
+        if(at){setViewLevel('city');renderer.focusPoint?.(at.x,at.z,4.2);}
+      }
+      break;
+    }
     case 'alert': {
-      const waiting = [world.fires?.length && 'fire-alert', enemyPlace() && 'war-alert', world.decisions.length && 'council'].filter(Boolean);
+      const waiting = [world.fires?.length && 'fire-alert', (enemyPlace() || world.settlement?.world?.threats.length) && 'war-alert', world.decisions.length && 'council'].filter(Boolean);
       if (!waiting.length) { notify('Nothing needs you now.', false, 'target'); break; }
       const next = waiting[alertTurn++ % waiting.length];
       if (next === 'council') openHub('council'); else await action(next);
@@ -1865,7 +1891,7 @@ document.addEventListener('click', ev => {
         renderer.selectUnit(actor);
       } else {
         const trip = news.trips.find(t => String(t.id) === id);
-        if (trip) { setViewLevel('world'); notify(trip.label + ' · ' + trip.left + ' days', false, 'route'); }
+        if (trip) { const outside=territoryTravellers(world).some(t=>t.id===trip.id); setViewLevel(outside?'hinterland':'city'); if(outside)rural.focusTraveller?.(trip.id); notify(trip.label + ' · ' + trip.left + ' days', false, 'route'); }
         else notify('This journey has ended.');
       }
     }
@@ -2086,16 +2112,18 @@ function loop(time) {
   if (started && !remote.view && !paused && !document.hidden) {
     budget += elapsed * dayRate(speed,settings.daySeconds);
     const term = campaignGoals(world)?.years * 360;
-    const days = Math.min(32, Math.floor(budget), term > world.day ? term - world.day : Infinity);
+    const threat=world.settlement?.world?.threats[0];
+    const days = contactStep(threat,world.day,Math.min(32, Math.floor(budget), term > world.day ? term - world.day : Infinity));
     if (days) {
       budget -= days;
       try {
         advance(world, days);
-        updateHUD(time - lastRender > 200);
+        if(threat && threat.arrives-world.day===4)budget=0;
+        updateHUD(!!threat || time - lastRender > 200);
         if (time - lastRender > 200) lastRender = time;
       } catch (err) { paused = true; notify('Simulation paused: ' + err.message, true); }
     }
-  } else budget = 0;
+  } else if (!started || remote.view) budget = 0;
   // Interpolate within the current civic day only. At a pause the clock stays put.
   if (started && !paused && !remote.view && !settings.reducedMotion) {
     renderer.dayFraction = Math.min(1, budget);

@@ -1,4 +1,5 @@
 import {paintNaturalGround} from './natural-terrain.js';
+import {battleScene} from './encounter.js';
 import {roadFraction} from './town-feedback.js';
 import {pixelDensity} from './scene-scale.js';
 /*
@@ -1144,7 +1145,7 @@ export class Renderer {
   setReducedMotion(value) {this.reducedMotion=Boolean(value);this.dirty=true;}
   screenForTile(id) {return tileScreen(id,this.world?.map,this.camera);}
   screenForPoint(x,z) {return this.world?.map?project(x,z,this.camera):null;}
-  focusPoint(x,z) {const p=this.screenForPoint(x,z);if(!p)return false;this.camera.x+=this.width*.5-p.x;this.camera.y+=this.height*.5-p.y;this.dirty=true;return true;}
+  focusPoint(x,z,span) {if(span<=10&&this.camera.zoom<1.6)this.zoomBy(1.6/this.camera.zoom);const p=this.screenForPoint(x,z);if(!p)return false;this.camera.x+=this.width*.5-p.x;this.camera.y+=this.height*.5-p.y;this.dirty=true;return true;}
   resetCamera() {
     if(!this.world)return;
     const {width:w,height:h}=this.world.map;
@@ -1407,9 +1408,14 @@ export class Renderer {
     const b=m.band,f=m.aftermath;
     if(b){const foe=ARMS[b.culture]??ARMS.italic,at={x:b.from.x+(b.to.x-b.from.x)*b.progress,z:b.from.z+(b.to.z-b.from.z)*b.progress},fight=b.phase==='fight'&&b.defenders>0;
       if(b.sea){const shore=b.phase==='fight';for(let i=0;i<Math.min(3,Math.ceil(b.count/8));i++)boat(P(at.x-b.dir.z*(i-1)*.9,at.z+b.dir.x*(i-1)*.9,Math.sin(t+i)*.6),i);
-        if(shore)ranks(b.to,b.dir,Math.min(12,b.count-b.fallen.foe),1,foe,{fight});}
-      else ranks(at,b.dir,b.count-b.fallen.foe,1,foe,{fight,still:b.phase==='camp'||b.phase==='parley'});
-      if(b.defenders){const s=b.sortie,live=b.defenders-b.fallen.town;
+        if(shore&&!fight)ranks(b.to,b.dir,Math.min(12,b.count-b.fallen.foe),1,foe,{fight});}
+      else if(!fight)ranks(at,b.dir,b.count-b.fallen.foe,1,foe,{fight,still:b.phase==='camp'||b.phase==='parley'});
+      if(fight){
+        const frame=battleScene(b,this.dayFraction);
+        for(const u of frame.units){const sign=u.side==='town'?1:-1;
+          soldier(u.x,u.z,sign===1?town:foe,u.i,{face:screenFace(b.dir)*sign*(u.power?1:-1),step:u.press*3,thrust:u.power?u.press:0});
+        }
+      }else if(b.defenders){const s=b.sortie,live=b.defenders-b.fallen.town;
         // On the march out the column strings along from the forum; then the men stand in line where they will meet the band.
         if(s&&s.progress<1)for(let i=0;i<live;i++){const k=Math.max(0,s.progress-i*.04),x=s.from.x+(b.meet.x-s.from.x)*k,z=s.from.z+(b.meet.z-s.from.z)*k;soldier(x+(i%2-.5)*.2,z+(i%2-.5)*.2,town,i,{face:screenFace({x:b.meet.x-s.from.x,z:b.meet.z-s.from.z}),step:t*7+i});}
         else ranks(b.meet,b.dir,live,-1,town,{fight,offset:Math.PI});}

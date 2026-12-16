@@ -1,3 +1,4 @@
+import {battleScene} from './encounter.js';
 import {roadFraction} from './town-feedback.js';
 import {actorScale,ADULT_HEIGHT} from './scene-scale.js';
 import {dressFigure,quadruped} from './scene-figures.js';
@@ -41,7 +42,7 @@ function unitInfo(a,world,definitions,picture){
  if(m&&a.kind==='column')return {kind:'soldier',icon:'tower',title:'The column on the road',rows:[['Men under arms',String(m.garrison),'people']],text:'The town’s own raid: men of the garrison on the road to or from the hills.'};
  if(m?.band&&(a.kind==='band'||a.kind==='raidship'||a.kind==='fighter')){const b=m.band;return {kind:'enemy',icon:'tower',title:a.kind==='fighter'?'Skirmish outside the town':b.name,progress:b.progress,
   rows:[['Their strength',String(b.strength),'people'],['The town’s defence',String(b.defence),'tower'],[b.phase==='fight'?'Decided in':'Reach the town in',days(b.days),'hourglass']],
-  text:b.phase==='camp'?'Scouts report them camped at the edge of the territory. There is still time to muster, pay them off or call for help.':b.phase==='march'?'They are on the move towards the farms. What stands ready when they arrive decides the day.':b.phase==='parley'?'Paid their price, they wait for it to be counted out.':b.defenders?'Pickets and scouts are already at spear’s length. If the defence matches their strength they will turn away.':b.prepared==='shelter'?'The gates are shut. Families and herds are inside; the empty farms are theirs to burn.':'Nobody stands in their way.'};}
+  text:b.phase==='camp'?'Scouts report them camped at the edge of the territory. There is still time to muster, pay them off or call for help.':b.phase==='march'?'They are on the move towards the farms. What stands ready when they arrive decides the day.':b.phase==='parley'?'Paid their price, they wait for it to be counted out.':b.defenders?'Each figure stands for a share of the line. Spent groups withdraw; only the final report counts lives lost.':b.prepared==='shelter'?'The gates are shut. Families and herds are inside; the empty farms are theirs to burn.':'Nobody stands in their way.'};}
  if(m?.aftermath&&(a.kind==='looter'||a.kind==='trophy'||a.kind==='fighter')){const f=m.aftermath;return {kind:'enemy',icon:'tower',title:f.title,rows:[['Seen for',days(f.days),'hourglass']],text:f.outcome==='repelled'?'The enemy found the town ready and turned away. A trophy of captured arms marks the place.':'The raiders carry off what they can. Farms burn and animals are driven away.'};}
  return null;
 }
@@ -258,7 +259,7 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
  const bandAt=b=>({x:b.from.x+(b.to.x-b.from.x)*b.progress,z:b.from.z+(b.to.z-b.from.z)*b.progress});
  const rank=(i,n,dir,sign)=>{const wide=Math.ceil(n/2),back=sign*(Math.floor(i/wide)*.26+.02+noise(i,570+n)*.08),col=i%wide-(wide-1)/2+(noise(i,580+n)-.5)*.3;return {ox:-dir.z*col*.27+dir.x*back,oz:dir.x*col*.27+dir.z*back};};
  const DRESS={gaul:['skin','skin','sage','skin'],iberian:['linen','linen','wool','linen'],pirate:['sage','ochre','leather','red'],brigand:['leather','wool','leather','ochre'],italic:['leather','ochre','sage','wool']},foe=()=>picture.band?.culture??picture.aftermath?.culture??'italic';
- const fighter=(kind,side,i,n,dir,role,extra={})=>{const sign=side==='town'?-1:1,culture=role==='warrior'?foe():undefined,a=actor(kind,0,0,{military:true,scale:1.35,side,dir,culture,face:Math.atan2(-dir.x*sign,-dir.z*sign),...rank(i,n,dir,sign),...extra});person(a,role==='warrior'?DRESS[culture][i%4]:'red',role);soldiers.push(a);return a;};
+ const fighter=(kind,side,i,n,dir,role,extra={})=>{const sign=side==='town'?-1:1,culture=role==='warrior'?foe():undefined,a=actor(kind,0,0,{military:true,scale:1.35,unitIndex:i,side,dir,culture,face:Math.atan2(-dir.x*sign,-dir.z*sign),...rank(i,n,dir,sign),...extra});person(a,role==='warrior'?DRESS[culture][i%4]:'red',role);soldiers.push(a);return a;};
  const prop=(x,z,build,extra={})=>{const a=actor('prop',x,z,extra);build(a);return a;};
  const blaze=(tile,heat)=>{const t=map.tiles[tile];for(let i=0;i<5;i++){const a=actor('flame',t.x+.2+noise(tile,i+500)*.6,t.y+.2+noise(tile,i+520)*.6,{base:.3+noise(tile,i+540)*.2,heat});part(a,'cone','flame',0,.2,0,.11,.42,.11);part(a,'cone','ember',0,.12,0,.06,.22,.06);}const plume=actor('plume',t.x+.5,t.y+.5,{base:.7,heat});for(let i=0;i<8;i++)part(plume,'sphere','soot',0,i*.12,0,.1,.09,.1);};
  if(picture){
@@ -270,7 +271,7 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
    if(b.sea)for(let i=0;i<Math.min(3,Math.ceil(b.count/8));i++){const a=actor('raidship',0,0,{military:true,side:'foe',dir:b.dir,face:Math.atan2(-b.dir.x,-b.dir.z),ox:-b.dir.z*(i-1)*.9,oz:b.dir.x*(i-1)*.9});hull(a);for(let j=0;j<4;j++)part(a,'sphere',j%2?'red':'bronze',.16,.16,(j-1.5)*.13,.012,.05,.05);part(a,'box','dark',0,.97,0,.07,.05,.005);soldiers.push(a);}
    else for(let i=0;i<b.count-b.fallen.foe;i++)fighter(b.phase==='fight'&&b.defenders?'fighter':'band','foe',i,b.count,b.dir,'warrior',{still:b.phase==='camp'||b.phase==='parley'});
    // Pirates who have beached their boats fight on the shore.
-   if(b.sea&&b.phase==='fight')for(let i=0;i<Math.min(12,b.count-b.fallen.foe);i++)fighter('fighter','foe',i,12,b.dir,'warrior',{shore:true});
+   if(b.sea&&b.phase==='fight')for(let i=0;i<b.count-b.fallen.foe;i++)fighter('fighter','foe',i,12,b.dir,'warrior',{shore:true});
    // The men sent out string along from the forum while the band comes on, then stand in line where they will meet it.
    for(let i=0;i<b.defenders-b.fallen.town;i++)b.sortie&&b.sortie.progress<1?fighter('sortie','town',i,b.defenders,b.dir,'soldier',{lag:i*.04}):fighter('fighter','town',i,b.defenders,b.dir,'soldier');
    // Men down where the lines met.
@@ -308,6 +309,8 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
   mesh.name=`activity/${key}`;mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);mesh.castShadow=m!=='smoke';mesh.frustumCulled=false;group.add(mesh);meshes.set(key,mesh);}
  const projected=new THREE.Vector3();
  function update(time,camera=null){
+  const clash=battleScene(picture?.band,activity.dayFraction);
+  activity.clash=clash;
   for(const a of actors){
    let x=a.x,z=a.z,y=ground(x,z),heading=0,bob=0;
    if(a===distribution){
@@ -350,6 +353,10 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
    else if(a.kind==='guard'){const k=Math.sin(time*.22+a.seed)*.5+.5;x=a.x+(a.ax-a.x)*k;z=a.z+(a.az-a.z)*k;heading=Math.atan2((a.ax-a.x)*Math.cos(time*.22+a.seed),(a.az-a.z)*Math.cos(time*.22+a.seed));a.moving=true;y=ground(x,z);}
    else if(a.kind==='drill'){const k=Math.sin(time*.5);x+=k*.3;heading=Math.cos(time*.5)>0?Math.PI/2:-Math.PI/2;a.moving=true;bob=Math.abs(Math.sin(time*7))*.006;y=ground(x,z);}
    else if(a.kind==='sortie'){const b=picture.band,k=Math.max(0,(b?.sortie?.progress??1)-a.lag),from=b?.sortie?.from??b?.meet??a,to=b?.meet??a;x=from.x+(to.x-from.x)*k+a.ox*.4;z=from.z+(to.z-from.z)*k+a.oz*.4;heading=Math.atan2(to.x-from.x,to.z-from.z);a.moving=true;y=ground(x,z);}
+   else if(clash&&a.kind==='fighter'){
+    const u=clash.units.find(u=>u.side===a.side&&u.i===a.unitIndex);
+    if(u){x=u.x;z=u.z;y=ground(x,z);heading=a.face+(u.power?u.press*.32:Math.PI);a.moving=!!u.power;bob=u.power?u.press*.035:0;a.power=u.power;}
+   }
    else if(a.kind==='band'||a.kind==='fighter'||a.kind==='raidship'){const at=anchorOf(a)??a,beat=time*2.6+a.seed*1.9,lunge=a.kind==='fighter'&&!a.cheer?Math.max(0,Math.sin(beat))*.13*(a.side==='town'?1:-1):0,side=a.kind==='fighter'&&!a.cheer?Math.sin(time*1.3+a.seed*2.7)*.05:0;
     x=at.x+a.ox+a.dir.x*lunge-a.dir.z*side;z=at.z+a.oz+a.dir.z*lunge+a.dir.x*side;heading=a.face+(a.still?Math.sin(time*.4+a.seed)*.8:0);a.moving=!a.still&&!a.cheer;
     if(a.kind==='raidship')y=.01+Math.sin(time+a.seed)*.015;else{y=ground(x,z);bob=a.cheer?Math.abs(Math.sin(time*5+a.seed))*.05:0;}}

@@ -4,7 +4,7 @@
 // Goals and standing are read-only judgements of the world; the simulation never sees them.
 import { deepFreeze, validateContent, getBuildings } from './content.js';
 import { canonicalHash } from './kernel.js';
-import { foodSummary } from './view.js';
+import { foodSummary } from './food-summary.js';
 import { hasRoadAccess, connectedRoads } from './transport-graph.js';
 import { TOWNS } from './towns.js';
 

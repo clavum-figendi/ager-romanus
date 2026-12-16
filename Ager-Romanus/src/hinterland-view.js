@@ -1,9 +1,10 @@
 import {pixelDensity} from './scene-scale.js';
 import {townOf} from './towns.js';
 import {localCulture} from './place-look.js';
-import {travellers} from './travellers.js';
+import {territoryTravellers} from './travellers.js';
+import {cityEncounter} from './encounter.js';
 import {ruralAsset} from './hinterland-art.js';
-import {hinterlandModel,localFreight} from './hinterland-model.js';
+import {hinterlandModel,localFreight,estateLane} from './hinterland-model.js';
 import {hinterlandActions} from './hinterland-ui.js';
 import {noise} from './scene-model.js';
 import {reliefImage,fbm} from './cartography.js';
@@ -12,6 +13,7 @@ import {ANCIENT_SEA,MARSHES,ancientWater,marshAt,inRing} from './ancient-coast.j
 import {RURAL_WIDTH,RURAL_HEIGHT} from './hinterland-geo.js';
 import {roughRing} from './landscape-edges.js';
 import {townMask,townWalls,wallPieces} from './town-circuit.js';
+import {estateScene,hamletSummary} from './hinterland-detail.js';
 const ORCHARD=/olive|fruit|vine|grape/;
 
 const DWELLINGS=['cottage','estate','estate','villa'],wealth=e=>Number(String(e.owner).replace(/\D/g,''))%4||0;
@@ -48,10 +50,13 @@ export class HinterlandView{
   this.canvas=canvas;this.ctx=canvas.getContext('2d');this.onSelect=onSelect;this.onCommand=onCommand;this.visible=true;this.zoom=1;this.center={x:590,y:450};this.selection=null;this.events={};this.destroyed=false;
   const listen=(k,f)=>{this.events[k]=f;canvas.addEventListener(k,f);};
   listen('pointerdown',e=>{this.down={x:e.clientX,y:e.clientY,cx:this.center.x,cy:this.center.y};canvas.setPointerCapture?.(e.pointerId);});
-  listen('pointermove',e=>{if(!this.down)return;this.center.x=this.down.cx-(e.clientX-this.down.x)/this.scale;this.center.y=this.down.cy-(e.clientY-this.down.y)/(.72*this.scale);this.draw();});
+  listen('pointermove',e=>{if(!this.down){const r=canvas.getBoundingClientRect(),p=this.unproject(e.clientX-r.left,e.clientY-r.top);this.hover=this.hitEntity(p);if(canvas.style)canvas.style.cursor=this.hover?'pointer':'grab';this.draw();return;}this.center.x=this.down.cx-(e.clientX-this.down.x)/this.scale;this.center.y=this.down.cy-(e.clientY-this.down.y)/(.72*this.scale);if(canvas.style)canvas.style.cursor='grabbing';this.draw();});
   listen('pointerup',e=>{if(!this.down)return;const moved=Math.hypot(e.clientX-this.down.x,e.clientY-this.down.y);this.down=null;if(moved>6)return;const r=canvas.getBoundingClientRect(),p=this.unproject(e.clientX-r.left,e.clientY-r.top),h=this.model?.hamlets.find(h=>Math.hypot(p.x-h.x,(p.y-h.y)*.72)<30/this.scale),estate=this.model?.estates.find(a=>inside(p.x,p.y,a.polygon));const village=this.villages?.find(v=>Math.hypot(p.x-v.x,(p.y-v.y)*.72)<48/this.scale);if(village){this.onSelect({kind:'people',id:village.people});return;}const s=h?{kind:'hamlet',id:h.id}:estate?{kind:'estate',id:estate.id}:null;if(s){this.selection=s;this.onSelect({...s});this.draw();}});
   listen('pointercancel',()=>this.down=null);
   listen('wheel',e=>{e.preventDefault();this.zoomBy(e.deltaY>0?.9:1.1);});
+  canvas.tabIndex=0;canvas.setAttribute?.('aria-label','Countryside. Arrow keys explore holdings; H explores hamlets; plus and minus zoom; Home resets the map.');
+  listen('pointerleave',()=>{this.hover=null;this.draw();});
+  listen('keydown',e=>{if(!this.model)return;const key=e.key;if(['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','h','H'].includes(key)){e.preventDefault();const kind=key.toLowerCase()==='h'?'hamlet':this.selection?.kind==='hamlet'?'hamlet':'estate',list=kind==='hamlet'?this.model.hamlets:this.model.estates;if(!list.length)return;const index=list.findIndex(a=>a.id===this.selection?.id),step=key==='ArrowLeft'||key==='ArrowUp'?-1:1,entity=list[(index+step+list.length)%list.length],selection={kind,id:entity.id};this.focusEntity(selection);this.onSelect({...selection});}else if(['+','=','-','Home'].includes(key)){e.preventDefault();key==='Home'?this.resetCamera():this.zoomBy(key==='-'?.9:1.1);}});
   this.images={};this.loadArt('latium');
   canvas.style&&(canvas.style.touchAction='none');this.resize();
  }
@@ -59,6 +64,7 @@ export class HinterlandView{
  setWorld(w){if(this.destroyed)return;this.world=w;this.model=hinterlandModel(w);this.loadArt(this.model.region.id);const key=this.model.geo?.place.id??null;if(key!==this.cameraKey){this.cameraKey=key;this.resetCamera();}else this.draw();}
  setVisible(v){this.visible=!!v;if(v)this.draw();}
  setReducedMotion(v){this.reducedMotion=!!v;}
+ hitEntity(p){const h=this.model?.hamlets.find(h=>Math.hypot(p.x-h.x,(p.y-h.y)*.72)<36/this.scale);if(h)return {kind:'hamlet',id:h.id};const e=this.model?.estates.find(e=>inside(p.x,p.y,e.polygon));return e?{kind:'estate',id:e.id}:null;}
  resize(width=this.canvas.clientWidth||1100,height=this.canvas.clientHeight||760){if(this.destroyed)return;this.width=Math.max(1,width);this.height=Math.max(1,height);const dpr=pixelDensity(this.width,this.height,globalThis.devicePixelRatio,'map');this.dpr=dpr;this.canvas.width=Math.round(width*dpr);this.canvas.height=Math.round(height*dpr);this.draw();}
  get originY(){return this.width<600?this.height*.38:this.height/2+65;}
  get scale(){return Math.max(.08,Math.min(this.width/1100,Math.max(180,this.height-170)/590))*this.zoom;}
@@ -67,9 +73,11 @@ export class HinterlandView{
  zoomBy(f){this.zoom=Math.max(.6,Math.min(4,this.zoom*f));this.draw();}
  resetCamera(){const town=this.model?.geo?.town;this.zoom=this.width<600?2.5:town?.95:1.15;this.center=town?{x:town.x,y:town.y-40}:this.width<600?{x:240,y:270}:{x:590,y:450};this.draw();}
  screenForEntity(selection,id){if(typeof selection==='string')selection={kind:selection,id};const e=(selection?.kind==='hamlet'?this.model?.hamlets:this.model?.estates)?.find(e=>e.id===selection?.id);return e?this.project(e.x,e.y):null;}
+ focusTraveller(id){const point=this.partyPositions?.get(id);if(!point)return false;this.center={...point};this.zoom=Math.max(this.zoom,1.35);this.draw();return true;}
+ focusThreat(id){const point=this.threatPositions?.get(id);if(!point)return false;this.center={x:point.x,y:point.y};this.zoom=Math.max(this.zoom,this.width<600?2.5:1.6);this.draw();return true;}
  focusEntity(selection,id){if(typeof selection==='string')selection={kind:selection,id};const e=(selection?.kind==='hamlet'?this.model?.hamlets:this.model?.estates)?.find(e=>e.id===selection?.id);if(!e)return false;this.center={x:e.x,y:e.y};this.zoom=Math.max(this.zoom,this.width<600?3:selection.kind==='estate'?2:1.6);this.selection={...selection};this.draw();return true;}
  getViewContext(){return {kind:'hinterland',renderer:'canvas2d',zoom:this.zoom,center:{...this.center},selection:this.selection?{...this.selection}:null,estateCount:this.model?.estates.length??0,hamletCount:this.model?.hamlets.length??0,georeferenced:false,visible:this.visible};}
- dispatchAction(id){const a=hinterlandActions(this.world,this.selection).find(a=>a.id===id);if(!a?.enabled)return false;this.onCommand({...a.command});return true;}
+ dispatchAction(id){const a=hinterlandActions(this.world,this.selection).find(a=>a.id===id);if(!a?.enabled)return false;for(const command of a.commands??[a.command])this.onCommand({...command});return true;}
  destroy(){for(const [k,f]of Object.entries(this.events))this.canvas.removeEventListener(k,f);this.events={};this.world=null;this.model=null;this.destroyed=true;}
  // A holding's drawn boundary: surveyed allotments keep their square with balks that wander a little; unsurveyed land wanders more.
  outlineOf(e,surveyed){const key=`${surveyed}/${e.polygon}`,held=(this.outlines??=new Map()).get(e.id);if(held?.key===key)return held.ring;const ring=roughRing(e.polygon,18,surveyed?2.6:7);this.outlines.set(e.id,{key,ring});return ring;}
@@ -130,6 +138,19 @@ export class HinterlandView{
    if(t.road&&mask[t.id]){c.fillStyle='#c4ad85';c.fillRect(x,y,k,h);}
    if(!b||b.progress<100||!mask[t.id])continue;
    const civic=['forum','temple','market','granary','basilica','capitolium','curia','baths','theatre'].includes(b.type),house=b.type==='housing';
+   if(house||civic){
+    // Pitched clay tiles, a lit front and a shaded return. Roof height follows the parcel.
+    const lift=civic?.31:.18+Math.min(4,b.level??1)*.025;
+    c.save();c.translate(x,y);c.scale(k,h);
+    const face=(ink,...pts)=>{c.fillStyle=ink;c.beginPath();for(const [i,[u,v]] of pts.entries())i?c.lineTo(u,v):c.moveTo(u,v);c.closePath();c.fill()};
+    face('#42311d44',[.12,.84],[.86,.97],[1.2,.69],[.67,.34]);
+    c.fillStyle=civic?'#ffedbc':'#e5c28d';c.fillRect(.1,.8-lift,.62,lift);
+    face('#8b6242',[.72,.8-lift],[.94,.57-lift],[.94,.57],[.72,.8]);
+    face(civic?'#bf714a':'#94402e',[.04,.8-lift],[.76,.8-lift],[.99,.53-lift],[.28,.53-lift]);
+    face(civic?'#f2cd88':'#dc8454',[.04,.8-lift],[.28,.53-lift],[.99,.53-lift],[.77,.68-lift],[.22,.68-lift]);
+    c.fillStyle='#6b4836';for(const u of civic?[.2,.37,.54]:[.34])c.fillRect(u,.82-lift,.09,lift*.92);
+    c.restore();continue;
+   }
    c.fillStyle='#2f2a1c40';c.fillRect(x+k*.2,y+h*.25,k*.8,h*.8);
    c.fillStyle=house?'#b45a40':civic?'#f1e7cc':'#a39271';c.fillRect(x+k*.1,y+h*.1,k*.8,h*.8);
    c.fillStyle=house?'#d07a5a':civic?'#fff8e4':'#bcae8c';c.fillRect(x+k*.1,y+h*.1,k*.8,h*.32);
@@ -149,6 +170,7 @@ export class HinterlandView{
    c.strokeStyle='#5c4a30';c.lineWidth=1.2;c.beginPath();if(tool==='hoe'){c.moveTo(x+bend+2,y-8);c.lineTo(x+bend+8,y+1);}else if(tool==='sickle'){c.arc(x+bend+5,y-5,3,-1.2,1.6);}else if(tool==='basket'){c.fillStyle='#a07c4c';c.fillRect(x+3,y-7,5,4);}c.stroke();};
   const ox=(x,y)=>{c.fillStyle='#2f2a1c33';c.beginPath();c.ellipse(x+2,y+3,11,3,0,0,7);c.fill();c.fillStyle='#b8a07a';c.beginPath();c.ellipse(x,y-5,10,5,0,0,7);c.fill();c.beginPath();c.ellipse(x+10,y-8,4,3.4,0,0,7);c.fill();c.fillStyle='#8a7350';for(const u of [-6,-2,4,7])c.fillRect(x+u,y-2,2,6);};
   const sheaf=(x,y)=>{c.fillStyle='#d6b25c';c.beginPath();c.moveTo(x-4,y);c.lineTo(x,y-11);c.lineTo(x+4,y);c.closePath();c.fill();};
+  if(!(e.labor>0))return;
   const at=(i,n)=>[e.x-58+i*18,e.y+34+(i%2)*6];
   if(grain&&month<=1)for(let i=0;i<3;i++)man(...at(i),'#d2bb84','hoe',2);
   else if(grain&&month<=3){for(let i=0;i<3;i++)man(...at(i),'#e4d3a8','sickle',2.5);sheaf(e.x-10,e.y+44);sheaf(e.x-2,e.y+42);}
@@ -203,12 +225,14 @@ export class HinterlandView{
   const boat=(x,y,sail='#efe4c8')=>{c.fillStyle='#2f2a1c33';c.beginPath();c.ellipse(x+3,y+4,24,5,0,0,7);c.fill();c.fillStyle='#6a4a30';c.beginPath();c.moveTo(x-24,y-5);c.lineTo(x+24,y-5);c.lineTo(x+16,y+4);c.lineTo(x-18,y+4);c.closePath();c.fill();c.strokeStyle='#4a3424';c.lineWidth=1.6;c.beginPath();c.moveTo(x,y-5);c.lineTo(x,y-38);c.stroke();c.fillStyle=sail;c.beginPath();c.moveTo(x-13,y-34);c.lineTo(x+13,y-34);c.lineTo(x+11,y-12);c.lineTo(x-11,y-12);c.closePath();c.fill();c.strokeStyle='#8a7350';c.lineWidth=1;c.stroke();};
   const walkers=(x,y,n,dress)=>{for(let i=0;i<n;i++){const u=x+(i%5-2)*9+(Math.floor(i/5)%2)*4,v=y+Math.floor(i/5)*8;c.fillStyle='#2f2a1c33';c.beginPath();c.ellipse(u+3,v+2,5,2,0,0,7);c.fill();c.fillStyle=dress;c.beginPath();c.moveTo(u-3.5,v);c.lineTo(u+3.5,v);c.lineTo(u+2.5,v-12);c.lineTo(u-2.5,v-12);c.closePath();c.fill();c.fillStyle='#b9946b';c.beginPath();c.arc(u,v-15,2.8,0,7);c.fill();}};
   const lanes=new Map();
-  for(const t of travellers(w)){
+  this.partyPositions=new Map();
+  for(const t of territoryTravellers(w)){
    if(t.to.local||t.k>=.999&&(t.kind==='soldiers'||t.kind==='voters'))continue;
    const a=aim(t.to),lane=lanes.get(a)??0,ship=t.kind==='ship';lanes.set(a,lane+1);
    const k0=ship&&t.mode==='sea'?shore(a)??.3:0,k=k0+(1-k0)*(t.k*.9+.06),side=a+(lane%2?1:-1)*.05*Math.ceil(lane/2);
    // Those on foot keep to dry land: a straight bearing that would cross a bay bends round it.
    const [x,y]=ship?at(side,k):[0,1,-1,2,-2,3,-3,4,-4,6,-6].map(i=>at(side+i*.15,k)).find(p=>!water(...p))??at(side,k);
+   this.partyPositions.set(t.id,{x,y});
    if(t.kind==='envoy')rider(x,y,'#a5483a');
    else if(ship)boat(x,y,t.out?'#efe4c8':'#e7d3a4');
    else if(t.kind==='caravan'||t.kind==='cargo'){pack(x-16,y);pack(x+14,y+4);}
@@ -218,11 +242,14 @@ export class HinterlandView{
   }
   // Raiders coming by a neighbour's road (or off the sea), nearer each day, towards the estate, village or town they mean
   // to strike; the men sent out against them march from the town to meet them there, and in the last days the two close.
+  this.threatPositions=new Map();
   for(const t of w.settlement?.world?.threats??[]){
+   if(cityEncounter(t,w.day))continue;
    const left=Math.max(0,t.arrives-w.day),k=Math.min(1,left/45),start=t.from==='sea'?[town.x-reach*.2,town.y+reach]:at(bearing(t.from)-.1,1);
    const estate=t.target==='estate'?this.model.estates.find(e=>e.id===t.site):null,village=t.target==='village'?this.villages.find(v=>v.people===t.site):null;
    const goal=estate?[estate.x,estate.y]:village?[village.x,village.y]:[town.x+(start[0]-town.x)*.16,town.y+(start[1]-town.y)*.16];
    const [x,y]=[goal[0]+(start[0]-goal[0])*k,goal[1]+(start[1]-goal[1])*k],held=t.sally||t.prepared==='muster',fight=left<=4&&held;
+   this.threatPositions.set(t.id,{x,y});
    // Pirates come in their light galleys until they beach them in the last days.
    if(t.from==='sea'&&left>4)for(let i=0;i<Math.min(3,Math.ceil(t.strength/14));i++){const bx=x+(i-1)*44,by=y+(i%2)*14;c.fillStyle='#2f2a1c44';c.beginPath();c.ellipse(bx+4,by+4,30,6,0,0,7);c.fill();c.fillStyle='#4a3526';c.beginPath();c.moveTo(bx-30,by-4);c.lineTo(bx+30,by-4);c.lineTo(bx+22,by+5);c.lineTo(bx-22,by+5);c.closePath();c.fill();c.strokeStyle='#3b2a1e';c.lineWidth=1.4;for(let k=-3;k<=3;k++){c.beginPath();c.moveTo(bx+k*7,by+1);c.lineTo(bx+k*7-4,by+11);c.stroke();}c.fillStyle='#3b332c';c.beginPath();c.moveTo(bx-2,by-6);c.lineTo(bx+16,by-16);c.lineTo(bx-2,by-34);c.closePath();c.fill();}
    else spearmen(x,y,Math.min(12,3+Math.floor(t.strength/8)),t.kind==='raiders'?'#7a8a5c':'#6a5a4a',t.kind==='pirates'?'#3f5a6a':'#8a3a2a');
@@ -271,6 +298,21 @@ export class HinterlandView{
    const outline=this.outlineOf(e,geo?!geo.irregular:!!grid);
    poly(outline,orchard?'#829260':stubble?'#ac9872':ripe?['#d2b66f','#c9ac63','#debf7b','#c3aa69'][e.id%4]:['#91a66d','#a3ae78','#829c68','#a6b17b'][e.id%4],selected?'#fff2b5':'#77825b',selected?5:2);
    c.save();c.beginPath();outline.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.clip();
+   // Keep the mottling fixed in world coordinates through pans and zooms.
+   if(typeof document!=='undefined'&&c.createPattern){
+    if(!this.soil){
+     const tile=document.createElement('canvas');tile.width=tile.height=256;
+     const g=tile.getContext('2d'),im=g.createImageData(256,256);
+     for(let i=0;i<65536;i++){
+      const x=i%256,y=i>>8,v=noise(i,821)-.5+.25*Math.sin((x+y*2)*Math.PI/64)+.16*Math.sin((x*4-y)*Math.PI/32);
+      im.data.set(v>0?[255,231,168,v*57]:[41,42,18,-v*72],i*4);
+     }
+     g.putImageData(im,0,0);this.soil=c.createPattern(tile,'repeat');
+    }
+    c.fillStyle=this.soil;c.fillRect(e.x-250,e.y-250,500,500);
+   }
+   // Strip cultivation, earthen balks and shallow drainage define worked land.
+   const detail=estateScene(e,this.world.day);for(const [i,field] of detail.fields.entries()){poly(field,['#d5bb791a','#4e71321c','#e4d5a91c'][i],'#e1cf9b66',2);line([field[0],field[1]],'#7b825455',3);}
    if(orchard){for(let y=e.y-180;y<e.y+210;y+=30)for(let x=e.x-180;x<e.x+210;x+=35){if(/grape|vine/.test(e.crop)){line([[x-10,y+5],[x+12,y-5]],'#675d45',2);c.fillStyle='#5d754c';c.fillRect(x-9,y-8,18,9);c.fillStyle='#6b4e60';c.fillRect(x,y-3,4,5);}else tree(x,y,8);}}else{const dy=[200,-160,110,-60][e.id%4];for(let k=-22;k<=22;k++)line([[e.x-350,e.y+k*12-dy/2],[e.x+350,e.y+k*12+dy/2]],k%2?'#dec78b88':'#6f805c77',1.6);if(s>.8)for(let i=0;i<150;i++){const x=e.x-195+(i*37)%390,y=e.y-170+(i*53)%340;if(Math.abs(x-e.x)<66&&Math.abs(y-e.y)<60)continue;c.strokeStyle=ripe?'#efdaa1':'#607d4f';c.lineWidth=1.2;c.beginPath();c.moveTo(x,y+5);c.lineTo(x+2,y-5);c.lineTo(x-2,y-3);c.moveTo(x+2,y-5);c.lineTo(x+6,y-2);c.stroke();}}
    // Vines or olives set among the corn (the estate's grove): rows of them down one side of the allotment, as planted.
    if(e.grove&&!orchard)for(let r=0;r<3;r++)for(let k=0;k<9;k++){const x=e.x-170+k*24,y=e.y-150+r*26;if(vines){line([[x-8,y+4],[x+9,y-4]],'#675d45',2);c.fillStyle='#5d754c';c.fillRect(x-7,y-7,14,8);c.fillStyle='#6b4e60';c.fillRect(x,y-3,3,4);}else tree(x,y,7);}
@@ -287,7 +329,7 @@ export class HinterlandView{
   line(trunk,'#65704b',22);line(trunk,'#c3ad7b',14);
   for(const h of this.model.hamlets){const route=[[h.y<400?560:550,h.y],[h.x+(h.x<500?70:-70),h.y-8],[h.x,h.y]];line(route,'#65704b',18);line(route,'#c3ad7b',11);}
   }
-  for(const e of this.model.estates){const h=this.model.hamlets.find(h=>h.id===e.hamlet);line([[e.x-16,e.y+20],[e.x-35,e.y+36],[h.x,h.y]],e.connected?'#cbb88c':'#8b855f',5,e.connected?[]:[5,5]);}
+  for(const e of this.model.estates){const lane=estateLane(this.model,e);line(lane.slice(0,4),'#716a4b',8,e.connected?[]:[5,5]);line(lane.slice(0,4),e.connected?'#ddc99a':'#aaa078',4,e.connected?[]:[5,5]);if(e.connected)line(lane.slice(0,4),'#8f805c55',1,[2,7]);}
   // The town first, so the holdings and their labels around it are drawn over its ground. Civic endpoint is a connection, not another controllable urban simulation.
   if(geo){if(!this.drawTownPlan(c,town,geo.cell))this.drawTown(c,town,geo.cell,house);
    // The town map's window: the city view shows this square; each holding lies out in the direction of its parcel there.
@@ -297,13 +339,21 @@ export class HinterlandView{
   c.fillStyle='#344a32';c.font='bold 21px Georgia';c.textAlign='center';c.fillText('TO TOWN',town.x,town.y-58);}
   const month=Math.floor(((this.world?.day??0)%360+360)%360/30);
   for(const e of this.model.estates){const rank=wealth(e),selected=this.selection?.kind==='estate'&&this.selection.id===e.id;
+   const detail=estateScene(e,this.world.day),yard=detail.yard;
+   c.beginPath();c.ellipse(yard.x,yard.y,yard.rx,yard.ry,0,0,Math.PI*2);c.fillStyle='#cbb88c';c.fill();c.strokeStyle='#e2d2ac';c.lineWidth=2;c.stroke();
+   // A kitchen plot and its wattle fence are scenery, not another food store.
+   poly([[e.x-62,e.y-5],[e.x-35,e.y-5],[e.x-35,e.y+19],[e.x-62,e.y+19]],'#637a48','#85734e',2);for(let k=0;k<4;k++)line([[e.x-59,e.y+k*5],[e.x-38,e.y+k*5]],'#9bae66',2);
+   line([[e.x-27,e.y+40],[e.x+27,e.y+40]],'#806948',2);for(let dx=-27;dx<=27;dx+=9)line([[e.x+dx,e.y+44],[e.x+dx,e.y+34]],'#9f895e',2);
    if(!/olive|fruit|vine|grape/.test(e.crop)&&!e.grazing.length){const x=e.x+62,y=e.y+22;c.fillStyle='#3a3a2a30';c.beginPath();c.ellipse(x+3,y+3,21,9,0,0,Math.PI*2);c.fill();c.fillStyle='#dcc68d';c.strokeStyle='#a39673';c.lineWidth=3;c.beginPath();c.ellipse(x,y,20,8.5,0,0,Math.PI*2);c.fill();c.stroke();
     if(e.production.stage!=='Growing')for(const [dx,dy] of [[-14,-16],[12,-19]]){c.fillStyle='#d6b25c';c.beginPath();c.moveTo(x+dx-9,y+dy+6);c.quadraticCurveTo(x+dx-9,y+dy-14,x+dx,y+dy-16);c.quadraticCurveTo(x+dx+9,y+dy-14,x+dx+9,y+dy+6);c.closePath();c.fill();c.strokeStyle='#a3823f';c.lineWidth=1.5;c.stroke();}}
    this.yearsWork(c,e,month);
+   c.save();c.shadowColor='#30261470';c.shadowOffsetX=5*s;c.shadowOffsetY=6*s;c.shadowBlur=6*s;
    if(!sprite(DWELLINGS[rank],e.x,e.y+10,[118,150,158,182][rank]*(geo?.8:1))){house(e.x+33,e.y+20,.55);house(e.x-4,e.y+12,1.05);}
+   c.restore();
    if(selected){c.fillStyle='#fff1ba';c.beginPath();c.arc(e.x,e.y-42,8,0,Math.PI*2);c.fill();}
-   if(s<=1.6&&!selected&&s>(geo?1.3:.5)){const sx=e.x+46,y=e.y+49;c.fillStyle='#f4e9cdee';c.strokeStyle='#6b5332aa';c.lineWidth=1;c.beginPath();c.arc(sx,y,10,0,7);c.fill();c.stroke();c.strokeStyle=e.connected?'#2f6f4a':'#b0402a';c.lineWidth=2.6;c.lineCap='round';c.beginPath();if(e.connected){c.moveTo(sx-4.5,y);c.lineTo(sx-1,y+3.5);c.lineTo(sx+5,y-4);}else{c.moveTo(sx-4,y-4);c.lineTo(sx+4,y+4);c.moveTo(sx+4,y-4);c.lineTo(sx-4,y+4);}c.stroke();}
-   if(s>1.6||selected){
+   if(selected||this.hover?.kind==='estate'&&this.hover.id===e.id){c.textAlign='center';c.font='bold 15px Georgia';c.lineWidth=4;c.strokeStyle='#f7edcf';c.strokeText(e.name,e.x,e.y-68);c.fillStyle='#342b1e';c.fillText(e.name,e.x,e.y-68);c.font='12px Georgia';c.strokeText(detail.activity,e.x,e.y+78);c.fillText(detail.activity,e.x,e.y+78);}
+   if(!selected&&s>(geo?1.3:.5)&&!this.world.settlement?.world?.threats.length){const sx=e.x+46,y=e.y+49;c.fillStyle='#f4e9cdee';c.strokeStyle='#6b5332aa';c.lineWidth=1;c.beginPath();c.arc(sx,y,10,0,7);c.fill();c.stroke();c.strokeStyle=e.connected?'#2f6f4a':'#b0402a';c.lineWidth=2.6;c.lineCap='round';c.beginPath();if(e.connected){c.moveTo(sx-4.5,y);c.lineTo(sx-1,y+3.5);c.lineTo(sx+5,y-4);}else{c.moveTo(sx-4,y-4);c.lineTo(sx+4,y+4);c.moveTo(sx+4,y-4);c.lineTo(sx-4,y+4);}c.stroke();}
+   if(selected||this.hover?.kind==='estate'&&this.hover.id===e.id){
     // Estate plaque: crop name on a parchment pill and a road-access seal (green = joined to the road network).
     const label=String(this.world?.content?.crops?.[e.crop]?.name??e.crop)+(e.grove&&!ORCHARD.test(e.crop)?e.grove==='grapes'?' & vines':' & olives':''),y=e.y+49;c.font='600 13px Palatino, "Book Antiqua", Georgia, serif';c.textAlign='center';c.textBaseline='middle';
     const w2=c.measureText(label).width+34;c.fillStyle='#f4e9cdee';c.strokeStyle='#6b5332aa';c.lineWidth=1;c.beginPath();c.roundRect(e.x-w2/2,y-10,w2,20,10);c.fill();c.stroke();
@@ -312,15 +362,20 @@ export class HinterlandView{
    }
    for(const site of e.sites){const x=e.x-48,y=e.y+22;house(x,y,.7);c.font='italic 13px Georgia';c.textAlign='center';const at=this.spot(c,site.name,[[x,y+40]],6,true);if(at){c.lineWidth=3;c.strokeStyle='#efe4c6';c.strokeText(site.name,...at);c.fillStyle='#3a2a1d';c.fillText(site.name,...at);}}
   }
-  for(const h of this.model.hamlets)if(!sprite('hamlet',h.x,h.y+4,geo?140:190))for(const [dx,dy,k]of [[-22,-6,.7],[12,-17,.8],[25,9,.65],[-7,16,.75]])house(h.x+dx,h.y+dy,k);
+  for(const h of this.model.hamlets){const selected=this.selection?.kind==='hamlet'&&this.selection.id===h.id;
+   c.beginPath();c.ellipse(h.x,h.y+12,geo?57:77,geo?30:40,0,0,Math.PI*2);c.fillStyle=selected?'#e1ce97':'#c5b28a';c.fill();c.strokeStyle=selected?'#fff0b0':'#a49470';c.lineWidth=selected?4:2;c.stroke();
+   if(!sprite('hamlet',h.x,h.y+4,geo?140:190))for(const [dx,dy,k]of [[-22,-6,.7],[12,-17,.8],[25,9,.65],[-7,16,.75]])house(h.x+dx,h.y+dy,k);
+   // Communal well: an architectural feature, not a simulated water service.
+   c.beginPath();c.ellipse(h.x+38,h.y+28,7,4,0,0,7);c.fillStyle='#c7c0a1';c.fill();c.strokeStyle='#6b6852';c.lineWidth=2;c.stroke();c.fillStyle='#536b68';c.beginPath();c.ellipse(h.x+38,h.y+27,4,2,0,0,7);c.fill();
+   }
   const shrine=this.model.sanctuary??{x:575,y:480};sprite('sanctuary',shrine.x,shrine.y,155);c.fillStyle='#293d2e';c.font='italic 13px Georgia';c.textAlign='center';c.fillText(this.model.region.id==='sicily'?'Shrine of Demeter and Kore':'Wayside shrine',shrine.x,shrine.y+55);
   // Only a real, active estate haul edge may position freight in this local view.
   for(const cargo of localFreight(this.model,this.world.day)){const {x,y}=cargo;sprite('cart',x,y,60);if(s>.8){c.font='12px sans-serif';c.fillStyle='#fff0c6';c.strokeStyle='#354b3b';c.lineWidth=3;const label=`${cargo.quantity} ${cargo.commodity} · ${cargo.remaining}d`;c.strokeText(label,x,y+27);c.fillText(label,x,y+27);}}
   this.drawTraffic(c,town);
   // Hamlet names last, over every house and cart.
-  for(const h of this.model.hamlets){c.textAlign='center';c.font='bold 18px Georgia';c.fillStyle='#fff0c6';c.strokeStyle='#3c503b';c.lineWidth=4;const at=this.spot(c,h.name,[65,92,-48].map(dy=>[h.x,h.y+dy]));c.strokeText(h.name,...at);c.fillText(h.name,...at);}
+  for(const h of this.model.hamlets){c.textAlign='center';c.font=`bold ${Math.max(18,14/s)}px Georgia`;const summary=hamletSummary(this.model,h),status=`${summary.holdings} holdings · ${summary.connected} linked`,at=this.spot(c,h.name,[65,105,-58].map(dy=>[h.x,h.y+dy])),font=Math.max(12,11/s),expanded=[this.hover,this.selection].some(q=>q?.kind==='hamlet'&&q.id===h.id),w=Math.max(c.measureText(h.name).width,expanded?c.measureText(status).width:0)+20;c.fillStyle='#25382ce8';c.beginPath();c.roundRect(at[0]-w/2,at[1]-19,w,expanded?46:27,8);c.fill();c.fillStyle='#fff0c6';c.fillText(h.name,...at);c.font=`${font}px Georgia`;c.fillStyle='#d5d9bb';if(expanded)c.fillText(status,at[0],at[1]+18);}
   c.restore();
-  c.textAlign='left';if(this.width>850){const t=`${this.model.region.name} · ${this.model.region.season}`;c.font='600 21px Palatino, "Book Antiqua", Georgia, serif';const tw=c.measureText(t).width;c.fillStyle='#1f1813cc';c.beginPath();c.roundRect(92,150,tw+28,36,18);c.fill();c.fillStyle='#f0d38c';c.fillText(t,106,175);}
+  c.textAlign='left';if(this.width>850&&!this.world.settlement?.world?.threats.length){const t=`${this.model.region.name} · ${this.model.region.season}`;c.font='600 21px Palatino, "Book Antiqua", Georgia, serif';const tw=c.measureText(t).width;c.fillStyle='#1f1813cc';c.beginPath();c.roundRect(92,150,tw+28,36,18);c.fill();c.fillStyle='#f0d38c';c.fillText(t,106,175);}
  }
 }
 export default HinterlandView;

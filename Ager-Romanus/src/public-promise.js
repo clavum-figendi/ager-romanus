@@ -1,4 +1,4 @@
-import { foodSummary } from './view.js';
+import { foodSummary } from './food-summary.js';
 import { campaignGoals } from './lessons.js';
 
 export const promiseDeadline = w => (campaignGoals(w)?.years ?? 0) * 360;

@@ -1,5 +1,13 @@
 # Ager Romanus · Changelog
 
+## 1.61.0 · Beyond the gates
+
+* Reconstructed approach streets in new named campaigns: concentrate housing along roads towards productive ground, leaving civic sites intact. Turn the option off to keep the older plan. These are plausible game layouts, not excavated plans.
+* Visit an estate from its access parcel. Inspect farm work, reserves, tracks and hamlets; use the arrow keys to browse. Freight follows the drawn lanes. Journeys change scale at the gate. Field raids stay in the territory; use the warning to locate them.
+* Town encounters unfold in both city renderers. Opposing groups spend strength over four civic days and withdraw as they tire. The same calculation resolves the encounter on the server. Strength is not a casualty count. No new tactical orders or changes to the old balance.
+* Keep Istri and Illyrians out of the specifically Gallic costume group. Separate household food arithmetic from interface translations so the simulation no longer imports the DOM.
+
+
 ## 1.60.1 · A slower calendar
 
 * Choose the first calendar speed. Dismiss compact festival notices with × or Escape; each rite has its own illustration and appears at most once per visit.

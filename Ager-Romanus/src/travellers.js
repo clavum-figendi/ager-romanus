@@ -48,6 +48,15 @@ export function travellers(w) {
   return list;
 }
 /** Travellers within `days` of the town gate, as the town view shows them on its road or at its quay. */
-export const nearTown = (w, days = 2) => travellers(w).filter(t => t.k * t.span <= days);
+export const gateDays = t => Math.max(.5,Math.min(2,Math.floor(t.span/2)));
+export function atGate(t,days=2){
+ if(t.to.local)return true;
+ const distance=t.k*t.span,gate=Math.min(days,gateDays(t));
+ return t.out ? distance<gate-1e-8 : distance<=gate+1e-8 && t.k<1;
+}
+export const nearTown = (w, days = 2) => travellers(w).filter(t=>atGate(t,days));
+export const territoryTravellers = w => travellers(w).filter(t=>!atGate(t)).map(t=>{
+ const gate=gateDays(t);return {...t,k:Math.max(0,(t.k*t.span-gate)/Math.max(.5,t.span-gate))};
+});
 /** Where a traveller is bound, by name. */
 export const placeName = (w, to) => to.local ? (to.local === 'tombs' ? 'the tombs beyond the walls' : 'the bridegroom’s house') : to.rome ? 'Rome' : to.people !== undefined ? townOf(w.options.scenario)?.peoples?.[to.people]?.name ?? 'the hill peoples' : to.market !== undefined ? marketOf(w, to.market).name : w.neighbors[to.neighbor]?.name ?? 'a neighbour';

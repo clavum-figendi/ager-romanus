@@ -1,4 +1,5 @@
-// The wider world (settlementRevision 'settlement-v4'): threats that come without battles,
+import {encounterFrame} from './encounter.js';
+// The wider world (settlementRevision 'settlement-v4'): raids,
 // neighbours who fear, depend on or resent the town, epidemics, Etna and murrain, livestock and
 // transhumance, enslaved labour on the estates, Latin troop contingents and returning veterans,
 // difficulty and strict information. Everything changes through the monthly step, journaled
@@ -191,7 +192,7 @@ const shift = (s, n) => { s.repute = clamp(s.repute + n, 0, 100); };
  */
 function strike(w, t, ctx) {
   const s = w.settlement.world, field = t.target === 'estate' || t.target === 'village', where = t.from === 'sea' ? 'the coast' : w.neighbors[t.from].name;
-  const defence = field ? t.sally + (t.prepared === 'muster' ? 25 : t.prepared === 'allies' ? 20 : 0) : defenceOf(w, t) + t.sally, d = t.prepared === 'tribute' ? 0 : Math.max(0, t.strength - defence);
+  const defence = field ? t.sally + (t.prepared === 'muster' ? 25 : t.prepared === 'allies' ? 20 : 0) : defenceOf(w, t) + t.sally, d = t.prepared === 'tribute' ? 0 : encounterFrame(t.strength, defence, 1).foe;
   const fallen = !t.sally || t.prepared === 'tribute' ? 0 : Math.min(t.sally, d ? Math.ceil(t.sally / 3) : Math.ceil(t.strength / 12)), lost = fallen ? ` ${fallen} of the ${t.sally} men sent out are killed.` : '';
   if (fallen) w.cohorts[0].count = Math.max(1, w.cohorts[0].count - fallen);
   if (t.prepared === 'tribute') { shift(s, -12); ctx.report?.('region', 'The raiders take their price', `Paid off, the ${t.kind} leave ${where} alone this time. Word gets round that the town pays.`, 'info'); }
