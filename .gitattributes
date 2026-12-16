@@ -1,0 +1,6 @@
+# Single-file release bundles contain compressed WASM and base64 media.
+# Merge their source in Ager-Romanus/src and regenerate, never line-merge them.
+/Ager-Romanus-*.html binary linguist-generated=true
+/index.html binary linguist-generated=true
+"/Ager-Romanus/Ager Romanus.html" binary linguist-generated=true
+/Ager-Romanus-server/client/index.html binary linguist-generated=true
