@@ -3,7 +3,6 @@ import {AUDIO_PACK} from './audio-pack-data.js';
 import {CITY_MEDIA} from './city-media.js';
 import {TOWN_RECORDINGS} from './town-recordings.js';
 import {FIELD_RECORDINGS} from './field-recordings.js';
-import {crowCawURL} from './ambient-crow.js';
 const recording=key=>TOWN_RECORDINGS[key]??CITY_MEDIA[key];
 const CITY_SCORE={
  'salt-road':'Salt and Laurel','olive-courts':'The Potter’s Garden','lamps-on-the-tiber':'Night Ferries','seikilos':'Song of Seikilos',
@@ -32,13 +31,11 @@ const crowd=()=>CITY_MEDIA['assembly-recorded'];
 export const BEDS=Object.freeze(new Set(['waves','river','farmyard','trade','birds','leaves','port','songbirds','field-calls','summer-insects']));
 export const CLIPS=Object.freeze({
 ...field,...imported,...Object.fromEntries(civic.map(key=>[key,()=>CITY_MEDIA[key]])),
- 'vote-crier':crowd,market:crowd,courtyard:crowd,alarm:()=>CITY_MEDIA['alarm-recorded'],
- // The caw is synthesised (src/ambient-crow.js), so it has no recorded file behind it.
- 'crow-caw':()=>crowCawURL()
+ 'vote-crier':crowd,market:crowd,courtyard:crowd,alarm:()=>CITY_MEDIA['alarm-recorded']
 });
 /** What is heard when something happens: [clip, level, seconds before it may sound again]. */
 export const CUES=Object.freeze({
-order:['stylus',.5,.12],build:['mallet',.7,.2],coins:['coins',.5,.4],open:['latch',.4,.15],close:['shut',.32,.15],time:['ratchet',.4,.15],refuse:['shut',.6,.3],crow:['crow-caw',.45,.6],
+order:['stylus',.5,.12],build:['mallet',.7,.2],coins:['coins',.5,.4],open:['latch',.4,.15],close:['shut',.32,.15],time:['ratchet',.4,.15],refuse:['shut',.6,.3],
  news:['tablet',.6,1.5],omen:['sanctuary',.5,8],finished:['carpenter',.55,5],feast:['feast-drum',.6,10],vote:['vote-crier',.55,10],census:['census-herald',.5,10],alarm:['alarm-recorded',.6,10],levy:['cornu',.5,12],death:['dirge',.6,10],harvest:['cartwheel',.5,10],ruin:['collapse',.55,10],sail:['ship',.5,10],gate:['gate',.5,10]
 });
 /** The cue for a chronicle entry, or null: what kind of news it is decides what is heard. First match wins. */
