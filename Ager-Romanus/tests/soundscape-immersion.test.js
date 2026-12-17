@@ -166,3 +166,39 @@ test('a single country bed leaves room for nearby activity and storm silences th
  sound.street(42);await settle();
  assert.equal(fake.started.filter(s=>!s.loop).length,2);
 });
+for(const transition of ['pause','switch','mute'])test(`${transition} releases field ambience and invalidates deferred decodes without muting alerts`,async()=>{
+ const {sound,fake}=sounding();sound.setAmbience({paused:false});
+ let finish;sound.clips.set('field-calls',new Promise(r=>{finish=r;}));
+ const playing=await sound.sample('hearth',{bus:'ambience'});assert.equal(playing,true);
+ let stopped=false;fake.started[0].stop=()=>{stopped=true;};
+ const pending=sound.sample('field-calls',{bus:'ambience'});
+ assert.equal(await sound.sample('tablet'),true);
+ if(transition==='pause'){sound.setAmbience({paused:true});sound.setAmbience({paused:false});}
+ if(transition==='switch'){sound.setScene('hinterland');sound.setScene('city');}
+ if(transition==='mute'){sound.setMix({ambience:0});sound.setMix({ambience:.32});}
+ finish({duration:2});assert.equal(await pending,false,'a departed scene must not play after decode');
+ assert.ok(stopped);assert.equal(sound.samples.size,1);assert.ok(sound.samples.has(fake.started[1]));
+ assert.ok(await sound.sample('field-calls',{bus:'ambience'}));
+});
+test('a rain decode released after clearing skies cannot start a silent loop',async()=>{
+ const {sound,fake}=sounding();let finish;sound.clips.set('rain-recorded',new Promise(r=>{finish=r;}));
+ sound.setAmbience({paused:false,weather:'rain'});sound.setAmbience({weather:'fair'});
+ finish({duration:3});await settle();const started=fake.started.length;sound.stopRain();assert.equal(started,0);
+});
+test('deliberate mixer auditions replace one another and respect every relevant mute',async()=>{
+ const {sound,fake}=sounding();sound.setScene('title');
+ assert.ok(await sound.audition?.('effects'),'preview gesture while the mixer is open');
+ assert.equal(fake.started.length,1);let stopped=false;fake.started[0].stop=()=>{stopped=true;};
+ assert.ok(await sound.audition('ambience'));assert.equal(stopped,true);
+ assert.equal(sound.samples.size,1);sound.stopAudition();assert.equal(sound.samples.size,0);
+ sound.setMenuEffects(false);assert.equal(await sound.audition('effects'),false);assert.equal(await sound.audition('ambience'),false);
+ sound.setScene('city');sound.setMix({effects:0});assert.equal(await sound.audition('effects'),false);
+ assert.ok(await sound.audition('ambience'));sound.setMix({ambience:0});assert.equal(sound.samples.size,0);
+ sound.setMix({master:0,effects:.4});assert.equal(await sound.audition('effects'),false);
+ assert.equal(await sound.audition('bogus'),false);assert.equal(fake.started.length,3);
+});
+test('closing the sound panel before a preview decodes leaves no late playback',async()=>{
+ const {sound,fake}=sounding();let finish;sound.clip=()=>new Promise(r=>{finish=r;});
+ const pending=sound.audition?.('effects');assert.ok(pending);sound.stopAudition();finish({duration:.5});
+ assert.equal(await pending,false);assert.equal(fake.started.length,0);
+});

@@ -3,6 +3,19 @@
   "package": "ager-romanus.core",
   "assets": [
     {
+      "id": "audio.field-recordings",
+      "source": "assets/field-sounds/intake.json",
+      "author": "OwlishMedia, Bart, Fantozzi via qubodup, isaiah658, syncopika, AntumDeluge, mikewest via AntumDeluge, TyberiusGames, Michielderoo",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "acquisitionDate": "2026-12-16",
+      "originalLocation": "OpenGameArt and Wikimedia Commons; per-file links and SHA-256 in assets/field-sounds/intake.json",
+      "generator": "tools/build-field-sounds.py",
+      "modifications": "36 excerpts from nine downloads. Decode, high/low pass, trim, fade edges, level by peak/short-term energy, encode to 32 kHz mono Ogg Vorbis. Historical procedural effects remain in the source archive, not the playable bank.",
+      "redistributionPermission": true,
+      "attributionRequired": false
+    },
+    {
       "id": "art.frontier-landscapes",
       "source": "Original SVG and Canvas geometry; geography informed by Cosa Excavations and Museo Archeologico di Fregellae A. Maiuri",
       "author": "Ager Romanus contributors, AI-assisted",
@@ -166,7 +179,7 @@
       "license": "MIT",
       "acquisitionDate": "2026-11-15",
       "originalLocation": "src/audio.js",
-      "modifications": "Original synthesized fallback score, ambience and cues; imported recordings are separately listed",
+      "modifications": "Web Audio playback, filtering and spatialisation for recorded effects and ambience. Only the music has a modelled plucked fallback when recorded playback fails.",
       "redistributionPermission": true,
       "attributionRequired": true,
       "aiMetadata": {
@@ -283,7 +296,7 @@
       "license": "MIT",
       "licenseFile": "LICENSE",
       "originalLocation": "tools/city/render_audio.py",
-      "modifications": "Twenty-four stereo clips rendered from additive and noise synthesis: crowd voices and an assembly, sheep, clay, carts, water, wood, struck bronze and an alarm, a frame drum and rattles, a bronze horn, a slack drum, rain and distant thunder, and the sounds of tablet, stylus, latch and coins. Regional works add care house, street watch, clay cutting, presses, loom, soaking vats and fish salting.",
+      "modifications": "Source archive only; not played in the game. Twenty-four stereo clips rendered from additive and noise synthesis: crowd voices and an assembly, sheep, clay, carts, water, wood, struck bronze and an alarm, a frame drum and rattles, a bronze horn, a slack drum, rain and distant thunder, and the sounds of tablet, stylus, latch and coins. Regional works add care house, street watch, clay cutting, presses, loom, soaking vats and fish salting.",
       "redistributionPermission": true,
       "attributionRequired": true,
       "generator": "tools/city/render_audio.py; tools/city/render_regional_audio.py",
@@ -444,7 +457,7 @@
       "license": "CC-BY-SA-3.0",
       "acquisitionDate": "2026-12-11",
       "originalLocation": "assets/city/audio/assembly-recorded.ogg",
-      "modifications": "Six-second excerpt with a two-second fade, also mixed under the synthesized Latin vote crier.",
+      "modifications": "Six-second crowd excerpt with a two-second fade. Used alone for assemblies and the poll; the historical synthesized crier mix is not played.",
       "redistributionPermission": true,
       "attributionRequired": true,
       "sourceFile": {
@@ -479,7 +492,7 @@
       "licenseFile": "LICENSE",
       "generator": "eSpeak NG 1.52 Latin voice; ffmpeg",
       "originalLocation": "assets/city/audio/census-herald.ogg",
-      "modifications": "Synthesized voice with filtering and stone-courtyard echo.",
+      "modifications": "Source archive only; not played in the game. Synthesized voice with filtering and stone-courtyard echo.",
       "redistributionPermission": true,
       "attributionRequired": true,
       "acquisitionDate": "2026-12-11"
@@ -492,7 +505,7 @@
       "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
       "acquisitionDate": "2026-12-11",
       "originalLocation": "assets/city/audio/feast-drum.ogg",
-      "modifications": "Filtered four-second excursion from the recorded tambourine mixed with the original synthesized frame-drum rhythm and encoded to Ogg Vorbis.",
+      "modifications": "Source archive only; not played in the game. Filtered four-second excursion from the recorded tambourine mixed with the original synthesized frame-drum rhythm and encoded to Ogg Vorbis.",
       "redistributionPermission": true,
       "attributionRequired": false,
       "sourceFile": {

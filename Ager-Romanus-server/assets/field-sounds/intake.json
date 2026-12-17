@@ -1,0 +1,281 @@
+{
+  "license": "CC0-1.0",
+  "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "sources": {
+    "home.zip": {
+      "title": "Cloth, locks, doors, coins, paper and tableware",
+      "author": "OwlishMedia",
+      "page": "https://opengameart.org/content/202-more-sound-effects",
+      "url": "https://opengameart.org/sites/default/files/MoreSounds.zip",
+      "sha256": "9428c1437137d9ea06ba94e13da12488d4c57990a1c32d83db9e7707e69fb3af"
+    },
+    "workshop.7z": {
+      "title": "Wood, stone and hand tools",
+      "author": "Bart",
+      "page": "https://opengameart.org/content/68-workshop-sounds",
+      "url": "https://opengameart.org/sites/default/files/workshop.7z",
+      "sha256": "79d7801041b5fbc8e181d9aaaa8dafb94b68bb51f325017e82fb37448e2fb1d3"
+    },
+    "steps.7z": {
+      "title": "Steps on stone and sand",
+      "author": "Fantozzi via qubodup",
+      "page": "https://opengameart.org/content/fantozzis-footsteps-grasssand-stone",
+      "url": "https://opengameart.org/sites/default/files/Fantozzi-footsteps.7z",
+      "sha256": "415d360e0911c1c1c5355ee94023b772e6f4044f59b9b580610e7dbffd1840fd",
+      "original": "https://freesound.org/people/Fantozzi/packs/10338/"
+    },
+    "birds.ogg": {
+      "title": "Bird calls",
+      "author": "isaiah658",
+      "page": "https://opengameart.org/content/ambient-bird-sounds",
+      "url": "https://opengameart.org/sites/default/files/birds-isaiah658_0.ogg",
+      "sha256": "359e4e3f9da9d75aac64cede511c7e3ef8b461f9d9f8c230f8f80e44c4b3e35f"
+    },
+    "insects.ogg": {
+      "title": "Summer insects",
+      "author": "syncopika",
+      "page": "https://opengameart.org/content/cicada-sounds",
+      "url": "https://opengameart.org/sites/default/files/082526-cicadasounds_0.ogg",
+      "sha256": "ea98710a72f4b8107ab121e55986c25d849e4a7165384ab91d907de4bbce940f"
+    },
+    "fire.ogg": {
+      "title": "Fireplace",
+      "author": "AntumDeluge",
+      "page": "https://opengameart.org/content/fire-crackling",
+      "url": "https://opengameart.org/sites/default/files/fire-1_0.ogg",
+      "sha256": "f922929805bc6afdf0a35727fa3998033db544c1b6f62ed3aeab94341ed6ddeb"
+    },
+    "sheep.ogg": {
+      "title": "Sheep",
+      "author": "mikewest via AntumDeluge",
+      "page": "https://opengameart.org/content/sheep-baa",
+      "url": "https://opengameart.org/sites/default/files/sheep_baa_0.ogg",
+      "sha256": "88618dd49eaadaeea8950a613e75588cccecb39b699e289004dd56d1f3aef9de",
+      "original": "https://freesound.org/s/414342/"
+    },
+    "water.mp3": {
+      "title": "Running water",
+      "author": "TyberiusGames",
+      "page": "https://opengameart.org/content/waterflow-sound",
+      "url": "https://opengameart.org/sites/default/files/waterflow.mp3",
+      "sha256": "5a053719d5b06a8e5005dbe81b66e020f10312635a823d66883702568c971e92"
+    },
+    "tambourine.wav": {
+      "title": "Headless tambourine",
+      "author": "Michielderoo",
+      "page": "https://commons.wikimedia.org/wiki/File:Headless_tambourine.wav",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/03/Headless_tambourine.wav",
+      "sha256": "807eb244c37bb8f3881f4c6b0a1c803629ce5f7ae153d8d5fefe7a6bff30c4c0"
+    }
+  },
+  "clips": {
+    "stylus": {
+      "source": "workshop.7z",
+      "member": "workshop/workshop - wood on wood 2.wav",
+      "start": 0.133,
+      "seconds": 0.29
+    },
+    "stylus-2": {
+      "source": "workshop.7z",
+      "member": "workshop/workshop - wood on wood 2.wav",
+      "start": 0.66,
+      "seconds": 0.28
+    },
+    "shut": {
+      "source": "workshop.7z",
+      "member": "workshop/workshop - wood clap.wav",
+      "start": 0.254,
+      "seconds": 0.34
+    },
+    "shut-2": {
+      "source": "workshop.7z",
+      "member": "workshop/workshop - wood clap 2.wav",
+      "start": 0.24,
+      "seconds": 0.35
+    },
+    "mallet": {
+      "source": "workshop.7z",
+      "member": "workshop/workshop - wood hammering.wav",
+      "start": 0.201,
+      "seconds": 0.37
+    },
+    "mallet-2": {
+      "source": "workshop.7z",
+      "member": "workshop/workshop - wood hammering.wav",
+      "start": 0.614,
+      "seconds": 0.38
+    },
+    "ratchet": {
+      "source": "workshop.7z",
+      "member": "workshop/workshop - dull hammering.wav",
+      "start": 0.218,
+      "seconds": 0.29
+    },
+    "ratchet-2": {
+      "source": "workshop.7z",
+      "member": "workshop/workshop - lower hammering.wav",
+      "start": 0.116,
+      "seconds": 0.3
+    },
+    "carpenter": {
+      "source": "workshop.7z",
+      "member": "workshop/workshop - wood hammering.wav",
+      "start": 2.3,
+      "seconds": 2.44
+    },
+    "press-beam": {
+      "source": "workshop.7z",
+      "member": "workshop/workshop - wood on wood thuds.wav",
+      "start": 0.32,
+      "seconds": 2.68
+    },
+    "cartwheel": {
+      "source": "workshop.7z",
+      "member": "workshop/workshop - wood on concrete.wav",
+      "start": 0.21,
+      "seconds": 2.87
+    },
+    "clay-cutting": {
+      "source": "workshop.7z",
+      "member": "workshop/workshop - scrape2.wav",
+      "start": 0.17,
+      "seconds": 2.24
+    },
+    "millstone": {
+      "source": "workshop.7z",
+      "member": "workshop/workshop - quiet scrape.wav",
+      "start": 0.25,
+      "seconds": 4.42
+    },
+    "sanctuary": {
+      "source": "workshop.7z",
+      "member": "workshop/workshop - ping2.wav",
+      "start": 0.256,
+      "seconds": 1.56
+    },
+    "dirge": {
+      "source": "workshop.7z",
+      "member": "workshop/workshop - lower hammering.wav",
+      "start": 0.04,
+      "seconds": 1.16
+    },
+    "cornu": {
+      "source": "workshop.7z",
+      "member": "workshop/workshop - dull pings 4.wav",
+      "start": 0.1,
+      "seconds": 1.37
+    },
+    "latch": {
+      "source": "home.zip",
+      "member": "Keys, Locks, Door/Key_Lock_Door_04.wav",
+      "start": 0.007,
+      "seconds": 0.48
+    },
+    "latch-2": {
+      "source": "home.zip",
+      "member": "Keys, Locks, Door/Key_Lock_Door_03.wav",
+      "start": 0.035,
+      "seconds": 0.68
+    },
+    "coins": {
+      "source": "home.zip",
+      "member": "Money/Money_04.wav",
+      "start": 0.015,
+      "seconds": 0.47
+    },
+    "coins-2": {
+      "source": "home.zip",
+      "member": "Money/Money_05.wav",
+      "start": 0.008,
+      "seconds": 0.34
+    },
+    "tablet": {
+      "source": "home.zip",
+      "member": "Paper & Stationery/Stationery_01.wav",
+      "start": 0.007,
+      "seconds": 0.81
+    },
+    "census-herald": {
+      "source": "home.zip",
+      "member": "Paper & Stationery/Stationery_02.wav",
+      "start": 0.044,
+      "seconds": 1.21
+    },
+    "pottery": {
+      "source": "home.zip",
+      "member": "Kitchen/Kitchen_04.wav",
+      "start": 0.018,
+      "seconds": 1.08
+    },
+    "loom": {
+      "source": "home.zip",
+      "member": "Cloth/Cloth_02.wav",
+      "start": 0.095,
+      "seconds": 1.36
+    },
+    "care-house": {
+      "source": "home.zip",
+      "member": "Cloth/Cloth_03.wav",
+      "start": 0.1,
+      "seconds": 1.62
+    },
+    "salting-fish": {
+      "source": "home.zip",
+      "member": "Kitchen/Kitchen_07.wav",
+      "start": 0.15,
+      "seconds": 1.53
+    },
+    "street-watch": {
+      "source": "steps.7z",
+      "member": "Fantozzi-footsteps/flac/Fantozzi-StoneL1.flac",
+      "start": 0,
+      "seconds": 0.36
+    },
+    "footfall": {
+      "source": "steps.7z",
+      "member": "Fantozzi-footsteps/flac/Fantozzi-SandL1.flac",
+      "start": 0,
+      "seconds": 0.36
+    },
+    "songbirds": {
+      "source": "birds.ogg",
+      "start": 0.72,
+      "seconds": 7.36
+    },
+    "field-calls": {
+      "source": "birds.ogg",
+      "start": 8.02,
+      "seconds": 6.48
+    },
+    "summer-insects": {
+      "source": "insects.ogg",
+      "start": 2.32,
+      "seconds": 9.8
+    },
+    "hearth": {
+      "source": "fire.ogg",
+      "start": 0.02,
+      "seconds": 3.46
+    },
+    "fountain": {
+      "source": "water.mp3",
+      "start": 0.02,
+      "seconds": 3.25
+    },
+    "soaking-vats": {
+      "source": "water.mp3",
+      "start": 3.3,
+      "seconds": 2.27
+    },
+    "flock": {
+      "source": "sheep.ogg",
+      "start": 0,
+      "seconds": 0.865
+    },
+    "feast-drum": {
+      "source": "tambourine.wav",
+      "start": 0.385,
+      "seconds": 4.91
+    }
+  }
+}

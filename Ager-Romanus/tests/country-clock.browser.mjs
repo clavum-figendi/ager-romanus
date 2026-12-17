@@ -17,6 +17,10 @@ try {
   const rural=()=>page.evaluate(()=>__AGER__.countryside?.());
   const before=await rural();assert.ok(before?.visible,'countryside clock unavailable');
   assert.equal(before.georeferenced,true,'Ostia uses its atlas coastline');
+  await page.waitForFunction(()=>__AGER__.audio().street.includes('songbirds'),null,{timeout:8000});
+  const local=await page.evaluate(()=>__AGER__.audio().street);
+  assert.ok(local.every(k=>['songbirds','flock','hearth','footfall'].includes(k)),local.join(','));
+  console.log('Projected rural sound sources:',local);
   await page.locator('#pause').click();
   await page.waitForFunction(()=>{const t=__AGER__.countryside();return t.presentationDay%1>.02&&t.presentationDay%1<.93&&!t.paused;});
   await page.locator('#pause').click();await page.waitForFunction(()=>__AGER__.countryside().paused);

@@ -33,6 +33,11 @@ try{
  };
  await enter('tarraco-218');
  assert.match(await page.locator('#office-chip').innerText(),/Review/);
+ await page.locator('#purse').click();await page.locator('.rl-heir').waitFor();await shot('appointed-house');
+ const displayed=await page.locator('#modal').innerText();
+ assert.match(displayed,/Appointment at Tarraco/);
+ assert.doesNotMatch(displayed,/candidates?|will stand|votes from its followers|name him to stand|stands for office|poll|named to stand/i);
+ await page.keyboard.press('Escape');
  await page.locator('#office-chip').click();await page.locator('.command-review').waitFor();await shot('command-review');
  await page.keyboard.press('Escape');await page.evaluate(()=>__AGER__.open('region'));
  await page.locator('[data-formation="reserve"]').click();assert.equal((await snap()).civic.watch.formation,'reserve');

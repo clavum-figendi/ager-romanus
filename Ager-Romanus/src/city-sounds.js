@@ -30,12 +30,12 @@ const imported=Object.fromEntries(Object.entries(AUDIO_PACK).filter(([,v])=>v.bu
 const crowd=()=>CITY_MEDIA['assembly-recorded'];
 export const BEDS=Object.freeze(new Set(['waves','river','farmyard','trade','birds','leaves','port','songbirds','field-calls','summer-insects']));
 export const CLIPS=Object.freeze({
-...field,...imported,...Object.fromEntries(civic.map(key=>[key,()=>CITY_MEDIA[key]])),
+ ...field,...imported,...Object.fromEntries(civic.map(key=>[key,()=>CITY_MEDIA[key]])),
  'vote-crier':crowd,market:crowd,courtyard:crowd,alarm:()=>CITY_MEDIA['alarm-recorded']
 });
 /** What is heard when something happens: [clip, level, seconds before it may sound again]. */
 export const CUES=Object.freeze({
-order:['stylus',.5,.12],build:['mallet',.7,.2],coins:['coins',.5,.4],open:['latch',.4,.15],close:['shut',.32,.15],time:['ratchet',.4,.15],refuse:['shut',.6,.3],
+ order:['stylus',.5,.12],build:['mallet',.7,.2],coins:['coins',.5,.4],open:['latch',.4,.15],close:['shut',.32,.15],time:['ratchet',.4,.15],refuse:['shut',.6,.3],
  news:['tablet',.6,1.5],omen:['sanctuary',.5,8],finished:['carpenter',.55,5],feast:['feast-drum',.6,10],vote:['vote-crier',.55,10],census:['census-herald',.5,10],alarm:['alarm-recorded',.6,10],levy:['cornu',.5,12],death:['dirge',.6,10],harvest:['cartwheel',.5,10],ruin:['collapse',.55,10],sail:['ship',.5,10],gate:['gate',.5,10]
 });
 /** The cue for a chronicle entry, or null: what kind of news it is decides what is heard. First match wins. */

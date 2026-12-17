@@ -25,3 +25,22 @@ test('generated work is credited to the project as AI generated or AI-assisted',
  assert.match(html,/AI generated for this game/);assert.match(html,/Written with AI assistance/);
  for(const a of assets.filter(a=>/AI/.test(a.author)))assert.match(a.author,/^Ager Romanus contributors(, AI-assisted|; AI generated)$/,a.id);
 });
+test('every field recording has an author and a public source in the in-game credits',()=>{
+ const plan=JSON.parse(read('assets/field-sounds/intake.json'));
+ assert.equal(Object.keys(plan.sources).length,9);
+ assert.equal(Object.keys(plan.clips).length,36);
+ for(const source of Object.values(plan.sources)){
+  const item=CREDITS.flatMap(([,items])=>items).find(i=>i.url===source.page);
+  assert.ok(item?.who.includes(source.author),source.author);
+  assert.equal(item.licence[1],plan.licenseUrl);
+ }
+ assert.ok(JSON.parse(read('ASSET-MANIFEST.json')).assets.some(a=>a.id==='audio.field-recordings'&&a.license===plan.license));
+});
+test('the field bank has a separate credit section and archived effects are not described as being played',()=>{
+ const entries=CREDITS.find(([name])=>name==='Field recordings and Foley')[1];
+ assert.equal(entries.length,9);assert.ok(entries.every(i=>i.licence[0]==='CC0'));
+ const {assets}=JSON.parse(read('ASSET-MANIFEST.json'));
+ for(const id of ['audio.city-foley','audio.latin-census-herald','audio.feast-drum']){
+  assert.match(assets.find(a=>a.id===id).modifications,/source archive only/i);
+ }
+});

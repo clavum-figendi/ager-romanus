@@ -3,6 +3,7 @@
 // transcoded (Ogg Vorbis q1, WebP q90) from the pinned originals. CC BY-SA 3.0 derivatives:
 // the manifest embedded in the build records each source sha256 and the transcoding applied.
 import {TOWN_RECORDINGS} from '../src/town-recordings.js';
+import {MUSIC} from '../src/city-sounds.js';
 import {pack} from './compact-blocks.mjs';
 import {readFile,writeFile,mkdir,rm} from 'node:fs/promises';
 import {spawnSync,execFile} from 'node:child_process';
@@ -10,7 +11,7 @@ import {promisify} from 'node:util';
 import {createHash} from 'node:crypto';
 import {tmpdir} from 'node:os';
 import {resolve,join} from 'node:path';
-export const MEDIA_SOURCES=/[\\/](?:audio-pack-data|building-previews|previews|pack|town-recordings|city-media|plates)\.js$/;
+export const MEDIA_SOURCES=/[\\/](?:audio-pack-data|building-previews|previews|pack|town-recordings|field-recordings|city-media|plates)\.js$/;
 export const LEAN_PROFILE=Object.freeze({
  'audio/ogg':{mime:'audio/ogg',ext:'ogg',args:['-c:a','libvorbis','-q:a','1'],settings:'ffmpeg libvorbis -q:a 1'},
  'image/png':{mime:'image/webp',ext:'webp',args:['-c:v','libwebp','-quality','90','-compression_level','6'],settings:'ffmpeg libwebp -quality 90'}
@@ -58,8 +59,8 @@ export function leanMedia({root,full=false,cacheDir=resolve(root,'.cache/lean-me
   if(out){await mkdir(cacheDir,{recursive:true});await writeFile(cached,out);}
   return out;
  }
- async function encode(mime,base64){
-  const bytes=Buffer.from(base64,'base64'),source=sha(bytes),profile=canTranscode&&LEAN_PROFILE[mime];
+ async function encode(mime,base64,alreadyEncoded){
+  const bytes=Buffer.from(base64,'base64'),source=sha(bytes),profile=!alreadyEncoded&&canTranscode&&LEAN_PROFILE[mime];
   const out=profile&&await transcode(bytes,profile,source),lean=out&&out.length<bytes.length;
   return {id:source.slice(0,16),source,sourceBytes:bytes.length,...(lean?{mime:profile.mime,base64:out.toString('base64'),bytes:out.length,settings:profile.settings}:{mime,base64,bytes:bytes.length,settings:'original'})};
  }
@@ -70,11 +71,12 @@ export function leanMedia({root,full=false,cacheDir=resolve(root,'.cache/lean-me
    let text=await readFile(path,'utf8');
    // The source catalogue still supplies the paintings and licensed tracks.
    // Remove superseded audio before encoding or adding it to the manifest.
-   if(path.endsWith('city-media.js')){
+   const town=path.endsWith('town-recordings.js');
+   if(town||path.endsWith('city-media.js')){
     const parts=[];
     let end=0;
     for(const f of findDataUrls(text)){
-     if(!Object.hasOwn(TOWN_RECORDINGS,f.key))continue;
+     if(town ? MUSIC.includes(f.key) : !Object.hasOwn(TOWN_RECORDINGS,f.key))continue;
      parts.push(text.slice(end,f.start),JSON.stringify(f.key)+':null');
      end=f.end;
     }
@@ -82,7 +84,7 @@ export function leanMedia({root,full=false,cacheDir=resolve(root,'.cache/lean-me
    }
    const found=findDataUrls(text);
    if(!found.length)return {contents:text,loader:'js'};
-   const encoded=await Promise.all(found.map(f=>encode(f.mime,f.base64)));
+   const encoded=await Promise.all(found.map(f=>encode(f.mime,f.base64,path.endsWith('field-recordings.js'))));
    const origin=path.slice(root.length+1).replaceAll('\\','/'),parts=['import {media as __agerMedia} from "ager:media";'];let last=0;
    found.forEach((f,i)=>{
     const m=encoded[i];if(!media.has(m.id))media.set(m.id,{...m,uses:[]});media.get(m.id).uses.push(`${origin}#${f.key}`);

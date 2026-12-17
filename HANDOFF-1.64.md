@@ -1,74 +1,55 @@
-# Ager Romanus 1.64.0 — work-in-progress handoff
+# Ager Romanus — handoff for 1.64 development
 
-This is a working list for the next session. It picks up from the 1.63.0 release and the small update I pushed to the local `main` branch while the release verification was being finalized.
+## Start from 1.63.0 · Town and country
 
-## What is finished here
+The project root is `Ager-Romanus/` inside [clavum-figendi/ager-romanus](https://github.com/clavum-figendi/ager-romanus). **1.64 is the next milestone, not the package version.** Do not use `dddfc6d` as your baseline: it still declared 1.62.1 and imported a module that had not been committed. The previous 864-test pass was from a local working directory, not that GitHub commit.
 
-- Closed out the 1.63.0 verification I was asked to complete.
-  - 206/206 focused Node test runners passed.
-  - 10/10 selected offline browser checks passed, including the corrected construction placement test.
-  - 12/12 legacy save, replay and continuation comparisons passed.
-  - 5/5 multiplayer configurations passed.
-  - 36/36 recorded sound excerpts verified against their CC0 sources.
-  - Clean offline rebuild was byte-identical.
-- Verified downloads are available:
-  - `Ager-Romanus-1.63.0-verified/Ager-Romanus-1.63.0.html`
-  - `Ager-Romanus-1.63.0-verified/Ager-Romanus-1.63.0.zip`
-  - `Ager-Romanus-1.63.0-verified/Ager-Romanus-1.63.0-field-sampler.mp3`
-  - `Ager-Romanus-1.63.0-verified/Ager-Romanus-1.63.0-verification.json`
-  - `Ager-Romanus-1.63.0-verified/SHA256SUMS.txt`
-- These were open in the preview pane during the session.
+From a **fresh** clone (or a clean checkout updated with `git pull --ff-only origin main`), run:
 
-## What was committed and pushed
+```sh
+cd Ager-Romanus
+node -p 'require("./package.json").version'   # 1.63.0 at this baseline
+git ls-files --error-unmatch src/field-recordings.js assets/field-sounds/intake.json tools/build-field-sounds.py src/works-impact.js
+npm ci --no-audit --no-fund
+npm run validate
+npm run build
+node --test tests/field-sounds.test.js tests/audio-pack.test.js tests/soundscape-immersion.test.js tests/works-impact.test.js tests/house-succession.test.js
+cmp 'dist/Ager Romanus.html' 'Ager Romanus.html'
+cmp 'dist/Ager Romanus.html' ../index.html
+cmp 'dist/Ager Romanus.html' ../Ager-Romanus-1.63.0.html
+cmp 'dist/Ager Romanus.html' ../Ager-Romanus-server/client/index.html
+cmp dist/Ager-Romanus-server.mjs Ager-Romanus-server.mjs
+cmp dist/Ager-Romanus-server.mjs ../Ager-Romanus-server/server.mjs
+```
 
-- A handoff document (this file).
-- Fixes to `main` itself: `src/ambient-crow.js` had been written as a single line of literal `\n` escapes (so the
-  module was all comment) and broke `npm run build`; `styles.css` had a stray `|` and two rules jammed onto one line
-  from an earlier patch. Both are repaired.
+Use Node ≥22 (release build: v26.8.2), the lockfile and the lean media toolchain. `npm ci --offline` works with a populated npm cache. Media encoder versions can affect output bytes. Reference SHA-256 digests:
 
-### Withdrawn: the crow cue and the realm-hub landscape band
+- Client: `6d0c2d50dd69b2bf4707cd1ac6349e0125f4662b4eb6ca73f6961cdafc1c728b`
+- Server: `4a4453ae2ad320875a1afcb75ef0d98faf2705fc1eeabb241286a925bcdb9c1e`
+- Original all-in-one ZIP (not GitHub’s automatically generated source ZIP): `183a33b6c6faa9d1b8c5fee8e6bc87a209e0975500a3e27f3730dcb7f0df87f7`
 
-Both were my additions, and both are gone. `npm run build` now reproduces the verified 1.63.0 client byte for byte
-(`6d0c2d50dd69b2bf4707cd1ac6349e0125f4662b4eb6ca73f6961cdafc1c728b`), so the tree is back to 1.63.0 behaviour.
+### Where things live
 
-The crow failed on an invariant I should have read first. `tests/soundscape-immersion.test.js` requires **every cue in
-`CUES` to resolve to a shipped Ogg**: `/^data:audio\/ogg;base64,T2dnUw/`. A synthesised WAV data URL cannot be a cue,
-and the synth caw did not sound like a bird anyway. Registering it properly means one of:
+- **Audio:** `src/field-recordings.js` embeds 36 Ogg excerpts. `assets/field-sounds/intake.json` records nine CC0 sources, hashes, licences and cuts. The operator copy of the intake is under `../Ager-Romanus-server/assets/field-sounds/`. The large original downloads are not build inputs. Regeneration is optional; see `python3 tools/build-field-sounds.py --help` and its dependency notes. Keep the 0 A.D. assets and their separate licence notices intact.
+- **Construction:** `src/works-impact.js` provides coverage, overlap and access estimates. `src/main.js` handles tap-to-preview and confirmation; retain direct mouse placement. `tests/works-impact.browser.mjs` exercises the offline build.
+- **Household:** `src/house.js` and `src/realm-ui.js` show succession in the household register. Succession is not appointment to public office at Tarraco. See `tests/house-succession.test.js` and `tests/house-calendar.browser.mjs`.
+- **Packaging:** `tools/package.py` includes the intake in the source and operator distributions. Run `npm test` for the full Node suite. Run browser checks separately with Playwright Chromium installed. Before publishing, verify a clean export of the actual commit, not a working folder with untracked inputs.
 
-- a CC0 recording dropped into `assets/field-sounds/` and picked up by `tools/build-field-sounds.py` (which already
-  carries the intake hash and licence provenance) — the right answer for wildlife;
-- or a rendered clip added to `tools/render-town.py`, which synthesises the original bank and encodes it to Ogg Vorbis
-  with ffmpeg. Note its excitations share one seeded RNG, so adding a clip there may shift every existing render — check
-  the diff before accepting it.
-
-The landscape band over the realm tabs went through three versions: a generated SVG horizon from `place-look.js`
-ranges read as flat grey domes; cropping the game's own painted scenes into a 108px strip worked where the art is
-landscape (tarraco, cosa, ostia) and cut figures off at the neck where it is a crowd (alba-fucens, agyrium). Pulled,
-with `src/town-landscape.js` and its CSS. **A real per-place band needs curated art, not a crop of whatever scene a
-place happens to have.**
-
-Current repo state:
-- Branch: `main`, level with `origin/main`.
-- Do **not** publish the pooled uncommitted 1.63.0 verification artifacts from `~/Ager-Romanus-1.63.0-verified`
-  through the source package. Those downloads are already in the release folder and stay there as release deliverables.
-
-Note on builds:
-- `npm run build` succeeds from the current tree and writes `dist/Ager Romanus.html` at the verified 1.63.0 hash. The
-  `Ager Romanus.html` committed in the repo is the older 1.62.1 build; it is not regenerated by these commits.
+The synthetic crow and experimental landscape strip were withdrawn. Use a licensed recording in the field bank if adding a bird call. A landscape strip needs art composed for that aspect ratio, not a crop through figures.
 
 ## What remains on the list
 
-This continues from the design review roadmap. The deeper items are still outstanding.
+These are follow-ups, not a claim that the underlying features are absent. Check the existing UI and tests before extending them.
 
 ### Clarity and visible decisions
 - Add resource forecasts that predict exhaustion, harvest, migration and political outlook without forcing extra panels open.
-- Give construction placement previews their expected benefits, not just cost and duration.
+- Extend the service coverage preview to other work types where the simulation supports a reliable estimate.
 - Improve the first-year tutorial so the player can see which houses are still disconnected and why an objective is not yet done.
 - Introduce clearer notification priorities: critical, decision required, opportunity, and routine information.
 
 ### Politics and the magistrate
 - Put the political situation somewhere visible on the main screen: current office, election countdown, leading rival, and the three issues that matter most.
-- Make portraits, family ties, marriages, alliances and succession easier to read at a glance.
+- Build on the succession links: show marriages and alliances more clearly in the household register.
 - Make out-of-office consequences more meaningful, so losing an election changes the game in ways players feel.
 
 ### Campaign identity
@@ -101,18 +82,4 @@ This continues from the design review roadmap. The deeper items are still outsta
 ### Packaging, quality and release discipline
 - Keep every release traceable from source, with independent rebuilds and whatever regressions are worth automating.
 - Treat audio provenance and licensing as part of the release artifact, not an afterthought.
-- Do not ship test-only fixes, temporary caches, or pooled verification artifacts as if they were release deliverables.
-
-## Notes about the current branch
-
-- Push before adding more bundled artifacts against it.
-- After the push, decide whether the 1.64.0 work should stay on `main` or move to its own integration branch.
-- If the next round includes more audio, terrain or UI work, rebuild early and run the focused suite first instead of waiting for a late failure.
-
-## Where to resume first
-
-If I were continuing tomorrow, I would start with:
-1. Rebuild from the current source tree.
-2. Run the focused Node test runners hardest hit by this session’s changes.
-3. Run the corrected browser placement test and the affected audio/ambience regression, if any.
-4. Then pick the highest-impact unfinished item from the list above and finish that with its own verification before touching another large area.
+- Include the regression fixtures with the source. Keep caches, local checks and verification logs outside the release.

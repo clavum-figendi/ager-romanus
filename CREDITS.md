@@ -1,4 +1,4 @@
-# Ager Romanus 1.62.1 · Credits and licences
+# Ager Romanus 1.63.0 · Credits and licences
 
 ## The game
 
@@ -12,15 +12,25 @@
 ## Music and sound
 
 - **“The Governor”, “Roman Ingenuity”, “Harvest Festival”, “Juno Protect You”, “Helen Leaves Sparta”, “Celtica”, “The Hellespont” and “Peaks of Atlas”; harbour, market, farmyard, shore, river, birdsong, wind and thunder; a forge, a gate, a ship and a falling building.** [Wildfire Games, from 0 A.D.](https://www.wildfiregames.com/) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). © 2009 Wildfire Games. The soundtrack’s main composer is Omri Lahav (play0ad.com/media/music). Re-encoded at a lower bitrate for the single-file game; the source archive keeps the original recordings.
-- **“Alba Longa Burns”, “Mountain Idyll”, rain, outdoor crowd and town alarm.** [Wildfire Games and contributors, from 0 A.D.](https://www.wildfiregames.com/) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Resampled and re-encoded for the game. The crowd is also mixed with a synthesized Latin crier.
+- **“Alba Longa Burns”, “Mountain Idyll”, rain, outdoor crowd and town alarm.** [Wildfire Games and contributors, from 0 A.D.](https://www.wildfiregames.com/) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Resampled and re-encoded for the game.
 - **Epitaph of Seikilos, sung.** [Marcus Harvey (User:Byz)](https://commons.wikimedia.org/wiki/File:%CE%9F_%CE%95%CF%80%CE%B9%CF%84%CE%AC%CF%86%CE%B9%CE%BF%CF%82_%CF%84%CE%BF%CF%85_%CE%A3%CE%B5%E1%BF%96%CE%BA%CE%B9%CE%BB%CE%BF%CF%85_-_Epitaph_of_Seikilos.ogg) · [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/). Re-encoded as Ogg Vorbis.
 - **Epitaph of Seikilos, MIDI.** [Chinasaur](https://commons.wikimedia.org/wiki/File:Seikilos.mid) · Public domain. Rendered with a synthesized plucked instrument.
 - **First Delphic Hymn, MIDI.** [Rnabet, revised by Codell](https://commons.wikimedia.org/wiki/File:1st_delphic_hymn.mid) · Public domain. Rendered with synthesized plucked instruments.
-- **Feast percussion, recorded tambourine.** [Michielderoo](https://commons.wikimedia.org/wiki/File:Headless_tambourine.wav) · [CC0](https://creativecommons.org/publicdomain/zero/1.0/). A filtered excerpt mixed with the game’s original frame-drum rhythm.
 - **Carnyx.** [Kabuto 7](https://commons.wikimedia.org/wiki/File:Carnyx.ogg) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Re-encoded as Ogg Vorbis.
 - **“Salt and Laurel”, “The Potter’s Garden”, “Night Ferries” and “Travertine Steps”.** Ager Romanus contributors · [MIT](https://opensource.org/license/mit). Original compositions for paired strings, pipe and frame drum. Rendered with tools/render-town.py.
-- **Town, district and interface sounds.** Ager Romanus contributors · [MIT](https://opensource.org/license/mit). Original stereo effects made from modelled resonances and filtered noise. The two spoken Latin calls reuse the game’s eSpeak voices.
 - **“Song of Seikilos”.** The melody cut on the Seikilos stele (Tralles, first or second century CE) · [MIT](https://opensource.org/license/mit). The oldest complete melody that survives, in the public domain. Its notes are played on a plucked string and a reed pipe synthesised in code for this game; the note lengths follow the long and short marks on the stone.
+
+## Field recordings and Foley
+
+- **Cloth, locks, doors, coins, paper and tableware.** [OwlishMedia](https://opengameart.org/content/202-more-sound-effects) · [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Excerpt · trimmed, filtered and levelled for the game.
+- **Wood, stone and hand tools.** [Bart](https://opengameart.org/content/68-workshop-sounds) · [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Excerpt · trimmed, filtered and levelled for the game.
+- **Steps on stone and sand.** [Fantozzi via qubodup](https://opengameart.org/content/fantozzis-footsteps-grasssand-stone) · [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Excerpt · trimmed, filtered and levelled for the game.
+- **Bird calls.** [isaiah658](https://opengameart.org/content/ambient-bird-sounds) · [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Excerpt · trimmed, filtered and levelled for the game.
+- **Summer insects.** [syncopika](https://opengameart.org/content/cicada-sounds) · [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Excerpt · trimmed, filtered and levelled for the game.
+- **Fireplace.** [AntumDeluge](https://opengameart.org/content/fire-crackling) · [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Excerpt · trimmed, filtered and levelled for the game.
+- **Sheep.** [mikewest via AntumDeluge](https://opengameart.org/content/sheep-baa) · [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Excerpt · trimmed, filtered and levelled for the game.
+- **Running water.** [TyberiusGames](https://opengameart.org/content/waterflow-sound) · [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Excerpt · trimmed, filtered and levelled for the game.
+- **Headless tambourine.** [Michielderoo](https://commons.wikimedia.org/wiki/File:Headless_tambourine.wav) · [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Excerpt · trimmed, filtered and levelled for the game.
 
 ## Maps and geographic data
 
@@ -41,4 +51,4 @@
 - **three.js, the 3D renderer.** [© 2010–2026 three.js authors](https://threejs.org/) · [MIT](https://opensource.org/license/mit).
 - **fflate, for content packs.** [© Arjun Barrett](https://github.com/101arrowz/fflate) · [MIT](https://opensource.org/license/mit).
 
-Each licence covers its own material only. No author or institution named here endorses the game. The source archive holds the full licence texts (docs/licenses), the record of every asset (ASSET-MANIFEST.json) and the original files with their conversion records.
+Each licence covers its own material only. No author or institution named here endorses the game. The source archive holds the full licence texts (docs/licenses), the record of every asset (ASSET-MANIFEST.json) and the conversion records. Field recordings are included as game-ready excerpts with pinned links to the originals.

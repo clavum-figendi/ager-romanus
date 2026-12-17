@@ -30,7 +30,7 @@ import { buildingPreview } from './building-previews.js';
 import { illustration } from './illustrations.js';
 import { civicSpriteURL, cardArtURL, sceneArtURL } from './city-sprites.js';
 import { CITY_MEDIA } from './city-media.js';
-import { SOUNDS, MUSIC, eventCue, districtClip, countryClip } from './city-sounds.js';
+import { SOUNDS, MUSIC, eventCue, districtClip, countryClip, ruralSounds } from './city-sounds.js';
 import { skyOf } from './scene-model.js';
 import { Soundscape } from './audio.js';
 import { setLatinNames, latinNames } from './latin-names.js';
@@ -48,6 +48,7 @@ import { EditorController } from './world-editor-ui.js';
 import { constructionGroups, parcelStatus, cityDiagnostics, CityMinimap } from './city-ui.js';
 import { canUndoRoad, planRoad } from './construction-planner.js';
 import { RoadInput } from './road-input.js';
+import { worksImpact, isServiceWork, WorksPlacement, WORKS_COLORS } from './works-impact.js';
 import { pickTile as canvasPick } from './renderer.js';
 import { bindLogisticsForms } from './logistics-ui.js';
 import { publicProjectsPanel, publicProjectInspector, bindConstructionForms } from './construction-ui.js';
@@ -72,7 +73,7 @@ import { civilopediaPanel, CivilopediaHints } from './civilopedia-ui.js';
 import { ico, ALIAS } from './icons.js';
 import { mandates, pledgeOrder, pledgeStatus } from './mandates.js';
 import { fregellaeContent, SETTLEMENT_REVISION } from './settlement.js';
-import { GENERATED_SCENARIO, RADIUS } from './settlement-catalog.js';
+import { GENERATED_SCENARIO } from './settlement-catalog.js';
 import { storyPanel } from './settlement-story-ui.js';
 import { worldPanel, shown } from './settlement-world-ui.js';
 import { realmPanel, setRealmTab, realmTab, setRealmPlan, realmPlanCommand, REALM_TABS, FERIA_RITES } from './realm-ui.js';
@@ -188,7 +189,7 @@ try { sound.setMix(settings.audioMix || {}); } catch { delete settings.audioMix;
 const scoreButton=$('#title-score'), effectsButton=$('#title-effects');
 function setMenuEffects(enabled){
   settings.menuEffects=enabled;
-  sound.setMenuEffects(enabled);
+  sound.setMenuEffects(enabled);refreshMixer();
   effectsButton.setAttribute('aria-pressed',String(enabled));
   effectsButton.querySelector('span').textContent=enabled?'On':'Off';
 }
@@ -197,7 +198,19 @@ effectsButton.addEventListener('click',()=>{
   setMenuEffects(!settings.menuEffects);
   persistSettings();
 });
+function mixHint(){
+  if(!sound.enabled||sound.mix.master===0)return 'Turn on sound and raise the volume to listen.';
+  if(sound.view==='title'&&!sound.menuEffects)return 'Menu effects are off. Town sounds are unchanged.';
+  if(!sound.mix.effects||!sound.mix.ambience)return 'Raise Effects for woodwork or Ambience for birdsong.';
+  return 'Menu effects apply only to the title screen.';
+}
+function refreshMixer(){
+  const hint=$('#mix-hint');if(!hint)return;
+  hint.textContent=mixHint();
+  for(const button of document.querySelectorAll('[data-listen]'))button.disabled=!sound.canAudition(button.dataset.listen);
+}
 function titleState(){
+  refreshMixer();
   const active=settings.audio && sound.ready() && sound.score?.playing && sound.mix.music>0 && sound.mix.master>0;
   scoreButton.dataset.tip=active?'Mute sound':'Play title music';
   scoreButton.setAttribute('aria-label',scoreButton.dataset.tip);
@@ -245,6 +258,8 @@ const editor = new EditorController({
 });
 let blueprint = null, blueprintContext = null, campaignGeneration = 0, importGeneration = 0;
 let category = null, roadMode = false, roadPlan = null, roadUndo = null, roadInput = null, commandRevision = 0, lastProject = null;
+const worksPlacement = new WorksPlacement();
+let placementPointer = 'mouse', workRightStart = null;
 let trend = { day: -1, treasury: 0, grain: 0, population: 0, samples: [] }, series = [];
 let pointer = { x: 0, y: 0 };
 
@@ -688,6 +703,7 @@ function updateHUD(redraw = false, effects = []) {
   minimap.draw(renderer.getViewContext?.(), selected);
   refreshUndo();
   extensions.refresh();
+  if (worksPlacement.pending) hoverTile(null);
   const batch = started ? newsSince(world.events, lastEvent) : [];
   const event = headline(batch, occasionOf);
   news.button.hidden = !started || !!remote.view || viewLevel !== 'city' || !!lessonOf(world);
@@ -963,8 +979,8 @@ function updateInspector() {
   const unit = renderer.unitInfo?.();
   if (unit && selected === null) { renderUnit(unit); return; }
   const box = $('#inspector'), t = world.map.tiles[selected];
-  box.hidden = !started || !t;
-  if (!t) return;
+  box.hidden = !started || !t || !!worksPlacement.pending;
+  if (!t || worksPlacement.pending) return;
   if (box.contains(document.activeElement) && document.activeElement.matches('input,select')) return;
   const def = t.building ? BUILDINGS[t.building.type] : null, h = historyFor(t.building?.type || 'property'), status = parcelStatus(world, t.id);
   // Reserved construction crews are not counted in free labor. The project
@@ -1032,50 +1048,97 @@ function selectTile(id) {
     else notify(result.message, true);
     updateInspector(); return;
   }
-  if (!tool) { const b = id === null ? null : world.map.tiles[id]?.building; showReach(b?.progress === 100 ? id : null, BUILDINGS[b?.type]); }
+  if (!tool) { const b = id === null ? null : world.map.tiles[id]?.building; showReach(b ? id : null, b?.type, true); }
   if (tool && id !== null) {
-    const built = tool, result = undoable(nameOf(built), () => issue({ type: 'build', building: built, tile: id }));
-    if (result.ok) lastProject = { tile: id, campaign: campaignGeneration };
-    if (result.ok) notify(`${nameOf(tool)} commissioned${paused ? ' — resume time to build' : ''}`, false, roleIcon(tool));
+    const intent = worksPlacement.select({ key: tool, tile: id, touch: ['touch', 'pen'].includes(placementPointer), service: isServiceWork(world, tool), context: worksContext() });
+    if (intent === 'preview') { hoverTile(id); updateInspector(); return; }
+    commissionWork(id);
   }
   updateInspector();
 }
 
-/** How far a service work reaches, in parcels; 0 when it serves no radius. */
-const reachOf = def => world.settlement && def ? def.reach ?? RADIUS[def.role === 'well' || def.role === 'cistern' ? 'water' : def.role] ?? 0 : 0;
-let reachShown = false;
-/** Outlines the block a service work at `id` reaches and tints the houses inside it: shown while placing one and while one is selected. */
-function showReach(id, def) {
-  const r = id === null || $('#overlay').value !== 'none' ? 0 : reachOf(def);
-  if (!r) { if (reachShown) { renderer.setCustomOverlay?.(null); reachShown = false; } return; }
-  const { tiles, width, height } = world.map, at = tiles[id], cells = [];
-  let homes = 0;
-  for (let y = Math.max(0, at.y - r); y <= Math.min(height - 1, at.y + r); y++) for (let x = Math.max(0, at.x - r); x <= Math.min(width - 1, at.x + r); x++) {
-    const t = tiles[y * width + x];
-    const home = BUILDINGS[t.building?.type]?.role === 'housing', edge = Math.max(Math.abs(x - at.x), Math.abs(y - at.y)) === r;
-    if (home && t.building.progress === 100) homes++;
-    if (home || edge) cells.push({ id: t.id, color: home ? '#2f9c6a' : '#f2d36b' });
+function worksContext() {
+  return `${campaignGeneration}/${remote.generation}`;
+}
+function commissionWork(id) {
+  if (!tool || !started || viewLevel !== 'city') return { ok: false };
+  if (remote.joining || remote.token && !remote.view) { notify('Wait for the shared city to reconnect before commissioning.', true); return { ok: false }; }
+  const built = tool, check = validateCommand(world, { type: 'build', building: built, tile: id });
+  if (!check.ok) { hoverTile(id); notify(check.message, true); return check; }
+  const result = undoable(nameOf(built), () => issue({ type: 'build', building: built, tile: id }));
+  if (result.ok) {
+    lastProject = { tile: id, campaign: campaignGeneration };
+    notify(`${nameOf(built)} commissioned${paused ? ' — resume time to build' : ''}`, false, roleIcon(built));
   }
-  renderer.setCustomOverlay?.(cells); reachShown = true; return homes;
+  return result;
+}
+function confirmWorkPlacement() {
+  const p = worksPlacement.take(worksContext());
+  if (!p || p.key !== tool) return;
+  const result = commissionWork(p.tile);
+  // Consume before dispatch and disarm after a shared-server request as well:
+  // a pending response must never let a second tap issue the same order.
+  if (result.ok || result.pending) clearTool();
+  else { worksPlacement.select({ ...p, touch: true, service: true }); hoverTile(p.tile); updateInspector(); }
+}
+
+let reachShown = false;
+/** Use the shared read-only rules; never replace an active map overlay. */
+function showReach(id, key, existing = false) {
+  const overlay = $('#overlay').value, p = key ? worksImpact(world, key, id, { overlay, existing }) : null;
+  if (overlay === 'none') {
+    if (p?.cells.length) { renderer.setCustomOverlay?.(p.cells); reachShown = true; }
+    else if (reachShown) { renderer.setCustomOverlay?.(null); reachShown = false; }
+  }
+  return p;
+}
+function workDetails(p) {
+  if (!p) return '';
+  const label = p.basis === 'inactive' ? 'Inactive work — no service' : p.basis === 'nominal' ? 'Nominal reach · supplies required' : p.basis === 'fire' ? 'Fire protection reach' : 'Potential comfort reach';
+  const swatch = (kind, text) => `<span><i style="background:${WORKS_COLORS[kind]}" aria-hidden="true"></i>${text}</span>`;
+  const summary = p.radius ? `<small data-works-home-counts>${e(label)} · ${p.radius} parcels</small><span class="works-legend">${swatch('new', `${p.newHomes.length} newly reached homes (green)`)}${swatch('covered', `${p.coveredHomes.length} already covered (blue)`)}${swatch('overlap', `${p.overlaps.length} overlapping works (violet)`)}${swatch('edge', 'Reach boundary (gold)')}</span>` : '';
+  const overlap = p.overlaps.length ? `<small>Overlap with: ${p.overlaps.map(o => { const t = world.map.tiles[o.id]; return `${e(nameOf(o.type))} (${t.x + 1}, ${t.y + 1})`; }).join(' · ')}.</small>` : '';
+  const limits = p.radius ? `<small class="works-limit">After completion: finished homes in fair repair, not households or a health forecast.</small>${!p.cells.length && p.basis !== 'inactive' ? '<small class="works-limit">Active map overlay: reach colors are hidden.</small>' : ''}` : '';
+  return `${summary}${limits}<details class="works-details"><summary>Access, timing & limits</summary>${overlap}${p.notes.map(note => `<small>${e(note)}</small>`).join('')}</details>`;
 }
 function hoverTile(id) {
   if (!started) return;
   if (!tool) { showHoverCard(id); return; }
   if (roadMode) { if (!roadPlan) renderRoadPlacement(); return; }
-  const homes = showReach(id, BUILDINGS[tool]);
-  const def = BUILDINGS[tool], check = id !== null ? validateCommand(world, { type: 'build', building: tool, tile: id }) : null;
+  if (worksPlacement.pending && (worksPlacement.pending.context !== worksContext() || worksPlacement.pending.key !== tool)) worksPlacement.cancel();
+  if (worksPlacement.pending) id = worksPlacement.pending.tile;
+  const p = showReach(id, tool), def = BUILDINGS[tool], check = p?.check, pending = !!worksPlacement.pending;
+  if (!p) return;
+  const { timber, stone, ...materials } = p.cost.materials;
+  const chips = costChips({ cost: p.cost.coins, timber, stone, materials }, { own: p.cost.purse === 'family' });
+  const hint = check ? check.ok ? pending ? 'Site selected — confirm below, or tap another parcel.' : 'Click to build' : check.message : isServiceWork(world, tool) && !blueprint ? 'Choose public land · tap to preview; mouse click builds' : 'Choose public land · tap or click to build';
   const box = $('#placement');
-  box.innerHTML = `<span class="pl-ico">${portrait(tool, 72)}</span><span class="pl-main"><strong>${e(nameOf(tool))}</strong>${costChips(def)}<small class="${check ? (check.ok ? 'ok' : 'bad') : ''}">${check ? (check.ok ? 'Click to build' + (homes === undefined ? '' : ' · ' + homes + (homes === 1 ? ' home' : ' homes') + ' in reach') : e(check.message)) : 'Choose public land'}</small>${def.role === 'road' && remote.view ? '<small>Shared city: one tile at a time.</small>' : ''}</span><button class="pl-x" data-action="cancel-tool" data-tip="Cancel · Esc">${ico('close', 22)}</button>`;
+  const detailsOpen = !!box.querySelector?.('.works-details[open]');
+  box.classList.toggle('works-preview', true);
+  // Authored names, validation messages and notes are escaped; color tokens and
+  // numeric counts come only from the read-only model, never raw content HTML.
+  const markup = `<span class="pl-ico">${portrait(tool, 72)}</span><span class="pl-main"><strong>${e(nameOf(tool))}${pending ? ` · parcel ${world.map.tiles[id].x + 1}, ${world.map.tiles[id].y + 1}` : ''}</strong>${chips}<small>${n(p.cost.coins)} coins from ${p.cost.purse === 'family' ? 'the family purse' : 'the treasury'} · upkeep +${p.monthlyUpkeep}/month · nominal ${def.days}d</small>${p.roadAccess === null ? '' : `<small>${p.roadAccess ? 'Street to forum: connected' : 'No street to forum · see access limits'}</small>`}<small class="${check ? check.ok ? 'ok' : 'bad' : ''}">${e(hint)}</small>${id === null ? '' : workDetails(p)}${def.role === 'road' && remote.view ? '<small>Shared city: one tile at a time.</small>' : ''}</span><span class="works-actions">${pending ? `<button class="pl-go works-confirm" data-action="confirm-work" ${check?.ok ? '' : 'disabled'}>Confirm</button>` : ''}<button class="pl-x works-cancel" data-action="cancel-tool" aria-label="Cancel placement">${ico('close', 22)}<span>Cancel</span></button></span>`;
+  // A HUD refresh between pointer-down and pointer-up must not detach Confirm.
+  if (box.workMarkup === markup) return;
+  const scroll = box.querySelector?.('.pl-main')?.scrollTop || 0;
+  box.workMarkup = markup;
+  box.innerHTML = markup;
+  if (detailsOpen) box.querySelector('.works-details')?.setAttribute('open', '');
+  if (scroll && pending) box.querySelector('.pl-main').scrollTop = scroll;
 }
 
 function chooseTool(key) {
   if (!BUILDINGS[key]?.placeable) return;
   if (viewLevel !== 'city') setViewLevel('city');
-  cancelRoadPlan();
+  // Keep the selected lens, but fold its palette away from the work controls.
+  if (!$('#lens-list').hidden) action('lenses');
+  cancelRoadPlan(); worksPlacement.cancel(); $('#placement').classList.remove('works-preview');
+  $('#placement').workMarkup = null;
   roadMode = ['road', 'bridge'].includes(BUILDINGS[key].role) && !remote.view && !remote.joining && !remote.token;
   blueprint = null; blueprintContext = null;
   if (panel) closePanel();
   tool = key;
+  if (tipTouch && isServiceWork(world, key)) { selected = null; renderer.setSelected(null); }
   category = null;
   renderBuildTray();
   renderer.setTool(key);
@@ -1087,6 +1150,7 @@ function chooseTool(key) {
   if (!started) notify('Take office first.', true);
 }
 function clearTool() {
+  worksPlacement.cancel(); $('#placement').classList.remove('works-preview');
   cancelRoadPlan(); roadMode = false; tool = null; blueprint = null; blueprintContext = null;
   showReach(null);
   renderer.setTool(null);
@@ -1133,6 +1197,7 @@ function syncLenses() {
   }
   $$('#lens-list [data-overlay]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.overlay === current)));
   $('#lens-toggle').classList.toggle('on', current !== 'none');
+  if (worksPlacement.pending) hoverTile(null);
 }
 
 function issue(cmd) {
@@ -1294,7 +1359,7 @@ function setHeader(name, title, kicker = '') {
 }
 const toggle = (id, label, icon, checked, tipText = '') => `<label class="opt" ${tipText ? `data-tip="${e(tipText)}"` : ''}>${ico(icon, 30)}<span>${label}</span><input type="checkbox" id="${id}" ${checked ? 'checked' : ''}><i class="switch"></i></label>`;
 
-/** Soundtrack menu: pick any of the six pieces; the shuffle continues from there. */
+/** Soundtrack menu: pick a piece; the shuffle continues from there. */
 function soundtrackChoice() {
   const key = sound.score?.key;
   return `<label class="opt soundtrack-choice">${ico('music', 30)}<span>Soundtrack</span><select id="score-choice" translate="no" aria-label="Play a soundtrack piece" ${sound.enabled ? '' : 'disabled'}>${MUSIC.map(k => `<option value="${k}" ${k === key ? 'selected' : ''}>${e(SOUNDS[k].title)}</option>`).join('')}</select></label>`;
@@ -1303,13 +1368,22 @@ function simpleSettings() {
   const q = ['ultra', 'low', 'canvas'].includes(settings.graphicsQuality) ? settings.graphicsQuality : 'auto';
   const mix = Object.entries({ master: ['sound', 'Volume'], music: ['music', 'Music'], effects: ['festival', 'Effects'], ambience: ['rain', 'Ambience'] })
     .map(([k, [i, l]]) => `<label class="opt slider" data-tip="${l}">${ico(i, 30)}<span>${l}</span><input type="range" min="0" max="1" step="0.01" value="${sound.mix[k]}" data-audio-mix="${k}" aria-label="${l}"><output>${Math.round(sound.mix[k] * 100)}</output></label>`).join('');
-  return `<div class="opts">
-   <label class="opt">${ico('hourglass',30)}<span>Slowest speed</span><select id="day-seconds">${paces.map(v=>`<option value="${v}" ${v===1/dayRate(1,settings.daySeconds)?'selected':''}>${v} s per day</option>`).join('')}</select></label>
-   ${toggle('feast-cards','Festival cards','festival',settings.feastCards!==false,'Show each rite once per visit. Full calendar under Almanac.')}
+  const listen = (bus,label) => `<button type="button" class="sample-key" data-action="audition" data-listen="${bus}" ${sound.canAudition(bus)?'':'disabled'}>${ico('play',18)}${label}</button>`;
+  return `<section class="mix-section" aria-labelledby="mix-name">
+   <h3 id="mix-name">Sound &amp; music</h3>
+   <div class="opts">
    ${toggle('audio-setting', 'Sound', 'sound', settings.audio)}
    ${toggle('menu-effects-setting','Menu effects','festival',settings.menuEffects,'Title menu sounds only · Music and town sounds stay the same')}
    ${mix}
    ${soundtrackChoice()}
+   </div>
+   <div class="mix-listen"><span>Listen</span>${listen('effects','Woodwork')}${listen('ambience','Birdsong')}</div>
+   <p class="mix-hint" id="mix-hint" aria-live="polite">${mixHint()}</p>
+  </section>
+  <h3>Play &amp; display</h3>
+  <div class="opts play-opts">
+   <label class="opt">${ico('hourglass',30)}<span>Slowest speed</span><select id="day-seconds">${paces.map(v=>`<option value="${v}" ${v===1/dayRate(1,settings.daySeconds)?'selected':''}>${v} s per day</option>`).join('')}</select></label>
+   ${toggle('feast-cards','Festival cards','festival',settings.feastCards!==false,'Show each rite once per visit. Full calendar under Almanac.')}
    <label class="opt">${ico('camera', 30)}<span>Detail</span><select id="graphics-setting" aria-label="Landscape detail"><option value="auto" ${q === 'auto' ? 'selected' : ''}>Adaptive</option><option value="ultra" ${q === 'ultra' ? 'selected' : ''}>Full (any GPU)</option><option value="low" ${q === 'low' ? 'selected' : ''}>Light</option><option value="canvas" ${q === 'canvas' ? 'selected' : ''}>Illustrated 2D</option></select></label>
    ${toggle('motion-setting', 'Calm motion', 'eye', settings.reducedMotion, 'Still water and fewer moving figures')}
    ${toggle('guide-setting', 'First-year guide', 'laurel', settings.guide !== false)}
@@ -1388,7 +1462,13 @@ function renderPanelBody() {
   if (panel === 'advanced') { setHeader('advanced', 'Tabularium', 'The record office'); body.innerHTML = advancedSettings(); const c = body.querySelector('#commentary-setting'); if (c) c.checked = settings.commentary === true; return; }
   if (panel === 'menu') { setHeader('menu', 'Ager Romanus', dateLabel(world.day)); body.innerHTML = gameMenu(); return; }
   if (panel === 'goals') { const lesson = lessonOf(world); setHeader('goals', lesson ? `Lesson ${LESSONS.indexOf(lesson) + 1} · ${lesson.title}` : 'Goals', lesson ? lesson.teaches : campaignGoals(world) ? 'Your years in public life' : 'Your standing'); body.innerHTML = goalsPanel(world, { seen: uiSeen }, progress) + (lesson ? '' : `<p><button class="text-button" data-panel="timeline">The story of the town, and how your house and the town stand ↗</button></p><h3 class="goals-honours">Honours and deeds</h3>${panelHero(world, 'honours')}${storyPanel(world)}`); paintIcons(body); return; }
-  if (panel === 'realm') { const [, icon, title, kicker] = REALM_TABS.find(([id]) => id === realmTab()); setHeader(icon, title, kicker); body.innerHTML = realmPanel(world) + (realmTab() === 'house' ? rivalsHTML(world, colleagueOf(world)) : ''); paintIcons(body); return; }
+  if (panel === 'realm') {
+    const [tab, icon, title, kicker] = REALM_TABS.find(([id]) => id === realmTab());
+    const privateHouse = tab === 'house' && appointed(world);
+    setHeader(icon, title, privateHouse ? 'Kin, marriages and household succession' : kicker);
+    body.innerHTML = realmPanel(world) + (tab === 'house' && !privateHouse ? rivalsHTML(world, colleagueOf(world)) : '');
+    paintIcons(body); return;
+  }
   if (panel === 'tenants') { setHeader('estate', 'Land & tenants', 'Who works which holding, and on what terms'); body.innerHTML = tenantsPanel(world); paintIcons(body); return; }
   if (panel === 'almanac') { setHeader(panel, SHORT_TITLES[panel], 'Calendar of works and feasts'); body.innerHTML = panelHero(world, panel); return; }
   if (panel === 'year') { setHeader('year', 'Census', 'Kalendae Martiae'); body.innerHTML = yearShown ? yearReport(world, yearShown) + `<div class="yr-go"><button class="cta" data-action="close">${ico('play', 22)}Continue</button><label class="opt mini"><span>Show each year</span><input type="checkbox" id="year-setting" ${settings.yearCards !== false ? 'checked' : ''}><i class="switch"></i></label></div>` : ''; return; }
@@ -1489,6 +1569,7 @@ function togglePalette(open = $('#palette').hidden) {
 }
 function runPalette(i) { const e = paletteHits[i]; if (!e) return; togglePalette(false); if (panel) closePanel(); e.run(); }
 function openPanel(name) {
+  if(panel==='settings')sound.stopAudition();
   if (name === 'honours') name = 'goals'; // honours and deeds live with the goals
   if (name.startsWith('realm:')) { setRealmTab(name.slice(6)); name = 'realm'; }
   hideTip(); // a label left by the key or button that opened the panel would sit over it
@@ -1504,6 +1585,7 @@ function openPanel(name) {
   updateHUD();
 }
 function closePanel() {
+  sound.stopAudition();
   if (panel) sound.cue('close');
   panel = null; historyKey = null;
   $('#modal-backdrop').hidden = true;
@@ -1689,11 +1771,18 @@ async function action(name, el = null) {
       if (remote.view) { await remote.request('/clock', { paused: !remote.view.region.paused, speed: remote.view.region.speed }); await refreshRemote(); }
       else if (started) { paused = !paused; sound.cue('time'); updateHUD(); }
       break;
+    case 'audition': {
+      if(panel!=='settings'||!el?.dataset.listen)break;
+      const ok=await sound.audition(el.dataset.listen);
+      if(!ok&&panel==='settings'&&el.isConnected&&!sound.ready())$('#mix-hint').textContent='Sound is paused. Turn sound on to listen.';
+      break;
+    }
     case 'close': closePanel(); break;
     case 'cancel-tool': clearTool(); break;
     case 'deselect': selected = null; showReach(null); renderer.setSelected(null); if (renderer.unit) renderer.selectUnit(null); else updateInspector(); break;
     case 'unit-place': { const tile = Number(el.dataset.tile); renderer.selectUnit(null); selectTile(tile); break; }
-    case 'build-selected': if (tool && selected !== null) issue({ type: 'build', building: tool, tile: selected }); break;
+    case 'confirm-work': confirmWorkPlacement(); break;
+    case 'build-selected': if (worksPlacement.pending) confirmWorkPlacement(); else if (tool && selected !== null) commissionWork(selected); break;
     case 'purchase': if (selected !== null) issue({ type: 'purchase', tile: selected }); break;
     case 'zoom-in': activeMap().zoomBy(1.2); break;
     case 'zoom-out': activeMap().zoomBy(1 / 1.2); break;
@@ -2021,8 +2110,25 @@ $('#import-file').addEventListener('change', async ev => {
   }
 });
 
-renderer.canvas.addEventListener('pointerdown', ev => { if (ev.button === 2 && tool) { ev.preventDefault(); ev.stopImmediatePropagation(); clearTool(); } }, true);
-renderer.canvas.addEventListener('contextmenu', ev => { ev.preventDefault(); if (tool) clearTool(); });
+function workPointerDown(ev) {
+  placementPointer = ev.pointerType || 'mouse';
+  if (ev.button === 2 && tool) workRightStart = { id: ev.pointerId, x: ev.clientX, y: ev.clientY };
+}
+function workPointerMove(ev) {
+  const start = workRightStart;
+  if (start?.id === ev.pointerId && Math.hypot(ev.clientX - start.x, ev.clientY - start.y) > 5) start.dragged = true;
+}
+function workPointerUp(ev) {
+  const start = workRightStart;
+  if (!start || start.id !== ev.pointerId) return;
+  workRightStart = null;
+  if (tool && !start.dragged && Math.hypot(ev.clientX - start.x, ev.clientY - start.y) <= 5) clearTool();
+}
+renderer.canvas.addEventListener('pointerdown', workPointerDown, true);
+renderer.canvas.addEventListener('pointermove', workPointerMove, true);
+renderer.canvas.addEventListener('pointerup', workPointerUp);
+renderer.canvas.addEventListener('pointercancel', () => { workRightStart = null; });
+renderer.canvas.addEventListener('contextmenu', ev => { ev.preventDefault(); });
 $('#modal-backdrop').addEventListener('click', ev => { if (ev.target === $('#modal-backdrop')) closePanel(); });
 
 document.addEventListener('keydown', ev => {
@@ -2083,8 +2189,8 @@ document.addEventListener('keydown', ev => {
     x = Math.max(0,Math.min(width-1,x+(ev.key==='ArrowLeft'?-1:ev.key==='ArrowRight'?1:0)));
     y = Math.max(0,Math.min(height-1,y+(ev.key==='ArrowUp'?-1:ev.key==='ArrowDown'?1:0)));
     keyboardTile = y*width+x;
-    if (ev.key === 'Enter') { selectTile(keyboardTile); if (!tool) $('#inspector button')?.focus(); }
-    else { renderer.setSelected(keyboardTile); renderer.focusTile?.(keyboardTile); notify(`Tile ${x+1}, ${y+1}. Enter to ${tool?'place '+tool:'inspect'}.`,false,'target'); }
+    if (ev.key === 'Enter') { placementPointer = 'keyboard'; selectTile(keyboardTile); if (!tool) $('#inspector button')?.focus(); }
+    else { renderer.setSelected(keyboardTile); renderer.focusTile?.(keyboardTile); if (tool) hoverTile(keyboardTile); notify(`Tile ${x+1}, ${y+1}. Enter to ${tool?'place '+tool:'inspect'}.`,false,'target'); }
     return;
   }
   if (ev.target === activeMap().canvas && ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(ev.key)) {
@@ -2171,7 +2277,7 @@ function loop(time) {
     const context = renderer.getViewContext?.();
     minimap.draw(context, selected);
     updateLandmarks();
-    sound.setAmbience({ paused: paused || !!panel || !!remote.view?.region.paused, weather: skyOf(world), district: viewLevel === 'city' ? districtSounds(context) : [] });
+    sound.setAmbience({ paused: paused || !!panel || !!remote.view?.region.paused, weather: skyOf(world), district: viewLevel === 'city' ? districtSounds(context) : viewLevel === 'hinterland' ? ruralSounds(rural) : [] });
     lastDistrict = time;
   }
   if (started && time - lastSave > 3e4) { saveLocal(true); lastSave = time; }

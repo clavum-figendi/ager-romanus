@@ -6925,6 +6925,16 @@ function createHouse(w) {
   join(w, h, "son", "m", 6);
   return h;
 }
+function successionPool(w, h) {
+  const priority = (m) => {
+    const adult = m.sex === "m" && ageOf2(w, m) >= MAJORITY;
+    if (adult && m.tie === "son") return 0;
+    if (adult && m.tie === "brother") return 1;
+    if (m.tie === "wife") return 2;
+    return 3;
+  };
+  return h.members.filter((m) => m.id !== h.head).sort((a, b) => priority(a) - priority(b) || a.born - b.born || a.id - b.id);
+}
 var mayStand = (w, m) => m.sex === "m" && !m.service && (ageOf2(w, m) >= OFFICE_AGE || m.served && ageOf2(w, m) >= SERVED_AGE);
 var standing = (h, m) => 2 * Math.min(4, m.terms) + (m.served ? 3 : 0) + (m.id === h.head ? 4 : 0);
 function houseRunner(w) {
@@ -7048,9 +7058,8 @@ function executeHouse(w, c3, ctx) {
 }
 var mortality = (age, serving) => (age < 5 ? 60 : age < 50 ? 12 : age < 60 ? 40 : age < 70 ? 80 : 180) + (serving ? 40 : 0);
 function succeed(w, h, ctx) {
-  const adult = (t) => h.members.filter((m) => m.sex === "m" && m.tie === t && ageOf2(w, m) >= MAJORITY).sort((a, b) => a.born - b.born || a.id - b.id)[0];
   const widow = h.members.find((m) => m.tie === "wife"), extinct = !h.members.length;
-  const heir = adult("son") ?? adult("brother") ?? widow ?? h.members.slice().sort((a, b) => a.born - b.born || a.id - b.id)[0] ?? join(w, h, "head", "m", OFFICE_AGE, true);
+  const heir = successionPool(w, h)[0] ?? join(w, h, "head", "m", OFFICE_AGE, true);
   h.head = heir.id;
   if (heir.sex === "m") {
     heir.tie = "head";

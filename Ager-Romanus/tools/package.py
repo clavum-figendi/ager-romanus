@@ -25,7 +25,7 @@ def source_files():
     files.extend(p for p in (ROOT / 'rust').rglob('*')
                  if p.is_file() and 'target' not in p.relative_to(ROOT / 'rust').parts
                  and (p.suffix in {'.rs', '.toml', '.json', '.md'} or p.name == 'Cargo.lock'))
-    for directory in ['assets/0ad', 'assets/audio-0ad', 'assets/geography', 'assets/city', 'assets/plates']:
+    for directory in ['assets/0ad', 'assets/audio-0ad', 'assets/field-sounds', 'assets/geography', 'assets/city', 'assets/plates']:
         files.extend(p for p in (ROOT / directory).rglob('*')
                      if p.is_file() and not p.is_symlink() and p.suffix in ASSET_ALLOWED)
     return sorted(set(files))
@@ -105,7 +105,7 @@ def operator_sources(game, server):
     }
     for path in source_files():
         relative = path.relative_to(ROOT).as_posix()
-        if relative.startswith(('assets/0ad/', 'assets/audio-0ad/', 'assets/geography/')):
+        if relative.startswith(('assets/0ad/', 'assets/audio-0ad/', 'assets/field-sounds/', 'assets/geography/')):
             files[relative] = path
     return files
 

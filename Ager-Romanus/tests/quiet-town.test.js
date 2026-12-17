@@ -22,3 +22,8 @@ test('closely spaced interface actions share a breathing interval; alerts still 
  const s=new Soundscape();s.ctx={currentTime:1};s.ready=()=>true;s.sample=()=>true;
  assert.equal(s.cue('open'),true);assert.equal(s.cue('close'),false);assert.equal(s.cue('alarm'),true);
 });
+test('loading a recording does not add electronic plucks; failed score still has a fallback',()=>{
+ const s=new Soundscape();s.ctx={currentTime:1};s.ready=()=>true;s.score={Audio:class {},playing:false,status:'loading'};
+ const struck=[];s.pluck=hz=>struck.push(hz);s.tick();assert.deepEqual(struck,[]);
+ s.score.status='failed';s.ctx.currentTime=2;s.tick();assert.ok(struck.length);
+});

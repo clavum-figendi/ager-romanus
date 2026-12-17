@@ -1,10 +1,18 @@
-# Ager Romanus · 1.62.1
+# Ager Romanus · 1.63.0
 
 **Govern a town of the Roman Republic. Feed it, build it, keep your office.**
 
 Ager Romanus is a historical city-builder that runs in a browser. In most campaigns you are one of a town's two elected magistrates. With The civic year enabled, you serve by appointment at Tarraco instead. You commission the public works (streets, wells, granaries, temples, walls) and the households decide the rest for themselves: where to build, what to sow, whom to vote for. Harvests fail, Rome calls for soldiers and grain, rivals court the voters, and your term comes up for review.
 
-### New in 1.62 · The civic year
+### New in 1.63 · Town and country
+
+* Open **People → Your house** or select the family purse. Follow the head of the household to the next in line, then select anyone in the order to see their duties and ties. This shows who would take over today, not a prediction of future deaths. The prefecture at Tarraco is not hereditary.
+* Choose a public service such as a well. Hover over land to compare newly served homes and overlap, check road access, and see who pays. On a touchscreen, tap a parcel, then **Confirm**. Tap another site to compare without spending, or **Cancel**. Mouse clicks still build directly. Supply-dependent coverage is an estimate, and existing map overlays take priority.
+
+* Open **Settings → Sound & music** and try **Woodwork** and **Birdsong**. These play through Effects and Ambience respectively. They honour Sound, Volume and the title-only **Menu effects** switch. In town, that switch never mutes a warning.
+* The new field bank uses 36 recorded excerpts from nine CC0 downloads, not simulated knocks and voices. On the countryside map, listen for field calls in spring and autumn, insects in summer, wind in winter, and sheep near their grazing plots. Moving the camera changes what you hear. A storm takes precedence. The recordings evoke a place; they are not archaeological reconstructions.
+
+### 1.62 · The civic year
 
 * On the title screen, choose **A new foundation** and draw lots on a ridge, a river bend, a headland or a plain. The original survey remains available. These are fictional sites, not archaeological plans.
 * In named Living campaigns, open **Goals** on day 20 and again on day 80. Each local dispute has two decisions. The first changes the second; ignoring either for 30 days costs goodwill. Read the final account at the campaign deadline. Cases and outcomes are authored historical fiction.
@@ -89,6 +97,7 @@ python3 tools/package.py      # source, server and web archives in dist/
 
 The program, its text and its original art are under the [MIT licence](LICENSE). Illustrations made for the game are AI generated. Some material keeps its own licence:
 
+- **Field recordings**: [CC0](https://creativecommons.org/publicdomain/zero/1.0/). [Source links, SHA-256 and cuts](assets/field-sounds/intake.json). The offline build includes the prepared clips. Optional regeneration: see [build-field-sounds.py](tools/build-field-sounds.py).
 - **0 A.D. art, music and sound** by Wildfire Games and contributors: [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
 - **Map data:** Itiner-e roads (CC BY 4.0), Pleiades places (CC BY 3.0), OpenStreetMap river geometry (ODbL 1.0), Copernicus, USGS and NOAA relief, Natural Earth coastlines.
 - **Ancient texts** in public-domain translations; **three.js** and **fflate** under MIT.

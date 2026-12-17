@@ -1,5 +1,13 @@
 # Ager Romanus · Changelog
 
+## 1.63.0 · Town and country
+
+* Show the head, next in line and ranked kin as links to the household register. Use the actual succession rule and distinguish a household transfer from appointed office in Tarraco.
+* Preview potential service coverage for finished homes, overlap, street access, payer, materials, labour and monthly upkeep. Preserve other overlays. Tap to compare sites for public services, then confirm once; mouse and road planning keep their own controls.
+
+* Replace the old synthesized effects with recorded sound. Thirty-six CC0 excerpts include alternating hand actions, tools, domestic work, water, fire, birds and summer insects. Existing licensed rain, crowd and other recordings remain. The soundtrack stays separate.
+* Hear nearby fields and farmsteads from the countryside camera. Pause, mute or leave a map to release its voices, including pending decodes. Preview woodwork and birdsong from the mixer without changing saved levels.
+
 ## 1.62.1 · Title audio
 
 * Add a saved **Menu effects** switch beside the music note and in Settings. It silences the title screen's interface sounds without changing music, town effects or ambience.
