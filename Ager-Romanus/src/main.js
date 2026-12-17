@@ -48,14 +48,14 @@ import { EditorController } from './world-editor-ui.js';
 import { constructionGroups, parcelStatus, cityDiagnostics, CityMinimap } from './city-ui.js';
 import { canUndoRoad, planRoad } from './construction-planner.js';
 import { RoadInput } from './road-input.js';
-import { worksImpact, isServiceWork, WorksPlacement, WORKS_COLORS } from './works-impact.js';
+import { worksImpact, isServiceWork, roadBenefit, isolatedHomes, WorksPlacement, WORKS_COLORS } from './works-impact.js';
 import { pickTile as canvasPick } from './renderer.js';
 import { bindLogisticsForms } from './logistics-ui.js';
 import { publicProjectsPanel, publicProjectInspector, bindConstructionForms } from './construction-ui.js';
 import { HinterlandView } from './hinterland-view.js';
-import { parcelFacts } from './parcel-info.js';
+import { parcelFacts, placementBenefit } from './parcel-info.js';
 import { StreetNews } from './street-news.js';
-import { newsSince, headline, forecast } from './town-feedback.js';
+import { newsSince, headline, forecast, seasonalOutlook, feedReports, priority, priorityLabels } from './town-feedback.js';
 import { flowSnapshot, flowReport } from './flows.js';
 import { sampleSeries, sparkline, trendStrip, needsNow, needsHTML, chapterHTML, timelineHTML, moveSnapshot, moved, standingHTML, standingAnswers, rivalsHTML, inscriptionsHTML } from './town-glance.js';
 import { colleagueOf, comitial, feriaOn } from './house.js';
@@ -461,7 +461,7 @@ function showRoadPlan(start, end) {
 function renderRoadPlacement() {
   const p = roadPlan, box = $('#placement');
   box.hidden = false;
-  box.innerHTML = `<span class="pl-ico">${ico('road', 40)}</span><span class="pl-main"><strong>${p ? `${p.ids.length} tiles` : BUILDINGS[tool]?.role === 'bridge' ? 'Drag from bank to bank' : 'Drag a road'}</strong>${p ? `<span class="chips">${Object.entries(p.cost).map(([k, v]) => `<span class="chip">${ico(k === 'coins' ? 'coin' : ALIAS[k] || k, 16)}${n(v)}</span>`).join('')}</span>` : '<small>Click start and end, or drag</small>'}${p?.message ? `<small class="${p.ok ? '' : 'bad'}">${e(p.message)}</small>` : ''}</span>
+  box.innerHTML = `<span class="pl-ico">${ico('road', 40)}</span><span class="pl-main"><strong>${p ? `${p.ids.length} tiles` : BUILDINGS[tool]?.role === 'bridge' ? 'Drag from bank to bank' : 'Drag a road'}</strong>${p ? `<span class="chips">${Object.entries(p.cost).map(([k, v]) => `<span class="chip">${ico(k === 'coins' ? 'coin' : ALIAS[k] || k, 16)}${n(v)}</span>`).join('')}</span>` : '<small>Click start and end, or drag</small>'}${p?.ok ? `<small class="pl-benefit">${e(roadBenefit(world, p.ids))}</small>` : ''}${p?.message ? `<small class="${p.ok ? '' : 'bad'}">${e(p.message)}</small>` : ''}</span>
    <button class="pl-go" data-action="commission-road" ${p?.ok ? '' : 'disabled'} data-tip="Build route">${ico('check', 26)}</button><button class="pl-alt" data-action="single-road" data-tip="Single tiles">${ico('tools', 22)}</button><button class="pl-x" data-action="cancel-tool" data-tip="Cancel · Esc">${ico('close', 22)}</button>`;
 }
 function cancelRoadPlan() {
@@ -486,7 +486,7 @@ roadInput = new RoadInput(renderer.canvas, {
 });
 
 // ── Notifications ───────────────────────────────────────────────────────────
-const SEVERITY_ICON = { urgent: 'warning', significant: 'info', info: 'info' };
+const PRIORITY_ICON = { critical: 'warning', decision: 'council', opportunity: 'laurel', routine: 'info' };
 const CHRONICLE_ICON = { war: 'military', peace: 'laurel', religion: 'temple', politics: 'council' };
 function eventIcon(ev) {
   if (ev.title.startsWith('Honour: ')) return 'laurel';
@@ -576,12 +576,14 @@ function renderFeed() {
   const box = $('#feed');
   box.hidden = !started || viewLevel !== 'city';
   if (box.hidden) return;
-  const recent = world.events.filter(ev => world.day - ev.day <= 45 && ev.severity !== 'info')
-    .sort((a,b) => Number(b.severity === 'urgent') - Number(a.severity === 'urgent')).slice(0, 4);
-  const sig = recent.map(ev => ev.id).join(',') + ':' + world.decisions.map(d => d.id).join(',');
+  const recent = feedReports(world);
+  const sig = [campaignGeneration, ...recent.map(ev => `${ev.id}:${priority(world, ev)}`)].join(',');
   if (box.dataset.sig === sig) return;
   box.dataset.sig = sig;
-  box.innerHTML = recent.map(ev => `<button class="feed-item ${ev.severity}" data-panel="${world.decisions.some(d => d.title === ev.title) ? 'council' : 'chronicle'}" data-tip="${e(ev.title)}" aria-label="${e(ev.title)}">${ico(eventIcon(ev), 30)}<i class="sev">${ico(SEVERITY_ICON[ev.severity], 14)}</i></button>`).join('');
+  box.innerHTML = recent.map(ev => {
+    const kind = priority(world, ev), label = e(`${priorityLabels[kind]} · ${ev.title}`);
+    return `<button class="feed-item ${e(ev.severity)}" data-priority="${kind}" data-panel="${kind === 'decision' ? 'council' : 'chronicle'}" data-tip="${label}" aria-label="${label}">${ico(eventIcon(ev), 30)}<i class="sev">${ico(PRIORITY_ICON[kind], 14)}</i></button>`;
+  }).join('');
 }
 
 // ── HUD ─────────────────────────────────────────────────────────────────────
@@ -632,10 +634,14 @@ function updateHUD(redraw = false, effects = []) {
   // Out of office: the reason every works button is refused must be one glance away.
   const seat = seatOf(world), out = started && outOfOffice(world), office = $('#office-chip'), toVote = seat ? Math.max(0, seat.nextElection - world.day) : 0;
   office.hidden = !started || !seat || !!lessonOf(world);
-  office.dataset.tip = appointed(world)?`Command review in ${toVote} days · ${votePrognosis(world)}`:seat ? seat.name + ' · ' + toVote + ' days to the next vote · ' + votePrognosis(world) + '. Open offices and votes.' : '';
+  const prognosis = seat && world.options.information !== 'strict' ? votePrognosis(world) : '';
+  office.dataset.tip = seat ? `${seat.name} · ${appointed(world) ? 'Command review' : 'Vote'} in ${toVote} days${prognosis ? ' · ' + prognosis : ''}` : '';
   office.classList.toggle('held', !out);
   if (!office.hidden) {
     office.querySelector('span').textContent = out ? `Out · ${toVote} d` : `${appointed(world)?'Review':'Vote'} · ${toVote} d`;
+    const forecast = document.createElement('small');
+    forecast.className = 'vote-outlook'; forecast.textContent = prognosis;
+    if (prognosis) office.querySelector('span').append(forecast);
     office.setAttribute('aria-label', office.dataset.tip);
   }
   if (out !== wasOut && started && officeCampaign === campaignGeneration) { if(appointed(world))notify(out?'The commander has recalled you.':'Your commission has been restored.',out,'laurel'); else if (out) notify(`You lost the vote for ${seat.name}. Works, spending and taxes pass to the new holder until you win it back.`, true, 'laurel'); else if (wasOut) notify(`You hold ${seat.name} again.`, false, 'laurel'); }
@@ -705,7 +711,7 @@ function updateHUD(redraw = false, effects = []) {
   extensions.refresh();
   if (worksPlacement.pending) hoverTile(null);
   const batch = started ? newsSince(world.events, lastEvent) : [];
-  const event = headline(batch, occasionOf);
+  const event = headline(batch, occasionOf, world);
   news.button.hidden = !started || !!remote.view || viewLevel !== 'city' || !!lessonOf(world);
   if (started && !remote.view) {
     news.observe(world, BUILDINGS, batch, effects);
@@ -714,7 +720,7 @@ function updateHUD(redraw = false, effects = []) {
   if (event) {
     lastEvent = batch[0].id;
     // Petitions open the council so the player can act directly from their card.
-    const occasion = occasionOf(event), honour = event.title.startsWith('Honour: '), petition = world.decisions.some(d => d.title === event.title);
+    const occasion = occasionOf(event), honour = event.title.startsWith('Honour: '), petition = priority(world, event) === 'decision';
     const announced = !panel && ((occasion && !honour) || ['urgent', 'significant'].includes(event.severity));
     if (occasion && !panel && !honour) showScene(event, occasion[0], occasion[1], petition ? 'council' : 'chronicle');
     else if (['urgent', 'significant'].includes(event.severity) && !panel) notify(honour ? event.title.slice(8) : event.title, false, eventIcon(event), honour ? 'honour' : '');
@@ -742,7 +748,16 @@ const FLOW_PANEL = { treasury: ['economy', 'Open accounts'], grain: ['economy', 
 const signed = n => `${n > 0 ? '+' : n < 0 ? '−' : '±'}${Math.abs(n).toLocaleString('en')}`;
 /** Keeps one snapshot per day for 30 days and redraws an open flow popover. */
 function updateFlows() {
-  if (!started || remote.view || !flowHistory.length) return;
+  if (!started || !flowHistory.length) return;
+  if (remote.view) {
+    for (const stat of $$('.ledger [data-flow]')) {
+      stat.querySelector('.outlook')?.remove(); stat.querySelector('.runway')?.remove();
+      stat.classList.remove('depleting');
+      if (stat.dataset.baseTip) stat.dataset.tip = stat.dataset.baseTip;
+    }
+    return;
+  }
+  const seasonal = lessonOf(world) ? {} : seasonalOutlook(world);
   if (world.day < flowHistory.at(-1).day) flowHistory = [];
   if (world.day !== flowHistory.at(-1)?.day) { flowHistory.push(flowSnapshot(world)); while (flowHistory.length > 1 && flowHistory[0].day < world.day - 30) flowHistory.shift(); }
   for (const key of ['treasury','grain','timber','stone','population']) {
@@ -751,6 +766,12 @@ function updateFlows() {
     stat.classList.toggle('depleting', warn);
     if (!stat.dataset.baseTip) stat.dataset.baseTip = stat.dataset.tip;
     stat.dataset.tip = stat.dataset.baseTip + (projection ? ' · Recent pace ' + signed(projection.monthly) + ' per 30 days' + (projection.days !== null ? ' · At this pace, depleted in ' + projection.days + ' days' : '') : '');
+    let outlook = stat.querySelector('.outlook');
+    if (seasonal[key]) {
+      if (!outlook) { outlook = document.createElement('small'); outlook.className = 'outlook'; stat.append(outlook); }
+      outlook.textContent = seasonal[key];
+      stat.dataset.tip += ' · ' + (key === 'grain' ? `${seasonal.grain} · Regional estimate ${world.harvestForecast}%, not a guaranteed delivery` : seasonal.migration);
+    } else outlook?.remove();
     let cue = stat.querySelector('.runway');
     if (warn) {
       if (!cue) { cue = document.createElement('small'); cue.className = 'runway'; stat.append(cue); }
@@ -845,10 +866,13 @@ function updateGuide() {
   if (guide.hidden) return;
   const steps = guideSteps(world), index = steps.findIndex(s => !s.done);
   if (index < 0) { showAdvice(guide); return; }
-  const current = steps[index], key = `${index}`;
+  const current = steps[index], missing = current.tool === 'road' ? isolatedHomes(world) : [];
+  const home = world.map.tiles[missing[0]];
+  const locate = home ? `<button class="lane-link" data-tile="${home.id}">${ico('target', 17)}${missing.length} off the forum road · Show ${home.x + 1}, ${home.y + 1}</button>` : '';
+  const key = `${index}:${current.tile ?? ''}:${current.text}:${missing.length}:${home?.id}`;
   if (guide.dataset.step === key) return;
   guide.dataset.step = key;
-  guide.innerHTML = `<span class="guide-ico guide-picture">${guidePicture(current.tool, current.panel)}</span><span class="guide-text"><strong>${e(current.title)}</strong><small>${e(current.text)}</small></span><button class="guide-go" ${current.tool ? `data-tool="${current.tool}"` : `data-panel="${current.panel}"`} data-tip="Do it">${ico('forward', 22)}</button><span class="guide-track" aria-label="Step ${index + 1} of ${steps.length}">${steps.map(s => `<i class="${s.done ? 'done' : ''}"></i>`).join('')}</span><button class="x" data-action="hide-guide" aria-label="Hide guide" data-ico-btn="close"></button>`;
+  guide.innerHTML = `<span class="guide-ico guide-picture">${guidePicture(current.tool, current.panel)}</span><span class="guide-text"><strong>${e(current.title)}</strong><small>${e(current.text)}</small>${locate}</span><button class="guide-go" ${current.tile != null ? `data-tile="${current.tile}"` : current.tool ? `data-tool="${current.tool}"` : `data-panel="${current.panel}"`} aria-label="${current.tile != null ? 'Locate construction' : e(current.title)}" data-tip="${current.tile != null ? 'Locate construction' : 'Do it'}">${ico('forward', 22)}</button><span class="guide-track" aria-label="Step ${index + 1} of ${steps.length}">${steps.map(s => `<i class="${s.done ? 'done' : ''}"></i>`).join('')}</span><button class="x" data-action="hide-guide" aria-label="Hide guide" data-ico-btn="close"></button>`;
   paintIcons(guide);
 }
 
@@ -1113,11 +1137,14 @@ function hoverTile(id) {
   const chips = costChips({ cost: p.cost.coins, timber, stone, materials }, { own: p.cost.purse === 'family' });
   const hint = check ? check.ok ? pending ? 'Site selected — confirm below, or tap another parcel.' : 'Click to build' : check.message : isServiceWork(world, tool) && !blueprint ? 'Choose public land · tap to preview; mouse click builds' : 'Choose public land · tap or click to build';
   const box = $('#placement');
+  const route = def.role === 'road' || def.role === 'bridge';
+  const benefit = check && !check.ok ? '' : route && check ? roadBenefit(world, [id])
+    : p.radius ? '' : placementBenefit(world, tool, id);
   const detailsOpen = !!box.querySelector?.('.works-details[open]');
   box.classList.toggle('works-preview', true);
   // Authored names, validation messages and notes are escaped; color tokens and
   // numeric counts come only from the read-only model, never raw content HTML.
-  const markup = `<span class="pl-ico">${portrait(tool, 72)}</span><span class="pl-main"><strong>${e(nameOf(tool))}${pending ? ` · parcel ${world.map.tiles[id].x + 1}, ${world.map.tiles[id].y + 1}` : ''}</strong>${chips}<small>${n(p.cost.coins)} coins from ${p.cost.purse === 'family' ? 'the family purse' : 'the treasury'} · upkeep +${p.monthlyUpkeep}/month · nominal ${def.days}d</small>${p.roadAccess === null ? '' : `<small>${p.roadAccess ? 'Street to forum: connected' : 'No street to forum · see access limits'}</small>`}<small class="${check ? check.ok ? 'ok' : 'bad' : ''}">${e(hint)}</small>${id === null ? '' : workDetails(p)}${def.role === 'road' && remote.view ? '<small>Shared city: one tile at a time.</small>' : ''}</span><span class="works-actions">${pending ? `<button class="pl-go works-confirm" data-action="confirm-work" ${check?.ok ? '' : 'disabled'}>Confirm</button>` : ''}<button class="pl-x works-cancel" data-action="cancel-tool" aria-label="Cancel placement">${ico('close', 22)}<span>Cancel</span></button></span>`;
+  const markup = `<span class="pl-ico">${portrait(tool, 72)}</span><span class="pl-main"><strong>${e(nameOf(tool))}${pending ? ` · parcel ${world.map.tiles[id].x + 1}, ${world.map.tiles[id].y + 1}` : ''}</strong>${chips}${benefit ? `<small class="pl-benefit">${e(benefit)}</small>` : ''}<small>${n(p.cost.coins)} coins from ${p.cost.purse === 'family' ? 'the family purse' : 'the treasury'} · upkeep +${p.monthlyUpkeep}/month · nominal ${def.days}d</small>${route || p.roadAccess === null ? '' : `<small>${p.roadAccess ? 'Street to forum: connected' : 'No street to forum · see access limits'}</small>`}<small class="${check ? check.ok ? 'ok' : 'bad' : ''}">${e(hint)}</small>${id === null ? '' : workDetails(p)}${def.role === 'road' && remote.view ? '<small>Shared city: one tile at a time.</small>' : ''}</span><span class="works-actions">${pending ? `<button class="pl-go works-confirm" data-action="confirm-work" ${check?.ok ? '' : 'disabled'}>Confirm</button>` : ''}<button class="pl-x works-cancel" data-action="cancel-tool" aria-label="Cancel placement">${ico('close', 22)}<span>Cancel</span></button></span>`;
   // A HUD refresh between pointer-down and pointer-up must not detach Confirm.
   if (box.workMarkup === markup) return;
   const scroll = box.querySelector?.('.pl-main')?.scrollTop || 0;

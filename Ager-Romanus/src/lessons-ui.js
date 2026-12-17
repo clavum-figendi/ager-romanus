@@ -25,6 +25,19 @@ export function ladderHTML(progress) {
    <ol>${LESSONS.map((l, i) => `<li><button class="lesson-step ${progress.lessons[l.id] ? 'done' : ''} ${l === next ? 'next' : ''}" data-action="lesson" data-lesson="${l.id}" aria-label="Lesson ${i + 1}: ${e(l.title)}${progress.lessons[l.id] ? ', completed' : ''}" data-tip="${e(l.teaches)}"><b>${progress.lessons[l.id] ? ico('check', 18) : i + 1}</b><span>${e(l.title)}</span></button></li>`).join('')}</ol></details>`;
 }
 
+// Only the six teaching parcels count here; other houses may also lack a street.
+function laneLinks(w, compact) {
+  const missing = missingLane(w);
+  if (!missing.length) return '';
+  const links = (compact ? missing.slice(0, 1) : missing).map(id => {
+    const t = w.map.tiles[id];
+    const near = w.map.tiles.filter(o => Math.abs(o.x - t.x) + Math.abs(o.y - t.y) <= 1);
+    const reason = near.some(o => o.road) ? 'isolated street' : near.some(o => o.building?.type === 'road') ? 'street unfinished' : 'no street alongside';
+    return `<button class="lane-link" data-tile="${id}">${ico('target', 17)}House ${t.x + 1}, ${t.y + 1} · ${reason}</button>`;
+  });
+  return `<div class="lane-links">${compact ? '' : '<p>Follow a house to the map. A finished street must run from the forum to the house or a tile beside it. Diagonals do not connect.</p>'}${links.join('')}</div>`;
+}
+
 const checklist = goals => `<ul class="goal-list">${goals.map(g => `<li class="${g.state}">${ico(g.state === 'done' || g.state === 'met' || g.state === 'holding' ? 'check' : g.state === 'missed' ? 'cross' : 'target', 18)}<span>${e(g.text)}${g.hint && g.state === 'open' ? `<small>${e(g.hint)}</small>` : ''}</span></li>`).join('')}</ul>`;
 
 const closing = id => ['fed','reserve','coin'].includes(id);
@@ -72,7 +85,7 @@ export function goalsCard(w, ui, progress) {
   const set = goalsFor(w, ui, progress), s = standing(w);
   if (set?.kind === 'lesson') {
     const n = set.goals.filter(g => g.state === 'done').length, current = set.goals.find(g => g.state === 'open');
-    return `<button class="goals-head" data-panel="goals"><span>Lesson ${LESSONS.indexOf(set.lesson) + 1} · ${e(set.lesson.title)}</span><b>${n}/${set.goals.length}</b></button>${checklist(set.goals.map(g => ({ ...g, hint: g === current ? g.hint : '' })))}`;
+    return `<button class="goals-head" data-panel="goals"><span>Lesson ${LESSONS.indexOf(set.lesson) + 1} · ${e(set.lesson.title)}</span><b>${n}/${set.goals.length}</b></button>${checklist(set.goals.map(g => ({ ...g, hint: g === current ? g.hint : '' })))}${set.lesson.id === 'lesson-1' ? laneLinks(w, true) : ''}`;
   }
   const done = set ? set.goals.filter(g => g.state === 'done' || g.state === 'met' || g.state === 'holding').length : 0;
   const pledge = w.promise ? pledgeStatus(w,w.promise.pledge) : null;
@@ -89,7 +102,7 @@ export function goalsPanel(w, ui, progress) {
   if (set?.kind === 'lesson') {
     const next = nextLesson(set.lesson);
     const painting = sceneArtURL(set.lesson.id);
-    head = `<div class="lesson-brief">${painting ? `<img class="lesson-painting" src="${painting}" alt="">` : ''}${set.lesson.briefing.map(p => `<p>${e(p)}</p>`).join('')}</div><h3>Goals</h3>${checklist(set.goals)}
+    head = `<div class="lesson-brief">${painting ? `<img class="lesson-painting" src="${painting}" alt="">` : ''}${set.lesson.briefing.map(p => `<p>${e(p)}</p>`).join('')}</div><h3>Goals</h3>${checklist(set.goals)}${set.lesson.id === 'lesson-1' ? laneLinks(w, false) : ''}
      ${set.goals.every(g => g.state === 'done') ? `<p class="lesson-done">${ico('laurel', 22)}${e(set.lesson.success)}</p><div class="button-row">${next ? `<button class="cta" data-action="lesson" data-lesson="${next.id}">Lesson ${LESSONS.indexOf(next) + 1}: ${e(next.title)}</button>` : `<button class="cta" data-action="menu">Choose a real town</button>`}</div>` : ''}`;
   } else if (set) {
     const year = Math.floor(w.day / 360), years = set.deadline / 360;

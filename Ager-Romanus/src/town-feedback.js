@@ -9,15 +9,61 @@ export function newsSince(events, last) {
   return fresh;
 }
 
-export function headline(batch, illustrated) {
-  const rank = ev => ev.severity === 'urgent' ? 3 : ev.severity === 'significant' ? 2 : illustrated(ev) ? 1 : 0;
+// Presentation only. Keep the original event log, including its severity and order, intact.
+export const priorityLabels = { critical: 'Critical', decision: 'Decision required', opportunity: 'Opportunity', routine: 'Routine' };
+const rank = { critical: 3, decision: 2, opportunity: 1, routine: 0 };
+
+export function priority(w, ev) {
+  if (ev.severity === 'urgent') return 'critical';
+  if (w?.decisions.some(d => d.title === ev.title && d.text === ev.text &&
+      (w.petitionHistory?.[d.kind] ?? ev.day) === ev.day)) return 'decision';
+  // Only positive, actionable changes. A poor harvest is itself significant.
+  if ((ev.category === 'construction' && ev.title === 'Marsh drained') ||
+      (ev.category === 'agriculture' && ev.title === 'Harvest gathered' && ev.severity === 'info') ||
+      (ev.category === 'region' && ev.title === 'Material delivered')) return 'opportunity';
+  return 'routine';
+}
+
+export function feedReports(w) {
+  return w.events.filter(ev => {
+    const kind = priority(w, ev);
+    return kind === 'decision' || (w.day - ev.day <= 45 && (ev.severity !== 'info' || kind === 'opportunity'));
+  }).sort((a, b) => rank[priority(w, b)] - rank[priority(w, a)]).slice(0, 4);
+}
+
+export function headline(batch, illustrated, w) {
   let best, score = -1;
   for (const ev of batch) {
-    const value = rank(ev);
+    const kind = priority(w, ev);
+    if (kind === 'critical') return ev;
+    // Unillustrated info is a fallback, not a reason to suppress an announcement.
+    const weight = ev.severity === 'significant' ? 2 : illustrated(ev) ? 1 : 0;
+    const value = weight ? rank[kind] * 3 + weight : 0;
     if (value > score) { best = ev; score = value; }
-    if (score === 3) break;
   }
   return best;
+}
+
+export function seasonalOutlook(w) {
+  if (w.options.information === 'strict') return {};
+  const next = w.queue.find(item => item.type === 'harvest');
+  const outlook = {};
+  if (next) outlook.grain = `Harvest ${next.day - w.day}d`;
+  // Mirror living.migration before the random party size. These are conditions now,
+  // not a forecast of population change or a promise that the gates stay open.
+  if (w.living) {
+    const stored = w.estates.reduce((n, e) => n + e.grain, w.grain);
+    const days = 90 - w.day % 90;
+    const [label, reason] = w.housing - w.population <= 4 ? ['Need homes', 'Fewer than five places free']
+      : w.cohorts.some(c => c.food < 80) ? ['Need food', 'At least one group has food access below 80%']
+      : w.health < 60 ? ['Poor health', 'Health below 60']
+      : stored < w.population * 18 ? ['Need stores', 'Town and farms hold less than half a year of grain']
+      : (w.stats.lastHarvest ?? 0) < w.population * 40 ? ['Settlers wait', w.stats.lastHarvest ? 'Last harvest below 40 grain per resident' : 'Awaiting the first harvest']
+      : [`Arrivals? ${days}d`, 'Conditions currently favour settlers'];
+    outlook.population = label;
+    outlook.migration = `Migration in ${days} days if conditions allow · ${reason}`;
+  }
+  return outlook;
 }
 
 export function forecast(base, w, key) {

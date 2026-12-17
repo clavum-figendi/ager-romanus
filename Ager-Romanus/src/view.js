@@ -66,14 +66,18 @@ export function escapeHTML(value) { return shown(value).replace(/[&<>"']/g, c =>
 export {foodSummary} from './food-summary.js';
 export function guideSteps(world) {
  const commands = world.journal.map(j=>j.cmd||j.command||j);
- const built = type => commands.some(c=>c.type==='build'&&c.building===type&&world.map.tiles[c.tile]?.building?.type===type&&world.map.tiles[c.tile].building.progress===100);
+ const sites = type => commands.filter(c => c.type === 'build' && c.building === type).map(c => world.map.tiles[c.tile]).filter(Boolean);
+ const wells = sites('well').filter(t => t.building?.type === 'well');
+ const well = wells.find(t => t.building.progress < 100);
+ const roads = sites('road'), road = roads.find(t => t.building?.type === 'road');
+ const harvest = world.options?.information !== 'strict' && world.queue?.find(item => item.type === 'harvest');
  return [
-  {title:'Make water a public good',text:'Open Water in the works bar at the foot of the screen, choose Well, then a free public parcel near the houses. Unpause to let the builders finish.',done:built('well'),tool:'well'},
-  {title:'Open a new street',text:'Lay a road beside private parcels. Access gives landowners a reason to invest; you do not place their houses.',done:commands.some(c=>c.type==='build'&&c.building==='road'),tool:'road'},
+  {title:'Make water a public good',text:well ? `Your well is ${well.building.progress}% complete. Resume time and keep workers free until it opens.` : 'Choose Well under Water. Build on public land near homes, then let the builders finish.',done:wells.some(t => t.building.progress === 100),tool:'well',tile:well?.id},
+  {title:'Open a new street',text:road ? `Street under construction · ${road.building.progress}% complete. Resume time to finish it.` : 'Draw a street from a forum road towards private land. Confirm the route and let the crew finish a tile.',done:roads.some(t => t.road),tool:'road',tile:road?.id},
   {title:'A town cannot live alone',text:'Open Trade, then Neighbours & supply, and arrange a grain purchase. Watch it travel rather than appear instantly.',done:commands.some(c=>c.type==='import'),panel:'region'},
-  {title:'Listen beyond the forum',text:'Open People, then Households. Food in a granary does not mean every household can afford to eat.',done:commands.some(c=>c.type==='release')||world.ration,panel:'people'},
-  {title:'Bring in the harvest',text:'Let the seasons turn. Prepare reserves, keep labour available, and see what the land yields.',done:(world.stats?.harvestHistory?.length||0)>0||world.day>=240,panel:'economy'},
-  {title:'A place worth keeping',text:'Complete your first year. There is no final score: your community, its debts, and its relationships endure.',done:world.day>=360,panel:'chronicle'}
+  {title:'Feed the households',text:'Public grain is not yet on the table. In Accounts, choose Distribute or open a ration.',done:commands.some(c=>c.type==='release')||world.ration,panel:'economy'},
+  {title:'Bring in the harvest',text:harvest ? `Harvest in ${harvest.day - world.day} days. Leave workers free to gather it.` : 'Let time run and keep workers free for harvest.',done:!!world.stats?.harvestHistory?.length||(!harvest && world.day>=240),panel:'economy'},
+  {title:'A place worth keeping',text:`${Math.max(0, 360-world.day)} days until the first year ends. Keep the town fed and the treasury solvent.`,done:world.day>=360,panel:'chronicle'}
  ];
 }
 export const CATEGORY_LABELS = {agriculture:'Agriculture',economy:'Economy',politics:'Council',religion:'Religion',region:'Region',external:'Rome',construction:'Works',population:'People',environment:'Environment',transport:'Transport',administration:'Administration'};

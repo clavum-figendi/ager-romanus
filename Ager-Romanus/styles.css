@@ -130,6 +130,13 @@ body.photo [data-ui], body.photo #city-landmarks, body.photo .vignette, body.pho
 /* ── Event feed ──────────────────────────────────────────────────────── */
 .feed { position: absolute; right: 76px; top: 86px; display: flex; gap: 6px; }
 .feed-item { width: 50px; height: 50px; display: grid; place-items: center; position: relative; animation: drop .5s cubic-bezier(.2,1.4,.4,1); }
+[data-priority=critical] { --priority:#9a3624; }
+[data-priority=decision] { --priority:#85510c; }
+[data-priority=opportunity] { --priority:#286446; }
+.feed-item[data-priority] .sev { background:var(--priority, var(--umber)); }
+.feed-item[data-priority=decision] { box-shadow:var(--plate-edge), inset 0 0 0 2px #f3bd5f; }
+.feed-item[data-priority=opportunity] { box-shadow:var(--plate-edge), inset 0 0 0 2px #86cf9e; }
+.notice-label { font-size:12px; font-weight:700; color:var(--priority, #6a5435); }
 .feed-item.urgent { box-shadow: var(--plate-edge), inset 0 0 0 2px #e0644c; }
 .feed-item .sev { position: absolute; right: -3px; bottom: -3px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--umber); }
 @keyframes drop { from { transform: translateY(-16px); opacity: 0; } }
@@ -222,6 +229,16 @@ body[data-view="hinterland"] #city-minimap, body[data-view="world"] #city-minima
 .chip { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px 2px 3px; border-radius: 12px; background: #ffffff10; font-size: 12px; font-variant-numeric: tabular-nums; color: #f3e6c8; }
 .chip.short { color: #ffb8a3; box-shadow: inset 0 0 0 1px #ff8a6a77; }
 
+/* Keep the outlook inside the account and ballot controls, not over the town. */
+.hud .ledger .stat:has(.outlook) { padding-bottom:13px; min-width:94px; }
+.hud .ledger .stat:has(.outlook)::before { display:none; }
+.stat .outlook { position:absolute; inset:auto 0 3px; font:600 11px/1.1 var(--sans); white-space:nowrap; color:#ecd7aa; text-align:center; }
+#office-chip .vote-outlook { display:block; font:500 11px/1.25 var(--sans); color:#f6e7c7; }
+@media (max-width:760px) {
+ .playing .hud .ledger .stat:has(.outlook) { min-width:82px; padding-bottom:12px; }
+ .playing .hud .ledger .stat:has(.outlook) .ico { width:16px; height:16px; }
+ .stat .outlook { font-size:10.5px; bottom:1px; }
+}
 /* placement plate */
 .placement { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 10px; min-width: 360px; animation: rise .25s; }
 @keyframes rise { from { transform: translate(-50%, 12px); opacity: 0; } }
@@ -231,6 +248,13 @@ body[data-view="hinterland"] #city-minimap, body[data-view="world"] #city-minima
 .pl-main strong { font: 600 17px var(--display); color: #fbf1d8; }
 .pl-main .chips { justify-content: flex-start; }
 .pl-main small { font-size: 12px; color: #cdbb98; }
+.pl-main small.pl-benefit { color: #f3e3bd; font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }
+@media (max-width:760px) {
+ .playing #placement:not(.works-preview) {display:grid;grid-template-columns:repeat(3,1fr);justify-items:center;gap:6px;}
+ .playing #placement:not(.works-preview) .pl-main {grid-column:1/-1;width:100%;min-width:0;}
+ .playing #placement:not(.works-preview) .pl-ico {display:none;}
+ .playing #placement:not(.works-preview) .chips {flex-wrap:wrap;}
+}
 .pl-main small.ok { color: #b9e3a7; } .pl-main small.bad { color: #ffb8a3; }
 .pl-go, .pl-alt, .pl-x { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 10px; }
 .pl-go { background: linear-gradient(#5aa25a, #3b7c3c); box-shadow: inset 0 1px 0 #fff3; }
@@ -1011,6 +1035,9 @@ dialog.campaign-briefing .briefing-caption { font-size: 12px; opacity: .8; }
 .goal-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; font-size: 13px; }
 .goal-list li { display: flex; gap: 8px; align-items: flex-start; line-height: 1.35; }
 .goal-list li small { display: block; margin-top: 2px; color: #d9c79f; font-style: italic; }
+.lane-links { display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; }
+.lane-link { display:flex; align-items:center; gap:5px; padding:5px 8px; color:inherit; background:#bda26522; border:1px solid #bda26566; border-radius:6px; text-align:left; font-size:13px; min-height:44px; }
+.lane-link:hover,.lane-link:focus-visible { background:#bda26555; }
 .goal-list li.done, .goal-list li.met { color: #b7d6a3; }
 .goal-list li.missed { color: #e8a08c; }
 .modal .goal-list { font-size: 15px; color: inherit; }
@@ -1834,6 +1861,12 @@ button.town-pin { pointer-events:auto; }
 #placement.works-preview[hidden] {display:none;}
 #placement.works-preview .pl-ico {width:58px;height:58px;}
 #placement.works-preview .pl-main {min-width:0;max-height:calc(52dvh - 26px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;gap:6px;}
+/* Do not let the expanded details row cover the central teaching parcels. */
+@media (min-width:761px) {
+  #placement.works-preview { padding:8px 12px; }
+  #placement.works-preview .pl-main { gap:3px; }
+  #placement.works-preview .pl-main:not(:has([data-works-home-counts])):not(:has(details[open])) { max-height:min(180px,calc(52dvh - 26px)); }
+}
 #placement.works-preview .pl-main strong {overflow-wrap:anywhere;}
 #placement.works-preview .pl-main .chips {flex-wrap:wrap;}
 #placement.works-preview .pl-main small {line-height:1.35;}

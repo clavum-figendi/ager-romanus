@@ -44,6 +44,34 @@ const GUIDE = {
   necropolis: 'The burial ground, outside the walls as Roman law required.',
 };
 const SERVICE_RADIUS = { well: RADIUS.water, cistern: RADIUS.water, market: RADIUS.market, temple: RADIUS.temple, granary: RADIUS.granary, bakery: RADIUS.bakery, baths: RADIUS.baths, tavern: RADIUS.tavern, theatre: RADIUS.theatre, monument: RADIUS.monument, shrine: RADIUS.shrine, macellum: RADIUS.macellum };
+const serviceRadius = def => def?.reach ?? SERVICE_RADIUS[def?.role] ?? 0;
+const RESOURCE = { quarry: 'stone', mine: 'ore', forester: 'timber' };
+function depositStock(world, at, key) {
+  let left = 0;
+  for (const d of world.logistics.deposits) {
+    const t = world.map.tiles[d.tile];
+    if (d.commodity !== key || t.owner !== 'public') continue;
+    if (t === at || (key === 'timber' && Math.abs(t.x - at.x) + Math.abs(t.y - at.y) === 1)) left += d.remaining;
+  }
+  return left;
+}
+
+export function placementBenefit(world, type, id) {
+  const def = getBuildings(world)[type], at = world.map.tiles[id];
+  if (def.production) {
+    const { inputs, outputs, labor } = def.production;
+    const goods = items => Object.entries(items).map(([key, n]) => `${n} ${key}`).join(' + ');
+    const needs = [goods(inputs), plural(labor, 'worker')].filter(Boolean).join(' and ');
+    return `Up to ${goods(outputs)}/month · needs ${needs}`;
+  }
+  const resource = RESOURCE[def.role];
+  if (at && resource && world.logistics) {
+    const left = depositStock(world, at, resource), where = resource === 'timber' ? 'within reach' : 'left here';
+    return left ? `${left.toLocaleString('en')} ${resource} ${where} · needs tools${resource === 'ore' ? ' and timber' : ''}` : `No ${resource} ${where}`;
+  }
+  return def.description;
+}
+
 const TERRAIN = { grass: 'Open grassland, easy to build on.', field: 'Cultivated land on the edge of town. The wider holdings are shown in the hinterland.', forest: 'Woodland: timber for woodcutters, cover for game.', hill: 'Rocky hillside: quarries and mines must stand on hills.', water: 'Water: boats only.' };
 
 /** A fact sheet for a parcel: a lead sentence and lines of live facts, each with an icon. */
@@ -67,7 +95,7 @@ export function parcelFacts(world, id) {
       const reached = connectedRoads(map), road = hasRoadAccess(map, id, reached);
       if (role !== 'road' && t.owner !== 'private') add('road', road ? 'Joined to the forum by street.' : 'No street to the forum: it cannot serve the town until one is built.', road ? 'ok' : 'bad');
       if (t.owner !== 'private') add('coin', `Adds 3 coins to the town’s monthly upkeep. While upkeep is paid its condition rises 2% a month; unpaid, it falls 2%. Now ${b.condition}%.`, b.condition < 25 ? 'bad' : b.condition < 60 ? 'warn' : '');
-      if (world.settlement && SERVICE_RADIUS[role]) { const n = houses(SERVICE_RADIUS[role]); add('housing', `Serves ${plural(n, 'house')} within ${SERVICE_RADIUS[role]} parcels.`, n ? 'ok' : 'warn'); }
+      if (world.settlement && serviceRadius(d)) { const radius = serviceRadius(d), n = houses(radius); add('housing', `Serves ${plural(n, 'house')} within ${radius} parcels.`, n ? 'ok' : 'warn'); }
       if (role === 'granary') add('grain', `Keeps ${world.grain.toLocaleString('en')} grain. About ${Math.floor(world.grain / 1000)} spoils each month, instead of ${Math.floor(world.grain / 100)} without it.`);
       if (role === 'housing') {
         const capacity = world.settlement ? HOUSE_LEVELS[b.level].capacity : 28;
@@ -79,9 +107,8 @@ export function parcelFacts(world, id) {
         const short = inputs.filter(([k, q]) => publicStock(world, k) < q);
         add('resources', short.length ? `Short of ${short.map(([k, q]) => `${k} (${publicStock(world, k)} of ${q})`).join(', ')}.` : `Inputs in store: ${inputs.map(([k]) => `${publicStock(world, k)} ${k}`).join(', ') || 'none needed'}.`, short.length ? 'bad' : 'ok');
       }
-      if (['quarry', 'mine', 'forester'].includes(role) && world.logistics) {
-        const k = { quarry: 'stone', mine: 'ore', forester: 'timber' }[role];
-        const left = world.logistics.deposits.filter(a => a.commodity === k && (a.tile === id || (k === 'timber' && Math.abs(map.tiles[a.tile].x - t.x) + Math.abs(map.tiles[a.tile].y - t.y) === 1))).reduce((n, a) => n + a.remaining, 0);
+      if (RESOURCE[role] && world.logistics) {
+        const k = RESOURCE[role], left = depositStock(world, t, k);
         add('resources', `${left.toLocaleString('en')} ${k} left within reach. Crew: ${world.logistics.workers[id] ?? 8}; tools in store: ${world.tools}.`, left ? '' : 'bad');
         if (k === 'ore') add('mine', lodeOf(world, id));
       }

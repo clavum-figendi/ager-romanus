@@ -23,6 +23,6 @@ scripts.push('living-offline.browser.mjs','layout.browser.mjs');
 scripts.push('sicily-browser.mjs','evidence-ui.browser.mjs');
 scripts.push('contracts-keyboard.browser.mjs','public-projects.browser.mjs','forced-recovery.browser.mjs','all-campaigns-offline.browser.mjs');
 scripts.push('civic-intro.browser.mjs','hinterland-rich-browser.mjs','frontiers-integrated.browser.mjs');
-scripts.push('rust-core.browser.mjs','towns-trades.browser.mjs','geography.browser.mjs','story.browser.mjs','world.browser.mjs','map-ui.browser.mjs','lessons.browser.mjs','flows-undo.browser.mjs','markets.browser.mjs','house-calendar.browser.mjs');
+scripts.push('rust-core.browser.mjs','towns-trades.browser.mjs','geography.browser.mjs','story.browser.mjs','world.browser.mjs','map-ui.browser.mjs','lessons.browser.mjs','first-year.browser.mjs','flows-undo.browser.mjs','markets.browser.mjs','house-calendar.browser.mjs');
 try{for(const file of scripts){console.log('\nBROWSER CHECK '+file);await runBrowserScript('tests/'+file,{timeoutMs:file==='client-flows.browser.mjs'?900000:600000});}console.log('\nAll '+scripts.length+' browser checks passed.');}
 finally{if(server&&server.exitCode===null&&server.signalCode===null)await new Promise(resolve=>{server.once('exit',resolve);server.kill();});}

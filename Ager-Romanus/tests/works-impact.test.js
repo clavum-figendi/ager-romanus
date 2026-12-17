@@ -5,6 +5,7 @@ import vm from 'node:vm';
 import { createWorld, command, validateCommand, getBuildings, stateHash, benefactionCost } from '../src/sim.js';
 import { settlementContent, houseOutlook, serviceSites } from '../src/settlement.js';
 import { DEFAULT_CONTENT } from '../src/content.js';
+import { placementBenefit } from '../src/parcel-info.js';
 
 // Dynamic import gives a useful assertion during the first RED run.
 const api = await import('../src/works-impact.js').catch(error => {
@@ -219,7 +220,7 @@ test('real client placement handlers stage touch, retain preview on leave, reval
     roadMode: false, roadPlan: null, blueprintContext: null, campaignGeneration: 1, commandRevision: 0,
     reachShown: false, lastProject: null, paused: true, remote: { generation: 1, view: null },
     placementPointer: 'touch', tipTouch: true, panel: null, category: null, worksPlacement: new api.WorksPlacement(),
-    worksImpact: api.worksImpact, isServiceWork: api.isServiceWork, WORKS_COLORS: api.WORKS_COLORS,
+    placementBenefit, roadBenefit: api.roadBenefit, worksImpact: api.worksImpact, isServiceWork: api.isServiceWork, WORKS_COLORS: api.WORKS_COLORS,
     $: s => s === '#overlay' ? { value: 'none' } : s === '#inspector' ? inspector : s === '#lens-list' ? lenses : placement,
     action: name => {assert.equal(name,'lenses');lenses.hidden=!lenses.hidden;},
     $$: () => [], renderer: { setSelected() {}, setTool() {}, setCustomOverlay() {}, canvas: { focus() {} } },

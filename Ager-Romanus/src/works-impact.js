@@ -16,6 +16,37 @@ const GROUPS = [
 const distance = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 const radiusOf = d => d.reach ?? RADIUS[['well', 'cistern'].includes(d.role) ? 'water' : d.role] ?? 0;
 
+function forumStarts(w) {
+  const defs = getBuildings(w);
+  return w.map.tiles.filter(t => functioning(t) && defs[t.building.type]?.role === 'forum').flatMap(t => [t.id, ...w.map.tiles.filter(o => Math.abs(o.x - t.x) + Math.abs(o.y - t.y) === 1).map(o => o.id)]);
+}
+
+export function isolatedHomes(w) {
+  const defs = getBuildings(w), reached = connectedRoads(w.map, forumStarts(w));
+  return w.map.tiles.filter(t => functioning(t) && defs[t.building.type]?.role === 'housing' &&
+    !hasRoadAccess(w.map, t.id, reached)).map(t => t.id);
+}
+
+/** Project finished streets without commissioning them, including any branches they reconnect. */
+export function roadBenefit(world, ids) {
+  const { map } = world, defs = getBuildings(world);
+  const proposed = { ...map, tiles: map.tiles.slice() };
+  for (const id of ids) proposed.tiles[id] = { ...map.tiles[id], road: true };
+  const starts = forumStarts(world), after = connectedRoads(proposed, starts);
+  if (!ids.some(id => after.has(id))) return 'No link to the forum yet';
+  const before = connectedRoads(map, starts);
+  const plural = (n, name) => `${n} ${name}${n === 1 ? '' : 's'}`;
+  let homes = 0, works = 0;
+  for (const t of map.tiles) {
+    if (!functioning(t) || hasRoadAccess(map, t.id, before) || !hasRoadAccess(proposed, t.id, after)) continue;
+    const role = defs[t.building.type]?.role;
+    if (role === 'housing') homes++;
+    else if (t.owner === 'public' && !['forum', 'annex', 'road', 'bridge'].includes(role)) works++;
+  }
+  return homes || works ? `New forum links · ${plural(homes, 'home')} · ${plural(works, 'public work')}`
+    : 'Extends the forum road · no new buildings linked';
+}
+
 export function isServiceWork(w, key) {
   const d = getBuildings(w)[key];
   return !!d?.placeable && (GROUPS.some(g => g.includes(d.role)) || ['clinic', 'firewatch'].includes(d.role));
@@ -76,7 +107,7 @@ export function worksImpact(w, key, tile, { overlay = 'none', existing = false }
   }
   if (!radius) notes.push(Object.hasOwn(def, 'reach') ? `Authored reach ${def.reach} does not define a modeled local household benefit for this role.` : 'No local household comfort radius in these rules; any town-wide effects are not a per-home forecast.');
   // Match sim.privateInvestment’s functioning, catalogue-role forum origins.
-  const starts = w.map.tiles.filter(t => functioning(t) && defs[t.building.type]?.role === 'forum').flatMap(t => [t.id, ...w.map.tiles.filter(o => Math.abs(o.x - t.x) + Math.abs(o.y - t.y) === 1).map(o => o.id)]);
+  const starts = forumStarts(w);
   const roadAccess = at ? hasRoadAccess(w.map, tile, connectedRoads(w.map, starts)) : null;
   if (at) notes.push(roadAccess ? 'Street to the forum: connected.' : 'No street to the forum.');
   if (radius) notes.push(`${fire ? 'Fire protection' : 'Comfort'} reach uses distance, not a road requirement; road access matters to other work and transport rules.`);
