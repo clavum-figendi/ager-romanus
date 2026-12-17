@@ -25,14 +25,16 @@ export const SOUNDS=Object.freeze({...Object.fromEntries(Object.entries(AUDIO_PA
 export const MUSIC=Object.freeze(Object.keys(SOUNDS));
 // Keep logical cue names stable. Only recorded material is used for effects;
 // the four original compositions still belong to the separate music player.
-const civic=['alarm-recorded','assembly-recorded','rain-recorded','crow-caw'];
+const civic=['alarm-recorded','assembly-recorded','rain-recorded'];
 const field=Object.fromEntries(Object.keys(FIELD_RECORDINGS).map(key=>[key,()=>FIELD_RECORDINGS[key]]));
 const imported=Object.fromEntries(Object.entries(AUDIO_PACK).filter(([,v])=>v.bus!=='music').map(([key,v])=>[key,()=>v.url]));
 const crowd=()=>CITY_MEDIA['assembly-recorded'];
-export const BEDS=Object.freeze(new Set(['waves','river','farmyard','trade','birds','leaves','port','songbirds','field-calls','summer-insects','crow-caw']));
+export const BEDS=Object.freeze(new Set(['waves','river','farmyard','trade','birds','leaves','port','songbirds','field-calls','summer-insects']));
 export const CLIPS=Object.freeze({
 ...field,...imported,...Object.fromEntries(civic.map(key=>[key,()=>CITY_MEDIA[key]])),
- 'vote-crier':crowd,market:crowd,courtyard:crowd,alarm:()=>CITY_MEDIA['alarm-recorded']
+ 'vote-crier':crowd,market:crowd,courtyard:crowd,alarm:()=>CITY_MEDIA['alarm-recorded'],
+ // The caw is synthesised (src/ambient-crow.js), so it has no recorded file behind it.
+ 'crow-caw':()=>crowCawURL()
 });
 /** What is heard when something happens: [clip, level, seconds before it may sound again]. */
 export const CUES=Object.freeze({

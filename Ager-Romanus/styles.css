@@ -1233,7 +1233,7 @@ body.photo #hover-card {display:none;}
 .rl-voyages li { display: grid; grid-template-columns: 30px 1fr 120px; align-items: center; gap: 8px; }
 .rl-voyages small { display: block; color: var(--muted); }
 .rl-towns, .rl-peoples, .rl-friends, .rl-asks { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
-|.rl-town, .rl-people, .rl-card, .rl-friend, .rl-ask { padding: 10px 12px; border-radius: 12px; background: #fffaf0; box-shadow: inset 0 0 0 1px var(--border); display: grid; gap: 6px; align-content: start; position: relative; overflow: hidden; }|.rl-card.rl-vignette::before, .rl-town.rl-vignette::before, .rl-friend.rl-vignette::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0; opacity: .32; border-radius: inherit; background-image: var(--town-landscape); background-size: cover; background-position: center 70%; }
+.rl-town, .rl-people, .rl-card, .rl-friend, .rl-ask { padding: 10px 12px; border-radius: 12px; background: #fffaf0; box-shadow: inset 0 0 0 1px var(--border); display: grid; gap: 6px; align-content: start; }
 .rl-town.open { box-shadow: inset 0 0 0 2px var(--verdigris); }
 .rl-town header, .rl-people header { display: flex; align-items: center; gap: 8px; }
 .rl-town header strong { font: 600 1.05rem var(--display); flex: 1; }

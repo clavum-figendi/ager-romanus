@@ -55,38 +55,6 @@ function act(w, cmd, icon, label, cls = 'secondary') {
 const goodName = g => (REALM_COMMODITIES[g] ?? COMMODITIES[g])?.[0] ?? g[0].toUpperCase() + g.slice(1);
 const MODE_ICON = { road: 'caravan', river: 'barge', sea: 'ship' };
 
-export function townLandscapeSVG(look, opts = {}) {
-  const { skyA = '#c7dcc0', skyB = '#bcd0a6', hillA = '#9fb07a', hillB = '#7e8f58', rimA = '#6c6145', lowA = '#7d6a45', lowB = '#5b4d32', radA = '#f6e7c4', radB = '#d9c28a' } = opts;
-  const relief = look?.relief ?? {};
-  const hills = relief.ranges?.slice(0, 2).map(r => {
-    const h = Math.max(8, Math.round(r.height * 3.2));
-    const base = 52 - h * 0.82;
-    const a = [-(relief.roll * 6), -(relief.roll * 4) - h * 0.22, -(relief.ink * 2 || 0)];
-    return `M0 ${base} q ${a[0]} ${h*-0.0 + a[1]} 40 ${a[1]} q 34 ${-h*0.06 + a[2]} 68 ${a[1]+a[2]} T140 ${base + a[1] + a[2]} q 30 ${-h*0.08} 60 ${-h*0.02} T220 ${base - h*0.04} q 55 ${h*0.06} 78 ${h*0.03} T300 ${base + h*0.02} q 22 ${h*0.03} 44 ${h*0.04} T380 ${base - h*0.02} q 32 ${h*0.07} 64 ${h*0.12} T460 ${base + h*0.04} q 14 ${h*0.04} 28 ${h*0.03} T490 ${base} z`;
-  }) ?? [];
-  const low = hills[1] ? `M0 50 q 30 -8 64 -5 T138 50 q 26 -6 52 -3 T218 50 q 22 -7 46 -3 T288 50 q 30 -6 60 -2 T360 50 q 22 -7 44 -3 T424 50 q 22 -7 44 -3 T488 50 L490 62 L0 62 Z` : '';
-  const sun = `<circle cx="386" cy="22" r="8.5" fill="${radA}"/>`;
-  const hillPath = hills[0] ?? `M0 50 L490 50 L490 62 L0 62 Z`;
-  return `<svg viewBox="0 0 490 62" preserveAspectRatio="xMidYMax meet" focusable="false" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The town’s surrounding country">
-    <defs>
-      <linearGradient id="bg-sky" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="${skyA}"/>
-        <stop offset="1" stop-color="${skyB}"/>
-      </linearGradient>
-      <linearGradient id="bg-low" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="${lowA}"/>
-        <stop offset="1" stop-color="${lowB}"/>
-      </linearGradient>
-    </defs>
-    <rect x="0" y="0" width="490" height="62" fill="url(#bg-sky)"/>
-    ${hillPath ? `<path d="${hillPath}" fill="url(#bg-low)"/>` : ''}
-    ${low ? `<path d="${low}" fill="url(#bg-low)" opacity="0.7"/>` : ''}
-    ${hills.map((p, i) => i === 0 ? `<path d="${p}" fill="${hillA}" opacity="0.85"/>` : `<path d="${p}" fill="${hillB}" opacity="0.7"/>`).join('')}
-    <path d="M0 51 L490 51" stroke="${rimA}" stroke-width="1.4" opacity="0.85"/>
-    ${sun}
-  </svg>`;
-}
-
 export function realmPanel(w) {
   const r = w.settlement?.realm; if (!r) return '';
   return `<section class="realm">${{ trade, arms, peoples, gods, rome, house }[tab](w, r, w.settlement.world?.threats[0])}</section>`;
