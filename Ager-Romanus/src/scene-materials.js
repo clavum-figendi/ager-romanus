@@ -182,11 +182,19 @@ export function createGeometries(detail='economy'){
  return {amphora,handle,awning,sail,round:new THREE.SphereGeometry(1,9,6),solid:new THREE.CylinderGeometry(1,1,1,10),robe:drapedTunic(true),box:new THREE.BoxGeometry(1,1,1),sphere,foliage,cone,cylinder,capsule,ring,pot,prism,column,tunic:drapedTunic(hi)};
 }
 export class Batches{
- constructor(geometries,materials){this.geometries=geometries;this.materials=materials;this.entries=new Map();this.dummy=new THREE.Object3D();}
+ constructor(geometries,materials){this.geometries=geometries;this.materials=materials;this.entries=new Map();this.dummy=new THREE.Object3D();this.frame=null;}
+ /** Runs `draw` with everything it adds turned by `turn` about the vertical through (x, z) and moved by (dx, dz). */
+ framed(x,z,turn,dx,dz,draw){
+  if(!turn&&!dx&&!dz)return draw();
+  const outer=this.frame,frame=new THREE.Matrix4().makeTranslation(x+dx,0,z+dz).multiply(new THREE.Matrix4().makeRotationY(turn)).multiply(new THREE.Matrix4().makeTranslation(-x,0,-z));
+  this.frame=outer?outer.clone().multiply(frame):frame;
+  try{return draw();}finally{this.frame=outer;}
+ }
  add(shape,material,x,y,z,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0,color=null){
   const key=`${shape}/${material}`;if(!this.entries.has(key))this.entries.set(key,[]);
   this.dummy.position.set(x,y,z);this.dummy.scale.set(sx,sy,sz);this.dummy.rotation.set(rx,ry,rz);this.dummy.updateMatrix();
-  this.entries.get(key).push({matrix:this.dummy.matrix.clone(),color});
+  // A frame turns and moves everything added while it is set: a building square to an oblique street, a tower to its wall.
+  this.entries.get(key).push({matrix:this.frame?this.frame.clone().multiply(this.dummy.matrix):this.dummy.matrix.clone(),color});
  }
  build(parent){
 

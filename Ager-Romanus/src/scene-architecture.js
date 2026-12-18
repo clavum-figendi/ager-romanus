@@ -1,5 +1,6 @@
+import {streetPlan,frontage} from './town-streets.js';
 import {naturalGroundMesh} from './natural-terrain.js';
-import {forumCourt,tower,doricTemple} from './scene-civic.js';
+import {forumCourt,tower,gate,doricTemple} from './scene-civic.js';
 import {plantLandscape,streamFlora} from './scene-flora.js';
 import * as THREE from 'three';
 import {localTrees,lookFor,treeFor} from './place-look.js';
@@ -52,6 +53,7 @@ export function bakeStaticBatches(group){
 
 export function buildLandscape(world,definitions,heights,geometries,materials,quality,art=null,{softwareBatching=false,bake=softwareBatching}={}){
  const greek=greekTemples(world);
+ const streets=streetPlan(world.map);
  const map=world.map,group=new THREE.Group(),b=new Batches({...geometries,...art?.geometries},{...materials,...art?.materials}),visualCounts={},artCounts={},large=map.width*map.height>1600;
  // Software LOD is independent of requested quality: auto retains 'high' for
  // the hardware path while selecting economy shaders on SwiftShader.
@@ -660,7 +662,7 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
   // Shore parcels carry a water sheet too, so the coast follows the sloping bank, not the parcel grid.
   if(t.terrain!=='water'){let wet=null;for(let dz=-1;dz<=1&&!wet;dz++)for(let dx=-1;dx<=1;dx++){const n=t.x+dx>=0&&t.x+dx<map.width?map.tiles[(t.y+dz)*map.width+t.x+dx]:null;if(n?.terrain==='water'){wet=n;break;}}if(wet)surface(wet.ground==='sea'?'sea':'water',t,-.012);}
   const x=t.x+.5,z=t.y+.5,y=ground(x,z),r=noise(t.id,71);
-  if(t.building){const visual=visualFor(t.building.type,definitions),civic=['forum','temple','granary','market','landing'].includes(visual),starts=civic?new Map([...b.entries].map(([k,v])=>[k,v.length])):null;if(visual==='annex')continue;if(definitions?.[t.building.type]?.footprint===2)largeWork(t,visual);else if(t.building.progress===100&&t.building.condition!==0&&!['farm','pasture','road','wall','landing','fishery','shipyard'].includes(visual))sizedWork(t,visual);else building(t,visual);if(civic){const bounds=new THREE.Box3();for(const [key,entries]of b.entries){const g=b.geometries[key.split('/')[0]];if(!g.boundingBox)g.computeBoundingBox();for(const entry of entries.slice(starts.get(key)||0))bounds.union(g.boundingBox.clone().applyMatrix4(entry.matrix));}landmarkBounds.push({id:t.id,visual,bounds});}continue;}
+  if(t.building){const visual=visualFor(t.building.type,definitions),civic=['forum','temple','granary','market','landing'].includes(visual),starts=civic?new Map([...b.entries].map(([k,v])=>[k,v.length])):null;if(visual==='annex')continue;{const large=definitions?.[t.building.type]?.footprint===2,stands=['road','wall','farm','pasture','landing','fishery','shipyard','bridge'].includes(visual)?null:frontage(map,t,streets),cx=large?t.x+1:t.x+.5,cz=large?t.y+1:t.y+.5;b.framed(cx,cz,stands?.turn??0,large?0:stands?.shift[0]??0,large?0:stands?.shift[1]??0,()=>{if(large)largeWork(t,visual);else if(t.building.progress===100&&t.building.condition!==0&&!['farm','pasture','road','wall','landing','fishery','shipyard'].includes(visual))sizedWork(t,visual);else building(t,visual);});}if(civic){const bounds=new THREE.Box3();for(const [key,entries]of b.entries){const g=b.geometries[key.split('/')[0]];if(!g.boundingBox)g.computeBoundingBox();for(const entry of entries.slice(starts.get(key)||0))bounds.union(g.boundingBox.clone().applyMatrix4(entry.matrix));}landmarkBounds.push({id:t.id,visual,bounds});}continue;}
   if(t.road)continue;
   if(t.ground==='marsh'){for(let i=0;i<(economy?2:5);i++)b.add('cone','reed',t.x+.1+noise(t.id,i+50)*.8,y+.1,t.y+.1+noise(t.id,i+60)*.8,.035,.24,.035,0,0,(noise(t.id,i+70)-.5)*.4);continue;}
   if(t.terrain==='forest'){const count=quality==='low'||(large&&softwareBatching)?1:2;for(let i=0;i<count;i++){const px=t.x+.16+noise(t.id,i+2)*.65,pz=t.y+.16+noise(t.id,i+9)*.65,k=noise(t.id,i+4);const kind=treeFor(look,k,extraTrees);kind==='pine'&&!economy&&!cityArt?pine(px,pz,.8+noise(t.id,i+10)*.3):tree(px,pz,.67+noise(t.id,i+10)*.4,kind);}if(!economy)for(let i=0;i<2;i++)sphere('shrub',t.x+.15+noise(t.id,i+40)*.7,y+.05,t.y+.15+noise(t.id,i+41)*.7,.09+noise(t.id,i+42)*.06,.07,.1);}
@@ -755,16 +757,28 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
    tint.multiply(new THREE.Color(...look.tints.stone));
   }
   let relief=reliefTower(world);
-  for(const p of wallPieces(map)){
+  // The Ostia castrum had four gates and, as far as its excavated circuit shows, no towers.
+  const castrum=world.geography?.placeId==='ostia'&&(world.startYearBCE??240)-Math.floor((world.day??0)/360)>63;
+  for(const p of wallPieces(map,{towers:!castrum})){
    const y=ground(p.x,p.y);
+   if(p.kind==='gate'){b.framed(p.x,p.y,p.turn,0,0,()=>gate(wallPut,p.x,y,p.y));continue;}
    // Tarraco's lower courses of great rough blocks show as a darker, broader footing.
-   if(masonry==='cyclopean')box(cityArt?'polygonal':'earth',p.x,y+.1,p.y,p.kind==='tower'?.33:.15,.2,p.kind==='tower'?.33:Math.hypot(p.b[0]-p.a[0],p.b[1]-p.a[1])+.02,p.kind==='tower'?0:Math.atan2(p.b[0]-p.a[0],p.b[1]-p.a[1]));
-   if(p.kind==='tower'&&relief){relief=false;box('marble',p.x,y+.42,p.y+.155,.14,.18,.01);}
-   if(p.kind==='tower'&&cityArt&&quality!=='low'){tower(wallPut,p.x,y,p.y);continue;}
-   if(p.kind==='tower'){box('stone',p.x,y+.33,p.y,.3,.66,.3);box('stone',p.x,y+.68,p.y,.34,.05,.34);for(const [ox,oz] of [[-.12,-.12],[.12,-.12],[-.12,.12],[.12,.12]])box('stone',p.x+ox,y+.735,p.y+oz,.07,.06,.07);continue;}
-   const dx=p.b[0]-p.a[0],dz=p.b[1]-p.a[1],seg=Math.hypot(dx,dz)+.02,ry=Math.atan2(dx,dz);
-   box(blocks,p.x,y+.155,p.y,.13,.49,seg,ry);box('stone',p.x,y+.415,p.y,.17,.03,seg,ry);
-   box('stone',p.x+Math.cos(ry)*.055,y+.455,p.y-Math.sin(ry)*.055,.04,.05,seg*.45,ry);
+   if(masonry==='cyclopean')b.framed(p.x,p.y,p.turn,0,0,()=>box(cityArt?'polygonal':'earth',p.x,y+.1,p.y,p.kind==='tower'?.4:.2,.2,p.kind==='tower'?.4:Math.hypot(p.b[0]-p.a[0],p.b[1]-p.a[1])+.02));
+   if(p.kind==='tower'){
+    b.framed(p.x,p.y,p.turn,0,0,()=>{
+     if(relief){relief=false;box('marble',p.x+.186,y+.42,p.y,.01,.18,.14);}
+     if(cityArt&&quality!=='low')tower(wallPut,p.x,y,p.y);
+     else{box('stone',p.x,y+.3,p.y,.34,.62,.34);box('stone',p.x,y+.625,p.y,.38,.04,.38);for(const [ox,oz] of [[-.14,-.14],[.14,-.14],[-.14,.14],[.14,.14]])box('stone',p.x+ox,y+.675,p.y+oz,.06,.06,.06);}
+    });
+    continue;
+   }
+   // The curtain: squared blocks with a wall walk behind a parapet of small merlons on the outer face (local +x).
+   const seg=Math.hypot(p.b[0]-p.a[0],p.b[1]-p.a[1])+.02;
+   b.framed(p.x,p.y,p.turn,0,0,()=>{
+    box(blocks,p.x,y+.17,p.y,.17,.52,seg);box('stone',p.x,y+.44,p.y,.2,.025,seg);
+    box('stone',p.x+.07,y+.475,p.y,.045,.045,seg);
+    if(quality!=='low')for(const w of [-.25,.25])box('stone',p.x+.07,y+.525,p.y+w*seg,.045,.055,seg*.26);
+   });
   }
  }
  // Exposed earth cut around the edge; the city rests on land, not a floating grid.

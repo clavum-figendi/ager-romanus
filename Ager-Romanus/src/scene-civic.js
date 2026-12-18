@@ -51,22 +51,38 @@ export function forumCourt(put,x,y,z,early=false){
  for(let i=0;i<3;i++)at('pot','pot',.282+i*.069,.041,.372,.32,.33+i*.034,.32);
 }
 
+// A wall tower of the middle Republic: a square of the same masonry as the curtain, a storey higher than the wall
+// walk, with a fighting platform behind small merlons (pinnae) and slit windows. It stands square to its wall.
 export function tower(put,x,y,z){
  const box=(m,u,v,w,...scale)=>put('box',m,x+u,y+v,z+w,...scale);
- box('stone',0,.292,0,.304,.754,.304);
- box('stone',0,.092,0,.348,.193,.348);
- box('marble',0,.202,0,.326,.028,.326);
- box('timber',0,.626,0,.332,.041,.332);
- box('stone',0,.677,0,.371,.069,.371);
+ box('stone',0,.25,0,.36,.72,.36);
+ box('stone',0,.07,0,.4,.16,.4);
+ box('stone',0,.625,0,.4,.04,.4);
  for(const side of [-1,1]){
-  box('door',side*.153,.498,0,.008,.13,.029);
-  box('door',0,.498,side*.153,.029,.13,.008);
-  for(const u of [-.14,0,.14]){
-   box('stone',u,.762,side*.14,.085,.104,.085);
-   box('marble',u,.819,side*.14,.096,.014,.096);
+  box('door',side*.181,.46,0,.008,.1,.024);
+  box('door',0,.46,side*.181,.024,.1,.008);
+  for(const u of [-.165,-.055,.055,.165]){
+   box('stone',u,.675,side*.172,.062,.07,.05);
+   if(Math.abs(u)<.1)box('stone',side*.172,.675,u,.05,.07,.062);
   }
-  box('stone',side*.14,.762,0,.085,.104,.085);
  }
+}
+// A town gate: the street passes under a round arch of cut stone between two piers, with the wall walk carried
+// across above it. Arched gates were built in Italy from the third century BCE (Falerii Novi, after 241).
+// Drawn with the wall running along z and the street along x.
+export function gate(put,x,y,z){
+ const box=(m,u,v,w,...scale)=>put('box',m,x+u,y+v,z+w,...scale);
+ for(const side of [-1,1]){
+  box('stone',0,.2,side*.36,.3,.62,.2);
+  box('stone',0,.04,side*.37,.36,.1,.26);
+  box('marble',0,.4,side*.265,.31,.03,.04);
+ }
+ // The arch: a lintel course with the crown cut away by two haunches.
+ box('stone',0,.585,0,.3,.17,.92);
+ for(const side of [-1,1])put('box','stone',x,y+.455,z+side*.2,.3,.07,.17,side*.6,0,0);
+ box('marble',0,.495,0,.31,.03,.1);
+ box('stone',0,.685,0,.34,.035,.96);
+ for(const w of [-.4,-.24,-.08,.08,.24,.4])box('stone',.14,.735,w,.05,.07,.07);
 }
 
 // Surviving Greek sanctuaries retain their peristyles when the colony

@@ -308,7 +308,9 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
   }
   mesh.name=`activity/${key}`;mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);mesh.castShadow=m!=='smoke';mesh.frustumCulled=false;group.add(mesh);meshes.set(key,mesh);}
  const projected=new THREE.Vector3();
+ const ABED=new Set(['citizen','cart','shopper','builder','worker','fieldhand','ploughteam','bird','hen','cargo','distribution','drill','delegate','reveller']);
  function update(time,camera=null){
+  const dark=(activity.night??0)>.7;
   const clash=battleScene(picture?.band,activity.dayFraction);
   activity.clash=clash;
   for(const a of actors){
@@ -375,11 +377,13 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
     projected.set(x,y,z).applyMatrix4(camera.matrixWorldInverse);
     a.culled=Math.abs(projected.x)>camera.right+3 || Math.abs(projected.y)>camera.top+3;
    }
+   // After dark the streets and fields empty: people are indoors, carts are stabled, hens roost. The watch, fires and ships remain.
+   a.asleep=dark&&ABED.has(a.kind);
    dummy.position.set(x,y+bob,z);dummy.rotation.set(a.kind==='boat'||a.kind==='raidship'?Math.sin(time+a.seed)*.02:a.tilt??0,heading,0);dummy.scale.setScalar(a.visible===false?0:actorScale(a));dummy.updateMatrix();a.matrix??=new THREE.Matrix4();a.matrix.copy(dummy.matrix);
   }
   for(const [key,list]of parts){const mesh=meshes.get(key);let count=0;
    for(const {a,p,m}of list){
-   if(a.culled||a.visible===false||p.load&&!a.loaded)continue;
+   if(a.culled||a.asleep||a.visible===false||p.load&&!a.loaded)continue;
    if(mesh.instanceColor){
     const surface=materials[m];
     mesh.setColorAt(count,surface.color??surface.uniforms.tint.value);
@@ -419,7 +423,7 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
  function pick(point,project){
   let best=null,gap=Infinity;
   for(const a of actors){
-   const reach=PICK_RADIUS[a.kind];if(a.visible===false||!a.matrix||!reach)continue;
+   const reach=PICK_RADIUS[a.kind];if(a.visible===false||a.asleep||!a.matrix||!reach)continue;
    const p=project(a.matrix.elements[12],a.matrix.elements[13]+(a.kind==='boat'?.15:ADULT_HEIGHT/2),a.matrix.elements[14]),d=Math.hypot(p.x-point.x,p.y-point.y);
    if(d<reach&&d<gap){const info=unitInfo(a,current,definitions,picture);if(info){gap=d;best={actor:a,info};}}
   }

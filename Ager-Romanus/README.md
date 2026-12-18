@@ -1,10 +1,26 @@
-# Ager Romanus · 1.63.0
+# Ager Romanus · 1.64.0
 
 **Govern a town of the Roman Republic. Feed it, build it, keep your office.**
 
 Ager Romanus is a historical city-builder that runs in a browser. In most campaigns you are one of a town's two elected magistrates. With The civic year enabled, you serve by appointment at Tarraco instead. You commission the public works (streets, wells, granaries, temples, walls) and the households decide the rest for themselves: where to build, what to sow, whom to vote for. Harvests fail, Rome calls for soldiers and grain, rivals court the voters, and your term comes up for review.
 
-### New in 1.63 · Town and country
+### New in 1.64 · The Roman day
+
+* **The sun moves.** In the town view the light now turns through the day for the town's latitude and the date: long shadows from the east at dawn, a high white noon, gold before sunset, then a short blue night. The label above the sundial gives the Roman hour, *Hora I* to *Hora XII*, or the watch of the night. Hover it to read how long an hour lasts at this season: about 75 minutes at midsummer, 45 at midwinter. Pausing holds the light. Turn it off under **Settings → The Roman day** to keep the fixed afternoon of earlier releases; **Calm motion** also holds it.
+* **Lamps at night.** Houses, taverns, bakers' ovens, kilns, forges, altars and the watch show small lights after dark. The streets stay dark: a town of the Republic had no street lighting.
+* **Cloud shadows** cross the ground on fair days.
+* **Every town on its real ground.** Start a new campaign in any of the eighteen real towns and the map is new: the coast, rivers, lagoons, harbours and hills are where they are at the real site, and the town is laid out as a colony was, with a forum square, a grid of blocks, a street inside the walls and gates on the roads. Ostia is a small rectangular fort beside the Tiber. Sinope sits on the neck of its peninsula with a harbour on each side. Carthage has its round harbour. The town starts with the same people, buildings and stores as before. Turn **Surveyed plan** off under **Campaign setup** on the title screen for the plans of 1.63. Scale outside the walls is schematic, and plans are squared to the map although the real grids lie some degrees off the compass.
+* **Straight Roman streets.** Streets that cross the grid at an angle were drawn as staircases. They now run straight, as surveyors laid them, and the houses beside them turn to face them. Ostia is the clearest case: its streets lie about 28 degrees off the compass, as the real castrum does.
+* **Walls like a Republican colony's.** Circuits run in long straight faces with arched gates where streets pass through. Towers are few, at corners and at long intervals, and Ostia's early fort has none. Before, a tower stood every three parcels.
+* **The town sleeps.** After dark the streets and fields empty and the sounds change to water, wind and, in the warm months, insects. Birds begin at first light.
+* **Dedications.** The card for a finished public work shows the two magistrates' names as a town would have cut them.
+* **Photo mode has an hour slider.** Press **P**, then drag **Hora** to choose the light for the picture.
+* **Fields follow the farmer's year.** Grain land is green in spring, gold for the June harvest, pale stubble in summer, dark ploughland at the autumn sowing and thinly green in winter. It was straw-coloured all year before.
+* **Election day.** When the town votes, the game stops and the count is read out group by group: the common households, the landed families, the priesthoods, and each man's own following. The group that separates the candidates most is read last. Then the two elected are declared, with what it means for your house. Reopen it from **Council → Office & votes → Hear the count again**, or turn it off under **Settings → Election day**. The votes are the ones the simulation already recorded; only the telling is new.
+* **A closing account worth reading.** At the campaign deadline **Goals** now adds three things: how the town remembers your house (ten different endings, from *Frugi* to *Avarus*), the building inscription your house could have set up, in the formula of Republican towns, and **what became of the real town** afterwards, with the ancient sources. That last part is history, not a score.
+* **A clearer interface.** Town, Country, Region and World in one map switch; map lenses with names; a Campaign setup sheet in place of a column of options; the hour shown as a sun on the play button.
+
+### 1.63 · Town and country
 
 * Open **People → Your house** or select the family purse. Follow the head of the household to the next in line, then select anyone in the order to see their duties and ties. This shows who would take over today, not a prediction of future deaths. The prefecture at Tarraco is not hereditary.
 * Choose a public service such as a well. Hover over land to compare newly served homes and overlap, check road access, and see who pays. On a touchscreen, tap a parcel, then **Confirm**. Tap another site to compare without spending, or **Cancel**. Mouse clicks still build directly. Supply-dependent coverage is an estimate, and existing map overlays take priority.

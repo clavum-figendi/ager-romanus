@@ -5,6 +5,8 @@
 import {installMobileHUD} from './mobile-hud.js';
 import {appointed} from './civic-year.js';
 import {approachContent} from './approach-streets.js';
+import {DAY_SHARE} from './roman-day.js';
+import {surveyedContent} from './surveyed-towns.js';
 import {cityEncounter,contactStep} from './encounter.js';
 import {territoryTravellers} from './travellers.js';
 import { pack, unpack } from './pack-text.js';
@@ -98,10 +100,16 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const STORAGE = 'ager-romanus.save.v1', SETTINGS = 'ager-romanus.settings.v1';
 import {dayRate,paces,FestivalDiary,festivalScene} from './quiet-town.js';
+import {lastPoll} from './election-day.js';
+import {dedication} from './town-fates.js';
+import {comitiaPanel,comitiaSteps} from './election-day-ui.js';
 let diary = new FestivalDiary();
 const SPEEDS = [1, 2, 5, 20, 80];
 
 // Download names follow the town: Cosa-day-90.rsave, Ostia.rworld, Agyrium-day-12.rreplay.
+// Election day: the step of the reading now shown, and the day of the last poll already seen.
+let comitiaStep = 0, comitiaSeen = 0;
+const townName = () => placeForWorld(world)?.name || getContent(world).scenarios[world.options.scenario]?.name.split(/ · |,/)[0] || 'the town';
 const fileStem = () => (placeForWorld(world)?.name || getContent(world).scenarios[world.options.scenario]?.name.split(/ · |,/)[0] || 'Settlement').replace(/[^A-Za-z0-9-]+/g, '-');
 function stored(key) { try { return localStorage.getItem(key); } catch { return null; } }
 function readSettings() { try { return JSON.parse(stored(SETTINGS)) || {}; } catch { return {}; } }
@@ -288,6 +296,13 @@ function setAtlasLevel(level) {
   outward.textContent = level === 'world' ? 'Latium' : 'World';
   outward.dataset.tip = level === 'world' ? 'Back to Latium' : 'Mediterranean';
   outward.setAttribute('aria-label', outward.dataset.tip);
+  markScale();
+}
+// The four map scales read as one switch: the atlas serves both Region and World, so World is pressed in place of Region.
+function markScale() {
+  const outer = viewLevel === 'world' && atlas.level === 'world';
+  for (const b of $$('.scales [data-view-level]')) b.setAttribute('aria-pressed', String(b.dataset.viewLevel === viewLevel && !outer));
+  $('.scales [data-action="scale-world"]').setAttribute('aria-pressed', String(outer));
 }
 function selectRural(s) {
   if (!started || viewLevel !== 'hinterland') return;
@@ -334,6 +349,7 @@ function setViewLevel(level) {
   $('.lenses').hidden = !city;
   $('#overlay-legend').hidden = !city || $('#overlay').value === 'none';
   $$('[data-view-level]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.viewLevel === level)));
+  markScale();
   if (level === 'hinterland') {
     const m = hinterlandModel(world), select = $('#rural-location'), value = select.value;
     select.replaceChildren(new Option('Choose estate or hamlet', ''));
@@ -382,6 +398,7 @@ document.documentElement.style.setProperty('--harbour', `url("${CITY_MEDIA['osti
 // The title page covers the town: build its scene only when a term of office begins.
 renderer.setVisible?.(false);
 renderer.setReducedMotion(settings.reducedMotion);
+renderer.setLivingLight?.(settings.livingLight !== false);
 atlas.setReducedMotion(settings.reducedMotion);
 rural.setWorld(world); rural.setVisible(false); rural.setReducedMotion(settings.reducedMotion); rural.resetCamera();
 document.documentElement.style.setProperty('--font', `${settings.fontSize === 17 ? 17 : 15}px`);
@@ -545,7 +562,9 @@ function showScene(event, plate, scene, opens = 'chronicle') {
   t.className = `toast scene${wide ? ' lavish' : ''}`; t.dataset.panel = opens; t.dataset.day = world.day; t.dataset.shown = performance.now();
   // A finished work is announced by what it does for the town.
   const text = event.category === 'construction' && BUILDINGS[plate] ? BUILDINGS[plate].description : event.text;
-  t.innerHTML = `${picture ? `<img src="${picture}" alt="">` : `<i class="scene-ico">${ico(eventIcon(event), 44)}</i>`}<span><strong>${e(event.title)}</strong><small>${e(readable(text))}</small></span>`;
+  // A public work carries the names of the magistrates who saw it built, as the towns of Italy cut theirs.
+  const cut = event.category === 'construction' && BUILDINGS[plate] ? dedication(world, plate) : null;
+  t.innerHTML = `${picture ? `<img src="${picture}" alt="">` : `<i class="scene-ico">${ico(eventIcon(event), 44)}</i>`}<span><strong>${e(event.title)}</strong><small>${e(readable(text))}</small>${cut ? `<span class="dedication" title="${e(cut.meaning)}">${cut.latin.map(l => `<i>${e(l)}</i>`).join('')}</span>` : ''}</span>`;
   const site = news.anchors?.get(event.id);
   if (site !== undefined && opens === 'chronicle' && !remote.view) {
     delete t.dataset.panel;
@@ -727,6 +746,14 @@ function updateHUD(redraw = false, effects = []) {
     // What is announced is also heard: the horn for the levy, beaten bronze for an alarm, the drum for a feast.
     if (announced && occasion?.[0] !== 'festival-procession') sound.cue(honour ? 'news' : eventCue(event));
   }
+  // Election day: when the town has voted, the count is read out before anything else is done.
+  if (started && !remote.view && !lessonOf(world)) {
+    const poll = lastPoll(world);
+    if (poll && poll.day > comitiaSeen) {
+      comitiaSeen = poll.day;
+      if (!panel && settings.comitia !== false && world.settlement?.realm?.house && world.day - poll.day <= 3) { comitiaStep = 0; openPanel('comitia'); }
+    }
+  }
   // At speed a card would outlive its news by months: one is taken down once its day is a month past (and it has had a few seconds).
   for (const t of $$('#toasts .scene[data-day]')) if (!t.classList.contains('out') && (world.day < Number(t.dataset.day) || (world.day - Number(t.dataset.day) > 30 && performance.now() - Number(t.dataset.shown) > 4000))) { t.classList.add('out'); setTimeout(() => t.remove(), 400); }
   // A feast the town keeps: the procession, and what is done that day.
@@ -820,6 +847,7 @@ function applyLessonGates() {
   // A hub shows while any of its tabs is open to the player, and names the first of them.
   for (const b of $$('.rail [data-hub]')) { const first = started ? hubTabs(b.dataset.hub)[0]?.[0] : HUBS[b.dataset.hub][1][0][0]; b.hidden = !first; if (first) b.dataset.panel = first; }
   for (const b of $$('.scales [data-view-level]')) keep(b, lesson?.views.includes(b.dataset.viewLevel));
+  keep($('.scales [data-action="scale-world"]'), lesson?.views.includes('world'));
   for (const b of $$('#lens-list [data-overlay]')) keep(b, b.dataset.overlay === 'none' || lesson?.overlays?.includes(b.dataset.overlay));
   keep($('.lenses'), lesson?.overlays?.length);
 }
@@ -1220,7 +1248,7 @@ function setOverlay(value) {
 function syncLenses() {
   const list = $('#lens-list'), current = $('#overlay').value;
   for (const opt of $('#overlay').querySelectorAll('[data-extension-option]')) {
-    if (!list.querySelector(`[data-overlay="${CSS.escape(opt.value)}"]`)) list.insertAdjacentHTML('beforeend', `<button data-overlay="${e(opt.value)}" data-tip="${e(opt.textContent)}">${ico('puzzle', 28)}</button>`);
+    if (!list.querySelector(`[data-overlay="${CSS.escape(opt.value)}"]`)) list.insertAdjacentHTML('beforeend', `<button data-overlay="${e(opt.value)}" data-label="${e(opt.textContent.replace(/^Extension:\s*/i, '').replace(/^./, c => c.toUpperCase()))}" data-note="Extension" data-tip="${e(opt.textContent)}">${ico('puzzle', 28)}</button>`);
   }
   $$('#lens-list [data-overlay]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.overlay === current)));
   $('#lens-toggle').classList.toggle('on', current !== 'none');
@@ -1303,7 +1331,7 @@ function startGame(candidate, generation) {
   started = true; paused = true; selected = null; tool = null;
   trend = { day: -1, samples: [] }; series = [];
   seenYears = candidate.living?.years.length || 0; dismissedTips.clear();
-  lastEvent = world.events[0]?.id ?? -1; feastDay = world.day;
+  lastEvent = world.events[0]?.id ?? -1; feastDay = world.day; comitiaSeen = lastPoll(world)?.day ?? 0;
   speed = 1; budget = 0; diary = new FestivalDiary();
   document.body.classList.add('playing');
   $('#welcome').hidden = true; $('#placement').hidden = true;
@@ -1411,7 +1439,9 @@ function simpleSettings() {
   <div class="opts play-opts">
    <label class="opt">${ico('hourglass',30)}<span>Slowest speed</span><select id="day-seconds">${paces.map(v=>`<option value="${v}" ${v===1/dayRate(1,settings.daySeconds)?'selected':''}>${v} s per day</option>`).join('')}</select></label>
    ${toggle('feast-cards','Festival cards','festival',settings.feastCards!==false,'Show each rite once per visit. Full calendar under Almanac.')}
+   ${toggle('comitia-setting','Election day','society',settings.comitia!==false,'Stop on the day of the vote and hear the count read out')}
    <label class="opt">${ico('camera', 30)}<span>Detail</span><select id="graphics-setting" aria-label="Landscape detail"><option value="auto" ${q === 'auto' ? 'selected' : ''}>Adaptive</option><option value="ultra" ${q === 'ultra' ? 'selected' : ''}>Full (any GPU)</option><option value="low" ${q === 'low' ? 'selected' : ''}>Light</option><option value="canvas" ${q === 'canvas' ? 'selected' : ''}>Illustrated 2D</option></select></label>
+   ${toggle('light-setting', 'The Roman day', 'fair', settings.livingLight !== false, 'The sun crosses the sky through the twelve hours; lamps are lit at night. Off keeps a fixed afternoon')}
    ${toggle('motion-setting', 'Calm motion', 'eye', settings.reducedMotion, 'Still water and fewer moving figures')}
    ${toggle('guide-setting', 'First-year guide', 'laurel', settings.guide !== false)}
    ${toggle('hover-setting', 'Hover cards', 'info', settings.hoverCards !== false)}
@@ -1485,6 +1515,7 @@ function renderPanelBody() {
   }
   if (panel === 'history') { setHeader('history', 'Compendium', 'History and sources'); body.innerHTML = civilopediaPanel(historyKey, world) + '<p class="fine-print">A name underlined in the game is a person the sources record, and opens a reference. A plain name is an invented person of a kind the sources attest.</p>'; paintIcons(body); return; }
   if (panel === 'editor') { setHeader('editor', 'Worldmaker’s table', 'Separate from your campaign'); body.innerHTML = editor.html(); return; }
+  if (panel === 'comitia') { setHeader('society', 'Election day', `The comitia at ${townName()}`); body.innerHTML = comitiaPanel(world, comitiaStep, { dateLabel, town: townName() }); return; }
   if (panel === 'settings') { setHeader('settings', 'Settings'); body.innerHTML = simpleSettings(); return; }
   if (panel === 'advanced') { setHeader('advanced', 'Tabularium', 'The record office'); body.innerHTML = advancedSettings(); const c = body.querySelector('#commentary-setting'); if (c) c.checked = settings.commentary === true; return; }
   if (panel === 'menu') { setHeader('menu', 'Ager Romanus', dateLabel(world.day)); body.innerHTML = gameMenu(); return; }
@@ -1581,6 +1612,7 @@ function paletteEntries() {
   const out = Object.keys(HUBS).flatMap(h => hubTabs(h).map(([k, label, icon]) => ({ label, hint: HUBS[h][0], icon, run: () => openPanel(k) })));
   out.push({ label: 'Goals & honours', hint: 'Your term', icon: 'target', run: () => openPanel('goals') }, { label: 'Settings', hint: 'Game', icon: 'settings', run: () => openPanel('settings') });
   for (const [level, label] of [['city', 'Town map'], ['hinterland', 'Countryside map'], ['world', 'Regional map']]) out.push({ label, hint: 'View', icon: 'region', run: () => $(`.scales [data-view-level="${level}"]`)?.click() });
+  out.push({ label: 'Mediterranean map', hint: 'View', icon: 'world', run: () => $('.scales [data-action="scale-world"]')?.click() });
   for (const g of constructionGroups(BUILDINGS)) out.push({ label: `Build: ${g.label}`, hint: 'Construction', icon: 'works', run: () => { setViewLevel('city'); showCategory(g.id); } });
   return out;
 }
@@ -1622,9 +1654,35 @@ function closePanel() {
 }
 function showHistory(key) { historyKey = key; openPanel('history'); }
 
+// What the hour means for the ear: night, first light, and whether it is the warm half of the year (insects sing).
+function hourOfSound() {
+  const h = viewLevel === 'city' ? renderer.hourInfo?.() : null; if (!h) return null;
+  const day = ((world.day % 360) + 360) % 360;
+  return { night: h.night ? 1 : 0, dawn: !h.night && h.index <= 1, warm: day >= 45 && day < 225 };
+}
+// The Roman hour beside the sundial. It follows the light of the town view and is hidden under the fixed afternoon.
+let hourShown = '';
+function updateHour(force = false) {
+  const el = $('#hora'), dial = $('#pause'), h = started && viewLevel === 'city' ? renderer.hourInfo?.() : null;
+  if (el.hidden !== !h) el.hidden = !h;
+  dial.classList.toggle('hour', !!h);
+  if (!h) { hourShown = ''; return; }
+  el.style.setProperty('--at', h.phase.toFixed(3));
+  // The sun rides round the dial: up over the top from sunrise (left) to sunset (right), and quickly back underneath at night.
+  dial.style.setProperty('--sun', `${(h.phase < DAY_SHARE ? h.phase / DAY_SHARE * 180 - 90 : (h.phase - DAY_SHARE) / (1 - DAY_SHARE) * 180 + 90).toFixed(1)}deg`);
+  dial.classList.toggle('night', !!h.night);
+  if (!force && hourShown === h.label) return;
+  hourShown = h.label; el.classList.toggle('night', h.night);
+  el.firstElementChild.textContent = h.label; el.dataset.tip = h.note;
+  const out = $('#photo-hour output'); if (out) out.textContent = h.label;
+}
 function togglePhoto(on = !document.body.classList.contains('photo')) {
   document.body.classList.toggle('photo', on);
   renderer.setPhotoMode?.(on);
+  // In photo mode the hour can be chosen; leaving it lets the day turn again.
+  const slider = $('#photo-hour'), webgl = !!renderer.hourInfo;
+  slider.hidden = !on || !webgl || viewLevel !== 'city';
+  if (webgl) { if (on && !slider.hidden) { const now = renderer.lightPhase(); slider.querySelector('input').value = Math.round((now ?? .57) * 1000); if (now === null) renderer.setHour(.57); } else renderer.setHour(null); updateHour(true); }
   hideTip(); hideHoverCard(); updateLandmarks();
   if (on) notify(`Photo mode — press ${keyLabel(keyBindings.photo)} or Esc to return`, false, 'camera');
 }
@@ -1718,11 +1776,20 @@ async function action(name, el = null) {
     case 'atlas-hinterland': setViewLevel('hinterland'); break;
     case 'atlas-locate': enterAtlasPlace(atlasPlace(atlas.selected)); break;
     case 'close-rural': ruralSelection = null; rural.selection = null; updateRuralInspector(); break;
+    case 'scale-world': if (viewLevel !== 'world') setViewLevel('world'); if (viewLevel === 'world' && atlas.level !== 'world') { setAtlasLevel('world'); $('#atlas-inspector').hidden = true; } break;
     case 'outer-atlas': setAtlasLevel(atlas.level === 'world' ? 'region' : 'world'); $('#atlas-inspector').hidden = true; break;
     case 'close-atlas-place': $('#atlas-inspector').hidden = true; break;
     case 'random-seed': $('#seed').value = Math.floor(Math.random() * 2147483647); break;
     case 'lenses': { const list = $('#lens-list'); list.hidden = !list.hidden; $('#lens-toggle').setAttribute('aria-expanded', String(!list.hidden)); syncLenses(); break; }
     case 'photo': if (panel) closePanel(); togglePhoto(true); break;
+    case 'comitia-replay': comitiaStep = 0; openPanel('comitia'); break;
+    case 'comitia-next': case 'comitia-all': {
+      const last = comitiaSteps(world);
+      comitiaStep = name === 'comitia-all' ? last : Math.min(last, comitiaStep + 1);
+      renderPanel(); sound.cue(comitiaStep === last ? 'open' : 'time');
+      ($('#modal-body [data-action="comitia-next"]') ?? $('#modal-body [data-action="close"]'))?.focus();
+      break;
+    }
     case 'fullscreen': (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => notify('This browser would not go full screen.', true)); break;
     case 'keys': toggleKeys(); break;
     case 'reset-keys': keyBindings = defaultBindings(); settings.keyBindings = {...keyBindings}; persistSettings(); rebinding = null; toggleKeys(true); $('#keys [data-action="reset-keys"]').focus(); $('#key-status').textContent = 'Keyboard defaults restored.'; break;
@@ -1778,7 +1845,10 @@ async function action(name, el = null) {
       if(rules.settlementRevision&&!coverageGap&&$('#civic-year').checked&&(scenario===GENERATED_SCENARIO.id||Object.hasOwn(mandates,scenario))) rules.civicRevision='civic-v1';
       const options = { historyMode: $('#history-mode').value, scenario, content, ...rules, ...(chosenEra && rules.settlementRevision && TOWNS[scenario]?.eras?.[chosenEra - 1] ? { era: chosenEra } : {}) };
       let candidate=createWorld(seed,options);
-      if (rules.settlementRevision && campaignGoals(candidate) && $('#approach-streets').checked && !coverageGap) {
+      // Surveyed plans (1.64): the town redrawn on its real ground, written into the campaign's content as parcels.
+      const surveyed = rules.settlementRevision && $('#surveyed-plans').checked && !coverageGap ? surveyedContent(content, candidate) : content;
+      if (surveyed !== content) candidate = createWorld(seed, { ...options, content: surveyed });
+      else if (rules.settlementRevision && campaignGoals(candidate) && $('#approach-streets').checked && !coverageGap) {
         const adapted=approachContent(content,candidate);
         if(adapted!==content)candidate=createWorld(seed,{...options,content:adapted});
       }
@@ -1832,7 +1902,7 @@ async function action(name, el = null) {
       const restored = loadWorld(roadUndo.before), label = roadUndo.label;
       try { recovery.checkpoint(restored); } catch (err) { notify('Undo rejected: ' + err.message, true); break; }
       beginCampaignIntent(); world = restored; selected = null;
-      news.reset(world); renderer.distribution = null; lastEvent = world.events[0]?.id ?? -1;
+      news.reset(world); renderer.distribution = null; lastEvent = world.events[0]?.id ?? -1; comitiaSeen = lastPoll(world)?.day ?? 0;
       $('#toasts').replaceChildren();
       renderer.setSelected(null); renderer.setWorld(world); updateHUD();
       notify(`${label[0].toUpperCase()}${label.slice(1)} undone.`, false, 'undo');
@@ -2054,6 +2124,7 @@ bindEconomyForms(issue, notify);
 bindConstructionForms(issue);
 document.addEventListener('input', ev => {
   const el = ev.target;
+  if (el.closest?.('#photo-hour')) { renderer.setHour?.(Number(el.value) / 1000); updateHour(true); return; }
   if (el.dataset.audioMix) {
     sound.setMix({ [el.dataset.audioMix]: Number(el.value) }); titleState();
     const output = el.parentElement.querySelector('output');
@@ -2083,10 +2154,12 @@ document.addEventListener('change', ev => {
   else if (el.id === 'score-choice') sound.score?.choose(el.value);
   else if (el.id === 'graphics-setting') { settings.graphicsQuality = el.value; persistSettings(); notify('Detail applies the next time the game opens.', false, 'camera'); }
   else if (el.dataset.audioMix) { sound.setMix({ [el.dataset.audioMix]: Number(el.value) }); titleState(); settings.audioMix = { ...sound.mix }; persistSettings(); }
+  else if (el.id === 'comitia-setting') { settings.comitia = el.checked; persistSettings(); }
+  else if (el.id === 'light-setting') { settings.livingLight = el.checked; renderer.setLivingLight?.(el.checked); persistSettings(); updateHour(true); }
   else if (el.id === 'motion-setting') {
     settings.reducedMotion = el.checked;
     renderer.setReducedMotion(el.checked); atlas.setReducedMotion(el.checked); rural.setReducedMotion(el.checked);
-    document.body.classList.toggle('reduced-motion', el.checked); persistSettings();
+    document.body.classList.toggle('reduced-motion', el.checked); persistSettings(); updateHour(true);
   } else if (el.id === 'latin-setting' || el.id === 'latin-names') {
     settings.latin = el.checked; $('#latin-names').checked = el.checked; persistSettings(); setLatinNames(el.checked); updateHUD(true); updateInspector(); if (panel) renderPanel();
   } else if (el.id === 'sources-setting') { settings.sources = el.checked; persistSettings(); document.body.classList.toggle('sources', el.checked);
@@ -2294,6 +2367,7 @@ function loop(time) {
     if (renderer.activity) renderer.activity.dayFraction = renderer.dayFraction;
   }
   if(started&&viewLevel==='hinterland')rural.setPresentationTime({dayFraction:budget,paused:paused||document.hidden||!!remote.view,reducedMotion:settings.reducedMotion});
+  updateHour();
   const signalsVisible = started && !remote.view && viewLevel === 'city' && !document.hidden && !document.body.classList.contains('photo');
   if (news.layer.hidden === signalsVisible) news.layer.hidden = !signalsVisible;
   if (signalsVisible && !panel && time - signalFrame > 48) {
@@ -2304,7 +2378,7 @@ function loop(time) {
     const context = renderer.getViewContext?.();
     minimap.draw(context, selected);
     updateLandmarks();
-    sound.setAmbience({ paused: paused || !!panel || !!remote.view?.region.paused, weather: skyOf(world), district: viewLevel === 'city' ? districtSounds(context) : viewLevel === 'hinterland' ? ruralSounds(rural) : [] });
+    sound.setAmbience({ paused: paused || !!panel || !!remote.view?.region.paused, weather: skyOf(world), district: viewLevel === 'city' ? districtSounds(context) : viewLevel === 'hinterland' ? ruralSounds(rural) : [], hour: hourOfSound() });
     lastDistrict = time;
   }
   if (started && time - lastSave > 3e4) { saveLocal(true); lastSave = time; }

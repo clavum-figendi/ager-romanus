@@ -1,3 +1,5 @@
+import {SURVEYED_GREEK_TEMPLES} from './surveyed-temples.js';
+import {streetPlan} from './town-streets.js';
 import {lookFor,localCulture} from './place-look.js';
 // Pure presentation helpers. Never read or advance the simulation RNG.
 import { TOWNS } from './towns.js';
@@ -58,7 +60,7 @@ export function terrainHeights(map,geography={}){
   let hills=0,trees=0,far=0,inland=0,count=0;
   for(let dz=-1;dz<=0;dz++)for(let dx=-1;dx<=0;dx++){
    const xx=x+dx,zz=z+dz;if(xx<0||zz<0||xx>=map.width||zz>=map.height)continue;
-   const i=zz*map.width+xx,t=map.tiles[i];if(!t)continue;count++;hills+=t.terrain==='hill'||(!open[i]&&t.terrain!=='water');trees+=t.terrain==='forest';wet[z*W+x]||=t.terrain==='water';
+   const i=zz*map.width+xx,t=map.tiles[i];if(!t)continue;count++;hills+=t.terrain==='hill'||(!open[i]&&t.terrain!=='water');trees+=t.terrain==='forest';wet[z*W+x]+=t.terrain==='water';
    if(shaped){far+=tame[i];inland+=shore[i];}
   }
   const i=z*W+x,n=Math.max(count,1);share[i]=hills/n;wood[i]=trees/n;wild[i]=smooth01((far/n-1)/6);dry[i]=Math.min(1,inland/n/20);
@@ -67,7 +69,11 @@ export function terrainHeights(map,geography={}){
  const spread=(field,passes)=>{let a=field;for(let p=0;p<passes;p++){const b=new Float32Array(a.length);for(let z=0;z<H;z++)for(let x=0;x<W;x++){let sum=0,k=0;for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,zz=z+dz;if(xx>=0&&zz>=0&&xx<W&&zz<H){sum+=a[zz*W+xx];k++;}}b[z*W+x]=sum/k;}a=b;}return a;};
  const ridge=relief.wood?spread(wood,3):wood,size=Math.max(map.width,map.height);
  for(let z=0;z<H;z++)for(let x=0;x<W;x++){
-  const i=z*W+x;if(wet[i]){out[i]=-.035;continue;}
+  const i=z*W+x;
+  // A corner with water on every side lies under it. Where land and water share a corner the bank is cut on the
+  // slant: the corner of a parcel that juts into the water sinks, and the corner the water reaches into stands just
+  // clear of it, so a river crossing the grid at an angle has a slanting bank, not a staircase.
+  if(wet[i]){const around=(x>0&&x<W-1?2:1)*(z>0&&z<H-1?2:1);out[i]=wet[i]>=around?-.035:wet[i]*4>=around*3?-.05:wet[i]*2>=around?-.004:.03;continue;}
   let sum=share[i]*4,weight=4;
   for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,zz=z+dz;if((dx||dz)&&xx>=0&&zz>=0&&xx<W&&zz<H){sum+=share[zz*W+xx];weight++;}}
   const s=sum/weight;out[i]=.075+s*s*(3-2*s)*lift+noise(x,z)*.025;
@@ -86,7 +92,9 @@ export function heightAt(x,z,map,heights){
 }
 export const isRoad=t=>!!t&&(t.road||t.building?.type==='road');
 export function neighbors(tile,map){return [[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dz])=>{const x=tile.x+dx,z=tile.y+dz;return x>=0&&z>=0&&x<map.width&&z<map.height?map.tiles[z*map.width+x]:null;}).filter(Boolean);}
-export function roadSegments(map){const out=[];for(const t of map.tiles)if(isRoad(t)){const ns=neighbors(t,map).filter(isRoad);if(ns.length)for(const n of ns)out.push({tile:t,x:t.x+.5,z:t.y+.5,dx:(n.x-t.x)*.51,dz:(n.y-t.y)*.51});else out.push({tile:t,x:t.x+.5,z:t.y+.5,dx:.35,dz:0});}return out;}
+// Half-lengths of street from each street parcel towards its neighbours, along the straightened line of the street
+// (town-streets.js): a street stored as a staircase of parcels is drawn, and walked, as the straight street it was.
+export function roadSegments(map){const out=[],plan=streetPlan(map);for(const t of map.tiles)if(isRoad(t)){const [x,z]=plan.point(t.id),ns=neighbors(t,map).filter(isRoad);if(ns.length)for(const n of ns){const [u,v]=plan.point(n.id);out.push({tile:t,x,z,dx:(u-x)*.51,dz:(v-z)*.51});}else out.push({tile:t,x,z,dx:.35,dz:0});}return out;}
 // A visual hint, not an authority check. The onSelect consumer must validate.
 export function placementHint(tile,type,map,definitions){
  if(!tile||!type)return 'blocked';
@@ -171,8 +179,9 @@ const GREEK_TEMPLES = Object.freeze({ 'paestum-273': [[28, 37], [28, 39], [31, 2
 export function greekTemples(world) {
   const map = world?.map, list = GREEK_TEMPLES[world?.options?.scenario];
   if (!list || !map) return new Set();
-  const pad = (map.width - 64) / 2;
-  return new Set(list.map(([x, y]) => (y + pad) * map.width + x + pad).filter(id => map.tiles[id]?.building?.type === 'temple'));
+  const pad = (map.width - 64) / 2, surveyed = map.width === 96 ? SURVEYED_GREEK_TEMPLES[world.options.scenario] ?? [] : [];
+  // A surveyed sheet (1.64) sets the same temples on its own ground.
+  return new Set([...list.map(([x, y]) => (y + pad) * map.width + x + pad), ...surveyed.map(([x, y]) => y * map.width + x)].filter(id => map.tiles[id]?.building?.type === 'temple'));
 }
 // How each town's walls were built. Cosa and Alba Fucens have circuits of polygonal limestone blocks fitted without
 // mortar (third century). At Tarraco the lower courses are huge rough blocks and the upper ashlar, of the second century;

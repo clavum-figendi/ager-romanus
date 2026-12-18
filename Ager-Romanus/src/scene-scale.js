@@ -15,9 +15,10 @@ export function actorScale(a){
 
 // North is -Z. Follow the solar declination through the game's 360-day
 // farming year, which starts in March. Hold local solar time at mid-afternoon.
+export const latitudeOf=world=>placeForWorld(world)?.lat??41.76;
 export function solarDirection(world){
  const rad=Math.PI/180;
- const latitude=(placeForWorld(world)?.lat??41.76)*rad;
+ const latitude=latitudeOf(world)*rad;
  const declination=23.44*rad*Math.sin(2*Math.PI*((world.day??0)-20)/360);
  const hour=35*rad;
  const meridian=Math.cos(declination)*Math.cos(hour);

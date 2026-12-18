@@ -11,6 +11,10 @@ The WebGL town uses an orthographic camera and parcel coordinates. The scene rem
 
 The draw call and triangle counters in `diagnostics()` describe the main color pass. The shadow pass and fullscreen composite also use GPU time. For end-to-end timings, use the synchronized readback in `tests/scene-performance.browser.mjs`.
 
+## Streets and walls
+
+`town-streets.js` recovers straight streets from the staircases of parcels the survey stores, and `town-circuit.js` traces the walls as long straight faces with gates and sparse towers. Both read the map and change nothing. Buildings beside an oblique street are drawn inside a frame (`Batches.framed`) that turns them square to it. Picking and placement still work on the square parcels, so a straightened street can lie up to three quarters of a parcel from the centre of a parcel it belongs to.
+
 ## Detail and ownership
 
 - `scene-civic.js` builds the forum and wall towers through the same batching and scaling system as other buildings. Imported regional houses and workshops still use the project's licensed atlases and ambient occlusion maps.
@@ -26,7 +30,7 @@ Run `node --test tests/scene-*.test.js` from the source directory. With `npm sta
 
 The simulation grid compresses different plots to a common size. In the town view, adults stand 0.166 parcels tall to fit the residential doorways. Livestock, carts and street furniture use these figures as a visual reference. Large public buildings still fit their allotted plots. The campaign map scale cannot be used to measure individual buildings.
 
-The sun follows the atlas latitude at a fixed afternoon hour. The seasonal cycle starts in March, lasts 360 game days and uses a modern approximation of solar declination. A town without coordinates uses the latitude of Ostia. The ground shader samples the simulation height field, blends stone according to local slope and elevation, and carries street wear across the terrain. The geology and vegetation are interpretive. No new archaeological surveys or elevation datasets are included.
+The sun follows the atlas latitude and the date. With **The Roman day** on (the default), `roman-day.js` turns it through the whole day on the animation clock, from sunrise to sunset and through a shortened night lit by a moon set opposite the sun; `scene-lighting.js` grades the picture for the hour, adds cloud shadows and draws the lamp pass of `scene-lamps.js` after the composite. With it off, or under Calm motion, the sun holds the fixed afternoon hour of earlier releases and the picture is unchanged. The seasonal cycle starts in March, lasts 360 game days and uses a modern approximation of solar declination. The turning of the light is a presentation: it does not follow the calendar clock, which can run many days a second. A town without coordinates uses the latitude of Ostia. The ground shader samples the simulation height field, blends stone according to local slope and elevation, and carries street wear across the terrain. The geology and vegetation are interpretive. No new archaeological surveys or elevation datasets are included.
 
 The civic renderer uses the existing scenario locations for the three Doric temples at Paestum and the temple of Apollo at Corinth. The column counts and fluting distinguish the monuments. The paint, roof finishes, proportions and completed state are artistic choices. Town walls follow the game's masonry classifications. The 174 BCE transition between earlier and later street and forum treatments uses the game's shared paving date. It is a visual convention across towns with different local chronologies.
 

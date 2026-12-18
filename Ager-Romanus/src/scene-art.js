@@ -78,8 +78,8 @@ export function createArtResources(quality,{onChange=()=>{},loadTextures=true,lo
  // Painterly Mediterranean ground: the 0 A.D. bitmap supplies grain detail only;
  // colour comes from seasonal palettes broken up by low-frequency value noise,
  // bare-earth patches and (in spring) scattered flowers. Presentation only.
- const season={value:0},snow={value:0};
- const terrainGLSL=`uniform sampler2D townShade;uniform vec2 townSize;uniform sampler2D surfaceMap;uniform sampler2D grassMap;uniform sampler2D regionalGrass;uniform float regionalBlend;uniform float field;varying float slope;uniform float season;uniform float snow;uniform vec3 landTint;uniform vec3 earthTone;uniform vec3 rockTone;uniform float arid;uniform vec2 altRock;
+ const season={value:0},snow={value:0},yearDay={value:0};
+ const terrainGLSL=`uniform sampler2D townShade;uniform vec2 townSize;uniform sampler2D surfaceMap;uniform sampler2D grassMap;uniform sampler2D regionalGrass;uniform float regionalBlend;uniform float field;uniform float yearDay;varying float slope;uniform float season;uniform float snow;uniform vec3 landTint;uniform vec3 earthTone;uniform vec3 rockTone;uniform float arid;uniform vec2 altRock;
 uniform sampler2D roadMap;uniform float paved;
 float tAlt=0.;
 float tHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -129,7 +129,22 @@ vec3 terrainColor(vec2 p,vec4 edgeMask){
  // Rows of stubble over tilled soil. Fade the grooves at distance.
  float row=p.x*8.+.19*tNoise(p*2.);
  float furrow=pow(abs(cos(3.14159*row)),6.);
- if(field>.5&&field<1.5)c*=vec3(1.,.89,.64)*(1.-.24*furrow*(1.-smoothstep(.12,.48,fwidth(row))));
+ if(field>.5&&field<1.5){
+  // The cereal year on the ground itself (day 0 is the first of March): winter wheat and emmer stand green
+  // through spring, ripen to gold for the June harvest, lie as pale stubble through the summer, are ploughed
+  // and sown in October and November, and show thin green over dark earth in winter (Varro 1.29-34; Columella 2.8).
+  // Neighbouring strips run a few days apart, as different hands and soils did.
+  float d=mod(yearDay+13.*(tNoise(floor(p*.5)*1.7+2.3)-.5)+360.,360.);
+  vec3 shoots=vec3(.64,.83,.47),green=vec3(.60,.84,.46),ripe=vec3(1.,.89,.64),stubble=vec3(1.03,.96,.78),plough=vec3(.68,.56,.45);
+  vec3 tone=mix(shoots,green,smoothstep(0.,34.,d));
+  tone=mix(tone,ripe,smoothstep(72.,108.,d));
+  tone=mix(tone,stubble,smoothstep(122.,146.,d));
+  tone=mix(tone,plough,smoothstep(204.,232.,d));
+  tone=mix(tone,shoots,smoothstep(268.,330.,d));
+  // Furrows read strongly on ploughed and stubble ground and are hidden under a standing crop.
+  float standing=smoothstep(10.,40.,d)*(1.-smoothstep(118.,132.,d));
+  c*=tone*(1.-mix(.3,.1,standing)*furrow*(1.-smoothstep(.12,.48,fwidth(row))));
+ }
  // palettes are authored as display colours; convert to linear light
  vec3 base=pow(mix(ground,c,min(field,1.)*a),vec3(2.1));
  float dist=1.-local.b;
@@ -153,7 +168,7 @@ ${terrainGLSL}void main(){tAlt=worldPoint.y;gl_FragColor=vec4(terrainColor(world
  const surfaces=[['grass',grass],['wheat',farmland],['rock',dirt]];
  if(ground==='savanna')surfaces.push(['sand',load('savanna-sand',THREE.SRGBColorSpace,true)]);
  for(const [key,map]of surfaces){
-  const uniforms={...groundUniforms,surfaceMap:{value:map},grassMap:{value:grass},regionalGrass:{value:regionalGrass},regionalBlend:{value:ground ? .67 : 0},field:{value:key==='wheat'?1:key==='sand'?2:0},season,snow};
+  const uniforms={...groundUniforms,surfaceMap:{value:map},grassMap:{value:grass},regionalGrass:{value:regionalGrass},regionalBlend:{value:ground ? .67 : 0},field:{value:key==='wheat'?1:key==='sand'?2:0},season,snow,yearDay};
   if(quality==='economy'){materials[key]=new THREE.ShaderMaterial({uniforms,vertexShader:terrainVertex,fragmentShader:terrainFragment});continue;}
   // Full detail: physically lit and shadow-receiving, so buildings and trees
   // ground themselves with contact shadows.
@@ -213,6 +228,6 @@ ${terrainGLSL}void main(){tAlt=worldPoint.y;gl_FragColor=vec4(terrainColor(world
  const api={cityArt,geometries,materials,maps,aoTextures,ready,season,culture,ground,
   /** The colours of the place (place-look.js): soil, rock, water and leaf. */
   setLook(look){groundUniforms.landTint.value.set(...look.land);groundUniforms.earthTone.value.set(...look.earth);groundUniforms.rockTone.value.set(...look.rock);groundUniforms.arid.value=look.arid;groundUniforms.altRock.value.set(...look.altRock);materials.sea?.uniforms?.tone?.value.set(...look.sea);materials.water?.uniforms?.tone?.value.set(...look.fresh);materials.paintedTrees?.uniforms?.leafTone?.value.set(...look.leaf);houseTints.wallTint.value.set(...look.tints.plaster);houseTints.roofTint.value.set(...look.tints.roof);},
-  setSeason(day,depth=0){season.value=Math.floor(((Number(day)||0)%360+360)%360/90);snow.value=depth;},diagnostics:()=>({ready:!disposed&&pending===0&&errors.length===0,loaded,pending,errors:[...errors],models:availableModels.length,disposed}),dispose(){if(disposed)return;disposed=true;for(const m of Object.values(materials))m.dispose();for(const g of Object.values(geometries))g.dispose();for(const t of textures.values())t.dispose();groundShade.dispose();}};
+  setSeason(day,depth=0){yearDay.value=((Number(day)||0)%360+360)%360;season.value=Math.floor(yearDay.value/90);snow.value=depth;},diagnostics:()=>({ready:!disposed&&pending===0&&errors.length===0,loaded,pending,errors:[...errors],models:availableModels.length,disposed}),dispose(){if(disposed)return;disposed=true;for(const m of Object.values(materials))m.dispose();for(const g of Object.values(geometries))g.dispose();for(const t of textures.values())t.dispose();groundShade.dispose();}};
  return api;
 }

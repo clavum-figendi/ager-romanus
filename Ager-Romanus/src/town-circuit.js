@@ -1,4 +1,5 @@
-// The town circuit, shared by the rules (burials outside the walls) and the renderers (the walls). Imports nothing.
+// The town circuit, shared by the rules (burials outside the walls) and the renderers (the walls).
+// The rules read only townMask and insideCircuit, which read nothing but the map.
 // The town circuit. The walls close round the built town (its houses, civic buildings, the streets between them and
 // the yards they enclose) and never round fields, estates or rural works; they reach out to a landing that lies close
 // by, so the quays sit inside a gate; a shore needs no wall. Settlements that grow beyond the circuit are suburbs.
@@ -55,21 +56,118 @@ export function insideCircuit(map, t, margin = 0) {
   return false;
 }
 
-// The line of the walls, for the renderers: the edge of the circuit traced into runs of wall and simplified to a
-// polygonal trace, as the colonists laid their circuits along the brow of the ground. A shore needs no wall, so a run
-// ends where the circuit meets water. Points are in parcel units; the inside lies to the right of travel.
+// The line of the walls, for the renderers. A colony's circuit was laid out in long straight stretches: a rectangle
+// where the ground allowed (the Ostia castrum, 194 by 126 metres), a polygon of straight faces along the brow of a
+// hill elsewhere (Cosa, Alba Fucens). It enclosed more than the houses: open ground inside the walls was normal.
+// So the edge of the built town is first closed over its notches, then traced, and each stretch is replaced by the
+// straight line that lies closest to it, moved outward until nothing of the town is left outside. A shore needs no
+// wall, so a run ends where the circuit meets water. Points are in parcel units; the inside lies to the right of travel.
+import {streetPlan} from './town-streets.js';
 
-const TOLERANCE = .7;
-function simplify(points) {
+const TOLERANCE = 1.3, STAND_OFF = .14;
+/** The enclosed ground: the town mask with notches up to four parcels wide filled, never over water. */
+/** The ground the walls enclose, one byte a parcel: the town inside its ring street where it has one, else the built town closed up. Render-only. */
+export function enceinte(map) {
+  const { width: W, height: H, tiles } = map, mask = townMask(map), R = 2;
+  const dry = i => tiles[i].terrain !== 'water';
+  const grown = new Uint8Array(W * H), out = new Uint8Array(W * H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    let any = 0;
+    for (let v = Math.max(0, y - R); v <= Math.min(H - 1, y + R) && !any; v++) for (let u = Math.max(0, x - R); u <= Math.min(W - 1, x + R); u++) if (mask[v * W + u]) { any = 1; break; }
+    grown[y * W + x] = any;
+  }
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x; if (mask[i]) { out[i] = 1; continue; }
+    if (!dry(i)) continue;
+    let all = 1;
+    for (let v = y - R; v <= y + R && all; v++) for (let u = x - R; u <= x + R; u++) if (u < 0 || v < 0 || u >= W || v >= H || !grown[v * W + u]) { all = 0; break; }
+    out[i] = all;
+  }
+  // A planned town has a street running round inside its walls. Where the streets close a ring about the forum,
+  // the ground inside the ring is the town, built on or not: the wall stands outside that street, as it did.
+  const street = i => tiles[i].road || tiles[i].building?.type === 'road', forum = tiles.findIndex(t => t.building?.progress === 100 && t.building.type === 'forum');
+  if (forum >= 0 && mask[forum]) {
+    const outside = new Uint8Array(W * H), queue = [], enter = i => { if (!outside[i] && !street(i)) { outside[i] = 1; queue.push(i); } };
+    for (let x = 0; x < W; x++) { enter(x); enter((H - 1) * W + x); } for (let y = 0; y < H; y++) { enter(y * W); enter(y * W + W - 1); }
+    for (let q = 0; q < queue.length; q++) { const i = queue[q], x = i % W; if (x) enter(i - 1); if (x < W - 1) enter(i + 1); if (i >= W) enter(i - W); if (i + W < W * H) enter(i + W); }
+    if (!outside[forum]) {
+      const ring = new Uint8Array(W * H), stack = [forum]; ring[forum] = 1; let size = 0;
+      while (stack.length) { const i = stack.pop(), x = i % W, y = (i - x) / W; size++; for (let v = y - 1; v <= y + 1; v++) for (let u = x - 1; u <= x + 1; u++) { const j = v * W + u; if (u >= 0 && v >= 0 && u < W && v < H && !ring[j] && !outside[j] && dry(j)) { ring[j] = 1; stack.push(j); } } }
+      // A ring of country roads far larger than the town is not its circuit.
+      let built = 0; for (let i = 0; i < W * H; i++) built += mask[i];
+      if (size <= Math.max(built * 6, 400) && size >= 16) {
+        // A ring that holds most of the town is then the whole circuit. Houses joined to the town from outside it (a landing,
+        // a suburb along a road) stay outside the walls, as suburbs did, in place of dragging a spur of wall out to them.
+        let held = 0; for (let i = 0; i < W * H; i++) held += mask[i] & ring[i];
+        if (held * 5 >= built * 3) out.fill(0);
+        // Streets that run on beyond the ring (the roads out of the gates) are not part of it: keep what touches enclosed ground.
+        for (let i = 0; i < W * H; i++) if (ring[i]) { if (!street(i)) { out[i] = 1; continue; } const x = i % W, y = (i - x) / W; let touches = false; for (let v = y - 1; v <= y + 1 && !touches; v++) for (let u = x - 1; u <= x + 1; u++) { const j = v * W + u; if (u >= 0 && v >= 0 && u < W && v < H && ring[j] && !street(j)) { touches = true; break; } } if (touches) out[i] = 1; }
+      }
+    }
+  }
+  return out;
+}
+function fit(points, a, b) {
+  let cx = 0, cy = 0; const n = b - a + 1;
+  for (let i = a; i <= b; i++) { cx += points[i][0]; cy += points[i][1]; }
+  cx /= n; cy /= n;
+  let xx = 0, xy = 0, yy = 0;
+  for (let i = a; i <= b; i++) { const u = points[i][0] - cx, v = points[i][1] - cy; xx += u * u; xy += u * v; yy += v * v; }
+  const angle = .5 * Math.atan2(2 * xy, xx - yy); let dx = Math.cos(angle), dy = Math.sin(angle);
+  if (dx * (points[b][0] - points[a][0]) + dy * (points[b][1] - points[a][1]) < 0) { dx = -dx; dy = -dy; }
+  return { cx, cy, dx, dy };
+}
+const across = (l, p) => (p[0] - l.cx) * l.dy - (p[1] - l.cy) * l.dx; // positive towards the outside
+const along = (l, p) => { const t = (p[0] - l.cx) * l.dx + (p[1] - l.cy) * l.dy; return [l.cx + l.dx * t, l.cy + l.dy * t]; };
+/** A traced edge as straight faces: each the closest line to its stretch, stood off so the whole stretch lies inside it. */
+function faces(points) {
+  const runs = [], split = (a, b) => {
+    const line = fit(points, a, b); let far = 0, at = a;
+    for (let i = a; i <= b; i++) { const d = Math.abs(across(line, points[i])); if (d > far) { far = d; at = i; } }
+    if (far <= TOLERANCE || b - a < 2) return runs.push({ a, b, line });
+    if (at === a || at === b) at = (a + b) >> 1;
+    split(a, at); split(at, b);
+  };
+  split(0, points.length - 1);
+  for (const r of runs) { let out = 0; for (let i = r.a; i <= r.b; i++) out = Math.max(out, across(r.line, points[i])); r.line.cx += r.line.dy * (out + STAND_OFF); r.line.cy -= r.line.dx * (out + STAND_OFF); }
+  return runs;
+}
+function meet(p, q, shared) {
+  const cross = p.dx * q.dy - p.dy * q.dx;
+  if (Math.abs(cross) > .3) { const t = ((q.cx - p.cx) * q.dy - (q.cy - p.cy) * q.dx) / cross, c = [p.cx + p.dx * t, p.cy + p.dy * t]; if (Math.hypot(c[0] - shared[0], c[1] - shared[1]) < 3) return [c]; }
+  // Nearly parallel faces at different stand-offs are joined by a short return.
+  return [along(p, shared), along(q, shared)];
+}
+/** Drops doubled points and spikes where the trace runs out and straight back. */
+function tidy(points, closed) {
+  let out = points.slice();
+  for (let pass = 0; pass < 6; pass++) {
+    const n = out.length, keep = [];
+    for (let i = 0; i < n; i++) {
+      const p = out[i], a = out[(i + n - 1) % n], b = out[(i + 1) % n], ends = !closed && (i === 0 || i === n - 1);
+      if (keep.length && Math.hypot(p[0] - keep.at(-1)[0], p[1] - keep.at(-1)[1]) < .45 && !(ends && i === n - 1)) continue;
+      if (!ends) { const ux = p[0] - a[0], uy = p[1] - a[1], vx = b[0] - p[0], vy = b[1] - p[1], l = Math.hypot(ux, uy) * Math.hypot(vx, vy); if (l > 1e-9 && (ux * vx + uy * vy) / l < -.6) continue; }
+      keep.push(p);
+    }
+    if (closed && keep.length > 2 && Math.hypot(keep[0][0] - keep.at(-1)[0], keep[0][1] - keep.at(-1)[1]) < .45) keep.pop();
+    if (keep.length === out.length) break; out = keep;
+  }
+  return out;
+}
+function straighten(points, closed) { return tidy(straightened(points, closed), closed); }
+function straightened(points, closed) {
   if (points.length < 3) return points;
-  const [ax, ay] = points[0], [bx, by] = points.at(-1), dx = bx - ax, dy = by - ay, len = Math.hypot(dx, dy) || 1;
-  let far = 0, at = 0;
-  for (let i = 1; i < points.length - 1; i++) { const d = Math.abs(dx * (points[i][1] - ay) - dy * (points[i][0] - ax)) / len; if (d > far) { far = d; at = i; } }
-  return far <= TOLERANCE ? [points[0], points.at(-1)] : [...simplify(points.slice(0, at + 1)).slice(0, -1), ...simplify(points.slice(at))];
+  if (!closed) { const runs = faces(points), out = [along(runs[0].line, points[0])]; for (let r = 1; r < runs.length; r++) out.push(...meet(runs[r - 1].line, runs[r].line, points[runs[r].a])); out.push(along(runs.at(-1).line, points.at(-1))); return out; }
+  // A closed circuit is opened at its two most distant points, so no face is cut short at an arbitrary start.
+  let a = 0, b = 0, far = -1;
+  for (let i = 0; i < points.length; i += Math.max(1, points.length >> 6)) for (let j = i + 1; j < points.length; j++) { const d = Math.hypot(points[i][0] - points[j][0], points[i][1] - points[j][1]); if (d > far) { far = d; a = i; b = j; } }
+  const one = points.slice(a, b + 1), two = [...points.slice(b), ...points.slice(0, a + 1)], runs = [...faces(one).map(r => ({ ...r, at: one[r.a] })), ...faces(two).map(r => ({ ...r, at: two[r.a] }))], out = [];
+  runs.forEach((r, i) => out.push(...meet(runs[(i + runs.length - 1) % runs.length].line, r.line, r.at)));
+  return out;
 }
 /** Wall runs as { points, closed }. */
 export function townWalls(map) {
-  const { width: W, height: H, tiles } = map, mask = townMask(map), out = new Map(), into = new Map(), key = (x, y) => y * (W + 1) + x;
+  const { width: W, height: H, tiles } = map, mask = enceinte(map), out = new Map(), into = new Map(), key = (x, y) => y * (W + 1) + x;
   const edge = (x0, y0, x1, y1) => { const k = key(x0, y0); if (!out.has(k)) out.set(k, []); out.get(k).push([x1, y1]); into.set(key(x1, y1), (into.get(key(x1, y1)) ?? 0) + 1); };
   const wall = (x, y) => !(x >= 0 && y >= 0 && x < W && y < H) ? false : !mask[y * W + x] && tiles[y * W + x].terrain !== 'water';
   for (let i = 0; i < W * H; i++) {
@@ -90,36 +188,60 @@ export function townWalls(map) {
   };
   const trace = start => { const points = [start]; for (let p = step(start, null); p; p = step(p, points.at(-2))) points.push(p); return points; };
   const runs = [];
-  for (const [k, ends] of out) while (ends.length && !into.get(k)) runs.push({ points: simplify(trace([k % (W + 1), Math.floor(k / (W + 1))])), closed: false });
-  for (const [k, ends] of out) while (ends.length) {
-    const loop = trace([k % (W + 1), Math.floor(k / (W + 1))]), [x0, y0] = loop[0];
-    let far = 0; loop.forEach(([x, y], i) => { if (Math.hypot(x - x0, y - y0) > Math.hypot(loop[far][0] - x0, loop[far][1] - y0)) far = i; });
-    runs.push({ points: [...simplify(loop.slice(0, far + 1)).slice(0, -1), ...simplify(loop.slice(far)).slice(0, -1)], closed: true });
+  for (const [k, ends] of out) while (ends.length && !into.get(k)) runs.push({ points: straighten(trace([k % (W + 1), Math.floor(k / (W + 1))]), false), closed: false });
+  for (const [k, ends] of out) while (ends.length) { const loop = trace([k % (W + 1), Math.floor(k / (W + 1))]); runs.push({ points: straighten(loop.slice(0, -1), true), closed: true }); }
+  // A scrap of wall a parcel or two long is no circuit.
+  return runs.filter(r => r.points.length > 1 && (r.closed || r.points.reduce((n, p, i) => i ? n + Math.hypot(p[0] - r.points[i - 1][0], p[1] - r.points[i - 1][1]) : 0, 0) > 2.5));
+}
+/** Where the straightened streets cross a face of the wall, as distances along it. */
+function crossings(a, b, lines) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy), out = [];
+  for (const line of lines) for (let i = 1; i < line.length; i++) {
+    const p = line[i - 1], q = line[i], ex = q[0] - p[0], ey = q[1] - p[1], cross = dx * ey - dy * ex; if (Math.abs(cross) < 1e-9) continue;
+    const t = ((p[0] - a[0]) * ey - (p[1] - a[1]) * ex) / cross, u = ((p[0] - a[0]) * dy - (p[1] - a[1]) * dx) / cross;
+    // A street that only touches the wall along its length is not a gate: it must pass through at an angle.
+    if (t > 0 && t < 1 && u >= -.02 && u <= 1.02 && Math.abs(cross) / (len * Math.hypot(ex, ey)) > .35) out.push(t * len);
   }
-  return runs;
+  out.sort((m, n) => m - n);
+  return out.filter((d, i) => !i || d - out[i - 1] > 1.6);
 }
 /**
- * The circuit as pieces to draw: lengths of wall about half a parcel long (from a to b), and towers at its corners and
- * ends, every three parcels along it and either side of a gate, which stands wherever a street passes through.
+ * The circuit as pieces to draw: lengths of wall about half a parcel long (from a to b); a gate wherever a street
+ * passes through; and towers. Towers were few on the walls of the middle Republic: they stand at the salient corners
+ * and at long intervals on a straight face, not every few paces (Cosa has eighteen on a mile of wall, most of them
+ * on its two exposed sides). `towers: false` leaves them out, for a circuit known to have had none.
+ * Every piece carries `turn`, the bearing of its face, so that gates and towers stand square to the wall.
  */
-export function wallPieces(map) {
+export function wallPieces(map, { towers = true } = {}) {
   const { width: W, height: H, tiles } = map, pieces = [], tile = (x, y) => x >= 0 && y >= 0 && x < W && y < H ? tiles[Math.floor(y) * W + Math.floor(x)] : null;
-  const wet = (x, y) => (tile(x, y)?.terrain ?? 'water') === 'water', tower = (x, y) => { if (!wet(x, y)) pieces.push({ kind: 'tower', x, y }); };
+  const wet = (x, y) => (tile(x, y)?.terrain ?? 'water') === 'water', lines = streetPlan(map).lines;
+  const tower = (x, y, turn) => { if (towers && !wet(x, y) && !pieces.some(p => p.kind !== 'wall' && Math.hypot(p.x - x, p.y - y) < 1.4)) pieces.push({ kind: 'tower', x, y, turn }); };
   for (const { points, closed } of townWalls(map)) {
-    for (let i = 0; i < points.length - (closed ? 0 : 1); i++) {
-      const [x0, y0] = points[i], [x1, y1] = points[(i + 1) % points.length], dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy), n = Math.max(1, Math.ceil(len / .5)), nx = -dy / len * .35, ny = dx / len * .35;
-      tower(x0, y0);
-      let gate = false;
-      for (let k = 0; k < n; k++) {
-        const x = x0 + dx * (k + .5) / n, y = y0 + dy * (k + .5) / n;
-        if (wet(x, y)) continue;
-        if (tile(x + nx, y + ny)?.road && tile(x - nx, y - ny)?.road) { if (!gate) { tower(x - dx / len * .42, y - dy / len * .42); tower(x + dx / len * .42, y + dy / len * .42); } gate = true; continue; }
-        gate = false;
-        pieces.push({ kind: 'wall', x, y, a: [x0 + dx * k / n, y0 + dy * k / n], b: [x0 + dx * (k + 1) / n, y0 + dy * (k + 1) / n] });
-        if (k % 6 === 5) tower(x, y);
-      }
+    const n = points.length, faces = closed ? n : n - 1;
+    // Gates first, so that no tower is set in a gateway.
+    const gates = [];
+    for (let i = 0; i < faces; i++) {
+      const a = points[i], b = points[(i + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy); if (len < 1.2) { gates.push([]); continue; }
+      const here = crossings(a, b, lines).filter(d => d > .7 && d < len - .7 && !wet(a[0] + dx * d / len, a[1] + dy * d / len));
+      gates.push(here);
+      for (const d of here) pieces.push({ kind: 'gate', x: a[0] + dx * d / len, y: a[1] + dy * d / len, turn: Math.atan2(dx, dy) });
     }
-    if (!closed) tower(...points.at(-1));
+    for (let i = 0; i < faces; i++) {
+      const a = points[i], b = points[(i + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy); if (len < 1e-6) continue;
+      const turn = Math.atan2(dx, dy), count = Math.max(1, Math.round(len / .5));
+      for (let k = 0; k < count; k++) {
+        const d0 = len * k / count, d1 = len * (k + 1) / count, mid = (d0 + d1) / 2, x = a[0] + dx * mid / len, y = a[1] + dy * mid / len;
+        if (wet(x, y) || gates[i].some(g => Math.abs(g - mid) < .46)) continue;
+        pieces.push({ kind: 'wall', x, y, a: [a[0] + dx * d0 / len, a[1] + dy * d0 / len], b: [a[0] + dx * d1 / len, a[1] + dy * d1 / len], turn });
+      }
+      // A tower at a salient corner (the wall turns by more than a sixth of a right angle), and every nine parcels of straight face.
+      const before = points[(i + n - 1) % n], bx = a[0] - before[0], by = a[1] - before[1], bl = Math.hypot(bx, by);
+      const corner = (closed || i > 0) && bl > 1e-6 ? Math.acos(Math.max(-1, Math.min(1, (bx * dx + by * dy) / (bl * len)))) : closed ? 0 : Math.PI;
+      if (corner > .26) tower(a[0], a[1], turn);
+      const spans = Math.floor(len / 9);
+      for (let k = 1; k <= spans; k++) { const d = len * k / (spans + 1); if (!gates[i].some(g => Math.abs(g - d) < 1.5)) tower(a[0] + dx * d / len, a[1] + dy * d / len, turn); }
+    }
+    if (!closed) { const a = points.at(-2), b = points.at(-1); tower(b[0], b[1], Math.atan2(b[0] - a[0], b[1] - a[1])); }
   }
   return pieces;
 }

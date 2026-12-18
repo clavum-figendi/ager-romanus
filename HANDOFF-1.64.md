@@ -83,3 +83,28 @@ These are follow-ups, not a claim that the underlying features are absent. Check
 - Keep every release traceable from source, with independent rebuilds and whatever regressions are worth automating.
 - Treat audio provenance and licensing as part of the release artifact, not an afterthought.
 - Include the regression fixtures with the source. Keep caches, local checks and verification logs outside the release.
+
+
+## Done in 1.64.0 · The Roman day
+
+- **Light:** `src/roman-day.js` (pure: solar path, Roman hours, the light of each hour), `src/scene-lamps.js` (lamp sites and the lamp pass), and the hour grade, cloud shadows and lamp pass in `src/scene-lighting.js`. `Renderer.setLivingLight`, `setHour` and `hourInfo` in `src/scene-renderer.js`. The classic afternoon is the path with `hourLight === null` and must keep rendering as before.
+- **Fields:** the `yearDay` uniform and the cereal-year tones in the terrain shader of `src/scene-art.js`.
+- **Election day:** `src/election-day.js` (pure) and `src/election-day-ui.js`; the panel is `comitia` in `src/main.js`. It reads `w.society.elections` and must never write to the world.
+- **Closing account:** `src/town-fates.js` (afterwords, remembrance, inscription) and `finale()` in `src/lessons-ui.js`.
+- Tests: `tests/roman-day.test.js`, `tests/scene-lamps.test.js`, `tests/election-day.test.js`, `tests/town-fates.test.js`.
+
+- **Streets:** `src/town-streets.js` (pure, imports nothing): `streetPlan(map)` fits straight streets to staircases and `frontage(map, tile)` gives the turn and set-back of a building beside one. `roadSegments`, the ground mask in `city-art.js`, `town-journeys.js` and the building loop in `scene-architecture.js` (through `Batches.framed`) all read it. It must stay read-only: `tests/town-streets.test.js` checks the state hash.
+- **Walls:** `townWalls` and `wallPieces` in `src/town-circuit.js` were rewritten; `townMask` and `insideCircuit`, which the rules use, were not touched. Pieces now carry `turn` and include `gate`.
+- **Night:** `activity.night` hides sleepers in `scene-activity.js`; `hourly()` in `src/audio.js` filters the street ambience.
+
+- **Surveyed plans:** `src/survey-sheet.js` is the drawing board (coast, river, blob, band, fields, town, road, allot, settle) and `src/surveyed-towns.js` holds one short function per town with the reasons in its comment. `surveyedContent(content, candidateWorld)` is called from campaign creation in `src/main.js`; it writes `initial.parcels` and never runs again. To change a town, edit its function and look at the result with the dev server; `tests/surveyed-towns.test.js` checks each site's geography (which side the sea is on, and so on), that the buildings are preserved, and that the world validates, saves and replays.
+- **Rules:** the only change is the optional `estate` on an initial parcel (`src/content.js`, `src/sim.js`, `rust/ager-core/src/content.rs`, `rust/ager-core/src/sim.rs`). `tools/conformance.mjs` has five `surveyed-*` vectors; `npm run conformance:rust` passes with the native build.
+
+- **WebAssembly without rustup's target:** where `rustup target add wasm32-unknown-unknown` is not possible, `tools/build-wasm.mjs` falls back to `-Zbuild-std`. That needs the standard library source at `$(rustc --print sysroot)/lib/rustlib/src/rust/library`: a sparse checkout of `library/` from rust-lang/rust at the tag of the installed compiler, plus its `library/backtrace` submodule, is enough.
+- **Interface:** the four map scales are `.scales` buttons; World is `data-action="scale-world"` and `markScale()` in `src/main.js` keeps the pressed state, since the atlas serves both Region and World. Lens names and notes are `data-label`/`data-note` on the `#lens-list` buttons in `index.html`. Campaign setup keeps every control id and the `.welcome-options > summary`, `.start-options` and `.compat` hooks the browser suites use. The sun on the play button reads `--sun` set in `updateHour()`.
+
+Still open:
+- The Playwright browser suites (`npm run test:browser:all`) were not run for 1.64.0 in the environment it was built in; the Node suite, both conformance runs and manual browser passes at desktop and phone size were.
+- Town grids are squared to the sheet. Laying them at their true bearings (Ostia about 28 degrees) would need parcels that are not square to the map, or a rotated sheet with a compass rose.
+- Roads on a surveyed sheet stop at rivers: initial parcels cannot place the Bridge work on a water parcel (the player can build one). Fregellae's bridge over the Liris and the crossing at Narbo are therefore fords.
+- Later eras of a town (Cosa 197, Alba 91 and so on) use the same sheet as its first.

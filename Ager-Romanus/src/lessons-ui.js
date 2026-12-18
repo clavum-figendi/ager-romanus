@@ -1,5 +1,6 @@
 // Title-screen lesson ladder, the on-map goals card and the Goals panel. HTML only; progress is
 // a client preference store, never campaign state.
+import {remembrance,titulus,titulusMeaning,fateOf} from './town-fates.js';
 import {appointed,hearing} from './civic-year.js';
 import {hearingPanel} from './civic-ui.js';
 import { mandates, pledgePanel, pledgeStatus } from './mandates.js';
@@ -95,6 +96,16 @@ export function goalsCard(w, ui, progress) {
   return `<button class="goals-head compact" data-panel="goals">${ico('target', 22)}<span>${set ? `Goals ${done}/${set.goals.length} · ` : ''}${e(s.rank)} <b>${s.score}</b></span></button>${link}`;
 }
 
+/** The close of a campaign: how the town remembers the house, its inscription, and what history did with the real town. */
+export function finale(w) {
+  const r = remembrance(w), stone = titulus(w), fate = fateOf(w);
+  const memory = `<section class="finale-memory"><p class="finale-latin">${e(r.latin)}</p><h3>${e(r.title)}</h3><p>${e(r.text)}</p><p class="fine-print">${e(r.facts)}</p></section>`;
+  const cut = stone ? `<figure class="finale-stone"><div class="titulus" role="img" aria-label="An inscription: ${e(titulusMeaning(w))}">${stone.map((l, i) => `<span class="${i ? '' : 'first'}">${e(l)}</span>`).join('')}</div><figcaption>${e(titulusMeaning(w))} <span class="fine-print">The wording follows the building inscriptions of Republican towns (Aletrium, CIL I² 1529; Pompeii, CIL I² 1627–1636).</span></figcaption></figure>` : '';
+  const after = fate ? `<section class="finale-after"><h3>What became of ${e(fate.town)}</h3>${fate.text.map(p => `<p>${e(p)}</p>`).join('')}<p class="fine-print">This is the history of the real town, whatever happened in your years. ${e(fate.sources)}</p></section>`
+    : `<section class="finale-after"><h3>What became of the colony</h3><p>This site is invented, so history has no afterword for it. Of the real colonies Rome founded, some became cities that still stand, some were destroyed by Rome itself, and some emptied quietly within a few generations.</p></section>`;
+  return `<div class="finale">${memory}${cut}${after}</div>`;
+}
+
 /** The Goals panel: briefing or term goals, with the standing broken down. */
 export function goalsPanel(w, ui, progress) {
   const set = goalsFor(w, ui, progress), s = standing(w);
@@ -110,6 +121,7 @@ export function goalsPanel(w, ui, progress) {
   }
   // A lesson teaches one thing: the town's standing and its honours wait for a real campaign.
   if (set?.kind === 'lesson') return head;
+  if (set && w.day >= set.deadline) head += finale(w);
   return `${head}<h3>Standing · ${e(s.rank)} ${s.score}/100</h3><div class="standing">${s.parts.map(p => `<div><span>${e(p.label)}</span><i style="--share:${(p.points / p.weight * 100).toFixed(0)}%"></i><b>${p.points}/${p.weight}</b></div>`).join('')}</div>
    <p class="fine-print">Standing weighs food access, a year’s growth, health, months of upkeep in the treasury, the condition of public works and faction support. It is a judgement for you; the town keeps its own rules.</p>`;
 }

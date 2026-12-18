@@ -8,6 +8,7 @@ import {bundledContent} from '../src/bundled-content.js';
 import {frontierContent} from '../src/frontier-cities.js';
 import {expandedContent} from '../src/expansion.js';
 import {enlargedContent} from '../src/enlarged-content.js';
+import {surveyedContent} from '../src/surveyed-towns.js';
 import {VERSION} from '../src/content.js';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
@@ -50,7 +51,12 @@ export const VECTORS=Object.freeze([
  {id:'towns-palma',enlarged:true,seed:282,tour:true,expanded:true,months:16,step:29,options:{scenario:'palma-123',rules:'living',chronicleRevision:'local-v1',contractRevision:'contracts-v1',populationRevision:'legal-populations-v1',governanceRevision:'republican-governance-v1',settlementRevision:'settlement-v6'}},
  {id:'towns-sinope',enlarged:true,seed:283,tour:true,expanded:true,months:16,step:29,options:{scenario:'sinope-45',rules:'living',chronicleRevision:'local-v1',contractRevision:'contracts-v1',populationRevision:'legal-populations-v1',governanceRevision:'republican-governance-v1',settlementRevision:'settlement-v6'}},
  {id:'towns-lugdunum',enlarged:true,seed:284,tour:true,expanded:true,months:16,step:29,options:{scenario:'lugdunum-43',rules:'living',chronicleRevision:'local-v1',contractRevision:'contracts-v1',populationRevision:'legal-populations-v1',governanceRevision:'republican-governance-v1',settlementRevision:'settlement-v6'}},
- {id:'towns-carthage-44',enlarged:true,seed:285,tour:true,expanded:true,months:16,step:29,options:{scenario:'carthage-122',era:1,rules:'living',chronicleRevision:'local-v1',contractRevision:'contracts-v1',populationRevision:'legal-populations-v1',governanceRevision:'republican-governance-v1',settlementRevision:'settlement-v6'}}
+ {id:'towns-carthage-44',enlarged:true,seed:285,tour:true,expanded:true,months:16,step:29,options:{scenario:'carthage-122',era:1,rules:'living',chronicleRevision:'local-v1',contractRevision:'contracts-v1',populationRevision:'legal-populations-v1',governanceRevision:'republican-governance-v1',settlementRevision:'settlement-v6'}},
+ {id:'surveyed-ostia',enlarged:true,surveyed:true,seed:290,tour:true,expanded:true,months:14,step:29,options:{scenario:'colony',rules:'living',chronicleRevision:'local-v1',hazardRevision:'spatial-v1',contractRevision:'contracts-v1',populationRevision:'legal-populations-v1',governanceRevision:'republican-governance-v1',settlementRevision:'settlement-v6'}},
+ {id:'surveyed-cosa',enlarged:true,surveyed:true,seed:291,tour:true,expanded:true,months:14,step:29,options:{scenario:'cosa-218',rules:'living',chronicleRevision:'local-v1',hazardRevision:'spatial-v1',contractRevision:'contracts-v1',populationRevision:'legal-populations-v1',governanceRevision:'republican-governance-v1',settlementRevision:'settlement-v6'}},
+ {id:'surveyed-paestum',enlarged:true,surveyed:true,seed:292,tour:true,expanded:true,months:14,step:29,options:{scenario:'paestum-273',rules:'living',chronicleRevision:'local-v1',hazardRevision:'spatial-v1',contractRevision:'contracts-v1',populationRevision:'legal-populations-v1',governanceRevision:'republican-governance-v1',settlementRevision:'settlement-v6'}},
+ {id:'surveyed-sinope',enlarged:true,surveyed:true,seed:293,tour:true,expanded:true,months:14,step:29,options:{scenario:'sinope-45',rules:'living',chronicleRevision:'local-v1',hazardRevision:'spatial-v1',contractRevision:'contracts-v1',populationRevision:'legal-populations-v1',governanceRevision:'republican-governance-v1',settlementRevision:'settlement-v6'}},
+ {id:'surveyed-lugdunum',enlarged:true,surveyed:true,seed:294,tour:true,expanded:true,months:14,step:29,options:{scenario:'lugdunum-43',rules:'living',chronicleRevision:'local-v1',hazardRevision:'spatial-v1',contractRevision:'contracts-v1',populationRevision:'legal-populations-v1',governanceRevision:'republican-governance-v1',settlementRevision:'settlement-v6'}}
 ]);
 const CORE={createWorld,advance,command,stateHash,validateWorld};
 const pick=(list,n)=>list.length?list[n%list.length]:undefined;
@@ -122,7 +128,10 @@ export function tour(w,m){
 // Deterministic policy: take the first accepted choice of every pending decision, then advance a month.
 /** Runs a vector's policy on a core (default: sim.js); `core.view` maps an
  * opaque world handle (e.g. a RustWorld) to plain state for the policy's decisions and tours. */
-export function runVector({seed,options,expanded,tour:touring,months:own,step:stride},{months=own??24,step=stride??30,catalog=expanded?expandedContent(frontierContent(bundledContent())):null,core=CORE}={}){
+export function runVector({seed,options,expanded,surveyed,tour:touring,months:own,step:stride},{months=own??24,step=stride??30,catalog=expanded?expandedContent(frontierContent(bundledContent())):null,core=CORE}={}){
+ // A surveyed vector plays a town on its redrawn sheet (surveyed-towns.js). The plan is drawn once, by the JavaScript
+ // survey, and reaches whichever core is under test as parcels in the content.
+ if(surveyed){const full=enlargedContent(expandedContent(frontierContent(bundledContent())));catalog=surveyedContent(full,createWorld(seed,{...options,content:full}));}
  const view=()=>core.view?.(w)??w;
  const w=core.createWorld(seed,catalog?{...options,content:catalog}:options);let day=view().day;
  const checkpoints=[[day,core.stateHash(w)]],attempts=[];

@@ -121,7 +121,7 @@ pub fn create_world(seed: &V, options: &V) -> R<W> {
     if options.keys().iter().any(|k| !OPTION_KEYS.contains(&&**k)) { throw!("Unknown scenario option"); }
     contracts::validate_contract_revision(options)?; settlement::validate_settlement_options(options)?; crate::founding::validate_founding(options)?; validate_option_set(options)?;
     let base = options.get("content").or(content::default_content());
-    let content = if settlement::options_level(options) > 0.0 { validate_content(&base)?; settlement::settlement_content(&base, settlement::options_level(options))? } else { base };
+    let content = if settlement::options_level(options) > 0.0 { settlement::settlement_content(&base, settlement::options_level(options))? } else { base };
     validate_content(&content)?;
     let scenario: Rc<str> = options.get("scenario").or(V::str("colony")).s();
     let definition = content.get("scenarios").get(&scenario);
@@ -176,10 +176,13 @@ pub fn create_world(seed: &V, options: &V) -> R<W> {
         frontier_maps::make_frontier_map(&w, atlas.as_str())?;
     } else { make_map(&w); }
     { let size = init.f_or("mapSize", 28.0); if size > 64.0 { frontier_maps::enlarge_map(&w, atlas.as_str(), size as i32); } }
+    // A surveyed plan may say where the twenty estates stand: then every estate is set by the plan.
+    if parcels.items().iter().any(|p| p.has("estate")) { for t in w.get("map").get("tiles").items() { t.delete("estateId"); } }
     for p in parcels.items() {
         let t = w.get("map").get("tiles").getv(&p.get("tile"));
         t.set("terrain", p.get("terrain")); t.set("owner", p.get("owner")); t.set("road", p.get("road"));
         t.set("building", if p.t("building") { obj! {"type" => p.get("building"), "progress" => 100, "level" => 1, "condition" => 100} } else { V::Null });
+        if p.has("estate") { t.set("estateId", p.get("estate")); }
     }
     for r in routes.items() { w.get("routes").getv(&r.get("id")).assign(&r); }
     frontier_cities::name_frontier_neighbors(&w);

@@ -159,16 +159,22 @@ pub fn validate_content(db: &V) -> R<()> {
                 "inventory" => { quantities(&v, db, true, false)?; check(v.keys().iter().all(|id| !base.get("commodities").has(id)), "base stocks use root fields")?; }
                 "parcels" => {
                     check(v.is_arr() && v.len() as f64 <= if map_size == 28.0 { 128.0 } else { map_size * map_size }, "initial parcels")?;
-                    let mut ids: Vec<f64> = Vec::new();
+                    let mut ids: std::collections::HashSet<u64> = std::collections::HashSet::new();
+                    let mut estates: Vec<f64> = Vec::new();
                     for p in v.items() {
-                        fields(&p, &["tile", "terrain", "owner", "road", "building"], &[])?;
-                        check(int(&p.get("tile"), 0.0, map_size * map_size - 1.0) && !ids.contains(&p.f("tile")), "initial parcel id")?; ids.push(p.f("tile"));
+                        fields(&p, &["tile", "terrain", "owner", "road", "building"], &["estate"])?;
+                        check(int(&p.get("tile"), 0.0, map_size * map_size - 1.0) && !ids.contains(&(p.f("tile") as u64)), "initial parcel id")?; ids.insert(p.f("tile") as u64);
+                        if p.has("estate") {
+                            check(int(&p.get("estate"), 0.0, 19.0) && !estates.contains(&p.f("estate")) && p.is("terrain", "field") && p.is("owner", "private") && p.get("road").is_bool() && !p.t("road") && p.get("building").is_null(), "initial parcel estate")?;
+                            estates.push(p.f("estate"));
+                        }
                         check(p.get("terrain").is_str() && ["grass", "forest", "hill", "field", "water"].contains(&p.get("terrain").as_str()) && p.get("owner").is_str() && ["public", "private", "sacred"].contains(&p.get("owner").as_str()) && p.get("road").is_bool(), "initial parcel")?;
                         let b = p.get("building");
                         check(b.is_null() || (b.is_str() && db.get("buildings").has(b.as_str())), "initial building reference")?;
                         check(!p.is("terrain", "water") || (!p.t("road") && b.is_null()), "water parcel")?;
                         if b.truthy() { let role = db.get("buildings").get(b.as_str()).sv("role"); check((!p.is("owner", "private") || ["housing", "farm"].contains(&&*role)) && (!p.is("owner", "sacred") || &*role == "temple") && &*role != "road", "initial building ownership")?; }
                     }
+                    check(estates.is_empty() || estates.len() == 20, "initial parcel estates")?;
                 }
                 "routes" => {
                     check(v.is_arr() && v.len() <= 8, "initial routes")?;

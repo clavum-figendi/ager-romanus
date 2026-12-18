@@ -1192,7 +1192,7 @@ export class Renderer {
     this.items=decorations(map,biomeOf(this.world),Math.floor((this.world.day||0)/90)%4,townMask(map));this.greek=greekTemples(this.world);
     for(const t of map.tiles)if(t.building)this.items.push({depth:t.x+t.y+(this.definitions?.[t.building.type]?.footprint===2?3.05:1.05),kind:'building',tile:t,x:t.x,y:t.y});
     const scenario=this.world.options?.scenario;
-    if(scenario&&scenario!=='sicily-agyrium'){const masonry=masonryOf(this.world);let relief=reliefTower(this.world);for(const p of wallPieces(map)){this.items.push({...p,masonry,relief:p.kind==='tower'&&relief,depth:p.x+p.y+(p.kind==='tower'?.1:.05)});if(p.kind==='tower')relief=false;}}
+    if(scenario&&scenario!=='sicily-agyrium'){const masonry=masonryOf(this.world);let relief=reliefTower(this.world);for(const p of wallPieces(map)){if(p.kind==='gate')continue;this.items.push({...p,masonry,relief:p.kind==='tower'&&relief,depth:p.x+p.y+(p.kind==='tower'?.1:.05)});if(p.kind==='tower')relief=false;}}
     this.items.sort((a,b)=>a.depth-b.depth||a.x-b.x);
     // When zoomed in, only the detail canvas is visible. Defer the full
     // map raster until a pan or zoom actually requests that backing image.

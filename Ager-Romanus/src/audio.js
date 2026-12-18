@@ -11,6 +11,15 @@ const SCORES={
  hinterland:{beat:.88,notes:[0,12,7,5,3,7,10,7,0,5,12,15,12,7,3,5],bass:[0,-7,-5,-7]},
  world:{beat:.76,notes:[0,7,10,12,7,5,3,0,5,12,14,10,7,5,2,7],bass:[0,-2,-5,-7]}
 };
+// The town by the hour. After dark the markets, workshops and field hands are silent: what carries is water, wind in
+// the leaves, the watch, and in the warm half of the year the insects. At first light the birds begin before the people.
+const NIGHT_CLIPS=new Set(['waves','river','leaves','fountain','street-watch','summer-insects','sanctuary']);
+export function hourly(district,hour,view='city'){
+ if(!hour||!['city','hinterland'].includes(view))return district;
+ if(hour.night>.6)return [...district.filter(d=>NIGHT_CLIPS.has(d.clip)),...(hour.warm?[{clip:'summer-insects',pan:0,near:.62}]:[{clip:'leaves',pan:0,near:.4}])];
+ if(hour.dawn)return [...district.map(d=>NIGHT_CLIPS.has(d.clip)?d:{...d,near:d.near*.55}),{clip:'songbirds',pan:0,near:.8}];
+ return district;
+}
 export class Soundscape {
  constructor({onScoreStatus}={}){
   this.onScoreStatus=onScoreStatus;
@@ -192,8 +201,10 @@ export class Soundscape {
   this.sample(key,{level:cue[1]*(tactile?.46:name==='alarm'?.9:.58),tactile});return true;
  }
  /** The town as it is heard: whether time runs, the weather, and the buildings near the camera as [{clip,pan,near}] (near 0..1). */
- setAmbience({paused=this.paused,weather=this.weather,district=this.district}={}){
+ setAmbience({paused=this.paused,weather=this.weather,district=this.district,hour=this.hour}={}){
   if(paused&&!this.paused)this.stopAmbience();
+  // The hour of the town's light, when it turns: {night 0..1, dawn, warm}. Null under the fixed afternoon.
+  this.hour=hour&&Number.isFinite(hour.night)?{night:hour.night,dawn:!!hour.dawn,warm:!!hour.warm}:null;
   this.paused=!!paused;this.weather=typeof weather==='string'?weather:'fair';this.district=Array.isArray(district)?district.filter(d=>d&&Object.hasOwn(CLIPS,d.clip)&&Number.isFinite(d.pan)&&Number.isFinite(d.near)).slice(0,8):[];
   this.syncRain();
  }
@@ -220,7 +231,7 @@ export class Soundscape {
   if(now<this.nextStreet||!['city','hinterland'].includes(this.view)||!this.district.length)return;
   this.nextStreet=now+(this.view==='hinterland'?13:9)+this.random()*12;
   // Let the rain fill the distance. Leave space between calls from a solitary source.
-  const audible=this.district.filter(d=>d.near>0&&(this.lastCue.get('street:'+d.clip)??-Infinity)<=now-24&&(!this.beds.size||!BEDS.has(d.clip))&&
+  const audible=hourly(this.district,this.hour,this.view).filter(d=>d.near>0&&(this.lastCue.get('street:'+d.clip)??-Infinity)<=now-24&&(!this.beds.size||!BEDS.has(d.clip))&&
    (this.weather!=='rain'||(!BEDS.has(d.clip)&&d.near>.55)));
   if(!audible.length)return;
   const others=audible.filter(d=>d.clip!==this.lastStreet);

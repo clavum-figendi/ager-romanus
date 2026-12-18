@@ -143,7 +143,9 @@ export function createWorld(seed=240,options={}) {
  }else if(atlasId){w.geography={atlasId,placeId:placeOfAtlas(atlasId)};makeFrontierMap(w,atlasId);}
  else makeMap(w);
  if(mapSize>64)enlargeMap(w,atlasId,mapSize);
- for(const p of parcels??[]){const t=w.map.tiles[p.tile];Object.assign(t,{terrain:p.terrain,owner:p.owner,road:p.road,building:p.building?{type:p.building,progress:100,level:1,condition:100}:null});}
+ // A surveyed plan (surveyed-towns.js) may say where the twenty estates stand: then every estate is set by the plan.
+ if((parcels??[]).some(p=>Object.hasOwn(p,'estate')))for(const t of w.map.tiles)delete t.estateId;
+ for(const p of parcels??[]){const t=w.map.tiles[p.tile];Object.assign(t,{terrain:p.terrain,owner:p.owner,road:p.road,building:p.building?{type:p.building,progress:100,level:1,condition:100}:null});if(Object.hasOwn(p,'estate'))t.estateId=p.estate;}
  for(const r of routes??[])Object.assign(w.routes[r.id],r);
  nameFrontierNeighbors(w);
  if(levy){w.activeLevy=levy.workers;schedule(w,levy.days,0,'returnLevy');}

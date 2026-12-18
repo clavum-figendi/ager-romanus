@@ -5,3 +5,4 @@ dist/
 userdata/
 .cache/
 scratch/
+rust/target/

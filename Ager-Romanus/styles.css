@@ -1896,3 +1896,137 @@ button.town-pin { pointer-events:auto; }
   #placement.works-preview .pl-main {max-height:calc(46dvh - 24px);}
   #placement.works-preview .works-actions {display:grid;}
 }
+/* 1.64 The Roman day: the hour beside the sundial, and the hour slider of photo mode. */
+.hora { position: absolute; right: 0; bottom: calc(100% + 8px); display: grid; justify-items: center; align-content: center; min-width: 78px; height: 44px; padding: 0 12px; border-radius: 12px; background: #261d17ee; box-shadow: inset 0 0 0 1px #8a6a3d, 0 4px 12px #0005; line-height: 1.05; cursor: default; }
+.hora[hidden] { display: none; }
+.hora b { font: 600 15px var(--display); color: #fbf1d8; white-space: nowrap; letter-spacing: .02em; }
+.hora i { position: relative; width: 46px; height: 4px; margin-top: 6px; border-radius: 2px; background: linear-gradient(90deg, #e9a35c, #f6e3a4 30%, #fff6d6 50%, #f6e3a4 70%, #e2854a 80%, #33456e 80%, #1f2b4d); }
+.hora i::after { content: ''; position: absolute; top: -3px; left: calc(var(--at, 0) * 100% - 2px); width: 4px; height: 10px; border-radius: 2px; background: #fff; box-shadow: 0 0 0 1px #0008; }
+.hora.night b { color: #cbd8ff; }
+.photo-hour { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 40; display: none; align-items: center; gap: 12px; padding: 9px 16px; border-radius: 999px; background: #1c1612d9; color: #f3e6c8; font: 600 14px var(--display); box-shadow: 0 6px 20px #0007, inset 0 0 0 1px #c99a4555; }
+body.photo .photo-hour:not([hidden]) { display: flex; }
+.photo-hour input { width: min(46vw, 420px); accent-color: #d9a441; }
+.photo-hour output { min-width: 84px; text-align: right; font-variant-numeric: lining-nums; }
+@media (max-width: 760px) { .hora { display: none !important; } }
+
+/* 1.64 Election day: the count read out group by group. */
+.comitia { display: grid; gap: 14px; }
+.comitia-date { margin: 0; font: 600 13px var(--ui, inherit); letter-spacing: .06em; text-transform: uppercase; opacity: .7; }
+.comitia-herald { margin: 0; font: 400 19px/1.45 var(--display); min-height: 3.2em; }
+.comitia-verdict { margin: 0; padding: 12px 14px; border-radius: 10px; border-left: 5px solid #8a6f3a; background: #8a6f3a1c; font-size: 16px; line-height: 1.45; }
+.comitia-verdict.first { border-color: #5f7f3a; background: #5f7f3a22; }
+.comitia-verdict.defeated { border-color: #9a3a2c; background: #9a3a2c1c; }
+.comitia-table { display: grid; gap: 8px; padding: 14px; border-radius: 12px; background: #0000000d; box-shadow: inset 0 0 0 1px #0000001a; }
+.comitia-row { display: grid; grid-template-columns: minmax(230px, 1.1fr) 3fr 56px 44px; align-items: center; gap: 12px; transition: opacity .5s; }
+.comitia-row.you .comitia-name { font-weight: 700; }
+.comitia-row.out { opacity: .55; }
+.comitia-name { font: 500 16px var(--display); }
+.comitia-name em { font: 400 12px var(--ui, inherit); opacity: .7; margin-left: 4px; white-space: nowrap; }
+.comitia-note summary { cursor: pointer; font-weight: 600; opacity: .8; }
+.comitia-note p { margin: 8px 0 0; font-size: 14px; line-height: 1.5; opacity: .9; }
+.comitia-laurel { color: #5f7f3a; margin-right: 6px; }
+.comitia-bar { display: flex; height: 22px; border-radius: 5px; overflow: hidden; background: #00000014; box-shadow: inset 0 0 0 1px #00000022; }
+.comitia-bar i { display: block; height: 100%; box-shadow: inset -1px 0 0 #ffffff55; }
+.comitia-bar i.new { animation: comitia-grow .9s ease-out; transform-origin: left center; }
+@keyframes comitia-grow { from { transform: scaleX(0); filter: brightness(1.5); } to { transform: scaleX(1); filter: none; } }
+.reduced-motion .comitia-bar i.new { animation: none; }
+.comitia-total { font: 700 18px var(--display); text-align: right; font-variant-numeric: lining-nums tabular-nums; }
+.comitia-gain { opacity: .65; font-variant-numeric: lining-nums tabular-nums; }
+.comitia-row.elected .comitia-bar { box-shadow: inset 0 0 0 2px #5f7f3a; }
+.comitia-legend { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px 14px; }
+.comitia-legend li { display: flex; gap: 9px; align-items: flex-start; opacity: .45; }
+.comitia-legend li.read { opacity: 1; }
+.comitia-legend li.next { opacity: .8; }
+.comitia-legend i { flex: none; width: 14px; height: 14px; margin-top: 3px; border-radius: 3px; }
+.comitia-legend span { display: grid; line-height: 1.25; }
+.comitia-legend small { opacity: .75; }
+.comitia-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.comitia-actions button { padding: 10px 18px; border-radius: 9px; font: 600 15px var(--display); border: 1px solid #0000002b; background: #ffffff8c; color: inherit; cursor: pointer; }
+.comitia-actions button.primary { background: #8f2f22; border-color: #6d2118; color: #fff4dc; }
+.comitia-actions button:hover { filter: brightness(1.07); }
+@media (max-width: 640px) { .comitia-row { grid-template-columns: 1fr 44px 36px; } .comitia-row .comitia-bar { grid-column: 1 / -1; order: 3; } .comitia-herald { font-size: 17px; } }
+
+/* 1.64 The close of a campaign: remembrance, inscription and the afterword of history. */
+.finale { display: grid; gap: 18px; margin: 6px 0 20px; }
+.finale-memory { padding: 16px 18px; border-radius: 12px; background: linear-gradient(180deg, #8f2f2214, #8f2f2206); box-shadow: inset 0 0 0 1px #8f2f2233; }
+.finale-memory h3, .finale-after h3 { margin: 2px 0 8px; }
+.finale-latin { margin: 0; font: italic 600 15px var(--display); letter-spacing: .12em; text-transform: uppercase; color: #8f2f22; }
+.finale-stone { margin: 0; display: grid; gap: 10px; justify-items: center; }
+.titulus { display: grid; gap: 5px; justify-items: center; padding: 22px 34px; min-width: min(100%, 420px); border-radius: 3px; color: #4a3f33; font: 500 19px/1.15 'Trajan Pro', 'Cinzel', 'Optima', Georgia, serif; letter-spacing: .16em; text-align: center;
+  background: radial-gradient(circle at 20% 15%, #efe6d3, #d9ccb2 70%), #ddd0b6; box-shadow: inset 0 0 0 2px #bfae8e, inset 0 0 0 6px #e6dcc6, inset 0 0 30px #8a775522, 0 6px 16px #0003; text-shadow: 0 1px 0 #fff8, 0 -1px 0 #6b5a4155; }
+.titulus span.first { font-size: 24px; letter-spacing: .2em; }
+.finale-stone figcaption { max-width: 620px; text-align: center; font-size: 14px; line-height: 1.45; }
+.finale-after p { line-height: 1.55; }
+@media (max-width: 640px) { .titulus { padding: 16px 14px; font-size: 15px; letter-spacing: .1em; } .titulus span.first { font-size: 18px; } }
+
+/* 1.64 The dedication on a finished public work. */
+.toast.scene .dedication { display: grid; justify-items: start; gap: 1px; margin-top: 7px; padding: 6px 10px; border-radius: 3px; background: linear-gradient(180deg, #e9dfc9, #d6c9ad); color: #4a3f33; box-shadow: inset 0 0 0 1px #bfae8e; }
+.toast.scene .dedication i { font: 500 11.5px/1.25 'Trajan Pro', 'Cinzel', 'Optima', Georgia, serif; font-style: normal; letter-spacing: .12em; white-space: nowrap; }
+
+/* ── 1.64 interface pass ──────────────────────────────────────────────────────────────────────────────────────────
+   Four map scales in one switch, a lens menu that names its lenses, title actions that say what they do, and a
+   campaign setup laid out in three short groups in place of a column of small print. */
+.lens-list { min-width: 236px; }
+.lens-list button[data-label] { width: 100%; height: 48px; grid-template-columns: 42px 1fr; grid-template-rows: 1fr 1fr; column-gap: 6px; place-items: center start; padding: 0 12px 0 2px; border-radius: 9px; text-align: left; }
+.lens-list button[data-label] > svg { grid-row: 1 / 3; justify-self: center; }
+.lens-list button[data-label]::before { content: attr(data-label); grid-column: 2; align-self: end; font: 600 14px/1.15 var(--sans); color: #f3e7c8; white-space: nowrap; }
+.lens-list button[data-label]::after { content: attr(data-note); grid-column: 2; align-self: start; font: 400 11.5px/1.25 var(--sans); color: #b9a983; white-space: nowrap; }
+.lens-list button[data-label][aria-pressed="true"]::before { color: #fff; }
+.lens-list button.lesson-hidden { display: none; }
+@media (max-width: 760px) {
+  .lens-list { min-width: 0; }
+  .lens-list button[data-label] { height: 44px; grid-template-rows: 1fr; padding-right: 14px; }
+  .lens-list button[data-label] > svg { grid-row: 1; }
+  .lens-list button[data-label]::before { align-self: center; }
+  .lens-list button[data-label]::after { content: none; }
+}
+.scales button[aria-pressed="true"] { background: linear-gradient(#c99a4566, #c99a4526); box-shadow: inset 0 0 0 1px #e2bb70aa, inset 0 -3px 0 #e2bb70; }
+
+.welcome .welcome-minor { gap: 6px; margin-top: 14px; }
+.welcome .welcome-minor > button[data-label] { width: auto; height: 38px; display: inline-flex; align-items: center; gap: 7px; padding: 0 13px 0 9px; border-radius: 19px; background: #1f1813a6; box-shadow: inset 0 0 0 1px #ffffff1c; color: #eadcba; font: 600 13px/1 var(--sans); letter-spacing: .01em; transition: background .15s, box-shadow .15s; }
+.welcome .welcome-minor > button[data-label]::after { content: attr(data-label); white-space: nowrap; }
+.welcome .welcome-minor > button[data-label]:hover { background: #2c2219e6; box-shadow: inset 0 0 0 1px #c99a4588; }
+.welcome .welcome-minor > button[data-label] svg { width: 22px; height: 22px; }
+.welcome-options > summary { height: 38px; padding: 0 14px 0 10px; border-radius: 19px; background: #1f1813a6; box-shadow: inset 0 0 0 1px #c99a4566; color: #f0d38c; font: 600 13px/1 var(--sans); }
+.welcome-options[open] > summary { background: #3a2c1e; box-shadow: inset 0 0 0 1px #e2bb70; margin-bottom: 8px; }
+.welcome-options > summary::after { content: ""; width: 7px; height: 7px; margin-left: 4px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .2s; }
+.welcome-options[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+.welcome-options[open] { order: 9; }
+
+.start-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); align-items: start; gap: 12px; padding: 14px; border-radius: 14px; background: linear-gradient(#241b14f2, #1c1510f2); box-shadow: var(--plate-edge); font: 400 13px/1.35 var(--sans); color: #d8c9a6; max-width: 1040px; }
+.start-options .opt-group { display: grid; gap: 8px; align-content: start; min-width: 0; margin: 0; padding: 12px; border: 0; border-radius: 10px; background: #ffffff09; box-shadow: inset 0 0 0 1px #ffffff12; }
+.start-options .opt-group > legend { float: left; width: 100%; margin: 0 0 2px; padding: 0 0 7px; border-bottom: 1px solid #c99a4540; font: 600 15px/1.1 var(--display); letter-spacing: .03em; color: #f0d38c; }
+.start-options .opt-group > legend + * { clear: both; }
+.start-options .opt-group > label:not(.check) { grid-template-columns: 96px 1fr; align-items: center; gap: 10px; font-weight: 600; color: #cdbb98; }
+.start-options select, .start-options input[type=number] { min-width: 0; width: 100%; height: 36px; padding: 0 9px; border-radius: 8px; background: #ffffff12; border: 1px solid #ffffff2b; color: var(--parch); font: 400 13px var(--sans); }
+.start-options select:hover, .start-options input[type=number]:hover { border-color: #c99a4588; }
+.start-options .check { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 11px; padding: 8px 10px; border-radius: 9px; background: #ffffff08; cursor: pointer; transition: background .15s; flex-basis: auto; }
+.start-options .check:hover { background: #ffffff14; }
+.start-options .check > span { display: grid; gap: 1px; min-width: 0; }
+.start-options .check b { font: 600 14px/1.2 var(--sans); color: #f3e7c8; }
+.start-options .check small { font-size: 12px; line-height: 1.3; color: #ad9d7c; padding: 0; }
+.start-options .check input[type=checkbox] { appearance: none; -webkit-appearance: none; flex: none; width: 42px; height: 24px; margin: 0; padding: 0; border: 0; border-radius: 12px; background: #6b5d4a; position: relative; cursor: pointer; transition: background .2s; }
+.start-options .check input[type=checkbox]::after { content: ""; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px #0006; transition: transform .2s; }
+.start-options .check input[type=checkbox]:checked { background: var(--blue); }
+.start-options .check input[type=checkbox]:checked::after { transform: translateX(18px); }
+.start-options .check input[type=checkbox]:focus-visible { outline: 3px solid var(--blue-l); outline-offset: 2px; }
+.start-options:has(#surveyed-plans:checked) .check:has(#approach-streets) { opacity: .45; }
+.start-options:has(#rules-mode option[value=classic]:checked) .check:has(#local-chronicle, #civic-year, #towns-trades) { opacity: .45; }
+.start-options .compat { grid-column: 1 / -1; padding: 2px 4px; }
+.start-options .compat > summary { display: inline-flex; padding: 6px 10px; border-radius: 8px; font-weight: 600; color: #cdbb98; }
+.start-options .compat > summary:hover { background: #ffffff10; }
+.start-options .compat[open] { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 10px 14px; align-items: end; }
+.start-options .compat[open] > summary, .start-options .compat .fine-print { grid-column: 1 / -1; margin: 0; }
+.start-options .seed-row { display: flex; gap: 6px; }
+.start-options + .fine-print { max-width: 1040px; }
+@media (max-width: 470px) { .start-options { padding: 10px; } .start-options .opt-group > label:not(.check) { grid-template-columns: 1fr; gap: 4px; } .start-options label.check small { flex-basis: auto; padding-left: 0; } }
+@media (prefers-reduced-motion: reduce) { .start-options .check input[type=checkbox], .start-options .check input[type=checkbox]::after, .welcome-options > summary::after { transition: none; } }
+.welcome-options { min-width: 0; max-width: 100%; }
+.welcome-options > summary { width: fit-content; }
+.start-options { box-sizing: border-box; width: 100%; }
+.start-options .opt-group > label:not(.check) > select { text-overflow: ellipsis; }
+/* The sun on the dial: a small disc that rides round the play button with the hour of the town's light. */
+.sundial { position: relative; }
+.sundial.hour::after { content: ""; position: absolute; left: 50%; top: 50%; width: 11px; height: 11px; margin: -5.5px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff8d8, #f3c55a 60%, #d98e2b); box-shadow: 0 0 0 1.5px #1f1813, 0 0 9px 2px #f6cf6a99; transform: rotate(var(--sun, 0deg)) translateY(-35px); pointer-events: none; }
+.sundial.hour.night::after { background: radial-gradient(circle at 35% 35%, #f4f6ff, #b9c6ea 65%, #7f8fc0); box-shadow: 0 0 0 1.5px #1f1813, 0 0 8px 1px #b9c6ea77; }
+@media (max-width: 760px) { .sundial.hour::after { width: 9px; height: 9px; margin: -4.5px; transform: rotate(var(--sun, 0deg)) translateY(-26px); } }

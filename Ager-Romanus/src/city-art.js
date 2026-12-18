@@ -1,3 +1,4 @@
+import {streetPlan} from './town-streets.js';
 import {roadSegments} from './scene-model.js';
 import {wallSurface,doricShaft} from './scene-masonry.js';
 import {floraMaterial} from './scene-flora.js';
@@ -177,7 +178,8 @@ export function townGroundMap(canvas,map,definitions,batches,ground){
  const ctx=canvas.getContext('2d',{willReadFrequently:true});
  ctx.fillStyle='#000';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.scale(pixels,pixels);ctx.globalCompositeOperation='lighter';
  const yard=(x,z,w,d)=>{ctx.save();ctx.translate(x,z);ctx.scale(w,d);const wash=ctx.createRadialGradient(0,0,.27,0,0,1);wash.addColorStop(0,'rgba(0,235,0,1)');wash.addColorStop(.61,'rgba(0,162,0,.77)');wash.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=wash;ctx.fillRect(-1,-1,2,2);ctx.restore();};
- for(const t of map.tiles){const b=t.building;if(t.road)yard(t.x+.5,t.y+.5,.77,.77);if(!b||b.type==='annex'||b.type==='road')continue;const size=definitions?.[b.type]?.footprint===2?2:1;yard(t.x+size*.5,t.y+size*.5,size*.96,size*1.05);}
+ const streets=streetPlan(map);
+ for(const t of map.tiles){const b=t.building;if(t.road){const [sx,sz]=streets.point(t.id);yard(sx,sz,.77,.77);}if(!b||b.type==='annex'||b.type==='road')continue;const size=definitions?.[b.type]?.footprint===2?2:1;yard(t.x+size*.5,t.y+size*.5,size*.96,size*1.05);}
  // Bake local contact underneath the footprints; imported houses keep their own orientation and roof heights.
  ctx.globalCompositeOperation='lighten';ctx.fillStyle='rgb(160,0,0)';ctx.shadowColor='#7b0000';ctx.shadowBlur=1.7;
  const corners=(lo,hi)=>[lo.x,hi.x].flatMap(x=>[lo.y,hi.y].flatMap(y=>[lo.z,hi.z].map(z=>[x,y,z]))),cache=new Map(),silhouette=new Path2D();

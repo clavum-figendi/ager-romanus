@@ -1,4 +1,5 @@
 // Observational street journeys. Never consume the simulation RNG or change stores/services.
+import {streetPlan} from './town-streets.js';
 import {noise,neighbors,visualFor} from './scene-model.js';
 import {logisticsGraph} from './logistics.js';
 import {nearTown,placeName,gateDays,atGate} from './travellers.js';
@@ -19,7 +20,8 @@ function pathTo(previous,end){
  const path=[];for(let id=end;id!==null;id=previous.get(id))path.push(id);return path.reverse();
 }
 function entry(t,map,roads){return [t,...neighbors(t,map)].filter(n=>roads.has(n.id)).sort((a,b)=>a.id-b.id)[0]?.id;}
-function points(map,path){return path.map(id=>({x:map.tiles[id].x+.5,z:map.tiles[id].y+.5}));}
+// People and carts keep to the straightened line of the street, not to the centres of its parcels.
+function points(map,path){const plan=streetPlan(map);return path.map(id=>{const [x,z]=plan.point(id);return {x,z};});}
 export function townJourneys(world,definitions=null,limit=48){
  const map=world?.map;if(!map?.tiles?.length)return [];
  limit=Number.isFinite(limit)?clamp(Math.floor(limit),0,100):48;
