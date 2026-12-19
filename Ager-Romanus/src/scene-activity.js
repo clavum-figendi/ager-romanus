@@ -1,3 +1,4 @@
+import {localDay} from './local-weather.js';
 import {buildSignals} from './signal-scene.js';
 import {battleScene} from './encounter.js';
 import {roadFraction} from './town-feedback.js';
@@ -385,7 +386,7 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
   for(let i=0;i<(quality==='low'?6:12);i++){const ang=noise(t.id,i+400)*Math.PI*2,r=.62+noise(t.id,i+420)*.38,a=actor('shopper',t.x+.5+Math.cos(ang)*r,t.y+.5+Math.sin(ang)*r,{heading:Math.PI/2-ang+Math.PI,slot:shoppers.length,mode:crowdMode(world),visible:!!crowdMode(world)});person(a,['linen','wool','sage','ochre','tunicBlue','red'][i%6],i%5===4?'citizen':null);shoppers.push(a);}
  }
  // Windblown rain falls on the wet days of the year (skyOf); the streaks stand ready and are shown or hidden, never rebuilt.
- const drops=[],wet=w=>/rain|storm/.test(skyOf(w));
+ const drops=[],wet=w=>/rain|storm/.test(skyOf(w))&&!(w.options?.settlementRevision==='settlement-v6'&&localDay(w).snow);
  if(quality!=='low')for(let i=0;i<200;i++){const a=actor('rain',noise(i,61)*map.width,noise(i,62)*map.height);part(a,'cylinder','linen',0,1,0,.003,.16,.003,0,0,-.18);a.visible=wet(world);drops.push(a);}
  for(const [key,list]of parts){const [shape,m]=key.split('/');const mesh=new THREE.InstancedMesh(geometries[shape],materials[m],list.length);if(m==='figure'||m==='cloth'){
    mesh.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(list.length*3),3);

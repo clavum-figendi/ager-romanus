@@ -1,3 +1,4 @@
+import {canTend,estimate,practices,tendJobs,workTick,moisture,term as furrowTerm} from './furrows.js';
 import {signalTerm,signalFee,signalFuel,signalIssue,canSignal} from './signals.js';
 import {waterAvailable,waterTerm,supplyPlan,delivery,waterIssue} from './water-service.js';
 import {serviceSites as waterSites} from './settlement.js';
@@ -211,6 +212,7 @@ function safeCommandType(c){
 }
 function syntax(c,w) {
  const type=safeCommandType(c);if(type===null)return false;
+ if(type==='furrow')return canTend(w)&&Object.keys(c).length===4&&['task','estate','delay'].every(k=>Object.hasOwn(c,k))&&typeof c.task==='string'&&Object.hasOwn(practices,c.task)&&int(c.estate,0,w.estates.length-1)&&int(c.delay,0,6);
  if(type==='signal')return canSignal(w)&&Object.keys(c).length===2&&Object.hasOwn(c,'tile')&&int(c.tile,0,w.map.tiles.length-1);
  if(type==='water')return waterAvailable(w)&&Object.keys(c).length===2&&Object.hasOwn(c,'tile')&&int(c.tile,0,w.map.tiles.length-1);
  if(type==='fair')return canFair(w)&&Object.keys(c).length===3&&Object.hasOwn(c,'slot')&&Object.hasOwn(c,'supply')&&int(c.slot,0,3)&&typeof c.supply==='boolean';
@@ -296,6 +298,10 @@ function validate(w,c) {
   return validate(w,c.command);
  }
  if(!syntax(c,w)) return fail('MALFORMED','The command contains an invalid value, is incomplete, or has unexpected fields.');
+ if(type==='furrow'){
+  const q=estimate(w,c.estate,c.task,c.delay);
+  return q.issue?fail('FURROW',q.issue):null;
+ }
  if(type==='signal'){
   const reason=signalIssue(w,w.map.tiles[c.tile]);
   return reason?fail('SIGNAL',reason):null;
@@ -386,6 +392,14 @@ export function command(w,c) {
 }
 /** Carries out a validated command. The journal is the caller's business: an errand is journalled when sent, not when it lands. */
 function apply(w,c) {
+ if(c.type==='furrow'){
+  const q=estimate(w,c.estate,c.task,c.delay);
+  const g=w.society.groups.find(g=>g.cohort===1);
+  changeGroupWealth(w,g.id,q.fee);w.treasury-=q.fee;
+  schedule(w,w.day+1,2,'furrow',{estate:c.estate,task:c.task,water:moisture(w,q.band),score:0,elapsed:c.delay?-c.delay:0});
+  report(w,'agriculture',practices[c.task],w.estates[c.estate].name+' · '+q.fee+' coin for eight days of fieldwork.');
+  return {ok:true};
+ }
  if(c.type==='signal'){
   const g=w.society.groups.find(g=>g.cohort===0);
   changeGroupWealth(w,g.id,signalFee);w.treasury-=signalFee;
@@ -818,6 +832,7 @@ export function inspectionPending(w){return inspectionDays.has(w);}
 export function inspectQueue(w){return structuredClone(w.queue).sort(compareEvents);}
 function dispatchEvent(w,e,allocation,options){
   if(e.type==='construction') construction(w,e,allocation);
+  else if(e.type==='furrow')workTick(w,e.data,schedule,report);
   else if(e.type==='signal')report(w,'region','Signal watch ends','The lookouts leave parcel '+(e.data.tile+1)+'. Check the relay to the forum.');
   else if(e.type==='water')report(w,'population','Water round ends','Carriers at parcel '+(e.data.tile+1)+' are free for hire again.');
   else if(e.type==='fair')deliver(w,e,report);
@@ -983,11 +998,14 @@ function validateSchema(w) {
  }
  for(const e of w.queue) {
   record(e,'day phase priority seq type data');
-  record(e.data,['water','signal'].includes(e.type)?'tile':e.type==='fair'?'slot':e.type==='quarter'?'tile duty':e.type==='retainer'?'route':e.type==='field'?'estate task':['construction'].includes(e.type)?'tile':['arrival','decisionExpire'].includes(e.type)?'id':e.type==='errand'?'command sent':'');
+  record(e.data,e.type==='furrow'?'estate task water score elapsed':['water','signal'].includes(e.type)?'tile':e.type==='fair'?'slot':e.type==='quarter'?'tile duty':e.type==='retainer'?'route':e.type==='field'?'estate task':['construction'].includes(e.type)?'tile':['arrival','decisionExpire'].includes(e.type)?'id':e.type==='errand'?'command sent':'');
   if(e.type==='errand') requireState(syntax({type:'errand',command:e.data.command},w)&&int(e.data.sent,0,w.day)&&e.day>w.day&&e.day===e.data.sent+errandDays(w,e.data.command),'errand on the road');
   if(e.type==='construction') requireState(e.day===w.day+1,'construction schedule');
   if(e.type==='decisionExpire') requireState(typeof e.data.id==='string'&&/^petition-\d+$/.test(e.data.id)&&int(Number(e.data.id.slice(9)),0,w.nextDecision-1)&&e.day<=w.day+90,'expiration identity');
  }
+ const work=tendJobs(w);
+ requireState(work.length<=2&&new Set(work.map(e=>e.data.estate)).size===work.length,'field crew limit');
+ for(const {day,data:d} of work)requireState(canTend(w)&&day===w.day+1&&typeof d.task==='string'&&Object.hasOwn(practices,d.task)&&int(d.estate,0,w.estates.length-1)&&int(d.water,0,100)&&int(d.elapsed,-6,furrowTerm-1)&&int(d.score,0,Math.max(0,d.elapsed*2)),'field crew work');
  const firesites=w.queue.filter(e=>e.type==='signal');
  requireState(firesites.length<=3&&new Set(firesites.map(e=>e.data.tile)).size===firesites.length&&firesites.every(e=>canSignal(w)&&int(e.data.tile,0,w.map.tiles.length-1)&&e.day<=w.day+signalTerm),'signal posts');
  const water=w.queue.filter(e=>e.type==='water');
@@ -1010,7 +1028,7 @@ function validateSchema(w) {
  requireState(w.queue.filter(e=>e.type==='festivalEnd').length===(w.festivalUntil>w.day?1:0)&&w.queue.every(e=>e.type!=='festivalEnd'||e.day===w.festivalUntil),'festival end');
  for(const s of w.shipments) requireState(w.queue.filter(e=>e.type==='arrival'&&e.data.id===s.id).length===(s.status==='transit'?1:0),'shipment event cardinality');
 }
-const EVENT_PHASES={signal:0,water:7,fair:2,quarter:0,retainer:1,field:1,weather:1,month:4,harvest:2,boundary:0,hazard:5,construction:2,arrival:3,festivalEnd:7,returnLevy:0,decisionExpire:6,errand:2};
+const EVENT_PHASES={furrow:2,signal:0,water:7,fair:2,quarter:0,retainer:1,field:1,weather:1,month:4,harvest:2,boundary:0,hazard:5,construction:2,arrival:3,festivalEnd:7,returnLevy:0,decisionExpire:6,errand:2};
 export function validateWorld(w) { return validateSnapshot(w,false); }
 // A portable starting state deliberately has no journal. This is not a
 // recovery fallback: an ordinary save must account for its orders.

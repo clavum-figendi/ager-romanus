@@ -1,5 +1,14 @@
 # Ager Romanus · Changelog
 
+## 1.76.0 · Weather and soil
+
+Click the date or open **Town → Weather & soil** in a current Towns & trades campaign. Select one of seven starting dates, choose an estate and play the next eight days on the field map. Use the wetness overlay in town to see how quickly the ground dries on different slopes. Accounts remain under Council.
+
+* Each of the 18 named settlements has its own seasonal rainfall weights, wind pattern and landscape notes. The annual farming outlook still sets the regional harvest baseline. The new daily sky drives local fieldwork, lighting, ambience and precipitation. The field map shows projected wetness, with no change to the simulation until you hire a crew.
+* Book up to two teams. The eight-day wage goes to tenant households immediately. Spread straw on drying fields or clear ditches on wet ones. The team scores two points on a suitable day, one on moderate ground and none in frost. Each three points add one soil strength, up to 100. This affects subsequent harvests.
+* The map estimates initial moisture from the last ten days and the estate’s terrain band. Its projection holds the annual outlook steady. Orders follow the actual daily sky across the year boundary. The index represents conditions for work, not measured rainfall or soil water.
+* Cato, *On Agriculture* 155, describes opening ditches and taking water off fields. The wind and wetness model, straw treatment, wages and benefits are gameplay assumptions. The profiles capture broad regional contrasts, not reconstructed ancient daily weather. The painted scene is illustrative.
+
 ## 1.75.0 · Signal fires
 
 Open **Council → Signal fires** in a current Towns & trades campaign. Select an estate to prioritise it, or compare the best sites across the territory. Toggle the town overlay and select a parcel to test a specific site. Gold shows proposed coverage in the planner, teal marks linked ground, and red dots mark exposed estates.

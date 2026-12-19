@@ -1,3 +1,7 @@
+import {openWeather,skyName} from './weather-office.js';
+import {weatherVeil} from './weather-veil.js';
+import {canTend,wetCells,wetColors} from './furrows.js';
+import {localDay,windNames} from './local-weather.js';
 import {canSignal,signalCells} from './signals.js';
 import {openSignals} from './signal-ui.js';
 import {openWater} from './water-ui.js';
@@ -293,7 +297,7 @@ $('#modal-body').before(modalNotice);
 
 const renderer = new Renderer($('#world'), { onSelect: selectTile, onHover: hoverTile, onUnit: showUnit, quality: settings.graphicsQuality || 'auto', graphics: settings.graphicsQuality === 'canvas' ? 'canvas' : 'webgl' });
 const atlas = new RegionalView($('#atlas'), { onPlace: showAtlasPlace, onEnter: enterAtlasPlace });
-let signalState={},watchState={},fairState={},waterState={};
+let weatherState={},signalState={},watchState={},fairState={},waterState={};
 let ruralSelection = null, fieldState={layer:'soil'};
 let wasOut = false, officeCampaign = -1;
 const rural = new HinterlandView($('#hinterland'), { onSelect: selectRural, onCommand: issue });
@@ -713,8 +717,11 @@ function updateHUD(redraw = false, effects = []) {
   if ($('#season-ico').dataset.s !== s) { $('#season-ico').dataset.s = s; $('#season-ico').innerHTML = ico(s.toLowerCase(), 34); }
   // The icon is today's sky; the year's outlook, which the harvest follows, is in the label.
   const sky = skyOf(world);
+  const local=canTend(world),conditions=local?localDay(world):null;
+  document.body.classList.toggle('local-sky',local);
+  $('#date').dataset.panel=local&&!lessonOf(world)?'weather':'economy';
   if ($('#weather-ico').dataset.w !== sky) { $('#weather-ico').dataset.w = sky; $('#weather-ico').innerHTML = ico(sky === 'dry' ? 'drought' : sky, 26); }
-  $('#date').dataset.tip = `${latinNames() ? `${when.day} ${CIVIL_MONTHS[when.civil.month]}` : when.roman} · ${when.auc} AUC · ${s} by the sun${when.civil.julian ? '' : when.civil.ahead > 20 ? `: the calendar runs ${when.civil.ahead} days ahead` : ''}${when.civil.added && !when.civil.julian ? ` · a year of ${when.civil.days} days, with an intercalary month` : ''} · ${SKY_TIP[sky]} · ${WEATHER_TIP[world.weather] || world.weather}${nundinae ? ' · Market day: stall-holders pay fees at each working market' : ''}`;
+  $('#date').dataset.tip = `${latinNames() ? `${when.day} ${CIVIL_MONTHS[when.civil.month]}` : when.roman} · ${when.auc} AUC · ${s} by the sun${when.civil.julian ? '' : when.civil.ahead > 20 ? `: the calendar runs ${when.civil.ahead} days ahead` : ''}${when.civil.added && !when.civil.julian ? ` · a year of ${when.civil.days} days, with an intercalary month` : ''} · ${conditions?skyName(conditions)+' today · '+windNames[conditions.wind]+' wind':SKY_TIP[sky]} · ${WEATHER_TIP[world.weather] || world.weather}${nundinae ? ' · Market day: stall-holders pay fees at each working market' : ''}`;
   const L = world.living, ribbon = $('#war-ribbon');
   ribbon.hidden = !started || !L?.war;
   if (L?.war) { ribbon.querySelector('span').textContent = readable(L.war); ribbon.dataset.tip = `At war: ${readable(L.war)}`; }
@@ -848,7 +855,7 @@ function closeFlow() { flowOpen = null; $('#flow-pop').hidden = true; }
 /** Shows only what the current lesson teaches; real campaigns show everything. */
 // Hubs: each rail button opens one register with tabs, so every screen is one click and one tab away.
 const HUBS = {
-  town: ['Town', [['advisors', 'At a glance', 'advisors'], ['resources', 'Works & trades', 'resources'], ['water','Water supply','water'], ['provisions', 'Provisions', 'bread'], ['almanac', 'Farmer’s year', 'spring']]],
+  town: ['Town', [['advisors', 'At a glance', 'advisors'], ['resources', 'Works & trades', 'resources'], ['water','Water supply','water'], ['provisions', 'Provisions', 'bread'], ['weather','Weather & soil','rain'], ['almanac', 'Farmer’s year', 'spring']]],
   people: ['People', [['people', 'Households', 'people'], ['tenants', 'Land & tenants', 'estate'], ['realm:house', 'Your house', 'domus'], ['realm:gods', 'Gods & vows', 'temple'], ['society', 'Civic registers', 'society']]],
   council: ['Council', [['council', 'Petitions', 'council'], ['economy', 'Accounts', 'economy'], ['realm:arms', 'Defence', 'shield'], ['signals','Signal fires','tower'], ['realm:rome', 'Rome', 'rome']]],
   trade: ['Trade & neighbours', [['realm:trade', 'Markets & carriers', 'ship'], ['fair','Market day','market'], ['realm:peoples', 'Border peoples', 'peoples'], ['region', 'Neighbours & supply', 'region']]],
@@ -865,6 +872,7 @@ function applyLessonGates() {
   keep($('.scales [data-action="scale-world"]'), lesson?.views.includes('world'));
   keep($('.scales [data-action="walk"]'), false);
   for (const b of $$('#lens-list [data-overlay]')) keep(b, b.dataset.overlay === 'none' || lesson?.overlays?.includes(b.dataset.overlay));
+  $('#lens-list [data-overlay="wetness"]').hidden=!started||!canTend(world);
   $('#lens-list [data-overlay="signals"]').hidden=!started||!canSignal(world);
   keep($('.lenses'), lesson?.overlays?.length);
 }
@@ -1250,6 +1258,7 @@ const LEGENDS = {
   risk: [['#ff5a14', 'Burning'], ['#c2321c', 'High'], ['#e9d27a', 'Low']],
   comfort: COMFORT_LEGEND,
   ground: GROUND_LEGEND,
+  wetness: wetColors.map((c,i)=>[c,['Parched','Dry','Balanced','Damp','Saturated'][i]]),
   signals: [['#ff8b21','Post or forum'],['#27bfa7','In sight'],['#df4c34','Exposed estate'],['#dabe6e','Relay site']],
 };
 // Fire risk is drawn through the renderers' custom-overlay channel from the shared model.
@@ -1257,14 +1266,14 @@ const riskHex = r => { const k = Math.min(1, r / 30), mix = (a, b) => Math.round
 function riskCells() { const roleOf = k => BUILDINGS[k]?.role || k, burning = new Set((world.fires || []).map(f => f.tile)), sites = guardSites(world, roleOf); return world.map.tiles.flatMap(t => burning.has(t.id) ? [{ id: t.id, color: '#ff5a14' }] : (r => r ? [{ id: t.id, color: riskHex(r) }] : [])(fireRisk(world, t, roleOf, sites))); }
 let riskKey = '';
 // Fire risk and comfort share the renderers' custom-overlay channel.
-function refreshRiskOverlay(force = false) { const value = $('#overlay').value; if (!['risk', 'comfort', 'ground', 'signals'].includes(value)) return; const key = `${value}/${world.day}/${world.weather}/${commandRevision}/${(world.fires || []).map(f => f.tile).join(',')}`; if (!force && key === riskKey) return; riskKey = key; renderer.setCustomOverlay?.(value === 'risk' ? riskCells() : value === 'comfort' ? comfortCells(world) : value==='signals'?signalCells(world):groundCells(world)); }
+function refreshRiskOverlay(force = false) { const value = $('#overlay').value; if (!['risk', 'comfort', 'ground', 'signals','wetness'].includes(value)) return; const key = `${value}/${world.day}/${world.weather}/${commandRevision}/${(world.fires || []).map(f => f.tile).join(',')}`; if (!force && key === riskKey) return; riskKey = key; renderer.setCustomOverlay?.(value === 'risk' ? riskCells() : value === 'comfort' ? comfortCells(world) : value==='signals'?signalCells(world):value==='wetness'?wetCells(world):groundCells(world)); }
 function setOverlay(value) {
   reachShown = false;
   if (value.startsWith('extension:')) { extensions.selectOverlay(value.slice(10)); syncLenses(); return; }
   extensions.clear();
   renderer.setOverlay(value);
   $('#overlay').value = value;
-  if (['risk', 'comfort', 'ground', 'signals'].includes(value)) refreshRiskOverlay(true);
+  if (['risk', 'comfort', 'ground', 'signals','wetness'].includes(value)) refreshRiskOverlay(true);
   const legend = $('#overlay-legend');
   legend.hidden = value === 'none';
   const explanation = value === 'food' ? 'Settlement-wide food access shown on housing; green = secure, red = stressed. Open Households to see who goes short.' : '';
@@ -1550,6 +1559,11 @@ function renderPanelBody() {
   if (panel === 'advanced') { setHeader('advanced', 'Tabularium', 'The record office'); body.innerHTML = advancedSettings(); const c = body.querySelector('#commentary-setting'); if (c) c.checked = settings.commentary === true; return; }
   if (panel === 'menu') { setHeader('menu', 'Ager Romanus', dateLabel(world.day)); body.innerHTML = gameMenu(); return; }
   if (panel === 'goals') { const lesson = lessonOf(world); setHeader('goals', lesson ? `Lesson ${LESSONS.indexOf(lesson) + 1} · ${lesson.title}` : 'Goals', lesson ? lesson.teaches : campaignGoals(world) ? 'Your years in public life' : 'Your standing'); body.innerHTML = goalsPanel(world, { seen: uiSeen }, progress) + (lesson ? '' : `<p><button class="text-button" data-panel="timeline">The story of the town, and how your house and the town stand ↗</button></p><h3 class="goals-honours">Honours and deeds</h3>${panelHero(world, 'honours')}${storyPanel(world)}`); paintIcons(body); return; }
+  if(panel==='weather'&&canTend(world)){
+    setHeader('rain','Weather & soil','Eight days in the fields');
+    openWeather(body,world,weatherState,issue,townName());
+    return;
+  }
   if(panel==='signals'&&canSignal(world)){
     setHeader('tower','Signal fires','Lookouts and early warning');
     openSignals(body,world,signalState,issue,townName());
@@ -1669,7 +1683,7 @@ const panelKey = () => panel === 'realm' ? `realm:${realmTab()}` : panel;
 /** The tabs of a hub the player may open now: realm tabs need the realm ruleset, lessons show only what they teach. */
 function hubTabs(hub) {
   const lesson = started ? lessonOf(world) : null;
-  return HUBS[hub][1].filter(([key]) => { const base = key.split(':')[0]; return (base !== 'realm' || world?.settlement?.realm) && (key !== 'signals' || canSignal(world)) && (key !== 'water' || waterAvailable(world)) && (key !== 'fair' || canFair(world)) && (key !== 'provisions' || world?.economy) && (key !== 'realm:peoples' || world.settlement.realm.peoples.length) && (!lesson || base === 'history' || lesson.panels.includes(base)); });
+  return HUBS[hub][1].filter(([key]) => { const base = key.split(':')[0]; return (base !== 'realm' || world?.settlement?.realm) && (key !== 'weather' || canTend(world)) && (key !== 'signals' || canSignal(world)) && (key !== 'water' || waterAvailable(world)) && (key !== 'fair' || canFair(world)) && (key !== 'provisions' || world?.economy) && (key !== 'realm:peoples' || world.settlement.realm.peoples.length) && (!lesson || base === 'history' || lesson.panels.includes(base)); });
 }
 function openHub(hub) { const tabs = hubTabs(hub); if (tabs.length) openPanel(tabs.some(([k]) => k === lastTab[hub]) ? lastTab[hub] : tabs[0][0]); }
 function renderHubTabs() {
@@ -2011,7 +2025,7 @@ async function action(name, el = null) {
       watchState={id:el?.dataset.station!==undefined?Number(el.dataset.station):undefined};
       openPanel('quarter');break;
     case 'survey-fields':
-      fieldState={layer:'soil',id:ruralSelection?.kind==='estate'?ruralSelection.id:undefined};
+      fieldState={layer:'soil',id:el?.dataset.estate!==undefined?Number(el.dataset.estate):ruralSelection?.kind==='estate'?ruralSelection.id:undefined};
       openPanel('fields');break;
     case 'close-rural': ruralSelection = null; rural.selection = null; updateRuralInspector(); break;
     case 'scale-world': if (viewLevel !== 'world') setViewLevel('world'); if (viewLevel === 'world' && atlas.level !== 'world') { setAtlasLevel('world'); $('#atlas-inspector').hidden = true; } break;
@@ -2631,6 +2645,7 @@ function loop(time) {
   }
   if(started&&viewLevel==='hinterland')rural.setPresentationTime({dayFraction:budget,paused:paused||document.hidden||!!remote.view,reducedMotion:settings.reducedMotion});
   updateHour(); updateWalk();
+  weatherVeil($('#precipitation'),world,time,settings.reducedMotion||paused,started&&canTend(world)&&viewLevel==='city'&&!document.hidden);
   const signalsVisible = started && !remote.view && viewLevel === 'city' && !document.hidden && !document.body.classList.contains('photo') && !walking();
   if (news.layer.hidden === signalsVisible) news.layer.hidden = !signalsVisible;
   if (signalsVisible && !panel && time - signalFrame > 48) {

@@ -1,8 +1,19 @@
-# Ager Romanus · 1.75.0
+# Ager Romanus · 1.76.0
 
 **Govern a town of the Roman Republic. Feed it, build it, keep your office.**
 
 Ager Romanus is a historical city-builder that runs in a browser. In most campaigns you are one of a town's two elected magistrates. With The civic year enabled, you serve by appointment at Tarraco instead. You commission the public works (streets, wells, granaries, temples, walls) and the households decide the rest for themselves: where to build, what to sow, whom to vote for. Harvests fail, Rome calls for soldiers and grain, rivals court the voters, and your term comes up for review.
+
+### New in 1.76 · Weather and soil
+
+Click the date or open **Town → Weather & soil** in a current Towns & trades campaign. Select one of seven starting dates, choose an estate and play the next eight days on the field map. Use the wetness overlay in town to see how quickly the ground dries on different slopes. Accounts remain under Council.
+
+* Each of the 18 named settlements has its own seasonal rainfall weights, wind pattern and landscape notes. The annual farming outlook still sets the regional harvest baseline. The new daily sky drives local fieldwork, lighting, ambience and precipitation. The field map shows projected wetness, with no change to the simulation until you hire a crew.
+* Book up to two teams. The eight-day wage goes to tenant households immediately. Spread straw on drying fields or clear ditches on wet ones. The team scores two points on a suitable day, one on moderate ground and none in frost. Each three points add one soil strength, up to 100. This affects subsequent harvests.
+* The map estimates initial moisture from the last ten days and the estate’s terrain band. Its projection holds the annual outlook steady. Orders follow the actual daily sky across the year boundary. The index represents conditions for work, not measured rainfall or soil water.
+* Cato, *On Agriculture* 155, describes opening ditches and taking water off fields. The wind and wetness model, straw treatment, wages and benefits are gameplay assumptions. The profiles capture broad regional contrasts, not reconstructed ancient daily weather. The painted scene is illustrative.
+
+![Forecast and estate wetness](../previews/weather-fields.jpg)
 
 ### New in 1.75 · Signal fires
 

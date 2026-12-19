@@ -1765,8 +1765,8 @@ function hillTown(m, cx, cy, r, { gates, slope = 3, shape: shape5, stretch = 1 }
 }
 var PLAN = Object.freeze([3, 2, 4, 4]);
 function grid(m, cx, cy, gates, [cols, rows, sx, sy] = PLAN, brow = false) {
-  const hx = Math.floor(cols * sx / 2), hy = Math.floor(rows * sy / 2), clamp2 = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-  for (const g of gates) m.lane([clamp2(g[0], cx - hx, cx + hx), clamp2(g[1], cy - hy, cy + hy)], g);
+  const hx = Math.floor(cols * sx / 2), hy = Math.floor(rows * sy / 2), clamp4 = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  for (const g of gates) m.lane([clamp4(g[0], cx - hx, cx + hx), clamp4(g[1], cy - hy, cy + hy)], g);
   const street = (x0, y0, x1, y1) => {
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       const t = m.at(x, y);
@@ -4090,10 +4090,10 @@ var LEGACY_EVIDENCE_PROFILE = "legacy-v1";
 var EVIDENCE_PROFILES = Object.freeze([LEGACY_EVIDENCE_PROFILE, EVIDENCE_PROFILE]);
 function evidenceProfileOf(w) {
   const selected = w?.options?.evidenceProfile;
-  const profile = selected === void 0 ? LEGACY_EVIDENCE_PROFILE : selected;
-  if (!EVIDENCE_PROFILES.includes(profile)) throw new Error("Unknown evidence profile");
-  if (profile !== LEGACY_EVIDENCE_PROFILE && w?.options?.rules !== "living") throw new Error("Evidence profile requires living rules");
-  return profile;
+  const profile2 = selected === void 0 ? LEGACY_EVIDENCE_PROFILE : selected;
+  if (!EVIDENCE_PROFILES.includes(profile2)) throw new Error("Unknown evidence profile");
+  if (profile2 !== LEGACY_EVIDENCE_PROFILE && w?.options?.rules !== "living") throw new Error("Evidence profile requires living rules");
+  return profile2;
 }
 var CALENDAR_SOURCES = freeze({
   varro: {
@@ -4146,8 +4146,8 @@ function cropCalendarOf(w, cropId) {
   return Object.hasOwn(MEDITERRANEAN_CALENDAR.crops, cropId) ? MEDITERRANEAN_CALENDAR.crops[cropId] : null;
 }
 function calendarHarvestDay(w, definition, cropId) {
-  const profile = evidenceProfileOf(w);
-  if (profile !== EVIDENCE_PROFILE) return null;
+  const profile2 = evidenceProfileOf(w);
+  if (profile2 !== EVIDENCE_PROFILE) return null;
   const id2 = cropId ?? Object.entries(w.content?.crops ?? {}).find(([, value]) => value === definition)?.[0];
   return cropCalendarOf(w, id2)?.harvestDay ?? definition.harvestDay;
 }
@@ -5471,8 +5471,8 @@ function governanceOfficeEligible(w, a) {
   if (!a) return false;
   const g = w.society.groups.find((g2) => g2.id === a.group);
   if (!g || g.legalCondition !== "freeborn") return false;
-  const profile = institutionalProfile(w);
-  return ["italian-ally", "latin-colony", "provincial-city"].includes(profile) ? g.citizenship === "local" || profile !== "provincial-city" && g.citizenship === "latin" : g.citizenship === "roman";
+  const profile2 = institutionalProfile(w);
+  return ["italian-ally", "latin-colony", "provincial-city"].includes(profile2) ? g.citizenship === "local" || profile2 !== "provincial-city" && g.citizenship === "latin" : g.citizenship === "roman";
 }
 var eligibleGroups = (w) => w.society.groups.filter((g) => g.legalCondition === "freeborn" && (["italian-ally", "latin-colony"].includes(institutionalProfile(w)) ? ["local", "latin"].includes(g.citizenship) : g.citizenship === "roman"));
 var civicDutyLabor = (w) => republicanGovernance(w) && w.governance?.readinessUntil > w.day ? 6 : 0;
@@ -8127,9 +8127,9 @@ function groundMonth(w, ctx, publishHealth2, homes, damage) {
     for (const t of map.tiles) {
       const b = t.building;
       if (!floodSite(map, t)) continue;
-      const draw = roll(w, "flood", w.day * 4096 + t.id, 100);
-      if (draw >= floodChance(w.weather, false)) continue;
-      if (guards.has(t.id) && draw >= floodChance(w.weather, true)) {
+      const draw2 = roll(w, "flood", w.day * 4096 + t.id, 100);
+      if (draw2 >= floodChance(w.weather, false)) continue;
+      if (guards.has(t.id) && draw2 >= floodChance(w.weather, true)) {
         spared++;
         continue;
       }
@@ -11776,6 +11776,102 @@ function charterPlan(w, id2, quantity) {
 // src/network.js
 import { randomBytes, createHash, timingSafeEqual } from "node:crypto";
 
+// src/local-weather.js
+var place = (region, wet, heat, wind, land2) => ({ region, wet, heat, wind, land: land2 });
+var climates = {
+  ostia: place("Lower Tiber", [22, 7, 28, 30], 2, 5, "Sea breezes reach the river mouth. Low fields hold water after autumn rain."),
+  agyrium: place("Sicilian uplands", [20, 4, 23, 29], 3, 6, "In the Sicilian interior the summer drought comes early. Rain drains away from the ridges above the Chrysas."),
+  cosa: place("Argentario coast", [21, 6, 29, 25], 2, 5, "A limestone headland rises sharply over the lagoon. The low fields and the slopes dry at different rates."),
+  fregellae: place("Liris valley", [27, 10, 31, 34], 2, 5, "The river terraces sit below the Apennines. Rain can linger in hollows beneath the plateau."),
+  "alba-fucens": place("Fucine basin", [30, 17, 29, 34], 0, 0, "Cold air collects in the basin below Alba. On the high ground, winter precipitation can fall as snow."),
+  paestum: place("Sele plain", [24, 7, 31, 36], 2, 5, "The coastal plain lies below the Cilento hills. Autumn rain can leave the lower ground sodden."),
+  placentia: place("Po plain", [29, 17, 30, 22], 1, 2, "Spring rain and summer thunderstorms cross the Po plain. Cool-season mist gathers beside the rivers."),
+  brundisium: place("Salentine coast", [17, 6, 24, 28], 3, 0, "The low peninsula faces the Adriatic. Northerly winds sweep the fields between the inlets."),
+  aquileia: place("Upper Adriatic", [32, 25, 34, 26], 1, 1, "Moist air meets the Alps beyond the spring belt. Even summer can bring frequent showers."),
+  tarraco: place("Catalan coast", [19, 9, 24, 15], 2, 6, "The hills shelter the coast. Short, heavy autumn rains can rush down the Tulcis valley."),
+  puteoli: place("Phlegraean shore", [23, 8, 30, 34], 2, 5, "The volcanic hills catch rain off the Tyrrhenian Sea. Summer brings long stretches of clear weather."),
+  carteia: place("Strait of Gibraltar", [22, 2, 24, 33], 3, 2, "Easterly and westerly winds funnel through the Strait. Rain is concentrated in the cooler months."),
+  narbo: place("Lower Atax", [20, 10, 23, 20], 2, 7, "Dry winds descend the valley from the northwest. Autumn storms can soak the lagoon plain."),
+  corinth: place("Corinthian isthmus", [15, 3, 18, 26], 3, 0, "The isthmus sits in the lee of higher ground. Spring moisture is precious before the dry summer."),
+  carthage: place("Gulf of Tunis", [18, 2, 21, 30], 3, 7, "Most rain falls between autumn and spring. Summer sun quickly dries the soil behind the gulf."),
+  palma: place("Bay of Palma", [16, 4, 24, 20], 3, 4, "The mountains shelter the bay from the northwest. The first autumn rains break the long summer dry spell."),
+  sinope: place("Pontic coast", [29, 19, 33, 38], 1, 0, "The Black Sea moderates the seasons. Rain remains possible through summer and increases towards winter."),
+  lugdunum: place("Rh\xF4ne and Sa\xF4ne", [32, 24, 31, 26], 1, 0, "The river corridors channel winds from north and south. Summer showers reach the hills above the confluence.")
+};
+var fallback = place("Local countryside", [22, 10, 25, 28], 2, 6, "Low ground retains rain longer than exposed ridges.");
+var profile = (w) => climates[w?.geography?.placeId] ?? fallback;
+var clamp2 = (v, l, h) => Math.max(l, Math.min(v, h));
+function draw(seed, day, stream) {
+  let n = Math.imul(seed ^ Math.imul(day, 374761393), 668265263) ^ Math.imul(stream, 1597334677);
+  n = Math.imul(n ^ n >>> 13, 1274126177);
+  return ((n ^ n >>> 16) >>> 0) % 100;
+}
+function localDay(w, day = w.day) {
+  const p = profile(w), season2 = Math.floor(day % 360 / 90), spell = Math.floor(day / 2);
+  const seed = w.seed + Math.imul(p.wet[0] * 100 + p.wet[2], 71) + p.wind;
+  const chance = clamp2(p.wet[season2] + ({ rain: 12, dry: -9, storm: 14 }[w.weather] ?? 0), 1, 65);
+  const wet = draw(seed, spell, 1) < chance, storm = wet && draw(seed, day, 2) < (w.weather === "storm" ? 38 : 12);
+  const frost = season2 === 3 && p.heat <= 1 && draw(seed, spell, 3) < (p.heat ? 14 : 69);
+  const wind = (p.wind + Math.floor(draw(seed, spell, 4) / 20) + 6) % 8;
+  const breeze = storm ? 3 : Math.floor(draw(seed, day, 5) / 34);
+  const sky = storm ? "storm" : wet ? "rain" : season2 === 1 && (p.heat >= 2 || w.weather === "dry") ? "dry" : "fair";
+  const snow = wet && frost;
+  const loss = frost ? 0 : Math.max(1, [3, 6, 3, 1][season2] + p.heat - 1 + breeze);
+  return { sky, snow, frost, wind, breeze, loss, rain: storm ? 26 : wet ? 13 : 0 };
+}
+
+// src/furrows.js
+var canTend = (w) => !!w?.logistics && newContracts(w) && w.options.settlementRevision === "settlement-v6";
+var tendJobs = (w) => w.queue.filter((e) => e.type === "furrow");
+var practices = { mulch: "Spread straw", ditch: "Clear ditches" };
+var term2 = 8;
+var clamp3 = (n) => Math.min(100, Math.max(0, n));
+function plot(w, id2) {
+  const t = w.map.tiles.find((t2) => t2.estateId === id2);
+  return { band: t?.elevation ?? 4, tile: t?.id };
+}
+function balance(value, band, day) {
+  return clamp3(value + Math.floor(day.rain * (14 - band) / 12) - Math.max(0, day.loss + (band >= 6 ? 2 : band <= 2 ? -1 : 0)));
+}
+function moisture(w, band) {
+  let value = 62 - 3 * band + ({ rain: 16, storm: 20, dry: -17 }[w.weather] ?? 0);
+  for (let d = Math.max(0, w.day - 9); d <= w.day; d++) value = balance(value, band, localDay(w, d));
+  return value;
+}
+function dayWork(data, band, day) {
+  const water = balance(data.water, band, day);
+  if (data.elapsed < 0) return { ...data, water, elapsed: data.elapsed + 1 };
+  const useful = data.task === "mulch" ? water < 45 : water > 58;
+  const points = day.frost ? 0 : useful ? 2 : water >= 35 && water <= 65 ? 1 : 0;
+  return { ...data, water, score: data.score + points, elapsed: data.elapsed + 1 };
+}
+function estimate(w, id2, task, delay = 0) {
+  const { band, tile } = plot(w, id2), farm = w.estates[id2];
+  let water = moisture(w, band);
+  for (let i = 1; i <= delay; i++) water = balance(water, band, localDay(w, w.day + i));
+  let data = { estate: id2, task, water, elapsed: 0, score: 0 };
+  const days = [];
+  for (let i = 1; i <= term2; i++) {
+    const day = localDay(w, w.day + delay + i);
+    data = dayWork(data, band, day);
+    days.push({ ...day, water: data.water });
+  }
+  const fee = 12 + farm.area * 2, benefit = Math.min(100 - farm.soil, Math.floor(data.score / 3));
+  const jobs = tendJobs(w);
+  const issue = !w.authority.spend ? "Public spending requires office." : jobs.some((e) => e.data.estate === id2) ? "Crew already assigned." : jobs.length >= 2 ? "Both crews are in the fields." : w.treasury < fee ? "Insufficient public coin." : farm.soil >= 100 ? "Soil already at full strength." : "";
+  return { id: id2, task, water, days, band, tile, fee, benefit, issue };
+}
+function workTick(w, data, schedule2, report3) {
+  const next = dayWork(data, plot(w, data.estate).band, localDay(w));
+  if (next.elapsed < term2) {
+    schedule2(w, w.day + 1, 2, "furrow", next);
+    return;
+  }
+  const farm = w.estates[next.estate], gain = Math.min(100 - farm.soil, Math.floor(next.score / 3));
+  farm.soil += gain;
+  report3(w, "agriculture", practices[next.task] + " \xB7 work complete", farm.name + " \xB7 soil strength +" + gain + " after eight days.", "significant");
+}
+
 // src/market-day.js
 var districts = {
   ostia: ["salt", "Tiber mouth", "Shallow pans behind the Tyrrhenian shore catch brine. A short journey inland brings salt to the river crossing."],
@@ -11964,14 +12060,14 @@ var map_plans_default = { "ostia-harbour": { "rows": ["gggghhhhhhggggggtttttgggg
 var land = { g: "grass", f: "field", h: "hill", t: "forest", w: "water", r: "grass" };
 var work3 = (type) => ({ type, progress: 100, level: 1, condition: 100 });
 function enlargeMap(w, atlas, size) {
-  const old = w.map.tiles, pad = (size - 64) / 2, off = pad - 8, cells = size / 4, tiles = [], clamp2 = (v) => Math.max(0, Math.min(63, v));
+  const old = w.map.tiles, pad = (size - 64) / 2, off = pad - 8, cells = size / 4, tiles = [], clamp4 = (v) => Math.max(0, Math.min(63, v));
   const plan = map_plans_default[atlas === "ostia-castrum" ? { harbor: "ostia-harbour", "wartime-218": "ostia-levy" }[w.options.scenario] ?? atlas : atlas];
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-    const id2 = y * size + x, ix = x - pad, iy = y - pad, source = old[clamp2(iy) * 64 + clamp2(ix)];
+    const id2 = y * size + x, ix = x - pad, iy = y - pad, source = old[clamp4(iy) * 64 + clamp4(ix)];
     let t;
     if (ix >= 0 && ix < 64 && iy >= 0 && iy < 64) t = { ...source, id: id2, x, y };
     else {
-      const cell = Math.floor(y / 4) * cells + Math.floor(x / 4), near3 = old[clamp2(iy + roll(w, "belt-y", cell, 7) - 3) * 64 + clamp2(ix + roll(w, "belt-x", cell, 7) - 3)];
+      const cell = Math.floor(y / 4) * cells + Math.floor(x / 4), near3 = old[clamp4(iy + roll(w, "belt-y", cell, 7) - 3) * 64 + clamp4(ix + roll(w, "belt-x", cell, 7) - 3)];
       const patch = roll(w, "belt-patch", cell, 10), speck = roll(w, "belt-speck", id2, 100), road = source.road && near3.terrain !== "water" && (ix >= 0 && ix < 64 || iy >= 0 && iy < 64);
       const terrain = road ? "grass" : near3.terrain === "water" ? "water" : speck < 5 ? "grass" : near3.terrain === "grass" && patch < 3 ? "field" : near3.terrain === "grass" && patch === 3 ? "forest" : near3.terrain === "field" && patch > 6 ? "grass" : near3.terrain;
       t = { id: id2, x, y, terrain, owner: "public", road, building: null, fertility: 75 + roll(w, "soil", id2, 25) };
@@ -11984,7 +12080,7 @@ function enlargeMap(w, atlas, size) {
     }
     tiles.push(t);
   }
-  const place = (t, type) => {
+  const place2 = (t, type) => {
     if (!t || t.building || t.road || !["grass", "field"].includes(t.terrain) || !Object.hasOwn(w.content.buildings, type)) return;
     t.building = work3(type);
     t.owner = type === "housing" || type === "farm" ? "private" : type === "temple" ? "sacred" : "public";
@@ -12004,10 +12100,10 @@ function enlargeMap(w, atlas, size) {
     if (planned(x) && planned(y) || x >= pad && x < pad + 64 && y >= pad && y < pad + 64 || kind2 > 4) continue;
     const at3 = (dx, dy) => tiles[(y + dy) * size + x + dx];
     if (kind2 < 2) {
-      place(at3(0, 0), "housing");
-      place(at3(1, 0), "housing");
-      place(at3(0, 1), "farm");
-    } else place(at3(0, 0), kind2 === 2 ? "farm" : kind2 === 3 ? "pasture" : "compitum");
+      place2(at3(0, 0), "housing");
+      place2(at3(1, 0), "housing");
+      place2(at3(0, 1), "farm");
+    } else place2(at3(0, 0), kind2 === 2 ? "farm" : kind2 === 3 ? "pasture" : "compitum");
   }
   w.map = { width: size, height: size, tiles };
 }
@@ -12842,6 +12938,7 @@ function safeCommandType(c3) {
 function syntax(c3, w) {
   const type = safeCommandType(c3);
   if (type === null) return false;
+  if (type === "furrow") return canTend(w) && Object.keys(c3).length === 4 && ["task", "estate", "delay"].every((k) => Object.hasOwn(c3, k)) && typeof c3.task === "string" && Object.hasOwn(practices, c3.task) && int5(c3.estate, 0, w.estates.length - 1) && int5(c3.delay, 0, 6);
   if (type === "signal") return canSignal(w) && Object.keys(c3).length === 2 && Object.hasOwn(c3, "tile") && int5(c3.tile, 0, w.map.tiles.length - 1);
   if (type === "water") return waterAvailable(w) && Object.keys(c3).length === 2 && Object.hasOwn(c3, "tile") && int5(c3.tile, 0, w.map.tiles.length - 1);
   if (type === "fair") return canFair(w) && Object.keys(c3).length === 3 && Object.hasOwn(c3, "slot") && Object.hasOwn(c3, "supply") && int5(c3.slot, 0, 3) && typeof c3.supply === "boolean";
@@ -12966,6 +13063,10 @@ function validate(w, c3) {
     return validate(w, c3.command);
   }
   if (!syntax(c3, w)) return fail9("MALFORMED", "The command contains an invalid value, is incomplete, or has unexpected fields.");
+  if (type === "furrow") {
+    const q = estimate(w, c3.estate, c3.task, c3.delay);
+    return q.issue ? fail9("FURROW", q.issue) : null;
+  }
   if (type === "signal") {
     const reason = signalIssue(w, w.map.tiles[c3.tile]);
     return reason ? fail9("SIGNAL", reason) : null;
@@ -13078,6 +13179,15 @@ function command(w, c3) {
   return r;
 }
 function apply2(w, c3) {
+  if (c3.type === "furrow") {
+    const q = estimate(w, c3.estate, c3.task, c3.delay);
+    const g = w.society.groups.find((g2) => g2.cohort === 1);
+    changeGroupWealth(w, g.id, q.fee);
+    w.treasury -= q.fee;
+    schedule(w, w.day + 1, 2, "furrow", { estate: c3.estate, task: c3.task, water: moisture(w, q.band), score: 0, elapsed: c3.delay ? -c3.delay : 0 });
+    report2(w, "agriculture", practices[c3.task], w.estates[c3.estate].name + " \xB7 " + q.fee + " coin for eight days of fieldwork.");
+    return { ok: true };
+  }
   if (c3.type === "signal") {
     const g = w.society.groups.find((g2) => g2.cohort === 0);
     changeGroupWealth(w, g.id, signalFee);
@@ -13787,6 +13897,7 @@ function inspectionPending(w) {
 }
 function dispatchEvent(w, e, allocation, options) {
   if (e.type === "construction") construction(w, e, allocation);
+  else if (e.type === "furrow") workTick(w, e.data, schedule, report2);
   else if (e.type === "signal") report2(w, "region", "Signal watch ends", "The lookouts leave parcel " + (e.data.tile + 1) + ". Check the relay to the forum.");
   else if (e.type === "water") report2(w, "population", "Water round ends", "Carriers at parcel " + (e.data.tile + 1) + " are free for hire again.");
   else if (e.type === "fair") deliver(w, e, report2);
@@ -14045,11 +14156,14 @@ function validateSchema(w) {
   }
   for (const e of w.queue) {
     record4(e, "day phase priority seq type data");
-    record4(e.data, ["water", "signal"].includes(e.type) ? "tile" : e.type === "fair" ? "slot" : e.type === "quarter" ? "tile duty" : e.type === "retainer" ? "route" : e.type === "field" ? "estate task" : ["construction"].includes(e.type) ? "tile" : ["arrival", "decisionExpire"].includes(e.type) ? "id" : e.type === "errand" ? "command sent" : "");
+    record4(e.data, e.type === "furrow" ? "estate task water score elapsed" : ["water", "signal"].includes(e.type) ? "tile" : e.type === "fair" ? "slot" : e.type === "quarter" ? "tile duty" : e.type === "retainer" ? "route" : e.type === "field" ? "estate task" : ["construction"].includes(e.type) ? "tile" : ["arrival", "decisionExpire"].includes(e.type) ? "id" : e.type === "errand" ? "command sent" : "");
     if (e.type === "errand") requireState2(syntax({ type: "errand", command: e.data.command }, w) && int5(e.data.sent, 0, w.day) && e.day > w.day && e.day === e.data.sent + errandDays(w, e.data.command), "errand on the road");
     if (e.type === "construction") requireState2(e.day === w.day + 1, "construction schedule");
     if (e.type === "decisionExpire") requireState2(typeof e.data.id === "string" && /^petition-\d+$/.test(e.data.id) && int5(Number(e.data.id.slice(9)), 0, w.nextDecision - 1) && e.day <= w.day + 90, "expiration identity");
   }
+  const work4 = tendJobs(w);
+  requireState2(work4.length <= 2 && new Set(work4.map((e) => e.data.estate)).size === work4.length, "field crew limit");
+  for (const { day, data: d } of work4) requireState2(canTend(w) && day === w.day + 1 && typeof d.task === "string" && Object.hasOwn(practices, d.task) && int5(d.estate, 0, w.estates.length - 1) && int5(d.water, 0, 100) && int5(d.elapsed, -6, term2 - 1) && int5(d.score, 0, Math.max(0, d.elapsed * 2)), "field crew work");
   const firesites = w.queue.filter((e) => e.type === "signal");
   requireState2(firesites.length <= 3 && new Set(firesites.map((e) => e.data.tile)).size === firesites.length && firesites.every((e) => canSignal(w) && int5(e.data.tile, 0, w.map.tiles.length - 1) && e.day <= w.day + signalTerm), "signal posts");
   const water = w.queue.filter((e) => e.type === "water");
@@ -14072,7 +14186,7 @@ function validateSchema(w) {
   requireState2(w.queue.filter((e) => e.type === "festivalEnd").length === (w.festivalUntil > w.day ? 1 : 0) && w.queue.every((e) => e.type !== "festivalEnd" || e.day === w.festivalUntil), "festival end");
   for (const s of w.shipments) requireState2(w.queue.filter((e) => e.type === "arrival" && e.data.id === s.id).length === (s.status === "transit" ? 1 : 0), "shipment event cardinality");
 }
-var EVENT_PHASES = { signal: 0, water: 7, fair: 2, quarter: 0, retainer: 1, field: 1, weather: 1, month: 4, harvest: 2, boundary: 0, hazard: 5, construction: 2, arrival: 3, festivalEnd: 7, returnLevy: 0, decisionExpire: 6, errand: 2 };
+var EVENT_PHASES = { furrow: 2, signal: 0, water: 7, fair: 2, quarter: 0, retainer: 1, field: 1, weather: 1, month: 4, harvest: 2, boundary: 0, hazard: 5, construction: 2, arrival: 3, festivalEnd: 7, returnLevy: 0, decisionExpire: 6, errand: 2 };
 function validateWorld(w) {
   return validateSnapshot(w, false);
 }
@@ -14591,8 +14705,8 @@ var CampaignServer = class _CampaignServer {
     const commodities = {}, balances = s.administrations.map((a) => commodityBalance(a.city));
     for (const k of Object.keys(getContent(s.administrations[0].city).commodities).filter((k2) => k2 !== "grain")) {
       let a = 0, e = 0;
-      for (const balance of balances) {
-        const b = balance[k];
+      for (const balance2 of balances) {
+        const b = balance2[k];
         a += b.actual;
         e += b.expected;
       }
@@ -14967,13 +15081,13 @@ async function loadServerCampaign(config) {
   }
   let mods = [...config.mods ?? []], options = {};
   if (config.profile) {
-    const profile = JSON.parse((await localBytes(config.profile, 65536)).toString("utf8"));
-    if (profile?.options && Object.hasOwn(profile.options, "contractRevision")) throw new Error("Network contract revisions are unsupported");
-    if (profile?.options && Object.hasOwn(profile.options, "evidenceProfile")) throw new Error("Network evidence profiles are unsupported");
-    if (!profile || Array.isArray(profile) || Object.keys(profile).sort().join(" ") !== "mods options" || !Array.isArray(profile.mods) || profile.mods.length > 32 || !profile.options || Array.isArray(profile.options) || Object.keys(profile.options).some((k) => !["scenario", "historyMode", "climate", "rules"].includes(k))) throw new Error("Profile must contain only mods and core scenario options");
-    if (profile.mods.some((p) => typeof p !== "string" || !p || p.length > 4096 || /^[a-z]+:/i.test(p))) throw new Error("Profile mods must be local paths");
-    mods = [...profile.mods.map((p) => resolve(dirname(resolve(config.profile)), p)), ...mods];
-    options = profile.options;
+    const profile2 = JSON.parse((await localBytes(config.profile, 65536)).toString("utf8"));
+    if (profile2?.options && Object.hasOwn(profile2.options, "contractRevision")) throw new Error("Network contract revisions are unsupported");
+    if (profile2?.options && Object.hasOwn(profile2.options, "evidenceProfile")) throw new Error("Network evidence profiles are unsupported");
+    if (!profile2 || Array.isArray(profile2) || Object.keys(profile2).sort().join(" ") !== "mods options" || !Array.isArray(profile2.mods) || profile2.mods.length > 32 || !profile2.options || Array.isArray(profile2.options) || Object.keys(profile2.options).some((k) => !["scenario", "historyMode", "climate", "rules"].includes(k))) throw new Error("Profile must contain only mods and core scenario options");
+    if (profile2.mods.some((p) => typeof p !== "string" || !p || p.length > 4096 || /^[a-z]+:/i.test(p))) throw new Error("Profile mods must be local paths");
+    mods = [...profile2.mods.map((p) => resolve(dirname(resolve(config.profile)), p)), ...mods];
+    options = profile2.options;
   }
   if (mods.length > 32) throw new Error("At most 32 local packs");
   const packs = [];

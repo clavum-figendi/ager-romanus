@@ -32,6 +32,7 @@ addEventListener('error',function(){var b=document.getElementById('boot');if(!b|
  <canvas id="hinterland" tabindex="0" aria-label="Countryside. Drag to pan. Choose an estate or hamlet." hidden></canvas>
  <canvas id="atlas" tabindex="0" aria-label="Historical atlas. Drag to pan, scroll to zoom, choose a named place." hidden></canvas>
  <div class="vignette" aria-hidden="true"></div>
+ <canvas id="precipitation" hidden aria-hidden="true"></canvas>
  <div id="weather-veil" class="weather-veil" aria-hidden="true"></div>
  <div id="town-signals" data-ui hidden></div>
  <nav id="city-landmarks" aria-label="Civic landmarks"></nav>
@@ -90,10 +91,11 @@ addEventListener('error',function(){var b=document.getElementById('boot');if(!b|
    <button data-overlay="density" data-label="Density" data-note="How closely people live" data-tip="Density" data-ico-btn="density" data-size="32"></button>
    <button data-overlay="risk" data-label="Fire risk" data-note="Where a blaze would spread" data-tip="Fire risk" data-ico-btn="fire" data-size="32"></button>
    <button data-overlay="comfort" data-label="Comfort" data-note="How well each house is served" data-tip="Comfort" data-ico-btn="housing" data-size="32"></button>
+   <button data-overlay="wetness" data-label="Wetness" data-note="Where the ground retains rain" data-tip="Soil wetness" data-ico-btn="rain" data-size="32"></button>
    <button data-overlay="signals" data-label="Signal fires" data-note="Sightlines to fields and outposts" data-tip="Signal fires" data-ico-btn="tower" data-size="32"></button>
    <button data-overlay="ground" data-label="Ground" data-note="Elevation and marsh" data-tip="Ground" data-ico-btn="mountain" data-size="32"></button>
   </div>
-  <select id="overlay" aria-label="Map overlay" hidden><option value="none">Landscape</option><option value="ownership">Land ownership</option><option value="food">Food security</option><option value="access">Road access</option><option value="resources">Resources</option><option value="density">Settlement density</option><option value="risk">Fire risk</option><option value="comfort">House comfort</option><option value="signals">Signal fires</option><option value="ground">Elevation &amp; marsh</option></select>
+  <select id="overlay" aria-label="Map overlay" hidden><option value="none">Landscape</option><option value="ownership">Land ownership</option><option value="food">Food security</option><option value="access">Road access</option><option value="resources">Resources</option><option value="density">Settlement density</option><option value="risk">Fire risk</option><option value="comfort">House comfort</option><option value="wetness">Wetness</option><option value="signals">Signal fires</option><option value="ground">Elevation &amp; marsh</option></select>
  </div>
  <div id="overlay-legend" class="overlay-legend" hidden data-ui></div>
 

@@ -100,6 +100,7 @@ function base(model){
 
 export const palette=['#b76540','#e6b856','#7c9f64','#38857b'];
 function fillFor(e,layer,work){
+ if(layer==='moisture')return work;
  if(layer==='soil')return palette[e.soil<85?0:e.soil<90?1:e.soil<96?2:3];
  if(layer==='access')return palette[e.connected?3:0];
  if(layer==='work')return work==null?'#b8ab93':palette[work<70?0:work<90?1:work<100?2:3];

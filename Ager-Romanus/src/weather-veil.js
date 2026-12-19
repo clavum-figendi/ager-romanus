@@ -1,0 +1,33 @@
+import {localDay} from './local-weather.js';
+
+// A near layer of precipitation in screen space, independent of the scene
+// renderer. Draw only wet frames and hold the pattern under calm motion.
+let last=-Infinity,previous='',clock=0;
+export function weatherVeil(canvas,w,time,still,active){
+ const d=active?localDay(w):null;
+ if(!d?.rain){if(previous){canvas.hidden=true;previous='';}return;}
+ const width=canvas.clientWidth||innerWidth,height=canvas.clientHeight||innerHeight;
+ const key=[w.day,d.wind,d.sky,width,height,d.snow,still].join('/');
+ if(previous===key&&(still||time-last<40))return;
+ if(!still)clock+=Math.min(70,time-last)*.001;
+ last=time;previous=key;canvas.hidden=false;
+ const W=Math.min(1680,width),H=Math.round(height*W/width);
+ if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H;}
+ const c=canvas.getContext('2d');c.clearRect(0,0,W,H);
+ const drift=-Math.sin(d.wind*Math.PI/4)*(.06+d.breeze*.1);
+ const wrap=(v,m)=>(v%m+m)%m;
+ const count=Math.ceil(Math.min(900,W*H/(d.sky==='storm'?1850:3400)));
+ c.lineCap='round';
+ for(let i=0;i<count;i++){
+  const depth=.35+(i*29%101)/130,speed=(d.snow?69:720)*depth;
+  const y=wrap(i*163.39+clock*speed,H+48)-24;
+  const x=wrap(i*257.7+clock*speed*drift+(d.snow?18*Math.sin(clock+i):0),W);
+  if(d.snow){
+   c.fillStyle='rgba(251,251,245,'+depth*.7+')';c.beginPath();c.arc(x,y,depth*2.35,0,Math.PI*2);c.fill();
+  }else{
+   const length=depth*(12+d.breeze*3);
+   c.strokeStyle='rgba(221,241,250,'+depth*.39+')';c.lineWidth=depth*1.35;
+   c.beginPath();c.moveTo(x,y);c.lineTo(x+drift*length,y+length);c.stroke();
+  }
+ }
+}
