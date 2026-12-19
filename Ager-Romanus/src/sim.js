@@ -37,7 +37,7 @@ import {CHRONICLE,CHRONICLE_REVISION,harvestDayOf,LIVING_RULES,createLiving,livi
 function validateChronicleOptions(o){if(Object.hasOwn(o,'chronicleRevision')&&(o.chronicleRevision!==CHRONICLE_REVISION||o.rules!=='living'||o.contractRevision!=='contracts-v1'))throw new Error('The local chronicle requires Living rules and Contracts v1');}
 import {connectedRoads,hasRoadAccess} from './transport-graph.js';
 import {createSociety,advanceSociety,validateSociety,validateSocietyCommand,executeSocietyCommand,allocate,changeGroupWealth,reconcileSociety} from './society.js';
-import {createLogistics,advanceLogistics,monthlyLogistics,validateLogistics,logisticsSyntax,validateLogisticsCommand,executeLogisticsCommand,logisticsGraph,regionalPlan,launchLegacy,stepLegacy,legacyNextDay,harvestCrops,consumeCommodity,syncProducts} from './logistics.js';
+import {createLogistics,advanceLogistics,monthlyLogistics,validateLogistics,logisticsSyntax,validateLogisticsCommand,executeLogisticsCommand,logisticsGraph,charterPlan,graphPass,regionalPlan,launchLegacy,stepLegacy,legacyNextDay,harvestCrops,consumeCommodity,syncProducts} from './logistics.js';
 export {BUILDINGS,getContent,getBuildings};
 const ROOT_COMMODITIES=['grain','timber','stone','iron','ore','tools'];
 const stock=(w,key)=>ROOT_COMMODITIES.includes(key)?w[key]:w.inventory[key];
@@ -204,6 +204,8 @@ function safeCommandType(c){
 }
 function syntax(c,w) {
  const type=safeCommandType(c);if(type===null)return false;
+ if(type==='convoy')return Object.keys(c).length===10&&int(c.limit,0,1000000000)&&w.routes.length===8&&
+  w.routes.every(r=>Object.hasOwn(c,'r'+r.id)&&int(c['r'+r.id],0,10000))&&w.routes.some(r=>c['r'+r.id]>0);
  if(type==='civic.watch')return !!w.civic&&Object.keys(c).length===2&&typeof c.formation==='string'&&Object.hasOwn(formations,c.formation);
  if(type==='civic.answer')return !!w.civic&&Object.keys(c).length===3&&int(c.stage,1,2)&&int(c.choice,1,2);
  if(type==='promise')return Object.keys(c).length===2&&int(c.choice,1,2);
@@ -304,6 +306,16 @@ function validate(w,c) {
  case 'tax':{if(!w.authority.tax)return fail('AUTHORITY','Only the sitting magistrate sets the tax.');if(!int(c.rate,0,20))return fail('TAX','Tax rate must be a whole number between 0 and 20.');const veto=colleagueVeto(w,c.rate);return veto?fail('VETO',`${veto.name}, your colleague in office, forbids so steep a rise. Raise the assessment two points at a time, or bind his house to yours by marriage.`):null;}
  case 'ration':case 'conserve':return !w.authority.spend?fail('AUTHORITY','Your office cannot set public resource policy.'):typeof c.enabled!=='boolean'?fail('MALFORMED','This policy requires true or false.'):null;
  case 'release':return !w.authority.spend||!int(c.quantity,1)||c.quantity>w.grain?fail('GRAIN','Release a positive quantity actually held in the public granary.'):null;
+ case 'convoy':{
+  if(!w.authority.spend||!w.authority.trade)return fail('AUTHORITY','Only a magistrate with spending and trading powers may hire carriers.');
+  const loads=convoyLoads(w,c);
+  if(loads.some(l=>!l.plan))return fail('CAPACITY','A carrier cannot take that load today. Check free space and onward passage.');
+  for(const n of w.neighbors)if(loads.filter(l=>l.from===n.id).reduce((q,l)=>q+l.quantity,0)>n.grain)
+   return fail('STOCK',n.name+' cannot supply the whole order. No coin has changed hands.');
+  const bill=loads.reduce((total,l)=>total+tradeCost(w.neighbors[l.from],{freight:l.plan.cost},l.quantity),0);
+  if(c.limit&&bill>c.limit)return fail('LIMIT','The sellers ask more than your limit. No grain or money moved.');
+  return bill>w.treasury?fail('FUNDS','The treasury cannot cover all the grain and freight. No carriers hired.'):null;
+ }
  case 'import': {
   if(!w.authority.trade||!w.authority.spend||!int(c.neighbor,0,3)||!int(c.quantity,1,10000)) return fail('TRADE','Choose a community and positive whole grain quantity.');
   const n=w.neighbors[c.neighbor],route=chooseRoute(w,c.neighbor,c.quantity);
@@ -390,6 +402,9 @@ function apply(w,c) {
  case 'conserve':w.conserve=c.enabled;break;
  case 'release':release(w,c.quantity,'releases');break;
  case 'festival':festival(w);break;
+ case 'convoy':
+  for(const load of convoyLoads(w,c))depart(w,load.from,load.quantity,'city',null,load);
+  break;
  case 'import':depart(w,c.neighbor,c.quantity,'city');break;
  case 'diplomacy':diplomacy(w,c.neighbor,c.action);break;
  case 'levy':levy(w,c.accept);break;
@@ -456,20 +471,36 @@ function visitorTrade(w,neighbor,q,buyer) {
  const cost=tradeCost(w.neighbors[neighbor],r,q);if(buyer.wealth<cost)return null;
  depart(w,neighbor,q,'market',estate);return {quantity:q,cost};
 }
-function depart(w,neighbor,q,to,recipientEstate=null) {
- const n=w.neighbors[neighbor],r=chooseRoute(w,neighbor,q),cost=tradeCost(n,r,q);
+// Validate the entire manifest before touching stocks or booking a carrier.
+// Only the distinct first edges are reserved. Onward capacity is contested.
+function convoyLoads(w,c) {
+ return graphPass(w,()=>w.routes.filter(r=>c['r'+r.id]).map(r=>{
+  const quantity=c['r'+r.id],plan=charterPlan(w,r.id,quantity);
+  return {...r,quantity,plan,travelDays:plan?.days,freight:plan?.cost};
+ }));
+}
+function depart(w,neighbor,q,to,recipientEstate=null,carrier=null) {
+ const n=w.neighbors[neighbor],r=carrier??chooseRoute(w,neighbor,q),cost=tradeCost(n,r,q);
  const estate=to==='market'?(recipientEstate??w.estates.find(e=>e.owner===3&&w.society.groups.find(g=>g.id===w.society.tenures.find(t=>t.estate===e.id).owner).wealth>cost+1000)):null;
  if(to==='market'&&!estate)return false;
  if(to==='city') w.treasury-=cost;else changeGroupWealth(w,w.society.tenures.find(t=>t.estate===estate.id).owner,-cost);
  n.wealth+=cost;n.grain-=q;w.stats.tradePaid+=cost;
  const s={id:w.nextShipment++,from:neighbor,to,quantity:q,arrival:w.day+r.travelDays,depart:w.day,route:r.id,status:'transit',commodity:'grain'};
  if(estate)s.estate=estate.id;
- w.shipments.push(s);launchLegacy(w,s,r.plan);schedule(w,s.arrival,3,'arrival',{id:s.id});
+ w.shipments.push(s);launchLegacy(w,s,r.plan);
+ // The original import command retains its checkpoint for old replay hashes.
+ if(carrier)s.arrival=legacyNextDay(w,s);
+ schedule(w,s.arrival,3,'arrival',{id:s.id});
  report(w,'region','Grain contracted',q+' grain leaves '+n.name+' by '+r.type+'; arrival in '+r.travelDays+' days.');
 }
 function arrival(w,e) {
  const s=w.shipments.find(s=>s.id===e.data.id);if(!s||s.status!=='transit') return;
- if(!stepLegacy(w,s)){s.arrival=legacyNextDay(w,s);schedule(w,s.arrival,3,'arrival',{id:s.id});return;}
+ const firstCheck=w.logistics.legacy[s.id]?.path.length>1&&w.logistics.legacy[s.id]?.due===w.day;
+ if(!stepLegacy(w,s)){
+  if(firstCheck&&w.logistics.legacy[s.id].status==='held')
+   report(w,'region','Grain held at the transfer',s.quantity+' grain from '+w.neighbors[s.from].name+' awaits passage. The carrier will try again tomorrow.','significant');
+  s.arrival=legacyNextDay(w,s);schedule(w,s.arrival,3,'arrival',{id:s.id});return;
+ }
  // Departed goods are already in the convoy. Closure prevents new departures; storms may delay existing cargo.
  if(!w.logistics.legacy[String(s.id)]&&w.weather==='storm'&&w.routes[s.route].type==='river'&&!s.delayed) {
   s.delayed=true;s.arrival=w.day+5;schedule(w,s.arrival,3,'arrival',{id:s.id});report(w,'region','River convoy delayed','Storm conditions force a convoy to shelter for five days.');return;

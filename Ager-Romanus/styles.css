@@ -2154,3 +2154,72 @@ body.photo #grain-trail,body:not(.indoors) #grain-trail,#grain-trail[hidden]{dis
 #inquest .grain-test {display:grid;grid-template-columns:30% auto;gap:14px;align-items:center;margin:14px 0;}
 .grain-test svg {width:100%;}
 @media(max-width:520px){#inquest .grain-test {grid-template-columns:1fr;} .grain-test svg {height:122px;}}
+
+/* The grain clerk's itinerary */
+.itinerary {color:#452f1a; padding-bottom:14px; margin-bottom:16px; border-bottom:3px double #93744e}
+.it-title,.it-tools,.it-order,.it-key {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.it-title {margin:0 0 10px;color:#765332;font:small-caps bold 15px Georgia,serif;letter-spacing:.04em}
+.it-title b,.it-tablet>b {font: bold 23px Georgia,serif;color:#662a1b}
+.it-desk {display:grid;grid-template-columns: minmax(0,2.4fr) minmax(258px,1fr);gap:14px}
+.it-chart {position:relative;isolation:isolate;aspect-ratio:2;background-size:100% 100%;box-shadow:inset 0 0 25px 3px #371a0a9c,0 2px 6px #45301a42;border:2px solid #6f4930;border-radius:6px}
+.it-chart>svg {position:absolute;width:100%;height:100%;inset:0;pointer-events:none}
+.it-chart path {fill:none;stroke-width:3;vector-effect:non-scaling-stroke;stroke-linecap:round}
+.it-chart .it-shadow {stroke:#261709bd;stroke-width:6}
+.it-dust {stroke:#fcd183}
+.it-wake {stroke:#79e6eb}
+.it-shut {stroke:#f3e7d0;stroke-dasharray:3 7}
+.it-chart button,.it-chart strong,.it-token {position:absolute;transform:translate(-50%,-50%);background:linear-gradient(#412f22,#241915);color:#fff3ca;border:1px solid #efc778;border-radius:5px;box-shadow:0 2px 5px #1a100cba;display:flex;align-items:center;gap:3px;padding:6px 9px;font:bold clamp(12px,1.22vw,17px) Georgia,serif;max-width:29%;overflow-wrap:anywhere;line-height:1.15;justify-content:center;flex-wrap:wrap}
+.it-chart button[aria-pressed=true],.it-chart button:hover {background:#8c2c19;outline:2px solid #ffd484;outline-offset:2px}
+.it-chart button small {color:#ffe49b}
+.it-chart strong {left:50%;top:46%;pointer-events:none}
+.it-token {border-radius:50%;padding:4px;pointer-events:none;background:#25514d}
+.it-token.waiting {background:#9e2f17}
+.it-key {font-size:12px;margin:6px 0;color:#62482e}
+.it-key span:nth-child(2){color:#155b67}
+.it-key span:last-child{font-style:italic}
+.it-tablet {border:1px solid #aa8555;background:linear-gradient(125deg,#fff5d9bb,#e6cca082);padding:12px;border-radius:6px}
+.it-tablet label {display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:8px;border-top:1px solid #956c424a;padding:9px 0}
+.it-tablet label small {display:block}
+.it-tablet [data-bill]{grid-column:2/4;color:#812d13;font-weight:bold}
+.it-tablet input:invalid {outline:2px solid #98241a}
+.it-letter,.itinerary small {font-size:13px;line-height:1.32}
+.it-letter {margin:5px 0 9px;min-height:34px}
+.it-tools {justify-content:flex-start;padding:10px 0}
+.it-tools label {font-weight:bold;font-size:14px}
+.itinerary input[type=number]{width:78px;padding:7px}
+.it-order {background:#3a261c;color:#ffefbe;border-radius:6px;padding:7px 10px;margin-bottom:6px;font-weight:bold}
+.it-order button:disabled{opacity:.6}
+.it-receipts {margin:12px 0}
+.it-receipts>div {display:flex;overflow:auto;gap:8px;margin-top:6px}
+.it-receipts article {background:#fffaf0a6;border:1px solid #b79968;border-radius:5px;padding:9px;min-width:max-content}
+.it-receipts progress {display:block;width:100%;height:9px;accent-color:#426358;margin:5px 0}
+@media(min-width:801px){.it-tools [data-clear]{margin-left:auto}}
+@media(max-width:800px){
+ .it-desk {grid-template-columns:1fr;gap:4px}
+ .it-chart button,.it-chart strong {padding:4px;font-size:12px}
+ .it-chart strong svg,.it-key span:last-child {display:none}
+ .it-chart button {min-height:30px}
+ .it-key {font-size:11px}
+ .it-tablet {padding:8px}
+ .it-tools label {width:100%}
+ .it-tools button {padding:7px;font-size:13px}
+ .it-token {padding:2px}
+ .it-token svg {width:13px;height:13px}
+}
+.it-tag {position:absolute;transform:translate(-50%,-50%);background:#fff1b1;color:#501d0b;box-shadow:0 2px 6px #382316;border:1px solid #612a0e;border-radius:4px;padding:1px 5px;font:bold 13px Georgia,serif;pointer-events:none}
+.it-chart path.booked {stroke:#fff1a7;stroke-width:4;stroke-dasharray:10 5}
+.it-chart .it-lit:not(.it-shut) {stroke-width:4}
+@media(prefers-reduced-motion:no-preference){.it-chart path.booked{animation:it-current 1.5s linear infinite}}
+@keyframes it-current{to{stroke-dashoffset:-30}}
+.it-chart .it-token:not(.waiting){width:9%;aspect-ratio:1;overflow:hidden;padding:0;border:none;box-shadow:none;background:none;border-radius:0;filter:drop-shadow(0 1px 2px #fff3cc)}
+.it-chart .it-token.reverse:not(.waiting) {transform:translate(-50%,-50%) scaleX(-1)}
+.it-token i {background:var(--wayfarers) center/contain no-repeat;position:absolute;top:0;width:200%;max-width:none;height:200%}
+.it-receipts button {margin-left:8px;font-size:12px;padding:4px 6px}
+@media(max-width:800px){
+ .it-tools label {width:auto}
+ .it-chart button {max-width:37%;min-width:26%;padding:2px;line-height:1;font-size:11px}
+ .it-chart [data-stop="1"],.it-chart [data-stop="3"] {left:82%!important}
+ .it-chart [data-stop="0"],.it-chart [data-stop="2"] {left:18%!important}
+ .it-tag {font-size:10px;padding:1px 2px}
+ .it-chart strong {font-size:11px}
+}

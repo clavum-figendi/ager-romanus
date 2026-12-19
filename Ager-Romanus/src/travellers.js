@@ -3,6 +3,7 @@
 // and come back, out in the territory, and along the routes of the region map.
 // A traveller: { id, kind, label, mode: road|river|sea, to: {rome}|{neighbor}|{people}|{market}|{sea}, k, span, out, left, count }
 // where k runs from 0 at the town gate to 1 at the far end of a journey of `span` days each way.
+import {grainJourney} from './logistics.js';
 import {errandName} from './view.js';
 import {marketOf, passage} from './realm.js';
 import {townOf} from './towns.js';
@@ -27,8 +28,9 @@ export function travellers(w) {
   }
   for (const s of w.shipments ?? []) {
     if (s.status !== 'transit' || typeof s.from !== 'number') continue;
-    const mode = legType(w, s);
-    list.push({ id: `grain-${s.id}`, kind: mode === 'road' ? 'cargo' : 'ship', label: `${s.quantity} ${s.commodity ?? 'grain'} from ${w.neighbors[s.from]?.name ?? 'a neighbour'}`, mode, to: { neighbor: s.from }, k: Math.max(0, Math.min(1, (s.arrival - day) / Math.max(1, s.arrival - s.depart))), span: Math.max(1, s.arrival - s.depart), out: false, left: s.arrival - day, count: Math.max(2, Math.ceil(s.quantity / 100)) });
+    const j = grainJourney(w,s,day), edge = w.logistics?.legacy?.[s.id]?.edge;
+    const mode = w.routes.find(r=>edge?.startsWith('r'+r.id+':'))?.type ?? legType(w,s);
+    list.push({ id: `grain-${s.id}`, kind: mode === 'road' ? 'cargo' : 'ship', label: `${s.quantity} ${s.commodity ?? 'grain'} from ${w.neighbors[s.from]?.name ?? 'a neighbour'}`, mode, to: { neighbor: s.from }, k: 1-j.progress, span: j.span, out: false, left: (j.eta??s.arrival)-day, count: Math.max(2, Math.ceil(s.quantity / 100)) });
   }
   const c = w.governance?.comitia;
   if (c?.status === 'away') list.push({ id: 'comitia', kind: 'voters', label: `${c.count} voters for the comitia`, mode: 'road', to: { rome: true }, ...away(day, c.depart, c.returns, MARCH), left: c.returns - day, count: c.count });

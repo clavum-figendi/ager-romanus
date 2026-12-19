@@ -11524,6 +11524,18 @@ function validateLogistics(w) {
   }
   return true;
 }
+function charterPlan(w, id2, quantity) {
+  const graph = logisticsGraph(w), edge = graph.edges.find((x) => x.id === "r" + id2 + ":a");
+  const used = usedEdges(w), opts = routeOptions(w, quantity);
+  if (!edge || !edgeAvailable(edge, opts, used)) return null;
+  const onward = planRoute(graph, edge.to, "city", opts, used);
+  if (!onward) return null;
+  return {
+    edges: [edge.id, ...onward.edges],
+    days: edge.days + onward.days,
+    cost: Math.ceil(quantity * edge.cost / 100) + onward.cost
+  };
+}
 
 // src/network.js
 import { randomBytes, createHash, timingSafeEqual } from "node:crypto";
@@ -12454,6 +12466,7 @@ function safeCommandType(c3) {
 function syntax(c3, w) {
   const type = safeCommandType(c3);
   if (type === null) return false;
+  if (type === "convoy") return Object.keys(c3).length === 10 && int5(c3.limit, 0, 1e9) && w.routes.length === 8 && w.routes.every((r) => Object.hasOwn(c3, "r" + r.id) && int5(c3["r" + r.id], 0, 1e4)) && w.routes.some((r) => c3["r" + r.id] > 0);
   if (type === "civic.watch") return !!w.civic && Object.keys(c3).length === 2 && typeof c3.formation === "string" && Object.hasOwn(formations, c3.formation);
   if (type === "civic.answer") return !!w.civic && Object.keys(c3).length === 3 && int5(c3.stage, 1, 2) && int5(c3.choice, 1, 2);
   if (type === "promise") return Object.keys(c3).length === 2 && int5(c3.choice, 1, 2);
@@ -12609,6 +12622,16 @@ function validate(w, c3) {
       return !w.authority.spend ? fail9("AUTHORITY", "Your office cannot set public resource policy.") : typeof c3.enabled !== "boolean" ? fail9("MALFORMED", "This policy requires true or false.") : null;
     case "release":
       return !w.authority.spend || !int5(c3.quantity, 1) || c3.quantity > w.grain ? fail9("GRAIN", "Release a positive quantity actually held in the public granary.") : null;
+    case "convoy": {
+      if (!w.authority.spend || !w.authority.trade) return fail9("AUTHORITY", "Only a magistrate with spending and trading powers may hire carriers.");
+      const loads = convoyLoads(w, c3);
+      if (loads.some((l) => !l.plan)) return fail9("CAPACITY", "A carrier cannot take that load today. Check free space and onward passage.");
+      for (const n of w.neighbors) if (loads.filter((l) => l.from === n.id).reduce((q, l) => q + l.quantity, 0) > n.grain)
+        return fail9("STOCK", n.name + " cannot supply the whole order. No coin has changed hands.");
+      const bill = loads.reduce((total, l) => total + tradeCost(w.neighbors[l.from], { freight: l.plan.cost }, l.quantity), 0);
+      if (c3.limit && bill > c3.limit) return fail9("LIMIT", "The sellers ask more than your limit. No grain or money moved.");
+      return bill > w.treasury ? fail9("FUNDS", "The treasury cannot cover all the grain and freight. No carriers hired.") : null;
+    }
     case "import": {
       if (!w.authority.trade || !w.authority.spend || !int5(c3.neighbor, 0, 3) || !int5(c3.quantity, 1, 1e4)) return fail9("TRADE", "Choose a community and positive whole grain quantity.");
       const n = w.neighbors[c3.neighbor], route2 = chooseRoute(w, c3.neighbor, c3.quantity);
@@ -12759,6 +12782,9 @@ function apply2(w, c3) {
     case "festival":
       festival(w);
       break;
+    case "convoy":
+      for (const load of convoyLoads(w, c3)) depart(w, load.from, load.quantity, "city", null, load);
+      break;
     case "import":
       depart(w, c3.neighbor, c3.quantity, "city");
       break;
@@ -12847,8 +12873,14 @@ function visitorTrade(w, neighbor, q, buyer) {
   depart(w, neighbor, q, "market", estate);
   return { quantity: q, cost };
 }
-function depart(w, neighbor, q, to, recipientEstate = null) {
-  const n = w.neighbors[neighbor], r = chooseRoute(w, neighbor, q), cost = tradeCost(n, r, q);
+function convoyLoads(w, c3) {
+  return graphPass(w, () => w.routes.filter((r) => c3["r" + r.id]).map((r) => {
+    const quantity = c3["r" + r.id], plan = charterPlan(w, r.id, quantity);
+    return { ...r, quantity, plan, travelDays: plan?.days, freight: plan?.cost };
+  }));
+}
+function depart(w, neighbor, q, to, recipientEstate = null, carrier = null) {
+  const n = w.neighbors[neighbor], r = carrier ?? chooseRoute(w, neighbor, q), cost = tradeCost(n, r, q);
   const estate = to === "market" ? recipientEstate ?? w.estates.find((e) => e.owner === 3 && w.society.groups.find((g) => g.id === w.society.tenures.find((t) => t.estate === e.id).owner).wealth > cost + 1e3) : null;
   if (to === "market" && !estate) return false;
   if (to === "city") w.treasury -= cost;
@@ -12860,13 +12892,17 @@ function depart(w, neighbor, q, to, recipientEstate = null) {
   if (estate) s.estate = estate.id;
   w.shipments.push(s);
   launchLegacy(w, s, r.plan);
+  if (carrier) s.arrival = legacyNextDay(w, s);
   schedule(w, s.arrival, 3, "arrival", { id: s.id });
   report2(w, "region", "Grain contracted", q + " grain leaves " + n.name + " by " + r.type + "; arrival in " + r.travelDays + " days.");
 }
 function arrival(w, e) {
   const s = w.shipments.find((s2) => s2.id === e.data.id);
   if (!s || s.status !== "transit") return;
+  const firstCheck = w.logistics.legacy[s.id]?.path.length > 1 && w.logistics.legacy[s.id]?.due === w.day;
   if (!stepLegacy(w, s)) {
+    if (firstCheck && w.logistics.legacy[s.id].status === "held")
+      report2(w, "region", "Grain held at the transfer", s.quantity + " grain from " + w.neighbors[s.from].name + " awaits passage. The carrier will try again tomorrow.", "significant");
     s.arrival = legacyNextDay(w, s);
     schedule(w, s.arrival, 3, "arrival", { id: s.id });
     return;

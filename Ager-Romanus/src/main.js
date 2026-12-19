@@ -2,6 +2,7 @@
 // The client is a view and command surface over the deterministic simulation
 // (sim.js). Nothing here owns authoritative state: every change goes through
 // command()/validateCommand(), the shared server, or portable-file loaders.
+import {mountDispatch,quickPurchase} from './dispatch.js';
 import { createInquest, inquestBanner } from './inquest.js';
 import {installMobileHUD} from './mobile-hud.js';
 import {appointed} from './civic-year.js';
@@ -380,7 +381,7 @@ function showAtlasPlace(place) {
     : emporium ? `<p class="place-deal">${ico('ship', 18)}${shut ? `No Roman ship can put in here now (${shut[0]}–${shut[1]} BCE). ` : realm ? 'Your ships can trade here. ' : ''}It sells ${e(emporium.offers.join(' and '))} and pays well for ${e(emporium.seeks.join(', '))}. ${e(emporium.note)}</p>`
     : `<p class="place-deal">${ico('info', 18)}Your town has no standing business here. A colony’s magistrate deals with the towns on his own roads, the peoples on his borders, the great ports his ships can reach, and Rome. News of this place comes with the traders.</p>`;
   box.innerHTML = `<button class="x" data-action="close-atlas-place" aria-label="Close" data-ico-btn="close"></button><div class="portrait small">${ico(home ? 'temple' : link || emporium ? 'landing' : 'world', 96)}</div><h3>${e(place.name)}</h3><p class="sub">${e(place.region)}</p>${travel}${dealings}
-   <div class="act-row">${home ? `<button class="act primary" data-action="atlas-city">${ico('city', 26)}<span>Enter city</span></button>` : link || neighbour ? `<button class="act primary" data-panel="region">${ico('amphora', 26)}<span>Trade</span></button>` : emporium && realm ? `<button class="act primary" data-panel="realm:trade" ${shut ? 'disabled' : ''}>${ico('ship', 26)}<span>Send a ship</span></button>` : ''}${home ? '' : `<button class="act" data-action="atlas-locate">${ico('target', 26)}<span>Locate</span></button>`}<button class="act" data-history="${home ? 'scenario' : 'neighbors'}" data-quote="${home ? 'scenario' : 'neighbors'}">${ico('history', 26)}<span>Library</span></button></div>
+   <div class="act-row">${home ? `<button class="act primary" data-action="atlas-city">${ico('city', 26)}<span>Enter city</span></button>` : link || neighbour ? `<button class="act primary" data-panel="region" data-origin="${neighbour?.id??0}">${ico('amphora', 26)}<span>Trade</span></button>` : emporium && realm ? `<button class="act primary" data-panel="realm:trade" ${shut ? 'disabled' : ''}>${ico('ship', 26)}<span>Send a ship</span></button>` : ''}${home ? '' : `<button class="act" data-action="atlas-locate">${ico('target', 26)}<span>Locate</span></button>`}<button class="act" data-history="${home ? 'scenario' : 'neighbors'}" data-quote="${home ? 'scenario' : 'neighbors'}">${ico('history', 26)}<span>Library</span></button></div>
    <details class="more"><summary>Sources</summary><p>${e(place.modernName || place.name)}</p><a href="${e(place.sourceUrl)}" target="_blank" rel="noopener noreferrer">Pleiades gazetteer ↗</a></details>`;
   paintIcons(box);
   atlas.selected = place.id;
@@ -1302,7 +1303,7 @@ function issue(cmd) {
     }
     else if (panel) renderPanel();
     showMoves(cmd, moves);
-    if (panel && cmd.type === 'import' && news.trips.length) {
+    if (panel && ['import','convoy'].includes(cmd.type) && news.trips.length) {
       const trip = news.trips.find(t => t.id === 'grain-' + world.shipments.at(-1)?.id);
       if (trip) {
         const follow = document.createElement('button');
@@ -1315,7 +1316,7 @@ function issue(cmd) {
   }
   return result;
 }
-const ORDER_CUES = { build: 'build', road: 'build', demolish: 'build', purchase: 'coins', import: 'coins', tax: 'coins', release: 'coins', 'settlement.exports': 'coins', 'realm.dedicate': 'omen', festival: 'feast' };
+const ORDER_CUES = { build: 'build', road: 'build', demolish: 'build', purchase: 'coins', import: 'coins', convoy:'coins', tax: 'coins', release: 'coins', 'settlement.exports': 'coins', 'realm.dedicate': 'omen', festival: 'feast' };
 // After an answer or an order, say which numbers it moved and flash them where they live in the header.
 const QUIET = new Set(['build', 'road', 'demolish', 'construction.set', 'construction.cancel', 'purchase', 'tax', 'ration', 'conserve']);
 const STAT_OF = { treasury: '[data-flow="treasury"]', grain: '[data-flow="grain"]', population: '[data-flow="population"]', family: '#purse' };
@@ -1607,6 +1608,12 @@ function renderPanelBody() {
   }
   const ledger = { people: 'Household registers', council: appointed(world)?'Command review':'Offices & votes', region: 'Letters & agreements', land: 'Deeds, leases & credit' }[panel];
   if (ledger) body.querySelector('.register').insertAdjacentHTML('afterbegin', `<button class="secondary with-ico" data-panel="society" data-tip="Open Civic registers">${ico('society', 20)} ${ledger}</button>`);
+  if(panel==='region'&&world.logistics){
+    const desk=document.createElement('section');
+    desk.className='itinerary';
+    body.prepend(desk);
+    mountDispatch(desk,world,(cmd,origin)=>{dispatchTown=origin;issue(cmd);},dispatchTown);
+  }
   body.scrollTop = scroll;
 }
 
@@ -1643,6 +1650,7 @@ function togglePalette(open = $('#palette').hidden) {
   $('#palette').hidden = !open; if (open) { $('#palette-input').value = ''; renderPalette(); $('#palette-input').focus(); }
 }
 function runPalette(i) { const e = paletteHits[i]; if (!e) return; togglePalette(false); if (panel) closePanel(); e.run(); }
+let dispatchTown=0;
 function openPanel(name) {
   if(panel==='settings')sound.stopAudition();
   if (name === 'honours') name = 'goals'; // honours and deeds live with the goals
@@ -2271,11 +2279,11 @@ document.addEventListener('click', ev => {
     else if (b.dataset.action) Promise.resolve(action(b.dataset.action, b)).catch(err => notify(err.message, true));
     else if (b.dataset.flow) { if (started) openFlow(b.dataset.flow, b); else openPanel(b.dataset.open); }
     else if (b.dataset.hub) openHub(b.dataset.hub);
-    else if (b.dataset.panel) { historyKey = null; if (b.closest('#flow-pop')) closeFlow(); openPanel(b.dataset.panel); }
+    else if (b.dataset.panel) { dispatchTown=Number(b.dataset.origin||0); historyKey = null; if (b.closest('#flow-pop')) closeFlow(); openPanel(b.dataset.panel); }
     else if (b.dataset.tool) { if (tool === b.dataset.tool) clearTool(); else chooseTool(b.dataset.tool); }
     else if (b.dataset.history) showHistory(b.dataset.history);
     else if (b.dataset.speed) { speed = Number(b.dataset.speed); if (paused && started && !remote.view) paused = false; sound.cue('time'); updateHUD(); }
-    else if (b.dataset.import !== undefined) issue({ type: 'import', neighbor: Number(b.dataset.import), quantity: Number($(`#buy-${b.dataset.import}`).value) });
+    else if (b.dataset.import !== undefined) issue(quickPurchase(world, Number(b.dataset.import), Number($(`#buy-${b.dataset.import}`).value)));
     else if (b.dataset.diplomacy) issue({ type: 'diplomacy', neighbor: Number(b.dataset.neighbor), action: b.dataset.diplomacy });
     else if (b.dataset.decision !== undefined) issue({ type: 'decide', id: b.dataset.decision, choice: b.dataset.choice });
     else if (b.dataset.trip || b.dataset.ship) {

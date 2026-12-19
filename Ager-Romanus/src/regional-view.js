@@ -1,3 +1,4 @@
+import wayfarers from './wayfarers.js';
 import {AtlasView} from './atlas-view.js';
 import {ATLAS_GEOGRAPHY,ATLAS_CREDITS,placeForWorld} from './atlas-data.js';
 import {REGIONAL_BOUNDS,terrainElevation,regionalRoads} from './regional-geography.js';
@@ -65,11 +66,11 @@ export class RegionalView extends AtlasView{
   this.sprites=new Map();this.credits=ATLAS_CREDITS;
   this.assetErrors=[];
   // Image handlers never access incomplete state, or resurrect a disposed view.
-  const keys=['housing','granary','temple'];let pending=keys.length;
+  const keys=['housing','granary','temple','wayfarers'];let pending=keys.length;
   for(const key of keys){
    const image=new Image();this.images[key]=image;
    const finish=()=>{if(this.destroyed)return;if(!image.naturalWidth)this.assetErrors.push(key);if(--pending===0){this.imagesReady=true;this.sprites.clear();this.invalidate();}};
-   image.onload=finish;image.onerror=finish;image.src=buildingPreview(key);
+   image.onload=finish;image.onerror=finish;image.src=key==='wayfarers'?wayfarers:buildingPreview(key);
   }
   this.resize();this.invalidate();
  }
@@ -305,12 +306,33 @@ export class RegionalView extends AtlasView{
   this.strategic(c);
   this.furniture(c);this.dirty=false;this.lastDraw=time;
  }
+ vessel(c,x,y,time){
+  const bob=this.reducedMotion?0:Math.sin(time/800)*1.5;
+  if(!this.miniature(c,'ship',x,y+bob,false))super.vessel(c,x,y,time);
+ }
+ // A single illustrated plate supplies four silhouettes. Keep the compact
+ // marks when zoomed out so large movements do not bury place names.
+ miniature(c,kind,x,y,left){
+  const sheet=this.images.wayfarers;
+  const cell={cargo:0,caravan:0,ship:1,fleet:1,soldiers:2,army:2,envoy:3}[kind];
+  if(!sheet?.naturalWidth||cell===undefined||this.camera.zoom<1.5)return false;
+  const width=Math.min(78,24+this.camera.zoom*10);
+  c.save();
+  c.translate(x,y);
+  c.scale(left?-1:1,1);
+  c.shadowBlur=3;c.shadowColor='#fff7da';
+  c.drawImage(sheet,cell%2*400,cell>=2?400:0,400,400,-width/2,-width*.59,width,width);
+  c.restore();
+  return true;
+ }
  // Armies, fleets and threats of the year (Towns & trades v4): a pennant, a sail or a warning mark.
  strategic(c){
   for(const m of strategicMarkers(this.world)){
    const p=this.project(m.lon,m.lat);if(p.x<-40||p.x>this.width+40||p.y<-40||p.y>this.height+40)continue;
    c.save();c.translate(p.x,p.y);c.lineWidth=1.5;c.strokeStyle='#2b1d14';
-   if(m.kind==='army'){c.fillStyle='#8e2a1e';c.beginPath();c.moveTo(0,8);c.lineTo(0,-16);c.stroke();c.beginPath();c.moveTo(0,-16);c.lineTo(14,-11);c.lineTo(0,-6);c.closePath();c.fill();c.stroke();}
+   if(this.miniature(c,m.kind,0,-6,false)){
+    c.translate(0,5);
+   }else if(m.kind==='army'){c.fillStyle='#8e2a1e';c.beginPath();c.moveTo(0,8);c.lineTo(0,-16);c.stroke();c.beginPath();c.moveTo(0,-16);c.lineTo(14,-11);c.lineTo(0,-6);c.closePath();c.fill();c.stroke();}
    else if(m.kind==='fleet'){c.fillStyle='#3b2a20';c.beginPath();c.moveTo(-11,2);c.lineTo(11,2);c.lineTo(7,7);c.lineTo(-7,7);c.closePath();c.fill();c.fillStyle='#b8402c';c.beginPath();c.moveTo(0,0);c.lineTo(0,-15);c.lineTo(9,-3);c.closePath();c.fill();c.stroke();}
    else{c.fillStyle='#c4462f';c.beginPath();c.moveTo(0,-14);c.lineTo(12,7);c.lineTo(-12,7);c.closePath();c.fill();c.stroke();c.fillStyle='#fff3dc';c.fillRect(-1.2,-7,2.4,8);c.fillRect(-1.2,3,2.4,2.4);}
    c.font='italic 12px Georgia';c.textAlign='center';c.lineJoin='round';c.strokeStyle='#efe4c6';c.lineWidth=3.5;c.strokeText(m.label,0,22);c.fillStyle='#5a1f15';c.fillText(m.label,0,22);c.restore();
@@ -341,7 +363,8 @@ export class RegionalView extends AtlasView{
    let run=k*whole,i=0;while(i<legs.length-1&&run>legs[i])run-=legs[i++];
    const x=course[i].x+(course[i+1].x-course[i].x)*run/(legs[i]||1),y=course[i].y+(course[i+1].y-course[i].y)*run/(legs[i]||1);
    c.save();c.setLineDash([6,5]);c.strokeStyle='#6e1f16cc';c.lineWidth=1.6;c.lineJoin='round';c.beginPath();course.forEach((p,j)=>j?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.stroke();c.setLineDash([]);
-   c.fillStyle=v.mode==='road'?'#e9d29a':'#f3e7c6';c.strokeStyle='#6e1f16';c.lineWidth=2;c.beginPath();c.arc(x,y,7,0,7);c.fill();c.stroke();
+   if(this.miniature(c,v.mode==='road'?'caravan':'ship',x,y,(b.x<a.x)===(f<.5)))c.translate(0,21);
+   else {c.fillStyle=v.mode==='road'?'#e9d29a':'#f3e7c6';c.strokeStyle='#6e1f16';c.lineWidth=2;c.beginPath();c.arc(x,y,7,0,7);c.fill();c.stroke();}
    c.font='bold 11px Georgia';c.textAlign='left';c.lineJoin='round';c.lineWidth=3;c.strokeStyle='#f1e7c8';c.strokeText(label,x+11,y+4);c.fillStyle='#3c2d1c';c.fillText(label,x+11,y+4);c.restore();
   }
  }
@@ -355,7 +378,8 @@ export class RegionalView extends AtlasView{
    const to=this.project(...at),x=from.x+(to.x-from.x)*t.k,y=from.y+(to.y-from.y)*t.k,label=`${t.out?'→':'←'} ${t.label} · ${Math.max(0,t.left)} d`;
    if(Math.hypot(to.x-from.x,to.y-from.y)<24)continue;
    c.save();c.setLineDash([3,4]);c.strokeStyle='#3c2d1c99';c.lineWidth=1.4;c.beginPath();c.moveTo(from.x,from.y);c.lineTo(x,y);c.stroke();c.setLineDash([]);
-   c.fillStyle=t.kind==='soldiers'?'#a5483a':t.kind==='voters'?'#efe9da':t.kind==='envoy'?'#d9b25a':'#e9d29a';c.strokeStyle='#3c2d1c';c.lineWidth=2;c.beginPath();c.moveTo(x,y-8);c.lineTo(x+7,y);c.lineTo(x,y+8);c.lineTo(x-7,y);c.closePath();c.fill();c.stroke();
+   if(this.miniature(c,t.kind,x,y,(to.x<from.x)===t.out))c.translate(0,21);
+   else {c.fillStyle=t.kind==='soldiers'?'#a5483a':t.kind==='voters'?'#efe9da':t.kind==='envoy'?'#d9b25a':'#e9d29a';c.strokeStyle='#3c2d1c';c.lineWidth=2;c.beginPath();c.moveTo(x,y-8);c.lineTo(x+7,y);c.lineTo(x,y+8);c.lineTo(x-7,y);c.closePath();c.fill();c.stroke();}
    c.font='bold 11px Georgia';c.textAlign='left';c.lineJoin='round';c.lineWidth=3;c.strokeStyle='#f1e7c8';c.strokeText(label,x+11,y+4);c.fillStyle='#3c2d1c';c.fillText(label,x+11,y+4);c.restore();
   }
  }

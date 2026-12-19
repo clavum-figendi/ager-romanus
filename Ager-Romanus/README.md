@@ -1,10 +1,19 @@
-# Ager Romanus · 1.68.0
+# Ager Romanus · 1.69.0
 
 **Govern a town of the Roman Republic. Feed it, build it, keep your office.**
 
 Ager Romanus is a historical city-builder that runs in a browser. In most campaigns you are one of a town's two elected magistrates. With The civic year enabled, you serve by appointment at Tarraco instead. You commission the public works (streets, wells, granaries, temples, walls) and the households decide the rest for themselves: where to build, what to sow, whom to vote for. Harvests fail, Rome calls for soldiers and grain, rivals court the voters, and your term comes up for review.
 
-### New in 1.68 · The short measure
+### New in 1.69 · The grain road
+
+In **Trade → Neighbours & supply**, choose a town on the painted itinerary. Compare the roads and waterways, then enter loads for any combination of carriers. Try ordering 750 grain in the opening campaign. **Earliest arrivals** fills the quickest routes first. **Low freight** favours low carriage rates for a sample load. A cheaper carrier may buy dearer grain.
+
+* **Read the letters.** The clerk estimates the bill from reports that can be old or incomplete. Set a coin limit to refuse the entire purchase if grain and initial freight together cost more. Blank means no limit. Suggestions fill only the space available. Review quantities on the map before hiring.
+* **Follow the grain.** Each public load occupies a real transport leg. Arrival dates assume today's connections hold. The next carrier can be busy, the river too low, or a diversion more expensive. A held load tries again tomorrow. The delivery list counts only grain bound for public stores.
+* **Watch the region.** Zoom in to see ox carts, merchant vessels, marching soldiers and mounted messengers. The itinerary is a schematic painting shared across scenarios. The regional atlas shows the wider geography.
+* **Historical basis.** Cato, *On Agriculture* 1.3 and 135, discusses access to transport and the costs of cartage in second-century BCE Italy. The map, carriers, tariffs, price limits and travel times are game reconstructions. Earlier import commands keep their original schedules for replay compatibility.
+
+### 1.68 · The short measure
 
 A supplier swears he sent eight loads. Your clerk has entered all eight. Your men find only seven loads of sound grain. Where did the eighth go?
 
@@ -101,7 +110,7 @@ The houses are types, not excavated buildings, and which household lives behind 
 
 Open **`Ager Romanus.html`** in a current Chrome, Edge, Firefox or Safari. It is one file with everything inside: no installation, no account, and no network requests in single-player.
 
-To put it online, upload the contents of **`Ager-Romanus-web.zip`** to any static host or games portal: the game is its `index.html`, beside the credits and licence texts. The offline game is about 51 MB including its soundtrack, models and textures.
+To put it online, upload the contents of **`Ager-Romanus-web.zip`** to any static host or games portal: the game is its `index.html`, beside the credits and licence texts. The offline game is about 54 MB including its soundtrack, models and textures.
 
 1. Start with **lesson 1** on the title screen, or pick a town on the map and press **Take office**.
 2. Time starts paused. Hover anything for its name; click a parcel to inspect it.

@@ -2,7 +2,7 @@ import {tenantHarvest} from './realm.js';
 import {newContracts} from './contracts.js';
 import {validateRequiredMarkets} from './scenario-contracts.js';
 import {stapleYieldFactor,validateStapleWork,createStapleWork} from './agriculture-work.js';
-import {planRoute,indexGraph,connectedRoads,hasRoadAccess} from './transport-graph.js';
+import {edgeAvailable,planRoute,indexGraph,connectedRoads,hasRoadAccess} from './transport-graph.js';
 import {builtTiles,touchBuilt,functioning} from './built.js';
 import {SICILY_ID,provincialDuty} from './provincial-scenario.js';
 import {getContent,getBuildings} from './content.js';
@@ -361,4 +361,52 @@ export function validateLogistics(w){
  for(const v of l.landValues){rec(v,'tile value');if(!integer(v.tile,0,maxTile)||!integer(v.value,1,10000))throw new Error('Invalid urban land value');}if(l.landValues.length>w.map.tiles.length||l.monthAudits.length>120)throw new Error('Invalid economic history bounds');
  let day=-1;for(const a of l.monthAudits){rec(a,'day balance');if(!integer(a.day,day+1,w.day)||a.day%30)throw new Error('Invalid monthly audit date');day=a.day;rec(a.balance,Object.keys(l.ledger).join(' '));for(const b of Object.values(a.balance)){rec(b,'actual expected error');if(!integer(b.actual)||!integer(b.expected)||b.error!==0)throw new Error('Invalid monthly conservation audit');}}
  return true;
+}
+
+// A carrier contracts the first leg. At a junction the factors can change
+// carriers, exactly as they do for a shipment already under way.
+export function charterPlan(w,id,quantity) {
+ const graph=logisticsGraph(w), edge=graph.edges.find(x=>x.id==='r'+id+':a');
+ const used=usedEdges(w), opts=routeOptions(w,quantity);
+ if(!edge||!edgeAvailable(edge,opts,used))return null;
+ const onward=planRoute(graph,edge.to,'city',opts,used);
+ if(!onward)return null;
+ return {edges:[edge.id,...onward.edges],days:edge.days+onward.days,
+   cost:Math.ceil(quantity*edge.cost/100)+onward.cost};
+}
+
+export function carrierList(w) {
+ return graphPass(w,()=>{
+  const graph=logisticsGraph(w), used=usedEdges(w);
+  return w.routes.map(r=>{
+   const edge=graph.edges.find(x=>x.id==='r'+r.id+':a');
+   const free=Math.max(0,edge.capacity-(used[edge.id]||0));
+   let low=0,high=Math.min(free,10000);
+   while(low<high){
+    const mid=Math.ceil((low+high)/2);
+    if(charterPlan(w,r.id,mid))low=mid;
+    else high=mid-1;
+   }
+   const reason=low?'':!r.open?'Closed':r.closedUntil>w.day?'Closed for '+(r.closedUntil-w.day)+' days':
+    r.condition<20?'Needs repairs':!edge.open?'Needs a landing':!free?'Fully booked':
+    r.type==='river'&&w.weather==='dry'?'Low water':r.type==='river'&&w.weather==='storm'?'High water':'No onward passage';
+   return {id:r.id,from:r.from,type:r.type,capacity:low,reason,firstDays:edge.days};
+  });
+ });
+}
+
+// Arrival events are checkpoints. A convoy still on its first leg must
+// include the rest of the itinerary when reporting its expected delivery.
+export function grainJourney(w,s,day=w.day) {
+ const p=w.logistics?.legacy?.[s.id];
+ const held=p?.status==='held';
+ const routeDays=id=>w.routes[Number(id.match(/^r(\d+):/)?.[1])]?.travelDays??2;
+ const onward=(p?.path??[]).slice(p?.edge?1:0).reduce((sum,id)=>{
+  const d=routeDays(id);
+  return sum+Math.max(1,id.endsWith(':a')?Math.floor(d/2):Math.ceil(d/2));
+ },0);
+ const eta=s.arrival+onward;
+ const span=Math.max(1,eta-s.depart);
+ const progress=held ? 0.5 : Math.max(0,Math.min(1,(day-s.depart)/span));
+ return {held,eta:held?null:eta,span,progress};
 }

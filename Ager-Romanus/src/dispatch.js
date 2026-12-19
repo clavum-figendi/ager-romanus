@@ -1,0 +1,169 @@
+import wayfarers from './wayfarers.js';
+import artwork from './itinerary-art.js';
+import {carrierList,charterPlan,grainJourney,graphPass,regionalPlan} from './logistics.js';
+import {readSociety} from './society.js';
+import {escapeHTML as e,number as n,dayLabel,reportLine} from './view.js';
+import {ico} from './icons.js';
+
+const mode={road:'Road',river:'River',sea:'Sea'};
+const emblem=t=>t==='road'?'road':'ship';
+const towns=[[15,24],[85,24],[15,80],[85,80]];
+const empty=w=>Object.fromEntries(w.routes.map(r=>['r'+r.id,0]));
+const key=r=>'r'+r.id;
+
+// The one-click control uses the usual cheapest available path. Leave
+// invalid requests to the original validator for its specific explanation.
+export function quickPurchase(w,neighbor,quantity){
+ const fallback={type:'import',neighbor,quantity};
+ if(!Number.isInteger(quantity)||quantity<1||quantity>10000||!w.logistics)return fallback;
+ const path=regionalPlan(w,neighbor,quantity);
+ if(!path)return fallback;
+ return {type:'convoy',limit:0,...empty(w),[path.edges[0].split(':')[0]]:quantity};
+}
+
+// A proposed distribution, never a reservation. Rank by the tariff for
+// a common lot so a small wagon does not appear cheaper than a full barge.
+export function distribute(w,carriers,target,fast){
+ return graphPass(w,()=>{
+  const result=empty(w);
+  const choices=carriers.filter(r=>r.capacity).map(r=>{
+   const q=Math.min(100,r.capacity);
+   const p=charterPlan(w,r.id,q);
+   return {r,days:p.days,rate:p.cost/q};
+  });
+  choices.sort((a,b)=>(fast?a.days-b.days||a.rate-b.rate:a.rate-b.rate||a.days-b.days)||a.r.id-b.r.id);
+  for(const {r} of choices){
+   const q=Math.min(target,r.capacity);
+   result[key(r)]=q;
+   target-=q;
+  }
+  return result;
+ });
+}
+
+function trail(r){
+ const [x,y]=towns[r.from],endX=x<50?39:61,endY=y<50?43:58;
+ const mid=(y+endY)/2+(r.id<4?9:-9);
+ return {d:`M${x} ${y} Q${(x+endX)/2} ${mid} ${endX} ${endY}`,
+  point:t=>[x+(endX-x)*t,(1-t)**2*y+2*t*(1-t)*mid+t*t*endY]};
+}
+
+function illustration(w,rows,active,cargo){
+ return `<div class="it-chart" style="background-image:url(${artwork});--wayfarers:url(${wayfarers})">
+ <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${rows.map(r=>{
+  const d=trail(r).d;
+  return `<path class="it-shadow" d="${d}"/><path d="${d}" data-way="${r.id}" class="${!r.capacity?'it-shut':r.type==='road'?'it-dust':'it-wake'} ${active===r.from?'it-lit':''}" />`;
+ }).join('')}</svg>
+ ${w.neighbors.map(({id,name})=>{
+  const [x,y]=towns[id];
+  return `<button data-stop="${id}" aria-pressed="${active===id}" style="left:${x}%;top:${y<50?10:89}%">${e(name)}<small></small></button>`;
+ }).join('')}
+ <strong>${ico('grain',17)} ${cargo.length?n(cargo.reduce((a,s)=>a+s.quantity,0))+' inbound':'Your town'}</strong>
+ ${rows.map(r=>{
+  const [x,y]=trail(r).point(.47);
+  return `<span hidden class="it-tag" data-tag="${r.id}" style="left:${x}%;top:${y}%"></span>`;
+ }).join('')}
+ ${cargo.map(s=>{
+  const r=rows.find(r=>r.id===s.route),j=grainJourney(w,s);
+  const [x,y]=trail(r).point(.24+.68*j.progress);
+  const offset=r.id<4?3:-3;
+  return `<span class="it-token ${r.from%2?"reverse":""} ${j.held?'waiting':''}" style="left:${x}%;top:${y+offset}%" title="${e(w.neighbors[s.from].name)} · ${s.quantity} grain">${j.held?ico('warning',18):`<i aria-hidden="true" style="left:${r.type==='road'?0:-100}%"></i>`}</span>`;
+ }).join('')}</div>`;
+}
+
+function receipts(w,cargo){
+ const stops=cargo.map(s=>({s,...grainJourney(w,s)})).sort((a,b)=>(a.eta??Infinity)-(b.eta??Infinity));
+ let total=0;
+ return !stops.length?'':`<section class="it-receipts"><b>Due at the public granary</b><div>${stops.map(({s,held,eta,progress})=>{
+  if(!held)total+=s.quantity;
+  return `<article><strong>${held?'Held · retry tomorrow':e(dayLabel(w,eta))}</strong> · ${e(w.neighbors[s.from].name)} +${n(s.quantity)}
+  <progress max="1" value="${progress}"></progress><small>${held?'Waiting for passage or coin':n(total)+' cumulative · '+(eta-w.day)+' days left'}</small>
+  <button class="secondary" data-trip="grain-${s.id}">Follow cargo</button></article>`;
+ }).join('')}</div></section>`;
+}
+
+export function mountDispatch(root,w,issue,initial=0){
+ const rows=carrierList(w), cargo=w.shipments.filter(s=>s.to==='city'&&s.status==='transit');
+ const reports=readSociety(w,{strict:true}).observations;
+ let active=initial, loads=empty(w),target=200,limit='';
+ const observed=(id,subject)=>reports.findLast(o=>o.neighbor===id&&o.subject===subject);
+ const find=selector=>root.querySelector(selector);
+ function refresh(){
+  graphPass(w,()=>{
+   let qty=0,freight=0,grain=0,unknown=false,invalid=false;
+   for(const r of rows){
+    const q=loads[key(r)],info=find('[data-bill="'+r.id+'"]');
+    const valid=Number.isInteger(q)&&q>=0&&q<=r.capacity;
+    const plan=valid&&q?charterPlan(w,r.id,q):null;
+    invalid||=!valid;
+    const tag=find('[data-tag="'+r.id+'"]');
+    tag.hidden=!plan;
+    tag.textContent=q;
+    find('[data-way="'+r.id+'"]').classList.toggle('booked',!!plan);
+    if(info)info.textContent=!valid?'Choose 0–'+r.capacity:plan?
+      plan.cost+' freight · due '+dayLabel(w,w.day+plan.days):'';
+    if(plan){
+     qty+=q;freight+=plan.cost;
+     const o=observed(r.from,'price');
+     if(o)grain+=Math.ceil(o.estimate*q/100);else unknown=true;
+    }
+   }
+   for(const b of root.querySelectorAll('[data-stop]')){
+    const sum=rows.filter(r=>r.from===+b.dataset.stop).reduce((a,r)=>a+loads[key(r)],0);
+    b.querySelector('small').textContent=sum>0?' +'+n(sum):'';
+   }
+   find('output').textContent=invalid?'Check the loads in red':!qty?'Choose a town and enter a load':n(qty)+' grain · '+n(freight)+' freight'+
+     (unknown?' + unquoted grain':' · ≈ '+n(grain+freight)+' coins total');
+   find('[data-hire]').disabled=invalid||!qty||!w.authority.spend||!w.authority.trade;
+  });
+ }
+ function draw(){
+  const local=rows.filter(r=>r.from===active);
+  const price=observed(active,'price'),stock=observed(active,'grain');
+  root.innerHTML=`<div class="it-title"><b>Grain convoys</b><span>${e(dayLabel(w,w.day))} · ${e(w.weather)} · ${rows.filter(r=>r.capacity).length} ways open</span></div>
+  <div class="it-desk"><div>${illustration(w,rows,active,cargo)}
+   <div class="it-key"><span>━━ Road</span><span>━━ Water</span><span>┄ Closed or full</span> <span>Itinerary · not to scale</span></div>
+  </div><section class="it-tablet"><b>${e(w.neighbors[active].name)}</b>
+  <div class="it-letter">${[price,stock].filter(Boolean).map(o=>e(reportLine(o))).join('<br>')||'No report yet. Send a letter for news of stores.'}</div>
+  ${local.map(r=>{
+   const p=r.capacity&&charterPlan(w,r.id,Math.min(100,r.capacity));
+   return `<label>${ico(emblem(r.type),23)}<span><b>${mode[r.type]} · ${r.id+1}</b>
+   <small>${p?p.days+' days · '+n(r.capacity)+' free':r.reason}</small></span>
+   ${p?`<input type="number" aria-label="${mode[r.type]} ${r.id+1} grain" data-load="${r.id}" min="0" max="${r.capacity}" value="${loads[key(r)]}"><small data-bill="${r.id}"></small>`:''}</label>`;
+  }).join('')}
+  <small>Only the first leg is booked. Onward freight and arrival may change at transfer.</small></section></div>
+  <div class="it-tools"><label>Plan across towns <input type="number" min="1" max="80000" value="${target||''}" aria-label="Total grain requested" data-target required></label>
+  <button class="secondary" data-fill="rate">Low freight</button><button class="secondary" data-fill="days">Earliest arrivals</button>
+  <label>Coin limit <input type="number" placeholder="None" min="1" max="1000000000" value="${limit}" data-limit></label>
+  <button class="secondary" data-clear>Clear</button></div>
+  <div class="it-order"><output aria-live="polite"></output><button class="primary" data-hire>Hire carriers</button></div>
+  <small>${!w.authority.spend||!w.authority.trade?'You lack authority to contract for the town. ':''}Suggestions replace the manifest and fill up to the available space. Estimates use letters. The limit covers today’s purchase and freight. Later diversions may cost extra. The order succeeds or fails as a whole.</small>
+  ${receipts(w,cargo)}
+  <details><summary>How the carriers travel</summary><p>Heavy loads often went by water when a navigable river or harbour was close. Unloading, finding carts and changing carriers could erase the saving. Cato, <i>On Agriculture</i> 1.3, values access to a good road, navigable river or sea. In 135 he includes cartage in buying an olive mill. The painted towns, freight rates and transit times here illustrate the game’s network.</p></details>`;
+  refresh();
+ }
+ root.oninput=ev=>{
+  if(ev.target.hasAttribute('data-limit'))limit=ev.target.value;
+  if(ev.target.hasAttribute('data-target'))target=ev.target.valueAsNumber;
+  if(ev.target.hasAttribute('data-load')){
+   loads['r'+ev.target.dataset.load]=ev.target.value===''?0:ev.target.valueAsNumber;
+   refresh();
+  }
+ };
+ root.onclick=ev=>{
+  const b=ev.target.closest('button');
+  if(!b||b.dataset.trip)return;
+  ev.stopPropagation();
+  if(b.hasAttribute('data-hire')){if(find('[data-limit]').reportValidity())issue({type:'convoy',limit:Number(limit),...loads},active);return;}
+  if(b.hasAttribute('data-stop'))active=Number(b.dataset.stop);
+  if(b.hasAttribute('data-clear')){loads=empty(w);limit='';}
+  if(b.dataset.fill){
+   if(!find('[data-target]').reportValidity()||!target)return;
+   loads=distribute(w,rows,target,b.dataset.fill==='days');
+   active=rows.find(r=>loads[key(r)])?.from??active;
+  }
+  draw();
+  if(b.hasAttribute('data-stop'))find('[data-stop="'+active+'"]').focus({preventScroll:true});
+ };
+ draw();
+}
