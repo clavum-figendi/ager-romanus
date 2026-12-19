@@ -1,3 +1,4 @@
+import {protectedSites} from './quarter.js';
 // Ground and footprints (settlementRevision 'settlement-v2'). Every parcel gets an elevation, and
 // open water, marsh and shore are told apart. Marsh must be drained before building and breeds fever
 // in summer; low ground by the water floods in storms; big works cover 2×2 parcels; burials belong
@@ -69,16 +70,33 @@ export function footprintIssue(w, d, t) {
 /** Fever country around the town (ancient marshes, see ancient-coast.js): Ostia lies by the Tiber delta
  * and its salt marsh (Campus salinarum); Cosa by its lagoon. Low-lying houses there catch the fever too. */
 export const FEVER_COUNTRY = Object.freeze({ ostia: 2, ...Object.fromEntries(Object.values(TOWNS).filter(t => t.fever).map(t => [t.place, t.fever])) });
+export function floodSite(map,t){
+ return !!t.building&&t.building.type!=='annex'&&t.elevation<=1&&near4(map,t).some(n=>n.terrain==='water');
+}
+export const floodChance=(weather,guarded)=>weather==='storm'?(guarded?10:40):weather==='rain'?(guarded?4:15):0;
+
+// Calculate the same exposure and the same aggregate loss for the preview
+// and the monthly review. Care mitigates health loss, not the marsh itself.
+export function feverReview(w,homes,day,care=protectedSites(w,'fever')){
+ const marsh=w.map.tiles.filter(t=>t.ground==='marsh'),country=FEVER_COUNTRY[w.geography?.placeId]??0;
+ const low=homes.filter(h=>h.elevation<5);
+ const near=low.filter(h=>marsh.some(m=>Math.max(Math.abs(m.x-h.x),Math.abs(m.y-h.y))<=3));
+ const exposed=country?low:near,sick=near.length;
+ const doy=(day-1+360)%360+1;
+ const peak=doy>=240&&doy<=270?2:1;
+ const base=(Math.ceil(3*sick/(homes.length||1))+Math.ceil(country*low.length/(homes.length||1)))*peak;
+ const served=exposed.filter(h=>care.has(h.id)).length;
+ const relief=Math.round(base*.6*served/(exposed.length||1));
+ return {exposed,served,sick,country,low,relief:doy>=181&&doy<=300?relief:0,loss:doy>=181&&doy<=300?base-relief:0};
+}
 /** Monthly ground effects: publishes health change (negative = fever). */
 export function groundMonth(w, ctx, publishHealth, homes, damage) {
   const map = w.map, doy = (w.day - 1 + 360) % 360 + 1;
   // Malaria: the fevers rise in Quinctilis and peak in Sextilis and September (the "autumnal fevers"
   // of Celsus 3.3–4 and Galen), among low houses near marsh and, in fever country, all low houses.
   if (doy >= 181 && doy <= 300 && homes.length) {
-    const marsh = map.tiles.filter(t => t.ground === 'marsh'), low = homes.filter(h => h.elevation < 5);
-    const sick = low.filter(h => marsh.some(m => Math.max(Math.abs(m.x - h.x), Math.abs(m.y - h.y)) <= 3)).length;
-    const country = FEVER_COUNTRY[w.geography?.placeId] ?? 0, peak = doy >= 240 && doy <= 270 ? 2 : 1;
-    const loss = (Math.ceil(3 * sick / homes.length) + Math.ceil(country * low.length / homes.length)) * peak;
+    const {sick,country,low,loss,served,relief}=feverReview(w,homes,w.day);
+    if(relief)ctx.report?.('population','Care reaches the low quarters',`Crews visited ${served} exposed homes. The town lost ${relief} fewer health points to seasonal fever.`);
     if (loss) {
       publishHealth(-loss);
       if (doy === 240) ctx.report?.('population', 'Late-summer fever', `${sick ? `${sick} household${sick > 1 ? 's' : ''} near the marsh fall ill` : 'The fever comes in from the marshes around the town'}${country && low.length ? `, and the low-lying quarters suffer as every year here` : ''}. Drain the marsh and build on higher ground.`, w.day < 360 || sick > 2 ? 'significant' : 'info');
@@ -86,13 +104,17 @@ export function groundMonth(w, ctx, publishHealth, homes, damage) {
   }
   // Storm floods: low buildings beside the water lose condition; granaries there lose grain.
   if (w.weather === 'storm' || w.weather === 'rain') {
-    let flooded = 0;
+    const guards=protectedSites(w,'flood');
+    let flooded = 0, spared = 0;
     for (const t of map.tiles) {
       const b = t.building;
-      if (!b || b.type === 'annex' || t.elevation > 1 || !near4(map, t).some(n => n.terrain === 'water')) continue;
-      if (roll(w, 'flood', w.day * 4096 + t.id, 100) >= (w.weather === 'storm' ? 40 : 15)) continue;
+      if(!floodSite(map,t))continue;
+      const draw=roll(w,'flood',w.day*4096+t.id,100);
+      if(draw>=floodChance(w.weather,false))continue;
+      if(guards.has(t.id)&&draw>=floodChance(w.weather,true)){spared++;continue;}
       b.condition = Math.max(0, b.condition - 6); flooded++; damage(t);
     }
+    if(spared)ctx.report?.('environment','The bank holds',`Repairs kept the water out of ${spared} building${spared===1?'':'s'} this month.`);
     if (flooded && doy % 90 === 0) ctx.report?.('environment', 'Low ground floods', `High water damaged ${flooded} building${flooded > 1 ? 's' : ''} on the riverbank and shore.`, 'significant');
   }
 }

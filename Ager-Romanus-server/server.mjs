@@ -7791,6 +7791,62 @@ function validateSociety(w) {
   return validateSocietyState(w, officesFor(w));
 }
 
+// src/quarter.js
+var duties = Object.freeze({
+  fire: { name: "Lamp patrol", fee: 48, ink: "#ff9b50" },
+  flood: { name: "Bank repair", fee: 60, ink: "#57d5f8" },
+  fever: { name: "Household care", fee: 42, ink: "#eadc72" }
+});
+var watchDays = 60;
+var crews = (w) => (w.queue ?? []).filter((e) => e.type === "quarter" && e.day > w.day);
+var canPost = (w, duty) => newContracts(w) && Object.hasOwn(duties, duty) && (duty === "fire" ? Array.isArray(w.fires) : !!w.settlement && w.map.tiles[0].elevation !== void 0);
+function neighbours(map, t) {
+  const out = [];
+  for (const d of [-map.width, 1, map.width, -1]) {
+    const n = map.tiles[t.id + d];
+    if (n && Math.abs(t.x - n.x) + Math.abs(t.y - n.y) === 1) out.push(n);
+  }
+  return out;
+}
+function beat(map, id2) {
+  const cost = /* @__PURE__ */ new Map([[id2, 0]]), buckets = Array.from({ length: 9 }, () => []);
+  buckets[0].push(id2);
+  for (let d = 0; d < buckets.length; d++) for (const here of buckets[d]) {
+    if (cost.get(here) !== d) continue;
+    const t = map.tiles[here];
+    for (const n of neighbours(map, t)) {
+      if (!n.road && (n.terrain === "water" || n.ground === "marsh")) continue;
+      const step2 = d + (n.road ? 1 : 2) + (n.elevation > t.elevation ? 1 : 0);
+      if (step2 > 8 || step2 >= (cost.get(n.id) ?? Infinity)) continue;
+      cost.set(n.id, step2);
+      buckets[step2].push(n.id);
+    }
+  }
+  return cost;
+}
+function protectedSites(w, duty) {
+  const sites = /* @__PURE__ */ new Set();
+  for (const e of crews(w)) if (e.data.duty === duty)
+    for (const id2 of beat(w.map, e.data.tile).keys()) sites.add(id2);
+  return sites;
+}
+function postIssue(w, tile, duty) {
+  if (!canPost(w, duty)) return "This campaign does not use this hazard.";
+  if (!w.authority.spend) return "Only the magistrate can hire crews.";
+  if (w.treasury < duties[duty].fee) return "Insufficient public coin.";
+  const t = w.map.tiles[tile];
+  if (!t || t.terrain === "water" || t.ground === "marsh" || !t.road && !t.building) return "Choose a building or a dry street.";
+  if (crews(w).length >= 2) return "Both crews are on duty.";
+  if (crews(w).some((e) => e.data.tile === tile && e.data.duty === duty)) return "Already stationed here.";
+  return "";
+}
+function postCrew(w, { tile, duty }, schedule2, report3) {
+  const { name, fee } = duties[duty];
+  w.treasury -= fee;
+  schedule2(w, w.day + watchDays + 1, 0, "quarter", { tile, duty });
+  report3(w, "environment", name + " begins", fee + " coins for the next " + watchDays + " days around parcel " + (tile + 1) + ".");
+}
+
 // src/town-circuit.js
 var CORE = /* @__PURE__ */ new Set(["housing", "forum", "temple", "market", "well", "granary", "smithy"]);
 var DOCKS = /* @__PURE__ */ new Set(["landing", "harbor", "shipyard"]);
@@ -7970,28 +8026,49 @@ function footprintIssue(w, d, t) {
   return null;
 }
 var FEVER_COUNTRY = Object.freeze({ ostia: 2, ...Object.fromEntries(Object.values(TOWNS).filter((t) => t.fever).map((t) => [t.place, t.fever])) });
+function floodSite(map, t) {
+  return !!t.building && t.building.type !== "annex" && t.elevation <= 1 && near4(map, t).some((n) => n.terrain === "water");
+}
+var floodChance = (weather2, guarded) => weather2 === "storm" ? guarded ? 10 : 40 : weather2 === "rain" ? guarded ? 4 : 15 : 0;
+function feverReview(w, homes, day, care = protectedSites(w, "fever")) {
+  const marsh = w.map.tiles.filter((t) => t.ground === "marsh"), country = FEVER_COUNTRY[w.geography?.placeId] ?? 0;
+  const low = homes.filter((h) => h.elevation < 5);
+  const near3 = low.filter((h) => marsh.some((m) => Math.max(Math.abs(m.x - h.x), Math.abs(m.y - h.y)) <= 3));
+  const exposed = country ? low : near3, sick = near3.length;
+  const doy = (day - 1 + 360) % 360 + 1;
+  const peak = doy >= 240 && doy <= 270 ? 2 : 1;
+  const base2 = (Math.ceil(3 * sick / (homes.length || 1)) + Math.ceil(country * low.length / (homes.length || 1))) * peak;
+  const served = exposed.filter((h) => care.has(h.id)).length;
+  const relief = Math.round(base2 * 0.6 * served / (exposed.length || 1));
+  return { exposed, served, sick, country, low, relief: doy >= 181 && doy <= 300 ? relief : 0, loss: doy >= 181 && doy <= 300 ? base2 - relief : 0 };
+}
 function groundMonth(w, ctx, publishHealth2, homes, damage) {
   const map = w.map, doy = (w.day - 1 + 360) % 360 + 1;
   if (doy >= 181 && doy <= 300 && homes.length) {
-    const marsh = map.tiles.filter((t) => t.ground === "marsh"), low = homes.filter((h) => h.elevation < 5);
-    const sick = low.filter((h) => marsh.some((m) => Math.max(Math.abs(m.x - h.x), Math.abs(m.y - h.y)) <= 3)).length;
-    const country = FEVER_COUNTRY[w.geography?.placeId] ?? 0, peak = doy >= 240 && doy <= 270 ? 2 : 1;
-    const loss = (Math.ceil(3 * sick / homes.length) + Math.ceil(country * low.length / homes.length)) * peak;
+    const { sick, country, low, loss, served, relief } = feverReview(w, homes, w.day);
+    if (relief) ctx.report?.("population", "Care reaches the low quarters", `Crews visited ${served} exposed homes. The town lost ${relief} fewer health points to seasonal fever.`);
     if (loss) {
       publishHealth2(-loss);
       if (doy === 240) ctx.report?.("population", "Late-summer fever", `${sick ? `${sick} household${sick > 1 ? "s" : ""} near the marsh fall ill` : "The fever comes in from the marshes around the town"}${country && low.length ? `, and the low-lying quarters suffer as every year here` : ""}. Drain the marsh and build on higher ground.`, w.day < 360 || sick > 2 ? "significant" : "info");
     }
   }
   if (w.weather === "storm" || w.weather === "rain") {
-    let flooded = 0;
+    const guards = protectedSites(w, "flood");
+    let flooded = 0, spared = 0;
     for (const t of map.tiles) {
       const b = t.building;
-      if (!b || b.type === "annex" || t.elevation > 1 || !near4(map, t).some((n) => n.terrain === "water")) continue;
-      if (roll(w, "flood", w.day * 4096 + t.id, 100) >= (w.weather === "storm" ? 40 : 15)) continue;
+      if (!floodSite(map, t)) continue;
+      const draw = roll(w, "flood", w.day * 4096 + t.id, 100);
+      if (draw >= floodChance(w.weather, false)) continue;
+      if (guards.has(t.id) && draw >= floodChance(w.weather, true)) {
+        spared++;
+        continue;
+      }
       b.condition = Math.max(0, b.condition - 6);
       flooded++;
       damage(t);
     }
+    if (spared) ctx.report?.("environment", "The bank holds", `Repairs kept the water out of ${spared} building${spared === 1 ? "" : "s"} this month.`);
     if (flooded && doy % 90 === 0) ctx.report?.("environment", "Low ground floods", `High water damaged ${flooded} building${flooded > 1 ? "s" : ""} on the riverbank and shore.`, "significant");
   }
 }
@@ -11739,7 +11816,7 @@ function guardSites(w, roleOf) {
     if (r === "well") wells.push(o);
     else if (r === "firewatch") watches.push(o);
   }
-  return { wells, watches };
+  return { wells, watches, patrol: protectedSites(w, "fire") };
 }
 function distanceTo(t, sites, cap) {
   let best = cap;
@@ -11753,7 +11830,7 @@ function fireRisk(w, t, roleOf, sites = guardSites(w, roleOf)) {
   const well = distanceTo(t, sites.wells, 9) <= 4 ? -6 : 6;
   const watch = distanceTo(t, sites.watches, 9) <= 6 ? -8 : 0;
   const crowded = w.population > w.housing ? 4 : 0;
-  return clamp((WEATHER[w.weather] ?? 7) + crowd + well + watch + crowded, 0, 40);
+  return clamp((WEATHER[w.weather] ?? 7) + crowd + well + watch + crowded - (sites.patrol?.has(t.id) ? 10 : 0), 0, 40);
 }
 function createFires(w) {
   if (hasSpatialFire(w)) w.fires = [];
@@ -11777,7 +11854,7 @@ function dailyFire(w, roleOf, ctx) {
   for (const f of w.fires) {
     const t = w.map.tiles[f.tile], b = t.building;
     if (!b) continue;
-    b.condition = Math.max(0, (b.condition ?? 100) - 6 * f.intensity);
+    b.condition = Math.max(0, (b.condition ?? 100) - (sites.patrol.has(f.tile) ? 3 : 6) * f.intensity);
     if (roleOf(b.type) === "granary" && w.grain > 0) {
       const lost = Math.min(w.grain, Math.ceil(w.grain * f.intensity / 40));
       w.grain -= lost;
@@ -11788,6 +11865,7 @@ function dailyFire(w, roleOf, ctx) {
     if (w.weather === "rain" || w.weather === "storm") intensity -= 2;
     else if (roll(w, "fire-grow", w.day * 4096 + f.tile, 100) < fireRisk(w, t, roleOf, sites) * 2) intensity++;
     if (watches.some((o) => Math.max(Math.abs(o.x - t.x), Math.abs(o.y - t.y)) <= 6)) intensity--;
+    if (sites.patrol.has(f.tile)) intensity--;
     intensity = clamp(intensity, 0, 5);
     for (const [k, o] of near2(w.map, t).entries())
       if (!w.fires.some((x) => x.tile === o.id) && roll(w, "fire-spread", (w.day * 4096 + f.tile) * 4 + k, 100) < fireRisk(w, o, roleOf, sites) * intensity / 2) spread.push(o.id);
@@ -12547,6 +12625,7 @@ function safeCommandType(c3) {
 function syntax(c3, w) {
   const type = safeCommandType(c3);
   if (type === null) return false;
+  if (type === "quarter") return Object.keys(c3).length === 3 && Object.hasOwn(c3, "tile") && Object.hasOwn(c3, "duty") && typeof c3.duty === "string" && int5(c3.tile, 0, w.map.tiles.length - 1) && canPost(w, c3.duty);
   if (type === "retainer") return newContracts(w) && Object.keys(c3).length === 2 && Object.hasOwn(c3, "route") && int5(c3.route, 0, w.routes.length - 1);
   if (type === "field") return newContracts(w) && Object.keys(c3).length === 3 && int5(c3.estate, 0, 19) && ["hands", "manure", "seed"].includes(c3.task);
   if (type === "convoy") return Object.keys(c3).length === 10 && int5(c3.limit, 0, 1e9) && w.routes.length === 8 && w.routes.every((r) => Object.hasOwn(c3, "r" + r.id) && int5(c3["r" + r.id], 0, 1e4)) && w.routes.some((r) => c3["r" + r.id] > 0);
@@ -12667,6 +12746,10 @@ function validate(w, c3) {
     return validate(w, c3.command);
   }
   if (!syntax(c3, w)) return fail9("MALFORMED", "The command contains an invalid value, is incomplete, or has unexpected fields.");
+  if (type === "quarter") {
+    const reason = postIssue(w, c3.tile, c3.duty);
+    return reason ? fail9("QUARTER", reason) : null;
+  }
   if (type === "retainer") {
     const reason = retainerIssue(w, c3.route);
     return reason ? fail9("RETAINER", reason) : null;
@@ -12763,6 +12846,10 @@ function command(w, c3) {
   return r;
 }
 function apply2(w, c3) {
+  if (c3.type === "quarter") {
+    postCrew(w, c3, schedule, report2);
+    return { ok: true };
+  }
   if (c3.type === "retainer") {
     hireCarrier(w, c3.route, schedule, report2);
     return { ok: true };
@@ -13445,6 +13532,7 @@ function inspectionPending(w) {
 }
 function dispatchEvent(w, e, allocation, options) {
   if (e.type === "construction") construction(w, e, allocation);
+  else if (e.type === "quarter") report2(w, "environment", duties[e.data.duty].name + " ends", "The crew at parcel " + (e.data.tile + 1) + " is free for another assignment.");
   else if (e.type === "retainer") report2(w, "region", "Carrier released", w.neighbors[w.routes[e.data.route].from].name + " \xB7 standard freight rates resume.");
   else if (e.type === "field") finishFieldWork(w, e.data, report2);
   else if (e.type === "festivalEnd") refresh(w);
@@ -13699,11 +13787,14 @@ function validateSchema(w) {
   }
   for (const e of w.queue) {
     record4(e, "day phase priority seq type data");
-    record4(e.data, e.type === "retainer" ? "route" : e.type === "field" ? "estate task" : ["construction"].includes(e.type) ? "tile" : ["arrival", "decisionExpire"].includes(e.type) ? "id" : e.type === "errand" ? "command sent" : "");
+    record4(e.data, e.type === "quarter" ? "tile duty" : e.type === "retainer" ? "route" : e.type === "field" ? "estate task" : ["construction"].includes(e.type) ? "tile" : ["arrival", "decisionExpire"].includes(e.type) ? "id" : e.type === "errand" ? "command sent" : "");
     if (e.type === "errand") requireState2(syntax({ type: "errand", command: e.data.command }, w) && int5(e.data.sent, 0, w.day) && e.day > w.day && e.day === e.data.sent + errandDays(w, e.data.command), "errand on the road");
     if (e.type === "construction") requireState2(e.day === w.day + 1, "construction schedule");
     if (e.type === "decisionExpire") requireState2(typeof e.data.id === "string" && /^petition-\d+$/.test(e.data.id) && int5(Number(e.data.id.slice(9)), 0, w.nextDecision - 1) && e.day <= w.day + 90, "expiration identity");
   }
+  const posts = w.queue.filter((e) => e.type === "quarter");
+  requireState2(posts.length <= 2 && new Set(posts.map((e) => e.data.tile + "/" + e.data.duty)).size === posts.length, "duplicate quarter crews");
+  for (const e of posts) requireState2(typeof e.data.duty === "string" && canPost(w, e.data.duty) && int5(e.data.tile, 0, w.map.tiles.length - 1) && e.day <= w.day + watchDays + 1, "quarter duty");
   const carriers = w.queue.filter((e) => e.type === "retainer");
   requireState2(carriers.length <= 1 && carriers.every((e) => newContracts(w) && int5(e.data.route, 0, w.routes.length - 1) && e.day <= w.day + term), "carrier contract");
   const contracts = fieldJobs(w);
@@ -13717,7 +13808,7 @@ function validateSchema(w) {
   requireState2(w.queue.filter((e) => e.type === "festivalEnd").length === (w.festivalUntil > w.day ? 1 : 0) && w.queue.every((e) => e.type !== "festivalEnd" || e.day === w.festivalUntil), "festival end");
   for (const s of w.shipments) requireState2(w.queue.filter((e) => e.type === "arrival" && e.data.id === s.id).length === (s.status === "transit" ? 1 : 0), "shipment event cardinality");
 }
-var EVENT_PHASES = { retainer: 1, field: 1, weather: 1, month: 4, harvest: 2, boundary: 0, hazard: 5, construction: 2, arrival: 3, festivalEnd: 7, returnLevy: 0, decisionExpire: 6, errand: 2 };
+var EVENT_PHASES = { quarter: 0, retainer: 1, field: 1, weather: 1, month: 4, harvest: 2, boundary: 0, hazard: 5, construction: 2, arrival: 3, festivalEnd: 7, returnLevy: 0, decisionExpire: 6, errand: 2 };
 function validateWorld(w) {
   return validateSnapshot(w, false);
 }

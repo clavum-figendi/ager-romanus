@@ -2289,3 +2289,25 @@ body.photo #grain-trail,body:not(.indoors) #grain-trail,#grain-trail[hidden]{dis
  .it-horizon div {grid-template-columns:repeat(2,1fr);position:static;background:#39261a;padding:5px}
  .it-switch {font-size:13px}
 }
+
+.nw-open {margin:0 0 10px}
+.nw header {min-height:136px;background-position:50% 34%;color:#fff3d4;text-shadow:0 1px 5px #010811}
+.nw header b {color:#ffe7ab}
+.nw-map {min-width:0}
+.nw-map canvas {background:#0d1d2b}
+.nw-map .fo-layers button {padding-inline:3px}
+.nw .fo-detail {line-height:1.4}
+.nw .nw-count {font:bold 30px Georgia,serif;color:#92331a}
+.nw-land {font:italic 15px/1.35 Georgia,serif;margin:7px 0}
+.nw details {line-height:1.45}
+.nw summary {font-weight:bold;cursor:pointer}
+.nw .fo-orders:empty {display:none}
+@media(max-width:780px){
+ .nw header {min-height:100px;background-position:54% 37%}
+ .nw header span,.nw header small {font-size:11px}
+ .nw .fo-layers button {font-size:12px;padding:8px 1px}
+ .nw-land {font-size:13px}
+}
+.nw-map .fo-layers [data-zoom] {flex:0 0 34px;font-size:18px;padding:3px}
+.nw-map .fo-layers [data-wide] {flex:1.28}
+.nw-map .fo-layers {gap:4px}

@@ -1,8 +1,21 @@
-# Ager Romanus · 1.71.0
+# Ager Romanus · 1.72.0
 
 **Govern a town of the Roman Republic. Feed it, build it, keep your office.**
 
 Ager Romanus is a historical city-builder that runs in a browser. In most campaigns you are one of a town's two elected magistrates. With The civic year enabled, you serve by appointment at Tarraco instead. You commission the public works (streets, wells, granaries, temples, walls) and the households decide the rest for themselves: where to build, what to sow, whom to vote for. Harvests fail, Rome calls for soldiers and grain, rivals court the voters, and your term comes up for review.
+
+### New in 1.72 · The night watch
+
+Open **Overview → At a glance → Night watch**, or select a street or building and choose **Night watch**. The torchlit plan shows the parcels of your own town. Choose **Whole town** to see the waterways, or **＋** for a street inspection.
+
+* Post up to two crews for 60 days each. Reach follows streets, climbs and bridge crossings. The outline shows the proposed beat, and green markers show buildings already covered by that service. The same duty never stacks.
+* A **lamp patrol** costs 48 coins. It reduces fire susceptibility, halves daily damage to buildings and checks flame growth. If a fire starts, find it on the map and send a bucket chain for immediate relief.
+* **Bank repair** costs 60 coins. The monthly chance of flood damage to a covered low building falls from 40% to 10% in storms and from 15% to 4% in rain. River closures and town-wide spoilage remain possible.
+* **Household care** costs 42 coins. Compare the projected health loss at the next two monthly reviews before paying. Seasonal fever comes from exposed low ground and nearby marshes. Reports record the benefit when crews prevent damage or ease illness.
+* These orders use current living contracts. Fire patrols need spreading fires. Bank and care work need Towns & trades with parcel elevations. The named waterways match the 96-parcel surveyed plans. Other plans retain their own ground.
+* Livy 39.14 describes fire precautions in Rome in 186 BCE. Vitruvius, *On Architecture* 1.4, discusses siting towns near marshes. The paid crews, rates, service range and effects are gameplay models. The compressed town plans and miniature architecture are interpretations.
+
+[Watch map](../previews/night-watch.jpg) · [Street detail](../previews/watch-street.jpg) · [Phone](../previews/watch-phone.jpg) · [All 18 towns](../previews/watch-gallery.jpg)
 
 ### New in 1.71 · The lookout
 

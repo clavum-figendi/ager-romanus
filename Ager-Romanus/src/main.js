@@ -1,3 +1,4 @@
+import {openWatch,watchAvailable} from './watch-ui.js';
 // Ager Romanus browser client.
 // The client is a view and command surface over the deterministic simulation
 // (sim.js). Nothing here owns authoritative state: every change goes through
@@ -286,6 +287,7 @@ $('#modal-body').before(modalNotice);
 
 const renderer = new Renderer($('#world'), { onSelect: selectTile, onHover: hoverTile, onUnit: showUnit, quality: settings.graphicsQuality || 'auto', graphics: settings.graphicsQuality === 'canvas' ? 'canvas' : 'webgl' });
 const atlas = new RegionalView($('#atlas'), { onPlace: showAtlasPlace, onEnter: enterAtlasPlace });
+let watchState={};
 let ruralSelection = null, fieldState={layer:'soil'};
 let wasOut = false, officeCampaign = -1;
 const rural = new HinterlandView($('#hinterland'), { onSelect: selectRural, onCommand: issue });
@@ -1067,6 +1069,7 @@ function updateInspector() {
   const blaze = world.fires?.find(f => f.tile === t.id);
   if (blaze) { const fight = validateCommand(world, { type: 'fire.fight', tile: t.id }); actions = `<p class="burning">${ico('fire', 26)}<span>On fire</span><b>${'▮'.repeat(blaze.intensity)}${'▯'.repeat(5 - blaze.intensity)}</b></p>` + (fight.ok ? `<button class="act primary wide" data-action="fight-fire">${ico('bucket', 26)}<span>Send a bucket chain</span><span class="chips"><span class="chip">${ico('coin', 16)}${BUCKET_CHAIN.coins}</span><span class="chip">${ico('people', 16)}${BUCKET_CHAIN.labor}</span></span></button>` : `<p class="why">${ico('cross', 18)}${e(fight.message)}</p>`) + actions; }
   else if (t.building?.condition === 0 && t.building.progress === 100) actions += `<p class="why">${ico('fire', 18)}Burned out</p>`;
+  if(!tool&&!lessonOf(world)&&watchAvailable(world)&&(t.building||t.road))actions+=`<button class="act wide" data-action="night-watch" data-station="${t.id}">${ico('firewatch',26)}<span>Night watch · post crews</span></button>`;
   if (renderer.enterWalk && !tool && !remote.view && !lessonOf(world) && t.terrain !== 'water') actions += `<button class="act wide" data-action="walk-here" data-tile="${t.id}">${ico('walk', 26)}<span>Stand here · see it from the street</span></button>`;
   if (!tool && !remote.view && !lessonOf(world) && ['granary','warehouse'].includes(t.building?.type) && t.building.progress >= 100) {
     actions += `<button class="act wide" data-action="inquest">${ico('petition', 26)}<span>Investigate · The short measure</span></button>`;
@@ -1544,6 +1547,13 @@ function renderPanelBody() {
     paintIcons(body); return;
   }
   if (panel === 'tenants') { setHeader('estate', 'Land & tenants', 'Who works which holding, and on what terms'); body.innerHTML = tenantsPanel(world); paintIcons(body); return; }
+  if(panel==='quarter'){
+    setHeader('firewatch','The night watch','Streets · banks · households');
+    const scroll=body.scrollTop;
+    openWatch(body,world,watchState,issue,townName());
+    body.scrollTop=scroll;
+    return;
+  }
   if(panel==='fields'){
     setHeader('farm','The field survey','Ager · holdings and labour');
     const scroll=body.scrollTop;
@@ -1613,6 +1623,7 @@ function renderPanelBody() {
   if (panel === 'council' && !remote.view) body.querySelector('.register').insertAdjacentHTML('afterbegin', inquestBanner);
   if (panel === 'council') body.querySelector('.register').insertAdjacentHTML('beforeend', standingHTML(settings.standing, institutionalProfile(world)));
   if (panel === 'advisors') {
+    if(watchAvailable(world)&&!lessonOf(world))body.insertAdjacentHTML('afterbegin',`<button class="secondary with-ico nw-open" data-action="night-watch">${ico('firewatch',26)} Night watch · post crews →</button>`);
     // What needs an answer goes above the advisers' notes; the trend lines sit under the town's four figures.
     const asks = needsNow(world);
     (body.querySelector('.vnotes-title') ?? body.querySelector('.register')).insertAdjacentHTML('beforebegin', trendStrip(series) + (asks.length ? `<h3 class="vnotes-title">Waiting for you</h3>${needsHTML(asks)}` : ''));
@@ -1967,6 +1978,9 @@ async function action(name, el = null) {
     case 'atlas-city': setViewLevel('city'); break;
     case 'atlas-hinterland': setViewLevel('hinterland'); break;
     case 'atlas-locate': enterAtlasPlace(atlasPlace(atlas.selected)); break;
+    case 'night-watch':
+      watchState={id:el?.dataset.station!==undefined?Number(el.dataset.station):undefined};
+      openPanel('quarter');break;
     case 'survey-fields':
       fieldState={layer:'soil',id:ruralSelection?.kind==='estate'?ruralSelection.id:undefined};
       openPanel('fields');break;

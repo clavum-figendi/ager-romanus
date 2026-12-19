@@ -1,3 +1,4 @@
+import {protectedSites} from './quarter.js';
 // Spatial fire (opt-in hazardRevision 'spatial-v1'). Fires are parcel-level
 // state that spreads by discrete daily rolls: dry weather, crowding and timber
 // buildings feed it; wells and night watches check it; rain damps it. A bucket
@@ -23,7 +24,7 @@ function near(map, t) {
 export function guardSites(w, roleOf) {
   const wells = [], watches = [];
   for (const o of w.map.tiles) if (functioning(o)) { const r = roleOf(o.building.type); if (r === 'well') wells.push(o); else if (r === 'firewatch') watches.push(o); }
-  return { wells, watches };
+  return { wells, watches, patrol:protectedSites(w,'fire') };
 }
 // Chebyshev distance to the nearest site in a list, capped at `cap`.
 function distanceTo(t, sites, cap) {
@@ -40,7 +41,7 @@ export function fireRisk(w, t, roleOf, sites = guardSites(w, roleOf)) {
   const well = distanceTo(t, sites.wells, 9) <= 4 ? -6 : 6;
   const watch = distanceTo(t, sites.watches, 9) <= 6 ? -8 : 0;
   const crowded = w.population > w.housing ? 4 : 0;
-  return clamp((WEATHER[w.weather] ?? 7) + crowd + well + watch + crowded, 0, 40);
+  return clamp((WEATHER[w.weather] ?? 7) + crowd + well + watch + crowded - (sites.patrol?.has(t.id)?10:0), 0, 40);
 }
 
 export function createFires(w) { if (hasSpatialFire(w)) w.fires = []; }
@@ -68,13 +69,14 @@ export function dailyFire(w, roleOf, ctx) {
   for (const f of w.fires) {
     const t = w.map.tiles[f.tile], b = t.building;
     if (!b) continue;
-    b.condition = Math.max(0, (b.condition ?? 100) - 6 * f.intensity);
+    b.condition = Math.max(0, (b.condition ?? 100) - (sites.patrol.has(f.tile)?3:6) * f.intensity);
     if (roleOf(b.type) === 'granary' && w.grain > 0) { const lost = Math.min(w.grain, Math.ceil(w.grain * f.intensity / 40)); w.grain -= lost; w.stats.losses += lost; w.stats.grainLedger.losses += lost; }
     let intensity = f.intensity;
     if (w.weather === 'rain' || w.weather === 'storm') intensity -= 2;
     else if (roll(w, 'fire-grow', w.day * 4096 + f.tile, 100) < fireRisk(w, t, roleOf, sites) * 2) intensity++;
     // Each night watch within six parcels fights the nearest blaze a little.
     if (watches.some(o => Math.max(Math.abs(o.x - t.x), Math.abs(o.y - t.y)) <= 6)) intensity--;
+    if(sites.patrol.has(f.tile))intensity--;
     intensity = clamp(intensity, 0, 5);
     for (const [k, o] of near(w.map, t).entries())
       if (!w.fires.some(x => x.tile === o.id) && roll(w, 'fire-spread', (w.day * 4096 + f.tile) * 4 + k, 100) < fireRisk(w, o, roleOf, sites) * intensity / 2) spread.push(o.id);
