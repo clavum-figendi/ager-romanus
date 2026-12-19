@@ -8,7 +8,7 @@ import {approachContent} from './approach-streets.js';
 import {DAY_SHARE} from './roman-day.js';
 import {moonOf,moonIcon} from './moon.js';
 import {workBefore} from './walk-path.js';
-import {doorBefore, interiorPlan} from './interior-plan.js';
+import {doorBefore, interiorPlan, ownHouse, hourNumber} from './interior-plan.js';
 import {surveyedContent} from './surveyed-towns.js';
 import {cityEncounter,contactStep} from './encounter.js';
 import {territoryTravellers} from './travellers.js';
@@ -1727,7 +1727,9 @@ function toggleWalk(on = !walking(), at = null) {
 // Within doors (interior-plan.js, scene-interior.js): from the street, Enter goes in at the door one stands before and
 // comes out again. Like the walk itself it only shows the town: what is read off the household is the simulation's
 // state, and nothing indoors can be decided or changed.
-let houseShown = '', housePlan = null;
+let houseShown = '', housePlan = null, audienceShown = '';
+/** The interior of a parcel as it stands at this hour: who is at home follows the Roman day. */
+const planOf = tile => interiorPlan(world, BUILDINGS, tile, { hour: renderer.hourInfo?.() ?? null });
 const indoors = () => walking() ? renderer.interiorInfo?.() ?? null : null;
 function toggleIndoors(tile = null) {
   if (!walking()) return;
@@ -1735,26 +1737,53 @@ function toggleIndoors(tile = null) {
   else {
     const at = renderer.walkInfo?.(), door = Number.isInteger(tile) ? { tile } : at && !at.raised ? doorBefore(world, BUILDINGS, at.x, at.z, at.heading) : null;
     if (!door) { notify('Stand before the door of a house, a granary, a sanctuary or a tavern to go in.', false, 'walk'); return; }
-    const plan = interiorPlan(world, BUILDINGS, door.tile);
+    const plan = planOf(door.tile);
     if (!plan || !renderer.enterInterior?.(plan)) return;
     housePlan = plan; uiSeen.add('indoors'); sound.cue('gate');
   }
-  document.body.classList.toggle('indoors', !!indoors()); walkShown = houseShown = ''; updateWalk(); renderer.canvas.focus();
+  document.body.classList.toggle('indoors', !!indoors()); walkShown = houseShown = audienceShown = ''; updateWalk(); renderer.canvas.focus();
 }
 /** The card of the house one is in: who lives there and how they fare today, and what the householder says. */
 function updateHouse(inside) {
   const card = $('#walk-house');
   if (!inside) { if (!card.hidden) { card.hidden = true; card.innerHTML = ''; } houseShown = ''; return; }
-  const key = `${inside.tile}/${world.day}`; if (key === houseShown) return; houseShown = key;
-  // The rooms stay as they were found; the account of the household is read again each day.
-  const now = interiorPlan(world, BUILDINGS, inside.tile);
+  const key = `${inside.tile}/${world.day}/${hourNumber(renderer.hourInfo?.())}/${world.decisions.map(d => d.id).join()}`; if (key === houseShown) return; houseShown = key;
+  // The rooms stay as they were found; the account of the household is read again each day, and who is at home
+  // each hour. A petitioner who has had his answer is no longer in the list, and walks out.
+  const now = planOf(inside.tile);
   if (!now) { renderer.leaveInterior(); document.body.classList.remove('indoors'); card.hidden = true; walkShown = ''; return; }
-  housePlan = now;
+  housePlan = now; renderer.interiorPeople?.(now.people, now.wayOut);
+  const waiting = now.people.filter(p => p.petition).length, also = [now.quiet, waiting ? `${waiting === 1 ? 'One petitioner waits' : `${waiting} petitioners wait`} in the atrium for your answer.` : '', now.household?.own && !waiting && world.decisions.length && !now.people.length ? 'Those with petitions will be back at first light.' : ''].filter(Boolean);
   const says = now.voice ? `<blockquote><i lang="la">${e(now.voice.latin)}</i> ${e(now.voice.text)}</blockquote>` : '';
-  card.innerHTML = `<header><small lang="la">${e(now.latin)}</small><b>${e(now.title)}</b><span>${e(now.lead)}</span></header>${now.facts.length ? `<dl>${now.facts.map(([k, v]) => `<div><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join('')}</dl>` : ''}${says}${settings.sources ? `<p class="walk-source">${e(now.source)}</p>` : `<details><summary>What this is based on</summary><p class="walk-source">${e(now.source)}</p></details>`}`;
+  card.innerHTML = `<header><small lang="la">${e(now.latin)}</small><b>${e(now.title)}</b><span>${e(now.lead)}</span></header>${now.facts.length ? `<dl>${now.facts.map(([k, v]) => `<div><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join('')}</dl>` : ''}${says}${also.map(x => `<p class="walk-quiet">${e(x)}</p>`).join('')}${settings.sources ? `<p class="walk-source">${e(now.source)}</p>` : `<details><summary>What this is based on</summary><p class="walk-source">${e(now.source)}</p></details>`}`;
   card.hidden = false;
 }
-renderer.onIndoor = () => { document.body.classList.remove('indoors'); walkShown = houseShown = ''; updateWalk(); };
+/**
+ * What the person one stands before has to say. A petitioner states his petition and the answers that can be
+ * given: the buttons issue the same `decide` command as the council's, so the audience is another way to the same
+ * act, not another rule. A householder says what weighs on the house.
+ */
+function updateAudience(inside) {
+  const card = $('#walk-audience'), who = inside?.near ? housePlan?.people.find(p => p.id === inside.near) : null;
+  const d = who?.petition !== undefined ? world.decisions.find(x => x.id === who.petition) : null, voice = who?.speaks ? housePlan.voice : null;
+  const key = d ? `p/${d.id}/${world.day}/${commandRevision}` : voice ? `v/${who.id}/${voice.text}` : '';
+  if (key === audienceShown) return; audienceShown = key;
+  if (!key) { card.hidden = true; card.innerHTML = ''; return; }
+  if (d) card.innerHTML = `<header><small>${Math.max(0, d.expires - world.day)} days to reply</small><b>${e(d.title)}</b></header><p>${e(d.text)}</p>${d.choices.map(c => { const v = validateCommand(world, { type: 'decide', id: d.id, choice: c.id }); return `<button class="choice" data-decision="${e(d.id)}" data-choice="${e(c.id)}" ${v.ok ? '' : 'disabled'}><strong>${e(c.label)}</strong><small>${e(c.description)}${v.ok ? '' : ` <em class="choice-why">${e(v.message)}</em>`}</small></button>`; }).join('')}<p class="walk-quiet">Your answer here is your answer in council.</p>`;
+  else card.innerHTML = `<header><small lang="la">${e(who.label)}</small><b>${e(housePlan.title)}</b></header><blockquote><i lang="la">${e(voice.latin)}</i> ${e(voice.text)}</blockquote>${voice.also.map(x => `<p>${e(x)}</p>`).join('')}`;
+  card.hidden = false;
+}
+/** Goes to the player's own atrium, from wherever he is, to hear those who wait there. */
+function holdAudience() {
+  const id = started && !remote.view && !lessonOf(world) ? ownHouse(world, BUILDINGS) : null, t = id === null ? null : world.map.tiles[id];
+  if (!t || !renderer.enterInterior) { notify('Your house has no atrium to receive them in. Answer in council.', false, 'council'); return; }
+  if (indoors()?.tile === id) return;
+  closePanel(); if (viewLevel !== 'city') setViewLevel?.('city');
+  if (indoors()) toggleIndoors();
+  if (!walking()) toggleWalk(true, { x: t.x + .5, z: t.y + .5 });
+  if (walking()) toggleIndoors(id);
+}
+renderer.onIndoor = () => { document.body.classList.remove('indoors'); walkShown = houseShown = audienceShown = ''; updateAudience(null); updateWalk(); };
 // A footfall for every pace walked: the ground under the walker decides how it sounds.
 let stepAt = null, stepRun = 0;
 function footsteps(at) {
@@ -1776,22 +1805,25 @@ function updateWalk() {
   const at = walking() ? renderer.walkInfo?.() : null; if (!at) { stepAt = null; return; }
   footsteps(at);
   if (at.indoors) {
-    updateHouse(at.indoors);
+    updateHouse(at.indoors); updateAudience(at.indoors);
     const key = `in/${at.indoors.tile}/${at.indoors.room}/${at.seen?.title ?? ''}/${at.seen?.text ?? ''}/${paused}/${houseShown}`; if (key === walkShown) return; walkShown = key;
     const seen = $('#walk-seen'), told = at.seen; seen.hidden = !told; if (told) seen.innerHTML = `<b lang="la">${e(told.title)}</b>${e(told.text ?? '')}`;
-    $('#walk-stone').hidden = true; $('#walk-door').hidden = true;
+    $('#walk-stone').hidden = true; $('#walk-door').hidden = true; $('#walk-call').hidden = true;
     $('#walk-place').textContent = at.place; $('#walk-sky').innerHTML = `<span lang="la">${e(at.indoors.latin ? at.indoors.latin[0].toUpperCase() + at.indoors.latin.slice(1) : housePlan?.latin ?? '')}</span> · ${e(housePlan?.title ?? '')}`;
     $('#walk-keys').innerHTML = `<span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows: walk</span><span>Drag: look</span><span>Point at a thing to learn what it is</span><span><kbd>Enter</kbd> or the door: leave</span>`;
     $('.walk-leave').innerHTML = `Back to the street<kbd>Enter</kbd>`; $('.walk-leave').dataset.action = 'walk-enter';
     const time = $('#walk-time'); time.classList.toggle('running', !paused); time.setAttribute('aria-label', paused ? 'Resume the calendar' : 'Pause the calendar');
     return;
   }
-  updateHouse(null);
+  updateHouse(null); updateAudience(null);
   const door = at.raised ? null : doorBefore(world, BUILDINGS, at.x, at.z, at.heading);
   const hour = renderer.hourInfo?.(), moon = moonOf(world), night = !!hour?.night;
   // Standing before a public work built in this campaign, its inscription can be read, as on the stone.
   const before = at.raised ? null : workBefore(world, BUILDINGS, at.x, at.z, 1.6, id => !!dedicationAt(world, id)), cut = before === null ? null : dedicationAt(world, before), told = at.following ?? at.seen;
-  const key = `${at.place}/${at.facing}/${hour?.label ?? ''}/${Math.round(moon.elongation / 6)}/${at.raised}/${paused}/${told?.title ?? ''}/${!!at.following}/${cut ? before : ''}/${door?.tile ?? ''}`; if (key === walkShown) return; walkShown = key;
+  const key = `${at.place}/${at.facing}/${hour?.label ?? ''}/${Math.round(moon.elongation / 6)}/${at.raised}/${paused}/${told?.title ?? ''}/${!!at.following}/${cut ? before : ''}/${door?.tile ?? ''}/${world.decisions.length}`; if (key === walkShown) return; walkShown = key;
+  // Those with petitions wait at the magistrate's house by day: the street says so, and takes him there.
+  const call = $('#walk-call'), waiting = !night && !at.raised && !lessonOf(world) && !remote.view && ownHouse(world, BUILDINGS) !== null ? world.decisions.length : 0; call.hidden = !waiting;
+  if (waiting) call.textContent = waiting === 1 ? 'A petitioner waits at your house' : `${waiting} petitioners wait at your house`;
   const way = $('#walk-door'); way.hidden = !door;
   if (door) { const kind = door.kind === 'house' ? 'this house' : door.kind === 'horreum' ? 'the granary' : door.kind === 'templum' ? 'the sanctuary' : 'the tavern'; way.innerHTML = `<kbd>Enter</kbd> Go into ${kind}`; }
   $('#walk-keys').innerHTML = WALK_HELP; $('.walk-leave').innerHTML = 'Back to the map<kbd>Esc</kbd>'; $('.walk-leave').dataset.action = 'walk';
@@ -1900,6 +1932,7 @@ async function action(name, el = null) {
     case 'photo': if (panel) closePanel(); togglePhoto(true); break;
     case 'walk': toggleWalk(); break;
     case 'walk-enter': toggleIndoors(); break;
+    case 'audience': holdAudience(); break;
     case 'walk-here': { const t = world.map.tiles[Number(el?.dataset.tile)]; if (t) toggleWalk(true, { x: t.x + .5, z: t.y + .5 }); break; }
     case 'walk-inside': { const t = world.map.tiles[Number(el?.dataset.tile)]; if (t) { toggleWalk(true, { x: t.x + .5, z: t.y + .5 }); if (walking()) toggleIndoors(t.id); } break; }
     case 'comitia-replay': comitiaStep = 0; openPanel('comitia'); break;
@@ -2546,7 +2579,7 @@ document.addEventListener('visibilitychange', () => {
 function compactJournal() { if ((recovery.active?.entries.length ?? 0) >= 500) saveLocal(true); }
 window.addEventListener('pagehide', compactJournal);
 renderLadder();
-Object.defineProperty(window, '__AGER__', { value: Object.freeze({ open: name => openPanel(name), audio: () => ({ enabled: sound.enabled, state: sound.ctx?.state || 'idle', track: sound.score?.key, status: sound.score?.status, cues: [...sound.lastCue.keys()], weather: sound.weather, raining: !!sound.rain, street: sound.district.map(d => d.clip) }), snapshot: () => JSON.parse(JSON.stringify(world)), hash: () => stateHash(world), screenForTile: id => renderer.screenForTile(id), show: w => renderer.setWorld(w), focus: (x, z, span) => renderer.focusPoint?.(x, z, span), orbit: (yaw, pitch) => renderer.orbitTo?.(yaw, pitch), military: () => renderer.military, unitScreens: kind => renderer.unitScreens?.(kind) || [], landmarkExtents: () => renderer.landmarkExtents?.() || [], view: () => viewLevel, countryside:()=>rural.getViewContext(), graphics: () => renderer.diagnostics?.(), screenForPlace: id => atlas.screenForPlace(id), regional: () => atlas.getViewContext(), walk: pose => pose ? renderer.walkPose?.(pose) ?? null : renderer.walkInfo?.() ?? null, interior: () => { const i = indoors(); return i ? { tile: i.tile, type: i.type, room: i.room, x: i.x, z: i.z, title: housePlan?.title ?? '', facts: housePlan?.facts ?? [], voice: housePlan?.voice ?? null, props: i.plan.props.length, rooms: i.plan.rooms.map(r => r.id) } : null; }, enterDoor: tile => { toggleIndoors(tile); return !!indoors(); }, interiorOf: id => { const p = interiorPlan(world, BUILDINGS, id); return p ? { type: p.type, title: p.title, facts: p.facts, voice: p.voice, rooms: p.rooms.length, props: p.props.length } : null; }, rural: () => rural.getViewContext(), screenForRural: s => rural.screenForEntity(s) }), writable: false });
+Object.defineProperty(window, '__AGER__', { value: Object.freeze({ open: name => openPanel(name), audio: () => ({ enabled: sound.enabled, state: sound.ctx?.state || 'idle', track: sound.score?.key, status: sound.score?.status, cues: [...sound.lastCue.keys()], weather: sound.weather, raining: !!sound.rain, street: sound.district.map(d => d.clip) }), snapshot: () => JSON.parse(JSON.stringify(world)), hash: () => stateHash(world), screenForTile: id => renderer.screenForTile(id), show: w => renderer.setWorld(w), focus: (x, z, span) => renderer.focusPoint?.(x, z, span), orbit: (yaw, pitch) => renderer.orbitTo?.(yaw, pitch), military: () => renderer.military, unitScreens: kind => renderer.unitScreens?.(kind) || [], landmarkExtents: () => renderer.landmarkExtents?.() || [], view: () => viewLevel, countryside:()=>rural.getViewContext(), graphics: () => renderer.diagnostics?.(), screenForPlace: id => atlas.screenForPlace(id), regional: () => atlas.getViewContext(), walk: pose => pose ? renderer.walkPose?.(pose) ?? null : renderer.walkInfo?.() ?? null, interior: () => { const i = indoors(); return i ? { tile: i.tile, type: i.type, room: i.room, x: i.x, z: i.z, near: i.near, people: housePlan?.people.map(p => ({ id: p.id, x: p.x, z: p.z, petition: p.petition ?? null, speaks: !!p.speaks })) ?? [], figures: i.people, title: housePlan?.title ?? '', facts: housePlan?.facts ?? [], voice: housePlan?.voice ?? null, props: i.plan.props.length, rooms: i.plan.rooms.map(r => r.id) } : null; }, enterDoor: tile => { toggleIndoors(tile); return !!indoors(); }, interiorOf: id => { const p = interiorPlan(world, BUILDINGS, id); return p ? { type: p.type, title: p.title, facts: p.facts, voice: p.voice, rooms: p.rooms.length, props: p.props.length } : null; }, rural: () => rural.getViewContext(), screenForRural: s => rural.screenForEntity(s) }), writable: false });
 updateHUD();
 syncLenses();
 // Everything behind the title card is drawn: let it go.

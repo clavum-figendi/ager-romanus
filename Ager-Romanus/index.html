@@ -137,8 +137,9 @@ addEventListener('error',function(){var b=document.getElementById('boot');if(!b|
  </div>
 
  <aside id="walk-house" class="walk-house" hidden aria-label="The house you are in"></aside>
+ <aside id="walk-audience" class="walk-house walk-audience" hidden aria-live="polite" aria-label="The person before you"></aside>
  <section id="walk-bar" class="walk-bar" hidden aria-label="On foot in the town">
-  <div class="walk-over"><p id="walk-seen" class="walk-seen" hidden></p><figure id="walk-stone" class="walk-stone" hidden></figure><button id="walk-door" class="walk-door" data-action="walk-enter" hidden></button></div>
+  <div class="walk-over"><p id="walk-seen" class="walk-seen" hidden></p><figure id="walk-stone" class="walk-stone" hidden></figure><button id="walk-door" class="walk-door" data-action="walk-enter" hidden></button><button id="walk-call" class="walk-door walk-call" data-action="audience" hidden></button></div>
   <div class="walk-where"><b id="walk-place" aria-live="polite"></b><span id="walk-sky"></span></div>
   <p id="walk-keys" class="walk-keys" aria-hidden="true"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows: walk</span><span>Drag: look</span><span>Click: go there, or go with a cart</span><span>Wheel: climb</span><span><kbd>Shift</kbd> run</span></p>
   <div class="walk-buttons"><button id="walk-time" data-action="pause" aria-label="Pause or resume the calendar"></button><button class="walk-leave" data-action="walk">Back to the map<kbd>Esc</kbd></button></div>

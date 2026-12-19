@@ -91,6 +91,33 @@ try {
   await page.waitForFunction(() => __AGER__.walk() === null);
 
   assert.equal(await page.evaluate(() => __AGER__.hash()), hash, 'going indoors changes nothing in the campaign');
+
+  // The audience. A petition arrives; it waits as a man in the magistrate's own atrium; answered to his face, it
+  // is answered in council, and he goes out by the door.
+  await page.keyboard.press('4'); if (await page.evaluate(() => __AGER__.snapshot().day) === 0) await page.keyboard.press('Space');
+  await page.waitForFunction(() => __AGER__.snapshot().decisions.length > 0, null, { timeout: 120000, polling: 40 });
+  await page.keyboard.press('Space'); await page.waitForTimeout(300);
+  for (let i = 0; i < 3; i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(120); }
+  const petition = await page.evaluate(() => __AGER__.snapshot().decisions[0]);
+  await page.keyboard.press('c');
+  await page.locator('#modal-body [data-action="audience"], .panel [data-action="audience"]').first().click();
+  await page.waitForFunction(() => __AGER__.interior()?.type === 'domus', null, { timeout: 20000 });
+  const inside = await page.evaluate(() => __AGER__.interior()), waits = inside.people.find(p => p.petition === petition.id);
+  assert.ok(waits, 'the petitioner is in the atrium'); assert.equal(inside.figures, inside.people.length, 'everyone listed is drawn');
+  assert.match(await page.locator('#walk-house').textContent(), /petitioner.* wait/i);
+  assert.equal(await page.locator('#walk-audience').isVisible(), false, 'nothing is said across the room');
+  await page.evaluate(p => __AGER__.walk({ x: p.x, z: p.z - 1.15, heading: 0, pitch: 0 }), waits);
+  await page.waitForFunction(id => __AGER__.interior()?.near === id, waits.id, { timeout: 5000 });
+  await page.waitForFunction(() => !document.querySelector('#walk-audience').hidden);
+  assert.ok((await page.locator('#walk-audience').textContent()).includes(petition.title));
+  assert.equal(await page.locator('#walk-audience .choice').count(), petition.choices.length);
+  await page.screenshot({ path: 'artifacts/interior-audience.png' });
+  await page.locator(`#walk-audience .choice[data-choice="${petition.choices.at(-1).id}"]`).click();
+  await page.waitForFunction(id => !__AGER__.snapshot().decisions.some(d => d.id === id), petition.id, { timeout: 5000 });
+  await page.waitForFunction(() => document.querySelector('#walk-audience').hidden, null, { timeout: 5000 });
+  await page.waitForFunction(n => __AGER__.interior().figures < n, inside.figures, { timeout: 40000 });
+  assert.ok(!(await page.evaluate(() => __AGER__.interior().people)).some(p => p.petition === petition.id), 'answered, he has gone');
+
   assert.deepEqual(errors, []);
-  console.log('Interior browser PASS: the door offered, Enter in and out, the card, naming by pointing, the threshold, Escape, leaving from indoors, the way in from the map, state hash unchanged.');
+  console.log('Interior browser PASS: the door offered, Enter in and out, the card, naming by pointing, the threshold, Escape, leaving from indoors, the way in from the map, state hash unchanged by looking; a petition answered face to face in the atrium.');
 } finally { await browser.close(); }

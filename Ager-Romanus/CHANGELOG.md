@@ -1,5 +1,16 @@
 # Ager Romanus · Changelog
 
+## 1.67.0 · The morning audience
+
+* People the interiors. `interior-plan.js` now returns `people` for a parcel at an hour (`interiorPlan(world, definitions, tile, { hour })`): who is there, where they stand or sit, how they are dressed and what they are doing. `src/interior-figures.js` (new) gives each a body and animates it: breathing, a shift of weight, the head turning to a visitor, and the work of the hands (weaving, stirring, writing, hammering, praying, dicing).
+* Keep the Roman hour indoors: clients on the bench of the leading houses in hours I and II; the loom from II to XI; the atrium fire tended early and late; the head of a house at his accounts until midday and his wife receiving after it; in a townsman's house the woman alone by day and the man home at hours I, XI and XII; craftsmen and the granary keeper until XI; a worshipper in the cella from II to V; the tavern's dicers from VI into the first watch. In the night watches the rooms are empty and the card says the household is asleep.
+* Hold audience. Each open petition (`world.decisions`, up to four) stands as a person in the atrium of the player's own house by day, in a toga or a tunic by the kind of petition. Within two metres the petition is shown with its answers; a button issues the same `decide` command as the Council panel through the same `issue()`. The answered petitioner walks out by the door along `plan.wayOut`.
+* Add two ways to the audience: **Receive them in your atrium** in the Council panel, and a line on the street strip ("2 petitioners wait at your house"). Both go to the house from wherever the player is.
+* Let householders speak in person: beside whoever speaks for a house, their line and the two next concerns are shown.
+* A click on a person indoors walks up to them and turns to face them. People are walked round, not through.
+* Animate interiors on a clock of their own, so fire, dust, rain and people move while the calendar is paused.
+* Tests: two more cases in `tests/interior-plan.test.js` (hours, reachability past people at every hour, petitioners) and the audience in `tests/interior.browser.mjs`.
+
 ## 1.66.0 · Within doors
 
 * Go indoors from the street. Standing before a house, a granary or warehouse, a sanctuary or a tavern, **Enter** (or the button the strip shows) opens its interior: a scene of its own in metres, walked with the walk's keys, left by **Enter**, **Esc** or by walking back over the threshold. `interior-plan.js` (pure) works the plan out from the parcel, the year and the town's state; `scene-interior.js` builds and draws it and stands in for the street walker while it is entered, so the renderer, the strip and the sound serve both.

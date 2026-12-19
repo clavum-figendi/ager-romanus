@@ -1,4 +1,21 @@
-# Ager Romanus — handoff after 1.66
+# Ager Romanus — handoff after 1.67
+
+## Done in 1.67.0 · The morning audience
+
+- **Who is at home:** `peopleOf` in `src/interior-plan.js` (pure). `interiorPlan` takes `{ hour }` (the object `renderer.hourInfo()` returns; `hourNumber` turns it into 1 to 16) and returns `people`, `quiet` and `wayOut`. Petitioners are `world.decisions` mapped onto four fixed places in the player's atrium (`AUDIENCE`); `ownHouse(world, definitions)` finds that parcel.
+- **Bodies:** `src/interior-figures.js`. `createFigures(scene, seed)` with `set(people, wayOut)`, `update(t, dt, eye)`, `near(x, z, reach)`, `marks` and `dispose`. `set` diffs by id: a person no longer listed walks the way out and is removed at the door. Figures are a lathe-turned garment, a head with the fewest marks of a face, two jointed arms and, under a short tunic, legs. `REST` holds the arm positions of each activity.
+- **In the scene:** `scene-interior.js` owns one `figures` per visit, raycasts them with the furniture for the hover line, walks up to a clicked person, and reports `near` and `people` in `info().indoors`. `Renderer.interiorPeople(list, wayOut)` passes a new list through. Interiors now animate on `performance.now()`, not on the renderer's `animationTime`, which stands still while the calendar is paused.
+- **The client:** `planOf`, `updateAudience`, `holdAudience` in `src/main.js`; `#walk-audience` and `#walk-call` in `index.html`. `updateHouse` re-plans when the day, the hour or the list of decisions changes and hands the people to the renderer. The audience buttons are ordinary `.choice` buttons with `data-decision`, so the existing click handler issues `decide` through `issue()`: journal, errands, standing orders and the moves toast behave as from the Council panel.
+- Tests: `tests/interior-plan.test.js` (10 cases), `tests/interior.browser.mjs` (ends with a petition answered in the atrium).
+
+Checked for 1.67.0: `npm run validate`; the Node suite; `npm run build`; `interior`, `walk`, `ui-smoke`, `layout` browser suites on the dev server and `interior` on the built file, with a system Chrome on a software rasteriser. Node suite: 955 pass, 1 skipped. Client SHA-256 `f51fb607211ed32eea508b023e1481fc1aa614468716dad80a43366f21d4dae5`; the server bundle is unchanged. Looked at: a petitioner, the weaver and the doorkeeper in the player's house; the head of a leading house at his table; a townsman's house at the first hour. The figures of the shop, granary, sanctuary and tavern, the walk out of the door, and people at night-watch boundaries were exercised by tests but not looked at.
+
+Still open after 1.67.0:
+- **The figures are figurines.** No hands, no folds, one body for all ages. Children, the old, and anything carried are absent. The mantle is stiff. They do not walk about the house, only out of it.
+- **Only petitions are heard.** The second hearings of local cases (`civic-year.js`), messengers from Rome, and visiting neighbours (`realm.visitors`) could come to the atrium by the same pattern. So could a real morning greeting with consequences: goodwill for receiving clients, a cost for a closed door. That would be a rule and needs the usual care (state hash, replay, the Rust core for compatible games).
+- **The street does not show them coming.** Petitioners appear in the atrium; nobody is seen walking to the house.
+- **Hours are those of the light.** With "follow the calendar" off the hour is the fixed afternoon, so clients and the evening pot are only seen with the day running or the photograph's hour slider.
+- Everything listed under 1.66 below still stands, except "Nobody is home" and "Looking is all one can do", which this release answers in part.
 
 ## Done in 1.66.0 · Within doors
 

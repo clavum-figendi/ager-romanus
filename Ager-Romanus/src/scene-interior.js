@@ -13,6 +13,7 @@ import { moonOf } from './moon.js';
 import { skyColours, facing } from './scene-walk.js';
 import { latitudeOf } from './scene-scale.js';
 import { skyOf, clamp } from './scene-model.js';
+import { createFigures } from './interior-figures.js';
 
 /** Eye height in metres, and the paces of a walk and a hurry indoors. */
 const EYE = 1.56, WALK = 1.5, RUN = 2.7, TURN = 1.8;
@@ -421,7 +422,7 @@ export function createInterior(host) {
   const post = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: postUniforms, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'varying vec2 st;uniform sampler2D imageMap;uniform float exposure;void main(){vec3 c=texture2D(imageMap,st).rgb*exposure;c*=1.-.42*dot(st-.5,st-.5);gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' })); post.frustumCulled = false;
   const dimensions = new THREE.Vector2(), raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2();
   const state = { x: 0, z: 0, heading: 0, pitch: 0, stride: 0, moving: false, clock: undefined, left: false, room: null };
-  const keys = new Set(); let active = false, plan = null, kit = null, made = null, areas = null, bearing = 0, street = null, seen = null, lamps = [], portalLights = [], shaft = null, motes = null, rain = null, smoke = null, rings = [], exposure = 1;
+  const keys = new Set(); let figures = null, lastDraw = 0; let active = false, plan = null, kit = null, made = null, areas = null, bearing = 0, street = null, seen = null, lamps = [], portalLights = [], shaft = null, motes = null, rain = null, smoke = null, rings = [], exposure = 1;
 
   function place() {
     const bob = Math.sin(state.stride * 2) * .018;
@@ -435,7 +436,7 @@ export function createInterior(host) {
     if (made) { scene.remove(made.root); made = null; }
     for (const l of [...lamps, ...portalLights]) scene.remove(l); lamps = []; portalLights = [];
     for (const o of [shaft, motes, rain, smoke, ...rings]) if (o) { scene.remove(o); o.geometry.dispose(); o.material.dispose(); }
-    shaft = motes = rain = smoke = null; rings = []; kit?.dispose(); kit = null;
+    shaft = motes = rain = smoke = null; rings = []; kit?.dispose(); kit = null; figures?.dispose(); figures = null;
   }
 
   const api = {
@@ -448,6 +449,7 @@ export function createInterior(host) {
       if (!next?.rooms?.length) return false; clear();
       plan = next; street = at; bearing = at?.heading ?? 0; areas = walkable(plan);
       kit = createKit(plan.era, (plan.tile + 1) * 7919); made = build(plan, kit, scene);
+      figures = createFigures(scene, plan.tile); figures.set(plan.people ?? [], plan.wayOut); lastDraw = 0;
       const b = made.bounds, economy = host.budget === 'economy', size = economy ? 1024 : 2048, span = Math.max(b.x1 - b.x0, b.z1 - b.z0) / 2 + 10;
       for (const l of [sun, sky]) { l.shadow.mapSize.set(size, size); l.shadow.map?.dispose(); l.shadow.map = null; const c = l.shadow.camera; c.left = -span; c.right = span; c.top = span; c.bottom = -span; c.near = 1; c.far = 120; c.updateProjectionMatrix(); l.target.position.set((b.x0 + b.x1) / 2, 0, (b.z0 + b.z1) / 2 - 3); }
       // Lamps and fires: a few warm points. Where there are many, the brightest few carry the room.
@@ -487,13 +489,16 @@ export function createInterior(host) {
     /** A click walks towards the spot on the floor under it, if the way there is clear. */
     walkTo(p) {
       pointer.set(p.x / host.width * 2 - 1, 1 - p.y / host.height * 2); raycaster.setFromCamera(pointer, camera);
+      // A click on someone walks up to them: what they have to say is heard at arm's length.
+      raycaster.far = 14; let who = raycaster.intersectObjects(figures?.marks ?? [], true)[0]?.object ?? null; while (who && !who.userData?.person) who = who.parent;
+      if (who) { const q = who.userData.person, dx = state.x - q.x, dz = state.z - q.z, d = Math.hypot(dx, dz) || 1, stand = [q.x + dx / d * 1.1, q.z + dz / d * 1.1]; if (standable(plan, stand[0], stand[1], areas)) { state.goal = stand; state.face = [q.x, q.z]; host.dirty = true; return true; } }
       const o = raycaster.ray.origin, d = raycaster.ray.direction; if (d.y >= -.02) return false; const t = -o.y / d.y, x = o.x + d.x * t, z = o.z + d.z * t;
       if (!standable(plan, x, z, areas)) return false; state.goal = [x, z]; host.dirty = true; return true;
     },
     /** What the pointer rests on, named: furniture and fittings carry a word and a line. */
     hover(p) {
       if (!active || !made) return null; pointer.set(p.x / host.width * 2 - 1, 1 - p.y / host.height * 2); raycaster.setFromCamera(pointer, camera); raycaster.far = 9;
-      let o = raycaster.intersectObjects(made.labelled, true)[0]?.object ?? null; while (o && !o.userData?.label) o = o.parent;
+      let o = raycaster.intersectObjects([...made.labelled, ...(figures?.marks ?? [])], true)[0]?.object ?? null; while (o && !o.userData?.label) o = o.parent;
       const next = o ? { title: o.userData.label, text: o.userData.text } : null;
       if (next?.title !== seen?.title || next?.text !== seen?.text) { seen = next; host.dirty = true; }
       return seen;
@@ -505,8 +510,8 @@ export function createInterior(host) {
       if (turn) { state.heading -= turn * TURN * dt; moved = true; }
       const ahead = (keys.has('forward') ? 1 : 0) - (keys.has('back') ? 1 : 0), aside = (keys.has('right') ? 1 : 0) - (keys.has('left') ? 1 : 0), pace = keys.has('run') ? RUN : WALK;
       let dx = 0, dz = 0;
-      if (ahead || aside) { const s = Math.sin(state.heading), c = Math.cos(state.heading), k = pace * dt / Math.hypot(ahead, aside); dx = (s * ahead - c * aside) * k; dz = (c * ahead + s * aside) * k; state.goal = null; }
-      else if (state.goal) { const [tx, tz] = state.goal, d = Math.hypot(tx - state.x, tz - state.z), step = pace * dt; if (d <= step) { dx = tx - state.x; dz = tz - state.z; state.goal = null; } else { dx = (tx - state.x) / d * step; dz = (tz - state.z) / d * step; } }
+      if (ahead || aside) { const s = Math.sin(state.heading), c = Math.cos(state.heading), k = pace * dt / Math.hypot(ahead, aside); dx = (s * ahead - c * aside) * k; dz = (c * ahead + s * aside) * k; state.goal = null; state.face = null; }
+      else if (state.goal) { const [tx, tz] = state.goal, d = Math.hypot(tx - state.x, tz - state.z), step = pace * dt; if (d <= step) { dx = tx - state.x; dz = tz - state.z; state.goal = null; if (state.face) { state.heading = Math.atan2(state.face[0] - tx, state.face[1] - tz); state.face = null; moved = true; } } else { dx = (tx - state.x) / d * step; dz = (tz - state.z) / d * step; } }
       if (dx || dz) {
         const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / .06)), ax = dx / n, az = dz / n, x0 = state.x, z0 = state.z;
         for (let i = 0; i < n; i++) { if (standable(plan, state.x + ax, state.z + az, areas)) { state.x += ax; state.z += az; } else if (ax && standable(plan, state.x + ax, state.z, areas)) state.x += ax; else if (az && standable(plan, state.x, state.z + az, areas)) state.z += az; else { state.goal = null; break; } }
@@ -524,16 +529,19 @@ export function createInterior(host) {
       if (Number.isFinite(to.heading)) state.heading = to.heading; if (Number.isFinite(to.pitch)) state.pitch = clamp(to.pitch, -1.1, 1.3);
       place(); return api.info();
     },
+    /** Who is in the rooms has changed (the hour has turned, a petition was answered): newcomers appear, the rest walk out. */
+    people(list, wayOut = plan?.wayOut) { if (!active || !figures) return; plan.people = list; figures.set(list, wayOut); host.dirty = true; },
     /** True once the walker has stepped back over the threshold; the renderer then returns to the street. */
     get left() { return state.left; },
     info() {
       const r = plan ? roomAt(plan, state.x, state.z) : null; if (r) state.room = r;
-      return { x: street?.x ?? 0, z: street?.z ?? 0, heading: state.heading + bearing, height: EYE, raised: false, facing: facing(state.heading + bearing), place: state.room ? `In ${state.room.name}` : 'On the threshold', walking: state.moving, indoors: { tile: plan?.tile, type: plan?.type, room: state.room?.id ?? null, latin: state.room?.latin ?? '', x: state.x, z: state.z, heading: state.heading, roofed: state.room ? state.room.roof !== 'open' : true }, seen };
+      return { x: street?.x ?? 0, z: street?.z ?? 0, heading: state.heading + bearing, height: EYE, raised: false, facing: facing(state.heading + bearing), place: state.room ? `In ${state.room.name}` : 'On the threshold', walking: state.moving, indoors: { tile: plan?.tile, type: plan?.type, room: state.room?.id ?? null, latin: state.room?.latin ?? '', x: state.x, z: state.z, heading: state.heading, roofed: state.room ? state.room.roof !== 'open' : true, near: figures?.near(state.x, state.z, 2.1)?.id ?? null, people: figures?.count ?? 0 }, seen };
     },
     draw() {
       const world = host.world; webgl.getDrawingBufferSize(dimensions); const { x: w, y: h } = dimensions, economy = host.budget === 'economy';
       if (!target || target.width !== w || target.height !== h) { target?.dispose(); target = new THREE.WebGLRenderTarget(w, h, { type: webgl.extensions.has('EXT_color_buffer_float') ? THREE.HalfFloatType : THREE.UnsignedByteType, samples: economy ? 0 : Math.min(4, webgl.capabilities.maxSamples), depthBuffer: true }); postUniforms.imageMap.value = target.texture; }
-      const latitude = latitudeOf(world), phase = host.lightPhase() ?? phaseOfHourAngle(latitude, world.day, AFTERNOON), hour = skyAt(latitude, world.day, phase, moonOf(world)), weather = skyOf(world), colours = skyColours(hour, weather), t = host.animationTime;
+      const latitude = latitudeOf(world), phase = host.lightPhase() ?? phaseOfHourAngle(latitude, world.day, AFTERNOON), hour = skyAt(latitude, world.day, phase, moonOf(world)), weather = skyOf(world), colours = skyColours(hour, weather), t = host.reducedMotion ? 0 : performance.now() / 1000;
+      figures?.update(t, lastDraw ? Math.min(.1, Math.max(0, t - lastDraw)) : 0, state); lastDraw = t;
       const s = indoors(hour.sun), up = Math.max(0, s[1]), day = 1 - hour.night, sunlight = colours.sunlight * day * clamp(up * 6, 0, 1), overcast = weather === 'rain' || weather === 'storm';
       // The sun, through whatever is open to it.
       const b = made.bounds, cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2 - 3, len = Math.hypot(s[0], s[1], s[2]) || 1;

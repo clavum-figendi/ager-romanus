@@ -129,3 +129,52 @@ test('the plans stand in every town and survive a year of play', () => {
     }
   }
 });
+
+// ---- 1.67: who is at home -------------------------------------------------------------------------------------
+import {ownHouse,hourNumber} from '../src/interior-plan.js';
+const HOURS = [...Array.from({ length: 12 }, (_, i) => ({ night: false, index: i + 1 })), ...Array.from({ length: 4 }, (_, i) => ({ night: true, index: i + 1 }))];
+
+test('people keep the Roman hour: clients at first light, the loom by day, sleep in the watches', () => {
+  const { world, definitions } = town('colony'), standing = housingStanding(world.map, definitions), stately = [...standing].find(([, s]) => s === 'stately')[0];
+  const at = (id, hour) => interiorPlan(world, definitions, id, { hour }).people.map(p => p.id);
+  assert.deepEqual(HOURS.map(hourNumber), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]); assert.equal(hourNumber(null), 4);
+  assert.ok(at(stately, HOURS[0]).some(id => id.startsWith('cliens')), 'clients greet their patron in the first hour');
+  assert.ok(!at(stately, HOURS[5]).some(id => id.startsWith('cliens')), 'and are gone by midday');
+  assert.ok(at(stately, HOURS[5]).includes('lanifica') && !at(stately, HOURS[0]).includes('lanifica'));
+  assert.ok(at(stately, HOURS[2]).includes('dominus') && at(stately, HOURS[8]).includes('domina'), 'he is at his accounts in the morning and at the forum after it');
+  for (const night of HOURS.slice(12)) { const plan = interiorPlan(world, definitions, stately, { hour: night }); assert.deepEqual(plan.people, []); assert.match(plan.quiet, /asleep/); }
+  const casa = world.map.tiles.find(t => interiorPlan(world, definitions, t.id)?.type === 'casa').id;
+  assert.deepEqual(at(casa, HOURS[5]), ['mater'], 'the men are in the fields'); assert.deepEqual(at(casa, HOURS[11]), ['mater', 'pater']);
+  assert.equal(interiorPlan(world, definitions, casa, { hour: HOURS[0] }).people[0].act, 'stir'); assert.equal(interiorPlan(world, definitions, casa, { hour: HOURS[5] }).people[0].act, 'weave');
+  // At every hour, in every building, the walker has floor to stand on, every room can still be reached past the
+  // people in it, and nobody stands in a wall.
+  for (const t of doors(world, definitions)) for (const hour of HOURS) {
+    const plan = interiorPlan(world, definitions, t.id, { hour }), areas = walkable(plan);
+    assert.ok(standable(plan, plan.start.x, plan.start.z, areas), `${plan.type} at ${hourNumber(hour)}`);
+    for (const p of plan.people) { assert.ok(roomAt(plan, p.x, p.z), `${plan.type}: ${p.id} is in a room`); assert.ok(p.id && p.pose && p.dress && typeof p.label === 'string'); }
+    assert.equal(new Set(plan.people.map(p => p.id)).size, plan.people.length);
+    if (hour.index !== 1 && hour.index !== 6) continue;
+    const seen = new Set(), queue = [[Math.round(plan.start.x * 4), Math.round(plan.start.z * 4)]], rooms = new Set();
+    while (queue.length) { const [i, j] = queue.pop(), key = i + '/' + j; if (seen.has(key)) continue; if (!standable(plan, i / 4, j / 4, areas)) continue; seen.add(key); const r = roomAt(plan, i / 4, j / 4); if (r) rooms.add(r.id); queue.push([i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]); }
+    assert.equal(rooms.size, plan.rooms.length, `${plan.type} at ${hourNumber(hour)}: people do not shut a room off`);
+  }
+});
+
+test('petitions wait as people in the magistrate\'s own atrium, by day, and nowhere else', () => {
+  const { world, definitions } = town('colony'), own = ownHouse(world, definitions), standing = housingStanding(world.map, definitions);
+  assert.equal(standing.get(own), 'family');
+  assert.equal(interiorPlan(world, definitions, own).people.filter(p => p.petition !== undefined).length, 0, 'no petitions, no petitioners');
+  const decisions = [{ id: 'petition-0', kind: 'festival', title: 'A feast for the community', text: '…', choices: [{ id: 'fund' }, { id: 'postpone' }], expires: 120 }, { id: 'petition-1', kind: 'wolves', title: 'Wolves in the folds', text: '…', choices: [{ id: 'a' }, { id: 'b' }], expires: 90 }];
+  const busy = { ...world, decisions }, hash = stateHash(world), plan = interiorPlan(busy, definitions, own, { hour: HOURS[2] }), waiting = plan.people.filter(p => p.petition !== undefined);
+  assert.deepEqual(waiting.map(p => p.petition), ['petition-0', 'petition-1']); assert.deepEqual(waiting.map(p => p.label), decisions.map(d => d.title));
+  assert.equal(waiting[0].dress, 'toga', 'the priests\' man comes in his toga'); assert.equal(waiting[1].dress, 'tunic', 'a shepherd in his tunic');
+  for (const p of waiting) { assert.equal(roomAt(plan, p.x, p.z).id, 'atrium'); assert.ok(standable({ ...plan, people: [] }, p.x, p.z), 'he stands on open floor'); assert.ok(standable(plan, p.x, p.z - 1.1), 'and can be walked up to'); }
+  assert.ok(plan.wayOut.length >= 2 && plan.wayOut.at(-1)[1] < 1, 'the way out ends at the door');
+  for (const q of plan.wayOut) assert.ok(standable({ ...plan, people: [] }, q[0], q[1]), 'the way out is clear of furniture');
+  assert.equal(interiorPlan(busy, definitions, own, { hour: HOURS[13] }).people.length, 0, 'nobody waits through the night');
+  assert.equal(interiorPlan({ ...world, decisions: Array.from({ length: 9 }, (_, i) => ({ ...decisions[0], id: 'p' + i })) }, definitions, own).people.filter(p => p.petition !== undefined).length, 4, 'the atrium holds four at a time');
+  const stately = [...standing].find(([, s]) => s === 'stately')[0];
+  assert.equal(interiorPlan(busy, definitions, stately).people.filter(p => p.petition !== undefined).length, 0, 'they come to the magistrate, not to his neighbour');
+  assert.equal(stateHash(world), hash);
+  assert.equal(ownHouse({ ...world, settlement: { ...world.settlement, realm: null } }, definitions), null);
+});

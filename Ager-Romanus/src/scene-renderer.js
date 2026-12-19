@@ -265,6 +265,8 @@ export class Renderer{
  enterInterior(plan){if(this.destroyed||!this.walk||this.indoor||!plan)return false;const at=this.walker.info();this.interior??=createInterior(this);if(this.unit)this.selectUnit(null);if(!this.interior.enter(plan,at))return false;this.indoor=this.interior;this.walk=this.interior;this.walkSeen=null;this.lastFrame=null;this.dirty=true;return true;}
  /** Back out into the street, facing away from the door that was entered. */
  leaveInterior(){if(!this.indoor)return false;const turned=this.indoor.info().heading;this.indoor.leave();this.indoor=null;this.walk=this.walker;this.walker.pose({heading:turned});this.lastFrame=null;this.dirty=true;return true;}
+ /** Brings the people of the interior being walked up to a new list (interior-plan.js). */
+ interiorPeople(list,wayOut){this.indoor?.people(list,wayOut);}
  /** The interior being walked, or null in the street and on the map. */
  interiorInfo(){return this.indoor?{...this.indoor.info().indoors,plan:this.indoor.plan}:null;}
  /** Photo mode hides selection, hover, placement ghost and the unit ring. */

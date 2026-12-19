@@ -1,10 +1,21 @@
-# Ager Romanus · 1.66.0
+# Ager Romanus · 1.67.0
 
 **Govern a town of the Roman Republic. Feed it, build it, keep your office.**
 
 Ager Romanus is a historical city-builder that runs in a browser. In most campaigns you are one of a town's two elected magistrates. With The civic year enabled, you serve by appointment at Tarraco instead. You commission the public works (streets, wells, granaries, temples, walls) and the households decide the rest for themselves: where to build, what to sow, whom to vote for. Harvests fail, Rome calls for soldiers and grain, rivals court the voters, and your term comes up for review.
 
-### New in 1.66 · Within doors
+### New in 1.67 · The morning audience
+
+* **People live in the houses.** Every interior now has its household at work: a woman at the loom, a slave tending the atrium fire, the doorkeeper by the entrance, the head of the house at his accounts, a potter or a smith at his bench, the granary keeper at his tally, the temple keeper and a woman at prayer, the innkeeper and men at dice. They breathe, shift their weight, work with their hands and turn their heads to you when you come in.
+* **They keep the Roman hour.** In the first hour clients in their togas sit on the bench of a great house to greet their patron. Through the day the loom is worked and the men are in the fields; at the eleventh hour they are home and the pot is on. After the seventh hour the tavern fills. In the watches of the night the houses are asleep and the rooms are empty.
+* **Hear petitions face to face.** A petition that waits for your answer now waits as a person in your own atrium. Walk up to him and he states his case, with the same answers the council offers. Give one and he goes out by the door. Your answer there is your answer in council: it is the same act, by another way.
+* **Called to your house.** When someone is waiting, the Council panel offers **Receive them in your atrium**, and on foot the street tells you how many wait at your house. Either takes you there.
+* **Hear the householder.** In other houses, walk up to whoever speaks for the family and they tell you what weighs on them.
+* **Dress.** Citizens on business wear the toga over the left shoulder; men at work a belted tunic; women a long tunic and a mantle, drawn over the head for prayer; slaves and the poor darker, shorter cloth. No one is bearded: Roman men of these generations shaved.
+
+The figures are plain by design, like clay figurines. The morning greeting of clients is best known from Cicero's time; the tie of patron and client it served is far older, and the game uses it from the start.
+
+### 1.66 · Within doors
 
 * **Go in.** On foot, stand before a house, the granary, the sanctuary or a tavern and press **Enter** (or the red button that appears). You step over the threshold into the building itself, in true scale, and walk it with the same keys. **Enter** or **Esc** takes you out again, and so does walking back through the door.
 * **Five kinds of home.** Your own house and the leading families' are atrium houses: the entrance passage, the atrium with its roof opening over the rain basin, the wings, the tablinum with the house's records, and the kitchen garden behind. Farmers have a room and a yard, artisans a shop with a sleeping loft, the poorest a hut of wattle and thatch.

@@ -37,7 +37,9 @@ The sky is astronomy, the look is not. `moon.js` gives the phase for the season 
 
 Wall and floor textures are painted on canvases at entry, from a seed taken from the parcel, and released on leaving. Plaster follows the year (`eraOf`): limewash, First Style, Second Style. The plans are types drawn from Vitruvius 6.3 and from Republican houses at Fregellae, Cosa and Pompeii; none is a survey of a particular building. The furniture's forms are simplified, and the household behind each door is assigned, not simulated.
 
-[The atrium of the player's house](previews/interior-atrium.jpg) · [A hut by firelight](previews/interior-hut.jpg) · [The atrium at the third watch](previews/interior-night.jpg)
+The people of a room (`interior-figures.js`) are built the same way as its furniture, from turned profiles and cylinders, one small group per person with joints at the shoulders, elbows, hips and neck. They are posed every frame from a table of resting positions per activity plus a few sine terms, and the head eases towards the walker when he is near and in front. A person who is no longer in the plan's list walks the plan's way out and is removed at the door. Indoors runs on its own clock, so this goes on while the calendar is paused.
+
+[A petitioner in the atrium](previews/interior-audience.jpg) · [A townsman's house at the first hour](previews/interior-first-hour.jpg) · [The atrium of the player's house](previews/interior-atrium.jpg) · [A hut by firelight](previews/interior-hut.jpg) · [The atrium at the third watch](previews/interior-night.jpg)
 
 ## Streets and walls
 

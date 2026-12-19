@@ -17,6 +17,12 @@
 //    turning hand-mill replaces the saddle quern and the mortar about 200 BCE.
 //  - Which household lives behind which door is not in the simulation, which counts people by group. A parcel is
 //    given a group in proportion to the groups' numbers, and keeps it while the groups last.
+//  - Who is at home follows the Roman hour: clients on the bench at first light, the loom worked through the day,
+//    the men in the fields, the tavern full after the seventh hour, everyone asleep in the watches of the night.
+//    The petitions that wait for the magistrate's answer (world.decisions) wait as people in his own atrium, as
+//    those with business did at a great man's morning greeting. That greeting (the salutatio) is best known from
+//    Cicero's time; the tie of patron and client it served is far older. Answering one there is the same command
+//    as answering it at the council (main.js), so this module still changes nothing itself.
 import { keyedRandom, clamp } from './kernel.js';
 import { housingStanding } from './scene-model.js';
 import { localCulture } from './place-look.js';
@@ -332,6 +338,59 @@ function cauponaPlan(world, era) {
   };
 }
 
+// ---- who is at home ---------------------------------------------------------------------------------------------
+
+/** The hour as one number: 1 to 12 by day, 13 to 16 for the four watches of the night. With no hour given, mid-morning. */
+export const hourNumber = hour => !hour ? 4 : hour.night ? 12 + (hour.index ?? 1) : hour.index ?? 4;
+const person = (id, role, x, z, turn, label, text, more = {}) => ({ id, role, x, z, turn, label, text, pose: 'stand', act: 'wait', dress: 'tunic', ...more });
+// Petitions that come from Rome, the council or the priests are brought by men in the toga; the rest by townsmen in tunics.
+const TOGATE = new Set(['festival', 'prodigy', 'omen', 'tributum', 'requisition', 'levy', 'contingent', 'colonists', 'benefaction', 'games-abroad', 'marriage', 'players', 'debt']);
+/** Where petitioners stand in the atrium, between the stone table and the tablinum. */
+const AUDIENCE = [[.3, 13.2], [1.5, 13.2], [-.9, 13.2], [2.7, 13.2]];
+
+/** The people in a building at an hour (see the head of this file). Each stands or sits at a point of the plan. */
+function peopleOf(world, era, type, household, body, hour) {
+  const h = hourNumber(hour), day = h <= 12, out = [], has = t => body.props.some(p => p.type === t);
+  if (type === 'domus') {
+    if (!day) return out;
+    out.push(person('ianitor', 'slave', 1.7, 4.5, Math.PI * .86, 'Ianitor', 'The doorkeeper, one of the household’s slaves. He knows every client by name, and who is to be let in.', { dress: 'work' }));
+    if (h >= 2 && h <= 11) out.push(person('lanifica', 'woman', 3.12, 6.4, Math.PI / 2, 'Lanifica', 'A woman of the house at the loom. “She kept the house; she worked wool” is the praise cut on a Roman wife’s tomb (the epitaph of Claudia, CIL I² 1211).', { dress: 'palla', act: 'weave' }));
+    if (has('hearth') && (h <= 2 || h >= 9)) out.push(person('ancilla', 'slave', -2.85, 11.2, -Math.PI / 2, 'Ancilla', 'A slave woman of the house tends the fire. Households did not yet keep a cook: for a feast one was hired in the market (Pliny, Natural History 18.108).', { dress: 'workwoman', act: 'stir' }));
+    if (h <= 2) {
+      const n = clamp(Math.round((household.record?.clients ?? 12) / 10), 1, 3), seats = [[-3.1, 4.0, 0, 'sit'], [-2.3, 4.0, 0, 'sit'], [-1.2, 5.1, .5, 'stand']];
+      for (let i = 0; i < n; i++) out.push(person('cliens-' + i, 'client', seats[i][0], seats[i][1], seats[i][2], 'Cliens', 'A client, come in his toga to greet his patron at first light. If he is asked he will walk down to the forum at his side.', { dress: 'toga', pose: seats[i][3] }));
+    }
+    if (household.own) (world.decisions ?? []).slice(0, AUDIENCE.length).forEach((d, i) => out.push(person('petition/' + d.id, 'petitioner', AUDIENCE[i][0], AUDIENCE[i][1], Math.PI, d.title, 'Waits for your answer. Walk up to him to hear it.', { dress: TOGATE.has(d.kind) ? 'toga' : 'tunic', petition: d.id })));
+    else if (h <= 6) out.push(person('dominus', 'householder', 0, 17.7, Math.PI, 'Paterfamilias', 'The head of the house at his accounts.', { dress: 'toga', pose: 'sit', act: 'write', speaks: true }));
+    else out.push(person('domina', 'woman', -1.3, 15.6, Math.PI * .9, 'Materfamilias', 'The mistress of the house. Her husband is at the forum.', { dress: 'palla', speaks: true }));
+  } else if (type === 'casa') {
+    if (!day) return out;
+    const cooking = h <= 2 || h >= 10;
+    out.push(cooking ? person('mater', 'woman', .82, 2.6, Math.PI / 2, 'Materfamilias', 'The woman of the house at the pot.', { dress: 'palla', act: 'stir', speaks: true }) : person('mater', 'woman', 2.2, .95, Math.PI / 2, 'Materfamilias', 'The woman of the house at her loom.', { dress: 'palla', act: 'weave', speaks: true }));
+    if (h <= 1 || h >= 11) out.push(person('pater', 'man', -.8, 3.4, -Math.PI / 2, 'Paterfamilias', 'The man of the house, in from the fields.', { pose: 'sit' }));
+  } else if (type === 'hut') {
+    if (day) out.push(person('pater', 'man', -.9, 2.4, .98, 'Paterfamilias', 'He hires out his arms at harvest and vintage and keeps a few rows of beans.', { pose: 'sit', dress: 'work', speaks: true }));
+  } else if (type === 'taberna') {
+    if (day && h <= 11) out.push(person('faber', 'man', -.92, 2.3, -Math.PI / 2, body.trade[1][0].toUpperCase() + body.trade[1].slice(1), `${body.trade[0][0].toUpperCase()}${body.trade[0].slice(1)} at his bench.`, { act: 'work', dress: 'work', speaks: true }));
+  } else if (type === 'horreum') {
+    if (day && h <= 11) out.push(person('horrearius', 'man', -1.5, 1.4, -Math.PI / 2, 'Horrearius', 'The keeper of the granary, a public slave, at his tally.', { act: 'write', dress: 'work' }));
+  } else if (type === 'templum') {
+    if (day) out.push(person('aedituus', 'man', 2.1, 3.6, -2.3, 'Aedituus', 'The keeper of the temple. He opens the doors at dawn, trims the lamps and looks after what has been given to the god.'));
+    if (h >= 2 && h <= 5) out.push(person('supplex', 'woman', 0, 4.7, 0, 'Supplex', 'She prays standing, her hands raised with the palms turned up to the god.', { dress: 'palla', act: 'pray' }));
+  } else if (type === 'caupona') {
+    if (h <= 13) out.push(person('caupo', 'man', -2.78, 1.3, Math.PI / 2, 'Caupo', 'The innkeeper.', { dress: 'work' }));
+    if (h >= 6 && h <= 13) out.push(person('aleator-0', 'man', -2.1, 4.5, Math.PI / 2, 'Aleator', 'A man at dice.', { pose: 'sit', act: 'dice' }), person('aleator-1', 'man', -.5, 4.5, -Math.PI / 2, '', '', { pose: 'sit', act: 'dice', dress: 'work' }));
+  }
+  return out;
+}
+
+/** The parcel of the player's own house, or null where the town has none standing. */
+export function ownHouse(world, definitions) {
+  if (!world?.settlement?.realm?.house) return null;
+  for (const [id, s] of housingStanding(world.map, definitions)) if (s === 'family' && interiorKind(world, definitions, id) === 'house') return id;
+  return null;
+}
+
 const TITLES = {
   domus: ['Domus', 'an atrium house'], casa: ['Casa', 'a townsman’s house'], hut: ['Casa', 'a hut of wattle and thatch'], taberna: ['Taberna', 'a shop with a loft'],
   horreum: ['Horreum', 'the public granary'], templum: ['Cella', 'the room of the god'], caupona: ['Caupona', 'a tavern']
@@ -351,7 +410,7 @@ const SOURCES = {
  * `voice` is what the householder says, `rooms`/`openings`/`props` are the plan in metres with the street door at
  * the origin and the house running towards +z.
  */
-export function interiorPlan(world, definitions, tileId) {
+export function interiorPlan(world, definitions, tileId, at = {}) {
   const kind = interiorKind(world, definitions, tileId); if (!kind) return null;
   const era = eraOf(world), household = kind === 'house' ? householdOf(world, definitions, tileId) : null;
   const type = kind === 'house' ? household.tier : kind;
@@ -380,7 +439,9 @@ export function interiorPlan(world, definitions, tileId) {
     facts.push(['Grain in store', `${Math.round(world.grain ?? 0).toLocaleString('en-US')} measures`], ['The bins stand', body.fill >= .95 ? 'full' : body.fill >= .6 ? 'well filled' : body.fill >= .3 ? 'half empty' : body.fill > .05 ? 'low' : 'empty']);
   } else if (type === 'templum') lead = 'A single room behind the porch, lit from the door, with the god’s image at the back.';
   else lead = 'Wine, hot food and dice.';
-  return { kind, type, tile: tileId, latin, title, lead, era, household, facts, voice, source: SOURCES[type], rooms: body.rooms, openings: body.openings, props: body.props, start: body.start };
+  const people = peopleOf(world, era, type, household ?? {}, body, at.hour), h = hourNumber(at.hour);
+  const quiet = people.length ? '' : h > 12 ? (kind === 'house' ? 'The household is asleep.' : 'No one is here at this hour of the night.') : type === 'taberna' ? 'The shop is shut for the day.' : '';
+  return { kind, type, tile: tileId, latin, title, lead, era, household, facts, voice, quiet, source: SOURCES[type], rooms: body.rooms, openings: body.openings, props: body.props, people, wayOut: type === 'domus' ? [[2.6, 12.3], [2.6, 5.2], [0, 4.2], [0, .2]] : [[body.start.x, body.start.z + .6], [body.start.x, .2]], start: body.start };
 }
 
 /** The rectangles a body can stand in, shrunk from the walls: rooms, and the thresholds between them. */
@@ -405,5 +466,7 @@ export function standable(plan, x, z, areas = walkable(plan)) {
     const r = p.small ? (BULK[p.type] ?? 0) * .75 : BULK[p.type] ?? 0; if (!r) { if (p.type === 'impluvium' && Math.abs(x - p.x) < p.w / 2 + .12 && Math.abs(z - p.z) < p.d / 2 + .12) return false; continue; }
     if ((x - p.x) ** 2 + (z - p.z) ** 2 < r * r) return false;
   }
+  // People are walked round, not through.
+  for (const p of plan.people ?? []) if ((x - p.x) ** 2 + (z - p.z) ** 2 < .34 * .34) return false;
   return true;
 }
