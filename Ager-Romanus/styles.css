@@ -2311,3 +2311,21 @@ body.photo #grain-trail,body:not(.indoors) #grain-trail,#grain-trail[hidden]{dis
 .nw-map .fo-layers [data-zoom] {flex:0 0 34px;font-size:18px;padding:3px}
 .nw-map .fo-layers [data-wide] {flex:1.28}
 .nw-map .fo-layers {gap:4px}
+
+.fair header {min-height:clamp(128px,20vh,218px);color:#fff3d4;text-shadow:0 2px 4px #251208}
+.fair header b {color:#ffe4a8}
+.fair .fo-layers {margin:12px 0;display:grid;grid-template-columns:repeat(4,1fr)}
+.fair .fo-layers button {display:flex;align-items:center;text-align:left;gap:6px;font: bold 16px Georgia,serif}
+.fair .fo-layers small {display:block;font:13px/1.6 system-ui}
+.fair .fo-detail h3 {font:bold 26px Georgia,serif;color:#793a20;margin:6px 0}
+.fair .fo-desk p {font:italic 16px/1.35 Georgia,serif;margin:6px 0}
+.fair .fo-orders button:last-child {margin-left:auto}
+.fair summary {cursor:pointer;font-weight:bold}
+.fair .fo-job {font-size:15px}
+@media(max-width:780px){
+ .fair .fo-layers {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .fair .fo-layers button {font-size:14px;gap:3px}
+ .fair .fo-layers small {font-size:11px}
+ .fair .fo-layers svg {max-width:28px}
+ .fair .fo-orders button:last-child {margin:0}
+}

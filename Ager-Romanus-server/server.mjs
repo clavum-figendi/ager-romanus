@@ -9620,11 +9620,11 @@ var IMPORTS = Object.freeze(["wine", "oil", "salt", "cloth", "copper", "tin", "d
 var HIRED_HOLD = Object.freeze({ road: 120, river: 150, sea: 150 });
 var MAX_VOYAGES = 6;
 var OSTIA3 = Object.freeze({ at: [12.29, 41.75], via: ["tyrrhenian"] });
-var emporium = (name, at3, via, offers, seeks, closed, note) => ({
+var emporium = (name, at3, via, offers2, seeks, closed, note) => ({
   name,
   at: at3,
   via,
-  offers,
+  offers: offers2,
   seeks,
   closed,
   note,
@@ -11654,14 +11654,109 @@ function charterPlan(w, id2, quantity) {
 // src/network.js
 import { randomBytes, createHash, timingSafeEqual } from "node:crypto";
 
+// src/market-day.js
+var districts = {
+  ostia: ["salt", "Tiber mouth", "Shallow pans behind the Tyrrhenian shore catch brine. A short journey inland brings salt to the river crossing."],
+  agyrium: ["cloth", "Sicilian uplands", "Flocks graze the ridges above the Chrysas valley. Wool travels down from the hills to household looms."],
+  cosa: ["fish", "Lagoon shore", "The promontory looks over the lagoons of Orbetello. Fish baskets must climb from the shore to the hilltop town."],
+  fregellae: ["tiles", "Liris crossing", "At the crossing of the Via Latina, river clay and a supply of firewood make heavy kiln loads practical."],
+  "alba-fucens": ["cloth", "Fucine basin", "Sheep move between the high Apennine pastures and lower winter grazing. Fleeces can travel farther than fresh milk."],
+  paestum: ["oil", "Sele plain", "Behind the temples and coastal plain, the better drained foothills give olive trees a foothold above the wet ground."],
+  placentia: ["tools", "Po terraces", "At the edge of the Trebbia fan, clearing and ditching the Po lowlands wears down iron edges."],
+  brundisium: ["amphorae", "Adriatic inlets", "Two sheltered arms of the inner harbour offer crews bound across the Adriatic a place to load wine and oil jars."],
+  aquileia: ["tools", "Head of the Adriatic", "River landings link lagoon traffic to tracks towards the Alpine passes. Smiths can serve both boatmen and carters."],
+  tarraco: ["tiles", "Lower Tulcis", "The terraces above the Francol\xED rise from the shore. Moving heavy tiles up to the heights rewards a good road."],
+  puteoli: ["amphorae", "Phlegraean coast", "On the sheltered side of the Bay of Naples, crews break up cargoes for the smaller craft that ply the coast."],
+  carteia: ["fish", "Bay of Algeciras", "Close to the Strait, seasonal runs of tuna feed a long tradition of salting fish along the southern Iberian coast."],
+  narbo: ["wine", "Aude lowlands", "Italian wine travels through the lagoon ports into the Aude corridor. Traders can follow the valley west towards Tolosa."],
+  corinth: ["amphorae", "The Isthmus", "Lechaion opens to the west and Kenchreai to the east. A sound jar matters when cargo changes hands between the two gulfs."],
+  carthage: ["oil", "Gulf of Tunis", "Behind the peninsula, farms in the North African hinterland supply the coast. Oil jars fit easily into a mixed cargo."],
+  palma: ["cloth", "Bay of Palma", "Beyond the broad bay, flocks graze the dry lowlands of Mallorca. Wool can be worked close to home."],
+  sinope: ["fish", "Pontic headland", "The projecting headland shelters anchorages on the Black Sea. Crews follow shoals along the Pontic coast."],
+  lugdunum: ["wine", "Two rivers", "Merchants bring Mediterranean wine north up the Rh\xF4ne. Near the Sa\xF4ne, loads change boats for the journey inland."]
+};
+var district = (w) => districts[w.geography?.placeId] ?? ["tiles", "Local exchange", "Bulky roofing tiles are costly to haul. Look for a short road between kiln and market."];
+var lots = {
+  tiles: ["pottery", 16, "timber", 4, "Roof tiles"],
+  amphorae: ["pottery", 14, "clay", 14, "Transport jars"],
+  oil: ["oilpress", 8, "olives", 10, "Olive oil"],
+  wine: ["winepress", 10, "grapes", 12, "Wine"],
+  cloth: ["weaver", 8, "wool", 12, "Woven cloth"],
+  tools: ["smithy", 6, "iron", 4, "Iron tools"],
+  salt: ["saltworks", 18, "timber", 4, "Salt"],
+  fish: ["fishery", 20, "salt", 4, "Fish"]
+};
+var canFair = (w) => !!w?.logistics && newContracts(w) && w.options.settlementRevision === "settlement-v6";
+var nextFair = (w) => w.day + NUNDINAE - w.day % NUNDINAE;
+var commission = (w) => w.queue.find((e) => e.type === "fair");
+function offers(w, day = nextFair(w)) {
+  const first = district(w)[0], pool = Object.keys(lots).filter((k) => k !== first);
+  const start = (day / NUNDINAE * 3 + w.seed % 7) % 7;
+  return [first, ...[0, 1, 2].map((i) => pool[(start + i) % pool.length])];
+}
+function haul(w, work4) {
+  const sites = builtTiles(w).filter(functioning), markets2 = sites.filter((t) => t.building.type === "market");
+  const queue = [...markets2], prev = new Map(markets2.map((t) => [t, null]));
+  const origins = sites.filter((t) => t.building.type === work4);
+  const sources2 = origins.length ? origins : sites.filter((t) => ["landing", "emporium", "granary"].includes(t.building.type));
+  const targets = new Set(sources2);
+  for (let i = 0; i < queue.length; i++) {
+    const t = queue[i];
+    for (const n of neighbours(w.map, t)) {
+      if (prev.has(n)) continue;
+      if (targets.has(n)) {
+        const path = [n];
+        for (let p = t; p; p = prev.get(p)) path.push(p);
+        return { path, from: n, to: path.at(-1), local: !!origins.length };
+      }
+      if (n.road) {
+        prev.set(n, t);
+        queue.push(n);
+      }
+    }
+  }
+  return { path: [], from: sources2[0], to: markets2[0], local: !!origins.length };
+}
+function quote(w, slot, supply) {
+  const good = offers(w)[slot], [work4, qty, input, units, name] = lots[good], route2 = haul(w, work4);
+  const prices = w.logistics.market.prices;
+  const freight = route2.path.length ? Math.min(14, Math.ceil((route2.path.length - 1) / 4)) : 15;
+  const base2 = Math.ceil(qty * prices[good] * (route2.local ? 0.85 : 1.1));
+  const credit = Math.min(Math.floor(base2 / 2), units * prices[input]);
+  const fee = base2 + freight - (supply ? credit : 0);
+  const issue = commission(w) ? "An order is already sealed." : !route2.to ? "Open a market first." : supply && publicStock(w, input) < units ? "Insufficient " + input + " in public stores." : w.treasury < fee ? "Insufficient treasury funds." : null;
+  return { good, qty, input, units, name, route: route2, fee, freight, credit, issue };
+}
+function seal(w, c3, schedule2, report3) {
+  const q = quote(w, c3.slot, c3.supply);
+  reconcileSociety(w);
+  const g = w.society.groups.find((g2) => g2.cohort === 2);
+  w.treasury -= q.fee;
+  changeGroupWealth(w, g.id, q.fee);
+  if (c3.supply) {
+    changePublic(w, q.input, -q.units);
+    consumeCommodity(w, q.input, q.units);
+  }
+  schedule2(w, nextFair(w), 2, "fair", { slot: c3.slot });
+  report3(w, "economy", "Market order sealed", q.name + " \xB7 " + q.fee + " paid" + (c3.supply ? " with " + q.units + " " + q.input : "") + ".");
+}
+function deliver(w, event, report3) {
+  const good = offers(w, event.day)[event.data.slot], [, qty, , , name] = lots[good];
+  changePublic(w, good, qty);
+  produceCommodity(w, good, qty);
+  if (good === "tools") w.stats.resourceProduced.tools += qty;
+  else w.stats.commodityProduced[good] = (w.stats.commodityProduced[good] ?? 0) + qty;
+  report3(w, "economy", "Market day \xB7 " + name, qty + " " + good + " delivered to public stores.", "significant");
+}
+
 // src/field-work.js
 var tasks = { manure: "Cart manure", hands: "Hire four hands", seed: "Supply seed" };
 var fieldJobs = (w) => w.queue.filter((e) => e.type === "field");
 function fieldQuote(w, id2, task) {
   const estate = w.estates[id2], work4 = w.logistics.crops.find((a) => a.estate === id2)?.work;
   const seed = task === "seed" && work4 ? Math.max(0, estate.seed - work4.seedSpent - estate.grain) : 0;
-  const haul = task === "manure" ? logisticsGraph(w).edges.find((a) => a.id === "estate" + id2 + ":haul") : null;
-  const days = task === "manure" ? 15 + (haul?.open ? Math.min(9, haul.days) : 10) : task === "hands" ? 15 : 0;
+  const haul2 = task === "manure" ? logisticsGraph(w).edges.find((a) => a.id === "estate" + id2 + ":haul") : null;
+  const days = task === "manure" ? 15 + (haul2?.open ? Math.min(9, haul2.days) : 10) : task === "hands" ? 15 : 0;
   const coins = task === "manure" ? estate.area * 3 + days : task === "hands" ? 60 : 0;
   const jobs = fieldJobs(w);
   let reason = "";
@@ -11674,7 +11769,7 @@ function fieldQuote(w, id2, task) {
   else if (days && jobs.some((j) => j.data.estate === id2)) reason = "Already under contract.";
   else if (days && jobs.length >= 3) reason = "All three contractors are at work.";
   else if (w.treasury < coins || w.grain < seed) reason = "Insufficient public reserves.";
-  return { days, coins, seed, reason, connected: !!haul?.open };
+  return { days, coins, seed, reason, connected: !!haul2?.open };
 }
 function startFieldWork(w, c3, schedule2, report3) {
   const { estate, task } = c3, { days, coins, seed } = fieldQuote(w, estate, task), farm = w.estates[estate];
@@ -12625,6 +12720,7 @@ function safeCommandType(c3) {
 function syntax(c3, w) {
   const type = safeCommandType(c3);
   if (type === null) return false;
+  if (type === "fair") return canFair(w) && Object.keys(c3).length === 3 && Object.hasOwn(c3, "slot") && Object.hasOwn(c3, "supply") && int5(c3.slot, 0, 3) && typeof c3.supply === "boolean";
   if (type === "quarter") return Object.keys(c3).length === 3 && Object.hasOwn(c3, "tile") && Object.hasOwn(c3, "duty") && typeof c3.duty === "string" && int5(c3.tile, 0, w.map.tiles.length - 1) && canPost(w, c3.duty);
   if (type === "retainer") return newContracts(w) && Object.keys(c3).length === 2 && Object.hasOwn(c3, "route") && int5(c3.route, 0, w.routes.length - 1);
   if (type === "field") return newContracts(w) && Object.keys(c3).length === 3 && int5(c3.estate, 0, 19) && ["hands", "manure", "seed"].includes(c3.task);
@@ -12746,6 +12842,10 @@ function validate(w, c3) {
     return validate(w, c3.command);
   }
   if (!syntax(c3, w)) return fail9("MALFORMED", "The command contains an invalid value, is incomplete, or has unexpected fields.");
+  if (type === "fair") {
+    const reason = quote(w, c3.slot, c3.supply).issue;
+    return reason ? fail9("FAIR", reason) : null;
+  }
   if (type === "quarter") {
     const reason = postIssue(w, c3.tile, c3.duty);
     return reason ? fail9("QUARTER", reason) : null;
@@ -12846,6 +12946,10 @@ function command(w, c3) {
   return r;
 }
 function apply2(w, c3) {
+  if (c3.type === "fair") {
+    seal(w, c3, schedule, report2);
+    return { ok: true };
+  }
   if (c3.type === "quarter") {
     postCrew(w, c3, schedule, report2);
     return { ok: true };
@@ -13532,6 +13636,7 @@ function inspectionPending(w) {
 }
 function dispatchEvent(w, e, allocation, options) {
   if (e.type === "construction") construction(w, e, allocation);
+  else if (e.type === "fair") deliver(w, e, report2);
   else if (e.type === "quarter") report2(w, "environment", duties[e.data.duty].name + " ends", "The crew at parcel " + (e.data.tile + 1) + " is free for another assignment.");
   else if (e.type === "retainer") report2(w, "region", "Carrier released", w.neighbors[w.routes[e.data.route].from].name + " \xB7 standard freight rates resume.");
   else if (e.type === "field") finishFieldWork(w, e.data, report2);
@@ -13787,11 +13892,13 @@ function validateSchema(w) {
   }
   for (const e of w.queue) {
     record4(e, "day phase priority seq type data");
-    record4(e.data, e.type === "quarter" ? "tile duty" : e.type === "retainer" ? "route" : e.type === "field" ? "estate task" : ["construction"].includes(e.type) ? "tile" : ["arrival", "decisionExpire"].includes(e.type) ? "id" : e.type === "errand" ? "command sent" : "");
+    record4(e.data, e.type === "fair" ? "slot" : e.type === "quarter" ? "tile duty" : e.type === "retainer" ? "route" : e.type === "field" ? "estate task" : ["construction"].includes(e.type) ? "tile" : ["arrival", "decisionExpire"].includes(e.type) ? "id" : e.type === "errand" ? "command sent" : "");
     if (e.type === "errand") requireState2(syntax({ type: "errand", command: e.data.command }, w) && int5(e.data.sent, 0, w.day) && e.day > w.day && e.day === e.data.sent + errandDays(w, e.data.command), "errand on the road");
     if (e.type === "construction") requireState2(e.day === w.day + 1, "construction schedule");
     if (e.type === "decisionExpire") requireState2(typeof e.data.id === "string" && /^petition-\d+$/.test(e.data.id) && int5(Number(e.data.id.slice(9)), 0, w.nextDecision - 1) && e.day <= w.day + 90, "expiration identity");
   }
+  const orders = w.queue.filter((e) => e.type === "fair");
+  requireState2(orders.length <= 1 && orders.every((e) => canFair(w) && int5(e.data.slot, 0, 3) && e.day === nextFair(w)), "market order");
   const posts = w.queue.filter((e) => e.type === "quarter");
   requireState2(posts.length <= 2 && new Set(posts.map((e) => e.data.tile + "/" + e.data.duty)).size === posts.length, "duplicate quarter crews");
   for (const e of posts) requireState2(typeof e.data.duty === "string" && canPost(w, e.data.duty) && int5(e.data.tile, 0, w.map.tiles.length - 1) && e.day <= w.day + watchDays + 1, "quarter duty");
@@ -13808,7 +13915,7 @@ function validateSchema(w) {
   requireState2(w.queue.filter((e) => e.type === "festivalEnd").length === (w.festivalUntil > w.day ? 1 : 0) && w.queue.every((e) => e.type !== "festivalEnd" || e.day === w.festivalUntil), "festival end");
   for (const s of w.shipments) requireState2(w.queue.filter((e) => e.type === "arrival" && e.data.id === s.id).length === (s.status === "transit" ? 1 : 0), "shipment event cardinality");
 }
-var EVENT_PHASES = { quarter: 0, retainer: 1, field: 1, weather: 1, month: 4, harvest: 2, boundary: 0, hazard: 5, construction: 2, arrival: 3, festivalEnd: 7, returnLevy: 0, decisionExpire: 6, errand: 2 };
+var EVENT_PHASES = { fair: 2, quarter: 0, retainer: 1, field: 1, weather: 1, month: 4, harvest: 2, boundary: 0, hazard: 5, construction: 2, arrival: 3, festivalEnd: 7, returnLevy: 0, decisionExpire: 6, errand: 2 };
 function validateWorld(w) {
   return validateSnapshot(w, false);
 }

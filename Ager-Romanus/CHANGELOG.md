@@ -1,5 +1,13 @@
 # Ager Romanus · Changelog
 
+## 1.73.0 · Market day
+
+Open **Trade & neighbours → Market day** in a current Towns & trades campaign. Commission one lot for the next market. A regional speciality stays on offer while three visiting stalls rotate. Pay the artisans in full or contribute materials from public stores for a discount.
+
+* Follow the cart road from the workshop or receiving depot to market. Switch to the whole town or jump to either endpoint. A functioning local workshop lowers the price. Disconnected sites require porters.
+* Payment is immediate. The next eight-day boundary delivers goods even if the street network changes. Contractors supply the remaining materials. Deliveries and public inputs enter the commodity ledgers.
+* All 18 named towns have a regional trade and landscape note. The Roman eight-day cycle is attested in the lettered days of the Fasti Antiates Maiores. Applying it throughout the Mediterranean, the regional assortments, artisan commissions and rates are gameplay reconstructions.
+
 ## 1.72.0 · The night watch
 
 Open **Overview → At a glance → Night watch**, or select a street or building and choose **Night watch**. The torchlit plan shows the parcels of your own town. Choose **Whole town** to see the waterways, or **＋** for a street inspection.

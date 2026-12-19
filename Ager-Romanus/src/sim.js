@@ -1,3 +1,4 @@
+import {canFair,quote,seal,deliver,nextFair} from './market-day.js';
 import {duties,watchDays,postCrew,postIssue,canPost} from './quarter.js';
 import {retainerIssue,hireCarrier,term as carrierTerm} from './retainer.js';
 import {fieldQuote,fieldJobs,startFieldWork,finishFieldWork} from './field-work.js';
@@ -207,6 +208,7 @@ function safeCommandType(c){
 }
 function syntax(c,w) {
  const type=safeCommandType(c);if(type===null)return false;
+ if(type==='fair')return canFair(w)&&Object.keys(c).length===3&&Object.hasOwn(c,'slot')&&Object.hasOwn(c,'supply')&&int(c.slot,0,3)&&typeof c.supply==='boolean';
  if(type==='quarter')return Object.keys(c).length===3&&Object.hasOwn(c,'tile')&&Object.hasOwn(c,'duty')&&typeof c.duty==='string'&&int(c.tile,0,w.map.tiles.length-1)&&canPost(w,c.duty);
  if(type==='retainer')return newContracts(w)&&Object.keys(c).length===2&&Object.hasOwn(c,'route')&&int(c.route,0,w.routes.length-1);
  if(type==='field')return newContracts(w)&&Object.keys(c).length===3&&int(c.estate,0,19)&&['hands','manure','seed'].includes(c.task);
@@ -289,6 +291,7 @@ function validate(w,c) {
   return validate(w,c.command);
  }
  if(!syntax(c,w)) return fail('MALFORMED','The command contains an invalid value, is incomplete, or has unexpected fields.');
+ if(type==='fair'){const reason=quote(w,c.slot,c.supply).issue;return reason?fail('FAIR',reason):null;}
  if(type==='quarter'){
   const reason=postIssue(w,c.tile,c.duty);
   return reason?fail('QUARTER',reason):null;
@@ -370,6 +373,7 @@ export function command(w,c) {
 }
 /** Carries out a validated command. The journal is the caller's business: an errand is journalled when sent, not when it lands. */
 function apply(w,c) {
+ if(c.type==='fair'){seal(w,c,schedule,report);return {ok:true};}
  if(c.type==='quarter'){postCrew(w,c,schedule,report);return {ok:true};}
  if(c.type==='retainer'){hireCarrier(w,c.route,schedule,report);return {ok:true};}
  if(c.type==='field'){startFieldWork(w,c,schedule,report);return {ok:true};}
@@ -785,6 +789,7 @@ export function inspectionPending(w){return inspectionDays.has(w);}
 export function inspectQueue(w){return structuredClone(w.queue).sort(compareEvents);}
 function dispatchEvent(w,e,allocation,options){
   if(e.type==='construction') construction(w,e,allocation);
+  else if(e.type==='fair')deliver(w,e,report);
   else if(e.type==='quarter') report(w,'environment',duties[e.data.duty].name+' ends','The crew at parcel '+(e.data.tile+1)+' is free for another assignment.');
   else if(e.type==='retainer') report(w,'region','Carrier released',w.neighbors[w.routes[e.data.route].from].name+' · standard freight rates resume.');
   else if(e.type==='field') finishFieldWork(w,e.data,report);
@@ -947,11 +952,13 @@ function validateSchema(w) {
  }
  for(const e of w.queue) {
   record(e,'day phase priority seq type data');
-  record(e.data,e.type==='quarter'?'tile duty':e.type==='retainer'?'route':e.type==='field'?'estate task':['construction'].includes(e.type)?'tile':['arrival','decisionExpire'].includes(e.type)?'id':e.type==='errand'?'command sent':'');
+  record(e.data,e.type==='fair'?'slot':e.type==='quarter'?'tile duty':e.type==='retainer'?'route':e.type==='field'?'estate task':['construction'].includes(e.type)?'tile':['arrival','decisionExpire'].includes(e.type)?'id':e.type==='errand'?'command sent':'');
   if(e.type==='errand') requireState(syntax({type:'errand',command:e.data.command},w)&&int(e.data.sent,0,w.day)&&e.day>w.day&&e.day===e.data.sent+errandDays(w,e.data.command),'errand on the road');
   if(e.type==='construction') requireState(e.day===w.day+1,'construction schedule');
   if(e.type==='decisionExpire') requireState(typeof e.data.id==='string'&&/^petition-\d+$/.test(e.data.id)&&int(Number(e.data.id.slice(9)),0,w.nextDecision-1)&&e.day<=w.day+90,'expiration identity');
  }
+ const orders=w.queue.filter(e=>e.type==='fair');
+ requireState(orders.length<=1&&orders.every(e=>canFair(w)&&int(e.data.slot,0,3)&&e.day===nextFair(w)),'market order');
  const posts=w.queue.filter(e=>e.type==='quarter');
  requireState(posts.length<=2&&new Set(posts.map(e=>e.data.tile+'/'+e.data.duty)).size===posts.length,'duplicate quarter crews');
  for(const e of posts)requireState(typeof e.data.duty==='string'&&canPost(w,e.data.duty)&&int(e.data.tile,0,w.map.tiles.length-1)&&e.day<=w.day+watchDays+1,'quarter duty');
@@ -968,7 +975,7 @@ function validateSchema(w) {
  requireState(w.queue.filter(e=>e.type==='festivalEnd').length===(w.festivalUntil>w.day?1:0)&&w.queue.every(e=>e.type!=='festivalEnd'||e.day===w.festivalUntil),'festival end');
  for(const s of w.shipments) requireState(w.queue.filter(e=>e.type==='arrival'&&e.data.id===s.id).length===(s.status==='transit'?1:0),'shipment event cardinality');
 }
-const EVENT_PHASES={quarter:0,retainer:1,field:1,weather:1,month:4,harvest:2,boundary:0,hazard:5,construction:2,arrival:3,festivalEnd:7,returnLevy:0,decisionExpire:6,errand:2};
+const EVENT_PHASES={fair:2,quarter:0,retainer:1,field:1,weather:1,month:4,harvest:2,boundary:0,hazard:5,construction:2,arrival:3,festivalEnd:7,returnLevy:0,decisionExpire:6,errand:2};
 export function validateWorld(w) { return validateSnapshot(w,false); }
 // A portable starting state deliberately has no journal. This is not a
 // recovery fallback: an ordinary save must account for its orders.

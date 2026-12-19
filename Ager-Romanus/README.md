@@ -1,8 +1,18 @@
-# Ager Romanus · 1.72.0
+# Ager Romanus · 1.73.0
 
 **Govern a town of the Roman Republic. Feed it, build it, keep your office.**
 
 Ager Romanus is a historical city-builder that runs in a browser. In most campaigns you are one of a town's two elected magistrates. With The civic year enabled, you serve by appointment at Tarraco instead. You commission the public works (streets, wells, granaries, temples, walls) and the households decide the rest for themselves: where to build, what to sow, whom to vote for. Harvests fail, Rome calls for soldiers and grain, rivals court the voters, and your term comes up for review.
+
+### New in 1.73 · Market day
+
+Open **Trade & neighbours → Market day** in a current Towns & trades campaign. Commission one lot for the next market. A regional speciality stays on offer while three visiting stalls rotate. Pay the artisans in full or contribute materials from public stores for a discount.
+
+* Follow the cart road from the workshop or receiving depot to market. Switch to the whole town or jump to either endpoint. A functioning local workshop lowers the price. Disconnected sites require porters.
+* Payment is immediate. The next eight-day boundary delivers goods even if the street network changes. Contractors supply the remaining materials. Deliveries and public inputs enter the commodity ledgers.
+* All 18 named towns have a regional trade and landscape note. The Roman eight-day cycle is attested in the lettered days of the Fasti Antiates Maiores. Applying it throughout the Mediterranean, the regional assortments, artisan commissions and rates are gameplay reconstructions.
+
+![The market and cart road](../previews/market-day.jpg)
 
 ### New in 1.72 · The night watch
 
