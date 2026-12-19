@@ -2,18 +2,17 @@
 // this gives each of them a body and keeps it alive: they breathe, turn their heads to whoever comes in, work the
 // loom, stir the pot, write, pray, throw dice, and walk out by the door when they have been answered.
 //
-// The figures are plain on purpose: a draped body, a head, arms that move, and a face of the fewest marks that
-// say which way it looks (a nose, two eyes, a mouth), as on a clay figurine. What is said by dress is history as
-// far as it goes:
+// Dress is a visual convention. Colour and cut vary with role, means and occasion.
 //  - the toga, a great curved cloth of undyed wool worn over the left shoulder and under the right arm, on citizens
 //    who come on business; a belted tunic to the knee on men at work; darker, shorter stuff on slaves and the poor;
 //  - women in a long tunic with a mantle (palla) over the shoulders, and over the head when they pray;
-//  - no beards: by these generations Roman men shaved (Varro, Res rusticae 2.11.10, dates the first barbers in
-//    Italy to about 300 BCE).
+//  - clean-shaven faces follow an urban fashion, not a universal rule (Varro, Rust. 2.11.10).
 // Presentation only. The figures read a plan and never touch the world.
+import { headGeometry, faceMap, sampleMap, blink } from './portrait-mesh.js';
 import * as THREE from 'three';
 
-const SKIN = ['#c68e6a', '#b97f5c', '#d2a07c', '#a8734f', '#c4936f'], HAIR = ['#2a1d14', '#1b1410', '#3a2a1c', '#4a3a2a', '#6f6a64'];
+const SKIN = ['#b77854','#c58764','#bc8666','#bf8969','#c68866','#c28969'];
+const HAIR = ['#362417','#221912','#71655c','#32251c','#382519','#78675c'];
 // Wool as it came: undyed creams, greys and browns; a few colours from madder, weld and woad for those who could pay.
 const TUNIC = ['#b9a888', '#a08a66', '#c9bca0', '#96866a', '#b29a74'], WORK = ['#6e5a44', '#5b5347', '#75644e', '#4f4a40'], DYED = ['#9a5a48', '#b8964e', '#6f8091', '#7a8a5e', '#a06a52'], MANTLE = ['#d8cdb4', '#8a6f52', '#b7a98c', '#74624c'];
 const TOGA = '#e9e2d0';
@@ -24,15 +23,74 @@ const ease = (from, to, k) => from + (to - from) * k;
 export function createFigures(scene, seed = 0) {
   const owned = [], materials = new Map(), figures = new Map();
   const keep = x => { owned.push(x); return x; };
-  const mat = (color, more = {}) => { const key = color + JSON.stringify(more); if (!materials.has(key)) materials.set(key, keep(new THREE.MeshStandardMaterial({ color, roughness: 1, metalness: 0, ...more }))); return materials.get(key); };
+  const weave=keep(sampleMap(0,2)), hide=keep(sampleMap(1)), bronze=keep(sampleMap(2));
+  const portrait=keep(new THREE.MeshStandardMaterial({map:keep(faceMap()),roughness:.89,color:0xeee7db}));
+  function mat(color, more={}) {
+    const key=color+JSON.stringify(more);
+    if (!materials.has(key)) {
+      const map=more.side===THREE.DoubleSide || color===TOGA ? weave : more.metalness ? bronze : null;
+      const m=keep(new THREE.MeshStandardMaterial({color,map,roughness:.96,...more}));
+      if (map===weave) m.color.multiplyScalar(1.25);
+      materials.set(key,m);
+    }
+    return materials.get(key);
+  }
+  const leather = keep(new THREE.MeshStandardMaterial({map:hide,roughness:.72}));
   const mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(keep(g), m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; return o; };
-  const lathe = (pts, m, start = 0, length = Math.PI * 2, depth = .62) => { const o = mesh(new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), 20, start, length), m); o.scale.z = depth; return o; };
+  // Folds open below a belt and disappear where the cloth lies taut across the shoulders.
+  function lathe(pts, m, start = 0, length = Math.PI * 2, depth = .62) {
+    const g = new THREE.LatheGeometry(pts.map(([x,y]) => new THREE.Vector2(x,y)), 72, start, length);
+    const v = g.attributes.position;
+    for (let i=0; i<v.count; i++) {
+      const x=v.getX(i), y=v.getY(i), z=v.getZ(i), a=Math.atan2(x,z);
+      const tuck = .51*Math.sin(13*a+y)+.32*Math.sin(19*a-y*2)+.17*Math.sin(7*a+.4);
+      const scale = 1 + tuck*(y < .98 ? .105 : .04);
+      v.setXYZ(i,x*scale,y+(y < .9 ? .012*Math.sin(6*a) : 0),z*scale);
+    }
+    g.computeVertexNormals();
+    const o = mesh(g,m);
+    o.scale.z = depth;
+    return o;
+  }
+  function oval(parent, material, x,y,z, width,height,depth, tilt=0) {
+    const o = mesh(new THREE.SphereGeometry(1,10,7),material,x,y,z);
+    o.scale.set(width,height,depth); o.rotation.z=tilt; parent.add(o);
+    return o;
+  }
+  const brass = mat('#c09348',{metalness:.6,roughness:.36});
   const limb = (r0, r1, length, m) => { const o = mesh(new THREE.CylinderGeometry(r0, r1, length, 8), m); o.position.y = -length / 2; return o; };
+
+  // A continuous strip of fabric across the body and over the shoulder, in
+  // local metres. The loose lower edge sags most at the centre of the torso.
+  function drape(material, side, height) {
+    const pos=[],uv=[],tri=[];
+    for (let j=0;j<=32;j++) {
+      const t=j/32;
+      for(let i=0;i<=64;i++) {
+        const a=i/64*Math.PI*1.72-.93*Math.PI;
+        const lift=(Math.sin(a)+1)*.5;
+        const y=1.145+lift*.285-height*t*(1.12-.72*lift)+.026*Math.sin(2*a+.3)-.047*Math.cos(a)*t;
+        const fold = .009*Math.cos(23*t+1.6*Math.sin(a))+.004*Math.sin(47*t+3*a);
+        const width=.236+.013*t+fold;
+        pos.push(side*width*Math.sin(a),y,(.177+fold)*Math.cos(a));
+        uv.push(t,i/22);
+        const k=j*65+i;
+        if(i&&j)tri.push(k-66,k-65,k,k-66,k,k-1);
+      }
+    }
+    const g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+    g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+    g.setIndex(tri);g.computeVertexNormals();
+    return mesh(g,material);
+  }
 
   function build(p) {
     const h = hash(`${seed}/${p.id}`), pick = (list, salt = 0) => list[(h >>> salt) % list.length];
     const woman = p.role === 'woman' || p.dress === 'palla' || p.dress === 'workwoman', seated = p.pose === 'sit', long = woman || p.dress === 'toga';
-    const skin = mat(pick(SKIN)), hair = mat(pick(HAIR, 3)), leather = mat('#5a4030');
+    const index = (woman ? 3 : 0) + (h % 3);
+    const skin = mat(SKIN[index]), hair = mat(HAIR[index]);
+    skin.color.set(SKIN[index]).multiplyScalar(.69);
     const cloth = mat(p.dress === 'work' || p.dress === 'workwoman' ? pick(WORK, 5) : woman ? pick(DYED, 5) : p.dress === 'toga' ? '#cfc4a8' : pick(TUNIC, 5), { side: THREE.DoubleSide });
     const root = new THREE.Group(), body = new THREE.Group(), upper = new THREE.Group(); root.add(body); body.add(upper);
     const size = (woman ? 1.56 : 1.66) / 1.66 * (.97 + (h >>> 9) % 7 / 100); root.scale.setScalar(size);
@@ -43,7 +101,17 @@ export function createFigures(scene, seed = 0) {
       ? [[.245, .08], [.232, .4], [.2, .8], [.165, 1.0], [.185, 1.2], [.205, 1.34], [.13, 1.43], [.07, 1.46]]
       : [[.21, .5], [.195, .72], [.168, .98], [.18, 1.04], [.2, 1.22], [.212, 1.35], [.13, 1.43], [.07, 1.46]];
     upper.add(lathe(profile.filter(q => q[1] >= hem - .001).length > 2 ? [[profile.find(q => q[1] >= hem)[0] + .01, hem], ...profile.filter(q => q[1] > hem)] : profile, cloth));
+    const neckband=mat(p.dress==='toga'?'#9c8560':pick(DYED,8),{side:THREE.DoubleSide});
+    upper.add(lathe([[.106,1.447],[.078,1.462],[.06,1.465]],neckband,0,Math.PI*2,.68));
+    upper.add(lathe([[.064,1.462],[.048,1.47]],skin,0,Math.PI*2,.82));
     if (!long || seated) { const belt = mesh(new THREE.CylinderGeometry(.172, .172, .035, 16), mat(p.dress === 'work' ? '#3a2c20' : '#6a4a30'), 0, 1.0, 0); belt.scale.z = .62; upper.add(belt); }
+    if (!long && !seated) {
+      for (const y of [.525,.55]) {
+        const radius = .22 - (y-.5)*.11;
+        upper.add(lathe([[radius,y],[radius,y+.012]],mat(pick(DYED,11),{side:THREE.DoubleSide})));
+      }
+      upper.add(mesh(new THREE.BoxGeometry(.045,.03,.01),brass,.012,1,.109));
+    }
     // Legs: bare below a short tunic; under a long garment only the feet show.
     const legs = [];
     for (const s of [-1, 1]) {
@@ -56,37 +124,55 @@ export function createFigures(scene, seed = 0) {
         if (!long) hip.add(limb(.058, .042, .47, skin));
         hip.add(mesh(new THREE.BoxGeometry(.085, .055, .23), leather, 0, -.49, .045));
       }
+      const toe = seated ? .46 : .045;
+      oval(hip,skin,0,seated ? -.44 : -.46,toe,.043,.039,.096);
+      for (const offset of [-.018,.048]) hip.add(mesh(new THREE.BoxGeometry(.09,.013,.024),leather,0,seated ? -.409 : -.429,toe+offset));
       legs.push(hip);
     }
     // The toga: a second skin of heavy cloth, open at the right arm, with the roll that crosses the chest.
     if (p.dress === 'toga') {
       const wool = mat(TOGA, { side: THREE.DoubleSide }), gap = 1.5, from = seated ? .86 : .2;
-      upper.add(lathe([[seated ? .22 : .27, from], [.255, .6], [.23, 1.0], [.235, 1.24], [.24, 1.38], [.15, 1.455]].filter((q, i) => i === 0 || q[1] > from), wool, Math.PI * 1.5 + gap / 2, Math.PI * 2 - gap, .66));
-      // The roll of folds runs from the left shoulder down across the chest to the right hip and up the back.
-      const sling = new THREE.Group(); sling.position.set(.01, 1.14, 0); sling.rotation.z = -.72; sling.scale.z = .74; const roll = mesh(new THREE.TorusGeometry(.222, .04, 6, 18), wool); roll.rotation.x = Math.PI / 2; sling.add(roll); upper.add(sling);
+      upper.add(lathe([[seated ? .22 : .27, from], [.255, .6], [.23, 1.0], [.235, 1.24], [.234, 1.35], [.194,1.404],[.095, 1.45]].filter((q, i) => i === 0 || q[1] > from), wool, Math.PI * 1.5 + gap / 2, Math.PI * 2 - gap, .66));
+      upper.add(drape(wool,1,.26));
       if (seated) { const lap = mesh(new THREE.BoxGeometry(.4, .09, .44), wool, 0, .92, .2); upper.add(lap); }
     }
     if (woman && p.dress !== 'workwoman') {
       const mantle = mat(pick(MANTLE, 7), { side: THREE.DoubleSide });
       upper.add(lathe([[.24, .72], [.215, 1.0], [.215, 1.22], [.225, 1.36], [.14, 1.45]], mantle, Math.PI * .25, Math.PI * 1.45, .68));
+      upper.add(drape(mantle,-1,.16));
+      oval(upper,brass,-.146,1.376,.149,.023,.023,.009);
+      oval(upper,mat('#64362c'),-.146,1.376,.158,.014,.014,.006);
       if (p.act === 'pray' || p.id === 'domina') { const veil = mesh(new THREE.SphereGeometry(.123, 12, 9, 0, Math.PI * 2, 0, Math.PI * .62), mantle, 0, 1.585, -.018); veil.rotation.x = -.5; veil.userData.head = true; upper.add(veil); }
     }
     // Head and hair.
     const head = new THREE.Group(); head.position.set(0, 1.5, 0); upper.add(head);
     upper.add(mesh(new THREE.CylinderGeometry(.045, .052, .1, 8), skin, 0, 1.47, 0));
-    const skull = mesh(new THREE.SphereGeometry(.1, 14, 10), skin, 0, .085, .005); skull.scale.set(.94, 1.12, 1.04); head.add(skull);
-    const cap = mesh(new THREE.SphereGeometry(.106, 14, 8, 0, Math.PI * 2, 0, Math.PI * .5), hair, 0, .092, -.012); cap.rotation.x = -.42; cap.scale.set(.95, 1.08, 1.05); head.add(cap);
-    if (woman) head.add(mesh(new THREE.SphereGeometry(.052, 8, 6), hair, 0, .07, -.105));
-    const shade = mat('#3a2a20'), nose = mesh(new THREE.ConeGeometry(.016, .042, 5), skin, 0, .072, .104); nose.rotation.x = .5; head.add(nose);
-    for (const s of [-1, 1]) { head.add(mesh(new THREE.SphereGeometry(.0095, 6, 5), shade, s * .034, .1, .092)); const ear = mesh(new THREE.SphereGeometry(.02, 6, 5), skin, s * .094, .08, 0); ear.scale.set(.5, 1, .8); head.add(ear); const brow = mesh(new THREE.BoxGeometry(.03, .006, .01), hair, s * .034, .118, .09); head.add(brow); }
-    head.add(mesh(new THREE.BoxGeometry(.034, .005, .008), mat('#7a4a3a'), 0, .038, .094));
+    const face = mesh(headGeometry(index,true),portrait);
+    head.add(face);
+    if (woman) {
+      oval(head,hair,0,.088,-.106,.054,.047,.039);
+      for (let i=0;i<8;i++) oval(head,hair,.034*Math.cos(i*.79),.088+.036*Math.sin(i*.79),-.123,.017,.017,.021);
+    }
+    for (const s of [-1,1]) {
+      oval(head,skin,s*.074,.076,-.001,.011,.029,.017,-s*.13);
+      oval(head,mat('#71392a'),s*.081,.076,.005,.004,.016,.009);
+      oval(head,skin,s*.084,.075,.009,.003,.012,.004,.13*s);
+      if (p.dress==='palla') oval(head,brass,s*.076,.046,.005,.005,.011,.005);
+    }
     for (const o of [...upper.children]) if (o.userData.head) { upper.remove(o); o.position.y -= 1.5; head.add(o); }
     // Arms: a sleeve to the elbow, a bare forearm.
     const arms = [];
     for (const s of [-1, 1]) {
       const shoulder = new THREE.Group(); shoulder.position.set(s * .205, 1.345, 0); upper.add(shoulder);
-      shoulder.add(limb(.046, .038, .27, p.dress === 'toga' && s > 0 ? mat(TOGA) : cloth));
-      const elbow = new THREE.Group(); elbow.position.y = -.27; shoulder.add(elbow); elbow.add(limb(.033, .027, .24, skin), mesh(new THREE.SphereGeometry(.034, 8, 6), skin, 0, -.26, 0));
+      oval(shoulder,cloth,0,-.015,0,.062,.07,.075);
+      shoulder.add(mesh(new THREE.CylinderGeometry(.059,.061,.015,24),neckband,0,-.235,0));
+      shoulder.add(limb(.061, .057, .25, p.dress === 'toga' && s > 0 ? mat(TOGA) : cloth));
+      const elbow = new THREE.Group(); elbow.position.y = -.27; shoulder.add(elbow); elbow.add(limb(.034, .023, .24, skin));
+      oval(elbow,skin,0,0,0,.035,.038,.035);
+      oval(elbow,skin,0,-.262,0,.025,.042,.034);
+      oval(elbow,skin,-s*.021,-.265,.021,.012,.028,.012,-s*.45);
+      for (let j=0;j<4;j++) oval(elbow,skin,-s*.008,-.301+.004*Math.abs(j-1),.017*(j-1.5),.01,.026,.009,-s*.28);
+      if (p.dress==='palla') elbow.add(mesh(new THREE.CylinderGeometry(.029,.029,.012,12),brass,0,-.218,0));
       arms.push({ shoulder, elbow });
     }
     const [right, left] = arms;   // facing +z, the right hand is on the -x side
@@ -95,7 +181,7 @@ export function createFigures(scene, seed = 0) {
     if (p.act === 'write') right.elbow.add(mesh(new THREE.CylinderGeometry(.005, .003, .12, 5), mat('#8a6a2c', { metalness: .6, roughness: .5 }), 0, -.3, .02));
     if (p.act === 'work') { const haft = limb(.014, .014, .3, mat('#8a6a44')); haft.position.set(0, -.36, .05); haft.rotation.x = -1.2; right.elbow.add(haft); }
     root.position.set(p.x, 0, p.z); root.rotation.y = p.turn; root.userData = { label: p.label, text: p.text, person: p };
-    return { person: p, root, body, upper, head, legs, right, left, phase: (h % 628) / 100, seated, turn: p.turn, leaving: null, gone: false, look: 0 };
+    return { person: p, root, body, upper, head, face, legs, right, left, phase: (h % 628) / 100, seated, turn: p.turn, leaving: null, gone: false, look: 0 };
   }
 
   // The rest of each trade: where the arms come back to, as [shoulder x, shoulder z, elbow x] for right and left.
@@ -106,6 +192,7 @@ export function createFigures(scene, seed = 0) {
   };
   function pose(f, t, eye) {
     const p = f.person, u = t + f.phase, walking = !!f.leaving;
+    blink(f.face.geometry, Math.max(0,1-Math.abs((u%4.7)-2.3)/.1));
     const key = walking ? 'wait' : p.act !== 'wait' ? p.act : f.seated ? 'sit' : p.dress === 'toga' ? 'toga' : 'wait', rest = REST[key] ?? REST.wait;
     const set = (arm, r) => { arm.shoulder.rotation.x = r[0]; arm.shoulder.rotation.z = -r[1]; arm.elbow.rotation.x = r[2]; };
     set(f.right, rest[0]); set(f.left, rest[1]);
@@ -155,11 +242,26 @@ export function createFigures(scene, seed = 0) {
     update(t, dt, eye) {
       for (const [id, f] of figures) {
         if (f.leaving) {
-          const goal = f.leaving.path[f.leaving.at];
-          if (!goal) { scene.remove(f.root); figures.delete(id); continue; }
-          const dx = goal[0] - f.root.position.x, dz = goal[1] - f.root.position.z, d = Math.hypot(dx, dz), step = 1.25 * dt;
-          if (d <= step) { f.root.position.x = goal[0]; f.root.position.z = goal[1]; f.leaving.at++; }
-          else { f.root.position.x += dx / d * step; f.root.position.z += dz / d * step; let a = Math.atan2(dx, dz) - f.root.rotation.y; a = Math.atan2(Math.sin(a), Math.cos(a)); f.root.rotation.y += a * Math.min(1, dt * 6); }
+          // Consume elapsed distance across corners even on a slow software renderer.
+          // An infinite step skips the walk when motion is disabled.
+          let remaining = 1.25 * dt;
+          const path = f.leaving.path;
+          while (f.leaving.at < path.length) {
+            const [x,z] = path[f.leaving.at];
+            const dx = x - f.root.position.x, dz = z - f.root.position.z, d = Math.hypot(dx,dz);
+            if (d <= remaining) {
+              f.root.position.set(x,0,z);
+              remaining -= d;
+              f.leaving.at++;
+              continue;
+            }
+            f.root.position.x += dx / d * remaining;
+            f.root.position.z += dz / d * remaining;
+            const a = Math.atan2(dx,dz) - f.root.rotation.y;
+            f.root.rotation.y += Math.atan2(Math.sin(a),Math.cos(a)) * Math.min(1,dt*6);
+            break;
+          }
+          if (f.leaving.at === path.length) { scene.remove(f.root); figures.delete(id); continue; }
         }
         pose(f, t, eye);
       }

@@ -52,7 +52,7 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
  const ground=(x,z)=>heightAt(x,z,map,heights);
  const actor=(kind,x,z,extra={})=>{const a={kind,x,z,seed:actors.length,parts:[],...extra};actors.push(a);return a;};
  const part=(a,shape,m,x,y,z,sx,sy,sz,rx=0,ry=0,rz=0,limb=0)=>{
-  const colored=detailed && materials.figure && !materials[m].transparent && !['wood','timber','door'].includes(m);
+  const colored=detailed && !['portrait','armour','baldric','shieldPaint'].includes(m) && materials.figure && !materials[m].transparent && !['wood','timber','door'].includes(m);
   if(colored&&shape==='sphere')shape='round';
   if(colored&&shape==='cylinder')shape='solid';
   if(colored&&shape==='tunic')shape='robe';
@@ -77,11 +77,94 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
   // A palla for women or a toga for citizens on business, pinned at the shoulder with a bronze fibula.
   const mantle=woman?(a.seed%2?'red':'sage'):v==='citizen'?'toga':null;
   if(mantle){part(a,'sphere',mantle,0,.27*k,-.008*k,.055*k,.036*k,.038*k);part(a,'box',mantle,.011*k,.235*k,.03*k,.02*k,.115*k,.01*k,0,0,-.53);part(a,'sphere','bronze',-.03*k,.288*k,.026*k,.007*k,.007*k,.005*k);}
-  for(const s of [-1,1]){hung('sphere',dress,s*.05,.283,0,.017,.022,.018,s,.008,s*.2);hung('capsule','skin',s*.058,.236,.002,.0098,.1,.0098,s,.05,s*.1);hung('foliage','skin',s*.064,.181,.004,.011,.014,.011,s,.105);}
-  part(a,'sphere','skin',0,.346*k,0,.027*k,.032*k,.029*k);part(a,'foliage','skin',0,.342*k,.027*k,.005*k,.007*k,.006*k);
-  if(detailed)dressFigure(a,part,k,woman,soldier,HAIR[a.seed%4]);
-  if(soldier){part(a,'sphere','bronze',0,.357,0,.032,.025,.033);part(a,'box','red',0,.388,0,.007,.026,.042);part(a,'box','red',-.068,.22,.02,.012,.15,.1);part(a,'sphere','bronze',-.076,.22,.02,.012,.02,.02);part(a,'cylinder','timber',.068,.3,0,.006,.42,.006);part(a,'cone','iron',.068,.53,0,.012,.05,.012);return;}
-  part(a,'sphere',HAIR[a.seed%4],0,.358*k,-.006*k,.029*k,.022*k,.031*k);
+  for(const s of [-1,1]){
+   const swing=soldier?0:s;
+   hung('sphere',dress,s*.047,.281,0,.019,.024,.022,swing,.008,s*.2);
+   if(detailed){
+    hung('cylinder',dress,s*.053,.263,.001,.017,.038,.019,swing,.026,s*.17);
+    hung('sphere','skin',s*.021,.079,-.002,.014,.032,.016,-s,.095);
+    hung('sphere','skin',s*.021,.113,.002,.014,.021,.015,-s,.061);
+    hung('sphere','skin',s*.064,.211,.005,.012,.023,.013,swing,.078);
+   }
+   hung('capsule','skin',s*.06,.236,.003,.0108,.1,.0108,swing,.05,s*.14);
+   hung('sphere','skin',s*.067,.185,.005,.011,.014,.011,swing,.105);
+  }
+  const portrait=detailed && v!=='child' && geometries.head0 && materials.portrait;
+  if(portrait){
+   const index=(woman?3:0)+a.seed%3;
+   part(a,'head'+index,'portrait',0,.316*k,0,.261*k,.266*k,.261*k);
+   part(a,'sphere',dress,0,.296*k,0,.037*k,.009*k,.024*k);
+   for(const side of [-1,1]){
+    part(a,'sphere','skin',side*.019*k,.338*k,0,.003*k,.006*k,.004*k);
+    if(woman)part(a,'sphere','gold',side*.019*k,.33*k,0,.002*k,.003*k,.002*k);
+    hung('cylinder','baldric',side*.021,.031,0,.014,.009,.014,-side,.143);
+    if(soldier){
+      hung('sphere','baldric',side*.021,.013,.01,.014,.013,.027,-side,.161);
+      for(let j=0;j<3;j++)hung('cylinder','baldric',side*.021,.045+j*.012,0,.013,.004,.013,-side,.129-j*.012);
+    }
+   }
+   part(a,'box','baldric',0,.212*k,.036*k,.078*k,.011*k,.004*k);
+   part(a,'box','armour',0,.212*k,.04*k,.016*k,.012*k,.004*k);
+  }else{
+   part(a,'sphere','skin',0,.346*k,0,.027*k,.032*k,.029*k);part(a,'foliage','skin',0,.342*k,.027*k,.005*k,.007*k,.006*k);
+   if(detailed)dressFigure(a,part,k,woman,soldier,HAIR[a.seed%4]);
+  }
+  if(soldier){
+   // Polybius 6.23: convex shield, metal boss and reinforced edges, bronze helmet.
+   // Painted devices are illustrative. No uniform legionary device is assumed.
+   const add=(shape,m,x,y,z,w,h,d)=>part(a,shape,m,x*k,y*k,z*k,w*k,h*k,d*k);
+   if(portrait){
+    add('helmet','armour',0,.352,0,.79,.87,.94);
+    add('box','armour',0,.352,-.027,.043,.005,.024);
+    // Recessed shoulder straps connect to the backplate.
+    add('box','baldric',0,.256,-.038,.052,.059,.006);
+    for(const side of [-1,1]){
+     add('box','baldric',side*.019,.28,-.034,.009,.048,.009);
+     add('box','baldric',side*.019,.302,0,.009,.006,.068);
+     add('sphere','armour',side*.018,.274,-.042,.003,.003,.003);
+    }
+    // Sword, leather suspension strap and metal chape on the right hip.
+    part(a,'box','baldric',.002*k,.247*k,.047*k,.011*k,.145*k,.004*k,0,0,-.68);
+    part(a,'box','baldric',-.06*k,.147*k,.011*k,.018*k,.143*k,.012*k,-.27);
+    add('box','armour',-.06,.079,.03,.021,.012,.014);
+    add('box','armour',-.06,.218,-.008,.03,.006,.014);
+    add('cylinder','baldric',-.06,.236,-.008,.005,.033,.005);
+    add('sphere','armour',-.06,.253,-.008,.009,.008,.009);
+   }else add('sphere','bronze',0,.357,0,.033,.027,.035);
+   if(!portrait)add('cylinder','bronze',0,.355,0,.035,.005,.037);
+   add('sphere',portrait?'armour':'bronze',0,portrait?.381:.385,0,.007,.008,.007);
+   if(portrait){
+    // Occasional upright crests, inspired by Polybius' three feathers.
+    if(a.seed%3===0)for(let i=-1;i<2;i++)
+      part(a,'sphere',a.seed%2?'hair':'wool',i*.012*k,.406*k,0,.006*k,.026*k,.004*k,0,0,-i*.38);
+    for(const side of [-1,1]){
+      add('sphere','gold',side*.026,.349,.01,.0025,.0025,.003);
+      add('box','baldric',side*.017,.326,.008,.004,.014,.006);
+    }
+   }
+   for(const side of [-1,1])add('sphere',portrait?'armour':'bronze',side*(portrait?.021:.026),.341,.009,.005,.015,.011);
+   // The bearer faces +Z. The grip bridges the short gap to the left hand.
+   add('cylinder','leather',.07,.188,.007,.008,.046,.008);
+   add('box','leather',.081,.188,.007,.026,.008,.01);
+   add('scutum',portrait?'baldric':'iron',.095,.188,.018,.023,.128,.071);
+   if(portrait){
+    add('cover'+(a.seed%3),'shieldPaint',.0965,.188,.018,.021,.123,.068);
+    for(const side of [-1,1])for(const offset of [-.087,-.032,.032,.087])
+      add('sphere','armour',.1,.188+offset,.018+side*.009,.0028,.0028,.0028);
+   }else add('scutum',a.seed%3?'red':'ochre',.097,.188,.018,.021,.123,.068);
+   add('box',portrait?'armour':'bronze',.101,.188,.018,.006,.222,.011);
+   add('sphere','iron',.104,.188,.018,.015,.023,.023);
+   add('sphere','bronze',.117,.188,.018,.005,.011,.011);
+   add('cylinder','timber',-.068,.26,.011,.003,.48,.003);
+   add('cone','iron',-.068,.52,.011,.008,.046,.008);
+   if(detailed){
+    add('box',portrait?'armour':'bronze',0,.256,.043,.047,.05,.006);
+    for(const side of [-1,1])for(const y of [.237,.275])add('sphere','gold',side*.018,y,.047,.0025,.0025,.002);
+    for(const side of [-1,1]) add('box','leather',side*.018,.287,.034,.007,.035,.006);
+   }
+   return;
+  }
+  if(!portrait)part(a,'sphere',HAIR[a.seed%4],0,.358*k,-.006*k,.029*k,.022*k,.031*k);
   if(v==='warrior'){
    // Arms by people (military-picture.js): shield on the left arm, weapon in the right hand.
    const spear=()=>{part(a,'cylinder','timber',.068,.28,0,.005,.38,.005);part(a,'cone','iron',.068,.49,0,.01,.045,.01);},blade=(length)=>{part(a,'box','iron',.068,.2+length/2,.03,.012,length,.006);part(a,'box','bronze',.068,.2,.03,.03,.008,.012);};
@@ -93,7 +176,7 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
    else{shield(.055,.1,'wood');spear();part(a,'sphere','bronze',0,.357,0,.032,.025,.033);part(a,'box','red',0,.386,0,.007,.026,.042);}
    return;
   }
-  if(woman){part(a,'sphere',HAIR[a.seed%4],0,.35,-.031,.017,.017,.017);if(a.seed%3===0)part(a,'sphere',a.seed%2?'red':'linen',0,.362,-.005,.033,.02,.034);}
+  if(woman){part(a,'sphere',HAIR[a.seed%4],0,.348*k,-.028*k,.014*k,.014*k,.014*k);if(a.seed%3===0)part(a,'sphere',a.seed%2?'red':'linen',0,.362,-.005,.033,.02,.034);}
   else if(a.seed%5===0)part(a,'cylinder','crop',0,.379*k,0,.056*k,.008,.056*k);
   if(v!=='child'&&a.seed%6===2)part(a,'pot','pot',.046,.3,-.012,.34,.34,.34,0,0,.5);
   else if(woman&&a.seed%4===1)part(a,'pot','crop',0,.384,0,.4,.16,.4);

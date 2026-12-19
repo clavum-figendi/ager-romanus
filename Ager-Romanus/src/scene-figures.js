@@ -19,11 +19,14 @@ export function figureMaterial(){
     gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);
    }`,
   fragmentShader:`
+   uniform sampler2D weave;
    varying vec3 pigment;
    varying vec2 fabric;
    void main(){
     vec3 c=pigment;
     #ifdef CLOTH
+     vec3 textile=texture2D(weave,vec2(fabric.x*2.,fabric.y)).rgb;
+     c*=mix(vec3(1.),.45+textile*.91,1.-smoothstep(.02,.15,fwidth(fabric.y)));
      float selvage=abs(fabric.y-.143);
      float fade=1.-smoothstep(.035,.16,fwidth(fabric.y));
      float trim=1.-smoothstep(.021,.044,selvage);

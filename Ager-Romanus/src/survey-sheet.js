@@ -37,7 +37,7 @@ export function sheet(seed) {
   const each = f => { for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) f(x, y, id(x, y)); };
   const paint = (kind, test, over = null) => each((x, y, i) => { if (!road[i] && !work[i] && !urban[i] && !estate[i] && (over === null || over.includes(land[i])) && test(x, y)) land[i] = kind; });
   const s = {
-    seed, land, road, work, warnings, n: (x, y, scale, amp, k = 0) => rough(x, y, scale, seed * 31 + k) * amp,
+    seed, land, work, warnings, n: (x, y, scale, amp, k = 0) => rough(x, y, scale, seed * 31 + k) * amp,
     is: (x, y, kind) => inside(x, y) && land[id(x, y)] === LAND.indexOf(kind),
     /** Open sea or any water where `test` holds. */
     water(test) { paint(WATER, test); return s; },

@@ -285,7 +285,7 @@ function tabernaPlan(world, era, household) {
 function horreumPlan(world, era) {
   const need = Math.max(1, world.population ?? 1) * 10, fill = clamp((world.grain ?? 0) / need, 0, 1), bins = 8, full = fill * bins;
   const props = [
-    prop('scales', 0, 2.2, 0, 'Trutina et modius', 'The beam balance and the modius, the measure by which grain is taken in and given out. A modius of wheat is about 6.7 kilograms.'),
+    prop('scales', 0, 2.2, 0, 'Trutina et modius', 'The beam balance and the modius, the measure by which grain is taken in and given out. A modius holds sixteen sextarii, about 8.7 litres. The weight depends on the grain and how dry it is.'),
     prop('table', -2.3, 1.4, Math.PI / 2, 'Tabulae', 'The keeper’s tally: what came in at harvest, what has gone to rations, what remains.', { tablets: true }),
     prop('lamp', -2.3, 1.4, 0, '', '', { light: true, high: .82 }),
     prop('sacks', 2.4, 1.5, 0, 'Sacci', 'Sacks ready for the carts.', { n: jarsFor(fill, 6) })
@@ -464,6 +464,7 @@ export function standable(plan, x, z, areas = walkable(plan)) {
   if (!areas.some(a => x >= a.x0 && x <= a.x1 && z >= a.z0 && z <= a.z1)) return false;
   for (const p of plan.props) {
     const r = p.small ? (BULK[p.type] ?? 0) * .75 : BULK[p.type] ?? 0; if (!r) { if (p.type === 'impluvium' && Math.abs(x - p.x) < p.w / 2 + .12 && Math.abs(z - p.z) < p.d / 2 + .12) return false; continue; }
+    if (p.type === 'scales' && Math.abs(x-p.x-.72)<.33 && Math.abs(z-p.z-.22)<.33) return false;
     if ((x - p.x) ** 2 + (z - p.z) ** 2 < r * r) return false;
   }
   // People are walked round, not through.

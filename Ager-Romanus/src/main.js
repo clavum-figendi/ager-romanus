@@ -2,6 +2,7 @@
 // The client is a view and command surface over the deterministic simulation
 // (sim.js). Nothing here owns authoritative state: every change goes through
 // command()/validateCommand(), the shared server, or portable-file loaders.
+import { createInquest, inquestBanner } from './inquest.js';
 import {installMobileHUD} from './mobile-hud.js';
 import {appointed} from './civic-year.js';
 import {approachContent} from './approach-streets.js';
@@ -1065,6 +1066,9 @@ function updateInspector() {
   if (blaze) { const fight = validateCommand(world, { type: 'fire.fight', tile: t.id }); actions = `<p class="burning">${ico('fire', 26)}<span>On fire</span><b>${'▮'.repeat(blaze.intensity)}${'▯'.repeat(5 - blaze.intensity)}</b></p>` + (fight.ok ? `<button class="act primary wide" data-action="fight-fire">${ico('bucket', 26)}<span>Send a bucket chain</span><span class="chips"><span class="chip">${ico('coin', 16)}${BUCKET_CHAIN.coins}</span><span class="chip">${ico('people', 16)}${BUCKET_CHAIN.labor}</span></span></button>` : `<p class="why">${ico('cross', 18)}${e(fight.message)}</p>`) + actions; }
   else if (t.building?.condition === 0 && t.building.progress === 100) actions += `<p class="why">${ico('fire', 18)}Burned out</p>`;
   if (renderer.enterWalk && !tool && !remote.view && !lessonOf(world) && t.terrain !== 'water') actions += `<button class="act wide" data-action="walk-here" data-tile="${t.id}">${ico('walk', 26)}<span>Stand here · see it from the street</span></button>`;
+  if (!tool && !remote.view && !lessonOf(world) && ['granary','warehouse'].includes(t.building?.type) && t.building.progress >= 100) {
+    actions += `<button class="act wide" data-action="inquest">${ico('petition', 26)}<span>Investigate · The short measure</span></button>`;
+  }
   // A finished house, granary, sanctuary or tavern can be gone into (interior-plan.js).
   if (renderer.enterInterior && !tool && !remote.view && !lessonOf(world) && interiorPlan(world, BUILDINGS, t.id)) actions += `<button class="act wide" data-action="walk-inside" data-tile="${t.id}">${ico('walk', 26)}<span>Go inside · see how they live</span></button>`;
 
@@ -1328,6 +1332,7 @@ function startGame(candidate, generation) {
   BUILDINGS = getBuildings(candidate);
   renderer.setDefinitions(BUILDINGS);
   editor.draft = null; editor.undo = []; blueprint = null;
+  inquest.reset();
   world = candidate; contactSeen=null; renderer.military=null;
   news.reset(world); renderer.distribution = null; renderer.dayFraction = 0;
   $('#toasts').replaceChildren();
@@ -1593,6 +1598,7 @@ function renderPanelBody() {
   if (panel === 'economy') body.querySelector('.register').insertAdjacentHTML('afterbegin', publicProjectsPanel(world));
   if (panel === 'resources') body.querySelector('.register').insertAdjacentHTML('afterbegin', tradesPanel(world));
   if (panel === 'region') body.querySelector('.register').insertAdjacentHTML('afterbegin', worldPanel(world));
+  if (panel === 'council' && !remote.view) body.querySelector('.register').insertAdjacentHTML('afterbegin', inquestBanner);
   if (panel === 'council') body.querySelector('.register').insertAdjacentHTML('beforeend', standingHTML(settings.standing, institutionalProfile(world)));
   if (panel === 'advisors') {
     // What needs an answer goes above the advisers' notes; the trend lines sit under the town's four figures.
@@ -1756,6 +1762,7 @@ function updateHouse(inside) {
   const waiting = now.people.filter(p => p.petition).length, also = [now.quiet, waiting ? `${waiting === 1 ? 'One petitioner waits' : `${waiting} petitioners wait`} in the atrium for your answer.` : '', now.household?.own && !waiting && world.decisions.length && !now.people.length ? 'Those with petitions will be back at first light.' : ''].filter(Boolean);
   const says = now.voice ? `<blockquote><i lang="la">${e(now.voice.latin)}</i> ${e(now.voice.text)}</blockquote>` : '';
   card.innerHTML = `<header><small lang="la">${e(now.latin)}</small><b>${e(now.title)}</b><span>${e(now.lead)}</span></header>${now.facts.length ? `<dl>${now.facts.map(([k, v]) => `<div><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join('')}</dl>` : ''}${says}${also.map(x => `<p class="walk-quiet">${e(x)}</p>`).join('')}${settings.sources ? `<p class="walk-source">${e(now.source)}</p>` : `<details><summary>What this is based on</summary><p class="walk-source">${e(now.source)}</p></details>`}`;
+  if (now.type === 'horreum') card.insertAdjacentHTML('beforeend', inquestBanner);
   card.hidden = false;
 }
 /**
@@ -1801,8 +1808,26 @@ function footsteps(at) {
   stepAt = here;
 }
 /** The strip of the street view: where one stands, which way one faces, the hour and the moon. */
+const inquest = createInquest({
+  cue: (action, n) => action === 'pour' ? sound.pour(n) : sound.cue(action === 'judge' ? 'build' : 'order'),
+  visit() {
+    if (indoors()?.type === 'horreum') return true;
+    if (!renderer.enterInterior || remote.view) return false;
+    const eligible = t => ['granary','warehouse'].includes(t?.building?.type) && t.building.progress >= 100 && planOf(t.id)?.type === 'horreum';
+    const target = world.map.tiles[selected];
+    const store = eligible(target) ? target : world.map.tiles.find(eligible);
+    if (!store) return false;
+    if (indoors()) toggleIndoors();
+    if (walking()) toggleWalk(false);
+    toggleWalk(true, { x: store.x + .5, z: store.y + .5 });
+    if (walking()) toggleIndoors(store.id);
+    return indoors()?.type === 'horreum';
+  }
+});
+renderer.onInspect = inquest.inspect;
+
 function updateWalk() {
-  const at = walking() ? renderer.walkInfo?.() : null; if (!at) { stepAt = null; return; }
+  const at = walking() ? renderer.walkInfo?.() : null; inquest.track(at); if (!at) { stepAt = null; return; }
   footsteps(at);
   if (at.indoors) {
     updateHouse(at.indoors); updateAudience(at.indoors);
@@ -1932,6 +1957,10 @@ async function action(name, el = null) {
     case 'photo': if (panel) closePanel(); togglePhoto(true); break;
     case 'walk': toggleWalk(); break;
     case 'walk-enter': toggleIndoors(); break;
+    case 'inquest':
+      if (panel) closePanel();
+      if (!remote.view) { paused = true; updateHUD(); inquest.show(); }
+      break;
     case 'audience': holdAudience(); break;
     case 'walk-here': { const t = world.map.tiles[Number(el?.dataset.tile)]; if (t) toggleWalk(true, { x: t.x + .5, z: t.y + .5 }); break; }
     case 'walk-inside': { const t = world.map.tiles[Number(el?.dataset.tile)]; if (t) { toggleWalk(true, { x: t.x + .5, z: t.y + .5 }); if (walking()) toggleIndoors(t.id); } break; }
@@ -2385,6 +2414,7 @@ renderer.canvas.addEventListener('contextmenu', ev => { ev.preventDefault(); });
 $('#modal-backdrop').addEventListener('click', ev => { if (ev.target === $('#modal-backdrop')) closePanel(); });
 
 document.addEventListener('keydown', ev => {
+  if ($('#inquest').open) { ev.stopImmediatePropagation(); return; }
   if ((ev.ctrlKey || ev.metaKey) && !ev.shiftKey && !ev.altKey && ev.key.toLowerCase() === 'z' && started && !panel && !ev.target.closest?.('input,textarea,[contenteditable]')) { ev.preventDefault(); action('undo-road'); return; }
   if (ev.defaultPrevented || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing) return;
   if (ev.target.closest?.('dialog.campaign-briefing[open]')) return;

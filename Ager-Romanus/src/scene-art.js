@@ -1,6 +1,7 @@
 // MIT renderer code. Independently implemented shaders; art data CC BY-SA 3.0.
 import * as THREE from 'three';
 import {models,textures as encodedTextures} from '../assets/0ad/converted/pack.js';
+import {sampleMap} from './portrait-mesh.js';
 import {weathered} from './art-palette.js';
 import {CITY_MEDIA} from './city-media.js';
 import {createCityArt,townGroundMap} from './city-art.js';
@@ -30,9 +31,23 @@ void main(){atlasUV=uv;contactUV=uv1;vec4 p=vec4(position,1.);vec3 n=normal;
  mat3 im=mat3(instanceMatrix);n/=vec3(dot(im[0],im[0]),dot(im[1],im[1]),dot(im[2],im[2]));n=im*n;p=instanceMatrix*p;
 #endif
 n=normalize(mat3(modelMatrix)*n);daylight=.72+.5*max(0.,dot(n,sunDirection));worldPoint=(modelMatrix*p).xyz;gl_Position=projectionMatrix*modelViewMatrix*p;}`;
-const fragment=`uniform vec3 roofTint,wallTint;uniform sampler2D atlasMap;uniform sampler2D aoMap;uniform vec3 tint;varying vec2 atlasUV;varying vec2 contactUV;varying float daylight;
+// The large atlas establishes the colour of the walls, doors and roof. A second
+// layer carries pits and tool marks close up. Fade it before the mip levels blur.
+const relief=`
+uniform sampler2D lime;
+uniform sampler2D oak;
+vec3 patina(vec3 pigment,vec2 coord){
+ vec2 uv=coord*24.;
+ float coverage=1.-smoothstep(.006,.055,length(fwidth(uv)));
+ float dark=1.-smoothstep(.045,.23,dot(pigment,vec3(.3,.58,.12)));
+ float stone=texture2D(lime,uv).g;
+ float timber=texture2D(oak,uv*.5).r;
+ float relief=mix((stone-.57)*.79,(timber-.26)*.82,dark);
+ return pigment*(1.+coverage*clamp(relief,-.32,.29));
+}`;
+const fragment=relief+`uniform vec3 roofTint,wallTint;uniform sampler2D atlasMap;uniform sampler2D aoMap;uniform vec3 tint;varying vec2 atlasUV;varying vec2 contactUV;varying float daylight;
 void main(){vec3 color=texture2D(atlasMap,atlasUV).rgb*tint;float tile=smoothstep(.2,.4,(color.r-color.b)/max(.001,color.r));
- color*=mix(wallTint,roofTint,tile);
+ color=patina(color,atlasUV)*mix(wallTint,roofTint,tile);
  float ao=texture2D(aoMap,contactUV).r;gl_FragColor=vec4(color*daylight*mix(.28,1.,ao),1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
@@ -53,7 +68,9 @@ export function createArtResources(quality,{onChange=()=>{},loadTextures=true,lo
   if(loadTextures){pending++;jobs.push(new Promise(resolve=>{const finish=(image,error)=>{pending--;if(disposed){resolve(false);return;}if(error)errors.push(key);else{t.dispose();t.image=image;t.needsUpdate=true;loaded++;}onChange();resolve(!error);};try{imageLoader.load(CITY_MEDIA[key]??encodedTextures[key],image=>finish(image,false),undefined,()=>finish(null,true));}catch{finish(null,true);}}));}
   return t;
  };
- const houseTints={wallTint:{value:new THREE.Vector3(1,1,1)},roofTint:{value:new THREE.Vector3(1,1,1)}};
+ const lime=sampleMap(3),oak=sampleMap(4);
+ textures.set('lime',lime); textures.set('oak',oak);
+ const houseTints={lime:{value:lime},oak:{value:oak},wallTint:{value:new THREE.Vector3(1,1,1)},roofTint:{value:new THREE.Vector3(1,1,1)}};
  const localModels=Object.values(REGIONAL_MODELS[culture]??{}).flat();
  const availableModels=Object.keys(models).filter(name=>!models[name].atlas||localModels.includes(name));
  for(const name of availableModels){
@@ -65,7 +82,7 @@ export function createArtResources(quality,{onChange=()=>{},loadTextures=true,lo
    materials[key]=quality==='economy'?new THREE.ShaderMaterial({uniforms:{...houseTints,sunDirection:{value:new THREE.Vector3(-.93,1.25,.32).normalize()},atlasMap:{value:atlas},aoMap:{value:ao},tint:{value:new THREE.Color(tint)}},vertexShader:vertex,fragmentShader:fragment,transparent:false})
     :new THREE.MeshStandardMaterial({map:atlas,aoMap:ao,aoMapIntensity:.9,roughness:.94,metalness:0,color:tint,transparent:false});
    // A place's building stone and roof clay: fired tile is picked out by its redness, the rest is wall.
-   if(quality!=='economy'){materials[key].onBeforeCompile=shader=>{Object.assign(shader.uniforms,houseTints);shader.fragmentShader='uniform vec3 wallTint;uniform vec3 roofTint;\n'+shader.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n{float tile=smoothstep(.2,.4,(diffuseColor.r-diffuseColor.b)/max(diffuseColor.r,.001));diffuseColor.rgb*=mix(wallTint,roofTint,tile);}');};materials[key].customProgramCacheKey=()=>'ager-house';}}
+   if(quality!=='economy'){materials[key].onBeforeCompile=shader=>{Object.assign(shader.uniforms,houseTints);shader.fragmentShader=relief+'uniform vec3 wallTint;uniform vec3 roofTint;\n'+shader.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n{float tile=smoothstep(.2,.4,(diffuseColor.r-diffuseColor.b)/max(diffuseColor.r,.001));diffuseColor.rgb=patina(diffuseColor.rgb,vMapUv)*mix(wallTint,roofTint,tile);}');};materials[key].customProgramCacheKey=()=>'ager-house';}}
  }
  const dirt=load('dirt',THREE.SRGBColorSpace,true),grass=load('common-land',THREE.SRGBColorSpace,true),farmland=load('farmland',THREE.SRGBColorSpace,true),gravel=load('glarea',THREE.SRGBColorSpace,true),setts=load('basalt-setts',THREE.SRGBColorSpace,true);
  const regionalGrass=ground?load(ground,THREE.SRGBColorSpace,true):grass;
@@ -113,7 +130,21 @@ vec3 terrainColor(vec2 p,vec4 edgeMask){
  ground=mix(ground,rockTone*flank,stone*.94);
  ground*=.96+.09*tNoise(p*28.);
  vec2 cell=floor(p*9.);float fl=tHash(cell);
- if(season<.5&&fl>.982)ground=mix(ground,fl>.992?vec3(.97,.86,.36):fl>.987?vec3(.93,.92,.86):vec3(.82,.30,.27),.8*(1.-smoothstep(.05,.22,length(fract(p*9.)-.5)))*(1.-smoothstep(.14,.45,fwidth(p.x)*9.)));
+ // Spring flowers cluster on undisturbed ground. A distant bloom is a dab of
+ // colour, close up it has scalloped petals, a dark heart and a cast shadow.
+ float footprint=length(fwidth(p))*9.;
+ if(season<.5 && fl>.963 && footprint<.58){
+  vec2 bud=fract(p*9.)-.5+.29*(vec2(tHash(cell+7.),tHash(cell+11.))-.5);
+  float r=length(bud);
+  float petals=fl>.989?5.:fl>.977?9.:4.;
+  float edge=.19+.042*cos(petals*atan(bud.y,bud.x+.00001)+fl*147.);
+  float aa=.018+footprint*.42;
+  float bloom=(1.-smoothstep(.15,.58,footprint))*(1.-local.g)*(1.-stone);
+  ground*=1.-.33*bloom*(1.-smoothstep(.06,.31,length(bud+vec2(.07,.08))));
+  vec3 flower=fl>.989?vec3(.99,.81,.21):fl>.977?vec3(.99,.98,.89):vec3(.92,.24,.14);
+  vec3 heart=fl>.977?vec3(.91,.55,.09):vec3(.21,.08,.04);
+  ground=mix(ground,mix(heart,flower,smoothstep(.056-aa,.056+aa,r)),bloom*(1.-smoothstep(edge-aa,edge+aa,r)));
+ }
  // Below the meadow, a broken band of dark silt and dry gravel.
  float waterline=tAlt+.026*(tNoise(p*8.)-.5)+.018*(micro-.5);
  vec3 bank=mix(vec3(.27,.233,.155),earthTone*1.25,smoothstep(-.015,.026,waterline));
@@ -156,6 +187,17 @@ vec3 terrainColor(vec2 p,vec4 edgeMask){
  if(paved<.5){
   road=mix(road,pow(earthTone,vec3(2.1)),.36);
   road*=vec3(1.,.93,.84)*(.86+.26*gravel-.21*tracks-.15*dist);
+  // Rounded gravel accumulates outside the cart ruts. One offset stone per cell.
+  vec2 grid=p*18.,id=floor(grid);
+  float seed=tHash(id+32.);
+  vec2 pebble=fract(grid)-.5+.4*(vec2(seed,tHash(id+41.))-.5);
+  pebble.y*=1.35;
+  float radius=.07+.14*seed;
+  float amount=(1.-smoothstep(.12,.52,footprint*2.))*smoothstep(.43,.88,seed)*(1.-tracks);
+  road*=1.-.42*amount*(1.-smoothstep(.06,.32,length(pebble+vec2(.06,.07))));
+  vec3 chip=mix(road*.75,rockTone*rockTone*1.6,smoothstep(-radius,radius,pebble.y+.4*pebble.x));
+  road=mix(road,chip,amount*(1.-smoothstep(radius-.04,radius+.04+footprint,length(pebble))));
+
  }
  return mix(base,road,lane)*(1.-local.r*.48);
 }

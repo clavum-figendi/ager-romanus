@@ -1,17 +1,31 @@
-# Ager Romanus · 1.67.0
+# Ager Romanus · 1.68.0
 
 **Govern a town of the Roman Republic. Feed it, build it, keep your office.**
 
 Ager Romanus is a historical city-builder that runs in a browser. In most campaigns you are one of a town's two elected magistrates. With The civic year enabled, you serve by appointment at Tarraco instead. You commission the public works (streets, wells, granaries, temples, walls) and the households decide the rest for themselves: where to build, what to sow, whom to vote for. Harvests fail, Rome calls for soldiers and grain, rivals court the voters, and your term comes up for review.
 
-### New in 1.67 · The morning audience
+### New in 1.68 · The short measure
+
+A supplier swears he sent eight loads. Your clerk has entered all eight. Your men find only seven loads of sound grain. Where did the eighth go?
+
+* **Open Council → Petitions → The short measure** in a local campaign. You can also select a finished granary on the town map. Opening the casebook pauses the calendar. Resume it when you are ready.
+* **Search the granary.** In 3D, drag to turn, walk with W A S D and click the balance, the clerk’s desk, the sacks or the first bin beyond the desk. You can also examine the same evidence in the casebook without a 3D visit.
+* **Try the measure yourself.** Pour grain into the supplier’s vessel and see how many sextarii it takes. A modius measures volume. The weight of a full measure depends on what you put in it.
+* **Seal a verdict.** Find the cause, calculate the loss and try to solve the case with two clues or fewer. Four files carry up to twelve laurels. These are fictional exercises. The score lasts for the current session in town and leaves your campaign, saves and replays untouched.
+* **Look closer.** The granary has timber bins, striped sacks and a new bronze balance. Indoors, look for folds in wool, hands at work, sandals and blinking eyes. Outside, see the curved oval shields of the soldiers, spring flowers among the grass, chipped lime plaster, gravel beside the wheel tracks and shafts of low sunlight in the streets.
+
+* **Meet the townspeople.** Walk up to a householder or a petitioner. Six original portraits wrap around three-dimensional heads, with shaped cheekbones, brows, jawlines and noses. Tunics and mantles have woven surfaces and draped folds. In the street, look for a guard’s cheek pieces and sword belt, then for the rows of cover tiles, bronze hinges and painted trim of a Tuscan temple.
+
+The portraits and painted shield motifs are artistic interpretations. The measures follow the later Roman reckoning described by Volusius Maecianus. Varro, *On Agriculture* 1.57, discusses keeping grain dry. The curved shield and metal boss draw on Polybius, *Histories* 6.23. The colours, individual cases and fittings are reconstructions.
+
+### 1.67 · The morning audience
 
 * **People live in the houses.** Every interior now has its household at work: a woman at the loom, a slave tending the atrium fire, the doorkeeper by the entrance, the head of the house at his accounts, a potter or a smith at his bench, the granary keeper at his tally, the temple keeper and a woman at prayer, the innkeeper and men at dice. They breathe, shift their weight, work with their hands and turn their heads to you when you come in.
 * **They keep the Roman hour.** In the first hour clients in their togas sit on the bench of a great house to greet their patron. Through the day the loom is worked and the men are in the fields; at the eleventh hour they are home and the pot is on. After the seventh hour the tavern fills. In the watches of the night the houses are asleep and the rooms are empty.
 * **Hear petitions face to face.** A petition that waits for your answer now waits as a person in your own atrium. Walk up to him and he states his case, with the same answers the council offers. Give one and he goes out by the door. Your answer there is your answer in council: it is the same act, by another way.
 * **Called to your house.** When someone is waiting, the Council panel offers **Receive them in your atrium**, and on foot the street tells you how many wait at your house. Either takes you there.
 * **Hear the householder.** In other houses, walk up to whoever speaks for the family and they tell you what weighs on them.
-* **Dress.** Citizens on business wear the toga over the left shoulder; men at work a belted tunic; women a long tunic and a mantle, drawn over the head for prayer; slaves and the poor darker, shorter cloth. No one is bearded: Roman men of these generations shaved.
+* **Dress.** Citizens on business wear the toga over the left shoulder; men at work a belted tunic; women a long tunic and a mantle, drawn over the head for prayer; slaves and the poor darker, shorter cloth. The clean-shaven faces represent an urban fashion. Grooming varied across the Republic.
 
 The figures are plain by design, like clay figurines. The morning greeting of clients is best known from Cicero's time; the tie of patron and client it served is far older, and the game uses it from the start.
 

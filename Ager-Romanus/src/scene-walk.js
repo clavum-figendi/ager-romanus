@@ -75,6 +75,9 @@ vec3 sky(vec3 d){
  if(k>0.){
   float lit=.5+.5*pow(s,6.);
   vec3 cloud=mix(cloudShade,cloudLit,clamp(lit*(1.-k*.55)+valueNoise(d.xz/(d.y+.12)*3.+4.)*.25,0.,1.));
+  // Sunlit fringes and blue-grey bellies, subdued under a full overcast.
+  float rim=k*(1.-k)*4.*pow(s,8.)*sunlight*(1.-night);
+  cloud+=glow*rim*.68;
   cloud=mix(cloud,glow,low*pow(toward,2.)*.5);
   c=mix(c,cloud,k*.94);
  }
@@ -86,7 +89,7 @@ void main(){
  vec3 c;
  if(d>=.999995){
   c=sky(ray);
-  if(ray.y<0.)c=mix(horizon,horizon*.82,smoothstep(0.,-.25,ray.y));
+  if(ray.y<0.)c=mix(horizon,horizon*.82,smoothstep(0.,.25,-ray.y));
  }else{
   c=texture2D(imageMap,st).rgb;
   float distance=length(p-eye);
@@ -119,6 +122,19 @@ void main(){
   // Far ground and far hills take the blue of the air, a little deeper than the bright rim of the sky behind them.
   vec3 far=mix(mix(horizon,zenith,.3)*.92,sky(normalize(vec3(ray.x,.03,ray.z))),.3*low);
   c=mix(c,far,air);
+  // Dust catches raking sun only along the illuminated sections of the view ray.
+  // Jitter a short march through the existing light-space depth map.
+  float scatter=low*sunlight*(1.-night)*smoothstep(.15,.98,dot(ray,sunDir));
+  if(scatter>.01){
+   float reach=min(distance,min(7.,shadowReach*.7));
+   float exposed=0.;
+   for(int i=0;i<8;i++){
+    vec3 at=eye+ray*reach*(float(i)+turn/6.2832)/8.;
+    vec3 uvz=(toSun*vec4(at,1.)).xyz*.5+.5;
+    exposed+=step(uvz.z,texture2D(sunMap,uvz.xy).r);
+   }
+   c+=glow*scatter*reach*exposed*.0028;
+  }
  }
  c*=1.-.3*dot(st-.5,st-.5);
  gl_FragColor=vec4(c,1.);

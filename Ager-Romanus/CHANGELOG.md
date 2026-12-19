@@ -1,5 +1,19 @@
 # Ager Romanus · Changelog
 
+## 1.68.0 · The short measure
+
+A supplier swears he sent eight loads. Your clerk has entered all eight. Your men find only seven loads of sound grain. Where did the eighth go?
+
+* **Open Council → Petitions → The short measure** in a local campaign. You can also select a finished granary on the town map. Opening the casebook pauses the calendar. Resume it when you are ready.
+* **Search the granary.** In 3D, drag to turn, walk with W A S D and click the balance, the clerk’s desk, the sacks or the first bin beyond the desk. You can also examine the same evidence in the casebook without a 3D visit.
+* **Try the measure yourself.** Pour grain into the supplier’s vessel and see how many sextarii it takes. A modius measures volume. The weight of a full measure depends on what you put in it.
+* **Seal a verdict.** Find the cause, calculate the loss and try to solve the case with two clues or fewer. Four files carry up to twelve laurels. These are fictional exercises. The score lasts for the current session in town and leaves your campaign, saves and replays untouched.
+* **Look closer.** The granary has timber bins, striped sacks and a new bronze balance. Indoors, look for folds in wool, hands at work, sandals and blinking eyes. Outside, see the curved oval shields of the soldiers, spring flowers among the grass, chipped lime plaster, gravel beside the wheel tracks and shafts of low sunlight in the streets.
+
+* **Meet the townspeople.** Walk up to a householder or a petitioner. Six original portraits wrap around three-dimensional heads, with shaped cheekbones, brows, jawlines and noses. Tunics and mantles have woven surfaces and draped folds. In the street, look for a guard’s cheek pieces and sword belt, then for the rows of cover tiles, bronze hinges and painted trim of a Tuscan temple.
+
+The portraits and painted shield motifs are artistic interpretations. The measures follow the later Roman reckoning described by Volusius Maecianus. Varro, *On Agriculture* 1.57, discusses keeping grain dry. The curved shield and metal boss draw on Polybius, *Histories* 6.23. The colours, individual cases and fittings are reconstructions.
+
 ## 1.67.0 · The morning audience
 
 * People the interiors. `interior-plan.js` now returns `people` for a parcel at an hour (`interiorPlan(world, definitions, tile, { hour })`): who is there, where they stand or sit, how they are dressed and what they are doing. `src/interior-figures.js` (new) gives each a body and animates it: breathing, a shift of weight, the head turning to a visitor, and the work of the hands (weaving, stirring, writing, hammering, praying, dicing).

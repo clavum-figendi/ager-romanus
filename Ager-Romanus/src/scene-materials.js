@@ -1,3 +1,4 @@
+import {faceMap,headGeometry,sampleMap} from './portrait-mesh.js';
 import {figureMaterial} from './scene-figures.js';
 import * as THREE from 'three';
 import {noise} from './scene-model.js';
@@ -63,6 +64,21 @@ function texture(kind,size=512){
   for(let i=0;i<2600*k;i++){const x=noise(i,22)*S,y=noise(i,23)*S;c.strokeStyle=i%3?'#a2a96e':i%2?'#768a50':'#c0b77a';c.lineWidth=.8*k;c.beginPath();c.moveTo(x,y);c.lineTo(x+(noise(i,25)-.5)*4*k,y-(3+noise(i,24)*5)*k);c.stroke();}
  }else if(kind==='plaster'){
   for(let i=0;i<40;i++){const x=noise(i,51)*S,y=noise(i,52)*S;c.strokeStyle='rgba(90,70,45,.12)';c.lineWidth=.7*k;c.beginPath();c.moveTo(x,y);for(let j=0;j<4;j++)c.lineTo(x+(noise(i,j+53)-.5)*30*k,y+(noise(i,j+57)-.3)*30*k);c.stroke();}
+  // A chipped lime coat reveals the sandy render below, with a bright lip on its lower edge.
+  for(let i=0;i<34;i++){
+   const x=noise(i,121)*S,y=noise(i,122)*S,r=(2+noise(i,123)**3*15)*k;
+   wrap(()=>{
+    for(const dy of [k,0]){
+     c.fillStyle=dy?'rgba(255,244,204,.42)':'rgba(112,67,33,.22)';
+     c.beginPath();
+     for(let j=0;j<16;j++){
+      const a=j*Math.PI/8,t=r*(.42+.58*noise(i,j+124));
+      c.lineTo(x+t*Math.cos(a),y+dy+t*Math.sin(a)*.72);
+     }
+     c.closePath();c.fill();
+    }
+   });
+  }
  }else if(kind==='linen'){
   for(let y=0;y<S;y+=3*k){c.fillStyle='rgba(90,70,40,.1)';c.fillRect(0,y,S,1*k);}for(let x=0;x<S;x+=3*k){c.fillStyle='rgba(255,250,230,.1)';c.fillRect(x,0,1*k,S);}
  }else if(kind==='earth'){
@@ -74,6 +90,20 @@ function texture(kind,size=512){
 }
 export function createMaterials(quality){
  const maps={},materials={},time={value:0};
+ if(typeof Image!=='undefined'){
+  maps.plaster=sampleMap(3);
+  maps.stone=sampleMap(5);
+  maps.oak=sampleMap(4);
+  maps.hammered=sampleMap(2);
+  maps.weave=sampleMap(0);
+  maps.leather=sampleMap(1);
+  maps.faces=faceMap();
+  maps.shields=faceMap(true);
+  materials.shieldPaint=new THREE.MeshStandardMaterial({map:maps.shields,roughness:.82});
+  materials.portrait=new THREE.MeshStandardMaterial({map:maps.faces,roughness:.93});
+  materials.armour=new THREE.MeshStandardMaterial({map:maps.hammered,roughness:.48,metalness:.28});
+  materials.baldric=new THREE.MeshStandardMaterial({map:maps.leather,roughness:.85});
+ }
  const economyVertex=`uniform vec3 sunDirection;uniform float presentationTime; uniform float effect; varying vec2 vUV; varying float vLight;
  void main(){vec3 p=position;vUV=uv;float e=effect;
   if(e>1.5)p.y+=sin(p.x*8.+presentationTime*.9)*.009+cos(p.z*9.-presentationTime*.6)*.009;
@@ -93,7 +123,9 @@ export function createMaterials(quality){
   #include <colorspace_fragment>
  }`;
  const make=(name,color,kind,extra={})=>{
+  if(maps.oak && kind==='wood' && (name.startsWith('timber')||name.startsWith('wood')))kind='oak';
   const map=kind?(maps[kind]??=texture(kind,quality==='economy'?512:1024)):null;
+  if(kind==='oak')color=new THREE.Color(color).multiplyScalar(1.7);
   if(quality==='economy'){
    if(map)map.anisotropy=2;
    if(!maps.white){maps.white=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1);maps.white.needsUpdate=true;}
@@ -125,6 +157,7 @@ export function createMaterials(quality){
  materials.figure.side=THREE.DoubleSide;
  materials.cloth=figureMaterial();
  materials.cloth.defines={CLOTH:1};
+ materials.cloth.uniforms.weave={value:maps.weave};
  materials.smoke=new THREE.MeshBasicMaterial({color:'#d6cbb6',transparent:true,opacity:.16,depthWrite:false});
  materials.flame=new THREE.MeshBasicMaterial({color:'#ff9a2e',transparent:true,opacity:.85,depthWrite:false});materials.ember=new THREE.MeshBasicMaterial({color:'#ffd36b',transparent:true,opacity:.9,depthWrite:false});materials.soot=new THREE.MeshBasicMaterial({color:'#4a423c',transparent:true,opacity:.2,depthWrite:false});
  materials.ghost=new THREE.MeshBasicMaterial({color:'#b8e4b8',transparent:true,opacity:.28,depthWrite:false});
@@ -138,6 +171,18 @@ function drapedTunic(detailed){
  const mesh=new THREE.LatheGeometry(profile.map(([r,y])=>new THREE.Vector2(r,y)),detailed?24:6),pos=mesh.attributes.position;
  for(let i=0;i<pos.count;i++){const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),fold=1+.055*Math.cos(8*Math.atan2(x,z))*Math.max(0,.5-y);pos.setXYZ(i,x*fold,y,z*fold);}
  mesh.computeVertexNormals();return mesh;
+}
+
+// The long oval scutum curves around the bearer. Local +X is the outer face.
+function scutum(hi) {
+ const face=new THREE.SphereGeometry(1,hi?24:12,hi?12:6);
+ const v=face.attributes.position;
+ for(let i=0;i<v.count;i++) {
+  const x=v.getX(i),z=v.getZ(i);
+  v.setX(i,x*.12-z*z);
+ }
+ face.computeVertexNormals();
+ return face;
 }
 
 export function createGeometries(detail='economy'){
@@ -179,7 +224,25 @@ export function createGeometries(detail='economy'){
   new THREE.Vector3(.009,.105,0),new THREE.Vector3(.022,.103,0),
   new THREE.Vector3(.025,.095,0),new THREE.Vector3(.021,.083,0)
  ]),hi?12:6,.003,hi?7:4,false);
- return {amphora,handle,awning,sail,round:new THREE.SphereGeometry(1,9,6),solid:new THREE.CylinderGeometry(1,1,1,10),robe:drapedTunic(true),box:new THREE.BoxGeometry(1,1,1),sphere,foliage,cone,cylinder,capsule,ring,pot,prism,column,tunic:drapedTunic(hi)};
+ const heads={};
+ if(typeof Image!=='undefined'){
+  for(let i=0;i<6;i++)heads['head'+i]=headGeometry(i);
+  // The facing follows the curvature of the backing, with a narrow metal rim.
+  for(let i=0;i<3;i++){
+   const cover=new THREE.RingGeometry(0,1,hi?40:24,hi?10:6);
+   const v=cover.attributes.position;
+   for(let j=0;j<v.count;j++){
+    const y=v.getX(j),z=v.getY(j);
+    v.setXYZ(j,.12-z*z,y,z);
+    cover.attributes.uv.setXY(j,(i+.5-.49*z)/3,.5+.49*y);
+   }
+   cover.computeVertexNormals();
+   heads['cover'+i]=cover;
+  }
+  // A bronze bowl with a flared neck guard, brim and crest knob.
+  heads.helmet=new THREE.LatheGeometry([[.034,0],[.035,.002],[.031,.004],[.031,.008],[.029,.017],[.024,.024],[.015,.029],[.006,.031],[0,.032]].map(v=>new THREE.Vector2(...v)),24);
+ }
+ return {...heads,amphora,handle,awning,sail,scutum:scutum(hi),round:new THREE.SphereGeometry(1,9,6),solid:new THREE.CylinderGeometry(1,1,1,10),robe:drapedTunic(true),box:new THREE.BoxGeometry(1,1,1),sphere,foliage,cone,cylinder,capsule,ring,pot,prism,column,tunic:drapedTunic(hi)};
 }
 export class Batches{
  constructor(geometries,materials){this.geometries=geometries;this.materials=materials;this.entries=new Map();this.dummy=new THREE.Object3D();this.frame=null;}

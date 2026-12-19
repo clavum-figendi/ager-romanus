@@ -13,6 +13,7 @@ import { moonOf } from './moon.js';
 import { skyColours, facing } from './scene-walk.js';
 import { latitudeOf } from './scene-scale.js';
 import { skyOf, clamp } from './scene-model.js';
+import { sampleMap } from './portrait-mesh.js';
 import { createFigures } from './interior-figures.js';
 
 /** Eye height in metres, and the paces of a walk and a hurry indoors. */
@@ -141,14 +142,43 @@ function createKit(era, seed) {
   const keep = x => { owned.push(x); return x; };
   const tex = (kind, paint, w = 512, h = 512, rx = true, ry = true) => keep(sheet(w, h, (g, W, H) => paint(g, W, H, r), rx, ry));
   const solid = (color, more = {}) => keep(new THREE.MeshStandardMaterial({ color, roughness: .9, metalness: 0, ...more }));
+  // Share one close-grained board across furniture, structural posts and door leaves.
+  const wood = tex('cedar', (g, w, h, r) => {
+    g.fillStyle = '#e5c494'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 430; i++) {
+      const x = r() * w;
+      g.strokeStyle = r() < .5 ? '#5d361c42' : '#fff1cb66';
+      g.lineWidth = .4 + r() ** 4 * 3;
+      g.beginPath();
+      for (let j = 0; j <= 64; j++) {
+        const y = j / 64;
+        g.lineTo(x + Math.sin(y * Math.PI * 4 + x * .02) * 4 +
+          14 * Math.exp(-(((y - .42) * 10) ** 2)) * Math.sin(x * .06), y * h);
+      }
+      g.stroke();
+    }
+    grain(g, w, h, r, 7000);
+    age(g, w, h, .16, .28);
+  }, 256, 512);
+  const kernels = tex('wheat', (g, w, h, r) => {
+    g.fillStyle = '#92551e'; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 5600; i++) {
+      const x = r()*w, y = r()*h, a = r()*Math.PI;
+      g.fillStyle = ['#d49037','#efa945','#fdcd70','#e9b34e'][i%4];
+      g.beginPath(); g.ellipse(x,y,7,3.4,a,0,7); g.fill();
+      g.strokeStyle = '#6f3a1980'; g.stroke();
+      g.beginPath(); g.moveTo(x,y); g.lineTo(x+6*Math.cos(a),y+6*Math.sin(a)); g.stroke();
+    }
+  });
+  const plaster = keep(sampleMap(3,3)), metal = keep(sampleMap(2)), masonry = keep(sampleMap(5));
   const wallTex = {}, floorTex = {};
   const M = {
-    wall(style) { const key = WALLS[style] ? style : 'plain'; wallTex[key] ??= keep(new THREE.MeshStandardMaterial({ map: tex(key, WALLS[key], 512, 768, true, false), roughness: .95, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide })); return wallTex[key]; },
+    wall(style) { const key = WALLS[style] ? style : 'plain'; wallTex[key] ??= keep(new THREE.MeshStandardMaterial({ map: tex(key, WALLS[key], 512, 768, true, false), bumpMap: plaster, bumpScale:.007, roughness: .95, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide })); return wallTex[key]; },
     floor(kind) { const key = FLOORS[kind] ? kind : 'earth'; floorTex[key] ??= keep(new THREE.MeshStandardMaterial({ map: tex(key, FLOORS[key]), roughness: key === 'signinum' ? .7 : .97, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide })); return floorTex[key]; },
-    timber: solid('#5a3d24', { roughness: .85 }), darkTimber: solid('#33210f', { roughness: .9 }), paleTimber: solid('#a07a4c', { roughness: .85 }),
-    tufa: solid('#a79c86', { side: THREE.DoubleSide }), stone: solid('#8d8576'), lava: solid('#4a4744'), terracotta: solid('#b5633d', { roughness: .8 }), coarse: solid('#a8713f'),
-    gloss: solid('#191716', { roughness: .32, metalness: .1 }), bronze: solid('#8a6a2c', { roughness: .42, metalness: .75 }), iron: solid('#3b3a3c', { roughness: .6, metalness: .6 }),
-    wool: solid('#e4dccb', { roughness: 1 }), red: solid('#7d2a22', { roughness: 1 }), straw: solid('#bfa35a', { roughness: 1 }), grainHeap: solid('#c9a04a', { roughness: 1 }), sack: solid('#a89472', { roughness: 1 }),
+    timber: solid('#926544', { map: wood, roughness: .85 }), darkTimber: solid('#33210f', { roughness: .9 }), paleTimber: solid('#d4ad80', { map: wood, roughness: .85 }),
+    tufa: solid('#ccbda9', { map:masonry, side: THREE.DoubleSide }), stone: solid('#aba296',{map:plaster}), lava: solid('#4a4744'), terracotta: solid('#b5633d', { roughness: .8 }), coarse: solid('#a8713f'),
+    gloss: solid('#191716', { roughness: .32, metalness: .1 }), bronze: solid('#ebcd91', { map:metal, roughness: .46, metalness: .62 }), iron: solid('#3b3a3c', { roughness: .6, metalness: .6 }),
+    wool: solid('#e4dccb', { roughness: 1 }), red: solid('#7d2a22', { roughness: 1 }), straw: solid('#bfa35a', { roughness: 1 }), grainHeap: solid('#ffffff', { map: kernels, bumpMap: kernels, bumpScale: .015, roughness: 1 }), sack: solid('#d7ba88', { map: tex('sacking', fabric, 256, 256), roughness: 1 }),
     leaf: solid('#4f7a34', { roughness: 1, side: THREE.DoubleSide }), darkLeaf: solid('#34562a', { roughness: 1 }), soil: solid('#4a3a26', { roughness: 1 }), bark: solid('#6b5a48', { roughness: 1 }),
     wax: solid('#2a2018', { roughness: .5 }), papyrus: solid('#d8c79a'), clay: solid('#8b8378', { roughness: .95 }), paint: solid('#c8a24a', { roughness: .8 }), skin: solid('#c98b5f', { roughness: .8 }),
     ember: keep(new THREE.MeshStandardMaterial({ color: '#2a0d04', emissive: '#ff6a1c', emissiveIntensity: 2.2, roughness: 1 })), ash: solid('#5c5852', { roughness: 1 }),
@@ -232,7 +262,23 @@ function furnish(kit, p, era) {
     case 'waterjar': return group(handles(jar('urna', M.coarse), .3, .5, .15, M.coarse), jar('cup', M.coarse).translateX(.3));
     case 'quern': { const g = group(cyl(.24, .26, .12, M.lava, 0, .1, 0), cyl(.23, .23, .12, M.lava, 0, .23, 0), box(.5, .1, .5, M.timber, 0, 0, 0)); const h = cyl(.014, .014, .22, M.timber, .19, .35, 0, 5); g.add(h, ball(.06, M.grainHeap, 0, .345, 0, .5)); return g; }
     case 'saddlequern': { const g = group(kit.lathe([[0, 0], [.16, 0], [.2, .1], [.22, .34], [.17, .34], [.12, .12], [0, .1]], M.tufa, 12)); const pestle = cyl(.03, .045, .7, M.paleTimber, .06, .1, 0, 7); pestle.rotation.z = -.22; g.add(pestle); const slab = box(.5, .09, .3, M.lava, .55, 0, .1); slab.rotation.z = .08; g.add(slab); const rub = cyl(.06, .06, .3, M.lava, .5, .11, .1, 8); rub.rotation.x = Math.PI / 2; rub.position.y = .16; g.add(rub); return g; }
-    case 'sacks': { const g = group(), n = p.n ?? 3; for (let i = 0; i < n; i++) { const s = ball(.3, M.sack, (i % 3 - 1) * .42 + (r() - .5) * .08, .22 + Math.floor(i / 3) * .36, (i % 2) * .22 - .1, .72); s.scale.x = 1.15; g.add(s); } return g; }
+    case 'sacks': {
+      const g = group();
+      // Keep the empty folded sacks visible when the last grain is gone.
+      if (p.n === 0) for (let i=0;i<3;i++) {
+        const folded = box(.46,.036,.34,M.sack,0,i*.036,0);
+        folded.rotation.y=i*.16;
+        g.add(folded);
+      }
+      for (let i = 0; i < (p.n ?? 3); i++) {
+        const bag = kit.lathe([[.13,0],[.21,.04],[.235,.19],[.19,.33],[.048,.41],[.09,.49],[.01,.46]], M.sack);
+        bag.add(cyl(.052,.06,.035,M.timber,0,.39,0));
+        bag.position.set((i%3-1)*.44, Math.floor(i/3)*.38, (i%2)*.22-.1);
+        bag.rotation.z = (r()-.5)*.24;
+        g.add(bag);
+      }
+      return g;
+    }
     case 'hearth': {
       const g = group(p.low ? cyl(.46, .5, .12, M.stone, 0, 0, 0, 10) : box(1, .34, .78, M.tufa, 0, 0, 0)); const top = p.low ? .12 : .34;
       g.add(cyl(.3, .32, .03, M.ash, 0, top, 0, 12));
@@ -257,8 +303,47 @@ function furnish(kit, p, era) {
     }
     case 'counter': { const w = p.long ? 2.4 : 1.6, g = group(box(w, .9, .55, M.wall('rough'), 0, 0, 0), box(w + .06, .05, .62, M.tufa, 0, .9, 0)); if (p.cups) { for (let i = 0; i < 5; i++) { const c = jar('cup', M.gloss); c.position.set(-w / 2 + .25 + i * .22, .95, .1); g.add(c); } const k = jar('cauldron', M.gloss); k.scale.setScalar(.8); k.position.set(w / 2 - .4, .95, 0); g.add(k); } else { for (let i = 0; i < 3; i++) { const b = jar('bowl', M.gloss); b.scale.setScalar(1.4); b.position.set(-.4 + i * .4, .95, 0); g.add(b); } } return g; }
     case 'ladder': { const g = group(); for (const s of [-1, 1]) g.add(cyl(.025, .025, 2.6, M.paleTimber, s * .22, 0, 0, 5)); for (let i = 0; i < 8; i++) { const rung = cyl(.016, .016, .44, M.paleTimber, 0, .28 + i * .29, 0, 5); rung.rotation.z = Math.PI / 2; rung.position.y = .28 + i * .29; g.add(rung); } g.rotation.x = -.28; return group(g); }
-    case 'scales': { const g = group(cyl(.03, .05, 1.7, M.timber, 0, 0, 0, 7), box(.5, .06, .5, M.timber, 0, 0, 0)); const beam = cyl(.014, .014, 1.1, M.bronze, 0, 1.6, 0, 6); beam.rotation.z = Math.PI / 2 - .06; beam.position.y = 1.62; g.add(beam); for (const s of [-1, 1]) { g.add(cyl(.003, .003, .5, M.iron, s * .5, 1.12 + s * .03, 0, 3), jar('cauldron', M.bronze).translateX(s * .5).translateY(.98 + s * .03)); } const mod = cyl(.2, .17, .3, M.paleTimber, .7, 0, .5, 12); g.add(mod, cyl(.205, .205, .025, M.iron, .7, .27, .5, 12), ball(.19, M.grainHeap, .7, .3, .5, .35)); return g; }
-    case 'bin': { const w = p.w ?? 2.4, d = p.d ?? 2.6, g = group(box(.06, 1.25, d, M.paleTimber, w / 2, 0, 0), box(w, 1.25, .06, M.paleTimber, 0, 0, -d / 2), box(w, 1.25, .06, M.paleTimber, 0, 0, d / 2)); for (const z of [-d / 2, d / 2]) g.add(box(.1, 1.4, .1, M.timber, w / 2, 0, z)); if (p.level > .03) { const heap = ball(1, M.grainHeap, -w * .1, 0, 0, 1); heap.scale.set(w * .55, .25 + p.level * 1.05, d * .47); heap.castShadow = false; g.add(heap); } else g.add(box(w - .2, .02, d - .2, M.floor('planks'), -.05, 0, 0)); return g; }
+    case 'scales': {
+      const g = group(cyl(.038,.065,1.77,M.timber), box(.52,.085,.52,M.timber));
+      for (const y of [.08,.14,1.49,1.53,1.7]) {
+        const rad = .071 - y*.015;
+        g.add(cyl(rad,rad,.026,M.bronze,0,y,0,24));
+      }
+      const beam = group(box(1.16,.038,.03,M.bronze,0,-.019,0));
+      beam.position.set(0,1.62,-.06); beam.rotation.z = .06;
+      beam.add(box(.012,.13,.012,M.bronze),ball(.024,M.bronze,0,.13,0));
+      for (let i=-10; i<=10; i++) beam.add(box(.006, i%5 ? .014 : .032,.032,M.darkTimber,i*.05,-.017,0));
+      g.add(beam,ball(.034,M.bronze,0,1.62,-.09));
+      for (const side of [-1,1]) {
+        const x = side*.5, y = 1.62+side*.03;
+        const pan = kit.lathe([[0,0],[.095,.008],[.185,.045],[.214,.073],[.216,.084],[.204,.084],[.183,.055],[.09,.018],[0,.01]],M.bronze,40);
+        pan.position.set(x,y-.64,-.06);
+        for (let i=0;i<3;i++) {
+          const a = i*Math.PI*2/3, dx = Math.cos(a)*.2, dz = Math.sin(a)*.2;
+          const cord = cyl(.004,.004,Math.hypot(.56,.2),M.timber,dx/2,0,dz/2,6);
+          cord.position.y = .36;
+          cord.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(-dx,.56,-dz).normalize());
+          pan.add(cord,ball(.012,M.bronze,dx,.082,dz));
+        }
+        g.add(pan,ball(.029,M.bronze,x,y,-.06));
+      }
+      // A level cylinder of internal radius 12 cm and depth 19.2 cm holds 8.69 L.
+      const mod = group(cyl(.129,.129,.207,M.paleTimber,0,0,0,24),ball(.12,M.grainHeap,0,.207,0,.18));
+      for (const y of [.01,.177]) mod.add(cyl(.132,.132,.022,M.iron,0,y,0,24));
+      for (let i=0;i<12;i++) {
+        const a=i*Math.PI/6;
+        mod.add(ball(.005,M.bronze,.132*Math.sin(a),.188,.132*Math.cos(a)));
+      }
+      mod.position.set(.72,.63,.22);
+      g.add(mod,box(.44,.07,.44,M.timber,.72,.56,.22));
+      for (const x of [.56,.88]) for (const z of [.06,.38]) g.add(box(.06,.56,.06,M.timber,x,0,z));
+      return g;
+    }
+    case 'bin': { const w = p.w ?? 2.4, d = p.d ?? 2.6, g = group(box(.06, 1.25, d, M.paleTimber, w / 2, 0, 0), box(w, 1.25, .06, M.paleTimber, 0, 0, -d / 2), box(w, 1.25, .06, M.paleTimber, 0, 0, d / 2)); for (const z of [-d / 2, d / 2]) g.add(box(.1, 1.4, .1, M.timber, w / 2, 0, z)); for (const y of [.1,1.12]) {
+        g.add(box(.09,.09,d,M.timber,w/2,y,0));
+        for (const z of [-d/2,d/2]) g.add(box(w,.09,.09,M.timber,0,y,z));
+      }
+      if (p.level > .03) { const heap = ball(1, M.grainHeap, -w * .1, 0, 0, 1); heap.scale.set(w * .55, .25 + p.level * 1.05, d * .47); heap.castShadow = false; g.add(heap); } else g.add(box(w - .2, .02, d - .2, M.floor('planks'), -.05, 0, 0)); return g; }
     case 'statue': {
       const g = group(box(1.1, .9, .9, M.tufa, 0, 0, 0), box(1.22, .08, 1, M.tufa, 0, .9, 0));
       const body = kit.lathe([[0, 0], [.26, 0], [.24, .1], [.2, .6], [.23, 1.0], [.27, 1.28], [.2, 1.42], [.09, 1.5], [.08, 1.56], [0, 1.56]], M.terracotta, 16); body.position.y = .98; body.scale.z = .72; g.add(body);
@@ -343,7 +428,7 @@ function build(plan, kit, scene) {
     if (room.loft) { const l = room.loft; root.add(box(w, .1, z1 - l.z0, M.paleTimber, cx, l.height, (l.z0 + z1) / 2), box(w, .22, .16, beams, cx, l.height - .22, l.z0 + .08)); for (let x = x0 + .5; x < x1; x += .9) root.add(box(.12, .16, z1 - l.z0, beams, x, l.height - .16, (l.z0 + z1) / 2)); root.add(box(w - 1.2, .5, .04, M.paleTimber, cx - .6, l.height + .1, l.z0), box(1.7, .5, .8, M.sack, x0 + 1.1, l.height + .1, z1 - .6)); }
     if (room.posts) for (let z = z0 + 3; z < z1 - 1; z += 3.1) for (const x of [x0 + w * .31, x1 - w * .31]) root.add(box(.22, H, .22, beams, x, 0, z));
     // High slits let the wind through a granary and little light.
-    if (room.slits) for (let z = z0 + 2.4; z < z1 - 1; z += 3.1) for (const x of [x0, x1]) { const s = mesh(geo(new THREE.PlaneGeometry(.22, .8)), M.slit, x + (x === x0 ? .012 : -.012), H - 1, z, false); s.rotation.y = x === x0 ? Math.PI / 2 : -Math.PI / 2; s.userData.slit = true; flames.push(s); root.add(s); portals.push({ x: x + (x === x0 ? .5 : -.5), y: H - 1, z, area: .5, reach: 7 }); }
+    if (room.slits) for (let z = z0 + 2.4; z < z1 - 1; z += 3.1) for (const x of [x0, x1]) { const s = mesh(geo(new THREE.PlaneGeometry(.22, .8)), M.slit, x + (x === x0 ? .012 : -.012), H - 1, z, false); s.rotation.y = x === x0 ? Math.PI / 2 : -Math.PI / 2; s.userData.slit = true; flames.push(s); root.add(s); portals.push({ x: x + (x === x0 ? .5 : -.5), y: H - 1, z, area: 1.15, reach: 9, vent: true }); }
   }
   // Doorways: posts and a lintel, and what closes them.
   for (const o of plan.openings) {
@@ -455,7 +540,12 @@ export function createInterior(host) {
       // Lamps and fires: a few warm points. Where there are many, the brightest few carry the room.
       for (const l of made.lights.slice(0, economy ? 3 : 5)) { const p = new THREE.PointLight(l.fire ? 0xffa45c : l.ember ? 0xff7a3a : 0xffc47c, 0, l.fire ? 11 : 7, 1.6); p.position.set(l.x, l.y, l.z); p.userData = { base: l.fire ? 6.5 : l.ember ? .8 : 3.4, fire: l.fire, seed: l.x * 3.1 + l.z }; lamps.push(p); scene.add(p); }
       // Daylight comes in at openings: a soft point at each stands for the light of the sky spreading into the room.
-      const ranked = [...made.portals].sort((p, q) => q.area - p.area).slice(0, economy ? 3 : 6);
+      // Stagger the vents along the hall so the far end also receives sky light.
+      const ranked = made.portals.filter(o => !o.vent).sort((p, q) => q.area - p.area);
+      const vents = made.portals.filter(o => o.vent);
+      // One side per bay, alternating along the hall. Prefer the middle and far bays on economy.
+      for (const i of [4, 7, 0, 3, 8]) if (vents[i]) ranked.push(vents[i]);
+      ranked.splice(economy ? 3 : 6);
       for (const o of ranked) { const p = new THREE.PointLight(0xffffff, 0, o.reach, 1.5); p.position.set(o.x, o.y, o.z); p.userData = { area: o.area }; portalLights.push(p); scene.add(p); }
       // Under the roof opening: the shaft of light with the dust in it, and the rain when it rains.
       const hole = made.shafts[0];
@@ -488,6 +578,7 @@ export function createInterior(host) {
     key(name, down) { if (down) keys.add(name); else keys.delete(name); host.dirty = true; },
     /** A click walks towards the spot on the floor under it, if the way there is clear. */
     walkTo(p) {
+      if (plan.type === 'horreum' && host.onInspect?.(api.hover(p)?.title)) return true;
       pointer.set(p.x / host.width * 2 - 1, 1 - p.y / host.height * 2); raycaster.setFromCamera(pointer, camera);
       // A click on someone walks up to them: what they have to say is heard at arm's length.
       raycaster.far = 14; let who = raycaster.intersectObjects(figures?.marks ?? [], true)[0]?.object ?? null; while (who && !who.userData?.person) who = who.parent;
@@ -541,7 +632,9 @@ export function createInterior(host) {
       const world = host.world; webgl.getDrawingBufferSize(dimensions); const { x: w, y: h } = dimensions, economy = host.budget === 'economy';
       if (!target || target.width !== w || target.height !== h) { target?.dispose(); target = new THREE.WebGLRenderTarget(w, h, { type: webgl.extensions.has('EXT_color_buffer_float') ? THREE.HalfFloatType : THREE.UnsignedByteType, samples: economy ? 0 : Math.min(4, webgl.capabilities.maxSamples), depthBuffer: true }); postUniforms.imageMap.value = target.texture; }
       const latitude = latitudeOf(world), phase = host.lightPhase() ?? phaseOfHourAngle(latitude, world.day, AFTERNOON), hour = skyAt(latitude, world.day, phase, moonOf(world)), weather = skyOf(world), colours = skyColours(hour, weather), t = host.reducedMotion ? 0 : performance.now() / 1000;
-      figures?.update(t, lastDraw ? Math.min(.1, Math.max(0, t - lastDraw)) : 0, state); lastDraw = t;
+      const elapsed = lastDraw ? Math.max(0, t - lastDraw) : 0;
+      figures?.update(t, host.reducedMotion ? Infinity : elapsed, state);
+      lastDraw = t;
       const s = indoors(hour.sun), up = Math.max(0, s[1]), day = 1 - hour.night, sunlight = colours.sunlight * day * clamp(up * 6, 0, 1), overcast = weather === 'rain' || weather === 'storm';
       // The sun, through whatever is open to it.
       const b = made.bounds, cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2 - 3, len = Math.hypot(s[0], s[1], s[2]) || 1;
@@ -549,7 +642,7 @@ export function createInterior(host) {
       // The sky, falling straight down: at night it is the moon's share of light.
       const moonlight = hour.night * (hour.moonlight ?? 0) * (hour.moon && hour.moon.elevation > 0 ? 1 : .25), skyGain = day * (overcast ? .95 : 1.25) + moonlight * .1;
       sky.position.set(cx + 2, 60, cz + 3); sky.intensity = skyGain; sky.color.setRGB(mix(.55, .8, day * (overcast ? 1 : .2)), mix(.66, .86, day * .4), mix(.95, .98, day * .2));
-      hemi.intensity = .16 * day + .035 * hour.night + moonlight * .03; hemi.color.setRGB(...colours.horizon.map(v => Math.min(1, v + .15)));
+      hemi.intensity = (plan.type === 'horreum' ? .4 : .2) * day + .035 * hour.night + moonlight * .03; hemi.color.setRGB(...colours.horizon.map(v => Math.min(1, v + .15)));
       const tint = colours.horizon;
       // By day what comes in at a door is mostly sunlight thrown back off the ground and the walls outside: warm, not sky-blue.
       const warm = clamp(sunlight * 1.4, 0, 1);

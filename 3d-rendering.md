@@ -2,6 +2,10 @@
 
 The WebGL town uses an orthographic camera and parcel coordinates. The scene remains a projection of the simulation. Rendering never advances the simulation or its random number generator. The countryside and regional maps have separate renderers.
 
+## Model studies
+
+See [the opening town in play](previews/town-168.jpg) for the campaign view. These staged renders show the game models under test lighting. The [portrait study](previews/studio-study.jpg) shows three adult faces and the folds of the wool garments. The [guard detail](previews/muster-study.jpg) shows the fittings and both sides of the shields. The [temple view](previews/temple-study.jpg) puts the guards beside the podium for scale.
+
 ## Drawing a frame
 
 1. The town renderer updates actor transforms, camera visibility and nearby vegetation. The animation clock respects pause and reduced motion.
@@ -39,7 +43,13 @@ Wall and floor textures are painted on canvases at entry, from a seed taken from
 
 The people of a room (`interior-figures.js`) are built the same way as its furniture, from turned profiles and cylinders, one small group per person with joints at the shoulders, elbows, hips and neck. They are posed every frame from a table of resting positions per activity plus a few sine terms, and the head eases towards the walker when he is near and in front. A person who is no longer in the plan's list walks the plan's way out and is removed at the door. Indoors runs on its own clock, so this goes on while the calendar is paused.
 
-[A petitioner in the atrium](previews/interior-audience.jpg) · [A townsman's house at the first hour](previews/interior-first-hour.jpg) · [The atrium of the player's house](previews/interior-atrium.jpg) · [A hut by firelight](previews/interior-hut.jpg) · [The atrium at the third watch](previews/interior-night.jpg)
+The close figures and the adult street figures share a six-person portrait sheet. `portrait-mesh.js` builds a head by sections, adding the sockets, brow, cheek and nose in the front hemisphere. The indoor head uses 80 segments by 64 rings and the instanced street head uses 24 by 18. The denser mesh can shift its eyelid texture coordinates. Children keep their smaller stylised models. The lowest graphics setting and distant views use the original simplified street figures.
+
+The surface sheet holds wool, leather, bronze, plaster, oak and masonry. The last three add texture to the town buildings. Shields have a separate painted sheet fitted to the convex outer face. These sheets were generated for the game. The six portraits are fictional people. Specific motifs on the shields are conjectural.
+
+In a storehouse, the beam, pans and their cords share the collision point of the balance. The grain measure rests on a separate stand beside it. Its nominal interior is a cylinder of radius 12 cm and depth 19.2 cm (8.69 litres). The test in the casebook models grain by volume, with a possible reduction for a hidden floor. The exercise only reads the labels of objects picked by the walker. `src/grain-case.js` owns the arithmetic and `src/inquest.js` owns the casebook, its drawings and the current score. None of these become part of the world or its random stream.
+
+[Inside the granary](previews/horreum.jpg) · [The short measure](previews/short-measure.jpg) · [A petitioner in the atrium](previews/interior-audience.jpg) · [A townsman's house at the first hour](previews/interior-first-hour.jpg) · [The atrium of the player's house](previews/interior-atrium.jpg) · [A hut by firelight](previews/interior-hut.jpg) · [The atrium at the third watch](previews/interior-night.jpg)
 
 ## Streets and walls
 

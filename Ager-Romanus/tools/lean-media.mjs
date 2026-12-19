@@ -39,7 +39,7 @@ export function mediaBlocks(media,compact=false){
   const size=compact?` data-bytes="${m.bytes}"`:'';
   const body=compact?pack(Buffer.from(data,'base64')):data;
   return `<script type="application/octet-stream" id="ager-media-${m.id}"${size} data-mime="${m.mime}">${body}</script>`;
- }).join('')+`<script type="application/json" id="ager-media-manifest">${JSON.stringify(manifest)}</script>`;
+ }).join('\n')+`<script type="application/json" id="ager-media-manifest">${JSON.stringify(manifest)}</script>`;
 }
 export function leanMedia({root,full=false,cacheDir=resolve(root,'.cache/lean-media')}={}){
  const media=new Map(),pending=new Map(),canTranscode=!full&&ffmpegReady();

@@ -185,6 +185,20 @@ export class Soundscape {
   if(preview)source.start(0,0,duration);else source.start();
   return true;
  }
+ // Many tiny, irregular impacts on wood. A larger scoop runs for longer.
+ pour(sextarii){
+  if(!this.ready() || !this.effectsEnabled)return;
+  const c=this.ctx, rate=c.sampleRate, duration=.17+.042*(sextarii||8);
+  const buffer=c.createBuffer(1,Math.ceil(rate*duration),rate), samples=buffer.getChannelData(0);
+  for(let i=0;i<duration*1300;i++){
+   const at=Math.floor(this.random()*(samples.length-rate*.014));
+   const pitch=(800+this.random()*3000)*Math.PI*2/rate;
+   const gain=.032*this.random()*Math.sin(Math.PI*at/samples.length);
+   for(let j=0;j<rate*.012;j++) samples[at+j]+=gain*Math.sin(j*pitch)*Math.exp(-520*j/rate);
+  }
+  const source=c.createBufferSource();
+  source.buffer=buffer; source.connect(this.effects); source.start();
+ }
  /** Something happened (see CUES). A cue that has just sounded is not repeated at once. */
  cue(name){
   const cue=CUES[name];if(!cue||!this.ready()||!this.effectsEnabled)return false;const now=this.ctx.currentTime,last=this.lastCue.get(name);

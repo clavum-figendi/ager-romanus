@@ -2113,3 +2113,44 @@ body.indoors .weather-veil { display: none !important; }
 .vsigns small { display: block; color: #f3d58a; font-variant-numeric: lining-nums; }
 .vsigns p { margin: 5px 0 0; font-size: 13px; line-height: 1.4; color: #cfd3e0; }
 .vsky .vnote { margin: 12px 0 0; color: #aab2cc; }
+
+/* The granary casebook */
+.grain-banner, #inquest header {
+  color: #fff4d8; background: linear-gradient(90deg,#1b0e08ed, #241105a8 42%,transparent 80%), var(--art) center 40% / cover;
+  text-shadow: 0 2px 6px #170e06; text-align:left;
+}
+.grain-banner { display:grid; gap:5px; width:100%; margin:12px 0; padding:20px; border:1px solid #af8046; border-radius:9px; box-shadow:inset 0 0 0 4px #22140455; }
+.grain-banner:hover { filter:brightness(1.13); }
+.grain-banner strong { font:500 clamp(20px,2.2vw,30px)/1.2 var(--display); }
+.grain-banner span {font:600 13px var(--sans);}
+.grain-banner small,#inquest small,#grain-trail small {display:block; font:700 11px/1.5 var(--sans); letter-spacing:.14em; text-transform:uppercase; color:#f8ce82;}
+#inquest {margin:auto; padding:0; width:min(780px,95vw); max-height:93dvh; border:1px solid #ab7838; border-radius:12px; background:#f6ebd2; color:#352316; box-shadow:0 28px 90px #130a03ad; overscroll-behavior:contain; font:15px/1.45 var(--sans);}
+#inquest::backdrop {background:#100a05af;backdrop-filter:blur(4px);}
+#inquest header {position:relative; padding:clamp(54px,13vh,125px) 5% 22px; border-bottom:3px double #dda857;}
+#inquest h2 {margin:3px 0 0; font:500 clamp(26px,4vw,46px)/1.05 var(--display);color:inherit;}
+#inquest header button {position:absolute; right:12px;top:12px;border-radius:50%;width:40px;height:40px;background:#1a110acc;color:white;font-size:26px;}
+#inquest section {padding: 20px 5%; background:radial-gradient(ellipse at top,#fffbed,transparent);}
+#inquest p {margin:8px 0 14px;}
+#inquest .grain-lead {font:19px/1.4 var(--display);margin-top:0;}
+#inquest h3 {font:600 19px var(--display); margin:18px 0 8px;}
+#inquest section small {color:#893e26;margin-bottom:4px;}
+.grain-grid {display:grid; grid-template-columns:repeat(2,1fr);gap:8px;}
+.grain-row {display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
+.grain-row span,#grain-help,#inquest footer {color:#67503a;font-size:13px;}
+#inquest section button, #grain-trail {padding:11px 15px;border:1px solid #b7925b; border-radius:6px; background:#fff8e6;text-align:left;color:#452611;font:600 14px/1.4 var(--sans);}
+#inquest button:disabled {opacity:.55;}
+#inquest button[disabled]:has(small) {opacity:1;font-weight:400;background:#eaddc1;}
+#inquest section button:enabled:hover,#inquest section button[aria-pressed=true], #inquest section button.seal {background:#842e20;color:#fff4d9;}
+#inquest button:hover:enabled small {color:#fed395;}
+#inquest article {padding:16px;background:#e8d4af;border-left:4px solid #8a3322;margin-bottom:14px;}
+#inquest footer {border-top:1px solid #b6986d;margin-top:18px;padding-top:12px;}
+#grain-trail {position:fixed;z-index:42;right:18px;top:18px;background:#251710eb;color:#fff3db;max-width:290px;}
+body.photo #grain-trail,body:not(.indoors) #grain-trail,#grain-trail[hidden]{display:none;}
+@media(max-width:680px){
+ #grain-trail {top:40vh;right:8px;max-width:55vw;}
+ .grain-grid {grid-template-columns:1fr;}
+ #inquest section button {padding:9px;}
+}
+#inquest .grain-test {display:grid;grid-template-columns:30% auto;gap:14px;align-items:center;margin:14px 0;}
+.grain-test svg {width:100%;}
+@media(max-width:520px){#inquest .grain-test {grid-template-columns:1fr;} .grain-test svg {height:122px;}}

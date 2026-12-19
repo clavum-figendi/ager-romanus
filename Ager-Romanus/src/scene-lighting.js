@@ -80,7 +80,12 @@ void main(){
  }
  float amber=(1.-smoothstep(.12,.77,altitude))*sunlight*warmth;
  c*=mix(vec3(1.12,1.046,.935)+amber*vec3(.16,.005,-.134),vec3(.325,.424,.575),shade);
- c*=exp(-.135*occlusion);
+ // At low sun, dust in the lanes takes on the colour of the sky.
+ // Fade it off the roofs and keep the nearby edges of buildings crisp.
+ vec3 surface=(toWorld*vec4(vec3(st,d)*2.-1.,1.)).xyz;
+ float dust=amber*exp(-max(0.,surface.y)*1.6)*smoothstep(2.,11.,span);
+ c+=vec3(.056,.026,.008)*dust*(1.-.7*shade);
+ c*=exp(-.16*occlusion);
  // Cool skylight and a gentle falloff towards the edge of the lens.
  c+=vec3(.006,.009,.015)*(1.+shade);
  // Use view depth for aerial perspective. Preserve sharp nearby detail.

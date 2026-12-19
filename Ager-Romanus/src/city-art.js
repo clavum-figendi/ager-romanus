@@ -148,6 +148,30 @@ export function addTuscanTemple(put,x,ground,z,detailed=true){
   for(const sign of [-1,1]){at('box','marble',sign*.213,.838,face,.457,.018,.035,0,0,-sign*.373);at('box','gold',sign*.114,.805,face+end*.011,.084,.01,.01,0,0,-sign*.29);}}
  for(const sign of [-1,1]){at('box','roof',sign*.215,.849,-.049,.472,.034,.90,0,0,-sign*.373);if(detailed)for(let i=0;i<12;i++)at('sphere','pot',sign*.432,.782,-.468+i*.077,.014,.022,.015);at('pot','pot',sign*.405,.765,.387,.29,.49,.29);}
  at('cylinder','roofDark',0,.947,-.049,.023,.90,.023,Math.PI/2);
+ if(detailed){
+  // Paired timber doors, bronze strap hinges, a recessed coffered porch and
+  // terracotta cover tiles above the tegulae. Dimensions are in town parcels.
+  for(const side of [-1,1]){
+   for(let leaf=0;leaf<3;leaf++) box('wood',side*(.015+leaf*.027),.348,.046,.025,.296,.006);
+   for(const h of [.236,.462]){
+    box('bronze',side*.054,h,.051,.072,.012,.008);
+    for(const d of [.03,.069])at('sphere','gold',side*d,h,.057,.0035,.0035,.003);
+   }
+   for(let i=0;i<5;i++){
+    box('timber',side*(.035+i*.073),.642,.174,.017,.024,.33);
+    box('red',side*(.035+i*.073),.642,.346,.023,.027,.02);
+   }
+   for(let i=0;i<13;i++){
+    const dz=-.467+i*.07;
+    at('cylinder','roofDark',side*.217,.875,dz,.009,.463,.009,0,0,side*1.193);
+   }
+  }
+  for(const dz of [.106,.185,.266])box('ochre',0,.636,dz,.71,.011,.014);
+  for(let i=0;i<9;i++){
+   const a=Math.PI*i/8;
+   at('sphere','gold',.053*Math.cos(a),.807+.053*Math.sin(a),.394,.006,.006,.004);
+  }
+ }
  box('stone',.30,.056,.39,.13,.112,.104);box('marble',.30,.117,.39,.147,.014,.118);at('pot','bronze',.30,.124,.39,.46,.34,.46);
 }
 
@@ -163,6 +187,15 @@ export function furnishYard(put,tile,role,x,y,z,shopfront=false,detailed=true){
   else{at('box','stone',side*.43,.076,.10,.047,.12,.60);at('box','stone',side*.31,.078,.402,.29,.12,.045);for(let i=0;i<4;i++)at('sphere',i%2?'olive':'leaf',side*.35,.105,-.12+i*.13,.043,.06,.047);
    at('box','wood',-.16,.089,.415,.23,.026,.06);for(const dx of [-.23,-.09])at('box','stone',dx,.056,.415,.031,.055,.046);}
   jar(side*.36,-.40,.62);jar(side*.27,-.40,.45);
+  if(detailed&&shopfront){
+   // Folded cloth and small wares underneath the street awning.
+   for(let i=0;i<3;i++)at('box',['linen','red','sage'][i],-.063,.139+i*.011,.389,.072,.011,.077);
+   for(const dx of [.025,.077]){
+    at('amphora','pot',dx,.133,.388,.63,.63,.63);
+    for(const side of [-1,1])at('handle','pot',dx,.133,.388,.63,.63,.63,0,side<0?Math.PI:0);
+   }
+   for(const dx of [-.165,.165])at('cylinder','bronze',dx,.261,.45,.014,.017,.014);
+  }
  }else if(role==='granary'||role==='workshop'||role==='smithy'){
   for(let i=0;i<5;i++)jar(-.37+i%3*.082,.31+Math.floor(i/3)*.08,.54+(i%2)*.12);
   for(let i=0;i<3;i++)at('cylinder','timber',.32,.07+i*.047,.35,.031,.24,.031,0,0,Math.PI/2);
