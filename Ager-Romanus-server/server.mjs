@@ -3894,6 +3894,30 @@ import { resolve, dirname } from "node:path";
 // src/network.js
 import { deflateRawSync } from "node:zlib";
 
+// src/retainer.js
+var term = 30;
+var retained = (w) => w.queue?.find((e) => e.type === "retainer" && e.day > w.day);
+function retainerTerms(r) {
+  const rebate = r.type === "road" ? 4 : 2;
+  const advance2 = rebate * (5 + Math.ceil(r.travelDays / 3));
+  const saved = r.travelDays >= 4 ? 1 : 0;
+  return { rebate, advance: advance2, saved };
+}
+function retainerIssue(w, id2) {
+  if (!w.authority.spend || !w.authority.trade) return "You lack authority to contract for the town.";
+  if (retained(w)) return "One carrier is already retained.";
+  const r = w.routes[id2];
+  if (!r.open || r.closedUntil > w.day || r.condition < 20) return "The route is closed.";
+  if (w.treasury < retainerTerms(r).advance) return "The treasury cannot cover the advance.";
+  return "";
+}
+function hireCarrier(w, id2, schedule2, report3) {
+  const r = w.routes[id2], { advance: advance2 } = retainerTerms(r);
+  w.treasury -= advance2;
+  schedule2(w, w.day + term, 1, "retainer", { route: id2 });
+  report3(w, "region", "Carrier retained", w.neighbors[r.from].name + " \xB7 " + advance2 + " coins paid for " + term + " days of preferential freight.");
+}
+
 // src/sea-lanes.js
 var WAYPOINTS = Object.freeze({
   gades: [-6.6, 36.3],
@@ -10837,13 +10861,15 @@ function buildGraph(w) {
   const forum = w.geography ? builtTiles(w).find((t) => functioning(t) && role(w, t) === "forum") : null, cx = forum?.x ?? 12, cy = forum?.y ?? 13;
   const l = w.logistics, reached = access(w), nodes = [{ id: "city" }, { id: "external" }, ...w.neighbors.map((n) => ({ id: "n" + n.id })), ...w.neighbors.map((n) => ({ id: "port" + n.id })), ...l.stores.map((s) => ({ id: s.node })), ...w.estates.map((e) => ({ id: "estate" + e.id }))], edges = [];
   const risk = l.strategic, works2 = worksCount(w, (k) => getBuildings(w)[k]?.role), landing2 = hasWaterAccess(works2), guard = securityBonusBp(works2);
+  const contract = retained(w);
   for (const r of w.routes) {
     const water = r.type === "river" ? w.weather === "dry" ? 45 : w.weather === "storm" ? stormFactor(works2) : 100 : 100;
     const cap = Math.max(1, Math.floor(r.capacity * water * r.condition * (r.type === "road" ? 1e4 : harborCapacityBp(works2)) / 1e8)), open3 = r.open && r.closedUntil <= w.day && r.condition >= 20 && (r.type === "road" || landing2);
     const security = clamp(1e4 + (r.type === "road" ? risk.roadSecurityDelta : r.type === "sea" ? risk.seaSecurityDelta : 0) + (r.type === "river" ? 0 : guard), 0, 1e4);
     const days = r.travelDays, first = Math.max(1, Math.floor(days / 2)), second = Math.max(1, days - first), cost = r.type === "road" ? 18 : r.type === "river" ? 8 : 6;
     const a = "n" + r.from, b = ostia && r.id >= 4 && r.id <= 6 ? "n3" : "port" + r.from;
-    for (const [id2, from, to, d, c3] of [[`r${r.id}:a`, a, b, first, Math.floor(cost / 2) + Math.ceil((1e4 - security) / 1e3)], [`r${r.id}:b`, b, "city", second, Math.ceil(cost / 2)], [`r${r.id}:up-a`, "city", b, second + (r.type === "river" ? 2 : 0), Math.ceil(cost / 2) + (r.type === "river" ? 4 : 0)], [`r${r.id}:up-b`, b, a, first + (r.type === "river" ? 1 : 0), Math.floor(cost / 2) + (r.type === "river" ? 3 : 0)]]) edges.push({ id: id2, from, to, type: r.type, days: d, cost: c3, capacity: r.type === "river" && id2.includes(":up") ? Math.max(1, Math.floor(cap * 65 / 100)) : cap, open: open3, security, ...r.type === "river" ? { waterMin: 50, waterMax: 130 } : {} });
+    const { rebate, saved } = contract?.data.route === r.id ? retainerTerms(r) : { rebate: 0, saved: 0 };
+    for (const [id2, from, to, d, c3] of [[`r${r.id}:a`, a, b, first - saved, Math.floor(cost / 2) - rebate + Math.ceil((1e4 - security) / 1e3)], [`r${r.id}:b`, b, "city", second, Math.ceil(cost / 2)], [`r${r.id}:up-a`, "city", b, second + (r.type === "river" ? 2 : 0), Math.ceil(cost / 2) + (r.type === "river" ? 4 : 0)], [`r${r.id}:up-b`, b, a, first + (r.type === "river" ? 1 : 0), Math.floor(cost / 2) + (r.type === "river" ? 3 : 0)]]) edges.push({ id: id2, from, to, type: r.type, days: d, cost: c3, capacity: r.type === "river" && id2.includes(":up") ? Math.max(1, Math.floor(cap * 65 / 100)) : cap, open: open3, security, ...r.type === "river" ? { waterMin: 50, waterMax: 130 } : {} });
   }
   const sea = landing2, supply = l.strategic.externalSupplyBp;
   edges.push({ id: "external:in", from: "external", to: ostia ? "city" : "n3", type: "sea", days: 5, cost: 6, capacity: Math.max(1, Math.floor(800 * supply / 1e4)), open: sea && w.weather !== "storm", security: clamp(9500 + risk.seaSecurityDelta, 0, 1e4), seasonStart: 30, seasonEnd: 330 }, { id: "external:out", from: ostia ? "city" : "n3", to: "external", type: "sea", days: 4, cost: 5, capacity: 800, open: sea && w.weather !== "storm", security: clamp(9500 + risk.seaSecurityDelta, 0, 1e4), seasonStart: 30, seasonEnd: 330 });
@@ -12521,6 +12547,7 @@ function safeCommandType(c3) {
 function syntax(c3, w) {
   const type = safeCommandType(c3);
   if (type === null) return false;
+  if (type === "retainer") return newContracts(w) && Object.keys(c3).length === 2 && Object.hasOwn(c3, "route") && int5(c3.route, 0, w.routes.length - 1);
   if (type === "field") return newContracts(w) && Object.keys(c3).length === 3 && int5(c3.estate, 0, 19) && ["hands", "manure", "seed"].includes(c3.task);
   if (type === "convoy") return Object.keys(c3).length === 10 && int5(c3.limit, 0, 1e9) && w.routes.length === 8 && w.routes.every((r) => Object.hasOwn(c3, "r" + r.id) && int5(c3["r" + r.id], 0, 1e4)) && w.routes.some((r) => c3["r" + r.id] > 0);
   if (type === "civic.watch") return !!w.civic && Object.keys(c3).length === 2 && typeof c3.formation === "string" && Object.hasOwn(formations, c3.formation);
@@ -12640,6 +12667,10 @@ function validate(w, c3) {
     return validate(w, c3.command);
   }
   if (!syntax(c3, w)) return fail9("MALFORMED", "The command contains an invalid value, is incomplete, or has unexpected fields.");
+  if (type === "retainer") {
+    const reason = retainerIssue(w, c3.route);
+    return reason ? fail9("RETAINER", reason) : null;
+  }
   if (type === "field") {
     const { reason } = fieldQuote(w, c3.estate, c3.task);
     return reason ? fail9("FIELD", reason) : null;
@@ -12732,6 +12763,10 @@ function command(w, c3) {
   return r;
 }
 function apply2(w, c3) {
+  if (c3.type === "retainer") {
+    hireCarrier(w, c3.route, schedule, report2);
+    return { ok: true };
+  }
   if (c3.type === "field") {
     startFieldWork(w, c3, schedule, report2);
     return { ok: true };
@@ -13410,6 +13445,7 @@ function inspectionPending(w) {
 }
 function dispatchEvent(w, e, allocation, options) {
   if (e.type === "construction") construction(w, e, allocation);
+  else if (e.type === "retainer") report2(w, "region", "Carrier released", w.neighbors[w.routes[e.data.route].from].name + " \xB7 standard freight rates resume.");
   else if (e.type === "field") finishFieldWork(w, e.data, report2);
   else if (e.type === "festivalEnd") refresh(w);
   else if (e.type === "weather") weather(w);
@@ -13663,11 +13699,13 @@ function validateSchema(w) {
   }
   for (const e of w.queue) {
     record4(e, "day phase priority seq type data");
-    record4(e.data, e.type === "field" ? "estate task" : ["construction"].includes(e.type) ? "tile" : ["arrival", "decisionExpire"].includes(e.type) ? "id" : e.type === "errand" ? "command sent" : "");
+    record4(e.data, e.type === "retainer" ? "route" : e.type === "field" ? "estate task" : ["construction"].includes(e.type) ? "tile" : ["arrival", "decisionExpire"].includes(e.type) ? "id" : e.type === "errand" ? "command sent" : "");
     if (e.type === "errand") requireState2(syntax({ type: "errand", command: e.data.command }, w) && int5(e.data.sent, 0, w.day) && e.day > w.day && e.day === e.data.sent + errandDays(w, e.data.command), "errand on the road");
     if (e.type === "construction") requireState2(e.day === w.day + 1, "construction schedule");
     if (e.type === "decisionExpire") requireState2(typeof e.data.id === "string" && /^petition-\d+$/.test(e.data.id) && int5(Number(e.data.id.slice(9)), 0, w.nextDecision - 1) && e.day <= w.day + 90, "expiration identity");
   }
+  const carriers = w.queue.filter((e) => e.type === "retainer");
+  requireState2(carriers.length <= 1 && carriers.every((e) => newContracts(w) && int5(e.data.route, 0, w.routes.length - 1) && e.day <= w.day + term), "carrier contract");
   const contracts = fieldJobs(w);
   requireState2(contracts.length <= 3 && new Set(contracts.map((j) => j.data.estate)).size === contracts.length, "duplicate or excess field work");
   for (const j of contracts) requireState2(newContracts(w) && int5(j.data.estate, 0, 19) && ["hands", "manure"].includes(j.data.task) && j.day <= w.day + (j.data.task === "hands" ? 15 : 25), "field contract");
@@ -13679,7 +13717,7 @@ function validateSchema(w) {
   requireState2(w.queue.filter((e) => e.type === "festivalEnd").length === (w.festivalUntil > w.day ? 1 : 0) && w.queue.every((e) => e.type !== "festivalEnd" || e.day === w.festivalUntil), "festival end");
   for (const s of w.shipments) requireState2(w.queue.filter((e) => e.type === "arrival" && e.data.id === s.id).length === (s.status === "transit" ? 1 : 0), "shipment event cardinality");
 }
-var EVENT_PHASES = { field: 1, weather: 1, month: 4, harvest: 2, boundary: 0, hazard: 5, construction: 2, arrival: 3, festivalEnd: 7, returnLevy: 0, decisionExpire: 6, errand: 2 };
+var EVENT_PHASES = { retainer: 1, field: 1, weather: 1, month: 4, harvest: 2, boundary: 0, hazard: 5, construction: 2, arrival: 3, festivalEnd: 7, returnLevy: 0, decisionExpire: 6, errand: 2 };
 function validateWorld(w) {
   return validateSnapshot(w, false);
 }

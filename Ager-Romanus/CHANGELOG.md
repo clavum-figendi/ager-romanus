@@ -1,5 +1,14 @@
 # Ager Romanus · Changelog
 
+## 1.71.0 · The lookout
+
+Open **Region & trade → Neighbours & supply → Look out**. Choose a trading partner to turn toward it. The bearing and straight-line distance refer to the towns. The lookout combines a detailed foreground extending 2.6 km with a regional skyline out to 42 km. Return to the itinerary to follow a shipment.
+
+* Compare the heights around Alba Fucens, the narrow headland at Cosa and the low delta at Ostia. All 18 named sites now use measured terrain in the countryside and field survey. Contours adapt to the local relief. Regional maps use measured elevations too, and overland links favour gentler slopes.
+* In campaigns with current living contracts, open **Retain a carrier** before filling the manifest. Pay an advance for 30 days of reduced first-leg freight on one inbound route. Longer first legs also save a day. At a rebate of four coins per hundred, a 24-coin advance breaks even after six hundred grain in whole hundreds.
+* The retainer cannot open a blocked road or make a river navigable. A departure keeps its agreed arrival at the next stop even after the contract expires. Transfers still depend on weather, security, available capacity and funds.
+* Mapzen elevation tiles describe modern terrain. Waterways, coast adjustments, farms, vegetation and buildings are interpretations. The generated foundation retains fictional geography. Cato, *On Agriculture* 1.3, discusses access to markets and transport. The exclusive town contract, rates and timing are game rules.
+
 ## 1.70.0 · The field survey
 
 Open **Country → Survey** or **Almanac → Survey fields & hire hands**. Pick a numbered holding or use the list. Switch between crops, soil, labour and road access. **Visit holding** takes you to the same estate in the countryside.

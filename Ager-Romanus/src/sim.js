@@ -1,3 +1,4 @@
+import {retainerIssue,hireCarrier,term as carrierTerm} from './retainer.js';
 import {fieldQuote,fieldJobs,startFieldWork,finishFieldWork} from './field-work.js';
 import {formations,watchIssue} from './encounter.js';
 import {answerHearing,objection,civicDay,beginCivic,validateCivic,appointed,appraisal} from './civic-year.js';
@@ -205,6 +206,7 @@ function safeCommandType(c){
 }
 function syntax(c,w) {
  const type=safeCommandType(c);if(type===null)return false;
+ if(type==='retainer')return newContracts(w)&&Object.keys(c).length===2&&Object.hasOwn(c,'route')&&int(c.route,0,w.routes.length-1);
  if(type==='field')return newContracts(w)&&Object.keys(c).length===3&&int(c.estate,0,19)&&['hands','manure','seed'].includes(c.task);
  if(type==='convoy')return Object.keys(c).length===10&&int(c.limit,0,1000000000)&&w.routes.length===8&&
   w.routes.every(r=>Object.hasOwn(c,'r'+r.id)&&int(c['r'+r.id],0,10000))&&w.routes.some(r=>c['r'+r.id]>0);
@@ -285,6 +287,10 @@ function validate(w,c) {
   return validate(w,c.command);
  }
  if(!syntax(c,w)) return fail('MALFORMED','The command contains an invalid value, is incomplete, or has unexpected fields.');
+ if(type==='retainer'){
+  const reason=retainerIssue(w,c.route);
+  return reason?fail('RETAINER',reason):null;
+ }
  if(type==='field'){
   const {reason}=fieldQuote(w,c.estate,c.task);
   return reason?fail('FIELD',reason):null;
@@ -358,6 +364,7 @@ export function command(w,c) {
 }
 /** Carries out a validated command. The journal is the caller's business: an errand is journalled when sent, not when it lands. */
 function apply(w,c) {
+ if(c.type==='retainer'){hireCarrier(w,c.route,schedule,report);return {ok:true};}
  if(c.type==='field'){startFieldWork(w,c,schedule,report);return {ok:true};}
  if(c.type.startsWith('economy.'))return executeEconomyCommand(w,c);
  if(c.type==='fire.fight'){fightFire(w,c.tile,k=>role(w,k),fireCtx(w));refresh(w);return {ok:true};}
@@ -771,6 +778,7 @@ export function inspectionPending(w){return inspectionDays.has(w);}
 export function inspectQueue(w){return structuredClone(w.queue).sort(compareEvents);}
 function dispatchEvent(w,e,allocation,options){
   if(e.type==='construction') construction(w,e,allocation);
+  else if(e.type==='retainer') report(w,'region','Carrier released',w.neighbors[w.routes[e.data.route].from].name+' · standard freight rates resume.');
   else if(e.type==='field') finishFieldWork(w,e.data,report);
   else if(e.type==='festivalEnd') refresh(w);
   else if(e.type==='weather') weather(w);
@@ -931,11 +939,13 @@ function validateSchema(w) {
  }
  for(const e of w.queue) {
   record(e,'day phase priority seq type data');
-  record(e.data,e.type==='field'?'estate task':['construction'].includes(e.type)?'tile':['arrival','decisionExpire'].includes(e.type)?'id':e.type==='errand'?'command sent':'');
+  record(e.data,e.type==='retainer'?'route':e.type==='field'?'estate task':['construction'].includes(e.type)?'tile':['arrival','decisionExpire'].includes(e.type)?'id':e.type==='errand'?'command sent':'');
   if(e.type==='errand') requireState(syntax({type:'errand',command:e.data.command},w)&&int(e.data.sent,0,w.day)&&e.day>w.day&&e.day===e.data.sent+errandDays(w,e.data.command),'errand on the road');
   if(e.type==='construction') requireState(e.day===w.day+1,'construction schedule');
   if(e.type==='decisionExpire') requireState(typeof e.data.id==='string'&&/^petition-\d+$/.test(e.data.id)&&int(Number(e.data.id.slice(9)),0,w.nextDecision-1)&&e.day<=w.day+90,'expiration identity');
  }
+ const carriers=w.queue.filter(e=>e.type==='retainer');
+ requireState(carriers.length<=1&&carriers.every(e=>newContracts(w)&&int(e.data.route,0,w.routes.length-1)&&e.day<=w.day+carrierTerm),'carrier contract');
  const contracts=fieldJobs(w);
  requireState(contracts.length<=3&&new Set(contracts.map(j=>j.data.estate)).size===contracts.length,'duplicate or excess field work');
  for(const j of contracts)requireState(newContracts(w)&&int(j.data.estate,0,19)&&['hands','manure'].includes(j.data.task)&&j.day<=w.day+(j.data.task==='hands'?15:25),'field contract');
@@ -947,7 +957,7 @@ function validateSchema(w) {
  requireState(w.queue.filter(e=>e.type==='festivalEnd').length===(w.festivalUntil>w.day?1:0)&&w.queue.every(e=>e.type!=='festivalEnd'||e.day===w.festivalUntil),'festival end');
  for(const s of w.shipments) requireState(w.queue.filter(e=>e.type==='arrival'&&e.data.id===s.id).length===(s.status==='transit'?1:0),'shipment event cardinality');
 }
-const EVENT_PHASES={field:1,weather:1,month:4,harvest:2,boundary:0,hazard:5,construction:2,arrival:3,festivalEnd:7,returnLevy:0,decisionExpire:6,errand:2};
+const EVENT_PHASES={retainer:1,field:1,weather:1,month:4,harvest:2,boundary:0,hazard:5,construction:2,arrival:3,festivalEnd:7,returnLevy:0,decisionExpire:6,errand:2};
 export function validateWorld(w) { return validateSnapshot(w,false); }
 // A portable starting state deliberately has no journal. This is not a
 // recovery fallback: an ordinary save must account for its orders.

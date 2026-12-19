@@ -1,3 +1,8 @@
+import {retained,retainerTerms,retainerIssue,term} from './retainer.js';
+import {newContracts} from './contracts.js';
+import {placeForWorld} from './atlas-data.js';
+import {PLACE_COORDINATES} from './settlement-catalog.js';
+import {sightline,panorama} from './lookout.js';
 import wayfarers from './wayfarers.js';
 import artwork from './itinerary-art.js';
 import {carrierList,charterPlan,grainJourney,graphPass,regionalPlan} from './logistics.js';
@@ -82,9 +87,27 @@ function receipts(w,cargo){
  }).join('')}</div></section>`;
 }
 
+function offer(w,local){
+ if(!newContracts(w))return '';
+ const hired=retained(w);
+ if(hired){
+  const r=w.routes[hired.data.route];
+  return `<div class="it-pact"><b>${e(w.neighbors[r.from].name)} · ${mode[r.type]} ${r.id+1}</b><br>Retained until ${e(dayLabel(w,hired.day))} · rates applied</div>`;
+ }
+ return `<details class="it-pact"><summary>Retain a carrier · ${term} days</summary>
+ <small>Choose one for the town. New inbound first legs only. Closures still apply. Sign before filling the manifest.</small>
+ ${local.map(r=>{
+  const {advance,rebate,saved}=retainerTerms(w.routes[r.id]),reason=retainerIssue(w,r.id)||r.reason;
+  return `<button class="secondary" data-retain="${r.id}" ${reason?'disabled':''}>Reserve ${mode[r.type]} ${r.id+1} · ${advance} coins</button>
+  <small>${e(reason||`Save ${rebate} per 100 grain${saved?' and one day':''}.`)}</small>`;
+ }).join('')}</details>`;
+}
+
 export function mountDispatch(root,w,issue,initial=0){
  const rows=carrierList(w), cargo=w.shipments.filter(s=>s.to==='city'&&s.status==='transit');
  const reports=readSociety(w,{strict:true}).observations;
+ const home=placeForWorld(w),canLook=home&&w.options.scenario!=='generated-colony'&&w.neighbors.every(n=>Object.hasOwn(PLACE_COORDINATES,n.name));
+ let view=false;
  let active=initial, loads=empty(w),target=200,limit='';
  const observed=(id,subject)=>reports.findLast(o=>o.neighbor===id&&o.subject===subject);
  const find=selector=>root.querySelector(selector);
@@ -114,15 +137,26 @@ export function mountDispatch(root,w,issue,initial=0){
    }
    find('output').textContent=invalid?'Check the loads in red':!qty?'Choose a town and enter a load':n(qty)+' grain · '+n(freight)+' freight'+
      (unknown?' + unquoted grain':' · ≈ '+n(grain+freight)+' coins total');
+   for(const btn of root.querySelectorAll('[data-retain]')){
+    const r=rows[+btn.dataset.retain];
+    btn.disabled=invalid||qty>0||!!retainerIssue(w,r.id)||!r.capacity;
+   }
    find('[data-hire]').disabled=invalid||!qty||!w.authority.spend||!w.authority.trade;
   });
  }
  function draw(){
   const local=rows.filter(r=>r.from===active);
   const price=observed(active,'price'),stock=observed(active,'grain');
+  const sight=canLook&&sightline(home,PLACE_COORDINATES[w.neighbors[active].name]);
+  const facing=canLook?`Toward ${e(w.neighbors[active].name)} · ${sight.bearing}° · ${sight.km.toFixed(1)} km direct`:'';
   root.innerHTML=`<div class="it-title"><b>Grain convoys</b><span>${e(dayLabel(w,w.day))} · ${e(w.weather)} · ${rows.filter(r=>r.capacity).length} ways open</span></div>
-  <div class="it-desk"><div>${illustration(w,rows,active,cargo)}
-   <div class="it-key"><span>━━ Road</span><span>━━ Water</span><span>┄ Closed or full</span> <span>Itinerary · not to scale</span></div>
+  <div class="it-desk"><div class="it-side">
+   ${canLook?`<div class="it-switch"><button class="secondary" data-look aria-pressed="${view}">${view?'Show itinerary':'Look out'}</button><span>${facing}</span></div>`:''}
+   ${view?`<div class="it-horizon"><canvas width="1000" height="500" aria-label="${facing}"></canvas>
+   <div>${w.neighbors.map(n=>`<button data-face="${n.id}" aria-pressed="${active===n.id}">${e(n.name)}</button>`).join('')}</div></div>
+   <small>Elevated view from ${e(home.name)} · modern relief, reconstructed water and illustrative buildings. The compass points toward distant towns.</small>`:''}
+   <div ${view?'hidden':''}>${illustration(w,rows,active,cargo)}
+   <div class="it-key"><span>━━ Road</span><span>━━ Water</span><span>┄ Closed or full</span> <span>Itinerary · not to scale</span></div></div>
   </div><section class="it-tablet"><b>${e(w.neighbors[active].name)}</b>
   <div class="it-letter">${[price,stock].filter(Boolean).map(o=>e(reportLine(o))).join('<br>')||'No report yet. Send a letter for news of stores.'}</div>
   ${local.map(r=>{
@@ -131,7 +165,7 @@ export function mountDispatch(root,w,issue,initial=0){
    <small>${p?p.days+' days · '+n(r.capacity)+' free':r.reason}</small></span>
    ${p?`<input type="number" aria-label="${mode[r.type]} ${r.id+1} grain" data-load="${r.id}" min="0" max="${r.capacity}" value="${loads[key(r)]}"><small data-bill="${r.id}"></small>`:''}</label>`;
   }).join('')}
-  <small>Only the first leg is booked. Onward freight and arrival may change at transfer.</small></section></div>
+  <small>Only the first leg is booked. Onward freight and arrival may change at transfer.</small>${offer(w,local)}</section></div>
   <div class="it-tools"><label>Plan across towns <input type="number" min="1" max="80000" value="${target||''}" aria-label="Total grain requested" data-target required></label>
   <button class="secondary" data-fill="rate">Low freight</button><button class="secondary" data-fill="days">Earliest arrivals</button>
   <label>Coin limit <input type="number" placeholder="None" min="1" max="1000000000" value="${limit}" data-limit></label>
@@ -140,6 +174,7 @@ export function mountDispatch(root,w,issue,initial=0){
   <small>${!w.authority.spend||!w.authority.trade?'You lack authority to contract for the town. ':''}Suggestions replace the manifest and fill up to the available space. Estimates use letters. The limit covers today’s purchase and freight. Later diversions may cost extra. The order succeeds or fails as a whole.</small>
   ${receipts(w,cargo)}
   <details><summary>How the carriers travel</summary><p>Heavy loads often went by water when a navigable river or harbour was close. Unloading, finding carts and changing carriers could erase the saving. Cato, <i>On Agriculture</i> 1.3, values access to a good road, navigable river or sea. In 135 he includes cartage in buying an olive mill. The painted towns, freight rates and transit times here illustrate the game’s network.</p></details>`;
+  if(view)panorama(find('canvas'),w,active);
   refresh();
  }
  root.oninput=ev=>{
@@ -154,6 +189,9 @@ export function mountDispatch(root,w,issue,initial=0){
   const b=ev.target.closest('button');
   if(!b||b.dataset.trip)return;
   ev.stopPropagation();
+  if(b.hasAttribute('data-retain'))return issue({type:'retainer',route:+b.dataset.retain},active);
+  if(b.hasAttribute('data-look'))view=!view;
+  if(b.hasAttribute('data-face'))active=+b.dataset.face;
   if(b.hasAttribute('data-hire')){if(find('[data-limit]').reportValidity())issue({type:'convoy',limit:Number(limit),...loads},active);return;}
   if(b.hasAttribute('data-stop'))active=Number(b.dataset.stop);
   if(b.hasAttribute('data-clear')){loads=empty(w);limit='';}
@@ -163,6 +201,8 @@ export function mountDispatch(root,w,issue,initial=0){
    active=rows.find(r=>loads[key(r)])?.from??active;
   }
   draw();
+  if(b.hasAttribute('data-look'))find('[data-look]').focus({preventScroll:true});
+  if(b.hasAttribute('data-face'))find('[data-face="'+active+'"]').focus({preventScroll:true});
   if(b.hasAttribute('data-stop'))find('[data-stop="'+active+'"]').focus({preventScroll:true});
  };
  draw();

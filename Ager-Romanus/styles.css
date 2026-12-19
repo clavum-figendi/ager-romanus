@@ -2271,3 +2271,21 @@ body.photo #grain-trail,body:not(.indoors) #grain-trail,#grain-trail[hidden]{dis
  .fo header {min-height:94px;padding-block:9px}
 
 }
+
+.it-side {min-width:0}
+.it-switch {display:flex;align-items:center;gap:12px;margin:0 0 7px;font:italic 15px Georgia,serif;color:#663a20}
+.it-switch button {flex-shrink:0}
+.it-horizon {position:relative;overflow:hidden;border:2px solid #674529;border-radius:6px;box-shadow:0 2px 6px #45301a42;margin:0 0 6px}
+.it-horizon canvas {display:block;width:100%;height:auto}
+.it-horizon div {position:static;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:5px;background:#39261a}
+.it-horizon button {border:1px solid #f5cd80;color:#ffecc1;background:#332318eb;border-radius:4px;font:bold 15px Georgia;padding:7px 1px;overflow-wrap:anywhere}
+.it-horizon button[aria-pressed=true],.it-horizon button:hover{background:#972f1e;color:white}
+.it-pact {border-top:1px solid #976c40;margin-top:8px;padding:8px 0 0;color:#66341e;font:14px Georgia,serif}
+.it-pact summary {cursor:pointer;font-weight:bold}
+.it-pact small {display:block;margin:5px 0}
+.it-pact button {width:100%}
+@media(max-width:600px){
+ .it-horizon button {font-size:12px}
+ .it-horizon div {grid-template-columns:repeat(2,1fr);position:static;background:#39261a;padding:5px}
+ .it-switch {font-size:13px}
+}

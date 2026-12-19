@@ -64,3 +64,15 @@ Existing Pleiades, Natural Earth and OpenStreetMap layers retain their separate
 terms and credits in geography.txt. Building miniatures derived from0A.D. retain
 CC BY-SA3.0 under0ad-art.txt; combining them visually with terrain does not turn
 those imported images into original MIT artwork.
+
+Additional windows in 1.71 (same Terrain Tiles providers and terms above)
+https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png
+tools/colony-relief.py decodes Terrarium RGB values, clamps bathymetry to
+sea level and interpolates pixel-centred samples onto north-first longitude
+and latitude grids. Local windows use zoom 11 (161 × 121 samples) and the
+17 regional windows outside the Latium sheet use zoom 8 (321 × 257).
+Rounded metre deltas are compressed in content/geography/colony-relief.js.
+The lookout adds perspective, vegetation, lighting, illustrative structures
+and reconstructed waterways. The Cosa headland has been interpolated on the
+Natural Earth coast with reference to the relief. None of the adapted grids
+is a reconstruction of Republican ground levels.

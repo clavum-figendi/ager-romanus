@@ -1,3 +1,5 @@
+import {TERRITORY_LAND} from './atlas-data.js';
+import {measuredRelief} from './colony-relief.js';
 import wayfarers from './wayfarers.js';
 import {AtlasView} from './atlas-view.js';
 import {ATLAS_GEOGRAPHY,ATLAS_CREDITS,placeForWorld} from './atlas-data.js';
@@ -25,7 +27,7 @@ const relief=(key,make)=>{if(!reliefs.has(key))reliefs.set(key,make());return re
 // This keeps continuous land outside the DEM without adding clipped-box shores.
 const detail=ATLAS_GEOGRAPHY.latium.land.features[0].geometry.coordinates[0];
 const refine=coordinates=>typeof coordinates[0]?.[0]==='number'?refineCoastRing(coordinates,detail):coordinates.map(refine);
-const LAND=ATLAS_GEOGRAPHY.world.land.features.map(f=>({...f,geometry:{...f.geometry,coordinates:refine(f.geometry.coordinates)}}));
+const LAND=TERRITORY_LAND.map(f=>({...f,geometry:{...f.geometry,coordinates:refine(f.geometry.coordinates)}}));
 
 /** Observational Canvas map. Miniatures are symbols, never simulated city stock. */
 const overlaps=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
@@ -39,7 +41,7 @@ function toSea(course){
 // The course of a route over a grid of the map window: the cheapest chain of cells of its element (open water for a
 // sea lane; dry land clear of lakes for a road, lakes being [name, lon, lat, rx, ry]) from any such cell near one town
 // to any near the other. Returns [lon, lat] points from town to town, or null when the element does not join them.
-function gridCourse(from,to,{land,lakes,sea,bounds}){
+function gridCourse(from,to,{land,lakes,sea,bounds,relief}){
  const [w,s,e,n]=bounds,cols=150,cell=(e-w)/cols,rows=Math.ceil((n-s)/cell),N=cols*rows;
  const at=i=>[w+(i%cols+.5)*cell,n-(Math.floor(i/cols)+.5)*cell],index=([x,y])=>Math.min(rows-1,Math.max(0,Math.floor((n-y)/cell)))*cols+Math.min(cols-1,Math.max(0,Math.floor((x-w)/cell)));
  const inLake=([x,y])=>lakes.some(([,lon,lat,rx,ry])=>Math.hypot((x-lon)/rx,(y-lat)/ry)<1.1);
@@ -47,13 +49,22 @@ function gridCourse(from,to,{land,lakes,sea,bounds}){
  // Cells of the element within a few miles of a town (the walk down to its harbour). A town beyond the window is met where its bearing leaves the window: the search widens by the distance outside.
  const near=p=>{const out=[],q=[Math.min(e,Math.max(w,p[0])),Math.min(n,Math.max(s,p[1]))],c=index(q),r=Math.ceil(((sea?.14:.03)+Math.min(.5,Math.hypot(p[0]-q[0],p[1]-q[1])))/cell);for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const x=c%cols+dx,y=Math.floor(c/cols)+dy;if(x>=0&&y>=0&&x<cols&&y<rows&&ok[y*cols+x]&&dx*dx+dy*dy<=r*r)out.push(y*cols+x);}return out;};
  const starts=near(from),goals=new Set(near(to));if(!starts.length||!goals.size)return null;
+ // Prefer valleys and gentle passes when sketching overland corridors.
+ // The costs here only shape the ink. Carrier tariffs are authoritative.
+ const height=!sea&&relief?Float32Array.from(ok,(valid,i)=>valid?relief.sample(...at(i)):0):null;
+ const km=cell*111.32,cos=Math.cos((s+n)*Math.PI/360);
  const cost=new Float64Array(N).fill(Infinity),prev=new Int32Array(N).fill(-1),heap=[];
  const push=(i,c)=>{heap.push([c,i]);let k=heap.length-1;while(k){const u=(k-1)>>1;if(heap[u][0]<=heap[k][0])break;[heap[u],heap[k]]=[heap[k],heap[u]];k=u;}};
  const pop=()=>{const top=heap[0],last=heap.pop();if(heap.length){heap[0]=last;let k=0;for(;;){const l=2*k+1,r=l+1;let m=k;if(l<heap.length&&heap[l][0]<heap[m][0])m=l;if(r<heap.length&&heap[r][0]<heap[m][0])m=r;if(m===k)break;[heap[m],heap[k]]=[heap[k],heap[m]];k=m;}}return top;};
  for(const i of starts){const [x,y]=at(i),c=Math.hypot(x-from[0],y-from[1])/cell;cost[i]=c;push(i,c);}
  let end=-1;
  while(heap.length){const [c,i]=pop();if(c>cost[i])continue;if(goals.has(i)){end=i;break;}const x=i%cols,y=Math.floor(i/cols);
-  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=cols||ny>=rows)continue;const j=ny*cols+nx,d=c+(dx&&dy?1.414:1);if(ok[j]&&d<cost[j]){cost[j]=d;prev[j]=i;push(j,d);}}}
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=cols||ny>=rows)continue;const j=ny*cols+nx;
+   if(!ok[j])continue;
+   const distance=Math.hypot(dx*cos,dy);
+   const grade=height?Math.abs(height[j]-height[i])/(1000*distance*km):0;
+   const d=c+distance*(1+140*grade*grade);
+   if(d<cost[j]){cost[j]=d;prev[j]=i;push(j,d);}}}
  if(end<0)return null;
  const cells=[];for(let i=end;i>=0;i=prev[i])cells.push(at(i));cells.reverse();
  const step=Math.max(1,Math.round(cells.length/14));return [from,...cells.filter((_,k)=>k%step===0),cells.at(-1),to];
@@ -109,7 +120,7 @@ export class RegionalView extends AtlasView{
   engraveSea(c,this.width,this.height);
   this.rippleLayer??=document.createElement('canvas');engraveCoast(c,coast,this.rippleLayer,this.dpr,world?.5:1);
   c.fillStyle='#99a36f';c.fill(coast,'evenodd');c.save();c.clip(coast,'evenodd');
-  const raster=world?relief('world',()=>reliefImage({bounds:[-11,27,40,48],features:LAND,width:1400,elevation:worldElevation(),shade:1.1})):profile?relief(placeForWorld(this.world).id,()=>{const [w,s,e,n]=profile.bounds,dw=(e-w)*.5,dh=(n-s)*.5;return reliefImage({bounds:[w-dw,s-dh,e+dw,n+dh],features:LAND,width:900,elevation:profileElevation(profile),shade:1.3});}):null;
+  const raster=world?relief('world',()=>reliefImage({bounds:[-11,27,40,48],features:LAND,width:1400,elevation:worldElevation(),shade:1.1})):profile?relief(placeForWorld(this.world).id,()=>{const [w,s,e,n]=profile.bounds,dw=(e-w)*.5,dh=(n-s)*.5;return reliefImage({bounds:[w-dw,s-dh,e+dw,n+dh],features:LAND,width:1250,elevation:measuredRelief(placeForWorld(this.world).id,true)?.sample??profileElevation(profile),shade:1.5,fade:false});}):null;
   if(raster){const [w,s,e,n]=raster.bounds,a=this.project(w,n),b=this.project(e,s);c.imageSmoothingEnabled=true;c.drawImage(raster.image,a.x,a.y,b.x-a.x,b.y-a.y);}
   else{if(!this.terrain)this.buildTerrain();const [w,s,e,n]=REGIONAL_BOUNDS,a=this.project(w,n),b=this.project(e,s);c.imageSmoothingEnabled=true;c.drawImage(this.terrain,a.x,a.y,b.x-a.x,b.y-a.y);}
   if(!world){const elevation=raster?(lon,lat)=>raster.sample(lon,lat):terrainElevation;this.fields(c,elevation);this.woods(c,elevation);}
@@ -173,7 +184,7 @@ export class RegionalView extends AtlasView{
    // Sea lanes bow out to sea in one sweep; roads and rivers wind across the country between the two towns.
    const mx=(from.x+to.x)/2,my=(from.y+to.y)/2,dx=to.x-from.x,dy=to.y-from.y,len=Math.hypot(dx,dy)||1,bow=(sea?.22:river?.08:.05)*len*(r.from%2?1:-1),cx=mx-dy/len*bow,cy=my+dx/len*bow;
    c.save();c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(from.x,from.y);
-   const key=`${home.id}/${r.from}/${r.type}`,course=river?null:(this.courses2??=new Map()).get(key)??this.courses2.set(key,gridCourse([home.lon,home.lat],at,{land:this.land(),lakes,sea,bounds:this.profile.bounds})).get(key);
+   const key=`${home.id}/${r.from}/${r.type}`,course=river?null:(this.courses2??=new Map()).get(key)??this.courses2.set(key,gridCourse([home.lon,home.lat],at,{land:this.land(),lakes,sea,bounds:this.profile.bounds,relief:measuredRelief(home.id,true)})).get(key);
    let mid=null;
    if(course){const p=course.map(([lon,lat])=>this.project(lon,lat));mid=p[Math.floor(p.length/2)];for(let i=1;i<p.length-1;i++)c.quadraticCurveTo(p[i].x,p[i].y,(p[i].x+p[i+1].x)/2,(p[i].y+p[i+1].y)/2);c.lineTo(to.x,to.y);}
    else if(sea)c.quadraticCurveTo(cx,cy,to.x,to.y);

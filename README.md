@@ -1,8 +1,19 @@
-# Ager Romanus · 1.70.0
+# Ager Romanus · 1.71.0
 
 **Govern a town of the Roman Republic. Feed it, build it, keep your office.**
 
 Ager Romanus is a historical city-builder that runs in a browser. In most campaigns you are one of a town's two elected magistrates. With The civic year enabled, you serve by appointment at Tarraco instead. You commission the public works (streets, wells, granaries, temples, walls) and the households decide the rest for themselves: where to build, what to sow, whom to vote for. Harvests fail, Rome calls for soldiers and grain, rivals court the voters, and your term comes up for review.
+
+### New in 1.71 · The lookout
+
+Open **Region & trade → Neighbours & supply → Look out**. Choose a trading partner to turn toward it. The bearing and straight-line distance refer to the towns. The lookout combines a detailed foreground extending 2.6 km with a regional skyline out to 42 km. Return to the itinerary to follow a shipment.
+
+* Compare the heights around Alba Fucens, the narrow headland at Cosa and the low delta at Ostia. All 18 named sites now use measured terrain in the countryside and field survey. Contours adapt to the local relief. Regional maps use measured elevations too, and overland links favour gentler slopes.
+* In campaigns with current living contracts, open **Retain a carrier** before filling the manifest. Pay an advance for 30 days of reduced first-leg freight on one inbound route. Longer first legs also save a day. At a rebate of four coins per hundred, a 24-coin advance breaks even after six hundred grain in whole hundreds.
+* The retainer cannot open a blocked road or make a river navigable. A departure keeps its agreed arrival at the next stop even after the contract expires. Transfers still depend on weather, security, available capacity and funds.
+* Mapzen elevation tiles describe modern terrain. Waterways, coast adjustments, farms, vegetation and buildings are interpretations. The generated foundation retains fictional geography. Cato, *On Agriculture* 1.3, discusses access to markets and transport. The exclusive town contract, rates and timing are game rules.
+
+[Lookout](previews/lookout.jpg) · [Phone](previews/lookout-phone.jpg) · [All 18 landscapes](previews/landscapes.jpg)
 
 ### New in 1.70 · The field survey
 

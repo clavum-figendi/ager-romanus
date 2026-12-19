@@ -1,3 +1,4 @@
+import {retained,retainerTerms} from './retainer.js';
 import {tenantHarvest} from './realm.js';
 import {newContracts} from './contracts.js';
 import {validateRequiredMarkets} from './scenario-contracts.js';
@@ -66,13 +67,15 @@ function buildGraph(w){
  const forum=w.geography?builtTiles(w).find(t=>functioning(t)&&role(w,t)==='forum'):null,cx=forum?.x??12,cy=forum?.y??13;
  const l=w.logistics,reached=access(w),nodes=[{id:'city'},{id:'external'},...w.neighbors.map(n=>({id:'n'+n.id})),...w.neighbors.map(n=>({id:'port'+n.id})),...l.stores.map(s=>({id:s.node})),...w.estates.map(e=>({id:'estate'+e.id}))],edges=[];
  const risk=l.strategic,works=worksCount(w,k=>getBuildings(w)[k]?.role),landing=hasWaterAccess(works),guard=securityBonusBp(works);
+ const contract=retained(w);
  for(const r of w.routes){
   const water=r.type==='river'?(w.weather==='dry'?45:w.weather==='storm'?stormFactor(works):100):100;
   const cap=Math.max(1,Math.floor(r.capacity*water*r.condition*(r.type==='road'?10000:harborCapacityBp(works))/100000000)),open=r.open&&r.closedUntil<=w.day&&r.condition>=20&&(r.type==='road'||landing);
   const security=clamp(10000+(r.type==='road'?risk.roadSecurityDelta:r.type==='sea'?risk.seaSecurityDelta:0)+(r.type==='river'?0:guard),0,10000);
   const days=r.travelDays,first=Math.max(1,Math.floor(days/2)),second=Math.max(1,days-first),cost=r.type==='road'?18:r.type==='river'?8:6;
   const a='n'+r.from,b=ostia&&r.id>=4&&r.id<=6?'n3':'port'+r.from;
-  for(const [id,from,to,d,c] of [[`r${r.id}:a`,a,b,first,Math.floor(cost/2)+Math.ceil((10000-security)/1000)],[`r${r.id}:b`,b,'city',second,Math.ceil(cost/2)],[`r${r.id}:up-a`,'city',b,second+(r.type==='river'?2:0),Math.ceil(cost/2)+(r.type==='river'?4:0)],[`r${r.id}:up-b`,b,a,first+(r.type==='river'?1:0),Math.floor(cost/2)+(r.type==='river'?3:0)]])edges.push({id,from,to,type:r.type,days:d,cost:c,capacity:r.type==='river'&&id.includes(':up')?Math.max(1,Math.floor(cap*65/100)):cap,open,security,...(r.type==='river'?{waterMin:50,waterMax:130}:{})});
+  const {rebate,saved}=contract?.data.route===r.id?retainerTerms(r):{rebate:0,saved:0};
+  for(const [id,from,to,d,c] of [[`r${r.id}:a`,a,b,first-saved,Math.floor(cost/2)-rebate+Math.ceil((10000-security)/1000)],[`r${r.id}:b`,b,'city',second,Math.ceil(cost/2)],[`r${r.id}:up-a`,'city',b,second+(r.type==='river'?2:0),Math.ceil(cost/2)+(r.type==='river'?4:0)],[`r${r.id}:up-b`,b,a,first+(r.type==='river'?1:0),Math.floor(cost/2)+(r.type==='river'?3:0)]])edges.push({id,from,to,type:r.type,days:d,cost:c,capacity:r.type==='river'&&id.includes(':up')?Math.max(1,Math.floor(cap*65/100)):cap,open,security,...(r.type==='river'?{waterMin:50,waterMax:130}:{})});
  }
  const sea=landing,supply=l.strategic.externalSupplyBp;
  edges.push({id:'external:in',from:'external',to:ostia?'city':'n3',type:'sea',days:5,cost:6,capacity:Math.max(1,Math.floor(800*supply/10000)),open:sea&&w.weather!=='storm',security:clamp(9500+risk.seaSecurityDelta,0,10000),seasonStart:30,seasonEnd:330},{id:'external:out',from:ostia?'city':'n3',to:'external',type:'sea',days:4,cost:5,capacity:800,open:sea&&w.weather!=='storm',security:clamp(9500+risk.seaSecurityDelta,0,10000),seasonStart:30,seasonEnd:330});

@@ -1,3 +1,4 @@
+import {TERRITORY_LAND} from './atlas-data.js';
 import {pixelDensity} from './scene-scale.js';
 import {townOf} from './towns.js';
 
@@ -7,7 +8,6 @@ import {hinterlandModel,estateLane} from './hinterland-model.js';
 import {hinterlandActions} from './hinterland-ui.js';
 import {noise} from './scene-model.js';
 import {reliefImage,fbm} from './cartography.js';
-import {ATLAS_GEOGRAPHY} from './atlas-data.js';
 import {ANCIENT_SEA,MARSHES,ancientWater,marshAt,inRing} from './ancient-coast.js';
 import {RURAL_WIDTH,RURAL_HEIGHT} from './hinterland-geo.js';
 import {roughRing} from './landscape-edges.js';
@@ -68,7 +68,7 @@ export class HinterlandView{
   const key=geo.place.id;
   if(this.geoKey!==key){
    this.geoKey=key;
-   this.geoRelief=reliefImage({bounds:geo.bounds,features:ATLAS_GEOGRAPHY.world.land.features,width:900,elevation:geo.elevation,shade:geo.inDem?2.4:1.6,water:ancientWater,fade:false});
+   this.geoRelief=reliefImage({bounds:geo.bounds,features:TERRITORY_LAND,width:900,elevation:geo.elevation,shade:geo.inDem?2.4:1.6,water:ancientWater,fade:false});
    const {unproject,cell,town}=geo,inside=(x,y,p)=>p&&inRing(x,y,p);
    this.geoWoods=[];
    for(let y=30;y<RURAL_HEIGHT;y+=24)for(let x=20;x<RURAL_WIDTH;x+=24){

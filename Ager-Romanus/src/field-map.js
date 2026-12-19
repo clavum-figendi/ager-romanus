@@ -1,4 +1,4 @@
-import {ATLAS_GEOGRAPHY} from './atlas-data.js';
+import {TERRITORY_LAND} from './atlas-data.js';
 import {ANCIENT_SEA,ancientWater,inRing,marshAt} from './ancient-coast.js';
 import {reliefImage,compassRose,agePaper,woodGlyph,fbm,engraveCoast,engraveSea,mapName} from './cartography.js';
 import {noise} from './scene-model.js';
@@ -48,9 +48,9 @@ function base(model){
  const c=paper.getContext('2d');
  c.fillStyle='#ddc796';c.fillRect(0,0,W,H);
  if(geo){
-  const layer=reliefImage({bounds:geo.bounds,features:ATLAS_GEOGRAPHY.world.land.features,width:900,
+  const layer=reliefImage({bounds:geo.bounds,features:TERRITORY_LAND,width:900,
    elevation:geo.elevation,shade:geo.inDem?3:1.75,water:ancientWater,fade:false});
-  if(geo.inDem)contours(layer.image.getContext('2d'),layer,10);
+  if(geo.inDem)contours(layer.image.getContext('2d'),layer,geo.contourStep);
   const sea=c.createLinearGradient(0,0,W,H);
   sea.addColorStop(0,'#1c5560');sea.addColorStop(1,'#71b4aa');
   c.fillStyle=sea;c.fillRect(0,0,W,H);

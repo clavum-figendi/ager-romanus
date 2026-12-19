@@ -68,3 +68,14 @@ export function projectLonLat(lon,lat,bounds=COAST_DATA.world.bounds,width=1000,
  const [west,south,east,north]=bounds;
  return {x:(lon-west)/(east-west)*width,y:(north-lat)/(north-south)*height};
 }
+
+// The continental simplification cuts straight across the promontory of
+// Ansedonia. Restore the headland between the same two source vertices.
+// Approximate coast guided by Mapzen relief and the site of Portus Cosanus.
+function promontory(coords){
+ if(typeof coords[0]?.[0]!=='number')return coords.map(promontory);
+ return coords.flatMap((p,i)=>p[0]===11.333018&&coords[i+1]?.[0]===11.259044?
+  [p,[11.306,42.403],[11.296,42.405],[11.29,42.403],[11.281,42.405],[11.275,42.41],[11.274,42.417]]:[p]);
+}
+export const TERRITORY_LAND=ATLAS_GEOGRAPHY.world.land.features.map(f=>({...f,
+ geometry:{...f.geometry,coordinates:promontory(f.geometry.coordinates)}}));
