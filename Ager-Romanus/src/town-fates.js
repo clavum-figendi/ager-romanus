@@ -250,12 +250,21 @@ export function titulusMeaning(w) {
  * S(ententia), FAC(iundum) COER(averunt), and EIDEMQ(ue) PROB(averunt) as the duoviri of Pompeii wrote it on their
  * covered theatre (CIL I² 1633). Null when the town keeps no such record or the work is not one it inscribed.
  */
-export function dedication(w, type) {
-  const x = (w.settlement?.realm?.inscriptions ?? []).findLast(i => i.type === type && w.day - i.day <= 3);
-  if (!x?.names?.length) return null;
-  const work = WORKS[type]?.[0], two = x.names.length > 1;
+/** The words cut for one recorded work: three lines of stone and their sense. */
+function cutFor(x) {
+  const work = WORKS[x.type]?.[0], two = x.names.length > 1;
   return {
     latin: [x.names.map(stoneName).join(' · '), `${two ? 'IIVIRI' : 'IIVIR'} · D · S · S${work ? ' · ' + work : ''}`, `FAC · COER · ${two ? 'EIDEMQ' : 'IDEMQ'} · PROB`],
     meaning: `${x.names.join(' and ')}, ${two ? 'the two magistrates' : 'magistrate'}, by decree of the council saw to its building and approved it.`
   };
+}
+export function dedication(w, type) {
+  const x = (w.settlement?.realm?.inscriptions ?? []).findLast(i => i.type === type && w.day - i.day <= 3);
+  return x?.names?.length ? cutFor(x) : null;
+}
+/** The inscription on the work that stands on a parcel, if the town recorded one for it and the work still stands. */
+export function dedicationAt(w, tile) {
+  const b = w?.map?.tiles[tile]?.building; if (!b || (b.progress ?? 100) < 100) return null;
+  const x = (w.settlement?.realm?.inscriptions ?? []).findLast(i => i.tile === tile && i.type === b.type);
+  return x?.names?.length ? { ...cutFor(x), day: x.day } : null;
 }

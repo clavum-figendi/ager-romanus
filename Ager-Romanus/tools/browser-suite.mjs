@@ -16,7 +16,7 @@ scripts.push('client-journey.browser.mjs','client-journey-gaps.browser.mjs','pre
 scripts.push('scene-fallback-motion.browser.mjs');
 scripts.push('audio-pack.browser.mjs','encounter.browser.mjs','civic-year.browser.mjs','country-clock.browser.mjs','mobile-hud.browser.mjs');
 scripts.push('works-impact.browser.mjs','build-planner.browser.mjs','input-preservation.browser.mjs','shared-ui.browser.mjs','route-confirm.browser.mjs','imported-art.browser.mjs','imported-art.offline.mjs');
-scripts.push('scene-static-batches.browser.mjs');
+scripts.push('scene-static-batches.browser.mjs','walk.browser.mjs');
 scripts.push('territory-targets.browser.mjs');
 scripts.push('city-picture.browser.mjs','hinterland-browser.mjs','territory-integration-browser.mjs','regional.browser.mjs','territory-region-integration.browser.mjs');
 scripts.push('living-offline.browser.mjs','layout.browser.mjs');

@@ -120,7 +120,37 @@ export function createLighting(renderer,economy) {
  const quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),material);
  quad.frustumCulled=false;
  const dimensions=new THREE.Vector2();
+ /** Draws the depth of everything that casts a shadow, as the light sees it, over `radius` parcels round `focus`. */
+ function castShadows(scene,light,focus,radius){
+  sunView.position.subVectors(light.position,light.target.position).setLength(180).add(focus);
+  sunView.lookAt(focus);
+  sunView.left=sunView.bottom=-radius;
+  sunView.right=sunView.top=radius;
+  sunView.updateProjectionMatrix();
+  sunView.updateMatrixWorld();
+  const hidden=[];
+  scene.traverseVisible(o=>{
+   if(o.material && (!o.castShadow || o.material.transparent)){
+    o.visible=false;
+    hidden.push(o);
+   }
+  });
+  const background=scene.background;
+  try{
+   scene.background=null;
+   scene.overrideMaterial=depth;
+   renderer.setRenderTarget(sun);
+   renderer.render(scene,sunView);
+  }finally{
+   scene.overrideMaterial=null;
+   scene.background=background;
+   for(const o of hidden)o.visible=true;
+   renderer.setRenderTarget(null);
+  }
+ }
  return {
+  // The street-level view (scene-walk.js) shares the shadow map and the frame, and composes them for a perspective camera.
+  size,sunView,sunMap:sun.depthTexture,frame,castShadows,
   draw({scene,camera,span,pitch,target:focus,sun:light,hourLight=null,lamps=null,animationTime=0}){
    renderer.getDrawingBufferSize(dimensions);
    const {x:w,y:h}=dimensions;
@@ -139,35 +169,11 @@ export function createLighting(renderer,economy) {
    uniforms.time.value=animationTime;
    if(uniforms.cloudiness.value>0)uniforms.toWorld.value.multiplyMatrices(camera.matrixWorld,camera.projectionMatrixInverse);
    const radius=Math.hypot(camera.right,camera.top/Math.sin(pitch))+2;
-   sunView.position.subVectors(light.position,light.target.position).setLength(180).add(focus);
+   castShadows(scene,light,focus,radius);
    uniforms.altitude.value=(sunView.position.y-focus.y)/180;
-   sunView.lookAt(focus);
-   sunView.left=sunView.bottom=-radius;
-   sunView.right=sunView.top=radius;
-   sunView.updateProjectionMatrix();
-   sunView.updateMatrixWorld();
    uniforms.bias.value=radius*3.2/(size*sunView.far);
    uniforms.toSun.value.multiplyMatrices(sunView.projectionMatrix,sunView.matrixWorldInverse)
     .multiply(camera.matrixWorld).multiply(camera.projectionMatrixInverse);
-   const hidden=[];
-   scene.traverseVisible(o=>{
-    if(o.material && (!o.castShadow || o.material.transparent)){
-     o.visible=false;
-     hidden.push(o);
-    }
-   });
-   const background=scene.background;
-   try{
-    scene.background=null;
-    scene.overrideMaterial=depth;
-    renderer.setRenderTarget(sun);
-    renderer.render(scene,sunView);
-   }finally{
-    scene.overrideMaterial=null;
-    scene.background=background;
-    for(const o of hidden)o.visible=true;
-    renderer.setRenderTarget(null);
-   }
    renderer.setRenderTarget(frame);
    renderer.render(scene,camera);
    const stats={...renderer.info.render};

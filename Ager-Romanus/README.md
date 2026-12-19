@@ -1,10 +1,19 @@
-# Ager Romanus · 1.64.0
+# Ager Romanus · 1.65.0
 
 **Govern a town of the Roman Republic. Feed it, build it, keep your office.**
 
 Ager Romanus is a historical city-builder that runs in a browser. In most campaigns you are one of a town's two elected magistrates. With The civic year enabled, you serve by appointment at Tarraco instead. You commission the public works (streets, wells, granaries, temples, walls) and the households decide the rest for themselves: where to build, what to sow, whom to vote for. Harvests fail, Rome calls for soldiers and grain, rivals court the voters, and your term comes up for review.
 
-### New in 1.64 · The Roman day
+### New in 1.65 · On foot
+
+* **Walk your town.** Press **F**, or choose **Street** in the map switch, and you stand in the street by the forum at the height of a person's eyes. Walk with **W A S D** or the arrow keys, drag to look round, click a spot to go there by the streets, hold **Shift** to run. Houses, walls and water stop you; the gates let you through. Turn the mouse wheel to climb to a rooftop or a tower's height and look out over the walls. Select any parcel on the map and choose **Stand here** to be set down beside it. **F** or **Esc** returns to the map. Nothing can be built or decided from the street: it is a way of seeing the town you govern, and the calendar runs or rests as you left it.
+* **Read your own inscriptions, and walk with the traffic.** Stand before a public work finished in your term and its building inscription appears as the town cut it, with the two magistrates' names. Point at a cart, a boat, a herd or a building gang to see what it is and where it is bound; click it and you walk along with it until you take a step of your own.
+* **A sky over it.** From the street you see the sky the map view has no room for: the sun where it stands for the town's latitude and the date, cloud for the day's weather, rain under an overcast, the hills and the sea running to the horizon. **P** takes photographs from the street, with the hour slider.
+* **The real moon.** The moon now keeps its true phase for the season and year of the campaign, computed from the motion of the moon and checked against the eclipses Livy records for 190, 188 and 168 BCE. A young moon follows the sun down at dusk; the full moon rises as the sun sets; at the dark of the moon the night is lit by the stars alone and the town on the map is a little darker. The hour chip shows the phase at night. Every night was a full moon before.
+* **The stars of the Republic.** At night, from the street, the stars stand where they stood in the year of your campaign. Twenty-two centuries of precession make a different sky: the pole is an empty field twelve degrees from our Pole Star, Spica sits just north of the equator where Hipparchus measured it, and the Southern Cross clears the horizon at Carthage. About 180 named stars are placed from the catalogue; the faint ones between them and the Milky Way's texture are scattered by the program.
+* **The farmer's sky in the almanac.** **Almanac → Farmer's year** has a new card: tonight's moon with the rule Cato, Varro or Columella kept for it, and the four star signs that divided the farming year (the rising of the Pleiades, of the Dog Star and of Arcturus, and the Pleiades' setting at dawn), worked out for your town's latitude and year and given with this year's civil date.
+
+### 1.64 · The Roman day
 
 * **The sun moves.** In the town view the light now turns through the day for the town's latitude and the date: long shadows from the east at dawn, a high white noon, gold before sunset, then a short blue night. The label above the sundial gives the Roman hour, *Hora I* to *Hora XII*, or the watch of the night. Hover it to read how long an hour lasts at this season: about 75 minutes at midsummer, 45 at midwinter. Pausing holds the light. Turn it off under **Settings → The Roman day** to keep the fixed afternoon of earlier releases; **Calm motion** also holds it.
 * **Lamps at night.** Houses, taverns, bakers' ovens, kilns, forges, altars and the watch show small lights after dark. The streets stay dark: a town of the Republic had no street lighting.
@@ -40,7 +49,7 @@ Ager Romanus is a historical city-builder that runs in a browser. In most campai
 
 - **Eighteen towns** from Alba Fucens in 303 BCE to Lugdunum in 43 BCE, eight of them beyond Italy: Tarraco, Carteia, Palma, Narbo, Carthage, Corinth, Sinope and Lugdunum. Each stands on its own ground, with its own soil, trees, water and horizon, its own history, neighbours and leading families. There is also a colony on land drawn from a seed.
 - **Seven short lessons** on the title screen, each teaching one part of the game with only the tools it needs.
-- **Three scales:** the town, its countryside of estates and hamlets, and the region with its roads, rivers and sea routes.
+- **Four scales:** the street on foot, the town, its countryside of estates and hamlets, and the region with its roads, rivers and sea routes.
 - **Sources on request.** A Compendium quotes Cato, Varro and Polybius; a Sources switch in Settings shows where names, dates and rules come from.
 
 ## Play
@@ -60,7 +69,7 @@ To put it online, upload the contents of **`Ager-Romanus-web.zip`** to any stati
 3. Open a category in the bar at the foot of the screen, choose a work and click public land. Press the sundial (or Space) to let the builders work.
 4. The top bar shows coins, grain, people, timber, stone and how many households can eat. Click a figure to see where it comes from.
 5. The rail on the left opens the registers: goals, overview, households, council, trade, records.
-6. The three medallions at the top switch between town, countryside and region.
+6. The switch at the top moves between the street, the town, its countryside, the region and the Mediterranean.
 
 ### Keys
 
@@ -68,6 +77,7 @@ To put it online, upload the contents of **`Ager-Romanus-web.zip`** to any stati
 |---|---|
 | Space · 1–5 | Pause · speed |
 | B · V · P | Works bar · map lenses · photo mode |
+| F | Walk the streets (W A S D or arrows to walk, drag to look, wheel to climb, Shift to run) |
 | G · A · H · C · J · L | Goals · almanac · households · council · chronicle · Compendium |
 | R · M | Region · trade and neighbours |
 | X | The next thing that needs you |

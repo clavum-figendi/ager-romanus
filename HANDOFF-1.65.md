@@ -1,4 +1,26 @@
-# Ager Romanus — handoff for 1.64 development
+# Ager Romanus — handoff after 1.65
+
+## Done in 1.65.0 · On foot
+
+- **The street view:** `src/scene-walk.js` (camera, controls, sky and its own lighting composite) and `src/walk-path.js` (pure: collision, routes, where to set the walker down, the line that says where one stands). `Renderer.enterWalk`, `leaveWalk`, `walkKey`, `walkPose`, `walkInfo` and the `eye` getter in `src/scene-renderer.js`; `toggleWalk`, `updateWalk` and `WALK_KEYS` in `src/main.js`; the strip is `#walk-bar` in `index.html`. It must stay read-only: `tests/walk.browser.mjs` and `tests/walk-path.test.js` check the state hash.
+- **Inscriptions and company:** standing before an inscribed work shows its stone (`workBefore` in `src/walk-path.js`, `dedicationAt` in `src/town-fates.js`, `#walk-stone`). A click on a selectable figure sets `renderer.unit` and the walker keeps behind it (`host.unit` in `scene-walk.js`); the ring under a selected figure is not drawn on foot.
+- **Sharing the lighting:** `createLighting` now returns `castShadows`, `frame`, `sunMap`, `sunView` and `size`. The map view's `draw` calls `castShadows` itself; its picture is unchanged.
+- **The moon:** `src/moon.js` (pure). `skyAt(latitude, day, phase, moon)` in `src/roman-day.js` takes the moon of the date as an optional fourth argument; without it the night is the full-moon night of 1.64, which `tests/roman-day.test.js` still pins. `Renderer.applyLight` passes `moonOf(world)`.
+- **The stars:** `src/night-sky.js` (pure): the catalogue, precession, the sky matrix and the farmer's star signs. Positions were entered from memory of the standard catalogue values to about a tenth of a degree and are checked only by the tests' landmarks (pole distances, Spica, Acrux, the seasons of the four signs); a pass against a published catalogue would be worth doing before anything finer is built on them.
+- **Almanac:** `skyCard` in `src/panel-visuals.js`.
+- Tests: `tests/moon.test.js`, `tests/night-sky.test.js`, `tests/walk-path.test.js`, `tests/scene-walk.test.js`, `tests/walk.browser.mjs` (added to `tools/browser-suite.mjs`).
+
+Checked for 1.65.0: `npm run validate`; the Node suite (944 pass, 1 skipped, run with `--import ./tools/playwright-system-chrome.mjs` because two of its tests launch a browser); `npm run build` on Node 22.23; and `tests/walk.browser.mjs` against both the dev server and the built file, with a system Chrome on a software rasteriser. Reference SHA-256: client `e00f9f6c157c987b9a989eb206f32fecbae0b86036849072defcb15f6d636da5`, server `cb82c8e0ff4a69e4231aca3c752e844bb64ce472013e32b47f6a71eaeddb63c0`. The street view was looked at in Ostia, Alba Fucens and Carthage by day, dusk, night and rain.
+
+Still open after 1.65.0:
+- **Browser suites that already failed on the 1.64.0 build** and still fail the same way: `browser.mjs` (no public lot is found in the surveyed Ostia), `city-picture.browser.mjs`, `map-ui.browser.mjs`, `mobile-hud.browser.mjs` (the stone chip is not hit-testable at phone width) and one case of `keyboard-and-legend.browser.mjs` (speed label). They were compared build against build; 1.65 adds no new failure among the suites run (those five, plus `scene-renderer`, `lessons`, `layout`, `ui-smoke`, `presentation-details`, `walk`). The full `npm run test:browser:all` was not run.
+- The Rust core and the WebAssembly module were not rebuilt: 1.65 changes no rule and no world state.
+- The street view has no footsteps or other sound of its own; the street ambience follows the walker through `getViewContext`.
+- On foot the walker cannot enter buildings, and every building is a box to walk round. Porticoes and the forum's colonnades are therefore walked round, not through.
+- Figures are the map's figures seen close: fine at a few paces, plain at arm's length. The ground textures are also the map's; a fine grain is laid over them near the walker.
+- Where only part of a map side is sea, the country beyond that whole side is drawn as land past the sea apron.
+- A touch layout for walking (an on-screen stick) is not built: on a phone, drag looks and a tap walks to the place.
+- The street view was tuned on a software rasteriser only. Check frame time, shadow acne and star size on real GPUs at High and Ultra.
 
 ## Start from 1.63.0 · Town and country
 

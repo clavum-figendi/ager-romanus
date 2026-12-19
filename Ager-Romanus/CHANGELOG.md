@@ -1,5 +1,20 @@
 # Ager Romanus · Changelog
 
+## 1.65.0 · On foot
+
+* Walk the town at eye level (**Street** in the map switch, **F**, or **Stand here** on a selected parcel). The same scene the map shows is drawn through a perspective camera at the height of a person's eyes, with its own lighting pass: shadows kept round the ground in front of the walker, contact shade, and air that pales distance towards the horizon. Keys walk and turn, a drag looks round, a click walks to the place by a route found round the buildings, the wheel raises the viewpoint to a tower's height. The walker keeps to the town as it is drawn: houses turned and set back beside straightened streets, the walls as their long straight faces with the gates open, water crossed only by a street or bridge. The registers are put away while on foot and no command can be issued; the state hash is unchanged by a walk.
+* Give the street view a sky: a wash from horizon to zenith for the hour, the sun's disc and glow, a horizon fired on the sun's side at dawn and dusk, drifting cloud for fair weather and a full overcast under rain, and at night the moon as a lit ball with its horns away from the sun. The country runs on beyond the map as land or open sea, and the hills of each place's horizon stand in the distance.
+* Compute the moon's phase for the season and year of the campaign (Meeus, chapters 47–48, with the slowing of the earth's rotation), and light the night by it: the moon stands where its elongation puts it and is as strong as its lit share, so nights now differ, and a night at the dark of the moon is starlit only. Tested against the lunar eclipse of 21 June 168 BCE and the solar eclipses of 14 March 190 and 17 July 188 BCE. The fixed afternoon and the day are unchanged; `skyAt` without a moon still returns the full-moon night of 1.64.
+* Show the stars of the campaign's year from the street: about 180 catalogue stars carried back by the precession of the equinoxes (and the largest proper motions), turned to the hour by the sidereal time the game's sun implies, with a scatter of invented faint stars thickest along the Milky Way. Tests check the pole's distance from Polaris and Kochab, Spica where Hipparchus measured it, and the Southern Cross rising at Carthage and not at Rome.
+* Add **The sky** to the almanac's farmer's year: tonight's moon by its Latin name with the rule kept for it, and the first morning rising of the Pleiades, the Dog Star and Arcturus and the morning setting of the Pleiades, computed for the town's latitude and year and shown with this year's civil date.
+* Show the moon's phase on the hour chip at night, with its name and rule in the tooltip.
+* Name the figure under the pointer while on foot (a cart, a boat, a herd, a building gang) with where it is bound; a click goes along with it, a few paces behind, until a movement key is pressed.
+* Show the building inscription of a public work when the walker stands before it (`dedicationAt` in `town-fates.js`, `workBefore` in `walk-path.js`): the record the town already kept, now readable at the work itself.
+* Photo mode works from the street, with the hour slider.
+* The flora of large maps follows the walker: the painted groves stand to the horizon and the crops and grasses of nearby patches are planted round the walker, so no tree is drawn twice.
+* The lighting pass shares its shadow map and frame with the street view (`castShadows`); the map view's picture is unchanged.
+* New pure modules with tests: `moon.js`, `night-sky.js`, `walk-path.js`; `scene-walk.js` for the WebGL side; `tests/walk.browser.mjs` for the journey.
+
 ## 1.64.0 · The Roman day
 
 * Turn the town's light through the day. The sun's path is computed for the town's latitude and the date, and the hour is shown in the Roman reckoning: twelve hours of daylight whose length changes with the season, and four watches of the night. Dawn, noon, evening and night each have their own light and shadow; the night is shortened and never fully dark. The light follows the animation clock, so it holds at a pause and under Calm motion. The fixed afternoon remains as a setting and renders exactly as before.

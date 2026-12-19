@@ -10,6 +10,10 @@ import { HONOURS, dignitas, CHRONICLE, harvestDayOf, deedsFor, deedProgress, hon
 import { MONTHS, almanacForWorld } from './almanac.js';
 import { feria } from './house.js';
 import { calendarDisclosure } from './evidence-ui.js';
+import { moonOf, moonIcon } from './moon.js';
+import { starSigns, campaignYear } from './night-sky.js';
+import { latitudeOf } from './scene-scale.js';
+import { yearLabel } from './civil-calendar.js';
 import { titleMapCrop, placeOf } from './title-map.js';
 import { hinterlandModel } from './hinterland-model.js';
 import { worksCount, harborCapacityBp, securityBonusBp, levyShareBp } from './maritime.js';
@@ -122,6 +126,18 @@ function cropYear(w, crops) {
   <div class="vkey"><span><i class="sow"></i>Sowing</span><span><i class="reap"></i>Harvest</span><span><i class="in"></i>Crop comes in</span><span><i class="today"></i>Today</span></div></figure>`;
 }
 
+// The sky as a farmer read it: the moon of tonight with the rule kept for it, and the four risings and settings
+// that divided his year, computed for the town's latitude and the campaign's year (night-sky.js). They belong to
+// the sun's year, so each is also given the civil date it falls on this year.
+function skyCard(w) {
+  const moon = moonOf(w), first = w.day - w.day % 360, today = w.day - first, signs = starSigns(campaignYear(w), latitudeOf(w));
+  const next = signs.find(s => s.day >= today) ?? signs[0];
+  return `<figure class="vsky"><figcaption>The sky</figcaption>
+   <div class="vmoon">${moonIcon(moon.elongation, 44)}<span><strong>${e(moon.latin)}</strong><small>${e(moon.english)} · ${moon.key === 'silens' ? 'no moon tonight' : `${Math.round(moon.age)} days old`}</small><em>${e(moon.lore)}</em></span></div>
+   <ol class="vsigns">${signs.map(s => { const away = (s.day - today + 360) % 360; return `<li class="${s === next ? 'next' : ''}"><strong>${e(s.latin)}</strong><small>${e(dayLabel(w, first + s.day))}${s === next ? ` · ${away === 0 ? 'this dawn' : `in ${away} day${away === 1 ? '' : 's'}`}` : ''}</small><p>${e(s.meaning)}</p></li>`; }).join('')}</ol>
+   <p class="vnote">The moon’s phase is the real one for this season of ${e(yearLabel((w.startYearBCE ?? 240) - Math.floor(w.day / 360)))}. The star signs are worked out for this town’s latitude, with the stars where the precession of the equinoxes had them then; the farm calendars give rounder dates, taken from Greek and Egyptian observers. See both from the street: <b>Street</b> in the map switch, after dark.</p></figure>`;
+}
+
 function almanac(w) {
   const seasonal = almanacForWorld(w), now = seasonal.date, evidenced = seasonal.calendar.profile === 'mediterranean-v1';
   const harvestMonths = new Set((evidenced ? seasonal.calendar.crops.filter(c => (w.logistics?.crops || []).some(x => x.crop === c.id)).map(c => c.harvestDay) : (w.logistics?.crops || []).map(c => w.content?.crops?.[c.crop]).filter(Boolean).map(c => harvestDayOf(w, c))).map(d => Math.floor(d % 360 / 30)));
@@ -131,7 +147,7 @@ function almanac(w) {
   const c = now.civil, feast = i => feasts[i].length ? feasts[i].join(', ') : 'No public feast';
   return `<div class="valm-now">${ico(seasonal.month.icon, 56)}<span><strong>${latinNames() ? '' : `${e(dayLabel(w, w.day))} · `}${e(now.roman)}</strong><small>${e(now.yearLabel)} · ${now.auc} years from the founding of Rome</small></span></div>
   <p class="intro">${e(seasonal.month.work)}</p><p class="vfeast">${ico('festival', 18)}${e(feast(now.month))} this month</p>
-  ${evidenced ? cropYear(w, seasonal.calendar.crops) : ''}
+  ${evidenced ? cropYear(w, seasonal.calendar.crops) : ''}${skyCard(w)}
   <div class="valm">${MONTHS.map((m, i) => `<div class="vmon ${i === now.month ? 'now' : ''} ${harvestMonths.has(i) ? 'reap' : ''}">${ico(m.icon, 34)}<strong>${monthNames()[i]}</strong><p>${e(m.work)}</p><small>${ico('festival', 14)}${e(feast(i))}</small>${harvestMonths.has(i) ? `<b class="vreap">${ico('grain', 14)}Your estates reap</b>` : ''}</div>`).join('')}</div>
   <p class="vnote">The months above are the sun’s: the farmer’s year after Cato, Varro and Columella, in twelve even months from the spring. The town’s calendar is the Roman civil one, of 355 days with a month put in when the pontifices choose. ${c.julian ? 'Since Caesar’s reform it keeps step with the sun.' : c.ahead > 20 ? `It stands ${c.ahead} days ahead of the sun this year, so each feast falls that much early in the season.` : 'This year it stands close to the sun.'}</p>${calendarDisclosure(w)}`;
 }

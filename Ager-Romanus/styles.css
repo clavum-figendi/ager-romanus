@@ -2030,3 +2030,53 @@ body.photo .photo-hour:not([hidden]) { display: flex; }
 .sundial.hour::after { content: ""; position: absolute; left: 50%; top: 50%; width: 11px; height: 11px; margin: -5.5px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff8d8, #f3c55a 60%, #d98e2b); box-shadow: 0 0 0 1.5px #1f1813, 0 0 9px 2px #f6cf6a99; transform: rotate(var(--sun, 0deg)) translateY(-35px); pointer-events: none; }
 .sundial.hour.night::after { background: radial-gradient(circle at 35% 35%, #f4f6ff, #b9c6ea 65%, #7f8fc0); box-shadow: 0 0 0 1.5px #1f1813, 0 0 8px 1px #b9c6ea77; }
 @media (max-width: 760px) { .sundial.hour::after { width: 9px; height: 9px; margin: -4.5px; transform: rotate(var(--sun, 0deg)) translateY(-26px); } }
+
+/* On foot: the street view hides the registers and keeps one quiet strip. */
+body.walk [data-ui], body.walk #city-landmarks, body.walk .vignette { display: none !important; }
+body.walk #inspector { display: none !important; }
+.walk-bar { position: fixed; left: 0; right: 0; bottom: 16px; width: fit-content; margin: 0 auto; z-index: 40; display: none; align-items: center; gap: 18px; max-width: calc(100vw - 24px); padding: 10px 12px 10px 20px; border-radius: 16px; background: #1c1612d9; color: #f3e6c8; box-shadow: 0 6px 20px #0007, inset 0 0 0 1px #c99a4555; backdrop-filter: blur(6px); }
+body.walk .walk-bar:not([hidden]) { display: flex; }
+body.photo .walk-bar { display: none !important; }
+.walk-over { position: absolute; left: 50%; bottom: calc(100% + 10px); transform: translateX(-50%); display: grid; justify-items: center; gap: 8px; width: max-content; max-width: min(92vw, 560px); pointer-events: none; }
+.walk-seen { margin: 0; padding: 8px 14px; border-radius: 12px; background: #1c1612e6; box-shadow: 0 4px 14px #0006, inset 0 0 0 1px #c99a4555; font: 500 13px/1.35 var(--sans); color: #e9dcbb; text-align: center; }
+.walk-seen b { display: block; font: 600 15px/1.25 var(--display); color: #f6efda; }
+/* The inscription of the work one stands before, as its stone. */
+.walk-stone { margin: 0; display: grid; justify-items: center; gap: 6px; }
+.walk-stone .titulus { min-width: 0; padding: 12px 22px; font-size: 14px; gap: 3px; box-shadow: 0 6px 18px #0008; }
+.walk-stone .titulus span.first { font-size: 16.5px; }
+.walk-stone figcaption { max-width: 440px; padding: 5px 12px; border-radius: 10px; background: #1c1612d9; font: 500 12.5px/1.35 var(--sans); color: #e9dcbb; text-align: center; }
+.walk-where { display: grid; gap: 2px; min-width: 0; flex: 0 1 auto; }
+.walk-where b { font: 600 16px/1.2 var(--display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.walk-where span { display: flex; align-items: center; gap: 6px; font: 500 12.5px/1.2 var(--sans); color: #d9c9a3; white-space: nowrap; }
+.walk-where .moon-icon { flex: none; }
+.walk-keys { display: flex; flex: 0 0 auto; flex-wrap: wrap; gap: 4px 14px; margin: 0; width: 292px; font: 500 11.5px/1.3 var(--sans); color: #c9b98f; }
+.walk-keys span { white-space: nowrap; }
+.walk-bar kbd { display: inline-block; min-width: 17px; margin: 0 1.5px; padding: 1px 4px; border-radius: 4px; background: #ffffff1c; box-shadow: inset 0 -1px 0 #0006; font: 600 10.5px/1.4 var(--sans); text-align: center; color: #f3e6c8; }
+.walk-buttons { display: flex; align-items: center; gap: 8px; flex: none; }
+.walk-buttons button { height: 40px; border-radius: 11px; color: #f3e6c8; font: 600 13.5px/1 var(--sans); background: #ffffff14; transition: background .15s; }
+.walk-buttons button:hover { background: #ffffff26; }
+.walk-buttons button:focus-visible { outline: 2px solid #f3d58a; outline-offset: 2px; }
+#walk-time { width: 40px; display: grid; place-items: center; }
+#walk-time::before { content: ""; width: 0; height: 0; border-left: 12px solid #f3d58a; border-top: 8px solid transparent; border-bottom: 8px solid transparent; margin-left: 3px; }
+#walk-time.running::before { width: 4px; height: 15px; margin: 0; border: 0; border-left: 4px solid #f3d58a; border-right: 4px solid #f3d58a; box-sizing: content-box; padding: 0 0 0 5px; background: none; }
+.walk-leave { display: flex; align-items: center; gap: 8px; padding: 0 12px 0 14px; }
+.moon-icon { vertical-align: -5px; }
+.hora b .moon-icon { vertical-align: -3px; margin-right: 5px; }
+@media (max-width: 900px) { .walk-keys { display: none; } }
+@media (max-width: 560px) { .walk-bar { left: 8px; right: 8px; bottom: 10px; width: auto; flex-wrap: wrap; gap: 8px; padding: 10px; } .walk-where { flex: 1 1 100%; padding: 0 4px; } .walk-where b { font-size: 14px; } .walk-where span { white-space: normal; flex-wrap: wrap; } .walk-buttons { flex: 1 1 100%; } .walk-leave { flex: 1; justify-content: center; } .walk-leave kbd { display: none; } }
+
+/* The sky card of the almanac: the moon of tonight and the farmer's star signs. */
+.vsky { margin: 14px 0 18px; padding: 14px 16px; border-radius: 16px; background: linear-gradient(160deg, #232a44, #161a2c); color: #e8e3d2; box-shadow: inset 0 0 0 1px #56618a; }
+.vsky figcaption { font: 600 17px var(--display); margin-bottom: 10px; color: #f3e6c8; }
+.vmoon { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+.vmoon .moon-icon { flex: none; }
+.vmoon strong { display: block; font: 600 20px var(--display); color: #f6efda; }
+.vmoon small { display: block; color: #b9c2dc; }
+.vmoon em { display: block; margin-top: 3px; font-size: 14px; color: #d9d3bf; }
+.vsigns { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; }
+.vsigns li { padding: 10px 12px; border-radius: 12px; background: #ffffff0d; box-shadow: inset 0 0 0 1px #ffffff14; }
+.vsigns li.next { background: #f3d58a1c; box-shadow: inset 0 0 0 1px #f3d58a66; }
+.vsigns strong { display: block; font: 600 15px var(--display); color: #f6efda; }
+.vsigns small { display: block; color: #f3d58a; font-variant-numeric: lining-nums; }
+.vsigns p { margin: 5px 0 0; font-size: 13px; line-height: 1.4; color: #cfd3e0; }
+.vsky .vnote { margin: 12px 0 0; color: #aab2cc; }

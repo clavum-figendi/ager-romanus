@@ -6,6 +6,8 @@ import {installMobileHUD} from './mobile-hud.js';
 import {appointed} from './civic-year.js';
 import {approachContent} from './approach-streets.js';
 import {DAY_SHARE} from './roman-day.js';
+import {moonOf,moonIcon} from './moon.js';
+import {workBefore} from './walk-path.js';
 import {surveyedContent} from './surveyed-towns.js';
 import {cityEncounter,contactStep} from './encounter.js';
 import {territoryTravellers} from './travellers.js';
@@ -101,7 +103,7 @@ const $$ = s => [...document.querySelectorAll(s)];
 const STORAGE = 'ager-romanus.save.v1', SETTINGS = 'ager-romanus.settings.v1';
 import {dayRate,paces,FestivalDiary,festivalScene} from './quiet-town.js';
 import {lastPoll} from './election-day.js';
-import {dedication} from './town-fates.js';
+import {dedication,dedicationAt} from './town-fates.js';
 import {comitiaPanel,comitiaSteps} from './election-day-ui.js';
 let diary = new FestivalDiary();
 const SPEEDS = [1, 2, 5, 20, 80];
@@ -124,7 +126,7 @@ function persistSettings() { try { localStorage.setItem(SETTINGS, JSON.stringify
 
 // Shortcuts are presentation preferences, never campaign or replay state.
 const KEY_COMMANDS = {
-  pause: ['Pause', 'Space'], works: ['Build (city)', 'b'], lenses: ['Lenses (city)', 'v'], photo: ['Photo', 'p'],
+  pause: ['Pause', 'Space'], works: ['Build (city)', 'b'], lenses: ['Lenses (city)', 'v'], photo: ['Photo', 'p'], walk: ['Walk the streets (city)', 'f'],
   region: ['Region', 'r'], realm: ['Trade & neighbours', 'm'], people: ['Households', 'h'], council: ['Council', 'c'], chronicle: ['Chronicle', 'j'],
   history: ['Library', 'l'], almanac: ['Almanac', 'a'], goals: ['Goals & honours', 'g'],
   'zoom-in': ['Zoom in', '='], 'zoom-out': ['Zoom out', '-'], home: ['Reset camera', 'Home'],
@@ -326,6 +328,7 @@ const sourceHints = new CivilopediaHints();
 
 function setViewLevel(level) {
   if (!['city', 'hinterland', 'world'].includes(level)) return;
+  if (level !== 'city' && walking()) toggleWalk(false);
   keyboardTile = null; closeFlow();
   viewLevel = level; uiSeen.add('view:' + level);
   const city = level === 'city';
@@ -848,6 +851,7 @@ function applyLessonGates() {
   for (const b of $$('.rail [data-hub]')) { const first = started ? hubTabs(b.dataset.hub)[0]?.[0] : HUBS[b.dataset.hub][1][0][0]; b.hidden = !first; if (first) b.dataset.panel = first; }
   for (const b of $$('.scales [data-view-level]')) keep(b, lesson?.views.includes(b.dataset.viewLevel));
   keep($('.scales [data-action="scale-world"]'), lesson?.views.includes('world'));
+  keep($('.scales [data-action="walk"]'), false);
   for (const b of $$('#lens-list [data-overlay]')) keep(b, b.dataset.overlay === 'none' || lesson?.overlays?.includes(b.dataset.overlay));
   keep($('.lenses'), lesson?.overlays?.length);
 }
@@ -950,7 +954,7 @@ function enemyPlace() { const field = renderer.military, band = field?.band; ret
 let alertTurn = 0, contactSeen = null;
 function updateLandmarks() {
   const nav = $('#city-landmarks');
-  nav.hidden = !started || viewLevel !== 'city' || !!tool || document.body.classList.contains('photo');
+  nav.hidden = !started || viewLevel !== 'city' || !!tool || document.body.classList.contains('photo') || walking();
   if (nav.hidden) return;
   const tiles = world.map.tiles.filter(t => ['forum', 'temple', 'granary', 'market', 'landing'].includes(BUILDINGS[t.building?.type]?.role || t.building?.type));
   const signature = tiles.map(t => `${t.id}:${t.building.type}`).join('/');
@@ -1059,6 +1063,7 @@ function updateInspector() {
   const blaze = world.fires?.find(f => f.tile === t.id);
   if (blaze) { const fight = validateCommand(world, { type: 'fire.fight', tile: t.id }); actions = `<p class="burning">${ico('fire', 26)}<span>On fire</span><b>${'▮'.repeat(blaze.intensity)}${'▯'.repeat(5 - blaze.intensity)}</b></p>` + (fight.ok ? `<button class="act primary wide" data-action="fight-fire">${ico('bucket', 26)}<span>Send a bucket chain</span><span class="chips"><span class="chip">${ico('coin', 16)}${BUCKET_CHAIN.coins}</span><span class="chip">${ico('people', 16)}${BUCKET_CHAIN.labor}</span></span></button>` : `<p class="why">${ico('cross', 18)}${e(fight.message)}</p>`) + actions; }
   else if (t.building?.condition === 0 && t.building.progress === 100) actions += `<p class="why">${ico('fire', 18)}Burned out</p>`;
+  if (renderer.enterWalk && !tool && !remote.view && !lessonOf(world) && t.terrain !== 'water') actions += `<button class="act wide" data-action="walk-here" data-tile="${t.id}">${ico('walk', 26)}<span>Stand here · see it from the street</span></button>`;
 
   box.innerHTML = `<button class="x" data-action="deselect" aria-label="Close inspector" data-ico-btn="close"></button>
    <div class="portrait">${def ? portrait(t.building.type, 224) + hoverPlate(t.building.type) : ico(t.terrain === 'field' ? 'farm' : t.terrain === 'water' ? 'water' : t.terrain === 'forest' ? 'forester' : t.terrain === 'hill' ? 'quarry' : t.road ? 'road' : 'landscape', 120)}</div>
@@ -1484,6 +1489,7 @@ function gameMenu() {
    <button class="tile-btn" data-action="save">${ico('save', 48)}<span>Save</span></button>
    <button class="tile-btn" data-action="download-save">${ico('download', 48)}<span>Download</span></button>
    <button class="tile-btn" data-action="photo">${ico('camera', 48)}<span>Photo mode</span></button>
+   ${renderer.enterWalk && !lessonOf(world) ? `<button class="tile-btn" data-action="walk">${ico('walk', 48)}<span>Walk the streets</span></button>` : ''}
    ${document.fullscreenEnabled ? `<button class="tile-btn" data-action="fullscreen">${ico('fullscreen', 48)}<span>Full screen</span></button>` : ''}
    <button class="tile-btn" data-panel="settings">${ico('settings', 48)}<span>Settings</span></button>
    <button class="tile-btn" data-action="menu">${ico('home', 48)}<span>Title</span></button>
@@ -1613,6 +1619,7 @@ function paletteEntries() {
   out.push({ label: 'Goals & honours', hint: 'Your term', icon: 'target', run: () => openPanel('goals') }, { label: 'Settings', hint: 'Game', icon: 'settings', run: () => openPanel('settings') });
   for (const [level, label] of [['city', 'Town map'], ['hinterland', 'Countryside map'], ['world', 'Regional map']]) out.push({ label, hint: 'View', icon: 'region', run: () => $(`.scales [data-view-level="${level}"]`)?.click() });
   out.push({ label: 'Mediterranean map', hint: 'View', icon: 'world', run: () => $('.scales [data-action="scale-world"]')?.click() });
+  if (renderer.enterWalk && !lessonOf(world)) out.push({ label: 'Walk the streets', hint: 'View', icon: 'walk', run: () => toggleWalk(true) });
   for (const g of constructionGroups(BUILDINGS)) out.push({ label: `Build: ${g.label}`, hint: 'Construction', icon: 'works', run: () => { setViewLevel('city'); showCategory(g.id); } });
   return out;
 }
@@ -1671,9 +1678,12 @@ function updateHour(force = false) {
   // The sun rides round the dial: up over the top from sunrise (left) to sunset (right), and quickly back underneath at night.
   dial.style.setProperty('--sun', `${(h.phase < DAY_SHARE ? h.phase / DAY_SHARE * 180 - 90 : (h.phase - DAY_SHARE) / (1 - DAY_SHARE) * 180 + 90).toFixed(1)}deg`);
   dial.classList.toggle('night', !!h.night);
-  if (!force && hourShown === h.label) return;
-  hourShown = h.label; el.classList.toggle('night', h.night);
-  el.firstElementChild.textContent = h.label; el.dataset.tip = h.note;
+  // By night the chip carries the moon of the date, in its true phase.
+  const moon = h.night ? moonOf(world) : null, shown = h.label + (moon ? '/' + Math.round(moon.elongation / 6) : '');
+  if (!force && hourShown === shown) return;
+  hourShown = shown; el.classList.toggle('night', h.night);
+  if (moon) el.firstElementChild.innerHTML = `${moonIcon(moon.elongation, 16)}${e(h.label)}`; else el.firstElementChild.textContent = h.label;
+  el.dataset.tip = moon ? `${h.note}. ${moon.note}` : h.note;
   const out = $('#photo-hour output'); if (out) out.textContent = h.label;
 }
 function togglePhoto(on = !document.body.classList.contains('photo')) {
@@ -1685,6 +1695,44 @@ function togglePhoto(on = !document.body.classList.contains('photo')) {
   if (webgl) { if (on && !slider.hidden) { const now = renderer.lightPhase(); slider.querySelector('input').value = Math.round((now ?? .57) * 1000); if (now === null) renderer.setHour(.57); } else renderer.setHour(null); updateHour(true); }
   hideTip(); hideHoverCard(); updateLandmarks();
   if (on) notify(`Photo mode — press ${keyLabel(keyBindings.photo)} or Esc to return`, false, 'camera');
+}
+// On foot (scene-walk.js): the town at the height of a person's eyes. The calendar runs or rests as it was left,
+// and nothing can be built or decided from the street: it is a way of seeing the town, like photo mode.
+const WALK_KEYS = { ArrowUp: 'forward', w: 'forward', ArrowDown: 'back', s: 'back', a: 'left', d: 'right', ArrowLeft: 'turn-left', q: 'turn-left', ArrowRight: 'turn-right', e: 'turn-right', Shift: 'run' };
+const walking = () => document.body.classList.contains('walk');
+let walkShown = '';
+function toggleWalk(on = !walking(), at = null) {
+  if (on === walking()) return;
+  if (on) {
+    if (!started || remote.view) return;
+    if (!renderer.enterWalk) { notify('The street view needs the 3D town. Choose a 3D quality under Settings → Graphics.', true); return; }
+    if (document.body.classList.contains('photo')) togglePhoto(false);
+    if (panel) closePanel();
+    if (tool) clearTool();
+    if (viewLevel !== 'city') setViewLevel('city');
+    if (!renderer.enterWalk(at)) { notify('There is no ground to stand on here yet.', true); return; }
+    uiSeen.add('walk');
+  } else renderer.leaveWalk?.();
+  document.body.classList.toggle('walk', on);
+  $('#walk-bar').hidden = !on;
+  $('.scales [data-action="walk"]').setAttribute('aria-pressed', String(on));
+  selected = null; renderer.setSelected?.(null); if (!on) updateInspector();
+  hideTip(); hideHoverCard(); updateLandmarks(); walkShown = ''; updateWalk();
+  if (on) { renderer.canvas.focus(); notify(`On foot — ${keyLabel(keyBindings.walk)} or Esc returns to the map`, false, 'walk'); }
+}
+/** The strip of the street view: where one stands, which way one faces, the hour and the moon. */
+function updateWalk() {
+  const at = walking() ? renderer.walkInfo?.() : null; if (!at) return;
+  const hour = renderer.hourInfo?.(), moon = moonOf(world), night = !!hour?.night;
+  // Standing before a public work built in this campaign, its inscription can be read, as on the stone.
+  const before = at.raised ? null : workBefore(world, BUILDINGS, at.x, at.z, 1.6, id => !!dedicationAt(world, id)), cut = before === null ? null : dedicationAt(world, before), told = at.following ?? at.seen;
+  const key = `${at.place}/${at.facing}/${hour?.label ?? ''}/${Math.round(moon.elongation / 6)}/${at.raised}/${paused}/${told?.title ?? ''}/${!!at.following}/${cut ? before : ''}`; if (key === walkShown) return; walkShown = key;
+  const seen = $('#walk-seen'); seen.hidden = !told; if (told) seen.innerHTML = `<b>${at.following ? 'Walking with: ' : ''}${e(told.title)}</b>${e(told.text ?? '')}`;
+  const stone = $('#walk-stone'); stone.hidden = !cut;
+  if (cut) stone.innerHTML = `<div class="titulus" role="img" aria-label="An inscription: ${e(cut.meaning)}">${cut.latin.map((l, i) => `<span class="${i ? '' : 'first'}">${e(l)}</span>`).join('')}</div><figcaption>${e(nameOf(world.map.tiles[before].building.type))}, ${e(dayLabel(world, cut.day))}: ${e(cut.meaning)}</figcaption>`;
+  $('#walk-place').textContent = at.raised ? `Above the town · ${at.place.replace(/^./, c => c.toLowerCase())}` : at.place;
+  $('#walk-sky').innerHTML = `Facing ${e(at.facing)}${hour ? ` · ${e(hour.label)}` : ''} · ${night || moon.key === 'plena' ? moonIcon(moon.elongation, 16) : ''}<span data-tip="${e(moon.note)}">${e(moon.latin)}</span>`;
+  const time = $('#walk-time'); time.classList.toggle('running', !paused); time.setAttribute('aria-label', paused ? 'Resume the calendar' : 'Pause the calendar');
 }
 function toggleKeys(on = $('#keys').hidden) {
   const box = $('#keys');
@@ -1782,6 +1830,8 @@ async function action(name, el = null) {
     case 'random-seed': $('#seed').value = Math.floor(Math.random() * 2147483647); break;
     case 'lenses': { const list = $('#lens-list'); list.hidden = !list.hidden; $('#lens-toggle').setAttribute('aria-expanded', String(!list.hidden)); syncLenses(); break; }
     case 'photo': if (panel) closePanel(); togglePhoto(true); break;
+    case 'walk': toggleWalk(); break;
+    case 'walk-here': { const t = world.map.tiles[Number(el?.dataset.tile)]; if (t) toggleWalk(true, { x: t.x + .5, z: t.y + .5 }); break; }
     case 'comitia-replay': comitiaStep = 0; openPanel('comitia'); break;
     case 'comitia-next': case 'comitia-all': {
       const last = comitiaSteps(world);
@@ -2268,6 +2318,7 @@ document.addEventListener('keydown', ev => {
     else if (flowOpen) closeFlow();
     else if (document.body.classList.contains('photo')) togglePhoto(false);
     else if (panel) closePanel();
+    else if (walking()) toggleWalk(false);
     else if ($('#feast-card')) $('#feast-card').remove();
     else if (keyboardTile !== null) { keyboardTile = null; renderer.canvas.focus(); }
     else if (tool) { clearTool(); $('#construction-categories button')?.focus(); }
@@ -2282,6 +2333,13 @@ document.addEventListener('keydown', ev => {
   // while either dialog is visible. Native controls keep Enter/Space/arrows.
   if (dialog) { if (!dialog.contains(ev.target)) ev.stopImmediatePropagation(); return; }
   if (nativeControl || !started) return;
+  // On foot the movement keys belong to the walker; only the clock, the camera and the way back keep their shortcuts.
+  if (walking()) {
+    const move = WALK_KEYS[ev.key.length === 1 ? ev.key.toLowerCase() : ev.key];
+    if (move && !ev.ctrlKey && !ev.metaKey && !ev.altKey) { ev.preventDefault(); ev.stopImmediatePropagation(); renderer.walkKey(move, true); return; }
+    const bound = Object.keys(keyBindings).find(id => keyBindings[id] === keyToken(ev));
+    if (bound !== 'walk' && bound !== 'pause' && bound !== 'photo' && bound !== 'keys' && !bound?.startsWith('speed-')) { if (bound) { ev.preventDefault(); ev.stopImmediatePropagation(); } return; }
+  }
   if (keyboardTile !== null && viewLevel === 'city' && (ev.key.startsWith('Arrow') || ev.key === 'Enter')) {
     ev.preventDefault(); ev.stopImmediatePropagation();
     const {width,height} = world.map;
@@ -2318,8 +2376,13 @@ document.addEventListener('keydown', ev => {
   else if (id === 'realm') openHub('trade');
   else if (['region','people','council','chronicle','history','almanac','goals'].includes(id)) openPanel(id);
   else if (id === 'photo') togglePhoto();
+  else if (id === 'walk') toggleWalk();
   else action(id).catch(err => notify(err.message,true));
 }, true);
+
+document.addEventListener('keyup', ev => { if (!walking()) return; const move = WALK_KEYS[ev.key.length === 1 ? ev.key.toLowerCase() : ev.key]; if (move) renderer.walkKey(move, false); }, true);
+// A key held when the window loses focus never sends its release.
+window.addEventListener('blur', () => { if (walking()) for (const move of new Set(Object.values(WALK_KEYS))) renderer.walkKey(move, false); });
 
 /** The works within earshot of the camera, as the soundscape wants them: nearer and closer-in is louder; far out, nothing. */
 // Whether the town's water is the sea (it reaches the edge of the map on a broad front) or a river; kept per map.
@@ -2367,8 +2430,8 @@ function loop(time) {
     if (renderer.activity) renderer.activity.dayFraction = renderer.dayFraction;
   }
   if(started&&viewLevel==='hinterland')rural.setPresentationTime({dayFraction:budget,paused:paused||document.hidden||!!remote.view,reducedMotion:settings.reducedMotion});
-  updateHour();
-  const signalsVisible = started && !remote.view && viewLevel === 'city' && !document.hidden && !document.body.classList.contains('photo');
+  updateHour(); updateWalk();
+  const signalsVisible = started && !remote.view && viewLevel === 'city' && !document.hidden && !document.body.classList.contains('photo') && !walking();
   if (news.layer.hidden === signalsVisible) news.layer.hidden = !signalsVisible;
   if (signalsVisible && !panel && time - signalFrame > 48) {
     news.draw(world, renderer, BUILDINGS, time, !!tool, paused, settings.reducedMotion);
@@ -2411,7 +2474,7 @@ document.addEventListener('visibilitychange', () => {
 function compactJournal() { if ((recovery.active?.entries.length ?? 0) >= 500) saveLocal(true); }
 window.addEventListener('pagehide', compactJournal);
 renderLadder();
-Object.defineProperty(window, '__AGER__', { value: Object.freeze({ open: name => openPanel(name), audio: () => ({ enabled: sound.enabled, state: sound.ctx?.state || 'idle', track: sound.score?.key, status: sound.score?.status, cues: [...sound.lastCue.keys()], weather: sound.weather, raining: !!sound.rain, street: sound.district.map(d => d.clip) }), snapshot: () => JSON.parse(JSON.stringify(world)), hash: () => stateHash(world), screenForTile: id => renderer.screenForTile(id), show: w => renderer.setWorld(w), focus: (x, z, span) => renderer.focusPoint?.(x, z, span), orbit: (yaw, pitch) => renderer.orbitTo?.(yaw, pitch), military: () => renderer.military, unitScreens: kind => renderer.unitScreens?.(kind) || [], landmarkExtents: () => renderer.landmarkExtents?.() || [], view: () => viewLevel, countryside:()=>rural.getViewContext(), graphics: () => renderer.diagnostics?.(), screenForPlace: id => atlas.screenForPlace(id), regional: () => atlas.getViewContext(), rural: () => rural.getViewContext(), screenForRural: s => rural.screenForEntity(s) }), writable: false });
+Object.defineProperty(window, '__AGER__', { value: Object.freeze({ open: name => openPanel(name), audio: () => ({ enabled: sound.enabled, state: sound.ctx?.state || 'idle', track: sound.score?.key, status: sound.score?.status, cues: [...sound.lastCue.keys()], weather: sound.weather, raining: !!sound.rain, street: sound.district.map(d => d.clip) }), snapshot: () => JSON.parse(JSON.stringify(world)), hash: () => stateHash(world), screenForTile: id => renderer.screenForTile(id), show: w => renderer.setWorld(w), focus: (x, z, span) => renderer.focusPoint?.(x, z, span), orbit: (yaw, pitch) => renderer.orbitTo?.(yaw, pitch), military: () => renderer.military, unitScreens: kind => renderer.unitScreens?.(kind) || [], landmarkExtents: () => renderer.landmarkExtents?.() || [], view: () => viewLevel, countryside:()=>rural.getViewContext(), graphics: () => renderer.diagnostics?.(), screenForPlace: id => atlas.screenForPlace(id), regional: () => atlas.getViewContext(), walk: pose => pose ? renderer.walkPose?.(pose) ?? null : renderer.walkInfo?.() ?? null, rural: () => rural.getViewContext(), screenForRural: s => rural.screenForEntity(s) }), writable: false });
 updateHUD();
 syncLenses();
 // Everything behind the title card is drawn: let it go.

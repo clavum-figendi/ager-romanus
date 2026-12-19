@@ -3012,11 +3012,15 @@ function validateContent(db) {
         check(Object.keys(v).every((id3) => !Object.hasOwn(base.commodities, id3)), "base stocks use root fields");
       } else if (k === "parcels") {
         check(Array.isArray(v) && v.length <= (mapSize === 28 ? 128 : mapSize * mapSize), "initial parcels");
-        const ids = /* @__PURE__ */ new Set();
+        const ids = /* @__PURE__ */ new Set(), estates = /* @__PURE__ */ new Set();
         for (const p of v) {
-          fields(p, ["tile", "terrain", "owner", "road", "building"]);
+          fields(p, ["tile", "terrain", "owner", "road", "building"], ["estate"]);
           check(integer2(p.tile, 0, mapSize * mapSize - 1) && !ids.has(p.tile), "initial parcel id");
           ids.add(p.tile);
+          if (Object.hasOwn(p, "estate")) {
+            check(integer2(p.estate, 0, 19) && !estates.has(p.estate) && p.terrain === "field" && p.owner === "private" && p.road === false && p.building === null, "initial parcel estate");
+            estates.add(p.estate);
+          }
           check(["grass", "forest", "hill", "field", "water"].includes(p.terrain) && ["public", "private", "sacred"].includes(p.owner) && typeof p.road === "boolean", "initial parcel");
           check(p.building === null || Object.hasOwn(db.buildings, p.building), "initial building reference");
           check(p.terrain !== "water" || !p.road && p.building === null, "water parcel");
@@ -3025,6 +3029,7 @@ function validateContent(db) {
             check((p.owner !== "private" || ["housing", "farm"].includes(role3)) && (p.owner !== "sacred" || role3 === "temple") && role3 !== "road", "initial building ownership");
           }
         }
+        check(estates.size === 0 || estates.size === 20, "initial parcel estates");
       } else if (k === "routes") {
         check(Array.isArray(v) && v.length <= 8, "initial routes");
         const ids = /* @__PURE__ */ new Set();
@@ -12355,9 +12360,11 @@ function createWorld(seed = 240, options = {}) {
     makeFrontierMap(w, atlasId);
   } else makeMap(w);
   if (mapSize > 64) enlargeMap(w, atlasId, mapSize);
+  if ((parcels2 ?? []).some((p) => Object.hasOwn(p, "estate"))) for (const t of w.map.tiles) delete t.estateId;
   for (const p of parcels2 ?? []) {
     const t = w.map.tiles[p.tile];
     Object.assign(t, { terrain: p.terrain, owner: p.owner, road: p.road, building: p.building ? { type: p.building, progress: 100, level: 1, condition: 100 } : null });
+    if (Object.hasOwn(p, "estate")) t.estateId = p.estate;
   }
   for (const r of routes ?? []) Object.assign(w.routes[r.id], r);
   nameFrontierNeighbors(w);

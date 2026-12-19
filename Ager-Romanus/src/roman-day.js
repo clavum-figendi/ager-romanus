@@ -4,6 +4,8 @@
 // latitude; the system is described by Censorinus, De die natali 23, and Vitruvius 9.7 on sundials).
 // The night was kept in four watches, vigiliae (Vegetius 3.8; Caesar, Gallic War 1.12, de tertia vigilia).
 // Noon closed the sixth hour: meridies. Presentation only: nothing here touches the simulation.
+import { moonSky } from './moon.js';
+
 const RAD = Math.PI / 180;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -46,31 +48,37 @@ export function phaseOfHourAngle(latitude, day, hourAngle) {
 
 /**
  * The sky at a phase of the turning light. Phase 0 is sunrise, DAY_SHARE is sunset, and the rest is night.
- * By day the light is the sun; by night it is a moon set opposite the sun, as at the full moon.
+ * By day the light is the sun. By night it is the moon: given the moon of the date (moon.js) it stands where
+ * that moon stands and is as strong as its lit share, so a night at the dark of the moon is lit by the stars
+ * alone; without one it is a moon set opposite the sun, as at the full, which is the night of earlier releases.
  */
-export function skyAt(latitude, day, phase) {
+export function skyAt(latitude, day, phase, moon = null) {
   const p = ((phase % 1) + 1) % 1, h0 = halfDay(latitude, day), dec = declination(day);
   const isDay = p < DAY_SHARE, t = isDay ? p / DAY_SHARE : (p - DAY_SHARE) / (1 - DAY_SHARE);
   // The sun's own hour angle: through the day's arc, then on below the horizon through the night.
   const hourAngle = isDay ? -h0 + 2 * h0 * t : h0 + (2 * Math.PI - 2 * h0) * t;
   const sun = skyDirection(latitude, dec, hourAngle), elevation = Math.asin(clamp(sun[1], -1, 1)) / RAD;
-  const moon = skyDirection(latitude, -dec, hourAngle + Math.PI);
+  const luna = moon ? moonSky(latitude, day, moon, hourAngle) : null, moonDirection = luna ? luna.direction : skyDirection(latitude, -dec, hourAngle + Math.PI);
+  // Moonlight: the lit share of the disc, less as the moon nears the horizon, none once it has set.
+  const moonlight = luna ? Math.pow(moon.illumination, 1.4) * smooth(-1, 14, luna.elevation) : 1;
   // Twilight: the sun still lights the sky from a little below the horizon.
   const night = 1 - smooth(-7, 1.5, elevation);
   // Keep the lamp of the scene a little above the horizon so shadows never run to infinity.
   const lift = v => { const y = Math.max(v[1], .1), k = Math.hypot(v[0], v[2]) || 1, s = Math.sqrt(1 - y * y) / k; return [v[0] * s, y, v[2] * s]; };
-  const direction = lift(night > .5 ? moon : sun);
+  // With no moon in the sky the faint light of the stars comes from overhead, a little to the south.
+  const direction = lift(night > .5 ? (moonlight > .02 ? moonDirection : [0, .94, .34]) : sun);
   const low = 1 - smooth(3, 30, elevation), dawn = hourAngle < 0 || hourAngle > Math.PI;
   // Sunlight reddens and weakens towards the horizon; moonlight is weak and blue.
   const warm = dawn ? [1, .74, .58] : [1, .62, .36];
   const sunColor = night > .5 ? [.62, .74, 1] : mix3([1, 1, 1], warm, low * (1 - night));
-  const sunPower = night > .5 ? mix(.3, .2, smooth(.5, 1, night)) : mix(1, .5, low) * mix(1, .45, smooth(0, .5, night));
-  const fill = mix(1, .46, night) * mix(1, .86, low);
+  const sunPower = night > .5 ? mix(.3, .2, smooth(.5, 1, night)) * mix(.12, 1, moonlight) : mix(1, .5, low) * mix(1, .45, smooth(0, .5, night));
+  const fill = mix(1, mix(.36, .46, moonlight), night) * mix(1, .86, low);
   const fillColor = mix3([1, 1, 1], [.5, .62, .95], night);
   // The grade applied to the finished picture: rose at dawn, gold at evening, blue at night.
   const tone = dawn ? [1.04, .97, .98] : [1.07, .98, .87];
-  const grade = mix3(mix3([1, 1, 1], tone, low * (1 - night)), [.42, .54, .88], night);
-  return { phase: p, isDay, hourAngle, elevation, direction, night, low: low * (1 - night), dawn, sunColor, sunPower, fill, fillColor, grade, lamps: smooth(.25, .85, night), clouds: 1 - night * .7 };
+  // A moonless night is deeper and bluer than a moonlit one, though never so dark that the town cannot be read.
+  const grade = mix3(mix3([1, 1, 1], tone, low * (1 - night)), mix3([.3, .39, .74], [.42, .54, .88], moonlight), night);
+  return { phase: p, isDay, hourAngle, elevation, direction, night, low: low * (1 - night), dawn, sunColor, sunPower, fill, fillColor, grade, lamps: smooth(.25, .85, night), clouds: 1 - night * .7, sun, moonlight, moon: luna ? { direction: luna.direction, elevation: luna.elevation, elongation: moon.elongation, illumination: moon.illumination } : null };
 }
 
 /** The Roman reckoning of a phase of the light: an hour of the day or a watch of the night. */
