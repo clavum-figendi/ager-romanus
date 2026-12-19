@@ -2223,3 +2223,51 @@ body.photo #grain-trail,body:not(.indoors) #grain-trail,#grain-trail[hidden]{dis
  .it-tag {font-size:10px;padding:1px 2px}
  .it-chart strong {font-size:11px}
 }
+
+/* Ager · field survey */
+.rural-finder select {min-width:0}
+.fo {color:#42311c;font-size:14px}
+.fo header {border:1px solid #745433;border-radius:6px;min-height:110px;padding:14px 20px;display:grid;align-content:center;gap:4px;background-size:cover;background-position:50% 11%;color:#fff3ce;text-shadow:0 2px 3px #241709}
+.fo header b {font:bold 30px Georgia,serif}
+.fo header small {letter-spacing:.14em;text-transform:uppercase;font-weight:bold}
+.fo-layout {display:grid;grid-template-columns:minmax(0,1.8fr) minmax(310px,1fr);gap:18px;margin:12px 0}
+.fo canvas {width:100%;display:block;border-radius:5px;cursor:crosshair;box-shadow:0 2px 7px #54321840}
+.fo-layers,.fo-pick,.fo-key,.fo-orders,.fo-facts {display:flex;align-items:center;gap:6px}
+.fo-layers,.fo-pick {margin:0 0 8px}
+.fo-layers button,.fo-pick button,.fo-orders button {border-radius:5px;border:1px solid #aa8555;background:#f8eccf;color:#5e3926;padding:7px 9px;font-weight:bold}
+.fo-layers button {flex:1}
+.fo-layers button[aria-pressed=true],.fo button:hover:not(:disabled) {background:#80331f;color:#fff4d8}
+.fo-pick button {font:bold 22px/1 Georgia,serif;min-width:35px}
+.fo-pick select {min-width:0;flex:1;font:bold 16px Georgia,serif;color:#662e15}
+.fo-key,.fo-orders {flex-wrap:wrap;gap:6px 12px;margin:8px 0;font-size:13px}
+.fo-key i {display:inline-block;width:12px;height:12px;border:1px solid #55392166;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.fo-desk {min-width:0}
+.fo-detail {background:#fff5d894;border:1px solid #bca070;border-radius:6px;padding:12px}
+.fo-facts {justify-content:space-between;border-block:1px solid #aa85555e;margin:9px 0;padding:7px 0}
+.fo-detail p {margin:6px 0 9px;line-height:1.35}
+.fo-detail small {font-size:13px}
+.fo-phase {display:grid;align-items:center;grid-template-columns:37px 1fr 40px 103px;gap:4px;margin:6px 0;font-variant-numeric:tabular-nums}
+.fo-phase progress {width:100%;min-width:0;height:12px;accent-color:#5b7036}
+.fo-job {display:grid;grid-template-columns:1fr auto;gap:4px;width:100%;padding:10px;margin:8px 0;border-radius:6px;background:#375840;color:white;text-align:left}
+.fo-job small {grid-column:1/-1;color:inherit}
+.fo-job:disabled {background:#ded2b5;color:#68553a;opacity:1}
+.fo-active {background:#f1ddac;border-left:3px solid #943b21;padding:9px}
+.fo-detail .secondary {width:100%;margin-top:5px}
+@media(max-width:780px){
+ .fo-layout {grid-template-columns:100%;gap:6px}
+ .fo header {min-height:85px;padding:8px 12px}
+ .fo header b {font-size:22px}
+ .fo-layers button {padding:9px 2px;font-size:13px}
+ .fo-phase {grid-template-columns:34px 1fr 34px 94px;font-size:12px}
+ .fo-key {gap:5px 8px;font-size:12px}
+ .fo-pick button {min-height:42px}
+ .fo-pick select {width:0}
+}
+
+.fo-sheet {position:relative}
+.fo-ship {position:absolute;width:18%;aspect-ratio:1;pointer-events:none;top:17%;left:5%;background-size:200%;background-position:100% 0;filter:drop-shadow(0 3px 2px #12292399)}
+@media(min-width:1000px) and (max-height:850px){
+ .fo-layout {grid-template-columns:minmax(0,1.53fr) minmax(325px,1fr)}
+ .fo header {min-height:94px;padding-block:9px}
+
+}

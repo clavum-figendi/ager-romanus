@@ -19,25 +19,47 @@ export function initializeStapleWork(w,crops){
 }
 export function advanceAgriculturalWork(w){
  if(!newContracts(w))return;
- const available=constructionAllocation(w).remaining;
- // Each estate receives its own crew's share, not the entire town labor pool.
- const ratio=Math.min(100,Math.floor(available*100/Math.max(1,w.baseLabor,w.estates.reduce((n,e)=>n+e.labor,0))));
+ const ratio=fieldLabor(w);
+ const hired=w.queue.filter(e=>e.type==='field'&&e.data.task==='hands');
  for(const a of w.logistics.crops){
   if(a.crop!=='grain')continue;
   if(w.day>a.work.harvestDay)a.work=createStapleWork(w,a,w.day-1);
   const r=a.work,e=w.estates[a.estate];if(r.lastWorkDay>=w.day)continue;r.lastWorkDay=w.day;
-  const work=e.labor*ratio;
-  if(w.day>=r.sowStart&&w.day<=r.sowEnd){
-   const required=(r.sowEnd-r.sowStart+1)*e.labor*100;
-   const next=Math.min(required,r.sow+work),needed=Math.ceil(e.seed*next/required)-r.seedSpent;
-   const seed=Math.min(e.grain,needed);e.grain-=seed;w.stats.consumed+=seed;r.seedSpent+=seed;
-   r.sow=e.seed?Math.min(next,Math.floor(r.seedSpent*required/e.seed)):next;
-  }else if(w.day>r.sowEnd&&w.day<r.harvestDay-14)r.tend+=work;
-  else if(w.day>=r.harvestDay-14&&w.day<=r.harvestDay)r.harvest+=work;
+  const before=e.grain;
+  workDay(w.day,e,r,ratio,hired.some(j=>j.data.estate===e.id));
+  w.stats.consumed+=before-e.grain;
  }
 }
+export function fieldLabor(w){
+ const available=constructionAllocation(w).remaining;
+ return Math.min(100,Math.floor(available*100/Math.max(1,w.baseLabor,w.estates.reduce((n,e)=>n+e.labor,0))));
+}
+function workDay(day,e,r,ratio,hired){
+ if(!e.labor)return;
+  // Casual hands can catch up arrears only in the current operation.
+  // Never bank labour against a future day, nor sow without physical seed.
+  const unit=e.labor*100, extra=hired?400:0;
+  const work=(phase,start)=>Math.min((day-start+1)*unit-r[phase],e.labor*ratio+extra);
+  if(day>=r.sowStart&&day<=r.sowEnd){
+   const required=(r.sowEnd-r.sowStart+1)*e.labor*100;
+   const next=Math.min(required,r.sow+work('sow',r.sowStart)),needed=Math.ceil(e.seed*next/required)-r.seedSpent;
+   const seed=Math.min(e.grain,needed);e.grain-=seed;r.seedSpent+=seed;
+   r.sow=e.seed?Math.min(next,Math.floor(r.seedSpent*required/e.seed)):next;
+  }else if(day>r.sowEnd&&day<r.harvestDay-14)r.tend+=work('tend',r.sowEnd+1);
+  else if(day>=r.harvestDay-14&&day<=r.harvestDay)r.harvest+=work('harvest',r.harvestDay-14);
+}
+// Holding today's labour share and grain constant except for seed debits,
+// run the same daily rules on two small copies. No random yield is exposed.
+export function workOutlook(w,a,ratio,until=0){
+ if(!a?.work)return null;
+ const e={...w.estates[a.estate]},work={...a.work};
+ for(let day=w.day+1;day<=work.harvestDay;day++)workDay(day,e,work,ratio,day<=until);
+ return Math.round(stapleYieldFactor(w,{...a,work})/100);
+}
+
 export function stapleYieldFactor(w,a){
  const r=a.work,e=w.estates[a.estate],unit=e.labor*100;
+ if(!unit)return 0;
  const sow=Math.min(10000,Math.floor(r.sow*10000/((r.sowEnd-r.sowStart+1)*unit)));
  const tend=Math.min(10000,Math.floor(r.tend*10000/(Math.max(1,r.harvestDay-15-r.sowEnd)*unit)));
  const harvest=Math.min(10000,Math.floor(r.harvest*10000/(15*unit)));

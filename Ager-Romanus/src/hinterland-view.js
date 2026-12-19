@@ -290,6 +290,22 @@ export class HinterlandView{
    // Strip cultivation, earthen balks and shallow drainage define worked land.
    const detail=estateScene(e,this.world.day);for(const [i,field] of detail.fields.entries()){poly(field,['#d5bb791a','#4e71321c','#e4d5a91c'][i],'#e1cf9b66',2);line([field[0],field[1]],'#7b825455',3);}
    if(orchard){for(let y=e.y-180;y<e.y+210;y+=30)for(let x=e.x-180;x<e.x+210;x+=35){if(/grape|vine/.test(e.crop)){line([[x-10,y+5],[x+12,y-5]],'#675d45',2);c.fillStyle='#5d754c';c.fillRect(x-9,y-8,18,9);c.fillStyle='#6b4e60';c.fillRect(x,y-3,4,5);}else tree(x,y,8);}}else{const dy=[200,-160,110,-60][e.id%4];for(let k=-22;k<=22;k++)line([[e.x-350,e.y+k*12-dy/2],[e.x+350,e.y+k*12+dy/2]],k%2?'#dec78b88':'#6f805c77',1.6);if(s>.8)for(let i=0;i<150;i++){const x=e.x-195+(i*37)%390,y=e.y-170+(i*53)%340;if(Math.abs(x-e.x)<66&&Math.abs(y-e.y)<60)continue;c.strokeStyle=ripe?'#efdaa1':'#607d4f';c.lineWidth=1.2;c.beginPath();c.moveTo(x,y+5);c.lineTo(x+2,y-5);c.lineTo(x-2,y-3);c.moveTo(x+2,y-5);c.lineTo(x+6,y-2);c.stroke();}}
+   if(!orchard&&!pasture&&s>1&&Math.abs(e.x-this.center.x)*s<this.width/2+200&&Math.abs(e.y-this.center.y)*s*.72<this.height/2+200){
+    // Batch the stems into three paths, bending with the breeze only on
+    // unpaused sub-day frames. A cropped field keeps the short straw.
+    for(let band=0;band<3;band++){
+     c.beginPath();
+     for(let i=0;i<140;i++){
+      const x=e.x-100+(i*37+band*14)%200,y=e.y-96+(i*73+band*29)%192;
+      if(Math.abs(x-e.x)<43&&Math.abs(y-e.y)<34)continue;
+      const h=stubble?3:(ripe?11:7)+i%4,wind=this.reducedMotion?1:1+Math.sin(x*.025+y*.013+this.presentationDay*2);
+      c.moveTo(x,y);c.lineTo(x+wind,y-h);
+      if(!stubble){c.moveTo(x+wind/2,y-h/2);c.lineTo(x-3,y-h*.78);c.moveTo(x+wind,y-h*.68);c.lineTo(x+wind+3,y-h);}
+     }
+     c.strokeStyle=(ripe?['#e7bd60','#ffdf8a','#a87626']:stubble?['#b1935f','#dec799','#9b7f4e']:['#7c9642','#aec370','#657735'])[band];
+     c.lineWidth=1.3;c.stroke();
+    }
+   }
    // Vines or olives set among the corn (the estate's grove): rows of them down one side of the allotment, as planted.
    if(e.grove&&!orchard)for(let r=0;r<3;r++)for(let k=0;k<9;k++){const x=e.x-170+k*24,y=e.y-150+r*26;if(vines){line([[x-8,y+4],[x+9,y-4]],'#675d45',2);c.fillStyle='#5d754c';c.fillRect(x-7,y-7,14,8);c.fillStyle='#6b4e60';c.fillRect(x,y-3,3,4);}else tree(x,y,7);}
    if(pasture){poly([[e.x-95,e.y-45],[e.x+100,e.y-45],[e.x+105,e.y+7],[e.x-95,e.y+16]],'#91a862','#718a52',2);for(let i=0;i<Math.min(14,e.grazing.reduce((n,g)=>n+g.count,0));i++){const x=e.x-72+(i*31)%155,y=e.y-33+(i*23)%35;c.fillStyle='#e2d9b6';c.beginPath();c.ellipse(x,y,5,3,0,0,Math.PI*2);c.fill();c.fillStyle='#625d45';c.fillRect(x+3,y-1,3,3);}}
@@ -314,6 +330,7 @@ export class HinterlandView{
   else{for(const [dx,dy,k]of [[-35,3,1.1],[0,-15,1.7],[40,4,1],[-6,28,.8]])house(town.x+dx,town.y+dy,k);
   c.fillStyle='#344a32';c.font='bold 21px Georgia';c.textAlign='center';c.fillText('TO TOWN',town.x,town.y-58);}
   this.workerCount=0;
+  const contracts=new Map((this.world.queue??[]).filter(j=>j.type==='field').map(j=>[j.data.estate,j.data.task]));
   for(const e of this.model.estates){const rank=wealth(e),selected=this.selection?.kind==='estate'&&this.selection.id===e.id;
    const detail=estateScene(e,this.world.day),yard=detail.yard;
    c.beginPath();c.ellipse(yard.x,yard.y,yard.rx,yard.ry,0,0,Math.PI*2);c.fillStyle='#cbb88c';c.fill();c.strokeStyle='#e2d2ac';c.lineWidth=2;c.stroke();
@@ -326,6 +343,8 @@ export class HinterlandView{
    drawRuralBuilding(c,e.x,e.y+10,{culture:ruralCulture(this.world),rank,scale:geo?.8:1});
    c.restore();
    this.workerCount+=drawRuralWorkers(c,e,this.presentationDay,{reducedMotion:this.reducedMotion}).length;
+   if(contracts.get(e.id)==='hands')this.workerCount+=drawRuralWorkers(c,e,this.presentationDay,{reducedMotion:this.reducedMotion,contract:true}).length;
+   if(contracts.get(e.id)==='manure')drawRuralCart(c,{x:e.x-34,y:e.y+38,heading:Math.PI,commodity:'manure',quantity:1},0,{reducedMotion:true});
    if(selected){c.fillStyle='#fff1ba';c.beginPath();c.arc(e.x,e.y-42,8,0,Math.PI*2);c.fill();}
    if(selected||this.hover?.kind==='estate'&&this.hover.id===e.id){c.textAlign='center';c.font='bold 15px Georgia';c.lineWidth=4;c.strokeStyle='#f7edcf';c.strokeText(e.name,e.x,e.y-68);c.fillStyle='#342b1e';c.fillText(e.name,e.x,e.y-68);c.font='12px Georgia';c.strokeText(detail.activity,e.x,e.y+78);c.fillText(detail.activity,e.x,e.y+78);}
    if(!selected&&s>(geo?1.3:.5)&&!this.world.settlement?.world?.threats.length){const sx=e.x+46,y=e.y+49;c.fillStyle='#f4e9cdee';c.strokeStyle='#6b5332aa';c.lineWidth=1;c.beginPath();c.arc(sx,y,10,0,7);c.fill();c.stroke();c.strokeStyle=e.connected?'#2f6f4a':'#b0402a';c.lineWidth=2.6;c.lineCap='round';c.beginPath();if(e.connected){c.moveTo(sx-4.5,y);c.lineTo(sx-1,y+3.5);c.lineTo(sx+5,y-4);}else{c.moveTo(sx-4,y-4);c.lineTo(sx+4,y+4);c.moveTo(sx+4,y-4);c.lineTo(sx-4,y+4);}c.stroke();}

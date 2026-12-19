@@ -1,5 +1,15 @@
 # Ager Romanus · Changelog
 
+## 1.70.0 · The field survey
+
+Open **Country → Survey** or **Almanac → Survey fields & hire hands**. Pick a numbered holding or use the list. Switch between crops, soil, labour and road access. **Visit holding** takes you to the same estate in the countryside.
+
+* In a living campaign with seasonal work, the town can fund three simultaneous contracts. Four extra hands work fifteen days. They can recover lost time during the current operation, but cannot sow after the window shuts or reap ahead of time. Check the forecast before hiring.
+* Manure raises soil by up to six points after delivery. A cart road shortens the journey and lowers the cost. A seed grant draws exactly the outstanding shortfall from the public granary. The crop consumes that seed during sowing.
+* The labour forecast runs the field rules forward at current staffing, allowing for seed on hand and hired workers. It estimates the share of potential grain yield supported by work. Weather, fertility, traction and tools still affect the harvest.
+* Around Ostia the reconstructed lower Tiber replaces the modern channel. Farms now avoid its banks. The north-up survey uses local terrain and ancient water outlines where available. Coordinates, distances and relief describe the model landscape. Plot boundaries, ownership and farm tracks are illustrative. Greek Agyrium keeps irregular plots.
+* Cato, *On Agriculture* 36, describes manure use. Varro, *On Agriculture* 1.17, mentions seasonal hiring. These texts are later than the earliest campaigns. The public funding, contract terms and soil scores are game mechanics.
+
 ## 1.69.0 · The grain road
 
 In **Trade → Neighbours & supply**, choose a town on the painted itinerary. Compare the roads and waterways, then enter loads for any combination of carriers. Try ordering 750 grain in the opening campaign. **Earliest arrivals** fills the quickest routes first. **Low freight** favours low carriage rates for a sample load. A cheaper carrier may buy dearer grain.

@@ -5622,29 +5622,40 @@ function initializeStapleWork(w, crops) {
 }
 function advanceAgriculturalWork(w) {
   if (!newContracts(w)) return;
-  const available = constructionAllocation(w).remaining;
-  const ratio = Math.min(100, Math.floor(available * 100 / Math.max(1, w.baseLabor, w.estates.reduce((n, e) => n + e.labor, 0))));
+  const ratio = fieldLabor(w);
+  const hired = w.queue.filter((e) => e.type === "field" && e.data.task === "hands");
   for (const a of w.logistics.crops) {
     if (a.crop !== "grain") continue;
     if (w.day > a.work.harvestDay) a.work = createStapleWork(w, a, w.day - 1);
     const r = a.work, e = w.estates[a.estate];
     if (r.lastWorkDay >= w.day) continue;
     r.lastWorkDay = w.day;
-    const work4 = e.labor * ratio;
-    if (w.day >= r.sowStart && w.day <= r.sowEnd) {
-      const required = (r.sowEnd - r.sowStart + 1) * e.labor * 100;
-      const next = Math.min(required, r.sow + work4), needed = Math.ceil(e.seed * next / required) - r.seedSpent;
-      const seed = Math.min(e.grain, needed);
-      e.grain -= seed;
-      w.stats.consumed += seed;
-      r.seedSpent += seed;
-      r.sow = e.seed ? Math.min(next, Math.floor(r.seedSpent * required / e.seed)) : next;
-    } else if (w.day > r.sowEnd && w.day < r.harvestDay - 14) r.tend += work4;
-    else if (w.day >= r.harvestDay - 14 && w.day <= r.harvestDay) r.harvest += work4;
+    const before = e.grain;
+    workDay(w.day, e, r, ratio, hired.some((j) => j.data.estate === e.id));
+    w.stats.consumed += before - e.grain;
   }
+}
+function fieldLabor(w) {
+  const available = constructionAllocation(w).remaining;
+  return Math.min(100, Math.floor(available * 100 / Math.max(1, w.baseLabor, w.estates.reduce((n, e) => n + e.labor, 0))));
+}
+function workDay(day, e, r, ratio, hired) {
+  if (!e.labor) return;
+  const unit = e.labor * 100, extra = hired ? 400 : 0;
+  const work4 = (phase, start) => Math.min((day - start + 1) * unit - r[phase], e.labor * ratio + extra);
+  if (day >= r.sowStart && day <= r.sowEnd) {
+    const required = (r.sowEnd - r.sowStart + 1) * e.labor * 100;
+    const next = Math.min(required, r.sow + work4("sow", r.sowStart)), needed = Math.ceil(e.seed * next / required) - r.seedSpent;
+    const seed = Math.min(e.grain, needed);
+    e.grain -= seed;
+    r.seedSpent += seed;
+    r.sow = e.seed ? Math.min(next, Math.floor(r.seedSpent * required / e.seed)) : next;
+  } else if (day > r.sowEnd && day < r.harvestDay - 14) r.tend += work4("tend", r.sowEnd + 1);
+  else if (day >= r.harvestDay - 14 && day <= r.harvestDay) r.harvest += work4("harvest", r.harvestDay - 14);
 }
 function stapleYieldFactor(w, a) {
   const r = a.work, e = w.estates[a.estate], unit = e.labor * 100;
+  if (!unit) return 0;
   const sow = Math.min(1e4, Math.floor(r.sow * 1e4 / ((r.sowEnd - r.sowStart + 1) * unit)));
   const tend = Math.min(1e4, Math.floor(r.tend * 1e4 / (Math.max(1, r.harvestDay - 15 - r.sowEnd) * unit)));
   const harvest2 = Math.min(1e4, Math.floor(r.harvest * 1e4 / (15 * unit)));
@@ -11540,6 +11551,50 @@ function charterPlan(w, id2, quantity) {
 // src/network.js
 import { randomBytes, createHash, timingSafeEqual } from "node:crypto";
 
+// src/field-work.js
+var tasks = { manure: "Cart manure", hands: "Hire four hands", seed: "Supply seed" };
+var fieldJobs = (w) => w.queue.filter((e) => e.type === "field");
+function fieldQuote(w, id2, task) {
+  const estate = w.estates[id2], work4 = w.logistics.crops.find((a) => a.estate === id2)?.work;
+  const seed = task === "seed" && work4 ? Math.max(0, estate.seed - work4.seedSpent - estate.grain) : 0;
+  const haul = task === "manure" ? logisticsGraph(w).edges.find((a) => a.id === "estate" + id2 + ":haul") : null;
+  const days = task === "manure" ? 15 + (haul?.open ? Math.min(9, haul.days) : 10) : task === "hands" ? 15 : 0;
+  const coins = task === "manure" ? estate.area * 3 + days : task === "hands" ? 60 : 0;
+  const jobs = fieldJobs(w);
+  let reason = "";
+  if (!newContracts(w)) reason = "Requires seasonal field work.";
+  else if (!w.authority.spend) reason = "Only the sitting magistrate can fund this.";
+  else if (task === "manure" && estate.soil >= 100) reason = "Soil already at full strength.";
+  else if (task !== "manure" && !work4) reason = "For grain fields only.";
+  else if (task === "seed" && (w.day >= work4.sowEnd || !seed)) reason = "No outstanding seed shortage in this sowing window.";
+  else if (task === "hands" && (w.day >= work4.harvestDay || w.day + days < work4.sowStart)) reason = "No grain work in the next fifteen days.";
+  else if (days && jobs.some((j) => j.data.estate === id2)) reason = "Already under contract.";
+  else if (days && jobs.length >= 3) reason = "All three contractors are at work.";
+  else if (w.treasury < coins || w.grain < seed) reason = "Insufficient public reserves.";
+  return { days, coins, seed, reason, connected: !!haul?.open };
+}
+function startFieldWork(w, c3, schedule2, report3) {
+  const { estate, task } = c3, { days, coins, seed } = fieldQuote(w, estate, task), farm = w.estates[estate];
+  if (seed) {
+    w.grain -= seed;
+    w.stats.grainLedger.aid += seed;
+    farm.grain += seed;
+    report3(w, "agriculture", "Seed sent", farm.name + " receives " + seed + " grain from the public reserve.");
+  } else {
+    w.treasury -= coins;
+    schedule2(w, w.day + days, 1, "field", { estate, task });
+    report3(w, "agriculture", tasks[task], farm.name + " \xB7 " + coins + " coins for " + days + " days.");
+  }
+}
+function finishFieldWork(w, { estate, task }, report3) {
+  const farm = w.estates[estate];
+  if (task === "manure") {
+    const gain = Math.min(6, 100 - farm.soil);
+    farm.soil += gain;
+    report3(w, "agriculture", "Manure spread", farm.name + " \xB7 soil strength +" + gain + ".");
+  } else report3(w, "agriculture", "Hands paid off", "The hired hands have finished their term at " + farm.name + ".");
+}
+
 // src/founding.js
 var FOUNDING_SCENARIO = "generated-colony";
 var CHARTERS = Object.freeze({
@@ -12466,6 +12521,7 @@ function safeCommandType(c3) {
 function syntax(c3, w) {
   const type = safeCommandType(c3);
   if (type === null) return false;
+  if (type === "field") return newContracts(w) && Object.keys(c3).length === 3 && int5(c3.estate, 0, 19) && ["hands", "manure", "seed"].includes(c3.task);
   if (type === "convoy") return Object.keys(c3).length === 10 && int5(c3.limit, 0, 1e9) && w.routes.length === 8 && w.routes.every((r) => Object.hasOwn(c3, "r" + r.id) && int5(c3["r" + r.id], 0, 1e4)) && w.routes.some((r) => c3["r" + r.id] > 0);
   if (type === "civic.watch") return !!w.civic && Object.keys(c3).length === 2 && typeof c3.formation === "string" && Object.hasOwn(formations, c3.formation);
   if (type === "civic.answer") return !!w.civic && Object.keys(c3).length === 3 && int5(c3.stage, 1, 2) && int5(c3.choice, 1, 2);
@@ -12584,6 +12640,10 @@ function validate(w, c3) {
     return validate(w, c3.command);
   }
   if (!syntax(c3, w)) return fail9("MALFORMED", "The command contains an invalid value, is incomplete, or has unexpected fields.");
+  if (type === "field") {
+    const { reason } = fieldQuote(w, c3.estate, c3.task);
+    return reason ? fail9("FIELD", reason) : null;
+  }
   if (type === "civic.watch") {
     const reason = watchIssue(w, c3.formation);
     return reason ? fail9("WATCH", reason) : null;
@@ -12672,6 +12732,10 @@ function command(w, c3) {
   return r;
 }
 function apply2(w, c3) {
+  if (c3.type === "field") {
+    startFieldWork(w, c3, schedule, report2);
+    return { ok: true };
+  }
   if (c3.type.startsWith("economy.")) return executeEconomyCommand(w, c3);
   if (c3.type === "fire.fight") {
     fightFire(w, c3.tile, (k) => role2(w, k), fireCtx(w));
@@ -13346,6 +13410,7 @@ function inspectionPending(w) {
 }
 function dispatchEvent(w, e, allocation, options) {
   if (e.type === "construction") construction(w, e, allocation);
+  else if (e.type === "field") finishFieldWork(w, e.data, report2);
   else if (e.type === "festivalEnd") refresh(w);
   else if (e.type === "weather") weather(w);
   else if (e.type === "harvest") harvest(w, options.regionalEconomy !== false);
@@ -13598,11 +13663,14 @@ function validateSchema(w) {
   }
   for (const e of w.queue) {
     record4(e, "day phase priority seq type data");
-    record4(e.data, ["construction"].includes(e.type) ? "tile" : ["arrival", "decisionExpire"].includes(e.type) ? "id" : e.type === "errand" ? "command sent" : "");
+    record4(e.data, e.type === "field" ? "estate task" : ["construction"].includes(e.type) ? "tile" : ["arrival", "decisionExpire"].includes(e.type) ? "id" : e.type === "errand" ? "command sent" : "");
     if (e.type === "errand") requireState2(syntax({ type: "errand", command: e.data.command }, w) && int5(e.data.sent, 0, w.day) && e.day > w.day && e.day === e.data.sent + errandDays(w, e.data.command), "errand on the road");
     if (e.type === "construction") requireState2(e.day === w.day + 1, "construction schedule");
     if (e.type === "decisionExpire") requireState2(typeof e.data.id === "string" && /^petition-\d+$/.test(e.data.id) && int5(Number(e.data.id.slice(9)), 0, w.nextDecision - 1) && e.day <= w.day + 90, "expiration identity");
   }
+  const contracts = fieldJobs(w);
+  requireState2(contracts.length <= 3 && new Set(contracts.map((j) => j.data.estate)).size === contracts.length, "duplicate or excess field work");
+  for (const j of contracts) requireState2(newContracts(w) && int5(j.data.estate, 0, 19) && ["hands", "manure"].includes(j.data.task) && j.day <= w.day + (j.data.task === "hands" ? 15 : 25), "field contract");
   for (const entry of w.journal) record4(entry, "day command");
   const next = { weather: Math.floor((w.day - 1) / 360) * 360 + 361, harvest: w.options.rules === LIVING_RULES ? Math.floor((w.day + 240) / 360) * 360 + 120 : Math.floor((w.day + 120) / 360) * 360 + 240, month: Math.floor(w.day / 30) * 30 + 30, hazard: Math.floor(w.day / 90) * 90 + 90 };
   for (const [type, day] of Object.entries(next)) requireState2(w.queue.filter((e) => e.type === type && e.day === day).length === 1, "next " + type + " event");
@@ -13611,7 +13679,7 @@ function validateSchema(w) {
   requireState2(w.queue.filter((e) => e.type === "festivalEnd").length === (w.festivalUntil > w.day ? 1 : 0) && w.queue.every((e) => e.type !== "festivalEnd" || e.day === w.festivalUntil), "festival end");
   for (const s of w.shipments) requireState2(w.queue.filter((e) => e.type === "arrival" && e.data.id === s.id).length === (s.status === "transit" ? 1 : 0), "shipment event cardinality");
 }
-var EVENT_PHASES = { weather: 1, month: 4, harvest: 2, boundary: 0, hazard: 5, construction: 2, arrival: 3, festivalEnd: 7, returnLevy: 0, decisionExpire: 6, errand: 2 };
+var EVENT_PHASES = { field: 1, weather: 1, month: 4, harvest: 2, boundary: 0, hazard: 5, construction: 2, arrival: 3, festivalEnd: 7, returnLevy: 0, decisionExpire: 6, errand: 2 };
 function validateWorld(w) {
   return validateSnapshot(w, false);
 }

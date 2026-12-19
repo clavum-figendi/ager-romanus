@@ -11,6 +11,15 @@ export function drawRuralWorkers(c,e,day,options={}){
   c.fillStyle=p.tunic;c.beginPath();c.moveTo(x-4,y-2);c.lineTo(x+4,y-2);c.lineTo(x+3+b,y-13);c.lineTo(x-2+b,y-13);c.closePath();c.fill();
   c.fillStyle='#c2956d';c.beginPath();c.arc(x+b,y-17,3.2,0,Math.PI*2);c.fill();
   c.fillStyle='#674a34';c.beginPath();c.arc(x+b,y-18,3.3,Math.PI,0);c.fill();
+  // Belt, fold highlights, ankle straps and the broad brim of a sun hat.
+  line([[x-3+b*.5,y-8],[x+3+b*.5,y-8]],'#63452c',1.3);
+  line([[x-2+b*.4,y-7],[x-3,y-3]],'#fff0cc80',1);
+  line([[x-3-s,y+3],[x-s,y+3]],'#4d3924',1.5);
+  line([[x+3+s,y+3],[x+5+s,y+3]],'#4d3924',1.5);
+  if(p.tool==='sickle'||p.tool==='hoe'){
+   c.fillStyle='#bd873d';c.beginPath();c.ellipse(x+b,y-19,5.3,1.3,.12,0,Math.PI*2);c.fill();
+   c.fillStyle='#edd191';c.beginPath();c.ellipse(x+b,y-20,2.7,1.7,.12,0,Math.PI*2);c.fill();
+  }
   const hand=[x+7+b,y-9+a];line([[x+b+2,y-11],[x+4+b,y-6],hand],'#c2956d',2.2);line([[x-2+b,y-11],[x-5,y-7+a]],'#c2956d',2);
   if(p.tool==='hoe'||p.tool==='plough'){line([[hand[0]-4,hand[1]-7],[hand[0]+7,hand[1]+10]],'#755c3c',1.7);line([[hand[0]+5,hand[1]+10],[hand[0]+11,hand[1]+9]],'#55574a',2.6);}
   else if(p.tool==='sickle'){c.beginPath();c.arc(hand[0]+1,hand[1]-2,4,-1.7,1.3);c.strokeStyle='#c8c4a4';c.lineWidth=1.8;c.stroke();}
@@ -30,7 +39,10 @@ export function drawRuralCart(c,cargo,day,{reducedMotion=false}={}){
  c.strokeStyle='#705335';c.lineWidth=2;c.beginPath();c.moveTo(-20,-3);c.lineTo(-38,-6);c.moveTo(-20,-8);c.lineTo(-36,-12);c.stroke();
  c.fillStyle='#8c623b';c.fillRect(-21,-20,42,18);c.fillStyle='#bf9860';c.fillRect(-23,-21,46,4);
  for(let y=-15;y<-3;y+=5){c.beginPath();c.moveTo(-20,y);c.lineTo(20,y);c.strokeStyle='#d0ad73';c.lineWidth=1;c.stroke();}
- for(let n=0;n<Math.min(4,Math.ceil(cargo.quantity/10));n++){c.fillStyle=/grain|wheat/.test(cargo.commodity)?'#e0c282':'#d6d1b3';c.beginPath();c.ellipse(-13+n*9,-23,6,9,-.15,0,Math.PI*2);c.fill();c.strokeStyle='#9f8050';c.lineWidth=1;c.stroke();}
+ if(cargo.commodity==='manure'){
+  c.fillStyle='#664933';c.beginPath();c.ellipse(0,-23,18,6,0,0,Math.PI*2);c.fill();
+  for(let i=0;i<16;i++){c.fillStyle=i%2?'#a1844c':'#493421';c.fillRect((i*7)%29-14,-22-i%5,3,1.6);}
+ }else for(let n=0;n<Math.min(4,Math.ceil(cargo.quantity/10));n++){c.fillStyle=/grain|wheat/.test(cargo.commodity)?'#e0c282':'#d6d1b3';c.beginPath();c.ellipse(-13+n*9,-23,6,9,-.15,0,Math.PI*2);c.fill();c.strokeStyle='#9f8050';c.lineWidth=1;c.stroke();}
  for(const x of [-14,15]){
   c.save();c.translate(x,0);c.rotate(reducedMotion?0:day*5);c.beginPath();c.arc(0,0,8,0,Math.PI*2);c.fillStyle='#ae8854';c.fill();c.strokeStyle='#5e472e';c.lineWidth=2.2;c.stroke();c.lineWidth=1.2;
   for(let n=0;n<4;n++){const a=n*Math.PI/4;c.beginPath();c.moveTo(Math.cos(a)*-7,Math.sin(a)*-7);c.lineTo(Math.cos(a)*7,Math.sin(a)*7);c.stroke();}c.restore();

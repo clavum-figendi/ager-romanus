@@ -21,16 +21,16 @@ export function ruralArchitecture(culture='italic',rank=0){
 }
 
 /** A bounded sample of recorded labour, not a population or production system. */
-export function ruralWorkers(e,day,{reducedMotion=false}={}){
+export function ruralWorkers(e,day,{reducedMotion=false,contract=false}={}){
  const month=Math.floor(((day%360)+360)%360/30),orchard=/olive|fruit|vine|grape/.test(e.crop)||!!e.grove;
- const tool=e.grazing?.length?'staff':orchard?(month>=6&&month<=9?'basket':month>=10?'sickle':'hoe'):month<2?'hoe':month<4?'sickle':month<6?'flail':month<8?'plough':'basket';
+ const tool=contract?(e.production?.stage==='Ripening'?'sickle':'hoe'):e.grazing?.length?'staff':orchard?(month>=6&&month<=9?'basket':month>=10?'sickle':'hoe'):month<2?'hoe':month<4?'sickle':month<6?'flail':month<8?'plough':'basket';
  // Stagger small teams on opposite strips, with enough space for each figure.
  const ys=e.polygon.map(p=>p[1]),top=Math.min(...ys),height=Math.max(...ys)-top;
- const count=Math.min(2+e.id%3,Math.max(0,Math.floor(e.labor??0)));
+ const count=contract?4:Math.min(2+e.id%3,Math.max(0,Math.floor(e.labor??0)));
  return Array.from({length:count},(_,i)=>{
   const seed=e.id*.73+i*1.93,phase=reducedMotion?seed:day*Math.PI*3.2+seed,swing=Math.sin(phase),stride=Math.cos(phase);
   const edge=(i+e.id)%2,side=(Math.floor(i/2)+e.id+edge)%2;
-  const y=top+height*((edge?.84:.19)+.043*Math.cos(seed*1.4));
+  const y=top+height*((contract?(edge?.69:.31):(edge?.84:.19))+.043*Math.cos(seed*1.4));
   // Use the actual width of this strip: a bounding box can reach across
   // the neighbouring field at the taper of an irregular holding.
   const cuts=[];
@@ -42,6 +42,6 @@ export function ruralWorkers(e,day,{reducedMotion=false}={}){
   let left=e.x,width=0;
   for(let k=1;k<cuts.length;k+=2)if(cuts[k]-cuts[k-1]>width){left=cuts[k-1];width=cuts[k]-left;}
   const x=left+width*((side?.66:.18)+.067*Math.sin(seed*1.7)+(reducedMotion?0:Math.sin(phase*.1)*.036));
-  return {id:`estate-${e.id}-worker-${i}`,estate:e.id,tool,x,y,mirror:!!side,bend:tool==='hoe'||tool==='sickle'?2+swing*1.8:swing*.6,arm:swing*4,stride:stride*2.5,tunic:['#d9c99e','#ae674b','#f0dfb8','#8e9873'][(e.id+i)%4]};
+  return {id:`estate-${e.id}-worker-${i}`,estate:e.id,tool,x,y,mirror:!!side,bend:tool==='hoe'||tool==='sickle'?2+swing*1.8:swing*.6,arm:swing*4,stride:stride*2.5,tunic:contract?'#a64a2c':['#d9c99e','#ae674b','#f0dfb8','#8e9873'][(e.id+i)%4]};
  });
 }

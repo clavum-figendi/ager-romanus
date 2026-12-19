@@ -68,8 +68,11 @@ const cache = new Map();
 export function ruralGeography(w) {
   const place = placeForWorld(w);
   if (!place || w.options?.scenario === 'generated-colony' || !Number.isFinite(place.lon)) return null;
-  const key = `${place.id}:${w.options.scenario}:${w.estates?.length??20}`;
+  const year=(w.startYearBCE??240)-Math.floor((w.day??0)/360);
+  const corridors=regionalRoads(year);
+  const key=JSON.stringify([place.id,w.options.scenario,w.estates?.length??20,corridors.map(r=>r.name),w.neighbors?.map(n=>n.name)]);
   if (cache.has(key)) return cache.get(key);
+  if(cache.size>=64)cache.delete(cache.keys().next().value);
   const cos = Math.cos(place.lat * Math.PI / 180), latSpan = RURAL_HEIGHT * METRES_PER_PX / 111320, lonSpan = RURAL_WIDTH * METRES_PER_PX / (111320 * cos);
   const bounds = [place.lon - lonSpan / 2, place.lat - latSpan / 2, place.lon + lonSpan / 2, place.lat + latSpan / 2];
   const project = (lon, lat) => [(lon - bounds[0]) / lonSpan * RURAL_WIDTH, (bounds[3] - lat) / latSpan * RURAL_HEIGHT];
@@ -80,7 +83,19 @@ export function ruralGeography(w) {
   const onLand = landBetween(bounds[1] - latSpan, bounds[3] + latSpan);
   const town = { x: RURAL_WIDTH / 2, y: RURAL_HEIGHT / 2, name: place.name, elevation: elevation(place.lon, place.lat) };
   const irregular = place.id === 'agyrium', cell = CENTURIA_M / METRES_PER_PX;
-  const ok = (x, y) => { const [lon, lat] = unproject(x, y); return onLand(lon, lat) && !marshAt(lon, lat); };
+  // At Ostia the reconstructed mouth replaces the modern lower Tiber.
+  // Reserve its channel before placing plots, including the spaces between
+  // corner probes. One model pixel represents five metres.
+  const delta=place.id==='ostia', banks=[];
+  if(delta)for(const river of ANCIENT_RIVERS){
+    const points=river.line.map(p=>project(...p));
+    for(let i=1;i<points.length;i++){
+      const [x,y]=points[i-1],[u,v]=points[i],steps=Math.ceil(Math.hypot(u-x,v-y)/4);
+      for(let j=0;j<=steps;j++)banks.push([x+(u-x)*j/steps,y+(v-y)*j/steps]);
+    }
+  }
+  const bank=(x,y,r)=>banks.some(([u,v])=>Math.abs(x-u)<r+12&&Math.abs(y-v)<r+12);
+  const ok = (x, y) => { const [lon, lat] = unproject(x, y); return onLand(lon, lat) && !marshAt(lon, lat) && !bank(x,y,0); };
   // Candidate allotments: grid cells (or jittered points) on dry land, near the town, away from steep or high ground.
   // Move the entire survey grid on narrow coasts instead of filling the last
   // holdings with partial sea cells. Preserve the spacing and the town anchor.
@@ -95,7 +110,7 @@ export function ruralGeography(w) {
       const jitter = irregular ? [(noise(i + 40, j + 40) - .5) * cell * .5, (noise(j + 80, i + 80) - .5) * cell * .5] : [0, 0];
       const x = town.x + (i + .5) * cell + shift[0] + jitter[0], y = town.y + (j + .5) * cell + shift[1] + jitter[1], d = Math.hypot(x - town.x, y - town.y);
       const h = cell / 2 - 6;
-      if (d < cell * 1.2 || x < h || y < h || x > RURAL_WIDTH - h || y > RURAL_HEIGHT - h || !ok(x, y)) continue;
+      if (d < cell * 1.2 || x < h || y < h || x > RURAL_WIDTH - h || y > RURAL_HEIGHT - h || !ok(x, y) || bank(x,y,h)) continue;
       if (![[-h,-h],[h,-h],[h,h],[-h,h],[0,-h],[0,h],[-h,0],[h,0]].every(([dx,dy])=>ok(x+dx,y+dy))) continue;
       const [lon, lat] = unproject(x, y), e = elevation(lon, lat), [l2, t2] = unproject(x + cell / 2, y), slope = Math.abs(elevation(l2, t2) - e);
       candidates.push({ x, y, score: d + Math.max(0, e - town.elevation - 60) * 2.2 + slope * 6 });
@@ -126,12 +141,12 @@ export function ruralGeography(w) {
     if (run.length > 1) runs.push(run); return runs; };
   const visible = line => line.some(([x, y]) => x > -100 && y > -100 && x < RURAL_WIDTH + 100 && y < RURAL_HEIGHT + 100);
   // Roads: surveyed Roman roads where the Latium data has them, otherwise tracks towards the neighbours.
-  const roads = inDem ? regionalRoads(w.startYearBCE ?? 240).flatMap(r => r.lines).map(line => line.map(([lon, lat]) => project(lon, lat))).filter(visible).flatMap(landRuns) : [];
+  const roads = inDem ? corridors.flatMap(r => r.lines).map(line => line.map(([lon, lat]) => project(lon, lat))).filter(visible).flatMap(landRuns) : [];
   const tracks = (w.neighbors ?? []).map(n => PLACE_COORDINATES[n.name]).filter(Boolean).map(([lon, lat]) => {
     const [x, y] = project(lon, lat), a = Math.atan2(y - town.y, x - town.x), r = Math.hypot(RURAL_WIDTH, RURAL_HEIGHT);
     return [[town.x, town.y], [town.x + Math.cos(a) * r * .25 + Math.sin(a) * 24, town.y + Math.sin(a) * r * .25 - Math.cos(a) * 24], [town.x + Math.cos(a) * r, town.y + Math.sin(a) * r]];
   }).flatMap(landRuns);
-  const rivers = [...ANCIENT_RIVERS.map(r => r.line), ...(inDem ? ATLAS_GEOGRAPHY.latium.rivers.features.flatMap(f => f.geometry.type === 'LineString' ? [f.geometry.coordinates] : f.geometry.coordinates) : profile?.rivers ?? [])]
+  const rivers = [...(delta?ANCIENT_RIVERS.map(r => r.line):[]), ...(inDem ? ATLAS_GEOGRAPHY.latium.rivers.features.filter(f=>!delta||f.id!=='tiber').flatMap(f => f.geometry.type === 'LineString' ? [f.geometry.coordinates] : f.geometry.coordinates) : profile?.rivers ?? [])]
     .map(line => line.map(([lon, lat]) => project(lon, lat))).filter(visible).flatMap(landRuns);
   const sanctuary = [1.5, 2.2, 3].flatMap(r => Array.from({ length: 12 }, (_, k) => ({ x: town.x + Math.cos(k * Math.PI / 6 + .3) * r * cell, y: town.y + Math.sin(k * Math.PI / 6 + .3) * r * cell }))).find(p => ok(p.x, p.y) && !cells.some(c => Math.hypot(c.x - p.x, c.y - p.y) < cell * .6)) ?? { x: town.x, y: town.y + cell * 1.2 };
   // The compass bearing from the town towards each neighbour, for anything that comes or goes by that road.

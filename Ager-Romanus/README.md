@@ -1,10 +1,20 @@
-# Ager Romanus · 1.69.0
+# Ager Romanus · 1.70.0
 
 **Govern a town of the Roman Republic. Feed it, build it, keep your office.**
 
 Ager Romanus is a historical city-builder that runs in a browser. In most campaigns you are one of a town's two elected magistrates. With The civic year enabled, you serve by appointment at Tarraco instead. You commission the public works (streets, wells, granaries, temples, walls) and the households decide the rest for themselves: where to build, what to sow, whom to vote for. Harvests fail, Rome calls for soldiers and grain, rivals court the voters, and your term comes up for review.
 
-### New in 1.69 · The grain road
+### New in 1.70 · The field survey
+
+Open **Country → Survey** or **Almanac → Survey fields & hire hands**. Pick a numbered holding or use the list. Switch between crops, soil, labour and road access. **Visit holding** takes you to the same estate in the countryside.
+
+* In a living campaign with seasonal work, the town can fund three simultaneous contracts. Four extra hands work fifteen days. They can recover lost time during the current operation, but cannot sow after the window shuts or reap ahead of time. Check the forecast before hiring.
+* Manure raises soil by up to six points after delivery. A cart road shortens the journey and lowers the cost. A seed grant draws exactly the outstanding shortfall from the public granary. The crop consumes that seed during sowing.
+* The labour forecast runs the field rules forward at current staffing, allowing for seed on hand and hired workers. It estimates the share of potential grain yield supported by work. Weather, fertility, traction and tools still affect the harvest.
+* Around Ostia the reconstructed lower Tiber replaces the modern channel. Farms now avoid its banks. The north-up survey uses local terrain and ancient water outlines where available. Coordinates, distances and relief describe the model landscape. Plot boundaries, ownership and farm tracks are illustrative. Greek Agyrium keeps irregular plots.
+* Cato, *On Agriculture* 36, describes manure use. Varro, *On Agriculture* 1.17, mentions seasonal hiring. These texts are later than the earliest campaigns. The public funding, contract terms and soil scores are game mechanics.
+
+### 1.69 · The grain road
 
 In **Trade → Neighbours & supply**, choose a town on the painted itinerary. Compare the roads and waterways, then enter loads for any combination of carriers. Try ordering 750 grain in the opening campaign. **Earliest arrivals** fills the quickest routes first. **Low freight** favours low carriage rates for a sample load. A cheaper carrier may buy dearer grain.
 
@@ -110,7 +120,7 @@ The houses are types, not excavated buildings, and which household lives behind 
 
 Open **`Ager Romanus.html`** in a current Chrome, Edge, Firefox or Safari. It is one file with everything inside: no installation, no account, and no network requests in single-player.
 
-To put it online, upload the contents of **`Ager-Romanus-web.zip`** to any static host or games portal: the game is its `index.html`, beside the credits and licence texts. The offline game is about 54 MB including its soundtrack, models and textures.
+To put it online, upload the contents of **`Ager-Romanus-web.zip`** to any static host or games portal: the game is its `index.html`, beside the credits and licence texts. The offline game is about 55 MB including its soundtrack, models and textures.
 
 1. Start with **lesson 1** on the title screen, or pick a town on the map and press **Take office**.
 2. Time starts paused. Hover anything for its name; click a parcel to inspect it.

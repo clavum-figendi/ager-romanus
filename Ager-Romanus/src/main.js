@@ -2,6 +2,7 @@
 // The client is a view and command surface over the deterministic simulation
 // (sim.js). Nothing here owns authoritative state: every change goes through
 // command()/validateCommand(), the shared server, or portable-file loaders.
+import {openFields} from './field-office.js';
 import {mountDispatch,quickPurchase} from './dispatch.js';
 import { createInquest, inquestBanner } from './inquest.js';
 import {installMobileHUD} from './mobile-hud.js';
@@ -285,7 +286,7 @@ $('#modal-body').before(modalNotice);
 
 const renderer = new Renderer($('#world'), { onSelect: selectTile, onHover: hoverTile, onUnit: showUnit, quality: settings.graphicsQuality || 'auto', graphics: settings.graphicsQuality === 'canvas' ? 'canvas' : 'webgl' });
 const atlas = new RegionalView($('#atlas'), { onPlace: showAtlasPlace, onEnter: enterAtlasPlace });
-let ruralSelection = null;
+let ruralSelection = null, fieldState={layer:'soil'};
 let wasOut = false, officeCampaign = -1;
 const rural = new HinterlandView($('#hinterland'), { onSelect: selectRural, onCommand: issue });
 bindHinterlandInspector($('#rural-inspector'), { getWorld: () => world, getSelection: () => ruralSelection, onSelect: s => { selectRural(s); rural.focusEntity(s); }, onCommand: issue });
@@ -1316,7 +1317,7 @@ function issue(cmd) {
   }
   return result;
 }
-const ORDER_CUES = { build: 'build', road: 'build', demolish: 'build', purchase: 'coins', import: 'coins', convoy:'coins', tax: 'coins', release: 'coins', 'settlement.exports': 'coins', 'realm.dedicate': 'omen', festival: 'feast' };
+const ORDER_CUES = { build: 'build', road: 'build', demolish: 'build', purchase: 'coins', import: 'coins', convoy:'coins', field:'coins', tax: 'coins', release: 'coins', 'settlement.exports': 'coins', 'realm.dedicate': 'omen', festival: 'feast' };
 // After an answer or an order, say which numbers it moved and flash them where they live in the header.
 const QUIET = new Set(['build', 'road', 'demolish', 'construction.set', 'construction.cancel', 'purchase', 'tax', 'ration', 'conserve']);
 const STAT_OF = { treasury: '[data-flow="treasury"]', grain: '[data-flow="grain"]', population: '[data-flow="population"]', family: '#purse' };
@@ -1543,7 +1544,17 @@ function renderPanelBody() {
     paintIcons(body); return;
   }
   if (panel === 'tenants') { setHeader('estate', 'Land & tenants', 'Who works which holding, and on what terms'); body.innerHTML = tenantsPanel(world); paintIcons(body); return; }
-  if (panel === 'almanac') { setHeader(panel, SHORT_TITLES[panel], 'Calendar of works and feasts'); body.innerHTML = panelHero(world, panel); return; }
+  if(panel==='fields'){
+    setHeader('farm','The field survey','Ager · holdings and labour');
+    const scroll=body.scrollTop;
+    openFields(body,world,fieldState,issue,id=>{
+      closePanel();setViewLevel('hinterland');
+      const site={kind:'estate',id};selectRural(site);rural.focusEntity(site);
+    });
+    body.scrollTop=scroll;
+    return;
+  }
+  if (panel === 'almanac') { setHeader(panel, SHORT_TITLES[panel], 'Calendar of works and feasts'); body.innerHTML = '<button class="secondary" data-action="survey-fields">Survey fields & hire hands →</button>'+panelHero(world, panel); return; }
   if (panel === 'year') { setHeader('year', 'Census', 'Kalendae Martiae'); body.innerHTML = yearShown ? yearReport(world, yearShown) + `<div class="yr-go"><button class="cta" data-action="close">${ico('play', 22)}Continue</button><label class="opt mini"><span>Show each year</span><input type="checkbox" id="year-setting" ${settings.yearCards !== false ? 'checked' : ''}><i class="switch"></i></label></div>` : ''; return; }
   if (panel === 'society') {
     const same = Boolean(body.querySelector('[data-society-command]')), scroll = body.scrollTop, open = new Set([...body.querySelectorAll('details[open]>summary')].map(x => x.textContent));
@@ -1956,6 +1967,9 @@ async function action(name, el = null) {
     case 'atlas-city': setViewLevel('city'); break;
     case 'atlas-hinterland': setViewLevel('hinterland'); break;
     case 'atlas-locate': enterAtlasPlace(atlasPlace(atlas.selected)); break;
+    case 'survey-fields':
+      fieldState={layer:'soil',id:ruralSelection?.kind==='estate'?ruralSelection.id:undefined};
+      openPanel('fields');break;
     case 'close-rural': ruralSelection = null; rural.selection = null; updateRuralInspector(); break;
     case 'scale-world': if (viewLevel !== 'world') setViewLevel('world'); if (viewLevel === 'world' && atlas.level !== 'world') { setAtlasLevel('world'); $('#atlas-inspector').hidden = true; } break;
     case 'outer-atlas': setAtlasLevel(atlas.level === 'world' ? 'region' : 'world'); $('#atlas-inspector').hidden = true; break;
