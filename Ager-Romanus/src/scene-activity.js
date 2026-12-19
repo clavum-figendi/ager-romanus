@@ -1,3 +1,4 @@
+import {buildSignals} from './signal-scene.js';
 import {battleScene} from './encounter.js';
 import {roadFraction} from './town-feedback.js';
 import {actorScale,ADULT_HEIGHT} from './scene-scale.js';
@@ -50,6 +51,7 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
  const group=new THREE.Group(),map=world.map,actors=[],parts=new Map(),meshes=new Map(),dummy=new THREE.Object3D(),parent=new THREE.Matrix4(),local=new THREE.Matrix4(),result=new THREE.Matrix4();
 
  const ground=(x,z)=>heightAt(x,z,map,heights);
+ const beacons=buildSignals(world,group,ground,geometries,materials);
  const actor=(kind,x,z,extra={})=>{const a={kind,x,z,seed:actors.length,parts:[],...extra};actors.push(a);return a;};
  const part=(a,shape,m,x,y,z,sx,sy,sz,rx=0,ry=0,rz=0,limb=0)=>{
   const colored=detailed && !['portrait','armour','baldric','shieldPaint'].includes(m) && materials.figure && !materials[m].transparent && !['wood','timber','door'].includes(m);
@@ -393,6 +395,7 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
  const projected=new THREE.Vector3();
  const ABED=new Set(['citizen','cart','shopper','builder','worker','fieldhand','ploughteam','bird','hen','cargo','distribution','drill','delegate','reveller']);
  function update(time,camera=null){
+  beacons?.update(time);
   const dark=(activity.night??0)>.7;
   const clash=battleScene(picture?.band,activity.dayFraction);
   activity.clash=clash;
@@ -512,7 +515,7 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
   }
   return best;
  }
- const activity={group,actors,distribution,trafficActors:[...roadSlots,...boatActors,...actors.filter(a=>a.kind==='builder'&&a.slot===1)],update,setWorld,pick,describe:a=>unitInfo(a,current,definitions,picture),get counts(){return actors.reduce((r,a)=>(r[a.kind]=(r[a.kind]||0)+(a.visible===false?0:1),r),{});},dispose(){for(const mesh of meshes.values())mesh.dispose();}};
+ const activity={group,actors,distribution,trafficActors:[...roadSlots,...boatActors,...actors.filter(a=>a.kind==='builder'&&a.slot===1)],update,setWorld,pick,describe:a=>unitInfo(a,current,definitions,picture),get counts(){return actors.reduce((r,a)=>(r[a.kind]=(r[a.kind]||0)+(a.visible===false?0:1),r),{});},dispose(){beacons?.dispose();for(const mesh of meshes.values())mesh.dispose();}};
  update(0);
  return activity;
 }

@@ -1,3 +1,4 @@
+import {alarm} from './signals.js';
 import {encounterFrame,watchStrength,watchResult} from './encounter.js';
 // The wider world (settlementRevision 'settlement-v4'): raids,
 // neighbours who fear, depend on or resent the town, epidemics, Etna and murrain, livestock and
@@ -208,10 +209,10 @@ function strike(w,t,ctx){
   } else if (field) {
     shift(s, -8);
     if (t.target === 'estate') {
-      const e = w.estates[t.site], taken = Math.min(e.grain, Math.floor(e.grain * d / 150)); e.grain -= taken; w.stats.losses += taken;
+      const forewarned=alarm(w,t), e = w.estates[t.site], taken = Math.min(e.grain, Math.floor(e.grain * d / (forewarned?300:150))); e.grain -= taken; w.stats.losses += taken;
       const c = w.cohorts[e.owner]; c.wealth -= Math.floor(c.wealth * d / 800);
       w.routes[t.from === 'sea' ? 0 : t.from].closedUntil = Math.max(w.routes[t.from === 'sea' ? 0 : t.from].closedUntil, w.day + 15);
-      ctx.report?.('region', 'An estate is plundered', `The ${t.kind} fall on ${targetOf(w, t)}: ${taken} grain carried off, the farmstead burned.${lost}`, 'urgent');
+      ctx.report?.('region', 'An estate is plundered', `The ${t.kind} fall on ${targetOf(w, t)}: ${taken} grain carried off, the farmstead burned.${forewarned?' The signal gave workers time to hide half the exposed grain.':''}${lost}`, 'urgent');
     } else {
       const p = w.settlement.realm.peoples[t.site]; p.temper = clamp(p.temper - 15, 0, 100); p.strength = Math.max(5, p.strength - Math.ceil(d / 4));
       ctx.report?.('region', 'A village burns', `The ${t.kind} fall on ${targetOf(w, t)}. Their men are killed or carried off, and they ask what the town’s protection is worth.${lost}`, 'urgent');
@@ -404,5 +405,6 @@ export function validateWorldState(w, requireState, int) {
 }
 export function responseStrength(w,t){
  const field=t.target==='estate'||t.target==='village';
- return watchStrength(w,t.sally+(field?(t.prepared==='muster'?25:t.prepared==='allies'?20:0):defenceOf(w,t)));
+ const base=t.sally+(field?(t.prepared==='muster'?25:t.prepared==='allies'?20:0):defenceOf(w,t));
+ return watchStrength(w,base+(base>0&&alarm(w,t)?12:0));
 }

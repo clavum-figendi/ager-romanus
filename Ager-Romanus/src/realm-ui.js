@@ -1,3 +1,4 @@
+import {alarm} from './signals.js';
 // The realm panel (settlement-v6): harbour and roads, arms, peoples, gods and Rome, one tab at a time.
 // Pure markup from the world; every button carries the exact command it issues and is disabled with
 // the simulation's own reason when that command would be refused.
@@ -127,7 +128,8 @@ function arms(w, r, t) {
   // At the town every part of the defence stands; in the fields only the men sent out, a muster and allies.
   const parts = t && field ? [['sally', t.sally], ['muster', t.prepared === 'muster' ? 25 : 0], ['friends', t.prepared === 'allies' ? 20 : 0]].filter(([, v]) => v > 0)
     : [['base', defenceOf(w, t) - defenceParts(w, t).reduce((n, [, v]) => n + v, 0)], ...defenceParts(w, t), ['sally', t?.sally ?? 0]].filter(([, v]) => v > 0);
-  const total = parts.reduce((n, [, v]) => n + v, 0), scale = Math.max(total, t?.strength ?? 0, 60), W = 560, name = k => k === 'base' ? 'Towers, barracks, militia' : k === 'sally' ? 'Men sent out' : k === 'muster' ? 'Militia' : k === 'friends' ? 'Neighbours’ men' : PART[k];
+  if(t&&parts.length&&alarm(w,t))parts.push(['alarm',12]);
+  const total = parts.reduce((n, [, v]) => n + v, 0), scale = Math.max(total, t?.strength ?? 0, 60), W = 560, name = k => k==='alarm'?'Signal fires':k === 'base' ? 'Towers, barracks, militia' : k === 'sally' ? 'Men sent out' : k === 'muster' ? 'Militia' : k === 'friends' ? 'Neighbours’ men' : PART[k];
   let x = 0;
   const segs = parts.map(([k, v], i) => { const wd = v * W / scale, s = `<rect x="${x}" y="8" width="${wd}" height="22" fill="${SWATCH[i % SWATCH.length]}"><title>${name(k)}: ${v}</title></rect>`; x += wd; return s; }).join('');
   const marker = t ? `<line x1="${t.strength * W / scale}" x2="${t.strength * W / scale}" y1="2" y2="36" stroke="#2b1d14" stroke-width="2.5" stroke-dasharray="4 3"/><text x="${Math.min(W - 4, t.strength * W / scale + 4)}" y="48" font-size="12" fill="#2b1d14">${esc(t.kind.replace(/^[a-z]/, c => c.toUpperCase()))} · ${t.strength}</text>` : '';

@@ -1,5 +1,14 @@
 # Ager Romanus · Changelog
 
+## 1.75.0 · Signal fires
+
+Open **Council → Signal fires** in a current Towns & trades campaign. Select an estate to prioritise it, or compare the best sites across the territory. Toggle the town overlay and select a parcel to test a specific site. Gold shows proposed coverage in the planner, teal marks linked ground, and red dots mark exposed estates.
+
+* Hire up to three posts for 180 days each. Local workers receive 72 coins per post and the town spends six timber. Use vacant public ground or a working public tower. When a relay expires or is built over, check which posts still reach the forum.
+* Ridges, trees and buildings can interrupt the line of sight. A signal travels up to 30 parcels per hop. Connected posts watch estate and landing sites within 18 parcels. A linked post at least six parcels from the forum warns the town. Villages beyond the town map are outside the system.
+* A warning gives a responding force 12 strength before morale and formation adjustments. Without defenders, the signal alone cannot stop a raid. Warned estates can conceal half the grain otherwise lost in a defeat.
+* Polybius, *Histories* 10.43–47, discusses the possibilities and limits of fire signals. The game uses a simple alarm. Locations, terms of service, ranges, terrain bands and combat effects are illustrative models across the campaigns.
+
 ## 1.74.0 · The water carriers
 
 Open **Town → Water supply** in a current Towns & trades campaign, or select a house or water source. Compare carrier stops, wells and cisterns. Gold crosses mark the homes your proposal would bring into reach. Cycle through sites, select a parcel on the plan or visit it in town.

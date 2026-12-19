@@ -1,3 +1,5 @@
+import {canSignal,signalCells} from './signals.js';
+import {openSignals} from './signal-ui.js';
 import {openWater} from './water-ui.js';
 import {waterAvailable} from './water-service.js';
 import {openFair} from './market-ui.js';
@@ -291,7 +293,7 @@ $('#modal-body').before(modalNotice);
 
 const renderer = new Renderer($('#world'), { onSelect: selectTile, onHover: hoverTile, onUnit: showUnit, quality: settings.graphicsQuality || 'auto', graphics: settings.graphicsQuality === 'canvas' ? 'canvas' : 'webgl' });
 const atlas = new RegionalView($('#atlas'), { onPlace: showAtlasPlace, onEnter: enterAtlasPlace });
-let watchState={},fairState={},waterState={};
+let signalState={},watchState={},fairState={},waterState={};
 let ruralSelection = null, fieldState={layer:'soil'};
 let wasOut = false, officeCampaign = -1;
 const rural = new HinterlandView($('#hinterland'), { onSelect: selectRural, onCommand: issue });
@@ -848,7 +850,7 @@ function closeFlow() { flowOpen = null; $('#flow-pop').hidden = true; }
 const HUBS = {
   town: ['Town', [['advisors', 'At a glance', 'advisors'], ['resources', 'Works & trades', 'resources'], ['water','Water supply','water'], ['provisions', 'Provisions', 'bread'], ['almanac', 'Farmer’s year', 'spring']]],
   people: ['People', [['people', 'Households', 'people'], ['tenants', 'Land & tenants', 'estate'], ['realm:house', 'Your house', 'domus'], ['realm:gods', 'Gods & vows', 'temple'], ['society', 'Civic registers', 'society']]],
-  council: ['Council', [['council', 'Petitions', 'council'], ['economy', 'Accounts', 'economy'], ['realm:arms', 'Defence', 'shield'], ['realm:rome', 'Rome', 'rome']]],
+  council: ['Council', [['council', 'Petitions', 'council'], ['economy', 'Accounts', 'economy'], ['realm:arms', 'Defence', 'shield'], ['signals','Signal fires','tower'], ['realm:rome', 'Rome', 'rome']]],
   trade: ['Trade & neighbours', [['realm:trade', 'Markets & carriers', 'ship'], ['fair','Market day','market'], ['realm:peoples', 'Border peoples', 'peoples'], ['region', 'Neighbours & supply', 'region']]],
   records: ['Records', [['chronicle', 'Chronicle', 'chronicle'], ['timeline', 'Timeline', 'hourglass'], ['history', 'Compendium', 'history'], ['howto', 'How to play', 'howto']]],
 };
@@ -863,6 +865,7 @@ function applyLessonGates() {
   keep($('.scales [data-action="scale-world"]'), lesson?.views.includes('world'));
   keep($('.scales [data-action="walk"]'), false);
   for (const b of $$('#lens-list [data-overlay]')) keep(b, b.dataset.overlay === 'none' || lesson?.overlays?.includes(b.dataset.overlay));
+  $('#lens-list [data-overlay="signals"]').hidden=!started||!canSignal(world);
   keep($('.lenses'), lesson?.overlays?.length);
 }
 
@@ -1073,6 +1076,7 @@ function updateInspector() {
   const blaze = world.fires?.find(f => f.tile === t.id);
   if (blaze) { const fight = validateCommand(world, { type: 'fire.fight', tile: t.id }); actions = `<p class="burning">${ico('fire', 26)}<span>On fire</span><b>${'▮'.repeat(blaze.intensity)}${'▯'.repeat(5 - blaze.intensity)}</b></p>` + (fight.ok ? `<button class="act primary wide" data-action="fight-fire">${ico('bucket', 26)}<span>Send a bucket chain</span><span class="chips"><span class="chip">${ico('coin', 16)}${BUCKET_CHAIN.coins}</span><span class="chip">${ico('people', 16)}${BUCKET_CHAIN.labor}</span></span></button>` : `<p class="why">${ico('cross', 18)}${e(fight.message)}</p>`) + actions; }
   else if (t.building?.condition === 0 && t.building.progress === 100) actions += `<p class="why">${ico('fire', 18)}Burned out</p>`;
+  if(!tool&&!lessonOf(world)&&canSignal(world)&&($('#overlay').value==='signals'||t.building?.type==='tower'))actions+=`<button class="act wide" data-action="signal-site" data-station="${t.id}">Test signal here</button>`;
   if(!tool&&!lessonOf(world)&&waterAvailable(world)&&['well','cistern','housing','fountain','aqueduct'].includes(t.building?.type))actions+='<button class="act wide" data-panel="water">Plan water supply</button>';
   if(!tool&&!lessonOf(world)&&canFair(world)&&t.building?.type==='market')actions+='<button class="act wide" data-panel="fair">Market day</button>';
   if(!tool&&!lessonOf(world)&&watchAvailable(world)&&(t.building||t.road))actions+=`<button class="act wide" data-action="night-watch" data-station="${t.id}">${ico('firewatch',26)}<span>Night watch · post crews</span></button>`;
@@ -1246,20 +1250,21 @@ const LEGENDS = {
   risk: [['#ff5a14', 'Burning'], ['#c2321c', 'High'], ['#e9d27a', 'Low']],
   comfort: COMFORT_LEGEND,
   ground: GROUND_LEGEND,
+  signals: [['#ff8b21','Post or forum'],['#27bfa7','In sight'],['#df4c34','Exposed estate'],['#dabe6e','Relay site']],
 };
 // Fire risk is drawn through the renderers' custom-overlay channel from the shared model.
 const riskHex = r => { const k = Math.min(1, r / 30), mix = (a, b) => Math.round(a + (b - a) * k).toString(16).padStart(2, '0'); return `#${mix(0xe9, 0xc2)}${mix(0xd2, 0x32)}${mix(0x7a, 0x1c)}`; };
 function riskCells() { const roleOf = k => BUILDINGS[k]?.role || k, burning = new Set((world.fires || []).map(f => f.tile)), sites = guardSites(world, roleOf); return world.map.tiles.flatMap(t => burning.has(t.id) ? [{ id: t.id, color: '#ff5a14' }] : (r => r ? [{ id: t.id, color: riskHex(r) }] : [])(fireRisk(world, t, roleOf, sites))); }
 let riskKey = '';
 // Fire risk and comfort share the renderers' custom-overlay channel.
-function refreshRiskOverlay(force = false) { const value = $('#overlay').value; if (!['risk', 'comfort', 'ground'].includes(value)) return; const key = `${value}/${world.day}/${world.weather}/${commandRevision}/${(world.fires || []).map(f => f.tile).join(',')}`; if (!force && key === riskKey) return; riskKey = key; renderer.setCustomOverlay?.(value === 'risk' ? riskCells() : value === 'comfort' ? comfortCells(world) : groundCells(world)); }
+function refreshRiskOverlay(force = false) { const value = $('#overlay').value; if (!['risk', 'comfort', 'ground', 'signals'].includes(value)) return; const key = `${value}/${world.day}/${world.weather}/${commandRevision}/${(world.fires || []).map(f => f.tile).join(',')}`; if (!force && key === riskKey) return; riskKey = key; renderer.setCustomOverlay?.(value === 'risk' ? riskCells() : value === 'comfort' ? comfortCells(world) : value==='signals'?signalCells(world):groundCells(world)); }
 function setOverlay(value) {
   reachShown = false;
   if (value.startsWith('extension:')) { extensions.selectOverlay(value.slice(10)); syncLenses(); return; }
   extensions.clear();
   renderer.setOverlay(value);
   $('#overlay').value = value;
-  if (['risk', 'comfort', 'ground'].includes(value)) refreshRiskOverlay(true);
+  if (['risk', 'comfort', 'ground', 'signals'].includes(value)) refreshRiskOverlay(true);
   const legend = $('#overlay-legend');
   legend.hidden = value === 'none';
   const explanation = value === 'food' ? 'Settlement-wide food access shown on housing; green = secure, red = stressed. Open Households to see who goes short.' : '';
@@ -1545,6 +1550,11 @@ function renderPanelBody() {
   if (panel === 'advanced') { setHeader('advanced', 'Tabularium', 'The record office'); body.innerHTML = advancedSettings(); const c = body.querySelector('#commentary-setting'); if (c) c.checked = settings.commentary === true; return; }
   if (panel === 'menu') { setHeader('menu', 'Ager Romanus', dateLabel(world.day)); body.innerHTML = gameMenu(); return; }
   if (panel === 'goals') { const lesson = lessonOf(world); setHeader('goals', lesson ? `Lesson ${LESSONS.indexOf(lesson) + 1} · ${lesson.title}` : 'Goals', lesson ? lesson.teaches : campaignGoals(world) ? 'Your years in public life' : 'Your standing'); body.innerHTML = goalsPanel(world, { seen: uiSeen }, progress) + (lesson ? '' : `<p><button class="text-button" data-panel="timeline">The story of the town, and how your house and the town stand ↗</button></p><h3 class="goals-honours">Honours and deeds</h3>${panelHero(world, 'honours')}${storyPanel(world)}`); paintIcons(body); return; }
+  if(panel==='signals'&&canSignal(world)){
+    setHeader('tower','Signal fires','Lookouts and early warning');
+    openSignals(body,world,signalState,issue,townName());
+    return;
+  }
   if (panel === 'realm') {
     const [tab, icon, title, kicker] = REALM_TABS.find(([id]) => id === realmTab());
     const privateHouse = tab === 'house' && appointed(world);
@@ -1659,7 +1669,7 @@ const panelKey = () => panel === 'realm' ? `realm:${realmTab()}` : panel;
 /** The tabs of a hub the player may open now: realm tabs need the realm ruleset, lessons show only what they teach. */
 function hubTabs(hub) {
   const lesson = started ? lessonOf(world) : null;
-  return HUBS[hub][1].filter(([key]) => { const base = key.split(':')[0]; return (base !== 'realm' || world?.settlement?.realm) && (key !== 'water' || waterAvailable(world)) && (key !== 'fair' || canFair(world)) && (key !== 'provisions' || world?.economy) && (key !== 'realm:peoples' || world.settlement.realm.peoples.length) && (!lesson || base === 'history' || lesson.panels.includes(base)); });
+  return HUBS[hub][1].filter(([key]) => { const base = key.split(':')[0]; return (base !== 'realm' || world?.settlement?.realm) && (key !== 'signals' || canSignal(world)) && (key !== 'water' || waterAvailable(world)) && (key !== 'fair' || canFair(world)) && (key !== 'provisions' || world?.economy) && (key !== 'realm:peoples' || world.settlement.realm.peoples.length) && (!lesson || base === 'history' || lesson.panels.includes(base)); });
 }
 function openHub(hub) { const tabs = hubTabs(hub); if (tabs.length) openPanel(tabs.some(([k]) => k === lastTab[hub]) ? lastTab[hub] : tabs[0][0]); }
 function renderHubTabs() {
@@ -1994,6 +2004,9 @@ async function action(name, el = null) {
     case 'atlas-city': setViewLevel('city'); break;
     case 'atlas-hinterland': setViewLevel('hinterland'); break;
     case 'atlas-locate': enterAtlasPlace(atlasPlace(atlas.selected)); break;
+    case 'signal-site':
+      signalState={tile:Number(el.dataset.station)};
+      openPanel('signals');break;
     case 'night-watch':
       watchState={id:el?.dataset.station!==undefined?Number(el.dataset.station):undefined};
       openPanel('quarter');break;

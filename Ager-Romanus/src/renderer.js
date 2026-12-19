@@ -1,3 +1,4 @@
+import {signals,network} from './signals.js';
 import {paintNaturalGround} from './natural-terrain.js';
 import {battleScene} from './encounter.js';
 import {roadFraction} from './town-feedback.js';
@@ -1122,6 +1123,7 @@ export class Renderer {
   setWorld(world) {
     const first=!this.world||this.world.map.width!==world?.map?.width||this.world.map.height!==world?.map?.height;
     this.world=world;
+    this.relay=signals(world).length?network(world):null;
     if(!world?.map){this.scene=null;this.dirty=true;return;}
     // Repaint the static scene only when what it depicts has changed.
     const signature=sceneSignature(world,this.definitions);
@@ -1319,6 +1321,22 @@ export class Renderer {
       line(ctx,[{x:p.x-4,y:p.y-wing},{x:p.x,y:p.y+1},{x:p.x+4,y:p.y-wing}],'rgba(78,94,76,.55)',.9);
     }
     this.drawMilitary(ctx,t);
+    for(const site of this.relay?.posts??[]){
+      if(site.building&&site.building.type!=='tower')continue;
+      const p=P(site.x+.5,site.y+.5,site.building?54:0);
+      ctx.save();ctx.translate(p.x,p.y);
+      if(!site.building)for(const d of [-1,1]){
+        line(ctx,[{x:d*6,y:0},{x:d*5,y:-19}],'#513322',2.4);
+        line(ctx,[{x:d*6,y:-1},{x:-d*5,y:-16}],'#845232',1.8);
+      }
+      ctx.fillStyle='#55321d';ctx.fillRect(-8,-20,16,5);
+      if(this.relay.live.includes(site)){
+        const glow=ctx.createRadialGradient(0,-24,0,0,-24,25);
+        glow.addColorStop(0,'#ffb231ef');glow.addColorStop(1,'#ff951600');ctx.fillStyle=glow;ctx.fillRect(-25,-49,50,50);
+        for(let i=0;i<5;i++)polygon(ctx,[{x:i*2-6,y:-20},{x:i*2-3+Math.sin(t*7+i)*3,y:-31+Math.sin(t*9+i)*4},{x:i*2,y:-20}],i%2?'#ffeb79':'#eb5916');
+      }
+      ctx.restore();
+    }
   }
   /**
    * The country at work and the town's errands. Gangs in the ploughland by the season (hoeing in spring and winter, reaping

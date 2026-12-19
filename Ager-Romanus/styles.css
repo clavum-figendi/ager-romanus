@@ -2349,3 +2349,26 @@ body.photo #grain-trail,body:not(.indoors) #grain-trail,#grain-trail[hidden]{dis
 .ws .fo-orders button {padding:6px}
 .ws .fo-job {font-size:15px}
 @media(max-width:540px){.ws .fo-layers svg {display:none}.ws .fo-layers button {font-size:12px}.ws .fo-key {gap:6px}}
+
+.sf header {min-height:clamp(128px,19vh,205px);background-position:50% 49%;color:#fff4d9;text-shadow:0 2px 6px #051120}
+.sf header b {color:#ffd994}
+.sf canvas {background:#162433}
+.sf h3 {font:bold 26px Georgia,serif;margin:8px 0;color:#7b321c}
+.sf .fo-key {gap:16px}
+.sf .fo-key i {background:#2cb899;border-radius:50%}
+.sf .fo-key span:nth-child(2) i {background:#ffcb54}
+.sf .fo-key span:nth-child(3) i {background:#c44c36}
+.sf .fo-job:not(:disabled),.sf .fo-layers button[aria-pressed=true] {background:#2c495b;color:#fff4d8}
+.sf .fo-job {font-size:15px}
+.sf summary {font-weight:bold;cursor:pointer}
+.sf .fo-orders {gap:5px}
+.sf .fo-orders button {padding:7px}
+@media(max-width:540px){.sf .fo-key {gap:6px}.sf .fo-layers button {font-size:12px}}
+.sf-choice {display:flex;align-items:center;gap:8px;font-weight:bold}
+.sf-choice select {min-width:0;width:100%;padding:5px;border:1px solid #bca070;background:#fff2cf;color:#55351a;font:14px Georgia,serif}
+@media(max-width:600px){
+ #overlay-legend:not([hidden]) {top:auto;bottom:144px;width:max-content;max-width:calc(100vw - 100px);padding:6px 10px;gap:4px 12px;font-size:12px;justify-content:center;pointer-events:none}
+ #overlay-legend > svg {display:none}
+ #overlay-legend i {width:10px;height:10px}
+ #overlay-legend span {gap:4px}
+}

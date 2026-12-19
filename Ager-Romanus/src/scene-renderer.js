@@ -1,3 +1,4 @@
+import {signals,network} from './signals.js';
 import {pixelDensity,solarDirection,latitudeOf,ADULT_HEIGHT} from './scene-scale.js';
 import {skyAt,romanHour,hourNote,DAY_SECONDS} from './roman-day.js';
 import {createLamps,lampSites} from './scene-lamps.js';
@@ -159,7 +160,9 @@ export class Renderer{
   if(this.destroyed)return;const old=this.mapDimensions,next=world?.map?`${world.map.width}/${world.map.height}`:null;this.world=world;
   this.military=cityPicture(world,this.definitions,this.military);
   const signature=sceneSignature(world,this.definitions);if(signature!==this.signature||this.forceRebuild){this.signature=signature;this.forceRebuild=false;this.rebuild();}else{this.activity?.setWorld?.(world,this.military);this.activity?.update(this.animationTime);}
-  const activityKey=`${(world?.herds||[]).map(h=>`${h.species}:${Math.min(88,h.count)}`).join(',')}/${(world?.fires||[]).map(f=>f.tile+':'+f.intensity).join(',')}/${(world?.festivalUntil??0)>(world?.day??0)}/${this.military.key}`;
+  const posts=signals(world);
+  const relay=posts.length?posts.map(e=>e.data.tile).join(',')+':'+network(world).live.map(t=>t.id).join(','):'';
+  const activityKey=`${(world?.herds||[]).map(h=>`${h.species}:${Math.min(88,h.count)}`).join(',')}/${(world?.fires||[]).map(f=>f.tile+':'+f.intensity).join(',')}/${(world?.festivalUntil??0)>(world?.day??0)}/${this.military.key}/${relay}`;
   if(this.world?.map&&activityKey!==this.activityKey){this.activityKey=activityKey;this.rebuildActivity();}
   if(old!==next){this.mapDimensions=next;this.resetCamera();}
   if(this.world?.map){this.art?.setSeason?.(this.world.day,snowDepth(this.world));this.applyLight();}

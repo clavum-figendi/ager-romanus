@@ -1,6 +1,6 @@
 // src/server.js
 import { createServer } from "node:http";
-import { open as open2 } from "node:fs/promises";
+import { open as open3 } from "node:fs/promises";
 import { constants } from "node:fs";
 
 // node_modules/fflate/esm/index.mjs
@@ -593,16 +593,16 @@ function survey(w, m, kind2) {
   if (kind2 === "plain") works2.push(put2(-4, 2, "smithy"));
   if (kind2 === "vale" || kind2 === "plain") works2.push(put2(3, 10, "pasture", "public", "field"));
   for (const [u, v] of [[-5, -12], [2, -10], [-16, 1], [-13, 11], [-4, 13], [1, 15]]) works2.push(put2(u, v + r("farm", 3, u + 20), "farm", "private"));
-  const open3 = (t) => t && !t.building && t.terrain !== "water" && !reserve2.has(t);
+  const open4 = (t) => t && !t.building && t.terrain !== "water" && !reserve2.has(t);
   const connect = (target, door = false) => {
-    const q = door ? near3(target).filter(open3) : [target].filter(open3), prev = new Map(q.map((t) => [t, null]));
+    const q = door ? near3(target).filter(open4) : [target].filter(open4), prev = new Map(q.map((t) => [t, null]));
     for (let i = 0; i < q.length; i++) {
       const t = q[i];
       if (t.road) {
         for (let step2 = prev.get(t); step2; step2 = prev.get(step2)) m.mark(step2);
         return;
       }
-      for (const n of near3(t)) if (open3(n) && !prev.has(n)) {
+      for (const n of near3(t)) if (open4(n) && !prev.has(n)) {
         prev.set(n, t);
         q.push(n);
       }
@@ -617,7 +617,7 @@ function survey(w, m, kind2) {
     const [u, v] = coords(t);
     return (kind2 === "ridge" ? Math.abs(3 * v + u) + Math.abs(u) : kind2 === "vale" ? Math.abs(u - 2) * 3 + Math.abs(v) : Math.abs(u) * 2 + Math.abs(v) * 2) + r("front", 7, t.id);
   };
-  const plots = m.tiles.filter((t) => open3(t) && !t.road && near3(t).some((n) => n.road) && t.terrain !== "forest").map((t) => [score(t), t]).sort((a, b) => a[0] - b[0]);
+  const plots = m.tiles.filter((t) => open4(t) && !t.road && near3(t).some((n) => n.road) && t.terrain !== "forest").map((t) => [score(t), t]).sort((a, b) => a[0] - b[0]);
   for (const [i, [, t]] of plots.slice(0, 46).entries()) {
     if (i < 36) m.put(t.x, t.y, "housing", "private");
     else if (i % 2 === 0) {
@@ -1741,10 +1741,10 @@ function canvas(w) {
     t.building = { type, progress: 100, level: 1, condition: 100 };
   };
   const estates = (test) => {
-    const open3 = tiles.filter((t) => t.terrain === "field" && !t.building && !t.road && test(t.x, t.y));
-    if (open3.length < 20) throw new Error("Map needs twenty estate parcels");
+    const open4 = tiles.filter((t) => t.terrain === "field" && !t.building && !t.road && test(t.x, t.y));
+    if (open4.length < 20) throw new Error("Map needs twenty estate parcels");
     for (let i = 0; i < 20; i++) {
-      const t = open3[Math.floor((i + 0.5) * open3.length / 20)];
+      const t = open4[Math.floor((i + 0.5) * open4.length / 20)];
       t.owner = "private";
       t.estateId = i;
     }
@@ -6792,8 +6792,8 @@ function hearing(w) {
   const entry = localCase(w);
   if (!w.civic || !entry) return null;
   const [first, second] = w.civic.answers;
-  const stage = first === null ? 1 : 2, [open3, due] = dates[stage - 1];
-  if (w.day < open3 || w.day >= due || second !== null) return null;
+  const stage = first === null ? 1 : 2, [open4, due] = dates[stage - 1];
+  if (w.day < open4 || w.day >= due || second !== null) return null;
   const [title2, contract, relief, backers, workers, fee] = entry;
   const choice2 = (name, coins, aid, food, people, council) => ({ name, coins, aid, food, people, council });
   const choices = stage === 1 ? [choice2(contract, Math.max(0, -fee), Math.max(0, fee), 0, -3, 6), choice2(relief, 0, 0, 160, 6, -3)] : [
@@ -7571,7 +7571,7 @@ function split(w, c3) {
   }
   g.count -= c3.count;
   w.society.groups.push(child);
-  for (const network2 of w.society.religion.networks) if (network2.members.includes(g.id)) network2.members.push(child.id);
+  for (const network3 of w.society.religion.networks) if (network3.members.includes(g.id)) network3.members.push(child.id);
   memory(w, "groupSplit", g.name + " separates " + child.name, [g.id, child.id]);
 }
 function merge(w, c3) {
@@ -7598,7 +7598,7 @@ function merge(w, c3) {
     if (loan.lender === a.id) loan.lender = b.id;
     if (loan.borrower === a.id) loan.borrower = b.id;
   }
-  for (const network2 of w.society.religion.networks) network2.members = [...new Set(network2.members.map((id2) => id2 === a.id ? b.id : id2))];
+  for (const network3 of w.society.religion.networks) network3.members = [...new Set(network3.members.map((id2) => id2 === a.id ? b.id : id2))];
   w.society.groups = w.society.groups.filter((g) => g.id !== a.id);
   memory(w, "groupMerge", a.name + " joins " + b.name, [a.id, b.id]);
 }
@@ -8047,7 +8047,7 @@ function prepareGround(w) {
   const map = w.map, water = (t) => t.terrain === "water";
   const fromWater = distances(map, water, 12), intoHill = distances(map, (t) => t.terrain !== "hill", 6);
   for (const t of map.tiles) t.elevation = water(t) ? 0 : t.terrain === "hill" ? Math.min(9, 4 + intoHill[t.id]) : Math.min(5, (fromWater[t.id] >> 1) + (t.terrain === "forest" ? 1 : 0));
-  const open3 = (t) => {
+  const open4 = (t) => {
     let n = 0;
     for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
       const o = at2(map, t.x + dx, t.y + dy);
@@ -8055,18 +8055,18 @@ function prepareGround(w) {
     }
     return n >= 20;
   };
-  const seed = map.tiles.filter((t) => water(t) && open3(t)), body = /* @__PURE__ */ new Set(), queue = [];
+  const seed = map.tiles.filter((t) => water(t) && open4(t)), body = /* @__PURE__ */ new Set(), queue = [];
   for (const t of seed) if (t.x === 0 || t.y === 0 || t.x === map.width - 1 || t.y === map.height - 1) {
     body.add(t.id);
     queue.push(t);
   }
-  for (let i = 0; i < queue.length; i++) for (const n of near4(map, queue[i])) if (water(n) && open3(n) && !body.has(n.id)) {
+  for (let i = 0; i < queue.length; i++) for (const n of near4(map, queue[i])) if (water(n) && open4(n) && !body.has(n.id)) {
     body.add(n.id);
     queue.push(n);
   }
   for (let step2 = 0; step2 < 2; step2++) for (const id2 of [...body]) for (const n of near4(map, map.tiles[id2])) if (water(n)) body.add(n.id);
   for (const id2 of body) map.tiles[id2].ground = "sea";
-  const sea = distances(map, (t) => t.ground === "sea", 3), broad = distances(map, (t) => water(t) && open3(t), 3);
+  const sea = distances(map, (t) => t.ground === "sea", 3), broad = distances(map, (t) => water(t) && open4(t), 3);
   const forum = map.tiles.find((t) => t.building?.type === "forum"), urban2 = (t) => forum && Math.max(Math.abs(t.x - forum.x), Math.abs(t.y - forum.y)) < 12;
   let marsh = 0;
   for (const t of map.tiles) {
@@ -8154,6 +8154,57 @@ function validateGround(w, requireState4, int6) {
     } else requireState4(!b || !Object.hasOwn(b, "of"), "annex reference");
     if (b && roles[b.type]?.footprint === 2) for (const c3 of footprint(w, roles[b.type], t).slice(1)) requireState4(c3.building?.type === "annex" && c3.building.of === t.id, "large work footprint");
   }
+}
+
+// src/signals.js
+var signalTerm = 180;
+var signalFee = 72;
+var signalFuel = 6;
+var canSignal = (w) => !!w?.settlement?.world && newContracts(w) && w.options.settlementRevision === "settlement-v6";
+var signals = (w) => (w?.queue ?? []).filter((e) => e.type === "signal" && e.day > w.day).sort((a, b) => a.seq - b.seq);
+var sq = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
+var height = (t) => t.elevation ?? 0;
+var mast = (t) => height(t) + (t.building?.type === "tower" ? 5 : 3);
+var obstacle = (t) => height(t) + (t.terrain === "forest" || t.building?.type === "wall" ? 2 : t.building ? 1 : 0);
+function sight(map, a, b, range, eye = mast(b)) {
+  if (sq(a, b) > range * range) return false;
+  const n = Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)), top = mast(a);
+  for (let i = 1; i < n; i++) {
+    const x = Math.round((a.x * (n - i) + b.x * i) / n), y = Math.round((a.y * (n - i) + b.y * i) / n);
+    if (obstacle(map.tiles[y * map.width + x]) * n >= top * (n - i) + eye * i) return false;
+  }
+  return true;
+}
+var open2 = (t) => t && t.terrain !== "water" && t.ground !== "marsh" && t.owner === "public" && (!t.building || t.building.type === "tower" && functioning(t));
+function network2(w, extra) {
+  const map = w.map, posts = signals(w).map((e) => map.tiles[e.data.tile]);
+  if (extra) posts.push(extra);
+  const forum = map.tiles.find((t) => t.building?.type === "forum" && functioning(t));
+  const linked = forum ? [forum] : [], edges = [];
+  for (let i = 0; i < linked.length; i++) for (const p of posts) {
+    if (!open2(p) || linked.includes(p) || !sight(map, linked[i], p, 30)) continue;
+    linked.push(p);
+    edges.push([linked[i], p]);
+  }
+  const live2 = linked.slice(1);
+  const fields2 = map.tiles.filter((t) => Number.isInteger(t.estateId));
+  const ports = map.tiles.filter((t) => ["harbor", "landing", "shipyard"].includes(t.building?.type) && functioning(t));
+  const seen = (t) => live2.some((p) => sight(map, p, t, 18, height(t) + 1));
+  const estates = new Set(fields2.filter(seen).map((t) => t.estateId));
+  return { forum, posts, edges, live: live2, fields: fields2, ports, estates, seen, coast: ports.some(seen), town: live2.some((t) => sq(forum, t) >= 36) };
+}
+var warned = (net, t) => t?.target === "estate" ? net.estates.has(t.site) : t?.target === "coast" ? net.coast : t?.target === "town" ? net.town : false;
+function alarm(w, t) {
+  return !!t && signals(w).length > 0 && warned(network2(w), t);
+}
+function signalIssue(w, t, net = network2(w)) {
+  if (!w.authority.spend) return "Only a magistrate can station lookouts.";
+  if (net.posts.length >= 3) return "All three stations are staffed.";
+  if (!open2(t) || net.posts.includes(t)) return "Choose vacant public land or a working public tower.";
+  if (!net.forum) return "Restore the forum to receive signals.";
+  if (![net.forum, ...net.live].some((a) => sight(w.map, a, t, 30))) return "No clear signal to the forum or a linked station within 30 parcels.";
+  if (w.treasury < signalFee || w.timber < signalFuel) return "The town needs 72 coins and 6 timber.";
+  return "";
 }
 
 // src/settlement-world.js
@@ -8397,13 +8448,13 @@ function strike(w, t, ctx) {
   } else if (field) {
     shift(s, -8);
     if (t.target === "estate") {
-      const e = w.estates[t.site], taken = Math.min(e.grain, Math.floor(e.grain * d / 150));
+      const forewarned = alarm(w, t), e = w.estates[t.site], taken = Math.min(e.grain, Math.floor(e.grain * d / (forewarned ? 300 : 150)));
       e.grain -= taken;
       w.stats.losses += taken;
       const c3 = w.cohorts[e.owner];
       c3.wealth -= Math.floor(c3.wealth * d / 800);
       w.routes[t.from === "sea" ? 0 : t.from].closedUntil = Math.max(w.routes[t.from === "sea" ? 0 : t.from].closedUntil, w.day + 15);
-      ctx.report?.("region", "An estate is plundered", `The ${t.kind} fall on ${targetOf(w, t)}: ${taken} grain carried off, the farmstead burned.${lost}`, "urgent");
+      ctx.report?.("region", "An estate is plundered", `The ${t.kind} fall on ${targetOf(w, t)}: ${taken} grain carried off, the farmstead burned.${forewarned ? " The signal gave workers time to hide half the exposed grain." : ""}${lost}`, "urgent");
     } else {
       const p = w.settlement.realm.peoples[t.site];
       p.temper = clamp(p.temper - 15, 0, 100);
@@ -8610,7 +8661,8 @@ function validateWorldState(w, requireState4, int6) {
 }
 function responseStrength(w, t) {
   const field = t.target === "estate" || t.target === "village";
-  return watchStrength(w, t.sally + (field ? t.prepared === "muster" ? 25 : t.prepared === "allies" ? 20 : 0 : defenceOf(w, t)));
+  const base2 = t.sally + (field ? t.prepared === "muster" ? 25 : t.prepared === "allies" ? 20 : 0 : defenceOf(w, t));
+  return watchStrength(w, base2 + (base2 > 0 && alarm(w, t) ? 12 : 0));
 }
 
 // src/settlement.js
@@ -8708,21 +8760,21 @@ function initializeSettlement(w) {
   if (settlementLevel(w) >= 6) initializeRealm(w);
 }
 function byAccess(w, ids) {
-  const open3 = new Set(logisticsGraph(w).edges.filter((e) => e.open && /^estate\d+:haul$/.test(e.id)).map((e) => Number(e.id.slice(6, -5))));
+  const open4 = new Set(logisticsGraph(w).edges.filter((e) => e.open && /^estate\d+:haul$/.test(e.id)).map((e) => Number(e.id.slice(6, -5))));
   const roads3 = w.map.tiles.filter((t) => t.road), tile = /* @__PURE__ */ new Map();
   for (const t of w.map.tiles) if (t.estateId !== void 0 && !tile.has(t.estateId)) tile.set(t.estateId, t);
   const gap = (id2) => {
     const t = tile.get(id2);
     return roads3.reduce((m, r) => Math.min(m, Math.abs(r.x - t.x) + Math.abs(r.y - t.y)), 1e9);
   };
-  return ids.map((id2) => [id2, open3.has(id2) ? 0 : 1, gap(id2)]).sort((a, b) => a[1] - b[1] || a[2] - b[2] || a[0] - b[0]).map(([id2]) => id2);
+  return ids.map((id2) => [id2, open4.has(id2) ? 0 : 1, gap(id2)]).sort((a, b) => a[1] - b[1] || a[2] - b[2] || a[0] - b[0]).map(([id2]) => id2);
 }
 function cartTrack(w, estate) {
   const map = w.map, reached = connectedRoads(map), start = map.tiles.find((t) => t.estateId === estate);
   if (hasRoadAccess(map, start.id, reached)) return;
   const step2 = (t) => [[0, -1], [-1, 0], [1, 0], [0, 1]].map(([dx, dy]) => map.tiles[(t.y + dy) * map.width + t.x + dx]).filter((n) => n && Math.abs(n.x - t.x) + Math.abs(n.y - t.y) === 1);
-  const open3 = (t) => t.owner === "public" && t.terrain !== "water" && t.ground !== "marsh" && !t.building && !t.road, prev = /* @__PURE__ */ new Map(), queue = [];
-  for (const n of step2(start)) if (open3(n)) {
+  const open4 = (t) => t.owner === "public" && t.terrain !== "water" && t.ground !== "marsh" && !t.building && !t.road, prev = /* @__PURE__ */ new Map(), queue = [];
+  for (const n of step2(start)) if (open4(n)) {
     prev.set(n.id, -1);
     queue.push(n.id);
   }
@@ -8732,7 +8784,7 @@ function cartTrack(w, estate) {
       for (let at3 = id2; at3 !== -1; at3 = prev.get(at3)) map.tiles[at3].road = true;
       return;
     }
-    for (const n of step2(map.tiles[id2])) if (open3(n) && !prev.has(n.id)) {
+    for (const n of step2(map.tiles[id2])) if (open4(n) && !prev.has(n.id)) {
       prev.set(n.id, id2);
       queue.push(n.id);
     }
@@ -9481,9 +9533,9 @@ var RANKS = Object.freeze([[0, "Newly in office"], [8, "Respected magistrate"], 
 var careerScore = (w) => w.settlement.story.career.points + dignitas(w);
 var rankOf = (score) => RANKS.reduce((r, [min], i) => score >= min ? i : r, 0);
 function newGoals(w) {
-  const open3 = Object.keys(GOALS).filter((id2) => GOALS[id2].value(w) < GOALS[id2].target(w)), list2 = [];
-  for (let i = 0; i < 3 && open3.length; i++) {
-    const id2 = open3.splice(roll(w, "story-goal", w.day * 4 + i, open3.length), 1)[0];
+  const open4 = Object.keys(GOALS).filter((id2) => GOALS[id2].value(w) < GOALS[id2].target(w)), list2 = [];
+  for (let i = 0; i < 3 && open4.length; i++) {
+    const id2 = open4.splice(roll(w, "story-goal", w.day * 4 + i, open4.length), 1)[0];
     list2.push({ id: id2, base: GOALS[id2].value(w), target: GOALS[id2].target(w), done: false });
   }
   return list2;
@@ -9618,9 +9670,9 @@ function monthlyStory(w, ctx) {
     }
   }
   if (w.day % (5 * YEAR5) === 4 * YEAR5 + 240) addPetition2(w, "census", ctx);
-  const open3 = EVENTS.filter(([kind2, when]) => when(w) && !w.decisions.some((d) => d.kind === kind2));
-  if (open3.length && roll(w, "story-event", w.day, w.settlement.world ? difficultyOf(w).troubles : 5) === 0) {
-    const [kind2, , onOffer] = open3[roll(w, "story-event-kind", w.day, open3.length)];
+  const open4 = EVENTS.filter(([kind2, when]) => when(w) && !w.decisions.some((d) => d.kind === kind2));
+  if (open4.length && roll(w, "story-event", w.day, w.settlement.world ? difficultyOf(w).troubles : 5) === 0) {
+    const [kind2, , onOffer] = open4[roll(w, "story-event-kind", w.day, open4.length)];
     if (kind2 === "merchant-offer") {
       onOffer(w);
       if (!addPetition2(w, kind2, ctx)) st.offer = null;
@@ -10817,8 +10869,8 @@ function monthlyRealm(w, ctx) {
   }
   if (!r.event && w.day >= 90 && w.decisions.length < 3 && roll(w, "realm-event", w.day, 4) === 0) {
     const hazards = townOf(w.options.scenario)?.hazards ?? [];
-    const open3 = (p2) => !p2.town && !p2.yearBCE && (!p2.hazard || hazards.includes(p2.hazard)) && (!p2.needs || (p2.needs === "road" ? markets(w) && w.routes.some((x) => x.type === "road") : p2.needs === "landing" ? landing(w) && w.routes.some((x) => x.type === "sea" || x.type === "river") : p2.needs === "war" ? !!w.living?.war && !r.quartered : hostile.length > 0));
-    const kinds = Object.keys(REALM_PETITIONS).filter((k) => open3(REALM_PETITIONS[k]));
+    const open4 = (p2) => !p2.town && !p2.yearBCE && (!p2.hazard || hazards.includes(p2.hazard)) && (!p2.needs || (p2.needs === "road" ? markets(w) && w.routes.some((x) => x.type === "road") : p2.needs === "landing" ? landing(w) && w.routes.some((x) => x.type === "sea" || x.type === "river") : p2.needs === "war" ? !!w.living?.war && !r.quartered : hostile.length > 0));
+    const kinds = Object.keys(REALM_PETITIONS).filter((k) => open4(REALM_PETITIONS[k]));
     const kind2 = kinds[roll(w, "realm-event-kind", w.day, kinds.length)], p = REALM_PETITIONS[kind2], neighbor = roll(w, "realm-event-neighbor", w.day, w.neighbors.length);
     const good = ["wine", "oil", "salt", "cloth", "garum", "leather"][roll(w, "realm-event-good", w.day, 6)];
     if (kind2 !== "neighbour-famine" || w.neighbors[neighbor].grain < w.neighbors[neighbor].population * 2) offer2(w, kind2, { neighbor: p.neighbour ? neighbor : null, people: p.needs === "hostile" ? hostile[0].id : null, good: p.good ? good : null }, ctx);
@@ -11011,18 +11063,18 @@ function buildGraph(w) {
   const contract = retained(w);
   for (const r of w.routes) {
     const water = r.type === "river" ? w.weather === "dry" ? 45 : w.weather === "storm" ? stormFactor(works2) : 100 : 100;
-    const cap = Math.max(1, Math.floor(r.capacity * water * r.condition * (r.type === "road" ? 1e4 : harborCapacityBp(works2)) / 1e8)), open3 = r.open && r.closedUntil <= w.day && r.condition >= 20 && (r.type === "road" || landing2);
+    const cap = Math.max(1, Math.floor(r.capacity * water * r.condition * (r.type === "road" ? 1e4 : harborCapacityBp(works2)) / 1e8)), open4 = r.open && r.closedUntil <= w.day && r.condition >= 20 && (r.type === "road" || landing2);
     const security = clamp(1e4 + (r.type === "road" ? risk.roadSecurityDelta : r.type === "sea" ? risk.seaSecurityDelta : 0) + (r.type === "river" ? 0 : guard), 0, 1e4);
     const days = r.travelDays, first = Math.max(1, Math.floor(days / 2)), second = Math.max(1, days - first), cost = r.type === "road" ? 18 : r.type === "river" ? 8 : 6;
     const a = "n" + r.from, b = ostia && r.id >= 4 && r.id <= 6 ? "n3" : "port" + r.from;
     const { rebate, saved } = contract?.data.route === r.id ? retainerTerms(r) : { rebate: 0, saved: 0 };
-    for (const [id2, from, to, d, c3] of [[`r${r.id}:a`, a, b, first - saved, Math.floor(cost / 2) - rebate + Math.ceil((1e4 - security) / 1e3)], [`r${r.id}:b`, b, "city", second, Math.ceil(cost / 2)], [`r${r.id}:up-a`, "city", b, second + (r.type === "river" ? 2 : 0), Math.ceil(cost / 2) + (r.type === "river" ? 4 : 0)], [`r${r.id}:up-b`, b, a, first + (r.type === "river" ? 1 : 0), Math.floor(cost / 2) + (r.type === "river" ? 3 : 0)]]) edges.push({ id: id2, from, to, type: r.type, days: d, cost: c3, capacity: r.type === "river" && id2.includes(":up") ? Math.max(1, Math.floor(cap * 65 / 100)) : cap, open: open3, security, ...r.type === "river" ? { waterMin: 50, waterMax: 130 } : {} });
+    for (const [id2, from, to, d, c3] of [[`r${r.id}:a`, a, b, first - saved, Math.floor(cost / 2) - rebate + Math.ceil((1e4 - security) / 1e3)], [`r${r.id}:b`, b, "city", second, Math.ceil(cost / 2)], [`r${r.id}:up-a`, "city", b, second + (r.type === "river" ? 2 : 0), Math.ceil(cost / 2) + (r.type === "river" ? 4 : 0)], [`r${r.id}:up-b`, b, a, first + (r.type === "river" ? 1 : 0), Math.floor(cost / 2) + (r.type === "river" ? 3 : 0)]]) edges.push({ id: id2, from, to, type: r.type, days: d, cost: c3, capacity: r.type === "river" && id2.includes(":up") ? Math.max(1, Math.floor(cap * 65 / 100)) : cap, open: open4, security, ...r.type === "river" ? { waterMin: 50, waterMax: 130 } : {} });
   }
   const sea = landing2, supply = l.strategic.externalSupplyBp;
   edges.push({ id: "external:in", from: "external", to: ostia ? "city" : "n3", type: "sea", days: 5, cost: 6, capacity: Math.max(1, Math.floor(800 * supply / 1e4)), open: sea && w.weather !== "storm", security: clamp(9500 + risk.seaSecurityDelta, 0, 1e4), seasonStart: 30, seasonEnd: 330 }, { id: "external:out", from: ostia ? "city" : "n3", to: "external", type: "sea", days: 4, cost: 5, capacity: 800, open: sea && w.weather !== "storm", security: clamp(9500 + risk.seaSecurityDelta, 0, 1e4), seasonStart: 30, seasonEnd: 330 });
   for (const s of l.stores) {
-    const t = w.map.tiles[s.tile], open3 = hasRoadAccess(w.map, t.id, reached);
-    edges.push({ id: s.node + ":haul", from: s.node, to: "city", type: "road", days: Math.max(1, Math.ceil((Math.abs(t.x - cx) + Math.abs(t.y - cy)) / 5)), cost: 2, capacity: 150, open: open3, security: 1e4 });
+    const t = w.map.tiles[s.tile], open4 = hasRoadAccess(w.map, t.id, reached);
+    edges.push({ id: s.node + ":haul", from: s.node, to: "city", type: "road", days: Math.max(1, Math.ceil((Math.abs(t.x - cx) + Math.abs(t.y - cy)) / 5)), cost: 2, capacity: 150, open: open4, security: 1e4 });
   }
   const estateTile = /* @__PURE__ */ new Map();
   for (const t of w.map.tiles) if (t.estateId !== void 0 && !estateTile.has(t.estateId)) estateTile.set(t.estateId, t);
@@ -12790,6 +12842,7 @@ function safeCommandType(c3) {
 function syntax(c3, w) {
   const type = safeCommandType(c3);
   if (type === null) return false;
+  if (type === "signal") return canSignal(w) && Object.keys(c3).length === 2 && Object.hasOwn(c3, "tile") && int5(c3.tile, 0, w.map.tiles.length - 1);
   if (type === "water") return waterAvailable(w) && Object.keys(c3).length === 2 && Object.hasOwn(c3, "tile") && int5(c3.tile, 0, w.map.tiles.length - 1);
   if (type === "fair") return canFair(w) && Object.keys(c3).length === 3 && Object.hasOwn(c3, "slot") && Object.hasOwn(c3, "supply") && int5(c3.slot, 0, 3) && typeof c3.supply === "boolean";
   if (type === "quarter") return Object.keys(c3).length === 3 && Object.hasOwn(c3, "tile") && Object.hasOwn(c3, "duty") && typeof c3.duty === "string" && int5(c3.tile, 0, w.map.tiles.length - 1) && canPost(w, c3.duty);
@@ -12841,7 +12894,7 @@ var benefactionCost = (d) => d.cost + MATERIAL_PRICE * (d.timber + d.stone);
 var MATERIAL_PRICE = 2;
 var BENEFACTION_CREDIT = 3;
 function crossing(w, t) {
-  const { tiles, width, height } = w.map, at3 = (x, y) => x >= 0 && y >= 0 && x < width && y < height ? tiles[y * width + x] : null;
+  const { tiles, width, height: height2 } = w.map, at3 = (x, y) => x >= 0 && y >= 0 && x < width && y < height2 ? tiles[y * width + x] : null;
   return [[1, 0], [0, 1]].some(([dx, dy]) => {
     let run = 1, ends = 0;
     for (const s of [1, -1]) for (let k = 1; ; k++) {
@@ -12913,6 +12966,10 @@ function validate(w, c3) {
     return validate(w, c3.command);
   }
   if (!syntax(c3, w)) return fail9("MALFORMED", "The command contains an invalid value, is incomplete, or has unexpected fields.");
+  if (type === "signal") {
+    const reason = signalIssue(w, w.map.tiles[c3.tile]);
+    return reason ? fail9("SIGNAL", reason) : null;
+  }
   if (type === "water") {
     const plan = supplyPlan(w, serviceSites(w)), reason = waterIssue(w, plan, delivery(w, plan, w.map.tiles[c3.tile]));
     return reason ? fail9("WATER", reason) : null;
@@ -13021,6 +13078,16 @@ function command(w, c3) {
   return r;
 }
 function apply2(w, c3) {
+  if (c3.type === "signal") {
+    const g = w.society.groups.find((g2) => g2.cohort === 0);
+    changeGroupWealth(w, g.id, signalFee);
+    w.treasury -= signalFee;
+    w.timber -= signalFuel;
+    consumeCommodity(w, "timber", signalFuel);
+    schedule(w, w.day + signalTerm, 0, "signal", { tile: c3.tile });
+    report2(w, "region", "Signal fire prepared", "Lookouts at parcel " + (c3.tile + 1) + " will keep watch for 180 days.");
+    return { ok: true };
+  }
   if (c3.type === "water") {
     const q = delivery(w, supplyPlan(w, serviceSites(w)), w.map.tiles[c3.tile]);
     const g = w.society.groups.find((g2) => g2.cohort === 0);
@@ -13720,6 +13787,7 @@ function inspectionPending(w) {
 }
 function dispatchEvent(w, e, allocation, options) {
   if (e.type === "construction") construction(w, e, allocation);
+  else if (e.type === "signal") report2(w, "region", "Signal watch ends", "The lookouts leave parcel " + (e.data.tile + 1) + ". Check the relay to the forum.");
   else if (e.type === "water") report2(w, "population", "Water round ends", "Carriers at parcel " + (e.data.tile + 1) + " are free for hire again.");
   else if (e.type === "fair") deliver(w, e, report2);
   else if (e.type === "quarter") report2(w, "environment", duties[e.data.duty].name + " ends", "The crew at parcel " + (e.data.tile + 1) + " is free for another assignment.");
@@ -13977,11 +14045,13 @@ function validateSchema(w) {
   }
   for (const e of w.queue) {
     record4(e, "day phase priority seq type data");
-    record4(e.data, e.type === "water" ? "tile" : e.type === "fair" ? "slot" : e.type === "quarter" ? "tile duty" : e.type === "retainer" ? "route" : e.type === "field" ? "estate task" : ["construction"].includes(e.type) ? "tile" : ["arrival", "decisionExpire"].includes(e.type) ? "id" : e.type === "errand" ? "command sent" : "");
+    record4(e.data, ["water", "signal"].includes(e.type) ? "tile" : e.type === "fair" ? "slot" : e.type === "quarter" ? "tile duty" : e.type === "retainer" ? "route" : e.type === "field" ? "estate task" : ["construction"].includes(e.type) ? "tile" : ["arrival", "decisionExpire"].includes(e.type) ? "id" : e.type === "errand" ? "command sent" : "");
     if (e.type === "errand") requireState2(syntax({ type: "errand", command: e.data.command }, w) && int5(e.data.sent, 0, w.day) && e.day > w.day && e.day === e.data.sent + errandDays(w, e.data.command), "errand on the road");
     if (e.type === "construction") requireState2(e.day === w.day + 1, "construction schedule");
     if (e.type === "decisionExpire") requireState2(typeof e.data.id === "string" && /^petition-\d+$/.test(e.data.id) && int5(Number(e.data.id.slice(9)), 0, w.nextDecision - 1) && e.day <= w.day + 90, "expiration identity");
   }
+  const firesites = w.queue.filter((e) => e.type === "signal");
+  requireState2(firesites.length <= 3 && new Set(firesites.map((e) => e.data.tile)).size === firesites.length && firesites.every((e) => canSignal(w) && int5(e.data.tile, 0, w.map.tiles.length - 1) && e.day <= w.day + signalTerm), "signal posts");
   const water = w.queue.filter((e) => e.type === "water");
   requireState2(water.length <= 2 && new Set(water.map((e) => e.data.tile)).size === water.length && water.every((e) => waterAvailable(w) && int5(e.data.tile, 0, w.map.tiles.length - 1) && e.day <= w.day + waterTerm), "water carriers");
   const orders = w.queue.filter((e) => e.type === "fair");
@@ -14002,7 +14072,7 @@ function validateSchema(w) {
   requireState2(w.queue.filter((e) => e.type === "festivalEnd").length === (w.festivalUntil > w.day ? 1 : 0) && w.queue.every((e) => e.type !== "festivalEnd" || e.day === w.festivalUntil), "festival end");
   for (const s of w.shipments) requireState2(w.queue.filter((e) => e.type === "arrival" && e.data.id === s.id).length === (s.status === "transit" ? 1 : 0), "shipment event cardinality");
 }
-var EVENT_PHASES = { water: 7, fair: 2, quarter: 0, retainer: 1, field: 1, weather: 1, month: 4, harvest: 2, boundary: 0, hazard: 5, construction: 2, arrival: 3, festivalEnd: 7, returnLevy: 0, decisionExpire: 6, errand: 2 };
+var EVENT_PHASES = { signal: 0, water: 7, fair: 2, quarter: 0, retainer: 1, field: 1, weather: 1, month: 4, harvest: 2, boundary: 0, hazard: 5, construction: 2, arrival: 3, festivalEnd: 7, returnLevy: 0, decisionExpire: 6, errand: 2 };
 function validateWorld(w) {
   return validateSnapshot(w, false);
 }
@@ -14871,7 +14941,7 @@ function parseServerArgs(args) {
 }
 async function localBytes(path, limit) {
   if (typeof path !== "string" || !path || path.length > 4096 || /^[a-z]+:\/\//i.test(path)) throw new Error("Expected an explicit local file");
-  const file = await open2(resolve(path), constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+  const file = await open3(resolve(path), constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
   try {
     const stat = await file.stat();
     if (!stat.isFile() || stat.size > limit) throw new Error("Local input is not a bounded regular file");
