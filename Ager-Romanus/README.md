@@ -1,10 +1,24 @@
-# Ager Romanus · 1.65.0
+# Ager Romanus · 1.66.0
 
 **Govern a town of the Roman Republic. Feed it, build it, keep your office.**
 
 Ager Romanus is a historical city-builder that runs in a browser. In most campaigns you are one of a town's two elected magistrates. With The civic year enabled, you serve by appointment at Tarraco instead. You commission the public works (streets, wells, granaries, temples, walls) and the households decide the rest for themselves: where to build, what to sow, whom to vote for. Harvests fail, Rome calls for soldiers and grain, rivals court the voters, and your term comes up for review.
 
-### New in 1.65 · On foot
+### New in 1.66 · Within doors
+
+* **Go in.** On foot, stand before a house, the granary, the sanctuary or a tavern and press **Enter** (or the red button that appears). You step over the threshold into the building itself, in true scale, and walk it with the same keys. **Enter** or **Esc** takes you out again, and so does walking back through the door.
+* **Five kinds of home.** Your own house and the leading families' are atrium houses: the entrance passage, the atrium with its roof opening over the rain basin, the wings, the tablinum with the house's records, and the kitchen garden behind. Farmers have a room and a yard, artisans a shop with a sleeping loft, the poorest a hut of wattle and thatch.
+* **The light of the hour.** The sun comes down through the roof opening and crosses the floor as the day turns; dust hangs in the beam. Under rain the water falls into the basin. After dark the rooms are lit by the hearth and by oil lamps, and the eye adjusts as you go from the garden into the house.
+* **Rooms that follow the campaign.** The bins of the granary stand as full as the town's grain. A household that eats well has its jars in a row; a hungry one has an empty jar on its side and a cold hearth. If the head of your house has served, his shield and spear hang in the entrance.
+* **Hear the household.** Each house has a card: who lives there, their standing in law, whether they own or rent, how they are fed and in what health, and one thing said at the door in Latin and English about what weighs on them most: hunger, debt, a son away with the levy, water that is too far to carry. It is the simulation's own state, read at the doorstep. Nothing can be decided indoors.
+* **Point at a thing to learn what it is.** The basin, the stone table, the loom, the strongbox, the marriage bed, the mortar, the baking cover, the measure of the granary: each has its Latin name and a line, with the ancient author where there is one.
+* **Furnished by the year.** Before about 200 BCE walls are limewashed over a dark base; then come the moulded blocks of the First Style, and after about 80 BCE painted columns. Wine jars change shape about 140 BCE, the turning hand-mill replaces the mortar about 200 BCE, the hearth leaves the atrium for a kitchen, and the clay votives of the sanctuaries stop being given. Greek and Punic towns have the stucco manner from the start.
+* **Footsteps.** On foot you now hear your own steps: earth, paving, boards and grass sound differently. Indoors the street is heard through the walls.
+* **The stars checked.** All 178 named stars were compared with the Hipparcos catalogue: every one lies within four thousandths of a degree of its place.
+
+The houses are types, not excavated buildings, and which household lives behind which door is the program's choice: the simulation counts people by group. **What this is based on**, on each card, gives the sources.
+
+### 1.65 · On foot
 
 * **Walk your town.** Press **F**, or choose **Street** in the map switch, and you stand in the street by the forum at the height of a person's eyes. Walk with **W A S D** or the arrow keys, drag to look round, click a spot to go there by the streets, hold **Shift** to run. Houses, walls and water stop you; the gates let you through. Turn the mouse wheel to climb to a rooftop or a tower's height and look out over the walls. Select any parcel on the map and choose **Stand here** to be set down beside it. **F** or **Esc** returns to the map. Nothing can be built or decided from the street: it is a way of seeing the town you govern, and the calendar runs or rests as you left it.
 * **Read your own inscriptions, and walk with the traffic.** Stand before a public work finished in your term and its building inscription appears as the town cut it, with the two magistrates' names. Point at a cart, a boat, a herd or a building gang to see what it is and where it is bound; click it and you walk along with it until you take a step of your own.
@@ -49,7 +63,7 @@ Ager Romanus is a historical city-builder that runs in a browser. In most campai
 
 - **Eighteen towns** from Alba Fucens in 303 BCE to Lugdunum in 43 BCE, eight of them beyond Italy: Tarraco, Carteia, Palma, Narbo, Carthage, Corinth, Sinope and Lugdunum. Each stands on its own ground, with its own soil, trees, water and horizon, its own history, neighbours and leading families. There is also a colony on land drawn from a seed.
 - **Seven short lessons** on the title screen, each teaching one part of the game with only the tools it needs.
-- **Four scales:** the street on foot, the town, its countryside of estates and hamlets, and the region with its roads, rivers and sea routes.
+- **Five scales:** the inside of a house, the street on foot, the town, its countryside of estates and hamlets, and the region with its roads, rivers and sea routes.
 - **Sources on request.** A Compendium quotes Cato, Varro and Polybius; a Sources switch in Settings shows where names, dates and rules come from.
 
 ## Play
@@ -78,6 +92,7 @@ To put it online, upload the contents of **`Ager-Romanus-web.zip`** to any stati
 | Space · 1–5 | Pause · speed |
 | B · V · P | Works bar · map lenses · photo mode |
 | F | Walk the streets (W A S D or arrows to walk, drag to look, wheel to climb, Shift to run) |
+| Enter | On foot: go in at the door you stand before, and come out again |
 | G · A · H · C · J · L | Goals · almanac · households · council · chronicle · Compendium |
 | R · M | Region · trade and neighbours |
 | X | The next thing that needs you |

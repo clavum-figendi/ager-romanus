@@ -26,6 +26,19 @@ The sky is astronomy, the look is not. `moon.js` gives the phase for the season 
 
 [The Tiber from the walls of Ostia](previews/street-ostia.jpg) · [Carthage at the twelfth hour](previews/street-carthage.jpg) · [A temple by starlight](previews/street-night.jpg)
 
+## Within doors
+
+`interior-plan.js` gives the plan behind a door (rooms, openings and furniture in metres) and `scene-interior.js` draws it as a scene of its own, entered from the street view with **Enter**. It is not the town's scene seen from inside: the town's houses are closed models at a tenth of true scale to their parcels, so an interior is built at full scale beside it and the walker is moved between the two. While indoors the interior object stands in for the street walker (`renderer.walk`), so input, the strip and the sound's view context need no second path.
+
+1. Two directional lights cast shadows through three's shadow maps, which are enabled for this draw only: the sun of the hour, turned from the town's frame into the house's by the bearing the walker entered on, and the sky, straight down. Roof planes and walls are single surfaces that cast from both sides, so the sun reaches the floor only through the roof opening, the doors and whatever is unroofed.
+2. Light that would arrive by bouncing is stood in for by point lights: one inside each opening to the street or to an unroofed room, one in each unroofed room, with the colour of the day. Fires and lamps are warm points; lamps come up as the light fails.
+3. Under a compluvium the sun's beam is drawn as the four lit faces of the prism from the opening to the floor, with dust drifting down it. Rain is line segments falling inside the opening and over unroofed rooms.
+4. The frame is drawn to a multisampled target and copied to the canvas through the renderer's tone curve, with an exposure that eases towards the room's (higher indoors and at night, lower in the garden).
+
+Wall and floor textures are painted on canvases at entry, from a seed taken from the parcel, and released on leaving. Plaster follows the year (`eraOf`): limewash, First Style, Second Style. The plans are types drawn from Vitruvius 6.3 and from Republican houses at Fregellae, Cosa and Pompeii; none is a survey of a particular building. The furniture's forms are simplified, and the household behind each door is assigned, not simulated.
+
+[The atrium of the player's house](previews/interior-atrium.jpg) · [A hut by firelight](previews/interior-hut.jpg) · [The atrium at the third watch](previews/interior-night.jpg)
+
 ## Streets and walls
 
 `town-streets.js` recovers straight streets from the staircases of parcels the survey stores, and `town-circuit.js` traces the walls as long straight faces with gates and sparse towers. Both read the map and change nothing. Buildings beside an oblique street are drawn inside a frame (`Batches.framed`) that turns them square to it. Picking and placement still work on the square parcels, so a straightened street can lie up to three quarters of a parcel from the centre of a parcel it belongs to.
@@ -39,7 +52,7 @@ The sky is astronomy, the look is not. `moon.js` gives the phase for the season 
 
 ## Local checks
 
-Run `node --test tests/scene-*.test.js tests/moon.test.js tests/night-sky.test.js tests/walk-path.test.js` from the source directory. With `npm start` running on port 4173, run `node tests/scene-renderer.browser.mjs`, `node tests/scene-performance.browser.mjs` and `node tests/walk.browser.mjs` with Playwright Chromium installed. Run `npm run build` for the standalone HTML. The four released HTML copies in this repository use the same bytes.
+Run `node --test tests/scene-*.test.js tests/moon.test.js tests/night-sky.test.js tests/walk-path.test.js tests/interior-plan.test.js` from the source directory. With `npm start` running on port 4173, run `node tests/scene-renderer.browser.mjs`, `node tests/scene-performance.browser.mjs`, `node tests/walk.browser.mjs` and `node tests/interior.browser.mjs` with Playwright Chromium installed. Run `npm run build` for the standalone HTML. The four released HTML copies in this repository use the same bytes.
 
 ## Scale, geography and historical interpretation
 

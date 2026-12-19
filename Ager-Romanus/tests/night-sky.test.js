@@ -72,3 +72,15 @@ test('the field of stars is deterministic and thickest along the Milky Way', () 
   assert.ok(near / faint.length > .4, 'more than the quarter an even scatter would put within 15 degrees of the galactic equator');
   assert.equal(a[0].name, 'Sirius'); assert.equal(a[0].brightness, 1);
 });
+
+// A pass against a published catalogue (1.66): every star of STARS was compared with the Hipparcos positions
+// carried by d3-celestial 0.7.35 (stars.6.json, equinox J2000). All 178 lie within four thousandths of a degree of a
+// catalogue star of their brightness. These twelve, read from that file, keep the agreement pinned.
+test('the catalogue agrees with Hipparcos at J2000', () => {
+  const hipparcos = { Sirius: [6.7525, -16.716], Canopus: [6.3992, -52.696], Arcturus: [14.261, 19.182], Vega: [18.6156, 38.784], Capella: [5.2782, 45.998], Rigel: [5.2423, -8.202], Spica: [13.4199, -11.161], Antares: [16.4901, -26.432], Regulus: [10.1395, 11.967], Polaris: [2.5303, 89.264], Kochab: [14.8451, 74.156], Acrux: [12.4433, -63.099] };
+  for (const [name, [ra, dec]] of Object.entries(hipparcos)) {
+    const star = STARS.find(s => s[0] === name); assert.ok(star, name);
+    const sep = Math.hypot((star[1] - ra) * 15 * Math.cos(dec * Math.PI / 180), star[2] - dec);
+    assert.ok(sep < .02, `${name} lies ${sep.toFixed(3)} degrees from its catalogue place`);
+  }
+});

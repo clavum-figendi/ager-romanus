@@ -2045,6 +2045,30 @@ body.photo .walk-bar { display: none !important; }
 .walk-stone .titulus { min-width: 0; padding: 12px 22px; font-size: 14px; gap: 3px; box-shadow: 0 6px 18px #0008; }
 .walk-stone .titulus span.first { font-size: 16.5px; }
 .walk-stone figcaption { max-width: 440px; padding: 5px 12px; border-radius: 10px; background: #1c1612d9; font: 500 12.5px/1.35 var(--sans); color: #e9dcbb; text-align: center; }
+/* Within doors: the way in, shown at a door; and the card of the house, which reads like a page of the register. */
+.walk-door { pointer-events: auto; display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px 0 10px; border-radius: 12px; background: #7d2a22; color: #fbf1d8; font: 600 14px/1 var(--sans); box-shadow: 0 4px 14px #0007, inset 0 0 0 1px #f3d58a66; cursor: pointer; transition: background .15s, transform .15s; }
+.walk-door:hover { background: #963428; transform: translateY(-1px); }
+.walk-door:focus-visible { outline: 2px solid #f3d58a; outline-offset: 2px; }
+.walk-door[hidden] { display: none; }
+.walk-house { position: fixed; z-index: 40; left: 18px; top: 18px; width: min(340px, calc(100vw - 36px)); max-height: calc(100vh - 150px); overflow: auto; padding: 16px 18px 14px; border-radius: 14px; background: linear-gradient(#f6eedb, #ece1c7); color: #2c2118; box-shadow: 0 10px 30px #000a, inset 0 0 0 1px #b08d4a88; font: 500 13px/1.45 var(--sans); }
+.walk-house[hidden], body.photo .walk-house, body:not(.indoors) .walk-house { display: none; }
+.walk-house header { display: grid; gap: 2px; padding-bottom: 10px; border-bottom: 1px solid #b08d4a66; }
+.walk-house header small { font: 600 11px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: #8a3a26; }
+.walk-house header b { font: 600 20px/1.2 var(--display); }
+.walk-house header span { color: #5c4a36; font-style: italic; }
+.walk-house dl { display: grid; gap: 4px; margin: 10px 0 0; }
+.walk-house dl div { display: flex; justify-content: space-between; gap: 14px; }
+.walk-house dt { color: #6b5842; flex: none; }
+.walk-house dd { margin: 0; font-weight: 600; text-align: right; }
+.walk-house blockquote { margin: 12px 0 0; padding: 10px 12px; border-left: 3px solid #8a3a26; border-radius: 0 8px 8px 0; background: #fff8e6; font: 500 14px/1.45 var(--display); }
+.walk-house blockquote i { display: block; font-size: 12.5px; color: #8a3a26; margin-bottom: 2px; }
+.walk-house details { margin-top: 10px; color: #6b5842; font-size: 12px; }
+.walk-house summary { cursor: pointer; }
+.walk-house .walk-source { margin: 8px 0 0; color: #6b5842; font-size: 12px; }
+body.indoors #world { cursor: default !important; }
+/* Under a roof the rain is drawn in the scene, where it falls: the veil over the whole screen is put away. */
+body.indoors .weather-veil { display: none !important; }
+@media (max-width: 560px) { .walk-house { left: 8px; right: 8px; top: 8px; width: auto; max-height: 38vh; padding: 12px 14px; } .walk-house header b { font-size: 17px; } }
 .walk-where { display: grid; gap: 2px; min-width: 0; flex: 0 1 auto; }
 .walk-where b { font: 600 16px/1.2 var(--display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .walk-where span { display: flex; align-items: center; gap: 6px; font: 500 12.5px/1.2 var(--sans); color: #d9c9a3; white-space: nowrap; }

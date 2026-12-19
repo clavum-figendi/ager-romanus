@@ -1,0 +1,96 @@
+// Within doors: the way in is offered at a door, Enter goes in and out, the card names the household, pointing at
+// a thing names it, stepping back over the threshold returns to the street, and none of it touches the campaign.
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+const browser = await chromium.launch({ headless: true });
+try {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } }), errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto(process.env.GAME_URL || 'http://127.0.0.1:4173');
+  await page.locator('[data-action="new"]').click(); await page.getByRole('button', { name: /^Enter /, exact: true }).click();
+  await page.waitForFunction(() => window.__AGER__?.snapshot().day === 0, null, { timeout: 20000 });
+  if ((await page.evaluate(() => __AGER__.graphics()?.mode)) !== 'webgl') { console.log('Interior browser SKIP: no WebGL in this browser.'); process.exit(0); }
+  const hash = await page.evaluate(() => __AGER__.hash());
+  const doors = await page.evaluate(() => __AGER__.snapshot().map.tiles.filter(t => t.building?.progress >= 100).map(t => ({ id: t.id, x: t.x, y: t.y, type: __AGER__.interiorOf(t.id)?.type })).filter(t => t.type));
+  const kinds = new Set(doors.map(d => d.type));
+  for (const k of ['domus', 'casa', 'horreum', 'templum']) assert.ok(kinds.has(k), `Ostia has a ${k}`);
+  assert.equal(await page.evaluate(() => __AGER__.interior()), null);
+
+  await page.locator('.scales [data-action="walk"]').click();
+  await page.waitForFunction(() => __AGER__.walk() !== null);
+  // In the open street no door is offered, and Enter says where to stand.
+  const beside = d => page.evaluate(d => { for (const [dx, dz] of [[0, 1], [1, 0], [0, -1], [-1, 0], [.7, .7], [-.7, .7], [.7, -.7], [-.7, -.7]]) { const at = __AGER__.walk({ x: d.x + .5 + dx * .85, z: d.y + .5 + dz * .85, heading: Math.atan2(-dx, -dz), pitch: 0 }); if (Math.hypot(at.x - d.x - .5, at.z - d.y - .5) < 1.1) return true; } return false; }, d);
+  const granary = doors.find(d => d.type === 'horreum');
+  assert.ok(await beside(granary), 'a place to stand by the granary');
+  await page.waitForFunction(() => !document.querySelector('#walk-door').hidden, null, { timeout: 5000 });
+  assert.match(await page.locator('#walk-door').textContent(), /Go into the granary/);
+
+  // Enter goes in; the strip and the card change; the calendar has not moved.
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => __AGER__.interior()?.type === 'horreum');
+  assert.equal(await page.evaluate(() => document.body.classList.contains('indoors')), true);
+  assert.equal(await page.locator('#walk-house').isVisible(), true);
+  assert.match(await page.locator('#walk-house').textContent(), /Horreum.*The public granary.*Grain in store/s);
+  assert.match(await page.locator('#walk-place').textContent(), /^In the granary/);
+  assert.match(await page.locator('.walk-leave').textContent(), /Back to the street/);
+  assert.equal(await page.locator('#walk-door').isVisible(), false);
+  // Keys walk; furniture stops the walker.
+  const before = await page.evaluate(() => __AGER__.interior());
+  await page.keyboard.down('w'); await page.waitForTimeout(1300); await page.keyboard.up('w'); await page.waitForTimeout(200);
+  const after = await page.evaluate(() => __AGER__.interior());
+  assert.ok(after.z > before.z + .2, 'walked into the hall'); assert.ok(after.z < 2.4, 'and stopped at the scales');
+  // Pointing at a thing names it.
+  await page.evaluate(() => __AGER__.walk({ x: 0, z: 1, heading: 0, pitch: .12 }));
+  await page.waitForTimeout(400); await page.mouse.move(640, 430); await page.mouse.move(642, 432);
+  await page.waitForFunction(() => /Trutina/.test(document.querySelector('#walk-seen')?.textContent ?? ''), null, { timeout: 8000 });
+  await page.screenshot({ path: 'artifacts/interior-horreum.png' });
+  // Enter comes out again, turned to face the street.
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(() => __AGER__.interior() === null);
+  assert.equal(await page.evaluate(() => document.body.classList.contains('indoors')), false);
+  assert.equal(await page.locator('#walk-house').isVisible(), false);
+  assert.match(await page.locator('.walk-leave').textContent(), /Back to the map/);
+  assert.ok(await page.evaluate(() => __AGER__.walk()) !== null, 'still on foot');
+
+  // The player's own house: an atrium; walking back over the threshold leaves it.
+  const own = doors.find(d => d.type === 'domus');
+  assert.ok(await page.evaluate(id => __AGER__.enterDoor(id), own.id));
+  const house = await page.evaluate(() => __AGER__.interior());
+  assert.equal(house.type, 'domus'); assert.ok(house.rooms.includes('atrium') && house.rooms.includes('tablinum'));
+  assert.match(await page.locator('#walk-house').textContent(), /Domus/);
+  await page.evaluate(() => __AGER__.walk({ x: 0, z: 6, heading: 0, pitch: -.1 })); await page.waitForTimeout(700);
+  assert.equal((await page.evaluate(() => __AGER__.interior())).room, 'atrium');
+  await page.screenshot({ path: 'artifacts/interior-atrium.png' });
+  await page.evaluate(() => __AGER__.walk({ x: 0, z: .5, heading: Math.PI }));
+  await page.keyboard.down('w'); await page.waitForFunction(() => __AGER__.interior() === null, null, { timeout: 8000 }); await page.keyboard.up('w');
+  assert.equal(await page.evaluate(() => document.body.classList.contains('indoors')), false);
+
+  // A townsman's house has someone to speak for it. Escape goes out to the street first, then to the map.
+  const casa = doors.find(d => d.type === 'casa');
+  assert.ok(await page.evaluate(id => __AGER__.enterDoor(id), casa.id));
+  const said = await page.evaluate(() => __AGER__.interior().voice);
+  assert.ok(said?.latin && said.text.length > 10);
+  assert.match(await page.locator('#walk-house blockquote').textContent(), new RegExp(said.latin.replace(/[.?]/g, '\\$&')));
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => __AGER__.interior() === null);
+  assert.ok(await page.evaluate(() => __AGER__.walk()) !== null);
+  // Leaving the walk from indoors puts everything away.
+  assert.ok(await page.evaluate(id => __AGER__.enterDoor(id), casa.id));
+  await page.locator('.scales [data-view-level="hinterland"]').evaluate(el => el.click());
+  assert.equal(await page.evaluate(() => __AGER__.walk()), null);
+  assert.equal(await page.evaluate(() => document.body.classList.contains('indoors') || document.body.classList.contains('walk')), false);
+  assert.equal(await page.locator('#walk-house').isVisible(), false);
+
+  // From the map: select a house, and the inspector offers the way in.
+  await page.evaluate(() => document.querySelector('.scales [data-view-level="city"]')?.click());
+  const spot = await page.evaluate(d => { __AGER__.focus(d.x + .5, d.y + .5, 24); return __AGER__.screenForTile(d.id); }, casa);
+  await page.waitForTimeout(400); await page.mouse.click(spot.x, spot.y);
+  await page.locator('[data-action="walk-inside"]').click();
+  await page.waitForFunction(() => __AGER__.interior()?.type === 'casa', null, { timeout: 15000 });
+  await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
+  await page.waitForFunction(() => __AGER__.walk() === null);
+
+  assert.equal(await page.evaluate(() => __AGER__.hash()), hash, 'going indoors changes nothing in the campaign');
+  assert.deepEqual(errors, []);
+  console.log('Interior browser PASS: the door offered, Enter in and out, the card, naming by pointing, the threshold, Escape, leaving from indoors, the way in from the map, state hash unchanged.');
+} finally { await browser.close(); }

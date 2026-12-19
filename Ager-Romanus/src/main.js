@@ -8,6 +8,7 @@ import {approachContent} from './approach-streets.js';
 import {DAY_SHARE} from './roman-day.js';
 import {moonOf,moonIcon} from './moon.js';
 import {workBefore} from './walk-path.js';
+import {doorBefore, interiorPlan} from './interior-plan.js';
 import {surveyedContent} from './surveyed-towns.js';
 import {cityEncounter,contactStep} from './encounter.js';
 import {territoryTravellers} from './travellers.js';
@@ -35,7 +36,7 @@ import { illustration } from './illustrations.js';
 import { civicSpriteURL, cardArtURL, sceneArtURL } from './city-sprites.js';
 import { CITY_MEDIA } from './city-media.js';
 import { SOUNDS, MUSIC, eventCue, districtClip, countryClip, ruralSounds } from './city-sounds.js';
-import { skyOf } from './scene-model.js';
+import { skyOf, pavedStreets } from './scene-model.js';
 import { Soundscape } from './audio.js';
 import { setLatinNames, latinNames } from './latin-names.js';
 import { CIVIL_MONTHS } from './civil-calendar.js';
@@ -1064,6 +1065,8 @@ function updateInspector() {
   if (blaze) { const fight = validateCommand(world, { type: 'fire.fight', tile: t.id }); actions = `<p class="burning">${ico('fire', 26)}<span>On fire</span><b>${'▮'.repeat(blaze.intensity)}${'▯'.repeat(5 - blaze.intensity)}</b></p>` + (fight.ok ? `<button class="act primary wide" data-action="fight-fire">${ico('bucket', 26)}<span>Send a bucket chain</span><span class="chips"><span class="chip">${ico('coin', 16)}${BUCKET_CHAIN.coins}</span><span class="chip">${ico('people', 16)}${BUCKET_CHAIN.labor}</span></span></button>` : `<p class="why">${ico('cross', 18)}${e(fight.message)}</p>`) + actions; }
   else if (t.building?.condition === 0 && t.building.progress === 100) actions += `<p class="why">${ico('fire', 18)}Burned out</p>`;
   if (renderer.enterWalk && !tool && !remote.view && !lessonOf(world) && t.terrain !== 'water') actions += `<button class="act wide" data-action="walk-here" data-tile="${t.id}">${ico('walk', 26)}<span>Stand here · see it from the street</span></button>`;
+  // A finished house, granary, sanctuary or tavern can be gone into (interior-plan.js).
+  if (renderer.enterInterior && !tool && !remote.view && !lessonOf(world) && interiorPlan(world, BUILDINGS, t.id)) actions += `<button class="act wide" data-action="walk-inside" data-tile="${t.id}">${ico('walk', 26)}<span>Go inside · see how they live</span></button>`;
 
   box.innerHTML = `<button class="x" data-action="deselect" aria-label="Close inspector" data-ico-btn="close"></button>
    <div class="portrait">${def ? portrait(t.building.type, 224) + hoverPlate(t.building.type) : ico(t.terrain === 'field' ? 'farm' : t.terrain === 'water' ? 'water' : t.terrain === 'forest' ? 'forester' : t.terrain === 'hill' ? 'quarry' : t.road ? 'road' : 'landscape', 120)}</div>
@@ -1700,6 +1703,7 @@ function togglePhoto(on = !document.body.classList.contains('photo')) {
 // and nothing can be built or decided from the street: it is a way of seeing the town, like photo mode.
 const WALK_KEYS = { ArrowUp: 'forward', w: 'forward', ArrowDown: 'back', s: 'back', a: 'left', d: 'right', ArrowLeft: 'turn-left', q: 'turn-left', ArrowRight: 'turn-right', e: 'turn-right', Shift: 'run' };
 const walking = () => document.body.classList.contains('walk');
+const WALK_HELP = '<span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows: walk</span><span>Drag: look</span><span>Click: go there, or go with a cart</span><span>Wheel: climb</span><span><kbd>Shift</kbd> run · <kbd>Enter</kbd> go in at a door</span>';
 let walkShown = '';
 function toggleWalk(on = !walking(), at = null) {
   if (on === walking()) return;
@@ -1713,20 +1717,84 @@ function toggleWalk(on = !walking(), at = null) {
     if (!renderer.enterWalk(at)) { notify('There is no ground to stand on here yet.', true); return; }
     uiSeen.add('walk');
   } else renderer.leaveWalk?.();
-  document.body.classList.toggle('walk', on);
+  document.body.classList.toggle('walk', on); document.body.classList.remove('indoors'); houseShown = '';
   $('#walk-bar').hidden = !on;
   $('.scales [data-action="walk"]').setAttribute('aria-pressed', String(on));
   selected = null; renderer.setSelected?.(null); if (!on) updateInspector();
   hideTip(); hideHoverCard(); updateLandmarks(); walkShown = ''; updateWalk();
   if (on) { renderer.canvas.focus(); notify(`On foot — ${keyLabel(keyBindings.walk)} or Esc returns to the map`, false, 'walk'); }
 }
+// Within doors (interior-plan.js, scene-interior.js): from the street, Enter goes in at the door one stands before and
+// comes out again. Like the walk itself it only shows the town: what is read off the household is the simulation's
+// state, and nothing indoors can be decided or changed.
+let houseShown = '', housePlan = null;
+const indoors = () => walking() ? renderer.interiorInfo?.() ?? null : null;
+function toggleIndoors(tile = null) {
+  if (!walking()) return;
+  if (indoors()) { renderer.leaveInterior(); sound.cue('gate'); }
+  else {
+    const at = renderer.walkInfo?.(), door = Number.isInteger(tile) ? { tile } : at && !at.raised ? doorBefore(world, BUILDINGS, at.x, at.z, at.heading) : null;
+    if (!door) { notify('Stand before the door of a house, a granary, a sanctuary or a tavern to go in.', false, 'walk'); return; }
+    const plan = interiorPlan(world, BUILDINGS, door.tile);
+    if (!plan || !renderer.enterInterior?.(plan)) return;
+    housePlan = plan; uiSeen.add('indoors'); sound.cue('gate');
+  }
+  document.body.classList.toggle('indoors', !!indoors()); walkShown = houseShown = ''; updateWalk(); renderer.canvas.focus();
+}
+/** The card of the house one is in: who lives there and how they fare today, and what the householder says. */
+function updateHouse(inside) {
+  const card = $('#walk-house');
+  if (!inside) { if (!card.hidden) { card.hidden = true; card.innerHTML = ''; } houseShown = ''; return; }
+  const key = `${inside.tile}/${world.day}`; if (key === houseShown) return; houseShown = key;
+  // The rooms stay as they were found; the account of the household is read again each day.
+  const now = interiorPlan(world, BUILDINGS, inside.tile);
+  if (!now) { renderer.leaveInterior(); document.body.classList.remove('indoors'); card.hidden = true; walkShown = ''; return; }
+  housePlan = now;
+  const says = now.voice ? `<blockquote><i lang="la">${e(now.voice.latin)}</i> ${e(now.voice.text)}</blockquote>` : '';
+  card.innerHTML = `<header><small lang="la">${e(now.latin)}</small><b>${e(now.title)}</b><span>${e(now.lead)}</span></header>${now.facts.length ? `<dl>${now.facts.map(([k, v]) => `<div><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join('')}</dl>` : ''}${says}${settings.sources ? `<p class="walk-source">${e(now.source)}</p>` : `<details><summary>What this is based on</summary><p class="walk-source">${e(now.source)}</p></details>`}`;
+  card.hidden = false;
+}
+renderer.onIndoor = () => { document.body.classList.remove('indoors'); walkShown = houseShown = ''; updateWalk(); };
+// A footfall for every pace walked: the ground under the walker decides how it sounds.
+let stepAt = null, stepRun = 0;
+function footsteps(at) {
+  const here = at.indoors ? [at.indoors.x / 10, at.indoors.z / 10] : [at.x, at.z];
+  if (stepAt && at.walking && !at.raised) {
+    stepRun += Math.hypot(here[0] - stepAt[0], here[1] - stepAt[1]);
+    // A pace is about three quarters of a metre: a parcel is some ten metres across.
+    if (stepRun > .075) {
+      stepRun = 0;
+      const t = at.indoors ? null : world.map.tiles[Math.floor(at.z) * world.map.width + Math.floor(at.x)];
+      const surface = at.indoors ? ({ signinum: 'stone', slabs: 'stone', planks: 'boards', garden: 'grass' }[housePlan?.rooms.find(r => r.id === at.indoors.room)?.floor] ?? 'earth') : !t ? 'earth' : t.building?.type === 'bridge' ? 'boards' : (t.road || t.building?.type === 'road') ? (pavedStreets(world) ? 'stone' : 'earth') : t.terrain === 'field' || t.terrain === 'grass' || t.terrain === 'forest' ? 'grass' : 'earth';
+      sound.footfall(surface, at.indoors?.roofed ? 1.15 : 1);
+    }
+  } else if (!at.walking) stepRun = .05;
+  stepAt = here;
+}
 /** The strip of the street view: where one stands, which way one faces, the hour and the moon. */
 function updateWalk() {
-  const at = walking() ? renderer.walkInfo?.() : null; if (!at) return;
+  const at = walking() ? renderer.walkInfo?.() : null; if (!at) { stepAt = null; return; }
+  footsteps(at);
+  if (at.indoors) {
+    updateHouse(at.indoors);
+    const key = `in/${at.indoors.tile}/${at.indoors.room}/${at.seen?.title ?? ''}/${at.seen?.text ?? ''}/${paused}/${houseShown}`; if (key === walkShown) return; walkShown = key;
+    const seen = $('#walk-seen'), told = at.seen; seen.hidden = !told; if (told) seen.innerHTML = `<b lang="la">${e(told.title)}</b>${e(told.text ?? '')}`;
+    $('#walk-stone').hidden = true; $('#walk-door').hidden = true;
+    $('#walk-place').textContent = at.place; $('#walk-sky').innerHTML = `<span lang="la">${e(at.indoors.latin ? at.indoors.latin[0].toUpperCase() + at.indoors.latin.slice(1) : housePlan?.latin ?? '')}</span> · ${e(housePlan?.title ?? '')}`;
+    $('#walk-keys').innerHTML = `<span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows: walk</span><span>Drag: look</span><span>Point at a thing to learn what it is</span><span><kbd>Enter</kbd> or the door: leave</span>`;
+    $('.walk-leave').innerHTML = `Back to the street<kbd>Enter</kbd>`; $('.walk-leave').dataset.action = 'walk-enter';
+    const time = $('#walk-time'); time.classList.toggle('running', !paused); time.setAttribute('aria-label', paused ? 'Resume the calendar' : 'Pause the calendar');
+    return;
+  }
+  updateHouse(null);
+  const door = at.raised ? null : doorBefore(world, BUILDINGS, at.x, at.z, at.heading);
   const hour = renderer.hourInfo?.(), moon = moonOf(world), night = !!hour?.night;
   // Standing before a public work built in this campaign, its inscription can be read, as on the stone.
   const before = at.raised ? null : workBefore(world, BUILDINGS, at.x, at.z, 1.6, id => !!dedicationAt(world, id)), cut = before === null ? null : dedicationAt(world, before), told = at.following ?? at.seen;
-  const key = `${at.place}/${at.facing}/${hour?.label ?? ''}/${Math.round(moon.elongation / 6)}/${at.raised}/${paused}/${told?.title ?? ''}/${!!at.following}/${cut ? before : ''}`; if (key === walkShown) return; walkShown = key;
+  const key = `${at.place}/${at.facing}/${hour?.label ?? ''}/${Math.round(moon.elongation / 6)}/${at.raised}/${paused}/${told?.title ?? ''}/${!!at.following}/${cut ? before : ''}/${door?.tile ?? ''}`; if (key === walkShown) return; walkShown = key;
+  const way = $('#walk-door'); way.hidden = !door;
+  if (door) { const kind = door.kind === 'house' ? 'this house' : door.kind === 'horreum' ? 'the granary' : door.kind === 'templum' ? 'the sanctuary' : 'the tavern'; way.innerHTML = `<kbd>Enter</kbd> Go into ${kind}`; }
+  $('#walk-keys').innerHTML = WALK_HELP; $('.walk-leave').innerHTML = 'Back to the map<kbd>Esc</kbd>'; $('.walk-leave').dataset.action = 'walk';
   const seen = $('#walk-seen'); seen.hidden = !told; if (told) seen.innerHTML = `<b>${at.following ? 'Walking with: ' : ''}${e(told.title)}</b>${e(told.text ?? '')}`;
   const stone = $('#walk-stone'); stone.hidden = !cut;
   if (cut) stone.innerHTML = `<div class="titulus" role="img" aria-label="An inscription: ${e(cut.meaning)}">${cut.latin.map((l, i) => `<span class="${i ? '' : 'first'}">${e(l)}</span>`).join('')}</div><figcaption>${e(nameOf(world.map.tiles[before].building.type))}, ${e(dayLabel(world, cut.day))}: ${e(cut.meaning)}</figcaption>`;
@@ -1831,7 +1899,9 @@ async function action(name, el = null) {
     case 'lenses': { const list = $('#lens-list'); list.hidden = !list.hidden; $('#lens-toggle').setAttribute('aria-expanded', String(!list.hidden)); syncLenses(); break; }
     case 'photo': if (panel) closePanel(); togglePhoto(true); break;
     case 'walk': toggleWalk(); break;
+    case 'walk-enter': toggleIndoors(); break;
     case 'walk-here': { const t = world.map.tiles[Number(el?.dataset.tile)]; if (t) toggleWalk(true, { x: t.x + .5, z: t.y + .5 }); break; }
+    case 'walk-inside': { const t = world.map.tiles[Number(el?.dataset.tile)]; if (t) { toggleWalk(true, { x: t.x + .5, z: t.y + .5 }); if (walking()) toggleIndoors(t.id); } break; }
     case 'comitia-replay': comitiaStep = 0; openPanel('comitia'); break;
     case 'comitia-next': case 'comitia-all': {
       const last = comitiaSteps(world);
@@ -2318,6 +2388,7 @@ document.addEventListener('keydown', ev => {
     else if (flowOpen) closeFlow();
     else if (document.body.classList.contains('photo')) togglePhoto(false);
     else if (panel) closePanel();
+    else if (indoors()) toggleIndoors();
     else if (walking()) toggleWalk(false);
     else if ($('#feast-card')) $('#feast-card').remove();
     else if (keyboardTile !== null) { keyboardTile = null; renderer.canvas.focus(); }
@@ -2335,6 +2406,7 @@ document.addEventListener('keydown', ev => {
   if (nativeControl || !started) return;
   // On foot the movement keys belong to the walker; only the clock, the camera and the way back keep their shortcuts.
   if (walking()) {
+    if (ev.key === 'Enter' && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !document.body.classList.contains('photo')) { ev.preventDefault(); ev.stopImmediatePropagation(); if (!ev.repeat) toggleIndoors(); return; }
     const move = WALK_KEYS[ev.key.length === 1 ? ev.key.toLowerCase() : ev.key];
     if (move && !ev.ctrlKey && !ev.metaKey && !ev.altKey) { ev.preventDefault(); ev.stopImmediatePropagation(); renderer.walkKey(move, true); return; }
     const bound = Object.keys(keyBindings).find(id => keyBindings[id] === keyToken(ev));
@@ -2441,7 +2513,7 @@ function loop(time) {
     const context = renderer.getViewContext?.();
     minimap.draw(context, selected);
     updateLandmarks();
-    sound.setAmbience({ paused: paused || !!panel || !!remote.view?.region.paused, weather: skyOf(world), district: viewLevel === 'city' ? districtSounds(context) : viewLevel === 'hinterland' ? ruralSounds(rural) : [], hour: hourOfSound() });
+    sound.setAmbience({ paused: paused || !!panel || !!remote.view?.region.paused, weather: skyOf(world), district: viewLevel === 'city' ? (indoors()?.roofed ? districtSounds(context).map(d => ({ ...d, near: d.near * .4 })) : districtSounds(context)) : viewLevel === 'hinterland' ? ruralSounds(rural) : [], hour: hourOfSound() });
     lastDistrict = time;
   }
   if (started && time - lastSave > 3e4) { saveLocal(true); lastSave = time; }
@@ -2474,7 +2546,7 @@ document.addEventListener('visibilitychange', () => {
 function compactJournal() { if ((recovery.active?.entries.length ?? 0) >= 500) saveLocal(true); }
 window.addEventListener('pagehide', compactJournal);
 renderLadder();
-Object.defineProperty(window, '__AGER__', { value: Object.freeze({ open: name => openPanel(name), audio: () => ({ enabled: sound.enabled, state: sound.ctx?.state || 'idle', track: sound.score?.key, status: sound.score?.status, cues: [...sound.lastCue.keys()], weather: sound.weather, raining: !!sound.rain, street: sound.district.map(d => d.clip) }), snapshot: () => JSON.parse(JSON.stringify(world)), hash: () => stateHash(world), screenForTile: id => renderer.screenForTile(id), show: w => renderer.setWorld(w), focus: (x, z, span) => renderer.focusPoint?.(x, z, span), orbit: (yaw, pitch) => renderer.orbitTo?.(yaw, pitch), military: () => renderer.military, unitScreens: kind => renderer.unitScreens?.(kind) || [], landmarkExtents: () => renderer.landmarkExtents?.() || [], view: () => viewLevel, countryside:()=>rural.getViewContext(), graphics: () => renderer.diagnostics?.(), screenForPlace: id => atlas.screenForPlace(id), regional: () => atlas.getViewContext(), walk: pose => pose ? renderer.walkPose?.(pose) ?? null : renderer.walkInfo?.() ?? null, rural: () => rural.getViewContext(), screenForRural: s => rural.screenForEntity(s) }), writable: false });
+Object.defineProperty(window, '__AGER__', { value: Object.freeze({ open: name => openPanel(name), audio: () => ({ enabled: sound.enabled, state: sound.ctx?.state || 'idle', track: sound.score?.key, status: sound.score?.status, cues: [...sound.lastCue.keys()], weather: sound.weather, raining: !!sound.rain, street: sound.district.map(d => d.clip) }), snapshot: () => JSON.parse(JSON.stringify(world)), hash: () => stateHash(world), screenForTile: id => renderer.screenForTile(id), show: w => renderer.setWorld(w), focus: (x, z, span) => renderer.focusPoint?.(x, z, span), orbit: (yaw, pitch) => renderer.orbitTo?.(yaw, pitch), military: () => renderer.military, unitScreens: kind => renderer.unitScreens?.(kind) || [], landmarkExtents: () => renderer.landmarkExtents?.() || [], view: () => viewLevel, countryside:()=>rural.getViewContext(), graphics: () => renderer.diagnostics?.(), screenForPlace: id => atlas.screenForPlace(id), regional: () => atlas.getViewContext(), walk: pose => pose ? renderer.walkPose?.(pose) ?? null : renderer.walkInfo?.() ?? null, interior: () => { const i = indoors(); return i ? { tile: i.tile, type: i.type, room: i.room, x: i.x, z: i.z, title: housePlan?.title ?? '', facts: housePlan?.facts ?? [], voice: housePlan?.voice ?? null, props: i.plan.props.length, rooms: i.plan.rooms.map(r => r.id) } : null; }, enterDoor: tile => { toggleIndoors(tile); return !!indoors(); }, interiorOf: id => { const p = interiorPlan(world, BUILDINGS, id); return p ? { type: p.type, title: p.title, facts: p.facts, voice: p.voice, rooms: p.rooms.length, props: p.props.length } : null; }, rural: () => rural.getViewContext(), screenForRural: s => rural.screenForEntity(s) }), writable: false });
 updateHUD();
 syncLenses();
 // Everything behind the title card is drawn: let it go.

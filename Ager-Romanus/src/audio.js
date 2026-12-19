@@ -200,6 +200,21 @@ export class Soundscape {
   }
   this.sample(key,{level:cue[1]*(tactile?.46:name==='alarm'?.9:.58),tactile});return true;
  }
+ /**
+  * One footfall of the player on foot: a short soft thud shaped for the ground under it (earth, stone, boards).
+  * Made, not recorded: a burst of filtered noise is all a step in soft shoes is, and it is kept under the ambience.
+  */
+ footfall(surface='earth',level=1){
+  if(!this.ready()||this.mix.ambience<=0||this.view==='title')return false;
+  const c=this.ctx,now=c.currentTime;
+  if(!this.stepNoise){const n=Math.floor(c.sampleRate*.2),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);let last=0;for(let i=0;i<n;i++){const white=this.random()*2-1;last=(last+.045*white)/1.045;d[i]=last*9+white*.12;}this.stepNoise=b;}
+  const tone={earth:[360,.9,.05,.11],stone:[1150,1.6,.036,.07],boards:[620,3.2,.05,.13],grass:[520,.7,.04,.1]}[surface]??[360,.9,.05,.11];
+  const src=c.createBufferSource(),filter=c.createBiquadFilter(),gain=c.createGain();
+  src.buffer=this.stepNoise;src.playbackRate.value=.85+this.random()*.3;filter.type='lowpass';filter.frequency.value=tone[0]*(.9+this.random()*.2);filter.Q.value=tone[1];
+  gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(tone[2]*level*(.8+this.random()*.4),now+.008);gain.gain.exponentialRampToValueAtTime(.0004,now+tone[3]);
+  src.connect(filter);filter.connect(gain);gain.connect(this.ambience);src.start(now,this.random()*.05,tone[3]+.03);src.onended=()=>{try{gain.disconnect();}catch{}};
+  return true;
+ }
  /** The town as it is heard: whether time runs, the weather, and the buildings near the camera as [{clip,pan,near}] (near 0..1). */
  setAmbience({paused=this.paused,weather=this.weather,district=this.district,hour=this.hour}={}){
   if(paused&&!this.paused)this.stopAmbience();
