@@ -3,7 +3,7 @@
 import { ATLAS_CREDITS } from './atlas-data.js';
 import { escapeHTML as e } from './view.js';
 
-export const RELEASE = '1.73.0';
+export const RELEASE = '1.74.0';
 const CC_ZERO = ['CC0', 'https://creativecommons.org/publicdomain/zero/1.0/'];
 const MIT = ['MIT', 'https://opensource.org/license/mit'], BY_SA = ['CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/'],
   PUBLIC = ['Public domain', ''], WILDFIRE = 'https://www.wildfiregames.com/', OWN = 'Ager Romanus contributors';
@@ -16,7 +16,7 @@ export const CREDITS = Object.freeze([
     item('Design, rules, program and text; interface icons, 3D models and drawn landscapes', OWN, MIT, '© 2026. Written with AI assistance.'),
   ]],
   ['Illustrations', [
-    item('Painted towns, market day, night watch, harvest scene for the field survey, grain itinerary and map travellers, granary casebook, facial and material textures, painted shields, campaign openings, lessons, works, occasions, Compendium scenes and portraits; family seals; trees and meadow', OWN, MIT, 'AI generated for this game, then cut, scaled and encoded for it.'),
+    item('Painted towns, water carriers, market day, night watch, harvest scene for the field survey, grain itinerary and map travellers, granary casebook, facial and material textures, painted shields, campaign openings, lessons, works, occasions, Compendium scenes and portraits; family seals; trees and meadow', OWN, MIT, 'AI generated for this game, then cut, scaled and encoded for it.'),
     item('Roman, Greek, Punic, Gallic and Iberian civilian buildings and regional ground textures', 'Wildfire Games and contributors, from 0 A.D.', BY_SA, 'Adapted: models converted and fitted to the game’s parcels, textures recompressed, previews rendered from them. The adapted art stays under CC BY-SA 3.0.', WILDFIRE),
   ]],
   ['Music and sound', [

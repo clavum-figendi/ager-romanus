@@ -5003,6 +5003,131 @@ function validateContractRevision(options) {
   if (Object.hasOwn(options, "contractRevision") && options.contractRevision !== CONTRACT_REVISION) throw new Error("Unknown contract revision");
 }
 
+// src/quarter.js
+var duties = Object.freeze({
+  fire: { name: "Lamp patrol", fee: 48, ink: "#ff9b50" },
+  flood: { name: "Bank repair", fee: 60, ink: "#57d5f8" },
+  fever: { name: "Household care", fee: 42, ink: "#eadc72" }
+});
+var watchDays = 60;
+var crews = (w) => (w.queue ?? []).filter((e) => e.type === "quarter" && e.day > w.day);
+var canPost = (w, duty) => newContracts(w) && Object.hasOwn(duties, duty) && (duty === "fire" ? Array.isArray(w.fires) : !!w.settlement && w.map.tiles[0].elevation !== void 0);
+function neighbours(map, t) {
+  const out = [];
+  for (const d of [-map.width, 1, map.width, -1]) {
+    const n = map.tiles[t.id + d];
+    if (n && Math.abs(t.x - n.x) + Math.abs(t.y - n.y) === 1) out.push(n);
+  }
+  return out;
+}
+function beat(map, id2) {
+  const cost = /* @__PURE__ */ new Map([[id2, 0]]), buckets = Array.from({ length: 9 }, () => []);
+  buckets[0].push(id2);
+  for (let d = 0; d < buckets.length; d++) for (const here of buckets[d]) {
+    if (cost.get(here) !== d) continue;
+    const t = map.tiles[here];
+    for (const n of neighbours(map, t)) {
+      if (!n.road && (n.terrain === "water" || n.ground === "marsh")) continue;
+      const step2 = d + (n.road ? 1 : 2) + (n.elevation > t.elevation ? 1 : 0);
+      if (step2 > 8 || step2 >= (cost.get(n.id) ?? Infinity)) continue;
+      cost.set(n.id, step2);
+      buckets[step2].push(n.id);
+    }
+  }
+  return cost;
+}
+function protectedSites(w, duty) {
+  const sites = /* @__PURE__ */ new Set();
+  for (const e of crews(w)) if (e.data.duty === duty)
+    for (const id2 of beat(w.map, e.data.tile).keys()) sites.add(id2);
+  return sites;
+}
+function postIssue(w, tile, duty) {
+  if (!canPost(w, duty)) return "This campaign does not use this hazard.";
+  if (!w.authority.spend) return "Only the magistrate can hire crews.";
+  if (w.treasury < duties[duty].fee) return "Insufficient public coin.";
+  const t = w.map.tiles[tile];
+  if (!t || t.terrain === "water" || t.ground === "marsh" || !t.road && !t.building) return "Choose a building or a dry street.";
+  if (crews(w).length >= 2) return "Both crews are on duty.";
+  if (crews(w).some((e) => e.data.tile === tile && e.data.duty === duty)) return "Already stationed here.";
+  return "";
+}
+function postCrew(w, { tile, duty }, schedule2, report3) {
+  const { name, fee } = duties[duty];
+  w.treasury -= fee;
+  schedule2(w, w.day + watchDays + 1, 0, "quarter", { tile, duty });
+  report3(w, "environment", name + " begins", fee + " coins for the next " + watchDays + " days around parcel " + (tile + 1) + ".");
+}
+
+// src/water-service.js
+var waterAvailable = (w) => !!w?.settlement && newContracts(w) && w.options.settlementRevision === "settlement-v6";
+var rounds = (w) => (w.queue ?? []).filter((e) => e.type === "water" && e.day >= w.day).sort((a, b) => a.seq - b.seq);
+var waterTerm = 90;
+var nearWater = (t, sources2, defs) => sources2.some((o) => Math.max(Math.abs(o.x - t.x), Math.abs(o.y - t.y)) <= (defs[o.building.type].reach ?? RADIUS.water));
+function paths(map, sources2, budget) {
+  const buckets = Array.from({ length: budget + 1 }, () => []), cost = /* @__PURE__ */ new Map(), prev = /* @__PURE__ */ new Map();
+  for (const t of sources2) {
+    cost.set(t.id, 0);
+    buckets[0].push(t);
+  }
+  for (let i = 0; i <= budget; i++) for (const t of buckets[i]) {
+    if (cost.get(t.id) !== i) continue;
+    for (const n of neighbours(map, t)) {
+      if (!n.road && (n.terrain === "water" || n.ground === "marsh" || n.building && n.building.type !== "housing")) continue;
+      if (n.building?.type === "wall") continue;
+      const d = i + (n.road ? 1 : 3) + 2 * Math.max(0, n.elevation - t.elevation);
+      if (d > budget || d >= (cost.get(n.id) ?? Infinity)) continue;
+      cost.set(n.id, d);
+      prev.set(n.id, t);
+      buckets[d].push(n);
+    }
+  }
+  return { cost, prev };
+}
+function doorstep(w, plan, t) {
+  const path = [];
+  for (let p = t; p; p = plan.prev.get(p.id)) path.push(p);
+  path.reverse();
+  const source = path[0], distance = plan.cost.get(t.id);
+  const limit = w.weather === "dry" && source.building?.type === "cistern" ? 6 : 12;
+  const lane = paths(w.map, [t], 5).cost, addresses = [];
+  for (const h of plan.sites.houses) {
+    if (plan.served.has(h.id)) continue;
+    const steps = Math.min(...neighbours(w.map, h).map((n) => lane.get(n.id) ?? Infinity));
+    if (steps <= 5) addresses.push({ id: h.id, steps });
+  }
+  addresses.sort((a, b) => a.steps - b.steps || a.id - b.id);
+  const homes = addresses.slice(0, limit).map((a) => a.id);
+  return { tile: t.id, path, homes, limit, distance, fee: 36 + 2 * distance };
+}
+function supplyPlan(w, sites) {
+  const { cost, prev } = paths(w.map, sites.water, 24), defs = getBuildings(w);
+  const served = new Set(sites.houses.filter((h) => nearWater(h, sites.water, defs)).map((t) => t.id));
+  const plan = { sites, served, cost, prev, active: [], carried: /* @__PURE__ */ new Set() };
+  for (const e of rounds(w)) {
+    const t = w.map.tiles[e.data.tile];
+    const run = cost.has(t.id) && t.road ? doorstep(w, plan, t) : { tile: t.id, homes: [], path: [] };
+    for (const id2 of run.homes) {
+      served.add(id2);
+      plan.carried.add(id2);
+    }
+    plan.active.push({ ...run, day: e.day });
+  }
+  return plan;
+}
+function delivery(w, plan, t) {
+  if (!t?.road || t.terrain === "water" || t.ground === "marsh" || !plan.cost.has(t.id) || plan.active.some((a) => a.tile === t.id)) return null;
+  return doorstep(w, plan, t);
+}
+function waterIssue(w, plan, q) {
+  if (!w.authority.spend) return "Only a magistrate can hire carriers.";
+  if (plan.active.length >= 2) return "Both teams are working.";
+  if (!q) return "Select a dry street within 24 effort of a working source.";
+  if (!q.homes.length) return "No additional homes within reach.";
+  if (w.treasury < q.fee) return "Insufficient public coin.";
+  return "";
+}
+
 // src/fasti.js
 var PRAENOMINA = { A: "Aulus", Ap: "Appius", C: "Gaius", Cn: "Gnaeus", D: "Decimus", L: "Lucius", M: "Marcus", "M'": "Manius", Mam: "Mamercus", N: "Numerius", P: "Publius", Q: "Quintus", Ser: "Servius", Sex: "Sextus", Sp: "Spurius", T: "Titus", Ti: "Tiberius", Imp: "Imperator" };
 var RAW = `303 Ser. Cornelius Lentulus|L. Genucius Aventinensis
@@ -7791,62 +7916,6 @@ function validateSociety(w) {
   return validateSocietyState(w, officesFor(w));
 }
 
-// src/quarter.js
-var duties = Object.freeze({
-  fire: { name: "Lamp patrol", fee: 48, ink: "#ff9b50" },
-  flood: { name: "Bank repair", fee: 60, ink: "#57d5f8" },
-  fever: { name: "Household care", fee: 42, ink: "#eadc72" }
-});
-var watchDays = 60;
-var crews = (w) => (w.queue ?? []).filter((e) => e.type === "quarter" && e.day > w.day);
-var canPost = (w, duty) => newContracts(w) && Object.hasOwn(duties, duty) && (duty === "fire" ? Array.isArray(w.fires) : !!w.settlement && w.map.tiles[0].elevation !== void 0);
-function neighbours(map, t) {
-  const out = [];
-  for (const d of [-map.width, 1, map.width, -1]) {
-    const n = map.tiles[t.id + d];
-    if (n && Math.abs(t.x - n.x) + Math.abs(t.y - n.y) === 1) out.push(n);
-  }
-  return out;
-}
-function beat(map, id2) {
-  const cost = /* @__PURE__ */ new Map([[id2, 0]]), buckets = Array.from({ length: 9 }, () => []);
-  buckets[0].push(id2);
-  for (let d = 0; d < buckets.length; d++) for (const here of buckets[d]) {
-    if (cost.get(here) !== d) continue;
-    const t = map.tiles[here];
-    for (const n of neighbours(map, t)) {
-      if (!n.road && (n.terrain === "water" || n.ground === "marsh")) continue;
-      const step2 = d + (n.road ? 1 : 2) + (n.elevation > t.elevation ? 1 : 0);
-      if (step2 > 8 || step2 >= (cost.get(n.id) ?? Infinity)) continue;
-      cost.set(n.id, step2);
-      buckets[step2].push(n.id);
-    }
-  }
-  return cost;
-}
-function protectedSites(w, duty) {
-  const sites = /* @__PURE__ */ new Set();
-  for (const e of crews(w)) if (e.data.duty === duty)
-    for (const id2 of beat(w.map, e.data.tile).keys()) sites.add(id2);
-  return sites;
-}
-function postIssue(w, tile, duty) {
-  if (!canPost(w, duty)) return "This campaign does not use this hazard.";
-  if (!w.authority.spend) return "Only the magistrate can hire crews.";
-  if (w.treasury < duties[duty].fee) return "Insufficient public coin.";
-  const t = w.map.tiles[tile];
-  if (!t || t.terrain === "water" || t.ground === "marsh" || !t.road && !t.building) return "Choose a building or a dry street.";
-  if (crews(w).length >= 2) return "Both crews are on duty.";
-  if (crews(w).some((e) => e.data.tile === tile && e.data.duty === duty)) return "Already stationed here.";
-  return "";
-}
-function postCrew(w, { tile, duty }, schedule2, report3) {
-  const { name, fee } = duties[duty];
-  w.treasury -= fee;
-  schedule2(w, w.day + watchDays + 1, 0, "quarter", { tile, duty });
-  report3(w, "environment", name + " begins", fee + " coins for the next " + watchDays + " days around parcel " + (tile + 1) + ".");
-}
-
 // src/town-circuit.js
 var CORE = /* @__PURE__ */ new Set(["housing", "forum", "temple", "market", "well", "granary", "smithy"]);
 var DOCKS = /* @__PURE__ */ new Set(["landing", "harbor", "shipyard"]);
@@ -8738,12 +8807,13 @@ function serviceSites(w) {
     else if (r === "producer") s.producers[t.building.type] = (s.producers[t.building.type] ?? 0) + 1;
     else if (Object.hasOwn(s, r) && Array.isArray(s[r])) s[r].push(t);
   }
+  if (w.queue?.some((e) => e.type === "water")) s.carried = supplyPlan(w, s).carried;
   return s;
 }
 function houseOutlook(w, t, s = serviceSites(w)) {
   const defs = getBuildings(w), supply = w.settlement.supply, bakeries = yearBCE(w) <= defs.bakery.fromYearBCE;
   const steps = [
-    [near(t, s.water, RADIUS.water, defs), "water within 4 parcels (well or cistern) or an aqueduct within 12"],
+    [s.carried?.has(t.id) || nearWater(t, s.water, defs), "water within 4 parcels (well or cistern), an aqueduct within 12 or a carrier"],
     [near(t, s.market, RADIUS.market, defs) || near(t, s.macellum, RADIUS.macellum, defs), "a market within 6"],
     [near(t, s.temple, RADIUS.temple, defs) || near(t, s.shrine, RADIUS.shrine, defs), "a sanctuary within 8"],
     [supply.salt >= 50, "salt on sale"],
@@ -11724,7 +11794,7 @@ function quote(w, slot, supply) {
   const base2 = Math.ceil(qty * prices[good] * (route2.local ? 0.85 : 1.1));
   const credit = Math.min(Math.floor(base2 / 2), units * prices[input]);
   const fee = base2 + freight - (supply ? credit : 0);
-  const issue = commission(w) ? "An order is already sealed." : !route2.to ? "Open a market first." : supply && publicStock(w, input) < units ? "Insufficient " + input + " in public stores." : w.treasury < fee ? "Insufficient treasury funds." : null;
+  const issue = !w.authority.spend ? "Only a magistrate can commission a lot." : commission(w) ? "An order is already sealed." : !route2.to ? "Open a market first." : supply && publicStock(w, input) < units ? "Insufficient " + input + " in public stores." : w.treasury < fee ? "Insufficient treasury funds." : null;
   return { good, qty, input, units, name, route: route2, fee, freight, credit, issue };
 }
 function seal(w, c3, schedule2, report3) {
@@ -12720,6 +12790,7 @@ function safeCommandType(c3) {
 function syntax(c3, w) {
   const type = safeCommandType(c3);
   if (type === null) return false;
+  if (type === "water") return waterAvailable(w) && Object.keys(c3).length === 2 && Object.hasOwn(c3, "tile") && int5(c3.tile, 0, w.map.tiles.length - 1);
   if (type === "fair") return canFair(w) && Object.keys(c3).length === 3 && Object.hasOwn(c3, "slot") && Object.hasOwn(c3, "supply") && int5(c3.slot, 0, 3) && typeof c3.supply === "boolean";
   if (type === "quarter") return Object.keys(c3).length === 3 && Object.hasOwn(c3, "tile") && Object.hasOwn(c3, "duty") && typeof c3.duty === "string" && int5(c3.tile, 0, w.map.tiles.length - 1) && canPost(w, c3.duty);
   if (type === "retainer") return newContracts(w) && Object.keys(c3).length === 2 && Object.hasOwn(c3, "route") && int5(c3.route, 0, w.routes.length - 1);
@@ -12842,6 +12913,10 @@ function validate(w, c3) {
     return validate(w, c3.command);
   }
   if (!syntax(c3, w)) return fail9("MALFORMED", "The command contains an invalid value, is incomplete, or has unexpected fields.");
+  if (type === "water") {
+    const plan = supplyPlan(w, serviceSites(w)), reason = waterIssue(w, plan, delivery(w, plan, w.map.tiles[c3.tile]));
+    return reason ? fail9("WATER", reason) : null;
+  }
   if (type === "fair") {
     const reason = quote(w, c3.slot, c3.supply).issue;
     return reason ? fail9("FAIR", reason) : null;
@@ -12946,6 +13021,15 @@ function command(w, c3) {
   return r;
 }
 function apply2(w, c3) {
+  if (c3.type === "water") {
+    const q = delivery(w, supplyPlan(w, serviceSites(w)), w.map.tiles[c3.tile]);
+    const g = w.society.groups.find((g2) => g2.cohort === 0);
+    changeGroupWealth(w, g.id, q.fee);
+    w.treasury -= q.fee;
+    schedule(w, w.day + waterTerm, 7, "water", { tile: c3.tile });
+    report2(w, "population", "Water carriers hired", q.fee + " coin for 90 days. The first round reaches " + q.homes.length + " homes.");
+    return { ok: true };
+  }
   if (c3.type === "fair") {
     seal(w, c3, schedule, report2);
     return { ok: true };
@@ -13636,6 +13720,7 @@ function inspectionPending(w) {
 }
 function dispatchEvent(w, e, allocation, options) {
   if (e.type === "construction") construction(w, e, allocation);
+  else if (e.type === "water") report2(w, "population", "Water round ends", "Carriers at parcel " + (e.data.tile + 1) + " are free for hire again.");
   else if (e.type === "fair") deliver(w, e, report2);
   else if (e.type === "quarter") report2(w, "environment", duties[e.data.duty].name + " ends", "The crew at parcel " + (e.data.tile + 1) + " is free for another assignment.");
   else if (e.type === "retainer") report2(w, "region", "Carrier released", w.neighbors[w.routes[e.data.route].from].name + " \xB7 standard freight rates resume.");
@@ -13892,11 +13977,13 @@ function validateSchema(w) {
   }
   for (const e of w.queue) {
     record4(e, "day phase priority seq type data");
-    record4(e.data, e.type === "fair" ? "slot" : e.type === "quarter" ? "tile duty" : e.type === "retainer" ? "route" : e.type === "field" ? "estate task" : ["construction"].includes(e.type) ? "tile" : ["arrival", "decisionExpire"].includes(e.type) ? "id" : e.type === "errand" ? "command sent" : "");
+    record4(e.data, e.type === "water" ? "tile" : e.type === "fair" ? "slot" : e.type === "quarter" ? "tile duty" : e.type === "retainer" ? "route" : e.type === "field" ? "estate task" : ["construction"].includes(e.type) ? "tile" : ["arrival", "decisionExpire"].includes(e.type) ? "id" : e.type === "errand" ? "command sent" : "");
     if (e.type === "errand") requireState2(syntax({ type: "errand", command: e.data.command }, w) && int5(e.data.sent, 0, w.day) && e.day > w.day && e.day === e.data.sent + errandDays(w, e.data.command), "errand on the road");
     if (e.type === "construction") requireState2(e.day === w.day + 1, "construction schedule");
     if (e.type === "decisionExpire") requireState2(typeof e.data.id === "string" && /^petition-\d+$/.test(e.data.id) && int5(Number(e.data.id.slice(9)), 0, w.nextDecision - 1) && e.day <= w.day + 90, "expiration identity");
   }
+  const water = w.queue.filter((e) => e.type === "water");
+  requireState2(water.length <= 2 && new Set(water.map((e) => e.data.tile)).size === water.length && water.every((e) => waterAvailable(w) && int5(e.data.tile, 0, w.map.tiles.length - 1) && e.day <= w.day + waterTerm), "water carriers");
   const orders = w.queue.filter((e) => e.type === "fair");
   requireState2(orders.length <= 1 && orders.every((e) => canFair(w) && int5(e.data.slot, 0, 3) && e.day === nextFair(w)), "market order");
   const posts = w.queue.filter((e) => e.type === "quarter");
@@ -13915,7 +14002,7 @@ function validateSchema(w) {
   requireState2(w.queue.filter((e) => e.type === "festivalEnd").length === (w.festivalUntil > w.day ? 1 : 0) && w.queue.every((e) => e.type !== "festivalEnd" || e.day === w.festivalUntil), "festival end");
   for (const s of w.shipments) requireState2(w.queue.filter((e) => e.type === "arrival" && e.data.id === s.id).length === (s.status === "transit" ? 1 : 0), "shipment event cardinality");
 }
-var EVENT_PHASES = { fair: 2, quarter: 0, retainer: 1, field: 1, weather: 1, month: 4, harvest: 2, boundary: 0, hazard: 5, construction: 2, arrival: 3, festivalEnd: 7, returnLevy: 0, decisionExpire: 6, errand: 2 };
+var EVENT_PHASES = { water: 7, fair: 2, quarter: 0, retainer: 1, field: 1, weather: 1, month: 4, harvest: 2, boundary: 0, hazard: 5, construction: 2, arrival: 3, festivalEnd: 7, returnLevy: 0, decisionExpire: 6, errand: 2 };
 function validateWorld(w) {
   return validateSnapshot(w, false);
 }

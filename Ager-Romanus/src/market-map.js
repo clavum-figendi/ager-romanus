@@ -6,9 +6,9 @@ import {agePaper,compassRose} from './cartography.js';
 import {noise} from './scene-model.js';
 import {neighbours} from './quarter.js';
 
-export function marketMap(canvas,w,{from,to,path},wide){
+export function townSheet(canvas,w,points,wide,from,to){
  const c=canvas.getContext('2d'),{width:W,height:H}=canvas,m=w.map;
- const points=wide||(!from&&!to)?[m.tiles[0],m.tiles.at(-1)]:path.length?path:[from,to].filter(Boolean);
+ if(wide||!points.length)points=[m.tiles[0],m.tiles.at(-1)];
  const bounds=k=>[Math.min(...points.map(t=>t[k])),Math.max(...points.map(t=>t[k]))];
  const [l,r]=bounds('x'),[u,d]=bounds('y');
  const s=Math.min(67,W/(r-l+7),H/(d-u+6)),half=s/2;
@@ -79,6 +79,15 @@ export function marketMap(canvas,w,{from,to,path},wide){
   c.restore();
  }
  agePaper(c,W,H);
+ const at=(x,y)=>{
+  const col=Math.round((x-W/2)/s+(l+r)/2),row=Math.round((y-H/2)/s+(u+d)/2);
+  if(col>=0&&col<m.width&&row>=0&&row<m.height)return m.tiles[row*m.width+col];
+ };
+ return {c,tiles,xy,s,at,line};
+}
+
+export function marketMap(canvas,w,{from,to,path},wide){
+ const {c,xy,line}=townSheet(canvas,w,path.length?path:[from,to].filter(Boolean),wide,from,to);
  for(const [color,width] of [['#582816',13],['#fff2ad',8],['#ad3217',4]]){
   c.beginPath();c.lineJoin='round';
   for(const t of path)c.lineTo(...xy(t));

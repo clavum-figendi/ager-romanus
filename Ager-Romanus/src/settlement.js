@@ -1,3 +1,4 @@
+import {supplyPlan,nearWater} from './water-service.js';
 // Towns & trades (opt-in settlementRevision 'settlement-v1'; new Living + Contracts v1 campaigns).
 // Estates grow vines and olives; the town buys the harvest, which travels by road like any cargo;
 // kilns, presses and weavers turn it into amphorae, wine, oil and cloth; households buy those goods
@@ -182,6 +183,7 @@ export function serviceSites(w) {
     else if (r === 'producer') s.producers[t.building.type] = (s.producers[t.building.type] ?? 0) + 1;
     else if (Object.hasOwn(s, r) && Array.isArray(s[r])) s[r].push(t);
   }
+  if(w.queue?.some(e=>e.type==='water'))s.carried=supplyPlan(w,s).carried;
   return s;
 }
 
@@ -189,7 +191,7 @@ export function serviceSites(w) {
 export function houseOutlook(w, t, s = serviceSites(w)) {
   const defs = getBuildings(w), supply = w.settlement.supply, bakeries = yearBCE(w) <= defs.bakery.fromYearBCE;
   const steps = [
-    [near(t, s.water, RADIUS.water, defs), 'water within 4 parcels (well or cistern) or an aqueduct within 12'], [near(t, s.market, RADIUS.market, defs) || near(t, s.macellum, RADIUS.macellum, defs), 'a market within 6'],
+    [s.carried?.has(t.id) || nearWater(t, s.water, defs), 'water within 4 parcels (well or cistern), an aqueduct within 12 or a carrier'], [near(t, s.market, RADIUS.market, defs) || near(t, s.macellum, RADIUS.macellum, defs), 'a market within 6'],
     [near(t, s.temple, RADIUS.temple, defs) || near(t, s.shrine, RADIUS.shrine, defs), 'a sanctuary within 8'], [supply.salt >= 50, 'salt on sale'], [near(t, s.bakery, RADIUS.bakery, defs) || near(t, s.granary, RADIUS.granary, defs), 'bread: a granary within 8 or a mill-bakery within 6'],
     [near(t, s.baths, RADIUS.baths, defs) || near(t, s.tavern, RADIUS.tavern, defs), 'baths or a stocked tavern within 6'], [supply.oil >= 50, 'olive oil on sale'],
     [near(t, s.theatre, RADIUS.theatre, defs) || near(t, s.monument, RADIUS.monument, defs), 'a theatre within 10 or a statue, arch, porticus or schoolroom within 8'], [!bakeries || near(t, s.bakery, RADIUS.bakery, defs), 'a mill-bakery within 6'],

@@ -1,5 +1,14 @@
 # Ager Romanus · Changelog
 
+## 1.74.0 · The water carriers
+
+Open **Town → Water supply** in a current Towns & trades campaign, or select a house or water source. Compare carrier stops, wells and cisterns. Gold crosses mark the homes your proposal would bring into reach. Cycle through sites, select a parcel on the plan or visit it in town.
+
+* Hire up to two teams for 90 days. Each payment goes to local workers. On every review the teams seek the easiest working source and serve different homes. An older contract has priority. Losing a source can interrupt deliveries.
+* A carrier can spend 24 effort getting to the stop. Roads cost one per parcel, residential lanes and open land three. Each uphill band costs two more. Up to twelve homes within five additional effort of the stop get water, or six from a cistern in a dry season. A home needs other services too before it can grow.
+* Compare the climb with a permanent building project. Site rankings count additional homes today. They exclude the benefits of unfinished works until construction ends. A new well also helps protect nearby buildings from fire.
+* Local notes cover the 18 named settlements. Vitruvius, *On Architecture* 8.6, describes wells and rainwater cisterns. Pausanias, *Description of Greece* 2.3, describes Peirene at Corinth. These accounts postdate many campaigns. The carrier contracts, service areas and costs are game models. Terrain bands express relative height. The game does not reconstruct groundwater depth or salinity.
+
 ## 1.73.0 · Market day
 
 Open **Trade & neighbours → Market day** in a current Towns & trades campaign. Commission one lot for the next market. A regional speciality stays on offer while three visiting stalls rotate. Pay the artisans in full or contribute materials from public stores for a discount.

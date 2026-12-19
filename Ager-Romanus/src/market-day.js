@@ -73,7 +73,7 @@ export function quote(w,slot,supply){
  const base=Math.ceil(qty*prices[good]*(route.local?0.85:1.1));
  const credit=Math.min(Math.floor(base/2),units*prices[input]);
  const fee=base+freight-(supply?credit:0);
- const issue=commission(w)?'An order is already sealed.':!route.to?'Open a market first.':
+ const issue=!w.authority.spend?'Only a magistrate can commission a lot.':commission(w)?'An order is already sealed.':!route.to?'Open a market first.':
   supply&&publicStock(w,input)<units?'Insufficient '+input+' in public stores.':
   w.treasury<fee?'Insufficient treasury funds.':null;
  return {good,qty,input,units,name,route,fee,freight,credit,issue};

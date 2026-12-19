@@ -1,8 +1,19 @@
-# Ager Romanus · 1.73.0
+# Ager Romanus · 1.74.0
 
 **Govern a town of the Roman Republic. Feed it, build it, keep your office.**
 
 Ager Romanus is a historical city-builder that runs in a browser. In most campaigns you are one of a town's two elected magistrates. With The civic year enabled, you serve by appointment at Tarraco instead. You commission the public works (streets, wells, granaries, temples, walls) and the households decide the rest for themselves: where to build, what to sow, whom to vote for. Harvests fail, Rome calls for soldiers and grain, rivals court the voters, and your term comes up for review.
+
+### New in 1.74 · The water carriers
+
+Open **Town → Water supply** in a current Towns & trades campaign, or select a house or water source. Compare carrier stops, wells and cisterns. Gold crosses mark the homes your proposal would bring into reach. Cycle through sites, select a parcel on the plan or visit it in town.
+
+* Hire up to two teams for 90 days. Each payment goes to local workers. On every review the teams seek the easiest working source and serve different homes. An older contract has priority. Losing a source can interrupt deliveries.
+* A carrier can spend 24 effort getting to the stop. Roads cost one per parcel, residential lanes and open land three. Each uphill band costs two more. Up to twelve homes within five additional effort of the stop get water, or six from a cistern in a dry season. A home needs other services too before it can grow.
+* Compare the climb with a permanent building project. Site rankings count additional homes today. They exclude the benefits of unfinished works until construction ends. A new well also helps protect nearby buildings from fire.
+* Local notes cover the 18 named settlements. Vitruvius, *On Architecture* 8.6, describes wells and rainwater cisterns. Pausanias, *Description of Greece* 2.3, describes Peirene at Corinth. These accounts postdate many campaigns. The carrier contracts, service areas and costs are game models. Terrain bands express relative height. The game does not reconstruct groundwater depth or salinity.
+
+![Planning a water round in Ostia](previews/water-supply.jpg)
 
 ### New in 1.73 · Market day
 
