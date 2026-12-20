@@ -42,6 +42,7 @@ import {economyPanel,bindEconomyForms} from './frontier-economy-ui.js';
 import {GOVERNANCE_REVISION, institutionalProfile} from './republican-governance.js';
 import {POPULATION_REVISION} from './legal-population.js';
 import {provincialBriefing} from './provincial-ui.js';
+import {FISCAL_REVISION,budgetLine,fiscalOutlook,deadlineCost} from './civic-costs.js';
 import {newCampaignRuleOptions,newContracts} from './contracts.js';
 import { createWorld, inspectQueue, inspectionPending, validateCommand, stateHash, saveWorld, loadWorld, exportReplay, playReplay, getBuildings, getContent, NUNDINAE, ERRANDS, benefaction, benefactionCost } from './sim.js';
 import { LocalRecovery, useRustCore, nativeClock } from './local-recovery.js';
@@ -1010,12 +1011,22 @@ function updateGuide() {
 function advice(live = officeAdvice(world)) {
   const tips = [], food = foodSummary(world), L = world.living, m = Math.floor((world.day % 360) / 30);
   const wells = world.map.tiles.filter(t => (BUILDINGS[t.building?.type]?.role || t.building?.type) === 'well' && t.building.progress === 100).length;
-  if (world.decisions.length) tips.push({ key: 'petitions', icon: 'petition', title: `${world.decisions.length} petition${world.decisions.length > 1 ? 's' : ''} at the council`, text: 'Petitioners wait for your answer; silence costs support.', panel: 'council' });
+  const overdueCost = world.decisions.reduce((sum,d)=>sum+deadlineCost(world,d),0);
+  if (world.decisions.length) tips.push({ key: 'petitions', icon: 'petition', title: `${world.decisions.length} petition${world.decisions.length > 1 ? 's' : ''} at the council`, text: overdueCost ? `Miss these deadlines and the treasury could pay up to ${overdueCost} coins. Answer before the dates shown.` : 'Silence costs support. Hear the petitioners before the deadlines.', panel: 'council' });
   if (food < 80) tips.push({ key: 'hunger', icon: 'bread', title: 'Households go hungry', text: 'Distribute reserve grain, open a ration, or buy from neighbours.', panel: 'economy' });
   if (world.grain < world.population * 6) tips.push({ key: 'reserve', icon: 'grain', title: 'The public reserve runs low', text: 'Arrange an import before the lean months of late winter.', panel: 'region' });
   if (world.population > world.housing * 0.95) tips.push({ key: 'crowded', icon: 'road', title: 'The town is crowded', text: 'Lay streets beside private land; owners build where streets reach.', tool: 'road' });
   if (!wells) tips.push({ key: 'well', icon: 'well', title: 'No public well', text: 'Fire and fever spread where water is far.', tool: 'well' });
-  if (world.treasury < 300) tips.push({ key: 'coin', icon: 'coin', title: 'The chest is nearly empty', text: 'Raise the assessment a little or pause new works.', panel: 'economy' });
+  if (world.treasury < 300) {
+    const bill = world.options.fiscalRevision ? fiscalOutlook(world).upkeep : 0;
+    const warning = bill ? `Monthly upkeep costs ${bill} coins. ` : '';
+    const remedy = world.authority.tax ? 'Check taxes and food access before starting new works.' : 'Only the sitting magistrate can adjust taxes.';
+    tips.push({key:'coin',icon:'coin',title:'The chest is nearly empty',text:warning+remedy,panel:'economy'});
+  } else if (world.options.fiscalRevision) {
+    const {upkeep,assessed} = fiscalOutlook(world);
+    if (upkeep > assessed) tips.push({key:'budget',icon:'coin',title:'Taxes fall short of upkeep',
+      text:`Allow at least ${upkeep-assessed} coins a month from trade or reserves to keep public works in repair.`,panel:'economy'});
+  }
   if (L?.war) tips.push({ key: 'war', icon: 'military', title: L.war, text: 'Expect requisitions, the tributum and levies. Keep grain in hand.', panel: 'chronicle' });
   tips.push(...live);
   const seasonal = almanacForWorld(world);
@@ -2285,6 +2296,7 @@ async function action(name, el = null) {
       if ($('#spatial-fire')?.checked) rules.hazardRevision = HAZARD_REVISION;
       if (rules.contractRevision === 'contracts-v1' && rules.rules === 'living' && $('#towns-trades')?.checked) {
         rules.settlementRevision = SETTLEMENT_REVISION;
+        rules.fiscalRevision = FISCAL_REVISION;
         if ($('#difficulty').value !== 'normal') rules.difficulty = $('#difficulty').value;
         if ($('#information').value !== 'full') rules.information = $('#information').value;
       }
@@ -2392,7 +2404,7 @@ async function action(name, el = null) {
       issue({ type: 'release', quantity: Number(input ? input.value : Math.min(200, world.grain)) });
       break;
     }
-    case 'tax': issue({ type: 'tax', rate: Number($('#tax-rate').value) }); break;
+    case 'tax': if ($('#tax-rate').reportValidity()) issue({ type: 'tax', rate: $('#tax-rate').valueAsNumber }); break;
     case 'festival': issue({ type: 'festival' }); break;
     case 'diagnostic-export':
       if(remote.view)throw new Error('Disconnect before local diagnostic export.');
@@ -2614,6 +2626,13 @@ bindEconomyForms(issue, notify);
 bindConstructionForms(issue);
 document.addEventListener('input', ev => {
   const el = ev.target;
+  if (el.id === 'tax-rate' && $('#tax-forecast')) {
+    const rate = el.valueAsNumber;
+    const check = validateCommand(world,{type:'tax',rate});
+    $('#tax-forecast').textContent = check.ok ? budgetLine(world,rate) :
+      el.validity.valid ? check.message : 'Enter a whole number from 0 to 20.';
+    return;
+  }
   if (el.closest?.('#photo-hour')) { renderer.setHour?.(Number(el.value) / 1000); updateHour(true); return; }
   if (el.dataset.audioMix) {
     sound.setMix({ [el.dataset.audioMix]: Number(el.value) }); titleState();

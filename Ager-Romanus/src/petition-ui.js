@@ -1,3 +1,4 @@
+import {expiryTerms} from './civic-costs.js';
 // Run only the immediate answer on a disposable town. No future turns,
 // random events or changes to the player's journal enter this comparison.
 import {command,validateCommand} from './sim.js';
@@ -48,7 +49,14 @@ export function petitionChoices(w,d) {
     const detail = effects.length ? `<small class="answer-effects">${e(effects.join(' · '))}</small>` : '';
     return `<button class="choice" data-decision="${e(d.id)}" data-choice="${e(c.id)}" ${check.ok?'':'disabled'}><strong>${e(c.label)}</strong><small>${e(c.description)}${check.ok?'':` <em class="choice-why">${e(check.message)}</em>`}</small>${detail}</button>`;
   }).join('');
-  const silence = d.kind === 'levy' && w.levyDue > 0 ? 'The town must take the exemption.' :
-    `${w.factions[0].name} lose up to 2 support.${d.kind === 'contingent' ? ' Rome also counts the contingent as deferred.' : ''}`;
+  let silence;
+  if (d.kind === 'levy' && w.levyDue > 0) {
+    silence = 'Exemption costs up to 200 coins, 12 council support and 120 days of restricted road access.';
+  } else {
+    const [index,loss,cost,reason] = w.options.fiscalRevision ? expiryTerms(d.kind) : [0,2,0];
+    silence = w.factions[index].name + ' lose up to ' + loss + ' support.';
+    if (cost) silence += ' Up to ' + cost + ' coins for ' + reason + '.';
+    if (d.kind === 'contingent') silence += ' Rome also counts the contingent as deferred.';
+  }
   return buttons + `<small class="petition-expiry">If unanswered · ${e(silence)}</small>`;
 }

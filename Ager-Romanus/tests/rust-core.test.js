@@ -43,6 +43,10 @@ test('WebAssembly core reports errors without trapping and keeps working',()=>{
 const cli=new URL('../rust/target/release/ager',import.meta.url);
 test('native ager CLI passes every conformance vector',{skip:!existsSync(cli)&&'run npm run build:rust first'},async()=>{
  const dir=mkdtempSync(join(tmpdir(),'ager-conformance-'));await writeConformance(dir);
+ for(const v of VECTORS){
+  const exported=JSON.parse(readFileSync(join(dir,v.id+'.json'),'utf8'));
+  assert.deepEqual(exported.checkpoints,pinned[v.id],v.id+' native checkpoints differ from the pinned JS and WebAssembly run');
+ }
  const out=execFileSync(cli.pathname,['conformance',dir],{encoding:'utf8'});
  assert.equal((out.match(/^✓/gm)||[]).length,VECTORS.length,out);
 });

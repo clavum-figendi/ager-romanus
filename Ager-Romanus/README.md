@@ -263,6 +263,9 @@ npm run build                 # dist/Ager Romanus.html
 npm run stage                 # verify copies for the current version
 node tools/first-year-audit.mjs  # unattended campaigns, JSON lines
 node tools/first-year-audit.mjs --term normal  # five years at Standard
+node tools/first-year-audit.mjs --term normal --answers  # review petitions monthly
+node tools/first-year-audit.mjs --term normal --manage  # also try a 6% tax
+node tools/first-year-audit.mjs --term normal --legacy  # compare the earlier rules
 AGER_PACKAGED_SERVER=1 node tests/multiplayer.browser.mjs  # two players with the staged server
 node tests/previous-save.browser.mjs  # load and resume a 1.76.0 save
 npx playwright install chromium

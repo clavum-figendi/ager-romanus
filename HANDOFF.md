@@ -4,9 +4,39 @@
 
 The game still identifies itself as 1.78.1. The source and playable copies include unreleased UI work. Run `npm run stage` in `Ager-Romanus` to refresh the playable copies. A versioned file in `dist` is suitable for a release upload. Staging does not publish it.
 
+### Public upkeep and unanswered petitions
+
+New Towns & trades campaigns use `fiscalRevision: 'upkeep-v1'`. A missing revision preserves the prior rules, save layout and hash. Monthly upkeep gains one coin per full group of 32 residents on Gentle, 16 on Standard and 12 on Harsh. The existing base bill, roads and completed public structures still count. If the town cannot meet the whole bill, its roads and works deteriorate. The number of residents stands in for wear on public facilities.
+
+The council, adviser and accounts preview deadline costs. [Civic costs](Ager-Romanus/src/civic-costs.js) defines the faction, support loss and maximum emergency expenditure for each special case. Urgent work spends at most the available treasury. Unlisted cases retain the two-point household loss. Roman exemptions retain their existing payment and sanctions. Unanswered contingents still accrue arrears. The tax preview shows the maximum assessment before household cash limits. It excludes trade, fees, special levies and purchases.
+
+The fiscal rules are balance choices. The numeric amounts do not claim historical precision. Both engines use the table exported by `tools/export-rust-data.mjs`. The counters for maintenance and emergency spending are separate. The latter is required only in the new revision. Both enter state hashes. The 36 earlier conformance vectors remain unchanged. Three fiscal vectors exercise 24 months each, including two without orders.
+
+The earlier native exporter enlarged 14 town maps to 96 tiles while the matching JS and WebAssembly tests started at 64 tiles. Both were valid maps and the two sets of hashes differed from day zero. Each larger map now has a separate `-96` vector. The native test checks the exported monthly checkpoints against the same pins as the JS and WebAssembly tests before invoking the Rust CLI. This brings the total to 53 vectors and 1,185 checkpoints.
+
+#### Five-year comparisons
+
+[Full results for 147 runs](Ager-Romanus/docs/fiscal-comparison.csv). Each row here covers 20 historical scenarios plus the generated citizen colony at seed 240. A deficit means the treasury closed below its opening balance. “Empty” means at least one monthly reading of zero.
+
+| Difficulty and policy | Deficit after year 1 | Deficit after year 5 | Empty | Median five-year change | Spending authority at year 5 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Gentle, idle | 7 | 6 | 0 | +1,136 | 1 |
+| Standard, idle | 14 | 10 | 2 | +385 | 1 |
+| Harsh, idle | 14 | 14 | 2 | −504 | 1 |
+| Standard, monthly answers | 7 | 0 | 0 | +2,570 | 11 |
+| Standard, answers and tax attempt | 1 | 0 | 0 | +4,105 | 11 |
+
+Run `node tools/first-year-audit.mjs --term` in the source directory. Use `--term normal --answers` to choose the legal response that leaves most public coin each month. Ties use the first option. Short deadlines can pass between visits. Use `--term normal --manage` to also try a 6% assessment when authorised. All runs validate and round-trip their final save.
+
+In Ostia on Standard, an opening 2,600 became 1,582 when idle, 3,047 with monthly answers and 4,576 with the tax attempt too. Emergency spending accounted for 460 of idle Ostia’s outgoings. Other differences include changes in levies, office, support and event outcomes. Standard idle runs with `--seed=11` and `--seed=731` also lost money in Ostia, with 5 and 6 towns respectively below their opening treasury after five years.
+
+The policy has tradeoffs. The wartime campaign reached zero when left unattended. Choosing answers for cash alone preserved its treasury but monthly food access dipped to 44% under both active policies, versus 97% when idle. Paestum’s idle low stayed at 38%. Agyrium still gained 6,618 coins while unattended. The next balance pass should separate the sources of that income and test policies that prioritise grain. These automated runs do not measure enjoyment.
+
+### Earlier baseline without the fiscal revision
+
 ### Unattended first year
 
-Run `node tools/first-year-audit.mjs` from the source directory. The script starts the 20 scenarios and one generated citizen colony on each difficulty, using seed 240, grounded history, the initial era and no player orders. It checks every 30 days through day 360 and compares each closing state hash with a save and reload. The same seed makes it easy to compare changes to the rules.
+Run `node tools/first-year-audit.mjs --legacy` from the source directory. The script starts the 20 scenarios and one generated citizen colony on each difficulty, using seed 240, grounded history, the initial era and no player orders. It checks every 30 days through day 360 and compares each closing state hash with a save and reload. The same seed makes it easy to compare changes to the rules.
 
 | Difficulty | Runs | Lowest monthly food access | Lowest monthly treasury | Change in coin at year end | End population |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -18,7 +48,7 @@ Every town opened with 480 people. All retained spending authority at the final 
 
 ### Five years without player orders
 
-Run `node tools/first-year-audit.mjs --term` to extend the comparison to day 1,800. The [annual results](Ager-Romanus/docs/campaign-baseline.csv) include a flag for spending authority (1 means available). The last two columns repeat the lowest monthly values across the entire term. Every closing save reloaded to its original hash.
+Run `node tools/first-year-audit.mjs --term --legacy` to extend the comparison to day 1,800. The [annual results](Ager-Romanus/docs/campaign-baseline.csv) include a flag for spending authority (1 means available). The last two columns repeat the lowest monthly values across the entire term. Every closing save reloaded to its original hash.
 
 | Difficulty | Spending authority at years 1, 2, 3, 4 and 5, out of 21 | Treasury gain at year 5 | No timber left at year 5 | Lowest monthly food access |
 | --- | --- | ---: | ---: | ---: |
@@ -37,7 +67,7 @@ For the next balance pass, compare early decisions and late treasury growth sepa
 - On software WebGL the 64 by 64 performance fixture submitted 147,065 triangles against the existing 150,000 limit. High detail retained all 160 triangles per pot. The city picture test records its cold start separately and checks the 95th percentile after at least 21 frames.
 - In the opening Ostia art check, seven of the 36 homes were huts. The 29 imported houses were all assigned to variants B, C or D by parcel number. Check the actual parcels before assuming a missing variant means an asset failed to load.
 - The packaged sound check measured a nonzero WebAudio output and verified suspension. A person still needs to listen to the mix.
-- The rebuilt Rust CLI passed 36 conformance cases. A compatible v6 campaign ran 51 days in WebAssembly and replayed to the same hash in JavaScript. Civic years, promises and new survey landscapes still use JavaScript. Check the actual engine in Advanced.
+- After the fiscal update a compatible v6 campaign ran 52 days in WebAssembly and replayed to the same hash in JavaScript. Civic years, promises and new survey landscapes still use JavaScript. Check the actual engine in Advanced.
 - Campaign closing was exercised from a day 1,799 save. The final review takes precedence over the annual census, dismissal leaves the calendar stopped and Continue playing resumes it.
 - A local file restriction prevented direct file launches here. The optional offline Playwright fixture tests the contents of the package. Run the normal browser suite on a machine that allows direct file launch before certifying a download.
 - Touch emulation and software WebGL leave hardware performance, physical touch controls and listening tests open. The unattended runs do not establish whether an evening of play is enjoyable.

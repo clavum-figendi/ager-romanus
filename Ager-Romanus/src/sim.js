@@ -29,6 +29,7 @@ import {constructionAllocation} from './construction-labor.js';
 export {constructionAllocation} from './construction-labor.js';
 import {advanceAgriculturalWork,initializeStapleWork} from './agriculture-work.js';
 import {dispatchRegionalAid,regionalAidIssue} from './regional-aid.js';
+import {validateFiscalOptions,monthlyUpkeep,expiryTerms} from './civic-costs.js';
 import {newContracts,validateContractRevision} from './contracts.js';
 import {makeOstiaMap} from './immersive-campaign.js';
 import {nameFrontierNeighbors} from './frontier-cities.js';
@@ -109,8 +110,8 @@ function makeMap(w) {
 }
 export function createWorld(seed=240,options={}) {
  if(!int(seed,0,4294967295)||!options||typeof options!=='object'||Array.isArray(options)) throw new Error('Invalid scenario seed/options');
- if(Object.keys(options).some(k=>!['historyMode','climate','scenario','content','rules','evidenceProfile','contractRevision','populationRevision','governanceRevision','economyRevision','chronicleRevision','hazardRevision','settlementRevision','difficulty','information','founding','era','civicRevision'].includes(k)))throw new Error('Unknown scenario option');
- validateContractRevision(options);validateSettlementOptions(options);validateFounding(options);validatePopulationOptions(options);validateGovernanceOptions(options);validateNativeEconomyOptions(options);
+ if(Object.keys(options).some(k=>!['historyMode','climate','scenario','content','rules','evidenceProfile','contractRevision','populationRevision','governanceRevision','economyRevision','chronicleRevision','hazardRevision','settlementRevision','difficulty','information','founding','era','civicRevision','fiscalRevision'].includes(k)))throw new Error('Unknown scenario option');
+ validateFiscalOptions(options);validateContractRevision(options);validateSettlementOptions(options);validateFounding(options);validatePopulationOptions(options);validateGovernanceOptions(options);validateNativeEconomyOptions(options);
  const content=settlementLevel({options})?settlementContent(options.content??DEFAULT_CONTENT,settlementLevel({options})):options.content??DEFAULT_CONTENT;validateContent(content);
  const scenario=options.scenario??'colony',definition=content.scenarios[scenario];if(!definition)throw new Error('Unknown scenario');
  const historyMode=options.historyMode??'grounded',climate=options.climate??definition.climate;
@@ -176,6 +177,10 @@ export function createWorld(seed=240,options={}) {
  initializeEconomy(w);
  if(Object.hasOwn(options,'settlementRevision'))w.options.settlementRevision=options.settlementRevision;
  for(const k of ['difficulty','information'])if(Object.hasOwn(options,k))w.options[k]=options[k];
+ if(options.fiscalRevision){
+  w.options.fiscalRevision=options.fiscalRevision;
+  w.stats.emergencyPaid=0;
+ }
  initializeSettlement(w);
  beginCivic(w,options);
  return w;
@@ -671,8 +676,7 @@ function privateInvestment(w) {
 }
 function resources(w) {monthlyLogistics(w,societyContext(w));}
 function maintenance(w) {
- const structures=builtTiles(w).filter(t=>t.owner!=='private'&&t.building.progress===100);
- const upkeep=8+structures.length*3+Math.floor(w.map.tiles.filter(t=>t.road).length/8);
+ const upkeep=monthlyUpkeep(w);
  const paid=w.treasury>=upkeep;
  if(paid) {w.treasury-=upkeep;w.stats.maintenancePaid+=upkeep;}
  for(const t of builtTiles(w)) if(t.building.progress===100) {
@@ -691,7 +695,21 @@ const choice=(id,label,description)=>({id,label,description});
 function expireDecision(w,id) {
  const d=w.decisions.find(d=>d.id===id);if(!d||d.expires>w.day) return;
  if(d.kind==='levy'&&w.levyDue>0) levy(w,false);
- else {w.factions[0].support=clamp(w.factions[0].support-2,0,100);report(w,'politics','A petition goes unanswered',d.title+' has expired; the petitioners remember.');if(w.settlement?.world)expireWorldDecision(w,d,{report:(...a)=>report(w,...a)});}
+ else {
+  let message=d.title+' has expired; the petitioners remember.';
+  if(w.options.fiscalRevision){
+   const [index,loss,cost,reason]=expiryTerms(d.kind);
+   const faction=w.factions[index], drop=Math.min(loss,faction.support);
+   const paid=Math.min(cost,w.treasury);
+   faction.support-=drop;
+   w.treasury-=paid;
+   w.stats.emergencyPaid+=paid;
+   message=d.title+'. '+faction.name+' lost '+drop+' support.';
+   if(cost)message+=' The treasury paid '+paid+' of '+cost+' coins for '+reason+'.';
+  } else w.factions[0].support=clamp(w.factions[0].support-2,0,100);
+  report(w,'politics','A petition goes unanswered',message);
+  if(w.settlement?.world)expireWorldDecision(w,d,{report:(...a)=>report(w,...a)});
+ }
  w.decisions=w.decisions.filter(x=>x.id!==d.id);
 }
 function petitions(w) {
@@ -932,7 +950,7 @@ function validateSchema(w) {
   requireState(w.settlement&&w.options.information!=='strict'&&promiseDeadline(w)>0&&int(pledge,1,2),'public promise');
   requireState(w.day<promiseDeadline(w)?values===null:Array.isArray(values)&&values.length===2&&values.every(v=>Number.isSafeInteger(v)),'promise readings');
  }
- record(w.options,'historyMode climate scenario','rules evidenceProfile contractRevision populationRevision governanceRevision economyRevision chronicleRevision hazardRevision settlementRevision difficulty information founding era civicRevision');validateFounding(w.options);validateContractRevision(w.options);validatePopulationOptions(w.options);validateGovernanceOptions(w.options);validateNativeEconomyOptions(w.options);validateChronicleOptions(w.options);evidenceProfileOf(w);record(w.authority,'construct spend tax trade ritual levy');
+ record(w.options,'historyMode climate scenario','rules evidenceProfile contractRevision populationRevision governanceRevision economyRevision chronicleRevision hazardRevision settlementRevision difficulty information founding era civicRevision fiscalRevision');validateFounding(w.options);validateFiscalOptions(w.options);validateContractRevision(w.options);validatePopulationOptions(w.options);validateGovernanceOptions(w.options);validateNativeEconomyOptions(w.options);validateChronicleOptions(w.options);evidenceProfileOf(w);record(w.authority,'construct spend tax trade ritual levy');
  record(w.map,'width height tiles');requireState(Array.isArray(w.map.tiles),'tiles');
  for(const t of w.map.tiles) {
   record(t,'id x y terrain owner road building fertility',settlementLevel(w)>=2?'estateId ground elevation':'estateId');
@@ -964,7 +982,8 @@ function validateSchema(w) {
  for(const [i,f] of w.factions.entries()) {record(f,'id name support');requireState(f.id===['people','landowners','priests'][i]&&typeof f.name==='string','faction identity');}
  for(const [i,h] of w.herds.entries()) {record(h,'id species count pasture owner');requireState(h.species===['cattle','sheep'][i]&&h.owner==='private','herd identity/owner');}
  record(w.deposits,'stone iron timber');
- record(w.stats,'harvest lastHarvest consumed produced imported losses regionalProduced regionalConsumed grainExported initialGrain privateBuildings publicBuildings levied constructionLabor grainLedger resourceProduced harvestHistory priceHistory populationHistory taxCollected tradePaid householdImports maintenancePaid privateMaterialSales hazards wool meat commodityProduced');
+ record(w.stats,'harvest lastHarvest consumed produced imported losses regionalProduced regionalConsumed grainExported initialGrain privateBuildings publicBuildings levied constructionLabor grainLedger resourceProduced harvestHistory priceHistory populationHistory taxCollected tradePaid householdImports maintenancePaid privateMaterialSales hazards wool meat commodityProduced',w.options.fiscalRevision?'emergencyPaid':'');
+ if(w.options.fiscalRevision)requireState(int(w.stats.emergencyPaid,0,Number.MAX_SAFE_INTEGER),'emergency spending');
  record(w.stats.grainLedger,'initial harvest imports releases rations festivals aid losses');record(w.stats.resourceProduced,'stone timber iron tools');
  for(const [key,fields,period,limit] of [['harvestHistory','day quantity forecast labor',360,120],['priceHistory','day price',30,240],['populationHistory','day count',30,240]]) {
   const rows=w.stats[key];requireState(Array.isArray(rows)&&rows.length<=limit,'history collection');
@@ -1158,7 +1177,7 @@ export function exportReplay(w) {
 export function playReplay(text) {
  const e=parsePortable(text),{checksum,...data}=e;
  record(e,'format version contentHash content seed options day journal origin finalHash checksum');
- record(e.options,'historyMode climate scenario','rules evidenceProfile contractRevision populationRevision governanceRevision economyRevision chronicleRevision hazardRevision settlementRevision difficulty information founding era civicRevision');validateFounding(e.options);validateContractRevision(e.options);validatePopulationOptions(e.options);validateGovernanceOptions(e.options);validateNativeEconomyOptions(e.options);validateChronicleOptions(e.options);replayBudget(e.day,e.journal);
+ record(e.options,'historyMode climate scenario','rules evidenceProfile contractRevision populationRevision governanceRevision economyRevision chronicleRevision hazardRevision settlementRevision difficulty information founding era civicRevision fiscalRevision');validateFounding(e.options);validateFiscalOptions(e.options);validateContractRevision(e.options);validatePopulationOptions(e.options);validateGovernanceOptions(e.options);validateNativeEconomyOptions(e.options);validateChronicleOptions(e.options);replayBudget(e.day,e.journal);
  requireState(e.format==='ager-romanus-replay'&&e.version===VERSION&&e.contentHash===e.content.hash&&int(e.day,0,1000000000),'unsupported replay');
  validateContent(e.content);requireState(checksum===canonicalHash(data),'replay checksum');
  let w;

@@ -12334,6 +12334,48 @@ function dispatchRegionalAid(w, neighbor) {
   return { ok: true };
 }
 
+// src/civic-costs.js
+var FISCAL_REVISION = "upkeep-v1";
+var CIVIC_COSTS = {
+  residentsPerCoin: { easy: 32, normal: 16, hard: 12 },
+  // Faction index, support lost, maximum emergency expense and what it pays for.
+  defaults: [0, 2, 0, ""],
+  petitions: {
+    festival: [2, 7, 0, ""],
+    omen: [2, 5, 0, ""],
+    sanctuary: [2, 4, 0, ""],
+    "ritual-dispute": [2, 5, 0, ""],
+    "merchant-offer": [1, 1, 0, ""],
+    wolves: [1, 4, 40, "flock guards"],
+    woodland: [1, 4, 45, "commons patrols"],
+    crowding: [0, 6, 75, "temporary shelter"],
+    debt: [0, 8, 90, "emergency relief"],
+    harvest: [0, 6, 80, "grain cartage"],
+    "store-damage": [0, 5, 100, "urgent roof repairs"],
+    threat: [0, 7, 90, "emergency patrols"],
+    contingent: [1, 6, 0, ""],
+    tributum: [1, 8, 120, "late tribute"],
+    requisition: [1, 7, 90, "urgent supplies"],
+    frumentum: [1, 7, 90, "emergency transport"],
+    colonists: [1, 5, 0, ""]
+  }
+};
+function validateFiscalOptions(o) {
+  if (Object.hasOwn(o, "fiscalRevision") && (o.fiscalRevision !== FISCAL_REVISION || o.settlementRevision !== "settlement-v6"))
+    throw Error("Unknown or incompatible fiscal revision");
+}
+function residentUpkeep(w) {
+  return w.options.fiscalRevision ? Math.floor(w.population / CIVIC_COSTS.residentsPerCoin[w.options.difficulty ?? "normal"]) : 0;
+}
+function expiryTerms(kind2) {
+  return CIVIC_COSTS.petitions[kind2] ?? CIVIC_COSTS.defaults;
+}
+function monthlyUpkeep(w) {
+  const structures = builtTiles(w).filter((t) => t.owner !== "private" && t.building.progress === 100);
+  const roads3 = w.map.tiles.filter((t) => t.road).length;
+  return 8 + structures.length * 3 + Math.floor(roads3 / 8) + residentUpkeep(w);
+}
+
 // src/frontier-economy.js
 var ECONOMY_REVISION = "frontier-economy-v1";
 var ECONOMY_FUND = 600;
@@ -12740,7 +12782,8 @@ function makeMap(w) {
 }
 function createWorld(seed = 240, options = {}) {
   if (!int5(seed, 0, 4294967295) || !options || typeof options !== "object" || Array.isArray(options)) throw new Error("Invalid scenario seed/options");
-  if (Object.keys(options).some((k) => !["historyMode", "climate", "scenario", "content", "rules", "evidenceProfile", "contractRevision", "populationRevision", "governanceRevision", "economyRevision", "chronicleRevision", "hazardRevision", "settlementRevision", "difficulty", "information", "founding", "era", "civicRevision"].includes(k))) throw new Error("Unknown scenario option");
+  if (Object.keys(options).some((k) => !["historyMode", "climate", "scenario", "content", "rules", "evidenceProfile", "contractRevision", "populationRevision", "governanceRevision", "economyRevision", "chronicleRevision", "hazardRevision", "settlementRevision", "difficulty", "information", "founding", "era", "civicRevision", "fiscalRevision"].includes(k))) throw new Error("Unknown scenario option");
+  validateFiscalOptions(options);
   validateContractRevision(options);
   validateSettlementOptions(options);
   validateFounding(options);
@@ -12892,6 +12935,10 @@ function createWorld(seed = 240, options = {}) {
   initializeEconomy(w);
   if (Object.hasOwn(options, "settlementRevision")) w.options.settlementRevision = options.settlementRevision;
   for (const k of ["difficulty", "information"]) if (Object.hasOwn(options, k)) w.options[k] = options[k];
+  if (options.fiscalRevision) {
+    w.options.fiscalRevision = options.fiscalRevision;
+    w.stats.emergencyPaid = 0;
+  }
   initializeSettlement(w);
   beginCivic(w, options);
   return w;
@@ -13606,8 +13653,7 @@ function resources(w) {
   monthlyLogistics(w, societyContext(w));
 }
 function maintenance(w) {
-  const structures = builtTiles(w).filter((t) => t.owner !== "private" && t.building.progress === 100);
-  const upkeep = 8 + structures.length * 3 + Math.floor(w.map.tiles.filter((t) => t.road).length / 8);
+  const upkeep = monthlyUpkeep(w);
   const paid = w.treasury >= upkeep;
   if (paid) {
     w.treasury -= upkeep;
@@ -13634,8 +13680,18 @@ function expireDecision(w, id2) {
   if (!d || d.expires > w.day) return;
   if (d.kind === "levy" && w.levyDue > 0) levy(w, false);
   else {
-    w.factions[0].support = clamp(w.factions[0].support - 2, 0, 100);
-    report2(w, "politics", "A petition goes unanswered", d.title + " has expired; the petitioners remember.");
+    let message = d.title + " has expired; the petitioners remember.";
+    if (w.options.fiscalRevision) {
+      const [index, loss, cost, reason] = expiryTerms(d.kind);
+      const faction = w.factions[index], drop = Math.min(loss, faction.support);
+      const paid = Math.min(cost, w.treasury);
+      faction.support -= drop;
+      w.treasury -= paid;
+      w.stats.emergencyPaid += paid;
+      message = d.title + ". " + faction.name + " lost " + drop + " support.";
+      if (cost) message += " The treasury paid " + paid + " of " + cost + " coins for " + reason + ".";
+    } else w.factions[0].support = clamp(w.factions[0].support - 2, 0, 100);
+    report2(w, "politics", "A petition goes unanswered", message);
     if (w.settlement?.world) expireWorldDecision(w, d, { report: (...a) => report2(w, ...a) });
   }
   w.decisions = w.decisions.filter((x) => x.id !== d.id);
@@ -14046,8 +14102,9 @@ function validateSchema(w) {
     requireState2(w.settlement && w.options.information !== "strict" && promiseDeadline(w) > 0 && int5(pledge, 1, 2), "public promise");
     requireState2(w.day < promiseDeadline(w) ? values === null : Array.isArray(values) && values.length === 2 && values.every((v) => Number.isSafeInteger(v)), "promise readings");
   }
-  record4(w.options, "historyMode climate scenario", "rules evidenceProfile contractRevision populationRevision governanceRevision economyRevision chronicleRevision hazardRevision settlementRevision difficulty information founding era civicRevision");
+  record4(w.options, "historyMode climate scenario", "rules evidenceProfile contractRevision populationRevision governanceRevision economyRevision chronicleRevision hazardRevision settlementRevision difficulty information founding era civicRevision fiscalRevision");
   validateFounding(w.options);
+  validateFiscalOptions(w.options);
   validateContractRevision(w.options);
   validatePopulationOptions(w.options);
   validateGovernanceOptions(w.options);
@@ -14106,7 +14163,8 @@ function validateSchema(w) {
     requireState2(h.species === ["cattle", "sheep"][i] && h.owner === "private", "herd identity/owner");
   }
   record4(w.deposits, "stone iron timber");
-  record4(w.stats, "harvest lastHarvest consumed produced imported losses regionalProduced regionalConsumed grainExported initialGrain privateBuildings publicBuildings levied constructionLabor grainLedger resourceProduced harvestHistory priceHistory populationHistory taxCollected tradePaid householdImports maintenancePaid privateMaterialSales hazards wool meat commodityProduced");
+  record4(w.stats, "harvest lastHarvest consumed produced imported losses regionalProduced regionalConsumed grainExported initialGrain privateBuildings publicBuildings levied constructionLabor grainLedger resourceProduced harvestHistory priceHistory populationHistory taxCollected tradePaid householdImports maintenancePaid privateMaterialSales hazards wool meat commodityProduced", w.options.fiscalRevision ? "emergencyPaid" : "");
+  if (w.options.fiscalRevision) requireState2(int5(w.stats.emergencyPaid, 0, Number.MAX_SAFE_INTEGER), "emergency spending");
   record4(w.stats.grainLedger, "initial harvest imports releases rations festivals aid losses");
   record4(w.stats.resourceProduced, "stone timber iron tools");
   for (const [key, fields2, period, limit] of [["harvestHistory", "day quantity forecast labor", 360, 120], ["priceHistory", "day price", 30, 240], ["populationHistory", "day count", 30, 240]]) {

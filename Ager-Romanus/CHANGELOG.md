@@ -1,5 +1,12 @@
 # Ager Romanus · Changelog
 
+## Unreleased · The cost of leaving town affairs unattended
+
+- New Towns & trades games pay for wear on public works as the population grows. Difficulty changes the monthly bill. Existing saves and replays keep their original rules.
+- Urgent unanswered petitions can consume money for emergency work. A missed festival costs priestly support, while wolves trouble landowners. The council and adviser give advance warning.
+- Accounts show monthly upkeep and a live estimate as you edit the tax rate. An empty field no longer sets taxes to zero. The treasury breakdown lists emergency spending.
+- The Rust and JavaScript engines share the new cost table. Three additional conformance cases cover two years of decisions and missed deadlines.
+
 ## Unreleased · Petitions, walking and campaign checks
 
 - The council and atrium show immediate changes to funds, stores, support, labour and other affected accounts. Each petition explains what happens if its deadline passes.

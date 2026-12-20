@@ -1,3 +1,4 @@
+import {deadlineCost} from './civic-costs.js';
 // The town at a glance: monthly trend lines, what wants the magistrate now, the years of the town on one strip, the
 // chapters of its history with a verdict on the house and the colony, and which numbers a decision moved.
 // Presentation only: everything is read from the world record.
@@ -35,7 +36,11 @@ export const trendStrip = series => `<div class="trend-strip">${TRENDS.map(([k, 
 export function needsNow(w, tips = []) {
   const out = [], s = w.settlement, threat = s?.world?.threats?.[0], vote = w.governance?.comitia, realm = s?.realm;
   if (threat) out.push(['shield', `${threat.kind[0].toUpperCase() + threat.kind.slice(1)}, ${threat.strength} strong`, `${Math.max(0, threat.arrives - w.day)} days away. Send men out, muster, shelter or pay.`, 'data-panel="realm:arms"', 'urgent']);
-  for (const d of w.decisions.slice(0, 4)) out.push(['petition', d.title, d.expires ? `Answer within ${Math.max(0, d.expires - w.day)} days.` : 'Waiting for your answer.', 'data-panel="council"', d.kind === 'threat' ? 'urgent' : '']);
+  for (const d of w.decisions.slice(0,4)) {
+    const cost = deadlineCost(w,d);
+    const deadline = d.expires ? `Answer within ${Math.max(0,d.expires-w.day)} days.` : 'Waiting for your answer.';
+    out.push(['petition', d.title, deadline+(cost ? ` Delay can cost up to ${cost} coins.` : ''), 'data-panel="council"', d.kind === 'threat' ? 'urgent' : '']);
+  }
   if (vote?.status === 'announced') out.push(['rome', 'Comitia at Rome', `Voters leave in ${Math.max(0, vote.depart - w.day)} days. Pay the journey of poorer citizens?`, 'data-panel="society"', '']);
   const seat = w.society?.offices?.find(o => o.id === w.society.primaryOffice), toVote = seat ? seat.nextElection - w.day : Infinity;
   if (toVote <= 45) out.push(['laurel', 'The town votes', `Election in ${Math.max(0, toVote)} days. Platform and patronage win votes.`, 'data-panel="society"', '']);

@@ -102,7 +102,7 @@ fn make_map(w: &W) {
     }
 }
 
-const OPTION_KEYS: [&str; 17] = ["era", "founding", "historyMode", "climate", "scenario", "content", "rules", "evidenceProfile", "contractRevision", "populationRevision", "governanceRevision", "economyRevision", "chronicleRevision", "hazardRevision", "settlementRevision", "difficulty", "information"];
+const OPTION_KEYS: [&str; 18] = ["fiscalRevision", "era", "founding", "historyMode", "climate", "scenario", "content", "rules", "evidenceProfile", "contractRevision", "populationRevision", "governanceRevision", "economyRevision", "chronicleRevision", "hazardRevision", "settlementRevision", "difficulty", "information"];
 pub fn validate_chronicle_options(o: &V) -> R<()> {
     if o.has("chronicleRevision") && (!o.is("chronicleRevision", living::CHRONICLE_REVISION) || !o.is("rules", "living") || !o.is("contractRevision", "contracts-v1")) { throw!("The local chronicle requires Living rules and Contracts v1"); }
     Ok(())
@@ -113,6 +113,9 @@ fn validate_native_economy_options(o: &V) -> R<()> {
     Ok(())
 }
 fn validate_option_set(o: &V) -> R<()> {
+    if o.has("fiscalRevision") && !(o.is("fiscalRevision", "upkeep-v1") && o.is("settlementRevision", "settlement-v6")) {
+        throw!("Unknown or incompatible fiscal revision");
+    }
     contracts::validate_contract_revision(o)?; legal::validate_population_options(o)?; gov::validate_governance_options(o)?; validate_native_economy_options(o)
 }
 
@@ -211,6 +214,10 @@ pub fn create_world(seed: &V, options: &V) -> R<W> {
     if options.has("economyRevision") { wo.set("economyRevision", options.get("economyRevision")); }
     eco::initialize_economy(&w)?;
     for k in ["settlementRevision", "difficulty", "information"] { if options.has(k) { wo.set(k, options.get(k)); } }
+    if options.has("fiscalRevision") {
+        wo.set("fiscalRevision", options.get("fiscalRevision"));
+        w.get("stats").set("emergencyPaid", 0.0);
+    }
     settlement::initialize_settlement(&w)?;
     Ok(w)
 }
@@ -693,7 +700,12 @@ pub fn private_investment(w: &W) -> R<()> {
 fn maintenance(w: &W) {
     let tiles = w.get("map").get("tiles");
     let structures = tiles.count(|t| !t.is("owner", "private") && t.get("building").f("progress") == 100.0) as f64;
-    let upkeep = 8.0 + structures * 3.0 + floor(tiles.count(|t| t.t("road")) as f64 / 8.0);
+    let options = w.get("options");
+    let wear = if options.has("fiscalRevision") {
+        let level = if options.has("difficulty") { options.sv("difficulty") } else { "normal".into() };
+        floor(w.f("population") / crate::data::get("CIVIC_COSTS").get("residentsPerCoin").f(&level))
+    } else { 0.0 };
+    let upkeep = wear + 8.0 + structures * 3.0 + floor(tiles.count(|t| t.t("road")) as f64 / 8.0);
     let paid = w.f("treasury") >= upkeep;
     if paid { w.add("treasury", -upkeep); w.get("stats").add("maintenancePaid", upkeep); }
     for t in tiles.items() { let b = t.get("building"); if b.f("progress") == 100.0 { b.set("condition", clamp(b.f("condition") + if t.is("owner", "private") { 1.0 } else if paid { 2.0 } else { -2.0 }, 0.0, 100.0)); } }
@@ -714,7 +726,30 @@ fn support(w: &W, i: usize, d: f64) { let f = w.get("factions").at(i); f.set("su
 fn expire_decision(w: &W, id: &V) -> R<()> {
     let d = w.get("decisions").find(|d| d.get("id").same(id)); if !d.truthy() || d.f("expires") > w.f("day") { return Ok(()); }
     if d.is("kind", "levy") && w.f("levyDue") > 0.0 { levy(w, false)?; }
-    else { support(w, 0, -2.0); report(w, "politics", "A petition goes unanswered", &format!("{} has expired; the petitioners remember.", d.sv("title"))); if w.get("settlement").has("world") { settlement_world::expire_world_decision(w, &d); } }
+    else {
+        let message = if w.get("options").has("fiscalRevision") {
+            let table = crate::data::get("CIVIC_COSTS");
+            let row = table.get("petitions").get(&d.sv("kind"));
+            let terms = if row.truthy() { row } else { table.get("defaults") };
+            let faction = w.get("factions").at(terms.at(0).n() as usize);
+            let loss = terms.at(1).n().min(faction.f("support"));
+            let cost = terms.at(2).n();
+            let paid = cost.min(w.f("treasury"));
+            faction.add("support", -loss);
+            w.add("treasury", -paid);
+            w.get("stats").add("emergencyPaid", paid);
+            let mut text = format!("{}. {} lost {} support.", d.sv("title"), faction.sv("name"), loss);
+            if cost > 0.0 {
+                text.push_str(&format!(" The treasury paid {} of {} coins for {}.", paid, cost, terms.at(3).s()));
+            }
+            text
+        } else {
+            support(w, 0, -2.0);
+            format!("{} has expired; the petitioners remember.", d.sv("title"))
+        };
+        report(w, "politics", "A petition goes unanswered", &message);
+        if w.get("settlement").has("world") { settlement_world::expire_world_decision(w, &d); }
+    }
     let did = d.get("id"); w.set("decisions", w.get("decisions").filter(|x| !x.get("id").same(&did)));
     Ok(())
 }
@@ -998,7 +1033,7 @@ fn petition_id_ok(id: &V, next: f64) -> bool {
 fn validate_schema(w: &W) -> R<()> {
     record(w, "version contentHash seed startYearBCE options day treasury grain timber stone iron ore tools price population housing labor baseLabor weather harvestForecast taxRate ration conserve historyMode health activeLevy levyDue festivalUntil lastFestival climateMemory disruptionUntil authority cohorts estates neighbors routes shipments factions herds pasture petitionHistory privateReviews deposits events decisions journal queue nextSeq nextEvent nextShipment nextDecision stats map content inventory society logistics", "origin geography living governance economy fires settlement")?;
     let o = w.get("options");
-    record(&o, "historyMode climate scenario", "rules evidenceProfile contractRevision populationRevision governanceRevision economyRevision chronicleRevision hazardRevision settlementRevision difficulty information founding era")?; crate::founding::validate_founding(&o)?;
+    record(&o, "historyMode climate scenario", "rules evidenceProfile contractRevision populationRevision governanceRevision economyRevision chronicleRevision hazardRevision settlementRevision difficulty information founding era fiscalRevision")?; crate::founding::validate_founding(&o)?;
     validate_option_set(&o)?; validate_chronicle_options(&o)?; crops::evidence_profile_of(w)?; record(&w.get("authority"), "construct spend tax trade ritual levy", "")?;
     let map = w.get("map"); record(&map, "width height tiles", "")?; require_state(map.get("tiles").is_arr(), "tiles")?;
     let nc = contracts::new_contracts(w); let day = w.f("day");
@@ -1042,7 +1077,10 @@ fn validate_schema(w: &W) -> R<()> {
     for (i, h) in w.get("herds").items().iter().enumerate() { record(h, "id species count pasture owner", "")?; require_state(i < 2 && h.is("species", ["cattle", "sheep"][i]) && h.is("owner", "private"), "herd identity/owner")?; }
     record(&w.get("deposits"), "stone iron timber", "")?;
     let stats = w.get("stats");
-    record(&stats, "harvest lastHarvest consumed produced imported losses regionalProduced regionalConsumed grainExported initialGrain privateBuildings publicBuildings levied constructionLabor grainLedger resourceProduced harvestHistory priceHistory populationHistory taxCollected tradePaid householdImports maintenancePaid privateMaterialSales hazards wool meat commodityProduced", "")?;
+    record(&stats, "harvest lastHarvest consumed produced imported losses regionalProduced regionalConsumed grainExported initialGrain privateBuildings publicBuildings levied constructionLabor grainLedger resourceProduced harvestHistory priceHistory populationHistory taxCollected tradePaid householdImports maintenancePaid privateMaterialSales hazards wool meat commodityProduced", if o.has("fiscalRevision") { "emergencyPaid" } else { "" })?;
+    if o.has("fiscalRevision") {
+        require_state(int(&stats.get("emergencyPaid"), 0.0, MAX_SAFE), "emergency spending")?;
+    }
     record(&stats.get("grainLedger"), "initial harvest imports releases rations festivals aid losses", "")?; record(&stats.get("resourceProduced"), "stone timber iron tools", "")?;
     let living_rules = w.get("options").is("rules", living::LIVING_RULES);
     for (key, fields, period, limit) in [("harvestHistory", "day quantity forecast labor", 360.0, 120), ("priceHistory", "day price", 30.0, 240), ("populationHistory", "day count", 30.0, 240)] {
@@ -1264,7 +1302,7 @@ pub fn play_replay(text: &str) -> R<W> {
     let data = e.shallow(); let checksum = data.delete("checksum");
     record(&e, "format version contentHash content seed options day journal origin finalHash checksum", "")?;
     let o = e.get("options");
-    record(&o, "historyMode climate scenario", "rules evidenceProfile contractRevision populationRevision governanceRevision economyRevision chronicleRevision hazardRevision settlementRevision difficulty information founding era")?; crate::founding::validate_founding(&o)?;
+    record(&o, "historyMode climate scenario", "rules evidenceProfile contractRevision populationRevision governanceRevision economyRevision chronicleRevision hazardRevision settlementRevision difficulty information founding era fiscalRevision")?; crate::founding::validate_founding(&o)?;
     validate_option_set(&o)?; validate_chronicle_options(&o)?; replay_budget(e.f("day"), &e.get("journal"))?;
     require_state(e.is("format", "ager-romanus-replay") && e.f("version") == VERSION as f64 && e.get("contentHash").same(&e.get("content").get("hash")) && int(&e.get("day"), 0.0, 1e9), "unsupported replay")?;
     validate_content(&e.get("content"))?; require_state(checksum.str_eq(&canonical_hash(&data)?), "replay checksum")?;
