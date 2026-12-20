@@ -1907,6 +1907,10 @@ button.town-pin { pointer-events:auto; }
 .hora.night b { color: #cbd8ff; }
 .photo-hour { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 40; display: none; align-items: center; gap: 12px; padding: 9px 16px; border-radius: 999px; background: #1c1612d9; color: #f3e6c8; font: 600 calc(14px * var(--ts, 1)) var(--display); box-shadow: 0 6px 20px #0007, inset 0 0 0 1px #c99a4555; }
 body.photo .photo-hour:not([hidden]) { display: flex; }
+/* The way out of the picture stays on screen: a phone has no Esc, and the hint is gone in four seconds. */
+.photo-back { position: fixed; right: 14px; top: 14px; z-index: 40; display: none; align-items: center; gap: 10px; padding: 9px 14px; border-radius: 999px; background: #1c1612d9; color: #f3e6c8; font: 600 calc(14px * var(--ts, 1)) var(--display); box-shadow: 0 6px 18px #0006, inset 0 0 0 1px #c99a4555; opacity: .75; transition: opacity .15s; }
+.photo-back:hover, .photo-back:focus-visible { opacity: 1; } .photo-back kbd { font: 600 calc(11px * var(--ts, 1)) var(--sans); padding: 1px 6px; border-radius: 5px; background: #ffffff1c; }
+body.photo .photo-back { display: flex; } @media (hover: none) { .photo-back kbd { display: none; } }
 .photo-hour input { width: min(46vw, 420px); accent-color: #d9a441; }
 .photo-hour output { min-width: 84px; text-align: right; font-variant-numeric: lining-nums; }
 @media (max-width: 760px) { .hora { display: none !important; } }
@@ -2263,6 +2267,8 @@ body.photo #grain-trail,body:not(.indoors) #grain-trail,#grain-trail[hidden]{dis
  .fo-phase {grid-template-columns:34px 1fr 34px 94px;font-size: calc(12px * var(--ts, 1))}
  .fo-key {gap:5px 8px;font-size: calc(12px * var(--ts, 1))}
  .fo-pick button {min-height:42px}
+ /* Every control of an office is tall enough for a thumb. */
+ .fo-layers button,.fo-orders button,.fo-detail .secondary,.fo select,.fo-key button {min-height:42px}
  .fo-pick select {width:0}
 }
 
@@ -2420,6 +2426,8 @@ body.local-sky[data-weather="storm"] .weather-veil {background-color:#19233b25}
   .hud > .fire-alert { flex: 0 1 auto; min-width: 46px; overflow: hidden; }
   .hud > .ledger { justify-content: safe center; overflow: hidden; }
 }
+/* While a fire or a fight is called on a narrow bar, the family purse steps aside whole: half a figure is worse than none. It is one click away under People, Your house. */
+@media (min-width: 901px) and (max-width: 1400px) { .hud:has(> #fire-alert:not([hidden]), > #war-alert:not([hidden])) .purse { display: none; } }
 @media (min-width: 901px) and (max-width: 1560px) {
   .hud:has(> #fire-alert:not([hidden]), > #war-alert:not([hidden]), > #needs-chip:not([hidden]), > #errand-chip:not([hidden])) { gap: 4px; }
   .hud:has(> #fire-alert:not([hidden]), > #war-alert:not([hidden]), > #needs-chip:not([hidden]), > #errand-chip:not([hidden])) .ledger { gap: 0; }

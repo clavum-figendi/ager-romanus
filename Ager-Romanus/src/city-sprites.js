@@ -16,7 +16,11 @@ export function loadCanvasArt(repaint){
 /** A painted card picture for a work, where one exists (works tray and inspector only). */
 export const cardArtURL=type=>CITY_MEDIA['card-'+type]??null;
 /** A wide painted scene for an occasion or a Compendium page, where one exists. */
-export const sceneArtURL=key=>CITY_MEDIA['scene-'+key]??null;
+// Four scenes are of a later age: the levy has the banded armour and standards of the Principate, the armoury its
+// curved rectangular shields, the surveyor of the annex a sighting tube on a tripod, the orchard oranges. Their occasions
+// borrow a scene that fits the Republic, or (null) fall back to the square plate of the same subject, which does.
+const SCENE_INSTEAD={levy:'barracks',orchard:'olivegrove',armoury:null,annex:null};
+export const sceneArtURL=key=>{const k=Object.hasOwn(SCENE_INSTEAD,key)?SCENE_INSTEAD[key]:key;return k?CITY_MEDIA['scene-'+k]??null:null;};
 /** Role and household illustrations. These represent characters in play. */
 export function personPortrait(key) {
  const src=CITY_MEDIA['portrait-'+key];

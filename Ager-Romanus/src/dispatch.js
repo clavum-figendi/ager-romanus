@@ -11,6 +11,8 @@ import {escapeHTML as e,number as n,dayLabel,reportLine} from './view.js';
 import {ico} from './icons.js';
 
 const mode={road:'Road',river:'River',sea:'Sea'};
+// A way is named by its kind, and numbered only where a town has two of the kind: route ids mean nothing on screen.
+const wayName=(w,r)=>{const same=w.routes.filter(x=>x.from===r.from&&x.type===r.type);return same.length>1?`${mode[r.type]} ${['I','II','III','IV'][same.indexOf(same.find(x=>x.id===r.id))]??same.length}`:mode[r.type];};
 const emblem=t=>t==='road'?'road':'ship';
 const towns=[[15,24],[85,24],[15,80],[85,80]];
 const empty=w=>Object.fromEntries(w.routes.map(r=>['r'+r.id,0]));
@@ -92,13 +94,13 @@ function offer(w,local){
  const hired=retained(w);
  if(hired){
   const r=w.routes[hired.data.route];
-  return `<div class="it-pact"><b>${e(w.neighbors[r.from].name)} · ${mode[r.type]} ${r.id+1}</b><br>Retained until ${e(dayLabel(w,hired.day))} · rates applied</div>`;
+  return `<div class="it-pact"><b>${e(w.neighbors[r.from].name)} · ${wayName(w,r)}</b><br>Retained until ${e(dayLabel(w,hired.day))} · rates applied</div>`;
  }
  return `<details class="it-pact"><summary>Retain a carrier · ${term} days</summary>
  <small>Choose one for the town. New inbound first legs only. Closures still apply. Sign before filling the manifest.</small>
  ${local.map(r=>{
   const {advance,rebate,saved}=retainerTerms(w.routes[r.id]),reason=retainerIssue(w,r.id)||r.reason;
-  return `<button class="secondary" data-retain="${r.id}" ${reason?'disabled':''}>Reserve ${mode[r.type]} ${r.id+1} · ${advance} coins</button>
+  return `<button class="secondary" data-retain="${r.id}" ${reason?'disabled':''}>Reserve ${wayName(w,r)} · ${advance} coins</button>
   <small>${e(reason||`Save ${rebate} per 100 grain${saved?' and one day':''}.`)}</small>`;
  }).join('')}</details>`;
 }
@@ -161,9 +163,9 @@ export function mountDispatch(root,w,issue,initial=0){
   <div class="it-letter">${[price,stock].filter(Boolean).map(o=>e(reportLine(o))).join('<br>')||'No report yet. Send a letter for news of stores.'}</div>
   ${local.map(r=>{
    const p=r.capacity&&charterPlan(w,r.id,Math.min(100,r.capacity));
-   return `<label>${ico(emblem(r.type),23)}<span><b>${mode[r.type]} · ${r.id+1}</b>
+   return `<label>${ico(emblem(r.type),23)}<span><b>${wayName(w,r)}</b>
    <small>${p?p.days+' days · '+n(r.capacity)+' free':r.reason}</small></span>
-   ${p?`<input type="number" aria-label="${mode[r.type]} ${r.id+1} grain" data-load="${r.id}" min="0" max="${r.capacity}" value="${loads[key(r)]}"><small data-bill="${r.id}"></small>`:''}</label>`;
+   ${p?`<input type="number" aria-label="${wayName(w,r)} grain" data-load="${r.id}" min="0" max="${r.capacity}" value="${loads[key(r)]}"><small data-bill="${r.id}"></small>`:''}</label>`;
   }).join('')}
   <small>Only the first leg is booked. Onward freight and arrival may change at transfer.</small>${offer(w,local)}</section></div>
   <div class="it-tools"><label>Plan across towns <input type="number" min="1" max="80000" value="${target||''}" aria-label="Total grain requested" data-target required></label>

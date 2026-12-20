@@ -49,7 +49,7 @@ function lands(w) {
   return `<div class="vlands">
   <button class="vland" data-view-level="city">${townThumb(w)}<span>${ico('city', 30)}<strong>Town</strong><small>${n(w.population)} residents</small></span></button>
   <button class="vland rural" data-view-level="hinterland">${linked ? `<i style="--p:${Math.round(linked * 100 / Math.max(1, rural.estates.length))}%" title="${linked} of ${rural.estates.length} estates on a farm track"></i>` : ''}<span>${ico('hinterland', 30)}<strong>Countryside</strong><small>${linked ? `${linked} of ${rural.estates.length} estates on a farm track` : `${rural.estates.length} estates, none on a farm track`} · harvest in ${Number.isFinite(next) ? next : '–'} days</small></span></button>
-  <button class="vland world" data-view-level="world">${titleMapCrop(place)}<span>${ico('world', 30)}<strong>Region</strong><small>${e(rural.region.name.split(' · ')[0])}</small></span></button></div>`;
+  <button class="vland world" data-view-level="world">${titleMapCrop(place)}<span>${ico('region', 30)}<strong>Region</strong><small>${e(rural.region.name.split(' · ')[0])}</small></span></button></div>`;
 }
 
 // Waterfront and defence works and what they are doing for the town right now.
@@ -178,7 +178,7 @@ export function yearReport(w, y) {
   const soc = w.society, vote = soc?.elections.findLast(x => x.office === soc.primaryOffice && x.day > (y.year - 1) * 360 && x.day <= y.year * 360), mine = vote?.ballots.find(b => b.actor === soc.player), best = vote?.ballots.find(b => b.actor !== soc.player), seat = soc?.offices.find(o => o.id === soc.primaryOffice);
   const verdict = !vote ? '' : `<p class="yr-vote ${vote.winner === soc.player ? 'won' : 'lost'}">${ico('laurel', 22)}${vote.winner === soc.player ? `The town returned you as ${e(seat.name.replace(/^(?!Latin|Roman|Sicilian)[A-Z]/, c => c.toLowerCase()))}, ${n(mine.votes)} votes to ${n(best?.votes ?? 0)}.` : `${e(soc.actors.find(a => a.id === vote.winner)?.name ?? 'Another household')} won the vote for ${e(seat.name.replace(/^(?!Latin|Roman|Sicilian)[A-Z]/, c => c.toLowerCase()))}${mine ? `, ${n(vote.ballots[0].votes)} to your ${n(mine.votes)}` : ''}. Works, spending and taxes are theirs until the next vote.`}</p>`;
   return `<div class="yr-head">${ico('laurel', 54)}<div><small>Annus ${y.year}${y.war ? ` · ${e(y.war)}` : ''}</small><strong>The year’s reckoning</strong></div></div>
-  <div class="vstrip">${tile('people', sign(dPop), 'Residents')}${tile('spring', n(y.births), 'Born')}${tile('winter', n(y.deaths), 'Died')}${tile('landing', n(y.arrivals), 'Settled')}${tile('road', n(y.departures || 0), 'Left')}${tile('grain', n(y.harvest), 'Harvest')}${tile('coin', sign(dCoin), 'Treasury')}${gauge(y.minFood, 'Leanest month', 'bread')}</div>
+  <div class="vstrip">${tile('people', sign(dPop), 'Residents')}${tile('spring', n(y.births), 'Born')}${tile('urn', n(y.deaths), 'Died')}${tile('landing', n(y.arrivals), 'Settled')}${tile('road', n(y.departures || 0), 'Left')}${tile('grain', n(y.harvest), 'Harvest')}${tile('coin', sign(dCoin), 'Treasury')}${gauge(y.minFood, 'Leanest month', 'bread')}</div>
   ${verdict}
   ${honours.length ? `<div class="yr-hon">${honours.map(h => `<span>${ico('laurel', 26)}${e(h.title)}</span>`).join('')}</div>` : ''}`;
 }

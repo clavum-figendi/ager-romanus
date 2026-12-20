@@ -128,6 +128,11 @@ const SPEEDS = [1, 2, 5, 20, 80];
 let comitiaStep = 0, comitiaSeen = 0;
 const townName = () => placeForWorld(world)?.name || getContent(world).scenarios[world.options.scenario]?.name.split(/ · |,/)[0] || 'the town';
 const fileStem = () => (placeForWorld(world)?.name || getContent(world).scenarios[world.options.scenario]?.name.split(/ · |,/)[0] || 'Settlement').replace(/[^A-Za-z0-9-]+/g, '-');
+// The monthly trend lines are the player's view, not the world's: they are kept beside the save, so Continue does not
+// open on two months of dashes. A list from another campaign is not used, nor a point later than the save.
+const TRENDS = 'ager-romanus.trends.v1';
+function keepSeries() { try { localStorage.setItem(TRENDS, JSON.stringify({ campaign: campaignKey(world), series })); } catch { /* storage unavailable */ } }
+function keptSeries(w) { try { const kept = JSON.parse(stored(TRENDS)); return kept?.campaign === campaignKey(w) && Array.isArray(kept.series) && kept.series.every(p => Number.isFinite(p?.day)) ? kept.series.filter(p => p.day <= w.day) : []; } catch { return []; } }
 function stored(key) { try { return localStorage.getItem(key); } catch { return null; } }
 function readSettings() { try { return JSON.parse(stored(SETTINGS)) || {}; } catch { return {}; } }
 installMobileHUD();
@@ -141,7 +146,7 @@ function persistSettings() { try { localStorage.setItem(SETTINGS, JSON.stringify
 
 // Shortcuts are presentation preferences, never campaign or replay state.
 const KEY_COMMANDS = {
-  pause: ['Pause', 'Space'], works: ['Build (city)', 'b'], lenses: ['Lenses (city)', 'v'], photo: ['Photo', 'p'], walk: ['Walk the streets (city)', 'f'],
+  pause: ['Pause', 'Space'], works: ['Build (city)', 'b'], lenses: ['Lenses (city)', 'v'], photo: ['Picture mode', 'p'], walk: ['Walk the streets (city)', 'f'],
   region: ['Region', 'r'], realm: ['Trade & neighbours', 'm'], people: ['Households', 'h'], council: ['Council', 'c'], chronicle: ['Chronicle', 'j'],
   history: ['Compendium', 'l'], almanac: ['Farmer’s year', 'a'], goals: ['Goals & honours', 'g'],
   'zoom-in': ['Zoom in', '='], 'zoom-out': ['Zoom out', '-'], home: ['Reset camera', 'Home'],
@@ -660,7 +665,8 @@ function updateTrends() {
   trendMark('#treasury-trend', world.treasury, base.treasury);
   trendMark('#grain-trend', world.grain, base.grain);
   trendMark('#population-trend', world.population, base.population);
-  sampleSeries(series, world);
+  const points = series.length; sampleSeries(series, world);
+  if (series.length !== points && started && !remote.view) keepSeries();
 }
 
 function updateHUD(redraw = false, effects = []) {
@@ -1388,7 +1394,7 @@ function startGame(candidate, generation) {
   renderBuildTray();
   ruralSelection = null; rural.selection = null; rural.setWorld(world); rural.resetCamera();
   started = true; paused = true; selected = null; tool = null;
-  trend = { day: -1, samples: [] }; series = [];
+  trend = { day: -1, samples: [] }; series = keptSeries(candidate);
   seenYears = candidate.living?.years.length || 0; dismissedTips.clear();
   lastEvent = world.events[0]?.id ?? -1; feastDay = world.day; comitiaSeen = lastPoll(world)?.day ?? 0;
   speed = 1; budget = 0; diary = new FestivalDiary();
@@ -1542,7 +1548,7 @@ function gameMenu() {
    <button class="tile-btn" data-action="close">${ico('play', 48)}<span>Resume</span></button>
    <button class="tile-btn" data-action="save">${ico('save', 48)}<span>Save</span></button>
    <button class="tile-btn" data-action="download-save">${ico('download', 48)}<span>Download</span></button>
-   <button class="tile-btn" data-action="photo">${ico('camera', 48)}<span>Photo mode</span></button>
+   <button class="tile-btn" data-action="photo">${ico('camera', 48)}<span>Picture mode</span></button>
    ${renderer.enterWalk && !lessonOf(world) ? `<button class="tile-btn" data-action="walk">${ico('walk', 48)}<span>Walk the streets</span></button>` : ''}
    ${document.fullscreenEnabled ? `<button class="tile-btn" data-action="fullscreen">${ico('fullscreen', 48)}<span>Full screen</span></button>` : ''}
    <button class="tile-btn" data-panel="settings">${ico('settings', 48)}<span>Settings</span></button>
@@ -1626,7 +1632,7 @@ function renderPanelBody() {
     return;
   }
   if (panel === 'almanac') { setHeader(panel, SHORT_TITLES[panel], 'Calendar of works and feasts'); body.innerHTML = '<p class="panel-lead-action"><button class="secondary" data-action="survey-fields">Survey fields & hire hands →</button></p>'+panelHero(world, panel); return; }
-  if (panel === 'year') { setHeader('year', 'Census', 'Kalendae Martiae'); body.innerHTML = yearShown ? yearReport(world, yearShown) + `<div class="yr-go"><button class="cta" data-action="close">${ico('play', 22)}Continue</button><label class="opt mini"><span>Show each year</span><input type="checkbox" id="year-setting" ${settings.yearCards !== false ? 'checked' : ''}><i class="switch"></i></label></div>` : ''; return; }
+  if (panel === 'year') { setHeader('year', 'Census', `The farmer’s year closes · ${dateLabel(world.day)}`); body.innerHTML = yearShown ? yearReport(world, yearShown) + `<div class="yr-go"><button class="cta" data-action="close">${ico('play', 22)}Continue</button><label class="opt mini"><span>Show each year</span><input type="checkbox" id="year-setting" ${settings.yearCards !== false ? 'checked' : ''}><i class="switch"></i></label></div>` : ''; return; }
   if (panel === 'society') {
     const same = Boolean(body.querySelector('[data-society-command]')), scroll = body.scrollTop, open = new Set([...body.querySelectorAll('details[open]>summary')].map(x => x.textContent));
     const active = document.activeElement, restore = same && body.contains(active), form = active.closest('form[data-society-command]');
@@ -1797,7 +1803,7 @@ function togglePhoto(on = !document.body.classList.contains('photo')) {
   slider.hidden = !on || !webgl || viewLevel !== 'city';
   if (webgl) { if (on && !slider.hidden) { const now = renderer.lightPhase(); slider.querySelector('input').value = Math.round((now ?? .57) * 1000); if (now === null) renderer.setHour(.57); } else renderer.setHour(null); updateHour(true); }
   hideTip(); hideHoverCard(); updateLandmarks();
-  if (on) notify(`Photo mode — press ${keyLabel(keyBindings.photo)} or Esc to return`, false, 'camera');
+  if (on) notify(`Picture mode: the town with nothing over it. ${keyLabel(keyBindings.photo)} or Esc to return`, false, 'camera');
 }
 // On foot (scene-walk.js): the town at the height of a person's eyes. The calendar runs or rests as it was left,
 // and nothing can be built or decided from the street: it is a way of seeing the town, like photo mode.
@@ -2062,6 +2068,7 @@ async function action(name, el = null) {
     case 'random-seed': $('#seed').value = Math.floor(Math.random() * 2147483647); break;
     case 'lenses': { const list = $('#lens-list'); list.hidden = !list.hidden; $('#lens-toggle').setAttribute('aria-expanded', String(!list.hidden)); syncLenses(); break; }
     case 'photo': if (panel) closePanel(); togglePhoto(true); break;
+    case 'photo-back': togglePhoto(false); break;
     case 'walk': toggleWalk(); break;
     case 'walk-enter': toggleIndoors(); break;
     case 'inquest':

@@ -1,6 +1,20 @@
-# Ager Romanus — handoff after 1.78.0
+# Ager Romanus — handoff after 1.78.1
 
 This file was last written for 1.67. Releases 1.68 to 1.76 (the short measure, the grain road, the field survey, the lookout, the night watch, market day, the water carriers, signal fires, weather and soil) are described in `Ager-Romanus/CHANGELOG.md` and the README; they have no handoff notes of their own. The first section below is the third interface pass, made at 1.78.0; then the second, at 1.77.0, and the earlier checks of 1.76.2 and 1.76.1. The older sections follow unchanged and are still accurate for the parts they cover.
+
+## 1.78.1 · Loose ends
+
+The same walk carried on: lesson 1, the year's reckoning, picture mode, an estate's card, the trays and lenses again, a campaign run on to day 1,946 with a fight at the coast. Every embedded painting (221 of them) was laid out on sheets and looked at for things of a later age. No rule changed.
+
+* **Trend lines.** `keepSeries` and `keptSeries` in `src/main.js` store `series` in `localStorage` (`ager-romanus.trends.v1`) under `campaignKey(world)`, written when a monthly point is added and only while a campaign is running (the title screen's own world has the default campaign's key and would overwrite it). On Continue, points later than the save are dropped.
+* **Paintings.** `SCENE_INSTEAD` in `src/city-sprites.js` redirects four scene keys: `levy` to the drill-ground scene, `orchard` to the olive grove, `armoury` and `annex` to nothing, so that their square plates show. The four images are still embedded. Still of a later age and still shown: the three Alba Fucens openings, Brundisium, Placentia and lesson 6 (crested Imperial helmets, a vexillum), and the two volcanoes of the Signal fires banner. They need repainting, not redirecting.
+* **Picture mode.** `#photo-back` in `index.html`, action `photo-back`. `body.photo` hides `#toasts`, so the old hint was never seen.
+* **Routes.** `wayName(w, r)` in `src/dispatch.js`.
+* **HUD.** One rule in `styles.css` hides `.purse` at 901 to 1400 px while `#fire-alert` or `#war-alert` shows.
+
+Checks at 1.78.1: `npm run validate` clean. Node suite: 994 tests, 993 pass, 1 skipped. Browser checks: 36 of the 90 were run on the built file (the smoke, walk, interior, country, convoy, lesson, layout, typography, placement, title, world, civic-year, story, market and journey checks among them); 35 pass. The one that does not, `living-offline`, waits 60 s for the ninetieth day at "10 days a second": on this machine, timed four times, the new file takes 66 s and the 1.77.0 file 68 s. The other 54 were last run at 1.78.0. Client SHA-256 `907167daf4d3eb28483178574a608d2ec275d6a130657b7375e0df6087985e88`; the server bundle is unchanged.
+
+Found and left: the collapsed report chips beside the lens button are an icon and an "i" with no words; the three painted tray pictures (clay pit, cistern, salting works) among the rendered miniatures; the warehouse and emporium miniatures are cropped to a roof; "(compressed)" in the note on young vines; picture mode cannot save a picture.
 
 ## 1.78.0 · Plain sight
 

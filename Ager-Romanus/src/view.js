@@ -61,7 +61,9 @@ const respell = text => (/ /.test(text) || /^[A-Z]/.test(text)) && !/et al\.|\b(
 // "held" like a thing ("holds Prefect of the garrison"), and a lapsed petition's title is set off from the sentence about it.
 const mended = text => text.replace(/ holds (Latin colonial magistracy)(?=; (?:the runner-up|civic powers))/, ' holds the $1')
   .replace(/ holds ([A-Z][^;]*?)(?=; (?:the runner-up|civic powers))/, (_, office) => ` takes office as ${office[0].toLowerCase()}${office.slice(1)}`)
-  .replace(/^(.+) has expired; the petitioners remember\.$/, '“$1” went unanswered; the petitioners remember.');
+  .replace(/^(.+) has expired; the petitioners remember\.$/, '“$1” went unanswered; the petitioners remember.')
+  // A day is a day: the player has no other kind.
+  .replace(/\b(\d+) game days\b/g, '$1 days');
 export const shown = value => respell(mended(String(value ?? '').replace(/ \((?:composite|inferred|schematic|gameplay office|fictional[^)]*)\)|; schematic Agyrium district, NOT surveyed ancient parcels/g, '')));
 /** A report as the rules wrote it, set for reading: a capital to begin with and large figures in thousands. The saved text is left as it is. */
 export const prose = text => shown(text).replace(/^[a-z]/, c => c.toUpperCase()).replace(/(?<![\d.,])\d{4,}(?![\d.]| BCE| CE)/g, d => Number(d).toLocaleString('en'));

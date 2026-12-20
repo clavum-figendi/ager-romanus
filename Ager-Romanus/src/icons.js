@@ -185,6 +185,8 @@ const SHAPES = {
   groma: g(`<path d="M24 45V15" stroke="${P.wood}" stroke-width="2.6"/><path d="M19 45h10" stroke-width="2.2"/><path d="M9 9l30 8M39 9L9 17" stroke="${P.ironL}" stroke-width="2.6"/><path d="M9 9l30 8M39 9L9 17" stroke-width="1"/><circle cx="24" cy="13" r="2.6" fill="${P.gold}"/><path d="M9 9v14M39 9v14M9 17v15M39 17v15" stroke-width="1"/><path d="M7 23h4l-2 4zM37 23h4l-2 4zM7 32h4l-2 4zM37 32h4l-2 4z" fill="${P.gold}" stroke-width="1"/>`),
   // Ore as it comes out of the hill, before the furnace makes iron of it.
   ore: g(`<path d="M5 38l5-12 8-5 6 5 7-9 9 8 3 13z" fill="${P.stoneD}"/><path d="M10 26l8-5 6 5-5 6zM31 17l9 8-7 4z" fill="${P.stone}" stroke-width="1.2"/><path d="M14 34l3-2M24 33l4 2M35 33l3-1M21 27l2 2" stroke="${P.red}" stroke-width="2"/>`),
+  // A lidded ash urn: the dead of the year.
+  urn: g(`<path d="M17 17c-7 5-8 15-2 22h18c6-7 5-17-2-22z" fill="${P.stone}"/><path d="M16 17h16l-2-4H18z" fill="${P.stoneL}"/><path d="M21 13c0-3 6-3 6 0" stroke-width="1.5"/><path d="M14.5 23c-4-1-5 5-1.5 6M33.5 23c4-1 5 5 1.5 6" stroke-width="1.5"/><path d="M13 39h22v4H13z" fill="${P.stoneD}"/><path d="M17 27h14" stroke="${P.stoneD}" stroke-width="1.3"/>`),
   // The miliarium, a milestone: how far the magistrate has come.
   milestone: g(`<path d="M16 40V17a8 8 0 0116 0v23z" fill="${P.stoneL}"/><path d="M12 40h24v4H12z" fill="${P.stone}"/><path d="M20 21h8M20 26h8M21.5 31h5" stroke="${P.stoneD}" stroke-width="1.5"/><path d="M16 14h16" stroke-width="1.2"/>`),
   code: gm(`<path d="M16 14L6 24l10 10M32 14l10 10-10 10M27 10l-6 28" stroke-width="2.8"/>`),

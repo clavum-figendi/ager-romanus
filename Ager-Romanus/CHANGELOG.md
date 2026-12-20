@@ -1,5 +1,19 @@
 # Ager Romanus · Changelog
 
+## 1.78.1 · Loose ends
+
+More of the third walk: the lessons, the year's reckoning, picture mode, the estates, and the list left open at 1.78.0. No rule changes: saves and replays are unaffected.
+
+* **Picture mode had no way out on screen.** Its hint was a toast, and picture mode hides toasts; a phone has no Esc. A Back button stays in the corner. It is called Picture mode now, to go with its painted panel.
+* **A double tap on Confirm cancelled the work just commissioned**, where the new work's card put its Cancel under the thumb. (Made by 1.78.0's shorter inspector; fixed there before release, recorded here.)
+* **The trend lines forgot everything at Continue.** Treasury, public grain, households fed and goodwill opened on dashes until two months had passed. They are kept beside the save.
+* **The family purse was cut in half** on a 1280-pixel bar while a fire or a fight was called. It steps aside whole.
+* **An estate off the farm tracks was told its harvest "cannot reach the market".** Mules carry it, a little each month, as the page of the neighbours has always said. The estate's card says so, gives its grain in thousands, and no longer carries a note about town-map parcels and what is illustrative.
+* **The year's reckoning was headed Kalendae Martiae** whatever the day. It gives the day. The year's dead are counted under an ash urn, not a snowflake.
+* **Soldiers and orchards of a later age.** The report of a levy showed the banded armour and standards of the Principate; it shows recruits on the drill ground. The armoury shows the round shields and Montefortino helmets of its square plate, not curved rectangular scuta. The orchard has olives, not oranges.
+* **Road · 1 and Road · 5** to the same town are Road I and Road II; a town with one road has a Road.
+* "180 game days" is 180 days. A house's card no longer gives its room twice. The Region tile of At a glance wears the region's sign. Every control of an office is thumb-sized on a phone.
+
 ## 1.78.0 · Plain sight
 
 A third walk through every screen, on a desktop and on a phone, looking this time for what the interface says that is not so, what it says in numbers nobody can use, and what it does not say at all. No rule changes: saves and replays are unaffected.

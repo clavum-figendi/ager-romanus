@@ -105,7 +105,8 @@ export function parcelFacts(world, id) {
       if (role === 'granary') add('grain', `Keeps ${world.grain.toLocaleString('en')} grain. About ${Math.floor(world.grain / 1000)} spoils each month, instead of ${Math.floor(world.grain / 100)} without it.`);
       if (role === 'housing') {
         const capacity = world.settlement ? HOUSE_LEVELS[b.level].capacity : 28;
-        add('people', `Room for ${capacity} residents. The town has ${world.population.toLocaleString('en')} people in ${world.housing.toLocaleString('en')} places.`, world.population > world.housing ? 'warn' : '');
+        // The comfort card below gives the house's own room where houses grow; the sheet gives the town's.
+        add('people', `${world.settlement ? '' : `Room for ${capacity} residents. `}The town has ${world.population.toLocaleString('en')} people and room for ${world.housing.toLocaleString('en')}.`, world.population > world.housing ? 'warn' : '');
       }
       if (d?.production) {
         const p = d.production, inputs = Object.entries(p.inputs ?? {}), outputs = Object.entries(p.outputs ?? {});
