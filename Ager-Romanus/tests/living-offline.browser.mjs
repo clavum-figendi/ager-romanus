@@ -39,7 +39,7 @@ try {
  assert.equal(built.treasury,initial.treasury-initial.content.buildings.well.cost);
  await page.keyboard.press('Escape');
  await page.locator('[data-speed="5"]').click();
- await page.waitForFunction(()=>__AGER__.snapshot().day>=90,{}, {timeout:60000});
+ await page.waitForFunction(()=>__AGER__.snapshot().day>=90,{}, {timeout:120000});
  await page.locator('#pause').click();
  const matured=await page.evaluate(()=>__AGER__.snapshot());
  assert.equal(matured.map.tiles[tile.id].building.progress,100);

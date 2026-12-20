@@ -8,11 +8,11 @@ import {constructionAllocation} from './sim.js';
 function project(w,t,allocations){
  const b=t.building,allowed=w.authority.construct&&w.authority.spend,disabled=allowed?'':'disabled';
  return `<section class="petition"><h4>${e(getBuildings(w)[b.type].name)} · ${whereabouts(w.map,t)}</h4>
- <p>${b.work} / ${b.required} worker-days · ${b.progress}% complete. Allocated now: <strong>${allocations[t.id]??0}</strong> workers.</p>
+ <p>${b.progress}% complete · ${b.required-b.work} worker-days left. Workers on site: <strong>${allocations[t.id]??0}</strong>.</p>
  <p class="small">Municipal funding and materials paid at commissioning. No extra charge or refund when changing crews.</p>
  <form class="governance-form" data-construction-project="${t.id}">
- <label>Priority (10 first)<input name="priority" type="number" min="0" max="10" step="1" required value="${b.priority??0}" ${disabled}></label>
- <label>Crew limit (0 pauses)<input name="crew" type="number" min="0" max="24" step="1" required value="${b.crew??6}" ${disabled}></label>
+ <label>Priority (10 is highest)<input name="priority" type="number" min="0" max="10" step="1" required value="${b.priority??0}" ${disabled}></label>
+ <label>Maximum workers (0 to pause)<input name="crew" type="number" min="0" max="24" step="1" required value="${b.crew??6}" ${disabled}></label>
  <button class="secondary" type="submit" data-construction-apply="${t.id}" ${disabled}>Apply project allocation</button></form>
  ${allowed?'':'<p class="danger">Your current office cannot direct public works. Previously funded commissions may continue.</p>'}
  <button class="text-button" data-tile="${t.id}">Inspect parcel</button></section>`;

@@ -78,12 +78,18 @@ function trade(w, r) {
   const proceeds = p.quantity ? cargoValue(w, p.market, p.good, p.quantity) : 0, cost = p.back ? importCost(w, p.back, p.backQuantity) : 0, fee = p.hired ? carrierFee(w, p.market, p.quantity + p.backQuantity) : 0;
   const worth = p.back ? p.backQuantity * w.logistics.market.prices[p.back] : 0;
   const yearNow = w.startYearBCE - Math.floor(w.day / 360);
+  const closedPorts = [];
   const marketCards = Array.from({ length: marketCount(w) }, (_, i) => {
     const m = marketOf(w, i), ways = Object.keys(CARRIERS).filter(k => passage(w, i, k) !== null), rel = w.settlement.world?.relations[i], open = r.routes.includes(i);
-    return `<button type="button" data-action="realm-market" data-market="${i}" class="rl-market${i === p.market ? ' on' : ''}${ways.length ? '' : ' shut'}" aria-pressed="${i === p.market}">
+    const card = `<button type="button" data-action="realm-market" data-market="${i}" class="rl-market${i === p.market ? ' on' : ''}${ways.length ? '' : ' shut'}" aria-pressed="${i === p.market}">
       <strong>${esc(m.name)}</strong><span class="rl-modes">${ways.map(k => ico(MODE_ICON[k], 18)).join('') || ico('warning', 16)}</span>
       <small>${m.distant ? (m.closed.some(([from, to]) => yearNow <= from && yearNow >= to) ? 'Closed to Romans this year' : `Port · ${m.days[w.options.scenario] ?? m.days.default} days by sea${ways.length ? '' : ' · needs a quay and an open sea lane'}`) : open ? 'Trade route open' : rel ? `Trust ${rel.trust}${ways.length ? '' : ' · no way there now'}` : 'Neighbour'}${r.glut[i] ? ` · glut −${r.glut[i]}%` : ''}</small>
       <span class="rl-offers">${m.offers.map(g => `<i title="Sells ${esc(goodName(g))}">${ico(g, 18)}${esc(goodName(g))}</i>`).join('')}</span></button>`;
+    if (m.distant && !ways.length && i !== p.market) {
+      closedPorts.push(card);
+      return '';
+    }
+    return card;
   }).join('');
   const opt = (v, label, cur) => `<option value="${v}"${v === cur ? ' selected' : ''}>${esc(label)}</option>`;
   const ownName = p.mode === 'road' ? `Town caravan (${(w.settlement.world?.mules ?? 0) - muleBusy(w)} mules free)` : `Town ${VESSELS[CARRIERS[p.mode]].name.toLowerCase()} (${idle(w, CARRIERS[p.mode])} in port)`;
@@ -116,7 +122,9 @@ function trade(w, r) {
       ${act(w, { type: 'realm.vessel', kind: k }, 'plus', `${v.coins} · ${v.timber} timber`)}</div>`;
   }).join('');
   const fish = publicStock(w, 'fish');
-  return `<form id="realm-plan" class="rl-trade" onsubmit="return false"><div class="rl-markets">${marketCards}</div>${planner}</form>
+  return `<form id="realm-plan" class="rl-trade" onsubmit="return false"><div class="rl-markets">${marketCards}
+    ${closedPorts.length ? `<details><summary>Unreachable ports (${closedPorts.length})</summary><div class="rl-markets">${closedPorts.join('')}</div></details>` : ''}
+    </div>${planner}</form>
     ${voyages ? `<h4>Under way · ${r.voyages.length} of ${MAX_VOYAGES}</h4><ul class="rl-voyages">${voyages}</ul>` : ''}
     <h3>${ico('ship', 22)}The town’s own carriers</h3><div class="rl-boats">${boats}</div>
     <div class="rl-row rl-catch">${ico('fish', 22)}<small>Fish in the stalls</small>${bar(fish, 150, 'blue')}<small>${fish} · ${r.tally.catch} landed · route dues ${r.tally.dues} coins</small></div>`;

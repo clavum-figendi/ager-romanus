@@ -1,5 +1,6 @@
 import {openWeather,skyName} from './weather-office.js';
 import {weatherVeil} from './weather-veil.js';
+import {officeAdvice} from './office-advice.js';
 import {canTend,wetCells,wetColors} from './furrows.js';
 import {localDay,windNames} from './local-weather.js';
 import {canSignal,signalCells} from './signals.js';
@@ -150,7 +151,7 @@ const KEY_COMMANDS = {
   region: ['Region', 'r'], realm: ['Trade & neighbours', 'm'], people: ['Households', 'h'], council: ['Council', 'c'], chronicle: ['Chronicle', 'j'],
   history: ['Compendium', 'l'], almanac: ['Farmer’s year', 'a'], goals: ['Goals & honours', 'g'],
   'zoom-in': ['Zoom in', '='], 'zoom-out': ['Zoom out', '-'], home: ['Reset camera', 'Home'],
-  'speed-1': ['Speed 1', '1'], 'speed-2': ['Speed 2', '2'], 'speed-3': ['Speed 3', '3'], 'speed-4': ['Speed 4', '4'], 'speed-5': ['Speed 5', '5'],
+  'speed-1': ['Slow calendar', '1'], 'speed-2': ['4 days/s', '2'], 'speed-3': ['10 days/s', '3'], 'speed-4': ['40 days/s', '4'], 'speed-5': ['Maximum', '5'],
   'select-tile': ['Inspect / place tile (city)', 't'], alert: ['Next thing that needs you', 'x'], keys: ['Keys', '?']
 };
 const FIXED_KEYS = new Set(['Escape','Tab','Enter','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','q','e']);
@@ -208,7 +209,7 @@ document.addEventListener('pointerover', ev => { tipTouch = ev.pointerType === '
 document.addEventListener('pointerout', ev => { const el = ev.target.closest?.('[data-tip]'); if (el && !el.contains(ev.relatedTarget)) hideTip(el); });
 document.addEventListener('focusin', ev => { const el = ev.target.closest?.('[data-tip]'); if (el) showTip(el); });
 // A label has done its work once its button is pressed; left up, it sits over whatever the button opened beneath it.
-document.addEventListener('click', () => { if (!tipTouch) hideTip(); }, true);
+document.addEventListener('click', () => hideTip(), true);
 document.addEventListener('focusout', ev => hideTip(ev.target.closest?.('[data-tip]')));
 document.addEventListener('pointerdown', ev => { tipTouch = ev.pointerType === 'touch'; hideTip(); }, true);
 // A greyed button says why when it is pressed: a finger has no hover to read its tooltip with.
@@ -699,7 +700,13 @@ function updateHUD(redraw = false, effects = []) {
   const threat=world.settlement?.world?.threats[0], remoteRaid=threat&&!cityEncounter(threat,world.day);
   const field = renderer.military, band = field?.band, war = $('#war-alert');
   // At contact the clock drops to normal speed, once: the fight should not pass unseen at ×5.
-  if (band?.phase === 'fight' && contactSeen !== band.id) { contactSeen = band.id; if (speed > 1) { speed = 1; renderer.setActivity?.({paused,speed}); } sound.cue('alarm'); notify(`${band.name}: they have reached ${band.place}.`, true, 'military'); }
+  if (band?.phase === 'fight' && contactSeen !== band.id) {
+    contactSeen = band.id;
+    const slowed = speed > 1;
+    if (slowed) { speed = 1; budget = 0; renderer.setActivity?.({paused,speed}); }
+    sound.cue('alarm');
+    notify(`${band.name} reached ${band.place}.${slowed ? ' The clock slowed so you can respond.' : ''}`, true, 'military');
+  }
   war.hidden = !started || !(threat || band || field?.aftermath);
   if (!war.hidden && remoteRaid) war.querySelector('span').textContent = `Hinterland · ${threat.kind} · ${Math.max(0,threat.arrives-world.day)} d ↗`;
   else if (!war.hidden) war.querySelector('span').textContent = band ? (band.phase === 'fight' ? (band.defenders ? `Fighting at ${band.place}` : band.prepared === 'shelter' ? 'The enemy is at the empty farms' : `The enemy is at ${band.place}`) : band.phase === 'parley' ? 'The raiders wait for their price' : `${band.sea ? 'Pirates offshore' : band.phase === 'camp' ? 'War band camped' : 'War band on the march'} · ${band.days} d${band.sally ? ` · ${band.sally} men out` : ''}`) : field.aftermath.outcome === 'repelled' ? 'The enemy is driven off' : 'Farms are burning';
@@ -763,6 +770,7 @@ function updateHUD(redraw = false, effects = []) {
   const points = L ? dignitas(world) : 0;
   dig.hidden = !points;
   dig.textContent = points;
+  // Let the closing review take precedence when the census falls on the same day.
   checkYear();
   // The veil over the map follows the day's sky; the icon beside the date keeps the year's outlook.
   document.body.dataset.weather = started && viewLevel === 'city' ? skyOf(world) : '';
@@ -880,6 +888,7 @@ function renderFlow(kind) {
    ${(kind === 'treasury' || kind === 'grain') && series.filter(x => Number.isFinite(x[kind])).length > 2 ? `<div class="flow-spark">${sparkline(series.map(x => x[kind]), FLOW_TITLES[kind], 260, 44)}<small>Month by month</small></div>` : kind === 'population' ? `<div class="flow-spark">${sparkline(world.stats.populationHistory.map(h => h.count), 'Residents', 260, 44)}<small>Month by month</small></div>` : ''}
    ${now.context ? `<p class="flow-net">${signed(now.net)} residents</p>` : flowTable(now)}
    ${now.context ? `<ul class="flow-context">${now.context.map(([label, value, icon, tone]) => `<li class="${tone}">${ico(icon, 18)}<span>${e(label)}</span><b>${e(value)}</b></li>`).join('')}</ul>` : ''}
+   ${kind === 'timber' && world.logistics?.wildlife?.length ? `<p class="small">${world.conserve ? 'Conservative land use has stopped public hunting.' : 'Every 90 days hunters spend 1 timber per animal for 6 meat. Conservative land use stops these hunts.'}</p>` : ''}
    <button class="text-button" data-panel="${FLOW_PANEL[kind][0]}">${FLOW_PANEL[kind][1]}</button>`;
   paintIcons(pop);
 }
@@ -887,7 +896,10 @@ function openFlow(kind, anchor) {
   const pop = $('#flow-pop');
   if (flowOpen === kind && !pop.hidden) { closeFlow(); return; }
   flowOpen = kind; renderFlow(kind); pop.hidden = false;
-  const r = anchor.getBoundingClientRect(); pop.style.left = `${Math.max(8, Math.min(innerWidth - pop.offsetWidth - 8, r.left + r.width / 2 - pop.offsetWidth / 2))}px`; pop.style.top = `${r.bottom + 8}px`;
+  const r = anchor.getBoundingClientRect(), rail = $('.rail').getBoundingClientRect();
+  const left = rail.left < 40 && rail.height > rail.width ? rail.right + 8 : 8;
+  pop.style.left = `${Math.min(innerWidth - pop.offsetWidth - 8, Math.max(left, r.left + (r.width - pop.offsetWidth) / 2))}px`;
+  pop.style.top = `${r.bottom + 8}px`;
 }
 function closeFlow() { flowOpen = null; $('#flow-pop').hidden = true; }
 
@@ -926,8 +938,16 @@ function updateGoals() {
     const key = campaignKey(world), record = progress.campaigns[key] ??= {};
     let changed = false;
     for (const g of set.goals) if (g.state === 'met') { record[g.id] = world.day; changed = true; notify(`Goal reached: ${g.text}`, false, 'laurel', 'honour'); }
+    // A replay of the same seed can reach closing day with a different balance.
+    if (!termReviewed && world.day === set.deadline && !panel) delete record.closing;
     if (closeTerm(world,record)) changed=true;
-    if (world.day >= set.deadline && !termReviewed) { termReviewed = record.reviewed = true; changed = true; if (!panel) openPanel('goals'); }
+    if (world.day >= set.deadline && !termReviewed && !panel) {
+      // Mark the review only when we can display it. Closing it leaves the clock stopped.
+      termReviewed = record.reviewed = true;
+      changed = true; paused = true; budget = 0;
+      if (document.body.classList.contains('photo')) togglePhoto(false);
+      openPanel('goals');
+    }
     if (passedOver(world) && !record.passedOver) { record.passedOver = world.day; changed = true; paused = true; openPanel('goals'); }
     if (changed) saveProgress();
   }
@@ -956,20 +976,24 @@ function updateGuide() {
   const guide = $('#guide');
   guide.hidden = !started || !settings.guide || !!lessonOf(world) || viewLevel !== 'city' || selected !== null || !!tool || !!category;
   if (guide.hidden) return;
-  const steps = guideSteps(world), index = steps.findIndex(s => !s.done);
+  const live = officeAdvice(world).filter(tip => !dismissedTips.has(tip.key));
+  if (live[0]?.tone === 'bad') { showAdvice(guide, live[0]); return; }
+  const steps = guideSteps(world), index = steps.findIndex((s,i) => !s.done && !dismissedTips.has('step-'+i));
   // The guide is for the first year: after it the advisers' notes take over, whatever was left undone.
-  if (index < 0 || world.day >= 360) { showAdvice(guide); return; }
+  if (index < 0 || world.day >= 360) { showAdvice(guide, advice(live)[0]); return; }
+  // Time-sensitive work takes precedence over routine errands once the player has started.
+  if (index > 0 && live.length) { showAdvice(guide, live[0]); return; }
   const current = steps[index], missing = current.tool === 'road' ? isolatedHomes(world) : [];
   const home = world.map.tiles[missing[0]];
   const locate = home ? `<button class="lane-link" data-tile="${home.id}">${ico('target', 17)}${missing.length} off the forum road · Show the nearest</button>` : '';
   const key = `${index}:${current.tile ?? ''}:${current.text}:${missing.length}:${home?.id}`;
   if (guide.dataset.step === key) return;
   guide.dataset.step = key;
-  guide.innerHTML = `<span class="guide-ico guide-picture">${guidePicture(current.tool, current.panel)}</span><span class="guide-text"><strong>${e(current.title)}</strong><small>${e(current.text)}</small>${locate}</span><button class="guide-go" ${current.tile != null ? `data-tile="${current.tile}"` : current.tool ? `data-tool="${current.tool}"` : `data-panel="${current.panel}"`} aria-label="${current.tile != null ? 'Locate construction' : e(current.title)}" data-tip="${current.tile != null ? 'Locate construction' : 'Do it'}">${ico('forward', 22)}</button><span class="guide-track" aria-label="Step ${index + 1} of ${steps.length}">${steps.map(s => `<i class="${s.done ? 'done' : ''}"></i>`).join('')}</span><button class="x" data-action="hide-guide" aria-label="Hide guide" data-ico-btn="close"></button>`;
+  guide.innerHTML = `<span class="guide-ico guide-picture">${guidePicture(current.tool, current.panel)}</span><span class="guide-text"><strong>${e(current.title)}</strong><small>${e(current.text)}</small>${locate}<button class="guide-skip" data-action="dismiss-tip" data-key="step-${index}">Skip this step</button></span><button class="guide-go" ${current.tile != null ? `data-tile="${current.tile}"` : current.tool ? `data-tool="${current.tool}"` : `data-panel="${current.panel}"`} aria-label="${current.tile != null ? 'Locate construction' : e(current.title)}" data-tip="${current.tile != null ? 'Locate construction' : 'Do it'}">${ico('forward', 22)}</button><span class="guide-track" aria-label="Step ${index + 1} of ${steps.length}">${steps.map(s => `<i class="${s.done ? 'done' : ''}"></i>`).join('')}</span><button class="x" data-action="hide-guide" aria-label="Hide guide" data-ico-btn="close"></button>`;
   paintIcons(guide);
 }
 
-function advice() {
+function advice(live = officeAdvice(world)) {
   const tips = [], food = foodSummary(world), L = world.living, m = Math.floor((world.day % 360) / 30);
   const wells = world.map.tiles.filter(t => (BUILDINGS[t.building?.type]?.role || t.building?.type) === 'well' && t.building.progress === 100).length;
   if (world.decisions.length) tips.push({ key: 'petitions', icon: 'petition', title: `${world.decisions.length} petition${world.decisions.length > 1 ? 's' : ''} at the council`, text: 'Petitioners wait for your answer; silence costs support.', panel: 'council' });
@@ -979,6 +1003,7 @@ function advice() {
   if (!wells) tips.push({ key: 'well', icon: 'well', title: 'No public well', text: 'Fire and fever spread where water is far.', tool: 'well' });
   if (world.treasury < 300) tips.push({ key: 'coin', icon: 'coin', title: 'The chest is nearly empty', text: 'Raise the assessment a little or pause new works.', panel: 'economy' });
   if (L?.war) tips.push({ key: 'war', icon: 'military', title: L.war, text: 'Expect requisitions, the tributum and levies. Keep grain in hand.', panel: 'chronicle' });
+  tips.push(...live);
   const seasonal = almanacForWorld(world);
   if (seasonal.calendar.profile === 'mediterranean-v1') {
     if (seasonal.month.tags.length) tips.push({ key: 'crop-window', icon: seasonal.month.icon, title: 'Seasonal crop work', text: seasonal.month.work, panel: 'almanac' });
@@ -989,12 +1014,12 @@ function advice() {
   return tips.filter(t => !dismissedTips.has(t.key));
 }
 const dismissedTips = new Set();
-function showAdvice(guide) {
-  const tip = advice()[0];
+function showAdvice(guide, tip) {
   if (!tip) { guide.hidden = true; guide.dataset.step = ''; return; }
-  if (guide.dataset.step === `tip:${tip.key}`) return;
-  guide.dataset.step = `tip:${tip.key}`;
-  guide.innerHTML = `<span class="guide-ico guide-picture">${guidePicture(tip.tool, tip.panel, tip.icon)}</span><span class="guide-text"><strong>${e(tip.title)}</strong><small>${e(tip.text)}</small></span><button class="guide-go" ${tip.tool ? `data-tool="${tip.tool}"` : `data-panel="${tip.panel}"`} data-tip="Go">${ico('forward', 22)}</button><button class="x" data-action="dismiss-tip" data-key="${tip.key}" aria-label="Dismiss advice" data-ico-btn="close"></button>`;
+  const key = `tip:${tip.key}:${tip.title}:${tip.text}`;
+  if (guide.dataset.step === key) return;
+  guide.dataset.step = key;
+  guide.innerHTML = `<span class="guide-ico guide-picture">${guidePicture(tip.tool, tip.panel, tip.icon)}</span><span class="guide-text"><strong>${e(tip.title)}</strong><small>${e(tip.text)}</small></span><button class="guide-go" ${tip.tool ? `data-tool="${tip.tool}"` : `data-panel="${tip.panel}"`} aria-label="${e(tip.action?.label || tip.title)}" data-tip="${e(tip.action?.label || tip.title)}">${ico('forward', 22)}</button><button class="x" data-action="dismiss-tip" data-key="${tip.key}" aria-label="Dismiss advice" data-ico-btn="close"></button>`;
   paintIcons(guide);
 }
 
@@ -1005,7 +1030,7 @@ function checkYear() {
   if (years.length > seenYears && settings.yearCards !== false) {
     seenYears = years.length;
     yearShown = years.at(-1);
-    if (!panel) openPanel('year');
+    if (!panel && world.day !== campaignGoals(world)?.years * 360) openPanel('year');
   } else seenYears = years.length;
 }
 let yearShown = null;
@@ -1426,7 +1451,7 @@ function startGame(candidate, generation) {
   news.reset(world); renderer.distribution = null; renderer.dayFraction = 0;
   $('#toasts').replaceChildren();
   $$('[data-view-level]').forEach(b=>{b.disabled=false;});
-  uiSeen.clear(); goalsHTML = ''; flowHistory = [flowSnapshot(candidate)]; flowOpen = null; $('#flow-pop').hidden = true; lessonCelebrated = !!lessonOf(candidate) && !!progress.lessons[lessonOf(candidate).id]; termReviewed = !!progress.campaigns[campaignKey(candidate)]?.reviewed;
+  uiSeen.clear(); goalsHTML = ''; flowHistory = [flowSnapshot(candidate)]; flowOpen = null; $('#flow-pop').hidden = true; lessonCelebrated = !!lessonOf(candidate) && !!progress.lessons[lessonOf(candidate).id]; termReviewed = candidate.day >= campaignGoals(candidate)?.years * 360 && !!progress.campaigns[campaignKey(candidate)]?.reviewed;
   started = true; applyLessonGates();
   renderBuildTray();
   ruralSelection = null; rural.selection = null; rural.setWorld(world); rural.resetCamera();
@@ -1444,7 +1469,7 @@ function startGame(candidate, generation) {
   renderer.focusCivic?.();
   warmPreviews();
   if (settings.audio) sound.setEnabled(true).catch(() => notify('Sound could not start. Enable it in Settings.', true));
-  if (!lessonOf(world)) notify('Your year of office begins.', false, 'laurel');
+  if (!lessonOf(world) && !world.day) notify('Your year of office begins.', false, 'laurel');
 }
 
 // Persistence/dev-tool boundary. All local client command/time publication is journaled.
@@ -1548,7 +1573,7 @@ function simpleSettings() {
    <label class="opt">${ico('landscape', 30)}<span>Detail</span><select id="graphics-setting" aria-label="Landscape detail"><option value="auto" ${q === 'auto' ? 'selected' : ''}>Adaptive</option><option value="ultra" ${q === 'ultra' ? 'selected' : ''}>Full (any GPU)</option><option value="low" ${q === 'low' ? 'selected' : ''}>Light</option><option value="canvas" ${q === 'canvas' ? 'selected' : ''}>Illustrated 2D</option></select></label>
    ${toggle('light-setting', 'The Roman day', 'fair', settings.livingLight !== false, 'The sun crosses the sky through the twelve hours; lamps are lit at night. Off keeps a fixed afternoon')}
    ${toggle('motion-setting', 'Calm motion', 'eye', settings.reducedMotion, 'Still water and fewer moving figures')}
-   ${toggle('guide-setting', 'First-year guide', 'howto', settings.guide !== false, 'The step-by-step card at the top left during your first year')}
+   ${toggle('guide-setting', 'Guide & advice', 'howto', settings.guide !== false, 'First-year steps and advice as conditions change. Turn on to restore skipped steps.')}
    ${toggle('hover-setting', 'Hover cards', 'info', settings.hoverCards !== false, 'A small card naming whatever the pointer rests on')}
    ${toggle('sources-setting', 'Sources', 'history', !!settings.sources, 'Show where names and rules come from')}
    ${toggle('latin-setting', 'Latin names', 'rome', !!settings.latin, 'Works, goods, crops and dates in Latin')}
@@ -1625,7 +1650,7 @@ function renderPanelBody() {
   if (panel === 'settings') { setHeader('settings', 'Settings'); body.innerHTML = simpleSettings(); return; }
   if (panel === 'advanced') { setHeader('advanced', 'Advanced', 'The record office: replays, packs, multiplayer'); body.innerHTML = advancedSettings(); const c = body.querySelector('#commentary-setting'); if (c) c.checked = settings.commentary === true; return; }
   if (panel === 'menu') { setHeader('menu', 'Ager Romanus', dateLabel(world.day)); body.innerHTML = gameMenu(); return; }
-  if (panel === 'goals') { const lesson = lessonOf(world); setHeader('goals', lesson ? `Lesson ${LESSONS.indexOf(lesson) + 1} · ${lesson.title}` : 'Goals', lesson ? lesson.teaches : campaignGoals(world) ? 'Your years in public life' : 'Your standing'); body.innerHTML = goalsPanel(world, { seen: uiSeen }, progress) + (lesson ? '' : `<p><button class="text-button" data-panel="timeline">The story of the town, and how your house and the town stand ↗</button></p><h3 class="goals-honours">Honours and deeds</h3>${panelHero(world, 'honours')}${storyPanel(world)}`); paintIcons(body); return; }
+  if (panel === 'goals') { const lesson = lessonOf(world); setHeader('goals', lesson ? `Lesson ${LESSONS.indexOf(lesson) + 1} · ${lesson.title}` : 'Goals', lesson ? lesson.teaches : campaignGoals(world) ? 'Your years in public life' : 'Your standing'); body.innerHTML = goalsPanel(world, { seen: uiSeen, shared: !!remote.view }, progress) + (lesson ? '' : `<p><button class="text-button" data-panel="timeline">The story of the town, and how your house and the town stand ↗</button></p><h3 class="goals-honours">Honours and deeds</h3>${panelHero(world, 'honours')}${storyPanel(world)}`); paintIcons(body); return; }
   if(panel==='weather'&&canTend(world)){
     setHeader('rain','Weather & soil','Eight days in the fields');
     openWeather(body,world,weatherState,issue,townName());
@@ -1756,10 +1781,22 @@ function hubTabs(hub) {
   return HUBS[hub][1].filter(([key]) => { const base = key.split(':')[0]; return (base !== 'realm' || world?.settlement?.realm) && (key !== 'weather' || canTend(world)) && (key !== 'signals' || canSignal(world)) && (key !== 'quarter' || watchAvailable(world)) && (key !== 'water' || waterAvailable(world)) && (key !== 'fair' || canFair(world)) && (key !== 'provisions' || world?.economy) && (key !== 'realm:peoples' || world.settlement.realm.peoples.length) && (!lesson || base === 'history' || lesson.panels.includes(base)); });
 }
 function openHub(hub) { const tabs = hubTabs(hub); if (tabs.length) openPanel(tabs.some(([k]) => k === lastTab[hub]) ? lastTab[hub] : tabs[0][0]); }
+$('#farm-view').addEventListener('change', ev => {
+  openPanel(ev.target.value);
+  $('#farm-view').focus();
+});
 function renderHubTabs() {
   const nav = $('#hub-tabs'), key = panelKey(), hub = started && Object.keys(HUBS).find(h => HUBS[h][1].some(([k]) => k === key)), tabs = hub ? hubTabs(hub) : [];
   if (hub && ['advisors','people','provisions','resources','council','economy','chronicle','realm:trade'].includes(key)) {
     $('#modal-kicker').textContent = HUBS[hub][0];
+  }
+  // Keep the individual registers available to Find, lessons and adviser links.
+  const farming = hub === 'town' ? tabs.filter(([k]) => ['provisions','weather','almanac'].includes(k)) : [];
+  const selected = farming.find(([k]) => k === key);
+  $('#farm-switch').hidden = !selected || farming.length < 2;
+  if (farming.length > 1) {
+    tabs.splice(tabs.indexOf(farming[0]), farming.length, [(selected || farming[0])[0], 'Farming', 'spring']);
+    if (selected) $('#farm-view').replaceChildren(...farming.map(([k,label]) => new Option(label,k,false,k === key)));
   }
   nav.hidden = tabs.length < 2; if (hub) lastTab[hub] = key;
   const body = $('#modal-body');
@@ -2291,6 +2328,11 @@ async function action(name, el = null) {
       if(!ok&&panel==='settings'&&el.isConnected&&!sound.ready())$('#mix-hint').textContent='Sound is paused. Turn sound on to listen.';
       break;
     }
+    case 'continue-town':
+      if (!remote.view && panel === 'goals' && world.day >= campaignGoals(world)?.years * 360) {
+        wasPaused = false; budget = 0; closePanel();
+      }
+      break;
     case 'close': closePanel(); break;
     case 'cancel-tool': clearTool(); break;
     case 'deselect': selected = null; showReach(null); renderer.setSelected(null); if (renderer.unit) renderer.selectUnit(null); else updateInspector(); break;
@@ -2595,7 +2637,7 @@ document.addEventListener('change', ev => {
   } else if (el.id === 'latin-setting' || el.id === 'latin-names') {
     settings.latin = el.checked; $('#latin-names').checked = el.checked; persistSettings(); setLatinNames(el.checked); updateHUD(true); updateInspector(); if (panel) renderPanel();
   } else if (el.id === 'sources-setting') { settings.sources = el.checked; persistSettings(); document.body.classList.toggle('sources', el.checked);
-  } else if (el.id === 'guide-setting') { settings.guide = el.checked; persistSettings(); $('#guide').dataset.step = ''; updateGuide(); }
+  } else if (el.id === 'guide-setting') { settings.guide = el.checked; if (el.checked) dismissedTips.clear(); persistSettings(); $('#guide').dataset.step = ''; updateGuide(); }
   else if (el.id === 'year-setting') { settings.yearCards = el.checked; persistSettings(); }
   else if (el.id === 'hover-setting') { settings.hoverCards = el.checked; persistSettings(); hideHoverCard(); }
   else if (el.id === 'rust-core-setting') { settings.rustCore = el.checked; persistSettings(); setRustCore(el.checked); }

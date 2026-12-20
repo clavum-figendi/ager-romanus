@@ -77,29 +77,31 @@ export const placeOf = scenario => PLACES.find(p => p.scenarios.includes(scenari
 /** A close crop of the map around one town, for small cards. */
 export function titleMapCrop(placeId, w = 176, h = 99) {
   const p = PLACES.find(x => x.id === placeId), [x, y] = p ? pinAt(p) : project(12.48, 41.89);
-  return titleMapSVG(placeId).replace(`viewBox="0 0 ${W} ${H}"`, `viewBox="${(x - w / 2).toFixed(1)} ${(y - h / 2).toFixed(1)} ${w} ${h}" preserveAspectRatio="xMidYMid slice"`);
+  return titleMapSVG(placeId, true).replace(`viewBox="0 0 ${W} ${H}"`, `viewBox="${(x - w / 2).toFixed(1)} ${(y - h / 2).toFixed(1)} ${w} ${h}" preserveAspectRatio="xMidYMid slice"`);
 }
 // Label offsets from a pin or a city mark: [x, y, anchor], scaled by the mark's radius.
 const LABEL = { left: [-1.5, .55, 'end'], right: [1.5, .55, 'start'], below: [0, 2.7, 'middle'], above: [0, -1.6, 'middle'] };
 const labelAt = (side, r) => { const [x, y, anchor] = LABEL[side] ?? LABEL.right; return `x="${(x * r).toFixed(1)}" y="${(y * r).toFixed(1)}" text-anchor="${anchor}"`; };
 const pinAt = p => { const [x, y] = project(...p.at), [dx, dy] = SETTING[p.id]?.[1] ?? [0, 0]; return [x + dx, y + dy]; };
 const named = (list, cls) => list.map(([text, lon, lat]) => { const [x, y] = project(lon, lat); return `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" class="${cls}">${text}</text>`; }).join('');
-export function titleMapSVG(selectedPlace) {
+export function titleMapSVG(selectedPlace, thumbnail = false) {
   const [rx, ry] = project(12.48, 41.89), land = landPath();
   // The chosen town is drawn last, over its neighbours.
   const pins = [...PLACES].sort((a, b) => (a.id === selectedPlace) - (b.id === selectedPlace)).map(p => {
     const [x, y] = pinAt(p), on = p.id === selectedPlace, r = on ? 9 : 5.6;
+    if (thumbnail) return `<g class="pin ${on ? 'on' : ''}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><circle r="${on ? 6 : 2.5}" class="pin-disc"/><circle r="${on ? 2.5 : 1}" class="pin-dot"/></g>`;
     return `<g class="pin ${on ? 'on' : ''}" data-place="${p.id}" data-scenarios="${p.scenarios.join(' ')}" role="button" tabindex="0" aria-label="${p.name}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><circle r="9" class="pin-reach"/><circle r="${r}" class="pin-disc"/>${on ? `<g transform="translate(-6.15,-6.15) scale(.256)">${ico(p.icon, 48).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g>` : '<circle r="1.9" class="pin-dot"/>'}<text ${labelAt(SETTING[p.id]?.[0] ?? p.label, r)} class="pin-label">${p.name}</text></g>`;
   }).join('');
   const cities = CITIES.map(([name, lon, lat, side]) => { const [x, y] = project(lon, lat); return `<g class="city" transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><rect x="-1.4" y="-1.4" width="2.8" height="2.8"/><text ${labelAt(side, 3.2)}>${name}</text></g>`; }).join('');
-  return `<svg class="title-map" viewBox="0 0 ${W} ${H}" role="group" aria-label="Map of the Roman Mediterranean: choose a town">
-  <defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="6" class="hatch"/></pattern>
-  <radialGradient id="sea" cx="45%" cy="55%" r="75%"><stop offset="0" stop-color="#2f6aa8" stop-opacity=".55"/><stop offset="1" stop-color="#1b3a5c" stop-opacity=".75"/></radialGradient></defs>
-  <rect width="${W}" height="${H}" rx="14" fill="url(#sea)" pointer-events="none"/><clipPath id="mapclip"><rect width="${W}" height="${H}" rx="14"/></clipPath><g clip-path="url(#mapclip)">
+  const prefix = thumbnail ? 'region-' : '';
+  return `<svg class="title-map" viewBox="0 0 ${W} ${H}" ${thumbnail ? 'aria-hidden="true" focusable="false"' : 'role="group" aria-label="Map of the Roman Mediterranean: choose a town"'}>
+  <defs><pattern id="${prefix}hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="6" class="hatch"/></pattern>
+  <radialGradient id="${prefix}sea" cx="45%" cy="55%" r="75%"><stop offset="0" stop-color="#2f6aa8" stop-opacity=".55"/><stop offset="1" stop-color="#1b3a5c" stop-opacity=".75"/></radialGradient></defs>
+  <rect width="${W}" height="${H}" rx="14" fill="url(#${prefix}sea)" pointer-events="none"/><clipPath id="${prefix}mapclip"><rect width="${W}" height="${H}" rx="14"/></clipPath><g clip-path="url(#${prefix}mapclip)">
   <g class="waves">${Array.from({ length: 14 }, (_, i) => `<path d="M${(70 + i * 149 % 420)},${(128 + i * 53 % 110)} q5,-3 10,0 t10,0"/>`).join('')}</g>
   <path d="${land}" class="land-edge"/><path d="${land}" class="land"/><path d="${land}" class="land-hatch"/>
   ${RIVERS.map(r => `<path d="${line(r)}" class="river"/>`).join('')}
-  ${named(LANDS, 'land-label')}${named(SEAS, 'sea-label')}${cities}
+  ${thumbnail ? '' : named(LANDS, 'land-label') + named(SEAS, 'sea-label') + cities}
   <g class="roma" transform="translate(${rx.toFixed(1)},${ry.toFixed(1)})"><path d="M0,-4 1.2,-1.2 4,-1.2 1.8,.6 2.6,3.6 0,1.8 -2.6,3.6 -1.8,.6 -4,-1.2 -1.2,-1.2Z"/><title>Roma</title></g>
   </g>${pins}</svg>`;
 }

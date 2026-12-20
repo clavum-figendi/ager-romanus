@@ -1,5 +1,6 @@
 // Advisors' reading of the town: each note interprets live figures with the rule behind
 // them and points at the screen where the player can act. Read-only presentation.
+import { officeAdvice } from './office-advice.js';
 import { getBuildings } from './content.js';
 import { foodSummary } from './view.js';
 import { harvestDayOf } from './living.js';
@@ -9,7 +10,7 @@ const months = n => (n >= 24 ? `${Math.floor(n / 12)} years` : `${n} month${n ==
 
 /** Notes ranked by urgency (bad, warn, then good), each with an icon, a reading and an action. */
 export function advisorNotes(w) {
-  const defs = getBuildings(w), tiles = w.map.tiles, notes = [];
+  const defs = getBuildings(w), tiles = w.map.tiles, notes = officeAdvice(w);
   const add = (tone, icon, title, text, action) => notes.push({ tone, icon, title, text, action });
   const role = t => defs[t.building?.type]?.role;
   const publicWorks = tiles.filter(t => t.owner !== 'private' && t.building?.progress === 100);

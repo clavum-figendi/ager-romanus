@@ -16,7 +16,7 @@ function climb(q){
  <path d="M0 13H300M0 30H300" stroke="#99754855" stroke-dasharray="3 4"/>
  <polygon points="0,52 ${points} 300,52" fill="#6ba59c80"/>
  <polyline points="${points}" stroke="#0f5a66" stroke-width="3" fill="none"/></svg>
- <small>${p.length-1} steps · ${rise} bands uphill · ${q.distance}/24 effort</small></div>`;
+ <small>${p.length-1} steps · ${rise ? `climb of ${rise} levels` : 'no climb'} · ${24-q.distance} of 24 effort points left</small></div>`;
 }
 
 export function openWater(body,w,state,issue,town){

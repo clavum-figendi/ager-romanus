@@ -21,7 +21,13 @@ try {
   await search('Water supply');
   await page.click('#hub-tabs [data-panel="advisors"]');
   await press('End');
-  assert.equal(await page.locator('#hub-tabs :focus').getAttribute('data-panel'), 'almanac');
+  assert.equal(await page.locator('#hub-tabs button').count(), 4);
+  assert.equal(await page.locator('#hub-tabs :focus').getAttribute('aria-label'), 'Farming');
+  for (const view of ['weather','almanac','provisions']) {
+    await page.selectOption('#farm-view',view);
+    assert.equal(await page.locator('#hub-tabs [aria-selected=true]').getAttribute('data-panel'),view);
+  }
+  await page.locator('#hub-tabs [aria-selected=true]').focus();
   await press('ArrowRight');
   assert.equal(await page.locator('#hub-tabs :focus').getAttribute('data-panel'), 'advisors');
   await press('Escape');

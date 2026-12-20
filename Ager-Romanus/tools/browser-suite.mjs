@@ -17,7 +17,7 @@ scripts.push('scene-fallback-motion.browser.mjs');
 scripts.push('audio-pack.browser.mjs','encounter.browser.mjs','civic-year.browser.mjs','country-clock.browser.mjs','mobile-hud.browser.mjs');
 scripts.push('works-impact.browser.mjs','build-planner.browser.mjs','input-preservation.browser.mjs','shared-ui.browser.mjs','route-confirm.browser.mjs','imported-art.browser.mjs','imported-art.offline.mjs');
 scripts.push('scene-static-batches.browser.mjs','walk.browser.mjs','interior.browser.mjs','inquest.browser.mjs','convoy.browser.mjs','lookout.browser.mjs','weather-fields.browser.mjs','signals.browser.mjs','water-service.browser.mjs','market-day.browser.mjs','night-watch.browser.mjs','field-office.browser.mjs');
-scripts.push('territory-targets.browser.mjs','office-navigation.browser.mjs');
+scripts.push('territory-targets.browser.mjs','office-navigation.browser.mjs','campaign-close.browser.mjs');
 scripts.push('city-picture.browser.mjs','hinterland-browser.mjs','territory-integration-browser.mjs','regional.browser.mjs','territory-region-integration.browser.mjs');
 scripts.push('living-offline.browser.mjs','layout.browser.mjs');
 scripts.push('sicily-browser.mjs','evidence-ui.browser.mjs');

@@ -42,7 +42,7 @@ try{
  assert.deepEqual([after.treasury,after.timber,after.stone],[w.treasury,w.timber,w.stone]);
  assert.equal(await page.evaluate(()=>document.activeElement?.dataset?.constructionApply),'319','focus survives accepted rerender');
  assert.match(await page.locator('#public-project-status').innerText(),/updated/i);
- assert.match(await form().locator('..').innerText(),/Allocated now: 18 workers/);
+ assert.match(await form().locator('..').innerText(),/Workers on site: 18/);
  await form().locator('..').locator('[data-tile="319"]').click();
  assert.equal(await page.locator('#inspector form[data-construction-project="319"]').count(),1);
  assert.doesNotMatch(await page.locator('#inspector').textContent(),/Available labour below one work crew/,'inspector must not confuse reserved labour with an absent construction crew');

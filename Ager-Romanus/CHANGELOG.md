@@ -1,5 +1,12 @@
 # Ager Romanus · Changelog
 
+## Unreleased · The closing account and town offices
+
+- The final review takes precedence over the annual census. Dismissing it leaves the calendar paused. Continue from Goals or save and return to the title.
+- Overview groups Provisions, Weather & soil and Farmer’s year under Farming. Find still opens each directly. Scroll the planting calendar on phones. Markets groups unreachable ports below accessible destinations.
+- Skip a guide step and get advice about fires, raids, field conditions, harvest work, water and market days. Turn the guide back on in Settings to restore skipped steps.
+- The timber account identifies public hunting and explains how to stop it. A coastal fight announces when it slows the clock. Speed names match the keyboard settings.
+
 ## Unreleased · Finding your way around town
 
 - Press / or Ctrl+K (Command+K on Mac) to find a public work, building group, map lens or office. Selecting a work starts placement. You still choose where it goes.

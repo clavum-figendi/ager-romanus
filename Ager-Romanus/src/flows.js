@@ -11,6 +11,7 @@ export function flowSnapshot(w) {
     day: w.day, journal: w.journal.length, treasury: w.treasury, grain: w.grain, population: w.population, timber: w.timber, stone: w.stone,
     tax: w.stats.taxCollected, fees: w.settlement?.fees ?? 0, trade: w.stats.tradePaid, upkeep: w.stats.maintenancePaid, sales: w.stats.privateMaterialSales, freight: w.logistics?.freight ?? 0,
     harvest: g.harvest, imports: g.imports, releases: g.releases, rations: g.rations, festivals: g.festivals, aid: g.aid, losses: g.losses,
+    hunted: w.logistics?.wildlife?.reduce((total, herd) => total + herd.hunted, 0) ?? 0,
     cutTimber: w.stats.resourceProduced?.timber ?? 0, cutStone: w.stats.resourceProduced?.stone ?? 0, usedTimber: consumed('timber'), usedStone: consumed('stone'),
   };
 }
@@ -29,7 +30,7 @@ export function flowReport(w, a, kind) {
   if (kind === 'grain') return { net: d('grain'), rows: sum([['Harvest tithe', d('harvest'), 'farm'], ['Imports arrived', d('imports'), 'landing'], ['Distributions', -d('releases'), 'bread'], ['Rations', -d('rations'), 'bread'], ['Feasts', -d('festivals'), 'temple'], ['Aid, levies and exports', -d('aid'), 'region'], ['Spoilage', -d('losses'), 'granary']].filter(r => r[1]), d('grain')) };
   if (kind === 'timber' || kind === 'stone') {
     const cut = kind === 'timber' ? 'cutTimber' : 'cutStone';
-    return { net: d(kind), rows: sum([[kind === 'timber' ? 'Felled by woodcutters' : 'Cut by quarries', d(cut), kind], ['New public works', -spent(kind), 'construction']].filter(r => r[1]), d(kind)) };
+    return { net: d(kind), rows: sum([[kind === 'timber' ? 'Felled by woodcutters' : 'Cut by quarries', d(cut), kind], ['Public hunting', kind === 'timber' ? -d('hunted') : 0, 'pasture'], ['New public works', -spent(kind), 'construction']].filter(r => r[1]), d(kind)) };
   }
   const room = w.housing - w.population, health = Math.round(w.cohorts.reduce((s, c) => s + c.health * c.count, 0) / Math.max(1, w.cohorts.reduce((s, c) => s + c.count, 0)));
   return { net: d('population'), rows: [], context: [

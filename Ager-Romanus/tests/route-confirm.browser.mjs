@@ -14,8 +14,9 @@ for(const width of [390,1440])test(`${width}px undo reserves space and diagnosti
  const undo=page.locator('#road-undo'),diagnostics=page.locator(width===390?'.rail [data-panel="advisors"]':'.rail [data-panel="advisors"]');assert.equal(await undo.isVisible(),true);await page.screenshot({path:`${out}/undo-${width}.png`});
  await diagnostics.click({timeout:1800});assert.equal(await page.locator('#modal-title').textContent(),'At a glance');await page.keyboard.press('Escape');
  
+ if(width===390) await page.click('[data-sheet="build"]');
  if(await page.locator('[data-category="water"]').getAttribute('aria-expanded')!=='true')await page.locator('[data-category="water"]').click();
- const undoBox=await undo.boundingBox();for(const selector of ['.chart-room','#construction-categories','#lens-toggle','#pause','.speeds'])assert.equal(intersects(undoBox,await page.locator(selector).boundingBox()),false,`undo cannot cover ${selector}`);
+ const undoBox=await undo.boundingBox();for(const selector of (width===390 ? ['#construction-categories','[data-mobile-tray]'] : ['.chart-room','#construction-categories','#lens-toggle','#pause','.speeds']))assert.equal(intersects(undoBox,await page.locator(selector).boundingBox()),false,`undo cannot cover ${selector}`);
  if(await page.locator('[data-category="water"]').getAttribute('aria-expanded')!=='true')await page.locator('[data-category="water"]').click();await page.screenshot({path:`${out}/catalogue-${width}.png`});assert.equal(intersects(await undo.boundingBox(),await page.locator('#build-flyout').boundingBox()),false,'undo cannot cover open catalogue');await page.locator('#build-tray [data-tool="well"]').click();await page.keyboard.press('Escape');await undo.click();assert.equal(await page.evaluate(()=>__AGER__.hash()),hash,'ordinary undo click still restores exact state');assert.deepEqual(page.errors,[]);
 });
 for(const cause of ['modal','day','navigation'])test(`cancelled/stale ${cause} preview removes readiness and disables confirmation immediately`,async t=>{

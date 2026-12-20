@@ -59,7 +59,10 @@ const AMERICAN = new RegExp(`\\b(${Object.keys(BRITISH).join('|')})\\b`, 'gi');
 const respell = text => (/ /.test(text) || /^[A-Z]/.test(text)) && !/et al\.|\b(1[89]|20)\d\d\b|--|[{}=]|;(?! )|\.m?js\b/.test(text) ? text.replace(AMERICAN, w => { const r = BRITISH[w.toLowerCase()]; return w === w.toLowerCase() ? r : w === w.toUpperCase() ? w : r[0].toUpperCase() + r.slice(1); }) : text;
 // Two sentences the rules write (and saved campaigns keep) are put right where they are shown: an office is taken, not
 // "held" like a thing ("holds Prefect of the garrison"), and a lapsed petition's title is set off from the sentence about it.
-const mended = text => text.replace(/ holds (Latin colonial magistracy)(?=; (?:the runner-up|civic powers))/, ' holds the $1')
+const mended = text => text
+ .replace('Reserve physical seed first.', 'Put aside enough seed before sowing.')
+ .replace('Processing requires finite inputs and an available work slot.', 'Check the recipe, the stores and the work queue. Choose 1 to 20 batches and leave room for a job.')
+ .replace(/ holds (Latin colonial magistracy)(?=; (?:the runner-up|civic powers))/, ' holds the $1')
   .replace(/ holds ([A-Z][^;]*?)(?=; (?:the runner-up|civic powers))/, (_, office) => ` takes office as ${office[0].toLowerCase()}${office.slice(1)}`)
   .replace(/^(.+) has expired; the petitioners remember\.$/, '“$1” went unanswered; the petitioners remember.')
   // A day is a day: the player has no other kind.

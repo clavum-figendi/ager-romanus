@@ -32,3 +32,10 @@ test('the coast is drawn once, thinned to the scale of the map, and a crop keeps
   assert.ok(Math.abs(x + w / 2 - px) < 1 && Math.abs(y + h / 2 - py) < 1 && w / h > 1.5);
   assert.ok(box(titleMapCrop('nowhere')).every(Number.isFinite));
 });
+
+test('the Region button contains a decorative map without clipped names or extra tab stops', () => {
+  const crop = titleMapCrop('ostia');
+  assert.match(crop, /aria-hidden="true"/);
+  assert.doesNotMatch(crop, /<text|tabindex|data-place|role="button"/);
+  assert.match(crop, /class="pin on"/);
+});

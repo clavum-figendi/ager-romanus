@@ -1233,7 +1233,8 @@ dialog.campaign-briefing .briefing-caption { font-size: calc(12px * var(--ts, 1)
 body.photo #hover-card {display:none;}
 
 /* Farming calendar strip (frontier economy). */
-.crop-year { width: 100%; max-width: 760px; display: block; margin: .4rem 0 .2rem; }
+.crop-scroll { min-width:0; max-width:100%; overflow-x:auto; }
+.crop-year { min-width:705px; width: 100%; max-width: 760px; display: block; margin: .4rem 0 .2rem; }
 .crop-year text { font: calc(10px * var(--ts, 1)) var(--sans, sans-serif); fill: currentColor; opacity: .85; }
 .crop-year line { stroke: currentColor; opacity: .15; }
 
@@ -2563,3 +2564,9 @@ body.local-sky[data-weather="storm"] .weather-veil {background-color:#19233b25}
   .feed-item { width: 44px; height: 44px; }
   body.playing:has(#lens-list:not([hidden])) .feed { display: none; }
 }
+
+.guide-skip { justify-self: start; color: #f1ce89; text-decoration: underline; text-underline-offset: 3px; padding: 5px 0; font: 600 calc(13px * var(--ts, 1)) var(--sans); }
+#farm-switch { display:flex; align-items:center; justify-content:center; gap:12px; padding:6px; border-bottom:1px solid #94774665; font-weight:600 }
+#farm-view { min-height:36px; max-width:60%; font:inherit; color:inherit; background:#fff7e2; border:1px solid #92754a; border-radius:6px; padding:4px 8px }
+.vland.world .title-map { pointer-events:none; }
+.vland.world .land-hatch { fill:url(#region-hatch); }
