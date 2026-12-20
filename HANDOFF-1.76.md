@@ -1,6 +1,47 @@
-# Ager Romanus — handoff after 1.77.0
+# Ager Romanus — handoff after 1.78.0
 
-This file was last written for 1.67. Releases 1.68 to 1.76 (the short measure, the grain road, the field survey, the lookout, the night watch, market day, the water carriers, signal fires, weather and soil) are described in `Ager-Romanus/CHANGELOG.md` and the README; they have no handoff notes of their own. The first section below is the second interface pass, made at 1.77.0; the two after it are the earlier checks of 1.76.2 and 1.76.1. The older sections follow unchanged and are still accurate for the parts they cover.
+This file was last written for 1.67. Releases 1.68 to 1.76 (the short measure, the grain road, the field survey, the lookout, the night watch, market day, the water carriers, signal fires, weather and soil) are described in `Ager-Romanus/CHANGELOG.md` and the README; they have no handoff notes of their own. The first section below is the third interface pass, made at 1.78.0; then the second, at 1.77.0, and the earlier checks of 1.76.2 and 1.76.1. The older sections follow unchanged and are still accurate for the parts they cover.
+
+## 1.78.0 · Plain sight
+
+A third pass over the interface, with the question turned round: not whether each screen looks right, but whether what it says is so. Every hub tab, the settings, the game menu, the eight build trays, the eleven lenses, the inspector on twenty kinds of parcel, the placement card, the four map scales and the street view were opened at 1280×800 after 546 days of unattended play in Ostia; the title, the briefing, the town, the inspector and five panels at 390×844. Every icon was drawn on one sheet again. No rule changed: the state hash of a campaign, its saves and its replays are what they were.
+
+### The one that mattered
+
+`parcelFacts` (the inspector) told every public work that did not stand beside a reached street "No street to the forum: it cannot serve the town until one is built", and `cityDiagnostics` (At a glance) listed it under Needs attention. In a new Ostia that was five works on the first day: the well in its courtyard, the shipyard, the salt pans and two pastures. None of it was true. `hasRoadAccess` is read by `logistics.js` for the haul from a worksite's store, by the estates, by private workshops and by `privateInvestment`; no service radius asks for a street (`works-impact.js` has said so on the placement card since 1.63). `needsStreet` in `src/parcel-info.js` names the three roles that do depend on one (quarry, mine, forester), and both the fact sheet and the diagnostics now keep to them.
+
+### Where things went
+
+* **Disabled buttons.** One listener in `src/main.js` (`pointerup`, capture) shows the `title` or `data-tip` of a pressed `button:disabled` through `notify`. It relies on browsers dispatching pointer events on disabled controls, which current Chrome, Firefox and Safari do; where one does not, nothing happens and the tooltip is still there.
+* **Places in words.** `whereabouts(map, tile)` and `forumOf(map)` in `src/view.js`: bearing and distance from the forum, with the sheet's north at the top. Used by the water, watch and signal offices, the gods, works in progress, the land register, the lessons and the placement card. The inspector's Details no longer lists a position.
+* **Report prose.** `prose(text)` in `src/view.js` capitalises the first letter and groups thousands at display; the saved text is untouched. `respell` treated any sentence with a semicolon as code and skipped it; it now asks for a semicolon with no space after it.
+* **Months.** `MONTH_NAMES` in `src/view.js` says Quinctilis and Sextilis; `monthShort()` gives the chart heads (Quin, Sext).
+* **Defence.** `defenceWatch(w)` in `src/settlement-world-ui.js` (news of the roads and the watch's standing orders) is appended to the Defence tab in `renderPanelBody`. `worldPanel` keeps both only for a campaign with no realm, which has no Defence tab.
+* **Trays.** `whyBlocked(def, own)` in `src/main.js`; a long tray is a wrapping grid that scrolls down (`.build-tray.many`), with `more-down` set by the same observer that sets `more-right`.
+* **Field cards.** `plain()` in `src/frontier-economy-ui.js` turns the rules' "seasonal window" answer into the date the window opens. The rule's own message was left alone.
+* **Icons.** `music`, `sound`, `mute`, `world`, `advisors`, `economy`, `diadem`, `cheese`, `milk` redrawn; `milestone` added; pennants taken off `tower` and `emporium`; `harbor` carries a sail.
+
+### Checks at 1.78.0
+
+`npm run validate` clean. Node suite (`node --import ./tools/playwright-system-chrome.mjs --test tests/*.test.js`): 994 tests, 993 pass, 1 skipped, as at 1.77.0. Browser checks, all 90 run to the end with a system Chrome on a software rasteriser (`npm run test:browser:report`): 78 pass, 12 fail, the same twelve as at 1.77.0, 1.76.2 and 1.76.1. An unattended play of Ostia for 546 days and a second of 200 days on a phone-sized screen raised no script error.
+
+Three checks failed on the first run and were looked into. `works-impact` was a real fault of this release's own making: with the shorter inspector, the card of a newly commissioned work put its Cancel project button where the placement card's Confirm had been, so the second tap of a double tap cancelled the work. `cancel-project` is now ignored for 800 ms after a confirmation (`confirmedAt` in `src/main.js`). `first-year` asserted that some report in the Chronicle carries a priority label; on the first day all are routine and routine no longer has one, so the check now asserts the entries and the absence of a routine label. `living-offline` waits 60 s for the ninetieth day at "10 days a second"; this machine gives about 1.7, the same for the 1.77.0 file, and the check passes when nothing else is running.
+
+Tests changed with the interface: `civic-year.test.js` and `civic-year.browser.mjs` (the watch's orders are read from the Defence page), `world.browser.mjs` (the section is headed Neighbours), `works-impact.test.js` and `works-impact.browser.mjs` (the placement card's sentence; a stub for `whereabouts`), `first-year.browser.mjs`.
+
+Reference SHA-256: client `f2ddc1dbd2057f1389bec9f05d7a179d5f81cd46ec6e3374feb8e3d01cfea96f`, server `68e598d11f97568c4f41448fae7365086235480f9677fe5123333c15ddaa092e` (the server bundle is byte for byte that of 1.77.0).
+
+Not run: the Rust core and the WebAssembly module were not rebuilt (no rule and no world state changed); nothing was looked at on a real GPU or a real phone; no audio was listened to.
+
+### Found and left
+
+* **Paintings out of their time.** Several of the embedded plates show the army of two centuries later (banded armour, crested Imperial helmets, a red vexillum in a town of 240 BCE): the report of a recruitment demand, the Service to Rome tile of the Compendium, the banner of Signal fires, which also has two smoking volcanoes on its horizon. They are images, not drawings in code, and were not repainted. They want replacing with Republican kit: mail or a pectoral, the Montefortino helmet, the oval scutum.
+* **The sparklines forget.** `series` in `src/main.js` is sampled while the game runs and is not saved, so after Continue the trend lines of public grain and goodwill are dashes until two months have passed. `world.living.years` seeds the treasury only.
+* **Road · 1 and Road · 5** in the grain convoys are route numbers and mean nothing to a player.
+* **Three farming tabs** still stand side by side under Overview; the two crop calendars now at least agree on names and colours.
+* **Photo mode** keeps its name, though its sign is a painted panel.
+* "Its local labour returns after 180 game days" and other sentences the rules write are shown as written.
+* The items left at 1.77.0 and 1.76.2 below still stand, except Defence under Trade, the two calendars of months, the inspector's three chips, the Menu effects control and the reasons of disabled buttons, which this release answers.
 
 ## 1.77.0 · A second look
 

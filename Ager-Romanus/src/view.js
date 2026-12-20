@@ -5,9 +5,22 @@ import { townOf } from './towns.js';
 import { electionForecast } from './society.js';
 import { sitsIn } from './house.js';
 /** The months of the farmer's year, by the sun: tables of sowing and harvest use these, not the civil date. */
-const MONTH_NAMES = ['March','April','May','June','July','August','September','October','November','December','January','February'];
+// Quinctilis and Sextilis, as in every date the game gives: they became July and August under Caesar and Augustus.
+const MONTH_NAMES = ['March','April','May','June','Quinctilis','Sextilis','September','October','November','December','January','February'];
 /** The twelve months of the farmer's year by the sun, from the spring; in Latin, by their Republican names. */
 export const monthNames = () => latinNames() ? LATIN_MONTHS.slice(0, 12) : MONTH_NAMES;
+/** The same months cut short for the head of a chart: three letters, four for the two that would otherwise be Qui and Sex. */
+export const monthShort = () => monthNames().map(m => m.slice(0, /^(Quin|Sext)/.test(m) ? 4 : 3));
+const WINDS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
+/** The forum parcel of a map, from which a place is reckoned. */
+export const forumOf = map => map.tiles.find(t => t.building?.type === 'forum') ?? null;
+/** Where a parcel lies, in words a player can find on the map: its bearing and distance from the forum (the sheet has north at the top). */
+export function whereabouts(map, tile, forum = forumOf(map)) {
+  if (!tile) return '';
+  if (!forum) return `${tile.x + 1}, ${tile.y + 1}`;
+  const dx = tile.x - forum.x, dy = tile.y - forum.y, d = Math.max(Math.abs(dx), Math.abs(dy));
+  return d <= 1 ? 'by the forum' : `${d} lots ${WINDS[(Math.round(Math.atan2(dx, -dy) / (Math.PI / 4)) + 8) % 8]} of the forum`;
+}
 /** The player's own household group: its coin is the family purse, apart from the town's treasury. */
 export const familyOf=w=>w.society?.groups.find(g=>g.id===w.society.actors.find(a=>a.id===w.society.player)?.group)??null;
 /** Messengers on the road, soonest first: { command, sent, due }. */
@@ -43,13 +56,15 @@ export const reportLine = o => `${o.subject === 'price' ? (o.estimate / 100).toF
 // they are part of saved state; prose is respelled where it is shown. Identifiers (one lower-case word), citations, command lines and code are left alone.
 const BRITISH = { labor: 'labour', laborer: 'labourer', laborers: 'labourers', laboring: 'labouring', harbor: 'harbour', harbors: 'harbours', defense: 'defence', defenses: 'defences', neighbor: 'neighbour', neighbors: 'neighbours', neighboring: 'neighbouring', favor: 'favour', favors: 'favours', favorable: 'favourable', honor: 'honour', honors: 'honours', honoring: 'honouring', honored: 'honoured', favored: 'favoured', favoring: 'favouring', neighborhood: 'neighbourhood', plow: 'plough', plowing: 'ploughing', traveler: 'traveller', travelers: 'travellers', theater: 'theatre' };
 const AMERICAN = new RegExp(`\\b(${Object.keys(BRITISH).join('|')})\\b`, 'gi');
-const respell = text => (/ /.test(text) || /^[A-Z]/.test(text)) && !/et al\.|\b(1[89]|20)\d\d\b|--|[{}=;]|\.m?js\b/.test(text) ? text.replace(AMERICAN, w => { const r = BRITISH[w.toLowerCase()]; return w === w.toLowerCase() ? r : w === w.toUpperCase() ? w : r[0].toUpperCase() + r.slice(1); }) : text;
+const respell = text => (/ /.test(text) || /^[A-Z]/.test(text)) && !/et al\.|\b(1[89]|20)\d\d\b|--|[{}=]|;(?! )|\.m?js\b/.test(text) ? text.replace(AMERICAN, w => { const r = BRITISH[w.toLowerCase()]; return w === w.toLowerCase() ? r : w === w.toUpperCase() ? w : r[0].toUpperCase() + r.slice(1); }) : text;
 // Two sentences the rules write (and saved campaigns keep) are put right where they are shown: an office is taken, not
 // "held" like a thing ("holds Prefect of the garrison"), and a lapsed petition's title is set off from the sentence about it.
 const mended = text => text.replace(/ holds (Latin colonial magistracy)(?=; (?:the runner-up|civic powers))/, ' holds the $1')
   .replace(/ holds ([A-Z][^;]*?)(?=; (?:the runner-up|civic powers))/, (_, office) => ` takes office as ${office[0].toLowerCase()}${office.slice(1)}`)
   .replace(/^(.+) has expired; the petitioners remember\.$/, '“$1” went unanswered; the petitioners remember.');
 export const shown = value => respell(mended(String(value ?? '').replace(/ \((?:composite|inferred|schematic|gameplay office|fictional[^)]*)\)|; schematic Agyrium district, NOT surveyed ancient parcels/g, '')));
+/** A report as the rules wrote it, set for reading: a capital to begin with and large figures in thousands. The saved text is left as it is. */
+export const prose = text => shown(text).replace(/^[a-z]/, c => c.toUpperCase()).replace(/(?<![\d.,])\d{4,}(?![\d.]| BCE| CE)/g, d => Number(d).toLocaleString('en'));
 /** Patrons and commissioners the sources name, by the short form of the name the game uses. */
 const REAL_PEOPLE = new Set(['Gaius Lutatius', 'Lucius Manlius', 'Gnaeus Cornelius Scipio', 'Quintus Minucius Thermus', 'Lucius Canuleius', 'Lucius Licinius Crassus', 'Gaius Julius Caesar', 'Claudius Marcellus', 'Apollodorus Pyragrus']);
 const bare = name => String(name ?? '').replace(/ \((?:composite|inferred|schematic)\)/g, '');

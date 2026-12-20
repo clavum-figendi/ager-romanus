@@ -58,7 +58,7 @@ for (const [width, height, graphicsQuality] of [[390, 844, 'canvas'], [1440, 900
     assert.equal(await page.evaluate(() => __AGER__.hash()), before.hash, 'first tap is read-only');
     assert.equal(await page.getByRole('button', { name: 'Confirm', exact: true }).isEnabled(), true);
     assert.match(await page.locator('#placement').textContent(), /homes newly reached.*already served/s);
-    assert.match(await page.locator('#placement').textContent(), /not households or a health forecast/);
+    assert.match(await page.locator('#placement').textContent(), /not a health or growth forecast/);
     const confirm = await page.getByRole('button', { name: 'Confirm', exact: true }).boundingBox();
     assert.ok(confirm.width >= 44 && confirm.height >= 44, 'explicit confirm is touch-sized');
     const hit = await page.evaluate(({ x, y, width, height }) => document.elementFromPoint(x + width / 2, y + height / 2)?.closest('[data-action]')?.dataset.action, confirm);

@@ -1,5 +1,5 @@
 // The wider world in the packaged game: Harsh difficulty and strict information chosen on the title
-// screen, estimated figures in the top bar, Dangers & neighbours read, mules bought and summer
+// screen, estimated figures in the top bar, the neighbours read, mules bought and summer
 // pastures turned on from the Region & trade panel, and the year's armies on the region map.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
@@ -30,7 +30,7 @@ try {
   const panel = page.locator('#modal-body .world');
   await panel.waitFor();
   const text = await panel.textContent();
-  for (const s of ['Dangers & neighbours', 'Harsh difficulty', 'strict information', 'Fears us', 'Pigs', 'Enslaved workers', 'Latin colonies']) assert.ok(text.includes(s), `panel shows ${s}`);
+  for (const s of ['Neighbours', 'Harsh difficulty', 'strict information', 'Fears us', 'Pigs', 'Enslaved workers', 'Latin colonies']) assert.ok(text.includes(s), `panel shows ${s}`);
   assert.equal(await panel.locator('tbody tr').count(), w.neighbors.length);
   assert.match(await panel.locator('tbody tr').first().textContent(), /none|slight|some|strong|intense/, 'feelings in words under strict information');
   await panel.locator('[data-action="buy-mules"]').click();
@@ -48,5 +48,5 @@ try {
   assert.equal(validateWorld(await page.evaluate(() => __AGER__.snapshot())), true);
   if (process.env.WORLD_SHOT) { await page.locator('[data-action="outer-atlas"]').click(); await page.waitForTimeout(800); await page.screenshot({ path: process.env.WORLD_SHOT }); }
   assert.deepEqual(errors, []);
-  console.log('World browser PASS: Harsh + strict options, estimated top bar, Dangers & neighbours, mules and summer pastures journaled, region map.');
+  console.log('World browser PASS: Harsh + strict options, estimated top bar, neighbours, mules and summer pastures journaled, region map.');
 } finally { await browser.close(); }

@@ -1,5 +1,46 @@
 # Ager Romanus · Changelog
 
+## 1.78.0 · Plain sight
+
+A third walk through every screen, on a desktop and on a phone, looking this time for what the interface says that is not so, what it says in numbers nobody can use, and what it does not say at all. No rule changes: saves and replays are unaffected.
+
+### What was wrong
+
+* **A well in a courtyard was reported as cut off.** Every public work that did not touch a street joined to the forum carried a red line, "No street to the forum: it cannot serve the town until one is built", and At a glance listed it under Needs attention. The rules ask a street only of quarries, woodcutters and ironworks, whose materials are hauled along it; wells, shrines, pastures and the rest serve by distance. The line and the warning now appear on those worksites alone, and say what is lost: the haul.
+* **A greyed button gave no reason on a phone.** The reason was a tooltip, which a finger cannot open. Pressing a greyed button now shows its reason, on any device.
+* **The field cards said nothing about why every button was grey.** Each card now names the next step and its date ("Sowing opens on 3 October"). The rules' own answer, a list of day numbers of the farmer's year, is no longer shown.
+* **The legend of the fields chart was printed over itself.**
+* **The scale bar of the region and world maps lay under the zoom buttons.**
+* **Harvest outlook read 100% on its ring and 103% in the line below it.** The ring could not pass 100. It is a figure now, and the bar that repeated it is gone.
+* **The grain-price chart was drawn in the middle third of its frame**, with its two figures floating over the plot.
+* **The Civic works tray ran off the side of a 1280-pixel screen** with a column and a half out of reach. A long tray now wraps to the width it has and scrolls down, with the next row showing.
+* **A work that could not be built showed a cross and no reason.** Its card says why: "Short of roof tiles", "No free hands", "No site for it". A work of a later age shows its year and nothing else. Materials other than timber and stone are marked short like the rest.
+* **Laurels and seals were dark on dark** on the briefing's button, the petitions button and the goals card.
+* "About 1 days on foot." The picture of the building in the inspector was cut off at the knees. Reports in the Chronicle began with a small letter and gave "31489 grain"; "Labor" survived wherever a sentence held a semicolon.
+
+### One name, one place
+
+* **Quinctilis and Sextilis** are called that on both crop calendars and the farmer's year, as in every date the game gives. The same month no longer has two names on one page.
+* **The town watch and the news of the roads are under Council, Defence**, with the garrison and the walls. They were under Trade.
+* **A place, not a pair of numbers.** "Street · 47, 37", "Parcel 3503", "Civic sanctuary at 46, 35" and "Visit 41, 39" are now "Street · 2 lots north of the forum" and "Show on the map", in the water office, the night watch, the signal fires, the gods, the works in progress, the land register and the lessons.
+* Compendium is called that on the region map and in the keys (was Library); Farmer's year in the keys and in Settings (was Almanac); Advanced has one name (was also Tabularium). How to play no longer speaks of 1× and 20×, which no button is called, and its first steps come first.
+* "Coins", not "coin", in every office, and thousands are marked everywhere.
+
+### Out of their time
+
+* **Icons.** Music was a pair of quavers; it is a lyre. Sound was a loudspeaker; it is the tuba, the straight bronze trumpet. The world was a blue and green globe; it is the orbis terrarum, the lands round the inner sea ringed by Ocean. Overview was a magnetic compass, a thing no Roman saw; it is the forma, a town plan cut on a slab. Accounts was a bar chart; it is the bronze hand abacus. Juno's crown was a mediaeval one; it is the stephane. The cheese had holes; the milk stood in a bottle. Towers and warehouses flew pennants.
+* Goals has a milestone for its sign and no longer shares the crosshair of Locate.
+
+### Less in the way
+
+* **The inspector** opened with a picture 190 pixels tall and left the facts to scroll. The picture is two thirds the height, bare ground has no picture at all, and on a phone the card shows its facts in place of one line of them. The row of unlabelled chips is gone: each said what a line of the sheet below already said. "In reach" is given in words, and only where it bears on a house or a building site.
+* **Accounts** carried three large buttons for what the page does further down. They are gone.
+* **The title screen's Menu effects** switch is a small button beside the music, and is offered in Settings only where it applies.
+* **The Chronicle** no longer labels nineteen reports in twenty "Routine".
+* **The country view** has a key to its green and red seals, and its card closes with the same button as every other.
+* Petition answers look like buttons. The gods' Dedicate buttons stand in a line. The offices' menus are set in the same face as every other menu, and their Listen buttons no longer wear a colour of their own.
+* Civic registers folds the paragraph on how the vote works.
+
 ## 1.77.0 · A second look
 
 A second walk through every panel, tab, menu, icon, tooltip and map, on a desktop and on a phone, with fixes. One change reaches the rules of new campaigns; saves and replays made before it play on exactly as they were.

@@ -1,8 +1,12 @@
-# Ager Romanus · 1.77.0
+# Ager Romanus · 1.78.0
 
 **Govern a town of the Roman Republic. Feed it, build it, keep your office.**
 
 Ager Romanus is a historical city-builder that runs in a browser. In most campaigns you are one of a town's two elected magistrates. With The civic year enabled, you serve by appointment at Tarraco instead. You commission the public works (streets, wells, granaries, temples, walls) and the households decide the rest for themselves: where to build, what to sow, whom to vote for. Harvests fail, Rome calls for soldiers and grain, rivals court the voters, and your term comes up for review.
+
+### New in 1.78 · Plain sight
+
+A third walk through every screen, for what the interface said that was not so. A well in a courtyard is no longer reported as cut off from the town: only worksites need a street. Greyed buttons say why when pressed, on a phone too. Places are named by where they stand, not by a pair of numbers. Quinctilis and Sextilis keep their names on every calendar. The town watch is under Defence. Icons that no Roman would have known (quavers, a loudspeaker, a magnetic compass, a bar chart, a globe) are a lyre, a trumpet, a town plan, an abacus and the orbis terrarum. The inspector shows its facts first.
 
 ### New in 1.77 · A second look
 
@@ -243,7 +247,7 @@ The game saves in the browser every 30 seconds and when you leave the page. Brow
 
 ## Extras
 
-- **Content packs and lenses.** Settings → Tabularium installs `.rmod` content packs and `.rpanel` read-only lenses, and opens a map editor. See [docs/CONTENT-PACKS.md](docs/CONTENT-PACKS.md) and [docs/EXTENSIONS.md](docs/EXTENSIONS.md).
+- **Content packs and lenses.** Settings → Advanced installs `.rmod` content packs and `.rpanel` read-only lenses, and opens a map editor. See [docs/CONTENT-PACKS.md](docs/CONTENT-PACKS.md) and [docs/EXTENSIONS.md](docs/EXTENSIONS.md).
 - **Multiplayer on a trusted network.** `Ager-Romanus-server.zip` holds a small Node server for several towns sharing one region. It has no accounts and no encryption: do not expose it to the public Internet. See [docs/NETWORK.md](docs/NETWORK.md).
 - **A second core in Rust.** The simulation exists twice, in JavaScript and in Rust (compiled to WebAssembly and to a native binary), and the two must agree hash for hash. Settings → Tabularium → Rust core switches the browser to it.
 

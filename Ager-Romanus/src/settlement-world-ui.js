@@ -1,4 +1,5 @@
-// Dangers, neighbours, animals and obligations (settlement-v4) for the Region & trade panel.
+// Neighbours, animals and obligations (settlement-v4) for Trade, Neighbours & supply; the news of the roads and the
+// town watch's standing orders for Council, Defence.
 import {watchPanel} from './civic-ui.js';
 import {responseStrength} from './settlement-world.js';
 import { ico } from './icons.js';
@@ -34,6 +35,9 @@ function newsOfTheRoads(w){
 /** Rounds a figure for strict information; exact otherwise. */
 export const shown = (w, v, step) => strictInformation(w) ? `≈${(Math.round(v / step) * step).toLocaleString('en')}` : v.toLocaleString('en');
 
+/** The news of the roads and the town watch's standing orders, for the Defence page. */
+export const defenceWatch = w => w.settlement?.world ? `<section class="world defence-watch">${newsOfTheRoads(w)}${watchPanel(w)}</section>` : '';
+
 export function worldPanel(w) {
   const s = w.settlement?.world; if (!s) return '';
   const strict = strictInformation(w), t = s.threats[0];
@@ -46,10 +50,11 @@ export function worldPanel(w) {
   const e = s.epidemic, ratio = Math.floor(s.enslaved * 100 / Math.max(1, w.population));
   // The recorded pestilences still ahead of a campaign that opens this late are none: say nothing of them then.
   const plagues = PESTILENCES.map(p => p.yearBCE).filter(y => y <= w.startYearBCE);
-  return `<section class="world"><h3>${ico('region', 22)}Dangers &amp; neighbours</h3>
+  // Where the Council has a Defence page, raiders and the watch are read and ordered there, with the rest of the town's arms.
+  const defence = w.settlement.realm ? `${t ? threat : ''}<p><button class="secondary with-ico" data-panel="realm:arms">${ico('shield', 18)}Roads, raiders and the town watch →</button> <small>in Council, Defence</small></p>` : newsOfTheRoads(w) + threat + watchPanel(w);
+  return `<section class="world"><h3>${ico('region', 22)}Neighbours</h3>
    ${strict || difficultyOf(w).label !== 'Standard' ? `<p class="intro">${esc(difficultyOf(w).label)} difficulty${strict ? ' · strict information: figures are estimates and distant news arrives late' : ''}.</p>` : ''}
-   ${newsOfTheRoads(w)}
-   ${threat}${watchPanel(w)}
+   ${defence}
    <div class="table-scroll"><table><thead><tr><th>Neighbour</th><th>Fears us</th><th>Depends on us</th><th>Resents us</th></tr></thead><tbody>${rows}</tbody></table></div>
    <p class="fine-print">Aid and joint roads build dependence; gifts soften resentment; slights and refusals feed it. A strong, well-defended town is feared. Every season, grudges and favours fade a little.</p>
    <h4>Health</h4><p>${e ? `${ico('health', 18)}Pestilence: health falls by ${e.severity} a month for another ${Math.max(0, e.until - w.day)} days${e.source ? ` (${esc(e.source)})` : ''}.` : `${ico('check', 18)}No epidemic. Crowding and poor health invite one; baths, cisterns and care houses soften it.${plagues.length ? ` The annals record pestilences in ${plagues.join(', ')} BCE.` : ''}`}</p>

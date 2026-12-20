@@ -226,7 +226,7 @@ test('real client placement handlers stage touch, retain preview on leave, reval
     $$: () => [], renderer: { setSelected() {}, setTool() {}, setCustomOverlay() {}, canvas: { focus() {} } },
     hideHoverCard() {}, updateInspector() {}, updateHUD() {}, notify() {}, cancelRoadPlan() {},
     showHoverCard() {}, renderRoadPlacement() {}, renderBuildTray() {}, updateLandmarks() {}, roleIcon: k => k, nameOf: k => defs[k]?.name || k,
-    portrait: () => '', ico: () => '', costChips: () => '', e: s => String(s), n: n => String(n),
+    portrait: () => '', ico: () => '', costChips: () => '', e: s => String(s), n: n => String(n), whereabouts: () => 'by the forum',
     validateCommand: (world, cmd) => validateCommand(world, { ...cmd }), undoable: (_, fn) => fn(),
     issue: cmd => { dispatches++; return command(w, { ...cmd }); },
   };

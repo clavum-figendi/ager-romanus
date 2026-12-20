@@ -1,4 +1,4 @@
-# Ager Romanus 1.77.0 · Credits and licences
+# Ager Romanus 1.78.0 · Credits and licences
 
 ## The game
 

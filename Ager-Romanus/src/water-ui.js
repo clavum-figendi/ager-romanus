@@ -5,7 +5,7 @@ import {waterNotes} from './water-notes.js';
 import {getBuildings} from './content.js';
 import {benefaction} from './sim.js';
 import {loadCanvasArt} from './city-sprites.js';
-import {dayLabel,escapeHTML as e} from './view.js';
+import {dayLabel,escapeHTML as e,number as num,whereabouts,forumOf} from './view.js';
 import {ico} from './icons.js';
 
 function climb(q){
@@ -24,8 +24,8 @@ export function openWater(body,w,state,issue,town){
  const p=waterPlan(w,mode),q=p.lots.get(state.tile)??p.ranked[0],t=w.map.tiles[q?.tile],d=defs[mode];
  const [region,note]=waterNotes[w.geography?.placeId]??['Local terrain','Follow the contours. A level street keeps a loaded carrier moving farther.'];
  const count=p.sites.houses.length,n=p.served.size,gain=q?.homes.length??0;
- const where=t=>`${t.x+1}, ${t.y+1}`;
- const visit=t=>`<button data-tile="${t.id}">Visit ${where(t)}</button>`;
+ const forum=forumOf(w.map),where=t=>whereabouts(w.map,t,forum);
+ const visit=t=>`<button data-tile="${t.id}" title="${e(where(t))}">Show on the map</button>`;
  const action=round?'Hire for 90 days':'Build '+d.name.toLowerCase();
  body.innerHTML=`<section class="fo ws">
  <header style="background-image:linear-gradient(90deg,#08272cea,transparent 65%),url(${scene})">
@@ -39,13 +39,13 @@ export function openWater(body,w,state,issue,town){
  <div class="fo-key"><span><i></i>Supplied</span><span><i></i>Beyond reach</span><span><i></i>New supply</span><span>◆ Selected site</span></div>
  <p class="ws-note">${note}</p></div>
  <div class="fo-detail">
- <small>${round?p.active.length+' / 2 teams on duty':benefaction(w)?'Family project':'Public works'} · ${w.treasury} in treasury</small>
+ <small>${round?p.active.length+' / 2 teams on duty':benefaction(w)?'Family project':'Public works'} · ${num(w.treasury)} coins in the treasury</small>
  <h3>+ ${gain} homes</h3>
  <div class="ws-bar"><i style="width:${100*n/(count||1)}%"></i><b style="width:${100*gain/(count||1)}%"></b></div>
  <p>${round?'Choose a street for water deliveries.':'Choose an open parcel within four of the homes you want to supply.'} ${state.message??''}</p>
  ${q?`<div class="fo-orders"><button data-next="-1" aria-label="Previous site">‹</button><button data-best>Best site</button><button data-next="1" aria-label="Next site">›</button>${visit(t)}</div>
- ${round?`<strong>${e(defs[q.path[0].building.type].name)} → ${where(t)}</strong>${climb(q)}`:`<p>${d.timber} timber · ${d.stone} stone · ${d.days} work days</p>`}
- <button class="fo-job" data-water-order ${q.issue?'disabled':''}><b>${action}</b><b>${q.fee} coin</b><small>${e(q.issue||(round?'Supply starts today':'Supply starts on completion'))}</small></button>`:
+ ${round?`<strong>From the ${e(defs[q.path[0].building.type].name.toLowerCase())} to the street ${where(t)}</strong>${climb(q)}`:`<p>${d.timber} timber · ${d.stone} stone · ${d.days} work days</p>`}
+ <button class="fo-job" data-water-order ${q.issue?'disabled':''}><b>${action}</b><b>${q.fee} coins</b><small>${e(q.issue||(round?'Supply starts today':'Supply starts on completion'))}</small></button>`:
  `<p class="fo-active">${!p.dry.length?'All working homes have water.':round?'No useful routes. Build a source or extend the streets.':'No nearby vacant public parcel.'}</p>`}
  ${p.active.map(a=>`<div class="fo-orders">${visit(w.map.tiles[a.tile])}<span>${a.homes.length} homes · until ${e(dayLabel(w,a.day))}</span></div>`).join('')}
  <details><summary>How the rounds work</summary><p>A street costs one step of effort, a lane through open land or housing three. Each uphill band adds two. Carriers start from the nearest working source by effort, then serve up to twelve nearby homes within five more effort of the stop. In dry weather a cistern round serves six.</p><p>Routes adjust when streets or sources change. Water meets the first requirement for better housing at monthly reviews. Other services still matter. The rounds and terrain bands are game estimates.</p></details>

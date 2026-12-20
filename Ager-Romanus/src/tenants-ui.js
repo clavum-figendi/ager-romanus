@@ -3,7 +3,7 @@
 // the countryside view and the civic registers, which this tab links to.
 import { ico } from './icons.js';
 
-import { escapeHTML as esc, dayLabel } from './view.js';
+import { escapeHTML as esc, dayLabel, number as num } from './view.js';
 const meter = (v, max, cls) => `<span class="rl-bar ${cls}"><i style="width:${Math.max(0, Math.min(100, Math.round(v * 100 / Math.max(1, max))))}%"></i></span>`;
 
 export function tenantsPanel(w) {
@@ -18,11 +18,11 @@ export function tenantsPanel(w) {
       <td>${esc(owner?.name ?? '—')}</td>
       <td>${tenant ? `${esc(tenant.name)}<small>${t.rent} coins every 30 days · lease ends in ${Math.max(0, t.expires - w.day)} days</small>` : '<small>—</small>'}</td>
       <td>${meter(e.soil, 100, e.soil >= 70 ? 'good' : e.soil >= 45 ? 'fair' : 'poor')}<small>soil ${e.soil}</small></td>
-      <td>${meter(e.grain, 1200, 'gold')}<small>${e.grain} grain</small></td>
+      <td>${meter(e.grain, 1200, 'gold')}<small>${num(e.grain)} grain</small></td>
       <td><b class="rl-badge ${state[0]}">${state[1]}</b>${tenant ? `<small>next rent in ${Math.max(0, t.nextRent - w.day)} days · household debt ${tenant.debt}</small>` : ''}</td></tr>`;
   }).join('');
   const KIND = { lease: ['estate', 'Lease sealed'], harvest: ['grain', 'Harvest'], rent: ['coin', 'Rent day'], mediation: ['council', 'Claim mediated'], eviction: ['warning', 'Evicted'] };
-  const line = b => b.kind === 'harvest' ? `${b.amount} grain cut · the household keeps ${b.share}` : b.kind === 'rent' ? `${b.amount} coins paid${b.share ? ` · ${b.share} unpaid` : ''}` : b.kind === 'lease' ? `${b.amount} coins every 30 days` : b.kind === 'mediation' ? `${b.amount} forgiven · rent now ${b.share}` : `${b.amount} coins owed`;
+  const line = b => b.kind === 'harvest' ? `${num(b.amount)} grain cut · the household keeps ${num(b.share)}` : b.kind === 'rent' ? `${b.amount} coins paid${b.share ? ` · ${b.share} unpaid` : ''}` : b.kind === 'lease' ? `${b.amount} coins every 30 days` : b.kind === 'mediation' ? `${b.amount} forgiven · rent now ${b.share}` : `${b.amount} coins owed`;
   const book = w.settlement?.realm?.book ?? [], families = [...new Set(book.map(b => b.tenant))].map(id => {
     const g = group(id), t = s.tenures.find(t => t.tenant === id), rows = book.filter(b => b.tenant === id).reduce((out, b) => { const last = out.at(-1); if (last && last.kind === b.kind && line(last) === line(b)) { last.times++; last.day = b.day; last.debt = b.debt; } else out.push({ ...b, times: 1, since: b.day }); return out; }, []).slice(t ? -3 : -1).reverse();
     return `<article class="rl-card rl-family"><header>${ico('people', 28)}<div><strong>${esc(rows[0].name)}</strong><small>${t ? esc(w.estates.find(e => e.id === t.estate).name) : 'No longer on the land'}${g ? ` · ${g.count} people · ${g.inventory} grain · ${g.wealth} coins · debt ${g.debt}` : ''}</small></div></header>

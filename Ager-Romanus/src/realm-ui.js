@@ -14,7 +14,7 @@ import { errandDays, SETTLE_COST, SETTLERS, HOSPITIUM, VESSELS, CARRIERS, CARAVA
 import { COMMODITIES, REALM_COMMODITIES } from './settlement-catalog.js';
 import { publicStock } from './logistics.js';
 
-import { escapeHTML as esc, personHTML, dayLabel, familyOf, number as n } from './view.js';
+import { escapeHTML as esc, personHTML, dayLabel, familyOf, number as n, whereabouts } from './view.js';
 import { greekCity, sitsIn, houseRunner, mayStand, standing, ageOf, incolae, enrolLeave, ENROL_FEE, civicStatus, feriaeAhead, termStart, SACRA, SACRA_COST, SACRA_DAYS, FERIAE, MAJORITY, OFFICE_AGE, SERVICE_YEARS, SERVICE_COST, DOWRY, BRIDE_AGE, ADOPTION, ALLIANCE_YEARS, PER_MAGISTRATUM, successorOrder, SERVED_AGE } from './house.js';
 import { appointed } from './civic-year.js';
 import { institutionalProfile } from './republican-governance.js';
@@ -82,7 +82,7 @@ function trade(w, r) {
     const m = marketOf(w, i), ways = Object.keys(CARRIERS).filter(k => passage(w, i, k) !== null), rel = w.settlement.world?.relations[i], open = r.routes.includes(i);
     return `<button type="button" data-action="realm-market" data-market="${i}" class="rl-market${i === p.market ? ' on' : ''}${ways.length ? '' : ' shut'}" aria-pressed="${i === p.market}">
       <strong>${esc(m.name)}</strong><span class="rl-modes">${ways.map(k => ico(MODE_ICON[k], 18)).join('') || ico('warning', 16)}</span>
-      <small>${m.distant ? (m.closed.some(([from, to]) => yearNow <= from && yearNow >= to) ? 'Closed to Romans this year' : `Port · ${m.days[w.options.scenario] ?? m.days.default} days by sea`) : open ? 'Trade route open' : rel ? `Trust ${rel.trust}` : 'Neighbour'}${r.glut[i] ? ` · glut −${r.glut[i]}%` : ''}</small>
+      <small>${m.distant ? (m.closed.some(([from, to]) => yearNow <= from && yearNow >= to) ? 'Closed to Romans this year' : `Port · ${m.days[w.options.scenario] ?? m.days.default} days by sea${ways.length ? '' : ' · needs a quay and an open sea lane'}`) : open ? 'Trade route open' : rel ? `Trust ${rel.trust}${ways.length ? '' : ' · no way there now'}` : 'Neighbour'}${r.glut[i] ? ` · glut −${r.glut[i]}%` : ''}</small>
       <span class="rl-offers">${m.offers.map(g => `<i title="Sells ${esc(goodName(g))}">${ico(g, 18)}${esc(goodName(g))}</i>`).join('')}</span></button>`;
   }).join('');
   const opt = (v, label, cur) => `<option value="${v}"${v === cur ? ' selected' : ''}>${esc(label)}</option>`;
@@ -192,11 +192,11 @@ function peoples(w, r) {
 // ── Gods ──────────────────────────────────────────────────────────────────
 function gods(w, r) {
   const defs = getBuildings(w), temples = w.map.tiles.filter(t => defs[t.building?.type]?.role === 'temple' && t.building.progress === 100 && !r.dedications.some(d => d.tile === t.id));
-  const select = temples.length ? `<label class="rl-pick">${ico('temple', 20)}Temple to dedicate <select id="realm-temple">${temples.map(t => `<option value="${t.id}">${esc(defs[t.building.type].name)} at ${t.x}, ${t.y}</option>`).join('')}</select></label>` : `<p class="rl-note">${ico('info', 16)}Build a temple to dedicate it to a god.</p>`;
+  const select = temples.length ? `<label class="rl-pick">${ico('temple', 20)}Temple to dedicate <select id="realm-temple">${temples.map(t => `<option value="${t.id}">${esc(defs[t.building.type].name)}, ${whereabouts(w.map, t)}</option>`).join('')}</select></label>` : `<p class="rl-note">${ico('info', 16)}Build a temple to dedicate it to a god.</p>`;
   const tiles = GOD_IDS.map(g => {
     const d = r.dedications.find(x => x.god === g), def = godOf(w, g), cmd = { type: 'realm.dedicate', tile: temples[0]?.id ?? 0, god: g }, v = validateCommand(w, cmd);
     return `<article class="rl-god${d ? ' lit' : ''}">${ico(g, 40)}<strong>${esc(def.name)}</strong><small>${esc(def.gift)}</small>
-      ${d ? `<b class="rl-badge">Temple at ${w.map.tiles[d.tile].x}, ${w.map.tiles[d.tile].y}</b>` : `<button class="secondary" data-action="realm-dedicate" data-god="${g}" ${temples.length && (v.ok || v.code === 'TEMPLE') ? '' : `disabled title="${esc(v.message ?? '')}"`}>Dedicate</button>`}</article>`;
+      ${d ? `<b class="rl-badge">Its temple stands ${whereabouts(w.map, w.map.tiles[d.tile])}</b>` : `<button class="secondary" data-action="realm-dedicate" data-god="${g}" ${temples.length && (v.ok || v.code === 'TEMPLE') ? '' : `disabled title="${esc(v.message ?? '')}"`}>Dedicate</button>`}</article>`;
   }).join('');
   const vow = r.vow ? act(w, { type: 'realm.vow', act: 'fulfil' }, 'vow', `Pay the vow · 300 (due in ${r.vow.due - w.day} days)`, 'cta') : act(w, { type: 'realm.vow', act: 'make' }, 'vow', 'Vow games for the town’s safety');
   return `${greekCity(w) ? `<article class="rl-card rl-wide">${ico('auspices', 30)}<strong>The city’s feasts</strong><small>The city keeps its own gods’ days, and the Roman feasts are none of its business. Each year it sacrifices and holds games for Heracles and for Iolaus (Diodorus 4.24); with all Sicily it keeps the festivals of Demeter and Kore, when the grain ripens and at the sowing (Diodorus 5.4). The council calls the gathering for the two goddesses from the Petitions tab.</small></article>` : sacra(w, r)}<p class="rl-note">${ico('info', 16)}A cult is known by what its people do. Whether the gods are pleased, nobody can tell you.</p>${select}<div class="rl-gods">${tiles}</div>

@@ -2,6 +2,7 @@ import {getBuildings} from './content.js';
 import {SETTLEMENT_VISUALS} from './settlement-catalog.js';
 import {publicStock} from './logistics.js';
 import {hasRoadAccess,connectedRoads} from './transport-graph.js';
+import {needsStreet} from './parcel-info.js';
 export function constructionGroups(definitions){
  const groups=[['routes','Roads & bridges',['road','bridge']],['sea','Harbour & river',['landing','harbor','shipyard','fishery']],['water','Water & care',['well','cistern','clinic','baths']],['food','Food & land',['granary','market','macellum','pasture','bakery']],['industry','Industry',['quarry','mine','forester','smithy','tannery','garum','foundry','dyeworks']],['trades','Trades & crafts',['craft','warehouse','emporium','tavern']],['military','Watch & defence',['firewatch','tower','barracks','wall','armoury']],['civic','Civic works',['temple','shrine','comitium','curia','basilica','theatre','monument','necropolis']],['other','Other',[]]].map(([id,label,roles])=>({id,label,roles,items:[]}));
  // Towns & trades workshops share the producer role with mod recipes, which stay under Other.
@@ -34,7 +35,7 @@ export function parcelStatus(world,id){
 export function cityDiagnostics(world){
  const groups=new Map();const add=(key,label,id,overlay='resources',panel='resources')=>{if(!groups.has(key))groups.set(key,{key,label,tiles:[],overlay,panel});groups.get(key).tiles.push(id);};
  const reached=connectedRoads(world.map),isForum=t=>t.building?.type==='forum'||t.building?.role==='forum',forumCut=reached.size===0&&world.map.tiles.some(isForum);
- for(const t of world.map.tiles){if(!t.building)continue;const s=parcelStatus(world,t.id);if(s?.state==='Blocked'||s?.state==='Needs repair')add('block:'+s.blocker,s.blocker,t.id,'resources',s.panel);if(t.building.progress<100)add('construction','Works under construction',t.id,'density');if(t.owner==='public'&&!hasRoadAccess(world.map,t.id,reached)){if(forumCut){if(isForum(t))add('forum','No street touches the forum, so no work counts as joined to the town. Draw a road from the forum to the nearest street.',t.id,'access','land');}else add('access','Public works with no street to the forum',t.id,'access','land');}}
+ for(const t of world.map.tiles){if(!t.building)continue;const s=parcelStatus(world,t.id);if(s?.state==='Blocked'||s?.state==='Needs repair')add('block:'+s.blocker,s.blocker,t.id,'resources',s.panel);if(t.building.progress<100)add('construction','Works under construction',t.id,'density');if(t.owner==='public'&&!hasRoadAccess(world.map,t.id,reached)){if(forumCut){if(isForum(t))add('forum','No street touches the forum, so no work counts as joined to the town. Draw a road from the forum to the nearest street.',t.id,'access','land');}else if(needsStreet(getBuildings(world)[t.building.type]))add('access','Worksites with no street to the forum: what they cut cannot be hauled',t.id,'access','land');}}
  for(const s of world.logistics?.stores??[])if(world.map.tiles[s.tile].owner==='public'&&Object.values(s.goods).some(q=>q>0))add('stock','Materials waiting at outlying stores',s.tile,'resources');
  return [...groups.values()];
 }

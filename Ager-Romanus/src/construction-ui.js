@@ -1,4 +1,4 @@
-import {escapeHTML as e} from './view.js';
+import {escapeHTML as e,whereabouts} from './view.js';
 import {getBuildings} from './content.js';
 import {newContracts} from './contracts.js';
 import {constructionAllocation} from './sim.js';
@@ -7,7 +7,7 @@ import {constructionAllocation} from './sim.js';
 // command feedback is assigned with textContent rather than interpreted as HTML.
 function project(w,t,allocations){
  const b=t.building,allowed=w.authority.construct&&w.authority.spend,disabled=allowed?'':'disabled';
- return `<section class="petition"><h4>${e(getBuildings(w)[b.type].name)} · parcel ${t.x}, ${t.y}</h4>
+ return `<section class="petition"><h4>${e(getBuildings(w)[b.type].name)} · ${whereabouts(w.map,t)}</h4>
  <p>${b.work} / ${b.required} worker-days · ${b.progress}% complete. Allocated now: <strong>${allocations[t.id]??0}</strong> workers.</p>
  <p class="small">Municipal funding and materials paid at commissioning. No extra charge or refund when changing crews.</p>
  <form class="governance-form" data-construction-project="${t.id}">

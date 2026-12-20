@@ -5,7 +5,7 @@ import {appointed,hearing} from './civic-year.js';
 import {hearingPanel} from './civic-ui.js';
 import { mandates, pledgePanel, pledgeStatus } from './mandates.js';
 import { ico } from './icons.js';
-import { foodSummary, escapeHTML as e, outOfOffice, passedOver } from './view.js';
+import { foodSummary, escapeHTML as e, outOfOffice, passedOver, whereabouts } from './view.js';
 import { missingLane, LESSONS, lessonOf, nextLesson, goalStatus, campaignGoals, standing } from './lessons.js';
 import { sceneArtURL } from './city-sprites.js';
 
@@ -34,7 +34,7 @@ function laneLinks(w, compact) {
     const t = w.map.tiles[id];
     const near = w.map.tiles.filter(o => Math.abs(o.x - t.x) + Math.abs(o.y - t.y) <= 1);
     const reason = near.some(o => o.road) ? 'isolated street' : near.some(o => o.building?.type === 'road') ? 'street unfinished' : 'no street alongside';
-    return `<button class="lane-link" data-tile="${id}">${ico('target', 17)}House ${t.x + 1}, ${t.y + 1} · ${reason}</button>`;
+    return `<button class="lane-link" data-tile="${id}">${ico('target', 17)}House ${whereabouts(w.map, t)} · ${reason}</button>`;
   });
   return `<div class="lane-links">${compact ? '' : '<p>Follow a house to the map. A finished street must run from the forum to the house or a tile beside it. Diagonals do not connect.</p>'}${links.join('')}</div>`;
 }
@@ -93,7 +93,7 @@ export function goalsCard(w, ui, progress) {
   const dispute=hearing(w);
   const label = dispute?'Hearing · '+(dispute.due-w.day)+' d':pledge ? (pledge.kept ? '✓ ' : '') + pledge.name : 'Choose a promise';
   const link = set && mandates[w.options.scenario] && w.settlement && w.options.information !== 'strict' && (pledge || w.day < set.deadline) ? `<button class="promise" data-panel="goals">${ico('laurel',16)}${e(label)}</button>` : '';
-  return `<button class="goals-head compact" data-panel="goals">${ico('target', 22)}<span>${set ? `Goals ${done}/${set.goals.length} · ` : ''}${e(s.rank)} <b>${s.score}</b></span></button>${link}`;
+  return `<button class="goals-head compact" data-panel="goals">${ico('milestone', 22)}<span>${set ? `Goals ${done}/${set.goals.length} · ` : ''}${e(s.rank)} <b>${s.score}</b></span></button>${link}`;
 }
 
 /** The close of a campaign: how the town remembers the house, its inscription, and what history did with the real town. */

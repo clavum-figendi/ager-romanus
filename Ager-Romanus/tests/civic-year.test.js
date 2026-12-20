@@ -86,12 +86,12 @@ test('a standing withdrawal can spare a sortie but cedes the encounter',()=>{
 });
 import {goalsPanel,goalsCard} from '../src/lessons-ui.js';
 import {societyPanel} from '../src/society-ui.js';
-import {worldPanel} from '../src/settlement-world-ui.js';
+import {defenceWatch} from '../src/settlement-world-ui.js';
 test('new registers surface active cases, commission marks and standing orders',()=>{
  const w=town();sim.advance(w,20);
  const office=societyPanel(w,{strict:false});assert.match(office,/Command review/);assert.doesNotMatch(office,/Race for two seats|the town votes|Adopt platform/);
  const progress={campaigns:{}};assert.match(goalsCard(w,{},progress),/Hearing/);
- assert.match(goalsPanel(w,{},progress),/data-hearing="1"/);assert.match(worldPanel(w),/data-formation="reserve"/);
+ assert.match(goalsPanel(w,{},progress),/data-hearing="1"/);assert.match(defenceWatch(w),/data-formation="reserve"/);
 });
 import {governancePanel} from '../src/republican-governance-ui.js';
 test('Tarraco service register separates the local commission from Rome’s ballot',()=>{

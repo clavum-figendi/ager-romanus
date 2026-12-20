@@ -3,7 +3,7 @@
 // (panels.js, society-ui.js, logistics-ui.js) remain the authoritative views.
 import { ico } from './icons.js';
 import { latinNames } from './latin-names.js';
-import { escapeHTML as e, number as n, foodSummary, dayLabel, monthNames } from './view.js';
+import { escapeHTML as e, number as n, foodSummary, dayLabel, monthNames, monthShort } from './view.js';
 import { advisorNotes } from './advisor-notes.js';
 import { publicStock } from './logistics.js';
 import { HONOURS, dignitas, CHRONICLE, harvestDayOf, deedsFor, deedProgress, honourOf } from './living.js';
@@ -73,8 +73,8 @@ function advisors(w) {
 }
 
 function economy(w) {
-  return `<div class="vstrip">${tile('coin', n(w.treasury), 'Treasury')}${tile('grain', n(w.grain), 'Public grain')}${tile('amphora', (w.price / 100).toFixed(2), 'Grain price')}${gauge(w.harvestForecast, 'Harvest outlook', 'grain')}${tile('debt', `${w.taxRate}%`, 'Tax rate')}</div>
-  <div class="vactions"><button class="vact" data-action="release" data-tip="Distribute reserve grain">${ico('bread', 30)}<span>Distribute</span></button><button class="vact" data-panel="region" data-tip="Buy grain from neighbours">${ico('landing', 30)}<span>Import</span></button><button class="vact" data-action="festival" data-tip="Civic feast · 100 coins, 120 grain">${ico('festival', 30)}<span>Feast</span></button></div>`;
+  // Every action of this page stands beside its figure further down; the strip is for reading. The outlook can pass 100%, so it is a figure, not a ring.
+  return `<div class="vstrip">${tile('coin', n(w.treasury), 'Treasury')}${tile('grain', n(w.grain), 'Public grain')}${tile('amphora', (w.price / 100).toFixed(2), 'Grain price')}${tile('farm', `${Math.round(w.harvestForecast)}%`, 'Harvest outlook')}${tile('debt', `${w.taxRate}%`, 'Tax rate')}</div>`;
 }
 
 function people(w) {
@@ -121,7 +121,7 @@ function honours(w) {
 function cropYear(w, crops) {
   const pct = day => `${((day - 1) * 100 / 360).toFixed(2)}%`, today = w.day % 360 + 1;
   const span = ([from, to], kind, label) => (from <= to ? [[from, to]] : [[from, 360], [1, to]]).map(([a, b]) => `<i class="${kind}" style="left:${pct(a)};width:${((b - a + 1) * 100 / 360).toFixed(2)}%" title="${e(label)}"></i>`).join('');
-  return `<figure class="vyear"><figcaption>Crop production through the year</figcaption><div class="vyear-months"><span></span><div>${monthNames().map((m, i) => `<b class="${i === Math.floor((today - 1) / 30) ? 'now' : ''}">${m[0]}<span>${m.slice(1, 3)}</span></b>`).join('')}</div></div>
+  return `<figure class="vyear"><figcaption>Crop production through the year</figcaption><div class="vyear-months"><span></span><div>${monthShort().map((m, i) => `<b class="${i === Math.floor((today - 1) / 30) ? 'now' : ''}">${m[0]}<span>${m.slice(1)}</span></b>`).join('')}</div></div>
   ${crops.map(c => `<div class="vyear-row"><span>${ico(c.id, 20)}${e(c.label)}</span><div>${c.sowing.map(x => span(x, 'sow', `Sowing: ${dayLabel(w, x[0] - 1)} to ${dayLabel(w, x[1] - 1)}`)).join('')}${c.harvestWindow ? span(c.harvestWindow, 'reap', `Harvest: ${dayLabel(w, c.harvestWindow[0] - 1)} to ${dayLabel(w, c.harvestWindow[1] - 1)}`) : ''}<u style="left:${pct(c.harvestDay % 360 + 1)}" title="Comes in on ${e(dayLabel(w, c.harvestDay))}"></u><s style="left:${pct(today)}"></s></div><small>${e(c.harvestNow ? 'Harvest' : c.sowingNow ? 'Sowing' : `In on ${dayLabel(w, c.harvestDay)}`)}</small></div>`).join('')}
   <div class="vkey"><span><i class="sow"></i>Sowing</span><span><i class="reap"></i>Harvest</span><span><i class="in"></i>Crop comes in</span><span><i class="today"></i>Today</span></div></figure>`;
 }

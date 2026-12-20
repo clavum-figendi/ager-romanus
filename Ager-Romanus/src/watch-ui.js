@@ -4,7 +4,7 @@ import {paintWatch} from './watch-map.js';
 import {canPost,crews,duties} from './quarter.js';
 import {fightIssue,BUCKET_CHAIN} from './fire.js';
 import {loadCanvasArt} from './city-sprites.js';
-import {dayLabel,escapeHTML as e} from './view.js';
+import {dayLabel,escapeHTML as e,whereabouts,forumOf} from './view.js';
 
 export const localBrief=Object.freeze({
  ostia:'The fort stood south of the lower Tiber. Salt workings and shallow lagoons lay behind a shoreline much closer to the town than today.',
@@ -33,7 +33,7 @@ export function openWatch(body,w,state,issue,name){
  const available=Object.keys(duties).filter(k=>canPost(w,k));
  if(!available.length){body.textContent='Crews require current living contracts and spreading fires or Towns & trades.';return;}
  if(!available.includes(state.duty))state.duty=available[0];
- const jobs=crews(w),map=w.map;
+ const jobs=crews(w),map=w.map,forum=forumOf(map);
  const brief=localBrief[w.geography?.placeId]??'This settlement follows the ground laid out at its foundation.';
  body.innerHTML=`<section class="fo nw">
  <header style="background-image:linear-gradient(90deg,#0b1826ef,transparent 58%),url(${lamps})">
@@ -61,7 +61,7 @@ export function openWatch(body,w,state,issue,name){
   if(!map.tiles[state.id]){root.textContent='No watch stations remain.';return;}
   select.innerHTML=[...ids].map(id=>{
    const t=map.tiles[id];
-   return `<option value="${id}">${model.risk.has(id)?'◆ ':''}${e(title(t))} · ${t.x+1}, ${t.y+1}</option>`;
+   return `<option value="${id}">${model.risk.has(id)?'◆ ':''}${e(title(t))} · ${whereabouts(map,t,forum)}</option>`;
   }).join('');
   state.focus=state.id;
   redraw();
@@ -72,7 +72,7 @@ export function openWatch(body,w,state,issue,name){
   for(const b of root.querySelectorAll('[data-duty]'))b.setAttribute('aria-pressed',String(b.dataset.duty===duty));
   for(const b of root.querySelectorAll('[data-next]'))b.disabled=!model.hot.length;
   find('[data-wide]').textContent=state.wide?'Close view':'Whole town';
-  find('[data-zoom]').textContent=state.zoom&&!state.wide?'−':'＋';
+  find('[data-zoom]').textContent=state.zoom&&!state.wide?'Zoom out':'Zoom in';
   hit=paintWatch(canvas,w,model,state,q.reach);
   find('.fo-key').innerHTML=`<span><i style="background:${task.ink}"></i>${model.hot.length} exposed</span><span><i style="background:#74efc1"></i>Covered</span><span>○ Station · outline shows reach</span>`;
   const f=model.fires.get(id),fight=f&&fightIssue(w,{tile:id});
@@ -81,14 +81,14 @@ export function openWatch(body,w,state,issue,name){
   find('.fo-detail').innerHTML=`
    ${blazing.length?`<button class="secondary" data-blaze>Find fire · ${blazing.length} burning</button>`:''}
    ${f?`<p class="fo-active">Flames · ${f.intensity}/5</p><button class="fo-job" data-fight ${fight?'disabled':''}>Send bucket chain<small>${e(fight||BUCKET_CHAIN.coins+' coins · needs '+BUCKET_CHAIN.labor+' hands')}</small></button>`:''}
-   <small>Parcel ${id+1} · ${t.building?'Condition '+t.building.condition+'%':'Street'} · ${risk}</small>
+   <small>${t.building?'Condition '+t.building.condition+'%':'Street'} ${whereabouts(map,t,forum)} · ${risk}</small>
    <div class="fo-facts"><b>${task.name}</b><span>${model.term} days</span></div>
    <b class="nw-count">${q.count}</b> newly covered ${q.count===1?'building':'buildings'}
    <p>${q.detail}</p>
    ${duty!=='fire'?`<small>Reviews · ${model.dates.map(d=>e(dayLabel(w,d))).join(' and ')}</small>`:''}
    <button class="fo-job" data-hire-watch ${q.issue?'disabled':''}><b>Post crew</b><span>${task.fee} coins</span><small>${e(q.issue||'Through '+dayLabel(w,w.day+model.term))}</small></button>
    <button class="secondary" data-best ${model.best===null?'disabled':''}>Find strongest coverage</button>
-   <button class="secondary" data-tile="${id}">Visit parcel →</button>
+   <button class="secondary" data-tile="${id}">Show on the map →</button>
    <p class="fine-print">Use the arrows to cycle through exposed buildings. A new assignment lasts two monthly reviews.</p>`;
  }
  function focus(id){state.focus=state.id=id;state.wide=false;redraw();}

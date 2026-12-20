@@ -22,7 +22,9 @@ try {
   assert.ok(await page.locator('#office-chip .vote-outlook').isVisible());
   await page.screenshot({ path: 'artifacts/seasonal-outlook.png' });
   await page.locator('[data-hub=records]:visible').first().click();
-  assert.ok(await page.locator('#modal .log-entry .notice-label').count());
+  // A report carries a priority label only when it is more than routine.
+  assert.ok(await page.locator('#modal .log-entry').count());
+  assert.equal(await page.locator('#modal .log-entry .notice-label[data-priority=routine]').count(), 0);
   assert.equal(await hash(), initial);
   await page.reload();
   await page.locator('[data-lesson=lesson-1]').click();

@@ -39,7 +39,7 @@ try{
  assert.doesNotMatch(displayed,/candidates?|will stand|votes from its followers|name him to stand|stands for office|poll|named to stand/i);
  await page.keyboard.press('Escape');
  await page.locator('#office-chip').click();await page.locator('.command-review').waitFor();await shot('command-review');
- await page.keyboard.press('Escape');await page.evaluate(()=>__AGER__.open('region'));
+ await page.keyboard.press('Escape');await page.evaluate(()=>__AGER__.open('realm:arms'));
  await page.locator('[data-formation="reserve"]').click();assert.equal((await snap()).civic.watch.formation,'reserve');
  await page.keyboard.press('Escape');
  const w=await snap();advance(w,20);await reload(w);await page.locator('.promise').click();await shot('first-hearing');

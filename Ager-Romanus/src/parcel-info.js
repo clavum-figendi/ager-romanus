@@ -12,13 +12,13 @@ const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 
 /** What each kind of work is for, in a sentence the player can act on. */
 const GUIDE = {
-  road: 'A street. Works only count as part of the town when a street links them to the forum.',
+  road: 'A street. Owners build beside streets that lead to the forum, and worksites haul their materials along them.',
   well: 'Fresh water. A working well keeps households healthier, lowers the chance of disaster and limits fire damage.',
   cistern: 'A covered water tank. Like a well, it waters the houses around it.',
   granary: 'The public grain store. With a working granary a thousandth of the reserve spoils each month; without one, a hundredth.',
   market: 'Where households buy food and goods. Markets let families turn their wealth into meals.',
   temple: 'A sanctuary. Festivals need one, and the priesthood judges the town by its care.',
-  forum: 'The civic heart. Every street network starts here: a work is connected when a street leads to it.',
+  forum: 'The civic heart. The street network starts here: owners build, and worksites haul, along streets that lead to it.',
   quarry: 'Cuts stone from the hillside it stands on. Needs tools and a crew.',
   mine: 'Digs ore from the hill. Needs tools, timber for fuel and a crew.',
   forester: 'Fells timber from the woodland on or beside it. Needs tools and a crew.',
@@ -46,6 +46,8 @@ const GUIDE = {
 const SERVICE_RADIUS = { well: RADIUS.water, cistern: RADIUS.water, market: RADIUS.market, temple: RADIUS.temple, granary: RADIUS.granary, bakery: RADIUS.bakery, baths: RADIUS.baths, tavern: RADIUS.tavern, theatre: RADIUS.theatre, monument: RADIUS.monument, shrine: RADIUS.shrine, macellum: RADIUS.macellum };
 const serviceRadius = def => def?.reach ?? SERVICE_RADIUS[def?.role] ?? 0;
 const RESOURCE = { quarry: 'stone', mine: 'ore', forester: 'timber' };
+/** The works a street matters to: what a worksite cuts is hauled to the public store along it (logistics.js). Wells, shrines and the rest serve by distance alone. */
+export const needsStreet = def => Object.hasOwn(RESOURCE, def?.role);
 function depositStock(world, at, key) {
   let left = 0;
   for (const d of world.logistics.deposits) {
@@ -96,7 +98,8 @@ export function parcelFacts(world, id) {
       // A forum with no street beside it cuts every work off at once: the fault is named at the forum, and each work says where to look.
       const forumCut = reached.size === 0;
       if (role === 'forum') { if (forumCut) add('road', 'No street touches the forum. Draw a road from here to the nearest street: until then no work counts as joined to the town.', 'bad'); }
-      else if (role !== 'road' && t.owner !== 'private') add('road', road ? 'Joined to the forum by street.' : forumCut ? 'No street touches the forum yet, so this work is not counted as joined to the town.' : 'No street to the forum: it cannot serve the town until one is built.', road ? 'ok' : 'bad');
+      // Only a worksite depends on its street. Everything else serves by distance, so a well in a courtyard is not at fault.
+      else if (needsStreet(d) && t.owner !== 'private') add('road', road ? 'A street joins it to the forum: its materials are hauled to the public store.' : forumCut ? 'No street touches the forum yet, so nothing can be hauled from here.' : 'No street to the forum: what it cuts cannot be hauled to the public store. Draw a road to it.', road ? 'ok' : 'bad');
       if (t.owner !== 'private') add('coin', `Upkeep 3 coins a month. Condition ${b.condition}%: paid upkeep mends it 2% a month, unpaid it decays as fast.`, b.condition < 25 ? 'bad' : b.condition < 60 ? 'warn' : '');
       if (world.settlement && serviceRadius(d)) { const radius = serviceRadius(d), n = houses(radius); add('housing', `Serves ${plural(n, 'house')} within ${radius} parcels.`, n ? 'ok' : 'warn'); }
       if (role === 'granary') add('grain', `Keeps ${world.grain.toLocaleString('en')} grain. About ${Math.floor(world.grain / 1000)} spoils each month, instead of ${Math.floor(world.grain / 100)} without it.`);
@@ -116,9 +119,9 @@ export function parcelFacts(world, id) {
         if (k === 'ore') add('mine', lodeOf(world, id));
       }
       if (role === 'forum') {
-        const works = map.tiles.filter(o => o.building && o.owner !== 'private' && o.building.progress === 100 && !['road', 'forum', 'annex'].includes(defs[o.building.type]?.role));
+        const works = map.tiles.filter(o => o.building && o.owner !== 'private' && o.building.progress === 100 && needsStreet(defs[o.building.type]));
         const cut = works.filter(o => !hasRoadAccess(map, o.id, reached)).length;
-        if (!forumCut) add('road', `${works.length - cut} of ${plural(works.length, 'public work')} reach the forum by street.`, cut ? 'warn' : 'ok');
+        if (!forumCut && works.length) add('road', `${works.length - cut} of ${plural(works.length, 'worksite')} can haul to the forum by street.`, cut ? 'warn' : 'ok');
       }
       if (role === 'pasture') add('pasture', `${(world.herds ?? []).map(h => `${h.count} ${h.species}`).join(' and ')} graze the town’s land.`);
       if (role === 'landing') add('landing', 'Moored boats show it is working; click one to see what it carries.');
@@ -130,14 +133,15 @@ export function parcelFacts(world, id) {
     if (t.terrain === 'hill' && world.logistics) add('mine', lodeOf(world, id), /rich|good/.test(lodeOf(world, id)) ? 'ok' : '');
     else if (t.owner === 'private') add('coin', t.terrain === 'field' ? 'Part of a private estate; not for sale.' : 'A private parcel: buy it for 120 coins to build on it, or leave it for owners to add houses.');
     else if (t.owner === 'sacred') add('temple', 'Sacred ground: it cannot be taken for building.');
-    if (t.terrain !== 'water') add('farm', `Soil fertility ${t.fertility}%.`);
+    if (t.terrain !== 'water' && !t.road) add('farm', `Soil fertility ${t.fertility}%.`);
     const road = map.tiles.reduce((m, o) => (o.road ? Math.min(m, Math.abs(o.x - t.x) + Math.abs(o.y - t.y)) : m), 99);
     if (!t.road && t.terrain !== 'water') add('road', road <= 1 ? 'Beside a street.' : road < 99 ? `${road} parcels from the nearest street.` : 'No street anywhere near.', road <= 1 ? 'ok' : road <= 3 ? '' : 'warn');
   }
-  if (world.settlement && t.terrain !== 'water' && b?.type !== 'annex') {
+  if (world.settlement && t.terrain !== 'water' && b?.type !== 'annex' && !t.road && t.terrain !== 'field' && (!b || role === 'housing')) {
     const near = (r, roles) => map.tiles.some(o => functioning(o) && roles.includes(defs[o.building.type]?.role) && Math.max(Math.abs(o.x - t.x), Math.abs(o.y - t.y)) <= (defs[o.building.type].reach ?? r));
     const reach = [['Water', near(RADIUS.water, ['well', 'cistern'])], ['Market', near(RADIUS.market, ['market', 'macellum'])], ['Sanctuary', near(RADIUS.temple, ['temple']) || near(RADIUS.shrine, ['shrine'])]];
-    add('check', `In reach: ${reach.map(([k, ok]) => `${k} ${ok ? '✓' : '✗'}`).join(' · ')}.`, reach.every(([, ok]) => ok) ? 'ok' : '');
+    const has = reach.filter(([, ok]) => ok).map(([k]) => k.toLowerCase()), lacks = reach.filter(([, ok]) => !ok).map(([k]) => k.toLowerCase());
+    add(lacks.length ? 'housing' : 'check', lacks.length ? `${has.length ? `In reach: ${has.join(', ')}. ` : ''}Out of reach: ${lacks.join(', ')}.` : 'Water, market and sanctuary are all in reach.', lacks.length ? '' : 'ok');
   }
   return { lead, lines };
 }
