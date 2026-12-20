@@ -32,6 +32,13 @@ try {
   assert.equal(await page.locator('#walk-house').isVisible(), true);
   assert.match(await page.locator('#walk-house').textContent(), /Horreum.*The public granary.*Grain in store/s);
   assert.match(await page.locator('#walk-place').textContent(), /^In the granary/);
+  // The card folds to its heading and opens again.
+  assert.equal(await page.locator('#walk-house dl').isVisible(), true, 'open on a wide screen');
+  await page.locator('#walk-house .walk-fold').click();
+  assert.equal(await page.locator('#walk-house dl').isVisible(), false); assert.equal(await page.locator('#walk-house .walk-fold').getAttribute('aria-expanded'), 'false');
+  assert.equal(await page.locator('#walk-house b').isVisible(), true, 'the heading stays');
+  await page.locator('#walk-house .walk-fold').click();
+  assert.equal(await page.locator('#walk-house dl').isVisible(), true);
   assert.match(await page.locator('.walk-leave').textContent(), /Back to the street/);
   assert.equal(await page.locator('#walk-door').isVisible(), false);
   // Keys walk; furniture stops the walker.

@@ -1,8 +1,15 @@
-# Ager Romanus · 1.76.0
+# Ager Romanus · 1.76.1
 
 **Govern a town of the Roman Republic. Feed it, build it, keep your office.**
 
 Ager Romanus is a historical city-builder that runs in a browser. In most campaigns you are one of a town's two elected magistrates. With The civic year enabled, you serve by appointment at Tarraco instead. You commission the public works (streets, wells, granaries, temples, walls) and the households decide the rest for themselves: where to build, what to sow, whom to vote for. Harvests fail, Rome calls for soldiers and grain, rivals court the voters, and your term comes up for review.
+
+### New in 1.76.1 · Housekeeping
+
+* **Larger text** in Settings now enlarges every piece of text, not only some of it.
+* The **date no longer slides off the top bar** when an alarm is showing on a 1280-pixel screen.
+* **Snow falls into the atrium** on a frosty wet day in the hills.
+* The **card of a house folds** to its heading when you tap it, and starts folded on a phone.
 
 ### New in 1.76 · Weather and soil
 
@@ -239,6 +246,7 @@ npm test
 npm run build                 # dist/Ager Romanus.html
 npx playwright install chromium
 npm run test:browser:all
+npm run test:browser:report   # the same checks, run to the end, with the failures listed
 npm run build:rust && npm run conformance:rust
 python3 tools/package.py      # source, server and web archives in dist/
 ```

@@ -13,6 +13,7 @@ import { moonOf } from './moon.js';
 import { skyColours, facing } from './scene-walk.js';
 import { latitudeOf } from './scene-scale.js';
 import { skyOf, clamp } from './scene-model.js';
+import { localDay } from './local-weather.js';
 import { sampleMap } from './portrait-mesh.js';
 import { createFigures } from './interior-figures.js';
 
@@ -666,8 +667,13 @@ export function createInterior(host) {
       }
       if (rain) {
         rain.visible = overcast;
-        if (overcast) { const pos = rain.geometry.attributes.position.array, heavy = weather === 'storm' ? 1.3 : 1; rain.userData.drops.forEach((d, i) => { const y = d.top * (1 - ((d.phase + t * d.speed * heavy / d.top) % 1)); pos[i * 6] = d.x; pos[i * 6 + 1] = y; pos[i * 6 + 2] = d.z; pos[i * 6 + 3] = d.x + .01; pos[i * 6 + 4] = y + .32; pos[i * 6 + 5] = d.z; }); rain.geometry.attributes.position.needsUpdate = true; rain.material.opacity = .3 * (day * .8 + .2); }
-        for (const ring of rings) { ring.visible = overcast; if (!overcast) continue; const u = (ring.userData.phase + t * .9) % 1, cycle = Math.floor(ring.userData.phase * 5 + t * .9), w0 = ring.userData.water; const hx = Math.sin(cycle * 12.9898 + ring.userData.phase * 78.2) * 43758.5453, hz = Math.sin(cycle * 4.1414 + ring.userData.phase * 39.3) * 24634.6345; ring.position.set(w0.x + ((hx - Math.floor(hx)) - .5) * (w0.w - .5), -.09, w0.z + ((hz - Math.floor(hz)) - .5) * (w0.d - .5)); ring.scale.setScalar(.05 + u * .32); ring.material.opacity = (1 - u) * .5 * (day * .8 + .2); }
+        if (overcast) {
+          // On a frosty wet day in the hills it is snow that comes down through the roof (local-weather.js): slow, short, white, drifting.
+          const snowing = world.options?.settlementRevision === 'settlement-v6' && !!localDay(world).snow, pos = rain.geometry.attributes.position.array, heavy = snowing ? .09 : weather === 'storm' ? 1.3 : 1, len = snowing ? .035 : .32;
+          rain.userData.drops.forEach((d, i) => { const y = d.top * (1 - ((d.phase + t * d.speed * heavy / d.top) % 1)), sway = snowing ? Math.sin(t * .7 + i) * .12 : 0; pos[i * 6] = d.x + sway; pos[i * 6 + 1] = y; pos[i * 6 + 2] = d.z; pos[i * 6 + 3] = d.x + sway + (snowing ? .03 : .01); pos[i * 6 + 4] = y + len; pos[i * 6 + 5] = d.z; });
+          rain.geometry.attributes.position.needsUpdate = true; rain.material.opacity = (snowing ? .9 : .3) * (day * .8 + .2); rain.userData.snowing = snowing;
+        }
+        for (const ring of rings) { ring.visible = overcast && !rain.userData.snowing; if (!ring.visible) continue; const u = (ring.userData.phase + t * .9) % 1, cycle = Math.floor(ring.userData.phase * 5 + t * .9), w0 = ring.userData.water; const hx = Math.sin(cycle * 12.9898 + ring.userData.phase * 78.2) * 43758.5453, hz = Math.sin(cycle * 4.1414 + ring.userData.phase * 39.3) * 24634.6345; ring.position.set(w0.x + ((hx - Math.floor(hx)) - .5) * (w0.w - .5), -.09, w0.z + ((hz - Math.floor(hz)) - .5) * (w0.d - .5)); ring.scale.setScalar(.05 + u * .32); ring.material.opacity = (1 - u) * .5 * (day * .8 + .2); }
       }
       if (smoke) { const { seeds, per } = smoke.userData, pos = smoke.geometry.attributes.position.array; made.smokes.forEach((sm, j) => { for (let i = 0; i < per; i++) { const k = j * per + i, q = (seeds[k] + t * (sm.thin ? .09 : .14)) % 1; pos[k * 3] = sm.x + Math.sin(q * 5 + k) * .12 * q * (sm.thin ? .5 : 1.6); pos[k * 3 + 1] = sm.y + q * (sm.thin ? 1.6 : 2.6); pos[k * 3 + 2] = sm.z + Math.cos(q * 4 + k * 2) * .12 * q * (sm.thin ? .5 : 1.6); } }); smoke.geometry.attributes.position.needsUpdate = true; }
       for (const w0 of made.waters) w0.mesh.position.y = -.1 + Math.sin(t * .8) * .003;

@@ -43,7 +43,7 @@ test('UI keyboard: focused Well Space selects tool; map Space still toggles time
  const context=await browser.newContext(),page=await context.newPage();t.after(()=>context.close());await page.goto(base);await page.locator('[data-action=new]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();
  await page.locator('[data-category=water]').click();await page.locator('#build-tray [data-tool=well]').focus();await page.keyboard.press('Space');
  assert.equal(await page.locator('#placement').isVisible(),true,'Space must activate the focused Well button');assert.equal(await page.locator('#time-status').textContent(),'Paused');
- await page.locator('#world').focus();await page.keyboard.press('Space');assert.equal(await page.locator('#time-status').textContent(),'1× speed');
+ await page.locator('#world').focus();await page.keyboard.press('Space');assert.equal(await page.locator('#time-status').textContent(),'5 s/day');
 });
 test('UI food legend describes a settlement average without claiming cohort parcel locations',async t=>{
  const context=await browser.newContext(),page=await context.newPage();t.after(()=>context.close());await page.goto(base);await page.locator('[data-action=new]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();await selectOverlay(page,'food');

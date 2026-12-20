@@ -421,6 +421,7 @@ renderer.setLivingLight?.(settings.livingLight !== false);
 atlas.setReducedMotion(settings.reducedMotion);
 rural.setWorld(world); rural.setVisible(false); rural.setReducedMotion(settings.reducedMotion); rural.resetCamera();
 document.documentElement.style.setProperty('--font', `${settings.fontSize === 17 ? 17 : 15}px`);
+document.documentElement.style.setProperty('--ts', settings.fontSize === 17 ? String(17 / 15) : '1');
 document.body.classList.toggle('reduced-motion', !!settings.reducedMotion);
 if (stored(STORAGE) || stored(STORAGE + '.backup') || stored(STORAGE + '.pending')) $('#continue').hidden = false;
 restoreMirror(STORAGE).then(restored => { if (restored && !started) $('#continue').hidden = false; });
@@ -1803,7 +1804,7 @@ function toggleWalk(on = !walking(), at = null) {
 // Within doors (interior-plan.js, scene-interior.js): from the street, Enter goes in at the door one stands before and
 // comes out again. Like the walk itself it only shows the town: what is read off the household is the simulation's
 // state, and nothing indoors can be decided or changed.
-let houseShown = '', housePlan = null, audienceShown = '';
+let houseShown = '', housePlan = null, audienceShown = '', houseFolded = null;
 /** The interior of a parcel as it stands at this hour: who is at home follows the Roman day. */
 const planOf = tile => interiorPlan(world, BUILDINGS, tile, { hour: renderer.hourInfo?.() ?? null });
 const indoors = () => walking() ? renderer.interiorInfo?.() ?? null : null;
@@ -1831,7 +1832,10 @@ function updateHouse(inside) {
   housePlan = now; renderer.interiorPeople?.(now.people, now.wayOut);
   const waiting = now.people.filter(p => p.petition).length, also = [now.quiet, waiting ? `${waiting === 1 ? 'One petitioner waits' : `${waiting} petitioners wait`} in the atrium for your answer.` : '', now.household?.own && !waiting && world.decisions.length && !now.people.length ? 'Those with petitions will be back at first light.' : ''].filter(Boolean);
   const says = now.voice ? `<blockquote><i lang="la">${e(now.voice.latin)}</i> ${e(now.voice.text)}</blockquote>` : '';
-  card.innerHTML = `<header><small lang="la">${e(now.latin)}</small><b>${e(now.title)}</b><span>${e(now.lead)}</span></header>${now.facts.length ? `<dl>${now.facts.map(([k, v]) => `<div><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join('')}</dl>` : ''}${says}${also.map(x => `<p class="walk-quiet">${e(x)}</p>`).join('')}${settings.sources ? `<p class="walk-source">${e(now.source)}</p>` : `<details><summary>What this is based on</summary><p class="walk-source">${e(now.source)}</p></details>`}`;
+  // The card folds to its heading so that it does not stand between the player and the room: folded at first on a
+  // narrow screen, open on a wide one, and after that as the player last left it.
+  houseFolded ??= innerWidth <= 560; card.classList.toggle('folded', houseFolded);
+  card.innerHTML = `<header><button type="button" class="walk-fold" data-action="house-fold" aria-expanded="${!houseFolded}" aria-label="${houseFolded ? 'Show' : 'Hide'} the account of this house"><small lang="la">${e(now.latin)}</small><b>${e(now.title)}</b><span>${e(now.lead)}</span></button></header>${now.facts.length ? `<dl>${now.facts.map(([k, v]) => `<div><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join('')}</dl>` : ''}${says}${also.map(x => `<p class="walk-quiet">${e(x)}</p>`).join('')}${settings.sources ? `<p class="walk-source">${e(now.source)}</p>` : `<details><summary>What this is based on</summary><p class="walk-source">${e(now.source)}</p></details>`}`;
   if (now.type === 'horreum') card.insertAdjacentHTML('beforeend', inquestBanner);
   card.hidden = false;
 }
@@ -2041,6 +2045,7 @@ async function action(name, el = null) {
       if (!remote.view) { paused = true; updateHUD(); inquest.show(); }
       break;
     case 'audience': holdAudience(); break;
+    case 'house-fold': { houseFolded = !houseFolded; const card = $('#walk-house'), b = card.querySelector('.walk-fold'); card.classList.toggle('folded', houseFolded); b?.setAttribute('aria-expanded', String(!houseFolded)); b?.setAttribute('aria-label', `${houseFolded ? 'Show' : 'Hide'} the account of this house`); renderer.canvas.focus(); break; }
     case 'walk-here': { const t = world.map.tiles[Number(el?.dataset.tile)]; if (t) toggleWalk(true, { x: t.x + .5, z: t.y + .5 }); break; }
     case 'walk-inside': { const t = world.map.tiles[Number(el?.dataset.tile)]; if (t) { toggleWalk(true, { x: t.x + .5, z: t.y + .5 }); if (walking()) toggleIndoors(t.id); } break; }
     case 'comitia-replay': comitiaStep = 0; openPanel('comitia'); break;
@@ -2429,7 +2434,7 @@ document.addEventListener('change', ev => {
   else if (el.id === 'hover-setting') { settings.hoverCards = el.checked; persistSettings(); hideHoverCard(); }
   else if (el.id === 'rust-core-setting') { settings.rustCore = el.checked; persistSettings(); setRustCore(el.checked); }
   else if (el.id === 'commentary-setting') { settings.commentary = el.checked; persistSettings(); updateInspector(); }
-  else if (el.id === 'text-setting') { settings.fontSize = Number(el.value); document.documentElement.style.setProperty('--font', `${settings.fontSize}px`); persistSettings(); }
+  else if (el.id === 'text-setting') { settings.fontSize = Number(el.value); document.documentElement.style.setProperty('--font', `${settings.fontSize}px`); document.documentElement.style.setProperty('--ts', settings.fontSize === 17 ? String(17 / 15) : '1'); persistSettings(); }
   else if (el.id === 'log-filter') { logFilter = el.value; renderPanel(); }
   else if (el.id === 'land-filter') { landFilter = el.value; renderPanel(); }
 });

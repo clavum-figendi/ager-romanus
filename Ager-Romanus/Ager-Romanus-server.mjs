@@ -1,6 +1,6 @@
 // src/server.js
 import { createServer } from "node:http";
-import { open as open2 } from "node:fs/promises";
+import { open as open3 } from "node:fs/promises";
 import { constants } from "node:fs";
 
 // node_modules/fflate/esm/index.mjs
@@ -593,16 +593,16 @@ function survey(w, m, kind2) {
   if (kind2 === "plain") works2.push(put2(-4, 2, "smithy"));
   if (kind2 === "vale" || kind2 === "plain") works2.push(put2(3, 10, "pasture", "public", "field"));
   for (const [u, v] of [[-5, -12], [2, -10], [-16, 1], [-13, 11], [-4, 13], [1, 15]]) works2.push(put2(u, v + r("farm", 3, u + 20), "farm", "private"));
-  const open3 = (t) => t && !t.building && t.terrain !== "water" && !reserve2.has(t);
+  const open4 = (t) => t && !t.building && t.terrain !== "water" && !reserve2.has(t);
   const connect = (target, door = false) => {
-    const q = door ? near3(target).filter(open3) : [target].filter(open3), prev = new Map(q.map((t) => [t, null]));
+    const q = door ? near3(target).filter(open4) : [target].filter(open4), prev = new Map(q.map((t) => [t, null]));
     for (let i = 0; i < q.length; i++) {
       const t = q[i];
       if (t.road) {
         for (let step2 = prev.get(t); step2; step2 = prev.get(step2)) m.mark(step2);
         return;
       }
-      for (const n of near3(t)) if (open3(n) && !prev.has(n)) {
+      for (const n of near3(t)) if (open4(n) && !prev.has(n)) {
         prev.set(n, t);
         q.push(n);
       }
@@ -617,7 +617,7 @@ function survey(w, m, kind2) {
     const [u, v] = coords(t);
     return (kind2 === "ridge" ? Math.abs(3 * v + u) + Math.abs(u) : kind2 === "vale" ? Math.abs(u - 2) * 3 + Math.abs(v) : Math.abs(u) * 2 + Math.abs(v) * 2) + r("front", 7, t.id);
   };
-  const plots = m.tiles.filter((t) => open3(t) && !t.road && near3(t).some((n) => n.road) && t.terrain !== "forest").map((t) => [score(t), t]).sort((a, b) => a[0] - b[0]);
+  const plots = m.tiles.filter((t) => open4(t) && !t.road && near3(t).some((n) => n.road) && t.terrain !== "forest").map((t) => [score(t), t]).sort((a, b) => a[0] - b[0]);
   for (const [i, [, t]] of plots.slice(0, 46).entries()) {
     if (i < 36) m.put(t.x, t.y, "housing", "private");
     else if (i % 2 === 0) {
@@ -1741,10 +1741,10 @@ function canvas(w) {
     t.building = { type, progress: 100, level: 1, condition: 100 };
   };
   const estates = (test) => {
-    const open3 = tiles.filter((t) => t.terrain === "field" && !t.building && !t.road && test(t.x, t.y));
-    if (open3.length < 20) throw new Error("Map needs twenty estate parcels");
+    const open4 = tiles.filter((t) => t.terrain === "field" && !t.building && !t.road && test(t.x, t.y));
+    if (open4.length < 20) throw new Error("Map needs twenty estate parcels");
     for (let i = 0; i < 20; i++) {
-      const t = open3[Math.floor((i + 0.5) * open3.length / 20)];
+      const t = open4[Math.floor((i + 0.5) * open4.length / 20)];
       t.owner = "private";
       t.estateId = i;
     }
@@ -1765,8 +1765,8 @@ function hillTown(m, cx, cy, r, { gates, slope = 3, shape: shape5, stretch = 1 }
 }
 var PLAN = Object.freeze([3, 2, 4, 4]);
 function grid(m, cx, cy, gates, [cols, rows, sx, sy] = PLAN, brow = false) {
-  const hx = Math.floor(cols * sx / 2), hy = Math.floor(rows * sy / 2), clamp2 = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-  for (const g of gates) m.lane([clamp2(g[0], cx - hx, cx + hx), clamp2(g[1], cy - hy, cy + hy)], g);
+  const hx = Math.floor(cols * sx / 2), hy = Math.floor(rows * sy / 2), clamp4 = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  for (const g of gates) m.lane([clamp4(g[0], cx - hx, cx + hx), clamp4(g[1], cy - hy, cy + hy)], g);
   const street = (x0, y0, x1, y1) => {
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       const t = m.at(x, y);
@@ -3894,6 +3894,30 @@ import { resolve, dirname } from "node:path";
 // src/network.js
 import { deflateRawSync } from "node:zlib";
 
+// src/retainer.js
+var term = 30;
+var retained = (w) => w.queue?.find((e) => e.type === "retainer" && e.day > w.day);
+function retainerTerms(r) {
+  const rebate = r.type === "road" ? 4 : 2;
+  const advance2 = rebate * (5 + Math.ceil(r.travelDays / 3));
+  const saved = r.travelDays >= 4 ? 1 : 0;
+  return { rebate, advance: advance2, saved };
+}
+function retainerIssue(w, id2) {
+  if (!w.authority.spend || !w.authority.trade) return "You lack authority to contract for the town.";
+  if (retained(w)) return "One carrier is already retained.";
+  const r = w.routes[id2];
+  if (!r.open || r.closedUntil > w.day || r.condition < 20) return "The route is closed.";
+  if (w.treasury < retainerTerms(r).advance) return "The treasury cannot cover the advance.";
+  return "";
+}
+function hireCarrier(w, id2, schedule2, report3) {
+  const r = w.routes[id2], { advance: advance2 } = retainerTerms(r);
+  w.treasury -= advance2;
+  schedule2(w, w.day + term, 1, "retainer", { route: id2 });
+  report3(w, "region", "Carrier retained", w.neighbors[r.from].name + " \xB7 " + advance2 + " coins paid for " + term + " days of preferential freight.");
+}
+
 // src/sea-lanes.js
 var WAYPOINTS = Object.freeze({
   gades: [-6.6, 36.3],
@@ -4066,10 +4090,10 @@ var LEGACY_EVIDENCE_PROFILE = "legacy-v1";
 var EVIDENCE_PROFILES = Object.freeze([LEGACY_EVIDENCE_PROFILE, EVIDENCE_PROFILE]);
 function evidenceProfileOf(w) {
   const selected = w?.options?.evidenceProfile;
-  const profile = selected === void 0 ? LEGACY_EVIDENCE_PROFILE : selected;
-  if (!EVIDENCE_PROFILES.includes(profile)) throw new Error("Unknown evidence profile");
-  if (profile !== LEGACY_EVIDENCE_PROFILE && w?.options?.rules !== "living") throw new Error("Evidence profile requires living rules");
-  return profile;
+  const profile2 = selected === void 0 ? LEGACY_EVIDENCE_PROFILE : selected;
+  if (!EVIDENCE_PROFILES.includes(profile2)) throw new Error("Unknown evidence profile");
+  if (profile2 !== LEGACY_EVIDENCE_PROFILE && w?.options?.rules !== "living") throw new Error("Evidence profile requires living rules");
+  return profile2;
 }
 var CALENDAR_SOURCES = freeze({
   varro: {
@@ -4122,8 +4146,8 @@ function cropCalendarOf(w, cropId) {
   return Object.hasOwn(MEDITERRANEAN_CALENDAR.crops, cropId) ? MEDITERRANEAN_CALENDAR.crops[cropId] : null;
 }
 function calendarHarvestDay(w, definition, cropId) {
-  const profile = evidenceProfileOf(w);
-  if (profile !== EVIDENCE_PROFILE) return null;
+  const profile2 = evidenceProfileOf(w);
+  if (profile2 !== EVIDENCE_PROFILE) return null;
   const id2 = cropId ?? Object.entries(w.content?.crops ?? {}).find(([, value]) => value === definition)?.[0];
   return cropCalendarOf(w, id2)?.harvestDay ?? definition.harvestDay;
 }
@@ -4979,6 +5003,131 @@ function validateContractRevision(options) {
   if (Object.hasOwn(options, "contractRevision") && options.contractRevision !== CONTRACT_REVISION) throw new Error("Unknown contract revision");
 }
 
+// src/quarter.js
+var duties = Object.freeze({
+  fire: { name: "Lamp patrol", fee: 48, ink: "#ff9b50" },
+  flood: { name: "Bank repair", fee: 60, ink: "#57d5f8" },
+  fever: { name: "Household care", fee: 42, ink: "#eadc72" }
+});
+var watchDays = 60;
+var crews = (w) => (w.queue ?? []).filter((e) => e.type === "quarter" && e.day > w.day);
+var canPost = (w, duty) => newContracts(w) && Object.hasOwn(duties, duty) && (duty === "fire" ? Array.isArray(w.fires) : !!w.settlement && w.map.tiles[0].elevation !== void 0);
+function neighbours(map, t) {
+  const out = [];
+  for (const d of [-map.width, 1, map.width, -1]) {
+    const n = map.tiles[t.id + d];
+    if (n && Math.abs(t.x - n.x) + Math.abs(t.y - n.y) === 1) out.push(n);
+  }
+  return out;
+}
+function beat(map, id2) {
+  const cost = /* @__PURE__ */ new Map([[id2, 0]]), buckets = Array.from({ length: 9 }, () => []);
+  buckets[0].push(id2);
+  for (let d = 0; d < buckets.length; d++) for (const here of buckets[d]) {
+    if (cost.get(here) !== d) continue;
+    const t = map.tiles[here];
+    for (const n of neighbours(map, t)) {
+      if (!n.road && (n.terrain === "water" || n.ground === "marsh")) continue;
+      const step2 = d + (n.road ? 1 : 2) + (n.elevation > t.elevation ? 1 : 0);
+      if (step2 > 8 || step2 >= (cost.get(n.id) ?? Infinity)) continue;
+      cost.set(n.id, step2);
+      buckets[step2].push(n.id);
+    }
+  }
+  return cost;
+}
+function protectedSites(w, duty) {
+  const sites = /* @__PURE__ */ new Set();
+  for (const e of crews(w)) if (e.data.duty === duty)
+    for (const id2 of beat(w.map, e.data.tile).keys()) sites.add(id2);
+  return sites;
+}
+function postIssue(w, tile, duty) {
+  if (!canPost(w, duty)) return "This campaign does not use this hazard.";
+  if (!w.authority.spend) return "Only the magistrate can hire crews.";
+  if (w.treasury < duties[duty].fee) return "Insufficient public coin.";
+  const t = w.map.tiles[tile];
+  if (!t || t.terrain === "water" || t.ground === "marsh" || !t.road && !t.building) return "Choose a building or a dry street.";
+  if (crews(w).length >= 2) return "Both crews are on duty.";
+  if (crews(w).some((e) => e.data.tile === tile && e.data.duty === duty)) return "Already stationed here.";
+  return "";
+}
+function postCrew(w, { tile, duty }, schedule2, report3) {
+  const { name, fee } = duties[duty];
+  w.treasury -= fee;
+  schedule2(w, w.day + watchDays + 1, 0, "quarter", { tile, duty });
+  report3(w, "environment", name + " begins", fee + " coins for the next " + watchDays + " days around parcel " + (tile + 1) + ".");
+}
+
+// src/water-service.js
+var waterAvailable = (w) => !!w?.settlement && newContracts(w) && w.options.settlementRevision === "settlement-v6";
+var rounds = (w) => (w.queue ?? []).filter((e) => e.type === "water" && e.day >= w.day).sort((a, b) => a.seq - b.seq);
+var waterTerm = 90;
+var nearWater = (t, sources2, defs) => sources2.some((o) => Math.max(Math.abs(o.x - t.x), Math.abs(o.y - t.y)) <= (defs[o.building.type].reach ?? RADIUS.water));
+function paths(map, sources2, budget) {
+  const buckets = Array.from({ length: budget + 1 }, () => []), cost = /* @__PURE__ */ new Map(), prev = /* @__PURE__ */ new Map();
+  for (const t of sources2) {
+    cost.set(t.id, 0);
+    buckets[0].push(t);
+  }
+  for (let i = 0; i <= budget; i++) for (const t of buckets[i]) {
+    if (cost.get(t.id) !== i) continue;
+    for (const n of neighbours(map, t)) {
+      if (!n.road && (n.terrain === "water" || n.ground === "marsh" || n.building && n.building.type !== "housing")) continue;
+      if (n.building?.type === "wall") continue;
+      const d = i + (n.road ? 1 : 3) + 2 * Math.max(0, n.elevation - t.elevation);
+      if (d > budget || d >= (cost.get(n.id) ?? Infinity)) continue;
+      cost.set(n.id, d);
+      prev.set(n.id, t);
+      buckets[d].push(n);
+    }
+  }
+  return { cost, prev };
+}
+function doorstep(w, plan, t) {
+  const path = [];
+  for (let p = t; p; p = plan.prev.get(p.id)) path.push(p);
+  path.reverse();
+  const source = path[0], distance = plan.cost.get(t.id);
+  const limit = w.weather === "dry" && source.building?.type === "cistern" ? 6 : 12;
+  const lane = paths(w.map, [t], 5).cost, addresses = [];
+  for (const h of plan.sites.houses) {
+    if (plan.served.has(h.id)) continue;
+    const steps = Math.min(...neighbours(w.map, h).map((n) => lane.get(n.id) ?? Infinity));
+    if (steps <= 5) addresses.push({ id: h.id, steps });
+  }
+  addresses.sort((a, b) => a.steps - b.steps || a.id - b.id);
+  const homes = addresses.slice(0, limit).map((a) => a.id);
+  return { tile: t.id, path, homes, limit, distance, fee: 36 + 2 * distance };
+}
+function supplyPlan(w, sites) {
+  const { cost, prev } = paths(w.map, sites.water, 24), defs = getBuildings(w);
+  const served = new Set(sites.houses.filter((h) => nearWater(h, sites.water, defs)).map((t) => t.id));
+  const plan = { sites, served, cost, prev, active: [], carried: /* @__PURE__ */ new Set() };
+  for (const e of rounds(w)) {
+    const t = w.map.tiles[e.data.tile];
+    const run = cost.has(t.id) && t.road ? doorstep(w, plan, t) : { tile: t.id, homes: [], path: [] };
+    for (const id2 of run.homes) {
+      served.add(id2);
+      plan.carried.add(id2);
+    }
+    plan.active.push({ ...run, day: e.day });
+  }
+  return plan;
+}
+function delivery(w, plan, t) {
+  if (!t?.road || t.terrain === "water" || t.ground === "marsh" || !plan.cost.has(t.id) || plan.active.some((a) => a.tile === t.id)) return null;
+  return doorstep(w, plan, t);
+}
+function waterIssue(w, plan, q) {
+  if (!w.authority.spend) return "Only a magistrate can hire carriers.";
+  if (plan.active.length >= 2) return "Both teams are working.";
+  if (!q) return "Select a dry street within 24 effort of a working source.";
+  if (!q.homes.length) return "No additional homes within reach.";
+  if (w.treasury < q.fee) return "Insufficient public coin.";
+  return "";
+}
+
 // src/fasti.js
 var PRAENOMINA = { A: "Aulus", Ap: "Appius", C: "Gaius", Cn: "Gnaeus", D: "Decimus", L: "Lucius", M: "Marcus", "M'": "Manius", Mam: "Mamercus", N: "Numerius", P: "Publius", Q: "Quintus", Ser: "Servius", Sex: "Sextus", Sp: "Spurius", T: "Titus", Ti: "Tiberius", Imp: "Imperator" };
 var RAW = `303 Ser. Cornelius Lentulus|L. Genucius Aventinensis
@@ -5322,8 +5471,8 @@ function governanceOfficeEligible(w, a) {
   if (!a) return false;
   const g = w.society.groups.find((g2) => g2.id === a.group);
   if (!g || g.legalCondition !== "freeborn") return false;
-  const profile = institutionalProfile(w);
-  return ["italian-ally", "latin-colony", "provincial-city"].includes(profile) ? g.citizenship === "local" || profile !== "provincial-city" && g.citizenship === "latin" : g.citizenship === "roman";
+  const profile2 = institutionalProfile(w);
+  return ["italian-ally", "latin-colony", "provincial-city"].includes(profile2) ? g.citizenship === "local" || profile2 !== "provincial-city" && g.citizenship === "latin" : g.citizenship === "roman";
 }
 var eligibleGroups = (w) => w.society.groups.filter((g) => g.legalCondition === "freeborn" && (["italian-ally", "latin-colony"].includes(institutionalProfile(w)) ? ["local", "latin"].includes(g.citizenship) : g.citizenship === "roman"));
 var civicDutyLabor = (w) => republicanGovernance(w) && w.governance?.readinessUntil > w.day ? 6 : 0;
@@ -5622,29 +5771,40 @@ function initializeStapleWork(w, crops) {
 }
 function advanceAgriculturalWork(w) {
   if (!newContracts(w)) return;
-  const available = constructionAllocation(w).remaining;
-  const ratio = Math.min(100, Math.floor(available * 100 / Math.max(1, w.baseLabor, w.estates.reduce((n, e) => n + e.labor, 0))));
+  const ratio = fieldLabor(w);
+  const hired = w.queue.filter((e) => e.type === "field" && e.data.task === "hands");
   for (const a of w.logistics.crops) {
     if (a.crop !== "grain") continue;
     if (w.day > a.work.harvestDay) a.work = createStapleWork(w, a, w.day - 1);
     const r = a.work, e = w.estates[a.estate];
     if (r.lastWorkDay >= w.day) continue;
     r.lastWorkDay = w.day;
-    const work4 = e.labor * ratio;
-    if (w.day >= r.sowStart && w.day <= r.sowEnd) {
-      const required = (r.sowEnd - r.sowStart + 1) * e.labor * 100;
-      const next = Math.min(required, r.sow + work4), needed = Math.ceil(e.seed * next / required) - r.seedSpent;
-      const seed = Math.min(e.grain, needed);
-      e.grain -= seed;
-      w.stats.consumed += seed;
-      r.seedSpent += seed;
-      r.sow = e.seed ? Math.min(next, Math.floor(r.seedSpent * required / e.seed)) : next;
-    } else if (w.day > r.sowEnd && w.day < r.harvestDay - 14) r.tend += work4;
-    else if (w.day >= r.harvestDay - 14 && w.day <= r.harvestDay) r.harvest += work4;
+    const before = e.grain;
+    workDay(w.day, e, r, ratio, hired.some((j) => j.data.estate === e.id));
+    w.stats.consumed += before - e.grain;
   }
+}
+function fieldLabor(w) {
+  const available = constructionAllocation(w).remaining;
+  return Math.min(100, Math.floor(available * 100 / Math.max(1, w.baseLabor, w.estates.reduce((n, e) => n + e.labor, 0))));
+}
+function workDay(day, e, r, ratio, hired) {
+  if (!e.labor) return;
+  const unit = e.labor * 100, extra = hired ? 400 : 0;
+  const work4 = (phase, start) => Math.min((day - start + 1) * unit - r[phase], e.labor * ratio + extra);
+  if (day >= r.sowStart && day <= r.sowEnd) {
+    const required = (r.sowEnd - r.sowStart + 1) * e.labor * 100;
+    const next = Math.min(required, r.sow + work4("sow", r.sowStart)), needed = Math.ceil(e.seed * next / required) - r.seedSpent;
+    const seed = Math.min(e.grain, needed);
+    e.grain -= seed;
+    r.seedSpent += seed;
+    r.sow = e.seed ? Math.min(next, Math.floor(r.seedSpent * required / e.seed)) : next;
+  } else if (day > r.sowEnd && day < r.harvestDay - 14) r.tend += work4("tend", r.sowEnd + 1);
+  else if (day >= r.harvestDay - 14 && day <= r.harvestDay) r.harvest += work4("harvest", r.harvestDay - 14);
 }
 function stapleYieldFactor(w, a) {
   const r = a.work, e = w.estates[a.estate], unit = e.labor * 100;
+  if (!unit) return 0;
   const sow = Math.min(1e4, Math.floor(r.sow * 1e4 / ((r.sowEnd - r.sowStart + 1) * unit)));
   const tend = Math.min(1e4, Math.floor(r.tend * 1e4 / (Math.max(1, r.harvestDay - 15 - r.sowEnd) * unit)));
   const harvest2 = Math.min(1e4, Math.floor(r.harvest * 1e4 / (15 * unit)));
@@ -6632,8 +6792,8 @@ function hearing(w) {
   const entry = localCase(w);
   if (!w.civic || !entry) return null;
   const [first, second] = w.civic.answers;
-  const stage = first === null ? 1 : 2, [open3, due] = dates[stage - 1];
-  if (w.day < open3 || w.day >= due || second !== null) return null;
+  const stage = first === null ? 1 : 2, [open4, due] = dates[stage - 1];
+  if (w.day < open4 || w.day >= due || second !== null) return null;
   const [title2, contract, relief, backers, workers, fee] = entry;
   const choice2 = (name, coins, aid, food, people, council) => ({ name, coins, aid, food, people, council });
   const choices = stage === 1 ? [choice2(contract, Math.max(0, -fee), Math.max(0, fee), 0, -3, 6), choice2(relief, 0, 0, 160, 6, -3)] : [
@@ -7411,7 +7571,7 @@ function split(w, c3) {
   }
   g.count -= c3.count;
   w.society.groups.push(child);
-  for (const network2 of w.society.religion.networks) if (network2.members.includes(g.id)) network2.members.push(child.id);
+  for (const network3 of w.society.religion.networks) if (network3.members.includes(g.id)) network3.members.push(child.id);
   memory(w, "groupSplit", g.name + " separates " + child.name, [g.id, child.id]);
 }
 function merge(w, c3) {
@@ -7438,7 +7598,7 @@ function merge(w, c3) {
     if (loan.lender === a.id) loan.lender = b.id;
     if (loan.borrower === a.id) loan.borrower = b.id;
   }
-  for (const network2 of w.society.religion.networks) network2.members = [...new Set(network2.members.map((id2) => id2 === a.id ? b.id : id2))];
+  for (const network3 of w.society.religion.networks) network3.members = [...new Set(network3.members.map((id2) => id2 === a.id ? b.id : id2))];
   w.society.groups = w.society.groups.filter((g) => g.id !== a.id);
   memory(w, "groupMerge", a.name + " joins " + b.name, [a.id, b.id]);
 }
@@ -7887,7 +8047,7 @@ function prepareGround(w) {
   const map = w.map, water = (t) => t.terrain === "water";
   const fromWater = distances(map, water, 12), intoHill = distances(map, (t) => t.terrain !== "hill", 6);
   for (const t of map.tiles) t.elevation = water(t) ? 0 : t.terrain === "hill" ? Math.min(9, 4 + intoHill[t.id]) : Math.min(5, (fromWater[t.id] >> 1) + (t.terrain === "forest" ? 1 : 0));
-  const open3 = (t) => {
+  const open4 = (t) => {
     let n = 0;
     for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
       const o = at2(map, t.x + dx, t.y + dy);
@@ -7895,18 +8055,18 @@ function prepareGround(w) {
     }
     return n >= 20;
   };
-  const seed = map.tiles.filter((t) => water(t) && open3(t)), body = /* @__PURE__ */ new Set(), queue = [];
+  const seed = map.tiles.filter((t) => water(t) && open4(t)), body = /* @__PURE__ */ new Set(), queue = [];
   for (const t of seed) if (t.x === 0 || t.y === 0 || t.x === map.width - 1 || t.y === map.height - 1) {
     body.add(t.id);
     queue.push(t);
   }
-  for (let i = 0; i < queue.length; i++) for (const n of near4(map, queue[i])) if (water(n) && open3(n) && !body.has(n.id)) {
+  for (let i = 0; i < queue.length; i++) for (const n of near4(map, queue[i])) if (water(n) && open4(n) && !body.has(n.id)) {
     body.add(n.id);
     queue.push(n);
   }
   for (let step2 = 0; step2 < 2; step2++) for (const id2 of [...body]) for (const n of near4(map, map.tiles[id2])) if (water(n)) body.add(n.id);
   for (const id2 of body) map.tiles[id2].ground = "sea";
-  const sea = distances(map, (t) => t.ground === "sea", 3), broad = distances(map, (t) => water(t) && open3(t), 3);
+  const sea = distances(map, (t) => t.ground === "sea", 3), broad = distances(map, (t) => water(t) && open4(t), 3);
   const forum = map.tiles.find((t) => t.building?.type === "forum"), urban2 = (t) => forum && Math.max(Math.abs(t.x - forum.x), Math.abs(t.y - forum.y)) < 12;
   let marsh = 0;
   for (const t of map.tiles) {
@@ -7935,28 +8095,49 @@ function footprintIssue(w, d, t) {
   return null;
 }
 var FEVER_COUNTRY = Object.freeze({ ostia: 2, ...Object.fromEntries(Object.values(TOWNS).filter((t) => t.fever).map((t) => [t.place, t.fever])) });
+function floodSite(map, t) {
+  return !!t.building && t.building.type !== "annex" && t.elevation <= 1 && near4(map, t).some((n) => n.terrain === "water");
+}
+var floodChance = (weather2, guarded) => weather2 === "storm" ? guarded ? 10 : 40 : weather2 === "rain" ? guarded ? 4 : 15 : 0;
+function feverReview(w, homes, day, care = protectedSites(w, "fever")) {
+  const marsh = w.map.tiles.filter((t) => t.ground === "marsh"), country = FEVER_COUNTRY[w.geography?.placeId] ?? 0;
+  const low = homes.filter((h) => h.elevation < 5);
+  const near3 = low.filter((h) => marsh.some((m) => Math.max(Math.abs(m.x - h.x), Math.abs(m.y - h.y)) <= 3));
+  const exposed = country ? low : near3, sick = near3.length;
+  const doy = (day - 1 + 360) % 360 + 1;
+  const peak = doy >= 240 && doy <= 270 ? 2 : 1;
+  const base2 = (Math.ceil(3 * sick / (homes.length || 1)) + Math.ceil(country * low.length / (homes.length || 1))) * peak;
+  const served = exposed.filter((h) => care.has(h.id)).length;
+  const relief = Math.round(base2 * 0.6 * served / (exposed.length || 1));
+  return { exposed, served, sick, country, low, relief: doy >= 181 && doy <= 300 ? relief : 0, loss: doy >= 181 && doy <= 300 ? base2 - relief : 0 };
+}
 function groundMonth(w, ctx, publishHealth2, homes, damage) {
   const map = w.map, doy = (w.day - 1 + 360) % 360 + 1;
   if (doy >= 181 && doy <= 300 && homes.length) {
-    const marsh = map.tiles.filter((t) => t.ground === "marsh"), low = homes.filter((h) => h.elevation < 5);
-    const sick = low.filter((h) => marsh.some((m) => Math.max(Math.abs(m.x - h.x), Math.abs(m.y - h.y)) <= 3)).length;
-    const country = FEVER_COUNTRY[w.geography?.placeId] ?? 0, peak = doy >= 240 && doy <= 270 ? 2 : 1;
-    const loss = (Math.ceil(3 * sick / homes.length) + Math.ceil(country * low.length / homes.length)) * peak;
+    const { sick, country, low, loss, served, relief } = feverReview(w, homes, w.day);
+    if (relief) ctx.report?.("population", "Care reaches the low quarters", `Crews visited ${served} exposed homes. The town lost ${relief} fewer health points to seasonal fever.`);
     if (loss) {
       publishHealth2(-loss);
       if (doy === 240) ctx.report?.("population", "Late-summer fever", `${sick ? `${sick} household${sick > 1 ? "s" : ""} near the marsh fall ill` : "The fever comes in from the marshes around the town"}${country && low.length ? `, and the low-lying quarters suffer as every year here` : ""}. Drain the marsh and build on higher ground.`, w.day < 360 || sick > 2 ? "significant" : "info");
     }
   }
   if (w.weather === "storm" || w.weather === "rain") {
-    let flooded = 0;
+    const guards = protectedSites(w, "flood");
+    let flooded = 0, spared = 0;
     for (const t of map.tiles) {
       const b = t.building;
-      if (!b || b.type === "annex" || t.elevation > 1 || !near4(map, t).some((n) => n.terrain === "water")) continue;
-      if (roll(w, "flood", w.day * 4096 + t.id, 100) >= (w.weather === "storm" ? 40 : 15)) continue;
+      if (!floodSite(map, t)) continue;
+      const draw2 = roll(w, "flood", w.day * 4096 + t.id, 100);
+      if (draw2 >= floodChance(w.weather, false)) continue;
+      if (guards.has(t.id) && draw2 >= floodChance(w.weather, true)) {
+        spared++;
+        continue;
+      }
       b.condition = Math.max(0, b.condition - 6);
       flooded++;
       damage(t);
     }
+    if (spared) ctx.report?.("environment", "The bank holds", `Repairs kept the water out of ${spared} building${spared === 1 ? "" : "s"} this month.`);
     if (flooded && doy % 90 === 0) ctx.report?.("environment", "Low ground floods", `High water damaged ${flooded} building${flooded > 1 ? "s" : ""} on the riverbank and shore.`, "significant");
   }
 }
@@ -7973,6 +8154,57 @@ function validateGround(w, requireState4, int6) {
     } else requireState4(!b || !Object.hasOwn(b, "of"), "annex reference");
     if (b && roles[b.type]?.footprint === 2) for (const c3 of footprint(w, roles[b.type], t).slice(1)) requireState4(c3.building?.type === "annex" && c3.building.of === t.id, "large work footprint");
   }
+}
+
+// src/signals.js
+var signalTerm = 180;
+var signalFee = 72;
+var signalFuel = 6;
+var canSignal = (w) => !!w?.settlement?.world && newContracts(w) && w.options.settlementRevision === "settlement-v6";
+var signals = (w) => (w?.queue ?? []).filter((e) => e.type === "signal" && e.day > w.day).sort((a, b) => a.seq - b.seq);
+var sq = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
+var height = (t) => t.elevation ?? 0;
+var mast = (t) => height(t) + (t.building?.type === "tower" ? 5 : 3);
+var obstacle = (t) => height(t) + (t.terrain === "forest" || t.building?.type === "wall" ? 2 : t.building ? 1 : 0);
+function sight(map, a, b, range, eye = mast(b)) {
+  if (sq(a, b) > range * range) return false;
+  const n = Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)), top = mast(a);
+  for (let i = 1; i < n; i++) {
+    const x = Math.round((a.x * (n - i) + b.x * i) / n), y = Math.round((a.y * (n - i) + b.y * i) / n);
+    if (obstacle(map.tiles[y * map.width + x]) * n >= top * (n - i) + eye * i) return false;
+  }
+  return true;
+}
+var open2 = (t) => t && t.terrain !== "water" && t.ground !== "marsh" && t.owner === "public" && (!t.building || t.building.type === "tower" && functioning(t));
+function network2(w, extra) {
+  const map = w.map, posts = signals(w).map((e) => map.tiles[e.data.tile]);
+  if (extra) posts.push(extra);
+  const forum = map.tiles.find((t) => t.building?.type === "forum" && functioning(t));
+  const linked = forum ? [forum] : [], edges = [];
+  for (let i = 0; i < linked.length; i++) for (const p of posts) {
+    if (!open2(p) || linked.includes(p) || !sight(map, linked[i], p, 30)) continue;
+    linked.push(p);
+    edges.push([linked[i], p]);
+  }
+  const live2 = linked.slice(1);
+  const fields2 = map.tiles.filter((t) => Number.isInteger(t.estateId));
+  const ports = map.tiles.filter((t) => ["harbor", "landing", "shipyard"].includes(t.building?.type) && functioning(t));
+  const seen = (t) => live2.some((p) => sight(map, p, t, 18, height(t) + 1));
+  const estates = new Set(fields2.filter(seen).map((t) => t.estateId));
+  return { forum, posts, edges, live: live2, fields: fields2, ports, estates, seen, coast: ports.some(seen), town: live2.some((t) => sq(forum, t) >= 36) };
+}
+var warned = (net, t) => t?.target === "estate" ? net.estates.has(t.site) : t?.target === "coast" ? net.coast : t?.target === "town" ? net.town : false;
+function alarm(w, t) {
+  return !!t && signals(w).length > 0 && warned(network2(w), t);
+}
+function signalIssue(w, t, net = network2(w)) {
+  if (!w.authority.spend) return "Only a magistrate can station lookouts.";
+  if (net.posts.length >= 3) return "All three stations are staffed.";
+  if (!open2(t) || net.posts.includes(t)) return "Choose vacant public land or a working public tower.";
+  if (!net.forum) return "Restore the forum to receive signals.";
+  if (![net.forum, ...net.live].some((a) => sight(w.map, a, t, 30))) return "No clear signal to the forum or a linked station within 30 parcels.";
+  if (w.treasury < signalFee || w.timber < signalFuel) return "The town needs 72 coins and 6 timber.";
+  return "";
 }
 
 // src/settlement-world.js
@@ -8216,13 +8448,13 @@ function strike(w, t, ctx) {
   } else if (field) {
     shift(s, -8);
     if (t.target === "estate") {
-      const e = w.estates[t.site], taken = Math.min(e.grain, Math.floor(e.grain * d / 150));
+      const forewarned = alarm(w, t), e = w.estates[t.site], taken = Math.min(e.grain, Math.floor(e.grain * d / (forewarned ? 300 : 150)));
       e.grain -= taken;
       w.stats.losses += taken;
       const c3 = w.cohorts[e.owner];
       c3.wealth -= Math.floor(c3.wealth * d / 800);
       w.routes[t.from === "sea" ? 0 : t.from].closedUntil = Math.max(w.routes[t.from === "sea" ? 0 : t.from].closedUntil, w.day + 15);
-      ctx.report?.("region", "An estate is plundered", `The ${t.kind} fall on ${targetOf(w, t)}: ${taken} grain carried off, the farmstead burned.${lost}`, "urgent");
+      ctx.report?.("region", "An estate is plundered", `The ${t.kind} fall on ${targetOf(w, t)}: ${taken} grain carried off, the farmstead burned.${forewarned ? " The signal gave workers time to hide half the exposed grain." : ""}${lost}`, "urgent");
     } else {
       const p = w.settlement.realm.peoples[t.site];
       p.temper = clamp(p.temper - 15, 0, 100);
@@ -8429,7 +8661,8 @@ function validateWorldState(w, requireState4, int6) {
 }
 function responseStrength(w, t) {
   const field = t.target === "estate" || t.target === "village";
-  return watchStrength(w, t.sally + (field ? t.prepared === "muster" ? 25 : t.prepared === "allies" ? 20 : 0 : defenceOf(w, t)));
+  const base2 = t.sally + (field ? t.prepared === "muster" ? 25 : t.prepared === "allies" ? 20 : 0 : defenceOf(w, t));
+  return watchStrength(w, base2 + (base2 > 0 && alarm(w, t) ? 12 : 0));
 }
 
 // src/settlement.js
@@ -8527,21 +8760,21 @@ function initializeSettlement(w) {
   if (settlementLevel(w) >= 6) initializeRealm(w);
 }
 function byAccess(w, ids) {
-  const open3 = new Set(logisticsGraph(w).edges.filter((e) => e.open && /^estate\d+:haul$/.test(e.id)).map((e) => Number(e.id.slice(6, -5))));
+  const open4 = new Set(logisticsGraph(w).edges.filter((e) => e.open && /^estate\d+:haul$/.test(e.id)).map((e) => Number(e.id.slice(6, -5))));
   const roads3 = w.map.tiles.filter((t) => t.road), tile = /* @__PURE__ */ new Map();
   for (const t of w.map.tiles) if (t.estateId !== void 0 && !tile.has(t.estateId)) tile.set(t.estateId, t);
   const gap = (id2) => {
     const t = tile.get(id2);
     return roads3.reduce((m, r) => Math.min(m, Math.abs(r.x - t.x) + Math.abs(r.y - t.y)), 1e9);
   };
-  return ids.map((id2) => [id2, open3.has(id2) ? 0 : 1, gap(id2)]).sort((a, b) => a[1] - b[1] || a[2] - b[2] || a[0] - b[0]).map(([id2]) => id2);
+  return ids.map((id2) => [id2, open4.has(id2) ? 0 : 1, gap(id2)]).sort((a, b) => a[1] - b[1] || a[2] - b[2] || a[0] - b[0]).map(([id2]) => id2);
 }
 function cartTrack(w, estate) {
   const map = w.map, reached = connectedRoads(map), start = map.tiles.find((t) => t.estateId === estate);
   if (hasRoadAccess(map, start.id, reached)) return;
   const step2 = (t) => [[0, -1], [-1, 0], [1, 0], [0, 1]].map(([dx, dy]) => map.tiles[(t.y + dy) * map.width + t.x + dx]).filter((n) => n && Math.abs(n.x - t.x) + Math.abs(n.y - t.y) === 1);
-  const open3 = (t) => t.owner === "public" && t.terrain !== "water" && t.ground !== "marsh" && !t.building && !t.road, prev = /* @__PURE__ */ new Map(), queue = [];
-  for (const n of step2(start)) if (open3(n)) {
+  const open4 = (t) => t.owner === "public" && t.terrain !== "water" && t.ground !== "marsh" && !t.building && !t.road, prev = /* @__PURE__ */ new Map(), queue = [];
+  for (const n of step2(start)) if (open4(n)) {
     prev.set(n.id, -1);
     queue.push(n.id);
   }
@@ -8551,7 +8784,7 @@ function cartTrack(w, estate) {
       for (let at3 = id2; at3 !== -1; at3 = prev.get(at3)) map.tiles[at3].road = true;
       return;
     }
-    for (const n of step2(map.tiles[id2])) if (open3(n) && !prev.has(n.id)) {
+    for (const n of step2(map.tiles[id2])) if (open4(n) && !prev.has(n.id)) {
       prev.set(n.id, id2);
       queue.push(n.id);
     }
@@ -8626,12 +8859,13 @@ function serviceSites(w) {
     else if (r === "producer") s.producers[t.building.type] = (s.producers[t.building.type] ?? 0) + 1;
     else if (Object.hasOwn(s, r) && Array.isArray(s[r])) s[r].push(t);
   }
+  if (w.queue?.some((e) => e.type === "water")) s.carried = supplyPlan(w, s).carried;
   return s;
 }
 function houseOutlook(w, t, s = serviceSites(w)) {
   const defs = getBuildings(w), supply = w.settlement.supply, bakeries = yearBCE(w) <= defs.bakery.fromYearBCE;
   const steps = [
-    [near(t, s.water, RADIUS.water, defs), "water within 4 parcels (well or cistern) or an aqueduct within 12"],
+    [s.carried?.has(t.id) || nearWater(t, s.water, defs), "water within 4 parcels (well or cistern), an aqueduct within 12 or a carrier"],
     [near(t, s.market, RADIUS.market, defs) || near(t, s.macellum, RADIUS.macellum, defs), "a market within 6"],
     [near(t, s.temple, RADIUS.temple, defs) || near(t, s.shrine, RADIUS.shrine, defs), "a sanctuary within 8"],
     [supply.salt >= 50, "salt on sale"],
@@ -9299,9 +9533,9 @@ var RANKS = Object.freeze([[0, "Newly in office"], [8, "Respected magistrate"], 
 var careerScore = (w) => w.settlement.story.career.points + dignitas(w);
 var rankOf = (score) => RANKS.reduce((r, [min], i) => score >= min ? i : r, 0);
 function newGoals(w) {
-  const open3 = Object.keys(GOALS).filter((id2) => GOALS[id2].value(w) < GOALS[id2].target(w)), list2 = [];
-  for (let i = 0; i < 3 && open3.length; i++) {
-    const id2 = open3.splice(roll(w, "story-goal", w.day * 4 + i, open3.length), 1)[0];
+  const open4 = Object.keys(GOALS).filter((id2) => GOALS[id2].value(w) < GOALS[id2].target(w)), list2 = [];
+  for (let i = 0; i < 3 && open4.length; i++) {
+    const id2 = open4.splice(roll(w, "story-goal", w.day * 4 + i, open4.length), 1)[0];
     list2.push({ id: id2, base: GOALS[id2].value(w), target: GOALS[id2].target(w), done: false });
   }
   return list2;
@@ -9436,9 +9670,9 @@ function monthlyStory(w, ctx) {
     }
   }
   if (w.day % (5 * YEAR5) === 4 * YEAR5 + 240) addPetition2(w, "census", ctx);
-  const open3 = EVENTS.filter(([kind2, when]) => when(w) && !w.decisions.some((d) => d.kind === kind2));
-  if (open3.length && roll(w, "story-event", w.day, w.settlement.world ? difficultyOf(w).troubles : 5) === 0) {
-    const [kind2, , onOffer] = open3[roll(w, "story-event-kind", w.day, open3.length)];
+  const open4 = EVENTS.filter(([kind2, when]) => when(w) && !w.decisions.some((d) => d.kind === kind2));
+  if (open4.length && roll(w, "story-event", w.day, w.settlement.world ? difficultyOf(w).troubles : 5) === 0) {
+    const [kind2, , onOffer] = open4[roll(w, "story-event-kind", w.day, open4.length)];
     if (kind2 === "merchant-offer") {
       onOffer(w);
       if (!addPetition2(w, kind2, ctx)) st.offer = null;
@@ -9508,11 +9742,11 @@ var IMPORTS = Object.freeze(["wine", "oil", "salt", "cloth", "copper", "tin", "d
 var HIRED_HOLD = Object.freeze({ road: 120, river: 150, sea: 150 });
 var MAX_VOYAGES = 6;
 var OSTIA3 = Object.freeze({ at: [12.29, 41.75], via: ["tyrrhenian"] });
-var emporium = (name, at3, via, offers, seeks, closed, note) => ({
+var emporium = (name, at3, via, offers2, seeks, closed, note) => ({
   name,
   at: at3,
   via,
-  offers,
+  offers: offers2,
   seeks,
   closed,
   note,
@@ -10635,8 +10869,8 @@ function monthlyRealm(w, ctx) {
   }
   if (!r.event && w.day >= 90 && w.decisions.length < 3 && roll(w, "realm-event", w.day, 4) === 0) {
     const hazards = townOf(w.options.scenario)?.hazards ?? [];
-    const open3 = (p2) => !p2.town && !p2.yearBCE && (!p2.hazard || hazards.includes(p2.hazard)) && (!p2.needs || (p2.needs === "road" ? markets(w) && w.routes.some((x) => x.type === "road") : p2.needs === "landing" ? landing(w) && w.routes.some((x) => x.type === "sea" || x.type === "river") : p2.needs === "war" ? !!w.living?.war && !r.quartered : hostile.length > 0));
-    const kinds = Object.keys(REALM_PETITIONS).filter((k) => open3(REALM_PETITIONS[k]));
+    const open4 = (p2) => !p2.town && !p2.yearBCE && (!p2.hazard || hazards.includes(p2.hazard)) && (!p2.needs || (p2.needs === "road" ? markets(w) && w.routes.some((x) => x.type === "road") : p2.needs === "landing" ? landing(w) && w.routes.some((x) => x.type === "sea" || x.type === "river") : p2.needs === "war" ? !!w.living?.war && !r.quartered : hostile.length > 0));
+    const kinds = Object.keys(REALM_PETITIONS).filter((k) => open4(REALM_PETITIONS[k]));
     const kind2 = kinds[roll(w, "realm-event-kind", w.day, kinds.length)], p = REALM_PETITIONS[kind2], neighbor = roll(w, "realm-event-neighbor", w.day, w.neighbors.length);
     const good = ["wine", "oil", "salt", "cloth", "garum", "leather"][roll(w, "realm-event-good", w.day, 6)];
     if (kind2 !== "neighbour-famine" || w.neighbors[neighbor].grain < w.neighbors[neighbor].population * 2) offer2(w, kind2, { neighbor: p.neighbour ? neighbor : null, people: p.needs === "hostile" ? hostile[0].id : null, good: p.good ? good : null }, ctx);
@@ -10826,19 +11060,21 @@ function buildGraph(w) {
   const forum = w.geography ? builtTiles(w).find((t) => functioning(t) && role(w, t) === "forum") : null, cx = forum?.x ?? 12, cy = forum?.y ?? 13;
   const l = w.logistics, reached = access(w), nodes = [{ id: "city" }, { id: "external" }, ...w.neighbors.map((n) => ({ id: "n" + n.id })), ...w.neighbors.map((n) => ({ id: "port" + n.id })), ...l.stores.map((s) => ({ id: s.node })), ...w.estates.map((e) => ({ id: "estate" + e.id }))], edges = [];
   const risk = l.strategic, works2 = worksCount(w, (k) => getBuildings(w)[k]?.role), landing2 = hasWaterAccess(works2), guard = securityBonusBp(works2);
+  const contract = retained(w);
   for (const r of w.routes) {
     const water = r.type === "river" ? w.weather === "dry" ? 45 : w.weather === "storm" ? stormFactor(works2) : 100 : 100;
-    const cap = Math.max(1, Math.floor(r.capacity * water * r.condition * (r.type === "road" ? 1e4 : harborCapacityBp(works2)) / 1e8)), open3 = r.open && r.closedUntil <= w.day && r.condition >= 20 && (r.type === "road" || landing2);
+    const cap = Math.max(1, Math.floor(r.capacity * water * r.condition * (r.type === "road" ? 1e4 : harborCapacityBp(works2)) / 1e8)), open4 = r.open && r.closedUntil <= w.day && r.condition >= 20 && (r.type === "road" || landing2);
     const security = clamp(1e4 + (r.type === "road" ? risk.roadSecurityDelta : r.type === "sea" ? risk.seaSecurityDelta : 0) + (r.type === "river" ? 0 : guard), 0, 1e4);
     const days = r.travelDays, first = Math.max(1, Math.floor(days / 2)), second = Math.max(1, days - first), cost = r.type === "road" ? 18 : r.type === "river" ? 8 : 6;
     const a = "n" + r.from, b = ostia && r.id >= 4 && r.id <= 6 ? "n3" : "port" + r.from;
-    for (const [id2, from, to, d, c3] of [[`r${r.id}:a`, a, b, first, Math.floor(cost / 2) + Math.ceil((1e4 - security) / 1e3)], [`r${r.id}:b`, b, "city", second, Math.ceil(cost / 2)], [`r${r.id}:up-a`, "city", b, second + (r.type === "river" ? 2 : 0), Math.ceil(cost / 2) + (r.type === "river" ? 4 : 0)], [`r${r.id}:up-b`, b, a, first + (r.type === "river" ? 1 : 0), Math.floor(cost / 2) + (r.type === "river" ? 3 : 0)]]) edges.push({ id: id2, from, to, type: r.type, days: d, cost: c3, capacity: r.type === "river" && id2.includes(":up") ? Math.max(1, Math.floor(cap * 65 / 100)) : cap, open: open3, security, ...r.type === "river" ? { waterMin: 50, waterMax: 130 } : {} });
+    const { rebate, saved } = contract?.data.route === r.id ? retainerTerms(r) : { rebate: 0, saved: 0 };
+    for (const [id2, from, to, d, c3] of [[`r${r.id}:a`, a, b, first - saved, Math.floor(cost / 2) - rebate + Math.ceil((1e4 - security) / 1e3)], [`r${r.id}:b`, b, "city", second, Math.ceil(cost / 2)], [`r${r.id}:up-a`, "city", b, second + (r.type === "river" ? 2 : 0), Math.ceil(cost / 2) + (r.type === "river" ? 4 : 0)], [`r${r.id}:up-b`, b, a, first + (r.type === "river" ? 1 : 0), Math.floor(cost / 2) + (r.type === "river" ? 3 : 0)]]) edges.push({ id: id2, from, to, type: r.type, days: d, cost: c3, capacity: r.type === "river" && id2.includes(":up") ? Math.max(1, Math.floor(cap * 65 / 100)) : cap, open: open4, security, ...r.type === "river" ? { waterMin: 50, waterMax: 130 } : {} });
   }
   const sea = landing2, supply = l.strategic.externalSupplyBp;
   edges.push({ id: "external:in", from: "external", to: ostia ? "city" : "n3", type: "sea", days: 5, cost: 6, capacity: Math.max(1, Math.floor(800 * supply / 1e4)), open: sea && w.weather !== "storm", security: clamp(9500 + risk.seaSecurityDelta, 0, 1e4), seasonStart: 30, seasonEnd: 330 }, { id: "external:out", from: ostia ? "city" : "n3", to: "external", type: "sea", days: 4, cost: 5, capacity: 800, open: sea && w.weather !== "storm", security: clamp(9500 + risk.seaSecurityDelta, 0, 1e4), seasonStart: 30, seasonEnd: 330 });
   for (const s of l.stores) {
-    const t = w.map.tiles[s.tile], open3 = hasRoadAccess(w.map, t.id, reached);
-    edges.push({ id: s.node + ":haul", from: s.node, to: "city", type: "road", days: Math.max(1, Math.ceil((Math.abs(t.x - cx) + Math.abs(t.y - cy)) / 5)), cost: 2, capacity: 150, open: open3, security: 1e4 });
+    const t = w.map.tiles[s.tile], open4 = hasRoadAccess(w.map, t.id, reached);
+    edges.push({ id: s.node + ":haul", from: s.node, to: "city", type: "road", days: Math.max(1, Math.ceil((Math.abs(t.x - cx) + Math.abs(t.y - cy)) / 5)), cost: 2, capacity: 150, open: open4, security: 1e4 });
   }
   const estateTile = /* @__PURE__ */ new Map();
   for (const t of w.map.tiles) if (t.estateId !== void 0 && !estateTile.has(t.estateId)) estateTile.set(t.estateId, t);
@@ -11524,9 +11760,256 @@ function validateLogistics(w) {
   }
   return true;
 }
+function charterPlan(w, id2, quantity) {
+  const graph = logisticsGraph(w), edge = graph.edges.find((x) => x.id === "r" + id2 + ":a");
+  const used = usedEdges(w), opts = routeOptions(w, quantity);
+  if (!edge || !edgeAvailable(edge, opts, used)) return null;
+  const onward = planRoute(graph, edge.to, "city", opts, used);
+  if (!onward) return null;
+  return {
+    edges: [edge.id, ...onward.edges],
+    days: edge.days + onward.days,
+    cost: Math.ceil(quantity * edge.cost / 100) + onward.cost
+  };
+}
 
 // src/network.js
 import { randomBytes, createHash, timingSafeEqual } from "node:crypto";
+
+// src/local-weather.js
+var place = (region, wet, heat, wind, land2) => ({ region, wet, heat, wind, land: land2 });
+var climates = {
+  ostia: place("Lower Tiber", [22, 7, 28, 30], 2, 5, "Sea breezes reach the river mouth. Low fields hold water after autumn rain."),
+  agyrium: place("Sicilian uplands", [20, 4, 23, 29], 3, 6, "In the Sicilian interior the summer drought comes early. Rain drains away from the ridges above the Chrysas."),
+  cosa: place("Argentario coast", [21, 6, 29, 25], 2, 5, "A limestone headland rises sharply over the lagoon. The low fields and the slopes dry at different rates."),
+  fregellae: place("Liris valley", [27, 10, 31, 34], 2, 5, "The river terraces sit below the Apennines. Rain can linger in hollows beneath the plateau."),
+  "alba-fucens": place("Fucine basin", [30, 17, 29, 34], 0, 0, "Cold air collects in the basin below Alba. On the high ground, winter precipitation can fall as snow."),
+  paestum: place("Sele plain", [24, 7, 31, 36], 2, 5, "The coastal plain lies below the Cilento hills. Autumn rain can leave the lower ground sodden."),
+  placentia: place("Po plain", [29, 17, 30, 22], 1, 2, "Spring rain and summer thunderstorms cross the Po plain. Cool-season mist gathers beside the rivers."),
+  brundisium: place("Salentine coast", [17, 6, 24, 28], 3, 0, "The low peninsula faces the Adriatic. Northerly winds sweep the fields between the inlets."),
+  aquileia: place("Upper Adriatic", [32, 25, 34, 26], 1, 1, "Moist air meets the Alps beyond the spring belt. Even summer can bring frequent showers."),
+  tarraco: place("Catalan coast", [19, 9, 24, 15], 2, 6, "The hills shelter the coast. Short, heavy autumn rains can rush down the Tulcis valley."),
+  puteoli: place("Phlegraean shore", [23, 8, 30, 34], 2, 5, "The volcanic hills catch rain off the Tyrrhenian Sea. Summer brings long stretches of clear weather."),
+  carteia: place("Strait of Gibraltar", [22, 2, 24, 33], 3, 2, "Easterly and westerly winds funnel through the Strait. Rain is concentrated in the cooler months."),
+  narbo: place("Lower Atax", [20, 10, 23, 20], 2, 7, "Dry winds descend the valley from the northwest. Autumn storms can soak the lagoon plain."),
+  corinth: place("Corinthian isthmus", [15, 3, 18, 26], 3, 0, "The isthmus sits in the lee of higher ground. Spring moisture is precious before the dry summer."),
+  carthage: place("Gulf of Tunis", [18, 2, 21, 30], 3, 7, "Most rain falls between autumn and spring. Summer sun quickly dries the soil behind the gulf."),
+  palma: place("Bay of Palma", [16, 4, 24, 20], 3, 4, "The mountains shelter the bay from the northwest. The first autumn rains break the long summer dry spell."),
+  sinope: place("Pontic coast", [29, 19, 33, 38], 1, 0, "The Black Sea moderates the seasons. Rain remains possible through summer and increases towards winter."),
+  lugdunum: place("Rh\xF4ne and Sa\xF4ne", [32, 24, 31, 26], 1, 0, "The river corridors channel winds from north and south. Summer showers reach the hills above the confluence.")
+};
+var fallback = place("Local countryside", [22, 10, 25, 28], 2, 6, "Low ground retains rain longer than exposed ridges.");
+var profile = (w) => climates[w?.geography?.placeId] ?? fallback;
+var clamp2 = (v, l, h) => Math.max(l, Math.min(v, h));
+function draw(seed, day, stream) {
+  let n = Math.imul(seed ^ Math.imul(day, 374761393), 668265263) ^ Math.imul(stream, 1597334677);
+  n = Math.imul(n ^ n >>> 13, 1274126177);
+  return ((n ^ n >>> 16) >>> 0) % 100;
+}
+function localDay(w, day = w.day) {
+  const p = profile(w), season2 = Math.floor(day % 360 / 90), spell = Math.floor(day / 2);
+  const seed = w.seed + Math.imul(p.wet[0] * 100 + p.wet[2], 71) + p.wind;
+  const chance = clamp2(p.wet[season2] + ({ rain: 12, dry: -9, storm: 14 }[w.weather] ?? 0), 1, 65);
+  const wet = draw(seed, spell, 1) < chance, storm = wet && draw(seed, day, 2) < (w.weather === "storm" ? 38 : 12);
+  const frost = season2 === 3 && p.heat <= 1 && draw(seed, spell, 3) < (p.heat ? 14 : 69);
+  const wind = (p.wind + Math.floor(draw(seed, spell, 4) / 20) + 6) % 8;
+  const breeze = storm ? 3 : Math.floor(draw(seed, day, 5) / 34);
+  const sky = storm ? "storm" : wet ? "rain" : season2 === 1 && (p.heat >= 2 || w.weather === "dry") ? "dry" : "fair";
+  const snow = wet && frost;
+  const loss = frost ? 0 : Math.max(1, [3, 6, 3, 1][season2] + p.heat - 1 + breeze);
+  return { sky, snow, frost, wind, breeze, loss, rain: storm ? 26 : wet ? 13 : 0 };
+}
+
+// src/furrows.js
+var canTend = (w) => !!w?.logistics && newContracts(w) && w.options.settlementRevision === "settlement-v6";
+var tendJobs = (w) => w.queue.filter((e) => e.type === "furrow");
+var practices = { mulch: "Spread straw", ditch: "Clear ditches" };
+var term2 = 8;
+var clamp3 = (n) => Math.min(100, Math.max(0, n));
+function plot(w, id2) {
+  const t = w.map.tiles.find((t2) => t2.estateId === id2);
+  return { band: t?.elevation ?? 4, tile: t?.id };
+}
+function balance(value, band, day) {
+  return clamp3(value + Math.floor(day.rain * (14 - band) / 12) - Math.max(0, day.loss + (band >= 6 ? 2 : band <= 2 ? -1 : 0)));
+}
+function moisture(w, band) {
+  let value = 62 - 3 * band + ({ rain: 16, storm: 20, dry: -17 }[w.weather] ?? 0);
+  for (let d = Math.max(0, w.day - 9); d <= w.day; d++) value = balance(value, band, localDay(w, d));
+  return value;
+}
+function dayWork(data, band, day) {
+  const water = balance(data.water, band, day);
+  if (data.elapsed < 0) return { ...data, water, elapsed: data.elapsed + 1 };
+  const useful = data.task === "mulch" ? water < 45 : water > 58;
+  const points = day.frost ? 0 : useful ? 2 : water >= 35 && water <= 65 ? 1 : 0;
+  return { ...data, water, score: data.score + points, elapsed: data.elapsed + 1 };
+}
+function estimate(w, id2, task, delay = 0) {
+  const { band, tile } = plot(w, id2), farm = w.estates[id2];
+  let water = moisture(w, band);
+  for (let i = 1; i <= delay; i++) water = balance(water, band, localDay(w, w.day + i));
+  let data = { estate: id2, task, water, elapsed: 0, score: 0 };
+  const days = [];
+  for (let i = 1; i <= term2; i++) {
+    const day = localDay(w, w.day + delay + i);
+    data = dayWork(data, band, day);
+    days.push({ ...day, water: data.water });
+  }
+  const fee = 12 + farm.area * 2, benefit = Math.min(100 - farm.soil, Math.floor(data.score / 3));
+  const jobs = tendJobs(w);
+  const issue = !w.authority.spend ? "Public spending requires office." : jobs.some((e) => e.data.estate === id2) ? "Crew already assigned." : jobs.length >= 2 ? "Both crews are in the fields." : w.treasury < fee ? "Insufficient public coin." : farm.soil >= 100 ? "Soil already at full strength." : "";
+  return { id: id2, task, water, days, band, tile, fee, benefit, issue };
+}
+function workTick(w, data, schedule2, report3) {
+  const next = dayWork(data, plot(w, data.estate).band, localDay(w));
+  if (next.elapsed < term2) {
+    schedule2(w, w.day + 1, 2, "furrow", next);
+    return;
+  }
+  const farm = w.estates[next.estate], gain = Math.min(100 - farm.soil, Math.floor(next.score / 3));
+  farm.soil += gain;
+  report3(w, "agriculture", practices[next.task] + " \xB7 work complete", farm.name + " \xB7 soil strength +" + gain + " after eight days.", "significant");
+}
+
+// src/market-day.js
+var districts = {
+  ostia: ["salt", "Tiber mouth", "Shallow pans behind the Tyrrhenian shore catch brine. A short journey inland brings salt to the river crossing."],
+  agyrium: ["cloth", "Sicilian uplands", "Flocks graze the ridges above the Chrysas valley. Wool travels down from the hills to household looms."],
+  cosa: ["fish", "Lagoon shore", "The promontory looks over the lagoons of Orbetello. Fish baskets must climb from the shore to the hilltop town."],
+  fregellae: ["tiles", "Liris crossing", "At the crossing of the Via Latina, river clay and a supply of firewood make heavy kiln loads practical."],
+  "alba-fucens": ["cloth", "Fucine basin", "Sheep move between the high Apennine pastures and lower winter grazing. Fleeces can travel farther than fresh milk."],
+  paestum: ["oil", "Sele plain", "Behind the temples and coastal plain, the better drained foothills give olive trees a foothold above the wet ground."],
+  placentia: ["tools", "Po terraces", "At the edge of the Trebbia fan, clearing and ditching the Po lowlands wears down iron edges."],
+  brundisium: ["amphorae", "Adriatic inlets", "Two sheltered arms of the inner harbour offer crews bound across the Adriatic a place to load wine and oil jars."],
+  aquileia: ["tools", "Head of the Adriatic", "River landings link lagoon traffic to tracks towards the Alpine passes. Smiths can serve both boatmen and carters."],
+  tarraco: ["tiles", "Lower Tulcis", "The terraces above the Francol\xED rise from the shore. Moving heavy tiles up to the heights rewards a good road."],
+  puteoli: ["amphorae", "Phlegraean coast", "On the sheltered side of the Bay of Naples, crews break up cargoes for the smaller craft that ply the coast."],
+  carteia: ["fish", "Bay of Algeciras", "Close to the Strait, seasonal runs of tuna feed a long tradition of salting fish along the southern Iberian coast."],
+  narbo: ["wine", "Aude lowlands", "Italian wine travels through the lagoon ports into the Aude corridor. Traders can follow the valley west towards Tolosa."],
+  corinth: ["amphorae", "The Isthmus", "Lechaion opens to the west and Kenchreai to the east. A sound jar matters when cargo changes hands between the two gulfs."],
+  carthage: ["oil", "Gulf of Tunis", "Behind the peninsula, farms in the North African hinterland supply the coast. Oil jars fit easily into a mixed cargo."],
+  palma: ["cloth", "Bay of Palma", "Beyond the broad bay, flocks graze the dry lowlands of Mallorca. Wool can be worked close to home."],
+  sinope: ["fish", "Pontic headland", "The projecting headland shelters anchorages on the Black Sea. Crews follow shoals along the Pontic coast."],
+  lugdunum: ["wine", "Two rivers", "Merchants bring Mediterranean wine north up the Rh\xF4ne. Near the Sa\xF4ne, loads change boats for the journey inland."]
+};
+var district = (w) => districts[w.geography?.placeId] ?? ["tiles", "Local exchange", "Bulky roofing tiles are costly to haul. Look for a short road between kiln and market."];
+var lots = {
+  tiles: ["pottery", 16, "timber", 4, "Roof tiles"],
+  amphorae: ["pottery", 14, "clay", 14, "Transport jars"],
+  oil: ["oilpress", 8, "olives", 10, "Olive oil"],
+  wine: ["winepress", 10, "grapes", 12, "Wine"],
+  cloth: ["weaver", 8, "wool", 12, "Woven cloth"],
+  tools: ["smithy", 6, "iron", 4, "Iron tools"],
+  salt: ["saltworks", 18, "timber", 4, "Salt"],
+  fish: ["fishery", 20, "salt", 4, "Fish"]
+};
+var canFair = (w) => !!w?.logistics && newContracts(w) && w.options.settlementRevision === "settlement-v6";
+var nextFair = (w) => w.day + NUNDINAE - w.day % NUNDINAE;
+var commission = (w) => w.queue.find((e) => e.type === "fair");
+function offers(w, day = nextFair(w)) {
+  const first = district(w)[0], pool = Object.keys(lots).filter((k) => k !== first);
+  const start = (day / NUNDINAE * 3 + w.seed % 7) % 7;
+  return [first, ...[0, 1, 2].map((i) => pool[(start + i) % pool.length])];
+}
+function haul(w, work4) {
+  const sites = builtTiles(w).filter(functioning), markets2 = sites.filter((t) => t.building.type === "market");
+  const queue = [...markets2], prev = new Map(markets2.map((t) => [t, null]));
+  const origins = sites.filter((t) => t.building.type === work4);
+  const sources2 = origins.length ? origins : sites.filter((t) => ["landing", "emporium", "granary"].includes(t.building.type));
+  const targets = new Set(sources2);
+  for (let i = 0; i < queue.length; i++) {
+    const t = queue[i];
+    for (const n of neighbours(w.map, t)) {
+      if (prev.has(n)) continue;
+      if (targets.has(n)) {
+        const path = [n];
+        for (let p = t; p; p = prev.get(p)) path.push(p);
+        return { path, from: n, to: path.at(-1), local: !!origins.length };
+      }
+      if (n.road) {
+        prev.set(n, t);
+        queue.push(n);
+      }
+    }
+  }
+  return { path: [], from: sources2[0], to: markets2[0], local: !!origins.length };
+}
+function quote(w, slot, supply) {
+  const good = offers(w)[slot], [work4, qty, input, units, name] = lots[good], route2 = haul(w, work4);
+  const prices = w.logistics.market.prices;
+  const freight = route2.path.length ? Math.min(14, Math.ceil((route2.path.length - 1) / 4)) : 15;
+  const base2 = Math.ceil(qty * prices[good] * (route2.local ? 0.85 : 1.1));
+  const credit = Math.min(Math.floor(base2 / 2), units * prices[input]);
+  const fee = base2 + freight - (supply ? credit : 0);
+  const issue = !w.authority.spend ? "Only a magistrate can commission a lot." : commission(w) ? "An order is already sealed." : !route2.to ? "Open a market first." : supply && publicStock(w, input) < units ? "Insufficient " + input + " in public stores." : w.treasury < fee ? "Insufficient treasury funds." : null;
+  return { good, qty, input, units, name, route: route2, fee, freight, credit, issue };
+}
+function seal(w, c3, schedule2, report3) {
+  const q = quote(w, c3.slot, c3.supply);
+  reconcileSociety(w);
+  const g = w.society.groups.find((g2) => g2.cohort === 2);
+  w.treasury -= q.fee;
+  changeGroupWealth(w, g.id, q.fee);
+  if (c3.supply) {
+    changePublic(w, q.input, -q.units);
+    consumeCommodity(w, q.input, q.units);
+  }
+  schedule2(w, nextFair(w), 2, "fair", { slot: c3.slot });
+  report3(w, "economy", "Market order sealed", q.name + " \xB7 " + q.fee + " paid" + (c3.supply ? " with " + q.units + " " + q.input : "") + ".");
+}
+function deliver(w, event, report3) {
+  const good = offers(w, event.day)[event.data.slot], [, qty, , , name] = lots[good];
+  changePublic(w, good, qty);
+  produceCommodity(w, good, qty);
+  if (good === "tools") w.stats.resourceProduced.tools += qty;
+  else w.stats.commodityProduced[good] = (w.stats.commodityProduced[good] ?? 0) + qty;
+  report3(w, "economy", "Market day \xB7 " + name, qty + " " + good + " delivered to public stores.", "significant");
+}
+
+// src/field-work.js
+var tasks = { manure: "Cart manure", hands: "Hire four hands", seed: "Supply seed" };
+var fieldJobs = (w) => w.queue.filter((e) => e.type === "field");
+function fieldQuote(w, id2, task) {
+  const estate = w.estates[id2], work4 = w.logistics.crops.find((a) => a.estate === id2)?.work;
+  const seed = task === "seed" && work4 ? Math.max(0, estate.seed - work4.seedSpent - estate.grain) : 0;
+  const haul2 = task === "manure" ? logisticsGraph(w).edges.find((a) => a.id === "estate" + id2 + ":haul") : null;
+  const days = task === "manure" ? 15 + (haul2?.open ? Math.min(9, haul2.days) : 10) : task === "hands" ? 15 : 0;
+  const coins = task === "manure" ? estate.area * 3 + days : task === "hands" ? 60 : 0;
+  const jobs = fieldJobs(w);
+  let reason = "";
+  if (!newContracts(w)) reason = "Requires seasonal field work.";
+  else if (!w.authority.spend) reason = "Only the sitting magistrate can fund this.";
+  else if (task === "manure" && estate.soil >= 100) reason = "Soil already at full strength.";
+  else if (task !== "manure" && !work4) reason = "For grain fields only.";
+  else if (task === "seed" && (w.day >= work4.sowEnd || !seed)) reason = "No outstanding seed shortage in this sowing season.";
+  else if (task === "hands" && (w.day >= work4.harvestDay || w.day + days < work4.sowStart)) reason = "No grain work in the next fifteen days.";
+  else if (days && jobs.some((j) => j.data.estate === id2)) reason = "Already under contract.";
+  else if (days && jobs.length >= 3) reason = "All three contractors are at work.";
+  else if (w.treasury < coins || w.grain < seed) reason = "Insufficient public reserves.";
+  return { days, coins, seed, reason, connected: !!haul2?.open };
+}
+function startFieldWork(w, c3, schedule2, report3) {
+  const { estate, task } = c3, { days, coins, seed } = fieldQuote(w, estate, task), farm = w.estates[estate];
+  if (seed) {
+    w.grain -= seed;
+    w.stats.grainLedger.aid += seed;
+    farm.grain += seed;
+    report3(w, "agriculture", "Seed sent", farm.name + " receives " + seed + " grain from the public reserve.");
+  } else {
+    w.treasury -= coins;
+    schedule2(w, w.day + days, 1, "field", { estate, task });
+    report3(w, "agriculture", tasks[task], farm.name + " \xB7 " + coins + " coins for " + days + " days.");
+  }
+}
+function finishFieldWork(w, { estate, task }, report3) {
+  const farm = w.estates[estate];
+  if (task === "manure") {
+    const gain = Math.min(6, 100 - farm.soil);
+    farm.soil += gain;
+    report3(w, "agriculture", "Manure spread", farm.name + " \xB7 soil strength +" + gain + ".");
+  } else report3(w, "agriculture", "Hands paid off", "The hired hands have finished their term at " + farm.name + ".");
+}
 
 // src/founding.js
 var FOUNDING_SCENARIO = "generated-colony";
@@ -11577,14 +12060,14 @@ var map_plans_default = { "ostia-harbour": { "rows": ["gggghhhhhhggggggtttttgggg
 var land = { g: "grass", f: "field", h: "hill", t: "forest", w: "water", r: "grass" };
 var work3 = (type) => ({ type, progress: 100, level: 1, condition: 100 });
 function enlargeMap(w, atlas, size) {
-  const old = w.map.tiles, pad = (size - 64) / 2, off = pad - 8, cells = size / 4, tiles = [], clamp2 = (v) => Math.max(0, Math.min(63, v));
+  const old = w.map.tiles, pad = (size - 64) / 2, off = pad - 8, cells = size / 4, tiles = [], clamp4 = (v) => Math.max(0, Math.min(63, v));
   const plan = map_plans_default[atlas === "ostia-castrum" ? { harbor: "ostia-harbour", "wartime-218": "ostia-levy" }[w.options.scenario] ?? atlas : atlas];
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-    const id2 = y * size + x, ix = x - pad, iy = y - pad, source = old[clamp2(iy) * 64 + clamp2(ix)];
+    const id2 = y * size + x, ix = x - pad, iy = y - pad, source = old[clamp4(iy) * 64 + clamp4(ix)];
     let t;
     if (ix >= 0 && ix < 64 && iy >= 0 && iy < 64) t = { ...source, id: id2, x, y };
     else {
-      const cell = Math.floor(y / 4) * cells + Math.floor(x / 4), near3 = old[clamp2(iy + roll(w, "belt-y", cell, 7) - 3) * 64 + clamp2(ix + roll(w, "belt-x", cell, 7) - 3)];
+      const cell = Math.floor(y / 4) * cells + Math.floor(x / 4), near3 = old[clamp4(iy + roll(w, "belt-y", cell, 7) - 3) * 64 + clamp4(ix + roll(w, "belt-x", cell, 7) - 3)];
       const patch = roll(w, "belt-patch", cell, 10), speck = roll(w, "belt-speck", id2, 100), road = source.road && near3.terrain !== "water" && (ix >= 0 && ix < 64 || iy >= 0 && iy < 64);
       const terrain = road ? "grass" : near3.terrain === "water" ? "water" : speck < 5 ? "grass" : near3.terrain === "grass" && patch < 3 ? "field" : near3.terrain === "grass" && patch === 3 ? "forest" : near3.terrain === "field" && patch > 6 ? "grass" : near3.terrain;
       t = { id: id2, x, y, terrain, owner: "public", road, building: null, fertility: 75 + roll(w, "soil", id2, 25) };
@@ -11597,7 +12080,7 @@ function enlargeMap(w, atlas, size) {
     }
     tiles.push(t);
   }
-  const place = (t, type) => {
+  const place2 = (t, type) => {
     if (!t || t.building || t.road || !["grass", "field"].includes(t.terrain) || !Object.hasOwn(w.content.buildings, type)) return;
     t.building = work3(type);
     t.owner = type === "housing" || type === "farm" ? "private" : type === "temple" ? "sacred" : "public";
@@ -11617,10 +12100,10 @@ function enlargeMap(w, atlas, size) {
     if (planned(x) && planned(y) || x >= pad && x < pad + 64 && y >= pad && y < pad + 64 || kind2 > 4) continue;
     const at3 = (dx, dy) => tiles[(y + dy) * size + x + dx];
     if (kind2 < 2) {
-      place(at3(0, 0), "housing");
-      place(at3(1, 0), "housing");
-      place(at3(0, 1), "farm");
-    } else place(at3(0, 0), kind2 === 2 ? "farm" : kind2 === 3 ? "pasture" : "compitum");
+      place2(at3(0, 0), "housing");
+      place2(at3(1, 0), "housing");
+      place2(at3(0, 1), "farm");
+    } else place2(at3(0, 0), kind2 === 2 ? "farm" : kind2 === 3 ? "pasture" : "compitum");
   }
   w.map = { width: size, height: size, tiles };
 }
@@ -11646,7 +12129,7 @@ function guardSites(w, roleOf) {
     if (r === "well") wells.push(o);
     else if (r === "firewatch") watches.push(o);
   }
-  return { wells, watches };
+  return { wells, watches, patrol: protectedSites(w, "fire") };
 }
 function distanceTo(t, sites, cap) {
   let best = cap;
@@ -11660,7 +12143,7 @@ function fireRisk(w, t, roleOf, sites = guardSites(w, roleOf)) {
   const well = distanceTo(t, sites.wells, 9) <= 4 ? -6 : 6;
   const watch = distanceTo(t, sites.watches, 9) <= 6 ? -8 : 0;
   const crowded = w.population > w.housing ? 4 : 0;
-  return clamp((WEATHER[w.weather] ?? 7) + crowd + well + watch + crowded, 0, 40);
+  return clamp((WEATHER[w.weather] ?? 7) + crowd + well + watch + crowded - (sites.patrol?.has(t.id) ? 10 : 0), 0, 40);
 }
 function createFires(w) {
   if (hasSpatialFire(w)) w.fires = [];
@@ -11684,7 +12167,7 @@ function dailyFire(w, roleOf, ctx) {
   for (const f of w.fires) {
     const t = w.map.tiles[f.tile], b = t.building;
     if (!b) continue;
-    b.condition = Math.max(0, (b.condition ?? 100) - 6 * f.intensity);
+    b.condition = Math.max(0, (b.condition ?? 100) - (sites.patrol.has(f.tile) ? 3 : 6) * f.intensity);
     if (roleOf(b.type) === "granary" && w.grain > 0) {
       const lost = Math.min(w.grain, Math.ceil(w.grain * f.intensity / 40));
       w.grain -= lost;
@@ -11695,6 +12178,7 @@ function dailyFire(w, roleOf, ctx) {
     if (w.weather === "rain" || w.weather === "storm") intensity -= 2;
     else if (roll(w, "fire-grow", w.day * 4096 + f.tile, 100) < fireRisk(w, t, roleOf, sites) * 2) intensity++;
     if (watches.some((o) => Math.max(Math.abs(o.x - t.x), Math.abs(o.y - t.y)) <= 6)) intensity--;
+    if (sites.patrol.has(f.tile)) intensity--;
     intensity = clamp(intensity, 0, 5);
     for (const [k, o] of near2(w.map, t).entries())
       if (!w.fires.some((x) => x.tile === o.id) && roll(w, "fire-spread", (w.day * 4096 + f.tile) * 4 + k, 100) < fireRisk(w, o, roleOf, sites) * intensity / 2) spread.push(o.id);
@@ -12454,6 +12938,14 @@ function safeCommandType(c3) {
 function syntax(c3, w) {
   const type = safeCommandType(c3);
   if (type === null) return false;
+  if (type === "furrow") return canTend(w) && Object.keys(c3).length === 4 && ["task", "estate", "delay"].every((k) => Object.hasOwn(c3, k)) && typeof c3.task === "string" && Object.hasOwn(practices, c3.task) && int5(c3.estate, 0, w.estates.length - 1) && int5(c3.delay, 0, 6);
+  if (type === "signal") return canSignal(w) && Object.keys(c3).length === 2 && Object.hasOwn(c3, "tile") && int5(c3.tile, 0, w.map.tiles.length - 1);
+  if (type === "water") return waterAvailable(w) && Object.keys(c3).length === 2 && Object.hasOwn(c3, "tile") && int5(c3.tile, 0, w.map.tiles.length - 1);
+  if (type === "fair") return canFair(w) && Object.keys(c3).length === 3 && Object.hasOwn(c3, "slot") && Object.hasOwn(c3, "supply") && int5(c3.slot, 0, 3) && typeof c3.supply === "boolean";
+  if (type === "quarter") return Object.keys(c3).length === 3 && Object.hasOwn(c3, "tile") && Object.hasOwn(c3, "duty") && typeof c3.duty === "string" && int5(c3.tile, 0, w.map.tiles.length - 1) && canPost(w, c3.duty);
+  if (type === "retainer") return newContracts(w) && Object.keys(c3).length === 2 && Object.hasOwn(c3, "route") && int5(c3.route, 0, w.routes.length - 1);
+  if (type === "field") return newContracts(w) && Object.keys(c3).length === 3 && int5(c3.estate, 0, 19) && ["hands", "manure", "seed"].includes(c3.task);
+  if (type === "convoy") return Object.keys(c3).length === 10 && int5(c3.limit, 0, 1e9) && w.routes.length === 8 && w.routes.every((r) => Object.hasOwn(c3, "r" + r.id) && int5(c3["r" + r.id], 0, 1e4)) && w.routes.some((r) => c3["r" + r.id] > 0);
   if (type === "civic.watch") return !!w.civic && Object.keys(c3).length === 2 && typeof c3.formation === "string" && Object.hasOwn(formations, c3.formation);
   if (type === "civic.answer") return !!w.civic && Object.keys(c3).length === 3 && int5(c3.stage, 1, 2) && int5(c3.choice, 1, 2);
   if (type === "promise") return Object.keys(c3).length === 2 && int5(c3.choice, 1, 2);
@@ -12499,7 +12991,7 @@ var benefactionCost = (d) => d.cost + MATERIAL_PRICE * (d.timber + d.stone);
 var MATERIAL_PRICE = 2;
 var BENEFACTION_CREDIT = 3;
 function crossing(w, t) {
-  const { tiles, width, height } = w.map, at3 = (x, y) => x >= 0 && y >= 0 && x < width && y < height ? tiles[y * width + x] : null;
+  const { tiles, width, height: height2 } = w.map, at3 = (x, y) => x >= 0 && y >= 0 && x < width && y < height2 ? tiles[y * width + x] : null;
   return [[1, 0], [0, 1]].some(([dx, dy]) => {
     let run = 1, ends = 0;
     for (const s of [1, -1]) for (let k = 1; ; k++) {
@@ -12571,6 +13063,34 @@ function validate(w, c3) {
     return validate(w, c3.command);
   }
   if (!syntax(c3, w)) return fail9("MALFORMED", "The command contains an invalid value, is incomplete, or has unexpected fields.");
+  if (type === "furrow") {
+    const q = estimate(w, c3.estate, c3.task, c3.delay);
+    return q.issue ? fail9("FURROW", q.issue) : null;
+  }
+  if (type === "signal") {
+    const reason = signalIssue(w, w.map.tiles[c3.tile]);
+    return reason ? fail9("SIGNAL", reason) : null;
+  }
+  if (type === "water") {
+    const plan = supplyPlan(w, serviceSites(w)), reason = waterIssue(w, plan, delivery(w, plan, w.map.tiles[c3.tile]));
+    return reason ? fail9("WATER", reason) : null;
+  }
+  if (type === "fair") {
+    const reason = quote(w, c3.slot, c3.supply).issue;
+    return reason ? fail9("FAIR", reason) : null;
+  }
+  if (type === "quarter") {
+    const reason = postIssue(w, c3.tile, c3.duty);
+    return reason ? fail9("QUARTER", reason) : null;
+  }
+  if (type === "retainer") {
+    const reason = retainerIssue(w, c3.route);
+    return reason ? fail9("RETAINER", reason) : null;
+  }
+  if (type === "field") {
+    const { reason } = fieldQuote(w, c3.estate, c3.task);
+    return reason ? fail9("FIELD", reason) : null;
+  }
   if (type === "civic.watch") {
     const reason = watchIssue(w, c3.formation);
     return reason ? fail9("WATCH", reason) : null;
@@ -12609,6 +13129,16 @@ function validate(w, c3) {
       return !w.authority.spend ? fail9("AUTHORITY", "Your office cannot set public resource policy.") : typeof c3.enabled !== "boolean" ? fail9("MALFORMED", "This policy requires true or false.") : null;
     case "release":
       return !w.authority.spend || !int5(c3.quantity, 1) || c3.quantity > w.grain ? fail9("GRAIN", "Release a positive quantity actually held in the public granary.") : null;
+    case "convoy": {
+      if (!w.authority.spend || !w.authority.trade) return fail9("AUTHORITY", "Only a magistrate with spending and trading powers may hire carriers.");
+      const loads = convoyLoads(w, c3);
+      if (loads.some((l) => !l.plan)) return fail9("CAPACITY", "A carrier cannot take that load today. Check free space and onward passage.");
+      for (const n of w.neighbors) if (loads.filter((l) => l.from === n.id).reduce((q, l) => q + l.quantity, 0) > n.grain)
+        return fail9("STOCK", n.name + " cannot supply the whole order. No coin has changed hands.");
+      const bill = loads.reduce((total, l) => total + tradeCost(w.neighbors[l.from], { freight: l.plan.cost }, l.quantity), 0);
+      if (c3.limit && bill > c3.limit) return fail9("LIMIT", "The sellers ask more than your limit. No grain or money moved.");
+      return bill > w.treasury ? fail9("FUNDS", "The treasury cannot cover all the grain and freight. No carriers hired.") : null;
+    }
     case "import": {
       if (!w.authority.trade || !w.authority.spend || !int5(c3.neighbor, 0, 3) || !int5(c3.quantity, 1, 1e4)) return fail9("TRADE", "Choose a community and positive whole grain quantity.");
       const n = w.neighbors[c3.neighbor], route2 = chooseRoute(w, c3.neighbor, c3.quantity);
@@ -12649,6 +13179,50 @@ function command(w, c3) {
   return r;
 }
 function apply2(w, c3) {
+  if (c3.type === "furrow") {
+    const q = estimate(w, c3.estate, c3.task, c3.delay);
+    const g = w.society.groups.find((g2) => g2.cohort === 1);
+    changeGroupWealth(w, g.id, q.fee);
+    w.treasury -= q.fee;
+    schedule(w, w.day + 1, 2, "furrow", { estate: c3.estate, task: c3.task, water: moisture(w, q.band), score: 0, elapsed: c3.delay ? -c3.delay : 0 });
+    report2(w, "agriculture", practices[c3.task], w.estates[c3.estate].name + " \xB7 " + q.fee + " coin for eight days of fieldwork.");
+    return { ok: true };
+  }
+  if (c3.type === "signal") {
+    const g = w.society.groups.find((g2) => g2.cohort === 0);
+    changeGroupWealth(w, g.id, signalFee);
+    w.treasury -= signalFee;
+    w.timber -= signalFuel;
+    consumeCommodity(w, "timber", signalFuel);
+    schedule(w, w.day + signalTerm, 0, "signal", { tile: c3.tile });
+    report2(w, "region", "Signal fire prepared", "Lookouts at parcel " + (c3.tile + 1) + " will keep watch for 180 days.");
+    return { ok: true };
+  }
+  if (c3.type === "water") {
+    const q = delivery(w, supplyPlan(w, serviceSites(w)), w.map.tiles[c3.tile]);
+    const g = w.society.groups.find((g2) => g2.cohort === 0);
+    changeGroupWealth(w, g.id, q.fee);
+    w.treasury -= q.fee;
+    schedule(w, w.day + waterTerm, 7, "water", { tile: c3.tile });
+    report2(w, "population", "Water carriers hired", q.fee + " coin for 90 days. The first round reaches " + q.homes.length + " homes.");
+    return { ok: true };
+  }
+  if (c3.type === "fair") {
+    seal(w, c3, schedule, report2);
+    return { ok: true };
+  }
+  if (c3.type === "quarter") {
+    postCrew(w, c3, schedule, report2);
+    return { ok: true };
+  }
+  if (c3.type === "retainer") {
+    hireCarrier(w, c3.route, schedule, report2);
+    return { ok: true };
+  }
+  if (c3.type === "field") {
+    startFieldWork(w, c3, schedule, report2);
+    return { ok: true };
+  }
   if (c3.type.startsWith("economy.")) return executeEconomyCommand(w, c3);
   if (c3.type === "fire.fight") {
     fightFire(w, c3.tile, (k) => role2(w, k), fireCtx(w));
@@ -12759,6 +13333,9 @@ function apply2(w, c3) {
     case "festival":
       festival(w);
       break;
+    case "convoy":
+      for (const load of convoyLoads(w, c3)) depart(w, load.from, load.quantity, "city", null, load);
+      break;
     case "import":
       depart(w, c3.neighbor, c3.quantity, "city");
       break;
@@ -12847,8 +13424,14 @@ function visitorTrade(w, neighbor, q, buyer) {
   depart(w, neighbor, q, "market", estate);
   return { quantity: q, cost };
 }
-function depart(w, neighbor, q, to, recipientEstate = null) {
-  const n = w.neighbors[neighbor], r = chooseRoute(w, neighbor, q), cost = tradeCost(n, r, q);
+function convoyLoads(w, c3) {
+  return graphPass(w, () => w.routes.filter((r) => c3["r" + r.id]).map((r) => {
+    const quantity = c3["r" + r.id], plan = charterPlan(w, r.id, quantity);
+    return { ...r, quantity, plan, travelDays: plan?.days, freight: plan?.cost };
+  }));
+}
+function depart(w, neighbor, q, to, recipientEstate = null, carrier = null) {
+  const n = w.neighbors[neighbor], r = carrier ?? chooseRoute(w, neighbor, q), cost = tradeCost(n, r, q);
   const estate = to === "market" ? recipientEstate ?? w.estates.find((e) => e.owner === 3 && w.society.groups.find((g) => g.id === w.society.tenures.find((t) => t.estate === e.id).owner).wealth > cost + 1e3) : null;
   if (to === "market" && !estate) return false;
   if (to === "city") w.treasury -= cost;
@@ -12860,13 +13443,17 @@ function depart(w, neighbor, q, to, recipientEstate = null) {
   if (estate) s.estate = estate.id;
   w.shipments.push(s);
   launchLegacy(w, s, r.plan);
+  if (carrier) s.arrival = legacyNextDay(w, s);
   schedule(w, s.arrival, 3, "arrival", { id: s.id });
   report2(w, "region", "Grain contracted", q + " grain leaves " + n.name + " by " + r.type + "; arrival in " + r.travelDays + " days.");
 }
 function arrival(w, e) {
   const s = w.shipments.find((s2) => s2.id === e.data.id);
   if (!s || s.status !== "transit") return;
+  const firstCheck = w.logistics.legacy[s.id]?.path.length > 1 && w.logistics.legacy[s.id]?.due === w.day;
   if (!stepLegacy(w, s)) {
+    if (firstCheck && w.logistics.legacy[s.id].status === "held")
+      report2(w, "region", "Grain held at the transfer", s.quantity + " grain from " + w.neighbors[s.from].name + " awaits passage. The carrier will try again tomorrow.", "significant");
     s.arrival = legacyNextDay(w, s);
     schedule(w, s.arrival, 3, "arrival", { id: s.id });
     return;
@@ -13310,6 +13897,13 @@ function inspectionPending(w) {
 }
 function dispatchEvent(w, e, allocation, options) {
   if (e.type === "construction") construction(w, e, allocation);
+  else if (e.type === "furrow") workTick(w, e.data, schedule, report2);
+  else if (e.type === "signal") report2(w, "region", "Signal watch ends", "The lookouts leave parcel " + (e.data.tile + 1) + ". Check the relay to the forum.");
+  else if (e.type === "water") report2(w, "population", "Water round ends", "Carriers at parcel " + (e.data.tile + 1) + " are free for hire again.");
+  else if (e.type === "fair") deliver(w, e, report2);
+  else if (e.type === "quarter") report2(w, "environment", duties[e.data.duty].name + " ends", "The crew at parcel " + (e.data.tile + 1) + " is free for another assignment.");
+  else if (e.type === "retainer") report2(w, "region", "Carrier released", w.neighbors[w.routes[e.data.route].from].name + " \xB7 standard freight rates resume.");
+  else if (e.type === "field") finishFieldWork(w, e.data, report2);
   else if (e.type === "festivalEnd") refresh(w);
   else if (e.type === "weather") weather(w);
   else if (e.type === "harvest") harvest(w, options.regionalEconomy !== false);
@@ -13562,11 +14156,28 @@ function validateSchema(w) {
   }
   for (const e of w.queue) {
     record4(e, "day phase priority seq type data");
-    record4(e.data, ["construction"].includes(e.type) ? "tile" : ["arrival", "decisionExpire"].includes(e.type) ? "id" : e.type === "errand" ? "command sent" : "");
+    record4(e.data, e.type === "furrow" ? "estate task water score elapsed" : ["water", "signal"].includes(e.type) ? "tile" : e.type === "fair" ? "slot" : e.type === "quarter" ? "tile duty" : e.type === "retainer" ? "route" : e.type === "field" ? "estate task" : ["construction"].includes(e.type) ? "tile" : ["arrival", "decisionExpire"].includes(e.type) ? "id" : e.type === "errand" ? "command sent" : "");
     if (e.type === "errand") requireState2(syntax({ type: "errand", command: e.data.command }, w) && int5(e.data.sent, 0, w.day) && e.day > w.day && e.day === e.data.sent + errandDays(w, e.data.command), "errand on the road");
     if (e.type === "construction") requireState2(e.day === w.day + 1, "construction schedule");
     if (e.type === "decisionExpire") requireState2(typeof e.data.id === "string" && /^petition-\d+$/.test(e.data.id) && int5(Number(e.data.id.slice(9)), 0, w.nextDecision - 1) && e.day <= w.day + 90, "expiration identity");
   }
+  const work4 = tendJobs(w);
+  requireState2(work4.length <= 2 && new Set(work4.map((e) => e.data.estate)).size === work4.length, "field crew limit");
+  for (const { day, data: d } of work4) requireState2(canTend(w) && day === w.day + 1 && typeof d.task === "string" && Object.hasOwn(practices, d.task) && int5(d.estate, 0, w.estates.length - 1) && int5(d.water, 0, 100) && int5(d.elapsed, -6, term2 - 1) && int5(d.score, 0, Math.max(0, d.elapsed * 2)), "field crew work");
+  const firesites = w.queue.filter((e) => e.type === "signal");
+  requireState2(firesites.length <= 3 && new Set(firesites.map((e) => e.data.tile)).size === firesites.length && firesites.every((e) => canSignal(w) && int5(e.data.tile, 0, w.map.tiles.length - 1) && e.day <= w.day + signalTerm), "signal posts");
+  const water = w.queue.filter((e) => e.type === "water");
+  requireState2(water.length <= 2 && new Set(water.map((e) => e.data.tile)).size === water.length && water.every((e) => waterAvailable(w) && int5(e.data.tile, 0, w.map.tiles.length - 1) && e.day <= w.day + waterTerm), "water carriers");
+  const orders = w.queue.filter((e) => e.type === "fair");
+  requireState2(orders.length <= 1 && orders.every((e) => canFair(w) && int5(e.data.slot, 0, 3) && e.day === nextFair(w)), "market order");
+  const posts = w.queue.filter((e) => e.type === "quarter");
+  requireState2(posts.length <= 2 && new Set(posts.map((e) => e.data.tile + "/" + e.data.duty)).size === posts.length, "duplicate quarter crews");
+  for (const e of posts) requireState2(typeof e.data.duty === "string" && canPost(w, e.data.duty) && int5(e.data.tile, 0, w.map.tiles.length - 1) && e.day <= w.day + watchDays + 1, "quarter duty");
+  const carriers = w.queue.filter((e) => e.type === "retainer");
+  requireState2(carriers.length <= 1 && carriers.every((e) => newContracts(w) && int5(e.data.route, 0, w.routes.length - 1) && e.day <= w.day + term), "carrier contract");
+  const contracts = fieldJobs(w);
+  requireState2(contracts.length <= 3 && new Set(contracts.map((j) => j.data.estate)).size === contracts.length, "duplicate or excess field work");
+  for (const j of contracts) requireState2(newContracts(w) && int5(j.data.estate, 0, 19) && ["hands", "manure"].includes(j.data.task) && j.day <= w.day + (j.data.task === "hands" ? 15 : 25), "field contract");
   for (const entry of w.journal) record4(entry, "day command");
   const next = { weather: Math.floor((w.day - 1) / 360) * 360 + 361, harvest: w.options.rules === LIVING_RULES ? Math.floor((w.day + 240) / 360) * 360 + 120 : Math.floor((w.day + 120) / 360) * 360 + 240, month: Math.floor(w.day / 30) * 30 + 30, hazard: Math.floor(w.day / 90) * 90 + 90 };
   for (const [type, day] of Object.entries(next)) requireState2(w.queue.filter((e) => e.type === type && e.day === day).length === 1, "next " + type + " event");
@@ -13575,7 +14186,7 @@ function validateSchema(w) {
   requireState2(w.queue.filter((e) => e.type === "festivalEnd").length === (w.festivalUntil > w.day ? 1 : 0) && w.queue.every((e) => e.type !== "festivalEnd" || e.day === w.festivalUntil), "festival end");
   for (const s of w.shipments) requireState2(w.queue.filter((e) => e.type === "arrival" && e.data.id === s.id).length === (s.status === "transit" ? 1 : 0), "shipment event cardinality");
 }
-var EVENT_PHASES = { weather: 1, month: 4, harvest: 2, boundary: 0, hazard: 5, construction: 2, arrival: 3, festivalEnd: 7, returnLevy: 0, decisionExpire: 6, errand: 2 };
+var EVENT_PHASES = { furrow: 2, signal: 0, water: 7, fair: 2, quarter: 0, retainer: 1, field: 1, weather: 1, month: 4, harvest: 2, boundary: 0, hazard: 5, construction: 2, arrival: 3, festivalEnd: 7, returnLevy: 0, decisionExpire: 6, errand: 2 };
 function validateWorld(w) {
   return validateSnapshot(w, false);
 }
@@ -14094,8 +14705,8 @@ var CampaignServer = class _CampaignServer {
     const commodities = {}, balances = s.administrations.map((a) => commodityBalance(a.city));
     for (const k of Object.keys(getContent(s.administrations[0].city).commodities).filter((k2) => k2 !== "grain")) {
       let a = 0, e = 0;
-      for (const balance of balances) {
-        const b = balance[k];
+      for (const balance2 of balances) {
+        const b = balance2[k];
         a += b.actual;
         e += b.expected;
       }
@@ -14444,7 +15055,7 @@ function parseServerArgs(args) {
 }
 async function localBytes(path, limit) {
   if (typeof path !== "string" || !path || path.length > 4096 || /^[a-z]+:\/\//i.test(path)) throw new Error("Expected an explicit local file");
-  const file = await open2(resolve(path), constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+  const file = await open3(resolve(path), constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
   try {
     const stat = await file.stat();
     if (!stat.isFile() || stat.size > limit) throw new Error("Local input is not a bounded regular file");
@@ -14470,13 +15081,13 @@ async function loadServerCampaign(config) {
   }
   let mods = [...config.mods ?? []], options = {};
   if (config.profile) {
-    const profile = JSON.parse((await localBytes(config.profile, 65536)).toString("utf8"));
-    if (profile?.options && Object.hasOwn(profile.options, "contractRevision")) throw new Error("Network contract revisions are unsupported");
-    if (profile?.options && Object.hasOwn(profile.options, "evidenceProfile")) throw new Error("Network evidence profiles are unsupported");
-    if (!profile || Array.isArray(profile) || Object.keys(profile).sort().join(" ") !== "mods options" || !Array.isArray(profile.mods) || profile.mods.length > 32 || !profile.options || Array.isArray(profile.options) || Object.keys(profile.options).some((k) => !["scenario", "historyMode", "climate", "rules"].includes(k))) throw new Error("Profile must contain only mods and core scenario options");
-    if (profile.mods.some((p) => typeof p !== "string" || !p || p.length > 4096 || /^[a-z]+:/i.test(p))) throw new Error("Profile mods must be local paths");
-    mods = [...profile.mods.map((p) => resolve(dirname(resolve(config.profile)), p)), ...mods];
-    options = profile.options;
+    const profile2 = JSON.parse((await localBytes(config.profile, 65536)).toString("utf8"));
+    if (profile2?.options && Object.hasOwn(profile2.options, "contractRevision")) throw new Error("Network contract revisions are unsupported");
+    if (profile2?.options && Object.hasOwn(profile2.options, "evidenceProfile")) throw new Error("Network evidence profiles are unsupported");
+    if (!profile2 || Array.isArray(profile2) || Object.keys(profile2).sort().join(" ") !== "mods options" || !Array.isArray(profile2.mods) || profile2.mods.length > 32 || !profile2.options || Array.isArray(profile2.options) || Object.keys(profile2.options).some((k) => !["scenario", "historyMode", "climate", "rules"].includes(k))) throw new Error("Profile must contain only mods and core scenario options");
+    if (profile2.mods.some((p) => typeof p !== "string" || !p || p.length > 4096 || /^[a-z]+:/i.test(p))) throw new Error("Profile mods must be local paths");
+    mods = [...profile2.mods.map((p) => resolve(dirname(resolve(config.profile)), p)), ...mods];
+    options = profile2.options;
   }
   if (mods.length > 32) throw new Error("At most 32 local packs");
   const packs = [];

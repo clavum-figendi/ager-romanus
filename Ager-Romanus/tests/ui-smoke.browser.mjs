@@ -17,6 +17,8 @@ try {
  await page.screenshot({path:'artifacts/ui-smoke/settlement.png'});
  for(const name of ['people','council','chronicle','history','resources','economy','settings']) {
   if(name==='resources'){await page.locator('.stat[data-flow=timber]').click();await page.locator('#flow-pop [data-panel=resources]').click();}
+  // The date chip opens Weather & soil since 1.76; the accounts are reached from the treasury.
+  else if(name==='economy'){await page.locator('.stat[data-flow=treasury]').click();await page.locator('#flow-pop [data-panel=economy]').click();}
   else await page.evaluate(name=>document.querySelector(`[data-panel="${name}"]`).click(),name);
   assert.equal(await page.locator('#modal').isVisible(),true);
   assert.equal(await page.locator('#time-status').textContent(),'Paused');

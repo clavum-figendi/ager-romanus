@@ -1,5 +1,17 @@
 # Ager Romanus · Changelog
 
+## 1.76.1 · Housekeeping
+
+A round of checking after nine releases, with fixes. No rule changes: saves and replays are unaffected.
+
+* **Larger text now enlarges all text.** Settings → Text size used to reach only text that inherited the page size; notes, tables, captions and the top bar kept their fixed sizes. Every size in the stylesheet now follows the setting.
+* **The date stays on the top bar.** With an alarm showing beside the vote and the notes, the bar overflowed at 1280 px and the date was cut off. The figures close up first, and the date is never the part that gives way.
+* **Snow indoors.** On a frosty wet day in the hills, snow comes down through the roof opening of an atrium, not rain.
+* **The card of a house folds.** Tap its heading to fold it to one line and see the room. It starts folded on a phone.
+* Fix a failing core test: a message in the field-work rules contained the words "sowing window." and tripped the guard that keeps browser globals out of the simulation.
+* Repair nine browser checks that had gone stale as the game changed, and one shared test helper. Add `npm run test:browser:report`, which runs every browser check to the end and lists the failures; the ordinary suite stops at the first one, which had hidden the state of the rest.
+* `HANDOFF-1.76.md` records what was run, what still fails, and what is missing.
+
 ## 1.76.0 · Weather and soil
 
 Click the date or open **Town → Weather & soil** in a current Towns & trades campaign. Select one of seven starting dates, choose an estate and play the next eight days on the field map. Use the wetness overlay in town to see how quickly the ground dries on different slopes. Accounts remain under Council.

@@ -1,6 +1,6 @@
 {
   "name": "ager-romanus",
-  "version": "1.76.0",
+  "version": "1.76.1",
   "private": true,
   "type": "module",
   "description": "An offline historical Roman settlement game with a deterministic simulation",
@@ -13,6 +13,7 @@
     "headless": "node tools/headless.mjs",
     "test:browser": "node tests/browser.mjs",
     "test:browser:all": "node tools/browser-suite.mjs",
+    "test:browser:report": "node tools/browser-suite.mjs --keep-going",
     "validate": "node tools/validate.mjs",
     "package": "python3 tools/package.py",
     "server": "node src/server.js",

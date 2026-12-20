@@ -1,4 +1,46 @@
-# Ager Romanus — handoff after 1.67
+# Ager Romanus — handoff after 1.76.1
+
+This file was last written for 1.67. Releases 1.68 to 1.76 (the short measure, the grain road, the field survey, the lookout, the night watch, market day, the water carriers, signal fires, weather and soil) are described in `Ager-Romanus/CHANGELOG.md` and the README; they have no handoff notes of their own. The section below is a state-of-the-repository check made at 1.76.1. The older sections follow unchanged and are still accurate for the parts they cover.
+
+## 1.76.1 · A round of checking
+
+### What was run
+
+- `npm run validate`: clean.
+- The Node suite (`node --test tests/*.test.js`, 993 tests): one failure at 1.76.0, fixed here; the rest pass, one skipped.
+- Every script named in `tools/browser-suite.mjs` (90), with a system Chrome on a software rasteriser, each run to its end whether or not an earlier one failed. At 1.76.0: 67 passed, 23 failed. The 23 were then run against a checkout of 1.67.0 to tell new breakage from old: 18 already failed there.
+- An unattended play of Ostia for 780 days at the fastest speed, closing dialogs as they came: no script error.
+
+### What was wrong and is fixed
+
+- **`tests/core-purity.test.js` failed.** A message in `src/field-work.js` read "in this sowing window." and the test's guard against `window.` in the simulation core matched it. Reworded; no behaviour changed.
+- **Larger text did not enlarge most text.** Settings → Text size set `--font`, which only text that inherits the body size follows; 373 declarations in `styles.css` gave sizes in fixed pixels, so notes, tables, captions and the HUD stayed as they were. Every fixed size is now `calc(Npx * var(--ts, 1))` and the setting also sets `--ts` (1, or 17/15). At Standard nothing changes. `tests/typography.browser.mjs`, which had been failing since before 1.67, passes.
+- **The date was pushed off the top bar.** At 1280 px, an alarm chip ("Farms are burning") beside the vote chip and the notes chip overflowed the HUD by about 60 px and clipped the date. The date and crest no longer shrink, the ledger closes up while an alarm shows, and under more pressure the ledger is cut, not the date. A trend arrow no longer sits on the last digit of a figure.
+- **Indoors, snow fell as rain.** `scene-interior.js` now asks `localDay(world).snow` and draws slow drifting flakes with no rings on the basin.
+- **The card of a house covered a third of a phone screen.** It folds to its heading (`.walk-fold`, `house-fold`), folded at first at 560 px and under.
+- **Stale browser checks repaired** (the product was right, the test was not): `ui-smoke` (the date chip opens Weather & soil since 1.76; the accounts are reached from the treasury), `hinterland-browser`, `hinterland-rich-browser` and `regional` (their stand-alone pages lacked the import map that `colony-relief.js` has needed since 1.71, and the estate they click had moved under their side panel), `flows-undo`, `browser`, `immersion-city` (the opening camera no longer shows the lot they click; `visiblePublicLot` now looks round the forum and brings a lot into view), `keyboard-and-legend` (a renamed speed label), `decisions` (an ambiguous selector).
+- **The browser suite hid its own state.** `tools/browser-suite.mjs` stops at the first failure, and `browser.mjs`, the first script, had been failing, so nothing after it ever ran from `npm run test:browser:all`. `npm run test:browser:report` (`--keep-going`) now runs them all and lists the failures.
+
+### Still failing in the browser suite (all of them already at 1.67)
+
+`renderer.browser` (imports `renderer.js`, which no longer exists), `scene-performance` (frame-time budgets that a software rasteriser cannot meet; needs a real GPU), `street-news`, `mobile-hud` (asserts the whole of the last ledger stat is tappable; the ledger scrolls sideways and clips it by design), `input-preservation` (a build category that is no longer shown), `route-confirm`, `imported-art.offline` (expects `roman_house_a`, which surveyed towns do not use), `city-picture`, `frontiers-integrated`, `rust-core`, `geography`, `map-ui`. None was traced to a fault in the game, but only the ones with a reason given here were read closely. `rust-core` deserves a real look: it times out waiting for the WebAssembly core, which legacy-compatible saves depend on.
+
+`title-effects` failed once under load and passes alone: it reads a button's state straight after a reload.
+
+### What is missing
+
+Ranked by how much it would change the game for a player.
+
+1. **The newer systems are islands.** Since 1.68 nine systems have each arrived with a panel and a map of their own (field case, dispatch, field survey, lookout, night watch, market day, water carriers, signal fires, weather and soil). Each is careful work. Together they make a Town hub with seven tabs and a Council with eight, and a new player is told about none of them: the guide still starts and ends with a well. They need to be brought to the player when they matter (a wet spring should offer the ditches; a raid should offer the signal posts) and the guide needs a second act.
+2. **Nothing connects the street to the new systems.** Water carriers, the night watch, market day and the signal fires are exactly what one would want to see on foot, and the walk shows only some of them. The interiors know nothing of them: the granary keeper does not know of the short-measure case, and a house does not show whether the carriers reach it.
+3. **The audience hears only petitions.** Field cases, messengers from Rome and visiting neighbours could come to the atrium by the same pattern (see 1.67 below).
+4. **The interior figures are still figurines**, though the street's now have portrait meshes (1.68). The two should share a body.
+5. **Phones.** The HUD, rail and ledger scroll sideways with no sign that they do; at 320 px Settings is off the edge of the rail. The street and the house have no on-screen stick.
+6. **Size.** The single file has grown from 50.7 MB (1.67) to 59.4 MB, and its script from 9.6 MB to 19 MB (relief grids, plates, itinerary art). The repository keeps every release's 50 to 59 MB HTML at its root: 21 files, about 1 GB in a checkout. Moving old releases to GitHub Releases would make cloning practical again.
+7. **No handoff since 1.67.** Nine releases have no notes on what was verified and what was not. The changelog says what was added; nothing says what was run.
+8. **The Rust core.** Rules added since 1.62 run in JavaScript only; the WebAssembly path is kept for legacy saves and its browser check does not pass (above).
+9. Unchanged from earlier lists: no listened-to audio in this workspace (footsteps, all cues); performance never measured on a real GPU for the street or interiors; houses are Italic in every town; regional and seasonal variety of buildings.
+
 
 ## Done in 1.67.0 · The morning audience
 

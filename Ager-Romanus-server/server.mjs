@@ -11982,7 +11982,7 @@ function fieldQuote(w, id2, task) {
   else if (!w.authority.spend) reason = "Only the sitting magistrate can fund this.";
   else if (task === "manure" && estate.soil >= 100) reason = "Soil already at full strength.";
   else if (task !== "manure" && !work4) reason = "For grain fields only.";
-  else if (task === "seed" && (w.day >= work4.sowEnd || !seed)) reason = "No outstanding seed shortage in this sowing window.";
+  else if (task === "seed" && (w.day >= work4.sowEnd || !seed)) reason = "No outstanding seed shortage in this sowing season.";
   else if (task === "hands" && (w.day >= work4.harvestDay || w.day + days < work4.sowStart)) reason = "No grain work in the next fifteen days.";
   else if (days && jobs.some((j) => j.data.estate === id2)) reason = "Already under contract.";
   else if (days && jobs.length >= 3) reason = "All three contractors are at work.";

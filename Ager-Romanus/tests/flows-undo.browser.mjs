@@ -17,7 +17,8 @@ try {
   if (await page.locator('#modal').isVisible()) await page.keyboard.press('Escape');
   const snap = () => page.evaluate(() => __AGER__.snapshot());
   const start = await snap(), W = start.map.width, target = start.map.tiles.filter(t => !t.building && !t.road && t.owner === 'public' && t.terrain === 'grass' && [1, -1, W, -W].some(o => start.map.tiles[t.id + o]?.road)).sort((a, b) => Math.hypot(a.x - W / 2, a.y - W / 2) - Math.hypot(b.x - W / 2, b.y - W / 2))[0].id;
-  const click = async id => { const p = await page.evaluate(i => __AGER__.screenForTile(i), id); await page.mouse.click(p.x, p.y); };
+  // The parcel is brought to the middle of the view first: the opening camera no longer shows every central lot.
+  const click = async id => { const p = await page.evaluate(i => { const t = __AGER__.snapshot().map.tiles[i]; __AGER__.focus(t.x + .5, t.y + .5); return __AGER__.screenForTile(i); }, id); await page.waitForTimeout(250); const q = await page.evaluate(i => __AGER__.screenForTile(i), id); await page.mouse.click(q.x, q.y); };
   const pick = async tool => { for (const c of await page.locator('[data-category]').all()) { await c.click(); const b = page.locator(`#build-tray [data-tool="${tool}"]`); if (await b.count()) { await b.click(); return; } } throw new Error(`no ${tool}`); };
 
   // Build a well, see it itemised, take it back with Ctrl+Z.
