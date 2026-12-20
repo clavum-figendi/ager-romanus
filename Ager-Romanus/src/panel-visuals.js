@@ -48,7 +48,7 @@ function lands(w) {
   const place = w.geography?.placeId || placeOf(w.options.scenario)?.id;
   return `<div class="vlands">
   <button class="vland" data-view-level="city">${townThumb(w)}<span>${ico('city', 30)}<strong>Town</strong><small>${n(w.population)} residents</small></span></button>
-  <button class="vland rural" data-view-level="hinterland"><i style="--p:${Math.round(linked * 100 / Math.max(1, rural.estates.length))}%"></i><span>${ico('hinterland', 30)}<strong>Countryside</strong><small>${linked ? `${linked} of ${rural.estates.length} estates on a farm track` : `${rural.estates.length} estates, none on a farm track`} · harvest in ${Number.isFinite(next) ? next : '–'} days</small></span></button>
+  <button class="vland rural" data-view-level="hinterland">${linked ? `<i style="--p:${Math.round(linked * 100 / Math.max(1, rural.estates.length))}%" title="${linked} of ${rural.estates.length} estates on a farm track"></i>` : ''}<span>${ico('hinterland', 30)}<strong>Countryside</strong><small>${linked ? `${linked} of ${rural.estates.length} estates on a farm track` : `${rural.estates.length} estates, none on a farm track`} · harvest in ${Number.isFinite(next) ? next : '–'} days</small></span></button>
   <button class="vland world" data-view-level="world">${titleMapCrop(place)}<span>${ico('world', 30)}<strong>Region</strong><small>${e(rural.region.name.split(' · ')[0])}</small></span></button></div>`;
 }
 
@@ -68,12 +68,12 @@ function works(w) {
 const notesBlock = notes => notes.length ? `<h3 class="vnotes-title">Advisors’ notes</h3><div class="vnotes">${notes.map(m => `<article class="vnote-card ${m.tone}">${ico(m.icon, 34)}<div><strong>${e(m.title)}</strong><p>${e(m.text)}</p></div>${m.action?.command ? `<form class="note-form" data-society-command="${e(m.action.command)}"><button type="submit" class="text-button">${e(m.action.label)}</button></form>` : m.action ? `<button class="text-button" ${m.action.panel ? `data-panel="${m.action.panel}"` : m.action.overlay ? `data-overlay="${m.action.overlay}"` : `data-diagnostic="${e(m.action.diagnostic)}"`}>${e(m.action.label)}</button>` : ''}</article>`).join('')}</div>` : '';
 
 function advisors(w) {
-  return `${lands(w)}<div class="vstrip">${gauge(foodSummary(w), 'Can eat', 'bread')}${tile('people', n(w.labor), 'Free hands')}${tile('grain', n(w.grain), 'Public grain')}${tile('coin', n(w.treasury), 'Treasury')}${works(w)}</div>
+  return `${lands(w)}<div class="vstrip glance-works">${tile('tools', n(w.labor), 'Free hands')}${works(w)}</div>
   ${notesBlock(advisorNotes(w))}`;
 }
 
 function economy(w) {
-  return `<div class="vstrip">${tile('coin', n(w.treasury), 'Treasury')}${tile('grain', n(w.grain), 'Reserve')}${tile('amphora', (w.price / 100).toFixed(2), 'Grain price')}${gauge(w.harvestForecast, 'Harvest outlook', 'grain')}${tile('debt', `${w.taxRate}%`, 'Tax rate')}</div>
+  return `<div class="vstrip">${tile('coin', n(w.treasury), 'Treasury')}${tile('grain', n(w.grain), 'Public grain')}${tile('amphora', (w.price / 100).toFixed(2), 'Grain price')}${gauge(w.harvestForecast, 'Harvest outlook', 'grain')}${tile('debt', `${w.taxRate}%`, 'Tax rate')}</div>
   <div class="vactions"><button class="vact" data-action="release" data-tip="Distribute reserve grain">${ico('bread', 30)}<span>Distribute</span></button><button class="vact" data-panel="region" data-tip="Buy grain from neighbours">${ico('landing', 30)}<span>Import</span></button><button class="vact" data-action="festival" data-tip="Civic feast · 100 coins, 120 grain">${ico('festival', 30)}<span>Feast</span></button></div>`;
 }
 
@@ -105,7 +105,7 @@ function council(w) {
 
 function resources(w) {
   const s = k => n(publicStock(w, k));
-  return `<div class="vstrip">${tile('timber', s('timber'), 'Timber')}${tile('stone', s('stone'), 'Stone')}${tile('iron', s('ore'), 'Ore')}${tile('iron', s('iron'), 'Iron')}${tile('tools', s('tools'), 'Tools')}${tile('people', n(w.labor), 'Free hands')}</div>`;
+  return `<div class="vstrip">${tile('timber', s('timber'), 'Timber')}${tile('stone', s('stone'), 'Stone')}${tile('ore', s('ore'), 'Ore')}${tile('iron', s('iron'), 'Iron')}${tile('tools', s('tools'), 'Tools')}${tile('people', n(w.labor), 'Free hands')}</div>`;
 }
 
 function honours(w) {

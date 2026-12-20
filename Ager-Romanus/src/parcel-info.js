@@ -93,8 +93,11 @@ export function parcelFacts(world, id) {
     if (b.progress < 100) add('hourglass', `Under construction: ${b.progress}% done. A crew of six works on it each day while free hands allow.`);
     else {
       const reached = connectedRoads(map), road = hasRoadAccess(map, id, reached);
-      if (role !== 'road' && t.owner !== 'private') add('road', road ? 'Joined to the forum by street.' : 'No street to the forum: it cannot serve the town until one is built.', road ? 'ok' : 'bad');
-      if (t.owner !== 'private') add('coin', `Adds 3 coins to the town’s monthly upkeep. While upkeep is paid its condition rises 2% a month; unpaid, it falls 2%. Now ${b.condition}%.`, b.condition < 25 ? 'bad' : b.condition < 60 ? 'warn' : '');
+      // A forum with no street beside it cuts every work off at once: the fault is named at the forum, and each work says where to look.
+      const forumCut = reached.size === 0;
+      if (role === 'forum') { if (forumCut) add('road', 'No street touches the forum. Draw a road from here to the nearest street: until then no work counts as joined to the town.', 'bad'); }
+      else if (role !== 'road' && t.owner !== 'private') add('road', road ? 'Joined to the forum by street.' : forumCut ? 'No street touches the forum yet, so this work is not counted as joined to the town.' : 'No street to the forum: it cannot serve the town until one is built.', road ? 'ok' : 'bad');
+      if (t.owner !== 'private') add('coin', `Upkeep 3 coins a month. Condition ${b.condition}%: paid upkeep mends it 2% a month, unpaid it decays as fast.`, b.condition < 25 ? 'bad' : b.condition < 60 ? 'warn' : '');
       if (world.settlement && serviceRadius(d)) { const radius = serviceRadius(d), n = houses(radius); add('housing', `Serves ${plural(n, 'house')} within ${radius} parcels.`, n ? 'ok' : 'warn'); }
       if (role === 'granary') add('grain', `Keeps ${world.grain.toLocaleString('en')} grain. About ${Math.floor(world.grain / 1000)} spoils each month, instead of ${Math.floor(world.grain / 100)} without it.`);
       if (role === 'housing') {
@@ -115,7 +118,7 @@ export function parcelFacts(world, id) {
       if (role === 'forum') {
         const works = map.tiles.filter(o => o.building && o.owner !== 'private' && o.building.progress === 100 && !['road', 'forum', 'annex'].includes(defs[o.building.type]?.role));
         const cut = works.filter(o => !hasRoadAccess(map, o.id, reached)).length;
-        add('road', `${works.length - cut} of ${plural(works.length, 'public work')} reach the forum by street.`, cut ? 'warn' : 'ok');
+        if (!forumCut) add('road', `${works.length - cut} of ${plural(works.length, 'public work')} reach the forum by street.`, cut ? 'warn' : 'ok');
       }
       if (role === 'pasture') add('pasture', `${(world.herds ?? []).map(h => `${h.count} ${h.species}`).join(' and ')} graze the town’s land.`);
       if (role === 'landing') add('landing', 'Moored boats show it is working; click one to see what it carries.');

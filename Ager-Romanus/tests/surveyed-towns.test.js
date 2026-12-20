@@ -150,3 +150,15 @@ test('the drawing tools: noise is stable, a river is as wide as asked, a town ha
   assert.ok(p.every(x => x.terrain !== 'water' || (!x.road && !x.building)));
   assert.ok(p.filter(x => x.building === 'farm').every(x => x.terrain === 'field' && x.owner === 'private'));
 });
+
+test('in every surveyed town a street touches the forum, so its works can be joined to the town', async () => {
+  const {connectedRoads, hasRoadAccess} = await import('../src/transport-graph.js');
+  const cut = [];
+  for (const scenario of SURVEYED) {
+    const w = town(scenario).after, reached = connectedRoads(w.map), f = forumOf(w);
+    if (!f) continue;
+    // Before 1.77 the forum of a three-lot block stood a lot back from every street and nothing in town was reached.
+    if (!reached.size || !hasRoadAccess(w.map, f.id, reached)) cut.push(scenario);
+  }
+  assert.deepEqual(cut, []);
+});

@@ -403,7 +403,7 @@ export class RegionalView extends AtlasView{
   cartouche(c,96,96,world?this.era().label:`Territory of ${home?.name??'the town'}`,`${year} BCE · ${world?'powers and frontiers':'relief, woods, rivers and roads'}`);
   compassRose(c,this.width-64,205,32);
   const a=this.project(12,42),b=this.project(12,42+10/111.32);scaleBar(c,100,this.height-58,Math.abs(a.y-b.y)/10);
-  c.save();c.font='10px Palatino Linotype, Palatino, Book Antiqua, Georgia';c.fillStyle='#fff0cb';c.textAlign='right';c.fillText(world?'Pleiades · Natural Earth · © OpenStreetMap':'Pleiades · Natural Earth · © OSM · Mapzen / Copernicus · Itiner-e',this.width-200,this.height-12);c.restore();
+  c.save();c.font='10px Palatino Linotype, Palatino, Book Antiqua, Georgia';c.fillStyle='#fff0cb';c.textAlign='right';c.fillText(world?'Pleiades · Natural Earth · © OpenStreetMap':'Pleiades · Natural Earth · © OSM · Mapzen / Copernicus · Itiner-e',this.width-(this.width>760?292:12),this.height-(this.width>760?12:84));c.restore();
  }
  destroy(){
   if(this.destroyed)return;for(const image of Object.values(this.images||{})){image.onload=null;image.onerror=null;}

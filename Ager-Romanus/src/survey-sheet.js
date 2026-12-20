@@ -108,6 +108,11 @@ export function sheet(seed) {
       for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) blocks.push({ c, r, x: x + c * (bw + 1) + 1, y: y + r * (bh + 1) + 1 });
       const fb = blocks.find(b => b.c === forum[0] && b.r === forum[1]), fx = fb.x + (bw >> 1), fy = fb.y + (bh >> 1);
       const square = (u, v) => u >= fb.x && u < fb.x + bw && v >= fb.y && v < fb.y + bh;
+      // The forum must touch a street: every work is counted as joined to the town by the streets that start beside it
+      // (connectedRoads). In a block three lots deep the hall stands a lot back from every street, so a paved way is
+      // laid from its door across the square to the street on the south.
+      if (![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => inside(fx + a, fy + b) && road[id(fx + a, fy + b)]))
+        for (let v = fy + 1; square(fx, v) && inside(fx, v) && land[id(fx, v)] !== WATER; v++) road[id(fx, v)] = 1;
       const t = { x0: x, y0: y, x1, y1, bw, bh, cols, rows, blocks, forum: [fx, fy], square, shape: ok, cx: (x + x1) / 2, cy: (y + y1) / 2, lots: lots.filter(([u, v]) => !square(u, v)) };
       // A lot fronts a street when a street parcel is beside it.
       t.fronts = t.lots.filter(([u, v]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => inside(u + a, v + b) && road[id(u + a, v + b)]));

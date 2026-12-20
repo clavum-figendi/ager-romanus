@@ -441,7 +441,7 @@ function portrait(type, size = 192) {
 const PLATE_PORTRAITS = new Set(['claypit', 'cistern', 'fishery']);
 /** The painted plate that fades in over a work's sober portrait on hover (none where the portrait is the plate). */
 const hoverPlate = type => { const plate = !PLATE_PORTRAITS.has(type) && plateFor(type, BUILDINGS[type]); return plate ? `<img class="card-plate" src="${plate}" alt="" loading="lazy">` : ''; };
-const shortNames = { road: 'Road', well: 'Well', granary: 'Granary', market: 'Market', temple: 'Sanctuary', quarry: 'Quarry', forester: 'Woodcutters', mine: 'Ironworks', smithy: 'Smithy', pasture: 'Pasture', landing: 'Landing', clinic: 'Care house', firewatch: 'Night watch', harbor: 'Quay', shipyard: 'Shipyard', fishery: 'Salting works', tower: 'Watchtower', barracks: 'Drill ground' };
+const shortNames = { road: 'Road', well: 'Well', granary: 'Granary', market: 'Market', temple: 'Sanctuary', quarry: 'Quarry', forester: 'Woodcutters', mine: 'Ironworks', smithy: 'Smithy', pasture: 'Pasture', landing: 'Landing', clinic: 'Care house', firewatch: 'Watch house', harbor: 'Quay', shipyard: 'Shipyard', fishery: 'Salting works', tower: 'Watchtower', barracks: 'Drill ground' };
 const nameOf = key => shortNames[key] || BUILDINGS[key]?.name || key;
 const roleIcon = key => { const r = BUILDINGS[key]?.role || BUILDINGS[key]?.visual || key; return ALIAS[r] || r; };
 
@@ -454,13 +454,13 @@ function costChips(def, { compact = false, own = false } = {}) {
 const affordable = def => world.treasury >= (def.cost || 0) && world.timber >= (def.timber || 0) && world.stone >= (def.stone || 0);
 
 const CATEGORY_ICON = { routes: 'road', sea: 'harbor', water: 'well', food: 'granary', industry: 'tools', trades: 'amphora', military: 'tower', civic: 'temple', other: 'workshop' };
-const CATEGORY_LABEL = { routes: 'Roads', sea: 'Harbour', water: 'Water', food: 'Food', industry: 'Works', trades: 'Trades', military: 'Defence', civic: 'Civic', other: 'Other' };
+const CATEGORY_LABEL = { routes: 'Roads', sea: 'Harbour', water: 'Water', food: 'Food', industry: 'Industry', trades: 'Trades', military: 'Defence', civic: 'Civic', other: 'Other' };
 function renderBuildTray() {
   const lesson = started ? lessonOf(world) : null;
   const groups = constructionGroups(BUILDINGS).map(g => lesson ? { ...g, items: g.items.filter(k => lesson.tools.includes(k)) } : g).filter(g => g.items.length);
   if (!groups.some(g => g.id === category)) category = null;
   $('#construction-categories').innerHTML = groups.map(g => `<button data-category="${g.id}" data-label="${e(CATEGORY_LABEL[g.id] ?? g.label)}" data-tip="${e(g.label)}" aria-label="${e(g.label)}" aria-expanded="${category === g.id}" aria-controls="build-flyout">${ico(CATEGORY_ICON[g.id] || 'tools', 34)}</button>`).join('')
-    + (!lesson || lesson.tools.includes('road') ? `<span class="tab-sep"></span><button data-tool="road" data-label="Draw" class="quick-road" data-tip="Draw road · drag" aria-label="Draw road">${ico('road', 34)}</button>` : '');
+    + (!lesson || lesson.tools.includes('road') ? `<span class="tab-sep"></span><button data-tool="road" data-label="Draw" class="quick-road" data-tip="Draw road · drag" aria-label="Draw road">${ico('groma', 34)}</button>` : '');
   const group = groups.find(g => g.id === category);
   $('#build-flyout').hidden = !group;
   $('#category-title').textContent = readable(group?.label || 'Public works');
@@ -615,7 +615,8 @@ function renderFeed() {
   const box = $('#feed');
   box.hidden = !started || viewLevel !== 'city';
   if (box.hidden) return;
-  const recent = feedReports(world);
+  // A waiting decision is announced by the petitions button, the top bar and the Council badge: the feed keeps to news.
+  const recent = feedReports(world).filter(ev => priority(world, ev) !== 'decision');
   const sig = [campaignGeneration, ...recent.map(ev => `${ev.id}:${priority(world, ev)}`)].join(',');
   if (box.dataset.sig === sig) return;
   box.dataset.sig = sig;
@@ -856,7 +857,7 @@ function closeFlow() { flowOpen = null; $('#flow-pop').hidden = true; }
 /** Shows only what the current lesson teaches; real campaigns show everything. */
 // Hubs: each rail button opens one register with tabs, so every screen is one click and one tab away.
 const HUBS = {
-  town: ['Town', [['advisors', 'At a glance', 'advisors'], ['resources', 'Works & trades', 'resources'], ['water','Water supply','water'], ['provisions', 'Provisions', 'bread'], ['weather','Weather & soil','rain'], ['almanac', 'Farmer’s year', 'spring']]],
+  town: ['Overview', [['advisors', 'At a glance', 'advisors'], ['resources', 'Works & trades', 'resources'], ['water','Water supply','water'], ['provisions', 'Provisions', 'bread'], ['weather','Weather & soil','rain'], ['almanac', 'Farmer’s year', 'spring']]],
   people: ['People', [['people', 'Households', 'people'], ['tenants', 'Land & tenants', 'estate'], ['realm:house', 'Your house', 'domus'], ['realm:gods', 'Gods & vows', 'temple'], ['society', 'Civic registers', 'society']]],
   council: ['Council', [['council', 'Petitions', 'council'], ['economy', 'Accounts', 'economy'], ['realm:arms', 'Defence', 'shield'], ['quarter', 'Night watch', 'firewatch'], ['signals','Signal fires','tower'], ['realm:rome', 'Rome', 'rome']]],
   trade: ['Trade & neighbours', [['realm:trade', 'Markets & carriers', 'ship'], ['fair','Market day','market'], ['realm:peoples', 'Border peoples', 'peoples'], ['region', 'Neighbours & supply', 'region']]],
@@ -919,7 +920,8 @@ function updateGuide() {
   guide.hidden = !started || !settings.guide || !!lessonOf(world) || viewLevel !== 'city' || selected !== null || !!tool || !!category;
   if (guide.hidden) return;
   const steps = guideSteps(world), index = steps.findIndex(s => !s.done);
-  if (index < 0) { showAdvice(guide); return; }
+  // The guide is for the first year: after it the advisers' notes take over, whatever was left undone.
+  if (index < 0 || world.day >= 360) { showAdvice(guide); return; }
   const current = steps[index], missing = current.tool === 'road' ? isolatedHomes(world) : [];
   const home = world.map.tiles[missing[0]];
   const locate = home ? `<button class="lane-link" data-tile="${home.id}">${ico('target', 17)}${missing.length} off the forum road · Show ${home.x + 1}, ${home.y + 1}</button>` : '';
@@ -1011,7 +1013,8 @@ function showHoverCard(id) {
   if (!settings.hoverCards || !started || tool || id === null || id === selected || !t || viewLevel !== 'city' || panel) { card.hidden = true; return; }
   const def = t.building ? BUILDINGS[t.building.type] : null, status = def ? parcelStatus(world, id) : null;
   const ownerIcon = t.owner === 'public' ? 'ownership' : t.owner === 'sacred' ? 'temple' : 'coin';
-  const name = def ? nameOf(t.building.type) : t.road ? 'Street' : t.terrain === 'water' ? waterTitle(world, t) : { field: 'Field', forest: 'Woodland', hill: 'Hillside' }[t.terrain] || 'Open ground';
+  // The card gives a house the name the inspector gives it (its comfort step), not the catalogue's.
+  const name = def ? houseTitle(world, t) ?? nameOf(t.building.type) : t.road ? 'Street' : t.terrain === 'water' ? waterTitle(world, t) : { field: 'Field', forest: 'Woodland', hill: 'Hillside' }[t.terrain] || 'Open ground';
   const state = status ? (status.blocker ? 'warning' : t.building.progress < 100 ? 'hourglass' : 'check') : null;
   card.innerHTML = `${ico(def ? roleIcon(t.building.type) : t.terrain === 'water' ? 'water' : t.terrain === 'forest' ? 'forester' : t.terrain === 'hill' ? 'stone' : t.terrain === 'field' ? 'grain' : 'landscape', 28)}<strong>${e(name)}</strong><span class="hc-tags">${ico(ownerIcon, 18)}${state ? ico(state, 18) : ''}${t.building && t.building.progress < 100 ? `<b>${t.building.progress}%</b>` : ''}</span>`;
   card.hidden = false;
@@ -1200,7 +1203,10 @@ function hoverTile(id) {
   if (!p) return;
   const { timber, stone, ...materials } = p.cost.materials;
   const chips = costChips({ cost: p.cost.coins, timber, stone, materials }, { own: p.cost.purse === 'family' });
-  const hint = check ? check.ok ? pending ? 'Site selected — confirm below, or tap another parcel.' : 'Click to build' : check.message : isServiceWork(world, tool) && !blueprint ? 'Choose public land · tap to preview; mouse click builds' : 'Choose public land · tap or click to build';
+  // The rules give one message for three different obstacles; the card names the one under the pointer.
+  const site = id === null ? null : world.map.tiles[id];
+  const refusal = check && !check.ok ? check.code === 'OCCUPIED' && site ? site.terrain === 'water' ? 'Water here: choose dry land.' : site.building ? `${nameOf(site.building.type)} already stands here.` : 'A road already runs here.' : check.message : '';
+  const hint = check ? check.ok ? pending ? 'Site selected — confirm below, or tap another parcel.' : 'Click to build' : refusal : isServiceWork(world, tool) && !blueprint ? 'Choose public land · tap to preview; mouse click builds' : 'Choose public land · tap or click to build';
   const box = $('#placement');
   const route = def.role === 'road' || def.role === 'bridge';
   const benefit = check && !check.ok ? '' : route && check ? roadBenefit(world, [id])
@@ -1209,7 +1215,7 @@ function hoverTile(id) {
   box.classList.toggle('works-preview', true);
   // Authored names, validation messages and notes are escaped; color tokens and
   // numeric counts come only from the read-only model, never raw content HTML.
-  const markup = `<span class="pl-ico">${portrait(tool, 72)}</span><span class="pl-main"><strong>${e(nameOf(tool))}${pending ? ` · parcel ${world.map.tiles[id].x + 1}, ${world.map.tiles[id].y + 1}` : ''}</strong>${chips}${benefit ? `<small class="pl-benefit">${e(benefit)}</small>` : ''}<small>${p.cost.purse === 'family' ? 'Paid from the family purse' : 'Paid from the treasury'} · upkeep ${p.monthlyUpkeep} a month · about ${def.days} days to build</small>${route || p.roadAccess === null ? '' : `<small>${p.roadAccess ? 'Street to forum: connected' : 'No street to the forum yet'}</small>`}<small class="${check ? check.ok ? 'ok' : 'bad' : ''}">${e(hint)}</small>${id === null ? '' : workDetails(p)}${def.role === 'road' && remote.view ? '<small>Shared city: one tile at a time.</small>' : ''}</span><span class="works-actions">${pending ? `<button class="pl-go works-confirm" data-action="confirm-work" ${check?.ok ? '' : 'disabled'}>Confirm</button>` : ''}<button class="pl-x works-cancel" data-action="cancel-tool" aria-label="Cancel placement">${ico('close', 22)}<span>Cancel</span></button></span>`;
+  const markup = `<span class="pl-ico">${portrait(tool, 72)}</span><span class="pl-main"><strong>${e(nameOf(tool))}${pending ? ` · parcel ${world.map.tiles[id].x + 1}, ${world.map.tiles[id].y + 1}` : ''}</strong>${chips}${benefit ? `<small class="pl-benefit">${e(benefit)}</small>` : ''}<small>${p.cost.purse === 'family' ? 'Paid from the family purse' : 'Paid from the treasury'} · upkeep ${p.monthlyUpkeep} a month · about ${def.days} days to build</small>${route || p.roadAccess === null ? '' : p.roadAccess ? '' : '<small class="warn">No street joins this parcel to the forum yet</small>'}<small class="${check ? check.ok ? 'ok' : 'bad' : ''}">${e(hint)}</small>${id === null ? '' : workDetails(p)}${def.role === 'road' && remote.view ? '<small>Shared city: one tile at a time.</small>' : ''}</span><span class="works-actions">${pending ? `<button class="pl-go works-confirm" data-action="confirm-work" ${check?.ok ? '' : 'disabled'}>Confirm</button>` : ''}<button class="pl-x works-cancel" data-action="cancel-tool" aria-label="Cancel placement">${ico('close', 22)}<span>Cancel</span></button></span>`;
   // A HUD refresh between pointer-down and pointer-up must not detach Confirm.
   if (box.workMarkup === markup) return;
   const scroll = box.querySelector?.('.pl-main')?.scrollTop || 0;
@@ -1287,7 +1293,7 @@ function setOverlay(value) {
 function syncLenses() {
   const list = $('#lens-list'), current = $('#overlay').value;
   for (const opt of $('#overlay').querySelectorAll('[data-extension-option]')) {
-    if (!list.querySelector(`[data-overlay="${CSS.escape(opt.value)}"]`)) list.insertAdjacentHTML('beforeend', `<button data-overlay="${e(opt.value)}" data-label="${e(opt.textContent.replace(/^Extension:\s*/i, '').replace(/^./, c => c.toUpperCase()))}" data-note="Extension" data-tip="${e(opt.textContent)}">${ico('puzzle', 28)}</button>`);
+    if (!list.querySelector(`[data-overlay="${CSS.escape(opt.value)}"]`)) list.insertAdjacentHTML('beforeend', `<button data-overlay="${e(opt.value)}" data-label="${e(opt.textContent.replace(/^Extension:\s*/i, '').replace(/^./, c => c.toUpperCase()))}" data-note="From an extension" data-tip="${e(opt.textContent)}">${ico('puzzle', 28)}</button>`);
   }
   $$('#lens-list [data-overlay]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.overlay === current)));
   $('#lens-toggle').classList.toggle('on', current !== 'none');
@@ -1446,7 +1452,7 @@ function download(text, name) {
 
 // ── Panels ──────────────────────────────────────────────────────────────────
 const PANEL_ICON = { goals: 'target', almanac: 'spring', year: 'laurel', advisors: 'advisors', region: 'region', realm: 'realm', people: 'people', council: 'council', chronicle: 'chronicle', history: 'history', economy: 'economy', resources: 'resources', settings: 'settings', credits: 'laurel', advanced: 'key', howto: 'howto', land: 'land', menu: 'laurel', society: 'society', content: 'puzzle', extensions: 'puzzle', multiplayer: 'network', editor: 'brush' };
-const SHORT_TITLES = { goals: 'Goals', provisions: 'Provisions',  almanac: 'The farmer\u2019s year', advisors: 'At a glance', region: 'Neighbours & supply', people: 'Households', council: 'Council', chronicle: 'Chronicle', economy: 'Accounts', resources: 'Works & trades', settings: 'Settings', credits: 'Credits', advanced: 'Tabularium', howto: 'How to play', land: 'Land register', menu: 'Ager Romanus' };
+const SHORT_TITLES = { goals: 'Goals', provisions: 'Provisions',  almanac: 'Farmer\u2019s year', advisors: 'At a glance', region: 'Neighbours & supply', people: 'Households', council: 'Petitions', chronicle: 'Chronicle', economy: 'Accounts', resources: 'Works & trades', settings: 'Settings', credits: 'Credits', advanced: 'Tabularium', howto: 'How to play', land: 'Land register', menu: 'Ager Romanus' };
 function setHeader(name, title, kicker = '') {
   $('#panel-emblem').innerHTML = ico(PANEL_ICON[name] || name, 44);
   $('#modal-title').textContent = readable(title);
@@ -1468,7 +1474,7 @@ function simpleSettings() {
    <h3 id="mix-name">Sound &amp; music</h3>
    <div class="opts">
    ${toggle('audio-setting', 'Sound', 'sound', settings.audio)}
-   ${toggle('menu-effects-setting','Menu effects','festival',settings.menuEffects,'Title menu sounds only · Music and town sounds stay the same')}
+   ${toggle('menu-effects-setting','Menu effects','home',settings.menuEffects,'Title menu sounds only · Music and town sounds stay the same')}
    ${mix}
    ${soundtrackChoice()}
    </div>
@@ -1480,24 +1486,24 @@ function simpleSettings() {
    <label class="opt">${ico('hourglass',30)}<span>Slowest speed</span><select id="day-seconds">${paces.map(v=>`<option value="${v}" ${v===1/dayRate(1,settings.daySeconds)?'selected':''}>${v} s per day</option>`).join('')}</select></label>
    ${toggle('feast-cards','Festival cards','festival',settings.feastCards!==false,'Show each rite once per visit. Full calendar under Almanac.')}
    ${toggle('comitia-setting','Election day','society',settings.comitia!==false,'Stop on the day of the vote and hear the count read out')}
-   <label class="opt">${ico('camera', 30)}<span>Detail</span><select id="graphics-setting" aria-label="Landscape detail"><option value="auto" ${q === 'auto' ? 'selected' : ''}>Adaptive</option><option value="ultra" ${q === 'ultra' ? 'selected' : ''}>Full (any GPU)</option><option value="low" ${q === 'low' ? 'selected' : ''}>Light</option><option value="canvas" ${q === 'canvas' ? 'selected' : ''}>Illustrated 2D</option></select></label>
+   <label class="opt">${ico('landscape', 30)}<span>Detail</span><select id="graphics-setting" aria-label="Landscape detail"><option value="auto" ${q === 'auto' ? 'selected' : ''}>Adaptive</option><option value="ultra" ${q === 'ultra' ? 'selected' : ''}>Full (any GPU)</option><option value="low" ${q === 'low' ? 'selected' : ''}>Light</option><option value="canvas" ${q === 'canvas' ? 'selected' : ''}>Illustrated 2D</option></select></label>
    ${toggle('light-setting', 'The Roman day', 'fair', settings.livingLight !== false, 'The sun crosses the sky through the twelve hours; lamps are lit at night. Off keeps a fixed afternoon')}
    ${toggle('motion-setting', 'Calm motion', 'eye', settings.reducedMotion, 'Still water and fewer moving figures')}
-   ${toggle('guide-setting', 'First-year guide', 'laurel', settings.guide !== false)}
-   ${toggle('hover-setting', 'Hover cards', 'info', settings.hoverCards !== false)}
+   ${toggle('guide-setting', 'First-year guide', 'howto', settings.guide !== false, 'The step-by-step card at the top left during your first year')}
+   ${toggle('hover-setting', 'Hover cards', 'info', settings.hoverCards !== false, 'A small card naming whatever the pointer rests on')}
    ${toggle('sources-setting', 'Sources', 'chronicle', !!settings.sources, 'Show where names and rules come from')}
    ${toggle('latin-setting', 'Latin names', 'rome', !!settings.latin, 'Works, goods, crops and dates in Latin')}
    <label class="opt">${ico('chronicle', 30)}<span>Text size</span><select id="text-setting" aria-label="Text size"><option value="15" ${settings.fontSize !== 17 ? 'selected' : ''}>Standard</option><option value="17" ${settings.fontSize === 17 ? 'selected' : ''}>Larger</option></select></label>
   </div>
   <div class="tiles">
-   <button class="tile-btn" data-action="save">${ico('save', 40)}<span>Save</span></button>
-   <button class="tile-btn" data-action="download-save">${ico('download', 40)}<span>Download</span></button>
-   <button class="tile-btn" data-action="import">${ico('upload', 40)}<span>Load</span></button>
-   <button class="tile-btn" data-action="keys">${ico('keyboard', 40)}<span>Keys</span></button>
-   <button class="tile-btn" data-panel="howto">${ico('howto', 40)}<span>Guide</span></button>
-   <button class="tile-btn" data-panel="advanced">${ico('key', 40)}<span>Tabularium</span></button>
-   <button class="tile-btn" data-panel="credits">${ico('laurel', 40)}<span>Credits</span></button>
-   <button class="tile-btn" data-action="menu">${ico('home', 40)}<span>Title</span></button>
+   <button class="tile-btn" data-action="save" data-tip="Save in this browser">${ico('save', 40)}<span>Save</span></button>
+   <button class="tile-btn" data-action="download-save" data-tip="Download the save as a file">${ico('download', 40)}<span>Download</span></button>
+   <button class="tile-btn" data-action="import" data-tip="Load a save, replay or world file">${ico('upload', 40)}<span>Load</span></button>
+   <button class="tile-btn" data-action="keys" data-tip="Keyboard controls">${ico('keyboard', 40)}<span>Keys</span></button>
+   <button class="tile-btn" data-panel="howto" data-tip="How to play">${ico('howto', 40)}<span>How to play</span></button>
+   <button class="tile-btn" data-panel="advanced" data-tip="The Tabularium: replays, content packs, multiplayer, authoring, diagnostics">${ico('key', 40)}<span>Advanced</span></button>
+   <button class="tile-btn" data-panel="credits" data-tip="Credits and licences">${ico('laurel', 40)}<span>Credits</span></button>
+   <button class="tile-btn" data-action="menu" data-tip="Back to the title screen">${ico('home', 40)}<span>Title</span></button>
   </div>
   <p class="fine-print">${e(saveStatus || 'Autosaves every 30 seconds in this browser.')}</p>${campaignEvidence(world)}`;
 }
@@ -1590,7 +1596,7 @@ function renderPanelBody() {
     return;
   }
   if(panel==='quarter'){
-    setHeader('firewatch','The night watch','Streets · banks · households');
+    setHeader('firewatch','Night watch','Streets · banks · households');
     const scroll=body.scrollTop;
     openWatch(body,world,watchState,issue,townName());
     body.scrollTop=scroll;
@@ -1606,7 +1612,7 @@ function renderPanelBody() {
     body.scrollTop=scroll;
     return;
   }
-  if (panel === 'almanac') { setHeader(panel, SHORT_TITLES[panel], 'Calendar of works and feasts'); body.innerHTML = '<button class="secondary" data-action="survey-fields">Survey fields & hire hands →</button>'+panelHero(world, panel); return; }
+  if (panel === 'almanac') { setHeader(panel, SHORT_TITLES[panel], 'Calendar of works and feasts'); body.innerHTML = '<p class="panel-lead-action"><button class="secondary" data-action="survey-fields">Survey fields & hire hands →</button></p>'+panelHero(world, panel); return; }
   if (panel === 'year') { setHeader('year', 'Census', 'Kalendae Martiae'); body.innerHTML = yearShown ? yearReport(world, yearShown) + `<div class="yr-go"><button class="cta" data-action="close">${ico('play', 22)}Continue</button><label class="opt mini"><span>Show each year</span><input type="checkbox" id="year-setting" ${settings.yearCards !== false ? 'checked' : ''}><i class="switch"></i></label></div>` : ''; return; }
   if (panel === 'society') {
     const same = Boolean(body.querySelector('[data-society-command]')), scroll = body.scrollTop, open = new Set([...body.querySelectorAll('details[open]>summary')].map(x => x.textContent));
@@ -1642,7 +1648,7 @@ function renderPanelBody() {
     }
     return;
   }
-  if (panel === 'timeline') { setHeader('chronicle', 'The town’s years', 'Magistrates, wars and events, year by year'); body.innerHTML = chapterHTML(world) + timelineHTML(world) + inscriptionsHTML(world, BUILDINGS) + `<h4 class="glance-h">${ico('coin', 18)}Month by month</h4>` + trendStrip(series); paintIcons(body); body.querySelector('.timeline-strip')?.lastElementChild?.scrollIntoView({ inline: 'end', block: 'nearest' }); return; }
+  if (panel === 'timeline') { setHeader('hourglass', 'Timeline', 'Magistrates, wars and events, year by year'); body.innerHTML = chapterHTML(world) + timelineHTML(world) + inscriptionsHTML(world, BUILDINGS) + `<h4 class="glance-h">${ico('coin', 18)}Month by month</h4>` + trendStrip(series); paintIcons(body); body.querySelector('.timeline-strip')?.lastElementChild?.scrollIntoView({ inline: 'end', block: 'nearest' }); return; }
   if (panel === 'content') { setHeader('content', 'Content packs', 'Local content · mod profiles'); body.innerHTML = contentUI.html(world); return; }
   if (panel === 'extensions') { setHeader('extensions', 'Lenses on the settlement', 'Read-only extensions'); body.innerHTML = extensions.html(); return; }
   if (panel === 'multiplayer') {
@@ -1667,7 +1673,9 @@ function renderPanelBody() {
   if (panel === 'advisors') {
     // What needs an answer goes above the advisers' notes; the trend lines sit under the town's four figures.
     const asks = needsNow(world);
-    (body.querySelector('.vnotes-title') ?? body.querySelector('.register')).insertAdjacentHTML('beforebegin', trendStrip(series) + (asks.length ? `<h3 class="vnotes-title">Waiting for you</h3>${needsHTML(asks)}` : ''));
+    // The four figures of the town each carry their own trend line; the works' figures follow in one smaller row.
+    (body.querySelector('.glance-works') ?? body.querySelector('.register')).insertAdjacentHTML('beforebegin', trendStrip(series));
+    if (asks.length) (body.querySelector('.vnotes-title') ?? body.querySelector('.register')).insertAdjacentHTML('beforebegin', `<h3 class="vnotes-title">Waiting for you</h3>${needsHTML(asks)}`);
   }
   const ledger = { people: 'Household registers', council: appointed(world)?'Command review':'Offices & votes', region: 'Letters & agreements', land: 'Deeds, leases & credit' }[panel];
   // Each of these opens the Civic registers at its own ledger, and says so: one page under four names read as four pages.
@@ -2421,7 +2429,7 @@ document.addEventListener('change', ev => {
   else if (el.id === 'menu-effects-setting') { setMenuEffects(el.checked); persistSettings(); }
   else if (el.id === 'audio-setting') { settings.audio = el.checked; persistSettings(); sound.setEnabled(el.checked).then(titleState).catch(() => notify('Audio is unavailable in this browser.', true)); }
   else if (el.id === 'score-choice') sound.score?.choose(el.value);
-  else if (el.id === 'graphics-setting') { settings.graphicsQuality = el.value; persistSettings(); notify('Detail applies the next time the game opens.', false, 'camera'); }
+  else if (el.id === 'graphics-setting') { settings.graphicsQuality = el.value; persistSettings(); notify('Detail applies the next time the game opens.', false, 'landscape'); }
   else if (el.dataset.audioMix) { sound.setMix({ [el.dataset.audioMix]: Number(el.value) }); titleState(); settings.audioMix = { ...sound.mix }; persistSettings(); }
   else if (el.id === 'comitia-setting') { settings.comitia = el.checked; persistSettings(); }
   else if (el.id === 'light-setting') { settings.livingLight = el.checked; renderer.setLivingLight?.(el.checked); persistSettings(); updateHour(true); }
@@ -2704,7 +2712,7 @@ syncLenses();
 { const boot = $('#boot'); boot.classList.add('done'); setTimeout(() => boot.remove(), 450); }
 // A bar that scrolls sideways says so: its cut edge fades while more lies beyond it.
 {
-  const bars = () => [$('#hub-tabs'), $('.ledger')].filter(Boolean);
+  const bars = () => [$('#hub-tabs'), $('.ledger'), $('#build-tray')].filter(Boolean);
   const mark = bar => {
     const more = bar.scrollWidth - bar.clientWidth;
     bar.classList.toggle('more-left', bar.scrollLeft > 4);

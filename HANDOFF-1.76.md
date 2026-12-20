@@ -1,6 +1,37 @@
-# Ager Romanus — handoff after 1.76.2
+# Ager Romanus — handoff after 1.77.0
 
-This file was last written for 1.67. Releases 1.68 to 1.76 (the short measure, the grain road, the field survey, the lookout, the night watch, market day, the water carriers, signal fires, weather and soil) are described in `Ager-Romanus/CHANGELOG.md` and the README; they have no handoff notes of their own. The section below is a state-of-the-repository check made at 1.76.1. The older sections follow unchanged and are still accurate for the parts they cover.
+This file was last written for 1.67. Releases 1.68 to 1.76 (the short measure, the grain road, the field survey, the lookout, the night watch, market day, the water carriers, signal fires, weather and soil) are described in `Ager-Romanus/CHANGELOG.md` and the README; they have no handoff notes of their own. The first section below is the second interface pass, made at 1.77.0; the two after it are the earlier checks of 1.76.2 and 1.76.1. The older sections follow unchanged and are still accurate for the parts they cover.
+
+## 1.77.0 · A second look
+
+A second pass over the whole interface. Every hub tab, the settings, the game menu, the build trays, the eleven lenses, the inspector on fourteen kinds of parcel, the placement card, the four map scales, the street view and photo mode were opened at 1280×800 after 580 days of unattended play in Ostia; the title, the briefing, the town and three hubs at 390×844. Every icon was drawn on one sheet and looked at together. The list of what changed is in the changelog.
+
+### The one that mattered
+
+`connectedRoads` starts from the forum parcel and its four neighbours. `town()` in `src/survey-sheet.js` puts the forum in the middle lot of its block and leaves the lots round it open, so on 19 of the 20 sheets (all but Paestum, whose blocks are two lots wide) no road parcel was beside it and the flood never started. Nothing was reached: the inspector, At a glance, `logistics.js` (hauling from stores and estates, land values, private workshops) and `privateInvestment` in `sim.js` all read the same empty set. It had been so since the surveyed plans became the default in 1.64.
+
+The fix is in the sheet, not in the rule: `town()` lays road on the square from the forum to the street south of it when no street is beside the forum. A plan is written into `initial.parcels` once, at campaign creation, and a save or replay carries its own content, so nothing made earlier changes. `tests/surveyed-towns.test.js` now checks all twenty. Four conformance vectors (`surveyed-ostia`, `-cosa`, `-sinope`, `-lugdunum`) have new pinned hashes from `tools/update-fixtures.mjs`; the other 32 are byte for byte what they were, and the WebAssembly core reproduces all 36.
+
+A campaign begun on 1.64 to 1.76 still has the cut-off forum. `cityDiagnostics` and `parcelFacts` detect it (a forum exists and the reached set is empty) and say so once, at the forum. Changing `connectedRoads` to treat the square as part of the forum would mend those campaigns too, but it changes what every replay computes; it was left alone.
+
+### Checks at 1.77.0
+
+`npm run validate` clean. Node suite: 994 tests, 993 pass, 1 skipped (992 and 1 at 1.76.2; one test added). Browser checks, all 90 run to the end with a system Chrome on a software rasteriser: 78 pass, 12 fail, the same twelve as at 1.76.2 and 1.76.1. A build of the 1.76.2 tree in this environment is byte-identical to the committed 1.76.2 file, so the toolchain here matches the one that made the last release.
+
+Reference SHA-256: client `fb35edce21dc07e65ea7d139cd18362a09a1fe9a301c941cd9f259b68644da0a`, server `68e598d11f97568c4f41448fae7365086235480f9677fe5123333c15ddaa092e` (the server bundle changed only in the wording of three lesson hints).
+
+Two tests pin the sentence "After completion: finished homes, not households or a health forecast." on the placement card (`works-impact.test.js`, `works-impact.browser.mjs`). It reads badly, and it was put back as it was.
+
+### Found and left
+
+* **Two calendars of months.** Dates are given with Quinctilis and Sextilis; the farmer's-year chart and the fields chart say Jul and Aug. `almanac.js` explains why (the chart is the solar year, the date the civil one, which can run ahead), but a player sees two names for one month on one page.
+* **Three farming tabs.** Provisions, Weather & soil and Farmer's year sit side by side under Overview and each has a crop calendar or a field map of its own.
+* **Defence under Trade.** The town watch's standing orders (line, reserve, withdraw) and the news of the roads are on Trade → Neighbours & supply, not on Council → Defence. `worldPanel` holds them with the livestock and the neighbours; `tests/world.browser.mjs` reads that page.
+* **Building pictures in two manners.** Most trays show the rendered miniature on green; the cistern, schoolroom, clay pit and salting works show a painted scene (`PLATE_PORTRAITS`).
+* **The inspector's three chips** (road, stock, materials) have no words.
+* **Menu effects** has a large control on the title screen for a setting few will want.
+* **Disabled buttons** give their reason as a tooltip only, which a phone cannot show.
+* The four items left at 1.76.2 below still stand.
 
 ## 1.76.2 · UI walk-through
 

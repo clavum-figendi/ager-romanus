@@ -3,7 +3,7 @@ import {SETTLEMENT_VISUALS} from './settlement-catalog.js';
 import {publicStock} from './logistics.js';
 import {hasRoadAccess,connectedRoads} from './transport-graph.js';
 export function constructionGroups(definitions){
- const groups=[['routes','Roads & bridges',['road','bridge']],['sea','Sea & river',['landing','harbor','shipyard','fishery']],['water','Water & care',['well','cistern','clinic','baths']],['food','Food & land',['granary','market','macellum','pasture','bakery']],['industry','Industry',['quarry','mine','forester','smithy','tannery','garum','foundry','dyeworks']],['trades','Trades & crafts',['craft','warehouse','emporium','tavern']],['military','Watch & defence',['firewatch','tower','barracks','wall','armoury']],['civic','Civic works',['temple','shrine','comitium','curia','basilica','theatre','monument','necropolis']],['other','Other',[]]].map(([id,label,roles])=>({id,label,roles,items:[]}));
+ const groups=[['routes','Roads & bridges',['road','bridge']],['sea','Harbour & river',['landing','harbor','shipyard','fishery']],['water','Water & care',['well','cistern','clinic','baths']],['food','Food & land',['granary','market','macellum','pasture','bakery']],['industry','Industry',['quarry','mine','forester','smithy','tannery','garum','foundry','dyeworks']],['trades','Trades & crafts',['craft','warehouse','emporium','tavern']],['military','Watch & defence',['firewatch','tower','barracks','wall','armoury']],['civic','Civic works',['temple','shrine','comitium','curia','basilica','theatre','monument','necropolis']],['other','Other',[]]].map(([id,label,roles])=>({id,label,roles,items:[]}));
  // Towns & trades workshops share the producer role with mod recipes, which stay under Other.
  for(const [id,d]of Object.entries(definitions))if(d.placeable){const key=d.role==='producer'&&SETTLEMENT_VISUALS.includes(d.visual)?(['tannery','garum','armoury','foundry','dyeworks'].includes(id)?id:'craft'):d.role;(groups.find(g=>g.roles.includes(key))||groups.at(-1)).items.push(id);}
  return groups.filter(g=>g.items.length);
@@ -23,7 +23,7 @@ export function parcelStatus(world,id){
  status.inputs=[['Tools',world.tools],...(k==='ore'?[['Timber fuel',world.timber]]:[])];status.outputs=[[k,'Monthly extraction']];
  status.blocker=!deposits.length?'No remaining publicly owned deposit.':world.tools<1?'No tools in the public store.':world.labor<1?'No available labour.':k==='ore'&&world.timber<1?'No timber fuel in the public store.':'';
  }
- if(d.production){status.inputs=Object.entries(d.production.inputs).map(([k,q])=>[k,`${publicStock(world,k)} / ${q} needed`]);status.outputs=Object.entries(d.production.outputs);status.blocker=Object.entries(d.production.inputs).some(([k,q])=>publicStock(world,k)<q)?'Recipe inputs missing from the public store.':world.labor<d.production.labor?'Available labour below recipe requirement.':status.blocker;}
+ if(d.production){status.inputs=Object.entries(d.production.inputs).map(([k,q])=>[k,`${publicStock(world,k)} / ${q} needed`]);status.outputs=Object.entries(d.production.outputs);status.blocker=Object.entries(d.production.inputs).some(([k,q])=>publicStock(world,k)<q)?'A workshop is short of materials in the public store.':world.labor<d.production.labor?'Too few free hands for this workshop.':status.blocker;}
  if(d.role==='baths'){status.inputs=[['Timber fuel',`${world.timber} / 3 a month`]];if(world.timber<3)status.blocker='No timber to heat the baths.';}
  if(d.role==='tavern'){status.inputs=[['Wine',`${world.inventory.wine??0} / 2 a month`]];if((world.inventory.wine??0)<2)status.blocker='No wine to serve.';}
  if(d.role==='smithy'){status.inputs=[['Ore',world.ore],['Timber',world.timber],['Iron',world.iron]];status.outputs=[['iron / tools','Monthly processing']];if(world.labor<1||world.iron<1&&(world.ore<1||world.timber<1))status.blocker='No usable input or labour for smithing.';}
@@ -33,8 +33,8 @@ export function parcelStatus(world,id){
 }
 export function cityDiagnostics(world){
  const groups=new Map();const add=(key,label,id,overlay='resources',panel='resources')=>{if(!groups.has(key))groups.set(key,{key,label,tiles:[],overlay,panel});groups.get(key).tiles.push(id);};
- const reached=connectedRoads(world.map);
- for(const t of world.map.tiles){if(!t.building)continue;const s=parcelStatus(world,t.id);if(s?.state==='Blocked'||s?.state==='Needs repair')add('block:'+s.blocker,s.blocker,t.id,'resources',s.panel);if(t.building.progress<100)add('construction','Works under construction',t.id,'density');if(t.owner==='public'&&!hasRoadAccess(world.map,t.id,reached))add('access','Public works without forum-connected street access',t.id,'access','land');}
+ const reached=connectedRoads(world.map),isForum=t=>t.building?.type==='forum'||t.building?.role==='forum',forumCut=reached.size===0&&world.map.tiles.some(isForum);
+ for(const t of world.map.tiles){if(!t.building)continue;const s=parcelStatus(world,t.id);if(s?.state==='Blocked'||s?.state==='Needs repair')add('block:'+s.blocker,s.blocker,t.id,'resources',s.panel);if(t.building.progress<100)add('construction','Works under construction',t.id,'density');if(t.owner==='public'&&!hasRoadAccess(world.map,t.id,reached)){if(forumCut){if(isForum(t))add('forum','No street touches the forum, so no work counts as joined to the town. Draw a road from the forum to the nearest street.',t.id,'access','land');}else add('access','Public works with no street to the forum',t.id,'access','land');}}
  for(const s of world.logistics?.stores??[])if(world.map.tiles[s.tile].owner==='public'&&Object.values(s.goods).some(q=>q>0))add('stock','Materials waiting at outlying stores',s.tile,'resources');
  return [...groups.values()];
 }

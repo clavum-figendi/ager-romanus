@@ -1,8 +1,12 @@
-# Ager Romanus · 1.76.2
+# Ager Romanus · 1.77.0
 
 **Govern a town of the Roman Republic. Feed it, build it, keep your office.**
 
 Ager Romanus is a historical city-builder that runs in a browser. In most campaigns you are one of a town's two elected magistrates. With The civic year enabled, you serve by appointment at Tarraco instead. You commission the public works (streets, wells, granaries, temples, walls) and the households decide the rest for themselves: where to build, what to sow, whom to vote for. Harvests fail, Rome calls for soldiers and grain, rivals court the voters, and your term comes up for review.
+
+### New in 1.77 · A second look
+
+A second walk through every panel, menu, icon and map. The forum of a surveyed town now has a street to it: before, no building in town counted as joined to it. Lesson hints name the right trays, titles match their tabs, a watch house is no longer called the same as the night watch, and the shield is a Roman one. At a glance, Petitions, the Chronicle and Town reports say each thing once. New campaigns only are affected by the change to the plans; older saves and replays play on as they were. See the changelog for the full list.
 
 ### New in 1.76.2 · One manner
 

@@ -47,7 +47,7 @@ export function worldPanel(w) {
   // The recorded pestilences still ahead of a campaign that opens this late are none: say nothing of them then.
   const plagues = PESTILENCES.map(p => p.yearBCE).filter(y => y <= w.startYearBCE);
   return `<section class="world"><h3>${ico('region', 22)}Dangers &amp; neighbours</h3>
-   <p class="intro">${esc(difficultyOf(w).label)} difficulty${strict ? ' · strict information: figures are estimates and distant news arrives late' : ''}.</p>
+   ${strict || difficultyOf(w).label !== 'Standard' ? `<p class="intro">${esc(difficultyOf(w).label)} difficulty${strict ? ' · strict information: figures are estimates and distant news arrives late' : ''}.</p>` : ''}
    ${newsOfTheRoads(w)}
    ${threat}${watchPanel(w)}
    <div class="table-scroll"><table><thead><tr><th>Neighbour</th><th>Fears us</th><th>Depends on us</th><th>Resents us</th></tr></thead><tbody>${rows}</tbody></table></div>

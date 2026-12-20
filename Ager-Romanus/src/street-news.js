@@ -92,11 +92,14 @@ export class StreetNews {
     const icon = urgent ? 'council' : first ? iconFor(first) : 'chronicle';
     const key = icon + text;
     this.button.classList.toggle('alarm', this.last?.severity === 'urgent' && w.day - this.last.day <= 5);
+    // A button that says petitions are waiting opens the petitions, not the list of reports.
+    const petitions = !!urgent && text.includes('petition');
+    this.button.dataset.panel = petitions ? 'council' : 'dispatch';
     if (this.button.dataset.summary !== key) {
       this.button.dataset.summary = key;
       this.button.innerHTML = badge(icon, text);
-      this.button.setAttribute('aria-label', 'Town reports · ' + text);
-      this.button.dataset.tip = text + ' · View reports and journeys';
+      this.button.setAttribute('aria-label', petitions ? text + ' · open the petitions' : 'Town reports · ' + text);
+      this.button.dataset.tip = petitions ? text + ' · Open the petitions' : text + ' · View reports and journeys';
     }
   }
 
@@ -105,13 +108,14 @@ export class StreetNews {
     if (this.delivery) lines.push(`<button class="news-row" data-tile="${this.delivery.source}">${badge('grain',this.delivery.text)}<b>Distribution</b></button>`);
     for (const trip of this.trips) lines.push(`<button class="news-row" data-trip="${e(String(trip.id))}">${badge(iconFor(trip), trip.label)}<b>${trip.out ? 'Outbound' : 'Inbound'} · ${eta(trip)}</b></button>`);
     for (const [id, type] of this.sites) lines.push(`<button class="news-row" data-tile="${id}">${badge('construction', defs[type].name)}<b>${w.map.tiles[id].building.progress}% · Locate</b></button>`);
-    const rows = w.events.slice(0, 40).map(ev => {
+    // The latest few: the Chronicle keeps the whole record, and this page is for what is on the road or being built.
+    const rows = w.events.slice(0, 10).map(ev => {
       const tile = this.anchors.get(ev.id), petition = w.decisions.some(d => d.title === ev.title);
       const action = petition ? 'data-panel="council"' : tile !== undefined ? 'data-tile="' + tile + '"' : 'data-panel="chronicle"';
       return `<button class="news-row ${ev.severity}" ${action}>${ico(ev.severity === 'urgent' ? 'warning' : 'chronicle', 24)}<span><strong>${e(ev.title)}</strong><small>${e(date(ev.day))} · ${e(ev.text)}</small></span><b>${petition ? 'Answer' : tile !== undefined ? 'Locate' : 'Records'}</b></button>`;
     });
     return (lines.length ? '<h3>Journeys and works</h3>' + lines.join('') : '') +
-      '<h3>Recent reports</h3>' + (rows.join('') || '<p>No reports yet.</p>');
+      '<h3>Latest reports</h3>' + (rows.join('') || '<p>No reports yet.</p>') + (w.events.length > 10 ? '<p class="ledger-link"><button class="secondary" data-panel="chronicle">All reports in the Chronicle →</button></p>' : '');
   }
 
   // Pin a single label to the lead figure of each party. Reuse nodes while the camera moves.

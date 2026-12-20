@@ -1,5 +1,51 @@
 # Ager Romanus · Changelog
 
+## 1.77.0 · A second look
+
+A second walk through every panel, tab, menu, icon, tooltip and map, on a desktop and on a phone, with fixes. One change reaches the rules of new campaigns; saves and replays made before it play on exactly as they were.
+
+### What was broken
+
+* **The forum had no street.** On the surveyed plans (the default since 1.64) the forum stood one lot back from every street in 19 of the 20 towns. Every work is counted as joined to the town by the streets that start beside the forum, so nothing was: every building's card read "No street to the forum", At a glance listed 17 parcels in trouble on the first day, estates could not haul, and private owners found no connected lot to build on. A paved way now runs from the forum's door across its square to the street. This is in the plan of a new campaign only. In a campaign begun earlier the fault is now named once, at the forum, with what to do about it (draw one road from the forum to the nearest street), and not once on each of seventeen buildings.
+* **Lesson hints pointed at the wrong trays.** "Water tray → fire watch" and "Civic tray → care house": the watch is under Defence and the care house under Water.
+* **Three picture cards could cover the town.** Each report with a painting opened a card some 330 px tall, up to three at once, over the middle of the map. Only the newest is large now; the others fold to a row.
+* **"2 petitions await" opened the list of reports.** It opens the petitions.
+* **The open ledger's icon was invisible** in the Civic registers (dark laurel on dark red).
+* **The country name plate ran under the estate finder** at 1280 px, and the map credits of the regional view ran under the calendar's dial.
+* **The first-year guide outlived the first year.** If its first step was never done it stayed on screen for good. After day 360 the advisers' notes take its place.
+* **Provisions had no emblem.** Its header showed the placeholder medallion.
+* **The leading houses table** set a house's note under its seal, not under its name, and listed your own house under its founder while the page above named its living head.
+* The fifth work of a five-work tray was cut off at 1280 px with no sign that the tray scrolled.
+
+### One name for one thing
+
+* **Titles match their tabs**, the rest of them: Petitions (was Council), Timeline (was The town's years), Farmer's year, Night watch.
+* **The bar names the tray it opens.** Works is Industry; Sea & river is Harbour & river. Draw has the surveyor's groma for its icon and no longer shares the road's.
+* **Watch house and Night watch.** The building and the Council's paid crews were both called Night watch. The building is the Watch house.
+* **Public grain** is called that on the accounts too (was Reserve).
+* **A house has one name.** The hover card called every house a "Private courtyard house"; it now gives the comfort step the inspector gives.
+* **Overview** is Overview in its tooltip and in Find (both said Town, which is also a map scale).
+* Both crop calendars draw sowing in the same brown.
+* Settings: How to play and Advanced are called that (were Guide and Tabularium), every tile says what it does, and both groups of options are plain rows.
+
+### Icons out of their time
+
+* The shield was a knight's heater shield with a gold cross. It is a Republican scutum: the long oval with its spine and boss (Polybius 6.23). The crosses are gone from the arms and realm badges too.
+* Save was a 3½-inch floppy disk; it is a wax tablet and stylus. Photo mode was a camera; it is a painted panel. Health was a heart with a monitor trace; it is a heart.
+* Ore has its own icon and no longer shares iron's.
+
+### Less to read, less said twice
+
+* **At a glance** showed treasury, public grain and the fed share twice, one row above the other. The four figures now each carry their trend line, once.
+* **Petitions** offered the same feast three times (the priests' petition, a section under it, and the accounts). The section shows only when no petition is asking.
+* **Waiting decisions were announced in four places.** The row of identical scales beside the lens button is gone; the petitions button, the top bar and the Council badge remain.
+* **The Chronicle** opens on its latest twenty reports with the older ones folded (592 words where there were 1,348). **Town reports** keeps to journeys, works and the latest ten reports, with a link to the Chronicle.
+* The placement card says which of three things is in the way (water, a building, a road), not all three at once.
+* Plain words on the hamlet card, the diagnostics ("A workshop is short of materials", was "Recipe inputs missing from the public store"), the upkeep line of every public work, and the tenants' page. Two lines that said nothing are gone ("A town is more than its buildings.", "Standard difficulty.").
+* The country inspector wears one frame, not a teal card inside a brown one.
+* In a panel the main button is the same flat blue everywhere; the long pill stays on the title screen and the year's close.
+* The small map is as tall as the buttons beside it.
+
 ## 1.76.2 · One manner
 
 A walk through every panel, tab and widget on a desktop and on a phone, with fixes. No rule changes: saves and replays are unaffected.

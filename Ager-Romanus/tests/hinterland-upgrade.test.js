@@ -34,7 +34,7 @@ test('map shows named estates, work, hamlet access and keyboard exploration with
  assert.equal(canvas.tabIndex,0);assert.equal(typeof events.keydown,'function');let prevented=false;
  events.keydown({key:'ArrowRight',preventDefault(){prevented=true;}});assert.equal(prevented,true);assert.equal(view.selection.kind,'estate');assert.equal(view.selection.id,4);
  const p=view.screenForEntity('hamlet','rural-0');events.pointermove({clientX:p.x,clientY:p.y});assert.equal(canvas.style.cursor,'pointer');assert.equal(view.hover.kind,'hamlet');
- assert.match(inspectorHTML(w,{kind:'hamlet',id:'rural-0'}),/Member reserves/);assert.ok(inspectorHTML(w,{kind:'estate',id:3}).includes(detail.estateScene(view.model.estates[3],w.day).activity));
+ assert.match(inspectorHTML(w,{kind:'hamlet',id:'rural-0'}),/Grain held/);assert.ok(inspectorHTML(w,{kind:'estate',id:3}).includes(detail.estateScene(view.model.estates[3],w.day).activity));
  assert.equal(stateHash(w),hash);view.destroy();
 });
 function adapter(onCommand=()=>{}){

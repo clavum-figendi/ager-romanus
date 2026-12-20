@@ -6609,7 +6609,7 @@ var LESSONS = deepFreeze2([
     views: ["city", "world"],
     initial: { treasury: 3200, grain: 1500, parcels: [parcel(22, 13, "grass", "public", true), parcel(23, 13)] },
     goals: [
-      { id: "landing", text: "Build a river landing", hint: "Sea & river tray \u2192 landing \u2192 the bank beside the river.", done: (w) => working(w, "landing") >= 1 },
+      { id: "landing", text: "Build a river landing", hint: "Harbour tray \u2192 landing \u2192 the bank beside the river.", done: (w) => working(w, "landing") >= 1 },
       { id: "import", text: "Bring 400 grain into the town", hint: "Region & trade \u2192 buy from a neighbour.", done: (w) => w.stats.imported >= 400 },
       { id: "region", text: "Look at the region map", hint: "The globe button at the top switches to the region.", done: (w, ui) => !!ui?.seen?.has("view:world") }
     ],
@@ -6641,7 +6641,7 @@ var LESSONS = deepFreeze2([
     teaches: "Hazards, health and levies",
     briefing: [
       "It is 218 BCE. Rome calls for men, the summer is dry, and timber houses burn.",
-      "Fires spread between crowded buildings: build a fire watch, keep wells near houses, and send a bucket chain to any blaze (the red alert at the top).",
+      "Fires spread between crowded buildings: build a watch house, keep wells near houses, and send a bucket chain to any blaze (the red alert at the top).",
       "A care house helps the sick. Keep the town healthy and fed until the harvest."
     ],
     tools: ["road", "well", "firewatch", "clinic", "granary"],
@@ -6653,8 +6653,8 @@ var LESSONS = deepFreeze2([
     climate: "dry",
     initial: { treasury: 2400, grain: 3600, levy: { workers: 40, days: 150 } },
     goals: [
-      { id: "watch", text: "Build a fire watch", hint: "Water tray \u2192 fire watch, among the houses.", done: (w) => working(w, "firewatch") >= 1 },
-      { id: "clinic", text: "Build a care house", hint: "Civic tray \u2192 care house.", done: (w) => working(w, "clinic") >= 1 },
+      { id: "watch", text: "Build a watch house", hint: "Defence tray \u2192 watch house, among the houses.", done: (w) => working(w, "firewatch") >= 1 },
+      { id: "clinic", text: "Build a care house", hint: "Water tray \u2192 care house.", done: (w) => working(w, "clinic") >= 1 },
       { id: "health", text: "Reach the harvest with health at 80% or more", hint: "Wells, a care house and full bellies keep households healthy.", done: (w) => w.stats.harvestHistory.length > 0 && health(w) >= 80 }
     ],
     success: "Disasters are certain; their size is not. Water, watchmen and reserves turn catastrophes into setbacks."
@@ -6674,7 +6674,7 @@ var fed = (p) => ({ id: "fed", text: `Feed ${p}% of households after the first y
 var works = (roles) => ({ id: "works", text: `Run ${roles.map((r) => `a ${ROLE_NAMES[r] ?? r}`).join(" and ")}`, done: (w) => roles.every((r) => working(w, r) >= 1) });
 var coin = (n) => ({ id: "coin", text: `Hold ${n.toLocaleString("en")} coins in the treasury`, done: (w) => w.treasury >= n });
 var reserve = (n) => ({ id: "reserve", text: `Hold ${n.toLocaleString("en")} grain in reserve after two years`, done: (w) => w.day >= 720 && w.grain >= n });
-var ROLE_NAMES = { clinic: "care house", market: "market", firewatch: "fire watch", landing: "landing", granary: "granary", temple: "temple", well: "well", tower: "watchtower", pasture: "managed pasture", harbor: "stone quay", barracks: "drill ground", warehouse: "warehouse", shipyard: "shipyard" };
+var ROLE_NAMES = { clinic: "care house", market: "market", firewatch: "watch house", landing: "landing", granary: "granary", temple: "temple", well: "well", tower: "watchtower", pasture: "managed pasture", harbor: "stone quay", barracks: "drill ground", warehouse: "warehouse", shipyard: "shipyard" };
 var GOAL_KINDS = { residents, fed, works, reserve, coin };
 var CAMPAIGN_GOALS = deepFreeze2({
   colony: { years: 5, goals: [residents(650), fed(90), works(["clinic", "firewatch"]), coin(5e3)] },
