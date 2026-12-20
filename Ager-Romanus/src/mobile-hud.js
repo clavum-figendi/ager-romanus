@@ -19,14 +19,13 @@ export function installMobileHUD(){
   for(const button of tray.children)button.setAttribute('aria-expanded',String(button.dataset.sheet===sheet));
  }
  function update(){
-  hint.querySelector('span').textContent=guide.hidden?'Goals':'Guide';
-  hint.setAttribute('aria-controls',guide.hidden?'modal':'guide');
+  // Goals already has a permanent place on the administration rail.
+  hint.hidden=guide.hidden;
   if(guide.hidden&&body.dataset.sheet==='guide')show();
  }
  new MutationObserver(update).observe(guide,{attributes:true,attributeFilter:['hidden']});update();
  tray.addEventListener('click',ev=>{
   const button=ev.target.closest('[data-sheet]');if(!button||!tray.contains(button))return;
-  if(button===hint&&guide.hidden){show();document.querySelector('.rail [data-panel="goals"]').click();return;}
   show(body.dataset.sheet===button.dataset.sheet?'':button.dataset.sheet);button.focus({preventScroll:true});
  });
  document.addEventListener('click',ev=>{

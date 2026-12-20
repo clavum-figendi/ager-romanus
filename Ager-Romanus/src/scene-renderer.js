@@ -40,9 +40,11 @@ export function createBuildingPreview(type,size=144,definitions=null){
   previewState={canvas,renderer,scene,camera,geometries:createGeometries('high'),materialSet:createMaterials('economy'),cache:new Map()};
   const state=previewState;state.art=createArtResources('economy',{onChange:()=>{if(previewState===state)state.cache.clear();}});
  }
- const p=previewState;if(!p.art.diagnostics().ready)return null;const key=`${type}/${visual}/${size}`;if(p.cache.has(key))return p.cache.get(key);
+ const p=previewState;if(!p.art.diagnostics().ready)return null;const key=`${type}/${visual}/${size}/${definitions?.[type]?.footprint ?? 1}`;if(p.cache.has(key))return p.cache.get(key);
  const map={width:1,height:1,tiles:[{id:0,x:0,y:0,terrain:visual==='farm'?'field':visual==='mine'||visual==='quarry'?'hill':'grass',owner:'public',road:visual==='road',building:{type,progress:100,level:1}}]},world={map,day:0};
- const heights=terrainHeights(map);heights.fill(-.02);const landscape=buildLandscape(world,definitions,heights,p.geometries,p.materialSet.materials,'high',p.art);
+ // The preview has one parcel. Keep the model centred on it even for two-by-two works.
+ const previewDefinitions=definitions?.[type]?.footprint===2?{...definitions,[type]:{...definitions[type],footprint:1}}:definitions;
+ const heights=terrainHeights(map);heights.fill(-.02);const landscape=buildLandscape(world,previewDefinitions,heights,p.geometries,p.materialSet.materials,'high',p.art);
  p.scene.add(landscape.group);if(p.canvas.width!==size||p.canvas.height!==size)p.renderer.setSize(size,size,false);
  let url;try{p.renderer.render(p.scene,p.camera);url=p.canvas.toDataURL('image/png');}finally{p.scene.remove(landscape.group);landscape.dispose();}
  p.cache.set(key,url);if(p.cache.size>128)p.cache.delete(p.cache.keys().next().value);return url;
@@ -110,7 +112,7 @@ export class Renderer{
    if(!a?.dragged)this.updateHover(p);
   });
   const end=e=>{const a=this.pointer;if(!a||a.id!==e.pointerId)return;if(e.type==='pointerup'&&!a.dragged&&this.walk){if(!a.orbit){// On foot a click on a cart, a boat, a herd or a gang goes along with it; a click on the ground walks there.
-    const p=local(e),unit=this.indoor?null:this.activity?.pick?.(p,(x,y,z)=>this.screenFor(x,y,z));if(unit)this.selectUnit(unit.actor);else{this.selectUnit(null);this.walk.walkTo(p);}}}else if(e.type==='pointerup'&&!a.dragged&&!a.orbit){const p=local(e),unit=this.tool?null:this.activity?.pick?.(p,(x,y,z)=>this.screenFor(x,y,z));if(unit)this.selectUnit(unit.actor);else{this.selectUnit(null);const id=this.pick(p);this.setSelected(id);this.onSelect(id);}}if(canvas.hasPointerCapture?.(e.pointerId))canvas.releasePointerCapture(e.pointerId);this.pointer=null;};
+    const p=local(e),unit=this.indoor?null:this.activity?.pick?.(p,(x,y,z)=>this.screenFor(x,y,z));if(unit)this.selectUnit(unit.actor);else{this.selectUnit(null);this.walk.walkTo(p);}}}else if(!this.photoMode&&e.type==='pointerup'&&!a.dragged&&!a.orbit){const p=local(e),unit=this.tool?null:this.activity?.pick?.(p,(x,y,z)=>this.screenFor(x,y,z));if(unit)this.selectUnit(unit.actor);else{this.selectUnit(null);const id=this.pick(p);this.setSelected(id);this.onSelect(id);}}if(canvas.hasPointerCapture?.(e.pointerId))canvas.releasePointerCapture(e.pointerId);this.pointer=null;};
   listen(canvas,'pointerup',end);listen(canvas,'pointercancel',end);listen(canvas,'pointerleave',()=>{if(!this.pointer){this.hovered=null;this.onHover(null);this.updateMarkers();}});
   listen(canvas,'contextmenu',e=>e.preventDefault());listen(canvas,'wheel',e=>{e.preventDefault();if(this.walk){this.walk.raise(Math.exp(-clamp(e.deltaY*(e.deltaMode===1?16:1),-150,150)*.0035));return;}this.zoomBy(Math.exp(-clamp(e.deltaY*(e.deltaMode===1?16:1),-150,150)*.002));},{passive:false});
   // Scoped to the focused canvas, so forms and application shortcuts are untouched.
@@ -273,6 +275,10 @@ export class Renderer{
  /** The interior being walked, or null in the street and on the map. */
  interiorInfo(){return this.indoor?{...this.indoor.info().indoors,plan:this.indoor.plan}:null;}
  /** Photo mode hides selection, hover, placement ghost and the unit ring. */
+ drawPicture(){
+  if(this.destroyed||this.contextLost)throw new Error('View unavailable');
+  if(this.walk)this.walk.draw();else this.lighting.draw(this);
+ }
  setPhotoMode(value){this.photoMode=!!value;this.updateMarkers();if(this.photoMode)this.unitRing.visible=false;this.dirty=true;}
  feedback({type='build',tile,ok=true}={}){const t=this.world?.map.tiles[tile];if(!t)return;this.feedbackMesh.position.set(t.x+.5,this.ground(t.x+.5,t.y+.5)+.06,t.y+.5);this.feedbackMaterial.color.set(ok?'#ffe49a':'#ea795a');this.feedbackStart=performance.now();this.feedbackUntil=true;this.feedbackMesh.visible=true;this.dirty=true;}
  updateMarkers(){

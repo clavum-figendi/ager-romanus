@@ -192,7 +192,10 @@ function showTip(el) {
   if (!el?.dataset.tip || document.body.classList.contains('photo')) return;
   // A finger has no hover to end: the label shows for a moment, without the key it cannot press.
   clearTimeout(tipTimer); if (tipTouch) tipTimer = setTimeout(hideTip, 1600);
-  tipFor = el; tip.textContent = readable(tipTouch ? el.dataset.tip.replace(/ · (Space|Ctrl\+Z|drag|[A-Z?])$/, '') : el.dataset.tip); tip.hidden = false;
+  const binding = keyBindings[el.dataset.shortcut];
+  const shortcut = binding ? keyLabel(binding) : el.dataset.action === 'palette' ? '/' : '';
+  const label = tipTouch ? el.dataset.tip.replace(/ · (Ctrl\+Z|drag)$/, '') : el.dataset.tip;
+  tipFor = el; tip.textContent = readable(label) + (!tipTouch && shortcut ? ' · ' + shortcut : ''); tip.hidden = false;
   const r = el.getBoundingClientRect(), t = tip.getBoundingClientRect();
   let x = r.left + r.width / 2 - t.width / 2, y = r.bottom + 8;
   if (r.left < 90) { x = r.right + 10; y = r.top + r.height / 2 - t.height / 2; }
@@ -417,7 +420,7 @@ function enterAtlasPlace(place) {
 
 const extensions = new ExtensionController({
   read: () => ({ day: world.day, treasury: world.treasury, grain: world.grain, population: world.population, price: world.price, cohorts: world.cohorts.map(c => ({ id: c.id, name: c.name, count: c.count, food: c.food })), map: world.map, stats: { privateBuildings: world.stats.privateBuildings, priceHistory: world.stats.priceHistory } }),
-  dispatch: cmd => issue(cmd), renderer, notify, download, close: closePanel,
+  dispatch: cmd => issue(cmd), renderer, notify, download, close: closePanel, onOverlayChange: syncLenses,
   refreshPanel: () => { if (panel === 'extensions') renderPanel(); },
 });
 renderer.setDefinitions(BUILDINGS);
@@ -443,12 +446,19 @@ function portrait(type, size = 192) {
   // A painted card picture comes first; forum, temple, well and market use sprites rendered from the 3D models.
   // A pit or a body of water has no model worth a portrait: those works show their painted plate.
   const painted = PLATE_PORTRAITS.has(type) && PLATES[type];
-  const image = painted || cardArtURL(type) || civicSpriteURL(BUILDINGS[type]?.visual || type) || createBuildingPreview(type, Math.min(512, size * 2), BUILDINGS) || buildingPreview(type, BUILDINGS);
+  const miniature = !painted && (cardArtURL(type) || civicSpriteURL(BUILDINGS[type]?.visual || type) || createBuildingPreview(type, Math.min(512, size * 2), BUILDINGS) || buildingPreview(type, BUILDINGS));
+  const image = miniature || painted || plateFor(type, BUILDINGS[type]);
   const role = BUILDINGS[type]?.role || BUILDINGS[type]?.visual || type;
-  return image ? `<img class="building-thumbnail${painted ? ' painted' : ''}" src="${image}" alt="" width="${size}" height="${size}">` : ico(ALIAS[role] || role, Math.round(size * 0.7));
+  return image ? `<img class="building-thumbnail${miniature ? '' : ' painted'}" src="${image}" alt="" width="${size}" height="${size}">` : ico(ALIAS[role] || role, Math.round(size * 0.7));
 }
 const PLATE_PORTRAITS = new Set(['claypit', 'cistern', 'fishery']);
-/** The painted plate that fades in over a work's sober portrait on hover (none where the portrait is the plate). */
+// Show the work in its setting first. Hover or keyboard focus reveals its map model.
+function catalogueArt(type) {
+  const def = BUILDINGS[type];
+  const painting = sceneArtURL(type) || sceneArtURL(def.visual) || plateFor(type, def);
+  const scene = painting ? `<img class="card-plate" src="${painting}" alt="" loading="lazy">` : '';
+  return portrait(type, 168) + scene;
+}
 const hoverPlate = type => { const plate = !PLATE_PORTRAITS.has(type) && plateFor(type, BUILDINGS[type]); return plate ? `<img class="card-plate" src="${plate}" alt="" loading="lazy">` : ''; };
 const shortNames = { road: 'Road', well: 'Well', granary: 'Granary', market: 'Market', temple: 'Sanctuary', quarry: 'Quarry', forester: 'Woodcutters', mine: 'Ironworks', smithy: 'Smithy', pasture: 'Pasture', landing: 'Landing', clinic: 'Care house', firewatch: 'Watch house', harbor: 'Quay', shipyard: 'Shipyard', fishery: 'Salting works', tower: 'Watchtower', barracks: 'Drill ground' };
 const nameOf = key => shortNames[key] || BUILDINGS[key]?.name || key;
@@ -472,9 +482,12 @@ function whyBlocked(def, own) {
 
 const CATEGORY_ICON = { routes: 'road', sea: 'harbor', water: 'well', food: 'granary', industry: 'tools', trades: 'amphora', military: 'tower', civic: 'temple', other: 'workshop' };
 const CATEGORY_LABEL = { routes: 'Roads', sea: 'Harbour', water: 'Water', food: 'Food', industry: 'Industry', trades: 'Trades', military: 'Defence', civic: 'Civic', other: 'Other' };
+function availableWorks(lesson) {
+  return constructionGroups(BUILDINGS).map(g => lesson ? { ...g, items: g.items.filter(k => lesson.tools.includes(k)) } : g).filter(g => g.items.length);
+}
 function renderBuildTray() {
   const lesson = started ? lessonOf(world) : null;
-  const groups = constructionGroups(BUILDINGS).map(g => lesson ? { ...g, items: g.items.filter(k => lesson.tools.includes(k)) } : g).filter(g => g.items.length);
+  const groups = availableWorks(lesson);
   if (!groups.some(g => g.id === category)) category = null;
   $('#construction-categories').innerHTML = groups.map(g => `<button data-category="${g.id}" data-label="${e(CATEGORY_LABEL[g.id] ?? g.label)}" data-tip="${e(g.label)}" aria-label="${e(g.label)}" aria-expanded="${category === g.id}" aria-controls="build-flyout">${ico(CATEGORY_ICON[g.id] || 'tools', 34)}</button>`).join('')
     + (!lesson || lesson.tools.includes('road') ? `<span class="tab-sep"></span><button data-tool="road" data-label="Draw" class="quick-road" data-tip="Draw road · drag" aria-label="Draw road">${ico('groma', 34)}</button>` : '');
@@ -484,7 +497,7 @@ function renderBuildTray() {
   const own = benefaction(world);
   $('#build-tray').innerHTML = (world.authority.construct && world.authority.spend ? '' : own ? `<p class="tray-note">${ico('domus', 18)} Out of office you build as a benefactor: the cost comes from your family’s purse (${n(familyOf(world).wealth)} coins), the town sells you its timber and stone, and your name goes on the work. ${appointed(world)?'The next command review decides your return.':'Each gift is remembered at the next vote.'}</p>` : `<p class="tray-note">${ico('laurel', 18)} You hold no office with works and spending powers, so nothing can be commissioned until ${appointed(world)?'the commander restores your commission':'you win the next vote'}.</p>`) + (group?.items || []).map(key => {
     const d = BUILDINGS[key], eligible = world.map.tiles.some(t => validateCommand(world, { type: 'build', building: key, tile: t.id }).ok);
-    return `<button class="card ${eligible ? '' : 'blocked'} ${tool === key ? 'active' : ''}" data-tool="${e(key)}" aria-label="Build ${e(d.name)}" data-tip="${e(d.description)}"><span class="card-art">${portrait(key, 168)}${hoverPlate(key)}</span><span class="card-name">${e(nameOf(key))}</span>${eraNote(world, d) || costChips(own ? { ...d, cost: benefactionCost(d) } : d, { own }) + (eligible ? '' : `<span class="card-why">${e(whyBlocked(d, own))}</span>`)}</button>`;
+    return `<button class="card ${eligible ? '' : 'blocked'} ${tool === key ? 'active' : ''}" data-tool="${e(key)}" aria-label="Build ${e(d.name)}" data-tip="${e(d.description)}"><span class="card-art">${catalogueArt(key)}</span><span class="card-name">${e(nameOf(key))}</span>${eraNote(world, d) || costChips(own ? { ...d, cost: benefactionCost(d) } : d, { own }) + (eligible ? '' : `<span class="card-why">${e(whyBlocked(d, own))}</span>`)}</button>`;
   }).join('');
   const many = (group?.items?.length ?? 0) > 5; $('#build-tray').classList.toggle('many', many); $('#build-tray').style.setProperty('--cols', many ? Math.ceil(group.items.length / 2) : '');
   $('#build-tray').scrollTop = 0;
@@ -640,7 +653,7 @@ function renderFeed() {
   box.dataset.sig = sig;
   box.innerHTML = recent.map(ev => {
     const kind = priority(world, ev), label = e(`${priorityLabels[kind]} · ${ev.title}`);
-    return `<button class="feed-item ${e(ev.severity)}" data-priority="${kind}" data-panel="${kind === 'decision' ? 'council' : 'chronicle'}" data-tip="${label}" aria-label="${label}">${ico(eventIcon(ev), 30)}<i class="sev">${ico(PRIORITY_ICON[kind], 14)}</i></button>`;
+    return `<button class="feed-item ${e(ev.severity)}" data-priority="${kind}" data-panel="chronicle" data-report="${e(ev.id)}" data-tip="${label}" aria-label="${label}">${ico(eventIcon(ev), 26)}<span>${e(ev.title)}</span><i class="sev">${ico(PRIORITY_ICON[kind], 14)}</i></button>`;
   }).join('');
 }
 
@@ -757,10 +770,15 @@ function updateHUD(redraw = false, effects = []) {
   const pauseBtn = $('#pause');
   pauseBtn.innerHTML = ico(paused ? 'play' : 'pause', 34);
   pauseBtn.setAttribute('aria-label', paused ? 'Resume' : 'Pause');
-  pauseBtn.dataset.tip = `${paused ? 'Resume' : 'Pause'} · ${keyLabel(keyBindings.pause)}`;
+  pauseBtn.dataset.tip = paused ? 'Resume' : 'Pause';
+  pauseBtn.dataset.shortcut = 'pause';
   pauseBtn.classList.toggle('running', !paused);
   $('#time-status').textContent = paused ? 'Paused' : speed === 1 ? `${1/dayRate(1,settings.daySeconds)} s/day` : `${dayRate(speed)} days/s`;
-  $$('[data-speed]').forEach(b => b.classList.toggle('active', Number(b.dataset.speed) === speed));
+  for (const b of $$('[data-speed]')) {
+    const active = Number(b.dataset.speed) === speed;
+    b.classList.toggle('active', active);
+    b.setAttribute('aria-pressed', String(active));
+  }
   if (remote.view) { $('#time-status').textContent = remote.view.region.paused ? 'Shared clock paused' : 'Shared clock'; pauseBtn.disabled = !remote.view.own.host; }
   else pauseBtn.disabled = false;
   $$('[data-speed]').forEach(b => (b.disabled = !!remote.view));
@@ -1306,15 +1324,34 @@ function setOverlay(value) {
   const explanation = value === 'food' ? 'Settlement-wide food access shown on housing; green = secure, red = stressed. Open Households to see who goes short.' : '';
   if (explanation) { legend.setAttribute('aria-label', explanation); legend.title = explanation; }
   else { legend.removeAttribute('aria-label'); legend.removeAttribute('title'); }
-  legend.innerHTML = value === 'none' ? '' : `${ico(value, 22)}${(LEGENDS[value] || []).map(([c, l]) => `<span><i style="background:${c}"></i>${l}</span>`).join('')}`;
+  const lens = $$('#lens-list [data-overlay]').find(b => b.dataset.overlay === value);
+  legend.innerHTML = value === 'none' ? '' : `${ico(lens?.dataset.icoBtn || 'eye', 22)}<strong>${e(lens?.dataset.label || value)}</strong>${(LEGENDS[value] || []).map(([c, l]) => `<span><i style="background:${c}"></i>${l}</span>`).join('')}`;
   syncLenses();
 }
 function syncLenses() {
   const list = $('#lens-list'), current = $('#overlay').value;
-  for (const opt of $('#overlay').querySelectorAll('[data-extension-option]')) {
-    if (!list.querySelector(`[data-overlay="${CSS.escape(opt.value)}"]`)) list.insertAdjacentHTML('beforeend', `<button data-overlay="${e(opt.value)}" data-label="${e(opt.textContent.replace(/^Extension:\s*/i, '').replace(/^./, c => c.toUpperCase()))}" data-note="From an extension" data-tip="${e(opt.textContent)}">${ico('puzzle', 28)}</button>`);
+  const options = $$('#overlay [data-extension-option]');
+  for (const button of $$('#lens-list [data-overlay^="extension:"]')) {
+    if (!options.some(opt => opt.value === button.dataset.overlay)) button.remove();
   }
-  $$('#lens-list [data-overlay]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.overlay === current)));
+  for (const opt of options) {
+    if (list.querySelector(`[data-overlay="${CSS.escape(opt.value)}"]`)) continue;
+    const button = document.createElement('button');
+    const label = opt.textContent.replace(/^Extension:\s*/i, '').replace(/^./, c => c.toUpperCase());
+    Object.assign(button.dataset, { overlay: opt.value, label, note: 'From an extension', tip: opt.textContent, icoBtn: 'puzzle' });
+    button.setAttribute('aria-label', label);
+    button.innerHTML = ico('puzzle', 28);
+    list.append(button);
+  }
+  for (const b of $$('#lens-list [data-overlay]')) {
+    const active = b.dataset.overlay === current;
+    b.setAttribute('aria-pressed', String(active));
+    if (active) {
+      const label = `Map lenses · ${b.dataset.label}`;
+      $('#lens-toggle').setAttribute('aria-label', label);
+      $('#lens-toggle').dataset.tip = label;
+    }
+  }
   $('#lens-toggle').classList.toggle('on', current !== 'none');
   if (worksPlacement.pending) hoverTile(null);
 }
@@ -1464,7 +1501,10 @@ function inspectionControls(){
 }
 
 function download(text, name) {
-  const blob = new Blob([text], { type: 'application/json' }), url = URL.createObjectURL(blob), a = document.createElement('a');
+  downloadBlob(new Blob([text], { type: 'application/json' }), name);
+}
+function downloadBlob(blob, name) {
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
   a.href = url; a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
@@ -1718,28 +1758,84 @@ function hubTabs(hub) {
 function openHub(hub) { const tabs = hubTabs(hub); if (tabs.length) openPanel(tabs.some(([k]) => k === lastTab[hub]) ? lastTab[hub] : tabs[0][0]); }
 function renderHubTabs() {
   const nav = $('#hub-tabs'), key = panelKey(), hub = started && Object.keys(HUBS).find(h => HUBS[h][1].some(([k]) => k === key)), tabs = hub ? hubTabs(hub) : [];
+  if (hub && ['advisors','people','provisions','resources','council','economy','chronicle','realm:trade'].includes(key)) {
+    $('#modal-kicker').textContent = HUBS[hub][0];
+  }
   nav.hidden = tabs.length < 2; if (hub) lastTab[hub] = key;
-  nav.innerHTML = nav.hidden ? '' : tabs.map(([k, label, icon]) => `<button role="tab" data-panel="${k}" aria-selected="${k === key}" aria-label="${e(label)}" title="${e(label)}">${ico(icon, 24)}<span>${label}</span>${k === 'council' && world.decisions.length ? `<i class="badge">${world.decisions.length}</i>` : ''}</button>`).join('');
+  const body = $('#modal-body');
+  if (nav.hidden) {
+    body.removeAttribute('role'); body.removeAttribute('aria-labelledby');
+  } else {
+    body.setAttribute('role', 'tabpanel'); body.setAttribute('aria-labelledby', 'modal-title');
+  }
+  nav.innerHTML = nav.hidden ? '' : tabs.map(([k, label, icon]) => `<button role="tab" aria-controls="modal-body" tabindex="${k === key ? 0 : -1}" data-panel="${k}" aria-selected="${k === key}" aria-label="${e(label)}" title="${e(label)}">${ico(icon, 24)}<span>${label}</span>${k === 'council' && world.decisions.length ? `<i class="badge">${world.decisions.length}</i>` : ''}</button>`).join('');
 }
 // The palette: type a few letters to jump to any register, view or building group.
 function paletteEntries() {
   const out = Object.keys(HUBS).flatMap(h => hubTabs(h).map(([k, label, icon]) => ({ label, hint: HUBS[h][0], icon, run: () => openPanel(k) })));
   out.push({ label: 'Goals & honours', hint: 'Your term', icon: 'target', run: () => openPanel('goals') }, { label: 'Settings', hint: 'Game', icon: 'settings', run: () => openPanel('settings') });
-  for (const [level, label] of [['city', 'Town map'], ['hinterland', 'Countryside map'], ['world', 'Regional map']]) out.push({ label, hint: 'View', icon: 'region', run: () => $(`.scales [data-view-level="${level}"]`)?.click() });
-  out.push({ label: 'Mediterranean map', hint: 'View', icon: 'world', run: () => $('.scales [data-action="scale-world"]')?.click() });
+  const views = {city:'Town map', hinterland:'Countryside map', world:'Regional map'};
+  for (const button of $$('.scales [data-view-level], .scales [data-action="scale-world"]')) {
+    if (button.hidden || button.classList.contains('lesson-hidden')) continue;
+    out.push({ label: views[button.dataset.viewLevel] || 'Mediterranean map', hint: 'View',
+      icon: button.dataset.icoBtn, run: () => button.click() });
+  }
+  if (!walking() && !$('.lenses').classList.contains('lesson-hidden')) {
+    for (const lens of $$('#lens-list [data-overlay]:not([hidden]):not(.lesson-hidden)')) {
+      out.push({ label: lens.dataset.label, hint: 'Town lens', icon: lens.dataset.icoBtn || 'eye',
+        run: () => { setViewLevel('city'); lens.click(); } });
+    }
+  }
+  out.push({ label: 'Picture mode', alias: 'save png photo', hint: 'View', icon: 'camera', run: () => togglePhoto(true) });
   if (renderer.enterWalk && !lessonOf(world)) out.push({ label: 'Walk the streets', hint: 'View', icon: 'walk', run: () => toggleWalk(true) });
-  for (const g of constructionGroups(BUILDINGS)) out.push({ label: `Build: ${g.label}`, hint: 'Construction', icon: 'works', run: () => { setViewLevel('city'); showCategory(g.id); } });
+  if (!walking()) for (const g of availableWorks(lessonOf(world))) {
+    out.push({ label: `Build: ${g.label}`, hint: 'Construction', icon: CATEGORY_ICON[g.id] || 'works', run: () => {
+      setViewLevel('city');
+      if (matchMedia('(max-width:760px)').matches && document.body.dataset.sheet !== 'build') {
+        $('[data-mobile-tray] [data-sheet="build"]').click();
+      }
+      category = null; showCategory(g.id);
+    } });
+    for (const key of g.items) out.push({
+      label: nameOf(key), hint: `Build · ${CATEGORY_LABEL[g.id] || g.label}`, alias: BUILDINGS[key].name,
+      icon: roleIcon(key), run: () => chooseTool(key)
+    });
+  }
   return out;
 }
-let paletteHits = [];
+let paletteHits = [], paletteFocus;
+function selectResult(index) {
+  const input = $('#palette-input');
+  input.removeAttribute('aria-activedescendant');
+  for (const option of $$('#palette-list [data-palette]')) {
+    const active = Number(option.dataset.palette) === index;
+    option.classList.toggle('on', active);
+    option.setAttribute('aria-selected', String(active));
+    if (active) {
+      input.setAttribute('aria-activedescendant', option.id);
+      option.scrollIntoView({ block: 'nearest' });
+    }
+  }
+}
 function renderPalette() {
   const q = $('#palette-input').value.trim().toLowerCase();
-  paletteHits = paletteEntries().filter(e => !q || `${e.label} ${e.hint}`.toLowerCase().includes(q)).slice(0, 9);
-  $('#palette-list').innerHTML = paletteHits.map((e, i) => `<li role="option" data-palette="${i}" class="${i ? '' : 'on'}">${ico(e.icon, 22)}<span>${e.label}</span><small>${e.hint}</small></li>`).join('') || '<li class="none">Nothing by that name.</li>';
+  const words = q.split(/\s+/);
+  const matches = paletteEntries().filter(item => {
+    const text = `${item.label} ${item.hint} ${item.alias || ''}`.toLowerCase();
+    return words.every(word => text.includes(word));
+  });
+  // Put the named work ahead of groups with the same word in their descriptions.
+  const rank = item => item.label.toLowerCase() === q ? 0 : item.label.toLowerCase().startsWith(q) ? 1 : 2;
+  paletteHits = matches.sort((a,b) => rank(a) - rank(b));
+  $('#palette-list').innerHTML = paletteHits.map((item, i) => `<li role="option" id="result-${i}" data-palette="${i}">${ico(item.icon, 22)}<span>${e(item.label)}</span><small>${e(item.hint)}</small></li>`).join('') || '<li class="none">Nothing by that name.</li>';
+  selectResult(0);
 }
 function togglePalette(open = $('#palette').hidden) {
   if (!started && open) return;
-  $('#palette').hidden = !open; if (open) { $('#palette-input').value = ''; renderPalette(); $('#palette-input').focus(); }
+  if (open) paletteFocus = document.activeElement;
+  $('#palette').hidden = !open;
+  if (open) { hideTip(); $('#palette-input').value = ''; renderPalette(); $('#palette-input').focus(); }
+  else if (paletteFocus?.isConnected) { paletteFocus.focus({ preventScroll: true }); hideTip(); }
 }
 function runPalette(i) { const e = paletteHits[i]; if (!e) return; togglePalette(false); if (panel) closePanel(); e.run(); }
 let dispatchTown=0;
@@ -1796,14 +1892,37 @@ function updateHour(force = false) {
   const out = $('#photo-hour output'); if (out) out.textContent = h.label;
 }
 function togglePhoto(on = !document.body.classList.contains('photo')) {
+  if (on) {
+    keyboardTile = null;
+    closeFlow(); clearTool();
+    category = null; renderBuildTray();
+    activeMap().canvas.focus({ preventScroll: true });
+  }
+  $('#photo-status').textContent = '';
   document.body.classList.toggle('photo', on);
-  renderer.setPhotoMode?.(on);
+  renderer.setPhotoMode(on);
+  rural.photoMode = atlas.photoMode = on;
   // In photo mode the hour can be chosen; leaving it lets the day turn again.
   const slider = $('#photo-hour'), webgl = !!renderer.hourInfo;
   slider.hidden = !on || !webgl || viewLevel !== 'city';
   if (webgl) { if (on && !slider.hidden) { const now = renderer.lightPhase(); slider.querySelector('input').value = Math.round((now ?? .57) * 1000); if (now === null) renderer.setHour(.57); } else renderer.setHour(null); updateHour(true); }
   hideTip(); hideHoverCard(); updateLandmarks();
-  if (on) notify(`Picture mode: the town with nothing over it. ${keyLabel(keyBindings.photo)} or Esc to return`, false, 'camera');
+}
+async function savePicture() {
+  const map = activeMap(), button = $('#photo-save'), status = $('#photo-status');
+  const name = `${fileStem()}-${viewLevel}-day-${world.day}.png`;
+  button.disabled = true;
+  status.textContent = 'Preparing picture…';
+  try {
+    // WebGL discards its buffer after presentation. Copy in the same task as the draw.
+    if (map === renderer) renderer.drawPicture();
+    const blob = await new Promise(resolve => map.canvas.toBlob(resolve, 'image/png'));
+    if (!blob) throw new Error('Empty picture');
+    downloadBlob(blob, name);
+    status.textContent = 'PNG download started';
+  } catch {
+    status.textContent = 'Could not save this view. Try again.';
+  } finally { button.disabled = false; }
 }
 // On foot (scene-walk.js): the town at the height of a person's eyes. The calendar runs or rests as it was left,
 // and nothing can be built or decided from the street: it is a way of seeing the town, like photo mode.
@@ -2068,6 +2187,7 @@ async function action(name, el = null) {
     case 'random-seed': $('#seed').value = Math.floor(Math.random() * 2147483647); break;
     case 'lenses': { const list = $('#lens-list'); list.hidden = !list.hidden; $('#lens-toggle').setAttribute('aria-expanded', String(!list.hidden)); syncLenses(); break; }
     case 'photo': if (panel) closePanel(); togglePhoto(true); break;
+    case 'photo-save': await savePicture(); break;
     case 'photo-back': togglePhoto(false); break;
     case 'walk': toggleWalk(); break;
     case 'walk-enter': toggleIndoors(); break;
@@ -2386,7 +2506,22 @@ document.addEventListener('click', ev => {
     else if (b.dataset.action) Promise.resolve(action(b.dataset.action, b)).catch(err => notify(err.message, true));
     else if (b.dataset.flow) { if (started) openFlow(b.dataset.flow, b); else openPanel(b.dataset.open); }
     else if (b.dataset.hub) openHub(b.dataset.hub);
-    else if (b.dataset.panel) { dispatchTown=Number(b.dataset.origin||0); historyKey = null; if (b.closest('#flow-pop')) closeFlow(); openPanel(b.dataset.panel); }
+    else if (b.dataset.panel) {
+      dispatchTown = Number(b.dataset.origin || 0); historyKey = null;
+      if (b.closest('#flow-pop')) closeFlow();
+      const tab = b.closest('#hub-tabs');
+      if (b.dataset.report) logFilter = 'all';
+      openPanel(b.dataset.panel);
+      if (tab) $('#hub-tabs [aria-selected="true"]')?.focus({ preventScroll: true });
+      if (b.dataset.report) {
+        const entry = $$('.log-entry[data-reports]').find(row => row.dataset.reports.split(' ').includes(b.dataset.report));
+        if (entry) {
+          const older = entry.closest('details');
+          if (older) older.open = true;
+          entry.tabIndex = -1; entry.focus({ preventScroll: true }); entry.scrollIntoView({ block: 'center' });
+        }
+      }
+    }
     else if (b.dataset.tool) { if (tool === b.dataset.tool) clearTool(); else chooseTool(b.dataset.tool); }
     else if (b.dataset.history) showHistory(b.dataset.history);
     else if (b.dataset.speed) { speed = Number(b.dataset.speed); if (paused && started && !remote.view) paused = false; sound.cue('time'); updateHUD(); }
@@ -2530,14 +2665,21 @@ $('#modal-backdrop').addEventListener('click', ev => { if (ev.target === $('#mod
 
 document.addEventListener('keydown', ev => {
   if ($('#inquest').open) { ev.stopImmediatePropagation(); return; }
+  const picture = document.body.classList.contains('photo');
+  if (picture && (ev.ctrlKey || ev.metaKey)) return;
+  if (started && (ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === 'k' && !ev.altKey && !ev.shiftKey &&
+      $('#keys').hidden && $('#palette').hidden && !ev.target.closest('input,textarea,select,[contenteditable],dialog')) {
+    ev.preventDefault(); togglePalette(true); return;
+  }
   if ((ev.ctrlKey || ev.metaKey) && !ev.shiftKey && !ev.altKey && ev.key.toLowerCase() === 'z' && started && !panel && !ev.target.closest?.('input,textarea,[contenteditable]')) { ev.preventDefault(); action('undo-road'); return; }
   if (ev.defaultPrevented || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing) return;
   if (ev.target.closest?.('dialog.campaign-briefing[open]')) return;
   const keysOpen = !$('#keys').hidden;
   const dialog = keysOpen ? $('#keys') : panel ? $('#modal') : null;
   const nativeControl = ev.target.closest?.('button,a,input,select,textarea,summary,[role="button"],[role="link"],[contenteditable]:not([contenteditable="false"])');
+  if (!$('#palette').hidden && ev.key === 'Tab') { ev.preventDefault(); $('#palette-input').focus(); return; }
   if (dialog && ev.key === 'Tab') {
-    const items = [...dialog.querySelectorAll('button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),summary,[tabindex="0"]')].filter(el => el.getClientRects().length), first = items[0], last = items.at(-1);
+    const items = [...dialog.querySelectorAll('button:not(:disabled):not([tabindex="-1"]),a[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),summary,[tabindex="0"]')].filter(el => el.getClientRects().length), first = items[0], last = items.at(-1);
     if (ev.shiftKey && (document.activeElement === dialog || document.activeElement === first || !dialog.contains(document.activeElement))) { ev.preventDefault(); last?.focus(); }
     else if (!ev.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) { ev.preventDefault(); first?.focus(); }
     return;
@@ -2557,10 +2699,10 @@ document.addEventListener('keydown', ev => {
     const on = $('#palette-list .on'), i = Number(on?.dataset.palette ?? 0);
     if (ev.key === 'Escape') { ev.preventDefault(); togglePalette(false); }
     else if (ev.key === 'Enter') { ev.preventDefault(); runPalette(i); }
-    else if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); const n = (i + (ev.key === 'ArrowDown' ? 1 : paletteHits.length - 1)) % Math.max(1, paletteHits.length); on?.classList.remove('on'); $(`#palette-list [data-palette="${n}"]`)?.classList.add('on'); }
+    else if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); const n = (i + (ev.key === 'ArrowDown' ? 1 : paletteHits.length - 1)) % Math.max(1, paletteHits.length); selectResult(n); }
     return;
   }
-  if (started && (ev.key === '/' || (ev.key === 'k' && (ev.ctrlKey || ev.metaKey))) && !/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)) { ev.preventDefault(); togglePalette(true); return; }
+  if (started && !picture && !keysOpen && ev.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)) { ev.preventDefault(); togglePalette(true); return; }
   if (ev.key === 'Escape') {
     if (keysOpen) toggleKeys(false);
     else if (flowOpen) closeFlow();
@@ -2580,7 +2722,16 @@ document.addEventListener('keydown', ev => {
   }
   // Capture before map listeners: an underlying focused canvas must not move
   // while either dialog is visible. Native controls keep Enter/Space/arrows.
+  if (dialog === $('#modal') && ev.target.matches('#hub-tabs button') && ['ArrowLeft','ArrowRight','Home','End'].includes(ev.key)) {
+    ev.preventDefault(); ev.stopImmediatePropagation();
+    const tabs = [...$$('#hub-tabs button')], i = tabs.indexOf(ev.target);
+    const next = ev.key === 'Home' ? 0 : ev.key === 'End' ? tabs.length - 1 : (i + (ev.key === 'ArrowLeft' ? -1 : 1) + tabs.length) % tabs.length;
+    tabs[next].click(); return;
+  }
   if (dialog) { if (!dialog.contains(ev.target)) ev.stopImmediatePropagation(); return; }
+  if (picture && ev.target.closest('.picture-tools, #photo-hour') && keyToken(ev) === keyBindings.photo) {
+    ev.preventDefault(); if (!ev.repeat) togglePhoto(false); return;
+  }
   if (nativeControl || !started) return;
   // On foot the movement keys belong to the walker; only the clock, the camera and the way back keep their shortcuts.
   if (walking()) {
@@ -2614,6 +2765,7 @@ document.addEventListener('keydown', ev => {
   }
   const key = keyToken(ev), id = Object.keys(keyBindings).find(id => keyBindings[id] === key);
   if (!id || ev.repeat) return;
+  if (picture && !['photo', 'zoom-in', 'zoom-out', 'home'].includes(id)) { ev.preventDefault(); ev.stopImmediatePropagation(); return; }
   if ((id === 'works' || id === 'lenses' || id === 'select-tile') && viewLevel !== 'city') return;
   ev.preventDefault(); ev.stopImmediatePropagation();
   if (id === 'keys') toggleKeys();
@@ -2732,7 +2884,7 @@ syncLenses();
 { const boot = $('#boot'); boot.classList.add('done'); setTimeout(() => boot.remove(), 450); }
 // A bar that scrolls sideways says so: its cut edge fades while more lies beyond it.
 {
-  const bars = () => [$('#hub-tabs'), $('.ledger'), $('#build-tray')].filter(Boolean);
+  const bars = () => [$('.rail'), $('#construction-categories'), $('#hub-tabs'), $('.ledger'), $('#build-tray')].filter(Boolean);
   const mark = bar => {
     const more = bar.scrollWidth - bar.clientWidth;
     bar.classList.toggle('more-left', bar.scrollLeft > 4);

@@ -16,10 +16,16 @@ export function loadCanvasArt(repaint){
 /** A painted card picture for a work, where one exists (works tray and inspector only). */
 export const cardArtURL=type=>CITY_MEDIA['card-'+type]??null;
 /** A wide painted scene for an occasion or a Compendium page, where one exists. */
-// Four scenes are of a later age: the levy has the banded armour and standards of the Principate, the armoury its
+// Some scenes are of a later age: the levy has the banded armour and standards of the Principate, the armoury its
 // curved rectangular shields, the surveyor of the annex a sighting tube on a tripod, the orchard oranges. Their occasions
 // borrow a scene that fits the Republic, or (null) fall back to the square plate of the same subject, which does.
-const SCENE_INSTEAD={levy:'barracks',orchard:'olivegrove',armoury:null,annex:null};
+const SCENE_INSTEAD={
+ levy:'barracks',orchard:'olivegrove',armoury:null,annex:null,
+ // The council lesson belongs in the curia. Use each town's own landscape where
+ // a campaign painting gives its soldiers the equipment of the Principate.
+ 'lesson-6':'curia','alba-fucens-167':null,'alba-fucens-209':null,'alba-fucens-91':null,
+ 'brundisium-200':null,'placentia-190':null
+};
 export const sceneArtURL=key=>{const k=Object.hasOwn(SCENE_INSTEAD,key)?SCENE_INSTEAD[key]:key;return k?CITY_MEDIA['scene-'+k]??null:null;};
 /** Role and household illustrations. These represent characters in play. */
 export function personPortrait(key) {

@@ -1,10 +1,16 @@
 // Standalone renderer contract/art smoke test: node tests/renderer.browser.mjs
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
-import {readFile,mkdir} from 'node:fs/promises';
+import {mkdir} from 'node:fs/promises';
 import {chromium} from 'playwright';
-// The painter and its presentation-only imports (shared palette, scene model), served from src/.
-const server=createServer(async(req,res)=>{const name=/^\/[\w-]+\.js$/.test(req.url)?req.url:'/renderer.js';res.setHeader('Content-Type','text/javascript');try{res.end(await readFile(new URL('../src'+name,import.meta.url)));}catch{res.statusCode=404;res.end();}});
+import {build} from 'esbuild';
+import {fileURLToPath} from 'node:url';
+// Resolve the same Three.js, geography and JSON imports as the offline game.
+const bundle=await build({entryPoints:[fileURLToPath(new URL('../src/renderer.js',import.meta.url))],bundle:true,format:'esm',write:false});
+const server=createServer((req,res)=>{
+  if(req.url==='/renderer.js'){res.setHeader('Content-Type','text/javascript');res.end(bundle.outputFiles[0].contents);}
+  else {res.setHeader('Content-Type','text/html');res.end('<!doctype html>');}
+});
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const browser=await chromium.launch({headless:true});
 try {

@@ -1,5 +1,16 @@
 # Ager Romanus · Changelog
 
+## Unreleased · Finding your way around town
+
+- Press / or Ctrl+K (Command+K on Mac) to find a public work, building group, map lens or office. Selecting a work starts placement. You still choose where it goes.
+- Office tabs keep their names on phones. Use the left and right arrows, Home and End on a focused tab. Narrow screens now fit the river boats and the friends in Rome.
+- A recent report leads to its entry in the Chronicle, even if it was grouped with another report or folded into the older entries.
+- The works catalogue shows paintings first. Hover over a card or give it keyboard focus to see the model. The warehouse and emporium fit their previews. Several campaign openings use local landscapes, and the council lesson opens in the curia.
+- Picture mode can download the map as a PNG. Entering it cancels placement. Drag or zoom to frame a view, then choose Save PNG. Escape returns to play.
+- The speed controls and lenses identify the active choice. Shortcut hints follow changes to key bindings. Removing a custom lens also removes its map button.
+
+These changes leave campaign rules and save formats unchanged.
+
 ## 1.78.1 · Loose ends
 
 More of the third walk: the lessons, the year's reckoning, picture mode, the estates, and the list left open at 1.78.0. No rule changes: saves and replays are unaffected.

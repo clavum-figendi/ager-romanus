@@ -1086,7 +1086,7 @@ export class Renderer {
     });
     const end=e=>{
       if(!this.pointer||this.pointer.id!==e.pointerId)return;
-      if(e.type==='pointerup'&&!this.wasDragged) {
+      if(!this.photoMode&&e.type==='pointerup'&&!this.wasDragged) {
         const p=local(e),id=pickTile(p.x,p.y,this.world?.map,this.camera);
         this.setSelected(id);this.onSelect(id);
       }
@@ -1475,7 +1475,10 @@ export class Renderer {
       if(color)parcel(ctx,tile.x+.025,tile.y+.025,.95,.95,color);
     }
   }
+  setPhotoMode(on) { this.photoMode=on;this.dirty=true; }
+  drawPicture() { this.draw(this.reducedMotion?0:(performance.now()-this.startTime)/1000); }
   drawSelection(ctx) {
+    if(this.photoMode)return;
     const map=this.world.map;
     for(const [id,selected] of [[this.selected,true],[this.hovered,false]]) {
       if(id===null||id===undefined)continue;

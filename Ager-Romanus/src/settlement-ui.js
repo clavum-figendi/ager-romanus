@@ -53,7 +53,7 @@ export function tradesPanel(w) {
    <div class="button-row"><button class="secondary with-ico" data-action="trade-exports" data-enabled="${!st.exports}" aria-pressed="${st.exports}">${ico(st.exports ? 'check' : 'cross', 20)}Merchants export the surplus: ${st.exports ? 'allowed' : 'forbidden'}</button></div>
    <p class="fine-print">Above a reserve of 150, merchants buy wine, oil, cloth, tiles and amphorae at two-thirds of the price and cart them away. Without a farm track, hired mules bring 40 a month from an estate.</p>
    <h4>Vineyards and olive groves</h4><ul class="groves">${groves || '<li>None yet.</li>'}</ul>
-   <p class="fine-print">Young vines bear after ${PERENNIAL.grapes / 360} years and olives after ${PERENNIAL.olives / 360} (compressed). While presses lack fruit, one estate a year may turn from grain to vines or olives. Assign your own family’s estate in the countryside view.</p></section>`;
+   <p class="fine-print">In the game, vines first bear fruit after ${PERENNIAL.grapes / 360} years and olives after ${PERENNIAL.olives / 360}. While presses lack fruit, one estate a year may turn from grain to vines or olives. Assign your own family’s estate in the countryside view.</p></section>`;
 }
 
 const GROUND = { marsh: 'Marsh', shore: 'Shore' };
