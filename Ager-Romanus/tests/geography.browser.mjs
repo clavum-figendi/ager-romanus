@@ -1,3 +1,4 @@
+import {openOffline} from './helpers/offline.mjs';
 // Geography & maps in the packaged game: a generated colony founded through the ceremony on the title screen, marsh drained
 // from the inspector, the elevation lens and the centuriated countryside.
 import assert from 'node:assert/strict';
@@ -11,12 +12,13 @@ try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } }), errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.addInitScript(() => { if (!sessionStorage.getItem('geo')) { sessionStorage.setItem('geo', '1'); localStorage.setItem('ager-romanus.settings.v1', JSON.stringify({ guide: false, audio: false })); } });
-  await page.goto(pathToFileURL(resolve('dist/Ager Romanus.html')).href);
+  await openOffline(page,pathToFileURL(resolve('dist/Ager Romanus.html')).href);
   await pickCampaign(page, 'generated-colony');
   await page.locator('[data-action="new"]').click();
-  // The founding ceremony: a Latin charter, the default survey and auspices, then the lots and the furrow.
+  // The founding ceremony: a Latin charter, the original marsh survey and auspices, then the lots and the furrow.
   const ceremony = page.locator('dialog.founding');
   await ceremony.waitFor();
+  await ceremony.locator('#survey-site').selectOption('classic');
   await ceremony.locator('input[value="latin"]').check();
   await ceremony.locator('[data-found="lots"]').click();
   assert.equal(await ceremony.locator('.found-lots li.landed').count(), 5, 'one lot in four goes to a richer colonist');
@@ -33,7 +35,7 @@ try {
   const marsh = w.map.tiles.filter(t => t.ground === 'marsh' && t.owner === 'public').sort((a, b) => Math.hypot(a.x - forum.x, a.y - forum.y) - Math.hypot(b.x - forum.x, b.y - forum.y))[0];
   assert.ok(marsh, 'a generated colony has marsh');
   const mm = await page.locator('#city-minimap').boundingBox();
-  await page.mouse.click(mm.x + mm.width * (marsh.x + .5) / 64, mm.y + mm.height * (marsh.y + .5) / 64);
+  await page.mouse.click(mm.x + mm.width * (marsh.x + .5) / w.map.width, mm.y + mm.height * (marsh.y + .5) / w.map.height);
   await page.waitForFunction(id => document.querySelector('#inspector h3')?.textContent === 'Marsh', marsh.id);
   assert.match(await page.locator('#inspector .ground-notes').textContent(), /Summer fever/);
   await page.locator('#inspector [data-action="drain-marsh"]').click();

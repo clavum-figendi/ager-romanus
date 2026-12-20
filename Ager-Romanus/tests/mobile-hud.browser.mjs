@@ -1,3 +1,4 @@
+import {openOffline,fixtureNavigation} from './helpers/offline.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
@@ -13,10 +14,10 @@ test('mobile HUD install hook is present and wires a phone navigation surface', 
   try {
     const page = await browser.newPage({offline:true,hasTouch:true,viewport: {width: 390, height: 844}});
     page.on('pageerror', e => errors.push(e.message));
-    const external=[];page.on('request',r=>{if(/^https?:/.test(r.url()))external.push(r.url())});
+    const external=[];page.on('request',r=>{if(/^https?:/.test(r.url()) && !fixtureNavigation(r,PAGE))external.push(r.url())});
     page.setDefaultTimeout(45000);
     await page.addInitScript(()=>localStorage.setItem('ager-romanus.settings.v1',JSON.stringify({graphicsQuality:'canvas',audio:false,guide:true})));
-    await page.goto(PAGE);
+    await openOffline(page,PAGE);
     await page.waitForSelector('[data-action="new"]', {timeout: 8000});
 
     const hasHook = await page.evaluate(() => {

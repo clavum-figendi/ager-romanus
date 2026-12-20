@@ -260,12 +260,23 @@ npm ci --no-audit --no-fund
 npm run validate
 npm test
 npm run build                 # dist/Ager Romanus.html
+npm run stage                 # verify copies for the current version
+node tools/first-year-audit.mjs  # unattended campaigns, JSON lines
+node tools/first-year-audit.mjs --term normal  # five years at Standard
+AGER_PACKAGED_SERVER=1 node tests/multiplayer.browser.mjs  # two players with the staged server
+node tests/previous-save.browser.mjs  # load and resume a 1.76.0 save
 npx playwright install chromium
 npm run test:browser:all
 npm run test:browser:report   # the same checks, run to the end, with the failures listed
 npm run build:rust && npm run conformance:rust
 python3 tools/package.py      # source, server and web archives in dist/
 ```
+
+For a new release run `npm run stage -- major.minor.patch` with the intended version number. This updates both README headings, package metadata and the credits version, rebuilds credits, HTML and server, and checks each copy byte for byte. Upload the versioned download from `dist/` separately. The command leaves historical downloads alone. Edit `src/hinterland.css` to change the rural inspector. The build regenerates its JavaScript copy.
+
+The browser suite runs in sequence by default. Set `AGER_BROWSER_JOBS=2` to run independent checks together on a machine with spare CPU and memory. The limit is four. Timing checks, builds and shared output files still get exclusive runs.
+
+The browser checks normally launch packaged games from disk. On machines that block local file navigation, checks using `tests/helpers/offline.mjs` also accept `AGER_OFFLINE_FIXTURE=1`. Playwright supplies the main document and disables the network. This tests the packaged contents without certifying direct file launch.
 
 `node tools/build-credits.mjs` rewrites `CREDITS.md` from the list the game shows. After a deliberate change to the simulation, `node tools/export-rust-data.mjs` carries the data tables to the Rust core and `node tools/update-fixtures.mjs` rewrites the state hashes the tests pin. `docs/` holds the guides for content packs, lenses and the server, and the licence texts.
 

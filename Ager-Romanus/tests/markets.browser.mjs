@@ -1,3 +1,4 @@
+import {openOffline} from './helpers/offline.mjs';
 // Market days in the packaged game: the year line reads "Nundinae" every eighth day and the treasury
 // explanation names the stall fees collected at the town's market.
 import assert from 'node:assert/strict';
@@ -10,7 +11,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } }), errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.addInitScript(() => { if (!sessionStorage.getItem('markets')) { sessionStorage.setItem('markets', '1'); localStorage.setItem('ager-romanus.settings.v1', JSON.stringify({ guide: false, audio: false, graphicsQuality: 'canvas' })); } });
-  await page.goto(pathToFileURL(resolve('dist/Ager Romanus.html')).href);
+  await openOffline(page,pathToFileURL(resolve('dist/Ager Romanus.html')).href);
   await pickCampaign(page, 'colony'); await page.locator('[data-action="new"]').click(); await page.getByRole('button', { name: /^Enter /, exact: true }).click();
   await page.waitForFunction(() => window.__AGER__?.snapshot().day === 0);
   if (await page.locator('#modal').isVisible()) await page.keyboard.press('Escape');

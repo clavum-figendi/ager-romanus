@@ -1,3 +1,4 @@
+import {openOffline} from './helpers/offline.mjs';
 import {setToggle} from './browser-fixture-navigation.mjs';
 import {selectOverlay} from './browser-fixture-navigation.mjs';
 import assert from 'node:assert/strict';
@@ -11,7 +12,7 @@ const browser=await chromium.launch();try{
   // the final node is a GainNode or replace the app's destination connection.
   window.AudioContext=class extends Native{constructor(...args){super(...args);window.__audio.push(this);this.probe=this.createAnalyser();this.probe.fftSize=256;this.probeConnected=false;for(const method of ['createGain','createDynamicsCompressor']){const original=this[method].bind(this);this[method]=()=>{const node=original(),connect=node.connect.bind(node);node.connect=(target,...rest)=>{if(target===this.destination){connect(this.probe);this.probeConnected=true;}return connect(target,...rest);};return node;};}}};
  });
- await page.goto(pathToFileURL(resolve('dist/Ager Romanus.html')).href);await page.waitForFunction(()=>!!window.__AGER__);
+ await openOffline(page,pathToFileURL(resolve('dist/Ager Romanus.html')).href);await page.waitForFunction(()=>!!window.__AGER__);
  await page.screenshot({path:'artifacts/title-screen.png'});
  await page.locator('[data-action=new]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();await page.locator('[data-panel=settings]').first().click();
  assert.equal(await page.locator('#motion-setting').isChecked(),true);
@@ -30,5 +31,5 @@ const browser=await chromium.launch();try{
  await page.locator('#world').focus();
  await page.keyboard.press('r');assert.equal(await page.locator('#modal-title').textContent(),'Neighbours & supply');await page.keyboard.press('Escape');
  assert.deepEqual(external,[]);assert.deepEqual(errors,[]);
- console.log('Offline packaged build PASS: file:// launch, zero network requests, reduced-motion preference, real WebAudio nonzero signal and suspension, corrupted-save rejection without state change, downloadable save, overlays and keyboard navigation.');
+ console.log('Offline packaged build PASS: packaged launch, zero external requests, reduced-motion preference, real WebAudio nonzero signal and suspension, corrupted-save rejection without state change, downloadable save, overlays and keyboard navigation.');
 }finally{await browser.close();}

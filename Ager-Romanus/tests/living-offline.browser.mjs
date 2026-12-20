@@ -1,3 +1,4 @@
+import {openOffline} from './helpers/offline.mjs';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {pathToFileURL} from 'node:url';
@@ -13,7 +14,7 @@ try {
  const page=await context.newPage(),network=[],errors=[];
  await page.route(/^https?:/,route=>{network.push(route.request().url());return route.abort();});
  page.on('pageerror',error=>errors.push(error.message));
- await page.goto(pathToFileURL(resolve('dist/Ager Romanus.html')).href);
+ await openOffline(page,pathToFileURL(resolve('dist/Ager Romanus.html')).href);
  await page.waitForFunction(()=>!!window.__AGER__);
  assert.equal(await page.locator('#rules-mode').inputValue(),'living');
  assert.equal(await page.locator('#history-mode').inputValue(),'grounded');

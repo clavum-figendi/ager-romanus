@@ -1,3 +1,4 @@
+import {openOffline} from './helpers/offline.mjs';
 // The wider world in the packaged game: Harsh difficulty and strict information chosen on the title
 // screen, estimated figures in the top bar, the neighbours read, mules bought and summer
 // pastures turned on from the Region & trade panel, and the year's armies on the region map.
@@ -12,7 +13,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } }), errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.addInitScript(() => { if (!sessionStorage.getItem('world')) { sessionStorage.setItem('world', '1'); localStorage.setItem('ager-romanus.settings.v1', JSON.stringify({ guide: false, audio: false, graphicsQuality: 'canvas' })); } });
-  await page.goto(pathToFileURL(resolve('dist/Ager Romanus.html')).href);
+  await openOffline(page,pathToFileURL(resolve('dist/Ager Romanus.html')).href);
   await openCompat(page);
   await page.locator('#difficulty').selectOption('hard'); await page.locator('#information').selectOption('strict');
   await page.locator('#towns-trades').uncheck();

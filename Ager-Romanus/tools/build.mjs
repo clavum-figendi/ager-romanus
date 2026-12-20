@@ -1,3 +1,4 @@
+import {syncHinterlandStyles} from './hinterland-styles.mjs';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {existsSync} from 'node:fs';
 import {fileURLToPath,pathToFileURL} from 'node:url';
@@ -13,8 +14,9 @@ export function assembleHTML(html,css,js,media=''){
  html=html.replace(/<script\s+type="importmap">[\s\S]*?<\/script>/g,'');
  return html.replace('<link rel="stylesheet" href="styles.css">',()=>`<style>${css}</style>`).replace('<script type="module" src="src/main.js"></script>',()=>`${media}<script>${js.replace(/<\/script/gi,'<\\/script')}</script>`);
 }
-export async function buildGame({full=process.argv.includes('--full-media')||process.env.AGER_FULL_MEDIA==='1'}={}){
+export async function buildGame({candidateOnly=false,full=process.argv.includes('--full-media')||process.env.AGER_FULL_MEDIA==='1'}={}){
  await validateContent();
+ if (!candidateOnly) await syncHinterlandStyles();
  const root=resolve(dirname(fileURLToPath(import.meta.url)),'..'),lean=leanMedia({root,full});
  const result=await build({entryPoints:[resolve(root,'src/main.js')],bundle:true,format:'iife',target:'es2022',write:false,minify:true,legalComments:'inline',plugins:[lean.plugin]});
  const [html,css]=await Promise.all(['index.html','styles.css'].map(p=>readFile(resolve(root,p),'utf8')));
@@ -34,6 +36,7 @@ export async function buildGame({full=process.argv.includes('--full-media')||pro
  const credits=ascii(licenses.join('\n\n').replaceAll('&','&amp;').replaceAll('<','&lt;'));
  const output=assembleHTML(ascii(html),styles,loader.outputFiles[0].text,blocks)
   .replace('</body>',()=>'<pre hidden id="ager-licenses">Credits and licences of everything in this file\n'+credits+'</pre>\n</body>');
+ if (candidateOnly) return output;
  await mkdir(resolve(root,'dist'),{recursive:true});
  const dest=resolve(root,'dist/Ager Romanus.html');await writeFile(dest,output);
  const serverBuild=await build({entryPoints:[resolve(root,'src/server.js')],bundle:true,platform:'node',format:'esm',target:'node22',write:false,legalComments:'inline'});

@@ -1,3 +1,4 @@
+import {openOffline} from './helpers/offline.mjs';
 // Towns & trades in the packaged game: a new campaign opts in, the trades group builds a kiln,
 // houses report their comfort step, the comfort lens and the trades register render, and the
 // export policy is a real command.
@@ -11,7 +12,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } }), errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.addInitScript(() => { if (!sessionStorage.getItem('tt')) { sessionStorage.setItem('tt', '1'); localStorage.setItem('ager-romanus.settings.v1', JSON.stringify({ guide: false, audio: false })); } });
-  await page.goto(pathToFileURL(resolve('dist/Ager Romanus.html')).href);
+  await openOffline(page,pathToFileURL(resolve('dist/Ager Romanus.html')).href);
   assert.equal(await page.locator('#towns-trades').isChecked(), true, 'on by default');
   await page.locator('[data-action="new"]').click(); await page.getByRole('button', { name: /^Enter /, exact: true }).click();
   await page.waitForFunction(() => window.__AGER__?.snapshot().day === 0);

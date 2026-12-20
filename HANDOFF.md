@@ -1,6 +1,46 @@
-# Ager Romanus — handoff after 1.78.1
+# Ager Romanus handoff
 
-This file was last written for 1.67. Releases 1.68 to 1.76 (the short measure, the grain road, the field survey, the lookout, the night watch, market day, the water carriers, signal fires, weather and soil) are described in `Ager-Romanus/CHANGELOG.md` and the README; they have no handoff notes of their own. The first section below is the third interface pass, made at 1.78.0; then the second, at 1.77.0, and the earlier checks of 1.76.2 and 1.76.1. The older sections follow unchanged and are still accurate for the parts they cover.
+## Unreleased checks after 1.78.1
+
+The game still identifies itself as 1.78.1. The source and playable copies include unreleased UI work. Run `npm run stage` in `Ager-Romanus` to refresh the playable copies. A versioned file in `dist` is suitable for a release upload. Staging does not publish it.
+
+### Unattended first year
+
+Run `node tools/first-year-audit.mjs` from the source directory. The script starts the 20 scenarios and one generated citizen colony on each difficulty, using seed 240, grounded history, the initial era and no player orders. It checks every 30 days through day 360 and compares each closing state hash with a save and reload. The same seed makes it easy to compare changes to the rules.
+
+| Difficulty | Runs | Lowest monthly food access | Lowest monthly treasury | Change in coin at year end | End population |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Gentle | 21 | 100% | 1,991 | +65 to +1,205 | 482–505 |
+| Standard | 21 | 100% | 991 | +65 to +1,205 | 482–505 |
+| Harsh | 21 | 100% | 591 | +65 to +1,205 | 482–505 |
+
+Every town opened with 480 people. All retained spending authority at the final check. The model can dip below the starting balance during the year. A monthly reading can miss a shorter crisis, and spending authority alone does not establish a vote margin. Test more seeds and compare active players against these baselines before changing the rules. The Placentia scenario begins in 218 BCE.
+
+### Five years without player orders
+
+Run `node tools/first-year-audit.mjs --term` to extend the comparison to day 1,800. The [annual results](Ager-Romanus/docs/campaign-baseline.csv) include a flag for spending authority (1 means available). The last two columns repeat the lowest monthly values across the entire term. Every closing save reloaded to its original hash.
+
+| Difficulty | Spending authority at years 1, 2, 3, 4 and 5, out of 21 | Treasury gain at year 5 | No timber left at year 5 | Lowest monthly food access |
+| --- | --- | ---: | ---: | ---: |
+| Gentle | 21, 18, 18, 12, 2 | 925 to 9,291 | 10 | 41% |
+| Standard | 21, 18, 17, 12, 2 | 1,114 to 9,301 | 10 | 38% |
+| Harsh | 21, 16, 14, 12, 2 | 1,095 to 9,252 | 9 | 40% |
+
+On Standard, Ostia at 240 BCE reached 525 residents and 3,934 in the treasury. It used its last timber by the third annual check and lost spending authority by the fifth. Four scenarios dipped below full food access on all three difficulties. Standard monthly lows were 38% at Paestum, 83% at Puteoli, 84% at Brundisium and 97% in the wartime scenario. The annual readings alone miss most of the decline. Paestum closed at 98%.
+
+For the next balance pass, compare early decisions and late treasury growth separately. Check Paestum before applying a general food penalty. Preserve the existing simulation revision for older campaigns.
+
+### Compatibility and play
+
+- `AGER_PACKAGED_SERVER=1 node tests/multiplayer.browser.mjs` passed with two independent Chromium clients, a grain offer, delivery, a shared clock, reload and reconnection.
+- `node tests/previous-save.browser.mjs` exported a day 24 save from the 1.76.0 HTML, loaded it with the same hash in the new build and resumed play. The test accepts an older HTML path as its argument.
+- On software WebGL the 64 by 64 performance fixture submitted 147,065 triangles against the existing 150,000 limit. High detail retained all 160 triangles per pot. The city picture test records its cold start separately and checks the 95th percentile after at least 21 frames.
+- In the opening Ostia art check, seven of the 36 homes were huts. The 29 imported houses were all assigned to variants B, C or D by parcel number. Check the actual parcels before assuming a missing variant means an asset failed to load.
+- The packaged sound check measured a nonzero WebAudio output and verified suspension. A person still needs to listen to the mix.
+- The rebuilt Rust CLI passed 36 conformance cases. A compatible v6 campaign ran 51 days in WebAssembly and replayed to the same hash in JavaScript. Civic years, promises and new survey landscapes still use JavaScript. Check the actual engine in Advanced.
+- Campaign closing was exercised from a day 1,799 save. The final review takes precedence over the annual census, dismissal leaves the calendar stopped and Continue playing resumes it.
+- A local file restriction prevented direct file launches here. The optional offline Playwright fixture tests the contents of the package. Run the normal browser suite on a machine that allows direct file launch before certifying a download.
+- Touch emulation and software WebGL leave hardware performance, physical touch controls and listening tests open. The unattended runs do not establish whether an evening of play is enjoyable.
 
 ## 1.78.1 · Loose ends
 
@@ -138,6 +178,22 @@ Ranked by how much it would change the game for a player.
 8. **The Rust core.** Rules added since 1.62 run in JavaScript only; the WebAssembly path is kept for legacy saves and its browser check does not pass (above).
 9. Unchanged from earlier lists: no listened-to audio in this workspace (footsteps, all cues); performance never measured on a real GPU for the street or interiors; houses are Italic in every town; regional and seasonal variety of buildings.
 
+
+## Releases 1.68 through 1.76
+
+These retrospective notes are based on the changelog and current checks. The test names identify where to verify each feature today. They do not claim a historical test run.
+
+| Release | Player action | Regression check under `Ager-Romanus/tests` |
+| --- | --- | --- |
+| 1.68 | Investigate a mismatch between the grain supplier’s account and the grain received. | `inquest.browser.mjs` |
+| 1.69 | Compare roads and waterways. Check delivery after a closed transfer reopens. | `convoy.test.js` |
+| 1.70 | Select a holding and weigh seed, manure and hired hands against its needs. | `field-work.test.js`, `field-office.browser.mjs` |
+| 1.71 | Face a neighbour from the lookout. Compare its bearing with the route taken by traders. | `lookout.browser.mjs` |
+| 1.72 | Inspect a patrol area and assign crews for local hazards. | `night-watch.test.js` |
+| 1.73 | Commission a single lot for the next market and check delivery costs. | `market-day.test.js` |
+| 1.74 | Compare water sources and stops serving homes beyond well coverage. | `water-service.test.js` |
+| 1.75 | Compare sight lines from the forum to exposed holdings before posting a signal. | `signals.test.js` |
+| 1.76 | In Farming, open Weather & soil and compare starting days for ditch clearing or straw. | `weather-fields.test.js` |
 
 ## Done in 1.67.0 · The morning audience
 

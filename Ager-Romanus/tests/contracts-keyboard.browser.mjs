@@ -1,16 +1,17 @@
+import {openOffline} from './helpers/offline.mjs';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
-import {mkdir,writeFile,readFile} from 'node:fs/promises';
+import {mkdir,writeFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
-import {build} from 'esbuild';
-import {assembleHTML} from '../tools/build.mjs';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {buildGame} from '../tools/build.mjs';
 import {writeContentPack} from '../src/packs.js';
 import {advancedControl} from './browser-fixture-navigation.mjs';
 import {createWorld,saveWorld,stateHash,validateCommand} from '../src/sim.js';
 import {bundledContent} from '../src/bundled-content.js';
 import {pickCampaign,openCompat} from './helpers/welcome.mjs';
-const out=process.env.JOURNEY_OUTPUT;
-assert.ok(out,'Set JOURNEY_OUTPUT to an isolated absolute directory');
+const out=resolve(process.env.JOURNEY_OUTPUT || 'artifacts/contracts-keyboard');
 await mkdir(out,{recursive:true});
 const server=spawn(process.execPath,['tools/serve.mjs'],{env:{...process.env,PORT:'0'},stdio:['ignore','pipe','inherit']});
 let browser;
@@ -94,9 +95,8 @@ try{
    await webglPage.screenshot({path:out+'/webgl-keyboard-1280-hidpi.png'});
  }
  await webglContext.close();
- const result=await build({entryPoints:['src/main.js'],bundle:true,format:'iife',target:'es2022',write:false,minify:true});
- await writeFile(out+'/offline.html',assembleHTML(await readFile('index.html','utf8'),await readFile('styles.css','utf8'),result.outputFiles[0].text));
- const offline=await context.newPage();await context.setOffline(true);await offline.goto('file://'+out+'/offline.html');await pickCampaign(offline,'sicily-agyrium');await offline.locator('[data-action="new"]').click();await offline.getByRole('button',{name:/^Enter /,exact:true}).click();await offline.locator('#provincial-mandate').waitFor();
+ await writeFile(out+'/offline.html',await buildGame({candidateOnly:true}));
+ const offline=await context.newPage();await context.setOffline(true);await openOffline(offline,pathToFileURL(out+'/offline.html').href);await pickCampaign(offline,'sicily-agyrium');await offline.locator('[data-action="new"]').click();await offline.getByRole('button',{name:/^Enter /,exact:true}).click();await offline.locator('#provincial-mandate').waitFor();
  assert.equal(await offline.evaluate(()=>__AGER__.snapshot().content.scenarioContracts['sicily-agyrium'].revision),'coverage-v1');
  await offline.locator('.scenario-coverage > summary').click();await offline.locator('.scenario-coverage h4').first().scrollIntoViewIfNeeded();await offline.screenshot({path:out+'/offline-sicily.png'});
  await writeFile(out+'/receipt.json',JSON.stringify({viewport:{width:1280,height:720,dpr:2},graphics,errors,journeys:['collision + reserved keys + persistence + reset','native controls + tile inspect/place + focused fallback pan','hinterland pan + city tool isolation + dialog focus trap','contracts-v1 Sicily coverage + remittance + save/reload hash','Classic + released contract selection unchanged','released embedded save hash unchanged','real rmod crop preserved + honest coverage gap','offline file:// start with built-in coverage']},null,2));

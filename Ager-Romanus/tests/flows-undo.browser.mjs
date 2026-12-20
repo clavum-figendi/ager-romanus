@@ -1,3 +1,4 @@
+import {openOffline} from './helpers/offline.mjs';
 // Explained numbers, undo and cancellation in the packaged game: the treasury popover itemises
 // a new work, Ctrl+Z takes a placement back while the day is unchanged, the inspector cancels an
 // unfinished project for its unspent share, and honours sit in the Goals panel.
@@ -11,7 +12,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } }), errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.addInitScript(() => { if (!sessionStorage.getItem('flows')) { sessionStorage.setItem('flows', '1'); localStorage.setItem('ager-romanus.settings.v1', JSON.stringify({ guide: false, audio: false, graphicsQuality: 'canvas' })); } });
-  await page.goto(pathToFileURL(resolve('dist/Ager Romanus.html')).href);
+  await openOffline(page,pathToFileURL(resolve('dist/Ager Romanus.html')).href);
   await pickCampaign(page, 'colony'); await page.locator('[data-action="new"]').click(); await page.getByRole('button', { name: /^Enter /, exact: true }).click();
   await page.waitForFunction(() => window.__AGER__?.snapshot().day === 0);
   if (await page.locator('#modal').isVisible()) await page.keyboard.press('Escape');

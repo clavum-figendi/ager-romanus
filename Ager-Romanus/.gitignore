@@ -6,3 +6,4 @@ userdata/
 .cache/
 scratch/
 rust/target/
+__pycache__/

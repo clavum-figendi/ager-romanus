@@ -1,0 +1,54 @@
+// Run only the immediate answer on a disposable town. No future turns,
+// random events or changes to the player's journal enter this comparison.
+import {command,validateCommand} from './sim.js';
+import {escapeHTML as e} from './view.js';
+
+const signed = n => n > 0 ? '+' + n : '−' + Math.abs(n);
+export function answerEffects(w,cmd) {
+  const after = structuredClone(w);
+  if (!command(after,cmd).ok) return [];
+  const changes = [];
+  const show = (name,a,b) => {
+    if (Number.isFinite(a) && Number.isFinite(b) && a !== b) changes.push(name+' '+signed(b-a));
+  };
+  for (const [field,label] of Object.entries({
+    treasury:'Treasury',grain:'Grain',timber:'Timber',stone:'Stone',population:'Residents',
+    activeLevy:'On levy',labor:'Free workers',housing:'Housing'
+  })) show(label,w[field],after[field]);
+  for (const [i,f] of w.factions.entries()) show(f.name,f.support,after.factions[i].support);
+  for (const [i,c] of w.cohorts.entries()) show(c.name+' debt',c.debt,after.cohorts[i].debt);
+  const old = w.settlement, next = after.settlement;
+  show('Unpaid contingents',old?.world?.arrears,next?.world?.arrears);
+  show('Career points',old?.story?.career?.points,next?.story?.career?.points);
+  for (const [i,p] of (old?.story?.people ?? []).entries()) {
+    show(p.name+' favour',p.favour,next.story.people[i]?.favour);
+  }
+  if (w.options.information !== 'strict') {
+    const trust = w.neighbors.map((n,i) => after.neighbors[i].trust - n.trust);
+    if (trust.length && trust.every(v => v === trust[0])) {
+      show('Trust per neighbour',0,trust[0]);
+    } else {
+      trust.forEach((v,i) => show(w.neighbors[i].name+' trust',0,v));
+    }
+  }
+  for (const [i,r] of w.routes.entries()) {
+    const until = after.routes[i].closedUntil;
+    if (until > Math.max(w.day,r.closedUntil)) changes.push('Route '+(i+1)+' closed for '+(until-w.day)+' days');
+  }
+  if (w.ration !== after.ration) changes.push(after.ration ? 'Rations open' : 'Rations stop');
+  if (w.conserve !== after.conserve) changes.push(after.conserve ? 'Conservation begins' : 'Conservation ends');
+  return changes;
+}
+
+export function petitionChoices(w,d) {
+  const buttons = d.choices.map(c => {
+    const cmd = {type:'decide',id:d.id,choice:c.id};
+    const check = validateCommand(w,cmd);
+    const effects = check.ok ? answerEffects(w,cmd) : [];
+    const detail = effects.length ? `<small class="answer-effects">${e(effects.join(' · '))}</small>` : '';
+    return `<button class="choice" data-decision="${e(d.id)}" data-choice="${e(c.id)}" ${check.ok?'':'disabled'}><strong>${e(c.label)}</strong><small>${e(c.description)}${check.ok?'':` <em class="choice-why">${e(check.message)}</em>`}</small>${detail}</button>`;
+  }).join('');
+  const silence = d.kind === 'levy' && w.levyDue > 0 ? 'The town must take the exemption.' :
+    `${w.factions[0].name} lose up to 2 support.${d.kind === 'contingent' ? ' Rome also counts the contingent as deferred.' : ''}`;
+  return buttons + `<small class="petition-expiry">If unanswered · ${e(silence)}</small>`;
+}

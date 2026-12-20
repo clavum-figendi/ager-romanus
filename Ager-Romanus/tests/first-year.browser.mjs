@@ -1,3 +1,4 @@
+import {openOffline} from './helpers/offline.mjs';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { pathToFileURL } from 'node:url';
@@ -10,7 +11,7 @@ try {
   const page = await browser.newPage({ offline: true, hasTouch: true, viewport: { width: 1440, height: 900 } });
   page.on('pageerror', err => errors.push(err.message));
   await page.addInitScript(() => localStorage.setItem('ager-romanus.settings.v1', JSON.stringify({ guide: true, audio: false, graphicsQuality: 'canvas' })));
-  const open = () => page.goto(pathToFileURL('dist/Ager Romanus.html').href);
+  const open = () => openOffline(page,pathToFileURL('dist/Ager Romanus.html').href);
   await open();
   await page.locator('[data-action=new]').click();
   await page.getByRole('button', { name: /^Enter / }).click();

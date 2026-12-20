@@ -1,3 +1,4 @@
+import {openOffline} from './helpers/offline.mjs';
 // Map units and fact sheets in the packaged game: the moored boat at Cosa's river landing is a
 // real figure that opens a unit card, a public work opens a fact sheet with live figures, the
 // advisors explain the reserve, and the region and world maps draw without errors.
@@ -9,9 +10,10 @@ import { pickCampaign } from './helpers/welcome.mjs';
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } }), errors = [];
+  page.setDefaultTimeout(90000);
   page.on('pageerror', e => errors.push(e.message));
   await page.addInitScript(() => { if (!sessionStorage.getItem('map-ui')) { sessionStorage.setItem('map-ui', '1'); localStorage.setItem('ager-romanus.settings.v1', JSON.stringify({ guide: false, audio: false, graphicsQuality: 'high' })); } });
-  await page.goto(pathToFileURL(resolve('dist/Ager Romanus.html')).href);
+  await openOffline(page,pathToFileURL(resolve('dist/Ager Romanus.html')).href);
   await pickCampaign(page, 'cosa-218');
   await page.locator('[data-action="new"]').click(); await page.getByRole('button', { name: /^Enter /, exact: true }).click();
   await page.waitForFunction(() => window.__AGER__?.snapshot().day === 0);
@@ -48,9 +50,10 @@ try {
   await page.locator('#modal [data-action="close"]').first().click();
 
   // Region and world maps draw.
-  await page.getByRole('button', { name: 'Region', exact: true }).click(); await page.waitForTimeout(800);
+  await page.locator('.scales [data-view-level="world"]').click(); await page.waitForTimeout(800);
   assert.equal(await page.evaluate(() => __AGER__.view()), 'world');
-  await page.locator('[data-action="outer-atlas"]').click().catch(() => {}); await page.waitForTimeout(800);
+  await page.locator('[data-action="outer-atlas"]').click();
+  assert.equal(await page.evaluate(()=>__AGER__.regional().level),'world');
   assert.deepEqual(errors, []);
   console.log('Map units, fact sheets, advisors and maps: OK');
 } finally { await browser.close(); }

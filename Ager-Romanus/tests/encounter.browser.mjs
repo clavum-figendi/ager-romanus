@@ -1,3 +1,4 @@
+import {openOffline} from './helpers/offline.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as sim from '../src/sim.js';
@@ -22,7 +23,7 @@ try{
  const page=await browser.newPage({viewport:{width:1000,height:680}}),errors=[];
  page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
  await page.addInitScript(()=>localStorage.setItem('ager-romanus.settings.v1',JSON.stringify({guide:false,audio:false,daySeconds:5,graphicsQuality:'low'})));
- await page.goto(pathToFileURL(resolve('dist/Ager Romanus.html')).href);
+ await openOffline(page,pathToFileURL(resolve('dist/Ager Romanus.html')).href);
  page.setDefaultTimeout(90000);
  const w=town('colony');w.settlement.world.nextThreat=1;
  async function load(left){

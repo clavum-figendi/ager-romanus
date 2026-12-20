@@ -1,3 +1,4 @@
+import {openOffline} from './helpers/offline.mjs';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { pathToFileURL } from 'node:url';
@@ -8,7 +9,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } }), errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.addInitScript(processQuality => { if (!sessionStorage.getItem('flows')) { sessionStorage.setItem('flows', '1'); localStorage.setItem('ager-romanus.settings.v1', JSON.stringify({ guide: false, audio: true, graphicsQuality: processQuality })); } }, process.env.AGER_QUALITY || 'canvas');
-  await page.goto(pathToFileURL(resolve('dist/Ager Romanus.html')).href);
+  await openOffline(page,pathToFileURL(resolve('dist/Ager Romanus.html')).href);
   if(process.env.AGER_BLOCK_AUDIO){
     await page.waitForFunction(()=>window.__AGER__ && __AGER__.audio().status!=='loading');
     if((await page.evaluate(()=>__AGER__.audio().status))!=='playing'){

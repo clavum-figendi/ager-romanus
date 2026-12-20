@@ -1,3 +1,4 @@
+import {openOffline} from './helpers/offline.mjs';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {pathToFileURL} from 'node:url';
@@ -14,7 +15,7 @@ try{
  await page.addInitScript(()=>{const key='ager-romanus.settings.v1';if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({graphicsQuality:'canvas',audio:false,sources:true}));});
  page.on('pageerror',e=>errors.push(e.message));
  await page.route(/^https?:/,r=>{network.push(r.request().url());return r.abort();});
- await page.goto(pathToFileURL(resolve('dist/Ager Romanus.html')).href);
+ await openOffline(page,pathToFileURL(resolve('dist/Ager Romanus.html')).href);
  await page.waitForFunction(()=>!!window.__AGER__);
  assert.equal(await page.locator('#history-mode').inputValue(),'grounded');
  assert.equal(await (await openCompat(page)).locator('#evidence-profile').inputValue(),'mediterranean-v1');

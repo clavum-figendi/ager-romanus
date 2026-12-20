@@ -1,12 +1,13 @@
+import {openOffline} from './helpers/offline.mjs';
 // Source-built offline acceptance: real forms, no state mutation or force-clicks.
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
-import {build} from 'esbuild';
+
 import {readFile,writeFile,mkdir,readdir} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
-import {assembleHTML} from '../tools/build.mjs';
+import {buildGame} from '../tools/build.mjs';
 import {frontierContent} from '../src/frontier-cities.js';
 import {expandedContent} from '../src/expansion.js';
 import {bundledContent} from '../src/bundled-content.js';
@@ -20,8 +21,8 @@ async function tree(dir){const files=[];for(const e of await readdir(dir,{withFi
 const sourceFiles=['index.html','styles.css','tools/build.mjs',...await tree('src'),'tests/frontiers-integrated.browser.mjs','tests/browser-fixture-navigation.mjs'];
 const hashes=async files=>Object.fromEntries(await Promise.all(files.map(async p=>[p,sha(await readFile(p))])));
 const sourceBefore=await hashes(sourceFiles),distFiles=(await tree('dist')).filter(p=>/html$|mjs$|SHA256SUMS/.test(p)),protectedBefore=await hashes(distFiles);
-const bundle=await build({entryPoints:['src/main.js'],bundle:true,format:'iife',target:'es2022',write:false});
-const html=assembleHTML(await readFile('index.html','utf8'),await readFile('styles.css','utf8'),bundle.outputFiles[0].text),candidate=resolve(out,'Frontiers-source.html');await writeFile(candidate,html);
+const html=await buildGame({candidateOnly:true});
+const candidate=resolve(out,'Frontiers-source.html');await writeFile(candidate,html);
 const expected=Object.keys(expandedContent(frontierContent(bundledContent())).scenarios).sort(),results=[],errors=[],network=[];
 assert.equal(expected.length,20);
 const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined});
@@ -38,13 +39,15 @@ async function submit(action,fields={}){
  await f.locator('button[type="submit"],button:not([type])').click();
 }
 try{
- for(const id of expected){
+ // Exercise both provisioning paths first, before the general save/replay sweep.
+ const detailed=['cosa-218','fregellae-209'];
+ for(const id of [...detailed,...expected.filter(id=>!detailed.includes(id))]){
   console.log('CAMPAIGN '+id);
   const context=await browser.newContext({viewport:{width:1440,height:1000},offline:true});
   await context.route(/^https?:/,r=>{network.push({id,url:r.request().url()});return r.abort();});
   await context.addInitScript(()=>{if(!localStorage.getItem('ager-romanus.settings.v1'))localStorage.setItem('ager-romanus.settings.v1',JSON.stringify({audio:false,graphicsQuality:'canvas'}));});
   page=await context.newPage();page.setDefaultTimeout(15000);page.on('pageerror',e=>errors.push({id,message:e.message}));
-  await page.goto(pathToFileURL(candidate).href,{waitUntil:'domcontentloaded',timeout:90000});await page.waitForFunction(()=>!!window.__AGER__);
+  await openOffline(page,pathToFileURL(candidate).href,{waitUntil:'domcontentloaded',timeout:90000});await page.waitForFunction(()=>!!window.__AGER__);
   assert.deepEqual((await campaignIds(page)).filter(id=>id!=='generated-colony').sort(),expected);
   await pickCampaign(page,id);await page.locator('[data-action="new"]').click();
   const intro=page.locator('dialog.campaign-briefing');await intro.waitFor();
@@ -85,7 +88,7 @@ try{
     const h=await page.evaluate(()=>__AGER__.hash());await submit('sail',{direction:'buy',commodity:'salt',quantity:4});assert.equal(await page.evaluate(()=>__AGER__.hash()),h);
    }
    await page.screenshot({path:resolve(out,id+'-food-ledger.png'),fullPage:true});
-   await closeModal();await page.locator('#pause').click();await page.waitForFunction(()=>__AGER__.snapshot().day>=3);await page.locator('#pause').click();
+   await closeModal();await page.locator('[data-speed="5"]').click();await page.waitForFunction(()=>__AGER__.snapshot().day>=3);await page.locator('#pause').click();
    const advanced=await snapshot();assert.ok(advanced.economy.stores.home.cleanedEmmer>=3);assert.ok(advanced.economy.eaten.beans>fed.economy.eaten.beans);
    detail.provisioning={day:advanced.day,meals:advanced.economy.meals,beans:advanced.economy.stores.home.beans,processing:advanced.economy.stores.home.cleanedEmmer};
    await panel('history');assert.match(await page.locator('#modal-body').innerText(),/ancient writers/);await page.locator('[data-history="agriculture"]').click();
@@ -102,7 +105,7 @@ try{
   const saveDownload=page.waitForEvent('download');await page.locator('[data-action="download-save"]').click();const savePath=resolve(out,id+'.rsave');await(await saveDownload).saveAs(savePath);assert.equal(stateHash(loadWorld(await readFile(savePath,'utf8'))),hash);
   const replayControl=await advancedControl(page,'[data-action="download-replay"]');const replayDownload=page.waitForEvent('download');await replayControl.click();const replayPath=resolve(out,id+'.rreplay');await(await replayDownload).saveAs(replayPath);assert.equal(stateHash(playReplay(await readFile(replayPath,'utf8'))),hash);
   await page.reload({waitUntil:'domcontentloaded',timeout:90000});await page.waitForFunction(()=>!!window.__AGER__);await page.locator('[data-action="continue"]').click();assert.equal(await page.evaluate(()=>__AGER__.hash()),hash);assert.equal(await page.locator('dialog.campaign-briefing').count(),0);
-  await page.locator('#pause').click();await page.waitForFunction(h=>__AGER__.hash()!==h,hash);await page.locator('#pause').click();
+  await page.locator('[data-speed="5"]').click();await page.waitForFunction(h=>__AGER__.hash()!==h,hash);await page.locator('#pause').click();
   assert.notEqual(await page.evaluate(()=>__AGER__.hash()),hash,'replay must restore an actually changed world');
   await page.locator('#import-file').setInputFiles(replayPath);await page.waitForFunction(h=>__AGER__.hash()===h,hash);assert.equal((await snapshot()).options.scenario,id);
   await closeModal();await page.screenshot({path:resolve(out,id+'-city.png')});detail.savedHash=hash;detail.status='PASS';results.push(detail);await context.close();
@@ -110,5 +113,5 @@ try{
  assert.equal(results.length,expected.length);assert.ok(results.every(r=>r.reverseFocusContained),'reverse focus stays in every introduction');assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
  const sourceAfter=await hashes(sourceFiles),protectedAfter=await hashes(distFiles);assert.deepEqual(sourceAfter,sourceBefore,'source drift requires a fresh acceptance');assert.deepEqual(protectedAfter,protectedBefore,'distribution is protected');
  await writeFile(resolve(out,'receipt.json'),JSON.stringify({status:'PASS',scope:'source-built offline integrated UI; not packaged dist or full release certification',candidate,htmlSHA256:sha(html),browser:browser.version(),sourceBefore,sourceAfter,protectedBefore,protectedAfter,expected,results,errors,network},null,2));
- console.log('PASS Frontiers integrated: six real offline chooser journeys, Latin governance, food forms and finite debits, processing/time, exact visible quotes, save/reload/export/replay identity; no HTTP/page errors, no source drift or dist changes.');
+ console.log('PASS Frontiers integrated: twenty offline campaign journeys, Latin governance, food forms and finite debits, processing/time, exact visible quotes, save/reload/export/replay identity; no HTTP/page errors, no source drift or dist changes.');
 }catch(e){await page?.screenshot({path:resolve(out,'failure.png')}).catch(()=>{});await writeFile(resolve(out,'failure.json'),JSON.stringify({error:e.stack,results,errors,network,sourceBefore,htmlSHA256:sha(html)},null,2));throw e;}finally{await browser.close();}

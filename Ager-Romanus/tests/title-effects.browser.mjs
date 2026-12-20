@@ -1,3 +1,4 @@
+import {openOffline} from './helpers/offline.mjs';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {resolve} from 'node:path';
@@ -29,7 +30,7 @@ try {
    return result;
   };
  });
- await page.goto(pathToFileURL(resolve(process.env.AR_GAME||'dist/Ager Romanus.html')).href);
+ await openOffline(page,pathToFileURL(resolve(process.env.AR_GAME||'dist/Ager Romanus.html')).href);
  const playing=()=>page.waitForFunction(()=>window.__AGER__?.audio().status==='playing'&&peaks.out>.0001);
  const prefs=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('ager-romanus.settings.v1')));
  const fx=page.getByRole('button',{name:'Menu effects',exact:true});

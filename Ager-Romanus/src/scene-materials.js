@@ -189,7 +189,12 @@ export function createGeometries(detail='economy'){
  const hi=detail==='high';
  const sphere=new THREE.IcosahedronGeometry(1,hi?2:0),cone=new THREE.ConeGeometry(1,1,hi?14:5,1,true),cylinder=new THREE.CylinderGeometry(1,1,1,hi?16:4,1,true);
  const ring=new THREE.TorusGeometry(.25,.055,4,hi?10:8);ring.rotateX(Math.PI/2);
- const pot=new THREE.LatheGeometry([new THREE.Vector2(.02,0),new THREE.Vector2(.07,.035),new THREE.Vector2(.09,.12),new THREE.Vector2(.065,.18),new THREE.Vector2(.035,.2),new THREE.Vector2(.035,.24)],hi?16:4);
+ // At town scale the foot, widest point and lip preserve the vessel's
+ // dimensions. Reserve the shoulder and neck rings for high detail.
+ const profilePot = hi
+   ? [[.02,0],[.07,.035],[.09,.12],[.065,.18],[.035,.2],[.035,.24]]
+   : [[.02,0],[.09,.12],[.035,.24]];
+ const pot=new THREE.LatheGeometry(profilePot.map(([r,y])=>new THREE.Vector2(r,y)),hi?16:4);
  // Triangular prism with its ridge along x: pediments and gables.
  const prism=new THREE.CylinderGeometry(1,1,1,3,1,false);prism.rotateZ(Math.PI/2);prism.rotateX(-Math.PI/2);prism.translate(0,.5,0);prism.scale(1,1/1.5,1/1.7320508);prism.computeVertexNormals();
  const column=new THREE.CylinderGeometry(1,1,1,hi?14:8,1,false);

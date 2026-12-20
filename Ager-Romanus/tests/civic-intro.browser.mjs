@@ -1,3 +1,4 @@
+import {openOffline,fixtureNavigation} from './helpers/offline.mjs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -12,8 +13,9 @@ try{
  const results=[];
  for(const scenario of Object.keys(frontierContent(bundledContent()).scenarios)){
   const page=await browser.newPage({viewport:{width:1280,height:720}}),errors=[],network=[];
-  page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(/^https?:/.test(r.url()))network.push(r.url());});
-  await page.goto(pathToFileURL(resolve(process.env.OFFLINE_CANDIDATE||'dist/Ager Romanus.html')).href,{waitUntil:'domcontentloaded',timeout:90000});
+  page.on('pageerror',e=>errors.push(e.message));const fixtureURL=pathToFileURL(resolve(process.env.OFFLINE_CANDIDATE||'dist/Ager Romanus.html')).href;
+  page.on('request',r=>{if(/^https?:/.test(r.url()) && !fixtureNavigation(r,fixtureURL))network.push(r.url());});
+  await openOffline(page,fixtureURL,{waitUntil:'domcontentloaded',timeout:90000});
   await pickCampaign(page,scenario);await page.locator('[data-action="new"]').click();
   const intro=page.locator('dialog.campaign-briefing');await intro.waitFor();assert.ok((await intro.locator('h1').textContent()).length>5);
   assert.equal(await intro.locator('.briefing-cards p').count(),3);if(scenario==='sicily-agyrium')assert.match(await intro.textContent(),/Syracuse/);

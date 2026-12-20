@@ -8,7 +8,7 @@ const MAX=1000;
 let rust=null;
 /** Routes clock advances and state hashes through a Rust/WebAssembly core; null restores JavaScript. */
 export function useRustCore(core){rust=core;}
-const nativeClock=w=>rust&&!w.promise&&!w.civic&&!w.geography?.atlasId?.startsWith('survey-');
+export const nativeClock=w=>!!rust&&!w.promise&&!w.civic&&!w.geography?.atlasId?.startsWith('survey-');
 const hash=w=>(nativeClock(w)&&rustHash(w))||stateHash(w);
 function applyOperation(w,op){
  if(inspectionPending(w)&&!['advance','event'].includes(op.kind))return {ok:false,message:'Finish the inspected day first'};

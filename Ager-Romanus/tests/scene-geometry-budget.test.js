@@ -22,6 +22,9 @@ test('economy scatter keeps the crown envelope while high primitives retain full
   const faces=g=>(g.index?.count??g.attributes.position.count)/3;
   assert.equal(faces(economy.foliage),12);assert.equal(faces(high.sphere),180);
   assert.equal(faces(high.cylinder),32);assert.equal(faces(high.pot),160);assert.equal(faces(high.ring),80);
+  assert.equal(faces(economy.pot),16);
+  economy.pot.computeBoundingBox();high.pot.computeBoundingBox();
+  assert.ok(economy.pot.boundingBox.equals(high.pot.boundingBox));
   economy.sphere.computeBoundingBox();economy.foliage.computeBoundingBox();
   for(const axis of ['x','y','z'])for(const edge of ['min','max'])assert.ok(Math.abs(economy.sphere.boundingBox[edge][axis]-economy.foliage.boundingBox[edge][axis])<1e-6);
   const world={day:50,map:{width:1,height:1,tiles:[{id:0,x:0,y:0,terrain:'forest'}]}},basic=new THREE.MeshBasicMaterial(),materials=new Proxy({}, {get:()=>basic}),heights=terrainHeights(world.map);

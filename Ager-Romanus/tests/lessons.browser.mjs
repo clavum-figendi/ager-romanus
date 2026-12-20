@@ -1,3 +1,4 @@
+import {openOffline} from './helpers/offline.mjs';
 // Lessons in the packaged game: the ladder on the title screen, lesson 1 played through the
 // interface with only its tools shown, the completion panel, lesson 2's wider interface, and
 // progress kept across a reload. Then a real campaign shows its goals and standing.
@@ -11,7 +12,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } }), errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.addInitScript(() => { if (!sessionStorage.getItem('lessons')) { sessionStorage.setItem('lessons', '1'); localStorage.clear(); localStorage.setItem('ager-romanus.settings.v1', JSON.stringify({ guide: true, audio: false, graphicsQuality: 'canvas' })); } });
-  await page.goto(pathToFileURL(resolve('dist/Ager Romanus.html')).href);
+  await openOffline(page,pathToFileURL(resolve('dist/Ager Romanus.html')).href);
   await page.waitForFunction(() => !!window.__AGER__);
   assert.equal(await page.locator('.lesson-step').count(), 7);
   assert.match(await page.locator('.lesson-step.next').textContent(), /A well and a street/);

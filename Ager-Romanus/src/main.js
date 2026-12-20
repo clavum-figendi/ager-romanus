@@ -1,3 +1,6 @@
+import {bindWalkStick} from './walk-stick.js';
+import {electionForecast} from './society.js';
+import {petitionChoices} from './petition-ui.js';
 import {openWeather,skyName} from './weather-office.js';
 import {weatherVeil} from './weather-veil.js';
 import {officeAdvice} from './office-advice.js';
@@ -41,7 +44,7 @@ import {POPULATION_REVISION} from './legal-population.js';
 import {provincialBriefing} from './provincial-ui.js';
 import {newCampaignRuleOptions,newContracts} from './contracts.js';
 import { createWorld, inspectQueue, inspectionPending, validateCommand, stateHash, saveWorld, loadWorld, exportReplay, playReplay, getBuildings, getContent, NUNDINAE, ERRANDS, benefaction, benefactionCost } from './sim.js';
-import { LocalRecovery, useRustCore } from './local-recovery.js';
+import { LocalRecovery, useRustCore, nativeClock } from './local-recovery.js';
 import { loadRustCore } from './wasm-core.js';
 import { Renderer, createBuildingPreview, createBuildingPreviewAsync } from './scene-renderer.js';
 import { bundledContent } from './bundled-content.js';
@@ -713,14 +716,25 @@ function updateHUD(redraw = false, effects = []) {
   // Out of office: the reason every works button is refused must be one glance away.
   const seat = seatOf(world), out = started && outOfOffice(world), office = $('#office-chip'), toVote = seat ? Math.max(0, seat.nextElection - world.day) : 0;
   office.hidden = !started || !seat || !!lessonOf(world);
-  const prognosis = seat && world.options.information !== 'strict' ? votePrognosis(world) : '';
+  const race = seat ? electionForecast(world) : null;
+  const prognosis = seat && world.options.information !== 'strict' ? votePrognosis(world,race) : '';
+  const rival = race?.rival && world.society.actors.find(a => a.id === race.rival.actor);
+  const weakest = rival && world.factions.reduce((a,b) => a.support <= b.support ? a : b);
+  const contest = rival ? `Leading rival ${rival.name} · Least support from ${weakest.name} (${weakest.support}%)` : '';
   office.dataset.tip = seat ? `${seat.name} · ${appointed(world) ? 'Command review' : 'Vote'} in ${toVote} days${prognosis ? ' · ' + prognosis : ''}` : '';
+  if (contest) office.dataset.tip += ' · ' + contest;
   office.classList.toggle('held', !out);
   if (!office.hidden) {
     office.querySelector('span').textContent = out ? `Out · ${toVote} d` : `${appointed(world)?'Review':'Vote'} · ${toVote} d`;
     const forecast = document.createElement('small');
     forecast.className = 'vote-outlook'; forecast.textContent = prognosis;
     if (prognosis) office.querySelector('span').append(forecast);
+    if (rival) {
+      const detail = document.createElement('small');
+      detail.className = 'vote-contest';
+      detail.textContent = `vs ${rival.name} · ${weakest.name} ${weakest.support}%`;
+      office.querySelector('span').append(detail);
+    }
     office.setAttribute('aria-label', office.dataset.tip);
   }
   if (out !== wasOut && started && officeCampaign === campaignGeneration) { if(appointed(world))notify(out?'The commander has recalled you.':'Your commission has been restored.',out,'laurel'); else if (out) notify(`You lost the vote for ${seat.name}. Works, spending and taxes pass to the new holder until you win it back.`, true, 'laurel'); else if (wasOut) notify(`You hold ${seat.name} again.`, false, 'laurel'); }
@@ -1481,7 +1495,7 @@ async function setRustCore(on, quiet = false) {
       rustCore ??= await loadRustCore();
       const twin = rustCore.adopt(world), agree = twin.stateHash() === stateHash(world); twin.release();
       if (!agree) throw new Error('its state hash disagrees with the JavaScript core');
-      rustStatus = `Rust core ${rustCore.version} is ready. Civic years, new surveys and promised campaigns use JavaScript.`;
+      rustStatus = `Rust core ${rustCore.version} is ready.`;
     } else rustStatus = '';
     useRustCore(on ? rustCore : null);
     if (!quiet) notify(on ? rustStatus : 'JavaScript core restored.', false, 'key');
@@ -1604,7 +1618,7 @@ function advancedSettings() {
    <button class="tile-btn" data-panel="land">${ico('land', 40)}<span>Land register</span></button>
    <button class="tile-btn" data-panel="society">${ico('society', 40)}<span>Civic registers</span></button>
   </div>
-  <div class="opts">${toggle('commentary-setting', 'Expanded evidence', 'history', settings.commentary === true, 'Claim-level evidence in the library')}${toggle('rust-core-setting', 'Rust core', 'key', settings.rustCore === true, 'Legacy campaigns only · new civic rules and surveys use JavaScript')}</div>${rustStatus ? `<p role="status">${e(rustStatus)}</p>` : ''}
+  <div class="opts">${toggle('commentary-setting', 'Expanded evidence', 'history', settings.commentary === true, 'Claim-level evidence in the library')}${toggle('rust-core-setting', 'Rust core', 'key', settings.rustCore === true, 'Legacy campaigns only · new civic rules and surveys use JavaScript')}</div>${rustStatus ? `<p role="status">${e(rustStatus)} ${settings.rustCore ? (remote.view ? 'The shared server runs this town.' : nativeClock(world) ? 'Rust runs this town’s clock.' : 'JavaScript runs this town’s clock for civic years, new surveys or election promises.') : ''}</p>` : ''}
   <details class="legacy"><summary>${ico('settings', 20)} Diagnostics</summary>${panelContent(world, 'diagnostics', { hash: stateHash(world) })}${recoveryControls()}</details>`;
 }
 
@@ -1966,6 +1980,7 @@ async function savePicture() {
 const WALK_KEYS = { ArrowUp: 'forward', w: 'forward', ArrowDown: 'back', s: 'back', a: 'left', d: 'right', ArrowLeft: 'turn-left', q: 'turn-left', ArrowRight: 'turn-right', e: 'turn-right', Shift: 'run' };
 const walking = () => document.body.classList.contains('walk');
 const WALK_HELP = '<span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows: walk</span><span>Drag: look</span><span>Click: go there, or go with a cart</span><span>Wheel: climb</span><span><kbd>Shift</kbd> run · <kbd>Enter</kbd> go in at a door</span>';
+const releaseStick = bindWalkStick($('#walk-stick'),(key,down) => renderer.walkKey?.(key,down));
 let walkShown = '';
 function toggleWalk(on = !walking(), at = null) {
   if (on === walking()) return;
@@ -1978,7 +1993,7 @@ function toggleWalk(on = !walking(), at = null) {
     if (viewLevel !== 'city') setViewLevel('city');
     if (!renderer.enterWalk(at)) { notify('There is no ground to stand on here yet.', true); return; }
     uiSeen.add('walk');
-  } else renderer.leaveWalk?.();
+  } else { releaseStick(); renderer.leaveWalk?.(); }
   document.body.classList.toggle('walk', on); document.body.classList.remove('indoors'); houseShown = '';
   $('#walk-bar').hidden = !on;
   $('.scales [data-action="walk"]').setAttribute('aria-pressed', String(on));
@@ -1995,6 +2010,7 @@ const planOf = tile => interiorPlan(world, BUILDINGS, tile, { hour: renderer.hou
 const indoors = () => walking() ? renderer.interiorInfo?.() ?? null : null;
 function toggleIndoors(tile = null) {
   if (!walking()) return;
+  releaseStick();
   if (indoors()) { renderer.leaveInterior(); sound.cue('gate'); }
   else {
     const at = renderer.walkInfo?.(), door = Number.isInteger(tile) ? { tile } : at && !at.raised ? doorBefore(world, BUILDINGS, at.x, at.z, at.heading) : null;
@@ -2035,7 +2051,7 @@ function updateAudience(inside) {
   const key = d ? `p/${d.id}/${world.day}/${commandRevision}` : voice ? `v/${who.id}/${voice.text}` : '';
   if (key === audienceShown) return; audienceShown = key;
   if (!key) { card.hidden = true; card.innerHTML = ''; return; }
-  if (d) card.innerHTML = `<header><small>${Math.max(0, d.expires - world.day)} days to reply</small><b>${e(d.title)}</b></header><p>${e(d.text)}</p>${d.choices.map(c => { const v = validateCommand(world, { type: 'decide', id: d.id, choice: c.id }); return `<button class="choice" data-decision="${e(d.id)}" data-choice="${e(c.id)}" ${v.ok ? '' : 'disabled'}><strong>${e(c.label)}</strong><small>${e(c.description)}${v.ok ? '' : ` <em class="choice-why">${e(v.message)}</em>`}</small></button>`; }).join('')}<p class="walk-quiet">Your answer here is your answer in council.</p>`;
+  if (d) card.innerHTML = `<header><small>${Math.max(0, d.expires - world.day)} days to reply</small><b>${e(d.title)}</b></header><p>${e(d.text)}</p>${petitionChoices(world,d)}<p class="walk-quiet">Your answer here is your answer in council.</p>`;
   else card.innerHTML = `<header><small lang="la">${e(who.label)}</small><b>${e(housePlan.title)}</b></header><blockquote><i lang="la">${e(voice.latin)}</i> ${e(voice.text)}</blockquote>${voice.also.map(x => `<p>${e(x)}</p>`).join('')}`;
   card.hidden = false;
 }

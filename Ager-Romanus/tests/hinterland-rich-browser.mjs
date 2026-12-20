@@ -1,3 +1,4 @@
+import {openOffline,fixtureNavigation} from './helpers/offline.mjs';
 import {build} from 'esbuild';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import path from 'node:path';
@@ -29,8 +30,9 @@ const browser=await chromium.launch({headless:true,args:['--disable-gpu','--disa
 try{
  for(const scenario of ['colony','sicily-agyrium']){
   const context=await browser.newContext({viewport:{width:1440,height:980},offline:true}),page=await context.newPage(),errors=[],network=[];
-  page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(/^https?:/.test(r.url()))network.push(r.url())});
-  await page.goto(pathToFileURL(dest).href);await page.waitForFunction(()=>window.proof);await page.evaluate(s=>proof.start(s),scenario);const initiallyBlocked=await page.evaluate(()=>proof.actions().filter(a=>a.picture==='crop').every(a=>!a.enabled));assert.equal(initiallyBlocked,true);await page.evaluate(()=>proof.step(211));await page.waitForFunction(()=>Object.values(proof.v.images).every(i=>i.complete&&i.naturalWidth));
+  page.on('pageerror',e=>errors.push(e.message));const fixtureURL=pathToFileURL(dest).href;
+  page.on('request',r=>{if(/^https?:/.test(r.url()) && !fixtureNavigation(r,fixtureURL))network.push(r.url())});
+  await openOffline(page,fixtureURL);await page.waitForFunction(()=>window.proof);await page.evaluate(s=>proof.start(s),scenario);const initiallyBlocked=await page.evaluate(()=>proof.actions().filter(a=>a.picture==='crop').every(a=>!a.enabled));assert.equal(initiallyBlocked,true);await page.evaluate(()=>proof.step(211));await page.waitForFunction(()=>Object.values(proof.v.images).every(i=>i.complete&&i.naturalWidth));
   await page.screenshot({path:path.join(out,scenario+'-desktop-overview.png')});
   // Real canvas hit testing followed by UI controls; no renderer state writes.
   const point=await page.evaluate(()=>{proof.v.focusEntity({kind:'estate',id:3});return proof.v.screenForEntity({kind:'estate',id:3});});await page.mouse.click(point.x,point.y);
@@ -64,7 +66,7 @@ try{
   await page.setViewportSize({width:390,height:844});await page.evaluate(()=>{proof.v.resize();proof.v.resetCamera();proof.select({kind:'hamlet',id:'rural-0'})});await page.screenshot({path:path.join(out,scenario+'-mobile-comparison.png'),fullPage:true});
   await page.locator('[data-rural-estate="3"]').first().click();await page.evaluate(()=>proof.v.focusEntity({kind:'estate',id:3}));await page.locator('summary').click();await page.screenshot({path:path.join(out,scenario+'-mobile-zoomed.png'),fullPage:true});
   const boxes=await page.locator('[data-rural-action]:visible').evaluateAll(ns=>ns.map(n=>({width:n.getBoundingClientRect().width,height:n.getBoundingClientRect().height})));assert.ok(boxes.length>0);assert.ok(boxes.every(b=>b.width>=44&&b.height>=44));await page.evaluate(()=>proof.select({kind:'hamlet',id:'rural-0'}));await page.locator('[data-rural-estate="1"]').first().click();const mobileSale=await page.evaluate(()=>proof.actions().find(a=>a.enabled&&a.command.type==='society.landSale'));assert.ok(mobileSale);await page.locator(`[data-rural-action="${mobileSale.id}"]`).click();assert.equal(await page.evaluate(()=>proof.w.society.tenures[1].owner),'g3');assert.equal(await page.evaluate(()=>proof.roundtrip()),true);
-  assert.deepEqual(errors,[]);assert.deepEqual(network,[]);receipts.push({scenario,scope:'Isolated file:// offline bundled hinterland, not integrated main',offline:true,contractRevision:'contracts-v1',evidenceProfile:'mediterranean-v1',initiallyBlocked,mobileSale:mobileSale.command,network,errors,crop:{before,after},lease:lease.command,title:sale.command,extraction:setup,haul:{before:freight,departed,delivered:true},saveReplay:true,mobileTargets:boxes,commands:await page.evaluate(()=>proof.results)});await context.close();
+  assert.deepEqual(errors,[]);assert.deepEqual(network,[]);receipts.push({scenario,scope:'Isolated offline bundled hinterland, not integrated main',offline:true,contractRevision:'contracts-v1',evidenceProfile:'mediterranean-v1',initiallyBlocked,mobileSale:mobileSale.command,network,errors,crop:{before,after},lease:lease.command,title:sale.command,extraction:setup,haul:{before:freight,departed,delivered:true},saveReplay:true,mobileTargets:boxes,commands:await page.evaluate(()=>proof.results)});await context.close();
  }
  await writeFile(path.join(out,'browser-result.json'),JSON.stringify(receipts,null,2));console.log(JSON.stringify(receipts.map(({commands,...r})=>({...r,commands:commands.length})),null,2));
 }finally{await browser.close()}

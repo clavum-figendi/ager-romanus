@@ -1,3 +1,4 @@
+import {openOffline} from './helpers/offline.mjs';
 // Exact built artifact, all shipped campaigns, no network or server.
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
@@ -21,7 +22,7 @@ try{
   await context.route(/^https?:/,r=>{network.push(r.request().url());return r.abort();});
   await context.addInitScript(()=>{if(!localStorage.getItem('ager-romanus.settings.v1'))localStorage.setItem('ager-romanus.settings.v1',JSON.stringify({audio:false,graphicsQuality:'canvas'}));});
   const page=await context.newPage();page.on('pageerror',e=>errors.push({id,message:e.message}));
-  await page.goto(pathToFileURL(candidate).href,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>!!window.__AGER__);
+  await openOffline(page,pathToFileURL(candidate).href,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>!!window.__AGER__);
   assert.deepEqual((await campaignIds(page)).filter(id=>id!=='generated-colony').sort(),expected);
   assert.equal(await page.locator('#rules-mode').inputValue(),'living');assert.equal(await (await openCompat(page)).locator('#contract-revision').inputValue(),'contracts-v1');
   await pickCampaign(page,id);await page.locator('[data-action="new"]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();await page.locator('#welcome').waitFor({state:'hidden'});

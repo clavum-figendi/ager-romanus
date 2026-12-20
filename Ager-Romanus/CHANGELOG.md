@@ -1,5 +1,14 @@
 # Ager Romanus · Changelog
 
+## Unreleased · Petitions, walking and campaign checks
+
+- The council and atrium show immediate changes to funds, stores, support, labour and other affected accounts. Each petition explains what happens if its deadline passes.
+- The election forecast identifies the leading rival and the least supportive faction. On large displays both appear on the vote button.
+- Drag the movement stick on touch screens to walk and sidestep outdoors or inside. Drag the scene to look around.
+- Small pottery uses fewer triangles in economy graphics. High detail keeps the full profile.
+- Advanced settings identifies the engine running the current town. The rebuilt Rust core passes the conformance suite.
+- Added first-year campaign comparisons and a staging script. The build now generates the rural inspector stylesheet module from its CSS.
+
 ## Unreleased · The closing account and town offices
 
 - The final review takes precedence over the annual census. Dismissing it leaves the calendar paused. Continue from Goals or save and return to the title.
@@ -145,7 +154,7 @@ A round of checking after nine releases, with fixes. No rule changes: saves and 
 * **The card of a house folds.** Tap its heading to fold it to one line and see the room. It starts folded on a phone.
 * Fix a failing core test: a message in the field-work rules contained the words "sowing window." and tripped the guard that keeps browser globals out of the simulation.
 * Repair nine browser checks that had gone stale as the game changed, and one shared test helper. Add `npm run test:browser:report`, which runs every browser check to the end and lists the failures; the ordinary suite stops at the first one, which had hidden the state of the rest.
-* `HANDOFF-1.76.md` records what was run, what still fails, and what is missing.
+* `HANDOFF.md` records what was run, what still fails, and what is missing.
 
 ## 1.76.0 · Weather and soil
 

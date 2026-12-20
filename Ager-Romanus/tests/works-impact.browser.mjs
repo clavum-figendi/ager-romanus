@@ -1,3 +1,4 @@
+import {openOffline} from './helpers/offline.mjs';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import test, { before, after } from 'node:test';
@@ -40,7 +41,7 @@ for (const [width, height, graphicsQuality] of [[390, 844, 'canvas'], [1440, 900
     page.on('pageerror', e => errors.push(e.message));
     await page.addInitScript(settings => localStorage.setItem('ager-romanus.settings.v1', JSON.stringify(settings)), { graphicsQuality, audio: false, guide: false, reducedMotion: true });
     t.after(async()=>{await page.screenshot({path:`${shots}/${width}-end.png`}).catch(()=>{});await context.close();});
-    await page.goto(base);
+    await openOffline(page,base);
     page.setDefaultTimeout(15000);
     await page.waitForFunction(()=>window.__AGER__?.snapshot()?.day===0,null,{timeout:45000});
     await page.locator('#import-file').setInputFiles({ name: 'works-preview.rsave', mimeType: 'application/json', buffer: Buffer.from(saveWorld(fixture)) });

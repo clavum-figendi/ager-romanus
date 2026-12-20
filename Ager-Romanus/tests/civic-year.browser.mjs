@@ -1,3 +1,4 @@
+import {openOffline,fixtureNavigation} from './helpers/offline.mjs';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {pathToFileURL} from 'node:url';
@@ -10,11 +11,12 @@ try{
  const page=await browser.newPage({offline:true,viewport:{width:1366,height:820}});
  page.setDefaultTimeout(45000);
  page.on('pageerror',e=>{errors.push(e.message);console.error(e.message);});
- page.on('request',r=>{if(/^https?:/.test(r.url()))requests.push(r.url());});
+ const fixtureURL=pathToFileURL(resolve(process.env.AR_GAME||'dist/Ager Romanus.html')).href;
+  page.on('request',r=>{if(/^https?:/.test(r.url()) && !fixtureNavigation(r,fixtureURL))requests.push(r.url());});
  await page.addInitScript(()=>localStorage.setItem('ager-romanus.settings.v1',JSON.stringify({guide:false,audio:false,graphicsQuality:'canvas'})));
  const shot=async label=>{if(process.env.AR_SHOTS)await page.screenshot({path:resolve(process.env.AR_SHOTS,label+'.png')});};
  const enter=async (id,layout)=>{
-  await page.goto(pathToFileURL(resolve(process.env.AR_GAME||'dist/Ager Romanus.html')).href);
+  await openOffline(page,fixtureURL);
   await pickCampaign(page,id);await page.locator('[data-action="new"]').click();
   if(layout){
    await page.locator('[data-found="lots"]').click();

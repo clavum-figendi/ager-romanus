@@ -1,3 +1,4 @@
+import {openOffline} from './helpers/offline.mjs';
 // In the packaged game: the house, the register, the festal year and the villages of the territory
 // are reachable from the People and Trade hubs, their buttons issue commands, and a town opened where the
 // calendar runs ahead of the sun shows a civil date that is not the first of March.
@@ -12,7 +13,7 @@ try {
   page.on('pageerror', e => errors.push(e.message));
   await page.addInitScript(() => { if (!sessionStorage.getItem('house')) { sessionStorage.setItem('house', '1'); localStorage.setItem('ager-romanus.settings.v1', JSON.stringify({ guide: false, audio: false, graphicsQuality: 'canvas' })); } });
   const open = async (town, era) => {
-    await page.goto(pathToFileURL(resolve('dist/Ager Romanus.html')).href);
+    await openOffline(page,pathToFileURL(resolve('dist/Ager Romanus.html')).href);
     await pickCampaign(page, town); if (era) await page.locator(`#place-card [data-era="${era}"]`).click();
     await page.locator('[data-action="new"]').click(); await page.getByRole('button', { name: /^Enter /, exact: true }).click();
     await page.waitForFunction(() => window.__AGER__?.snapshot().day === 0);

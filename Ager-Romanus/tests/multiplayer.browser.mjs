@@ -1,7 +1,8 @@
 import {classicRules, advancedControl} from './browser-fixture-navigation.mjs';
-import assert from 'node:assert/strict';import {chromium} from 'playwright';import {createCampaignHttpServer} from '../src/server.js';import {CampaignServer} from '../src/network.js';
-import {browserCampaignContent} from './browser-multiplayer-fixture.mjs';
-const server=createCampaignHttpServer({campaign:new CampaignServer({slots:2,options:{content:browserCampaignContent()}}),allowedOrigins:['http://127.0.0.1:4173']});await new Promise(r=>server.listen(0,'127.0.0.1',r));
+import assert from 'node:assert/strict';import {chromium} from 'playwright';
+const {createCampaignHttpServer,loadServerCampaign}=await import(process.env.AGER_PACKAGED_SERVER==='1'?'../../Ager-Romanus-server/server.mjs':'../src/server.js');
+
+const server=createCampaignHttpServer({campaign:await loadServerCampaign({slots:2,seed:240,expanded:true}),allowedOrigins:['http://127.0.0.1:4173']});await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const browser=await chromium.launch();try{
  const contexts=await Promise.all([browser.newContext({viewport:{width:1440,height:1000}}),browser.newContext({viewport:{width:1440,height:1000}})]);const pages=await Promise.all(contexts.map(c=>c.newPage()));
  for(let i=0;i<2;i++){
