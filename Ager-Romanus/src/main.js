@@ -858,7 +858,7 @@ function closeFlow() { flowOpen = null; $('#flow-pop').hidden = true; }
 const HUBS = {
   town: ['Town', [['advisors', 'At a glance', 'advisors'], ['resources', 'Works & trades', 'resources'], ['water','Water supply','water'], ['provisions', 'Provisions', 'bread'], ['weather','Weather & soil','rain'], ['almanac', 'Farmer’s year', 'spring']]],
   people: ['People', [['people', 'Households', 'people'], ['tenants', 'Land & tenants', 'estate'], ['realm:house', 'Your house', 'domus'], ['realm:gods', 'Gods & vows', 'temple'], ['society', 'Civic registers', 'society']]],
-  council: ['Council', [['council', 'Petitions', 'council'], ['economy', 'Accounts', 'economy'], ['realm:arms', 'Defence', 'shield'], ['signals','Signal fires','tower'], ['realm:rome', 'Rome', 'rome']]],
+  council: ['Council', [['council', 'Petitions', 'council'], ['economy', 'Accounts', 'economy'], ['realm:arms', 'Defence', 'shield'], ['quarter', 'Night watch', 'firewatch'], ['signals','Signal fires','tower'], ['realm:rome', 'Rome', 'rome']]],
   trade: ['Trade & neighbours', [['realm:trade', 'Markets & carriers', 'ship'], ['fair','Market day','market'], ['realm:peoples', 'Border peoples', 'peoples'], ['region', 'Neighbours & supply', 'region']]],
   records: ['Records', [['chronicle', 'Chronicle', 'chronicle'], ['timeline', 'Timeline', 'hourglass'], ['history', 'Compendium', 'history'], ['howto', 'How to play', 'howto']]],
 };
@@ -1085,10 +1085,10 @@ function updateInspector() {
   const blaze = world.fires?.find(f => f.tile === t.id);
   if (blaze) { const fight = validateCommand(world, { type: 'fire.fight', tile: t.id }); actions = `<p class="burning">${ico('fire', 26)}<span>On fire</span><b>${'▮'.repeat(blaze.intensity)}${'▯'.repeat(5 - blaze.intensity)}</b></p>` + (fight.ok ? `<button class="act primary wide" data-action="fight-fire">${ico('bucket', 26)}<span>Send a bucket chain</span><span class="chips"><span class="chip">${ico('coin', 16)}${BUCKET_CHAIN.coins}</span><span class="chip">${ico('people', 16)}${BUCKET_CHAIN.labor}</span></span></button>` : `<p class="why">${ico('cross', 18)}${e(fight.message)}</p>`) + actions; }
   else if (t.building?.condition === 0 && t.building.progress === 100) actions += `<p class="why">${ico('fire', 18)}Burned out</p>`;
-  if(!tool&&!lessonOf(world)&&canSignal(world)&&($('#overlay').value==='signals'||t.building?.type==='tower'))actions+=`<button class="act wide" data-action="signal-site" data-station="${t.id}">Test signal here</button>`;
-  if(!tool&&!lessonOf(world)&&waterAvailable(world)&&['well','cistern','housing','fountain','aqueduct'].includes(t.building?.type))actions+='<button class="act wide" data-panel="water">Plan water supply</button>';
-  if(!tool&&!lessonOf(world)&&canFair(world)&&t.building?.type==='market')actions+='<button class="act wide" data-panel="fair">Market day</button>';
-  if(!tool&&!lessonOf(world)&&watchAvailable(world)&&(t.building||t.road))actions+=`<button class="act wide" data-action="night-watch" data-station="${t.id}">${ico('firewatch',26)}<span>Night watch · post crews</span></button>`;
+  if(!tool&&!lessonOf(world)&&canSignal(world)&&($('#overlay').value==='signals'||t.building?.type==='tower'))actions+=`<button class="act wide" data-action="signal-site" data-station="${t.id}">${ico('tower',26)}<span>Test a signal from here</span></button>`;
+  if(!tool&&!lessonOf(world)&&waterAvailable(world)&&['well','cistern','housing','fountain','aqueduct'].includes(t.building?.type))actions+=`<button class="act wide" data-panel="water">${ico('water',26)}<span>Plan the water supply</span></button>`;
+  if(!tool&&!lessonOf(world)&&canFair(world)&&t.building?.type==='market')actions+=`<button class="act wide" data-panel="fair">${ico('market',26)}<span>Plan market day</span></button>`;
+  if(!tool&&!lessonOf(world)&&watchAvailable(world)&&(t.building||t.road)&&($('#overlay').value==='risk'||t.road||['tower','gate','forum','walls'].includes(t.building?.type)))actions+=`<button class="act wide" data-action="night-watch" data-station="${t.id}">${ico('firewatch',26)}<span>Night watch · post crews</span></button>`;
   if (renderer.enterWalk && !tool && !remote.view && !lessonOf(world) && t.terrain !== 'water') actions += `<button class="act wide" data-action="walk-here" data-tile="${t.id}">${ico('walk', 26)}<span>Stand here · see it from the street</span></button>`;
   if (!tool && !remote.view && !lessonOf(world) && ['granary','warehouse'].includes(t.building?.type) && t.building.progress >= 100) {
     actions += `<button class="act wide" data-action="inquest">${ico('petition', 26)}<span>Investigate · The short measure</span></button>`;
@@ -1184,10 +1184,11 @@ function workDetails(p) {
   if (!p) return '';
   const label = p.basis === 'inactive' ? 'Inactive work — no service' : p.basis === 'nominal' ? 'Nominal reach · supplies required' : p.basis === 'fire' ? 'Fire protection reach' : 'Potential comfort reach';
   const swatch = (kind, text) => `<span><i style="background:${WORKS_COLORS[kind]}" aria-hidden="true"></i>${text}</span>`;
-  const summary = p.radius ? `<small data-works-home-counts>${e(label)} · ${p.radius} parcels</small><span class="works-legend">${swatch('new', `${p.newHomes.length} newly reached homes (green)`)}${swatch('covered', `${p.coveredHomes.length} already covered (blue)`)}${swatch('overlap', `${p.overlaps.length} overlapping works (violet)`)}${swatch('edge', 'Reach boundary (gold)')}</span>` : '';
+  const summary = p.radius ? `<small data-works-home-counts>${e(label)} · ${p.radius} parcels</small><span class="works-legend">${swatch('new', `${p.newHomes.length} homes newly reached`)}${swatch('covered', `${p.coveredHomes.length} already served`)}${p.overlaps.length ? swatch('overlap', `${p.overlaps.length} overlapping`) : ''}${swatch('edge', 'edge of reach')}</span>` : '';
   const overlap = p.overlaps.length ? `<small>Overlap with: ${p.overlaps.map(o => { const t = world.map.tiles[o.id]; return `${e(nameOf(o.type))} (${t.x + 1}, ${t.y + 1})`; }).join(' · ')}.</small>` : '';
-  const limits = p.radius ? `<small class="works-limit">After completion: finished homes in fair repair, not households or a health forecast.</small>${!p.cells.length && p.basis !== 'inactive' ? '<small class="works-limit">Active map overlay: reach colors are hidden.</small>' : ''}` : '';
-  return `${summary}${limits}<details class="works-details"><summary>Access, timing & limits</summary>${overlap}${p.notes.map(note => `<small>${e(note)}</small>`).join('')}</details>`;
+  const caveat = p.radius ? '<small class="works-limit">After completion: finished homes, not households or a health forecast.</small>' : '';
+  const limits = p.radius ? `${!p.cells.length && p.basis !== 'inactive' ? '<small class="works-limit">Active map overlay: reach colors are hidden.</small>' : ''}` : '';
+  return `${summary}${caveat}${limits}<details class="works-details"><summary>Access, timing & limits</summary>${overlap}${p.notes.map(note => `<small>${e(note)}</small>`).join('')}</details>`;
 }
 function hoverTile(id) {
   if (!started) return;
@@ -1208,7 +1209,7 @@ function hoverTile(id) {
   box.classList.toggle('works-preview', true);
   // Authored names, validation messages and notes are escaped; color tokens and
   // numeric counts come only from the read-only model, never raw content HTML.
-  const markup = `<span class="pl-ico">${portrait(tool, 72)}</span><span class="pl-main"><strong>${e(nameOf(tool))}${pending ? ` · parcel ${world.map.tiles[id].x + 1}, ${world.map.tiles[id].y + 1}` : ''}</strong>${chips}${benefit ? `<small class="pl-benefit">${e(benefit)}</small>` : ''}<small>${n(p.cost.coins)} coins from ${p.cost.purse === 'family' ? 'the family purse' : 'the treasury'} · upkeep +${p.monthlyUpkeep}/month · nominal ${def.days}d</small>${route || p.roadAccess === null ? '' : `<small>${p.roadAccess ? 'Street to forum: connected' : 'No street to forum · see access limits'}</small>`}<small class="${check ? check.ok ? 'ok' : 'bad' : ''}">${e(hint)}</small>${id === null ? '' : workDetails(p)}${def.role === 'road' && remote.view ? '<small>Shared city: one tile at a time.</small>' : ''}</span><span class="works-actions">${pending ? `<button class="pl-go works-confirm" data-action="confirm-work" ${check?.ok ? '' : 'disabled'}>Confirm</button>` : ''}<button class="pl-x works-cancel" data-action="cancel-tool" aria-label="Cancel placement">${ico('close', 22)}<span>Cancel</span></button></span>`;
+  const markup = `<span class="pl-ico">${portrait(tool, 72)}</span><span class="pl-main"><strong>${e(nameOf(tool))}${pending ? ` · parcel ${world.map.tiles[id].x + 1}, ${world.map.tiles[id].y + 1}` : ''}</strong>${chips}${benefit ? `<small class="pl-benefit">${e(benefit)}</small>` : ''}<small>${p.cost.purse === 'family' ? 'Paid from the family purse' : 'Paid from the treasury'} · upkeep ${p.monthlyUpkeep} a month · about ${def.days} days to build</small>${route || p.roadAccess === null ? '' : `<small>${p.roadAccess ? 'Street to forum: connected' : 'No street to the forum yet'}</small>`}<small class="${check ? check.ok ? 'ok' : 'bad' : ''}">${e(hint)}</small>${id === null ? '' : workDetails(p)}${def.role === 'road' && remote.view ? '<small>Shared city: one tile at a time.</small>' : ''}</span><span class="works-actions">${pending ? `<button class="pl-go works-confirm" data-action="confirm-work" ${check?.ok ? '' : 'disabled'}>Confirm</button>` : ''}<button class="pl-x works-cancel" data-action="cancel-tool" aria-label="Cancel placement">${ico('close', 22)}<span>Cancel</span></button></span>`;
   // A HUD refresh between pointer-down and pointer-up must not detach Confirm.
   if (box.workMarkup === markup) return;
   const scroll = box.querySelector?.('.pl-main')?.scrollTop || 0;
@@ -1445,7 +1446,7 @@ function download(text, name) {
 
 // ── Panels ──────────────────────────────────────────────────────────────────
 const PANEL_ICON = { goals: 'target', almanac: 'spring', year: 'laurel', advisors: 'advisors', region: 'region', realm: 'realm', people: 'people', council: 'council', chronicle: 'chronicle', history: 'history', economy: 'economy', resources: 'resources', settings: 'settings', credits: 'laurel', advanced: 'key', howto: 'howto', land: 'land', menu: 'laurel', society: 'society', content: 'puzzle', extensions: 'puzzle', multiplayer: 'network', editor: 'brush' };
-const SHORT_TITLES = { goals: 'Goals', provisions: 'Provisions',  almanac: 'The farmer\u2019s year', advisors: 'At a glance', region: 'Region & trade', people: 'Households', council: 'Council', chronicle: 'Chronicle', economy: 'Accounts', resources: 'Materials', settings: 'Settings', credits: 'Credits', advanced: 'Tabularium', howto: 'How to play', land: 'Land register', menu: 'Ager Romanus' };
+const SHORT_TITLES = { goals: 'Goals', provisions: 'Provisions',  almanac: 'The farmer\u2019s year', advisors: 'At a glance', region: 'Neighbours & supply', people: 'Households', council: 'Council', chronicle: 'Chronicle', economy: 'Accounts', resources: 'Works & trades', settings: 'Settings', credits: 'Credits', advanced: 'Tabularium', howto: 'How to play', land: 'Land register', menu: 'Ager Romanus' };
 function setHeader(name, title, kicker = '') {
   $('#panel-emblem').innerHTML = ico(PANEL_ICON[name] || name, 44);
   $('#modal-title').textContent = readable(title);
@@ -1661,16 +1662,17 @@ function renderPanelBody() {
   if (panel === 'economy') body.querySelector('.register').insertAdjacentHTML('afterbegin', publicProjectsPanel(world));
   if (panel === 'resources') body.querySelector('.register').insertAdjacentHTML('afterbegin', tradesPanel(world));
   if (panel === 'region') body.querySelector('.register').insertAdjacentHTML('afterbegin', worldPanel(world));
-  if (panel === 'council' && !remote.view) body.querySelector('.register').insertAdjacentHTML('afterbegin', inquestBanner);
+  if (panel === 'council' && !remote.view) body.querySelector('.register').insertAdjacentHTML('beforeend', inquestBanner);
   if (panel === 'council') body.querySelector('.register').insertAdjacentHTML('beforeend', standingHTML(settings.standing, institutionalProfile(world)));
   if (panel === 'advisors') {
-    if(watchAvailable(world)&&!lessonOf(world))body.insertAdjacentHTML('afterbegin',`<button class="secondary with-ico nw-open" data-action="night-watch">${ico('firewatch',26)} Night watch · post crews →</button>`);
     // What needs an answer goes above the advisers' notes; the trend lines sit under the town's four figures.
     const asks = needsNow(world);
     (body.querySelector('.vnotes-title') ?? body.querySelector('.register')).insertAdjacentHTML('beforebegin', trendStrip(series) + (asks.length ? `<h3 class="vnotes-title">Waiting for you</h3>${needsHTML(asks)}` : ''));
   }
   const ledger = { people: 'Household registers', council: appointed(world)?'Command review':'Offices & votes', region: 'Letters & agreements', land: 'Deeds, leases & credit' }[panel];
-  if (ledger) body.querySelector('.register').insertAdjacentHTML('afterbegin', `<button class="secondary with-ico" data-panel="society" data-tip="Open Civic registers">${ico('society', 20)} ${ledger}</button>`);
+  // Each of these opens the Civic registers at its own ledger, and says so: one page under four names read as four pages.
+  const ledgerAt = { people: 2, council: 0, region: 5, land: 3 }[panel];
+  if (ledger) body.querySelector('.register').insertAdjacentHTML(panel === 'council' ? 'beforeend' : 'afterbegin', `<p class="ledger-link"><button class="secondary with-ico" data-panel="society" data-goto-ledger="${ledgerAt}" data-tip="Open this ledger in the Civic registers">${ico('society', 20)} ${ledger} <span aria-hidden="true">→</span></button><small>in the Civic registers</small></p>`);
   if(panel==='region'&&world.logistics){
     const desk=document.createElement('section');
     desk.className='itinerary';
@@ -1684,7 +1686,7 @@ const panelKey = () => panel === 'realm' ? `realm:${realmTab()}` : panel;
 /** The tabs of a hub the player may open now: realm tabs need the realm ruleset, lessons show only what they teach. */
 function hubTabs(hub) {
   const lesson = started ? lessonOf(world) : null;
-  return HUBS[hub][1].filter(([key]) => { const base = key.split(':')[0]; return (base !== 'realm' || world?.settlement?.realm) && (key !== 'weather' || canTend(world)) && (key !== 'signals' || canSignal(world)) && (key !== 'water' || waterAvailable(world)) && (key !== 'fair' || canFair(world)) && (key !== 'provisions' || world?.economy) && (key !== 'realm:peoples' || world.settlement.realm.peoples.length) && (!lesson || base === 'history' || lesson.panels.includes(base)); });
+  return HUBS[hub][1].filter(([key]) => { const base = key.split(':')[0]; return (base !== 'realm' || world?.settlement?.realm) && (key !== 'weather' || canTend(world)) && (key !== 'signals' || canSignal(world)) && (key !== 'quarter' || watchAvailable(world)) && (key !== 'water' || waterAvailable(world)) && (key !== 'fair' || canFair(world)) && (key !== 'provisions' || world?.economy) && (key !== 'realm:peoples' || world.settlement.realm.peoples.length) && (!lesson || base === 'history' || lesson.panels.includes(base)); });
 }
 function openHub(hub) { const tabs = hubTabs(hub); if (tabs.length) openPanel(tabs.some(([k]) => k === lastTab[hub]) ? lastTab[hub] : tabs[0][0]); }
 function renderHubTabs() {
@@ -1864,6 +1866,7 @@ function holdAudience() {
   if (!walking()) toggleWalk(true, { x: t.x + .5, z: t.y + .5 });
   if (walking()) toggleIndoors(id);
 }
+document.addEventListener('click', ev => { const b = ev.target.closest?.('[data-goto-ledger]'); if (b) requestAnimationFrame(() => $(`#modal-body .ledger-nav [data-ledger="${b.dataset.gotoLedger}"]`)?.click()); });
 renderer.onIndoor = () => { document.body.classList.remove('indoors'); walkShown = houseShown = audienceShown = ''; updateAudience(null); updateWalk(); };
 // A footfall for every pace walked: the ground under the walker decides how it sounds.
 let stepAt = null, stepRun = 0;
@@ -2699,3 +2702,19 @@ updateHUD();
 syncLenses();
 // Everything behind the title card is drawn: let it go.
 { const boot = $('#boot'); boot.classList.add('done'); setTimeout(() => boot.remove(), 450); }
+// A bar that scrolls sideways says so: its cut edge fades while more lies beyond it.
+{
+  const bars = () => [$('#hub-tabs'), $('.ledger')].filter(Boolean);
+  const mark = bar => {
+    const more = bar.scrollWidth - bar.clientWidth;
+    bar.classList.toggle('more-left', bar.scrollLeft > 4);
+    bar.classList.toggle('more-right', more - bar.scrollLeft > 4);
+  };
+  const markAll = () => bars().forEach(mark);
+  for (const bar of bars()) {
+    bar.addEventListener('scroll', () => mark(bar), { passive: true });
+    new MutationObserver(() => { mark(bar); bar.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }).observe(bar, { childList: true });
+  }
+  addEventListener('resize', markAll, { passive: true });
+  markAll();
+}

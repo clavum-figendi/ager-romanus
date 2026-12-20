@@ -59,7 +59,7 @@ export function seasonalOutlook(w) {
       : w.health < 60 ? ['Poor health', 'Health below 60']
       : stored < w.population * 18 ? ['Need stores', 'Town and farms hold less than half a year of grain']
       : (w.stats.lastHarvest ?? 0) < w.population * 40 ? ['Settlers wait', w.stats.lastHarvest ? 'Last harvest below 40 grain per resident' : 'Awaiting the first harvest']
-      : [`Arrivals? ${days}d`, 'Conditions currently favour settlers'];
+      : [`Settlers in ${days}d`, 'Conditions favour new settlers at the next quarter day'];
     outlook.population = label;
     outlook.migration = `Migration in ${days} days if conditions allow · ${reason}`;
   }

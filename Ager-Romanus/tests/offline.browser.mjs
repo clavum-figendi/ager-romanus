@@ -28,7 +28,7 @@ const browser=await chromium.launch();try{
  await page.keyboard.press('Escape');
  for(const overlay of ['ownership','food','access','resources','density','none'])await selectOverlay(page,overlay);
  await page.locator('#world').focus();
- await page.keyboard.press('r');assert.equal(await page.locator('#modal-title').textContent(),'Region & trade');await page.keyboard.press('Escape');
+ await page.keyboard.press('r');assert.equal(await page.locator('#modal-title').textContent(),'Neighbours & supply');await page.keyboard.press('Escape');
  assert.deepEqual(external,[]);assert.deepEqual(errors,[]);
  console.log('Offline packaged build PASS: file:// launch, zero network requests, reduced-motion preference, real WebAudio nonzero signal and suspension, corrupted-save rejection without state change, downloadable save, overlays and keyboard navigation.');
 }finally{await browser.close();}

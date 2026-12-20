@@ -193,7 +193,7 @@ export class RegionalView extends AtlasView{
     for(let i=1;i<bends.length-1;i++)c.quadraticCurveTo(bends[i].x,bends[i].y,(bends[i].x+bends[i+1].x)/2,(bends[i].y+bends[i+1].y)/2);c.lineTo(to.x,to.y);}
    c.strokeStyle=sea?'#e9f0ef99':'#f3e4c0bb';c.lineWidth=sea?2.4:4.4;c.setLineDash(sea?[2,6]:[]);c.stroke();
    c.strokeStyle=closed?'#a3362a':sea?'#2d5866':river?'#3f7486':'#7a5638';c.lineWidth=sea?1.4:1.8;c.setLineDash(sea?[2,6]:river?[10,4]:[7,3]);c.stroke();c.setLineDash([]);
-   const lx=mid?.x??(mx+cx)/2,ly=mid?.y??(my+cy)/2,label=`${closed?'✕ ':''}${r.travelDays} d`;c.font='bold 11px Georgia';const tw=c.measureText(label).width+10;
+   const lx=mid?.x??(mx+cx)/2,ly=mid?.y??(my+cy)/2,label=`${closed?'✕ ':''}${r.travelDays} d`;c.font='bold 11px Palatino Linotype, Palatino, Book Antiqua, Georgia';const tw=c.measureText(label).width+10;
    c.fillStyle=closed?'#a3362a':'#efe4c4';c.strokeStyle='#5d4b2f';c.lineWidth=1;c.beginPath();c.roundRect?.(lx-tw/2,ly-8,tw,16,8);c.fill();c.stroke();c.fillStyle=closed?'#fff6e6':'#3a2a1d';c.textAlign='center';c.textBaseline='middle';c.fillText(label,lx,ly+.5);c.restore();
    if(to.x>-40&&to.x<this.width+40&&to.y>-40&&to.y<this.height+40&&!atlasNames.has(n.name)){
     c.save();c.fillStyle='#40503a33';c.beginPath();c.ellipse(to.x,to.y+6,16,7,0,0,Math.PI*2);c.fill();
@@ -227,8 +227,8 @@ export class RegionalView extends AtlasView{
   const out={boxes:[],at:new Map()},w=this.world,home=placeForWorld(w);
   if(this.level!=='region'||!this.profile||!home||!w?.neighbors)return out;
   const scale=Math.max(.73,Math.min(1.45,Math.sqrt(this.camera.zoom/1.65))),h=this.project(home.lon,home.lat),atlas=new Set(this.places().map(p=>p.name));
-  c.save();c.font='bold 15px Georgia';const hw=c.measureText(home.name).width/2+6;out.boxes.push([h.x-hw,h.y+23*scale,h.x+hw,h.y+23*scale+23],[h.x-46*scale,h.y-34*scale,h.x+46*scale,h.y+23*scale]);
-  c.font='italic 13px Georgia, "Times New Roman", serif';
+  c.save();c.font='bold 15px Palatino Linotype, Palatino, Book Antiqua, Georgia';const hw=c.measureText(home.name).width/2+6;out.boxes.push([h.x-hw,h.y+23*scale,h.x+hw,h.y+23*scale+23],[h.x-46*scale,h.y-34*scale,h.x+46*scale,h.y+23*scale]);
+  c.font='italic 13px Palatino Linotype, Palatino, Book Antiqua, Georgia, "Times New Roman", serif';
   for(const n of w.neighbors){
    const at=PLACE_COORDINATES[n.name];if(!at||atlas.has(n.name)||out.at.has(n.name))continue;
    const p=this.project(at[0],at[1]),half=(c.measureText(n.name).width+n.name.length)/2+5;
@@ -240,7 +240,7 @@ export class RegionalView extends AtlasView{
  // Writes a name at the first free spot around its anchor (on it, below, above, right, left) and claims the spot; a name
  // with nowhere to go is left out unless it must be written.
  name(c,text,x,y,options,shifts=[[0,0],[0,1],[0,-1],[1,0],[-1,0]],always=false){
-  c.save();c.font=`italic ${options.size}px Georgia, "Times New Roman", serif`;const half=(c.measureText(text).width+options.spacing*text.length)/2+4,tall=options.size*.7;c.restore();
+  c.save();c.font=`italic ${options.size}px Palatino Linotype, Palatino, Book Antiqua, Georgia, "Times New Roman", serif`;const half=(c.measureText(text).width+options.spacing*text.length)/2+4,tall=options.size*.7;c.restore();
   const spots=shifts.map(([sx,sy])=>[x+sx*(half+12),y+sy*tall*2.2]),box=([px,py])=>[px-half,py-tall,px+half,py+tall];
   const spot=spots.find(s=>!this.taken.some(b=>overlaps(b,box(s))))??(always?spots[0]:null);if(!spot)return;
   this.taken.push(box(spot));mapName(c,text,...spot,options);
@@ -307,7 +307,7 @@ export class RegionalView extends AtlasView{
   const priorities=[...this.markers].sort((a,b)=>Number(b.place.id===this.selected)*8+Number(b.place.id==='roma')*4+Number(b.place.id==='ostia')*3-(Number(a.place.id===this.selected)*8+Number(a.place.id==='roma')*4+Number(a.place.id==='ostia')*3));
   for(const m of priorities){
    const important=['roma','ostia'].includes(m.place.id)||m.place.id===this.selected||m.place.id===home?.id;
-   c.font=`${important?'bold ':''}${world?12:m.place.id==='roma'?19:15}px Georgia`;
+   c.font=`${important?'bold ':''}${world?12:m.place.id==='roma'?19:15}px Palatino Linotype, Palatino, Book Antiqua, Georgia`;
    const w=c.measureText(m.place.name).width+12,box={x:m.x-w/2,y:m.y+(m.place.id==='roma'?32:23)*scale,w,h:23};
    if(occupied.some(b=>box.x<b.x+b.w&&box.x+box.w>b.x&&box.y<b.y+b.h&&box.y+box.h>b.y)&&!important)continue;
    c.textAlign='center';c.lineJoin='round';c.strokeStyle='#eee5c9';c.lineWidth=4;c.strokeText(m.place.name,m.x,box.y+16);c.fillStyle='#303c2a';c.fillText(m.place.name,m.x,box.y+16);m.labelBox=box;occupied.push(box);
@@ -346,7 +346,7 @@ export class RegionalView extends AtlasView{
    }else if(m.kind==='army'){c.fillStyle='#8e2a1e';c.beginPath();c.moveTo(0,8);c.lineTo(0,-16);c.stroke();c.beginPath();c.moveTo(0,-16);c.lineTo(14,-11);c.lineTo(0,-6);c.closePath();c.fill();c.stroke();}
    else if(m.kind==='fleet'){c.fillStyle='#3b2a20';c.beginPath();c.moveTo(-11,2);c.lineTo(11,2);c.lineTo(7,7);c.lineTo(-7,7);c.closePath();c.fill();c.fillStyle='#b8402c';c.beginPath();c.moveTo(0,0);c.lineTo(0,-15);c.lineTo(9,-3);c.closePath();c.fill();c.stroke();}
    else{c.fillStyle='#c4462f';c.beginPath();c.moveTo(0,-14);c.lineTo(12,7);c.lineTo(-12,7);c.closePath();c.fill();c.stroke();c.fillStyle='#fff3dc';c.fillRect(-1.2,-7,2.4,8);c.fillRect(-1.2,3,2.4,2.4);}
-   c.font='italic 12px Georgia';c.textAlign='center';c.lineJoin='round';c.strokeStyle='#efe4c6';c.lineWidth=3.5;c.strokeText(m.label,0,22);c.fillStyle='#5a1f15';c.fillText(m.label,0,22);c.restore();
+   c.font='italic 12px Palatino Linotype, Palatino, Book Antiqua, Georgia';c.textAlign='center';c.lineJoin='round';c.strokeStyle='#efe4c6';c.lineWidth=3.5;c.strokeText(m.label,0,22);c.fillStyle='#5a1f15';c.fillText(m.label,0,22);c.restore();
   }
  }
  era(){return politicalEra((this.world?.startYearBCE||240)-Math.floor((this.world?.day||0)/360));}
@@ -376,7 +376,7 @@ export class RegionalView extends AtlasView{
    c.save();c.setLineDash([6,5]);c.strokeStyle='#6e1f16cc';c.lineWidth=1.6;c.lineJoin='round';c.beginPath();course.forEach((p,j)=>j?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.stroke();c.setLineDash([]);
    if(this.miniature(c,v.mode==='road'?'caravan':'ship',x,y,(b.x<a.x)===(f<.5)))c.translate(0,21);
    else {c.fillStyle=v.mode==='road'?'#e9d29a':'#f3e7c6';c.strokeStyle='#6e1f16';c.lineWidth=2;c.beginPath();c.arc(x,y,7,0,7);c.fill();c.stroke();}
-   c.font='bold 11px Georgia';c.textAlign='left';c.lineJoin='round';c.lineWidth=3;c.strokeStyle='#f1e7c8';c.strokeText(label,x+11,y+4);c.fillStyle='#3c2d1c';c.fillText(label,x+11,y+4);c.restore();
+   c.font='bold 11px Palatino Linotype, Palatino, Book Antiqua, Georgia';c.textAlign='left';c.lineJoin='round';c.lineWidth=3;c.strokeStyle='#f1e7c8';c.strokeText(label,x+11,y+4);c.fillStyle='#3c2d1c';c.fillText(label,x+11,y+4);c.restore();
   }
  }
  /** Messengers, voters, the levy and carts of grain on the roads: a figure on the line to where they are bound, nearer as their days say. */
@@ -391,7 +391,7 @@ export class RegionalView extends AtlasView{
    c.save();c.setLineDash([3,4]);c.strokeStyle='#3c2d1c99';c.lineWidth=1.4;c.beginPath();c.moveTo(from.x,from.y);c.lineTo(x,y);c.stroke();c.setLineDash([]);
    if(this.miniature(c,t.kind,x,y,(to.x<from.x)===t.out))c.translate(0,21);
    else {c.fillStyle=t.kind==='soldiers'?'#a5483a':t.kind==='voters'?'#efe9da':t.kind==='envoy'?'#d9b25a':'#e9d29a';c.strokeStyle='#3c2d1c';c.lineWidth=2;c.beginPath();c.moveTo(x,y-8);c.lineTo(x+7,y);c.lineTo(x,y+8);c.lineTo(x-7,y);c.closePath();c.fill();c.stroke();}
-   c.font='bold 11px Georgia';c.textAlign='left';c.lineJoin='round';c.lineWidth=3;c.strokeStyle='#f1e7c8';c.strokeText(label,x+11,y+4);c.fillStyle='#3c2d1c';c.fillText(label,x+11,y+4);c.restore();
+   c.font='bold 11px Palatino Linotype, Palatino, Book Antiqua, Georgia';c.textAlign='left';c.lineJoin='round';c.lineWidth=3;c.strokeStyle='#f1e7c8';c.strokeText(label,x+11,y+4);c.fillStyle='#3c2d1c';c.fillText(label,x+11,y+4);c.restore();
   }
  }
  furniture(c){
@@ -403,7 +403,7 @@ export class RegionalView extends AtlasView{
   cartouche(c,96,96,world?this.era().label:`Territory of ${home?.name??'the town'}`,`${year} BCE · ${world?'powers and frontiers':'relief, woods, rivers and roads'}`);
   compassRose(c,this.width-64,205,32);
   const a=this.project(12,42),b=this.project(12,42+10/111.32);scaleBar(c,100,this.height-58,Math.abs(a.y-b.y)/10);
-  c.save();c.font='10px Georgia';c.fillStyle='#fff0cb';c.textAlign='right';c.fillText(world?'Pleiades · Natural Earth · © OpenStreetMap':'Pleiades · Natural Earth · © OSM · Mapzen / Copernicus · Itiner-e',this.width-200,this.height-12);c.restore();
+  c.save();c.font='10px Palatino Linotype, Palatino, Book Antiqua, Georgia';c.fillStyle='#fff0cb';c.textAlign='right';c.fillText(world?'Pleiades · Natural Earth · © OpenStreetMap':'Pleiades · Natural Earth · © OSM · Mapzen / Copernicus · Itiner-e',this.width-200,this.height-12);c.restore();
  }
  destroy(){
   if(this.destroyed)return;for(const image of Object.values(this.images||{})){image.onload=null;image.onerror=null;}

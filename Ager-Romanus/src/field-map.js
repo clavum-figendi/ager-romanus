@@ -138,16 +138,16 @@ export function paintSurvey(canvas,model,culture,layer,selected,work,jobs){
   drawRuralBuilding(c,x,y-27,{culture,rank:e.id%3,scale:.51});
   c.fillStyle=e.id===selected?'#872817':'#372a1ce6';c.strokeStyle='#ffe2a3';c.lineWidth=3;
   c.beginPath();c.roundRect(x-35,y-3,70,51,13);c.fill();c.stroke();
-  c.fillStyle='#fff0c7';c.font='bold 39px Georgia';c.textAlign='center';c.fillText(String(e.id+1),x,y+35);
+  c.fillStyle='#fff0c7';c.font='bold 39px Palatino Linotype, Palatino, Book Antiqua, Georgia';c.textAlign='center';c.fillText(String(e.id+1),x,y+35);
  }
  for(const h of model.hamlets)drawRuralBuilding(c,h.x,h.y,{culture,rank:0,scale:.46});
  const {x,y,name}=model.city;
  for(const [dx,dy] of [[-45,-30],[35,-24],[0,0]])drawRuralBuilding(c,x+dx,y+dy,{culture,rank:3,scale:.72});
- c.textAlign='center';c.font='bold 36px Georgia';c.lineWidth=9;c.strokeStyle='#f8ebc6';c.strokeText(name,x,y+36);c.fillStyle='#512d1b';c.fillText(name,x,y+36);
+ c.textAlign='center';c.font='bold 36px Palatino Linotype, Palatino, Book Antiqua, Georgia';c.lineWidth=9;c.strokeStyle='#f8ebc6';c.strokeText(name,x,y+36);c.fillStyle='#512d1b';c.fillText(name,x,y+36);
  if(model.geo){
   compassRose(c,86,118,66);
   c.fillStyle='#fff1ccdf';c.fillRect(25,H-100,346,75);
-  c.font='bold 28px Georgia';c.fillStyle='#3c2616';c.fillText('1 Roman mile · 1.48 km',198,H-63);
+  c.font='bold 28px Palatino Linotype, Palatino, Book Antiqua, Georgia';c.fillStyle='#3c2616';c.fillText('1 Roman mile · 1.48 km',198,H-63);
   line(c,[[50,H-44],[346,H-44]],'#382717',7);
   for(const u of [50,198,346])line(c,[[u,H-55],[u,H-35]],'#382717',5);
  }

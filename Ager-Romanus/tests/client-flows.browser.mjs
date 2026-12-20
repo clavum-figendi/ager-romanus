@@ -80,7 +80,7 @@ test('resolved conditional judgment focuses its ledger, not BODY',async t=>{
 });
 test('keyboard submit retains equivalent control, disclosure, scroll and modal Tab',async t=>{
  const page=await fresh(t);await panel(page,'people');await panel(page,'society');
- const button=page.locator('[data-society-command=platform] button');await button.focus();await page.keyboard.press('Enter');
+ const button=page.locator('[data-society-command=platform] button');if(!await button.isVisible())await page.locator('.ledger-nav [data-ledger="0"]').click();await button.focus();await page.keyboard.press('Enter');
  assert.equal(await button.evaluate(el=>el===document.activeElement),true,'rerender lost keyboard submit focus');
  await page.keyboard.press('Tab');assert.equal(await page.evaluate(()=>document.querySelector('#modal').contains(document.activeElement)),true);
  await page.locator('#modal-body details').evaluateAll(es=>es.forEach(e=>e.open=true));const ritual=page.locator('[data-society-command=calendar]').nth(1),funding=ritual.locator('[name=source]');await funding.focus();

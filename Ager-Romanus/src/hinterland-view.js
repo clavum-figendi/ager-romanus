@@ -85,12 +85,12 @@ export class HinterlandView{
   for(const m of MARSHES){const ring=m.ring.map(([lon,lat])=>geo.project(lon,lat));if(!ring.some(([x,y])=>x>-200&&x<RURAL_WIDTH+200&&y>-200&&y<RURAL_HEIGHT+200))continue;
    c.beginPath();ring.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle='#6f907fcc';c.fill();c.save();c.clip();c.strokeStyle='#4f6b4a';c.lineWidth=1.6;
    for(let y=-200;y<RURAL_HEIGHT+200;y+=13)for(let x=-200+(y%26?6:0);x<RURAL_WIDTH+200;x+=17){c.beginPath();c.moveTo(x,y);c.lineTo(x-2,y-8);c.moveTo(x+3,y);c.lineTo(x+4,y-7);c.stroke();}
-   c.restore();const [mx,my]=ring.reduce(([a,b],[x,y])=>[a+x/ring.length,b+y/ring.length],[0,0]);c.font='italic 15px Georgia';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#e9f0dfcc';c.strokeText(m.name,mx,my);c.fillStyle='#24453a';c.fillText(m.name,mx,my);}
+   c.restore();const [mx,my]=ring.reduce(([a,b],[x,y])=>[a+x/ring.length,b+y/ring.length],[0,0]);c.font='italic 15px Palatino Linotype, Palatino, Book Antiqua, Georgia';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#e9f0dfcc';c.strokeText(m.name,mx,my);c.fillStyle='#24453a';c.fillText(m.name,mx,my);}
   for(const r of geo.rivers){line(r,'#4b7f87',20);line(r,'#6aa2a6',12);}
   for(const r of geo.roads){line(r,'#6d6450',13);line(r,'#b8ab8c',8);line(r,'#8d826a',1.4,[3,9]);}
   for(const t of geo.tracks){line(t,'#7b7056',9);line(t,'#cdb88c',5);}
   for(const [x,y,k] of this.geoWoods)k<.16?pine(x,y,10+k*18):k<.26?cypress(x,y,7+k*9):tree(x,y,8+k*6);
-  for(const s of ANCIENT_SEA){const p=s.shore.map(([lon,lat])=>geo.project(lon,lat)),mid=p[Math.floor(p.length/2)];if(mid[0]<0||mid[0]>RURAL_WIDTH||mid[1]<0||mid[1]>RURAL_HEIGHT)continue;line(p,'#f1e6c4aa',2,[8,6]);c.font='italic 14px Georgia';c.textAlign='left';c.fillStyle='#f1e6c4';c.fillText('shore c. 200 BCE',mid[0]+12,mid[1]+30);}
+  for(const s of ANCIENT_SEA){const p=s.shore.map(([lon,lat])=>geo.project(lon,lat)),mid=p[Math.floor(p.length/2)];if(mid[0]<0||mid[0]>RURAL_WIDTH||mid[1]<0||mid[1]>RURAL_HEIGHT)continue;line(p,'#f1e6c4aa',2,[8,6]);c.font='italic 14px Palatino Linotype, Palatino, Book Antiqua, Georgia';c.textAlign='left';c.fillStyle='#f1e6c4';c.fillText('shore c. 200 BCE',mid[0]+12,mid[1]+30);}
  }
  // The town itself: wall circuit with towers, roofs and its name.
  drawTown(c,town,cell,house){
@@ -98,7 +98,7 @@ export class HinterlandView{
   c.beginPath();ring.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle='#d2c29a';c.fill();c.strokeStyle='#8d7d5d';c.lineWidth=9;c.stroke();c.strokeStyle='#c9b78f';c.lineWidth=4;c.stroke();
   for(const [x,y] of ring.filter((_,k)=>k%3===0)){c.fillStyle='#a89772';c.fillRect(x-8,y-14,16,18);c.fillStyle='#d8c9a1';c.fillRect(x-8,y-18,16,5);}
   for(const [dx,dy,k] of [[-40,-24,.75],[2,-38,.85],[44,-20,.7],[-55,12,.7],[-12,4,1],[36,18,.75],[-28,40,.7],[18,44,.65]])house(town.x+dx,town.y+dy,k);
-  c.font='bold 22px Georgia';c.textAlign='center';c.lineWidth=5;c.strokeStyle='#f3e8c8';c.strokeText(town.name,town.x,town.y-r*.86-16);c.fillStyle='#2f2416';c.fillText(town.name,town.x,town.y-r*.86-16);
+  c.font='bold 22px Palatino Linotype, Palatino, Book Antiqua, Georgia';c.textAlign='center';c.lineWidth=5;c.strokeStyle='#f3e8c8';c.strokeText(town.name,town.x,town.y-r*.86-16);c.fillStyle='#2f2416';c.fillText(town.name,town.x,town.y-r*.86-16);
  }
  // The town as it stands, drawn at the size of the town's place on this map: the ground inside the circuit, its
  // streets, a roof for every house and a pale block for every public work, and the walls with their towers, all from
@@ -140,7 +140,7 @@ export class HinterlandView{
   }
   for(const {points,closed} of townWalls(map)){c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(X(x),Y(y)):c.moveTo(X(x),Y(y)));if(closed)c.closePath();c.lineJoin='round';c.strokeStyle='#76654a';c.lineWidth=Math.max(4,k*.5);c.stroke();c.strokeStyle='#d3c196';c.lineWidth=Math.max(1.5,k*.2);c.stroke();}
   for(const p of wallPieces(map))if(p.kind==='tower'&&p.x>=x0-2&&p.x<=x1+3&&p.y>=y0-2&&p.y<=y1+3){const r=Math.max(3,k*.42);c.fillStyle='#7d6c4c';c.fillRect(X(p.x)-r,Y(p.y)-r*1.3,r*2,r*2.2);c.fillStyle='#dccb9f';c.fillRect(X(p.x)-r,Y(p.y)-r*1.3,r*2,r*.7);}
-  const ty=Y(y0)-16;c.font='bold 22px Georgia';c.textAlign='center';c.lineWidth=5;c.strokeStyle='#f3e8c8';c.strokeText(town.name,town.x,ty);c.fillStyle='#2f2416';c.fillText(town.name,town.x,ty);
+  const ty=Y(y0)-16;c.font='bold 22px Palatino Linotype, Palatino, Book Antiqua, Georgia';c.textAlign='center';c.lineWidth=5;c.strokeStyle='#f3e8c8';c.strokeText(town.name,town.x,ty);c.fillStyle='#2f2416';c.fillText(town.name,town.x,ty);
   return true;
  }
  // Names share the sheet: a name takes the first of its spots (x, y, in map units) that no earlier name covers and
@@ -156,7 +156,7 @@ export class HinterlandView{
   */
  drawTraffic(c,town){
   const w=this.world,geo=this.model.geo,reach=geo?geo.cell*4.6:430,bearing=i=>geo?.bearings?.[i]??i*Math.PI/2+Math.PI/4,at=(a,k)=>[town.x+Math.cos(a)*reach*k,town.y+Math.sin(a)*reach*k];
-  const tag=(x,y,text,fill='#f3e7c6',ink='#3c2d1c')=>{c.font='600 13px Palatino, "Book Antiqua", Georgia, serif';c.textAlign='center';const tw=c.measureText(text).width+16;[x,y]=this.spot(c,text,[0,28,-34,56].map(dy=>[x,y+21+dy]));y-=21;c.fillStyle=fill;c.strokeStyle='#6b5a3a';c.lineWidth=1.2;c.beginPath();c.roundRect(x-tw/2,y+10,tw,22,11);c.fill();c.stroke();c.fillStyle=ink;c.fillText(text,x,y+26);};
+  const tag=(x,y,text,fill='#f3e7c6',ink='#3c2d1c')=>{c.font='600 13px Palatino, "Book Antiqua", Palatino Linotype, Palatino, Book Antiqua, Georgia, serif';c.textAlign='center';const tw=c.measureText(text).width+16;[x,y]=this.spot(c,text,[0,28,-34,56].map(dy=>[x,y+21+dy]));y-=21;c.fillStyle=fill;c.strokeStyle='#6b5a3a';c.lineWidth=1.2;c.beginPath();c.roundRect(x-tw/2,y+10,tw,22,11);c.fill();c.stroke();c.fillStyle=ink;c.fillText(text,x,y+26);};
   const rider=(x,y,cloak)=>{c.fillStyle='#2f2a1c44';c.beginPath();c.ellipse(x+5,y+3,17,5,0,0,7);c.fill();c.fillStyle='#8f7355';c.beginPath();c.ellipse(x,y-9,14,7,0,0,7);c.fill();c.beginPath();c.ellipse(x+15,y-15,6,5,-.5,0,7);c.fill();c.fillRect(x+13,y-23,2,5);c.fillRect(x+17,y-23,2,5);for(const u of [-9,-4,6,10])c.fillRect(x+u,y-5,2.4,9);c.fillStyle=cloak;c.fillRect(x-4,y-25,8,14);c.fillStyle='#b9946b';c.beginPath();c.arc(x,y-29,4.2,0,7);c.fill();c.fillStyle='#4a3a2a';c.beginPath();c.arc(x,y-30.5,4.2,Math.PI,0);c.fill();};
   const pack=(x,y)=>{c.fillStyle='#2f2a1c44';c.beginPath();c.ellipse(x+5,y+3,17,5,0,0,7);c.fill();c.fillStyle='#a08663';c.beginPath();c.ellipse(x,y-9,13,6.5,0,0,7);c.fill();c.beginPath();c.ellipse(x+14,y-14,5.5,4.5,-.5,0,7);c.fill();for(const u of [-9,-4,6,10])c.fillRect(x+u,y-5,2.4,9);c.fillStyle='#d9c898';c.beginPath();c.ellipse(x-1,y-16,9,5,0,0,7);c.fill();c.strokeStyle='#6f5236';c.lineWidth=1;c.beginPath();c.moveTo(x-1,y-21);c.lineTo(x-1,y-4);c.stroke();};
   const spearmen=(x,y,n,tunic,shield)=>{for(let i=0;i<n;i++){const u=x+(i%4-1.5)*11+(Math.floor(i/4)%2)*5,v=y+Math.floor(i/4)*9;c.fillStyle='#2f2a1c33';c.beginPath();c.ellipse(u+3,v+2,6,2,0,0,7);c.fill();c.fillStyle=tunic;c.fillRect(u-3,v-13,6,10);c.fillStyle='#b9946b';c.beginPath();c.arc(u,v-16,3,0,7);c.fill();c.fillStyle=shield;c.beginPath();c.ellipse(u-4,v-8,3,5,0,0,7);c.fill();c.strokeStyle='#5c5040';c.lineWidth=1;c.beginPath();c.moveTo(u+4,v-2);c.lineTo(u+4,v-24);c.stroke();}};
@@ -326,9 +326,9 @@ export class HinterlandView{
   if(geo){if(!this.drawTownPlan(c,town,geo.cell))this.drawTown(c,town,geo.cell,house);
    // The town map's window: the city view shows this square; each holding lies out in the direction of its parcel there.
    const win=geo.window,frame=roughRing([[win.x,win.y],[win.x+win.w,win.y],[win.x+win.w,win.y+win.h],[win.x,win.y+win.h]],22,3);c.setLineDash([2,9]);c.lineCap='round';c.strokeStyle='#3c2f1caa';c.lineWidth=3;c.beginPath();frame.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.stroke();c.setLineDash([]);c.lineCap='butt';
-   c.font='italic 13px Georgia';c.textAlign='left';c.fillStyle='#2f2416';c.fillText('Town map',win.x+6,win.y+win.h-8);}
+   c.font='italic 13px Palatino Linotype, Palatino, Book Antiqua, Georgia';c.textAlign='left';c.fillStyle='#2f2416';c.fillText('Town map',win.x+6,win.y+win.h-8);}
   else{for(const [dx,dy,k]of [[-35,3,1.1],[0,-15,1.7],[40,4,1],[-6,28,.8]])house(town.x+dx,town.y+dy,k);
-  c.fillStyle='#344a32';c.font='bold 21px Georgia';c.textAlign='center';c.fillText('TO TOWN',town.x,town.y-58);}
+  c.fillStyle='#344a32';c.font='bold 21px Palatino Linotype, Palatino, Book Antiqua, Georgia';c.textAlign='center';c.fillText('TO TOWN',town.x,town.y-58);}
   this.workerCount=0;
   const contracts=new Map((this.world.queue??[]).filter(j=>j.type==='field').map(j=>[j.data.estate,j.data.task]));
   for(const e of this.model.estates){const rank=wealth(e),selected=this.selection?.kind==='estate'&&this.selection.id===e.id;
@@ -346,16 +346,16 @@ export class HinterlandView{
    if(contracts.get(e.id)==='hands')this.workerCount+=drawRuralWorkers(c,e,this.presentationDay,{reducedMotion:this.reducedMotion,contract:true}).length;
    if(contracts.get(e.id)==='manure')drawRuralCart(c,{x:e.x-34,y:e.y+38,heading:Math.PI,commodity:'manure',quantity:1},0,{reducedMotion:true});
    if(selected){c.fillStyle='#fff1ba';c.beginPath();c.arc(e.x,e.y-42,8,0,Math.PI*2);c.fill();}
-   if(selected||this.hover?.kind==='estate'&&this.hover.id===e.id){c.textAlign='center';c.font='bold 15px Georgia';c.lineWidth=4;c.strokeStyle='#f7edcf';c.strokeText(e.name,e.x,e.y-68);c.fillStyle='#342b1e';c.fillText(e.name,e.x,e.y-68);c.font='12px Georgia';c.strokeText(detail.activity,e.x,e.y+78);c.fillText(detail.activity,e.x,e.y+78);}
+   if(selected||this.hover?.kind==='estate'&&this.hover.id===e.id){c.textAlign='center';c.font='bold 15px Palatino Linotype, Palatino, Book Antiqua, Georgia';c.lineWidth=4;c.strokeStyle='#f7edcf';c.strokeText(e.name,e.x,e.y-68);c.fillStyle='#342b1e';c.fillText(e.name,e.x,e.y-68);c.font='12px Palatino Linotype, Palatino, Book Antiqua, Georgia';c.strokeText(detail.activity,e.x,e.y+78);c.fillText(detail.activity,e.x,e.y+78);}
    if(!selected&&s>(geo?1.3:.5)&&!this.world.settlement?.world?.threats.length){const sx=e.x+46,y=e.y+49;c.fillStyle='#f4e9cdee';c.strokeStyle='#6b5332aa';c.lineWidth=1;c.beginPath();c.arc(sx,y,10,0,7);c.fill();c.stroke();c.strokeStyle=e.connected?'#2f6f4a':'#b0402a';c.lineWidth=2.6;c.lineCap='round';c.beginPath();if(e.connected){c.moveTo(sx-4.5,y);c.lineTo(sx-1,y+3.5);c.lineTo(sx+5,y-4);}else{c.moveTo(sx-4,y-4);c.lineTo(sx+4,y+4);c.moveTo(sx+4,y-4);c.lineTo(sx-4,y+4);}c.stroke();}
    if(selected||this.hover?.kind==='estate'&&this.hover.id===e.id){
     // Estate plaque: crop name on a parchment pill and a road-access seal (green = joined to the road network).
-    const label=String(this.world?.content?.crops?.[e.crop]?.name??e.crop)+(e.grove&&!ORCHARD.test(e.crop)?e.grove==='grapes'?' & vines':' & olives':''),y=e.y+49;c.font='600 13px Palatino, "Book Antiqua", Georgia, serif';c.textAlign='center';c.textBaseline='middle';
+    const label=String(this.world?.content?.crops?.[e.crop]?.name??e.crop)+(e.grove&&!ORCHARD.test(e.crop)?e.grove==='grapes'?' & vines':' & olives':''),y=e.y+49;c.font='600 13px Palatino, "Book Antiqua", Palatino Linotype, Palatino, Book Antiqua, Georgia, serif';c.textAlign='center';c.textBaseline='middle';
     const w2=c.measureText(label).width+34;c.fillStyle='#f4e9cdee';c.strokeStyle='#6b5332aa';c.lineWidth=1;c.beginPath();c.roundRect(e.x-w2/2,y-10,w2,20,10);c.fill();c.stroke();
     c.fillStyle='#2b2118';c.fillText(label,e.x-8,y+1);const sx=e.x+w2/2-12;c.fillStyle=e.connected?'#5b9a5a':'#c0503a';c.beginPath();c.arc(sx,y,7,0,7);c.fill();c.strokeStyle='#fff';c.lineWidth=1.8;c.beginPath();
     if(e.connected){c.moveTo(sx-3.2,y);c.lineTo(sx-.8,y+2.6);c.lineTo(sx+3.4,y-2.6);}else{c.moveTo(sx-2.6,y-2.6);c.lineTo(sx+2.6,y+2.6);c.moveTo(sx+2.6,y-2.6);c.lineTo(sx-2.6,y+2.6);}c.stroke();c.textBaseline='alphabetic';
    }
-   for(const site of e.sites){const x=e.x-48,y=e.y+22;house(x,y,.7);c.font='italic 13px Georgia';c.textAlign='center';const at=this.spot(c,site.name,[[x,y+40]],6,true);if(at){c.lineWidth=3;c.strokeStyle='#efe4c6';c.strokeText(site.name,...at);c.fillStyle='#3a2a1d';c.fillText(site.name,...at);}}
+   for(const site of e.sites){const x=e.x-48,y=e.y+22;house(x,y,.7);c.font='italic 13px Palatino Linotype, Palatino, Book Antiqua, Georgia';c.textAlign='center';const at=this.spot(c,site.name,[[x,y+40]],6,true);if(at){c.lineWidth=3;c.strokeStyle='#efe4c6';c.strokeText(site.name,...at);c.fillStyle='#3a2a1d';c.fillText(site.name,...at);}}
   }
   for(const h of this.model.hamlets){const selected=this.selection?.kind==='hamlet'&&this.selection.id===h.id;
    c.beginPath();c.ellipse(h.x,h.y+12,geo?57:77,geo?30:40,0,0,Math.PI*2);c.fillStyle=selected?'#e1ce97':'#c5b28a';c.fill();c.strokeStyle=selected?'#fff0b0':'#a49470';c.lineWidth=selected?4:2;c.stroke();
@@ -363,14 +363,14 @@ export class HinterlandView{
    // Communal well: an architectural feature, not a simulated water service.
    c.beginPath();c.ellipse(h.x+38,h.y+28,7,4,0,0,7);c.fillStyle='#c7c0a1';c.fill();c.strokeStyle='#6b6852';c.lineWidth=2;c.stroke();c.fillStyle='#536b68';c.beginPath();c.ellipse(h.x+38,h.y+27,4,2,0,0,7);c.fill();
    }
-  const shrine=this.model.sanctuary??{x:575,y:480};sprite('sanctuary',shrine.x,shrine.y,155);c.fillStyle='#293d2e';c.font='italic 13px Georgia';c.textAlign='center';c.fillText(this.model.region.id==='sicily'?'Shrine of Demeter and Kore':'Wayside shrine',shrine.x,shrine.y+55);
+  const shrine=this.model.sanctuary??{x:575,y:480};sprite('sanctuary',shrine.x,shrine.y,155);c.fillStyle='#293d2e';c.font='italic 13px Palatino Linotype, Palatino, Book Antiqua, Georgia';c.textAlign='center';c.fillText(this.model.region.id==='sicily'?'Shrine of Demeter and Kore':'Wayside shrine',shrine.x,shrine.y+55);
   // Only a real, active estate haul edge may position freight in this local view.
   for(const cargo of ruralFreight(this.model,this.world.day,this.presentationDay)){const {x,y}=cargo;drawRuralCart(c,cargo,this.presentationDay,{reducedMotion:this.reducedMotion});if(s>.8){c.font='12px sans-serif';c.fillStyle='#fff0c6';c.strokeStyle='#354b3b';c.lineWidth=3;const label=`${cargo.quantity} ${cargo.commodity} · ${cargo.remaining}d`;c.strokeText(label,x,y+27);c.fillText(label,x,y+27);}}
   this.drawTraffic(c,town);
   // Hamlet names last, over every house and cart.
-  for(const h of this.model.hamlets){c.textAlign='center';c.font=`bold ${Math.max(18,14/s)}px Georgia`;const summary=hamletSummary(this.model,h),status=`${summary.holdings} holdings · ${summary.connected} linked`,at=this.spot(c,h.name,[65,105,-58].map(dy=>[h.x,h.y+dy])),font=Math.max(12,11/s),expanded=[this.hover,this.selection].some(q=>q?.kind==='hamlet'&&q.id===h.id),w=Math.max(c.measureText(h.name).width,expanded?c.measureText(status).width:0)+20;c.fillStyle='#25382ce8';c.beginPath();c.roundRect(at[0]-w/2,at[1]-19,w,expanded?46:27,8);c.fill();c.fillStyle='#fff0c6';c.fillText(h.name,...at);c.font=`${font}px Georgia`;c.fillStyle='#d5d9bb';if(expanded)c.fillText(status,at[0],at[1]+18);}
+  for(const h of this.model.hamlets){c.textAlign='center';c.font=`bold ${Math.max(18,14/s)}px Palatino Linotype, Palatino, Book Antiqua, Georgia`;const summary=hamletSummary(this.model,h),status=`${summary.holdings} holdings · ${summary.connected} linked`,at=this.spot(c,h.name,[65,105,-58].map(dy=>[h.x,h.y+dy])),font=Math.max(12,11/s),expanded=[this.hover,this.selection].some(q=>q?.kind==='hamlet'&&q.id===h.id),w=Math.max(c.measureText(h.name).width,expanded?c.measureText(status).width:0)+20;c.fillStyle='#25382ce8';c.beginPath();c.roundRect(at[0]-w/2,at[1]-19,w,expanded?46:27,8);c.fill();c.fillStyle='#fff0c6';c.fillText(h.name,...at);c.font=`${font}px Palatino Linotype, Palatino, Book Antiqua, Georgia`;c.fillStyle='#d5d9bb';if(expanded)c.fillText(status,at[0],at[1]+18);}
   c.restore();
-  c.textAlign='left';if(this.width>850&&!this.world.settlement?.world?.threats.length){const t=`${this.model.region.name} · ${this.model.region.season}`;c.font='600 21px Palatino, "Book Antiqua", Georgia, serif';const tw=c.measureText(t).width;c.fillStyle='#1f1813cc';c.beginPath();c.roundRect(92,150,tw+28,36,18);c.fill();c.fillStyle='#f0d38c';c.fillText(t,106,175);}
+  c.textAlign='left';if(this.width>850&&!this.world.settlement?.world?.threats.length){const t=`${this.model.region.name} · ${this.model.region.season}`;c.font='600 21px Palatino, "Book Antiqua", Palatino Linotype, Palatino, Book Antiqua, Georgia, serif';const tw=c.measureText(t).width;c.fillStyle='#1f1813cc';c.beginPath();c.roundRect(92,150,tw+28,36,18);c.fill();c.fillStyle='#f0d38c';c.fillText(t,106,175);}
  }
 }
 export default HinterlandView;

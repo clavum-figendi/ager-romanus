@@ -15,8 +15,8 @@ try {
   await page.locator('[data-action="new"]').click();
   await page.getByRole('button', { name: /^Enter /, exact: true }).click();
   await page.waitForFunction(() => window.__AGER__?.snapshot().day === 0);
-  await page.evaluate(()=>__AGER__.open('advisors'));
-  await page.locator('.nw-open').click();
+  await page.evaluate(()=>__AGER__.open('council'));
+  await page.locator('#hub-tabs button[data-panel="quarter"]').click();
   const root=page.locator('.nw'),click=s=>root.locator(s).click();
   const hash=await page.evaluate(()=>__AGER__.hash());
   await click('[data-wide]');

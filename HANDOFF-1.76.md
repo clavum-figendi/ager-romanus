@@ -1,6 +1,17 @@
-# Ager Romanus — handoff after 1.76.1
+# Ager Romanus — handoff after 1.76.2
 
 This file was last written for 1.67. Releases 1.68 to 1.76 (the short measure, the grain road, the field survey, the lookout, the night watch, market day, the water carriers, signal fires, weather and soil) are described in `Ager-Romanus/CHANGELOG.md` and the README; they have no handoff notes of their own. The section below is a state-of-the-repository check made at 1.76.1. The older sections follow unchanged and are still accurate for the parts they cover.
+
+## 1.76.2 · UI walk-through
+
+Every hub tab was opened after 420 days of play at 1280×800 and the offices at 390×844; fixes are in the changelog. Found and left for later:
+
+* Long pages: tenants (about 820 words), chronicle (1,220), how to play (760), civic registers (660), your house (630), neighbours and supply (630). They want pictures and folding sections, not more trimming.
+* The small maps in At a glance carry labels of 7 to 9 px.
+* On a phone, unselected hub tabs show an icon only; many controls in the offices are under 36 px tall.
+* The left rail on a phone scrolls with no fade (the tab row and the figures have one).
+
+Checks at 1.76.2: validate clean; Node suite 993 tests, 0 failures, 1 skipped; browser checks 78 pass, 12 fail, the same twelve as at 1.76.1 (all of them already failing at 1.67). Four tests were updated for moved entry points: `society`, `client-flows`, `night-watch`, `works-impact`.
 
 ## 1.76.1 · A round of checking
 

@@ -17,8 +17,8 @@ test('settlers need every migration condition, including farm reserves, at the n
   const w = { day: 89, options: {}, queue: [], living: {}, population: 100, housing: 105,
     grain: 900, estates: [{ grain: 900 }], health: 60, cohorts: [{ food: 80 }, { food: 85 }], stats: { lastHarvest: 4000 } };
   const forecast = changes => feedback.seasonalOutlook({ ...w, ...changes }).population;
-  assert.equal(forecast({}), 'Arrivals? 1d');
-  assert.equal(forecast({ day: 90 }), 'Arrivals? 90d');
+  assert.equal(forecast({}), 'Settlers in 1d');
+  assert.equal(forecast({ day: 90 }), 'Settlers in 90d');
   assert.equal(forecast({ living: null }), undefined);
   assert.equal(forecast({ grain: 899 }), 'Need stores');
   assert.equal(forecast({ housing: 104 }), 'Need homes');

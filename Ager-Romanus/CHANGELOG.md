@@ -1,5 +1,21 @@
 # Ager Romanus · Changelog
 
+## 1.76.2 · One manner
+
+A walk through every panel, tab and widget on a desktop and on a phone, with fixes. No rule changes: saves and replays are unaffected.
+
+* **Panels no longer slow the game.** The dimmed backdrop behind a panel blurred the town on every frame and halved the frame rate while any panel was open. The backdrop is now a plain darker wash.
+* **One typeface pair everywhere.** The water, weather, signal, market, grain-road and night-watch offices, the chronicle and the maps drew in Georgia and the system font; they now use the game's own display and text faces, as the older panels do.
+* **One colour for "do it".** The offices had five different colours for their main button. Every one is now the same blue as the rest of the game, and a pressed map layer is terracotta.
+* **Night watch and Signal fires have a home.** Both are tabs of the Council. The loose "Night watch" link is gone from At a glance and from every building; it remains on streets, towers, gates, the forum, and under the fire-risk lens.
+* **Petitions come first.** On the Council page a waiting petition sat below a promotional banner; the banner now follows the petitions.
+* **Links land where they say.** Four differently worded links all opened the Civic registers at the first page. Each now opens the register it names.
+* **Titles match their tabs.** "Materials" and "Region & trade" are now "Works & trades" and "Neighbours & supply", as on their tabs.
+* **A shorter building card.** The card shown while placing a building says how many homes are newly reached and already served, what it costs a month and how long it takes, and no more.
+* **The top bar says when settlers come.** "Arrivals? 12d" is now "Settlers in 12d".
+* **Scrolling bars show it.** On a phone the row of tabs and the row of figures scroll sideways; the cut edge now fades while more lies beyond it, and the open tab is brought into view.
+* Inspector buttons for water, signals and market day carry icons and say what they do.
+
 ## 1.76.1 · Housekeeping
 
 A round of checking after nine releases, with fixes. No rule changes: saves and replays are unaffected.
