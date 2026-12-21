@@ -113,7 +113,7 @@ fn validate_native_economy_options(o: &V) -> R<()> {
     Ok(())
 }
 fn validate_option_set(o: &V) -> R<()> {
-    if o.has("fiscalRevision") && !(o.is("fiscalRevision", "upkeep-v1") && o.is("settlementRevision", "settlement-v6")) {
+    if o.has("fiscalRevision") && !((o.is("fiscalRevision", "upkeep-v1") || o.is("fiscalRevision", "upkeep-v2")) && o.is("settlementRevision", "settlement-v6")) {
         throw!("Unknown or incompatible fiscal revision");
     }
     contracts::validate_contract_revision(o)?; legal::validate_population_options(o)?; gov::validate_governance_options(o)?; validate_native_economy_options(o)

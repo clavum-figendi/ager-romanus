@@ -4,13 +4,50 @@
 
 The game still identifies itself as 1.78.1. The source and playable copies include unreleased UI work. Run `npm run stage` in `Ager-Romanus` to refresh the playable copies. A versioned file in `dist` is suitable for a release upload. Staging does not publish it.
 
+### Food relief and provincial finance
+
+New Towns & trades campaigns use `upkeep-v2`. Games without a fiscal revision and saves with `upkeep-v1` keep their previous rules. Two additional conformance cases cover 40 months in wartime and Agyrium respectively, bringing the suite to 55 vectors with 1,267 checkpoints.
+
+**Food.** The previous standing ration could transfer two units per resident every month into the inventories of a small subset of households. It did this even if that group had enough grain. In wartime, the monthly answer policy had given away 3,329 units by day 900 and held none in reserve. The new ration settles after private purchases and borrowing. A household’s weight is the number of meals it still lacks. The existing allocation method breaks equal remainders in market order. The total is capped by unmet demand, public stock and twice the population. This is a town-wide cap. The separate Distribute command can still send grain in advance.
+
+**Agyrium.** At seed 240, unattended on Standard for five years, the town collected 15,258 in cash against Ostia’s 7,423. The fixed 10% rate was credited entirely to the town. The new game rule assigns half the cash to provincial administration. Each monthly debit is the difference between the rounded-down cumulative shares. The extra coin from an odd receipt stays with the town until the next odd receipt. The grain tithe, freight and annual deliveries to Syracuse keep their existing rules. The cash split is an authored balance assumption, not a reconstruction of Sicilian tax law. The office still has no authority to alter the rate.
+
+#### Five-year results under upkeep-v2
+
+[Campaign table](Ager-Romanus/docs/relief-comparison.csv). Each row below covers 21 starts at seed 240. A deficit means the closing treasury was below the opening balance. Empty means a monthly balance of zero at least once. The monthly answer policy chooses the greatest immediate treasury balance among legal options. The tax variant also attempts a 6% rate where authorised.
+
+| Difficulty and policy | Deficit after year 1 | Deficit after year 5 | Empty | Median five-year change | Spending authority at year 5 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Gentle, idle | 8 | 7 | 0 | +1,136 | 1 |
+| Standard, idle | 15 | 11 | 2 | −100 | 1 |
+| Harsh, idle | 15 | 15 | 2 | −671 | 1 |
+| Standard, monthly answers | 8 | 0 | 0 | +2,570 | 13 |
+| Standard, answers and tax attempt | 2 | 0 | 0 | +4,105 | 13 |
+
+In Agyrium the same opening 3,200 became 2,189 unattended or 4,198 with monthly answers. At seeds 11 and 731 unattended balances were 3,190 and 3,492. Monthly food access stayed at 100% in those Agyrium runs.
+
+The lowest monthly food reading with answers on Standard changed from 44% to 72% in wartime, 73% to 92% at Paestum and 67% to 82% at Puteoli. It fell from 100% to 94% in Brundisium and Cosa. Monthly lows in the unattended comparisons stayed the same. These are readings of the game’s smoothed household food index. They can miss brief shortages. A cash-focused monthly policy is only a comparison and can still leave people hungry.
+
+To reproduce the table, run from `Ager-Romanus`. To compare with the earlier rules, add `--upkeep-v1` to each audit command.
+
+```sh
+(
+  set -e
+  node tools/first-year-audit.mjs --term
+  node tools/first-year-audit.mjs --term --answers normal
+  node tools/first-year-audit.mjs --term --manage normal
+  node tools/first-year-audit.mjs --term --seed=11 normal
+  node tools/first-year-audit.mjs --term --seed=731 normal
+) | node tools/fiscal-table.mjs
+```
+
 ### Public upkeep and unanswered petitions
 
-New Towns & trades campaigns use `fiscalRevision: 'upkeep-v1'`. A missing revision preserves the prior rules, save layout and hash. Monthly upkeep gains one coin per full group of 32 residents on Gentle, 16 on Standard and 12 on Harsh. The existing base bill, roads and completed public structures still count. If the town cannot meet the whole bill, its roads and works deteriorate. The number of residents stands in for wear on public facilities.
+The first fiscal revision used `fiscalRevision: 'upkeep-v1'`. A missing revision preserves the prior rules, save layout and hash. Monthly upkeep gains one coin per full group of 32 residents on Gentle, 16 on Standard and 12 on Harsh. The existing base bill, roads and completed public structures still count. If the town cannot meet the whole bill, its roads and works deteriorate. The number of residents stands in for wear on public facilities.
 
 The council, adviser and accounts preview deadline costs. [Civic costs](Ager-Romanus/src/civic-costs.js) defines the faction, support loss and maximum emergency expenditure for each special case. Urgent work spends at most the available treasury. Unlisted cases retain the two-point household loss. Roman exemptions retain their existing payment and sanctions. Unanswered contingents still accrue arrears. The tax preview shows the maximum assessment before household cash limits. It excludes trade, fees, special levies and purchases.
 
-The fiscal rules are balance choices. The numeric amounts do not claim historical precision. Both engines use the table exported by `tools/export-rust-data.mjs`. The counters for maintenance and emergency spending are separate. The latter is required only in the new revision. Both enter state hashes. The 36 earlier conformance vectors remain unchanged. Three fiscal vectors exercise 24 months each, including two without orders.
+The fiscal rules are balance choices. The numeric amounts do not claim historical precision. Both engines use the table exported by `tools/export-rust-data.mjs`. The counters for maintenance and emergency spending are separate. The latter is required only in the new revision. Both enter state hashes. The 36 earlier conformance vectors retained their hashes. Three fiscal vectors exercise 24 months each, including two without orders.
 
 The earlier native exporter enlarged 14 town maps to 96 tiles while the matching JS and WebAssembly tests started at 64 tiles. Both were valid maps and the two sets of hashes differed from day zero. Each larger map now has a separate `-96` vector. The native test checks the exported monthly checkpoints against the same pins as the JS and WebAssembly tests before invoking the Rust CLI. This brings the total to 53 vectors and 1,185 checkpoints.
 
@@ -26,11 +63,11 @@ The earlier native exporter enlarged 14 town maps to 96 tiles while the matching
 | Standard, monthly answers | 7 | 0 | 0 | +2,570 | 11 |
 | Standard, answers and tax attempt | 1 | 0 | 0 | +4,105 | 11 |
 
-Run `node tools/first-year-audit.mjs --term` in the source directory. Use `--term normal --answers` to choose the legal response that leaves most public coin each month. Ties use the first option. Short deadlines can pass between visits. Use `--term normal --manage` to also try a 6% assessment when authorised. All runs validate and round-trip their final save.
+Include `--upkeep-v1` on all of the following earlier comparisons. Use `--term normal --answers` to choose the legal response that leaves most public coin each month. Ties use the first option. Short deadlines can pass between visits. Use `--term normal --manage` to also try a 6% assessment when authorised. All runs validate and round-trip their final save.
 
 In Ostia on Standard, an opening 2,600 became 1,582 when idle, 3,047 with monthly answers and 4,576 with the tax attempt too. Emergency spending accounted for 460 of idle Ostia’s outgoings. Other differences include changes in levies, office, support and event outcomes. Standard idle runs with `--seed=11` and `--seed=731` also lost money in Ostia, with 5 and 6 towns respectively below their opening treasury after five years.
 
-The policy has tradeoffs. The wartime campaign reached zero when left unattended. Choosing answers for cash alone preserved its treasury but monthly food access dipped to 44% under both active policies, versus 97% when idle. Paestum’s idle low stayed at 38%. Agyrium still gained 6,618 coins while unattended. The next balance pass should separate the sources of that income and test policies that prioritise grain. These automated runs do not measure enjoyment.
+The policy has tradeoffs. The wartime campaign reached zero when left unattended. Choosing answers for cash alone preserved its treasury but monthly food access dipped to 44% under both active policies, versus 97% when idle. Paestum’s idle low stayed at 38%. Agyrium still gained 6,618 coins while unattended. See the following revision’s results above. These automated runs do not measure enjoyment.
 
 ### Earlier baseline without the fiscal revision
 

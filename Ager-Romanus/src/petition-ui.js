@@ -1,4 +1,4 @@
-import {expiryTerms} from './civic-costs.js';
+import {expiryTerms,targetedRelief} from './civic-costs.js';
 // Run only the immediate answer on a disposable town. No future turns,
 // random events or changes to the player's journal enter this comparison.
 import {command,validateCommand} from './sim.js';
@@ -46,8 +46,10 @@ export function petitionChoices(w,d) {
     const cmd = {type:'decide',id:d.id,choice:c.id};
     const check = validateCommand(w,cmd);
     const effects = check.ok ? answerEffects(w,cmd) : [];
+    const description = targetedRelief(w) && d.kind==='harvest' && c.id==='ration'
+      ? 'After each market, use public grain only for meals that households still lack.' : c.description;
     const detail = effects.length ? `<small class="answer-effects">${e(effects.join(' · '))}</small>` : '';
-    return `<button class="choice" data-decision="${e(d.id)}" data-choice="${e(c.id)}" ${check.ok?'':'disabled'}><strong>${e(c.label)}</strong><small>${e(c.description)}${check.ok?'':` <em class="choice-why">${e(check.message)}</em>`}</small>${detail}</button>`;
+    return `<button class="choice" data-decision="${e(d.id)}" data-choice="${e(c.id)}" ${check.ok?'':'disabled'}><strong>${e(c.label)}</strong><small>${e(description)}${check.ok?'':` <em class="choice-why">${e(check.message)}</em>`}</small>${detail}</button>`;
   }).join('');
   let silence;
   if (d.kind === 'levy' && w.levyDue > 0) {

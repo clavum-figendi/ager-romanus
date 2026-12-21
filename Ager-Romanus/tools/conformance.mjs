@@ -54,6 +54,8 @@ export const VECTORS=Object.freeze([
  {id:'towns-carthage-44',bothSizes:true,seed:285,tour:true,expanded:true,months:16,step:29,options:{scenario:'carthage-122',era:1,rules:'living',chronicleRevision:'local-v1',contractRevision:'contracts-v1',populationRevision:'legal-populations-v1',governanceRevision:'republican-governance-v1',settlementRevision:'settlement-v6'}},
  {id:'surveyed-ostia',surveyed:true,seed:290,tour:true,expanded:true,months:14,step:29,options:{scenario:'colony',rules:'living',chronicleRevision:'local-v1',hazardRevision:'spatial-v1',contractRevision:'contracts-v1',populationRevision:'legal-populations-v1',governanceRevision:'republican-governance-v1',settlementRevision:'settlement-v6'}},
  {id:'upkeep-ostia',surveyed:true,seed:240,unattended:true,expanded:true,months:24,options:{fiscalRevision:'upkeep-v1',scenario:'colony',rules:'living',chronicleRevision:'local-v1',hazardRevision:'spatial-v1',contractRevision:'contracts-v1',populationRevision:'legal-populations-v1',governanceRevision:'republican-governance-v1',settlementRevision:'settlement-v6'}},
+ {id:'province-agyrium',surveyed:true,seed:240,unattended:true,expanded:true,months:40,options:{fiscalRevision:'upkeep-v2',scenario:'sicily-agyrium',rules:'living',chronicleRevision:'local-v1',hazardRevision:'spatial-v1',contractRevision:'contracts-v1',populationRevision:'legal-populations-v1',governanceRevision:'republican-governance-v1',settlementRevision:'settlement-v6'}},
+ {id:'relief-wartime',surveyed:true,seed:240,openRation:true,expanded:true,months:40,options:{fiscalRevision:'upkeep-v2',scenario:'wartime-218',rules:'living',chronicleRevision:'local-v1',hazardRevision:'spatial-v1',contractRevision:'contracts-v1',populationRevision:'legal-populations-v1',governanceRevision:'republican-governance-v1',settlementRevision:'settlement-v6'}},
  {id:'upkeep-wartime',surveyed:true,seed:240,unattended:true,expanded:true,months:24,options:{fiscalRevision:'upkeep-v1',difficulty:'hard',scenario:'wartime-218',rules:'living',chronicleRevision:'local-v1',hazardRevision:'spatial-v1',contractRevision:'contracts-v1',populationRevision:'legal-populations-v1',governanceRevision:'republican-governance-v1',settlementRevision:'settlement-v6'}},
  {id:'upkeep-answered',surveyed:true,seed:240,expanded:true,months:24,options:{fiscalRevision:'upkeep-v1',difficulty:'easy',scenario:'colony',rules:'living',chronicleRevision:'local-v1',hazardRevision:'spatial-v1',contractRevision:'contracts-v1',populationRevision:'legal-populations-v1',governanceRevision:'republican-governance-v1',settlementRevision:'settlement-v6'}},
  {id:'surveyed-cosa',surveyed:true,seed:291,tour:true,expanded:true,months:14,step:29,options:{scenario:'cosa-218',rules:'living',chronicleRevision:'local-v1',hazardRevision:'spatial-v1',contractRevision:'contracts-v1',populationRevision:'legal-populations-v1',governanceRevision:'republican-governance-v1',settlementRevision:'settlement-v6'}},
@@ -133,7 +135,7 @@ export function tour(w,m){
 // Deterministic policy: take the first accepted choice of every pending decision, then advance a month.
 /** Runs a vector's policy on a core (default: sim.js); `core.view` maps an
  * opaque world handle (e.g. a RustWorld) to plain state for the policy's decisions and tours. */
-export function runVector({seed,options,unattended,expanded,enlarged,surveyed,tour:touring,months:own,step:stride},{months=own??24,step=stride??30,catalog=expanded?expandedContent(frontierContent(bundledContent())):null,core=CORE}={}){
+export function runVector({seed,options,unattended,openRation,expanded,enlarged,surveyed,tour:touring,months:own,step:stride},{months=own??24,step=stride??30,catalog=expanded?expandedContent(frontierContent(bundledContent())):null,core=CORE}={}){
  // A surveyed vector plays a town on its redrawn sheet (surveyed-towns.js). The plan is drawn once, by the JavaScript
  // survey, and reaches whichever core is under test as parcels in the content.
  if(enlarged)catalog=enlargedContent(catalog);
@@ -142,6 +144,7 @@ export function runVector({seed,options,unattended,expanded,enlarged,surveyed,to
  const w=core.createWorld(seed,catalog?{...options,content:catalog}:options);let day=view().day;
  const checkpoints=[[day,core.stateHash(w)]],attempts=[];
  const attempt=c=>{const r=core.command(w,c);attempts.push([day,c,r.ok?'ok':r.code]);return r.ok;};
+ if(openRation&&!attempt({type:'ration',enabled:true}))throw Error('Could not open standing ration');
  for(let m=0;m<months;m++){
   // Answers start from a different choice each month, so every answer to every petition is exercised.
   if(!unattended)for(const d of [...view().decisions]){const k=Math.floor(view().day/30)%d.choices.length;[...d.choices.slice(k),...d.choices.slice(0,k)].some(choice=>attempt({type:'decide',id:d.id,choice:choice.id}));}

@@ -14,6 +14,10 @@ pub fn household_food_market(w: &V, markets: f64, well: f64) -> R<()> {
     reconcile_society(w)?;
     let groups = w.get("society").get("groups"); let settlements = arr![]; let lp = legal_populations(w);
     let creditor = groups.find(|g| g.f("cohort") == 3.0);
+    let options = w.get("options");
+    let updated = options.is("fiscalRevision", "upkeep-v2");
+    let provincial = updated && options.is("scenario", crate::provincial_scenario::SICILY_ID);
+    let prior = w.get("stats").f("taxCollected");
     for c in w.get("cohorts").items() {
         let gs: Vec<V> = groups.items().into_iter().filter(|g| g.get("cohort").same(&c.get("id"))).collect();
         let (count, id) = (c.f("count"), c.f("id"));
@@ -30,9 +34,14 @@ pub fn household_food_market(w: &V, markets: f64, well: f64) -> R<()> {
             g.add("wealth", earned); let tax = min(g.f("wealth"), dues[i]); g.add("wealth", -tax); w.add("treasury", tax); w.get("stats").add("taxCollected", tax);
         }
     }
+    if provincial {
+        let share = floor(w.get("stats").f("taxCollected") / 2.0) - floor(prior / 2.0);
+        w.add("treasury", -share);
+    }
     publish_society(w);
     advance_society(w)?;
-    if w.t("ration") && w.f("grain") > 0.0 {
+    let relief = updated && w.t("ration") && w.f("grain") > 0.0;
+    if !updated && w.t("ration") && w.f("grain") > 0.0 {
         let q = min(w.f("grain"), w.f("population") * 2.0);
         let poor: Vec<V> = groups.items().into_iter().filter(|g| g.f("count") > 0.0 && g.f("wealth") < g.f("count") * 20.0).collect();
         let eligible = if poor.is_empty() { groups.items() } else { poor };
@@ -48,6 +57,7 @@ pub fn household_food_market(w: &V, markets: f64, well: f64) -> R<()> {
     });
     let stock = || w.get("estates").sum(|e| max(0.0, e.f("grain") - e.f("seed")));
     let price = w.f("price");
+    let mut meals = Vec::with_capacity(bids.len());
     for g in bids {
         let need = g.f("count") * 3.0; let mut fed = min(need, g.f("inventory")); g.add("inventory", -fed);
         let missing = need - fed;
@@ -60,14 +70,29 @@ pub fn household_food_market(w: &V, markets: f64, well: f64) -> R<()> {
             creditor.add("wealth", -borrowed); g.add("wealth", borrowed); g.add("debt", borrowed);
             purchase = minn(&[missing, floor(g.f("wealth") * 100.0 / price), stock()]);
         }
-        fed += buy_food(w, &g, purchase, &settlements)?; w.get("stats").add("consumed", fed);
-        let access = if need != 0.0 { floor(fed * 100.0 / need) } else { 100.0 };
-        g.set("food", floor((g.f("food") + access * 2.0) / 3.0)); g.set("hungryMonths", if access < 85.0 { g.f("hungryMonths") + 1.0 } else { 0.0 });
-        g.set("lastMarket", obj! {"day" => w.f("day"), "need" => need, "purchased" => purchase, "consumed" => fed, "borrowed" => borrowed, "access" => access});
+        fed += buy_food(w, &g, purchase, &settlements)?;
         let claims: f64 = w.get("society").get("loans").items().iter().filter(|l| l.get("borrower").same(&g.get("id")) && !l.is("status", "paid")).map(|l| l.f("principal")).sum();
         let unsecured = max(0.0, g.f("debt") - claims);
         if unsecured != 0.0 && g.f("wealth") > g.f("count") * 5.0 && !is_creditor && !enslaved { let pay = min(unsecured, floor(g.f("wealth") / 10.0)); g.add("wealth", -pay); g.add("debt", -pay); creditor.add("wealth", pay); }
         if unsecured != 0.0 { g.add("debt", min(floor(unsecured / 100.0), max(0.0, g.f("count") * 32.0 - g.f("debt")))); }
+        meals.push((g, need, fed, purchase, borrowed, enslaved));
+    }
+    // Allocate against gaps in market order, matching JS remainder ties.
+    if relief {
+        let gaps: Vec<f64> = meals.iter().map(|m| m.1 - m.2).collect();
+        let q = minn(&[w.f("grain"), w.f("population") * 2.0, gaps.iter().sum()]);
+        if q > 0.0 {
+            for (meal, share) in meals.iter_mut().zip(allocate(q, &gaps)) { meal.2 += share; }
+            w.add("grain", -q);
+            w.get("stats").get("grainLedger").add("rations", q);
+            report(w, "economy", "Grain reaches households", &format!("{} units transferred from the public reserve.", num_to_string(q)));
+        }
+    }
+    for (g, need, fed, purchase, borrowed, enslaved) in meals {
+        w.get("stats").add("consumed", fed);
+        let access = if need != 0.0 { floor(fed * 100.0 / need) } else { 100.0 };
+        g.set("food", floor((g.f("food") + access * 2.0) / 3.0)); g.set("hungryMonths", if access < 85.0 { g.f("hungryMonths") + 1.0 } else { 0.0 });
+        g.set("lastMarket", obj! {"day" => w.f("day"), "need" => need, "purchased" => purchase, "consumed" => fed, "borrowed" => borrowed, "access" => access});
         g.set("health", clamp(g.f("health") + if g.f("food") >= 85.0 { 1.0 } else if g.f("food") >= 70.0 { -1.0 } else { -3.0 } + if well != 0.0 { 1.0 } else { -2.0 }, 10.0, 100.0));
         if g.f("food") < 35.0 && g.f("count") > 5.0 && !enslaved { let leaving = max(1.0, floor(g.f("count") / 100.0)); g.add("count", -leaving); report_s(w, "population", "Households leave", &format!("Persistent hunger drives {} residents away from {}.", num_to_string(leaving), g.sv("name")), "urgent"); }
     }

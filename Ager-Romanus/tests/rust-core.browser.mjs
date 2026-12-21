@@ -26,7 +26,7 @@ try{
  await page.waitForFunction(()=>__AGER__.snapshot().day>=45,null,{timeout:120000});
  await page.locator('#pause').click();
  const world=await page.evaluate(()=>__AGER__.snapshot()),hash=await page.evaluate(()=>__AGER__.hash());
- assert.equal(world.options.settlementRevision,'settlement-v6');assert.equal(world.options.fiscalRevision,'upkeep-v1');assert.equal(stateHash(world),hash);assert.equal(validateWorld(world),true);
+ assert.equal(world.options.settlementRevision,'settlement-v6');assert.equal(world.options.fiscalRevision,'upkeep-v2');assert.equal(stateHash(world),hash);assert.equal(validateWorld(world),true);
  assert.equal(stateHash(playReplay(exportReplay(world))),hash,'Rust-run world must replay identically under sim.js');
  await openTabularium();
  await setToggle(page,'#rust-core-setting',false);

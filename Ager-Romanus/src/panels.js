@@ -1,4 +1,4 @@
-import {budgetLine,fiscalOutlook,residentUpkeep} from './civic-costs.js';
+import {provincialAccounts,provincialShare,targetedRelief,budgetLine,fiscalOutlook,residentUpkeep} from './civic-costs.js';
 import { priority, priorityLabels } from './town-feedback.js';
 import {escapeHTML as e,number as n,dateLabel as calendarDate,dayLabel,foodSummary,CATEGORY_LABELS,prose,whereabouts} from './view.js';
 import {HISTORY,historyFor} from './history.js';
@@ -35,16 +35,36 @@ export function historicalClaimRegister(context={}){
  const claims=context.historyKey?claimsFor(historyFor(context.historyKey).id):HISTORICAL_CLAIMS;
  return `<h3>Claim register</h3><p class="fine-print">Sources, dates, places and campaign rules.</p>${claims.map(c=>`<details class="history-item" data-claim-id="${e(c.id)}" ${context.commentary?'open':''}><summary>${e(c.statement)}</summary><span class="tag">${e(c.classification)}</span><p>${e(c.chronology)}<br>${e(c.geography)}</p><p><strong>Game abstraction.</strong> ${e(c.abstraction)}</p>${c.sources.map(ref=>{const s=SOURCE_RECORDS[ref.id];return `<p class="source">[${s.ledger}] ${e(s.author)}, ${e(s.work)} · ${e(ref.passage)}<br>${e(s.kind)} · ${e(s.language)} · ${e(s.date)}<a href="${e(s.url)}" target="_blank" rel="noopener noreferrer">${e(s.url)}</a></p><p>${e(s.bias)}</p>`;}).join('')}</details>`).join('')}`;
 }
+function foodPolicies(w){
+ const spend=w.authority.spend;
+ const release=spend&&w.grain>0;
+ const ration=targetedRelief(w)
+   ? `After each market, share grain in proportion to unmet needs. The town can give up to ${n(2*w.population)} units a month. If everyone has enough, the reserve stays closed.`
+   : 'Feed households from the reserve each month. Watch the store as this is a recurring commitment.';
+ const tax=w.authority.tax
+   ? 'Higher taxes leave less cash for food. The same rate sets the public share of grain harvests.'
+   : provincialAccounts(w)?'The delegate cannot change the tithe. The split of cash receipts is a game rule. Grain owed to Syracuse is counted separately.'
+   : 'Your current office cannot change this rate.';
+ return `<div class="policy"><div><strong>Public grain distribution</strong>
+   <p>${!w.grain?'The public granary is empty. Arrange a grain import below.':!spend?'Your current office cannot release public grain.':'Send grain to household stores now, even before a shortage.'}</p></div>
+   ${release?`<div><input id="release-quantity" required type="number" min="1" max="${w.grain}" value="${Math.min(200,w.grain)}" aria-label="Grain quantity to distribute"><button class="primary" data-action="release">Distribute</button></div>`:''}</div>
+   <div class="policy"><div><strong>Standing public ration</strong><p>${ration}${spend?'':' Your current office cannot change this policy.'}</p></div>
+   <label>${spend?`<input type="checkbox" aria-label="Standing public ration" data-policy="ration" ${w.ration?'checked':''}>`:''} ${w.ration?'Active':'Off'}</label></div>
+   <div class="policy"><div><strong>Tax rate</strong><p>${tax}</p></div>
+   ${w.authority.tax?`<label><input id="tax-rate" required type="number" min="0" max="20" value="${w.taxRate}" aria-label="Assessment percentage"> % <button class="secondary" data-action="tax">Set</button></label>`:`<strong>${w.taxRate}%</strong>`}</div>`;
+}
+
 function monthlyAccounts(w){
  if(!w.options.fiscalRevision)return '';
  const {upkeep,emergency}=fiscalOutlook(w);
  return `<h3>Next month’s public works</h3><p>Upkeep costs <strong>${n(upkeep)} coins</strong> at today’s size, including ${n(residentUpkeep(w))} for wear from daily use. <span id="tax-forecast" aria-live="polite">${budgetLine(w)}</span></p>
+ ${provincialAccounts(w)?'<button class="secondary" data-panel="society">Grain owed to Syracuse</button>':''}
  ${w.treasury<upkeep?'<p class="warning">If the treasury cannot pay, roads and public buildings deteriorate.</p>':''}
  ${emergency?`<p>Letting the current petitions lapse could cost up to <strong>${n(emergency)} coins</strong>. <button class="secondary" data-panel="council">Review petitions</button></p>`:''}`;
 }
 function economy(w){
  const dates=w.logistics?w.logistics.crops.map(c=>harvestDayOf(w,getContent(w).crops[c.crop])):[240],until=Math.min(...dates.map(day=>(day-w.day%360+360)%360||360));
- return `<p class="intro">Keep the public stores ready for lean months. Private estates and families manage their own grain and money.</p><div class="metric-strip">${metric(n(w.treasury),'Public coins')}${metric(n(w.grain),'Reserve grain','grain')}${metric((w.price/100).toFixed(2),'Grain price / unit','market')}</div><h3>The coming harvest</h3><p class="small">Forecast ${Math.round(w.harvestForecast)}% of an ordinary year · ${until} days to the next crop-calendar window · ${n(w.labor)} available workers · ${e(w.weather)} weather. Forecasts are estimates; weather, service and construction compete for the same labour.</p>${chart(w.stats.priceHistory||[])}<p class="fine-print">Monthly grain prices.</p><h3>Keep food within reach</h3><div class="policy"><div><strong>Public grain distribution</strong><p>Send reserve grain to household stores for their coming meals.</p></div><div><input id="release-quantity" type="number" min="1" max="${w.grain}" value="${Math.min(200,w.grain)}" aria-label="Grain quantity to distribute"><button class="primary" data-action="release">Distribute</button></div></div><div class="policy"><div><strong>Standing public ration</strong><p>Feed households from the reserve each month. Watch the store: this is a recurring commitment.</p></div><label><input type="checkbox" data-policy="ration" ${w.ration?'checked':''}> ${w.ration?'Active':'Off'}</label></div><div class="policy"><div><strong>Tax rate</strong><p>More revenue can leave poorer households with less money for food.</p></div><label><input id="tax-rate" required type="number" min="0" max="20" value="${w.taxRate}" aria-label="Assessment percentage"> % <button class="secondary" data-action="tax">Set</button></label></div>${monthlyAccounts(w)}<h3>Accounts to date</h3><div class="table-wrap"><table><tbody>${[['Taxes received',w.stats.taxCollected],['Trade purchases',w.stats.tradePaid],['Maintenance paid',w.stats.maintenancePaid],...(w.options.fiscalRevision?[['Emergency spending',w.stats.emergencyPaid]]:[]),['Last harvest',w.stats.lastHarvest],['Total household consumption',w.stats.consumed],['Private buildings completed',w.stats.privateBuildings]].map(([k,v])=>`<tr><td>${k}</td><td>${n(v)}</td></tr>`).join('')}</tbody></table></div><button class="secondary" data-panel="region">Arrange a grain import →</button> ${historyButton('market')}`;
+ return `<p class="intro">Keep the public stores ready for lean months. Private estates and families manage their own grain and money.</p><div class="metric-strip">${metric(n(w.treasury),'Public coins')}${metric(n(w.grain),'Reserve grain','grain')}${metric((w.price/100).toFixed(2),'Grain price / unit','market')}</div><h3>The coming harvest</h3><p class="small">Forecast ${Math.round(w.harvestForecast)}% of an ordinary year · ${until} days to the next crop-calendar window · ${n(w.labor)} available workers · ${e(w.weather)} weather. Forecasts are estimates; weather, service and construction compete for the same labour.</p>${chart(w.stats.priceHistory||[])}<p class="fine-print">Monthly grain prices.</p><h3>Keep food within reach</h3>${foodPolicies(w)}${monthlyAccounts(w)}<h3>Accounts to date</h3><div class="table-wrap"><table><tbody>${[...(provincialAccounts(w)?[['Gross tax receipts',w.stats.taxCollected],['Provincial administration',provincialShare(w)],['Taxes kept by the town',w.stats.taxCollected-provincialShare(w)]]:[['Taxes received',w.stats.taxCollected]]),['Grain given as rations',w.stats.grainLedger.rations],['Trade purchases',w.stats.tradePaid],['Maintenance paid',w.stats.maintenancePaid],...(w.options.fiscalRevision?[['Emergency spending',w.stats.emergencyPaid]]:[]),['Last harvest',w.stats.lastHarvest],['Total household consumption',w.stats.consumed],['Private buildings completed',w.stats.privateBuildings]].map(([k,v])=>`<tr><td>${k}</td><td>${n(v)}</td></tr>`).join('')}</tbody></table></div><button class="secondary" data-panel="region">Arrange a grain import →</button> ${historyButton('market')}`;
 }
 function chart(history){
  const data=history.slice(-36).map(x=>typeof x==='number'?x:Number(x.price??x.value??0));

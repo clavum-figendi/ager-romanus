@@ -1,5 +1,6 @@
 // Default: no orders, seed 240, each shipped scenario plus a generated town.
-// --term runs five years. --legacy omits fiscal rules. --answers reviews
+// --term runs five years. --legacy omits fiscal rules. --upkeep-v1 selects
+// the first revision, before targeted rations. --answers reviews
 // petitions monthly. --manage also tries a six percent tax. --seed=N sets the seed.
 // Reproduce the default founding ceremony and built-in catalogues in main.js.
 import {suggestedLandscape} from '../src/survey.js';
@@ -32,7 +33,7 @@ function start(scenario,difficulty) {
     populationRevision:POPULATION_REVISION,governanceRevision:GOVERNANCE_REVISION,
     economyRevision:ECONOMY_REVISION,chronicleRevision:CHRONICLE_REVISION,
     hazardRevision:HAZARD_REVISION,settlementRevision:SETTLEMENT_REVISION};
-  if (!legacy) options.fiscalRevision=FISCAL_REVISION;
+  if (!legacy) options.fiscalRevision=prior?'upkeep-v1':FISCAL_REVISION;
   if (scenario === 'generated-colony') {
     options.founding = {charter:'citizen',rite:'terrain',auspices:'proceed'};
     content = options.content = surveyContent(content,suggestedLandscape(seed));
@@ -48,12 +49,15 @@ function start(scenario,difficulty) {
 const scenarios = [...Object.keys(expandedContent(base).scenarios),'generated-colony'].sort();
 // A reproducible comparison, not an optimal policy. At monthly intervals
 // choose a legal answer with the smallest immediate demand on public coin.
+const prior = process.argv.includes('--upkeep-v1');
 const legacy = process.argv.includes('--legacy');
 const managed = process.argv.includes('--manage');
 const answersOnly = process.argv.includes('--answers');
+if (prior && legacy) throw Error('Choose a single fiscal revision');
+if (managed && answersOnly) throw Error('Choose either --manage or --answers');
 const seed = Number(process.argv.find(arg=>arg.startsWith('--seed='))?.slice(7) ?? 240);
 if (!Number.isSafeInteger(seed) || seed<1) throw Error('Expected a positive integer seed');
-const levels = process.argv.slice(2).filter(x=>x!=='--legacy'&&x!=='--manage'&&x!=='--answers'&&!x.startsWith('--seed='));
+const levels = process.argv.slice(2).filter(x=>x!=='--upkeep-v1'&&x!=='--legacy'&&x!=='--manage'&&x!=='--answers'&&!x.startsWith('--seed='));
 function review(w) {
   if(managed && w.taxRate < 6 && w.authority.tax) command(w,{type:'tax',rate:6});
   for(const d of [...w.decisions]) {
@@ -89,7 +93,7 @@ for (const difficulty of levels.length ? levels : ['easy','normal','hard']) {
       }
       validateWorld(w);
       if (stateHash(loadWorld(saveWorld(w))) !== stateHash(w)) throw Error('Save round trip changed the state');
-      console.log(JSON.stringify({seed,legacy,managed,answersOnly,scenario,difficulty,year:w.startYearBCE,opening,leastFed,lowCash,annual,
+      console.log(JSON.stringify({seed,legacy,revision:w.options.fiscalRevision,managed,answersOnly,scenario,difficulty,year:w.startYearBCE,opening,leastFed,lowCash,annual,
         population:w.population,treasury:w.treasury,timber:w.timber,office:w.authority.spend}));
     } catch (error) {
       console.error(scenario,difficulty,error.message);

@@ -1013,7 +1013,9 @@ function advice(live = officeAdvice(world)) {
   const wells = world.map.tiles.filter(t => (BUILDINGS[t.building?.type]?.role || t.building?.type) === 'well' && t.building.progress === 100).length;
   const overdueCost = world.decisions.reduce((sum,d)=>sum+deadlineCost(world,d),0);
   if (world.decisions.length) tips.push({ key: 'petitions', icon: 'petition', title: `${world.decisions.length} petition${world.decisions.length > 1 ? 's' : ''} at the council`, text: overdueCost ? `Miss these deadlines and the treasury could pay up to ${overdueCost} coins. Answer before the dates shown.` : 'Silence costs support. Hear the petitioners before the deadlines.', panel: 'council' });
-  if (food < 80) tips.push({ key: 'hunger', icon: 'bread', title: 'Households go hungry', text: 'Distribute reserve grain, open a ration, or buy from neighbours.', panel: 'economy' });
+  if (food < 80) tips.push({ key: 'hunger', icon: 'bread', title: 'Households go hungry', text: !world.authority.spend?'Check which households need food. Your office cannot release the public reserve.':
+    !world.grain?'The granary is empty. Check neighbouring grain supplies and open routes.':
+    world.ration?'The ration is already open. Distribute more now or arrange imports.':'Distribute grain now or open a standing ration.', panel: 'economy' });
   if (world.grain < world.population * 6) tips.push({ key: 'reserve', icon: 'grain', title: 'The public reserve runs low', text: 'Arrange an import before the lean months of late winter.', panel: 'region' });
   if (world.population > world.housing * 0.95) tips.push({ key: 'crowded', icon: 'road', title: 'The town is crowded', text: 'Lay streets beside private land; owners build where streets reach.', tool: 'road' });
   if (!wells) tips.push({ key: 'well', icon: 'well', title: 'No public well', text: 'Fire and fever spread where water is far.', tool: 'well' });
@@ -2401,7 +2403,7 @@ async function action(name, el = null) {
     case 'dismiss-tip': dismissedTips.add(el?.dataset.key); $('#guide').dataset.step = ''; updateGuide(); break;
     case 'release': {
       const input = $('#release-quantity');
-      issue({ type: 'release', quantity: Number(input ? input.value : Math.min(200, world.grain)) });
+      if (!input || input.reportValidity()) issue({ type: 'release', quantity: input ? input.valueAsNumber : Math.min(200, world.grain) });
       break;
     }
     case 'tax': if ($('#tax-rate').reportValidity()) issue({ type: 'tax', rate: $('#tax-rate').valueAsNumber }); break;

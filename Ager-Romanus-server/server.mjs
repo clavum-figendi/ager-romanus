@@ -12218,6 +12218,51 @@ function validateFires(w, requireState4, int6) {
   }
 }
 
+// src/civic-costs.js
+var FISCAL_REVISION = "upkeep-v2";
+var targetedRelief = (w) => w.options.fiscalRevision === FISCAL_REVISION;
+var provincialAccounts = (w) => targetedRelief(w) && w.options.scenario === "sicily-agyrium";
+var provincialShare = (w, total = w.stats.taxCollected) => provincialAccounts(w) ? Math.floor(total / 2) : 0;
+var CIVIC_COSTS = {
+  residentsPerCoin: { easy: 32, normal: 16, hard: 12 },
+  // Faction index, support lost, maximum emergency expense and what it pays for.
+  defaults: [0, 2, 0, ""],
+  petitions: {
+    festival: [2, 7, 0, ""],
+    omen: [2, 5, 0, ""],
+    sanctuary: [2, 4, 0, ""],
+    "ritual-dispute": [2, 5, 0, ""],
+    "merchant-offer": [1, 1, 0, ""],
+    wolves: [1, 4, 40, "flock guards"],
+    woodland: [1, 4, 45, "commons patrols"],
+    crowding: [0, 6, 75, "temporary shelter"],
+    debt: [0, 8, 90, "emergency relief"],
+    harvest: [0, 6, 80, "grain cartage"],
+    "store-damage": [0, 5, 100, "urgent roof repairs"],
+    threat: [0, 7, 90, "emergency patrols"],
+    contingent: [1, 6, 0, ""],
+    tributum: [1, 8, 120, "late tribute"],
+    requisition: [1, 7, 90, "urgent supplies"],
+    frumentum: [1, 7, 90, "emergency transport"],
+    colonists: [1, 5, 0, ""]
+  }
+};
+function validateFiscalOptions(o) {
+  if (Object.hasOwn(o, "fiscalRevision") && (!["upkeep-v1", FISCAL_REVISION].includes(o.fiscalRevision) || o.settlementRevision !== "settlement-v6"))
+    throw Error("Unknown or incompatible fiscal revision");
+}
+function residentUpkeep(w) {
+  return w.options.fiscalRevision ? Math.floor(w.population / CIVIC_COSTS.residentsPerCoin[w.options.difficulty ?? "normal"]) : 0;
+}
+function expiryTerms(kind2) {
+  return CIVIC_COSTS.petitions[kind2] ?? CIVIC_COSTS.defaults;
+}
+function monthlyUpkeep(w) {
+  const structures = builtTiles(w).filter((t) => t.owner !== "private" && t.building.progress === 100);
+  const roads3 = w.map.tiles.filter((t) => t.road).length;
+  return 8 + structures.length * 3 + Math.floor(roads3 / 8) + residentUpkeep(w);
+}
+
 // src/society-food.js
 var WAGES = Object.freeze([420, 200, 500, 400]);
 var HIRED = 70;
@@ -12225,6 +12270,7 @@ var RESERVE = Object.freeze([12, 20, 60, 400]);
 function householdFoodMarket(w, { markets: markets2, well, buyFood: buyFood2, report: report3, context }) {
   reconcileSociety(w);
   const groups = w.society.groups, settlements = [], creditor = groups.find((g) => g.cohort === 3);
+  const priorShare = provincialShare(w);
   for (const c3 of w.cohorts) {
     const gs = groups.filter((g) => g.cohort === c3.id), wage = Math.floor(c3.count * WAGES[c3.id] * (c3.id === 0 && markets2 ? 110 : 100) / 1e4);
     const earned2 = Math.floor(wage * Math.max(50, 100 - Math.floor(w.activeLevy * 100 / Math.max(1, w.baseLabor))) / 100), wages = allocate(earned2, gs.map((g) => g.count));
@@ -12247,9 +12293,11 @@ function householdFoodMarket(w, { markets: markets2, well, buyFood: buyFood2, re
       w.stats.taxCollected += tax;
     });
   }
+  w.treasury -= provincialShare(w) - priorShare;
   publishSociety(w);
   advanceSociety(w, context);
-  if (w.ration && w.grain > 0) {
+  const relief = targetedRelief(w) && w.ration && w.grain > 0;
+  if (!relief && w.ration && w.grain > 0) {
     const q = Math.min(w.grain, w.population * 2), poor = groups.filter((g) => g.count > 0 && g.wealth < g.count * 20), eligible = poor.length ? poor : groups;
     const shares = allocate(q, eligible.map((g) => g.count));
     eligible.forEach((g, i) => g.inventory += shares[i]);
@@ -12261,6 +12309,7 @@ function householdFoodMarket(w, { markets: markets2, well, buyFood: buyFood2, re
     const aa = BigInt(a.wealth) * BigInt(Math.max(1, b.count)), bb = BigInt(b.wealth) * BigInt(Math.max(1, a.count));
     return aa === bb ? a.id.localeCompare(b.id) : aa > bb ? -1 : 1;
   });
+  const meals = [];
   for (const g of bids) {
     const need = g.count * 3;
     let fed2 = Math.min(need, g.inventory);
@@ -12280,11 +12329,7 @@ function householdFoodMarket(w, { markets: markets2, well, buyFood: buyFood2, re
       purchase = Math.min(missing, Math.floor(g.wealth * 100 / w.price), stock3());
     }
     fed2 += buyFood2(g, purchase, settlements);
-    w.stats.consumed += fed2;
-    const access2 = need ? Math.floor(fed2 * 100 / need) : 100;
-    g.food = Math.floor((g.food + access2 * 2) / 3);
-    g.hungryMonths = access2 < 85 ? g.hungryMonths + 1 : 0;
-    g.lastMarket = { day: w.day, need, purchased: purchase, consumed: fed2, borrowed, access: access2 };
+    meals.push({ g, need, fed: fed2, purchase, borrowed });
     const claims = w.society.loans.filter((l) => l.borrower === g.id && l.status !== "paid").reduce((n, l) => n + l.principal, 0);
     const unsecured = Math.max(0, g.debt - claims);
     if (unsecured && g.wealth > g.count * 5 && g !== creditor && (!legalPopulations(w) || g.legalCondition !== "enslaved")) {
@@ -12294,6 +12339,24 @@ function householdFoodMarket(w, { markets: markets2, well, buyFood: buyFood2, re
       creditor.wealth += pay3;
     }
     if (unsecured) g.debt += Math.min(Math.floor(unsecured / 100), Math.max(0, g.count * 32 - g.debt));
+  }
+  if (relief) {
+    const gaps = meals.map((m) => m.need - m.fed);
+    const q = Math.min(w.grain, w.population * 2, gaps.reduce((a, b) => a + b, 0));
+    if (q > 0) {
+      const shares = allocate(q, gaps);
+      meals.forEach((m, i) => m.fed += shares[i]);
+      w.grain -= q;
+      w.stats.grainLedger.rations += q;
+      report3("economy", "Grain reaches households", q + " units transferred from the public reserve.");
+    }
+  }
+  for (const { g, need, fed: fed2, purchase, borrowed } of meals) {
+    w.stats.consumed += fed2;
+    const access2 = need ? Math.floor(fed2 * 100 / need) : 100;
+    g.food = Math.floor((g.food + access2 * 2) / 3);
+    g.hungryMonths = access2 < 85 ? g.hungryMonths + 1 : 0;
+    g.lastMarket = { day: w.day, need, purchased: purchase, consumed: fed2, borrowed, access: access2 };
     g.health = clamp(g.health + (g.food >= 85 ? 1 : g.food >= 70 ? -1 : -3) + (well ? 1 : -2), 10, 100);
     if (g.food < 35 && g.count > 5 && (!legalPopulations(w) || g.legalCondition !== "enslaved")) {
       const leaving = Math.max(1, Math.floor(g.count / 100));
@@ -12332,48 +12395,6 @@ function dispatchRegionalAid(w, neighbor) {
   if (issue) return issue;
   launchRegionalAid(w, neighbor, regionalAidPlan(w, neighbor));
   return { ok: true };
-}
-
-// src/civic-costs.js
-var FISCAL_REVISION = "upkeep-v1";
-var CIVIC_COSTS = {
-  residentsPerCoin: { easy: 32, normal: 16, hard: 12 },
-  // Faction index, support lost, maximum emergency expense and what it pays for.
-  defaults: [0, 2, 0, ""],
-  petitions: {
-    festival: [2, 7, 0, ""],
-    omen: [2, 5, 0, ""],
-    sanctuary: [2, 4, 0, ""],
-    "ritual-dispute": [2, 5, 0, ""],
-    "merchant-offer": [1, 1, 0, ""],
-    wolves: [1, 4, 40, "flock guards"],
-    woodland: [1, 4, 45, "commons patrols"],
-    crowding: [0, 6, 75, "temporary shelter"],
-    debt: [0, 8, 90, "emergency relief"],
-    harvest: [0, 6, 80, "grain cartage"],
-    "store-damage": [0, 5, 100, "urgent roof repairs"],
-    threat: [0, 7, 90, "emergency patrols"],
-    contingent: [1, 6, 0, ""],
-    tributum: [1, 8, 120, "late tribute"],
-    requisition: [1, 7, 90, "urgent supplies"],
-    frumentum: [1, 7, 90, "emergency transport"],
-    colonists: [1, 5, 0, ""]
-  }
-};
-function validateFiscalOptions(o) {
-  if (Object.hasOwn(o, "fiscalRevision") && (o.fiscalRevision !== FISCAL_REVISION || o.settlementRevision !== "settlement-v6"))
-    throw Error("Unknown or incompatible fiscal revision");
-}
-function residentUpkeep(w) {
-  return w.options.fiscalRevision ? Math.floor(w.population / CIVIC_COSTS.residentsPerCoin[w.options.difficulty ?? "normal"]) : 0;
-}
-function expiryTerms(kind2) {
-  return CIVIC_COSTS.petitions[kind2] ?? CIVIC_COSTS.defaults;
-}
-function monthlyUpkeep(w) {
-  const structures = builtTiles(w).filter((t) => t.owner !== "private" && t.building.progress === 100);
-  const roads3 = w.map.tiles.filter((t) => t.road).length;
-  return 8 + structures.length * 3 + Math.floor(roads3 / 8) + residentUpkeep(w);
 }
 
 // src/frontier-economy.js

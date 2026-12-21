@@ -28,7 +28,7 @@ try{
   await pickCampaign(page,id);await page.locator('[data-action="new"]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();await page.locator('#welcome').waitFor({state:'hidden'});
   const initial=await page.evaluate(()=>({options:__AGER__.snapshot().options,hash:__AGER__.hash(),width:__AGER__.snapshot().map.width,contentHash:__AGER__.snapshot().contentHash,coverage:__AGER__.snapshot().content.scenarioContracts}));
   assert.equal(initial.options.scenario,id);assert.equal(initial.options.rules,'living');assert.equal(initial.options.contractRevision,'contracts-v1');
-  assert.equal(initial.options.fiscalRevision,'upkeep-v1',id+' starts with the current public accounts');
+  assert.equal(initial.options.fiscalRevision,'upkeep-v2',id+' starts with the current public accounts');
   if(id==='sicily-agyrium'){assert.equal(initial.coverage[id].revision,'coverage-v1');assert.equal(await page.locator('[data-view-level="world"]').isDisabled(),false);}
   if(await page.locator('#modal').isVisible())await page.keyboard.press('Escape');
   await page.locator('[data-panel="settings"]').first().click();await page.locator('[data-action="save"]').click();const hash=await page.evaluate(()=>__AGER__.hash());

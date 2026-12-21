@@ -1,5 +1,12 @@
 # Ager Romanus · Changelog
 
+## Unreleased · Hunger and the provincial accounts
+
+- The standing ration in new Towns & trades campaigns covers unmet meals after the market. If households are fed, the grain stays in reserve. Use Distribute for an immediate transfer.
+- In new Agyrium campaigns half of cash assessments go to provincial administration. This is a game rule. The town’s grain obligation to Syracuse is unchanged.
+- Accounts show gross receipts, the provincial share and the amount kept. Syracuse shipments show the freight quote, remaining stock and delivery status. Unavailable actions explain why.
+- Earlier games retain their existing economy. JavaScript, WebAssembly and native Rust share two new 40-month campaign checks.
+
 ## Unreleased · The cost of leaving town affairs unattended
 
 - New Towns & trades games pay for wear on public works as the population grows. Difficulty changes the monthly bill. Existing saves and replays keep their original rules.

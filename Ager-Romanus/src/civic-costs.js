@@ -1,7 +1,12 @@
 import {builtTiles} from './built.js';
 // The revision is part of the hashed options. Absence preserves released games.
 // Rust reads this same table from core-data.json. Amounts are gameplay values.
-export const FISCAL_REVISION = 'upkeep-v1';
+export const FISCAL_REVISION = 'upkeep-v2';
+export const targetedRelief = w => w.options.fiscalRevision === FISCAL_REVISION;
+export const provincialAccounts = w => targetedRelief(w) && w.options.scenario === 'sicily-agyrium';
+// Splitting cumulative collections carries an odd coin into the next month.
+export const provincialShare = (w,total=w.stats.taxCollected) =>
+  provincialAccounts(w) ? Math.floor(total/2) : 0;
 export const CIVIC_COSTS = {
   residentsPerCoin: {easy:32,normal:16,hard:12},
   // Faction index, support lost, maximum emergency expense and what it pays for.
@@ -19,7 +24,7 @@ export const CIVIC_COSTS = {
 };
 export function validateFiscalOptions(o) {
   if (Object.hasOwn(o,'fiscalRevision') &&
-      (o.fiscalRevision !== FISCAL_REVISION || o.settlementRevision !== 'settlement-v6'))
+      (!['upkeep-v1',FISCAL_REVISION].includes(o.fiscalRevision) || o.settlementRevision !== 'settlement-v6'))
     throw Error('Unknown or incompatible fiscal revision');
 }
 export function residentUpkeep(w) {
@@ -37,7 +42,8 @@ export function monthlyUpkeep(w) {
 
 export function fiscalOutlook(w,rate=w.taxRate) {
   const upkeep = monthlyUpkeep(w);
-  const assessed = w.cohorts.reduce((sum,c) => sum + Math.floor(c.count*rate/20),0);
+  const gross = w.cohorts.reduce((sum,c) => sum + Math.floor(c.count*rate/20),0);
+  const assessed = gross - (provincialShare(w,w.stats.taxCollected+gross)-provincialShare(w));
   const emergency = w.decisions.reduce((sum,d) => sum + deadlineCost(w,d),0);
   return {upkeep,assessed,emergency};
 }
@@ -47,6 +53,7 @@ export function budgetLine(w,rate=w.taxRate) {
   const gap = upkeep-assessed;
   const balance = gap>0 ? 'Even full collection leaves a gap of '+gap+' coins.' :
     'Households may pay less if short of money.';
+  if(provincialAccounts(w))return 'The fixed '+rate+'% assessment is split equally between provincial administration and the town. Up to '+assessed+' coins can stay here this month. '+balance;
   return 'At '+rate+'%, taxes can bring in up to '+assessed+' coins a month. '+balance;
 }
 
