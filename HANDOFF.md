@@ -1,8 +1,28 @@
 # Ager Romanus handoff
 
-## Unreleased checks after 1.78.1
+## 1.79.0 · In good order
 
-The game still identifies itself as 1.78.1. The source and playable copies include unreleased UI work. Run `npm run stage` in `Ager-Romanus` to refresh the playable copies. A versioned file in `dist` is suitable for a release upload. Staging does not publish it.
+1.79.0 numbers the work that had been collecting on main under "Unreleased" since 1.78.1 (the fiscal and food revisions, the closing account, Find, the Farming tab, the movement stick, picture export; all described in the sections that follow) and adds a fourth interface pass. `npm run stage -- 1.79.0` bumped the version, built, and refreshed `index.html`, `Ager-Romanus/Ager Romanus.html` and the server's client. The versioned download is `Ager-Romanus/dist/Ager-Romanus-1.79.0.html`; `dist` is ignored by Git, so it belongs in a GitHub release, not in the checkout root. The root `CREDITS.md` is not copied by the stage script: copy `Ager-Romanus/CREDITS.md` over it by hand.
+
+### The fourth pass
+
+What was inspected: the five commits after 1.78.1 (read in diff), the 1.78.1 save from an earlier profile continued in the new source (it loads, keeps its old rules, and shows the closing account), then every hub tab, tray, lens, the inspector on twenty kinds of parcel, placement, the four map scales, the street, picture mode, Find, lesson 1 and Settings at 1280 pixels in a fresh Ostia run to day 194, and twenty-seven screens at 390 by 844 with touch. The pushed work held up: no page error in any tour, and the Node suite was green before any change of mine (1,049 pass, 1 skipped).
+
+Where things went:
+
+* **Flow popover.** `updateFlows` in `src/main.js` trimmed its daily snapshots to those under 30 days old. When the calendar ran faster than the page refreshed, only today's survived and the popover compared today with today. It now keeps the newest snapshot that is at least 30 days old as its base. `renderFlow` caps the runway text at a year.
+* **Shortcuts.** `nativeControl` in the `keydown` handler of `src/main.js` treated a focused button like a text field. Fields still keep every key; a focused button, link or summary keeps Space, Enter, the arrows, Home, End and Tab only.
+* **Rural inspector.** `short(id)` in `inspectorHTML` (`src/hinterland-ui.js`) gives a holding's name without "Fundus". Table rules live in `src/hinterland.css` under `.rural-inspector .rural-comparison` (the plain `.rural-comparison` selector loses to a later `.rural-inspector td` rule). `src/hinterland-styles.js` is generated from the CSS by the build: the dev server shows a CSS edit only after `node -e "import('./tools/hinterland-styles.mjs').then(m=>m.syncHinterlandStyles())"` or a build.
+* **Wind plate.** `compassRose` in `src/cartography.js` keeps its name and signature; it draws the wind plate. Winds other than Septentrio are lettered from a radius of 56.
+* **Extension lens key.** `selectOverlay` in `src/extension-controller.js` builds the key from DOM nodes (extension labels are untrusted text; a colour is applied only if it is a hex value).
+* **Words.** Promise targets in `src/mandates.js`; the workshop line in `src/parcel-info.js`; the shared plot reason in `src/frontier-economy-ui.js` (`whys`, `shared`); the closing seal in `accounts` (`src/lessons-ui.js`) and the hearing's card in `src/civic-ui.js`; fish in `src/realm-ui.js`.
+* **Phone.** `.log-entry` is one column at 760 pixels and under (`styles.css`); `furniture` in `src/regional-view.js` skips the cartouche under 560 pixels of canvas width.
+
+* **Find.** `togglePalette(false)` blurs `#palette-input`. Chrome leaves the focus on a hidden field until the next layout, and Ctrl+K is not taken from a field; `tests/office-navigation.browser.mjs` caught it against the unbundled source while the machine was busy.
+
+Checks at 1.79.0: `npm run validate` clean. Node suite, run with `--import ./tools/playwright-system-chrome.mjs`: 1,049 pass, 0 fail, 1 skipped, before the pass and after it. Browser suite (`AGER_BROWSER_JOBS=2 node tools/browser-suite.mjs --keep-going --reuse`, software WebGL, about 100 minutes): 92 of 94 passed, among them all twelve that had failed from 1.67 to 1.78. The two that failed were mine and are fixed: `office-navigation` (the Find focus above) and `territory-integration-browser` (the estate name in the comparison had lost its 44-pixel touch target). Both pass when run again, with `hinterland-browser` and `hinterland-rich-browser`; the other 90 were not run a second time after those two fixes and the last style edits. The staged file was opened once more: it shows 1.79.0, the Treasury popover reads "Last 32 days", the comparison fits, and no page error is raised. Client SHA-256 `4b56ddfdf399b3e22a0ce6251d5e5cd4a71f84f4f6dccc11d19b6f22f5ff5599`. Still unchecked by anyone: a real GPU, a real phone, and the sound heard by a person.
+
+Found and left: each neighbour still has two identical road routes (Road I, Road II); the five office maps are still drawn in four manners; the Goals page is 870 words long once honours, career and people are added to the campaign goals; the street walker passes through the posts of the well house; the weather and field offices still number estates (their map markers are numbered too); the paintings listed under 1.78.1 still want repainting.
 
 ### Food relief and provincial finance
 

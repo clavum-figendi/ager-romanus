@@ -35,7 +35,12 @@ export function pledgePanel(w, deadline) {
   const paths = (chosen ? [chosen] : [1,2]).map(choice => {
     const status = pledgeStatus(w, choice);
     if (!status) return '';
-    const targets = status.targets.map(t => `<li>${ico(t.value >= t.target ? 'check' : 'target',18)} ${t.value.toLocaleString('en')} of ${t.target.toLocaleString('en')} ${e(t.label)}</li>`).join('');
+    // "100 of 95 percent" reads as a sum gone wrong: a target already met is stated with what it needs.
+    const targets = status.targets.map(t => {
+      const share = t.label.startsWith('percent '), unit = share ? '%' : '', label = e(share ? t.label.slice(8) : t.label);
+      const value = t.value.toLocaleString('en') + unit, target = t.target.toLocaleString('en') + unit, met = t.value >= t.target;
+      return `<li>${ico(met ? 'check' : 'target',18)} ${met || share ? `${value} ${label} · needs ${target}` : `${value} of ${target} ${label}`}</li>`;
+    }).join('');
     const policy=platforms[w.options.scenario][choice-1];
     const backing=!chosen||ended||appointed(w)?'':`<p class="small">${appeal[policy]}<br>${incumbent(w).platform===policy?'Already adopted':`<button class="secondary" data-back-pledge>Adopt this platform${incumbent(w).platform?' · replaces current appeal, −2 legitimacy':''}</button>`}</p>`;
     return `<article><strong>${e(status.name)}</strong><ul>${targets}</ul>${chosen ? '<b>' + (ended ? status.kept ? 'Promise kept' : 'Promise broken' : status.kept ? 'On course' : 'Still to do') + '</b>' : '<button class="secondary" data-pledge="' + choice + '">Make this promise</button>'}${backing}</article>`;

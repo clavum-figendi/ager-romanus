@@ -127,7 +127,7 @@ function trade(w, r) {
     </div>${planner}</form>
     ${voyages ? `<h4>Under way · ${r.voyages.length} of ${MAX_VOYAGES}</h4><ul class="rl-voyages">${voyages}</ul>` : ''}
     <h3>${ico('ship', 22)}The town’s own carriers</h3><div class="rl-boats">${boats}</div>
-    <div class="rl-row rl-catch">${ico('fish', 22)}<small>Fish in the stalls</small>${bar(fish, 150, 'blue')}<small>${fish} · ${r.tally.catch} landed · route dues ${r.tally.dues} coins</small></div>`;
+    <div class="rl-row rl-catch">${ico('fish', 22)}<small>Fish in the stalls</small>${bar(fish, 150, 'blue')}<small>${fish} now · ${r.tally.catch.toLocaleString('en')} landed so far · ${r.tally.dues.toLocaleString('en')} coins in route dues</small></div>`;
 }
 
 // ── Arms ──────────────────────────────────────────────────────────────────

@@ -857,7 +857,9 @@ function updateHUD(redraw = false, effects = []) {
 const FLOW_TITLES = { treasury: 'Treasury', grain: 'Public grain', population: 'Residents', timber: 'Timber', stone: 'Stone' };
 const FLOW_PANEL = { treasury: ['economy', 'Open accounts'], grain: ['economy', 'Open accounts'], population: ['people', 'Open households'], timber: ['resources', 'Open materials'], stone: ['resources', 'Open materials'] };
 const signed = n => `${n > 0 ? '+' : n < 0 ? '−' : '±'}${Math.abs(n).toLocaleString('en')}`;
-/** Keeps one snapshot per day for 30 days and redraws an open flow popover. */
+/** Keeps one snapshot per day for 30 days and redraws an open flow popover. The newest snapshot that is at least
+ * 30 days old stays as the base: a fast calendar can pass a month between two refreshes, and with every older
+ * snapshot dropped the popover compared today with today and said nothing had moved. */
 function updateFlows() {
   if (!started || !flowHistory.length) return;
   if (remote.view) {
@@ -870,7 +872,7 @@ function updateFlows() {
   }
   const seasonal = lessonOf(world) ? {} : seasonalOutlook(world);
   if (world.day < flowHistory.at(-1).day) flowHistory = [];
-  if (world.day !== flowHistory.at(-1)?.day) { flowHistory.push(flowSnapshot(world)); while (flowHistory.length > 1 && flowHistory[0].day < world.day - 30) flowHistory.shift(); }
+  if (world.day !== flowHistory.at(-1)?.day) { flowHistory.push(flowSnapshot(world)); while (flowHistory.length > 2 && flowHistory[1].day <= world.day - 30) flowHistory.shift(); }
   for (const key of ['treasury','grain','timber','stone','population']) {
     const stat = $('[data-flow="' + key + '"]'), projection = forecast(flowHistory[0], world, key);
     const warn = projection?.days != null && projection.days <= 30 && key !== 'population';
@@ -899,7 +901,7 @@ function renderFlow(kind) {
   const projection = forecast(base, world, kind);
   pop.innerHTML = `<header><strong>${FLOW_TITLES[kind]}</strong><button class="x" data-action="close-flow" aria-label="Close" data-ico-btn="close"></button></header>
    <p class="flow-when">${days ? `Last ${days} day${days === 1 ? '' : 's'}, since ${e(dateLabel(base.day))}` : 'Let time pass to see what moves it.'}</p>
-   ${projection ? `<p class="projection"><b>${signed(projection.monthly)} per 30 days</b>${projection.days !== null && kind !== 'population' ? ' · About ' + projection.days + ' days left' : ''}<br>At the recent pace, including one-off orders. Future deliveries and harvests may change this.</p>` : ''}
+   ${projection ? `<p class="projection"><b>${signed(projection.monthly)} per 30 days</b>${projection.days !== null && kind !== 'population' ? projection.days > 360 ? ' · More than a year in hand' : ' · About ' + projection.days + ' days left' : ''}<br>At the recent pace, including one-off orders. Future deliveries and harvests may change this.</p>` : ''}
    ${(kind === 'treasury' || kind === 'grain') && series.filter(x => Number.isFinite(x[kind])).length > 2 ? `<div class="flow-spark">${sparkline(series.map(x => x[kind]), FLOW_TITLES[kind], 260, 44)}<small>Month by month</small></div>` : kind === 'population' ? `<div class="flow-spark">${sparkline(world.stats.populationHistory.map(h => h.count), 'Residents', 260, 44)}<small>Month by month</small></div>` : ''}
    ${now.context ? `<p class="flow-net">${signed(now.net)} residents</p>` : flowTable(now)}
    ${now.context ? `<ul class="flow-context">${now.context.map(([label, value, icon, tone]) => `<li class="${tone}">${ico(icon, 18)}<span>${e(label)}</span><b>${e(value)}</b></li>`).join('')}</ul>` : ''}
@@ -1899,7 +1901,12 @@ function togglePalette(open = $('#palette').hidden) {
   if (open) paletteFocus = document.activeElement;
   $('#palette').hidden = !open;
   if (open) { hideTip(); $('#palette-input').value = ''; renderPalette(); $('#palette-input').focus(); }
-  else if (paletteFocus?.isConnected) { paletteFocus.focus({ preventScroll: true }); hideTip(); }
+  else {
+    // A hidden field keeps the focus until the browser next lays the page out, and Ctrl+K is not taken from a field:
+    // on a busy machine the second search in a row did not open. Give the focus up at once.
+    $('#palette-input').blur();
+    if (paletteFocus?.isConnected) { paletteFocus.focus({ preventScroll: true }); hideTip(); }
+  }
 }
 function runPalette(i) { const e = paletteHits[i]; if (!e) return; togglePalette(false); if (panel) closePanel(); e.run(); }
 let dispatchTown=0;
@@ -2755,7 +2762,10 @@ document.addEventListener('keydown', ev => {
   if (ev.target.closest?.('dialog.campaign-briefing[open]')) return;
   const keysOpen = !$('#keys').hidden;
   const dialog = keysOpen ? $('#keys') : panel ? $('#modal') : null;
-  const nativeControl = ev.target.closest?.('button,a,input,select,textarea,summary,[role="button"],[role="link"],[contenteditable]:not([contenteditable="false"])');
+  // A field keeps every key. A focused button keeps only the keys that work it, so that a click on the HUD does
+  // not leave the speeds, the lenses and the rest of the shortcuts dead until the map is clicked again.
+  const nativeControl = ev.target.closest?.('input,select,textarea,[contenteditable]:not([contenteditable="false"])') ||
+    (ev.code === 'Space' || ['Enter','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home','End','Tab'].includes(ev.key)) && ev.target.closest?.('button,a,summary,[role="button"],[role="link"]');
   if (!$('#palette').hidden && ev.key === 'Tab') { ev.preventDefault(); $('#palette-input').focus(); return; }
   if (dialog && ev.key === 'Tab') {
     const items = [...dialog.querySelectorAll('button:not(:disabled):not([tabindex="-1"]),a[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),summary,[tabindex="0"]')].filter(el => el.getClientRects().length), first = items[0], last = items.at(-1);

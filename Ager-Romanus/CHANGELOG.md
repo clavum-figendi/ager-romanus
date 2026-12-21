@@ -1,20 +1,39 @@
 # Ager Romanus · Changelog
 
-## Unreleased · Hunger and the provincial accounts
+## 1.79.0 · In good order
+
+The first numbered release since 1.78.1. It gathers the work that had been waiting under "Unreleased" (set out below, newest first) and adds a fourth walk through every screen, on a desktop and on a phone, on top of it. The fourth walk changes no rule. The fiscal and food rules below apply to new campaigns only; earlier saves and replays keep theirs.
+
+- The popover behind Treasury, Public grain, Timber, Stone and Residents said "Let time pass to see what moves it" for as long as the calendar ran fast, however much time had passed. It now keeps a month-old reckoning to compare with. A reserve that would last decades reads "More than a year in hand", not "About 8313 days left".
+- A click on any button of the top bar or the rail left the speed keys, the lens key, the keys list and the rest dead until the map was clicked again. A focused button keeps Space, Enter and the arrows; every other shortcut works.
+- In the countryside a hamlet's holdings are called by their names (Caecilianus, Sempronianus), not "Estate 8", in the comparison and under each action. The comparison fits its card: its last column was cut off.
+- The medieval compass rose on the atlas and the five office maps is a wind plate: eight spokes, a pointer to Septentrio and, where there is room, the other seven winds of Vitruvius and Pliny.
+- The Construction progress lens has a key with swatches like every other lens, in place of "Extension: construction progress · Early works (≤ 49)".
+- A promise already kept reads "100% of households fed · needs 95%", not "100 of 95 percent of households fed".
+- Salt pans produce "20 salt, with 6 workers", not "nothing → 20 salt", and no longer report "Inputs in store: none needed".
+- A reason that stops every plot in Provisions (no spending authority, say) is given once above the plots, not under each of the five.
+- The closing account gave the day's residents, bread and coin on two cards. The seal adds the standing to the hearing's card; figures are grouped in thousands.
+- The report button at the top right has room for a report's title ("Lucius Naevius brings a charge against you").
+- Fish in the stalls reads "0 now · 0 landed so far · 0 coins in route dues".
+- Find did not open a second time in a row on a busy machine: its hidden field still held the focus. It gives the focus up when it closes.
+- A promise's targets sit beside their marks, not under them.
+- On a phone the Chronicle puts the date and office above each entry (a 63-pixel column broke "Administration" in two), and the regional map no longer draws its cartouche under the place picker. The Night watch station picker shows its whole label.
+
+### Hunger and the provincial accounts
 
 - The standing ration in new Towns & trades campaigns covers unmet meals after the market. If households are fed, the grain stays in reserve. Use Distribute for an immediate transfer.
 - In new Agyrium campaigns half of cash assessments go to provincial administration. This is a game rule. The town’s grain obligation to Syracuse is unchanged.
 - Accounts show gross receipts, the provincial share and the amount kept. Syracuse shipments show the freight quote, remaining stock and delivery status. Unavailable actions explain why.
 - Earlier games retain their existing economy. JavaScript, WebAssembly and native Rust share two new 40-month campaign checks.
 
-## Unreleased · The cost of leaving town affairs unattended
+### The cost of leaving town affairs unattended
 
 - New Towns & trades games pay for wear on public works as the population grows. Difficulty changes the monthly bill. Existing saves and replays keep their original rules.
 - Urgent unanswered petitions can consume money for emergency work. A missed festival costs priestly support, while wolves trouble landowners. The council and adviser give advance warning.
 - Accounts show monthly upkeep and a live estimate as you edit the tax rate. An empty field no longer sets taxes to zero. The treasury breakdown lists emergency spending.
 - The Rust and JavaScript engines share the new cost table. Three additional conformance cases cover two years of decisions and missed deadlines.
 
-## Unreleased · Petitions, walking and campaign checks
+### Petitions, walking and campaign checks
 
 - The council and atrium show immediate changes to funds, stores, support, labour and other affected accounts. Each petition explains what happens if its deadline passes.
 - The election forecast identifies the leading rival and the least supportive faction. On large displays both appear on the vote button.
@@ -23,14 +42,14 @@
 - Advanced settings identifies the engine running the current town. The rebuilt Rust core passes the conformance suite.
 - Added first-year campaign comparisons and a staging script. The build now generates the rural inspector stylesheet module from its CSS.
 
-## Unreleased · The closing account and town offices
+### The closing account and town offices
 
 - The final review takes precedence over the annual census. Dismissing it leaves the calendar paused. Continue from Goals or save and return to the title.
 - Overview groups Provisions, Weather & soil and Farmer’s year under Farming. Find still opens each directly. Scroll the planting calendar on phones. Markets groups unreachable ports below accessible destinations.
 - Skip a guide step and get advice about fires, raids, field conditions, harvest work, water and market days. Turn the guide back on in Settings to restore skipped steps.
 - The timber account identifies public hunting and explains how to stop it. A coastal fight announces when it slows the clock. Speed names match the keyboard settings.
 
-## Unreleased · Finding your way around town
+### Finding your way around town
 
 - Press / or Ctrl+K (Command+K on Mac) to find a public work, building group, map lens or office. Selecting a work starts placement. You still choose where it goes.
 - Office tabs keep their names on phones. Use the left and right arrows, Home and End on a focused tab. Narrow screens now fit the river boats and the friends in Rome.

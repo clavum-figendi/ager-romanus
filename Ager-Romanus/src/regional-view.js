@@ -400,7 +400,8 @@ export class RegionalView extends AtlasView{
   const z=world?Math.sqrt(this.camera.zoom/1.4):1;
   for(const [name,lon,lat,size,angle] of seas){const p=this.project(lon,lat);if(p.x>90&&p.x<this.width-90&&p.y>80&&p.y<this.height-80)mapName(c,name,p.x,p.y,{size:Math.round(size*z),spacing:5*z,angle,color:'#e9f0e0',halo:'#2a4b5600',alpha:.72});}
   if(!world&&this.profile){this.taken=[...this.towns.boxes,...this.landNames];for(const [name,lon,lat] of this.profile.riverNames){const p=this.project(lon,lat);this.name(c,name,p.x,p.y,{size:12,spacing:1.5,color:'#24566a',alpha:.95});}}
-  cartouche(c,96,96,world?this.era().label:`Territory of ${home?.name??'the town'}`,`${year} BCE · ${world?'powers and frontiers':'relief, woods, rivers and roads'}`);
+  // On a phone the place picker lies where the cartouche would, and names the sheet already.
+  if(this.width>=560)cartouche(c,96,96,world?this.era().label:`Territory of ${home?.name??'the town'}`,`${year} BCE · ${world?'powers and frontiers':'relief, woods, rivers and roads'}`);
   compassRose(c,this.width-64,205,32);
   const a=this.project(12,42),b=this.project(12,42+10/111.32);scaleBar(c,this.width>760?172:100,this.height-58,Math.abs(a.y-b.y)/10);
   c.save();c.font='10px Palatino Linotype, Palatino, Book Antiqua, Georgia';c.fillStyle='#fff0cb';c.textAlign='right';c.fillText(world?'Pleiades · Natural Earth · © OpenStreetMap':'Pleiades · Natural Earth · © OSM · Mapzen / Copernicus · Itiner-e',this.width-(this.width>760?292:12),this.height-(this.width>760?12:84));c.restore();

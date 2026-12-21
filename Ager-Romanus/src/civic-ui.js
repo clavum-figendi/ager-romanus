@@ -15,7 +15,7 @@ export function commissionPanel(w){
 }
 export function hearingPanel(w){
  const h=hearing(w),end=epilogue(w);
- if(end)return `<div class="verdict-card">${ico('laurel',32)}<div><strong>${e(end)}</strong><p>Day ${w.civic.legacy.day} · ${w.civic.legacy.fed}% fed · ${w.civic.legacy.coins} coins · ${w.civic.legacy.population} residents</p></div></div>`;
+ if(end)return `<div class="verdict-card">${ico('laurel',32)}<div><strong>${e(end)}</strong><p>Day ${w.civic.legacy.day.toLocaleString('en')} · ${w.civic.legacy.population.toLocaleString('en')} residents · ${w.civic.legacy.fed}% fed · ${w.civic.legacy.coins.toLocaleString('en')} coins</p></div></div>`;
  if(!h)return w.civic?.answers[0]!==null&&w.civic?.answers[1]===null?'<p class="small">The council will return to this case on day 80.</p>':'';
  return `<section class="petition civic-case"><h3>${ico('council',22)} ${e(h.title)}</h3><p>Hearing ${h.stage}/2 · ${h.due-w.day} days left · Silence costs 3 goodwill with both groups.</p>
  <div class="pledges">${h.choices.map((k,i)=>{

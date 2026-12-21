@@ -110,9 +110,9 @@ export function parcelFacts(world, id) {
       }
       if (d?.production) {
         const p = d.production, inputs = Object.entries(p.inputs ?? {}), outputs = Object.entries(p.outputs ?? {});
-        add('tools', `Each month: ${inputs.length ? inputs.map(([k, q]) => `${q} ${k}`).join(' + ') : 'nothing'} → ${outputs.map(([k, q]) => `${q} ${k}`).join(' + ')}, with ${plural(p.labor ?? 0, 'worker')}.`);
+        add('tools', `Each month: ${inputs.length ? inputs.map(([k, q]) => `${q} ${k}`).join(' + ') + ' → ' : ''}${outputs.map(([k, q]) => `${q} ${k}`).join(' + ')}, with ${plural(p.labor ?? 0, 'worker')}.`);
         const short = inputs.filter(([k, q]) => publicStock(world, k) < q);
-        add('resources', short.length ? `Short of ${short.map(([k, q]) => `${k} (${publicStock(world, k)} of ${q})`).join(', ')}.` : `Inputs in store: ${inputs.map(([k]) => `${publicStock(world, k)} ${k}`).join(', ') || 'none needed'}.`, short.length ? 'bad' : 'ok');
+        if (inputs.length) add('resources', short.length ? `Short of ${short.map(([k, q]) => `${k} (${publicStock(world, k)} of ${q})`).join(', ')}.` : `Inputs in store: ${inputs.map(([k]) => `${publicStock(world, k)} ${k}`).join(', ')}.`, short.length ? 'bad' : 'ok');
       }
       if (RESOURCE[role] && world.logistics) {
         const k = RESOURCE[role], left = depositStock(world, t, k);

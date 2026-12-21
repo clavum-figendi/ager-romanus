@@ -152,16 +152,21 @@ export function mapName(c,text,x,y,{size=14,color='#5d4b2f',halo='#efe4c4',spaci
  c.lineJoin='round';c.strokeStyle=halo;c.lineWidth=3;c.strokeText(text,0,0);c.fillStyle=color;c.fillText(text,0,0);c.restore();
 }
 
-/** Eight-point compass rose. */
+/** The eight winds of Vitruvius (1.6) and Pliny (2.119), clockwise from the north. */
+const WINDS=['SEPT.','AQU.','SOL.','EUR.','AUS.','AFR.','FAV.','COR.'];
+/** A wind plate in place of the sea chart's compass rose, which is a thing of the thirteenth century: a ring cut by
+ * eight spokes, a pointer to Septentrio, and from a legible size up the other seven winds by their Latin names. */
 export function compassRose(c,x,y,r){
- c.save();c.translate(x,y);
- c.strokeStyle='#3b2f1f';c.lineWidth=1;c.fillStyle='#f3e6c2d9';c.beginPath();c.arc(0,0,r*.72,0,Math.PI*2);c.fill();c.stroke();
- c.beginPath();c.arc(0,0,r*.62,0,Math.PI*2);c.stroke();
- for(let i=0;i<32;i++){const a=i*Math.PI/16,l=i%4?r*.66:r*.58;c.beginPath();c.moveTo(Math.cos(a)*l,Math.sin(a)*l);c.lineTo(Math.cos(a)*r*.72,Math.sin(a)*r*.72);c.stroke();}
- for(const [len,width,offset] of [[r*.62,r*.12,Math.PI/4],[r,r*.17,0]])for(let i=0;i<4;i++){const a=offset+i*Math.PI/2;
-  for(const side of [-1,1]){c.beginPath();c.moveTo(0,0);c.lineTo(Math.sin(a)*len,-Math.cos(a)*len);c.lineTo(Math.sin(a+side*Math.PI/2)*width,-Math.cos(a+side*Math.PI/2)*width);c.closePath();c.fillStyle=side<0?'#f6ecd0':'#3b2f1f';c.fill();c.stroke();}}
+ const ring=r*.72,face='Palatino Linotype, Palatino, Book Antiqua, Georgia';
+ c.save();c.translate(x,y);c.lineJoin='round';
+ c.strokeStyle='#3b2f1f';c.lineWidth=1;c.fillStyle='#f3e6c2d9';c.beginPath();c.arc(0,0,ring,0,Math.PI*2);c.fill();c.stroke();
+ c.globalAlpha=.55;for(let i=0;i<8;i++){const a=i*Math.PI/4;c.beginPath();c.moveTo(Math.sin(a)*r*.14,-Math.cos(a)*r*.14);c.lineTo(Math.sin(a)*ring,-Math.cos(a)*ring);c.stroke();}c.globalAlpha=1;
+ c.beginPath();c.moveTo(0,-r);c.lineTo(r*.11,-r*.1);c.lineTo(-r*.11,-r*.1);c.closePath();c.fillStyle='#3b2f1f';c.fill();
  c.fillStyle='#b4873f';c.beginPath();c.arc(0,0,r*.08,0,Math.PI*2);c.fill();c.stroke();
- c.font=`bold ${Math.round(r*.32)}px Palatino Linotype, Palatino, Book Antiqua, Georgia`;c.textAlign='center';c.textBaseline='bottom';c.lineJoin='round';c.strokeStyle='#f3e6c2';c.lineWidth=3;c.strokeText('N',0,-r-2);c.fillStyle='#3b2f1f';c.fillText('N',0,-r-2);
+ c.textAlign='center';c.strokeStyle='#f3e6c2';c.lineWidth=3;c.fillStyle='#3b2f1f';
+ const name=(text,px,py)=>{c.strokeText(text,px,py);c.fillText(text,px,py);};
+ c.font=`bold ${Math.max(9,Math.round(r*.24))}px ${face}`;c.textBaseline='bottom';name(WINDS[0],0,-r-2);
+ if(r>=56){c.font=`${Math.round(r*.15)}px ${face}`;c.textBaseline='middle';for(let i=1;i<8;i++){const a=i*Math.PI/4;name(WINDS[i],Math.sin(a)*ring*.66,-Math.cos(a)*ring*.66);}}
  c.restore();
 }
 

@@ -60,7 +60,8 @@ export function closeTerm(w, record) {
 
 function accounts(w,set,record) {
   const final = w.day >= set.deadline && record.closing;
-  const seal = final ? `<div class="verdict-card">${ico('laurel',34)}<div><strong>${e(final.title)}</strong><p>Closing day · ${e(String(final.population))} residents · ${e(String(final.fed))}% fed · ${e(String(final.coins))} coins · Standing ${e(String(final.score))}/100</p></div></div>` : '';
+  // The hearing's own card above already gives the day's residents, bread and coin: the seal adds the standing.
+  const seal = final ? `<div class="verdict-card">${ico('laurel',34)}<div><strong>${e(final.title)}</strong><p>Closing day · ${w.civic?.legacy ? '' : `${final.population.toLocaleString('en')} residents · ${final.fed}% fed · ${final.coins.toLocaleString('en')} coins · `}Standing ${final.score}/100</p></div></div>` : '';
   return `${seal}<h3>Milestones</h3>${checklist(set.goals.filter(g=>!closing(g.id)))}<h3>Hold on closing day</h3>${checklist(set.goals.filter(g=>closing(g.id)))}`;
 }
 

@@ -1,6 +1,7 @@
 import {ExtensionHost,parseExtension} from './extensions.js';
 import {CIVIC_LEDGER} from './extension-examples.js';
 import {renderExtensionPanels} from './extension-ui.js';
+import {ico} from './icons.js';
 const KEY='ager-romanus.ui-extensions.v1';
 export class ExtensionController{
  constructor({read,dispatch,renderer,notify,download,close,refreshPanel,onOverlayChange}){
@@ -27,7 +28,10 @@ export class ExtensionController{
  save(){try{localStorage.setItem(KEY,JSON.stringify(this.packages));}catch{this.notify('Extension is active, but browser storage could not persist it.',true);}}
  html(){return renderExtensionPanels(this.host);}
  syncOptions(){const select=document.querySelector('#overlay');for(const option of select.querySelectorAll('[data-extension-option]'))option.remove();for(const o of this.host.overlays()){const option=document.createElement('option');option.value='extension:'+o.id;option.textContent=o.label;option.dataset.extensionOption='true';select.append(option);}if(this.active)select.value='extension:'+this.active;}
- selectOverlay(id){const overlay=this.host.overlays().find(o=>o.id===id);if(!overlay)return false;this.active=id;this.renderer.setOverlay('none');this.renderer.setCustomOverlay(overlay.cells);document.querySelector('#overlay').value='extension:'+id;const legend=document.querySelector('#overlay-legend');legend.hidden=false;legend.removeAttribute('title');legend.removeAttribute('aria-label');legend.textContent=overlay.label+' · '+overlay.legend.map(c=>`${c.label} (≤ ${c.upto})`).join(' · ');return true;}
+ selectOverlay(id){const overlay=this.host.overlays().find(o=>o.id===id);if(!overlay)return false;this.active=id;this.renderer.setOverlay('none');this.renderer.setCustomOverlay(overlay.cells);document.querySelector('#overlay').value='extension:'+id;const legend=document.querySelector('#overlay-legend');legend.hidden=false;legend.removeAttribute('title');legend.removeAttribute('aria-label');// The same key as the town's own lenses: a name and a swatch for each band. Extension text goes in as text.
+  const name=document.createElement('strong');name.textContent=overlay.label.replace(/^Extension:\s*/i,'').replace(/^./,c=>c.toUpperCase());
+  legend.replaceChildren(name,...overlay.legend.map(c=>{const band=document.createElement('span'),swatch=document.createElement('i');if(/^#[0-9a-f]{3,8}$/i.test(c.color??''))swatch.style.background=c.color;band.append(swatch,c.label);return band;}));
+  legend.insertAdjacentHTML('afterbegin',ico('puzzle',22));return true;}
  clear(){this.active=null;this.renderer.setCustomOverlay(null);}
  refresh(){if(this.active)this.selectOverlay(this.active);this.host.publish();}
 }

@@ -1676,7 +1676,9 @@ body.sources .fn { display: block; }
   .rl-wide { grid-template-columns: 26px minmax(0, 1fr); } .rl-plans { grid-template-columns: 1fr; } .rl-feasts { grid-template-columns: 1fr; } .rl-feasts li { grid-template-columns: 6.5em 1fr auto; }
   .rl-gods { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .vhero { overflow: hidden; }
-  .log-entry time { min-width: 0; overflow-wrap: anywhere; }
+  /* A 63px column broke "Administration" in two: on a phone the date and office sit above the entry. */
+  .log-entry { grid-template-columns: 1fr; gap: 3px; }
+  .log-entry time { min-width: 0; }
 }
 @media (max-width: 760px) { .toast.scene.lavish img { aspect-ratio: 9 / 4; object-fit: cover; } #toasts > :nth-child(n+3) { display: none; } }
 /* 1.52 */
@@ -1733,6 +1735,8 @@ button.town-pin { pointer-events:auto; }
 .town-pin.danger, .town-pin.lost { background:#8c3424; }
 .town-pin:hover, #dispatch:hover { border-color:#fff3c5; box-shadow:0 0 0 2px #f7d08e; }
 .town-pin span, #dispatch span { overflow:hidden; text-overflow:ellipsis; max-width:185px; }
+/* A report's title is a sentence ("Lucius Naevius brings a charge against you"): the button has room for it. */
+@media(min-width:1101px) { body:not(:has(#inspector:not([hidden]))) #dispatch span { max-width:300px; } }
 #dispatch { position:absolute; right:78px; top:146px; z-index:6; min-height:36px; }
 .news-row { width:100%; display:flex; align-items:center; gap:12px; padding:14px 10px; color:#36291c; text-align:left; border-bottom:1px solid #90663844; }
 .news-row:hover, .news-row:focus-visible { background:#af833924; }
@@ -1759,7 +1763,8 @@ button.town-pin { pointer-events:auto; }
 .pledges,.race { display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); margin:12px 0; }
 .pledges article,.race>* { border:1px solid #85633766; border-radius:10px; padding:14px; background:#fff8e36b; text-align:left; color:#392817; }
 .pledges ul { list-style:none; padding:0; }
-.pledges li { margin:8px 0; }
+.pledges li { margin:8px 0; display:flex; align-items:flex-start; gap:6px; }
+.pledges li .ico { flex:none; margin-top:1px; }
 .race>* { display:flex; align-items:center; gap:10px; font-size: calc(13px * var(--ts, 1)); }
 .race button:hover { background:#fff2ce; }
 .race strong,.race small { display:block; margin-bottom:4px; }
@@ -2263,7 +2268,7 @@ body.photo #grain-trail,body:not(.indoors) #grain-trail,#grain-trail[hidden]{dis
 .fo-layers button {flex:1}
 .fo-layers button[aria-pressed=true],.fo button:hover:not(:disabled) {background:#80331f;color:#fff4d8}
 .fo-pick button {font:bold calc(22px * var(--ts, 1))/1 var(--display);min-width:35px}
-.fo-pick select {min-width:0;flex:1;font:600 calc(15px * var(--ts, 1)) var(--sans);color:#662e15}
+.fo-pick select {min-width:0;flex:1;font:600 calc(13px * var(--ts, 1)) var(--sans);color:#662e15;text-overflow:ellipsis}
 .fo-key,.fo-orders {flex-wrap:wrap;gap:6px 12px;margin:8px 0;font-size: calc(13px * var(--ts, 1))}
 .fo-key i {display:inline-block;width:12px;height:12px;border:1px solid #55392166;border-radius:2px;margin-right:5px;vertical-align:-1px}
 .fo-desk {min-width:0}
