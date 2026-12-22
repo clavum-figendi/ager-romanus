@@ -1,8 +1,8 @@
 # Ager Romanus handoff
 
-## Unreleased · The first year
+## 1.80.0 · The first year
 
-A new player's notes, and the two faults of the opening ground they brought to light. `index.html` in the checkout root, the server client and the version number are untouched: run `npm run stage -- <version>` to release.
+A new player's notes, and the two faults of the opening ground they brought to light. Staged with `npm run stage -- 1.80.0`, which refreshed `index.html`, `Ager-Romanus/Ager Romanus.html` and the server.
 
 ### Where things are
 

@@ -1,6 +1,6 @@
 # Ager Romanus · Changelog
 
-## Unreleased · The first year
+## 1.80.0 · The first year
 
 From a new player's notes: he lost the first quest, was asked to lay a road to private land he could not find, built a well on a street and did not know why the town would not grow. New campaigns open on better ground (see Land and stone). Saves and replays already made keep the ground and the rules they began with.
 

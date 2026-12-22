@@ -3,7 +3,7 @@ import { createServer } from "node:http";
 import { open as open3 } from "node:fs/promises";
 import { constants } from "node:fs";
 
-// node_modules/fflate/esm/index.mjs
+// ../../clavum-figendi/ager-romanus/Ager-Romanus/node_modules/fflate/esm/index.mjs
 import { createRequire } from "module";
 var require2 = createRequire("/");
 var _a;
@@ -3000,7 +3000,7 @@ function validateContent(db) {
     text2(d.geography, 200);
     check(Object.hasOwn(db.offices, d.office) && ["normal", "dry", "wet"].includes(d.climate), "scenario office/climate");
     check(Array.isArray(d.history) && new Set(d.history).size === d.history.length && d.history.every((k) => Object.hasOwn(db.history, k)), "scenario history");
-    fields(d.initial, [], ["treasury", "grain", "timber", "stone", "iron", "ore", "tools", "taxRate", "inventory", "parcels", "routes", "levy", "mapSize", "atlasId"]);
+    fields(d.initial, [], ["treasury", "grain", "timber", "stone", "iron", "ore", "tools", "taxRate", "inventory", "parcels", "routes", "levy", "mapSize", "atlasId", "deposits", "settling"]);
     const mapSize = d.initial.mapSize ?? 28;
     check([28, 64, 80, 96].includes(mapSize), "scenario map size");
     if (Object.hasOwn(d.initial, "atlasId")) check(ATLAS_IDS.includes(d.initial.atlasId) && mapSize >= 64, "scenario atlas/map pairing");
@@ -3040,7 +3040,11 @@ function validateContent(db) {
           check(["road", "river", "sea"].includes(r.type) && integer2(r.capacity, 1, 1e6) && integer2(r.travelDays, 1, 360) && integer2(r.closedUntil, 0, 360), "initial route settings");
           if (d.initial.atlasId === "ostia-castrum") check(r.id % 4 === 3 ? r.type !== "sea" : r.type === "road", "atlas inland access");
         }
-      } else if (k === "levy") {
+      } else if (k === "deposits") {
+        fields(v, ["stone", "iron", "timber"]);
+        check(Object.values(v).every((q) => integer2(q, 0, 1e6)), "initial deposits");
+      } else if (k === "settling") check(integer2(v, 30, 360) && v % 30 === 0, "initial settling");
+      else if (k === "levy") {
         fields(v, ["workers", "days"]);
         check(integer2(v.workers, 1, 264) && integer2(v.days, 1, 180), "initial levy");
       } else check(integer2(v, 0, k === "taxRate" ? 20 : 1e6), "initial " + k);
@@ -6519,7 +6523,7 @@ var LESSONS = deepFreeze2([
     teaches: "Building, streets, water and upkeep",
     briefing: [
       "This small town has lost its well, and the lane to the southern houses has washed out.",
-      "Pick the well from the tray at the bottom and click open public land near the houses. Then draw a street from the forum to the southern houses: pick the road tool, drag along the route and confirm the plan.",
+      "Pick the well from the tray at the bottom and click open public land near the houses. Then draw a street from the forum to the southern houses: open the Roads tray, pick the gravel road, drag along the route and confirm the plan.",
       "Press \u25B6 to let time pass. Builders need days to finish, and every public work adds to the monthly upkeep."
     ],
     tools: ["road", "well"],
@@ -6528,7 +6532,7 @@ var LESSONS = deepFreeze2([
     initial: { treasury: 1400, parcels: [...SOUTH_LANE.map(([x, y]) => parcel(x, y)), parcel(14, 14)] },
     goals: [
       { id: "well", text: "Build a well", hint: "Water tray \u2192 well \u2192 click public land.", done: (w) => working(w, "well") >= 1 },
-      { id: "lane", text: "Reconnect the six southern houses to the forum", hint: "Use the road tool and drag a street from the cardo to the houses.", done: (w) => !missingLane(w).length },
+      { id: "lane", text: "Reconnect the six southern houses to the forum", hint: "Roads tray \u2192 Gravel road, then drag a street from the cardo to the houses.", done: (w) => !missingLane(w).length },
       { id: "upkeep", text: "Pay upkeep for two months", hint: "Let time run to the start of the third month with coins in the treasury.", done: (w) => w.day >= 60 && w.treasury > 0 }
     ],
     success: "Water and streets are the bones of a town. Every house you connect can be reached by markets, services and builders."
@@ -6589,7 +6593,7 @@ var LESSONS = deepFreeze2([
     overlays: ["ownership", "access"],
     initial: { treasury: 2200, timber: 320, stone: 260 },
     goals: [
-      { id: "streets", text: "Lay 8 new street parcels", hint: "Drag the road tool through private land.", done: (w) => roads(w) >= START_ROADS + 8 },
+      { id: "streets", text: "Lay 8 new street parcels", hint: "Roads tray \u2192 Gravel road, then drag it over public land beside private parcels.", done: (w) => roads(w) >= START_ROADS + 8 },
       { id: "houses", text: "See owners build 2 new houses", hint: "Houses rise beside streets on private parcels; give it a few months.", done: (w) => w.stats.privateBuildings >= 2 },
       { id: "purchase", text: "Buy a private parcel", hint: "Click a private parcel \u2192 Buy parcel.", done: (w) => commands(w, "purchase").length > 0 }
     ],
@@ -6669,10 +6673,10 @@ var START_ROADS = (() => {
   return n;
 })();
 var health = (w) => Math.round(w.cohorts.reduce((s, c3) => s + c3.health * c3.count, 0) / Math.max(1, w.cohorts.reduce((s, c3) => s + c3.count, 0)));
-var residents = (n) => ({ id: "residents", text: `Grow to ${n.toLocaleString("en")} residents`, done: (w) => w.population >= n });
+var residents = (n) => ({ id: "residents", text: `Grow to ${n.toLocaleString("en")} residents`, now: (w) => w.population, done: (w) => w.population >= n });
 var fed = (p) => ({ id: "fed", text: `Feed ${p}% of households after the first year`, done: (w) => w.day >= 360 && foodSummary(w) >= p });
 var works = (roles) => ({ id: "works", text: `Run ${roles.map((r) => `a ${ROLE_NAMES[r] ?? r}`).join(" and ")}`, done: (w) => roles.every((r) => working(w, r) >= 1) });
-var coin = (n) => ({ id: "coin", text: `Hold ${n.toLocaleString("en")} coins in the treasury`, done: (w) => w.treasury >= n });
+var coin = (n) => ({ id: "coin", text: `Hold ${n.toLocaleString("en")} coins in the treasury`, now: (w) => w.treasury, done: (w) => w.treasury >= n });
 var reserve = (n) => ({ id: "reserve", text: `Hold ${n.toLocaleString("en")} grain in reserve after two years`, done: (w) => w.day >= 720 && w.grain >= n });
 var ROLE_NAMES = { clinic: "care house", market: "market", firewatch: "watch house", landing: "landing", granary: "granary", temple: "temple", well: "well", tower: "watchtower", pasture: "managed pasture", harbor: "stone quay", barracks: "drill ground", warehouse: "warehouse", shipyard: "shipyard" };
 var GOAL_KINDS = { residents, fed, works, reserve, coin };
@@ -12887,8 +12891,9 @@ function createWorld(seed = 240, options = {}) {
     w.routes.push({ id: i + 4, from: i, to: "city", type: "river", open: true, travelDays: 4 + i * 2, capacity: 1800 - i * 150, condition: 100, closedUntil: 0 });
   });
   w.routes.sort((a, b) => a.id - b.id);
-  const { inventory: inventory2, parcels: parcels2, routes, levy: levy2, mapSize, atlasId, ...initial } = definition.initial;
+  const { inventory: inventory2, parcels: parcels2, routes, levy: levy2, mapSize, atlasId, settling, deposits, ...initial } = definition.initial;
   Object.assign(w, initial);
+  Object.assign(w.deposits, deposits);
   Object.assign(w.inventory, inventory2 ?? {});
   if (Object.hasOwn(options, "founding")) {
     w.options.founding = { ...options.founding };
@@ -13644,9 +13649,14 @@ function households(w) {
   for (const [owner, cost] of payments) changeGroupWealth(w, owner, cost);
   w.health = Math.floor(w.cohorts.reduce((a, c3) => a + c3.health * c3.count, 0) / Math.max(1, w.population));
 }
+var settlingDue = (w) => {
+  const days = w.content.scenarios[w.options.scenario].initial.settling;
+  return days > 0 && w.day % days === 0;
+};
 function privateInvestment(w) {
   w.privateReviews++;
-  if (w.population * 100 < w.housing * 85 || w.labor < 24 || w.cohorts[3].wealth < 400) return;
+  const crowded = w.population * 100 >= w.housing * 85;
+  if (!crowded && !settlingDue(w) || w.labor < 24 || w.cohorts[3].wealth < 400) return;
   if (builtTiles(w).some((t2) => t2.building.private && t2.building.progress < 100)) return;
   const starts = builtTiles(w).filter((t2) => role2(w, t2.building.type) === "forum" && t2.building.progress === 100 && t2.building.condition >= 25).flatMap((t2) => [t2.id, ...adjacent(w, t2).map((n) => n.id)]);
   const reached = connectedRoads(w.map, starts);
@@ -13668,7 +13678,7 @@ function privateInvestment(w) {
   touchBuilt(w);
   schedule(w, w.day + 1, 2, "construction", { tile: t.id });
   refresh(w);
-  report2(w, "population", "A private courtyard takes shape", "Crowding and road access draw private investment. Municipal timber and stone must be bought.");
+  report2(w, "population", "A private courtyard takes shape", crowded ? "Crowding and road access draw private investment. Municipal timber and stone must be bought." : "A family builds on the lot allotted to it, now that a street reaches it. It buys timber and stone from the town.");
 }
 function resources(w) {
   monthlyLogistics(w, societyContext(w));
