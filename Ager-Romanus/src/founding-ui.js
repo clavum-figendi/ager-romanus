@@ -20,9 +20,7 @@ export function foundingCeremony(seed) {
   dialog.className = 'campaign-briefing founding'; dialog.setAttribute('aria-labelledby', 'founding-title');
   dialog.innerHTML = `<p class="briefing-office">Tresviri coloniae deducendae · 194 BCE</p><h1 id="founding-title">Found the colony</h1>
    <p class="found-lead">The Senate has voted a colony and named you among the three commissioners who lead it out. Before the colonists are enrolled, settle how the town will be founded.</p>
-   <label class="found-lead">${ico('landscape',22)} Site of the colony · fictional landscape
-    <select id="survey-site" style="width:100%;min-height:44px">${Object.entries(landscapes).map(([id,label])=>`<option value="${id}" ${suggestedLandscape(seed)===id?'selected':''}>${label}</option>`).join('')}<option value="classic">Original survey · classic terrain</option></select>
-   </label>
+   <fieldset><legend>${ico('landscape', 22)}The site</legend><select id="survey-site" aria-label="Site of the colony">${Object.entries(landscapes).map(([id,label])=>`<option value="${id}" ${suggestedLandscape(seed)===id?'selected':''}>${label}</option>`).join('')}<option value="classic">Older survey</option></select><p class="found-augur">An invented landscape, drawn for this colony.</p></fieldset>
    <fieldset><legend>${ico('council', 22)}Charter</legend>${option('charter', 'citizen', CHARTERS.citizen.name, TEXT.citizen, true)}${option('charter', 'latin', CHARTERS.latin.name, TEXT.latin)}</fieldset>
    <fieldset><legend>${ico('road', 22)}The survey</legend>${option('rite', 'terrain', RITES.terrain.name, TEXT.terrain, true)}${option('rite', 'cardinal', RITES.cardinal.name, TEXT.cardinal)}</fieldset>
    <fieldset><legend>${ico('temple', 22)}Auspices</legend><p class="found-augur">At dawn the augur watches the sky from the templum. <b>${favourable ? 'The birds fly from the favourable side.' : 'The signs are unfavourable today.'}</b></p>

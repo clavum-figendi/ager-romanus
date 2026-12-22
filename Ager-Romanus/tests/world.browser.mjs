@@ -31,9 +31,15 @@ try {
   const panel = page.locator('#modal-body .world');
   await panel.waitFor();
   const text = await panel.textContent();
-  for (const s of ['Neighbours', 'Harsh difficulty', 'strict information', 'Fears us', 'Pigs', 'Enslaved workers', 'Latin colonies']) assert.ok(text.includes(s), `panel shows ${s}`);
+  for (const s of ['Neighbours', 'Harsh difficulty', 'strict information', 'Fears us']) assert.ok(text.includes(s), `panel shows ${s}`);
   assert.equal(await panel.locator('tbody tr').count(), w.neighbors.length);
   assert.match(await panel.locator('tbody tr').first().textContent(), /none|slight|some|strong|intense/, 'feelings in words under strict information');
+  // Health and labour are read under Households, herds and mules under Works & trades.
+  await page.evaluate(() => __AGER__.open('people'));
+  const people = await page.locator('#modal-body .world').textContent();
+  for (const s of ['Enslaved workers', 'Latin colonies']) assert.ok(people.includes(s), `households show ${s}`);
+  await page.evaluate(() => __AGER__.open('resources'));
+  assert.match(await panel.textContent(), /Pigs/);
   await panel.locator('[data-action="buy-mules"]').click();
   await page.waitForFunction(() => __AGER__.snapshot().settlement.world.mules === 5);
   await page.locator('#modal-body .world [data-action="transhumance"]').click();
@@ -47,7 +53,7 @@ try {
   await page.waitForTimeout(800);
   assert.equal((await page.evaluate(() => __AGER__.regional())).level, 'region');
   assert.equal(validateWorld(await page.evaluate(() => __AGER__.snapshot())), true);
-  if (process.env.WORLD_SHOT) { await page.locator('[data-action="outer-atlas"]').click(); await page.waitForTimeout(800); await page.screenshot({ path: process.env.WORLD_SHOT }); }
+  if (process.env.WORLD_SHOT) { await page.locator('.scales [data-action="scale-world"]').click(); await page.waitForTimeout(800); await page.screenshot({ path: process.env.WORLD_SHOT }); }
   assert.deepEqual(errors, []);
   console.log('World browser PASS: Harsh + strict options, estimated top bar, neighbours, mules and summer pastures journaled, region map.');
 } finally { await browser.close(); }

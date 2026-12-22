@@ -10,6 +10,7 @@ import {readSociety} from './society.js';
 import {escapeHTML as e,number as n,dayLabel,reportLine} from './view.js';
 import {ico} from './icons.js';
 
+const quarters=['north','north-east','east','south-east','south','south-west','west','north-west'];
 const mode={road:'Road',river:'River',sea:'Sea'};
 // A way is named by its kind, and numbered only where a town has two of the kind: route ids mean nothing on screen.
 const wayName=(w,r)=>{const same=w.routes.filter(x=>x.from===r.from&&x.type===r.type);return same.length>1?`${mode[r.type]} ${['I','II','III','IV'][same.indexOf(same.find(x=>x.id===r.id))]??same.length}`:mode[r.type];};
@@ -150,10 +151,10 @@ export function mountDispatch(root,w,issue,initial=0){
   const local=rows.filter(r=>r.from===active);
   const price=observed(active,'price'),stock=observed(active,'grain');
   const sight=canLook&&sightline(home,PLACE_COORDINATES[w.neighbors[active].name]);
-  const facing=canLook?`Toward ${e(w.neighbors[active].name)} · ${sight.bearing}° · ${sight.km.toFixed(1)} km direct`:'';
+  const facing=canLook?`Toward ${e(w.neighbors[active].name)} · ${quarters[Math.round(sight.bearing/45)%8]} · ${Math.round(sight.km/1.48)} Roman miles in a straight line`:'';
   root.innerHTML=`<div class="it-title"><b>Grain convoys</b><span>${e(dayLabel(w,w.day))} · ${e(w.weather)} · ${rows.filter(r=>r.capacity).length} ways open</span></div>
   <div class="it-desk"><div class="it-side">
-   ${canLook?`<div class="it-switch"><button class="secondary" data-look aria-pressed="${view}">${view?'Show itinerary':'Look out'}</button><span>${facing}</span></div>`:''}
+   ${canLook?`<div class="it-switch"><button class="secondary" data-look aria-pressed="${view}">${view?'Show the roads':'View from the town'}</button><span>${facing}</span></div>`:''}
    ${view?`<div class="it-horizon"><canvas width="1000" height="500" aria-label="${facing}"></canvas>
    <div>${w.neighbors.map(n=>`<button data-face="${n.id}" aria-pressed="${active===n.id}">${e(n.name)}</button>`).join('')}</div></div>
    <small>Elevated view from ${e(home.name)} · modern relief, reconstructed water and illustrative buildings. The compass points toward distant towns.</small>`:''}

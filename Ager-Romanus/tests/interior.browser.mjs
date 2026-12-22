@@ -121,7 +121,8 @@ try {
   await page.screenshot({ path: 'artifacts/interior-audience.png' });
   await page.locator(`#walk-audience .choice[data-choice="${petition.choices.at(-1).id}"]`).click();
   await page.waitForFunction(id => !__AGER__.snapshot().decisions.some(d => d.id === id), petition.id, { timeout: 5000 });
-  await page.waitForFunction(() => document.querySelector('#walk-audience').hidden, null, { timeout: 5000 });
+  // Another petitioner may be waiting behind him, and steps up.
+  await page.waitForFunction(title => { const card = document.querySelector('#walk-audience'); return card.hidden || !card.textContent.includes(title); }, petition.title, { timeout: 5000 });
   await page.waitForFunction(n => __AGER__.interior().figures < n, inside.figures, { timeout: 40000 });
   assert.ok(!(await page.evaluate(() => __AGER__.interior().people)).some(p => p.petition === petition.id), 'answered, he has gone');
 

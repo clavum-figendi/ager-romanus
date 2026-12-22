@@ -11,7 +11,7 @@ ROOT_FILES = ['index.html', 'styles.css', 'package.json', 'package-lock.json', '
               'LICENSE', 'ASSET-MANIFEST.json', 'build.sh', 'build.ps1', '.gitignore',
               'vendor/fflate.js', 'vendor/three.module.js', 'vendor/three.core.js']
 ALLOWED = {'.js', '.mjs', '.py', '.json', '.md', '.txt', '.css', '.rmod', '.rpanel', '.yml', '.patch'}
-ASSET_ALLOWED = ALLOWED | {'.png', '.webp', '.jpg', '.dae', '.dds', '.ogg', '.xml', '.bin', '.glb', '.gltf'}
+ASSET_ALLOWED = ALLOWED | {'.png', '.webp', '.jpg', '.dae', '.dds', '.ogg', '.xml', '.bin', '.glb', '.gltf', '.woff2'}
 
 
 def source_files():
@@ -25,7 +25,7 @@ def source_files():
     files.extend(p for p in (ROOT / 'rust').rglob('*')
                  if p.is_file() and 'target' not in p.relative_to(ROOT / 'rust').parts
                  and (p.suffix in {'.rs', '.toml', '.json', '.md'} or p.name == 'Cargo.lock'))
-    for directory in ['assets/0ad', 'assets/audio-0ad', 'assets/field-sounds', 'assets/geography', 'assets/city', 'assets/plates']:
+    for directory in ['assets/0ad', 'assets/audio-0ad', 'assets/field-sounds', 'assets/geography', 'assets/city', 'assets/plates', 'assets/fonts']:
         files.extend(p for p in (ROOT / directory).rglob('*')
                      if p.is_file() and not p.is_symlink() and p.suffix in ASSET_ALLOWED)
     return sorted(set(files))
@@ -91,6 +91,8 @@ def operator_sources(game, server):
         'three-LICENSE.txt': ROOT / 'docs/licenses/three.txt',
         'geography-LICENSE.txt': ROOT / 'docs/licenses/geography.txt',
         'regional-geography-LICENSE.txt': ROOT / 'docs/licenses/regional-geography.txt',
+        'eb-garamond-LICENSE.txt': ROOT / 'docs/licenses/eb-garamond.txt',
+        'cabin-LICENSE.txt': ROOT / 'docs/licenses/cabin.txt',
         '0ad-audio-LICENSE.txt': ROOT / 'docs/licenses/0ad-audio.txt',
         '0ad-art-LICENSE.txt': ROOT / 'docs/licenses/0ad-art.txt',
         '0ad-audio-original-LICENSE.txt': ROOT / 'assets/audio-0ad/LICENSE.txt',

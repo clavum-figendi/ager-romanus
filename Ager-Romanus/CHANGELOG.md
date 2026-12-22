@@ -1,5 +1,66 @@
 # Ager Romanus · Changelog
 
+## 1.84.0 · One hand
+
+A fifth walk through every panel, tab, tray, lens, map and widget, on a desktop and on a phone. No rule of the simulation changes; saves and replays play on as they were.
+
+**One look**
+
+- EB Garamond and Cabin are embedded in the game and used by the panels, the controls and the lettering of every map. Before, each computer substituted what it had, and three places fell back to the browser's own face.
+- One set of icons. The second set, used in the guide, the country inspector and the Compendium, is gone.
+- Redrawn because the Republic did not know them: the sand glass (now a clepsydra), the bound book (a capsa of scrolls), the gun sight (a vexillum), the heart (Hygieia's bowl), a sheet of paper with a plus sign (a wax tablet), and the painted line down the middle of the road.
+- Yes-or-no settings inside registers are the same switches as in Settings. Advisers' notes act with a button like every other page.
+- Rivals show their portraits, not their initials.
+
+**Each thing in one place**
+
+- An event was announced four times at once: beside the lenses, on the reports button, in the middle of the screen and on the map. The reports button and the message in the middle no longer repeat what is pinned on the map.
+- Household grain stood at the top of three pages. The market and its forecast are under Households; the resident roll is under Civic registers.
+- Neighbours & supply is about neighbours. Herds and mules moved to Works & trades, health and labour to Households.
+- Provisions, Weather & soil and the Farmer's year are three buttons under Farming, not a drop-down list.
+- The World button beside the place finder repeated the map switch. In the country and the region, two buttons did the same thing. Both duplicates are gone, as are those in the game menu, Settings and Advanced. The game menu can load a save.
+
+**Clearer**
+
+- Demolish and Move stood first on the card of every public work, without icons. They stand last, side by side.
+- Dates everywhere: "day 80" and "Resident since Day 0" are civil dates. Parcels are placed by the forum, not numbered.
+- The canvass is a bar for each candidate, coloured by who votes for him.
+- The land register leaves streets out of vacant land and lists like parcels in one place once, with an icon.
+- How to play is thirteen short cards. On the title screen it gave a wrong date for the first harvest.
+- The keyboard list is grouped, with key caps.
+- The convoy planner gives directions by the quarters of the sky and distances in Roman miles, not in degrees and kilometres. So does the field survey. The day’s length is told by the Roman hour, which grew and shrank with the season, not in minutes.
+- The Density lens is called Land use, which is what it shows. The description of the Food lens named the wrong colours.
+- Campaign setup shows what a player would choose. The options for older rules are folded in with the seed.
+
+**Repaired**
+
+- A colony founded on the older survey never started: the game went back to the title screen without a word. Messages raised on the title screen can now be seen.
+- Seen from far off, a building's marker hung over its neighbours and took their clicks: the harbour's covered the granary. It now stands just above its own building.
+- The list of sites on the founding page was pale text on white, and its buttons lay below the fold.
+
+**Layout**
+
+- The two ways into a campaign stay in view at the foot of the briefing. On a 1280 by 800 screen they were cut off.
+- All civic works fit their tray. All lenses fit the screen without covering the clock.
+- A building's marker no longer slides under the map switch. A label no longer pops up over a tray that has just been opened.
+- On a phone the offices in the bottom bar have their names.
+- The world editor counted parcels against the wrong limit ("5313/128").
+
+**Tests.** `tests/interface-consistency.test.js` checks that every icon named is drawn, that the maps use the embedded faces and that the registers do not repeat themselves. Two checks that failed on 1.83.0 are mended: this file lacked an entry for the release, and the placement test lacked the state of a clearance.
+
+## 1.83.0 · At the grain scales
+
+- With the civic year on, People forecasts the next three markets and shows which households came up short and why.
+- Civic registers follow residents, addresses and two years of a petitioner's memory. In 3D a vendor or walker opens their household.
+- Trade compares a cash price with a financed shipment, due after 60 days even if the cargo is lost.
+- Zooming out past the town reaches the country, and back again.
+
+## 1.82.0 · Life on the streets
+
+- A finished public work or road can be demolished or rebuilt elsewhere.
+- Follow the grain from farm to oven. The country has a relief view.
+- Fire patrols, a doubled gate watch, bargaining at the market and local disputes with a second hearing.
+
 ## 1.81.0 · The lean season
 
 * The opening register counts a district of 480 residents. A parcel represents between one house and a cluster, depending on the number of parcels on the plan. Population goals count the same people as the food market and the vote.

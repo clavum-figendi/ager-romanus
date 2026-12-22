@@ -21,7 +21,7 @@ function stakesLine(w) {
  */
 export function guideCard(w, now, { ground, paused, compact, folded }) {
   const { chapter, index, step, at } = now, small = compact || folded;
-  const button = step.kind === 'time' ? paused ? `<button class="fy-go" data-action="guide-time">${ico('play', 20)}Let time run</button>` : `<p class="fy-wait">${ico('hourglass', 18)}Time is running</p>` : `<button class="fy-go" data-action="guide-go">${ico(step.tool ? 'target' : 'forward', 20)}${e(step.label)}</button>`;
+  const button = step.kind === 'time' ? paused ? `<button class="fy-go" data-action="guide-time">${ico('play', 20)}Let time run</button>` : `<p class="fy-wait">${ico('clepsydra', 18)}Time is running</p>` : `<button class="fy-go" data-action="guide-go">${ico(step.tool ? 'target' : 'forward', 20)}${e(step.label)}</button>`;
   const steps = chapter.steps.map((s, i) => i === at ? `<li class="now" aria-current="step">${ico('target', 18)}<span>${e(step.text(w, ground))}</span></li>` : i < at ? '' : '<li class="next"><i></i></li>').join('');
   return `<header class="fy-head"><span class="fy-ico">${ico(chapter.icon, 30)}</span><span><small>First year · ${index + 1} of ${CHAPTERS.length}</small><strong>${e(chapter.title)}</strong></span><button class="fy-fold" data-action="guide-fold" aria-expanded="${!folded}" aria-label="${folded ? 'Open' : 'Fold'} the guide">${ico('chevron', 18)}</button></header>
    ${small ? '' : flowHTML(chapter.flow)}<ul class="fy-steps">${steps}</ul>${button}

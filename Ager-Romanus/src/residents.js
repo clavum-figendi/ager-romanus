@@ -119,7 +119,7 @@ export function testimony(w,d){
  const p=spokesman(w,d);
  if(!p)return '';
  const l=p.last;
- return p.name+' of house '+p.home+' speaks for '+w.factions[p.faction].name+'. '+(l?'On day '+l.day+' you recorded “'+l.answer+'”. ':'')+'The delegation recalls your reply for two years.'+(['harvest','woodland'].includes(d.kind)?' Rescinding the policy before review costs 1 support instead.':'');
+ return p.name.replace(/ · \d+$/,'')+' of house '+p.home+' speaks for the '+w.factions[p.faction].name[0].toLowerCase()+w.factions[p.faction].name.slice(1)+'. '+(l?'Last time you recorded “'+l.answer+'”. ':'')+'The delegation recalls your reply for two years.'+(['harvest','woodland'].includes(d.kind)?' Rescinding the policy before review costs 1 support instead.':'');
 }
 export function rememberHearing(w,kind,title,option){
  const choice=option?{id:1,label:option.name}:null;

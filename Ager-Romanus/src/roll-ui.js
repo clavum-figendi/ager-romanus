@@ -1,6 +1,7 @@
 import {advance} from './sim.js';
 import {identity} from './residents.js';
-import {escapeHTML as e} from './view.js';
+import {escapeHTML as e,dayLabel,dateLabel} from './view.js';
+import {ico} from './icons.js';
 
 const shortage=m=>m.fed<m.need;
 function meal(m){
@@ -27,29 +28,40 @@ export function projection(w){
 export function forecast(w){
  const months=projection(w);
  if(!months.length)return '';
- return `<p>From day ${w.day} with current orders and no further decisions. Includes harvests, losses, deliveries and credit falling due. Rations ${w.ration?'on':'off'}.</p>`+
- months.map(x=>`<strong>Day ${x.day} · ${x.grain} in reserve · ${x.used} rationed</strong>${results(w,x.rows)}`).join('')+
+ return `<p>From today, ${dayLabel(w,w.day)}, with current orders and no further decisions. Includes harvests, losses, deliveries and credit falling due. Rations ${w.ration?'on':'off'}.</p>`+
+ months.map(x=>`<strong>${dayLabel(w,x.day)} · ${x.grain} in reserve · ${x.used} rationed</strong>${results(w,x.rows)}`).join('')+
  '<small>For empty stalls import grain and enable rations. When families run out of money, release grain or give relief before market.</small>';
 }
-export function householdPanel(w,full=true){
+const since=(w,day)=>dateLabel(day,w.startYearBCE);
+/** The last market as the households met it, with the outlook and the standing ration. */
+export function householdPanel(w){
  const r=w.civic?.roll;
  if(!r)return '';
- const accounts=r.notes.filter(n=>n.balance).map(n=>`<p>${e(w.neighbors[n.neighbor].name)} · ${n.balance} coins ${n.due>w.day?'due on day '+n.due:'overdue'}</p>`).join('');
- const latest=r.market.length?`<h4>At the scales · day ${r.market[0].day}</h4>${results(w,r.market)}`:'<p>First weighing on day 30.</p>';
- const groups=full?w.society.groups.map(g=>{
+ const accounts=r.notes.filter(n=>n.balance).map(n=>`<p>${e(w.neighbors[n.neighbor].name)} · ${n.balance} coins ${n.due>w.day?'due on '+dayLabel(w,n.due):'overdue'}</p>`).join('');
+ const latest=r.market.length?`<h4>Market of ${dayLabel(w,r.market[0].day)}</h4>${results(w,r.market)}`:`<p>The first market is weighed on ${dayLabel(w,30)}.</p>`;
+ return `<section class="petition grain-roll"><h3>Household grain</h3>${accounts}${latest}
+ <div class="button-row">${w.options.information==='strict'?'':`<button class="secondary with-ico" data-action="forecast">${ico('eye',20)} Forecast three markets</button>`}
+ ${w.authority.spend?`<button class="secondary with-ico" data-action="roll-ration">${ico('bread',20)} ${w.ration?'Suspend':'Open'} public rations</button>`:''}</div>
+ ${w.options.information==='strict'?'':'<div class="grain-outlook" aria-live="polite"></div>'}</section>`;
+}
+/** The residents one by one, their births and deaths, and what petitioners remember. */
+export function rollPanel(w){
+ const r=w.civic?.roll;
+ if(!r)return '';
+ const groups=w.society.groups.map(g=>{
   const list=r.homes.filter(h=>h.group===g.id);
   if(!list.length)return '';
   return `<details><summary>${e(g.name)} · ${g.count}</summary>${list.map(h=>{
    const people=h.people.map(p=>identity(w,p));
-   const link=h.tile!==null&&w.map.tiles[h.tile]?.building?.type==='housing'?`<button class="secondary" data-tile="${h.tile}">Parcel ${h.tile+1}</button>`:'Unhoused';
-   return `<p tabindex="-1" data-record="${h.id}"><strong>House ${h.id}</strong> · ${meal(r.market.find(m=>m.id===h.id))}<br>${people.map(p=>e(p.name)+(p.born?' (born on day ':' (here since day ')+p.since+')').join(', ')} ${link}</p>`;
+   const link=h.tile!==null&&w.map.tiles[h.tile]?.building?.type==='housing'?`<button class="secondary" data-tile="${h.tile}">Show the house</button>`:'Unhoused';
+   return `<p tabindex="-1" data-record="${h.id}"><strong>House ${h.id}</strong> · ${meal(r.market.find(m=>m.id===h.id))}<br>${people.map(p=>e(p.name)+(p.born?' (born ':' (here since ')+since(w,p.since)+')').join(', ')} ${link}</p>`;
   }).join('')}</details>`;
- }).join(''):'';
- const family=full?r.vital.filter(v=>w.day-v.day<720).reverse().map(v=>`<p>Day ${v.day} · House ${v.home} · ${e(v.name)} ${v.born?'was born':'died'}</p>`).join(''):'';
- const pleas=full?r.pleas.slice().reverse().map(p=>`<p>Day ${p.day} · ${e(p.name)}, house ${p.home}<br>${e(p.title)} — ${e(p.answer)}<br>${e(w.factions[p.faction].name)} · ${[360,720].map((d,i)=>`day ${p.day+d} (${w.day>=p.day+d?'recalled':i?Math.sign(p.mood):p.mood})`).join(' · ')}</p>`).join(''):'';
- return `<section class="petition grain-roll"><h3>Household grain</h3>${accounts}${latest}
- ${w.options.information==='strict'?'':'<button class="secondary" data-action="forecast">Forecast three markets</button><div class="grain-outlook" aria-live="polite"></div>'}
- ${w.authority.spend?`<button class="secondary" data-action="roll-ration">${w.ration?'Suspend':'Open'} public rations</button>`:''}
- <details><summary>How the rolls are estimated</summary><p><small>Modelled households share each group’s actual purchases and relief in rounds of one unit per person, up to three. The first family rotates each month. Loans are apportioned by size. Names and addresses are illustrative.</small></p></details>
- ${full?`<details><summary>Resident roll · ${r.homes.length} homes</summary>${groups}</details>${family?`<details><summary>Births and deaths · two years</summary>${family}</details>`:''}${pleas?`<details><summary>Remembered hearings · ${r.pleas.length}</summary>${pleas}</details>`:''}`:''}</section>`;
+ }).join('');
+ const family=r.vital.filter(v=>w.day-v.day<720).reverse().map(v=>`<p>${since(w,v.day)} · House ${v.home} · ${e(v.name)} ${v.born?'was born':'died'}</p>`).join('');
+ const pleas=r.pleas.slice().reverse().map(p=>`<p>${since(w,p.day)} · ${e(p.name)}, house ${p.home}<br>${e(p.title)} — ${e(p.answer)}<br>${e(w.factions[p.faction].name)} · ${[360,720].map((d,i)=>`${since(w,p.day+d)} (${w.day>=p.day+d?'recalled':i?Math.sign(p.mood):p.mood})`).join(' · ')}</p>`).join('');
+ return `<section class="petition grain-roll"><h3 class="with-ico">${ico('people',22)}The resident roll</h3>
+ <details><summary>Residents · ${r.homes.length} homes</summary>${groups}</details>
+ ${family?`<details><summary>Births and deaths · two years</summary>${family}</details>`:''}
+ ${pleas?`<details><summary>Remembered hearings · ${r.pleas.length}</summary>${pleas}</details>`:''}
+ <details><summary>How the rolls are estimated</summary><p><small>Modelled households share each group’s actual purchases and relief in rounds of one unit per person, up to three. The first family rotates each month. Loans are apportioned by size. Names and addresses are illustrative.</small></p></details></section>`;
 }

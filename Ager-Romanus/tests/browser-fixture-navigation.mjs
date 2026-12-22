@@ -30,7 +30,7 @@ export async function setToggle(page, selector, checked) {
 }
 
 export async function classicRules(page) {
- if (!await page.locator('#rules-mode').isVisible()) if(!await page.locator('#rules-mode').isVisible())await page.locator('.welcome-options > summary').click();
+ await openCompat(page);
  await page.locator('#rules-mode').selectOption('living');
  await (await openCompat(page)).locator('#contract-revision').selectOption('legacy');
  assert.equal(await (await openCompat(page)).locator('#contract-revision').inputValue(),'legacy','old-host fixtures explicitly retain released contracts');

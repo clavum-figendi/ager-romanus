@@ -4,6 +4,7 @@ import {deadlineCost} from './civic-costs.js';
 // Presentation only: everything is read from the world record.
 import {outOfOffice, foodSummary, escapeHTML as e, number as n, familyOf} from './view.js';
 import {ico} from './icons.js';
+import {personPortrait} from './city-sprites.js';
 import {townOf} from './towns.js';
 import {standing} from './lessons.js';
 
@@ -133,6 +134,7 @@ const PROGRAMMES = {
   'people-landowners': ['Bread and title', 'Cheap grain and secure leases; debt relief paid from the treasury.'], 'people-priests': ['Feasts and old rites', 'Games and banquets for the commons, the temples kept in repair.'],
   'landowners-people': ['Order with bread', 'Low taxes and firm courts, with a public ration in a dearth.'], 'landowners-priests': ['Property and piety', 'Low taxes, firm courts for creditors, the calendar kept to the day.'],
   'priests-people': ['The gods of the commons', 'Ceres and the plebeian feasts honoured, vows paid in full.'], 'priests-landowners': ['Old custom', 'The auspices, the temples and the rights of the founding families.'] };
+const faceOf = (w, actor) => { const h = w.settlement?.realm?.houses?.find(x => x.actor === actor); return h ? personPortrait('house-' + h.id % 6) : ''; };
 const initials = name => name.split(' ').filter(x => /^[A-Z]/.test(x)).slice(0, 2).map(x => x[0]).join('');
 /** The rival houses with their heads, programmes and latest moves; the colleague in office is marked. */
 export function rivalsHTML(w, colleague) {
@@ -142,7 +144,7 @@ export function rivalsHTML(w, colleague) {
   if (!rivals.length) return '';
   return `<section class="rivals"><h4>${ico('council', 20)}Who stands against you</h4>${colleague ? `<p class="small">The town elects two magistrates with the same powers. ${outOfOffice(w) ? `<strong>${e(colleague.name)}</strong> sits beside the holder` : `Your colleague is <strong>${e(colleague.name)}</strong>${colleague.appeal.people >= 60 && !allied.has(colleague.id) ? ', who will veto a steep rise in the assessment' : ''}`}.</p>` : ''}<div class="rival-cards">${rivals.map(a => {
     const [first, second] = Object.entries(a.appeal).sort((x, y) => y[1] - x[1]).map(([k]) => k), lean = first, [banner, programme] = PROGRAMMES[`${first}-${second}`], last = w.events.find(ev => ev.title.includes(a.name) || ev.text?.includes(a.name.split(' ').slice(0, 2).join(' ')));
-    return `<article class="rival ${lean}"><span class="medal" aria-hidden="true">${initials(a.name)}</span><div><strong>${e(a.name)}</strong>${colleague?.id === a.id ? '<b class="tag">Colleague</b>' : ''}${allied.has(a.id) ? '<b class="tag ally">Allied by marriage</b>' : ''}<small>${e(banner)}: ${e(programme)}</small><small>${votes.has(a.id) ? `${n(votes.get(a.id))} votes at the last poll` : 'Did not stand at the last poll'}</small>${last ? `<small class="lately">Lately: ${e(last.title)}</small>` : ''}</div></article>`;
+    return `<article class="rival ${lean}">${faceOf(w, a.id) || `<span class="medal" aria-hidden="true">${initials(a.name)}</span>`}<div><strong>${e(a.name)}</strong>${colleague?.id === a.id ? '<b class="tag">Colleague</b>' : ''}${allied.has(a.id) ? '<b class="tag ally">Allied by marriage</b>' : ''}<small>${e(banner)}: ${e(programme)}</small><small>${votes.has(a.id) ? `${n(votes.get(a.id))} votes at the last poll` : poll ? 'Did not stand at the last poll' : 'No poll held yet'}</small>${last ? `<small class="lately">Lately: ${e(last.title)}</small>` : ''}</div></article>`;
   }).join('')}</div></section>`;
 }
 

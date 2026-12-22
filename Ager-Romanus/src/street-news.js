@@ -3,7 +3,7 @@ import { activeSites, civicAnchor, siteChanges } from './town-feedback.js';
 import { missingLane, lessonOf } from './lessons.js';
 import { travellers } from './travellers.js';
 import { escapeHTML as e, prose } from './view.js';
-import { ico } from './icons.js';
+import { ico, ALIAS } from './icons.js';
 
 const iconFor = t => t.kind === 'envoy' ? 'route' : t.kind === 'ship' ? 'landing' : t.kind === 'cargo' || t.kind === 'caravan' ? 'cart' : 'people';
 const badge = (icon, text) => ico(icon, 20) + '<span>' + e(text) + '</span>';
@@ -86,21 +86,15 @@ export class StreetNews {
 
   summary(w, event) {
     if (event && (event.severity === 'urgent' || !this.last || this.last.severity !== 'urgent' || w.day - this.last.day > 5)) this.last = event;
-    const first = this.trips[0], urgent = w.decisions.length;
-    const text = this.last?.severity === 'urgent' && w.day - this.last.day <= 5 ? this.last.title : urgent ? urgent + (urgent === 1 ? ' petition awaits' : ' petitions await') :
-      first ? first.label + ' · ' + eta(first) : this.last?.title ?? 'Town reports';
-    const icon = urgent ? 'council' : first ? iconFor(first) : 'chronicle';
-    const key = icon + text;
-    this.button.classList.toggle('alarm', this.last?.severity === 'urgent' && w.day - this.last.day <= 5);
-    // A button that says petitions are waiting opens the petitions, not the list of reports.
-    const petitions = !!urgent && text.includes('petition');
-    this.button.dataset.panel = petitions ? 'council' : 'dispatch';
-    if (this.button.dataset.summary !== key) {
-      this.button.dataset.summary = key;
-      this.button.innerHTML = badge(icon, text);
-      this.button.setAttribute('aria-label', petitions ? text + ' · open the petitions' : 'Town reports · ' + text);
-      this.button.dataset.tip = petitions ? text + ' · Open the petitions' : text + ' · View reports and journeys';
-    }
+    // Waiting petitions are counted on the top bar and on the Council: this button speaks of alarms and journeys only.
+    const first = this.trips[0], alarm = this.last?.severity === 'urgent' && w.day - this.last.day <= 5;
+    const text = alarm ? this.last.title : first ? first.label + ' · ' + eta(first) : 'Town reports', icon = alarm ? 'warning' : first ? iconFor(first) : 'chronicle', key = icon + text;
+    this.button.classList.toggle('alarm', alarm);
+    if (this.button.dataset.summary === key) return;
+    this.button.dataset.summary = key;
+    this.button.innerHTML = badge(icon, text);
+    this.button.setAttribute('aria-label', text === 'Town reports' ? text : 'Town reports · ' + text);
+    this.button.dataset.tip = text === 'Town reports' ? 'Reports, journeys and works' : text + ' · View reports and journeys';
   }
 
   panel(w, defs, date) {
@@ -112,7 +106,7 @@ export class StreetNews {
     const rows = w.events.slice(0, 10).map(ev => {
       const tile = this.anchors.get(ev.id), petition = w.decisions.some(d => d.title === ev.title);
       const action = petition ? 'data-panel="council"' : tile !== undefined ? 'data-tile="' + tile + '"' : 'data-panel="chronicle"';
-      return `<button class="news-row ${ev.severity}" ${action}>${ico(ev.severity === 'urgent' ? 'warning' : 'chronicle', 24)}<span><strong>${e(ev.title)}</strong><small>${e(date(ev.day))} · ${e(prose(ev.text))}</small></span><b>${petition ? 'Answer' : tile !== undefined ? 'Locate' : 'Records'}</b></button>`;
+      return `<button class="news-row ${ev.severity}" ${action}>${ico(ev.severity === 'urgent' ? 'warning' : ALIAS[ev.category] ?? ev.category, 24)}<span><strong>${e(ev.title)}</strong><small>${e(date(ev.day))} · ${e(prose(ev.text))}</small></span><b>${petition ? 'Answer' : tile !== undefined ? 'Locate' : 'Chronicle'}</b></button>`;
     });
     return (lines.length ? '<h3>Journeys and works</h3>' + lines.join('') : '') +
       '<h3>Latest reports</h3>' + (rows.join('') || '<p>No reports yet.</p>') + (w.events.length > 10 ? '<p class="ledger-link"><button class="secondary" data-panel="chronicle">All reports in the Chronicle →</button></p>' : '');

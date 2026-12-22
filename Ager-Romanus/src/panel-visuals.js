@@ -57,7 +57,7 @@ function works(w) {
   const defs = getBuildings(w), k = worksCount(w, t => defs[t]?.role);
   const items = [
     k.harbor && ['harbor', `+${(harborCapacityBp(k) - 10000) / 100}%`, 'Water freight'],
-    k.shipyard && ['shipyard', `${k.shipyard}`, k.shipyard > 1 ? 'Shipyards keeping routes in repair' : 'Shipyard keeping routes in repair'],
+    k.shipyard && ['shipyard', `${k.shipyard}`, k.shipyard > 1 ? 'Working shipyards' : 'Working shipyard'],
     k.fishery && ['fishery', `+${24 * k.fishery}`, 'Coins a month from fish'],
     k.tower && ['tower', `+${securityBonusBp(k) / 100}%`, 'Road and coast safety'],
     k.barracks && ['barracks', `−${(10000 - levyShareBp(k)) / 100}%`, 'Labour lost to levies'],
@@ -65,7 +65,7 @@ function works(w) {
   return items.map(([i, v, l]) => tile(i, v, l)).join('');
 }
 
-const notesBlock = notes => notes.length ? `<h3 class="vnotes-title">Advisors’ notes</h3><div class="vnotes">${notes.map(m => `<article class="vnote-card ${m.tone}">${ico(m.icon, 34)}<div><strong>${e(m.title)}</strong><p>${e(m.text)}</p></div>${m.action?.command ? `<form class="note-form" data-society-command="${e(m.action.command)}"><button type="submit" class="text-button">${e(m.action.label)}</button></form>` : m.action ? `<button class="text-button" ${m.action.panel ? `data-panel="${m.action.panel}"` : m.action.overlay ? `data-overlay="${m.action.overlay}"` : `data-diagnostic="${e(m.action.diagnostic)}"`}>${e(m.action.label)}</button>` : ''}</article>`).join('')}</div>` : '';
+const notesBlock = notes => notes.length ? `<h3 class="vnotes-title">Advisors’ notes</h3><div class="vnotes">${notes.map(m => `<article class="vnote-card ${m.tone}">${ico(m.icon, 34)}<div><strong>${e(m.title)}</strong><p>${e(m.text)}</p></div>${m.action?.command ? `<form class="note-form" data-society-command="${e(m.action.command)}"><button type="submit" class="secondary">${e(m.action.label)}</button></form>` : m.action ? `<button class="secondary" ${m.action.panel ? `data-panel="${m.action.panel}"` : m.action.overlay ? `data-overlay="${m.action.overlay}"` : `data-diagnostic="${e(m.action.diagnostic)}"`}>${e(m.action.label)}</button>` : ''}</article>`).join('')}</div>` : '';
 
 function advisors(w) {
   return `${lands(w)}<div class="vstrip glance-works">${tile('tools', n(w.labor), 'Free hands')}${works(w)}</div>
@@ -74,7 +74,7 @@ function advisors(w) {
 
 function economy(w) {
   // Every action of this page stands beside its figure further down; the strip is for reading. The outlook can pass 100%, so it is a figure, not a ring.
-  return `<div class="vstrip">${tile('coin', n(w.treasury), 'Treasury')}${tile('grain', n(w.grain), 'Public grain')}${tile('amphora', (w.price / 100).toFixed(2), 'Grain price')}${tile('farm', `${Math.round(w.harvestForecast)}%`, 'Harvest outlook')}${tile('debt', `${w.taxRate}%`, 'Tax rate')}</div>`;
+  return `<div class="vstrip">${tile('coin', n(w.treasury), 'Treasury')}${tile('grain', n(w.grain), 'Public grain')}${tile('market', (w.price / 100).toFixed(2), 'Grain price')}${tile('farm', `${Math.round(w.harvestForecast)}%`, 'Harvest outlook')}${tile('economy', `${w.taxRate}%`, 'Tax rate')}</div>`;
 }
 
 function people(w) {
@@ -86,7 +86,7 @@ function people(w) {
 
 function vitals(years) {
   const ys = years.slice(-12);
-  if (!ys.length) return '<p class="vnote">The first year\u2019s reckoning arrives on the Kalends of March.</p>';
+  if (!ys.length) return '';
   const max = Math.max(1, ...ys.flatMap(y => [y.births, y.deaths, y.arrivals || 0, y.departures || 0]));
   const col = (v, cls) => `<i class="${cls}" style="height:${Math.max(2, (v / max) * 100)}%"></i>`;
   return `<div class="vitals" aria-label="Births, deaths, arrivals and departures by year">${ys.map(y => `<span title="Year ${y.year}: ${y.births} born, ${y.deaths} died, ${y.arrivals || 0} arrived, ${y.departures || 0} left">${col(y.births, 'b')}${col(y.deaths, 'd')}${col(y.arrivals || 0, 'a')}${col(y.departures || 0, 'l')}<small>Year ${y.year}</small></span>`).join('')}</div><div class="vkey"><span><i class="b"></i>Born</span><span><i class="d"></i>Died</span><span><i class="a"></i>Arrived</span><span><i class="l"></i>Left</span></div>`;
@@ -96,7 +96,7 @@ function demography(w) {
   const L = w.living;
   if (!L) return '';
   const [c, a, e] = L.ages, total = Math.max(1, c + a + e), pct = v => ((v / total) * 100).toFixed(1);
-  return `<div class="vdemo"><div class="vages" aria-label="Age structure"><div class="vage e" style="--w:${pct(e)}%"><span>${ico('people', 18)}60+</span><b>${n(e)}</b></div><div class="vage a" style="--w:${pct(a)}%"><span>${ico('people', 18)}15–59</span><b>${n(a)}</b></div><div class="vage c" style="--w:${pct(c)}%"><span>${ico('people', 18)}0–14</span><b>${n(c)}</b></div></div><div class="vvitals">${vitals(L.years)}</div></div>`;
+  return `<div class="vdemo"><div class="vages" aria-label="Age structure"><div class="vage e" style="--w:${pct(e)}%"><span>Old, 60 and over</span><b>${n(e)}</b></div><div class="vage a" style="--w:${pct(a)}%"><span>Grown, 15 to 59</span><b>${n(a)}</b></div><div class="vage c" style="--w:${pct(c)}%"><span>Children</span><b>${n(c)}</b></div></div>${L.years.length ? `<div class="vvitals">${vitals(L.years)}</div>` : ''}</div>`;
 }
 
 function council(w) {
@@ -156,7 +156,7 @@ function chronicleHero(w) {
   const L = w.living;
   if (!L) return '';
   const next = CHRONICLE.slice(L.news).find(e => e.yearBCE <= w.startYearBCE);
-  return `<div class="vstrip">${tile(L.war ? 'military' : 'laurel', L.war ? e(L.war) : 'Peace', L.war ? 'At war' : 'The Republic')}${tile('shield', L.wars, 'Wars seen through')}${tile('landing', L.served, 'Grain sent to the legions')}${next && w.historyMode === 'chronology' ? tile('hourglass', `${next.yearBCE} BCE`, 'Next recorded event') : ''}</div>`;
+  return `<div class="vstrip">${tile(L.war ? 'military' : 'laurel', L.war ? e(L.war) : 'Peace', L.war ? 'At war' : 'The Republic')}${tile('shield', L.wars, 'Wars seen through')}${tile('landing', L.served, 'Grain sent to the legions')}${next && w.historyMode === 'chronology' ? tile('clepsydra', `${next.yearBCE} BCE`, 'Next recorded event') : ''}</div>`;
 }
 
 const BUILDERS = { advisors, economy, people, council, resources, honours, almanac, chronicle: chronicleHero };

@@ -99,7 +99,7 @@ export function marketMap(canvas,w,{from,to,path},wide){
   const [x,y]=xy(t),h=y+(label==='A'?-45:45);
   line([x,y],[x,h],ink,6);
   c.beginPath();c.arc(x,h,21,0,Math.PI*2);c.fillStyle=ink;c.fill();c.strokeStyle='#ffebb9';c.lineWidth=4;c.stroke();
-  c.fillStyle='#fff7d5';c.textAlign='center';c.font='bold 25px Palatino Linotype, Palatino, Book Antiqua, Georgia';c.fillText(label,x,h+8);
+  c.fillStyle='#fff7d5';c.textAlign='center';c.font='bold 25px Ager Serif, Palatino, Georgia';c.fillText(label,x,h+8);
   markers.push({t,x,y:h});
  }
  compassRose(c,60,62,39);

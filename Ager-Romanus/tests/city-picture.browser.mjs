@@ -11,7 +11,7 @@ try{
  const snapshot=await page.evaluate(()=>__AGER__.snapshot());assert.equal(snapshot.map.tiles.length,9216);assert.equal(await page.locator('#guide').isVisible(),false,'Explore is unobscured by default; guide is optional');
  const forum=snapshot.map.tiles.find(t=>t.building?.type==='forum');const p=await page.evaluate(id=>__AGER__.screenForTile(id),forum.id);await page.mouse.click(p.x,p.y);
  assert.ok((await page.locator('#inspector').boundingBox()).width<=340,'inspector no wider than 340px');
- assert.equal((await page.locator('#inspector .building-thumbnail').boundingBox()).width,172,'inspector uses the shared portrait size');
+ assert.equal((await page.locator('#inspector .building-thumbnail').boundingBox()).width,150,'inspector uses the shared portrait size');
  assert.ok(await page.locator('#inspector .more dl').count()>0,'accounting disclosures exist');for(const accounting of await page.locator('#inspector .more dl').all())assert.equal(await accounting.isVisible(),false,'all accounting hidden by default');
  report.graphics=await page.evaluate(()=>__AGER__.graphics());assert.equal(report.graphics.mode,'webgl');assert.equal(report.graphics.budget,'economy');assert.ok(report.graphics.bufferWidth>=report.graphics.width&&report.graphics.bufferWidth<=report.graphics.width*2);assert.ok(report.graphics.bufferWidth*report.graphics.bufferHeight<=2500000);
  await page.waitForTimeout(1100);const idle=await page.evaluate(()=>__AGER__.graphics());assert.ok(idle.frames-report.graphics.frames<=1,'paused city uses a cached frame');report.idleGraphics=idle;

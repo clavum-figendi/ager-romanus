@@ -73,3 +73,13 @@ test('coastal strips and field hands keep to dry ground across the named foundin
  }
  assert.deepEqual(errors,[]);
 });
+test('a colony founded on the older survey opens, saves and loads like the others', async () => {
+  const { openingContent } = await import('../src/opening-content.js'), { surveyContent } = await import('../src/survey-content.js');
+  const founding = { charter: 'latin', rite: 'terrain', auspices: 'proceed' };
+  for (const site of ['classic', 'ridge']) {
+    const content = surveyContent(catalogue, site), options = { ...towns, content, scenario: 'generated-colony', founding };
+    const w = sim.createWorld(251, { ...options, content: openingContent(content, sim.createWorld(251, options)) });
+    sim.advance(w, 30);
+    assert.equal(sim.stateHash(sim.loadWorld(sim.saveWorld(w))), sim.stateHash(w), site);
+  }
+});

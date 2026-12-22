@@ -30,10 +30,10 @@ export function drawSignalMap(canvas,w,net,preview,site,wide,focus){
  }
  if(wide){
   for(const [name,x,y,angle] of waterNames(w))mapName(c,name,...xy({x,y}),{size:18,color:'#d0edfa',halo:'#133548',spacing:1,angle});
-  c.textAlign='center';c.fillStyle='#ffe2a5';c.font='bold 22px Palatino Linotype, Palatino, Book Antiqua, Georgia';c.fillText('ESTATES',110,269);
-  c.font='bold 54px Palatino Linotype, Palatino, Book Antiqua, Georgia';c.fillText(String(preview.estates.size),110,329);
-  c.font='italic 20px Palatino Linotype, Palatino, Book Antiqua, Georgia';c.fillText('in sight',110,362);
-  c.fillText('Posts linked',W-110,269);c.font='bold 44px Palatino Linotype, Palatino, Book Antiqua, Georgia';c.fillText(preview.live.length+' / 3',W-110,329);
+  c.textAlign='center';c.fillStyle='#ffe2a5';c.font='bold 22px Ager Serif, Palatino, Georgia';c.fillText('ESTATES',110,269);
+  c.font='bold 54px Ager Serif, Palatino, Georgia';c.fillText(String(preview.estates.size),110,329);
+  c.font='italic 20px Ager Serif, Palatino, Georgia';c.fillText('in sight',110,362);
+  c.fillText('Posts linked',W-110,269);c.font='bold 44px Ager Serif, Palatino, Georgia';c.fillText(preview.live.length+' / 3',W-110,329);
  }
  for(const [a,b] of preview.edges){
   line(xy(a),xy(b),'#322033',7);line(xy(a),xy(b),b===site?'#ffcd5c':'#67ffe6',3);
@@ -70,7 +70,7 @@ export function drawSignalMap(canvas,w,net,preview,site,wide,focus){
   }
  }
  if(net.forum){
-  const [x,y]=xy(net.forum);dot(x,y,14,'#482a24','#ffe5ac');c.fillStyle='#fff7d5';c.textAlign='center';c.font='bold 21px Palatino Linotype, Palatino, Book Antiqua, Georgia';c.fillText('F',x,y+7);
+  const [x,y]=xy(net.forum);dot(x,y,14,'#482a24','#ffe5ac');c.fillStyle='#fff7d5';c.textAlign='center';c.font='bold 21px Ager Serif, Palatino, Georgia';c.fillText('F',x,y+7);
  }
  compassRose(c,wide?110:60,wide?121:60,wide?69:41);
  return at;

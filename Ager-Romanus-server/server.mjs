@@ -6919,7 +6919,7 @@ var LESSONS = deepFreeze2([
     briefing: [
       "Households buy grain from the market with their own money; the poorest run short first. The public reserve is yours, and it is finite.",
       "Build a granary: without one, a tenth of the reserve rots each year. Open Households to see who eats, and Accounts to distribute grain.",
-      "The harvest comes in on day 240. Speed up time and see the town through it."
+      "The harvest comes in on 1 November. Speed up time and see the town through it."
     ],
     tools: ["road", "well", "granary"],
     panels: ["people", "economy"],

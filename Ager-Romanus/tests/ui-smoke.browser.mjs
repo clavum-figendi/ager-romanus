@@ -11,7 +11,7 @@ try {
  await page.goto(process.env.GAME_URL||'http://127.0.0.1:4173');
  await page.screenshot({path:'artifacts/ui-smoke/title.png'});
  await page.locator('[data-panel=howto]').click();
- assert.match(await page.locator('#modal-body').textContent(),/first harvest comes in on 1 November/);
+ assert.doesNotMatch(await page.locator('#modal-body').textContent(),/first harvest comes in/,'the title screen has no town whose harvest could be dated');
  await page.keyboard.press('Escape');
  await page.locator('[data-action=new]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();
  await page.screenshot({path:'artifacts/ui-smoke/settlement.png'});

@@ -6,6 +6,7 @@ import {battleScene} from './encounter.js';
 import {roadFraction} from './town-feedback.js';
 import {actorScale,ADULT_HEIGHT} from './scene-scale.js';
 import {dressFigure,quadruped} from './scene-figures.js';
+import {dateLabel,whereabouts} from './view.js';
 import * as THREE from 'three';
 import {noise,heightAt,visualFor,skyOf} from './scene-model.js';
 import {patrol,canvasser} from './street-business.js';
@@ -31,14 +32,15 @@ function unitInfo(a,world,definitions,picture){
  }
  if(a.kind==='candidate'){
   const rival=canvasser(world);
-  return rival?{kind:a.kind,icon:'council',title:rival.name,text:'Asking for votes in the forum.',rows:[['Poll in',(world.society.offices[0].nextElection-world.day)+' days','hourglass']],audience:'society'}:null;
+  return rival?{kind:a.kind,icon:'council',title:rival.name,text:'Asking for votes in the forum.',rows:[['Poll in',(world.society.offices[0].nextElection-world.day)+' days','clepsydra']],audience:'society'}:null;
  }
  if(a.kind==='patrol')return {kind:a.kind,icon:'shield',title:'Fire patrol',rows:[],text:`Watching the houses along streets #${j.path[0]+1} to #${j.path.at(-1)+1}.`};
  if(a.kind==='cart'){
   if(!j.grain)return {kind:'cart',icon:'route',title:'Mule cart',text:work(j.origin)+' to '+work(j.destination)+' · local traffic',rows:[]};
   const step=a.journeyState==='weighing'?'Weighing grain at the granary':a.journeyState==='return'?'Returning empty':a.journeyState==='working'?'Unloading at the oven':a.progress*(j.path.length-1)<j.via?'Taking grain to storage':'Taking grain for milling and baking';
+  const place=id=>whereabouts(world.map,world.map.tiles[id]);
   return {kind:'cart',grain:true,icon:'grain',title:step,progress:a.progress,text:'Illustrated route · the ledger changes only on an actual delivery.',
-   rows:[['1',j.source+(j.origin===undefined?' · town approach':' #'+(j.origin+1)),'farm'],['2','Granary #'+(j.store+1),'grain'],['3',j.oven+' #'+(j.destination+1),'housing']]};
+   rows:[['1',j.source+(j.origin===undefined?' · town approach':' · '+place(j.origin)),'farm'],['2','Granary · '+place(j.store),'grain'],['3',j.oven+' · '+place(j.destination),'housing']]};
  }
  const roll=world.civic?.roll;
  if(roll&&['citizen','shopper','worker','customer','seller'].includes(a.kind)){
@@ -51,9 +53,9 @@ function unitInfo(a,world,definitions,picture){
    const m=roll.market.find(m=>m.id===h.id),plea=roll.pleas.findLast(q=>q.home===h.id);
    const errand=a.kind==='seller'?'Selling '+a.goods:a.kind==='customer'?'Shopping for '+a.goods:j?'Walking to '+work(a.journeyState==='return'?j.origin:j.destination):a.kind==='worker'?'At the building site':'Buying provisions';
    const concern=m?.why|| (m?.loan?'We borrowed to eat.':g?.health<80?'There is illness at home.':'We have enough for now.');
-   return {kind:a.kind,icon:'people',title:person.name,text:errand+'. '+concern,house:h.id,
-    rows:[['House '+h.id,g?.name??'Residents','housing'],['Resident since','Day '+person.since,'hourglass'],
-     ...(m?[['Grain',m.fed+' / '+m.need+' · day '+m.day,'grain']]:[]),...(plea?[['Council',plea.answer,'council']]:[])]};
+   return {kind:a.kind,icon:'people',title:person.name.replace(/ · \d+$/,''),text:errand+'. '+concern,house:h.id,
+    rows:[['House '+h.id,g?.name??'Residents','housing'],['In town since',dateLabel(person.since,world.startYearBCE),'clepsydra'],
+     ...(m?[['Grain',m.fed+' / '+m.need+' · '+dateLabel(m.day,world.startYearBCE).split(' · ')[0],'grain']]:[]),...(plea?[['Council',plea.answer,'council']]:[])]};
   }
  }
  if(['citizen','shopper','worker'].includes(a.kind)){
@@ -69,10 +71,10 @@ function unitInfo(a,world,definitions,picture){
   const site=world.map.tiles[a.to.id],b=site?.building;
   if(!b||b.progress===100)return null;
   return {kind:'builder',icon:'construction',title:nameOf(b.type,definitions),tile:site.id,progress:b.progress/100,
-   text:'The crew carries supplies from the forum to the work site.',rows:[['Built',b.progress+'%','tools'],['Work remaining',String(b.required-b.work)+' labour days','hourglass']]};
+   text:'The crew carries supplies from the forum to the work site.',rows:[['Built',b.progress+'%','tools'],['Work remaining',String(b.required-b.work)+' labour days','clepsydra']]};
  }
  if(a.kind==='boat'&&f?.vessel&&a.traffic==='cargo')return {kind:'boat',icon:'landing',title:`${f.vessel} · ${f.quantity} ${commodity(f.commodity)}`,progress:f.progress,
-  rows:[['From',f.from,'route'],['To',f.to,'landing'],[f.incoming?'Docks in':'Reaches its port in',f.days?`${f.days} day${f.days>1?'s':''}`:'today','hourglass'],['Cargo owner',OWNERS[f.owner]??f.owner,'coin']],
+  rows:[['From',f.from,'route'],['To',f.to,'landing'],[f.incoming?'Docks in':'Reaches its port in',f.days?`${f.days} day${f.days>1?'s':''}`:'today','clepsydra'],['Cargo owner',OWNERS[f.owner]??f.owner,'coin']],
   text:f.incoming?(f.commodity==='grain'?(f.owner==='private'?'Grain a landed family bought from a neighbour. It goes to their own stores when it docks.':'Grain bought for the public granary. It is added to the reserve when it docks.'):'Goods for the town’s stores, unloaded at the quay on arrival.'):'Goods sold out of town by export merchants. The town was paid when they left.'};
  if(a.kind==='boat'&&a.traffic==='moored')return {kind:'boat',icon:'landing',title:'Moored boat',tile:f.tile,rows:[['Tied up at',nameOf(f.building,definitions),'landing']],text:'Waiting at the quay. While this landing works, grain and goods can come by water, which carries far larger loads than carts.'};
  if(a.kind==='boat'&&a.traffic==='fishing')return {kind:'boat',icon:'fishery',title:'Fishing boat',tile:f.tile,rows:[['Works for',nameOf(world.map.tiles[f.tile]?.building?.type,definitions),'fishery']],text:'Its catch is salted and sold in town; each working fish-salting house earns the treasury 24 coins a month.'};
@@ -80,16 +82,16 @@ function unitInfo(a,world,definitions,picture){
  if(a.kind==='sheep'||a.kind==='cattle'){const h=(world.herds||[]).find(h=>h.species===a.kind),g=world.logistics?.grazing?.find(g=>world.herds?.[g.herd]?.species===a.kind);
   return {kind:'herd',icon:'pasture',title:a.kind==='sheep'?'Flock of sheep':'Herd of cattle',rows:[['Animals in the herd',h?String(h.count):'—','pasture'],['Pasture grass',g?`${g.grass}%`:'—','farm'],['Disease',g?.disease?'Present':'None','health']],text:a.kind==='sheep'?'Privately owned sheep give wool and meat to their owners’ estates.':'Plough oxen and cattle. Twenty or more healthy beasts make ploughing faster at harvest.'};}
  if(a.trav){const t=a.trav,place=placeName(world,t.to);return {kind:'traveller',icon:t.kind==='envoy'?'route':t.kind==='soldiers'?'tower':'cattle',title:t.label,
-  rows:[[t.out?'Bound for':'Coming home from',place,'route'],[t.out?'Back in':'Home in',`${Math.max(0,t.left)} day${t.left===1?'':'s'}`,'hourglass'],...(t.good?[['Carrying',`${t.quantity} ${commodity(t.good)}`,'coin']]:[])],
+  rows:[[t.out?'Bound for':'Coming home from',place,'route'],[t.out?'Back in':'Home in',`${Math.max(0,t.left)} day${t.left===1?'':'s'}`,'clepsydra'],...(t.good?[['Carrying',`${t.quantity} ${commodity(t.good)}`,'coin']]:[])],
   text:t.kind==='voters'?'Citizens travel to Rome to vote in the assembly.':t.kind==='funeral'?'The house carries its dead out to the tombs along the road beyond the walls, the masks of the ancestors worn by men walking before the bier.':t.kind==='wedding'?'Torches, flute players and the bride’s friends lead her through the streets to her new house.':t.kind==='envoy'?'The town’s messengers ride with letters and gifts. What they bring back is read out in the council.':t.kind==='soldiers'?'Men of the town called to serve with Rome’s legions. Their fields wait for them and their families do the work.':'Pack mules with the town’s goods. The price is settled at the market and the return cargo comes back with them.'};}
  const m=a.military?picture:null,days=n=>n?`${n} day${n>1?'s':''}`:'today';
  if(m&&a.kind==='guard')return {kind:'soldier',icon:'tower',title:'Sentry',tile:a.tile,rows:[['Garrison',`${m.garrison} men`,'people'],['Rations',`${Math.ceil(m.garrison/2)} grain a month`,'grain']],text:m.garrison?'A man of the garrison on watch. Soldiers under arms do no farm work and eat from the public granary.':'A watchman of the town militia, who stands his turn and goes home to his field.'};
  if(m&&a.kind==='drill')return {kind:'soldier',icon:'tower',title:'The dilectus at drill',rows:[['Called out','Half the working men','people'],['Adds to defence','60','tower']],text:'A tumultus: every man who can carry a spear drills in the forum until the danger passes. The fields wait.'};
  if(m&&a.kind==='column')return {kind:'soldier',icon:'tower',title:'The column on the road',rows:[['Men under arms',String(m.garrison),'people']],text:'The town’s own raid: men of the garrison on the road to or from the hills.'};
  if(m?.band&&(a.kind==='band'||a.kind==='raidship'||a.kind==='fighter')){const b=m.band;return {kind:'enemy',icon:'tower',title:a.kind==='fighter'?'Skirmish outside the town':b.name,progress:b.progress,
-  rows:[['Their strength',String(b.strength),'people'],['The town’s defence',String(b.defence),'tower'],[b.phase==='fight'?'Decided in':'Reach the town in',days(b.days),'hourglass']],
+  rows:[['Their strength',String(b.strength),'people'],['The town’s defence',String(b.defence),'tower'],[b.phase==='fight'?'Decided in':'Reach the town in',days(b.days),'clepsydra']],
   text:b.phase==='camp'?'Scouts report them camped at the edge of the territory. There is still time to muster, pay them off or call for help.':b.phase==='march'?'They are on the move towards the farms. What stands ready when they arrive decides the day.':b.phase==='parley'?'Paid their price, they wait for it to be counted out.':b.defenders?'Each figure stands for a share of the line. Spent groups withdraw; only the final report counts lives lost.':b.prepared==='shelter'?'The gates are shut. Families and herds are inside; the empty farms are theirs to burn.':'Nobody stands in their way.'};}
- if(m?.aftermath&&(a.kind==='looter'||a.kind==='trophy'||a.kind==='fighter')){const f=m.aftermath;return {kind:'enemy',icon:'tower',title:f.title,rows:[['Seen for',days(f.days),'hourglass']],text:f.outcome==='repelled'?'The enemy found the town ready and turned away. A trophy of captured arms marks the place.':'The raiders carry off what they can. Farms burn and animals are driven away.'};}
+ if(m?.aftermath&&(a.kind==='looter'||a.kind==='trophy'||a.kind==='fighter')){const f=m.aftermath;return {kind:'enemy',icon:'tower',title:f.title,rows:[['Seen for',days(f.days),'clepsydra']],text:f.outcome==='repelled'?'The enemy found the town ready and turned away. A trophy of captured arms marks the place.':'The raiders carry off what they can. Farms burn and animals are driven away.'};}
  return null;
 }
 export function createActivity(world,definitions,heights,geometries,materials,quality,military=null,detailed=quality!=='low'){

@@ -24,7 +24,7 @@ try {
   assert.equal(await page.locator('#hub-tabs button').count(), 4);
   assert.equal(await page.locator('#hub-tabs :focus').getAttribute('aria-label'), 'Farming');
   for (const view of ['weather','almanac','provisions']) {
-    await page.selectOption('#farm-view',view);
+    await page.click(`#farm-switch [data-panel="${view}"]`);
     assert.equal(await page.locator('#hub-tabs [aria-selected=true]').getAttribute('data-panel'),view);
   }
   await page.locator('#hub-tabs [aria-selected=true]').focus();

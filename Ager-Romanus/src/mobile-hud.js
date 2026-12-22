@@ -7,7 +7,7 @@ export function installMobileHUD(){
  if(clock.hasAttribute('data-mobile-hud'))return;
  clock.setAttribute('data-mobile-hud','');
  const tray=document.createElement('nav');tray.setAttribute('data-mobile-tray','');tray.setAttribute('aria-label','Phone controls');
- const controls=[['build','workshop','Build','construction-categories'],['guide','chronicle','Guide','guide'],['time','hourglass','Speed','calendar-speeds']];
+ const controls=[['build','workshop','Build','construction-categories'],['guide','chronicle','Guide','guide'],['time','clepsydra','Speed','calendar-speeds']];
  clock.querySelector('.speeds').id='calendar-speeds';
  tray.innerHTML=controls.map(([id,icon,label,target])=>`<button data-sheet="${id}" aria-controls="${target}" aria-expanded="false">${ico(icon,23)}<span>${label}</span></button>`).join('');
  clock.append(tray);

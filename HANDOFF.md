@@ -1,5 +1,21 @@
 # Ager Romanus handoff
 
+## 1.84.0 · One hand
+
+A fifth interface pass. Every panel, tab, tray, lens, parcel card and map scale was opened in Ostia and Cosa at 1280 by 800 and at 390 by 844, with the guided year, a lesson and the founding of a colony. No simulation rule changed. The changelog lists what the player sees; this is where things are.
+
+* **Typefaces**: `assets/fonts` (EB Garamond, Cabin; Latin subsets, SIL OFL). `styles.css` names them `Ager Serif` and `Ager Sans`; `embedFonts` in `tools/build.mjs` writes them into the single file. Canvas maps use `Ager Serif` by name, and `src/main.js` redraws them once the faces are in. `size-adjust` in the `@font-face` rules keeps the measures of the older layout.
+* **Icons**: `src/icons.js` is the only set. `src/illustrations.js` is deleted.
+* **Panels**: `worldPanel`, `healthPanel` and `animalsPanel` in `src/settlement-world-ui.js`; `householdPanel` and `rollPanel` in `src/roll-ui.js`; the canvass bars in `src/society-ui.js`; `howto` and `land` in `src/panels.js`.
+* **Announcements**: an event of middling weight that has a pin on the map gets no toast (`updateHUD`). `StreetNews.summary` no longer counts petitions.
+* **Founding**: `openingContent` failed when a colony chose the older survey, because the scenario is not in the catalogue until a survey puts it there. The campaign did not start, and the message lay under the title screen. Both are mended; `tests/founding-geography.test.js` covers it.
+* **Map badges**: `updateLandmarks` raises a badge by the parcel's own height on screen (`rise`), not by a fixed 70 pixels. From far off the harbour's badge hung over the granary and took its clicks; that was the old `map-ui` failure.
+
+### Checks
+
+Unit: all 1,022 pass, without `rust-core.test.js`, which was not run to its end; neither engine changed. Browser: the 95 checks were run once midway and 80 passed. Of the 15 that failed, 12 now pass. Three still fail, as they do on 1.83.0, and were not repaired: `imported-art.offline` (expects `roman_house_a`), `hinterland-browser` (its fixture page never reports) and `regional.browser` (samples the colour of one pixel at the top of the world map). The checks that passed midway were rerun only in part after the last edits. No real phone or GPU was tried.
+
+
 ## 1.80.0 · The first year
 
 A new player's notes, and the two faults of the opening ground they brought to light. Staged with `npm run stage -- 1.80.0`, which refreshed `index.html`, `Ager-Romanus/Ager Romanus.html` and the server.

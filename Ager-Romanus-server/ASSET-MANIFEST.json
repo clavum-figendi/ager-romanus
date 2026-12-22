@@ -40,7 +40,7 @@
       "acquisitionDate": "2026-11-17",
       "originalLocation": "assets/geography/terrain/",
       "manifest": "assets/geography/terrain-intake.json",
-      "modifications": "Nine verified Terrarium tiles decoded and bilinearly resampled at pixel centers to a257×257 measured height grid; rounded metres, retained bathymetry; artistic hillshade and colors. Modern relief is not a surveyed ancient shoreline.",
+      "modifications": "Nine verified Terrarium tiles decoded and bilinearly resampled at pixel centers to a257×257 measured height grid; rounded metres, retained bathymetry; artistic hillshade and colors. Additional Mapzen windows in content/geography/colony-relief.js from tools/colony-relief.py use Terrarium zoom 11 at 18 sites and zoom 8 in 17 regions, with bilinear resampling, zero-clamped bathymetry and metre rounding. Modern relief is not a surveyed ancient shoreline.",
       "redistributionPermission": true,
       "attributionRequired": true
     },
@@ -513,6 +513,30 @@
         "bytes": 2506336,
         "sha256": "807eb244c37bb8f3881f4c6b0a1c803629ce5f7ae153d8d5fefe7a6bff30c4c0"
       }
+    },
+    {
+      "id": "font.eb-garamond",
+      "source": "https://github.com/octaviopardo/EBGaramond12",
+      "author": "The EB Garamond Project Authors",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://openfontlicense.org/",
+      "acquisitionDate": "2026-12-22",
+      "originalLocation": "npm package @fontsource-variable/eb-garamond, latin subset; files in assets/fonts",
+      "modifications": "None. Embedded in the single-file game as base64.",
+      "redistributionPermission": true,
+      "attributionRequired": true
+    },
+    {
+      "id": "font.cabin",
+      "source": "https://github.com/impallari/Cabin",
+      "author": "The Cabin Project Authors",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://openfontlicense.org/",
+      "acquisitionDate": "2026-12-22",
+      "originalLocation": "npm package @fontsource-variable/cabin, latin subset; files in assets/fonts",
+      "modifications": "None. Embedded in the single-file game as base64.",
+      "redistributionPermission": true,
+      "attributionRequired": true
     }
   ],
   "runtimeExternalAssets": [],
@@ -536,7 +560,7 @@
       "licenseFile": "docs/licenses/three.txt"
     }
   ],
-  "fonts": "System fonts only; no font files are distributed.",
+  "fonts": "EB Garamond and Cabin (SIL OFL 1.1), Latin subsets in assets/fonts.",
   "thirdPartyDevelopmentTools": [
     {
       "name": "esbuild",

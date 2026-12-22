@@ -1,4 +1,4 @@
-# Ager Romanus 1.83.0 · Credits and licences
+# Ager Romanus 1.84.0 · Credits and licences
 
 ## The game
 
@@ -8,6 +8,11 @@
 
 - **Painted towns, field weather, signal fires, water carriers, market day, night watch, harvest scene for the field survey, grain itinerary and map travellers, granary casebook, facial and material textures, painted shields, campaign openings, lessons, works, occasions, Compendium scenes and portraits; family seals; trees and meadow.** Ager Romanus contributors · [MIT](https://opensource.org/license/mit). AI generated for this game, then cut, scaled and encoded for it.
 - **Roman, Greek, Punic, Gallic and Iberian civilian buildings and regional ground textures.** [Wildfire Games and contributors, from 0 A.D.](https://www.wildfiregames.com/) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Adapted: models converted and fitted to the game’s parcels, textures recompressed, previews rendered from them. The adapted art stays under CC BY-SA 3.0.
+
+## Typefaces
+
+- **EB Garamond, for titles, registers and the lettering of the maps.** [The EB Garamond Project Authors](https://github.com/octaviopardo/EBGaramond12) · [SIL OFL 1.1](https://openfontlicense.org/). Latin subset, unmodified.
+- **Cabin, for controls and figures.** [The Cabin Project Authors](https://github.com/impallari/Cabin) · [SIL OFL 1.1](https://openfontlicense.org/). Latin subset, unmodified.
 
 ## Music and sound
 

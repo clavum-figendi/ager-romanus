@@ -52,7 +52,7 @@ try {
   // Region and world maps draw.
   await page.locator('.scales [data-view-level="world"]').click(); await page.waitForTimeout(800);
   assert.equal(await page.evaluate(() => __AGER__.view()), 'world');
-  await page.locator('[data-action="outer-atlas"]').click();
+  await page.locator('.scales [data-action="scale-world"]').click();
   assert.equal(await page.evaluate(()=>__AGER__.regional().level),'world');
   assert.deepEqual(errors, []);
   console.log('Map units, fact sheets, advisors and maps: OK');

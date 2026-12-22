@@ -147,7 +147,7 @@ export function woodGlyph(c,x,y,r,seed){
 
 /** Letter-spaced italic name with a paper halo. */
 export function mapName(c,text,x,y,{size=14,color='#5d4b2f',halo='#efe4c4',spacing=3,angle=0,alpha=.8}={}){
- c.save();c.translate(x,y);c.rotate(angle);c.globalAlpha=alpha;c.font=`italic ${size}px Palatino Linotype, Palatino, Book Antiqua, Georgia, "Times New Roman", serif`;c.textAlign='center';c.textBaseline='middle';
+ c.save();c.translate(x,y);c.rotate(angle);c.globalAlpha=alpha;c.font=`italic ${size}px Ager Serif, Palatino, Georgia, "Times New Roman", serif`;c.textAlign='center';c.textBaseline='middle';
  if('letterSpacing' in c)c.letterSpacing=`${spacing}px`;
  c.lineJoin='round';c.strokeStyle=halo;c.lineWidth=3;c.strokeText(text,0,0);c.fillStyle=color;c.fillText(text,0,0);c.restore();
 }
@@ -157,7 +157,7 @@ const WINDS=['SEPT.','AQU.','SOL.','EUR.','AUS.','AFR.','FAV.','COR.'];
 /** A wind plate in place of the sea chart's compass rose, which is a thing of the thirteenth century: a ring cut by
  * eight spokes, a pointer to Septentrio, and from a legible size up the other seven winds by their Latin names. */
 export function compassRose(c,x,y,r){
- const ring=r*.72,face='Palatino Linotype, Palatino, Book Antiqua, Georgia';
+ const ring=r*.72,face='Ager Serif, Palatino, Georgia';
  c.save();c.translate(x,y);c.lineJoin='round';
  c.strokeStyle='#3b2f1f';c.lineWidth=1;c.fillStyle='#f3e6c2d9';c.beginPath();c.arc(0,0,ring,0,Math.PI*2);c.fill();c.stroke();
  c.globalAlpha=.55;for(let i=0;i<8;i++){const a=i*Math.PI/4;c.beginPath();c.moveTo(Math.sin(a)*r*.14,-Math.cos(a)*r*.14);c.lineTo(Math.sin(a)*ring,-Math.cos(a)*ring);c.stroke();}c.globalAlpha=1;
@@ -176,16 +176,16 @@ export function scaleBar(c,x,y,pxPerKm){
  const miles=[1,2,5,10,20,50,100,200,500].find(m=>m*MILE_KM*pxPerKm>=70)??500,len=miles*MILE_KM*pxPerKm;if(len>260||!Number.isFinite(len))return;
  c.save();c.fillStyle='#f3e6c2cc';c.beginPath();c.roundRect(x-8,y-24,len+16,44,6);c.fill();
  c.strokeStyle='#3b2f1f';c.lineWidth=1;for(let i=0;i<4;i++){c.fillStyle=i%2?'#f6ecd0':'#3b2f1f';c.fillRect(x+i*len/4,y,len/4,5);}c.strokeRect(x,y,len,5);
- c.font='11px Palatino Linotype, Palatino, Book Antiqua, Georgia';c.fillStyle='#3b2f1f';c.textAlign='center';for(const [k,t] of [[0,'0'],[.5,String(miles/2)],[1,String(miles)]])c.fillText(t,x+k*len,y-5);
- c.font='italic 11px Palatino Linotype, Palatino, Book Antiqua, Georgia';c.fillText(`Roman miles · ${Math.round(miles*MILE_KM)} km`,x+len/2,y+16);c.restore();
+ c.font='11px Ager Serif, Palatino, Georgia';c.fillStyle='#3b2f1f';c.textAlign='center';for(const [k,t] of [[0,'0'],[.5,String(miles/2)],[1,String(miles)]])c.fillText(t,x+k*len,y-5);
+ c.font='italic 11px Ager Serif, Palatino, Georgia';c.fillText(`Roman miles · ${Math.round(miles*MILE_KM)} km`,x+len/2,y+16);c.restore();
 }
 
 /** Title cartouche with a double rule and scrolled ends. */
 export function cartouche(c,x,y,title,subtitle){
- c.save();c.font='italic 19px Palatino Linotype, Palatino, Book Antiqua, Georgia';const tw=c.measureText(title).width;c.font='12px Palatino Linotype, Palatino, Book Antiqua, Georgia';const w=Math.max(tw,c.measureText(subtitle).width)+44,h=54;
+ c.save();c.font='italic 19px Ager Serif, Palatino, Georgia';const tw=c.measureText(title).width;c.font='12px Ager Serif, Palatino, Georgia';const w=Math.max(tw,c.measureText(subtitle).width)+44,h=54;
  c.shadowColor='#1b120a66';c.shadowBlur=10;c.shadowOffsetY=3;c.fillStyle='#f1e3bd';c.beginPath();c.roundRect(x,y,w,h,4);c.fill();c.shadowColor='transparent';
  c.strokeStyle='#5b4528';c.lineWidth=1.5;c.strokeRect(x+3.5,y+3.5,w-7,h-7);c.lineWidth=.6;c.strokeRect(x+6.5,y+6.5,w-13,h-13);
  for(const sx of [x,x+w]){c.fillStyle='#d9c393';c.beginPath();c.ellipse(sx,y+h/2,7,h/2-4,0,0,Math.PI*2);c.fill();c.stroke();c.beginPath();c.arc(sx,y+h/2,3,0,Math.PI*2);c.stroke();}
- c.textAlign='center';c.fillStyle='#2f2416';c.font='italic 19px Palatino Linotype, Palatino, Book Antiqua, Georgia';c.fillText(title,x+w/2,y+26);c.font='12px Palatino Linotype, Palatino, Book Antiqua, Georgia';c.fillStyle='#6a5435';c.fillText(subtitle,x+w/2,y+43);
+ c.textAlign='center';c.fillStyle='#2f2416';c.font='italic 19px Ager Serif, Palatino, Georgia';c.fillText(title,x+w/2,y+26);c.font='12px Ager Serif, Palatino, Georgia';c.fillStyle='#6a5435';c.fillText(subtitle,x+w/2,y+43);
  c.restore();return {x,y,w,h};
 }

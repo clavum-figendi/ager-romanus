@@ -16,13 +16,13 @@ const browser=await chromium.launch({headless:true});let host,page;
 try{
  page=await browser.newPage({viewport:{width:1440,height:900}});page.setDefaultTimeout(30000);page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(()=>localStorage.setItem('ager-romanus.settings.v1',JSON.stringify({graphicsQuality:'low',audio:false,reducedMotion:true,guide:false})));
- await page.goto('http://127.0.0.1:4173');if(!await page.locator('#rules-mode').isVisible())await page.locator('.welcome-options > summary').click();await (await openCompat(page)).locator('#contract-revision').selectOption('legacy');await page.locator('[data-action="new"]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();await page.waitForFunction(()=>__AGER__.graphics().frames>0);
+ await page.goto('http://127.0.0.1:4173');await openCompat(page);await (await openCompat(page)).locator('#contract-revision').selectOption('legacy');await page.locator('[data-action="new"]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();await page.waitForFunction(()=>__AGER__.graphics().frames>0);
  const hash=await page.evaluate(()=>__AGER__.hash());
  const well=await page.evaluate(()=>__AGER__.snapshot().map.tiles.find(t=>t.building?.type==='well').id);
  const city=()=>page.evaluate(id=>__AGER__.screenForTile(id),well);
  const atlas=()=>page.evaluate(()=>({a:__AGER__.screenForPlace('ostia'),b:__AGER__.screenForPlace('roma')}));
  const distance=p=>Math.hypot(p.a.x-p.b.x,p.a.y-p.b.y);
- const level=async id=>{await page.locator(`[data-view-level="${id==='city'?'city':'world'}"]`).click();if(id!=='city'&&await page.evaluate(()=>__AGER__.regional().level)!==id)await page.locator('[data-action="outer-atlas"]').click();};
+ const level=async id=>{await page.locator(`[data-view-level="${id==='city'?'city':'world'}"]`).click();if(id!=='city'&&await page.evaluate(()=>__AGER__.regional().level)!==id)await page.locator(id==='world'?'.scales [data-action="scale-world"]':'.scales [data-view-level="world"]').click();};
  await check('both atlas cameras consume focused +/- once and retain city and other atlas',async()=>{
   const c=await city(),saved={};for(const id of ['region','world']){await level(id);saved[id]=await atlas();}
   const evidence=[];
@@ -56,7 +56,7 @@ try{
   assert.equal(await page.evaluate(()=>__AGER__.hash()),before.hash);await page.keyboard.press('Escape');return {text,options:before.options,hash:before.hash};
  });
  await check('displayed immersive startup command launches compatible real host and joins through actual lobby',async()=>{
-  await page.locator('[data-panel="settings"]').first().click();await (await advancedControl(page,'[data-action="menu"]')).click();if(!await (await openCompat(page)).locator('#evidence-profile').isVisible())if(!await page.locator('#rules-mode').isVisible())await page.locator('.welcome-options > summary').click();await (await openCompat(page)).locator('#evidence-profile').selectOption('legacy-v1');await (await openCompat(page)).locator('#contract-revision').selectOption('legacy');await page.locator('[data-action="new"]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();
+  await page.locator('[data-panel="settings"]').first().click();await (await advancedControl(page,'[data-action="menu"]')).click();await openCompat(page);await (await openCompat(page)).locator('#evidence-profile').selectOption('legacy-v1');await (await openCompat(page)).locator('#contract-revision').selectOption('legacy');await page.locator('[data-action="new"]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();
   const options=await page.evaluate(()=>__AGER__.snapshot().options);assert.equal(Object.hasOwn(options,'evidenceProfile'),false);assert.equal(options.rules,'living');
   await page.locator('[data-panel="settings"]').first().click();await (await advancedControl(page,'[data-action="network-panel"]')).click();const body=page.locator('#modal-body');const command=await body.locator('code').first().innerText();assert.match(command,/^node server\.mjs .*--expanded/);assert.equal(await page.locator('#network-name').inputValue(),'Ostia');assert.ok(!(await body.innerText()).includes('Tokens are never displayed'));
   const details=body.locator('details').filter({has:page.locator('summary',{hasText:'Connection & security details'})});await details.locator('summary').first().click();const security=await details.innerText();for(const phrase of ['Do not expose','session storage','Tokens are never displayed or put in URLs','no account recovery'])assert.ok(security.includes(phrase));

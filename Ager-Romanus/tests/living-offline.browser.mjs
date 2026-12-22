@@ -21,7 +21,7 @@ try {
  assert.equal(await (await openCompat(page)).locator('#evidence-profile').inputValue(),'mediterranean-v1');
  // Retain this released chronology/economy journey explicitly. The new default
  // is exercised separately by evidence-ui.browser.mjs, without weakening outcomes.
- if(!await page.locator('#rules-mode').isVisible())await page.locator('.welcome-options > summary').click();
+ await openCompat(page);
  await page.locator('#history-mode').selectOption('chronology');
  await (await openCompat(page)).locator('#evidence-profile').selectOption('legacy-v1');
  await (await openCompat(page)).locator('#contract-revision').selectOption('legacy');

@@ -51,7 +51,7 @@ function act(w, cmd, icon, label, cls = 'secondary') {
   const v = validateCommand(w, cmd);
   // Business carried by an envoy shows the days the road takes, there and back.
   const days = ERRANDS.includes(cmd.type) ? errandDays(w, cmd) : 0;
-  return `<button class="${cls} with-ico" data-action="realm" data-cmd="${esc(JSON.stringify(cmd))}" ${v.ok ? (days ? `title="An envoy carries this: done in ${days} days."` : '') : `disabled title="${esc(v.message ?? v.code)}" data-tip="${esc(v.message ?? v.code)}"`}>${ico(icon, 18)}${esc(label)}${days ? `<small class="rl-days">${ico('hourglass', 14)}${days} d</small>` : ''}</button>`;
+  return `<button class="${cls} with-ico" data-action="realm" data-cmd="${esc(JSON.stringify(cmd))}" ${v.ok ? (days ? `title="An envoy carries this: done in ${days} days."` : '') : `disabled title="${esc(v.message ?? v.code)}" data-tip="${esc(v.message ?? v.code)}"`}>${ico(icon, 18)}${esc(label)}${days ? `<small class="rl-days">${ico('clepsydra', 14)}${days} d</small>` : ''}</button>`;
 }
 const goodName = g => (REALM_COMMODITIES[g] ?? COMMODITIES[g])?.[0] ?? g[0].toUpperCase() + g.slice(1);
 const MODE_ICON = { road: 'caravan', river: 'barge', sea: 'ship' };
@@ -247,7 +247,7 @@ function sacra(w, r) {
   return `<article class="rl-card rl-wide rl-sacra">${ico('auspices', 30)}<strong>The festal year</strong>
     <small>Within ${SACRA_DAYS} days of taking office the magistrates lay before the council which days shall be feasts and which sacrifices the town pays for (lex Ursonensis 64). The comitia never meet on a feast; a rite kept within the last 90 days makes the augurs easier at the vote. ${open >= 0 && w.authority.ritual ? `<b>You have ${open} more days to settle this year’s.</b>` : 'This year’s are settled.'}</small>
     <div class="rl-plans">${plans}</div><ol class="rl-feasts">${days}</ol>
-    <small>${ico('hourglass', 14)}${drift}${c.added && !c.julian ? ` This year has an intercalary month: ${c.days} days.` : ''}</small></article>`;
+    <small>${ico('clepsydra', 14)}${drift}${c.added && !c.julian ? ` This year has an intercalary month: ${c.days} days.` : ''}</small></article>`;
 }
 
 // ── The house ─────────────────────────────────────────────────────────────

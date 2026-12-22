@@ -223,7 +223,7 @@ export class RegionalView extends AtlasView{
     for(let i=1;i<bends.length-1;i++)c.quadraticCurveTo(bends[i].x,bends[i].y,(bends[i].x+bends[i+1].x)/2,(bends[i].y+bends[i+1].y)/2);c.lineTo(to.x,to.y);}
    c.strokeStyle=sea?'#e9f0ef99':'#f3e4c0bb';c.lineWidth=sea?2.4:4.4;c.setLineDash(sea?[2,6]:[]);c.stroke();
    c.strokeStyle=closed?'#a3362a':sea?'#2d5866':river?'#3f7486':'#7a5638';c.lineWidth=sea?1.4:1.8;c.setLineDash(sea?[2,6]:river?[10,4]:[7,3]);c.stroke();c.setLineDash([]);
-   const lx=mid?.x??(mx+cx)/2,ly=mid?.y??(my+cy)/2,label=`${closed?'✕ ':''}${r.travelDays} d`;c.font='bold 11px Palatino Linotype, Palatino, Book Antiqua, Georgia';const tw=c.measureText(label).width+10;
+   const lx=mid?.x??(mx+cx)/2,ly=mid?.y??(my+cy)/2,label=`${closed?'✕ ':''}${r.travelDays} d`;c.font='bold 11px Ager Serif, Palatino, Georgia';const tw=c.measureText(label).width+10;
    this.routeLabels.push([lx-tw/2,ly-8,lx+tw/2,ly+8]);
    c.fillStyle=closed?'#a3362a':'#efe4c4';c.strokeStyle='#5d4b2f';c.lineWidth=1;c.beginPath();c.roundRect?.(lx-tw/2,ly-8,tw,16,8);c.fill();c.stroke();c.fillStyle=closed?'#fff6e6':'#3a2a1d';c.textAlign='center';c.textBaseline='middle';c.fillText(label,lx,ly+.5);c.restore();
    if(to.x>-40&&to.x<this.width+40&&to.y>-40&&to.y<this.height+40&&!atlasNames.has(n.name)){
@@ -258,8 +258,8 @@ export class RegionalView extends AtlasView{
   const out={boxes:[],at:new Map()},w=this.world,home=placeForWorld(w);
   if(this.level!=='region'||!this.profile||!home||!w?.neighbors)return out;
   const scale=Math.max(.73,Math.min(1.45,Math.sqrt(this.camera.zoom/1.65))),h=this.project(home.lon,home.lat),atlas=new Set(this.places().map(p=>p.name));
-  c.save();c.font='bold 15px Palatino Linotype, Palatino, Book Antiqua, Georgia';const hw=c.measureText(home.name).width/2+6;out.boxes.push([h.x-hw,h.y+23*scale,h.x+hw,h.y+23*scale+23],[h.x-46*scale,h.y-34*scale,h.x+46*scale,h.y+23*scale]);
-  c.font='italic 13px Palatino Linotype, Palatino, Book Antiqua, Georgia, "Times New Roman", serif';
+  c.save();c.font='bold 15px Ager Serif, Palatino, Georgia';const hw=c.measureText(home.name).width/2+6;out.boxes.push([h.x-hw,h.y+23*scale,h.x+hw,h.y+23*scale+23],[h.x-46*scale,h.y-34*scale,h.x+46*scale,h.y+23*scale]);
+  c.font='italic 13px Ager Serif, Palatino, Georgia, "Times New Roman", serif';
   for(const n of w.neighbors){
    const at=PLACE_COORDINATES[n.name];if(!at||atlas.has(n.name)||out.at.has(n.name))continue;
    const p=this.project(at[0],at[1]),half=(c.measureText(n.name).width+n.name.length)/2+5;
@@ -271,7 +271,7 @@ export class RegionalView extends AtlasView{
  // Writes a name at the first free spot around its anchor (on it, below, above, right, left) and claims the spot; a name
  // with nowhere to go is left out unless it must be written.
  name(c,text,x,y,options,shifts=[[0,0],[0,1],[0,-1],[1,0],[-1,0]],always=false){
-  c.save();c.font=`italic ${options.size}px Palatino Linotype, Palatino, Book Antiqua, Georgia, "Times New Roman", serif`;const half=(c.measureText(text).width+options.spacing*text.length)/2+4,tall=options.size*.7;c.restore();
+  c.save();c.font=`italic ${options.size}px Ager Serif, Palatino, Georgia, "Times New Roman", serif`;const half=(c.measureText(text).width+options.spacing*text.length)/2+4,tall=options.size*.7;c.restore();
   const spots=shifts.map(([sx,sy])=>[x+sx*(half+12),y+sy*tall*2.2]),box=([px,py])=>[px-half,py-tall,px+half,py+tall];
   const spot=spots.find(s=>!this.taken.some(b=>overlaps(b,box(s))))??(always?spots[0]:null);if(!spot)return;
   this.taken.push(box(spot));mapName(c,text,...spot,options);
@@ -362,7 +362,7 @@ export class RegionalView extends AtlasView{
   this.taken.push([this.width-97,170,this.width-30,240]);
   for(const m of this.markers)this.taken.push([m.x-m.hitWidth/2,m.y-m.hitHeight/2,m.x+m.hitWidth/2,m.y+m.hitHeight/2]);
   for(const m of [...this.markers].sort((a,b)=>score(b)-score(a))){
-   c.font=`${score(m)?'bold ':''}${world?12:m.place.id==='roma'?19:15}px Palatino Linotype, Palatino, Book Antiqua, Georgia`;
+   c.font=`${score(m)?'bold ':''}${world?12:m.place.id==='roma'?19:15}px Ager Serif, Palatino, Georgia`;
    const box=labelSpot(m,c.measureText(m.place.name).width+12,this.taken,this.width,this.height,!!score(m));
    if(!box)continue;
    const cx=box.x+box.w/2;
@@ -488,7 +488,7 @@ export class RegionalView extends AtlasView{
   if(this.width>=560)cartouche(c,96,96,world?this.era().label:`Territory of ${home?.name??'the town'}`,`${year} BCE · ${world?'powers and frontiers':'relief, woods, rivers and roads'}`);
   compassRose(c,this.width-64,205,32);
   const a=this.project(12,42),b=this.project(12,42+10/111.32);scaleBar(c,this.width>760?172:100,this.height-58,Math.abs(a.y-b.y)/10);
-  c.save();c.font='10px Palatino Linotype, Palatino, Book Antiqua, Georgia';c.fillStyle='#fff0cb';c.textAlign='right';c.fillText(world?'Pleiades · Natural Earth · © OpenStreetMap':'Pleiades · Natural Earth · © OSM · Mapzen / Copernicus · Itiner-e',this.width-(this.width>760?292:12),this.height-(this.width>760?12:84));c.restore();
+  c.save();c.font='10px Ager Serif, Palatino, Georgia';c.fillStyle='#fff0cb';c.textAlign='right';c.fillText(world?'Pleiades · Natural Earth · © OpenStreetMap':'Pleiades · Natural Earth · © OSM · Mapzen / Copernicus · Itiner-e',this.width-(this.width>760?292:12),this.height-(this.width>760?12:84));c.restore();
  }
  destroy(){
   if(this.destroyed)return;for(const image of Object.values(this.images||{})){image.onload=null;image.onerror=null;}

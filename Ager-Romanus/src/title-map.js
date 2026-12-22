@@ -47,7 +47,7 @@ const RIVERS = [
 ];
 // Lands, seas and great cities named for bearings: [text, lon, lat].
 const LANDS = [['Hispania', -4.2, 40.2], ['Gallia', 0.8, 44.7], ['Africa', 9.4, 35.2], ['Numidia', 3.0, 35.6], ['Illyricum', 17.4, 44.2], ['Macedonia', 22.3, 41.3], ['Asia', 29.3, 38.9], ['Pontus', 34.0, 40.6], ['Aegyptus', 27.2, 30.5], ['Cyrenaica', 22.6, 31.0]];
-const SEAS = [['Mare Internum', 18.6, 34.6], ['Pontus Euxinus', 33.2, 43.6], ['Mare Aegaeum', 25.2, 36.4], ['Mare Balearicum', 3.6, 38.3]];
+const SEAS = [['Mare Internum', 18.6, 34.6], ['Pontus Euxinus', 33.2, 43.6], ['Mare Aegaeum', 25.6, 35.6], ['Mare Balearicum', 5.3, 41.2]];
 const CITIES = [['Massilia', 5.37, 43.3, 'above'], ['Gades', -6.29, 36.53, 'left'], ['Carthago Nova', -0.98, 37.6, 'left'], ['Syracusae', 15.29, 37.06, 'right'], ['Athenae', 23.72, 37.97, 'right'], ['Byzantium', 28.98, 41.01, 'above'], ['Ephesus', 27.34, 37.94, 'right'], ['Antiochia', 36.16, 36.2, 'left'], ['Alexandria', 29.9, 31.2, 'above'], ['Cyrene', 21.86, 32.82, 'above'], ['Rhodus', 28.22, 36.44, 'below']];
 
 /** Campaign places. `scenarios` are content scenario ids in display order. */
@@ -69,7 +69,7 @@ export const PITCH = {
   'cosa-218': 'A walled hilltop colony above the Tyrrhenian sea. Fish, salt and coastal trade.',
   'fregellae-209': 'The Liris crossing, loyal while twelve colonies refuse Rome. Roads, levies and harvests.',
   ...Object.fromEntries(Object.entries(TOWNS).filter(([, t]) => t.title).map(([id, t]) => [id, t.title.blurb])),
-  'generated-colony': 'A new colony on ground no one has mapped: the land is drawn from the world seed. Change the seed under Options for another.',
+  'generated-colony': 'A new colony on ground no one has mapped: the land is drawn from the world seed. Change the seed under Campaign setup for another.',
 };
 
 export const placeOf = scenario => PLACES.find(p => p.scenarios.includes(scenario)) || null;

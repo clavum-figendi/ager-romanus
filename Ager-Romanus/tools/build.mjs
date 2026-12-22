@@ -14,13 +14,20 @@ export function assembleHTML(html,css,js,media=''){
  html=html.replace(/<script\s+type="importmap">[\s\S]*?<\/script>/g,'');
  return html.replace('<link rel="stylesheet" href="styles.css">',()=>`<style>${css}</style>`).replace('<script type="module" src="src/main.js"></script>',()=>`${media}<script>${js.replace(/<\/script/gi,'<\\/script')}</script>`);
 }
+/** Puts the font files a stylesheet names into it, so that the single page needs no other file. */
+export async function embedFonts(css,root){
+ const files=[...new Set([...css.matchAll(/url\("(assets\/fonts\/[\w.-]+\.woff2)"\)/g)].map(m=>m[1]))];
+ const data=await Promise.all(files.map(f=>readFile(resolve(root,f),'base64')));
+ return files.reduce((text,f,i)=>text.replaceAll(`"${f}"`,`"data:font/woff2;base64,${data[i]}"`),css);
+}
 export async function buildGame({candidateOnly=false,full=process.argv.includes('--full-media')||process.env.AGER_FULL_MEDIA==='1'}={}){
  await validateContent();
  if (!candidateOnly) await syncHinterlandStyles();
  const root=resolve(dirname(fileURLToPath(import.meta.url)),'..'),lean=leanMedia({root,full});
  const result=await build({entryPoints:[resolve(root,'src/main.js')],bundle:true,format:'iife',target:'es2022',write:false,minify:true,legalComments:'inline',plugins:[lean.plugin]});
- const [html,css]=await Promise.all(['index.html','styles.css'].map(p=>readFile(resolve(root,p),'utf8')));
- const licenses=[creditsMarkdown(),...await Promise.all(['LICENSE','docs/licenses/fflate.txt','docs/licenses/three.txt','docs/licenses/geography.txt','docs/licenses/regional-geography.txt','docs/licenses/0ad-audio.txt','docs/licenses/0ad-art.txt','docs/licenses/frontier-art.txt','docs/licenses/hinterland-art.md'].map(p=>readFile(resolve(root,p),'utf8')))];
+ const [html,sheet]=await Promise.all(['index.html','styles.css'].map(p=>readFile(resolve(root,p),'utf8')));
+ const css=await embedFonts(sheet,root);
+ const licenses=[creditsMarkdown(),...await Promise.all(['LICENSE','docs/licenses/fflate.txt','docs/licenses/three.txt','docs/licenses/geography.txt','docs/licenses/regional-geography.txt','docs/licenses/0ad-audio.txt','docs/licenses/0ad-art.txt','docs/licenses/frontier-art.txt','docs/licenses/hinterland-art.md','docs/licenses/eb-garamond.txt','docs/licenses/cabin.txt'].map(p=>readFile(resolve(root,p),'utf8')))];
  const loader=await build({entryPoints:[resolve(root,'tools/offline-loader.mjs')],bundle:true,format:'iife',target:'es2022',write:false,minify:true});
  function block(id,bytes){
   const data=deflateRawSync(bytes,{level:9});

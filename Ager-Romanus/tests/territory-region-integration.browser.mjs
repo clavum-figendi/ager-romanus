@@ -14,9 +14,9 @@ try{
  await page.click('[data-action="home"]');
  await page.screenshot({path:new URL('desktop-region.png',out).pathname});
  const regionCamera=await page.evaluate(()=>__AGER__.regional().camera);
- await page.click('[data-action="outer-atlas"]');assert.equal(await page.evaluate(()=>__AGER__.regional().level),'world');
+ await page.click('.scales [data-action="scale-world"]');assert.equal(await page.evaluate(()=>__AGER__.regional().level),'world');
  assert.ok(await page.locator('#atlas-location option').count()>20,'finder must refresh for Mediterranean places');
- await page.click('[data-action="outer-atlas"]');assert.deepEqual(await page.evaluate(()=>__AGER__.regional().camera),regionCamera);
+ await page.click('.scales [data-view-level="world"]');assert.deepEqual(await page.evaluate(()=>__AGER__.regional().camera),regionCamera);
  await page.click('[data-view-level="hinterland"]');assert.ok(await page.locator('#hinterland').isVisible());await page.click('[data-view-level="city"]');assert.ok(await page.locator('#world').isVisible());await page.click('[data-view-level="world"]');assert.equal(await page.evaluate(()=>__AGER__.hash()),hash);
  await page.setViewportSize({width:390,height:844});await page.locator('#atlas-location').selectOption('ostia');await page.click('[data-action="close-atlas-place"]');await page.screenshot({path:new URL('mobile-region.png',out).pathname});
  await page.locator('#atlas-location').selectOption('ostia');await page.click('[data-action="atlas-city"]');assert.equal(await page.evaluate(()=>__AGER__.view()),'city');

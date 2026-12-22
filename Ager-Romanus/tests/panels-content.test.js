@@ -33,7 +33,7 @@ test('content selection uses the immutable immersive catalogue without changing 
  assert.equal(select.children.find(o=>o.value==='colony').textContent,'Ostia · 240 BCE');
  assert.match(ui.description.textContent,/Ostia, Tiber delta/);
  select.value='my-world';ui.syncScenarios();assert.equal(select.value,'my-world');
- const html=ui.html(createWorld());assert.ok(html.includes('Next campaign: '+ui.content.hash));assert.match(html,/&lt;b&gt;My world&lt;\/b&gt;/);assert.doesNotMatch(html,/<b>My world<\/b>/);
+ const html=ui.html(createWorld());assert.ok(html.includes('next campaign '+ui.content.hash));assert.match(html,/&lt;b&gt;My world&lt;\/b&gt;/);assert.doesNotMatch(html,/<b>My world<\/b>/);
  assert.equal(JSON.stringify(raw),rawText);assert.equal(JSON.stringify(ui.manager.state),stateText);assert.equal(raw.scenarios.colony.initial.mapSize,undefined);
 });
 
@@ -49,7 +49,7 @@ test('pending content changes wait for readiness, run in order and recover after
  release();await first;await second;
  assert.deepEqual(calls,['first','second']);assert.deepEqual(notices,[['Pack rejected',true],['Second applied']]);assert.equal(ui.busy,false);
  assert.equal(ui.content,expandedContent(frontierContent(provincialContent(immersiveContent(ui.manager.content)))));assert.equal(dom.nodes.get('#scenario').children.find(o=>o.value==='colony').textContent,'Ostia · 240 BCE');
- assert.ok(ui.html(createWorld()).includes('Next campaign: '+ui.content.hash));
+ assert.ok(ui.html(createWorld()).includes('next campaign '+ui.content.hash));
 });
 
 for(const size of [64,28])test(`${size}-tile editor reaches its outer parcel through UI, exports and plays without changing the campaign`,t=>{

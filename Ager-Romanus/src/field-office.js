@@ -27,10 +27,10 @@ function phases(w,farm,r){
 function location(model,farm){
  if(!model.geo)return 'Illustrative holding';
  const {geo}=model,dx=farm.x-geo.town.x,dy=farm.y-geo.town.y;
- const bearing=['N','NE','E','SE','S','SW','W','NW'][(Math.round(Math.atan2(dx,-dy)*4/Math.PI)+8)%8];
+ const bearing=['north','north-east','east','south-east','south','south-west','west','north-west'][(Math.round(Math.atan2(dx,-dy)*4/Math.PI)+8)%8];
  const metres=Math.hypot(dx,dy)*5;
  const [lon,lat]=geo.unproject(farm.x,farm.y);
- return `${(metres/1000).toFixed(1)} km ${bearing} of town`+(geo.inDem?` · ≈${Math.round(geo.elevation(lon,lat))} m elevation`:'');
+ return `${(metres/1480).toFixed(1)} Roman miles ${bearing} of town`+(geo.inDem?` · about ${Math.round(geo.elevation(lon,lat)/.296)} feet above the sea`:'');
 }
 export function openFields(root,w,state,issue,visit){
  const m=hinterlandModel(w),contracts=newContracts(w);

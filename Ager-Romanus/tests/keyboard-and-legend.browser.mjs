@@ -26,7 +26,7 @@ for(const operation of ['join','reconnect'])for(const exit of ['menu','local','p
  if(exit!=='postawait-menu'){
   await bounded(requested,'intercepted multiplayer request');
   await page.evaluate(()=>(document.querySelector('[data-action=game-menu]').click(),document.querySelector('#modal [data-action=menu]').click()));
-  if(exit==='local'){if(!await (await openCompat(page)).locator('#seed').isVisible())if(!await page.locator('#rules-mode').isVisible())await page.locator('.welcome-options > summary').click();await (await openCompat(page)).locator('#seed').fill('123');await page.locator('[data-action=new]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();}
+  if(exit==='local'){await openCompat(page);await (await openCompat(page)).locator('#seed').fill('123');await page.locator('[data-action=new]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();}
   release();
  }
  // Poll from a later browser task, after the connection promise has settled.
@@ -47,5 +47,5 @@ test('UI keyboard: focused Well Space selects tool; map Space still toggles time
 });
 test('UI food legend describes a settlement average without claiming cohort parcel locations',async t=>{
  const context=await browser.newContext(),page=await context.newPage();t.after(()=>context.close());await page.goto(base);await page.locator('[data-action=new]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();await selectOverlay(page,'food');
- assert.equal(await page.locator('#overlay-legend').getAttribute('aria-label'),'Settlement-wide food access shown on housing; green = secure, red = stressed. Open Households to see who goes short.');
+ assert.equal(await page.locator('#overlay-legend').getAttribute('aria-label'),'Settlement-wide food access shown on housing; blue = fed, brown = strained, orange = hungry. Open Households to see who goes short.');
 });

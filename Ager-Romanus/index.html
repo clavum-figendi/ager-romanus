@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#1f1813"><title>Ager Romanus</title>
 <style>
 /* The first paint: a still title card that covers the page until every panel behind it is drawn. */
-.boot{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;background:#1c1712;color:#f1e4c3;font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;transition:opacity .4s ease}
+.boot{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;background:#1c1712;color:#f1e4c3;font-family:"Ager Serif","Palatino Linotype",Palatino,Georgia,serif;transition:opacity .4s ease}
 .boot.done{opacity:0;pointer-events:none}
 .boot-inner{display:grid;gap:14px;justify-items:center}
 .boot-title{margin:0;font-size:clamp(34px,6vw,72px);letter-spacing:.04em;text-transform:uppercase;font-weight:400}
@@ -89,16 +89,16 @@ addEventListener('error',function(){var b=document.getElementById('boot');if(!b|
    <button data-overlay="access" data-label="Road access" data-note="Parcels a street reaches" data-tip="Road access" data-ico-btn="access" data-size="32"></button>
    <button data-overlay="food" data-label="Food" data-note="Who can eat" data-tip="Food" data-ico-btn="food" data-size="32"></button>
    <button data-overlay="resources" data-label="Resources" data-note="Stone, timber, clay and ore" data-tip="Resources" data-ico-btn="resources" data-size="32"></button>
-   <button data-overlay="density" data-label="Density" data-note="How closely people live" data-tip="Density" data-ico-btn="density" data-size="32"></button>
+   <button data-overlay="density" data-label="Land use" data-note="Homes, works and open ground" data-tip="Land use" data-ico-btn="density" data-size="32"></button>
    <button data-overlay="risk" data-label="Fire risk" data-note="Where a blaze would spread" data-tip="Fire risk" data-ico-btn="fire" data-size="32"></button>
    <button data-overlay="comfort" data-label="Comfort" data-note="How well each house is served" data-tip="Comfort" data-ico-btn="housing" data-size="32"></button>
    <button data-overlay="thirsty" data-label="Who lacks water?" data-note="Sources and carrier rounds" data-ico-btn="water" data-size="32"></button>
-   <button data-overlay="needs" data-label="Why no growth?" data-note="Select a house to see what it lacks" data-ico-btn="housing" data-size="32"></button>
+   <button data-overlay="needs" data-label="Why no growth?" data-note="Select a house to see what it lacks" data-ico-btn="spring" data-size="32"></button>
    <button data-overlay="wetness" data-label="Wetness" data-note="Where the ground retains rain" data-tip="Soil wetness" data-ico-btn="rain" data-size="32"></button>
    <button data-overlay="signals" data-label="Signal fires" data-note="Sightlines to fields and outposts" data-tip="Signal fires" data-ico-btn="tower" data-size="32"></button>
    <button data-overlay="ground" data-label="Ground" data-note="Elevation and marsh" data-tip="Ground" data-ico-btn="mountain" data-size="32"></button>
   </div>
-  <select id="overlay" aria-label="Map overlay" hidden><option value="none">Landscape</option><option value="ownership">Land ownership</option><option value="food">Food security</option><option value="access">Road access</option><option value="resources">Resources</option><option value="density">Settlement density</option><option value="risk">Fire risk</option><option value="comfort">House comfort</option><option value="thirsty">Who lacks water?</option><option value="needs">Why no growth?</option><option value="wetness">Wetness</option><option value="signals">Signal fires</option><option value="ground">Elevation &amp; marsh</option></select>
+  <select id="overlay" aria-label="Map overlay" hidden><option value="none">Landscape</option><option value="ownership">Land ownership</option><option value="food">Food security</option><option value="access">Road access</option><option value="resources">Resources</option><option value="density">Land use</option><option value="risk">Fire risk</option><option value="comfort">House comfort</option><option value="thirsty">Who lacks water?</option><option value="needs">Why no growth?</option><option value="wetness">Wetness</option><option value="signals">Signal fires</option><option value="ground">Elevation &amp; marsh</option></select>
  </div>
  <div id="overlay-legend" class="overlay-legend" hidden data-ui></div>
  <div id="rural-key" class="overlay-legend rural-key" hidden data-ui><span><i style="background:#5b9a5a"></i>A farm track joins it to the town</span><span><i style="background:#c0503a"></i>No track: mules carry its harvest</span></div>
@@ -106,9 +106,9 @@ addEventListener('error',function(){var b=document.getElementById('boot');if(!b|
  <button id="dispatch" data-ui data-panel="dispatch" hidden></button>
  <section id="feed" class="feed" aria-label="Recent events" data-ui></section>
 
- <label class="finder rural-finder" hidden data-ui><span data-ico-inline="hinterland"></span><select id="rural-location" aria-label="Estate or hamlet"><option value="">Choose estate or hamlet</option></select><button type="button" data-action="survey-fields">Survey</button><button type="button" data-action="country-relief" aria-pressed="false" title="3D relief with illustrative farm buildings">3D relief</button></label>
+ <label class="finder rural-finder" hidden data-ui><span data-ico-inline="hinterland"></span><select id="rural-location" aria-label="Estate or hamlet"><option value="">Choose estate or hamlet</option></select><button type="button" data-action="survey-fields" data-tip="Survey the fields and hire hands">Survey</button><button type="button" data-action="country-relief" aria-pressed="false" data-tip="The same country in relief">3D relief</button></label>
  <aside id="rural-inspector" class="inspector rural-dock" aria-label="Rural inspector" hidden data-ui></aside>
- <label class="finder atlas-finder" hidden data-ui><span data-ico-inline="world"></span><select id="atlas-location" aria-label="Historical place"><option value="">Choose a place</option></select><button data-action="outer-atlas" data-tip="Mediterranean">World</button></label>
+ <label class="finder atlas-finder" hidden data-ui><span data-ico-inline="world"></span><select id="atlas-location" aria-label="Historical place"><option value="">Choose a place</option></select></label>
  <aside id="atlas-inspector" class="inspector atlas-inspector" aria-label="Place inspector" hidden data-ui></aside>
  <aside id="inspector" class="inspector" aria-label="Parcel inspector" hidden tabindex="-1" data-ui></aside>
 
@@ -117,8 +117,8 @@ addEventListener('error',function(){var b=document.getElementById('boot');if(!b|
   <div class="chart-tools">
    <button data-action="zoom-in" aria-label="Zoom in" data-tip="Zoom in" data-ico-btn="plus" data-size="32"></button>
    <button data-action="zoom-out" aria-label="Zoom out" data-tip="Zoom out" data-ico-btn="minus" data-size="32"></button>
-   <button data-action="civic" aria-label="Civic core" data-tip="Forum" data-ico-btn="home" data-size="32"></button>
-   <button data-action="home" aria-label="Whole map" data-tip="Whole map" data-ico-btn="target" data-size="32"></button>
+   <button data-action="civic" aria-label="Civic core" data-tip="Forum" data-ico-btn="forum" data-size="32"></button>
+   <button data-action="home" aria-label="Whole map" data-tip="Whole map" data-ico-btn="advisors" data-size="32"></button>
   </div>
  </section>
 
@@ -127,7 +127,6 @@ addEventListener('error',function(){var b=document.getElementById('boot');if(!b|
  <section id="goals-card" class="goals-card" aria-label="Goals" hidden data-ui></section>
  <div id="placement" class="placement" hidden data-ui></div>
  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
- <div id="toast" hidden></div>
 
  <footer class="works" data-ui>
   <nav id="construction-categories" class="work-tabs" aria-label="Construction categories"></nav>
@@ -163,13 +162,13 @@ addEventListener('error',function(){var b=document.getElementById('boot');if(!b|
  <section id="welcome" class="welcome" aria-label="Welcome to Ager Romanus">
   <div class="welcome-inner">
    <div class="welcome-heading">
-    <h1 class="title"><span>Ager</span><span>Romanus</span></h1>
+    <h1 class="title"><span>Ager</span><span>Romanus</span></h1><small class="welcome-version" id="welcome-version"></small>
     <div class="title-audio" role="group" aria-label="Title audio">
      <button id="title-score" type="button" aria-label="Play title music" data-tip="Play title music" data-ico-btn="music" data-size="24"></button>
      <button id="title-effects" type="button" aria-label="Menu effects" aria-pressed="true" data-tip="Menu sounds: on" data-ico-btn="sound" data-size="24"></button>
     </div>
    </div>
-   <p class="tagline" id="tagline">Govern a Roman town. Feed it, build it, keep it.</p>
+   <p class="tagline" id="tagline">One town of the Roman Republic, one year of office at a time.</p>
    <div id="lesson-ladder"></div>
    <div class="campaign-pick"><div id="title-map" class="title-map-wrap"></div><div id="place-card" class="place-card" aria-live="polite"></div></div>
    <div id="scenario-cards" class="scenario-cards" role="radiogroup" aria-label="Starting office" hidden></div>
@@ -190,11 +189,8 @@ addEventListener('error',function(){var b=document.getElementById('boot');if(!b|
        <label>Difficulty <select id="difficulty"><option value="easy">Gentle: fewer troubles, more coin</option><option value="normal" selected>Standard</option><option value="hard">Harsh: frequent raids and plagues, less coin</option></select></label>
        <label>Knowledge <select id="information"><option value="full" selected>Everything: exact figures</option><option value="strict">What a magistrate knew: estimates, late news</option></select></label>
        <label>History <select id="history-mode"><option value="grounded">Grounded: real events, slightly shifted</option><option value="chronology">Chronology: documented dates</option><option value="counterfactual">Counterfactual: your own history</option></select></label>
-       <label>Rules <select id="rules-mode"><option value="living">Living: births, deaths, history, honours</option><option value="classic">Classic (1.4)</option></select></label>
       </fieldset>
       <fieldset class="opt-group"><legend>The town</legend>
-       <label class="check"><input type="checkbox" id="surveyed-plans" checked><span><b>Surveyed plan</b><small>The town on its real ground: coast, river, heights, walls and roads. Off: the plan of 1.63.</small></span></label>
-       <label class="check"><input type="checkbox" id="approach-streets" checked><span><b>Approach roads</b><small>On the 1.63 plan, outskirts grow along the roads into town.</small></span></label>
        <label class="check"><input type="checkbox" id="towns-trades" checked><span><b>Towns &amp; trades</b><small>Trade, housing and public upkeep. Unanswered petitions can cost coin and support.</small></span></label>
        <label class="check"><input type="checkbox" id="spatial-fire" checked><span><b>Spreading fires</b><small>Blazes jump between buildings; fight them with bucket chains.</small></span></label>
       </fieldset>
@@ -203,22 +199,23 @@ addEventListener('error',function(){var b=document.getElementById('boot');if(!b|
        <label class="check"><input type="checkbox" id="civic-year" checked><span><b>The civic year</b><small>Named households, grain forecasts, trade credit, hearings and the watch.</small></span></label>
        <label class="check"><input type="checkbox" id="latin-names"><span><b>Latin names</b><small>Works, goods, crops and Roman dates. Also in Settings.</small></span></label>
       </fieldset>
-      <details class="compat"><summary>Compatibility &amp; seed</summary>
+      <details class="compat"><summary>Seed and earlier rules</summary>
        <label>World seed <span class="seed-row"><input id="seed" type="number" min="0" max="2147483647" value="240" aria-label="World seed"><button type="button" data-action="random-seed" aria-label="Random seed" data-ico-btn="dice" data-size="32"></button></span></label>
+       <label>Rules <select id="rules-mode"><option value="living">Living (recommended)</option><option value="classic">Classic: no births, deaths or honours</option></select></label>
        <label>Contracts <select id="contract-revision" aria-describedby="contracts-choice-note"><option value="contracts-v1">Contracts v1 (recommended)</option><option value="legacy">Released contracts (1.6, multiplayer)</option></select></label>
        <label>Crop calendar <select id="evidence-profile" aria-describedby="evidence-choice-note"><option value="mediterranean-v1">Mediterranean v1 (recommended)</option><option value="legacy-v1">Released calendar (1.6, multiplayer)</option></select></label>
+       <label class="check"><input type="checkbox" id="surveyed-plans" checked><span><b>Surveyed plan</b><small>The town on its real ground. Off: the older square plan.</small></span></label>
+       <label class="check"><input type="checkbox" id="approach-streets" checked><span><b>Approach roads</b><small>On the older plan, outskirts grow along the roads into town.</small></span></label>
        <p id="contracts-choice-note" class="fine-print">Contracts v1 adds lawful pressure and routed aid and is single-player only.</p>
        <p id="evidence-choice-note" class="fine-print">Mediterranean v1 gives each crop its own season. Multiplayer needs both released options. Saves keep the settings they were made with.</p>
       </details>
      </div>
     </details>
-    <small class="welcome-version" id="welcome-version"></small>
    </div>
   </div>
-  <p class="welcome-foot" id="welcome-foot">Ostia, at the mouth of the Tiber — Latium</p>
  </section>
 
- <div id="modal-backdrop" class="modal-backdrop" hidden><section id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1"><header class="modal-header"><span id="panel-emblem" aria-hidden="true"></span><div><div id="modal-kicker" class="kicker"></div><h2 id="modal-title"></h2></div><button class="modal-close" data-action="close" aria-label="Close panel" data-ico-btn="close" data-size="32"></button></header><nav id="hub-tabs" class="hub-tabs" role="tablist" aria-label="Office sections" hidden></nav><label id="farm-switch" hidden>Farming view <select id="farm-view"></select></label><div id="office-note" class="office-note" role="status" hidden></div><div id="modal-body" class="modal-body"></div></section></div>
+ <div id="modal-backdrop" class="modal-backdrop" hidden><section id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1"><header class="modal-header"><span id="panel-emblem" aria-hidden="true"></span><div><div id="modal-kicker" class="kicker"></div><h2 id="modal-title"></h2></div><button class="modal-close" data-action="close" aria-label="Close panel" data-ico-btn="close" data-size="32"></button></header><nav id="hub-tabs" class="hub-tabs" role="tablist" aria-label="Office sections" hidden></nav><div id="farm-switch" role="group" aria-label="Farming" hidden></div><div id="office-note" class="office-note" role="status" hidden></div><div id="modal-body" class="modal-body"></div></section></div>
  <div id="keys" class="keys" hidden></div>
  <div id="palette" class="palette" hidden><div class="palette-card"><input id="palette-input" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" type="search" placeholder="Find a register, a view or a work…" aria-label="Find anything" autocomplete="off"><ul id="palette-list" role="listbox"></ul></div></div>
  <input id="import-file" type="file" accept=".rsave,.rreplay,.rworld,.robject,.json" hidden>

@@ -75,7 +75,7 @@ export function placementBenefit(world, type, id) {
   return def.description;
 }
 
-const TERRAIN = { grass: 'Open grassland, easy to build on.', field: 'Cultivated land on the edge of town. The wider holdings are shown in the hinterland.', forest: 'Woodland: timber for woodcutters, cover for game.', hill: 'Rocky hillside: quarries and mines must stand on hills.', water: 'Water: boats only.' };
+const TERRAIN = { grass: 'Open grassland, easy to build on.', field: 'Cultivated land on the edge of town. The wider holdings are on the Country map.', forest: 'Woodland: timber for woodcutters, cover for game.', hill: 'Rocky hillside: quarries and mines must stand on hills.', water: 'Water: boats only.' };
 
 /** A fact sheet for a parcel: a lead sentence and lines of live facts, each with an icon. */
 // The worth of a hill's iron, against the town's average share: poor, fair, good or rich (logistics.js, LODE_WEIGHTS).
@@ -93,7 +93,7 @@ export function parcelFacts(world, id) {
   let lead;
   if (b) {
     lead = GUIDE[role] ?? d?.description ?? 'A work of the town.';
-    if (b.progress < 100) add('hourglass', `Under construction: ${b.progress}% done. A crew of six works on it each day while free hands allow.`);
+    if (b.progress < 100) add('clepsydra', `Under construction: ${b.progress}% done. A crew of six works on it each day while free hands allow.`);
     else {
       const reached = connectedRoads(map), road = hasRoadAccess(map, id, reached);
       // A forum with no street beside it cuts every work off at once: the fault is named at the forum, and each work says where to look.
@@ -101,7 +101,7 @@ export function parcelFacts(world, id) {
       if (role === 'forum') { if (forumCut) add('road', 'No street touches the forum. Draw a road from here to the nearest street: until then no work counts as joined to the town.', 'bad'); }
       // Only a worksite depends on its street. Everything else serves by distance, so a well in a courtyard is not at fault.
       else if (needsStreet(d) && t.owner !== 'private') add('road', road ? 'A street joins it to the forum: its materials are hauled to the public store.' : forumCut ? 'No street touches the forum yet, so nothing can be hauled from here.' : 'No street to the forum: what it cuts cannot be hauled to the public store. Draw a road to it.', road ? 'ok' : 'bad');
-      if (t.owner !== 'private') add('coin', `Upkeep 3 coins a month. Condition ${b.condition}%: paid upkeep mends it 2% a month, unpaid it decays as fast.`, b.condition < 25 ? 'bad' : b.condition < 60 ? 'warn' : '');
+      if (t.owner !== 'private') add('coin', `Upkeep 3 coins a month${b.condition < 100 ? ', which mends it by 2%' : ''}. Unpaid, it decays.`, b.condition < 25 ? 'bad' : b.condition < 60 ? 'warn' : '');
       if (world.settlement && serviceRadius(d)) { const radius = serviceRadius(d), n = houses(radius); add('housing', `Serves ${plural(n, 'house')} within ${radius} parcels.`, n ? 'ok' : 'warn'); }
       if (role === 'granary') add('grain', `Keeps ${world.grain.toLocaleString('en')} grain. About ${Math.floor(world.grain / 1000)} spoils each month, instead of ${Math.floor(world.grain / 100)} without it.`);
       if (role === 'housing') {

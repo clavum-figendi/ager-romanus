@@ -21,6 +21,8 @@ function chart(q){
  ${points.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" stroke="#fff9db" fill="#154955"/>`).join('')}</svg>`;
 }
 
+// The Romans cut every day into twelve hours, so an hour grew and shrank with the season.
+const hourLength=minutes=>{const share=Math.round(minutes/60*100-100);return Math.abs(share)<3?'the twelve hours of the day are of equal length with the night’s':`each of the twelve hours of daylight is ${Math.abs(share)}% ${share>0?'longer':'shorter'} than at the equinox`;};
 export function openWeather(body,w,state,issue,town){
  const top=body.scrollTop,m=hinterlandModel(w),region=profile(w),today=localDay(w);
  const jobs=tendJobs(w),delay=state.delay??0,at=w.day+delay+1;
@@ -35,7 +37,7 @@ export function openWeather(body,w,state,issue,town){
  <header style="background-image:linear-gradient(90deg,#152532e8,transparent 71%),url(${art})">
  <small>${e(town)} · ${region.region}</small>
  <b>${skyName(today)} today</b>
- <span>${wind(today)} wind · ${daylight.hours.toFixed(1)} h daylight · ${Math.round(daylight.hourMinutes)} min per daylight hour</span>
+ <span>${wind(today)} wind · ${hourLength(daylight.hourMinutes)}</span>
  </header>
  <div class="wf-days" aria-label="Select first working day">${weather.map((d,i)=>`<button data-delay="${i}" aria-pressed="${i===delay}" title="${wind(d)} wind · Begin work ${when(w.day+i+1)}">
  ${ico(d.sky==='dry'?'drought':d.sky,29)}<span>${when(w.day+1+i)}<small>${skyName(d)} · ${windNames[d.wind]}</small></span></button>`).join('')}</div>

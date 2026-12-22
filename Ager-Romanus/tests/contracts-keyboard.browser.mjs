@@ -66,10 +66,10 @@ try{
  await page.keyboard.press('Escape');await page.locator('[data-panel="settings"]').first().click();await page.locator('[data-action="save"]').click();const hash=await page.evaluate(()=>__AGER__.hash());
  await page.reload();await page.locator('[data-action="continue"]').click();assert.equal(await page.evaluate(()=>__AGER__.hash()),hash);
  // Legacy modes are selected through the actual welcome controls, not constructors.
- await page.reload();if(!await page.locator('#rules-mode').isVisible())await page.locator('.welcome-options > summary').click();
+ await page.reload();await openCompat(page);
  await (await openCompat(page)).locator('#contract-revision').selectOption('legacy');await pickCampaign(page,'sicily-agyrium');await page.locator('[data-action="new"]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();await page.locator('#provincial-mandate').waitFor();
  assert.equal(await page.evaluate(()=>__AGER__.snapshot().content.scenarioContracts),undefined);
- await page.reload();if(!await page.locator('#rules-mode').isVisible())await page.locator('.welcome-options > summary').click();await page.locator('#rules-mode').selectOption('classic');await pickCampaign(page,'sicily-agyrium');await page.locator('[data-action="new"]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();await page.locator('#provincial-mandate').waitFor();
+ await page.reload();await openCompat(page);await page.locator('#rules-mode').selectOption('classic');await pickCampaign(page,'sicily-agyrium');await page.locator('[data-action="new"]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();await page.locator('#provincial-mandate').waitFor();
  assert.equal(await page.evaluate(()=>__AGER__.snapshot().content.scenarioContracts),undefined);
  // Restored released identity must not acquire the opt-in overlay.
  const released=createWorld(73,{content:bundledContent(),scenario:'sicily-agyrium',rules:'living'});

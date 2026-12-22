@@ -195,7 +195,7 @@ export class CountryRelief{
   c.drawImage(this.renderer.domElement,0,0,w,h);
   if(v.photoMode)return;
   const labels=[];
-  c.save();c.font='bold 14px Georgia';c.textAlign='center';c.lineJoin='round';
+  c.save();c.font='bold 15px Ager Serif, Palatino, Georgia';c.textAlign='center';c.lineJoin='round';
   for(const e of [model.geo.town,...model.hamlets,...model.estates]){
    const active=[v.selection,v.hover].some(a=>a&&a.kind===e.kind&&a.id===e.id);
    if(e.kind==='estate'){

@@ -39,7 +39,7 @@ try {
   await page.mouse.click(p.x, p.y);
   await page.waitForFunction(() => document.querySelector('#inspector .comfort'));
   assert.match(await page.locator('#inspector h3').textContent(), /house/i);
-  assert.match(await page.locator('#inspector .comfort').textContent(), /Room for 28/);
+  assert.match(await page.locator('#inspector .comfort').textContent(), /Room for 16/);
   // Comfort lens.
   await page.locator('#inspector [data-action="deselect"]').click();
   await page.locator('#lens-toggle').click(); await page.locator('#lens-list [data-overlay="comfort"]').click();

@@ -3,7 +3,7 @@
 // the countryside view and the civic registers, which this tab links to.
 import { ico } from './icons.js';
 
-import { escapeHTML as esc, dayLabel, number as num } from './view.js';
+import { escapeHTML as esc, dayLabel, dateLabel, number as num } from './view.js';
 const meter = (v, max, cls) => `<span class="rl-bar ${cls}"><i style="width:${Math.max(0, Math.min(100, Math.round(v * 100 / Math.max(1, max))))}%"></i></span>`;
 
 export function tenantsPanel(w) {
@@ -11,15 +11,16 @@ export function tenantsPanel(w) {
   const group = id => s.groups.find(g => g.id === id), disputes = new Map(s.disputes.filter(d => d.status === 'open').map(d => [d.estate, d]));
   const let_ = s.tenures.filter(t => t.tenant), arrears = let_.reduce((n, t) => n + t.arrears, 0);
   const tenantCount = s.groups.filter(g => g.cohort === 1).reduce((n, g) => n + g.count, 0);
-  const rows = s.tenures.map(t => {
+  // Lets and quarrels first: the holdings their owners work need nothing from the magistrate.
+  const rows = s.tenures.toSorted((a, b) => (disputes.has(b.estate) - disputes.has(a.estate)) || !!b.tenant - !!a.tenant).map(t => {
     const e = w.estates.find(x => x.id === t.estate), owner = group(t.owner), tenant = t.tenant ? group(t.tenant) : null, dispute = disputes.get(t.estate);
     const state = dispute ? ['poor', 'Claim before the magistrate'] : t.arrears ? ['fair', `${t.arrears} owed`] : tenant ? ['good', 'Rent paid up'] : ['', 'Worked by its owner'];
     return `<tr class="${state[0]}"><th scope="row">${esc(e.name)}<small>${e.area} iugera · ${e.labor} hands</small></th>
       <td>${esc(owner?.name ?? '—')}</td>
-      <td>${tenant ? `${esc(tenant.name)}<small>${t.rent} coins every 30 days · lease ends in ${Math.max(0, t.expires - w.day)} days</small>` : '<small>—</small>'}</td>
-      <td>${meter(e.soil, 100, e.soil >= 70 ? 'good' : e.soil >= 45 ? 'fair' : 'poor')}<small>soil ${e.soil}</small></td>
+      <td>${tenant ? `${esc(tenant.name)}<small>${t.rent} coins every 30 days · lease ends ${esc(dateLabel(t.expires, w.startYearBCE))}</small>` : '<small>—</small>'}</td>
+      <td>${meter(e.soil, 100, e.soil >= 70 ? 'good' : e.soil >= 45 ? 'fair' : 'poor')}<small>${e.soil} of 100</small></td>
       <td>${meter(e.grain, 1200, 'gold')}<small>${num(e.grain)} grain</small></td>
-      <td><b class="rl-badge ${state[0]}">${state[1]}</b>${tenant ? `<small>next rent in ${Math.max(0, t.nextRent - w.day)} days · household debt ${tenant.debt}</small>` : ''}</td></tr>`;
+      <td>${tenant || dispute || t.arrears ? `<b class="rl-badge ${state[0]}">${state[1]}</b>` : '<small>No rent: worked by its owner</small>'}${tenant ? `<small>next rent in ${Math.max(0, t.nextRent - w.day)} days · household debt ${tenant.debt}</small>` : ''}</td></tr>`;
   }).join('');
   const KIND = { lease: ['estate', 'Lease sealed'], harvest: ['grain', 'Harvest'], rent: ['coin', 'Rent day'], mediation: ['council', 'Claim mediated'], eviction: ['warning', 'Evicted'] };
   const line = b => b.kind === 'harvest' ? `${num(b.amount)} grain cut · the household keeps ${num(b.share)}` : b.kind === 'rent' ? `${b.amount} coins paid${b.share ? ` · ${b.share} unpaid` : ''}` : b.kind === 'lease' ? `${b.amount} coins every 30 days` : b.kind === 'mediation' ? `${b.amount} forgiven · rent now ${b.share}` : `${b.amount} coins owed`;

@@ -34,6 +34,8 @@ try {
   assert.equal(w.journal.at(-1).command.type, 'decide');
   await page.keyboard.press('Escape');
   await page.locator('.rail button[data-panel="goals"]').click();
+  // The town's story is folded under the goals.
+  await page.locator('.honours-book > summary').click();
   const story = page.locator('#modal-body .story');
   await story.waitFor();
   const text = await story.textContent();

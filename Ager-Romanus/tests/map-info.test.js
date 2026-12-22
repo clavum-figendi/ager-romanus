@@ -18,7 +18,7 @@ test('parcel fact sheets explain the rule behind each work and never touch the c
   const granary = parcelFacts(w, tileOf(w, 'granary').id);
   assert.match(granary.lead, /thousandth of the reserve/);
   assert.ok(granary.lines.some(l => l.icon === 'grain' && l.text.includes(`About ${Math.floor(w.grain / 1000)} spoils`)));
-  assert.ok(granary.lines.some(l => /upkeep/.test(l.text)));
+  assert.ok(granary.lines.some(l => /upkeep/i.test(l.text)));
   const open = w.map.tiles.find(t => !t.building && !t.road && t.owner === 'public' && t.terrain === 'grass');
   const ground = parcelFacts(w, open.id);
   assert.match(ground.lead, /grassland/);
@@ -26,7 +26,7 @@ test('parcel fact sheets explain the rule behind each work and never touch the c
   assert.ok(ground.lines.some(l => /Soil fertility/.test(l.text)));
   const unfinished = w.map.tiles.find(t => !t.building && !t.road && t.owner === 'public' && t.terrain === 'grass' && w.map.tiles.some(o => o.road && Math.abs(o.x - t.x) + Math.abs(o.y - t.y) === 1));
   assert.ok(command(w, { type: 'build', building: Object.keys(getBuildings(w)).find(k => getBuildings(w)[k].role === 'well'), tile: unfinished.id }).ok);
-  assert.ok(parcelFacts(w, unfinished.id).lines.some(l => l.icon === 'hourglass' && /Under construction: 0%/.test(l.text)));
+  assert.ok(parcelFacts(w, unfinished.id).lines.some(l => l.icon === 'clepsydra' && /Under construction: 0%/.test(l.text)));
   assert.equal(parcelFacts(w, -1), null);
   const fresh = createWorld(240);
   for (const t of fresh.map.tiles) parcelFacts(fresh, t.id);

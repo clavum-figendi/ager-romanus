@@ -161,7 +161,7 @@ export function paintWatch(canvas,w,model,state,reach){
  for(const job of crews(w)){
   const [x,y]=xy(map.tiles[job.data.tile]);
   dot(c,x,y+side*.25,state.wide?9:16,'#103636','#ffe8a6');
-  c.font='bold '+(state.wide?14:22)+'px Palatino Linotype, Palatino, Book Antiqua, Georgia';c.fillStyle='#ffe8a6';c.textAlign='center';c.fillText('✓',x,y+side*.25+(state.wide?5:7));
+  c.font='bold '+(state.wide?14:22)+'px Ager Serif, Palatino, Georgia';c.fillStyle='#ffe8a6';c.textAlign='center';c.fillText('✓',x,y+side*.25+(state.wide?5:7));
  }
  c.restore();agePaper(c,W,H);
  if(state.wide){

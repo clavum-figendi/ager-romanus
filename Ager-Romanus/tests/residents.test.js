@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {startCampaign} from '../tools/start-campaign.mjs';
 import {command,advance,saveWorld,loadWorld,playReplay,exportReplay,stateHash,getBuildings,contractQuote} from '../src/sim.js';
 import {anniversaries,testimony,identity} from '../src/residents.js';
-import {projection,householdPanel} from '../src/roll-ui.js';
+import {projection,rollPanel,householdPanel} from '../src/roll-ui.js';
 import {townCoordinates} from '../src/country-relief.js';
 import {createActivity} from '../src/scene-activity.js';
 import {terrainHeights,templeOrder,masonryOf} from '../src/scene-model.js';
@@ -108,7 +108,8 @@ test('town and relief share a reversible survey, staffed stalls use the roll',()
   assert.equal(sellers.length,3);
   for(const s of sellers){
    const card=a.describe(s);
-   assert.ok(householdPanel(w).includes(card.title));
+   assert.ok(rollPanel(w).includes(card.title));
+   assert.doesNotMatch(card.title,/\d/,'a person is named, not numbered');
    assert.ok(card.text.includes(s.goods));
   }
   assert.equal(stateHash(w),hash);

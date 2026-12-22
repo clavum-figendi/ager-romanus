@@ -2,7 +2,7 @@ import {createServer} from 'node:http';
 import {readFile,stat,lstat,realpath} from 'node:fs/promises';
 import {resolve,extname,sep,relative} from 'node:path';
 const root=await realpath(resolve(process.argv[2]||'.'));
-const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.svg':'image/svg+xml'};
+const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.svg':'image/svg+xml','.woff2':'font/woff2'};
 const server=createServer(async(req,res)=>{
  try{
   const raw=decodeURIComponent(new URL(req.url,'http://localhost').pathname);

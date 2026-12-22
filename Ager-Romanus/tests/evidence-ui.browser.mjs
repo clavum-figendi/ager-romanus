@@ -69,7 +69,7 @@ try{
  // Explicit released chronology selection, then Classic, via visible new-game UI.
  await page.locator('[data-action="game-menu"]').click();
  await page.locator('[data-action="menu"]').click();
- if(!await page.locator('#rules-mode').isVisible())await page.locator('.welcome-options > summary').click();
+ await openCompat(page);
  await (await openCompat(page)).locator('#evidence-profile').selectOption('legacy-v1');
  await page.locator('#history-mode').selectOption('chronology');
  await page.locator('[data-action="new"]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();

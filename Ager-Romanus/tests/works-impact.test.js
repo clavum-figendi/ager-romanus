@@ -217,7 +217,7 @@ test('real client placement handlers stage touch, retain preview on leave, reval
   let dispatches = 0;
   const context = {
     world: w, BUILDINGS: defs, tool: 'well', selected: null, started: true, viewLevel: 'city', blueprint: null,
-    roadMode: false, roadPlan: null, blueprintContext: null, campaignGeneration: 1, commandRevision: 0,
+    clearance: null, patrolStart: null, roadMode: false, roadPlan: null, blueprintContext: null, campaignGeneration: 1, commandRevision: 0,
     reachShown: false, lastProject: null, paused: true, remote: { generation: 1, view: null },
     placementPointer: 'touch', tipTouch: true, panel: null, category: null, worksPlacement: new api.WorksPlacement(),
     placementBenefit, roadBenefit: api.roadBenefit, worksImpact: api.worksImpact, isServiceWork: api.isServiceWork, siteCheck: api.siteCheck, siteRefusal: c => c.message, showVerdict() {}, unlocked: () => true, guidePaint: [], WORKS_COLORS: api.WORKS_COLORS,
