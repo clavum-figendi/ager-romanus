@@ -21,10 +21,7 @@ export const cardArtURL=type=>CITY_MEDIA['card-'+type]??null;
 // borrow a scene that fits the Republic, or (null) fall back to the square plate of the same subject, which does.
 const SCENE_INSTEAD={
  levy:'barracks',orchard:'olivegrove',armoury:null,annex:null,
- // The council lesson belongs in the curia. Use each town's own landscape where
- // a campaign painting gives its soldiers the equipment of the Principate.
- 'lesson-6':'curia','alba-fucens-167':null,'alba-fucens-209':null,'alba-fucens-91':null,
- 'brundisium-200':null,'placentia-190':null
+ 'lesson-6':'curia'
 };
 export const sceneArtURL=key=>{const k=Object.hasOwn(SCENE_INSTEAD,key)?SCENE_INSTEAD[key]:key;return k?CITY_MEDIA['scene-'+k]??null:null;};
 /** Role and household illustrations. These represent characters in play. */

@@ -1,3 +1,4 @@
+import {districtNote} from './district.js';
 import {getContent} from './sim.js';
 import {frontierLandscape,frontierPanorama,sicilyPanorama,FRONTIER_ART_LICENSE} from './frontier-art.js';
 import {installBriefingStyles} from './campaign-briefing-styles.js';
@@ -36,7 +37,7 @@ export function showCampaignBriefing(w,{stakes=[],onEnter,onGuide}={}){
  button.addEventListener('click',()=>{leave();onEnter?.();});
  const guide=onGuide&&document.createElement('button');
  if(guide){guide.className='cta';guide.innerHTML=ico('laurel',24);guide.append('Begin your guided first year');guide.addEventListener('click',()=>{leave();onGuide();});}
- const risk=document.createElement('div');risk.className='briefing-stakes';for(const line of stakes){const p=document.createElement('p');p.textContent=line;risk.append(p);}
+ const risk=document.createElement('div');risk.className='briefing-stakes';for(const line of [...stakes,districtNote(w)].filter(Boolean)){const p=document.createElement('p');p.textContent=line;risk.append(p);}
  // Cycle only at the visible endpoints; closed source disclosures stay out of the tab order.
  dialog.addEventListener('keydown',event=>{
   if(event.key!=='Tab')return;

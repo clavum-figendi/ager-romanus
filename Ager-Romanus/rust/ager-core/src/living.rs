@@ -96,12 +96,14 @@ fn migration(w: &V) -> R<()> {
     // Newcomers follow bread: they come while the granaries and farms hold half a year's grain for the town.
     let stored = w.f("grain") + w.get("estates").sum(|e| e.f("grain"));
     let harvest = w.get("stats").get("lastHarvest"); let harvest = if harvest.truthy() { harvest.n() } else { 0.0 };
+    let district = crate::sim::district_size(w) > 0.0;
+    let needed = if district { max(w.f("population") * 18.0, w.f("population") * 54.0 - stored) } else { w.f("population") * 40.0 };
     // They come in parties, once a season.
-    if floor(w.f("day") / 30.0) % 3.0 == 0.0 && room > 4.0 && food >= 80.0 && w.f("health") >= 60.0 && stored >= w.f("population") * 18.0 && harvest >= w.f("population") * 40.0 {
+    if floor(w.f("day") / 30.0) % 3.0 == 0.0 && room > 4.0 && food >= 80.0 && w.f("health") >= 60.0 && stored >= w.f("population") * 18.0 && harvest >= needed {
         // Word of a well-run town travels: every ten points of goodwill above or below the middle moves the rate a point.
         let factions = w.get("factions"); let repute = floor((factions.sum(|f| f.f("support")) / factions.len() as f64 - 50.0) / 10.0);
         let rate = max(0.0, 1.0 + roll(w, "living-migration", &w.get("day"), 3.0) + if l.t("war") { 2.0 } else { 0.0 } + repute);
-        let arrivals = min(room - 2.0, max(1.0, floor(w.f("population") * rate * 3.0 / 1000.0)));
+        let arrivals = min(room - 2.0, max(1.0, floor(w.f("population") * rate * (if district { 8.0 } else { 3.0 }) / 1000.0)));
         let s0 = ceil(arrivals * 60.0 / 100.0); let s1 = floor(arrivals * 20.0 / 100.0); let shares = [s0, s1, arrivals - s0 - s1];
         for (i, n) in shares.iter().enumerate() {
             // Half the working and trading newcomers are outsiders who settle as resident foreigners (incolae), not citizens.

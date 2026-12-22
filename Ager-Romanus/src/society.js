@@ -1,3 +1,4 @@
+import {districtSize} from './district.js';
 import {legalPopulations,populationRights} from './legal-population.js';
 import {republicanGovernance,governanceOfficeEligible,serviceGroupLocked,civicDutyLabor,comitiaLabor} from './republican-governance.js';
 import {newContracts} from './contracts.js';
@@ -233,6 +234,12 @@ function rankCandidates(w,office,poll){
   // A man of the governing house who seeks to follow himself forfeits that margin; another of his house keeps it.
   const own=h&&a.id===s.player;
   votes+=(w.settlement&&a.id===office.holder&&!(own&&runner.id===h.last)?INCUMBENCY:0)+(own?standing(h,runner):0)+(h?houseVotes(w,a.id):0);
+  // A governing house depends on the common vote. Falling below 60 support
+  // costs clients even if landed patrons still favour the incumbent.
+  if(own&&districtSize(w)&&w.options.difficulty!=='easy'){
+   const support=w.factions.find(f=>f.id==='people').support;
+   votes-=Math.min(votes,120,Math.max(0,60-support)*(w.options.difficulty==='hard'?6:4));
+  }
   if(poll)votes+=keyedRandom(w.seed,'election',office.id,office.nextElection,a.id)%31;
   return {actor:a.id,votes,factions};
  }).sort((a,b)=>b.votes-a.votes||a.actor.localeCompare(b.actor));

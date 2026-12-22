@@ -15,13 +15,15 @@ pub fn household_food_market(w: &V, markets: f64, well: f64) -> R<()> {
     let groups = w.get("society").get("groups"); let settlements = arr![]; let lp = legal_populations(w);
     let creditor = groups.find(|g| g.f("cohort") == 3.0);
     let options = w.get("options");
+    let lean = crate::sim::district_size(w) > 0.0 && !options.is("difficulty", "easy") && (30.0..=120.0).contains(&(w.f("day") % 360.0));
     let updated = options.is("fiscalRevision", "upkeep-v2");
     let provincial = updated && options.is("scenario", crate::provincial_scenario::SICILY_ID);
     let prior = w.get("stats").f("taxCollected");
     for c in w.get("cohorts").items() {
         let gs: Vec<V> = groups.items().into_iter().filter(|g| g.get("cohort").same(&c.get("id"))).collect();
         let (count, id) = (c.f("count"), c.f("id"));
-        let wage = floor(count * WAGES[id as usize] * if id == 0.0 && markets != 0.0 { 110.0 } else { 100.0 } / 10000.0);
+        let pay = if lean && id == 0.0 { if options.is("difficulty", "hard") { 160.0 } else { 200.0 } } else { WAGES[id as usize] };
+        let wage = floor(count * pay * if id == 0.0 && markets != 0.0 { 110.0 } else { 100.0 } / 10000.0);
         let counts: Vec<f64> = gs.iter().map(|g| g.f("count")).collect();
         let earned = floor(wage * max(50.0, 100.0 - floor(w.f("activeLevy") * 100.0 / max(1.0, w.f("baseLabor")))) / 100.0);
         let wages = allocate(earned, &counts);
@@ -66,7 +68,7 @@ pub fn household_food_market(w: &V, markets: f64, well: f64) -> R<()> {
         let mut purchase = minn(&[missing, floor(g.f("wealth") * 100.0 / price), stock()]); let mut borrowed = 0.0;
         let is_creditor = g.same(&creditor);
         if purchase < missing && stock() > purchase && !is_creditor && !enslaved {
-            borrowed = minn(&[ceil((missing - purchase) * price / 100.0), max(0.0, g.f("count") * 8.0 - g.f("debt")), creditor.f("wealth")]);
+            borrowed = minn(&[ceil((missing - purchase) * price / 100.0), max(0.0, g.f("count") * (if lean { 2.0 } else { 8.0 }) - g.f("debt")), creditor.f("wealth")]);
             creditor.add("wealth", -borrowed); g.add("wealth", borrowed); g.add("debt", borrowed);
             purchase = minn(&[missing, floor(g.f("wealth") * 100.0 / price), stock()]);
         }

@@ -189,12 +189,16 @@ export function createGeometries(detail='economy'){
  const hi=detail==='high';
  const sphere=new THREE.IcosahedronGeometry(1,hi?2:0),cone=new THREE.ConeGeometry(1,1,hi?14:5,1,true),cylinder=new THREE.CylinderGeometry(1,1,1,hi?16:4,1,true);
  const ring=new THREE.TorusGeometry(.25,.055,4,hi?10:8);ring.rotateX(Math.PI/2);
- // At town scale the foot, widest point and lip preserve the vessel's
- // dimensions. Reserve the shoulder and neck rings for high detail.
- const profilePot = hi
+ // Repeated scatter keeps the town's geometry budget. Reserve a turned
+ // lip and recessed throat for the vessels in front of the walker.
+ const scatter = hi
    ? [[.02,0],[.07,.035],[.09,.12],[.065,.18],[.035,.2],[.035,.24]]
    : [[.02,0],[.09,.12],[.035,.24]];
- const pot=new THREE.LatheGeometry(profilePot.map(([r,y])=>new THREE.Vector2(r,y)),hi?16:4);
+ const pot=new THREE.LatheGeometry(scatter.map(([r,y])=>new THREE.Vector2(r,y)),hi?16:4);
+ const profilePot = hi
+   ? [[.02,0],[.04,.008],[.07,.035],[.09,.12],[.088,.14],[.065,.18],[.035,.2],[.035,.223],[.042,.23],[.042,.24],[.028,.24],[.028,.20],[0,.185]]
+   : [[.02,0],[.073,.055],[.09,.12],[.076,.166],[.034,.201],[.035,.223],[.042,.23],[.042,.24],[.028,.24],[.028,.20],[0,.185]];
+ const forumPot=new THREE.LatheGeometry(profilePot.map(([r,y])=>new THREE.Vector2(r,y)),hi?24:12);
  // Triangular prism with its ridge along x: pediments and gables.
  const prism=new THREE.CylinderGeometry(1,1,1,3,1,false);prism.rotateZ(Math.PI/2);prism.rotateX(-Math.PI/2);prism.translate(0,.5,0);prism.scale(1,1/1.5,1/1.7320508);prism.computeVertexNormals();
  const column=new THREE.CylinderGeometry(1,1,1,hi?14:8,1,false);
@@ -224,7 +228,7 @@ export function createGeometries(detail='economy'){
  // An open transport jar with a rolled lip and recessed throat.
  const profile=[[.009,0],[.012,.014],[.029,.061],[.03,.074],[.026,.084],
   [.011,.094],[.011,.108],[.014,.11],[.014,.114],[.008,.114],[.008,.091],[0,.089]];
- const amphora=new THREE.LatheGeometry(profile.map(p=>new THREE.Vector2(...p)),hi?24:10);
+ const amphora=new THREE.LatheGeometry(profile.map(p=>new THREE.Vector2(...p)),hi?32:16);
  const handle=new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
   new THREE.Vector3(.009,.105,0),new THREE.Vector3(.022,.103,0),
   new THREE.Vector3(.025,.095,0),new THREE.Vector3(.021,.083,0)
@@ -247,7 +251,7 @@ export function createGeometries(detail='economy'){
   // A bronze bowl with a flared neck guard, brim and crest knob.
   heads.helmet=new THREE.LatheGeometry([[.034,0],[.035,.002],[.031,.004],[.031,.008],[.029,.017],[.024,.024],[.015,.029],[.006,.031],[0,.032]].map(v=>new THREE.Vector2(...v)),24);
  }
- return {...heads,amphora,handle,awning,sail,scutum:scutum(hi),round:new THREE.SphereGeometry(1,9,6),solid:new THREE.CylinderGeometry(1,1,1,10),robe:drapedTunic(true),box:new THREE.BoxGeometry(1,1,1),sphere,foliage,cone,cylinder,capsule,ring,pot,prism,column,tunic:drapedTunic(hi)};
+ return {...heads,forumPot,effigy:headGeometry(1),amphora,handle,awning,sail,scutum:scutum(hi),round:new THREE.SphereGeometry(1,9,6),solid:new THREE.CylinderGeometry(1,1,1,10),robe:drapedTunic(true),box:new THREE.BoxGeometry(1,1,1),sphere,foliage,cone,cylinder,capsule,ring,pot,prism,column,tunic:drapedTunic(hi)};
 }
 export class Batches{
  constructor(geometries,materials){this.geometries=geometries;this.materials=materials;this.entries=new Map();this.dummy=new THREE.Object3D();this.frame=null;}

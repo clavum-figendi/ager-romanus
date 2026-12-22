@@ -286,13 +286,16 @@ export {SURVEYED_GREEK_TEMPLES};
 
 // Every hill parcel holds a face of stone that a full crew of eight works for ten months, at 24 a month. The same total
 // spread over any number of hills left one or two loads to a quarry in the hill towns, the very places that built in
-// their own rock. Ore and timber keep their totals: ore was not to be had in every hill.
-const STONE_PER_HILL = 240, IRON = 1200, TIMBER = 2200;
+// their own rock. Each wood holds six months of cutting before regrowth. Ore keeps its total.
+const STONE_PER_HILL = 240, IRON = 1200, TIMBER_PER_WOOD = 144;
 // Once a season a family with the means may build on a lot allotted to it (privateInvestment in both engines).
 const SETTLING_DAYS = 90;
 /** Writes the stone of the hills and the building season into a scenario's initial state, unless it sets its own. */
 export function openGround(initial, parcels) {
-  initial.deposits ??= { stone: STONE_PER_HILL * parcels.reduce((n, p) => n + (p.terrain === 'hill'), 0), iron: IRON, timber: TIMBER };
+  initial.deposits ??= { stone: STONE_PER_HILL * parcels.reduce((n, p) => n + (p.terrain === 'hill'), 0), iron: IRON, timber: TIMBER_PER_WOOD * parcels.filter(p => p.terrain === 'forest').length };
+  // Scale the 480-person sample to the surveyed blocks, leaving room for about one fifth more.
+  const homes = parcels.filter(p => (p.building?.type ?? p.building) === 'housing').length;
+  if (homes) initial.districtHouse ??= Math.min(28, Math.ceil(570 / homes));
   initial.settling ??= SETTLING_DAYS;
 }
 

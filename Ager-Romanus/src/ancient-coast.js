@@ -5,7 +5,7 @@
 // the dunes lay lagoons and salt marshes (the Ostian salt pans, the Maccarese lagoon), and the
 // Pomptine marshes filled the plain south-east of the Alban Hills until modern drainage.
 export const ANCIENT_SEA = Object.freeze([
-  { name: 'Tiber delta shore c. 200 BCE', shore: [[12.19, 41.905], [12.232, 41.862], [12.258, 41.815], [12.272, 41.782], [12.281, 41.762], [12.287, 41.751], [12.298, 41.738], [12.322, 41.716], [12.356, 41.69], [12.392, 41.664]], offshore: [[12.30, 41.60], [12.08, 41.72], [12.10, 41.93]] },
+  { name: 'Tiber delta shore c. 200 BCE', shore: [[12.135, 41.905], [12.181, 41.855], [12.218, 41.83], [12.249, 41.81], [12.272, 41.782], [12.281, 41.762], [12.287, 41.751], [12.298, 41.738], [12.322, 41.716], [12.356, 41.69], [12.392, 41.664]], offshore: [[12.30, 41.60], [12.08, 41.72], [12.10, 41.93]] },
   // Narbo stood on a lagoon open to the sea, the Lacus Rubresus (Pliny, NH 3.32; Mela 2.81), of which the étangs of Bages,
   // Sigean and Gruissan are the silted remains; ships came up it to the town.
   { name: 'Lacus Rubresus', shore: [[3.02, 43.16], [3.08, 43.17], [3.14, 43.15], [3.16, 43.10], [3.12, 43.04], [3.05, 43.01]], offshore: [[3.00, 43.03], [2.99, 43.09]] },

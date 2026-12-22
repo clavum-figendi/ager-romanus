@@ -1,5 +1,14 @@
 # Ager Romanus · Changelog
 
+## 1.81.0 · The lean season
+
+* The opening register counts a district of 480 residents. A parcel represents between one house and a cluster, depending on the number of parcels on the plan. Population goals count the same people as the food market and the vote.
+* Casual work pays less and lenders limit credit in the first four monthly markets on Standard and Hard. At the poll, a governing house with less than 60 goodwill among working households loses clients. The canvass includes the effect. A command at Tarraco is still judged by the commander.
+* Settlers take account of grain carried over from past harvests. Parties can be larger, so a full store one year may run short the next. Each wood supplies six months of full cutting before regrowth. Depleting a local stand can bring a petition even in heavily wooded country.
+* Priests ask for feasts in alternating seasons when the granary can spare it. Farmers and herders no longer petition for a standing policy already in force. The guided year waits for council through the first season.
+* Greek houses use the complete model. New civic courts, a camp at Junonia, closer detail on jars, bronze and ground, eight new paintings and the corrected northern strand of the Tiber delta. The map pickers clear the scale controls. Goals and Civic registers fold longer accounts.
+* The district rules travel with new opening content in both simulation engines. For reproducible play checks run `node tools/season-audit.mjs active normal 240` and repeat with `idle`.
+
 ## 1.80.0 · The first year
 
 From a new player's notes: he lost the first quest, was asked to lay a road to private land he could not find, built a well on a street and did not know why the town would not grow. New campaigns open on better ground (see Land and stone). Saves and replays already made keep the ground and the rules they began with.

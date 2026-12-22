@@ -1,3 +1,4 @@
+import {districtSize} from './district.js';
 import {supplyPlan,nearWater} from './water-service.js';
 // Towns & trades (opt-in settlementRevision 'settlement-v1'; new Living + Contracts v1 campaigns).
 // Estates grow vines and olives; the town buys the harvest, which travels by road like any cargo;
@@ -165,9 +166,13 @@ function pickMixed(w) {
   }
 }
 
+export function houseCapacity(w, level) {
+  return Math.floor((districtSize(w) || 28) * HOUSE_LEVELS[level].capacity / 28);
+}
+
 export function housingCapacity(w) {
   const roles = getBuildings(w); let n = 0;
-  for (const t of builtTiles(w)) if (functioning(t) && roles[t.building.type]?.role === 'housing') n += HOUSE_LEVELS[t.building.level].capacity;
+  for (const t of builtTiles(w)) if (functioning(t) && roles[t.building.type]?.role === 'housing') n += houseCapacity(w, t.building.level);
   return n;
 }
 
@@ -358,7 +363,7 @@ export function monthlySettlement(w, ctx = {}) {
       b.level++;
       if (b.level > st.best) {
         st.best = b.level;
-        ctx.report?.('population', `The first ${HOUSE_LEVELS[b.level].name.toLowerCase()}`, `Services and goods within reach let a household rebuild: room for ${HOUSE_LEVELS[b.level].capacity} people instead of 28.`, 'significant');
+        ctx.report?.('population', `The first ${HOUSE_LEVELS[b.level].name.toLowerCase()}`, `Services and goods within reach let a household rebuild: room for ${houseCapacity(w, b.level)} people instead of ${houseCapacity(w, 1)}.`, 'significant');
       }
     } else if (target < b.level) b.level--;
   }

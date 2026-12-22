@@ -1,3 +1,4 @@
+import {districtSize} from './district.js';
 import {canTend,estimate,practices,tendJobs,workTick,moisture,term as furrowTerm} from './furrows.js';
 import {signalTerm,signalFee,signalFuel,signalIssue,canSignal} from './signals.js';
 import {waterAvailable,waterTerm,supplyPlan,delivery,waterIssue} from './water-service.js';
@@ -139,7 +140,7 @@ export function createWorld(seed=240,options={}) {
   w.routes.push({id:i+4,from:i,to:'city',type:'river',open:true,travelDays:4+i*2,capacity:1800-i*150,condition:100,closedUntil:0});
  });
  w.routes.sort((a,b)=>a.id-b.id);
- const {inventory,parcels,routes,levy,mapSize,atlasId,settling,deposits,...initial}=definition.initial;Object.assign(w,initial);Object.assign(w.deposits,deposits);Object.assign(w.inventory,inventory??{});
+ const {inventory,parcels,routes,levy,mapSize,atlasId,settling,districtHouse,deposits,...initial}=definition.initial;Object.assign(w,initial);Object.assign(w.deposits,deposits);Object.assign(w.inventory,inventory??{});
  if(Object.hasOwn(options,'founding')){w.options.founding={...options.founding};applyFounding(w,options.founding);}
  w.stats.grainLedger.initial=w.grain;w.stats.initialGrain=58000+w.grain;w.stats.commodityProduced={};
  w.authority=Object.fromEntries(Object.keys(w.authority).map(k=>[k,content.offices[definition.office].capabilities.includes(k)]));
@@ -182,6 +183,7 @@ export function createWorld(seed=240,options={}) {
   w.stats.emergencyPaid=0;
  }
  initializeSettlement(w);
+ if(districtHouse&&w.settlement)w.housing=housingCapacity(w);
  beginCivic(w,options);
  return w;
 }
@@ -717,15 +719,23 @@ function expireDecision(w,id) {
  w.decisions=w.decisions.filter(x=>x.id!==d.id);
 }
 function petitions(w) {
+ const district=districtSize(w), year=Math.floor((w.day-1)/360);
+ // Alternate spring and harvest feasts. A short reserve takes precedence.
+ const season=year%2===0?90:240;
+ const feastDue=!district||((w.day-1)%360+1===season&&w.grain>=w.population*3);
+ // One fully cut stand matters even in a district with many distant woods.
+ const pressure=district?w.logistics?.deposits.some(d=>d.commodity==='timber'&&d.capacity>0&&d.remaining*4<d.capacity):w.deposits.timber<1000;
  for(const d of [...w.decisions]) if(d.expires<=w.day) expireDecision(w,d.id);
  if(w.cohorts[0].debt>150) addDecision(w,'debt','A plea from indebted households','Laboring families report rising debts. Their grain needs and ability to pay are not the same.',[
   choice('relief','Fund debt relief · 180 coins','Pay creditors, reduce poor households’ debt by up to 180 and restore common support; landed patrons resent intervention.'),
   choice('defer','Leave contracts untouched','No public cost; common households lose support and debts continue.')]);
- if(settlementLevel(w)>=6?w.weather==='dry':w.harvestForecast<85) addDecision(w,'harvest','Farmers ask for a reserve policy','The dry outlook threatens both local farms and neighboring reserves.',[
+ if((!district||!w.ration)&&(settlementLevel(w)>=6?w.weather==='dry':w.harvestForecast<85)) addDecision(w,'harvest','Farmers ask for a reserve policy','The dry outlook threatens both local farms and neighboring reserves.',[
   choice('ration','Open the civic ration','Monthly grain distributions use the actual public reserve.'),choice('watch','Watch the stores','Keep the reserve intact; households must continue to purchase their own grain.')]);
- if(w.day-w.lastFestival>=180&&complete(w,'temple')) addDecision(w,'festival','A feast for the community','The priesthood asks for a civic gathering with shared food and visiting neighbors.',[
+ if(feastDue&&w.day-w.lastFestival>=180&&complete(w,'temple')) addDecision(w,'festival',
+  district?(year%2?'The last sheaf':'A feast before reaping'):'A feast for the community',
+  district?(year%2?'With the sheaves in, the reapers ask to share a table with the families who hired them.':'The priests ask for bread and three days of games. Can the stores spare it before harvest?'):'The priesthood asks for a civic gathering with shared food and visiting neighbors.',[
   choice('fund','Fund the feast · 100 coins, 120 grain','Three days away from work, food distributed and improved regional ties.'),choice('postpone','Postpone this season','Preserve resources; the priesthood loses some confidence.')]);
- if(w.pasture<60||w.deposits.timber<1000) addDecision(w,'woodland','Commons under pressure','Woodcutters and herders are drawing down the same landscape.',[
+ if((w.pasture<60||pressure)&&(!district||!w.conserve)) addDecision(w,'woodland','Commons under pressure','Woodcutters and herders are drawing down the same landscape.',[
   choice('protect','Protect woodland and grazing','Slower timber extraction, faster woodland and pasture recovery.'),choice('work','Keep existing access','Protect current output, but do not arrest ecological depletion.')]);
  if(w.population>w.housing*95/100) addDecision(w,'crowding','Room for new households','Households are crowded. Private builders need serviced land, materials and capital.',[
   choice('credit','Offer a building credit · 120 coins','A public grant to prospective private builders; road access remains necessary.'),choice('wait','Let owners invest','No public expenditure; building remains autonomous.')]);

@@ -11,6 +11,10 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 
 pub type W = V;
+// See district.js. An absent scale preserves the economy of earlier openings.
+pub fn district_size(w: &W) -> f64 {
+    w.get("content").get("scenarios").get(&w.get("options").sv("scenario")).get("initial").f_or("districtHouse", 0.0)
+}
 pub const ROOT_COMMODITIES: [&str; 6] = ["grain", "timber", "stone", "iron", "ore", "tools"];
 pub fn is_root(k: &str) -> bool { ROOT_COMMODITIES.contains(&k) }
 pub fn stock(w: &W, key: &str) -> f64 { if is_root(key) { w.f(key) } else { w.get("inventory").f(key) } }
@@ -163,7 +167,7 @@ pub fn create_world(seed: &V, options: &V) -> R<W> {
     w.get("routes").sort_by(|a, b| a.f("id") - b.f("id"));
     let init = definition.get("initial");
     let (inv, parcels, routes, levy, atlas) = (init.get("inventory"), init.get("parcels"), init.get("routes"), init.get("levy"), init.get("atlasId"));
-    for (k, v) in init.entries() { if !["inventory", "parcels", "routes", "levy", "mapSize", "atlasId", "settling", "deposits"].contains(&&*k) { w.set(&k, v); } }
+    for (k, v) in init.entries() { if !["inventory", "parcels", "routes", "levy", "mapSize", "atlasId", "settling", "deposits", "districtHouse"].contains(&&*k) { w.set(&k, v); } }
     w.get("inventory").assign(&inv.or(V::obj())); w.get("deposits").assign(&init.get("deposits").or(V::obj()));
     if options.has("founding") { w.get("options").set("founding", options.get("founding").deep_clone()); crate::founding::apply_founding(&w, &options.get("founding")); }
     let stats = w.get("stats");
@@ -219,6 +223,7 @@ pub fn create_world(seed: &V, options: &V) -> R<W> {
         w.get("stats").set("emergencyPaid", 0.0);
     }
     settlement::initialize_settlement(&w)?;
+    if district_size(&w) > 0.0 && w.t("settlement") { w.set("housing", settlement::housing_capacity(&w)); }
     Ok(w)
 }
 pub fn state_hash(w: &W) -> R<String> { canonical_hash(w) }
@@ -761,15 +766,26 @@ fn expire_decision(w: &W, id: &V) -> R<()> {
     Ok(())
 }
 fn petitions(w: &W) -> R<()> {
+    let district = district_size(w) > 0.0;
+    let late = floor((w.f("day") - 1.0) / 360.0) % 2.0 == 1.0;
+    let season = if late { 240.0 } else { 90.0 };
+    let feast_due = !district || ((w.f("day") - 1.0) % 360.0 + 1.0 == season && w.f("grain") >= w.f("population") * 3.0);
+    let pressure = if district {
+        w.get("logistics").get("deposits").items().iter().any(|d| d.is("commodity", "timber") && d.f("capacity") > 0.0 && d.f("remaining") * 4.0 < d.f("capacity"))
+    } else { w.get("deposits").f("timber") < 1000.0 };
     for d in w.get("decisions").items() { if d.f("expires") <= w.f("day") { expire_decision(w, &d.get("id"))?; } }
     if w.get("cohorts").at(0).f("debt") > 150.0 { add_decision(w, "debt", "A plea from indebted households", "Laboring families report rising debts. Their grain needs and ability to pay are not the same.", arr![
         choice("relief", "Fund debt relief · 180 coins", "Pay creditors, reduce poor households’ debt by up to 180 and restore common support; landed patrons resent intervention."),
         choice("defer", "Leave contracts untouched", "No public cost; common households lose support and debts continue.")], 90.0); }
-    if (if crate::settlement::settlement_level(w) >= 6.0 { w.is("weather", "dry") } else { w.f("harvestForecast") < 85.0 }) { add_decision(w, "harvest", "Farmers ask for a reserve policy", "The dry outlook threatens both local farms and neighboring reserves.", arr![
+    if (!district || !w.t("ration")) && (if crate::settlement::settlement_level(w) >= 6.0 { w.is("weather", "dry") } else { w.f("harvestForecast") < 85.0 }) { add_decision(w, "harvest", "Farmers ask for a reserve policy", "The dry outlook threatens both local farms and neighboring reserves.", arr![
         choice("ration", "Open the civic ration", "Monthly grain distributions use the actual public reserve."), choice("watch", "Watch the stores", "Keep the reserve intact; households must continue to purchase their own grain.")], 90.0); }
-    if w.f("day") - w.f("lastFestival") >= 180.0 && complete(w, "temple") != 0.0 { add_decision(w, "festival", "A feast for the community", "The priesthood asks for a civic gathering with shared food and visiting neighbors.", arr![
+    if feast_due && w.f("day") - w.f("lastFestival") >= 180.0 && complete(w, "temple") != 0.0 {
+        let (title, body) = if !district { ("A feast for the community", "The priesthood asks for a civic gathering with shared food and visiting neighbors.") }
+            else if late { ("The last sheaf", "With the sheaves in, the reapers ask to share a table with the families who hired them.") }
+            else { ("A feast before reaping", "The priests ask for bread and three days of games. Can the stores spare it before harvest?") };
+        add_decision(w, "festival", title, body, arr![
         choice("fund", "Fund the feast · 100 coins, 120 grain", "Three days away from work, food distributed and improved regional ties."), choice("postpone", "Postpone this season", "Preserve resources; the priesthood loses some confidence.")], 90.0); }
-    if w.f("pasture") < 60.0 || w.get("deposits").f("timber") < 1000.0 { add_decision(w, "woodland", "Commons under pressure", "Woodcutters and herders are drawing down the same landscape.", arr![
+    if (w.f("pasture") < 60.0 || pressure) && (!district || !w.t("conserve")) { add_decision(w, "woodland", "Commons under pressure", "Woodcutters and herders are drawing down the same landscape.", arr![
         choice("protect", "Protect woodland and grazing", "Slower timber extraction, faster woodland and pasture recovery."), choice("work", "Keep existing access", "Protect current output, but do not arrest ecological depletion.")], 90.0); }
     if w.f("population") > w.f("housing") * 95.0 / 100.0 { add_decision(w, "crowding", "Room for new households", "Households are crowded. Private builders need serviced land, materials and capital.", arr![
         choice("credit", "Offer a building credit · 120 coins", "A public grant to prospective private builders; road access remains necessary."), choice("wait", "Let owners invest", "No public expenditure; building remains autonomous.")], 90.0); }

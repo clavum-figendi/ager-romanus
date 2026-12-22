@@ -1,3 +1,4 @@
+import {districtSize, harvestNeeded} from './district.js';
 // "Living" rules profile (simulation 3 + rules:'living').
 //
 // Opt-in per campaign through createWorld(seed, {rules:'living'}). Worlds created
@@ -396,14 +397,14 @@ function migration(w, ctx) {
   const L = w.living, food = Math.min(...w.cohorts.map(c => c.food));
   const room = w.housing - w.population;
   // Newcomers follow bread: they come while the granaries and farms hold half a year's grain for the town and the last
-  // harvest fed it with a tenth to spare.
+  // harvest and carryover can cover a year of meals. Legacy games require a surplus harvest.
   const stored = w.grain + w.estates.reduce((n, e) => n + e.grain, 0);
   // They come in parties, once a season.
-  if (Math.floor(w.day / 30) % 3 === 0 && room > 4 && food >= 80 && w.health >= 60 && stored >= w.population * 18 && (w.stats.lastHarvest ?? 0) >= w.population * 40) {
+  if (Math.floor(w.day / 30) % 3 === 0 && room > 4 && food >= 80 && w.health >= 60 && stored >= w.population * 18 && (w.stats.lastHarvest ?? 0) >= harvestNeeded(w, stored)) {
     // Word of a well-run town travels: every ten points of goodwill above or below the middle moves the rate a point.
     const repute = Math.floor((w.factions.reduce((n, f) => n + f.support, 0) / w.factions.length - 50) / 10);
     const rate = Math.max(0, 1 + roll(w, 'living-migration', w.day, 3) + (L.war ? 2 : 0) + repute);
-    const arrivals = Math.min(room - 2, Math.max(1, Math.floor(w.population * rate * 3 / 1000)));
+    const arrivals = Math.min(room - 2, Math.max(1, Math.floor(w.population * rate * (districtSize(w) ? 8 : 3) / 1000)));
     const shares = [Math.ceil(arrivals * 60 / 100), Math.floor(arrivals * 20 / 100)];
     shares.push(arrivals - shares[0] - shares[1]);
     for (const [i, n] of shares.entries()) {

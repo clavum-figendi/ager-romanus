@@ -4,7 +4,7 @@ import { seaParcels } from './water-bodies.js';
 import { getBuildings } from './content.js';
 import { ico } from './icons.js';
 import { HOUSE_LEVELS, TRADE_GOODS, COMMODITIES, PERENNIAL } from './settlement-catalog.js';
-import { houseOutlook, serviceSites, yearBCE, settlementLevel, DRAINAGE } from './settlement.js';
+import { houseCapacity, houseOutlook, serviceSites, yearBCE, settlementLevel, DRAINAGE } from './settlement.js';
 
 import { escapeHTML as esc, supplyBar as bar } from './view.js';
 const COMFORT_COLORS = Object.freeze([null, '#d8c79a', '#a7c46b', '#4f9f62', '#2f6f9a']);
@@ -25,7 +25,7 @@ export function houseComfort(w, id) {
   if (!w.settlement || !isHouse(w, t)) return '';
   const level = t.building.level, { lacking } = houseOutlook(w, t), next = HOUSE_LEVELS[level + 1];
   const dots = HOUSE_LEVELS.slice(1).map((_, i) => `<i class="${i < level ? 'on' : ''}"></i>`).join('');
-  return `<div class="comfort"><span class="comfort-steps" aria-label="Comfort step ${level} of 4">${dots}</span><span>${ico('people', 18)}Room for ${HOUSE_LEVELS[level].capacity}</span>
+  return `<div class="comfort"><span class="comfort-steps" aria-label="Comfort step ${level} of 4">${dots}</span><span>${ico('people', 18)}Room for ${houseCapacity(w, level)}</span>
    ${next ? `<p>${ico(lacking ? 'warning' : 'check', 16)}${lacking ? `To become a ${esc(next.name.toLowerCase())}: needs ${esc(lacking)}.` : `Will become a ${esc(next.name.toLowerCase())} next month.`}</p>` : `<p>${ico('laurel', 16)}The finest house a colony can offer.</p>`}</div>`;
 }
 
@@ -44,7 +44,7 @@ export function tradesPanel(w) {
   const groves = st.groves.map(g => `<li>${ico(g.crop === 'grapes' ? 'grapes' : 'olives', 18)}${esc(w.estates[g.estate].name.replace(/ \(schematic\)$/, ''))}: ${g.mixed ? 'vines and trees among the grain' : g.bearsFrom > w.day ? `young ${g.crop === 'grapes' ? 'vineyard' : 'olive grove'}, bears in ${Math.ceil((g.bearsFrom - w.day) / 360)} year${g.bearsFrom - w.day > 360 ? 's' : ''}` : g.crop === 'grapes' ? 'vineyard' : 'olive grove'}</li>`).join('');
   return `<section class="trades"><h3>${ico('amphora', 22)}Trades &amp; comforts</h3>
    <p class="intro">Houses rise one step a month when services and goods are within reach, and fall back when they are not. Select a house to see what it lacks; the comfort lens shows every house.</p>
-   <div class="metric-strip">${HOUSE_LEVELS.slice(1).map((l, i) => `<span class="metric"><b>${counts[i + 1]}</b><small>${esc(l.name.replace(' house', ''))} · room ${l.capacity}</small></span>`).join('')}</div>
+   <div class="metric-strip">${HOUSE_LEVELS.slice(1).map((l, i) => `<span class="metric"><b>${counts[i + 1]}</b><small>${esc(l.name.replace(' house', ''))} · room ${houseCapacity(w, i + 1)}</small></span>`).join('')}</div>
    <h4>Household goods this month</h4>
    <div class="supply">${['salt', 'oil', 'wine', 'cloth'].map(k => `<span>${ico(k, 18)}${esc(COMMODITIES[k][0])} ${bar(st.supply[k])}<small>${st.supply[k]}%</small></span>`).join('')}</div>
    ${active.length ? `<div class="table-scroll"><table><thead><tr><th>Good</th><th class="num">In store</th><th class="num">Sold in town</th><th class="num">Exported</th><th class="num">Bought in</th><th class="num">Spoiled</th></tr></thead><tbody>${goods}</tbody></table></div>` : ''}

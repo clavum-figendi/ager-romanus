@@ -1,3 +1,5 @@
+import {houseCapacity} from './settlement.js';
+import {harvestNeeded} from './district.js';
 import {gateDays} from './travellers.js';
 // Client-only observations. The native and JS kernels share the same queue and report log.
 export function newsSince(events, last) {
@@ -57,7 +59,7 @@ export function settlerConditions(w) {
     { id: 'food', icon: 'bread', title: 'Every group eats', met: food >= 80, now: `worst fed: ${food}%, needs 80%`, label: 'Need food', reason: 'At least one group has food access below 80%', help: 'Distribute public grain or keep the standing ration open.' },
     { id: 'health', icon: 'health', title: 'A healthy town', met: w.health >= 60, now: `${w.health}, needs 60`, label: 'Poor health', reason: 'Health below 60', help: 'Wells, a care house and enough to eat raise it.' },
     { id: 'stores', icon: 'granary', title: 'Half a year’s grain', met: stored >= w.population * 18, now: `${n(stored)} in town and on the farms, needs ${n(w.population * 18)}`, label: 'Need stores', reason: 'Town and farms hold less than half a year of grain', help: 'Buy grain from a neighbour before the lean months.' },
-    { id: 'harvest', icon: 'grain', title: 'A good last harvest', met: last >= w.population * 40, now: last ? `${n(last)}, needs ${n(w.population * 40)}` : 'no harvest yet in your term', label: 'Settlers wait', reason: last ? 'Last harvest below 40 grain per resident' : 'Awaiting the first harvest', help: 'Leave hands free at harvest time.' },
+    { id: 'harvest', icon: 'grain', title: 'A good last harvest', met: last >= harvestNeeded(w, stored), now: last ? `${n(last)}, needs ${n(harvestNeeded(w, stored))}` : 'no harvest yet in your term', label: 'Settlers wait', reason: last ? 'Last harvest below the amount needed' : 'Awaiting the first harvest', help: 'Leave hands free at harvest time.' },
   ];
 }
 /** Vacant private ground on which an owner could still build: grass, off the road, with nothing on it. */
@@ -65,7 +67,7 @@ export const ownerPlots = w => w.map.tiles.filter(t => t.owner === 'private' && 
 /** How this town can make more room, which depends on whether any owner has a plot left to build on. */
 export const roomAdvice = w => ownerPlots(w).length
   ? `Owners build on their own vacant plots once a street reaches them${w.content.scenarios[w.options.scenario].initial.settling ? ', one house a season, and faster when the town is nearly full. They buy the timber and stone from your stores.' : ' and the town is nearly full.'} Lay streets to those plots.`
-  : 'No owner has a vacant plot left here. Room grows as houses do: water within 4 parcels and a market within 6 let a house be rebuilt for 34 people instead of 28.';
+  : `No owner has a vacant plot left here. Room grows as houses do: water within 4 parcels and a market within 6 let a house be rebuilt for ${houseCapacity(w,2)} people instead of ${houseCapacity(w,1)}.`;
 
 export function seasonalOutlook(w) {
   if (w.options.information === 'strict') return {};

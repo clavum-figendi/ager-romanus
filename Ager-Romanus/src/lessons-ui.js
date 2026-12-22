@@ -135,6 +135,6 @@ export function goalsPanel(w, ui, progress) {
   // A lesson teaches one thing: the town's standing and its honours wait for a real campaign.
   if (set?.kind === 'lesson') return head;
   if (set && w.day >= set.deadline) head += finale(w);
-  return `${head}<h3>Standing · ${e(s.rank)} ${s.score}/100</h3><div class="standing">${s.parts.map(p => `<div><span>${e(p.label)}</span><i style="--share:${(p.points / p.weight * 100).toFixed(0)}%"></i><b>${p.points}/${p.weight}</b></div>`).join('')}</div>
-   <p class="fine-print">Standing weighs food access, a year’s growth, health, months of upkeep in the treasury, the condition of public works and faction support. It is a judgement for you; the town keeps its own rules.</p>`;
+  return `${head}<details class="standing-book"><summary>Standing · ${e(s.rank)} ${s.score}/100</summary><div class="standing">${s.parts.map(p => `<div><span>${e(p.label)}</span><i style="--share:${(p.points / p.weight * 100).toFixed(0)}%"></i><b>${p.points}/${p.weight}</b></div>`).join('')}</div>
+   <p class="fine-print">Standing weighs food access, a year’s growth, health, months of upkeep in the treasury, the condition of public works and faction support. It is a judgement for you; the town keeps its own rules.</p></details>`;
 }

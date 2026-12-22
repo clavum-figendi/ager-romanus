@@ -277,6 +277,11 @@ fn election(w: &V, office: &V) {
         if w.get("settlement").truthy() && a.get("id").same(&office.get("holder")) && !(own && runner.get("id").same(&h.get("last"))) { votes += INCUMBENCY; }
         if own { votes += house::standing(&h, &runner); }
         if h.truthy() { votes += crate::town_houses::house_votes(w, &a.get("id")); }
+        if own && crate::sim::district_size(w) > 0.0 && !w.get("options").is("difficulty", "easy") {
+            let support = w.get("factions").find(|f| f.is("id", "people")).f("support");
+            let weight = if w.get("options").is("difficulty", "hard") { 6.0 } else { 4.0 };
+            votes -= minn(&[votes, 120.0, max(0.0, 60.0 - support) * weight]);
+        }
         votes += keyed(&[w.get("seed"), V::from("election"), office.get("id"), office.get("nextElection"), a.get("id")]) % 31.0;
         obj! {"actor" => a.get("id"), "votes" => votes, "factions" => factions}
     }).collect());

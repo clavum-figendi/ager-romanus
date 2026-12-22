@@ -53,6 +53,8 @@ export function bakeStaticBatches(group){
 
 export function buildLandscape(world,definitions,heights,geometries,materials,quality,art=null,{softwareBatching=false,bake=softwareBatching}={}){
  const greek=greekTemples(world);
+ const junonia=world.geography?.placeId==='carthage'&&world.startYearBCE===122;
+ const camp=junonia&&townYears(world)<10;
  const streets=streetPlan(world.map);
  const map=world.map,group=new THREE.Group(),b=new Batches({...geometries,...art?.geometries},{...materials,...art?.materials}),visualCounts={},artCounts={},large=map.width*map.height>1600;
  // Software LOD is independent of requested quality: auto retains 'high' for
@@ -179,6 +181,26 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
   }
   const rank=type==='housing'?standing.get(t.id):null,level=type==='housing'?houseLevel(t,rank):1;
   const local=type==='housing'?houseTradition(world.geography,t,level):null;
+  // Junonia's households live in new shelters among salvaged masonry.
+  // Only opening houses still at the first comfort step are temporary.
+  if(camp&&type==='housing'&&p===100&&!t.building.started&&t.building.level===1){
+   for(let i=0;i<5;i++){
+    box('stone',x-.32+i*.162,y+.047,z-.39,.153,.094,.11);
+    if(noise(t.id,i+77)>.47)box('stone',x-.32+i*.162,y+.133,z-.39,.147,.078,.1);
+   }
+   if(t.id%3===0)hut(t,x,z,y);
+   else{
+    box('earth',x,y+.02,z,.86,.04,.63);
+    for(const side of [-1,1]){
+     post(x,y,z+side*.29,.43,.014);
+     put('box','linen',x+side*.171,y+.233,z,.539,.018,.63,0,0,-side*.86);
+     box('wood',x+side*.34,y+.044,z,.028,.037,.66);
+    }
+    box('wood',x,y+.44,z,.028,.03,.68);
+    pot(x-.31,z+.36,y,.54);
+   }
+   return;
+  }
   if((rank==='hut'&&level===1||local==='timber')&&p===100){hut(t,x,z,y);return;}
   if(local==='terrace'){
    const h=level===2?.54:.37;
@@ -275,7 +297,10 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
    sphere('gold',x,y+1.01,z+.4,.03,.05,.03);for(const s2 of [-1,1])sphere('gold',x+s2*.4,y+.77,z+.4,.024,.04,.024);
    box('marble',x+.32,y+.05,z+.42,.12,.1,.08);sphere('red',x+.32,y+.11,z+.42,.025,.012,.02);pot(x-.34,z+.43,y,.6);return;
   }
-  if(type==='forum'&&cityArt&&quality!=='low'){forumCourt(put,x,y,z,!pavedStreets(world));return;}
+  if(type==='forum'&&cityArt){
+   forumCourt(put,x,y,z,!pavedStreets(world),world.geography?.placeId,camp);
+   return;
+  }
   if(type==='forum'){
    // Tabernae behind a timber-roofed colonnade, a speakers' platform and an honorific statue,
    // round a court of beaten gravel (a mosaic floor in an open forum would be centuries early).

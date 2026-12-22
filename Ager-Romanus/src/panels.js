@@ -1,3 +1,4 @@
+import {districtNote, districtSize} from './district.js';
 import {provincialAccounts,provincialShare,targetedRelief,budgetLine,fiscalOutlook,residentUpkeep} from './civic-costs.js';
 import { priority, priorityLabels, roomAdvice } from './town-feedback.js';
 import { settlersHTML } from './first-year-ui.js';
@@ -49,7 +50,7 @@ function foodPolicies(w){
  return `<div class="policy"><div><strong>Public grain distribution</strong>
    <p>${!w.grain?'The public granary is empty. Arrange a grain import below.':!spend?'Your current office cannot release public grain.':'Send grain to household stores now, even before a shortage.'}</p></div>
    ${release?`<div><input id="release-quantity" required type="number" min="1" max="${w.grain}" value="${Math.min(200,w.grain)}" aria-label="Grain quantity to distribute"><button class="primary" data-action="release">Distribute</button></div>`:''}</div>
-   <div class="policy"><div><strong>Standing public ration</strong><p>${ration}${spend?'':' Your current office cannot change this policy.'}</p></div>
+   <div class="policy"><div><strong>Standing public ration</strong><p>${districtSize(w)&&w.options.difficulty!=='easy'?'Early in the farming year, casual work and credit are scarce. Labourers may go hungry even when the farms have grain. ':''}${ration}${spend?'':' Your current office cannot change this policy.'}</p></div>
    <label>${spend?`<input type="checkbox" aria-label="Standing public ration" data-policy="ration" ${w.ration?'checked':''}>`:''} ${w.ration?'Active':'Off'}</label></div>
    <div class="policy"><div><strong>Tax rate</strong><p>${tax}</p></div>
    ${w.authority.tax?`<label><input id="tax-rate" required type="number" min="0" max="20" value="${w.taxRate}" aria-label="Assessment percentage"> % <button class="secondary" data-action="tax">Set</button></label>`:`<strong>${w.taxRate}%</strong>`}</div>`;
@@ -75,7 +76,7 @@ function chart(history){
  return `<figure class="chart-frame"><svg class="chart" viewBox="0 0 680 100" preserveAspectRatio="none" role="img" aria-label="Grain price, lowest ${min/100}, highest ${max/100}"><polyline points="${points}" fill="none" stroke="#77835b" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><span class="hi">${(max/100).toFixed(2)}</span><span class="lo">${(min/100).toFixed(2)}</span></figure>`;
 }
 function people(w){
- return `${w.living?settlersHTML(w):`<h3>How the town grows</h3><p>Private owners decide where to build. ${roomAdvice(w)} You cannot place houses as public works.</p>`}<div class="button-row"><button data-panel="economy">Distributions & taxes</button><button data-overlay="ownership">Show ownership</button><button data-panel="land">Land register</button></div>${historyButton('people')}`;
+ return `${districtNote(w)?`<p class="intro">${e(districtNote(w))}</p>`:''}${w.living?settlersHTML(w):`<h3>How the town grows</h3><p>Private owners decide where to build. ${roomAdvice(w)} You cannot place houses as public works.</p>`}<div class="button-row"><button data-panel="economy">Distributions & taxes</button><button data-overlay="ownership">Show ownership</button><button data-panel="land">Land register</button></div>${historyButton('people')}`;
 }
 function region(w){
  if(w.logistics)return regionPanel(w);

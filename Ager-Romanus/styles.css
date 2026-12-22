@@ -308,7 +308,7 @@ body[data-view="hinterland"] #city-minimap, body[data-view="world"] #city-minima
 @keyframes fade { from { opacity: 0; } }
 
 /* finders (countryside / atlas) */
-.finder { position: absolute; top: 148px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 10px; }
+.finder { position: absolute; top: 154px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 10px; }
 .finder select { background: #ffffff10; border: 1px solid #ffffff22; border-radius: 8px; color: var(--parch); padding: 6px 8px; }
 .finder select, .finder button { min-height: 44px; }
 .finder select option { color: var(--ink); }
@@ -1362,6 +1362,7 @@ body.photo #hover-card {display:none;}
 
 /* Captions under icon-only controls where there is room: a touch screen has no hover to explain an icon. */
 @media (min-width:1180px) and (min-height:780px) {
+  .finder { top: 166px; }
   .rail button[data-label], .scales button[data-label], .work-tabs button[data-label] { height: 62px; grid-template-rows: 1fr auto; padding: 4px 0 6px; }
   .scales button[data-label], .work-tabs button[data-label] { width: 66px; }
   .rail button[data-label]::before, .scales button[data-label]::before, .work-tabs button[data-label]::before { content: attr(data-label); grid-row: 2; font: 600 calc(10.5px * var(--ts, 1))/1 var(--sans); letter-spacing: .02em; color: #e9dcbb; white-space: nowrap; }
@@ -2671,3 +2672,9 @@ dialog.campaign-briefing .briefing-ways .cta.plain { background: none; box-shado
 @media (min-width: 761px) { body:has(#guide.first-year:not([hidden])) .toasts { margin-left: 100px; } }
 .fy-verdict.kept { background: #e9e3bd; box-shadow: inset 0 0 0 1px #a98b3f; color: #3a3213; }
 .fy-verdict.kept :is(strong, p) { color: inherit; }
+
+/* The term's obligations stay visible above the optional registers. */
+.honours-book, .standing-book {border-top:1px solid #86552550; margin:10px 0;}
+.honours-book summary, .standing-book summary {cursor:pointer; padding:12px 0; font:600 calc(18px * var(--ts, 1)) var(--display);}
+.honours-book summary h3 {display:inline; margin:0; font:inherit;}
+.finder select {min-width:0;}

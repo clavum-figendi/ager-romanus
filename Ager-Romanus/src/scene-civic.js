@@ -1,9 +1,59 @@
 // Local dimensions are in parcels, with the front facing positive z.
 // put applies the same footprint, stature and weathering as the rest of town.
-export function forumCourt(put,x,y,z,early=false){
+// A colonnade retained in the Greek east, with displaced drums at refounded
+// Corinth. The bays, paint and fittings are illustrative, not excavated plans.
+function stoa(at, box, rebuilt) {
+ for(let i=0;i<3;i++)box('stone',0,.054+i*.022,-.222,.95-i*.03,.024,.5-i*.04);
+ box('ochre',0,.266,-.401,.88,.327,.055);
+ box('red',0,.143,-.37,.88,.08,.014);
+ for(let i=-3;i<=3;i++){
+  const u=i*.133;
+  at('doric','stone',u,.11,-.06,.024,.302,.024);
+  box('marble',u,.419,-.06,.063,.016,.063);
+ }
+ box('stone',0,.45,-.06,.912,.05,.081);
+ box('marble',0,.49,-.06,.932,.042,.088);
+ for(let i=-6;i<=6;i++)box('tunicBlue',i*.0665,.49,-.013,.023,.039,.009);
+ for(const side of [-1,1]){
+  at('box','roof',0,.548,-.228+side*.116,.96,.025,.251,side*.28);
+  for(let i=-8;i<=8;i++)at('cylinder','roofDark',i*.055,.561,-.228+side*.116,.006,.248,.006,Math.PI/2+side*.28);
+ }
+ box('marble',-.26,.085,.25,.35,.09,.17);
+ if(rebuilt){
+  for(let i=0;i<3;i++)at('column','stone',.17+i*.097,.102,.255+i*.017,.064,.09,.064,0,0,Math.PI/2);
+ }else{
+  box('stone',.29,.145,.25,.19,.21,.16);
+  box('marble',.29,.26,.25,.21,.03,.18);
+ }
+}
+
+// A work table under sailcloth at a new foundation. At established ports,
+// flat-roofed shops stand behind the same awning.
+function portCourt(at,box,camp) {
+ if(!camp){
+  box('plaster',0,.253,-.32,.91,.43,.28);
+  box('ochre',0,.48,-.32,.94,.05,.31);
+  box('plaster',0,.522,-.44,.92,.05,.038);
+  for(const u of [-.29,0,.29]){
+   box('door',u,.2,-.17,.15,.32,.024);
+   box('wood',u,.373,-.16,.2,.026,.046);
+  }
+ }
+ for(const u of [-.39,.39])for(const v of [-.39,.085])at('solid','timber',u,.266,v,.014,.46,.014);
+ for(let i=-4;i<=4;i++)at('awning',i%2?'ochre':'linen',i*.095,.453,-.15,.096,.48,.51);
+ box('wood',0,.214,-.095,.58,.029,.188);
+ for(const u of [-.22,.22])box('wood',u,.121,-.095,.041,.18,.16);
+ box('linen',-.08,.232,-.08,.22,.006,.134);
+ for(let i=0;i<4;i++)at('amphora','pot',.081+i*.045,.229,-.1,.67,.72,.67);
+ for(let i=0;i<6;i++)box('stone',-.32+i*.129,.064,.361,.116,.057+(i%3)*.021,.097);
+}
+
+export function forumCourt(put,x,y,z,early=false,place='',camp=false){
  const at=(g,m,u,v,w,...scale)=>put(g,m,x+u,y+v,z+w,...scale);
  const box=(m,...args)=>at('box',m,...args);
  box('forum-court',0,.033,.09,.93,.018,.75);
+ if(['corinth','agyrium','sinope','paestum'].includes(place))return stoa(at,box,place==='corinth');
+ if(place==='carthage'||place==='carteia')return portCourt(at,box,camp);
  // Shops behind a continuous shaded portico.
  box('plaster',0,.252,-.331,.852,.45,.24);
  box('red',0,.103,-.328,.858,.115,.248);
@@ -41,14 +91,16 @@ export function forumCourt(put,x,y,z,early=false){
  }else{
  box('stone',.202,.135,.219,.137,.20,.126);
  box('marble',.202,.239,.219,.154,.019,.144);
- at('tunic','bronze',.202,.367,.219,.049,.171,.041);
- at('sphere','bronze',.202,.478,.219,.028,.035,.03);
+ at('robe','bronze',.202,.367,.219,.049,.171,.041);
+ at('effigy','bronze',.202,.451,.219,.305,.305,.305,0,-.25);
+ at('round','bronze',.202,.505,.208,.028,.015,.03);
+ at('solid','bronze',.202,.452,.219,.014,.037,.014);
  for(const s of [-1,1]){
-  at('cylinder','bronze',.202+s*.018,.279,.219,.013,.068,.013);
-  at('cylinder','bronze',.202+s*.059,.421+s*.034,.219,.011,.114,.011,0,0,-.68);
+  at('solid','bronze',.202+s*.018,.279,.219,.013,.068,.013);
+  at('solid','bronze',.202+s*.059,.421+s*.034,.219,.011,.114,.011,0,0,-.68);
  }
  }
- for(let i=0;i<3;i++)at('pot','pot',.282+i*.069,.041,.372,.32,.33+i*.034,.32);
+ for(let i=0;i<3;i++)at('forumPot','pot',.282+i*.069,.041,.372,.32,.33+i*.034,.32);
 }
 
 // A wall tower of the middle Republic: a square of the same masonry as the curtain, a storey higher than the wall

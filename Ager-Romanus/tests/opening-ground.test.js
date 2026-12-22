@@ -20,7 +20,10 @@ test('every new campaign opens with allotted lots and hills that can feed a quar
     assert.ok(plots.length >= 5 && plots.length <= 6, `${scenario}: ${plots.length} plots`);
     assert.ok(plots.some(t => hasRoadAccess(w.map, t.id, reached)), `${scenario}: one plot fronts a street`);
     for (const d of w.logistics.deposits) if (d.commodity === 'stone') assert.equal(d.capacity, 240, scenario);
-    assert.equal(w.deposits.iron, 1200, scenario); assert.equal(w.deposits.timber, 2200, scenario);
+    assert.equal(w.deposits.iron, 1200, scenario); const woods = w.logistics.deposits.filter(d => d.commodity === 'timber');
+    assert.ok(woods.length && woods.every(d => d.capacity === 144), scenario);
+    assert.equal(w.deposits.timber, woods.length * 144, scenario);
+    assert.ok(w.housing >= 570 && w.housing <= 680, scenario);
     assert.match(roomAdvice(w), /one house a season/);
     for (const t of plots) assert.match(parcelFacts(w, t.id).lines.map(l => l.text).join(' '), hasRoadAccess(w.map, t.id, reached) ? /A street reaches it/ : /No street from the forum reaches it yet/, scenario);
   }
@@ -45,7 +48,7 @@ test('a quarry repays its stone many times over', () => {
 
 test('content without a building season keeps the earlier rule, and bad ground is refused', () => {
   const w = startCampaign('cosa-218'), altered = change => { const { hash: _hash, ...content } = structuredClone(w.content); change(content.scenarios['cosa-218'].initial); content.hash = canonicalHash(content); return content; };
-  const before = months(createWorld(w.seed, { ...w.options, content: altered(i => { delete i.settling; }) }), 12);
+  const before = months(createWorld(w.seed, { ...w.options, content: altered(i => { delete i.settling; delete i.districtHouse; }) }), 12);
   assert.equal(before.stats.privateBuildings, 0);
-  for (const change of [i => { i.settling = 45; }, i => { i.settling = 0; }, i => { i.deposits = { stone: 1, iron: 1 }; }, i => { i.deposits = { stone: -1, iron: 1, timber: 1 }; }]) assert.throws(() => validateContent(altered(change)), /deposits|settling|fields/);
+  for (const change of [i => { i.settling = 45; }, i => { i.districtHouse = 0; }, i => { i.settling = 0; }, i => { i.deposits = { stone: 1, iron: 1 }; }, i => { i.deposits = { stone: -1, iron: 1, timber: 1 }; }]) assert.throws(() => validateContent(altered(change)), /deposits|settling|districtHouse|fields/);
 });

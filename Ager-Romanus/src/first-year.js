@@ -108,7 +108,7 @@ const building = (w, name, sites) => { const t = sites.find(t => t.building && !
 export const CHAPTERS = Object.freeze([
   {
     id: 'water', title: 'Water', icon: 'well', flow: [['well', 'Well'], ['housing', 'Houses within 4 parcels'], ['health', 'Better houses, better health']],
-    lesson: 'A well serves the houses within four parcels. A house with water and a market in reach is rebuilt with room for 34 people instead of 28. A town with no working well at all sickens.',
+    lesson: 'A well serves the houses within four parcels. With a market also in reach, owners can rebuild to make room for more people. A town with no working well at all sickens.',
     source: 'Vitruvius, On Architecture 8.6, on wells and cisterns. The distance and the numbers are rules of the game.',
     opens: { tools: ['well'] },
     steps: [
@@ -132,7 +132,7 @@ export const CHAPTERS = Object.freeze([
     source: 'Charter of Urso ch. 98: public work went by decree of the town council. The petitions here are typical cases, not recorded ones.',
     opens: { panels: ['council'], tools: ['temple', 'compitum'], walk: true },
     steps: [
-      { id: 'petitions', kind: 'time', text: () => 'Let time run until the council meets. The first petitions come in about a month into your term.', done: w => w.decisions.length > 0 || orders(w, 'decide').length > 0 || w.day >= 60 },
+      { id: 'petitions', kind: 'time', text: () => 'Let time run until the council meets. Petitions can arrive throughout the first season.', done: w => w.decisions.length > 0 || orders(w, 'decide').length > 0 || w.day >= 90 },
       { id: 'answer', kind: 'order', panel: 'council', label: 'Hear the petitions', text: w => `${plural(w.decisions.length, 'petition waits', 'petitions wait')}. Each choice shows what it moves. Answer one.`, done: w => orders(w, 'decide').length > 0 || !w.decisions.length },
     ],
   },

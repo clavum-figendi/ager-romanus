@@ -1,3 +1,4 @@
+import {leanSeason} from './district.js';
 import {targetedRelief,provincialShare} from './civic-costs.js';
 import {legalPopulations} from './legal-population.js';
 import {clamp} from './kernel.js';
@@ -16,10 +17,10 @@ const RESERVE=Object.freeze([12,20,60,400]);
 export function householdFoodMarket(w,{markets,well,buyFood,report,context}){
  reconcileSociety(w);
  const groups=w.society.groups,settlements=[],creditor=groups.find(g=>g.cohort===3);
- const priorShare=provincialShare(w);
+ const priorShare=provincialShare(w),lean=leanSeason(w);
  // Preserve root wage/tax rounding, allocate the actual cash by population.
  for(const c of w.cohorts){
-  const gs=groups.filter(g=>g.cohort===c.id),wage=Math.floor(c.count*WAGES[c.id]*(c.id===0&&markets?110:100)/10000);
+  const gs=groups.filter(g=>g.cohort===c.id),wage=Math.floor(c.count*(lean&&c.id===0?(w.options.difficulty==='hard'?160:200):WAGES[c.id])*(c.id===0&&markets?110:100)/10000);
   const earned=Math.floor(wage*Math.max(50,100-Math.floor(w.activeLevy*100/Math.max(1,w.baseLabor)))/100),wages=allocate(earned,gs.map(g=>g.count));
   // The landed hire most of the labourers' days: that part of the wage comes out of their purse, the rest from the town's
   // other work (carting, building, the harbour). Money goes round instead of piling up with the rich.
@@ -49,7 +50,7 @@ export function householdFoodMarket(w,{markets,well,buyFood,report,context}){
   if(legalPopulations(w)&&g.legalCondition==='enslaved'){const controller=groups.find(x=>x.id===g.controller),q=Math.min(controller.wealth,Math.max(0,Math.ceil(Math.min(missing,stock())*w.price/100)-g.wealth));controller.wealth-=q;g.wealth+=q;}
   let purchase=Math.min(missing,Math.floor(g.wealth*100/w.price),stock()),borrowed=0;
   if(purchase<missing&&stock()>purchase&&g!==creditor&&(!legalPopulations(w)||g.legalCondition!=='enslaved')){
-   borrowed=Math.min(Math.ceil((missing-purchase)*w.price/100),Math.max(0,g.count*8-g.debt),creditor.wealth);
+   borrowed=Math.min(Math.ceil((missing-purchase)*w.price/100),Math.max(0,g.count*(lean?2:8)-g.debt),creditor.wealth);
    creditor.wealth-=borrowed;g.wealth+=borrowed;g.debt+=borrowed;
    purchase=Math.min(missing,Math.floor(g.wealth*100/w.price),stock());
   }

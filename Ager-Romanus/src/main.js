@@ -1808,7 +1808,25 @@ function renderPanelBody() {
   if (panel === 'settings') { setHeader('settings', 'Settings'); body.innerHTML = simpleSettings(); return; }
   if (panel === 'advanced') { setHeader('advanced', 'Advanced', 'The record office: replays, packs, multiplayer'); body.innerHTML = advancedSettings(); const c = body.querySelector('#commentary-setting'); if (c) c.checked = settings.commentary === true; return; }
   if (panel === 'menu') { setHeader('menu', 'Ager Romanus', dateLabel(world.day)); body.innerHTML = gameMenu(); return; }
-  if (panel === 'goals') { const lesson = lessonOf(world); if (guided()) { setHeader('goals', 'Your first year', townName()); body.innerHTML = yearPanel(world, guideNow()); return; } setHeader('goals', lesson ? `Lesson ${LESSONS.indexOf(lesson) + 1} · ${lesson.title}` : 'Goals', lesson ? lesson.teaches : campaignGoals(world) ? 'Your years in public life' : 'Your standing'); body.innerHTML = (guideRecord()?.judged && world.day < 720 ? yearVerdict(world) : '') + goalsPanel(world, { seen: uiSeen, shared: !!remote.view }, progress) + (lesson ? '' : `<p><button class="text-button" data-panel="timeline">The story of the town, and how your house and the town stand ↗</button></p><h3 class="goals-honours">Honours and deeds</h3>${panelHero(world, 'honours')}${storyPanel(world)}`); paintIcons(body); return; }
+  if (panel === 'goals') {
+    if (guided()) {
+      setHeader('goals', 'Your first year', townName());
+      body.innerHTML = yearPanel(world, guideNow());
+      return;
+    }
+    const lesson = lessonOf(world);
+    const expanded = ['standing-book', 'honours-book'].filter(key => body.querySelector('.' + key)?.open);
+    setHeader('goals', lesson ? 'Lesson ' + (LESSONS.indexOf(lesson) + 1) : 'Goals',
+      lesson ? lesson.teaches : campaignGoals(world) ? 'Your years in public life' : 'Your standing');
+    const verdict = guideRecord()?.judged && world.day < 720 ? yearVerdict(world) : '';
+    const honours = lesson ? '' : `<p><button class="text-button" data-panel="timeline">Timeline and household standing ↗</button></p>
+      <details class="honours-book"><summary><h3 class="goals-honours">Honours and deeds</h3></summary>
+      ${panelHero(world, 'honours')}${storyPanel(world)}</details>`;
+    body.innerHTML = verdict + goalsPanel(world, { seen: uiSeen, shared: !!remote.view }, progress) + honours;
+    for (const key of expanded) body.querySelector('.' + key)?.setAttribute('open', '');
+    paintIcons(body);
+    return;
+  }
   if(panel==='weather'&&canTend(world)){
     setHeader('rain','Weather & soil','Eight days in the fields');
     openWeather(body,world,weatherState,issue,townName());

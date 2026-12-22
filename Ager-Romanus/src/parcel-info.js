@@ -4,7 +4,8 @@
 import { seaParcels } from './water-bodies.js';
 import { getBuildings } from './content.js';
 import { hasRoadAccess, connectedRoads } from './transport-graph.js';
-import { RADIUS, HOUSE_LEVELS } from './settlement-catalog.js';
+import {houseCapacity} from './settlement.js';
+import { RADIUS } from './settlement-catalog.js';
 import { publicStock } from './logistics.js';
 import { functioning } from './built.js';
 
@@ -104,7 +105,7 @@ export function parcelFacts(world, id) {
       if (world.settlement && serviceRadius(d)) { const radius = serviceRadius(d), n = houses(radius); add('housing', `Serves ${plural(n, 'house')} within ${radius} parcels.`, n ? 'ok' : 'warn'); }
       if (role === 'granary') add('grain', `Keeps ${world.grain.toLocaleString('en')} grain. About ${Math.floor(world.grain / 1000)} spoils each month, instead of ${Math.floor(world.grain / 100)} without it.`);
       if (role === 'housing') {
-        const capacity = world.settlement ? HOUSE_LEVELS[b.level].capacity : 28;
+        const capacity = world.settlement ? houseCapacity(world, b.level) : 28;
         // The comfort card below gives the house's own room where houses grow; the sheet gives the town's.
         add('people', `${world.settlement ? '' : `Room for ${capacity} residents. `}The town has ${world.population.toLocaleString('en')} people and room for ${world.housing.toLocaleString('en')}.`, world.population > world.housing ? 'warn' : '');
       }

@@ -3,7 +3,7 @@ import { createServer } from "node:http";
 import { open as open3 } from "node:fs/promises";
 import { constants } from "node:fs";
 
-// ../../clavum-figendi/ager-romanus/Ager-Romanus/node_modules/fflate/esm/index.mjs
+// node_modules/fflate/esm/index.mjs
 import { createRequire } from "module";
 var require2 = createRequire("/");
 var _a;
@@ -3000,7 +3000,7 @@ function validateContent(db) {
     text2(d.geography, 200);
     check(Object.hasOwn(db.offices, d.office) && ["normal", "dry", "wet"].includes(d.climate), "scenario office/climate");
     check(Array.isArray(d.history) && new Set(d.history).size === d.history.length && d.history.every((k) => Object.hasOwn(db.history, k)), "scenario history");
-    fields(d.initial, [], ["treasury", "grain", "timber", "stone", "iron", "ore", "tools", "taxRate", "inventory", "parcels", "routes", "levy", "mapSize", "atlasId", "deposits", "settling"]);
+    fields(d.initial, [], ["treasury", "grain", "timber", "stone", "iron", "ore", "tools", "taxRate", "inventory", "parcels", "routes", "levy", "mapSize", "atlasId", "deposits", "settling", "districtHouse"]);
     const mapSize = d.initial.mapSize ?? 28;
     check([28, 64, 80, 96].includes(mapSize), "scenario map size");
     if (Object.hasOwn(d.initial, "atlasId")) check(ATLAS_IDS.includes(d.initial.atlasId) && mapSize >= 64, "scenario atlas/map pairing");
@@ -3043,7 +3043,8 @@ function validateContent(db) {
       } else if (k === "deposits") {
         fields(v, ["stone", "iron", "timber"]);
         check(Object.values(v).every((q) => integer2(q, 0, 1e6)), "initial deposits");
-      } else if (k === "settling") check(integer2(v, 30, 360) && v % 30 === 0, "initial settling");
+      } else if (k === "districtHouse") check(integer2(v, 1, 28), "initial districtHouse");
+      else if (k === "settling") check(integer2(v, 30, 360) && v % 30 === 0, "initial settling");
       else if (k === "levy") {
         fields(v, ["workers", "days"]);
         check(integer2(v.workers, 1, 264) && integer2(v.days, 1, 180), "initial levy");
@@ -4042,6 +4043,17 @@ var seaKilometres = (from, to) => passage(from, to).km;
 var SAILING_KM_PER_DAY = 110;
 var sailingDays = (from, to) => Math.ceil(seaKilometres(from, to) / SAILING_KM_PER_DAY) + 2;
 
+// src/district.js
+var districtSize = (w) => w.content?.scenarios?.[w.options?.scenario]?.initial?.districtHouse ?? 0;
+function harvestNeeded(w, stored) {
+  if (!districtSize(w)) return w.population * 40;
+  return Math.max(w.population * 18, w.population * 54 - stored);
+}
+function leanSeason(w) {
+  const day = w.day % 360;
+  return districtSize(w) && w.options.difficulty !== "easy" && day >= 30 && day <= 120;
+}
+
 // src/legal-population.js
 var POPULATION_REVISION = "legal-populations-v1";
 var latinCivic = (w) => w.options.governanceRevision === "republican-governance-v1" && (townOf(w.options.scenario)?.profile === "latin-colony" || w.options.scenario === "italian-allied-town" || w.options.founding?.charter === "latin") && !w.settlement?.realm?.municipium;
@@ -4732,10 +4744,10 @@ function migration(w, ctx) {
   const L = w.living, food = Math.min(...w.cohorts.map((c3) => c3.food));
   const room = w.housing - w.population;
   const stored = w.grain + w.estates.reduce((n, e) => n + e.grain, 0);
-  if (Math.floor(w.day / 30) % 3 === 0 && room > 4 && food >= 80 && w.health >= 60 && stored >= w.population * 18 && (w.stats.lastHarvest ?? 0) >= w.population * 40) {
+  if (Math.floor(w.day / 30) % 3 === 0 && room > 4 && food >= 80 && w.health >= 60 && stored >= w.population * 18 && (w.stats.lastHarvest ?? 0) >= harvestNeeded(w, stored)) {
     const repute = Math.floor((w.factions.reduce((n, f) => n + f.support, 0) / w.factions.length - 50) / 10);
     const rate = Math.max(0, 1 + roll(w, "living-migration", w.day, 3) + (L.war ? 2 : 0) + repute);
-    const arrivals = Math.min(room - 2, Math.max(1, Math.floor(w.population * rate * 3 / 1e3)));
+    const arrivals = Math.min(room - 2, Math.max(1, Math.floor(w.population * rate * (districtSize(w) ? 8 : 3) / 1e3)));
     const shares = [Math.ceil(arrivals * 60 / 100), Math.floor(arrivals * 20 / 100)];
     shares.push(arrivals - shares[0] - shares[1]);
     for (const [i, n] of shares.entries()) {
@@ -7667,6 +7679,10 @@ function rankCandidates(w, office, poll) {
     }
     const own = h && a.id === s.player;
     votes += (w.settlement && a.id === office.holder && !(own && runner.id === h.last) ? INCUMBENCY : 0) + (own ? standing(h, runner) : 0) + (h ? houseVotes(w, a.id) : 0);
+    if (own && districtSize(w) && w.options.difficulty !== "easy") {
+      const support2 = w.factions.find((f) => f.id === "people").support;
+      votes -= Math.min(votes, 120, Math.max(0, 60 - support2) * (w.options.difficulty === "hard" ? 6 : 4));
+    }
     if (poll) votes += keyedRandom(w.seed, "election", office.id, office.nextElection, a.id) % 31;
     return { actor: a.id, votes, factions };
   }).sort((a, b) => b.votes - a.votes || a.actor.localeCompare(b.actor));
@@ -8846,10 +8862,13 @@ function pickMixed(w) {
     w.stats.commodityProduced[g.crop] = (w.stats.commodityProduced[g.crop] ?? 0) + q;
   }
 }
+function houseCapacity(w, level) {
+  return Math.floor((districtSize(w) || 28) * HOUSE_LEVELS[level].capacity / 28);
+}
 function housingCapacity(w) {
   const roles = getBuildings(w);
   let n = 0;
-  for (const t of builtTiles(w)) if (functioning(t) && roles[t.building.type]?.role === "housing") n += HOUSE_LEVELS[t.building.level].capacity;
+  for (const t of builtTiles(w)) if (functioning(t) && roles[t.building.type]?.role === "housing") n += houseCapacity(w, t.building.level);
   return n;
 }
 function serviceSites(w) {
@@ -9104,7 +9123,7 @@ function monthlySettlement(w, ctx = {}) {
       b.level++;
       if (b.level > st.best) {
         st.best = b.level;
-        ctx.report?.("population", `The first ${HOUSE_LEVELS[b.level].name.toLowerCase()}`, `Services and goods within reach let a household rebuild: room for ${HOUSE_LEVELS[b.level].capacity} people instead of 28.`, "significant");
+        ctx.report?.("population", `The first ${HOUSE_LEVELS[b.level].name.toLowerCase()}`, `Services and goods within reach let a household rebuild: room for ${houseCapacity(w, b.level)} people instead of ${houseCapacity(w, 1)}.`, "significant");
       }
     } else if (target < b.level) b.level--;
   }
@@ -12274,9 +12293,9 @@ var RESERVE = Object.freeze([12, 20, 60, 400]);
 function householdFoodMarket(w, { markets: markets2, well, buyFood: buyFood2, report: report3, context }) {
   reconcileSociety(w);
   const groups = w.society.groups, settlements = [], creditor = groups.find((g) => g.cohort === 3);
-  const priorShare = provincialShare(w);
+  const priorShare = provincialShare(w), lean = leanSeason(w);
   for (const c3 of w.cohorts) {
-    const gs = groups.filter((g) => g.cohort === c3.id), wage = Math.floor(c3.count * WAGES[c3.id] * (c3.id === 0 && markets2 ? 110 : 100) / 1e4);
+    const gs = groups.filter((g) => g.cohort === c3.id), wage = Math.floor(c3.count * (lean && c3.id === 0 ? w.options.difficulty === "hard" ? 160 : 200 : WAGES[c3.id]) * (c3.id === 0 && markets2 ? 110 : 100) / 1e4);
     const earned2 = Math.floor(wage * Math.max(50, 100 - Math.floor(w.activeLevy * 100 / Math.max(1, w.baseLabor))) / 100), wages = allocate(earned2, gs.map((g) => g.count));
     if (c3.id === 0 && creditor) {
       const hired = Math.min(creditor.wealth, Math.floor(earned2 * HIRED / 100));
@@ -12326,7 +12345,7 @@ function householdFoodMarket(w, { markets: markets2, well, buyFood: buyFood2, re
     }
     let purchase = Math.min(missing, Math.floor(g.wealth * 100 / w.price), stock3()), borrowed = 0;
     if (purchase < missing && stock3() > purchase && g !== creditor && (!legalPopulations(w) || g.legalCondition !== "enslaved")) {
-      borrowed = Math.min(Math.ceil((missing - purchase) * w.price / 100), Math.max(0, g.count * 8 - g.debt), creditor.wealth);
+      borrowed = Math.min(Math.ceil((missing - purchase) * w.price / 100), Math.max(0, g.count * (lean ? 2 : 8) - g.debt), creditor.wealth);
       creditor.wealth -= borrowed;
       g.wealth += borrowed;
       g.debt += borrowed;
@@ -12891,7 +12910,7 @@ function createWorld(seed = 240, options = {}) {
     w.routes.push({ id: i + 4, from: i, to: "city", type: "river", open: true, travelDays: 4 + i * 2, capacity: 1800 - i * 150, condition: 100, closedUntil: 0 });
   });
   w.routes.sort((a, b) => a.id - b.id);
-  const { inventory: inventory2, parcels: parcels2, routes, levy: levy2, mapSize, atlasId, settling, deposits, ...initial } = definition.initial;
+  const { inventory: inventory2, parcels: parcels2, routes, levy: levy2, mapSize, atlasId, settling, districtHouse, deposits, ...initial } = definition.initial;
   Object.assign(w, initial);
   Object.assign(w.deposits, deposits);
   Object.assign(w.inventory, inventory2 ?? {});
@@ -12966,6 +12985,7 @@ function createWorld(seed = 240, options = {}) {
     w.stats.emergencyPaid = 0;
   }
   initializeSettlement(w);
+  if (districtHouse && w.settlement) w.housing = housingCapacity(w);
   beginCivic(w, options);
   return w;
 }
@@ -13728,20 +13748,30 @@ function expireDecision(w, id2) {
   w.decisions = w.decisions.filter((x) => x.id !== d.id);
 }
 function petitions(w) {
+  const district2 = districtSize(w), year2 = Math.floor((w.day - 1) / 360);
+  const season2 = year2 % 2 === 0 ? 90 : 240;
+  const feastDue = !district2 || (w.day - 1) % 360 + 1 === season2 && w.grain >= w.population * 3;
+  const pressure = district2 ? w.logistics?.deposits.some((d) => d.commodity === "timber" && d.capacity > 0 && d.remaining * 4 < d.capacity) : w.deposits.timber < 1e3;
   for (const d of [...w.decisions]) if (d.expires <= w.day) expireDecision(w, d.id);
   if (w.cohorts[0].debt > 150) addDecision(w, "debt", "A plea from indebted households", "Laboring families report rising debts. Their grain needs and ability to pay are not the same.", [
     choice("relief", "Fund debt relief \xB7 180 coins", "Pay creditors, reduce poor households\u2019 debt by up to 180 and restore common support; landed patrons resent intervention."),
     choice("defer", "Leave contracts untouched", "No public cost; common households lose support and debts continue.")
   ]);
-  if (settlementLevel(w) >= 6 ? w.weather === "dry" : w.harvestForecast < 85) addDecision(w, "harvest", "Farmers ask for a reserve policy", "The dry outlook threatens both local farms and neighboring reserves.", [
+  if ((!district2 || !w.ration) && (settlementLevel(w) >= 6 ? w.weather === "dry" : w.harvestForecast < 85)) addDecision(w, "harvest", "Farmers ask for a reserve policy", "The dry outlook threatens both local farms and neighboring reserves.", [
     choice("ration", "Open the civic ration", "Monthly grain distributions use the actual public reserve."),
     choice("watch", "Watch the stores", "Keep the reserve intact; households must continue to purchase their own grain.")
   ]);
-  if (w.day - w.lastFestival >= 180 && complete2(w, "temple")) addDecision(w, "festival", "A feast for the community", "The priesthood asks for a civic gathering with shared food and visiting neighbors.", [
-    choice("fund", "Fund the feast \xB7 100 coins, 120 grain", "Three days away from work, food distributed and improved regional ties."),
-    choice("postpone", "Postpone this season", "Preserve resources; the priesthood loses some confidence.")
-  ]);
-  if (w.pasture < 60 || w.deposits.timber < 1e3) addDecision(w, "woodland", "Commons under pressure", "Woodcutters and herders are drawing down the same landscape.", [
+  if (feastDue && w.day - w.lastFestival >= 180 && complete2(w, "temple")) addDecision(
+    w,
+    "festival",
+    district2 ? year2 % 2 ? "The last sheaf" : "A feast before reaping" : "A feast for the community",
+    district2 ? year2 % 2 ? "With the sheaves in, the reapers ask to share a table with the families who hired them." : "The priests ask for bread and three days of games. Can the stores spare it before harvest?" : "The priesthood asks for a civic gathering with shared food and visiting neighbors.",
+    [
+      choice("fund", "Fund the feast \xB7 100 coins, 120 grain", "Three days away from work, food distributed and improved regional ties."),
+      choice("postpone", "Postpone this season", "Preserve resources; the priesthood loses some confidence.")
+    ]
+  );
+  if ((w.pasture < 60 || pressure) && (!district2 || !w.conserve)) addDecision(w, "woodland", "Commons under pressure", "Woodcutters and herders are drawing down the same landscape.", [
     choice("protect", "Protect woodland and grazing", "Slower timber extraction, faster woodland and pasture recovery."),
     choice("work", "Keep existing access", "Protect current output, but do not arrest ecological depletion.")
   ]);

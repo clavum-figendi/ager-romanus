@@ -63,7 +63,7 @@ test('the guided year can be played to its end in every town, on ground its own 
     assert.equal(linked(), false, `${scenario}: the marked street has something to join`);
     const { log } = play(w), first = log.find(x => x.key === 'council/answer');
     assert.ok(linked(), `${scenario}: the street joined what it was drawn for`);
-    assert.ok(first.day <= 60, `${scenario}: the council meets on day ${first?.day}`);
+    assert.ok(first && first.day <= 90, `${scenario}: the council meets on day ${first?.day}`);
     assert.ok(w.day <= 366, `${scenario}: judged by day ${w.day}`);
     assert.ok(w.treasury > 0 && w.authority !== undefined, `${scenario}: ${w.treasury} coins at the end`);
   }

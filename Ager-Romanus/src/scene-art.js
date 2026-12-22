@@ -10,7 +10,8 @@ import {createCityArt,townGroundMap} from './city-art.js';
 // height distinguishes the public storehouse without inventing occupied land.
 export function artScaleFor(visual){return {x:1.08,y:visual==='granary'?1.42:1.06,z:1.08};}
 const REGIONAL_MODELS={
- hellenic:{housing:['hele_house_a','hele_house_b'],granary:'hele_storehouse',workshop:'hele_workshop'},
+ // The converted B actor is a roof and trim without its wall mesh.
+ hellenic:{housing:['hele_house_a'],granary:'hele_storehouse',workshop:'hele_workshop'},
  punic:{housing:['kart_house_01','kart_house_02'],granary:'kart_storehouse',workshop:'kart_workshop'},
  gallic:{housing:['gaul_house_a','gaul_house_b'],granary:'gaul_storehouse_a',workshop:'gaul_workshop'},
  iberian:{housing:['iber_house_1','iber_house_2'],granary:'iber_storehouse',workshop:'iber_siege_workshop_struct1'}
@@ -199,7 +200,12 @@ vec3 terrainColor(vec2 p,vec4 edgeMask){
   road=mix(road,chip,amount*(1.-smoothstep(radius-.04,radius+.04+footprint,length(pebble))));
 
  }
- return mix(base,road,lane)*(1.-local.r*.48);
+ // Close ground grain in world coordinates. Fade before the projected
+ // grain falls below a pixel, keeping distant roads free of shimmer.
+ float nearGround=1.-smoothstep(.08,.55,footprint*5.);
+ float grit=tNoise(p*143.)-.5;
+ float rake=tNoise(vec2(p.x+p.y,p.y-p.x)*68.)-.5;
+ return mix(base,road,lane)*(1.-local.r*.48)*(1.+nearGround*(.43*grit+.24*rake));
 }
 `;
  const terrainFragment=`varying vec3 worldPoint;varying float daylight;varying vec4 edgeMask;
@@ -252,6 +258,8 @@ ${terrainGLSL}void main(){tAlt=worldPoint.y;gl_FragColor=vec4(terrainColor(world
     #else
      c=soil*mix(.9,.68,smoothstep(0.,.3,d));
     #endif
+    float closeGrain=texture2D(dirtMap,vec2(-p.y,p.x)*6.5).g;
+    c*=1.+(1.-smoothstep(.002,.013,length(fwidth(p))))*clamp((closeGrain-grain)*1.3,-.34,.34);
     float contact=texture2D(townShade,p/townSize).r;
     gl_FragColor=vec4(c*daylight*(1.-.37*contact),a*.96);
     #include <tonemapping_fragment>

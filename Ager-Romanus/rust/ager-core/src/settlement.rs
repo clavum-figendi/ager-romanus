@@ -197,9 +197,14 @@ fn pick_mixed(w: &V) -> R<()> {
     Ok(())
 }
 
+fn house_capacity(w: &V, level: &V) -> f64 {
+    let base = crate::sim::district_size(w);
+    if base == 0.0 { level.f("capacity") } else { floor(base * level.f("capacity") / 28.0) }
+}
+
 pub fn housing_capacity(w: &V) -> f64 {
     let levels = cat("HOUSE_LEVELS"); let mut n = 0.0;
-    for t in tiles(w).items() { if functioning(&t) && &*role(w, &t.get("building").sv("type")) == "housing" { n += levels.at(t.get("building").f("level") as usize).f("capacity"); } }
+    for t in tiles(w).items() { if functioning(&t) && &*role(w, &t.get("building").sv("type")) == "housing" { n += house_capacity(w, &levels.at(t.get("building").f("level") as usize)); } }
     n
 }
 
@@ -413,7 +418,7 @@ pub fn monthly_settlement(w: &V) -> R<()> {
             b.add("level", 1.0);
             if b.f("level") > st.f("best") {
                 st.set("best", b.f("level")); let h = levels.at(b.f("level") as usize);
-                report_s(w, "population", &format!("The first {}", h.sv("name").to_lowercase()), &format!("Services and goods within reach let a household rebuild: room for {} people instead of 28.", num_to_string(h.f("capacity"))), "significant");
+                report_s(w, "population", &format!("The first {}", h.sv("name").to_lowercase()), &format!("Services and goods within reach let a household rebuild: room for {} people instead of {}.", num_to_string(house_capacity(w, &h)), num_to_string(house_capacity(w, &cat("HOUSE_LEVELS").at(1)))), "significant");
             }
         } else if target < b.f("level") { b.add("level", -1.0); }
     }
