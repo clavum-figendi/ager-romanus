@@ -6,7 +6,7 @@ import {forumCourt,tower,gate,doricTemple} from './scene-civic.js';
 import {plantLandscape,streamFlora} from './scene-flora.js';
 import * as THREE from 'three';
 import {localTrees,lookFor,treeFor} from './place-look.js';
-import {wallPieces} from './town-circuit.js';
+import {townWalls,wallPieces} from './town-circuit.js';
 import {seaParcels} from './water-bodies.js';
 import {scaffoldStage,houseTradition,noise,heightAt,visualFor,roadSegments,wearStage,townYears,pavedStreets,housingStanding,houseLevel,greekTemples,templeOrder,masonryOf,reliefTower} from './scene-model.js';
 import {coastGrid,addTuscanTemple,furnishYard} from './city-art.js';
@@ -87,7 +87,9 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
   // Timber triangular gable faces, visible at either end.
   for(const s of [-1,1]){beam('timber',[x+s*w/2,y,z-d/2],[x+s*w/2,y+h,z],.018);beam('timber',[x+s*w/2,y+h,z],[x+s*w/2,y,z+d/2],.018);}
  };
- const pot=(x,z,y=ground(x,z),s=1)=>b.add('pot','pot',x,y,z,s,s,s);
+ // The walker passes close to the finer jar; the software-drawn scene keeps the plain one.
+ const JAR=economy?'pot':'jar';
+ const pot=(x,z,y=ground(x,z),s=1)=>b.add(JAR,'pot',x,y,z,s,s,s);
  // A tree of the place: `kind` is a species (pine, cypress, oak, olive), true for a planted cypress, or left out for
  // the old mix of oak and pine.
  const tree=(x,z,s=1,kind=false)=>{
@@ -141,6 +143,18 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
   b.add('amphora','pot',x,y,z,size,h,size);
   for(const side of [0,Math.PI])b.add('handle','pot',x,y,z,size,h,size,0,side);
   b.add('cylinder','red',x,y+.075*h,z,size*.0303,h*.005,size*.0303);
+ };
+ // A market counter and what is sold over it: loaves, greens and fruit, or cloth. The goods follow the lot, not the stores.
+ const counter=(x,z,y,seed)=>{
+  box('wood',x,y+.108,z,.27,.014,.13);
+  for(const side of [-1,1])box('wood',x+side*.115,y+.05,z,.014,.1,.11);
+  const goods=seed%3;
+  if(goods===0)for(let i=0;i<6;i++)b.add('round','ochre',x-.1+(i%3)*.082,y+.122,z-.03+(i>2?.058:0),.03,.013,.024);
+  else if(goods===1)for(let i=0;i<3;i++){
+   b.add('cylinder','wood',x-.085+i*.085,y+.127,z,.03,.022,.03);
+   for(let j=0;j<4;j++)sphere(['leafLight','red','olive'][i],x-.085+i*.085+(j%2?.012:-.012),y+.139,z+(j>1?.012:-.012),.013,.011,.013);
+  }
+  else for(let i=0;i<4;i++)box(['red','linen',economy?'sage':'tunicBlue','sage'][i],x-.09+i*.06,y+.13,z,.048,.03+noise(seed,i)*.024,.092);
  };
  const awning=(x,z,y,w=.6,d=.35,red=true)=>{
   for(let i=0;i<6;i++)
@@ -264,7 +278,7 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
   }
   if(type==='farm'){house(x-.2,z-.21,y,.37,.36,.3,t.id);pot(x+.2,z+.25,y,.65);return;}
   if(type==='pasture'){fence(x,z,y);house(x-.23,z-.24,y,.32,.3,.24,1);return;}
-  box(type==='forum'?'stone':'earth',x,y+.014,z,.95,.028,.95);
+  box(type==='forum'?'hewn':'earth',x,y+.014,z,.95,.028,.95);
   if(type==='well'){
    b.add('column','stone',x,y+.16,z,.23,.32,.23);b.add('cylinder','dark',x,y+.327,z,.16,.008,.16);b.add('ring','stone',x,y+.34,z,.8,.8,.8);
    for(const dx of [-.28,.28])post(x+dx,y,z,.72,.025);box('wood',x,y+.7,z,.65,.04,.04);b.add('cylinder','wood',x,y+.66,z,.04,.3,.04,0,0,Math.PI/2);roof(x,z,y+.75,.67,.46,.12);
@@ -372,7 +386,7 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
     blk('stone',0,.06,.05,.92,.13,.9);blk('stone',0,.02,.62,.5,.1,.5);for(let i=0;i<6;i++)blk('rock',-.4+i*.16,.14,.46,.08,.04,.08);
     for(const u of [-.3,.3]){const [px,pz]=at(u,.78);b.add('cylinder','dark',px,y+.15,pz,.035,.12,.035);}
     const [cx,cz]=at(-.25,-.2);post(cx,y+.12,cz,.75,.03);const [tx,tz]=at(-.25,.35);beam('timber',[cx,y+.85,cz],[tx,y+.7,tz],.022);beam('linen',[tx,y+.7,tz],[tx,y+.3,tz],.005);b.add('cylinder','wood',cx,y+.32,cz,.17,.06,.17,Math.PI/2,ry,0);
-    for(let i=0;i<7;i++){const [px,pz]=at(.12+(i%4)*.09,-.25+Math.floor(i/4)*.12);b.add('pot','pot',px,y+.12+Math.floor(i/4)*.03,pz,.6,.65,.6);}
+    for(let i=0;i<7;i++){const [px,pz]=at(.12+(i%4)*.09,-.25+Math.floor(i/4)*.12);b.add(JAR,'pot',px,y+.12+Math.floor(i/4)*.03,pz,.6,.65,.6);}
     const [sx,sz]=at(.2,.95);b.add('box','wood',sx,-.02,sz,.22,.08,.6,0,ry);post(sx,-.02,sz,.55,.015);b.add('box','linen',sx,.32,sz,.02,.3,.32,0,ry);
     return;
    }
@@ -427,7 +441,7 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
   if(type==='tavern'){
    house(x,z-.12,y,.8,.5,.44,t.id);box('stone',x,y+.1,z+.27,.6,.2,.14);box('marble',x,y+.205,z+.27,.62,.01,.16);
    for(let i=0;i<3;i++)b.add('cylinder','dark',x-.18+i*.18,y+.2,z+.27,.05,.012,.05);awning(x,z+.3,y+.5,.78,.3,true);
-   for(let i=0;i<4;i++)b.add('pot','pot',x-.36+i*.08,y,z+.42,.5,.55,.5);return;
+   for(let i=0;i<4;i++)b.add(JAR,'pot',x-.36+i*.08,y,z+.42,.5,.55,.5);return;
   }
   if(type==='school'){
    house(x,z-.14,y,.7,.46,.42,t.id);awning(x,z+.2,y+.44,.72,.36,false);
@@ -450,7 +464,7 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
   }
   if(type==='warehouse'){
    box('plaster',x,y+.24,z,.9,.48,.74);box('stone',x,y+.03,z,.94,.06,.78);roof(x,z,y+.5,.9,.74,.2,'roofDark');
-   for(let i=0;i<3;i++)box('door',x-.28+i*.28,y+.16,z+.375,.14,.24,.02);for(let i=0;i<3;i++)b.add('pot','pot',x+.36,y,z+.42-i*.07,.5,.55,.5);return;
+   for(let i=0;i<3;i++)box('door',x-.28+i*.28,y+.16,z+.375,.14,.24,.02);for(let i=0;i<3;i++)b.add(JAR,'pot',x+.36,y,z+.42-i*.07,.5,.55,.5);return;
   }
   if(type==='bridge'){
    for(const dx of [-.26,.24])box('stone',x+dx,y+.1,z,.14,.36,.3);
@@ -557,7 +571,7 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
    // Plastered salting vats in rows, amphorae waiting at the end.
    box('stone',x,y+.02,z,.9,.04,.9);
    for(let i=0;i<3;i++)for(let j=0;j<3;j++){box('plaster',x-.28+i*.28,y+.08,z-.3+j*.24,.24,.12,.2);box('red',x-.28+i*.28,y+.141,z-.3+j*.24,.2,.004,.16);}
-   for(let i=0;i<5;i++)b.add('pot','pot',x-.34+i*.17,y,z+.4,.5,.55,.5);return;
+   for(let i=0;i<5;i++)b.add(JAR,'pot',x-.34+i*.17,y,z+.4,.5,.55,.5);return;
   }
   if(type==='curia'){
    // The council house: a tall plain hall on a podium, steps to a bronze door.
@@ -575,7 +589,7 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
    // A long store behind a portico, amphorae stacked on the quay and a loading crane.
    box('stone',x,y+.02,z,.94,.04,.9);box('plaster',x,y+.2,z-.18,.88,.36,.46);roof(x,z-.18,y+.38,.92,.5,.12,'roofDark');
    for(let i=0;i<7;i++)b.add('column','marble',x-.39+i*.13,y+.16,z+.08,.02,.28,.02);box('roof',x,y+.31,z+.13,.9,.02,.14);
-   for(let i=0;i<8;i++)b.add('pot','pot',x-.36+(i%4)*.11,y+(i<4?0:.1),z+.34,.5,.55,.5);
+   for(let i=0;i<8;i++)b.add(JAR,'pot',x-.36+(i%4)*.11,y+(i<4?0:.1),z+.34,.5,.55,.5);
    post(x+.36,y,z+.3,.5,.015);beam('timber',[x+.36,y+.5,z+.3],[x+.2,y+.42,z+.4],.01);return;
   }
   if(type==='necropolis'){
@@ -591,13 +605,13 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
   }
   if(type==='pottery'){
    house(x-.18,z-.16,y,.5,.5,.38,t.id);b.add('sphere','earth',x+.26,y+.16,z-.08,.24,.22,.24);box('dark',x+.26,y+.08,z+.13,.1,.1,.02);box('stone',x+.26,y+.38,z-.1,.05,.12,.05);
-   for(let i=0;i<8;i++)b.add('pot','pot',x-.36+(i%4)*.11,y+(i<4?0:.1),z+.36+(i<4?0:-.02),.55,.62,.55);return;
+   for(let i=0;i<8;i++)b.add(JAR,'pot',x-.36+(i%4)*.11,y+(i<4?0:.1),z+.36+(i<4?0:-.02),.55,.62,.55);return;
   }
   if(type==='winepress'||type==='oilpress'){
    house(x-.12,z-.16,y,.62,.5,.4,t.id);post(x+.36,y,z-.3,.5,.03);beam('timber',[x+.36,y+.42,z-.3],[x+.32,y+.2,z+.32],.03);
    box('stone',x+.3,y+.06,z+.22,.26,.12,.26);b.add('cylinder',type==='winepress'?'red':'olive',x+.3,y+.125,z+.22,.09,.008,.09);
    if(type==='oilpress'){b.add('cylinder','stone',x-.28,y+.07,z+.32,.16,.14,.16);b.add('cylinder','stone',x-.28,y+.12,z+.32,.07,.08,.07,Math.PI/2,0,0);olive(x+.38,z+.4,.5);}
-   else for(let i=0;i<4;i++)b.add('pot','pot',x-.36+i*.1,y,z+.38,.55,.6,.55);return;
+   else for(let i=0;i<4;i++)b.add(JAR,'pot',x-.36+i*.1,y,z+.38,.55,.6,.55);return;
   }
   if(type==='weaver'){
    house(x-.1,z-.12,y,.66,.56,.44,t.id);awning(x-.1,z+.24,y+.42,.66,.3,false);
@@ -612,7 +626,7 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
    for(const dx of [-.4,.4])for(const dz of [-.4,.4])post(x+dx,y-.1,z+dz,.39,.035);
    for(let i=0;i<4;i++)pot(x-.25+i*.15,z-.16,y+.12,.7);
    // A simple lifting crane and sacks of grain waiting for carts.
-   post(x+.3,y+.12,z+.25,.6,.025);beam('timber',[x+.3,y+.7,z+.25],[x-.05,y+.55,z+.25],.018);beam('linen',[x-.05,y+.55,z+.25],[x-.05,y+.25,z+.25],.004);b.add('pot','pot',x-.05,y+.17,z+.25,.5,.5,.5);
+   post(x+.3,y+.12,z+.25,.6,.025);beam('timber',[x+.3,y+.7,z+.25],[x-.05,y+.55,z+.25],.018);beam('linen',[x-.05,y+.55,z+.25],[x-.05,y+.25,z+.25],.004);b.add(JAR,'pot',x-.05,y+.17,z+.25,.5,.5,.5);
    for(let i=0;i<3;i++)sphere('linen',x-.3+i*.09,y+.17,z+.3,.05,.055,.04);for(const dz of [-.3,0,.3])b.add('cylinder','wood',x+.43,y+.16,z+dz,.025,.1,.025);return;
   }
   if(type==='quarry'||type==='mine'){
@@ -664,7 +678,7 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
   const level=t.building.level??1,r=noise(t.id,820);
   if(streetFront(t)&&level>=2&&r<.5)awning(x,z+.46,y+.3,.5,.16,r<.25);
   else if(r>.72&&!economy){for(const dx of [-.12,.12])post(x+side*.36+dx,y,z+.36,.34,.012);box('timber',x+side*.36,y+.34,z+.36,.3,.014,.18);sphere('leaf',x+side*.36,y+.36,z+.36,.17,.04,.11);}
-  if(noise(t.id,821)>.7&&!economy)for(let k=0;k<3;k++)b.add('pot','pot',x-side*.4,y+(k<2?0:.1),z-.32+k%2*.08,.5,.5,.5,k<2?0:Math.PI/2,0,0);
+  if(noise(t.id,821)>.7&&!economy)for(let k=0;k<3;k++)b.add(JAR,'pot',x-side*.4,y+(k<2?0:.1),z-.32+k%2*.08,.5,.5,.5,k<2?0:Math.PI/2,0,0);
   if(level>=2&&noise(t.id,822)>.62&&!economy){box('stone',x-side*.46,y+.07,z,.03,.14,.6);tree(x-side*.38,z-.18,.32*growth);}
  };
  // Size follows standing. Every primitive of a design is scaled about its parcel: large works (Towns & trades v2)
@@ -762,11 +776,11 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
     for(const side of [-1,1]){
      for(const offset of [-.021,.021])box('wood',x,y+.068,z+.26*side+offset,.41,.017,.038);
      box('timber',x,y+.042,z+.26*side,.36,.02,.02);
-     for(const offset of [-.165,.165])box('stone',x+offset,y+.039,z+.26*side,.037,.052,.052);
+     for(const offset of [-.165,.165])box('hewn',x+offset,y+.039,z+.26*side,.037,.052,.052);
     }
    }
-   else if(t.id%3===1){awning(x-.18,z,y+.36,.34,.28,true);awning(x+.22,z+.1,y+.36,.34,.28,false);pot(x-.2,z+.2,y,.5);pot(x+.25,z+.28,y,.45);}
-   else box('stone',x,y+.05,z+.3,.6,.07,.1);
+   else if(t.id%3===1){counter(x-.18,z,y,t.id);counter(x+.22,z+.1,y,t.id+1);awning(x-.18,z,y+.36,.34,.28,true);awning(x+.22,z+.1,y+.36,.34,.28,false);pot(x-.33,z+.19,y,.42);pot(x+.37,z+.26,y,.36);}
+   else box('hewn',x,y+.05,z+.3,.6,.07,.1);
   }else if(t.terrain==='grass'){
    if(r>.955){const kind=treeFor(look,noise(t.id,12),extraTrees);kind==='pine'?pine(x+(noise(t.id,8)-.5)*.3,z+(noise(t.id,9)-.5)*.3,.75+noise(t.id,10)*.35):tree(x,z,.7,kind);}
    else if(r>.9&&(look.scrubOlive||look.trees.olive>0))olive(x+(noise(t.id,5)-.5)*.4,z+(noise(t.id,6)-.5)*.4,.55+noise(t.id,7)*.35);
@@ -823,6 +837,11 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
  // (townWalls), runs out to a landing close by and stops at the shore; a gate stands wherever a street passes through.
  const scenario=world.options?.scenario;
  if(scenario&&scenario!=='sicily-agyrium'){
+  // Junonia had only its boundary stones. Wolves were said to have pulled them up (Appian, Civil Wars 1.24).
+  if(world.geography?.placeId==='carthage')for(const {points} of townWalls(map))for(const [i,[px,pz]] of points.entries()){
+   const y=ground(px,pz),lean=(noise(i,91)-.5)*.5;
+   put('box','stone',px,y+.13,pz,.13,.3,.09,noise(i,17)*3,lean,lean*.6);
+  }
   const masonry=masonryOf(world);
   const blocks=cityArt?(masonry==='polygonal'?'polygonal':'ashlar'):'stone';
   const wallPut=(g,m,...args)=>put(g,m==='stone'?blocks:m,...args);

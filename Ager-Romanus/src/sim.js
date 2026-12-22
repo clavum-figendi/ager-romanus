@@ -1,3 +1,4 @@
+import {DOCKET_SITES} from './docket.js';
 import {caseIssue,decideCase,gateIssue} from './street-business.js';
 import {districtSize} from './district.js';
 import {canTend,estimate,practices,tendJobs,workTick,moisture,term as furrowTerm} from './furrows.js';
@@ -28,6 +29,7 @@ import {placeAnnexes,settlementSyntax,settlementIssue,executeSettlementCommand,v
 import {HAZARD_REVISION,hasSpatialFire,createFires,ignite,dailyFire,fightIssue,fightFire,validateFires} from './fire.js';
 import {firstGovernanceDemandDay,datedLatinObligation,republicanGovernance,validateGovernanceOptions,initializeGovernance,civicDutyLabor,comitiaLabor,governanceSyntax,validateGovernanceCommand,executeGovernanceCommand,governanceLevyIssue,departDilectus,returnDilectus,advanceGovernance,validateGovernance} from './republican-governance.js';
 import {householdFoodMarket} from './society-food.js';
+import {larderNote,townSupply} from './town-supply.js';
 import {constructionAllocation} from './construction-labor.js';
 export {constructionAllocation} from './construction-labor.js';
 import {advanceAgriculturalWork,initializeStapleWork} from './agriculture-work.js';
@@ -142,7 +144,10 @@ export function createWorld(seed=240,options={}) {
   w.routes.push({id:i+4,from:i,to:'city',type:'river',open:true,travelDays:4+i*2,capacity:1800-i*150,condition:100,closedUntil:0});
  });
  w.routes.sort((a,b)=>a.id-b.id);
- const {inventory,parcels,routes,levy,mapSize,atlasId,settling,districtHouse,deposits,...initial}=definition.initial;Object.assign(w,initial);Object.assign(w.deposits,deposits);Object.assign(w.inventory,inventory??{});
+ const {inventory,parcels,routes,levy,mapSize,atlasId,settling,districtHouse,townSupply,purses,deposits,...initial}=definition.initial;Object.assign(w,initial);
+ // What each class brought with it, in percent of the usual purse.
+ purses?.forEach((p,i)=>{w.cohorts[i].wealth=Math.floor(w.cohorts[i].wealth*p/100);});
+ Object.assign(w.deposits,deposits);Object.assign(w.inventory,inventory??{});
  if(Object.hasOwn(options,'founding')){w.options.founding={...options.founding};applyFounding(w,options.founding);}
  w.stats.grainLedger.initial=w.grain;w.stats.initialGrain=58000+w.grain;w.stats.commodityProduced={};
  w.authority=Object.fromEntries(Object.keys(w.authority).map(k=>[k,content.offices[definition.office].capabilities.includes(k)]));
@@ -230,7 +235,7 @@ function syntax(c,w) {
  if(type==='field')return newContracts(w)&&Object.keys(c).length===3&&int(c.estate,0,19)&&['hands','manure','seed'].includes(c.task);
  if(type==='convoy')return Object.keys(c).length===10&&int(c.limit,0,1000000000)&&w.routes.length===8&&
   w.routes.every(r=>Object.hasOwn(c,'r'+r.id)&&int(c['r'+r.id],0,10000))&&w.routes.some(r=>c['r'+r.id]>0);
- if(type==='civic.case')return !!w.civic&&Object.keys(c).length===4&&['camp','survey','granary'].includes(c.site)&&int(c.stage,1,2)&&int(c.choice,1,2);
+ if(type==='civic.case')return !!w.civic&&Object.keys(c).length===4&&['camp','survey','granary',...DOCKET_SITES].includes(c.site)&&int(c.stage,1,2)&&int(c.choice,1,2);
  if(type==='civic.patrol')return !!w.civic&&Object.keys(c).length===3&&int(c.tile,0,w.map.tiles.length-1)&&int(c.to,0,w.map.tiles.length-1);
  if(type==='civic.gates')return !!w.civic&&Object.keys(c).length===2&&typeof c.barred==='boolean';
  if(type==='civic.contract')return !!w.civic?.roll&&Object.keys(c).length===4&&int(c.neighbor,0,3)&&[200,400].includes(c.quantity)&&['cash','credit'].includes(c.terms);
@@ -698,7 +703,8 @@ function harvest(w,regionalEconomy=true) {
  for(const n of regionalEconomy?w.neighbors:[]) {
   const q=Math.floor(n.population*9*w.harvestForecast/100);n.grain+=q;w.stats.regionalProduced+=q;n.price=clamp(180-Math.floor(n.grain/150),75,240);
  }
- report(w,'agriculture','Harvest gathered',total+' grain from twenty estates; '+tax+' paid into the civic reserve. Labor available: '+labor+'%.',total<15000?'significant':'info');
+ const larder=larderNote(w);
+ report(w,'agriculture','Harvest gathered',total+' grain from twenty estates; '+tax+' paid into the civic reserve. Labor available: '+labor+'%.'+larder.text,larder.short?'urgent':total<15000?'significant':'info');
  schedule(w,w.day+360,2,'harvest');
 }
 const privateStock=w=>w.estates.reduce((a,e)=>a+e.grain,0);
@@ -942,7 +948,9 @@ function month(w,regionalEconomy=true) {
   const q=Math.min(350,n.grain),r=chooseRoute(w,n.id,q);
   if(q>0&&r&&w.cohorts[3].wealth>tradeCost(n,r,q)+1000) {depart(w,n.id,q,'market');break;}
  }
- const loss=Math.floor(w.grain/(complete(w,'granary')?1000:100));w.grain-=loss;w.stats.losses+=loss;w.stats.grainLedger.losses+=loss;
+ const crowded=Math.max(0,w.grain-(townSupply(w)?.room??Infinity)),loss=Math.floor(w.grain/(complete(w,'granary')?1000:100))+Math.floor(crowded/10);
+ if(crowded>=10&&w.day%90===0)report(w,'economy','Grain spoils outside the granary',Math.floor(crowded/10)+' units a month rot under awnings. A granary keeps 6,500 dry.','significant');
+w.grain-=loss;w.stats.losses+=loss;w.stats.grainLedger.losses+=loss;
  w.stats.priceHistory.push({day:w.day,price:w.price});w.stats.populationHistory.push({day:w.day,count:w.population});
  if(w.stats.priceHistory.length>240) w.stats.priceHistory.shift();if(w.stats.populationHistory.length>240) w.stats.populationHistory.shift();
  resources(w);maintenance(w);{const works=worksCount(w,k=>role(w,k));if(works.shipyard||works.fishery){const timber=w.timber;monthlyWorks(w,works);consumeCommodity(w,'timber',timber-w.timber);}}if(w.settlement)monthlySettlement(w,{report:(...a)=>report(w,...a),refresh:()=>refresh(w),addDecision:(...a)=>addDecision(w,...a)});refresh(w);privateInvestment(w);petitions(w);

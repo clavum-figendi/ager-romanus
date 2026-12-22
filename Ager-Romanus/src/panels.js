@@ -1,6 +1,7 @@
 import {districtNote, districtSize} from './district.js';
 import {provincialAccounts,provincialShare,targetedRelief,budgetLine,fiscalOutlook,residentUpkeep} from './civic-costs.js';
 import { priority, priorityLabels, roomAdvice } from './town-feedback.js';
+import { headline } from './street-news.js';
 import { settlersHTML } from './first-year-ui.js';
 import {escapeHTML as e,number as n,dateLabel as calendarDate,dayLabel,foodSummary,CATEGORY_LABELS,prose,whereabouts} from './view.js';
 import {HISTORY,historyFor} from './history.js';
@@ -94,7 +95,7 @@ function chronicle(w,context){
  const dateLabel=day=>calendarDate(day,w.startYearBCE??240);
  const categories=[...new Set(w.events.map(x=>x.category))].sort();
  const filter=context.logFilter||'all',shown=w.events.filter(x=>filter==='all'||x.category===filter),seen=new Map(),events=[];
- for(const x of shown){const k=x.provenance?null:x.title+'\n'+x.text,prior=k&&seen.get(k);if(prior){prior.ids.push(x.id);prior.repeats++;prior.first=x.day;}else{const y={...x,ids:[x.id],repeats:1,first:x.day};events.push(y);if(k)seen.set(k,y);}}
+ for(const x of shown.map(headline)){const k=x.provenance?null:x.title+'\n'+x.text,prior=k&&seen.get(k);if(prior){prior.ids.push(x.id);prior.repeats++;prior.first=x.day;}else{const y={...x,ids:[x.id],repeats:1,first:x.day};events.push(y);if(k)seen.set(k,y);}}
  return `<p class="intro">Harvests, petitions and turning points in the life of your town.</p><label class="small">Show <select id="log-filter"><option value="all">All reports</option>${categories.map(k=>`<option value="${e(k)}" ${filter===k?'selected':''}>${e(CATEGORY_LABELS[k]||k)}</option>`).join('')}</select></label>${events.map((x,i)=>`${i===CHRONICLE_FIRST?`<details class="log-older"><summary>Older reports · ${events.length-CHRONICLE_FIRST}</summary>`:''}<article data-reports="${e(x.ids.join(' '))}" class="log-entry ${e(x.severity)}"><time>${ico(CATEGORY_ICONS[x.category]??'chronicle',26)}<span>${e(dateLabel(x.day))}<br>${e(CATEGORY_LABELS[x.category]||x.category)}</span></time><div>${priority(w,x)==='routine'?'':`<span class="notice-label" data-priority="${priority(w,x)}">${priorityLabels[priority(w,x)]}</span>`}<h4>${e(x.title)}${x.repeats>1?` <span class="tag">${x.repeats}× since ${e(dateLabel(x.first))}</span>`:''}</h4><p>${e(prose(x.text))}</p>${chronicleDisclosure(x)}</div></article>`).join('')||'<p class="empty">No reports in this category yet.</p>'}${events.length>CHRONICLE_FIRST?'</details>':''}<p class="fine-print">The 150 most recent reports.</p>`;
 }
 function diagnostics(w,c){

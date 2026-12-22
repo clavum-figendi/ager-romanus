@@ -167,7 +167,9 @@ pub fn create_world(seed: &V, options: &V) -> R<W> {
     w.get("routes").sort_by(|a, b| a.f("id") - b.f("id"));
     let init = definition.get("initial");
     let (inv, parcels, routes, levy, atlas) = (init.get("inventory"), init.get("parcels"), init.get("routes"), init.get("levy"), init.get("atlasId"));
-    for (k, v) in init.entries() { if !["inventory", "parcels", "routes", "levy", "mapSize", "atlasId", "settling", "deposits", "districtHouse"].contains(&&*k) { w.set(&k, v); } }
+    for (k, v) in init.entries() { if !["inventory", "parcels", "routes", "levy", "mapSize", "atlasId", "settling", "deposits", "districtHouse", "townSupply", "purses"].contains(&&*k) { w.set(&k, v); } }
+    // What each class brought with it, in percent of the usual purse.
+    for (i, p) in init.get("purses").items().iter().enumerate() { let c = w.get("cohorts").at(i); c.set("wealth", floor(c.f("wealth") * p.n() / 100.0)); }
     w.get("inventory").assign(&inv.or(V::obj())); w.get("deposits").assign(&init.get("deposits").or(V::obj()));
     if options.has("founding") { w.get("options").set("founding", options.get("founding").deep_clone()); crate::founding::apply_founding(&w, &options.get("founding")); }
     let stats = w.get("stats");
@@ -651,7 +653,8 @@ fn harvest(w: &W, regional: bool) -> R<()> {
     if regional { for n in w.get("neighbors").items() {
         let q = floor(n.f("population") * 9.0 * w.f("harvestForecast") / 100.0); n.add("grain", q); w.get("stats").add("regionalProduced", q); n.set("price", clamp(180.0 - floor(n.f("grain") / 150.0), 75.0, 240.0));
     } }
-    report_s(w, "agriculture", "Harvest gathered", &format!("{} grain from twenty estates; {} paid into the civic reserve. Labor available: {}%.", num_to_string(total), num_to_string(tax), num_to_string(labor)), if total < 15000.0 { "significant" } else { "info" });
+    let (larder, short) = crate::town_supply::larder_note(w);
+    report_s(w, "agriculture", "Harvest gathered", &format!("{} grain from twenty estates; {} paid into the civic reserve. Labor available: {}%.{larder}", num_to_string(total), num_to_string(tax), num_to_string(labor)), if short { "urgent" } else if total < 15000.0 { "significant" } else { "info" });
     sched(w, w.f("day") + 360.0, 2.0, "harvest");
     Ok(())
 }
@@ -958,7 +961,10 @@ fn month(w: &W, regional: bool) -> R<()> {
             if let Some(r) = r { if q > 0.0 && w.get("cohorts").at(3).f("wealth") > trade_cost(&n, &r, q) + 1000.0 { depart(w, n.f("id"), q, "market", None)?; break; } }
         }
     }
-    let loss = floor(w.f("grain") / if complete(w, "granary") != 0.0 { 1000.0 } else { 100.0 }); w.add("grain", -loss); w.get("stats").add("losses", loss); w.get("stats").get("grainLedger").add("losses", loss);
+    let crowded = max(0.0, w.f("grain") - crate::town_supply::town_supply(w).map_or(f64::INFINITY, |s| s.room));
+    let loss = floor(w.f("grain") / if complete(w, "granary") != 0.0 { 1000.0 } else { 100.0 }) + floor(crowded / 10.0);
+    if crowded >= 10.0 && w.f("day") % 90.0 == 0.0 { report_s(w, "economy", "Grain spoils outside the granary", &format!("{} units a month rot under awnings. A granary keeps 6,500 dry.", num_to_string(floor(crowded / 10.0))), "significant"); }
+    w.add("grain", -loss); w.get("stats").add("losses", loss); w.get("stats").get("grainLedger").add("losses", loss);
     let stats = w.get("stats");
     stats.get("priceHistory").push(obj! {"day" => w.f("day"), "price" => w.f("price")}); stats.get("populationHistory").push(obj! {"day" => w.f("day"), "count" => w.f("population")});
     if stats.get("priceHistory").len() > 240 { stats.get("priceHistory").shift(); } if stats.get("populationHistory").len() > 240 { stats.get("populationHistory").shift(); }

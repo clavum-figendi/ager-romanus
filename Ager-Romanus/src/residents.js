@@ -87,7 +87,7 @@ export function weigh(w,meals){
  if(!r)return;
  syncHomes(w);
  r.market=[];
- for(const {g,need,fed,borrowed,limited} of meals){
+ for(const {g,need,fed,borrowed,limited,cut} of meals){
   if(!need)continue;
   const homes=r.homes.filter(h=>h.group===g.id);
   // A rotating start prevents the same last household always going hungry.
@@ -99,7 +99,7 @@ export function weigh(w,meals){
    const loan=Math.ceil(credit*n/total);
    left-=extra;credit-=loan;total-=n;
    r.market.push({id:h.id,group:g.id,day:w.day,need:n*3,fed:q,loan,
-    name:identity(w,h.people[0]).name,why:q===n*3?'':limited?'No saleable grain above seed':'Household cash and credit exhausted'});
+    name:identity(w,h.people[0]).name,why:q===n*3?'':cut?'No cart or market within reach':limited?'No saleable grain above seed':'Household cash and credit exhausted'});
   }
  }
 }

@@ -146,7 +146,7 @@ export function addTuscanTemple(put,x,ground,z,detailed=true){
  box('timber',0,.669,-.049,.79,.036,.81);box('painted-palmettes',0,.710,-.049,.8,.057,.82);box('marble',0,.748,-.049,.834,.018,.85);at('pediment','ochre',0,.754,-.049,.84,.164,.852);
  for(const end of [-1,1]){const face=-.049+end*.43;at('pediment','red',0,.764,face,.708,.123,.013);at('sphere','gold',0,.812,face+end*.01,.037,.038,.009);
   for(const sign of [-1,1]){at('box','marble',sign*.213,.838,face,.457,.018,.035,0,0,-sign*.373);at('box','gold',sign*.114,.805,face+end*.011,.084,.01,.01,0,0,-sign*.29);}}
- for(const sign of [-1,1]){at('box','roof',sign*.215,.849,-.049,.472,.034,.90,0,0,-sign*.373);if(detailed)for(let i=0;i<12;i++)at('sphere','pot',sign*.432,.782,-.468+i*.077,.014,.022,.015);at('pot','pot',sign*.405,.765,.387,.29,.49,.29);}
+ for(const sign of [-1,1]){at('box','roof',sign*.215,.849,-.049,.472,.034,.90,0,0,-sign*.373);if(detailed)for(let i=0;i<12;i++)at('sphere','pot',sign*.432,.782,-.468+i*.077,.014,.022,.015);at(detailed?'jar':'pot','pot',sign*.405,.765,.387,.29,.49,.29);}
  at('cylinder','roofDark',0,.947,-.049,.023,.90,.023,Math.PI/2);
  if(detailed){
   // Paired timber doors, bronze strap hinges, a recessed coffered porch and
@@ -179,7 +179,7 @@ export function addTuscanTemple(put,x,ground,z,detailed=true){
  * amphorae, timber stacks, vegetable rows. */
 export function furnishYard(put,tile,role,x,y,z,shopfront=false,detailed=true){
  // The software path keeps one jar per yard to hold its triangle budget.
- let jars=0;const id=tile.id,at=(shape,m,dx,h,dz,w,sy,d,rx=0,ry=0,rz=0)=>put(shape,m,x+dx,y+h,z+dz,w,sy,d,rx,ry,rz),jar=(dx,dz,s)=>{if(detailed||!jars++)at('pot','pot',dx,.026,dz,s,s,s);};
+ let jars=0;const id=tile.id,at=(shape,m,dx,h,dz,w,sy,d,rx=0,ry=0,rz=0)=>put(shape,m,x+dx,y+h,z+dz,w,sy,d,rx,ry,rz),jar=(dx,dz,s)=>{if(detailed||!jars++)at(detailed?'jar':'pot','pot',dx,.026,dz,s,s,s);};
  if(role==='housing'){
   const side=id%2===0?1:-1;
   if(shopfront){for(const dx of [-.16,.16])for(const dz of [.26,.45])at('cylinder','timber',dx,.159,dz,.011,.27,.011);
@@ -199,7 +199,7 @@ export function furnishYard(put,tile,role,x,y,z,shopfront=false,detailed=true){
  }else if(role==='granary'||role==='workshop'||role==='smithy'){
   for(let i=0;i<5;i++)jar(-.37+i%3*.082,.31+Math.floor(i/3)*.08,.54+(i%2)*.12);
   for(let i=0;i<3;i++)at('cylinder','timber',.32,.07+i*.047,.35,.031,.24,.031,0,0,Math.PI/2);
- }else if(role==='farm')for(let i=0;i<3;i++){at('box','earth',-.28+i*.095,.033,.34,.081,.026,.21);for(let j=0;j<3;j++)at('sphere','shrub',-.28+i*.095,.07,.25+j*.072,.031,.044,.029);}
+ }else if(role==='farm')for(let i=0;i<3;i++){at('box','earth',-.28+i*.095,.033,.34,.081,.026,.21);for(let j=0;j<3;j++)at(detailed?'sphere':'foliage','shrub',-.28+i*.095,.07,.25+j*.072,.031,.044,.029);}
 }
 
 // Red stores building shade, green trampled earth. One map shades grass, fields and streets, so a

@@ -6,6 +6,7 @@ import {protectedSites} from './quarter.js';
 import { TOWNS } from './towns.js';
 import { roll } from './kernel.js';
 import { insideCircuit } from './town-circuit.js';
+import { hasTownSupply } from './town-supply.js';
 export { insideCircuit };
 
 const near4 = (map, t) => [[0, -1], [-1, 0], [1, 0], [0, 1]].map(([dx, dy]) => map.tiles[(t.y + dy) * map.width + t.x + dx]).filter(n => n && Math.abs(n.x - t.x) + Math.abs(n.y - t.y) === 1);
@@ -37,10 +38,15 @@ export function prepareGround(w) {
   const sea = distances(map, t => t.ground === 'sea', 3), broad = distances(map, t => water(t) && open(t), 3);
   // The settled core has long been drained: no marsh within 12 parcels of the forum.
   const forum = map.tiles.find(t => t.building?.type === 'forum'), urban = t => forum && Math.max(Math.abs(t.x - forum.x), Math.abs(t.y - forum.y)) < 12;
+  const low = t => t.owner === 'public' && t.terrain === 'grass' && t.elevation <= 1 && !urban(t), wet = t => roll(w, 'marsh', t.id, 100) < (broad[t.id] <= 2 ? 55 : 25);
+  // Wet ground gathers. In campaigns with the town's supply whole hollows about five parcels wide are wet or dry, and
+  // never at the foot of rock; before, wet parcels lay scattered one by one, on capes as in lagoons.
+  const gathers = hasTownSupply(w), rock = gathers && distances(map, t => t.terrain === 'hill', 3);
+  const pooled = t => { const row = Math.floor(t.y / 4); return rock[t.id] > 2 && roll(w, 'wetland', row * 64 + Math.floor((t.x + row % 2 * 2) / 5), 100) < (broad[t.id] <= 2 ? 45 : 15); };
   let marsh = 0;
   for (const t of map.tiles) {
     if (water(t) || t.building || t.road || t.estateId !== undefined) continue;
-    if (t.owner === 'public' && t.terrain === 'grass' && t.elevation <= 1 && !urban(t) && marsh < 160 && roll(w, 'marsh', t.id, 100) < (broad[t.id] <= 2 ? 55 : 25)) { t.ground = 'marsh'; marsh++; }
+    if (low(t) && marsh < 160 && (gathers ? pooled(t) : wet(t))) { t.ground = 'marsh'; marsh++; }
     else if (sea[t.id] === 1) t.ground = 'shore';
   }
 }

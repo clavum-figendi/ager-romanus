@@ -1409,7 +1409,9 @@ body.photo #hover-card {display:none;}
 .ledger-nav { position: sticky; top: -1px; z-index: 2; display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 0; margin-bottom: 6px; background: var(--paper, #eee6d0); border-bottom: 1px solid var(--border); }
 .ledger-nav button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: #fff8e8; font: inherit; font-size: .9rem; cursor: pointer; }
 .ledger-nav button:hover { background: #f6e7b7; }
-h3.with-ico { display: flex; align-items: center; gap: 8px; }
+h3.with-ico, .town-supply .with-ico { display: flex; align-items: center; gap: 8px; }
+.town-supply .row .with-ico { margin: 0; }
+.town-supply .meter + small { display: block; margin-bottom: 14px; }
 .choice[disabled] { opacity: .6; cursor: not-allowed; }
 .choice-why { display: block; color: #8a2f1c; font-style: normal; }
 /* Civic registers read as tabbed ledgers: the row of buttons chooses one, and only that one is shown. */

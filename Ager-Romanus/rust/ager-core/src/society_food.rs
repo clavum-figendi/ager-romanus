@@ -2,6 +2,7 @@
 use crate::legal_population::legal_populations;
 use crate::sim::{buy_food, report, report_s};
 use crate::society::{advance_society, allocate, publish_society, reconcile_society};
+use crate::town_supply::{supply_fault, town_supply};
 use crate::value::*;
 use crate::{arr, obj};
 /// Monthly earnings per hundred households: labourers, smallholders, artisans, landed (society-food.js).
@@ -10,8 +11,13 @@ const WAGES: [f64; 4] = [420.0, 200.0, 500.0, 400.0];
 const HIRED: f64 = 70.0;
 /// Cash a household keeps in hand, by stratum, before it spends.
 const RESERVE: [f64; 4] = [12.0, 20.0, 60.0, 400.0];
+const CUT: &str = "Bread is not reaching the table";
 pub fn household_food_market(w: &V, markets: f64, well: f64) -> R<()> {
     reconcile_society(w)?;
+    let supply = town_supply(w); let share = supply.as_ref().map_or(100.0, |s| s.share); let water = supply.as_ref().map_or(well != 0.0, |s| s.water == 100.0);
+    if let Some(s) = supply.as_ref().filter(|s| s.share < 100.0) {
+        if !w.get("events").some(|e| e.is("title", CUT) && w.f("day") - e.f("day") < 90.0) { report_s(w, "economy", CUT, &format!("{} Homes get {}% of the usual bread.", supply_fault(s), num_to_string(share)), "urgent"); }
+    }
     let groups = w.get("society").get("groups"); let settlements = arr![]; let lp = legal_populations(w);
     let creditor = groups.find(|g| g.f("cohort") == 3.0);
     let options = w.get("options");
@@ -62,7 +68,7 @@ pub fn household_food_market(w: &V, markets: f64, well: f64) -> R<()> {
     let mut meals = Vec::with_capacity(bids.len());
     for g in bids {
         let need = g.f("count") * 3.0; let mut fed = min(need, g.f("inventory")); g.add("inventory", -fed);
-        let missing = need - fed;
+        let missing = min(need - fed, floor(need * share / 100.0));
         let enslaved = lp && g.is("legalCondition", "enslaved");
         if enslaved { let controller = groups.find(|x| x.get("id").same(&g.get("controller"))); let q = min(controller.f("wealth"), max(0.0, ceil(min(missing, stock()) * price / 100.0) - g.f("wealth"))); controller.add("wealth", -q); g.add("wealth", q); }
         let mut purchase = minn(&[missing, floor(g.f("wealth") * 100.0 / price), stock()]); let mut borrowed = 0.0;
@@ -95,7 +101,7 @@ pub fn household_food_market(w: &V, markets: f64, well: f64) -> R<()> {
         let access = if need != 0.0 { floor(fed * 100.0 / need) } else { 100.0 };
         g.set("food", floor((g.f("food") + access * 2.0) / 3.0)); g.set("hungryMonths", if access < 85.0 { g.f("hungryMonths") + 1.0 } else { 0.0 });
         g.set("lastMarket", obj! {"day" => w.f("day"), "need" => need, "purchased" => purchase, "consumed" => fed, "borrowed" => borrowed, "access" => access});
-        g.set("health", clamp(g.f("health") + if g.f("food") >= 85.0 { 1.0 } else if g.f("food") >= 70.0 { -1.0 } else { -3.0 } + if well != 0.0 { 1.0 } else { -2.0 }, 10.0, 100.0));
+        g.set("health", clamp(g.f("health") + if g.f("food") >= 85.0 { 1.0 } else if g.f("food") >= 70.0 { -1.0 } else { -3.0 } + if water { 1.0 } else { -2.0 }, 10.0, 100.0));
         if g.f("food") < 35.0 && g.f("count") > 5.0 && !enslaved { let leaving = max(1.0, floor(g.f("count") / 100.0)); g.add("count", -leaving); report_s(w, "population", "Households leave", &format!("Persistent hunger drives {} residents away from {}.", num_to_string(leaving), g.sv("name")), "urgent"); }
     }
     for s in settlements.items() { groups.find(|g| g.get("id").same(&s.get("owner"))).add("wealth", s.f("cost")); }

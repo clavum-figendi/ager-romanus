@@ -1,3 +1,4 @@
+import { MARKET_WALK, townSupply } from './town-supply.js';
 // Plain-language fact sheets for the inspector: what a work does, how it is doing right now,
 // and what the ground under it means. Read-only: every figure comes from the world state or
 // the rules that act on it, so the sheet never promises an effect the simulation lacks.
@@ -97,13 +98,16 @@ export function parcelFacts(world, id) {
     else {
       const reached = connectedRoads(map), road = hasRoadAccess(map, id, reached);
       // A forum with no street beside it cuts every work off at once: the fault is named at the forum, and each work says where to look.
-      const forumCut = reached.size === 0;
+      const forumCut = reached.size === 0, supply = ['granary', 'market', 'macellum', 'farm'].includes(role) ? townSupply(world) : null;
       if (role === 'forum') { if (forumCut) add('road', 'No street touches the forum. Draw a road from here to the nearest street: until then no work counts as joined to the town.', 'bad'); }
       // Only a worksite depends on its street. Everything else serves by distance, so a well in a courtyard is not at fault.
       else if (needsStreet(d) && t.owner !== 'private') add('road', road ? 'A street joins it to the forum: its materials are hauled to the public store.' : forumCut ? 'No street touches the forum yet, so nothing can be hauled from here.' : 'No street to the forum: what it cuts cannot be hauled to the public store. Draw a road to it.', road ? 'ok' : 'bad');
       if (t.owner !== 'private') add('coin', `Upkeep 3 coins a month${b.condition < 100 ? ', which mends it by 2%' : ''}. Unpaid, it decays.`, b.condition < 25 ? 'bad' : b.condition < 60 ? 'warn' : '');
       if (world.settlement && serviceRadius(d)) { const radius = serviceRadius(d), n = houses(radius); add('housing', `Serves ${plural(n, 'house')} within ${radius} parcels.`, n ? 'ok' : 'warn'); }
       if (role === 'granary') add('grain', `Keeps ${world.grain.toLocaleString('en')} grain. About ${Math.floor(world.grain / 1000)} spoils each month, instead of ${Math.floor(world.grain / 100)} without it.`);
+      if (supply && role === 'granary') add('granary', `The town has dry room for ${supply.room.toLocaleString('en')}. What lies beyond that loses a tenth each month.`, world.grain > supply.room ? 'bad' : 'ok');
+      if (supply && ['market', 'macellum'].includes(role)) add('bread', road ? `${supply.served} of ${plural(supply.homes, 'home')} are within ${MARKET_WALK} parcels of a market and on a street.` : 'No street joins it to the forum, so no bread is sold here.', !road ? 'bad' : supply.market < 100 ? 'warn' : 'ok');
+      if (supply && role === 'farm') add('road', road ? 'Its grain goes to town by cart.' : 'No road to the forum. Its grain goes on men’s backs.', road ? 'ok' : 'warn');
       if (role === 'housing') {
         const capacity = world.settlement ? houseCapacity(world, b.level) : 28;
         // The comfort card below gives the house's own room where houses grow; the sheet gives the town's.

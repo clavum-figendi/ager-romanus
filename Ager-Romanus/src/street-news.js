@@ -9,6 +9,13 @@ const iconFor = t => t.kind === 'envoy' ? 'route' : t.kind === 'ship' ? 'landing
 const badge = (icon, text) => ico(icon, 20) + '<span>' + e(text) + '</span>';
 const eta = t => t.left > 0 ? t.left + ' d' : 'today';
 
+const ANSWER = 'The council answers';
+/** A council answer is headed by its own business, or every ruling in the record would carry the same name. */
+export function headline(ev) {
+  const cut = ev.title === ANSWER ? ev.text.indexOf(': ') : -1;
+  return cut < 0 ? ev : { ...ev, title: ev.text.slice(0, cut), text: `The council answered: ${ev.text.slice(cut + 2)}` };
+}
+
 // Keep only observations for the current campaign. Site locations never enter save data.
 export class StreetNews {
   constructor(layer, button) {
@@ -103,8 +110,8 @@ export class StreetNews {
     for (const trip of this.trips) lines.push(`<button class="news-row" data-trip="${e(String(trip.id))}">${badge(iconFor(trip), trip.label)}<b>${trip.out ? 'Outbound' : 'Inbound'} · ${eta(trip)}</b></button>`);
     for (const [id, type] of this.sites) lines.push(`<button class="news-row" data-tile="${id}">${badge('construction', defs[type].name)}<b>${w.map.tiles[id].building.progress}% · Locate</b></button>`);
     // The latest few: the Chronicle keeps the whole record, and this page is for what is on the road or being built.
-    const rows = w.events.slice(0, 10).map(ev => {
-      const tile = this.anchors.get(ev.id), petition = w.decisions.some(d => d.title === ev.title);
+    const rows = w.events.slice(0, 10).map(headline).map(ev => {
+      const tile = this.anchors.get(ev.id), petition = !ev.text.startsWith('The council answered: ') && w.decisions.some(d => d.title === ev.title);
       const action = petition ? 'data-panel="council"' : tile !== undefined ? 'data-tile="' + tile + '"' : 'data-panel="chronicle"';
       return `<button class="news-row ${ev.severity}" ${action}>${ico(ev.severity === 'urgent' ? 'warning' : ALIAS[ev.category] ?? ev.category, 24)}<span><strong>${e(ev.title)}</strong><small>${e(date(ev.day))} · ${e(prose(ev.text))}</small></span><b>${petition ? 'Answer' : tile !== undefined ? 'Locate' : 'Chronicle'}</b></button>`;
     });

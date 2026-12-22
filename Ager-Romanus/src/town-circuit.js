@@ -200,8 +200,11 @@ export function hillCircuit(map,place,points) {
   };
   return [...arc(rim),...arc(rim.reverse())];
 }
-/** Wall runs as { points, closed }. */
+// Roman Carthage had no walls before 425 CE, so neither Junonia nor Caesar's colony is given any.
+const UNWALLED = new Set(['carthage']);
+/** Wall runs as { points, closed }: none where the town had no walls. */
 export function townWalls(map,place) {
+  if (UNWALLED.has(place)) return [];
   const { width: W, height: H, tiles } = map, mask = enceinte(map), out = new Map(), into = new Map(), key = (x, y) => y * (W + 1) + x;
   const edge = (x0, y0, x1, y1) => { const k = key(x0, y0); if (!out.has(k)) out.set(k, []); out.get(k).push([x1, y1]); into.set(key(x1, y1), (into.get(key(x1, y1)) ?? 0) + 1); };
   const wall = (x, y) => !(x >= 0 && y >= 0 && x < W && y < H) ? false : !mask[y * W + x] && tiles[y * W + x].terrain !== 'water';

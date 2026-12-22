@@ -43,6 +43,7 @@ pub mod society_religion;
 pub mod society_validation;
 pub mod towns;
 pub mod town_houses;
+pub mod town_supply;
 pub mod inscriptions;
 pub mod transport_graph;
 

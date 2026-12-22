@@ -50,7 +50,14 @@ export class HinterlandView{
  hitEntity(p){const h=this.model?.hamlets.find(h=>Math.hypot(p.x-h.x,(p.y-h.y)*.72)<36/this.scale);if(h)return {kind:'hamlet',id:h.id};const e=this.model?.estates.find(e=>inside(p.x,p.y,e.polygon));return e?{kind:'estate',id:e.id}:null;}
  resize(width=this.canvas.clientWidth||1100,height=this.canvas.clientHeight||760){if(this.destroyed)return;this.width=Math.max(1,width);this.height=Math.max(1,height);const dpr=pixelDensity(this.width,this.height,globalThis.devicePixelRatio,'map');this.dpr=dpr;this.canvas.width=Math.round(width*dpr);this.canvas.height=Math.round(height*dpr);this.draw();}
  get originY(){return this.width<600?this.height*.38:this.height/2+65;}
- get scale(){return Math.max(.08,Math.min(this.width/1100,Math.max(180,this.height-170)/590))*this.zoom;}
+ // A tall screen shows the sheet from edge to edge of its height, not a strip of it with nothing above and below.
+ get tall(){return this.height>this.width;}
+ get scale(){return Math.max(.08,Math.min(this.width/1100,Math.max(180,this.height-170)/590),this.tall?this.height/(.72*RURAL_HEIGHT):0)*this.zoom;}
+ /** Keeps the edges of the sheet outside a tall screen. */
+ hold(){
+  const s=this.scale,x=this.width/2/s,up=this.originY/(.72*s),down=(this.height-this.originY)/(.72*s),between=(v,a,b)=>a>b?(a+b)/2:Math.max(a,Math.min(b,v));
+  this.center={x:between(this.center.x,x,RURAL_WIDTH-x),y:between(this.center.y,up,RURAL_HEIGHT-down)};
+ }
  reliefHeight(x,y){return this.relief?.at&&this.model?.geo?this.relief.at(x,y)*Math.sqrt(1-.72*.72):0;}
  project(x,y){return {x:(x-this.center.x)*this.scale+this.width/2,y:((y-this.center.y)*.72-this.reliefHeight(x,y))*this.scale+this.originY};}
  unproject(x,y){
@@ -65,8 +72,8 @@ export class HinterlandView{
   this.draw();
   return !!this.relief;
  }
- zoomBy(f){if(f>1&&this.zoom>=4&&this.crossScale?.())return;this.zoom=Math.max(.6,Math.min(4,this.zoom*f));this.draw();}
- resetCamera(){const town=this.model?.geo?.town;this.zoom=this.width<600?2.5:town?.95:1.15;this.center=town?{x:town.x,y:town.y-40}:this.width<600?{x:240,y:270}:{x:590,y:450};this.draw();}
+ zoomBy(f){if(f>1&&this.zoom>=4&&this.crossScale?.())return;this.zoom=Math.max(this.tall?1:.6,Math.min(4,this.zoom*f));this.draw();}
+ resetCamera(){const town=this.model?.geo?.town;this.zoom=this.tall&&town?1.15:this.width<600?2.5:town?.95:1.15;this.center=town?{x:town.x,y:town.y-40}:this.width<600?{x:240,y:270}:{x:590,y:450};this.draw();}
  screenForEntity(selection,id){if(typeof selection==='string')selection={kind:selection,id};const e=(selection?.kind==='hamlet'?this.model?.hamlets:this.model?.estates)?.find(e=>e.id===selection?.id);return e?this.project(e.x,e.y):null;}
  focusTraveller(id){const point=this.partyPositions?.get(id);if(!point)return false;this.center={...point};this.zoom=Math.max(this.zoom,1.35);this.draw();return true;}
  focusThreat(id){const point=this.threatPositions?.get(id);if(!point)return false;this.center={x:point.x,y:point.y};this.zoom=Math.max(this.zoom,this.width<600?2.5:1.6);this.draw();return true;}
@@ -251,7 +258,7 @@ export class HinterlandView{
   else if(w.living?.war){const [x,y]=at(bearing(0)+.3,.5);spearmen(x,y,12,'#a5483a','#b8893a');c.fillStyle='#a5483a';c.fillRect(x-24,y-40,2,30);c.fillRect(x-22,y-40,14,9);tag(x,y+12,'A Roman column on the march','#f0d9a0');}
  }
  draw(){
-  if(this.destroyed||!this.visible||!this.ctx)return;const c=this.ctx,s=this.scale;c.setTransform(this.dpr,0,0,this.dpr,0,0);
+  if(this.destroyed||!this.visible||!this.ctx)return;if(this.tall&&this.model?.geo)this.hold();const c=this.ctx,s=this.scale;c.setTransform(this.dpr,0,0,this.dpr,0,0);
   const sky=c.createLinearGradient?.(0,0,0,this.height);if(sky?.addColorStop){sky.addColorStop(0,'#c3d4bd');sky.addColorStop(.22,'#a7b78b');sky.addColorStop(1,'#6b8152');c.fillStyle=sky;}else c.fillStyle='#96aa79';c.fillRect(0,0,this.width,this.height);
   if(!this.model)return;
   if(this.relief&&this.model.geo){this.villages=[];this.relief.draw(this,c);return;}

@@ -13,7 +13,7 @@ export function openingContent(content, w, { surveyed = true, approach = true } 
   const { hash: _hash, ...next } = structuredClone(approach && campaignGoals(w) ? approachContent(content, w) : content);
   // The founded colony is not in the catalogue until a survey puts it there; on the older survey it comes with the world.
   const scenario = next.scenarios[w.options.scenario] ??= structuredClone(getContent(w).scenarios[w.options.scenario]);
-  openGround(scenario.initial, w.map.tiles);
+  openGround(scenario.initial, w.map.tiles, w.options.scenario);
   next.hash = canonicalHash(next);
   return deepFreeze(next);
 }

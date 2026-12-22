@@ -1,3 +1,4 @@
+import {townSupply} from './town-supply.js';
 import {getBuildings} from './content.js';
 import {SETTLEMENT_VISUALS} from './settlement-catalog.js';
 import {publicStock} from './logistics.js';
@@ -37,6 +38,9 @@ export function cityDiagnostics(world){
  const reached=connectedRoads(world.map),isForum=t=>t.building?.type==='forum'||t.building?.role==='forum',forumCut=reached.size===0&&world.map.tiles.some(isForum);
  for(const t of world.map.tiles){if(!t.building)continue;const s=parcelStatus(world,t.id);if(s?.state==='Blocked'||s?.state==='Needs repair')add('block:'+s.blocker,s.blocker,t.id,'resources',s.panel);if(t.building.progress<100)add('construction','Works under construction',t.id,'density');if(t.owner==='public'&&!hasRoadAccess(world.map,t.id,reached)){if(forumCut){if(isForum(t))add('forum','No street touches the forum, so no work counts as joined to the town. Draw a road from the forum to the nearest street.',t.id,'access','land');}else if(needsStreet(getBuildings(world)[t.building.type]))add('access','Worksites with no street to the forum: what they cut cannot be hauled',t.id,'access','land');}}
  for(const s of world.logistics?.stores??[])if(world.map.tiles[s.tile].owner==='public'&&Object.values(s.goods).some(q=>q>0))add('stock','Materials waiting at outlying stores',s.tile,'resources');
+ const supply=townSupply(world);
+ if(supply?.market<100)for(const t of supply.cutHomes)add('no-market','Homes no market can supply',t.id,'resources');
+ if(supply?.haul<100)for(const t of supply.cutFarms)add('no-cart','Farms without a road to the forum',t.id,'resources');
  return [...groups.values()];
 }
 export function minimapTile(map,x,y){return Math.min(map.height-1,Math.max(0,Math.floor(y*map.height)))*map.width+Math.min(map.width-1,Math.max(0,Math.floor(x*map.width)));}

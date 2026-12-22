@@ -1,5 +1,24 @@
 # Ager Romanus handoff
 
+## 1.85.0 · From field to table
+
+* **The rule** is `src/town-supply.js` and its twin `rust/ager-core/src/town_supply.rs`. `townSupply(w)` returns null unless the content sets `initial.townSupply`. It is read once a month by `householdFoodMarket` (food and health), by `month` (spoilage) and by `harvest` (`larderNote`). The thresholds at the top of the file are balance choices: every town opens at 100%, which `tests/town-supply.test.js` holds.
+* **Content**: `openGround` writes `townSupply` and `purses` (percent of the usual opening wealth, by class). Both validators know them. `hasTownSupply` also gathers marsh into hollows in `prepareGround`.
+* **What the player sees**: `src/town-supply-ui.js` (the panel, and `removalWarning` before a demolition), the parcel cards, `cityDiagnostics`.
+* **Hearings**: `src/docket.js`, offered by `streetCase` after the older cases, so journals already written replay as before. JavaScript only, like the rest of the civic year.
+* **Maps**: `townsOf` in `src/dispatch.js` gives each neighbour the painted corner nearest its bearing. `UNWALLED` in `src/town-circuit.js`. `hold` in `src/hinterland-view.js` keeps the sheet over a tall screen.
+* **World map**: `hold` in `src/regional-view.js` keeps the camera inside the surveyed bounds. `headline` in `src/street-news.js` names council answers in the lists only; the stored reports are unchanged.
+* **Scene**: the material `hewn`, the geometry `jar`, and `counter` in `src/scene-architecture.js`. The cloth is two-sided: awnings could not be seen from beneath.
+* **WebAssembly** rebuilt with Ubuntu's rustc 1.97.1. Ten conformance vectors, those on surveyed plans, have new pins; the other 45 are what they were.
+
+### Checks
+
+Unit: 1,087 tests, all passing, with `rust-core.test.js` run to its end. Browser: all 95 checks pass, including the three that 1.84.0 left failing. `imported-art.offline` did not know that some low houses are drawn without an imported model; `hinterland-browser` lacked `three` in its import map; `regional.browser` had found a real fault, the sea over Gaul. `lessons.browser` timed out once in the full run and passed alone. Saves and replays made with 1.84.0 in all 21 campaigns give the same state hashes here, 200 days further on as well.
+
+Balance, 21 towns, seed 240, one scripted player: razing every public work and street now leaves 45% of the usual bread and about 430 people after two years; before, 95% and more. The script is a poor player: wartime Ostia ran it out of money and to 55% fed. No person has played a full term on the new rules, no real phone was used, and nobody has listened to the sound.
+
+The scene at the software budget has one draw call to spare (159 of 160). Goods on the stalls and the round `jar` are kept simpler there.
+
 ## 1.84.0 · One hand
 
 A fifth interface pass. Every panel, tab, tray, lens, parcel card and map scale was opened in Ostia and Cosa at 1280 by 800 and at 390 by 844, with the guided year, a lesson and the founding of a colony. No simulation rule changed. The changelog lists what the player sees; this is where things are.

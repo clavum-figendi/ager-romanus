@@ -1,5 +1,37 @@
 # Ager Romanus · Changelog
 
+## 1.85.0 · From field to table
+
+The town now feeds its people, or fails to. New campaigns open under these rules. Saves and replays already made keep the rules they began with.
+
+**The town matters**
+
+- Carts need a road. Three farms on a street to the forum bring in the whole harvest; with fewer, porters and pack animals carry part of it.
+- Homes need a market. Half of them must have a street and a market within 12 parcels. Without one, only the stalls in the forum sell bread.
+- Grain needs a roof. Each granary keeps 6,500 dry and sheds another 1,000. A tenth of anything beyond that is lost each month.
+- Water is judged by reach as well: half the homes must be within 10 parcels of a well or a cistern, or health falls.
+- Before, a town with every street, market and granary pulled down ate as well as any other for two years, and grew richer. Now it is hungry within four months.
+- People → Households shows the chain link by link. Demolishing asks first, and says what the town would lose. Markets, granaries and farms say it on their own cards, and Overview points to the homes and farms that are cut off.
+- After each harvest the report says how many months of bread are in store, and warns when they will not last until the next.
+
+**Towns that differ**
+
+- Labourers, tenants, craftsmen and the landed bring different purses to each town. The first shortage used to be the same in eighteen of twenty-one.
+- Marsh lies in real hollows by the water. It was scattered parcel by parcel, even on the cape of Cosa.
+
+**A council with business all year**
+
+- Ten new local disputes, one every four months, for the whole term. Each comes back twelve days after the first ruling, and the same four households keep returning. Before, almost all hearings were over by the summer of the first year. Campaigns already under way hear them too.
+
+**Maps and streets**
+
+- The convoy map puts each neighbour in its own quarter of the sky. Rome stood south-east of Ostia.
+- Junonia has boundary stones instead of a city wall. Roman Carthage was not walled before 425 CE.
+- On a phone, Country fills the screen, and 3D relief stays on once chosen.
+- The world map always fills the window. Past its northern edge it used to draw open sea over Gaul.
+- In the reports a council answer is headed by its own business, not "The council answers" every time.
+- The forum is built of dressed stone that no longer looks like planks. The market stalls sell bread, fruit and cloth, and jars are round. Awnings can be seen from underneath, and posts and tables are oak instead of mahogany.
+
 ## 1.84.0 · One hand
 
 A fifth walk through every panel, tab, tray, lens, map and widget, on a desktop and on a phone. No rule of the simulation changes; saves and replays play on as they were.

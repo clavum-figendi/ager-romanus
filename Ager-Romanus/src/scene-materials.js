@@ -24,7 +24,7 @@ function speckle(S,wood){
 }
 function texture(kind,size=512){
  const S=size,canvas=document.createElement('canvas');canvas.width=canvas.height=S;const c=canvas.getContext('2d'),k=S/256;
- const base={grass:'#8d995e',earth:'#b6a27a',stone:'#bcae8f',plaster:'#e6d7b4',roof:'#b06b54',wood:'#8a6946',wheat:'#c9ad62',water:'#3a817e',linen:'#d8cba7'};
+ const base={grass:'#8d995e',earth:'#b6a27a',stone:'#bcae8f',plaster:'#e6d7b4',roof:'#b06b54',wood:'#8a6946',wheat:'#c9ad62',water:'#3a817e',linen:'#d8cba7',hewn:'#cdc1a4'};
  c.fillStyle=base[kind]||base.earth;c.fillRect(0,0,S,S);
  const wrap=(fn)=>{for(const dx of [-S,0,S])for(const dy of [-S,0,S]){c.save();c.translate(dx,dy);fn();c.restore();}};
  const blot=(x,y,r,color)=>wrap(()=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);});
@@ -51,6 +51,9 @@ function texture(kind,size=512){
    c.fillStyle='rgba(255,250,232,.18)';c.fillRect(x+1.5*k,r*h+1.5*k,w-3*k,1.3*k);
    c.fillStyle='rgba(58,48,34,.42)';c.fillRect(x,r*h,1.6*k,h);x+=w;}
    c.fillStyle='rgba(58,48,34,.45)';c.fillRect(0,r*h,S,1.8*k);}
+ }else if(kind==='hewn'){
+  // One dressed block or drum: pits and pale tooling, with no courses to read as planks on a small piece.
+  for(let i=0;i<500*k;i++){const x=noise(i,141)*S,y=noise(i,142)*S,r=(.4+noise(i,143)**2*1.8)*k;c.fillStyle=i%3?'rgba(84,72,52,.3)':'rgba(255,250,234,.4)';c.beginPath();c.ellipse(x,y,r*1.4,r,noise(i,144)*3,0,7);c.fill();}
  }else if(kind==='wood'){
   const planks=8,w=S/planks;
   for(let q=0;q<planks;q++){const t=noise(q,61);c.fillStyle=t<.5?`rgba(255,222,170,${t*.2})`:`rgba(40,24,12,${(t-.5)*.3})`;c.fillRect(q*w,0,w,S);
@@ -125,7 +128,8 @@ export function createMaterials(quality){
  const make=(name,color,kind,extra={})=>{
   if(maps.oak && kind==='wood' && (name.startsWith('timber')||name.startsWith('wood')))kind='oak';
   const map=kind?(maps[kind]??=texture(kind,quality==='economy'?512:1024)):null;
-  if(kind==='oak')color=new THREE.Color(color).multiplyScalar(1.7);
+  // The oak photograph is brown already: a brown tint over it turns every post to mahogany.
+  if(kind==='oak'){const tint=new THREE.Color(color),{r,g,b}=tint;color=tint.lerp(new THREE.Color(.74,1.02,1.1).multiplyScalar(.2126*r+.7152*g+.0722*b),.8).multiplyScalar(1.9);}
   if(quality==='economy'){
    if(map)map.anisotropy=2;
    if(!maps.white){maps.white=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1);maps.white.needsUpdate=true;}
@@ -133,7 +137,7 @@ export function createMaterials(quality){
   }
   return materials[name]=new THREE.MeshStandardMaterial({color,map,bumpMap:map,bumpScale:kind==='roof'?.028:kind==='stone'?.022:.012,roughness:.91,metalness:0,...extra});
  };
- make('grass','#d0d5a1','grass');make('earth','#ddc8a1','earth');make('wheat','#e6d18f','wheat');make('rock','#d4c7a6','stone');make('bank','#d0bc8e','earth');make('marsh','#8e9b62','grass');make('sand','#e4d4a6','earth');
+ make('grass','#d0d5a1','grass');make('earth','#ddc8a1','earth');make('wheat','#e6d18f','wheat');make('rock','#d4c7a6','stone');make('hewn','#e6dcc4','hewn');make('bank','#d0bc8e','earth');make('marsh','#8e9b62','grass');make('sand','#e4d4a6','earth');
  for(const [name,kind]of Object.entries(AGEING)){make(name,PALETTE[name],kind);for(const stage of [0,2,3,4])make(agedMaterial(name,stage),weathered(PALETTE[name],stage,kind==='roof'),kind);}
  make('ivy','#4f6b34');make('dark','#343b30');
  make('leaf','#5b7638');make('leafLight','#86a05a');make('cypress','#2f4d34');make('olive','#8e9d72');make('shrub','#55703a');make('flowerR','#c8553f');make('flowerY','#e3c457');make('flowerW','#efe9d8');make('trunk','#756047','wood');make('crop','#dbc47c');make('reed','#7f8c4b');
@@ -155,6 +159,8 @@ export function createMaterials(quality){
 
  materials.figure=figureMaterial();
  materials.figure.side=THREE.DoubleSide;
+ // Awnings are single sheets of cloth, and the walker stands under them.
+ for(const name of ['linen','red','sage','ochre'])materials[name].side=THREE.DoubleSide;
  materials.cloth=figureMaterial();
  materials.cloth.defines={CLOTH:1};
  materials.cloth.uniforms.weave={value:maps.weave};
@@ -195,6 +201,8 @@ export function createGeometries(detail='economy'){
    ? [[.02,0],[.07,.035],[.09,.12],[.065,.18],[.035,.2],[.035,.24]]
    : [[.02,0],[.09,.12],[.035,.24]];
  const pot=new THREE.LatheGeometry(scatter.map(([r,y])=>new THREE.Vector2(r,y)),hi?16:4);
+ // The same jar turned finer, for scenes with the imported art, where the walker passes close to it.
+ const jar=new THREE.LatheGeometry([[.02,0],[.074,.055],[.088,.13],[.034,.2],[.045,.24]].map(([r,y])=>new THREE.Vector2(r,y)),10);
  const profilePot = hi
    ? [[.02,0],[.04,.008],[.07,.035],[.09,.12],[.088,.14],[.065,.18],[.035,.2],[.035,.223],[.042,.23],[.042,.24],[.028,.24],[.028,.20],[0,.185]]
    : [[.02,0],[.073,.055],[.09,.12],[.076,.166],[.034,.201],[.035,.223],[.042,.23],[.042,.24],[.028,.24],[.028,.20],[0,.185]];
@@ -251,7 +259,7 @@ export function createGeometries(detail='economy'){
   // A bronze bowl with a flared neck guard, brim and crest knob.
   heads.helmet=new THREE.LatheGeometry([[.034,0],[.035,.002],[.031,.004],[.031,.008],[.029,.017],[.024,.024],[.015,.029],[.006,.031],[0,.032]].map(v=>new THREE.Vector2(...v)),24);
  }
- return {...heads,forumPot,effigy:headGeometry(1),amphora,handle,awning,sail,scutum:scutum(hi),round:new THREE.SphereGeometry(1,9,6),solid:new THREE.CylinderGeometry(1,1,1,10),robe:drapedTunic(true),box:new THREE.BoxGeometry(1,1,1),sphere,foliage,cone,cylinder,capsule,ring,pot,prism,column,tunic:drapedTunic(hi)};
+ return {...heads,forumPot,jar,effigy:headGeometry(1),amphora,handle,awning,sail,scutum:scutum(hi),round:new THREE.SphereGeometry(1,9,6),solid:new THREE.CylinderGeometry(1,1,1,10),robe:drapedTunic(true),box:new THREE.BoxGeometry(1,1,1),sphere,foliage,cone,cylinder,capsule,ring,pot,prism,column,tunic:drapedTunic(hi)};
 }
 export class Batches{
  constructor(geometries,materials){this.geometries=geometries;this.materials=materials;this.entries=new Map();this.dummy=new THREE.Object3D();this.frame=null;}

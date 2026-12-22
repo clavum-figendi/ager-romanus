@@ -1,5 +1,5 @@
 import {getBuildings} from '../src/sim.js';
-import {housingStanding,houseLevel,houseTradition,visualFor} from '../src/scene-model.js';
+import {housingStanding,houseLevel,houseTradition,noise,visualFor} from '../src/scene-model.js';
 import {openOffline} from './helpers/offline.mjs';
 // MIT test. Build only a scratch candidate; never mutate dist/release artifacts.
 import {writeFile,mkdir} from 'node:fs/promises';import {resolve} from 'node:path';import {pathToFileURL} from 'node:url';import {tmpdir} from 'node:os';import {createHash} from 'node:crypto';import {chromium} from 'playwright';import assert from 'node:assert/strict';import {buildGame} from '../tools/build.mjs';
@@ -16,6 +16,8 @@ for(const tile of w.map.tiles){
  if(!tile.building||visualFor(tile.building.type,defs)!=='housing')continue;
  const rank=standing.get(tile.id),level=houseLevel(tile,rank);
  if((rank==='hut'&&level===1)||houseTradition(w.geography,tile,level))continue;
+ // Some low houses are drawn as two wings round a work yard, without an imported model.
+ if(w.civic?.roll&&level<=2&&noise(tile.id,921)<.29)continue;
  const id='roman_house_'+'abcd'[tile.id%4];
  expected[id]=(expected[id]??0)+1;
 }

@@ -36,8 +36,11 @@ try{
  assert.equal(await page.evaluate(()=>hash()),await page.evaluate(()=>before));
  await page.evaluate(()=>view.setLevel('world'));await page.waitForTimeout(100);assert.ok(await page.evaluate(()=>view.markers.length)>15);
  await page.screenshot({path:dir+'/world.png'});
- assert.ok(await page.evaluate(()=>{const p=view.ctx.getImageData(Math.floor(view.canvas.width/2),5,1,1).data;return p[0]>p[2];}),'world overview default frames source bounds outside viewport');
- await page.evaluate(()=>view.setLevel('region'));await page.setViewportSize({width:390,height:844});await page.waitForTimeout(200);await page.screenshot({path:dir+'/mobile.png'});
+ const covered=()=>page.evaluate(()=>{const [w,s,e,n]=view.data.bounds,a=view.project(w,n),b=view.project(e,s);return a.x<=0&&a.y<=0&&b.x>=view.width&&b.y>=view.height;});
+ assert.ok(await covered(),'the world sheet fills the window as it opens');
+ await page.evaluate(()=>{view.zoomBy(.1);view.camera.x=9999;view.camera.y=-9999;});await page.waitForTimeout(100);assert.ok(await covered(),'and however far it is dragged or zoomed out');
+ await page.evaluate(()=>view.resetCamera());
+ await page.evaluate(()=>view.setLevel('region'));await page.setViewportSize({width:390,height:844});await page.waitForTimeout(200);await page.screenshot({path:dir+'/mobile.png'});await page.evaluate(()=>view.setLevel('world'));await page.waitForTimeout(200);assert.ok(await covered(),'on a phone too');await page.screenshot({path:dir+'/mobile-world.png'});await page.evaluate(()=>view.setLevel('region'));await page.waitForTimeout(100);
  assert.ok(await page.evaluate(()=>view.markers.some(m=>m.place.id==='ostia')));
  const motionParked=await page.evaluate(()=>{view.draw();const time=view.lastDraw;view.draw(99999);return view.lastDraw===time;});assert.ok(motionParked);
  const cargoRendered=await page.evaluate(async()=>{

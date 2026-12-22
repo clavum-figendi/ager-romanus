@@ -2,6 +2,7 @@ import {advance} from './sim.js';
 import {identity} from './residents.js';
 import {escapeHTML as e,dayLabel,dateLabel} from './view.js';
 import {ico} from './icons.js';
+import {supplyPanel} from './town-supply-ui.js';
 
 const shortage=m=>m.fed<m.need;
 function meal(m){
@@ -39,7 +40,7 @@ export function householdPanel(w){
  if(!r)return '';
  const accounts=r.notes.filter(n=>n.balance).map(n=>`<p>${e(w.neighbors[n.neighbor].name)} · ${n.balance} coins ${n.due>w.day?'due on '+dayLabel(w,n.due):'overdue'}</p>`).join('');
  const latest=r.market.length?`<h4>Market of ${dayLabel(w,r.market[0].day)}</h4>${results(w,r.market)}`:`<p>The first market is weighed on ${dayLabel(w,30)}.</p>`;
- return `<section class="petition grain-roll"><h3>Household grain</h3>${accounts}${latest}
+ return supplyPanel(w)+`<section class="petition grain-roll"><h3>Household grain</h3>${accounts}${latest}
  <div class="button-row">${w.options.information==='strict'?'':`<button class="secondary with-ico" data-action="forecast">${ico('eye',20)} Forecast three markets</button>`}
  ${w.authority.spend?`<button class="secondary with-ico" data-action="roll-ration">${ico('bread',20)} ${w.ration?'Suspend':'Open'} public rations</button>`:''}</div>
  ${w.options.information==='strict'?'':'<div class="grain-outlook" aria-live="polite"></div>'}</section>`;

@@ -15,7 +15,20 @@ const mode={road:'Road',river:'River',sea:'Sea'};
 // A way is named by its kind, and numbered only where a town has two of the kind: route ids mean nothing on screen.
 const wayName=(w,r)=>{const same=w.routes.filter(x=>x.from===r.from&&x.type===r.type);return same.length>1?`${mode[r.type]} ${['I','II','III','IV'][same.indexOf(same.find(x=>x.id===r.id))]??same.length}`:mode[r.type];};
 const emblem=t=>t==='road'?'road':'ship';
-const towns=[[15,24],[85,24],[15,80],[85,80]];
+// The painting has a town in each corner. Each neighbour takes the corner nearest its true direction from the town.
+const corners=[[15,24,315],[85,24,45],[15,80,225],[85,80,135]];
+const orders=corners.flatMap((_,a)=>corners.flatMap((_,b)=>corners.flatMap((_,c)=>a===b||b===c||a===c?[]:[[a,b,c,6-a-b-c]])));
+const placed=new Map();
+function townsOf(w){
+ const home=placeForWorld(w),name=w.options.scenario+'|'+w.neighbors.map(n=>n.name);
+ if(!placed.has(name)){
+  const known=home&&w.options.scenario!=='generated-colony'&&w.neighbors.every(n=>Object.hasOwn(PLACE_COORDINATES,n.name));
+  const bearings=known?w.neighbors.map(n=>sightline(home,PLACE_COORDINATES[n.name]).bearing):null;
+  const turn=(a,b)=>{const d=Math.abs(a-b)%360;return Math.min(d,360-d);},off=o=>bearings.reduce((sum,b,i)=>sum+turn(b,corners[o[i]][2])**2,0);
+  placed.set(name,(known?orders.reduce((best,o)=>off(o)<off(best)?o:best):orders[0]).map(i=>corners[i]));
+ }
+ return placed.get(name);
+}
 const empty=w=>Object.fromEntries(w.routes.map(r=>['r'+r.id,0]));
 const key=r=>'r'+r.id;
 
@@ -49,7 +62,7 @@ export function distribute(w,carriers,target,fast){
  });
 }
 
-function trail(r){
+function trail(r,towns){
  const [x,y]=towns[r.from],endX=x<50?39:61,endY=y<50?43:58;
  const mid=(y+endY)/2+(r.id<4?9:-9);
  return {d:`M${x} ${y} Q${(x+endX)/2} ${mid} ${endX} ${endY}`,
@@ -57,9 +70,10 @@ function trail(r){
 }
 
 function illustration(w,rows,active,cargo){
+ const towns=townsOf(w);
  return `<div class="it-chart" style="background-image:url(${artwork});--wayfarers:url(${wayfarers})">
  <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${rows.map(r=>{
-  const d=trail(r).d;
+  const d=trail(r,towns).d;
   return `<path class="it-shadow" d="${d}"/><path d="${d}" data-way="${r.id}" class="${!r.capacity?'it-shut':r.type==='road'?'it-dust':'it-wake'} ${active===r.from?'it-lit':''}" />`;
  }).join('')}</svg>
  ${w.neighbors.map(({id,name})=>{
@@ -68,14 +82,14 @@ function illustration(w,rows,active,cargo){
  }).join('')}
  <strong>${ico('grain',17)} ${cargo.length?n(cargo.reduce((a,s)=>a+s.quantity,0))+' inbound':'Your town'}</strong>
  ${rows.map(r=>{
-  const [x,y]=trail(r).point(.47);
+  const [x,y]=trail(r,towns).point(.47);
   return `<span hidden class="it-tag" data-tag="${r.id}" style="left:${x}%;top:${y}%"></span>`;
  }).join('')}
  ${cargo.map(s=>{
   const r=rows.find(r=>r.id===s.route),j=grainJourney(w,s);
-  const [x,y]=trail(r).point(.24+.68*j.progress);
+  const [x,y]=trail(r,towns).point(.24+.68*j.progress);
   const offset=r.id<4?3:-3;
-  return `<span class="it-token ${r.from%2?"reverse":""} ${j.held?'waiting':''}" style="left:${x}%;top:${y+offset}%" title="${e(w.neighbors[s.from].name)} · ${s.quantity} grain">${j.held?ico('warning',18):`<i aria-hidden="true" style="left:${r.type==='road'?0:-100}%"></i>`}</span>`;
+  return `<span class="it-token ${towns[r.from][0]>50?"reverse":""} ${j.held?'waiting':''}" style="left:${x}%;top:${y+offset}%" title="${e(w.neighbors[s.from].name)} · ${s.quantity} grain">${j.held?ico('warning',18):`<i aria-hidden="true" style="left:${r.type==='road'?0:-100}%"></i>`}</span>`;
  }).join('')}</div>`;
 }
 
@@ -159,7 +173,7 @@ export function mountDispatch(root,w,issue,initial=0){
    <div>${w.neighbors.map(n=>`<button data-face="${n.id}" aria-pressed="${active===n.id}">${e(n.name)}</button>`).join('')}</div></div>
    <small>Elevated view from ${e(home.name)} · modern relief, reconstructed water and illustrative buildings. The compass points toward distant towns.</small>`:''}
    <div ${view?'hidden':''}>${illustration(w,rows,active,cargo)}
-   <div class="it-key"><span>━━ Road</span><span>━━ Water</span><span>┄ Closed or full</span> <span>Itinerary · not to scale</span></div></div>
+   <div class="it-key"><span>━━ Road</span><span>━━ Water</span><span>┄ Closed or full</span> <span>Itinerary · by quarter of the sky, not to scale</span></div></div>
   </div><section class="it-tablet"><b>${e(w.neighbors[active].name)}</b>
   <div class="it-letter">${[price,stock].filter(Boolean).map(o=>e(reportLine(o))).join('<br>')||'No report yet. Send a letter for news of stores.'}</div>
   ${local.map(r=>{

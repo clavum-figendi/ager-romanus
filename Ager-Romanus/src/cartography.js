@@ -174,7 +174,8 @@ const MILE_KM=1.48;
 /** Scale bar in Roman miles (mille passus), with the kilometre equivalent. */
 export function scaleBar(c,x,y,pxPerKm){
  const miles=[1,2,5,10,20,50,100,200,500].find(m=>m*MILE_KM*pxPerKm>=70)??500,len=miles*MILE_KM*pxPerKm;if(len>260||!Number.isFinite(len))return;
- c.save();c.fillStyle='#f3e6c2cc';c.beginPath();c.roundRect(x-8,y-24,len+16,44,6);c.fill();
+ const plate=Math.max(len+16,118);
+ c.save();c.fillStyle='#f3e6c2cc';c.beginPath();c.roundRect(x+(len-plate)/2,y-24,plate,44,6);c.fill();
  c.strokeStyle='#3b2f1f';c.lineWidth=1;for(let i=0;i<4;i++){c.fillStyle=i%2?'#f6ecd0':'#3b2f1f';c.fillRect(x+i*len/4,y,len/4,5);}c.strokeRect(x,y,len,5);
  c.font='11px Ager Serif, Palatino, Georgia';c.fillStyle='#3b2f1f';c.textAlign='center';for(const [k,t] of [[0,'0'],[.5,String(miles/2)],[1,String(miles)]])c.fillText(t,x+k*len,y-5);
  c.font='italic 11px Ager Serif, Palatino, Georgia';c.fillText(`Roman miles · ${Math.round(miles*MILE_KM)} km`,x+len/2,y+16);c.restore();

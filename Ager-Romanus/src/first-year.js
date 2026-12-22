@@ -138,7 +138,7 @@ export const CHAPTERS = Object.freeze([
   },
   {
     id: 'grain', title: 'Grain', icon: 'grain', flow: [['farm', 'Estates'], ['market', 'Market'], ['bread', 'Households'], ['granary', 'Public reserve']],
-    lesson: 'There are three stores. The estates own the harvest. The market sells it, and households pay. The public granary gets only the tithe and what you buy: it is the reserve you open when households cannot pay.',
+    lesson: 'There are three stores. The estates own the harvest. The market sells it, and households pay. The public granary gets only the tithe and what you buy: it is the reserve you open when households cannot pay. Carts need a road from the farms, and homes a market within reach: cut either and bread runs short within the month.',
     source: 'Cato, On Agriculture 1.3 and 135, on access to transport and the cost of carting. Prices and tithe are rules of the game.',
     opens: { panels: ['economy', 'region', 'resources', 'people', 'advisors'], tools: ['granary', 'market'], lenses: ['food'], views: ['world'] },
     steps: [

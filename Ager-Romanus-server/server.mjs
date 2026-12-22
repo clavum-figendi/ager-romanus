@@ -3,7 +3,7 @@ import { createServer } from "node:http";
 import { open as open3 } from "node:fs/promises";
 import { constants } from "node:fs";
 
-// node_modules/fflate/esm/index.mjs
+// ../../clavum-figendi/ager-romanus/Ager-Romanus/node_modules/fflate/esm/index.mjs
 import { createRequire } from "module";
 var require2 = createRequire("/");
 var _a;
@@ -557,7 +557,7 @@ function survey(w, m, kind2) {
     const x = (t.x - cx) * sx, y = (t.y - cy) * sy;
     return turn ? [y, x] : [x, y];
   };
-  const near3 = (t) => [m.at(t.x + 1, t.y), m.at(t.x, t.y + 1), m.at(t.x - 1, t.y), m.at(t.x, t.y - 1)].filter(Boolean);
+  const near5 = (t) => [m.at(t.x + 1, t.y), m.at(t.x, t.y + 1), m.at(t.x - 1, t.y), m.at(t.x, t.y - 1)].filter(Boolean);
   const bank = /* @__PURE__ */ new Map([[0, 7 + r("water", 3)]]);
   for (const sign of [-1, 1]) for (let n = 1; n <= 36; n++) {
     const i = sign * n;
@@ -595,14 +595,14 @@ function survey(w, m, kind2) {
   for (const [u, v] of [[-5, -12], [2, -10], [-16, 1], [-13, 11], [-4, 13], [1, 15]]) works2.push(put2(u, v + r("farm", 3, u + 20), "farm", "private"));
   const open4 = (t) => t && !t.building && t.terrain !== "water" && !reserve2.has(t);
   const connect = (target, door = false) => {
-    const q = door ? near3(target).filter(open4) : [target].filter(open4), prev = new Map(q.map((t) => [t, null]));
+    const q = door ? near5(target).filter(open4) : [target].filter(open4), prev = new Map(q.map((t) => [t, null]));
     for (let i = 0; i < q.length; i++) {
       const t = q[i];
       if (t.road) {
         for (let step2 = prev.get(t); step2; step2 = prev.get(step2)) m.mark(step2);
         return;
       }
-      for (const n of near3(t)) if (open4(n) && !prev.has(n)) {
+      for (const n of near5(t)) if (open4(n) && !prev.has(n)) {
         prev.set(n, t);
         q.push(n);
       }
@@ -617,7 +617,7 @@ function survey(w, m, kind2) {
     const [u, v] = coords(t);
     return (kind2 === "ridge" ? Math.abs(3 * v + u) + Math.abs(u) : kind2 === "vale" ? Math.abs(u - 2) * 3 + Math.abs(v) : Math.abs(u) * 2 + Math.abs(v) * 2) + r("front", 7, t.id);
   };
-  const plots = m.tiles.filter((t) => open4(t) && !t.road && near3(t).some((n) => n.road) && t.terrain !== "forest").map((t) => [score(t), t]).sort((a, b) => a[0] - b[0]);
+  const plots = m.tiles.filter((t) => open4(t) && !t.road && near5(t).some((n) => n.road) && t.terrain !== "forest").map((t) => [score(t), t]).sort((a, b) => a[0] - b[0]);
   for (const [i, [, t]] of plots.slice(0, 46).entries()) {
     if (i < 36) m.put(t.x, t.y, "housing", "private");
     else if (i % 2 === 0) {
@@ -3000,7 +3000,7 @@ function validateContent(db) {
     text2(d.geography, 200);
     check(Object.hasOwn(db.offices, d.office) && ["normal", "dry", "wet"].includes(d.climate), "scenario office/climate");
     check(Array.isArray(d.history) && new Set(d.history).size === d.history.length && d.history.every((k) => Object.hasOwn(db.history, k)), "scenario history");
-    fields(d.initial, [], ["treasury", "grain", "timber", "stone", "iron", "ore", "tools", "taxRate", "inventory", "parcels", "routes", "levy", "mapSize", "atlasId", "deposits", "settling", "districtHouse"]);
+    fields(d.initial, [], ["treasury", "grain", "timber", "stone", "iron", "ore", "tools", "taxRate", "inventory", "parcels", "routes", "levy", "mapSize", "atlasId", "deposits", "settling", "districtHouse", "townSupply", "purses"]);
     const mapSize = d.initial.mapSize ?? 28;
     check([28, 64, 80, 96].includes(mapSize), "scenario map size");
     if (Object.hasOwn(d.initial, "atlasId")) check(ATLAS_IDS.includes(d.initial.atlasId) && mapSize >= 64, "scenario atlas/map pairing");
@@ -3043,7 +3043,9 @@ function validateContent(db) {
       } else if (k === "deposits") {
         fields(v, ["stone", "iron", "timber"]);
         check(Object.values(v).every((q) => integer2(q, 0, 1e6)), "initial deposits");
-      } else if (k === "districtHouse") check(integer2(v, 1, 28), "initial districtHouse");
+      } else if (k === "townSupply") check(v === 1, "initial townSupply");
+      else if (k === "purses") check(Array.isArray(v) && v.length === 4 && v.every((p) => integer2(p, 25, 300)), "initial purses");
+      else if (k === "districtHouse") check(integer2(v, 1, 28), "initial districtHouse");
       else if (k === "settling") check(integer2(v, 30, 360) && v % 30 === 0, "initial settling");
       else if (k === "levy") {
         fields(v, ["workers", "days"]);
@@ -4529,7 +4531,7 @@ function weigh(w, meals) {
   if (!r) return;
   syncHomes(w);
   r.market = [];
-  for (const { g, need, fed: fed2, borrowed, limited } of meals) {
+  for (const { g, need, fed: fed2, borrowed, limited, cut } of meals) {
     if (!need) continue;
     const homes = r.homes.filter((h) => h.group === g.id);
     const start = Math.floor(w.day / 30) % homes.length;
@@ -4549,7 +4551,7 @@ function weigh(w, meals) {
         fed: q,
         loan,
         name: identity(w, h.people[0]).name,
-        why: q === n * 3 ? "" : limited ? "No saleable grain above seed" : "Household cash and credit exhausted"
+        why: q === n * 3 ? "" : cut ? "No cart or market within reach" : limited ? "No saleable grain above seed" : "Household cash and credit exhausted"
       });
     }
   }
@@ -4566,16 +4568,16 @@ function spokesman(w, d) {
   if (!home) return;
   return { home: home.id, name: identity(w, home.people.find((p) => !minor(w, p)) ?? home.people[0]).name, faction, last: last?.home === home.id ? last : null };
 }
-function rememberHearing(w, kind2, title2, option2) {
-  const choice2 = option2 ? { id: 1, label: option2.name } : null;
-  remember(w, { kind: kind2, title: title2, choices: choice2 ? [choice2] : [] }, choice2?.id, option2 ? Math.sign(option2.people) : void 0);
+function rememberHearing(w, kind2, title2, option3) {
+  const choice2 = option3 ? { id: 1, label: option3.name } : null;
+  remember(w, { kind: kind2, title: title2, choices: choice2 ? [choice2] : [] }, choice2?.id, option3 ? Math.sign(option3.people) : void 0);
 }
 function remember(w, d, choice2, stance) {
   const p = spokesman(w, d);
   if (!p) return;
-  const option2 = d.choices.find((c3) => c3.id === choice2);
-  const mood = stance || (!option2 ? -2 : option2 === d.choices[0] ? 1 : -1);
-  w.civic.roll.pleas.push({ kind: d.kind, title: d.title, name: p.name, home: p.home, faction: p.faction, answer: option2?.label ?? "No reply", day: w.day, mood });
+  const option3 = d.choices.find((c3) => c3.id === choice2);
+  const mood = stance || (!option3 ? -2 : option3 === d.choices[0] ? 1 : -1);
+  w.civic.roll.pleas.push({ kind: d.kind, title: d.title, name: p.name, home: p.home, faction: p.faction, answer: option3?.label ?? "No reply", day: w.day, mood });
 }
 function anniversaries(w, ctx) {
   const r = w.civic?.roll;
@@ -5260,31 +5262,129 @@ function foodSummary(world) {
   return total ? Math.round(world.cohorts.reduce((n, c3) => n + c3.count * c3.food, 0) / total) : 0;
 }
 
-// src/street-business.js
+// src/docket.js
 var option = (name, coins, food, people, council) => ({ name, coins, food, people, council });
+var CASES = [
+  {
+    site: "channel",
+    title: "Dirt in the water channel",
+    opening: "A fuller empties his vats above the place where the street draws its water. He says his father did the same.",
+    first: [option("Cut a separate drain at public cost", 90, 0, 6, -1), option("Fine the fuller and leave it there", 0, 0, 2, -4)],
+    return: ["The drain runs, but across a neighbour\u2019s garden. He wants to be paid.", "The fuller has shut his shop. His workers stand idle at your door."],
+    second: [option("Pay for the damage", 60, 0, 4, 1), option("Tell them to settle it between themselves", 0, 0, -4, 2)]
+  },
+  {
+    site: "lane",
+    title: "A wall across the lane",
+    opening: "A householder has built out over the public way. Carts now go round by the wall.",
+    first: [option("Order the wall pulled down", 0, 0, 5, -5), option("Let it stand for a yearly rent", 0, 0, -4, 3)],
+    return: ["He has pulled down half and asks for time before the rains.", "Two more neighbours have begun walls of their own."],
+    second: [option("Send the public slaves to clear the lane", 50, 0, 5, -2), option("Give him until next year", 0, 0, -3, 3)]
+  },
+  {
+    site: "scales",
+    title: "Short weight at the market",
+    opening: "A baker\u2019s loaves come out light on the public scales. He blames the miller, the miller blames the measure.",
+    first: [option("Cut new measures in stone", 80, 0, 6, 0), option("Take the baker\u2019s word for it", 0, 0, -5, 3)],
+    return: ["The new measures show that four shops were short, not one.", "Women have overturned the baker\u2019s table."],
+    second: [option("Fine every shop that was short", 0, 0, 5, -4), option("Announce a day of grace", 0, 0, -3, 4)]
+  },
+  {
+    site: "herds",
+    title: "Goats in the young vines",
+    opening: "A herdsman drove his flock through a vineyard at night. The owner has kept two goats as surety.",
+    first: [option("Send an arbiter to value the damage", 40, 0, 3, 3), option("Uphold the seizure of the goats", 0, 0, -4, 5)],
+    return: ["The arbiter finds that the drove road itself has been ploughed up.", "The herdsman\u2019s brothers have broken the vineyard gate."],
+    second: [option("Mark out the drove road again", 70, 0, 5, -2), option("Bind both sides over to keep the peace", 0, 0, -2, 2)]
+  },
+  {
+    site: "debtor",
+    title: "A debtor led through the forum",
+    opening: "A creditor has judgment against a smith and means to take him home to work it off. The crowd is calling your name.",
+    first: [option("Advance the first payment", 100, 0, 7, -2), option("Let the judgment run", 0, 0, -6, 5)],
+    return: ["The smith is back at his forge, and three others now ask for the same.", "The smith\u2019s wife brings his tools and lays them on the steps."],
+    second: [option("Open a small public loan", 120, 0, 6, -3), option("Say that the law is the law", 0, 0, -4, 4)]
+  },
+  {
+    site: "porters",
+    title: "The porters put down their loads",
+    opening: "The men who carry grain from the gate have not been paid since the last market. The contractor says that you owe him.",
+    first: [option("Pay the porters directly", 70, 0, 6, -3), option("Give them bread and call the contractor", 0, 120, 4, 0)],
+    return: ["The contractor complains that you have ruined his credit.", "He has come with his accounts. They do not agree with yours."],
+    second: [option("Let the contract to someone else", 40, 0, 3, -4), option("Renew it on his terms", 0, 0, -3, 4)]
+  },
+  {
+    site: "freedman",
+    title: "A freedman\u2019s estate",
+    opening: "A freed potter died without a will. His old master claims the workshop. The woman who ran it with him says that it is hers.",
+    first: [option("Seal the shop and hear witnesses", 50, 0, 3, 1), option("Give the workshop to the patron", 0, 0, -5, 5)],
+    return: ["Six neighbours swear that she kept the accounts for ten years.", "The kiln is cold and the patron cannot find a potter."],
+    second: [option("Divide the workshop between them", 0, 0, 4, -3), option("Confirm the patron\u2019s right", 0, 0, -4, 4)]
+  },
+  {
+    site: "ruts",
+    title: "Ruts on the farm road",
+    opening: "Carts are breaking axles outside the gate. The road runs along four estates, and each owner says that another should mend it.",
+    first: [option("Mend it now and send them the bill", 110, 0, 5, -3), option("Remind the owners of their duty", 0, 0, -3, 1)],
+    return: ["Three have paid. The fourth has sent his steward with excuses.", "It has rained for a week. The carters are throwing brushwood into the holes."],
+    second: [option("Take a pledge from those who will not pay", 0, 0, 4, -4), option("Write off the rest", 60, 0, -1, 4)]
+  },
+  {
+    site: "pyre",
+    title: "A pyre too near the houses",
+    opening: "A family burned its dead just beyond the wall, close to a thatched yard. The neighbours fear for their roofs and speak of an ill omen.",
+    first: [option("Set boundary stones for burials", 60, 0, 4, 1), option("Leave the family to its grief", 0, 0, -3, 2)],
+    return: ["The stones stand on land that a councillor calls his own.", "A second family has used the same place."],
+    second: [option("Buy the strip for the dead", 90, 0, 5, 2), option("Move the stones to please him", 0, 0, -4, 4)]
+  },
+  {
+    site: "gleaners",
+    title: "Gleaners at the barn",
+    opening: "Widows who follow the reapers were driven off with sticks. The estate says that they had sheaves under their cloaks.",
+    first: [option("Share out bread from the store", 0, 140, 6, -1), option("Fine the women for the sheaves", 0, 0, -6, 4)],
+    return: ["The estate asks whether it may count on the same generosity.", "The reapers have left the estate and will not go back."],
+    second: [option("Set a day for gleaning each year", 0, 0, 5, -4), option("Leave it to each owner", 0, 0, -3, 3)]
+  }
+];
+var DOCKET_SITES = CASES.map((c3) => c3.site);
+var FIRST = 130;
+var EVERY = 120;
+var OPEN = 45;
+var HOUSEHOLDS = 4;
+function docketCase(w, orders) {
+  const sitting = Math.floor((w.day - FIRST) / EVERY), opened = FIRST + sitting * EVERY;
+  if (sitting < 0) return null;
+  const deck = CASES.map((c3, i) => [keyedRandom(w.seed, "docket", w.options.scenario, i), c3]).sort((a, b) => a[0] - b[0] || (a[1].site < b[1].site ? -1 : 1)), story = deck[sitting % deck.length][1];
+  const [first, second] = orders.filter((e) => e.command.site === story.site && e.day >= opened), kind2 = "household-" + sitting % HOUSEHOLDS;
+  if (second || w.day >= (first?.day + 60 || opened + OPEN)) return null;
+  return first ? { ...story, kind: kind2, stage: 2, due: first.day + 60, wait: Math.max(0, first.day + 12 - w.day), text: story.return[first.command.choice - 1], options: story.second } : { ...story, kind: kind2, stage: 1, due: opened + OPEN, wait: 0, text: story.opening, options: story.first };
+}
+
+// src/street-business.js
+var option2 = (name, coins, food, people, council) => ({ name, coins, food, people, council });
 var grain = {
   title: "Grain behind locked doors",
   site: "granary",
   opening: "Millers say a dealer has shut his store. His steward insists the sacks are seed grain.",
-  first: [option("Share grain while the scales are checked", 0, 180, 6, -2), option("Seal the bins and pay for an inventory", 60, 0, -2, 5)],
+  first: [option2("Share grain while the scales are checked", 0, 180, 6, -2), option2("Seal the bins and pay for an inventory", 60, 0, -2, 5)],
   return: ["The ration bought time. Two porters now swear a false weight was used.", "The inventory shows a short measure. The dealer blames his hired hands."],
-  second: [option("Try the dealer in public", 90, 0, 7, -6), option("Accept restitution without a trial", 0, 0, -5, 5)]
+  second: [option2("Try the dealer in public", 90, 0, 7, -6), option2("Accept restitution without a trial", 0, 0, -5, 5)]
 };
 var camp = {
   title: "Families at the gate",
   site: "camp",
   opening: "Families displaced by the fighting are asking for shelter. The landowners want guards on the stores.",
-  first: [option("Pitch tents and share bread", 0, 160, 6, -3), option("Hire guards for the warehouses", 65, 0, -3, 6)],
+  first: [option2("Pitch tents and share bread", 0, 160, 6, -3), option2("Hire guards for the warehouses", 65, 0, -3, 6)],
   return: ["The encampment has outgrown its water supply. A steward offers work on his estate.", "The guards turned people away. The families now ask to work for their keep."],
-  second: [option("Pay the families to repair the roads", 110, 0, 7, -4), option("Let the estates hire them", 0, 0, -3, 4)]
+  second: [option2("Pay the families to repair the roads", 110, 0, 7, -4), option2("Let the estates hire them", 0, 0, -3, 4)]
 };
 var lots = {
   title: "A disputed boundary",
   site: "survey",
   opening: "Two families have been assigned the same strip of land. The surveyor asks for time to check his line.",
-  first: [option("Pay for a new survey", 80, 0, 5, -2), option("Uphold the first title", 0, 0, -4, 5)],
+  first: [option2("Pay for a new survey", 80, 0, 5, -2), option2("Uphold the first title", 0, 0, -4, 5)],
   return: ["The old markers lie beneath a ditch. The second family has already planted its crop.", "The excluded family brings witnesses to the forum."],
-  second: [option("Compensate the excluded family", 100, 0, 6, -4), option("Confirm the recorded title", 0, 0, -4, 4)]
+  second: [option2("Compensate the excluded family", 100, 0, 6, -4), option2("Confirm the recorded title", 0, 0, -4, 4)]
 };
 var triggers = [
   [camp, /^War is declared on Carthage$|^Defeat at the Trebia$|^Hannibal at the gates$|^A town for the exiles$|^Hannibal is over the Alps$|^The Aequi take up arms$|^The Boii attack/],
@@ -5320,7 +5420,7 @@ function streetCase(w) {
       options: story.first
     };
   }
-  return null;
+  return docketCase(w, orders);
 }
 function caseIssue(w, c3) {
   const h = streetCase(w);
@@ -5331,7 +5431,7 @@ function caseIssue(w, c3) {
 }
 function decideCase(w, c3, report3, release2) {
   const h = streetCase(w), o = h.options[c3.choice - 1];
-  rememberHearing(w, "street-" + h.site, h.title, o);
+  rememberHearing(w, h.kind ?? "street-" + h.site, h.title, o);
   w.treasury -= o.coins;
   if (o.food) release2(w, o.food, "releases");
   for (const f of w.factions) {
@@ -8326,7 +8426,7 @@ function townMask(map) {
   }
   const cached = masks.get(map);
   if (cached?.sig === sig) return cached.mask;
-  const mask = new Uint8Array(W2 * H), near3 = (i, steps, f) => {
+  const mask = new Uint8Array(W2 * H), near5 = (i, steps, f) => {
     const x = i % W2, y = (i - x) / W2;
     for (const [dx, dy] of steps) {
       const u = x + dx, v = y + dy;
@@ -8339,14 +8439,14 @@ function townMask(map) {
     kinds.forEach((k, i) => {
       if (k === 1) {
         grown[i] = 1;
-        near3(i, STEPS8, (j) => {
+        near5(i, STEPS8, (j) => {
           if (kinds[j] >= 2) grown[j] = 1;
         });
       }
     });
     const stack = [forum];
     mask[forum] = 1;
-    while (stack.length) near3(stack.pop(), STEPS8, (j) => {
+    while (stack.length) near5(stack.pop(), STEPS8, (j) => {
       if (grown[j] && !mask[j]) {
         mask[j] = 1;
         stack.push(j);
@@ -8354,14 +8454,14 @@ function townMask(map) {
     });
     const wide = Uint8Array.from(mask);
     mask.forEach((m, i) => {
-      if (m) near3(i, BOX2, (j) => {
+      if (m) near5(i, BOX2, (j) => {
         if (kinds[j] >= 2) wide[j] = 1;
       });
     });
     wide.forEach((m, i) => {
       if (m && !mask[i]) {
         let shut = true;
-        near3(i, BOX2, (j) => {
+        near5(i, BOX2, (j) => {
           if (!wide[j] && tiles[j].terrain !== "water") shut = false;
         });
         if (shut) mask[i] = 1;
@@ -8375,13 +8475,13 @@ function townMask(map) {
         if (mask[at3]) {
           for (let p = from.get(at3); p >= 0; p = from.get(p)) {
             mask[p] = 1;
-            near3(p, STEPS4, (j) => {
+            near5(p, STEPS4, (j) => {
               if (kinds[j] >= 2) mask[j] = 1;
             });
           }
           break;
         }
-        if (d < 6) near3(at3, STEPS4, (j) => {
+        if (d < 6) near5(at3, STEPS4, (j) => {
           if (!from.has(j) && (mask[j] || kinds[j] >= 2)) {
             from.set(j, at3);
             queue.push([j, d + 1]);
@@ -8397,7 +8497,7 @@ function townMask(map) {
         edge.push(i);
       }
     }
-    while (edge.length) near3(edge.pop(), STEPS4, (j) => {
+    while (edge.length) near5(edge.pop(), STEPS4, (j) => {
       if (!mask[j] && !outside[j]) {
         outside[j] = 1;
         edge.push(j);
@@ -8412,6 +8512,55 @@ function insideCircuit(map, t, margin = 0) {
   const mask = townMask(map);
   for (let y = Math.max(0, t.y - margin); y <= Math.min(map.height - 1, t.y + margin); y++) for (let x = Math.max(0, t.x - margin); x <= Math.min(map.width - 1, t.x + margin); x++) if (mask[y * map.width + x]) return true;
   return false;
+}
+
+// src/town-supply.js
+var MARKET_WALK = 12;
+var WATER_WALK = 10;
+var ENOUGH = 50;
+var FORUM = 50;
+var FARMS_NEEDED = 3;
+var CARRIED = 45;
+var SHEDS = 1e3;
+var GRANARY = 6500;
+var hasTownSupply = (w) => w.content?.scenarios?.[w.options?.scenario]?.initial?.townSupply === 1;
+var near = (t, sites, reach) => sites.some((s) => Math.max(Math.abs(s.x - t.x), Math.abs(s.y - t.y)) <= reach);
+var scaled = (n, enough) => Math.min(100, Math.floor(n * 100 / Math.max(1, enough)));
+function townSupply(w) {
+  if (!hasTownSupply(w)) return null;
+  const roles = getBuildings(w), roads3 = connectedRoads(w.map), sites = { housing: [], market: [], water: [], farm: [], granary: [] };
+  for (const t of builtTiles(w)) {
+    if (!functioning(t)) continue;
+    const role3 = roles[t.building.type]?.role;
+    sites[role3 === "macellum" ? "market" : role3 === "well" || role3 === "cistern" ? "water" : role3]?.push(t);
+  }
+  const onRoad = (t) => hasRoadAccess(w.map, t.id, roads3), markets2 = sites.market.filter(onRoad), homes = sites.housing.length;
+  const cutHomes = sites.housing.filter((t) => !onRoad(t) || !near(t, markets2, MARKET_WALK)), cutFarms = sites.farm.filter((t) => !onRoad(t)), served = homes - cutHomes.length;
+  const watered = sites.housing.filter((t) => near(t, sites.water, WATER_WALK)).length, farms = sites.farm.length - cutFarms.length;
+  const market = Math.max(scaled(served * 100, homes * ENOUGH), roads3.size ? FORUM : 0), haul2 = scaled(farms, FARMS_NEEDED);
+  return {
+    homes,
+    served,
+    watered,
+    farms,
+    cutHomes,
+    cutFarms,
+    granaries: sites.granary.length,
+    market,
+    haul: haul2,
+    water: scaled(watered * 100, homes * ENOUGH),
+    room: SHEDS + GRANARY * sites.granary.length,
+    share: CARRIED + Math.floor((100 - CARRIED) * Math.min(market, haul2) / 100)
+  };
+}
+function supplyFault(s) {
+  if (!s || s.share === 100) return "";
+  return s.haul <= s.market ? (s.farms ? "Only " + s.farms + " farms stand on a road to the forum" : "No farm stands on a road to the forum") + ". " + FARMS_NEEDED + " are needed to cart in the harvest." : "Too few homes have a street and a working market within " + MARKET_WALK + " parcels: only the stalls in the forum sell bread.";
+}
+function larderNote(w) {
+  if (!hasTownSupply(w)) return { text: "", short: false };
+  const months = Math.floor((w.grain + w.estates.reduce((n, e) => n + Math.max(0, e.grain - e.seed), 0)) / Math.max(1, w.population * 3)), short = months < 12;
+  return { short, text: " Barns and public store hold bread for " + months + " months." + (short ? " The next harvest is twelve away: buy grain while the roads and the sea are open." : "") };
 }
 
 // src/settlement-geography.js
@@ -8458,10 +8607,16 @@ function prepareGround(w) {
   for (const id2 of body) map.tiles[id2].ground = "sea";
   const sea = distances(map, (t) => t.ground === "sea", 3), broad = distances(map, (t) => water(t) && open4(t), 3);
   const forum = map.tiles.find((t) => t.building?.type === "forum"), urban2 = (t) => forum && Math.max(Math.abs(t.x - forum.x), Math.abs(t.y - forum.y)) < 12;
+  const low = (t) => t.owner === "public" && t.terrain === "grass" && t.elevation <= 1 && !urban2(t), wet = (t) => roll(w, "marsh", t.id, 100) < (broad[t.id] <= 2 ? 55 : 25);
+  const gathers = hasTownSupply(w), rock = gathers && distances(map, (t) => t.terrain === "hill", 3);
+  const pooled = (t) => {
+    const row = Math.floor(t.y / 4);
+    return rock[t.id] > 2 && roll(w, "wetland", row * 64 + Math.floor((t.x + row % 2 * 2) / 5), 100) < (broad[t.id] <= 2 ? 45 : 15);
+  };
   let marsh = 0;
   for (const t of map.tiles) {
     if (water(t) || t.building || t.road || t.estateId !== void 0) continue;
-    if (t.owner === "public" && t.terrain === "grass" && t.elevation <= 1 && !urban2(t) && marsh < 160 && roll(w, "marsh", t.id, 100) < (broad[t.id] <= 2 ? 55 : 25)) {
+    if (low(t) && marsh < 160 && (gathers ? pooled(t) : wet(t))) {
       t.ground = "marsh";
       marsh++;
     } else if (sea[t.id] === 1) t.ground = "shore";
@@ -8492,8 +8647,8 @@ var floodChance = (weather2, guarded) => weather2 === "storm" ? guarded ? 10 : 4
 function feverReview(w, homes, day, care = protectedSites(w, "fever")) {
   const marsh = w.map.tiles.filter((t) => t.ground === "marsh"), country = FEVER_COUNTRY[w.geography?.placeId] ?? 0;
   const low = homes.filter((h) => h.elevation < 5);
-  const near3 = low.filter((h) => marsh.some((m) => Math.max(Math.abs(m.x - h.x), Math.abs(m.y - h.y)) <= 3));
-  const exposed = country ? low : near3, sick = near3.length;
+  const near5 = low.filter((h) => marsh.some((m) => Math.max(Math.abs(m.x - h.x), Math.abs(m.y - h.y)) <= 3));
+  const exposed = country ? low : near5, sick = near5.length;
   const doy = (day - 1 + 360) % 360 + 1;
   const peak = doy >= 240 && doy <= 270 ? 2 : 1;
   const base2 = (Math.ceil(3 * sick / (homes.length || 1)) + Math.ceil(country * low.length / (homes.length || 1))) * peak;
@@ -9064,7 +9219,7 @@ var PROCESSORS = [["grapes", "winepress", 40, "wine"], ["olives", "oilpress", 40
 var INITIAL_GROVES = ["grapes", "olives", "grapes"];
 var MAX_CONVERSIONS = 4;
 var zeros = (keys) => Object.fromEntries(keys.map((k) => [k, 0]));
-var near = (t, list2, r, defs) => list2.some((o) => Math.max(Math.abs(o.x - t.x), Math.abs(o.y - t.y)) <= (defs[o.building.type].reach ?? r));
+var near2 = (t, list2, r, defs) => list2.some((o) => Math.max(Math.abs(o.x - t.x), Math.abs(o.y - t.y)) <= (defs[o.building.type].reach ?? r));
 var coastal = (w) => w.options.scenario === "harbor" || townOf(w.options.scenario)?.coastal || w.geography?.atlasId === "ostia-castrum";
 function validateSettlementOptions(o) {
   validateWorldOptions(o, LEVELS[o.settlementRevision] ?? 0);
@@ -9259,14 +9414,14 @@ function houseOutlook(w, t, s = serviceSites(w)) {
   const defs = getBuildings(w), supply = w.settlement.supply, bakeries = yearBCE(w) <= defs.bakery.fromYearBCE;
   const steps = [
     [s.carried?.has(t.id) || nearWater(t, s.water, defs), "water within 4 parcels (well or cistern), an aqueduct within 12 or a carrier"],
-    [near(t, s.market, RADIUS.market, defs) || near(t, s.macellum, RADIUS.macellum, defs), "a market within 6"],
-    [near(t, s.temple, RADIUS.temple, defs) || near(t, s.shrine, RADIUS.shrine, defs), "a sanctuary within 8"],
+    [near2(t, s.market, RADIUS.market, defs) || near2(t, s.macellum, RADIUS.macellum, defs), "a market within 6"],
+    [near2(t, s.temple, RADIUS.temple, defs) || near2(t, s.shrine, RADIUS.shrine, defs), "a sanctuary within 8"],
     [supply.salt >= 50, "salt on sale"],
-    [near(t, s.bakery, RADIUS.bakery, defs) || near(t, s.granary, RADIUS.granary, defs), "bread: a granary within 8 or a mill-bakery within 6"],
-    [near(t, s.baths, RADIUS.baths, defs) || near(t, s.tavern, RADIUS.tavern, defs), "baths or a stocked tavern within 6"],
+    [near2(t, s.bakery, RADIUS.bakery, defs) || near2(t, s.granary, RADIUS.granary, defs), "bread: a granary within 8 or a mill-bakery within 6"],
+    [near2(t, s.baths, RADIUS.baths, defs) || near2(t, s.tavern, RADIUS.tavern, defs), "baths or a stocked tavern within 6"],
     [supply.oil >= 50, "olive oil on sale"],
-    [near(t, s.theatre, RADIUS.theatre, defs) || near(t, s.monument, RADIUS.monument, defs), "a theatre within 10 or a statue, arch, porticus or schoolroom within 8"],
-    [!bakeries || near(t, s.bakery, RADIUS.bakery, defs), "a mill-bakery within 6"],
+    [near2(t, s.theatre, RADIUS.theatre, defs) || near2(t, s.monument, RADIUS.monument, defs), "a theatre within 10 or a statue, arch, porticus or schoolroom within 8"],
+    [!bakeries || near2(t, s.bakery, RADIUS.bakery, defs), "a mill-bakery within 6"],
     [supply.wine >= 50, "wine on sale"],
     [supply.cloth >= 50, "cloth on sale"]
   ];
@@ -12460,9 +12615,9 @@ function enlargeMap(w, atlas, size) {
     let t;
     if (ix >= 0 && ix < 64 && iy >= 0 && iy < 64) t = { ...source, id: id2, x, y };
     else {
-      const cell = Math.floor(y / 4) * cells + Math.floor(x / 4), near3 = old[clamp4(iy + roll(w, "belt-y", cell, 7) - 3) * 64 + clamp4(ix + roll(w, "belt-x", cell, 7) - 3)];
-      const patch = roll(w, "belt-patch", cell, 10), speck = roll(w, "belt-speck", id2, 100), road = source.road && near3.terrain !== "water" && (ix >= 0 && ix < 64 || iy >= 0 && iy < 64);
-      const terrain = road ? "grass" : near3.terrain === "water" ? "water" : speck < 5 ? "grass" : near3.terrain === "grass" && patch < 3 ? "field" : near3.terrain === "grass" && patch === 3 ? "forest" : near3.terrain === "field" && patch > 6 ? "grass" : near3.terrain;
+      const cell = Math.floor(y / 4) * cells + Math.floor(x / 4), near5 = old[clamp4(iy + roll(w, "belt-y", cell, 7) - 3) * 64 + clamp4(ix + roll(w, "belt-x", cell, 7) - 3)];
+      const patch = roll(w, "belt-patch", cell, 10), speck = roll(w, "belt-speck", id2, 100), road = source.road && near5.terrain !== "water" && (ix >= 0 && ix < 64 || iy >= 0 && iy < 64);
+      const terrain = road ? "grass" : near5.terrain === "water" ? "water" : speck < 5 ? "grass" : near5.terrain === "grass" && patch < 3 ? "field" : near5.terrain === "grass" && patch === 3 ? "forest" : near5.terrain === "field" && patch > 6 ? "grass" : near5.terrain;
       t = { id: id2, x, y, terrain, owner: "public", road, building: null, fertility: 75 + roll(w, "soil", id2, 25) };
     }
     const ch2 = plan?.rows[y - off]?.[x - off];
@@ -12507,7 +12662,7 @@ var hasSpatialFire = (w) => w.options?.hazardRevision === HAZARD_REVISION;
 var BUCKET_CHAIN = Object.freeze({ coins: 20, labor: 20 });
 var FLAMMABLE = /* @__PURE__ */ new Set(["housing", "market", "granary", "smithy", "producer", "forester", "shipyard", "barracks", "landing", "clinic", "fishery", "tavern", "bakery", "warehouse", "theatre"]);
 var WEATHER = { dry: 14, fair: 7, normal: 7, rain: 1, storm: 3 };
-function near2(map, t) {
+function near3(map, t) {
   const out = [];
   for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
     const x = t.x + dx, y = t.y + dy;
@@ -12532,7 +12687,7 @@ function distanceTo(t, sites, cap) {
 var flammable = (t, roleOf) => !!t?.building && t.building.progress === 100 && FLAMMABLE.has(roleOf(t.building.type));
 function fireRisk(w, t, roleOf, sites = guardSites(w, roleOf)) {
   if (!flammable(t, roleOf)) return 0;
-  const crowd = near2(w.map, t).filter((o) => o.building).length * 3;
+  const crowd = near3(w.map, t).filter((o) => o.building).length * 3;
   const well = distanceTo(t, sites.wells, 9) <= 4 ? -6 : 6;
   const watch = distanceTo(t, sites.watches, 9) <= 6 ? -8 : 0;
   const crowded = w.population > w.housing ? 4 : 0;
@@ -12573,7 +12728,7 @@ function dailyFire(w, roleOf, ctx) {
     if (watches.some((o) => Math.max(Math.abs(o.x - t.x), Math.abs(o.y - t.y)) <= 6)) intensity--;
     if (sites.patrol.has(f.tile)) intensity--;
     intensity = clamp(intensity, 0, 5);
-    for (const [k, o] of near2(w.map, t).entries())
+    for (const [k, o] of near3(w.map, t).entries())
       if (!w.fires.some((x) => x.tile === o.id) && roll(w, "fire-spread", (w.day * 4096 + f.tile) * 4 + k, 100) < fireRisk(w, o, roleOf, sites) * intensity / 2) spread.push(o.id);
     if (intensity > 0 && b.condition > 0 && w.day - f.since < 8) next.push({ ...f, intensity });
     else ctx?.report?.("environment", b.condition > 0 ? "Fire out" : "A building burned down", b.condition > 0 ? "The flames are out; repairs can begin." : "Only charred beams remain. It must be rebuilt.", b.condition > 0 ? "info" : "significant");
@@ -12613,11 +12768,14 @@ function validateFires(w, requireState4, int6) {
 
 // src/society-food.js
 var WAGES = Object.freeze([420, 200, 500, 400]);
+var CUT = "Bread is not reaching the table";
 var HIRED = 70;
 var RESERVE = Object.freeze([12, 20, 60, 400]);
 function householdFoodMarket(w, { markets: markets2, well, buyFood: buyFood2, report: report3, context }) {
   reconcileSociety(w);
   const groups = w.society.groups, settlements = [], creditor = groups.find((g) => g.cohort === 3);
+  const supply = townSupply(w), share = supply?.share ?? 100, water = supply ? supply.water === 100 : well;
+  if (share < 100 && !w.events.some((e) => e.title === CUT && w.day - e.day < 90)) report3("economy", CUT, supplyFault(supply) + " Homes get " + share + "% of the usual bread.", "urgent");
   const priorShare = provincialShare(w), lean = leanSeason(w);
   for (const c3 of w.cohorts) {
     const gs = groups.filter((g) => g.cohort === c3.id), wage = Math.floor(c3.count * (lean && c3.id === 0 ? w.options.difficulty === "hard" ? 160 : 200 : WAGES[c3.id]) * (c3.id === 0 && markets2 ? 110 : 100) / 1e4);
@@ -12662,7 +12820,7 @@ function householdFoodMarket(w, { markets: markets2, well, buyFood: buyFood2, re
     const need = g.count * 3;
     let fed2 = Math.min(need, g.inventory);
     g.inventory -= fed2;
-    const missing = need - fed2, stock3 = () => w.estates.reduce((n, e) => n + Math.max(0, e.grain - e.seed), 0);
+    const missing = Math.min(need - fed2, Math.floor(need * share / 100)), stock3 = () => w.estates.reduce((n, e) => n + Math.max(0, e.grain - e.seed), 0);
     if (legalPopulations(w) && g.legalCondition === "enslaved") {
       const controller = groups.find((x) => x.id === g.controller), q = Math.min(controller.wealth, Math.max(0, Math.ceil(Math.min(missing, stock3()) * w.price / 100) - g.wealth));
       controller.wealth -= q;
@@ -12677,7 +12835,7 @@ function householdFoodMarket(w, { markets: markets2, well, buyFood: buyFood2, re
       purchase = Math.min(missing, Math.floor(g.wealth * 100 / w.price), stock3());
     }
     fed2 += buyFood2(g, purchase, settlements);
-    meals.push({ g, need, fed: fed2, purchase, borrowed, limited: fed2 < need && stock3() === 0 });
+    meals.push({ g, need, fed: fed2, purchase, borrowed, limited: fed2 < need && stock3() === 0, cut: share < 100 && fed2 < need && purchase === missing });
     const claims = w.society.loans.filter((l) => l.borrower === g.id && l.status !== "paid").reduce((n, l) => n + l.principal, 0);
     const unsecured = Math.max(0, g.debt - claims);
     if (unsecured && g.wealth > g.count * 5 && g !== creditor && (!legalPopulations(w) || g.legalCondition !== "enslaved")) {
@@ -12706,7 +12864,7 @@ function householdFoodMarket(w, { markets: markets2, well, buyFood: buyFood2, re
     g.food = Math.floor((g.food + access2 * 2) / 3);
     g.hungryMonths = access2 < 85 ? g.hungryMonths + 1 : 0;
     g.lastMarket = { day: w.day, need, purchased: purchase, consumed: fed2, borrowed, access: access2 };
-    g.health = clamp(g.health + (g.food >= 85 ? 1 : g.food >= 70 ? -1 : -3) + (well ? 1 : -2), 10, 100);
+    g.health = clamp(g.health + (g.food >= 85 ? 1 : g.food >= 70 ? -1 : -3) + (water ? 1 : -2), 10, 100);
     if (g.food < 35 && g.count > 5 && (!legalPopulations(w) || g.legalCondition !== "enslaved")) {
       const leaving = Math.max(1, Math.floor(g.count / 100));
       g.count -= leaving;
@@ -13236,8 +13394,11 @@ function createWorld(seed = 240, options = {}) {
     w.routes.push({ id: i + 4, from: i, to: "city", type: "river", open: true, travelDays: 4 + i * 2, capacity: 1800 - i * 150, condition: 100, closedUntil: 0 });
   });
   w.routes.sort((a, b) => a.id - b.id);
-  const { inventory: inventory2, parcels: parcels2, routes, levy: levy2, mapSize, atlasId, settling, districtHouse, deposits, ...initial } = definition.initial;
+  const { inventory: inventory2, parcels: parcels2, routes, levy: levy2, mapSize, atlasId, settling, districtHouse, townSupply: townSupply2, purses, deposits, ...initial } = definition.initial;
   Object.assign(w, initial);
+  purses?.forEach((p, i) => {
+    w.cohorts[i].wealth = Math.floor(w.cohorts[i].wealth * p / 100);
+  });
   Object.assign(w.deposits, deposits);
   Object.assign(w.inventory, inventory2 ?? {});
   if (Object.hasOwn(options, "founding")) {
@@ -13365,7 +13526,7 @@ function syntax(c3, w) {
   if (type === "retainer") return newContracts(w) && Object.keys(c3).length === 2 && Object.hasOwn(c3, "route") && int5(c3.route, 0, w.routes.length - 1);
   if (type === "field") return newContracts(w) && Object.keys(c3).length === 3 && int5(c3.estate, 0, 19) && ["hands", "manure", "seed"].includes(c3.task);
   if (type === "convoy") return Object.keys(c3).length === 10 && int5(c3.limit, 0, 1e9) && w.routes.length === 8 && w.routes.every((r) => Object.hasOwn(c3, "r" + r.id) && int5(c3["r" + r.id], 0, 1e4)) && w.routes.some((r) => c3["r" + r.id] > 0);
-  if (type === "civic.case") return !!w.civic && Object.keys(c3).length === 4 && ["camp", "survey", "granary"].includes(c3.site) && int5(c3.stage, 1, 2) && int5(c3.choice, 1, 2);
+  if (type === "civic.case") return !!w.civic && Object.keys(c3).length === 4 && ["camp", "survey", "granary", ...DOCKET_SITES].includes(c3.site) && int5(c3.stage, 1, 2) && int5(c3.choice, 1, 2);
   if (type === "civic.patrol") return !!w.civic && Object.keys(c3).length === 3 && int5(c3.tile, 0, w.map.tiles.length - 1) && int5(c3.to, 0, w.map.tiles.length - 1);
   if (type === "civic.gates") return !!w.civic && Object.keys(c3).length === 2 && typeof c3.barred === "boolean";
   if (type === "civic.contract") return !!w.civic?.roll && Object.keys(c3).length === 4 && int5(c3.neighbor, 0, 3) && [200, 400].includes(c3.quantity) && ["cash", "credit"].includes(c3.terms);
@@ -14014,7 +14175,8 @@ function harvest(w, regionalEconomy = true) {
     w.stats.regionalProduced += q;
     n.price = clamp(180 - Math.floor(n.grain / 150), 75, 240);
   }
-  report2(w, "agriculture", "Harvest gathered", total + " grain from twenty estates; " + tax + " paid into the civic reserve. Labor available: " + labor + "%.", total < 15e3 ? "significant" : "info");
+  const larder = larderNote(w);
+  report2(w, "agriculture", "Harvest gathered", total + " grain from twenty estates; " + tax + " paid into the civic reserve. Labor available: " + labor + "%." + larder.text, larder.short ? "urgent" : total < 15e3 ? "significant" : "info");
   schedule(w, w.day + 360, 2, "harvest");
 }
 var privateStock = (w) => w.estates.reduce((a, e) => a + e.grain, 0);
@@ -14401,7 +14563,8 @@ function month(w, regionalEconomy = true) {
       break;
     }
   }
-  const loss = Math.floor(w.grain / (complete2(w, "granary") ? 1e3 : 100));
+  const crowded = Math.max(0, w.grain - (townSupply(w)?.room ?? Infinity)), loss = Math.floor(w.grain / (complete2(w, "granary") ? 1e3 : 100)) + Math.floor(crowded / 10);
+  if (crowded >= 10 && w.day % 90 === 0) report2(w, "economy", "Grain spoils outside the granary", Math.floor(crowded / 10) + " units a month rot under awnings. A granary keeps 6,500 dry.", "significant");
   w.grain -= loss;
   w.stats.losses += loss;
   w.stats.grainLedger.losses += loss;

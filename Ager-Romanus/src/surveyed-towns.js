@@ -14,7 +14,7 @@
 // both cores when a world is created. surveyedContent() writes the new plan there, so no rule changes: old saves and
 // replays keep the plans they were made with, and the Rust core reads the new ones as ordinary data. A parcel may
 // carry `estate` (0–19) to say where an estate stands; that is one addition to the rules, made in both cores;
-// the others are `deposits` and `settling` (see openGround).
+// the others are `deposits`, `settling`, `purses` and `townSupply` (see openGround).
 // The colony keeps exactly the buildings it had: only where they stand, and the ground they stand on, is redrawn.
 import {sheet, SIZE} from './survey-sheet.js';
 import {SURVEYED_GREEK_TEMPLES} from './surveyed-temples.js';
@@ -290,8 +290,20 @@ export {SURVEYED_GREEK_TEMPLES};
 const STONE_PER_HILL = 240, IRON = 1200, TIMBER_PER_WOOD = 144;
 // Once a season a family with the means may build on a lot allotted to it (privateInvestment in both engines).
 const SETTLING_DAYS = 90;
-/** Writes the stone of the hills and the building season into a scenario's initial state, unless it sets its own. */
-export function openGround(initial, parcels) {
+// What labourers, tenants, craftsmen and the landed bring with them, in percent of the usual purse. Who settled is on
+// record for some: freedmen at Corinth (Strabo 8.6.23), soldiers' sons at Carteia (Livy 43.3), large lots at Aquileia
+// (Livy 40.34), three hundred families at Puteoli (Livy 34.45). The figures themselves are balance choices.
+const PURSES = {
+  'alba-fucens-303': [80, 90, 70, 90], 'aquileia-181': [110, 110, 80, 120], 'brundisium-244': [100, 90, 130, 100], 'carteia-171': [75, 80, 140, 70],
+  'carthage-122': [90, 90, 60, 110], colony: [100, 100, 100, 100], 'corinth-44': [70, 80, 150, 80], 'cosa-218': [85, 95, 90, 90],
+  'fregellae-209': [90, 110, 120, 110], harbor: [110, 100, 120, 100], 'lugdunum-43': [105, 90, 110, 130], 'narbo-118': [95, 100, 130, 110],
+  'paestum-273': [90, 105, 115, 100], 'palma-123': [85, 85, 100, 80], 'placentia-218': [65, 70, 60, 80], 'puteoli-194': [120, 100, 150, 90],
+  'sicily-agyrium': [80, 65, 100, 130], 'sinope-45': [85, 90, 140, 90], 'tarraco-218': [80, 90, 130, 95], 'wartime-218': [60, 75, 80, 90],
+};
+/** Writes a town's stone, building season, purses and supply rule into a scenario's initial state, unless it sets its own. */
+export function openGround(initial, parcels, id) {
+  if (PURSES[id]) initial.purses ??= PURSES[id];
+  initial.townSupply ??= 1;
   initial.deposits ??= { stone: STONE_PER_HILL * parcels.reduce((n, p) => n + (p.terrain === 'hill'), 0), iron: IRON, timber: TIMBER_PER_WOOD * parcels.filter(p => p.terrain === 'forest').length };
   // Scale the 480-person sample to the surveyed blocks, leaving room for about one fifth more.
   const homes = parcels.filter(p => (p.building?.type ?? p.building) === 'housing').length;
@@ -325,7 +337,7 @@ export function surveyedContent(base, w) {
   });
   const { hash: _hash, ...content } = structuredClone(base);
   content.scenarios[id].initial.parcels = [...changes.values()].sort((a, b) => a.tile - b.tile);
-  openGround(content.scenarios[id].initial, survey.parcels);
+  openGround(content.scenarios[id].initial, survey.parcels, id);
   content.hash = canonicalHash(content);
   // Not validated here: `base` is the catalogue before the settlement rules add their works to it, and the plan
   // names those works. createWorld validates the finished catalogue, plan and all.

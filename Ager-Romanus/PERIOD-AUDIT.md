@@ -36,7 +36,7 @@ Dates are BCE. The table covers every fixed opening and later date. Twenty fixed
 - **Paestum.** The renderer read the older sheet's row numbers. The surveyed temples on rows 38, 51 and 53 now receive 6 × 13, 6 × 14 and 9 × 18 columns respectively. The sanctuary at the Sele is separate.
 - **Tarraco.** The opening in 218 had the later stone walls and Minerva tower. The early camp now uses an earthen bank, timber posts and an open gate. The change at about 200 is a modelling choice. The date of the earliest masonry and its relationship to the camp remain uncertain.
 - **Ostia.** Shallow beds now flank the lagoon by the salt works in 3D. Their positions are conjectural. The early fort also loses unsupported corner towers in the fallback view.
-- **Carthage.** The circular and rectangular basins represent inherited topography. Broken courses and fallen drums mark the shore. The 44 opening also begins with temporary shelters. The ten-year transition is a gameplay convention. Neither attempt should imply an established Augustan city.
+- **Carthage.** Neither colony has a town wall. Boundary stones mark the edge. The circular and rectangular basins represent inherited topography. Broken courses and fallen drums mark the shore. The 44 opening also begins with temporary shelters. The ten-year transition is a gameplay convention. Neither attempt should imply an established Augustan city.
 - **Domestic architecture.** Small two-wing houses with covered galleries, pots, tiled roofs and open yards diversify the stock. Stepped footings suggest the higher terrain at Alba, Cosa, Agyrium and Lugdunum. Each parcel can represent several households.
 
 ## Illustration decisions

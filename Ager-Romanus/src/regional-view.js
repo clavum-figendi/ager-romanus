@@ -118,6 +118,17 @@ export class RegionalView extends AtlasView{
   return point;
  }
  invalidate(){this.dirty=true;}
+ // The world sheet always fills the window: past the surveyed bounds (and the ink along them) open sea would lie over Gaul and the Sahara.
+ hold(){
+  const {camera,width,height}=this,[w,s,e,n]=this.data.bounds.map((edge,i)=>edge+(i<2?.15:-.15)),span=()=>{const a=this.project(w,n),b=this.project(e,s);return[a.x,a.y,b.x-a.x,b.y-a.y];};
+  let [x,y,wide,high]=span();
+  const fill=Math.max(width/wide,height/high);
+  if(fill>1+1e-9){camera.zoom*=fill;[x,y,wide,high]=span();}
+  // A sheet already in place is left alone: rounding must not creep into a camera at rest.
+  const dx=Math.min(0,Math.max(width-wide,x))-x,dy=Math.min(0,Math.max(height-high,y))-y;
+  if(Math.abs(dx)>1e-6)camera.x+=dx;
+  if(Math.abs(dy)>1e-6)camera.y+=dy;
+ }
  setLevel(level){if(!['region','world'].includes(level))throw new Error('Unknown regional level');this.level=level;this.pointer=null;this.invalidate();}
  setWorld(world){this.world=world;this.invalidate();}
  setReducedMotion(value){this.reducedMotion=!!value;this.invalidate();}
@@ -328,6 +339,7 @@ export class RegionalView extends AtlasView{
   if(this.destroyed)return;
   const cargo=this.level==='region'?regionalCargoObservation(this.world):{ships:[],unmapped:[]};
   if(!this.dirty&&(this.reducedMotion||!cargo.ships.some(s=>!s.held)))return;
+  if(this.level==='world')this.hold();
   const c=this.ctx,key=JSON.stringify([this.level,placeForWorld(this.world)?.id,this.camera,this.width,this.height,this.dpr,(this.world?.startYearBCE||240)-Math.floor((this.world?.day||0)/360)]);
   if(!this.base||this.backgroundKey!==key){
    const image=document.createElement('canvas');image.width=this.canvas.width;image.height=this.canvas.height;

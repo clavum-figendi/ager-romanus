@@ -47,11 +47,20 @@ pub fn prepare_ground(w: &V) {
     // The settled core has long been drained: no marsh within 12 parcels of the forum.
     let forum = tiles.iter().find(|t| t.get("building").is("type", "forum")).cloned();
     let urban = |t: &V| forum.as_ref().is_some_and(|f| max((t.f("x") - f.f("x")).abs(), (t.f("y") - f.f("y")).abs()) < 12.0);
+    let low = |t: &V| t.is("owner", "public") && t.is("terrain", "grass") && t.f("elevation") <= 1.0 && !urban(t);
+    let wet = |t: &V| roll(w, "marsh", &t.get("id"), 100.0) < if broad[t.f("id") as usize] <= 2 { 55.0 } else { 25.0 };
+    // Wet ground gathers: in campaigns with the town's supply whole hollows are wet or dry, never at the foot of rock.
+    let gathers = crate::town_supply::has_town_supply(w);
+    let rock = if gathers { distances(&map, |t| t.is("terrain", "hill"), 3) } else { Vec::new() };
+    let pooled = |t: &V| {
+        let id = t.f("id") as usize; let row = floor(t.f("y") / 4.0);
+        rock[id] > 2 && roll(w, "wetland", &V::from(row * 64.0 + floor((t.f("x") + row % 2.0 * 2.0) / 5.0)), 100.0) < if broad[id] <= 2 { 45.0 } else { 15.0 }
+    };
     let mut marsh = 0;
     for t in &tiles {
         if water(t) || t.t("building") || t.t("road") || !t.get("estateId").is_undef() { continue; }
         let id = t.f("id") as usize;
-        if t.is("owner", "public") && t.is("terrain", "grass") && t.f("elevation") <= 1.0 && !urban(t) && marsh < 160 && roll(w, "marsh", &t.get("id"), 100.0) < if broad[id] <= 2 { 55.0 } else { 25.0 } { t.set("ground", "marsh"); marsh += 1; }
+        if low(t) && marsh < 160 && if gathers { pooled(t) } else { wet(t) } { t.set("ground", "marsh"); marsh += 1; }
         else if sea[id] == 1 { t.set("ground", "shore"); }
     }
 }

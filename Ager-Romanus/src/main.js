@@ -41,6 +41,7 @@ import {campaignPainting} from './campaign-art.js';
 import {frontierCity,frontierContent} from './frontier-cities.js';
 import { BUCKET_CHAIN, HAZARD_REVISION, fireRisk, guardSites } from './fire.js';
 import {ECONOMY_REVISION, ECONOMY_FUND} from './frontier-economy.js';
+import { removalWarning } from './town-supply-ui.js';
 import {economyPanel,bindEconomyForms} from './frontier-economy-ui.js';
 import {GOVERNANCE_REVISION, institutionalProfile} from './republican-governance.js';
 import {POPULATION_REVISION} from './legal-population.js';
@@ -417,7 +418,7 @@ function setViewLevel(level) { patrolStart=null; clearance=null;
   if (!city) {
     clearTool(); category = null; renderBuildTray();
     if (level === 'world') setAtlasLevel('region');
-    else { rural.setWorld(world); rural.resize(); }
+    else { rural.setWorld(world); if (settings.relief && !rural.relief) try { rural.toggleRelief(); } catch (error) { console.warn(error); } rural.resize(); }
   }
   $('#inspector').hidden = !city || selected === null;
   $('#atlas-inspector').hidden = true;
@@ -1347,8 +1348,9 @@ function updateInspector() {
       const check = validateCommand(world,cmd), d = BUILDINGS[key];
       const explain = move && t.id===tile ? 'Select the new parcel on the map.' : check.ok ?
         (move ? 'Rebuild here for '+d.cost+' coins, '+d.timber+' timber and '+d.stone+' stone in '+d.days+' days.' : 'Remove this work permanently?') : check.message;
+      const warning = removalWarning(world, tile);
       actions = `<div class="clearance"><b>${move?'Move':'Remove'} ${e(d?.name??key)} · ${whereabouts(world.map, world.map.tiles[tile])}</b>
-        <p>${e(explain)}</p><p>Clearing the old site ends service immediately and may cut road access. No refund.</p>
+        <p>${e(explain)}</p>${warning?`<p class="why">${ico('cross',18)}${e(warning)}</p>`:''}<p>Clearing the old site ends service immediately and may cut road access. No refund.</p>
         ${check.ok?'<button class="act" data-action="clear-confirm">Confirm '+(move?'move':'removal')+'</button>':''}
         <button class="act" data-action="clear-cancel">Cancel</button></div>`;
     } else if (name && validateCommand(world,{type:'demolish',tile:t.id}).ok) {
@@ -2669,10 +2671,11 @@ async function action(name, el = null) {
     case 'close-flow': closeFlow(); break;
     case 'country-relief': {
       try{
-        const on=rural.toggleRelief();
+        const on=rural.toggleRelief();settings.relief=on;persistSettings();
         el.textContent=on?'Illustrated':'3D relief';el.setAttribute('aria-pressed',String(on));
       }catch(error){
         if(rural.relief)rural.toggleRelief();
+        settings.relief=false;persistSettings();
         console.warn(error);notify('3D relief needs WebGL. The illustrated map is available.',true);
       }
       break;
@@ -2718,7 +2721,7 @@ async function action(name, el = null) {
     case 'end-patrol': patrolStart=null; updateInspector();break;
     case 'clear-start': case 'clear-move': {
       const key=removableWork(world,world.map.tiles[selected]);
-      if(key){clearance={world,tile:selected,key,move:el.dataset.action==='clear-move'};updateInspector();}
+      if(key){clearance={world,tile:selected,key,move:el.dataset.action==='clear-move'};updateInspector();$('#inspector .clearance')?.scrollIntoView({block:'nearest'});}
       break;
     }
     case 'clear-cancel': clearance=null; updateInspector(); break;

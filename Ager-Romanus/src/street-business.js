@@ -2,6 +2,7 @@
 // so loading a campaign does not invent new timers or issue another payment.
 import {rememberHearing} from './residents.js';
 import {foodSummary} from './food-summary.js';
+import {docketCase} from './docket.js';
 
 const option=(name,coins,food,people,council)=>({name,coins,food,people,council});
 const grain={
@@ -52,7 +53,7 @@ export function streetCase(w){
   if(news||shortage)return {...story,stage:1,due:news?news.day+45:180,wait:0,
     text:(news?news.title+'. ':'')+story.opening,options:story.first};
  }
- return null;
+ return docketCase(w,orders);
 }
 export function caseIssue(w,c){
  const h=streetCase(w);
@@ -63,7 +64,7 @@ export function caseIssue(w,c){
 }
 export function decideCase(w,c,report,release){
  const h=streetCase(w),o=h.options[c.choice-1];
- rememberHearing(w,'street-'+h.site,h.title,o);
+ rememberHearing(w,h.kind??'street-'+h.site,h.title,o);
  w.treasury-=o.coins;
  if(o.food)release(w,o.food,'releases');
  for(const f of w.factions){

@@ -43,7 +43,7 @@ test('the square changes with place and the founding of Junonia', () => {
     forumCourt((shape,material)=>list.push(shape+'/'+material),0,0,0,false,place,camp);
     return list;
   };
-  assert.ok(shapes('corinth').includes('doric/stone'));
+  assert.ok(shapes('corinth').includes('doric/hewn'));
   assert.ok(shapes('ostia').includes('effigy/bronze'));
   assert.ok(shapes('carthage',true).includes('awning/linen'));
   assert.ok(!shapes('carthage',true).includes('box/door'));

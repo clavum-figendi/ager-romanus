@@ -1,4 +1,5 @@
 import {leanSeason} from './district.js';
+import {supplyFault,townSupply} from './town-supply.js';
 import {targetedRelief,provincialShare} from './civic-costs.js';
 import {legalPopulations} from './legal-population.js';
 import {clamp} from './kernel.js';
@@ -9,6 +10,7 @@ import {allocate,reconcileSociety,advanceSociety,publishSociety} from './society
 // Cicero's day labourer (Pro Roscio Comoedo 28) against three sesterces a modius of wheat (Verr. 2.3.163). The landed live
 // on their harvests and rents, not on a wage. Markets add a tenth to a labourer's earnings.
 const WAGES=Object.freeze([420,200,500,400]);
+const CUT='Bread is not reaching the table';
 /** Share of the labourers' wage paid by the landed who hire them. */
 const HIRED=70;
 /** Cash a household keeps in hand, by stratum, before it spends: some months of bread for the poor, more for the rich. */
@@ -18,6 +20,8 @@ import {weigh} from './residents.js';
 export function householdFoodMarket(w,{markets,well,buyFood,report,context}){
  reconcileSociety(w);
  const groups=w.society.groups,settlements=[],creditor=groups.find(g=>g.cohort===3);
+ const supply=townSupply(w),share=supply?.share??100,water=supply?supply.water===100:well;
+ if(share<100&&!w.events.some(e=>e.title===CUT&&w.day-e.day<90))report('economy',CUT,supplyFault(supply)+' Homes get '+share+'% of the usual bread.','urgent');
  const priorShare=provincialShare(w),lean=leanSeason(w);
  // Preserve root wage/tax rounding, allocate the actual cash by population.
  for(const c of w.cohorts){
@@ -47,7 +51,7 @@ export function householdFoodMarket(w,{markets,well,buyFood,report,context}){
  const meals=[];
  for(const g of bids){
   const need=g.count*3;let fed=Math.min(need,g.inventory);g.inventory-=fed;
-  const missing=need-fed,stock=()=>w.estates.reduce((n,e)=>n+Math.max(0,e.grain-e.seed),0);
+  const missing=Math.min(need-fed,Math.floor(need*share/100)),stock=()=>w.estates.reduce((n,e)=>n+Math.max(0,e.grain-e.seed),0);
   if(legalPopulations(w)&&g.legalCondition==='enslaved'){const controller=groups.find(x=>x.id===g.controller),q=Math.min(controller.wealth,Math.max(0,Math.ceil(Math.min(missing,stock())*w.price/100)-g.wealth));controller.wealth-=q;g.wealth+=q;}
   let purchase=Math.min(missing,Math.floor(g.wealth*100/w.price),stock()),borrowed=0;
   if(purchase<missing&&stock()>purchase&&g!==creditor&&(!legalPopulations(w)||g.legalCondition!=='enslaved')){
@@ -56,7 +60,7 @@ export function householdFoodMarket(w,{markets,well,buyFood,report,context}){
    purchase=Math.min(missing,Math.floor(g.wealth*100/w.price),stock());
   }
   fed+=buyFood(g,purchase,settlements);
-  meals.push({g,need,fed,purchase,borrowed,limited:fed<need&&stock()===0});
+  meals.push({g,need,fed,purchase,borrowed,limited:fed<need&&stock()===0,cut:share<100&&fed<need&&purchase===missing});
   // Generic debt must not extinguish registered collateral claims.
   const claims=w.society.loans.filter(l=>l.borrower===g.id&&l.status!=='paid').reduce((n,l)=>n+l.principal,0);
   const unsecured=Math.max(0,g.debt-claims);
@@ -82,7 +86,7 @@ export function householdFoodMarket(w,{markets,well,buyFood,report,context}){
   const access=need?Math.floor(fed*100/need):100;
   g.food=Math.floor((g.food+access*2)/3);g.hungryMonths=access<85?g.hungryMonths+1:0;
   g.lastMarket={day:w.day,need,purchased:purchase,consumed:fed,borrowed,access};
-  g.health=clamp(g.health+(g.food>=85?1:g.food>=70?-1:-3)+(well?1:-2),10,100);
+  g.health=clamp(g.health+(g.food>=85?1:g.food>=70?-1:-3)+(water?1:-2),10,100);
   if(g.food<35&&g.count>5&&(!legalPopulations(w)||g.legalCondition!=='enslaved')){const leaving=Math.max(1,Math.floor(g.count/100));g.count-=leaving;report('population','Households leave','Persistent hunger drives '+leaving+' residents away from '+g.name+'.','urgent');}
  }
  // Receipts fund no second bid; pay the actual title holder, not its stratum.

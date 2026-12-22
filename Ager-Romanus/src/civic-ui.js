@@ -42,7 +42,7 @@ export function docketPanel(w){
  if(!h)return '';
  return `<section class="petition civic-case"><h3>${e(h.title)} · ${h.stage}/2</h3>
  <small>Reconstructed local dispute · ${h.wait?'Returns in '+h.wait:'Closes in '+(h.due-w.day)} days</small>
- ${h.wait?'':`<p>${e(testimony(w,{kind:'street-'+h.site}))}</p><p>${e(h.text)}</p><div class="pledges">${h.options.map((option,i)=>{
+ ${h.wait?'':`<p>${e(testimony(w,{kind:h.kind??'street-'+h.site}))}</p><p>${e(h.text)}</p><div class="pledges">${h.options.map((option,i)=>{
   const reason=caseIssue(w,{site:h.site,stage:h.stage,choice:i+1});
   return `<article><button class="secondary" data-action="case-order" data-site="${h.site}" data-stage="${h.stage}" data-choice="${i+1}" ${reason?'disabled':''}>${e(option.name)}</button><p>${effectText(option)}</p><small>${reason}</small></article>`;
  }).join('')}</div>`}</section>`;
