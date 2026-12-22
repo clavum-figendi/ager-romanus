@@ -10,7 +10,7 @@ import { validateContent } from '../src/content.js';
 import { scenarios, startCampaign } from '../tools/start-campaign.mjs';
 
 const beside = (w, t) => [[-1, 0], [1, 0], [0, -1], [0, 1]].map(([dx, dy]) => w.map.tiles[(t.y + dy) * w.map.width + t.x + dx]).filter(n => Math.abs(n.x - t.x) <= 1);
-const months = (w, n) => { for (let m = 0; m < n; m++) { advance(w, 30); for (const d of [...w.decisions]) command(w, { type: 'decision', id: d.id, choice: d.choices[0].id }); } return w; };
+const months = (w, n) => { for (let m = 0; m < n; m++) { advance(w, 30); for (const d of [...w.decisions]) assert.ok(d.choices.some(c => command(w, { type: 'decide', id: d.id, choice: c.id }).ok), d.kind); } return w; };
 /** Leads a lane of one parcel to every plot that has no street. */
 const lanes = w => { for (const plot of ownerPlots(w)) if (!beside(w, plot).some(n => n.road)) { const front = beside(w, plot).find(n => n.owner === 'public' && !n.building && beside(w, n).some(r => r.road)); if (front) assert.ok(command(w, { type: 'build', building: 'road', tile: front.id }).ok); } return w; };
 
