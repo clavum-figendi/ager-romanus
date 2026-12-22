@@ -60,6 +60,7 @@ const respell = text => (/ /.test(text) || /^[A-Z]/.test(text)) && !/et al\.|\b(
 // Two sentences the rules write (and saved campaigns keep) are put right where they are shown: an office is taken, not
 // "held" like a thing ("holds Prefect of the garrison"), and a lapsed petition's title is set off from the sentence about it.
 const mended = text => text
+ .replace('; witnesses disagree about its meaning. No supernatural outcome is inferred.', '. The witnesses disagree about what it means.')
  .replace('Reserve physical seed first.', 'Put aside enough seed before sowing.')
  .replace('Processing requires finite inputs and an available work slot.', 'Check the recipe, the stores and the work queue. Choose 1 to 20 batches and leave room for a job.')
  .replace(/ holds (Latin colonial magistracy)(?=; (?:the runner-up|civic powers))/, ' holds the $1')

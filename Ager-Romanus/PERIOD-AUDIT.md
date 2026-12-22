@@ -1,5 +1,9 @@
 # Ager Romanus · Period audit
 
+## 1.87 · Speakers, bakers and shores
+
+Republican civic registers list a house under its head, and men addressed magistrates. The game now names a grown man where a sampled house has one. Women still head houses without one. Pliny (*Natural History* 18.107) dates professional bakers at Rome to the war with Perseus; most openings here are earlier. Varro treats seed corn at 1.52 and gleaning, let out or done by the estate's own hands, at 1.53. The rule of sixty feet between a pyre and another man's house is from the Twelve Tables (Cicero, *On the Laws* 2.61). The disputes themselves remain invented.
+
 ## 1.86 · Evidence for the civic stories and tour
 
 The new opening painting is an imagined view of Ostia. The ships, clothing, masonry, extent of settlement and view across the river are illustrative. The surveyed plan remains the better guide to the relative positions of the fort, lagoon and Tiber. The tour reads the current simulation, including any rebuilding by the player. The hours of light use the game’s latitude and seasonal model. Its sequence of stops is a modern itinerary.

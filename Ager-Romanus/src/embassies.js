@@ -4,7 +4,7 @@ import { consumeCommodity } from './logistics.js';
 import { localDay } from './local-weather.js';
 import { townSupply, hasTownSupply } from './town-supply.js';
 import { changeGroupWealth } from './society.js';
-import { rememberHearing } from './residents.js';
+import { rememberHearing, reformed } from './residents.js';
 import { governanceLevyIssue, plannedDilectus, departDilectus, republicanGovernance } from './republican-governance.js';
 
 export const STORY_ORDER = 'civic.story';
@@ -14,6 +14,7 @@ const choice = (name, result, people, council, terms = {}) =>
   ({ name, result, people, council, coins:0, wages:0, food:0, ...terms });
 const scene = (art, title, text, options) => ({art, title, text, options});
 
+// The paintings are borrowed for their ground: low reedy shores for the Tiber mouth, a ford for the Liris.
 // Each chapter is a function of the preceding decisions, never of UI state.
 // Every path has an exit even if the public purse and stores are empty.
 const river = {
@@ -21,13 +22,13 @@ const river = {
   source:'Strabo, Geography 5.3.5',
   evidence:'Writing centuries after the 240 BCE opening, Strabo describes silt at the Tiber mouth and small craft unloading ships offshore. We borrow that problem for an earlier settlement. The barges, prices and cargo are invented. No imperial harbour or state grain fleet is assumed.',
   acts:[
-    () => scene('landing','A sail beyond the shallows',
+    () => scene('aquileia-169','A sail beyond the shallows',
       'The master sounds the river mouth twice. His hull draws too much water. He will sell us part of his wheat if we get the rest across the bar. On the bank, two boatmen are already fighting over the hire.', [
         choice('Hire local boatmen','Local crews beach their shallow boats beside the landing. They know a second channel.',5,-2,{wages:135}),
         choice('Give a merchant the tow','The merchant supplies boats on credit. He keeps first claim on the wheat.',-3,5),
         choice('Fit out public boats','The carpenters insist on broad, shallow hulls. The town keeps the carrying rights.',3,3,{timber:45,wages:60,coins:45})
       ]),
-    ([crew], {wet}) => scene(wet?'gale':'warehouse','A place to dry the sacks',
+    ([crew], {wet}) => scene('warehouse','A place to dry the sacks',
       (crew===2?'The merchant’s men have put their seals on the first consignment. ':'The first boat noses in. ') +
       (wet?'Rain drums on the sacks. A roof will cost extra today.':'The lower seams are dark with bilge water. A porter splits a sack to show you the damp.'), [
         choice('Rent a raised floor','Air passes below the planks. Even the bottom sacks dry out.',2,4,{coins:wet?165:95}),
@@ -44,7 +45,7 @@ const river = {
     ([crew,store,measure], {supply,storm}) => {
       const load = (store===3?300:600) + (measure===1?120:0);
       const fee = (crew===2?270:crew===1?155:100) + (measure===3?70:0);
-      return scene(storm?'gale':'landing','The last crossing',
+      return scene('ostia-wartime-218','The last crossing',
         'The master holds out a wax tablet. His wheat is still offshore. ' +
         (storm?'A squall has stopped the boats. Wait for calmer water or let the ship go.':
           crew===2?'Your creditor has added his fee to the price.':'The last boats are ready. Who takes the cargo?'), [
@@ -63,7 +64,7 @@ const levy = {
   source:'Livy, 27.9–10 and 29.15',
   evidence:'In 209 BCE twelve Latin colonies, including Alba Fucens, pleaded exhaustion. Marcus Sextilius of Fregellae spoke for the eighteen that promised help. In 204 Rome imposed heavier demands on the twelve. You control one imagined district. Its response can diverge from the colony’s recorded position. The numbers, timetable and six-month absence use game rules.',
   acts:[
-    (_, {alba}) => scene(alba?'alba-fucens-209':'curia','The consuls ask again',
+    (_, {alba}) => scene(alba?'alba-fucens-209':'fregellae-177','The consuls ask again',
       'Another demand for men and money. ' + (alba?'At Alba a father lays three belts on the steps. He has no sons left at home to wear them.':'At the Liris crossing an ox cart waits. The driver has been called up twice. This time his daughter holds the reins.'), [
         choice('Hear the families first','They name the farms that will need hands. A clerk takes down each claim.',6,-3,{coins:45}),
         choice('Use the landowners’ lists','The council vouches for its own lists. Smallholders doubt the exemptions.',-5,6),
@@ -99,7 +100,7 @@ const market = {
   source:'Cato, On Agriculture 2 and 5 · Varro, On Agriculture 1.57',
   evidence:'Cato describes checking an estate’s stores, accounts and labour. Varro discusses keeping grain dry and safe from pests. Both write from the owners’ side. These sources inspire an imagined dispute, not a documented municipal ration system. Practices varied across the Mediterranean.',
   acts:[
-    () => scene('rent-tablet','A debt in grain',
+    () => scene('narbo-45','A debt in grain',
       'A tenant brings a split tally stick. The other half is with his landlord, who says the rent was never paid. Grain meant for the stalls is under lock and key.', [
         choice('Pay for witnesses','Two neighbours remember the delivery. The tenant agrees to show his bins.',5,-2,{coins:65}),
         choice('Trust the estate accounts','The landlord keeps his claim and insists on naming the buyer.',-5,6),
@@ -112,20 +113,20 @@ const market = {
         choice('Hire sorters','The sound kernels are set aside. The damaged grain is lost.',5,-2,{wages:wet?125:75}),
         choice('Seal the bins again','The weevils go on feeding. Less will reach the market.',-5,3)
       ]),
-    ([claim,store], {supply}) => scene('bakery','A queue before dawn',
+    ([claim,store], {supply,seller}) => scene('housing','A queue before dawn',
       (store===3?'Word of spoilage has spread. ':'Flour dust hangs in the doorway. ') +
-      'The baker demands cash. “If they take bread on credit, what do I pay the miller?”', [
+      'The dealer demands cash. “If they take meal on credit, what do I pay the carter?”', [
         choice('Pay a day’s wages in advance','Working families have coin to take to the stalls.',6,-2,{wages:110}),
         choice('Open the public bins','The crowd melts away with grain to grind at home.',5,1,{food:220,blocked:supply.market<100?'Serve half the homes with a market.':''}),
-        choice('Let the patrons lend','The baker has his cash. A line of debtors forms outside the great house.',-5,6)
+        choice('Let the patrons lend','The '+seller+' has his cash. A line of debtors forms outside the great house.',-5,6)
       ]),
-    ([claim,store,baker], {supply}) => scene('market','The first measure',
-      (baker===3?'The patron sends his steward to collect the debts. ':'The first buyers arrive before the carts. ') +
+    ([claim,store,dealer], {supply}) => scene('market','The first measure',
+      (dealer===3?'The patron sends his steward to collect the debts. ':'The first buyers arrive before the carts. ') +
       'The disputed sacks are at the gate. Who will set the terms of sale?', [
         choice('Fund a public distribution','The sellers receive payment. Families take home a share from the public store.',8,-3,
           {food:store===3?360:180,coins:claim===3?50:115}),
         choice('Share the cost with the estates','The steward signs in front of the crowd. The estates cover the milling and the town provides bread.',6,5,
-          {food:120,blocked:claim===2?'The landlord holds the claim.':store===3?'The grain was left to spoil.':baker===3?'Patrons hold the debts.':supply.share<100?'Restore the supply of grain to the market.':''}),
+          {food:120,blocked:claim===2?'The landlord holds the claim.':store===3?'The grain was left to spoil.':dealer===3?'Patrons hold the debts.':supply.share<100?'Restore the supply of grain to the market.':''}),
         choice('Lease the right to sell','A dealer pays for the concession. Those without coin must wait outside.',-7,6,{income:125})
       ])
   ]
@@ -166,7 +167,9 @@ export function storyPage(w) {
   const {story,orders,stage,done,ready,expired}=clock;
   const choices=orders.map(e=>e.command.choice);
   const {sky}=localDay(w);
-  const conditions={wet:sky==='rain'||sky==='storm',storm:sky==='storm',alba:w.options.scenario==='alba-fucens-303',supply:townSupply(w)};
+  const conditions={wet:sky==='rain'||sky==='storm',storm:sky==='storm',alba:w.options.scenario==='alba-fucens-303',supply:townSupply(w),
+    // The first release had a baker here, too early for most of these towns (Pliny, Natural History 18.107).
+    seller:reformed(w)?'dealer':'baker'};
   const past=orders.map(({day},i)=>{
     const act=story.acts[i](choices.slice(0,i),conditions);
     const {name,result}=act.options[choices[i]-1];

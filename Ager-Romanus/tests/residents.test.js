@@ -54,7 +54,7 @@ test('a representative recalls a recorded answer on both anniversaries, includin
  assert.ok(testimony(w,d).includes(p.answer));
  for(let i=0;i<2;i++){
   advance(w,360);
-  assert.ok(w.events.some(e=>e.day===w.day&&e.title===p.name+' remembers the hearing'));
+  assert.ok(w.events.some(e=>e.day===w.day&&e.title===p.name.replace(/ · \d+$/,'')+' of house '+p.home+' remembers the hearing'));
  }
  const survivors=w.civic.roll.homes.flatMap(h=>h.people).filter(p=>original.has(p[0]));
  assert.ok(survivors.length>300);

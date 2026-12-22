@@ -36,7 +36,7 @@ function pageHTML(w,page) {
   const petitioner=spokesman(w,{kind:'story'});
   const house=w.civic.roll.homes.find(h=>h.id===petitioner?.home);
   const strict=w.options.information==='strict';
-  const supplies=strict?'':`<div class="story-stores">${ico('coin')} ${n(w.treasury)} ${ico('grain')} ${n(w.grain)} ${ico('timber')} ${n(w.timber)}</div>`;
+  const supplies=strict?'':`<div class="story-stores">${[['coin',w.treasury,'coins'],['grain',w.grain,'grain'],['timber',w.timber,'timber']].map(([icon,held,unit])=>`<span>${ico(icon)} ${n(held)} ${unit}</span>`).join('')}</div>`;
   const status=expired?'Hearing lapsed':done?'The outcome':act?'Chapter '+numerals[stage]+' of IV':'Order sealed';
   const headline=expired?'The delegation has gone':done?last.name:current.title;
   const text=expired?'Sixteen days passed without a reply. Earlier orders stand.':act?act.text:last.result;

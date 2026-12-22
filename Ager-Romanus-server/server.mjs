@@ -3,7 +3,7 @@ import { createServer } from "node:http";
 import { open as open3 } from "node:fs/promises";
 import { constants } from "node:fs";
 
-// node_modules/fflate/esm/index.mjs
+// ../../clavum-figendi/ager-romanus/Ager-Romanus/node_modules/fflate/esm/index.mjs
 import { createRequire } from "module";
 var require2 = createRequire("/");
 var _a;
@@ -4486,6 +4486,12 @@ function familyChanges(w, stratum, births, deaths) {
   r.homes = r.homes.filter((h) => h.people.length);
   r.vital = r.vital.filter((v) => w.day - v.day < 720);
 }
+var reformed = (w) => w.options.civicRevision === "civic-v3";
+var head = (w, h) => {
+  const grown = h.people.filter((p) => !minor(w, p));
+  return identity(w, reformed(w) && grown.find((p) => p[0] % 2) || grown[0] || h.people[0]);
+};
+var recalls = (w, kind2) => reformed(w) && kind2.startsWith("household-") ? [360] : [360, 720];
 var minor = (w, p) => p[2] === 1 && w.day - p[1] < 15 * 360;
 function syncHomes(w) {
   const r = w.civic?.roll;
@@ -4550,7 +4556,7 @@ function weigh(w, meals) {
         need: n * 3,
         fed: q,
         loan,
-        name: identity(w, h.people[0]).name,
+        name: (reformed(w) ? head(w, h) : identity(w, h.people[0])).name,
         why: q === n * 3 ? "" : cut ? "No cart or market within reach" : limited ? "No saleable grain above seed" : "Household cash and credit exhausted"
       });
     }
@@ -4566,7 +4572,7 @@ function spokesman(w, d) {
   const affected = ["debt", "harvest"].includes(d.kind) && r.market.find((m) => (m.fed < m.need || m.loan) && pool.some((h) => h.id === m.id));
   const home = r.homes.find((h) => h.id === last?.home) ?? pool.find((h) => h.id === affected?.id) ?? pool[key % pool.length] ?? r.homes[0];
   if (!home) return;
-  return { home: home.id, name: identity(w, home.people.find((p) => !minor(w, p)) ?? home.people[0]).name, faction, last: last?.home === home.id ? last : null };
+  return { home: home.id, name: head(w, home).name, faction, last: last?.home === home.id ? last : null };
 }
 function rememberHearing(w, kind2, title2, option3) {
   const choice3 = option3 ? { id: 1, label: option3.name } : null;
@@ -4584,12 +4590,12 @@ function anniversaries(w, ctx) {
   if (!r) return;
   for (const p of r.pleas) {
     const elapsed = w.day - p.day;
-    if (elapsed !== 360 && elapsed !== 720) continue;
+    if (!recalls(w, p.kind).includes(elapsed)) continue;
     const f = w.factions[p.faction], change = Math.sign(p.mood) * (elapsed === 360 ? Math.abs(p.mood) : 1);
     const reversed = p.mood > 0 && (p.kind === "harvest" && !w.ration || p.kind === "woodland" && !w.conserve);
     const before = f.support;
     f.support = Math.max(0, Math.min(100, before + (reversed ? -1 : change)));
-    ctx.report("politics", p.name + " remembers the hearing", p.title + " \xB7 " + p.answer + ". " + (reversed ? "You reversed the order. " : "") + f.name + " support " + before + " \u2192 " + f.support + ".");
+    ctx.report("politics", (reformed(w) ? p.name.replace(/ · \d+$/, "") + " of house " + p.home : p.name) + " remembers the hearing", p.title + " \xB7 " + p.answer + ". " + (reversed ? "You reversed the order. " : "") + f.name + " support " + before + " \u2192 " + f.support + ".");
   }
   for (const note of r.notes) {
     if (note.balance === 0 || note.due > w.day) continue;
@@ -5263,7 +5269,7 @@ function foodSummary(world) {
 }
 
 // src/docket.js
-var option = (name, coins, food, people, council) => ({ name, coins, food, people, council });
+var option = (name, coins, food, people, council, before = name) => ({ name, coins, food, people, council, before });
 var CASES = [
   {
     site: "channel",
@@ -5284,9 +5290,9 @@ var CASES = [
   {
     site: "scales",
     title: "Short weight at the market",
-    opening: "A baker\u2019s loaves come out light on the public scales. He blames the miller, the miller blames the measure.",
-    first: [option("Cut new measures in stone", 80, 0, 6, 0), option("Take the baker\u2019s word for it", 0, 0, -5, 3)],
-    return: ["The new measures show that four shops were short, not one.", "Women have overturned the baker\u2019s table."],
+    opening: "A dealer\u2019s sacks of meal come out light on the public scales. He blames the carter, the carter blames the measure.",
+    first: [option("Cut new measures in stone", 80, 0, 6, 0), option("Take the dealer\u2019s word for it", 0, 0, -5, 3, "Take the baker\u2019s word for it")],
+    return: ["The new measures show that four shops were short, not one.", "The crowd has overturned the dealer\u2019s table."],
     second: [option("Fine every shop that was short", 0, 0, 5, -4), option("Announce a day of grace", 0, 0, -3, 4)]
   },
   {
@@ -5332,7 +5338,7 @@ var CASES = [
   {
     site: "pyre",
     title: "A pyre too near the houses",
-    opening: "A family burned its dead just beyond the wall, close to a thatched yard. The neighbours fear for their roofs and speak of an ill omen.",
+    opening: "A family burned its dead just beyond the wall, close to a thatched yard. The neighbours quote the old rule of sixty feet and fear for their roofs.",
     first: [option("Set boundary stones for burials", 60, 0, 4, 1), option("Leave the family to its grief", 0, 0, -3, 2)],
     return: ["The stones stand on land that a councillor calls his own.", "A second family has used the same place."],
     second: [option("Buy the strip for the dead", 90, 0, 5, 2), option("Move the stones to please him", 0, 0, -4, 4)]
@@ -5340,7 +5346,7 @@ var CASES = [
   {
     site: "gleaners",
     title: "Gleaners at the barn",
-    opening: "Widows who follow the reapers were driven off with sticks. The estate says that they had sheaves under their cloaks.",
+    opening: "Widows who follow the reapers were driven off with sticks. The estate says that the gleaning is its own to sell, and that they had sheaves under their cloaks.",
     first: [option("Share out bread from the store", 0, 140, 6, -1), option("Fine the women for the sheaves", 0, 0, -6, 4)],
     return: ["The estate asks whether it may count on the same generosity.", "The reapers have left the estate and will not go back."],
     second: [option("Set a day for gleaning each year", 0, 0, 5, -4), option("Leave it to each owner", 0, 0, -3, 3)]
@@ -5357,7 +5363,8 @@ function docketCase(w, orders) {
   const deck = CASES.map((c3, i) => [keyedRandom(w.seed, "docket", w.options.scenario, i), c3]).sort((a, b) => a[0] - b[0] || (a[1].site < b[1].site ? -1 : 1)), story = deck[sitting % deck.length][1];
   const [first, second] = orders.filter((e) => e.command.site === story.site && e.day >= opened), kind2 = "household-" + sitting % HOUSEHOLDS;
   if (second || w.day >= (first?.day + 60 || opened + OPEN)) return null;
-  return first ? { ...story, kind: kind2, stage: 2, due: first.day + 60, wait: Math.max(0, first.day + 12 - w.day), text: story.return[first.command.choice - 1], options: story.second } : { ...story, kind: kind2, stage: 1, due: opened + OPEN, wait: 0, text: story.opening, options: story.first };
+  const offered = (options) => reformed(w) ? options : options.map((o) => ({ ...o, name: o.before }));
+  return first ? { ...story, kind: kind2, stage: 2, due: first.day + 60, wait: Math.max(0, first.day + 12 - w.day), text: story.return[first.command.choice - 1], options: offered(story.second) } : { ...story, kind: kind2, stage: 1, due: opened + OPEN, wait: 0, text: story.opening, options: offered(story.first) };
 }
 
 // src/street-business.js
@@ -5365,7 +5372,7 @@ var option2 = (name, coins, food, people, council) => ({ name, coins, food, peop
 var grain = {
   title: "Grain behind locked doors",
   site: "granary",
-  opening: "Millers say a dealer has shut his store. His steward insists the sacks are seed grain.",
+  opening: "Carters say a dealer has shut his store. His steward insists the sacks are seed grain.",
   first: [option2("Share grain while the scales are checked", 0, 180, 6, -2), option2("Seal the bins and pay for an inventory", 60, 0, -2, 5)],
   return: ["The ration bought time. Two porters now swear a false weight was used.", "The inventory shows a short measure. The dealer blames his hired hands."],
   second: [option2("Try the dealer in public", 90, 0, 7, -6), option2("Accept restitution without a trial", 0, 0, -5, 5)]
@@ -7220,14 +7227,14 @@ function pledgeStatus(w, choice3) {
 }
 
 // src/civic-year.js
-var civicVersion = (v) => ["civic-v1", "civic-v2"].includes(v);
+var civicVersion = (v) => ["civic-v1", "civic-v2", "civic-v3"].includes(v);
 var appointed = (w) => civicVersion(w?.options?.civicRevision) && w.options.scenario === "tarraco-218" && w.society?.primaryOffice === "tarraco-prefecture";
 function beginCivic(w, options) {
   if (!Object.hasOwn(options, "civicRevision")) return;
   if (!civicVersion(options.civicRevision) || options.settlementRevision !== "settlement-v6") throw new Error("Unknown or incompatible civic revision");
   w.options.civicRevision = options.civicRevision;
   w.civic = { marks: 0, review: null, answers: [null, null], legacy: null, watch: { formation: "line", morale: 60, last: null, day: null } };
-  if (options.civicRevision === "civic-v2") beginRoll(w);
+  if (options.civicRevision !== "civic-v1") beginRoll(w);
 }
 function appraisal(w) {
   const trust = w.neighbors.reduce((sum2, n) => sum2 + n.trust, 0) / w.neighbors.length;
@@ -7252,7 +7259,7 @@ function review(w, office, ctx) {
 function validateCivic(w, requireState4, int6, record5, baseline) {
   if (!Object.hasOwn(w.options, "civicRevision")) return requireState4(!Object.hasOwn(w, "civic"), "unexpected civic state");
   requireState4(civicVersion(w.options.civicRevision) && w.options.settlementRevision === "settlement-v6", "civic revision");
-  const modern = w.options.civicRevision === "civic-v2";
+  const modern = w.options.civicRevision !== "civic-v1";
   record5(w.civic, "marks review answers legacy watch" + (modern ? " roll" : ""));
   if (modern) validateRoll(w, requireState4, int6, record5);
   const g = w.civic.watch;
@@ -7732,8 +7739,8 @@ function houseYear(w, ctx) {
   }
   if (orphaned) succeed(w, h, ctx);
   for (const m of h.members) if (m.sex === "m" && ageOf2(w, m) === MAJORITY && m.tie !== "head") report3("politics", `${m.name} comes of age`, `He lays aside the boy\u2019s toga. He can be sent to the army, or wait until he is ${OFFICE_AGE} to stand for office.`);
-  const wife = h.members.find((m) => m.tie === "wife"), head = h.members.find((m) => m.id === h.head);
-  if (wife && head?.sex === "m" && ageOf2(w, wife) <= 42 && h.members.length < 12 && roll(w, "house-birth", w.day, 100) < 16) {
+  const wife = h.members.find((m) => m.tie === "wife"), head2 = h.members.find((m) => m.id === h.head);
+  if (wife && head2?.sex === "m" && ageOf2(w, wife) <= 42 && h.members.length < 12 && roll(w, "house-birth", w.day, 100) < 16) {
     const child = roll(w, "house-child", w.day, 2) ? join(w, h, "son", "m", 0) : join(w, h, "daughter", "f", 0);
     report3("politics", `A ${child.sex === "m" ? "son" : "daughter"} is born to the house`, `${child.name} is named on the ${child.sex === "m" ? "ninth" : "eighth"} day.`);
   }
@@ -12383,7 +12390,7 @@ var river = {
   evidence: "Writing centuries after the 240 BCE opening, Strabo describes silt at the Tiber mouth and small craft unloading ships offshore. We borrow that problem for an earlier settlement. The barges, prices and cargo are invented. No imperial harbour or state grain fleet is assumed.",
   acts: [
     () => scene(
-      "landing",
+      "aquileia-169",
       "A sail beyond the shallows",
       "The master sounds the river mouth twice. His hull draws too much water. He will sell us part of his wheat if we get the rest across the bar. On the bank, two boatmen are already fighting over the hire.",
       [
@@ -12393,7 +12400,7 @@ var river = {
       ]
     ),
     ([crew], { wet }) => scene(
-      wet ? "gale" : "warehouse",
+      "warehouse",
       "A place to dry the sacks",
       (crew === 2 ? "The merchant\u2019s men have put their seals on the first consignment. " : "The first boat noses in. ") + (wet ? "Rain drums on the sacks. A roof will cost extra today." : "The lower seams are dark with bilge water. A porter splits a sack to show you the damp."),
       [
@@ -12416,7 +12423,7 @@ var river = {
       const load = (store === 3 ? 300 : 600) + (measure === 1 ? 120 : 0);
       const fee = (crew === 2 ? 270 : crew === 1 ? 155 : 100) + (measure === 3 ? 70 : 0);
       return scene(
-        storm ? "gale" : "landing",
+        "ostia-wartime-218",
         "The last crossing",
         "The master holds out a wax tablet. His wheat is still offshore. " + (storm ? "A squall has stopped the boats. Wait for calmer water or let the ship go." : crew === 2 ? "Your creditor has added his fee to the price." : "The last boats are ready. Who takes the cargo?"),
         [
@@ -12447,7 +12454,7 @@ var levy = {
   evidence: "In 209 BCE twelve Latin colonies, including Alba Fucens, pleaded exhaustion. Marcus Sextilius of Fregellae spoke for the eighteen that promised help. In 204 Rome imposed heavier demands on the twelve. You control one imagined district. Its response can diverge from the colony\u2019s recorded position. The numbers, timetable and six-month absence use game rules.",
   acts: [
     (_, { alba }) => scene(
-      alba ? "alba-fucens-209" : "curia",
+      alba ? "alba-fucens-209" : "fregellae-177",
       "The consuls ask again",
       "Another demand for men and money. " + (alba ? "At Alba a father lays three belts on the steps. He has no sons left at home to wear them." : "At the Liris crossing an ox cart waits. The driver has been called up twice. This time his daughter holds the reins."),
       [
@@ -12501,7 +12508,7 @@ var market = {
   evidence: "Cato describes checking an estate\u2019s stores, accounts and labour. Varro discusses keeping grain dry and safe from pests. Both write from the owners\u2019 side. These sources inspire an imagined dispute, not a documented municipal ration system. Practices varied across the Mediterranean.",
   acts: [
     () => scene(
-      "rent-tablet",
+      "narbo-45",
       "A debt in grain",
       "A tenant brings a split tally stick. The other half is with his landlord, who says the rent was never paid. Grain meant for the stalls is under lock and key.",
       [
@@ -12520,20 +12527,20 @@ var market = {
         choice("Seal the bins again", "The weevils go on feeding. Less will reach the market.", -5, 3)
       ]
     ),
-    ([claim, store], { supply }) => scene(
-      "bakery",
+    ([claim, store], { supply, seller }) => scene(
+      "housing",
       "A queue before dawn",
-      (store === 3 ? "Word of spoilage has spread. " : "Flour dust hangs in the doorway. ") + "The baker demands cash. \u201CIf they take bread on credit, what do I pay the miller?\u201D",
+      (store === 3 ? "Word of spoilage has spread. " : "Flour dust hangs in the doorway. ") + "The dealer demands cash. \u201CIf they take meal on credit, what do I pay the carter?\u201D",
       [
         choice("Pay a day\u2019s wages in advance", "Working families have coin to take to the stalls.", 6, -2, { wages: 110 }),
         choice("Open the public bins", "The crowd melts away with grain to grind at home.", 5, 1, { food: 220, blocked: supply.market < 100 ? "Serve half the homes with a market." : "" }),
-        choice("Let the patrons lend", "The baker has his cash. A line of debtors forms outside the great house.", -5, 6)
+        choice("Let the patrons lend", "The " + seller + " has his cash. A line of debtors forms outside the great house.", -5, 6)
       ]
     ),
-    ([claim, store, baker], { supply }) => scene(
+    ([claim, store, dealer], { supply }) => scene(
       "market",
       "The first measure",
-      (baker === 3 ? "The patron sends his steward to collect the debts. " : "The first buyers arrive before the carts. ") + "The disputed sacks are at the gate. Who will set the terms of sale?",
+      (dealer === 3 ? "The patron sends his steward to collect the debts. " : "The first buyers arrive before the carts. ") + "The disputed sacks are at the gate. Who will set the terms of sale?",
       [
         choice(
           "Fund a public distribution",
@@ -12547,7 +12554,7 @@ var market = {
           "The steward signs in front of the crowd. The estates cover the milling and the town provides bread.",
           6,
           5,
-          { food: 120, blocked: claim === 2 ? "The landlord holds the claim." : store === 3 ? "The grain was left to spoil." : baker === 3 ? "Patrons hold the debts." : supply.share < 100 ? "Restore the supply of grain to the market." : "" }
+          { food: 120, blocked: claim === 2 ? "The landlord holds the claim." : store === 3 ? "The grain was left to spoil." : dealer === 3 ? "Patrons hold the debts." : supply.share < 100 ? "Restore the supply of grain to the market." : "" }
         ),
         choice("Lease the right to sell", "A dealer pays for the concession. Those without coin must wait outside.", -7, 6, { income: 125 })
       ]
@@ -12584,7 +12591,14 @@ function storyPage(w) {
   const { story, orders, stage, done, ready, expired } = clock;
   const choices = orders.map((e) => e.command.choice);
   const { sky } = localDay(w);
-  const conditions = { wet: sky === "rain" || sky === "storm", storm: sky === "storm", alba: w.options.scenario === "alba-fucens-303", supply: townSupply(w) };
+  const conditions = {
+    wet: sky === "rain" || sky === "storm",
+    storm: sky === "storm",
+    alba: w.options.scenario === "alba-fucens-303",
+    supply: townSupply(w),
+    // The first release had a baker here, too early for most of these towns (Pliny, Natural History 18.107).
+    seller: reformed(w) ? "dealer" : "baker"
+  };
   const past = orders.map(({ day }, i) => {
     const act2 = story.acts[i](choices.slice(0, i), conditions);
     const { name, result } = act2.options[choices[i] - 1];

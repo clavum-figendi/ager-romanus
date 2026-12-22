@@ -75,7 +75,7 @@ try{
  await page.locator('[data-action="new"]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();
  w=await page.evaluate(()=>__AGER__.snapshot());assert.equal(w.options.historyMode,'chronology');assert.ok(!Object.hasOwn(w.options,'evidenceProfile'));
  await page.locator('[data-action="game-menu"]').click();await page.locator('[data-action="menu"]').click();
- await page.locator('#rules-mode').selectOption('classic');
+ await (await openCompat(page)).locator('#rules-mode').selectOption('classic');
  assert.equal(await (await openCompat(page)).locator('#evidence-profile').isDisabled(),true);
  await page.locator('[data-action="new"]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();
  w=await page.evaluate(()=>__AGER__.snapshot());assert.ok(!w.living);assert.ok(!Object.hasOwn(w.options,'evidenceProfile'));

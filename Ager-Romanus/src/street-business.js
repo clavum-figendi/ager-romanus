@@ -7,7 +7,7 @@ import {docketCase} from './docket.js';
 const option=(name,coins,food,people,council)=>({name,coins,food,people,council});
 const grain={
  title:'Grain behind locked doors', site:'granary',
- opening:'Millers say a dealer has shut his store. His steward insists the sacks are seed grain.',
+ opening:'Carters say a dealer has shut his store. His steward insists the sacks are seed grain.',
  first:[option('Share grain while the scales are checked',0,180,6,-2),option('Seal the bins and pay for an inventory',60,0,-2,5)],
  return:['The ration bought time. Two porters now swear a false weight was used.','The inventory shows a short measure. The dealer blames his hired hands.'],
  second:[option('Try the dealer in public',90,0,7,-6),option('Accept restitution without a trial',0,0,-5,5)]

@@ -92,3 +92,24 @@ test('both engines agree on a town cut off from its fields', async () => {
     }
   }
 });
+
+test('the quarterly disputes are painted, announced on the goals card and answered for by grown men', async () => {
+  const { goalsCard } = await import('../src/lessons-ui.js'), { docketPanel } = await import('../src/civic-ui.js'), { spokesman } = await import('../src/residents.js');
+  const w = startCampaign('colony');
+  assert.equal(w.options.civicRevision, 'civic-v3');
+  let sittings = 0;
+  for (; w.day < 1300; advance(w, 5)) {
+    w.treasury = 3000;
+    for (const f of w.factions) f.support = 80;
+    const dispute = streetCase(w);
+    if (!dispute || dispute.wait || !DOCKET_SITES.includes(dispute.site)) continue;
+    sittings++;
+    assert.match(docketPanel(w), /<img src="data:image/);
+    assert.ok(goalsCard(w, {}, { campaigns: {} }).includes(dispute.title));
+    assert.equal(Number(spokesman(w, { kind: dispute.kind }).name.match(/\d+$/)[0]) % 2, 1);
+    assert.ok(command(w, { type: 'civic.case', site: dispute.site, stage: dispute.stage, choice: 2 }).ok);
+  }
+  assert.ok(sittings >= 16, `${sittings} sittings`);
+  w.authority.spend = false;
+  assert.doesNotMatch(goalsCard(w, {}, { campaigns: {} }), /story-link/);
+});

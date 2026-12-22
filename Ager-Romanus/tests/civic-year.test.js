@@ -90,7 +90,7 @@ import {defenceWatch} from '../src/settlement-world-ui.js';
 test('new registers surface active cases, commission marks and standing orders',()=>{
  const w=town();sim.advance(w,20);
  const office=societyPanel(w,{strict:false});assert.match(office,/Command review/);assert.doesNotMatch(office,/Race for two seats|the town votes|Adopt platform/);
- const progress={campaigns:{}};assert.match(goalsCard(w,{},progress),/Hearing/);
+ const progress={campaigns:{}};assert.match(goalsCard(w,{},progress),/The winter anchorage <b>30 d/);
  assert.match(goalsPanel(w,{},progress),/data-hearing="1"/);assert.match(defenceWatch(w),/data-formation="reserve"/);
 });
 import {governancePanel} from '../src/republican-governance-ui.js';

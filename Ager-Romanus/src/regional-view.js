@@ -120,6 +120,7 @@ export class RegionalView extends AtlasView{
  invalidate(){this.dirty=true;}
  // The world sheet always fills the window: past the surveyed bounds (and the ink along them) open sea would lie over Gaul and the Sahara.
  hold(){
+  if(this.level!=='world'||!this.width||!this.height)return;
   const {camera,width,height}=this,[w,s,e,n]=this.data.bounds.map((edge,i)=>edge+(i<2?.15:-.15)),span=()=>{const a=this.project(w,n),b=this.project(e,s);return[a.x,a.y,b.x-a.x,b.y-a.y];};
   let [x,y,wide,high]=span();
   const fill=Math.max(width/wide,height/high);
@@ -129,11 +130,11 @@ export class RegionalView extends AtlasView{
   if(Math.abs(dx)>1e-6)camera.x+=dx;
   if(Math.abs(dy)>1e-6)camera.y+=dy;
  }
- setLevel(level){if(!['region','world'].includes(level))throw new Error('Unknown regional level');this.level=level;this.pointer=null;this.invalidate();}
+ setLevel(level){if(!['region','world'].includes(level))throw new Error('Unknown regional level');this.level=level;this.pointer=null;this.hold();this.invalidate();}
  setWorld(world){this.world=world;this.invalidate();}
  setReducedMotion(value){this.reducedMotion=!!value;this.invalidate();}
- resetCamera(){Object.assign(this.camera,{zoom:this.level==='region'?1.65:1.25,x:0,y:0});this.invalidate();}
- zoomBy(factor){if(!Number.isFinite(factor)||factor<=0)return;this.camera.zoom=Math.max(.65,Math.min(8,this.camera.zoom*factor));this.invalidate();}
+ resetCamera(){Object.assign(this.camera,{zoom:this.level==='region'?1.65:1.25,x:0,y:0});this.hold();this.invalidate();}
+ zoomBy(factor){if(!Number.isFinite(factor)||factor<=0)return;this.camera.zoom=Math.max(.65,Math.min(8,this.camera.zoom*factor));this.hold();this.invalidate();}
  getViewContext(){
   return {level:this.level,camera:{...this.camera},bounds:[...this.data.bounds],placeId:this.selected,
    provenance:{credits:this.credits,sourceDocuments:['docs/licenses/regional-geography.txt','docs/licenses/geography.txt','docs/licenses/0ad-art.txt'],terrain:'assets/geography/terrain-intake.json',roads:regionalRoads((this.world?.startYearBCE||240)-Math.floor((this.world?.day||0)/360)).map(r=>({id:r.id,label:r.label,basis:r.periodBasis,source:r.periodSource})),settlements:'Cartographic building miniatures at Pleiades representative coordinates.',cargo:regionalCargoObservation(this.world)}};
@@ -339,7 +340,7 @@ export class RegionalView extends AtlasView{
   if(this.destroyed)return;
   const cargo=this.level==='region'?regionalCargoObservation(this.world):{ships:[],unmapped:[]};
   if(!this.dirty&&(this.reducedMotion||!cargo.ships.some(s=>!s.held)))return;
-  if(this.level==='world')this.hold();
+  this.hold();
   const c=this.ctx,key=JSON.stringify([this.level,placeForWorld(this.world)?.id,this.camera,this.width,this.height,this.dpr,(this.world?.startYearBCE||240)-Math.floor((this.world?.day||0)/360)]);
   if(!this.base||this.backgroundKey!==key){
    const image=document.createElement('canvas');image.width=this.canvas.width;image.height=this.canvas.height;

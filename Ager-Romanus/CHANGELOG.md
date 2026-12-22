@@ -1,5 +1,18 @@
 # Ager Romanus · Changelog
 
+## 1.87.0 · Who speaks for the house
+
+A round of corrections after playing 1.85 and 1.86. Saves and replays already made keep their rules.
+
+- A grown man, where the house has one, now answers for it at the scales and before the council. Resident numbers were dealt out six to a house, so the first of every house was a woman, and women spoke at every hearing. New campaigns only.
+- A local dispute is announced when it comes before the council and when the parties return. It has its own line on the goals card, and a painting. Before, a small countdown stood in for your promise and was easy to miss. Nobody is called to judge while out of office.
+- The four households with quarterly disputes recall a ruling once, after a year, instead of twice. The report gives a name and a house number.
+- Ostia's story is set on a low, reedy shore. Its paintings had cliffs, a palm and a harbour arcade. The story of the twelve colonies opens at a ford. The surveyor with a clipboard and a striped pole is gone.
+- No baker appears before Pliny allows one (171 BCE): meal dealers take the part in new campaigns. The estate that drives off the gleaners now says what Varro says, that gleaning is the owner's to sell. The pyre near the houses breaks the old rule of sixty feet.
+- The tour quotes the right chapter of Varro on seed corn (1.52).
+- The tour button in the briefing is a button again, not a temple across the picture. "Fregellae" no longer runs into the line below it. The link to a story can be read on parchment. The stores in a story say what they are. An order given in a story is not announced a second time.
+- Continuing a game greets you with the date, not with a count of journal entries.
+
 ## 1.86.0 · A voice in the forum
 
 - Choose a campaign from eighteen illustrated towns or open the Mediterranean map. Other campaigns and player content are listed below the map. Ostia opens with a new painting of the Tiber mouth.

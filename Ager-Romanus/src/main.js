@@ -232,7 +232,7 @@ document.addEventListener('pointerup', ev => { const b = ev.target.closest?.('bu
 
 // ── Session state ───────────────────────────────────────────────────────────
 import {docketPanel,brokerPanel} from './civic-ui.js';
-import {gateIssue,patrolPath,canvasser} from './street-business.js';
+import {gateIssue,patrolPath,canvasser,streetCase} from './street-business.js';
 let patrolStart=null;
 let clearance = null;
 let world = createWorld(240, { content: bundledContent() }), started = false, paused = true, speed = 1, selected = null, tool = null, panel = null, modalFocus = null, wasPaused = true, lastEvent = -1, feastDay = -1, saveStatus = '', historyKey = null, logFilter = 'all', landFilter = 'public', lastSave = 0, lastRender = 0;
@@ -691,6 +691,8 @@ function showScene(event, plate, scene, opens = 'chronicle') {
   setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 400); }, 9000);
 }
 function notify(text, error = false, icon = null, kind = '') {
+  // An open story tells its own outcome.
+  if ($('dialog.civic-story[open]')) return;
   text = readable(text);
   if (error && icon !== 'military') sound.cue('refuse');
   if (panel) {
@@ -1019,6 +1021,13 @@ function applyLessonGates() {
 }
 
 /** The goals card, goal records, the lesson-complete moment and the end-of-term review. */
+/** Says once that a local dispute has come before the council, and again when the parties return. */
+let disputeSeen = '';
+function announceDispute() {
+  const dispute = remote.view || !world.authority.spend || lessonOf(world) || guided() ? null : streetCase(world), key = dispute && !dispute.wait ? dispute.site + dispute.stage + dispute.due : '';
+  if (key && key !== disputeSeen) notify(`${dispute.title} · ${dispute.stage === 1 ? 'The parties are' : 'The parties are back'} before the council, in Goals.`, false, 'council');
+  disputeSeen = key;
+}
 function updateGoals() {
   const card = $('#goals-card');
   card.hidden = !started || !!remote.view || viewLevel !== 'city' || guided();
@@ -1046,6 +1055,7 @@ function updateGoals() {
   }
   if (card.hidden) return;
   const html = goalsCard(world, { seen: uiSeen }, progress) + storyLink(world, true);
+  announceDispute();
   if (html !== goalsHTML) { goalsHTML = html; card.innerHTML = html; paintIcons(card); }
 }
 
@@ -2646,7 +2656,7 @@ async function action(name, el = null) {
       if (rules.settlementRevision) content = enlargedContent(content);
       if (surveySite) content=surveyContent(content,surveySite);
       if (scenario === 'fregellae-209' && rules.settlementRevision && content.scenarios[scenario].office === 'fregellae-magistracy') content = fregellaeContent(content);
-      if(rules.settlementRevision&&!coverageGap&&$('#civic-year').checked&&(scenario===GENERATED_SCENARIO.id||Object.hasOwn(mandates,scenario))) rules.civicRevision='civic-v2';
+      if(rules.settlementRevision&&!coverageGap&&$('#civic-year').checked&&(scenario===GENERATED_SCENARIO.id||Object.hasOwn(mandates,scenario))) rules.civicRevision='civic-v3';
       const options = { historyMode: $('#history-mode').value, scenario, content, ...rules, ...(chosenEra && rules.settlementRevision && TOWNS[scenario]?.eras?.[chosenEra - 1] ? { era: chosenEra } : {}) };
       let candidate=createWorld(seed,options);
       // The town redrawn on its real ground, with its lots and its stone, written into the campaign's content.
@@ -2666,7 +2676,7 @@ async function action(name, el = null) {
     case 'lesson': beginCampaignIntent(); remote.disconnect(); if (panel) closePanel(); startLesson(el?.dataset.lesson); break;
     case 'continue': {
       beginCampaignIntent(); remote.disconnect();
-      try { const found=recovery.recover();startGame(found.world);notify(`Recovered ${found.source} with ${found.entries} journal entries.${found.errors.length?' Diagnostics available in Tabularium.':''}`,found.errors.length>0); }
+      try { const found=recovery.recover();startGame(found.world);notify(found.errors.length ? 'The last save was damaged. This is the newest one that could be read; Advanced settings hold the details.' : `Welcome back. It is ${dateLabel(world.day)}.`, found.errors.length > 0); }
       catch(err){notify(err.message,true);}
       break;
     }

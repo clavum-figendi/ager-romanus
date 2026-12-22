@@ -12,7 +12,7 @@ export const MONTHS = [
   { icon: 'spring', work: 'Prune and tie the vines; sow spring barley and millet; plough the fallow.', feast: 'Matronalia (1st), the Salii dance for Mars', tags: ['vines', 'sowing'] },
   { icon: 'spring', work: 'Hoe the young grain; start shearing; graze the meadows.', feast: 'Cerealia for Ceres; Parilia for the flocks (21st)', tags: ['weeding', 'flocks'] },
   { icon: 'pasture', work: 'Cut hay; second ploughing of the fallow; weed the grain once more.', feast: 'Ambarvalia: the fields are walked and purified', tags: ['hay'] },
-  { icon: 'grain', work: 'Barley harvest, then wheat; reap high and leave the straw.', feast: 'Vestalia: bakers garland their mills', tags: ['harvest'] },
+  { icon: 'grain', work: 'Barley harvest, then wheat; reap high and leave the straw.', feast: 'Vestalia: millstones and donkeys go garlanded', tags: ['harvest'] },
   { icon: 'grain', work: 'Finish the wheat harvest; thresh on the floor with oxen or sledges.', feast: 'Ludi Apollinares', tags: ['harvest', 'threshing'] },
   { icon: 'granary', work: 'Winnow and store the grain; cut fodder; beware the late-summer fevers.', feast: 'Consualia and Opiconsivia for the stored harvest', tags: ['storage', 'fever'] },
   { icon: 'autumn', work: 'Ready the press, jars and baskets; plough for the autumn sowing.', feast: 'Ludi Romani, the great games', tags: ['vintage'] },

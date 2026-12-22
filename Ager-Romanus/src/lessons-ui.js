@@ -98,10 +98,10 @@ export function goalsCard(w, ui, progress) {
   const done = set ? set.goals.filter(g => g.state === 'done' || g.state === 'met' || g.state === 'holding').length : 0;
   if (set && w.day >= set.deadline) return `<button class="goals-head compact" data-panel="goals">${ico('laurel',22)}<span>Closing account · ${done}/${set.goals.length}</span></button>`;
   const pledge = w.promise ? pledgeStatus(w,w.promise.pledge) : null;
-  const dispute=hearing(w)??streetCase(w);
-  const label = dispute?'Hearing · '+(dispute.due-w.day)+' d':pledge ? (pledge.kept ? '✓ ' : '') + pledge.name : 'Choose a promise';
+  const dispute=w.authority.spend?hearing(w)??streetCase(w):null;
+  const label = pledge ? (pledge.kept ? '✓ ' : '') + pledge.name : 'Choose a promise';
   const link = set && mandates[w.options.scenario] && w.settlement && w.options.information !== 'strict' && (pledge || w.day < set.deadline) ? `<button class="promise" data-panel="goals">${ico('laurel',16)}${e(label)}</button>` : '';
-  return `<button class="goals-head compact" data-panel="goals">${ico('milestone', 22)}<span>${set ? `Goals ${done}/${set.goals.length} · ` : ''}${e(s.rank)} <b>${s.score}</b></span></button>${link}`;
+  return `<button class="goals-head compact" data-panel="goals">${ico('milestone', 22)}<span>${set ? `Goals ${done}/${set.goals.length} · ` : ''}${e(s.rank)} <b>${s.score}</b></span></button>${link}${dispute && !dispute.wait ? `<button class="story-link" data-panel="goals">${ico('council', 20)}${e(dispute.title)} <b>${dispute.due - w.day} d</b></button>` : ''}`;
 }
 
 /** The close of a campaign: how the town remembers the house, its inscription, and what history did with the real town. */

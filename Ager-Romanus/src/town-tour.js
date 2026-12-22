@@ -25,9 +25,9 @@ export function tourStops(w) {
     'Streets gather here. Follow them out through the houses and into the fields.',
     'Landscape reconstruction',.088,14,.75,.77);
   stop(byRole('farm'),'Grain for the year',
-    'A farmer kept back grain for sowing. Emptying a barn could cost the next harvest.'+
+    'Varro would set aside the best ears for seed at the threshing floor. Emptying a barn could cost the next harvest.'+
     (supply&&!strict?' Today '+supply.farms+' farm sites have a road to the forum.':''),
-    'Varro · On Agriculture 1.44',.175,5.5,1.05);
+    'Varro · On Agriculture 1.52',.175,5.5,1.05);
   stop(byRole('well','cistern'),'Water by hand',
     'A courtyard could collect rainwater in a cistern. Water carried from a well cost a family time even when it cost no coin.'+
     (supply&&!strict?' Here '+supply.watered+' of '+supply.homes+' homes lie within carrying distance in the game.':''),

@@ -1,5 +1,17 @@
 # Ager Romanus handoff
 
+## 1.87.0 · Who speaks for the house
+
+* **civic-v3** (`src/civic-year.js`, `reformed` in `src/residents.js`) is what new campaigns get. It changes who stands for a house, how often a quarterly dispute is recalled (`recalls`), and three stored phrases about bakers. civic-v2 keeps its phrases: `before` in `src/docket.js`, `seller` in `src/embassies.js`. Option names, results and titles enter the state hash; scene texts do not, and can be edited freely.
+* **Announcements**: `announceDispute` in `src/main.js`; the line on the goals card is in `goalsCard`. `notify` is silent while a story is open.
+* **Paintings**: stories name their scenes in `src/embassies.js`, disputes in `DISPUTE_ART` (`src/civic-ui.js`).
+
+### Checks
+
+Unit: 1,036 tests pass, without `rust-core.test.js`; the Rust core did not change. Browser: 93 of the 96 checks passed in the full run and the other three pass now. `client-flows` had timed out under load. `evidence-ui` expected the setup drawer to stay open, which it no longer does since 1.86. `presentation-regressions` had caught the world map one frame before `hold` moved it: `hold` now runs with every change of level, zoom and position. Saves made with 1.85.0 and 1.86.0 on day 400, with stories, disputes and petitions answered, replay to the same hash in all 21 campaigns and still match on day 900.
+
+Known and left alone: left alone, the first three harvests hold bread for 21, 20 and 16 months in the middle town of the 21, and never for less than 12. Shortage comes from exports, sales, lean years, fires and cut roads. Nobody has yet played a full term by hand, listened to the sound or used a real phone.
+
 ## 1.86.0 · A voice in the forum
 
 * **Campaign selection** lives in `src/town-gallery.js` and `syncScenarioCards` in `src/main.js`. The gallery, map and office picker use the same scenario select. Keep `tests/helpers/welcome.mjs` in step with them. The builder embeds the new Ostia painting in the offline stylesheet.

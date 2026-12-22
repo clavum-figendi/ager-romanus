@@ -1,5 +1,5 @@
 import {advance} from './sim.js';
-import {identity} from './residents.js';
+import {identity,recalls} from './residents.js';
 import {escapeHTML as e,dayLabel,dateLabel} from './view.js';
 import {ico} from './icons.js';
 import {supplyPanel} from './town-supply-ui.js';
@@ -59,7 +59,7 @@ export function rollPanel(w){
   }).join('')}</details>`;
  }).join('');
  const family=r.vital.filter(v=>w.day-v.day<720).reverse().map(v=>`<p>${since(w,v.day)} · House ${v.home} · ${e(v.name)} ${v.born?'was born':'died'}</p>`).join('');
- const pleas=r.pleas.slice().reverse().map(p=>`<p>${since(w,p.day)} · ${e(p.name)}, house ${p.home}<br>${e(p.title)} — ${e(p.answer)}<br>${e(w.factions[p.faction].name)} · ${[360,720].map((d,i)=>`${since(w,p.day+d)} (${w.day>=p.day+d?'recalled':i?Math.sign(p.mood):p.mood})`).join(' · ')}</p>`).join('');
+ const pleas=r.pleas.slice().reverse().map(p=>`<p>${since(w,p.day)} · ${e(p.name)}, house ${p.home}<br>${e(p.title)} — ${e(p.answer)}<br>${e(w.factions[p.faction].name)} · ${recalls(w,p.kind).map((d,i)=>`${since(w,p.day+d)} (${w.day>=p.day+d?'recalled':i?Math.sign(p.mood):p.mood})`).join(' · ')}</p>`).join('');
  return `<section class="petition grain-roll"><h3 class="with-ico">${ico('people',22)}The resident roll</h3>
  <details><summary>Residents · ${r.homes.length} homes</summary>${groups}</details>
  ${family?`<details><summary>Births and deaths · two years</summary>${family}</details>`:''}

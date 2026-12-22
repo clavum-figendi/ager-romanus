@@ -5,14 +5,14 @@ import {cases} from './local-cases.js';
 import {promiseDeadline,pledgeStatus} from './public-promise.js';
 import {foodSummary} from './food-summary.js';
 import {beginRoll,validateRoll,anniversaries,rememberHearing} from './residents.js';
-const civicVersion=v=>['civic-v1','civic-v2'].includes(v);
+const civicVersion=v=>['civic-v1','civic-v2','civic-v3'].includes(v);
 export const appointed=w=>civicVersion(w?.options?.civicRevision)&&w.options.scenario==='tarraco-218'&&w.society?.primaryOffice==='tarraco-prefecture';
 export function beginCivic(w,options){
  if(!Object.hasOwn(options,'civicRevision'))return;
  if(!civicVersion(options.civicRevision)||options.settlementRevision!=='settlement-v6')throw new Error('Unknown or incompatible civic revision');
  w.options.civicRevision=options.civicRevision;
  w.civic={marks:0,review:null,answers:[null,null],legacy:null,watch:{formation:'line',morale:60,last:null,day:null}};
- if(options.civicRevision==='civic-v2')beginRoll(w);
+ if(options.civicRevision!=='civic-v1')beginRoll(w);
 }
 export function appraisal(w){
  const trust=w.neighbors.reduce((sum,n)=>sum+n.trust,0)/w.neighbors.length;
@@ -34,7 +34,7 @@ export function review(w,office,ctx){
 export function validateCivic(w,requireState,int,record,baseline){
  if(!Object.hasOwn(w.options,'civicRevision'))return requireState(!Object.hasOwn(w,'civic'),'unexpected civic state');
  requireState(civicVersion(w.options.civicRevision)&&w.options.settlementRevision==='settlement-v6','civic revision');
- const modern=w.options.civicRevision==='civic-v2';
+ const modern=w.options.civicRevision!=='civic-v1';
  record(w.civic,'marks review answers legacy watch'+(modern?' roll':''));
  if(modern)validateRoll(w,requireState,int,record);
  const g=w.civic.watch;record(g,'formation morale last day');

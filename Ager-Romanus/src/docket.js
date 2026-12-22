@@ -1,8 +1,10 @@
 // Local disputes that come before the council every four months once the first year's cases are heard. They are
 // reconstructions of ordinary municipal business, not recorded events. Four households keep coming back with them.
 import { keyedRandom } from './kernel.js';
+import { reformed } from './residents.js';
 
-const option = (name, coins, food, people, council) => ({ name, coins, food, people, council });
+// Pliny (Natural History 18.107) knows of no bakers at Rome before 171 BCE: since civic-v3 the light weight is a meal-seller's.
+const option = (name, coins, food, people, council, before = name) => ({ name, coins, food, people, council, before });
 const CASES = [
   { site: 'channel', title: 'Dirt in the water channel', opening: 'A fuller empties his vats above the place where the street draws its water. He says his father did the same.',
     first: [option('Cut a separate drain at public cost', 90, 0, 6, -1), option('Fine the fuller and leave it there', 0, 0, 2, -4)],
@@ -12,9 +14,9 @@ const CASES = [
     first: [option('Order the wall pulled down', 0, 0, 5, -5), option('Let it stand for a yearly rent', 0, 0, -4, 3)],
     return: ['He has pulled down half and asks for time before the rains.', 'Two more neighbours have begun walls of their own.'],
     second: [option('Send the public slaves to clear the lane', 50, 0, 5, -2), option('Give him until next year', 0, 0, -3, 3)] },
-  { site: 'scales', title: 'Short weight at the market', opening: 'A baker’s loaves come out light on the public scales. He blames the miller, the miller blames the measure.',
-    first: [option('Cut new measures in stone', 80, 0, 6, 0), option('Take the baker’s word for it', 0, 0, -5, 3)],
-    return: ['The new measures show that four shops were short, not one.', 'Women have overturned the baker’s table.'],
+  { site: 'scales', title: 'Short weight at the market', opening: 'A dealer’s sacks of meal come out light on the public scales. He blames the carter, the carter blames the measure.',
+    first: [option('Cut new measures in stone', 80, 0, 6, 0), option('Take the dealer’s word for it', 0, 0, -5, 3, 'Take the baker’s word for it')],
+    return: ['The new measures show that four shops were short, not one.', 'The crowd has overturned the dealer’s table.'],
     second: [option('Fine every shop that was short', 0, 0, 5, -4), option('Announce a day of grace', 0, 0, -3, 4)] },
   { site: 'herds', title: 'Goats in the young vines', opening: 'A herdsman drove his flock through a vineyard at night. The owner has kept two goats as surety.',
     first: [option('Send an arbiter to value the damage', 40, 0, 3, 3), option('Uphold the seizure of the goats', 0, 0, -4, 5)],
@@ -36,11 +38,11 @@ const CASES = [
     first: [option('Mend it now and send them the bill', 110, 0, 5, -3), option('Remind the owners of their duty', 0, 0, -3, 1)],
     return: ['Three have paid. The fourth has sent his steward with excuses.', 'It has rained for a week. The carters are throwing brushwood into the holes.'],
     second: [option('Take a pledge from those who will not pay', 0, 0, 4, -4), option('Write off the rest', 60, 0, -1, 4)] },
-  { site: 'pyre', title: 'A pyre too near the houses', opening: 'A family burned its dead just beyond the wall, close to a thatched yard. The neighbours fear for their roofs and speak of an ill omen.',
+  { site: 'pyre', title: 'A pyre too near the houses', opening: 'A family burned its dead just beyond the wall, close to a thatched yard. The neighbours quote the old rule of sixty feet and fear for their roofs.',
     first: [option('Set boundary stones for burials', 60, 0, 4, 1), option('Leave the family to its grief', 0, 0, -3, 2)],
     return: ['The stones stand on land that a councillor calls his own.', 'A second family has used the same place.'],
     second: [option('Buy the strip for the dead', 90, 0, 5, 2), option('Move the stones to please him', 0, 0, -4, 4)] },
-  { site: 'gleaners', title: 'Gleaners at the barn', opening: 'Widows who follow the reapers were driven off with sticks. The estate says that they had sheaves under their cloaks.',
+  { site: 'gleaners', title: 'Gleaners at the barn', opening: 'Widows who follow the reapers were driven off with sticks. The estate says that the gleaning is its own to sell, and that they had sheaves under their cloaks.',
     first: [option('Share out bread from the store', 0, 140, 6, -1), option('Fine the women for the sheaves', 0, 0, -6, 4)],
     return: ['The estate asks whether it may count on the same generosity.', 'The reapers have left the estate and will not go back.'],
     second: [option('Set a day for gleaning each year', 0, 0, 5, -4), option('Leave it to each owner', 0, 0, -3, 3)] },
@@ -56,7 +58,8 @@ export function docketCase(w, orders) {
   const deck = CASES.map((c, i) => [keyedRandom(w.seed, 'docket', w.options.scenario, i), c]).sort((a, b) => a[0] - b[0] || (a[1].site < b[1].site ? -1 : 1)), story = deck[sitting % deck.length][1];
   const [first, second] = orders.filter(e => e.command.site === story.site && e.day >= opened), kind = 'household-' + sitting % HOUSEHOLDS;
   if (second || w.day >= (first?.day + 60 || opened + OPEN)) return null;
+  const offered = options => reformed(w) ? options : options.map(o => ({ ...o, name: o.before }));
   return first
-    ? { ...story, kind, stage: 2, due: first.day + 60, wait: Math.max(0, first.day + 12 - w.day), text: story.return[first.command.choice - 1], options: story.second }
-    : { ...story, kind, stage: 1, due: opened + OPEN, wait: 0, text: story.opening, options: story.first };
+    ? { ...story, kind, stage: 2, due: first.day + 60, wait: Math.max(0, first.day + 12 - w.day), text: story.return[first.command.choice - 1], options: offered(story.second) }
+    : { ...story, kind, stage: 1, due: opened + OPEN, wait: 0, text: story.opening, options: offered(story.first) };
 }

@@ -41,6 +41,14 @@ export function familyChanges(w,stratum,births,deaths){
  r.homes=r.homes.filter(h=>h.people.length);
  r.vital=r.vital.filter(v=>w.day-v.day<720);
 }
+/** Since civic-v3 a grown man, where the house has one, answers for it at the scales and before the council. */
+export const reformed=w=>w.options.civicRevision==='civic-v3';
+const head=(w,h)=>{
+ const grown=h.people.filter(p=>!minor(w,p));
+ return identity(w,(reformed(w)&&grown.find(p=>p[0]%2))||grown[0]||h.people[0]);
+};
+/** Days after a ruling on which a household recalls it. The quarterly disputes are recalled once. */
+export const recalls=(w,kind)=>reformed(w)&&kind.startsWith('household-')?[360]:[360,720];
 export const minor=(w,p)=>p[2]===1&&w.day-p[1]<15*360;
 export function syncHomes(w){
  const r=w.civic?.roll;
@@ -99,7 +107,7 @@ export function weigh(w,meals){
    const loan=Math.ceil(credit*n/total);
    left-=extra;credit-=loan;total-=n;
    r.market.push({id:h.id,group:g.id,day:w.day,need:n*3,fed:q,loan,
-    name:identity(w,h.people[0]).name,why:q===n*3?'':cut?'No cart or market within reach':limited?'No saleable grain above seed':'Household cash and credit exhausted'});
+    name:(reformed(w)?head(w,h):identity(w,h.people[0])).name,why:q===n*3?'':cut?'No cart or market within reach':limited?'No saleable grain above seed':'Household cash and credit exhausted'});
   }
  }
 }
@@ -113,13 +121,13 @@ export function spokesman(w,d){
  const affected=['debt','harvest'].includes(d.kind)&&r.market.find(m=>(m.fed<m.need||m.loan)&&pool.some(h=>h.id===m.id));
  const home=r.homes.find(h=>h.id===last?.home)??pool.find(h=>h.id===affected?.id)??pool[key%pool.length]??r.homes[0];
  if(!home)return;
- return {home:home.id,name:identity(w,home.people.find(p=>!minor(w,p))??home.people[0]).name,faction,last:last?.home===home.id?last:null};
+ return {home:home.id,name:head(w,home).name,faction,last:last?.home===home.id?last:null};
 }
 export function testimony(w,d){
  const p=spokesman(w,d);
  if(!p)return '';
  const l=p.last;
- return p.name.replace(/ · \d+$/,'')+' of house '+p.home+' speaks for the '+w.factions[p.faction].name[0].toLowerCase()+w.factions[p.faction].name.slice(1)+'. '+(l?'Last time you recorded “'+l.answer+'”. ':'')+'The delegation recalls your reply for two years.'+(['harvest','woodland'].includes(d.kind)?' Rescinding the policy before review costs 1 support instead.':'');
+ return p.name.replace(/ · \d+$/,'')+' of house '+p.home+' speaks for the '+w.factions[p.faction].name[0].toLowerCase()+w.factions[p.faction].name.slice(1)+'. '+(l?'Last time you recorded “'+l.answer+'”. ':'')+'The delegation recalls your reply for '+(recalls(w,d.kind).length>1?'two years':'a year')+'.'+(['harvest','woodland'].includes(d.kind)?' Rescinding the policy before review costs 1 support instead.':'');
 }
 export function rememberHearing(w,kind,title,option){
  const choice=option?{id:1,label:option.name}:null;
@@ -137,13 +145,13 @@ export function anniversaries(w,ctx){
  if(!r)return;
  for(const p of r.pleas){
   const elapsed=w.day-p.day;
-  if(elapsed!==360&&elapsed!==720)continue;
+  if(!recalls(w,p.kind).includes(elapsed))continue;
   const f=w.factions[p.faction],change=Math.sign(p.mood)*(elapsed===360?Math.abs(p.mood):1);
   // An endorsed policy can be withdrawn before its anniversary.
   const reversed=p.mood>0&&((p.kind==='harvest'&&!w.ration)||(p.kind==='woodland'&&!w.conserve));
   const before=f.support;
   f.support=Math.max(0,Math.min(100,before+(reversed?-1:change)));
-  ctx.report('politics',p.name+' remembers the hearing',p.title+' · '+p.answer+'. '+(reversed?'You reversed the order. ':'')+f.name+' support '+before+' → '+f.support+'.');
+  ctx.report('politics',(reformed(w)?p.name.replace(/ · \d+$/,'')+' of house '+p.home:p.name)+' remembers the hearing',p.title+' · '+p.answer+'. '+(reversed?'You reversed the order. ':'')+f.name+' support '+before+' → '+f.support+'.');
  }
  for(const note of r.notes){
   if(note.balance===0||note.due>w.day)continue;

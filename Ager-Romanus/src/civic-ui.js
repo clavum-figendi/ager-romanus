@@ -36,11 +36,14 @@ export function watchPanel(w){
  ${gatePanel(w)}<details><summary>Compare orders</summary>${Object.keys(notes).map(k=>`<p><b>${formations[k]}</b> · ${notes[k]}</p>`).join('')}</details></section>`;
 }
 
+// A painting for each dispute, by its site.
+const DISPUTE_ART={channel:'dyeworks',lane:'housing',scales:'market',herds:'pasture',debtor:'smithy',porters:'warehouse',freedman:'pottery',ruts:'road',pyre:'necropolis',gleaners:'tenant-harvest',granary:'granary',camp:'generated-colony',survey:'lesson-4'};
+import {sceneArtURL} from './city-sprites.js';
 import {streetCase,caseIssue,streetOrder,gateIssue,patrol} from './street-business.js';
 export function docketPanel(w){
  const h=streetCase(w);
  if(!h)return '';
- return `<section class="petition civic-case"><h3>${e(h.title)} · ${h.stage}/2</h3>
+ return `<section class="petition civic-case dispute"><img src="${sceneArtURL(DISPUTE_ART[h.site])}" alt=""><h3>${e(h.title)} · ${h.stage}/2</h3>
  <small>Reconstructed local dispute · ${h.wait?'Returns in '+h.wait:'Closes in '+(h.due-w.day)} days</small>
  ${h.wait?'':`<p>${e(testimony(w,{kind:h.kind??'street-'+h.site}))}</p><p>${e(h.text)}</p><div class="pledges">${h.options.map((option,i)=>{
   const reason=caseIssue(w,{site:h.site,stage:h.stage,choice:i+1});
