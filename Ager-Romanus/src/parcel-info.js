@@ -12,7 +12,7 @@ const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 
 /** What each kind of work is for, in a sentence the player can act on. */
 const GUIDE = {
-  road: 'A street. Owners build beside streets that lead to the forum, and worksites haul their materials along them.',
+  road: 'A street. Worksites haul their materials along it if it leads to the forum, and an owner with a vacant plot beside it may build.',
   well: 'Fresh water. A working well keeps households healthier, lowers the chance of disaster and limits fire damage.',
   cistern: 'A covered water tank. Like a well, it waters the houses around it.',
   granary: 'The public grain store. With a working granary a thousandth of the reserve spoils each month; without one, a hundredth.',
@@ -27,7 +27,7 @@ const GUIDE = {
   landing: 'A river quay. Boats dock here, so grain and goods can come by water in loads far larger than carts carry.',
   clinic: 'A care house for the sick. It softens epidemics and helps the town recover.',
   firewatch: 'Night watchmen with buckets. Fires near a watch do far less damage.',
-  housing: 'Private homes. Owners build them beside streets; the household’s comfort grows with services nearby.',
+  housing: 'Private homes. The household’s comfort, and the room in the house, grow with services nearby.',
   farm: 'An estate farmstead. Its owners work the fields around it.',
   producer: 'A workshop that turns stored materials into goods each month.',
   harbor: 'A sea harbour for coasting ships.',

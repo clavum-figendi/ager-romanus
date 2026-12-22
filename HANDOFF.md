@@ -1,5 +1,28 @@
 # Ager Romanus handoff
 
+## Unreleased · The first year
+
+A new player's notes, answered without a change to the rules. `index.html` in the checkout root, the server client and the version number are untouched: run `npm run stage -- <version>` to release.
+
+### Where things are
+
+* **Logic**: `src/first-year.js`. `CHAPTERS` holds the text, the steps, what each chapter opens and its source. A step is an `order`, a `look` or `time`; `done` reads the world and its journal. `currentStep`, `recordSteps`, `holds`, `markedGround`, `isOpen`, `overspend` and `stakes` are pure and are tested in Node.
+* **Card, briefing lines, verdict, settlers**: `src/first-year-ui.js`.
+* **Wiring**: `guided`, `guideNow`, `advanceGuide`, `paintGuide`, `followGuide`, `unlocked` in `src/main.js`. The record is `progress.guides[campaignKey]`, beside the lessons' progress and never in the save. A save opened in another browser therefore has no guide.
+* **Streets**: `siteCheck` in `src/works-impact.js` is the one test for placing a work, used by the tray, the pointer, the inspector, the commission and blueprints. `buildIssue` in `sim.js` and `sim.rs` still accepts a building on a finished street. To refuse it there, both engines need a new revision.
+* **Settlers**: `settlerConditions` in `src/town-feedback.js` states the conditions of `living.migration` once, for the outlook, the popover, the page and the guide.
+* **Campaigns without a browser**: `tools/start-campaign.mjs`, taken out of `first-year-audit.mjs` and used by the tests too.
+
+### Checks
+
+`npm run validate` clean. Node suite: 1,052 pass, 1 skipped, and one that still imported the old guide, corrected and passing. The new tests play the guided year in all 21 campaigns. Browser: 29 of the 95 checks were run, 28 pass, among them the new `guided-year`, which plays the year with the mouse. `map-ui` fails at the granary's card on this machine with 1.79.0 as well. The other 66, a real phone and a real GPU were not tried.
+
+### Found and left
+
+* **Hills hold almost no stone on the 96-parcel maps.** The deposits are shared among all hill parcels, so in fourteen towns a quarry parcel holds 1 to 5 stone, and a quarry with its street costs some 250 coins. The guide does not ask for one. Correcting it changes the opening state and needs a revision.
+* **Five promises cannot be kept.** Those that count private buildings completed: Cosa, Fregellae, Aquileia, Carthage and Lugdunum. No surveyed town has a vacant private plot, so none is ever built (0 in five unattended years in each).
+* On those maps the petition “Room for new households” offers a building credit that has no effect, for the same reason.
+
 ## 1.79.0 · In good order
 
 1.79.0 numbers the work that had been collecting on main under "Unreleased" since 1.78.1 (the fiscal and food revisions, the closing account, Find, the Farming tab, the movement stick, picture export; all described in the sections that follow) and adds a fourth interface pass. `npm run stage -- 1.79.0` bumped the version, built, and refreshed `index.html`, `Ager-Romanus/Ager Romanus.html` and the server's client. The versioned download is `Ager-Romanus/dist/Ager-Romanus-1.79.0.html`; `dist` is ignored by Git, so it belongs in a GitHub release, not in the checkout root. The root `CREDITS.md` is not copied by the stage script: copy `Ager-Romanus/CREDITS.md` over it by hand.

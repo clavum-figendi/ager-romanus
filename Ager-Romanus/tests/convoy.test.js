@@ -71,10 +71,10 @@ test('the clerk can split a large purchase and suggests water only when navigabl
 
 test('quick purchases also follow true leg timing and satisfy the trade guide',async()=>{
  const {quickPurchase}=await import('../src/dispatch.js');
- const {guideSteps}=await import('../src/view.js');
+ const {CHAPTERS}=await import('../src/first-year.js');
  const w=createWorld();
  assert.ok(command(w,quickPurchase(w,0,200)).ok);
- assert.ok(guideSteps(w).find(step=>step.panel==='region').done);
+ assert.ok(CHAPTERS.flatMap(c=>c.steps).find(step=>step.panel==='region').done(w));
  advance(w,6);
  assert.equal(w.stats.grainLedger.imports,200);
 });

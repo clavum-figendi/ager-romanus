@@ -66,7 +66,7 @@ test('campaign goals start open, judge the term, and standing is a bounded read-
 });
 
 test('stored progress tolerates absence and damage', () => {
-  assert.deepEqual(readProgress(null), { lessons: {}, campaigns: {} });
-  assert.deepEqual(readProgress('{oops'), { lessons: {}, campaigns: {} });
+  assert.deepEqual(readProgress(null), { lessons: {}, campaigns: {}, guides: {} });
+  assert.deepEqual(readProgress('{oops'), { lessons: {}, campaigns: {}, guides: {} });
   assert.deepEqual(readProgress('{"lessons":{"lesson-1":true}}').lessons, { 'lesson-1': true });
 });

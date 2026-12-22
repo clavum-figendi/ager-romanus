@@ -1,5 +1,37 @@
 # Ager Romanus · Changelog
 
+## Unreleased · The first year
+
+From a new player's notes: he lost the first quest, was asked to lay a road to private land he could not find, built a well on a street and did not know why the town would not grow. No simulation rule changes. Saves, replays and state hashes are what they were.
+
+**A guided first year**
+
+- Taking office offers two ways in: **Begin your guided first year**, or enter with everything open. The briefing says who you are, how long you have, who judges you and what you lose.
+- Eight chapters bring in one flow at a time: water, streets, the council, grain, fire and sickness, the fields, settlers and the vote. Works, registers, maps and lenses open with their chapter; until then they are locked and say when they open. A fire, a raid or hunger opens its office at once.
+- The card stays on the map while you select, build or visit the country. It can be folded, a step can be skipped, and the guide can be ended at any time.
+- It marks the ground it means. A street has its two ends numbered and is laid out ready to confirm.
+- In the first four chapters the calendar waits for the order it has asked for, so no petition arrives before the well is dug. Petitions are announced from the council chapter on.
+- An order that would eat into the coin, timber or stone the year still needs is held back once with the figures. Give it again to go ahead.
+- After the vote a verdict opens the rest of the game and the goals of the whole term.
+
+**Building**
+
+- Nothing but a road, a gate or an arch can be placed on a street. The rules accept it, and older replays depend on that, so the refusal is made where the player gives the order.
+- A label at the pointer says whether the work may stand there and what is in the way. The ground marker turns red for every reason the rules know, not only some.
+- The forum keeps its marker while you place a work.
+- Draw has left the bottom bar. Roads are drawn from the Roads tray.
+- The hover card says in words whose land it is.
+
+**Settlers**
+
+- Households and the popover behind Residents list the five conditions that bring settlers, with today's figures and what to do about each.
+- Advice no longer tells you to lay streets to private plots where there are none. That is the case in every surveyed town: room grows there as houses are rebuilt.
+- Goals show where you stand: “Grow to 650 residents · now 490”.
+
+**On foot**
+
+- Hold the right or left mouse button to look. The head turns the way the hand goes. Both buttons walk ahead. Settings has the former dragging under “Looking on foot”.
+
 ## 1.79.0 · In good order
 
 The first numbered release since 1.78.1. It gathers the work that had been waiting under "Unreleased" (set out below, newest first) and adds a fourth walk through every screen, on a desktop and on a phone, on top of it. The fourth walk changes no rule. The fiscal and food rules below apply to new campaigns only; earlier saves and replays keep theirs.

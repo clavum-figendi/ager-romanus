@@ -36,6 +36,7 @@ addEventListener('error',function(){var b=document.getElementById('boot');if(!b|
  <div id="weather-veil" class="weather-veil" aria-hidden="true"></div>
  <div id="town-signals" data-ui hidden></div>
  <nav id="city-landmarks" aria-label="Civic landmarks"></nav>
+ <div id="guide-pins" aria-hidden="true"></div>
  <div id="hover-card" class="hover-card" hidden aria-hidden="true"></div>
 
  <header class="hud" data-ui>
@@ -52,7 +53,7 @@ addEventListener('error',function(){var b=document.getElementById('boot');if(!b|
   <div id="war-ribbon" class="war-ribbon" hidden data-tip="At war"><i data-ico="military"></i><span></span></div>
   <button id="fire-alert" class="fire-alert" data-action="fire-alert" hidden data-tip="Fire! Go to the blaze"><i data-ico="fire"></i><span></span></button>
   <button id="war-alert" class="fire-alert war-alert" data-action="war-alert" hidden data-tip="Go to the enemy"><i data-ico="tower"></i><span></span></button>
-  <button id="office-chip" class="fire-alert office-alert" data-panel="society" hidden data-tip="The town elects two magistrates each year: the first and second at the poll share the powers over works, spending and taxes. Goodwill, patronage and a platform win votes (Civic registers)."><i data-ico="laurel"></i><span></span></button>
+  <button id="office-chip" class="fire-alert office-alert" data-action="office" hidden data-tip="The town elects two magistrates each year: the first and second at the poll share the powers over works, spending and taxes. Goodwill, patronage and a platform win votes (Civic registers)."><i data-ico="laurel"></i><span></span></button>
   <button id="needs-chip" class="fire-alert office-alert needs-alert" data-action="needs" hidden aria-label="What needs you now"><i data-ico="petition"></i><span></span></button>
   <button id="errand-chip" class="fire-alert office-alert errand-alert" data-panel="region" hidden><i data-ico="route"></i><span></span></button>
   <button id="deed-chip" class="deed-chip" data-panel="honours" hidden><i></i><span><strong></strong><small></small></span><b></b></button>
@@ -146,7 +147,7 @@ addEventListener('error',function(){var b=document.getElementById('boot');if(!b|
   <div id="walk-stick" aria-hidden="true"><i></i></div>
   <div class="walk-over"><p id="walk-seen" class="walk-seen" hidden></p><figure id="walk-stone" class="walk-stone" hidden></figure><button id="walk-door" class="walk-door" data-action="walk-enter" hidden></button><button id="walk-call" class="walk-door walk-call" data-action="audience" hidden></button></div>
   <div class="walk-where"><b id="walk-place" aria-live="polite"></b><span id="walk-sky"></span></div>
-  <p id="walk-keys" class="walk-keys" aria-hidden="true"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows: walk</span><span>Drag: look</span><span>Click: go there, or go with a cart</span><span>Wheel: climb</span><span><kbd>Shift</kbd> run</span></p>
+  <p id="walk-keys" class="walk-keys" aria-hidden="true"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows: walk</span><span>Hold right or left mouse: look</span><span>Click: go there, or go with a cart</span><span>Wheel: climb</span><span><kbd>Shift</kbd> run</span></p>
   <div class="walk-buttons"><button id="walk-time" data-action="pause" aria-label="Pause or resume the calendar"></button><button class="walk-leave" data-action="walk">Back to the map<kbd>Esc</kbd></button></div>
  </section>
 

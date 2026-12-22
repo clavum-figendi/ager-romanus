@@ -44,6 +44,29 @@ export function headline(batch, illustrated, w) {
   return best;
 }
 
+/** Days to the next quarter day, when settlers come if they come at all. */
+export const daysToSettlers = w => 90 - w.day % 90;
+/**
+ * The five conditions that living.migration sets before any family settles, in its order: each with what it stands at,
+ * whether it holds today, and what a magistrate can do about it.
+ */
+export function settlerConditions(w) {
+  const room = w.housing - w.population, stored = w.estates.reduce((n, e) => n + e.grain, w.grain), last = w.stats.lastHarvest ?? 0, food = Math.min(...w.cohorts.map(c => c.food)), n = v => v.toLocaleString('en');
+  return [
+    { id: 'room', icon: 'housing', title: 'Room in the houses', met: room > 4, now: room > 0 ? `${n(room)} places free` : 'full', label: 'Need homes', reason: 'Fewer than five places free', get help() { return roomAdvice(w); } },
+    { id: 'food', icon: 'bread', title: 'Every group eats', met: food >= 80, now: `worst fed: ${food}%, needs 80%`, label: 'Need food', reason: 'At least one group has food access below 80%', help: 'Distribute public grain or keep the standing ration open.' },
+    { id: 'health', icon: 'health', title: 'A healthy town', met: w.health >= 60, now: `${w.health}, needs 60`, label: 'Poor health', reason: 'Health below 60', help: 'Wells, a care house and enough to eat raise it.' },
+    { id: 'stores', icon: 'granary', title: 'Half a year’s grain', met: stored >= w.population * 18, now: `${n(stored)} in town and on the farms, needs ${n(w.population * 18)}`, label: 'Need stores', reason: 'Town and farms hold less than half a year of grain', help: 'Buy grain from a neighbour before the lean months.' },
+    { id: 'harvest', icon: 'grain', title: 'A good last harvest', met: last >= w.population * 40, now: last ? `${n(last)}, needs ${n(w.population * 40)}` : 'no harvest yet in your term', label: 'Settlers wait', reason: last ? 'Last harvest below 40 grain per resident' : 'Awaiting the first harvest', help: 'Leave hands free at harvest time.' },
+  ];
+}
+/** Vacant private ground on which an owner could still build: grass, off the road, with nothing on it. */
+export const ownerPlots = w => w.map.tiles.filter(t => t.owner === 'private' && t.terrain === 'grass' && !t.building && !t.road);
+/** How this town can make more room, which depends on whether any owner has a plot left to build on. */
+export const roomAdvice = w => ownerPlots(w).length
+  ? 'Owners build on their own vacant plots once a street reaches them and the town is nearly full. Lay streets to those plots.'
+  : 'No owner has a vacant plot left here. Room grows as houses do: water within 4 parcels and a market within 6 let a house be rebuilt for 34 people instead of 28.';
+
 export function seasonalOutlook(w) {
   if (w.options.information === 'strict') return {};
   const next = w.queue.find(item => item.type === 'harvest');
@@ -52,14 +75,8 @@ export function seasonalOutlook(w) {
   // Mirror living.migration before the random party size. These are conditions now,
   // not a forecast of population change or a promise that the gates stay open.
   if (w.living) {
-    const stored = w.estates.reduce((n, e) => n + e.grain, w.grain);
-    const days = 90 - w.day % 90;
-    const [label, reason] = w.housing - w.population <= 4 ? ['Need homes', 'Fewer than five places free']
-      : w.cohorts.some(c => c.food < 80) ? ['Need food', 'At least one group has food access below 80%']
-      : w.health < 60 ? ['Poor health', 'Health below 60']
-      : stored < w.population * 18 ? ['Need stores', 'Town and farms hold less than half a year of grain']
-      : (w.stats.lastHarvest ?? 0) < w.population * 40 ? ['Settlers wait', w.stats.lastHarvest ? 'Last harvest below 40 grain per resident' : 'Awaiting the first harvest']
-      : [`Settlers in ${days}d`, 'Conditions favour new settlers at the next quarter day'];
+    const days = daysToSettlers(w), missing = settlerConditions(w).find(c => !c.met);
+    const [label, reason] = missing ? [missing.label, missing.reason] : [`Settlers in ${days}d`, 'Conditions favour new settlers at the next quarter day'];
     outlook.population = label;
     outlook.migration = `Migration in ${days} days if conditions allow · ${reason}`;
   }

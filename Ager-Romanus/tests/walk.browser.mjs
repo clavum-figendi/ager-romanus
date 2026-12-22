@@ -35,6 +35,17 @@ try {
   await page.waitForTimeout(300);
   const walked = await page.evaluate(() => __AGER__.walk());
   assert.ok(Math.hypot(walked.x - start.x, walked.z - start.z) > .05, 'the walker moved');
+  // Holding a mouse button turns the head the way the hand goes, as in most games: right to look right, down to look down.
+  for (const button of ['right', 'left']) {
+    const from = await page.evaluate(() => __AGER__.walk());
+    await page.mouse.move(640, 380); await page.mouse.down({ button }); await page.mouse.move(700, 380, { steps: 6 }); await page.mouse.up({ button }); await page.waitForTimeout(200);
+    const to = await page.evaluate(() => __AGER__.walk());
+    assert.ok(to.heading < from.heading - .1, `${button} button: the head turns right with the hand`);
+  }
+  const still = await page.evaluate(() => __AGER__.walk());
+  await page.mouse.down({ button: 'right' }); await page.mouse.down({ button: 'left' }); await page.waitForTimeout(1500); await page.mouse.up({ button: 'left' }); await page.mouse.up({ button: 'right' }); await page.waitForTimeout(300);
+  const ahead = await page.evaluate(() => __AGER__.walk());
+  assert.ok(Math.hypot(ahead.x - still.x, ahead.z - still.z) > .02, 'both buttons together walk ahead');
   await page.keyboard.press('g');
   assert.equal(await page.locator('#modal').isVisible(), false, 'no register opens from the street');
 

@@ -47,6 +47,19 @@ export function roadBenefit(world, ids) {
     : 'Extends the forum road · no new buildings linked';
 }
 
+/** Works that stand across a street by design: a town gate, and an arch the street runs under. */
+const spansStreet = d => d.role === 'wall' || d.visual === 'arch';
+/**
+ * Whether a work may be commissioned on a parcel, for every way a player can place one. The rules themselves accept a
+ * building on a finished street, which walls the street up; released saves and replays depend on that, so the refusal
+ * is made here, before the order is given.
+ */
+export function siteCheck(w, key, tile) {
+  const t = w.map.tiles[tile], d = getBuildings(w)[key];
+  if (t?.road && !t.building && d && !['road', 'bridge'].includes(d.role) && !spansStreet(d)) return { ok: false, code: 'STREET', message: 'A street runs here. Building on it would block the way: choose open ground beside it.' };
+  return validateCommand(w, { type: 'build', building: key, tile });
+}
+
 export function isServiceWork(w, key) {
   const d = getBuildings(w)[key];
   return !!d?.placeable && (GROUPS.some(g => g.includes(d.role)) || ['clinic', 'firewatch'].includes(d.role));
@@ -130,6 +143,6 @@ export function worksImpact(w, key, tile, { overlay = 'none', existing = false }
     notes.push(`Upkeep +${monthlyUpkeep} coins/month when complete${annexes ? '; annex parcels add 9 of this even while the main work is under construction' : ''}.`);
     notes.push(`${w.labor} free hands now; 12 free hands required to commission. Nominal ${def.days} days at a 6-person crew; allocation, levies and festivals may delay completion.`);
   }
-  const check = at && !existing ? validateCommand(w, { type: 'build', building: key, tile }) : null;
+  const check = at && !existing ? siteCheck(w, key, tile) : null;
   return { radius, basis, newHomes, coveredHomes, notes, overlaps, cells, roadAccess, cost, monthlyUpkeep, check };
 }

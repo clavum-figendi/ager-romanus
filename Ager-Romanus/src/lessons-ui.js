@@ -8,12 +8,17 @@ import { ico } from './icons.js';
 import { foodSummary, escapeHTML as e, outOfOffice, passedOver, whereabouts } from './view.js';
 import { missingLane, LESSONS, lessonOf, nextLesson, goalStatus, campaignGoals, standing } from './lessons.js';
 import { sceneArtURL } from './city-sprites.js';
+import { readGuide } from './first-year.js';
 
 export const PROGRESS_KEY = 'ager-romanus.progress.v1';
 /** Parses the stored progress, tolerating absence or damage. */
 export function readProgress(raw) {
-  try { const p = JSON.parse(raw ?? '{}'); return { lessons: p.lessons && typeof p.lessons === 'object' ? p.lessons : {}, campaigns: p.campaigns && typeof p.campaigns === 'object' ? p.campaigns : {} }; }
-  catch { return { lessons: {}, campaigns: {} }; }
+  const record = v => v && typeof v === 'object' ? v : {};
+  try {
+    const p = JSON.parse(raw ?? '{}'), guides = Object.entries(record(p.guides)).map(([k, g]) => [k, readGuide(g)]).filter(([, g]) => g);
+    return { lessons: record(p.lessons), campaigns: record(p.campaigns), guides: Object.fromEntries(guides) };
+  }
+  catch { return { lessons: {}, campaigns: {}, guides: {} }; }
 }
 export const campaignKey = w => `${w.seed}:${w.options.scenario}` + (w.options.era ? ':' + w.options.era : '')+(w.civic?':civic:'+w.contentHash:'');
 const REAL_ORDER = ['Ostia', 'Cosa', 'Fregellae', 'Agyrium'];
@@ -72,7 +77,8 @@ export function goalsFor(w, ui, progress) {
   const plan = campaignGoals(w);
   if (!plan) return null;
   const record = progress.campaigns[campaignKey(w)] ?? {}, deadline = plan.years * 360;
-  const goals = goalStatus(w, plan.goals, ui).map(g => {
+  const goals = goalStatus(w, plan.goals, ui).map(goal => {
+    const g = !goal.met && goal.now ? { ...goal, text: `${goal.text} · now ${goal.now(w).toLocaleString('en')}` } : goal;
     if (!closing(g.id)) return {...g, state:record[g.id] !== undefined ? 'done' : g.met && w.day <= deadline ? 'met' : w.day > deadline ? 'missed' : 'open'};
     if (w.day < deadline) return {...g, state:g.met ? 'holding' : 'open'};
     if (record.closing) return {...g, state:record.closing.held.includes(g.id) ? 'done' : 'missed'};

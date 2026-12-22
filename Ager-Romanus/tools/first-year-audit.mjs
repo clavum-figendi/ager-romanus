@@ -3,50 +3,11 @@
 // the first revision, before targeted rations. --answers reviews
 // petitions monthly. --manage also tries a six percent tax. --seed=N sets the seed.
 // Reproduce the default founding ceremony and built-in catalogues in main.js.
-import {suggestedLandscape} from '../src/survey.js';
-import {surveyContent} from '../src/survey-content.js';
-import {createWorld,advance,command,validateWorld,stateHash,saveWorld,loadWorld} from '../src/sim.js';
+import {advance,command,validateWorld,stateHash,saveWorld,loadWorld} from '../src/sim.js';
 import {foodSummary} from '../src/food-summary.js';
-import {bundledContent} from '../src/bundled-content.js';
-import {frontierContent} from '../src/frontier-cities.js';
-import {expandedContent} from '../src/expansion.js';
-import {enlargedContent} from '../src/enlarged-content.js';
-import {surveyedContent} from '../src/surveyed-towns.js';
-import {approachContent} from '../src/approach-streets.js';
-import {mandates} from '../src/mandates.js';
-import {campaignGoals} from '../src/lessons.js';
-import {fregellaeContent,SETTLEMENT_REVISION} from '../src/settlement.js';
-import {newCampaignRuleOptions} from '../src/contracts.js';
-import {SICILY_ID,provincialContent} from '../src/provincial-scenario.js';
-import {POPULATION_REVISION} from '../src/legal-population.js';
-import {GOVERNANCE_REVISION} from '../src/republican-governance.js';
-import {ECONOMY_REVISION} from '../src/frontier-economy.js';
-import {CHRONICLE_REVISION} from '../src/living.js';
-import {HAZARD_REVISION} from '../src/fire.js';
-
 import {FISCAL_REVISION} from '../src/civic-costs.js';
-const base = frontierContent(bundledContent());
-function start(scenario,difficulty) {
-  let content = enlargedContent(expandedContent(scenario === SICILY_ID ? provincialContent(base,{revision:'coverage-v1'}) : base));
-  if (scenario === 'fregellae-209') content = fregellaeContent(content);
-  const options = {scenario,content,...newCampaignRuleOptions(),historyMode:'grounded',
-    populationRevision:POPULATION_REVISION,governanceRevision:GOVERNANCE_REVISION,
-    economyRevision:ECONOMY_REVISION,chronicleRevision:CHRONICLE_REVISION,
-    hazardRevision:HAZARD_REVISION,settlementRevision:SETTLEMENT_REVISION};
-  if (!legacy) options.fiscalRevision=prior?'upkeep-v1':FISCAL_REVISION;
-  if (scenario === 'generated-colony') {
-    options.founding = {charter:'citizen',rite:'terrain',auspices:'proceed'};
-    content = options.content = surveyContent(content,suggestedLandscape(seed));
-  }
-  if (difficulty !== 'normal') options.difficulty = difficulty;
-  if (scenario === 'generated-colony' || Object.hasOwn(mandates,scenario)) options.civicRevision = 'civic-v1';
-  const town = createWorld(seed,options);
-  let plan = surveyedContent(content,town);
-  if (plan === content && campaignGoals(town)) plan = approachContent(content,town);
-  return plan === content ? town : createWorld(seed,{...options,content:plan});
-}
+import {scenarios,startCampaign} from './start-campaign.mjs';
 
-const scenarios = [...Object.keys(expandedContent(base).scenarios),'generated-colony'].sort();
 // A reproducible comparison, not an optimal policy. At monthly intervals
 // choose a legal answer with the smallest immediate demand on public coin.
 const prior = process.argv.includes('--upkeep-v1');
@@ -79,7 +40,7 @@ for (const difficulty of levels.length ? levels : ['easy','normal','hard']) {
   if (!['easy','normal','hard'].includes(difficulty)) throw Error('Expected easy, normal or hard');
   for (const scenario of scenarios) {
     try {
-      const w = start(scenario,difficulty);
+      const w = startCampaign(scenario,{difficulty,seed,fiscalRevision:legacy ? null : prior ? 'upkeep-v1' : FISCAL_REVISION});
       const opening = {population:w.population,capacity:w.housing,treasury:w.treasury};
       let leastFed = foodSummary(w), lowCash = w.treasury;
       const annual = [];

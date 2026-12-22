@@ -1141,6 +1141,8 @@ export class Renderer {
   }
   getViewContext() {const p=unproject(this.width/2,this.height/2,this.camera);return {center:{x:p.x,z:p.y},span:this.height/(36*this.camera.zoom),right:{x:Math.SQRT1_2,z:-Math.SQRT1_2},mapWidth:this.world?.map.width||0,mapHeight:this.world?.map.height||0};}
   setPlanPreview(cells) {if(cells!==null&&(!Array.isArray(cells)||cells.length>256||cells.some(c=>!Number.isSafeInteger(c.id)||c.id<0||typeof c.valid!=='boolean')))throw new Error('Invalid plan preview');this.planPreview=cells===null?null:cells.map(({id,valid})=>({id,valid}));this.dirty=true;}
+  /** The client's own ruling on a parcel for the work in hand. */
+  setPlacementTest(test) {this.placementTest=test;}
   setTool(type) {this.tool=type??null;this.canvas.style.cursor=this.tool?'crosshair':'grab';this.dirty=true;}
   setDefinitions(definitions){this.definitions=definitions;this.signature=null;this.dirty=true;}
   setSelected(id) {this.selected=id??null;this.dirty=true;}
@@ -1483,14 +1485,14 @@ export class Renderer {
     for(const [id,selected] of [[this.selected,true],[this.hovered,false]]) {
       if(id===null||id===undefined)continue;
       const tile=map.tiles[id];if(!tile)continue;
-      const {x,y}=tile,color=selected?'#fff1b8':this.tool?'#f4dc93':'#fff7d5';
+      const {x,y}=tile,refused=!selected&&this.tool&&this.placementTest?.(id)===false,color=selected?'#fff1b8':refused?'#ed8066':this.tool?'#bfe59e':'#fff7d5';
       const width=(selected?2.1:1.25)/this.camera.zoom;
       parcel(ctx,x+.025,y+.025,.95,.95,selected?'rgba(255,233,160,.12)':'rgba(255,246,206,.10)',color,width);
       if(selected) {
         // Corner ticks remain legible at the overview scale.
         for(const [a,b,c] of [[[x+.025,y+.24],[x+.025,y+.025],[x+.24,y+.025]],[[x+.76,y+.975],[x+.975,y+.975],[x+.975,y+.76]]])line(ctx,[P(...a,1),P(...b,1),P(...c,1)],'#fff5cf',width*1.5);
       }
-      if(!selected&&this.tool&&this.tool!=='road'&&tile.terrain!=='water') {
+      if(!selected&&!refused&&this.tool&&this.tool!=='road'&&tile.terrain!=='water') {
         ctx.save();ctx.globalAlpha=.36;
         if(this.tool==='well')well(ctx,x,y);
         else if(this.tool==='temple')temple(ctx,x,y);

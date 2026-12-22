@@ -15,7 +15,7 @@ const GOALS={
  harbor:[['landing','Keep the port open','Keep Ostia’s landings working between inland estates and sea merchants.'],['water','Read the river','River levels and closures can turn a cheap journey into a costly detour.'],['granary','Fill the stores','Balance public reserves against private trade.']],
  'wartime-218':[['military','War with Carthage','Carthage is at war with Rome; the routes that feed Ostia are under strain.'],['granary','Stock up','Build reserves before demands arrive: levies take workers at harvest time.'],['council','Govern within the law','Spend, negotiate and adapt within the powers of your office.']],
 };
-const goalsFor=(w,key,s)=>{const deeds=deedsFor(w);return deeds.length?deeds.map(d=>({icon:d.icon,title:d.title,text:d.text,points:d.points})):(GOALS[key]||[['forum','Your office',`${s?.geography||'Latium'}. You control public works; households and farms decide for themselves.`],['grain','Feed the town','Watch grain, households and the harvest calendar.'],['road','Lay streets','Private owners build where your streets reach.']]).map(([icon,title,text])=>({icon,title,text}));};
+const goalsFor=(w,key,s)=>{const deeds=deedsFor(w);return deeds.length?deeds.map(d=>({icon:d.icon,title:d.title,text:d.text,points:d.points})):(GOALS[key]||[['forum','Your office',`${s?.geography||'Latium'}. You control public works; households and farms decide for themselves.`],['grain','Feed the town','Watch grain, households and the harvest calendar.'],['road','Lay streets','Carts, carriers and watchmen follow the streets that lead to your forum.']]).map(([icon,title,text])=>({icon,title,text}));};
 export function campaignBriefing(w){
  const db=getContent(w),s=db.scenarios[w.options.scenario],sicily=w.options.scenario==='sicily-agyrium',landscape=frontierLandscape(w.options.scenario);
  const town=townOf(w.options.scenario),era=eraOf(w.options),plate=campaignPainting(w.options.scenario,w.geography?.placeId??landscape?.id??town?.place??(sicily?'agyrium':null),era?.start);
@@ -23,16 +23,20 @@ export function campaignBriefing(w){
  const goals=goalsFor(w,w.options.scenario,s);
  return {title:s?.name||'Your administration begins',town:sicily?'Agyrium':s?.name?.split(' · ')[0]||'the town',office:(db.offices[s?.office]?.name||'Local administration').replace(/\s*\([^)]*\)/,''),illustration:sicily?sicilyPanorama():art,plate,goals,cards:goals.map(g=>g.text)};
 }
-export function showCampaignBriefing(w,onEnter){
+/** The page before the first day. With `onGuide` the guided year is the main way in and plain entry the second. */
+export function showCampaignBriefing(w,{stakes=[],onEnter,onGuide}={}){
  installBriefingStyles();const brief=campaignBriefing(w),dialog=document.createElement('dialog');dialog.className='campaign-briefing';dialog.setAttribute('aria-labelledby','campaign-briefing-title');
  const heading=document.createElement('h1');heading.id='campaign-briefing-title';heading.textContent=brief.title;
  // SVG comes only from project-authored geometry, never content-pack HTML.
  const figure=document.createElement('div');figure.className='briefing-art'+(!brief.plate&&w.geography?.placeId==='ostia'?' harbour':'');if(brief.plate){const img=document.createElement('img');img.src=brief.plate;img.alt='';figure.append(img);}else figure.innerHTML=brief.illustration;
  const office=document.createElement('p');office.className='briefing-office';office.textContent=brief.office;
  const cards=document.createElement('div');cards.className='briefing-cards';for(const g of brief.goals){const card=document.createElement('div');card.className='briefing-goal';const icon=document.createElement('span');icon.innerHTML=ico(g.icon,48);const t=document.createElement('strong');t.textContent=g.title;const p=document.createElement('p');p.textContent=g.text;if(g.points){const b=document.createElement('b');b.className='briefing-points';b.textContent='●'.repeat(g.points)+' dignitas';card.append(icon,t,p,b);}else card.append(icon,t,p);cards.append(card);}
- const button=document.createElement('button');button.innerHTML=ico('laurel',24);button.append(`Enter ${brief.town}`);button.className='cta';// Leaving the briefing hands focus straight to the map so shortcuts work at once.
+ const button=document.createElement('button');button.innerHTML=ico('laurel',24);button.append(`Enter ${brief.town}${onGuide?' with everything open':''}`);button.className=onGuide?'cta plain':'cta';// Leaving the briefing hands focus straight to the map so shortcuts work at once.
  const leave=()=>{if(dialog.open)dialog.close();if(dialog.isConnected){dialog.remove();document.querySelector('#world')?.focus({preventScroll:true});}};
  button.addEventListener('click',()=>{leave();onEnter?.();});
+ const guide=onGuide&&document.createElement('button');
+ if(guide){guide.className='cta';guide.innerHTML=ico('laurel',24);guide.append('Begin your guided first year');guide.addEventListener('click',()=>{leave();onGuide();});}
+ const risk=document.createElement('div');risk.className='briefing-stakes';for(const line of stakes){const p=document.createElement('p');p.textContent=line;risk.append(p);}
  // Cycle only at the visible endpoints; closed source disclosures stay out of the tab order.
  dialog.addEventListener('keydown',event=>{
   if(event.key!=='Tab')return;
@@ -43,7 +47,7 @@ export function showCampaignBriefing(w,onEnter){
    event.preventDefault();(event.shiftKey?controls.at(-1):controls[0])?.focus();
   }
  });
- dialog.append(figure,office,heading,cards);
+ dialog.append(figure,office,heading,risk,cards);
  if(brief.source){
   const caption=document.createElement('p');caption.className='briefing-caption';caption.textContent=brief.caption;
   const details=document.createElement('details');details.className='briefing-provenance';
@@ -51,5 +55,5 @@ export function showCampaignBriefing(w,onEnter){
   const note=document.createElement('p');note.textContent=brief.plate?'The painting is an illustration of the setting. The source below describes the ancient landscape; it is optional reading.':`${brief.provenance.license} · ${brief.provenance.creator}. ${brief.provenance.provenance} Source links are optional reading; all artwork works offline.`;
   const link=document.createElement('a');link.href=brief.source.url;link.textContent=brief.source.title;link.target='_blank';link.rel='noopener noreferrer';details.append(summary,note,link);dialog.append(caption,details);
  }
- dialog.append(button);dialog.addEventListener('close',leave,{once:true});document.body.append(dialog);dialog.showModal();button.focus();
+ const ways=document.createElement('div');ways.className='briefing-ways';ways.append(...[guide,button].filter(Boolean));dialog.append(ways);dialog.addEventListener('close',leave,{once:true});document.body.append(dialog);dialog.showModal();ways.firstElementChild.focus({preventScroll:true});dialog.scrollTop=0;
 }

@@ -4,6 +4,10 @@
 
 Ager Romanus is a historical city-builder that runs in a browser. In most campaigns you are one of a town's two elected magistrates. With The civic year enabled, you serve by appointment at Tarraco instead. You commission the public works (streets, wells, granaries, temples, walls) and the households decide the rest for themselves: where to build, what to sow, whom to vote for. Harvests fail, Rome calls for soldiers and grain, rivals court the voters, and your term comes up for review.
 
+### Unreleased · The first year
+
+A guided first year for new players: eight chapters from the first well to the first vote, each bringing in one part of the town, with the ground marked on the map and a card that stays until the step is done. Choose it in the briefing, or enter with everything open. Nothing can be built on a street any more, a label at the pointer says why a site is refused, the Households page lists what brings settlers, and on foot the mouse looks around as in most games.
+
 ### New in 1.79 · In good order
 
 The work that followed 1.78.1 is released: upkeep that grows with the town, petitions that cost something when left unanswered, a standing ration that feeds only the hungry, a closing account at the end of a campaign, Find for every work and office, a Farming tab, a movement stick on phones, picture mode that saves a PNG. On top of it a fourth walk through every screen: the popover behind Treasury tells what moved it at any speed, shortcuts work after a click on the top bar, holdings in the countryside go by their names, and the maps carry a Roman wind plate in place of a medieval compass rose.

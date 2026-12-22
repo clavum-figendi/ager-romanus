@@ -32,7 +32,7 @@ try {
   assert.ok(tray.every(t => ['road', 'well'].includes(t)), `lesson tray: ${tray}`);
   const pick = async tool => { for (const c of await page.locator('[data-category]').all()) { await c.click(); const b = page.locator(`#build-tray [data-tool="${tool}"]`); if (await b.count()) { await b.click(); return; } } throw new Error(`no ${tool}`); };
   await pick('well'); await click(at(14, 15));
-  const drag = async (a, z) => { await page.locator('.quick-road').click(); const p = await page.evaluate(i => __AGER__.screenForTile(i), a), q = await page.evaluate(i => __AGER__.screenForTile(i), z); await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.mouse.move(q.x, q.y, { steps: 12 }); await page.mouse.up(); await page.locator('[data-action="commission-road"]').click(); };
+  const drag = async (a, z) => { if (!await page.locator('#build-tray [data-tool="road"]').isVisible()) await page.locator('[data-category="routes"]').click(); await page.locator('#build-tray [data-tool="road"]').click(); const p = await page.evaluate(i => __AGER__.screenForTile(i), a), q = await page.evaluate(i => __AGER__.screenForTile(i), z); await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.mouse.move(q.x, q.y, { steps: 12 }); await page.mouse.up(); await page.locator('[data-action="commission-road"]').click(); };
   await drag(at(13, 17), at(13, 20)); await drag(at(9, 17), at(12, 17)); await drag(at(14, 17), at(16, 17));
   await page.keyboard.press('Escape');
   await page.locator('[data-speed="20"]').click(); if ((await page.locator('#pause').getAttribute('aria-label')) === 'Resume') await page.locator('#pause').click();

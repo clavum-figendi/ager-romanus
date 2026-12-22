@@ -84,22 +84,6 @@ export const personHTML = (name, { real = isRealPerson(name), hint = 'Roman Repu
   ? `<a class="real-person" href="https://en.wikipedia.org/w/index.php?search=${encodeURIComponent(`${bare(name)} ${hint}`)}" target="_blank" rel="noopener" title="A person the sources name. Opens a reference search.">${escapeHTML(name)}</a>` : escapeHTML(name);
 export function escapeHTML(value) { return shown(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 export {foodSummary} from './food-summary.js';
-export function guideSteps(world) {
- const commands = world.journal.map(j=>j.cmd||j.command||j);
- const sites = type => commands.filter(c => c.type === 'build' && c.building === type).map(c => world.map.tiles[c.tile]).filter(Boolean);
- const wells = sites('well').filter(t => t.building?.type === 'well');
- const well = wells.find(t => t.building.progress < 100);
- const roads = sites('road'), road = roads.find(t => t.building?.type === 'road');
- const harvest = world.options?.information !== 'strict' && world.queue?.find(item => item.type === 'harvest');
- return [
-  {title:'Make water a public good',text:well ? `Your well is ${well.building.progress}% complete. Resume time and keep workers free until it opens.` : 'Choose Well under Water. Build on public land near homes, then let the builders finish.',done:wells.some(t => t.building.progress === 100),tool:'well',tile:well?.id},
-  {title:'Open a new street',text:road ? `Street under construction · ${road.building.progress}% complete. Resume time to finish it.` : 'Draw a street from a forum road towards private land. Confirm the route and let the crew finish a tile.',done:roads.some(t => t.road),tool:'road',tile:road?.id},
-  {title:'A town cannot live alone',text:'Open Trade, then Neighbours & supply, and arrange a grain purchase. Watch it travel rather than appear instantly.',done:commands.some(c=>c.type==='import'||c.type==='convoy'),panel:'region'},
-  {title:'Feed the households',text:'Public grain is not yet on the table. In Accounts, choose Distribute or open a ration.',done:commands.some(c=>c.type==='release')||world.ration,panel:'economy'},
-  {title:'Bring in the harvest',text:harvest ? `Harvest in ${harvest.day - world.day} days. Leave workers free to gather it.` : 'Let time run and keep workers free for harvest.',done:!!world.stats?.harvestHistory?.length||(!harvest && world.day>=240),panel:'economy'},
-  {title:'A place worth keeping',text:`${Math.max(0, 360-world.day)} days until the first year ends. Keep the town fed and the treasury solvent.`,done:world.day>=360,panel:'chronicle'}
- ];
-}
 export const CATEGORY_LABELS = {agriculture:'Agriculture',economy:'Economy',politics:'Council',religion:'Religion',region:'Region',external:'Rome',construction:'Works',population:'People',environment:'Environment',transport:'Transport',administration:'Administration'};
 /** A horizontal gauge filled to a percentage. */
 export const supplyBar = pct => `<span class="supply-bar"><i style="width:${pct}%"></i></span>`;

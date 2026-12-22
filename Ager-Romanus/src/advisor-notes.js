@@ -3,6 +3,7 @@
 import { officeAdvice } from './office-advice.js';
 import { getBuildings } from './content.js';
 import { foodSummary } from './view.js';
+import { roomAdvice } from './town-feedback.js';
 import { harvestDayOf } from './living.js';
 import { COMITIA_COST } from './republican-governance.js';
 
@@ -31,8 +32,8 @@ export function advisorNotes(w) {
   if (covered < 3) add('bad', 'coin', 'Upkeep will soon go unpaid', `Upkeep is ${upkeep} coins a month (8 base, 3 for each public work, 1 per 8 street parcels). The treasury covers ${months(covered)}; unpaid, every work loses 2% condition a month and closes at 25%.`, { panel: 'economy', label: 'Accounts' });
   else if (covered < 12) add('warn', 'coin', 'Watch the treasury', `The treasury covers ${months(covered)} of upkeep at ${upkeep} coins a month. New works each add 3 coins; taxes and fees must keep pace.`, { panel: 'economy', label: 'Accounts' });
 
-  if (w.population > w.housing) add('warn', 'housing', 'The town is overcrowded', `${w.population.toLocaleString('en')} people share room for ${w.housing.toLocaleString('en')}. Owners build homes beside streets: extend streets onto open land so families can settle.`, { overlay: 'access', label: 'Street access' });
-  else if (w.housing - w.population < w.population / 20) add('warn', 'housing', 'Little room to grow', `Only ${(w.housing - w.population).toLocaleString('en')} places are free. New streets give owners parcels to build on before arrivals are turned away.`, { overlay: 'access', label: 'Street access' });
+  if (w.population > w.housing) add('warn', 'housing', 'The town is overcrowded', `${w.population.toLocaleString('en')} people share room for ${w.housing.toLocaleString('en')}. ${roomAdvice(w)}`, { overlay: 'access', label: 'Street access' });
+  else if (w.housing - w.population < w.population / 20) add('warn', 'housing', 'Little room to grow', `Only ${(w.housing - w.population).toLocaleString('en')} places are free. ${roomAdvice(w)}`, { overlay: 'access', label: 'Street access' });
 
   // The comitia at Rome: an invitation to act while the voters have not yet left.
   const comitia = w.governance?.comitia;

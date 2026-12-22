@@ -29,14 +29,14 @@ export const LESSONS = deepFreeze([
     id: 'lesson-1', title: 'A well and a street', teaches: 'Building, streets, water and upkeep',
     briefing: [
       'This small town has lost its well, and the lane to the southern houses has washed out.',
-      'Pick the well from the tray at the bottom and click open public land near the houses. Then draw a street from the forum to the southern houses: pick the road tool, drag along the route and confirm the plan.',
+      'Pick the well from the tray at the bottom and click open public land near the houses. Then draw a street from the forum to the southern houses: open the Roads tray, pick the gravel road, drag along the route and confirm the plan.',
       'Press ▶ to let time pass. Builders need days to finish, and every public work adds to the monthly upkeep.',
     ],
     tools: ['road', 'well'], panels: [], views: ['city'],
     initial: { treasury: 1400, parcels: [...SOUTH_LANE.map(([x, y]) => parcel(x, y)), parcel(14, 14)] },
     goals: [
       { id: 'well', text: 'Build a well', hint: 'Water tray → well → click public land.', done: w => working(w, 'well') >= 1 },
-      { id: 'lane', text: 'Reconnect the six southern houses to the forum', hint: 'Use the road tool and drag a street from the cardo to the houses.', done: w => !missingLane(w).length },
+      { id: 'lane', text: 'Reconnect the six southern houses to the forum', hint: 'Roads tray → Gravel road, then drag a street from the cardo to the houses.', done: w => !missingLane(w).length },
       { id: 'upkeep', text: 'Pay upkeep for two months', hint: 'Let time run to the start of the third month with coins in the treasury.', done: w => w.day >= 60 && w.treasury > 0 },
     ],
     success: 'Water and streets are the bones of a town. Every house you connect can be reached by markets, services and builders.',
@@ -84,7 +84,7 @@ export const LESSONS = deepFreeze([
     tools: ['road', 'well', 'market'], panels: ['land', 'people', 'economy'], views: ['city'], overlays: ['ownership', 'access'],
     initial: { treasury: 2200, timber: 320, stone: 260 },
     goals: [
-      { id: 'streets', text: 'Lay 8 new street parcels', hint: 'Drag the road tool through private land.', done: w => roads(w) >= START_ROADS + 8 },
+      { id: 'streets', text: 'Lay 8 new street parcels', hint: 'Roads tray → Gravel road, then drag it over public land beside private parcels.', done: w => roads(w) >= START_ROADS + 8 },
       { id: 'houses', text: 'See owners build 2 new houses', hint: 'Houses rise beside streets on private parcels; give it a few months.', done: w => w.stats.privateBuildings >= 2 },
       { id: 'purchase', text: 'Buy a private parcel', hint: 'Click a private parcel → Buy parcel.', done: w => commands(w, 'purchase').length > 0 },
     ],
@@ -161,10 +161,10 @@ export function lessonContent(base) {
 export const goalStatus = (w, goals, ui) => goals.map(g => ({ ...g, met: !!g.done(w, ui) }));
 
 // Campaign goals for the real towns, judged against the term of office.
-const residents = n => ({ id: 'residents', text: `Grow to ${n.toLocaleString('en')} residents`, done: w => w.population >= n });
+const residents = n => ({ id: 'residents', text: `Grow to ${n.toLocaleString('en')} residents`, now: w => w.population, done: w => w.population >= n });
 const fed = p => ({ id: 'fed', text: `Feed ${p}% of households after the first year`, done: w => w.day >= 360 && foodSummary(w) >= p });
 const works = roles => ({ id: 'works', text: `Run ${roles.map(r => `a ${ROLE_NAMES[r] ?? r}`).join(' and ')}`, done: w => roles.every(r => working(w, r) >= 1) });
-const coin = n => ({ id: 'coin', text: `Hold ${n.toLocaleString('en')} coins in the treasury`, done: w => w.treasury >= n });
+const coin = n => ({ id: 'coin', text: `Hold ${n.toLocaleString('en')} coins in the treasury`, now: w => w.treasury, done: w => w.treasury >= n });
 const reserve = n => ({ id: 'reserve', text: `Hold ${n.toLocaleString('en')} grain in reserve after two years`, done: w => w.day >= 720 && w.grain >= n });
 const ROLE_NAMES = { clinic: 'care house', market: 'market', firewatch: 'watch house', landing: 'landing', granary: 'granary', temple: 'temple', well: 'well', tower: 'watchtower', pasture: 'managed pasture', harbor: 'stone quay', barracks: 'drill ground', warehouse: 'warehouse', shipyard: 'shipyard' };
 const GOAL_KINDS = { residents, fed, works, reserve, coin };
