@@ -1,5 +1,13 @@
 # Ager Romanus handoff
 
+## 1.86.0 · A voice in the forum
+
+* **Campaign selection** lives in `src/town-gallery.js` and `syncScenarioCards` in `src/main.js`. The gallery, map and office picker use the same scenario select. Keep `tests/helpers/welcome.mjs` in step with them. The builder embeds the new Ostia painting in the offline stylesheet.
+* **Stories** live in `src/embassies.js`. They require the civic register, republican governance and town supply. Like other civic hearings they use the JavaScript simulation. The journal records only the stage and choice of a signed `civic.story` order. The simulation calculates costs, weather, transport and labour again on replay. Changing those rules for a released choice will affect saved replays.
+* **The clock** in `src/main.js` caps a batch of days at the next delegation. Closing the hearing lets the player run past that day to gather resources. The deadline is exclusive. `src/embassy-ui.js` rebuilds the story and past decisions from the world each time.
+* **The tour** in `src/town-tour.js` uses picture mode and the renderer’s hour override. The speaking household comes from the same register as the hearing. A stop must have a functioning site. The camera returns to its previous position at the end of the tour.
+* **Checks** include `tests/embassies.test.js` for the simulation and `tests/embassies.browser.mjs` for the offline player journey. Saves and replays made on day 30 with 1.85.0 at seed 240 matched in all 21 campaigns. Continued saves still matched on day 100. See `PERIOD-AUDIT.md` for evidence and reconstruction choices.
+
 ## 1.85.0 · From field to table
 
 * **The rule** is `src/town-supply.js` and its twin `rust/ager-core/src/town_supply.rs`. `townSupply(w)` returns null unless the content sets `initial.townSupply`. It is read once a month by `householdFoodMarket` (food and health), by `month` (spoilage) and by `harvest` (`larderNote`). The thresholds at the top of the file are balance choices: every town opens at 100%, which `tests/town-supply.test.js` holds.

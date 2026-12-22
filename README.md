@@ -1,8 +1,22 @@
-# Ager Romanus · 1.85.0
+# Ager Romanus · 1.86.0
 
 **Govern a town of the Roman Republic. Feed it, build it, keep your office.**
 
 Ager Romanus is a historical city-builder that runs in a browser. In most campaigns you are one of a town's two elected magistrates. With The civic year enabled, you serve by appointment at Tarraco instead. You commission the public works (streets, wells, granaries, temples, walls) and the households decide the rest for themselves: where to build, what to sow, whom to vote for. Harvests fail, Rome calls for soldiers and grain, rivals court the voters, and your term comes up for review.
+
+### New in 1.86 · A voice in the forum
+
+Choose **Ostia → Take office → Play story**. A ship lies beyond the sandbar. Hire boatmen, find dry storage and settle a dispute over the grain measure. In the last chapter, a storm can keep the cargo offshore. You can close the hearing, run the town for a day and try again.
+
+* **The twelve colonies** puts you on either side of the crisis of 209 BCE. Pick Fregellae, or select Alba Fucens and change the opening to 209 BCE. The men you send leave the district’s workforce for 180 days. Compare your answer with Livy’s account.
+* **The price of bread** opens elsewhere. A tenant and a landowner disagree over a debt in grain. Follow the dispute from the bins to the baker’s queue.
+* **Tour the town** in the briefing or from the game menu. The tour visits your actual buildings, skips ruined works and shows the changing light in 3D. In a story you can visit the household that brought the case.
+
+Stories are optional in the current civic year with the new supply rules. Begin in the first 90 days. The next chapter opens eight days after each order and stays open for sixteen. Pick it up from **Goals**. The clock pauses when a delegation returns. The dialogue and local choices are imagined. Each story explains its sources.
+
+![The campaign gallery at Ostia](previews/ostia-dawn.jpg)
+
+[The twelve colonies](previews/twelve-colonies.jpg) · [The first watch](previews/first-watch.jpg)
 
 ### New in 1.85 · From field to table
 
@@ -235,7 +249,7 @@ The houses are types, not excavated buildings, and which household lives behind 
 
 ### 1.62 · The civic year
 
-* On the title screen, choose **A new foundation** and draw lots on a ridge, a river bend, a headland or a plain. The original survey remains available. These are fictional sites, not archaeological plans.
+* Under **View map**, choose **A new foundation** and draw lots on a ridge, a river bend, a headland or a plain. The original survey remains available. These are fictional sites, not archaeological plans.
 * In named Living campaigns, open **Goals** on day 20 and again on day 80. Each local dispute has two decisions. The first changes the second; ignoring either for 30 days costs goodwill. Read the final account at the campaign deadline. Cases and outcomes are authored historical fiction.
 * At Tarraco, open **Review** for the annual command assessment. Provisioning, household food, neighbours, finances and arrears contribute to a daily score. An average of 60 retains or restores command. The score and the review interval are game rules.
 * Under **Trade → Neighbours & supply → Dangers & neighbours**, set standing orders for the town watch. Orders lock during the final four days. Morale recovers towards 60 in quiet months. This remains a strategic game, not a separate tactical simulator.
@@ -260,7 +274,7 @@ Open **`Ager Romanus.html`** in a current Chrome, Edge, Firefox or Safari. It is
 
 To put it online, upload the contents of **`Ager-Romanus-web.zip`** to any static host or games portal: the game is its `index.html`, beside the credits and licence texts. The offline game is about 55 MB including its soundtrack, models and textures.
 
-1. Start with **lesson 1** on the title screen, or pick a town on the map and press **Take office**.
+1. Open **Learn to govern** for the lessons. To start a campaign, choose a painting or **View map**, then press **Take office**. Select the office beneath the town name to change the opening where alternatives exist.
 2. Time starts paused. Hover anything for its name; click a parcel to inspect it.
 3. Open a category in the bar at the foot of the screen, choose a work and click public land. Press the sundial (or Space) to let the builders work.
 4. The top bar shows coins, grain, people, timber, stone and how many households can eat. Click a figure to see where it comes from.

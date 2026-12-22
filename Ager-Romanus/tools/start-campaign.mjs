@@ -24,10 +24,10 @@ import {FISCAL_REVISION} from '../src/civic-costs.js';
 const base = frontierContent(bundledContent());
 /** The campaigns the title screen offers, in alphabetical order. */
 export const scenarios = [...Object.keys(expandedContent(base).scenarios),'generated-colony'].sort();
-export function startCampaign(scenario,{difficulty = 'normal',seed = 240,fiscalRevision = FISCAL_REVISION} = {}) {
+export function startCampaign(scenario,{difficulty = 'normal',seed = 240,era = 0,fiscalRevision = FISCAL_REVISION} = {}) {
   let content = enlargedContent(expandedContent(scenario === SICILY_ID ? provincialContent(base,{revision:'coverage-v1'}) : base));
   if (scenario === 'fregellae-209') content = fregellaeContent(content);
-  const options = {scenario,content,...newCampaignRuleOptions(),historyMode:'grounded',
+  const options = {scenario,content,...(era ? {era} : {}),...newCampaignRuleOptions(),historyMode:'grounded',
     populationRevision:POPULATION_REVISION,governanceRevision:GOVERNANCE_REVISION,
     economyRevision:ECONOMY_REVISION,chronicleRevision:CHRONICLE_REVISION,
     hazardRevision:HAZARD_REVISION,settlementRevision:SETTLEMENT_REVISION};

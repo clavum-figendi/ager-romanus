@@ -28,6 +28,7 @@ try {
   assert.equal(await page.locator('#modal .log-entry .notice-label[data-priority=routine]').count(), 0);
   assert.equal(await hash(), initial);
   await page.reload();
+  await page.locator('.lesson-ladder summary').click();
   await page.locator('[data-lesson=lesson-1]').click();
   await page.locator('#modal .lane-link').first().waitFor();
   const lesson = await hash();

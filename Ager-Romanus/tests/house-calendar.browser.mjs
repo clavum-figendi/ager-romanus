@@ -14,7 +14,7 @@ try {
   await page.addInitScript(() => { if (!sessionStorage.getItem('house')) { sessionStorage.setItem('house', '1'); localStorage.setItem('ager-romanus.settings.v1', JSON.stringify({ guide: false, audio: false, graphicsQuality: 'canvas' })); } });
   const open = async (town, era) => {
     await openOffline(page,pathToFileURL(resolve('dist/Ager Romanus.html')).href);
-    await pickCampaign(page, town); if (era) await page.locator(`#place-card [data-era="${era}"]`).click();
+    await pickCampaign(page, town); if (era) { await page.locator(".office-picker summary").click(); await page.locator(`#place-card [data-era="${era}"]`).click(); }
     await page.locator('[data-action="new"]').click(); await page.getByRole('button', { name: /^Enter /, exact: true }).click();
     await page.waitForFunction(() => window.__AGER__?.snapshot().day === 0);
     if (await page.locator('#modal').isVisible()) await page.keyboard.press('Escape');

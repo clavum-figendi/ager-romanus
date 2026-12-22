@@ -26,7 +26,7 @@ export function campaignBriefing(w){
  return {title:s?.name||'Your administration begins',town:sicily?'Agyrium':s?.name?.split(' · ')[0]||'the town',office:(db.offices[s?.office]?.name||'Local administration').replace(/\s*\([^)]*\)/,''),illustration:sicily?sicilyPanorama():art,plate,goals,cards:goals.map(g=>g.text)};
 }
 /** The page before the first day. With `onGuide` the guided year is the main way in and plain entry the second. */
-export function showCampaignBriefing(w,{stakes=[],onEnter,onGuide}={}){
+export function showCampaignBriefing(w,{stakes=[],onEnter,onGuide,story,onStory,onTour}={}){
  installBriefingStyles();const brief=campaignBriefing(w),dialog=document.createElement('dialog');dialog.className='campaign-briefing';dialog.setAttribute('aria-labelledby','campaign-briefing-title');
  const heading=document.createElement('h1');heading.id='campaign-briefing-title';heading.textContent=brief.title;
  // SVG comes only from project-authored geometry, never content-pack HTML.
@@ -49,6 +49,14 @@ export function showCampaignBriefing(w,{stakes=[],onEnter,onGuide}={}){
    event.preventDefault();(event.shiftKey?controls.at(-1):controls[0])?.focus();
   }
  });
+ if(onTour){
+  const tour=document.createElement('button');
+  tour.className='brief-tour';
+  tour.innerHTML=ico('forum',20);
+  tour.append('Tour the town');
+  tour.onclick=()=>{leave();onTour();};
+  figure.append(tour);
+ }
  dialog.append(figure,office,heading,risk,cards);
  if(brief.source){
   const caption=document.createElement('p');caption.className='briefing-caption';caption.textContent=brief.caption;
@@ -68,5 +76,12 @@ export function showCampaignBriefing(w,{stakes=[],onEnter,onGuide}={}){
   const text=document.createElement('p');text.textContent=reconstruction;
   details.querySelector('summary').after(text);
  }
- const ways=document.createElement('div');ways.className='briefing-ways';ways.append(...[guide,button].filter(Boolean));dialog.append(ways);dialog.addEventListener('close',leave,{once:true});document.body.append(dialog);dialog.showModal();ways.firstElementChild.focus({preventScroll:true});dialog.scrollTop=0;
+ const tale=story&&onStory&&document.createElement('button');
+ if(tale){
+  tale.className='cta tale';
+  tale.innerHTML=ico('petition',24);
+  tale.append('Play story · '+story);
+  tale.onclick=()=>{leave();onStory();};
+ }
+ const ways=document.createElement('div');ways.className='briefing-ways';ways.append(...[guide,tale,button].filter(Boolean));dialog.append(ways);dialog.addEventListener('close',leave,{once:true});document.body.append(dialog);dialog.showModal();ways.firstElementChild.focus({preventScroll:true});dialog.scrollTop=0;
 }

@@ -3,6 +3,18 @@
   "package": "ager-romanus.core",
   "assets": [
     {
+      "id": "art.ostia-dawn",
+      "source": "Original AI-generated illustration for the title screen",
+      "author": "Ager Romanus contributors; AI generated",
+      "generator": "OpenAI image generation",
+      "license": "MIT",
+      "acquisitionDate": "2026-12-22",
+      "originalLocation": "assets/plates/ostia-dawn.webp",
+      "modifications": "Encoded as WebP. Imagined river landscape, architecture and dress, not a site reconstruction.",
+      "redistributionPermission": true,
+      "attributionRequired": false
+    },
+    {
       "id": "audio.field-recordings",
       "source": "assets/field-sounds/intake.json",
       "author": "OwlishMedia, Bart, Fantozzi via qubodup, isaiah658, syncopika, AntumDeluge, mikewest via AntumDeluge, TyberiusGames, Michielderoo",

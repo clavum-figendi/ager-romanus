@@ -26,7 +26,9 @@ export async function buildGame({candidateOnly=false,full=process.argv.includes(
  const root=resolve(dirname(fileURLToPath(import.meta.url)),'..'),lean=leanMedia({root,full});
  const result=await build({entryPoints:[resolve(root,'src/main.js')],bundle:true,format:'iife',target:'es2022',write:false,minify:true,legalComments:'inline',plugins:[lean.plugin]});
  const [html,sheet]=await Promise.all(['index.html','styles.css'].map(p=>readFile(resolve(root,p),'utf8')));
- const css=await embedFonts(sheet,root);
+ const dawn='assets/plates/ostia-dawn.webp';
+ const dawnBytes=await readFile(resolve(root,dawn),'base64');
+ const css=(await embedFonts(sheet,root)).replace(dawn,()=>`data:image/webp;base64,${dawnBytes}`);
  const licenses=[creditsMarkdown(),...await Promise.all(['LICENSE','docs/licenses/fflate.txt','docs/licenses/three.txt','docs/licenses/geography.txt','docs/licenses/regional-geography.txt','docs/licenses/0ad-audio.txt','docs/licenses/0ad-art.txt','docs/licenses/frontier-art.txt','docs/licenses/hinterland-art.md','docs/licenses/eb-garamond.txt','docs/licenses/cabin.txt'].map(p=>readFile(resolve(root,p),'utf8')))];
  const loader=await build({entryPoints:[resolve(root,'tools/offline-loader.mjs')],bundle:true,format:'iife',target:'es2022',write:false,minify:true});
  function block(id,bytes){

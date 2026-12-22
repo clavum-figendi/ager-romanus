@@ -1,5 +1,12 @@
 # Ager Romanus · Changelog
 
+## 1.86.0 · A voice in the forum
+
+- Choose a campaign from eighteen illustrated towns or open the Mediterranean map. Other campaigns and player content are listed below the map. Ostia opens with a new painting of the Tiber mouth.
+- Three playable civic stories branch over four chapters. Wages go to free workers, timber leaves the yards, household distributions come out of the public grain ledger, and recruits leave through the service register. The delegation remembers your decisions. Sealed orders travel with saves and replays.
+- The briefing and game menu now offer a tour from the morning forum to the first watch. In 3D the camera turns around working buildings in the light of successive Roman hours. The simulation stays paused. Reduced motion keeps each view still.
+- The historical notes distinguish the later evidence for unloading ships at Ostia, the collective decisions reported by Livy and the estate practices described by Roman landowners from the game’s district-level choices.
+
 ## 1.85.0 · From field to table
 
 The town now feeds its people, or fails to. New campaigns open under these rules. Saves and replays already made keep the rules they began with.

@@ -19,9 +19,10 @@ const plans={
  sinope:'The colony inherits a Greek port on the neck of a peninsula. The two shores constrain movement. Interior streets simplify a much older city.',
  lugdunum:'The colony occupies the height above the Saône. River courses have shifted. The settlement begins before the great imperial monuments on Fourvière.'
 };
-export function planNote(w){
+export function planNote(w,painting=true){
  const site=w.geography?.placeId;
  if(w.options?.scenario==='generated-colony')return 'This is an imagined Republican foundation. The survey follows the chosen terrain and charter.';
  if(!Object.hasOwn(plans,site))return '';
+ if(!painting)return plans[site];
  return plans[site]+' The painting evokes the setting. Distances are compressed and the plan is shared across starting dates.';
 }

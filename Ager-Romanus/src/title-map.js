@@ -62,7 +62,7 @@ export const PLACES = [
 const SETTING = { cosa: ['above', [-1, -1]], ostia: ['left', [-1, 1]], fregellae: ['right', [3, 1]], 'alba-fucens': ['right', [2, -4]], agyrium: ['below'], paestum: ['below', [1, 2]], puteoli: ['left', [-2, 1]], placentia: ['above'], brundisium: ['right'], aquileia: ['right'], tarraco: ['left'], carteia: ['below'], narbo: ['left'], corinth: ['below'], carthage: ['above'], palma: ['below'], sinope: ['above'], lugdunum: ['left'] };
 
 export const PITCH = {
-  colony: 'A young colony at the mouth of the Tiber. Feed it, build it, keep it.',
+  colony: 'Govern the mouth of the Tiber. Feed the colony, build its streets and win another year in office.',
   harbor: 'Rome’s river harbour: ships, salt marshes and grain for the city.',
   'wartime-218': 'Hannibal crosses the Alps. Keep Ostia fed and loyal through the storm.',
   'sicily-agyrium': 'A Sicilian grain town under a greedy governor. Pay the tithe, protect your farmers.',

@@ -17,6 +17,7 @@ try {
   assert.equal(await page.locator('.lesson-step').count(), 7);
   assert.match(await page.locator('.lesson-step.next').textContent(), /A well and a street/);
 
+  await page.locator('.lesson-ladder summary').click();
   await page.locator('[data-lesson="lesson-1"]').click();
   await page.locator('#modal-title', { hasText: 'Lesson 1' }).waitFor();
   await page.locator('#modal [data-action="close"]').first().click();

@@ -1,3 +1,4 @@
+import {STORY_ORDER, storyFor, storyIssue, signStory, validStoryHistory} from './embassies.js';
 import {DOCKET_SITES} from './docket.js';
 import {caseIssue,decideCase,gateIssue} from './street-business.js';
 import {districtSize} from './district.js';
@@ -235,6 +236,7 @@ function syntax(c,w) {
  if(type==='field')return newContracts(w)&&Object.keys(c).length===3&&int(c.estate,0,19)&&['hands','manure','seed'].includes(c.task);
  if(type==='convoy')return Object.keys(c).length===10&&int(c.limit,0,1000000000)&&w.routes.length===8&&
   w.routes.every(r=>Object.hasOwn(c,'r'+r.id)&&int(c['r'+r.id],0,10000))&&w.routes.some(r=>c['r'+r.id]>0);
+ if(type===STORY_ORDER)return !!storyFor(w)&&Object.keys(c).length===3&&int(c.stage,0,3)&&int(c.choice,1,3);
  if(type==='civic.case')return !!w.civic&&Object.keys(c).length===4&&['camp','survey','granary',...DOCKET_SITES].includes(c.site)&&int(c.stage,1,2)&&int(c.choice,1,2);
  if(type==='civic.patrol')return !!w.civic&&Object.keys(c).length===3&&int(c.tile,0,w.map.tiles.length-1)&&int(c.to,0,w.map.tiles.length-1);
  if(type==='civic.gates')return !!w.civic&&Object.keys(c).length===2&&typeof c.barred==='boolean';
@@ -352,6 +354,7 @@ function validate(w,c) {
   const {reason}=fieldQuote(w,c.estate,c.task);
   return reason?fail('FIELD',reason):null;
  }
+ if(type===STORY_ORDER){const reason=storyIssue(w,c);return reason?fail('STORY',reason):null;}
  if(type==='civic.case'){const reason=caseIssue(w,c);return reason?fail('HEARING',reason):null;}
  if(type==='civic.patrol'||type==='civic.gates'){const reason=gateIssue(w,c);return reason?fail('WATCH',reason):null;}
  if(type==='civic.contract'){
@@ -496,6 +499,7 @@ function apply(w,c) {
   else report(w,'economy','The broker declines','The offer was too low. No money changed hands.');
   break;
  }
+ case STORY_ORDER:signStory(w,c,societyContext(w),release);break;
  case 'civic.watch':w.civic.watch.formation=c.formation;break;
  case 'civic.answer':answerHearing(w,c,societyContext(w),release);break;
  case 'promise':
@@ -1247,6 +1251,7 @@ function validateSnapshot(w,baseline) {
  for(const cap of Object.keys(w.authority))requireState(w.authority[cap]===w.society.offices.some(o=>sitsIn(w,o,w.society.player)&&o.capabilities.includes(cap)),'office authority accounting');
  const religion=w.society.religion;requireState(w.society.dailyLaborDelta===(religion.workUntil>w.day?-(religion.activeWork??0):0)+religion.visitors.filter(v=>v.depart>w.day).reduce((n,v)=>n+v.labor,0),'society labor accounting');
  validateJournal(w.journal,w.day,w);
+ if(w.civic?.roll)requireState(validStoryHistory(w),'inconsistent story journal');
  validateCivic(w,requireState,int,record,baseline);
  let promised=baseline?w.promise?.pledge:w.origin?.state?.promise?.pledge;
  for(const entry of w.journal)if(entry.command.type==='promise'){

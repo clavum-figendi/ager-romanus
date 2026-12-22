@@ -1,4 +1,18 @@
-# Ager Romanus 1.83 · Period audit
+# Ager Romanus · Period audit
+
+## 1.86 · Evidence for the civic stories and tour
+
+The new opening painting is an imagined view of Ostia. The ships, clothing, masonry, extent of settlement and view across the river are illustrative. The surveyed plan remains the better guide to the relative positions of the fort, lagoon and Tiber. The tour reads the current simulation, including any rebuilding by the player. The hours of light use the game’s latitude and seasonal model. Its sequence of stops is a modern itinerary.
+
+| Setting | Evidence | Interpretation in play |
+|---|---|---|
+| Ostia | Strabo, *Geography* 5.3.5 describes sediment at the mouth, small craft and the risks of offshore transfer. | Strabo writes much later than these openings. The difficulties suggest a possible situation. The particular cargo, terms, ownership of boats, market measures and timing are fictional. |
+| Fregellae and Alba Fucens | Livy 27.9–10 places the two colonies on opposite sides of the manpower crisis in 209 BCE. Livy 29.15 records the measures imposed on the twelve in 204. | The player decides for a sampled district. The consultation, individuals, equipment, provisions, workforce deduction and return after 180 days are game conventions. The annals retain the collective decisions even when the player chooses differently. The later punishment is historical context. |
+| Estate and market | Cato, *On Agriculture* 2 and 5 covers managerial duties and checking accounts. Varro, *On Agriculture* 1.57 discusses different storage practices. | Both authors represent wealthy landowners. Their descriptions suggest the material problems behind the story. The dispute, municipal response and prices are invented. Applying an Italian example throughout the Mediterranean is a simplification. |
+
+On the tour, Vitruvius 4.5, 4.9 and 8.6 provides architectural prescriptions, including the relationship between altar and sacred image and the construction of wells and cisterns. He wrote late in the first century BCE. Macrobius, *Saturnalia* 1.16 is a much later account of the Roman market cycle. The tour uses them for comparisons across time. Neither establishes the building plots or legal practices of a particular colony.
+
+## 1.83 · Review of the campaign plans and illustrations
 
 ## Scope and confidence
 

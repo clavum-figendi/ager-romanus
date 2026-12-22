@@ -22,13 +22,12 @@ export function readProgress(raw) {
   catch { return { lessons: {}, campaigns: {}, guides: {} }; }
 }
 export const campaignKey = w => `${w.seed}:${w.options.scenario}` + (w.options.era ? ':' + w.options.era : '')+(w.civic?':civic:'+w.contentHash:'');
-const REAL_ORDER = ['Ostia', 'Cosa', 'Fregellae', 'Agyrium'];
 
 /** The seven lessons as a numbered sequence, the next one highlighted. */
 export function ladderHTML(progress) {
   const next = LESSONS.find(l => !progress.lessons[l.id]);
-  // Open for a newcomer; folded away once any lesson is done.
-  return `<details class="lesson-ladder" ${Object.keys(progress.lessons).length ? '' : 'open'}><summary>Learn to govern <small>Seven short lessons, then a real town: ${REAL_ORDER.join(' → ')}</small></summary>
+  // The ladder opens over the campaign painting.
+  return `<details class="lesson-ladder"><summary>Learn to govern</summary>
    <ol>${LESSONS.map((l, i) => `<li><button class="lesson-step ${progress.lessons[l.id] ? 'done' : ''} ${l === next ? 'next' : ''}" data-action="lesson" data-lesson="${l.id}" aria-label="Lesson ${i + 1}: ${e(l.title)}${progress.lessons[l.id] ? ', completed' : ''}" data-tip="${e(l.teaches)}"><b>${progress.lessons[l.id] ? ico('check', 18) : i + 1}</b><span>${e(l.title)}</span></button></li>`).join('')}</ol></details>`;
 }
 

@@ -1,3 +1,6 @@
+import { beginTour } from './town-tour.js';
+import {STORY_LIMIT,storyClock,storyFor} from './embassies.js';
+import {showStory,storyLink} from './embassy-ui.js';
 import {removableWork} from './sim.js';
 import {housingLens} from './settlement-ui.js';
 import {bindWalkStick} from './walk-stick.js';
@@ -113,7 +116,7 @@ import { comfortCells, COMFORT_LEGEND, houseComfort, houseTitle, eraNote, trades
 import { panelHero, yearReport } from './panel-visuals.js';
 import { titleMapSVG, PLACES, PITCH, placeOf } from './title-map.js';
 import { TOWNS } from './towns.js';
-import { frontierLandscape, frontierPanorama } from './frontier-art.js';
+import { bindGallery, showTowns } from './town-gallery.js';
 import { EMPORIA } from './realm.js';
 import { kilometres, sailingDays, portAt } from './sea-lanes.js';
 /** Distant markets under the names the atlas gives their towns. */
@@ -1042,7 +1045,7 @@ function updateGoals() {
     lessonCelebrated = true; progress.lessons[set.lesson.id] = true; saveProgress(); paused = true; if (!panel) openPanel('goals');
   }
   if (card.hidden) return;
-  const html = goalsCard(world, { seen: uiSeen }, progress);
+  const html = goalsCard(world, { seen: uiSeen }, progress) + storyLink(world, true);
   if (html !== goalsHTML) { goalsHTML = html; card.innerHTML = html; paintIcons(card); }
 }
 
@@ -1870,6 +1873,7 @@ function gameMenu() {
    <button class="tile-btn" data-action="save">${ico('save', 48)}<span>Save</span></button>
    <button class="tile-btn" data-action="download-save">${ico('download', 48)}<span>Download</span></button>
    <button class="tile-btn" data-action="import">${ico('upload', 48)}<span>Load</span></button>
+   ${started && !remote.view && !lessonOf(world) && !guided() ? `<button class="tile-btn" data-action="tour">${ico('forum',48)}<span>Town tour</span></button>` : ''}
    <button class="tile-btn" data-action="photo">${ico('camera', 48)}<span>Picture mode</span></button>
    ${document.fullscreenEnabled ? `<button class="tile-btn" data-action="fullscreen">${ico('fullscreen', 48)}<span>Full screen</span></button>` : ''}
    <button class="tile-btn" data-panel="settings">${ico('settings', 48)}<span>Settings</span></button>
@@ -1920,7 +1924,7 @@ function renderPanelBody() {
     const honours = lesson ? '' : `<p><button class="text-button" data-panel="timeline">Timeline and household standing ↗</button></p>
       <details class="honours-book"><summary><h3 class="goals-honours">Honours and deeds</h3></summary>
       ${panelHero(world, 'honours')}${storyPanel(world)}</details>`;
-    body.innerHTML = verdict + goalsPanel(world, { seen: uiSeen, shared: !!remote.view }, progress) + honours;
+    body.innerHTML = verdict + (remote.view || guided() ? '' : storyLink(world)) + goalsPanel(world, { seen: uiSeen, shared: !!remote.view }, progress) + honours;
     for (const key of expanded) body.querySelector('.' + key)?.setAttribute('open', '');
     paintIcons(body);
     return;
@@ -2209,7 +2213,27 @@ function updateHour(force = false) {
   el.dataset.tip = moon ? `${h.note}. ${moon.note}` : h.note;
   const out = $('#photo-hour output'); if (out) out.textContent = h.label;
 }
+let leaveTour;
+function openTour(start) {
+  if (remote.view || !started || guided() || lessonOf(world)) return;
+  if (panel) closePanel();
+  if (walking()) toggleWalk(false);
+  paused=true; budget=0;
+  setViewLevel('city');
+  togglePhoto(true);
+  $('#photo-hour').hidden=true;
+  leaveTour=beginTour(world,renderer,$('#town-tour'),start,()=>{
+    togglePhoto(false);
+    if (start !== undefined) openStory();
+  },
+    settings.reducedMotion || matchMedia('(prefers-reduced-motion: reduce)').matches);
+  if (!leaveTour) togglePhoto(false);
+}
 function togglePhoto(on = !document.body.classList.contains('photo')) {
+  if (!on && leaveTour) {
+    leaveTour(); leaveTour=null;
+    renderer.canvas.focus({preventScroll:true});
+  }
   if (on) {
     keyboardTile = null;
     closeFlow(); clearTool();
@@ -2463,14 +2487,29 @@ function syncScenarioCards() {
   const variants = place ? options.filter(o => place.scenarios.includes(o.value)) : options.filter(o => o.value === current);
   const s = db.scenarios?.[current];
   const painting = campaignPainting(current, place?.id, era?.start);
-  const townView = painting;
-  $('#welcome').style.setProperty('--harbour', `url("${painting ?? CITY_MEDIA['ostia-harbour']}")`);
-  $('#place-card').innerHTML = `${townView ? `<img class="place-plate" src="${townView}" alt="">` : frontierLandscape(current) ? `<div class="place-plate painted">${frontierPanorama(current, 'title').replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" ')}</div>` : ''}<div class="place-head">${ico(place?.icon || 'city', 46)}<div><h2>${e(place?.name || label(options.find(o => o.value === current) || options[0]).where)}</h2><small>${e(place?.region || s?.geography || '')}</small></div></div>
-   <div class="variants" role="radiogroup" aria-label="Campaign">${variants.map(chip).join('')}${eraChips}</div>
+  const selected = label(options.find(o => o.value === current) || options[0]);
+  const title = place?.name || selected.where;
+  const role = era?.name || selected.role;
+  const date = era ? era.start + ' BCE' : selected.year;
+  const picker = variants.length > 1 || eraChips;
+  const setup = $('#opening-stores');
+  const modern = newCampaignRuleOptions($('#rules-mode').value, $('#evidence-profile').value, $('#contract-revision').value).contractRevision === 'contracts-v1';
+  setup.innerHTML = s?.initial ? `${ico('coin',20)} ${n((s.initial.treasury ?? 3200)-(modern?ECONOMY_FUND:0))} coins ${ico('grain',20)} ${n(s.initial.grain ?? 4800)} grain · before difficulty adjustments` : '';
+  const welcome = $('#welcome');
+  welcome.classList.toggle('dawn', current === 'colony');
+  welcome.style.setProperty('--harbour', `url("${painting ?? CITY_MEDIA['ostia-harbour']}")`);
+  const region = (place?.region || s?.geography || '').split(' · ')[0];
+  const office = `${ico(SCENARIO_ICON[current] || place?.icon || 'city', 26)}${e(role)}`;
+  $('#place-card').innerHTML = `
+   <div class="province">${e(region)}<i></i>${e(date)}</div>
+   <h2 class="${title.length > 10 ? 'long' : ''}">${e(title)}</h2>
    <p class="pitch">${e(era?.blurb || PITCH[current] || s?.geography || '')}</p>
-   ${place?.tags ? `<div class="place-tags">${place.tags.map(([i, t]) => `<span>${ico(i, 22)}${e(t)}</span>`).join('')}</div>` : ''}
-   ${s?.initial ? `<div class="place-glance"><span data-tip="Treasury">${ico('coin', 24)}${n((s.initial.treasury ?? 3200) - (newCampaignRuleOptions($('#rules-mode').value, $('#evidence-profile').value, $('#contract-revision').value).contractRevision === 'contracts-v1' ? ECONOMY_FUND : 0))}</span><span data-tip="Public grain">${ico('grain', 24)}${n(s.initial.grain ?? 4800)}</span></div>` : ''}
-   ${others.length ? `<details class="other-campaigns"><summary>Other campaigns · ${others.length}</summary><div class="variants">${others.map(chip).join('')}</div></details>` : ''}`;
+   ${picker ? `<details class="office-picker"><summary>${office}</summary>
+    <div class="variants" role="radiogroup" aria-label="Campaign">${variants.map(chip).join('')}${eraChips}</div>
+   </details>` : `<div class="office-name">${office}</div>`}
+   ${place?.tags ? `<div class="place-tags">${place.tags.map(([i, t]) => `<span>${ico(i, 22)}${e(t)}</span>`).join('')}</div>` : ''}`;
+  $('#other-towns').innerHTML = others.length ? `<div class="variants" role="radiogroup" aria-label="Other campaigns"><h3>Other campaigns</h3>${others.map(o=>`<button class="variant" data-scenario="${e(o.value)}">${ico(SCENARIO_ICON[o.value] || 'city',24)}${e(o.textContent)}</button>`).join('')}</div>` : '';
+  showTowns(options, place);
   // Kept for scripts and the browser suites that still address the old card list.
   $('#scenario-cards').innerHTML = options.map(o => `<button role="radio" class="scenario" aria-checked="${o.value === current}" data-campaign="${e(o.value)}">${e(o.textContent)}</button>`).join('');
 }
@@ -2489,6 +2528,7 @@ document.addEventListener('click', ev => { const hit = ev.target.closest?.('[dat
 $('#palette-input').addEventListener('input', renderPalette);
 document.addEventListener('change', ev => { const f = ev.target.closest?.('#realm-plan'); if (f) { setRealmPlan(Object.fromEntries(new FormData(f))); renderPanel(); } });
 document.addEventListener('keydown', ev => { const pin = ev.target.closest?.('#title-map [data-place]'); if (pin && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); choosePlace(pin.dataset.place); } });
+bindGallery(choosePlace);
 const scenarioSelect = $('#scenario');
 $('#welcome-version').textContent = RELEASE;
 // A games portal shows the page in a small frame: the button fills the screen, where the browser allows it.
@@ -2500,6 +2540,16 @@ for (const id of ['towns-trades', 'rules-mode', 'contract-revision']) $('#' + id
 syncScenarioCards();
 
 // ── Actions ─────────────────────────────────────────────────────────────────
+function openStory() {
+  if (!started || remote.view || guided() || !storyClock(world)) return;
+  if (panel) closePanel();
+  paused = true; budget = 0; updateHUD();
+  sound.cue('open');
+  showStory(world, issue, openTour, () => {
+    paused = false; speed = 2; budget = 0; updateHUD();
+  });
+}
+
 async function action(name, el = null) {
   switch (name) {
     case 'province-remit': if(world.options.scenario===SICILY_ID)issue({type:'logistics.remit',quantity:provincialDuty(world).remaining});break;
@@ -2607,6 +2657,7 @@ async function action(name, el = null) {
       delete progress.guides[campaignKey(world)]; saveProgress();
       showCampaignBriefing(world, {
         stakes: stakesLines(world),
+        story: storyFor(world)?.title, onStory: openStory, onTour: () => openTour(),
         onEnter: scenario === SICILY_ID ? () => openPanel('society') : undefined,
         onGuide: settings.guide === false ? undefined : () => { progress.guides[campaignKey(world)] = newGuide(); saveProgress(); advanceGuide(); updateHUD(); updateLandmarks(); }
       });
@@ -2680,6 +2731,8 @@ async function action(name, el = null) {
       }
       break;
     }
+    case 'tour': openTour(); break;
+    case 'story': openStory(); break;
     case 'case-order': issue({type:'civic.case',site:el.dataset.site,stage:Number(el.dataset.stage),choice:Number(el.dataset.choice)});break;
     case 'gate-watch': issue({type:'civic.gates',barred:el.dataset.watch==='true'});break;
     case 'open-home': {
@@ -3092,7 +3145,7 @@ document.addEventListener('keydown', ev => {
   }
   if ((ev.ctrlKey || ev.metaKey) && !ev.shiftKey && !ev.altKey && ev.key.toLowerCase() === 'z' && started && !panel && !ev.target.closest?.('input,textarea,[contenteditable]')) { ev.preventDefault(); action('undo-road'); return; }
   if (ev.defaultPrevented || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing) return;
-  if (ev.target.closest?.('dialog.campaign-briefing[open]')) return;
+  if (ev.target.closest?.('dialog.campaign-briefing[open],dialog.civic-story[open],#town-atlas[open]')) return;
   const keysOpen = !$('#keys').hidden;
   const dialog = keysOpen ? $('#keys') : panel ? $('#modal') : null;
   // A field keeps every key. A focused button keeps only the keys that work it, so that a click on the HUD does
@@ -3239,12 +3292,20 @@ function loop(time) {
     budget += elapsed * dayRate(speed,settings.daySeconds);
     const term = campaignGoals(world)?.years * 360;
     const threat=world.settlement?.world?.threats[0];
-    // While the guide waits for something to happen, no day may slip past it at speed.
-    const days = contactStep(threat,world.day,Math.min(guideNow()?.step.kind === 'time' ? 1 : 32, Math.floor(budget), term > world.day ? term - world.day : Infinity));
+    // Stop at the delegation's return even at maximum speed. Resuming after
+    // closing the chapter must let the player work on a blocked option.
+    const story = world.day < STORY_LIMIT && budget >= 1 ? storyClock(world) : null;
+    const visit = story && !story.done && story.ready > world.day ? story.ready : Infinity;
+    const days = contactStep(threat,world.day,Math.min(visit-world.day, guideNow()?.step.kind === 'time' ? 1 : 32, Math.floor(budget), term > world.day ? term - world.day : Infinity));
     if (days) {
       budget -= days;
       try {
         advance(world, days);
+        if (world.day === visit) {
+          paused = true; budget = 0;
+          if (!panel && !document.querySelector('dialog[open]') && !document.body.classList.contains('photo')) openStory();
+          else notify(story.story.title + ' · The delegation is waiting in Goals.', false, 'petition');
+        }
         if(threat && threat.arrives-world.day===4)budget=0;
         advanceGuide();
         updateHUD(!!threat || time - lastRender > 200);
