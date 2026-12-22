@@ -1,4 +1,5 @@
 // Towns & trades interface: the house comfort card, the comfort lens and the trades register.
+import {nearWater} from './water-service.js';
 import { townOf } from './towns.js';
 import { seaParcels } from './water-bodies.js';
 import { getBuildings } from './content.js';
@@ -12,6 +13,17 @@ export const COMFORT_LEGEND = Object.freeze(HOUSE_LEVELS.slice(1).map((l, i) => 
 const isHouse = (w, t) => t?.building?.progress === 100 && getBuildings(w)[t.building.type]?.role === 'housing';
 
 /** Comfort lens: every finished house coloured by its step. */
+export function housingLens(w,kind) {
+  if(!w.settlement)return [];
+  const sites=serviceSites(w),defs=getBuildings(w);
+  return sites.houses.map(t=>{
+    const level=t.building.level;
+    if(kind==='thirsty')return {id:t.id,color:sites.carried?.has(t.id)?'#d2ac47':nearWater(t,sites.water,defs)?'#227f93':'#c03927'};
+    const next=houseOutlook(w,t,sites).level;
+    return {id:t.id,color:next<level?'#c03927':level===4?'#2f6f9a':next>level?'#4f9f62':'#d2ac47'};
+  });
+}
+
 export function comfortCells(w) {
   return w.settlement ? w.map.tiles.filter(t => isHouse(w, t)).map(t => ({ id: t.id, color: COMFORT_COLORS[t.building.level] })) : [];
 }
@@ -23,15 +35,15 @@ export const houseTitle = (w, t) => w.settlement && isHouse(w, t) ? HOUSE_LEVELS
 export function houseComfort(w, id) {
   const t = w.map.tiles[id];
   if (!w.settlement || !isHouse(w, t)) return '';
-  const level = t.building.level, { lacking } = houseOutlook(w, t), next = HOUSE_LEVELS[level + 1];
+  const level = t.building.level, { lacking,level: attainable } = houseOutlook(w, t), next = HOUSE_LEVELS[level + 1];
   const dots = HOUSE_LEVELS.slice(1).map((_, i) => `<i class="${i < level ? 'on' : ''}"></i>`).join('');
   return `<div class="comfort"><span class="comfort-steps" aria-label="Comfort step ${level} of 4">${dots}</span><span>${ico('people', 18)}Room for ${houseCapacity(w, level)}</span>
-   ${next ? `<p>${ico(lacking ? 'warning' : 'check', 16)}${lacking ? `To become a ${esc(next.name.toLowerCase())}: needs ${esc(lacking)}.` : `Will become a ${esc(next.name.toLowerCase())} next month.`}</p>` : `<p>${ico('laurel', 16)}The finest house a colony can offer.</p>`}</div>`;
+   ${attainable<level?`<p>At risk of decline. Restore ${esc(lacking)}.</p>`:next ? `<p>${ico(lacking ? 'warning' : 'check', 16)}${lacking ? `To become a ${esc(next.name.toLowerCase())}: needs ${esc(lacking)}.` : `Will become a ${esc(next.name.toLowerCase())} next month.`}</p>` : `<p>${ico('laurel', 16)}The finest house a colony can offer.</p>`}</div>`;
 }
 
 /** Build-card note for works whose time has not yet come. */
 export function eraNote(w, d) {
-  return Object.hasOwn(d, 'fromYearBCE') && yearBCE(w) > d.fromYearBCE ? `<span class="card-era">from ${d.fromYearBCE} BCE</span>` : '';
+  return Object.hasOwn(d, 'fromYearBCE') && yearBCE(w) > d.fromYearBCE ? `<span class="card-era">from ${d.fromYearBCE} BCE</span><span class="era-context">${esc(({theatre:'Stone theatres in Italy',bakery:'Professional bakers at Rome',basilica:'The Basilica Porcia',macellum:'Rome’s fish market',arch:'Victory arches at Rome',amphitheatre:'Stone arena at Pompeii',baths:'Public bath houses',aqueduct:'Aqueducts in Italian towns',fountain:'Stone basins at Rome',temple:'Colonial Capitolia',porticus:'Porticus Aemilia at Rome'})[d.visual]??'See the historical note')}</span>` : '';
 }
 
 export function tradesPanel(w) {

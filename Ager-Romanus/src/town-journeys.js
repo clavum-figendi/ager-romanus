@@ -22,6 +22,25 @@ function pathTo(previous,end){
 function entry(t,map,roads){return [t,...neighbors(t,map)].filter(n=>roads.has(n.id)).sort((a,b)=>a.id-b.id)[0]?.id;}
 // People and carts keep to the straightened line of the street, not to the centres of its parcels.
 function points(map,path){const plan=streetPlan(map);return path.map(id=>{const [x,z]=plan.point(id);return {x,z};});}
+// One teaching journey. Anchor both legs on the same connected component.
+export function breadJourney(world,definitions){
+ const {map}=world,{roads,links}=streetGraph(map,definitions);
+ const anchors=map.tiles.filter(ready).map(t=>({id:t.id,role:t.building.type,street:entry(t,map,roads)})).filter(a=>a.street!==undefined);
+ for(const store of anchors.filter(a=>a.role==='granary')){
+  const tree=pathsFrom(links,store.street),near=anchors.filter(a=>tree.has(a.street)&&a.street!==store.street);
+  const oven=near.find(a=>a.role==='bakery')??near.find(a=>a.role==='housing');
+  if(!oven)continue;
+  const farm=near.find(a=>a.role==='farm'),start=farm?.street??[...tree.keys()].at(-1);
+  const incoming=pathTo(tree,start).reverse(),path=incoming.concat(pathTo(tree,oven.street).slice(1));
+  return {path,points:points(map,path),kind:'cart',speed:.85,dwell:3,phase:0,grain:true,
+    store:store.id,via:incoming.length-1,origin:farm?.id,destination:oven.id,
+    source:farm?'Farm':'Farm road',oven:oven.role==='bakery'?'Bakery':'Household oven'};
+ }
+ return null;
+}
+export function watchJourney(map,path){
+ return {path,points:points(map,path),kind:'patrol',speed:.48,dwell:2,phase:0};
+}
 export function townJourneys(world,definitions=null,limit=48){
  const map=world?.map;if(!map?.tiles?.length)return [];
  limit=Number.isFinite(limit)?clamp(Math.floor(limit),0,100):48;
@@ -62,7 +81,15 @@ export function pathPosition(points,progress){
  return {x:a.x+(b.x-a.x)*f,z:a.z+(b.z-a.z)*f,heading:Math.atan2(b.x-a.x,b.z-a.z)};
 }
 export function sampleJourney(j,time){
- const travel=Math.max(1,j.points.length-1)/j.speed,cycle=2*travel+2*j.dwell,t=(((Number.isFinite(time)?time:0)+j.phase)%cycle+cycle)%cycle;
+ const travel=Math.max(1,j.points.length-1)/j.speed,stop=j.grain?4:0,cycle=2*travel+2*j.dwell+stop;
+ let t=(((Number.isFinite(time)?time:0)+j.phase)%cycle+cycle)%cycle;
+ if(stop&&t>=j.dwell+j.via/j.speed){
+  if(t<j.dwell+j.via/j.speed+stop){
+   const progress=j.via/(j.points.length-1);
+   return {...pathPosition(j.points,progress),state:'weighing',progress,moving:false,loaded:true};
+  }
+  t-=stop;
+ }
  let state,progress,moving=false,loaded=false;
  if(t<j.dwell){state='loading';progress=0;}
  else if(t<j.dwell+travel){state='travel';progress=(t-j.dwell)/travel;moving=true;loaded=true;}

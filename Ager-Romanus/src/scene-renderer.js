@@ -1,3 +1,4 @@
+import {patrol} from './street-business.js';
 import {signals,network} from './signals.js';
 import {pixelDensity,solarDirection,latitudeOf,ADULT_HEIGHT} from './scene-scale.js';
 import {skyAt,romanHour,hourNote,DAY_SECONDS} from './roman-day.js';
@@ -167,7 +168,7 @@ export class Renderer{
   const signature=sceneSignature(world,this.definitions);if(signature!==this.signature||this.forceRebuild){this.signature=signature;this.forceRebuild=false;this.rebuild();}else{this.activity?.setWorld?.(world,this.military);this.activity?.update(this.animationTime);}
   const posts=signals(world);
   const relay=posts.length?posts.map(e=>e.data.tile).join(',')+':'+network(world).live.map(t=>t.id).join(','):'';
-  const activityKey=`${(world?.herds||[]).map(h=>`${h.species}:${Math.min(88,h.count)}`).join(',')}/${(world?.fires||[]).map(f=>f.tile+':'+f.intensity).join(',')}/${(world?.festivalUntil??0)>(world?.day??0)}/${this.military.key}/${relay}`;
+  const activityKey=`${patrol(world).join(",")}/${(world?.herds||[]).map(h=>`${h.species}:${Math.min(88,h.count)}`).join(',')}/${(world?.fires||[]).map(f=>f.tile+':'+f.intensity).join(',')}/${(world?.festivalUntil??0)>(world?.day??0)}/${this.military.key}/${relay}`;
   if(this.world?.map&&activityKey!==this.activityKey){this.activityKey=activityKey;this.rebuildActivity();}
   if(old!==next){this.mapDimensions=next;this.resetCamera();}
   if(this.world?.map){this.art?.setSeason?.(this.world.day,snowDepth(this.world));this.applyLight();}
@@ -209,14 +210,24 @@ export class Renderer{
  }
  screenFor(x,y,z){const v=new THREE.Vector3(x,y,z).project(this.eye);if(this.walk&&v.z>1)return{x:-1e6,y:-1e6};return{x:(v.x+1)/2*this.width,y:(1-v.y)/2*this.height};}
  /** Selects a moving figure (boat, cart, herd, townsperson); null clears it. Reports its facts. */
- selectUnit(actor){this.unit=actor??null;this.unitRing.visible=!!actor&&!this.walk;if(actor){this.selected=null;this.updateMarkers();}this.onUnit(this.unitInfo());this.dirty=true;}
+ trackGrain(){
+  const cart=this.activity?.actors.find(a=>a.journey?.grain);
+  if(!cart)return false;
+  this.selectUnit(cart);this.lastStep=null;this.tracking=true;this.followUnit();return true;
+ }
+ selectUnit(actor){this.tracking=false;this.unit=actor??null;this.unitRing.visible=!!actor&&!this.walk;if(actor){this.selected=null;this.updateMarkers();}this.onUnit(this.unitInfo());this.dirty=true;}
  /** Screen positions of visible figures by kind, for tests and tours. */
  unitScreens(kind){return(this.activity?.actors??[]).filter(a=>a.kind===kind&&a.visible!==false&&a.matrix).map(a=>({traffic:a.traffic??null,...this.screenFor(a.matrix.elements[12],a.matrix.elements[13]+(a.kind==='boat'?.15:ADULT_HEIGHT/2),a.matrix.elements[14])}));}
  unitInfo(){return this.unit&&this.unit.visible!==false?this.activity?.describe?.(this.unit)??null:null;}
- followUnit(){const a=this.unit;if(!a)return;if(a.visible===false||!a.matrix){this.unitRing.visible=false;return;}const e=a.matrix.elements;this.unitRing.visible=!this.photoMode&&!this.walk;this.unitRing.position.set(e[12],e[13]+.03,e[14]);this.unitRing.scale.setScalar(a.kind==='boat'?1.6:.56);}
+ followUnit(){const a=this.unit;if(!a)return;if(a.visible===false||!a.matrix){this.unitRing.visible=false;return;}const e=a.matrix.elements;this.unitRing.visible=!this.photoMode&&!this.walk;this.unitRing.position.set(e[12],e[13]+.03,e[14]);if(this.tracking&&!this.walk){
+   this.focusPoint(e[12],e[14],7);
+   const info=this.unitInfo(),step=info?.title+Math.floor((a.progress??0)*20);
+   if(info&&step!==this.lastStep){this.lastStep=step;this.onUnit(info);}
+  }
+  this.unitRing.scale.setScalar(a.kind==='boat'?1.6:.56);}
  clearActivity(){if(this.unit){this.unit=null;this.unitRing.visible=false;this.onUnit(null);}if(this.activity){this.scene.remove(this.activity.group);this.activity.dispose();this.activity=null;}}
  closeFigures(){return this.quality!=='low'&&(!!this.walk||this.span<22);}
- rebuildActivity(){this.detailedFigures=this.closeFigures();this.clearActivity();if(!this.world?.map)return;this.activity=createActivity(this.world,this.definitions,this.heights,this.geometries,this.materials,this.budget==='economy'?'low':this.quality,this.military,this.detailedFigures);this.activity.update(this.animationTime,this.camera);this.scene.add(this.activity.group);}
+ rebuildActivity(){const resume=this.tracking&&this.unit?.journey?.grain;this.detailedFigures=this.closeFigures();this.clearActivity();if(!this.world?.map)return;this.activity=createActivity(this.world,this.definitions,this.heights,this.geometries,this.materials,this.budget==='economy'?'low':this.quality,this.military,this.detailedFigures);this.activity.update(this.animationTime,this.camera);this.scene.add(this.activity.group);if(resume)this.trackGrain();}
  setDefinitions(definitions){this.definitions=definitions;this.forceRebuild=true;if(this.world)this.setWorld(this.world);}
  setOverlay(name){this.overlay=['ownership','food','access','resources','density'].includes(name)?name:'none';this.customOverlay=null;this.updateOverlay();}
  setCustomOverlay(cells){if(cells!==null&&(!Array.isArray(cells)||cells.length>16384||cells.some(c=>!Number.isSafeInteger(c.id)||!/^#[a-fA-F0-9]{6}$/.test(c.color))))throw new Error('Invalid extension overlay');this.customOverlay=cells===null?null:cells.map(c=>({id:c.id,color:c.color}));this.updateOverlay();}

@@ -2678,3 +2678,12 @@ dialog.campaign-briefing .briefing-ways .cta.plain { background: none; box-shado
 .honours-book summary, .standing-book summary {cursor:pointer; padding:12px 0; font:600 calc(18px * var(--ts, 1)) var(--display);}
 .honours-book summary h3 {display:inline; margin:0; font:inherit;}
 .finder select {min-width:0;}
+
+/* Orders issued from the street or parcel inspector */
+.clearance,.street-bid { grid-column:1/-1; padding:9px; font-size:14px; background:#703a1714; border-left:3px solid #ad7139 }
+.street-bid summary { cursor:pointer; font-weight:bold }
+.street-bid button { padding:4px 9px; margin:3px }
+.era-context,#civil-drift { display:block; font:normal 12px/1.25 system-ui; white-space:normal }
+#street-business { pointer-events:auto; background:#21170eea; color:#fff1cf; padding:7px 11px; border:1px solid #c9a46c; border-radius:6px; max-height:28vh; overflow:auto; font-size:14px }
+#street-business button { color:#ffdfa4; background:#4d3226; border:1px solid #957252; padding:6px; cursor:pointer }
+@media(max-width:760px){#civil-drift { max-width:116px; font-size:10px }}

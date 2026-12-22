@@ -242,7 +242,7 @@ function furnish(kit, p, era) {
       if (fine) { const head = box(.06, .32, d, M.darkTimber, -w / 2 + .03, .5, 0); g.add(head, box(w * .6, .02, d - .04, M.wool, .2, .625, 0)); } else g.add(box(w * .55, .04, d - .1, M.wool, .25, .62, 0));
       return g;
     }
-    case 'bench': return group(box(1.6, .06, .36, M.timber, 0, .42, 0), box(.07, .42, .32, M.timber, -.66, 0, 0), box(.07, .42, .32, M.timber, .66, 0, 0));
+    case 'bench': return group(...[-.124,0,.124].map(z=>box(1.6,.06,.117,M.timber,0,.42,z)),box(1.36,.08,.055,M.timber,0,.22,0), box(.07, .42, .32, M.timber, -.66, 0, 0), box(.07, .42, .32, M.timber, .66, 0, 0));
     case 'stool': return group(box(.38, .05, .38, M.timber, 0, .4, 0), ...[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => cyl(.022, .028, .4, M.timber, a * .15, 0, b * .15, 6)));
     case 'chair': { const g = group(box(.46, .05, .4, M.red, 0, .46, 0)); for (const s of [-1, 1]) for (const t of [-1, 1]) { const leg = cyl(.02, .02, .56, M.bronze, s * .2, 0, 0, 6); leg.rotation.x = t * .62; leg.position.set(s * .2, .23, 0); g.add(leg); } return g; }
     case 'table': {

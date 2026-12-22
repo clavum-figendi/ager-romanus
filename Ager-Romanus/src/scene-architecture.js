@@ -1,3 +1,5 @@
+import {streetMarks} from './street-business.js';
+import {townMask} from './town-circuit.js';
 import {streetPlan,frontage} from './town-streets.js';
 import {naturalGroundMesh} from './natural-terrain.js';
 import {forumCourt,tower,gate,doricTemple} from './scene-civic.js';
@@ -52,7 +54,7 @@ export function bakeStaticBatches(group){
 }
 
 export function buildLandscape(world,definitions,heights,geometries,materials,quality,art=null,{softwareBatching=false,bake=softwareBatching}={}){
- const greek=greekTemples(world);
+ const greek=greekTemples(world),marks=streetMarks(world);
  const junonia=world.geography?.placeId==='carthage'&&world.startYearBCE===122;
  const camp=junonia&&townYears(world)<10;
  const streets=streetPlan(world.map);
@@ -376,7 +378,11 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
   if(type==='tower'){
    // Square stone tower with a crenellated top, timber hoarding and a standard.
    box('stone',x,y+.5,z,.48,1,.48);box('rock',x,y+.04,z,.6,.08,.6);
-   for(let i=0;i<4;i++){const a=i*Math.PI/2;box('stone',x+Math.cos(a)*.21,y+1.06,z+Math.sin(a)*.21,i%2?.08:.48,.12,i%2?.48:.08);}
+   box('stone',x,y+.986,z,.53,.04,.53);
+   for(const side of [-1,1]){
+    for(const u of [-.21,-.07,.07,.21])box('stone',x+u,y+1.057,z+side*.222,.081,.106,.06);
+    for(const u of [-.07,.07])box('stone',x+side*.222,y+1.057,z+u,.06,.106,.081);
+   }
    for(const dz of [-.12,.12])box('dark',x+.245,y+.62,z+dz,.01,.14,.05);box('dark',x,y+.12,z+.245,.14,.22,.01);
    post(x,y+1,z,.55,.012,'timber');box('red',x+.11,y+1.43,z,.2,.13,.01);
    return;
@@ -668,6 +674,13 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
  const loose=t=>!!t&&!t.building&&!t.road&&t.terrain!=='water';
  const corner=(x,z)=>loose(tileAt(x-1,z-1))&&loose(tileAt(x,z-1))&&loose(tileAt(x-1,z))&&loose(tileAt(x,z))?[x+(noise(z*map.width+x,840)-.5)*.42,z+(noise(z*map.width+x,841)-.5)*.42]:[x,z];
  const QUADS=[[[0,0],[0,1],[1,0]],[[1,0],[0,1],[1,1]],[[0,0],[1,1],[1,0]],[[0,0],[0,1],[1,1]]];
+ // A level sheet over a gently rounded bank. Sample the same height on
+ // both sides of every coastal edge, including submerged beach parcels.
+ const coast=t=>t&&seaSet.has(t.id);
+ const beach=t=>!t.road&&!t.building&&[-1,0,1].some(dz=>[-1,0,1].some(dx=>{
+  const other=tileAt(t.x+dx,t.y+dz);
+  return other&&coast(t)!==coast(other);
+ }));
  const surface=(name,t,level,cut=-1,whole=true)=>{if(!surfaces.has(name))surfaces.set(name,{positions:[],uvs:[],edges:[]});const a=surfaces.get(name),{x,y:z}=t;const same=(xx,zz)=>{const n=tileAt(xx,zz);return !!n&&(n.terrain==='field'||visualFor(n.building?.type,definitions)==='farm');};const edges=cut<0?[same(x-1,z)?0:1,same(x+1,z)?0:1,same(x,z-1)?0:1,same(x,z+1)?0:1]:[0,0,0,0];
   const points=cut<0?[...QUADS[0],...QUADS[1]]:whole?QUADS[cut]:QUADS[cut^1];
   // Split steep ground at its surveyed centre without adding edge vertices.
@@ -677,15 +690,33 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
    for(const [a,b] of [[[0,0],[0,1]],[[0,1],[1,1]],[[1,1],[1,0]],[[1,0],[0,0]]])
     points.push(a,b,[.5,.5]);
   }
+  if(level===undefined&&cut<0&&beach(t)){
+   const steps=economy?2:4;
+   for(let v=0;v<steps;v++)for(let u=0;u<steps;u++)for(const [i,j] of [...QUADS[0],...QUADS[1]]){
+    const dx=(u+i)/steps,dz=(v+j)/steps,px=x+dx,pz=z+dz;
+    const at=(i,j)=>corner(x+i,z+j);
+    const [sx,sz]=[0,1].map(k=>(1-dz)*((1-dx)*at(0,0)[k]+dx*at(1,0)[k])+dz*((1-dx)*at(0,1)[k]+dx*at(1,1)[k]));
+    const bed=ground(sx,sz);
+    // Smoothing fades to zero on high ground and deep water.
+    const smooth=(ground(sx-.42,sz)+ground(sx+.42,sz)+ground(sx,sz-.42)+ground(sx,sz+.42))*.25;
+    const weight=Math.max(0,1-Math.abs(bed+.01)/.045);
+    a.positions.push(sx,bed+weight*(smooth-bed),sz);
+    a.uvs.push(px*(name==='wheat'?1:2),pz*(name==='wheat'?1:2));a.edges.push(...edges);
+   }
+   return;
+  }
   for(const [dx,dz]of points){
    const [px,pz]=level===undefined&&dx!==.5?corner(x+dx,z+dz):[x+dx,z+dz];a.positions.push(px,level??(name==='water'?-.012:ground(px,pz)),pz);a.uvs.push((x+dx)*(name==='wheat'?1:2),(z+dz)*(name==='wheat'?1:2));a.edges.push(...edges);}};
  // The corner a parcel yields, as an index into QUADS (0 north-west, 1 south-east, 2 north-east, 3 south-west), and the ground that takes it.
  const yielded=t=>{if(!loose(t))return null;const own=cover(t),at=(dx,dz)=>{const n=tileAt(t.x+dx,t.y+dz);return n&&n.terrain!=='water'?cover(n):null;},w=at(-1,0),e=at(1,0),n=at(0,-1),s=at(0,1);
   for(const [a,b,c,d,index]of[[w,n,e,s,0],[e,s,w,n,1],[e,n,w,s,2],[w,s,e,n,3]])if(a&&a===b&&a!==own&&c===own&&d===own)return {index,name:a};return null;};
  for(const t of map.tiles){
-  {const lost=yielded(t);if(lost){surface(lost.name,t,undefined,lost.index);surface(cover(t),t,undefined,lost.index,false);}else surface(cover(t),t);}
+  {const edge=beach(t),lost=edge?null:yielded(t);
+   if(coast(t)){surface('sea',t,-.012);if(edge)surface('grass',t);}
+   else if(edge)surface(t.terrain==='field'?'wheat':'grass',t);
+   else if(lost){surface(lost.name,t,undefined,lost.index);surface(cover(t),t,undefined,lost.index,false);}else surface(cover(t),t);}
   // Shore parcels carry a water sheet too, so the coast follows the sloping bank, not the parcel grid.
-  if(t.terrain!=='water'){let wet=null;for(let dz=-1;dz<=1&&!wet;dz++)for(let dx=-1;dx<=1;dx++){const n=t.x+dx>=0&&t.x+dx<map.width?map.tiles[(t.y+dz)*map.width+t.x+dx]:null;if(n?.terrain==='water'){wet=n;break;}}if(wet)surface(wet.ground==='sea'?'sea':'water',t,-.012);}
+  if(t.terrain!=='water'){let wet=null;for(let dz=-1;dz<=1&&!wet;dz++)for(let dx=-1;dx<=1;dx++){const n=t.x+dx>=0&&t.x+dx<map.width?map.tiles[(t.y+dz)*map.width+t.x+dx]:null;if(n?.terrain==='water'){wet=n;break;}}if(wet)surface(coast(wet)?'sea':'water',t,-.012);}
   const x=t.x+.5,z=t.y+.5,y=ground(x,z),r=noise(t.id,71);
   if(t.building){const visual=visualFor(t.building.type,definitions),civic=['forum','temple','granary','market','landing'].includes(visual),starts=civic?new Map([...b.entries].map(([k,v])=>[k,v.length])):null;if(visual==='annex')continue;{const large=definitions?.[t.building.type]?.footprint===2,stands=['road','wall','farm','pasture','landing','fishery','shipyard','bridge'].includes(visual)?null:frontage(map,t,streets),cx=large?t.x+1:t.x+.5,cz=large?t.y+1:t.y+.5;b.framed(cx,cz,stands?.turn??0,large?0:stands?.shift[0]??0,large?0:stands?.shift[1]??0,()=>{if(large)largeWork(t,visual);else if(t.building.progress===100&&t.building.condition!==0&&!['farm','pasture','road','wall','landing','fishery','shipyard'].includes(visual))sizedWork(t,visual);else building(t,visual);});}if(civic){const bounds=new THREE.Box3();for(const [key,entries]of b.entries){const g=b.geometries[key.split('/')[0]];if(!g.boundingBox)g.computeBoundingBox();for(const entry of entries.slice(starts.get(key)||0))bounds.union(g.boundingBox.clone().applyMatrix4(entry.matrix));}landmarkBounds.push({id:t.id,visual,bounds});}continue;}
   if(t.road)continue;
@@ -711,7 +742,8 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
    if(art)b.add('artFoundation',pavedStreets(world)?'artRoadPaved':'artRoad',x,y+.012,z,1,1,1);else box('stone',x,y+.01,z,1,.02,1);
    if(t.id%3===0){
     for(const side of [-1,1]){
-     box('wood',x,y+.068,z+.26*side,.41,.017,.062);
+     for(const offset of [-.021,.021])box('wood',x,y+.068,z+.26*side+offset,.41,.017,.038);
+     box('timber',x,y+.042,z+.26*side,.36,.02,.02);
      for(const offset of [-.165,.165])box('stone',x+offset,y+.039,z+.26*side,.037,.052,.052);
     }
    }
@@ -784,9 +816,16 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
   let relief=reliefTower(world);
   // The Ostia castrum had four gates and, as far as its excavated circuit shows, no towers.
   const castrum=world.geography?.placeId==='ostia'&&(world.startYearBCE??240)-Math.floor((world.day??0)/360)>63;
-  for(const p of wallPieces(map,{towers:!castrum})){
+  for(const p of wallPieces(map,{towers:!castrum,place:world.geography?.placeId})){
    const y=ground(p.x,p.y);
-   if(p.kind==='gate'){b.framed(p.x,p.y,p.turn,0,0,()=>gate(wallPut,p.x,y,p.y));continue;}
+   if(p.kind==='gate'){
+    if(marks.barred)for(const d of [-.31,.31]){
+     const xx=p.x+Math.cos(p.turn)*d,zz=p.y-Math.sin(p.turn)*d;
+     box('wood',xx,y+.72,zz,.019,1.44,.019);
+     box('red',xx,y+1.31,zz,.16,.19,.018,p.turn);
+     box('bronze',xx,y+1.22,zz,.17,.02,.02,p.turn);
+    }
+    b.framed(p.x,p.y,p.turn,0,0,()=>gate(wallPut,p.x,y,p.y));continue;}
    // Tarraco's lower courses of great rough blocks show as a darker, broader footing.
    if(masonry==='cyclopean')b.framed(p.x,p.y,p.turn,0,0,()=>box(cityArt?'polygonal':'earth',p.x,y+.1,p.y,p.kind==='tower'?.4:.2,.2,p.kind==='tower'?.4:Math.hypot(p.b[0]-p.a[0],p.b[1]-p.a[1])+.02));
    if(p.kind==='tower'){
@@ -807,6 +846,65 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
   }
  }
  // Exposed earth cut around the edge; the city rests on land, not a floating grid.
+ // Small changes at street level, on the same grade as the walking camera.
+ if(world.civic){
+  const mask=townMask(map),edges=[],wet=[];
+  for(const t of map.tiles){
+   const x=t.x+.5,z=t.y+.5,y=ground(x,z),v=t.building?.type;
+   if(t.terrain==='water')continue;
+   if(marks.flood&&t.road&&(t.elevation??0)<=1)wet.push({x,y,z});
+   if(v==='housing'&&t.building.private&&t.building.progress===100&&!mask[t.id]){
+    // Fenced kitchen plots mark new private building on the outgoing roads.
+    for(let i=-3;i<=3;i++)box('wood',x+i*.125,y+.09,z-.46,.023,.18,.024);
+    for(const h of [.065,.14])box('timber',x,y+h,z-.46,.86,.016,.015);
+    for(const d of [-.28,0,.28])sphere('leaf',x+d,y+.07,z-.39,.1,.066,.07);
+   }
+   if(!v&&!t.road&&!mask[t.id]&&t.terrain==='grass'&&[-1,1,-map.width,map.width].some(d=>map.tiles[t.id+d]?.road&&Math.abs(map.tiles[t.id+d].x-t.x)<=1))edges.push(t);
+   if(t.building?.progress!==100||v==='annex')continue;
+   if(v==='housing'&&t.id%7===2){
+    for(const d of [-.32,.32])box('timber',x+d,y+.2,z+.43,.015,.4,.015);
+    box('wood',x,y+.39,z+.43,.67,.008,.008);
+    for(let i=-1;i<=1;i++)put('box',i?'linen':'sage',x+i*.17,y+.31,z+.433,.135,.16,.009,.1*i,0,.06*i);
+   }
+   if(v==='market'||v==='workshop'||v==='pottery'){
+    box('timber',x-.38,y+.29,z+.43,.022,.58,.022);
+    box('wood',x-.27,y+.56,z+.43,.25,.019,.025);
+    box('red',x-.23,y+.46,z+.43,.17,.136,.017);
+    put('sphere','linen',x-.23,y+.46,z+.439,.04,.04,.006);
+    for(let i=0;i<3;i++)box('wood',x+.25,y+.04+i*.05,z+.42,.24,.043,.146);
+    for(const d of [.16,.34])box('timber',x+d,y+.09,z+.42,.019,.17,.158);
+    pot(x+.25,z+.42,y+.17,.5);
+   }
+   if(t.building.condition>0&&t.building.condition<70&&!t.road){
+    for(const d of [-.29,.29])put('box','timber',x+d,y+.24,z+.41,.023,.51,.026,-.28);
+    for(const h of [.22,.42])box('wood',x,y+h,z+.4,.72,.024,.06);
+   }
+   if(marks.bins&&v==='granary')for(const d of [-.25,0,.25]){
+    put('cylinder','wood',x+d,y+.12,z+.44,.095,.2,.095);
+    box('linen',x+d,y+.23,z+.44,.2,.015,.2);box('red',x+d,y+.24,z+.44,.035,.01,.2);
+   }
+  }
+  for(const {x,y,z} of wet.sort((a,b)=>a.y-b.y).slice(0,16))put('sphere','water',x,y+.037,z,.37,.008,.32);
+  const center=forumTile??{x:map.width/2,y:map.height/2};
+  const dist=t=>Math.hypot(t.x-center.x,t.y-center.y);
+  edges.sort((a,b)=>dist(a)-dist(b));
+  const camps=marks.camp?4:0,stakes=marks.survey?3:0;
+  for(const [i,t] of edges.slice(0,camps+stakes+Math.min(8,Math.floor(world.day/360))).entries()){
+   const x=t.x+.5,z=t.y+.5,y=ground(x,z);
+   if(i<camps){
+    for(const d of [-1,1])put('box','linen',x+d*.147,y+.217,z,.53,.025,.7,0,0,-d*.96);
+    box('wood',x,y+.225,z+.33,.023,.45,.023);pot(x-.29,z+.35,y,.66);
+   }else if(i<camps+stakes){
+    for(const d of [-.3,.3]){box('timber',x+d,y+.21,z,.041,.42,.04);box('red',x+d,y+.38,z,.044,.052,.044);}
+    box('linen',x,y+.26,z,.64,.008,.008);
+   }else{
+    box('stone',x,y+.06,z,.43,.12,.38);
+    box('plaster',x,y+.24,z,.32,.3,.27);
+    box('stone',x,y+.42,z,.39,.06,.33);
+    for(const h of [.25,.29])box('dark',x,y+h,z+.137,.18,.009,.004);
+   }
+  }
+ }
  // Base slab: its top sits below the lowest wave trough of the sea sheet (-.035 - .018), so it never shows through the water.
  box('earth',map.width/2,-.285,map.height/2,map.width,.43,map.height);
  for(const [name,data]of surfaces){

@@ -58,7 +58,7 @@ addEventListener('error',function(){var b=document.getElementById('boot');if(!b|
   <button id="errand-chip" class="fire-alert office-alert errand-alert" data-panel="region" hidden><i data-ico="route"></i><span></span></button>
   <button id="deed-chip" class="deed-chip" data-panel="honours" hidden><i></i><span><strong></strong><small></small></span><b></b></button>
   <button id="hud-fold" class="hud-fold" data-action="hud-fold" aria-expanded="true" aria-label="Fold or unfold the accounts" data-ico-btn="chevron"></button>
-  <button id="date" class="almanac" data-panel="economy" data-tip="Season & weather"><span id="season-ico" class="almanac-ico"></span><span class="almanac-text"><strong id="date-label">1 March</strong><small id="year-label">240 BCE</small></span><span id="weather-ico" class="almanac-weather"></span></button>
+  <button id="date" class="almanac" data-panel="economy" data-tip="Season & weather"><span id="season-ico" class="almanac-ico"></span><span class="almanac-text"><strong id="date-label">1 March</strong><small id="civil-drift" hidden></small><small id="year-label">240 BCE</small></span><span id="weather-ico" class="almanac-weather"></span></button>
  </header>
 
  <nav class="rail" aria-label="Administration" data-ui>
@@ -92,11 +92,13 @@ addEventListener('error',function(){var b=document.getElementById('boot');if(!b|
    <button data-overlay="density" data-label="Density" data-note="How closely people live" data-tip="Density" data-ico-btn="density" data-size="32"></button>
    <button data-overlay="risk" data-label="Fire risk" data-note="Where a blaze would spread" data-tip="Fire risk" data-ico-btn="fire" data-size="32"></button>
    <button data-overlay="comfort" data-label="Comfort" data-note="How well each house is served" data-tip="Comfort" data-ico-btn="housing" data-size="32"></button>
+   <button data-overlay="thirsty" data-label="Who lacks water?" data-note="Sources and carrier rounds" data-ico-btn="water" data-size="32"></button>
+   <button data-overlay="needs" data-label="Why no growth?" data-note="Select a house to see what it lacks" data-ico-btn="housing" data-size="32"></button>
    <button data-overlay="wetness" data-label="Wetness" data-note="Where the ground retains rain" data-tip="Soil wetness" data-ico-btn="rain" data-size="32"></button>
    <button data-overlay="signals" data-label="Signal fires" data-note="Sightlines to fields and outposts" data-tip="Signal fires" data-ico-btn="tower" data-size="32"></button>
    <button data-overlay="ground" data-label="Ground" data-note="Elevation and marsh" data-tip="Ground" data-ico-btn="mountain" data-size="32"></button>
   </div>
-  <select id="overlay" aria-label="Map overlay" hidden><option value="none">Landscape</option><option value="ownership">Land ownership</option><option value="food">Food security</option><option value="access">Road access</option><option value="resources">Resources</option><option value="density">Settlement density</option><option value="risk">Fire risk</option><option value="comfort">House comfort</option><option value="wetness">Wetness</option><option value="signals">Signal fires</option><option value="ground">Elevation &amp; marsh</option></select>
+  <select id="overlay" aria-label="Map overlay" hidden><option value="none">Landscape</option><option value="ownership">Land ownership</option><option value="food">Food security</option><option value="access">Road access</option><option value="resources">Resources</option><option value="density">Settlement density</option><option value="risk">Fire risk</option><option value="comfort">House comfort</option><option value="thirsty">Who lacks water?</option><option value="needs">Why no growth?</option><option value="wetness">Wetness</option><option value="signals">Signal fires</option><option value="ground">Elevation &amp; marsh</option></select>
  </div>
  <div id="overlay-legend" class="overlay-legend" hidden data-ui></div>
  <div id="rural-key" class="overlay-legend rural-key" hidden data-ui><span><i style="background:#5b9a5a"></i>A farm track joins it to the town</span><span><i style="background:#c0503a"></i>No track: mules carry its harvest</span></div>
@@ -104,7 +106,7 @@ addEventListener('error',function(){var b=document.getElementById('boot');if(!b|
  <button id="dispatch" data-ui data-panel="dispatch" hidden></button>
  <section id="feed" class="feed" aria-label="Recent events" data-ui></section>
 
- <label class="finder rural-finder" hidden data-ui><span data-ico-inline="hinterland"></span><select id="rural-location" aria-label="Estate or hamlet"><option value="">Choose estate or hamlet</option></select><button type="button" data-action="survey-fields">Survey</button></label>
+ <label class="finder rural-finder" hidden data-ui><span data-ico-inline="hinterland"></span><select id="rural-location" aria-label="Estate or hamlet"><option value="">Choose estate or hamlet</option></select><button type="button" data-action="survey-fields">Survey</button><button type="button" data-action="country-relief" aria-pressed="false" title="3D relief with illustrative farm buildings">3D relief</button></label>
  <aside id="rural-inspector" class="inspector rural-dock" aria-label="Rural inspector" hidden data-ui></aside>
  <label class="finder atlas-finder" hidden data-ui><span data-ico-inline="world"></span><select id="atlas-location" aria-label="Historical place"><option value="">Choose a place</option></select><button data-action="outer-atlas" data-tip="Mediterranean">World</button></label>
  <aside id="atlas-inspector" class="inspector atlas-inspector" aria-label="Place inspector" hidden data-ui></aside>
@@ -145,7 +147,7 @@ addEventListener('error',function(){var b=document.getElementById('boot');if(!b|
  <aside id="walk-audience" class="walk-house walk-audience" hidden aria-live="polite" aria-label="The person before you"></aside>
  <section id="walk-bar" class="walk-bar" hidden aria-label="On foot in the town">
   <div id="walk-stick" aria-hidden="true"><i></i></div>
-  <div class="walk-over"><p id="walk-seen" class="walk-seen" hidden></p><figure id="walk-stone" class="walk-stone" hidden></figure><button id="walk-door" class="walk-door" data-action="walk-enter" hidden></button><button id="walk-call" class="walk-door walk-call" data-action="audience" hidden></button></div>
+  <div class="walk-over"><div id="street-business" hidden></div><p id="walk-seen" class="walk-seen" hidden></p><figure id="walk-stone" class="walk-stone" hidden></figure><button id="walk-door" class="walk-door" data-action="walk-enter" hidden></button><button id="walk-call" class="walk-door walk-call" data-action="audience" hidden></button></div>
   <div class="walk-where"><b id="walk-place" aria-live="polite"></b><span id="walk-sky"></span></div>
   <p id="walk-keys" class="walk-keys" aria-hidden="true"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows: walk</span><span>Hold right or left mouse: look</span><span>Click: go there, or go with a cart</span><span>Wheel: climb</span><span><kbd>Shift</kbd> run</span></p>
   <div class="walk-buttons"><button id="walk-time" data-action="pause" aria-label="Pause or resume the calendar"></button><button class="walk-leave" data-action="walk">Back to the map<kbd>Esc</kbd></button></div>

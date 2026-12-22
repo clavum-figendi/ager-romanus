@@ -1,4 +1,5 @@
 // The last eight days belong to the city; raids on rural targets never cross its gate.
+import {streetOrder} from './street-business.js';
 export const cityEncounter=(t,day)=>!!t && !['estate','village'].includes(t.target) && t.arrives-day<=8;
 export function contactStep(t,day,n){
  if(!t)return n;
@@ -56,6 +57,7 @@ export function watchIssue(w,formation){
 export function watchStrength(w,base){
  const watch=w.civic?.watch;if(!watch)return base;
  if(watch.formation==='withdraw')return 0;
+ if(streetOrder(w,'civic.gates')?.command.barred)base+=10;
  return Math.max(0,Math.floor(base*((watch.formation==='reserve'?90:100)+Math.trunc((watch.morale-60)/2))/100));
 }
 export function watchResult(w,won){

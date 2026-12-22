@@ -1,3 +1,4 @@
+import {caseIssue,decideCase,gateIssue} from './street-business.js';
 import {districtSize} from './district.js';
 import {canTend,estimate,practices,tendJobs,workTick,moisture,term as furrowTerm} from './furrows.js';
 import {signalTerm,signalFee,signalFuel,signalIssue,canSignal} from './signals.js';
@@ -228,11 +229,16 @@ function syntax(c,w) {
  if(type==='field')return newContracts(w)&&Object.keys(c).length===3&&int(c.estate,0,19)&&['hands','manure','seed'].includes(c.task);
  if(type==='convoy')return Object.keys(c).length===10&&int(c.limit,0,1000000000)&&w.routes.length===8&&
   w.routes.every(r=>Object.hasOwn(c,'r'+r.id)&&int(c['r'+r.id],0,10000))&&w.routes.some(r=>c['r'+r.id]>0);
+ if(type==='civic.case')return !!w.civic&&Object.keys(c).length===4&&['camp','survey','granary'].includes(c.site)&&int(c.stage,1,2)&&int(c.choice,1,2);
+ if(type==='civic.patrol')return !!w.civic&&Object.keys(c).length===3&&int(c.tile,0,w.map.tiles.length-1)&&int(c.to,0,w.map.tiles.length-1);
+ if(type==='civic.gates')return !!w.civic&&Object.keys(c).length===2&&typeof c.barred==='boolean';
+ if(type==='civic.bid')return !!w.civic&&Object.keys(c).length===3&&int(c.neighbor,0,3)&&[5,10].includes(c.discount);
  if(type==='civic.watch')return !!w.civic&&Object.keys(c).length===2&&typeof c.formation==='string'&&Object.hasOwn(formations,c.formation);
  if(type==='civic.answer')return !!w.civic&&Object.keys(c).length===3&&int(c.stage,1,2)&&int(c.choice,1,2);
  if(type==='promise')return Object.keys(c).length===2&&int(c.choice,1,2);
  if(type.startsWith('economy.'))return Boolean(w.options.economyRevision)&&economySyntax(c);
  if(type==='fire.fight')return hasSpatialFire(w)&&Object.keys(c).length===2&&int(c.tile,0,w.map.tiles.length-1);
+ if(type==='demolish'||type==='relocate')return Object.hasOwn(c,'tile')&&int(c.tile,0,w.map.tiles.length-1)&&(type==='demolish'?Object.keys(c).length===2:Object.keys(c).length===3&&Object.hasOwn(c,'to')&&int(c.to,0,w.map.tiles.length-1));
  if(type==='construction.cancel')return Object.keys(c).length===2&&int(c.tile,0,w.map.tiles.length-1);
  if(type==='construction.set')return newContracts(w)&&Object.keys(c).length===4&&['tile','priority','crew'].every(k=>Object.hasOwn(c,k))&&int(c.tile,0,w.map.tiles.length-1)&&int(c.priority,0,10)&&int(c.crew,0,24);
  if(type.startsWith('governance.'))return republicanGovernance(w)&&governanceSyntax(c);
@@ -269,6 +275,15 @@ function crossing(w,t) {
   for(const s of [1,-1])for(let k=1;;k++){const o=at(t.x+dx*s*k,t.y+dy*s*k);if(o?.terrain==='water'){if(++run>3)return false;}else{if(o)ends++;break;}}
   return ends===2;
  });
+}
+// A span becomes a road on completion. A gate or arch may stand over a
+// street, in which case the street only becomes selectable after removal.
+export function removableWork(w,t) {
+ if(!t||t.owner!=='public')return null;
+ const b=t.building;
+ if(!b)return t.road?(t.terrain==='water'?'bridge':'road'):null;
+ const d=getBuildings(w)[b.type];
+ return b.progress===100&&!b.private&&d?.placeable&&!['forum','housing','annex','necropolis'].includes(d.role)?b.type:null;
 }
 function buildIssue(w,c) {
  const d=getBuildings(w)[c.building],t=w.map.tiles[c.tile];
@@ -330,10 +345,25 @@ function validate(w,c) {
   const {reason}=fieldQuote(w,c.estate,c.task);
   return reason?fail('FIELD',reason):null;
  }
+ if(type==='civic.case'){const reason=caseIssue(w,c);return reason?fail('HEARING',reason):null;}
+ if(type==='civic.patrol'||type==='civic.gates'){const reason=gateIssue(w,c);return reason?fail('WATCH',reason):null;}
+ if(type==='civic.bid'){
+  if(!complete(w,'market'))return fail('MARKET','A working market is required.');
+  if(w.journal.some(e=>e.day===w.day&&e.command.type===type))return fail('MARKET','The brokers will hear another offer tomorrow.');
+  return validate(w,{type:'import',neighbor:c.neighbor,quantity:200});
+ }
  if(type==='civic.watch'){const reason=watchIssue(w,c.formation);return reason?fail('WATCH',reason):null;}
  if(type==='civic.answer'){const reason=objection(w,c);return reason?fail('HEARING',reason):null;}
  if(type==='promise')return !w.settlement||w.options.information==='strict'||w.promise||w.day>=promiseDeadline(w)||!pledgeStatus(w,c.choice)?fail('PROMISE','No public promise is available.'):null;
  switch(c.type) {
+ case 'demolish': case 'relocate': {
+  if(!w.authority.construct||!w.authority.spend)return fail('AUTHORITY','Only the magistrate may remove public works.');
+  const building=removableWork(w,w.map.tiles[c.tile]);
+  if(!building)return fail('PROJECT','Choose a completed public work or road.');
+  if(w.fires?.some(f=>f.tile===c.tile)||w.queue.some(e=>['quarter','water','signal'].includes(e.type)&&e.data.tile===c.tile))
+   return fail('BUSY','Wait until the fire or duty here ends.');
+  return c.type==='relocate'?buildIssue(w,{type:'build',tile:c.to,building}):null;
+ }
  case 'construction.cancel': {
   if(!w.authority.construct)return fail('AUTHORITY','Your current office cannot direct public works.');
   const t=w.map.tiles[c.tile],b=t?.building;
@@ -434,6 +464,18 @@ function apply(w,c) {
  if(c.type.startsWith('settlement.')||c.type.startsWith('realm.')){executeSettlementCommand(w,c,{report:(...a)=>report(w,...a),refresh:()=>refresh(w)});refresh(w);return {ok:true};}
  if(c.type.startsWith('society.')){const r=executeSocietyCommand(w,c,societyContext(w));if(r.ok)syncProducts(w);return r;}
  switch(c.type) {
+ case 'civic.case':decideCase(w,c,report,release);break;
+ case 'civic.patrol':
+  w.treasury-=48;report(w,'administration','Watch on the streets','A lamp patrol walks between the two posts for sixty days.');break;
+ case 'civic.gates':
+  if(c.barred)w.treasury-=60;
+  report(w,'administration',c.barred?'Double watch at the gates':'Normal gate watch',c.barred?'Extra guards for sixty days.':'The additional guards stand down.');break;
+ case 'civic.bid': {
+  const n=w.neighbors[c.neighbor];
+  if(n.trust>=c.discount*4+20)depart(w,c.neighbor,200,'city',null,null,c.discount);
+  else report(w,'economy','The broker declines','The offer was too low. No money changed hands.');
+  break;
+ }
  case 'civic.watch':w.civic.watch.formation=c.formation;break;
  case 'civic.answer':answerHearing(w,c,societyContext(w),release);break;
  case 'promise':
@@ -444,6 +486,18 @@ function apply(w,c) {
   const days=errandDays(w,c.command);
   schedule(w,w.day+days,2,'errand',{command:c.command,sent:w.day});
   report(w,'region',ERRAND_TITLES[c.command.type][0],`${ERRAND_TITLES[c.command.type][1]} The business will be done in ${days} days.`);break;
+ }
+ case 'demolish': case 'relocate': {
+  const t=w.map.tiles[c.tile],building=removableWork(w,t);
+  if(t.building){
+   for(const o of builtTiles(w))if(o.building.type==='annex'&&o.building.of===t.id)o.building=null;
+   t.building=null;
+  }else t.road=false;
+  touchBuilt(w);
+  report(w,'construction','Public work removed','Parcel '+(t.id+1)+' cleared. No materials were recovered.');
+  refresh(w);
+  if(c.type==='relocate')return apply(w,{type:'build',tile:c.to,building});
+  break;
  }
  case 'construction.cancel': {
   // Work already done is paid for and lost; the unspent share of coin and materials returns.
@@ -539,6 +593,10 @@ function chooseRoute(w,neighbor,q) {
  const id=Number(plan.edges[0].match(/^r(\d+):/)[1]);return {...w.routes[id],travelDays:plan.days,freight:plan.cost,plan};
 }
 const tradeCost=(n,r,q)=>Math.ceil(q*n.price/100)+(r.freight??Math.ceil(q*(r.type==='road'?18:8)/100));
+export function brokerQuote(w,neighbor){
+ const r=chooseRoute(w,neighbor,200);
+ return r?{cost:tradeCost(w.neighbors[neighbor],r,200),days:r.travelDays}:null;
+}
 function visitorTrade(w,neighbor,q,buyer) {
  const estate=w.estates.find(e=>w.society.tenures.find(t=>t.estate===e.id).owner===buyer.id);
  const r=chooseRoute(w,neighbor,q);
@@ -554,8 +612,8 @@ function convoyLoads(w,c) {
   return {...r,quantity,plan,travelDays:plan?.days,freight:plan?.cost};
  }));
 }
-function depart(w,neighbor,q,to,recipientEstate=null,carrier=null) {
- const n=w.neighbors[neighbor],r=carrier??chooseRoute(w,neighbor,q),cost=tradeCost(n,r,q);
+function depart(w,neighbor,q,to,recipientEstate=null,carrier=null,discount=0) {
+ const n=w.neighbors[neighbor],r=carrier??chooseRoute(w,neighbor,q),cost=Math.ceil(tradeCost(n,r,q)*(100-discount)/100);
  const estate=to==='market'?(recipientEstate??w.estates.find(e=>e.owner===3&&w.society.groups.find(g=>g.id===w.society.tenures.find(t=>t.estate===e.id).owner).wealth>cost+1000)):null;
  if(to==='market'&&!estate)return false;
  if(to==='city') w.treasury-=cost;else changeGroupWealth(w,w.society.tenures.find(t=>t.estate===estate.id).owner,-cost);

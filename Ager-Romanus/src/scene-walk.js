@@ -280,7 +280,7 @@ export function createWalk(host) {
   const dimensions = new THREE.Vector2(), focus = new THREE.Vector3(), forward = new THREE.Vector3(), raycaster = new THREE.Raycaster();
   function footing() {
     const key = host.signature + '/' + (host.world?.map.tiles.length ?? 0) + '/' + host.rebuilds;
-    if (key !== groundKey || !ground) { groundKey = key; const w = host.world, castrum = w.geography?.placeId === 'ostia' && (w.startYearBCE ?? 240) - Math.floor((w.day ?? 0) / 360) > 63; ground = walkGround(w.map, host.definitions, { towers: !castrum }); buildOutland(); }
+    if (key !== groundKey || !ground) { groundKey = key; const w = host.world, castrum = w.geography?.placeId === 'ostia' && (w.startYearBCE ?? 240) - Math.floor((w.day ?? 0) / 360) > 63; ground = walkGround(w.map, host.definitions, { towers: !castrum,place:w.geography?.placeId }); buildOutland(); }
     return ground;
   }
   function place() {

@@ -182,12 +182,12 @@ vec3 terrainColor(vec2 p,vec4 edgeMask){
  float dist=1.-local.b;
  float gravel=tNoise(p*57.);
  float wear=dist+.15*(micro-.5)+.14*(gravel-.5);
- float tracks=1.-smoothstep(.01,.095+fwidth(dist),abs(wear-.32));
+ float tracks=1.-smoothstep(.014,.078+fwidth(dist),abs(dist+.055*(gravel-.5)-.32));
  float lane=1.-smoothstep(.52,.86,wear);
  vec3 road=texture2D(roadMap,p*(paved>.5?1.35:1.)).rgb;
  if(paved<.5){
   road=mix(road,pow(earthTone,vec3(2.1)),.36);
-  road*=vec3(1.,.93,.84)*(.86+.26*gravel-.21*tracks-.15*dist);
+  road*=vec3(1.,.93,.84)*(.86+.26*gravel-.32*tracks-.15*dist);
   // Rounded gravel accumulates outside the cart ruts. One offset stone per cell.
   vec2 grid=p*18.,id=floor(grid);
   float seed=tHash(id+32.);
@@ -205,7 +205,7 @@ vec3 terrainColor(vec2 p,vec4 edgeMask){
  float nearGround=1.-smoothstep(.08,.55,footprint*5.);
  float grit=tNoise(p*143.)-.5;
  float rake=tNoise(vec2(p.x+p.y,p.y-p.x)*68.)-.5;
- return mix(base,road,lane)*(1.-local.r*.48)*(1.+nearGround*(.43*grit+.24*rake));
+ return mix(mix(pow(ground,vec3(2.1)),base,smoothstep(.016,.067,waterline)),road,lane)*(1.-local.r*.48)*(1.+nearGround*(.43*grit+.24*rake));
 }
 `;
  const terrainFragment=`varying vec3 worldPoint;varying float daylight;varying vec4 edgeMask;

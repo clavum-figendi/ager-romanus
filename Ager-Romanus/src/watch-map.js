@@ -95,14 +95,14 @@ export function paintWatch(canvas,w,model,state,reach){
   }
  }
  c.lineJoin='round';
- for(const {points,closed} of townWalls(map)){
+ for(const {points,closed} of townWalls(map,w.geography?.placeId)){
   c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x0+x*side,y0+y*side):c.moveTo(x0+x*side,y0+y*side));
   if(closed)c.closePath();
   for(const [color,f] of [['#28242a',.23],['#bcaa88',.15],['#fbe1aa',.046]]){
    c.lineWidth=side*f;c.strokeStyle=color;c.stroke();
   }
  }
- if(!state.wide)for(const p of wallPieces(map)){
+ if(!state.wide)for(const p of wallPieces(map,{place:w.geography?.placeId})){
   if(p.kind==='wall')continue;
   const x=x0+p.x*side,y=y0+p.y*side;
   if(x<-side||y<-side||x>W+side||y>H+side)continue;

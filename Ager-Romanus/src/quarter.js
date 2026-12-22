@@ -1,5 +1,6 @@
 // Temporary neighbourhood crews. The command stores a starting parcel,
 // never a client-supplied list of protected buildings.
+import {patrol} from './street-business.js';
 import {newContracts} from './contracts.js';
 
 export const duties=Object.freeze({
@@ -41,6 +42,10 @@ export function beat(map,id){
 
 export function protectedSites(w,duty){
  const sites=new Set();
+ if(duty==='fire')for(const id of patrol(w)){
+  sites.add(id);
+  for(const t of neighbours(w.map,w.map.tiles[id]))sites.add(t.id);
+ }
  for(const e of crews(w))if(e.data.duty===duty)
   for(const id of beat(w.map,e.data.tile).keys())sites.add(id);
  return sites;

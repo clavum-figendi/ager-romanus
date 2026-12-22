@@ -18,7 +18,7 @@ const visualOf = (type, definitions) => definitions?.[type]?.visual || type;
 const street = t => !!t && (t.road || t.building?.type === 'road' || t.building?.type === 'bridge');
 
 /** The solid things of a town: turned boxes for buildings and wall faces, discs for towers. */
-export function obstacles(map, definitions = null, { towers = true } = {}) {
+export function obstacles(map, definitions = null, { towers = true,place } = {}) {
   const out = [], plan = streetPlan(map);
   for (const t of map.tiles) {
     const b = t.building; if (!b) continue;
@@ -30,7 +30,7 @@ export function obstacles(map, definitions = null, { towers = true } = {}) {
     if (large) out.push({ x: t.x + 1, z: t.y + 1, hx: .9, hz: .9, turn: stands?.turn ?? 0, tile: t.id });
     else out.push({ x: t.x + .5 + (stands?.shift[0] ?? 0), z: t.y + .5 + (stands?.shift[1] ?? 0), hx: visual === 'well' || visual === 'shrine' ? .16 : .47, hz: visual === 'well' || visual === 'shrine' ? .16 : .47, turn: stands?.turn ?? 0, tile: t.id });
   }
-  for (const p of wallPieces(map, { towers })) {
+  for (const p of wallPieces(map, { towers,place })) {
     if (p.kind === 'tower') out.push({ x: p.x, z: p.y, r: .34 });
     else if (p.kind === 'wall') out.push({ x: p.x, z: p.y, hx: .15, hz: Math.hypot(p.b[0] - p.a[0], p.b[1] - p.a[1]) / 2 + .02, turn: p.turn });
     // A gate is an arch over the street: its two piers stand either side of the roadway.

@@ -74,6 +74,17 @@ export function projectLonLat(lon,lat,bounds=COAST_DATA.world.bounds,width=1000,
 // Approximate coast guided by Mapzen relief and the site of Portus Cosanus.
 function promontory(coords){
  if(typeof coords[0]?.[0]!=='number')return coords.map(promontory);
+ // Approximate Republican shoreline. Retain the two capes of the bay,
+ // the Posillipo headland, the arc of Puteoli and the Misenum promontory.
+ const east=coords.findIndex(p=>p[0]===14.47637&&p[1]===40.695102);
+ const west=coords.findIndex(p=>p[0]===14.052257&&p[1]>40.83&&p[1]<40.84);
+ if(east>=0&&west>east)coords=[...coords.slice(0,east+1),
+  [14.471,40.724],[14.445,40.742],[14.42,40.751],[14.376,40.764],[14.349,40.786],[14.322,40.813],
+  [14.296,40.834],[14.26,40.843],[14.238,40.83],[14.22,40.832],[14.206,40.823],[14.183,40.8],
+  [14.178,40.808],[14.188,40.821],[14.169,40.825],[14.156,40.819],[14.143,40.822],[14.127,40.819],
+  [14.118,40.829],[14.099,40.831],[14.083,40.827],[14.078,40.817],[14.087,40.804],[14.093,40.797],
+  [14.087,40.789],[14.097,40.785],[14.086,40.781],[14.063,40.79],[14.047,40.789],[14.056,40.805],
+  [14.046,40.812],...coords.slice(west)];
  return coords.flatMap((p,i)=>p[0]===11.333018&&coords[i+1]?.[0]===11.259044?
   [p,[11.306,42.403],[11.296,42.405],[11.29,42.403],[11.281,42.405],[11.275,42.41],[11.274,42.417]]:[p]);
 }

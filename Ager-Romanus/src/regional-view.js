@@ -31,6 +31,29 @@ const LAND=TERRITORY_LAND.map(f=>({...f,geometry:{...f.geometry,coordinates:refi
 
 /** Observational Canvas map. Miniatures are symbols, never simulated city stock. */
 const overlaps=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
+export function travelPoint(points,fraction){
+ const legs=points.slice(1).map((p,i)=>Math.hypot(points[i].x-p.x,points[i].y-p.y));
+ let left=fraction*legs.reduce((n,l)=>n+l,0);
+ for(const [i,len] of legs.entries()){
+  if(left<=len){
+   const f=left/(len||1),a=points[i],b=points[i+1];
+   return {x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f};
+  }
+  left-=len;
+ }
+ return points.at(-1);
+}
+export function labelSpot(m,w,taken,width,height,priority) {
+ const dy=m.hitHeight/2+3,s=m.hitWidth/2+4;
+ for(let row=0;row<=(priority?7:0);row++){
+  for(const [x,y] of [[m.x-w/2,m.y+dy+row*24],[m.x-w/2,m.y-dy-23-row*24],[m.x+s,m.y-11+row*24],[m.x-s-w,m.y-11-row*24]]){
+   const box=[x,y,x+w,y+23];
+   if(x<3||x+w>width-3||y<50||y+23>height-30||taken.some(b=>overlaps(b,box)))continue;
+   taken.push(box);return {x,y,w,h:23};
+  }
+ }
+ return null;
+}
 // A hand-drawn river course that stops short of the shore is carried on to it when the sea lies within a few miles.
 function toSea(course){
  const [ax,ay]=course.at(-2),[bx,by]=course.at(-1),length=Math.hypot(bx-ax,by-ay)||1,land=landBetween(by-.2,by+.2);
@@ -72,7 +95,7 @@ function gridCourse(from,to,{land,lakes,sea,bounds,relief}){
 export class RegionalView extends AtlasView{
  constructor(canvas,options={}){
   super(canvas,options);
-  this.level='region';this.cameras.region={zoom:1.65,x:0,y:0};this.cameras.world.zoom=1.4;
+  this.level='region';this.cameras.region={zoom:1.65,x:0,y:0};this.cameras.world.zoom=1.25;
   this.images={};this.imagesReady=false;this.terrain=null;this.terrainBuilds=0;
   this.sprites=new Map();this.credits=ATLAS_CREDITS;
   this.assetErrors=[];
@@ -89,12 +112,16 @@ export class RegionalView extends AtlasView{
  get profile(){const id=placeForWorld(this.world)?.id;return id&&Object.hasOwn(FRONTIER_REGIONS,id)?FRONTIER_REGIONS[id]:null;}
  get data(){if(this.level==='world')return ATLAS_GEOGRAPHY.world;const p=this.profile;return p?{bounds:p.bounds,land:ATLAS_GEOGRAPHY.world.land,rivers:(this.courses??=new Map()).get(p)??this.courses.set(p,{features:p.rivers.map(c=>({geometry:{type:'LineString',coordinates:(w=>meander(meander(toSea(toSea(c).toReversed()).toReversed(),w/16,w/55),w/70,w/240))(p.bounds[2]-p.bounds[0])}}))}).get(p)}:ATLAS_GEOGRAPHY.latium;}
  get camera(){return this.cameras[this.level]||this.cameras.hinterland;}
- project(lon,lat){return regionalProject(lon,lat,this.data.bounds,this.width,this.height,this.camera);}
+ project(lon,lat){
+  const point=regionalProject(lon,lat,this.data.bounds,this.width,this.height,this.camera);
+  if(this.level==='world')point.y+=Math.min(92,this.height*.11);
+  return point;
+ }
  invalidate(){this.dirty=true;}
  setLevel(level){if(!['region','world'].includes(level))throw new Error('Unknown regional level');this.level=level;this.pointer=null;this.invalidate();}
  setWorld(world){this.world=world;this.invalidate();}
  setReducedMotion(value){this.reducedMotion=!!value;this.invalidate();}
- resetCamera(){Object.assign(this.camera,{zoom:this.level==='region'?1.65:1.4,x:0,y:0});this.invalidate();}
+ resetCamera(){Object.assign(this.camera,{zoom:this.level==='region'?1.65:1.25,x:0,y:0});this.invalidate();}
  zoomBy(factor){if(!Number.isFinite(factor)||factor<=0)return;this.camera.zoom=Math.max(.65,Math.min(8,this.camera.zoom*factor));this.invalidate();}
  getViewContext(){
   return {level:this.level,camera:{...this.camera},bounds:[...this.data.bounds],placeId:this.selected,
@@ -146,9 +173,6 @@ export class RegionalView extends AtlasView{
     const [p,q]=[pts[Math.floor(pts.length/2)-1],pts[Math.floor(pts.length/2)]],angle=Math.atan2(q.y-p.y,q.x-p.x);
     mapName(c,`${name} · ${built}`,(p.x+q.x)/2,(p.y+q.y)/2-10,{size:12,spacing:1.2,angle:Math.abs(angle)>Math.PI/2?angle+Math.PI:angle,color:'#5a3e26',alpha:.9});
    }
-  }else{
-   const z=Math.sqrt(this.camera.zoom/1.4);
-   for(const r of this.era().realms){const p=this.project(...r.at);if(p.x>40&&p.x<this.width-40&&p.y>60&&p.y<this.height-40)mapName(c,r.name,p.x,p.y,{size:Math.round(13*z),spacing:2.2*z,color:POWER_STYLE[r.kind].ink,alpha:.92});}
   }
   agePaper(c,this.width,this.height);
  }
@@ -186,14 +210,21 @@ export class RegionalView extends AtlasView{
    c.save();c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(from.x,from.y);
    const key=`${home.id}/${r.from}/${r.type}`,course=river?null:(this.courses2??=new Map()).get(key)??this.courses2.set(key,gridCourse([home.lon,home.lat],at,{land:this.land(),lakes,sea,bounds:this.profile.bounds,relief:measuredRelief(home.id,true)})).get(key);
    let mid=null;
+   const routeKey=r.from+'/'+r.type;
+   if(course)this.routesDrawn.set(routeKey,course.map(([lon,lat])=>this.project(lon,lat)));
+   else if(sea)this.routesDrawn.set(routeKey,Array.from({length:25},(_,i)=>{
+    const f=i/24,k=1-f;return {x:from.x*k*k+cx*2*k*f+to.x*f*f,y:from.y*k*k+cy*2*k*f+to.y*f*f};
+   }));
    if(course){const p=course.map(([lon,lat])=>this.project(lon,lat));mid=p[Math.floor(p.length/2)];for(let i=1;i<p.length-1;i++)c.quadraticCurveTo(p[i].x,p[i].y,(p[i].x+p[i+1].x)/2,(p[i].y+p[i+1].y)/2);c.lineTo(to.x,to.y);}
    else if(sea)c.quadraticCurveTo(cx,cy,to.x,to.y);
    else{const gx=at[0]-home.lon,gy=at[1]-home.lat,g=(river?.08:.05)*(r.from%2?1:-1),span=Math.hypot(gx,gy),curve=Array.from({length:9},(_,i)=>{const t=i/8,k=2*t*(1-t)*g;return [home.lon+gx*t+gy*k,home.lat+gy*t-gx*k];});
     const bends=meander(curve,span/(river?16:10),span/(river?30:45)).map(([lon,lat])=>this.project(lon,lat));
+    this.routesDrawn.set(routeKey,bends);
     for(let i=1;i<bends.length-1;i++)c.quadraticCurveTo(bends[i].x,bends[i].y,(bends[i].x+bends[i+1].x)/2,(bends[i].y+bends[i+1].y)/2);c.lineTo(to.x,to.y);}
    c.strokeStyle=sea?'#e9f0ef99':'#f3e4c0bb';c.lineWidth=sea?2.4:4.4;c.setLineDash(sea?[2,6]:[]);c.stroke();
    c.strokeStyle=closed?'#a3362a':sea?'#2d5866':river?'#3f7486':'#7a5638';c.lineWidth=sea?1.4:1.8;c.setLineDash(sea?[2,6]:river?[10,4]:[7,3]);c.stroke();c.setLineDash([]);
    const lx=mid?.x??(mx+cx)/2,ly=mid?.y??(my+cy)/2,label=`${closed?'✕ ':''}${r.travelDays} d`;c.font='bold 11px Palatino Linotype, Palatino, Book Antiqua, Georgia';const tw=c.measureText(label).width+10;
+   this.routeLabels.push([lx-tw/2,ly-8,lx+tw/2,ly+8]);
    c.fillStyle=closed?'#a3362a':'#efe4c4';c.strokeStyle='#5d4b2f';c.lineWidth=1;c.beginPath();c.roundRect?.(lx-tw/2,ly-8,tw,16,8);c.fill();c.stroke();c.fillStyle=closed?'#fff6e6':'#3a2a1d';c.textAlign='center';c.textBaseline='middle';c.fillText(label,lx,ly+.5);c.restore();
    if(to.x>-40&&to.x<this.width+40&&to.y>-40&&to.y<this.height+40&&!atlasNames.has(n.name)){
     c.save();c.fillStyle='#40503a33';c.beginPath();c.ellipse(to.x,to.y+6,16,7,0,0,Math.PI*2);c.fill();
@@ -251,6 +282,19 @@ export class RegionalView extends AtlasView{
  peaks(c){
   for(const [name,lon,lat,size] of this.profile.peaks){
    const p=this.project(lon,lat),k=(9+size*7)*Math.sqrt(this.camera.zoom);
+   if(name==='Vesuvius'){
+    // Strabo 5.4.8 describes cultivated flanks below a broad, barren top.
+    c.save();c.translate(p.x,p.y);c.scale(k,k);
+    const line=[[-1.6,0],[-1.04,-.22],[-.66,-.5],[-.36,-.94],[-.08,-1.02],[.33,-.94],[.58,-.62],[.96,-.32],[1.54,0]];
+    const slope=c.createLinearGradient(0,-1,0,.12);
+    for(const [v,tint] of [[0,'#6b5540'],[.27,'#958460'],[.54,'#72794a'],[.88,'#66744399'],[1,'#6a794300']])slope.addColorStop(v,tint);
+    c.beginPath();for(const pt of line)c.lineTo(...pt);c.fillStyle=slope;c.fill();
+    for(let i=0;i<24;i++){
+     const x=i/12-1;c.beginPath();c.moveTo(x*.31,-.89);c.quadraticCurveTo(x*.56,-.43,x*1.23,0);
+     c.lineWidth=.02+.038*noise(1,i);c.strokeStyle=i%3?'#45362d42':'#ffd78169';c.stroke();
+    }
+    c.fillStyle='#524331';c.beginPath();c.ellipse(0,-.94,.34,.073,.035,0,7);c.fill();c.restore();continue;
+   }
    c.fillStyle='#3b3a2a30';c.beginPath();c.ellipse(p.x+k*.3,p.y+2,k*1.2,k*.28,0,0,Math.PI*2);c.fill();
    c.beginPath();c.moveTo(p.x-k*1.15,p.y);c.quadraticCurveTo(p.x-k*.35,p.y-k*.95,p.x,p.y-k*1.2);c.quadraticCurveTo(p.x+k*.35,p.y-k*.95,p.x+k*1.15,p.y);c.closePath();
    const m=c.createLinearGradient(p.x-k,p.y,p.x+k,p.y);m.addColorStop(0,'#cfc6a2');m.addColorStop(.48,'#bdb38f');m.addColorStop(.52,'#8d8466');m.addColorStop(1,'#77705a');c.fillStyle=m;c.fill();c.strokeStyle='#4a4430';c.lineWidth=1;c.stroke();
@@ -295,6 +339,7 @@ export class RegionalView extends AtlasView{
   // Important places paint last, with labels reserved first below.
   const places=this.places().sort((a,b)=>Number(a.id==='roma')-Number(b.id==='roma'));
   this.towns=this.layoutTowns(c);
+  this.routesDrawn=new Map();this.routeLabels=[];
   if(this.level==='region'&&this.profile)this.neighbourRoutes(c,new Set(places.map(p=>p.name)));
   for(const place of places){
    const p=this.project(place.lon,place.lat);if(p.x<-70||p.x>this.width+70||p.y<-50||p.y>this.height+50)continue;
@@ -304,15 +349,34 @@ export class RegionalView extends AtlasView{
    if(this.imagesReady)c.drawImage(this.sprite(place.id),p.x-90*scale,p.y-65*scale,180*scale,132*scale);
    this.markers.push(marker);
   }
-  const priorities=[...this.markers].sort((a,b)=>Number(b.place.id===this.selected)*8+Number(b.place.id==='roma')*4+Number(b.place.id==='ostia')*3-(Number(a.place.id===this.selected)*8+Number(a.place.id==='roma')*4+Number(a.place.id==='ostia')*3));
-  for(const m of priorities){
-   const important=['roma','ostia'].includes(m.place.id)||m.place.id===this.selected||m.place.id===home?.id;
-   c.font=`${important?'bold ':''}${world?12:m.place.id==='roma'?19:15}px Palatino Linotype, Palatino, Book Antiqua, Georgia`;
-   const w=c.measureText(m.place.name).width+12,box={x:m.x-w/2,y:m.y+(m.place.id==='roma'?32:23)*scale,w,h:23};
-   if(occupied.some(b=>box.x<b.x+b.w&&box.x+box.w>b.x&&box.y<b.y+b.h&&box.y+box.h>b.y)&&!important)continue;
-   c.textAlign='center';c.lineJoin='round';c.strokeStyle='#eee5c9';c.lineWidth=4;c.strokeText(m.place.name,m.x,box.y+16);c.fillStyle='#303c2a';c.fillText(m.place.name,m.x,box.y+16);m.labelBox=box;occupied.push(box);
+  // One collision table for towns, armies, territorial names and seas.
+  const score=m=>(m.place.id===this.selected?16:0)+(m.place.id===home?.id?8:0)+(m.place.id==='roma'?4:m.place.id==='ostia'?3:0);
+  this.taken=[...this.routeLabels,...(this.landNames??[]),...this.towns.boxes.slice(2)];
+  // Read the responsive HUD at draw time. At small widths the picker can
+  // cover most of the north coast, even with all settlement names separated.
+  for(const el of document.querySelectorAll?.('.scales,.atlas-finder,.almanac,.chart-room')??[]){
+   const r=el.getBoundingClientRect();
+   if(r.width&&r.height)this.taken.push([r.left-3,r.top-3,r.right+3,r.bottom+3]);
   }
-  for(const shipment of cargo.ships){const p=this.project(shipment.lon,shipment.lat);this.vessel(c,p.x,p.y,shipment.held?0:time);}
+  if(this.width>=560)this.taken.push([86,90,435,155]);
+  this.taken.push([this.width-97,170,this.width-30,240]);
+  for(const m of this.markers)this.taken.push([m.x-m.hitWidth/2,m.y-m.hitHeight/2,m.x+m.hitWidth/2,m.y+m.hitHeight/2]);
+  for(const m of [...this.markers].sort((a,b)=>score(b)-score(a))){
+   c.font=`${score(m)?'bold ':''}${world?12:m.place.id==='roma'?19:15}px Palatino Linotype, Palatino, Book Antiqua, Georgia`;
+   const box=labelSpot(m,c.measureText(m.place.name).width+12,this.taken,this.width,this.height,!!score(m));
+   if(!box)continue;
+   const cx=box.x+box.w/2;
+   if(Math.hypot(cx-m.x,box.y+11-m.y)>m.hitHeight/2+22){
+    c.beginPath();c.moveTo(m.x,m.y);c.lineTo(cx,box.y+11);
+    c.strokeStyle='#f5deb8cc';c.lineWidth=3;c.stroke();c.strokeStyle='#493b2e';c.lineWidth=1;c.stroke();
+   }
+   c.textAlign='center';c.lineJoin='round';c.strokeStyle='#eee5c9';c.lineWidth=4;c.strokeText(m.place.name,cx,box.y+16);c.fillStyle='#303c2a';c.fillText(m.place.name,cx,box.y+16);m.labelBox=box;
+  }
+  this.shownCargo=new Set(cargo.ships.map(s=>'grain-'+s.id));
+  for(const shipment of cargo.ships){const p=this.project(shipment.lon,shipment.lat);this.vessel(c,p.x,p.y,shipment.held?0:time);
+   const s=this.world.shipments.find(s=>s.id===shipment.id);
+   this.name(c,s.quantity+' grain · '+(shipment.held?'held':Math.max(0,s.arrival-this.world.day)+' d'),p.x,p.y+22,{size:12,spacing:.3,color:'#273f53',alpha:1});
+  }
   this.ventures(c,home);this.roadTravellers(c,home);
   this.strategic(c);
   this.furniture(c);this.dirty=false;this.lastDraw=time;
@@ -339,14 +403,27 @@ export class RegionalView extends AtlasView{
  // Armies, fleets and threats of the year (Towns & trades v4): a pennant, a sail or a warning mark.
  strategic(c){
   for(const m of strategicMarkers(this.world)){
-   const p=this.project(m.lon,m.lat);if(p.x<-40||p.x>this.width+40||p.y<-40||p.y>this.height+40)continue;
+   let p=this.project(m.lon,m.lat);
+   if(m.kind==='threat'&&this.world.options.information!=='strict'){
+    const threat=this.world.settlement.world.threats[0],home=placeForWorld(this.world);
+    if(threat&&home){
+     const days=threat.arrives-this.world.day;
+     const route=this.routesDrawn.get(threat.from+'/road')??[this.project(home.lon,home.lat),p];
+     p=travelPoint(route,Math.min(1,Math.max(0,days-(this.dayFraction||0))/30));
+     m.label+=' · '+days+' d';
+     m.kind=threat.from==='sea'?'fleet':'army';
+    }
+   }
+   if(p.x<-40||p.x>this.width+40||p.y<-40||p.y>this.height+40)continue;
    c.save();c.translate(p.x,p.y);c.lineWidth=1.5;c.strokeStyle='#2b1d14';
    if(this.miniature(c,m.kind,0,-6,false)){
     c.translate(0,5);
    }else if(m.kind==='army'){c.fillStyle='#8e2a1e';c.beginPath();c.moveTo(0,8);c.lineTo(0,-16);c.stroke();c.beginPath();c.moveTo(0,-16);c.lineTo(14,-11);c.lineTo(0,-6);c.closePath();c.fill();c.stroke();}
    else if(m.kind==='fleet'){c.fillStyle='#3b2a20';c.beginPath();c.moveTo(-11,2);c.lineTo(11,2);c.lineTo(7,7);c.lineTo(-7,7);c.closePath();c.fill();c.fillStyle='#b8402c';c.beginPath();c.moveTo(0,0);c.lineTo(0,-15);c.lineTo(9,-3);c.closePath();c.fill();c.stroke();}
    else{c.fillStyle='#c4462f';c.beginPath();c.moveTo(0,-14);c.lineTo(12,7);c.lineTo(-12,7);c.closePath();c.fill();c.stroke();c.fillStyle='#fff3dc';c.fillRect(-1.2,-7,2.4,8);c.fillRect(-1.2,3,2.4,2.4);}
-   c.font='italic 12px Palatino Linotype, Palatino, Book Antiqua, Georgia';c.textAlign='center';c.lineJoin='round';c.strokeStyle='#efe4c6';c.lineWidth=3.5;c.strokeText(m.label,0,22);c.fillStyle='#5a1f15';c.fillText(m.label,0,22);c.restore();
+   c.restore();
+   this.name(c,m.label,p.x,p.y+22,{size:12,spacing:.3,color:'#5a1f15',alpha:1});
+
   }
  }
  era(){return politicalEra((this.world?.startYearBCE||240)-Math.floor((this.world?.day||0)/360));}
@@ -370,13 +447,13 @@ export class RegionalView extends AtlasView{
    const harbour=townOf(w.options.scenario)?.harbour,course=(m.distant&&harbour?seaRoute(harbour,m):[[home.lon,home.lat],at]).map(([lon,lat])=>this.project(lon,lat)),a=course[0],b=course.at(-1);
    if(Math.hypot(b.x-a.x,b.y-a.y)<24)continue;
    const legs=course.slice(1).map((p,i)=>Math.hypot(p.x-course[i].x,p.y-course[i].y)),whole=legs.reduce((n,d)=>n+d,0);
-   const days=2*(passage(w,v.market,v.mode)??10)+2,left=Math.max(0,v.returns-w.day),f=1-left/days,k=f<.5?f*2:(1-f)*2,label=`${f<.5?'→':'←'} ${m.name} · ${left} d`;
+   const days=2*(passage(w,v.market,v.mode)??10)+2,left=Math.max(0,v.returns-w.day),f=1-(left-(this.dayFraction||0))/days,k=f<.5?f*2:(1-f)*2,label=`${f<.5?'→':'←'} ${m.name} · ${left} d`;
    let run=k*whole,i=0;while(i<legs.length-1&&run>legs[i])run-=legs[i++];
    const x=course[i].x+(course[i+1].x-course[i].x)*run/(legs[i]||1),y=course[i].y+(course[i+1].y-course[i].y)*run/(legs[i]||1);
    c.save();c.setLineDash([6,5]);c.strokeStyle='#6e1f16cc';c.lineWidth=1.6;c.lineJoin='round';c.beginPath();course.forEach((p,j)=>j?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.stroke();c.setLineDash([]);
    if(this.miniature(c,v.mode==='road'?'caravan':'ship',x,y,(b.x<a.x)===(f<.5)))c.translate(0,21);
    else {c.fillStyle=v.mode==='road'?'#e9d29a':'#f3e7c6';c.strokeStyle='#6e1f16';c.lineWidth=2;c.beginPath();c.arc(x,y,7,0,7);c.fill();c.stroke();}
-   c.font='bold 11px Palatino Linotype, Palatino, Book Antiqua, Georgia';c.textAlign='left';c.lineJoin='round';c.lineWidth=3;c.strokeStyle='#f1e7c8';c.strokeText(label,x+11,y+4);c.fillStyle='#3c2d1c';c.fillText(label,x+11,y+4);c.restore();
+   c.restore();this.name(c,label,x,y+24,{size:12,spacing:.3,color:'#3c2d1c',alpha:1});
   }
  }
  /** Messengers, voters, the levy and carts of grain on the roads: a figure on the line to where they are bound, nearer as their days say. */
@@ -384,22 +461,29 @@ export class RegionalView extends AtlasView{
   const w=this.world;if(!w||!home)return;
   const from=this.project(home.lon,home.lat);
   for(const t of travellers(w)){
-   if(t.id.startsWith('voyage-')||(t.id.startsWith('grain-')&&t.mode!=='road'))continue;
+   if(t.id.startsWith('voyage-')||this.shownCargo.has(t.id))continue;
    const at=t.to.rome?PLACE_COORDINATES.Roma:t.to.neighbor!==undefined?PLACE_COORDINATES[w.neighbors[t.to.neighbor]?.name]:null;if(!at)continue;
-   const to=this.project(...at),x=from.x+(to.x-from.x)*t.k,y=from.y+(to.y-from.y)*t.k,label=`${t.out?'→':'←'} ${t.label} · ${Math.max(0,t.left)} d`;
+   const to=this.project(...at),course=this.routesDrawn.get(t.to.neighbor+'/'+t.mode);
+   const k=Math.min(1,Math.max(0,t.k+(t.out?1:-1)*(this.dayFraction||0)/Math.max(1,t.span)));
+   const {x,y}=travelPoint(course??[from,to],k),label=`${t.out?'→':'←'} ${t.label} · ${Math.max(0,t.left)} d`;
    if(Math.hypot(to.x-from.x,to.y-from.y)<24)continue;
-   c.save();c.setLineDash([3,4]);c.strokeStyle='#3c2d1c99';c.lineWidth=1.4;c.beginPath();c.moveTo(from.x,from.y);c.lineTo(x,y);c.stroke();c.setLineDash([]);
+   c.save();c.setLineDash([3,4]);c.strokeStyle='#3c2d1c99';c.lineWidth=1.4;if(!course){c.beginPath();c.moveTo(from.x,from.y);c.lineTo(x,y);c.stroke();}c.setLineDash([]);
    if(this.miniature(c,t.kind,x,y,(to.x<from.x)===t.out))c.translate(0,21);
    else {c.fillStyle=t.kind==='soldiers'?'#a5483a':t.kind==='voters'?'#efe9da':t.kind==='envoy'?'#d9b25a':'#e9d29a';c.strokeStyle='#3c2d1c';c.lineWidth=2;c.beginPath();c.moveTo(x,y-8);c.lineTo(x+7,y);c.lineTo(x,y+8);c.lineTo(x-7,y);c.closePath();c.fill();c.stroke();}
-   c.font='bold 11px Palatino Linotype, Palatino, Book Antiqua, Georgia';c.textAlign='left';c.lineJoin='round';c.lineWidth=3;c.strokeStyle='#f1e7c8';c.strokeText(label,x+11,y+4);c.fillStyle='#3c2d1c';c.fillText(label,x+11,y+4);c.restore();
+   c.restore();this.name(c,label,x,y+24,{size:12,spacing:.3,color:'#3c2d1c',alpha:1});
   }
  }
  furniture(c){
   const world=this.level==='world',home=placeForWorld(this.world),year=(this.world?.startYearBCE||240)-Math.floor((this.world?.day||0)/360);
   const seas=world?WORLD_SEAS:this.profile?this.profile.seas.map(([name,lon,lat])=>[name,lon,lat,17,0]):[['Mare Tyrrhenum',11.96,41.59,17,0]];
   const z=world?Math.sqrt(this.camera.zoom/1.4):1;
-  for(const [name,lon,lat,size,angle] of seas){const p=this.project(lon,lat);if(p.x>90&&p.x<this.width-90&&p.y>80&&p.y<this.height-80)mapName(c,name,p.x,p.y,{size:Math.round(size*z),spacing:5*z,angle,color:'#e9f0e0',halo:'#2a4b5600',alpha:.72});}
-  if(!world&&this.profile){this.taken=[...this.towns.boxes,...this.landNames];for(const [name,lon,lat] of this.profile.riverNames){const p=this.project(lon,lat);this.name(c,name,p.x,p.y,{size:12,spacing:1.5,color:'#24566a',alpha:.95});}}
+  if(world)for(const r of this.era().realms){
+   if(this.markers.some(m=>m.labelBox&&m.place.name===r.name))continue;
+   const p=this.project(...r.at);
+   if(p.x>40&&p.x<this.width-40&&p.y>60&&p.y<this.height-40)this.name(c,r.name,p.x,p.y,{size:Math.round(13*z),spacing:2.2*z,color:POWER_STYLE[r.kind].ink,alpha:.92});
+  }
+  for(const [name,lon,lat,size,angle] of seas){const p=this.project(lon,lat);if(p.x>90&&p.x<this.width-90&&p.y>80&&p.y<this.height-80)this.name(c,name,p.x,p.y,{size:Math.round(size*z),spacing:5*z,angle,color:'#e9f0e0',halo:'#2a4b5600',alpha:.72});}
+  if(!world&&this.profile){for(const [name,lon,lat] of this.profile.riverNames){const p=this.project(lon,lat);this.name(c,name,p.x,p.y,{size:12,spacing:1.5,color:'#24566a',alpha:.95});}}
   // On a phone the place picker lies where the cartouche would, and names the sheet already.
   if(this.width>=560)cartouche(c,96,96,world?this.era().label:`Territory of ${home?.name??'the town'}`,`${year} BCE · ${world?'powers and frontiers':'relief, woods, rivers and roads'}`);
   compassRose(c,this.width-64,205,32);

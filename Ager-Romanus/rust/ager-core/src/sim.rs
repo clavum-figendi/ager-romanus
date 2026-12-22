@@ -265,6 +265,9 @@ pub fn syntax(c: &V, w: &W) -> bool {
     let Some(ty) = safe_command_type(c) else { return false };
     if ty.starts_with("economy.") { return w.get("options").t("economyRevision") && eco::economy_syntax(c); }
     if &*ty == "fire.fight" { return fire::has_spatial_fire(w) && c.len() == 2 && int(&c.get("tile"), 0.0, tile_max(w)); }
+    if matches!(&*ty, "demolish" | "relocate") {
+        return int(&c.get("tile"), 0.0, tile_max(w)) && if &*ty == "demolish" { c.len() == 2 } else { c.len() == 3 && int(&c.get("to"), 0.0, tile_max(w)) };
+    }
     if &*ty == "construction.cancel" { return c.len() == 2 && int(&c.get("tile"), 0.0, tile_max(w)); }
     if &*ty == "construction.set" { return contracts::new_contracts(w) && c.len() == 4 && ["tile", "priority", "crew"].iter().all(|k| c.has(k)) && int(&c.get("tile"), 0.0, tile_max(w)) && int(&c.get("priority"), 0.0, 10.0) && int(&c.get("crew"), 0.0, 24.0); }
     if ty.starts_with("governance.") { return gov::republican_governance(w) && gov::governance_syntax(c); }
@@ -331,6 +334,15 @@ fn errand(w: &W, e: &V) -> R<()> {
     match validate(w, &c)? { Some(issue) => report_s(w, "region", "An errand comes to nothing", &issue.sv("message"), "significant"), None => { apply(w, &c)?; } }
     Ok(())
 }
+fn removable_work(w: &W, t: &V) -> Option<String> {
+    if !t.is("owner", "public") { return None; }
+    let b = t.get("building");
+    if !b.truthy() {
+        return t.t("road").then(|| (if t.is("terrain", "water") { "bridge" } else { "road" }).to_owned());
+    }
+    let d = building(w, &b.sv("type"));
+    (b.f("progress") == 100.0 && !b.t("private") && d.t("placeable") && !matches!(&*d.sv("role"), "forum" | "housing" | "annex" | "necropolis")).then(|| b.sv("type").to_string())
+}
 fn build_issue(w: &W, c: &V) -> Option<V> {
     let d = building(w, c.get("building").as_str()); let t = w.get("map").get("tiles").getv(&c.get("tile"));
     let auth = w.get("authority"); let own = benefaction(w);
@@ -374,6 +386,14 @@ pub fn validate(w: &W, c: &V) -> R<Option<V>> {
     if !syntax(c, w) { return Ok(Some(fail("MALFORMED", "The command contains an invalid value, is incomplete, or has unexpected fields."))); }
     let auth = w.get("authority");
     Ok(match &*ty {
+        "demolish" | "relocate" => {
+            if !auth.t("construct") || !auth.t("spend") { return Ok(Some(fail("AUTHORITY", "Only the magistrate may remove public works."))); }
+            let id = c.get("tile");
+            let Some(key) = removable_work(w, &w.get("map").get("tiles").getv(&id)) else { return Ok(Some(fail("PROJECT", "Choose a completed public work or road."))); };
+            if w.get("fires").items().iter().any(|f| f.f("tile") == id.n()) || w.get("queue").items().iter().any(|e| matches!(&*e.sv("type"), "quarter" | "water" | "signal") && e.get("data").f("tile") == id.n()) {
+                Some(fail("BUSY", "Wait until the fire or duty here ends."))
+            } else if &*ty == "relocate" { build_issue(w, &obj! {"type" => "build", "tile" => c.get("to"), "building" => key}) } else { None }
+        }
         "construction.cancel" => {
             if !auth.t("construct") { return Ok(Some(fail("AUTHORITY", "Your current office cannot direct public works."))); }
             let t = w.get("map").get("tiles").getv(&c.get("tile")); let b = t.get("building");
@@ -446,6 +466,18 @@ fn apply(w: &W, c: &V) -> R<V> {
             let inner = c.get("command"); let days = crate::realm::errand_days(w, &inner); let (title, text) = errand_title(&inner.sv("type"));
             schedule(w, w.f("day") + days, 2.0, "errand", obj! {"command" => inner, "sent" => w.f("day")}, 0.0);
             report(w, "region", title, &format!("{text} The business will be done in {} days.", num_to_string(days)));
+        }
+        "demolish" | "relocate" => {
+            let tiles = w.get("map").get("tiles");
+            let t = tiles.getv(&c.get("tile"));
+            let key = removable_work(w, &t).unwrap();
+            if t.t("building") {
+                for o in tiles.items() { let b = o.get("building"); if b.is("type", "annex") && b.f("of") == t.f("id") { o.set("building", V::Null); } }
+                t.set("building", V::Null);
+            } else { t.set("road", false); }
+            report(w, "construction", "Public work removed", &format!("Parcel {} cleared. No materials were recovered.", num_to_string(t.f("id") + 1.0)));
+            refresh(w)?;
+            if &*ty == "relocate" { return apply(w, &obj! {"type" => "build", "tile" => c.get("to"), "building" => key}); }
         }
         "construction.cancel" => {
             let t = w.get("map").get("tiles").getv(&c.get("tile")); let d = building(w, &t.get("building").sv("type")); let share = (100.0 - t.get("building").f("progress")) / 100.0;

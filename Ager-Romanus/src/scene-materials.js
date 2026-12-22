@@ -198,7 +198,7 @@ export function createGeometries(detail='economy'){
  const profilePot = hi
    ? [[.02,0],[.04,.008],[.07,.035],[.09,.12],[.088,.14],[.065,.18],[.035,.2],[.035,.223],[.042,.23],[.042,.24],[.028,.24],[.028,.20],[0,.185]]
    : [[.02,0],[.073,.055],[.09,.12],[.076,.166],[.034,.201],[.035,.223],[.042,.23],[.042,.24],[.028,.24],[.028,.20],[0,.185]];
- const forumPot=new THREE.LatheGeometry(profilePot.map(([r,y])=>new THREE.Vector2(r,y)),hi?24:12);
+ const forumPot=new THREE.LatheGeometry(profilePot.map(([r,y])=>new THREE.Vector2(r,y)),hi?32:20);
  // Triangular prism with its ridge along x: pediments and gables.
  const prism=new THREE.CylinderGeometry(1,1,1,3,1,false);prism.rotateZ(Math.PI/2);prism.rotateX(-Math.PI/2);prism.translate(0,.5,0);prism.scale(1,1/1.5,1/1.7320508);prism.computeVertexNormals();
  const column=new THREE.CylinderGeometry(1,1,1,hi?14:8,1,false);

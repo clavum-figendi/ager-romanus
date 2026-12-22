@@ -2,7 +2,8 @@
 // a client preference store, never campaign state.
 import {remembrance,titulus,titulusMeaning,fateOf} from './town-fates.js';
 import {appointed,hearing} from './civic-year.js';
-import {hearingPanel} from './civic-ui.js';
+import {streetCase} from './street-business.js';
+import {hearingPanel,docketPanel} from './civic-ui.js';
 import { mandates, pledgePanel, pledgeStatus } from './mandates.js';
 import { ico } from './icons.js';
 import { foodSummary, escapeHTML as e, outOfOffice, passedOver, whereabouts } from './view.js';
@@ -98,7 +99,7 @@ export function goalsCard(w, ui, progress) {
   const done = set ? set.goals.filter(g => g.state === 'done' || g.state === 'met' || g.state === 'holding').length : 0;
   if (set && w.day >= set.deadline) return `<button class="goals-head compact" data-panel="goals">${ico('laurel',22)}<span>Closing account · ${done}/${set.goals.length}</span></button>`;
   const pledge = w.promise ? pledgeStatus(w,w.promise.pledge) : null;
-  const dispute=hearing(w);
+  const dispute=hearing(w)??streetCase(w);
   const label = dispute?'Hearing · '+(dispute.due-w.day)+' d':pledge ? (pledge.kept ? '✓ ' : '') + pledge.name : 'Choose a promise';
   const link = set && mandates[w.options.scenario] && w.settlement && w.options.information !== 'strict' && (pledge || w.day < set.deadline) ? `<button class="promise" data-panel="goals">${ico('laurel',16)}${e(label)}</button>` : '';
   return `<button class="goals-head compact" data-panel="goals">${ico('milestone', 22)}<span>${set ? `Goals ${done}/${set.goals.length} · ` : ''}${e(s.rank)} <b>${s.score}</b></span></button>${link}`;
@@ -130,7 +131,7 @@ export function goalsPanel(w, ui, progress) {
          ${ui.shared ? '' : `<div class="button-row"><button class="primary" data-action="continue-town">Continue playing</button>
          <button class="secondary" data-action="menu">Save and return to title</button></div>`} `
       : `<p class="intro">Year ${year + 1} of ${years} · ${appointed(w)?'Command review':'Election'} every year. Milestones stay earned. Food and reserves can slip before the accounts close.</p>`;
-    head = introduction + hearingPanel(w) + `${passedOver(w) ? `<div class="verdict-card">${ico('laurel', 34)}<div><strong>Passed over</strong><p>Three votes running the town has chosen another household. Your friends at Rome write that the family should look to its estates. The record below is what your years in office amount to; you may campaign on, watch the town under other hands, or begin again elsewhere.</p><div class="button-row"><button class="secondary" data-panel="society">Campaign on</button><button class="secondary" data-action="menu">Begin again</button></div></div></div>` : ''}${appointed(w)&&outOfOffice(w)?'<p>Recalled. The next review can restore your commission.</p>':outOfOffice(w) && !passedOver(w) ? `<p class="small">${ico('laurel', 18)} You are out of office. Until you win the next vote you cannot spend public money or set taxes. <button class="text-button" data-panel="society">Campaign ↗</button></p>` : ''}${accounts(w,set,progress.campaigns[campaignKey(w)] ?? {})}${pledgePanel(w, set.deadline)}`;
+    head = introduction + hearingPanel(w) + docketPanel(w) + `${passedOver(w) ? `<div class="verdict-card">${ico('laurel', 34)}<div><strong>Passed over</strong><p>Three votes running the town has chosen another household. Your friends at Rome write that the family should look to its estates. The record below is what your years in office amount to; you may campaign on, watch the town under other hands, or begin again elsewhere.</p><div class="button-row"><button class="secondary" data-panel="society">Campaign on</button><button class="secondary" data-action="menu">Begin again</button></div></div></div>` : ''}${appointed(w)&&outOfOffice(w)?'<p>Recalled. The next review can restore your commission.</p>':outOfOffice(w) && !passedOver(w) ? `<p class="small">${ico('laurel', 18)} You are out of office. Until you win the next vote you cannot spend public money or set taxes. <button class="text-button" data-panel="society">Campaign ↗</button></p>` : ''}${accounts(w,set,progress.campaigns[campaignKey(w)] ?? {})}${pledgePanel(w, set.deadline)}`;
   }
   // A lesson teaches one thing: the town's standing and its honours wait for a real campaign.
   if (set?.kind === 'lesson') return head;

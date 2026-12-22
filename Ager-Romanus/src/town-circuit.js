@@ -165,8 +165,43 @@ function straightened(points, closed) {
   runs.forEach((r, i) => out.push(...meet(runs[(i + runs.length - 1) % runs.length].line, r.line, r.at)));
   return out;
 }
+// Approximate ridgelines, not excavated wall coordinates. Keep the town
+// road ring inside the curtain and take in the spurs overlooking it.
+export function hillCircuit(map,place,points) {
+  if(!['cosa','alba-fucens'].includes(place)||points.length<3)return points;
+  const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  if(x1-x0<6||y1-y0<6)return points;
+  const rim=points.slice();
+  for(const side of [-1,1])for(const axis of [0,1]){
+    const left=axis?y0:x0,right=axis?y1:x1;
+    const edge=axis?(side<0?x0:x1):(side<0?y0:y1);
+    let top=null,best=-Infinity;
+    for(const t of map.tiles){
+      const u=(axis?t.y:t.x)+.5,v=(axis?t.x:t.y)+.5,d=(v-edge)*side;
+      if(d<.4||d>(place==='cosa'?3:4)||u<left+1||u>right-1||t.terrain==='water'||t.building||t.road)continue;
+      const score=(t.elevation??0)+(t.terrain==='hill'?6:0)+d-Math.abs(u-(left+right)/2)*.2;
+      if(score>best){best=score;top=[t.x+.5,t.y+.5];}
+    }
+    if(top)rim.push(top);
+  }
+  rim.sort(([x,y],[u,v])=>x-u||y-v);
+  const arc=list=>{
+    const hull=[];
+    for(const p of list){
+      while(hull.length>=2){
+        const a=hull.at(-2),b=hull.at(-1);
+        if((b[0]-a[0])*(p[1]-a[1])>(b[1]-a[1])*(p[0]-a[0]))break;
+        hull.pop();
+      }
+      hull.push(p);
+    }
+    return hull.slice(0,-1);
+  };
+  return [...arc(rim),...arc(rim.reverse())];
+}
 /** Wall runs as { points, closed }. */
-export function townWalls(map) {
+export function townWalls(map,place) {
   const { width: W, height: H, tiles } = map, mask = enceinte(map), out = new Map(), into = new Map(), key = (x, y) => y * (W + 1) + x;
   const edge = (x0, y0, x1, y1) => { const k = key(x0, y0); if (!out.has(k)) out.set(k, []); out.get(k).push([x1, y1]); into.set(key(x1, y1), (into.get(key(x1, y1)) ?? 0) + 1); };
   const wall = (x, y) => !(x >= 0 && y >= 0 && x < W && y < H) ? false : !mask[y * W + x] && tiles[y * W + x].terrain !== 'water';
@@ -189,7 +224,7 @@ export function townWalls(map) {
   const trace = start => { const points = [start]; for (let p = step(start, null); p; p = step(p, points.at(-2))) points.push(p); return points; };
   const runs = [];
   for (const [k, ends] of out) while (ends.length && !into.get(k)) runs.push({ points: straighten(trace([k % (W + 1), Math.floor(k / (W + 1))]), false), closed: false });
-  for (const [k, ends] of out) while (ends.length) { const loop = trace([k % (W + 1), Math.floor(k / (W + 1))]); runs.push({ points: straighten(loop.slice(0, -1), true), closed: true }); }
+  for (const [k, ends] of out) while (ends.length) { const loop = trace([k % (W + 1), Math.floor(k / (W + 1))]); runs.push({ points: hillCircuit(map,place,straighten(loop.slice(0, -1), true)), closed: true }); }
   // A scrap of wall a parcel or two long is no circuit.
   return runs.filter(r => r.points.length > 1 && (r.closed || r.points.reduce((n, p, i) => i ? n + Math.hypot(p[0] - r.points[i - 1][0], p[1] - r.points[i - 1][1]) : 0, 0) > 2.5));
 }
@@ -212,11 +247,11 @@ function crossings(a, b, lines) {
  * on its two exposed sides). `towers: false` leaves them out, for a circuit known to have had none.
  * Every piece carries `turn`, the bearing of its face, so that gates and towers stand square to the wall.
  */
-export function wallPieces(map, { towers = true } = {}) {
+export function wallPieces(map, { towers = true,place } = {}) {
   const { width: W, height: H, tiles } = map, pieces = [], tile = (x, y) => x >= 0 && y >= 0 && x < W && y < H ? tiles[Math.floor(y) * W + Math.floor(x)] : null;
   const wet = (x, y) => (tile(x, y)?.terrain ?? 'water') === 'water', lines = streetPlan(map).lines;
   const tower = (x, y, turn) => { if (towers && !wet(x, y) && !pieces.some(p => p.kind !== 'wall' && Math.hypot(p.x - x, p.y - y) < 1.4)) pieces.push({ kind: 'tower', x, y, turn }); };
-  for (const { points, closed } of townWalls(map)) {
+  for (const { points, closed } of townWalls(map,place)) {
     const n = points.length, faces = closed ? n : n - 1;
     // Gates first, so that no tower is set in a gateway.
     const gates = [];

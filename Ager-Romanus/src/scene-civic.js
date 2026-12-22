@@ -86,7 +86,8 @@ export function forumCourt(put,x,y,z,early=false,place='',camp=false){
  for(const u of [-.32,-.205,-.09])at('sphere','bronze',u,.099,.327,.023,.024,.012);
  for(let i=0;i<3;i++)box('stone',-.205,.057+i*.021,.408-i*.032,.23,.029+i*.042,.034);
  if(early){
-  box('wood',.202,.105,.219,.24,.035,.095);
+  for(const dz of [-.034,0,.034])box('wood',.202,.105,.219+dz,.25,.032,.031);
+  box('timber',.202,.073,.219,.19,.02,.021);
   for(const s of [-1,1])box('stone',.202+s*.091,.07,.219,.032,.079,.08);
  }else{
  box('stone',.202,.135,.219,.137,.20,.126);
@@ -100,7 +101,12 @@ export function forumCourt(put,x,y,z,early=false,place='',camp=false){
   at('solid','bronze',.202+s*.059,.421+s*.034,.219,.011,.114,.011,0,0,-.68);
  }
  }
- for(let i=0;i<3;i++)at('forumPot','pot',.282+i*.069,.041,.372,.32,.33+i*.034,.32);
+ for(let i=0;i<3;i++){
+  const x=.282+i*.069,h=.33+i*.034;
+  at('forumPot','pot',x,.041,.372,.32,h,.32);
+  at('cylinder','red',x,.041+h*.144,.372,.029,h*.014,.029);
+  for(const side of [-1,1])at('handle','pot',x,.041,.372,1.18,h*2.08,1.18,0,side>0?0:Math.PI);
+ }
 }
 
 // A wall tower of the middle Republic: a square of the same masonry as the curtain, a storey higher than the wall

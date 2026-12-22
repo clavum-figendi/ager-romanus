@@ -1,5 +1,6 @@
 import {appraisal,hearing,epilogue,objection,effectText} from './civic-year.js';
 import {formations,watchIssue} from './encounter.js';
+import {brokerQuote} from './sim.js';
 import {ico} from './icons.js';
 import {escapeHTML as e} from './view.js';
 
@@ -31,5 +32,34 @@ export function watchPanel(w){
  ${g.last?`<p>Day ${g.day} · ${{held:'Held',retreat:'Driven back',withdraw:'Withdrew'}[g.last]}</p>`:''}
  <div class="button-row">${Object.entries(formations).map(([k,name])=>`<button class="secondary" aria-pressed="${k===g.formation}" data-formation="${k}" ${watchIssue(w,k)?'disabled':''}>${name}</button>`).join('')}</div>
  <p class="small">${notes[g.formation]} ${locked?'Orders locked during contact.':'Standing orders last until changed.'} Morale shifts strength by one point per two above or below 60 and tends back to 60 in quiet months.</p>
- <details><summary>Compare orders</summary>${Object.keys(notes).map(k=>`<p><b>${formations[k]}</b> · ${notes[k]}</p>`).join('')}</details></section>`;
+ ${gatePanel(w)}<details><summary>Compare orders</summary>${Object.keys(notes).map(k=>`<p><b>${formations[k]}</b> · ${notes[k]}</p>`).join('')}</details></section>`;
+}
+
+import {streetCase,caseIssue,streetOrder,gateIssue,patrol} from './street-business.js';
+export function docketPanel(w){
+ const h=streetCase(w);
+ if(!h)return '';
+ return `<section class="petition civic-case"><h3>${e(h.title)} · ${h.stage}/2</h3>
+ <small>Reconstructed local dispute · ${h.wait?'Returns in '+h.wait:'Closes in '+(h.due-w.day)} days</small>
+ ${h.wait?'':`<p>${e(h.text)}</p><div class="pledges">${h.options.map((option,i)=>{
+  const reason=caseIssue(w,{site:h.site,stage:h.stage,choice:i+1});
+  return `<article><button class="secondary" data-action="case-order" data-site="${h.site}" data-stage="${h.stage}" data-choice="${i+1}" ${reason?'disabled':''}>${e(option.name)}</button><p>${effectText(option)}</p><small>${reason}</small></article>`;
+ }).join('')}</div>`}</section>`;
+}
+function gatePanel(w){
+ const barred=streetOrder(w,'civic.gates'),active=barred?.command.barred,route=patrol(w);
+ const why=gateIssue(w,{type:'civic.gates',barred:!active});
+ return `<p><button class="secondary" data-action="gate-watch" data-watch="${!active}" ${why?'disabled':''}>${active?'Stand down the extra watch':'Double the gate watch'}</button> ${active?barred.day+60-w.day+' days left':'60 coins · 60 days'} · +10 defence</p>
+ <small>${why} ${route.length?'Patrol from #'+(route[0]+1)+' to #'+(route.at(-1)+1)+' · '+(streetOrder(w,'civic.patrol').day+60-w.day)+' days left. ':''}Select two streets on the town map to post a fire patrol.</small>`;
+}
+export function brokerPanel(w){
+ if(!w.civic)return '';
+ return `<details class="street-bid"><summary>Bargain for 200 grain</summary>
+ <p>One offer a day. A seller needs 40 trust to grant 5% off, 60 for 10%. A refusal costs you the day. Keep the full price in reserve.</p>
+ ${w.neighbors.map((n,i)=>{
+  const q=brokerQuote(w,i);
+  const trust=w.options.information==='strict'?'':' · '+n.trust+' trust';
+  const offers=q?[5,10].map(d=>`<button class="secondary" data-action="bid" data-seller="${i}" data-off="${d}">−${d}% · ${Math.ceil(q.cost*(100-d)/100)} coins</button>`).join(' '):'No route available';
+  return `<div>${e(n.name)}${trust} ${q?'· '+q.days+' days':''}<br>${offers}</div>`;
+ }).join('')}</details>`;
 }

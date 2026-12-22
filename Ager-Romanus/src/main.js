@@ -1,3 +1,5 @@
+import {removableWork} from './sim.js';
+import {housingLens} from './settlement-ui.js';
 import {bindWalkStick} from './walk-stick.js';
 import {electionForecast} from './society.js';
 import {petitionChoices} from './petition-ui.js';
@@ -221,6 +223,10 @@ document.addEventListener('pointerdown', ev => { tipTouch = ev.pointerType === '
 document.addEventListener('pointerup', ev => { const b = ev.target.closest?.('button:disabled'), why = b?.title || b?.dataset.tip; if (why) notify(why, true); }, true);
 
 // ── Session state ───────────────────────────────────────────────────────────
+import {docketPanel,brokerPanel} from './civic-ui.js';
+import {gateIssue,patrolPath,canvasser} from './street-business.js';
+let patrolStart=null;
+let clearance = null;
 let world = createWorld(240, { content: bundledContent() }), started = false, paused = true, speed = 1, selected = null, tool = null, panel = null, modalFocus = null, wasPaused = true, lastEvent = -1, feastDay = -1, saveStatus = '', historyKey = null, logFilter = 'all', landFilter = 'public', lastSave = 0, lastRender = 0;
 let BUILDINGS = getBuildings(world);
 const dateLabel = day => calendarDate(day, world.startYearBCE ?? 240);
@@ -328,8 +334,8 @@ function setAtlasLevel(level) {
   for (const place of atlas.places()) select.add(new Option(place.name, place.id));
   select.value = value;
   const outward = $('[data-action="outer-atlas"]');
-  outward.textContent = level === 'world' ? 'Latium' : 'World';
-  outward.dataset.tip = level === 'world' ? 'Back to Latium' : 'Mediterranean';
+  outward.textContent = level === 'world' ? 'Region' : 'World';
+  outward.dataset.tip = level === 'world' ? 'Back to region' : 'Mediterranean';
   outward.setAttribute('aria-label', outward.dataset.tip);
   markScale();
 }
@@ -359,7 +365,7 @@ function updateRuralInspector() {
 window.addEventListener('resize', () => rural.resize());
 const sourceHints = new CivilopediaHints();
 
-function setViewLevel(level) {
+function setViewLevel(level) { patrolStart=null; clearance=null;
   if (!['city', 'hinterland', 'world'].includes(level)) return;
   if (!unlocked('view', level)) { notify(opensWith('view', level), false, 'hourglass'); return; }
   if (level !== 'city' && walking()) toggleWalk(false);
@@ -380,6 +386,10 @@ function setViewLevel(level) {
   $('#inspector').hidden = !city || selected === null;
   $('#atlas-inspector').hidden = true;
   $('.atlas-finder').hidden = level !== 'world';
+  const relief=$('[data-action="country-relief"]');
+  relief.hidden=!rural.model?.geo;
+  relief.textContent=rural.relief?'Illustrated':'3D relief';
+  relief.setAttribute('aria-pressed',String(!!rural.relief));
   $('.rural-finder').hidden = level !== 'hinterland'; $('#rural-key').hidden = level !== 'hinterland';
   $('.works').hidden = !city;
   $('.chart-room').hidden = !started;
@@ -512,7 +522,7 @@ function renderBuildTray() {
     const d = BUILDINGS[key];
     if (!unlocked('tool', key)) return `<button class="card locked" disabled data-tip="${e(opensWith('tool', key))}" aria-label="${e(`${d.name}. ${opensWith('tool', key)}`)}"><span class="card-art">${catalogueArt(key)}</span><span class="card-name">${e(nameOf(key))}</span><span class="card-why">${e(opensWith('tool', key))}</span></button>`;
     const eligible = world.map.tiles.some(t => siteCheck(world, key, t.id).ok);
-    return `<button class="card ${eligible ? '' : 'blocked'} ${tool === key ? 'active' : ''}${key === next ? ' asked' : ''}" data-tool="${e(key)}" aria-label="Build ${e(d.name)}" data-tip="${e(d.description)}"><span class="card-art">${catalogueArt(key)}</span><span class="card-name">${e(nameOf(key))}</span>${eraNote(world, d) || costChips(own ? { ...d, cost: benefactionCost(d) } : d, { own }) + (eligible ? '' : `<span class="card-why">${e(whyBlocked(d, own))}</span>`)}</button>`;
+    return `<button class="card ${eligible ? '' : 'blocked'} ${tool === key ? 'active' : ''}${key === next ? ' asked' : ''}" data-tool="${e(key)}" aria-label="Build ${e(d.name)}" data-tip="${e(eraNote(world,d)?d.history??d.description:d.description)}"><span class="card-art">${catalogueArt(key)}</span><span class="card-name">${e(nameOf(key))}</span>${eraNote(world, d) || costChips(own ? { ...d, cost: benefactionCost(d) } : d, { own }) + (eligible ? '' : `<span class="card-why">${e(whyBlocked(d, own))}</span>`)}</button>`;
   }).join('');
   const many = (group?.items?.length ?? 0) > 5; $('#build-tray').classList.toggle('many', many); $('#build-tray').style.setProperty('--cols', many ? Math.ceil(group.items.length / 2) : '');
   $('#build-tray').scrollTop = 0;
@@ -777,6 +787,9 @@ function updateHUD(redraw = false, effects = []) {
   const nundinae = world.settlement && world.day % NUNDINAE === 0;
   // The same English date the chronicle and every panel use; the Roman reckoning is in the tooltip and the almanac.
   $('#date-label').textContent = dayLabel(world, world.day);
+  const drift=$('#civil-drift');
+  drift.hidden=when.civil.julian||!(when.civil.ahead>20);
+  drift.textContent=drift.hidden?'':'Calendar '+when.civil.ahead+' days ahead';
   $('#year-label').textContent = nundinae ? `Nundinae · ${when.yearLabel}` : world.settlement?.realm && comitial(world, world.day) ? `Comitial day · ${when.yearLabel}` : when.yearLabel;
   const s = season(world.day);
   if ($('#season-ico').dataset.s !== s) { $('#season-ico').dataset.s = s; $('#season-ico').innerHTML = ico(s.toLowerCase(), 34); }
@@ -957,6 +970,7 @@ function applyLessonGates() {
   // A switch with one position is no switch.
   $('.scales').classList.toggle('lesson-hidden', !lesson && $$('.scales button:not(.lesson-hidden)').length < 2);
   for (const b of $$('#lens-list [data-overlay]')) keep(b, lenses(b.dataset.overlay));
+  for(const k of ['thirsty','needs'])$('#lens-list [data-overlay="'+k+'"]').hidden=!world.settlement;
   $('#lens-list [data-overlay="wetness"]').hidden=!started||!canTend(world);
   $('#lens-list [data-overlay="signals"]').hidden=!started||!canSignal(world);
   keep($('.lenses'), lesson ? !!lesson.overlays?.length : unlocked('lens', 'access'));
@@ -1246,6 +1260,8 @@ function renderUnit(info) {
    <div class="ins-head"><h3>${e(info.title)}</h3><span class="owner">${ico(info.kind === 'boat' ? 'landing' : info.icon, 20)}</span></div>
    ${info.progress !== undefined ? `<div class="journey" title="${Math.round(info.progress * 100)}% of the way"><i style="width:${(info.progress * 100).toFixed(1)}%"></i></div>` : ''}
    <div class="facts"><p class="lead">${e(info.text)}</p><ul>${info.rows.map(([k, v, icon]) => `<li>${ico(icon, 18)}<span><b>${e(k)}</b> ${e(v)}</span></li>`).join('')}</ul></div>
+   ${info.audience?`<button class="act wide" data-panel="${info.audience}">${info.audience==='council'?'Hear the petition':'See the candidates'}</button>`:''}
+   ${info.grain?renderer.tracking?'<button class="act wide" data-action="deselect">Stop following</button>':'<button class="act wide" data-action="grain-cart">Follow the grain cart</button>':''}
    ${info.tile !== undefined ? `<div class="ins-actions"><button class="act wide" data-action="unit-place" data-tile="${info.tile}">${ico('landscape', 26)}<span>Show where it works</span></button></div>` : ''}`;
   paintIcons(box);
 }
@@ -1280,6 +1296,34 @@ function updateInspector() {
   if (t.owner === 'private' && !t.building && t.terrain !== 'field') actions += `<button class="act wide" data-action="purchase">${ico('coin', 26)}<span>Buy parcel</span><span class="chips"><span class="chip">${ico('coin', 16)}120</span></span></button>`;
   if (building) actions += `<p class="hint">${ico(paused ? 'play' : 'hourglass', 18)}${paused ? 'Resume time to build' : 'Builders at work'}</p>`;
   if (building && validateCommand(world, { type: 'construction.cancel', tile: t.id }).ok) { const d = BUILDINGS[t.building.type], share = (100 - t.building.progress) / 100, back = q => Math.floor((q ?? 0) * share); actions += `<button class="act wide" data-action="cancel-project" data-tile="${t.id}">${ico('undo', 26)}<span>Cancel project</span><span class="chips"><span class="chip">${ico('coin', 16)}+${back(d.cost)}</span>${d.timber ? `<span class="chip">${ico('timber', 16)}+${back(d.timber)}</span>` : ''}${d.stone ? `<span class="chip">${ico('stone', 16)}+${back(d.stone)}</span>` : ''}</span></button>`; }
+  if (!tool && !lessonOf(world) && !guided() && !remote.view) {
+    const name = removableWork(world,t);
+    if (clearance && clearance.world === world) {
+      const {tile,move,key} = clearance;
+      const cmd = move ? {type:'relocate',tile,to:t.id} : {type:'demolish',tile};
+      const check = validateCommand(world,cmd), d = BUILDINGS[key];
+      const explain = move && t.id===tile ? 'Select the new parcel on the map.' : check.ok ?
+        (move ? 'Rebuild here for '+d.cost+' coins, '+d.timber+' timber and '+d.stone+' stone in '+d.days+' days.' : 'Remove this work permanently?') : check.message;
+      actions = `<div class="clearance"><b>${move?'Move':'Remove'} ${e(d?.name??key)} · #${tile+1}</b>
+        <p>${e(explain)}</p><p>Clearing the old site ends service immediately and may cut road access. No refund.</p>
+        ${check.ok?'<button class="act" data-action="clear-confirm">Confirm '+(move?'move':'removal')+'</button>':''}
+        <button class="act" data-action="clear-cancel">Cancel</button></div>`;
+    } else if (name && validateCommand(world,{type:'demolish',tile:t.id}).ok) {
+      actions += '<button class="act" data-action="clear-start">Demolish</button><button class="act" data-action="clear-move">Move</button>';
+    }
+  }
+  if (!tool && !remote.view && !lessonOf(world) && !clearance) {
+    if (renderer.trackGrain && ['granary','farm','market','bakery'].includes(t.building?.type)) actions+='<button class="act wide" data-action="grain-cart">Follow the grain cart</button>';
+    if (t.building?.type==='market') actions+=brokerPanel(world);
+    if (world.civic && t.road) {
+      if (patrolStart?.world!==world) actions+='<button class="act wide" data-action="patrol-start">Start a patrol here</button>';
+      else {
+        const tile=patrolStart.tile,why=gateIssue(world,{type:'civic.patrol',tile,to:t.id});
+        actions+=`<div class="clearance">Fire patrol from #${tile+1} · 48 coins · 60 days<p>${why||patrolPath(world.map,tile,t.id).length+' parcels. Replaces the current route.'}</p>
+        ${why?'':'<button class="act" data-action="post-patrol">Post patrol</button>'}<button class="act" data-action="end-patrol">Cancel</button></div>`;
+      }
+    }
+  }
   const blaze = world.fires?.find(f => f.tile === t.id);
   if (blaze) { const fight = validateCommand(world, { type: 'fire.fight', tile: t.id }); actions = `<p class="burning">${ico('fire', 26)}<span>On fire</span><b>${'▮'.repeat(blaze.intensity)}${'▯'.repeat(5 - blaze.intensity)}</b></p>` + (fight.ok ? `<button class="act primary wide" data-action="fight-fire">${ico('bucket', 26)}<span>Send a bucket chain</span><span class="chips"><span class="chip">${ico('coin', 16)}${BUCKET_CHAIN.coins}</span><span class="chip">${ico('people', 16)}${BUCKET_CHAIN.labor}</span></span></button>` : `<p class="why">${ico('cross', 18)}${e(fight.message)}</p>`) + actions; }
   else if (t.building?.condition === 0 && t.building.progress === 100) actions += `<p class="why">${ico('fire', 18)}Burned out</p>`;
@@ -1325,6 +1369,7 @@ function updateInspector() {
 function selectTile(id) {
   if (!started || viewLevel !== 'city') return;
   if (world.map.tiles[id]?.building?.type === 'annex') id = world.map.tiles[id].building.of; // a large work's other parcels
+  if (!clearance?.move || id===null) clearance=null;
   selected = id; renderer.setSelected(id); hideHoverCard();
   if (blueprint && id !== null) {
     if (!blueprintContext || !localContextCurrent(blueprintContext)) { clearTool(); notify('Blueprint cancelled: the campaign changed.', true); return; }
@@ -1432,7 +1477,7 @@ function hoverTile(id) {
   if (scroll && pending) box.querySelector('.pl-main').scrollTop = scroll;
 }
 
-function chooseTool(key) {
+function chooseTool(key) { patrolStart=null; clearance=null;
   if (!BUILDINGS[key]?.placeable) return;
   if (!unlocked('tool', key)) { notify(opensWith('tool', key), false, 'hourglass'); return; }
   if (viewLevel !== 'city') setViewLevel('city');
@@ -1455,7 +1500,7 @@ function chooseTool(key) {
   renderer.canvas.focus({ preventScroll: true });
   if (!started) notify('Take office first.', true);
 }
-function clearTool() {
+function clearTool() { patrolStart=null; clearance=null;
   worksPlacement.cancel(); $('#placement').classList.remove('works-preview');
   cancelRoadPlan(); roadMode = false; tool = null; blueprint = null; blueprintContext = null;
   showReach(null);
@@ -1472,6 +1517,8 @@ const LEGENDS = {
   resources: [['#429560', 'Timber'], ['#a292c5', 'Stone & ore'], ['#e7c55d', 'Fields'], ['#529fb4', 'Water']],
   density: [['#df8353', 'Housing'], ['#e3bb67', 'Works'], ['#67a597', 'Open']],
   risk: [['#ff5a14', 'Burning'], ['#c2321c', 'High'], ['#e9d27a', 'Low']],
+  thirsty: [['#c03927','No water'],['#d2ac47','Carried'],['#227f93','Local source']],
+  needs: [['#c03927','Service lost'],['#d2ac47','Needs a service'],['#4f9f62','Ready'],['#2f6f9a','Finest']],
   comfort: COMFORT_LEGEND,
   ground: GROUND_LEGEND,
   wetness: wetColors.map((c,i)=>[c,['Parched','Dry','Balanced','Damp','Saturated'][i]]),
@@ -1482,14 +1529,14 @@ const riskHex = r => { const k = Math.min(1, r / 30), mix = (a, b) => Math.round
 function riskCells() { const roleOf = k => BUILDINGS[k]?.role || k, burning = new Set((world.fires || []).map(f => f.tile)), sites = guardSites(world, roleOf); return world.map.tiles.flatMap(t => burning.has(t.id) ? [{ id: t.id, color: '#ff5a14' }] : (r => r ? [{ id: t.id, color: riskHex(r) }] : [])(fireRisk(world, t, roleOf, sites))); }
 let riskKey = '';
 // Fire risk and comfort share the renderers' custom-overlay channel.
-function refreshRiskOverlay(force = false) { const value = $('#overlay').value; if (!['risk', 'comfort', 'ground', 'signals','wetness'].includes(value)) return; const key = `${value}/${world.day}/${world.weather}/${commandRevision}/${(world.fires || []).map(f => f.tile).join(',')}`; if (!force && key === riskKey) return; riskKey = key; renderer.setCustomOverlay?.(value === 'risk' ? riskCells() : value === 'comfort' ? comfortCells(world) : value==='signals'?signalCells(world):value==='wetness'?wetCells(world):groundCells(world)); }
+function refreshRiskOverlay(force = false) { const value = $('#overlay').value; if (!['risk', 'comfort', 'ground', 'signals','wetness','thirsty','needs'].includes(value)) return; const key = `${value}/${world.day}/${world.weather}/${commandRevision}/${(world.fires || []).map(f => f.tile).join(',')}`; if (!force && key === riskKey) return; riskKey = key; renderer.setCustomOverlay?.(['thirsty','needs'].includes(value)?housingLens(world,value):value === 'risk' ? riskCells() : value === 'comfort' ? comfortCells(world) : value==='signals'?signalCells(world):value==='wetness'?wetCells(world):groundCells(world)); }
 function setOverlay(value) {
   reachShown = false;
   if (value.startsWith('extension:')) { extensions.selectOverlay(value.slice(10)); syncLenses(); return; }
   extensions.clear();
   renderer.setOverlay(value);
   $('#overlay').value = value;
-  if (['risk', 'comfort', 'ground', 'signals','wetness'].includes(value)) refreshRiskOverlay(true);
+  if (['risk', 'comfort', 'ground', 'signals','wetness','thirsty','needs'].includes(value)) refreshRiskOverlay(true);
   const legend = $('#overlay-legend');
   legend.hidden = value === 'none';
   const explanation = value === 'food' ? 'Settlement-wide food access shown on housing; green = secure, red = stressed. Open Households to see who goes short.' : '';
@@ -1928,6 +1975,9 @@ function renderPanelBody() {
   if (panel === 'economy') body.querySelector('.register').insertAdjacentHTML('afterbegin', publicProjectsPanel(world));
   if (panel === 'resources') body.querySelector('.register').insertAdjacentHTML('afterbegin', tradesPanel(world));
   if (panel === 'region') body.querySelector('.register').insertAdjacentHTML('afterbegin', worldPanel(world));
+  if (panel === 'council' && !remote.view) body.querySelector('.register').insertAdjacentHTML('afterbegin',docketPanel(world));
+  if (panel==='region' && renderer.trackGrain && !remote.view && !lessonOf(world))
+    body.insertAdjacentHTML('afterbegin','<button class="secondary" data-action="grain-cart">Follow grain from farm to oven</button>');
   if (panel === 'council' && !remote.view) body.querySelector('.register').insertAdjacentHTML('beforeend', inquestBanner);
   if (panel === 'council') body.querySelector('.register').insertAdjacentHTML('beforeend', standingHTML(settings.standing, institutionalProfile(world)));
   if (panel === 'advisors') {
@@ -2276,6 +2326,7 @@ renderer.onInspect = inquest.inspect;
 function updateWalk() {
   const at = walking() ? renderer.walkInfo?.() : null; inquest.track(at); if (!at) { stepAt = null; return; }
   footsteps(at);
+  if(at.indoors) $('#street-business').hidden=true;
   if (at.indoors) {
     updateHouse(at.indoors); updateAudience(at.indoors);
     const key = `in/${at.indoors.tile}/${at.indoors.room}/${at.seen?.title ?? ''}/${at.seen?.text ?? ''}/${paused}/${houseShown}`; if (key === walkShown) return; walkShown = key;
@@ -2292,7 +2343,20 @@ function updateWalk() {
   const hour = renderer.hourInfo?.(), moon = moonOf(world), night = !!hour?.night;
   // Standing before a public work built in this campaign, its inscription can be read, as on the stone.
   const before = at.raised ? null : workBefore(world, BUILDINGS, at.x, at.z, 1.6, id => !!dedicationAt(world, id)), cut = before === null ? null : dedicationAt(world, before), told = at.following ?? at.seen;
-  const key = `${at.place}/${at.facing}/${hour?.label ?? ''}/${Math.round(moon.elongation / 6)}/${at.raised}/${paused}/${told?.title ?? ''}/${!!at.following}/${cut ? before : ''}/${door?.tile ?? ''}/${world.decisions.length}`; if (key === walkShown) return; walkShown = key;
+  const site=at.raised?null:workBefore(world,BUILDINGS,at.x,at.z,1.9);
+  const key = `${site}/${world.day}/${told?.text}/${at.place}/${at.facing}/${hour?.label ?? ''}/${Math.round(moon.elongation / 6)}/${at.raised}/${paused}/${told?.title ?? ''}/${!!at.following}/${cut ? before : ''}/${door?.tile ?? ''}/${world.decisions.length}`; if (key === walkShown) return; walkShown = key;
+  const business=$('#street-business'),kind=world.map.tiles[site]?.building?.type;
+  const lines=[];
+  if (kind && !lessonOf(world) && !guided()) {
+    lines.push(`<button data-action="street-inspect" data-site="${site}">Inspect ${e(BUILDINGS[kind]?.name??kind)}</button>`);
+    if (!night && kind==='market') lines.push(brokerPanel(world));
+    if (!night && kind==='forum') {
+      if (world.decisions.length) lines.push(`<button data-panel="council">Hear ${e(world.decisions[0].title??'a petition')}</button>`);
+      const rival=canvasser(world);
+      if (rival && world.civic) lines.push(`<button data-panel="society">${e(rival.name)} is canvassing · See the race</button>`);
+    }
+  }
+  business.hidden=!lines.length;business.innerHTML=lines.join(' ');
   // Those with petitions wait at the magistrate's house by day: the street says so, and takes him there.
   const call = $('#walk-call'), waiting = !night && !at.raised && !lessonOf(world) && !remote.view && ownHouse(world, BUILDINGS) !== null ? world.decisions.length : 0; call.hidden = !waiting;
   if (waiting) call.textContent = waiting === 1 ? 'A petitioner waits at your house' : `${waiting} petitioners wait at your house`;
@@ -2525,7 +2589,7 @@ async function action(name, el = null) {
       break;
     case 'close': closePanel(); break;
     case 'cancel-tool': clearTool(); break;
-    case 'deselect': selected = null; showReach(null); renderer.setSelected(null); if (renderer.unit) renderer.selectUnit(null); else updateInspector(); break;
+    case 'deselect': patrolStart=null; clearance=null; selected = null; showReach(null); renderer.setSelected(null); if (renderer.unit) renderer.selectUnit(null); else updateInspector(); break;
     case 'unit-place': { const tile = Number(el.dataset.tile); renderer.selectUnit(null); selectTile(tile); break; }
     case 'confirm-work': confirmWorkPlacement(); break;
     case 'build-selected': if (worksPlacement.pending) confirmWorkPlacement(); else if (tool && selected !== null) commissionWork(selected); break;
@@ -2558,6 +2622,50 @@ async function action(name, el = null) {
       break;
     }
     case 'close-flow': closeFlow(); break;
+    case 'country-relief': {
+      try{
+        const on=rural.toggleRelief();
+        el.textContent=on?'Illustrated':'3D relief';el.setAttribute('aria-pressed',String(on));
+      }catch(error){
+        if(rural.relief)rural.toggleRelief();
+        console.warn(error);notify('3D relief needs WebGL. The illustrated map is available.',true);
+      }
+      break;
+    }
+    case 'case-order': issue({type:'civic.case',site:el.dataset.site,stage:Number(el.dataset.stage),choice:Number(el.dataset.choice)});break;
+    case 'gate-watch': issue({type:'civic.gates',barred:el.dataset.watch==='true'});break;
+    case 'bid': {
+      const before=world.shipments.length;
+      if(issue({type:'civic.bid',neighbor:Number(el.dataset.seller),discount:Number(el.dataset.off)}).ok)notify(world.shipments.length>before?'Your price is agreed. The grain is on its way.':'The broker declines. Try tomorrow.');
+      walkShown='';break;
+    }
+    case 'street-inspect': toggleWalk(false); selectTile(Number(el.dataset.site)); break;
+    case 'grain-cart':
+      if (panel)closePanel();
+      if(viewLevel!=='city')setViewLevel('city');
+      if(walking())toggleWalk(false);
+      if(!renderer.trackGrain?.()) notify('Connect the granary and a home or bakery by road.',true);
+      else if(paused)notify('Resume the calendar to see the cart move.');
+      break;
+    case 'patrol-start': patrolStart={world,tile:selected}; updateInspector();break;
+    case 'post-patrol':
+      if(patrolStart?.world===world&&issue({type:'civic.patrol',tile:patrolStart.tile,to:selected}).ok)patrolStart=null;
+      updateInspector();break;
+    case 'end-patrol': patrolStart=null; updateInspector();break;
+    case 'clear-start': case 'clear-move': {
+      const key=removableWork(world,world.map.tiles[selected]);
+      if(key){clearance={world,tile:selected,key,move:el.dataset.action==='clear-move'};updateInspector();}
+      break;
+    }
+    case 'clear-cancel': clearance=null; updateInspector(); break;
+    case 'clear-confirm': {
+      const plan=clearance;
+      if(!plan || plan.world!==world || plan.key!==removableWork(world,world.map.tiles[plan.tile]))break;
+      const cmd=plan.move?{type:'relocate',tile:plan.tile,to:selected}:{type:'demolish',tile:plan.tile};
+      clearance=null;
+      if(issue(cmd).ok)notify(plan.move?'Site cleared and rebuilding commissioned.':'Site cleared.',false,'tools');
+      showReach(null);updateInspector();break;
+    }
     case 'cancel-project': { const tile = Number(el.dataset.tile); if (Date.now() - confirmedAt < 800) break; if (issue({ type: 'construction.cancel', tile }).ok) notify('Project cancelled; the unspent share returns.', false, 'undo'); break; }
     case 'guide-go': followGuide(); break;
     case 'guide-time': paused = false; sound.cue('time'); updateHUD(); break;
@@ -3081,6 +3189,10 @@ function loop(time) {
   if (started && !paused && !remote.view && !settings.reducedMotion) {
     renderer.dayFraction = Math.min(1, budget);
     if (renderer.activity) renderer.activity.dayFraction = renderer.dayFraction;
+  }
+  if(started&&viewLevel==='world'){
+    const fraction=settings.reducedMotion||remote.view?0:Math.floor(budget*12)/12;
+    if(atlas.dayFraction!==fraction){atlas.dayFraction=fraction;atlas.dirty=true;}
   }
   if(started&&viewLevel==='hinterland')rural.setPresentationTime({dayFraction:budget,paused:paused||document.hidden||!!remote.view,reducedMotion:settings.reducedMotion});
   updateHour(); updateWalk(); placePins();
