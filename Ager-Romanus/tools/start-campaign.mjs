@@ -7,8 +7,7 @@ import {bundledContent} from '../src/bundled-content.js';
 import {frontierContent} from '../src/frontier-cities.js';
 import {expandedContent} from '../src/expansion.js';
 import {enlargedContent} from '../src/enlarged-content.js';
-import {surveyedContent} from '../src/surveyed-towns.js';
-import {approachContent} from '../src/approach-streets.js';
+import {openingContent} from '../src/opening-content.js';
 import {mandates} from '../src/mandates.js';
 import {campaignGoals} from '../src/lessons.js';
 import {fregellaeContent,SETTLEMENT_REVISION} from '../src/settlement.js';
@@ -39,8 +38,5 @@ export function startCampaign(scenario,{difficulty = 'normal',seed = 240,fiscalR
   }
   if (difficulty !== 'normal') options.difficulty = difficulty;
   if (scenario === 'generated-colony' || Object.hasOwn(mandates,scenario)) options.civicRevision = 'civic-v1';
-  const town = createWorld(seed,options);
-  let plan = surveyedContent(content,town);
-  if (plan === content && campaignGoals(town)) plan = approachContent(content,town);
-  return plan === content ? town : createWorld(seed,{...options,content:plan});
+  return createWorld(seed,{...options,content:openingContent(content,createWorld(seed,options))});
 }

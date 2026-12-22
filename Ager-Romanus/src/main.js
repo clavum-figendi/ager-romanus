@@ -22,12 +22,11 @@ import {mountDispatch,quickPurchase} from './dispatch.js';
 import { createInquest, inquestBanner } from './inquest.js';
 import {installMobileHUD} from './mobile-hud.js';
 import {appointed} from './civic-year.js';
-import {approachContent} from './approach-streets.js';
 import {DAY_SHARE} from './roman-day.js';
 import {moonOf,moonIcon} from './moon.js';
 import {workBefore} from './walk-path.js';
 import {doorBefore, interiorPlan, ownHouse, hourNumber} from './interior-plan.js';
-import {surveyedContent} from './surveyed-towns.js';
+import { openingContent } from './opening-content.js';
 import {cityEncounter,contactStep} from './encounter.js';
 import {territoryTravellers} from './travellers.js';
 import { pack, unpack } from './pack-text.js';
@@ -2471,13 +2470,8 @@ async function action(name, el = null) {
       if(rules.settlementRevision&&!coverageGap&&$('#civic-year').checked&&(scenario===GENERATED_SCENARIO.id||Object.hasOwn(mandates,scenario))) rules.civicRevision='civic-v1';
       const options = { historyMode: $('#history-mode').value, scenario, content, ...rules, ...(chosenEra && rules.settlementRevision && TOWNS[scenario]?.eras?.[chosenEra - 1] ? { era: chosenEra } : {}) };
       let candidate=createWorld(seed,options);
-      // Surveyed plans (1.64): the town redrawn on its real ground, written into the campaign's content as parcels.
-      const surveyed = rules.settlementRevision && $('#surveyed-plans').checked && !coverageGap ? surveyedContent(content, candidate) : content;
-      if (surveyed !== content) candidate = createWorld(seed, { ...options, content: surveyed });
-      else if (rules.settlementRevision && campaignGoals(candidate) && $('#approach-streets').checked && !coverageGap) {
-        const adapted=approachContent(content,candidate);
-        if(adapted!==content)candidate=createWorld(seed,{...options,content:adapted});
-      }
+      // The town redrawn on its real ground, with its lots and its stone, written into the campaign's content.
+      if (rules.settlementRevision && !coverageGap) candidate = createWorld(seed, { ...options, content: openingContent(content, candidate, { surveyed: $('#surveyed-plans').checked, approach: $('#approach-streets').checked }) });
       startGame(candidate);
       if (coverageGap) notify(coverageGap, true);
       // Taking office anew forgets the guide of an earlier run on the same seed.

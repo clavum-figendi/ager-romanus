@@ -148,7 +148,7 @@ pub fn validate_content(db: &V) -> R<()> {
         let h = d.get("history"); let hi = h.items();
         check(h.is_arr() && hi.iter().enumerate().all(|(i, x)| !hi[..i].iter().any(|y| y.same_zero(x))) && hi.iter().all(|k| k.is_str() && db.get("history").has(k.as_str())), "scenario history")?;
         let init = d.get("initial");
-        fields(&init, &[], &["treasury", "grain", "timber", "stone", "iron", "ore", "tools", "taxRate", "inventory", "parcels", "routes", "levy", "mapSize", "atlasId"])?;
+        fields(&init, &[], &["treasury", "grain", "timber", "stone", "iron", "ore", "tools", "taxRate", "inventory", "parcels", "routes", "levy", "mapSize", "atlasId", "deposits", "settling"])?;
         let map_size = init.get("mapSize").or_n(28.0);
         check([28.0, 64.0, 80.0, 96.0].contains(&map_size), "scenario map size")?;
         if init.has("atlasId") { check(is_atlas(init.get("atlasId").as_str()) && init.get("atlasId").is_str() && map_size >= 64.0, "scenario atlas/map pairing")?; }
@@ -186,6 +186,8 @@ pub fn validate_content(db: &V) -> R<()> {
                         if init.is("atlasId", "ostia-castrum") { check(if r.f("id") % 4.0 == 3.0 { !r.is("type", "sea") } else { r.is("type", "road") }, "atlas inland access")?; }
                     }
                 }
+                "deposits" => { fields(&v, &["stone", "iron", "timber"], &[])?; check(v.values().iter().all(|q| int(q, 0.0, 1e6)), "initial deposits")?; }
+                "settling" => check(int(&v, 30.0, 360.0) && v.n() % 30.0 == 0.0, "initial settling")?,
                 "levy" => { fields(&v, &["workers", "days"], &[])?; check(int(&v.get("workers"), 1.0, 264.0) && int(&v.get("days"), 1.0, 180.0), "initial levy")?; }
                 _ => check(int(&v, 0.0, if &*k == "taxRate" { 20.0 } else { 1e6 }), &format!("initial {k}"))?,
             }

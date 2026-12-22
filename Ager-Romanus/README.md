@@ -6,7 +6,7 @@ Ager Romanus is a historical city-builder that runs in a browser. In most campai
 
 ### Unreleased · The first year
 
-A guided first year for new players: eight chapters from the first well to the first vote, each bringing in one part of the town, with the ground marked on the map and a card that stays until the step is done. Choose it in the briefing, or enter with everything open. Nothing can be built on a street any more, a label at the pointer says why a site is refused, the Households page lists what brings settlers, and on foot the mouse looks around as in most games.
+A guided first year for new players: eight chapters from the first well to the first vote, each bringing in one part of the town, with the ground marked on the map and a card that stays until the step is done. Choose it in the briefing, or enter with everything open. Nothing can be built on a street any more, a label at the pointer says why a site is refused, the Households page lists what brings settlers, and on foot the mouse looks around as in most games. In new campaigns families build on their own lots once a street reaches them, and a hill holds enough stone to be worth a quarry.
 
 ### New in 1.79 · In good order
 

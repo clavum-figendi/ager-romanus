@@ -32,6 +32,7 @@ const GATE_SIDE = ['pottery', 'tannery', 'dyeworks', 'foundry', 'barracks', 'tow
 /** A blank sheet. `seed` varies the irregular edges from town to town. */
 export function sheet(seed) {
   const land = new Uint8Array(SIZE * SIZE), road = new Uint8Array(SIZE * SIZE), work = new Array(SIZE * SIZE).fill(null), held = new Uint8Array(SIZE * SIZE), urban = new Uint8Array(SIZE * SIZE);
+  const allotted = new Uint8Array(SIZE * SIZE); // lots given to families who have not built yet
   const estate = new Uint8Array(SIZE * SIZE); // estate number + 1 where an estate stands
   const id = (x, y) => y * SIZE + x, warnings = [];
   const each = f => { for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) f(x, y, id(x, y)); };
@@ -213,6 +214,14 @@ export function sheet(seed) {
       for (const [x, y] of roads) { if (!left.compitum) break; if (shrines.some(q => Math.hypot(q[0] - x, q[1] - y) < 10) || t && Math.hypot(x - t.cx, y - t.cy) < 12) continue; if (place('compitum', [x, y], (u, v) => !urban[id(u, v)] && Math.hypot(u - x, v - y) < 2.5 && land[id(u, v)] !== HILL)) shrines.push([x, y]); }
       // Whatever is left finds the nearest free ground to the town.
       for (const type of Object.keys(left)) while (left[type]) if (!place(type, from, (x, y) => land[id(x, y)] !== HILL || type === 'quarry')) { warnings.push(`no room for ${left[type]} ${type}`); break; }
+      // Six lots given to families who have not built yet, toward the edge of the plan: two on a street, the others at
+      // the back of a block beside an open front, where a lane must be led in first. Fronts make up what backs are wanting.
+      if (t) {
+        const [fx, fy] = t.forum, open = t.lots.filter(p => s.free(...p) && land[id(...p)] === GRASS).sort((a, b) => Math.hypot(b[0] - fx, b[1] - fy) - Math.hypot(a[0] - fx, a[1] - fy));
+        const fronts = open.filter(p => s.byRoad(...p)), given = fronts.splice(0, 2);
+        const backs = open.filter(([x, y]) => !s.byRoad(x, y) && fronts.some(([u, v]) => Math.abs(u - x) + Math.abs(v - y) === 1)).slice(0, 4);
+        for (const p of [...given, ...backs, ...fronts.slice(0, 4 - backs.length)]) allotted[id(...p)] = 1;
+      }
       return s;
     },
     /** The finished sheet as parcels: { terrain, owner, road, building } for every parcel id, with `estate` where one stands. */
@@ -227,7 +236,7 @@ export function sheet(seed) {
       each((x, y, i) => {
         if (estate[i]) { out.push({ terrain: 'field', owner: 'private', road: false, building: null, estate: estate[i] - 1 }); return; }
         const b = work[i], terrain = LAND[land[i]];
-        out.push({ terrain, owner: b === 'housing' || b === 'farm' || (!b && own[i] && terrain === 'field') ? 'private' : b === 'temple' ? 'sacred' : 'public', road: !!road[i] && terrain !== 'water' && !b, building: terrain === 'water' ? null : b });
+        out.push({ terrain, owner: b === 'housing' || b === 'farm' || allotted[i] || (!b && own[i] && terrain === 'field') ? 'private' : b === 'temple' ? 'sacred' : 'public', road: !!road[i] && terrain !== 'water' && !b, building: terrain === 'water' ? null : b });
       });
       return out;
     }

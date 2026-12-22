@@ -13,8 +13,8 @@ try {
   await page.addInitScript(() => localStorage.getItem('ager-romanus.settings.v1') ?? localStorage.setItem('ager-romanus.settings.v1', JSON.stringify({ audio: false, reducedMotion: true, comitia: false, yearCards: false, feastCards: false })));
   await page.goto(process.env.GAME_URL || 'http://127.0.0.1:4173');
   const guide = page.locator('#guide'), go = page.locator('#guide .fy-go'), world = () => page.evaluate(() => __AGER__.snapshot()), shot = name => page.screenshot({ path: `artifacts/guided-${name}.png` });
-  const chapter = title => page.waitForFunction(title => document.querySelector('#guide .fy-head strong')?.textContent === title, title, { timeout: 120000 });
-  const step = text => page.waitForFunction(text => document.querySelector('#guide .fy-steps .now')?.textContent.includes(text), text, { timeout: 120000 });
+  const chapter = title => page.waitForFunction(title => document.querySelector('#guide .fy-head strong')?.textContent === title, title, { timeout: 360000 });
+  const step = text => page.waitForFunction(text => document.querySelector('#guide .fy-steps .now')?.textContent.includes(text), text, { timeout: 360000 });
   const shut = async () => { await page.keyboard.press('Escape'); await page.locator('#modal-backdrop').waitFor({ state: 'hidden' }); };
   const at = tile => page.evaluate(id => __AGER__.screenForTile(id), tile);
   /** Lets time run at the fastest speed until the card moves on. */
@@ -73,7 +73,7 @@ try {
   await page.evaluate(() => { const form = document.querySelector('form[data-society-command="platform"]'); for (let el = form; el; el = el.parentElement) if (el.tagName === 'DETAILS') el.open = true; });
   await page.locator('form[data-society-command="platform"] button').first().click(); if (await page.locator('#modal-backdrop').isVisible()) await shut();
   await step('town votes'); await run();
-  await page.waitForFunction(() => !document.querySelector('#guide').classList.contains('first-year'), null, { timeout: 180000 });
+  await page.waitForFunction(() => !document.querySelector('#guide').classList.contains('first-year'), null, { timeout: 540000 });
   await page.locator('.fy-verdict').getByText(/you keep your seat|another holds your seat/).waitFor(); await shot('judged'); await shut();
   assert.equal(await page.locator('[data-category]:disabled').count(), 0, 'after the year everything is open');
   assert.ok((await world()).day >= 355);

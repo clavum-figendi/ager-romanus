@@ -139,7 +139,7 @@ export function createWorld(seed=240,options={}) {
   w.routes.push({id:i+4,from:i,to:'city',type:'river',open:true,travelDays:4+i*2,capacity:1800-i*150,condition:100,closedUntil:0});
  });
  w.routes.sort((a,b)=>a.id-b.id);
- const {inventory,parcels,routes,levy,mapSize,atlasId,...initial}=definition.initial;Object.assign(w,initial);Object.assign(w.inventory,inventory??{});
+ const {inventory,parcels,routes,levy,mapSize,atlasId,settling,deposits,...initial}=definition.initial;Object.assign(w,initial);Object.assign(w.deposits,deposits);Object.assign(w.inventory,inventory??{});
  if(Object.hasOwn(options,'founding')){w.options.founding={...options.founding};applyFounding(w,options.founding);}
  w.stats.grainLedger.initial=w.grain;w.stats.initialGrain=58000+w.grain;w.stats.commodityProduced={};
  w.authority=Object.fromEntries(Object.keys(w.authority).map(k=>[k,content.offices[definition.office].capabilities.includes(k)]));
@@ -660,9 +660,13 @@ function households(w) {
  for(const [owner,cost] of payments)changeGroupWealth(w,owner,cost);
  w.health=Math.floor(w.cohorts.reduce((a,c)=>a+c.health*c.count,0)/Math.max(1,w.population));
 }
+// Owners build when the town is crowded. Where its content says that lots were allotted (`settling`, in days), a family
+// with the means also builds on its own lot once in that period, however much room the older houses have.
+const settlingDue=w=>{const days=w.content.scenarios[w.options.scenario].initial.settling;return days>0&&w.day%days===0;};
 function privateInvestment(w) {
  w.privateReviews++;
- if(w.population*100<w.housing*85||w.labor<24||w.cohorts[3].wealth<400) return;
+ const crowded=w.population*100>=w.housing*85;
+ if(!crowded&&!settlingDue(w)||w.labor<24||w.cohorts[3].wealth<400) return;
  if(builtTiles(w).some(t=>t.building.private&&t.building.progress<100)) return;
  const starts=builtTiles(w).filter(t=>role(w,t.building.type)==='forum'&&t.building.progress===100&&t.building.condition>=25).flatMap(t=>[t.id,...adjacent(w,t).map(n=>n.id)]);
  const reached=connectedRoads(w.map,starts);
@@ -672,7 +676,7 @@ function privateInvestment(w) {
  for(const [k,q] of Object.entries(d.materials??{})){addStock(w,k,-q);consumeCommodity(w,k,q);}
  t.building={type:'housing',progress:0,level:1,condition:100,work:0,required:d.days*6,started:w.day,private:true};touchBuilt(w);
  schedule(w,w.day+1,2,'construction',{tile:t.id});refresh(w);
- report(w,'population','A private courtyard takes shape','Crowding and road access draw private investment. Municipal timber and stone must be bought.');
+ report(w,'population','A private courtyard takes shape',crowded?'Crowding and road access draw private investment. Municipal timber and stone must be bought.':'A family builds on the lot allotted to it, now that a street reaches it. It buys timber and stone from the town.');
 }
 function resources(w) {monthlyLogistics(w,societyContext(w));}
 function maintenance(w) {

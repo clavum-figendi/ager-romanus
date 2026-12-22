@@ -64,7 +64,7 @@ export function settlerConditions(w) {
 export const ownerPlots = w => w.map.tiles.filter(t => t.owner === 'private' && t.terrain === 'grass' && !t.building && !t.road);
 /** How this town can make more room, which depends on whether any owner has a plot left to build on. */
 export const roomAdvice = w => ownerPlots(w).length
-  ? 'Owners build on their own vacant plots once a street reaches them and the town is nearly full. Lay streets to those plots.'
+  ? `Owners build on their own vacant plots once a street reaches them${w.content.scenarios[w.options.scenario].initial.settling ? ', one house a season, and faster when the town is nearly full. They buy the timber and stone from your stores.' : ' and the town is nearly full.'} Lay streets to those plots.`
   : 'No owner has a vacant plot left here. Room grows as houses do: water within 4 parcels and a market within 6 let a house be rebuilt for 34 people instead of 28.';
 
 export function seasonalOutlook(w) {

@@ -136,7 +136,8 @@ export function parcelFacts(world, id) {
     else if (t.owner === 'sacred') add('temple', 'Sacred ground: it cannot be taken for building.');
     if (t.terrain !== 'water' && !t.road) add('farm', `Soil fertility ${t.fertility}%.`);
     const road = map.tiles.reduce((m, o) => (o.road ? Math.min(m, Math.abs(o.x - t.x) + Math.abs(o.y - t.y)) : m), 99);
-    if (!t.road && t.terrain !== 'water') add('road', road <= 1 ? 'Beside a street.' : road < 99 ? `${road} parcels from the nearest street.` : 'No street anywhere near.', road <= 1 ? 'ok' : road <= 3 ? '' : 'warn');
+    if (t.owner === 'private' && t.terrain === 'grass' && !t.road) add('road', ...hasRoadAccess(map, id, connectedRoads(map)) ? ['A street reaches it: its owner can build.', 'ok'] : ['No street from the forum reaches it yet. Lay one beside it and its owner can build.', 'warn']);
+    else if (!t.road && t.terrain !== 'water') add('road', road <= 1 ? 'Beside a street.' : road < 99 ? `${road} parcels from the nearest street.` : 'No street anywhere near.', road <= 1 ? 'ok' : road <= 3 ? '' : 'warn');
   }
   if (world.settlement && t.terrain !== 'water' && b?.type !== 'annex' && !t.road && t.terrain !== 'field' && (!b || role === 'housing')) {
     const near = (r, roles) => map.tiles.some(o => functioning(o) && roles.includes(defs[o.building.type]?.role) && Math.max(Math.abs(o.x - t.x), Math.abs(o.y - t.y)) <= (defs[o.building.type].reach ?? r));

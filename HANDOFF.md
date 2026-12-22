@@ -2,7 +2,7 @@
 
 ## Unreleased · The first year
 
-A new player's notes, answered without a change to the rules. `index.html` in the checkout root, the server client and the version number are untouched: run `npm run stage -- <version>` to release.
+A new player's notes, and the two faults of the opening ground they brought to light. `index.html` in the checkout root, the server client and the version number are untouched: run `npm run stage -- <version>` to release.
 
 ### Where things are
 
@@ -13,15 +13,26 @@ A new player's notes, answered without a change to the rules. `index.html` in th
 * **Settlers**: `settlerConditions` in `src/town-feedback.js` states the conditions of `living.migration` once, for the outlook, the popover, the page and the guide.
 * **Campaigns without a browser**: `tools/start-campaign.mjs`, taken out of `first-year-audit.mjs` and used by the tests too.
 
+### The opening ground
+
+* **Two new fields of `scenario.initial`**, read by both engines and accepted by both validators: `deposits` (`stone`, `iron`, `timber`; the totals spread over the parcels) and `settling` (days, a multiple of 30 up to 360). Without them nothing changes, so there is no new revision: saves and replays carry their own content.
+* **Written by** `openGround` in `src/surveyed-towns.js`, through `openingContent` in `src/opening-content.js`, which the title screen and `tools/start-campaign.mjs` share. A content pack that sets its own `deposits` or `settling` keeps them.
+* **Lots**: the end of `settle()` in `src/survey-sheet.js`. Two on a street, up to four behind an open front, the balance on fronts (Paestum's blocks have no backs).
+* **Building**: `settlingDue` in `sim.js`, `settling_due` in `sim.rs`, one house a review on the days that `settling` divides. The 85% rule still holds in between.
+* **What is claimed**: that a colony's lots were not all built on at once. The number of lots, one house a season and 240 stone to a parcel are balance choices, not measurements.
+* **WebAssembly**: `src/wasm/ager_core.wasm` was rebuilt with Ubuntu's rustc 1.97.1 (`rustc-1.97`, `libstd-rust-1.97-dev-wasm32`).
+* **Conformance**: the ten vectors on surveyed plans have new pins, because their opening state is new. The other 45 are what they were.
+
 ### Checks
 
-`npm run validate` clean. Node suite: 1,052 pass, 1 skipped, and one that still imported the old guide, corrected and passing. The new tests play the guided year in all 21 campaigns. Browser: 29 of the 95 checks were run, 28 pass, among them the new `guided-year`, which plays the year with the mouse. `map-ui` fails at the granary's card on this machine with 1.79.0 as well. The other 66, a real phone and a real GPU were not tried.
+`npm run validate` clean. Node suite: 1,115 tests pass (1,057 in one run, and the 58 of `tests/rust-core.test.js` in a run of their own). That file plays all 55 vectors on both engines and then on the native build, which takes over ten minutes here. The guided year plays through in all 21 campaigns. Four saves and replays made by the previous commit (Cosa, Carthage, Agyrium, a founded colony) replay and continue to the same hashes. `tests/opening-ground.test.js` covers the lots, the five promises with and without lanes, the quarry and the validators.
+
+Browser, for the first year: 29 of the 95 checks were run and 28 pass; `map-ui` fails at the granary's card on this machine with 1.79.0 as well. After the opening ground changed, `guided-year`, `first-year`, `rust-core`, `walk`, `works-impact` and `build-planner` were run again and pass. `guided-year` had its waits lengthened, for software rendering. The other checks, a real phone and a real GPU were not tried.
 
 ### Found and left
 
-* **Hills hold almost no stone on the 96-parcel maps.** The deposits are shared among all hill parcels, so in fourteen towns a quarry parcel holds 1 to 5 stone, and a quarry with its street costs some 250 coins. The guide does not ask for one. Correcting it changes the opening state and needs a revision.
-* **Five promises cannot be kept.** Those that count private buildings completed: Cosa, Fregellae, Aquileia, Carthage and Lugdunum. No surveyed town has a vacant private plot, so none is ever built (0 in five unattended years in each).
-* On those maps the petition “Room for new households” offers a building credit that has no effect, for the same reason.
+* Woodland is as thin as the hills were: 1 to 13 timber a parcel in most towns, so a woodcutters' lodge soon works out the parcels round it. Raising the total would also silence the petition over the commons, which is asked when the town's timber falls below 1,000, so the two want settling together.
+* Colony-size towns (Ostia, Palma) have one or two back lots that are shut in by houses on some sides; every town still has enough that can be reached.
 
 ## 1.79.0 · In good order
 

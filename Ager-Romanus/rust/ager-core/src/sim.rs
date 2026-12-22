@@ -163,8 +163,8 @@ pub fn create_world(seed: &V, options: &V) -> R<W> {
     w.get("routes").sort_by(|a, b| a.f("id") - b.f("id"));
     let init = definition.get("initial");
     let (inv, parcels, routes, levy, atlas) = (init.get("inventory"), init.get("parcels"), init.get("routes"), init.get("levy"), init.get("atlasId"));
-    for (k, v) in init.entries() { if !["inventory", "parcels", "routes", "levy", "mapSize", "atlasId"].contains(&&*k) { w.set(&k, v); } }
-    w.get("inventory").assign(&inv.or(V::obj()));
+    for (k, v) in init.entries() { if !["inventory", "parcels", "routes", "levy", "mapSize", "atlasId", "settling", "deposits"].contains(&&*k) { w.set(&k, v); } }
+    w.get("inventory").assign(&inv.or(V::obj())); w.get("deposits").assign(&init.get("deposits").or(V::obj()));
     if options.has("founding") { w.get("options").set("founding", options.get("founding").deep_clone()); crate::founding::apply_founding(&w, &options.get("founding")); }
     let stats = w.get("stats");
     stats.get("grainLedger").set("initial", w.f("grain")); stats.set("initialGrain", 58000.0 + w.f("grain")); stats.set("commodityProduced", V::obj());
@@ -675,10 +675,17 @@ pub fn settle_payments(w: &W, settlements: &V) -> R<()> {
     for (owner, cost) in payments { society::change_group_wealth(w, &owner, cost)?; }
     Ok(())
 }
+/// Owners build when the town is crowded. Where its content says that lots were allotted (`settling`, in days), a family
+/// with the means also builds on its own lot once in that period, however much room the older houses have.
+fn settling_due(w: &W) -> bool {
+    let days = w.get("content").get("scenarios").get(&w.get("options").sv("scenario")).get("initial").get("settling").or_n(0.0);
+    days > 0.0 && w.f("day") % days == 0.0
+}
 pub fn private_investment(w: &W) -> R<()> {
     w.add("privateReviews", 1.0);
     let landed = w.get("cohorts").at(3);
-    if w.f("population") * 100.0 < w.f("housing") * 85.0 || w.f("labor") < 24.0 || landed.f("wealth") < 400.0 { return Ok(()); }
+    let crowded = w.f("population") * 100.0 >= w.f("housing") * 85.0;
+    if !crowded && !settling_due(w) || w.f("labor") < 24.0 || landed.f("wealth") < 400.0 { return Ok(()); }
     let tiles = w.get("map").get("tiles");
     if tiles.some(|t| { let b = t.get("building"); b.t("private") && b.f("progress") < 100.0 }) { return Ok(()); }
     let mut starts = Vec::new();
@@ -694,7 +701,7 @@ pub fn private_investment(w: &W) -> R<()> {
     for (k, q) in d.get("materials").or(V::obj()).entries() { add_stock(w, &k, -q.n()); logistics::consume_commodity(w, &k, q.n())?; }
     t.set("building", obj! {"type" => "housing", "progress" => 0, "level" => 1, "condition" => 100, "work" => 0, "required" => d.f("days") * 6.0, "started" => w.f("day"), "private" => true});
     schedule(w, w.f("day") + 1.0, 2.0, "construction", obj! {"tile" => t.get("id")}, 0.0); refresh(w)?;
-    report(w, "population", "A private courtyard takes shape", "Crowding and road access draw private investment. Municipal timber and stone must be bought.");
+    report(w, "population", "A private courtyard takes shape", if crowded { "Crowding and road access draw private investment. Municipal timber and stone must be bought." } else { "A family builds on the lot allotted to it, now that a street reaches it. It buys timber and stone from the town." });
     Ok(())
 }
 fn maintenance(w: &W) {

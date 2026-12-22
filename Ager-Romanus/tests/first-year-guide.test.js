@@ -133,6 +133,6 @@ test('the briefing names the judge and what is lost; settlers’ conditions foll
   assert.equal(stakes(startCampaign('wartime-218')).days, 180);
   const w = startCampaign('colony');
   assert.deepEqual(settlerConditions(w).filter(c => !c.met).map(c => c.id), ['harvest']);
-  assert.equal(ownerPlots(w).length, 0);
-  assert.match(settlersHTML(w), /1 of 5 still missing.*No owner has a vacant plot/s);
+  assert.equal(ownerPlots(w).length, 6);
+  assert.match(settlersHTML(w), /1 of 5 still missing.*Owners build on their own vacant plots once a street reaches them, one house a season/s);
 });

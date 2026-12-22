@@ -2,7 +2,7 @@
 
 ## Unreleased · The first year
 
-From a new player's notes: he lost the first quest, was asked to lay a road to private land he could not find, built a well on a street and did not know why the town would not grow. No simulation rule changes. Saves, replays and state hashes are what they were.
+From a new player's notes: he lost the first quest, was asked to lay a road to private land he could not find, built a well on a street and did not know why the town would not grow. New campaigns open on better ground (see Land and stone). Saves and replays already made keep the ground and the rules they began with.
 
 **A guided first year**
 
@@ -25,7 +25,14 @@ From a new player's notes: he lost the first quest, was asked to lay a road to p
 **Settlers**
 
 - Households and the popover behind Residents list the five conditions that bring settlers, with today's figures and what to do about each.
-- Advice no longer tells you to lay streets to private plots where there are none. That is the case in every surveyed town: room grows there as houses are rebuilt.
+- Advice about room follows the town: lay streets to the owners' vacant plots where there are some, otherwise help the houses that stand to be rebuilt.
+
+**Land and stone, in new campaigns**
+
+- Every surveyed town has six lots given to families who have not built yet. Two front a street; most of the others lie at the back of a block and want a lane led to them.
+- Once a season a family with the means builds on a lot that a street reaches, even while the older houses have room. It buys the timber and stone from the town. Before, owners waited until the town was 85% full, which no town ever was, and had no lots to build on.
+- The five promises to settle households (Cosa, Fregellae, Aquileia, Carthage, Lugdunum) can now be kept. They could not be before. They are not kept for you: the lots on a street are too few.
+- Every hill parcel holds 240 stone, ten months' work for a full crew. In the hill towns it held one to five, so a quarry never repaid the stone it was built with. Ore and timber are unchanged.
 - Goals show where you stand: “Grow to 650 residents · now 490”.
 
 **On foot**
