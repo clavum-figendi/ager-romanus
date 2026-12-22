@@ -14,6 +14,7 @@ const HIRED=70;
 /** Cash a household keeps in hand, by stratum, before it spends: some months of bread for the poor, more for the rich. */
 const RESERVE=Object.freeze([12,20,60,400]);
 // Contracts-only market. Roots publish detail, never a second set of buyers.
+import {weigh} from './residents.js';
 export function householdFoodMarket(w,{markets,well,buyFood,report,context}){
  reconcileSociety(w);
  const groups=w.society.groups,settlements=[],creditor=groups.find(g=>g.cohort===3);
@@ -55,7 +56,7 @@ export function householdFoodMarket(w,{markets,well,buyFood,report,context}){
    purchase=Math.min(missing,Math.floor(g.wealth*100/w.price),stock());
   }
   fed+=buyFood(g,purchase,settlements);
-  meals.push({g,need,fed,purchase,borrowed});
+  meals.push({g,need,fed,purchase,borrowed,limited:fed<need&&stock()===0});
   // Generic debt must not extinguish registered collateral claims.
   const claims=w.society.loans.filter(l=>l.borrower===g.id&&l.status!=='paid').reduce((n,l)=>n+l.principal,0);
   const unsecured=Math.max(0,g.debt-claims);
@@ -75,6 +76,7 @@ export function householdFoodMarket(w,{markets,well,buyFood,report,context}){
    report('economy','Grain reaches households',q+' units transferred from the public reserve.');
   }
  }
+ weigh(w,meals);
  for(const {g,need,fed,purchase,borrowed} of meals){
   w.stats.consumed+=fed;
   const access=need?Math.floor(fed*100/need):100;

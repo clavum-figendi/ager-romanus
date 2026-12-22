@@ -2,6 +2,8 @@ import {removableWork} from './sim.js';
 import {housingLens} from './settlement-ui.js';
 import {bindWalkStick} from './walk-stick.js';
 import {electionForecast} from './society.js';
+import {townCoordinates} from './country-relief.js';
+import {householdPanel,forecast as grainForecast} from './roll-ui.js';
 import {petitionChoices} from './petition-ui.js';
 import {openWeather,skyName} from './weather-office.js';
 import {weatherVeil} from './weather-veil.js';
@@ -327,6 +329,42 @@ const rural = new HinterlandView($('#hinterland'), { onSelect: selectRural, onCo
 bindHinterlandInspector($('#rural-inspector'), { getWorld: () => world, getSelection: () => ruralSelection, onSelect: s => { selectRural(s); rural.focusEntity(s); }, onCommand: issue });
 function activeMap() { return viewLevel === 'city' ? renderer : viewLevel === 'hinterland' ? rural : atlas; }
 
+// Match the relief's actual town footprint, including its compressed N-S axis.
+// Keep wheel momentum from bouncing immediately between levels.
+let crossing=false;
+function passBoundary(move){
+ if(crossing)return true;
+ crossing=true;
+ const done=()=>{crossing=false;};
+ if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  document.startViewTransition(move).finished.then(done,done);
+ }else try{move();}finally{done();}
+ return true;
+}
+renderer.crossScale=()=>{
+ if(!started||viewLevel!=='city'||walking()||!unlocked('view','hinterland')||panel||!world?.geography)return false;
+ if(!rural.model?.geo)rural.setWorld(world);
+ if(!rural.model?.geo)return false;
+ const {center}=renderer.getViewContext(),{X,Z}=townCoordinates(rural.model,world);
+ return passBoundary(()=>{
+  setViewLevel('hinterland');
+  rural.center={x:X(center.x),y:Z(center.z)};
+  rural.zoom=4;rural.draw();
+ });
+};
+rural.crossScale=()=>{
+ if(!started||viewLevel!=='hinterland'||panel||!rural.model?.geo)return false;
+ const {toTown}=townCoordinates(rural.model,world);
+ const {x,z}=toTown(rural.center.x,rural.center.y);
+ if(x<0||x>=world.map.width||z<0||z>=world.map.height)return false;
+ return passBoundary(()=>{
+  setViewLevel('city');
+  if(renderer.mode==='webgl')renderer.span=renderer.fitSpan();
+  else renderer.camera.zoom=.2;
+  renderer.focusPoint(x,z,Math.max(world.map.width,world.map.height));
+  renderer.zoomBy(1.12);
+ });
+};
 function setAtlasLevel(level) {
   atlas.setLevel(level); atlas.setWorld(world);
   const select = $('#atlas-location'), value = select.value;
@@ -1260,6 +1298,7 @@ function renderUnit(info) {
    <div class="ins-head"><h3>${e(info.title)}</h3><span class="owner">${ico(info.kind === 'boat' ? 'landing' : info.icon, 20)}</span></div>
    ${info.progress !== undefined ? `<div class="journey" title="${Math.round(info.progress * 100)}% of the way"><i style="width:${(info.progress * 100).toFixed(1)}%"></i></div>` : ''}
    <div class="facts"><p class="lead">${e(info.text)}</p><ul>${info.rows.map(([k, v, icon]) => `<li>${ico(icon, 18)}<span><b>${e(k)}</b> ${e(v)}</span></li>`).join('')}</ul></div>
+   ${info.house?`<button class="act wide" data-action="open-home" data-home="${info.house}">Visit household record</button>`:''}
    ${info.audience?`<button class="act wide" data-panel="${info.audience}">${info.audience==='council'?'Hear the petition':'See the candidates'}</button>`:''}
    ${info.grain?renderer.tracking?'<button class="act wide" data-action="deselect">Stop following</button>':'<button class="act wide" data-action="grain-cart">Follow the grain cart</button>':''}
    ${info.tile !== undefined ? `<div class="ins-actions"><button class="act wide" data-action="unit-place" data-tile="${info.tile}">${ico('landscape', 26)}<span>Show where it works</span></button></div>` : ''}`;
@@ -1314,6 +1353,13 @@ function updateInspector() {
   }
   if (!tool && !remote.view && !lessonOf(world) && !clearance) {
     if (renderer.trackGrain && ['granary','farm','market','bakery'].includes(t.building?.type)) actions+='<button class="act wide" data-action="grain-cart">Follow the grain cart</button>';
+    if(t.building?.type==='housing'&&world.civic?.roll){
+      const homes=world.civic.roll.homes.filter(h=>h.tile===t.id);
+      for(const h of homes){
+        const meal=world.civic.roll.market.find(m=>m.id===h.id);
+        actions+=`<button class="act wide" data-action="open-home" data-home="${h.id}">House ${h.id} · ${h.people.length} residents${meal?' · '+meal.fed+'/'+meal.need+' grain':''}</button>`;
+      }
+    }
     if (t.building?.type==='market') actions+=brokerPanel(world);
     if (world.civic && t.road) {
       if (patrolStart?.world!==world) actions+='<button class="act wide" data-action="patrol-start">Start a patrol here</button>';
@@ -1928,7 +1974,7 @@ function renderPanelBody() {
     const sections = [];
     for (let detail = active.closest('details'); detail && body.contains(detail); detail = detail.parentElement.closest('details')) sections.push(detail.querySelector(':scope>summary')?.textContent);
     setHeader('society', 'Civic registers', 'People, power & obligations');
-    body.innerHTML = provincialBriefing(world) + societyPanel(world);
+    body.innerHTML = provincialBriefing(world) + householdPanel(world) + societyPanel(world);
     if (world.options.scenario === SICILY_ID && !world.content.scenarioContracts?.[SICILY_ID]
       && (world.content.packs.some(p => p.id !== SICILY_PACK.manifest.id)
         || world.content.packs.find(p => p.id === SICILY_PACK.manifest.id)?.contentHash !== canonicalHash(SICILY_PACK.content)
@@ -1971,7 +2017,9 @@ function renderPanelBody() {
   if (!panel) return;
   const scroll = body.scrollTop;
   setHeader(panel, SHORT_TITLES[panel] || PANEL_TITLES[panel] || panel, PANEL_TITLES[panel] && SHORT_TITLES[panel] ? PANEL_TITLES[panel] : '');
-  body.innerHTML = panel === 'provisions' ? `<div class="register">${economyPanel(world)}</div>` : panelHero(world, panel) + `<div class="register">${panelContent(world, panel, { historyKey, logFilter, landFilter, settings, saveStatus, commentary: settings.commentary === true })}</div>`;
+  body.innerHTML = panel === 'provisions' ? `<div class="register">${householdPanel(world,false)}${economyPanel(world)}</div>` : panelHero(world, panel) + `<div class="register">${panelContent(world, panel, { historyKey, logFilter, landFilter, settings, saveStatus, commentary: settings.commentary === true })}</div>`;
+  if(panel==='people')body.querySelector('.register').insertAdjacentHTML('afterbegin',householdPanel(world,false));
+  if(panel==='region'&&world.civic?.roll&&!remote.view)body.querySelector('.register').insertAdjacentHTML('afterbegin',brokerPanel(world));
   if (panel === 'economy') body.querySelector('.register').insertAdjacentHTML('afterbegin', publicProjectsPanel(world));
   if (panel === 'resources') body.querySelector('.register').insertAdjacentHTML('afterbegin', tradesPanel(world));
   if (panel === 'region') body.querySelector('.register').insertAdjacentHTML('afterbegin', worldPanel(world));
@@ -2414,7 +2462,7 @@ function syncScenarioCards() {
   const variants = place ? options.filter(o => place.scenarios.includes(o.value)) : options.filter(o => o.value === current);
   const s = db.scenarios?.[current];
   const painting = campaignPainting(current, place?.id, era?.start);
-  const townView = era || place?.id === 'ostia' ? painting : PLATES[place?.id] ?? painting;
+  const townView = painting;
   $('#welcome').style.setProperty('--harbour', `url("${painting ?? CITY_MEDIA['ostia-harbour']}")`);
   $('#place-card').innerHTML = `${townView ? `<img class="place-plate" src="${townView}" alt="">` : frontierLandscape(current) ? `<div class="place-plate painted">${frontierPanorama(current, 'title').replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" ')}</div>` : ''}<div class="place-head">${ico(place?.icon || 'city', 46)}<div><h2>${e(place?.name || label(options.find(o => o.value === current) || options[0]).where)}</h2><small>${e(place?.region || s?.geography || '')}</small></div></div>
    <div class="variants" role="radiogroup" aria-label="Campaign">${variants.map(chip).join('')}${eraChips}</div>
@@ -2549,7 +2597,7 @@ async function action(name, el = null) {
       if (rules.settlementRevision) content = enlargedContent(content);
       if (surveySite) content=surveyContent(content,surveySite);
       if (scenario === 'fregellae-209' && rules.settlementRevision && content.scenarios[scenario].office === 'fregellae-magistracy') content = fregellaeContent(content);
-      if(rules.settlementRevision&&!coverageGap&&$('#civic-year').checked&&(scenario===GENERATED_SCENARIO.id||Object.hasOwn(mandates,scenario))) rules.civicRevision='civic-v1';
+      if(rules.settlementRevision&&!coverageGap&&$('#civic-year').checked&&(scenario===GENERATED_SCENARIO.id||Object.hasOwn(mandates,scenario))) rules.civicRevision='civic-v2';
       const options = { historyMode: $('#history-mode').value, scenario, content, ...rules, ...(chosenEra && rules.settlementRevision && TOWNS[scenario]?.eras?.[chosenEra - 1] ? { era: chosenEra } : {}) };
       let candidate=createWorld(seed,options);
       // The town redrawn on its real ground, with its lots and its stone, written into the campaign's content.
@@ -2634,6 +2682,25 @@ async function action(name, el = null) {
     }
     case 'case-order': issue({type:'civic.case',site:el.dataset.site,stage:Number(el.dataset.stage),choice:Number(el.dataset.choice)});break;
     case 'gate-watch': issue({type:'civic.gates',barred:el.dataset.watch==='true'});break;
+    case 'open-home': {
+      openPanel('society');
+      const row=$('#modal-body [data-record="'+Number(el.dataset.home)+'"]');
+      if(row){
+        for(let parent=row.parentElement;parent;parent=parent.parentElement)if(parent.tagName==='DETAILS')parent.open=true;
+        row.focus({preventScroll:true});row.scrollIntoView({block:'center'});
+      }else notify('This household has since left or joined another.');
+      break;
+    }
+    case 'roll-ration': issue({type:'ration',enabled:!world.ration});break;
+    case 'forecast': {
+      const output=el.nextElementSibling;
+      output.innerHTML=grainForecast(world);
+      break;
+    }
+    case 'contract': {
+      if(issue({type:'civic.contract',neighbor:Number(el.dataset.seller),quantity:Number(el.dataset.size),terms:el.dataset.term}).ok)notify('The seller accepts. Grain is on its way.');
+      walkShown='';break;
+    }
     case 'bid': {
       const before=world.shipments.length;
       if(issue({type:'civic.bid',neighbor:Number(el.dataset.seller),discount:Number(el.dataset.off)}).ok)notify(world.shipments.length>before?'Your price is agreed. The grain is on its way.':'The broker declines. Try tomorrow.');

@@ -1042,6 +1042,15 @@ function masonryFace(ctx,F,h,masonry,seed) {
 function wallRun(ctx,{a,b,masonry='ashlar'}) {
   const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1,nx=-dy/len*.07,ny=dx/len*.07,h=17;
   const at=(p,s,z)=>P(p[0]+nx*s,p[1]+ny*s,z),face=(s,color)=>polygon(ctx,[at(a,s,0),at(b,s,0),at(b,s,h),at(a,s,h)],color);
+  if(masonry==='rampart'){
+    face(-1,'#513728');face(1,'#8d6541');
+    const n=Math.ceil(len*6);
+    for(let i=0;i<n;i++){
+      const p=[a[0]+dx*(i+.5)/n,a[1]+dy*(i+.5)/n];
+      line(ctx,[at(p,0,0),at(p,0,h+2)],i%2?'#785132':'#a57951',3);
+    }
+    return;
+  }
   const front=nx+ny>0?1:-1;face(-front,WALL.dark);face(front,WALL.light);
   masonryFace(ctx,(u,z)=>at([a[0]+dx*u,a[1]+dy*u],front,z),h,masonry,Math.round(a[0]*7+a[1]*13));
   polygon(ctx,[at(a,-1,h),at(b,-1,h),at(b,1,h),at(a,1,h)],WALL.top);
@@ -1162,6 +1171,7 @@ export class Renderer {
   }
   zoomAt(factor,anchor) {
     if(!Number.isFinite(factor)||factor<=0)return;
+    if(factor<1&&this.camera.zoom<=.20001&&this.crossScale?.())return;
     const before=unproject(anchor.x,anchor.y,this.camera),next=clamp(this.camera.zoom*factor,.2,2.8);
     this.camera.zoom=next;
     const after=project(before.x,before.y,this.camera);this.camera.x+=anchor.x-after.x;this.camera.y+=anchor.y-after.y;this.dirty=true;
@@ -1196,7 +1206,7 @@ export class Renderer {
     this.items=decorations(map,biomeOf(this.world),Math.floor((this.world.day||0)/90)%4,townMask(map));this.greek=greekTemples(this.world);
     for(const t of map.tiles)if(t.building)this.items.push({depth:t.x+t.y+(this.definitions?.[t.building.type]?.footprint===2?3.05:1.05),kind:'building',tile:t,x:t.x,y:t.y});
     const scenario=this.world.options?.scenario;
-    if(scenario&&scenario!=='sicily-agyrium'){const masonry=masonryOf(this.world);let relief=reliefTower(this.world);for(const p of wallPieces(map,{place:this.world.geography?.placeId})){if(p.kind==='gate')continue;this.items.push({...p,masonry,relief:p.kind==='tower'&&relief,depth:p.x+p.y+(p.kind==='tower'?.1:.05)});if(p.kind==='tower')relief=false;}}
+    if(scenario&&scenario!=='sicily-agyrium'){const masonry=masonryOf(this.world);let relief=reliefTower(this.world);for(const p of wallPieces(map,{towers:masonry!=='rampart'&&!(this.world.geography?.placeId==='ostia'&&this.world.startYearBCE-Math.floor(this.world.day/360)>63),place:this.world.geography?.placeId})){if(p.kind==='gate')continue;this.items.push({...p,masonry,relief:p.kind==='tower'&&relief,depth:p.x+p.y+(p.kind==='tower'?.1:.05)});if(p.kind==='tower')relief=false;}}
     this.items.sort((a,b)=>a.depth-b.depth||a.x-b.x);
     // When zoomed in, only the detail canvas is visible. Defer the full
     // map raster until a pan or zoom actually requests that backing image.

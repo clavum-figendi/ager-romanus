@@ -1,0 +1,156 @@
+# Ager Romanus 1.83 · Period audit
+
+## Scope and confidence
+
+I reviewed the bundled narrative art at illustration size, including alternate pictures and icons. The inventory below identifies 259 entries. It includes portraits, seals and reused scenes, so the figure is larger than the number of distinct paintings. The review checks visible clothing, equipment, building types, crops and site context. It excludes ground textures, individual animation frames, 3D preview renders and procedural maps from the painting count.
+
+For the plans I compared the opening data and placement instructions in [surveyed-towns.js](src/surveyed-towns.js), [towns.js](src/towns.js) and [atlas-data.js](src/atlas-data.js). The references are leads from the game's historical apparatus. They support different claims. A literary account of a foundation can date a settlement without establishing the shape of any of its houses. This was a review against the project's evidence and period conventions. A check of each excavation report, inscription, small object and garment is still outstanding.
+
+## Town sheets
+
+Dates are BCE. The table covers every fixed opening and later date. Twenty fixed starts share eighteen sites. The additional generated colony is fictional, with an adjustable survey and a 194 BCE setting. On the current 96-parcel sheets, relative directions and major landforms take priority. Compass bearings, distances, centuriation, household addresses, warehouses and individual plots remain schematic. Earlier saves keep their existing parcels. Later starts usually share a ground plan, even across major changes in settlement.
+
+| Site | Openings | What the plan means | Reference |
+|---|---|---|---|
+| Ostia | 240 (two openings), 218 | The early tufa fort stands south of the Tiber, west of the lagoon. The salt beds suggest the work of the delta. Their divisions and the angle of the town grid are schematic. | [Salomon et al., Tiber delta](https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/ItalyWest/Portus/Ostia-Salomon2018.pdf) |
+| Agyrium | 73 | Sicel and Greek Agyrium rises above the Chrysas valley. The hill and grain country matter here. The regular blocks and civic offices simplify an existing Sicilian city. | [Cicero, Against Verres 2.3](https://www.perseus.tufts.edu/hopper/text?doc=Cic.+Ver.+2.3) |
+| Cosa | 218, 197 | The arx and the boundary follow the promontory. The changing port works and drainage of the lagoon cannot all be assigned to one year. | [Cosa Excavations](https://www.cosaexcavations.org/welcome) |
+| Fregellae | 209, 177 | The Via Latina crosses the Liris below the confluence. The colony predates the destruction of 125 BCE. Individual house plots and bridges are conjectural. | [Museo Archeologico A. Maiuri](https://www.sifcultura.it/museo-archeologico-a-maiuri-di-ceprano/) |
+| Alba Fucens | 303, 209, 167, 91 | The Valeria crosses a saddle above the undrained Fucine basin. The dressed stone, terraces and gate forms may belong to different phases. | [Livy 10.1](https://www.perseus.tufts.edu/hopper/text?doc=Liv.+10.1) |
+| Paestum | 273, 216 | The colony inherits the Greek sanctuaries. Athena stands north of the forum, the two great temples south. Their column counts follow the buildings, their footprints shrink to fit the survey. | [Pleiades · Poseidonia/Paestum](https://pleiades.stoa.org/places/442733) |
+| Placentia | 218, 190 | The colony stands south of the Po. The straight streets suggest the survey. The stages of rebuilding after the war and the river channels remain uncertain. | [Polybius 3.40](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Polybius/3*.html) |
+| Brundisium | 244, 200 | Two arms of the harbour shelter the town. Later paved quays and monumental approaches cannot be assumed for this period. | [Pleiades · Brundisium/Brentesion](https://pleiades.stoa.org/places/442509) |
+| Aquileia | 181, 169 | The colony lies inland beside a river leading towards the lagoon. Timber landings suggest early traffic before the great masonry port. | [Livy 40.34](https://www.perseus.tufts.edu/hopper/text?doc=Liv.+40.34) |
+| Tarraco | 218, 197 | The military position lies above the port and the Iberian settlement. The earth and timber defences are a hypothesis. The surviving stone circuit has several later phases. | [Livy 21.60–61](https://www.perseus.tufts.edu/hopper/text?doc=Liv.+21.61) |
+| Puteoli | 194, 105 | The headland faces a sheltered bay. The harbour expanded over generations. The early colony would have had less masonry than the mature port. | [Livy 34.45](https://www.perseus.tufts.edu/hopper/text?doc=Liv.+34.45) |
+| Carteia | 171 | The Latin colony occupies an older Punic site above the bay. The shore and fish trade are reconstructed more securely than the division of Roman plots. | [Livy 43.3](https://www.perseus.tufts.edu/hopper/text?doc=Liv.+43.3) |
+| Narbo Martius | 118, 45 | The road and river connect the town to inland trade and a shifting lagoon. The channel, shore facilities and cadastral lines are approximate. | [Cicero, Pro Fonteio 13, Velleius 1.15.5](https://www.perseus.tufts.edu/hopper/text?doc=Cic.+Font.+13) |
+| Corinth | 44 | The refoundation reuses a terrace beneath Acrocorinth. The Doric sanctuary predates the colony. Its roof and the rebuilt market are conjectural. | [Strabo 8.6.23, Plutarch, Caesar 57](https://www.perseus.tufts.edu/hopper/text?doc=Strab.+8.6.23) |
+| Carthage | 122, 44 | The colony occupies ruins above the old Punic basins. Shelters and reused blocks represent a tentative settlement. The outline of the harbours does not imply a working Punic fleet. | [Plutarch, Gaius Gracchus 10–11, Appian, Civil Wars 1.24, Velleius 1.15.4](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Plutarch/Lives/Caius_Gracchus*.html) |
+| Palma | 123 | The town faces the bay. Republican occupation beneath later Palma is difficult to map. Streets and allotments are especially uncertain. | [Strabo 3.5.1, Livy, Periochae 60, Pliny, Natural History 3.77](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/3E*.html) |
+| Sinope | 45 | The colony inherits a Greek port on the neck of a peninsula. The two shores constrain movement. Interior streets simplify a much older city. | [Strabo 12.3.11, Pliny, Natural History 6.6](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Strabo/12C*.html) |
+| Lugdunum | 43 | The colony occupies the height above the Saône. River courses have shifted. The settlement begins before the great imperial monuments on Fourvière. | [Cassius Dio 46.50, CIL X 6087 (the epitaph of Plancus at Caieta)](https://penelope.uchicago.edu/Thayer/E/Roman/Texts/Cassius_Dio/46*.html) |
+
+### Reconstruction changes
+
+- **Paestum.** The renderer read the older sheet's row numbers. The surveyed temples on rows 38, 51 and 53 now receive 6 × 13, 6 × 14 and 9 × 18 columns respectively. The sanctuary at the Sele is separate.
+- **Tarraco.** The opening in 218 had the later stone walls and Minerva tower. The early camp now uses an earthen bank, timber posts and an open gate. The change at about 200 is a modelling choice. The date of the earliest masonry and its relationship to the camp remain uncertain.
+- **Ostia.** Shallow beds now flank the lagoon by the salt works in 3D. Their positions are conjectural. The early fort also loses unsupported corner towers in the fallback view.
+- **Carthage.** The circular and rectangular basins represent inherited topography. Broken courses and fallen drums mark the shore. The 44 opening also begins with temporary shelters. The ten-year transition is a gameplay convention. Neither attempt should imply an established Augustan city.
+- **Domestic architecture.** Small two-wing houses with covered galleries, pots, tiled roofs and open yards diversify the stock. Stepped footings suggest the higher terrain at Alba, Cosa, Agyrium and Lugdunum. Each parcel can represent several households.
+
+## Illustration decisions
+
+Numbers below refer to the inventory. Substitutions change selection at runtime. Original media and credits remain available in source. A substitute depicting an activity stands for that activity only.
+
+| Numbers | Finding and use |
+|---|---|
+| 8, 72 | The large lettered shop sign reads like a modern school label. Use the smaller teaching scene for the ludus. |
+| 23, 83, 212–214 | The developed harbour, mountains and colonnade are weak evidence for the flat Republican delta. Use the survey by the river for both peaceful 240 openings. Keep the wartime supply scene for 218. |
+| 25, 136–138 | The Fucine basin belongs in the view. A complete paved gateway at foundation is harder to defend. Reuse the lakeside setting of the later settlement for 303. The later scenes still compress distinct military phases. |
+| 29, 142 | The substantial port works may be too late for 181. Use the reed-bank landing for both Aquileia openings. |
+| 34, 144, 147, 194, 196 | Reject banded armour, anachronistic military standards and conspicuous rectangular shields in the Republican levy, armoury and lesson. Existing redirects to the barracks, armoury plate and council remain. Generic guard scenes still need equipment-level review. |
+| 43, 155, 156 | The circular harbour is informative. The intact built-up city overstates both colonial attempts. Use the ruined landscape for the two briefings, country inspector and place entry. |
+| 50, 84, 100, 215, 233 | Retain the Corinthian terrace, Paestum sanctuaries and military or administrative scenes at Tarraco. Roofing, uniformity of the masonry and completed streets are uncertain. |
+| 87, 219 | A stone town overstates the new Po colony. Show arriving families in river country for both starts. The later reinforcement scene is illustrative in 218. |
+| 90, 188, 222 | At Puteoli use a small landing in 194. Keep the building site for 105. The landing and distant cone are generic views, with no claim about the profile of Vesuvius before 79 CE. |
+| 26, 36, 54, 62, 139, 149, 167, 176, 201 | High arcades, imperial-scale baths and uniform monumental courts overstate early public construction. Defer to the smaller building plates and use the timber market for market day. Even the plates show a building type, with no proof it existed locally. |
+| 140, 145, 209, 211 | The tripod instrument and citrus orchard are unsuitable for these uses. Keep the earlier plate and olive-grove substitutions. The atlas is a modern navigation aid. |
+| 184, 199, 204, 206, 207, 220, 226, 237, 239, 241 | Treat quays, macellum, honorific sculpture, funerary roads, porticoes, paving, theatre and towers as typology. The mature forms particularly need site and date checks before illustration of an opening. |
+| 105, 113–134, 247–255, 259 | Title, portraits, seals and travel miniatures are interface art. A seal does not attest a local coin type. A portrait does not establish ethnicity or the likeness of a named person. Marching figures are schematic. |
+
+The remainder passed a broad visual screen for their intended topics. Lighting, faces, workshop layouts, tools, ship rigging, colours and the forms of rural buildings remain interpretive. No item is certified as a period-accurate reconstruction.
+
+## Inventory
+
+The numbers are stable within this report. The prefixes `p-`, `card-` and `scene-` identify plates, building cards and scenes. The remaining names identify portraits, UI art and specialist illustrations.
+
+| No. | Asset | No. | Asset | No. | Asset |
+|---:|---|---:|---|---:|---|
+| 1 | `card-amphitheatre` | 2 | `card-aqueduct` | 3 | `card-arch` |
+| 4 | `card-baths` | 5 | `card-bridge` | 6 | `card-capitolium` |
+| 7 | `card-fountain` | 8 | `card-ludus` | 9 | `card-macellum` |
+| 10 | `card-oilpress` | 11 | `card-porticus` | 12 | `card-pottery` |
+| 13 | `card-saltworks` | 14 | `card-stabulum` | 15 | `card-tavern` |
+| 16 | `card-weaver` | 17 | `card-winepress` | 18 | `common-land` |
+| 19 | `inspection-art` | 20 | `itinerary-art` | 21 | `lamps` |
+| 22 | `market-art` | 23 | `ostia-harbour` | 24 | `p-agyrium` |
+| 25 | `p-alba-fucens` | 26 | `p-amphitheatre` | 27 | `p-annex` |
+| 28 | `p-aqueduct` | 29 | `p-aquileia` | 30 | `p-arch` |
+| 31 | `p-armoury` | 32 | `p-bakery` | 33 | `p-barge` |
+| 34 | `p-barracks` | 35 | `p-basilica` | 36 | `p-baths` |
+| 37 | `p-border-fair` | 38 | `p-bridge` | 39 | `p-brundisium` |
+| 40 | `p-capitolium` | 41 | `p-caravan` | 42 | `p-carteia` |
+| 43 | `p-carthage` | 44 | `p-cistern` | 45 | `p-claypit` |
+| 46 | `p-clinic` | 47 | `p-comitium` | 48 | `p-commons` |
+| 49 | `p-compitum` | 50 | `p-corinth` | 51 | `p-cosa` |
+| 52 | `p-curia` | 53 | `p-dyeworks` | 54 | `p-emporium` |
+| 55 | `p-farm` | 56 | `p-festival-procession` | 57 | `p-field` |
+| 58 | `p-firewatch` | 59 | `p-fishery` | 60 | `p-fishing` |
+| 61 | `p-forester` | 62 | `p-forum` | 63 | `p-foundry` |
+| 64 | `p-fountain` | 65 | `p-fregellae` | 66 | `p-garum` |
+| 67 | `p-generated-colony` | 68 | `p-granary` | 69 | `p-harbor` |
+| 70 | `p-housing` | 71 | `p-landing` | 72 | `p-ludus` |
+| 73 | `p-lugdunum` | 74 | `p-macellum` | 75 | `p-market` |
+| 76 | `p-market-day` | 77 | `p-merchant` | 78 | `p-mine` |
+| 79 | `p-monument` | 80 | `p-narbo` | 81 | `p-necropolis` |
+| 82 | `p-oilpress` | 83 | `p-ostia` | 84 | `p-paestum` |
+| 85 | `p-palma` | 86 | `p-pasture` | 87 | `p-placentia` |
+| 88 | `p-porticus` | 89 | `p-pottery` | 90 | `p-puteoli` |
+| 91 | `p-quarry` | 92 | `p-rent-tablet` | 93 | `p-road` |
+| 94 | `p-saltworks` | 95 | `p-shipyard` | 96 | `p-sinope` |
+| 97 | `p-smithy` | 98 | `p-stabulum` | 99 | `p-tannery` |
+| 100 | `p-tarraco` | 101 | `p-tavern` | 102 | `p-temple` |
+| 103 | `p-tenant-harvest` | 104 | `p-theatre` | 105 | `p-title` |
+| 106 | `p-tower` | 107 | `p-wall` | 108 | `p-warehouse` |
+| 109 | `p-warship` | 110 | `p-weaver` | 111 | `p-well` |
+| 112 | `p-winepress` | 113 | `portrait-envoy` | 114 | `portrait-envoy-gallic` |
+| 115 | `portrait-envoy-hellenic` | 116 | `portrait-envoy-iberian` | 117 | `portrait-envoy-punic` |
+| 118 | `portrait-house-0` | 119 | `portrait-house-1` | 120 | `portrait-house-2` |
+| 121 | `portrait-house-3` | 122 | `portrait-house-4` | 123 | `portrait-house-5` |
+| 124 | `portrait-kin-brother` | 125 | `portrait-kin-child` | 126 | `portrait-kin-daughter` |
+| 127 | `portrait-kin-head` | 128 | `portrait-kin-son` | 129 | `portrait-kin-widow` |
+| 130 | `portrait-kin-wife` | 131 | `portrait-patron` | 132 | `portrait-priest` |
+| 133 | `portrait-rival` | 134 | `portrait-trader` | 135 | `reapers` |
+| 136 | `scene-alba-fucens-167` | 137 | `scene-alba-fucens-209` | 138 | `scene-alba-fucens-91` |
+| 139 | `scene-amphitheatre` | 140 | `scene-annex` | 141 | `scene-aqueduct` |
+| 142 | `scene-aquileia-169` | 143 | `scene-arch` | 144 | `scene-armoury` |
+| 145 | `scene-atlas` | 146 | `scene-bakery` | 147 | `scene-barracks` |
+| 148 | `scene-basilica` | 149 | `scene-baths` | 150 | `scene-border-fair` |
+| 151 | `scene-bridge` | 152 | `scene-brundisium-200` | 153 | `scene-capitolium` |
+| 154 | `scene-caravan` | 155 | `scene-carthage-122` | 156 | `scene-carthage-44` |
+| 157 | `scene-census` | 158 | `scene-cistern` | 159 | `scene-claypit` |
+| 160 | `scene-clinic` | 161 | `scene-comitium` | 162 | `scene-compitum` |
+| 163 | `scene-cosa-197` | 164 | `scene-curia` | 165 | `scene-dyeworks` |
+| 166 | `scene-earthquake` | 167 | `scene-emporium` | 168 | `scene-farm` |
+| 169 | `scene-festival-procession` | 170 | `scene-fever` | 171 | `scene-fire` |
+| 172 | `scene-firewatch` | 173 | `scene-fishery` | 174 | `scene-flood` |
+| 175 | `scene-forester` | 176 | `scene-forum` | 177 | `scene-foundry` |
+| 178 | `scene-fountain` | 179 | `scene-fregellae-177` | 180 | `scene-gale` |
+| 181 | `scene-garum` | 182 | `scene-generated-colony` | 183 | `scene-granary` |
+| 184 | `scene-harbor` | 185 | `scene-house-death` | 186 | `scene-households` |
+| 187 | `scene-housing` | 188 | `scene-landing` | 189 | `scene-lesson-1` |
+| 190 | `scene-lesson-2` | 191 | `scene-lesson-3` | 192 | `scene-lesson-4` |
+| 193 | `scene-lesson-5` | 194 | `scene-lesson-6` | 195 | `scene-lesson-7` |
+| 196 | `scene-levy` | 197 | `scene-locusts` | 198 | `scene-ludus` |
+| 199 | `scene-macellum` | 200 | `scene-market` | 201 | `scene-market-day` |
+| 202 | `scene-mill` | 203 | `scene-mine` | 204 | `scene-monument` |
+| 205 | `scene-narbo-45` | 206 | `scene-necropolis` | 207 | `scene-office` |
+| 208 | `scene-oilpress` | 209 | `scene-olivegrove` | 210 | `scene-omen` |
+| 211 | `scene-orchard` | 212 | `scene-ostia-colony` | 213 | `scene-ostia-harbor` |
+| 214 | `scene-ostia-wartime-218` | 215 | `scene-paestum-216` | 216 | `scene-pasture` |
+| 217 | `scene-patron-heir` | 218 | `scene-pestilence` | 219 | `scene-placentia-190` |
+| 220 | `scene-porticus` | 221 | `scene-pottery` | 222 | `scene-puteoli-105` |
+| 223 | `scene-quarry` | 224 | `scene-raid` | 225 | `scene-rent-tablet` |
+| 226 | `scene-road` | 227 | `scene-saltworks` | 228 | `scene-senate-answer` |
+| 229 | `scene-shipyard` | 230 | `scene-smithy` | 231 | `scene-stabulum` |
+| 232 | `scene-tannery` | 233 | `scene-tarraco-197` | 234 | `scene-tavern` |
+| 235 | `scene-temple` | 236 | `scene-tenant-harvest` | 237 | `scene-theatre` |
+| 238 | `scene-threshingfloor` | 239 | `scene-tower` | 240 | `scene-vineyard` |
+| 241 | `scene-wall` | 242 | `scene-warehouse` | 243 | `scene-weaver` |
+| 244 | `scene-well` | 245 | `scene-winepress` | 246 | `scene-workshop` |
+| 247 | `seal-amphorae` | 248 | `seal-bee` | 249 | `seal-bull` |
+| 250 | `seal-dolphin` | 251 | `seal-eagle` | 252 | `seal-horse` |
+| 253 | `seal-star` | 254 | `seal-wheat` | 255 | `seal-wreath` |
+| 256 | `signal-art` | 257 | `sky-art` | 258 | `water-art` |
+| 259 | `wayfarers` |  |  |  |  |

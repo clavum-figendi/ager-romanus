@@ -1,5 +1,6 @@
 // Canvas renderer art: the painted grove atlas and civic sprites rendered from the 3D models.
 // No three.js here: the canvas fallback stays light.
+import {PLATES} from './plates.js';
 import {CITY_MEDIA} from './city-media.js';
 /** Tree species in the four-column grove atlas. */
 export const TREE=Object.freeze({pine:0,cypress:1,olive:2,oak:3,palm:4,fir:5,beech:6});
@@ -14,14 +15,15 @@ export function loadCanvasArt(repaint){
  canvasArt.then(repaint);
 }
 /** A painted card picture for a work, where one exists (works tray and inspector only). */
-export const cardArtURL=type=>CITY_MEDIA['card-'+type]??null;
+export const cardArtURL=type=>type==='ludus'?PLATES.ludus:CITY_MEDIA['card-'+type]??null;
 /** A wide painted scene for an occasion or a Compendium page, where one exists. */
 // Some scenes are of a later age: the levy has the banded armour and standards of the Principate, the armoury its
 // curved rectangular shields, the surveyor of the annex a sighting tube on a tripod, the orchard oranges. Their occasions
 // borrow a scene that fits the Republic, or (null) fall back to the square plate of the same subject, which does.
 const SCENE_INSTEAD={
  levy:'barracks',orchard:'olivegrove',armoury:null,annex:null,
- 'lesson-6':'curia'
+ 'lesson-6':'curia', 'market-day':'market', 'ostia-harbor':'ostia-colony',
+ amphitheatre:null,baths:null,forum:null,emporium:null
 };
 export const sceneArtURL=key=>{const k=Object.hasOwn(SCENE_INSTEAD,key)?SCENE_INSTEAD[key]:key;return k?CITY_MEDIA['scene-'+k]??null:null;};
 /** Role and household illustrations. These represent characters in play. */

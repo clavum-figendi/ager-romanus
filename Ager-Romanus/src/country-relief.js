@@ -1,7 +1,7 @@
 // A metric height field under the same estate polygons and street plan as
 // the other two views. Farm buildings and trees are illustrative at this scale.
 import * as T from 'three';
-import {noise} from './scene-model.js';
+import {noise,masonryOf} from './scene-model.js';
 import {townMask,wallPieces} from './town-circuit.js';
 import {estateLane,localFreight} from './hinterland-model.js';
 import {RURAL_WIDTH as W,RURAL_HEIGHT as H} from './hinterland-geo.js';
@@ -69,11 +69,16 @@ function terrainArt(model,build){
  }
  const texture=new T.CanvasTexture(sheet);texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=4;return texture;
 }
-function buildings(c,scene,model,world,at){
+export function townCoordinates(model,world){
  const geo=model.geo,town=geo.town,map=world.map,mask=townMask(map);
  const core=map.tiles.filter(t=>mask[t.id]),extent=axis=>[Math.min(...core.map(t=>t[axis])),Math.max(...core.map(t=>t[axis]))];
  const [l,r]=extent('x'),[u,d]=extent('y'),cell=geo.cell*2.05/(Math.max(r-l,d-u)+3);
  const X=i=>town.x+(i-(l+r+1)/2)*cell,Z=i=>town.y+(i-(u+d+1)/2)*cell*.86;
+ return {cell,X,Z,core,toTown:(x,y)=>({x:(x-town.x)/cell+(l+r+1)/2,z:(y-town.y)/(cell*.86)+(u+d+1)/2})};
+}
+function buildings(c,scene,model,world,at){
+ const geo=model.geo,town=geo.town,map=world.map,mask=townMask(map);
+ const {core,X,Z,cell}=townCoordinates(model,world);
  const chunks={box:[],tree:[],roof:[]};
  function add(shape,color,x,y,z,w,h,depth,angle=0){chunks[shape].push({color,x,y,z,w,h,depth,angle});}
  function shadow(x,z,w,h){
@@ -121,10 +126,12 @@ function buildings(c,scene,model,world,at){
   const civic=['temple','forum','basilica'].includes(type);
   house(x,z,cell*(civic?1.2:.81),cell*(t.building.progress<100?.22:civic?1:.59),civic);
  }
- if(world.options.scenario!=='sicily-agyrium')for(const p of wallPieces(map,{place:world.geography.placeId})){
+ const timber=masonryOf(world)==='rampart';
+ const fort=world.geography.placeId==='ostia'&&world.startYearBCE-Math.floor(world.day/360)>63;
+ if(world.options.scenario!=='sicily-agyrium')for(const p of wallPieces(map,{towers:!fort&&!timber,place:world.geography.placeId})){
   if(p.kind==='gate')continue;
   const x=X(p.x),z=Z(p.y),tower=p.kind==='tower',h=cell*(tower?.8:.48);
-  add('box',0xceba96,x,at(x,z)+h*.35,z,cell*(tower?.5:.23),h*1.3,cell*(tower?.5:1.06),p.turn);
+  add('box',timber?0x805237:0xceba96,x,at(x,z)+h*.35,z,cell*(tower?.5:.23),h*1.3,cell*(tower?.5:1.06),p.turn);
  }
  for(const [kind,group] of Object.entries(chunks)){
   if(!group.length)continue;

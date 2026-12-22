@@ -4,12 +4,15 @@ import {formations} from './encounter.js';
 import {cases} from './local-cases.js';
 import {promiseDeadline,pledgeStatus} from './public-promise.js';
 import {foodSummary} from './food-summary.js';
-export const appointed=w=>w?.options?.civicRevision==='civic-v1'&&w.options.scenario==='tarraco-218'&&w.society?.primaryOffice==='tarraco-prefecture';
+import {beginRoll,validateRoll,anniversaries,rememberHearing} from './residents.js';
+const civicVersion=v=>['civic-v1','civic-v2'].includes(v);
+export const appointed=w=>civicVersion(w?.options?.civicRevision)&&w.options.scenario==='tarraco-218'&&w.society?.primaryOffice==='tarraco-prefecture';
 export function beginCivic(w,options){
  if(!Object.hasOwn(options,'civicRevision'))return;
- if(options.civicRevision!=='civic-v1'||options.settlementRevision!=='settlement-v6')throw new Error('Unknown or incompatible civic revision');
+ if(!civicVersion(options.civicRevision)||options.settlementRevision!=='settlement-v6')throw new Error('Unknown or incompatible civic revision');
  w.options.civicRevision=options.civicRevision;
  w.civic={marks:0,review:null,answers:[null,null],legacy:null,watch:{formation:'line',morale:60,last:null,day:null}};
+ if(options.civicRevision==='civic-v2')beginRoll(w);
 }
 export function appraisal(w){
  const trust=w.neighbors.reduce((sum,n)=>sum+n.trust,0)/w.neighbors.length;
@@ -30,8 +33,10 @@ export function review(w,office,ctx){
 }
 export function validateCivic(w,requireState,int,record,baseline){
  if(!Object.hasOwn(w.options,'civicRevision'))return requireState(!Object.hasOwn(w,'civic'),'unexpected civic state');
- requireState(w.options.civicRevision==='civic-v1'&&w.options.settlementRevision==='settlement-v6','civic revision');
- record(w.civic,'marks review answers legacy watch');
+ requireState(civicVersion(w.options.civicRevision)&&w.options.settlementRevision==='settlement-v6','civic revision');
+ const modern=w.options.civicRevision==='civic-v2';
+ record(w.civic,'marks review answers legacy watch'+(modern?' roll':''));
+ if(modern)validateRoll(w,requireState,int,record);
  const g=w.civic.watch;record(g,'formation morale last day');
  const order=w.journal.findLast(e=>e.command.type==='civic.watch');
 
@@ -73,6 +78,7 @@ export function answerHearing(w,c,ctx,release){
  const h=hearing(w),k=h.choices[c.choice-1];
  w.treasury-=k.coins;w.grain-=k.aid;w.stats.grainLedger.aid+=k.aid;w.stats.grainExported+=k.aid;
  if(k.food)release(w,k.food,'releases');
+ rememberHearing(w,'local-hearing',h.title,k);
  support(w,k.people,k.council);w.civic.answers[c.stage-1]=c.choice;
  ctx.report('politics',h.title,k.name+' · '+effectText(k),'significant');
 }
@@ -81,12 +87,14 @@ export function effectText(k){
  return [k.coins?`${k.coins} coins`:k.aid?`${k.aid} grain sent`:k.food?`${k.food} grain shared`:'No charge',`Households ${signed(k.people)}`,`Council ${signed(k.council)}`].join(' · ');
 }
 export function civicDay(w,ctx){
+ anniversaries(w,ctx);
  const g=w.civic.watch;
  if(w.day%30===0&&g.day!==w.day&&!w.settlement.world.threats.length)g.morale+=Math.sign(60-g.morale)*Math.min(3,Math.abs(60-g.morale));
  if(!localCase(w))return;
  for(const [i,[start,end]] of dates.entries()){
   if(start===w.day)ctx.report('politics',hearing(w).title,'Open Goals to give judgment within 30 days.','significant');
   if(end===w.day&&w.civic.answers[i]===null){
+   rememberHearing(w,'local-hearing',localCase(w)[0],null);
    w.civic.answers[i]=0;support(w,-3,-3);ctx.report('politics','The petition lapses','Households and council each lose 3 goodwill.','significant');
   }
  }

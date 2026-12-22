@@ -1,5 +1,6 @@
 // Optional civic orders. Decisions and patrols are read back from the journal,
 // so loading a campaign does not invent new timers or issue another payment.
+import {rememberHearing} from './residents.js';
 import {foodSummary} from './food-summary.js';
 
 const option=(name,coins,food,people,council)=>({name,coins,food,people,council});
@@ -62,6 +63,7 @@ export function caseIssue(w,c){
 }
 export function decideCase(w,c,report,release){
  const h=streetCase(w),o=h.options[c.choice-1];
+ rememberHearing(w,'street-'+h.site,h.title,o);
  w.treasury-=o.coins;
  if(o.food)release(w,o.food,'releases');
  for(const f of w.factions){

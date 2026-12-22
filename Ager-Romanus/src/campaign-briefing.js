@@ -1,3 +1,4 @@
+import {planNote} from './period-notes.js';
 import {districtNote} from './district.js';
 import {getContent} from './sim.js';
 import {frontierLandscape,frontierPanorama,sicilyPanorama,FRONTIER_ART_LICENSE} from './frontier-art.js';
@@ -55,6 +56,17 @@ export function showCampaignBriefing(w,{stakes=[],onEnter,onGuide}={}){
   const summary=document.createElement('summary');summary.textContent=brief.plate?'Landscape evidence':'Landscape evidence & original art';
   const note=document.createElement('p');note.textContent=brief.plate?'The painting is an illustration of the setting. The source below describes the ancient landscape; it is optional reading.':`${brief.provenance.license} · ${brief.provenance.creator}. ${brief.provenance.provenance} Source links are optional reading; all artwork works offline.`;
   const link=document.createElement('a');link.href=brief.source.url;link.textContent=brief.source.title;link.target='_blank';link.rel='noopener noreferrer';details.append(summary,note,link);dialog.append(caption,details);
+ }
+ const reconstruction=planNote(w);
+ if(reconstruction){
+  let details=dialog.querySelector('.briefing-provenance');
+  if(!details){
+   details=document.createElement('details');details.className='briefing-provenance';
+   const summary=document.createElement('summary');summary.textContent='About this reconstruction';
+   details.append(summary);dialog.append(details);
+  }
+  const text=document.createElement('p');text.textContent=reconstruction;
+  details.querySelector('summary').after(text);
  }
  const ways=document.createElement('div');ways.className='briefing-ways';ways.append(...[guide,button].filter(Boolean));dialog.append(ways);dialog.addEventListener('close',leave,{once:true});document.body.append(dialog);dialog.showModal();ways.firstElementChild.focus({preventScroll:true});dialog.scrollTop=0;
 }

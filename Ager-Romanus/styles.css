@@ -2687,3 +2687,14 @@ dialog.campaign-briefing .briefing-ways .cta.plain { background: none; box-shado
 #street-business { pointer-events:auto; background:#21170eea; color:#fff1cf; padding:7px 11px; border:1px solid #c9a46c; border-radius:6px; max-height:28vh; overflow:auto; font-size:14px }
 #street-business button { color:#ffdfa4; background:#4d3226; border:1px solid #957252; padding:6px; cursor:pointer }
 @media(max-width:760px){#civil-drift { max-width:116px; font-size:10px }}
+
+/* Household and credit ledgers */
+.grain-roll, .street-bid { line-height: 1.48; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.grain-roll summary, .street-bid summary { padding: .55em 0; cursor: pointer; font-weight: 600; }
+.grain-roll details, .street-bid > div { border-top: 1px solid var(--border); margin-top: .42em; }
+.grain-roll details details, .grain-outlook:not(:empty) { padding-inline-start: .9em; border-left: 2px solid #b88b53; }
+.grain-roll p[data-record] { padding: .65em; margin: .25em 0; border-bottom: 1px solid var(--border); }
+.grain-roll p[data-record]:focus { outline: 2px solid #bb8942; background: #c5943826; }
+.grain-roll .secondary, .street-bid .secondary { margin: .35em .15em; white-space: normal; }
+.grain-outlook:not(:empty), .street-bid > div { padding-block: .6em; }
+.grain-outlook details { margin-bottom: .9em; }

@@ -9,6 +9,7 @@ import {duties,watchDays,postCrew,postIssue,canPost} from './quarter.js';
 import {retainerIssue,hireCarrier,term as carrierTerm} from './retainer.js';
 import {fieldQuote,fieldJobs,startFieldWork,finishFieldWork} from './field-work.js';
 import {formations,watchIssue} from './encounter.js';
+import {remember,syncHomes} from './residents.js';
 import {answerHearing,objection,civicDay,beginCivic,validateCivic,appointed,appraisal} from './civic-year.js';
 import {pledgeStatus,promiseDeadline,promiseReward,promisePenalty} from './public-promise.js';
 import {validateFounding,applyFounding} from './founding.js';
@@ -232,6 +233,7 @@ function syntax(c,w) {
  if(type==='civic.case')return !!w.civic&&Object.keys(c).length===4&&['camp','survey','granary'].includes(c.site)&&int(c.stage,1,2)&&int(c.choice,1,2);
  if(type==='civic.patrol')return !!w.civic&&Object.keys(c).length===3&&int(c.tile,0,w.map.tiles.length-1)&&int(c.to,0,w.map.tiles.length-1);
  if(type==='civic.gates')return !!w.civic&&Object.keys(c).length===2&&typeof c.barred==='boolean';
+ if(type==='civic.contract')return !!w.civic?.roll&&Object.keys(c).length===4&&int(c.neighbor,0,3)&&[200,400].includes(c.quantity)&&['cash','credit'].includes(c.terms);
  if(type==='civic.bid')return !!w.civic&&Object.keys(c).length===3&&int(c.neighbor,0,3)&&[5,10].includes(c.discount);
  if(type==='civic.watch')return !!w.civic&&Object.keys(c).length===2&&typeof c.formation==='string'&&Object.hasOwn(formations,c.formation);
  if(type==='civic.answer')return !!w.civic&&Object.keys(c).length===3&&int(c.stage,1,2)&&int(c.choice,1,2);
@@ -347,9 +349,13 @@ function validate(w,c) {
  }
  if(type==='civic.case'){const reason=caseIssue(w,c);return reason?fail('HEARING',reason):null;}
  if(type==='civic.patrol'||type==='civic.gates'){const reason=gateIssue(w,c);return reason?fail('WATCH',reason):null;}
+ if(type==='civic.contract'){
+  const q=contractQuote(w,c.neighbor,c.quantity,c.terms);
+  return q.reason?fail('MARKET',q.reason):null;
+ }
  if(type==='civic.bid'){
   if(!complete(w,'market'))return fail('MARKET','A working market is required.');
-  if(w.journal.some(e=>e.day===w.day&&e.command.type===type))return fail('MARKET','The brokers will hear another offer tomorrow.');
+  if(w.journal.some(e=>e.day===w.day&&[type,'civic.contract'].includes(e.command.type)))return fail('MARKET','The brokers will hear another offer tomorrow.');
   return validate(w,{type:'import',neighbor:c.neighbor,quantity:200});
  }
  if(type==='civic.watch'){const reason=watchIssue(w,c.formation);return reason?fail('WATCH',reason):null;}
@@ -425,7 +431,7 @@ export function command(w,c) {
  if(inspectionPending(w))return fail('inspection','Finish the inspected day before issuing commands');
  const issue=validate(w,c); if(issue) return issue;
  c=JSON.parse(JSON.stringify(c));
- const r=apply(w,c);if(r.ok)w.journal.push({day:w.day,command:c});return r;
+ const r=apply(w,c);if(r.ok){w.journal.push({day:w.day,command:c});syncHomes(w);}return r;
 }
 /** Carries out a validated command. The journal is the caller's business: an errand is journalled when sent, not when it lands. */
 function apply(w,c) {
@@ -470,6 +476,15 @@ function apply(w,c) {
  case 'civic.gates':
   if(c.barred)w.treasury-=60;
   report(w,'administration',c.barred?'Double watch at the gates':'Normal gate watch',c.barred?'Extra guards for sixty days.':'The additional guards stand down.');break;
+ case 'civic.contract': {
+  const q=contractQuote(w,c.neighbor,c.quantity,c.terms);
+  depart(w,c.neighbor,c.quantity,'city',null,null,0,q.now);
+  if(q.balance){
+   w.civic.roll.notes.push({neighbor:c.neighbor,due:w.day+60,amount:q.balance,balance:q.balance});
+   report(w,'economy','Credit at the scales',q.balance+' coins due on day '+(w.day+60)+', even if the shipment is lost.','significant');
+  }
+  break;
+ }
  case 'civic.bid': {
   const n=w.neighbors[c.neighbor];
   if(n.trust>=c.discount*4+20)depart(w,c.neighbor,200,'city',null,null,c.discount);
@@ -593,6 +608,22 @@ function chooseRoute(w,neighbor,q) {
  const id=Number(plan.edges[0].match(/^r(\d+):/)[1]);return {...w.routes[id],travelDays:plan.days,freight:plan.cost,plan};
 }
 const tradeCost=(n,r,q)=>Math.ceil(q*n.price/100)+(r.freight??Math.ceil(q*(r.type==='road'?18:8)/100));
+export function contractQuote(w,i,quantity,terms){
+ const n=w.neighbors[i],route=chooseRoute(w,i,quantity),credit=terms==='credit';
+ if(!route)return {reason:'No room on the route'};
+ if(!w.authority.trade||!w.authority.spend||!complete(w,'market'))return {reason:'Requires a market and trading authority'};
+ if(w.journal.some(e=>e.day===w.day&&['civic.bid','civic.contract'].includes(e.command.type)))return {reason:'Next offer tomorrow'};
+ if(n.grain<quantity)return {reason:'Insufficient stock'};
+ if(credit&&w.civic.roll.notes.some(p=>p.balance))return {reason:'Settle outstanding credit first'};
+ if(credit&&n.trust<35)return {reason:'Seller requires cash'};
+ // Freight is fixed. A seller with a glut accepts a lower price on a full load.
+ const base=Math.ceil(quantity*n.price/100),freight=tradeCost(n,route,quantity)-base;
+ const discount=Math.floor(n.trust/20)+(quantity===400?5:0)+(n.grain>quantity*10?4:0);
+ const price=Math.ceil(base*(100-discount)/100);
+ const now=freight+(credit?Math.ceil(price/3):price);
+ const balance=credit?price+Math.ceil(price*.08)-Math.ceil(price/3):0;
+ return {now,balance,days:route.travelDays,reason:w.treasury<now?'Short of cash':''};
+}
 export function brokerQuote(w,neighbor){
  const r=chooseRoute(w,neighbor,200);
  return r?{cost:tradeCost(w.neighbors[neighbor],r,200),days:r.travelDays}:null;
@@ -612,8 +643,8 @@ function convoyLoads(w,c) {
   return {...r,quantity,plan,travelDays:plan?.days,freight:plan?.cost};
  }));
 }
-function depart(w,neighbor,q,to,recipientEstate=null,carrier=null,discount=0) {
- const n=w.neighbors[neighbor],r=carrier??chooseRoute(w,neighbor,q),cost=Math.ceil(tradeCost(n,r,q)*(100-discount)/100);
+function depart(w,neighbor,q,to,recipientEstate=null,carrier=null,discount=0,agreed=null) {
+ const n=w.neighbors[neighbor],r=carrier??chooseRoute(w,neighbor,q),cost=agreed??Math.ceil(tradeCost(n,r,q)*(100-discount)/100);
  const estate=to==='market'?(recipientEstate??w.estates.find(e=>e.owner===3&&w.society.groups.find(g=>g.id===w.society.tenures.find(t=>t.estate===e.id).owner).wealth>cost+1000)):null;
  if(to==='market'&&!estate)return false;
  if(to==='city') w.treasury-=cost;else changeGroupWealth(w,w.society.tenures.find(t=>t.estate===estate.id).owner,-cost);
@@ -758,6 +789,7 @@ function addDecision(w,kind,title,text,choices,days=90) {
 const choice=(id,label,description)=>({id,label,description});
 function expireDecision(w,id) {
  const d=w.decisions.find(d=>d.id===id);if(!d||d.expires>w.day) return;
+ remember(w,d,null);
  if(d.kind==='levy'&&w.levyDue>0) levy(w,false);
  else {
   let message=d.title+' has expired; the petitioners remember.';
@@ -813,6 +845,7 @@ function decisionIssue(w,d,c) {
  return null;
 }
 function resolveDecision(w,d,c) {
+ remember(w,d,c);
  switch(d.kind) {
  case 'levy':levy(w,c==='accept');break;
  case 'debt':if(c==='relief') {const p=Math.min(180,w.cohorts[0].debt);w.treasury-=180;w.cohorts[0].debt-=p;w.cohorts[3].wealth+=p;w.cohorts[0].wealth+=180-p;w.factions[0].support=clamp(w.factions[0].support+8,0,100);w.factions[1].support=clamp(w.factions[1].support-4,0,100);}else w.factions[0].support=clamp(w.factions[0].support-5,0,100);break;
@@ -971,7 +1004,7 @@ function judgePromise(w){
  });
  report(w,'politics','Public promise '+(status.kept?'kept':'broken'),status.name+' · '+changes.join(', ')+'.','significant');
 }
-function closeDay(w,c){runCrops(w,c);w.day=c.day;advanceLogistics(w,societyContext(w));if(appointed(w))w.civic.marks+=appraisal(w).score;dailySociety(w);advanceGovernance(w,societyContext(w));advanceEconomy(w);if(w.settlement?.realm)dailyRealm(w,{report:(...a)=>report(w,...a),refresh:()=>refresh(w)});if(w.settlement?.world?.threats.length){dailyWorld(w,{report:(...a)=>report(w,...a)});refresh(w);}if(w.settlement&&w.day%NUNDINAE===0)nundinae(w);if(w.fires){dailyFire(w,k=>role(w,k),fireCtx(w));refresh(w);}if(w.promise&&!w.promise.values&&w.day===promiseDeadline(w))judgePromise(w);if(w.civic)civicDay(w,societyContext(w));constructionReservations.delete(w);inspectionDays.delete(w);}
+function closeDay(w,c){runCrops(w,c);w.day=c.day;advanceLogistics(w,societyContext(w));if(appointed(w))w.civic.marks+=appraisal(w).score;dailySociety(w);advanceGovernance(w,societyContext(w));advanceEconomy(w);if(w.settlement?.realm)dailyRealm(w,{report:(...a)=>report(w,...a),refresh:()=>refresh(w)});if(w.settlement?.world?.threats.length){dailyWorld(w,{report:(...a)=>report(w,...a)});refresh(w);}if(w.settlement&&w.day%NUNDINAE===0)nundinae(w);if(w.fires){dailyFire(w,k=>role(w,k),fireCtx(w));refresh(w);}if(w.promise&&!w.promise.values&&w.day===promiseDeadline(w))judgePromise(w);if(w.civic){civicDay(w,societyContext(w));syncHomes(w);}constructionReservations.delete(w);inspectionDays.delete(w);}
 function runEvent(w,c){const e=popEvent(w.queue);w.day=e.day;if(e.phase>2)runCrops(w,c);dispatchEvent(w,e,c.allocation,c.options);return structuredClone(e);}
 export function stepOneEvent(w){
  for(let n=0;n<36000;n++){

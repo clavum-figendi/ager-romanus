@@ -1,3 +1,5 @@
+import {identity,testimony,minor} from './residents.js';
+import {streetPlan,frontage} from './town-streets.js';
 import {localDay} from './local-weather.js';
 import {buildSignals} from './signal-scene.js';
 import {battleScene} from './encounter.js';
@@ -16,7 +18,7 @@ const nameOf=(type,definitions)=>definitions?.[type]?.name??String(type??'').rep
 const ERRAND_SHOWN=2;
 /** Hands in a field gang. */
 const GANG=4;
-const PICK_RADIUS={petitioner:10,candidate:10,citizen:6,shopper:6,worker:7,cart:9,patrol:9,distribution:14,builder:12,voters:14,envoy:14,caravan:16,levy:14,funeral:14,wedding:14,sortie:16,boat:22,cargo:16,sheep:12,cattle:14,guard:12,drill:16,band:18,raidship:24,fighter:18,looter:16,column:14,trophy:14};
+const PICK_RADIUS={seller:9,customer:8,petitioner:10,candidate:10,citizen:6,shopper:6,worker:7,cart:9,patrol:9,distribution:14,builder:12,voters:14,envoy:14,caravan:16,levy:14,funeral:14,wedding:14,sortie:16,boat:22,cargo:16,sheep:12,cattle:14,guard:12,drill:16,band:18,raidship:24,fighter:18,looter:16,column:14,trophy:14};
 const OWNERS={public:'The town (public account)',private:'A landed family',trade:'Merchants trading with the town'};
 /** Plain-language facts for a selectable figure on the town map. */
 function unitInfo(a,world,definitions,picture){
@@ -25,7 +27,7 @@ function unitInfo(a,world,definitions,picture){
  const work=id=>nameOf(world.map.tiles[id]?.building?.type,definitions)||'the street';
  if(a.kind==='petitioner'){
   const d=world.decisions?.[0];
-  return d?{kind:a.kind,icon:'council',title:d.title,text:d.text,rows:[],audience:'council'}:null;
+  return d?{kind:a.kind,icon:'council',title:d.title,text:testimony(world,d)+' '+d.text,rows:[],audience:'council'}:null;
  }
  if(a.kind==='candidate'){
   const rival=canvasser(world);
@@ -37,6 +39,22 @@ function unitInfo(a,world,definitions,picture){
   const step=a.journeyState==='weighing'?'Weighing grain at the granary':a.journeyState==='return'?'Returning empty':a.journeyState==='working'?'Unloading at the oven':a.progress*(j.path.length-1)<j.via?'Taking grain to storage':'Taking grain for milling and baking';
   return {kind:'cart',grain:true,icon:'grain',title:step,progress:a.progress,text:'Illustrated route · the ledger changes only on an actual delivery.',
    rows:[['1',j.source+(j.origin===undefined?' · town approach':' #'+(j.origin+1)),'farm'],['2','Granary #'+(j.store+1),'grain'],['3',j.oven+' #'+(j.destination+1),'housing']]};
+ }
+ const roll=world.civic?.roll;
+ if(roll&&['citizen','shopper','worker','customer','seller'].includes(a.kind)){
+  const entries=roll.homes.flatMap(h=>h.people.filter(p=>!minor(world,p)&&!(p[0]%2)===a.woman).map(p=>({p,h})));
+  const ref=entries.find(x=>x.p[0]===a.resident)??entries[a.seed%entries.length];
+  if(ref){
+   const {p,h}=ref;
+   a.resident=p[0];
+   const person=identity(world,p),g=world.society.groups.find(g=>g.id===h.group);
+   const m=roll.market.find(m=>m.id===h.id),plea=roll.pleas.findLast(q=>q.home===h.id);
+   const errand=a.kind==='seller'?'Selling '+a.goods:a.kind==='customer'?'Shopping for '+a.goods:j?'Walking to '+work(a.journeyState==='return'?j.origin:j.destination):a.kind==='worker'?'At the building site':'Buying provisions';
+   const concern=m?.why|| (m?.loan?'We borrowed to eat.':g?.health<80?'There is illness at home.':'We have enough for now.');
+   return {kind:a.kind,icon:'people',title:person.name,text:errand+'. '+concern,house:h.id,
+    rows:[['House '+h.id,g?.name??'Residents','housing'],['Resident since','Day '+person.since,'hourglass'],
+     ...(m?[['Grain',m.fed+' / '+m.need+' · day '+m.day,'grain']]:[]),...(plea?[['Council',plea.answer,'council']]:[])]};
+  }
  }
  if(['citizen','shopper','worker'].includes(a.kind)){
   const groups=world.society?.groups.filter(g=>g.count>0)??[],g=groups[a.seed%groups.length];
@@ -411,9 +429,21 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
  // Market-day crowds and voters travelling to Rome have separate instance pools.
  const marketDay=w=>(w.day??0)%NUNDINAE===0;
  const crowdMode=w=>marketDay(w)?'market':null;
- const shoppers=[];
+ const shoppers=[],streets=world.civic?.roll?streetPlan(map):null;
  // Fixed slots at the first three markets keep the instance budget flat however many are built.
  for(const t of map.tiles.filter(t=>t.building?.progress===100&&visualFor(t.building.type,definitions)==='market').slice(0,quality==='low'?1:3)){
+  if(streets){
+   const {turn,shift}=frontage(map,t,streets),c=Math.cos(turn),s=Math.sin(turn);
+   for(const [i,goods] of ['fruit','olives','grain'].entries()){
+    const local=(kind,offset,role,color)=>{
+     const u=(i-1)*.31,v=(i===1?.13:-.16)+offset;
+     const a=actor(kind,t.x+.5+shift[0]+u*c+v*s,t.y+.5+shift[1]+v*c-u*s,{goods,turn,moving:false});
+     person(a,color,role);
+    };
+    local('seller',-.096,i===1?'woman':'man',['linen','sage','ochre'][i]);
+    local('customer',.18,i===1?'man':'woman',['tunicBlue','red','linen'][i]);
+   }
+  }
   for(let i=0;i<(quality==='low'?6:12);i++){const ang=noise(t.id,i+400)*Math.PI*2,r=.62+noise(t.id,i+420)*.38,a=actor('shopper',t.x+.5+Math.cos(ang)*r,t.y+.5+Math.sin(ang)*r,{heading:Math.PI/2-ang+Math.PI,slot:shoppers.length,mode:crowdMode(world),visible:!!crowdMode(world)});person(a,['linen','wool','sage','ochre','tunicBlue','red'][i%6],i%5===4?'citizen':null);shoppers.push(a);}
  }
  // Windblown rain falls on the wet days of the year (skyOf); the streaks stand ready and are shown or hidden, never rebuilt.
@@ -429,7 +459,7 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
   }
   mesh.name=`activity/${key}`;mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);mesh.castShadow=m!=='smoke';mesh.frustumCulled=false;group.add(mesh);meshes.set(key,mesh);}
  const projected=new THREE.Vector3();
- const ABED=new Set(['candidate','petitioner','citizen','cart','shopper','builder','worker','fieldhand','ploughteam','bird','hen','cargo','distribution','drill','delegate','reveller']);
+ const ABED=new Set(['seller','customer','candidate','petitioner','citizen','cart','shopper','builder','worker','fieldhand','ploughteam','bird','hen','cargo','distribution','drill','delegate','reveller']);
  function update(time,camera=null){
   beacons?.update(time);
   const dark=(activity.night??0)>.7;
@@ -475,6 +505,17 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
    else if(a.kind==='bucket'){x+=Math.sin(time*3+a.seed)*.05;heading=Math.PI+Math.sin(time*3+a.seed)*.4;bob=Math.abs(Math.sin(time*6+a.seed))*.01;}
    else if(a.kind==='deer'||a.kind==='boar'){const k=a.kind==='deer'?.21:.13;x+=Math.sin(time*k+a.seed)*.32;z+=Math.cos(time*k*.8+a.seed*1.3)*.28;heading=Math.atan2(Math.cos(time*k+a.seed),-Math.sin(time*k*.8+a.seed*1.3)*.8);y=ground(x,z);}
    else if(a.kind==='reveller'){const ang=a.phase+time*.25;x=a.cx+Math.cos(ang)*a.r;z=a.cz+Math.sin(ang)*a.r;heading=-ang;bob=Math.abs(Math.sin(time*6+a.seed))*.025;y=ground(x,z);}
+   else if(a.kind==='seller'){
+    heading=a.turn+.24*Math.sin(time*1.8+a.seed);
+    y=ground(x,z)+.027;
+   }
+   else if(a.kind==='customer'){
+    const phase=(time*.14+a.seed*.37)%1,travel=Math.max(0,Math.sin(phase*Math.PI*2));
+    const step=travel*.34;
+    x+=Math.sin(a.turn)*step;z+=Math.cos(a.turn)*step;
+    a.moving=travel>0;heading=a.turn+(phase<.25?0:Math.PI);
+    bob=travel*Math.abs(Math.sin(time*7))*.005;y=ground(x,z)+.022;
+   }
    else if(a.kind==='shopper'){x+=Math.sin(time*.3+a.seed)*.06;z+=Math.cos(time*.27+a.seed)*.06;heading=a.heading+Math.sin(time*.5+a.seed)*.5;y=ground(x,z);}
    else if(a.kind==='guard'){const k=Math.sin(time*.22+a.seed)*.5+.5;x=a.x+(a.ax-a.x)*k;z=a.z+(a.az-a.z)*k;heading=Math.atan2((a.ax-a.x)*Math.cos(time*.22+a.seed),(a.az-a.z)*Math.cos(time*.22+a.seed));a.moving=true;y=ground(x,z);}
    else if(a.kind==='drill'){const k=Math.sin(time*.5);x+=k*.3;heading=Math.cos(time*.5)>0?Math.PI/2:-Math.PI/2;a.moving=true;bob=Math.abs(Math.sin(time*7))*.006;y=ground(x,z);}
@@ -524,7 +565,7 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
    else{
     // A limb swings about its joint (hip, shoulder), `joint` above the part's centre, not about its own middle.
     const grazing=a.kind==='sheep'||a.kind==='cattle';
-    const swing=p.limb&&a.moving!==false?Math.sin(time*(grazing?2.1:7)+a.seed)*(grazing?.075:.33)*p.limb:0;
+    const swing=a.kind==='seller'&&p.limb===1&&p.y>.17&&p.joint?-.65-.55*Math.sin(time*2+a.seed):p.limb&&a.moving!==false?Math.sin(time*(grazing?2.1:7)+a.seed)*(grazing?.075:.33)*p.limb:0;
     if(swing&&p.joint)dummy.position.set(px,py+p.joint*(1-Math.cos(swing)),pz-p.joint*Math.sin(swing));
     let pitch=p.rx+swing;
     if(p.wheel&&a.moving)pitch+=time*3;

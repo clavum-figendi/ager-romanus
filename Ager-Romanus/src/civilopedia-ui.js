@@ -1,3 +1,4 @@
+import {settingPicture} from './campaign-art.js';
 import {quotesFor} from './ancient-excerpts.js';
 import {escapeHTML as e} from './view.js';
 import {illustration} from './illustrations.js';
@@ -19,7 +20,7 @@ export function quoteTooltip(key){const q=quotesFor(topic(key))[0];return q?`<bl
 const placeOf=w=>{const t=townOf(w?.options?.scenario);return t?[t.town,[t.title?.blurb,t.interpretation].filter(Boolean).join(' '),t]:[...TOPICS.scenario,null];};
 export function civilopediaPanel(key=null,w=null){
  const [place,placeText,town]=placeOf(w);
- const picture=(id,wide)=>{const src=topicArt(id,town,wide);return src?`<img class="${wide?'codex-plate':'card-plate'}" src="${src}" alt="" loading="lazy">`:'';};
+ const picture=(id,wide)=>{const src=id==='scenario'&&w?.options?settingPicture(w):topicArt(id,town,wide);return src?`<img class="${wide?'codex-plate':'card-plate'}" src="${src}" alt="" loading="lazy">`:'';};
  if(!key)return `<p class="intro">Life around the Mediterranean, in the words of ancient writers.</p><div class="codex-index">${Object.entries(TOPICS).map(([id,[title]])=>`<button data-history="${id}" translate="no">${picture(id,false)||illustration(id,64)}<span>${e(id==='scenario'?place:title)}</span></button>`).join('')}</div>`;
  const id=topic(key),[title,text]=id==='scenario'?[place,placeText]:TOPICS[id],quotes=id==='scenario'&&town?[]:quotesFor(id);
  return `<button class="text-button" data-action="all-history">← Compendium</button><div class="codex-cover">${picture(id,true)||illustration(id,112)}<div><h3 translate="no">${e(title)}</h3><p>${e(text)}</p></div></div>${quotes.map(q=>`<article class="ancient-passage"><blockquote>“${e(q.quote)}”</blockquote><cite>${e(q.author)} · ${e(q.sourceInfo.composition.split(';')[0].replace(/\.$/, ''))} · <a href="${e(q.sourceUrl)}" target="_blank" rel="noopener noreferrer" title="${e(q.rights.credit)}">Source ↗</a><span class="cite-ref"><em>${e(q.work)}</em> ${e(q.passage)} · tr. ${e(q.translator)}</span></cite></article>`).join('')}${id==='scenario'&&town?`<p class="source">Founded ${town.founded} BCE · ${e(town.geography)} · <a href="${e(town.source)}" target="_blank" rel="noopener noreferrer">${e(town.authority)} ↗</a></p>`:id==='scenario'?`<details class="source-details"><summary>The site & ancient landscape</summary><p>${e(OSTIA_CITY_MAP.provenance.layout)}</p><p>${e(OSTIA_CITY_MAP.provenance.water)}</p><p>${e(OSTIA_CITY_MAP.provenance.office)}</p><a href="${e(OSTIA_CITY_MAP.sourceUrl)}" target="_blank" rel="noopener noreferrer">Archaeology of Ostia ↗</a></details>`:''}${id==='art'?creditsHTML():''}<details class="source-details"><summary>Sources & evidence register</summary>${historicalClaimRegister(id==='art'?{}:{historyKey:id})}</details>`;

@@ -1,8 +1,18 @@
-# Ager Romanus · 1.82.0
+# Ager Romanus · 1.83.0
 
 **Govern a town of the Roman Republic. Feed it, build it, keep your office.**
 
 Ager Romanus is a historical city-builder that runs in a browser. In most campaigns you are one of a town's two elected magistrates. With The civic year enabled, you serve by appointment at Tarraco instead. You commission the public works (streets, wells, granaries, temples, walls) and the households decide the rest for themselves: where to build, what to sow, whom to vote for. Harvests fail, Rome calls for soldiers and grain, rivals court the voters, and your term comes up for review.
+
+### New in 1.83 · At the grain scales
+
+Start a new campaign with **The civic year** enabled. Open **People** to forecast the next three markets. Expand a bad month to see which households came up short, how much grain they ate and whether the stalls ran out or the buyers ran out of money. Try opening rations, then run the forecast again. Strict information hides future markets.
+
+In **Civic registers**, follow residents by number, look up their address and revisit the last two years of a petitioner's support or resentment. In 3D, select a vendor or walker to open their household. In **Trade**, compare a cash price with a financed shipment. Credit comes due after 60 days even if the cargo is lost.
+
+Zoom out past Town to reach Country. Centre on the town and zoom in to return. On the briefing page, expand the landscape notes to see what is conjectural. [Read the period audit](PERIOD-AUDIT.md) and [market comparison](PLAYTEST-1.83.md).
+
+Existing saves retain their original rules and replay format.
 
 ### New in 1.82 · Life on the streets
 

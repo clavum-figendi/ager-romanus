@@ -1,6 +1,7 @@
+import {testimony} from './residents.js';
 import {appraisal,hearing,epilogue,objection,effectText} from './civic-year.js';
 import {formations,watchIssue} from './encounter.js';
-import {brokerQuote} from './sim.js';
+import {brokerQuote,contractQuote} from './sim.js';
 import {ico} from './icons.js';
 import {escapeHTML as e} from './view.js';
 
@@ -18,7 +19,7 @@ export function hearingPanel(w){
  const h=hearing(w),end=epilogue(w);
  if(end)return `<div class="verdict-card">${ico('laurel',32)}<div><strong>${e(end)}</strong><p>Day ${w.civic.legacy.day.toLocaleString('en')} · ${w.civic.legacy.population.toLocaleString('en')} residents · ${w.civic.legacy.fed}% fed · ${w.civic.legacy.coins.toLocaleString('en')} coins</p></div></div>`;
  if(!h)return w.civic?.answers[0]!==null&&w.civic?.answers[1]===null?'<p class="small">The council will return to this case on day 80.</p>':'';
- return `<section class="petition civic-case"><h3>${ico('council',22)} ${e(h.title)}</h3><p>Hearing ${h.stage}/2 · ${h.due-w.day} days left · Silence costs 3 goodwill with both groups.</p>
+ return `<section class="petition civic-case"><h3>${ico('council',22)} ${e(h.title)}</h3><p>${e(testimony(w,{kind:'local-hearing'}))}</p><p>Hearing ${h.stage}/2 · ${h.due-w.day} days left · Silence costs 3 goodwill with both groups.</p>
  <div class="pledges">${h.choices.map((k,i)=>{
   const reason=objection(w,{stage:h.stage,choice:i+1});
   return `<article><button class="secondary" data-hearing="${h.stage}" data-choice="${i+1}" ${reason?'disabled':''}>${e(k.name)}</button><p>${effectText(k)}</p>${reason?`<small>${reason}</small>`:''}</article>`;
@@ -41,7 +42,7 @@ export function docketPanel(w){
  if(!h)return '';
  return `<section class="petition civic-case"><h3>${e(h.title)} · ${h.stage}/2</h3>
  <small>Reconstructed local dispute · ${h.wait?'Returns in '+h.wait:'Closes in '+(h.due-w.day)} days</small>
- ${h.wait?'':`<p>${e(h.text)}</p><div class="pledges">${h.options.map((option,i)=>{
+ ${h.wait?'':`<p>${e(testimony(w,{kind:'street-'+h.site}))}</p><p>${e(h.text)}</p><div class="pledges">${h.options.map((option,i)=>{
   const reason=caseIssue(w,{site:h.site,stage:h.stage,choice:i+1});
   return `<article><button class="secondary" data-action="case-order" data-site="${h.site}" data-stage="${h.stage}" data-choice="${i+1}" ${reason?'disabled':''}>${e(option.name)}</button><p>${effectText(option)}</p><small>${reason}</small></article>`;
  }).join('')}</div>`}</section>`;
@@ -54,12 +55,22 @@ function gatePanel(w){
 }
 export function brokerPanel(w){
  if(!w.civic)return '';
- return `<details class="street-bid"><summary>Bargain for 200 grain</summary>
+ return `<details class="street-bid"><summary>Bargain for grain</summary>
+ ${w.civic.roll?'<p>Firm offers reflect trust, surplus and load size. Credit adds 8% to the goods. Freight and a third are paid now. Even lost loads fall due. Prompt payment earns 4 trust. Arrears cost 15 trust and take future receipts.</p>':''}
+ <strong>Or risk a lower bid for 200</strong>
  <p>One offer a day. A seller needs 40 trust to grant 5% off, 60 for 10%. A refusal costs you the day. Keep the full price in reserve.</p>
  ${w.neighbors.map((n,i)=>{
   const q=brokerQuote(w,i);
   const trust=w.options.information==='strict'?'':' · '+n.trust+' trust';
   const offers=q?[5,10].map(d=>`<button class="secondary" data-action="bid" data-seller="${i}" data-off="${d}">−${d}% · ${Math.ceil(q.cost*(100-d)/100)} coins</button>`).join(' '):'No route available';
-  return `<div>${e(n.name)}${trust} ${q?'· '+q.days+' days':''}<br>${offers}</div>`;
+  const terms=w.civic.roll?[200,400].map(size=>{
+   const buttons=['cash','credit'].map(term=>{
+    const {now,balance,days,reason}=contractQuote(w,i,size,term);
+    const label=now?now+' now'+(balance?' + '+balance+' in 60 days':'')+' · '+days+'d':'';
+    return `<button class="secondary" data-action="contract" data-size="${size}" data-term="${term}" data-seller="${i}" ${reason?'disabled':''}>${term} · ${label} ${reason}</button>`;
+   });
+   return `<p>${size} grain · ${buttons.join(' ')}</p>`;
+  }).join(''):'';
+  return `<div>${e(n.name)}${trust} ${q?'· '+q.days+' days':''}<br>${offers}${terms}</div>`;
  }).join('')}</details>`;
 }

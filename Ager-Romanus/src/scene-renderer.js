@@ -161,7 +161,7 @@ export class Renderer{
  orbitTo(yaw,pitch){this.yaw=yaw;this.pitch=clamp(pitch,.43,1.2);this.updateCamera();}
  resetCamera(){if(!this.world)return;const m=this.world.map;this.target.set(m.width*.5,.12,m.height*.5);this.yaw=Math.PI/4;this.pitch=.77;this.span=this.fitSpan();this.updateCamera();}
  focusCivic(){if(!this.world)return;const f=civicFrame(this.world.map,this.width,this.height,this.definitions);this.target.set(f.center.x,.12,f.center.z);this.yaw=Math.PI/4;this.pitch=.77;this.span=this.width>900?f.span*.82:f.span;this.updateCamera();}
- zoomBy(factor){if(!Number.isFinite(factor)||factor<=0)return;this.span=clamp(this.span/factor,.85,Math.max(this.fitSpan(),this.span));this.updateCamera();}
+ zoomBy(factor){if(!Number.isFinite(factor)||factor<=0)return;if(factor<1&&this.span>=this.fitSpan()-.001&&this.crossScale?.())return;this.span=clamp(this.span/factor,.85,Math.max(this.fitSpan(),this.span));this.updateCamera();}
  setWorld(world){
   if(this.destroyed)return;const old=this.mapDimensions,next=world?.map?`${world.map.width}/${world.map.height}`:null;this.world=world;
   this.military=cityPicture(world,this.definitions,this.military);

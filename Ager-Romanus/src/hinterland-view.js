@@ -65,7 +65,7 @@ export class HinterlandView{
   this.draw();
   return !!this.relief;
  }
- zoomBy(f){this.zoom=Math.max(.6,Math.min(4,this.zoom*f));this.draw();}
+ zoomBy(f){if(f>1&&this.zoom>=4&&this.crossScale?.())return;this.zoom=Math.max(.6,Math.min(4,this.zoom*f));this.draw();}
  resetCamera(){const town=this.model?.geo?.town;this.zoom=this.width<600?2.5:town?.95:1.15;this.center=town?{x:town.x,y:town.y-40}:this.width<600?{x:240,y:270}:{x:590,y:450};this.draw();}
  screenForEntity(selection,id){if(typeof selection==='string')selection={kind:selection,id};const e=(selection?.kind==='hamlet'?this.model?.hamlets:this.model?.estates)?.find(e=>e.id===selection?.id);return e?this.project(e.x,e.y):null;}
  focusTraveller(id){const point=this.partyPositions?.get(id);if(!point)return false;this.center={...point};this.zoom=Math.max(this.zoom,1.35);this.draw();return true;}

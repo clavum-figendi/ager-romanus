@@ -1,0 +1,27 @@
+// Scope notes for the current sheets, keyed to the opening rather than modern names.
+const plans={
+ ostia:'The early tufa fort stands south of the Tiber, west of the lagoon. The salt beds suggest the work of the delta. Their divisions and the angle of the town grid are schematic.',
+ agyrium:'Sicel and Greek Agyrium rises above the Chrysas valley. The hill and grain country matter here. The regular blocks and civic offices simplify an existing Sicilian city.',
+ cosa:'The arx and the boundary follow the promontory. The changing port works and drainage of the lagoon cannot all be assigned to one year.',
+ fregellae:'The Via Latina crosses the Liris below the confluence. The colony predates the destruction of 125 BCE. Individual house plots and bridges are conjectural.',
+ 'alba-fucens':'The Valeria crosses a saddle above the undrained Fucine basin. The dressed stone, terraces and gate forms may belong to different phases.',
+ paestum:'The colony inherits the Greek sanctuaries. Athena stands north of the forum, the two great temples south. Their column counts follow the buildings, their footprints shrink to fit the survey.',
+ placentia:'The colony stands south of the Po. The straight streets suggest the survey. The stages of rebuilding after the war and the river channels remain uncertain.',
+ brundisium:'Two arms of the harbour shelter the town. Later paved quays and monumental approaches cannot be assumed for this period.',
+ aquileia:'The colony lies inland beside a river leading towards the lagoon. Timber landings suggest early traffic before the great masonry port.',
+ tarraco:'The military position lies above the port and the Iberian settlement. The earth and timber defences are a hypothesis. The surviving stone circuit has several later phases.',
+ puteoli:'The headland faces a sheltered bay. The harbour expanded over generations. The early colony would have had less masonry than the mature port.',
+ carteia:'The Latin colony occupies an older Punic site above the bay. The shore and fish trade are reconstructed more securely than the division of Roman plots.',
+ narbo:'The road and river connect the town to inland trade and a shifting lagoon. The channel, shore facilities and cadastral lines are approximate.',
+ corinth:'The refoundation reuses a terrace beneath Acrocorinth. The Doric sanctuary predates the colony. Its roof and the rebuilt market are conjectural.',
+ carthage:'The colony occupies ruins above the old Punic basins. Shelters and reused blocks represent a tentative settlement. The outline of the harbours does not imply a working Punic fleet.',
+ palma:'The town faces the bay. Republican occupation beneath later Palma is difficult to map. Streets and allotments are especially uncertain.',
+ sinope:'The colony inherits a Greek port on the neck of a peninsula. The two shores constrain movement. Interior streets simplify a much older city.',
+ lugdunum:'The colony occupies the height above the Saône. River courses have shifted. The settlement begins before the great imperial monuments on Fourvière.'
+};
+export function planNote(w){
+ const site=w.geography?.placeId;
+ if(w.options?.scenario==='generated-colony')return 'This is an imagined Republican foundation. The survey follows the chosen terrain and charter.';
+ if(!Object.hasOwn(plans,site))return '';
+ return plans[site]+' The painting evokes the setting. Distances are compressed and the plan is shared across starting dates.';
+}

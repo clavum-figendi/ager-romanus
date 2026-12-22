@@ -37,6 +37,6 @@ export function startCampaign(scenario,{difficulty = 'normal',seed = 240,fiscalR
     content = options.content = surveyContent(content,suggestedLandscape(seed));
   }
   if (difficulty !== 'normal') options.difficulty = difficulty;
-  if (scenario === 'generated-colony' || Object.hasOwn(mandates,scenario)) options.civicRevision = 'civic-v1';
+  if (scenario === 'generated-colony' || Object.hasOwn(mandates,scenario)) options.civicRevision = 'civic-v2';
   return createWorld(seed,{...options,content:openingContent(content,createWorld(seed,options))});
 }

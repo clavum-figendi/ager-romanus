@@ -1,3 +1,4 @@
+import {testimony} from './residents.js';
 import {expiryTerms,targetedRelief} from './civic-costs.js';
 // Run only the immediate answer on a disposable town. No future turns,
 // random events or changes to the player's journal enter this comparison.
@@ -60,5 +61,6 @@ export function petitionChoices(w,d) {
     if (cost) silence += ' Up to ' + cost + ' coins for ' + reason + '.';
     if (d.kind === 'contingent') silence += ' Rome also counts the contingent as deferred.';
   }
-  return buttons + `<small class="petition-expiry">If unanswered · ${e(silence)}</small>`;
+  const history=testimony(w,d);
+  return (history?`<p>${e(history)} The first option wins backing (+1 each year), another costs 1 each year. Silence costs 2 then 1.</p>`:'')+buttons + `<small class="petition-expiry">If unanswered · ${e(silence)}</small>`;
 }

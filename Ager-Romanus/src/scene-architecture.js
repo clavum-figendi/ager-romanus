@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import {localTrees,lookFor,treeFor} from './place-look.js';
 import {wallPieces} from './town-circuit.js';
 import {seaParcels} from './water-bodies.js';
-import {scaffoldStage,houseTradition,noise,heightAt,visualFor,roadSegments,wearStage,townYears,pavedStreets,housingStanding,houseLevel,greekTemples,masonryOf,reliefTower} from './scene-model.js';
+import {scaffoldStage,houseTradition,noise,heightAt,visualFor,roadSegments,wearStage,townYears,pavedStreets,housingStanding,houseLevel,greekTemples,templeOrder,masonryOf,reliefTower} from './scene-model.js';
 import {coastGrid,addTuscanTemple,furnishYard} from './city-art.js';
 import {TREE} from './city-sprites.js';
 import {Batches,agedMaterial} from './scene-materials.js';
@@ -56,7 +56,7 @@ export function bakeStaticBatches(group){
 export function buildLandscape(world,definitions,heights,geometries,materials,quality,art=null,{softwareBatching=false,bake=softwareBatching}={}){
  const greek=greekTemples(world),marks=streetMarks(world);
  const junonia=world.geography?.placeId==='carthage'&&world.startYearBCE===122;
- const camp=junonia&&townYears(world)<10;
+ const camp=(junonia||world.geography?.placeId==='carthage'&&world.startYearBCE===44)&&world.day<3600;
  const streets=streetPlan(world.map);
  const map=world.map,group=new THREE.Group(),b=new Batches({...geometries,...art?.geometries},{...materials,...art?.materials}),visualCounts={},artCounts={},large=map.width*map.height>1600;
  // Software LOD is independent of requested quality: auto retains 'high' for
@@ -216,6 +216,27 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
    pot(x+.33,z+.32,y+.05,.55);
    return;
   }
+  // Two-wing courtyard houses. A roofed gallery fronts the open work yard.
+  if(world.civic?.roll&&type==='housing'&&p===100&&level<=2&&noise(t.id,921)<.29){
+   const upland=['alba-fucens','agyrium','cosa','lugdunum'].includes(world.geography?.placeId);
+   const wall=upland?'stone':t.id%2?'ochre':'plaster',h=level===2?.41:.31;
+   box('earth',x,y+.023,z,.88,.045,.86);
+   box(wall,x,y+h/2,z-.208,.84,h,.39);
+   roof(x,z-.208,y+h,.87,.43,.09,t.id%3?'roof':'roofDark');
+   for(const d of [-.24,0,.24]){
+    box('door',x+d,y+.142,z-.008,.108,.226,.019);
+    post(x+d,y,z+.145,h-.025,.013,upland?'timber':'plaster');
+   }
+   put('box','roofDark',x,y+h-.016,z+.074,.83,.026,.205,.18,0,0);
+   const side=t.id%2?-1:1;
+   box(wall,x+side*.302,y+.14,z+.258,.236,.28,.33);
+   roof(x+side*.302,z+.258,y+.28,.273,.374,.067);
+   box('stone',x-side*.405,y+.094,z+.19,.042,.17,.42);
+   box('stone',x-side*.265,y+.094,z+.397,.29,.17,.046);
+   pot(x-side*.246,z+.228,y+.047,.63);
+   if(upland)for(let i=0;i<6;i++)box('stone',x-.367+i*.147,y+.027,z+.45,.145,.071+noise(t.id,i)*.036,.068);
+   return;
+  }
   if(local==='stoneBase')box('stone',x,y+.06,z,.88,.12,.8);
   if(local==='portico'){
    for(const dx of [-.33,-.11,.11,.33])post(x+dx,y,z+.45,.32,.019,'plaster');
@@ -269,10 +290,7 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
   }
   if(type==='temple'&&greek.has(t.id)){
    if(cityArt){
-    const row=t.y-(map.width-64)/2;
-    const heraI=world.options.scenario==='paestum-273'&&row===39;
-    // Paestum: Hera I (9 x 18), Hera II (6 x 14), Athena (6 x 13).
-    doricTemple(put,x,y,z,heraI?9:6,heraI?18:row===37?14:row===23?13:15);
+    doricTemple(put,x,y,z,...templeOrder(world,t));
     return;
    }
    // A Doric peripteral temple of the Greek city: three steps, six columns by nine, entablature and a low gable.
@@ -816,8 +834,23 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
   let relief=reliefTower(world);
   // The Ostia castrum had four gates and, as far as its excavated circuit shows, no towers.
   const castrum=world.geography?.placeId==='ostia'&&(world.startYearBCE??240)-Math.floor((world.day??0)/360)>63;
-  for(const p of wallPieces(map,{towers:!castrum,place:world.geography?.placeId})){
+  for(const p of wallPieces(map,{towers:!castrum&&masonry!=='rampart',place:world.geography?.placeId})){
    const y=ground(p.x,p.y);
+   if(masonry==='rampart'){
+    b.framed(p.x,p.y,p.turn,0,0,()=>{
+     if(p.kind==='gate'){
+      for(const side of [-1,1])box('timber',p.x,y+.205,p.y+side*.37,.1,.41,.105);
+      box('wood',p.x,y+.41,p.y,.105,.06,.92);
+      return;
+     }
+     const length=Math.hypot(p.b[0]-p.a[0],p.b[1]-p.a[1]);
+     box('earth',p.x,y+.052,p.y,.29,.19,length+.012);
+     box('timber',p.x,y+.19,p.y,.055,.16,length+.012);
+     const n=Math.ceil(length/.06);
+     for(let j=0;j<n;j++)post(p.x,y+.2,p.y+length*((j+.5)/n-.5),.135+.038*noise(j,912),.029);
+    });
+    continue;
+   }
    if(p.kind==='gate'){
     if(marks.barred)for(const d of [-.31,.31]){
      const xx=p.x+Math.cos(p.turn)*d,zz=p.y-Math.sin(p.turn)*d;
@@ -853,6 +886,21 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
    const x=t.x+.5,z=t.y+.5,y=ground(x,z),v=t.building?.type;
    if(t.terrain==='water')continue;
    if(marks.flood&&t.road&&(t.elevation??0)<=1)wet.push({x,y,z});
+   if(!v&&!t.road&&t.terrain==='grass'&&map.width===96){
+    // Low divisions and brine beds on the western margin of the Stagnum.
+    if(world.geography?.placeId==='ostia'&&t.x>=67&&t.x<=70&&t.y>=48&&t.y<=54){
+     for(const d of [-.227,.227]){
+      box('earth',x+d,y+.023,z,.462,.043,.926);
+      box((t.id+d*10)%3<1?'linen':'sage',x+d,y+.048,z,.409,.009,.852);
+      for(let i=0;i<3;i++)sphere('linen',x+d-.12+i*.087,y+.054,z+.31,.065,.038,.048);
+     }
+    }
+    // Spolia at the abandoned harbours, outside the new allotments.
+    if(world.geography?.placeId==='carthage'&&Math.hypot(x-65,z-60)<5.6&&t.id%2){
+     for(let i=0;i<5;i++)box('stone',x-.33+i*.164,y+.05,z-.21,.154,.07+.09*noise(i,t.id),.19,.1*noise(t.id,i));
+     put('cylinder','stone',x,y+.087,z+.18,.086,.38,.086,1.57,.56,0);
+    }
+   }
    if(v==='housing'&&t.building.private&&t.building.progress===100&&!mask[t.id]){
     // Fenced kitchen plots mark new private building on the outgoing roads.
     for(let i=-3;i<=3;i++)box('wood',x+i*.125,y+.09,z-.46,.023,.18,.024);

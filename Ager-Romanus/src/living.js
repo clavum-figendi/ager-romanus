@@ -349,6 +349,7 @@ function reconcileAges(L, population) {
   }
 }
 
+import {familyChanges} from './residents.js';
 function demography(w, ctx) {
   const L = w.living, month = Math.floor((w.day % YEAR) / 30), season = DEATH_SEASON[month];
   let births = 0, deaths = 0;
@@ -367,6 +368,7 @@ function demography(w, ctx) {
     const b = Math.floor(L.acc.birth[c.id] / B), d = Math.min(c.count - 1, Math.floor(L.acc.death[c.id] / B));
     L.acc.birth[c.id] -= b * B;
     L.acc.death[c.id] = Math.max(0, L.acc.death[c.id] - Math.floor(L.acc.death[c.id] / B) * B);
+    familyChanges(w,c.id,b,Math.max(0,d));
     c.count += b - Math.max(0, d);
     births += b; deaths += Math.max(0, d);
   }

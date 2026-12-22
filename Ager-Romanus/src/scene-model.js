@@ -180,6 +180,13 @@ export const pavedStreets=w=>(w?.startYearBCE??240)-Math.floor((w?.day??0)/360)<
 // Hera and Athena, sixth and fifth centuries) and the archaic temple of Apollo that survived the sack of Corinth. Parcels
 // are the town plan's (towns.js), centred in the larger campaign map.
 const GREEK_TEMPLES = Object.freeze({ 'paestum-273': [[28, 37], [28, 39], [31, 23]], 'corinth-44': [[30, 46]] });
+// Surveyed coordinates differ from the padded legacy grid.
+export function templeOrder(world,t){
+ if(world.options.scenario!=='paestum-273')return [6,15];
+ const row=t.y-(world.map.width-64)/2;
+ const [athena,second,first]=world.map.width===96?[22,35,37]:[23,37,39];
+ return row===first?[9,18]:row===second?[6,14]:row===athena?[6,13]:[6,15];
+}
 export function greekTemples(world) {
   const map = world?.map, list = GREEK_TEMPLES[world?.options?.scenario];
   if (!list || !map) return new Set();
@@ -192,7 +199,7 @@ export function greekTemples(world) {
 // one tower carries the relief of Minerva and the oldest Latin inscription in Spain (the Torre de Minerva). Elsewhere,
 // squared ashlar.
 const MASONRY = Object.freeze({ 'cosa-218': 'polygonal', 'alba-fucens-303': 'polygonal', 'tarraco-218': 'cyclopean' });
-export const masonryOf = world => MASONRY[world?.options?.scenario] ?? 'ashlar';
+export const masonryOf = world => world?.options?.scenario==='tarraco-218'&&world.startYearBCE-Math.floor((world.day??0)/360)>200?'rampart':MASONRY[world?.options?.scenario] ?? 'ashlar';
 /** The tower that carries a relief: Minerva's at Tarraco, the first of the circuit. */
 export const reliefTower = world => masonryOf(world) === 'cyclopean';
 // Snow on the mountain towns in winter (Alba Fucens lies at a thousand metres in the Apennines): 0 to 1, deepest in January.
