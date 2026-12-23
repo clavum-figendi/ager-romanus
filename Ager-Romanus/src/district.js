@@ -18,8 +18,8 @@ export function leanSeason(w) {
 export function districtNote(w) {
   const scale = districtSize(w);
   if (!scale) return '';
-  const sample = 'Your register starts with a sample of 480 residents. All population goals refer to this district.';
+  const sample = 'The register you take over counts 480 residents.';
   if (w.geography?.placeId === 'carthage' && w.startYearBCE === 122)
     return sample + ' Rome destroyed Carthage in 146 BCE. The shelters among the ruins represent the new colony of Junonia.';
-  return sample + ' Each housing parcel initially represents room for ' + scale + ' people.';
+  return sample + ' A house has room for ' + scale + '.';
 }

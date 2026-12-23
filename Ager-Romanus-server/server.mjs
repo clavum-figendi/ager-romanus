@@ -3,7 +3,7 @@ import { createServer } from "node:http";
 import { open as open3 } from "node:fs/promises";
 import { constants } from "node:fs";
 
-// ../../clavum-figendi/ager-romanus/Ager-Romanus/node_modules/fflate/esm/index.mjs
+// node_modules/fflate/esm/index.mjs
 import { createRequire } from "module";
 var require2 = createRequire("/");
 var _a;
@@ -7140,7 +7140,7 @@ var LESSONS = deepFreeze2([
     initial: { treasury: 2400, grain: 3600, levy: { workers: 40, days: 150 } },
     goals: [
       { id: "watch", text: "Build a watch house", hint: "Defence tray \u2192 watch house, among the houses.", done: (w) => working(w, "firewatch") >= 1 },
-      { id: "clinic", text: "Build a care house", hint: "Water tray \u2192 care house.", done: (w) => working(w, "clinic") >= 1 },
+      { id: "clinic", text: "Build a care house", hint: "Civic tray \u2192 care house.", done: (w) => working(w, "clinic") >= 1 },
       { id: "health", text: "Reach the harvest with health at 80% or more", hint: "Wells, a care house and full bellies keep households healthy.", done: (w) => w.stats.harvestHistory.length > 0 && health(w) >= 80 }
     ],
     success: "Disasters are certain; their size is not. Water, watchmen and reserves turn catastrophes into setbacks."

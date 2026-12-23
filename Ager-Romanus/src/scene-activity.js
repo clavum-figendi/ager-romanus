@@ -26,6 +26,7 @@ function unitInfo(a,world,definitions,picture){
  const f=a.facts,commodity=k=>world.content?.commodities?.[k]?.name??k;
  const j=a.journey;
  const work=id=>nameOf(world.map.tiles[id]?.building?.type,definitions)||'the street';
+ const toward=id=>{const name=work(id);return name.startsWith('the ')?name:'the '+name[0].toLowerCase()+name.slice(1);};
  if(a.kind==='petitioner'){
   const d=world.decisions?.[0];
   return d?{kind:a.kind,icon:'council',title:d.title,text:testimony(world,d)+' '+d.text,rows:[],audience:'council'}:null;
@@ -34,7 +35,7 @@ function unitInfo(a,world,definitions,picture){
   const rival=canvasser(world);
   return rival?{kind:a.kind,icon:'council',title:rival.name,text:'Asking for votes in the forum.',rows:[['Poll in',(world.society.offices[0].nextElection-world.day)+' days','clepsydra']],audience:'society'}:null;
  }
- if(a.kind==='patrol')return {kind:a.kind,icon:'shield',title:'Fire patrol',rows:[],text:`Watching the houses along streets #${j.path[0]+1} to #${j.path.at(-1)+1}.`};
+ if(a.kind==='patrol')return {kind:a.kind,icon:'shield',title:'Fire patrol',rows:[],text:`Watching the houses from the street ${whereabouts(world.map,world.map.tiles[j.path[0]])} to the one ${whereabouts(world.map,world.map.tiles[j.path.at(-1)])}.`};
  if(a.kind==='cart'){
   if(!j.grain)return {kind:'cart',icon:'route',title:'Mule cart',text:work(j.origin)+' to '+work(j.destination)+' · local traffic',rows:[]};
   const step=a.journeyState==='weighing'?'Weighing grain at the granary':a.journeyState==='return'?'Returning empty':a.journeyState==='working'?'Unloading at the oven':a.progress*(j.path.length-1)<j.via?'Taking grain to storage':'Taking grain for milling and baking';
@@ -51,7 +52,7 @@ function unitInfo(a,world,definitions,picture){
    a.resident=p[0];
    const person=identity(world,p),g=world.society.groups.find(g=>g.id===h.group);
    const m=roll.market.find(m=>m.id===h.id),plea=roll.pleas.findLast(q=>q.home===h.id);
-   const errand=a.kind==='seller'?'Selling '+a.goods:a.kind==='customer'?'Shopping for '+a.goods:j?'Walking to '+work(a.journeyState==='return'?j.origin:j.destination):a.kind==='worker'?'At the building site':'Buying provisions';
+   const errand=a.kind==='seller'?'Selling '+a.goods:a.kind==='customer'?'Shopping for '+a.goods:j?'Walking to '+toward(a.journeyState==='return'?j.origin:j.destination):a.kind==='worker'?'At the building site':'Buying provisions';
    const concern=m?.why|| (m?.loan?'We borrowed to eat.':g?.health<80?'There is illness at home.':'We have enough for now.');
    return {kind:a.kind,icon:'people',title:person.name.replace(/ · \d+$/,''),text:errand+'. '+concern,house:h.id,
     rows:[['House '+h.id,g?.name??'Residents','housing'],['In town since',dateLabel(person.since,world.startYearBCE),'clepsydra'],
@@ -61,7 +62,7 @@ function unitInfo(a,world,definitions,picture){
  if(['citizen','shopper','worker'].includes(a.kind)){
   const groups=world.society?.groups.filter(g=>g.count>0)??[],g=groups[a.seed%groups.length];
   const names=a.woman?['Tertia','Prima','Secunda','Fausta','Thais','Daphne']:['Felix','Dama','Agatho','Dion','Primus','Rufus'];
-  const errand=j?'Walking to '+work(a.journeyState==='return'?j.origin:j.destination):a.kind==='worker'?'Working on a building site':'Buying provisions';
+  const errand=j?'Walking to '+toward(a.journeyState==='return'?j.origin:j.destination):a.kind==='worker'?'Working on a building site':'Buying provisions';
   const concern=g?.food<98?'There is too little to eat.':g?.debt?'We owe money.':g?.health<80?'Illness is keeping us from work.':world.decisions?.[0]?.title??'No pressing complaint.';
   return {kind:a.kind,icon:'people',title:names[a.seed%names.length],text:errand+'. '+concern,
     rows:[['Household',g?.name??'Town residents','housing'],['Portrait','Illustrative, based on group conditions','people']]};

@@ -53,7 +53,7 @@ test('the square changes with place and the founding of Junonia', () => {
 test('the district register reconciles from day zero and survives a vote, save and replay', () => {
   const w=startCampaign('placentia-218');
   assert.equal(w.housing,128*houseCapacity(w,1));
-  assert.match(districtNote(w),/sample of 480/);
+  assert.match(districtNote(w),/counts 480 residents/);
   assert.equal(stateHash(loadWorld(saveWorld(w))),stateHash(w));
   advance(w,390);
   const poll=w.society.elections.find(p=>p.office===w.society.primaryOffice);

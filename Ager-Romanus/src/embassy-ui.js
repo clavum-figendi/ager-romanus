@@ -2,7 +2,7 @@ import { STORY_ORDER, STORY_LIMIT, storyClock, storyPage } from './embassies.js'
 import { sceneArtURL } from './city-sprites.js';
 import { ico } from './icons.js';
 import { spokesman } from './residents.js';
-import { escapeHTML as e, number as n } from './view.js';
+import { dateLabel, escapeHTML as e, number as n } from './view.js';
 
 const numerals=['I','II','III','IV'];
 const signed=value=>value>0?'+'+value:'−'+Math.abs(value);
@@ -25,9 +25,9 @@ function terms(o) {
     'Households '+signed(o.people),'Council '+signed(o.council)
   ].filter(Boolean).map(e).join(' · ');
 }
-function history(page) {
+function history(w,page) {
   return page.past.length?`<details><summary>Orders so far · ${page.past.length}</summary>
-    <ol>${page.past.map(order=>`<li>Day ${order.day} · <strong>${e(order.name)}</strong><br>${e(order.result)}</li>`).join('')}</ol></details>`:'';
+    <ol>${page.past.map(order=>`<li>${e(dateLabel(order.day,w.startYearBCE))} · <strong>${e(order.name)}</strong><br>${e(order.result)}</li>`).join('')}</ol></details>`:'';
 }
 function pageHTML(w,page) {
   const {story,stage,ready,due,done,expired,past,act}=page;
@@ -54,14 +54,14 @@ function pageHTML(w,page) {
   </div>
   <div class="story-page">
     <button class="story-back" data-return aria-label="Close story">${ico('close',24)}</button>
-    <div class="story-kicker">${status} · Day ${w.day}</div>
+    <div class="story-kicker">${status} · ${e(dateLabel(w.day,w.startYearBCE))}</div>
     <h3 id="story-heading">${e(headline)}</h3>
     ${petitioner && act?`<div class="story-voice">Speaking for the households · ${e(petitioner.name.replace(/ · [0-9]+$/,''))} · House ${petitioner.home}</div>`:''}
     <p>${e(text)}</p>
     ${page.comparison?`<p class="story-record">${e(page.comparison)}</p>`:''}
     ${supplies}${actions}
     ${w.map.tiles[house?.tile]?.building?.condition >= 25 ? `<button class="story-visit" data-visit="${house.tile}">${ico('housing',20)} Visit house ${house.id} on the town tour</button>` : ''}
-    ${history(page)}
+    ${history(w,page)}
     <details><summary>Historical evidence · ${e(story.source)}</summary><p>${e(story.evidence)}</p></details>
   </div>`;
 }

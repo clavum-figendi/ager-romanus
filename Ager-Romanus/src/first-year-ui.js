@@ -36,8 +36,8 @@ export function stakesLines(w) {
   const powers = 'public money, works and taxes';
   return [
     `You are ${s.name}, and for ${days(s.days)} you decide over the town’s ${powers}.`,
-    s.appointed ? `Then the commander reviews your service. If the people, the landowners and the priests think little of you, he recalls you and another man takes over the ${powers}.`
-      : `Then the town votes. Common households, landowners and priests each weigh what you did for them.${s.rival ? ` ${s.rival} is the strongest of those who want your seat.` : ''} Lose, and the winner takes over the ${powers}.`,
+    s.appointed ? `Then the commander reviews your service. If the people, the landowners and the priests think little of you, he recalls you.`
+      : `Then the town votes. Common households, landowners and priests each weigh what you did for them.${s.rival ? ` ${s.rival} is the strongest of those who want your seat.` : ''} Lose, and the winner takes your place.`,
   ];
 }
 

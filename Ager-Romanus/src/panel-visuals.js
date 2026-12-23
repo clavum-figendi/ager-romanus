@@ -19,6 +19,9 @@ import { hinterlandModel } from './hinterland-model.js';
 import { worksCount, harborCapacityBp, securityBonusBp, levyShareBp } from './maritime.js';
 import { getBuildings } from './content.js';
 
+const FACTION_ICON = { people: 'housing', landowners: 'curia', priests: 'temple' };
+/** 21 → 21st, 112 → 112th. */
+const ordinal = v => v + (Math.floor(v / 10) % 10 === 1 ? 'th' : ['th', 'st', 'nd', 'rd'][v % 10] ?? 'th');
 const tone = v => (v >= 75 ? 'good' : v >= 45 ? 'fair' : 'poor');
 const tile = (icon, value, label, extra = '') =>
   `<div class="vt" title="${e(label)}">${ico(icon, 44)}<strong>${value}</strong><small>${e(label)}</small>${extra}</div>`;
@@ -100,7 +103,7 @@ function demography(w) {
 }
 
 function council(w) {
-  return `<div class="vstrip">${tile('petition', w.decisions.length, 'Petitions')}${tile('military', n(w.activeLevy || 0), 'On service')}${w.factions.map(f => gauge(f.support, f.name, 'laurel')).join('')}</div>`;
+  return `<div class="vstrip">${tile('petition', w.decisions.length, 'Petitions')}${tile('military', n(w.activeLevy || 0), 'On service')}${w.factions.map(f => gauge(f.support, f.name, FACTION_ICON[f.id] ?? 'people')).join('')}</div>`;
 }
 
 function resources(w) {
@@ -145,7 +148,7 @@ function almanac(w) {
   const first = w.day - w.day % 360, feasts = MONTHS.map(() => []);
   for (let d = first; d < first + 360; d++) { const f = feria(w, d); if (f) feasts[Math.floor((d - first) / 30)].push(f[2].replace(/^the /, '')); }
   const c = now.civil, feast = i => feasts[i].length ? feasts[i].join(', ') : 'No public feast';
-  return `<div class="valm-now">${ico(seasonal.month.icon, 56)}<span><strong>${latinNames() ? '' : `${e(dayLabel(w, w.day))} · `}${e(now.roman)}</strong><small>${e(now.yearLabel)} · ${now.auc} years from the founding of Rome</small></span></div>
+  return `<div class="valm-now">${ico(seasonal.month.icon, 56)}<span><strong>${latinNames() ? '' : `${e(dayLabel(w, w.day))} · `}${e(now.roman)}</strong><small>${e(now.yearLabel)} · the ${ordinal(now.auc)} year of the city</small></span></div>
   <p class="intro">${e(seasonal.month.work)}</p><p class="vfeast">${ico('festival', 18)}${e(feast(now.month))} this month</p>
   ${evidenced ? cropYear(w, seasonal.calendar.crops) : ''}${skyCard(w)}
   <div class="valm">${MONTHS.map((m, i) => `<div class="vmon ${i === now.month ? 'now' : ''} ${harvestMonths.has(i) ? 'reap' : ''}">${ico(m.icon, 34)}<strong>${monthNames()[i]}</strong><p>${e(m.work)}</p><small>${ico('festival', 14)}${e(feast(i))}</small>${harvestMonths.has(i) ? `<b class="vreap">${ico('grain', 14)}Your estates reap</b>` : ''}</div>`).join('')}</div>
@@ -174,10 +177,10 @@ export function panelHero(world, panel) {
 export function yearReport(w, y) {
   const honours = (w.living?.honours || []).filter(h => h.day > (y.year - 1) * 360 && h.day <= y.year * 360).map(h => honourOf(h.id)).filter(Boolean);
   const dPop = y.population - y.startPopulation, dCoin = y.treasury - y.startTreasury;
-  const sign = v => (v > 0 ? `+${n(v)}` : n(v));
+  const sign = v => (v > 0 ? `+${n(v)}` : v < 0 ? `−${n(-v)}` : '0');
   const soc = w.society, vote = soc?.elections.findLast(x => x.office === soc.primaryOffice && x.day > (y.year - 1) * 360 && x.day <= y.year * 360), mine = vote?.ballots.find(b => b.actor === soc.player), best = vote?.ballots.find(b => b.actor !== soc.player), seat = soc?.offices.find(o => o.id === soc.primaryOffice);
-  const verdict = !vote ? '' : `<p class="yr-vote ${vote.winner === soc.player ? 'won' : 'lost'}">${ico('laurel', 22)}${vote.winner === soc.player ? `The town returned you as ${e(seat.name.replace(/^(?!Latin|Roman|Sicilian)[A-Z]/, c => c.toLowerCase()))}, ${n(mine.votes)} votes to ${n(best?.votes ?? 0)}.` : `${e(soc.actors.find(a => a.id === vote.winner)?.name ?? 'Another household')} won the vote for ${e(seat.name.replace(/^(?!Latin|Roman|Sicilian)[A-Z]/, c => c.toLowerCase()))}${mine ? `, ${n(vote.ballots[0].votes)} to your ${n(mine.votes)}` : ''}. Works, spending and taxes are theirs until the next vote.`}</p>`;
-  return `<div class="yr-head">${ico('laurel', 54)}<div><small>Annus ${y.year}${y.war ? ` · ${e(y.war)}` : ''}</small><strong>The year’s reckoning</strong></div></div>
+  const verdict = !vote ? '' : `<p class="yr-vote ${vote.winner === soc.player ? 'won' : 'lost'}">${ico('laurel', 22)}${vote.winner === soc.player ? `The town returned you as ${e(seat.name.replace(/^(?!Latin|Roman|Sicilian)[A-Z]/, c => c.toLowerCase()))}, with ${n(mine.votes)} votes${best ? `; ${e(soc.actors.find(a => a.id === best.actor)?.name ?? 'your rival')} had ${n(best.votes)}` : ''}.` : `${e(soc.actors.find(a => a.id === vote.winner)?.name ?? 'Another household')} won the vote for ${e(seat.name.replace(/^(?!Latin|Roman|Sicilian)[A-Z]/, c => c.toLowerCase()))}${mine ? `, ${n(vote.ballots[0].votes)} to your ${n(mine.votes)}` : ''}. Works, spending and taxes are theirs until the next vote.`}</p>`;
+  return `<div class="yr-head">${ico('laurel', 54)}<div><small>Year ${y.year}${y.war ? ` · ${e(y.war)}` : ''}</small><strong>The year’s reckoning</strong></div></div>
   <div class="vstrip">${tile('people', sign(dPop), 'Residents')}${tile('spring', n(y.births), 'Born')}${tile('urn', n(y.deaths), 'Died')}${tile('landing', n(y.arrivals), 'Settled')}${tile('road', n(y.departures || 0), 'Left')}${tile('grain', n(y.harvest), 'Harvest')}${tile('coin', sign(dCoin), 'Treasury')}${gauge(y.minFood, 'Leanest month', 'bread')}</div>
   ${verdict}
   ${honours.length ? `<div class="yr-hon">${honours.map(h => `<span>${ico('laurel', 26)}${e(h.title)}</span>`).join('')}</div>` : ''}`;

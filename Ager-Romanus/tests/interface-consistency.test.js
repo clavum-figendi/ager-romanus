@@ -38,3 +38,15 @@ test('how to play gives a harvest date only for a town in play', () => {
   assert.match(panelContent(w, 'howto', { started: true }), /first harvest comes in on \d+ /);
   assert.doesNotMatch(panelContent(w, 'howto'), /first harvest comes in/);
 });
+test('orders share one colour, and blue is left to water', () => {
+  const css = read('styles.css');
+  assert.match(css, /--do: linear-gradient/);
+  for (const [, rule] of css.matchAll(/(?:\.primary|\.cta|\.fo-job[^{]*|\.fy-go|\.guide-go) \{([^}]*)\}/g)) assert.doesNotMatch(rule, /#3b78b8|#2a5d94|var\(--blue\)/);
+});
+test('the country draws what stands on its foreshortened ground upright', async () => {
+  const { upright, FORESHORTENED } = await import('../src/rural-life.js'), calls = [];
+  const c = new Proxy({}, { get: (_, name) => (...args) => calls.push([name, ...args]) });
+  upright(c, 10, 20, () => c.fillText('Ostia', 0, 0));
+  assert.deepEqual(calls, [['save'], ['translate', 10, 20], ['scale', 1, 1 / FORESHORTENED], ['fillText', 'Ostia', 0, 0], ['restore']]);
+  assert.doesNotMatch(read('src/hinterland-view.js').replace(/c\.textAlign='left';if\(this\.width>850[^\n]*/, ''), /\bc\.(?:fill|stroke)Text\(/, 'a name written straight onto the sheet is flattened with it');
+});

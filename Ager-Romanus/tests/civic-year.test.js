@@ -85,13 +85,16 @@ test('a standing withdrawal can spare a sortie but cedes the encounter',()=>{
  assert.equal(w.civic.watch.last,'withdraw');assert.ok(!sim.command(w,order('bad')).ok);
 });
 import {goalsPanel,goalsCard} from '../src/lessons-ui.js';
+import {hearingPanel} from '../src/civic-ui.js';
 import {societyPanel} from '../src/society-ui.js';
 import {defenceWatch} from '../src/settlement-world-ui.js';
 test('new registers surface active cases, commission marks and standing orders',()=>{
  const w=town();sim.advance(w,20);
  const office=societyPanel(w,{strict:false});assert.match(office,/Command review/);assert.doesNotMatch(office,/Race for two seats|the town votes|Adopt platform/);
  const progress={campaigns:{}};assert.match(goalsCard(w,{},progress),/The winter anchorage <b>30 d/);
- assert.match(goalsPanel(w,{},progress),/data-hearing="1"/);assert.match(defenceWatch(w),/data-formation="reserve"/);
+ assert.match(hearingPanel(w),/data-hearing="1"/);assert.match(goalsCard(w,{},progress),/data-panel="council"/);
+ // A case is heard at the council. The Goals page does not print it a second time.
+ assert.doesNotMatch(goalsPanel(w,{},progress),/data-hearing|case-order/);assert.match(defenceWatch(w),/data-formation="reserve"/);
 });
 import {governancePanel} from '../src/republican-governance-ui.js';
 test('Tarraco service register separates the local commission from Rome’s ballot',()=>{

@@ -44,10 +44,10 @@ try{
  await page.keyboard.press('Escape');await page.evaluate(()=>__AGER__.open('realm:arms'));
  await page.locator('[data-formation="reserve"]').click();assert.equal((await snap()).civic.watch.formation,'reserve');
  await page.keyboard.press('Escape');
- const w=await snap();advance(w,20);await reload(w);await page.locator('.promise').click();await shot('first-hearing');
+ const w=await snap();advance(w,20);await reload(w);await page.locator('#goals-card .story-link[data-panel=council]').click();await shot('first-hearing');
  await page.locator('[data-hearing="1"][data-choice="1"]').click();
  const next=await snap();assert.equal(next.grain,w.grain-320);await page.keyboard.press('Escape');
- advance(next,60);await reload(next);await page.locator('.promise').click();
+ advance(next,60);await reload(next);await page.locator('#goals-card .story-link[data-panel=council]').click();
  await page.locator('[data-hearing="2"][data-choice="2"]').click();
  const resolved=await snap();assert.deepEqual(resolved.civic.answers,[1,2]);
  assert.equal(stateHash(playReplay(exportReplay(resolved))),stateHash(resolved));

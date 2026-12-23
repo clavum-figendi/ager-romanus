@@ -113,7 +113,7 @@ export class StreetNews {
     const rows = w.events.slice(0, 10).map(headline).map(ev => {
       const tile = this.anchors.get(ev.id), petition = !ev.text.startsWith('The council answered: ') && w.decisions.some(d => d.title === ev.title);
       const action = petition ? 'data-panel="council"' : tile !== undefined ? 'data-tile="' + tile + '"' : 'data-panel="chronicle"';
-      return `<button class="news-row ${ev.severity}" ${action}>${ico(ev.severity === 'urgent' ? 'warning' : ALIAS[ev.category] ?? ev.category, 24)}<span><strong>${e(ev.title)}</strong><small>${e(date(ev.day))} · ${e(prose(ev.text))}</small></span><b>${petition ? 'Answer' : tile !== undefined ? 'Locate' : 'Chronicle'}</b></button>`;
+      return `<button class="news-row ${ev.severity}" ${action}>${ico(ev.severity === 'urgent' ? 'warning' : ALIAS[ev.category] ?? ev.category, 24)}<span><strong>${e(ev.title)}</strong><small>${e(date(ev.day))} · ${e(prose(ev.text))}</small></span>${petition ? '<b>Answer</b>' : tile !== undefined ? '<b>Locate</b>' : ''}</button>`;
     });
     return (lines.length ? '<h3>Journeys and works</h3>' + lines.join('') : '') +
       '<h3>Latest reports</h3>' + (rows.join('') || '<p>No reports yet.</p>') + (w.events.length > 10 ? '<p class="ledger-link"><button class="secondary" data-panel="chronicle">All reports in the Chronicle →</button></p>' : '');

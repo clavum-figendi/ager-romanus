@@ -19,6 +19,12 @@ const P = {
 const gm = body => `<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">${body}</g>`;
 const g = body => `<g fill="none" stroke="${K}" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">${body}</g>`;
 
+// Twelve leaves laid round a circle, open at the crown: a wreath still reads as one at sixteen pixels.
+const wreath = [-1, 1].map(side => [20, 48, 76, 104, 132, 158].map(turn => {
+  const a = (side * turn - 90) * Math.PI / 180, x = 24 + 14.5 * Math.cos(a), y = 23.5 + 14.5 * Math.sin(a);
+  return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="3.3" ry="6" transform="rotate(${side * (turn - 118)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`;
+}).join('')).join('');
+
 const SHAPES = {
   // ── Public accounts ───────────────────────────────────────────────
   coin: g(`<ellipse cx="24" cy="31" rx="15" ry="7" fill="${P.goldD}"/><path d="M9 26v5c0 4 7 7 15 7s15-3 15-7v-5" fill="${P.gold}"/><ellipse cx="24" cy="26" rx="15" ry="7" fill="${P.goldL}"/><ellipse cx="24" cy="26" rx="10" ry="4.4" fill="${P.gold}" stroke-width="1.2"/><path d="M20.5 24.6c1.4-1.8 5.6-1.8 7 0M21 27.6h6" stroke-width="1.2"/><circle cx="33" cy="14" r="9" fill="${P.goldL}"/><circle cx="33" cy="14" r="6" fill="${P.gold}" stroke-width="1.1"/><path d="M30.6 14.6c.4-2.6 3.2-3.8 4.8-1.6" stroke-width="1.1"/>`),
@@ -43,10 +49,13 @@ const SHAPES = {
   settings: g(`<path d="M24 6l3 5 6-1 1 6 5 3-3 5 3 5-5 3-1 6-6-1-3 5-3-5-6 1-1-6-5-3 3-5-3-5 5-3 1-6 6 1z" fill="${P.stone}"/><circle cx="24" cy="24" r="6" fill="${P.cream}"/><circle cx="24" cy="24" r="2.4" fill="${P.goldD}"/>`),
   menu: gm(`<path d="M10 14h28M10 24h28M10 34h28" stroke-width="3"/>`),
   society: g(`<path d="M8 40h32M10 36h28" stroke-width="2"/><path d="M12 36V19M20 36V19M28 36V19M36 36V19" stroke-width="3"/><path d="M8 17l16-9 16 9z" fill="${P.red}"/><path d="M14 16l10-5.6L34 16z" fill="${P.goldL}" stroke-width="1.1"/>`),
+  // The folding chair of a magistrate: office, votes and the registers.
+  sella: g(`<path d="M12 24Q24 34 36 42M36 24Q24 34 12 42" stroke="${P.goldD}" stroke-width="4.6"/><path d="M12 24Q24 34 36 42M36 24Q24 34 12 42" stroke="${P.goldL}" stroke-width="2.2"/><path d="M8 17h32v6H8z" fill="${P.redL}"/><path d="M8 17l3-5h26l3 5z" fill="${P.red}"/><path d="M10 23v4M16 23v4M32 23v4M38 23v4" stroke="${P.gold}"/><circle cx="24" cy="33" r="2.6" fill="${P.gold}"/>`),
+  door: g(`<path d="M10 42V10h28v32z" fill="${P.stoneL}"/><path d="M15 42V15h18v27z" fill="${P.woodD}"/><path d="M15 15l10 4v26l-10-3z" fill="${P.woodL}"/><path d="M8 10h32M6 42h36" stroke-width="2.4"/><circle cx="22" cy="31" r="1.5" fill="${P.gold}"/>`),
   // The accounts are a counting-board: the bronze hand abacus with its beads in slots.
   economy: g(`<path d="M5 10h38v28H5z" fill="${P.goldD}"/><path d="M11 14.5v5M17.5 14.5v5M24 14.5v5M30.5 14.5v5M37 14.5v5M11 24v10M17.5 24v10M24 24v10M30.5 24v10M37 24v10" stroke="${P.woodD}" stroke-width="3"/><circle cx="11" cy="18.5" r="2" fill="${P.goldL}" stroke-width="1"/><circle cx="17.5" cy="15.5" r="2" fill="${P.goldL}" stroke-width="1"/><circle cx="24" cy="18.5" r="2" fill="${P.goldL}" stroke-width="1"/><circle cx="30.5" cy="15.5" r="2" fill="${P.goldL}" stroke-width="1"/><circle cx="37" cy="18.5" r="2" fill="${P.goldL}" stroke-width="1"/><circle cx="11" cy="26" r="2" fill="${P.goldL}" stroke-width="1"/><circle cx="17.5" cy="32" r="2" fill="${P.goldL}" stroke-width="1"/><circle cx="17.5" cy="27.5" r="2" fill="${P.goldL}" stroke-width="1"/><circle cx="24" cy="32" r="2" fill="${P.goldL}" stroke-width="1"/><circle cx="30.5" cy="26" r="2" fill="${P.goldL}" stroke-width="1"/><circle cx="37" cy="30" r="2" fill="${P.goldL}" stroke-width="1"/>`),
   resources: g(`<path d="M6 40l10-20 8 8 6-10 12 22z" fill="${P.stone}"/><path d="M16 20l3 6 5 2M30 18l2 6" stroke-width="1.2"/><path d="M28 10l12 12" stroke="${P.woodD}" stroke-width="3"/><path d="M26 6c5 0 10 3 12 7l-4 1c-2-3-5-4-8-4z" fill="${P.iron}"/>`),
-  howto: g(`<circle cx="24" cy="24" r="17" fill="${P.blue}"/><path d="M19 19c0-3 2-5 5-5s5 2 5 5c0 4-5 4-5 8" stroke="${P.cream}" stroke-width="2.6"/><circle cx="24" cy="33" r="1.8" fill="${P.cream}" stroke="none"/>`),
+  howto: g(`<circle cx="24" cy="24" r="17" fill="${P.goldD}"/><path d="M19 19c0-3 2-5 5-5s5 2 5 5c0 4-5 4-5 8" stroke="${P.cream}" stroke-width="2.6"/><circle cx="24" cy="33" r="1.8" fill="${P.cream}" stroke="none"/>`),
   land: g(`<path d="M6 34l18-9 18 9-18 9z" fill="${P.greenL}"/><path d="M24 25v18M15 29.6l18 9M33 29.6l-18 9" stroke-width="1.1"/><path d="M21 8h6v14h-6z" fill="${P.stoneL}"/><path d="M21 12h6" stroke-width="1.1"/>`),
   petition: g(`<path d="M10 8h28v32H10z" fill="${P.woodL}"/><path d="M14 12h20v24H14z" fill="${P.goldD}"/><path d="M17 17h14M17 22h14M17 27h9" stroke="${P.goldL}" stroke-width="1.4"/><circle cx="33" cy="33" r="5" fill="${P.red}"/>`),
   // ── Construction catalogue ───────────────────────────────────────
@@ -106,7 +115,7 @@ const SHAPES = {
   check: g(`<path d="M10 25l9 9 19-20" stroke="${P.green}" stroke-width="4"/>`),
   cross: g(`<path d="M13 13l22 22M35 13L13 35" stroke="${P.red}" stroke-width="4"/>`),
   warning: g(`<path d="M24 6l20 35H4z" fill="${P.gold}"/><path d="M24 18v11" stroke-width="3"/><circle cx="24" cy="35" r="1.8" fill="${K}"/>`),
-  info: g(`<circle cx="24" cy="24" r="17" fill="${P.blue}"/><path d="M24 22v12" stroke="${P.cream}" stroke-width="3"/><circle cx="24" cy="15" r="2" fill="${P.cream}" stroke="none"/>`),
+  info: g(`<circle cx="24" cy="24" r="17" fill="${P.goldD}"/><path d="M24 22v12" stroke="${P.cream}" stroke-width="3"/><circle cx="24" cy="15" r="2" fill="${P.cream}" stroke="none"/>`),
   target: g(`<path d="M24 6v38M20 44h8" stroke="${P.woodD}" stroke-width="2.4"/><path d="M24 2l3 5h-6z" fill="${P.gold}"/><path d="M12 11h24v17H12z" fill="${P.red}"/><path d="M12 11h24" stroke-width="2.6"/><path d="M12 24h24" stroke="${P.goldL}" stroke-width="2"/><path d="M13 28v3M18 28v3M30 28v3M35 28v3" stroke="${P.gold}" stroke-width="1.8"/>`),
   eye: g(`<path d="M4 24c5-8 12-12 20-12s15 4 20 12c-5 8-12 12-20 12S9 32 4 24z" fill="${P.cream}"/><circle cx="24" cy="24" r="7" fill="${P.blue}"/><circle cx="24" cy="24" r="3" fill="${K}"/><circle cx="26" cy="22" r="1.4" fill="#fff" stroke="none"/>`),
   layers: g(`<path d="M24 8l18 9-18 9-18-9z" fill="${P.blueL}"/><path d="M6 24l18 9 18-9" stroke-width="2"/><path d="M6 31l18 9 18-9" stroke-width="2"/>`),
@@ -131,7 +140,7 @@ const SHAPES = {
   upload: gm(`<path d="M24 30V8M15 17l9-9 9 9" stroke-width="3"/><path d="M8 34v6h32v-6" stroke-width="2.6"/>`),
   keyboard: g(`<rect x="4" y="13" width="40" height="22" rx="3" fill="${P.stoneL}"/><path d="M10 19h3M16 19h3M22 19h3M28 19h3M34 19h4M10 24h3M16 24h3M22 24h3M28 24h3M34 24h4M14 29h20" stroke-width="2"/>`),
   undo: gm(`<path d="M14 18h16a9 9 0 0 1 0 18H18" stroke-width="3"/><path d="M20 10l-8 8 8 8" stroke-width="3"/>`),
-  laurel: g(`<path d="M24 42c-10-4-16-12-16-24M24 42c10-4 16-12 16-24" stroke="${P.greenD}" stroke-width="1.6"/><g fill="${P.green}"><ellipse cx="9" cy="20" rx="2.4" ry="4.6" transform="rotate(-10 9 20)"/><ellipse cx="11" cy="28" rx="2.4" ry="4.6" transform="rotate(-35 11 28)"/><ellipse cx="16" cy="35" rx="2.4" ry="4.6" transform="rotate(-55 16 35)"/><ellipse cx="39" cy="20" rx="2.4" ry="4.6" transform="rotate(10 39 20)"/><ellipse cx="37" cy="28" rx="2.4" ry="4.6" transform="rotate(35 37 28)"/><ellipse cx="32" cy="35" rx="2.4" ry="4.6" transform="rotate(55 32 35)"/></g>`),
+  laurel: g(`<g fill="${P.greenL}" stroke-width="1.3">${wreath}</g><path d="M24 40l-5 5M24 40l5 5" stroke="${P.redL}" stroke-width="2.6"/><circle cx="24" cy="39.5" r="2.4" fill="${P.gold}"/>`),
   festival: g(`<path d="M20 44l3-24h2l3 24z" fill="${P.woodL}"/><path d="M18 20h12v-3H18z" fill="${P.iron}"/><path d="M24 4c6 5 7 9 4 13-1-3-3-3-4-2-1-1-3-1-4 2-3-4-2-8 4-13z" fill="${P.gold}"/><path d="M24 10c2 2 2 4 1 6-1-1-2-1-2 0-1-2 0-4 1-6z" fill="${P.redL}" stroke="none"/>`),
   prodigy: g(`<path d="M29 17C20 20 11 28 6 43c10-9 19-13 28-17z" fill="${P.goldL}"/><path d="M27 23c-6 3-11 7-15 13" stroke="${P.gold}" stroke-width="1.6"/><path d="M33 5l2.6 7.4L43 11l-4.6 6L43 23.6l-7.6-1.2L32 30l-2.4-7.8L22 23l4.8-6.2L23 10l7.4 2z" fill="${P.gold}"/>`),
   shield: g(`<path d="M24 4c8.5 0 12.5 7 12.5 20S32.5 44 24 44 11.5 37 11.5 24 15.5 4 24 4z" fill="${P.red}"/><path d="M16.5 11c2-3 4.5-4.2 7.5-4.2" stroke="${P.redL}" stroke-width="1.4"/><path d="M24 6v36" stroke="${P.goldD}" stroke-width="3"/><path d="M24 6v36" stroke="${P.gold}" stroke-width="1.2"/><ellipse cx="24" cy="24" rx="5" ry="6.5" fill="${P.goldL}"/><ellipse cx="24" cy="24" rx="2" ry="2.8" fill="${P.gold}" stroke-width="1.1"/>`),

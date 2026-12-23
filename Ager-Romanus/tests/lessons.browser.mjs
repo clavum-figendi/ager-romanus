@@ -24,7 +24,8 @@ try {
   // Only the lesson's tools, panels and views are offered.
   const visible = sel => page.locator(sel).evaluateAll(es => es.filter(e => e.offsetParent !== null).map(e => e.dataset.panel || e.dataset.viewLevel || e.dataset.tool));
   assert.deepEqual((await visible('.rail [data-panel]')).sort(), ['goals', 'history', 'settings']);
-  assert.deepEqual(await visible('.scales [data-view-level]'), ['city']);
+  // A map switch with one position is no switch.
+  assert.deepEqual(await visible('.scales [data-view-level]'), []);
   assert.match(await page.locator('#goals-card').textContent(), /0\/3/);
 
   const at = (x, y) => y * 28 + x, click = async id => { const p = await page.evaluate(i => __AGER__.screenForTile(i), id); await page.mouse.click(p.x, p.y); };

@@ -1,5 +1,22 @@
 # Ager Romanus handoff
 
+## 1.88.0 · In plain sight
+
+A sixth interface pass. Panels, trays, lenses, map scales and parcel cards were opened in Ostia at 1280 by 800 and 390 by 844, from day 0 into the third year, with the guided year, a lesson, a story, the tour, a street and a house. No simulation rule changed.
+
+* **Colours**: the custom properties `--do`, `--do-h`, `--do-edge` (orders), `--chosen`, `--chosen-ink` (what is selected), `--link` and `--focus` at the top of `styles.css`. `--blue` is left to water and to data.
+* **Layout**: the last section of `styles.css`. `--goals-h` is the height of the goals card, kept by a `ResizeObserver` in `src/main.js`; advice and phone messages are placed by it. `.modal-backdrop.office` is set by `renderHubTabs` and pins pages with tabs to the top.
+* **Pictures**: `paintingURL` and `catalogueArt` in `src/main.js` serve trays, inspector and placement. `UNIT_PLATES` gives street figures a scene.
+* **Country map**: `upright` and `FORESHORTENED` in `src/rural-life.js`. In `src/hinterland-view.js` write names with `lettering`, never with `fillText`, and wrap standing things in `standing`. `titles` holds the chosen holding's name until the roofs are drawn.
+* **Hearings and disputes** are printed only by the council page. `goalsPanel` keeps the epilogue.
+* **Icons**: `sella`, `door`, and `wreath` for `laurel` in `src/icons.js`.
+
+### Checks
+
+Unit: 1,038 tests pass, without `rust-core.test.js`; the Rust core and the simulation did not change. Browser: all 96 checks pass, over two runs, since the machine restarted halfway. Three failed in the first run and pass now: the accounts overflowed at 320 pixels, the treasury popover hid what was spent the same day (both mended), and `lessons` expected the map switch with one position that lessons no longer show. After the first run only those repairs, two wordings and the reports button's place were changed, so the checks that had already passed were not run again. Run them with `--import ./tools/playwright-system-chrome.mjs` where Playwright's own Chromium is missing.
+
+Known and left alone: the care house itself is a game rule, not a Republican institution. The year’s career goals stay folded under Goals, Honours and deeds, though the yearly report counts them. Both roads to a neighbour are alike. Other towns were seen only through the checks. No real phone or GPU was tried, and nobody has listened to the sound.
+
 ## 1.87.0 · Who speaks for the house
 
 * **civic-v3** (`src/civic-year.js`, `reformed` in `src/residents.js`) is what new campaigns get. It changes who stands for a house, how often a quarterly dispute is recalled (`recalls`), and three stored phrases about bakers. civic-v2 keeps its phrases: `before` in `src/docket.js`, `seller` in `src/embassies.js`. Option names, results and titles enter the state hash; scene texts do not, and can be edited freely.

@@ -8,7 +8,7 @@ export const LATIN_NAMES = Object.freeze({
   'Gravel road': 'Via glarea strata', 'Public well': 'Puteus publicus', 'Public granary': 'Horreum publicum',
   'Market colonnade': 'Tabernae', 'Civic sanctuary': 'Aedes sacra', Sanctuary: 'Aedes', 'Stone quarry': 'Lapicidinae',
   'Woodcutters’ lodge': 'Casa lignatorum', 'Iron working': 'Ferrariae', 'Smith’s workshop': 'Fabrica ferraria',
-  'Managed pasture': 'Pascua', 'River landing': 'Portus fluvialis', 'Care house': 'Valetudinarium', 'Night watch': 'Vigiliae', 'Watch house': 'Statio vigilum',
+  'Managed pasture': 'Pascua', 'River landing': 'Portus fluvialis', 'Care house': 'Taberna medica', 'Night watch': 'Vigiliae', 'Watch house': 'Statio vigilum',
   'Private courtyard house': 'Domus', Farmstead: 'Villa rustica', 'Stone quay': 'Crepido', Shipyard: 'Navalia',
   'Fish-salting works': 'Cetariae', Watchtower: 'Specula', 'Drill ground': 'Campus', 'Clay pit': 'Cretifodina',
   'Potter’s kiln': 'Figlinae', 'Wine press': 'Torcular', 'Olive press': 'Trapetum', 'Weavers and fullers': 'Fullonica',

@@ -1,5 +1,43 @@
 # Ager Romanus · Changelog
 
+## 1.88.0 · In plain sight
+
+A sixth walk through every page, tray, lens, map scale and card, on a desktop and on a phone. No rule of the simulation changes. Saves and replays play on as they were.
+
+**Nothing covers anything else**
+
+- An adviser's note lay under the goals card, with its title cut off. It now hangs below the card, however tall the card is. So do the messages on a phone.
+- The key of a lens lay across the names of the map switch. It stands below the switch, and building markers keep clear of it.
+- The reports button floated in the middle of the sky. It is on the right-hand margin, and beside a card when one is open.
+- The tabs of an office jumped up and down with the length of each page. They stay where they are.
+- On a phone the ways into a campaign were at the end of the briefing. They stay in view.
+- The highest price on the grain chart was printed over its caption.
+
+**One look**
+
+- What gives an order is red, as on the title page. What is chosen is umber and gilt, as on the map switch. What is switched on is green. Before, the first was a bright blue found nowhere else in the game, and the second was dark red.
+- A card for a building or a street figure opens with a painting, like the work trays. Rest the pointer on a building's painting for its model. Before, cards showed small models, cut-out pictures or a large icon.
+- The country map drew its people, trees, farmhouses and every name flattened with the ground. They stand upright. Names stop growing once they are easy to read, and the name of the holding you chose is no longer hidden under its neighbours' roofs.
+- New icons: a whole laurel wreath, a magistrate's folding chair for office and votes, and a door for going inside. The three groups of the town each have their own sign at the council.
+- The other cities on the title map can be read.
+- A vote a year away no longer glows like an alarm.
+
+**Each thing in one place**
+
+- A dispute or hearing was printed in full on both Goals and Council. It is heard at the Council, and its line on the goals card leads there.
+- Every page of an office carries the office's name above its title. Some had a description there, others the name.
+- The care house is among the civic works, not under Water. Its Latin name is no longer that of an army hospital of the Empire.
+
+**Clearer**
+
+- Resting on a finished building said that the town may build there. It now says what stands there, or what is wrong with it.
+- Lenses are in three groups: the land, the homes, the dangers.
+- A plot in Provisions offers only the work it can take today. Kitchen work lacking its ingredients is dimmed and cannot be started.
+- Stories are dated by the calendar, not by day number. A feast that falls today says so. A fire patrol is placed by the forum, not by parcel number.
+- The year's reckoning names your rival beside his votes. Before, a close poll read "553 votes to 553".
+- Shorter briefings, and a shorter account of how war bands see the town.
+- Lessons leave out the family purse, the count of waiting business and a map switch with a single position.
+
 ## 1.87.0 · Who speaks for the house
 
 A round of corrections after playing 1.85 and 1.86. Saves and replays already made keep their rules.

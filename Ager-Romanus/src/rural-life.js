@@ -1,12 +1,15 @@
 import {ruralWorkers} from './hinterland-detail.js';
 
+/** The country's ground is foreshortened to 72 parts in 100. Draws what stands at (x, y) at its full height, with that point as its origin. */
+export const FORESHORTENED=.72;
+export function upright(c,x,y,draw){c.save();c.translate(x,y);c.scale(1,1/FORESHORTENED);draw();c.restore();}
 /** Articulated figures are samples of the holding's recorded labour only. */
 export function drawRuralWorkers(c,e,day,options={}){
  const workers=ruralWorkers(e,day,options);
  for(const p of workers){
   const {x,y,bend:b,arm:a,stride:s}=p;
   const line=(points,color='#6b5035',width=1.7)=>{c.beginPath();points.forEach(([u,v],i)=>i?c.lineTo(u,v):c.moveTo(u,v));c.strokeStyle=color;c.lineWidth=width;c.lineCap='round';c.stroke();};
-  c.save();if(p.mirror){c.translate(x*2,0);c.scale(-1,1);}c.fillStyle='#262c1b35';c.beginPath();c.ellipse(x+3,y+3,7,2.4,0,0,Math.PI*2);c.fill();
+  c.save();c.translate(0,y);c.scale(1,1/FORESHORTENED);c.translate(0,-y);if(p.mirror){c.translate(x*2,0);c.scale(-1,1);}c.fillStyle='#262c1b35';c.beginPath();c.ellipse(x+3,y+3,7,2.4,0,0,Math.PI*2);c.fill();
   line([[x-2,y-3],[x-3-s,y+3]],'#66513a',2);line([[x+2,y-3],[x+3+s,y+3]],'#66513a',2);
   c.fillStyle=p.tunic;c.beginPath();c.moveTo(x-4,y-2);c.lineTo(x+4,y-2);c.lineTo(x+3+b,y-13);c.lineTo(x-2+b,y-13);c.closePath();c.fill();
   c.fillStyle='#c2956d';c.beginPath();c.arc(x+b,y-17,3.2,0,Math.PI*2);c.fill();
@@ -34,7 +37,7 @@ export function drawRuralWorkers(c,e,day,options={}){
 /** A single icon for an actual load; planks, axle and wheels follow its leg. */
 export function drawRuralCart(c,cargo,day,{reducedMotion=false}={}){
  if(!(cargo.quantity>0))return false;
- c.save();c.translate(cargo.x,cargo.y);c.scale(Math.cos(cargo.heading??0)<0?-1:1,1);
+ c.save();c.translate(cargo.x,cargo.y);c.scale(Math.cos(cargo.heading??0)<0?-1:1,1/FORESHORTENED);
  c.fillStyle='#252b2138';c.beginPath();c.ellipse(4,4,27,6,0,0,Math.PI*2);c.fill();
  c.strokeStyle='#705335';c.lineWidth=2;c.beginPath();c.moveTo(-20,-3);c.lineTo(-38,-6);c.moveTo(-20,-8);c.lineTo(-36,-12);c.stroke();
  c.fillStyle='#8c623b';c.fillRect(-21,-20,42,18);c.fillStyle='#bf9860';c.fillRect(-23,-21,46,4);

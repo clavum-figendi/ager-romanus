@@ -86,17 +86,17 @@ addEventListener('error',function(){var b=document.getElementById('boot');if(!b|
   <div id="lens-list" class="lens-list" aria-label="Map lenses" hidden>
    <button data-overlay="none" data-label="Landscape" data-note="The town as it looks" data-tip="Landscape" data-ico-btn="landscape" data-size="32"></button>
    <button data-overlay="ownership" data-label="Ownership" data-note="Public, private and sacred land" data-tip="Ownership" data-ico-btn="ownership" data-size="32"></button>
-   <button data-overlay="access" data-label="Road access" data-note="Parcels a street reaches" data-tip="Road access" data-ico-btn="access" data-size="32"></button>
-   <button data-overlay="food" data-label="Food" data-note="Who can eat" data-tip="Food" data-ico-btn="food" data-size="32"></button>
-   <button data-overlay="resources" data-label="Resources" data-note="Stone, timber, clay and ore" data-tip="Resources" data-ico-btn="resources" data-size="32"></button>
    <button data-overlay="density" data-label="Land use" data-note="Homes, works and open ground" data-tip="Land use" data-ico-btn="density" data-size="32"></button>
-   <button data-overlay="risk" data-label="Fire risk" data-note="Where a blaze would spread" data-tip="Fire risk" data-ico-btn="fire" data-size="32"></button>
+   <button data-overlay="resources" data-label="Resources" data-note="Stone, timber, clay and ore" data-tip="Resources" data-ico-btn="resources" data-size="32"></button>
+   <button data-overlay="ground" data-label="Ground" data-note="Elevation and marsh" data-tip="Ground" data-ico-btn="mountain" data-size="32"></button>
+   <button data-overlay="wetness" data-label="Wetness" data-note="Where the ground retains rain" data-tip="Soil wetness" data-ico-btn="rain" data-size="32"></button>
+   <button class="lens-break" data-overlay="access" data-label="Road access" data-note="Parcels a street reaches" data-tip="Road access" data-ico-btn="access" data-size="32"></button>
+   <button data-overlay="food" data-label="Food" data-note="Who can eat" data-tip="Food" data-ico-btn="food" data-size="32"></button>
    <button data-overlay="comfort" data-label="Comfort" data-note="How well each house is served" data-tip="Comfort" data-ico-btn="housing" data-size="32"></button>
    <button data-overlay="thirsty" data-label="Who lacks water?" data-note="Sources and carrier rounds" data-ico-btn="water" data-size="32"></button>
    <button data-overlay="needs" data-label="Why no growth?" data-note="Select a house to see what it lacks" data-ico-btn="spring" data-size="32"></button>
-   <button data-overlay="wetness" data-label="Wetness" data-note="Where the ground retains rain" data-tip="Soil wetness" data-ico-btn="rain" data-size="32"></button>
+   <button class="lens-break" data-overlay="risk" data-label="Fire risk" data-note="Where a blaze would spread" data-tip="Fire risk" data-ico-btn="fire" data-size="32"></button>
    <button data-overlay="signals" data-label="Signal fires" data-note="Sightlines to fields and outposts" data-tip="Signal fires" data-ico-btn="tower" data-size="32"></button>
-   <button data-overlay="ground" data-label="Ground" data-note="Elevation and marsh" data-tip="Ground" data-ico-btn="mountain" data-size="32"></button>
   </div>
   <select id="overlay" aria-label="Map overlay" hidden><option value="none">Landscape</option><option value="ownership">Land ownership</option><option value="food">Food security</option><option value="access">Road access</option><option value="resources">Resources</option><option value="density">Land use</option><option value="risk">Fire risk</option><option value="comfort">House comfort</option><option value="thirsty">Who lacks water?</option><option value="needs">Why no growth?</option><option value="wetness">Wetness</option><option value="signals">Signal fires</option><option value="ground">Elevation &amp; marsh</option></select>
  </div>
