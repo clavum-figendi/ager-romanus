@@ -1,5 +1,31 @@
 # Ager Romanus · Changelog
 
+## 2.1.0 · A closer look
+
+Every scale of the game has been redrawn in finer detail. Nothing about the rules has changed, and saves and replays carry on as they were.
+
+**The street and the town**
+
+- **Houses** are new models: courtyards with gardens and basins, balconies, vine trellises, storeys over shops, rafters under the eaves, roofs of flat and round tiles laid course on course. Each people builds in its own way.
+- **Surfaces** have relief that catches the light: chipped lime plaster over red dados, squared and rubble stone, weathered planks, thatch, clay, trodden earth, fitted paving, bedrock.
+- **Ground**: grass in blades and corn in drills round the walker, clods in the furrows, stones in the gravel, split limestone on the hills, shrubs with leaves.
+- **People and beasts**: soldiers and warriors now have modelled bodies too, as have children, oxen, sheep, cattle, mules and riders. They also appear when you look closely from above.
+- **Things**: fluted columns, round-stone walls, turned jars, dressed blocks with worn edges.
+
+**The country**
+
+- The country map is a landscape in three dimensions: ploughed strips on their own bearings, orchards and vineyards in rows, hedges, lanes, bridges, fens, thousands of trees, and the sea shoaling to the shore. The town in it stands parcel by parcel as you have built it, and the farms are the ones you can walk to.
+- Messengers, caravans, ships, voters and raiders are small modelled figures.
+- **Illustrated** brings back the drawn map.
+
+**The region and the world**
+
+- Both maps are painted from real relief, with the light falling across the mountains, woods on the slopes and depth in the sea. Towns, fleets, legions and camps are models.
+
+**On slower machines**
+
+- All of this is for the High and Ultra settings and a working graphics card. Low, and any machine that draws without a card, keep the lighter pictures of 2.0. Phones hold the surfaces at half the detail.
+
 ## 2.0.0 · The magistrate in person
 
 Until now the town was governed from above and looked at from the street. In 2.0 its magistrate stands before it. New campaigns open under these rules; saves and replays already made keep theirs.

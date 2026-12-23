@@ -9,6 +9,7 @@ import {createWalk} from './scene-walk.js';
 import {createInterior} from './scene-interior.js';
 import {moonOf} from './moon.js';
 import * as THREE from 'three';
+import {createTurf} from './turf.js';
 import {civicFrame} from './city-framing.js';
 import {Renderer as CanvasRenderer} from './renderer.js';
 import {nearTown} from './travellers.js';
@@ -94,7 +95,7 @@ export class Renderer{
   this.camera=new THREE.OrthographicCamera(-10,10,10,-10,.1,400);this.raycaster=new THREE.Raycaster();
   // Late-morning Mediterranean light: warm key, cool sky fill, olive-earth bounce.
   this.lightBase={hemi:this.budget==='economy'?2.3:1.55,sun:this.budget==='economy'?3.4:3.9};this.hemi=new THREE.HemisphereLight('#dfe9f0','#6b6440',this.lightBase.hemi);this.scene.add(this.hemi);this.sun=new THREE.DirectionalLight('#ffe0a8',this.lightBase.sun);this.scene.add(this.sun,this.sun.target);
-  this.materialSet=createMaterials(this.budget);this.materials=this.materialSet.materials;this.geometries=createGeometries(this.budget==='high'?'high':'economy');
+  this.materialSet=createMaterials(this.budget,this.webgl);this.materials=this.materialSet.materials;this.geometries=createGeometries(this.budget==='high'?'high':'economy');
   this.setArt('italic',null);
   this.overlayMaterial=new THREE.MeshBasicMaterial({transparent:true,opacity:.38,depthWrite:false,depthTest:false,side:THREE.DoubleSide});
   this.selectionMaterial=new THREE.LineBasicMaterial({color:'#fff0ac',depthTest:false,transparent:true,opacity:1});
@@ -137,15 +138,15 @@ export class Renderer{
    if(this.lightPhase()!==null)this.applyLight();
    if(this.feedbackUntil){const f=(t-this.feedbackStart)/900;if(f>=1){this.feedbackMesh.visible=false;this.feedbackUntil=false;}else{this.feedbackMesh.scale.setScalar(1+f*.9);this.feedbackMaterial.opacity=(1-f)*.65;}this.dirty=true;}
    // Cap presentation to 30 fps. Idle/reduced/paused scenes draw only when dirty.
-   if(this.dirty&&(this.lastDraw===undefined||t-this.lastDraw>31||!(active||afoot))&&this.gpuReady()){if(this.activity){this.activity.night=this.hourLight?.night??0;this.activity.afoot=this.company&&this.walk&&!this.indoor?{x:this.walk.camera.position.x,z:this.walk.camera.position.z,reach:COMPANY_REACH}:null;}this.activity?.update(this.animationTime,this.walk?this.walk.survey:this.camera);this.meet();this.followUnit();this.materialSet.time.value=this.art.cityArt.time.value=this.animationTime;this.draw(t);}
+   if(this.dirty&&(this.lastDraw===undefined||t-this.lastDraw>31||!(active||afoot))&&this.gpuReady()){if(this.activity){this.activity.night=this.hourLight?.night??0;this.activity.afoot=this.company?this.companyRound():null;}this.activity?.update(this.animationTime,this.walk?this.walk.survey:this.camera);this.meet();this.followUnit();this.materialSet.time.value=this.art.cityArt.time.value=this.animationTime;this.draw(t);}
    if(active||afoot||this.feedbackUntil||this.dirty)this.scheduleFrame();
   };
   Object.defineProperty(this,'dirty',{configurable:true,get:()=>this._dirty,set:value=>{this._dirty=!!value;if(value)this.scheduleFrame();}});this.dirty=true;
  }
  setArt(culture,ground){
-  if(this.art?.culture===culture&&this.art?.ground===ground)return;
+  if(this.art?.culture===culture&&this.art?.country===ground)return;
   this.art?.dispose();
-  this.art=createArtResources(this.budget,{culture,ground,onChange:()=>{if(!this.destroyed){this.dirty=true;}}});
+  this.art=createArtResources(this.budget,{culture,ground,forge:this.materialSet.forge,onChange:()=>{if(!this.destroyed){this.dirty=true;}}});
   this.artReady=this.art.ready;
  }
  scheduleFrame(){if(this.frame&&!this.raf&&!this.destroyed&&this.visible&&!document.hidden&&!this.contextLost)this.raf=requestAnimationFrame(this.frame);}
@@ -185,7 +186,9 @@ export class Renderer{
   for(const set of [this.materials,this.art?.materials])for(const [name,m] of Object.entries(set??{})){const kind=/^(plaster|roof|stone)/.exec(name)?.[1],colour=m?.color??m?.uniforms?.tint?.value;if(!kind||!colour?.isColor)continue;m.userData.placeBase??=colour.clone();colour.copy(m.userData.placeBase).multiply(new THREE.Color(...look.tints[kind]));}
   for(const [name,tone] of [['sea',look.sea],['water',look.fresh]]){const m=this.materials[name],colour=m?.color??m?.uniforms?.tint?.value;if(colour?.isColor){m.userData.placeBase??=colour.clone();colour.copy(m.userData.placeBase).multiply(new THREE.Color(...tone));}}
   // The country's climate colours its ground: tawny in the dry south, deep green in the wet north.
-  for(const [name,tints] of Object.entries(GROUND_TINTS))this.materials[name]?.uniforms?.tint?.value.set(tints[this.world.options?.climate]??tints.normal).multiply(new THREE.Color(...look.land));this.landscape=buildLandscape(this.world,this.definitions,this.heights,this.geometries,this.materials,this.quality,this.art,{softwareBatching:this.software});this.scene.add(this.landscape.group);this.terrainMeshes=this.landscape.group.children.filter(o=>o.name.startsWith('terrain/'));this.rebuilds++;
+  for(const [name,tints] of Object.entries(GROUND_TINTS))this.materials[name]?.uniforms?.tint?.value.set(tints[this.world.options?.climate]??tints.normal).multiply(new THREE.Color(...look.land));this.landscape=buildLandscape(this.world,this.definitions,this.heights,this.geometries,this.materials,this.quality,this.art,{softwareBatching:this.software&&this.budget==='economy'});this.scene.add(this.landscape.group);this.terrainMeshes=this.landscape.group.children.filter(o=>o.name.startsWith('terrain/'));this.rebuilds++;
+  this.turf?.dispose();this.turf=null;
+  if(this.materialSet.forge?.value&&this.quality!=='low'){this.turf=createTurf(this.world.map,this.heights,this.art.ground,{time:this.materialSet.time,reach:globalThis.matchMedia?.('(pointer:coarse)').matches?1.25:1.9,crops:new Map((this.world.logistics?.crops??[]).map(c=>[c.estate,c.crop]))});this.landscape.group.add(this.turf.mesh);}
   const {width:w,height:h}=this.world.map;this.sun.target.position.set(w/2,0,h/2);this.lightKey=null;this.applyLight();
   this.lamps?.dispose();this.lamps=createLamps(lampSites(this.world,this.definitions,this.heights));
   if(this.horizon){this.scene.remove(this.horizon.group);this.horizon.dispose();}this.horizon=buildHorizon(this.world.map,look,this.art?.materials.sea??this.materials.sea);this.horizon.setMist(this.mistColor);this.scene.add(this.horizon.group);this.rebuildActivity();
@@ -227,6 +230,12 @@ export class Renderer{
   }
   this.unitRing.scale.setScalar(a.kind==='boat'?1.6:.56);}
  clearActivity(){if(this.unit){this.unit=null;this.unitRing.visible=false;this.onUnit(null);}if(this.activity){this.scene.remove(this.activity.group);this.activity.dispose();this.activity=null;}}
+ /** Where, and how far round, people are shown as bodies and not as figures: about the walker, or about the middle of a close view. */
+ companyRound(){
+  if(this.quality==='low'||this.indoor)return null;
+  if(this.walk)return{x:this.walk.camera.position.x,z:this.walk.camera.position.z,reach:COMPANY_REACH};
+  return this.budget==='high'&&this.span<13?{x:this.target.x,z:this.target.z,reach:2+this.span*Math.max(1,.62*this.width/this.height)}:null;
+ }
  closeFigures(){return this.quality!=='low'&&(!!this.walk||this.span<22);}
  rebuildActivity(){const resume=this.tracking&&this.unit?.journey?.grain;this.detailedFigures=this.closeFigures();this.clearActivity();if(!this.world?.map)return;this.activity=createActivity(this.world,this.definitions,this.heights,this.geometries,this.materials,this.budget==='economy'?'low':this.quality,this.military,this.detailedFigures);this.activity.update(this.animationTime,this.camera);this.scene.add(this.activity.group);if(resume)this.trackGrain();}
  setDefinitions(definitions){this.definitions=definitions;this.forceRebuild=true;if(this.world)this.setWorld(this.world);}
@@ -271,12 +280,14 @@ export class Renderer{
   */
  enterWalk(at=null){if(this.destroyed||!this.world?.map)return false;this.walker??=createWalk(this);if(!this.walker.enter(at))return false;this.walk=this.walker;this.walkSeen=null;this.selectUnit(null);this.updateMarkers();this.canvas.style.cursor='crosshair';this.lastFrame=null;this.dirty=true;return true;}
  /** Returns to the map, looking down on the place the walker stood. */
- /** Bodies for the people near the walker, made the first time somebody goes out on foot. */
+ /** Bodies for the people near the eye, made the first time anybody is seen from close by. */
  meet(){
-  if(!this.walk||this.quality==='low'){if(this.company)this.company.group.visible=false;return;}
+  const round=this.companyRound();
+  if(!round){if(this.company)this.company.group.visible=false;return;}
   if(!this.company){this.company=createCompany(this.scene,this.budget!=='economy');this.dirty=true;return;}
-  this.company.group.visible=!this.indoor;
-  if(!this.indoor&&this.activity)this.company.update(this.activity.actors,this.walk.camera.position,this.animationTime);
+  this.company.group.visible=true;
+  // From the map a face is made out only when the view is brought right down to the street.
+  if(this.activity)this.company.update(this.activity.actors,this.walk?this.walk.camera.position:this.span<4?this.target:this.camera.position,this.animationTime);
  }
  leaveWalk(){if(!this.walk)return;this.leaveInterior();const at=this.walk.info();if(this.unit)this.selectUnit(null);this.walk.leave();this.walk=null;this.landscape?.updateView?.(this.camera);this.target.set(at.x,this.ground(at.x,at.z),at.z);this.updateCamera();this.updateMarkers();this.canvas.style.cursor=this.tool?'crosshair':'grab';this.dirty=true;}
  /** Movement keys of the walk: forward, back, left, right, turn-left, turn-right, run. */
@@ -321,7 +332,9 @@ export class Renderer{
  focusPoint(x,z,span=24){if(!this.world?.map)return false;this.target.set(x,this.ground(x,z),z);this.span=Math.min(this.span,span);this.updateCamera();return true;}
  focusTile(id){const t=Number.isSafeInteger(id)?this.world?.map.tiles[id]:null;return !!t&&this.focusPoint(t.x+.5,t.y+.5);}
  gpuReady(){if(!this.gpuFence)return true;const gl=this.webgl.getContext(),status=gl.clientWaitSync(this.gpuFence,0,0);if(status===gl.TIMEOUT_EXPIRED)return false;gl.deleteSync(this.gpuFence);this.gpuFence=null;return true;}
- draw(time=performance.now()){if(this.destroyed||this.contextLost||!this.gpuReady())return;const start=performance.now();if(!this.walk)this.landscape?.updateView?.(this.camera);
+ /** Fine grass and corn stand round (x, z), or nowhere; the coarser tufts of the open country give place to them. */
+ standGrass(x,z){if(!this.turf)return;this.turf.follow(x,z);this.art.materials.flora.uniforms.clearing.value.set(x??0,z,x===null?0:this.turf.reach*.8);}
+ draw(time=performance.now()){if(this.destroyed||this.contextLost||!this.gpuReady())return;const start=performance.now();if(!this.walk){this.landscape?.updateView?.(this.camera);const close=this.span<3.6;this.standGrass(close?this.target.x:null,this.target.z);}
   if(this.activity&&this.closeFigures()!==this.detailedFigures){
    // The population and its order are independent of mesh detail. Retain
    // the selected actor across the switch without dispatching a deselection.

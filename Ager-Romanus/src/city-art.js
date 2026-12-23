@@ -25,12 +25,12 @@ void main(){gl_FragColor=vec4(texture2D(surface,surfaceUV).rgb*tint*daylight,1.)
  :new THREE.MeshStandardMaterial({map,roughness:.88,color:tint});
 
 /** Adds the painted materials and geometries to an art resource set. `load(key,colorSpace,repeat)` returns a texture. */
-export function createCityArt(materials,geometries,load,budget,season){
+export function createCityArt(materials,geometries,load,budget,season,forge=null){
  const time={value:0},srgb=THREE.SRGBColorSpace;
  materials['painted-palmettes']=surfaceMaterial(budget,load('painted-palmettes',srgb,true));
  // Fired-clay tegulae and imbrices on every roof, weathering with the building.
- const imbrex=load('imbrex-roof',srgb,true);
- for(const [name,kind]of Object.entries(AGEING))if(kind==='roof')for(const stage of [0,1,2,3,4])
+ const imbrex=forge?null:load('imbrex-roof',srgb,true);
+ if(!forge)for(const [name,kind]of Object.entries(AGEING))if(kind==='roof')for(const stage of [0,1,2,3,4])
   // The painted tiles already carry weather: age them at half strength.
   materials[agedMaterial(name,stage)]=surfaceMaterial(budget,imbrex,new THREE.Color(name==='roofDark'?'#e6dcd4':'#ffffff').lerp(new THREE.Color(weathered('#ffffff',stage,true)),.5));
  const glarea=load('glarea',srgb,true);

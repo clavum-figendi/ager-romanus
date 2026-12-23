@@ -6,10 +6,10 @@ import {noise} from './scene-model.js';
 // centre, allowing crooked trunks, spreading boughs and irregular crowns.
 export function floraMaterial(time,season,leafTone){
  return new THREE.ShaderMaterial({
-  uniforms:{time,season,leafTone},side:THREE.DoubleSide,vertexColors:true,
+  uniforms:{time,season,leafTone,clearing:{value:new THREE.Vector3()}},side:THREE.DoubleSide,vertexColors:true,
   vertexShader:`
    uniform float time,season;
-   uniform vec3 leafTone;
+   uniform vec3 leafTone,clearing;
    attribute vec2 growth;
    varying vec3 pigment,localPoint;
    void main(){
@@ -20,7 +20,9 @@ export function floraMaterial(time,season,leafTone){
      season<2.5?vec3(1.72,.79,.54):vec3(.82,.85,.97);
     // Grain greens up in spring and dries before the summer harvest.
     vec3 grain=season<.5?vec3(.49,.93,.43):season<1.5?vec3(1.):vec3(.61,.54,.56);
-    pigment=color*(growth.y>1.5?grain:mix(vec3(1.),leafTone*tint,growth.y));
+    pigment=color*(growth.y>1.5?grain:mix(vec3(1.),leafTone*tint,min(growth.y,1.)));
+    // Round the eye finer grass and corn stand in the place of these tufts (turf.js).
+    if(growth.y>1.1&&distance(p.xz,clearing.xy)<clearing.z)p.y-=.6;
     gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
    }`,
   fragmentShader:`
@@ -183,9 +185,9 @@ export function plantLandscape(group,trees,map,ground,material,crops,compact){
    if(y<0)continue;
    for(let k=0;k<3;k++){
     const a=seed+k*2.1,dx=Math.sin(a)*.009,dz=Math.cos(a)*.009;
-    const i=point(x-dz,y-.009,z+dx,field?0x946022:0x415022,.76,0,field?2:1);
-    point(x+dz,y-.009,z-dx,field?0xb68b2c:0x516320,.87,0,field?2:1);
-    point(x+dx*1.7,y+h*(1-.19*k),z+dz*1.7,field?0xffda78:0x9daa55,1.18,h*.13,field?2:1);
+    const i=point(x-dz,y-.009,z+dx,field?0x946022:0x415022,.76,0,field?2:1.2);
+    point(x+dz,y-.009,z-dx,field?0xb68b2c:0x516320,.87,0,field?2:1.2);
+    point(x+dx*1.7,y+h*(1-.19*k),z+dz*1.7,field?0xffda78:0x9daa55,1.18,h*.13,field?2:1.2);
     patch.index.push(i,i+1,i+2);
    }
   }

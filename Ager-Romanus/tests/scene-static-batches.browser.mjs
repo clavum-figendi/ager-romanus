@@ -13,11 +13,12 @@ try{
  await page.route('**/batch-equivalence',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><script type="importmap">{"imports":{"three":"/vendor/three.module.js"}}</script><canvas style="width:1080px;height:820px"></canvas>'}));
  await page.goto('http://127.0.0.1:4173/batch-equivalence');
  const setup=await page.evaluate(async()=>{
-  const {Renderer}=await import('/src/scene-renderer.js'),{buildLandscape}=await import('/src/scene-architecture.js');
+  const {Renderer}=await import('/src/scene-renderer.js'),{buildLandscape}=await import('/src/scene-architecture.js'),{noise}=await import('/src/scene-model.js');
   const r=window.renderer=new Renderer(document.querySelector('canvas'));r.setReducedMotion(true);
   const width=28,world={seed:240,day:1,weather:'clear',herds:[],cohorts:[],map:{width,height:width,tiles:Array.from({length:width*width},(_,id)=>({id,x:id%width,y:Math.floor(id/width),terrain:id%width<12?'forest':id%width>16?'field':'grass',owner:'public',building:null}))}};
   const roles=['housing','housing','housing','housing','farm','workshop','granary'];
-  for(let i=0;i<roles.length;i++){const id=(12+Math.floor(i/4)*2)*width+12+i%4;world.map.tiles[id].building={type:roles[i],progress:100};}
+  for(let i=0;i<roles.length;i++){// One house of each design: the parcels between the wood and the field whose draw gives it.
+   const id=i<4?world.map.tiles.find(t=>t.x>11&&t.x<17&&t.y>9&&t.y<14&&!t.building&&Math.floor(noise(t.id,29)*4096)%4===i).id:14*width+12+i%4;world.map.tiles[id].building={type:roles[i],progress:100};}
   const before=JSON.stringify(world);r.setWorld(world);await r.artReady;while(!r.gpuReady())await new Promise(requestAnimationFrame);
   r.target.set(14,.1,13.5);r.span=8;r.updateCamera();
   // Compare the same foliage and mesh LOD. Only transform baking may differ.

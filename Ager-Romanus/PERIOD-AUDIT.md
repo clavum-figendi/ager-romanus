@@ -1,5 +1,17 @@
 # Ager Romanus · Period audit
 
+## 2.1 · The finer models
+
+| Feature | Evidence | Interpretation in play |
+|---|---|---|
+| Roofs | Flat tiles with raised edges (*tegulae*) under round cover tiles (*imbrices*), known in central Italy from the sixth century BCE. | One size and lap for all towns. |
+| Houses | Atrium houses at Cosa and Pompeii; Vitruvius 6.3 for the courtyard, 2.8.17 for tall houses at Rome; Livy 21.62 has one three storeys high in 218 BCE. | Types, not portraits. Balconies and tall blocks are kept few. |
+| Red dado, pale wall | Common on Republican and early Imperial street fronts at Pompeii. | Applied widely; real towns were more mixed. |
+| Hill walls of large polygons, squared courses elsewhere | Standing walls at Cosa and Norba; Ostia's tufa castrum. | Block sizes are averages. |
+| Soldiers | Polybius 6.23: oval shield, bronze helmet with feathers, breastplate or mail. | One kit for all ranks. No banded armour, which is Imperial. |
+| Fields | Two oxen to a scratch plough; vines on props and trees (Varro 1.8); olives in rows (Cato 6). | Strips lie on each holding's own bearing where the survey is Roman. |
+| Maps | Heights and ground colours are modern. | Ancient shores, marshes and woods are laid over them from the game's records. Ground between those is today's. |
+
 ## 2.0 · The games and the speech
 
 | Feature | Evidence | Interpretation in play |

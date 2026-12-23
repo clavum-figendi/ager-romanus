@@ -5,6 +5,8 @@ import {sampleMap} from './portrait-mesh.js';
 import {weathered} from './art-palette.js';
 import {CITY_MEDIA} from './city-media.js';
 import {createCityArt,townGroundMap} from './city-art.js';
+import {forgeGround} from './forge.js';
+import {hasDesign,houseShape,houseSurface} from './domus.js';
 
 // Original actor shells fit .88 parcels. Keep roofs inside .96 after scaling;
 // height distinguishes the public storehouse without inventing occupied land.
@@ -53,7 +55,7 @@ void main(){vec3 color=texture2D(atlasMap,atlasUV).rgb*tint;float tile=smoothste
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }`;
-export function createArtResources(quality,{onChange=()=>{},loadTextures=true,loader=null,culture='italic',ground=null}={}){
+export function createArtResources(quality,{onChange=()=>{},loadTextures=true,loader=null,culture='italic',ground=null,forge=null}={}){
  const geometries={},materials={},maps={},aoTextures={},errors=[];let disposed=false,loaded=0,pending=0;const jobs=[];
  const imageLoader=loader||(loadTextures?new THREE.ImageLoader():null);
  // ImageLoader, rather than TextureLoader.load, keeps late completion from ever
@@ -75,6 +77,11 @@ export function createArtResources(quality,{onChange=()=>{},loadTextures=true,lo
  const localModels=Object.values(REGIONAL_MODELS[culture]??{}).flat();
  const availableModels=Object.keys(models).filter(name=>!models[name].atlas||localModels.includes(name));
  for(const name of availableModels){
+  if(forge?.value&&hasDesign(name)){
+   geometries[name]=houseShape(name);
+   for(const stage of [1,0,2,3,4])materials[stage===1?name:`${name}~${stage}`]=houseSurface(forge,weathered('#ffffff',stage,true),houseTints.wallTint,houseTints.roofTint);
+   continue;
+  }
   const data=models[name],g=new THREE.BufferGeometry();for(const [key,text]of Object.entries(data.attributes))g.setAttribute(key,new THREE.BufferAttribute(decode(text,Float32Array),key==='position'||key==='normal'?3:2));g.setIndex(new THREE.BufferAttribute(decode(data.index,Uint16Array),1));g.computeBoundingBox();g.computeBoundingSphere();geometries[name]=g;
   const atlas=load(data.atlas??'atlas',THREE.SRGBColorSpace);
   const aoKey=name.replace('roman_','rome_'),ao=load(aoKey);ao.channel=1;aoTextures[aoKey]=ao;
@@ -97,7 +104,7 @@ export function createArtResources(quality,{onChange=()=>{},loadTextures=true,lo
  // colour comes from seasonal palettes broken up by low-frequency value noise,
  // bare-earth patches and (in spring) scattered flowers. Presentation only.
  const season={value:0},snow={value:0},yearDay={value:0};
- const terrainGLSL=`uniform sampler2D townShade;uniform vec2 townSize;uniform sampler2D surfaceMap;uniform sampler2D grassMap;uniform sampler2D regionalGrass;uniform float regionalBlend;uniform float field;uniform float yearDay;varying float slope;uniform float season;uniform float snow;uniform vec3 landTint;uniform vec3 earthTone;uniform vec3 rockTone;uniform float arid;uniform vec2 altRock;
+ const terrainGLSL=`vec4 tMix=vec4(0.);uniform sampler2D townShade;uniform vec2 townSize;uniform sampler2D surfaceMap;uniform sampler2D grassMap;uniform sampler2D regionalGrass;uniform float regionalBlend;uniform float field;uniform float yearDay;varying float slope;uniform float season;uniform float snow;uniform vec3 landTint;uniform vec3 earthTone;uniform vec3 rockTone;uniform float arid;uniform vec2 altRock;
 uniform sampler2D roadMap;uniform float paved;
 float tAlt=0.;
 float tHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
@@ -136,7 +143,8 @@ vec3 terrainColor(vec2 p,vec4 edgeMask){
  float footprint=length(fwidth(p))*9.;
  if(season<.5 && fl>.963 && footprint<.58){
   vec2 bud=fract(p*9.)-.5+.29*(vec2(tHash(cell+7.),tHash(cell+11.))-.5);
-  float r=length(bud);
+  // Underfoot a flower has its true size; the painted meadow shows it larger.
+  if(GRAIN<.5)bud*=2.8;float r=length(bud);
   float petals=fl>.989?5.:fl>.977?9.:4.;
   float edge=.19+.042*cos(petals*atan(bud.y,bud.x+.00001)+fl*147.);
   float aa=.018+footprint*.42;
@@ -153,7 +161,7 @@ vec3 terrainColor(vec2 p,vec4 edgeMask){
  // Thin damp fringe and mineral fragments at the high-water mark.
  float strand=(1.-smoothstep(.006,.028,abs(waterline-.018)))*(1.-local.g);
  ground*=mix(vec3(1.),vec3(.73,.8,.83),strand);
- float chips=smoothstep(.69,.91,fl)*(1.-smoothstep(.12,.33,length(fract(p*9.)-.5)));
+ float chips=GRAIN*smoothstep(.69,.91,fl)*(1.-smoothstep(.12,.33,length(fract(p*9.)-.5)));
  ground=mix(ground,rockTone, strand*chips*(1.-smoothstep(.15,.6,fwidth(p.x)*9.)));
  // Winter snow on a mountain town, lying in drifts and thinning on trodden ground.
  ground=mix(ground,vec3(.93,.94,.96)*(.92+.1*micro),snow*(1.-cliff*.7)*smoothstep(.25,.6,macro+.35*micro)*(1.-.75*local.g));
@@ -184,7 +192,7 @@ vec3 terrainColor(vec2 p,vec4 edgeMask){
  float wear=dist+.15*(micro-.5)+.14*(gravel-.5);
  float tracks=1.-smoothstep(.014,.078+fwidth(dist),abs(dist+.055*(gravel-.5)-.32));
  float lane=1.-smoothstep(.52,.86,wear);
- vec3 road=texture2D(roadMap,p*(paved>.5?1.35:1.)).rgb;
+ vec3 road=GRAIN<.5&&paved>.5?vec3(.215,.205,.19):texture2D(roadMap,p*(paved>.5?1.35:1.)).rgb;
  if(paved<.5){
   road=mix(road,pow(earthTone,vec3(2.1)),.36);
   road*=vec3(1.,.93,.84)*(.86+.26*gravel-.32*tracks-.15*dist);
@@ -194,7 +202,7 @@ vec3 terrainColor(vec2 p,vec4 edgeMask){
   vec2 pebble=fract(grid)-.5+.4*(vec2(seed,tHash(id+41.))-.5);
   pebble.y*=1.35;
   float radius=.07+.14*seed;
-  float amount=(1.-smoothstep(.12,.52,footprint*2.))*smoothstep(.43,.88,seed)*(1.-tracks);
+  float amount=GRAIN*(1.-smoothstep(.12,.52,footprint*2.))*smoothstep(.43,.88,seed)*(1.-tracks);
   road*=1.-.42*amount*(1.-smoothstep(.06,.32,length(pebble+vec2(.06,.07))));
   vec3 chip=mix(road*.75,rockTone*rockTone*1.6,smoothstep(-radius,radius,pebble.y+.4*pebble.x));
   road=mix(road,chip,amount*(1.-smoothstep(radius-.04,radius+.04+footprint,length(pebble))));
@@ -202,13 +210,15 @@ vec3 terrainColor(vec2 p,vec4 edgeMask){
  }
  // Close ground grain in world coordinates. Fade before the projected
  // grain falls below a pixel, keeping distant roads free of shimmer.
- float nearGround=1.-smoothstep(.08,.55,footprint*5.);
+ float nearGround=GRAIN*(1.-smoothstep(.08,.55,footprint*5.));
  float grit=tNoise(p*143.)-.5;
  float rake=tNoise(vec2(p.x+p.y,p.y-p.x)*68.)-.5;
+ tMix=vec4(lane,local.g,stone,min(field,1.)*a*step(field,1.5));
  return mix(mix(pow(ground,vec3(2.1)),base,smoothstep(.016,.067,waterline)),road,lane)*(1.-local.r*.48)*(1.+nearGround*(.43*grit+.24*rake));
 }
 `;
- const terrainFragment=`varying vec3 worldPoint;varying float daylight;varying vec4 edgeMask;
+ const terrainFragment=`#define GRAIN 1.
+varying vec3 worldPoint;varying float daylight;varying vec4 edgeMask;
 ${terrainGLSL}void main(){tAlt=worldPoint.y;gl_FragColor=vec4(terrainColor(worldPoint.xz,edgeMask)*daylight,1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
@@ -222,9 +232,10 @@ ${terrainGLSL}void main(){tAlt=worldPoint.y;gl_FragColor=vec4(terrainColor(world
   // ground themselves with contact shadows.
   const m=new THREE.MeshStandardMaterial({roughness:.97,metalness:0,color:'#ffffff'});
   m.onBeforeCompile=shader=>{Object.assign(shader.uniforms,uniforms);
+   const near=forge?.value?forgeGround:null;if(near)Object.assign(shader.uniforms,{forge,...near.uniforms});
    shader.vertexShader='attribute vec4 edges;varying vec4 edgeMask;varying float slope;varying vec3 terrainWorld;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nslope=1.-normal.y;edgeMask=edges;terrainWorld=(modelMatrix*vec4(position,1.)).xyz;');
-   shader.fragmentShader='varying vec4 edgeMask;varying vec3 terrainWorld;\n'+terrainGLSL+shader.fragmentShader.replace('#include <map_fragment>','tAlt=terrainWorld.y;diffuseColor.rgb=terrainColor(terrainWorld.xz,edgeMask);');};
-  m.customProgramCacheKey=()=>'ager-terrain';
+   shader.fragmentShader=`#define GRAIN ${near?'0.':'1.'}\nvarying vec4 edgeMask;varying vec3 terrainWorld;\n`+terrainGLSL+(near?.head??'')+shader.fragmentShader.replace('#include <map_fragment>','tAlt=terrainWorld.y;diffuseColor.rgb=terrainColor(terrainWorld.xz,edgeMask);'+(near?.color??'')).replace('#include <normal_fragment_maps>',near?.normal??'');};
+  m.customProgramCacheKey=()=>'ager-terrain'+(forge?.value?'/forged':'');
   materials[key]=m;
  }
  const plane=new THREE.PlaneGeometry(1,1);plane.rotateX(-Math.PI/2);plane.setAttribute('uv1',plane.attributes.uv.clone());geometries.artFoundation=plane;
@@ -268,16 +279,16 @@ ${terrainGLSL}void main(){tAlt=worldPoint.y;gl_FragColor=vec4(terrainColor(world
  materials.artFoundation=decal(dirt);
  materials.artRoad=decal(gravel,true);
  materials.artRoadPaved=decal(setts,true,true);
- const cityArt=createCityArt(materials,geometries,load,quality,season);
+ const cityArt=createCityArt(materials,geometries,load,quality,season,forge?.value&&forge);
  cityArt.updateGround=(map,definitions,batches,ground,paved=false)=>{
   groundUniforms.roadMap.value=paved?setts:gravel;
   groundUniforms.paved.value=Number(paved);
   if(!shadeCanvas)return;groundUniforms.townSize.value.set(map.width,map.height);const {width,height}=shadeCanvas;townGroundMap(shadeCanvas,map,definitions,batches,ground);// A resized canvas cannot be uploaded into the old allocation.
   if(shadeCanvas.width!==width||shadeCanvas.height!==height)groundShade.dispose();groundShade.needsUpdate=true;};
  const ready=Promise.all(jobs).then(()=>!disposed&&!errors.length);
- const api={cityArt,geometries,materials,maps,aoTextures,ready,season,culture,ground,
+ const api={cityArt,forge,ground:{...groundUniforms,season,snow,yearDay},geometries,materials,maps,aoTextures,ready,season,culture,country:ground,
   /** The colours of the place (place-look.js): soil, rock, water and leaf. */
   setLook(look){groundUniforms.landTint.value.set(...look.land);groundUniforms.earthTone.value.set(...look.earth);groundUniforms.rockTone.value.set(...look.rock);groundUniforms.arid.value=look.arid;groundUniforms.altRock.value.set(...look.altRock);materials.sea?.uniforms?.tone?.value.set(...look.sea);materials.water?.uniforms?.tone?.value.set(...look.fresh);materials.paintedTrees?.uniforms?.leafTone?.value.set(...look.leaf);houseTints.wallTint.value.set(...look.tints.plaster);houseTints.roofTint.value.set(...look.tints.roof);},
-  setSeason(day,depth=0){yearDay.value=((Number(day)||0)%360+360)%360;season.value=Math.floor(yearDay.value/90);snow.value=depth;},diagnostics:()=>({ready:!disposed&&pending===0&&errors.length===0,loaded,pending,errors:[...errors],models:availableModels.length,disposed}),dispose(){if(disposed)return;disposed=true;for(const m of Object.values(materials))m.dispose();for(const g of Object.values(geometries))g.dispose();for(const t of textures.values())t.dispose();groundShade.dispose();}};
+  setSeason(day,depth=0){yearDay.value=((Number(day)||0)%360+360)%360;season.value=Math.floor(yearDay.value/90);snow.value=depth;},diagnostics:()=>({ready:!disposed&&pending===0&&errors.length===0,loaded,pending,errors:[...errors],models:availableModels.length,disposed}),dispose(){if(disposed)return;disposed=true;for(const m of Object.values(materials))m.dispose();for(const g of Object.values(geometries)){g.userData.plain?.dispose();g.dispose();}for(const t of textures.values())t.dispose();groundShade.dispose();}};
  return api;
 }

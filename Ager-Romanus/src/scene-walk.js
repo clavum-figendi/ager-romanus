@@ -44,7 +44,7 @@ float cloudShadow(vec3 p){
  float n=valueNoise(q)*.56+valueNoise(q*2.13+7.3)*.29+valueNoise(q*4.7+2.1)*.15;
  return smoothstep(.55,.74,n);
 }
-uniform float ground, blocks;
+uniform float ground, blocks, forged;
 // The nearest and next nearest of scattered points: pebbles, or the joints of polygonal paving.
 vec3 cells(vec2 p){vec2 i=floor(p),f=fract(p);float a=9.,b=9.,id=0.;
  for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y)),o=vec2(hash2(i+g),hash2(i+g+19.7))*.8+.1;float d=length(g+o-f);if(d<a){b=a;a=d;id=hash2(i+g+5.3);}else if(d<b)b=d;}
@@ -119,7 +119,7 @@ void main(){
   }
   // The ground textures are made to be seen from a rooftop. Near the walker the ground is given what a foot would find there:
   // grass in tufts, gravel or fitted blocks on the streets, grit and clods on bare earth, a grain on plaster and stone.
-  float near=(1.-smoothstep(1.2,5.5,distance));
+  float near=(1.-smoothstep(1.2,5.5,distance))*(1.-forged);
   if(near>0.){
    float footing=smoothstep(.9,.985,n.y)*(1.-smoothstep(.02,.05,p.y-ground));
    float green=smoothstep(1.02,1.16,c.g/max(c.r,.001)),stony=smoothstep(.62,.8,c.b/max(c.r,.001))*(1.-green);
@@ -269,7 +269,7 @@ export function createWalk(host) {
     sunDir: { value: new THREE.Vector3(0, 1, 0) }, moonDir: { value: new THREE.Vector3(0, -1, 0) }, zenith: { value: new THREE.Vector3() }, horizon: { value: new THREE.Vector3() }, glow: { value: new THREE.Vector3() },
     cloudLit: { value: new THREE.Vector3() }, cloudShade: { value: new THREE.Vector3() }, grade: { value: new THREE.Vector3(1, 1, 1) }, discColor: { value: new THREE.Vector3() }, galaxy: { value: new THREE.Vector3(0, 1, 0) },
     texel: { value: 1 / lighting.size }, bias: { value: 0 }, sunlight: { value: 1 }, night: { value: 0 }, warmth: { value: 1 }, haze: { value: .004 }, low: { value: 0 }, moonGlow: { value: 0 }, shadowReach: { value: REACH }, groundClouds: { value: 0 }, nightGround: { value: .5 },
-    cloudCover: { value: .4 }, time: { value: 0 }, ground: { value: 0 }, blocks: { value: 0 }
+    cloudCover: { value: .4 }, time: { value: 0 }, ground: { value: 0 }, forged: { value: 0 }, blocks: { value: 0 }
   };
   const material = new THREE.ShaderMaterial({ uniforms, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: compositeShader });
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material); quad.frustumCulled = false;
@@ -423,7 +423,7 @@ export function createWalk(host) {
       uniforms.toWorld.value.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse);
       uniforms.eye.value.copy(camera.position); uniforms.ground.value = host.ground(state.x, state.z);
       // Livy 41.27: in 174 BCE the censors first had streets laid with fitted stone in the city, and with gravel outside it.
-      uniforms.blocks.value = campaignYear(world) >= -174 ? 1 : 0;
+      uniforms.forged.value = host.materialSet.forge?.value ? 1 : 0; uniforms.blocks.value = campaignYear(world) >= -174 ? 1 : 0;
       uniforms.sunDir.value.set(...hour.sun).normalize(); uniforms.moonDir.value.set(...(hour.moon?.direction ?? [0, -1, 0])).normalize();
       for (const name of ['zenith', 'horizon', 'glow', 'cloudLit', 'cloudShade', 'discColor']) uniforms[name].value.set(...colours[name]);
       uniforms.discColor.value.multiplyScalar(colours.sunlight);
@@ -437,7 +437,7 @@ export function createWalk(host) {
       uniforms.moonGlow.value = hour.night * (hour.moon && hour.moon.elevation > -1 ? hour.moon.illumination : 0);
       // A rebuilt town brings a new haze skirt: keep it out of the walker's sight.
       for (const c of host.horizon?.group.children ?? []) if (c.name === 'mist' && c.visible) { c.visible = false; hidden.push(c); }
-      host.landscape?.updateView?.(survey, { x: state.x, z: state.z, reach: FLORA });
+      host.landscape?.updateView?.(survey, { x: state.x, z: state.z, reach: FLORA }); host.standGrass(state.x + forward.x * 1.1, state.z + forward.z * 1.1);
       // The hills beyond the map are painted already paled by distance for the view from above. On foot the air is
       // laid over them by the lighting pass, so they go into the picture in a deeper tone.
       const hills = host.horizon?.group.children.find(c => c.name === 'horizon'), paled = hills?.material.color.clone();

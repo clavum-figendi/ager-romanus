@@ -334,6 +334,8 @@ const atlas = new RegionalView($('#atlas'), { onPlace: showAtlasPlace, onEnter: 
 let weatherState={},signalState={},watchState={},fairState={},waterState={};
 let ruralSelection = null, fieldState={layer:'soil'};
 let wasOut = false, officeCampaign = -1;
+// The country and the maps are painted on the graphics card wherever the town is drawn in full; otherwise by hand.
+const paintedMaps = renderer.budget === 'high';
 const rural = new HinterlandView($('#hinterland'), { onSelect: selectRural, onCommand: issue });
 bindHinterlandInspector($('#rural-inspector'), { getWorld: () => world, getSelection: () => ruralSelection, onSelect: s => { selectRural(s); rural.focusEntity(s); }, onCommand: issue });
 function activeMap() { return viewLevel === 'city' ? renderer : viewLevel === 'hinterland' ? rural : atlas; }
@@ -423,14 +425,14 @@ function setViewLevel(level) { patrolStart=null; clearance=null;
   if (city) renderer.resize?.();
   if (!city) {
     clearTool(); category = null; renderBuildTray();
-    if (level === 'world') setAtlasLevel('region');
-    else { rural.setWorld(world); if (settings.relief && !rural.relief) try { rural.toggleRelief(); } catch (error) { console.warn(error); } rural.resize(); }
+    if (level === 'world') { try { atlas.setPainted(paintedMaps); } catch (error) { console.warn(error); } setAtlasLevel('region'); }
+    else { rural.setWorld(world); if ((settings.relief ?? paintedMaps) && !rural.relief) try { rural.toggleRelief(); } catch (error) { console.warn(error); } rural.resize(); }
   }
   $('#inspector').hidden = !city || selected === null;
   $('#atlas-inspector').hidden = true;
   $('.atlas-finder').hidden = level !== 'world';
   const relief=$('[data-action="country-relief"]');
-  relief.hidden=!rural.model?.geo;
+  relief.hidden=!rural.model;
   relief.textContent=rural.relief?'Illustrated':'3D relief';
   relief.setAttribute('aria-pressed',String(!!rural.relief));
   $('.rural-finder').hidden = level !== 'hinterland'; $('#rural-key').hidden = level !== 'hinterland';

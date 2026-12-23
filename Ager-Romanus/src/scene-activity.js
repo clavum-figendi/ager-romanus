@@ -118,9 +118,8 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
  // Townspeople and drivers are also listed by dress and place, for the bodies shown near a walker (street-company.js).
  const person=(a,color,role=null)=>{
   const from=a.parts.length,v=figure(a,color,role);
-  if(!['man','woman','citizen'].includes(v))return;
   for(const p of a.parts.slice(from))p.body=!p.carried;
-  (a.bodies??=[]).push({v,x:0,z:0});
+  (a.bodies??=[]).push({v,color,from,x:0,y:0,z:0});
  };
  const figure=(a,color,role)=>{
   a.human=true;
@@ -242,7 +241,8 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
  };
  // Cattle and sheep, and the mules and oxen that work: a barrel, a head carried low, four legs, ears, muzzle and tail.
  const beast=(a,kind,ox=0,oz=0)=>{
-  if(detailed)return quadruped(a,kind,part,ox,oz);
+  (a.beasts??=[]).push({kind,x:ox,z:oz});const start=a.parts.length;
+  if(detailed){quadruped(a,kind,part,ox,oz);for(const p of a.parts.slice(start))p.body=true;return;}
   const cow=kind==='cattle'||kind==='ox',mule=kind==='mule',s=cow?1.4:mule?1.25:1,hide=cow?'cattle':mule?'leather':'wool',face=cow?'cattle':mule?'leather':'dark',from=a.parts.length;
   part(a,'sphere',hide,0,.17*s,0,(mule?.085:.105)*s,.09*s,.16*s);part(a,'sphere',face,0,(mule?.27:.22)*s,.17*s,.05*s,.06*s,.065*s);
   for(const x of [-.06,.06])for(const z of [-.1,.1])hungLeg(a,x*s,.065*s,z*s,.013*s,.13*s,x>0?1:-1);
@@ -259,10 +259,10 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
     }else part(a,'cylinder','door',s*.17,.11,0,.105,.025,.105,0,0,Math.PI/2);part(a,'cylinder','wood',s*.184,.11,0,.035,.029,.035,0,0,Math.PI/2);part(a,'box','wood',s*.1,.14,.29,.02,.025,.32);}
    for(let j=0;j<3;j++)part(a,'sphere','linen',(j-1)*.07,.23,0,.055,.07,.09).load=true;
    if(detailed){
-    const from=a.parts.length;beast(a,'mule',0,.42);for(const p of a.parts.slice(from))p.body=true;
+    beast(a,'mule',0,.42);
     part(a,'box','leather',0,.28,.42,.16,.025,.041);
    }else{const mule=a.parts.length;part(a,'sphere','cattle',0,.2,0,.07,.075,.15);part(a,'sphere','cattle',0,.27,.15,.035,.04,.06,.5);for(const x of [-.04,.04])for(const z of [-.09,.09])part(a,'cylinder','door',x,.075,z,.011,.14,.011,0,0,0,x>0?1:-1);part(a,'box','leather',0,.27,.0,.12,.02,.04);for(const p of a.parts.slice(mule))p.z+=.4;}
-  const start=a.parts.length;person(a,'ochre','man');for(const p of a.parts.slice(start)){p.z+=.62;p.x+=.12;}Object.assign(a.bodies.at(-1),{x:.12,z:.62});
+  const start=a.parts.length;person(a,'ochre','man');for(const p of a.parts.slice(start)){p.z+=.62;p.x+=.12;}
  };
  const journeys=townJourneys(world,definitions,quality==='low'?36:100),bread=breadJourney(world,definitions),route=patrol(world);
  if(bread)journeys[0]=bread;
@@ -464,6 +464,8 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
   person(actor('petitioner',forumTile.x+.18,forumTile.y+1.08,{moving:false,face:.3}),'sage','woman');
   person(actor('candidate',forumTile.x+.82,forumTile.y+1.08,{moving:false,face:-.3}),'linen','citizen');
  }
+ // A body stands where the feet of its figure were put, on the ground, in a saddle or behind a team.
+ for(const a of actors)for(const b of a.bodies??[]){const left=a.parts[b.from],right=a.parts[b.from+2];b.x=(left.x+right.x)/2;b.z=left.z;b.y=left.y-left.sy*.512;}
  for(const [key,list]of parts){const [shape,m]=key.split('/');const mesh=new THREE.InstancedMesh(geometries[shape],materials[m],list.length);if(m==='figure'||m==='cloth'){
    mesh.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(list.length*3),3);
    mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
@@ -556,7 +558,8 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
    // After dark the streets and fields empty: people are indoors, carts are stabled, hens roost. The watch, fires and ships remain.
    a.asleep=dark&&ABED.has(a.kind);
    const from=activity.afoot;
-   a.near=!!from&&!!a.bodies&&!a.asleep&&a.visible!==false&&Math.hypot(x-from.x,z-from.z)<from.reach;
+   a.near=!!from&&!!(a.bodies||a.beasts)&&a.kind!=='boat'&&!a.culled&&!a.asleep&&a.visible!==false&&Math.hypot(x-from.x,z-from.z)<from.reach;
+   a.facing=heading;
    dummy.position.set(x,y+bob,z);dummy.rotation.set(a.kind==='boat'||a.kind==='raidship'?Math.sin(time+a.seed)*.02:a.tilt??0,heading,0);dummy.scale.setScalar(a.visible===false?0:actorScale(a));dummy.updateMatrix();a.matrix??=new THREE.Matrix4();a.matrix.copy(dummy.matrix);
   }
   for(const [key,list]of parts){const mesh=meshes.get(key);let count=0;

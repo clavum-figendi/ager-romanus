@@ -21,7 +21,7 @@ test('economy scatter keeps the crown envelope while high primitives retain full
  try{
   const faces=g=>(g.index?.count??g.attributes.position.count)/3;
   assert.equal(faces(economy.foliage),12);assert.equal(faces(high.sphere),180);
-  assert.equal(faces(high.cylinder),32);assert.equal(faces(high.pot),160);assert.equal(faces(high.ring),80);
+  assert.equal(faces(high.cylinder),80);assert.equal(faces(high.pot),240);assert.equal(faces(high.ring),80);
   assert.equal(faces(economy.pot),16);
   economy.pot.computeBoundingBox();high.pot.computeBoundingBox();
   assert.ok(economy.pot.boundingBox.equals(high.pot.boundingBox));
@@ -30,7 +30,10 @@ test('economy scatter keeps the crown envelope while high primitives retain full
   const world={day:50,map:{width:1,height:1,tiles:[{id:0,x:0,y:0,terrain:'forest'}]}},basic=new THREE.MeshBasicMaterial(),materials=new Proxy({}, {get:()=>basic}),heights=terrainHeights(world.map);
   const landscape=buildLandscape(world,null,heights,high,materials,'high');
   assert.ok(landscape.group.children.every(m=>!m.name.startsWith('foliage/')),'hardware high keeps original multilobed foliage');
-  assert.ok(landscape.group.children.some(m=>m.name==='sphere/leafLight'));
+  assert.ok(landscape.group.children.some(m=>m.name==='bush/leafLight'));
+  // Each finished shape has a plain twin for the distance, and each place is drawn by one of them.
+  const fine=landscape.group.children.find(m=>m.name==='bush/leafLight'),plain=landscape.group.children.find(m=>m.name==='bush/leafLight/plain');
+  assert.ok(faces(fine.geometry)>faces(plain.geometry)*8);assert.equal(fine.count,0);assert.ok(plain.count>0);
   landscape.dispose();basic.dispose();
  }finally{for(const g of [...Object.values(economy),...Object.values(high)])g.dispose();}
 });
@@ -43,7 +46,7 @@ test('software 64² city stays below 150k submitted triangles including moving a
  try{
   const count=triangles(landscape.group)+triangles(activity.group);console.log({softwareSubmittedTriangles:count,batches:landscape.group.children.map(m=>[m.name,triangles(m)]).sort((a,b)=>b[1]-a[1]).slice(0,15)});
   assert.ok(count<150000,`${count} submitted triangles exceeds software budget`);
-  assert.deepEqual(landscape.artCounts,{rome_storehouse:20,roman_house_b:10,roman_house_d:10});
+  assert.deepEqual(landscape.artCounts,{rome_storehouse:20,roman_house_a:6,roman_house_b:6,roman_house_c:4,roman_house_d:4});
   assert.equal(landscape.visualCounts.temple,20);assert.equal(landscape.visualCounts.market,20);assert.equal(landscape.visualCounts.well,20);
   // Shells of every weathering stage (name~stage materials) share the model's geometry.
   for(const [name,count]of Object.entries(landscape.artCounts)){const g=art.geometries[name],meshes=landscape.group.children.filter(m=>m.name.startsWith(`${name}/`));assert.equal(meshes.reduce((n,m)=>n+m.geometry.index.count,0),g.index.count*count);}

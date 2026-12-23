@@ -1,6 +1,9 @@
 import {TERRITORY_LAND} from './atlas-data.js';
 import {measuredRelief} from './colony-relief.js';
 import wayfarers from './wayfarers.js';
+import {MapPainter} from './map-painter.js';
+import {miniature,drawMiniature} from './map-studio.js';
+import {localCulture,lookFor} from './place-look.js';
 import {AtlasView} from './atlas-view.js';
 import {ATLAS_GEOGRAPHY,ATLAS_CREDITS,placeForWorld} from './atlas-data.js';
 import {REGIONAL_BOUNDS,terrainElevation,regionalRoads} from './regional-geography.js';
@@ -16,7 +19,7 @@ import {marketOf,passage} from './realm.js';
 import {seaRoute} from './sea-lanes.js';
 import {townOf} from './towns.js';
 import {travellers} from './travellers.js';
-import {ANCIENT_SEA,ANCIENT_RIVERS,MARSHES,ancientSeaRing} from './ancient-coast.js';
+import {ANCIENT_SEA,ANCIENT_RIVERS,MARSHES,ancientSeaRing,ancientWater} from './ancient-coast.js';
 import {POWER_STYLE,politicalEra} from './political-map.js';
 import {reliefImage,profileElevation,worldElevation,engraveCoast,engraveSea,agePaper,woodGlyph,mapName,compassRose,scaleBar,cartouche,fbm,WORLD_SEAS,WORLD_RIVERS} from './cartography.js';
 
@@ -113,15 +116,30 @@ export class RegionalView extends AtlasView{
  get data(){if(this.level==='world')return ATLAS_GEOGRAPHY.world;const p=this.profile;return p?{bounds:p.bounds,land:ATLAS_GEOGRAPHY.world.land,rivers:(this.courses??=new Map()).get(p)??this.courses.set(p,{features:p.rivers.map(c=>({geometry:{type:'LineString',coordinates:(w=>meander(meander(toSea(toSea(c).toReversed()).toReversed(),w/16,w/55),w/70,w/240))(p.bounds[2]-p.bounds[0])}}))}).get(p)}:ATLAS_GEOGRAPHY.latium;}
  get camera(){return this.cameras[this.level]||this.cameras.hinterland;}
  project(lon,lat){
+  const point=this.flat(lon,lat);
+  // Over the painted relief a place stands as high on the sheet as its hill does.
+  if(this.raised)point.y-=this.raised.lift*this.raised.at(lon,lat);
+  return point;
+ }
+ /** The place of a point at sea level. */
+ flat(lon,lat){
   const point=regionalProject(lon,lat,this.data.bounds,this.width,this.height,this.camera);
   if(this.level==='world')point.y+=Math.min(92,this.height*.11);
   return point;
+ }
+ /** Runs `draw` with every point at sea level: outlines and washes lie on the sheet, not on the hills. */
+ atSeaLevel(draw){const raised=this.raised;this.raised=null;try{return draw();}finally{this.raised=raised;}}
+ /** Paints relief on the graphics card (map-painter.js) or, where there is none, draws the sheet by hand. */
+ setPainted(on){
+  if(!!this.painter===!!on)return;
+  if(on)this.painter=new MapPainter(()=>{if(!this.destroyed)this.invalidate();});else{this.painter.dispose();this.painter=null;this.raised=null;}
+  this.sprites.clear();this.backgroundKey=null;this.invalidate();
  }
  invalidate(){this.dirty=true;}
  // The world sheet always fills the window: past the surveyed bounds (and the ink along them) open sea would lie over Gaul and the Sahara.
  hold(){
   if(this.level!=='world'||!this.width||!this.height)return;
-  const {camera,width,height}=this,[w,s,e,n]=this.data.bounds.map((edge,i)=>edge+(i<2?.15:-.15)),span=()=>{const a=this.project(w,n),b=this.project(e,s);return[a.x,a.y,b.x-a.x,b.y-a.y];};
+  const {camera,width,height}=this,[w,s,e,n]=this.data.bounds.map((edge,i)=>edge+(i<2?.15:-.15)),span=()=>{const a=this.flat(w,n),b=this.flat(e,s);return[a.x,a.y,b.x-a.x,b.y-a.y];};
   let [x,y,wide,high]=span();
   const fill=Math.max(width/wide,height/high);
   if(fill>1+1e-9){camera.zoom*=fill;[x,y,wide,high]=span();}
@@ -154,6 +172,7 @@ export class RegionalView extends AtlasView{
  }
  // Sheet order: sea, shallows and engraved ripples, land, relief, woods, coast ink, rivers, roads, names, paper.
  landscape(c){
+  if(this.painter){this.paintedLandscape(c);return;}
   const world=this.level==='world',profile=!world&&this.profile,coast=new Path2D();for(const f of LAND)this.paths(coast,f.geometry);
   const sea=c.createLinearGradient(0,0,this.width,this.height);sea.addColorStop(0,'#46737a');sea.addColorStop(1,'#1f4656');c.fillStyle=sea;c.fillRect(0,0,this.width,this.height);
   engraveSea(c,this.width,this.height);
@@ -187,6 +206,54 @@ export class RegionalView extends AtlasView{
    }
   }
   agePaper(c,this.width,this.height);
+ }
+ /** The window's measured relief, sampled once for each place. */
+ reliefSheet(){
+  const world=this.level==='world',id=placeForWorld(this.world)?.id,profile=!world&&this.profile,trace=(ctx,to)=>{this.project=to;try{for(const f of LAND)this.paths(ctx,f.geometry);}finally{delete this.project;}};
+  if(world)return this.painter.sheet('world',{bounds:[-14,25,43,50],trace,elevation:()=>null});
+  if(!profile)return this.painter.sheet('latium',{bounds:[10.6,40.7,14.1,43],trace,water:ancientWater,elevation:(lon,lat)=>terrainElevation(lon,lat)});
+  const [w,s,e,n]=profile.bounds,dw=(e-w)*.5,dh=(n-s)*.5,measured=measuredRelief(id,true),drawn=measured?null:profileElevation(profile);
+  return this.painter.sheet(id,{bounds:[w-dw,s-dh,e+dw,n+dh],trace,elevation:measured?(lon,lat)=>measured.sample(lon,lat):drawn});
+ }
+ // The painted sheet: the shader lays land, water, wood and field; names, frontiers and roads go over it in ink.
+ paintedLandscape(c){
+  const world=this.level==='world',profile=!world&&this.profile,home=placeForWorld(this.world),year=(this.world?.startYearBCE||240)-Math.floor((this.world?.day||0)/360),{bounds}=this.data,anchor=[(bounds[0]+bounds[2])/2,(bounds[1]+bounds[3])/2];
+  this.raised=null;const sheet=this.reliefSheet(),origin=this.flat(...anchor),step=this.flat(anchor[0]+1,anchor[1]+1),perDeg={x:step.x-origin.x,y:origin.y-step.y},season=Math.floor((((this.world?.day??0)%360)+360)%360/90),look=lookFor(world?null:this.world?.geography);
+  // Hills stand up from the sheet by a few times their true height, the more the closer one looks.
+  const lift=(world?8.5:22)*Math.min(3,Math.sqrt(perDeg.y/(world?46:760))),blend=(a,b)=>a.map((v,i)=>v*b[i]);
+  const river=(m,line,width)=>{m.beginPath();this.paths(m,line);for(const [grow,ink] of [[2.1,'#003c00'],[1.25,'#00a000'],[.72,'#00ff00']]){m.strokeStyle=ink;m.lineWidth=width*grow;m.stroke();}};
+  const roads=world?[]:[...regionalRoads(year).map(r=>r.lines),...(CONSULAR_ROADS[home?.id]??[]).filter(([,built])=>year<=built).map(([,,course])=>[course])];
+  this.painter.paint(c,{width:this.width,height:this.height,dpr:this.dpr,sheet,origin,anchor,perDeg,lift,world,season,look:{low:blend([.485,.545,.300],look.land),dry:blend([.640,.600,.375],look.land),rock:look.rock.map(v=>v*.82),sea:look.sea.map(v=>.75+.25*v)},draw:m=>{
+   m.lineCap=m.lineJoin='round';m.beginPath();for(const f of LAND)this.paths(m,f.geometry);m.fillStyle='#a00000';m.fill('evenodd');
+   m.globalCompositeOperation='lighter';
+   const farm=(lon,lat,r,power)=>{const p=this.flat(lon,lat),R=r*perDeg.y,g=m.createRadialGradient(p.x,p.y,0,p.x,p.y,R);g.addColorStop(0,`rgba(0,0,255,${power})`);g.addColorStop(.45,`rgba(0,0,255,${power*.72})`);g.addColorStop(1,'rgba(0,0,255,0)');m.fillStyle=g;m.fillRect(p.x-R,p.y-R,2*R,2*R);};
+   for(const p of this.places())farm(p.lon,p.lat,world?(p.id==='roma'?.75:.42):(p.id==='roma'?.17:.095),world?.62:.8);
+   if(home&&!world)farm(home.lon,home.lat,.15,.95);if(!world&&this.world?.neighbors)for(const n of this.world.neighbors){const at=PLACE_COORDINATES[n.name];if(at)farm(at[0],at[1],.1,.75);}
+   if(world)farm(31.0,30.6,1.25,.95);
+   m.globalCompositeOperation='lighten';const zoom=Math.sqrt(perDeg.y/(world?46:760));
+   if(!world){
+    const ring=(r,ink)=>{m.beginPath();r.forEach(([lon,lat],i)=>{const p=this.flat(lon,lat);i?m.lineTo(p.x,p.y):m.moveTo(p.x,p.y);});m.closePath();m.fillStyle=ink;m.fill();};
+    for(const area of MARSHES)ring(roughRing(area.ring,.012,.0035),'#006400');
+    m.globalCompositeOperation='source-over';for(const s of ANCIENT_SEA)ring(ancientSeaRing(s),'#000000');m.globalCompositeOperation='lighten';
+    for(const [,lon,lat,rx,ry] of profile?.lakes??[])ring(Array.from({length:49},(_,i)=>{const a=Math.PI*2*i/48,k=1+.09*Math.sin(3*a+lon*7)+.06*Math.sin(5*a+lat*11)+.04*Math.sin(9*a);return [lon+Math.cos(a)*rx*k,lat+Math.sin(a)*ry*k];}),'#00ff00');
+    for(const r of ANCIENT_RIVERS)river(m,{type:'LineString',coordinates:r.line},4.6*zoom);
+   }
+   const rivers=world?[...this.data.rivers.features,...WORLD_RIVERS.map(([,course])=>({geometry:{type:'LineString',coordinates:meander(course,.12,.03)}}))]:this.data.rivers.features;
+   for(const f of rivers)river(m,f.geometry,(world?1.7:4.2)*zoom);
+   // A road is laid on the land only, and passes over streams on its bridges.
+   for(const lines of roads){m.beginPath();this.paths(m,{type:'MultiLineString',coordinates:lines});m.globalCompositeOperation='multiply';m.strokeStyle='#ff00ff';m.lineWidth=3.2*zoom;m.stroke();m.globalCompositeOperation='lighten';m.strokeStyle='#ff0000';m.lineWidth=2.6*zoom;m.stroke();}
+   m.globalCompositeOperation='source-over';
+  }});
+  this.raised={at:sheet.at,lift};
+  this.towns=this.layoutTowns(c);this.taken=[...this.towns.boxes];
+  if(world)this.atSeaLevel(()=>{c.save();c.beginPath();for(const f of LAND)this.paths(c,f.geometry);c.clip('evenodd');this.politics(c);c.restore();});
+  if(!world)for(const m of MARSHES){const b=m.ring.map(([lon,lat])=>this.flat(lon,lat)),x0=Math.min(...b.map(p=>p.x)),x1=Math.max(...b.map(p=>p.x));if(x1-x0>60)mapName(c,m.name,(x0+x1)/2,b.reduce((n,p)=>n+p.y/b.length,0),{size:11,spacing:1,color:'#1f3a30',alpha:.9});}
+  if(profile){
+   for(const [name,lon,lat,rx] of profile.lakes??[]){const p=this.project(lon,lat),span=Math.abs(this.flat(lon+rx,lat).x-this.flat(lon,lat).x);if(span>40)this.name(c,name,p.x,p.y,{size:Math.min(18,8+span/14),spacing:2,color:'#eef3ea',halo:'#2f5a63',alpha:.9},[[0,0]],true);}
+   for(const [name,built,course] of CONSULAR_ROADS[home?.id]??[]){if(year>built)continue;const pts=course.map(([lon,lat])=>this.project(lon,lat)),[p,q]=[pts[Math.floor(pts.length/2)-1],pts[Math.floor(pts.length/2)]],angle=Math.atan2(q.y-p.y,q.x-p.x);mapName(c,`${name} · ${built}`,(p.x+q.x)/2,(p.y+q.y)/2-10,{size:12,spacing:1.2,angle:Math.abs(angle)>Math.PI/2?angle+Math.PI:angle,color:'#4a3220',alpha:.95});}
+   this.peakNames(c);
+  }
+  this.landNames=this.taken.slice(this.towns.boxes.length);
  }
  // Waters of c. 200 BCE on today's land: the sea over the later Tiber delta, lagoons and marshes.
  ancientWaters(c){
@@ -240,7 +307,8 @@ export class RegionalView extends AtlasView{
    c.fillStyle=closed?'#a3362a':'#efe4c4';c.strokeStyle='#5d4b2f';c.lineWidth=1;c.beginPath();c.roundRect?.(lx-tw/2,ly-8,tw,16,8);c.fill();c.stroke();c.fillStyle=closed?'#fff6e6':'#3a2a1d';c.textAlign='center';c.textBaseline='middle';c.fillText(label,lx,ly+.5);c.restore();
    if(to.x>-40&&to.x<this.width+40&&to.y>-40&&to.y<this.height+40&&!atlasNames.has(n.name)){
     c.save();c.fillStyle='#40503a33';c.beginPath();c.ellipse(to.x,to.y+6,16,7,0,0,Math.PI*2);c.fill();
-    for(const [ox,oy] of [[-7,0],[2,-4],[7,2],[-1,4]]){c.fillStyle='#e2d3ad';c.fillRect(to.x+ox-4,to.y+oy-4,8,6);c.fillStyle='#a6604a';c.beginPath();c.moveTo(to.x+ox-5,to.y+oy-4);c.lineTo(to.x+ox,to.y+oy-8);c.lineTo(to.x+ox+5,to.y+oy-4);c.closePath();c.fill();}
+    if(this.painter)drawMiniature(c,miniature('city1',this.cultureAt(n.name)),to.x,to.y+4,46/62);
+    else for(const [ox,oy] of [[-7,0],[2,-4],[7,2],[-1,4]]){c.fillStyle='#e2d3ad';c.fillRect(to.x+ox-4,to.y+oy-4,8,6);c.fillStyle='#a6604a';c.beginPath();c.moveTo(to.x+ox-5,to.y+oy-4);c.lineTo(to.x+ox,to.y+oy-8);c.lineTo(to.x+ox+5,to.y+oy-4);c.closePath();c.fill();}
     c.restore();mapName(c,n.name,...this.towns.at.get(n.name),{size:13,spacing:1,color:'#303c2a',alpha:.95});
    }
   }
@@ -317,6 +385,8 @@ export class RegionalView extends AtlasView{
  peakNames(c){
   for(const [name,lon,lat] of this.profile.peaks){const p=this.project(lon,lat);if(!this.towns.at.has(name))this.name(c,name,p.x,p.y+14,{size:12,spacing:1,color:'#433b26',alpha:.9});}
  }
+ /** Which people's houses a town of this name is drawn with. */
+ cultureAt(name){const id=String(name).toLowerCase();return localCulture({placeId:id});}
  sprite(id){
   if(this.sprites.has(id))return this.sprites.get(id);
   const image=document.createElement('canvas');image.width=180;image.height=132;const c=image.getContext('2d');
@@ -359,7 +429,8 @@ export class RegionalView extends AtlasView{
    const selected=this.selected===place.id,isHome=home?.id===place.id;
    const marker={...p,place,hitWidth:(place.id==='roma'?112:72)*scale,hitHeight:58*scale};
    if(selected||isHome){c.save();c.strokeStyle=selected?'#fff0b6':'#862e23';c.lineWidth=selected?2:1.5;c.beginPath();c.ellipse(p.x,p.y+9*scale,marker.hitWidth/2+5,marker.hitHeight/2,0,0,Math.PI*2);c.stroke();c.restore();}
-   if(this.imagesReady)c.drawImage(this.sprite(place.id),p.x-90*scale,p.y-65*scale,180*scale,132*scale);
+   if(this.painter){const size=place.id==='roma'||place.id==='carthage'?3:place.id==='ostia'?1:world?1:2;drawMiniature(c,miniature('city'+size,this.cultureAt(place.id)),p.x,p.y+7*scale,(size===3?124:size===2?88:76)*scale*(world?1.4:1)*(this.width<600?.74:1)/[0,62,82,116][size]);}
+   else if(this.imagesReady)c.drawImage(this.sprite(place.id),p.x-90*scale,p.y-65*scale,180*scale,132*scale);
    this.markers.push(marker);
   }
   // One collision table for towns, armies, territorial names and seas.
@@ -401,6 +472,11 @@ export class RegionalView extends AtlasView{
  // A single illustrated plate supplies four silhouettes. Keep the compact
  // marks when zoomed out so large movements do not bury place names.
  miniature(c,kind,x,y,left){
+  if(this.painter){
+   const [name,metres]={cargo:['wagon',9],caravan:['pack',8],ship:['merchantman',27],fleet:['fleet',42],soldiers:['legion',10],army:['legion',10],envoy:['rider',4],voters:['walkers',9]}[kind]??[];
+   if(!name)return false;
+   drawMiniature(c,miniature(name),x,y+4,Math.min(74,30+this.camera.zoom*9)*(kind==='envoy'?.6:1)/metres,left);return true;
+  }
   const sheet=this.images.wayfarers;
   const cell={cargo:0,caravan:0,ship:1,fleet:1,soldiers:2,army:2,envoy:3}[kind];
   if(!sheet?.naturalWidth||cell===undefined||this.camera.zoom<1.5)return false;
@@ -447,7 +523,7 @@ export class RegionalView extends AtlasView{
   const rough=(this.frontiers??=new Map()).get(era)??this.frontiers.set(era,new Map(era.realms.map(r=>[r,r.polys.map(poly=>roughRing(poly,.3,.11))]))).get(era);
   const shape=(ctx,r)=>{ctx.beginPath();for(const poly of rough.get(r))this.paths(ctx,{type:'Polygon',coordinates:[poly]});};
   for(const r of era.realms){shape(p,r);p.globalCompositeOperation='destination-out';p.fill();p.globalCompositeOperation='source-over';p.fillStyle=POWER_STYLE[r.kind].fill;p.fill();}
-  c.save();c.globalAlpha=.44;c.drawImage(layer,0,0,this.width,this.height);c.globalAlpha=.8;c.setLineDash([6,3]);c.lineWidth=1.2;
+  c.save();c.globalAlpha=this.painter?.25:.44;c.drawImage(layer,0,0,this.width,this.height);c.globalAlpha=.8;c.setLineDash([6,3]);c.lineWidth=1.2;
   for(const r of era.realms){shape(c,r);c.strokeStyle=POWER_STYLE[r.kind].ink;c.stroke();}
   c.restore();
  }
@@ -493,7 +569,7 @@ export class RegionalView extends AtlasView{
   if(world)for(const r of this.era().realms){
    if(this.markers.some(m=>m.labelBox&&m.place.name===r.name))continue;
    const p=this.project(...r.at);
-   if(p.x>40&&p.x<this.width-40&&p.y>60&&p.y<this.height-40)this.name(c,r.name,p.x,p.y,{size:Math.round(13*z),spacing:2.2*z,color:POWER_STYLE[r.kind].ink,alpha:.92});
+   if(p.x>40&&p.x<this.width-40&&p.y>60&&p.y<this.height-40)this.name(c,r.name,p.x,p.y,{size:Math.round(13*z),spacing:2.2*z,...(this.painter?{color:'#fff3d6',halo:'#241a10d9',alpha:1}:{color:POWER_STYLE[r.kind].ink,alpha:.92})});
   }
   for(const [name,lon,lat,size,angle] of seas){const p=this.project(lon,lat);if(p.x>90&&p.x<this.width-90&&p.y>80&&p.y<this.height-80)this.name(c,name,p.x,p.y,{size:Math.round(size*z),spacing:5*z,angle,color:'#e9f0e0',halo:'#2a4b5600',alpha:.72});}
   if(!world&&this.profile){for(const [name,lon,lat] of this.profile.riverNames){const p=this.project(lon,lat);this.name(c,name,p.x,p.y,{size:12,spacing:1.5,color:'#24566a',alpha:.95});}}
@@ -501,7 +577,7 @@ export class RegionalView extends AtlasView{
   if(this.width>=560)cartouche(c,96,96,world?this.era().label:`Territory of ${home?.name??'the town'}`,`${year} BCE · ${world?'powers and frontiers':'relief, woods, rivers and roads'}`);
   compassRose(c,this.width-64,205,32);
   const a=this.project(12,42),b=this.project(12,42+10/111.32);scaleBar(c,this.width>760?172:100,this.height-58,Math.abs(a.y-b.y)/10);
-  c.save();c.font='10px Ager Serif, Palatino, Georgia';c.fillStyle='#fff0cb';c.textAlign='right';c.fillText(world?'Pleiades · Natural Earth · © OpenStreetMap':'Pleiades · Natural Earth · © OSM · Mapzen / Copernicus · Itiner-e',this.width-(this.width>760?292:12),this.height-(this.width>760?12:84));c.restore();
+  c.save();c.font='10px Ager Serif, Palatino, Georgia';c.fillStyle='#fff0cb';c.textAlign='right';c.fillText(world?'Pleiades · Natural Earth · NASA · Mapzen · © OpenStreetMap':'Pleiades · Natural Earth · © OSM · Mapzen / Copernicus · Itiner-e',this.width-(this.width>760?292:12),this.height-(this.width>760?12:84));c.restore();
  }
  destroy(){
   if(this.destroyed)return;for(const image of Object.values(this.images||{})){image.onload=null;image.onerror=null;}

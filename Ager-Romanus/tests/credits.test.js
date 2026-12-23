@@ -16,7 +16,7 @@ test('every separately licensed asset in the manifest is credited to its author 
   assert.ok(assets.some(a=>a.id===id),id);assert.ok(html.includes(name),name);assert.ok(html.includes(licence),licence);
  }
  const separate=assets.filter(a=>!['MIT','CC0-1.0'].includes(a.license)).map(a=>a.id).sort();
- assert.deepEqual(separate,['art.0ad-shells','audio.0ad-recordings','audio.alarm-recorded','audio.alba-longa','audio.assembly-recorded','audio.carnyx','audio.delphic-hymn','audio.mountain-idyll','audio.rain-recorded','audio.seikilos-midi','audio.seikilos-sung','data.historical-atlas','data.itiner-e','data.regional-relief','font.cabin','font.eb-garamond','text.ancient-passages']);
+ assert.deepEqual(separate,['art.0ad-shells','audio.0ad-recordings','audio.alarm-recorded','audio.alba-longa','audio.assembly-recorded','audio.carnyx','audio.delphic-hymn','audio.mountain-idyll','audio.rain-recorded','audio.seikilos-midi','audio.seikilos-sung','data.historical-atlas','data.itiner-e','data.regional-relief','data.world-ground','data.world-heights','font.cabin','font.eb-garamond','text.ancient-passages']);
  for(const a of assets)assert.equal(a.redistributionPermission,true,a.id);
  for(const [,items] of CREDITS)for(const c of items)assert.ok(c.what&&c.who&&c.licence[0],JSON.stringify(c));
 });

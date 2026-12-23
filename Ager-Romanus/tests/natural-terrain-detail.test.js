@@ -24,7 +24,7 @@ test('3D ground detail follows relief in one disposable mesh and is wired into l
  const compact=detail.naturalGroundMesh(map,{},()=>0,{compact:true});
  assert.ok(compact.geometry.attributes.position.count<positions.count,'software detail has a reduced geometry budget');
  compact.geometry.dispose();compact.material.dispose();
- assert.match(readFileSync(new URL('../src/scene-architecture.js',import.meta.url),'utf8'),/group\.add\(naturalGroundMesh\(/);
+ assert.match(readFileSync(new URL('../src/scene-architecture.js',import.meta.url),'utf8'),/forge\?\.value\?null:naturalGroundMesh\(/);
  mesh.geometry.dispose();mesh.material.dispose();
 });
 test('painted plan uses identical natural patch outlines and restores canvas state',()=>{

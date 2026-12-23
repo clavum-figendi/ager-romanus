@@ -57,6 +57,34 @@
       "attributionRequired": true
     },
     {
+      "id": "data.world-heights",
+      "source": "https://github.com/pvlib/pvlib-python",
+      "author": "pvlib python contributors; Mapzen and its data providers",
+      "license": "BSD-3-Clause (table) / open terrain data, provider notices retained",
+      "licenseUrl": "https://registry.opendata.aws/terrain-tiles/",
+      "licenseFile": "docs/licenses/world-relief.txt",
+      "acquisitionDate": "2026-12-23",
+      "originalLocation": "pvlib 0.16.2, pvlib/data/Altitude.h5",
+      "manifest": "assets/geography/world-relief-sources.md",
+      "modifications": "Cropped to 14W–43E, 24–51N; sea set to nought; smoothed; stored in 256 steps in content/geography/world-relief.js.",
+      "redistributionPermission": true,
+      "attributionRequired": true
+    },
+    {
+      "id": "data.world-ground",
+      "source": "https://visibleearth.nasa.gov/collection/1484/blue-marble",
+      "author": "NASA Earth Observatory; Natural Earth",
+      "license": "Public domain",
+      "licenseUrl": "https://www.naturalearthdata.com/about/terms-of-use/",
+      "licenseFile": "docs/licenses/world-relief.txt",
+      "acquisitionDate": "2026-12-23",
+      "originalLocation": "basemap-data 2.0.0, bmng.jpg and shadedrelief.jpg",
+      "manifest": "assets/geography/world-relief-sources.md",
+      "modifications": "Cropped and resampled; relief reduced to light and shade; land colour carried over the modern shore. Embedded in content/geography/world-relief.js.",
+      "redistributionPermission": true,
+      "attributionRequired": false
+    },
+    {
       "id": "data.itiner-e",
       "source": "https://doi.org/10.5281/zenodo.17122148",
       "author": "de Soto, Pažout, Brughmans and Itiner-e contributors",

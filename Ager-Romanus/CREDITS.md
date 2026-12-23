@@ -1,4 +1,4 @@
-# Ager Romanus 2.0.0 · Credits and licences
+# Ager Romanus 2.1.0 · Credits and licences
 
 ## The game
 
@@ -40,9 +40,11 @@
 ## Maps and geographic data
 
 - **Relief of the regional maps.** [Mapzen · Copernicus/EU-DEM · USGS · NOAA](https://registry.opendata.aws/terrain-tiles/) · [Open terrain data; provider notices apply](https://land.copernicus.eu/en/data-policy). Produced using Copernicus data and information funded by the European Union — EU-DEM layers. Generated using European Union’s Copernicus Land Monitoring Service information. Nine tiles decoded and resampled into measured relief; artistic hillshade and colors added. USGS SRTM/GMTED2010 and NOAA ETOPO1 credit retained. No institutional endorsement; modern relief does not establish exact ancient coastlines.
+- **Heights of the world map.** [Mapzen terrain tiles, as resampled for pvlib python](https://github.com/pvlib/pvlib-python) · [Open terrain data; provider notices apply](https://registry.opendata.aws/terrain-tiles/). The altitude table of pvlib python 0.16.2 (© pvlib python contributors, BSD 3-clause), cropped to the Mediterranean, smoothed and stored in 256 steps.
+- **Colour of the land on the world map.** [NASA Earth Observatory, Blue Marble Next Generation](https://visibleearth.nasa.gov/collection/1484/blue-marble) · [Public domain](https://www.earthdata.nasa.gov/engage/open-data-services-software-policies/data-use-guidance). Cropped, halved and carried over the modern shore. Present-day ground, not a picture of the ancient one.
 - **Roman roads.** [Itiner-e · de Soto, Pažout, Brughmans and contributors](https://doi.org/10.5281/zenodo.17122148) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Static 2024 road geometry subset transformed from ellipsoidal Mercator to longitude/latitude. Selected early corridors use later recorded alignments as reconstructions. Unknown dates do not establish Republican use; later Portus and Neronian routes are excluded.
 - **Ancient places and their names.** [Pleiades contributors](https://pleiades.stoa.org/credits) · [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Selected representative coordinates, curated ancient names and campaign date windows. Coordinates rounded to seven decimal places.
-- **Coastlines and the Tiber.** [Natural Earth](https://www.naturalearthdata.com/) · [Public domain](https://www.naturalearthdata.com/about/terms-of-use/). 1:10m modern land polygons clipped and simplified; Tiber centerline simplified. Modern geography is the cartographic background; the Republican shoreline is drawn over it where known.
+- **Coastlines, the Tiber, and the fine relief of the world map.** [Natural Earth](https://www.naturalearthdata.com/) · [Public domain](https://www.naturalearthdata.com/about/terms-of-use/). 1:10m modern land polygons clipped and simplified; shaded relief cropped and reduced to light and shade; Tiber centerline simplified. Modern geography is the cartographic background; the Republican shoreline is drawn over it where known.
 - **The river Anio.** [© OpenStreetMap contributors](https://www.openstreetmap.org/relation/2069637) · [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). River geometry obtained via Pleiades place 422834, OSM relation version 37 (2023-08-21), simplified and rounded; this derived river database remains under ODbL. Keep attribution with maps and the data layer.
 
 ## Ancient texts

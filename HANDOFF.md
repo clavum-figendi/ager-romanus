@@ -1,5 +1,29 @@
 # Ager Romanus handoff
 
+## 2.1.0 · A closer look
+
+The pictures at every scale were remade. No rule, order or save format changed.
+
+### Where things are
+
+* **When it applies**: `renderBudget` in `src/scene-model.js` gives `high` or `economy`. Everything below is drawn only for `high`; `economy` (Low, or a software renderer on Auto) keeps the 0 A.D. houses and the old shaders. The setting takes effect when the page is loaded again.
+* **Surfaces**: `src/forge.js` bakes seventeen seamless squares into one array texture at start (1,024 px, 512 on touch screens). `wearSurface` gives one to a plain material, `edificeSurface` to a mesh whose vertices name their own (attribute `skin`), `forgeGround` to the terrain. Relief is in metres; keep it true to size.
+* **Houses and works**: `src/domus.js` (`Builder`, `houseShape`) and `src/works.js` (`workShape`). Metres divided by ten. Each has a low twin in `userData.plain`, and `src/tiers.js` shows one or the other by distance.
+* **Growth**: `src/turf.js` grass and corn round the eye; `src/greenery.js` trees for the country.
+* **People and beasts**: `src/street-company.js`, `src/stage/creatures.js`. Now also used from above when the view is close.
+* **The country**: `src/country-scene.js` builds it; `src/country-relief.js` places the camera and keeps the town dry; `src/hinterland-view.js` writes the names and moves the traffic.
+* **Region and world**: `src/map-painter.js` paints the sheet; `src/map-studio.js` owns the one WebGL renderer the maps share, and photographs the miniatures. `content/geography/world-relief.js` holds the data; its sources are in `assets/geography/world-relief-sources.md`.
+
+### Checks
+
+Unit: all 1,058 tests pass, without `rust-core.test.js`; the Rust core did not change. Browser: 93 of 97 checks passed in one run. The other four needed new expectations (house designs are now dealt by a scatter of the parcel's number, so all four appear) or, for `regional`, an import map entry, and pass alone. New: `tests/finer-graphics.test.js`. Saves and replays of 1.88 in all twenty-one campaigns load and go on to the same state hash.
+
+### Known and left alone
+
+* Everything was drawn on a software rasteriser. Nobody has seen it on a real graphics card or a real phone, or measured a frame rate there. A town draws 1.2 to 2.4 million triangles near the ground.
+* The rooms you walk into keep their models of 2.0, and so do the circus and the forum stage, apart from what they share with the street.
+* The town's own boats are the old ones; `works.js` has finer ships.
+
 ## 2.0.0 · The magistrate in person
 
 Three playable scenes (a chariot race, a play, a speech), the rules that make them matter, and modelled people in the street.

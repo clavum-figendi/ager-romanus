@@ -8,7 +8,7 @@ const html=await buildGame({candidateOnly:true});
 await writeFile(output,html);
 const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const errors=[],requests=[];
 try{const page=await browser.newPage({viewport:{width:1440,height:1000}});page.setDefaultTimeout(60000);page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error'||/GL_INVALID_(VALUE|OPERATION)|Shader Error/.test(m.text()))errors.push(m.text());});await page.route(/^https?:/,r=>{requests.push(r.request().url());return r.abort();});await page.addInitScript(()=>{localStorage.setItem('ager-romanus.settings.v1',JSON.stringify({graphicsQuality:'auto',audio:false,reducedMotion:true,guide:false}));});await openOffline(page,pathToFileURL(output).href);await page.locator('[data-action="new"]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();await page.waitForFunction(()=>__AGER__.graphics().artReady&&__AGER__.graphics().frames>=1);const graphics=await page.evaluate(()=>__AGER__.graphics());assert.equal(graphics.mapWidth,96);assert.equal(graphics.art.loaded,16);
-// Surveyed Ostia assigns models by parcel ID. Huts use procedural geometry.
+// Surveyed Ostia deals its models out by the parcel's own number, scattered. Huts use procedural geometry.
 const w=await page.evaluate(()=>__AGER__.snapshot());
 const defs=getBuildings(w),standing=housingStanding(w.map,defs);
 const expected={};
@@ -18,7 +18,7 @@ for(const tile of w.map.tiles){
  if((rank==='hut'&&level===1)||houseTradition(w.geography,tile,level))continue;
  // Some low houses are drawn as two wings round a work yard, without an imported model.
  if(w.civic?.roll&&level<=2&&noise(tile.id,921)<.29)continue;
- const id='roman_house_'+'abcd'[tile.id%4];
+ const id='roman_house_'+'abcd'[Math.floor(noise(tile.id,29)*4096)%4];
  expected[id]=(expected[id]??0)+1;
 }
 assert.ok(Object.keys(expected).length>0);

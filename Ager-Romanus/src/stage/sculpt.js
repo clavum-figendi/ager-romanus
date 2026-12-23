@@ -187,6 +187,8 @@ export function bodyMaterial(poses, { map = null, roughness = .82, cloth = true 
         float weave=sin(vRest.y*900.)*sin(turn*420.);diffuseColor.rgb*=1.+.035*weave*(1.-smoothstep(1.5,5.,length(vViewPosition)));
        }` : '#include <normal_fragment_maps>');
   };
+  // Skins with and without cloth differ only by what this function closes over: tell their programs apart.
+  material.customProgramCacheKey = () => `body/${cloth}`;
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   depth.onBeforeCompile = shader => pose(shader, 'posed()');
   return { material, depth };
@@ -200,4 +202,19 @@ export function troop(shape, skin, count, { shadow = true } = {}) {
   mesh.customDepthMaterial = skin.depth; mesh.castShadow = shadow; mesh.receiveShadow = true; mesh.frustumCulled = false;
   mesh.userData = { rows, dress: (i, ...hues) => hues.forEach((hue, k) => { colour.set(hue); colours[k].setXYZ(i, colour.r, colour.g, colour.b); }) };
   return mesh;
+}
+
+/** A body fixed in one pose and one set of clothes: an ordinary coloured shape for statues, distant crowds and small pictures. */
+export function cast(shape, rig, pose, ...wear) {
+  const rows = new Float32Array(rig.bones.length * 12), g = new THREE.BufferGeometry(), { position, normal, dye, tie } = shape.attributes, n = position.count, out = [new Float32Array(n * 3), new Float32Array(n * 3), new Float32Array(n * 3)], hues = wear.map(w => new THREE.Color(w));
+  rig.write(pose, rows, 0);
+  for (let i = 0; i < n; i++) {
+    const a = tie.getX(i) * 12, b = tie.getY(i) * 12, k = tie.getZ(i), slot = Math.round(dye.getW(i)), hue = slot ? hues[slot - 1] : null;
+    for (let r = 0; r < 3; r++) {
+      const m = c => rows[a + r * 4 + c] * (1 - k) + rows[b + r * 4 + c] * k, [x, y, z] = [m(0), m(1), m(2)];
+      out[0][i * 3 + r] = x * position.getX(i) + y * position.getY(i) + z * position.getZ(i) + m(3); out[1][i * 3 + r] = x * normal.getX(i) + y * normal.getY(i) + z * normal.getZ(i);
+    }
+    out[2].set([dye.getX(i) * (hue?.r ?? 1), dye.getY(i) * (hue?.g ?? 1), dye.getZ(i) * (hue?.b ?? 1)], i * 3);
+  }
+  ['position', 'normal', 'color'].forEach((name, i) => g.setAttribute(name, new THREE.BufferAttribute(out[i], 3))); g.setIndex(shape.index); return g;
 }

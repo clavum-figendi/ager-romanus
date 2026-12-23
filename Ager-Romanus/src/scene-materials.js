@@ -3,6 +3,8 @@ import {figureMaterial} from './scene-figures.js';
 import * as THREE from 'three';
 import {noise} from './scene-model.js';
 import {PALETTE,weathered} from './art-palette.js';
+import {forgeSurfaces,squared,wearSurface} from './forge.js';
+import {Tiers} from './tiers.js';
 /** Materials that weather with a building's age: `name~stage` variants for stages 0, 2, 3 and 4. */
 export const AGEING=Object.freeze({plaster:'plaster',ochre:'plaster',stone:'stone',roof:'roof',roofDark:'roof',timber:'wood',wood:'wood',door:'wood'});
 export const agedMaterial=(name,stage)=>stage===1||!Object.hasOwn(AGEING,name)?name:`${name}~${stage}`;
@@ -91,8 +93,12 @@ function texture(kind,size=512){
  }
  const t=new THREE.CanvasTexture(canvas);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;
 }
-export function createMaterials(quality){
+/** What each material is made of, where that differs from the picture the simpler renderer paints on it. */
+const FORGED={rock:'karst',crag:'karst',wheat:'tilth',door:'wood',trunk:'bark',marble:'marble',pot:'clay',bank:'earth',sand:'earth',marsh:'grass',wool:'linen',crop:null,reed:null,water:null,sea:null};
+export function createMaterials(quality,renderer=null){
  const maps={},materials={},time={value:0};
+ // Small touch screens hold half the detail in a quarter of the memory.
+ const forge=quality!=='economy'&&renderer?forgeSurfaces(renderer,globalThis.matchMedia?.('(pointer:coarse)').matches?512:1024):null,forged={value:forge?.texture??null};
  if(typeof Image!=='undefined'){
   maps.plaster=sampleMap(3);
   maps.stone=sampleMap(5);
@@ -126,6 +132,11 @@ export function createMaterials(quality){
   #include <colorspace_fragment>
  }`;
  const make=(name,color,kind,extra={})=>{
+  const base=name.split('~')[0],surface=base in FORGED?FORGED[base]:kind;
+  // The forged tile and timber carry their own colour: a tint over them only ages or varies them.
+  if(forge&&(surface==='roof'||surface==='wood')){const stage=Number(name.split('~')[1]??1);color=new THREE.Color(surface==='roof'?weathered('#ffffff',stage,true):'#ffffff').lerp(new THREE.Color(color),surface==='roof'?(base==='roofDark'?.2:.06):.3).multiplyScalar(surface==='wood'?1.15:1);}
+  else if(forge&&surface==='stone')color=new THREE.Color(color).lerp(new THREE.Color('#efe9da'),.55);
+  if(forge&&surface)return materials[name]=wearSurface(new THREE.MeshStandardMaterial({color,roughness:surface==='marble'?.62:surface==='clay'?.74:.93,metalness:0,...extra}),surface,forged);
   if(maps.oak && kind==='wood' && (name.startsWith('timber')||name.startsWith('wood')))kind='oak';
   const map=kind?(maps[kind]??=texture(kind,quality==='economy'?512:1024)):null;
   // The oak photograph is brown already: a brown tint over it turns every post to mahogany.
@@ -137,7 +148,7 @@ export function createMaterials(quality){
   }
   return materials[name]=new THREE.MeshStandardMaterial({color,map,bumpMap:map,bumpScale:kind==='roof'?.028:kind==='stone'?.022:.012,roughness:.91,metalness:0,...extra});
  };
- make('grass','#d0d5a1','grass');make('earth','#ddc8a1','earth');make('wheat','#e6d18f','wheat');make('rock','#d4c7a6','stone');make('hewn','#e6dcc4','hewn');make('bank','#d0bc8e','earth');make('marsh','#8e9b62','grass');make('sand','#e4d4a6','earth');
+ make('grass','#d0d5a1','grass');make('earth','#ddc8a1','earth');make('wheat','#e6d18f','wheat');make('rock','#d4c7a6','stone');make('crag','#efe6d2','stone');make('hewn','#e6dcc4','hewn');make('bank','#d0bc8e','earth');make('marsh','#8e9b62','grass');make('sand','#e4d4a6','earth');
  for(const [name,kind]of Object.entries(AGEING)){make(name,PALETTE[name],kind);for(const stage of [0,2,3,4])make(agedMaterial(name,stage),weathered(PALETTE[name],stage,kind==='roof'),kind);}
  make('ivy','#4f6b34');make('dark','#343b30');
  make('leaf','#5b7638');make('leafLight','#86a05a');make('cypress','#2f4d34');make('olive','#8e9d72');make('shrub','#55703a');make('flowerR','#c8553f');make('flowerY','#e3c457');make('flowerW','#efe9d8');make('trunk','#756047','wood');make('crop','#dbc47c');make('reed','#7f8c4b');
@@ -157,6 +168,8 @@ export function createMaterials(quality){
   const m=materials[key];m.onBeforeCompile=s=>{s.uniforms.presentationTime=time;s.vertexShader='uniform float presentationTime;\n'+s.vertexShader;s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed.x += sin(presentationTime*1.2+position.y*3.0)*.018*max(position.y,0.0);');};
  }
 
+ if(forge)for(const key of ['leaf','leafLight','olive','shrub','ivy'])materials[key].side=THREE.DoubleSide;
+
  materials.figure=figureMaterial();
  materials.figure.side=THREE.DoubleSide;
  // Awnings are single sheets of cloth, and the walker stands under them.
@@ -168,7 +181,7 @@ export function createMaterials(quality){
  materials.flame=new THREE.MeshBasicMaterial({color:'#ff9a2e',transparent:true,opacity:.85,depthWrite:false});materials.ember=new THREE.MeshBasicMaterial({color:'#ffd36b',transparent:true,opacity:.9,depthWrite:false});materials.soot=new THREE.MeshBasicMaterial({color:'#4a423c',transparent:true,opacity:.2,depthWrite:false});
  materials.ghost=new THREE.MeshBasicMaterial({color:'#b8e4b8',transparent:true,opacity:.28,depthWrite:false});
 
- return {materials,time,dispose(){for(const m of Object.values(materials))m.dispose();for(const t of Object.values(maps))t.dispose();}};
+ return {materials,time,forge:forged,dispose(){forge?.dispose();for(const m of Object.values(materials))m.dispose();for(const t of Object.values(maps))t.dispose();}};
 }
 // 'high' adds facets for rounder figures, trees and columns; instancing keeps the cost low.
 /** A tunic as a lathe with folds at the hem. */
@@ -179,6 +192,16 @@ function drapedTunic(detailed){
  mesh.computeVertexNormals();return mesh;
 }
 
+/** A stuccoed column with its base, twenty channels, the swell of the shaft and a cushion capital; unit height and radius. */
+function turnedColumn(){
+ const profile=[[0,-.5],[1.3,-.5],[1.36,-.485],[1.36,-.468],[1.24,-.452],[1.08,-.446],[1.02,-.43],[1.0,-.2],[.96,.08],[.87,.36],[.85,.405],[.93,.412],[.93,.424],[.88,.43],[1.0,.442],[1.26,.466],[1.32,.48],[1.32,.5],[0,.5]];
+ const mesh=new THREE.LatheGeometry(profile.map(([r,y])=>new THREE.Vector2(r,y)),40),pos=mesh.attributes.position,rows=profile.length;
+ for(let i=0;i<pos.count;i++){
+  const row=i%rows,turn=Math.floor(i/rows);
+  if(row>5&&row<11&&turn%2)pos.setXYZ(i,pos.getX(i)*.925,pos.getY(i),pos.getZ(i)*.925);
+ }
+ mesh.computeVertexNormals();return mesh;
+}
 // The long oval scutum curves around the bearer. Local +X is the outer face.
 function scutum(hi) {
  const face=new THREE.SphereGeometry(1,hi?24:12,hi?12:6);
@@ -191,25 +214,66 @@ function scutum(hi) {
  return face;
 }
 
+/** A bush: leaves set all round an egg, each turned to the light on its own side. A few facets stand for it far off. */
+function leafyBush(plain){
+ const position=[],normal=[],uv=[],leaves=340,v=new THREE.Vector3(),out=new THREE.Vector3(),side=new THREE.Vector3(),up=new THREE.Vector3(),heart=new THREE.Vector3();
+ for(let i=0;i<leaves;i++){
+  // Five sprays round one stem, each a ball of its own, so the outline is broken as a shrub's is.
+  const spray=i%5,turn=spray*2.51,k=Math.floor(i/5)+.5,y=1-2*k*5/leaves,a=k*2.399963,r=Math.sqrt(1-y*y),deep=.5*(.55+.5*noise(i,5)),far=spray?.44+.12*noise(spray,8):0;
+  heart.set(Math.cos(turn)*far,spray?-.12+.3*noise(spray,4):.32,Math.sin(turn)*far);
+  out.set(Math.cos(a)*r,y,Math.sin(a)*r);side.set(noise(i,1)-.5,noise(i,2)-.5,noise(i,3)-.5).cross(out).normalize();up.crossVectors(out,side).addScaledVector(out,.8).normalize();
+  const w=.045+.03*noise(i,6),h=.12+.07*noise(i,7),corners=[[0,-h],[w,0],[0,h],[-w,0]];
+  for(const c of [0,1,2,0,2,3]){v.copy(heart).addScaledVector(out,deep).addScaledVector(side,corners[c][0]).addScaledVector(up,corners[c][1]);position.push(v.x,v.y,v.z);normal.push(out.x+heart.x,out.y+heart.y+.25,out.z+heart.z);uv.push(.5,.5);}
+ }
+ const bush=new THREE.BufferGeometry();for(const [name,data,size] of [['position',position,3],['normal',normal,3],['uv',uv,2]])bush.setAttribute(name,new THREE.Float32BufferAttribute(data,size));
+ bush.normalizeNormals();bush.userData.plain=plain;return bush;
+}
+/** A tussock: narrow blades leaning out of one root, a unit high and centred on its middle like the cone it replaces. */
+function tussock(plain){
+ const position=[],normal=[],uv=[];
+ for(let i=0;i<13;i++){
+  const a=i*2.399963,dx=Math.cos(a),dz=Math.sin(a),root=.9*Math.sqrt(i/13),h=.62+.38*noise(i,2),lean=(.9+1.5*noise(i,3))*h,w=.17+.08*noise(i,4),x=dx*root,z=dz*root;
+  const low=[[x-dz*w,-.5,z+dx*w],[x+dz*w,-.5,z-dx*w]],mid=[[x+dx*lean*.35-dz*w*.7,-.5+h*.62,z+dz*lean*.35+dx*w*.7],[x+dx*lean*.35+dz*w*.7,-.5+h*.62,z+dz*lean*.35-dx*w*.7]],tip=[x+dx*lean,-.5+h,z+dz*lean];
+  for(const p of [low[0],low[1],mid[0],low[1],mid[1],mid[0],mid[0],mid[1],tip]){position.push(...p);normal.push(dx*.4,.9,dz*.4);uv.push(.5,.5);}
+ }
+ const tuft=new THREE.BufferGeometry();for(const [name,data,size] of [['position',position,3],['normal',normal,3],['uv',uv,2]])tuft.setAttribute(name,new THREE.Float32BufferAttribute(data,size));
+ tuft.normalizeNormals();tuft.userData.plain=plain;return tuft;
+}
+/** A weathered block: a ball split along a few joints, its beds eaten back by rain, its arrises worn. */
+function fieldstone(){
+ const planes=Array.from({length:9},(_,j)=>{const a=j*2.4,y=1-2*(j+.5)/9,r=Math.sqrt(1-y*y);return [Math.cos(a)*r,y,Math.sin(a)*r,.66+.22*noise(j,9)];});
+ const wave=(x,y,z)=>Math.sin(x*3.1+1.3*Math.sin(z*2.3+.6))*Math.sin(y*3.7+1.1*Math.sin(x*2.9))*Math.sin(z*3.3+1.2*Math.sin(y*3.1+1.7));
+ const reach=(x,y,z)=>{let k=1;for(const [a,b,c,d] of planes)k=Math.min(k,d/Math.max(.01,x*a+y*b+z*c));
+  const bed=(y+.22*x+.1*wave(x,y,z))*6.5,ledge=Math.abs(bed-Math.floor(bed)-.5);return k*(1+.07*wave(x,y,z)+.03*wave(x*2.7,y*2.7,z*2.7)+.014*wave(x*7.1,y*7.1,z*7.1))-.05*Math.max(0,1-ledge*7);};
+ const cut=detail=>{const stone=new THREE.IcosahedronGeometry(1,detail),p=stone.attributes.position,n=stone.attributes.normal,v=new THREE.Vector3(),s=new THREE.Vector3(),t=new THREE.Vector3(),a=new THREE.Vector3(),b=new THREE.Vector3(),e=detail>2?.03:.2;
+  for(let i=0;i<p.count;i++){
+   v.fromBufferAttribute(p,i).normalize();s.set(-v.z,.001,v.x).normalize();t.crossVectors(v,s);const at=(q,u,w)=>{q.copy(v).addScaledVector(s,u).addScaledVector(t,w).normalize();return q.multiplyScalar(reach(q.x,q.y,q.z));};
+   // The slope is read from the shape itself, so beds and arrises stay crisp however few the faces.
+   at(a,e,0).sub(at(b,-e,0));const along=a.clone();at(a,0,e).sub(at(b,0,-e));along.cross(a).normalize();if(along.dot(v)<0)along.negate();
+   n.setXYZ(i,along.x,along.y,along.z);v.multiplyScalar(reach(v.x,v.y,v.z));p.setXYZ(i,v.x,v.y,v.z);
+  }
+  return stone;};
+ const stone=cut(8);stone.userData.plain=cut(1);return stone;
+}
 export function createGeometries(detail='economy'){
  const hi=detail==='high';
- const sphere=new THREE.IcosahedronGeometry(1,hi?2:0),cone=new THREE.ConeGeometry(1,1,hi?14:5,1,true),cylinder=new THREE.CylinderGeometry(1,1,1,hi?16:4,1,true);
+ const sphere=new THREE.IcosahedronGeometry(1,hi?2:0),cone=new THREE.ConeGeometry(1,1,hi?14:5,1,true),cylinder=new THREE.CylinderGeometry(1,1,1,hi?20:4,1,!hi);
  const ring=new THREE.TorusGeometry(.25,.055,4,hi?10:8);ring.rotateX(Math.PI/2);
  // Repeated scatter keeps the town's geometry budget. Reserve a turned
  // lip and recessed throat for the vessels in front of the walker.
  const scatter = hi
    ? [[.02,0],[.07,.035],[.09,.12],[.065,.18],[.035,.2],[.035,.24]]
    : [[.02,0],[.09,.12],[.035,.24]];
- const pot=new THREE.LatheGeometry(scatter.map(([r,y])=>new THREE.Vector2(r,y)),hi?16:4);
+ const pot=new THREE.LatheGeometry(scatter.map(([r,y])=>new THREE.Vector2(r,y)),hi?24:4);
  // The same jar turned finer, for scenes with the imported art, where the walker passes close to it.
- const jar=new THREE.LatheGeometry([[.02,0],[.074,.055],[.088,.13],[.034,.2],[.045,.24]].map(([r,y])=>new THREE.Vector2(r,y)),10);
+ const jar=new THREE.LatheGeometry((hi?[[.0,.004],[.02,0],[.026,.008],[.05,.03],[.074,.062],[.087,.1],[.088,.13],[.078,.158],[.054,.183],[.036,.198],[.033,.216],[.037,.23],[.046,.236],[.046,.243],[.036,.243],[.03,.226],[.03,.2]]:[[.02,0],[.074,.055],[.088,.13],[.034,.2],[.045,.24]]).map(([r,y])=>new THREE.Vector2(r,y)),hi?26:10);
  const profilePot = hi
    ? [[.02,0],[.04,.008],[.07,.035],[.09,.12],[.088,.14],[.065,.18],[.035,.2],[.035,.223],[.042,.23],[.042,.24],[.028,.24],[.028,.20],[0,.185]]
    : [[.02,0],[.073,.055],[.09,.12],[.076,.166],[.034,.201],[.035,.223],[.042,.23],[.042,.24],[.028,.24],[.028,.20],[0,.185]];
  const forumPot=new THREE.LatheGeometry(profilePot.map(([r,y])=>new THREE.Vector2(r,y)),hi?32:20);
  // Triangular prism with its ridge along x: pediments and gables.
  const prism=new THREE.CylinderGeometry(1,1,1,3,1,false);prism.rotateZ(Math.PI/2);prism.rotateX(-Math.PI/2);prism.translate(0,.5,0);prism.scale(1,1/1.5,1/1.7320508);prism.computeVertexNormals();
- const column=new THREE.CylinderGeometry(1,1,1,hi?14:8,1,false);
+ const column=hi?turnedColumn():new THREE.CylinderGeometry(1,1,1,8,1,false);
  // Twelve-triangle scatter/crown mesh; keep the same axial envelope as the
  // economy icosahedron so LOD does not shrink trees or ground cover.
  const foliage=new THREE.SphereGeometry(1,6,2);foliage.scale(.8506508,.8506508,.9822469);
@@ -259,10 +323,14 @@ export function createGeometries(detail='economy'){
   // A bronze bowl with a flared neck guard, brim and crest knob.
   heads.helmet=new THREE.LatheGeometry([[.034,0],[.035,.002],[.031,.004],[.031,.008],[.029,.017],[.024,.024],[.015,.029],[.006,.031],[0,.032]].map(v=>new THREE.Vector2(...v)),24);
  }
- return {...heads,forumPot,jar,effigy:headGeometry(1),amphora,handle,awning,sail,scutum:scutum(hi),round:new THREE.SphereGeometry(1,9,6),solid:new THREE.CylinderGeometry(1,1,1,10),robe:drapedTunic(true),box:new THREE.BoxGeometry(1,1,1),sphere,foliage,cone,cylinder,capsule,ring,pot,prism,column,tunic:drapedTunic(hi)};
+ if(hi){
+  // Beyond a street's length the plain twins stand in for the turned and leafy shapes (tiers.js).
+  sphere.userData.plain=new THREE.IcosahedronGeometry(1,1);column.userData.plain=new THREE.CylinderGeometry(1,1,1,8,1,false);jar.userData.plain=new THREE.LatheGeometry([[.02,0],[.074,.055],[.088,.13],[.034,.2],[.045,.24]].map(([r,y])=>new THREE.Vector2(r,y)),7);
+ }
+ return {...heads,bush:hi?leafyBush(foliage):foliage,boulder:hi?fieldstone():sphere,tuft:hi?tussock(cone):cone,forumPot,jar,effigy:headGeometry(1),amphora,handle,awning,sail,scutum:scutum(hi),round:new THREE.SphereGeometry(1,9,6),solid:new THREE.CylinderGeometry(1,1,1,10),robe:drapedTunic(true),box:squared(new THREE.BoxGeometry(1,1,1)),drum:new THREE.CylinderGeometry(1,1,1,hi?28:8),sphere,foliage,cone,cylinder,capsule,ring,pot,prism,column,tunic:drapedTunic(hi)};
 }
 export class Batches{
- constructor(geometries,materials){this.geometries=geometries;this.materials=materials;this.entries=new Map();this.dummy=new THREE.Object3D();this.frame=null;}
+ constructor(geometries,materials){this.geometries=geometries;this.materials=materials;this.entries=new Map();this.dummy=new THREE.Object3D();this.frame=null;this.tiers=new Tiers();}
  /** Runs `draw` with everything it adds turned by `turn` about the vertical through (x, z) and moved by (dx, dz). */
  framed(x,z,turn,dx,dz,draw){
   if(!turn&&!dx&&!dz)return draw();
@@ -278,6 +346,6 @@ export class Batches{
  }
  build(parent){
 
-  const meshes=[];for(const [key,list]of this.entries){const [shape,material]=key.split('/');const mesh=new THREE.InstancedMesh(this.geometries[shape],this.materials[material],list.length);mesh.name=key;list.forEach((e,i)=>{mesh.setMatrixAt(i,e.matrix);if(e.color)mesh.setColorAt(i,new THREE.Color(e.color));});mesh.castShadow=!['grass','wheat','reed','crop','smoke'].includes(material);mesh.receiveShadow=true;mesh.computeBoundingSphere();parent.add(mesh);meshes.push(mesh);}return meshes;
+  const meshes=[];for(const [key,list]of this.entries){const [shape,material]=key.split('/');const mesh=new THREE.InstancedMesh(this.geometries[shape],this.materials[material],list.length);mesh.name=key;list.forEach((e,i)=>{mesh.setMatrixAt(i,e.matrix);if(e.color)mesh.setColorAt(i,new THREE.Color(e.color));});mesh.castShadow=!['grass','wheat','reed','crop','smoke'].includes(material);mesh.receiveShadow=true;mesh.computeBoundingSphere();parent.add(mesh);meshes.push(mesh);const {plain}=this.geometries[shape].userData;if(plain){const far=this.tiers.add(mesh,plain);parent.add(far);meshes.push(far);}}return meshes;
  }
 }

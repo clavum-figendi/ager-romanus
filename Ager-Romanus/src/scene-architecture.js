@@ -68,11 +68,12 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
  let wear=1;const W=m=>agedMaterial(m,wear);
  // Painted city art: billboard trees are collected here and batched once; `put` weathers like box().
  const look=lookFor(world.geography),extraTrees=localTrees(world.geography),cityArt=art?.cityArt,trees=[],put=(shape,m,...rest)=>b.add(shape,W(m),...rest),grove=(x,z,height,species)=>trees.push({x,z,height,species,seed:noise(Math.round(x*37),Math.round(z*53))});
- const regionalModel=(type,id)=>art&&artModelFor(type,id,art.culture);
+ // The four designs of house are dealt out by lot, so that a street of even-numbered parcels is not all of one kind.
+ const regionalModel=(type,id)=>art&&artModelFor(type,type==='housing'?Math.floor(noise(id,29)*4096):id,art.culture);
  const box=(m,x,y,z,w,h,d,ry=0)=>b.add('box',W(m),x,y,z,w,h,d,0,ry);
  const post=(x,y,z,h=.5,r=.025,m='timber')=>b.add('cylinder',W(m),x,y+h/2,z,r,h,r);
  const scatterMaterials=new Set(['ivy','leaf','leafLight','shrub','olive','cypress','rock','flowerR','flowerW','flowerY']);
- const sphere=(m,x,y,z,w,h=w,d=w)=>b.add(economy&&scatterMaterials.has(m)?'foliage':'sphere',m,x,y,z,w,h,d);
+ const sphere=(m,x,y,z,w,h=w,d=w)=>b.add(!scatterMaterials.has(m)?'sphere':economy||m.startsWith('flower')?'foliage':m==='rock'?'boulder':'bush',!economy&&m==='rock'?'crag':m,x,y,z,w,h,d);
  const beam=(m,a,c,r=.02)=>{const d=new THREE.Vector3(...c).sub(new THREE.Vector3(...a)),mid=new THREE.Vector3(...a).add(new THREE.Vector3(...c)).multiplyScalar(.5),q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().normalize()),e=new THREE.Euler().setFromQuaternion(q);b.add('cylinder',W(m),...mid.toArray(),r,d.length(),r,e.x,e.y,e.z);};
  const roof=(x,z,y,w,d,h=.22,m='roof')=>{
   const angle=Math.atan2(h,d/2),slope=Math.hypot(d/2,h);
@@ -122,7 +123,7 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
  const spring=Math.floor(((world.day||0)%360)/90)===0,summer=Math.floor(((world.day||0)%360)/90)===1;
  const meadow=t=>{const n=softwareBatching?1:3;for(let i=0;i<n;i++){const q=noise(t.id,100+i),xx=t.x+.1+noise(t.id,110+i)*.8,zz=t.y+.1+noise(t.id,120+i)*.8,yy=ground(xx,zz);
   if(q>.84)sphere(q>.93?'olive':'shrub',xx,yy+.04,zz,.08+noise(t.id,130+i)*.07,.065,.09);
-  else if(q>.6)b.add('cone',summer?'crop':'reed',xx,yy+.035,zz,.016,.08,.016,0,0,(noise(t.id,140+i)-.5)*.5);
+  else if(q>.6)b.add('tuft',summer?'crop':'reed',xx,yy+.035,zz,.016,.08,.016,0,0,(noise(t.id,140+i)-.5)*.5);
   else if(spring&&q>.5)sphere(q>.57?'flowerY':q>.535?'flowerW':'flowerR',xx,yy+.02,zz,.022,.018,.022);}};
  const house=(x,z,y,w=.72,d=.65,h=.49,variant=0)=>{
   box('stone',x,y+.045,z,w+.025,.09,d+.025);
@@ -280,7 +281,7 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
   if(type==='pasture'){fence(x,z,y);house(x-.23,z-.24,y,.32,.3,.24,1);return;}
   box(type==='forum'?'hewn':'earth',x,y+.014,z,.95,.028,.95);
   if(type==='well'){
-   b.add('column','stone',x,y+.16,z,.23,.32,.23);b.add('cylinder','dark',x,y+.327,z,.16,.008,.16);b.add('ring','stone',x,y+.34,z,.8,.8,.8);
+   b.add('drum','stone',x,y+.16,z,.23,.32,.23);b.add('cylinder','dark',x,y+.327,z,.16,.008,.16);b.add('ring','stone',x,y+.34,z,.8,.8,.8);
    for(const dx of [-.28,.28])post(x+dx,y,z,.72,.025);box('wood',x,y+.7,z,.65,.04,.04);b.add('cylinder','wood',x,y+.66,z,.04,.3,.04,0,0,Math.PI/2);roof(x,z,y+.75,.67,.46,.12);
    beam('linen',[x,y+.66,z],[x+.05,y+.45,z],.006);b.add('pot','dark',x+.05,y+.36,z,.45,.4,.45);
    box('stone',x-.3,y+.05,z+.32,.3,.1,.12);box('dark',x-.3,y+.101,z+.32,.24,.004,.07);pot(x+.34,z+.25,y,.65);pot(x+.26,z+.36,y,.5);return;
@@ -752,7 +753,7 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
   const x=t.x+.5,z=t.y+.5,y=ground(x,z),r=noise(t.id,71);
   if(t.building){const visual=visualFor(t.building.type,definitions),civic=['forum','temple','granary','market','landing'].includes(visual),starts=civic?new Map([...b.entries].map(([k,v])=>[k,v.length])):null;if(visual==='annex')continue;{const large=definitions?.[t.building.type]?.footprint===2,stands=['road','wall','farm','pasture','landing','fishery','shipyard','bridge'].includes(visual)?null:frontage(map,t,streets),cx=large?t.x+1:t.x+.5,cz=large?t.y+1:t.y+.5;b.framed(cx,cz,stands?.turn??0,large?0:stands?.shift[0]??0,large?0:stands?.shift[1]??0,()=>{if(large)largeWork(t,visual);else if(t.building.progress===100&&t.building.condition!==0&&!['farm','pasture','road','wall','landing','fishery','shipyard'].includes(visual))sizedWork(t,visual);else building(t,visual);});}if(civic){const bounds=new THREE.Box3();for(const [key,entries]of b.entries){const g=b.geometries[key.split('/')[0]];if(!g.boundingBox)g.computeBoundingBox();for(const entry of entries.slice(starts.get(key)||0))bounds.union(g.boundingBox.clone().applyMatrix4(entry.matrix));}landmarkBounds.push({id:t.id,visual,bounds});}continue;}
   if(t.road)continue;
-  if(t.ground==='marsh'){for(let i=0;i<(economy?2:5);i++)b.add('cone','reed',t.x+.1+noise(t.id,i+50)*.8,y+.1,t.y+.1+noise(t.id,i+60)*.8,.035,.24,.035,0,0,(noise(t.id,i+70)-.5)*.4);continue;}
+  if(t.ground==='marsh'){for(let i=0;i<(economy?2:5);i++)b.add('tuft','reed',t.x+.1+noise(t.id,i+50)*.8,y+.1,t.y+.1+noise(t.id,i+60)*.8,.035,.24,.035,0,0,(noise(t.id,i+70)-.5)*.4);continue;}
   if(t.terrain==='forest'){const count=quality==='low'||(large&&softwareBatching)?1:2;for(let i=0;i<count;i++){const px=t.x+.16+noise(t.id,i+2)*.65,pz=t.y+.16+noise(t.id,i+9)*.65,k=noise(t.id,i+4);const kind=treeFor(look,k,extraTrees);kind==='pine'&&!economy&&!cityArt?pine(px,pz,.8+noise(t.id,i+10)*.3):tree(px,pz,.67+noise(t.id,i+10)*.4,kind);}if(!economy)for(let i=0;i<2;i++)sphere('shrub',t.x+.15+noise(t.id,i+40)*.7,y+.05,t.y+.15+noise(t.id,i+41)*.7,.09+noise(t.id,i+42)*.06,.07,.1);}
   else if(t.terrain==='hill'){
    for(let i=0;i<2;i++){
@@ -1006,12 +1007,14 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
   mesh.receiveShadow=true;
   group.add(mesh);
  }
- group.add(naturalGroundMesh(map,world.geography,ground,{compact:economy||large}));
+ // The forged ground shows its own soil, litter and stones; the painted one has drifts laid over it.
+ const drifts=art?.forge?.value?null:naturalGroundMesh(map,world.geography,ground,{compact:economy||large});if(drifts)group.add(drifts);
  cityArt?.updateGround(map,definitions,b,ground,pavedStreets(world));
  const instances=b.build(group),ownedMaterials=bake?bakeStaticBatches(group):[];
- ownedMaterials.push(group.getObjectByName('natural-ground').material);
+ if(drifts)ownedMaterials.push(drifts.material);
  if(botanical)plantLandscape(group,trees,map,ground,art.materials.flora,cropOf,economy||large);
  else cityArt?.batchTrees(group,trees,ground);
- const updateView=large&&cityArt&&quality!=='low'?streamFlora(group,trees,map,ground,art.materials.flora,cropOf,economy):null;
+ const flora=large&&cityArt&&quality!=='low'?streamFlora(group,trees,map,ground,art.materials.flora,cropOf,economy):null;
+ const updateView=(camera,walker=null)=>{flora?.(camera,walker);b.tiers.view(camera,walker);};
  return {group,updateView,visualCounts,artCounts,landmarkBounds,instances:bake?[]:instances,dispose(){group.traverse(o=>{if(o.isInstancedMesh)o.dispose();else if(o.isMesh)o.geometry.dispose();});for(const m of ownedMaterials)m.dispose();}};
 }
