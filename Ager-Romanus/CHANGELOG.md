@@ -1,5 +1,35 @@
 # Ager Romanus · Changelog
 
+## 2.0.0 · The magistrate in person
+
+Until now the town was governed from above and looked at from the street. In 2.0 its magistrate stands before it. New campaigns open under these rules; saves and replays already made keep theirs.
+
+**The games**
+
+- Every magistrate owes his town a show for Jupiter, Juno and Minerva, as the charter of Urso has it: at least 200 coins from his own family, at most 200 from the town. It falls due ten days before the vote. A year without games costs goodwill and a fine.
+- **Chariot races.** Take the reins of four horses yourself, over three circuits or seven, against three hired drivers. Whip on the straight, rein in before the posts, keep off the ruts by the bank and out of other men's dust. Too fast, and the car slides wide; too close, and wheels break. Three breeds of horse drive differently. Or preside from the tribunal and leave the team to its driver.
+- **Plays.** A comedy or a tragedy on a trestle stage in the forum, with the town laughing or silent in front of it.
+- A win, a place and a wreck are each remembered at the poll.
+- **Chariot race** on the title page starts a race without a campaign.
+
+**The speech**
+
+- Call the people together and speak, in the five parts the oldest Latin handbook teaches. What you can say comes from the town as it is: its bread, its works, its accounts. You may boast. Your rival has counted too, and will say so.
+- Three voices. Conversation rests the throat but only a quiet crowd hears it; the full voice carries over anything and few throats bear it twice. Hold to speak while the crowd is quiet, let go when it swells. The pauses can be left untimed.
+- What you promise is held against you half a year later, in office or out of it.
+
+**The street**
+
+- The people you meet on foot are the ones from the forum: modelled bodies in tunic, toga and mantle, with faces, walking, serving and listening. Mules are mules.
+- Grass has tufts, gravel has stones, plaster has a grain. From 174 BCE, when the censors first had Rome's streets laid with fitted stone (Livy 41.27), the game's streets are paved in blocks.
+- Timber out of doors is weathered, not freshly oiled.
+
+**Finding it**
+
+- **Council → Forum & games**, the goals card, Find, and the platform in the forum when you walk there. The guided year has a chapter for it, before the vote.
+- Both scenes play with keys or with thumbs, and draw less of themselves on a slower machine.
+- Two new articles in the Compendium.
+
 ## 1.88.0 · In plain sight
 
 A sixth walk through every page, tray, lens, map scale and card, on a desktop and on a phone. No rule of the simulation changes. Saves and replays play on as they were.

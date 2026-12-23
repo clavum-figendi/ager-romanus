@@ -1,8 +1,20 @@
-# Ager Romanus · 1.88.0
+# Ager Romanus · 2.0.0
 
 **Govern a town of the Roman Republic. Feed it, build it, keep your office.**
 
 Ager Romanus is a historical city-builder that runs in a browser. In most campaigns you are one of a town's two elected magistrates. With The civic year enabled, you serve by appointment at Tarraco instead. You commission the public works (streets, wells, granaries, temples, walls) and the households decide the rest for themselves: where to build, what to sow, whom to vote for. Harvests fail, Rome calls for soldiers and grain, rivals court the voters, and your term comes up for review.
+
+### New in 2.0 · The magistrate in person
+
+![Four teams on the straight](../previews/race.jpg)
+
+* **Give the games.** Your office owes the town a show, and part of the cost is yours. Drive a team of four yourself over three or seven circuits, preside while others drive, or give a play. No time for a campaign? **Chariot race** is on the title page.
+* **Speak in the forum.** Five parts, three voices, and a crowd that talks back. What you can truthfully say depends on how the town is doing. What you promise is checked after half a year.
+* **Meet the town on foot.** The people in the street are modelled bodies with faces, and the ground under them has grass, gravel and stone.
+
+Find both under **Council → Forum & games**. Keys: arrows or WASD to drive, Space to call the horses or to speak. On a phone, use the buttons on screen. What is attested and what is invented is set out in the [period audit](PERIOD-AUDIT.md); the full list of changes is in the [changelog](CHANGELOG.md).
+
+[The speech](../previews/contio.jpg) · [The play](../previews/play.jpg) · [Driving on a phone](../previews/race-phone.jpg)
 
 ### New in 1.88 · In plain sight
 

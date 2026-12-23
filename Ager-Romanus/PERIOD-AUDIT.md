@@ -1,5 +1,20 @@
 # Ager Romanus · Period audit
 
+## 2.0 · The games and the speech
+
+| Feature | Evidence | Interpretation in play |
+|---|---|---|
+| The duty | Charter of Urso (44 BCE) 70: each duumvir gives shows for Jupiter, Juno and Minerva for four days, spends at least 2,000 sesterces of his own and at most 2,000 of the town's. 71: the aediles' shows, with a day in the circus or the forum for Venus. | Carried back to every town and to 303 BCE. One coin is ten sesterces. One afternoon stands for four days. The due date, the fine and the goodwill are game rules. |
+| The course | Livy 8.20 (stalls at Rome, 329 BCE) and 41.27 (eggs to count circuits, 174 BCE). Seven circuits, run anticlockwise round posts of wood. | A levelled field with a bank of earth, rope, plank benches and a tribunal. Teams start from a rope, since no colony's stalls are attested so early. Painted boards count the circuits before 174: a guess. |
+| Colours | Tertullian, *On the Shows* 9: at first two, white and red. | Two more teams are needed for a race, and drive in ochre and umber. Blue and green are avoided as later. |
+| Horses | Varro 2.7 on breeds; Virgil, *Aeneid* 3.704 on Acragas. Pliny 8.159–160 on teams that ran without a driver and understood applause. | Differences in wind, pace and grip are invented. |
+| Driving | Reins tied round the body, thongs about the ribs, a knife to cut loose, tails bound: known from imperial reliefs and mosaics. | Shown for the Republic for want of earlier pictures. |
+| The play | Cicero, *Brutus* 72: Livius Andronicus staged the first Latin play in 240 BCE. | Plays are offered from 240 onwards, in every town at once. The scenes are pastiche, not a surviving text. |
+| The speech | *Rhetorica ad Herennium* 1.4 (parts), 3.19–27 (voice and gesture). Cicero, *For Flaccus* 15–16: Romans listened standing. | Division is folded into the narrative. The handbook is of the 80s BCE and written for Rome. That a colony's magistrate held a contio in this form is a reconstruction. The crowd includes women, whose presence at such meetings is debated. |
+| Paved streets | Livy 41.27: contracts of 174 BCE for flint paving in the city and gravel outside it. | Used as one date for all towns. |
+
+The town, temple, porticoes and houses in both scenes are types, not portraits of the town being governed.
+
 ## 1.87 · Speakers, bakers and shores
 
 Republican civic registers list a house under its head, and men addressed magistrates. The game now names a grown man where a sampled house has one. Women still head houses without one. Pliny (*Natural History* 18.107) dates professional bakers at Rome to the war with Perseus; most openings here are earlier. Varro treats seed corn at 1.52 and gleaning, let out or done by the estate's own hands, at 1.53. The rule of sixty feet between a pyre and another man's house is from the Twelve Tables (Cicero, *On the Laws* 2.61). The disputes themselves remain invented.

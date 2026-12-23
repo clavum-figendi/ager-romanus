@@ -44,6 +44,19 @@ float cloudShadow(vec3 p){
  float n=valueNoise(q)*.56+valueNoise(q*2.13+7.3)*.29+valueNoise(q*4.7+2.1)*.15;
  return smoothstep(.55,.74,n);
 }
+uniform float ground, blocks;
+// The nearest and next nearest of scattered points: pebbles, or the joints of polygonal paving.
+vec3 cells(vec2 p){vec2 i=floor(p),f=fract(p);float a=9.,b=9.,id=0.;
+ for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y)),o=vec2(hash2(i+g),hash2(i+g+19.7))*.8+.1;float d=length(g+o-f);if(d<a){b=a;a=d;id=hash2(i+g+5.3);}else if(d<b)b=d;}
+ return vec3(a,b,id);}
+float footingHeight(vec2 q,float green,float stony){
+ float blades=valueNoise(q*vec2(210.,95.)+valueNoise(q*18.)*6.)*.6+valueNoise(q*vec2(120.,260.))*.4;
+ vec3 k=cells(q*(blocks>.5?13.:46.));
+ float stones=blocks>.5?smoothstep(.02,.16,k.y-k.x)*.85+.15*valueNoise(q*90.):smoothstep(.62,.12,k.x)*.8+.2*valueNoise(q*120.);
+ float earth=valueNoise(q*31.)*.45+valueNoise(q*88.)*.35+smoothstep(.34,.1,cells(q*38.).x)*.3;
+ return mix(mix(earth,stones,stony),blades,green);
+}
+float stoneTone(vec2 q){return cells(q*(blocks>.5?13.:46.)).z;}
 vec3 worldAt(vec2 uv,float d){vec4 w=toWorld*vec4(uv*2.-1.,d*2.-1.,1.);return w.xyz/w.w;}
 float shadow(vec3 p){
  vec3 q=(toSun*vec4(p,1.)).xyz*.5+.5;
@@ -104,9 +117,27 @@ void main(){
    float l=length(v);
    occlusion+=max(0.,dot(n,v)/(l+1e-4)-.12)*(1.-smoothstep(.2,.6,l));
   }
-  // The ground textures are made to be seen from a rooftop: close to, a fine grain keeps the earth from blurring.
-  float close=(1.-smoothstep(.4,2.2,distance))*smoothstep(.6,.95,n.y);
-  if(close>0.)c*=1.+(valueNoise(p.xz*34.)*.6+valueNoise(p.xz*83.+7.)*.4-.5)*.2*close;
+  // The ground textures are made to be seen from a rooftop. Near the walker the ground is given what a foot would find there:
+  // grass in tufts, gravel or fitted blocks on the streets, grit and clods on bare earth, a grain on plaster and stone.
+  float near=(1.-smoothstep(1.2,5.5,distance));
+  if(near>0.){
+   float footing=smoothstep(.9,.985,n.y)*(1.-smoothstep(.02,.05,p.y-ground));
+   float green=smoothstep(1.02,1.16,c.g/max(c.r,.001)),stony=smoothstep(.62,.8,c.b/max(c.r,.001))*(1.-green);
+   vec2 q=p.xz;
+   if(footing>0.){
+    vec2 sunward=normalize(sunDir.xz+1e-4)*.0022;
+    float here=footingHeight(q,green,stony),lee=footingHeight(q+sunward,green,stony);
+    float relief=clamp((here-lee)*mix(5.5,3.2,green),-.55,.6),fine=1.-smoothstep(.5,2.6,distance);
+    c*=1.+(relief*mix(.4,.85,fine)+(here-.5)*mix(.42,.26,green))*footing*near;
+    // Tufts go from straw to deep green; stones differ from one another.
+    c=mix(c,c*mix(vec3(1.24,1.06,.62),vec3(.72,1.02,.66),valueNoise(q*7.)),green*footing*near*.7);
+    c=mix(c,c*(.8+.42*stoneTone(q)),stony*footing*near);
+   }else{
+    vec2 w=abs(n.y)>.6?q:vec2(abs(n.x)>abs(n.z)?p.z:p.x,p.y);
+    float grain=valueNoise(w*62.)*.5+valueNoise(w*vec2(150.,190.))*.32+valueNoise(w*21.)*.35-.58;
+    c*=1.+grain*.24*near;
+   }
+  }
   float shade=shadow(p+n*.012)*sunlight;
   shade*=1.-smoothstep(shadowReach*.7,shadowReach,distance);
   if(groundClouds>0.)shade=1.-(1.-shade)*(1.-cloudShadow(p)*groundClouds);
@@ -238,7 +269,7 @@ export function createWalk(host) {
     sunDir: { value: new THREE.Vector3(0, 1, 0) }, moonDir: { value: new THREE.Vector3(0, -1, 0) }, zenith: { value: new THREE.Vector3() }, horizon: { value: new THREE.Vector3() }, glow: { value: new THREE.Vector3() },
     cloudLit: { value: new THREE.Vector3() }, cloudShade: { value: new THREE.Vector3() }, grade: { value: new THREE.Vector3(1, 1, 1) }, discColor: { value: new THREE.Vector3() }, galaxy: { value: new THREE.Vector3(0, 1, 0) },
     texel: { value: 1 / lighting.size }, bias: { value: 0 }, sunlight: { value: 1 }, night: { value: 0 }, warmth: { value: 1 }, haze: { value: .004 }, low: { value: 0 }, moonGlow: { value: 0 }, shadowReach: { value: REACH }, groundClouds: { value: 0 }, nightGround: { value: .5 },
-    cloudCover: { value: .4 }, time: { value: 0 }
+    cloudCover: { value: .4 }, time: { value: 0 }, ground: { value: 0 }, blocks: { value: 0 }
   };
   const material = new THREE.ShaderMaterial({ uniforms, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: compositeShader });
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material); quad.frustumCulled = false;
@@ -390,7 +421,9 @@ export function createWalk(host) {
       uniforms.bias.value = REACH * 3.2 / (lighting.size * lighting.sunView.far);
       uniforms.toSun.value.multiplyMatrices(lighting.sunView.projectionMatrix, lighting.sunView.matrixWorldInverse);
       uniforms.toWorld.value.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse);
-      uniforms.eye.value.copy(camera.position);
+      uniforms.eye.value.copy(camera.position); uniforms.ground.value = host.ground(state.x, state.z);
+      // Livy 41.27: in 174 BCE the censors first had streets laid with fitted stone in the city, and with gravel outside it.
+      uniforms.blocks.value = campaignYear(world) >= -174 ? 1 : 0;
       uniforms.sunDir.value.set(...hour.sun).normalize(); uniforms.moonDir.value.set(...(hour.moon?.direction ?? [0, -1, 0])).normalize();
       for (const name of ['zenith', 'horizon', 'glow', 'cloudLit', 'cloudShade', 'discColor']) uniforms[name].value.set(...colours[name]);
       uniforms.discColor.value.multiplyScalar(colours.sunlight);

@@ -4,6 +4,7 @@ import {pixelDensity,solarDirection,latitudeOf,ADULT_HEIGHT} from './scene-scale
 import {skyAt,romanHour,hourNote,DAY_SECONDS} from './roman-day.js';
 import {createLamps,lampSites} from './scene-lamps.js';
 import {createLighting} from './scene-lighting.js';
+import {createCompany,COMPANY_REACH} from './street-company.js';
 import {createWalk} from './scene-walk.js';
 import {createInterior} from './scene-interior.js';
 import {moonOf} from './moon.js';
@@ -136,7 +137,7 @@ export class Renderer{
    if(this.lightPhase()!==null)this.applyLight();
    if(this.feedbackUntil){const f=(t-this.feedbackStart)/900;if(f>=1){this.feedbackMesh.visible=false;this.feedbackUntil=false;}else{this.feedbackMesh.scale.setScalar(1+f*.9);this.feedbackMaterial.opacity=(1-f)*.65;}this.dirty=true;}
    // Cap presentation to 30 fps. Idle/reduced/paused scenes draw only when dirty.
-   if(this.dirty&&(this.lastDraw===undefined||t-this.lastDraw>31||!(active||afoot))&&this.gpuReady()){if(this.activity)this.activity.night=this.hourLight?.night??0;this.activity?.update(this.animationTime,this.walk?this.walk.survey:this.camera);this.followUnit();this.materialSet.time.value=this.art.cityArt.time.value=this.animationTime;this.draw(t);}
+   if(this.dirty&&(this.lastDraw===undefined||t-this.lastDraw>31||!(active||afoot))&&this.gpuReady()){if(this.activity){this.activity.night=this.hourLight?.night??0;this.activity.afoot=this.company&&this.walk&&!this.indoor?{x:this.walk.camera.position.x,z:this.walk.camera.position.z,reach:COMPANY_REACH}:null;}this.activity?.update(this.animationTime,this.walk?this.walk.survey:this.camera);this.meet();this.followUnit();this.materialSet.time.value=this.art.cityArt.time.value=this.animationTime;this.draw(t);}
    if(active||afoot||this.feedbackUntil||this.dirty)this.scheduleFrame();
   };
   Object.defineProperty(this,'dirty',{configurable:true,get:()=>this._dirty,set:value=>{this._dirty=!!value;if(value)this.scheduleFrame();}});this.dirty=true;
@@ -270,6 +271,13 @@ export class Renderer{
   */
  enterWalk(at=null){if(this.destroyed||!this.world?.map)return false;this.walker??=createWalk(this);if(!this.walker.enter(at))return false;this.walk=this.walker;this.walkSeen=null;this.selectUnit(null);this.updateMarkers();this.canvas.style.cursor='crosshair';this.lastFrame=null;this.dirty=true;return true;}
  /** Returns to the map, looking down on the place the walker stood. */
+ /** Bodies for the people near the walker, made the first time somebody goes out on foot. */
+ meet(){
+  if(!this.walk||this.quality==='low'){if(this.company)this.company.group.visible=false;return;}
+  if(!this.company){this.company=createCompany(this.scene,this.budget!=='economy');this.dirty=true;return;}
+  this.company.group.visible=!this.indoor;
+  if(!this.indoor&&this.activity)this.company.update(this.activity.actors,this.walk.camera.position,this.animationTime);
+ }
  leaveWalk(){if(!this.walk)return;this.leaveInterior();const at=this.walk.info();if(this.unit)this.selectUnit(null);this.walk.leave();this.walk=null;this.landscape?.updateView?.(this.camera);this.target.set(at.x,this.ground(at.x,at.z),at.z);this.updateCamera();this.updateMarkers();this.canvas.style.cursor=this.tool?'crosshair':'grab';this.dirty=true;}
  /** Movement keys of the walk: forward, back, left, right, turn-left, turn-right, run. */
  walkKey(name,down){this.walk?.key(name,down);}
@@ -325,5 +333,5 @@ export class Renderer{
   }
   this.sceneStats=this.walk?this.walk.draw():this.lighting.draw(this);const gl=this.webgl.getContext();this.gpuFence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();this.renderSamples.push(performance.now()-start);if(this.renderSamples.length>120)this.renderSamples.shift();this.frames++;this.lastDraw=time;this.dirty=false;}
  diagnostics(){const samples=[...this.renderSamples].sort((a,b)=>a-b);return{artReady:this.art?.diagnostics().ready||false,hour:this.hourInfo()?.label??null,lamps:this.lamps?.count??0,art:this.art?.diagnostics(),artCounts:{...this.landscape?.artCounts},planCells:this.planPreview?.length||0,light:this.lightKey,sun:this.sun.intensity,horizon:this.horizon?{sea:this.horizon.sea,features:this.horizon.features}:null,relief:this.heights?Math.max(...this.heights):0,mode:this.mode,quality:this.quality,budget:this.budget,gpu:this.gpu,gpuFramesInFlight:this.gpuFence?1:0,bufferWidth:this.canvas.width,bufferHeight:this.canvas.height,width:this.width,height:this.height,mapWidth:this.world?.map.width,mapHeight:this.world?.map.height,rebuilds:this.rebuilds,frames:this.frames,drawCalls:this.sceneStats?.calls??0,triangles:this.sceneStats?.triangles??0,geometries:this.webgl.info.memory.geometries,textures:this.webgl.info.memory.textures,animationTime:this.animationTime,visualCounts:this.landscape?.visualCounts||{},actors:this.activity?.counts||{},cpuFrameMedianMs:samples[Math.floor(samples.length*.5)]||0,cpuFrameP95Ms:samples[Math.floor(samples.length*.95)]||0,destroyed:this.destroyed,contextLost:this.contextLost};}
- destroy({loseContext=false}={}){if(this.destroyed)return;this.destroyed=true;this.walk=null;this.indoor=null;this.interior?.dispose();this.interior=null;this.walker?.dispose();this.walker=null;this.lamps?.dispose();this.lamps=null;this.scene.background?.dispose?.();this.unitRing.geometry.dispose();this.unitRing.material.dispose();cancelAnimationFrame(this.raf);this.raf=null;this.resizeObserver.disconnect();for(const [target,type,fn,opts]of this.listeners)target.removeEventListener(type,fn,opts);this.listeners=[];this.landscape?.dispose();this.art?.dispose();disposeBuildingPreviews();this.clearActivity();this.overlayMesh?.dispose();this.planMesh?.dispose();this.horizon?.dispose();this.overlayMaterial.dispose();this.selection.geometry.dispose();this.selectionMaterial.dispose();this.hoverMaterial.dispose();this.feedbackMesh.geometry.dispose();this.feedbackMaterial.dispose();for(const g of Object.values(this.geometries))g.dispose();this.materialSet.dispose();if(this.gpuFence)this.webgl.getContext().deleteSync(this.gpuFence);this.gpuFence=null;this.lighting.dispose();this.webgl.dispose();if(loseContext)this.webgl.forceContextLoss();this.canvas.style.touchAction=this.oldTouchAction;this.canvas.style.cursor='';this.world=null;}
+ destroy({loseContext=false}={}){if(this.destroyed)return;this.destroyed=true;this.walk=null;this.indoor=null;this.interior?.dispose();this.interior=null;this.company?.dispose();this.company=null;this.walker?.dispose();this.walker=null;this.lamps?.dispose();this.lamps=null;this.scene.background?.dispose?.();this.unitRing.geometry.dispose();this.unitRing.material.dispose();cancelAnimationFrame(this.raf);this.raf=null;this.resizeObserver.disconnect();for(const [target,type,fn,opts]of this.listeners)target.removeEventListener(type,fn,opts);this.listeners=[];this.landscape?.dispose();this.art?.dispose();disposeBuildingPreviews();this.clearActivity();this.overlayMesh?.dispose();this.planMesh?.dispose();this.horizon?.dispose();this.overlayMaterial.dispose();this.selection.geometry.dispose();this.selectionMaterial.dispose();this.hoverMaterial.dispose();this.feedbackMesh.geometry.dispose();this.feedbackMaterial.dispose();for(const g of Object.values(this.geometries))g.dispose();this.materialSet.dispose();if(this.gpuFence)this.webgl.getContext().deleteSync(this.gpuFence);this.gpuFence=null;this.lighting.dispose();this.webgl.dispose();if(loseContext)this.webgl.forceContextLoss();this.canvas.style.touchAction=this.oldTouchAction;this.canvas.style.cursor='';this.world=null;}
 }

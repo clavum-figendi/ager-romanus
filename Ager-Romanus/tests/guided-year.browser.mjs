@@ -69,6 +69,14 @@ try {
   await step('weather'); await go.click(); await shut(); await page.locator('[data-view-level="city"]').click(); await step('harvest'); await run();
 
   await chapter('Settlers'); await go.click(); await page.locator('.settlers').waitFor(); await shot('settlers'); await shut(); await step('day'); await run();
+  // The games and the speech: the plan is given as a play, the speech without timing the pauses.
+  await chapter('In the public eye'); await go.click(); await page.locator('#modal-body [data-action="games"]').click();
+  await page.locator('.stage-plan input[value="comedy"]').check({ force: true }); await page.locator('.stage-plan [data-go="play"]').click();
+  await page.waitForFunction(() => window.__AGER_PLAY__, null, { timeout: 90000 }); await shot('play'); await page.keyboard.press('Escape'); await page.locator('.played [data-x]').click();
+  await step('Call the people'); await go.click(); await page.locator('#modal-body [data-action="contio"]').click();
+  await page.waitForFunction(() => window.__AGER_CONTIO__, null, { timeout: 90000 }); await page.locator('[data-plain]').check(); await shot('speech');
+  for (const voice of [0, 0, 1, 1, 2]) { await page.locator(`[data-voice="${voice}"]`).click(); await page.locator('[data-next]').click(); }
+  await page.locator('[data-end]').click();
   await chapter('The reckoning'); await go.click(); await shut(); await step('stand for'); await go.click();
   await page.evaluate(() => { const form = document.querySelector('form[data-society-command="platform"]'); for (let el = form; el; el = el.parentElement) if (el.tagName === 'DETAILS') el.open = true; });
   await page.locator('form[data-society-command="platform"] button').first().click(); if (await page.locator('#modal-backdrop').isVisible()) await shut();

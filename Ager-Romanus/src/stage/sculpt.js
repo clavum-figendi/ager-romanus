@@ -1,0 +1,203 @@
+// Bodies modelled as clay is: round masses pressed into one another, then given a skin. A list of masses becomes one
+// closed mesh (naive surface nets), each vertex tied to the two bones nearest it, coloured by the mass it came from and
+// shaded where masses meet. A few straight-edged parts (straps, wheels, poles) are added as they are.
+import * as THREE from 'three';
+
+/** A limb: from a to b, thick ra to rb. `dye` is [colour, slot]; slots 1 to 3 take the colours of the person wearing them. */
+export const limb = (a, b, ra, rb, bone, dye, more) => ({ a, b: [b[0] - a[0], b[1] - a[1], b[2] - a[2]], ra, rb, bone, dye, k: .05, ...more });
+/** A mass: an egg of half-axes r about c. */
+export const mass = (c, r, bone, dye, more) => ({ c, r, bone, dye, k: .05, ...more });
+
+function distance(m, x, y, z) {
+  let d;
+  if (m.r) {
+    const px = (x - m.c[0]) / m.r[0], py = (y - m.c[1]) / m.r[1], pz = (z - m.c[2]) / m.r[2];
+    const n = Math.hypot(px, py, pz), g = Math.hypot(px / m.r[0], py / m.r[1], pz / m.r[2]);
+    d = g < 1e-9 ? -Math.min(...m.r) : n * (n - 1) / g;
+  } else {
+    const [bx, by, bz] = m.b, sx = m.flat ?? 1, px = (x - m.a[0]) / sx, py = y - m.a[1], pz = z - m.a[2], qx = bx / sx;
+    const t = Math.max(0, Math.min(1, (px * qx + py * by + pz * bz) / (qx * qx + by * by + bz * bz)));
+    d = Math.hypot(px - qx * t, py - by * t, pz - bz * t) - (m.ra + (m.rb - m.ra) * t);
+  }
+  if (m.fold) d += m.fold(x, y, z);
+  // A hem is cut straight.
+  return m.hem === undefined ? d : Math.max(d, m.hem - y);
+}
+/** Two masses run into each other over a width k. */
+function field(masses, x, y, z) {
+  let d = 1e3;
+  for (const m of masses) {
+    const e = distance(m, x, y, z), h = Math.max(m.k - Math.abs(d - e), 0) / m.k;
+    d = Math.min(d, e) - h * h * m.k * .25;
+  }
+  return d;
+}
+
+const colour = new THREE.Color();
+/** The skin of the masses, on a grid of the given cell. */
+export function sculpt(masses, cell) {
+  const low = [1e9, 1e9, 1e9], high = [-1e9, -1e9, -1e9], pad = cell * 2.5;
+  for (const m of masses) for (let i = 0; i < 3; i++) {
+    const ends = m.r ? [m.c[i] - m.r[i], m.c[i] + m.r[i]] : [Math.min(m.a[i] - m.ra, m.a[i] + m.b[i] - m.rb), Math.max(m.a[i] + m.ra, m.a[i] + m.b[i] + m.rb)];
+    low[i] = Math.min(low[i], ends[0] - pad); high[i] = Math.max(high[i], ends[1] + pad);
+  }
+  const [nx, ny, nz] = low.map((l, i) => Math.ceil((high[i] - l) / cell) + 1), layer = nx * ny, values = new Float32Array(layer * nz);
+  // Far from every mass the distance itself says how many samples may be skipped.
+  for (let z = 0, i = 0; z < nz; z++) for (let y = 0; y < ny; y++) for (let x = 0; x < nx;) {
+    const d = field(masses, low[0] + x * cell, low[1] + y * cell, low[2] + z * cell), run = Math.min(nx - x, Math.max(1, Math.floor((Math.abs(d) - .06) / cell * .6)));
+    values.fill(d, i, i + run); i += run; x += run;
+  }
+  const slots = new Int32Array(values.length).fill(-1), points = [], faces = [];
+  const step = [1, nx, layer], corners = [0, 1, nx, nx + 1, layer, layer + 1, layer + nx, layer + nx + 1];
+  const edges = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
+  for (let z = 0; z < nz - 1; z++) for (let y = 0; y < ny - 1; y++) for (let x = 0; x < nx - 1; x++) {
+    const i = x + y * nx + z * layer;
+    let inside = 0;
+    for (let c = 0; c < 8; c++) if (values[i + corners[c]] < 0) inside++;
+    if (!inside || inside === 8) continue;
+    let sx = 0, sy = 0, sz = 0, n = 0;
+    for (const [a, b] of edges) {
+      const va = values[i + corners[a]], vb = values[i + corners[b]];
+      if (va < 0 === vb < 0) continue;
+      const t = va / (va - vb);
+      sx += (a & 1) + ((b & 1) - (a & 1)) * t; sy += (a >> 1 & 1) + ((b >> 1 & 1) - (a >> 1 & 1)) * t; sz += (a >> 2) + ((b >> 2) - (a >> 2)) * t; n++;
+    }
+    slots[i] = points.length / 3;
+    points.push(low[0] + (x + sx / n) * cell, low[1] + (y + sy / n) * cell, low[2] + (z + sz / n) * cell);
+  }
+  for (let z = 1; z < nz - 1; z++) for (let y = 1; y < ny - 1; y++) for (let x = 1; x < nx - 1; x++) {
+    const i = x + y * nx + z * layer, here = values[i] < 0;
+    for (let axis = 0; axis < 3; axis++) {
+      if (here === values[i + step[axis]] < 0) continue;
+      const u = step[(axis + 1) % 3], v = step[(axis + 2) % 3], a = slots[i], b = slots[i - u], c = slots[i - u - v], d = slots[i - v];
+      here ? faces.push(a, b, c, a, c, d) : faces.push(a, c, b, a, d, c);
+    }
+  }
+  const count = points.length / 3, normals = new Float32Array(points.length), dye = new Float32Array(count * 4), tie = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    const [x, y, z] = [points[i * 3], points[i * 3 + 1], points[i * 3 + 2]], e = cell * .6;
+    let gx = field(masses, x + e, y, z) - field(masses, x - e, y, z), gy = field(masses, x, y + e, z) - field(masses, x, y - e, z), gz = field(masses, x, y, z + e) - field(masses, x, y, z - e);
+    const g = Math.hypot(gx, gy, gz) || 1;
+    normals.set([gx /= g, gy /= g, gz /= g], i * 3);
+    const hollow = Math.max(.35, Math.min(1, .35 + .65 * field(masses, x + gx * .09, y + gy * .09, z + gz * .09) / .09));
+    let near = 1e9, of = null;
+    const pull = new Map();
+    for (const m of masses) {
+      const d = distance(m, x, y, z);
+      if (d < near) { near = d; of = m; }
+      pull.set(m.bone, Math.min(pull.get(m.bone) ?? 1e9, d));
+    }
+    const [first, second = [first[0], 1e9]] = [...pull].sort((a, b) => a[1] - b[1]);
+    tie.set([first[0], second[0], .5 * Math.exp(-(second[1] - first[1]) * 22)], i * 3);
+    colour.set(of.dye[0]);
+    dye.set([colour.r * hollow, colour.g * hollow, colour.b * hollow, of.dye[1] ?? 0], i * 4);
+  }
+  return geometry(new Float32Array(points), normals, dye, tie, faces);
+}
+function geometry(position, normal, dye, tie, index) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(position, 3)); g.setAttribute('normal', new THREE.BufferAttribute(normal, 3));
+  g.setAttribute('dye', new THREE.BufferAttribute(dye, 4)); g.setAttribute('tie', new THREE.BufferAttribute(tie, 3));
+  g.setIndex(index);
+  return g;
+}
+/** An ordinary geometry tied to one bone and dyed one colour. */
+export function part(shape, bone, dye, matrix) {
+  if (matrix) shape.applyMatrix4(matrix);
+  const n = shape.attributes.position.count, c = colour.set(dye[0]);
+  return geometry(shape.attributes.position.array, shape.attributes.normal.array, new Float32Array(Array.from({ length: n }, () => [c.r, c.g, c.b, dye[1] ?? 0]).flat()),
+    new Float32Array(Array.from({ length: n }, () => [bone, bone, 0]).flat()), shape.index ? [...shape.index.array] : Array.from({ length: n }, (_, i) => i));
+}
+export function weld(...pieces) {
+  const join = (name, size) => {
+    const out = new Float32Array(pieces.reduce((n, g) => n + g.attributes[name].array.length, 0));
+    let at = 0;
+    for (const g of pieces) { out.set(g.attributes[name].array, at); at += g.attributes[name].array.length; }
+    return [out, size];
+  };
+  const index = [];
+  let base = 0;
+  for (const g of pieces) { for (const i of g.index.array) index.push(i + base); base += g.attributes.position.count; }
+  const g = geometry(join('position')[0], join('normal')[0], join('dye')[0], join('tie')[0], index);
+  for (const p of pieces) p.dispose();
+  return g;
+}
+export const placed = (x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) =>
+  new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(sx, sy, sz));
+
+/** Bones: [parent, pivot, spread]. Arms are modelled held away from the body by `spread` and let down again here. A pose is { move: [x, y, z], bone: [rx, ry, rz] ... } by bone number. */
+export class Rig {
+  constructor(bones) { this.bones = bones; this.at = bones.map(() => new THREE.Matrix4()); this.turn = new THREE.Matrix4(); this.euler = new THREE.Euler(); this.back = new THREE.Matrix4(); }
+  /** Writes a pose as three rows a bone into `out` from `offset`. */
+  write(pose, out, offset) {
+    this.bones.forEach(([parent, [x, y, z], spread = 0], i) => {
+      const m = this.at[i], r = pose[i] ?? [0, 0, 0], held = i ? this.bones[parent][2] ?? 0 : 0;
+      m.makeRotationFromEuler(this.euler.set(...r));
+      if (spread) m.multiply(this.turn.makeRotationZ(-spread));
+      if (held) m.premultiply(this.turn.makeRotationZ(held));
+      m.setPosition(x + (i ? 0 : pose.move?.[0] ?? 0), y + (i ? 0 : pose.move?.[1] ?? 0), z + (i ? 0 : pose.move?.[2] ?? 0));
+      m.multiply(this.back.makeTranslation(-x, -y, -z));
+      if (i) m.premultiply(this.at[parent]);
+      const e = m.elements;
+      for (let row = 0; row < 3; row++) for (let c = 0; c < 4; c++) out[offset + (i * 3 + row) * 4 + c] = e[c * 4 + row];
+    });
+  }
+}
+/** The poses of a kind of body, one a row, read by the vertex shader. */
+export class Poses {
+  constructor(rig, rows) {
+    this.rig = rig; this.width = rig.bones.length * 3; this.data = new Float32Array(this.width * 4 * rows);
+    this.texture = new THREE.DataTexture(this.data, this.width, rows, THREE.RGBAFormat, THREE.FloatType);
+    this.texture.needsUpdate = true;
+  }
+  set(row, pose) { this.rig.write(pose, this.data, row * this.width * 4); this.texture.needsUpdate = true; }
+}
+
+const skinning = `
+attribute vec4 dye; attribute vec3 tie; attribute float row; attribute vec3 wearA, wearB, wearC;
+uniform highp sampler2D poses;
+varying vec4 vDye; varying vec3 vRest;
+mat4 boneAt(float b, int r){int c=int(b+.5)*3;return transpose(mat4(texelFetch(poses,ivec2(c,r),0),texelFetch(poses,ivec2(c+1,r),0),texelFetch(poses,ivec2(c+2,r),0),vec4(0.,0.,0.,1.)));}
+mat4 posed(){int r=int(floor(row));float f=fract(row);mat4 a=boneAt(tie.x,r)*(1.-tie.z)+boneAt(tie.y,r)*tie.z;
+ if(f<.02)return a;return a*(1.-f)+(boneAt(tie.x,r+1)*(1.-tie.z)+boneAt(tie.y,r+1)*tie.z)*f;}
+`;
+/** A standard material whose vertices follow the poses, and its twin for shadows. */
+export function bodyMaterial(poses, { map = null, roughness = .82, cloth = true } = {}) {
+  const uniforms = { poses: { value: poses.texture } };
+  const pose = (shader, limbs) => {
+    Object.assign(shader.uniforms, uniforms);
+    shader.vertexShader = skinning + shader.vertexShader
+      .replace('#include <beginnormal_vertex>', 'mat4 limbs=posed();vec3 objectNormal=mat3(limbs)*normal;')
+      .replace('#include <begin_vertex>', `vec3 transformed=(${limbs}*vec4(position,1.)).xyz;
+       vRest=position;vec3 wear=dye.a<.5?vec3(1.):dye.a<1.5?wearA:dye.a<2.5?wearB:wearC;vDye=vec4(dye.rgb*wear,dye.a);`);
+  };
+  const material = new THREE.MeshStandardMaterial({ map, roughness, metalness: 0 });
+  material.onBeforeCompile = shader => {
+    pose(shader, 'limbs');
+    shader.fragmentShader = 'varying vec4 vDye; varying vec3 vRest;\n' + shader.fragmentShader
+      .replace('#include <map_fragment>', `#include <map_fragment>
+       diffuseColor.rgb*=vDye.rgb;`)
+      .replace('#include <normal_fragment_maps>', cloth ? `#include <normal_fragment_maps>
+       if(vDye.a>.5&&vDye.a<2.5){
+        // Folds hang from the shoulder and the belt; near the eye the weave shows.
+        float near=1.-smoothstep(9.,30.,length(vViewPosition)),turn=atan(vRest.x,vRest.z);
+        float hang=cos(turn*17.+sin(vRest.y*5.)*1.3)*.5+cos(turn*29.+vRest.y*7.)*.3;
+        normal=normalize(normal+normalize(cross(normal,vec3(0.,1.,0.))+1e-4)*hang*.34*near);
+        diffuseColor.rgb*=1.-.13*near*(.5-.5*hang);
+        float weave=sin(vRest.y*900.)*sin(turn*420.);diffuseColor.rgb*=1.+.035*weave*(1.-smoothstep(1.5,5.,length(vViewPosition)));
+       }` : '#include <normal_fragment_maps>');
+  };
+  const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+  depth.onBeforeCompile = shader => pose(shader, 'posed()');
+  return { material, depth };
+}
+/** Many bodies of one shape. `wear` lists [A, B, C] colours, `rows` the pose of each. */
+export function troop(shape, skin, count, { shadow = true } = {}) {
+  const g = shape.clone(), mesh = new THREE.InstancedMesh(g, skin.material, count);
+  const colours = ['wearA', 'wearB', 'wearC'].map(name => { const a = new THREE.InstancedBufferAttribute(new Float32Array(count * 3).fill(1), 3); g.setAttribute(name, a); return a; });
+  const rows = new THREE.InstancedBufferAttribute(new Float32Array(count), 1);
+  rows.setUsage(THREE.DynamicDrawUsage); g.setAttribute('row', rows);
+  mesh.customDepthMaterial = skin.depth; mesh.castShadow = shadow; mesh.receiveShadow = true; mesh.frustumCulled = false;
+  mesh.userData = { rows, dress: (i, ...hues) => hues.forEach((hue, k) => { colour.set(hue); colours[k].setXYZ(i, colour.r, colour.g, colour.b); }) };
+  return mesh;
+}

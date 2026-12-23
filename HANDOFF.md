@@ -1,5 +1,34 @@
 # Ager Romanus handoff
 
+## 2.0.0 · The magistrate in person
+
+Three playable scenes (a chariot race, a play, a speech), the rules that make them matter, and modelled people in the street.
+
+### Where things are
+
+* **Rules**: `src/games.js` (orders `games.open`, `games.close`) and `src/contio.js` (`civic.speech`). Both need `civicRevision: 'civic-v4'`, which new campaigns get. **Neither adds world state**: the duty, the race waiting to be run, the palms and the promise are all read from the journal. `gamesDay` and `contioDay` run in `civicDay`. JavaScript only, like the rest of the civic year.
+* **What an order carries**: a speech carries the choices and how many words were heard (`lines`, `voices`, `heard`, five digits each) and the simulation works out the worth in `weighSpeech`. A race carries only the place. `linesFor` and the effect tables are therefore rules: changing them for a released choice changes replays.
+* **The race**: `src/race-model.js` is pure, seeded and stepped at 1/60 s. `drive` is the hired driver, `step` the physics. Tuned on scripted drivers: whipping all the way comes last, reining in at the posts wins about a third of the time against `normal` rivals. `pace` is the difficulty.
+* **The scenes**: `src/stage/`. `sculpt.js` turns a list of masses into a skinned mesh (surface nets) and draws instances whose poses come from a texture; `creatures.js` holds the horse, the people and their movements; `set.js` sky, light, trees, houses, dust; `race-scene.js` and `contio-scene.js` the two places (a play is the second with `play` set); `layer.js` the window, keys, touch and the frame clock; `stage-sound.js` crowd and hooves. They use their own WebGL renderer, made on entry and released on leaving. `body.staged` stops the town's renderer and the calendar.
+* **Screens**: `src/race-ui.js`, `src/contio-ui.js`, `src/play-ui.js`, `src/games-ui.js`; `openStage` in `src/main.js`; the last section of `styles.css`.
+* **The street**: `src/street-company.js` draws the bodies within nine parcels of the walker; `figure` in `src/scene-activity.js` marks the parts they replace (`p.body`, `a.near`). Ground detail is in the composite shader of `src/scene-walk.js` (`footingHeight`).
+* **Pictures**: `src/stage-plates.js` holds four pictures taken from the scenes.
+* **For tests and tours**: `window.__AGER_RACE__`, `__AGER_CONTIO__`, `__AGER_PLAY__` while a scene is open.
+
+### Checks
+
+Unit: 1,053 tests pass, without `rust-core.test.js`; the Rust core did not change. Browser: 95 of the 97 checks passed in one run and the other two, `lessons` and `forced-recovery`, pass when run alone; both had failed under load. New: `tests/games.test.js`, `contio.test.js`, `race-model.test.js`, `stage.browser.mjs`, and a chapter in `guided-year`. Saves and replays made on day 240 with 1.88.0 in all 21 campaigns give the same hashes here, and still match 200 days later. The staged single file was opened once more: the race and the speech are drawn, with no page error.
+
+Where Playwright's own Chromium is missing, the suite's children need the preload too: `NODE_OPTIONS="--import $PWD/tools/playwright-system-chrome.mjs" node tools/browser-suite.mjs --keep-going`.
+
+### Known and left alone
+
+* Nobody has raced with a thumb or a real GPU, and nobody has listened to the crowd or the hooves. Everything was drawn on a software rasteriser. The scene lowers its resolution, then drops its shadows, when frames take longer than 34 ms.
+* The town behind both scenes is a type, not the player's own.
+* Balance rests on scripted drivers and on a search of all speeches. No person has played a term with these rules.
+* A finished race is taken at the client's word, as every order is in a single-player game.
+* Where the software renderer draws the town, stalls and jars keep their simplest shapes.
+
 ## 1.88.0 · In plain sight
 
 A sixth interface pass. Panels, trays, lenses, map scales and parcel cards were opened in Ostia at 1280 by 800 and 390 by 844, from day 0 into the third year, with the guided year, a lesson, a story, the tour, a street and a house. No simulation rule changed.

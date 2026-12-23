@@ -1,6 +1,9 @@
 import { beginTour } from './town-tour.js';
 import {STORY_LIMIT,storyClock,storyFor} from './embassies.js';
 import {showStory,storyLink} from './embassy-ui.js';
+import {hasGames} from './games.js';
+import {showGames,showFreeRace,gamesLink,gamesCard} from './games-ui.js';
+import {runContio,contioLink,contioCard} from './contio-ui.js';
 import {removableWork} from './sim.js';
 import {housingLens} from './settlement-ui.js';
 import {bindWalkStick} from './walk-stick.js';
@@ -691,8 +694,8 @@ function showScene(event, plate, scene, opens = 'chronicle') {
   setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 400); }, 9000);
 }
 function notify(text, error = false, icon = null, kind = '') {
-  // An open story tells its own outcome.
-  if ($('dialog.civic-story[open]')) return;
+  // An open story, and a scene, tell their own outcome.
+  if ($('dialog.civic-story[open],.stage')) return;
   text = readable(text);
   if (error && icon !== 'military') sound.cue('refuse');
   if (panel) {
@@ -994,7 +997,7 @@ function closeFlow() { flowOpen = null; $('#flow-pop').hidden = true; }
 const HUBS = {
   town: ['Overview', [['advisors', 'At a glance', 'advisors'], ['resources', 'Works & trades', 'resources'], ['water','Water supply','water'], ['provisions', 'Provisions', 'bread'], ['weather','Weather & soil','rain'], ['almanac', 'Farmer’s year', 'spring']]],
   people: ['People', [['people', 'Households', 'people'], ['tenants', 'Land & tenants', 'estate'], ['realm:house', 'Your house', 'domus'], ['realm:gods', 'Gods & vows', 'temple'], ['society', 'Civic registers', 'sella']]],
-  council: ['Council', [['council', 'Petitions', 'petition'], ['economy', 'Accounts', 'economy'], ['realm:arms', 'Defence', 'shield'], ['quarter', 'Night watch', 'firewatch'], ['signals','Signal fires','tower'], ['realm:rome', 'Rome', 'rome']]],
+  council: ['Council', [['council', 'Petitions', 'petition'], ['economy', 'Accounts', 'economy'], ['realm:arms', 'Defence', 'shield'], ['quarter', 'Night watch', 'firewatch'], ['signals','Signal fires','tower'], ['stage','Forum & games','rostra'], ['realm:rome', 'Rome', 'rome']]],
   trade: ['Trade & neighbours', [['realm:trade', 'Markets & carriers', 'ship'], ['fair','Market day','market'], ['realm:peoples', 'Border peoples', 'peoples'], ['region', 'Neighbours & supply', 'region']]],
   records: ['Records', [['chronicle', 'Chronicle', 'chronicle'], ['timeline', 'Timeline', 'clepsydra'], ['history', 'Compendium', 'history'], ['howto', 'How to play', 'howto']]],
 };
@@ -1054,7 +1057,7 @@ function updateGoals() {
     lessonCelebrated = true; progress.lessons[set.lesson.id] = true; saveProgress(); paused = true; if (!panel) openPanel('goals');
   }
   if (card.hidden) return;
-  const html = goalsCard(world, { seen: uiSeen }, progress) + storyLink(world, true);
+  const html = goalsCard(world, { seen: uiSeen }, progress) + storyLink(world, true) + (remote.view || lessonOf(world) || !unlocked('panel', 'stage') ? '' : gamesLink(world) + contioLink(world));
   announceDispute();
   if (html !== goalsHTML) { goalsHTML = html; card.innerHTML = html; paintIcons(card); }
 }
@@ -1954,6 +1957,11 @@ function renderPanelBody() {
     openWeather(body,world,weatherState,issue,townName());
     return;
   }
+  if (panel === 'stage' && hasGames(world)) {
+    setHeader('rostra', 'Forum & games', 'Where the town sees its magistrate');
+    body.innerHTML = `<div class="register">${contioCard(world)}${gamesCard(world)}</div>`;
+    paintIcons(body); return;
+  }
   if(panel==='signals'&&canSignal(world)){
     setHeader('tower','Signal fires','Lookouts and early warning');
     openSignals(body,world,signalState,issue,townName());
@@ -2079,7 +2087,7 @@ const panelKey = () => panel === 'realm' ? `realm:${realmTab()}` : panel;
 /** The tabs of a hub the player may open now: realm tabs need the realm ruleset, lessons show only what they teach. */
 function hubTabs(hub) {
   const lesson = started ? lessonOf(world) : null;
-  return HUBS[hub][1].filter(([key]) => { const base = key.split(':')[0]; return unlocked('panel', key) && (base !== 'realm' || world?.settlement?.realm) && (key !== 'weather' || canTend(world)) && (key !== 'signals' || canSignal(world)) && (key !== 'quarter' || watchAvailable(world)) && (key !== 'water' || waterAvailable(world)) && (key !== 'fair' || canFair(world)) && (key !== 'provisions' || world?.economy) && (key !== 'realm:peoples' || world.settlement.realm.peoples.length) && (!lesson || base === 'history' || lesson.panels.includes(base)); });
+  return HUBS[hub][1].filter(([key]) => { const base = key.split(':')[0]; return unlocked('panel', key) && (base !== 'realm' || world?.settlement?.realm) && (key !== 'weather' || canTend(world)) && (key !== 'signals' || canSignal(world)) && (key !== 'stage' || hasGames(world) && !remote.view) && (key !== 'quarter' || watchAvailable(world)) && (key !== 'water' || waterAvailable(world)) && (key !== 'fair' || canFair(world)) && (key !== 'provisions' || world?.economy) && (key !== 'realm:peoples' || world.settlement.realm.peoples.length) && (!lesson || base === 'history' || lesson.panels.includes(base)); });
 }
 function openHub(hub) { const tabs = hubTabs(hub); if (tabs.length) openPanel(tabs.some(([k]) => k === lastTab[hub]) ? lastTab[hub] : tabs[0][0]); }
 function renderHubTabs() {
@@ -2120,6 +2128,7 @@ function paletteEntries() {
         run: () => { setViewLevel('city'); lens.click(); } });
     }
   }
+  if (started && hubTabs('council').some(([k]) => k === 'stage')) out.push({ label: 'Give the games', alias: 'race chariot circus play ludi', hint: 'Council', icon: 'quadriga', run: () => action('games') }, { label: 'Speak in the forum', alias: 'contio speech rostra', hint: 'Council', icon: 'rostra', run: () => action('contio') });
   out.push({ label: 'Picture mode', alias: 'save png photo', hint: 'View', icon: 'camera', run: () => togglePhoto(true) });
   if (renderer.enterWalk && !lessonOf(world)) out.push({ label: 'Walk the streets', hint: 'View', icon: 'walk', run: () => toggleWalk(true) });
   if (!walking()) for (const g of availableWorks(lessonOf(world))) {
@@ -2442,6 +2451,7 @@ function updateWalk() {
     lines.push(`<button data-action="street-inspect" data-site="${site}">Inspect ${e(BUILDINGS[kind]?.name??kind)}</button>`);
     if (!night && kind==='market') lines.push(brokerPanel(world));
     if (!night && kind==='forum') {
+      if (hasGames(world) && !remote.view) lines.push('<button data-action="contio">Mount the platform and speak</button>');
       if (world.decisions.length) lines.push(`<button data-panel="council">Hear ${e(world.decisions[0].title??'a petition')}</button>`);
       const rival=canvasser(world);
       if (rival && world.civic) lines.push(`<button data-panel="society">${e(rival.name)} is canvassing · See the race</button>`);
@@ -2570,6 +2580,16 @@ function openStory() {
   });
 }
 
+/** The games and the speech take the whole window: the town rests until they are over. */
+function openStage(name) {
+  if (!started || remote.view || lessonOf(world) || !unlocked('panel', 'stage') || !hasGames(world)) return;
+  if (panel) closePanel();
+  if (walking()) toggleWalk(false);
+  paused = true; budget = 0; updateHUD();
+  sound.cue('open');
+  (name === 'games' ? showGames : runContio)(world, { issue, settings, sound, onDone: () => { updateHUD(true); $('#world')?.focus({ preventScroll: true }); } });
+}
+
 async function action(name, el = null) {
   switch (name) {
     case 'province-remit': if(world.options.scenario===SICILY_ID)issue({type:'logistics.remit',quantity:provincialDuty(world).remaining});break;
@@ -2666,7 +2686,7 @@ async function action(name, el = null) {
       if (rules.settlementRevision) content = enlargedContent(content);
       if (surveySite) content=surveyContent(content,surveySite);
       if (scenario === 'fregellae-209' && rules.settlementRevision && content.scenarios[scenario].office === 'fregellae-magistracy') content = fregellaeContent(content);
-      if(rules.settlementRevision&&!coverageGap&&$('#civic-year').checked&&(scenario===GENERATED_SCENARIO.id||Object.hasOwn(mandates,scenario))) rules.civicRevision='civic-v3';
+      if(rules.settlementRevision&&!coverageGap&&$('#civic-year').checked&&(scenario===GENERATED_SCENARIO.id||Object.hasOwn(mandates,scenario))) rules.civicRevision='civic-v4';
       const options = { historyMode: $('#history-mode').value, scenario, content, ...rules, ...(chosenEra && rules.settlementRevision && TOWNS[scenario]?.eras?.[chosenEra - 1] ? { era: chosenEra } : {}) };
       let candidate=createWorld(seed,options);
       // The town redrawn on its real ground, with its lots and its stone, written into the campaign's content.
@@ -2753,6 +2773,8 @@ async function action(name, el = null) {
     }
     case 'tour': openTour(); break;
     case 'story': openStory(); break;
+    case 'games': case 'contio': openStage(name); break;
+    case 'free-race': showFreeRace({ settings, sound }); break;
     case 'case-order': issue({type:'civic.case',site:el.dataset.site,stage:Number(el.dataset.stage),choice:Number(el.dataset.choice)});break;
     case 'gate-watch': issue({type:'civic.gates',barred:el.dataset.watch==='true'});break;
     case 'open-home': {
@@ -3165,7 +3187,7 @@ document.addEventListener('keydown', ev => {
   }
   if ((ev.ctrlKey || ev.metaKey) && !ev.shiftKey && !ev.altKey && ev.key.toLowerCase() === 'z' && started && !panel && !ev.target.closest?.('input,textarea,[contenteditable]')) { ev.preventDefault(); action('undo-road'); return; }
   if (ev.defaultPrevented || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing) return;
-  if (ev.target.closest?.('dialog.campaign-briefing[open],dialog.civic-story[open],#town-atlas[open]')) return;
+  if (ev.target.closest?.('dialog.campaign-briefing[open],dialog.civic-story[open],dialog.stage-plan[open],#town-atlas[open]')) return;
   const keysOpen = !$('#keys').hidden;
   const dialog = keysOpen ? $('#keys') : panel ? $('#modal') : null;
   // A field keeps every key. A focused button keeps only the keys that work it, so that a click on the HUD does
@@ -3302,8 +3324,11 @@ function districtSounds(context) {
 }
 
 // ── Main loop ───────────────────────────────────────────────────────────────
-let lastTime = performance.now(), budget = 0, lastDistrict = 0;
+let stageUp = false, lastTime = performance.now(), budget = 0, lastDistrict = 0;
 function loop(time) {
+  // Nothing of the town is seen or heard while a great scene fills the window.
+  if (document.body.classList.contains('staged')) { lastTime = time; if (!stageUp) { stageUp = true; renderer.setVisible(false); sound.setAmbience({ paused: true }); } requestAnimationFrame(loop); return; }
+  if (stageUp) { stageUp = false; renderer.setVisible(viewLevel === 'city'); }
   const elapsed = Math.min(0.2, (time - lastTime) / 1e3);
   lastTime = time;
   // In the opening chapters the calendar waits for an order the guide has asked for.

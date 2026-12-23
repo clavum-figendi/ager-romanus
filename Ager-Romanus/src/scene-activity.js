@@ -107,7 +107,7 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
   if(colored&&shape==='cylinder')shape='solid';
   if(colored&&shape==='tunic')shape='robe';
   const surface=colored?(shape==='robe'?'cloth':'figure'):m;
-  const key=`${shape}/${surface}`;if(!parts.has(key))parts.set(key,[]);const list=parts.get(key),p={x,y,z,sx,sy,sz,rx,ry,rz,limb};list.push({a,p,m});a.parts.push(p);return p;
+  const key=`${shape}/${surface}`;if(!parts.has(key))parts.set(key,[]);const list=parts.get(key),p={x,y,z,sx,sy,sz,rx,ry,rz,limb,carried:shape==='pot'};list.push({a,p,m});a.parts.push(p);return p;
  };
  // Townsfolk: tunic and belt, long stola and palla for women, togas for a few
  // citizens on business, children, hair and hats; some carry amphorae or baskets.
@@ -115,7 +115,14 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
  const HAIR=['hair','hairBrown','hair','hairGrey'];
  // A figure some six and a half heads tall. Limbs are tapered capsules hung from the hip and shoulder, so a stride
  // swings from the joint; hands, sandalled feet, a neck, a nose to show which way the head faces, and hair.
+ // Townspeople and drivers are also listed by dress and place, for the bodies shown near a walker (street-company.js).
  const person=(a,color,role=null)=>{
+  const from=a.parts.length,v=figure(a,color,role);
+  if(!['man','woman','citizen'].includes(v))return;
+  for(const p of a.parts.slice(from))p.body=!p.carried;
+  (a.bodies??=[]).push({v,x:0,z:0});
+ };
+ const figure=(a,color,role)=>{
   a.human=true;
   const v=role||(world.living?.war&&a.seed%9===3?'soldier':['man','woman','man','child','woman','citizen','man'][a.seed%7]);
   const k=(v==='child'?.7:1)*(.955+.09*noise(a.seed,53)),woman=v==='woman',soldier=v==='soldier',dress=soldier?'red':v==='citizen'?'toga':color;
@@ -213,7 +220,7 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
     for(const side of [-1,1])for(const y of [.237,.275])add('sphere','gold',side*.018,y,.047,.0025,.0025,.002);
     for(const side of [-1,1]) add('box','leather',side*.018,.287,.034,.007,.035,.006);
    }
-   return;
+   return v;
   }
   if(!portrait)part(a,'sphere',HAIR[a.seed%4],0,.358*k,-.006*k,.029*k,.022*k,.031*k);
   if(v==='warrior'){
@@ -225,12 +232,13 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
    else if(a.culture==='pirate'){blade(.12);part(a,'sphere','red',0,.36,-.004,.031,.018,.032);}
    else if(a.culture==='brigand')part(a,'cylinder','trunk',.068,.24,0,.012,.2,.012);
    else{shield(.055,.1,'wood');spear();part(a,'sphere','bronze',0,.357,0,.032,.025,.033);part(a,'box','red',0,.386,0,.007,.026,.042);}
-   return;
+   return v;
   }
   if(woman){part(a,'sphere',HAIR[a.seed%4],0,.348*k,-.028*k,.014*k,.014*k,.014*k);if(a.seed%3===0)part(a,'sphere',a.seed%2?'red':'linen',0,.362,-.005,.033,.02,.034);}
   else if(a.seed%5===0)part(a,'cylinder','crop',0,.379*k,0,.056*k,.008,.056*k);
   if(v!=='child'&&a.seed%6===2)part(a,'pot','pot',.046,.3,-.012,.34,.34,.34,0,0,.5);
   else if(woman&&a.seed%4===1)part(a,'pot','crop',0,.384,0,.4,.16,.4);
+  return v;
  };
  // Cattle and sheep, and the mules and oxen that work: a barrel, a head carried low, four legs, ears, muzzle and tail.
  const beast=(a,kind,ox=0,oz=0)=>{
@@ -251,10 +259,10 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
     }else part(a,'cylinder','door',s*.17,.11,0,.105,.025,.105,0,0,Math.PI/2);part(a,'cylinder','wood',s*.184,.11,0,.035,.029,.035,0,0,Math.PI/2);part(a,'box','wood',s*.1,.14,.29,.02,.025,.32);}
    for(let j=0;j<3;j++)part(a,'sphere','linen',(j-1)*.07,.23,0,.055,.07,.09).load=true;
    if(detailed){
-    beast(a,'mule',0,.42);
+    const from=a.parts.length;beast(a,'mule',0,.42);for(const p of a.parts.slice(from))p.body=true;
     part(a,'box','leather',0,.28,.42,.16,.025,.041);
    }else{const mule=a.parts.length;part(a,'sphere','cattle',0,.2,0,.07,.075,.15);part(a,'sphere','cattle',0,.27,.15,.035,.04,.06,.5);for(const x of [-.04,.04])for(const z of [-.09,.09])part(a,'cylinder','door',x,.075,z,.011,.14,.011,0,0,0,x>0?1:-1);part(a,'box','leather',0,.27,.0,.12,.02,.04);for(const p of a.parts.slice(mule))p.z+=.4;}
-  const start=a.parts.length;person(a,'ochre','man');for(const p of a.parts.slice(start)){p.z+=.62;p.x+=.12;}
+  const start=a.parts.length;person(a,'ochre','man');for(const p of a.parts.slice(start)){p.z+=.62;p.x+=.12;}Object.assign(a.bodies.at(-1),{x:.12,z:.62});
  };
  const journeys=townJourneys(world,definitions,quality==='low'?36:100),bread=breadJourney(world,definitions),route=patrol(world);
  if(bread)journeys[0]=bread;
@@ -547,11 +555,13 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
    }
    // After dark the streets and fields empty: people are indoors, carts are stabled, hens roost. The watch, fires and ships remain.
    a.asleep=dark&&ABED.has(a.kind);
+   const from=activity.afoot;
+   a.near=!!from&&!!a.bodies&&!a.asleep&&a.visible!==false&&Math.hypot(x-from.x,z-from.z)<from.reach;
    dummy.position.set(x,y+bob,z);dummy.rotation.set(a.kind==='boat'||a.kind==='raidship'?Math.sin(time+a.seed)*.02:a.tilt??0,heading,0);dummy.scale.setScalar(a.visible===false?0:actorScale(a));dummy.updateMatrix();a.matrix??=new THREE.Matrix4();a.matrix.copy(dummy.matrix);
   }
   for(const [key,list]of parts){const mesh=meshes.get(key);let count=0;
    for(const {a,p,m}of list){
-   if(a.culled||a.asleep||a.visible===false||p.load&&!a.loaded)continue;
+   if(a.culled||a.asleep||a.visible===false||p.load&&!a.loaded||p.body&&a.near)continue;
    if(mesh.instanceColor){
     const surface=materials[m];
     mesh.setColorAt(count,surface.color??surface.uniforms.tint.value);

@@ -51,6 +51,8 @@ function play(w) {
     else if (step.id === 'buy') order({ type: 'import', neighbor: w.neighbors.find(n => validateCommand(w, { type: 'import', neighbor: n.id, quantity: 100 }).ok).id, quantity: 100 });
     else if (step.id === 'ration') order({ type: 'ration', enabled: true });
     else if (step.id === 'platform') order(['tenants', 'civic', 'owners'].map(policy => ({ type: 'society.platform', candidate: w.society.player, policy })).find(c => validateCommand(w, c).ok));
+    else if (step.id === 'games') order(['circus', 'comedy'].map(show => ({ type: 'games.open', show, purse: 0, grant: false, bread: false })).find(c => validateCommand(w, c).ok));
+    else if (step.id === 'speech') order({ type: 'civic.speech', lines: '00000', voices: '00112', heard: '77777' });
     else assert.fail(`no way to carry out ${key}`);
   }
   assert.fail(`${w.options.scenario}: the year never ends, stuck at ${log.at(-1).key}`);

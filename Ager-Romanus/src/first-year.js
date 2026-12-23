@@ -2,6 +2,8 @@
 // Read-only. The simulation knows nothing of the guide: every step is judged from the world and its journal, so a
 // guided campaign has the same hash, save and replay as an unguided one with the same orders. What the player has
 // finished is kept beside the save (progress.guides in lessons-ui.js).
+import { hasGames, gamesIssue } from './games.js';
+import { speechIssue } from './contio.js';
 import { command, getBuildings } from './sim.js';
 import { functioning } from './built.js';
 import { connectedRoads, hasRoadAccess } from './transport-graph.js';
@@ -174,6 +176,16 @@ export const CHAPTERS = Object.freeze([
     steps: [
       look('settlers', 'panel', 'people', 'See who lives here, and which of the five conditions still keeps new families away.', 'Open the households'),
       { id: 'party', kind: 'time', text: w => w.living && settlerConditions(w).every(c => c.met) ? `All five conditions hold. The next party can come in ${plural(daysToSettlers(w), 'day')}.` : `The next quarter day is ${plural(daysToSettlers(w), 'day')} away. Until then you can still mend what keeps families out.`, done: w => !w.living || w.living.tally.arrivals > 0 || w.day >= 190 },
+    ],
+  },
+  {
+    id: 'public', title: 'In the public eye', icon: 'rostra', flow: [['quadriga', 'Games'], ['rostra', 'Speech'], ['people', 'Goodwill']],
+    lesson: 'Twice a year the whole town looks at one man. The games are owed to Jupiter, Juno and Minerva, and part of the cost is yours: for the races you may take the reins yourself. In the forum you give an account of the year. Say what the tallies bear out, begin quietly, and mind what you promise.',
+    source: 'Charter of Urso ch. 70 and 71 on the games each magistrate owes; Rhetorica ad Herennium 1.4 and 3.19–27 on the parts of a speech and the use of the voice.',
+    opens: { panels: ['stage'] },
+    steps: [
+      { id: 'games', kind: 'order', panel: 'stage', label: 'Plan the games', skip: w => !hasGames(w) || appointed(w) || !orders(w, 'games.open').length && ['circus', 'comedy'].every(show => gamesIssue(w, { show, purse: 0, grant: false, bread: false })), text: () => 'Under Forum & games, choose a show. The least the law asks is enough. Win the race and the households will remember it.', done: w => orders(w, 'games.open').length > 0 },
+      { id: 'speech', kind: 'order', panel: 'stage', label: 'Go to the forum', skip: w => !hasGames(w) || !w.authority.spend || !!speechIssue(w) && !orders(w, 'civic.speech').length, text: () => 'Call the people together and speak. Hold while the crowd is quiet, let go when it swells.', done: w => orders(w, 'civic.speech').length > 0 },
     ],
   },
   {

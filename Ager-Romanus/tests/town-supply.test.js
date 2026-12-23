@@ -68,6 +68,8 @@ test('the council hears a new dispute every four months for the whole term', () 
   let last = 0;
   for (let day = 10; day <= 1440; day += 10) {
     advance(w, 10);
+    // He owes the town its games: without them he is soon out of office, and hears no disputes.
+    if (day % 360 === 200) ['comedy', 'circus'].some(show => command(w, { type: 'games.open', show, purse: 0, grant: false, bread: false }).ok);
     const h = streetCase(w);
     if (h) { last = w.day; sites.add(h.site); }
     if (h && !h.wait) [1, 2].some(choice => command(w, { type: 'civic.case', site: h.site, stage: h.stage, choice }).ok);
@@ -96,7 +98,7 @@ test('both engines agree on a town cut off from its fields', async () => {
 test('the quarterly disputes are painted, announced on the goals card and answered for by grown men', async () => {
   const { goalsCard } = await import('../src/lessons-ui.js'), { docketPanel } = await import('../src/civic-ui.js'), { spokesman } = await import('../src/residents.js');
   const w = startCampaign('colony');
-  assert.equal(w.options.civicRevision, 'civic-v3');
+  assert.equal(w.options.civicRevision, 'civic-v4');
   let sittings = 0;
   for (; w.day < 1300; advance(w, 5)) {
     w.treasury = 3000;

@@ -33,6 +33,8 @@ export function sampleMap(cell, repeat = 1) {
   t.anisotropy = 4;
   const ready = () => {
     ctx.drawImage(img, 512*(cell%3)+4, 512*Math.floor(cell/3)+4, 504,504,0,0,512,512);
+    // The plank was photographed freshly oiled. Oak and pine out of doors are duller and paler.
+    if (cell === 4) { ctx.globalCompositeOperation = 'saturation'; ctx.globalAlpha = .5; ctx.fillStyle = '#808080'; ctx.fillRect(0,0,512,512); ctx.globalCompositeOperation = 'screen'; ctx.globalAlpha = .2; ctx.fillStyle = '#c9b494'; ctx.fillRect(0,0,512,512); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
     t.needsUpdate = true;
   };
   if (img.naturalWidth) ready(); else img.addEventListener('load', ready, {once:true});

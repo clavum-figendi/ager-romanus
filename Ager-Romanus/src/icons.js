@@ -49,6 +49,10 @@ const SHAPES = {
   settings: g(`<path d="M24 6l3 5 6-1 1 6 5 3-3 5 3 5-5 3-1 6-6-1-3 5-3-5-6 1-1-6-5-3 3-5-3-5 5-3 1-6 6 1z" fill="${P.stone}"/><circle cx="24" cy="24" r="6" fill="${P.cream}"/><circle cx="24" cy="24" r="2.4" fill="${P.goldD}"/>`),
   menu: gm(`<path d="M10 14h28M10 24h28M10 34h28" stroke-width="3"/>`),
   society: g(`<path d="M8 40h32M10 36h28" stroke-width="2"/><path d="M12 36V19M20 36V19M28 36V19M36 36V19" stroke-width="3"/><path d="M8 17l16-9 16 9z" fill="${P.red}"/><path d="M14 16l10-5.6L34 16z" fill="${P.goldL}" stroke-width="1.1"/>`),
+  // A racing car from behind: two wheels, the hide body, the driver leaning over it.
+  quadriga: g(`<circle cx="11" cy="34" r="8" fill="${P.woodL}"/><circle cx="37" cy="34" r="8" fill="${P.woodL}"/><path d="M11 26v16M3 34h16M37 26v16M29 34h16" stroke="${P.woodD}"/><path d="M15 22h18v13a9 5 0 0 1-18 0z" fill="${P.red}"/><path d="M18 22c0-7 2-11 6-11s6 4 6 11z" fill="${P.cream}"/><circle cx="24" cy="8" r="4" fill="${P.woodD}"/>`),
+  // The platform in the forum, and a man speaking from it.
+  rostra: g(`<path d="M4 42V30h40v12z" fill="${P.stoneL}"/><path d="M4 36h40M16 30v6M30 30v6M22 36v6M36 36v6"/><path d="M19 30l2-14h7l3 14z" fill="${P.cream}"/><path d="M28 17l9-7" stroke-width="3" stroke="${P.skin}"/><path d="M21 17l8 9" stroke="${P.red}"/><circle cx="24.5" cy="10" r="4.4" fill="${P.skin}"/>`),
   // The folding chair of a magistrate: office, votes and the registers.
   sella: g(`<path d="M12 24Q24 34 36 42M36 24Q24 34 12 42" stroke="${P.goldD}" stroke-width="4.6"/><path d="M12 24Q24 34 36 42M36 24Q24 34 12 42" stroke="${P.goldL}" stroke-width="2.2"/><path d="M8 17h32v6H8z" fill="${P.redL}"/><path d="M8 17l3-5h26l3 5z" fill="${P.red}"/><path d="M10 23v4M16 23v4M32 23v4M38 23v4" stroke="${P.gold}"/><circle cx="24" cy="33" r="2.6" fill="${P.gold}"/>`),
   door: g(`<path d="M10 42V10h28v32z" fill="${P.stoneL}"/><path d="M15 42V15h18v27z" fill="${P.woodD}"/><path d="M15 15l10 4v26l-10-3z" fill="${P.woodL}"/><path d="M8 10h32M6 42h36" stroke-width="2.4"/><circle cx="22" cy="31" r="1.5" fill="${P.gold}"/>`),

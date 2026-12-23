@@ -5,7 +5,9 @@ import {cases} from './local-cases.js';
 import {promiseDeadline,pledgeStatus} from './public-promise.js';
 import {foodSummary} from './food-summary.js';
 import {beginRoll,validateRoll,anniversaries,rememberHearing} from './residents.js';
-const civicVersion=v=>['civic-v1','civic-v2','civic-v3'].includes(v);
+import {hasGames,gamesDay} from './games.js';
+import {contioDay} from './contio.js';
+const civicVersion=v=>['civic-v1','civic-v2','civic-v3','civic-v4'].includes(v);
 export const appointed=w=>civicVersion(w?.options?.civicRevision)&&w.options.scenario==='tarraco-218'&&w.society?.primaryOffice==='tarraco-prefecture';
 export function beginCivic(w,options){
  if(!Object.hasOwn(options,'civicRevision'))return;
@@ -88,6 +90,7 @@ export function effectText(k){
 }
 export function civicDay(w,ctx){
  anniversaries(w,ctx);
+ if(hasGames(w)){gamesDay(w,ctx);contioDay(w,ctx);}
  const g=w.civic.watch;
  if(w.day%30===0&&g.day!==w.day&&!w.settlement.world.threats.length)g.morale+=Math.sign(60-g.morale)*Math.min(3,Math.abs(60-g.morale));
  if(!localCase(w))return;

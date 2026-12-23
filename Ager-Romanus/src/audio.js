@@ -133,6 +133,8 @@ export class Soundscape {
   if(!this.clips.has(key))this.clips.set(key,(async()=>{try{const url=CLIPS[key](),raw=atob(url.slice(url.indexOf(',')+1)),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);return await this.ctx.decodeAudioData(bytes.buffer);}catch{return null;}})());
   return this.clips.get(key);
  }
+ /** Where a staged scene may send its own noise: the context and the effects bus, or null while sound is off. */
+ stage(){return this.ready()&&this.mix.effects>0?{ctx:this.ctx,out:this.effects}:null;}
  // Mixer previews are explicit gestures, not street events. They may play during
  // a pause, but never override a muted bus, the master or title preference.
  canAudition(bus){
