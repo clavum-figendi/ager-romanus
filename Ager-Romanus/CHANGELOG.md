@@ -1,5 +1,45 @@
 # Ager Romanus · Changelog
 
+## 2.2.0 · Many countries
+
+Towns, land and people now differ as their countries did. Nothing about the rules has changed, and saves and replays carry on as they were.
+
+**Buildings**
+
+- **Each of the eighteen towns** has its own mix of house types, wall materials, roofs and colours. New types: hipped-roof houses, rows, cottages, Greek courtyard houses, tower houses, round-ended houses, longhouses, dry-stone houses and timber-framed houses. Roofs are tile, thatch, shingle or beaten clay.
+- **Poor, middling and landed families** live in different houses, and builders vary the size, windows, yard and trim.
+- **Age and upkeep show.** Paint bleaches and streaks, plaster falls and shows mud brick or stone, damp and mud rise at the foot, moss and new tiles spot the roofs. A house in bad repair looks it.
+- **Temples** follow their people: high Italian podiums, Doric and Ionic fronts, Punic courts with twin pillars, square Gallic shrines.
+
+**Land**
+
+- **Rock** is limestone, tuff, slate or river cobbles by place, and town walls are laid in squared or many-sided blocks.
+- **Twenty-eight things of the open country** stand where they belong: tumuli, tombs, stelae, tophets, pillar tombs, barrows, talayots, limekilns, charcoal clamps, threshing floors, folds, terraces, beehives, haystacks, nets, salt heaps, altars, milestones, herms, springs, ruins, steaming vents and more.
+- **Rivers carry their soil.** The Tiber is yellow, the Po brown. Rivers mix into the sea at their mouths.
+- **Mountains** on the horizon have ridges, gullies, woods at the foot and broken skylines.
+
+**People, beasts and goods**
+
+- **Dress, hair and complexion** by region: Greek mantles, Punic tunics and caps, Gallic breeches and checks, Spanish cloaks, country hats and hooded cloaks.
+- **Arms** by date and people. Before Marius a town's men are armed each at his own cost; after him alike. Italians, Gauls, Iberians, Libyans and pirates come with their own.
+- **Cattle, sheep and goats** in the breeds and colours of the country; dogs with the flocks.
+- **Carts, boats and jars** by region: solid wheels, spokes and wicker; coasters, towed and flat river barges, fishing boats, horse-headed prows.
+
+**Rooms, circus and forum**
+
+- **Rooms** have real relief on plaster, wood, stone and clay, and the colours of the place. The people in them are the modelled ones of the street, in local dress.
+- **The circus**: plank stands on scaffolding, a dressed tribunal, turning posts with bronze rings, statues, booths and carts, and the town with its walls and mountains behind. A race from the title page is run at a different town each time.
+- **The forum**: covered walks with shops in the custom of the place, a council house, honorary statues, stalls and notice boards. The play has a new painted front.
+
+**Mended**
+
+- Dark specks no longer cover distant stony hills.
+- The bright lines in the corners of rooms are nearly gone.
+
+**On slower machines**
+
+- The town, country and rooms show the local differences at High and Ultra with a working graphics card. Low, and machines without a card, keep the lighter pictures. The circus and forum have them at every setting, with less detail on phones.
+
 ## 2.1.0 · A closer look
 
 Every scale of the game has been redrawn in finer detail. Nothing about the rules has changed, and saves and replays carry on as they were.

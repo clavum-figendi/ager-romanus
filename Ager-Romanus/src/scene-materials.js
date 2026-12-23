@@ -247,7 +247,7 @@ function fieldstone(){
   const bed=(y+.22*x+.1*wave(x,y,z))*6.5,ledge=Math.abs(bed-Math.floor(bed)-.5);return k*(1+.07*wave(x,y,z)+.03*wave(x*2.7,y*2.7,z*2.7)+.014*wave(x*7.1,y*7.1,z*7.1))-.05*Math.max(0,1-ledge*7);};
  const cut=detail=>{const stone=new THREE.IcosahedronGeometry(1,detail),p=stone.attributes.position,n=stone.attributes.normal,v=new THREE.Vector3(),s=new THREE.Vector3(),t=new THREE.Vector3(),a=new THREE.Vector3(),b=new THREE.Vector3(),e=detail>2?.03:.2;
   for(let i=0;i<p.count;i++){
-   v.fromBufferAttribute(p,i).normalize();s.set(-v.z,.001,v.x).normalize();t.crossVectors(v,s);const at=(q,u,w)=>{q.copy(v).addScaledVector(s,u).addScaledVector(t,w).normalize();return q.multiplyScalar(reach(q.x,q.y,q.z));};
+   v.fromBufferAttribute(p,i).normalize();s.set(...(Math.abs(v.y)>.999?[1,0,0]:[-v.z,0,v.x])).normalize();t.crossVectors(v,s);const at=(q,u,w)=>{q.copy(v).addScaledVector(s,u).addScaledVector(t,w).normalize();return q.multiplyScalar(reach(q.x,q.y,q.z));};
    // The slope is read from the shape itself, so beds and arrises stay crisp however few the faces.
    at(a,e,0).sub(at(b,-e,0));const along=a.clone();at(a,0,e).sub(at(b,0,-e));along.cross(a).normalize();if(along.dot(v)<0)along.negate();
    n.setXYZ(i,along.x,along.y,along.z);v.multiplyScalar(reach(v.x,v.y,v.z));p.setXYZ(i,v.x,v.y,v.z);

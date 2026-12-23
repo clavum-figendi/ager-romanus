@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import {TREE,TREE_ATLAS_COLUMNS} from './city-sprites.js';
 import {AGEING,agedMaterial} from './scene-materials.js';
 import {weathered} from './art-palette.js';
+import {wearSurface} from './forge.js';
 
 
 const daylitVertex=`uniform vec3 sunDirection;varying vec2 surfaceUV;varying float daylight;
@@ -35,8 +36,7 @@ export function createCityArt(materials,geometries,load,budget,season,forge=null
   materials[agedMaterial(name,stage)]=surfaceMaterial(budget,imbrex,new THREE.Color(name==='roofDark'?'#e6dcd4':'#ffffff').lerp(new THREE.Color(weathered('#ffffff',stage,true)),.5));
  const glarea=load('glarea',srgb,true);
  materials['forum-court']=surfaceMaterial(budget,glarea,'#f2ece0');
- materials.ashlar=wallSurface(false);
- materials.polygonal=wallSurface(true);
+ for(const [name,surface] of [['ashlar','stone'],['polygonal','polygon']])materials[name]=forge?wearSurface(new THREE.MeshStandardMaterial({roughness:.93}),surface,forge):wallSurface(name==='polygonal');
  geometries.doric=doricShaft();
  const shaft=[[.051,0],[.052,.026],[.040,.038],[.045,.054],[.035,.070],[.033,.17],[.028,.64],[.031,.67],[.039,.684],[.045,.705],[.046,.72]];
  geometries.tuscanColumn=new THREE.LatheGeometry(shaft.map(([r,y])=>new THREE.Vector2(r,y)),budget==='economy'?6:22);
@@ -63,9 +63,11 @@ vec3 seasonal=season>2.5?vec3(.91,.95,.97):season>1.5?vec3(1.06,.98,.89):vec3(1.
 }`});
  materials.flora=floraMaterial(time,season,materials.paintedTrees.uniforms.leafTone);
  // River and sea: depth from the shore grid deepens the colour; glints and foam lines drift.
- for(const sea of [false,true])materials[sea?'sea':'water']=new THREE.ShaderMaterial({uniforms:{time,sea:{value:sea?1:0},tone:{value:new THREE.Vector3(1,1,1)}},
-  vertexShader:'attribute float shore,bankHeight;varying float depth,bed;varying vec2 location;void main(){depth=shore;bed=bankHeight;location=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`varying float depth,bed;varying vec2 location;uniform float time;uniform float sea;uniform vec3 tone;
+ // One water: `salt` runs from the river's (0) to the sea's (1), and a river carries the soil of its country (`silt`, and how much).
+ const waters={time,tone:{value:new THREE.Vector3(1,1,1)},freshTone:{value:new THREE.Vector3(1,1,1)},silt:{value:new THREE.Vector4()}};
+ for(const kind of ['water','sea'])materials[kind]=new THREE.ShaderMaterial({uniforms:waters,
+  vertexShader:'attribute float shore,bankHeight,salt;varying float depth,bed,sea;varying vec2 location;void main(){depth=shore;bed=bankHeight;sea=salt;location=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`varying float depth,bed,sea;varying vec2 location;uniform float time;uniform vec3 tone,freshTone;uniform vec4 silt;
 float hash(vec2 v){return fract(sin(dot(v,vec2(41.7,289.1)))*23421.37);}
 float flowNoise(vec2 p){vec2 c=floor(p),v=fract(p);v=v*v*(3.-2.*v);return mix(mix(hash(c),hash(c+vec2(1.,0.)),v.x),mix(hash(c+vec2(0.,1.)),hash(c+1.),v.x),v.y);}
 void main(){
@@ -85,7 +87,7 @@ void main(){
  float channel=smoothstep(-.09,mix(.38,1.54,sea),shore);
  vec3 edge=mix(vec3(.076,.203,.184),vec3(.078,.364,.35),sea);
  vec3 deep=mix(vec3(.017,.102,.137),vec3(.009,.059,.133),sea);
- vec3 c=mix(edge,deep,channel)*tone*(.73+.39*pool+.27*light);
+ vec3 c=mix(edge,deep,channel)*mix(freshTone,tone,sea)*(.73+.39*pool+.27*light);c=mix(c,silt.rgb*mix(1.25,.8,channel)*(.7+.42*pool+.3*light),silt.a*(1.-sea));
  // Intersect refracted ridges on the bed. Fade in deep water and at distance.
  vec2 rays=q*19.+vec2(chop,ripple)*1.9;
  float lens=abs(sin(rays.x+t*.7)+cos(rays.y-.4*t)+sin(dot(rays,vec2(.61,.76))-t));
@@ -93,7 +95,7 @@ void main(){
  c+=vec3(.094,.122,.082)*caustic*lod*(1.-channel);
  float glint=smoothstep(.695,.88,light)*smoothstep(.28,.69,gust);
  float crest=smoothstep(.63,.78,ripple)*smoothstep(.53,.76,chop);
- c+=vec3(.056,.089,.116)*(sweep-.25)+vec3(.72,.73,.62)*(glint+.33*crest)*lod;
+ c+=vec3(.056,.089,.116)*(sweep-.25)+vec3(.72,.73,.62)*(glint+.33*crest)*lod*mix(.3,1.,sea);
  float wash=shore+.037*sin(3.*t+pool*14.)+.051*(ripple-.5);
  float rim=1.-smoothstep(.006,.077,abs(wash+.018));
  float lace=1.-smoothstep(.002,.022,abs(wash-.073));

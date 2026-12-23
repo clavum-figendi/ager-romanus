@@ -7,7 +7,9 @@ import * as THREE from 'three';
 export const SURFACES = Object.freeze(Object.fromEntries([
   ['plaster', 3.2, .035], ['stone', 4, .05], ['roof', 4.4, .13], ['hewn', 2, .02], ['wood', 1.8, .02], ['earth', 4, .06], ['gravel', 3.6, .06], ['grass', 3, .08],
   ['basalt', 5.6, .08], ['linen', .5, .0022], ['marble', 3, .012], ['rubble', 3.4, .09], ['thatch', 2, .06], ['bark', 1.4, .05], ['tilth', 4, .16], ['clay', 1, .008],
-  ['karst', 7, .3]
+  ['karst', 7, .3],
+  // How else people built, and what else the ground is made of.
+  ['adobe', 3, .05], ['polygon', 5, .12], ['cobble', 3, .1], ['daub', 2.4, .035], ['shingle', 2, .05], ['signinum', 2, .008], ['tuff', 6, .13], ['schist', 6, .075]
 ].map(([name, metres, depth], layer) => [name, Object.freeze({ layer, metres, depth })])));
 
 const bake = /* glsl */`
@@ -96,13 +98,39 @@ void main(){
   float w=.05*(F(p,5.)-.5),r=.5+.5*cos((p.x+w)*6.2832*9.),clod=F(p+.2,26.),v=V(p,40.,.9).x;h=.15+.5*r+.3*(clod-.5)+.12*smoothstep(0.,.2,v);c=vec3(.52,.40,.275)*(.62+.42*r+.5*(clod-.5)+.12*grain);
  }else if(layer<15.5){ // Thrown clay: turning lines and flecks
   float turn=N(vec2(3.,p.y*90.),90.);h=.6+.14*(turn-.5)+.08*(fine-.5);c=vec3(.86)*(.90+.10*mid+.10*(turn-.5)+.1*(fine-.5));c*=1.-.14*smoothstep(.7,.95,F(p+.3,60.,2.));
- }else{ // Limestone breaking through a hillside: weathered ribs along the bedding, sharp fragments, thin soil between
+ }else if(layer<16.5){ // Limestone breaking through a hillside: weathered ribs along the bedding, sharp fragments, thin soil between
   vec2 w=p+.05*(vec2(F(p+.2,4.),F(p+.6,4.))-.5);float rib=1.-abs(2.*F(w*vec2(1.,2.),4.)-1.),cut=abs(F(w*vec2(2.,1.)+.3,8.,4.)-.5);
   float solid=smoothstep(.66,.86,rib)*smoothstep(.0,.05,cut),pock=smoothstep(.6,.8,F(p+.4,40.,3.));vec3 lime=vec3(.80,.77,.69)*(.74+.26*mid+.3*(fine-.5));lime=mixed(lime,vec3(.55,.55,.50),smoothstep(.48,.72,F(p+.8,9.))*.6);
   h=.2+.16*(fine-.5)+.1*(mid-.5);c=vec3(.60,.53,.39)*(.72+.34*mid+.22*(grain-.5));
   float top=.36+.5*solid+.18*(mid-.5)+.12*(fine-.5)-.16*pock,m=smoothstep(.12,.45,solid);c=mixed(c,lime*(1.-.24*pock),m);h=mix(h,top,m);
   for(float i=0.;i<4.;i++){vec3 v=V(p+i*.29+.012*vec2(mid,fine),11.*pow(1.7,i),.95);float keep=step(.62-.08*i,v.y),slab=smoothstep(.03,.16,v.x),t=.3+(.34-.06*i)*slab*(.7+.5*fract(v.y*41.))+.06*(fine-.5),k=keep*smoothstep(.02,.07,v.x)*step(h,t);
    c=mixed(c,mix(lime,vec3(.66,.60,.50),fract(v.y*17.))*(.80+.3*fract(v.y*29.)),k);h=mix(h,t,k);}
+ }else if(layer<17.5){ // Sun-dried brick in mud mortar, its edges washed soft by the rain
+  vec4 b=courses(p+.004*vec2(mid,fine),26.,7.,.22);float edge=smoothstep(.0012,.011+.005*mid,b.x),straw=smoothstep(.78,.9,N(vec2(p.x*90.,p.y*260.),90.)),hole=smoothstep(.76,.9,F(p+b.y,40.,3.));
+  h=.2+(.46+.12*(b.y-.5))*edge+.16*(fine-.5)-.18*hole;c=mix(vec3(.70,.57,.42),vec3(.81,.69,.53),b.y)*(.84+.2*mid+.2*(fine-.5));c=mixed(vec3(.66,.56,.43)*(.8+.3*fine),c,edge);c=mixed(c,vec3(.80,.70,.48),straw*.5);c*=1.-.3*hole;
+ }else if(layer<18.5){ // Limestone polygons fitted dry, faces hammered rough
+  vec3 v=V(p+.014*vec2(mid,fine),6.,.9);float seam=smoothstep(.004,.03,v.x),dome=smoothstep(.0,.22,v.x),peck=F(p+v.y,60.,3.);h=(.3+.34*pow(dome,.5)+.14*(v.y-.5)+.22*(peck-.5)+.08*(mid-.5))*seam;
+  c=mix(vec3(.72,.69,.61),vec3(.82,.79,.71),v.y)*(.82+.2*mid+.2*(peck-.5));c=mixed(c,vec3(.56,.56,.50),smoothstep(.5,.76,F(p+v.y*2.,8.))*.6);c=mixed(vec3(.40,.37,.30),c,seam);
+ }else if(layer<19.5){ // River stones set on edge in mortar or gravel, leaning now one way and now the other
+  float row=floor(p.y*18.);vec2 q=vec2(p.x+(mod(row,2.)-.5)*.5*(fract(p.y*18.)-.5)/9.,p.y);vec3 v=V(q+.004*vec2(mid,fine),20.,.72);float dome=clamp(1.-v.z*v.z*1.9,0.,1.),m=smoothstep(.04,.12,v.x);h=.16+.14*(fine-.5)+.6*sqrt(dome)*m;
+  float t=fract(v.y*7.);c=(t<.4?vec3(.62,.61,.58):t<.7?vec3(.74,.71,.64):t<.88?vec3(.52,.46,.42):vec3(.62,.49,.40))*(.82+.2*(fine-.5)+.2*dome);c=mixed(vec3(.63,.57,.46)*(.76+.4*grain),c,m);
+ }else if(layer<20.5){ // Daub: clay and chopped straw, smeared by hand over rods and cracked in drying
+  float hand=N(vec2(p.x*7.+2.*mid,p.y*34.),7.),lump=F(p+.3,9.,4.);vec3 v=V(p+.03*vec2(mid,fine),6.,.9),w=V(p+.02*vec2(fine,mid)+.4,15.,.9);float crack=(1.-smoothstep(.0,.02+.02*fine,v.x))*smoothstep(.35,.6,F(p+.5,5.))+.5*(1.-smoothstep(.0,.03,w.x))*smoothstep(.5,.66,F(p+.8,6.));
+  float a=6.283*H(floor(p*60.)),straw=smoothstep(.10,.03,abs(dot(fract(p*60.)-.5,vec2(cos(a),sin(a)))))*step(.55,H(floor(p*60.)+4.));h=.55+.2*(lump-.5)+.14*(hand-.5)+.12*(fine-.5)-.34*min(crack,1.)+.05*straw;
+  c=vec3(.74,.62,.45)*(.80+.22*lump+.16*hand+.1*(fine-.5));c=mixed(c,vec3(.87,.77,.53),straw*.55);c*=1.-.45*min(crack,1.);
+ }else if(layer<21.5){ // Split oak or fir shingles, three deep, silvered by the weather
+  vec2 q=p*vec2(15.,7.);float r=floor(q.y);q.x+=.5*mod(r,2.);float col=floor(q.x),own=H(vec2(mod(col,15.),r)),jag=.10*(own-.5),v=fract(q.y+jag),u=fract(q.x);r=floor(q.y+jag);float gap=smoothstep(.0,.05,min(u,1.-u)),fibre=N(vec2(p.x*330.,p.y*14.+own),330.),split=smoothstep(.8,.9,N(vec2(p.x*80.+own*9.,p.y*4.),80.));
+  h=(.24+.46*(1.-v)+.16*(fibre-.5)+.1*(own-.5)-.24*split)*mix(.4,1.,gap);c=mix(vec3(.47,.42,.36),vec3(.68,.64,.57),own)*(.72+.34*fibre+.2*(1.-v));c=mixed(c,vec3(.62,.46,.30),smoothstep(.86,.95,own)*.7);c*=mix(.4,1.,gap)*mix(.5,1.,smoothstep(.98,.86,v))*(1.-.4*split);
+ }else if(layer<22.5){ // Mortar of crushed tile, polished, with rows of white stones set in it
+  float bits=F(p+.1,90.,2.);vec3 v=V(p,44.,.95);c=vec3(.60,.35,.265)*(.84+.18*mid+.12*(fine-.5));c=mixed(c,mix(vec3(.72,.48,.36),vec3(.46,.24,.19),fract(v.y*9.)),step(.55,v.y)*smoothstep(.02,.1,v.x)*.65);h=.62+.05*(bits-.5)+.04*(fine-.5);
+  vec2 g=fract(p*18.)-.5;float set=smoothstep(.115,.095,max(abs(g.x),abs(g.y)));c=mixed(c,vec3(.92,.89,.82)*(.86+.2*H(floor(p*18.))),set);h+=.05*set-.08*smoothstep(.7,.86,F(p+.6,30.,3.));
+ }else if(layer<23.5){ // Tuff: soft brown rock, pocked where harder stones have dropped out, scored by water
+  float swell=F(p+.05*vec2(broad),3.),bed=F(p*vec2(1.,3.),4.),score=abs(F(p+.05*vec2(mid),5.,4.)-.5);vec3 v=V(p+.01*vec2(fine),18.,.95);float pock=step(.68,v.y)*smoothstep(.34,.1,v.z),lump=step(v.y,.22)*smoothstep(.3,.12,v.z),bare=smoothstep(.42,.58,swell);
+  h=.24+.36*bare+.26*(bed-.5)+.14*(fine-.5)-.2*pock+.12*lump-.2*(1.-smoothstep(.0,.04,score));c=mix(vec3(.60,.49,.34),vec3(.74,.62,.44),bed)*(.8+.24*mid+.14*(fine-.5));c=mixed(vec3(.58,.49,.35)*(.8+.3*grain),c,bare);c=mixed(c,vec3(.36,.32,.28),lump*.7);c*=1.-.35*pock;
+ }else{ // Slaty rock standing on edge: thin leaves, broken steps and splinters in the soil
+  vec2 q=vec2(p.x+.04*(F(p+.4,4.)-.5),p.y+.10*(F(p+.7,3.)-.5));float leaf=N(vec2(q.x*5.,q.y*70.),5.),plate=N(vec2(q.x*3.,q.y*18.),3.),brk=abs(F(p*vec2(3.,1.)+.2,6.,3.)-.5),bare=smoothstep(.46,.62,F(p+.15,4.)*.7+.3*plate);
+  h=.18+.12*(fine-.5)+bare*(.26+.3*plate+.18*(leaf-.5))*smoothstep(.0,.03,brk);c=mixed(vec3(.50,.45,.36)*(.76+.34*mid+.2*(grain-.5)),mix(vec3(.44,.45,.45),vec3(.64,.64,.61),leaf*.6+.4*plate)*(.84+.24*(fine-.5)),bare);c=mixed(c,vec3(.60,.46,.34),bare*smoothstep(.62,.8,F(p+.9,7.))*.6);
+  for(float i=0.;i<3.;i++){vec2 d=(p+i*.31)*vec2(9.,24.)*(1.+.5*i);vec3 v=V(p*vec2(1.,1.)+i*.31,13.+8.*i,.95);float k=step(.8,v.y)*smoothstep(.04,.12,v.x),t=.34+.16*fract(v.y*31.);k*=step(h,t)*(.6+.4*step(.0,d.x));c=mixed(c,vec3(.56,.56,.54)*(.75+.4*fract(v.y*19.)),k);h=mix(h,t,k);}
  }
  gl_FragColor=vec4(clamp(c,0.,1.),clamp(h,0.,1.));
 }`;
@@ -128,7 +156,7 @@ export function forgeSurfaces(renderer, size) {
 // Each piece is mapped in its own measure: the surface runs over it in metres however its shape was stretched, stays with
 // it when it moves, and turns with the slope of a roof or the length of a beam. The edges of blocks are worn round.
 const vertexHead = `
-attribute float boxy;varying vec3 fgPlace,fgFace;flat varying vec3 fgHalf,fgOffset;flat varying mat3 fgFrame;flat varying float fgTurn,fgLayer;
+attribute vec3 boxy;uniform float forgeBedrock;varying vec3 fgPlace,fgFace;flat varying vec3 fgHalf,fgOffset;flat varying mat3 fgFrame;flat varying float fgTurn,fgLayer;
 `;
 const vertexBody = `
 #ifdef USE_INSTANCING
@@ -139,10 +167,14 @@ const vertexBody = `
 #endif
  fgPlace=position*fgSize;fgFace=normalize(normal/fgSize);fgHalf=boxy*fgSize*.5;fgFrame=normalMatrix*fgSpin;
  fgOffset=fract(vec3(dot(fgSize,vec3(71.3,13.9,37.7)),dot(fgSize,vec3(17.1,91.7,5.3)),dot(fgSize,vec3(43.7,29.3,61.1))));
+#ifndef USE_INSTANCING
+ // Things that stand by themselves are cut from different parts of the stuff.
+ fgOffset=fract(modelMatrix[3].xyz*vec3(.37,.61,.43)+fgOffset);
+#endif
  fgLayer=FORGE_LAYER;
  #ifdef FORGE_BLOCKS
   // A step, a base or a drum is one dressed stone, not a wall in small.
-  if(boxy<.5||fgSize.y<.075||max(fgSize.x,fgSize.z)<.09)fgLayer=3.;
+  vec3 fgBlock=2.*fgHalf*FORGE_UNIT;if(boxy.x<=0.||fgBlock.y<.075||max(fgBlock.x,fgBlock.z)<.09)fgLayer=3.;
  #endif
  #ifdef FORGE_GRAIN
   fgTurn=0.;
@@ -167,60 +199,96 @@ const fragmentBody = `
  vec4 skin=texture(forge,vec3(at,fgLayer));const float e=1./1024.;
  float hu=texture(forge,vec3(at+vec2(e,0.),fgLayer)).a,hv=texture(forge,vec3(at+vec2(0.,e),fgLayer)).a;
  vec3 n=fgFace-forgeRelief*((hu-skin.a)*U+(hv-skin.a)*W);
+#ifdef FORGE_PAINTED
+ // Over a painted sheet the surface gives only its light and shade.
+ #include <map_fragment>
+ vec3 whole=textureLod(forge,vec3(.5,.5,fgLayer),12.).rgb;diffuseColor.rgb*=mix(vec3(1.),skin.rgb/whole,.55)*mix(.72,1.08,smoothstep(.1,.75,skin.a));
+#else
  diffuseColor.rgb*=skin.rgb*skin.rgb*mix(.62,1.12,smoothstep(.1,.75,skin.a));
+#endif
  if(fgHalf.x>0.){
-  float r=min(.0042,.22*min(min(fgHalf.x,fgHalf.y),fgHalf.z));vec3 d=(fgHalf-abs(fgPlace))/r+.7*(skin.a-.5);d+=9.*step(.5,a);
+  float r=min(.0042*(1./FORGE_UNIT),.22*min(min(fgHalf.x,fgHalf.y),fgHalf.z));vec3 d=(fgHalf-abs(fgPlace))/r+.7*(skin.a-.5);d+=9.*step(.5,a);
   vec3 bend=clamp(1.-d,0.,1.)*sign(fgPlace);n+=bend*.8;float edge=max(max(abs(bend.x),abs(bend.y)),abs(bend.z));diffuseColor.rgb*=1.+.2*edge*(1.-smoothstep(.0,r*1.4,length(fwidth(fgPlace))));
  }
  fgNormal=normalize(fgFrame*n);
 }
 `;
+const BEDROCK = SURFACES.karst;
+/** The rock of the place, shared by its boulders and by the ground: limestone, tuff, slaty rock or river gravel. */
+export const bedrock = { forgeBedrock: { value: BEDROCK.layer }, forgeScale: { value: 10 / BEDROCK.metres }, forgeRelief: { value: BEDROCK.depth * 1024 / BEDROCK.metres } };
+export function setBedrock(name) {
+  const { layer, metres, depth } = SURFACES[name], { groundScale, groundDepth, groundLayer } = forgeGround.uniforms;
+  bedrock.forgeBedrock.value = groundLayer.value[3] = layer; bedrock.forgeScale.value = groundScale.value[3] = 10 / metres; bedrock.forgeRelief.value = groundDepth.value[3] = depth * 1024 / metres;
+}
 /** Gives a standard material the forged surface `name`. `relief` deepens it; grain follows the timber. */
-export function wearSurface(material, name, forge, { relief = 1, unit = 10, onShader = null } = {}) {
-  const { layer, metres, depth } = SURFACES[name];
-  material.map = material.bumpMap = null;
-  material.defines = { ...material.defines, FORGE_LAYER: layer.toFixed(1), ...(name === 'wood' || name === 'bark' ? { FORGE_GRAIN: '' } : name === 'stone' ? { FORGE_BLOCKS: '' } : {}) };
+export function wearSurface(material, name, forge, { relief = 1, unit = 10, onShader = null, painted = false } = {}) {
+  const { layer, metres, depth } = SURFACES[name], rock = name === 'karst';
+  if (!painted) material.map = null;
+  material.bumpMap = null;
+  material.defines = { ...material.defines, FORGE_LAYER: rock ? 'forgeBedrock' : layer.toFixed(1), FORGE_UNIT: (unit / 10).toFixed(4), ...(painted ? { FORGE_PAINTED: '' } : {}), ...(name === 'wood' || name === 'bark' ? { FORGE_GRAIN: '' } : name === 'stone' ? { FORGE_BLOCKS: '' } : {}) };
   // A step of 1/1024 of the square, turned into the tangent of the slope.
-  const uniforms = { forge, forgeScale: { value: unit / metres }, forgeRelief: { value: relief * depth * 1024 / metres } };
+  const uniforms = rock ? { forge, ...bedrock } : { forge, forgeScale: { value: unit / metres }, forgeRelief: { value: relief * depth * 1024 / metres } };
   material.onBeforeCompile = (shader, renderer) => {
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = vertexHead + shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n${vertexBody}`);
     shader.fragmentShader = fragmentHead + shader.fragmentShader.replace('#include <map_fragment>', fragmentBody).replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=gl_FrontFacing?fgNormal:-fgNormal;');
     onShader?.(shader, renderer);
   };
-  material.customProgramCacheKey = () => `forge/${onShader ? onShader.key ?? name : ''}`;
+  material.customProgramCacheKey = () => `forge/${onShader ? onShader.key ?? name : ''}${painted ? '/painted' : ''}`;
   return material;
 }
-/** Marks a box, whose edges the surface shader rounds. */
-export const squared = geometry => geometry.setAttribute('boxy', new THREE.BufferAttribute(new Float32Array(geometry.attributes.position.count).fill(1), 1));
+/** Marks a box of the given size, whose edges the surface shader rounds. */
+export const squared = (geometry, w = 1, h = 1, d = 1) => geometry.setAttribute('boxy', new THREE.BufferAttribute(new Float32Array(geometry.attributes.position.count * 3).map((_, i) => [w, h, d][i % 3]), 3));
 
+const spread = (list, n) => Array.from({ length: n }, (_, i) => new THREE.Vector3(...list[i % list.length]));
+/** What the houses of a place are coloured with, shared by every surface that wears it; `building-ways.js` fills it in. */
+export const houseColours = () => ({ wallTint: { value: new THREE.Vector3(1, 1, 1) }, roofTint: { value: new THREE.Vector3(1, 1, 1) }, houseCore: { value: SURFACES.rubble.layer }, houseDamp: { value: .3 }, houseSoil: { value: new THREE.Vector3(.57, .49, .375) }, housePainted: { value: 0 }, wallPaints: { value: spread([[1, 1, 1]], 8) }, dadoPaints: { value: spread([[1, 1, 1]], 8) } });
 /**
- * The same surfaces for a shape whose vertices carry their own: attribute `skin` holds the layer and whether it lies across.
- * `wall` and `roof` are the colours of the place's stone and clay.
+ * The same surfaces for a shape whose vertices carry their own: attribute `skin` holds the layer, and whether it lies
+ * across (1) and is the field (2) or the dado (4) of a painted wall. An instance's colour is not a colour but its life:
+ * how worn it is, which paints it has, and a number of its own. Worn plaster falls and shows what the wall is made of.
  */
-export function edificeSurface(material, forge, wall = { value: new THREE.Vector3(1, 1, 1) }, roof = wall) {
-  const table = Object.values(SURFACES), uniforms = { forge, wallTint: wall, roofTint: roof, forgeScales: { value: table.map(s => 10 / s.metres) }, forgeReliefs: { value: table.map(s => s.depth * 1024 / s.metres) } };
+export function edificeSurface(material, forge, colours = houseColours()) {
+  const table = Object.values(SURFACES), uniforms = { forge, ...colours, forgeScales: { value: table.map(s => 10 / s.metres) }, forgeReliefs: { value: table.map(s => s.depth * 1024 / s.metres) } };
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, uniforms);
-    shader.vertexShader = `attribute vec2 skin;flat varying vec2 fgSkin;varying vec3 fgPlace,fgFace;flat varying mat3 fgFrame;\n${shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
- mat3 fgSpin=mat3(1.);
+    shader.vertexShader = `attribute vec2 skin;flat varying vec2 fgSkin;flat varying vec3 fgLife;varying vec3 fgPlace,fgFace;flat varying mat3 fgFrame;\n${shader.vertexShader.replace('#include <color_vertex>', `vColor=vec4(color.rgb*color.rgb,1.);fgLife=vec3(.3,.1,.5);
+ #ifdef USE_INSTANCING_COLOR
+  fgLife=instanceColor;
+ #endif`).replace('#include <begin_vertex>', `#include <begin_vertex>
+ mat3 fgSpin=mat3(1.);vec3 fgSize=vec3(1.);
  #ifdef USE_INSTANCING
-  fgSpin=mat3(normalize(instanceMatrix[0].xyz),normalize(instanceMatrix[1].xyz),normalize(instanceMatrix[2].xyz));
+  fgSize=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));fgSpin=mat3(instanceMatrix[0].xyz/fgSize.x,instanceMatrix[1].xyz/fgSize.y,instanceMatrix[2].xyz/fgSize.z);
  #endif
- fgPlace=position;fgFace=normal;fgSkin=skin;fgFrame=normalMatrix*fgSpin;`)}`;
-    shader.fragmentShader = `precision highp sampler2DArray;uniform sampler2DArray forge;uniform float forgeScales[${table.length}],forgeReliefs[${table.length}];uniform vec3 wallTint,roofTint;
-flat varying vec2 fgSkin;varying vec3 fgPlace,fgFace;flat varying mat3 fgFrame;vec3 fgNormal;\n${shader.fragmentShader.replace('#include <map_fragment>', `{
- int layer=int(fgSkin.x+.5);vec3 a=abs(fgFace),U,W;
- if(a.y>a.x&&a.y>a.z||a.y>.3&&fgSkin.x>1.5&&fgSkin.x<2.5){if(fgSkin.y>.5){U=vec3(0.,0.,1.);W=vec3(1.,0.,0.);}else{U=vec3(1.,0.,0.);W=vec3(0.,0.,-1.);}}
- else{U=a.x>a.z?vec3(0.,0.,1.):vec3(1.,0.,0.);W=vec3(0.,1.,0.);if(fgSkin.y>.5){vec3 swap=U;U=W;W=swap;}}
- vec2 at=vec2(dot(fgPlace,U),dot(fgPlace,W))*forgeScales[layer]+fgFace.xz*.37;const float e=1./1024.;
+ fgPlace=position*(fgSize.y>2.?vec3(1.):fgSize);fgFace=normalize(normal/fgSize);fgSkin=skin;fgFrame=normalMatrix*fgSpin;`)}`;
+    shader.fragmentShader = `precision highp sampler2DArray;uniform sampler2DArray forge;uniform float forgeScales[${table.length}],forgeReliefs[${table.length}],houseCore,houseDamp,housePainted;uniform vec3 wallTint,roofTint,houseSoil,wallPaints[8],dadoPaints[8];
+flat varying vec2 fgSkin;flat varying vec3 fgLife;varying vec3 fgPlace,fgFace;flat varying mat3 fgFrame;vec3 fgNormal;\n${shader.fragmentShader.replace('#include <map_fragment>', `{
+ int layer=int(fgSkin.x+.5);bool across=mod(fgSkin.y,2.)>.5;float role=floor(fgSkin.y*.5+.01);vec3 a=abs(fgFace),U,W;
+ if(a.y>a.x&&a.y>a.z||a.y>.3&&(layer==2||layer==21)){if(across){U=vec3(0.,0.,1.);W=vec3(1.,0.,0.);}else{U=vec3(1.,0.,0.);W=vec3(0.,0.,-1.);}}
+ else{U=a.x>a.z?vec3(0.,0.,1.):vec3(1.,0.,0.);W=vec3(0.,1.,0.);if(across){vec3 swap=U;U=W;W=swap;}}
+ vec2 flatly=vec2(dot(fgPlace,U),dot(fgPlace,W)),at=flatly*forgeScales[layer]+fgFace.xz*.37+fgLife.z*vec2(3.7,5.3);const float e=1./1024.;
  vec4 s=texture(forge,vec3(at,fgSkin.x));float hu=texture(forge,vec3(at+vec2(e,0.),fgSkin.x)).a,hv=texture(forge,vec3(at+vec2(0.,e),fgSkin.x)).a;
- vec3 n=fgFace-forgeReliefs[layer]*((hu-s.a)*U+(hv-s.a)*W);bool clay=layer==2||layer==15,built=layer==0||layer==1||layer==3||layer==11;
- // Damp rises from the ground and rain runs from the eaves.
- float foot=smoothstep(.09,.0,fgPlace.y+.03*(s.a-.5));
- diffuseColor.rgb*=s.rgb*s.rgb*mix(.62,1.12,smoothstep(.1,.75,s.a))*(clay?roofTint:built?wallTint:vec3(1.));if(built)diffuseColor.rgb*=mix(vec3(1.),vec3(.74,.70,.60),foot);
- fgNormal=normalize(fgFrame*n);
-}`).replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=gl_FrontFacing?fgNormal:-fgNormal;')}`;
+ vec3 bend=forgeReliefs[layer]*((hu-s.a)*U+(hv-s.a)*W);bool clay=layer==2||layer==15,built=layer==0||layer==1||layer==3||layer==11||layer>=17&&layer<=20;
+ // Broad blots, three sizes of them, for whatever does not weather evenly.
+ vec2 far=flatly*.55+fgLife.z*17.;float blot=texture(forge,vec3(far*.8,13.)).a*.34+texture(forge,vec3(far*.31+.3,5.)).a*.33+texture(forge,vec3(far*2.3,6.)).a*.33;
+ float worn=clamp(fgLife.x,0.,1.),high=fgPlace.y;vec3 tone=vColor.rgb;
+ if(housePainted>.5&&role>.5){vec3 wall=wallPaints[int(fgLife.y*7.99)],dado=dadoPaints[int(fract(fgLife.y*7.31+fgLife.z)*7.99)];tone=role>1.5&&dado.x>=0.?dado:wall;}
+ vec3 stuff=s.rgb*s.rgb*mix(.62,1.12,smoothstep(.1,.75,s.a));vec3 c=tone*stuff*(clay?roofTint:built?wallTint:vec3(1.));
+ if(layer==0&&role>.5){
+  // Paint bleaches and streaks; the coat comes away first at the foot, where the damp is, and round the edges of old falls.
+  float streak=texture(forge,vec3(flatly.x*4.1+fgLife.z,flatly.y*.23,4.)).a,grey=dot(c,vec3(.35,.5,.15));c=mix(c,vec3(grey)*vec3(1.04,1.,.92),worn*.34);c*=1.-worn*.34*smoothstep(.45,.8,streak);
+  float loose=worn*(.24+.42*worn)+.26*worn*smoothstep(.16,.02,high)+.10*(blot-.5)*worn,gone=smoothstep(-.012,.012,loose-blot*.86-.06*(s.a-.5));
+  if(gone>.0){vec2 k=flatly*forgeScales[int(houseCore)]+fgLife.z*3.;vec4 q=texture(forge,vec3(k,houseCore));float qu=texture(forge,vec3(k+vec2(e,0.),houseCore)).a,qv=texture(forge,vec3(k+vec2(0.,e),houseCore)).a;
+   float lip=smoothstep(.0,.05,loose-blot*.86);c=mix(c,q.rgb*q.rgb*mix(.6,1.1,q.a)*wallTint*mix(.55,.96,lip),gone);bend=mix(bend,forgeReliefs[int(houseCore)]*((qu-q.a)*U+(qv-q.a)*W),gone);}
+ }
+ // Lichen and moss on old tiles where the air is damp, dust where it is dry; here and there a new tile.
+ if((clay||layer==12||layer==21)&&high>.18){float up=smoothstep(.2,.75,fgFace.y),moss=smoothstep(.62,.30,blot+.25*(1.-s.a)-.25*worn)*worn*up;c=mix(c,vec3(.17,.19,.075)*(.6+.8*s.a),moss*houseDamp);c=mix(c,vec3(.52,.47,.36),worn*.34*(1.-houseDamp)*up*smoothstep(.4,.7,blot));
+  if(clay){float own=fract(sin(dot(floor(flatly*vec2(21.,19.)),vec2(12.7,78.2))+fgLife.z*91.)*4375.5);c*=mix(1.,.72+.5*own,.35+.5*worn);c=mix(c,vec3(.62,.27,.15)*stuff*1.5,step(1.-.09*worn,own));}else c=mix(c,vec3(dot(c,vec3(.4,.4,.2)))*vec3(.98,.96,.9),worn*.75);}
+ if(layer==4||layer==13)c=mix(c,vec3(dot(c,vec3(.4,.45,.15)))*1.12,.2+.5*worn);
+ // Damp rises from the ground, and rain throws the soil of the street against the wall.
+ float foot=smoothstep(.09,.0,high+.03*(s.a-.5)),splash=smoothstep(.052,.0,high+.05*(blot-.5));if(built){c*=mix(vec3(1.),vec3(.74,.70,.60),foot*(.5+.6*worn));c=mix(c,houseSoil*houseSoil*(.7+.5*s.a),splash*(.35+.4*worn));}
+ diffuseColor.rgb*=c;fgNormal=normalize(fgFrame*(fgFace-bend));
+}`).replace('#include <color_fragment>', '').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=gl_FrontFacing?fgNormal:-fgNormal;')}`;
   };
   material.customProgramCacheKey = () => 'forge/edifice';
   return material;

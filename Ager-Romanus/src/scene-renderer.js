@@ -138,7 +138,7 @@ export class Renderer{
    if(this.lightPhase()!==null)this.applyLight();
    if(this.feedbackUntil){const f=(t-this.feedbackStart)/900;if(f>=1){this.feedbackMesh.visible=false;this.feedbackUntil=false;}else{this.feedbackMesh.scale.setScalar(1+f*.9);this.feedbackMaterial.opacity=(1-f)*.65;}this.dirty=true;}
    // Cap presentation to 30 fps. Idle/reduced/paused scenes draw only when dirty.
-   if(this.dirty&&(this.lastDraw===undefined||t-this.lastDraw>31||!(active||afoot))&&this.gpuReady()){if(this.activity){this.activity.night=this.hourLight?.night??0;this.activity.afoot=this.company?this.companyRound():null;}this.activity?.update(this.animationTime,this.walk?this.walk.survey:this.camera);this.meet();this.followUnit();this.materialSet.time.value=this.art.cityArt.time.value=this.animationTime;this.draw(t);}
+   if(this.dirty&&(this.lastDraw===undefined||t-this.lastDraw>31||!(active||afoot))&&this.gpuReady()){if(this.activity){this.activity.night=this.hourLight?.night??0;this.activity.afoot=this.company?this.companyRound():null;this.activity.crafts=!!this.art?.house;}this.activity?.update(this.animationTime,this.walk?this.walk.survey:this.camera);this.meet();this.followUnit();this.materialSet.time.value=this.art.cityArt.time.value=this.animationTime;this.draw(t);}
    if(active||afoot||this.feedbackUntil||this.dirty)this.scheduleFrame();
   };
   Object.defineProperty(this,'dirty',{configurable:true,get:()=>this._dirty,set:value=>{this._dirty=!!value;if(value)this.scheduleFrame();}});this.dirty=true;
@@ -182,8 +182,8 @@ export class Renderer{
   this.setArt(localCulture(this.world.geography),localGround(this.world.geography));
   this.heights=terrainHeights(this.world.map,this.world.geography);this.art?.setSeason?.(this.world.day,snowDepth(this.world));
   // The place's own colours: soil, rock, water and leaf, and what its houses are built of.
-  const look=this.look=lookFor(this.world.geography);this.art?.setLook?.(look);
-  for(const set of [this.materials,this.art?.materials])for(const [name,m] of Object.entries(set??{})){const kind=/^(plaster|roof|stone)/.exec(name)?.[1],colour=m?.color??m?.uniforms?.tint?.value;if(!kind||!colour?.isColor)continue;m.userData.placeBase??=colour.clone();colour.copy(m.userData.placeBase).multiply(new THREE.Color(...look.tints[kind]));}
+  const look=this.look=lookFor(this.world.geography);this.art?.setLook?.(look,this.world.geography);
+  for(const set of [this.materials,this.art?.materials])for(const [name,m] of Object.entries(set??{})){const kind=name==='crag'||name==='hewn'||name==='rock'?'stone':/^(plaster|roof|stone)/.exec(name)?.[1],colour=m?.color??m?.uniforms?.tint?.value;if(!kind||!colour?.isColor)continue;m.userData.placeBase??=colour.clone();colour.copy(m.userData.placeBase).multiply(new THREE.Color(...look.tints[kind]));}
   for(const [name,tone] of [['sea',look.sea],['water',look.fresh]]){const m=this.materials[name],colour=m?.color??m?.uniforms?.tint?.value;if(colour?.isColor){m.userData.placeBase??=colour.clone();colour.copy(m.userData.placeBase).multiply(new THREE.Color(...tone));}}
   // The country's climate colours its ground: tawny in the dry south, deep green in the wet north.
   for(const [name,tints] of Object.entries(GROUND_TINTS))this.materials[name]?.uniforms?.tint?.value.set(tints[this.world.options?.climate]??tints.normal).multiply(new THREE.Color(...look.land));this.landscape=buildLandscape(this.world,this.definitions,this.heights,this.geometries,this.materials,this.quality,this.art,{softwareBatching:this.software&&this.budget==='economy'});this.scene.add(this.landscape.group);this.terrainMeshes=this.landscape.group.children.filter(o=>o.name.startsWith('terrain/'));this.rebuilds++;
@@ -284,7 +284,8 @@ export class Renderer{
  meet(){
   const round=this.companyRound();
   if(!round){if(this.company)this.company.group.visible=false;return;}
-  if(!this.company){this.company=createCompany(this.scene,this.budget!=='economy');this.dirty=true;return;}
+  const home=this.world?.geography?.placeId;if(this.company&&(this.companyArt!==this.art||this.companyHome!==home)){this.company.dispose();this.company=null;}
+  if(!this.company){this.companyArt=this.art;this.companyHome=home;this.company=createCompany(this.scene,this.budget!=='economy',120,{world:this.world,art:this.art});this.dirty=true;return;}
   this.company.group.visible=true;
   // From the map a face is made out only when the view is brought right down to the street.
   if(this.activity)this.company.update(this.activity.actors,this.walk?this.walk.camera.position:this.span<4?this.target:this.camera.position,this.animationTime);

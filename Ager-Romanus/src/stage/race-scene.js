@@ -3,9 +3,14 @@
 // own course is a reconstruction from those and from the Ludi of its charter. The race itself is decided in race-model.js.
 import * as THREE from 'three';
 import { TRACK, LAP, project, onCourse } from '../race-model.js';
-import { openStage, LIGHTS, surfaces, box, many, built, gable, at, trees, country, houses, temple, wall, Dust, noise } from './set.js';
+import { openStage, LIGHTS, at, country, townside, statue, soils, vec, plies, lay, Dust, noise } from './set.js';
+import { meta, counter, altar, pillar, pedestal, benches, tribunal, awning, booth } from './furnishings.js';
+import { workShape } from '../works.js';
+import { CLOTHS, bodyFor, dressFor, vehicleFor } from '../local-life.js';
+import { madeOf } from '../domus.js';
+import { temple } from '../building-ways.js';
 import { Poses, Rig, bodyMaterial, troop, part, placed, weld } from './sculpt.js';
-import { horseRig, horseShape, gallop, bodyRig, person, choreography, CLIPS, TUNIC_COLOURS, CLOAK_COLOURS, HAIR_COLOURS, TOGA_COLOURS } from './creatures.js';
+import { horseRig, horseShape, gallop, bodyRig, person, choreography, CLIPS, HAIR_COLOURS } from './creatures.js';
 
 const { half, bank, width } = TRACK, RIM = bank + width, TAU = Math.PI * 2;
 /** White and red are the oldest colours (Tertullian, On the Shows 9); the other two drive in undyed and in ochre wool. */
@@ -37,122 +42,107 @@ const SPANS = [[-1.18, 2.0], [-.4, 2.15], [.4, 2.15], [1.18, 2.0]];
 const CROWD = ['sit', 'cheer', 'acclaim', 'clap', 'fist', 'stand'];
 
 export function createRaceScene(canvas, race, { quality = 1, place = {}, eggs = true, own = 0, reduced = false } = {}) {
-  const light = LIGHTS.games, stage = openStage(canvas, light, quality), { scene, camera } = stage, stuff = surfaces();
+  const light = LIGHTS.games, stage = openStage(canvas, light, quality, place), { scene, camera, ways, look, manner } = stage, { soil, turf } = soils(look), cloths = CLOTHS[manner.culture], hues = cloths[0].concat(cloths[1]);
   // ── The field ──
   const marks = document.createElement('canvas'); marks.width = 2048; marks.height = 640;
   const pen = marks.getContext('2d'), ruts = new THREE.CanvasTexture(marks), SX = 2048 / (2 * (half + RIM + 2)), SZ = 640 / (2 * (RIM + 2));
   pen.fillStyle = '#808080'; pen.fillRect(0, 0, 2048, 640); ruts.anisotropy = 8;
   const field = new THREE.MeshStandardMaterial({ roughness: .97 });
   field.onBeforeCompile = shader => {
-    shader.uniforms.ruts = { value: ruts };
+    shader.uniforms.ruts = { value: ruts }; shader.uniforms.forge = stage.forge;
     shader.vertexShader = 'varying vec3 onField;\n' + shader.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nonField=position;');
-    shader.fragmentShader = `${noise}varying vec3 onField;uniform sampler2D ruts;\n` + shader.fragmentShader.replace('#include <map_fragment>', `
+    shader.fragmentShader = `${noise}${plies}varying vec3 onField;uniform sampler2D ruts;\n` + shader.fragmentShader.replace('#include <map_fragment>', `
       vec2 p=onField.xz;float far=smoothstep(10.,90.,length(vViewPosition));
       float d=length(vec2(max(abs(p.x)-${half.toFixed(1)},0.),p.y));
       float course=smoothstep(${(bank - .4).toFixed(1)},${bank.toFixed(1)},d)*(1.-smoothstep(${(RIM - .6).toFixed(1)},${(RIM + 1.2).toFixed(1)},d+vn(p*.7)*1.2));
       float broad=fbm(p*.11),fine=mix(fbm(p*3.1),.47,far),grit=mix(vn(p*41.),.5,smoothstep(3.,14.,length(vViewPosition)));
-      vec3 turf=mix(vec3(.17,.2,.06),vec3(.34,.29,.11),smoothstep(.25,.7,broad+fine*.25-.05));turf*=.65+.75*mix(vn(p*vec2(23.,17.)),.5,far);
-      vec3 sand=mix(vec3(.36,.235,.115),vec3(.54,.385,.21),broad*.9+fine*.5);sand*=.82+.36*grit;sand*=.9+.2*mix(vn(p*13.),.5,smoothstep(8.,30.,length(vViewPosition)));
+      vec3 turf=mix(vec3(.17,.2,.06),vec3(.34,.29,.11),smoothstep(.25,.7,broad+fine*.25-.05));turf*=.8+.4*mix(vn(p*vec2(23.,17.)),.5,far);turf*=${vec(turf)};
+      vec3 sand=mix(vec3(.36,.235,.115),vec3(.54,.385,.21),broad*.9+fine*.5);sand*=.92+.16*grit;sand*=${vec(soil)};sand*=.9+.2*mix(vn(p*13.),.5,smoothstep(8.,30.,length(vViewPosition)));
       // Harrow lines follow the course; the inside is trodden darkest.
       float comb=mix(sin(d*21.+fbm(p*.4)*4.),0.,smoothstep(8.,40.,length(vViewPosition)));sand*=1.+.07*comb;sand*=mix(.8,1.,smoothstep(0.,4.,d-${bank.toFixed(1)}));
       float cut=texture2D(ruts,vec2(p.x/${(2 * (half + RIM + 2)).toFixed(2)}+.5,.5-p.y/${(2 * (RIM + 2)).toFixed(2)})).r-.5;sand*=1.+cut*1.5;
-      diffuseColor.rgb=mix(turf,sand,course);`)
+      Ply sod=${lay('grass', 'p')},grit1=${lay('earth', 'p*1.7')},grit2=${lay('gravel', 'p.yx*3.7')};float stony=smoothstep(.5,.72,fbm(p*.37+4.));vec3 tone=mix(sod.tone,mix(grit1.tone,grit2.tone,stony*.4),course);
+      vec2 lean=mix(sod.slope,mix(grit1.slope,grit2.slope,stony*.25),course);diffuseColor.rgb=mix(turf,sand,course)*mix(vec3(1.),tone,.85);`)
       .replace('#include <normal_fragment_maps>', `vec3 bump=vec3(vn(p*7.)-.5,0.,vn(p*7.+31.)-.5)*(1.-far)*.22;bump+=vec3(vn(p*37.)-.5,0.,vn(p*37.+11.)-.5)*(1.-smoothstep(2.,12.,length(vViewPosition)))*.42;
-      normal=normalize(normal+(viewMatrix*vec4(bump,0.)).xyz);`);
+      bump-=vec3(lean.x,0.,lean.y)*.8;normal=normalize(normal+(viewMatrix*vec4(bump,0.)).xyz);`);
   };
   const ground = new THREE.Mesh(new THREE.CircleGeometry(182, 72).rotateX(-Math.PI / 2), field);
-  ground.receiveShadow = true; scene.add(ground, country(place, light));
+  ground.receiveShadow = true; scene.add(ground); country(stage, place, light, quality);
 
   // ── The bank, the posts and what stands on it ──
   const outline = new THREE.Shape(), r = bank - .75, b = half + .6;
   outline.moveTo(-b, -r); outline.lineTo(b, -r); outline.absarc(b, 0, r, -Math.PI / 2, Math.PI / 2, false); outline.lineTo(-b, r); outline.absarc(-b, 0, r, Math.PI / 2, 3 * Math.PI / 2, false);
   const earth = new THREE.Mesh(new THREE.ExtrudeGeometry(outline, { depth: .55, bevelEnabled: true, bevelSize: .7, bevelThickness: .55, bevelSegments: 5, curveSegments: 20 }).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#6d6a35', roughness: 1 }));
-  earth.material.onBeforeCompile = s => { s.vertexShader = 'varying vec3 e;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ne=position;'); s.fragmentShader = noise + 'varying vec3 e;\n' + s.fragmentShader.replace('#include <map_fragment>', 'diffuseColor.rgb=mix(vec3(.36,.25,.13)*(.7+.6*fbm(vec2(e.x*3.,e.y*9.))),mix(vec3(.12,.16,.045),vec3(.3,.27,.09),fbm(e.xz*.8))*(.6+.8*vn(e.xz*13.)),smoothstep(.62,1.02,e.y+fbm(e.xz*2.)*.35));'); };
+  earth.material.onBeforeCompile = s => { s.uniforms.forge = stage.forge; s.vertexShader = 'varying vec3 e,en;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ne=position;en=normal;'); s.fragmentShader = noise + plies + 'varying vec3 e,en;\n' + s.fragmentShader.replace('#include <map_fragment>', `float top=smoothstep(.55,.85,en.y+(fbm(e.xz*.9)-.45)*.5);vec2 f=abs(en.z)>abs(en.x)?e.xy:e.zy;Ply bare=${lay('earth', 'mix(f,e.xz,step(.7,en.y))')},sod=${lay('grass', 'e.xz')};
+    vec3 grass=mix(vec3(.12,.16,.045),vec3(.3,.27,.09),fbm(e.xz*.8))*(.75+.5*vn(e.xz*13.))*${vec(turf)}*sod.tone,soil=vec3(.36,.25,.13)*(.8+.4*fbm(vec2(e.x*3.,e.y*9.)))*${vec(soil)}*bare.tone;diffuseColor.rgb=mix(soil,grass,top);vec2 lean=mix(bare.slope,sod.slope,top);`).replace('#include <normal_fragment_maps>', 'normal=normalize(normal-(viewMatrix*vec4(lean.x,0.,lean.y,0.)).xyz*.7);'); };
   earth.castShadow = earth.receiveShadow = true; scene.add(earth);
-  const cone = new THREE.LatheGeometry([[0, 0], [.62, 0], [.6, .25], [.54, .3], [.5, 1.4], [.4, 2.8], [.26, 4.1], [.13, 4.7], [.2, 4.8], [.2, 4.95], [.0, 5.25]].map(([x, y]) => new THREE.Vector2(x, y)), 18);
-  const posts = [], plinths = [];
-  for (const s of [1, -1]) {
-    plinths.push([new THREE.CylinderGeometry(2.6, 2.75, 1.5, 28), at(s * (half + .9), .95, 0), '#ffffff']);
-    for (const [dx, dz] of [[1.15, 0], [-.35, 1.2], [-.35, -1.2]]) posts.push([at(s * (half + .9 + dx), 1.7, dz)]);
-  }
-  scene.add(built(stuff.stone, [...plinths, [box(1.5, 1.15, 1.1, 0, 1.6, 0), at(-18, 0, 0)], [box(1.9, .2, 1.5, 0, 2.2, 0), at(-18, 0, 0)], [box(1.9, .24, 1.5, 0, 1.1, 0), at(-18, 0, 0)]]), many(cone, new THREE.MeshStandardMaterial({ color: '#b8893f', roughness: .6, metalness: .05, onBeforeCompile: s => {
-    s.vertexShader = 'varying float up;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nup=position.y;');
-    s.fragmentShader = 'varying float up;\n' + s.fragmentShader.replace('#include <map_fragment>', 'float ring=smoothstep(.06,.03,abs(fract(up*.72)-.5));diffuseColor.rgb=up>4.7?vec3(.75,.46,.13):mix(vec3(.4,.225,.1)*(.8+.3*sin(up*90.)*.3),vec3(.68,.44,.15),ring);');
-  } }), posts));
+  // The posts at the ends; between them what the towns of the time put on such a bank: an altar, a small temple, gods and victories on columns.
+  const kinds = { meta: [meta, [1, -1].map(e => [e * (half + .9), .2, 0, e > 0 ? 0 : Math.PI])], altar: [altar, [[-18, 1.05, 0, 0]]], tall: [pillar(4.2), [[-54, 1.05, 0, 0], [46, 1.05, 0, 0]]], low: [pedestal, [[-29, 1.05, 0, 0], [15.5, 1.05, 0, 0], [57, 1.05, 0, 0]]] };
+  for (const [drawn, spots] of Object.values(kinds)) stage.raise(madeOf(drawn), spots.map(([x, y, z, turn]) => [at(x, y, z, turn)]));
+  scene.add(statue([['chiton', 'acclaim', -54, 5.6, 1.15], ['palla', 'cheer', 46, 5.6, 1.1], ['toga', 'sermo', -29, 2.6, 1.15], ['tunica', 'acclaim', 15.5, 2.6, 1.15], ['himation', 'contentio', 57, 2.6, 1.1]], quality));
+  { const { name, style } = temple(ways, manner.culture, 3); stage.raise(workShape(name, style), [[at(6, 1.05, 0, 0, .34)]]); }
   // Two columns with a beam: the count of the circuits hangs there, eggs of wood or, before 174, painted boards.
   const counters = [];
   for (const x of [26, -40]) {
-    scene.add(built(stuff.timber, [[new THREE.CylinderGeometry(.16, .2, 3.6, 10).translate(0, 2.8, 0), at(x - 2.1, 0, 0)], [new THREE.CylinderGeometry(.16, .2, 3.6, 10).translate(0, 2.8, 0), at(x + 2.1, 0, 0)], [box(5, .2, .5, 0, 4.7, 0), at(x, 0, 0)]]));
+    stage.make(counter, x, .35, 0);
     const tokens = Array.from({ length: race.laps }, (_, i) => {
       const m = new THREE.Mesh(eggs ? new THREE.SphereGeometry(.21, 14, 11).scale(1, 1.4, 1).translate(0, .3, 0) : new THREE.CylinderGeometry(.24, .24, .06, 16).rotateX(Math.PI / 2).translate(0, -.42, 0), new THREE.MeshStandardMaterial({ color: eggs ? '#efe6cf' : '#a3271c', roughness: .55 }));
-      m.position.set(x + (i - (race.laps - 1) / 2) * .62, 4.8, 0); m.castShadow = true; scene.add(m);
+      m.position.set(x + (i - (race.laps - 1) / 2) * .62, eggs ? 5.12 : 4.95, 0); m.castShadow = true; scene.add(m);
       return m;
     });
     counters.push(tokens);
   }
-  // A little shrine and a goddess on a column, as on every picture of a circus.
-  scene.add(built(stuff.plaster, [[box(2, 2.2, 1.7, 0, 2.1, 0), at(6, 0, 0), '#ead9b8']]), built(stuff.tile, [[gable(2.1, .55, 1.8, .2), at(6, 3.2, 0), '#ffffff']]), built(stuff.stone, [[new THREE.CylinderGeometry(.24, .3, 4.4, 14).translate(0, 3.2, 0), at(-54, 0, 0)], [box(.8, .25, .8, 0, 5.5, 0), at(-54, 0, 0)]]));
-
   // ── Benches, tribunal, rope ──
-  const planks = [], frames = [], seats = [], tiers = quality ? 6 : 5;
+  const seats = [], tiers = quality ? 6 : 5, rows = new Map(), wild = seeded(race.seed + 3);
   const stand = (cx, side, length) => {
-    const z = side * (RIM + 2.6);
-    for (let t = 0; t < tiers; t++) {
-      const y = .75 + t * .48, back = z + side * t * .82;
-      planks.push([box(length, .07, .5, cx, y, back), null, t % 2 ? '#e8d8c2' : '#ffffff'], [box(length, .06, .32, cx, y - .3, back - side * .42), null, '#cdbba4']);
-      for (let x = cx - length / 2 + .45; x < cx + length / 2; x += .66) seats.push([x + (hash(x, t) - .5) * .22, y + .02, back, side > 0 ? Math.PI : 0, t]);
-    }
-    for (let x = cx - length / 2; x <= cx + length / 2 + .01; x += length / 6) { const h = .75 + tiers * .48; frames.push([box(.12, h, .12, x, h / 2, z + side * tiers * .82)], [box(.12, .12, tiers * .95).rotateX(-side * .53), at(x, h / 2 - .1, z + side * tiers * .4)], [box(.12, h * .5, .12, x, h * .25, z + side * tiers * .42)]); }
-    planks.push([box(length, .9, .06, cx, .45, z - side * .75), null, '#b7a48c']);
+    const z = side * (RIM + 2.6); if (!rows.has(length)) rows.set(length, []); rows.get(length).push([at(cx, 0, z, side > 0 ? Math.PI : 0)]);
+    for (let t = 0; t < tiers; t++) for (let x = cx - length / 2 + .45; x < cx + length / 2; x += .66) seats.push([x + (hash(x, t) - .5) * .22, .77 + t * .48, z + side * t * .82, side > 0 ? Math.PI : 0, t]);
   };
   for (const cx of [-50, 0, 50]) stand(cx, 1, 40);
   for (const cx of [-46, 46]) stand(cx, -1, 46);
+  for (const [length, places] of rows) stage.raise(madeOf(benches(length, tiers, cloths.flat())), places);
   const tz = -(RIM + 5.4);
-  planks.push([box(13, .14, 6, 0, 1.75, tz)], [box(13, 1.7, .08, 0, .85, tz + 3), null, '#d9c7ab']);
-  for (const x of [-6.2, 6.2]) for (const z of [-2.8, 2.8]) frames.push([box(.18, 5.2, .18, x, 2.6, tz + z)]);
-  scene.add(built(stuff.timber, planks), built(stuff.dark, frames));
-  const awning = new THREE.PlaneGeometry(13.4, 6.8, 26, 8).rotateX(-Math.PI / 2), p = awning.attributes.position;
-  for (let i = 0; i < p.count; i++) p.setY(i, 5.3 - .42 * Math.cos(p.getX(i) / 13.4 * Math.PI) * Math.cos(p.getZ(i) / 6.8 * Math.PI) - .06 * Math.sin(p.getX(i) * 3));
-  awning.translate(0, 0, tz); awning.computeVertexNormals();
-  const cloth = new THREE.Mesh(awning, new THREE.MeshStandardMaterial({ color: '#b04a30', roughness: .9, side: THREE.DoubleSide, onBeforeCompile: s => { s.vertexShader = 'varying float ax;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nax=position.x;'); s.fragmentShader = 'varying float ax;\n' + s.fragmentShader.replace('#include <map_fragment>', 'diffuseColor.rgb=mix(vec3(.55,.12,.07),vec3(.8,.7,.5),step(.5,fract(ax*.45)));'); } }));
-  cloth.castShadow = true; scene.add(cloth);
+  stage.make(tribunal(hues), 0, 0, tz); stage.make(awning(13.4, 6.8, 5.3, hues), 0, 0, tz);
+  // Behind the crowd: pedlars, awnings, and the carts people came in.
+  for (let i = 0; i < 9; i++) { const a = (i < 5 ? -1 : 1) * (.35 + (i % 5) * .5), e = i < 5 ? 1 : -1, R = RIM + 12 + wild() * 5; stage.make(booth(cloths[i % cloths.length], i % 3), e * (half + Math.cos(a) * R), 0, Math.sin(a) * R, Math.atan2(-e * Math.cos(a), -Math.sin(a)) + (wild() - .5) * .5, {}, { far: i > 6 }); }
+  for (let i = 0; i < 8; i++) { const { name, style } = vehicleFor(manner, { kind: 'cart', seed: race.seed % 997 + i * 13, loaded: i % 2 }), e = i % 2 ? 1 : -1; stage.raise(workShape(name, style), [[at(e * (half + RIM + 2 + wild() * 14), 0, (wild() - .5) * 70, wild() * 6.28)]], { far: i > 4 }); }
   const stakes = [], rope = [];
   for (let s = 0; s < LAP + 60; s += 3) {
     // The rope runs just outside the course.
     const u = s / (LAP + 60) * LAP, q = onCourse(u, width + .35);
-    stakes.push([at(q.x, .5, q.z, 0)]); rope.push(new THREE.Vector3(q.x, .92, q.z), new THREE.Vector3().lerpVectors(new THREE.Vector3(q.x, .92, q.z), (() => { const n = onCourse(u + 3 * LAP / (LAP + 60), width + .35); return new THREE.Vector3(n.x, .92, n.z); })(), .5).setY(.8));
+    stakes.push([at(q.x, 0, q.z, q.x)]); rope.push(new THREE.Vector3(q.x, .92, q.z), new THREE.Vector3().lerpVectors(new THREE.Vector3(q.x, .92, q.z), (() => { const n = onCourse(u + 3 * LAP / (LAP + 60), width + .35); return new THREE.Vector3(n.x, .92, n.z); })(), .5).setY(.8));
   }
-  scene.add(many(new THREE.CylinderGeometry(.05, .06, 1, 6), stuff.dark, stakes), new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rope, true, 'centripetal'), 700, .022, 4, true), new THREE.MeshStandardMaterial({ color: '#b9a37c', roughness: 1 })));
+  stage.raise(madeOf(b => { b.post(0, 0, 0, .05, 1); if (b.fine) b.turned(0, .84, 0, [[.05, 0], [.075, .03], [.05, .07]], 'thatch', 'straw', 8); }), stakes);
+  scene.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rope, true, 'centripetal'), 700, .022, 4, true), new THREE.MeshStandardMaterial({ color: '#b9a37c', roughness: 1 })));
 
   // ── Town and trees ──
-  const town = new THREE.Group(), rows = [], random = seeded(race.seed + 11);
-  town.add(wall(stuff, 190));
-  for (let z = -10; z > -52; z -= 11) for (let x = -84; x < 84; x += 10 + random() * 4) if (Math.abs(x - 16) > 11 || z > -18 || z < -46) rows.push([x, z, (random() < .5 ? 0 : Math.PI / 2) + (random() - .5) * .06, 6.5 + random() * 4, 5.5 + random() * 3, 3.4 + (random() < .3 ? 2.7 : 0) + random()]);
-  const shrine = temple(stuff); shrine.position.set(16, 1.5, -30); shrine.scale.setScalar(1.15);
-  town.add(houses(rows, stuff), shrine); town.position.set(30, 0, -96); town.rotation.y = -.06; scene.add(town);
-  const wood = trees(quality ? 1 : 1.5), groves = { pine: [], cypress: [], olive: [] };
-  const plant = (kind, x, z, k) => groves[kind].push([at(x, 0, z, random() * TAU, k * (.85 + random() * .4)), ['#ffffff', '#e6e8d2', '#f4ecd6'][Math.floor(random() * 3)]]);
-  for (let i = 0; i < 26; i++) { const a = random() * TAU, R = 122 + random() * 48, x = Math.cos(a) * R, z = Math.sin(a) * R * .8; if (z > -62 || Math.abs(x - 30) > 104) plant(random() < .55 ? 'pine' : 'cypress', x, z, 1.15); }
-  for (let i = 0; i < 9; i++) plant('cypress', -58 + i * 15 + random() * 4, 47 + random() * 5, 1.1);
-  for (const [x, z] of [[-70, -52], [-32, -54], [84, -46], [104, 30], [-112, 22], [66, 56], [-20, 58]]) plant('pine', x, z, 1.25);
-  for (let i = 0; i < 70; i++) { const x = -150 + (i % 14) * 9 + random() * 3, z = 66 + Math.floor(i / 14) * 10 + random() * 3; plant('olive', x + 30, z, 1); }
-  for (const kind of Object.keys(groves)) scene.add(many(wood[kind], wood.material, groves[kind]));
+  const random = seeded(race.seed + 11), blocks = [], turn = -.06, inTown = (x, z) => [30 + x * Math.cos(turn) + z * Math.sin(turn), -96 - x * Math.sin(turn) + z * Math.cos(turn)];
+  for (let z = -11; z > -58; z -= 11.5) for (let x = -84; x < 84; x += 11 + random() * 3) if (Math.abs(x - 16) > 12 || z > -18 || z < -46) { const [px, pz] = inTown(x, z); blocks.push([px, pz, turn + Math.floor(random() * 4) * Math.PI / 2, random() < .2 ? 3 : random() < .4 ? 1 : 2]); }
+  stage.houses(blocks); townside(stage, 30, -96, turn, 200);
+  { const { name, style } = temple(ways, manner.culture, 8), [x, z] = inTown(16, -30); stage.raise(workShape(name, style), [[at(x, 1.5, z, turn, 1.45)]]); }
+  const spots = [], plant = (kind, x, z, high) => spots.push([kind, x, -.1, z, high * (.8 + random() * .45)]), warm = look.trees.olive > .05 || look.trees.cypress > .1, avenue = warm ? 'cypress' : look.trees.pine > .3 ? 'pine' : 'poplar';
+  for (let i = 0; i < 34; i++) { const a = random() * TAU, R = 122 + random() * 48, x = Math.cos(a) * R, z = Math.sin(a) * R * .8; if (z > -62 || Math.abs(x - 30) > 108) plant(null, x, z, 10); }
+  for (let i = 0; i < 9; i++) plant(avenue, -58 + i * 15 + random() * 4, 47 + random() * 5, 10);
+  for (const [x, z] of [[-70, -52], [-32, -54], [84, -46], [104, 30], [-112, 22], [66, 56], [-20, 58]]) plant(null, x, z, 11);
+  for (let i = 0; i < 70; i++) { const x = -150 + (i % 14) * 9 + random() * 3, z = 66 + Math.floor(i / 14) * 10 + random() * 3; plant(warm ? 'olive' : 'vine', x + 30, z, warm ? 5.4 : 2.4); }
+  for (let i = 0; i < 40; i++) { const a = random() * TAU, R = 62 + random() * 60; plant('bush', Math.cos(a) * (R + 40), Math.sin(a) * R, 1.6); }
+  stage.plant(spots);
 
   // ── People ──
   const moves = choreography(CROWD), poses = new Poses(bodyRig(), moves.rows); moves.fill(poses);
-  const cloths = bodyMaterial(poses), shapes = Object.fromEntries(['tunica', 'toga', 'palla'].map(kind => [kind, person(kind, [.115, .09, .066][quality])])), share = [.42, .62, .8][quality], fans = [];
+  const wear = bodyMaterial(poses), shapes = {}, shapeOf = kind => shapes[kind] ??= person(kind, [.115, .09, .066][quality]), share = [.42, .62, .8][quality], fans = [];
   // Seats and rope are drawn by sector, so that what is behind the eye costs nothing.
-  const audience = new Map(), join = (kind, x, y, z, turn, seated) => { const key = kind + (z > 0 ? 's' : 'n') + Math.round(x / 50); if (!audience.has(key)) audience.set(key, { kind, list: [] }); audience.get(key).list.push([x, y, z, turn, seated]); };
-  for (const [x, y, z, turn, tier] of seats) if (random() < share) join(tier === 0 && z < 0 ? 'toga' : random() < .3 ? 'palla' : 'tunica', x, y - .52, z, turn + (random() - .5) * .3, true);
+  const audience = new Map(), folk = (role, x) => { const seed = Math.round(x * 97) + audience.size * 7 + Math.floor(random() * 4096); return [bodyFor(manner, role, seed), seed]; }, join = (kind, seed, x, y, z, turn, seated) => { const key = kind + (z > 0 ? 's' : 'n') + Math.round(x / 50); if (!audience.has(key)) audience.set(key, { kind, list: [] }); audience.get(key).list.push([x, y, z, turn, seated, seed]); };
+  for (const [x, y, z, turn, tier] of seats) if (random() < share) join(...folk(tier === 0 && z < 0 ? 'citizen' : random() < .3 ? 'woman' : 'man', x), x, y - .52, z, turn + (random() - .5) * .3, true);
   // The rest stand along the rope at the bends.
-  for (let i = 0; i < [120, 320, 480][quality]; i++) { const right = i % 2, a = (random() * .92 + .04) * Math.PI, R = RIM + 1.4 + random() ** 2 * 7; join(random() < .25 ? 'palla' : 'tunica', (right ? 1 : -1) * (half + Math.sin(a) * R), 0, Math.cos(a) * R, 0, false); }
+  for (let i = 0; i < [120, 320, 480][quality]; i++) { const right = i % 2, a = (random() * .92 + .04) * Math.PI, R = RIM + 1.4 + random() ** 2 * 7; join(...folk(random() < .25 ? 'woman' : 'man', i), (right ? 1 : -1) * (half + Math.sin(a) * R), 0, Math.cos(a) * R, 0, false); }
   const matrix = new THREE.Matrix4(), toCourse = (x, z) => { const q = project(x, z); return Math.atan2(q.tz, -q.tx); };
   for (const { kind, list } of audience.values()) {
-    const mesh = troop(shapes[kind], cloths, list.length, { shadow: quality > 0 });
-    list.forEach(([x, y, z, turn, seated], i) => {
+    const mesh = troop(shapeOf(kind), wear, list.length, { shadow: quality > 0 });
+    list.forEach(([x, y, z, turn, seated, seed], i) => {
       mesh.setMatrixAt(i, at(x, y, z, seated ? turn : toCourse(x, z), .95 + random() * .1));
-      mesh.userData.dress(i, pick(TUNIC_COLOURS, random), kind === 'toga' ? pick(TOGA_COLOURS, random) : pick(CLOAK_COLOURS, random), pick(HAIR_COLOURS, random));
-      fans.push({ mesh, i, x, z, at: random(), pace: .5 + random() * .5, seated, noble: kind === 'toga', heart: random(), clip: seated ? 'sit' : 'stand' });
+      mesh.userData.dress(i, ...dressFor(manner, kind, seed));
+      fans.push({ mesh, i, x, z, at: random(), pace: .5 + random() * .5, seated, noble: kind === 'toga' || kind === 'himation', heart: random(), clip: seated ? 'sit' : 'stand' });
     });
     mesh.computeBoundingSphere(); mesh.frustumCulled = true; scene.add(mesh);
   }
@@ -160,13 +150,13 @@ export function createRaceScene(canvas, race, { quality = 1, place = {}, eggs = 
   // The bench of the magistrates.
   const bench = [[0, tz + 1.2, 'toga'], [-2, tz + 1, 'toga'], [2.1, tz + 1, 'toga'], [-4, tz + .8, 'palla'], [4, tz + .9, 'toga'], [-5.2, tz + 2, 'tunica'], [5.2, tz + 2, 'tunica']];
   for (const kind of ['toga', 'palla', 'tunica']) {
-    const list = bench.filter(b => b[2] === kind), mesh = troop(person(kind, .034), cloths, list.length);
+    const list = bench.filter(b => b[2] === kind), mesh = troop(person(kind, .034), wear, list.length);
     list.forEach(([x, z], i) => { mesh.setMatrixAt(i, at(x, 1.82, z)); mesh.userData.dress(i, '#e9e0cd', kind === 'toga' ? '#efe7d4' : '#a65348', pick(HAIR_COLOURS, random)); fans.push({ mesh, i, x, z, at: random(), pace: .6, seated: false, noble: true, heart: .5, clip: 'stand' }); });
     scene.add(mesh);
   }
 
   // ── The teams ──
-  const strides = new Poses(horseRig(), 16), hides = bodyMaterial(strides, { roughness: .5, cloth: false }), horses = troop(horseShape(quality ? .036 : .052), hides, 16);
+  const strides = new Poses(horseRig(), 16), hides = bodyMaterial(strides, { roughness: .6, cloth: false }), horses = troop(horseShape(quality ? .036 : .052), hides, 16);
   const carPoses = new Poses(new Rig(CAR), 4), carSkin = bodyMaterial(carPoses, { roughness: .7, cloth: false }), carts = troop(carShape(), carSkin, 4);
   const hands = new Poses(bodyRig(), 4), manSkin = bodyMaterial(hands), men = troop(person('auriga', quality ? .026 : .036), manSkin, 4);
   // The model's own livery comes first: the player wears the colour he chose.
@@ -181,7 +171,7 @@ export function createRaceScene(canvas, race, { quality = 1, place = {}, eggs = 
   const dust = new Dust([90, 170, 300][quality], '#c9a878'); scene.add(dust.mesh);
 
   const state = race.cars.map(() => ({ spin: 0, stride: Math.random(), roll: 0, wreck: 0, x: 0, z: 0 }));
-  const eye = new THREE.Vector3(), look = new THREE.Vector3(), wantEye = new THREE.Vector3(), wantLook = new THREE.Vector3();
+  const eye = new THREE.Vector3(), aim = new THREE.Vector3(), wantEye = new THREE.Vector3(), wantLook = new THREE.Vector3();
   let time = 0, roar = 0, view = 'behind', first = true, marked = 0, shake = 0;
   function pose(dt) {
     race.cars.forEach((c, i) => {
@@ -249,10 +239,10 @@ export function createRaceScene(canvas, race, { quality = 1, place = {}, eggs = 
       if (c.finish !== null || c.wreck) { const a = time * .35; wantEye.set(c.x + Math.cos(a) * 7.5, 2.4, c.z + Math.sin(a) * 7.5); wantLook.set(c.x + fx, 1.1, c.z + fz); }
     }
     const k = first ? 1 : 1 - Math.exp(-dt * (view === 'driver' ? 16 : 7)); first = false;
-    eye.lerp(wantEye, k); look.lerp(wantLook, k); camera.position.copy(eye);
+    eye.lerp(wantEye, k); aim.lerp(wantLook, k); camera.position.copy(eye);
     shake = Math.max(shake * (1 - dt * 5), c.scrape > 0 ? .5 : 0);
     if (!reduced && race.count <= 0) camera.position.y += (Math.sin(time * 19) * .012 * Math.min(1, c.v / 12) + Math.sin(time * 47) * .09 * shake);
-    camera.lookAt(look); stage.follow(look.x, look.z);
+    camera.lookAt(aim); stage.follow(aim.x, aim.z);
   }
   const fit = () => stage.lift(innerWidth < 700 ? .09 : 0);
   fit();

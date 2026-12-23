@@ -8,20 +8,21 @@ export class Tiers {
   add(fine, plain) {
     const count = fine.count, far = new THREE.InstancedMesh(plain, fine.material, count);
     far.name = `${fine.name}/plain`; far.castShadow = fine.castShadow; far.receiveShadow = fine.receiveShadow; far.boundingSphere = fine.boundingSphere;
-    this.pairs.push({ fine, far, places: fine.instanceMatrix.array.slice(), count }); fine.count = 0; far.instanceMatrix.array.set(fine.instanceMatrix.array);
+    this.pairs.push({ fine, far, places: fine.instanceMatrix.array.slice(), tones: fine.instanceColor?.array.slice() ?? null, count }); fine.count = 0; far.instanceMatrix.array.set(fine.instanceMatrix.array);
+    if (fine.instanceColor) far.instanceColor = fine.instanceColor.clone();
     return far;
   }
   /** Within `reach` parcels of (x, z) the finished shape is shown. */
   sort(x, z, reach) {
     const l = this.last; if (l && Math.abs(l.reach - reach) < reach * .1 + .01 && Math.hypot(l.x - x, l.z - z) < Math.max(.8, reach * .08)) return;
     this.last = { x, z, reach };
-    for (const { fine, far, places, count } of this.pairs) {
+    for (const { fine, far, places, tones, count } of this.pairs) {
       let near = 0, rest = 0;
       for (let i = 0; i < count; i++) {
         matrix.fromArray(places, i * 16); const e = matrix.elements;
-        if (Math.hypot(e[12] - x, e[14] - z) < reach) fine.setMatrixAt(near++, matrix); else far.setMatrixAt(rest++, matrix);
+        const [mesh, at] = Math.hypot(e[12] - x, e[14] - z) < reach ? [fine, near++] : [far, rest++]; mesh.setMatrixAt(at, matrix); if (tones) mesh.instanceColor.set(tones.subarray(i * 3, i * 3 + 3), at * 3);
       }
-      fine.count = near; far.count = rest; fine.visible = near > 0; far.visible = rest > 0; fine.instanceMatrix.needsUpdate = far.instanceMatrix.needsUpdate = true;
+      fine.count = near; far.count = rest; fine.visible = near > 0; far.visible = rest > 0; fine.instanceMatrix.needsUpdate = far.instanceMatrix.needsUpdate = true; if (tones) fine.instanceColor.needsUpdate = far.instanceColor.needsUpdate = true;
     }
   }
   /** Follows the map's camera, or the walker's place. The whole town at once is drawn plain. */

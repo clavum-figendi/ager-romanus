@@ -253,6 +253,7 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
  };
  const hungLeg=(a,x,y,z,r,len,side)=>{part(a,'capsule','door',x,y,z,r,len,r,0,0,0,side).joint=len/2;};
  const cart=a=>{
+  a.stock='cart';const made=a.parts.length;
    part(a,'box','wood',0,.15,0,.27,.05,.34);for(const s of [-1,1]){part(a,'box','wood',s*.13,.24,0,.025,.18,.34);if(detailed){
      part(a,'ring','door',s*.17,.11,0,.36,.36,.36,0,0,Math.PI/2);
      for(let j=0;j<5;j++)part(a,'box','wood',s*.17,.11,0,.018,.19,.013,j*Math.PI/5).wheel=true;
@@ -263,6 +264,7 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
     part(a,'box','leather',0,.28,.42,.16,.025,.041);
    }else{const mule=a.parts.length;part(a,'sphere','cattle',0,.2,0,.07,.075,.15);part(a,'sphere','cattle',0,.27,.15,.035,.04,.06,.5);for(const x of [-.04,.04])for(const z of [-.09,.09])part(a,'cylinder','door',x,.075,z,.011,.14,.011,0,0,0,x>0?1:-1);part(a,'box','leather',0,.27,.0,.12,.02,.04);for(const p of a.parts.slice(mule))p.z+=.4;}
   const start=a.parts.length;person(a,'ochre','man');for(const p of a.parts.slice(start)){p.z+=.62;p.x+=.12;}
+  for(const p of a.parts.slice(made))p.craft=true;
  };
  const journeys=townJourneys(world,definitions,quality==='low'?36:100),bread=breadJourney(world,definitions),route=patrol(world);
  if(bread)journeys[0]=bread;
@@ -325,6 +327,7 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
  }
  // Boats: fixed hidden slots filled from the real water traffic (cargo legs, moorings, fisheries).
  const hull=a=>{
+  a.stock='boat';const made=a.parts.length;
   part(a,'sphere','door',0,.035,0,.17,.1,.42);part(a,'box','wood',0,.09,0,.27,.025,.64);part(a,'box','wood',0,.1,.33,.1,.04,.08,.3,0,0);part(a,'box','wood',0,.1,-.33,.12,.05,.06,-.25,0,0);
   for(const s of [-1,1]){part(a,'box','wood',s*.145,.13,0,.026,.11,.55);part(a,'cylinder','timber',s*.17,.12,-.12,.008,.3,.008,.9,0,s*.4,s);}
   part(a,'cylinder','timber',0,.5,0,.015,.9,.015);
@@ -342,6 +345,7 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
   }
   part(a,'box','red',0,.97,0,.06,.04,.004);for(let j=0;j<3;j++)part(a,'pot','pot',0,.11,(j-1)*.15,.55,.55,.55).load=true;
   part(a,'box','timber',0,.12,-.38,.012,.16,.05,.4,0,0);const start=a.parts.length;person(a,'ochre','man');for(const p of a.parts.slice(start)){const k=ADULT_HEIGHT/.38;for(const key of ['x','y','z','sx','sy','sz','joint'])if(p[key])p[key]*=k;p.z-=.245;p.y+=.105;}
+  for(const p of a.parts.slice(made))p.craft=true;
  };
  const boatActors=Array.from({length:quality==='low'?4:8},()=>{const a=actor('boat',0,0,{visible:false,heading:0});hull(a);return a;});
  let current=world;
@@ -558,13 +562,13 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
    // After dark the streets and fields empty: people are indoors, carts are stabled, hens roost. The watch, fires and ships remain.
    a.asleep=dark&&ABED.has(a.kind);
    const from=activity.afoot;
-   a.near=!!from&&!!(a.bodies||a.beasts)&&a.kind!=='boat'&&!a.culled&&!a.asleep&&a.visible!==false&&Math.hypot(x-from.x,z-from.z)<from.reach;
+   a.near=!!from&&!!(a.bodies||a.beasts)&&(a.kind!=='boat'&&a.kind!=='raidship'||!!activity.crafts)&&!a.culled&&!a.asleep&&a.visible!==false&&Math.hypot(x-from.x,z-from.z)<from.reach;
    a.facing=heading;
    dummy.position.set(x,y+bob,z);dummy.rotation.set(a.kind==='boat'||a.kind==='raidship'?Math.sin(time+a.seed)*.02:a.tilt??0,heading,0);dummy.scale.setScalar(a.visible===false?0:actorScale(a));dummy.updateMatrix();a.matrix??=new THREE.Matrix4();a.matrix.copy(dummy.matrix);
   }
   for(const [key,list]of parts){const mesh=meshes.get(key);let count=0;
    for(const {a,p,m}of list){
-   if(a.culled||a.asleep||a.visible===false||p.load&&!a.loaded||p.body&&a.near)continue;
+   if(a.culled||a.asleep||a.visible===false||p.load&&!a.loaded||p.body&&a.near||p.craft&&a.near&&activity.crafts)continue;
    if(mesh.instanceColor){
     const surface=materials[m];
     mesh.setColorAt(count,surface.color??surface.uniforms.tint.value);

@@ -3,32 +3,35 @@
 // house, whose vertices say what each face is made of. A plain twin with the same outline serves from far away.
 import * as THREE from 'three';
 import { SURFACES, edificeSurface } from './forge.js';
+import { noise } from './scene-model.js';
 
 const METRE = .1, skin = name => SURFACES[name].layer;
 const PAINT = { white: '#fbf6e8', cream: '#f2e3bf', ochre: '#e3b878', rose: '#dcae8f', red: '#a04a39', oxblood: '#743229', dark: '#1f1a14', soot: '#4a4137', oak: '#d8c3a0', pale: '#f3e6cd', green: '#a9cf95', blue: '#6f8fa3', leaf: '#c3dc86', bronze: '#c79a4e', tufa: '#eadcc0', tile: '#ffffff', deep: '#e9d6c8', water: '#5f8f94', straw: '#ffe9b4', thatched: '#a48e62', clay: '#d08a62', mud: '#dcc49a' };
 
 /** Collects faces. Every piece is put through the current frame, so a wing or a wall is described in its own square. */
 export class Builder {
-  constructor(fine) { this.fine = fine; this.position = []; this.normal = []; this.color = []; this.skin = []; this.frame = new THREE.Matrix4(); this.turn = new THREE.Matrix3(); this.v = new THREE.Vector3(); this.c = new THREE.Color(); }
+  constructor(fine, { cover = 'tile', arch = 'roman', loose = 0, seed = 0, trim = 'oak' } = {}) { Object.assign(this, { fine, cover, arch, loose, seed, trim, walls: 0 }); this.position = []; this.normal = []; this.color = []; this.skin = []; this.frame = new THREE.Matrix4(); this.turn = new THREE.Matrix3(); this.v = new THREE.Vector3(); this.c = new THREE.Color(); }
   within(x, y, z, angle, draw) {
     const outer = this.frame, spin = this.turn;
     this.frame = outer.clone().multiply(new THREE.Matrix4().makeRotationY(angle).setPosition(x, y, z)); this.turn = new THREE.Matrix3().getNormalMatrix(this.frame);
     draw(this); this.frame = outer; this.turn = spin; return this;
   }
-  /** A face through its corners, counter-clockwise from outside. `grain` lays the surface across instead of along. */
-  face(corners, stuff, paint, { grain = 0, normals = null } = {}) {
+  /**
+   * A face through its corners, counter-clockwise from outside. `grain` lays the surface across instead of along;
+   * `role` says that the face is the field (1) or the dado (2) of a painted wall, whose colours belong to the house. */
+  face(corners, stuff, paint, { grain = 0, normals = null, role = 0 } = {}) {
     const [a, b, c] = corners, flat = normals ? null : new THREE.Vector3().subVectors(b, a).cross(new THREE.Vector3().subVectors(c, a)).normalize(), layer = skin(stuff);
     this.c.set(PAINT[paint] ?? paint);
     for (let i = 1; i < corners.length - 1; i++) for (const k of [0, i, i + 1]) {
       this.v.copy(corners[k]).applyMatrix4(this.frame); this.position.push(this.v.x * METRE, this.v.y * METRE, this.v.z * METRE);
       this.v.copy(normals ? normals[k] : flat).applyMatrix3(this.turn).normalize(); this.normal.push(this.v.x, this.v.y, this.v.z);
-      this.color.push(this.c.r, this.c.g, this.c.b); this.skin.push(layer, grain);
+      this.color.push(this.c.r, this.c.g, this.c.b); this.skin.push(layer, grain + (stuff === 'plaster' ? role * 2 : 0));
     }
   }
   quad(a, b, c, d, stuff, paint, more) { this.face([a, b, c, d].map(p => p.isVector3 ? p : new THREE.Vector3(...p)), stuff, paint, more); }
   /** A block standing on y, centred on x and z. `open` leaves out faces nobody sees. */
-  box(x, y, z, w, h, d, stuff, paint, { grain = 0, under = false, slope = 0 } = {}) {
-    const l = x - w / 2, r = x + w / 2, b = z - d / 2, f = z + d / 2, t = y + h, s = slope, q = (...p) => this.quad(...p, stuff, paint, { grain });
+  box(x, y, z, w, h, d, stuff, paint, { grain = 0, under = false, slope = 0, role = 0 } = {}) {
+    const l = x - w / 2, r = x + w / 2, b = z - d / 2, f = z + d / 2, t = y + h, s = slope, q = (...p) => this.quad(...p, stuff, paint, { grain, role });
     q([l, y, f], [r, y, f], [r, t - s, f], [l, t - s, f]); q([r, y, b], [l, y, b], [l, t, b], [r, t, b]);
     q([r, y, f], [r, y, b], [r, t, b], [r, t - s, f]); q([l, y, b], [l, y, f], [l, t - s, f], [l, t, b]);
     q([l, t - s, f], [r, t - s, f], [r, t, b], [l, t, b]); if (under) q([l, y, b], [r, y, b], [r, y, f], [l, y, f]);
@@ -52,26 +55,38 @@ export class Builder {
    * Behind each hole is a reveal, then what fills it. The foot of the wall is painted.
    */
   wall(length, height, { stuff = 'plaster', paint = 'white', dado = 'red', foot = 1.05, gaps = [], gable = 0 } = {}) {
+    gaps = this.settle(gaps, length);
     const cuts = [...new Set([0, length, ...gaps.flatMap(([x, , w]) => [x, x + w])])].sort((a, b) => a - b), rows = [...new Set([0, dado ? Math.min(foot, height) : 0, height, ...gaps.flatMap(([, y, , h]) => [y, y + h])])].sort((a, b) => a - b);
     for (let i = 0; i < cuts.length - 1; i++) for (let j = 0; j < rows.length - 1; j++) {
       const [a, b, c, d] = [cuts[i], cuts[i + 1], rows[j], rows[j + 1]], x = (a + b) / 2, y = (c + d) / 2;
       if (gaps.some(([gx, gy, w, h]) => x > gx && x < gx + w && y > gy && y < gy + h)) continue;
-      this.quad([a, c, 0], [b, c, 0], [b, d, 0], [a, d, 0], stuff, dado && y < foot ? dado : paint);
+      this.quad([a, c, 0], [b, c, 0], [b, d, 0], [a, d, 0], stuff, dado && y < foot ? dado : paint, { role: dado && y < foot ? 2 : 1 });
     }
-    if (gable) this.face([new THREE.Vector3(0, height, 0), new THREE.Vector3(length, height, 0), new THREE.Vector3(length / 2, height + gable, 0)], stuff, paint);
+    if (gable) this.face([new THREE.Vector3(0, height, 0), new THREE.Vector3(length, height, 0), new THREE.Vector3(length / 2, height + gable, 0)], stuff, paint, { role: 1 });
     if (dado === 'red' && this.fine) this.box(length / 2, foot - .02, .012, length, .05, .024, 'plaster', 'oxblood');
     for (const gap of gaps) this.opening(...gap, stuff, paint);
   }
+  /** No two builders set their windows alike: each is moved, cut wider or narrower, left without shutters, or walled up. */
+  settle(gaps, length) {
+    const n = this.walls++; if (!this.loose) return gaps;
+    return gaps.flatMap((gap, i) => {
+      const [x, y, w, h, kind] = gap, r = k => noise(this.seed * 53 + n * 17 + i, k); if (kind === 'door' || kind === 'plank' || kind === 'shop' || h > 1.5) return [gap];
+      if (r(1) < .1 * this.loose) return [];
+      const wide = w * (1 + (r(2) - .5) * .5 * this.loose), tall = h * (1 + (r(3) - .5) * .4 * this.loose), left = Math.max(.25, ...gaps.filter(g => g !== gap && g[0] < x).map(g => g[0] + g[2] + .75)), right = Math.min(length - .25, ...gaps.filter(g => g !== gap && g[0] > x).map(g => g[0] - .75)) - wide;
+      return [[right > left ? Math.min(right, Math.max(left, x + (r(4) - .5) * .9 * this.loose)) : x, y + (r(5) - .5) * .24 * this.loose, wide, tall, r(6) < .14 * this.loose ? 'blind' : kind === 'shutters' && r(7) < .3 * this.loose ? 'window' : kind]];
+    });
+  }
   opening(x, y, w, h, kind, stuff, paint) {
+    if (kind === 'blind') { this.quad([x, y, -.07], [x + w, y, -.07], [x + w, y + h, -.07], [x, y + h, -.07], 'rubble', 'tufa'); for (const [a, b] of [[[x, y], [x, y + h]], [[x + w, y + h], [x + w, y]], [[x, y + h], [x + w, y + h]], [[x + w, y], [x, y]]]) this.quad([...a, 0], [...a, -.07], [...b, -.07], [...b, 0], stuff, paint); return; }
     const deep = kind === 'shop' ? 2.2 : .26, f = this.fine, m = x + w / 2, q = (...p) => this.quad(...p, kind === 'shop' ? 'plaster' : stuff, kind === 'shop' ? 'cream' : paint);
     q([x, y, 0], [x, y, -deep], [x, y + h, -deep], [x, y + h, 0]); q([x + w, y, -deep], [x + w, y, 0], [x + w, y + h, 0], [x + w, y + h, -deep]);
     q([x, y + h, 0], [x, y + h, -deep], [x + w, y + h, -deep], [x + w, y + h, 0]); this.quad([x, y, -deep], [x, y, 0], [x + w, y, 0], [x + w, y, -deep], 'hewn', 'tufa');
-    if (kind === 'door') {
+    if (kind === 'door' || kind === 'plank') {
       for (const s of [-1, 1]) {
-        const c = m + s * w / 4; this.box(c, y, -deep + .03, w / 2 - .02, h, .06, 'wood', 'oak');
+        const c = m + s * w / 4; this.box(c, y, -deep + .03, w / 2 - .02, h, .06, 'wood', this.trim);
         if (f) { for (const [py, ph] of [[.12, h * .3], [h * .42, h * .22], [h * .72, h * .22]]) { this.box(c, y + py, -deep + .075, w / 2 - .16, ph, .03, 'wood', 'deep'); } for (const v of [.2, h * .38, h * .68, h - .12]) for (const u of [-.3, 0, .3]) this.turned(c + u * w / 2, y + v, -deep + .06, [[.035, 0], [.0, .03]], 'marble', 'bronze', 6); }
       }
-      this.box(m, y + h, .03, w + .5, .24, .2, 'hewn', 'tufa'); if (f) this.box(m, y + h + .24, .05, w + .7, .09, .3, 'marble', 'white');
+      this.box(m, y + h, .03, w + .5, kind === 'plank' ? .16 : .24, .2, kind === 'plank' ? 'wood' : 'hewn', kind === 'plank' ? 'oak' : 'tufa', { grain: 1 }); if (f && kind === 'door') this.box(m, y + h + .24, .05, w + .7, .09, .3, 'marble', 'white');
       for (const s of [-1, 1]) this.box(m + s * (w / 2 + .1), 0, .02, .2, y + h, .1, 'hewn', 'tufa'); this.box(m, 0, .16, w + .5, y, .42, 'hewn', 'tufa');
       if (f) this.turned(m + .16, y + h * .5, -deep + .1, [[.05, 0], [.06, .03], [.05, .06]], 'marble', 'bronze', 8);
     } else if (kind === 'shop') {
@@ -85,7 +100,7 @@ export class Builder {
         for (const u of w > .5 ? [.25, .5, .75] : [.5]) this.box(x + w * u, y, -deep + .06, .035, h, .035, 'wood', 'soot'); this.box(m, y + h / 2 - .02, -deep + .06, w, .035, .03, 'wood', 'soot', { grain: 1 });
         this.box(m, y + h, .015, w + .3, .14, .06, 'wood', 'oak', { grain: 1 }); this.box(m, y - .07, .05, w + .2, .07, .16, 'hewn', 'tufa');
       }
-      if (kind === 'shutters') for (const s of [-1, 1]) this.within(m + s * (w / 2 + .01), y, .03, -s * .22, b => { b.box(s * w / 4, 0, .02, w / 2, h, .045, 'wood', 'oak'); if (f) for (const v of [.16, .84]) b.box(s * w / 4, h * v - .04, .05, w / 2 - .04, .07, .03, 'wood', 'deep', { grain: 1 }); });
+      if (kind === 'shutters') for (const s of [-1, 1]) this.within(m + s * (w / 2 + .01), y, .03, -s * .22, b => { b.box(s * w / 4, 0, .02, w / 2, h, .045, 'wood', b.trim); if (f) for (const v of [.16, .84]) b.box(s * w / 4, h * v - .04, .05, w / 2 - .04, .07, .03, 'wood', 'deep', { grain: 1 }); });
     }
   }
   jar(x, y, z, h, paint = 'clay') { this.turned(x, y, z, [[.03, 0], [.1, .05], [.24, .3], [.29, .55], [.26, .72], [.11, .87], [.1, .94], [.14, 1], [.1, .99], [.08, .9]].map(([r, v]) => [r * h, v * h]), 'clay', paint, this.fine ? 14 : 5); }
@@ -94,6 +109,7 @@ export class Builder {
    * round cover tiles run up the joints; from far off the same slope is one painted face.
    */
   tiles(a, b, c, d, paint = 'tile') {
+    if (this.cover !== 'tile') { this.thatch(...[a, b, c, d].map(p => new THREE.Vector3(...p))); return; }
     [a, b, c, d] = [a, b, c, d].map(p => new THREE.Vector3(...p));
     const side = new THREE.Vector3().subVectors(b, a), wide = side.length(), up = new THREE.Vector3().subVectors(d, a); side.divideScalar(wide);
     // A hip or a valley cuts the slope on the slant: where its ends stand at each height, measured along the eave.
@@ -106,7 +122,8 @@ export class Builder {
     if (!this.fine) { this.face(lip, 'roof', paint, { grain }); return; }
     const rows = Math.max(2, Math.round(long / .5)), step = .035, first = Math.min(0, from), last = Math.max(wide, wide + to), cols = Math.max(2, Math.round((last - first) / .46));
     for (let j = 0; j < rows; j++) { const v = j / rows, w = (j + 1) / rows; this.face([at(left(v), v, step), at(right(v), v, step), at(right(w), w), at(left(w), w)], 'clay', TILE[j % 3], { grain }); this.face([at(left(v), v), at(right(v), v), at(right(v), v, step), at(left(v), v, step)], 'clay', 'deep'); }
-    const r = .085, arc = [-1, -.62, 0, .62, 1].map(t => [t * r, Math.sqrt(1 - t * t * .98) * r * 1.05, new THREE.Vector3().copy(n).multiplyScalar(Math.sqrt(1 - t * t * .9)).addScaledVector(side, t).normalize()]);
+    // Corinthian cover tiles are pitched like little roofs; the others are half round, the Laconian broader.
+    const pitched = this.arch === 'corinthian', r = this.arch === 'laconian' ? .115 : .085, arc = [-1, -.62, 0, .62, 1].map(t => [t * r, (pitched ? 1.05 - Math.abs(t) : Math.sqrt(1 - t * t * .98)) * r * 1.05, new THREE.Vector3().copy(n).multiplyScalar(Math.sqrt(1 - t * t * .9)).addScaledVector(side, t).normalize()]);
     for (let i = 0; i <= cols; i++) {
       const s = first + (last - first) * i / cols, low = Math.max(from < 0 && s < 0 ? s / from : 0, to > 0 && s > wide ? (s - wide) / to : 0), high = Math.min(from > 0 && s < from ? s / from : 1, to < 0 && s > wide + to ? (s - wide) / to : 1);
       for (let j = 0; j < rows; j++) {
@@ -120,7 +137,18 @@ export class Builder {
     const inward = up.clone().setY(0).normalize(), angle = Math.atan2(-side.z, side.x);
     for (let i = 0, m = Math.round(wide / .7); i <= m; i++) { const p = at(wide * (.02 + .96 * i / m), 0).addScaledVector(inward, .22); this.within(p.x, p.y - .2, p.z, angle, w => w.box(0, 0, 0, .09, .11, .5, 'wood', 'deep')); }
   }
+  /** A slope of thatch a hand and a half thick, or of shingles in their courses. */
+  thatch(a, b, c, d) {
+    const shingle = this.cover === 'shingle', deep = shingle ? .07 : .34, n = new THREE.Vector3().subVectors(b, a).cross(new THREE.Vector3().subVectors(d, a)).normalize(), grain = Math.abs(n.x) > Math.abs(n.z) ? 1 : 0, stuff = shingle ? 'shingle' : 'thatch', paint = shingle ? 'white' : 'straw', lift = p => p.clone().addScaledVector(n, deep);
+    const lip = [a, b, c, d], top = lip.map(lift); this.face([a, d, c, b], shingle ? 'wood' : 'thatch', shingle ? 'oak' : 'thatched', { grain });
+    // Old thatch sags between its rafters; shingles are laid in lines.
+    const m = this.fine ? shingle ? Math.max(2, Math.round(a.distanceTo(d) / .3)) : 5 : 1, w = this.fine && !shingle ? 6 : 1, at = (u, v) => { const p = top[0].clone().lerp(top[1], u).lerp(top[3].clone().lerp(top[2], u), v); return shingle ? p : p.addScaledVector(n, -.09 * Math.sin(Math.PI * v) - .05 * Math.sin(u * 9 + v * 5) * Math.sin(Math.PI * Math.min(1, v * 1.2)) * Math.sin(Math.PI * u)); };
+    for (let j = 0; j < m; j++) for (let i = 0; i < w; i++) { const p = [at(i / w, j / m), at((i + 1) / w, j / m), at((i + 1) / w, (j + 1) / m), at(i / w, (j + 1) / m)]; if (shingle && this.fine) { for (const k of [0, 1]) p[k].addScaledVector(n, .035); this.face([p[0].clone().addScaledVector(n, -.035), p[1].clone().addScaledVector(n, -.035), p[1], p[0]], 'shingle', 'soot', { grain }); } this.face(p, stuff, paint, { grain }); }
+    for (let i = 0; i < 4; i++) { const p = lip[i], q = lip[(i + 1) % 4]; if (p.distanceTo(q) > .05) this.face([p, q, lift(q), lift(p)], shingle ? 'wood' : 'thatch', shingle ? 'oak' : 'thatched', { grain: 1 }); }
+  }
   ridge(a, b) {
+    if (this.cover === 'shingle') { const p = new THREE.Vector3(...a), q = new THREE.Vector3(...b), l = p.distanceTo(q); this.within((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + .03, (a[2] + b[2]) / 2, Math.atan2(-(q.z - p.z), q.x - p.x), w => w.box(0, 0, 0, l, .1, .3, 'wood', 'oak', { grain: 1 })); return; }
+    if (this.cover !== 'tile') { const p = new THREE.Vector3(...a), q = new THREE.Vector3(...b), l = p.distanceTo(q), n = this.fine ? Math.round(l / .7) : 0; this.within((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + .16, (a[2] + b[2]) / 2, Math.atan2(-(q.z - p.z), q.x - p.x), w => { for (const s of [-1, 1]) w.quad([-l / 2 * s, -.12, .46 * s], [l / 2 * s, -.12, .46 * s], [l / 2 * s, .24, 0], [-l / 2 * s, .24, 0], 'thatch', 'thatched'); for (let i = 0; i < n; i++) for (const s of [-1, 1]) w.within(-l / 2 + (i + .5) * l / n, .02, .3 * s, (i % 2 ? .5 : -.5) * s, v => v.box(0, 0, 0, .05, .06, .7, 'wood', 'deep')); }); return; }
     const p = new THREE.Vector3(...a), q = new THREE.Vector3(...b), length = p.distanceTo(q), n = this.fine ? Math.max(2, Math.round(length / .5)) : 1, angle = Math.atan2(-(q.z - p.z), q.x - p.x), r = .13, k = this.fine ? 5 : 2;
     for (let i = 0; i < n; i++) this.within(...p.clone().lerp(q, i / n).toArray(), angle, w => {
       const l = length / n + .03, rise = i % 2 * .012; for (let j = 0; j < k; j++) { const e = m => { const t = Math.PI * m / k; return [Math.sin(t - Math.PI / 2) * r, Math.cos(t - Math.PI / 2) * r + rise + .02]; }, [z0, y0] = e(j), [z1, y1] = e(j + 1); w.quad([0, y1, z1], [0, y0, z0], [l, y0, z0], [l, y1, z1], 'clay', COVER[i % 5], { normals: [[0, y1, z1], [0, y0, z0], [0, y0, z0], [0, y1, z1]].map(v => new THREE.Vector3(...v)) }); }
@@ -138,10 +166,35 @@ export class Builder {
     for (const [name, px, pz, angle, length] of [['front', x - w / 2, z + d / 2, 0, w], ['right', x + w / 2, z + d / 2, Math.PI / 2, d], ['back', x + w / 2, z - d / 2, Math.PI, w], ['left', x - w / 2, z - d / 2, -Math.PI / 2, d]])
       if (sides[name] !== null) this.within(px, y, pz, angle, b => b.wall(length, h, { ...common, ...sides[name] }));
   }
-  shrub(x, y, z, r, paint = 'leaf') { this.turned(x, y, z, [[r * .5, 0], [r * .95, r * .35], [r * 1.05, r * .8], [r * .8, r * 1.3], [r * .3, r * 1.6], [0, r * 1.65]], 'grass', paint, this.fine ? 9 : 5); }
-  geometry() {
-    const g = new THREE.BufferGeometry();
-    for (const [name, data, size] of [['position', this.position, 3], ['normal', this.normal, 3], ['color', this.color, 3], ['skin', this.skin, 2]]) g.setAttribute(name, new THREE.Float32BufferAttribute(data, size));
+  /** Leaves in a loose ball; from far off, the ball. */
+  shrub(x, y, z, r, paint = 'leaf') {
+    if (!this.fine) { this.turned(x, y, z, [[r * .5, 0], [r * 1.05, r * .7], [r * .5, r * 1.5], [0, r * 1.65]], 'grass', paint, 5); return; }
+    const big = Math.max(1, r / .34), n = Math.round(26 * big * big), at = Math.round(x * 91 + z * 57), v = new THREE.Vector3(), side = new THREE.Vector3(), up = new THREE.Vector3();
+    for (let i = 0; i < n; i++) {
+      const h = 1 - 2 * (i + .5) / n, a = i * 2.399963 + at, q = Math.sqrt(1 - h * h), out = new THREE.Vector3(Math.cos(a) * q, h, Math.sin(a) * q); side.set(noise(i, at) - .5, noise(at, i) - .5, noise(i + 9, at) - .5).cross(out).normalize(); up.crossVectors(out, side).addScaledVector(out, .7).normalize();
+      const deep = r * (.62 + .5 * noise(i + 3, at)), w = r * .26 / big, l = r * .46 / big, p = (u, t) => v.set(x, y + r * .85, z).addScaledVector(out, deep).addScaledVector(side, u).addScaledVector(up, t).clone(), lit = out.clone().setY(out.y * .7 + .5).normalize();
+      this.face([p(0, -l), p(w, 0), p(0, l), p(-w, 0)], 'grass', i % 3 ? paint : 'leaf', { normals: [lit, lit, lit, lit] });
+    }
+  }
+  /** A wall that goes round: from angle `from` to `to` about (x, z), its outside away from the middle. */
+  bow(x, y, z, r, h, from, to, stuff, paint, role = 1) {
+    const n = this.fine ? 14 : 5, p = (i, up) => { const a = from + (to - from) * i / n; return new THREE.Vector3(x + Math.sin(a) * r, y + up, z + Math.cos(a) * r); }, q = i => { const a = from + (to - from) * i / n; return new THREE.Vector3(Math.sin(a), 0, Math.cos(a)); };
+    for (let i = 0; i < n; i++) this.face([p(i, 0), p(i + 1, 0), p(i + 1, h), p(i, h)], stuff, paint, { role, normals: [q(i), q(i + 1), q(i + 1), q(i)] });
+  }
+  /** A flat roof of beaten clay behind its parapet, with beam ends and a spout through the wall. */
+  deck(x, y, z, w, d, paint = 'white', rail = .5, stuff = 'plaster') {
+    this.quad([x - w / 2, y, z + d / 2], [x + w / 2, y, z + d / 2], [x + w / 2, y, z - d / 2], [x - w / 2, y, z - d / 2], 'daub', 'white');
+    for (const [px, pz, u, v] of [[x, z + d / 2 - .12, w, .24], [x, z - d / 2 + .12, w, .24], [x - w / 2 + .12, z, .24, d], [x + w / 2 - .12, z, .24, d]]) this.box(px, y - .05, pz, u, rail, v, stuff, paint, { role: 1 });
+    if (this.fine) { for (let i = 1; i < w / .8; i++) this.post(x - w / 2 + i * .8, y - .36, z + d / 2 + .08, .055, .11); this.box(x + w * .3, y - .02, z + d / 2 + .16, .12, .09, .4, 'clay', 'clay'); }
+  }
+  geometry(mirrored = false) {
+    const g = new THREE.BufferGeometry(), n = this.position.length / 3, position = new Float32Array(this.position), normal = new Int8Array(n * 4), color = new Uint8Array(n * 4).fill(255), skin = new Uint8Array(n * 4);
+    // Normals, colours and skins are small numbers and are kept as such: a town holds many shapes. Colours are kept by their square roots.
+    for (let i = 0; i < n; i++) {
+      // The mirror image is the same faces read the other way round.
+      const from = mirrored ? i - i % 3 + (3 - i % 3) % 3 : i; for (let k = 0; k < 3; k++) { position[i * 3 + k] = this.position[from * 3 + k] * (mirrored && !k ? -1 : 1); normal[i * 4 + k] = Math.round(this.normal[from * 3 + k] * 127) * (mirrored && !k ? -1 : 1); color[i * 4 + k] = Math.round(Math.sqrt(Math.min(1, this.color[from * 3 + k])) * 255); } for (let k = 0; k < 2; k++) skin[i * 4 + k] = this.skin[from * 2 + k];
+    }
+    for (const [name, data, size, whole] of [['position', position, 3, false], ['normal', normal, 4, true], ['color', color, 4, true], ['skin', skin, 4, false]]) g.setAttribute(name, new THREE.BufferAttribute(data, size, whole));
     g.computeBoundingBox(); g.computeBoundingSphere(); return g;
   }
 }
@@ -157,14 +210,14 @@ const pool = (b, x, z, w, d) => { b.box(x, .1, z, w + .5, .14, d + .5, 'marble',
 
 /** A house round an atrium: four ranges whose roofs fall to an opening over the basin; shops beside the street door. */
 function atrium(b, s) {
-  const W = 8.7, D = 8.7, h = 3.5, hole = 2.3, k = .32, top = h + .25 + k * (W - hole) / 2, open = h + .25; plinth(b, W, D);
-  b.block(0, .1, 0, W, D, h, { front: { gaps: [[3.72, .16, 1.26, 2.35, 'door'], ...(s.shops ? [[.6, .16, 2.05, 2.3, 'shop'], [6.05, .16, 2.05, 2.3, 'shop']] : [win(1.4, 1.5), win(6.6, 1.5)])] }, right: { gaps: [slit(2, 2.1), win(5, 1.6)] }, back: { gaps: [slit(1.5, 2.2), slit(4.2, 2.2), slit(6.8, 2.2)] }, left: { gaps: [slit(2.4, 2.1), slit(6, 2.1)] } }, s);
+  const W = 8.7, D = 8.7, h = span(s, 1, 3.1, 3.9), hole = span(s, 2, 1.7, 2.9), k = .32, top = h + .25 + k * (W - hole) / 2, open = h + .25; plinth(b, W, D);
+  b.block(0, .1, 0, W, D, h, { front: { gaps: [[3.72, .16, 1.26, 2.35, 'door'], ...((s.seed ? s.r(3) < .55 : s.shops) ? [[.6, .16, 2.05, 2.3, 'shop'], [6.05, .16, 2.05, 2.3, 'shop']] : [win(1.4, 1.5), win(6.6, 1.5)])] }, right: { gaps: [slit(2, 2.1), win(5, 1.6)] }, back: { gaps: [slit(1.5, 2.2), slit(4.2, 2.2), slit(6.8, 2.2)] }, left: { gaps: [slit(2.4, 2.1), slit(6, 2.1)] } }, s);
   // The outer walls rise to the ridge that runs round the plot, and the roofs fall inward from it.
   const H = hole / 2, X = W / 2 + .12, Z = D / 2 + .12, y = h + .1; b.block(0, y, 0, W, D, top - y - .06, {}, { ...s, dado: null });
   b.tiles([H, open, H], [-H, open, H], [-X, top, Z], [X, top, Z]); b.tiles([-H, open, -H], [H, open, -H], [X, top, -Z], [-X, top, -Z]); b.tiles([H, open, -H], [H, open, H], [X, top, Z], [X, top, -Z]); b.tiles([-H, open, H], [-H, open, -H], [-X, top, -Z], [-X, top, Z]);
   for (const [p, q] of [[[-X, Z], [X, Z]], [[X, Z], [X, -Z]], [[X, -Z], [-X, -Z]], [[-X, -Z], [-X, Z]]]) b.ridge([p[0], top + .02, p[1]], [q[0], top + .02, q[1]]);
   // The court below the opening.
-  b.quad([-3.3, .14, 3.3], [3.3, .14, 3.3], [3.3, .14, -3.3], [-3.3, .14, -3.3], 'marble', 'cream'); pool(b, 0, 0, 1.7, 1.7);
+  b.quad([-3.3, .14, 3.3], [3.3, .14, 3.3], [3.3, .14, -3.3], [-3.3, .14, -3.3], 'marble', 'cream'); pool(b, 0, 0, hole - .6, hole - .6);
   for (const [px, pz, a] of [[3.2, 3.2, Math.PI], [3.2, -3.2, -Math.PI / 2], [-3.2, -3.2, 0], [-3.2, 3.2, Math.PI / 2]]) b.within(px, .1, pz, a, w => w.wall(6.4, h, { paint: 'ochre', dado: 'oxblood', gaps: [win(2.7, .1, 1, 2, 'window')] }));
   if (s.columns) for (const x of [-H - .05, H + .05]) for (const z of [-H - .05, H + .05]) b.column(x, .14, z, .16, h - .1);
   bench(b, -3.1, D / 2 + .3); if (b.fine) { b.shrub(-H - .6, .14, H + .5, .3); b.jar(H + .7, .14, -H - .6, .9); }
@@ -203,13 +256,13 @@ function tenement(b, s) {
 }
 /** Flat roofs with parapets round a small court, as they were built across the sea in Africa and Spain. */
 function terraced(b, s) {
-  const W = 8.6, high = s.high ?? 5.4, sill = high > 4.4 ? 3.3 : 1.5; plinth(b, W, 8.6);
+  const W = 8.6, high = s.seed ? span(s, 1, 3.1, 6.4) : s.high ?? 5.4, sill = high > 4.4 ? 3.3 : 1.5; plinth(b, W, 8.6);
   b.block(0, .1, -2.4, W, 3.8, high, { front: { gaps: [win(1.2, sill), win(6.6, sill), win(3.7, .16, 1.1, 2.1, 'window')] }, back: { gaps: [slit(1.5, 2), slit(4.1, sill + .3), slit(6.8, 2)] }, right: { gaps: [win(1.5, sill)] }, left: { gaps: [slit(1.7, sill)] } }, s);
   b.block(0, .1, 2.6, W, 3.2, 3, { front: { gaps: [[3.75, .16, 1.15, 2.15, 'door'], win(1.3, 1.5, .5, .7), win(6.7, 1.5, .5, .7)] }, back: { gaps: [win(3.7, .16, 1.1, 2.1, 'window')] } }, s); b.block(-3.4, .1, .25, 1.8, 1.6, 2.9, { front: null, back: null }, s);
-  for (const [z, d, y] of [[-2.4, 3.8, high + .1], [2.6, 3.2, 3.1]]) { b.quad([-W / 2, y - .3, z + d / 2], [W / 2, y - .3, z + d / 2], [W / 2, y - .3, z - d / 2], [-W / 2, y - .3, z - d / 2], 'plaster', 'mud'); for (const [px, pz, w, q] of [[0, z + d / 2 - .1, W, .22], [0, z - d / 2 + .1, W, .22], [-W / 2 + .1, z, .22, d], [W / 2 - .1, z, .22, d]]) b.box(px, y - .3, pz, w, .75, q, 'plaster', s.paint); if (b.fine) for (let i = 0; i < 9; i++) b.post(-W / 2 + .7 + i * .9, y - .62, z + d / 2 + .1, .06, .1); }
-  b.quad([-2.5, .12, 1], [W / 2, .12, 1], [W / 2, .12, -.5], [-2.5, .12, -.5], 'hewn', 'tufa'); b.box(W / 2 - .1, 0, .25, .24, 2.6, 1.6, 'plaster', s.paint);
+  for (const [z, d, y] of [[-2.4, 3.8, high + .1], [2.6, 3.2, 3.1]]) { b.quad([-W / 2, y - .3, z + d / 2], [W / 2, y - .3, z + d / 2], [W / 2, y - .3, z - d / 2], [-W / 2, y - .3, z - d / 2], 'plaster', 'mud'); for (const [px, pz, w, q] of [[0, z + d / 2 - .1, W, .22], [0, z - d / 2 + .1, W, .22], [-W / 2 + .1, z, .22, d], [W / 2 - .1, z, .22, d]]) b.box(px, y - .3, pz, w, .75, q, 'plaster', s.paint, { role: 1 }); if (b.fine) for (let i = 0; i < 9; i++) b.post(-W / 2 + .7 + i * .9, y - .62, z + d / 2 + .1, .06, .1); }
+  b.quad([-2.5, .12, 1], [W / 2, .12, 1], [W / 2, .12, -.5], [-2.5, .12, -.5], 'hewn', 'tufa'); b.box(W / 2 - .1, 0, .25, .24, 2.6, 1.6, 'plaster', s.paint, { role: 1 });
   for (const x of [1.2, 3.8]) for (const z of [1.5, 3.9]) b.post(x, 2.8, z, .05, 2); b.quad([1.1, 4.8, 4], [3.9, 4.8, 4], [3.9, 4.9, 1.4], [1.1, 4.9, 1.4], 'linen', 'rose'); b.quad([1.1, 4.88, 1.4], [3.9, 4.88, 1.4], [3.9, 4.78, 4], [1.1, 4.78, 4], 'linen', 'rose');
-  b.turned(-1.2, .12, .3, [[.5, 0], [.5, .55], [.36, .55], [.36, .1]], 'hewn', 'tufa'); yardGoods(b, 1.4, .2, 3); for (let i = 0; i < 10; i++) b.box(-3.95 + i * .3, 0, 4.6, .3, .26 * (i + 1) * .9, .5, 'plaster', s.paint);
+  b.turned(-1.2, .12, .3, [[.5, 0], [.5, .55], [.36, .55], [.36, .1]], 'hewn', 'tufa'); yardGoods(b, 1.4, .2, 3); for (let i = 0; i < 10; i++) b.box(-3.95 + i * .3, 0, 4.6, .3, .26 * (i + 1) * .9, .5, 'plaster', s.paint, { role: 1 });
 }
 /** Timber, wattle and a deep thatch, with a stack, a loom hung in the light and a pen. */
 function thatched(b, s) {
@@ -232,7 +285,7 @@ function thatched(b, s) {
 function workshop(b, s) {
   plinth(b, 8.5, 7, 0, -.6); const flat = s.flat;
   b.block(0, .1, -.9, 8.4, 6.2, 3.4, { front: { gaps: [[.6, .16, 3, 2.7, 'shop'], [4.6, .16, 3.1, 2.7, 'shop']] }, right: { gaps: [win(3, 1.6)] }, left: { gaps: [win(2.6, 1.6)] }, back: { gaps: [slit(2, 2.2), slit(6, 2.2)] } }, s);
-  if (flat) { b.quad([-4.2, 3.35, 2.2], [4.2, 3.35, 2.2], [4.2, 3.35, -4], [-4.2, 3.35, -4], 'plaster', 'mud'); for (const [x, z, w, d] of [[0, 2.1, 8.4, .22], [0, -3.9, 8.4, .22], [-4.1, -.9, .22, 6.2], [4.1, -.9, .22, 6.2]]) b.box(x, 3.4, z, w, .6, d, 'plaster', s.paint); }
+  if (flat) { b.quad([-4.2, 3.35, 2.2], [4.2, 3.35, 2.2], [4.2, 3.35, -4], [-4.2, 3.35, -4], 'plaster', 'mud'); for (const [x, z, w, d] of [[0, 2.1, 8.4, .22], [0, -3.9, 8.4, .22], [-4.1, -.9, .22, 6.2], [4.1, -.9, .22, 6.2]]) b.box(x, 3.4, z, w, .6, d, 'plaster', s.paint, { role: 1 }); }
   else { for (const x of [-4.2, 4.2]) b.within(x, 3.5, -.9 + (x > 0 ? 3.1 : -3.1), x > 0 ? Math.PI / 2 : -Math.PI / 2, w => w.wall(6.2, .01, { ...s, dado: null, gable: 1.35 })); b.gabled(0, 3.55, -.9, 8.4, 6.2, 1.35); }
   for (const x of [-4, -1.35, 1.35, 4]) b.post(x, .1, 3.75, .09, 2.55); b.box(0, 2.62, 3.75, 8.5, .15, .15, 'wood', 'oak', { grain: 1, under: true }); if (flat) b.quad([-4.3, 2.7, 4], [4.3, 2.7, 4], [4.3, 3.2, 2.2], [-4.3, 3.2, 2.2], 'thatch', 'straw'); else b.within(0, 2.8, 3, 0, w => w.lean(0, 0, 0, 8.3, 1.6, .55, .25, .1));
   b.box(2.4, .7, 3.2, 2.2, .1, .7, 'wood', 'oak', { grain: 1, under: true }); for (const x of [1.5, 3.3]) for (const z of [2.95, 3.45]) b.box(x, 0, z, .1, .7, .1, 'wood', 'oak'); for (let i = 0; i < 6; i++) b.within(-3.4 + (i % 3) * .1, .1 + Math.floor(i / 3) * .2, 3.1 + (i % 3) * .22, 0, w => w.box(0, 0, 0, 1.5, .18, .2, 'bark', 'white', { grain: 1 })); yardGoods(b, -1.6, 3.3, 4);
@@ -242,20 +295,132 @@ function storehouse(b, s) {
   for (const x of [-3.4, -1.1, 1.1, 3.4]) for (const z of [-3, 0, 3]) b.box(x, 0, z, .7, .7, .7, 'hewn', 'tufa'); b.box(0, .7, 0, 8.6, .22, 7.4, 'wood', 'oak', { grain: 1, under: true });
   const gaps = n => Array.from({ length: n }, (_, i) => [.95 + i * 1.32, 2.4, .2, .75, 'window']); b.block(0, .92, 0, 8.3, 7.1, 3.9, { front: { gaps: [[3.3, .05, 1.7, 2.4, 'door'], ...gaps(6).filter((_, i) => i < 2 || i > 3)] }, right: { gaps: gaps(5) }, left: { gaps: gaps(5) }, back: { gaps: gaps(6) } }, { ...s, stuff: s.stuff ?? 'stone', paint: s.stuff ? s.paint : 'white', dado: null });
   for (const x of [-4.15, -2.6, 2.6, 4.15]) for (const z of [-3.6, 3.6]) b.box(x, 0, z, .42, 4.3, .42, 'stone', 'white', { slope: z > 0 ? .3 : 0 }); for (const z of [-1.2, 1.2]) for (const x of [-4.2, 4.2]) b.box(x, 0, z, .42, 4.3, .42, 'stone', 'white');
-  if (s.flat) { b.quad([-4.2, 4.8, 3.6], [4.2, 4.8, 3.6], [4.2, 4.8, -3.6], [-4.2, 4.8, -3.6], 'plaster', 'mud'); for (const [x, z, w, d] of [[0, 3.5, 8.4, .22], [0, -3.5, 8.4, .22], [-4.1, 0, .22, 7.1], [4.1, 0, .22, 7.1]]) b.box(x, 4.7, z, w, .55, d, 'plaster', s.paint); }
+  if (s.flat) { b.quad([-4.2, 4.8, 3.6], [4.2, 4.8, 3.6], [4.2, 4.8, -3.6], [-4.2, 4.8, -3.6], 'plaster', 'mud'); for (const [x, z, w, d] of [[0, 3.5, 8.4, .22], [0, -3.5, 8.4, .22], [-4.1, 0, .22, 7.1], [4.1, 0, .22, 7.1]]) b.box(x, 4.7, z, w, .55, d, 'plaster', s.paint, { role: 1 }); }
   else if (s.thatch) { for (const f of [1, -1]) b.quad([-4.6 * f, 4.4, 4.2 * f], [4.6 * f, 4.4, 4.2 * f], [4.6 * f, 7.6, 0], [-4.6 * f, 7.6, 0], 'thatch', 'straw'); for (const x of [-4.15, 4.15]) b.within(x, 4.82, x > 0 ? 3.55 : -3.55, x > 0 ? Math.PI / 2 : -Math.PI / 2, w => w.wall(7.1, .01, { ...s, dado: null, gable: 2.4 })); }
   else { for (const x of [-4.15, 4.15]) b.within(x, 4.82, x > 0 ? 3.55 : -3.55, x > 0 ? Math.PI / 2 : -Math.PI / 2, w => w.wall(7.1, .01, { ...s, stuff: 'stone', paint: 'cream', dado: null, gable: 1.5 })); b.gabled(0, 4.87, 0, 8.3, 7.1, 1.5, .55); }
   for (let i = 0; i < 4; i++) b.box(0, 0, 4.72 - i * .3, 2, .23 * (i + 1), .3, 'hewn', 'tufa'); for (let i = 0; i < 6; i++) b.turned(2 + (i % 3) * .55, i > 2 ? .4 : 0, 4.1 + (i % 2) * .2, [[.2, 0], [.28, .12], [.27, .3], [.12, .42], [.1, .5]], 'linen', 'cream', b.fine ? 9 : 5);
 }
 /** A farmstead: the house, a byre, a walled yard with a stack, a cart shelter and a kitchen garden. */
 function farmstead(b, s) {
-  plinth(b, 5.6, 3.6, -1.5, -2.6); b.block(-1.5, .1, -2.6, 5.6, 3.6, 4.4, { front: { gaps: [[2.2, .16, 1.1, 2.1, 'door'], win(.8, 1.4), win(4.2, 1.4), win(.9, 3.1, .5, .6), win(4.2, 3.1, .5, .6)] }, back: { gaps: [slit(1.4, 2), slit(4, 2)] }, left: { gaps: [win(1.5, 3, .5, .6)] }, right: { gaps: [win(1.5, 3, .5, .6)] } }, s);
-  if (s.flat) { b.quad([-4.3, 4.35, -.8], [1.3, 4.35, -.8], [1.3, 4.35, -4.4], [-4.3, 4.35, -4.4], 'plaster', 'mud'); for (const [x, z, w, d] of [[-1.5, -.9, 5.6, .22], [-1.5, -4.3, 5.6, .22], [-4.2, -2.6, .22, 3.6], [1.2, -2.6, .22, 3.6]]) b.box(x, 4.4, z, w, .55, d, 'plaster', s.paint); } else { for (const x of [-4.3, 1.3]) b.within(x, 4.5, -2.6 + (x > 0 ? 1.8 : -1.8), x > 0 ? Math.PI / 2 : -Math.PI / 2, w => w.wall(3.6, .01, { ...s, dado: null, gable: .85 })); b.gabled(-1.5, 4.55, -2.6, 5.6, 3.6, .85); }
-  b.block(3, .1, -2.4, 2.7, 4, 2.3, { front: { gaps: [[.5, .1, 1.6, 1.9, 'window']] }, left: null }, { ...s, stuff: 'rubble', paint: 'tufa', dado: null }); b.within(3, 2.45, -2.4, Math.PI / 2, w => w.lean(0, 0, 0, 4, 2.7, .8, .3, .1));
+  plinth(b, 5.6, 3.6, -1.5, -2.6); b.block(-1.5, .1, -2.6, 5.6, 3.6, 4.4, { front: { gaps: [[2.2, .16, 1.1, 2.1, 'plank'], win(.8, 1.4), win(4.2, 1.4), win(.9, 3.1, .5, .6), win(4.2, 3.1, .5, .6)] }, back: { gaps: [slit(1.4, 2), slit(4, 2)] }, left: { gaps: [win(1.5, 3, .5, .6)] }, right: { gaps: [win(1.5, 3, .5, .6)] } }, s);
+  if (s.flat) { b.quad([-4.3, 4.35, -.8], [1.3, 4.35, -.8], [1.3, 4.35, -4.4], [-4.3, 4.35, -4.4], 'plaster', 'mud'); for (const [x, z, w, d] of [[-1.5, -.9, 5.6, .22], [-1.5, -4.3, 5.6, .22], [-4.2, -2.6, .22, 3.6], [1.2, -2.6, .22, 3.6]]) b.box(x, 4.4, z, w, .55, d, 'plaster', s.paint, { role: 1 }); } else { for (const x of [-4.3, 1.3]) b.within(x, 4.5, -2.6 + (x > 0 ? 1.8 : -1.8), x > 0 ? Math.PI / 2 : -Math.PI / 2, w => w.wall(3.6, .01, { ...s, dado: null, gable: .85 })); b.gabled(-1.5, 4.55, -2.6, 5.6, 3.6, .85); }
+  b.block(3, .1, -2.4, 2.7, 4, 2.3, { front: { gaps: [[.5, .1, 1.6, 1.9, 'window']] }, left: null }, { ...s, stuff: 'rubble', paint: 'tufa', dado: null }); const over = b.cover; if (s.flat) b.cover = 'thatch'; b.within(3, 2.45, -2.4, Math.PI / 2, w => w.lean(0, 0, 0, 4, 2.7, .8, .3, .1)); b.cover = over;
   b.quad([-4.4, .04, 4.3], [4.4, .04, 4.3], [4.4, .04, -.7], [-4.4, .04, -.7], 'earth', 'pale'); for (const [x, z, w, d] of [[-4.35, 1.7, .3, 5.2], [4.35, 1.7, .3, 5.2], [-2.9, 4.3, 3.1, .3], [2.7, 4.3, 3.5, .3]]) { b.box(x, 0, z, w, 1.15, d, 'rubble', 'tufa'); b.box(x, 1.15, z, w + .1, .09, d + .1, 'clay', 'clay'); }
   b.turned(-3.1, 0, 2.6, [[.9, 0], [1.05, .6], [.95, 1.4], [.4, 2.3], [0, 2.6]], 'thatch', 'straw', b.fine ? 16 : 7); pergola(b, 2.6, 1, 2.4, 1.6); for (let i = 0; i < 3; i++) { b.box(.3 + i * .75, 0, 3, .55, .12, 1.8, 'tilth', 'pale'); for (let j = 0; j < 4; j++) b.shrub(.3 + i * .75, .1, 2.3 + j * .46, .15, i % 2 ? 'leaf' : 'green'); }
   for (let i = 0; i < 3; i++) b.turned(-1.6 + i * .95, 0, -.25, [[.2, 0], [.42, .3], [.46, .7], [.3, 1], [.24, 1.02], [.3, 1.08]], 'clay', 'clay');
 }
+
+// The kinds that differ from place to place. `s.r(k)` is the house's own draw in [0, 1); half gives the middling house.
+const span = (s, k, lo, hi) => lo + (hi - lo) * s.r(k);
+const own = s => s.stuff && s.stuff !== 'plaster' ? { ...s, dado: null } : s;
+const ends = (b, x, y, z, w, d, rise, s) => { for (const e of [-1, 1]) b.within(x + e * w / 2, y, z + e * d / 2, e * Math.PI / 2, v => v.wall(d, .01, { ...s, dado: null, gable: rise })); };
+/** Four slopes over a block, the ridge along the longer side. */
+function hips(b, x, y, z, w, d, rise, out = .45) {
+  const k = rise / (d / 2), X = w / 2 + out, Z = d / 2 + out, e = y - k * out, t = y + rise, l = Math.max(.02, w / 2 - d / 2), at = (px, py, pz) => [x + px, py, z + pz];
+  b.tiles(at(-X, e, Z), at(X, e, Z), at(l, t, 0), at(-l, t, 0)); b.tiles(at(X, e, -Z), at(-X, e, -Z), at(-l, t, 0), at(l, t, 0)); b.tiles(at(X, e, Z), at(X, e, -Z), at(l, t, .01), at(l, t, -.01)); b.tiles(at(-X, e, -Z), at(-X, e, Z), at(-l, t, -.01), at(-l, t, .01)); if (l > .1) b.ridge(at(-l, t + .02, 0), at(l, t + .02, 0));
+}
+const woodpile = (b, x, z, angle = 0, n = 9) => b.within(x, 0, z, angle, w => { for (let i = 0; i < n; i++) w.within(0, .02 + Math.floor(i / 4) * .2, (i % 4) * .22 + (Math.floor(i / 4) % 2) * .1, 0, v => v.box(0, 0, 0, 1.3 + (i * 7 % 5) * .08, .17, .19, 'bark', 'white', { grain: 1 })); });
+const oven = (b, x, z) => { b.box(x, 0, z, 1.7, .5, 1.6, 'rubble', 'tufa'); b.turned(x, .5, z, [[.72, 0], [.74, .3], [.6, .66], [.28, .86], [0, .9]], 'daub', 'white'); b.box(x, .56, z + .7, .42, .4, .12, 'plaster', 'dark'); };
+const hen = (b, x, z) => { for (const [u, v] of [[-.5, -.35], [.5, -.35], [-.5, .35], [.5, .35]]) b.post(x + u, 0, z + v, .05, .9); b.box(x, .9, z, 1.2, .7, .9, 'wood', 'pale'); b.within(x, 1.6, z, 0, w => w.gabled(0, 0, 0, 1.2, .9, .35, .15)); };
+const cropBeds = (b, x, z, n = 3) => { for (let i = 0; i < n; i++) { b.box(x + i * .72, 0, z, .5, .12, 1.8, 'tilth', 'pale'); for (let j = 0; j < 4; j++) b.shrub(x + i * .72, .1, z - .7 + j * .46, .13 + (i + j) % 3 * .03, (i + j) % 2 ? 'leaf' : 'green'); } };
+const rack = (b, x, z) => { for (const u of [-.8, .8]) b.post(x + u, 0, z, .05, 1.7); b.box(x, 1.62, z, 1.8, .06, .06, 'wood', 'oak', { grain: 1, under: true }); for (let i = 0; i < 3; i++) for (const f of [-1, 1]) b.quad([x - .55 * f + (i - 1) * .1, .75 + i * .1, z + .02 * f], [x + .1 * f + (i - 1) * .3, .75 + i * .1, z + .02 * f], [x + .1 * f + (i - 1) * .3, 1.62, z + .02 * f], [x - .55 * f + (i - 1) * .1, 1.62, z + .02 * f], 'linen', ['cream', 'rose', 'blue'][i]); };
+const trough = (b, x, z) => { b.box(x, 0, z, 1.5, .5, .6, 'hewn', 'tufa'); b.quad([x - .62, .505, z + .18], [x + .62, .505, z + .18], [x + .62, .505, z - .18], [x - .62, .505, z - .18], 'marble', 'water'); };
+const cistern = (b, x, z) => { b.turned(x, .05, z, [[.48, 0], [.5, .1], [.42, .16], [.42, .6], [.5, .68], [.36, .7], [.34, .2]], 'hewn', 'tufa'); };
+const YARD = [(b, x, z) => woodpile(b, x, z), oven, hen, cropBeds, rack, trough, cistern, (b, x, z) => yardGoods(b, x - .4, z, 4), (b, x, z) => pergola(b, x, z, 2, 1.5), (b, x, z) => b.turned(x, 0, z, [[.7, 0], [.85, .5], [.7, 1.2], [.2, 1.9], [0, 2]], 'thatch', 'straw', b.fine ? 12 : 6), (b, x, z) => { b.shrub(x, .9, z, .8, 'leaf'); b.post(x, 0, z, .08, 1.2, 'bark', 'white'); }];
+/** Puts what the household's own draw gives into each of the free places of its yard. */
+const furnish = (b, s, places, from = 40) => places.forEach(([x, z], i) => { if (s.r(from + i * 3) > .2) YARD[Math.floor(noise(s.seed * 7 + i * 101 + 5, from) * YARD.length)](b, x, z); });
+const edging = (b, s, runs, k = 60) => { const kind = Math.floor(s.r(k) * 3), h = span(s, k + 1, .8, 1.7); for (const [x, z, w, d] of runs) if (kind < 2) { b.box(x, 0, z, w, h, d, kind ? s.core ?? 'rubble' : 'rubble', kind ? 'white' : 'tufa'); if (kind) b.box(x, h, z, w + .14, .09, d + .14, 'clay', 'clay'); } else { const n = Math.max(2, Math.round(Math.max(w, d) / .34)); for (let i = 0; i < n; i++) b.post(x + (w > d ? (i / (n - 1) - .5) * w : 0), 0, z + (w > d ? 0 : (i / (n - 1) - .5) * d), .035, h * .75 + i % 3 * .05); b.box(x, h * .45, z, w > d ? w : .05, .06, w > d ? .05 : d, 'wood', 'oak', { grain: 1, under: true }); } };
+
+/** One or two rooms under one roof with a strip of yard: how most people lived. */
+function cottage(b, s) {
+  const o = own(s), W = span(s, 1, 4.9, 6.9), D = span(s, 2, 3.7, 4.7), h = span(s, 3, 2.25, 2.95), rise = span(s, 4, .75, 1.15) * (s.steep ?? 1) * D / 4.2, x = span(s, 5, -1, 1), z = -4.25 + D / 2, side = s.r(6) < .5 ? -1 : 1; plinth(b, W, D, x, z);
+  b.block(x, .1, z, W, D, h, { front: { gaps: [[W * .42, .06, 1, 1.95, 'plank'], win(.7, 1.25, .5, .55), ...(W > 5.6 ? [win(W - 1.4, 1.25, .5, .55)] : [])] }, back: { gaps: [slit(W * .3, 1.6)] }, right: { gaps: [slit(D * .4, 1.6)] }, left: {} }, o);
+  if (s.flat) b.deck(x, h + .1, z, W, D, s.paint, span(s, 7, .25, .6), s.stuff ?? 'plaster'); else { ends(b, x, h + .1, z, W, D, rise, o); b.gabled(x, h + .15, z, W, D, rise, span(s, 7, .3, .6)); }
+  // A lean-to for the beast or the wood, more often than not.
+  if (s.r(8) < .62) { const w = 8.5 - W > 2 ? 1.7 : 1.35, lx = x + side * (W / 2 + w / 2), d = D * .8; if (Math.abs(lx) + w / 2 < 4.45) { b.block(lx, .05, z, w, d, 1.6, { front: { gaps: [[.25, .02, w - .5, 1.4, 'window']] } }, { ...o, stuff: s.core ?? 'rubble', paint: 'white', dado: null }); b.within(lx, 1.7, z, side * Math.PI / 2, v => v.lean(0, 0, 0, d, w, .5, .25, .08)); } }
+  b.quad([-4.3, .04, 4.3], [4.3, .04, 4.3], [4.3, .04, z + D / 2], [-4.3, .04, z + D / 2], 'earth', 'pale'); edging(b, s, [[-4.25, 2.2, .26, 4], [4.25, 2.2, .26, 4], [-2.7, 4.25, 3.2, .26], [2.9, 4.25, 2.8, .26]]); furnish(b, s, [[-2.9, 2.6], [2.9, 2.4], [2.6, .8], [-3, .9]]);
+}
+/** A run of narrow shops with rooms over them, let to different people and mended at different times. */
+function row(b, s) {
+  const o = own(s), n = s.r(1) < .4 ? 2 : 3, W = 8.6, w = W / n, D = span(s, 2, 5, 6.6), h = span(s, 3, 4.3, 5.6), z = 4.1 - D / 2 - 1.1; plinth(b, W, D, 0, z);
+  const front = Array.from({ length: n }, (_, i) => { const a = i * w, broad = Math.min(2.2, w - 1.1); return [[a + .35, .12, broad, 2.25, s.r(20 + i) < .8 ? 'shop' : 'window'], [a + broad + .5 < a + w - .2 ? a + w - .42 : a + w - .4, 1.5, .24, .5, 'window'], win(a + w * .32, 3.2, .7, .8), ...(w > 3.4 ? [win(a + w * .7, 3.2, .6, .7)] : [])]; }).flat();
+  b.block(0, .1, z, W, D, h, { front: { gaps: front }, back: { gaps: [slit(1.6, 1.9), win(4, 3), slit(6.6, 1.9)] }, right: { gaps: [win(D * .4, 3.1)] }, left: { gaps: [slit(D * .5, 3)] } }, o);
+  if (s.flat) b.deck(0, h + .1, z, W, D, s.paint, .5, s.stuff ?? 'plaster'); else if (s.r(4) < .55) { const rise = span(s, 5, .95, 1.35) * (s.steep ?? 1); ends(b, 0, h + .1, z, W, D, rise, o); b.gabled(0, h + .15, z, W, D, rise, .5); } else { const rise = 1.1; b.within(0, h + .1, z, 0, v => { v.quad([-W / 2, 0, -D / 2], [-W / 2, 0, D / 2], [-W / 2, .02, D / 2], [-W / 2, rise, -D / 2], s.stuff ?? 'plaster', s.paint, { role: 1 }); v.quad([W / 2, 0, D / 2], [W / 2, 0, -D / 2], [W / 2, rise, -D / 2], [W / 2, .02, D / 2], s.stuff ?? 'plaster', s.paint, { role: 1 }); v.quad([W / 2, 0, -D / 2], [-W / 2, 0, -D / 2], [-W / 2, rise, -D / 2], [W / 2, rise, -D / 2], s.stuff ?? 'plaster', s.paint, { role: 1 }); v.lean(0, .05, 0, W, D, rise, .5, .15); }); }
+  for (let i = 0; i < n; i++) { const x = -W / 2 + (i + .5) * w, f = z + D / 2; if (s.r(30 + i) < .5) { b.quad([x - w * .42, 2.35, f + 1.15], [x + w * .42, 2.35, f + 1.15], [x + w * .42, 2.85, f], [x - w * .42, 2.85, f], s.r(33 + i) < .5 ? 'linen' : 'wood', ['rose', 'cream', 'straw'][i]); b.quad([x - w * .42, 2.84, f], [x + w * .42, 2.84, f], [x + w * .42, 2.34, f + 1.15], [x - w * .42, 2.34, f + 1.15], 'linen', 'cream'); for (const e of [-1, 1]) b.post(x + e * w * .4, 0, f + 1.1, .05, 2.36); } if (s.r(36 + i) < .6) yardGoods(b, x - w * .3, f + .5, 2 + i % 2); else bench(b, x, f + .4); }
+  furnish(b, s, [[-2.8, -3.9], [2.8, -3.9]]);
+}
+/** The atrium house with its roof closed: a hall lit by the door, under four slopes (Vitruvius 6.3.2, testudinatum). */
+function hipped(b, s) {
+  const o = own(s), W = span(s, 1, 7.6, 8.6), D = span(s, 2, 6.4, 7.6), h = span(s, 3, 3.1, 4.2), z = -.5; plinth(b, W, D, 0, z);
+  b.block(0, .1, z, W, D, h, { front: { gaps: [[W / 2 - .6, .14, 1.2, 2.3, 'door'], ...(s.r(4) < .45 ? [[.6, .14, 2, 2.25, 'shop']] : [win(1.4, 1.5)]), win(W - 2, 1.5)] }, back: { gaps: [slit(1.5, 2.1), slit(W - 2, 2.1)] }, right: { gaps: [slit(2, 2), win(D - 2.2, 1.7)] }, left: { gaps: [slit(D * .5, 2)] } }, o);
+  if (s.flat) b.deck(0, h + .1, z, W, D, s.paint, .55, s.stuff ?? 'plaster'); else hips(b, 0, h + .15, z, W, D, span(s, 5, 1.2, 1.7) * (s.steep ?? 1));
+  if (s.r(6) < .5) for (const e of [-1, 1]) { b.column(e * 1.05, .1, z + D / 2 + .95, .16, 2.55); } if (s.r(6) < .5) b.within(0, 2.72, z + D / 2 + .55, 0, v => v.lean(0, 0, 0, 2.7, 1.15, .4, .2, .1)); else { bench(b, -2.6, z + D / 2 + .4); bench(b, 2.6, z + D / 2 + .4); }
+}
+/** The Greek house: blank to the street, its rooms along the north side behind a porch, everything turned to the court. */
+function pastas(b, s) {
+  const o = own(s), h = span(s, 1, 4.4, 5.6), D = span(s, 2, 3, 3.7), w = span(s, 3, 2.1, 2.7), zb = -4.25 + D / 2; plinth(b, 8.7, D, 0, zb); b.block(0, .1, zb, 8.7, D, h, { front: { gaps: [[1.1, .1, 1, 2.1, 'door'], [3.9, .1, 1, 2.1, 'door'], [6.6, .1, 1, 2.1, 'door'], win(1.2, 3.1, .6, .7), win(4, 3.1, .6, .7), win(6.8, 3.1, .6, .7)] }, back: { gaps: [slit(2, 3.3), slit(5.6, 3.3)] }, left: { gaps: [slit(1.4, 3.2)] }, right: { gaps: [slit(1.4, 3.2)] } }, o);
+  const rise = span(s, 4, .7, .95); ends(b, 0, h + .1, zb, 8.7, D, rise, o); b.gabled(0, h + .15, zb, 8.7, D, rise, .4);
+  // The porch, on posts or on columns, with its roof falling to the court.
+  const f = zb + D / 2, n = 5; for (let i = 0; i < n; i++) { const x = -4 + i * 2; s.r(5) < .5 ? b.column(x, .1, f + 1.7, .15, 2.4) : b.post(x, .1, f + 1.7, .1, 2.4); } b.box(0, 2.5, f + 1.7, 8.5, .18, .2, 'wood', 'oak', { grain: 1, under: true }); b.within(0, 2.75, f + .85, 0, v => v.lean(0, 0, 0, 8.4, 1.75, .5, .3, .1));
+  const wz = f + 1.9, len = 4.2 - wz; for (const [e, k] of [[-1, 6], [1, 7]]) if (s.r(k) < (e < 0 ? .85 : .5)) { const x = e * (4.35 - w / 2); b.block(x, .1, wz + len / 2, w, len, 2.5, { [e < 0 ? 'right' : 'left']: { gaps: [[len * .3, .05, .9, 1.95, 'window']] }, front: { gaps: [slit(w * .4, 1.6)] } }, o); b.within(x, 2.65, wz + len / 2, e * -Math.PI / 2, v => v.lean(0, 0, 0, len, w, .55, .25, .05)); } else b.box(e * 4.25, 0, wz + len / 2, .3, 2.4, len, s.core ?? 'rubble', 'white');
+  b.within(-4.35, 0, 4.3, 0, v => v.wall(8.7, 2.5, { ...o, gaps: [[3.6 + span(s, 8, -.5, 1), .08, 1.3, 2.1, 'door']] })); b.box(0, 2.5, 4.12, 8.8, .12, .5, 'clay', 'clay'); b.within(4.35, 0, 3.98, Math.PI, v => v.wall(8.7, 2.5, { ...o, dado: null }));
+  b.quad([-4.2, .08, 4], [4.2, .08, 4], [4.2, .08, f], [-4.2, .08, f], s.r(9) < .5 ? 'cobble' : 'gravel', 'white'); b.box(.1, .08, 1.9, .7, .75, .7, 'hewn', 'tufa'); furnish(b, s, [[.9, 3], [-.9, .9]]);
+}
+/** Rooms piled up on a small plot, a roof to sleep on at the top, as the houses round the harbours of Punic cities stood (Appian, Punica 128). */
+function towerhouse(b, s) {
+  const o = own(s), W = span(s, 1, 5.2, 6.4), D = span(s, 2, 5, 6.2), floors = s.r(3) < .45 ? 2 : 3, h = 2.9 * floors + .4, x = span(s, 4, -1.1, 1.1), z = -4.2 + D / 2, up = Array.from({ length: floors - 1 }, (_, i) => [win(.9, 3.9 + i * 2.8, .55, .75), win(W - 1.6, 3.9 + i * 2.8, .55, .75)]).flat(); plinth(b, W, D, x, z);
+  b.block(x, .1, z, W, D, h, { front: { gaps: [[W / 2 - .55, .12, 1.1, 2.15, 'door'], ...up] }, back: { gaps: [slit(1.4, 2), slit(W - 1.8, 4.9)] }, right: { gaps: [win(D * .4, 4, .5, .7), slit(1.2, 2)] }, left: { gaps: [slit(D * .5, 4)] } }, o); b.deck(x, h + .1, z, W, D, s.paint, .75, s.stuff ?? 'plaster');
+  if (s.r(5) < .6) { b.block(x - W / 4, h + .1, z - D / 5, W * .42, D * .45, 2, { front: { gaps: [[.7, .02, .85, 1.6, 'window']] } }, { ...o, dado: null }); b.deck(x - W / 4, h + 2.1, z - D / 5, W * .42, D * .45, s.paint, .3, s.stuff ?? 'plaster'); } else { for (const u of [-1, 1]) for (const v of [-1, 1]) b.post(x + u * 1.3, h, z + v * 1.2, .05, 2.1); b.quad([x - 1.5, h + 2.1, z + 1.4], [x + 1.5, h + 2.1, z + 1.4], [x + 1.5, h + 2.15, z - 1.4], [x - 1.5, h + 2.15, z - 1.4], 'thatch', 'straw'); }
+  if (s.r(6) < .7) { const y = 3.35, f = z + D / 2; b.box(x, y, f + .45, W * .7, .12, .9, 'wood', 'oak', { grain: 1, under: true }); for (let i = 0; i <= 8; i++) b.box(x - W * .34 + i * W * .085, y + .12, f + .86, .05, .8, .05, 'wood', 'oak'); b.box(x, y + .9, f + .86, W * .7, .07, .08, 'wood', 'oak', { grain: 1, under: true }); }
+  const f = z + D / 2; b.quad([-4.3, .05, 4.3], [4.3, .05, 4.3], [4.3, .05, f], [-4.3, .05, f], 'earth', 'pale'); edging(b, s, [[-4.2, (f + 4.2) / 2, .28, 4.2 - f], [4.2, (f + 4.2) / 2, .28, 4.2 - f], [-2.6, 4.2, 3.3, .28], [2.8, 4.2, 3, .28]]); furnish(b, s, [[-2.9, 2.6], [2.8, 2.5]]);
+}
+/** A long house with one round end, as they were built in Languedoc: stone and earth below, thatch above. */
+function apsidal(b, s) {
+  const o = { ...own(s), dado: null }, stuff = s.stuff ?? 'daub', R = span(s, 1, 1.9, 2.4), L = span(s, 2, 3.4, 4.6), h = span(s, 3, 1.8, 2.3), x = -.9, z = -.1, a = -L / 2, rise = R * span(s, 4, .95, 1.2);
+  // The straight walls run along x; the apse closes the west end.
+  b.block(x + .6, .05, z, L, R * 2, h, { front: { gaps: [[L * .55, .05, .95, 1.6, 'plank'], win(.6, 1, .4, .45)] }, left: null, back: { gaps: [slit(L * .5, 1.2)] }, right: {} }, { ...o, stuff }); b.bow(x + .6 + a, .05, z, R, h, Math.PI, Math.PI * 2, stuff, 'white'); b.bow(x + .6 + a, 0, z, R + .1, .5, Math.PI, Math.PI * 2, 'rubble', 'tufa', 0);
+  const e = h - .3, t = h + rise, Z = R + .5, cx = x + .6 + a, r = cx + L + .4; b.cover = s.cover === 'tile' ? 'thatch' : s.cover ?? 'thatch'; b.tiles([cx, e, z + Z], [r, e, z + Z], [r, t, z], [cx, t, z]); b.tiles([r, e, z - Z], [cx, e, z - Z], [cx, t, z], [r, t, z]);
+  const n = b.fine ? 14 : 5; for (let i = 0; i < n; i++) { const p = k => { const g = Math.PI + Math.PI * k / n; return new THREE.Vector3(cx + Math.sin(g) * Z, e, z + Math.cos(g) * Z); }, up = new THREE.Vector3(cx, t + .3, z), lift = new THREE.Vector3(0, .34, 0), q = [p(i), p(i + 1)], out = k => { const g = Math.PI + Math.PI * k / n; return new THREE.Vector3(Math.sin(g), .9, Math.cos(g)).normalize(); }; b.face([q[0].clone().add(lift), q[1].clone().add(lift), up], 'thatch', 'straw', { normals: [out(i), out(i + 1), out(i + .5)] }); b.face([q[0], q[1], q[1].clone().add(lift), q[0].clone().add(lift)], 'thatch', 'thatched', { grain: 1 }); }
+  b.within(cx + L + .6 - .6, h + .05, z + R, Math.PI / 2, v => v.wall(R * 2, .01, { ...o, stuff, gable: rise - .1 })); b.ridge([cx - .3, t + .1, z], [r, t + .1, z]);
+  b.quad([-4.3, .04, 4.3], [4.3, .04, 4.3], [4.3, .04, z + R], [-4.3, .04, z + R], 'earth', 'pale'); edging(b, s, [[-2.7, 4.25, 3, .24], [2.6, 4.25, 3.2, .24]]); furnish(b, s, [[-3, 3.1], [3, 3], [3.2, -2.9], [-3, -3.4]]);
+}
+/** The Gallic house: posts set in the ground, daub between them, low eaves and a great roof; its corn on four legs beside it. */
+function longhouse(b, s) {
+  const stuff = s.stuff ?? 'daub', W = span(s, 1, 6, 8.4), D = span(s, 2, 4, 5.2), h = span(s, 3, 1.5, 2.2), z = -4.1 + D / 2, rise = D * span(s, 4, .5, .64), n = Math.round(W / 1.25); b.cover = s.cover === 'tile' ? 'thatch' : s.cover ?? 'thatch';
+  b.block(0, .05, z, W, D, h, { front: { gaps: [[W * .44, .04, 1.05, Math.min(1.75, h - .1), 'plank'], win(W * .14, .85, .4, .45), win(W * .78, .85, .4, .45)] } }, { stuff, paint: 'white', dado: null }); for (let i = 0; i <= n; i++) for (const e of [-1, 1]) b.box(-W / 2 + i * W / n, .05, z + e * (D / 2 + .02), .17, h, .1, 'wood', 'deep'); b.box(0, h - .12, z + D / 2 + .03, W + .1, .16, .1, 'wood', 'deep', { grain: 1 });
+  if (s.r(5) < .45) hips(b, 0, h + .1, z, W, D, rise, .6); else { ends(b, 0, h + .05, z, W, D, rise, { stuff: s.r(6) < .5 ? 'wood' : stuff, paint: 'white' }); b.gabled(0, h + .1, z, W, D, rise, .62); }
+  b.quad([-4.3, .04, 4.3], [4.3, .04, 4.3], [4.3, .04, z + D / 2], [-4.3, .04, z + D / 2], 'earth', 'pale');
+  if (s.r(7) < .6) { const x = s.r(8) < .5 ? -2.8 : 2.8, g = 2.7; for (const u of [-.8, .8]) for (const v of [-.7, .7]) b.post(x + u, 0, g + v, .1, 1); b.box(x, 1, g, 2, .1, 1.8, 'wood', 'oak', { grain: 1, under: true }); b.block(x, 1.1, g, 1.8, 1.6, 1.15, { front: { gaps: [[.6, .1, .6, .8, 'window']] } }, { stuff: 'daub', paint: 'white', dado: null }); b.within(x, 2.25, g, 0, v => v.gabled(0, 0, 0, 1.8, 1.6, 1, .3)); furnish(b, s, [[-x, 2.6]]); } else furnish(b, s, [[-2.8, 2.6], [2.8, 2.6]]);
+  edging(b, { ...s, r: k => k === 60 ? .9 : s.r(k) }, [[-2.8, 4.25, 3, .1], [2.8, 4.25, 3, .1]]);
+}
+/** Dry stone laid without mortar, thick walls with rounded corners and an earth roof, as in the islands and the Spanish hills. */
+function drystone(b, s) {
+  const W = span(s, 1, 5.6, 7.4), D = span(s, 2, 4, 5), h = span(s, 3, 1.9, 2.5), r = span(s, 4, .7, 1.4), z = -4 + D / 2, stuff = s.r(5) < .4 ? 'polygon' : 'rubble', white = 'white';
+  for (const [x, y, w, a] of [[-W / 2 + r, z + D / 2, W - 2 * r, 0], [W / 2, z + D / 2 - r, D - 2 * r, Math.PI / 2], [W / 2 - r, z - D / 2, W - 2 * r, Math.PI], [-W / 2, z - D / 2 + r, D - 2 * r, -Math.PI / 2]]) b.within(x, 0, y, a, v => v.wall(w, h, { stuff, paint: white, dado: null, gaps: a ? [] : [[w * .45, .05, .95, 1.65, 'window']] }));
+  for (const [x, y, a] of [[W / 2 - r, z + D / 2 - r, 0], [W / 2 - r, z - D / 2 + r, Math.PI / 2], [-W / 2 + r, z - D / 2 + r, Math.PI], [-W / 2 + r, z + D / 2 - r, Math.PI * 1.5]]) b.bow(x, 0, y, r, h, a, a + Math.PI / 2, stuff, white);
+  // Earth beaten over brushwood, crowned a little, with a kerb of stones to hold it.
+  const n = b.fine ? 7 : 3, m = b.fine ? 24 : 10, rim = (k, u) => { const a = u / m * Math.PI * 2, c = Math.cos(a), q = Math.sin(a), e = Math.pow(Math.pow(Math.abs(c), 4) + Math.pow(Math.abs(q), 4), -.25) * k; return new THREE.Vector3(c * e * W / 2, h - .06 + .42 * (1 - k * k), z - q * e * D / 2); };
+  for (let i = 0; i < n; i++) for (let u = 0; u < m; u++) b.face([rim((i + 1) / n * .97, u), rim((i + 1) / n * .97, u + 1), rim(i / n * .97, u + 1), rim(i / n * .97, u)], noise(u + s.seed * 9, i + 5) < .3 ? 'grass' : 'daub', 'pale'); for (let u = 0; u < m; u++) { const p = rim(.95, u); b.within(p.x, p.y - .05, p.z, u * 2.1, v => v.box(0, 0, 0, .5, .2, .34, 'hewn', 'tufa')); }
+  b.quad([-4.3, .04, 4.3], [4.3, .04, 4.3], [4.3, .04, z + D / 2], [-4.3, .04, z + D / 2], 'earth', 'pale'); edging(b, { ...s, r: k => k === 60 ? .1 : s.r(k) }, [[-4.15, 2.1, .5, 4], [4.15, 2.1, .5, 4], [-2.7, 4.1, 3.2, .5], [2.8, 4.1, 3, .5]]); furnish(b, s, [[-2.8, 2.5], [2.8, 2.4]]);
+}
+/** River stones under a timber frame filled with brick and daub, wide eaves against the rain: the houses of the Po plain. */
+function framed(b, s) {
+  const o = own(s), W = span(s, 1, 6.4, 8.4), D = span(s, 2, 4.6, 5.8), high = s.r(3) < .55, h = high ? 4.9 : 2.8, z = -4 + D / 2, rise = D / 2 * span(s, 4, .5, .68) * (s.steep ?? 1), n = Math.round(W / 1.45);
+  b.box(0, 0, z, W + .14, .85, D + .14, 'cobble', 'white'); b.block(0, .85, z, W, D, h - .75, { front: { gaps: [[W * .44, 0, 1.1, 1.75, 'plank'], win(W * .16, .55, .6, .7), win(W * .78, .55, .6, .7), ...(high ? [win(W * .16, 2.6, .6, .7), win(W * .47, 2.6, .6, .7), win(W * .78, 2.6, .6, .7)] : [])] }, back: { gaps: [slit(W * .4, .9)] }, right: { gaps: high ? [win(D * .4, 2.6, .5, .6)] : [] } }, { ...o, dado: null });
+  for (let i = 0; i <= n; i++) for (const e of [-1, 1]) b.box(-W / 2 + i * W / n, .85, z + e * (D / 2 + .02), .16, h - .75, .09, 'wood', 'deep'); for (const y of [.85, high ? 2.95 : 1.9, h - .02]) for (const e of [-1, 1]) b.box(0, y, z + e * (D / 2 + .03), W + .1, .15, .09, 'wood', 'deep', { grain: 1 });
+  ends(b, 0, h + .1, z, W, D, rise, { ...o, stuff: 'wood', paint: 'pale' }); b.gabled(0, h + .15, z, W, D, rise, .85);
+  if (high && s.r(6) < .6) { const f = z + D / 2; b.box(0, 2.9, f + .6, W, .12, 1.15, 'wood', 'oak', { grain: 1, under: true }); for (let i = 0; i <= (b.fine ? 22 : 6); i++) b.box(-W / 2 + .1 + i * (W - .2) / (b.fine ? 22 : 6), 3.02, f + 1.12, .05, .8, .05, 'wood', 'oak'); b.box(0, 3.8, f + 1.12, W, .08, .09, 'wood', 'oak', { grain: 1, under: true }); for (const x of [-W / 2 + .1, 0, W / 2 - .1]) b.post(x, 0, f + 1.1, .08, 2.9); }
+  b.quad([-4.3, .04, 4.3], [4.3, .04, 4.3], [4.3, .04, z + D / 2], [-4.3, .04, z + D / 2], 'earth', 'pale'); edging(b, s, [[-4.2, 2.6, .2, 3], [4.2, 2.6, .2, 3]]); furnish(b, s, [[-2.9, 3], [2.8, 2.9]]);
+}
+
+/** A plain building of a given size, for the many small works that need one: `s.size` is breadth, depth and height to the eaves. */
+function cabin(b, s) {
+  const o = own(s), [W, D, h] = s.size, tall = h > 4.1, rise = Math.min(W, D) * .5 * span(s, 1, .42, .56) * (s.steep ?? 1); plinth(b, W, D);
+  b.block(0, .05, 0, W, D, h, { front: { gaps: [[W * .5 - .5, .06, 1, Math.min(2, h - .3), 'plank'], ...(W > 4 ? [win(W * .16, 1.3, .5, .6), win(W * .76, 1.3, .5, .6)] : []), ...(tall ? [win(W * .2, 3.1, .55, .65), win(W * .68, 3.1, .55, .65)] : [])] }, right: { gaps: D > 2.4 ? [slit(D * .42, 1.5)] : [] }, left: { gaps: D > 2.4 && s.r(2) < .6 ? [win(D * .4, tall ? 3 : 1.4, .5, .6)] : [] }, back: { gaps: W > 4 ? [slit(W * .3, 1.6)] : [] } }, o);
+  if (s.flat) b.deck(0, h + .05, 0, W, D, s.paint, .4, s.stuff ?? 'plaster'); else if (D > W * 1.25) { b.within(0, 0, 0, Math.PI / 2, w => { ends(w, 0, h + .05, 0, D, W, rise, o); w.gabled(0, h + .1, 0, D, W, rise, .35); }); } else { ends(b, 0, h + .05, 0, W, D, rise, o); b.gabled(0, h + .1, 0, W, D, rise, .35); }
+}
+/** Nothing but a roof on its trusses, `s.size` being breadth, depth and rise. */
+function gable(b, s) { const [W, D, rise] = s.size; for (const e of [-1, 1]) b.within(e * W / 2, 0, e * D / 2, e * Math.PI / 2, v => v.wall(D, .01, { stuff: 'wood', paint: 'oak', dado: null, gable: rise })); b.gabled(0, .05, 0, W, D, rise, .3); }
 
 const ITALIC = { paint: 'white', dado: 'red' }, GREEK = { paint: 'cream', dado: 'ochre' }, PUNIC = { paint: 'white', dado: null, flat: true }, IBERIAN = { paint: 'mud', dado: 'white', flat: true, high: 4.6 }, GALLIC = { paint: 'mud', dado: null, stuff: 'plaster', thatch: true };
 /** What stands for each house the town knows by name. */
@@ -267,10 +432,16 @@ const DESIGNS = {
   gaul_house_a: [thatched, { ...GALLIC, round: true }], gaul_house_b: [thatched, GALLIC], gaul_storehouse_a: [storehouse, { ...GALLIC, stuff: 'wood', paint: 'oak' }], gaul_workshop: [workshop, { ...GALLIC, flat: true }],
   iber_house_1: [terraced, IBERIAN], iber_house_2: [terraced, { ...IBERIAN, paint: 'ochre', high: 3.4 }], iber_storehouse: [storehouse, { ...IBERIAN, stuff: 'rubble', paint: 'cream' }], iber_siege_workshop_struct1: [workshop, IBERIAN]
 };
+/** Everything a household or a trade is housed in, by kind; `building-ways.js` says which stand where. */
+const KINDS = { cabin, gable, atrium, hipped, storeyed, angled, tenement, row, cottage, pastas, terraced, towerhouse, apsidal, longhouse, drystone, framed, workshop, storehouse, farmstead };
+const shaped = (design, style, seed = 0) => { const [fine, plain] = [true, false].map(detail => { const b = new Builder(detail, { ...style, seed }); design(b, { ...style, seed, r: k => seed ? noise(seed * 31, k) : .5 }); return b.geometry(seed % 2 === 1); }); fine.userData.plain = plain; return fine; };
 /** The shape of a named house, with its plain twin in `userData.plain`. */
-export function houseShape(name) {
-  const [design, style] = DESIGNS[name], [fine, plain] = [true, false].map(detail => { const b = new Builder(detail); design(b, style); return b.geometry(); });
-  fine.userData.plain = plain; return fine;
-}
+export const houseShape = name => shaped(...DESIGNS[name]);
+/** One house of a kind as `seed` would have it built: its own size, windows, roof and yard. */
+export const houseOf = (kind, style, seed) => shaped(KINDS[kind], style, seed);
+/** Any other shape made with these tools: `draw(builder, draws)` in metres, with its plain twin. */
+export const madeOf = (draw, style = {}, seed = 0) => shaped(draw, style, seed);
+/** A block one parcel each way on its foot, to be stretched: the wall of any work, painted and worn like a house's. */
+export function wallBlock() { const b = new Builder(true); b.box(0, 0, 0, 10, 10, 10, 'plaster', 'white', { role: 1 }); return b.geometry(); }
 export const hasDesign = name => Object.hasOwn(DESIGNS, name);
-export const houseSurface = (forge, tint, wall, roof) => edificeSurface(new THREE.MeshStandardMaterial({ vertexColors: true, color: tint, roughness: .92 }), forge, wall, roof);
+export const houseSurface = (forge, colours) => edificeSurface(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .92 }), forge, colours);

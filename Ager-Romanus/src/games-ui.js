@@ -3,7 +3,7 @@ import { GAMES_ORDER, PALM_ORDER, SHOWS, GRANT, BREAD, gamesQuote, gamesIssue, g
 import { runRace, teamCards } from './race-ui.js';
 import { runPlay } from './play-ui.js';
 import { POSTERS } from './stage-plates.js';
-import { landscapeOf } from './stage/landscape.js';
+import { landscapeOf, anyField } from './stage/landscape.js';
 import { ico } from './icons.js';
 import { escapeHTML as e, number as n } from './view.js';
 import { keyedRandom } from './kernel.js';
@@ -92,7 +92,7 @@ export function showFreeRace({ settings, sound }) {
     if (ev.target.closest('[data-x]')) return d.close();
     if (!ev.target.closest('[data-go]')) return;
     d.close();
-    await runRace({ seed: Math.floor(Math.random() * 1e9), ...race, pace: PACE[level], place: { relief: .45, sea: Math.random() < .4 }, quality: settings.graphicsQuality, reduced: settings.reducedMotion, sound, title: 'A day at the races' });
+    await runRace({ seed: Math.floor(Math.random() * 1e9), ...race, pace: PACE[level], place: anyField(), quality: settings.graphicsQuality, reduced: settings.reducedMotion, sound, title: 'A day at the races' });
     showFreeRace({ settings, sound });
   });
   paint(); d.showModal();

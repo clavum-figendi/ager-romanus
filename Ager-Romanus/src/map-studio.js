@@ -21,7 +21,7 @@ export function mapStudio() {
   renderer.domElement.addEventListener('webglcontextlost', () => { studio = null; });
   return studio;
 }
-const one = { value: new THREE.Vector3(1, 1, 1) }, at = (x, y, z, turn = 0, size = 1) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), turn), new THREE.Vector3(size, size, size));
+const at = (x, y, z, turn = 0, size = 1) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), turn), new THREE.Vector3(size, size, size));
 const TUNICS = ['#cfc2a4', '#a58662', '#8f5b43', '#cbc3b2', '#86493a', '#6f7760'], WARS = [['#7a5a3c', '#5c6f58'], ['#5d6a4c', '#7a2f28'], ['#8a7a55', '#40566a']];
 /** What each little picture shows, as [shape, place] pairs in metres; all face +x. Works are measured in tens. */
 function scenery(name, culture) {
@@ -48,7 +48,7 @@ function scenery(name, culture) {
 /** A picture of `name`, `high` pixels tall a metre-fitting box, with where its feet stand: { canvas, x, y, metre }. */
 export function miniature(name, culture = 'italic') {
   const { renderer, forge, minis } = mapStudio(), key = `${name}/${culture}`; if (minis.has(key)) return minis.get(key);
-  const scene = new THREE.Scene(), cloth = new THREE.MeshLambertMaterial({ vertexColors: true }), sacks = new THREE.MeshLambertMaterial({ color: '#c9b48a' }), built = houseSurface(forge, '#ffffff', one, one), box = new THREE.Box3(), made = scenery(name, culture);
+  const scene = new THREE.Scene(), cloth = new THREE.MeshLambertMaterial({ vertexColors: true }), sacks = new THREE.MeshLambertMaterial({ color: '#c9b48a' }), built = houseSurface(forge), box = new THREE.Box3(), made = scenery(name, culture);
   for (const [shape, matrix, work] of made) { const m = new THREE.Mesh(shape, work ? built : shape.attributes.color ? cloth : sacks); m.applyMatrix4(matrix); m.updateMatrixWorld(); m.castShadow = m.receiveShadow = true; scene.add(m); box.expandByObject(m); }
   const span = box.getSize(new THREE.Vector3()), reach = Math.max(span.x * 1.16, span.z * .72 + span.y * .69) * .56, middle = box.getCenter(new THREE.Vector3()), sun = new THREE.DirectionalLight('#ffe6bd', 3.6); sun.position.set(-6, 7, 3.2).multiplyScalar(reach).add(middle); sun.target.position.copy(middle); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -reach * 1.4, right: reach * 1.4, top: reach * 1.4, bottom: -reach * 1.4, near: .1, far: reach * 20 }); sun.shadow.normalBias = .02;
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(reach * 6, reach * 6).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: .34, color: '#1c1a10' })); floor.receiveShadow = true; if (!['merchantman', 'galley', 'fleet'].includes(name)) scene.add(floor); scene.add(sun, sun.target, new THREE.HemisphereLight('#d7e4f0', '#7d7048', 1.9));

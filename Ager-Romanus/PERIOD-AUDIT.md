@@ -1,5 +1,24 @@
 # Ager Romanus · Period audit
 
+## 2.2 · The manners of places
+
+The towns differ by what is known of each or, where little is, by what is known of its neighbours. The entries below were written from general knowledge of the sources named and were not checked again passage by passage for this release.
+
+| Feature | Evidence | Interpretation in play |
+|---|---|---|
+| House types by town | Excavated houses at Cosa (Bruno and Scott 1993), Fregellae (Coarelli 1998), Lattes, Ullastret and Alorda Park, Kerkouane and Carthage; pastas houses of the Greek world. | Shares of each type are guesses. Sinope, Carteia, Agyrium and Placentia lean on their neighbours. |
+| Roofs | Pliny 16.36 has Rome roofed in shingles until the war with Pyrrhus. Corinthian and Laconian tiles; clay on brushwood in Spain and Africa; thatch in Gaul. | How long shingles and thatch lasted in each colony is not known. |
+| Walls and stone | Tuff at Ostia, limestone at Cosa and Alba, travertine at Paestum, marès in Mallorca, El Haouaria sandstone at Carthage, gneiss at Lugdunum. | Colours are by eye. |
+| Wear | None for any one house. | Drawn from the game's own record of age and repair. |
+| Mallorca | The talayots and dry-stone houses of the island; Strabo 3.5.1 for the colonies. | Towers stand oftener on the map than on the ground. |
+| Tophet, pillar tombs, tumuli, barrows | Burial customs of Carthage, Iberia, Etruria and Latium, Gaul. | Placed at random by the roads. Some were centuries old by the game's dates. |
+| Dress | Toga and tunic; Greek himation; long ungirt Punic tunics (Plautus, *Poenulus*); Gallic breeches and cloaks (Polybius 2.28; Diodorus 5.30); white Spanish tunics with bright borders (Livy 22.46). | About half of a colony's people keep Italian dress wherever it is. Complexions are a range, not a rule. |
+| Arms | Polybius 6.22–23 for the lines before Marius; tomb paintings at Paestum and bronzes for the Italians' three-disc breastplates. | The change to one kit is put at 107 BCE. |
+| Flocks and herds | Pliny 8.190–191 and Columella 6.1 on fleeces and cattle by region. | Modern colours stand for the ancient words. |
+| Boats | Strabo 2.3.4 on the *hippoi* of Gades; towed barges on the Tiber. | One hull of each kind, painted differently. |
+| Rivers | *Flavus Tiberis* in the poets. | Other rivers are coloured by their modern water. |
+| Wooden stands, stage front, album, puteal | Livy 1.35; Vitruvius 5.1–2; Plautus, *Curculio* 71; wall paintings, which are a little later than the plays. | A colony's circus and stage are reconstructions. |
+
 ## 2.1 · The finer models
 
 | Feature | Evidence | Interpretation in play |

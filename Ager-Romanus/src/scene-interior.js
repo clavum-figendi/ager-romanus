@@ -16,6 +16,9 @@ import { skyOf, clamp } from './scene-model.js';
 import { localDay } from './local-weather.js';
 import { sampleMap } from './portrait-mesh.js';
 import { createFigures } from './interior-figures.js';
+import { wearSurface, squared } from './forge.js';
+import { waysOf } from './building-ways.js';
+import { JARS, CLOTHS, mannersOf } from './local-life.js';
 
 /** Eye height in metres, and the paces of a walk and a hurry indoors. */
 const EYE = 1.56, WALK = 1.5, RUN = 2.7, TURN = 1.8;
@@ -138,10 +141,19 @@ const FLOORS = {
 function fabric(g, w, h, r) { g.fillStyle = '#d9cfb8'; g.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 3) { g.fillStyle = `rgba(90,70,40,${.08 + r() * .1})`; g.fillRect(x, 0, 1, h); } for (let y = 0; y < h; y += 3) { g.fillStyle = `rgba(255,250,235,${.06 + r() * .1})`; g.fillRect(0, y, w, 1); } for (const y of [h * .14, h * .2, h * .86]) { g.fillStyle = '#7d2a22'; g.fillRect(0, y, w, h * .025); } }
 
 // ---- the kit ---------------------------------------------------------------------------------------------------
-function createKit(era, seed) {
+/** What stands in the forged surfaces' place for each material of the kit. */
+const STUFF = { timber: 'wood', darkTimber: 'wood', paleTimber: 'wood', roofWood: 'wood', tufa: 'hewn', stone: 'hewn', lava: 'hewn', terracotta: 'clay', coarse: 'clay', clay: 'clay', wool: 'linen', red: 'linen', cloth: 'linen', sack: 'linen', bark: 'bark', soil: 'tilth', straw: 'thatch', thatch: 'thatch', papyrus: 'linen' };
+const FLOORING = { earth: 'earth', yard: 'earth', slabs: 'stone', planks: 'wood', garden: 'grass', street: 'gravel', signinum: 'signinum', thatch: 'thatch' };
+/**
+ * `host` lends its forged surfaces where it has them: walls then keep their painting and gain the plaster's relief, and wood,
+ * stone, clay and cloth are the street's own. Colours and jars follow the place (building-ways.js, local-life.js).
+ */
+function createKit(era, seed, host = null) {
+  const forge = host?.materialSet?.forge?.value ? host.materialSet.forge : null, manners = mannersOf(host?.world), ways = waysOf(host?.world?.geography);
   const r = rng(seed * 2654435761 + 97), owned = [];
   const keep = x => { owned.push(x); return x; };
   const tex = (kind, paint, w = 512, h = 512, rx = true, ry = true) => keep(sheet(w, h, (g, W, H) => paint(g, W, H, r), rx, ry));
+  const forged = (material, surface, more = {}) => forge && surface ? wearSurface(material, surface, forge, { unit: 1, ...more }) : material;
   const solid = (color, more = {}) => keep(new THREE.MeshStandardMaterial({ color, roughness: .9, metalness: 0, ...more }));
   // Share one close-grained board across furniture, structural posts and door leaves.
   const wood = tex('cedar', (g, w, h, r) => {
@@ -172,10 +184,27 @@ function createKit(era, seed) {
     }
   });
   const plaster = keep(sampleMap(3,3)), metal = keep(sampleMap(2)), masonry = keep(sampleMap(5));
+  // The house's own two colours, out of what is mixed in the place, with the line that parts them.
+  const field = ways.walls[Math.floor(r() * ways.walls.length)], foot = ways.dados[Math.floor(r() * ways.dados.length)];
+  const coat = (g, w, h, r) => {
+    g.fillStyle = field; g.fillRect(0, 0, w, h); mottle(g, w, h, r, 90, ['#cfc4ad', '#f7f1e4', '#bdb199'], .1, [30, 160]);
+    if (foot) { const top = Y(h, .95 + r() * .3); g.fillStyle = foot; g.fillRect(0, top, w, h); g.save(); g.beginPath(); g.rect(0, top, w, h - top); g.clip(); mottle(g, w, h, r, 60, ['#2a120c', '#d08a6a'], .1, [20, 90]); g.restore(); g.fillStyle = r() < .5 ? '#2a1712' : '#f3ead6'; g.fillRect(0, top - 6, w, 5); if (r() < .4) { g.fillStyle = foot; g.fillRect(0, top - 34, w, 7); } }
+    grain(g, w, h, r, 5000); age(g, w, h);
+  };
   const wallTex = {}, floorTex = {};
   const M = {
-    wall(style) { const key = WALLS[style] ? style : 'plain'; wallTex[key] ??= keep(new THREE.MeshStandardMaterial({ map: tex(key, WALLS[key], 512, 768, true, false), bumpMap: plaster, bumpScale:.007, roughness: .95, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide })); return wallTex[key]; },
-    floor(kind) { const key = FLOORS[kind] ? kind : 'earth'; floorTex[key] ??= keep(new THREE.MeshStandardMaterial({ map: tex(key, FLOORS[key]), roughness: key === 'signinum' ? .7 : .97, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide })); return floorTex[key]; },
+    wall(style) {
+      const key = WALLS[style] ? style : 'plain';
+      return wallTex[key] ??= keep(forge && (key === 'garden' || key === 'wattle')
+        ? forged(new THREE.MeshStandardMaterial({ color: key === 'garden' ? '#d9d0bd' : '#e6d6bd', roughness: .95, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide }), key === 'garden' ? 'rubble' : 'daub')
+        : forged(new THREE.MeshStandardMaterial({ map: tex(key, key === 'plain' && forge ? coat : WALLS[key], forge ? 1024 : 512, forge ? 1536 : 768, true, false), bumpMap: plaster, bumpScale: .007, roughness: .95, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide }), 'plaster', { painted: true }));
+    },
+    floor(kind) {
+      const key = FLOORS[kind] ? kind : 'earth', ground = key === 'earth' || key === 'yard' ? ways.rock === 'cobble' && key === 'yard' ? 'cobble' : 'earth' : FLOORING[key];
+      return floorTex[key] ??= keep(forge
+        ? forged(new THREE.MeshStandardMaterial({ color: { earth: '#c9b290', yard: '#bfae8c', garden: '#8c9a6a', slabs: '#d8cfbd', planks: '#c9a57c' }[key] ?? '#ffffff', roughness: key === 'signinum' ? .55 : .95, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide }), ground)
+        : new THREE.MeshStandardMaterial({ map: tex(key, FLOORS[key]), roughness: key === 'signinum' ? .7 : .97, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide }));
+    },
     timber: solid('#926544', { map: wood, roughness: .85 }), darkTimber: solid('#33210f', { roughness: .9 }), paleTimber: solid('#d4ad80', { map: wood, roughness: .85 }),
     tufa: solid('#ccbda9', { map:masonry, side: THREE.DoubleSide }), stone: solid('#aba296',{map:plaster}), lava: solid('#4a4744'), terracotta: solid('#b5633d', { roughness: .8 }), coarse: solid('#a8713f'),
     gloss: solid('#191716', { roughness: .32, metalness: .1 }), bronze: solid('#ebcd91', { map:metal, roughness: .46, metalness: .62 }), iron: solid('#3b3a3c', { roughness: .6, metalness: .6 }),
@@ -191,12 +220,19 @@ function createKit(era, seed) {
     roofWood: keep(new THREE.MeshStandardMaterial({ map: tex('planks', FLOORS.planks), color: '#8a7a6a', roughness: .95, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide })),
     thatch: keep(new THREE.MeshStandardMaterial({ map: tex('thatch', FLOORS.thatch), roughness: 1, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide }))
   };
+  if (forge) {
+    // Timber and stone bring their own colour; the kit's tints only tell one wood or one clay from another.
+    const tints = { timber: '#e0b98e', darkTimber: '#6b4a30', paleTimber: '#f0d8b0', roofWood: '#8f7a64', tufa: '#e2d4bb', stone: '#cfc6b6', lava: '#6a6662', terracotta: '#c9764a', coarse: '#b98858', clay: '#a59a8a', wool: '#efe6d2', cloth: '#ffffff', sack: '#d9c49a', bark: '#ffffff', soil: '#9a8262', straw: '#e6d29a', thatch: '#cdb884', papyrus: '#e8dab2' };
+    tints.red = CLOTHS[manners.culture].flat()[Math.floor(r() * CLOTHS[manners.culture].flat().length)]; if (tints.red === '#ffffff') tints.red = '#a04a39';
+    for (const [name, surface] of Object.entries(STUFF)) { M[name].color.set(tints[name] ?? '#ffffff'); forged(M[name], surface, { relief: surface === 'wood' ? .55 : 1 }); }
+  }
+  const smooth = forge ? 1.8 : 1, bushy = forge ? host.geometries?.bush : null, local = manners.jars;
   const geo = g => keep(g);
   const mesh = (g, m, x = 0, y = 0, z = 0, shadow = true) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = shadow; o.receiveShadow = true; return o; };
-  const box = (w, h, d, m, x = 0, y = 0, z = 0) => mesh(geo(new THREE.BoxGeometry(w, h, d)), m, x, y + h / 2, z);
-  const cyl = (rt, rb, h, m, x = 0, y = 0, z = 0, seg = 14) => mesh(geo(new THREE.CylinderGeometry(rt, rb, h, seg)), m, x, y + h / 2, z);
-  const lathe = (pts, m, seg = 18) => mesh(geo(new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), seg)), m);
-  const ball = (rad, m, x, y, z, sy = 1) => { const o = mesh(geo(new THREE.SphereGeometry(rad, 12, 9)), m, x, y, z); o.scale.y = sy; return o; };
+  const box = (w, h, d, m, x = 0, y = 0, z = 0) => { const g = geo(new THREE.BoxGeometry(w, h, d)); if (forge) squared(g, w, h, d); return mesh(g, m, x, y + h / 2, z); };
+  const cyl = (rt, rb, h, m, x = 0, y = 0, z = 0, seg = 14) => mesh(geo(new THREE.CylinderGeometry(rt, rb, h, Math.round(seg * smooth))), m, x, y + h / 2, z);
+  const lathe = (pts, m, seg = 18) => mesh(geo(new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), Math.round(seg * smooth))), m);
+  const ball = (rad, m, x, y, z, sy = 1) => { const leafy = bushy && (m === M.leaf || m === M.darkLeaf) && rad > .08, o = mesh(leafy ? bushy : geo(new THREE.SphereGeometry(rad, Math.round(12 * smooth), Math.round(9 * smooth))), m, x, y, z); if (leafy) o.scale.set(rad, rad * sy, rad); else o.scale.y = sy; return o; };
   const group = (...kids) => { const g = new THREE.Group(); for (const k of kids) if (k) g.add(k); return g; };
   // Jars, by their profiles. The Greco-Italic amphora is squat and top-shaped; the Dressel 1 that follows it about 140 BCE is tall and heavy.
   const PROFILE = {
@@ -217,7 +253,7 @@ function createKit(era, seed) {
   const jar = (name, m) => lathe(PROFILE[name], m);
   const handles = (o, y0, y1, rad, m) => { for (const s of [-1, 1]) { const h = mesh(geo(new THREE.TorusGeometry((y1 - y0) / 2, .012, 5, 10, Math.PI)), m, s * rad, (y0 + y1) / 2, 0); h.rotation.z = -s * Math.PI / 2; o.add(h); } return o; };
   const flame = (x, y, z, size = .05) => { const f = mesh(geo(new THREE.ConeGeometry(size * .5, size * 2, 6)), M.flame, x, y + size, z, false); f.userData.flame = true; return f; };
-  return { r, M, mesh, box, cyl, lathe, ball, group, jar, handles, flame, geo, keep, dispose() { for (const x of owned) x.dispose?.(); } };
+  return { r, M, local, forged: !!forge, mesh, box, cyl, lathe, ball, group, jar, handles, flame, geo, keep, dispose() { for (const x of owned) x.dispose?.(); } };
 }
 
 /** Furniture and stores, by type. Each returns a group standing on the floor at the origin, facing +z. */
@@ -259,7 +295,9 @@ function furnish(kit, p, era) {
     case 'figtree': { const g = group(cyl(.07, .11, 1.5, M.bark, 0, 0, 0, 7)); for (let i = 0; i < 5; i++) { const a = i * 1.26 + .4, b = cyl(.03, .05, 1.1, M.bark, 0, 0, 0, 5); b.position.set(Math.cos(a) * .3, 1.75, Math.sin(a) * .3); b.rotation.z = -Math.cos(a) * .7; b.rotation.x = Math.sin(a) * .7; g.add(b); g.add(ball(.62 + r() * .2, i % 2 ? M.leaf : M.darkLeaf, Math.cos(a) * .75, 2.25 + r() * .5, Math.sin(a) * .75, .72)); } g.add(ball(.8, M.leaf, 0, 2.8, 0, .7)); return g; }
     case 'beds': { const g = group(), w = p.w ?? 3, d = p.d ?? 2, rows = Math.max(2, Math.round(d / .75)); for (let j = 0; j < rows; j++) { const z = -d / 2 + (j + .5) * d / rows; const bed = box(w, .12, d / rows * .62, M.soil, 0, 0, z); bed.castShadow = false; g.add(bed); const n = Math.round(w / .42); for (let i = 0; i < n; i++) { const x = -w / 2 + (i + .5) * w / n, kind = j % 3; if (kind === 0) g.add(ball(.15, M.leaf, x, .2, z, .8)); else if (kind === 1) { for (let k = 0; k < 3; k++) { const leaf = cyl(.004, .014, .34, M.darkLeaf, x + (k - 1) * .04, .1, z, 4); leaf.rotation.z = (k - 1) * .25; g.add(leaf); } } else g.add(ball(.1, M.darkLeaf, x, .17, z, 1.25)); } } return g; }
     case 'dolium': { const g = group(jar('dolium', M.coarse)); if (p.small) g.scale.setScalar(.72); if (p.fallen) { g.rotation.z = 1.45; g.position.y = .34; return group(g); } g.add(cyl(.3, .3, .03, M.timber, 0, 1.1, 0, 14)); return g; }
-    case 'amphora': { const tall = era.amphora === 'dressel', g = handles(jar(tall ? 'dressel' : 'grecoitalic', M.terracotta), tall ? .88 : .7, tall ? 1.12 : .9, .07, M.terracotta); if (p.lean) { g.rotation.x = -.2; g.position.y = .01; } return group(g); }
+    case 'amphora': if (M.wall && kit.forged) { const make = kit.local[Math.floor(r() * kit.local.length)], squat = make === 'storage' || make === 'water', k = squat ? .72 : 1.02, g = kit.lathe(JARS[make].map(([a, b]) => [a * k, b * k]), M.terracotta, 22); if (!squat) handles(g, .74 * k, .97 * k, .075 * k, M.terracotta); if (p.lean) g.rotation.x = -.2; return group(g); }
+    // falls through to the plain jar
+    { const tall = era.amphora === 'dressel', g = handles(jar(tall ? 'dressel' : 'grecoitalic', M.terracotta), tall ? .88 : .7, tall ? 1.12 : .9, .07, M.terracotta); if (p.lean) { g.rotation.x = -.2; g.position.y = .01; } return group(g); }
     case 'waterjar': return group(handles(jar('urna', M.coarse), .3, .5, .15, M.coarse), jar('cup', M.coarse).translateX(.3));
     case 'quern': { const g = group(cyl(.24, .26, .12, M.lava, 0, .1, 0), cyl(.23, .23, .12, M.lava, 0, .23, 0), box(.5, .1, .5, M.timber, 0, 0, 0)); const h = cyl(.014, .014, .22, M.timber, .19, .35, 0, 5); g.add(h, ball(.06, M.grainHeap, 0, .345, 0, .5)); return g; }
     case 'saddlequern': { const g = group(kit.lathe([[0, 0], [.16, 0], [.2, .1], [.22, .34], [.17, .34], [.12, .12], [0, .1]], M.tufa, 12)); const pestle = cyl(.03, .045, .7, M.paleTimber, .06, .1, 0, 7); pestle.rotation.z = -.22; g.add(pestle); const slab = box(.5, .09, .3, M.lava, .55, 0, .1); slab.rotation.z = .08; g.add(slab); const rub = cyl(.06, .06, .3, M.lava, .5, .11, .1, 8); rub.rotation.x = Math.PI / 2; rub.position.y = .16; g.add(rub); return g; }
@@ -498,7 +536,7 @@ export function createInterior(host) {
   const camera = new THREE.PerspectiveCamera(68, 1, .05, 400); camera.rotation.order = 'YXZ';
   // The survey of the street view is kept, so the town's figures go on with their day while the player is indoors.
   const sun = new THREE.DirectionalLight(0xffffff, 0), sky = new THREE.DirectionalLight(0xffffff, 0), hemi = new THREE.HemisphereLight(0xffffff, 0xa08060, .2);
-  for (const l of [sun, sky]) { l.castShadow = true; l.shadow.bias = -.0006; l.shadow.normalBias = .035; scene.add(l, l.target); }
+  for (const l of [sun, sky]) { l.castShadow = true; l.shadow.bias = -.00006; l.shadow.normalBias = .008; scene.add(l, l.target); }
   scene.add(hemi);
   const skyUniforms = { zenith: { value: new THREE.Vector3() }, horizon: { value: new THREE.Vector3() }, glow: { value: new THREE.Vector3() }, sunDir: { value: new THREE.Vector3(0, 1, 0) }, night: { value: 0 }, cover: { value: .4 }, sunlight: { value: 1 } };
   const dome = new THREE.Mesh(new THREE.SphereGeometry(300, 24, 12), new THREE.ShaderMaterial({ uniforms: skyUniforms, vertexShader: skyShader.vertex, fragmentShader: skyShader.fragment, side: THREE.BackSide, depthWrite: false, toneMapped: true })); dome.frustumCulled = false; dome.renderOrder = -10; scene.add(dome);
@@ -534,8 +572,8 @@ export function createInterior(host) {
     enter(next, at = null) {
       if (!next?.rooms?.length) return false; clear();
       plan = next; street = at; bearing = at?.heading ?? 0; areas = walkable(plan);
-      kit = createKit(plan.era, (plan.tile + 1) * 7919); made = build(plan, kit, scene);
-      figures = createFigures(scene, plan.tile); figures.set(plan.people ?? [], plan.wayOut); lastDraw = 0;
+      kit = createKit(plan.era, (plan.tile + 1) * 7919, host); made = build(plan, kit, scene);
+      figures = createFigures(scene, plan.tile, host.world, host.budget !== 'economy'); figures.set(plan.people ?? [], plan.wayOut); lastDraw = 0;
       const b = made.bounds, economy = host.budget === 'economy', size = economy ? 1024 : 2048, span = Math.max(b.x1 - b.x0, b.z1 - b.z0) / 2 + 10;
       for (const l of [sun, sky]) { l.shadow.mapSize.set(size, size); l.shadow.map?.dispose(); l.shadow.map = null; const c = l.shadow.camera; c.left = -span; c.right = span; c.top = span; c.bottom = -span; c.near = 1; c.far = 120; c.updateProjectionMatrix(); l.target.position.set((b.x0 + b.x1) / 2, 0, (b.z0 + b.z1) / 2 - 3); }
       // Lamps and fires: a few warm points. Where there are many, the brightest few carry the room.

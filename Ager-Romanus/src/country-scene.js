@@ -4,13 +4,13 @@
 // life, as on any illustrated map. Presentation only.
 import * as THREE from 'three';
 import { SURFACES } from './forge.js';
-import { hasDesign, houseShape, houseSurface } from './domus.js';
+import { hasDesign, houseShape, houseOf, houseSurface } from './domus.js';
+import { waysOf, placeColours, dwelling, premises, life } from './building-ways.js';
 import { workShape } from './works.js';
-import { artModelFor } from './scene-art.js';
 import { treeShapes, leafMaterial, FOLIAGE } from './greenery.js';
 import { cast } from './stage/sculpt.js';
 import { bodyRig, person, horseRig, sheepShape, oxShape, amble, CLIPS } from './stage/creatures.js';
-import { noise, masonryOf, greekTemples, visualFor, pavedStreets } from './scene-model.js';
+import { noise, housingStanding, houseLevel, wearStage, masonryOf, greekTemples, visualFor, pavedStreets } from './scene-model.js';
 import { fbm } from './cartography.js';
 import { MARSHES } from './ancient-coast.js';
 import { lookFor, treeFor, localTrees } from './place-look.js';
@@ -135,13 +135,14 @@ export function landOf(model, world, surface) {
 
 export function buildCountry(model, world, surface, { forge, fine = true, definitions = null }) {
   const scene = new THREE.Scene(), land = landOf(model, world, surface), { W, H, at, town, unproject } = land, geo = model.geo, season = SEASONS.indexOf(model.region.season), culture = ruralCulture(world), look = lookFor(world.geography), extra = localTrees(world.geography);
-  const owned = [], own = x => (owned.push(x), x), house = houseSurface(forge, '#ffffff', { value: new THREE.Vector3(...look.tints.stone) }, { value: new THREE.Vector3(...look.tints.roof) }); own(house);
+  const owned = [], own = x => (owned.push(x), x), manner = waysOf(world.geography), house = own(houseSurface(forge, placeColours(world.geography, look)));
   // Everything built goes into one list a shape, and each list becomes one instanced mesh.
   const lots = new Map(), dummy = new THREE.Object3D(), shapes = new Map();
-  const shape = name => { if (!shapes.has(name)) { const full = own(hasDesign(name) ? houseShape(name) : workShape(...(name === 'greekTemple' ? ['temple', { columns: 6, wall: 'white' }] : name === 'palisade' ? ['curtain', { timber: true }] : [name]))); own(full.userData.plain); shapes.set(name, full); } return shapes.get(name); };
-  const put = (name, x, z, size, turn = 0, { tall = 1, y = at(x, z), long = 1, squash = 1 } = {}) => { if (!lots.has(name)) lots.set(name, []); dummy.position.set(x, y, z); dummy.rotation.set(0, turn, 0); dummy.scale.set(size, size * tall, size * long); dummy.updateMatrix(); const m = dummy.matrix.clone(); if (squash !== 1) m.premultiply(new THREE.Matrix4().makeTranslation(0, 0, z).multiply(new THREE.Matrix4().makeScale(1, 1, squash)).multiply(new THREE.Matrix4().makeTranslation(0, 0, -z))); lots.get(name).push(m); };
+  const shape = name => { if (!shapes.has(name)) { const full = own(built.has(name) ? houseOf(...built.get(name)) : hasDesign(name) ? houseShape(name) : workShape(...(name === 'greekTemple' ? ['temple', { columns: 6, wall: 'white' }] : name === 'palisade' ? ['curtain', { timber: true }] : [name]))); own(full.userData.plain); shapes.set(name, full); } return shapes.get(name); };
+  const built = new Map(), lodge = made => { built.set(made.key, [made.kind, made.style, made.seed]); return made.key; };
+  const put = (name, x, z, size, turn = 0, { tall = 1, y = at(x, z), long = 1, squash = 1, tone = life(Math.round(x * 7 + z), 2) } = {}) => { if (!lots.has(name)) lots.set(name, []); dummy.position.set(x, y, z); dummy.rotation.set(0, turn, 0); dummy.scale.set(size, size * tall, size * long); dummy.updateMatrix(); const m = dummy.matrix.clone(); if (squash !== 1) m.premultiply(new THREE.Matrix4().makeTranslation(0, 0, z).multiply(new THREE.Matrix4().makeScale(1, 1, squash)).multiply(new THREE.Matrix4().makeTranslation(0, 0, -z))); lots.get(name).push([m, tone.clone()]); };
   const groves = new Map(), plant = (kind, x, z, size, tone = 0) => { const y = at(x, z); if (y < 2.4) return; if (!groves.has(kind)) groves.set(kind, []); groves.get(kind).push([x, y, z, size, tone]); };
-  const home = (x, z, id, size, turn, kind = 'housing') => put(artModelFor(kind, id, culture) ?? 'rome_fc', x, z, size, turn);
+  const home = (x, z, id, size, turn, kind = 'housing') => put(lodge(kind === 'housing' ? dwelling(manner, id, 1 + id % 2) : premises(manner, kind, id)), x, z, size * (.92 + .16 * noise(id, 77)), turn + (noise(id, 78) - .5) * .2, { tone: life(id, 1 + Math.floor(noise(id, 79) * 3.4), 100, .3) });
 
   // The town, parcel by parcel, as it stands on the town map.
   let cell = 0;
@@ -153,14 +154,14 @@ export function buildCountry(model, world, surface, { forge, fine = true, defini
   };
   const plan = sheets(land, { width: fine ? 2700 : 1500, season, ground });
   if (geo) {
-    const { core, X, Z } = surface.town, map = world.map, greek = greekTemples(world), db = definitions, C = cell / .92;
+    const { core, X, Z } = surface.town, map = world.map, greek = greekTemples(world), db = definitions, C = cell / .92, standing = housingStanding(map, db);
     for (const t of core) {
       const b = t.building, x = X(t.x + .5), z = Z(t.y + .5); if (!b || b.type === 'annex' || b.condition === 0) { if (!b && !t.road && noise(t.id, 61) > .72) plant(['cypress', 'pine', 'oak'][t.id % 3], x, z, cell * (.7 + .4 * noise(t.id, 62)), t.id); continue; }
       const v = visualFor(b.type, db), big = db?.[b.type]?.footprint === 2, size = C * (big ? 1.9 : 1), cx = big ? X(t.x + 1) : x, cz = big ? Z(t.y + 1) : z, k = t.id;
       if (b.progress < 100) { put('drystone', cx, cz, C * .8, 0, { squash: .86 }); continue; }
-      const name = v === 'temple' ? greek.has(t.id) ? 'greekTemple' : 'temple' : ['forum', 'market', 'basilica', 'curia', 'macellum', 'porticus', 'emporium', 'barracks'].includes(v) ? 'hall' : ['well', 'fountain'].includes(v) ? 'well' : v === 'tower' || v === 'watch' ? 'bastion' : artModelFor(v === 'housing' ? 'housing' : v === 'granary' ? 'granary' : v === 'farm' ? 'farm' : 'workshop', Math.floor(noise(k, 29) * 4096), culture) ?? artModelFor('housing', k, culture);
+      const name = v === 'temple' ? greek.has(t.id) ? 'greekTemple' : 'temple' : ['forum', 'market', 'basilica', 'curia', 'macellum', 'porticus', 'emporium', 'barracks'].includes(v) ? 'hall' : ['well', 'fountain'].includes(v) ? 'well' : v === 'tower' || v === 'watch' ? 'bastion' : lodge(v === 'housing' ? dwelling(manner, k, houseLevel(t, standing.get(k)), standing.get(k)) : premises(manner, v, k));
       if (['road', 'wall', 'pasture'].includes(v)) continue;
-      put(name, cx, cz, size, v === 'housing' ? Math.floor(noise(k, 33) * 4) * Math.PI / 2 : 0, { squash: .9 });
+      put(name, cx, cz, size, v === 'housing' ? Math.floor(noise(k, 33) * 4) * Math.PI / 2 : 0, { squash: .9, tone: life(k, wearStage(world, t, v), b.condition) });
     }
     const timber = masonryOf(world) === 'rampart', castrum = world.geography.placeId === 'ostia' && world.startYearBCE - Math.floor(world.day / 360) > 63;
     if (world.options.scenario !== 'sicily-agyrium') for (const p of wallPieces(map, { towers: !castrum && !timber, place: world.geography.placeId })) {
@@ -207,7 +208,7 @@ export function buildCountry(model, world, surface, { forge, fine = true, defini
 
   for (const [name, places] of lots) {
     const full = shape(name), near = ['drystone', 'stack', 'well', 'bridge', 'palisade', 'curtain', 'bastion', 'gatehouse'].includes(name) ? full.userData.plain : fine && full.attributes.position.count * places.length < 9e5 ? full : full.userData.plain, mesh = new THREE.InstancedMesh(near, house, places.length);
-    places.forEach((m, i) => mesh.setMatrixAt(i, m)); mesh.name = name; mesh.castShadow = mesh.receiveShadow = true; scene.add(mesh);
+    places.forEach(([m, tone], i) => { mesh.setMatrixAt(i, m); mesh.setColorAt(i, tone); }); mesh.name = name; mesh.castShadow = mesh.receiveShadow = true; scene.add(mesh);
   }
   const leaves = own(leafMaterial()), trees = treeShapes(fine), tone = new THREE.Color();
   for (const [kind, g] of Object.entries(trees)) {

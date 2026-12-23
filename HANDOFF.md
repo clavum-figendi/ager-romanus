@@ -1,5 +1,30 @@
 # Ager Romanus handoff
 
+## 2.2.0 · Many countries
+
+Places, peoples, means, age and upkeep now change what is drawn; the rooms, the circus and the forum were remade. No rule, order or save format changed. As in 2.1 the town, country and rooms use all this only for the `high` budget.
+
+### Where things are
+
+* **How a place builds**: `src/building-ways.js`. `BUILDING_WAYS` has one entry a town, with a note on what it rests on; `dwelling`, `premises`, `temple` and `lesser` deal a design for a parcel, always the same for the same number. To change a town, change its entry.
+* **The builders**: `src/domus.js` (`houseOf(kind, style, seed)`, `madeOf(draw)`) and `src/works.js`. A town is given at most nine forms of poor, middling and rich houses together with their types, so shapes stay few enough to draw.
+* **Wear**: `life(id, stage, condition, means)` fills an instance's *colour* with wear, paints and a number of its own. For these meshes the instance colour is not a colour: `edificeSurface` in `src/forge.js` decodes it. The attribute `skin` is the surface and, in its second part, the grain (1) and the field (2) or dado (4) of a painted wall.
+* **The country**: `src/wayside.js` draws and strews; `place-look.js` has rock and roof tints (`QUARRIES`) and the soil in the rivers (`silt`). `bedrock` in `forge.js` is one for the page, set by `setBedrock` when a town is drawn.
+* **People and goods**: `src/local-life.js`, read by `src/street-company.js`, the stages and `src/interior-figures.js`.
+* **The stages**: `src/stage/set.js` gives a scene `raise`, `make`, `houses` and `plant`; `src/stage/furnishings.js` draws what stands there. They have one path for every quality: quality 0 (phones, software) uses the plain twins and 256 px surfaces. `landscapeOf` passes the town's geography and customs.
+* **Rooms**: `createKit` in `src/scene-interior.js` takes the town's forged surfaces when it has them; `src/interior-figures.js` uses the bodies of the street.
+
+### Checks
+
+Unit: 1,119 of 1,122 pass and one is skipped; the other two only need a browser on the path and pass with one. Browser: 96 of 97 checks passed in one run; `extension-import-race` timed out under load and passes alone. New: `tests/variety.test.js`. Saves and replays of 1.88 in all twenty-one campaigns load and go on to the same state hash.
+
+### Known and left alone
+
+* Everything was again drawn on a software rasteriser. No frame rate has been measured on a real graphics card or phone. At Ultra the forum draws up to 7.5 million triangles with its shadows; `ease` lowers the resolution when a machine falls behind.
+* The evidence notes were written from general knowledge of the sources and not checked passage by passage.
+* Fields laid over steep ground can still show a corner of rock.
+* The miniatures of the region and world maps are the same for every people.
+
 ## 2.1.0 · A closer look
 
 The pictures at every scale were remade. No rule, order or save format changed.

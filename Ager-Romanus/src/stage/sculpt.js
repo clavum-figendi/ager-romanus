@@ -154,7 +154,7 @@ export class Poses {
 }
 
 const skinning = `
-attribute vec4 dye; attribute vec3 tie; attribute float row; attribute vec3 wearA, wearB, wearC;
+attribute vec4 dye; attribute vec3 tie; attribute float row; attribute vec3 wearA, wearB, wearC, wearD;
 uniform highp sampler2D poses;
 varying vec4 vDye; varying vec3 vRest;
 mat4 boneAt(float b, int r){int c=int(b+.5)*3;return transpose(mat4(texelFetch(poses,ivec2(c,r),0),texelFetch(poses,ivec2(c+1,r),0),texelFetch(poses,ivec2(c+2,r),0),vec4(0.,0.,0.,1.)));}
@@ -169,7 +169,7 @@ export function bodyMaterial(poses, { map = null, roughness = .82, cloth = true 
     shader.vertexShader = skinning + shader.vertexShader
       .replace('#include <beginnormal_vertex>', 'mat4 limbs=posed();vec3 objectNormal=mat3(limbs)*normal;')
       .replace('#include <begin_vertex>', `vec3 transformed=(${limbs}*vec4(position,1.)).xyz;
-       vRest=position;vec3 wear=dye.a<.5?vec3(1.):dye.a<1.5?wearA:dye.a<2.5?wearB:wearC;vDye=vec4(dye.rgb*wear,dye.a);`);
+       vRest=position;vec3 wear=dye.a<.5?vec3(1.):dye.a<1.5?wearA:dye.a<2.5?wearB:dye.a<3.5?wearC:wearD;vDye=vec4(dye.rgb*wear,dye.a);`);
   };
   const material = new THREE.MeshStandardMaterial({ map, roughness, metalness: 0 });
   material.onBeforeCompile = shader => {
@@ -193,14 +193,14 @@ export function bodyMaterial(poses, { map = null, roughness = .82, cloth = true 
   depth.onBeforeCompile = shader => pose(shader, 'posed()');
   return { material, depth };
 }
-/** Many bodies of one shape. `wear` lists [A, B, C] colours, `rows` the pose of each. */
+/** Many bodies of one shape. `wear` lists [A, B, C, D] colours, D being the tone of the skin, `rows` the pose of each. */
 export function troop(shape, skin, count, { shadow = true } = {}) {
   const g = shape.clone(), mesh = new THREE.InstancedMesh(g, skin.material, count);
-  const colours = ['wearA', 'wearB', 'wearC'].map(name => { const a = new THREE.InstancedBufferAttribute(new Float32Array(count * 3).fill(1), 3); g.setAttribute(name, a); return a; });
+  const colours = ['wearA', 'wearB', 'wearC', 'wearD'].map(name => { const a = new THREE.InstancedBufferAttribute(new Float32Array(count * 3).fill(1), 3); g.setAttribute(name, a); return a; });
   const rows = new THREE.InstancedBufferAttribute(new Float32Array(count), 1);
   rows.setUsage(THREE.DynamicDrawUsage); g.setAttribute('row', rows);
   mesh.customDepthMaterial = skin.depth; mesh.castShadow = shadow; mesh.receiveShadow = true; mesh.frustumCulled = false;
-  mesh.userData = { rows, dress: (i, ...hues) => hues.forEach((hue, k) => { colour.set(hue); colours[k].setXYZ(i, colour.r, colour.g, colour.b); }) };
+  mesh.userData = { rows, dress: (i, ...hues) => hues.forEach((hue, k) => { if (Array.isArray(hue)) colour.fromArray(hue); else colour.set(hue); colours[k].setXYZ(i, colour.r, colour.g, colour.b); }) };
   return mesh;
 }
 

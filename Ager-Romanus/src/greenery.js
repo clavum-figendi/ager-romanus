@@ -27,8 +27,9 @@ function reeds(n) {
 const around = (n, r, y, size, flat = 1, seed = 0) => Array.from({ length: n }, (_, i) => { const a = i * 2.4 + seed; return [Math.cos(a) * r, y + (noise(i, seed + 3) - .5) * .12, Math.sin(a) * r, size * (.85 + .3 * noise(i, seed)), size * flat * (.85 + .3 * noise(i, seed + 1)), size * (.85 + .3 * noise(i, seed + 2))]; });
 /** Colours of leaf by season: spring, summer, autumn, winter. Evergreens keep theirs. */
 export const FOLIAGE = Object.freeze({ oak: ['#7f9a45', '#6b8038', '#a8793a', '#7d7a55'], beech: ['#93ad52', '#7a9340', '#b9853a', '#8a8060'], pine: ['#57743b', '#536d38', '#516a39', '#4c6439'], cypress: ['#3d5a37', '#3c5636', '#3b5335', '#384e34'], olive: ['#93a077', '#8e9a72', '#8d9670', '#868f6c'], poplar: ['#9ab458', '#839b46', '#c09a44', '#8f8a68'], palm: ['#7f9a48', '#7a9344', '#7a9044', '#748a44'], fir: ['#41603f', '#3e5b3c', '#3c573a', '#3a5239'], vine: ['#9ab54e', '#7f9a3c', '#a8652f', '#8a7550'], reed: ['#9aa35c', '#a39a55', '#b39a5c', '#a8965f'], bush: ['#8a9f55', '#7e8d4b', '#8f8750', '#7d8055'] });
+/** `fine` for trees seen from a roof, a plain few leaves for a far view, or a number of times the leaves for those one stands under. */
 export function treeShapes(fine = true) {
-  const k = fine ? 1.75 : .6;
+  const k = typeof fine === 'number' ? fine : fine ? 1.75 : .6;
   return {
     oak: tree([[0, .72, 0, .3, .25, .3], ...around(5, .25, .58, .21, .82)], { leaves: 64 * k, leaf: .125 / Math.sqrt(k), stem: .4 }), beech: tree([[0, .76, 0, .23, .24, .23], ...around(4, .17, .56, .19, 1.1, 2)], { leaves: 56 * k, leaf: .115 / Math.sqrt(k), stem: .42 }),
     pine: tree([[0, .88, 0, .33, .1, .33], ...around(5, .27, .83, .2, .42, 1)], { leaves: 54 * k, leaf: .11 / Math.sqrt(k), stem: .74, thick: .032 }), cypress: tree([[0, .36, 0, .1, .28, .1], [0, .62, 0, .085, .28, .085], [0, .84, 0, .05, .18, .05]], { leaves: 46 * k, leaf: .085 / Math.sqrt(k), stem: .12, forks: false }),

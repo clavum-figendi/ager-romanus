@@ -1,8 +1,21 @@
-# Ager Romanus · 2.1.0
+# Ager Romanus · 2.2.0
 
 **Govern a town of the Roman Republic. Feed it, build it, keep your office.**
 
 Ager Romanus is a historical city-builder that runs in a browser. In most campaigns you are one of a town's two elected magistrates. With The civic year enabled, you serve by appointment at Tarraco instead. You commission the public works (streets, wells, granaries, temples, walls) and the households decide the rest for themselves: where to build, what to sow, whom to vote for. Harvests fail, Rome calls for soldiers and grain, rivals court the voters, and your term comes up for review.
+
+### New in 2.2 · Many countries
+
+![Four towns](../previews/many-towns.jpg)
+
+* **No two towns look alike.** Each of the eighteen builds after its own manner: tuff and tile at Ostia, thatch and timber at Lugdunum, flat white roofs at Carthage, dry stone in Mallorca, shingles in the Apennines. Houses differ by means and age, and they wear: plaster falls, paint fades, moss and mended tiles show on the roofs.
+* **The country has its own things in it**: tombs of each people, talayots, limekilns, folds, beehives, haystacks, wayside altars, ruins. Rock, soil and rivers follow the place, and the Tiber runs yellow.
+* **People, beasts, boats and carts** are of the region and the date, soldiers and enemies too.
+* **The rooms, the circus and the forum** are remade in the same detail, each in the style of its town, with its own mountains behind.
+
+The local differences are drawn at the High and Ultra settings; races, plays and speeches have them everywhere. The rules and your saves are unchanged.
+
+[The circus](../previews/many-circus.jpg) · [The forum](../previews/many-forum.jpg) · [Indoors](../previews/many-rooms.jpg)
 
 ### New in 2.1 · A closer look
 

@@ -64,7 +64,7 @@ function seaApron(map,cuts,material){
  }
  if(!positions.length)return null;
  const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));geometry.setAttribute('uv1',new THREE.Float32BufferAttribute(uvs,2));
- geometry.setAttribute('bankHeight',new THREE.BufferAttribute(new Float32Array(depths.length),1));
+ geometry.setAttribute('bankHeight',new THREE.BufferAttribute(new Float32Array(depths.length),1));geometry.setAttribute('salt',new THREE.BufferAttribute(new Float32Array(depths.length).fill(1),1));
  geometry.setAttribute('shore',new THREE.Float32BufferAttribute(depths,1));geometry.setAttribute('edges',new THREE.Float32BufferAttribute(new Float32Array(positions.length/3*4),4));geometry.computeVertexNormals();
  const mesh=new THREE.Mesh(geometry,material);mesh.name='sea beyond the map';mesh.frustumCulled=false;return mesh;
 }
@@ -77,14 +77,16 @@ function profile(range,t,seed){
 /** Mountains, cones and rocks beyond the map, paler the farther off they stand. Each is a ridge with a lit and a
  *  shaded flank, broad enough at the foot to read as a massif from above. */
 function ranges(map,list){
- const {width:w,height:h}=map,positions=[],colors=[],STEPS=64,ROWS=[0,.18,.5,.8,1];
+ const {width:w,height:h}=map,positions=[],colors=[],STEPS=168,ROWS=[0,.1,.22,.36,.5,.64,.78,.9,1];
  list.forEach((range,index)=>{
-  const f=frame(range.side,w,h),seed=40+index*13+range.side.charCodeAt(0),haze=clamp(range.dist/150,.04,.46),depth=range.height*(range.kind==='cone'?1.9:range.kind==='rock'?.75:1.7);
+  const f=frame(range.side,w,h),seed=40+index*13+range.side.charCodeAt(0),haze=clamp(range.dist/200,.02,.38),depth=range.height*(range.kind==='cone'?1.9:range.kind==='rock'?.75:1.7);
   const vertex=(t,row,back)=>{
-   const u=range.from+(range.to-range.from)*t,top=range.height*profile(range,t,seed),y=top*ROWS[row],crest=range.dist+(range.kind==='range'?(wave(t*7,seed+3)-.5)*depth*.5:0);
-   const [x,z]=f.at(u,crest+(back?1:-1)*depth*Math.pow(1-ROWS[row],1.3)*(top/range.height+.2));
-   const shade=(back?.62:1.04)*(.7+.36*ROWS[row])*(.9+.2*noise(Math.round(t*STEPS)+row*7,seed)),snowy=range.snow!==undefined?smooth((y-range.snow)/(range.height*.07)):0;
-   const colour=range.tone.map((c,i)=>{const lit=c*shade*(1-snowy)+SNOW[i]*snowy*(back?.8:1);return lit*(1-haze)+FAIR[i]*haze;});
+   const u=range.from+(range.to-range.from)*t,top=range.height*profile(range,t,seed)*(1+.1*(wave(t*(range.peaks??4)*5.3,seed+31)-.5)+.05*(wave(t*61,seed+32)-.5)),y=top*ROWS[row],crest=range.dist+(range.kind==='range'?(wave(t*7,seed+3)-.5)*depth*.5:0);
+   // Spurs run down from the crest with gullies between them: one side of each takes the light. Woods hold the foot, bare rock the head.
+   const field=(k,down,n)=>wave(t*k+wave(ROWS[row]*down,seed+n)*1.6,seed+n+1+Math.round(ROWS[row]*down*1.7)),run=(range.peaks??4)*4,ribs=clamp(.5*Math.abs(wave(t*run+ROWS[row]*1.1,seed+5)*2-1)+.35*field(run*2.3,5,11)+.3*field(run*5,8,15)-.05,0,1),slant=(wave((t+.005)*run+ROWS[row]*1.1,seed+5)-wave((t-.005)*run+ROWS[row]*1.1,seed+5));
+   const [x,z]=f.at(u,crest+(back?1:-1)*depth*Math.pow(1-ROWS[row],1.3)*(top/range.height+.2)*(.82+.36*ribs*(1-ROWS[row])));
+   const high=y/range.height,shade=(back?.62:1.04)*(.7+.36*ROWS[row])*(.66+.5*ribs+clamp(slant*3,-.2,.2))*(.95+.1*noise(Math.round(t*STEPS)+row*7,seed)),snowy=range.snow!==undefined?smooth((y-range.snow+(ribs-.5)*range.height*.12)/(range.height*.07)):0,wood=smooth((.52-high+.3*(wave(t*23+row,seed+21)-.5))*4)*(range.kind==='rock'?.35:.6);
+   const colour=range.tone.map((c,i)=>{const lit=(c*(1-wood)+[.2,.27,.13][i]*wood)*shade*(1-snowy)+SNOW[i]*snowy*(back?.8:1);return lit*(1-haze)+FAIR[i]*haze;});
    return [x,y+.05,z,...colour,row?1:0];
   };
   for(const back of [false,true])for(let s=0;s<STEPS;s++)for(let row=0;row<ROWS.length-1;row++){

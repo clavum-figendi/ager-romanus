@@ -4,16 +4,41 @@ import * as THREE from 'three';
 import { Builder } from './domus.js';
 
 const UP = new THREE.Vector3(0, 1, 0);
-function temple(b, { columns = 4, wall = 'cream', roof = 'tile' } = {}) {
-  const W = 7.4, D = 8.8, deck = 1.5, h = 5; for (let i = 0; i < 3; i++) b.box(0, i * .5, -.1 - i * .02, W + .5 - i * .14, .5, D + .4 - i * .14, 'stone', 'tufa');
-  for (let i = 0; i < 6; i++) b.box(0, 0, D / 2 + 1.5 - i * .26, 3.6, .25 * (i + 1), .28, 'hewn', 'tufa');
-  b.block(0, deck, -1.7, 5.6, 5.2, h, { front: { gaps: [[2, .02, 1.6, 3.5, 'door']] } }, { paint: wall, dado: 'red', foot: 1.1 });
-  const step = (W - 1.1) / (columns - 1); for (let i = 0; i < columns; i++) for (const z of [D / 2 - .5, D / 2 - 2.5]) if (z > D / 2 - 1 || i === 0 || i === columns - 1) b.column(-(W - 1.1) / 2 + i * step, deck, z, .32, h);
-  b.box(0, deck + h, -.1, W + .1, .34, D, 'wood', 'oak'); b.box(0, deck + h + .34, -.1, W + .2, .42, D + .1, 'plaster', 'red'); if (b.fine) for (let i = 0; i < 15; i++) b.turned(-W / 2 + .3 + i * .49, deck + h + .42, D / 2 - .04, [[.0, 0], [.17, .08], [.2, .2], [.06, .3]], 'plaster', 'ochre', 8);
-  const e = deck + h + .8, rise = 1.75, f = D / 2; for (const z of [f - .15, -f - .02]) b.face([[-W / 2, e, z], [W / 2, e, z], [0, e + rise, z]].map(p => new THREE.Vector3(...p))[z > 0 ? 'slice' : 'reverse'](), 'plaster', 'red');
-  b.within(0, e, -.1, Math.PI / 2, w => { const l = -D / 2 - .55, r = D / 2 + .55, k = rise / (W / 2), out = .75, y = -k * out; w.tiles([l, y, W / 2 + out], [r, y, W / 2 + out], [r, rise, 0], [l, rise, 0], roof); w.tiles([r, y, -W / 2 - out], [l, y, -W / 2 - out], [l, rise, 0], [r, rise, 0], roof); w.ridge([l, rise + .03, 0], [r, rise + .03, 0]); });
-  for (const [x, y] of [[0, e + rise + .1], [-W / 2 - .5, e - .2], [W / 2 + .5, e - .2]]) b.turned(x, y, f + .35, [[.16, 0], [.2, .15], [.1, .35], [.14, .55], [0, .8]], 'clay', 'clay', 8);
-  b.box(2.9, 0, f + 1.7, 1, 1.1, .8, 'hewn', 'tufa'); b.box(2.9, 1.1, f + 1.7, 1.15, .1, .95, 'marble', 'white');
+/**
+ * A temple on a high base with a deep porch (Vitruvius 4.7) or, in the Greek manner, on steps. `order` is tuscan, doric or
+ * ionic; `antis` puts the two columns between the ends of the walls; `gold` gilds the ornaments of the roof.
+ */
+function temple(b, { columns = 4, wall = 'cream', roof = 'tile', order = 'tuscan', antis = false, broad = 7.4, deep = 8.8, deck = order === 'tuscan' ? 1.5 : .75, h = order === 'tuscan' ? 5 : 5.4, steep = 1, dado = order === 'tuscan' ? 'red' : null } = {}) {
+  const W = broad, D = deep, greek = order !== 'tuscan', back = D / 2, steps = Math.round(deck / .25);
+  if (greek) for (let i = 0; i < 3; i++) b.box(0, i * deck / 3, -.1, W + 1 - i * .4, deck / 3, D + 1 - i * .4, 'hewn', 'white');
+  else { b.box(0, 0, -.1, W + .5, .26, D + .4, 'hewn', 'tufa'); b.box(0, .26, -.12, W + .1, deck - .5, D, 'stone', 'tufa'); b.box(0, deck - .24, -.12, W + .45, .24, D + .35, 'hewn', 'white'); const broadStep = columns > 4 ? W * .7 : 3.6; for (let i = 0; i < steps; i++) b.box(0, 0, D / 2 + .16 + (steps - i) * .26, broadStep, deck * (i + 1) / steps, .28, 'hewn', 'tufa'); for (const e of [-1, 1]) b.box(e * (broadStep / 2 + .3), 0, D / 2 + .16 + steps * .13, .55, deck, steps * .28 + .3, 'hewn', 'white'); }
+  const porch = antis ? 2.4 : D * .4, room = D - porch - .3, zc = -back + room / 2, C = W * (greek ? .74 : .78);
+  b.block(0, deck, zc, C, room, h, { front: { gaps: [[C / 2 - .85, .02, 1.7, h * .7, 'door']] } }, { paint: wall, dado, foot: 1.1 }); if (antis) for (const e of [-1, 1]) b.box(e * (C / 2 - .2), deck, zc + room / 2 + porch / 2 - .2, .4, h, porch - .3, 'plaster', wall);
+  const shaft = (x, z, r) => { if (order === 'tuscan') { b.column(x, deck, z, r, h, wall); return; } const R = r * 1.12, n = b.fine ? 20 : 6; b.turned(x, deck, z, order === 'doric' ? [[R, 0], [R * .99, h * .3], [R * .8, h - .5], [R * .86, h - .44], [R * 1.35, h - .2], [R * 1.35, h - .18]] : [[R * 1.35, 0], [R * 1.35, .1], [R * 1.1, .16], [R * 1.28, .24], [R * .95, .32], [R * .92, h * .35], [R * .78, h - .42], [R * .95, h - .34], [R * .95, h - .26]], 'plaster', 'white', n); if (order === 'doric') b.box(x, deck + h - .18, z, R * 2.9, .18, R * 2.9, 'hewn', 'white'); else { b.box(x, deck + h - .1, z, R * 2.7, .1, R * 2.2, 'marble', 'white'); if (b.fine) for (const e of [-1, 1]) b.within(x + e * R * 1.15, deck + h - .28, z, 0, v => { for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2, c = (k + 1) / 10 * Math.PI * 2, q = (t, u) => new THREE.Vector3(Math.cos(t) * R * .5, Math.sin(t) * R * .5, u); v.face([q(a, R), q(c, R), q(c, -R), q(a, -R)].reverse(), 'marble', 'white'); v.face([q(a, R), q(c, R), new THREE.Vector3(0, 0, R * 1.06)], 'marble', 'white'); } }); } };
+  if (antis) for (const e of [-1, 1]) shaft(e * C * .19, zc + room / 2 + porch - .55, .3); else { const step = (W - 1.1) / (columns - 1), r = Math.min(.36, step * .17); for (let i = 0; i < columns; i++) for (const z of [back - .5, back - .5 - Math.min(2.2, porch * .55)]) if (z > back - 1 || i === 0 || i === columns - 1) shaft(-(W - 1.1) / 2 + i * step, z, r); }
+  const y = deck + h; b.box(0, y, -.1, W + .1, .34, D, greek ? 'hewn' : 'wood', greek ? 'white' : 'oak'); b.box(0, y + .34, -.1, W + .2, .42, D + .1, 'plaster', greek ? 'white' : 'red');
+  if (b.fine) { if (order === 'doric') for (let i = 0, n = (columns - 1) * 2 + 1; i < n; i++) { const x = -W / 2 + .35 + i * (W - .7) / (n - 1); for (const u of [-.13, 0, .13]) b.box(x + u, y + .36, back - .03, .09, .38, .07, 'plaster', 'blue'); } else if (order === 'tuscan') for (let i = 0, n = Math.round(W / .49); i < n; i++) b.turned(-W / 2 + .3 + i * (W - .6) / (n - 1), y + .42, back - .04, [[.0, 0], [.17, .08], [.2, .2], [.06, .3]], 'plaster', 'ochre', 8); else for (let i = 0, n = Math.round(W / .24); i < n; i++) b.box(-W / 2 + .1 + i * W / n, y + .62, back - .02, .12, .13, .1, 'marble', 'white'); }
+  const e = y + .8, rise = W * .236 * steep, f = back, ends = greek ? 'blue' : 'red'; for (const z of [f - .15, -f - .02]) b.face([[-W / 2, e, z], [W / 2, e, z], [0, e + rise, z]].map(p => new THREE.Vector3(...p))[z > 0 ? 'slice' : 'reverse'](), 'plaster', ends);
+  if (b.fine) for (let i = -2; i <= 2; i++) { const k = 1 - Math.abs(i) * .32; b.turned(i * W * .13, e + .05, f - .12, [[.12, 0], [.2, .15], [.17, rise * .32 * k + .15], [.1, rise * .42 * k + .2], [0, rise * .5 * k + .25]], 'clay', i % 2 ? 'ochre' : 'white', 7); }
+  const out = greek ? .3 : .75; b.within(0, e, -.1, Math.PI / 2, w => { const l = -D / 2 - .55, r = D / 2 + .55, k = rise / (W / 2), q = -k * out; w.tiles([l, q, W / 2 + out], [r, q, W / 2 + out], [r, rise, 0], [l, rise, 0], roof); w.tiles([r, q, -W / 2 - out], [l, q, -W / 2 - out], [l, rise, 0], [r, rise, 0], roof); w.ridge([l, rise + .03, 0], [r, rise + .03, 0]); });
+  for (const [x, v] of [[0, e + rise + .1], [-W / 2 - out + .25, e - .2], [W / 2 + out - .25, e - .2]]) b.turned(x, v, f + .35, [[.16, 0], [.2, .15], [.1, .35], [.14, .55], [0, .8]], greek ? 'marble' : 'clay', greek ? 'white' : 'clay', 8);
+  b.box(W * .4, 0, f + (greek ? 1.1 : 1.7), 1, 1.1, .8, 'hewn', 'tufa'); b.box(W * .4, 1.1, f + (greek ? 1.1 : 1.7), 1.15, .1, .95, 'marble', 'white');
+}
+/** A Punic sanctuary: a walled court, two pillars that carry nothing, and at the back a chapel under an Egyptian cornice (Kerkouane, Thinissut). */
+function chapel(b, { paint = 'white' } = {}) {
+  const role = { role: 1 }; b.quad([-4.3, .06, 4.2], [4.3, .06, 4.2], [4.3, .06, -4.2], [-4.3, .06, -4.2], 'signinum', 'white');
+  for (const [x, z, w, d] of [[-4.3, 0, .4, 8.8], [4.3, 0, .4, 8.8], [0, -4.3, 8.8, .4], [-2.7, 4.3, 3.6, .4], [2.7, 4.3, 3.6, .4]]) { b.box(x, 0, z, w, 2.7, d, 'plaster', paint, role); b.box(x, 2.7, z, w + .16, .14, d + .16, 'hewn', 'white'); }
+  b.box(0, 0, -2.6, 5, .8, 3.2, 'stone', 'tufa'); for (let i = 0; i < 4; i++) b.box(0, 0, -.9 + i * .28, 2.1, .8 - i * .2, .3, 'hewn', 'white'); b.block(0, .8, -2.7, 4.2, 2.7, 3, { front: { gaps: [[1.3, .02, 1.6, 2.2, 'window']] } }, { paint, dado: null });
+  // The hollow cornice, spreading as it rises, with its winged disk.
+  for (let i = 0; i < 4; i++) b.box(0, 3.8 + i * .16, -2.7, 4.25 + i * i * .07, .17, 2.75 + i * i * .07, 'hewn', 'white'); b.box(0, 3.45, -1.28, 1.7, .14, .1, 'marble', 'ochre'); b.turned(0, 3.42, -1.26, [[0, 0], [.2, .02], [.2, .16], [0, .2]], 'marble', 'bronze', 12);
+  for (const e of [-1, 1]) { b.box(e * 1.7, 0, -.1, .8, .3, .8, 'hewn', 'tufa'); b.turned(e * 1.7, .3, -.1, [[.27, 0], [.24, 2.7], [.3, 2.8], [.42, 3.05], [.42, 3.15], [.2, 3.2], [.26, 3.5], [0, 3.75]], 'plaster', 'white', b.fine ? 14 : 6); }
+  b.box(0, 0, 1.6, 1.3, .9, .9, 'hewn', 'white'); b.box(0, .9, 1.6, 1.5, .12, 1.1, 'hewn', 'tufa'); for (let i = 0; i < 7; i++) b.box(-3.6 + (i % 2) * .5, .06, -2.8 + i * .85, .3, .55 + (i * 7 % 4) * .14, .2, 'hewn', 'tufa'); b.turned(3, .06, 2, [[.4, 0], [.42, .6], [.32, .62], [.3, .2]], 'hewn', 'white', 12);
+}
+/** The square Gallic temple: a tall cell with a walk round it under a lower roof. */
+function fanum(b, { paint = 'white' } = {}) {
+  b.box(0, 0, 0, 8.4, .35, 8.4, 'rubble', 'tufa'); b.block(0, .35, 0, 3.8, 3.8, 6.6, { front: { gaps: [[1.2, .02, 1.4, 2.6, 'door'], [1.5, 5.2, .7, .7, 'window']] }, left: { gaps: [[1.5, 5.2, .7, .7, 'window']] }, right: { gaps: [[1.5, 5.2, .7, .7, 'window']] }, back: { gaps: [[1.5, 5.2, .7, .7, 'window']] } }, { paint, dado: 'red' });
+  for (const a of [0, 1, 2, 3]) b.within(0, 0, 0, a * Math.PI / 2, w => { for (let i = 0; i < 5; i++) if (a || i !== 2) w.post(-3.8 + i * 1.9, .35, 3.8, .13, 2.5, 'wood', 'oak'); w.box(0, 2.85, 3.8, 8, .2, .22, 'wood', 'oak', { grain: 1, under: true }); w.tiles([-4.2, 2.75, 4.2], [4.2, 2.75, 4.2], [1.95, 4.35, 1.95], [-1.95, 4.35, 1.95]); const t = 6.95; w.tiles([-2.4, t - .15, 2.4], [2.4, t - .15, 2.4], [.02, t + 2, 0], [-.02, t + 2, 0]); });
+  b.box(0, 0, 4.7, 1.8, .18, .8, 'hewn', 'tufa'); b.box(2.7, 0, 4.7, .9, 1, .7, 'hewn', 'white');
 }
 /** A basilica or a market: a long roofed hall behind a colonnade. */
 function hall(b, { paint = 'white' } = {}) {
@@ -22,16 +47,16 @@ function hall(b, { paint = 'white' } = {}) {
   for (const x of [-W / 2, W / 2]) b.within(x, 5, -1.2 + (x > 0 ? D / 2 : -D / 2), x > 0 ? Math.PI / 2 : -Math.PI / 2, w => w.wall(D, .01, { paint, dado: null, gable: 1.1 })); b.gabled(0, 5.05, -1.2, W, D, 1.1);
 }
 /** Ten metres of curtain with its walk and merlons; +x is the outside. */
-function curtain(b, { timber = false } = {}) {
+function curtain(b, { timber = false, stuff = 'stone' } = {}) {
   if (timber) { b.box(0, 0, 0, 3, 1.8, 10, 'earth', 'pale'); for (let i = 0; i < 26; i++) b.turned(.9, 1.6, -4.8 + i * .385, [[.19, 0], [.18, 1.9 + (i * 7 % 5) * .06], [0, 2.4]], 'bark', 'white', b.fine ? 7 : 4); return; }
-  b.box(0, 0, 0, 2.1, 5.6, 10, 'stone', 'tufa'); b.box(.1, 5.6, 0, 2.5, .22, 10, 'hewn', 'tufa'); b.box(.95, 5.8, 0, .55, .7, 10, 'stone', 'tufa'); for (let i = 0; i < 6; i++) b.box(.95, 6.5, -4.2 + i * 1.68, .55, .75, .95, 'stone', 'tufa');
+  b.box(0, 0, 0, 2.1, 5.6, 10, stuff, 'tufa'); b.box(.1, 5.6, 0, 2.5, .22, 10, 'hewn', 'tufa'); b.box(.95, 5.8, 0, .55, .7, 10, 'stone', 'tufa'); for (let i = 0; i < 6; i++) b.box(.95, 6.5, -4.2 + i * 1.68, .55, .75, .95, 'stone', 'tufa');
 }
-function bastion(b) {
-  b.box(0, 0, 0, 5, 8.2, 5, 'stone', 'tufa'); b.box(0, 8.2, 0, 5.5, .3, 5.5, 'hewn', 'tufa'); for (const a of [0, 1, 2, 3]) b.within(0, 8.5, 0, a * Math.PI / 2, w => { w.box(0, 0, 2.45, 5.4, .5, .5, 'stone', 'tufa'); for (let i = 0; i < 4; i++) w.box(-2.2 + i * 1.47, .5, 2.45, .8, .75, .5, 'stone', 'tufa'); w.box(0, -3, 2.52, .35, 1.1, .1, 'plaster', 'dark'); });
+function bastion(b, { stuff = 'stone' } = {}) {
+  b.box(0, 0, 0, 5, 8.2, 5, stuff, 'tufa'); b.box(0, 8.2, 0, 5.5, .3, 5.5, 'hewn', 'tufa'); for (const a of [0, 1, 2, 3]) b.within(0, 8.5, 0, a * Math.PI / 2, w => { w.box(0, 0, 2.45, 5.4, .5, .5, 'stone', 'tufa'); for (let i = 0; i < 4; i++) w.box(-2.2 + i * 1.47, .5, 2.45, .8, .75, .5, 'stone', 'tufa'); w.box(0, -3, 2.52, .35, 1.1, .1, 'plaster', 'dark'); });
 }
 /** A street gate: two towers and the arch between; the road runs along x. */
-function gatehouse(b) {
-  for (const s of [-1, 1]) b.within(0, 0, s * 4.4, 0, w => { w.box(0, 0, 0, 4.6, 8.4, 3.6, 'stone', 'tufa'); w.box(0, 8.4, 0, 5, .3, 4, 'hewn', 'tufa'); for (const x of [-2.1, -.7, .7, 2.1]) for (const z of [-1.7, 1.7]) w.box(x, 8.7, z, .8, 1, .5, 'stone', 'tufa'); });
+function gatehouse(b, { stuff = 'stone' } = {}) {
+  for (const s of [-1, 1]) b.within(0, 0, s * 4.4, 0, w => { w.box(0, 0, 0, 4.6, 8.4, 3.6, stuff, 'tufa'); w.box(0, 8.4, 0, 5, .3, 4, 'hewn', 'tufa'); for (const x of [-2.1, -.7, .7, 2.1]) for (const z of [-1.7, 1.7]) w.box(x, 8.7, z, .8, 1, .5, 'stone', 'tufa'); });
   b.box(0, 4.4, 0, 3, 2.6, 5.4, 'stone', 'tufa', { under: true }); for (let i = 0; i < 3; i++) b.box(1.1, 7, -1.8 + i * 1.8, .5, .9, 1, 'stone', 'tufa'); for (const s of [-1, 1]) b.within(-.4, 0, s * 2.1, s * .9, w => w.box(-1.1, 0, 0, 2.2, 4.2, .16, 'wood', 'oak'));
 }
 const stack = b => b.turned(0, 0, 0, [[1.3, 0], [1.6, .8], [1.45, 2], [.7, 3.2], [0, 3.8]], 'thatch', 'straw', b.fine ? 14 : 7);
@@ -52,7 +77,8 @@ function hull(b, frames, stuff, bands) {
     b.face(s < 0 ? pts : pts.reverse(), 'wood', bands((j + .5) / strakes), { grain: 1 });
   }
 }
-const spar = (b, a, c, r, paint = 'oak') => { const from = new THREE.Vector3(...a), way = new THREE.Vector3(...c).sub(from), q = new THREE.Quaternion().setFromUnitVectors(UP, way.clone().normalize()), side = b.fine ? 7 : 4, ring = k => Array.from({ length: side }, (_, i) => { const t = i / side * Math.PI * 2; return new THREE.Vector3(Math.cos(t) * r, k * way.length(), Math.sin(t) * r).applyQuaternion(q).add(from); }), lo = ring(0), hi = ring(1); for (let i = 0; i < side; i++) { const j = (i + 1) % side; b.face([lo[j], lo[i], hi[i], hi[j]], 'wood', paint); } };
+/** A round timber between two points. */
+export const spar = (b, a, c, r, paint = 'oak') => { const from = new THREE.Vector3(...a), way = new THREE.Vector3(...c).sub(from), q = new THREE.Quaternion().setFromUnitVectors(UP, way.clone().normalize()), side = b.fine ? 7 : 4, ring = k => Array.from({ length: side }, (_, i) => { const t = i / side * Math.PI * 2; return new THREE.Vector3(Math.cos(t) * r, k * way.length(), Math.sin(t) * r).applyQuaternion(q).add(from); }), lo = ring(0), hi = ring(1); for (let i = 0; i < side; i++) { const j = (i + 1) % side; b.face([lo[j], lo[i], hi[i], hi[j]], 'wood', paint); } };
 /** A square sail filled by a wind from astern, sewn of cloths and hung from its yard. */
 function sail(b, z, foot, head, wide, belly, paint, stripe) {
   const n = b.fine ? 10 : 4, m = b.fine ? 8 : 3, p = (u, v) => new THREE.Vector3((u - .5) * wide * (1 - .08 * v), foot + (head - foot) * v - .3 * Math.sin(Math.PI * u) * (1 - v), z + belly * Math.sin(Math.PI * Math.min(1, u * 1)) * Math.sin(Math.PI * (.12 + .82 * v)));
@@ -78,9 +104,50 @@ function wagon(b) {
   b.box(0, .85, 0, 1.5, .1, 2.9, 'wood', 'oak'); for (const s of [-1, 1]) { b.box(s * .76, .95, 0, .07, .55, 2.9, 'wood', 'oak', { grain: 1 }); b.within(s * .98, .72, 0, Math.PI / 2, w => { const n = b.fine ? 18 : 8; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, c = (i + 1) / n * Math.PI * 2; for (const [r0, r1] of [[.58, .72]]) for (const f of [-1, 1]) { const pts = [[r0, a], [r1, a], [r1, c], [r0, c]].map(([r, t]) => new THREE.Vector3(Math.cos(t) * r, Math.sin(t) * r, f * .07)); w.face(f > 0 ? pts : pts.reverse(), 'wood', 'deep'); } } for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI; spar(w, [Math.cos(a) * .6, Math.sin(a) * .6, 0], [-Math.cos(a) * .6, -Math.sin(a) * .6, 0], .04); } w.turned(0, -.13, 0, [[.0, 0], [.13, 0], [.13, .26], [0, .26]], 'wood', 'deep', 8); }); }
   spar(b, [0, .8, 1.4], [0, 1.15, 4.6], .06); spar(b, [-.95, 1.35, 4.4], [.95, 1.35, 4.4], .06); for (let i = 0; i < 7; i++) b.turned(-.42 + (i % 2) * .84 + (i > 5 ? -.4 : 0), .95 + (i > 5 ? .45 : 0), -1 + Math.floor(i / 2) * .72, [[.24, 0], [.36, .2], [.34, .45], [.12, .62], [.12, .7]], 'linen', i % 3 ? 'cream' : 'straw', b.fine ? 10 : 5);
 }
-const DESIGNS = { temple, hall, curtain, bastion, gatehouse, stack, well, drystone, tent, bridge, merchantman, galley, wagon };
+/** The coaster that did most of the carrying: ten metres, one mast, a deckhouse aft, whatever would fit in the waist. */
+function coaster(b, { furled = false, sheet = 'cream', stripe = null, band = 'red', prow = 'plain', load = 'jars' } = {}) {
+  hull(b, [[-5.2, .3, 2.7, 1.9, 1], [-4.4, 1.05, 2.2, .9, .8], [-2.6, 1.6, 1.65, .15, .55], [0, 1.75, 1.45, -.1, .45], [2.4, 1.5, 1.6, .05, .5], [4.1, .85, 2.1, .6, .8], [5, .15, 2.7, 1.7, 1]], 'wood', t => t > .86 ? band : t < .42 ? '#7d6b57' : 'pale');
+  b.quad([-1.5, 1.05, 3.4], [1.5, 1.05, 3.4], [1.55, 1.05, -3.6], [-1.55, 1.05, -3.6], 'wood', 'pale'); b.box(0, 1.05, -3.2, 1.7, .95, 1.3, 'wood', 'oak'); b.box(0, 2, -3.2, 2, .1, 1.6, 'thatch', 'thatched'); for (const e of [-1, 1]) spar(b, [e * 1.5, 2.4, -3.9], [e * 1.8, -.2, -4.6], .07);
+  if (prow === 'horse') { let q = [0, 2.5, 4.9]; for (const p of [[0, 3.3, 5.25], [0, 3.95, 5.3]]) { spar(b, q, p, .17, band); q = p; } b.within(0, 3.95, 5.5, 0, w => { w.box(0, -.12, .12, .24, .3, .7, 'wood', band); for (const e of [-.08, .08]) w.box(e, .18, -.16, .06, .22, .08, 'wood', band); }); } else { let q = [0, 2.6, -5.2]; for (let i = 1; i <= 5; i++) { const p = [0, 2.6 + Math.sin(i * .5) * 1.1, -5.45 + i * .14]; spar(b, q, p, .11 - i * .014); q = p; } if (prow === 'eyes') for (const e of [-1, 1]) b.turned(e * .5, 1.7, 4.35, [[0, 0], [.16, .02], [.16, .08], [0, .1]], 'marble', 'white', 8); }
+  spar(b, [0, 0, .5], [0, 7.6, .5], .12); spar(b, [-3, 6.8, .68], [3, 6.8, .68], .08); if (furled) for (let i = 0; i < 6; i++) b.turned(-2.5 + i, 6.35, .72, [[.1, 0], [.22, .16], [.18, .4]], 'linen', sheet, 7); else sail(b, .75, 2.4, 6.75, 5.6, 1, sheet, stripe); for (const e of [-1, 1]) for (const z of [-1.6, 1.6]) spar(b, [e * 1.6, 1.5, z], [0, 7.2, .5], .022, 'straw'); spar(b, [0, 7.4, .5], [0, 2.7, 4.7], .022, 'straw');
+  cargo(b, load, 0, 1.05, 1.9, 2, 2);
+}
+/** River craft. `towed` is the Tiber's bluff-bowed barge with its towing mast; the other is the flat, square-ended boat of the northern rivers. */
+function barge(b, { towed = true, load = 'sacks' } = {}) {
+  if (towed) { hull(b, [[-6, .7, 2, 1, 1], [-4.9, 1.7, 1.55, .3, .7], [-2.4, 2.15, 1.25, 0, .4], [1.4, 2.15, 1.2, 0, .4], [4, 1.8, 1.45, .2, .6], [5.6, .75, 2, 1, 1]], 'wood', t => t > .82 ? 'oak' : '#6d6152'); b.quad([-1.9, .75, 4.2], [1.9, .75, 4.2], [1.9, .75, -4.6], [-1.9, .75, -4.6], 'wood', 'pale'); spar(b, [0, .5, 2.6], [0, 4.4, 3], .1); spar(b, [0, 4.2, 3], [0, 1.9, 5.6], .025, 'straw'); }
+  else { const n = [[-7, 1.5, 1.1], [-5, .85, .25], [5, .85, .25], [7, 1.5, 1.1]]; for (let i = 0; i < 3; i++) { const [a, t, k] = n[i], [c, u, m] = n[i + 1]; b.quad([-1.6, k, a], [1.6, k, a], [1.6, m, c], [-1.6, m, c], 'wood', 'pale'); b.quad([1.4, k - .25, a], [-1.4, k - .25, a], [-1.4, m - .25, c], [1.4, m - .25, c], 'wood', 'deep'); for (const e of [-1, 1]) { const pts = [[e * 1.6, k - .25, a], [e * 1.75, t, a], [e * 1.75, u, c], [e * 1.6, m - .25, c]]; b.quad(...(e > 0 ? pts : [...pts].reverse()), 'wood', '#6d6152', { grain: 1 }); b.quad(...(e > 0 ? [...pts].reverse() : pts), 'wood', 'oak', { grain: 1 }); } } for (const z of [-3.6, 0, 3.6]) b.box(0, .7, z, 3.4, .1, .2, 'wood', 'oak', { grain: 1, under: true }); }
+  spar(b, [0, 1.6, towed ? -5.4 : -6.4], [.5, -.1, towed ? -9.2 : -10], .07); cargo(b, load, 0, towed ? .75 : .3, .2, 2.6, 5);
+}
+/** An open boat with its oars, its net and its baskets. */
+function smack(b, { prow = 'plain', band = 'pale', sheet = null } = {}) {
+  hull(b, [[-2.9, .12, 1.25, .7, 1], [-2.2, .6, .95, .2, .7], [-.8, .9, .78, 0, .5], [.8, .88, .78, 0, .5], [2.1, .5, 1, .22, .75], [2.8, .08, 1.35, .7, 1]], 'wood', t => t > .8 ? band : '#7d6b57'); for (const z of [-1.3, 0, 1.2]) b.box(0, .55, z, 1.6, .06, .24, 'wood', 'oak', { under: true });
+  for (const e of [-1, 1]) spar(b, [e * .5, .75, -.6], [e * 2.7, -.05, -1.2], .03, 'pale'); pile(b, 0, .5, 1.75, .42, .34, 'linen', 'soot'); b.turned(-.3, .58, .55, [[.18, 0], [.25, .26], [.2, .28]], 'thatch', 'straw', 8); if (prow === 'horse') { spar(b, [0, 1.3, 2.75], [0, 2.05, 2.95], .1, band); b.box(0, 1.9, 3.1, .15, .2, .42, 'wood', band); } if (sheet) { spar(b, [0, .2, .3], [0, 4, .3], .06); sail(b, .4, 1.3, 3.8, 2.6, .5, sheet); }
+}
+const pile = (b, x, y, z, r, h, stuff, paint) => b.turned(x, y, z, [[r, 0], [r * .9, h * .5], [r * .4, h * .95], [0, h]], stuff, paint, b.fine ? 9 : 5);
+/** What is carried, over a space `w` by `d`: grain in sacks, wine and oil in jars, timber, stone, hides or hay. */
+function cargo(b, load, x, y, z, w, d) {
+  const many = b.fine ? 1 : .5; if (load === 'none') return;
+  if (load === 'jars') for (let i = 0, n = Math.round(w * d * 2 * many); i < n; i++) b.jar(x - w / 2 + .2 + (i % 4) * (w - .4) / 3, y, z - d / 2 + .25 + Math.floor(i / 4) * .5, .95, i % 5 ? 'clay' : 'rose');
+  else if (load === 'timber') for (let i = 0; i < 9; i++) b.box(x - w / 2 + .25 + (i % 5) * w * .19 + (i > 4 ? .15 : 0), y + (i > 4 ? .3 : 0), z, .3, .3, d * 1.15 + (i % 3) * .3, 'bark', 'white', { grain: 1 });
+  else if (load === 'stone') for (let i = 0; i < 4; i++) b.box(x - w * .22 + (i % 2) * w * .46, y, z - d * .22 + Math.floor(i / 2) * d * .45, w * .4, .5, d * .36, 'hewn', 'white');
+  else if (load === 'hay') { b.turned(x, y, z, [[w * .5, 0], [w * .62, .5], [w * .5, 1.1], [0, 1.5]], 'thatch', 'straw', b.fine ? 14 : 7); }
+  else if (load === 'hides') for (let i = 0; i < 6; i++) b.box(x + (i % 2 ? .06 : -.05), y + i * .1, z, w * .85, .1, d * .8, 'linen', ['oak', 'deep', '#9a7a5a'][i % 3]);
+  else for (let i = 0, n = Math.round(w * d * 1.6 * many); i < n; i++) b.turned(x - w / 2 + .3 + (i % 3) * (w - .6) / 2, y + (i > n * .7 ? .4 : 0), z - d / 2 + .35 + Math.floor(i / 3) * .62 % Math.max(.7, d - .4), [[.24, 0], [.36, .2], [.34, .45], [.12, .62], [.12, .7]], 'linen', i % 3 ? 'cream' : 'straw', b.fine ? 9 : 5);
+}
+function wheel(b, x, y, z, r, solid) {
+  b.within(x, y, z, Math.PI / 2, w => { const n = b.fine ? 20 : 8, ring = (r0, r1, t, stuff, paint) => { for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, c = (i + 1) / n * Math.PI * 2, q = (k, u, f) => new THREE.Vector3(Math.cos(u) * k, Math.sin(u) * k, f); for (const f of [-1, 1]) { const pts = [q(r0, a, f * t), q(r1, a, f * t), q(r1, c, f * t), q(r0, c, f * t)]; w.face(f > 0 ? pts : pts.reverse(), stuff, paint); } w.face([q(r1, a, t), q(r1, a, -t), q(r1, c, -t), q(r1, c, t)], stuff, paint); } };
+    if (solid) { ring(.001, r, .06, 'wood', 'oak'); for (const u of [-.32, .32]) for (const f of [-1, 1]) w.box(u * r, -r * .78, f * .075, .09, r * 1.56, .03, 'wood', 'deep'); } else { ring(r * .82, r, .05, 'wood', 'oak'); for (let i = 0; i < 4; i++) w.within(0, 0, 0, 0, v => { const a = i * Math.PI / 4; for (const f of [-1, 1]) { const p = [Math.cos(a), Math.sin(a)], o = [-p[1] * .035, p[0] * .035], pts = [[-p[0] * r * .84 - o[0], -p[1] * r * .84 - o[1], f * .03], [p[0] * r * .84 - o[0], p[1] * r * .84 - o[1], f * .03], [p[0] * r * .84 + o[0], p[1] * r * .84 + o[1], f * .03], [-p[0] * r * .84 + o[0], -p[1] * r * .84 + o[1], f * .03]]; v.quad(...(f > 0 ? pts : pts.reverse()), 'wood', 'pale'); } }); }
+    ring(.001, .12, .13, 'wood', 'deep'); });
+}
+/** Carts: `solid` wheels turning with their axle and a pair of oxen, or spokes and a mule; sides of boards, of wicker, or none. */
+function cart(b, { solid = true, sides = 'boards', four = false, load = 'sacks', high = .62 } = {}) {
+  const r = solid ? .55 : .66, L = four ? 3 : 2.3, W = 1.35, y = r + .16; b.box(0, y - .1, 0, W, .1, L, 'wood', 'oak'); for (const z of four ? [-L * .32, L * .32] : [0]) { b.box(0, r - .06, z, W + .6, .12, .12, 'wood', 'deep', { under: true }); for (const e of [-1, 1]) wheel(b, e * (W / 2 + .2), r, z, r, solid); }
+  if (sides === 'boards') for (const e of [-1, 1]) b.box(e * W / 2, y, 0, .06, high, L, 'wood', 'oak', { grain: 1 }); else if (sides === 'wicker') for (const [x, z, w, d] of [[-W / 2, 0, .07, L], [W / 2, 0, .07, L], [0, -L / 2, W, .07], [0, L / 2, W, .07]]) b.box(x, y, z, w, high * 1.35, d, 'thatch', '#a8926a'); else for (const e of [-1, 1]) for (const z of [-L * .42, 0, L * .42]) b.post(e * W * .47, y, z, .035, high * 1.5, 'wood', 'pale');
+  if (solid) { spar(b, [0, y - .05, L / 2 - .1], [0, 1.12, 4.5], .055); spar(b, [-.95, 1.32, 4.3], [.95, 1.32, 4.3], .05); } else for (const e of [-1, 1]) spar(b, [e * .5, y - .05, L / 2 - .1], [e * .42, 1.05, 4.1], .04); cargo(b, load, 0, y, 0, W - .1, L - .3);
+}
+const DESIGNS = { temple, chapel, fanum, hall, curtain, bastion, gatehouse, stack, well, drystone, tent, bridge, merchantman, galley, wagon, coaster, barge, smack, cart };
 /** The finished shape of a work, with its plain twin in `userData.plain`. */
 export function workShape(name, style = {}) {
-  const [fine, plain] = [true, false].map(detail => { const b = new Builder(detail); DESIGNS[name](b, style); return b.geometry(); });
+  const [fine, plain] = [true, false].map(detail => { const b = new Builder(detail, style); DESIGNS[name](b, style); return b.geometry(); });
   fine.userData.plain = plain; return fine;
 }
