@@ -1,6 +1,7 @@
 // Meeting the wider world: striking a bargain with a dealer, receiving envoys, and the register of neighbours and journeys.
 import { callers, answerTo, limitOf, DEAL_ORDER, AUDIENCE_ORDER, MANNERS, TRIES, envoyOf, received } from './callers.js';
 import { MOODS, breadOf, stateOf, armiesNear } from './peers.js';
+import { PEOPLE } from './cities.js';
 import { atTheWall } from './battle.js';
 import { arrived, away, homeOf, placesToGo, go, LINGER } from './visit.js';
 import { PLATES } from './plates.js';
@@ -58,9 +59,9 @@ export function receive(w, id, { issue, onDone, council }) {
 
 /** What can be done from the street where one stands: buttons for the strip of the street view. */
 export function gateButtons(w, by) {
-  if (!w.peers || !by) return '';
-  if (away(w)) return '';
-  if (by.wall) return `<button data-action="wall">Take command on the wall</button>`;
+  if (!w.peers || away(w)) return '';
+  const t = atTheWall(w); if (t) return `<button data-action="battle">${t.strength} ${t.kind} in sight: take command</button>`;
+  if (!by) return '';
   if (by.callers) return callers(w).filter(c => by.callers.includes(c.k) && !c.done).map(c => `<button data-caller="${c.k}">Bargain with ${e(c.name)}</button>`).join(' ');
   const d = by.petition && w.decisions.find(d => d.id === by.petition);
   return d && envoyOf(w, d) !== null && !received(w, d) ? `<button data-envoy="${d.id}">Receive the envoys</button>` : '';
@@ -71,11 +72,11 @@ export function neighboursPanel(w) {
   if (!w.peers) return '';
   const here = callers(w).filter(c => !c.done), v = w.peers.visit, there = arrived(w), t = atTheWall(w), roads = placesToGo(w), open = roads.filter(r => r.way), closed = roads.filter(r => !r.way).map(r => r.name);
   const journey = there ? `<p>You are at <b>${e(homeOf(w, v.to))}</b>, and may stay ${Math.max(0, v.arrive + LINGER - w.day)} more days.</p><div class="acts"><button class="act primary" data-action="abroad">${ico('walk', 22)}<span>Walk there</span></button><button class="act" data-action="turn-home">Turn for home</button></div>`
-    : v ? `<p>${v.home === null ? `On the way to <b>${e(homeOf(w, v.to))}</b>: ${v.arrive - w.day} days.` : `On the way home from <b>${e(homeOf(w, v.to))}</b>: ${v.home - w.day} days.`} Your colleague has the keys. Nobody can speak, bargain or hold the wall for you.</p>${v.home === null ? '<div class="acts"><button class="act" data-action="turn-home">Turn back</button></div>' : ''}`
+    : v ? `<p>${v.home === null ? `On the way to <b>${e(homeOf(w, v.to))}</b>: ${v.arrive - w.day} days.` : `On the way home from <b>${e(homeOf(w, v.to))}</b>: ${v.home - w.day} days.`} Your colleague has the keys. Nobody can speak, bargain or command for you.</p>${v.home === null ? '<div class="acts"><button class="act" data-action="turn-home">Turn back</button></div>' : ''}`
       : `<p>Go in person, by road or ship, and do on the spot what letters cannot.</p><div class="go-list">${open.map(r => `<button data-go="${r.to}" ${go.issue(w, { to: r.to }) ? 'disabled' : ''}><b>${e(r.name)}</b><small>${r.way.days} days · ${r.way.coins} coins</small></button>`).join('')}</div>${closed.length ? `<p class="fine">No way there now: ${e(closed.join(', '))}.${closed.length > 4 ? ' Ports overseas need an open sea route from your own harbour.' : ''}</p>` : ''}`;
   return `<section class="peers"><h3>${ico('peoples', 24)}The towns round about</h3>
-   ${t ? `<button class="act primary" data-action="wall">${ico('military', 22)}<span>They are before the walls. Take command</span></button>` : ''}
-   <div class="peer-list">${w.neighbors.map((x, i) => { if (x.name === 'Roma') return ''; const s = stateOf(w, i), p = w.peers.towns[i], near = s === 'well' || s === 'thriving' ? armiesNear(w, i)[0] : null; return `<article class="${s}"><header><b>${e(x.name)}</b><span>${WORD[s]}</span></header><p>${n(x.population)} people · bread for ${breadOf(x)} months · ${p.men} men${p.pact > w.day ? ' · sworn to help you' : ''}</p>${p.foe ? `<p>${s === 'siege' ? 'Before its walls' : 'Held by'}: ${e(p.foe)}.</p>` : near ? `<p>${e(near.label)} is ${near.miles} miles from it.</p>` : ''}</article>`; }).join('')}</div>
+   ${t ? `<button class="act primary" data-action="battle">${ico('military', 22)}<span>${t.strength} ${t.kind} are in sight. Take command</span></button>` : ''}
+   <div class="peer-list">${w.neighbors.map((x, i) => { if (x.name === 'Roma') return ''; const s = stateOf(w, i), p = w.peers.towns[i], near = s === 'well' || s === 'thriving' ? armiesNear(w, i)[0] : null; return `<article class="${s}"><header><b>${e(x.name)}</b><span>${WORD[s]}</span></header><p>${PEOPLE[x.name] ? `A city of about ${n(PEOPLE[x.name][0])} (${e(PEOPLE[x.name][1])}); ${n(x.population)} of them deal with you` : `${n(x.population)} people`} · bread for ${breadOf(x)} months · ${p.men} men${p.pact > w.day ? ' · sworn to help you' : ''}</p>${p.foe ? `<p>${s === 'siege' ? 'Before its walls' : 'Held by'}: ${e(p.foe)}.</p>` : near ? `<p>${e(near.label)} is ${near.miles} miles from it.</p>` : ''}</article>`; }).join('')}</div>
    ${w.peers.quarrel ? `<p>${e(w.neighbors[w.peers.quarrel.a].name)} and ${e(w.neighbors[w.peers.quarrel.b].name)} are at odds.</p>` : ''}${w.peers.refugees ? `<p>${w.peers.refugees.heads} people from ${e(w.neighbors[w.peers.refugees.from].name)} are camped at the gate.</p>` : ''}
    <h4>In town today</h4>${here.length && !v ? `<div class="go-list">${here.map(c => `<button data-caller="${c.k}"><b>${e(c.name)} of ${e(c.home)}</b><small>${c.sells ? `Sells ${c.quantity} ${e(nameOfGood(w, c.good))}` : `Wants ${c.quantity} grain`} · ${c.ask} coins</small></button>`).join('')}</div>` : `<p>${v ? 'You are not there to meet them.' : 'No dealers from outside. They come round every eight days.'}</p>`}
    <h4>Go there yourself</h4>${journey}</section>`;

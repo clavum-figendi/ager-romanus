@@ -3,7 +3,6 @@
 // happenings.js gives each its place.
 import { callers } from './callers.js';
 import { armiesHere, stateOf } from './peers.js';
-import { atTheWall } from './battle.js';
 import { named } from './wars.js';
 import { peopleDef } from './realm.js';
 import { THREAT_NAMES, HOME } from './settlement-world.js';
@@ -33,8 +32,7 @@ export function gateScenes(w) {
   const near = armiesHere(w), since = w.day % COLUMN_EVERY;
   if (near.length && w.day > 20 && since < COLUMN_DAYS) add('column', 'country', w.day - since, w.day - since + COLUMN_DAYS, 'A column on the road', `Two maniples and their baggage, marching against ${named(near[0].label)}, ${near[0].miles} miles off. They will not stop for more than water.`, { weight: 4 });
   const t = w.settlement.world.threats[0], left = t ? t.arrives - w.day : 0;
-  if (atTheWall(w)) add('ladders', 'gate', w.day, t.arrives, 'They are before the walls', `About ${t.strength} of them. The men on the wall look round for whoever commands.`, { weight: 6, wall: true });
-  else if (t && left > 8 && t.from !== 'sea') add('watchers', 'country', w.day, t.arrives - 8, 'Strangers on the rise', `Two riders have sat there since morning, counting the gates. ${THREAT_NAMES[t.kind]}: ${left} days off, by the scouts.`, { weight: 4, foe: true });
+  if (t && left > 8 && t.from !== 'sea') add('watchers', 'country', w.day, t.arrives - 8, 'Strangers on the rise', `Two riders have sat there since morning, counting the gates. ${THREAT_NAMES[t.kind]}: ${left} days off, by the scouts.`, { weight: 4, foe: true });
   else {
     const hostile = w.settlement.realm.peoples.find(p => p.stance === 'hostile');
     if (hostile && w.day % 30 < 4) add('watchers', 'country', w.day - w.day % 30, w.day - w.day % 30 + 4, `Men of the ${peopleDef(w, hostile.id).name}`, 'They water their mules at your stream, armed, and look at the walls. Nobody has sent them, they say.', { weight: 2 });

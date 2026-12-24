@@ -1,11 +1,11 @@
-// Orders the magistrate gives in person (civicRevision 'civic-v5'): on the wall, at the gate, on the quay and abroad.
-import { WALL_ORDER, wall } from './battle.js';
+// Orders the magistrate gives in person (civicRevision 'civic-v6'): in battle, at the gate, on the quay and abroad.
+import { BATTLE_ORDER, MEND_ORDER, PURSUE_ORDER, RANSOM_ORDER, fight, mend, pursue, ransom } from './battle.js';
 import { DEAL_ORDER, AUDIENCE_ORDER, deal, audience } from './callers.js';
 import { go, act, home, away } from './visit.js';
 
-const ORDERS = Object.freeze({ [WALL_ORDER]: wall, [DEAL_ORDER]: deal, [AUDIENCE_ORDER]: audience, 'visit.go': go, 'visit.act': act, 'visit.home': home });
+const ORDERS = Object.freeze({ [BATTLE_ORDER]: fight, [PURSUE_ORDER]: pursue, [MEND_ORDER]: mend, [RANSOM_ORDER]: ransom, [DEAL_ORDER]: deal, [AUDIENCE_ORDER]: audience, 'visit.go': go, 'visit.act': act, 'visit.home': home });
 /** Nobody can be in two places. */
-const HERE = new Set([WALL_ORDER, DEAL_ORDER, AUDIENCE_ORDER, 'games.open', 'games.close', 'civic.speech']);
+const HERE = new Set([BATTLE_ORDER, PURSUE_ORDER, DEAL_ORDER, AUDIENCE_ORDER, 'games.open', 'games.close', 'civic.speech']);
 export const isVenture = type => Object.hasOwn(ORDERS, type);
 export const ventureSyntax = c => ORDERS[c.type].syntax(c);
 export const ventureIssue = (w, c) => HERE.has(c.type) && away(w) ? 'You are away from the town.' : isVenture(c.type) ? ORDERS[c.type].issue(w, c) : '';

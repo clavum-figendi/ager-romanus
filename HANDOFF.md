@@ -1,12 +1,24 @@
 # Ager Romanus handoff
 
+## 2.5.0 · Man against man
+
+New campaigns carry `civic-v6`; v5 is gone. `w.battles = {gates, camp, captives, last}` sits beside `w.peers`. Worlds without `w.peers` (older rules, Rust conformance vectors) still use `strike()` and `encounter.js`.
+
+- **The fight:** `combat.js` is pure and integer (0.1 m, half-second steps, half-parcel grid, distance fields, one seeded stream). `createFight` → `step`/`command` → `outcome`; `resolve(fight, orders)` runs it to the end. Any change to it changes the outcome of replays.
+- **Rules round it:** `battle.js` builds a fight from the town (`fightOf`, `pursuitOf`), settles it (`settle`) and holds the four orders `battle.fight`, `.pursue`, `.mend`, `.ransom`. Orders are `[tick, group, kind, x?, y?]`.
+- **Seen:** `scene-battle.js` draws live fights and what is left, once for both the map and the walker (`renderer.battlefield`). `battle-ui.js` is the panel; `window.__AGER_BATTLE__` is the running session.
+- **Recorded events:** add to `sieges.js`; `siegeOn` starts them by day.
+- **Cities:** `cities.js` (plans, terrain in `heightOf`, `PEOPLE`), `stage/monuments.js` (drawings), `stage/abroad-scene.js`. A theatre cuts its own hollow. Tests check that every sight can be reached.
+- **Finish of the stages:** `finisher` in `stage/set.js` (ambient shade, spill, haze); needs quality 1 or more.
+- **Tests:** `tests/the-wider-world.test.js`, `tests/journeys.browser.mjs`.
+
 ## 2.4.0 · The world at the gate
 
 New campaigns carry `civicRevision: 'civic-v5'`; everything below is absent under v1–v4 and in the Rust core, which never sees these campaigns' extra record.
 
 - **Rules:** `peers.js` (state `w.peers`, monthly step, petitions, validation), `wars.js` (armies by year), `callers.js` (dealers and envoys; derived, only orders are stored), `battle.js` (the wall's worth), `visit.js` (journeys and acts), `ventures.js` (one table of the new orders; who is away may not give them). `dice()` in `kernel.js` mixes the scenario into the roll.
 - **Scenes:** `gate-scenes.js` feeds `happenings.js`; the drawings are in `scene-happenings.js`. Smoke in the walker's sky is a uniform of `scene-walk.js` (`host.smokes`); from above it is a set of `plume` puffs.
-- **The wall:** `siege-model.js` (seeded, stepped), `stage/siege-scene.js`, `wall-ui.js`. Seen from inside, the right hand is −x: the scene mirrors the model.
+- **The wall:** removed in 2.5.
 - **Abroad:** `abroad.js` (plans, collisions and sights; tested for reachability), `stage/abroad-scene.js`, `abroad-ui.js`. A new place needs only a plan.
 - **Tests:** `tests/the-wider-world.test.js`, `tests/journeys.browser.mjs`.
 - **Open:** neighbours have the same rules in every period; raids still settle by one comparison of strength; the ports share one plan.

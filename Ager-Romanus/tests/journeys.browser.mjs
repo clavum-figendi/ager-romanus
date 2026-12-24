@@ -1,5 +1,5 @@
-// The wider world met in person: a journey to a neighbour from the register to the square and home again, a bargain, envoys, and an
-// hour on the wall with thumbs.
+// The wider world met in person: a journey to a neighbour from the register to the square and home again, a bargain, envoys, and a
+// raid fought on the map with thumbs.
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 const browser = await chromium.launch({ headless: true }), url = process.env.GAME_URL || 'http://127.0.0.1:4173', wait = { timeout: 120000 };
@@ -32,18 +32,22 @@ try {
     const { page, errors } = await begin({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
     // A dealer and an envoy are set before him on a copy of the campaign, so that the test does not wait for the one to come.
     await page.evaluate(async () => {
-      const G = await import('./src/gate-ui.js'), C = await import('./src/callers.js'), W = await import('./src/wall-ui.js'), w = structuredClone(__AGER__.snapshot());
+      const G = await import('./src/gate-ui.js'), C = await import('./src/callers.js'), w = structuredClone(__AGER__.snapshot());
       for (w.day = 5; !C.callers(w).length; w.day++);
-      window.__meet = { w, G, C, W, sent: [], tools: { issue: c => { __meet.sent.push(c); w.journal.push({ day: w.day, command: c }); return { ok: true }; }, sound: { stage() {}, cue() {} }, settings: { graphicsQuality: 'low' } } }; G.bargain(w, C.callers(w)[0].k, __meet.tools);
+      window.__meet = { w, G, C, sent: [], tools: { issue: c => { __meet.sent.push(c); w.journal.push({ day: w.day, command: c }); return { ok: true }; }, sound: { stage() {}, cue() {} }, settings: { graphicsQuality: 'low' } } }; G.bargain(w, C.callers(w)[0].k, __meet.tools);
     });
     await page.locator('.bargain input').fill('100'); await page.locator('.bargain [data-offer]').click(); assert.ok(await inside(page)); assert.match(await page.locator('.haggle').innerText(), /coins/); await page.locator('.bargain [data-x]').first().click();
     assert.equal(await page.evaluate(() => __meet.sent[0].type), 'caller.deal');
-    await page.evaluate(() => { const { w, W, tools } = __meet; w.settlement.world.threats = [{ id: 1, kind: 'brigands', from: 0, strength: 45, arrives: w.day + 2, prepared: null, target: 'town', site: null, sally: 0 }]; W.runWall(w, tools); });
-    await page.locator('.siege [data-do="begin"]').click(wait); await page.waitForFunction(() => window.__AGER_WALL__.siege.time > .2, null, wait); assert.ok(await inside(page), 'every order is under a thumb');
-    await page.locator('[data-order="volley"]').click(); assert.ok(await page.evaluate(() => __AGER_WALL__.siege.rest.volley > 0)); await page.screenshot({ path: 'artifacts/journey-wall.png' });
-    await page.evaluate(async () => { const M = await import('./src/siege-model.js'), { siege } = __AGER_WALL__; while (!siege.over) M.step(siege, M.officer(siege)); });
-    await page.locator('.siege [data-do="done"]').click(wait); await page.waitForFunction(() => !document.querySelector('.stage'), null, wait);
-    const last = await page.evaluate(() => __meet.sent.at(-1)); assert.equal(last.type, 'wall.stand'); assert.ok(last.score >= 0 && last.score <= 4); assert.deepEqual(errors, []);
+    // Raiders a day away, put into a save of the running campaign: the fight is played on its own map and enters its journal.
+    const save = await page.evaluate(async () => { const S = await import('./src/sim.js'), w = structuredClone(__AGER__.snapshot()), s = w.settlement.world; s.threats = [{ id: s.nextThreat++, kind: 'brigands', from: 0, strength: 30, arrives: w.day + 1, prepared: 'muster', target: 'town', site: 0, sally: 0 }]; return S.saveWorld(w); });
+    await page.locator('#import-file').setInputFiles({ name: 'raid.rsave', mimeType: 'application/json', buffer: Buffer.from(save) }); await page.waitForFunction(() => __AGER__.snapshot().settlement.world.threats.length, null, wait);
+    if (await page.locator('#modal').isVisible()) await page.keyboard.press('Escape');
+    await page.evaluate(() => document.querySelector('[data-action="battle"]')?.click()); await page.waitForSelector('.battle [data-do="lead"]', wait); await page.locator('.battle [data-do="lead"]').click(wait); await page.waitForFunction(() => __AGER_BATTLE__.fight?.tick > 2, null, wait);
+    assert.ok(await page.evaluate(() => [...document.querySelectorAll('.battle button')].map(b => b.getBoundingClientRect()).every(r => r.left >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1 && r.height >= 43)), 'every order is under a thumb'); await page.screenshot({ path: 'artifacts/journey-battle.png' });
+    await page.locator('.battle [data-group="militia"]').click(wait); await page.locator('.battle [data-order="charge"]').click(wait); assert.equal(await page.evaluate(() => __AGER_BATTLE__.orders[0][2]), 'charge');
+    await page.locator('.battle [data-order="stand"]').click(wait); await page.touchscreen.tap(195, 300); await page.waitForFunction(() => __AGER_BATTLE__.orders.some(o => o[2] === 'stand'), null, wait);
+    await page.locator('.battle [data-do="finish"]').click(wait); const { foe, orders } = await page.evaluate(async () => { const C = await import('./src/combat.js'); return { foe: C.outcome(__AGER_BATTLE__.fight).foeDead, orders: __AGER_BATTLE__.orders }; }); await page.locator('.battle [data-do="done"]').click(wait); await page.waitForFunction(() => !document.querySelector('.battle'), null, wait);
+    const after = await page.evaluate(() => { const w = __AGER__.snapshot(); return { last: w.battles.last, threats: w.settlement.world.threats.length, order: w.journal.at(-1).command }; }); assert.equal(after.threats, 0); assert.equal(after.order.type, 'battle.fight'); assert.deepEqual(after.order.orders, orders); assert.equal(after.last.foe, foe, 'the fight that was seen is the fight that counts'); assert.deepEqual(errors, []);
   }
-  console.log('The wider world: a journey, a bargain and the wall pass.');
+  console.log('The wider world: a journey, a bargain and a fight on the map pass.');
 } finally { await browser.close(); }

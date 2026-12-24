@@ -31,6 +31,45 @@ export const LIGHTS = Object.freeze({
   forum: { sun: [.72, .5, -.5], colour: '#ffd7a4', power: 4.8, sky: '#2966a8', low: '#ecd2a8', ground: '#7d6a50', haze: '#d9c5a0', fill: .72, north: -Math.PI * .94 }
 });
 
+/**
+ * The picture as an eye would have it: corners and the ground under people darkened where little sky reaches them, light spilling round what is
+ * bright, warm lights and cool shade, and the air thickening towards the sun. One pass over the drawn scene and its depths.
+ */
+function finisher(renderer, camera, toSun, light) {
+  const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, depthTexture: new THREE.DepthTexture(4, 4) }), view = new THREE.Vector3();
+  const material = new THREE.ShaderMaterial({
+    depthTest: false, depthWrite: false, uniforms: { picture: { value: target.texture }, depths: { value: target.depthTexture }, unproject: { value: camera.projectionMatrixInverse }, project: { value: camera.projectionMatrix }, grain: { value: new THREE.Vector2() }, sun: { value: view }, glow: { value: new THREE.Color(light.colour) }, clock: { value: 0 } },
+    vertexShader: 'varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}',
+    fragmentShader: `varying vec2 st;uniform sampler2D picture;uniform highp sampler2D depths;uniform mat4 unproject,project;uniform vec2 grain;uniform vec3 sun,glow;uniform float clock;
+     vec3 place(vec2 p){vec4 v=unproject*vec4(vec3(p,texture2D(depths,p).x)*2.-1.,1.);return v.xyz/v.w;}
+     void main(){
+      vec3 c=texture2D(picture,st).rgb,p=place(st);float far=-p.z;
+      if(far<240.){
+       vec3 n=normalize(cross(dFdx(p),dFdy(p)));float spin=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2832,reach=min(.85,far*.12),dark=0.;
+       float scale=project[1][1]*reach/far*.5;
+       for(int i=0;i<14;i++){float k=(float(i)+.5)/14.,a=spin+float(i)*2.39996;vec2 q=st+vec2(cos(a)*grain.x/grain.y,sin(a))*scale*sqrt(k);if(q.x<0.||q.y<0.||q.x>1.||q.y>1.)continue;
+        vec3 v=place(q)-p;float l=length(v);dark+=max(0.,dot(n,v)/(l+1e-4)-.14)*smoothstep(reach*2.2,reach*.4,l);}
+       dark=dark/14.;dark-=dFdx(dark)*(mod(floor(gl_FragCoord.x),2.)-.5);dark-=dFdy(dark)*(mod(floor(gl_FragCoord.y),2.)-.5);
+       c*=mix(vec3(1.),vec3(.30,.27,.30),clamp(dark*2.6,0.,1.)*(1.-smoothstep(120.,240.,far)));
+      }
+      vec3 spill=textureLod(picture,st,3.).rgb*.3+textureLod(picture,st,4.5).rgb*.4+textureLod(picture,st,6.).rgb*.3;c+=max(vec3(0.),spill-.85)*.22;
+      vec3 way=normalize(p);float toward=max(0.,dot(way,sun));c+=glow*pow(toward,7.)*(1.-exp(-min(far,900.)*.0016))*.13;
+      // Shade leans to the sky's blue, light to the sun's gold.
+      float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.09)*mix(vec3(.95,.985,1.07),vec3(1.02,1.,.975),smoothstep(.04,.62,l));
+      gl_FragColor=vec4(c,1.);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+      gl_FragColor.rgb+=(fract(sin(dot(gl_FragCoord.xy+clock,vec2(12.9898,78.233)))*43758.5453)-.5)*.010;}` });
+  const face = new THREE.Scene(), plate = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material), flat = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); plate.frustumCulled = false; face.add(plate); material.uniforms.sun.value = view;
+  return {
+    draw(scene, time) {
+      renderer.getDrawingBufferSize(material.uniforms.grain.value); const { x, y } = material.uniforms.grain.value; if (target.width !== x || target.height !== y) target.setSize(x, y);
+      const g = material.uniforms.grain.value; g.set(y, x); view.copy(toSun).transformDirection(camera.matrixWorldInverse); material.uniforms.clock.value = time % 7;
+      renderer.setRenderTarget(target); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(face, flat);
+    },
+    close() { target.depthTexture.dispose(); target.dispose(); material.dispose(); plate.geometry.dispose(); }
+  };
+}
 /** A renderer, a scene under the sky, and the sun. `quality` 0 (phone) to 2; `place` is what `landscapeOf` tells of the town. */
 export function openStage(canvas, light, quality, place = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: quality > 0, powerPreference: 'high-performance' });
@@ -67,9 +106,10 @@ export function openStage(canvas, light, quality, place = {}) {
   sun.castShadow = true; sun.shadow.mapSize.set(size, size); sun.shadow.bias = -.0006; sun.shadow.normalBias = .035; sun.shadow.radius = 2.5;
   Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 10, far: 190 });
   scene.add(sun, sun.target);
-  const camera = new THREE.PerspectiveCamera(50, 1, .12, 1200), texel = 2 * reach / size;
+  const camera = new THREE.PerspectiveCamera(50, 1, .12, 1200);
   const forge = forgeSurfaces(renderer, [256, 512, 1024][quality]), ways = waysOf(place.geography), look = lookFor(place.geography), leaves = leafMaterial();
   const fabric = houseSurface({ value: forge.texture }, placeColours(place.geography, look)); fabric.side = THREE.DoubleSide;
+  let finish = quality ? finisher(renderer, camera, toSun, light) : null;
   const stage = {
     forge: { value: forge.texture }, ways, look, manner: place.manner ?? mannersOf({ geography: place.geography }),
     /** Puts up copies of a shape made with the builder's tools: [matrix, life]. Metres; `far` ones do with the plain twin. */
@@ -83,7 +123,7 @@ export function openStage(canvas, light, quality, place = {}) {
     /** The houses of the place in rows of [x, z, turn, level]: level 1 is poor, 3 landed. A town has so many kinds, and repeats them; the nearest are drawn in full. */
     houses(rows) {
       const lots = new Map(), fine = [0, 40, 62][quality];
-      rows.forEach(([x, z, turn, level], i) => { const made = dwelling(ways, 40 + i % [9, 16, 26][quality], level); const far = Math.hypot(x, z) > fine, key = made.key + far; if (!lots.has(key)) lots.set(key, { made, far, places: [] }); lots.get(key).places.push([at(x, 0, z, turn, .94 + .16 * draw(i, 31)), life(i * 7 + 5, 1 + Math.floor(draw(i, 32) * 3), 100, level / 3)]); });
+      rows.forEach(([x, z, turn, level, y = 0], i) => { const made = dwelling(ways, 40 + i % [9, 16, 26][quality], level); const far = Math.hypot(x, z) > fine, key = made.key + far; if (!lots.has(key)) lots.set(key, { made, far, places: [] }); lots.get(key).places.push([at(x, y, z, turn, .94 + .16 * draw(i, 31)), life(i * 7 + 5, 1 + Math.floor(draw(i, 32) * 3), 100, level / 3)]); });
       for (const { made, far, places } of lots.values()) stage.raise(houseOf(made.kind, made.style, made.seed), places, { far });
     },
     /** Trees as [kind, x, y, z, height]; a kind left out is one that grows in the place. */
@@ -95,11 +135,13 @@ export function openStage(canvas, light, quality, place = {}) {
     raised: 0, sharp: 1, renderer, scene, camera, sun, sky, toSun,
     /** Keeps the sharp shadows where the eye is, moved by whole texels so that they do not crawl. */
     follow(x, z) {
-      x = Math.round(x / texel / 8) * texel * 8; z = Math.round(z / texel / 8) * texel * 8;
+      const texel = 2 * sun.shadow.camera.right / size; x = Math.round(x / texel / 8) * texel * 8; z = Math.round(z / texel / 8) * texel * 8;
       sun.target.position.set(x, 0, z); sun.position.copy(toSun).multiplyScalar(95).add(sun.target.position);
     },
+    /** How far round about the shadows are cast: near and sharp for one on foot, wide for one looking down. */
+    cover(metres) { const c = sun.shadow.camera; if (Math.abs(c.right - metres) < 1) return; Object.assign(c, { left: -metres, right: metres, top: metres, bottom: -metres, near: -metres, far: 190 + metres }); c.updateProjectionMatrix(); },
     /** A machine that cannot keep up draws fewer pixels, and at last no shadows. */
-    ease() { if (stage.sharp > .55) { stage.sharp *= .8; stage.size(); } else if (sun.castShadow) sun.castShadow = false; },
+    ease() { if (finish && stage.sharp < .7) { finish.close(); finish = null; } else if (stage.sharp > .55) { stage.sharp *= .8; stage.size(); } else if (sun.castShadow) sun.castShadow = false; },
     /** Leaves the lower part of the window to a panel: the picture moves up by this share of its height. */
     lift(share) { stage.raised = share; stage.size(); },
     size() {
@@ -111,8 +153,9 @@ export function openStage(canvas, light, quality, place = {}) {
       if (stage.raised) camera.setViewOffset(w, h, 0, h * stage.raised, w, h); else camera.clearViewOffset();
       camera.updateProjectionMatrix();
     },
-    draw(time) { sky.material.uniforms.time.value = time; sky.position.set(camera.position.x, 0, camera.position.z); renderer.render(scene, camera); },
+    draw(time) { sky.material.uniforms.time.value = time; sky.position.set(camera.position.x, 0, camera.position.z); if (finish) finish.draw(scene, time); else renderer.render(scene, camera); },
     close() {
+      finish?.close();
       const seen = new Set();
       scene.traverse(o => {
         o.geometry?.dispose(); o.dispose?.();
@@ -146,9 +189,9 @@ const SIDES = { n: [-.25, .5], e: [.25, .5], s: [1.25, -.5], w: [1.75, -.5] }, T
  * The country beyond the stage: the slopes and mountains the place has on each side, its fields and woods, farms on the
  * nearer ground, and the sea where nothing else closes the view.
  */
-export function country(stage, { relief = .4, sea = false }, light, quality, inner = 170) {
+export function country(stage, { relief = .4, sea = false, plain = false }, light, quality, inner = 170) {
   const { look, scene } = stage, rings = [18, 26, 34][quality], sides = [120, 180, 256][quality], pos = [], idx = [], col = [], span = 620, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
-  const ranges = look.ranges.map((r, n) => { const [from, run] = SIDES[r.side], a = light.north + (from + run * r.from) * TURN, b = light.north + (from + run * r.to) * TURN; return { ...r, n, mid: (a + b) / 2, half: Math.abs(b - a) / 2, high: 400 * r.height / (30 + r.dist), tone: new THREE.Color(...r.tone.map(v => v * v)), at: r.dist > 30 ? .86 : .68 }; });
+  const ranges = (plain ? [] : look.ranges).map((r, n) => { const [from, run] = SIDES[r.side], a = light.north + (from + run * r.from) * TURN, b = light.north + (from + run * r.to) * TURN; return { ...r, n, mid: (a + b) / 2, half: Math.abs(b - a) / 2, high: 400 * r.height / (30 + r.dist), tone: new THREE.Color(...r.tone.map(v => v * v)), at: r.dist > 30 ? .86 : .68 }; });
   // The sea lies where the ranges leave the horizon open.
   const open = sea ? Array.from({ length: 24 }, (_, i) => i / 24 * TURN * 2).sort((p, q) => shut(p) - shut(q))[0] : 0;
   function shut(a) { return ranges.reduce((n, r) => n + r.high * Math.max(0, 1.4 - Math.abs(wrap(a - r.mid)) / (r.half + .3)), 0) + Math.abs(wrap(a - light.north - TURN / 2)) * .01 + (Math.abs(wrap(a - Math.atan2(-96, 30))) < 1.1 ? 400 : 0); }
@@ -224,8 +267,8 @@ export function paved({ forge, ways, look }, x, z, half, deep, grown = false) {
 }
 /** Dust: soft puffs that rise, drift and thin out. */
 export class Dust {
-  constructor(count, tint) {
-    this.count = count; this.next = 0; this.life = new Float32Array(count); this.speed = new Float32Array(count * 3);
+  constructor(count, tint, spread = 1.9) {
+    this.count = count; this.spread = spread; this.next = 0; this.life = new Float32Array(count); this.speed = new Float32Array(count * 3);
     const g = new THREE.InstancedBufferGeometry(), quad = new THREE.PlaneGeometry(1, 1);
     g.index = quad.index; g.setAttribute('position', quad.attributes.position);
     this.place = new THREE.InstancedBufferAttribute(new Float32Array(count * 4), 4).setUsage(THREE.DynamicDrawUsage); this.look = new THREE.InstancedBufferAttribute(new Float32Array(count * 2), 2).setUsage(THREE.DynamicDrawUsage);
@@ -251,7 +294,7 @@ export class Dust {
       if (this.life[i] <= 0) continue;
       this.life[i] -= dt * .52;
       for (let k = 0; k < 3; k++) { p[i * 4 + k] += this.speed[i * 3 + k] * dt; this.speed[i * 3 + k] *= 1 - 1.5 * dt; }
-      p[i * 4 + 3] += dt * 1.9;
+      p[i * 4 + 3] += dt * this.spread;
       this.look.setX(i, Math.max(0, this.life[i]) * Math.min(1, (1 - this.life[i]) * 7) * .52);
     }
     this.place.needsUpdate = this.look.needsUpdate = true;

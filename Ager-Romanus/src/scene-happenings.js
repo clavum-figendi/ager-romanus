@@ -125,11 +125,6 @@ export const SCENES = {
   },
   // Two of them have ridden up to look; nobody goes near.
   watchers(k) { for (const [x, z, t] of [[-1.6, 0, 0], [1.2, .7, .3]]) { k.beast('mule', x, z, t); k.man(x + .8, z + .2, t, { as: 'hunter' }); } k.man(-3.4, 1.4, .2, { as: 'hunter', clip: 'listen' }); k.put('smudge', 3.6, 2.2); k.smoke(3.6, 2.2, .3, 3); },
-  // The hour before an attack: the gate shored up, stones and jars carried to the wall, those who live outside running in.
-  ladders(k) {
-    k.put('timber', -3, .6); k.put('rubble', 3.4, .2, 0, {}, 2); k.put('arms', -1.5, -2.6); k.put('arms', 1.7, -2.6); for (let i = 0; i < 12; i++) k.man(-3 + (i % 6) * 1.15, -3.8 - Math.floor(i / 6), 0, { as: 'soldier' }); k.man(0, -2.2, Math.PI, { as: 'citizen', clip: 'contentio' });
-    for (let i = 0; i < 4; i++) k.walk(3 - i * .4, .6, -4 + i * 2.4, -4.6, { holds: i % 2 ? 'pot' : 'sack' }); for (let i = 0; i < 4; i++) k.walk(-2 + i, 6, -1 + i * .6, -1.6, { as: ['woman', 'child', 'man', 'woman'][i], holds: i % 2 ? 'sack' : 'pot' });
-  },
   horizon(k, h) { for (const way of h.ways) k.edge(way, () => { for (const [x, s] of [[0, 1], [24, .7], [-31, .55]]) k.plume(x, s); }); },
   crier(k) { k.put('chair', -1.8, -2.6); k.man(0, -2.4, 0, { clip: 'contentio', as: 'citizen', of: 'crier' }); audience(k, 9, 0, -2.4, 3, i => i % 4 ? 'listen' : 'sermo'); },
   queue(k, h) { k.put('measure', 0, -3.2); k.put('sacks', -3.4, -3.6); k.man(0, -4.1, 0, { clip: 'sermo' }); k.man(-1.5, -3.4, .6, { as: 'soldier' }); queue(k, Math.round(8 + 8 * h.size), 0, -2.1); },

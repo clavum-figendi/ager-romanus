@@ -4,6 +4,7 @@
 import { ROME, kindOf, homeOf } from './visit.js';
 import { EMPORIA } from './realm.js';
 import { noise } from './scene-model.js';
+import { cityPlan, draughtsman } from './cities.js';
 
 const Q = Math.PI / 2;
 /** Whose manner of building and dress a foreign town follows, by the nearest of the places the game knows how to draw. */
@@ -26,8 +27,12 @@ function rome(w) {
   put({ kind: 'vesta', x: -15, z: 50, turn: 0 }, { kind: 'house', x: 11, z: 55, turn: Math.PI, level: 2 }, y <= 121 && { kind: 'arch', x: 0, z: 61, turn: 0 }, { kind: 'house', x: -30, z: 53, turn: 0, level: 3 }, { kind: 'house', x: 26, z: 52, turn: -Q, level: 3 }, { kind: 'altar', x: 1, z: 6, turn: 0 }, { kind: 'puteal', x: 7, z: 24, turn: 0 }, { kind: 'puteal', x: -6, z: -8, turn: 0 });
   for (let i = 0; i < 6; i++) put({ kind: 'honour', x: i % 2 ? 9 : -10, z: 20 - i * 6.5, turn: i % 2 ? -Q : Q, who: i });
   for (let i = 0; i < 7; i++) put({ kind: 'booth', x: i % 2 ? 19.6 : -19.6, z: 26 - i * 5.8, turn: i % 2 ? -Q : Q, trade: i % 3 });
-  for (let i = 0; i < 9; i++) put({ kind: 'house', x: 52 + (i % 2) * 11.6, z: 44 - i * 11.8, turn: -Q, level: 2 + i % 2 }, { kind: 'house', x: -51 - (i % 2) * 11.6, z: 40 - i * 11.8, turn: Q, level: 1 + i % 3 }, y > 179 && { kind: 'house', x: 38 + (i % 3) * .8, z: 40 - i * 7.4, turn: -Q, level: 2 });
-  for (let i = 0; i < 54; i++) { const a = i / 54 * 6.28, r = 78 + (i % 3) * 12.5; if (Math.cos(a) > -.62) put({ kind: 'house', x: Math.sin(a) * r, z: Math.cos(a) * r, turn: Math.round(a / Q) * Q, level: 1 + i % 3, far: true }); }
+  // The Palatine with the great men's houses over the Forum, the Quirinal and Viminal across the valley of the Subura and its tenements, the Caelian behind.
+  const hills = [[-128, 26, 82, 96, 33, .5], [196, -96, 104, 130, 27, .4], [226, 90, 90, 84, 24, .35], [-60, 236, 120, 80, 26, .4], [-20, -250, 150, 90, 12, .5]], d = draughtsman(29, hills, null), keep = (x, z) => x > -58 && x < 60 && z > -140 && z < 74;
+  d.quarter(-240, -52, 150, -140, { pitch: 14, level: 3, tall: 4, keep }); d.quarter(48, 330, 190, -300, { pitch: 12.5, every: 3, lane: 3, tall: 46, floors: [3, 5], keep }); d.quarter(-240, 60, 260, 84, { pitch: 13, tall: 26, floors: [3, 4], keep }); d.quarter(-260, 60, -146, -330, { pitch: 14, tall: 20, floors: [3, 4], keep });
+  // On the heights: the Great Mother's temple on the Palatine (191 BCE), Quirinus on his hill, Diana across on the Aventine side.
+  if (y <= 191) d.raised('temple', -112, 74, 0, { size: 1.7, style: { columns: 6, broad: 8.4 }, far: true }); d.raised('temple', 176, -120, -Q, { size: 1.6, style: { columns: 6, broad: 8.4 }, far: true }); d.raised('temple', -60, 226, Math.PI, { size: 1.6, style: { columns: 6 }, far: true }); d.wall([[-250, -330], [-20, -344], [230, -310], [336, -120], [330, 180]]);
+  d.line('honour', 5, 10, 38, 0, -5, -Q); pieces.push(...d.pieces);
   sights.push(sight('curia', 'The senate house', 'Curia Hostilia', 26, -29, 8, `${y <= 80 ? 'Sulla has rebuilt it larger for his three hundred new men.' : 'King Tullus Hostilius is said to have built it.'} The doors stand open so that the sons may listen from the step.`),
     sight('forum', 'The speakers’ platform', 'Rostra', 13, -21, 7, 'The bronze beaks of the ships of Antium, taken in 338 BCE, are fixed along its front, and the place is named from them.'),
     sight('temple', 'Below the Capitol', 'Clivus Capitolinus', -12, -46, 9, `The street climbs from Saturn’s temple to Jupiter Best and Greatest. ${y <= 83 && y > 69 ? 'The old temple burned in 83 BCE and the new one is still in its scaffolding.' : 'Its roof can be seen from the whole Forum.'}`),
@@ -36,7 +41,7 @@ function rome(w) {
     sight(null, y <= 169 ? 'The Sempronian basilica' : 'The old shops', y <= 169 ? 'Basilica Sempronia' : 'Tabernae veteres', -17, 0, 8, y <= 169 ? 'The censor Tiberius Sempronius Gracchus bought the house of Scipio Africanus and the butchers’ stalls to make room for it (Livy 44.16).' : 'Butchers, and a school among them. Verginius took the knife from one of these stalls (Livy 3.48).'),
     sight(null, 'The house of Vesta', 'Aedes Vestae', -11, 45, 7, 'Round, as the first huts were round. The fire inside is lit again every first of March and must never go out.'), y <= 121 && sight(null, 'The temple of Concord', 'Aedes Concordiae', 5, -46, 8, 'Opimius built it in 121 BCE after he had Gaius Gracchus and three thousand others killed. Someone wrote on it by night: Discord built this.'),
     y <= 260 && sight(null, 'The column of Duilius', 'Columna rostrata', 10, -12, 4, 'Set up for the first Roman victory at sea, off Mylae in 260 BCE, with the beaks of the Punic ships on it.'), sight(null, 'The Lacus Curtius', 'Lacus Curtius', -6, -5, 4, 'A dry well where a young man called Curtius rode into the earth in full armour, and it closed over him. That is one of three stories told about it.'));
-  return { pieces, sights: sights.filter(Boolean), start: [2, 57], bounds: [-20, 20, -50, 60], paved: [0, -4, 20, 50] };
+  return { pieces, land: d.land, great: true, crowd: 1.5, sights: sights.filter(Boolean), start: [2, 57], bounds: [-20, 20, -50, 60], paved: [0, -4, 20, 50] };
 }
 function town(w, to) {
   const n = w.neighbors[to], p = w.peers.towns[to], seed = to * 41 + w.seed % 97, r = k => noise(seed, k), big = n.population > 1000, pieces = [], sights = [], put = (...x) => pieces.push(...x.filter(Boolean)), side = r(1) < .5 ? 1 : -1;
@@ -58,17 +63,19 @@ function port(w, to) {
   for (let i = 0; i < 4; i++) put({ kind: 'store', x: 29, z: 22 - i * 13, turn: -Q, size: 1.3, seed: seed + i });
   for (let i = 0; i < 6; i++) put({ kind: 'ship', x: -19.5 - (i % 2) * 1.4, z: 31 - i * 15.5, turn: i % 3 === 1 ? Math.PI : 0, big: i % 3 === 0, sail: i }); for (let i = 0; i < 5; i++) put({ kind: 'ship', x: -58 - r(i) * 60, z: -90 + i * 44, turn: r(i + 9) * 6, big: i % 2 === 0, sail: i + 3, under: true });
   for (let i = 0; i < 9; i++) put({ kind: 'booth', x: 11 + (i % 2) * 6, z: 20 - i * 4.2, turn: i % 2 ? Q : -Q, trade: i % 3 }); for (let i = 0; i < 9; i++) put({ kind: 'wares', x: -8.4 + r(i) * 2, z: 32 - i * 8.6, turn: r(i + 5) * 3, load: i % 3 });
-  put({ kind: 'crane', x: -11, z: 6, turn: -Q }, { kind: 'altar', x: 14, z: -18, turn: 0 }, { kind: 'honour', x: 2, z: -21, turn: 0, who: to }, { kind: 'puteal', x: 3, z: 14, turn: 0 }); if (name === 'Alexandria') put({ kind: 'pharos', x: -150, z: -70, turn: 0 }); if (name === 'Rhodes' || name === 'Delos' || name === 'Massalia') put({ kind: 'honour', x: -11, z: -38, turn: Q, who: 2 });
+  put({ kind: 'crane', x: -11, z: 6, turn: -Q }, { kind: 'altar', x: 14, z: -18, turn: 0 }, { kind: 'honour', x: 2, z: -21, turn: 0, who: to }, { kind: 'puteal', x: 3, z: 14, turn: 0 });
   for (let i = 0; i < 40; i++) { const row = Math.floor(i / 10), x = row < 2 ? 42 + row * 12 : -6 + (i % 10) * 12, z = row < 2 ? 40 - (i % 10) * 12 : -48 - (row - 2) * 12; if (row >= 2 && x < -8) continue; put({ kind: 'house', x, z, turn: row < 2 ? -Q : 0, level: 1 + Math.floor(r(i + 30) * 3), far: row % 2 === 1 }); }
   const sights = [sight('quay', 'The quay', 'Crepido', -8, 0, 7, `Crews of six nations sit on the bollards. ${e.note}`), sight('market', 'The market by the harbour', 'Emporium', 13, 8, 9, `What ${name} sells best lies open on the cloths: ${e.offers.join(' and ')}. They will ask you twice what they want.`), sight('temple', 'The temple over the harbour', 'Aedes', 14, -21, 7, 'Every captain who came home has hung something up in it. A few have hung up the plank they came home on.'), sight(null, 'The warehouses', 'Horrea', 22, 4, 6, `They look for ${e.seeks.join(', ')}, and pay well for it.`), ...(name === 'Alexandria' ? [sight(null, 'The Pharos', 'Pharus', -9, -30, 7, 'Built for the second Ptolemy by Sostratos of Knidos, over a hundred metres high. The fire at the top is seen a night’s sail away.')] : [])];
   return { pieces, sights, start: [-4, 34], bounds: [-12, 21, -26, 38], paved: [6, 4, 19, 40], quay: -13 };
 }
 /** `{pieces, sights, start, bounds, paved, quay?, kind, name}` of the place the magistrate is in. */
-export const abroadPlan = (w, to) => ({ ...(to === ROME ? rome(w) : to < 4 ? town(w, to) : port(w, to)), kind: kindOf(to), name: homeOf(w, to), to });
+export const abroadPlan = (w, to) => ({ ...(to === ROME ? rome(w) : cityPlan(homeOf(w, to), kindOf(to), year(w)) ?? (to < 4 ? town(w, to) : port(w, to))), kind: kindOf(to), name: homeOf(w, to), to });
 /** Half the ground a piece takes on each axis, for those one cannot walk through. */
-export const FOOT = Object.freeze({ temple: [4.6, 6], shrine: [4.6, 6], curia: [6, 5.6], store: [4.8, 3.6], hall: [5, 4.8], house: [5.2, 5.2], portico: [0, 2.6], rostra: [4.4, 2.6], honour: [.9, .9], altar: [1.2, 1], puteal: [1, 1], booth: [1.5, 1.1], vesta: [3.6, 3.6], column: [.9, .9], wares: [1.6, 1.2], crane: [1, 1] });
+export const FOOT = Object.freeze({ temple: [4.6, 6], shrine: [4.6, 6], curia: [6, 5.6], store: [4.8, 3.6], hall: [5, 4.8], house: [5.2, 5.2], portico: [0, 2.6], rostra: [4.4, 2.6], honour: [.9, .9], altar: [1.2, 1], puteal: [1, 1], booth: [1.5, 1.1], vesta: [3.6, 3.6], column: [.9, .9], wares: [1.6, 1.2], crane: [1, 1], council: [6, 5.6], tenement: [5.6, 5.1], giant: [1.6, 1.6], tholos: [3.4, 3.4], vats: [4, 4], pool: [8, 8] });
+/** Those whose ground depends on how they are drawn. */
+const SPREAD = { peripteral: s => [(s.n - 1) * s.span / 2 + 2.6, (s.m - 1) * s.span / 2 + 2.6], stoa: s => [s.long / 2, (s.deep ?? 9) / 2 + 1], magazine: s => [s.long / 2, (s.deep ?? 12) / 2 + .6], court: s => [s.w / 2 + 3.6, s.d / 2 + 3.6], palace: s => [s.w / 2 + 2, s.d / 2 + 2], shipsheds: s => [s.bays * 3.1 + 1, s.deep / 2 + 3], colossus: () => [16, 12] };
 export function blocks(plan) {
-  return plan.pieces.filter(p => FOOT[p.kind] && !p.y && !p.far).map(p => { const s = p.size ?? 1, [a, b] = p.kind === 'portico' ? [p.long / 2, 2.6] : FOOT[p.kind], across = Math.abs(Math.sin(p.turn)) > .5; return [p.x, p.z, (across ? b : a) * s + .35, (across ? a : b) * s + .35]; });
+  return plan.pieces.filter(p => (FOOT[p.kind] || SPREAD[p.kind]) && !p.y && !p.far).map(p => { const s = p.size ?? 1, [a, b] = p.kind === 'portico' ? [p.long / 2, 2.6] : SPREAD[p.kind]?.(p.style) ?? FOOT[p.kind], across = Math.abs(Math.sin(p.turn)) > .5; return [p.x, p.z, (across ? b : a) * s + .35, (across ? a : b) * s + .35]; });
 }
 export const freeAt = (plan, walls, x, z) => { const [a, b, c, d] = plan.bounds; return x > a && x < b && z > c && z < d && walls.every(([p, q, u, v]) => Math.abs(x - p) > u || Math.abs(z - q) > v); };
 /** The sight one stands before, the nearest first. */

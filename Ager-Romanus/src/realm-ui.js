@@ -9,6 +9,7 @@ import { ico, explainer, footnote } from './icons.js';
 import { housesOf, followed, followerVotes, LAND_LOT, LAND_PRICE, TIE_YEARS, TIE_PRICE } from './town-houses.js';
 import { FASTI } from './fasti.js';
 import { validateCommand, getBuildings, ERRANDS } from './sim.js';
+import { menAgainst } from './battle.js';
 import { defenceOf, targetOf, sallyCap, visibleDefence } from './settlement-world.js';
 import { errandDays, SETTLE_COST, SETTLERS, HOSPITIUM, VESSELS, CARRIERS, CARAVAN_HOLD, HIRED_HOLD, CARGO, godOf, GOD_IDS, REQUESTS, PEOPLE_ACTS, MAX_GARRISON, MAX_VOYAGES, defenceParts, peopleDef, treatyAuthority, cargoValue, importCost, carrierFee, marketOf, marketCount, passage, idle, markets, muleBusy, HAMLET_ACTS, DUES, yearOf } from './realm.js';
 import { COMMODITIES, REALM_COMMODITIES } from './settlement-catalog.js';
@@ -134,10 +135,10 @@ function trade(w, r) {
 function arms(w, r, t) {
   const field = t && (t.target === 'estate' || t.target === 'village'), world = w.settlement.world;
   // At the town every part of the defence stands; in the fields only the men sent out, a muster and allies.
-  const parts = t && field ? [['sally', t.sally], ['muster', t.prepared === 'muster' ? 25 : 0], ['friends', t.prepared === 'allies' ? 20 : 0]].filter(([, v]) => v > 0)
-    : [['base', defenceOf(w, t) - defenceParts(w, t).reduce((n, [, v]) => n + v, 0)], ...defenceParts(w, t), ['sally', t?.sally ?? 0]].filter(([, v]) => v > 0);
-  if(t&&parts.length&&alarm(w,t))parts.push(['alarm',12]);
-  const total = parts.reduce((n, [, v]) => n + v, 0), scale = Math.max(total, t?.strength ?? 0, 60), W = 560, name = k => k==='alarm'?'Signal fires':k === 'base' ? 'Towers, barracks, militia' : k === 'sally' ? 'Men sent out' : k === 'muster' ? 'Militia' : k === 'friends' ? 'Neighbours’ men' : PART[k];
+  const met = w.peers && menAgainst(w, t).map(([k, v]) => [k, v]), parts = met || (t && field ? [['sally', t.sally], ['muster', t.prepared === 'muster' ? 25 : 0], ['friends', t.prepared === 'allies' ? 20 : 0]].filter(([, v]) => v > 0)
+    : [['base', defenceOf(w, t) - defenceParts(w, t).reduce((n, [, v]) => n + v, 0)], ...defenceParts(w, t), ['sally', t?.sally ?? 0]].filter(([, v]) => v > 0));
+  if(!met&&t&&parts.length&&alarm(w,t))parts.push(['alarm',12]);
+  const total = parts.reduce((n, [, v]) => n + v, 0), scale = Math.max(total, t?.strength ?? 0, 60), W = 560, name = k => k==='alarm'?'Signal fires':k === 'watch' ? 'Watch and townsmen' : k === 'sworn' ? 'Sworn neighbours' : k === 'garrison' && met ? 'Garrison' : k === 'base' ? met ? 'Tower and barracks guards' : 'Towers, barracks, militia' : k === 'sally' ? 'Men sent out' : k === 'muster' ? 'Militia' : k === 'friends' ? 'Neighbours’ men' : PART[k];
   let x = 0;
   const segs = parts.map(([k, v], i) => { const wd = v * W / scale, s = `<rect x="${x}" y="8" width="${wd}" height="22" fill="${SWATCH[i % SWATCH.length]}"><title>${name(k)}: ${v}</title></rect>`; x += wd; return s; }).join('');
   const marker = t ? `<line x1="${t.strength * W / scale}" x2="${t.strength * W / scale}" y1="2" y2="36" stroke="#2b1d14" stroke-width="2.5" stroke-dasharray="4 3"/><text x="${Math.min(W - 4, t.strength * W / scale + 4)}" y="48" font-size="12" fill="#2b1d14">${esc(t.kind.replace(/^[a-z]/, c => c.toUpperCase()))} · ${t.strength}</text>` : '';
@@ -148,10 +149,10 @@ function arms(w, r, t) {
      <div class="rl-band-head">${ico(t.from === 'sea' ? 'trireme' : 'military', 34)}<div><strong>${esc(t.kind.replace(/^[a-z]/, c => c.toUpperCase()))}, ${t.strength} strong, making for ${esc(targetOf(w, t))}</strong>
       <small>${t.arrives - w.day} days away. ${field ? 'Out in the territory your towers and walls do not reach them: only men you send out, or a mustered militia, can stand in their way.' : t.target === 'coast' ? 'They will come in from the sea. Warships, a garrison and men on the shore can meet them.' : 'They mean to strike the town itself. Everything in the bar stands against them.'}</small></div></div>
      ${t.prepared === 'tribute' ? '<p class="rl-note">They have been paid to stay away.</p>' : `<label class="rl-slider">Send men to meet them <input id="realm-sally" type="range" min="0" max="${cap}" step="5" value="${t.sally}" oninput="this.nextElementSibling.textContent=this.value"><output>${t.sally}</output></label>
-     <small>Up to ${cap}: the garrison and a quarter of the working hands. They leave their work until the band is met. If they win, a man falls for every twelve of the enemy; if they lose, a third of them.</small>
+     <small>Up to ${cap}: the garrison and a quarter of the working hands. They leave their work until the band is met. ${met ? 'Of those struck down in the fight one in three is killed.' : 'If they win, a man falls for every twelve of the enemy; if they lose, a third of them.'}</small>
      ${(v => `<button class="cta with-ico" data-action="realm-sally" ${v.ok ? '' : `disabled title="${esc(v.message ?? v.code)}"`}>${ico('military', 18)}${t.sally ? 'Change the men sent out' : 'Send them out'}</button>`)(validateCommand(w, { type: 'settlement.sally', men: 0 }))}`}
     </article>` : '';
-  return `<h3>${ico('shield', 22)}Defence ${total}${t ? ` against ${t.strength}` : ''}${t ? ` at ${esc(targetOf(w, t))}` : ''}</h3>
+  return `<h3>${ico('shield', 22)}${met ? `${total} men` : `Defence ${total}`}${t ? ` against ${t.strength}` : ''}${t ? ` at ${esc(targetOf(w, t))}` : ''}</h3>
     <svg class="rl-defence" viewBox="0 0 ${W} ${t ? 52 : 34}" role="img" aria-label="Defence ${total}${t ? `, threat ${t.strength}` : ''}"><rect x="0" y="8" width="${W}" height="22" fill="#e2d6b9" rx="4"/>${segs}${marker}</svg>
     <div class="rl-legend">${legend}</div>
     ${band}

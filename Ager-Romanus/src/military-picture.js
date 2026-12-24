@@ -7,6 +7,7 @@ import { visualFor } from './scene-model.js';
 import { PLACE_COORDINATES } from './settlement-catalog.js';
 import { HOME, THREAT_NAMES, defenceOf, responseStrength, targetOf } from './settlement-world.js';
 import { townOf } from './towns.js';
+import { fightOf } from './battle.js';
 
 const OUTCOMES = Object.freeze({ 'Raiders driven off': 'repelled', 'The band is caught in the fields': 'repelled', 'An estate is plundered': 'plundered', 'War bands burn the farms': 'plundered', 'Brigands raid the farms': 'plundered', 'Foragers strip the countryside': 'plundered', 'Pirates strike': 'plundered' });
 const AFTERMATH_DAYS = 5, CAMP_DAYS = 20, FIGHT_DAYS = 4, MAX_GUARDS = 16, GAP = 7;
@@ -14,7 +15,7 @@ const AFTERMATH_DAYS = 5, CAMP_DAYS = 20, FIGHT_DAYS = 4, MAX_GUARDS = 16, GAP =
 // crested bronze helmet; Celts fight bare-chested behind tall oval shields with long swords; Iberians wear white
 // tunics and carry the small round caetra; pirates and brigands have what they could find.
 const CULTURES = Object.freeze({ gaul: ['Boii', 'Insubres', 'Carni', 'Volcae Arecomici', 'Volcae Tectosages'], iberian: ['Cessetani', 'Ilergetes', 'Lusitani', 'Turdetani'] });
-const cultureOf = (world, threat) => {
+export const cultureOf = (world, threat) => {
   if (threat.kind === 'pirates' || threat.kind === 'brigands') return threat.kind === 'pirates' ? 'pirate' : 'brigand';
   const name = townOf(world.options?.scenario)?.peoples?.find(p => p.from === threat.from)?.name;
   return Object.keys(CULTURES).find(k => CULTURES[k].includes(name)) ?? 'italic';
@@ -77,7 +78,12 @@ export function militaryPicture(world, definitions, last = null) {
   }
   const threat = threats[0], recent = (world.events ?? []).find(e => day - e.day < AFTERMATH_DAYS && (Object.hasOwn(OUTCOMES, e.title) || /^(Raid on the|The raid on the)/.test(e.title)));
   let band = null, aftermath = null;
-  if (threat) {
+  if (world.battles) {
+    // Where every man is worked out for the fight itself (scene-battle.js draws them): the band stands where it will set out from.
+    const l = world.battles.last, visible = threat && threat.arrives - day <= 4;
+    if (visible && threat.prepared !== 'tribute') { const [x, y] = fightOf(world, threat).foe.from, at = { x: x / 100, z: y / 100 }; band = { id: threat.id, kind: threat.kind, culture: cultureOf(world, threat), name: THREAT_NAMES[threat.kind], target: threat.target, place: targetOf(world, threat), sally: threat.sally, sea: threat.from === 'sea', dir: { x: 0, z: 1 }, from: at, to: at, meet: at, phase: 'camp', progress: 1, days: threat.arrives - day, strength: threat.strength, prepared: threat.prepared, count: threat.strength, defenders: 0, fallen: { foe: 0, town: 0 }, sortie: null, muster: true }; }
+    if (l && day - l.day < AFTERMATH_DAYS - 2 && l.burnt.length) aftermath = { event: l.day, title: '', outcome: 'burnt', sea: true, dir: { x: 0, z: 1 }, from: forum, to: forum, meet: forum, days: 1, culture: 'brigand', burning: l.burnt.filter(t => !world.fires?.some(f => f.tile === t)) };
+  } else if (threat) {
     const left = Math.max(0, threat.arrives - day), phase = left > CAMP_DAYS ? 'camp' : left > FIGHT_DAYS ? 'march' : threat.prepared === 'tribute' ? 'parley' : 'fight';
     const field = threat.target === 'estate' || threat.target === 'village', way = (threat.target === 'estate' && toEstate(world, threat.from, forum, threat.site)) || approach(world, definitions, threat.from, forum);
     const progress = phase === 'camp' ? 0 : phase === 'march' ? (CAMP_DAYS - left) / (CAMP_DAYS - FIGHT_DAYS) : 1, defence = responseStrength(world,threat);
@@ -104,6 +110,7 @@ export function militaryPicture(world, definitions, last = null) {
 // Preserve the full strategic picture for observers; only the last leg is drawable here.
 export function cityPicture(w,definitions,last=null){
  const m=militaryPicture(w,definitions,last),b=m.band;
+ if(w.battles)return m;
  if(b&&!cityEncounter(w.settlement.world.threats[0],w.day))m.band=null;
  else if(b){
   b.progress=Math.min(1,(8-b.days)/4);

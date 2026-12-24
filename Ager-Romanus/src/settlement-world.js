@@ -13,7 +13,7 @@ import { PLACE_COORDINATES } from './settlement-catalog.js';
 import { TOWNS } from './towns.js';
 import { realmDefence, peopleDef } from './realm.js';
 import { armiesOf } from './wars.js';
-import { standing } from './battle.js';
+import { settle } from './battle.js';
 
 const YEAR = 360;
 const yearOf = w => w.startYearBCE - Math.floor(w.day / YEAR);
@@ -150,7 +150,7 @@ function aim(w, kind) {
   if (kind === 'pirates') return { target: 'coast', site: 0 };
   const r = roll(w, 'world-threat-aim', w.day, 10), realm = w.settlement.realm;
   const villages = (realm?.peoples ?? []).filter(p => peopleDef(w, p.id).subject && p.stance !== 'hostile').map(p => p.id);
-  if (r < 2 && villages.length) return { target: 'village', site: villages[roll(w, 'world-threat-village', w.day, villages.length)] };
+  if (!w.peers && r < 2 && villages.length) return { target: 'village', site: villages[roll(w, 'world-threat-village', w.day, villages.length)] };
   if (r < 7 && w.estates.length) return { target: 'estate', site: roll(w, 'world-threat-estate', w.day, w.estates.length) };
   return { target: 'town', site: 0 };
 }
@@ -301,7 +301,7 @@ function enslavement(w, ctx) {
 }
 
 /** Daily step: a threat strikes on the day it arrives, not at the next month's reckoning. ctx: {report}. */
-export function dailyWorld(w, ctx) { for (const t of [...w.settlement.world.threats]) if (w.day >= t.arrives) strike(w, t, ctx); }
+export function dailyWorld(w, ctx) { for (const t of [...w.settlement.world.threats]) if (w.day >= t.arrives) (w.peers ? settle : strike)(w, t, ctx); }
 
 /** Monthly step. ctx: {report, refresh, addDecision}. */
 export function monthlyWorld(w, ctx) {
@@ -399,5 +399,5 @@ export function validateWorldState(w, requireState, int) {
 export function responseStrength(w,t){
  const field=t.target==='estate'||t.target==='village';
  const base=t.sally+(field?(t.prepared==='muster'?25:t.prepared==='allies'?20:0):defenceOf(w,t));
- return Math.max(0,watchStrength(w,base+(base>0&&alarm(w,t)?12:0))+standing(w,t));
+ return Math.max(0,watchStrength(w,base+(base>0&&alarm(w,t)?12:0)));
 }

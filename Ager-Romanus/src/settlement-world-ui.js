@@ -2,6 +2,7 @@
 // town watch's standing orders for Council, Defence.
 import {watchPanel} from './civic-ui.js';
 import {responseStrength} from './settlement-world.js';
+import { menAgainst } from './battle.js';
 import { ico } from './icons.js';
 import { defenceOf, difficultyOf, strictInformation, LIVESTOCK_CAPS, MULE_PRICE, MAX_MULES, PESTILENCES } from './settlement-world.js';
 
@@ -38,13 +39,14 @@ export const shown = (w, v, step) => strictInformation(w) ? `≈${(Math.round(v 
 /** The news of the roads and the town watch's standing orders, for the Defence page. */
 export const defenceWatch = w => w.settlement?.world ? `<section class="world defence-watch">${newsOfTheRoads(w)}${watchPanel(w)}</section>` : '';
 
+const menOf = (w, t) => menAgainst(w, t).reduce((n, [, men]) => n + men, 0);
 export function worldPanel(w) {
   const s = w.settlement?.world; if (!s) return '';
   const strict = strictInformation(w), t = s.threats[0];
   const level = v => strict ? `<td>${word(v)}</td>` : `<td>${bar(v)}<small>${v}</small></td>`;
   const threat = t ? `<div class="world-threat">${ico('warning', 22)}<div><strong>${KIND[t.kind]} ${t.from === 'sea' ? 'at sea' : `on the road from ${esc(w.neighbors[t.from].name)}`}</strong>
-     <small>${strict ? 'Strength unknown' : `About ${t.strength} strong`} · our defence ${responseStrength(w,t)} · expected within ${Math.max(0, t.arrives - w.day)} days · ${t.prepared === 'muster' ? 'militia mustered' : t.prepared === 'tribute' ? 'paid off' : t.prepared === 'shelter' ? 'country brought inside' : 'no preparations'}</small></div></div>`
-    : `<p>${ico('check', 18)}No raiders reported. Towers and barracks strengthen the town’s defence (now ${defenceOf(w)} before mustering).</p>`;
+     <small>${strict ? 'Strength unknown' : `About ${t.strength} strong`} · ${w.peers ? `${menOf(w, t)} of ours would meet them` : `our defence ${responseStrength(w,t)}`} · expected within ${Math.max(0, t.arrives - w.day)} days · ${t.prepared === 'muster' ? 'militia mustered' : t.prepared === 'tribute' ? 'paid off' : t.prepared === 'shelter' ? 'country brought inside' : 'no preparations'}</small></div></div>`
+    : `<p>${ico('check', 18)}No raiders reported. Towers and barracks strengthen the town’s defence (now ${w.peers ? `${menOf(w)} men` : defenceOf(w)} before mustering).</p>`;
   // Rome is the mother city, not a rival to fear or resent the colony.
   const rows = s.relations.map(r => w.neighbors[r.neighbor].name === 'Roma' ? `<tr><th>Roma</th><td colspan="3"><small>The mother city: it sets the dilectus and buys the grain, but is no rival.</small></td></tr>` : `<tr><th>${esc(w.neighbors[r.neighbor].name)}</th>${level(r.fear)}${level(r.dependence)}${level(r.resentment)}</tr>`).join('');
   // Where the Council has a Defence page, raiders and the watch are read and ordered there, with the rest of the town's arms.

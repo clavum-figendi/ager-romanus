@@ -2,7 +2,8 @@ import { beginTour } from './town-tour.js';
 import {STORY_LIMIT,storyClock,storyFor} from './embassies.js';
 import {showStory,storyLink} from './embassy-ui.js';
 import {hasGames} from './games.js';
-import { runWall, wallLink } from './wall-ui.js';
+import { battleLinks, battleLive, battleOrder, runBattle } from './battle-ui.js';
+import { atTheWall } from './battle.js';
 import { runAbroad } from './abroad-ui.js';
 import { bargain, receive, gateButtons, neighboursPanel, abroadLink } from './gate-ui.js';
 import {showGames,showFreeRace,gamesLink,gamesCard} from './games-ui.js';
@@ -1063,7 +1064,7 @@ function updateGoals() {
     lessonCelebrated = true; progress.lessons[set.lesson.id] = true; saveProgress(); paused = true; if (!panel) openPanel('goals');
   }
   if (card.hidden) return;
-  const html = goalsCard(world, { seen: uiSeen }, progress) + storyLink(world, true) + (remote.view || lessonOf(world) || !unlocked('panel', 'stage') ? '' : wallLink(world) + abroadLink(world) + gamesLink(world) + contioLink(world));
+  const html = goalsCard(world, { seen: uiSeen }, progress) + storyLink(world, true) + (remote.view || lessonOf(world) || !unlocked('panel', 'stage') ? '' : battleLinks(world) + abroadLink(world) + gamesLink(world) + contioLink(world));
   announceDispute();
   if (html !== goalsHTML) { goalsHTML = html; card.innerHTML = html; paintIcons(card); }
 }
@@ -1451,7 +1452,7 @@ function updateInspector() {
   for (const summary of box.querySelectorAll('details>summary')) if (openDetails.includes(summary.textContent)) summary.parentElement.open = true;
 }
 
-function selectTile(id) {
+function selectTile(id) { if (id != null && battleLive()) { const t = world.map.tiles[id]; battleLive().press(t.x * 100 + 50, t.y * 100 + 50); return; }
   if (!started || viewLevel !== 'city') return;
   if (world.map.tiles[id]?.building?.type === 'annex') id = world.map.tiles[id].building.of; // a large work's other parcels
   if (!clearance?.move || id===null) clearance=null;
@@ -2588,6 +2589,13 @@ function openStory() {
   });
 }
 
+/** The fight is played on the map or in the street the player is standing in: the calendar waits for it. */
+function openBattle(name = 'battle') {
+  if (!started || remote.view || battleLive() || lessonOf(world)) return;
+  if (panel) closePanel(); if (tool) clearTool(); if (viewLevel !== 'city') setViewLevel('city');
+  paused = true; budget = 0; updateHUD();
+  runBattle(world, name === 'pursue' ? 'pursue' : 'defend', { renderer, issue, settings, sound, walking, onDone: () => { updateHUD(true); $('#world')?.focus({ preventScroll: true }); } });
+}
 /** Face to face with a dealer or an envoy: the calendar waits. */
 const stageTools = () => ({ issue, settings, sound, host: renderer.walk === undefined ? null : renderer, onDone: () => { updateHUD(true); if (panel) renderPanel(); } });
 function meet(open) { if (!started || remote.view) return; paused = true; budget = 0; updateHUD(); sound.cue('open'); open(world); }
@@ -2600,7 +2608,7 @@ function openStage(name) {
   if (walking() && name === 'games') toggleWalk(false);
   paused = true; budget = 0; updateHUD();
   sound.cue('open');
-  ({ games: showGames, contio: runContio, wall: runWall, abroad: runAbroad })[name](world, { ...stageTools(), onDone: () => { updateHUD(true); $('#world')?.focus({ preventScroll: true }); } });
+  ({ games: showGames, contio: runContio, abroad: runAbroad })[name](world, { ...stageTools(), onDone: () => { updateHUD(true); $('#world')?.focus({ preventScroll: true }); } });
 }
 
 async function action(name, el = null) {
@@ -2699,7 +2707,7 @@ async function action(name, el = null) {
       if (rules.settlementRevision) content = enlargedContent(content);
       if (surveySite) content=surveyContent(content,surveySite);
       if (scenario === 'fregellae-209' && rules.settlementRevision && content.scenarios[scenario].office === 'fregellae-magistracy') content = fregellaeContent(content);
-      if(rules.settlementRevision&&!coverageGap&&$('#civic-year').checked&&(scenario===GENERATED_SCENARIO.id||Object.hasOwn(mandates,scenario))) rules.civicRevision='civic-v5';
+      if(rules.settlementRevision&&!coverageGap&&$('#civic-year').checked&&(scenario===GENERATED_SCENARIO.id||Object.hasOwn(mandates,scenario))) rules.civicRevision='civic-v6';
       const options = { historyMode: $('#history-mode').value, scenario, content, ...rules, ...(chosenEra && rules.settlementRevision && TOWNS[scenario]?.eras?.[chosenEra - 1] ? { era: chosenEra } : {}) };
       let candidate=createWorld(seed,options);
       // The town redrawn on its real ground, with its lots and its stone, written into the campaign's content.
@@ -2786,7 +2794,9 @@ async function action(name, el = null) {
     }
     case 'tour': openTour(); break;
     case 'story': openStory(); break;
-    case 'games': case 'contio': case 'wall': case 'abroad': openStage(name); break;
+    case 'games': case 'contio': case 'abroad': openStage(name); break;
+    case 'battle': case 'pursue': openBattle(name); break;
+    case 'mend-gate': case 'ransom': battleOrder(world, name, el, { issue, notify }); updateHUD(true); break;
     case 'turn-home': issue({ type: 'visit.home' }); renderPanel(); break;
     case 'free-race': showFreeRace({ settings, sound }); break;
     case 'case-order': issue({type:'civic.case',site:el.dataset.site,stage:Number(el.dataset.stage),choice:Number(el.dataset.choice)});break;
@@ -3196,6 +3206,7 @@ $('#modal-backdrop').addEventListener('click', ev => { if (ev.target === $('#mod
 
 document.addEventListener('keydown', ev => {
   if ($('#inquest').open) { ev.stopImmediatePropagation(); return; }
+  if (battleLive()?.key(ev.key)) { ev.preventDefault(); return; }
   const picture = document.body.classList.contains('photo');
   if (picture && (ev.ctrlKey || ev.metaKey)) return;
   if (started && (ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === 'k' && !ev.altKey && !ev.shiftKey &&
@@ -3341,7 +3352,7 @@ function districtSounds(context) {
 }
 
 // ── Main loop ───────────────────────────────────────────────────────────────
-let stageUp = false, lastTime = performance.now(), budget = 0, lastDistrict = 0;
+let stageUp = false, fought = null, lastTime = performance.now(), budget = 0, lastDistrict = 0;
 function loop(time) {
   // Nothing of the town is seen or heard while a great scene fills the window.
   if (document.body.classList.contains('staged')) { lastTime = time; if (!stageUp) { stageUp = true; renderer.setVisible(false); sound.setAmbience({ paused: true }); } requestAnimationFrame(loop); return; }
@@ -3368,7 +3379,7 @@ function loop(time) {
           if (!panel && !document.querySelector('dialog[open]') && !document.body.classList.contains('photo')) openStory();
           else notify(story.story.title + ' · The delegation is waiting in Goals.', false, 'petition');
         }
-        if(threat && threat.arrives-world.day===4)budget=0;
+        const foe = atTheWall(world); if (foe && fought !== foe.id) { fought = foe.id; paused = true; budget = 0; if (!document.querySelector('dialog[open]') && !document.body.classList.contains('photo')) openBattle(); }
         advanceGuide();
         updateHUD(!!threat || time - lastRender > 200);
         if (time - lastRender > 200) lastRender = time;

@@ -1,19 +1,30 @@
-# Ager Romanus · 2.4.0
+# Ager Romanus · 2.5.0
 
 **Govern a town of the Roman Republic. Feed it, build it, keep your office.**
 
 Ager Romanus is a historical city-builder that runs in a browser. In most campaigns you are one of a town's two elected magistrates. With The civic year enabled, you serve by appointment at Tarraco instead. You commission the public works (streets, wells, granaries, temples, walls) and the households decide the rest for themselves: where to build, what to sow, whom to vote for. Harvests fail, Rome calls for soldiers and grain, rivals court the voters, and your term comes up for review.
 
+### New in 2.5 · Man against man
+
+![A raid fought in the fields](../previews/battle-street.jpg)
+
+* **Raids are fought on your map.** Every raider and every defender is one figure, and what happens to him decides the day. Give orders to the garrison, the militia and the men you send out, from above or standing in the street. If you leave it to the captains, the same fight is run without you.
+* **It leaves marks.** Broken gates stay broken until you mend them. Houses burn, soldiers and labourers are really gone, and people are carried off. A laden band camps in sight for four days: go after it, or pay for the captives within sixty.
+* **Great cities.** Rome, Alexandria, Carthage, Massalia, Rhodes, Syracuse, Athens, Delos, Ephesus, Tyre, Tarentum, Gades, Capua, Argos and Neapolis each have their own plan after the ancient authors and the excavations: harbours, hills, theatres, colossal bronzes, tenements, and crowds. Climb up for the view.
+* **Only recorded sieges.** A neighbouring town is besieged when a historian says so, and the notice names the passage.
+
+Campaigns begun with 2.4 do not load in 2.5. [The map](../previews/battle-map.jpg) · [Massalia](../previews/city-massalia.jpg) · [Carthage](../previews/city-carthage.jpg) · [Alexandria](../previews/city-alexandria.jpg) · [Rome](../previews/city-rome.jpg)
+
 ### New in 2.4 · The world at the gate
 
-![Holding the wall](../previews/wall.jpg)
+![At the gate](../previews/at-the-gate.jpg)
 
-* **The towns round about live.** They grow, starve, quarrel over a spring and are besieged when an army of the time stands near them. Some fall. You see it as closed roads, families at your gate, envoys in the forum and smoke on the horizon.
+* **The towns round about live.** They grow, starve, quarrel over a spring and go to war. You see it as closed roads, families at your gate, envoys in the forum and smoke on the horizon.
 * **The world comes to the gate.** Dealers from the neighbouring towns, captains from Tyre or Delos in their own dress, a column on the march in a year of war, two riders on a rise counting your gates.
-* **Do it yourself.** Haggle with a dealer, choose how to receive an envoy, and take command on the wall when raiders come: javelins, stones, ladders to throw down, and two reserves.
+* **Do it yourself.** Haggle with a dealer, and choose how to receive an envoy.
 * **Go there.** Travel to a neighbour, a port overseas or Rome, and walk about: the Forum shows only what stood there in your year. Speak in the Senate, swear a pact, buy at the source. While you are away nobody holds the wall for you.
 
-Campaigns begun before 2.4 carry on under their old rules. [At the gate](../previews/at-the-gate.jpg) · [The Roman Forum](../previews/forum-romanum.jpg) · [Alexandria](../previews/harbour-alexandria.jpg)
+Campaigns begun before 2.4 carry on under their old rules.
 
 ### New in 2.3 · What is going on
 

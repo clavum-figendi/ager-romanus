@@ -1,19 +1,34 @@
 # Ager Romanus · Period audit
 
+## 2.5 · Fights, sieges and cities
+
+Strabo on Massalia, Rhodes, Alexandria, Tyre and Gades, Appian on Carthage, Cicero on Syracuse, and the sieges of Mutina, Cremona, Nuceria, Capua, Syracuse and Tarentum were looked up for this version. The other passages named in the game are cited from general knowledge and were not opened again.
+
+| Feature | Evidence | Interpretation in play |
+|---|---|---|
+| Sieges and raids on neighbours | The passage named with each, in `src/sieges.js`. | The historian gives the year and often the season. The day is a peg. Help from the player changes how many die, never how it ends. |
+| Raids on the player's town | Brigands, pirates and border peoples are well attested; these raids are not particular events. | Simulated. Numbers run from twenty to eighty. |
+| How a raid is fought | Livy and Polybius on ladders, gates and javelins; plunderers who scatter to loot. | Skill, armour, morale and pace are the game's. One man in three struck down dies. |
+| Captives and ransom | Common in every raid narrative. | The price and the sixty days are the game's. |
+| Harvests, hunger, quarrels of neighbours | *Sententia Minuciorum* (117 BCE) and the boundary stones of Ateste for the quarrels. | Simulated. No source is claimed for any one of them. |
+| Plans of the great cities | The authors named at the head of each city in `src/cities.js`, and excavated buildings. | What stood is attested. Distances are drawn together, slopes simplified, and ordinary houses are the maker's. |
+| Numbers of people | Diodorus 17.52 for Alexandria. | The others are modern estimates and are marked as such. |
+| Heights of houses | Six storeys at Carthage (Appian, *Pun.* 128); higher at Tyre than at Rome (Strabo 16.2.23). | Four to six, and five to seven. |
+| Colossus of Rhodes | Pliny 34.41; Strabo 14.2.5. Upright from about 280, fallen 226. | The pose is not known. |
+
 ## 2.4 · The wider world
 
 Written from general knowledge of the sources named; passages were not checked again one by one.
 
 | Feature | Evidence | Interpretation in play |
 |---|---|---|
-| Armies by year | Polybius, Livy, Diodorus, Appian and Plutarch for the campaigns. | One point stands for a season. Which small town an army troubled is invented. |
+| Armies by year | Polybius, Livy, Diodorus, Appian and Plutarch for the campaigns. | One point stands for a season. From 2.5 only recorded sieges reach a neighbour. |
 | Judging between two towns | The *sententia Minuciorum* of 117 BCE for Genua and its neighbours; boundary stones of Ateste and Patavium. | There Rome was the judge. A colony asked to judge its neighbours is assumed. |
 | Refugees and strangers | Livy on country people crowding into Rome in war; Jupiter as protector of guests. | Numbers and effects are the game's. |
 | Dealers' dress and names | Punic, Greek and Venetic names from inscriptions. | Which man sold what is invented. The greeting in Punic follows Plautus' *Poenulus*. |
-| Holding a wall | Ladders, rams, stones and javelins as in Polybius and Livy. | Three points of attack, and an attack of two minutes. |
 | The Roman Forum | Curia Hostilia, Rostra (338), Saturn, Castor, Vesta; column of Duilius (260); basilicas Porcia (184), Aemilia (179), Sempronia (169); Concord and the arch of Fabius (121); Tabularium (78). | Each appears from its date. Distances are shortened, and details of the elevations are reconstructions. |
 | The Pharos | Strabo 17.1.6 and later descriptions; built under Ptolemy II. | Three storeys of simplified outline. |
-| Squares and harbours elsewhere | The manner of building of the nearest place the game knows. | The plans are typical, not surveyed. |
+| Squares of small towns | The manner of building of the nearest place the game knows. | The plans are typical, not surveyed. |
 
 ## 2.3 · Scenes of the town
 

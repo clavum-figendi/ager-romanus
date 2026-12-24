@@ -1,26 +1,28 @@
-// The living neighbours (civicRevision 'civic-v5'). The four towns round about eat, starve, grow, quarrel over water and boundary
-// stones, are besieged when an army of the time stands near them, fall and recover. What happens to them reaches this town as closed
+// The living neighbours (civicRevision 'civic-v6'). The four towns round about eat, starve, grow, quarrel over water and boundary
+// stones, and are besieged, fall and recover when the historians say so (sieges.js). What happens to them reaches this town as closed
 // roads, dear grain, families at the gate, envoys, and enemies who have a base next door.
 //
-// Which army stood where is history (wars.js). Which small town it troubled, and how the quarrels end, are the game's own.
+// Armies (wars.js) and sieges are history. Harvests, hunger and quarrels in small towns are a model: no historian troubled to record them.
 import { clamp, dice } from './kernel.js';
 import { PLACE_COORDINATES } from './settlement-catalog.js';
 import { armiesOf, miles, named } from './wars.js';
-import { raiseRaid, HOME } from './settlement-world.js';
+import { SIEGES, siegeOn } from './sieges.js';
+import { raiseRaid, targetOf, HOME } from './settlement-world.js';
 import { bump } from './settlement-story.js';
 import { takeIn } from './realm.js';
 import { incolae } from './house.js';
-import { atTheWall } from './battle.js';
+import { atTheWall, battlesDay, beginBattles, validateBattles } from './battle.js';
 import { validateVisit, visitDay } from './visit.js';
 
 const YEAR = 360, REACH = 70, RUIN = 720;
-export const hasPeers = w => w.options?.civicRevision === 'civic-v5';
+export const hasPeers = w => w.options?.civicRevision === 'civic-v6';
 const yearOf = w => w.startYearBCE - Math.floor(w.day / YEAR);
 const int = (v, a, b) => Number.isSafeInteger(v) && v >= a && v <= b;
 export const MOODS = Object.freeze({ well: 'at peace', siege: 'besieged', taken: 'in enemy hands' });
 export const CAUSES = Object.freeze(['a spring that both have always used', 'the boundary stones along the ridge', 'summer pasture in the hills', 'the toll at the bridge']);
 
 export function beginPeers(w) {
+  w.battles = beginBattles();
   w.peers = { towns: w.neighbors.map(n => ({ base: n.population, men: Math.floor(n.population / 12), hunger: 0, mood: 'well', until: 0, foe: null, pact: 0, grown: 0 })), quarrel: null, nextQuarrel: 90 + dice(w, 'peer-quarrel', 0, 180), refugees: null, visit: null, matter: null };
 }
 /** Both ledgers of friendship, the merchants' and the council's, move together. */
@@ -58,18 +60,15 @@ export const PEER_PETITIONS = Object.freeze({
     ch('admit', 'Take them in · 80 grain', 'They are entered as resident foreigners and look for work: trust +10, common households −2.', { grain: 80, effect: (w, m, ctx) => { const r = w.peers.refugees, n = w.neighbors[m.i]; if (incolae(w)) { takeIn(w, r.heads, 8); n.population = Math.max(60, n.population - r.heads); } w.peers.refugees = null; warm(w, m.i, 10); bump(w, [-2, 0, 1]); ctx.refresh(); } }),
     ch('camp', 'Let them camp outside · 60 grain', 'Bread is carried out to them for two months: trust +5.', { grain: 60, effect: (w, m) => { Object.assign(w.peers.refugees, { until: w.day + 60, fed: true }); warm(w, m.i, 5); } }),
     ch('close', 'Shut the gate', 'Trust −10, priests −4: strangers are under Jupiter’s protection.', { effect: (w, m) => { w.peers.refugees = null; warm(w, m.i, -10); bump(w, [0, 1, -4]); } })] },
-  'peer-siege': { title: m => `${m.a} is under siege`, text: m => `A boy got out through a drain by night. Outside is ${m.foe}; the gates are shut and the fields are burning. They hold out, and beg for anything.`, choices: [
-    ch('men', 'Send 40 men by the hill paths', 'Trust +20 if the town is saved. They will be gone until it ends.', { men: 40, effect: (w, m, ctx) => { w.settlement.realm.lent = { men: 40, until: w.peers.towns[m.i].until }; w.peers.towns[m.i].men += 40; warm(w, m.i, 14); ctx.refresh(); } }),
-    ch('grain', 'Run 200 grain in by night', 'Bread holds a wall as well as men do: trust +10.', { grain: 200, effect: (w, m) => { w.peers.towns[m.i].men += 18; warm(w, m.i, 10); } }),
-    ch('refuse', 'Look to our own walls', 'Trust −15, whichever way it ends.', { effect: (w, m) => warm(w, m.i, -15) })] },
+  'peer-siege': { title: m => `${m.a} is under siege`, text: m => `${m.text} (${m.source}.) They ask the town for help.`, choices: [
+    ch('men', 'Send 40 men', 'Trust +20. They stay until it ends. How it ends is on record; what you send decides how many live through it.', { men: 40, effect: (w, m, ctx) => { w.settlement.realm.lent = { men: 40, until: w.peers.towns[m.i].until }; w.peers.towns[m.i].men += 40; warm(w, m.i, 20); ctx.refresh(); } }),
+    ch('grain', 'Send 200 grain', 'Trust +10. Fewer will starve.', { grain: 200, effect: (w, m) => { w.peers.towns[m.i].men += 20; warm(w, m.i, 10); } }),
+    ch('refuse', 'Look to our own walls', 'Trust −15.', { effect: (w, m) => warm(w, m.i, -15) })] },
   'peer-quarrel': { title: m => `${m.a} and ${m.b} fall out`, text: m => `Spokesmen of ${m.a} and ${m.b} stand at opposite ends of your forum. They cannot agree about ${m.cause}, and both say they will take your word for it.`, choices: [
     ch('first', 'Find for the first', 'The town named first: trust +12. The other: −12.', { effect: (w, m) => { warm(w, m.i, 12); warm(w, m.j, -12); w.peers.quarrel = null; } }),
     ch('second', 'Find for the second', 'The town named second: trust +12. The other: −12.', { effect: (w, m) => { warm(w, m.j, 12); warm(w, m.i, -12); w.peers.quarrel = null; } }),
     ch('walk', 'Walk the ground and divide it · 60 coins', 'Judges, surveyors and new stones, as at Genua in 117 BCE: trust +4 with both.', { coins: 60, effect: (w, m) => { warm(w, m.i, 4); warm(w, m.j, 4); w.peers.quarrel = null; w.factions[1].support = clamp(w.factions[1].support + 2, 0, 100); } }),
-    ch('out', 'Stay out of it', 'They may well come to blows, and the road runs between them.', {})] },
-  'peer-ransom': { title: m => `${m.a} asks to be bought free`, text: m => `${m.a} is in the hands of ${m.foe}, who will sell it back to its own people. They have collected half the price among themselves.`, choices: [
-    ch('pay', 'Pay the other half · 260 coins', 'The garrison marches out. Trust +30.', { coins: 260, effect: (w, m, ctx) => { free(w, m.i); warm(w, m.i, 30); ctx.report('region', `${m.a} is free`, 'The enemy’s garrison counted the silver twice and went. The gates stand open, and there is smoke from the kitchens.', 'significant'); } }),
-    ch('refuse', 'Pay nothing to the enemy', 'The landed council approves +2. The enemy stays next door.', { effect: w => bump(w, [0, 2, 0]) })] }
+    ch('out', 'Stay out of it', 'They may well come to blows, and the road runs between them.', {})] }
 });
 export const PEER_CHOICES = Object.freeze(Object.fromEntries(Object.entries(PEER_PETITIONS).map(([k, p]) => [k, p.choices.map(c => c.id)])));
 function put(w, kind, matter, ctx) {
@@ -102,21 +101,23 @@ function flee(w, i, heads, siege, ctx) {
   w.peers.refugees = { from: i, heads, until: w.day + 25, fed: false };
   if (!put(w, 'peer-refugees', { i, a: w.neighbors[i].name, siege }, ctx)) ctx.report('region', `Families from ${w.neighbors[i].name} pass the gate`, `${heads} people with carts and children sleep outside the walls and ask at every door.`, 'significant');
 }
-function besiege(w, i, army, ctx) {
-  const p = w.peers.towns[i], n = w.neighbors[i], days = 60 + dice(w, 'peer-siege-days', w.day + i, 80);
-  Object.assign(p, { mood: 'siege', until: w.day + days, foe: named(army.label) }); shut(w, i, days);
-  if (!put(w, 'peer-siege', { i, a: n.name, foe: named(army.label) }, ctx)) ctx.report('region', `${n.name} is under siege`, `It is ${named(army.label)}. Nothing goes in or out.`, 'urgent');
+/** A recorded siege or raid begins. */
+function befall(w, i, s, ctx) {
+  const n = w.neighbors[i]; shut(w, i, s.days);
+  if (s.kind === 'raid') { ctx.report('region', `The enemy at ${n.name}`, `${s.text} (${s.source}.)`, 'urgent'); return; }
+  Object.assign(w.peers.towns[i], { mood: 'siege', until: w.day + s.days, foe: s.foe });
+  if (n.name === 'Roma' || !put(w, 'peer-siege', { i, a: n.name, foe: s.foe, text: s.text, source: s.source }, ctx)) ctx.report('region', `${n.name} is under siege`, `${s.text} (${s.source}.)`, 'urgent');
 }
 function endSiege(w, i, ctx) {
-  const p = w.peers.towns[i], n = w.neighbors[i], odds = clamp(22 + Math.floor(p.men / 3) + breadOf(n) * 3, 15, 88);
-  if (dice(w, 'peer-siege-end', w.day + i, 100) < odds) {
-    free(w, i); p.men = Math.max(10, p.men - 20); shrink(n, 6);
-    ctx.report('region', `${n.name} has held out`, 'The enemy broke camp in the night. The people are out in the ditches gathering firewood from the siege works.', 'significant');
+  const p = w.peers.towns[i], n = w.neighbors[i], s = SIEGES.find(s => s.town === n.name && s.foe === p.foe && s.kind === 'siege'), helped = p.men > n.population / 12 + 15;
+  if (s.ends === 'held') {
+    free(w, i); p.men = Math.max(10, Math.floor(n.population / 12) - 15); shrink(n, helped ? 3 : 8);
+    ctx.report('region', `${n.name} has held out`, `${s.foe[0].toUpperCase()}${s.foe.slice(1)} did not take it (${s.source}).${helped ? ' They do not forget who sent help.' : ''}`, 'significant');
   } else {
-    Object.assign(p, { mood: 'taken', until: w.day + RUIN }); p.men = 0; shrink(n, 35); n.wealth = Math.floor(n.wealth / 2); eat(w, n, Math.floor(n.grain * 2 / 3)); shut(w, i, RUIN);
-    ctx.report('region', `${n.name} has fallen`, `The gate was opened from inside to ${p.foe}. Smoke has stood over it since yesterday, and the dealers in captives have followed the army in.`, 'urgent');
+    Object.assign(p, { mood: 'taken', until: w.day + s.lost }); p.men = 0; shrink(n, helped ? 20 : 35); n.wealth = Math.floor(n.wealth / 2); eat(w, n, Math.floor(n.grain * 2 / 3)); shut(w, i, Math.min(s.lost, RUIN));
+    ctx.report('region', `${n.name} has fallen`, `It is in the hands of ${s.foe} (${s.source}).`, 'urgent');
     for (const r of w.settlement.world.relations) r.fear = clamp(r.fear + 6, 0, 100);
-    flee(w, i, 25 + dice(w, 'peer-flee', w.day + i, 40), true, ctx);
+    if (n.name !== 'Roma') flee(w, i, 25 + dice(w, 'peer-flee', w.day + i, 40), true, ctx);
   }
 }
 function quarrelMonth(w, ctx) {
@@ -132,7 +133,7 @@ function quarrelMonth(w, ctx) {
     return;
   }
   if (w.day < s.nextQuarrel) return;
-  s.nextQuarrel = w.day + 240 + dice(w, 'peer-quarrel', w.day, 360);
+  s.nextQuarrel = w.day + 480 + dice(w, 'peer-quarrel', w.day, 840);
   const calm = s.towns.flatMap((p, i) => p.mood === 'well' && w.neighbors[i].name !== 'Roma' ? [i] : []); if (calm.length < 2) return;
   const i = calm.splice(dice(w, 'peer-pair', w.day, calm.length), 1)[0], j = calm[dice(w, 'peer-pair', w.day + 1, calm.length)], cause = dice(w, 'peer-cause', w.day, CAUSES.length);
   s.quarrel = { a: i, b: j, cause, since: w.day };
@@ -141,46 +142,41 @@ function quarrelMonth(w, ctx) {
 function townMonth(w, i, ctx) {
   const n = w.neighbors[i], p = w.peers.towns[i], year = Math.floor(w.day / YEAR), rome = n.name === 'Roma';
   // Seed corn, dues to Rome and what the dealers carry off, besides what is eaten; and what will not keep.
-  if (!p.hunger) eat(w, n, Math.floor(n.population / 3));
+  if (!p.hunger) eat(w, n, Math.floor(n.population / 5));
   eat(w, n, Math.max(0, n.grain - n.population * 14));
-  if (w.day % YEAR === 150 && !rome && dice(w, 'peer-blight', year * 4 + i, 100) < 16) {
-    eat(w, n, Math.floor(n.grain * (60 + dice(w, 'peer-blight-share', year * 4 + i, 30)) / 100));
-    ctx.report('region', `A bad harvest at ${n.name}`, 'Rust in the wheat, and then rain on the sheaves. Their barns are a third full.', 'significant');
+  if (w.day % YEAR === 150 && !rome && dice(w, 'peer-blight', year * 4 + i, 100) < 14) {
+    eat(w, n, Math.floor(n.grain * (45 + dice(w, 'peer-blight-share', year * 4 + i, 30)) / 100));
+    ctx.report('region', `A bad harvest at ${n.name}`, 'Rust in the wheat, and then rain on the sheaves. Their barns are not half full.', 'significant');
   }
   if (p.mood === 'siege') { eat(w, n, Math.floor(n.population / 2)); if (p.until - w.day < 40) flee(w, i, 15 + dice(w, 'peer-flee', w.day + i, 25), true, ctx); return; }
   if (p.mood === 'taken') {
-    const near = armiesNear(w, i);
-    if (!near.length) { free(w, i); p.men = 20; for (const r of w.routes) if (r.from === i) r.closedUntil = Math.min(r.closedUntil, w.day + 10); ctx.report('region', `${n.name} is free again`, 'The enemy’s army has moved off and its garrison with it. People are coming back to see what is left.', 'significant'); return; }
-    const k = dice(w, 'peer-held', w.day + i, 100);
-    if (k < 16 && !w.settlement.world.threats.length) raiseRaid(w, near[0].kind === 'fleet' ? 'pirates' : 'foragers', near[0].kind === 'fleet' ? 'sea' : i, 40 + dice(w, 'peer-raid', w.day + i, 35), ctx);
-    else if (k > 82) put(w, 'peer-ransom', { i, a: n.name, foe: p.foe }, ctx);
+    if (w.day >= p.until) { free(w, i); p.men = 20; for (const r of w.routes) if (r.from === i) r.closedUntil = Math.min(r.closedUntil, w.day + 10); ctx.report('region', `${n.name} is free again`, 'The enemy’s garrison has gone and people are coming back.', 'significant'); return; }
+    if (!w.settlement.world.threats.length && w.day % 90 === 0 && dice(w, 'peer-held', w.day + i, 100) < 16) raiseRaid(w, 'foragers', i, 40 + dice(w, 'peer-raid', w.day + i, 35), ctx);
     return;
   }
   const hungry = n.grain < n.population;
   p.hunger = clamp(p.hunger + (hungry ? 1 : -1), 0, 12);
   if (hungry) {
-    shrink(n, 1 + Math.min(2, Math.floor(p.hunger / 3))); p.grown = 0;
+    shrink(n, 1 + Math.min(2, Math.floor(p.hunger / 3))); if (n.population < p.base) p.grown = 0;
     if (p.hunger === 2 && !rome) put(w, 'peer-hunger', { i, a: n.name }, ctx);
-    if (p.hunger % 4 === 3 && !rome) flee(w, i, 12 + dice(w, 'peer-flee', w.day + i, 30), false, ctx);
+    if (p.hunger % 6 === 3 && !rome) flee(w, i, 12 + dice(w, 'peer-flee', w.day + i, 30), false, ctx);
   } else if (n.population < p.base * 3 / 2) {
     n.population += Math.floor(n.population * (3 + dice(w, 'peer-grow', w.day + i, 5)) / 1000) + 1; n.wealth += Math.floor(n.population / 20);
     if (!p.grown && n.population > p.base * 6 / 5) { p.grown = 1; ctx.report('region', `${n.name} is building`, `New houses stand outside the old wall of ${n.name}, and its council has voted a temple in stone. Its people buy more than they did.`, 'info'); }
   }
   p.men = Math.max(0, p.men + Math.sign(Math.floor(n.population / 12) - p.men) * 2);
-  // An army within reach may turn aside for a town of this size once a season.
-  const near = rome ? [] : armiesNear(w, i);
-  if (near.length && w.day > 60 && dice(w, 'peer-siege', w.day + i, 100) < (near[0].miles < 35 ? 14 : 6)) besiege(w, i, near[0], ctx);
 }
 /** The daily step: the monthly reckoning of each town, the end of a siege, the camp at the gate, and the magistrate on the road. */
 export function peersDay(w, ctx) {
   const s = w.peers;
-  for (let i = 0; i < 4; i++) if (s.towns[i].mood === 'siege' && w.day >= s.towns[i].until) endSiege(w, i, ctx);
+  for (let i = 0; i < 4; i++) { const at = siegeOn(w, w.neighbors[i].name); if (at) befall(w, i, at, ctx); else if (s.towns[i].mood === 'siege' && w.day >= s.towns[i].until) endSiege(w, i, ctx); }
   if (w.day % 30 === 0) { for (let i = 0; i < 4; i++) townMonth(w, i, ctx); quarrelMonth(w, ctx); }
   if (s.refugees && w.day >= s.refugees.until && !w.decisions.some(d => d.kind === 'peer-refugees')) {
     ctx.report('region', 'The camp at the gate is empty', s.refugees.fed ? `The people of ${w.neighbors[s.refugees.from].name} have gone home. They left the ground swept, and a garland on the gate.` : 'They went on in the night, nobody knows where.'); s.refugees = null;
   }
   if (s.matter && !w.decisions.some(d => d.kind === s.matter.kind)) s.matter = null;
-  const t = atTheWall(w); if (t && t.arrives - w.day === 3 && !s.visit) ctx.report('region', 'They are before the walls', `About ${t.strength} of them, with ladders. The men are on the wall already and look round for whoever commands.`, 'urgent');
+  battlesDay(w, ctx);
+  const t = atTheWall(w); if (t && !s.visit) ctx.report('region', 'The enemy is in sight', `${t.strength} ${t.kind}, making for ${targetOf(w, t)}. They will strike before tomorrow. Take the command yourself, or leave it to the captains.`, 'urgent');
   visitDay(w, ctx);
 }
 
@@ -192,6 +188,6 @@ export function validatePeers(w, must, record) {
   if (s.quarrel) { record(s.quarrel, 'a b cause since'); must(int(s.quarrel.a, 0, 3) && int(s.quarrel.b, 0, 3) && s.quarrel.a !== s.quarrel.b && int(s.quarrel.cause, 0, CAUSES.length - 1) && int(s.quarrel.since, 0, w.day), 'peer quarrel'); } else must(s.quarrel === null, 'peer quarrel');
   if (s.refugees) { record(s.refugees, 'from heads until fed'); must(int(s.refugees.from, 0, 3) && int(s.refugees.heads, 1, 500) && int(s.refugees.until, 0, 1e9) && typeof s.refugees.fed === 'boolean', 'peer refugees'); } else must(s.refugees === null, 'peer refugees');
   if (s.matter) { record(s.matter, 'kind i j foe'); must(Object.hasOwn(PEER_PETITIONS, s.matter.kind) && int(s.matter.i, 0, 3) && (s.matter.j === null || int(s.matter.j, 0, 3)) && (s.matter.foe === null || typeof s.matter.foe === 'string'), 'peer matter'); } else must(s.matter === null, 'peer matter');
-  validateVisit(w, must, record);
+  validateVisit(w, must, record); validateBattles(w, must, record);
 }
 export { open as roadOpen };

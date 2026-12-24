@@ -8,8 +8,8 @@ import {beginRoll,validateRoll,anniversaries,rememberHearing} from './residents.
 import {hasGames,gamesDay} from './games.js';
 import {contioDay} from './contio.js';
 /** The rule sets that hold everything since the games came in. */
-export const latest=v=>v==='civic-v4'||v==='civic-v5';
-const civicVersion=v=>['civic-v1','civic-v2','civic-v3','civic-v4','civic-v5'].includes(v);
+export const latest=v=>v==='civic-v4'||v==='civic-v6';
+const civicVersion=v=>['civic-v1','civic-v2','civic-v3','civic-v4','civic-v6'].includes(v);
 export const appointed=w=>civicVersion(w?.options?.civicRevision)&&w.options.scenario==='tarraco-218'&&w.society?.primaryOffice==='tarraco-prefecture';
 export function beginCivic(w,options){
  if(!Object.hasOwn(options,'civicRevision'))return;

@@ -437,7 +437,7 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
   if(picture.drill)for(let i=0;i<12;i++){const a=actor('drill',picture.drill.x+(i%4-1.5)*.17,picture.drill.z+(Math.floor(i/4)-1)*.17,{military:true});person(a,'red','soldier');}
   if(picture.drill)prop(picture.drill.x-.42,picture.drill.z,a=>{part(a,'cylinder','timber',0,.3,0,.008,.6,.008);part(a,'box','red',0,.52,0,.12,.12,.006);part(a,'sphere','bronze',0,.62,0,.02,.02,.02);});
   const b=picture.band,f=picture.aftermath;
-  if(b){
+  if(b&&!b.muster){
    if(b.sea)for(let i=0;i<Math.min(3,Math.ceil(b.count/8));i++){const a=actor('raidship',0,0,{military:true,side:'foe',dir:b.dir,face:Math.atan2(-b.dir.x,-b.dir.z),ox:-b.dir.z*(i-1)*.9,oz:b.dir.x*(i-1)*.9});hull(a);for(let j=0;j<4;j++)part(a,'sphere',j%2?'red':'bronze',.16,.16,(j-1.5)*.13,.012,.05,.05);part(a,'box','dark',0,.97,0,.07,.05,.005);soldiers.push(a);}
    else for(let i=0;i<b.count-b.fallen.foe;i++)fighter(b.phase==='fight'&&b.defenders?'fighter':'band','foe',i,b.count,b.dir,'warrior',{still:b.phase==='camp'||b.phase==='parley'});
    // Pirates who have beached their boats fight on the shore.

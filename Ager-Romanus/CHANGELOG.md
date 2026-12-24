@@ -1,5 +1,27 @@
 # Ager Romanus · Changelog
 
+## 2.5.0 · Man against man
+
+New campaigns use the rule set `civic-v6`. It replaces `civic-v5`: **saves and replays made with 2.4 do not load.** Older campaigns keep the rules they began with.
+
+**Raids**
+
+- **One fight decides a raid.** Each raider and each defender is a man on the town's own ground: its streets, houses, wall and gates. He walks, throws, strikes, climbs, loots, runs, and may fall. The comparison of two strengths is gone, and so is the separate stage of the wall.
+- **Lead it or leave it.** The calendar stops when the enemy is in sight. Order the garrison, the militia and the men sent out to the wall, to a place, at the enemy, or back to the forum, from the map or on foot. Your orders go into the journal and the rules fight the same fight from them.
+- **Who comes.** The garrison, towers and barracks; the night watch and one labourer in twelve; a muster, allies, sworn neighbours and auxiliaries if you called them. Morale and arms tell.
+- **What they want.** Barns, houses, the market, the quays, or one farm. They break gates or bring ladders, carry off what they can, set fires, and run when enough are down. Pirates land on the beach.
+- **What is left.** The dead stay on the field for some days. Gates stay broken until mended (12 timber, 20 coins). Captives can be bought back for 25 coins each within 60 days. A laden band camps in sight for four days and can be attacked.
+
+**The world**
+
+- **Neighbours are besieged only as recorded:** 26 sieges and raids from 218 to 31 BCE, each with its passage. The petition to buy a town back from the enemy is gone.
+- **Fifteen great cities have their own plan** and up to some 700 people in view: twelve ports and Rome, and Athens, Capua, Argos and Neapolis as neighbours' seats. "See it from above" climbs over the roofs. The register gives their real size beside the people who deal with you.
+- **Balance** after ten-year runs in every campaign: bad harvests bite less deep, families arrive less often, and quarrels come every one and a half to four years.
+
+**Picture**
+
+- Speeches, races and journeys are finished with soft shadow in corners and under feet, light spilling round what is bright, and haze towards the sun. Slow machines drop this first.
+
 ## 2.4.0 · The world at the gate
 
 New campaigns only (rule set `civic-v5`). Campaigns, saves and replays from earlier versions keep the rules they began with.
