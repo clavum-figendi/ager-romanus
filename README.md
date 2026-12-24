@@ -1,8 +1,19 @@
-# Ager Romanus · 2.2.0
+# Ager Romanus · 2.3.0
 
 **Govern a town of the Roman Republic. Feed it, build it, keep your office.**
 
 Ager Romanus is a historical city-builder that runs in a browser. In most campaigns you are one of a town's two elected magistrates. With The civic year enabled, you serve by appointment at Tarraco instead. You commission the public works (streets, wells, granaries, temples, walls) and the households decide the rest for themselves: where to build, what to sow, whom to vote for. Harvests fail, Rome calls for soldiers and grain, rivals court the voters, and your term comes up for review.
+
+### New in 2.3 · What is going on
+
+![Settlers, envoys and players in the town](previews/going-on-town.jpg)
+
+* **Everything reported has a place.** Petitions, news and the council's answers are found on the map and in the street for as long as they last: envoys with their mules in the forum, a queue at the granary, settlers and players at the gate, an army in winter quarters, a wreck on the shore, flood water, hail, locusts, cypress at the doors of the sick. Say yes to the players and their stage goes up in the forum; send them on and they are gone.
+* **The streets follow the town.** More people make more traffic; hunger and sickness empty it. When favour runs low, men stand about the forum and do not greet you.
+* **Speeches and plays are held in your own forum**, among your own buildings. The crowd is as large as the town can muster and arrives in the mood you have earned.
+* **The racecourse lies outside your own walls**, with your town behind it, and stays on the map for twelve days.
+
+The rules and your saves are unchanged. [The forum](previews/going-on-forum.jpg) · [The course](previews/going-on-race.jpg)
 
 ### New in 2.2 · Many countries
 

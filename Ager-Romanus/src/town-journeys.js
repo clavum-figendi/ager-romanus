@@ -43,7 +43,7 @@ export function watchJourney(map,path){
 }
 export function townJourneys(world,definitions=null,limit=48){
  const map=world?.map;if(!map?.tiles?.length)return [];
- limit=Number.isFinite(limit)?clamp(Math.floor(limit),0,100):48;
+ limit=Number.isFinite(limit)?clamp(Math.floor(limit),0,150):48;
  const {roads,links}=streetGraph(map,definitions),anchors=map.tiles.filter(ready).map(t=>({tile:t.id,entry:entry(t,map,roads),role:visualFor(t.building.type,definitions)})).filter(a=>a.entry!==undefined&&a.role!=='road');
  const candidates=[],seen=new Set(),trees=new Map();
  const add=(from,to,origin,destination,role)=>{const key=[from,to].sort((a,b)=>a-b).join(':');if(seen.has(key))return;seen.add(key);if(!trees.has(from))trees.set(from,pathsFrom(links,from));const path=pathTo(trees.get(from),to);if(path.length>=3)candidates.push({path,origin,destination,role});};

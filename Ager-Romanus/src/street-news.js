@@ -1,5 +1,6 @@
 import { distributionRoute, pathPosition } from './town-journeys.js';
-import { activeSites, civicAnchor, siteChanges } from './town-feedback.js';
+import { activeSites, siteChanges } from './town-feedback.js';
+import { eventPlace, happenings } from './happenings.js';
 import { missingLane, lessonOf } from './lessons.js';
 import { travellers } from './travellers.js';
 import { escapeHTML as e, prose } from './view.js';
@@ -10,6 +11,8 @@ const badge = (icon, text) => ico(icon, 20) + '<span>' + e(text) + '</span>';
 const eta = t => t.left > 0 ? t.left + ' d' : 'today';
 
 const ANSWER = 'The council answers';
+/** The marks of the scenes on the map (happenings.js); anything else is a matter of people. */
+const MARK = { circus: 'quadriga', play: 'festival', players: 'festival', feast: 'festival', sick: 'health', queue: 'grain', stores: 'grain', hail: 'farm', locusts: 'farm', harvest: 'farm', wolves: 'pasture', flood: 'warning', quake: 'warning', flight: 'warning', camp: 'tower', billet: 'tower', muster: 'tower', wreck: 'landing', ships: 'landing', caravan: 'cart', sacrifice: 'temple', shrine: 'temple', poll: 'council', assembly: 'council', roadworks: 'tools', survey: 'tools' };
 /** A council answer is headed by its own business, or every ruling in the record would carry the same name. */
 export function headline(ev) {
   const cut = ev.title === ANSWER ? ev.text.indexOf(': ') : -1;
@@ -70,7 +73,7 @@ export class StreetNews {
       return places.get(role);
     };
     for (let i = batch.length - 1; i >= 0; i--) {
-      const ev = batch[i], role = civicAnchor(ev);
+      const ev = batch[i];
       if (ev.title === 'Grain reaches households') {
         const route = distributionRoute(w, defs);
         if (route) {
@@ -79,10 +82,10 @@ export class StreetNews {
           continue;
         }
       }
-      const tile = locations.get(ev.title)?.pop() ?? (role ? institution(role) : undefined);
-      if (tile === undefined) continue;
+      const tile = locations.get(ev.title)?.pop() ?? eventPlace(w, defs, ev);
+      if (tile === null) continue;
       this.anchors.set(ev.id, tile);
-      if (role && ev.title !== 'Grain reaches households') this.flash(tile, ev.title, role, ev.severity === 'urgent');
+      if (ev.severity !== 'info' || ev.title === ANSWER) this.flash(tile, headline(ev).title, ALIAS[ev.category] ?? ev.category, ev.severity === 'urgent');
     }
     for (const move of moves) {
       const tile = move.tile ?? institution(move.role);
@@ -125,7 +128,7 @@ export class StreetNews {
     const pin = (key, p, text, icon, action, tone = '') => {
       if (!p || !Number.isFinite(p.x + p.y) || p.x < 22 || p.x > innerWidth - 22 || p.y < 105 || p.y > innerHeight - 45) return;
       if (seen.has(key) || occupied.length >= 14) return;
-      const compact = tone === 'lost' || innerWidth < 700 || occupied.some(q => Math.abs(q.x - p.x) < 150 && Math.abs(q.y - p.y) < 40);
+      const compact = tone === 'lost' || tone === 'scene' || innerWidth < 700 || occupied.some(q => Math.abs(q.x - p.x) < 150 && Math.abs(q.y - p.y) < 40);
       if (tone !== 'lost' && occupied.some(q => Math.abs(q.x - p.x) < 31 && Math.abs(q.y - p.y) < 31)) return;
       occupied.push(p); seen.add(key);
       let node = this.pins.get(key);
@@ -168,6 +171,8 @@ export class StreetNews {
     }
     for (const id of this.missing) pin('lane'+id, renderer.screenForTile(id), 'House needs a street to the forum', 'road', null, 'lost');
     if (!placing) {
+      // What is going on, by its mark alone: the words are in the tip, and a petition's leads to the council.
+      for (const h of happenings(w, defs).filter(h => h.weight > 1).slice(0, 6)) pin('scene' + h.scene, renderer.screenForPoint(h.x, h.z), h.title, h.petition ? 'council' : MARK[h.scene] ?? 'people', h.petition ? { panel: 'council' } : { tile: h.tile }, 'scene');
       for (const a of renderer.activity?.trafficActors ?? []) {
         if (!a.matrix || a.visible === false) continue;
         const v = a.matrix.elements, trip = a.trav;

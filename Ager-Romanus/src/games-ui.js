@@ -4,9 +4,11 @@ import { runRace, teamCards } from './race-ui.js';
 import { runPlay } from './play-ui.js';
 import { POSTERS } from './stage-plates.js';
 import { landscapeOf, anyField } from './stage/landscape.js';
+import { townSeen } from './stage/town-seen.js';
 import { ico } from './icons.js';
 import { escapeHTML as e, number as n } from './view.js';
 import { keyedRandom } from './kernel.js';
+import { getBuildings } from './content.js';
 
 const year = w => w.startYearBCE - Math.floor(w.day / 360), signed = v => v > 0 ? '+' + v : v < 0 ? '−' + -v : '0';
 const PACE = { easy: .955, normal: .985, hard: 1.015 };
@@ -32,7 +34,7 @@ function dialog(name) {
   d.addEventListener('close', () => d.remove());
   return d;
 }
-export function showGames(w, { issue, settings, sound, onDone }) {
+export function showGames(w, { issue, settings, sound, onDone, host = null }) {
   const d = dialog('games'), c = { type: GAMES_ORDER, show: 'circus', purse: 0, grant: w.treasury > 900, bread: false }, race = { team: 'rosea', colour: 1, laps: 3 };
   const paint = () => {
     const q = gamesQuote(w, c), why = gamesIssue(w, c), duty = gamesDuty(w);
@@ -57,8 +59,8 @@ export function showGames(w, { issue, settings, sound, onDone }) {
     if (!go) return;
     if (!issue({ ...c }).ok) return paint();
     d.close();
-    if (go === 'play') { await runPlay(w, c.show, { settings, sound }); return afterPlay(w, c.show, onDone); }
-    const { place } = await runRace({ seed: keyedRandom(w.seed, 'games', w.day), ...race, ride: go === 'ride', place: landscapeOf(w), eggs: year(w) <= 174, pace: PACE[w.options.difficulty] ?? PACE.normal, quality: settings.graphicsQuality, reduced: settings.reducedMotion, sound, title: `Games at ${w.content.scenarios[w.options.scenario]?.name ?? 'the town'}` });
+    if (go === 'play') { await runPlay(w, c.show, { settings, sound, host }); return afterPlay(w, c.show, onDone); }
+    const { place } = await runRace({ seed: keyedRandom(w.seed, 'games', w.day), ...race, ride: go === 'ride', place: { ...landscapeOf(w), town: townSeen(w, getBuildings(w)) }, eggs: year(w) <= 174, pace: PACE[w.options.difficulty] ?? PACE.normal, quality: settings.graphicsQuality, reduced: settings.reducedMotion, sound, title: `Games at ${w.content.scenarios[w.options.scenario]?.name ?? 'the town'}` });
     issue({ type: PALM_ORDER, place });
     onDone?.();
   });

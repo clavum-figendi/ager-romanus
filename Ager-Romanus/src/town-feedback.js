@@ -117,15 +117,6 @@ export function siteChanges(before, after, w, defs) {
   return changes;
 }
 
-// A civic marker is the relevant institution, never a guessed disaster location.
-export function civicAnchor(ev) {
-  if (/gives a grain dole|harvest gathered|grain reaches households|grain distribution|convoy safely arrived/i.test(ev.title)) return 'granary';
-  if (/pays for a sacrifice|festival|feast|auspices|vow/i.test(ev.title)) return 'temple';
-  if (/public promise|brings a charge|buys out a smallholder|council answers|office transferred|magistrates|petition|delegation|envoys|legate leaves/i.test(ev.title)) return 'forum';
-  if (/market day|border fair/i.test(ev.title)) return 'market';
-  return null;
-}
-
 export function roadFraction(trip, fraction = 0) {
   // Only the first and last two days of long journeys are visible on the town map.
   const visible = trip.to?.local ? trip.span : gateDays(trip);

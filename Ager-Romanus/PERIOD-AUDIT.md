@@ -1,5 +1,23 @@
 # Ager Romanus · Period audit
 
+## 2.3 · Scenes of the town
+
+The scenes are typical pictures of what a report describes, not records of an event at a known spot. As before, the sources were named from general knowledge and not checked again passage by passage.
+
+| Feature | Evidence | Interpretation in play |
+|---|---|---|
+| Voting between ropes, a gangway, baskets for the tablets | The *pontes* and *cistae* of Roman assemblies; the coin of P. Nerva (Crawford 292/1), of about 113 BCE. | Written ballots came in from 139 BCE at Rome. Earlier games show the same picture. |
+| Cypress at the doors of the dead | Servius on *Aeneid* 3.64; Pliny 16.139. | Shown for sickness in general, at houses picked by number. |
+| Pyre outside the town | Burial outside the walls is in the Twelve Tables (Cicero, *Laws* 2.58). | Both burning and burial were usual. |
+| Winter camp | Polybius 6.27–32 for tents in rows, bank and stakes. | A small part of a camp, for a few hundred men. |
+| Players on trestles, with a cart | Horace, *Ars Poetica* 275, on Thespis; painted scenes of Italian farce on trestles. | Travelling companies in every region are assumed. |
+| Temporary stage in the forum | Plays were given on wooden stages; the forum is one of the places named. | The same front in every town. |
+| Census and tax at a table | The *tabulae* of the census; the relief of a census in the Louvre (late second century BCE). | One table and one queue. |
+| Smoke against locusts | Pliny 11.105–106 on the duty to fight locusts; smoke is a common ancient remedy for vermin. | The beaters are assumed. |
+| Fullers' tubs and drying cloth | Later workshops at Pompeii and Ostia. | Earlier shops are assumed to be alike. |
+| Surveyor's cross (*groma*) | The example from Pompeii; the Roman surveyors' writings. | Used from the start of the game. |
+| A racecourse in a field | Races were older than stone circuses; wooden stands in Livy 1.35. | Placed on the nearest open ground outside the walls. |
+
 ## 2.2 · The manners of places
 
 The towns differ by what is known of each or, where little is, by what is known of its neighbours. The entries below were written from general knowledge of the sources named and were not checked again passage by passage for this release.

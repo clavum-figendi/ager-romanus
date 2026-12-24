@@ -9,6 +9,7 @@ import {forgeGround,houseColours,setBedrock} from './forge.js';
 import {hasDesign,houseShape,houseOf,houseSurface,madeOf,wallBlock} from './domus.js';
 import {workShape} from './works.js';
 import {waysideDraw} from './wayside.js';
+import {thingShape,plainWork} from './scene-happenings.js';
 import {colourHouses,waysOf} from './building-ways.js';
 
 // Original actor shells fit .88 parcels. Keep roofs inside .96 after scaling;
@@ -80,7 +81,7 @@ export function createArtResources(quality,{onChange=()=>{},loadTextures=true,lo
  const localModels=Object.values(REGIONAL_MODELS[culture]??{}).flat();
  const availableModels=Object.keys(models).filter(name=>!models[name].atlas||localModels.includes(name));
  // Forged houses share one surface; their shapes are made when a parcel first asks for one.
- const colours=forge?.value?houseColours():null;if(colours){materials.edifice=houseSurface(forge,colours);geometries.wallblock=wallBlock();}
+ const colours=forge?.value?houseColours():null;if(colours){materials.edifice=houseSurface(forge,colours);geometries.wallblock=wallBlock();}else materials.edifice=plainWork();
  for(const name of availableModels){
   if(colours&&hasDesign(name)){geometries[name]=houseShape(name);materials[name]=materials.edifice;continue;}
   const data=models[name],g=new THREE.BufferGeometry();for(const [key,text]of Object.entries(data.attributes))g.setAttribute(key,new THREE.BufferAttribute(decode(text,Float32Array),key==='position'||key==='normal'?3:2));g.setIndex(new THREE.BufferAttribute(decode(data.index,Uint16Array),1));g.computeBoundingBox();g.computeBoundingSphere();geometries[name]=g;
@@ -294,6 +295,8 @@ ${terrainGLSL}void main(){tAlt=worldPoint.y;gl_FragColor=vec4(terrainColor(world
   jar(make,profile){const g=new THREE.LatheGeometry(profile.map(([r,y])=>new THREE.Vector2(r,y)),26);g.userData.plain=new THREE.LatheGeometry(profile.filter((_,i)=>!(i%2)).map(([r,y])=>new THREE.Vector2(r,y)),7);return geometries[`jar-${make}`]??=g;},
   work:({key,name,style})=>geometries[key]??=workShape(name,style),
   wayside:(name,seed,style)=>geometries[`${name}#${seed}`]??=madeOf(waysideDraw(name),style,seed),
+  /** A thing put up for an occasion (scene-happenings.js), in full or as its plain twin. */
+  thing:(name,seed,style)=>{const made=geometries[`${name}#${seed}#${JSON.stringify(style)}`]??=thingShape(name,style,seed);return colours?made:made.userData.plain;},
   setLook(look,geography=null){if(colours){const ways=waysOf(geography);colourHouses(colours,ways,look);setBedrock(ways.rock);}groundUniforms.landTint.value.set(...look.land);groundUniforms.earthTone.value.set(...look.earth);groundUniforms.rockTone.value.set(...look.rock);groundUniforms.arid.value=look.arid;groundUniforms.altRock.value.set(...look.altRock);{const u=materials.sea?.uniforms;if(u?.silt){u.tone.value.set(...look.sea);u.freshTone.value.set(...look.fresh);u.silt.value.set(...look.silt);}}materials.paintedTrees?.uniforms?.leafTone?.value.set(...look.leaf);houseTints.wallTint.value.set(...look.tints.plaster);houseTints.roofTint.value.set(...look.tints.roof);},
   setSeason(day,depth=0){yearDay.value=((Number(day)||0)%360+360)%360;season.value=Math.floor(yearDay.value/90);snow.value=depth;},diagnostics:()=>({ready:!disposed&&pending===0&&errors.length===0,loaded,pending,errors:[...errors],models:availableModels.length,disposed}),dispose(){if(disposed)return;disposed=true;for(const m of new Set(Object.values(materials)))m.dispose();for(const g of Object.values(geometries)){g.userData.plain?.dispose();g.dispose();}for(const t of textures.values())t.dispose();groundShade.dispose();}};
  return api;

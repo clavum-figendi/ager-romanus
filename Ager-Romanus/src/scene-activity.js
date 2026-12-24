@@ -4,7 +4,11 @@ import {localDay} from './local-weather.js';
 import {buildSignals} from './signal-scene.js';
 import {battleScene} from './encounter.js';
 import {roadFraction} from './town-feedback.js';
-import {actorScale,ADULT_HEIGHT} from './scene-scale.js';
+import {actorScale,ADULT_HEIGHT,humanScale} from './scene-scale.js';
+import {happenings,bustle} from './happenings.js';
+import {stageHappening} from './scene-happenings.js';
+import {mannersOf,CLOTHS} from './local-life.js';
+import {townMask} from './town-circuit.js';
 import {dressFigure,quadruped} from './scene-figures.js';
 import {dateLabel,whereabouts} from './view.js';
 import * as THREE from 'three';
@@ -19,7 +23,7 @@ const nameOf=(type,definitions)=>definitions?.[type]?.name??String(type??'').rep
 const ERRAND_SHOWN=2;
 /** Hands in a field gang. */
 const GANG=4;
-const PICK_RADIUS={seller:9,customer:8,petitioner:10,candidate:10,citizen:6,shopper:6,worker:7,cart:9,patrol:9,distribution:14,builder:12,voters:14,envoy:14,caravan:16,levy:14,funeral:14,wedding:14,sortie:16,boat:22,cargo:16,sheep:12,cattle:14,guard:12,drill:16,band:18,raidship:24,fighter:18,looter:16,column:14,trophy:14};
+const PICK_RADIUS={seller:9,customer:8,petitioner:10,candidate:10,citizen:6,shopper:6,worker:7,cart:9,patrol:9,distribution:14,builder:12,voters:14,envoy:14,caravan:16,levy:14,funeral:14,wedding:14,sortie:16,boat:22,cargo:16,sheep:12,cattle:14,guard:12,drill:16,band:18,raidship:24,fighter:18,looter:16,column:14,trophy:14,bystander:9,porter:9,racer:16};
 const OWNERS={public:'The town (public account)',private:'A landed family',trade:'Merchants trading with the town'};
 /** Plain-language facts for a selectable figure on the town map. */
 function unitInfo(a,world,definitions,picture){
@@ -27,8 +31,12 @@ function unitInfo(a,world,definitions,picture){
  const j=a.journey;
  const work=id=>nameOf(world.map.tiles[id]?.building?.type,definitions)||'the street';
  const toward=id=>{const name=work(id);return name.startsWith('the ')?name:'the '+name[0].toLowerCase()+name.slice(1);};
+ if(a.happening&&a.kind!=='smoke'){
+  const h=a.happening,left=h.until-world.day;
+  return {kind:'happening',icon:'people',title:h.title,text:h.text,tile:h.tile,rows:[['Since',dateLabel(h.from,world.startYearBCE).split(' · ')[0],'clepsydra'],...(h.petition?[['Before the council',left+(left===1?' day':' days')+' left','council']]:[])],audience:h.petition?'council':undefined};
+ }
  if(a.kind==='petitioner'){
-  const d=world.decisions?.[0];
+  const d=world.decisions?.[a.slot];
   return d?{kind:a.kind,icon:'council',title:d.title,text:testimony(world,d)+' '+d.text,rows:[],audience:'council'}:null;
  }
  if(a.kind==='candidate'){
@@ -95,7 +103,7 @@ function unitInfo(a,world,definitions,picture){
  if(m?.aftermath&&(a.kind==='looter'||a.kind==='trophy'||a.kind==='fighter')){const f=m.aftermath;return {kind:'enemy',icon:'tower',title:f.title,rows:[['Seen for',days(f.days),'clepsydra']],text:f.outcome==='repelled'?'The enemy found the town ready and turned away. A trophy of captured arms marks the place.':'The raiders carry off what they can. Farms burn and animals are driven away.'};}
  return null;
 }
-export function createActivity(world,definitions,heights,geometries,materials,quality,military=null,detailed=quality!=='low'){
+export function createActivity(world,definitions,heights,geometries,materials,quality,military=null,detailed=quality!=='low',art=null,held=null){
  const group=new THREE.Group(),map=world.map,actors=[],parts=new Map(),meshes=new Map(),dummy=new THREE.Object3D(),parent=new THREE.Matrix4(),local=new THREE.Matrix4(),result=new THREE.Matrix4();
 
  const ground=(x,z)=>heightAt(x,z,map,heights);
@@ -266,7 +274,7 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
   const start=a.parts.length;person(a,'ochre','man');for(const p of a.parts.slice(start)){p.z+=.62;p.x+=.12;}
   for(const p of a.parts.slice(made))p.craft=true;
  };
- const journeys=townJourneys(world,definitions,quality==='low'?36:100),bread=breadJourney(world,definitions),route=patrol(world);
+ const journeys=townJourneys(world,definitions,Math.round((quality==='low'?3.6:9)*bustle(world))),bread=breadJourney(world,definitions),route=patrol(world);
  if(bread)journeys[0]=bread;
  if(route.length)journeys.push(watchJourney(map,route));
  for(const journey of journeys){
@@ -402,6 +410,18 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
    const incense=actor('smoke',t.x+.5,t.y+.5,{base:.4});for(let i=0;i<4;i++)part(incense,'sphere','smoke',0,i*.13,0,.05,.04,.05);
   }
  }
+ // What is going on (happenings.js): the things put up for it, one batch for each shape, and those who have come.
+ const things=new Map(),scenes=happenings(world,definitions).filter(h=>held===null||h.tile!==held);
+ if(scenes.length){
+  const hues=CLOTHS[mannersOf(world).culture].slice(0,2).flat(),mask=townMask(map),dwellings=map.tiles.filter(t=>t.building?.progress===100&&visualFor(t.building.type,definitions)==='housing');
+  const town={actor,person,beast,part,ground,hues,day:world.day,economy:quality==='low',figure:humanScale,
+   tile:(x,z)=>x>=0&&z>=0&&x<map.width&&z<map.height?map.tiles[Math.floor(z)*map.width+Math.floor(x)]:null,
+   homes:(n,seed)=>[...new Set(Array.from({length:n},(_,i)=>dwellings[Math.floor(noise(seed+i,971)*dwellings.length)]))].filter(Boolean),
+   away:()=>map.tiles.find((t,i)=>!mask[t.id]&&t.terrain==='grass'&&!t.building&&!t.road&&t.ground!=='marsh'&&[-1,1,-map.width,map.width].some(d=>map.tiles[i+d]?.road&&!mask[i+d])),
+   map,put(name,style,seed,x,y,z,turn,own,size=1){if(!art)return;const key=name+seed+JSON.stringify(style);if(!things.has(key))things.set(key,{shape:art.thing(name,seed,style),places:[]});dummy.position.set(x,y,z);dummy.rotation.set(0,turn,0);dummy.scale.set(size,1,size);dummy.updateMatrix();things.get(key).places.push([dummy.matrix.clone(),own]);}};
+  for(const h of scenes)stageHappening(h,town);
+  for(const [key,{shape,places}] of things){const mesh=new THREE.InstancedMesh(shape,art.materials.edifice,places.length);places.forEach(([m,own],i)=>{mesh.setMatrixAt(i,m);if(art.house)mesh.setColorAt(i,own);});mesh.name='happening/'+key;mesh.castShadow=mesh.receiveShadow=true;mesh.computeBoundingSphere();group.add(mesh);meshes.set('happening/'+key,mesh);}
+ }
  const road=roadOut(world,definitions);
  setErrands(world);
  // Soldiers and enemies (see military-picture.js). Figures stand in formation round an anchor that follows the record.
@@ -465,7 +485,8 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
  const drops=[],wet=w=>/rain|storm/.test(skyOf(w))&&!(w.options?.settlementRevision==='settlement-v6'&&localDay(w).snow);
  if(quality!=='low')for(let i=0;i<200;i++){const a=actor('rain',noise(i,61)*map.width,noise(i,62)*map.height);part(a,'cylinder','linen',0,1,0,.003,.16,.003,0,0,-.18);a.visible=wet(world);drops.push(a);}
  if(forumTile&&world.civic){
-  person(actor('petitioner',forumTile.x+.18,forumTile.y+1.08,{moving:false,face:.3}),'sage','woman');
+  // One for each petition that waits, up to five.
+  for(let i=0;i<(quality==='low'?1:5);i++)person(actor('petitioner',forumTile.x+.18-i*.11,forumTile.y+1.08+(i%2)*.1,{moving:false,face:.3+i*.12,slot:i}),['sage','ochre','linen','red','wool'][i],i%2?'man':'woman');
   person(actor('candidate',forumTile.x+.82,forumTile.y+1.08,{moving:false,face:-.3}),'linen','citizen');
  }
  // A body stands where the feet of its figure were put, on the ground, in a saddle or behind a team.
@@ -476,7 +497,7 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
   }
   mesh.name=`activity/${key}`;mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);mesh.castShadow=m!=='smoke';mesh.frustumCulled=false;group.add(mesh);meshes.set(key,mesh);}
  const projected=new THREE.Vector3();
- const ABED=new Set(['seller','customer','candidate','petitioner','citizen','cart','shopper','builder','worker','fieldhand','ploughteam','bird','hen','cargo','distribution','drill','delegate','reveller']);
+ const ABED=new Set(['seller','customer','candidate','petitioner','citizen','cart','shopper','builder','worker','fieldhand','ploughteam','bird','hen','cargo','distribution','drill','delegate','reveller','bystander','porter','racer']);
  function update(time,camera=null){
   beacons?.update(time);
   const dark=(activity.night??0)>.7;
@@ -484,7 +505,7 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
   activity.clash=clash;
   for(const a of actors){
    let x=a.x,z=a.z,y=ground(x,z),heading=0,bob=0;
-   if(a.kind==='petitioner')a.visible=!!current.decisions?.length;
+   if(a.kind==='petitioner')a.visible=(current.decisions?.length??0)>a.slot;
    if(a.kind==='candidate')a.visible=!!canvasser(current);
    if(a===distribution){
     a.visible=!!a.order;
@@ -534,7 +555,9 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
     bob=travel*Math.abs(Math.sin(time*7))*.005;y=ground(x,z)+.022;
    }
    else if(a.kind==='shopper'){x+=Math.sin(time*.3+a.seed)*.06;z+=Math.cos(time*.27+a.seed)*.06;heading=a.heading+Math.sin(time*.5+a.seed)*.5;y=ground(x,z);}
-   else if(a.kind==='guard'){const k=Math.sin(time*.22+a.seed)*.5+.5;x=a.x+(a.ax-a.x)*k;z=a.z+(a.az-a.z)*k;heading=Math.atan2((a.ax-a.x)*Math.cos(time*.22+a.seed),(a.az-a.z)*Math.cos(time*.22+a.seed));a.moving=true;y=ground(x,z);}
+   else if(a.kind==='guard'||a.kind==='porter'){const k=Math.sin(time*.22+a.seed)*.5+.5;x=a.x+(a.ax-a.x)*k;z=a.z+(a.az-a.z)*k;heading=Math.atan2((a.ax-a.x)*Math.cos(time*.22+a.seed),(a.az-a.z)*Math.cos(time*.22+a.seed));a.moving=true;y=ground(x,z);}
+   else if(a.kind==='bystander'){heading=a.face+Math.sin(time*.35+a.seed)*.1;y=ground(x,z)+(a.lift??0)*.1;}
+   else if(a.kind==='racer'){const t=time*a.pace+a.start;[x,z]=a.lane(t);heading=a.bend(t);a.moving=true;y=ground(x,z)+.01;}
    else if(a.kind==='drill'){const k=Math.sin(time*.5);x+=k*.3;heading=Math.cos(time*.5)>0?Math.PI/2:-Math.PI/2;a.moving=true;bob=Math.abs(Math.sin(time*7))*.006;y=ground(x,z);}
    else if(a.kind==='sortie'){const b=picture.band,k=Math.max(0,(b?.sortie?.progress??1)-a.lag),from=b?.sortie?.from??b?.meet??a,to=b?.meet??a;x=from.x+(to.x-from.x)*k+a.ox*.4;z=from.z+(to.z-from.z)*k+a.oz*.4;heading=Math.atan2(to.x-from.x,to.z-from.z);a.moving=true;y=ground(x,z);}
    else if(clash&&a.kind==='fighter'){
@@ -560,7 +583,7 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
     a.culled=Math.abs(projected.x)>camera.right+3 || Math.abs(projected.y)>camera.top+3;
    }
    // After dark the streets and fields empty: people are indoors, carts are stabled, hens roost. The watch, fires and ships remain.
-   a.asleep=dark&&ABED.has(a.kind);
+   a.asleep=dark&&ABED.has(a.kind)&&!a.wakes;
    const from=activity.afoot;
    a.near=!!from&&!!(a.bodies||a.beasts)&&(a.kind!=='boat'&&a.kind!=='raidship'||!!activity.crafts)&&!a.culled&&!a.asleep&&a.visible!==false&&Math.hypot(x-from.x,z-from.z)<from.reach;
    a.facing=heading;

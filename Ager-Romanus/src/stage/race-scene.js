@@ -9,6 +9,7 @@ import { workShape } from '../works.js';
 import { CLOTHS, bodyFor, dressFor, vehicleFor } from '../local-life.js';
 import { madeOf } from '../domus.js';
 import { temple } from '../building-ways.js';
+import { raiseTown } from './town-seen.js';
 import { Poses, Rig, bodyMaterial, troop, part, placed, weld } from './sculpt.js';
 import { horseRig, horseShape, gallop, bodyRig, person, choreography, CLIPS, HAIR_COLOURS } from './creatures.js';
 
@@ -117,11 +118,14 @@ export function createRaceScene(canvas, race, { quality = 1, place = {}, eggs = 
 
   // ── Town and trees ──
   const random = seeded(race.seed + 11), blocks = [], turn = -.06, inTown = (x, z) => [30 + x * Math.cos(turn) + z * Math.sin(turn), -96 - x * Math.sin(turn) + z * Math.cos(turn)];
+  // The player's own town where there is one; for a race that belongs to no campaign, a town of the place.
+  if (place.town) raiseTown(stage, place.town, manner.culture); else {
   for (let z = -11; z > -58; z -= 11.5) for (let x = -84; x < 84; x += 11 + random() * 3) if (Math.abs(x - 16) > 12 || z > -18 || z < -46) { const [px, pz] = inTown(x, z); blocks.push([px, pz, turn + Math.floor(random() * 4) * Math.PI / 2, random() < .2 ? 3 : random() < .4 ? 1 : 2]); }
   stage.houses(blocks); townside(stage, 30, -96, turn, 200);
   { const { name, style } = temple(ways, manner.culture, 8), [x, z] = inTown(16, -30); stage.raise(workShape(name, style), [[at(x, 1.5, z, turn, 1.45)]]); }
+  }
   const spots = [], plant = (kind, x, z, high) => spots.push([kind, x, -.1, z, high * (.8 + random() * .45)]), warm = look.trees.olive > .05 || look.trees.cypress > .1, avenue = warm ? 'cypress' : look.trees.pine > .3 ? 'pine' : 'poplar';
-  for (let i = 0; i < 34; i++) { const a = random() * TAU, R = 122 + random() * 48, x = Math.cos(a) * R, z = Math.sin(a) * R * .8; if (z > -62 || Math.abs(x - 30) > 108) plant(null, x, z, 10); }
+  for (let i = 0; i < 34; i++) { const a = random() * TAU, R = 122 + random() * 48, x = Math.cos(a) * R, z = Math.sin(a) * R * .8; if (z > -62 || !place.town && Math.abs(x - 30) > 108) plant(null, x, z, 10); }
   for (let i = 0; i < 9; i++) plant(avenue, -58 + i * 15 + random() * 4, 47 + random() * 5, 10);
   for (const [x, z] of [[-70, -52], [-32, -54], [84, -46], [104, 30], [-112, 22], [66, 56], [-20, 58]]) plant(null, x, z, 11);
   for (let i = 0; i < 70; i++) { const x = -150 + (i % 14) * 9 + random() * 3, z = 66 + Math.floor(i / 14) * 10 + random() * 3; plant(warm ? 'olive' : 'vine', x + 30, z, warm ? 5.4 : 2.4); }

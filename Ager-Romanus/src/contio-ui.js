@@ -3,6 +3,7 @@ import { SPEECH_ORDER, PARTS, VOICES, linesFor, chargeFor, weighSpeech, speechIs
 import { openLayer, stageQuality, cannotStage } from './stage/layer.js';
 import { StageSound } from './stage/stage-sound.js';
 import { landscapeOf } from './stage/landscape.js';
+import { bustle } from './happenings.js';
 import { POSTERS } from './stage-plates.js';
 import { ico } from './icons.js';
 import { dateLabel, escapeHTML as e } from './view.js';
@@ -31,13 +32,19 @@ function murmur(random, temper, length) {
   return t => { let n = .2 + temper * .1 + .035 * Math.sin(t * 5.1); for (const [at, high, wide] of swells) n += high * Math.exp(-(((t - at) / wide) ** 2)); return Math.min(1, n); };
 }
 
-export async function runContio(w, { issue, settings, sound, onDone }) {
+/** Who comes to the forum, and in what temper: a bigger town fills it, hunger and sickness thin it; each group's favour shows from the first word. */
+export function assembly(w) {
+  const lean = v => Math.max(-1, Math.min(1, (v - 50) / 38)), hungry = Math.max(0, 92 - tallies(w).fed) / 60;
+  return { turnout: Math.max(.35, Math.min(1.3, bustle(w) / 10)), mood: w.factions.slice(0, 3).map((f, i) => Math.max(-1, lean(f.support) - (i ? 0 : hungry))) };
+}
+
+export async function runContio(w, { issue, settings, sound, onDone, host = null }) {
   if (speechIssue(w)) return;
   const layer = openLayer('contio', 'Speaking in the forum'), { ui, held } = layer, noise = new StageSound(sound);
   ui.innerHTML = '<p class="stage-wait">The herald calls the people together<small>They come by the streets, and stand</small></p>';
   await new Promise(done => requestAnimationFrame(() => setTimeout(done, 30)));
   let scene = null;
-  try { scene = (await import('./stage/contio-scene.js')).createContioScene(layer.canvas, { seed: w.seed + w.day, quality: stageQuality(settings.graphicsQuality), place: landscapeOf(w), reduced: settings.reducedMotion }); layer.onSize(scene.size); layer.onSlow(scene.ease); scene.lift(innerWidth < 700 ? .24 : .2); }
+  try { scene = (await import('./stage/contio-scene.js')).createContioScene(layer.canvas, { seed: w.seed + w.day, quality: stageQuality(settings.graphicsQuality), place: landscapeOf(w), reduced: settings.reducedMotion, host, ...assembly(w) }); layer.root.classList.toggle('live', scene.real); layer.onSize(scene.size); layer.onSlow(scene.ease); scene.lift(innerWidth < 700 ? .24 : .2); }
   catch (err) { console.warn(cannotStage, err); layer.root.style.backgroundImage = `url(${POSTERS.forum})`; }
   noise.open();
   const said = { lines: '', voices: '', heard: '' }, facts = tallies(w), strict = w.options.information === 'strict';

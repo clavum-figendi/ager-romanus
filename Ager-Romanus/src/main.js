@@ -90,6 +90,7 @@ import { publicProjectsPanel, publicProjectInspector, bindConstructionForms } fr
 import { HinterlandView } from './hinterland-view.js';
 import { parcelFacts, placementBenefit } from './parcel-info.js';
 import { StreetNews } from './street-news.js';
+import { happeningNear } from './happenings.js';
 import { newsSince, headline, forecast, seasonalOutlook, feedReports, priority, priorityLabels, roomAdvice, ownerPlots } from './town-feedback.js';
 import { flowSnapshot, flowReport } from './flows.js';
 import { sampleSeries, sparkline, trendStrip, needsNow, needsHTML, chapterHTML, timelineHTML, moveSnapshot, moved, standingHTML, standingAnswers, rivalsHTML, inscriptionsHTML } from './town-glance.js';
@@ -2444,11 +2445,12 @@ function updateWalk() {
   const door = at.raised ? null : doorBefore(world, BUILDINGS, at.x, at.z, at.heading);
   const hour = renderer.hourInfo?.(), moon = moonOf(world), night = !!hour?.night;
   // Standing before a public work built in this campaign, its inscription can be read, as on the stone.
-  const before = at.raised ? null : workBefore(world, BUILDINGS, at.x, at.z, 1.6, id => !!dedicationAt(world, id)), cut = before === null ? null : dedicationAt(world, before), told = at.following ?? at.seen;
+  const before = at.raised ? null : workBefore(world, BUILDINGS, at.x, at.z, 1.6, id => !!dedicationAt(world, id)), cut = before === null ? null : dedicationAt(world, before), by = at.raised ? null : happeningNear(world, BUILDINGS, at.x, at.z), told = at.following ?? at.seen ?? by;
   const site=at.raised?null:workBefore(world,BUILDINGS,at.x,at.z,1.9);
-  const key = `${site}/${world.day}/${told?.text}/${at.place}/${at.facing}/${hour?.label ?? ''}/${Math.round(moon.elongation / 6)}/${at.raised}/${paused}/${told?.title ?? ''}/${!!at.following}/${cut ? before : ''}/${door?.tile ?? ''}/${world.decisions.length}`; if (key === walkShown) return; walkShown = key;
+  const key = `${by?.id}/${site}/${world.day}/${told?.text}/${at.place}/${at.facing}/${hour?.label ?? ''}/${Math.round(moon.elongation / 6)}/${at.raised}/${paused}/${told?.title ?? ''}/${!!at.following}/${cut ? before : ''}/${door?.tile ?? ''}/${world.decisions.length}`; if (key === walkShown) return; walkShown = key;
   const business=$('#street-business'),kind=world.map.tiles[site]?.building?.type;
   const lines=[];
+  if (by?.petition && !lessonOf(world) && !remote.view) lines.push(`<button data-panel="council">Give them the council’s answer</button>`);
   if (kind && !lessonOf(world) && !guided()) {
     lines.push(`<button data-action="street-inspect" data-site="${site}">Inspect ${e(BUILDINGS[kind]?.name??kind)}</button>`);
     if (!night && kind==='market') lines.push(brokerPanel(world));
@@ -2586,10 +2588,12 @@ function openStory() {
 function openStage(name) {
   if (!started || remote.view || lessonOf(world) || !unlocked('panel', 'stage') || !hasGames(world)) return;
   if (panel) closePanel();
-  if (walking()) toggleWalk(false);
+  if (viewLevel !== 'city') setViewLevel?.('city');
+  // A speech is given in the forum the walker is already standing in; the games are planned over the map.
+  if (walking() && name === 'games') toggleWalk(false);
   paused = true; budget = 0; updateHUD();
   sound.cue('open');
-  (name === 'games' ? showGames : runContio)(world, { issue, settings, sound, onDone: () => { updateHUD(true); $('#world')?.focus({ preventScroll: true }); } });
+  (name === 'games' ? showGames : runContio)(world, { issue, settings, sound, host: renderer.walk === undefined ? null : renderer, onDone: () => { updateHUD(true); $('#world')?.focus({ preventScroll: true }); } });
 }
 
 async function action(name, el = null) {

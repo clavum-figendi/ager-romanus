@@ -1,6 +1,7 @@
 // The forum from the speaker's platform. The crowd is the town: households in front, landowners to the right, priests to the left.
 // They stand, as Roman assemblies did (Cicero, For Flaccus 15-16). What each group thinks shows in what its people do.
 import * as THREE from 'three';
+import { realForum } from './real-forum.js';
 import { openStage, LIGHTS, box, at, country, statue, soils, vec, plies, lay, noise } from './set.js';
 import { portico, curia, platform, front, puteal, album, pedestal, altar, booth } from './furnishings.js';
 import { madeOf } from '../domus.js';
@@ -15,8 +16,9 @@ const MOVES = ['stand', 'listen', 'clap', 'cheer', 'acclaim', 'fist', 'scorn', '
 const seeded = seed => () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
 const UP = 1.45;
 
-export function createContioScene(canvas, { seed = 240, quality = 1, place = {}, reduced = false, play = null } = {}) {
-  const light = play ? { ...LIGHTS.forum, sun: [.55, .5, .66] } : LIGHTS.forum, stage = openStage(canvas, light, quality, place), { scene, camera, ways, look, manner } = stage, { soil } = soils(look), cloths = CLOTHS[manner.culture], random = seeded(seed + 5);
+/** A square with its temple, colonnades and streets, for a town that has none to lend. */
+function paintedSquare(canvas, { seed, quality, place, play }) {
+  const light = play ? { ...LIGHTS.forum, sun: [.55, .5, .66] } : LIGHTS.forum, stage = openStage(canvas, light, quality, place), { scene, ways, look, manner } = stage, { soil } = soils(look), cloths = CLOTHS[manner.culture], random = seeded(seed + 11);
   scene.fog.near = 60;
   // ── The square: laid slabs worn along the ways across it ──
   // Squared slabs where there is stone to cut; where the rivers bring the only stone, cobbles.
@@ -38,19 +40,6 @@ export function createContioScene(canvas, { seed = 240, quality = 1, place = {},
   const ground = new THREE.Mesh(new THREE.CircleGeometry(182, 64).rotateX(-Math.PI / 2), paving);
   ground.receiveShadow = true; scene.add(ground); country(stage, place, light, quality, 175);
 
-  // ── Platform, buildings round the square ──
-  stage.make(platform(UP, !play));
-  // A bronze tablet on its post; the folding chair of office behind the speaker; a table with a basin and a cup.
-  const bronze = new THREE.MeshStandardMaterial({ color: '#a8782f', roughness: .38, metalness: .75 }), cup = new THREE.MeshStandardMaterial({ color: '#8f4a2e', roughness: .7 });
-  const add = (g, m, x, y, z) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; scene.add(o); return o; };
-  const law = document.createElement('canvas'); law.width = 256; law.height = 192;
-  const pen = law.getContext('2d'); pen.fillStyle = '#b98a45'; pen.fillRect(0, 0, 256, 192); pen.fillStyle = '#3d2712'; pen.font = '17px "Ager Serif",serif';
-  ['LEX · COLONIAE', 'IIVIR · QVI · ERIT', 'LVDOS · FACITO', 'IOVI · IVNONI · MINERVAE', 'DE · SVA · PEQVNIA', 'NE · MINVS', 'HS · ∞ ∞'].forEach((t, i) => pen.fillText(t, 12, 27 + i * 24));
-  const text = new THREE.CanvasTexture(law); text.colorSpace = THREE.SRGBColorSpace;
-  const tablet = add(new THREE.BoxGeometry(1.6, 1.15, .05), new THREE.MeshStandardMaterial({ map: text, roughness: .42, metalness: .55 }), -6.45, 1.6, .42); tablet.rotation.x = -.05;
-  const legs = [1, -1].flatMap(s => [-.2, .2].map(z => { const g = new THREE.TorusGeometry(.34, .022, 6, 14, 1.9).rotateZ(s > 0 ? -.95 : Math.PI - .95 + .0).translate(0, .3, z); return [g]; }));
-  const chair = new THREE.Group(); for (const [g] of legs) chair.add(new THREE.Mesh(g, bronze)); chair.add(new THREE.Mesh(box(.62, .07, .5, 0, .5, 0), new THREE.MeshStandardMaterial({ color: '#7a2018', roughness: .9 }))); chair.position.set(-1.5, UP, -3.3); chair.traverse(o => { o.castShadow = true; }); if (!play) scene.add(chair);
-  add(new THREE.LatheGeometry([[0, 0], [.05, 0], [.07, .05], [.055, .1], [0, .1]].map(p => new THREE.Vector2(...p)), 14), cup, 2.7, UP + .75, -2.6); add(new THREE.LatheGeometry([[0, .01], [.1, .01], [.19, .1], [.2, .12], [.18, .11], [.09, .03], [0, .03]].map(p => new THREE.Vector2(...p)), 20), bronze, 3.1, UP + .75, -2.55);
   // The temple faces the platform across the square; covered walks with shops run down both sides, in the manner of the place.
   const { culture } = manner, flat = culture === 'punic' || ways.cover.flat > 5, shafts = { hellenic: 'doric', punic: 'pier', gallic: 'post' }[culture] ?? (ways.core === 'daub' ? 'post' : 'tuscan'), god = temple(ways, culture, seed % 97);
   stage.raise(workShape(god.name, god.style), [[at(0, 0, 41, Math.PI, 1.5)]]);
@@ -68,15 +57,40 @@ export function createContioScene(canvas, { seed = 240, quality = 1, place = {},
   for (let i = 0; i < 6; i++) { const s = i % 2 ? 1 : -1; stage.make(booth(cloths[i % cloths.length], i % 3), s * 20.6, 0, 1.5 + i * 4.6, -s * Math.PI / 2); }
   const warm = look.trees.cypress > .05 || look.trees.olive > .05, tall = warm ? 'cypress' : 'poplar', grove = [[null, 19, 33], [null, -34, 48], [null, 60, 40], [null, -62, 30], [null, 36, 74], [tall, -14, 38], [tall, 14, 38], [tall, -16, 41], [tall, 16, 42], [tall, -46, 58], [tall, 48, 62], [warm ? 'olive' : 'oak', -18, 30.5], ['bush', 9, 36], ['bush', -9, 36]];
   stage.plant(grove.map(([kind, x, z]) => [kind, x, 0, z, kind === 'bush' ? 1.4 : kind === tall ? 10 : kind ? 5.5 : 9]));
+  Object.assign(stage, { rise: () => 0, free: () => true, view(eye, aim) { stage.camera.position.copy(eye); stage.camera.lookAt(aim); stage.follow(0, 9); }, stats: () => ({ ...stage.renderer.info.render }) });
+  return stage;
+}
 
+/**
+ * `host` is the town's renderer: with it the scene is played in the player's own forum. Without it, or where there is no forum
+ * yet, a square of the same country is built for the occasion. `turnout` is the crowd as a share of an ordinary one and
+ * `mood` what households, council and priests already think, from -1 to 1.
+ */
+export function createContioScene(canvas, { seed = 240, quality = 1, place = {}, reduced = false, play = null, host = null, turnout = 1, mood = [0, 0, 0] } = {}) {
+  const real = host && realForum(host), stage = real || paintedSquare(canvas, { seed, quality, place, play }), { scene, camera, ways, manner } = stage, cloths = CLOTHS[manner.culture], random = seeded(seed + 5);
+  // ── The platform ──
+  stage.make(platform(UP, !play));
+  // A bronze tablet on its post; the folding chair of office behind the speaker; a table with a basin and a cup.
+  const bronze = new THREE.MeshStandardMaterial({ color: '#a8782f', roughness: .38, metalness: .75 }), cup = new THREE.MeshStandardMaterial({ color: '#8f4a2e', roughness: .7 });
+  const add = (g, m, x, y, z) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; scene.add(o); return o; };
+  const law = document.createElement('canvas'); law.width = 256; law.height = 192;
+  const pen = law.getContext('2d'); pen.fillStyle = '#b98a45'; pen.fillRect(0, 0, 256, 192); pen.fillStyle = '#3d2712'; pen.font = '17px "Ager Serif",serif';
+  ['LEX · COLONIAE', 'IIVIR · QVI · ERIT', 'LVDOS · FACITO', 'IOVI · IVNONI · MINERVAE', 'DE · SVA · PEQVNIA', 'NE · MINVS', 'HS · ∞ ∞'].forEach((t, i) => pen.fillText(t, 12, 27 + i * 24));
+  const text = new THREE.CanvasTexture(law); text.colorSpace = THREE.SRGBColorSpace;
+  const tablet = add(new THREE.BoxGeometry(1.6, 1.15, .05), new THREE.MeshStandardMaterial({ map: text, roughness: .42, metalness: .55 }), -6.45, 1.6, .42); tablet.rotation.x = -.05;
+  const legs = [1, -1].flatMap(s => [-.2, .2].map(z => { const g = new THREE.TorusGeometry(.34, .022, 6, 14, 1.9).rotateZ(s > 0 ? -.95 : Math.PI - .95 + .0).translate(0, .3, z); return [g]; }));
+  const chair = new THREE.Group(); for (const [g] of legs) chair.add(new THREE.Mesh(g, bronze)); chair.add(new THREE.Mesh(box(.62, .07, .5, 0, .5, 0), new THREE.MeshStandardMaterial({ color: '#7a2018', roughness: .9 }))); chair.position.set(-1.5, UP, -3.3); chair.traverse(o => { o.castShadow = true; }); if (!play) scene.add(chair);
+  add(new THREE.LatheGeometry([[0, 0], [.05, 0], [.07, .05], [.055, .1], [0, .1]].map(p => new THREE.Vector2(...p)), 14), cup, 2.7, UP + .75, -2.6); add(new THREE.LatheGeometry([[0, .01], [.1, .01], [.19, .1], [.2, .12], [.18, .11], [.09, .03], [0, .03]].map(p => new THREE.Vector2(...p)), 20), bronze, 3.1, UP + .75, -2.55);
   // ── The people ──
   const moves = choreography(MOVES), poses = new Poses(bodyRig(), moves.rows + 4); moves.fill(poses);
   const cloth = bodyMaterial(poses), faces = faceMap(), face = bodyMaterial(poses, { map: faces, roughness: .72, cloth: false }), souls = [], spots = [];
-  face.material.color.setScalar(1.5);
-  const count = [120, 230, 340][quality];
+  if (!real) face.material.color.setScalar(1.5);
+  // The walker's own pass draws the shadows from depth alone: the bodies keep their poses in it.
+  if (real) for (const skin of [cloth, face]) skin.material.allowOverride = false;
+  const count = Math.round([120, 230, 340][quality] * turnout);
   for (let i = 0, tries = 0; i < count && tries < 9000; tries++) {
     const z = 1.6 + random() ** 1.45 * 27, x = (random() - .5) * Math.min(39, 13 + z * 2.1), gap = .62 + z * .012;
-    if ((x - 4.4) ** 2 + (z - 2.3) ** 2 < 2.6 || spots.some(([a, b]) => (a - x) ** 2 + (b - z) ** 2 < gap * gap)) continue;
+    if ((x - 4.4) ** 2 + (z - 2.3) ** 2 < 2.6 || spots.some(([a, b]) => (a - x) ** 2 + (b - z) ** 2 < gap * gap) || !stage.free(x, z)) continue;
     spots.push([x, z]); i++;
   }
   // Those with a name for it stand together: the priests to the speaker's right hand, the council to his left.
@@ -92,7 +106,7 @@ export function createContioScene(canvas, { seed = 240, quality = 1, place = {},
     const { kind, close } = list[0], cell = close ? [.042, .034, .026][quality] : key.endsWith('-') ? [.13, .095, .08][quality] : [.085, .058, .046][quality], shape = shapes[key] = person(kind, cell, close), mesh = troop(shape, cloth, list.length);
     list.forEach((m, i) => {
       const size = (m.woman ? .92 : .98) + random() * .07, old = random() < .24, look = (m.woman ? 3 : 0) + (old ? 2 : random() < .5 ? 0 : 1), turn = Math.atan2(-m.x, -2.4 - m.z) + (random() - .5) * .25;
-      const where = at(m.x, 0, m.z, turn, size);
+      const where = at(m.x, stage.rise(m.x, m.z), m.z, turn, size);
       mesh.setMatrixAt(i, where);
       const [tunic, mantle, hair, skin] = dressFor(manner, kind, m.seed); mesh.userData.dress(i, tunic, mantle, old ? '#8d8378' : hair, skin);
       const soul = { mesh, i, x: m.x, z: m.z, group: m.group, at: random(), pace: .28 + random() * .3, heart: random(), clip: 'stand', head: null };
@@ -133,13 +147,13 @@ export function createContioScene(canvas, { seed = 240, quality = 1, place = {},
     const stripe = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[.13, 1.47, .1], [.02, 1.33, .15], [-.1, 1.16, .16], [-.17, 1.02, .1]].map(p => new THREE.Vector3(...p))), 20, .017, 6), new THREE.MeshStandardMaterial({ color: '#5b1630', roughness: .9 })); stripe.position.set(0, UP, -1.25); scene.add(stripe);
   }
 
-  const state = { mood: [0, 0, 0], heat: .3, voice: null, charge: 0, sway: 0 };
+  const state = { mood: [...mood], heat: .3, voice: null, charge: 0, sway: 0 };
   let time = 0, shot = 'speaker', first = true;
   const eye = new THREE.Vector3(), aim = new THREE.Vector3(), toEye = new THREE.Vector3(), toLook = new THREE.Vector3();
   function react(s) {
     const mood = state.mood[s.group], h = s.heart;
     if (state.sway > 0) return mood > .15 ? h < mood * .9 ? (h < .22 && s.group === 0 ? 'cheer' : 'acclaim') : 'clap' : mood < -.1 ? h < -mood * 1.2 ? 'fist' : 'scorn' : h < .3 ? 'clap' : 'listen';
-    return mood < -.45 && h < .4 ? 'scorn' : h < .55 + state.heat * .3 ? 'listen' : 'stand';
+    return mood < -.3 && h < -mood * .8 ? h < -mood * .25 ? 'fist' : 'scorn' : mood > .4 && h < mood * .2 ? 'clap' : h < .55 + state.heat * .3 ? 'listen' : 'stand';
   }
   function update(dt) {
     time += dt; state.sway = Math.max(0, state.sway - dt); state.charge = Math.max(0, state.charge - dt);
@@ -162,11 +176,11 @@ export function createContioScene(canvas, { seed = 240, quality = 1, place = {},
     else if (shot === 'face') { toEye.set(2.2, 1.95 + tall * .3, 5.2); toLook.set(-.2, 2.2 - tall * .35, -1.3); }
     else { toEye.set(1.5 - tall * .5 + Math.sin(slow * .16) * .14, 3.75 + tall * .3, -4.3 - tall * 1.2); toLook.set(-.3 + Math.sin(slow * .09) * .5, 1.35 - tall * .6, 6); }
     const k = first ? 1 : 1 - Math.exp(-dt * 2.6); first = false;
-    eye.lerp(toEye, k); aim.lerp(toLook, k); camera.position.copy(eye); camera.lookAt(aim); stage.follow(0, 9);
+    eye.lerp(toEye, k); aim.lerp(toLook, k); stage.view(eye, aim);
   }
   stage.size();
   return {
     state, update, camera, lift: stage.lift, shoot(name) { shot = name; }, draw() { stage.draw(reduced ? 0 : time); }, size: stage.size, ease: stage.ease, close: stage.close, sway(seconds) { state.sway = seconds; }, charge(seconds) { state.charge = seconds; },
-    root: scene, stats: () => ({ ...stage.renderer.info.render })
+    root: scene, real: !!real, crowd: souls.length, stats: stage.stats
   };
 }

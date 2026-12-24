@@ -306,7 +306,7 @@ export function createWalk(host) {
   }
   function disposeOutland() { if (!outland) return; host.scene.remove(outland); outland.geometry.dispose(); outland.material.dispose(); outland = null; }
 
-  const state = { x: 0, z: 0, heading: 0, pitch: 0, height: EYE, stride: 0, path: null, moving: false };
+  const state = { x: 0, z: 0, heading: 0, pitch: 0, height: EYE, stride: 0, path: null, moving: false, film: null };
   const keys = new Set(); let ground = null, groundKey = null, fog = null, hidden = [], active = false;
   const dimensions = new THREE.Vector2(), focus = new THREE.Vector3(), forward = new THREE.Vector3(), raycaster = new THREE.Raycaster();
   function footing() {
@@ -320,7 +320,11 @@ export function createWalk(host) {
     survey.position.set(state.x, 120, state.z); survey.updateMatrixWorld();
     host.dirty = true;
   }
-  function resize() { camera.aspect = host.width / host.height; camera.fov = host.width < host.height ? 78 : 64; camera.updateProjectionMatrix(); }
+  function resize() {
+    const film = state.film; camera.aspect = host.width / host.height; camera.fov = film ? camera.aspect > 1 ? 50 : 74 : camera.aspect < 1 ? 78 : 64;
+    if (film?.shift) camera.setViewOffset(host.width, host.height, 0, host.height * film.shift, host.width, host.height); else camera.clearViewOffset();
+    camera.updateProjectionMatrix();
+  }
 
   const api = {
     camera, survey,
@@ -343,8 +347,14 @@ export function createWalk(host) {
       for (const c of hidden) c.visible = true; hidden = []; disposeOutland(); host.dirty = true;
     },
     resize,
+    /** Lends the walker's eyes to a scene played in the town: `eye` and `aim` in parcels, `shift` the share of the picture left to a panel. Null gives them back. */
+    film(to) {
+      if (!to) { state.film = null; resize(); place(); return; }
+      const film = state.film ??= { shift: 0 }; if (to.shift !== undefined || !film.eye) { film.shift = to.shift ?? film.shift; resize(); }
+      if (to.eye) { film.eye = true; camera.position.copy(to.eye); camera.up.set(0, 1, 0); camera.lookAt(to.aim); camera.updateMatrixWorld(); state.x = to.eye.x; state.z = to.eye.z; survey.position.set(state.x, 120, state.z); survey.updateMatrixWorld(); host.dirty = true; }
+    },
     /** A drag turns the head. */
-    look(dx, dy) { state.heading += dx * .0042; state.pitch = clamp(state.pitch + dy * .0034, -.75, 1.25); place(); },
+    look(dx, dy) { if (state.film) return; state.heading += dx * .0042; state.pitch = clamp(state.pitch + dy * .0034, -.75, 1.25); place(); },
     /** The wheel raises the viewpoint from the street to a tower's height and back. */
     raise(factor) { state.height = clamp(state.height * factor, EYE, VANTAGE); if (state.height < EYE * 1.06) state.height = EYE; place(); },
     key(name, down) { if (down) { keys.add(name); if (/^(forward|back|left|right)$/.test(name)) { state.path = null; if (host.unit) host.selectUnit(null); } } else keys.delete(name); host.dirty = true; },
@@ -357,7 +367,7 @@ export function createWalk(host) {
     },
     /** Moves the walker for a frame of `dt` seconds; true while there is motion to draw. */
     update() {
-      if (!active || !host.world?.map) return false;
+      if (!active || !host.world?.map || state.film) return false;
       // The walker keeps to the wall clock: a slow frame must not slow the stride.
       const now = performance.now(), dt = Math.min(.25, Math.max(0, (now - (state.clock ?? now)) / 1000)); state.clock = now;
       const g = footing(), turn = (keys.has('turn-right') ? 1 : 0) - (keys.has('turn-left') ? 1 : 0);

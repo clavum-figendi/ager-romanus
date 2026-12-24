@@ -65,5 +65,6 @@ export function vehicleFor(m, a) {
 export function beastFor(m, kind, seed) {
   const d = n => noise(seed, n); if (kind === 'sheep') return d(641) < m.goats ? { kind: 'goat', dress: pick([['#2f2822', '#1c1613'], ['#8a6a48', '#4a3626'], ['#d8cdb8', '#8f8474'], ['#a5896a', '#2e2620'], ['#6a4a34', '#d0c4ae']], d(642)), size: .92 + .2 * d(643) } : { kind, dress: [pick(m.fleeces, d(642)), pick(['#4a3d33', '#8a7a66', '#3f342b', '#cfc2a2'], d(644))], size: .84 + .26 * d(643) };
   if (kind === 'cattle' || kind === 'ox') return { kind, dress: pick(m.herd.coats, d(642)), size: m.herd.size * (kind === 'ox' ? 1 : .8 + .28 * d(643)) };
+  if (kind === 'wolf') return { kind, dress: ['#6f655a', '#4a4038', '#8d8378'], size: .95 + .15 * d(643) };
   return { kind, dress: pick(kind === 'ass' ? [['#8f867a', '#5a5048', '#cfc6b8'], ['#6f655a', '#3f3731', '#b8ae9e'], ['#4a4038', '#2a231e', '#a89c8a']] : [['#6b5140', '#2a201a', '#3a2c24'], ['#54443a', '#1e1714', '#2a211c'], ['#8a7a68', '#4a4038', '#5a4e44'], ['#a08a6c', '#3a2f26', '#6a5a48']], d(642)), size: .92 + .14 * d(643) };
 }

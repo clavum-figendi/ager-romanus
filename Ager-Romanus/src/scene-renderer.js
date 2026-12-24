@@ -20,6 +20,7 @@ import {buildHorizon} from './scene-horizon.js';
 import {createMaterials,createGeometries} from './scene-materials.js';
 import {buildLandscape} from './scene-architecture.js';
 import {createActivity} from './scene-activity.js';
+import {happeningsKey} from './happenings.js';
 import {cityPicture} from './military-picture.js';
 import {createArtResources} from './scene-art.js';
 
@@ -170,7 +171,7 @@ export class Renderer{
   const signature=sceneSignature(world,this.definitions);if(signature!==this.signature||this.forceRebuild){this.signature=signature;this.forceRebuild=false;this.rebuild();}else{this.activity?.setWorld?.(world,this.military);this.activity?.update(this.animationTime);}
   const posts=signals(world);
   const relay=posts.length?posts.map(e=>e.data.tile).join(',')+':'+network(world).live.map(t=>t.id).join(','):'';
-  const activityKey=`${patrol(world).join(",")}/${(world?.herds||[]).map(h=>`${h.species}:${Math.min(88,h.count)}`).join(',')}/${(world?.fires||[]).map(f=>f.tile+':'+f.intensity).join(',')}/${(world?.festivalUntil??0)>(world?.day??0)}/${this.military.key}/${relay}`;
+  const activityKey=`${patrol(world).join(",")}/${(world?.herds||[]).map(h=>`${h.species}:${Math.min(88,h.count)}`).join(',')}/${(world?.fires||[]).map(f=>f.tile+':'+f.intensity).join(',')}/${(world?.festivalUntil??0)>(world?.day??0)}/${this.military.key}/${relay}/${this.world?.map?happeningsKey(world,this.definitions):''}`;
   if(this.world?.map&&activityKey!==this.activityKey){this.activityKey=activityKey;this.rebuildActivity();}
   if(old!==next){this.mapDimensions=next;this.resetCamera();}
   if(this.world?.map){this.art?.setSeason?.(this.world.day,snowDepth(this.world));this.applyLight();}
@@ -237,7 +238,9 @@ export class Renderer{
   return this.budget==='high'&&this.span<13?{x:this.target.x,z:this.target.z,reach:2+this.span*Math.max(1,.62*this.width/this.height)}:null;
  }
  closeFigures(){return this.quality!=='low'&&(!!this.walk||this.span<22);}
- rebuildActivity(){const resume=this.tracking&&this.unit?.journey?.grain;this.detailedFigures=this.closeFigures();this.clearActivity();if(!this.world?.map)return;this.activity=createActivity(this.world,this.definitions,this.heights,this.geometries,this.materials,this.budget==='economy'?'low':this.quality,this.military,this.detailedFigures);this.activity.update(this.animationTime,this.camera);this.scene.add(this.activity.group);if(resume)this.trackGrain();}
+ rebuildActivity(){const resume=this.tracking&&this.unit?.journey?.grain;this.detailedFigures=this.closeFigures();this.clearActivity();if(!this.world?.map)return;this.activity=createActivity(this.world,this.definitions,this.heights,this.geometries,this.materials,this.budget==='economy'?'low':this.quality,this.military,this.detailedFigures,this.art,this.held??null);this.activity.update(this.animationTime,this.camera);this.scene.add(this.activity.group);if(resume)this.trackGrain();}
+ /** While a scene is played in the town, nothing else of its size goes on at that parcel. */
+ hold(tile){if(this.held===tile)return;this.held=tile;if(this.world?.map)this.rebuildActivity();}
  setDefinitions(definitions){this.definitions=definitions;this.forceRebuild=true;if(this.world)this.setWorld(this.world);}
  setOverlay(name){this.overlay=['ownership','food','access','resources','density'].includes(name)?name:'none';this.customOverlay=null;this.updateOverlay();}
  setCustomOverlay(cells){if(cells!==null&&(!Array.isArray(cells)||cells.length>16384||cells.some(c=>!Number.isSafeInteger(c.id)||!/^#[a-fA-F0-9]{6}$/.test(c.color))))throw new Error('Invalid extension overlay');this.customOverlay=cells===null?null:cells.map(c=>({id:c.id,color:c.color}));this.updateOverlay();}

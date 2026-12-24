@@ -1,5 +1,27 @@
 # Ager Romanus handoff
 
+## 2.3.0 · What is going on
+
+Reports, petitions, answers and states of the town are drawn at a place for a number of days. No rule, order or save format changed: everything is worked out from the record each time it is drawn.
+
+### Where things are
+
+* **What and where**: `src/happenings.js`. `RULES` gives each title a scene, a place, its days, and what a yes turns it into; `REFUSED` recognises a no by the words of the choice; `gather` adds what comes from the journal (games, speeches) and from levels (food, favour, epidemic, polling day). `stand` finds the ground: `room` searches free rectangles with a table of sums. A new petition needs one line in `RULES`, or it gets a crier in the forum for three days.
+* **How it looks**: `src/scene-happenings.js`. `THINGS` are drawn with the builder's tools, `SCENES` place them and their people in metres about a spot whose -z looks at the house concerned. `scene-activity.js` turns the people into ordinary actors, so the bodies of the street, picking and night all apply. `art.thing` caches shapes; `plainWork` is the material for the economy budget.
+* **When it is redrawn**: `happeningsKey` is part of `activityKey` in `scene-renderer.js`. It changes about once in seven days, and a rebuild takes some 50 ms on a software rasteriser.
+* **The forum as a stage**: `src/stage/real-forum.js` offers the same tools as `set.js` but stands in the renderer's scene; `walker.film` lends it the walker's camera. `contio-scene.js` uses it when it is given a `host` with a finished forum, and otherwise the painted square. `assembly(w)` in `contio-ui.js` gives turnout and temper.
+* **The town behind the course**: `src/stage/town-seen.js`. The town is turned and moved up behind the stand of honour, so its distance and compass bearing are not those of the map.
+
+### Checks
+
+Unit: 1,128 of 1,129 pass and one is skipped. Browser: 95 of 97 passed in one run; `extension-import-race` and `frontiers-integrated` ran out of time under load and pass alone. New: `tests/happenings.test.js`. Saves and replays of 1.88 in all twenty-one campaigns go on to the same state hash. The built file runs a race and a speech without errors.
+
+### Known and left alone
+
+* Which house has mourners or rubble is picked by number: the rules do not say whose it is.
+* One scene of a kind is shown at a time, and twelve at most.
+* District health and unrest that act on the rules (item 4 of the plan) are not begun; they would be for new campaigns only.
+
 ## 2.2.0 · Many countries
 
 Places, peoples, means, age and upkeep now change what is drawn; the rooms, the circus and the forum were remade. No rule, order or save format changed. As in 2.1 the town, country and rooms use all this only for the `high` budget.

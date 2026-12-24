@@ -1,0 +1,81 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from 'three';
+import { startCampaign, scenarios } from '../tools/start-campaign.mjs';
+import { advance, command, stateHash } from '../src/sim.js';
+import { getBuildings } from '../src/content.js';
+import { happenings, eventPlace, bustle, ruleOf, squareOf, courseOf } from '../src/happenings.js';
+import { SCENES, THING_NAMES, thingShape } from '../src/scene-happenings.js';
+import { createActivity } from '../src/scene-activity.js';
+import { terrainHeights } from '../src/scene-model.js';
+import { insideCircuit } from '../src/town-circuit.js';
+import { assembly } from '../src/contio-ui.js';
+import { townSeen } from '../src/stage/town-seen.js';
+
+const campaign = (id = 'harbor') => { const w = startCampaign(id); return [w, getBuildings(w)]; };
+let serial = 1e6;
+const report = (w, title, text = 'x', severity = 'significant') => w.events.unshift({ id: ++serial, day: w.day, category: 'politics', severity, title, text });
+const bare = w => { w.events = []; w.decisions = []; return w; };
+const shape = new THREE.BoxGeometry(), skin = new THREE.MeshBasicMaterial(), any = value => new Proxy({}, { get: () => value });
+const drawn = (w, defs, quality = 'high', art = null, held = null) => createActivity(w, defs, terrainHeights(w.map, w.geography), any(shape), any(skin), quality, null, false, art, held);
+
+test('every report of two years has a place, and looking for it leaves the campaign untouched', () => {
+  const [w, defs] = campaign('cosa-218'); let seen = 0;
+  for (let d = 0; d < 720; d += 10) {
+    advance(w, 10); const before = stateHash(w);
+    happenings(w, defs); for (const ev of w.events) { if (w.day - ev.day > 10) break; const tile = eventPlace(w, defs, ev); assert.ok(w.map.tiles[tile], ev.title); seen++; }
+    assert.equal(stateHash(w), before);
+    for (const d of [...w.decisions]) command(w, { type: 'decide', id: d.id, choice: d.choices[0].id });
+  }
+  assert.ok(seen > 40);
+});
+test('a scene lasts while its petition waits; a refusal ends it and consent changes it', () => {
+  const [w, defs] = campaign(); bare(w); const scenes = () => happenings(w, defs).map(h => h.scene);
+  report(w, 'Players at the gate'); w.decisions.push({ id: 'p', kind: 'players', title: 'Players at the gate', text: '', choices: [], expires: w.day + 40 });
+  assert.deepEqual(scenes(), ['players']); w.day += 20; assert.deepEqual(scenes(), ['players'], 'still waiting');
+  w.decisions = []; report(w, 'The council answers', 'Players at the gate: Hire them for the town · 40 coins'); assert.deepEqual(scenes(), ['play']);
+  w.events[0].text = 'Players at the gate: Send them on'; w.day++; assert.deepEqual(scenes(), []);
+});
+test('an army camps outside the walls, and the people meet before the hall of the forum, in every town', () => {
+  for (const id of scenarios) {
+    const [w, defs] = campaign(id); bare(w); const forum = squareOf(w, defs), course = courseOf(w, defs);
+    if (forum) { const hall = w.map.tiles[forum.tile]; assert.ok(Math.abs(Math.hypot(forum.x - hall.x - .5, forum.z - hall.y - .5) - 1.5) < 1e-6, id); }
+    if (course?.wide) { const t = w.map.tiles[Math.floor(course.z) * w.map.width + Math.floor(course.x)]; assert.ok(!insideCircuit(w.map, t) && !t.building, id); }
+    report(w, 'An army will winter here'); report(w, 'The council answers', 'An army will winter here: A camp outside the walls, fed from the granary');
+    const camp = happenings(w, defs).find(h => h.scene === 'camp'); assert.ok(camp, id); assert.ok(!insideCircuit(w.map, w.map.tiles[Math.floor(camp.z) * w.map.width + Math.floor(camp.x)]), id);
+  }
+});
+test('every scene can be put up, with people on dry land, and fewer of them on a plain machine', () => {
+  const titles = { crier: 'New consuls at Rome', camp: null, circus: null, play: null, assembly: null, poll: null }, named = new Set(Object.keys(titles)), pieces = new Set();
+  const art = { house: true, materials: { edifice: skin }, thing: name => { pieces.add(name); return shape; } };
+  const [w, defs] = campaign(); bare(w);
+  for (const [i, scene] of Object.keys(SCENES).entries()) {
+    const rule = PROBES.find(t => ruleOf(t)?.[1] === scene); if (!rule && !named.has(scene)) assert.fail('no report leads to ' + scene);
+    bare(w); w.journal = w.journal.filter(e => !['games.open', 'civic.speech'].includes(e.command.type)); w.day = 5 + i;
+    if (scene === 'circus' || scene === 'play') w.journal.push({ day: w.day, seq: 1e6, command: { type: 'games.open', show: scene === 'circus' ? 'circus' : 'comedy', purse: 1, grant: true, bread: true } });
+    else if (scene === 'assembly') w.journal.push({ day: w.day, seq: 1e6, command: { type: 'civic.speech', lines: '00000', voices: '00000', heard: '99999' } });
+    else if (scene === 'poll') w.day = w.society.offices[0].nextElection;
+    else if (scene === 'camp') { report(w, 'An army will winter here'); report(w, 'The council answers', 'An army will winter here: A camp outside the walls'); }
+    else report(w, rule ?? titles[scene]);
+    const found = happenings(w, defs).find(h => h.scene === scene); assert.ok(found, scene);
+    const full = drawn(w, defs, 'high', art), plain = drawn(w, defs, 'low', art), folk = a => a.actors.filter(x => x.happening?.scene === scene);
+    for (const a of folk(full)) { assert.ok(Number.isFinite(a.matrix.elements[12] + a.matrix.elements[13] + a.matrix.elements[14]), scene); if (a.kind === 'bystander' || a.kind === 'porter') assert.notEqual(w.map.tiles[Math.floor(a.z) * w.map.width + Math.floor(a.x)].terrain, 'water', scene); }
+    assert.ok(folk(full).length > 0, scene + ' has people'); assert.ok(folk(plain).length <= folk(full).length, scene); assert.equal(folk(drawn(w, defs, 'high', art, found.tile)).length, 0, scene + ' makes way for a stage');
+    assert.match(full.describe(folk(full)[0])?.title ?? '', /./, scene); full.dispose(); plain.dispose();
+  }
+  for (const name of THING_NAMES) if (!pieces.has(name)) assert.fail(name + ' is drawn nowhere');
+});
+const PROBES = ['Damp and rats in the stores', 'Dealers hold back grain', 'Brigands in the hills', 'The last sheaf', 'A country shrine needs a roof', 'Hail flattens the fields', 'Locusts on the wind', 'Wolves among the flocks', 'A wreck on the shore', 'Storm-bound ships', 'Players at the gate', 'An army will winter here', 'The earth shakes', 'The river is over its banks', 'Pestilence in the town', 'The tributum is due', 'Rome calls for the colony’s contingent', 'Convoy safely arrived', 'Settlers ask for a place', 'Households leave', 'A caravan from Sora', 'A Greek schoolmaster', 'Boundary stones moved', 'Envoys of the Aequi', 'Moneylenders call in their loans', 'Labourers down tools', 'The fullers ask for a collegium', 'Captives for sale', 'A prodigy', 'Harvest gathered', 'No burial ground', 'The road to Sora is cut', 'A son is born to the house'];
+test('every thing put up has a shape, and a plainer twin', () => {
+  for (const name of THING_NAMES) { const g = thingShape(name, { hues: ['red', 'cream'] }, 2), n = g.attributes.position; assert.ok(n.array.every(Number.isFinite), name); assert.ok(g.userData.plain.attributes.position.count <= n.count, name); }
+});
+test('hunger, sickness and numbers show in the streets, and in the crowd before a speech', () => {
+  const [w] = campaign(), usual = bustle(w), calm = assembly(w);
+  w.population *= 3; assert.ok(bustle(w) > usual); w.population /= 3;
+  for (const c of w.cohorts) c.food = 30; w.factions[0].support = 20; const sour = assembly(w);
+  assert.ok(bustle(w) < usual && sour.turnout < calm.turnout && sour.mood[0] < -.5 && sour.mood[0] < calm.mood[0]);
+  w.settlement.world.epidemic = { day: 0 }; assert.ok(bustle(w) < usual / 1.5);
+});
+test('the town stands behind the racecourse and never on it', () => {
+  for (const id of ['cosa-218', 'lugdunum-43', 'harbor']) { const [w, defs] = campaign(id), town = townSeen(w, defs); if (!town) continue; assert.ok(town.pieces.filter(o => o.house !== undefined).length > 5, id); for (const o of town.pieces) assert.ok(Math.abs(o.x) >= 118 - 1e-6 || Math.abs(o.z) >= 84 - 1e-6, id); }
+});

@@ -1,5 +1,23 @@
 # Ager Romanus · Changelog
 
+## 2.3.0 · What is going on
+
+What the reports say is now to be seen, from above and on foot. Nothing about the rules has changed, and saves and replays carry on as they were.
+
+**In the town**
+
+- **Thirty-four scenes** stand for petitions, news and the state of the town, each at its place and for its own number of days. A petition's scene stays while the petition waits. A yes changes it (the players get their stage, the army its camp, the shrine its roof); a refusal ends it.
+- **Marks on the map** show the weightier ones. A mark leads to the parcel, or to the council if an answer is awaited. Every line in the town reports can now be looked up on the map.
+- **On foot** the strip names what you are standing beside, and petitioners can be answered on the spot. One petitioner stands in the forum for every petition, up to five.
+- **Hunger, sickness, low favour, voting day** and a speech just given show without any report.
+- **Traffic** follows population, food and health.
+
+**Speeches, plays and races**
+
+- **Your own forum** is the stage for speeches and plays, with the town's own buildings, streets and light. Before, it was a square made up for the occasion.
+- **The crowd** follows the size, food and health of the town, and each group shows from the first word what it thinks of you.
+- **The racecourse** is laid out in a real field outside the walls, with your houses, temples and walls behind the stand. It stays on the map for twelve days, with races on the first three.
+
 ## 2.2.0 · Many countries
 
 Towns, land and people now differ as their countries did. Nothing about the rules has changed, and saves and replays carry on as they were.

@@ -18,7 +18,7 @@ const PEOPLE = ['tunica', 'toga', 'palla', 'miles', 'bellator', 'legionary', 'ru
 /** Those whose heads are covered keep the head they were modelled with; a portrait's hair would come through the hat. */
 const HATTED = new Set(['rusticus', 'paenula', 'punicus', 'veles', 'chiton', 'pirata']);
 /** Shape, height at the withers in metres as it is modelled and as it stands. */
-const BEASTS = { mule: [horseShape, 1.42, 1.33], ass: [horseShape, 1.42, 1.06], ox: [oxShape, 1.42, 1.36], cattle: [oxShape, 1.42, 1.3], sheep: [sheepShape, 1.32, .68], goat: [goatShape, 1.4, .72], dog: [dogShape, 1.3, .58] };
+const BEASTS = { mule: [horseShape, 1.42, 1.33], ass: [horseShape, 1.42, 1.06], ox: [oxShape, 1.42, 1.36], cattle: [oxShape, 1.42, 1.3], sheep: [sheepShape, 1.32, .68], goat: [goatShape, 1.4, .72], dog: [dogShape, 1.3, .58], wolf: [dogShape, 1.3, .78] };
 
 /**
  * `fine` asks for the smoother bodies; `crowd` is how many people may be shown at once; `world` gives the place its people and
@@ -61,13 +61,13 @@ export function createCompany(scene, fine, crowd = 120, { world = null, art = nu
     for (const a of actors) {
       if (!a.near) continue;
       a.matrix.decompose(spot, turn, size);
-      const scale = size.x, s = a.seed, { stock, people, team } = settled(a), walking = a.moving !== false && a.kind !== 'seller' && !DOING[a.kind], far = Math.hypot(spot.x - eye.x, spot.z - eye.z, spot.y - eye.y), big = a.military && !a.stock ? 1.12 : 1;
+      const scale = size.x, s = a.seed, { stock, people, team } = settled(a), walking = a.moving !== false && a.kind !== 'seller' && !DOING[a.kind] && !a.clip, far = Math.hypot(spot.x - eye.x, spot.z - eye.z, spot.y - eye.y), big = a.military && !a.stock ? 1.12 : 1;
       // A man stooping to the row bends his back; the figure he replaces was tipped as a whole.
       const stance = a.kind === 'fieldhand' ? upright.setFromAxisAngle(up, a.facing) : turn, place = (x, y, z, k, girth = 1) => at.compose(spot, stance, size.setScalar(scale)).multiply(local.makeTranslation(x, y, z)).scale(size.set(k * girth / scale, k / scale, k * girth / scale));
       if (stock) vehicle(a, stock);
       const crew = stock?.crew; for (const [k, b] of (crew ?? a.bodies ?? []).entries()) {
         const { kind, wear } = people[Math.min(k, people.length - 1)] ?? { kind: 'tunica', wear: dressFor(manners, 'tunica', s, k) }, arms = ARMED.has(kind), seated = !crew && b.y > .05;
-        const clip = crew ? b[3] : seated ? 'ride' : arms ? a.tilt ? 'stand' : a.kind === 'fighter' && !a.cheer ? 'strike' : walking ? 'march' : 'guard' : walking ? 'walk' : DOING[a.kind] ?? 'stand';
+        const clip = crew ? b[3] : seated ? 'ride' : arms ? a.tilt ? 'stand' : a.kind === 'fighter' && !a.cheer ? 'strike' : walking ? 'march' : 'guard' : walking ? 'walk' : a.clip ?? DOING[a.kind] ?? 'stand';
         const own = n => ((s * 7 + k * 13) * n % 17) / 17, pace = (clip === 'walk' || clip === 'march' ? 1.05 : clip === 'strike' ? .62 : clip === 'hoe' ? .5 : .34) * (.9 + .2 * own(3)), row = moves.row(clip, time * pace + s * .37 + k * .21), tall = adult * big * (b.v === 'child' ? .56 + .2 * own(5) : b.v === 'woman' ? .89 + .09 * own(5) : .94 + .13 * own(5)), girth = .92 + .22 * own(11);
         if (crew) place(b[0] * adult * stock.size, b[1] * adult * stock.size, b[2] * adult * stock.size, tall, girth); else place(b.x, seated ? b.y - .02 : b.y, b.z, tall, girth);
         if (far < CLOSE && !HATTED.has(kind) && put(`${kind}+`, row, wear)) put(`head${(b.v === 'woman' ? 3 : 0) + s % 3}`, row, ['#ffffff', '#ffffff', '#ffffff', wear[3]]); else put(kind, row, wear);

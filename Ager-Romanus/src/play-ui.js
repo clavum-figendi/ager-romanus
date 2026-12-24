@@ -2,6 +2,7 @@
 import { openLayer, stageQuality, cannotStage } from './stage/layer.js';
 import { StageSound } from './stage/stage-sound.js';
 import { landscapeOf } from './stage/landscape.js';
+import { assembly } from './contio-ui.js';
 import { escapeHTML as e } from './view.js';
 
 /** Each moment: what is seen, who does what, where the eye is, and how the benches take it: [households, council, priests]. */
@@ -19,12 +20,12 @@ const PLOTS = {
     ['He kneels at the altar where his son was killed. Then the pipe stops, and for a moment so does the town.', ['acclaim', 'listen', 'listen'], 'crowd', [.6, 1, .8]]
   ]
 };
-export async function runPlay(w, show, { settings, sound }) {
+export async function runPlay(w, show, { settings, sound, host = null }) {
   const layer = openLayer('contio', 'The play'), { ui } = layer, noise = new StageSound(sound), moments = PLOTS[show];
   ui.innerHTML = '<p class="stage-wait">The pipe is tuning<small>Carpenters are still on the stage</small></p>';
   await new Promise(done => requestAnimationFrame(() => setTimeout(done, 30)));
   let scene;
-  try { scene = (await import('./stage/contio-scene.js')).createContioScene(layer.canvas, { seed: w.seed + w.day, quality: stageQuality(settings.graphicsQuality), place: landscapeOf(w), reduced: settings.reducedMotion, play: show }); }
+  try { scene = (await import('./stage/contio-scene.js')).createContioScene(layer.canvas, { seed: w.seed + w.day, quality: stageQuality(settings.graphicsQuality), place: landscapeOf(w), reduced: settings.reducedMotion, play: show, host, ...assembly(w) }); layer.root.classList.toggle('live', scene.real); }
   catch (err) { console.warn(cannotStage, err); layer.close(); return; }
   layer.onSize(scene.size); layer.onSlow(scene.ease); scene.lift(.09); noise.open();
   await new Promise(done => {

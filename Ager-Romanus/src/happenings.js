@@ -1,0 +1,196 @@
+// What is going on in the town, and where. Every report, petition, answer and state of the town is given a place on the map and
+// a number of days, so that it can be seen from above, met on foot and found from the news. Read from the record and never
+// written to it: the same campaign always shows the same things, and a save knows nothing of them.
+import { noise, visualFor } from './scene-model.js';
+import { townMask, wallPieces } from './town-circuit.js';
+import { frontage } from './town-streets.js';
+import { foodSummary } from './food-summary.js';
+import { lastGames } from './games.js';
+import { lastSpeech } from './contio.js';
+
+const ROLES = { granary: ['granary', 'warehouse', 'forum'], temple: ['temple', 'shrine', 'forum'], market: ['market', 'macellum', 'forum'], forum: ['forum', 'basilica', 'curia'], workshop: ['workshop', 'pottery', 'smithy', 'market', 'forum'], pasture: ['pasture', 'farm'], quay: ['landing', 'harbor', 'shipyard', 'fishery'] };
+/** Scenes that need more than one parcel of open ground: across and deep. */
+const SPREAD = { camp: [4, 3], circus: [18, 8], assembly: [3, 2], poll: [3, 2], play: [3, 2], players: [2, 2], settlers: [2, 2], caravan: [2, 1] };
+
+/**
+ * [title, scene, where, days while it is news, days it goes on once the council has said yes].
+ * The first line that fits a title is the one that counts. A petition's scene stands for as long as the petition waits.
+ */
+const RULES = [
+  [/^Damp and rats|^Grain spoils|^Flooded stores/, 'stores', 'granary', 8, 12],
+  [/^Dealers hold back|^Grain is becoming dear|^Grain is dear|^Farmers ask for a reserve|^Free grain|^Cheap grain/, 'queue', 'granary', 10, 10],
+  [/^Brigands|^War bands on|^Pirate ships off|^The Boii attack|^The Aequi|village burns|burn the farms|estate is plundered|^Pirates strike|taken off Cosa|^Hannibal at the gates/, 'flight', 'gate', 12, 12],
+  [/^A feast|^The last sheaf|^The civic feast|^A rival feasts|grain dole|^Guests at/, 'feast', 'temple', 3, 4],
+  [/^A country shrine/, 'shrine', 'country', 4, 40],
+  [/^Hail/, 'hail', 'field', 24, 24],
+  [/^Locusts/, 'locusts', 'field', 14, 10],
+  [/^Wolves/, 'wolves', 'pasture', 12, 20],
+  [/^A wreck/, 'wreck', 'shore', 40, 40],
+  [/^Storm-bound|^A gale on|^A foreign ship|offers a cargo|needs crews|^The Adriatic|pilots$/, 'ships', 'water', 12, 8],
+  [/^Players at/, 'players', 'gate', 3, 5, 'play', 'forum'],
+  [/winter here|^Winter quarters|winters at|falls back on|^The consul marches|^A column on|soldiers’? ?$|legions? marches/, 'billet', 'gate', 6, 80, 'camp', 'country'],
+  [/earth shakes|arthquakes/, 'quake', 'home', 30, 70],
+  [/^The river is|^Low ground floods|swollen water/, 'flood', 'bank', 24, 30],
+  [/^Pestilence|ever among|summer fever/, 'sick', 'home', 20, 30],
+  [/tributum|censors|^The census|governor orders|^Apronius|harbour dues|^Tolls|civic roll|admire our silver/, 'table', 'forum', 8, 8],
+  [/contingent|recruitment|ervice cohort|^Men called|^The dilectus|^The army marches|^The men return|volunteers/, 'muster', 'gate', 5, 6],
+  [/legions need|^Grain contracted|^Convoy safely|^Material delivered|^Grain held|convoy delayed|^Grain reaches/, 'porters', 'quay', 4, 6],
+  [/new households|^Settlers|^More settlers|^Veterans|^New households|exiles|^Three hundred|^Land for the/, 'settlers', 'gate', 8, 30],
+  [/^Households leave|^Runaways/, 'leaving', 'gate', 5, 5],
+  [/caravan from|market day|fair$|Volcae/, 'caravan', 'market', 8, 6],
+  [/schoolmaster/, 'school', 'forum', 4, 90],
+  [/^Boundary|^The size of|^Lots on|surveyors/, 'survey', 'field', 10, 25],
+  [/^Envoys|asks for help|^A match with|^Games at|^A festival at|^The old |^Twelve colonies|^Two cities|^The islanders|^An agreement|^Aid dispatched|drove you out/, 'envoys', 'forum', 8, 3],
+  [/indebted|^Moneylenders|brings a charge|^A suit/, 'lenders', 'forum', 8, 6],
+  [/^Labourers|stirs the forum|canvasses against|^Commons under|another Henna/, 'protest', 'forum', 6, 3],
+  [/fullers/, 'fullers', 'workshop', 6, 40],
+  [/^Captives/, 'captives', 'market', 8, 5],
+  [/rodigy|pontifices|^The auspices|^Hannibal|Cannae|Trebia|Trasimene|for Jupiter|Great Mother|founder is dead|sacrifice/, 'sacrifice', 'temple', 4, 5],
+  [/^Harvest gathered/, 'harvest', 'field', 14, 14],
+  [/^No burial/, 'burial', 'country', 5, 5],
+  [/^The road to .* cut|bridge lies broken|^The ferry|crossing$/, 'roadworks', 'gate', 8, 30],
+  [/is born|comes of age/, 'family', 'home', 3, 3]
+];
+/** What a refusal sounds like: nothing more is to be seen of the matter. */
+const REFUSED = /^(Refuse|Decline|Send (them|him|it) (on|away)|Not this year|Later|Ignore|Dismiss|Let it pass|Let them pass$|Let others|Let each|Make do|Pass$|Forbid|They must|Leave|Plead|Discourage|Postpone|Stand firm|Contracts are|Keep existing|It is the|Carry on|Trust to|Wait|The granary cannot|Denounce|Speak against|Resist|Stay silent|Ask your patron)/;
+/** Where a report without a scene of its own is to be looked up, by its category. */
+const HOME_OF = { politics: 'forum', administration: 'forum', law: 'forum', region: 'gate', religion: 'temple', economy: 'market', agriculture: 'field', population: 'forum', environment: 'forum', construction: 'forum' };
+const ANSWER = 'The council answers', MOST = 12;
+/** Those that are looked at first when there are more than can be shown. */
+const WEIGHT = { circus: 5, assembly: 5, poll: 5, play: 4, camp: 4, flood: 4, sick: 4, quake: 4, queue: 3, protest: 3, flight: 3, crier: 0, porters: 0, family: 0, table: 1 };
+
+export const ruleOf = title => RULES.find(([re]) => re.test(title)) ?? null;
+
+// ── Places ──
+let known = null;
+function placesOf(w, defs) {
+  const { map } = w, { tiles, width: W, height: H } = map, place = w.geography?.placeId; let sign = W;
+  for (let i = 0; i < tiles.length; i++) { const t = tiles[i]; if (t.building || t.road) sign = Math.imul(sign ^ i, 16777619) + (t.building ? t.building.progress === 100 ? 2 : 1 : 3) | 0; }
+  if (known?.map === map && known.sign === sign) return known;
+  const mask = townMask(map), at = (x, y) => x >= 0 && y >= 0 && x < W && y < H ? tiles[y * W + x] : null, by = new Map();
+  for (const t of tiles) if (t.building?.progress === 100) { const v = visualFor(t.building.type, defs); if (!by.has(v)) by.set(v, []); by.get(v).push(t); }
+  const heart = by.get('forum')?.[0] ?? [...by.values()].flat()[0] ?? tiles[(H >> 1) * W + (W >> 1)], far = t => Math.hypot(t.x - heart.x, t.y - heart.y), nearest = list => list.reduce((a, b) => !a || far(b) < far(a) ? b : a, null);
+  const role = Object.fromEntries(Object.entries(ROLES).map(([k, kinds]) => [k, nearest(by.get(kinds.find(v => by.has(v))) ?? []) ?? null]));
+  const gates = wallPieces(map, { place }).filter(p => p.kind === 'gate').map(p => tiles[Math.min(H - 1, Math.max(0, Math.floor(p.y))) * W + Math.min(W - 1, Math.max(0, Math.floor(p.x)))]);
+  // An open town has no gate: its people are met where the road leaves the last houses.
+  const verge = tiles.filter(t => t.road && !mask[t.id] && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([x, y]) => mask[(t.y + y) * W + t.x + x])), wet = t => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([x, y]) => at(t.x + x, t.y + y)?.terrain === 'water');
+  const banks = tiles.filter(t => t.terrain !== 'water' && !t.building && !t.road && wet(t)), sea = banks.filter(t => t.ground === 'shore' || [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([x, y]) => at(t.x + x, t.y + y)?.ground === 'sea'));
+  // The lots of the square that hold the market stalls are taken (scene-architecture.js sets them out).
+  const forum = by.get('forum')?.[0], stalls = t => !!forum && t.id % 3 === 1 && Math.max(Math.abs(t.x - forum.x), Math.abs(t.y - forum.y)) <= 1, open = t => !!t && !t.building && !t.road && t.terrain === 'grass' && t.ground !== 'marsh' && !stalls(t);
+  return known = { map, sign, mask, at, heart, far, role, homes: by.get('housing') ?? [], open, gate: nearest(gates) ?? nearest(verge) ?? heart,
+    field: nearest(tiles.filter(t => t.terrain === 'field' && !t.building && !t.road)), bank: nearest(banks), shore: nearest(sea) ?? nearest(banks), rooms: new Map() };
+}
+/** The nearest free piece of open ground `wide` by `deep` to a parcel: from a table of sums, so that each trial costs four sums. */
+function room(p, from, wide, deep, outside, taken, clear = 0) {
+  const { width: W, height: H, tiles } = p.map, key = outside ? 'out' : 'in';
+  if (!p.rooms.has(key)) {
+    const sums = new Int32Array((W + 1) * (H + 1));
+    for (let y = 0; y < H; y++) for (let x = 0, row = 0; x < W; x++) { const t = tiles[y * W + x]; row += p.open(t) && (!outside || !p.mask[t.id]) ? 1 : 0; sums[(y + 1) * (W + 1) + x + 1] = sums[y * (W + 1) + x + 1] + row; }
+    p.rooms.set(key, sums);
+  }
+  const sums = p.rooms.get(key); let best = null, least = outside ? 60 : 9;
+  // Outside, a thing stands a little way off; and a long one lies along the walls rather than end on to them.
+  for (const [w, d] of wide === deep ? [[wide, deep]] : [[wide, deep], [deep, wide]]) for (let y = 1; y + d < H; y++) for (let x = 1; x + w < W; x++) {
+    const cx = x + w / 2, cy = y + d / 2, off = Math.hypot(cx - from.x - .5, cy - from.y - .5) - Math.min(w, d) / 2, far = clear ? Math.abs(off - clear) + (w === d ? 0 : .6 * Math.abs(w > d ? cx - from.x : cy - from.y)) : off; if (far >= least) continue;
+    if (sums[(y + d) * (W + 1) + x + w] - sums[y * (W + 1) + x + w] - sums[(y + d) * (W + 1) + x] + sums[y * (W + 1) + x] !== w * d) continue;
+    if (taken.some(b => x < b[2] && x + w > b[0] && y < b[3] && y + d > b[1])) continue;
+    best = [x, y, x + w, y + d]; least = far;
+  }
+  return best;
+}
+/** The middle of a house as it is drawn, turned so that +z runs out of its door. */
+export const doorOf = (map, t) => { const { turn, shift } = frontage(map, t); return { x: t.x + .5 + shift[0], z: t.y + .5 + shift[1], turn }; };
+/** The side of the forum on which most ground lies open: the hall looks out over it. */
+function frontOf(p, t) {
+  return [[0, 1], [1, 0], [0, -1], [-1, 0]].map(([x, y]) => [x, y, [1, 2].reduce((n, j) => n + [-1, 0, 1].filter(i => { const o = p.at(t.x + x * j - y * i, t.y + y * j + x * i); return o && !o.building && o.terrain !== 'water'; }).length * (3 - j), 0)]).reduce((a, b) => b[2] > a[2] ? b : a);
+}
+/** Where a scene stands, and which way: -z of its own frame looks at the house it is about. */
+function stand(p, scene, where, seed, taken) {
+  const [wide, deep] = SPREAD[scene] ?? [1, 1], outside = where === 'gate' || where === 'country';
+  const look = (x, z, t, sideways = false) => { let turn = Math.round(Math.atan2(-(t.x + .5 - x), -(t.y + .5 - z)) / (Math.PI / 2)) * Math.PI / 2; if (sideways && wide > deep !== Math.abs(Math.cos(turn)) > .5) turn += Math.PI / 2; return { x, z, turn }; };
+  if (where === 'home') { const t = p.homes.length ? p.homes[Math.floor(noise(seed, 961) * p.homes.length)] : p.heart; return { ...doorOf(p.map, t), tile: t.id }; }
+  if (['field', 'bank', 'shore', 'water', 'pasture'].includes(where)) {
+    const t = where === 'water' ? p.role.quay ?? p.shore : where === 'pasture' ? p.role.pasture ?? p.field : p[where]; if (!t) return null;
+    // The side the water lies on is where a wreck or a ship is to be looked for.
+    const sea = [[0, -1], [1, 0], [0, 1], [-1, 0]].findIndex(([x, y]) => p.at(t.x + x, t.y + y)?.terrain === 'water'); return { x: t.x + .5, z: t.y + .5, turn: sea < 0 ? 0 : [0, -Math.PI / 2, Math.PI, Math.PI / 2][sea], tile: t.id };
+  }
+  const t = where === 'gate' ? p.gate : where === 'country' ? p.gate : p.role[where] ?? (where === 'quay' ? p.role.granary : p.heart) ?? p.heart;
+  // What the whole town comes to is held before the hall of the forum, on the side where most ground lies open.
+  if (where === 'forum' && wide > 1) {
+    const [dx, dy] = frontOf(p, t);
+    const x = t.x + .5 + dx * 1.5, z = t.y + .5 + dy * 1.5; taken.push([x - 1 - Math.abs(dy) * .5, z - 1 - Math.abs(dx) * .5, x + 1 + Math.abs(dy) * .5, z + 1 + Math.abs(dx) * .5]); return { x, z, turn: Math.atan2(dx, dy), tile: t.id, wide: 3, deep: 2 };
+  }
+  // Smaller matters take a lot on the front of the forum, where the square is seen from.
+  const [fx, fy] = where === 'forum' && t === p.role.forum ? frontOf(p, t) : [0, 0], from = { x: t.x + fx * 1.4, y: t.y + fy * 1.4 };
+  let box = null; for (let k = 0; !box && k < 4; k++) box = room(p, from, Math.max(1, wide - (wide > 6 ? k * 3 : k)), Math.max(1, deep - k), outside, taken, where === 'country' ? 5 : 0);
+  if (!box) return { x: t.x + .5, z: t.y + 1.45, turn: 0, tile: t.id };
+  taken.push(box); const across = box[2] - box[0], down = box[3] - box[1]; return { ...look((box[0] + box[2]) / 2, (box[1] + box[3]) / 2, t, wide !== deep), tile: t.id, wide: Math.max(across, down), deep: Math.min(across, down) };
+}
+
+// ── What is going on ──
+function gather(w) {
+  const found = [], add = (scene, where, from, until, title, text, more) => { if (until > w.day) found.push({ scene, where, from, until, title, text, weight: WEIGHT[scene] ?? 2, ...more }); };
+  const waiting = new Map((w.decisions ?? []).map(d => [d.title, d])), answered = new Map();
+  for (const ev of w.events ?? []) {
+    if (w.day - ev.day > 90) break;
+    if (ev.title === ANSWER) { const cut = ev.text.indexOf(': '); if (cut > 0 && !answered.has(ev.text.slice(0, cut))) answered.set(ev.text.slice(0, cut), { day: ev.day, choice: ev.text.slice(cut + 2) }); continue; }
+    const rule = ruleOf(ev.title), pending = waiting.get(ev.title), answer = pending ? null : answered.get(ev.title);
+    if (!rule) { if (ev.severity === 'urgent' || ev.severity === 'significant') add('crier', 'forum', ev.day, ev.day + 3, ev.title, ev.text, { weight: ev.severity === 'urgent' ? 1 : 0, event: ev.id }); continue; }
+    const [, scene, where, days, after, then = scene, there = where] = rule;
+    if (answer && answer.day >= ev.day) { if (!REFUSED.test(answer.choice)) add(then, there, answer.day, answer.day + after, ev.title, `The council answered: ${answer.choice}`, { event: ev.id }); }
+    else add(scene, where, ev.day, pending ? Math.max(pending.expires, w.day + 1) : ev.day + days, ev.title, ev.text, { event: ev.id, petition: pending?.id, weight: (WEIGHT[scene] ?? 2) + (pending ? 1 : 0) });
+  }
+  const show = w.journal && lastGames(w), speech = w.journal && lastSpeech(w);
+  if (show) show.command.show === 'circus' ? add('circus', 'country', show.day, show.day + 12, 'The games', 'The course is laid out in the field, with benches on either side.') : add('play', 'forum', show.day, show.day + 5, 'The play', 'A stage of boards and a painted front, put up for the days of the play.');
+  if (speech) add('assembly', 'forum', speech.day, speech.day + 2, 'A contio', 'The people are standing where they heard you, and talk it over.');
+  const office = w.society?.offices?.find(o => o.id === w.society.primaryOffice), polled = office && w.society.elections?.filter(e => e.office === office.id).at(-1);
+  if (office && office.nextElection - w.day <= 1 && office.nextElection >= w.day || polled && w.day - polled.day < 2) add('poll', 'forum', w.day - 1, w.day + 1, 'The vote', 'The centuries go up one after another between the ropes and give their tablets.');
+  const fed = w.cohorts?.length ? foodSummary(w) : 100, people = w.factions?.[0]?.support ?? 60, ill = w.settlement?.world?.epidemic;
+  if (fed < 92) add('queue', 'granary', w.day, w.day + 30, 'Waiting for bread', `${100 - fed} of every hundred went short this month.`, { size: Math.min(3, 1 + (92 - fed) / 15) });
+  if (people < 34) add('protest', 'forum', w.day, w.day + 30, 'Discontent', 'Men stand about the forum and do not greet the magistrate.', { size: Math.min(3, 1 + (34 - people) / 12) });
+  if (ill) add('sick', 'home', w.day, w.day + 30, 'Sickness in the town', 'Cypress hangs at the doors. The dead are carried out at dusk.', { size: 3 });
+  // One scene of a kind is enough, the weightiest and newest of them: but each keeps its own place.
+  const best = new Map(); for (const h of found) { const o = best.get(h.scene); if (!o || h.weight > o.weight || h.weight === o.weight && h.from > o.from) best.set(h.scene, h); }
+  return [...best.values()].sort((a, b) => b.weight - a.weight || b.from - a.from || a.scene.localeCompare(b.scene)).slice(0, MOST);
+}
+
+/** The open side of the forum, where the town is called together: null where it has no forum. */
+export function squareOf(w, defs) { const p = placesOf(w, defs); return p.role.forum ? stand(p, 'assembly', 'forum', 0, []) : null; }
+/** The field outside the walls where the course is laid out for the games. */
+export const courseOf = (w, defs) => stand(placesOf(w, defs), 'circus', 'country', 0, []);
+
+let last = null;
+/** The scenes to be drawn now, weightiest first: `{scene, x, z, turn, tile, from, until, title, text, size, seed, wide, deep}` in parcels. */
+export function happenings(w, defs = null) {
+  if (!w?.map?.tiles?.length || !w.events) return [];
+  const places = placesOf(w, defs), key = `${w.day}/${w.events[0]?.id}/${w.decisions?.length}/${w.journal?.length}/${places.sign}`;
+  if (last?.world === w && last.key === key) return last.list;
+  const taken = [], list = [];
+  // Those that need most ground choose first, so that a play is not crowded out of the forum by a money-changer.
+  for (const h of gather(w).sort((a, b) => (SPREAD[b.scene]?.[0] ?? 1) - (SPREAD[a.scene]?.[0] ?? 1))) {
+    const seed = Math.floor(noise(h.event ?? h.from, h.scene.length * 31 + h.scene.charCodeAt(0)) * 8191), at = stand(places, h.scene, h.where, seed, taken);
+    if (at) list.push({ size: 1, ...h, ...at, seed, id: `${h.scene}/${h.event ?? h.from}` });
+  }
+  last = { world: w, key, list }; return list;
+}
+/** What the drawing depends on: a change in it is a change in the street. */
+export const happeningsKey = (w, defs) => happenings(w, defs).map(h => `${h.id}:${h.x}:${h.z}:${Math.round(h.size)}`).join() + '/' + bustle(w);
+/** The parcel a report is about, for the news and its pin: null where there is no town to speak of. */
+export function eventPlace(w, defs, ev) {
+  const burning = /^(The fire spreads|Fire!|A building burned)/.test(ev.title) && w.fires?.[0]; if (burning) return burning.tile;
+  const shown = happenings(w, defs).find(h => h.event === ev.id); if (shown) return shown.tile;
+  const p = placesOf(w, defs), rule = ruleOf(ev.title)?.[2];
+  // Which house a report is about is not known: it is looked up at the forum, not at a house guessed for it.
+  const at = stand(p, 'crier', rule && rule !== 'home' ? rule : HOME_OF[ev.category] ?? 'forum', ev.id, []);
+  return at?.tile ?? null;
+}
+/** What is going on within a few paces of a spot. */
+export function happeningNear(w, defs, x, z, reach = 1.6) {
+  const away = h => Math.hypot(h.x - x, h.z - z) - ((h.deep ?? 1) - 1) / 2;
+  return happenings(w, defs).filter(h => away(h) < reach).sort((a, b) => away(a) - away(b))[0] ?? null;
+}
+/** How full the streets are, in tenths of an ordinary day: more people make more traffic, the sick stay in, the hungry have no errands. */
+export function bustle(w) {
+  const heads = w.population ?? 0; if (!heads) return 10;
+  return Math.max(2, Math.min(16, Math.round(10 * Math.min(1.6, (heads / 500) ** .4) * Math.min(1, .35 + (w.cohorts?.length ? foodSummary(w) : 100) / 145) * Math.min(1, .3 + (w.health ?? 80) / 105) * (w.settlement?.world?.epidemic ? .55 : 1))));
+}
