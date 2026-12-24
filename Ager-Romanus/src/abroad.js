@@ -1,0 +1,75 @@
+// Where the traveller finds himself: the plan of a neighbour's square, of a foreign quay, and of the Roman Forum in the year of the
+// campaign. Pure: metres, the visitor coming in from +z and looking towards -z. Buildings stand on axes, so that walking round them
+// needs only rectangles. Which house stood where in a small town is not known; the Forum follows its dated monuments.
+import { ROME, kindOf, homeOf } from './visit.js';
+import { EMPORIA } from './realm.js';
+import { noise } from './scene-model.js';
+
+const Q = Math.PI / 2;
+/** Whose manner of building and dress a foreign town follows, by the nearest of the places the game knows how to draw. */
+const LIKE = { Massalia: 'corinth', Athens: 'corinth', Rhodes: 'corinth', Delos: 'corinth', Ephesus: 'corinth', Alexandria: 'corinth', Argos: 'corinth', Sicyon: 'corinth', Patrae: 'corinth', Emporiae: 'corinth', Syracuse: 'agyrium', Catina: 'agyrium', Tarentum: 'paestum', Neapolis: 'paestum', Velia: 'paestum', Carthage: 'carthage', Tyre: 'carthage', Gades: 'carteia', Malaca: 'carteia', Tingis: 'carteia', Ebusus: 'carthage', 'Head of the Adriatic': 'aquileia', Apollonia: 'corinth', Rome: 'ostia' };
+export const landOf = (w, to) => { const like = LIKE[homeOf(w, to)]; return like ? { placeId: like } : w.geography; };
+const year = w => w.startYearBCE - Math.floor(w.day / 360);
+/** Sights: what one stands before, `[id, name, latin, x, z, reach, text]`; `id` is where an act is done (visit.js). */
+const sight = (id, name, latin, x, z, reach, text) => ({ id, name, latin, x, z, reach, text });
+
+function rome(w) {
+  const y = year(w), pieces = [], sights = [], before = (n, a, b = null) => y <= n ? a : b, put = (...p) => pieces.push(...p.filter(Boolean));
+  // The south side, on the left hand: Castor, the shops and what was built behind them, Saturn under the hill.
+  put({ kind: 'temple', x: -27, z: 33, turn: Q, size: 1.45, style: { columns: 6, broad: 8.4, wall: 'white', h: 5.4 } }, { kind: 'temple', x: -25, z: -37, turn: Q, size: 1.4, style: { columns: 6, broad: 8, wall: 'cream' } });
+  put(before(169, { kind: 'portico', x: -23, z: 0, turn: Q, long: 46, storeys: 2 }, { kind: 'portico', x: -23, z: 0, turn: Q, long: 46, storeys: 1 }), { kind: 'house', x: -39, z: 14, turn: Q, level: 3 }, { kind: 'house', x: -39, z: -4, turn: Q, level: 3 }, { kind: 'house', x: -39, z: -18, turn: Q, level: 2 });
+  // The north side, on the right: the money-changers' shops, with Fulvius' basilica behind them after 179; the Comitium and the senate house.
+  put({ kind: 'portico', x: 23, z: 10, turn: -Q, long: 40, storeys: y <= 179 ? 2 : 1 }, y <= 179 && { kind: 'hall', x: 37, z: 10, turn: -Q, size: 2 }, { kind: 'curia', x: 33, z: -29, turn: -Q, size: 1.15 }, y <= 184 && { kind: 'hall', x: 33, z: -46, turn: -Q, size: 1.3 }, { kind: 'rostra', x: 17, z: -21, turn: -Q }, { kind: 'comitium', x: 22, z: -29, turn: 0 }, y <= 260 && { kind: 'column', x: 11, z: -16, turn: 0 });
+  // The head of the forum and the hill over it.
+  put({ kind: 'hill', x: -34, z: -94, turn: 0 }, { kind: 'hill', x: 28, z: -98, turn: 0 }, y <= 121 && { kind: 'temple', x: 5, z: -57, turn: 0, size: 1.5, style: { columns: 6, broad: 8.4, wall: 'white' } }, y > 121 && { kind: 'temple', x: 12, z: -54, turn: 0, size: .8, style: { columns: 4 } }, y <= 78 && { kind: 'tabularium', x: 0, z: -75, turn: 0 }, { kind: 'temple', x: -34, z: -86, y: 15.5, turn: 0, size: 2, style: { columns: 6, broad: 8.8, h: 5.4, deck: 1.6 } }, { kind: 'temple', x: 30, z: -90, y: 15.5, turn: 0, size: 1, style: { columns: 4 } });
+  // The lower end, where the Sacred Way comes in: Vesta's round house and the Regia.
+  put({ kind: 'vesta', x: -15, z: 50, turn: 0 }, { kind: 'house', x: 11, z: 55, turn: Math.PI, level: 2 }, y <= 121 && { kind: 'arch', x: 0, z: 61, turn: 0 }, { kind: 'house', x: -30, z: 53, turn: 0, level: 3 }, { kind: 'house', x: 26, z: 52, turn: -Q, level: 3 }, { kind: 'altar', x: 1, z: 6, turn: 0 }, { kind: 'puteal', x: 7, z: 24, turn: 0 }, { kind: 'puteal', x: -6, z: -8, turn: 0 });
+  for (let i = 0; i < 6; i++) put({ kind: 'honour', x: i % 2 ? 9 : -10, z: 20 - i * 6.5, turn: i % 2 ? -Q : Q, who: i });
+  for (let i = 0; i < 7; i++) put({ kind: 'booth', x: i % 2 ? 19.6 : -19.6, z: 26 - i * 5.8, turn: i % 2 ? -Q : Q, trade: i % 3 });
+  for (let i = 0; i < 9; i++) put({ kind: 'house', x: 52 + (i % 2) * 11.6, z: 44 - i * 11.8, turn: -Q, level: 2 + i % 2 }, { kind: 'house', x: -51 - (i % 2) * 11.6, z: 40 - i * 11.8, turn: Q, level: 1 + i % 3 }, y > 179 && { kind: 'house', x: 38 + (i % 3) * .8, z: 40 - i * 7.4, turn: -Q, level: 2 });
+  for (let i = 0; i < 54; i++) { const a = i / 54 * 6.28, r = 78 + (i % 3) * 12.5; if (Math.cos(a) > -.62) put({ kind: 'house', x: Math.sin(a) * r, z: Math.cos(a) * r, turn: Math.round(a / Q) * Q, level: 1 + i % 3, far: true }); }
+  sights.push(sight('curia', 'The senate house', 'Curia Hostilia', 26, -29, 8, `${y <= 80 ? 'Sulla has rebuilt it larger for his three hundred new men.' : 'King Tullus Hostilius is said to have built it.'} The doors stand open so that the sons may listen from the step.`),
+    sight('forum', 'The speakers’ platform', 'Rostra', 13, -21, 7, 'The bronze beaks of the ships of Antium, taken in 338 BCE, are fixed along its front, and the place is named from them.'),
+    sight('temple', 'Below the Capitol', 'Clivus Capitolinus', -12, -46, 9, `The street climbs from Saturn’s temple to Jupiter Best and Greatest. ${y <= 83 && y > 69 ? 'The old temple burned in 83 BCE and the new one is still in its scaffolding.' : 'Its roof can be seen from the whole Forum.'}`),
+    sight(null, 'The temple of Saturn', 'Aedes Saturni', -17, -36, 7, 'The treasury of the Roman people lies in its basement: coin, bronze tablets and the standards of the legions.'), sight(null, 'The temple of Castor', 'Aedes Castoris', -18, 33, 8, 'Vowed by the dictator Postumius at Lake Regillus. The Twins watered their horses at the spring beside it.'),
+    sight(null, y <= 179 ? 'The Aemilian and Fulvian basilica' : 'The butchers’ and bankers’ shops', y <= 179 ? 'Basilica Aemilia et Fulvia' : 'Tabernae novae', 17, 10, 8, y <= 179 ? 'Built by the censors of 179 BCE behind the bankers’ shops. Under its roof a man may do business in the rain.' : 'The butchers have been moved out and the money-changers have moved in. Gilded shields taken from the Samnites hang along the front.'),
+    sight(null, y <= 169 ? 'The Sempronian basilica' : 'The old shops', y <= 169 ? 'Basilica Sempronia' : 'Tabernae veteres', -17, 0, 8, y <= 169 ? 'The censor Tiberius Sempronius Gracchus bought the house of Scipio Africanus and the butchers’ stalls to make room for it (Livy 44.16).' : 'Butchers, and a school among them. Verginius took the knife from one of these stalls (Livy 3.48).'),
+    sight(null, 'The house of Vesta', 'Aedes Vestae', -11, 45, 7, 'Round, as the first huts were round. The fire inside is lit again every first of March and must never go out.'), y <= 121 && sight(null, 'The temple of Concord', 'Aedes Concordiae', 5, -46, 8, 'Opimius built it in 121 BCE after he had Gaius Gracchus and three thousand others killed. Someone wrote on it by night: Discord built this.'),
+    y <= 260 && sight(null, 'The column of Duilius', 'Columna rostrata', 10, -12, 4, 'Set up for the first Roman victory at sea, off Mylae in 260 BCE, with the beaks of the Punic ships on it.'), sight(null, 'The Lacus Curtius', 'Lacus Curtius', -6, -5, 4, 'A dry well where a young man called Curtius rode into the earth in full armour, and it closed over him. That is one of three stories told about it.'));
+  return { pieces, sights: sights.filter(Boolean), start: [2, 57], bounds: [-20, 20, -50, 60], paved: [0, -4, 20, 50] };
+}
+function town(w, to) {
+  const n = w.neighbors[to], p = w.peers.towns[to], seed = to * 41 + w.seed % 97, r = k => noise(seed, k), big = n.population > 1000, pieces = [], sights = [], put = (...x) => pieces.push(...x.filter(Boolean)), side = r(1) < .5 ? 1 : -1;
+  put({ kind: 'shrine', x: 0, z: -27, turn: 0, size: big ? 1.35 : 1.05, seed }, { kind: 'curia', x: -side * 26, z: -6, turn: side * Q, size: big ? 1 : .85 }, { kind: 'store', x: side * 27, z: -8, turn: -side * Q, size: 1.25, seed }, { kind: 'altar', x: 0, z: -13, turn: 0 }, { kind: 'puteal', x: side * 9, z: 5, turn: 0 }, { kind: 'album', x: -side * 15, z: 3, turn: side * .3 });
+  if (big) put({ kind: 'portico', x: side * 22.5, z: 15, turn: -side * Q, long: 24, storeys: 1 }); put({ kind: 'gate', x: 0, z: 46, turn: 0 });
+  for (let i = 0; i < 3; i++) put({ kind: 'honour', x: (i - 1) * 9, z: -17, turn: 0, who: i + seed });
+  for (let i = 0; i < 5; i++) put({ kind: 'booth', x: side * (11 + (i % 2) * 5), z: 21 - i * 4.4, turn: -side * Q, trade: i % 3 });
+  // Its streets: poorer houses where they are hungry or few, better ones where they are building.
+  const fair = p.grown ? 1 : p.hunger ? -1 : 0; for (let i = 0; i < 44; i++) { const lane = i % 11, row = Math.floor(i / 11), x = (lane - 5) * 11.6 + (r(i + 20) - .5) * 2, z = row === 0 ? 34 + r(i) * 2 : -42 - (row - 1) * 11.8; if (row === 0 && Math.abs(x) < 9 || Math.abs(x) < 7 && row === 1) continue; put({ kind: 'house', x, z, turn: row === 0 ? Math.PI : 0, level: Math.max(1, Math.min(3, 2 + fair + (r(i + 70) < .25 ? 1 : r(i + 70) > .7 ? -1 : 0))), far: row > 1 }); }
+  for (let i = 0; i < 10; i++) for (const e of [-1, 1]) put({ kind: 'house', x: e * (40 + (i % 2) * 12), z: 22 - Math.floor(i / 2) * 12.5, turn: -e * Q, level: 1 + Math.floor(r(i * 3 + e) * 3), far: i % 2 === 1 });
+  sights.push(sight('curia', 'The council house', 'Curia', -side * 17, -6, 7, `The council of ${n.name} meets here: old men, mostly, and one who does the talking.`), sight('temple', 'The town’s temple', 'Aedes', 0, -17, 6.5, 'Bronze gifts from its neighbours stand along the step. There is room for another.'),
+    sight('granary', 'The public store', 'Horreum', side * 17, -8, 7, p.hunger ? 'A clerk unlocks it. Two bays of four are swept bare.' : 'A clerk unlocks it and stands back so that you can smell the wheat.'), sight('forum', 'The altar in the square', 'Ara', 0, -9, 4.5, 'What two towns swear to, they swear here, over a pig.'),
+    sight(null, 'The gate', 'Porta', 0, 38, 7, `The road home runs out under it. ${p.men} men can be put on this wall.`));
+  return { pieces, sights, start: [0, 34], bounds: [-20, 20, -19, 40], paved: [0, 4, 19, 24] };
+}
+function port(w, to) {
+  const name = homeOf(w, to), e = EMPORIA[to - 4], seed = to * 53, r = k => noise(seed, k), pieces = [], put = (...x) => pieces.push(...x);
+  put({ kind: 'shrine', x: 14, z: -31, turn: 0, size: 1.5, seed }, { kind: 'quay', x: -13, z: 0, turn: 0 });
+  for (let i = 0; i < 4; i++) put({ kind: 'store', x: 29, z: 22 - i * 13, turn: -Q, size: 1.3, seed: seed + i });
+  for (let i = 0; i < 6; i++) put({ kind: 'ship', x: -19.5 - (i % 2) * 1.4, z: 31 - i * 15.5, turn: i % 3 === 1 ? Math.PI : 0, big: i % 3 === 0, sail: i }); for (let i = 0; i < 5; i++) put({ kind: 'ship', x: -58 - r(i) * 60, z: -90 + i * 44, turn: r(i + 9) * 6, big: i % 2 === 0, sail: i + 3, under: true });
+  for (let i = 0; i < 9; i++) put({ kind: 'booth', x: 11 + (i % 2) * 6, z: 20 - i * 4.2, turn: i % 2 ? Q : -Q, trade: i % 3 }); for (let i = 0; i < 9; i++) put({ kind: 'wares', x: -8.4 + r(i) * 2, z: 32 - i * 8.6, turn: r(i + 5) * 3, load: i % 3 });
+  put({ kind: 'crane', x: -11, z: 6, turn: -Q }, { kind: 'altar', x: 14, z: -18, turn: 0 }, { kind: 'honour', x: 2, z: -21, turn: 0, who: to }, { kind: 'puteal', x: 3, z: 14, turn: 0 }); if (name === 'Alexandria') put({ kind: 'pharos', x: -150, z: -70, turn: 0 }); if (name === 'Rhodes' || name === 'Delos' || name === 'Massalia') put({ kind: 'honour', x: -11, z: -38, turn: Q, who: 2 });
+  for (let i = 0; i < 40; i++) { const row = Math.floor(i / 10), x = row < 2 ? 42 + row * 12 : -6 + (i % 10) * 12, z = row < 2 ? 40 - (i % 10) * 12 : -48 - (row - 2) * 12; if (row >= 2 && x < -8) continue; put({ kind: 'house', x, z, turn: row < 2 ? -Q : 0, level: 1 + Math.floor(r(i + 30) * 3), far: row % 2 === 1 }); }
+  const sights = [sight('quay', 'The quay', 'Crepido', -8, 0, 7, `Crews of six nations sit on the bollards. ${e.note}`), sight('market', 'The market by the harbour', 'Emporium', 13, 8, 9, `What ${name} sells best lies open on the cloths: ${e.offers.join(' and ')}. They will ask you twice what they want.`), sight('temple', 'The temple over the harbour', 'Aedes', 14, -21, 7, 'Every captain who came home has hung something up in it. A few have hung up the plank they came home on.'), sight(null, 'The warehouses', 'Horrea', 22, 4, 6, `They look for ${e.seeks.join(', ')}, and pay well for it.`), ...(name === 'Alexandria' ? [sight(null, 'The Pharos', 'Pharus', -9, -30, 7, 'Built for the second Ptolemy by Sostratos of Knidos, over a hundred metres high. The fire at the top is seen a night’s sail away.')] : [])];
+  return { pieces, sights, start: [-4, 34], bounds: [-12, 21, -26, 38], paved: [6, 4, 19, 40], quay: -13 };
+}
+/** `{pieces, sights, start, bounds, paved, quay?, kind, name}` of the place the magistrate is in. */
+export const abroadPlan = (w, to) => ({ ...(to === ROME ? rome(w) : to < 4 ? town(w, to) : port(w, to)), kind: kindOf(to), name: homeOf(w, to), to });
+/** Half the ground a piece takes on each axis, for those one cannot walk through. */
+export const FOOT = Object.freeze({ temple: [4.6, 6], shrine: [4.6, 6], curia: [6, 5.6], store: [4.8, 3.6], hall: [5, 4.8], house: [5.2, 5.2], portico: [0, 2.6], rostra: [4.4, 2.6], honour: [.9, .9], altar: [1.2, 1], puteal: [1, 1], booth: [1.5, 1.1], vesta: [3.6, 3.6], column: [.9, .9], wares: [1.6, 1.2], crane: [1, 1] });
+export function blocks(plan) {
+  return plan.pieces.filter(p => FOOT[p.kind] && !p.y && !p.far).map(p => { const s = p.size ?? 1, [a, b] = p.kind === 'portico' ? [p.long / 2, 2.6] : FOOT[p.kind], across = Math.abs(Math.sin(p.turn)) > .5; return [p.x, p.z, (across ? b : a) * s + .35, (across ? a : b) * s + .35]; });
+}
+export const freeAt = (plan, walls, x, z) => { const [a, b, c, d] = plan.bounds; return x > a && x < b && z > c && z < d && walls.every(([p, q, u, v]) => Math.abs(x - p) > u || Math.abs(z - q) > v); };
+/** The sight one stands before, the nearest first. */
+export const sightAt = (plan, x, z) => plan.sights.filter(s => Math.hypot(s.x - x, s.z - z) < s.reach).sort((a, b) => Math.hypot(a.x - x, a.z - z) / a.reach - Math.hypot(b.x - x, b.z - z) / b.reach)[0] ?? null;

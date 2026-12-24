@@ -6,7 +6,7 @@ import { Poses, bodyMaterial, troop, part } from './stage/sculpt.js';
 import { bodyRig, person, horseRig, horseShape, oxShape, sheepShape, goatShape, dogShape, choreography, amble } from './stage/creatures.js';
 import { headGeometry, faceMap } from './portrait-mesh.js';
 import { ADULT_HEIGHT } from './scene-scale.js';
-import { mannersOf, bodyFor, dressFor, vehicleFor, beastFor } from './local-life.js';
+import { mannersOf, mannersFrom, bodyFor, dressFor, vehicleFor, beastFor } from './local-life.js';
 import { life } from './building-ways.js';
 
 /** Parcels within which a walker sees bodies, and within which they have a portrait's face. */
@@ -46,7 +46,7 @@ export function createCompany(scene, fine, crowd = 120, { world = null, art = nu
   /** What an actor is and wears is settled once: the same man keeps his hat. */
   const settled = a => {
     let it = known.get(a), sign = `${a.traffic ?? ''}/${a.loaded ?? ''}`; if (it?.sign === sign) return it;
-    const stock = a.stock && art?.house ? vehicleFor(manners, a) : null, people = (a.bodies ?? []).map((b, k) => { const kind = bodyFor(manners, b.v, a.seed * 5 + k, a.culture); return { kind, wear: dressFor(manners, kind, a.seed * 5 + k, k) }; });
+    const stock = a.stock && art?.house ? vehicleFor(manners, a) : null, ways = a.speech ? mannersFrom(manners, a.speech) : manners, people = (a.bodies ?? []).map((b, k) => { const kind = bodyFor(ways, b.v, a.seed * 5 + k, a.culture); return { kind, wear: dressFor(ways, kind, a.seed * 5 + k, k) }; });
     const team = (a.beasts ?? []).map((b, k) => beastFor(manners, b.kind, a.seed * 3 + k)); it = { sign, stock, people, team }; known.set(a, it); return it;
   };
   const vehicle = (a, { name, size: k, style }) => {

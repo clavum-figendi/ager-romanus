@@ -4,6 +4,7 @@
 // close with the full voice. What can be truthfully said is read from the town; the weights are the game's.
 //
 // The order carries only what the speaker chose and how well he was heard. This module works out what it was worth.
+import { latest } from './civic-year.js';
 import { foodSummary } from './food-summary.js';
 import { getBuildings } from './content.js';
 import { functioning } from './built.js';
@@ -28,7 +29,7 @@ export const VOICES = Object.freeze([
 /** How well a voice suits a part, in percent. */
 const FIT = [[100, 60, 30], [100, 75, 45], [55, 100, 75], [70, 100, 60], [40, 75, 100]];
 
-export const hasContio = w => w.options?.civicRevision === 'civic-v4';
+export const hasContio = w => latest(w.options?.civicRevision);
 const spoken = w => w.journal.filter(e => e.command.type === SPEECH_ORDER);
 export const lastSpeech = w => spoken(w).at(-1) ?? null;
 

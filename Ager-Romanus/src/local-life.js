@@ -33,10 +33,16 @@ export function mannersOf(world) {
   const place = world?.geography?.placeId ?? 'ostia', culture = localCulture(world?.geography), year = (world?.startYearBCE ?? 240) - Math.floor((world?.day ?? 0) / 360), base = culture === 'gallic' ? 'gallic' : culture === 'punic' ? 'punic' : 'italic';
   return { place, culture, year, key: `${place}/${culture}/${year > 107}/${year > 140}`, tunics: TUNICS[culture], cloaks: CLOAKS[culture], hair: HAIR[base], skins: SKINS[base], herd: HERDS[culture], fleeces: FLEECES[place] ?? FLEECES.default, goats: GOATS[place] ?? .2, jars: TRADE[culture].map(j => j === 'grecoitalic' && year <= 140 ? 'dressel' : j), clays: CLAYS[culture] };
 }
+const ABROAD = { greek: 'hellenic', punic: 'punic', venetic: 'gallic', italic: 'italic' };
+/** The manners of a man from elsewhere, who has not changed his clothes for the town he is in. */
+export function mannersFrom(m, speech) {
+  const culture = ABROAD[speech], base = culture === 'gallic' || culture === 'punic' ? culture : 'italic';
+  return { ...m, culture, native: true, tunics: TUNICS[culture], cloaks: CLOAKS[culture], hair: HAIR[base], skins: SKINS[base] };
+}
 const deal = (shares, draw) => { let left = draw * Object.values(shares).reduce((n, w) => n + w, 0); for (const [k, w] of Object.entries(shares)) if ((left -= w) < 0) return k; return Object.keys(shares)[0]; };
 /** Which body stands for a figure. Colonists keep to Italian dress among the people of the place, about half and half. */
 export function bodyFor(m, v, seed, foe) {
-  const r = noise(seed, 611), home = noise(seed, 612) < .55 ? m.culture : 'italic';
+  const r = noise(seed, 611), home = m.native || noise(seed, 612) < .55 ? m.culture : 'italic';
   if (v === 'soldier') return m.year <= 107 ? 'legionary' : r < .3 ? 'miles' : r < .82 ? 'hastatus' : 'veles';
   if (v === 'warrior') return foe === 'italic' && ['punic'].includes(m.culture) ? 'libycus' : FOES[foe] ?? 'italicus';
   if (v === 'child') return 'tunica'; if (v === 'citizen') return m.culture === 'hellenic' && home === 'hellenic' ? 'himation' : 'toga';
@@ -47,7 +53,7 @@ export function dressFor(m, kind, seed, k = 0) {
   const d = n => noise(seed * 7 + k, n), grey = d(621) < .16, hair = grey ? pick(['#8d8378', '#b5ada2', '#6f665d'], d(622)) : pick(m.hair, d(622)), skin = pick(m.skins, d(623));
   if (['miles', 'hastatus', 'veles', 'legionary'].includes(kind)) return [kind === 'legionary' ? pick(['#8f3a2c', '#86493a', '#cbbfa6'], d(624)) : pick(['#cbbfa6', '#a58662', '#8f3a2c', '#bfae8c', '#86493a'], d(624)), pick(['#8e2f24', '#b58a3a', '#8a4a2c', '#3f5a4a', '#a33d2a', '#c9b98e', '#5a3a2a', '#d6cdb8'], d(625)), hair, skin];
   if (kind === 'bellator') return [pick(TUNICS.gallic, d(624)), pick(CLOAKS.gallic, d(625)), pick(HAIR.gallic, d(622)), pick(SKINS.gallic, d(623))]; if (kind === 'iberus') return ['#ece6d6', pick(['#7a4a30', '#3a2d24', '#a33d2a'], d(625)), hair, skin];
-  const own = noise(seed, 612) < .55 ? m.culture : 'italic'; return [pick(TUNICS[own], d(624)), kind === 'toga' ? pick(['#cbbfa6', '#c2b495', '#d2c7b0', '#b9a987', '#e0d8c6'], d(625)) : pick(CLOAKS[own], d(625)), hair, skin];
+  const own = m.native || noise(seed, 612) < .55 ? m.culture : 'italic'; return [pick(TUNICS[own], d(624)), kind === 'toga' ? pick(['#cbbfa6', '#c2b495', '#d2c7b0', '#b9a987', '#e0d8c6'], d(625)) : pick(CLOAKS[own], d(625)), hair, skin];
 }
 /** What a boat or a cart is: the work that draws it, its style, its crew in metres and the beasts before it. */
 export function vehicleFor(m, a) {

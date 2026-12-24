@@ -1,5 +1,20 @@
 # Ager Romanus · Period audit
 
+## 2.4 · The wider world
+
+Written from general knowledge of the sources named; passages were not checked again one by one.
+
+| Feature | Evidence | Interpretation in play |
+|---|---|---|
+| Armies by year | Polybius, Livy, Diodorus, Appian and Plutarch for the campaigns. | One point stands for a season. Which small town an army troubled is invented. |
+| Judging between two towns | The *sententia Minuciorum* of 117 BCE for Genua and its neighbours; boundary stones of Ateste and Patavium. | There Rome was the judge. A colony asked to judge its neighbours is assumed. |
+| Refugees and strangers | Livy on country people crowding into Rome in war; Jupiter as protector of guests. | Numbers and effects are the game's. |
+| Dealers' dress and names | Punic, Greek and Venetic names from inscriptions. | Which man sold what is invented. The greeting in Punic follows Plautus' *Poenulus*. |
+| Holding a wall | Ladders, rams, stones and javelins as in Polybius and Livy. | Three points of attack, and an attack of two minutes. |
+| The Roman Forum | Curia Hostilia, Rostra (338), Saturn, Castor, Vesta; column of Duilius (260); basilicas Porcia (184), Aemilia (179), Sempronia (169); Concord and the arch of Fabius (121); Tabularium (78). | Each appears from its date. Distances are shortened, and details of the elevations are reconstructions. |
+| The Pharos | Strabo 17.1.6 and later descriptions; built under Ptolemy II. | Three storeys of simplified outline. |
+| Squares and harbours elsewhere | The manner of building of the nearest place the game knows. | The plans are typical, not surveyed. |
+
 ## 2.3 · Scenes of the town
 
 The scenes are typical pictures of what a report describes, not records of an event at a known spot. As before, the sources were named from general knowledge and not checked again passage by passage.

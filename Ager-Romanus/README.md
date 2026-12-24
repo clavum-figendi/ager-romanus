@@ -1,8 +1,19 @@
-# Ager Romanus · 2.3.0
+# Ager Romanus · 2.4.0
 
 **Govern a town of the Roman Republic. Feed it, build it, keep your office.**
 
 Ager Romanus is a historical city-builder that runs in a browser. In most campaigns you are one of a town's two elected magistrates. With The civic year enabled, you serve by appointment at Tarraco instead. You commission the public works (streets, wells, granaries, temples, walls) and the households decide the rest for themselves: where to build, what to sow, whom to vote for. Harvests fail, Rome calls for soldiers and grain, rivals court the voters, and your term comes up for review.
+
+### New in 2.4 · The world at the gate
+
+![Holding the wall](../previews/wall.jpg)
+
+* **The towns round about live.** They grow, starve, quarrel over a spring and are besieged when an army of the time stands near them. Some fall. You see it as closed roads, families at your gate, envoys in the forum and smoke on the horizon.
+* **The world comes to the gate.** Dealers from the neighbouring towns, captains from Tyre or Delos in their own dress, a column on the march in a year of war, two riders on a rise counting your gates.
+* **Do it yourself.** Haggle with a dealer, choose how to receive an envoy, and take command on the wall when raiders come: javelins, stones, ladders to throw down, and two reserves.
+* **Go there.** Travel to a neighbour, a port overseas or Rome, and walk about: the Forum shows only what stood there in your year. Speak in the Senate, swear a pact, buy at the source. While you are away nobody holds the wall for you.
+
+Campaigns begun before 2.4 carry on under their old rules. [At the gate](../previews/at-the-gate.jpg) · [The Roman Forum](../previews/forum-romanum.jpg) · [Alexandria](../previews/harbour-alexandria.jpg)
 
 ### New in 2.3 · What is going on
 

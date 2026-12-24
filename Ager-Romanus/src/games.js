@@ -6,7 +6,7 @@
 // Everything is read from the journal of orders: no state of its own, so a replay needs nothing but the orders.
 import { changeGroupWealth } from './society.js';
 import { consumeCommodity } from './logistics.js';
-import { appointed } from './civic-year.js';
+import { appointed, latest } from './civic-year.js';
 
 export const GAMES_ORDER = 'games.open', PALM_ORDER = 'games.close';
 /** What the charter asks of him, and the most the town may add. */
@@ -27,7 +27,7 @@ export const PALM = Object.freeze([1, 4, 2, 1, 0]);
 const orders = (w, type) => w.journal.filter(e => e.command.type === type);
 const purse = w => w.society.groups.find(g => g.id === w.society.actors.find(a => a.id === w.society.player).group);
 const seat = w => w.society.offices.find(o => o.id === w.society.primaryOffice);
-export const hasGames = w => w.options?.civicRevision === 'civic-v4';
+export const hasGames = w => latest(w.options?.civicRevision);
 export const lastGames = w => orders(w, GAMES_ORDER).at(-1) ?? null;
 /** The race that has been paid for today and not yet run. */
 export function pendingRace(w) {

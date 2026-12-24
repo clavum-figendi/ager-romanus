@@ -1,6 +1,6 @@
 {
   "name": "ager-romanus",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "private": true,
   "type": "module",
   "description": "An offline historical Roman settlement game with a deterministic simulation",

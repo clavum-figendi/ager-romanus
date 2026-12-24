@@ -495,7 +495,7 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
    mesh.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(list.length*3),3);
    mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
   }
-  mesh.name=`activity/${key}`;mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);mesh.castShadow=m!=='smoke';mesh.frustumCulled=false;group.add(mesh);meshes.set(key,mesh);}
+  mesh.name=`activity/${key}`;mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);mesh.castShadow=m!=='smoke'&&m!=='plume';mesh.frustumCulled=false;group.add(mesh);meshes.set(key,mesh);}
  const projected=new THREE.Vector3();
  const ABED=new Set(['seller','customer','candidate','petitioner','citizen','cart','shopper','builder','worker','fieldhand','ploughteam','bird','hen','cargo','distribution','drill','delegate','reveller','bystander','porter','racer']);
  function update(time,camera=null){
@@ -580,7 +580,7 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
    a.culled=false;
    if(camera){
     projected.set(x,y,z).applyMatrix4(camera.matrixWorldInverse);
-    a.culled=Math.abs(projected.x)>camera.right+3 || Math.abs(projected.y)>camera.top+3;
+    a.culled=!a.plume&&(Math.abs(projected.x)>camera.right+3 || Math.abs(projected.y)>camera.top+3);
    }
    // After dark the streets and fields empty: people are indoors, carts are stabled, hens roost. The watch, fires and ships remain.
    a.asleep=dark&&ABED.has(a.kind)&&!a.wakes;
@@ -597,7 +597,7 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
     mesh.setColorAt(count,surface.color??surface.uniforms.tint.value);
    }
    let px=p.x,py=p.y,pz=p.z,s=1;
-   if(a.kind==='smoke'){const f=(time*.16+p.y+a.seed*.1)%1;px+=f*.23;py=f*.7;s=.7+f*2;}
+   if(a.kind==='smoke'){const big=a.plume??0,f=(time*(big?.05:.16)+p.y+a.seed*.1)%1;px+=f*(big?f*7*big:.23);py=f*(big?13*big:.7);s=big?.45+f*2.6:.7+f*2;}
    else if(a.kind==='flame'){const f=Math.sin(time*11+a.seed*3.1+p.y*20);s=(.75+.25*f)*(.7+a.heat*.15);py=p.y*s;}
    else if(a.kind==='plume'){const f=(time*.22+p.y*.8+a.seed*.1)%1;px+=f*.5;py=f*(1+a.heat*.25);s=.8+f*(2+a.heat*.3);}
    else if(a.kind==='banner'&&p.sx>.1){dummy.rotation.y=Math.sin(time*2+a.seed)*.3;}

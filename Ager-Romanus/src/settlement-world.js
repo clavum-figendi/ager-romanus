@@ -12,6 +12,8 @@ import { publishHealth } from './settlement.js';
 import { PLACE_COORDINATES } from './settlement-catalog.js';
 import { TOWNS } from './towns.js';
 import { realmDefence, peopleDef } from './realm.js';
+import { armiesOf } from './wars.js';
+import { standing } from './battle.js';
 
 const YEAR = 360;
 const yearOf = w => w.startYearBCE - Math.floor(w.day / YEAR);
@@ -369,21 +371,12 @@ export const muleLoad = w => 40 + (w.settlement.world?.mules ?? 0) * 10;
 
 // ── The strategic map ─────────────────────────────────────────────────────
 // Armies and fleets by year, as the sources place them. Strict information shows last year's reports.
-const STRATEGIC = Object.freeze([
-  ['Hannibal’s army', 'army', [[218, 9.6, 45.0], [217, 12.1, 43.2], [216, 16.13, 41.3], [215, 14.25, 41.08], [214, 14.25, 41.08], [213, 17.24, 40.47], [212, 17.24, 40.47], [211, 12.55, 41.9], [210, 15.8, 40.6], [209, 15.8, 40.6], [208, 15.8, 40.6], [207, 17.12, 39.08], [206, 17.12, 39.08], [205, 17.12, 39.08], [204, 17.12, 39.08], [203, 17.12, 39.08]]],
-  ['Hasdrubal’s army', 'army', [[207, 12.95, 43.73]]],
-  ['Gallic army', 'army', [[225, 11.2, 42.55]]],
-  ['Carthaginian fleet', 'fleet', [[217, 11.1, 42.3]]],
-  ['Spartacus', 'army', [[73, 14.43, 40.82], [72, 10.92, 44.65], [71, 15.65, 38.11]]],
-  ['Pirate squadrons', 'fleet', [[100, 13.5, 38.6], [80, 13.5, 38.6], [75, 13.5, 38.6], [74, 13.5, 38.6], [73, 13.5, 38.6], [72, 13.5, 38.6], [71, 13.5, 38.6], [70, 13.5, 38.6], [69, 13.5, 38.6], [68, 13.5, 38.6]]],
-  ['Fleet of Sextus Pompeius', 'fleet', [[42, 15.4, 38.3], [41, 15.4, 38.3], [40, 15.4, 38.3], [39, 15.4, 38.3], [38, 15.4, 38.3], [37, 15.4, 38.3], [36, 15.4, 38.3]]],
-]);
 const THREAT_OFFSET = { sea: [-0.25, -0.15] };
 /** Markers for the region and world maps: armies and fleets of the year, and threats to the town. */
 export function strategicMarkers(w) {
   if (!w?.settlement?.world) return [];
   const strict = strictInformation(w), year = yearOf(w) + (strict ? 1 : 0), out = [];
-  for (const [label, kind, track] of STRATEGIC) { const p = track.find(([y]) => y === year); if (p) out.push({ label: strict ? `${label} (last reported)` : label, kind, lon: p[1], lat: p[2] }); }
+  for (const a of armiesOf(year)) out.push(strict ? { ...a, label: `${a.label} (last reported)` } : a);
   const home = PLACE_COORDINATES[HOME[w.options.scenario]];
   for (const t of w.settlement.world.threats) {
     const at = t.from === 'sea' ? home && [home[0] + THREAT_OFFSET.sea[0], home[1] + THREAT_OFFSET.sea[1]] : PLACE_COORDINATES[w.neighbors[t.from].name] ?? home;
@@ -406,5 +399,5 @@ export function validateWorldState(w, requireState, int) {
 export function responseStrength(w,t){
  const field=t.target==='estate'||t.target==='village';
  const base=t.sally+(field?(t.prepared==='muster'?25:t.prepared==='allies'?20:0):defenceOf(w,t));
- return watchStrength(w,base+(base>0&&alarm(w,t)?12:0));
+ return Math.max(0,watchStrength(w,base+(base>0&&alarm(w,t)?12:0))+standing(w,t));
 }

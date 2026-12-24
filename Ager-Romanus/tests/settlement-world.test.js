@@ -144,7 +144,7 @@ test('the strategic map follows the year, and strict information shows last year
   assert.deepEqual(strategicMarkers(w).find(m => m.label === 'Hannibal’s army'), { label: 'Hannibal’s army', kind: 'army', lon: 15.8, lat: 40.6 });
   assert.ok(strategicMarkers(strict).some(m => m.label === 'Hannibal’s army (last reported)'));
   const s = town('sicily-agyrium', 1);
-  assert.deepEqual(strategicMarkers(s).map(m => m.label).sort(), ['Pirate squadrons', 'Spartacus']);
+  assert.deepEqual(strategicMarkers(s).map(m => m.label).sort(), ['King Mithridates', 'Pirate squadrons', 'Spartacus']);
   for (const panel of [healthPanel, animalsPanel]) { assert.match(panel(strict), /≈/); assert.doesNotMatch(panel(w), /≈/); }
   assert.doesNotMatch(worldPanel(w), /Pigs|Enslaved|epidemic/, 'the neighbours page speaks of neighbours only');
 });

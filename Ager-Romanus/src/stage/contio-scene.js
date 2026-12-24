@@ -2,7 +2,7 @@
 // They stand, as Roman assemblies did (Cicero, For Flaccus 15-16). What each group thinks shows in what its people do.
 import * as THREE from 'three';
 import { realForum } from './real-forum.js';
-import { openStage, LIGHTS, box, at, country, statue, soils, vec, plies, lay, noise } from './set.js';
+import { openStage, LIGHTS, box, at, country, statue, paved } from './set.js';
 import { portico, curia, platform, front, puteal, album, pedestal, altar, booth } from './furnishings.js';
 import { madeOf } from '../domus.js';
 import { workShape } from '../works.js';
@@ -18,25 +18,10 @@ const UP = 1.45;
 
 /** A square with its temple, colonnades and streets, for a town that has none to lend. */
 function paintedSquare(canvas, { seed, quality, place, play }) {
-  const light = play ? { ...LIGHTS.forum, sun: [.55, .5, .66] } : LIGHTS.forum, stage = openStage(canvas, light, quality, place), { scene, ways, look, manner } = stage, { soil } = soils(look), cloths = CLOTHS[manner.culture], random = seeded(seed + 11);
+  const light = play ? { ...LIGHTS.forum, sun: [.55, .5, .66] } : LIGHTS.forum, stage = openStage(canvas, light, quality, place), { scene, ways, look, manner } = stage, cloths = CLOTHS[manner.culture], random = seeded(seed + 11);
   scene.fog.near = 60;
   // ── The square: laid slabs worn along the ways across it ──
-  // Squared slabs where there is stone to cut; where the rivers bring the only stone, cobbles.
-  const paving = new THREE.MeshStandardMaterial({ roughness: .86 }), cobbled = ways.rock === 'cobble', cut = look.tints.stone.map((v, i) => v * ({ schist: [.74, .8, .88], karst: [1.12, 1.14, 1.16], tuff: [1.04, .99, .9] }[ways.rock]?.[i] ?? 1));
-  paving.onBeforeCompile = s => {
-    s.uniforms.forge = stage.forge;
-    s.vertexShader = 'varying vec3 g;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ng=position;');
-    s.fragmentShader = noise + plies + `varying vec3 g;
-     vec3 slab(vec2 p,out vec2 lean){float row=floor(p.y/.92);vec2 q=vec2(p.x+h21(vec2(row,3.))*2.3,p.y);float w=1.15+.5*h21(vec2(row,9.));vec2 id=vec2(floor(q.x/w),row),f=vec2(fract(q.x/w)*w,fract(p.y/.92)*.92);
-      float e=min(min(f.x,w-f.x),min(f.y,.92-f.y))+(vn(p*7.)-.5)*.03;lean=(vec2(h21(id),h21(id+7.))-.5)*.09;return vec3(smoothstep(.004,.034,e),h21(id+1.),e);}\n` +
-      s.fragmentShader.replace('#include <map_fragment>', `
-      vec2 lean;vec3 k=slab(g.xz,lean);float far=smoothstep(12.,60.,length(vViewPosition)),in_=smoothstep(1.5,-1.5,max(abs(g.x)-21.,abs(g.z-9.)-19.)+(vn(g.xz*.8)-.5)*2.);
-      vec3 stone=mix(vec3(.40,.33,.235),vec3(.52,.45,.345),k.y)*(.75+.42*fbm(g.xz*2.3))*(.9+.2*vn(g.xz*31.));Ply dressed=${lay('hewn', 'g.xz+k.y*7.')},pebbles=${lay('cobble', 'g.xz')},trod=${lay('earth', 'g.xz*.9')};
-      stone=stone*${vec(cut)}*dressed.tone;stone=mix(vec3(.17,.135,.085)*${vec(soil)}*trod.tone,stone,mix(k.x,.88,far));vec2 lie=mix(trod.slope,dressed.slope*.8,k.x);${cobbled ? 'stone=vec3(.36,.33,.28)*pebbles.tone;lie=pebbles.slope;k=vec3(1.);lean=vec2(0.);' : ''}
-      vec3 earth=mix(vec3(.33,.235,.13),vec3(.5,.38,.23),fbm(g.xz*.6)*1.1)*(.8+.4*vn(g.xz*9.))*${vec(soil)}*trod.tone;lie=mix(trod.slope,lie,in_);
-      diffuseColor.rgb=mix(earth,stone,in_);`)
-      .replace('#include <normal_fragment_maps>', 'vec3 tip=vec3(lean.x+(vn(g.xz*13.)-.5)*.16,0.,lean.y+(vn(g.xz*13.+5.)-.5)*.16)*(1.-far);tip+=vec3(dFdx(k.x),0.,dFdy(k.x))*(1.-far)*.5*in_-vec3(lie.x,0.,lie.y)*.8;normal=normalize(normal+(viewMatrix*vec4(tip,0.)).xyz);');
-  };
+  const paving = paved(stage, 0, 9, 21, 19);
   const ground = new THREE.Mesh(new THREE.CircleGeometry(182, 64).rotateX(-Math.PI / 2), paving);
   ground.receiveShadow = true; scene.add(ground); country(stage, place, light, quality, 175);
 

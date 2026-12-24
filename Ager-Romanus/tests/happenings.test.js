@@ -15,7 +15,8 @@ import { townSeen } from '../src/stage/town-seen.js';
 const campaign = (id = 'harbor') => { const w = startCampaign(id); return [w, getBuildings(w)]; };
 let serial = 1e6;
 const report = (w, title, text = 'x', severity = 'significant') => w.events.unshift({ id: ++serial, day: w.day, category: 'politics', severity, title, text });
-const bare = w => { w.events = []; w.decisions = []; return w; };
+/** A town without news and without neighbours: what they bring to the gate has its own tests (the-wider-world.test.js). */
+const bare = w => { w.events = []; w.decisions = []; delete w.peers; return w; }, GATE = new Set(['pedlars', 'captain', 'drover', 'refuge', 'column', 'watchers', 'ladders', 'horizon']);
 const shape = new THREE.BoxGeometry(), skin = new THREE.MeshBasicMaterial(), any = value => new Proxy({}, { get: () => value });
 const drawn = (w, defs, quality = 'high', art = null, held = null) => createActivity(w, defs, terrainHeights(w.map, w.geography), any(shape), any(skin), quality, null, false, art, held);
 
@@ -49,7 +50,7 @@ test('every scene can be put up, with people on dry land, and fewer of them on a
   const titles = { crier: 'New consuls at Rome', camp: null, circus: null, play: null, assembly: null, poll: null }, named = new Set(Object.keys(titles)), pieces = new Set();
   const art = { house: true, materials: { edifice: skin }, thing: name => { pieces.add(name); return shape; } };
   const [w, defs] = campaign(); bare(w);
-  for (const [i, scene] of Object.keys(SCENES).entries()) {
+  for (const [i, scene] of Object.keys(SCENES).filter(s => !GATE.has(s)).entries()) {
     const rule = PROBES.find(t => ruleOf(t)?.[1] === scene); if (!rule && !named.has(scene)) assert.fail('no report leads to ' + scene);
     bare(w); w.journal = w.journal.filter(e => !['games.open', 'civic.speech'].includes(e.command.type)); w.day = 5 + i;
     if (scene === 'circus' || scene === 'play') w.journal.push({ day: w.day, seq: 1e6, command: { type: 'games.open', show: scene === 'circus' ? 'circus' : 'comedy', purse: 1, grant: true, bread: true } });

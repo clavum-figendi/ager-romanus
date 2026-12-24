@@ -12,7 +12,7 @@ const eta = t => t.left > 0 ? t.left + ' d' : 'today';
 
 const ANSWER = 'The council answers';
 /** The marks of the scenes on the map (happenings.js); anything else is a matter of people. */
-const MARK = { circus: 'quadriga', play: 'festival', players: 'festival', feast: 'festival', sick: 'health', queue: 'grain', stores: 'grain', hail: 'farm', locusts: 'farm', harvest: 'farm', wolves: 'pasture', flood: 'warning', quake: 'warning', flight: 'warning', camp: 'tower', billet: 'tower', muster: 'tower', wreck: 'landing', ships: 'landing', caravan: 'cart', sacrifice: 'temple', shrine: 'temple', poll: 'council', assembly: 'council', roadworks: 'tools', survey: 'tools' };
+const MARK = { pedlars: 'market', captain: 'landing', drover: 'cart', refuge: 'people', column: 'military', watchers: 'warning', ladders: 'warning', horizon: 'warning', circus: 'quadriga', play: 'festival', players: 'festival', feast: 'festival', sick: 'health', queue: 'grain', stores: 'grain', hail: 'farm', locusts: 'farm', harvest: 'farm', wolves: 'pasture', flood: 'warning', quake: 'warning', flight: 'warning', camp: 'tower', billet: 'tower', muster: 'tower', wreck: 'landing', ships: 'landing', caravan: 'cart', sacrifice: 'temple', shrine: 'temple', poll: 'council', assembly: 'council', roadworks: 'tools', survey: 'tools' };
 /** A council answer is headed by its own business, or every ruling in the record would carry the same name. */
 export function headline(ev) {
   const cut = ev.title === ANSWER ? ev.text.indexOf(': ') : -1;

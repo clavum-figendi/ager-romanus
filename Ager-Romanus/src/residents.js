@@ -1,3 +1,4 @@
+import { latest } from './civic-year.js';
 import {expiryTerms} from './civic-costs.js';
 // Persistent members of the simulated population. The economic actors remain
 // groups. Rounds at the scales divide their actual consumption among homes.
@@ -42,7 +43,7 @@ export function familyChanges(w,stratum,births,deaths){
  r.vital=r.vital.filter(v=>w.day-v.day<720);
 }
 /** Since civic-v3 a grown man, where the house has one, answers for it at the scales and before the council. */
-export const reformed=w=>w.options.civicRevision==='civic-v3'||w.options.civicRevision==='civic-v4';
+export const reformed=w=>w.options.civicRevision==='civic-v3'||latest(w.options.civicRevision);
 const head=(w,h)=>{
  const grown=h.people.filter(p=>!minor(w,p));
  return identity(w,(reformed(w)&&grown.find(p=>p[0]%2))||grown[0]||h.people[0]);

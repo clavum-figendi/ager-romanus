@@ -7,6 +7,7 @@ import {grainJourney} from './logistics.js';
 import {errandName} from './view.js';
 import {marketOf, passage} from './realm.js';
 import {townOf} from './towns.js';
+import {homeOf, kindOf} from './visit.js';
 import {SERVICE_YEARS} from './house.js';
 
 const MARCH = 10; // days of road between the town and the legions or the voting enclosure, each way, as drawn
@@ -21,6 +22,12 @@ export function travellers(w) {
     if (e.type !== 'errand' || e.data.command.type === 'festival') continue;
     const c = e.data.command, f = (day - e.data.sent) / Math.max(1, e.day - e.data.sent);
     list.push({ id: `errand-${e.seq}`, kind: 'envoy', label: errandName(w, c), mode: 'road', to: c.type === 'realm.rome' ? { rome: true } : c.type === 'realm.people' ? { people: c.people } : { neighbor: c.neighbor }, k: fold(f), span: (e.day - e.data.sent) / 2, out: f < .5, left: e.day - day, count: 3 });
+  }
+  // The magistrate himself, there and back again (visit.js).
+  const trip = w.peers?.visit;
+  if (trip) {
+    const span = trip.arrive - trip.left, there = trip.home === null, k = there ? Math.min(1, (day - trip.left) / span) : Math.max(0, Math.min(1, (trip.home - day) / span)), kind = kindOf(trip.to);
+    list.push({ id: 'visit', kind: kind === 'port' ? 'ship' : 'envoy', label: there ? day >= trip.arrive ? `You are at ${homeOf(w, trip.to)}` : `You, bound for ${homeOf(w, trip.to)}` : `You, coming home from ${homeOf(w, trip.to)}`, mode: kind === 'port' ? 'sea' : 'road', to: kind === 'rome' ? { rome: true } : kind === 'town' ? { neighbor: trip.to } : { market: trip.to, sea: true }, k, span, out: there, left: there ? Math.max(0, trip.arrive - day) : trip.home - day, count: 5 });
   }
   for (const v of realm?.voyages ?? []) {
     const days = 2 * (passage(w, v.market, v.mode) ?? (v.mode === 'road' ? 5 : 10)) + 2, left = Math.max(0, v.returns - day), f = 1 - left / days, m = marketOf(w, v.market);

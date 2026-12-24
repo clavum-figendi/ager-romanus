@@ -373,6 +373,11 @@ export function executeRealm(w, c, ctx) {
     case 'realm.enrol': { executeEnrol(w, c, ctx); return; }
   }
 }
+/** Free strangers entered as resident foreigners, with what they carry. One in five is a child. */
+export function takeIn(w, n, means = 30) {
+  for (const x of [incolae(w), w.society.aggregate.find(g => g.id === 0), w.cohorts[0]]) { x.count += n; x.wealth += n * means; }
+  if (w.living) { const young = Math.floor(n / 5); w.living.ages[1] += n - young; w.living.ages[0] += young; w.living.tally.arrivals += n; }
+}
 function executePeople(w, c, ctx) {
   const r = w.settlement.realm, p = r.peoples[c.people], d = peopleDef(w, c.people), report = (...a) => ctx.report?.(...a);
   switch (c.act) {
@@ -406,8 +411,7 @@ function executePeople(w, c, ctx) {
     case 'works': p.worked = w.day; p.temper -= 8; w.timber += 30; w.stone += 20; produceCommodity(w, 'timber', 30); produceCommodity(w, 'stone', 20); report('administration', `The ${d.name} give their days of labour`, 'Five days a man and three a yoke of oxen, as those who hold land in the territory owe: they cut and cart 30 timber and 20 stone for the town’s works.'); break;
     case 'settle': {
       w.treasury -= SETTLE_COST; p.strength -= 2; p.temper = Math.min(100, p.temper + 5);
-      for (const x of [incolae(w), w.society.aggregate.find(g => g.id === 0), w.cohorts[0]]) { x.count += SETTLERS; x.wealth += SETTLERS * 30; }
-      if (w.living) { w.living.ages[1] += SETTLERS - 2; w.living.ages[0] += 2; w.living.tally.arrivals += SETTLERS; }
+      takeIn(w, SETTLERS);
       ctx.refresh?.(); report('population', `${SETTLERS} households of the ${d.name} move into the town`, 'They are entered as resident foreigners: free, taxed and liable for the town’s works, but without the vote until they are enrolled.'); break;
     }
     case 'hospitium': pay(w, HOSPITIUM); p.client = true; p.temper = Math.min(100, p.temper + 15); report('region', `Guest-friendship with the ${d.name}`, 'Your house and their elders exchange tokens. They will bring your family a gift each year, and look to it against any magistrate who presses them too hard.', 'significant'); break;

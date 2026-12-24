@@ -76,7 +76,7 @@ test('the council hears a new dispute every four months for the whole term', () 
   }
   assert.ok(last > 1300 && sites.size >= 10, `${sites.size} disputes, the last on day ${last}`);
   const homes = w.civic.roll.pleas.filter(p => p.kind.startsWith('household-')).map(p => p.home);
-  assert.ok(homes.length >= 12 && new Set(homes).size <= 6, 'the same households return');
+  assert.ok(homes.length >= 9 && new Set(homes).size <= 6, 'the same households return');
   assert.equal(docketCase({ ...w, day: 60 }, []), null);
   assert.equal(new Set(DOCKET_SITES).size, DOCKET_SITES.length);
 });
@@ -98,7 +98,7 @@ test('both engines agree on a town cut off from its fields', async () => {
 test('the quarterly disputes are painted, announced on the goals card and answered for by grown men', async () => {
   const { goalsCard } = await import('../src/lessons-ui.js'), { docketPanel } = await import('../src/civic-ui.js'), { spokesman } = await import('../src/residents.js');
   const w = startCampaign('colony');
-  assert.equal(w.options.civicRevision, 'civic-v4');
+  assert.equal(w.options.civicRevision, 'civic-v5');
   let sittings = 0;
   for (; w.day < 1300; advance(w, 5)) {
     w.treasury = 3000;

@@ -13,6 +13,7 @@ import {buildingPreview} from './building-previews.js';
 import {FRONTIER_REGIONS,CONSULAR_ROADS} from './frontier-region.js';
 import {noise} from './scene-model.js';
 import {strategicMarkers} from './settlement-world.js';
+import {stateOf} from './peers.js';
 import {PLACE_COORDINATES} from './settlement-catalog.js';
 import {landBetween} from './hinterland-geo.js';
 import {marketOf,passage} from './realm.js';
@@ -462,7 +463,7 @@ export class RegionalView extends AtlasView{
    this.name(c,s.quantity+' grain · '+(shipment.held?'held':Math.max(0,s.arrival-this.world.day)+' d'),p.x,p.y+22,{size:12,spacing:.3,color:'#273f53',alpha:1});
   }
   this.ventures(c,home);this.roadTravellers(c,home);
-  this.strategic(c);
+  this.troubles(c);this.strategic(c);
   this.furniture(c);this.dirty=false;this.lastDraw=time;
  }
  vessel(c,x,y,time){
@@ -513,6 +514,15 @@ export class RegionalView extends AtlasView{
    c.restore();
    this.name(c,m.label,p.x,p.y+22,{size:12,spacing:.3,color:'#5a1f15',alpha:1});
 
+  }
+ }
+ /** Neighbours in trouble: smoke over a town besieged or taken, and the word for it under its name. */
+ troubles(c){
+  for(const [i,n] of (this.world.peers?this.world.neighbors:[]).entries()){
+   const state=stateOf(this.world,i),at=PLACE_COORDINATES[n.name];if(!at||!['siege','taken','hungry'].includes(state))continue;
+   const p=this.project(...at);if(p.x<-40||p.x>this.width+40||p.y<-40||p.y>this.height+40)continue;
+   if(state!=='hungry')for(let k=0;k<7;k++){c.beginPath();c.arc(p.x+3+k*3.2,p.y-9-k*6,3+k*1.7,0,7);c.fillStyle=`rgba(58,50,46,${.62-k*.075})`;c.fill();}
+   this.name(c,{siege:'besieged',taken:'in enemy hands',hungry:'hungry'}[state],p.x,p.y+45,{size:12,spacing:.3,color:'#8e2a1e',alpha:1});
   }
  }
  era(){return politicalEra((this.world?.startYearBCE||240)-Math.floor((this.world?.day||0)/360));}

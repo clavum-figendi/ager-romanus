@@ -88,8 +88,49 @@ const ring = (k, n, x, z, r, from, to, each) => { for (let i = 0; i < n; i++) { 
 const audience = (k, n, x, z, near, clip, rows = 3) => { const each = Math.ceil(n / rows); for (let j = 0; j < rows; j++) ring(k, each, x, z, near + j * 1.15, -1.05, 1.05, (a, b, turn, i) => k.man(a, b, turn, { clip: typeof clip === 'function' ? clip(i + j * each) : clip })); };
 const queue = (k, n, x, z) => { for (let i = 0; i < n; i++) k.man(x + Math.sin(i * .9) * .3 + (i > 7 ? (i - 7) * .8 : 0), z + Math.min(i, 7) * .92, i > 7 ? -Math.PI / 2 : Math.PI, { clip: i % 4 === 1 ? 'clap' : 'listen', as: i % 3 === 1 ? 'woman' : i % 7 === 5 ? 'child' : 'man', holds: i % 2 ? 'pot' : null }); };
 
+const WARES = { wine: 'packs', oil: 'packs', salt: 'sacks', cloth: 'wares', finecloth: 'wares', dye: 'wares', tin: 'wares', copper: 'wares', amber: 'wares' }, SAILCLOTH = { greek: ['#ffffff', '#6f93ad'], punic: ['#8c3f4a', '#d9a86a'], venetic: ['#c9b48e', '#a8906a'], italic: ['#ffffff', '#b4543c'] };
 /** Each scene in metres about its spot. `k` puts things and people there; `h` is the happening. */
 export const SCENES = {
+  // Dealers from other towns sit behind what they have brought, each with his beast and a customer or two.
+  pedlars(k, h) {
+    h.who.forEach(({ speech, good }, i) => {
+      const x = (i - (h.who.length - 1) / 2) * 6.4; k.put('awning', x, -1.5, 0, { w: 4.2, d: 3 }); k.put(WARES[good] ?? 'wares', x, -.9); k.man(x - .5, -2.1, 0, { clip: 'sermo', speech, of: 'dealer', caller: h.callers[i] });
+      k.man(x + .7, -2.3, .3, { clip: 'haul', speech }); k.beast('mule', x + 1.9, -3.6, 1.6, true); k.man(x - .9, .9, Math.PI, { as: 'woman', clip: 'listen' }); k.man(x + .4, 1, Math.PI, { clip: 'clap' }); if (i % 2) k.man(x + 1.3, 1.2, Math.PI, { as: 'child' });
+    });
+  },
+  // A foreign master ashore: his awning, samples of the cargo, the crew carrying up from the ship.
+  captain(k, h) {
+    h.who.forEach(({ speech, good, sells }, i) => {
+      const x = (i - (h.who.length - 1) / 2) * 7; k.put('awning', x, -.4, 0, { w: 4.6, d: 3.2, hues: SAILCLOTH[speech] }); k.put(sells ? WARES[good] ?? 'packs' : 'measure', x, .5); k.man(x - .5, -.9, 0, { as: speech === 'greek' ? 'citizen' : 'man', clip: 'sermo', speech, of: 'dealer', caller: h.callers[i] });
+      k.man(x + .8, -1, -.2, { clip: 'listen', speech }); k.man(x - .2, 1.9, Math.PI, { as: 'citizen', clip: 'listen' }); for (let j = 0; j < 3; j++) k.walk(x - 1.8 + j * .8, 2.4, x - 2 + j * 1.2, -4.6, { holds: sells ? 'pot' : 'sack', speech });
+    });
+    let n = 0; for (const [x, z] of [[0, -12], [9, -13], [-10, -13], [-2, -20], [12, 12], [-12, 12], [0, 14]]) if (n < h.who.length && k.afloat(x, z)) { k.ship(x, z, 1.35 + k.r(n) * .4); n++; }
+  },
+  // Men from a hungry town with empty carts.
+  drover(k, h) {
+    k.put('cart', -1.8, 0, .2); k.beast('ox', -2.3, 4, .2); k.beast('ox', -1.3, 4, .2); k.put('cart', 2.4, -.6, -.1); k.beast('mule', 2.4, 3.2, -.1); k.man(.2, -1.6, 0, { clip: 'sermo', of: 'dealer', caller: h.callers[0] }); k.man(-.7, -2.7, .5, { as: 'citizen', clip: 'listen' }); k.man(1, -2.2, -.4, { clip: 'listen' }); k.man(.9, 1.2, 2.8, { as: 'woman' });
+  },
+  // Families under what they could bring: tents of blankets, carts, cooking fires, and children everywhere.
+  refuge(k, h) {
+    const n = Math.round(4 + 3 * h.size); for (let i = 0; i < n; i++) { const a = i * 2.4, d = 3.4 + Math.sqrt(i) * 3.6, x = Math.sin(a) * d * 1.3, z = Math.cos(a) * d; if (i % 3 === 2) k.put('cart', x, z, a, { load: i % 2 ? 'sacks' : 'hides' }); else k.put('awning', x, z, a, { w: 2.8, d: 2.2, hues: ['#b8a888', '#8f8066'] }); if (i % 3 === 0) { k.put('smudge', x * .6, z * .6, a); k.smoke(x * .6, z * .6, .35, 4); } if (i % 4 === 2) k.beast('ox', x + 2, z + 1.2, a); }
+    for (let i = 0; i < 14 + 10 * h.size; i++) { const a = k.r(i + 60) * 6.3, d = 2 + k.r(i + 90) * (5 + 2.4 * h.size); k.man(Math.sin(a) * d * 1.3, Math.cos(a) * d, k.r(i + 120) * 6, { as: ['woman', 'child', 'man', 'woman', 'child'][i % 5], clip: i % 4 ? 'listen' : 'sermo', wakes: i % 5 === 0 }); }
+    k.walk(-6, 8, -1, -9, { as: 'woman', holds: 'pot' }); k.walk(5, 8, 1, -9, { as: 'woman', holds: 'pot' }); k.walk(-3, 3, 7, -3, { as: 'child' });
+  },
+  // Two maniples in column of route, five abreast, their mules and waggon behind them, passing the town and gone.
+  column(k, h) {
+    const half = (h.wide ?? 12) * 5 + 4, long = half * 2, pace = 1.25 / long, men = k.most(80); k.march(0, 0, pace, long, half, 'standard');
+    for (let i = 0; i < men; i++) k.march(3 + Math.floor(i / 4) * 1.7, (i % 4 - 1.5) * 1.05, pace, long, half, i % 40 === 0 ? 'citizen' : 'soldier');
+    for (let i = 0; i < 5; i++) { const back = 6 + Math.ceil(men / 4) * 1.7 + i * 3.6; k.march(back, i % 2 ? .9 : -.9, pace, long, half, 'mule'); k.march(back - .3, i % 2 ? 2 : -2, pace, long, half, 'man'); }
+    for (let i = 0; i < 6; i++) k.man(-4 + i * 1.6, -3.6 - (i % 2) * .5, 0, { as: ['child', 'man', 'woman'][i % 3], clip: i % 2 ? 'clap' : 'listen' });
+  },
+  // Two of them have ridden up to look; nobody goes near.
+  watchers(k) { for (const [x, z, t] of [[-1.6, 0, 0], [1.2, .7, .3]]) { k.beast('mule', x, z, t); k.man(x + .8, z + .2, t, { as: 'hunter' }); } k.man(-3.4, 1.4, .2, { as: 'hunter', clip: 'listen' }); k.put('smudge', 3.6, 2.2); k.smoke(3.6, 2.2, .3, 3); },
+  // The hour before an attack: the gate shored up, stones and jars carried to the wall, those who live outside running in.
+  ladders(k) {
+    k.put('timber', -3, .6); k.put('rubble', 3.4, .2, 0, {}, 2); k.put('arms', -1.5, -2.6); k.put('arms', 1.7, -2.6); for (let i = 0; i < 12; i++) k.man(-3 + (i % 6) * 1.15, -3.8 - Math.floor(i / 6), 0, { as: 'soldier' }); k.man(0, -2.2, Math.PI, { as: 'citizen', clip: 'contentio' });
+    for (let i = 0; i < 4; i++) k.walk(3 - i * .4, .6, -4 + i * 2.4, -4.6, { holds: i % 2 ? 'pot' : 'sack' }); for (let i = 0; i < 4; i++) k.walk(-2 + i, 6, -1 + i * .6, -1.6, { as: ['woman', 'child', 'man', 'woman'][i], holds: i % 2 ? 'sack' : 'pot' });
+  },
+  horizon(k, h) { for (const way of h.ways) k.edge(way, () => { for (const [x, s] of [[0, 1], [24, .7], [-31, .55]]) k.plume(x, s); }); },
   crier(k) { k.put('chair', -1.8, -2.6); k.man(0, -2.4, 0, { clip: 'contentio', as: 'citizen', of: 'crier' }); audience(k, 9, 0, -2.4, 3, i => i % 4 ? 'listen' : 'sermo'); },
   queue(k, h) { k.put('measure', 0, -3.2); k.put('sacks', -3.4, -3.6); k.man(0, -4.1, 0, { clip: 'sermo' }); k.man(-1.5, -3.4, .6, { as: 'soldier' }); queue(k, Math.round(8 + 8 * h.size), 0, -2.1); },
   stores(k) { k.put('sacks', -2, -2.6); k.put('sacks', 2.4, -1.4, .7); k.put('timber', 1.6, 2.8); k.walk(-2.6, -4, -2.4, 1.6, { holds: 'sack' }); k.walk(2.9, .4, 2.6, -4, { holds: 'sack' }); k.man(.2, -1, 2.4, { clip: 'haul' }); k.man(-.8, .4, -.8, { clip: 'sermo', as: 'citizen' }); },
@@ -151,11 +192,11 @@ export function stageHappening(h, town) {
   const r = n => noise(h.seed + 17, Math.round(n * 10)), at = (x, z) => { const c = Math.cos(turn0), s = Math.sin(turn0); return [x0 + (x * c + z * s) * M, z0 + (-x * s + z * c) * M]; };
   const stood = (x, z) => { const [u, v] = at(x, z), t = tile(u, v); return t && t.terrain !== 'water' && !(t.building && !['forum', 'market', 'pasture', 'necropolis'].includes(t.building.type) && t.id !== h.tile) ? [u, v] : null; };
   const about = { happening: h }; let folk = 0;
-  const load = (a, holds) => { if (holds === 'pot') part(a, 'pot', 'pot', .072, .16, .02, .2, .2, .2); else if (holds === 'sack') part(a, 'sphere', 'linen', 0, .3, -.035, .05, .07, .045); else if (holds === 'sheaf') part(a, 'cone', 'crop', 0, .33, -.03, .06, .2, .05, 1.3); else if (holds === 'pole') part(a, 'cylinder', 'timber', .06, .22, 0, .006, .5, .006); };
+  const load = (a, holds) => { if (a.small) return; if (holds === 'pot') part(a, 'pot', 'pot', .072, .16, .02, .2, .2, .2); else if (holds === 'sack') part(a, 'sphere', 'crop', .03, .285, -.05, .04, .05, .034); else if (holds === 'sheaf') part(a, 'cone', 'crop', 0, .33, -.03, .06, .2, .05, 1.3); else if (holds === 'pole') part(a, 'cylinder', 'timber', .06, .22, 0, .006, .5, .006); };
   const DRESS = ['linen', 'ochre', 'wool', 'red', 'sage', 'tunicBlue'], stand = (kind, u, v, { as = 'man', of = null, holds = null, ...more }) => {
     if (r(folk++ + 300) > share && of === null && as !== 'citizen') return null;
     const a = actor(kind, u, v, { ...about, moving: false, human: true, ...more }), seed = Math.floor(r(folk + 100) * 997); a.seed = seed; if (as === 'hunter') a.culture = 'brigand';
-    person(a, of === 'envoy' ? 'sage' : of === 'player' ? 'red' : of === 'captive' ? 'wool' : DRESS[seed % 6], as === 'hunter' ? 'warrior' : as); load(a, holds); return a;
+    a.small = as === 'child'; person(a, of === 'envoy' ? 'sage' : of === 'player' ? 'red' : of === 'captive' ? 'wool' : DRESS[seed % 6], as === 'hunter' ? 'warrior' : as); load(a, holds); return a;
   };
   const k = {
     r, day: town.day, most: n => Math.max(6, Math.round(n * share)),
@@ -170,6 +211,16 @@ export function stageHappening(h, town) {
     afloat(x, z) { const [u, v] = at(x, z); return [[0, 0], [.5, 0], [-.5, 0], [0, .5], [0, -.5]].every(([a, b]) => tile(u + a, v + b)?.terrain === 'water'); },
     ship(x, z, turn) { const [u, v] = at(x, z); town.put('coaster', { furled: true, load: 'jars', sheet: 'cream', band: 'red' }, 1, u, -.01, v, turn0 + turn, life(h.seed + folk++, 2, 100, .5)); },
     team(i, lane, around) { const a = actor('racer', x0, z0, { ...about, lane: t => at(...lane(t)), pace: 9 / around * (1 + (r(i + 40) - .5) * .07), start: i * .012, bend: t => lane(t)[2] + turn0 }); for (const s of [-1, 1]) beast(a, 'mule', s * .1, .3); const from = a.parts.length; person(a, ['red', 'linen', 'sage', 'tunicBlue'][i], 'man'); for (const p of a.parts.slice(from)) { p.y += .07; p.z -= .06; } part(a, 'box', 'wood', 0, .09, -.06, .16, .02, .13); part(a, 'box', ['red', 'linen', 'sage', 'tunicBlue'][i], 0, .16, .02, .17, .12, .02); for (const s of [-1, 1]) part(a, 'cylinder', 'door', s * .1, .07, -.07, .07, .014, .07, 0, 0, Math.PI / 2); },
+    // One of a column that passes along x and comes round again: `back` metres behind its head, `side` off its middle.
+    march(back, side, pace, long, half, as) {
+      const place = t => ((t % 1) + 1) % 1 * long - half, a = actor('racer', x0, z0, { ...about, human: as !== 'mule', pace, start: 1 - back / long, lane: t => at(place(t), side), bend: () => turn0 + Math.PI / 2 }); a.seed = Math.floor(r(folk++ + 100) * 997);
+      if (as === 'mule') { beast(a, 'mule'); for (const s of [-1, 1]) part(a, 'box', 'linen', s * .09, .27, 0, .05, .07, .18); return; }
+      person(a, 'red', as === 'standard' ? 'soldier' : as); if (as === 'standard') { part(a, 'cylinder', 'timber', .06, .3, 0, .007, .6, .007); part(a, 'box', 'red', .06, .52, 0, .1, .1, .008); }
+    },
+    /** Smoke of something burning miles off, `s` the measure of it. */
+    plume(x, s) { const [u, v] = at(x, 0), a = actor('smoke', u, v, { base: .1, plume: s }); for (let i = 0; i < 18; i++) part(a, 'sphere', 'plume', (r(i + 40) - .5) * .5 * s, i / 18, (r(i + 60) - .5) * .5 * s, (.42 + r(i + 80) * .3) * s, (.36 + r(i) * .24) * s, .5 * s); },
+    /** Draws at the edge of the map in the direction `way`. */
+    edge([dx, dz], draw) { const { width: W, height: H } = town.map, reach = (a, b) => Math.min(W / 2 / Math.max(1e-6, Math.abs(a)), H / 2 / Math.max(1e-6, Math.abs(b))) - 1.5, keep = [x0, z0, turn0]; x0 = W / 2 + dx * reach(dx, dz); z0 = H / 2 + dz * reach(dx, dz); turn0 = Math.atan2(-dx, -dz); draw(); [x0, z0, turn0] = keep; },
     on: (x, z, terrain) => { const t = tile(...at(x, z)); return !!t && t.terrain === terrain && !t.building && !t.road; },
     low: (x, z) => { const t = tile(...at(x, z)); return !!t && t.terrain !== 'water' && !t.building && (t.elevation ?? 0) <= 1; },
     houses: n => homes(n, h.seed),

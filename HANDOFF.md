@@ -1,5 +1,16 @@
 # Ager Romanus handoff
 
+## 2.4.0 · The world at the gate
+
+New campaigns carry `civicRevision: 'civic-v5'`; everything below is absent under v1–v4 and in the Rust core, which never sees these campaigns' extra record.
+
+- **Rules:** `peers.js` (state `w.peers`, monthly step, petitions, validation), `wars.js` (armies by year), `callers.js` (dealers and envoys; derived, only orders are stored), `battle.js` (the wall's worth), `visit.js` (journeys and acts), `ventures.js` (one table of the new orders; who is away may not give them). `dice()` in `kernel.js` mixes the scenario into the roll.
+- **Scenes:** `gate-scenes.js` feeds `happenings.js`; the drawings are in `scene-happenings.js`. Smoke in the walker's sky is a uniform of `scene-walk.js` (`host.smokes`); from above it is a set of `plume` puffs.
+- **The wall:** `siege-model.js` (seeded, stepped), `stage/siege-scene.js`, `wall-ui.js`. Seen from inside, the right hand is −x: the scene mirrors the model.
+- **Abroad:** `abroad.js` (plans, collisions and sights; tested for reachability), `stage/abroad-scene.js`, `abroad-ui.js`. A new place needs only a plan.
+- **Tests:** `tests/the-wider-world.test.js`, `tests/journeys.browser.mjs`.
+- **Open:** neighbours have the same rules in every period; raids still settle by one comparison of strength; the ports share one plan.
+
 ## 2.3.0 · What is going on
 
 Reports, petitions, answers and states of the town are drawn at a place for a number of days. No rule, order or save format changed: everything is worked out from the record each time it is drawn.

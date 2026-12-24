@@ -2,6 +2,9 @@ import { beginTour } from './town-tour.js';
 import {STORY_LIMIT,storyClock,storyFor} from './embassies.js';
 import {showStory,storyLink} from './embassy-ui.js';
 import {hasGames} from './games.js';
+import { runWall, wallLink } from './wall-ui.js';
+import { runAbroad } from './abroad-ui.js';
+import { bargain, receive, gateButtons, neighboursPanel, abroadLink } from './gate-ui.js';
 import {showGames,showFreeRace,gamesLink,gamesCard} from './games-ui.js';
 import {runContio,contioLink,contioCard} from './contio-ui.js';
 import {removableWork} from './sim.js';
@@ -1060,7 +1063,7 @@ function updateGoals() {
     lessonCelebrated = true; progress.lessons[set.lesson.id] = true; saveProgress(); paused = true; if (!panel) openPanel('goals');
   }
   if (card.hidden) return;
-  const html = goalsCard(world, { seen: uiSeen }, progress) + storyLink(world, true) + (remote.view || lessonOf(world) || !unlocked('panel', 'stage') ? '' : gamesLink(world) + contioLink(world));
+  const html = goalsCard(world, { seen: uiSeen }, progress) + storyLink(world, true) + (remote.view || lessonOf(world) || !unlocked('panel', 'stage') ? '' : wallLink(world) + abroadLink(world) + gamesLink(world) + contioLink(world));
   announceDispute();
   if (html !== goalsHTML) { goalsHTML = html; card.innerHTML = html; paintIcons(card); }
 }
@@ -2063,6 +2066,7 @@ function renderPanelBody() {
   if (panel === 'economy') body.querySelector('.register').insertAdjacentHTML('afterbegin', publicProjectsPanel(world));
   if (panel === 'resources') body.querySelector('.register').insertAdjacentHTML('afterbegin', tradesPanel(world) + animalsPanel(world));
   if (panel === 'region') body.querySelector('.register').insertAdjacentHTML('afterbegin', worldPanel(world));
+  if (panel === 'region' && !remote.view) body.querySelector('.register').insertAdjacentHTML('afterbegin', neighboursPanel(world));
   if (panel === 'council' && !remote.view) body.querySelector('.register').insertAdjacentHTML('afterbegin',(hearing(world)?hearingPanel(world):'')+docketPanel(world));
   if (panel === 'council' && !remote.view) body.querySelector('.register').insertAdjacentHTML('beforeend', inquestBanner);
   if (panel === 'council') body.querySelector('.register').insertAdjacentHTML('beforeend', standingHTML(settings.standing, institutionalProfile(world)));
@@ -2449,7 +2453,7 @@ function updateWalk() {
   const site=at.raised?null:workBefore(world,BUILDINGS,at.x,at.z,1.9);
   const key = `${by?.id}/${site}/${world.day}/${told?.text}/${at.place}/${at.facing}/${hour?.label ?? ''}/${Math.round(moon.elongation / 6)}/${at.raised}/${paused}/${told?.title ?? ''}/${!!at.following}/${cut ? before : ''}/${door?.tile ?? ''}/${world.decisions.length}`; if (key === walkShown) return; walkShown = key;
   const business=$('#street-business'),kind=world.map.tiles[site]?.building?.type;
-  const lines=[];
+  const lines=[lessonOf(world) || remote.view ? '' : gateButtons(world, by)].filter(Boolean);
   if (by?.petition && !lessonOf(world) && !remote.view) lines.push(`<button data-panel="council">Give them the council’s answer</button>`);
   if (kind && !lessonOf(world) && !guided()) {
     lines.push(`<button data-action="street-inspect" data-site="${site}">Inspect ${e(BUILDINGS[kind]?.name??kind)}</button>`);
@@ -2584,6 +2588,9 @@ function openStory() {
   });
 }
 
+/** Face to face with a dealer or an envoy: the calendar waits. */
+const stageTools = () => ({ issue, settings, sound, host: renderer.walk === undefined ? null : renderer, onDone: () => { updateHUD(true); if (panel) renderPanel(); } });
+function meet(open) { if (!started || remote.view) return; paused = true; budget = 0; updateHUD(); sound.cue('open'); open(world); }
 /** The games and the speech take the whole window: the town rests until they are over. */
 function openStage(name) {
   if (!started || remote.view || lessonOf(world) || !unlocked('panel', 'stage') || !hasGames(world)) return;
@@ -2593,7 +2600,7 @@ function openStage(name) {
   if (walking() && name === 'games') toggleWalk(false);
   paused = true; budget = 0; updateHUD();
   sound.cue('open');
-  (name === 'games' ? showGames : runContio)(world, { issue, settings, sound, host: renderer.walk === undefined ? null : renderer, onDone: () => { updateHUD(true); $('#world')?.focus({ preventScroll: true }); } });
+  ({ games: showGames, contio: runContio, wall: runWall, abroad: runAbroad })[name](world, { ...stageTools(), onDone: () => { updateHUD(true); $('#world')?.focus({ preventScroll: true }); } });
 }
 
 async function action(name, el = null) {
@@ -2692,7 +2699,7 @@ async function action(name, el = null) {
       if (rules.settlementRevision) content = enlargedContent(content);
       if (surveySite) content=surveyContent(content,surveySite);
       if (scenario === 'fregellae-209' && rules.settlementRevision && content.scenarios[scenario].office === 'fregellae-magistracy') content = fregellaeContent(content);
-      if(rules.settlementRevision&&!coverageGap&&$('#civic-year').checked&&(scenario===GENERATED_SCENARIO.id||Object.hasOwn(mandates,scenario))) rules.civicRevision='civic-v4';
+      if(rules.settlementRevision&&!coverageGap&&$('#civic-year').checked&&(scenario===GENERATED_SCENARIO.id||Object.hasOwn(mandates,scenario))) rules.civicRevision='civic-v5';
       const options = { historyMode: $('#history-mode').value, scenario, content, ...rules, ...(chosenEra && rules.settlementRevision && TOWNS[scenario]?.eras?.[chosenEra - 1] ? { era: chosenEra } : {}) };
       let candidate=createWorld(seed,options);
       // The town redrawn on its real ground, with its lots and its stone, written into the campaign's content.
@@ -2779,7 +2786,8 @@ async function action(name, el = null) {
     }
     case 'tour': openTour(); break;
     case 'story': openStory(); break;
-    case 'games': case 'contio': openStage(name); break;
+    case 'games': case 'contio': case 'wall': case 'abroad': openStage(name); break;
+    case 'turn-home': issue({ type: 'visit.home' }); renderPanel(); break;
     case 'free-race': showFreeRace({ settings, sound }); break;
     case 'case-order': issue({type:'civic.case',site:el.dataset.site,stage:Number(el.dataset.stage),choice:Number(el.dataset.choice)});break;
     case 'gate-watch': issue({type:'civic.gates',barred:el.dataset.watch==='true'});break;
@@ -2992,6 +3000,9 @@ document.addEventListener('click', ev => {
         if(order)issue(order);
       }
     }
+    else if (b.dataset.caller) meet(w => bargain(w, Number(b.dataset.caller), stageTools()));
+    else if (b.dataset.envoy) meet(w => receive(w, b.dataset.envoy, { ...stageTools(), council: () => openPanel('council') }));
+    else if (b.dataset.go !== undefined && b.closest('.peers')) { if (issue({ type: 'visit.go', to: Number(b.dataset.go) }).ok) renderPanel(); }
     else if (b.dataset.hearing) issue({type:'civic.answer',stage:Number(b.dataset.hearing),choice:Number(b.dataset.choice)});
     else if (b.dataset.formation) issue({type:'civic.watch',formation:b.dataset.formation});
     else if (b.dataset.pledge) {

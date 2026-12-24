@@ -37,6 +37,7 @@ uniform sampler2D imageMap, depthMap, sunMap;
 uniform mat4 toWorld, toSun;
 uniform vec3 eye, sunDir, moonDir, zenith, horizon, glow, cloudLit, cloudShade, grade, discColor, galaxy;
 uniform vec2 pixel;
+uniform vec3 fires[6];
 uniform float texel, bias, sunlight, night, warmth, haze, low, moonGlow, shadowReach, groundClouds, nightGround;
 ${cloudGLSL}
 float cloudShadow(vec3 p){
@@ -93,6 +94,16 @@ vec3 sky(vec3 d){
   cloud+=glow*rim*.68;
   cloud=mix(cloud,glow,low*pow(toward,2.)*.5);
   c=mix(c,cloud,k*.94);
+ }
+ // Smoke over burning country: columns that lean with the wind and spread as they climb, red at the foot by night.
+ for(int i=0;i<6;i++){
+  vec3 f=fires[i];if(f.z<=0.)break;
+  float ahead=dot(d.xz,f.xy);if(ahead<=.1)continue;
+  float up=d.y/ahead,side=(d.x*f.y-d.z*f.x)/ahead;if(up<-.01||up>.42)continue;
+  float wide=(.017+.26*up)*f.z,curl=valueNoise(vec2(side*46.,up*30.-time*.12)+f.xy*40.)*.6+valueNoise(vec2(side*120.,up*84.-time*.2)+f.xy*90.)*.4,off=(side-.55*up*(.6+up)+(curl-.5)*.09*up)/wide;
+  float thick=exp(-off*off*1.6)*(.6+.9*curl)*(1.-smoothstep(.2,.42,up))*f.z;
+  vec3 smoke=mix(mix(vec3(.17,.16,.155),horizon*.62,smoothstep(.02,.42,up)),vec3(.5,.13,.03),night*exp(-up*26.));
+  c=mix(c,smoke,clamp(thick,0.,.9));
  }
  return c;
 }
@@ -268,7 +279,7 @@ export function createWalk(host) {
     toWorld: { value: new THREE.Matrix4() }, toSun: { value: new THREE.Matrix4() }, eye: { value: new THREE.Vector3() }, pixel: { value: new THREE.Vector2() },
     sunDir: { value: new THREE.Vector3(0, 1, 0) }, moonDir: { value: new THREE.Vector3(0, -1, 0) }, zenith: { value: new THREE.Vector3() }, horizon: { value: new THREE.Vector3() }, glow: { value: new THREE.Vector3() },
     cloudLit: { value: new THREE.Vector3() }, cloudShade: { value: new THREE.Vector3() }, grade: { value: new THREE.Vector3(1, 1, 1) }, discColor: { value: new THREE.Vector3() }, galaxy: { value: new THREE.Vector3(0, 1, 0) },
-    texel: { value: 1 / lighting.size }, bias: { value: 0 }, sunlight: { value: 1 }, night: { value: 0 }, warmth: { value: 1 }, haze: { value: .004 }, low: { value: 0 }, moonGlow: { value: 0 }, shadowReach: { value: REACH }, groundClouds: { value: 0 }, nightGround: { value: .5 },
+    texel: { value: 1 / lighting.size }, bias: { value: 0 }, sunlight: { value: 1 }, night: { value: 0 }, warmth: { value: 1 }, haze: { value: .004 }, fires: { value: Array.from({ length: 6 }, () => new THREE.Vector3()) }, low: { value: 0 }, moonGlow: { value: 0 }, shadowReach: { value: REACH }, groundClouds: { value: 0 }, nightGround: { value: .5 },
     cloudCover: { value: .4 }, time: { value: 0 }, ground: { value: 0 }, forged: { value: 0 }, blocks: { value: 0 }
   };
   const material = new THREE.ShaderMaterial({ uniforms, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: compositeShader });
@@ -437,6 +448,7 @@ export function createWalk(host) {
       uniforms.sunDir.value.set(...hour.sun).normalize(); uniforms.moonDir.value.set(...(hour.moon?.direction ?? [0, -1, 0])).normalize();
       for (const name of ['zenith', 'horizon', 'glow', 'cloudLit', 'cloudShade', 'discColor']) uniforms[name].value.set(...colours[name]);
       uniforms.discColor.value.multiplyScalar(colours.sunlight);
+      uniforms.fires.value.forEach((f, i) => { const s = host.smokes?.[i]; f.set(...(s ?? [0, 0]), s ? 1 - .12 * i : 0); });
       const lit = host.hourLight;
       uniforms.grade.value.set(...(lit?.grade ?? [1, 1, 1])); uniforms.night.value = hour.night; uniforms.warmth.value = 1 - hour.night; uniforms.low.value = hour.low;
       uniforms.sunlight.value = Math.min(1, light.intensity / 3.2); uniforms.haze.value = colours.haze; uniforms.cloudCover.value = colours.cover; uniforms.time.value = host.animationTime;

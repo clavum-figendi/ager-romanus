@@ -1,5 +1,28 @@
 # Ager Romanus · Changelog
 
+## 2.4.0 · The world at the gate
+
+New campaigns only (rule set `civic-v5`). Campaigns, saves and replays from earlier versions keep the rules they began with.
+
+**Neighbours**
+
+- **They change.** Population, bread and fighting men move month by month. Harvests fail, people die or leave, and well-fed towns build.
+- **War reaches them.** Thirty armies and fleets are placed year by year from 298 to 36 BCE. One within seventy miles may besiege a neighbour. The town holds out or falls, and the enemy who takes it raids you from next door.
+- **Five new petitions:** a hungry town, families at the gate, a siege, a quarrel you are asked to judge, and a town for ransom.
+
+**At the gate**
+
+- **Dealers and captains** come round every eight days, more of them where roads are open and trust is high. They are dressed as at home and stand by their goods.
+- **Also to be seen:** a camp of refugees, a column on the road in war years, watchers before a raid, the last hour before an attack, and smoke in the sky on the side where something burns.
+- **The region map** marks towns that are besieged, taken or hungry, and shows you on your own journeys.
+
+**In person**
+
+- **Bargaining:** three offers, a limit that depends on the man and on trust, and a dealer who leaves if he is insulted.
+- **Envoys** can be dined, heard before the people or kept waiting. Each has its effect.
+- **The wall:** in the last three days before an attack on the town you may take command. How well you hold it is worth from 14 points of defence less to 32 more.
+- **Journeys** to neighbours, twelve ports and Rome, with ten things to do on the spot. Speeches, games, bargains and the wall have to wait until you are home.
+
 ## 2.3.0 · What is going on
 
 What the reports say is now to be seen, from above and on foot. Nothing about the rules has changed, and saves and replays carry on as they were.
