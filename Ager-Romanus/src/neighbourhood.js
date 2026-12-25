@@ -38,10 +38,12 @@ const WAY = Object.freeze({
   tarraco: { sea: TOWNS['tarraco-218'].harbour, after: 1, overland: TOWNS['tarraco-218'].romeDays }, carteia: { sea: TOWNS['carteia-171'].harbour, after: 1, overland: TOWNS['carteia-171'].romeDays }, narbo: { sea: TOWNS['narbo-118'].harbour, after: 1, overland: TOWNS['narbo-118'].romeDays },
   ...Object.fromEntries(Object.values(TOWNS).filter(t => t.italy || t.place === 'lugdunum').map(t => [t.place, { land: t.romeDays }])),
 });
+/** A town out of a content pack has no road described: three days by land, as the older rules had for every town. */
+const ELSEWHERE = Object.freeze({ land: 3 });
 export const placeKey = w => w.geography?.placeId ?? (w.options.scenario === 'generated-colony' ? 'generated' : null);
 /** The legs of a journey to Rome begun today. In winter whoever can go by land does. */
 export function wayToRome(w, day = w.day) {
-  const way = WAY[placeKey(w)]; if (!way) throw new Error(`No way to Rome is described from ${placeKey(w) ?? w.options.scenario}`);
+  const way = WAY[placeKey(w)] ?? (w.content.government ? ELSEWHERE : null); if (!way) throw new Error(`No way to Rome is described from ${placeKey(w) ?? w.options.scenario}`);
   const month = monthOf(day), winter = month >= 8;
   if (way.overland && winter) return [{ mode: 'road', name: 'the coast road', days: way.overland }];
   return [...(way.land ? [{ mode: 'road', name: way.sea ? 'the road to the coast' : 'the road', days: way.land }] : []), ...(way.sea ? [{ mode: 'sea', name: 'the passage to Ostia', days: Math.ceil(sailingDays(way.sea, OSTIA) * SEASON_DAYS[month] / 100) }] : []), ...(way.after ? [{ mode: 'road', name: 'the road from Ostia', days: way.after }] : [])];

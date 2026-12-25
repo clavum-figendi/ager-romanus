@@ -72,12 +72,12 @@ export function skyAt(latitude, day, phase, moon = null) {
   const warm = dawn ? [1, .74, .58] : [1, .62, .36];
   const sunColor = night > .5 ? [.62, .74, 1] : mix3([1, 1, 1], warm, low * (1 - night));
   const sunPower = night > .5 ? mix(.3, .2, smooth(.5, 1, night)) * mix(.12, 1, moonlight) : mix(1, .5, low) * mix(1, .45, smooth(0, .5, night));
-  const fill = mix(1, mix(.36, .46, moonlight), night) * mix(1, .86, low);
+  const fill = mix(1, mix(.62, .8, moonlight), night) * mix(1, .86, low);
   const fillColor = mix3([1, 1, 1], [.5, .62, .95], night);
   // The grade applied to the finished picture: rose at dawn, gold at evening, blue at night.
   const tone = dawn ? [1.04, .97, .98] : [1.07, .98, .87];
   // A moonless night is deeper and bluer than a moonlit one, though never so dark that the town cannot be read.
-  const grade = mix3(mix3([1, 1, 1], tone, low * (1 - night)), mix3([.3, .39, .74], [.42, .54, .88], moonlight), night);
+  const grade = mix3(mix3([1, 1, 1], tone, low * (1 - night)), mix3([.46, .56, .92], [.56, .67, 1], moonlight), night);
   return { phase: p, isDay, hourAngle, elevation, direction, night, low: low * (1 - night), dawn, sunColor, sunPower, fill, fillColor, grade, lamps: smooth(.25, .85, night), clouds: 1 - night * .7, sun, moonlight, moon: luna ? { direction: luna.direction, elevation: luna.elevation, elongation: moon.elongation, illumination: moon.illumination } : null };
 }
 

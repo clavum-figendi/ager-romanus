@@ -19,6 +19,20 @@ const SPREAD = { camp: [4, 3], circus: [18, 8], assembly: [3, 2], poll: [3, 2], 
  * The first line that fits a title is the one that counts. A petition's scene stands for as long as the petition waits.
  */
 const RULES = [
+  // Under a constitution (polity/): a crowd, a seized store, an army under the roofs, works let and shown, ships that came or did not.
+  [/^Grumbling$|^A refusal$|^A crowd$|speaks for them$|^The town has risen/, 'protest', 'forum', 14, 6],
+  [/^The store is broken open/, 'queue', 'granary', 6, 6],
+  [/men at the gate$|^What is missing$/, 'billet', 'gate', 6, 80, 'camp', 'country'],
+  [/^A box of receipts|is not paid in full$|^A creditor at the door/, 'lenders', 'forum', 8, 6],
+  [/^What the army left/, 'sick', 'home', 14, 14],
+  [/^A contract is announced|^Who builds the |has the contract$|^Rome pays its receipts/, 'table', 'forum', 7, 5],
+  [/ is shown$|^The .* is late$|^There was nothing to put right/, 'survey', 'forum', 8, 5],
+  [/ has cracked$/, 'quake', 'home', 20, 20],
+  [/ has lost a cargo$/, 'wreck', 'shore', 14, 14],
+  [/^One berth, two ships|^Your money is back from/, 'porters', 'quay', 6, 5],
+  [/^One dry week|^Your own fields/, 'harvest', 'field', 12, 12],
+  [/ is raided$/, 'flight', 'gate', 8, 8],
+  [/^A party of settlers/, 'settlers', 'gate', 6, 10],
   [/^Hunger at|is under siege$|fall out$|asks to be bought free|^The men of/, 'envoys', 'forum', 6, 4],
   [/^Families from/, 'refuge', 'country', 20, 60],
   [/has fallen$|^They are before the walls|^The gate was forced/, 'flight', 'gate', 8, 8],

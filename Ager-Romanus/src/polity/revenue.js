@@ -5,6 +5,7 @@ import { roleTable } from '../content.js';
 import { monthlyUpkeep } from '../civic-costs.js';
 import { affairs, fit, recordOf } from './state.js';
 import { openDecrees } from './decrees.js';
+import { duesPaid } from './unrest.js';
 
 const works = (w, roles) => { const table = roleTable(w); let n = 0; for (const t of builtTiles(w)) if (roles.includes(table.get(t.building.type)) && functioning(t)) n++; return n; };
 /** Whether the town's money comes from outside: an army's chest, a founding commission, or Rome itself. */
@@ -18,7 +19,7 @@ export function income(w) {
     { id: 'dues', name: stalls ? 'Stalls and measures' : 'Stalls', coins: Math.floor((8 + w.population / 40) * Math.min(2, works(w, ['market', 'macellum'])) * (stalls ? 3 : 2) / 2), from: 2 },
     { id: 'harbour', name: 'Harbour dues', coins: (works(w, ['landing']) ? 10 : 0) + 14 * Math.min(2, works(w, ['harbor'])) + 16 * works(w, ['emporium']), from: 2 },
     { id: 'fines', name: 'Fines and entry gifts', coins: 6 + Math.floor(w.population / 100), from: 3 },
-  ].filter(x => x.coins > 0);
+  ].map(x => ({ ...x, coins: Math.floor(x.coins * duesPaid(w) / 100) })).filter(x => x.coins > 0);
 }
 export function revenueMonth(w) {
   let sum = 0;

@@ -1,3 +1,4 @@
+import {underHour} from './hour-tint.js';
 import {streetPlan} from './town-streets.js';
 import {roadSegments} from './scene-model.js';
 import {wallSurface,doricShaft} from './scene-masonry.js';
@@ -47,7 +48,7 @@ export function createCityArt(materials,geometries,load,budget,season,forge=null
  pediment.setAttribute('uv',new THREE.Float32BufferAttribute(triangles.flatMap(([x,y])=>[x+.5,y]),2));
  pediment.computeVertexNormals();geometries.pediment=pediment;
  // Billboard trees are batched; their feet stay on the terrain as the camera turns.
- materials.paintedTrees=new THREE.ShaderMaterial({uniforms:{grove:{value:load('grove',srgb)},time,season,leafTone:{value:new THREE.Vector3(1,1,1)}},side:THREE.DoubleSide,
+ materials.paintedTrees=underHour(new THREE.ShaderMaterial({uniforms:{grove:{value:load('grove',srgb)},time,season,leafTone:{value:new THREE.Vector3(1,1,1)}},side:THREE.DoubleSide,
   vertexShader:`attribute vec2 offset;attribute vec2 variation;varying vec2 treeUV;varying float shade;uniform float time;
 void main(){vec4 p=modelViewMatrix*vec4(position,1.);float sway=sin(time*1.1+variation.x*17.)*.009*offset.y*offset.y;
 p.xy+=vec2(offset.x*variation.y+sway,offset.y);treeUV=uv;shade=.89+.17*variation.x;gl_Position=projectionMatrix*p;}`,
@@ -55,13 +56,13 @@ p.xy+=vec2(offset.x*variation.y+sway,offset.y);treeUV=uv;shade=.89+.17*variation
 void main(){vec4 leaf=texture2D(grove,treeUV);if(leaf.a<.38)discard;
 vec3 seasonal=season>2.5?vec3(.91,.95,.97):season>1.5?vec3(1.06,.98,.89):vec3(1.);gl_FragColor=vec4(leaf.rgb*shade*seasonal*leafTone,1.);
 #include <colorspace_fragment>
-}`});
+}`}));
  materials.treeShade=new THREE.ShaderMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,side:THREE.DoubleSide,
   vertexShader:'varying vec2 st;void main(){st=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:`varying vec2 st;void main(){vec2 p=st*2.-1.;gl_FragColor=vec4(.071,.082,.032,.24*(1.-smoothstep(.05,1.,dot(p,p))));
 #include <colorspace_fragment>
 }`});
- materials.flora=floraMaterial(time,season,materials.paintedTrees.uniforms.leafTone);
+ materials.flora=underHour(floraMaterial(time,season,materials.paintedTrees.uniforms.leafTone));
  // River and sea: depth from the shore grid deepens the colour; glints and foam lines drift.
  // One water: `salt` runs from the river's (0) to the sea's (1), and a river carries the soil of its country (`silt`, and how much).
  const waters={time,tone:{value:new THREE.Vector3(1,1,1)},freshTone:{value:new THREE.Vector3(1,1,1)},silt:{value:new THREE.Vector4()}};

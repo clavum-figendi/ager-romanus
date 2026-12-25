@@ -1,11 +1,14 @@
 // Who holds office: how each seat is filled, what its holder means to do with it, and how one form of government gives
 // way to another. Everybody is chosen by the same rules, you among them.
 import { roll } from '../kernel.js';
+import { builtTiles } from '../built.js';
 import { civilYearDays } from '../civil-calendar.js';
 import { comitial, mayStand } from '../house.js';
 import { YEAR, HOUSE, affairs, bodyDef, councillors, fit, holdersOf, holds, inTown, isOffice, namedHolders, nameOf, officeDef, officesOf, personOf, phaseOf, recordOf, rights, titleOf, voters, yearNow, you } from './state.js';
 import { ageOf, changeTie, divided, makePerson, tie } from './people.js';
 import { PURPOSES, purposesOf, sumHouseholds } from './purposes.js';
+import { harvestDay } from './fields.js';
+import { contractable, hopeless, openContracts, tender, tendering } from './contracts.js';
 import { decreeFor, left, log, openDecrees, proposalIssue, propose } from './decrees.js';
 
 const gov = w => w.constitution;
@@ -36,7 +39,8 @@ function layDown(w, office, h) {
 }
 
 // ── Choosing ──
-const PRIOR = 14;
+/** What no canvasser can foresee: the talk of the day about a man, the same everywhere, and how each group takes it. */
+const TALK = 30, PRIOR = 14;
 export function eligible(w, p, office) {
   const def = officeDef(w, office), done = r => p.past.includes(r) || holds(w, p.id, r);
   if (p.sex !== 'm' || p.condition === 'enslaved' || p.roles.includes('roman') || ageOf(w, p) < 25 || holdersOf(w, office).some(h => h.holder === p.id && h.until === null)) return false;
@@ -62,25 +66,27 @@ export function candidates(w, office) {
 }
 /** The ten groups that vote, with who sways each and how many of its men can come today. */
 export function units(w, day = w.day) {
-  const country = w.country, votersIn = w.society.groups.filter(g => g.legalCondition !== 'enslaved' && ['roman', 'latin'].concat(recordOf(w).status === 'provincial-city' ? 'local' : []).includes(g.citizenship)).reduce((n, g) => n + g.count, 0), doy = day % YEAR, harvest = doy >= 100 && doy <= 150;
+  const country = w.country, votersIn = w.society.groups.filter(g => g.legalCondition !== 'enslaved' && ['roman', 'latin'].concat(recordOf(w).status === 'provincial-city' ? 'local' : []).includes(g.citizenship)).reduce((n, g) => n + g.count, 0), doy = day % YEAR, ripe = harvestDay(w), harvest = doy >= ripe - 50 && doy <= ripe;
   return Array.from({ length: 10 }, (_, i) => {
     const d = i < 4 ? null : country[(i - 4) % Math.max(1, country.length)], men = d ? Math.floor((d.households.voters + d.households.settlers) * 4 / 4) : Math.floor(votersIn / 16);
     const turnout = d ? fit(85 - d.daysFromTown * 18 - (harvest ? 30 : 0), 5, 85) : 75;
     return { id: i, name: d ? d.name : ['By the forum', 'By the gate', 'The upper streets', 'The lower streets'][i], men, come: Math.floor(men * turnout / 100), mood: d?.mood ?? 50 };
   });
 }
+/** The most that friends can do for one man in one group: beyond that the group thinks for itself. */
+const SWAY = 14;
 /** What a group's men make of a candidate, and whose word moved them. */
 function appeal(w, u, c, office, swayed) {
-  let score = Math.floor(c.standing * 2 / 3) + Math.floor(c.skills.speech / 5) + (c.past.includes(office) ? 6 : 0) + roll(w, `poll-${office}-${w.day}-${u.id}`, c.id, PRIOR);
+  let score = Math.floor(c.standing * 2 / 3) + Math.floor(c.skills.speech / 5) + (c.past.includes(office) ? 6 : 0) + roll(w, `poll-${office}-${w.day}-${u.id}`, c.id, PRIOR) + roll(w, `talk-${office}-${w.day}`, c.id, TALK), sway = 0;
   // A colonist house of good name is not a stranger at the poll.
-  if (c.household === HOUSE) score += 2;
+  if (c.household === HOUSE) score += 5;
   // Whoever governed is judged by how the group fares.
   if (officesOf(w, c.id).length) score += Math.trunc((w.factions[0].support - 50) / 6);
   for (const b of w.people) if (b.unit % 10 === u.id && b.id !== c.id && (b.roles.includes('broker') || b.roles.includes('council'))) {
     const weight = b.roles.includes('broker') ? 3 : 1, favour = Math.trunc(tie(b, c.household) / 4) + (b.interest === c.interest ? 5 : 0) + (gov(w).agreements[b.id] === c.id ? 16 : 0), v = Math.trunc(favour * weight / 2);
-    score += v; if (v) swayed.push({ person: b.id, for: c.id, weight: v });
+    sway += v; if (v) swayed.push({ person: b.id, for: c.id, weight: v });
   }
-  return score;
+  return score + fit(sway, -SWAY, SWAY);
 }
 /** The vote for an office. Each group has one vote for each seat; the groups are invented, since no source says how these towns voted. */
 export function poll(w, office, ctx) {
@@ -227,9 +233,10 @@ export function programme(w, ctx) {
   }
 }
 /** A site for a building of the wanted kinds, near the forum, that passes the ordinary checks. */
-function siteFor(w, person, roles, ctx) {
-  const forum = w.map.tiles.find(t => t.building?.type === 'forum') ?? w.map.tiles[Math.floor(w.map.tiles.length / 2)], types = Object.keys(ctx.buildings(w)).filter(k => roles.includes(ctx.buildings(w)[k].role) && ctx.buildings(w)[k].placeable && !['road', 'bridge', 'arch', 'ludus', 'necropolis'].includes(k)).sort((a, b) => ctx.buildings(w)[a].cost - ctx.buildings(w)[b].cost || a.localeCompare(b));
-  const near = w.map.tiles.filter(t => t.owner === 'public' && !t.building && !t.road && Math.abs(t.x - forum.x) < 14 && Math.abs(t.y - forum.y) < 14).sort((a, b) => Math.hypot(a.x - forum.x, a.y - forum.y) - Math.hypot(b.x - forum.x, b.y - forum.y) || a.id - b.id);
+function siteFor(w, person, roles, coins, ctx) {
+  const have = Map.groupBy(builtTiles(w), t => t.building.type), count = k => have.get(k)?.length ?? 0, promised = new Set(openContracts(w).map(x => x.tile));
+  const forum = w.map.tiles.find(t => t.building?.type === 'forum') ?? w.map.tiles[Math.floor(w.map.tiles.length / 2)], types = Object.keys(ctx.buildings(w)).filter(k => roles.includes(ctx.buildings(w)[k].role) && ctx.buildings(w)[k].placeable && !['road', 'bridge', 'arch', 'ludus', 'necropolis'].includes(k) && count(k) <= w.population / 400 && ctx.buildings(w)[k].cost <= coins).sort((a, b) => ctx.buildings(w)[a].cost - ctx.buildings(w)[b].cost || a.localeCompare(b));
+  const near = w.map.tiles.filter(t => t.owner === 'public' && !t.building && !t.road && !promised.has(t.id) && Math.abs(t.x - forum.x) < 14 && Math.abs(t.y - forum.y) < 14).sort((a, b) => Math.hypot(a.x - forum.x, a.y - forum.y) - Math.hypot(b.x - forum.x, b.y - forum.y) || a.id - b.id);
   const kind = types.filter(k => !w.map.tiles.some(t => t.building?.type === k)).concat(types)[0];
   for (const building of [...new Set([kind, ...types])].filter(Boolean).slice(0, 3)) for (const t of near.slice(0, 120)) { const c = { type: 'build', tile: t.id, building }; if (ctx.may(w, person, c).ok) return c; }
   return null;
@@ -253,7 +260,7 @@ export function execute(w, d, person, ctx) {
     case 'watch': if (w.settlement.realm.garrison < 40) act({ type: 'realm.garrison', size: Math.min(40, w.settlement.realm.garrison + Math.min(40, w.labor)) }); return;
     case 'feast': if (act({ type: 'festival' })) close(d); return;
     case 'treaty': { const r = [...w.settlement.world.relations].sort((a, b) => a.trust - b.trust || a.neighbor - b.neighbor)[0]; pay(w, d, Math.min(left(d).coins, 100)); w.neighbors[r.neighbor].trust = fit(w.neighbors[r.neighbor].trust + 10, 0, 100); w.neighbors[r.neighbor].wealth += Math.min(100, d.spent); return close(d); }
-    default: if (p.works && w.day % 10 === 0) { if (w.map.tiles.some(t => t.building && !t.building.private && t.building.progress < 100 && ctx.buildings(w)[t.building.type] && p.works.includes(ctx.buildings(w)[t.building.type].role))) return; const c = siteFor(w, person, p.works, ctx); if (!c || !act(c)) { if (left(d).coins < 60 || d.until - w.day < 60) close(d); } }
+    default: if (p.works && w.day % 10 === 0) { if (w.map.tiles.some(t => t.building && !t.building.private && t.building.progress < 100 && ctx.buildings(w)[t.building.type] && p.works.includes(ctx.buildings(w)[t.building.type].role))) return; if (tendering(w, d)) return; if (hopeless(w, d)) return close(d); const c = siteFor(w, person, p.works, left(d).coins, ctx); if (!c || !(contractable(w, c, d) ? tender(w, person, c, d, ctx).ok : act(c))) { if (left(d).coins < 60 || d.until - w.day < 60) close(d); } }
   }
 }
 const close = d => { d.closed = true; };

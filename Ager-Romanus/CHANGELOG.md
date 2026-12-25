@@ -1,5 +1,39 @@
 # Ager Romanus · Changelog
 
+## 3.1.0 · Contracts, fields and crowds
+
+Campaigns begun in 3.0 do not load: the record of a governed town has new parts.
+
+**Works and money**
+
+- **Public works are let.** A work is announced, two or three known men name a price, a time and a surety, and half is paid in advance. When it is finished you approve it, send it back or have it judged on oath. Bad mortar cracks later. Rival magistrates use the same contracts. (After the contract of Puteoli, 105 BCE.)
+- **Merchants of their own.** Three to five men with ships or mules, capital, debts and partners. They choose their ports by profit and danger, can lose a cargo, and unload elsewhere if you have offended them. Your house may lend money on a voyage: 130 back for 100, or nothing.
+- **One list of everything on its way**, whoever owns it.
+
+**Land and bread**
+
+- **Four fields in every district** with soil, drainage, slope and distance. The rain of the year and the hands in the dry week explain each crop. On your own fields you leave written instructions and see next year whether they were followed.
+- **Harvest days differ:** late May in Africa, June in most of Italy, July at Alba and Lugdunum.
+- **Bread and water are fetched by the streets.** Slopes and open ground count more than paving. The worst-served house is named.
+
+**Trouble**
+
+- **Anger grows in steps:** grumbling, a meeting by night, a refusal to pay, a crowd, a broken store, a rising. Each has a cause and a spokesman. A broken promise costs two steps. A third rising ends the town.
+- **An army in quarters** sleeps where you put it, eats fodder, steals, coughs and leaves receipts that Rome may not honour.
+- **The senate** hears you only with letters from home, a friend and a free day. It may grant, send you to a commander or say nothing.
+
+**Records and packs**
+
+- One page each for posts and watches, feasts of the year, and annals, in place of seven tabs.
+- **Content packs can govern a town of their own.** A faulty constitution is refused with its first fault.
+- Places have stable names in orders (`place:roma`).
+
+**Pictures**
+
+- Five kinds of forum: a colonnade, a round assembly place before the council house (Cosa, Alba, Fregellae), a camp's square, a waterside market, a port court.
+- At night, paving, leaves and smoke no longer glow, and the town can be read.
+- Crowds, billets, contracts, lost cargoes and cracked walls are seen in the streets.
+
 ## 3.0.0 · Who decides
 
 New campaigns are governed by a written constitution for their town and year (`civic-v7`, `constitution-v1`). **Saves and replays from 2.5 and earlier do not load.** They still open in the release that made them.

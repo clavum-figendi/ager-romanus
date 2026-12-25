@@ -1,5 +1,23 @@
 # Ager Romanus · Period audit
 
+
+## Added in 3.1.0
+
+| In the game | Standing | Basis |
+| --- | --- | --- |
+| Works let by auction; sureties; half in advance, half on approval; judged on oath by former magistrates | Attested at Puteoli, 105 BCE; borrowed for earlier towns | The wall contract of Puteoli |
+| Bidders, prices, hidden flaws | Invented | |
+| A sea loan through a freedman, spread over ships | Attested for Cato | Plutarch, Cato the Elder 21.6 |
+| The rate of 30 in the hundred; the named merchants | Invented | |
+| Harvest from late May in Africa to July in the mountains | General; each day inferred from the climate | Varro 1.27–37 for the Italian year |
+| Fields with soil, drainage and slope; the figures | General idea, invented figures | Cato, On Farming; Varro 1 |
+| Round assembly place before a council house | Excavated at Cosa, Alba Fucens and Fregellae | |
+| Camp square while a town is being founded | Inferred | |
+| Envoys who wait, need an introducer and may go unanswered | General | Many cases in Livy |
+| No senate on a comitial day | The Pupian rule; its date is unknown | |
+| Billets and unpaid receipts | General idea, invented scenes and sums | Winter quarters in Livy 23–30 |
+| Grumbling, meetings, refusals, a rising | Invented for these towns | |
+
 ## 3.0 · Constitutions and repairs
 
 Livy 21.25, 23.48–49, 25.3, 27.38, 31.10 and 36.3 and Polybius 6.17 were opened for the new records, in the Perseus texts. Tyre's masters and the consular year before 222 were checked in modern reference works on the web. Other passages are cited from general knowledge and were not opened again. The key unread work on magistrates around 90 BCE is still Bispham, *From Asculum to Actium*.

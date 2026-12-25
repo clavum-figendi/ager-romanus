@@ -12,20 +12,21 @@ const BY_ID = new Map(RECORDS.map(c => [c.id, c]));
 /** Whether a campaign is governed by a constitution. */
 export const governed = w => !!w.constitution;
 /** The record of an opening. An imagined colony has one for each charter. */
-export function recordFor({ scenario, founding }, startBCE) {
+export function recordFor({ scenario, founding }, startBCE, content = null) {
   const key = founding?.charter === 'latin' ? `${scenario}-latin` : scenario;
-  return RECORDS.find(c => c.scenario === key && c.startBCE === startBCE) ?? null;
+  return [...RECORDS, ...(content?.government?.constitutions ?? [])].find(c => c.scenario === key && c.startBCE === startBCE) ?? null;
 }
-export const recordOf = w => BY_ID.get(w.constitution.id);
+/** The record in force: the game's own, or one that came with a content pack. */
+export const recordOf = w => BY_ID.get(w.constitution.id) ?? w.content.government.constitutions.find(c => c.id === w.constitution.id);
+export const sourceOf = (w, id) => SOURCES[id] ?? w.content.government?.sources[id] ?? null;
 export const phaseOf = w => recordOf(w).phases[w.constitution.phase];
 /** Names the sources give for the first holders of an office in a phase. */
 export const namedHolders = (id, phase, office) => NAMED[id]?.[phase]?.[office] ?? [];
-const IN_FORCE = new Map();
+const IN_FORCE = new WeakMap();
 /** The fifteen affairs as they are settled today. */
 export function affairs(w) {
-  const { id, phase } = w.constitution, key = `${id}/${phase}`;
-  if (!IN_FORCE.has(key)) IN_FORCE.set(key, Object.freeze(affairsIn(BY_ID.get(id), phase)));
-  return IN_FORCE.get(key);
+  const phase = phaseOf(w); if (!IN_FORCE.has(phase)) IN_FORCE.set(phase, Object.freeze(affairsIn(recordOf(w), w.constitution.phase)));
+  return IN_FORCE.get(phase);
 }
 export const isOffice = (w, id) => Object.hasOwn(recordOf(w).offices, id);
 export const officeDef = (w, id) => recordOf(w).offices[id];

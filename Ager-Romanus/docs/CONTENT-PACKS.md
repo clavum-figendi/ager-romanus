@@ -144,3 +144,14 @@ The example tests read actual archives, construct both original and patched yard
 ### Canonical society and logistics integration
 
 Canonical worlds now initialize, advance, validate, save and replay both `society` and `logistics`. Society runs after each day's economic/logistics events, with an exact-deadline no-op fast path that avoids cloning unchanged groups. Its dedicated validator and core authority/labor cross-checks reject forged institutional state. Root authority remains exactly six fields: legal lease/adjudication uses the society module's documented compound fallback. `society.*` and `logistics.*` commands pass their dedicated validators and enter the core journal exactly once. Root cohorts and society groups represent the same people and household grain, not additive stocks. New resource buffers, private non-grain inventories and finite external stock are separate physical stores with reconciled ledgers. See docs/SOCIETY.md and docs/LOGISTICS.md.
+
+## A town with its own government
+
+A pack may hold `government` beside its tables. It has the format of `content/constitutions/constitutions.json`: `format`, `sources` and up to 64 `constitutions`, checked against `constitutions.schema.json` and the rules in `src/polity/check.js`.
+
+- `scenario` names a scenario of the same pack or of one it depends on. `startBCE` must equal that scenario's `startYearBCE`.
+- An id, or a scenario and year, that the game already describes is refused. So are sources that nothing cites.
+- The whole pack is refused with the first fault, for example `my-town: absent-holder: settled/spend/decide names praetor`.
+- Test a file by itself with `node tools/check-constitutions.mjs my-file.json`.
+
+A town without a described road lies three days from Rome by land.

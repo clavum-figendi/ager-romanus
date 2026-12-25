@@ -7,8 +7,9 @@ import { YEAR, affairs, fit, recordOf, yearNow, you } from './state.js';
 import { sumHouseholds } from './purposes.js';
 import { divided } from './people.js';
 import { openDecrees } from './decrees.js';
+import { districtYield, harvestDay, reap, seedFields } from './fields.js';
 
-export const PER_HOUSEHOLD = 4, HARVEST_DAY = 150;
+export const PER_HOUSEHOLD = 4;
 export const KINDS = Object.freeze({ voters: 'citizen farms', settlers: 'new farms', neighbours: 'older inhabitants', tenants: 'tenants', estates: 'estate farms', waiting: 'families without a plot' });
 const NAMES = Object.freeze({
   cosa: [['The hill slopes', 0], ['The lagoon shore', 1], ['The near valley', 1], ['Val d’Oro', 1], ['The lower Albegna', 1], ['The road to Vulci', 2], ['The upper Albegna', 2], ['The far allotments', 2]],
@@ -29,6 +30,7 @@ export function seedCountry(w) {
   for (const g of rec.people) if (g.lives === 'town' && arriving(g)) w.constitution.arrivals.town += families(g);
   // One farm in six belongs to somebody who lives elsewhere, and one family in eight pays rent. Both shares are invented.
   for (const d of w.country) { const v = d.households.voters; d.households.tenants = Math.floor(v / 8); d.households.estates = Math.floor(v / 12); d.households.voters = v - d.households.tenants - d.households.estates; d.grain = sumHouseholds(d) * 20; count(d); }
+  seedFields(w);
 }
 const share = (n, weights) => { const all = weights.reduce((a, b) => a + b, 0) || 1, out = weights.map(x => Math.floor(n * x / all)); let rest = n - out.reduce((a, b) => a + b, 0); for (let i = 0; rest > 0; i = (i + 1) % out.length, rest--) out[i]++; return out; };
 /** Men of an age to fight or reap: one from each household, less those away. */
@@ -37,14 +39,16 @@ export const countryPeople = w => w.country.reduce((n, d) => n + sumHouseholds(d
 /** Townspeople the record gives for the first day. Settlers still to come are not among them. */
 export const townAtStart = rec => rec.people.filter(g => g.lives === 'town' && !arriving(g)).reduce((n, g) => n + g.count, 0);
 
-/** The crop comes in: by the men who are there, the weather, and how long the ground has been worked. */
+/** The crop comes in: by the ground of each field, the rain, the hands there were in the dry week, and how long the land has been worked. */
 export function countryHarvest(w, ctx) {
-  let owed = 0;
+  let owed = 0, own = 0; const men = w.country.reduce((n, x) => n + x.men, 0) || 1, help = w.constitution.reapers && w.day - w.constitution.reapers.day < 30 ? w.constitution.reapers : { own: 0, all: 0 }, here = Math.max(30, 100 - Math.floor(w.activeLevy * 100 / men));
   for (const d of w.country) {
-    const h = d.households, luck = 80 + roll(w, 'district-harvest', w.day * 16 + d.id, 41), worked = (h.voters + h.tenants + h.neighbours) * 70 + h.estates * 105 + h.settlers * 58;
-    d.grain += Math.floor(worked * w.harvestForecast * luck * Math.max(30, 100 - Math.floor(w.activeLevy * 100 / Math.max(1, w.country.reduce((n, x) => n + x.men, 0)))) / 1000000);
+    const h = d.households, luck = 90 + roll(w, 'district-harvest', w.day * 16 + d.id, 21), hands = Math.min(110, here + help.all), ground = districtYield(w, d, hands), worked = (h.voters + h.tenants + h.neighbours) * 70 + h.estates * 105 + h.settlers * 58;
+    d.grain += Math.floor(worked * w.harvestForecast * luck * ground / 1000000);
+    own += Math.floor(reap(w, d, hands) * (100 + help.own) / 100);
     if (d.debt && d.grain > sumHouseholds(d) * 30) { const q = Math.min(d.debt, Math.floor(d.grain / 8)); d.debt -= q; d.grain -= q; owed += q; }
   }
+  if (own) { ctx.pay(w, -own); ctx.report('agriculture', 'Your own fields', `${own} coins from what they bore. Walk them, and ask why one did better than another.`); }
   const back = Math.min(owed, w.constitution.seedOwed);
   if (back) { w.constitution.seedOwed -= back; w.grain += back; w.stats.grainLedger.imports += back; ctx.report('agriculture', 'Seed is returned', `${back} grain comes back to the store from the farms that borrowed it.`); }
   if (owed > back) w.cohorts[3].inventory += owed - back;
@@ -111,4 +115,4 @@ export function countryRaid(w, strength, ctx) {
   if (fled) { const kind = d.households.settlers >= fled ? 'settlers' : 'voters', q = Math.min(fled, d.households[kind]); d.households[kind] -= q; d.households.waiting += q; }
   ctx.report('region', `${d.name} is raided`, `${taken} grain and the beasts are gone. ${fled ? `${fled} families have come in with what they could carry.` : ''}`, 'significant');
 }
-export { YEAR, divided, yearNow, you };
+export { YEAR, divided, harvestDay, yearNow, you };

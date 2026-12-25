@@ -1023,10 +1023,10 @@ const CIVIC_HUBS = {
 // Under a constitution: five registers, with the desk and the people first.
 const TOWN_HUBS = {
   town: ['The day', [['day', 'Today', 'clepsydra'], ['advisors', 'At a glance', 'advisors'], ['water', 'Water supply', 'water'], ['weather', 'Weather & soil', 'rain'], ['almanac', 'Farmer’s year', 'spring']]],
-  council: ['The desk', [['desk', 'Matters', 'petition'], ['government', 'Who decides', 'council'], ['stage', 'Forum & games', 'rostra'], ['realm:arms', 'Defence', 'shield'], ['quarter', 'Night watch', 'firewatch'], ['signals', 'Signal fires', 'tower'], ['realm:rome', 'Rome', 'rome']]],
+  council: ['The desk', [['desk', 'Matters', 'petition'], ['government', 'Who decides', 'council'], ['stage', 'Forum & games', 'rostra'], ['posts', 'Posts & watches', 'shield'], ['feasts', 'Feasts', 'festival'], ['realm:rome', 'Rome', 'rome']]],
   people: ['People', [['faces', 'Faces', 'people'], ['familia', 'Your household', 'domus'], ['realm:house', 'Your kin', 'laurel'], ['people', 'Households', 'sella'], ['tenants', 'Land & tenants', 'estate'], ['realm:gods', 'Gods & vows', 'temple']]],
   trade: ['Trade & neighbours', [['region', 'Neighbours & supply', 'region'], ['realm:trade', 'Markets & carriers', 'ship'], ['fair', 'Market day', 'market'], ['realm:peoples', 'Border peoples', 'peoples'], ['journeys', 'Leave town', 'route']]],
-  records: ['Books', [['books', 'Accounts & stores', 'coin'], ['country', 'The country', 'estate'], ['resources', 'Works & trades', 'resources'], ['chronicle', 'Chronicle', 'chronicle'], ['timeline', 'Timeline', 'clepsydra'], ['history', 'Compendium', 'history'], ['howto', 'How to play', 'howto']]],
+  records: ['Books', [['books', 'Accounts & stores', 'coin'], ['country', 'The country', 'estate'], ['resources', 'Works & trades', 'resources'], ['annals', 'Annals', 'chronicle'], ['history', 'Compendium', 'history'], ['howto', 'How to play', 'howto']]],
 };
 const RAIL_TIPS = { town: 'The day: where you are and who is waiting', council: 'The desk: matters, decrees, offices', people: 'People: faces, your household, your kin', trade: 'Trade: neighbours, ships, journeys', records: 'Books: money, stores, the country, the chronicle' };
 /** Older registers that a constitution replaces, and where their business is done now. */
@@ -2763,7 +2763,7 @@ async function action(name, el = null) {
       if (rules.settlementRevision) content = enlargedContent(content);
       if (surveySite) content=surveyContent(content,surveySite);
       if (scenario === 'fregellae-209' && rules.settlementRevision && content.scenarios[scenario].office === 'fregellae-magistracy') content = fregellaeContent(content);
-      if(rules.settlementRevision&&!coverageGap&&$('#civic-year').checked&&(scenario===GENERATED_SCENARIO.id||Object.hasOwn(mandates,scenario))) { rules.civicRevision='civic-v7'; if (scenario===GENERATED_SCENARIO.id||polity.recordFor({ scenario, founding: rules.founding }, TOWNS[scenario]?.eras?.[chosenEra - 1]?.start ?? content.scenarios[scenario].startYearBCE)) rules.constitutionRevision=CONSTITUTION_REVISION; }
+      if(rules.settlementRevision&&!coverageGap&&$('#civic-year').checked&&(scenario===GENERATED_SCENARIO.id||Object.hasOwn(mandates,scenario)||content.government?.constitutions.some(c=>c.scenario===scenario))) { rules.civicRevision='civic-v7'; if (scenario===GENERATED_SCENARIO.id||polity.recordFor({ scenario, founding: rules.founding }, TOWNS[scenario]?.eras?.[chosenEra - 1]?.start ?? content.scenarios[scenario].startYearBCE, content)) rules.constitutionRevision=CONSTITUTION_REVISION; }
       const options = { historyMode: $('#history-mode').value, scenario, content, ...rules, ...(chosenEra && rules.settlementRevision && TOWNS[scenario]?.eras?.[chosenEra - 1] ? { era: chosenEra } : {}) };
       let candidate=createWorld(seed,options);
       // The town redrawn on its real ground, with its lots and its stone, written into the campaign's content.
@@ -3064,6 +3064,7 @@ document.addEventListener('click', ev => {
   try {
     if (b.dataset.order) { if (b.getAttribute('aria-disabled') === 'true') notify(b.dataset.refused, true); else issue(JSON.parse(b.dataset.order)); }
     else if (b.dataset.face) { polityState.face = b.dataset.face; openPanel('faces'); }
+    else if (b.hasAttribute('data-annal')) { polityState.annal = b.dataset.annal || null; renderPanel(); }
     else if (b.hasAttribute('data-desk-all')) { polityState.all = true; renderPanel(); }
     else if (b.dataset.purposeGo) { polityState.purpose = b.dataset.purposeGo; openPanel('government'); }
     else if (b.dataset.rebind) {

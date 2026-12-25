@@ -48,12 +48,65 @@ function portCourt(at,box,camp) {
  for(let i=0;i<6;i++)box('hewn',-.32+i*.129,.064,.361,.116,.057+(i%3)*.021,.097);
 }
 
-export function forumCourt(put,x,y,z,early=false,place='',camp=false){
+/**
+ * Which kind of square a town meets in. Five are drawn: a Greek square with a colonnade, a round assembly place before the
+ * council house (excavated at Cosa, Alba Fucens and Fregellae), a camp's square, a market by the water, and a port court.
+ * Where a government is recorded, the camp's square lasts as long as the founding or the command; otherwise ten years (inferred).
+ */
+const UNSETTLED=new Set(['founding','headless','scipios','leaderless','commanders','post','gap','station']);
+export function forumPlan(place,{camp=false,years=0,phase=null}={}){
+ if(['corinth','agyrium','sinope','paestum'].includes(place))return 'stoa';
+ if(place==='carthage'||place==='carteia')return 'port';
+ if(camp||(phase?UNSETTLED.has(phase):['placentia','palma','lugdunum','narbo'].includes(place)&&years<10))return 'camp';
+ if(['cosa','alba-fucens','fregellae'].includes(place))return 'comitium';
+ return ['aquileia','puteoli','ostia','tarraco','brundisium'].includes(place)?'landing':'shops';
+}
+/** The assembly place: a ring of steps sunk before the council house, which has one door and a porch. */
+function comitium(at,box){
+ box('hewn',0,.1,-.325,.52,.14,.3);box('plaster',0,.36,-.335,.46,.4,.26);box('red',0,.2,-.332,.465,.07,.264);
+ box('door',0,.3,-.2,.1,.26,.02);box('hewn',0,.445,-.198,.14,.024,.03);
+ for(let i=0;i<4;i++)box('hewn',0,.045+i*.03,-.09-i*.026,.2,.03,.03);
+ for(const sign of [-1,1])at('box','roof',0,.6,-.335+sign*.075,.52,.026,.18,sign*.42);
+ at('cylinder','roofDark',0,.643,-.335,.018,.53,.018,0,0,Math.PI/2);
+ for(const [r,h] of [[.305,.1],[.255,.07],[.205,.04]])for(let i=0;i<28;i++){const a=i*Math.PI*2/28;if(Math.abs(Math.sin(a)+1)<.05||Math.abs(Math.cos(a))<.16&&Math.sin(a)>0)continue;at('box','hewn',Math.cos(a)*r,.035+h/2,.165+Math.sin(a)*r*.82,.062,h,.05,0,Math.PI/2-a,0);}
+ // The speakers' step, a water-clock and the board of decrees.
+ box('hewn',0,.07,-.02,.15,.07,.05);box('wood',-.4,.2,-.12,.14,.12,.014);box('linen',-.4,.2,-.112,.12,.1,.005);
+ for(let i=0;i<6;i++)box(i?'timber':'red',-.4,.238-i*.015,-.108,.1-(i%3)*.013,.003,.003);
+ at('forumPot','pot',.1,.041,-.03,.3,.3,.3);
+}
+/** Where an army measures out a town: the commander's tent, the altar, the standards, and ditched lines for streets. */
+function campCourt(at,box){
+ for(const sign of [-1,1])at('box','linen',0,.27,-.3+sign*.1,.42,.012,.3,sign*.72);
+ for(const u of [-.2,.2])box('timber',u,.2,-.3,.016,.36,.016);box('timber',0,.375,-.3,.44,.014,.014);
+ box('red',0,.2,-.163,.12,.24,.008);
+ for(const u of [-.36,-.31,.31,.36]){box('timber',u,.27,-.1,.012,.46,.012);box('bronze',u,.51,-.1,.035,.03,.014);box('red',u,.42,-.1,.05,.07,.006);}
+ box('hewn',0,.08,.1,.14,.09,.11);box('timber',0,.135,.1,.09,.02,.07);
+ for(const u of [-.44,.44])box('earth',u,.045,.1,.02,.03,.62);box('earth',0,.045,.44,.86,.03,.02);
+ for(let i=0;i<5;i++)box('timber',.24+(i%2)*.012,.052+i*.014,.3,.26,.013,.018);
+ for(let i=0;i<4;i++)at('amphora','pot',-.34+i*.05,.052,.3,.6,.66,.6);
+}
+/** A square beside the water: open sheds, scales, bales and jars, and the shipmasters' altar. */
+function landingCourt(at,box){
+ for(const side of [-1,1]){
+  for(const v of [-.34,-.12,.1,.32])for(const d of [0,.17])box('timber',side*(.42-d),.17,v,.02,.29,.02);
+  box('timber',side*.335,.322,-.01,.21,.018,.72);at('box','roof',side*.335,.345,-.01,.25,.022,.76,0,0,-side*.2);
+ }
+ for(let i=0;i<7;i++)at('amphora','pot',-.38+(i%2)*.06,.05,-.3+i*.09,.66,.72,.66);
+ for(let i=0;i<5;i++)box(i%2?'linen':'wood',.36,.075,-.28+i*.13,.11,.09+(i%3)*.02,.09);
+ // The public scales on their beam.
+ box('timber',0,.2,-.2,.022,.34,.022);box('timber',0,.365,-.2,.24,.014,.014);for(const s of [-1,1]){box('bronze',s*.11,.29,-.2,.004,.14,.004);at('cylinder','bronze',s*.11,.22,-.2,.035,.008,.035);}
+ box('hewn',0,.085,.12,.12,.1,.1);box('marble',0,.142,.12,.14,.016,.12);
+ box('wood',.1,.055,.32,.3,.02,.12);for(let i=0;i<3;i++)box('hewn',.02+i*.08,.085,.32,.045,.04,.045);
+}
+export function forumCourt(put,x,y,z,early=false,place='',camp=false,plan='shops'){
  const at=(g,m,u,v,w,...scale)=>put(g,m,x+u,y+v,z+w,...scale);
  const box=(m,...args)=>at('box',m,...args);
  box('forum-court',0,.033,.09,.93,.018,.75);
  if(['corinth','agyrium','sinope','paestum'].includes(place))return stoa(at,box,place==='corinth');
  if(place==='carthage'||place==='carteia')return portCourt(at,box,camp);
+ if(plan==='comitium')return comitium(at,box);
+ if(plan==='camp')return campCourt(at,box);
+ if(plan==='landing')return landingCourt(at,box);
  // Shops behind a continuous shaded portico.
  box('plaster',0,.252,-.331,.852,.45,.24);
  box('red',0,.103,-.328,.858,.115,.248);

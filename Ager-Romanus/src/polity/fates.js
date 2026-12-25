@@ -19,7 +19,7 @@ export function fall(w, what, kind, text, ctx) {
   w.fate[what] = { kind, day: w.day, text, causes: past.map(x => x.text).slice(-4), people: [...new Set(past.map(x => x.person).filter(Boolean).map(id => nameOf(w, id)))].slice(0, 4) };
   ctx.report('politics', what === 'town' ? 'The town is lost' : 'The house is ruined', text, 'urgent');
 }
-export const FATES = Object.freeze({ sacked: 'The town was sacked', emptied: 'The town emptied', dissolved: 'Rome ended its self-rule', bankrupt: 'The house is bankrupt', condemned: 'You were condemned', exile: 'You went into exile', extinct: 'The line has ended' });
+export const FATES = Object.freeze({ sacked: 'The town was sacked', emptied: 'The town emptied', dissolved: 'Rome ended its self-rule', bankrupt: 'The house is bankrupt', condemned: 'You were condemned', exile: 'You went into exile', rising: 'The town rose and was broken', extinct: 'The line has ended' });
 /** Whoever is left of a ruined house may live on under somebody else’s roof. */
 export const mayGoOn = w => !w.fate.over && (w.fate.house && !w.fate.town ? w.settlement.realm.house.members.some(m => m.id !== w.settlement.realm.house.head) : !!w.fate.town && !w.fate.house);
 export function goOn(w, ctx) {

@@ -1,3 +1,4 @@
+import {underHour} from './hour-tint.js';
 import {faceMap,headGeometry,sampleMap} from './portrait-mesh.js';
 import {figureMaterial} from './scene-figures.js';
 import * as THREE from 'three';
@@ -177,7 +178,7 @@ export function createMaterials(quality,renderer=null){
  materials.cloth=figureMaterial();
  materials.cloth.defines={CLOTH:1};
  materials.cloth.uniforms.weave={value:maps.weave};
- materials.smoke=new THREE.MeshBasicMaterial({color:'#d6cbb6',transparent:true,opacity:.16,depthWrite:false});
+ materials.smoke=underHour(new THREE.MeshBasicMaterial({color:'#d6cbb6',transparent:true,opacity:.16,depthWrite:false}));
  // Smoke of burning farms, seen from miles off: dark, and thin at the edge of every billow.
  materials.plume=new THREE.MeshLambertMaterial({color:'#46474a',transparent:true,opacity:.5,depthWrite:false,fog:false});
  materials.plume.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','diffuseColor.a*=pow(abs(dot(normalize(vNormal),isOrthographic?vec3(0.,0.,1.):normalize(vViewPosition))),1.7);\n#include <opaque_fragment>');};

@@ -8,6 +8,7 @@ import { danger, WEATHER_RISK, monthOf } from './seaways.js';
 import { roll } from './kernel.js';
 import { changePublic, produceCommodity } from './logistics.js';
 import { warm, hasPeers } from './peers.js';
+import { ask, askIssue, waiting } from './polity/audience.js';
 
 export const ROME = 90, LINGER = 8;
 const int = (v, a, b) => Number.isSafeInteger(v) && v >= a && v <= b;
@@ -43,10 +44,12 @@ export const ACTS = Object.freeze({
   cargo: { in: 'port', at: 'market', name: 'Buy at the source', text: 'Fifty measures of what they sell best, at three-fifths of the price at home. It comes back in your ship.', issue: (w, to) => w.treasury < cargoPrice(w, to) ? `The town’s purse has not the ${cargoPrice(w, to)} coins.` : '', run: (w, to) => { const good = goodOf(w, to), price = cargoPrice(w, to); w.treasury -= price; w.peers.visit.cargo = good; return `Fifty ${good} for ${price} coins, weighed in front of you and sealed.`; } },
   guest: { in: 'port', at: 'temple', name: 'Exchange tokens of guest-friendship', text: 'Half a bronze ram’s head for each house. Goods sold here fetch the full price again, and your purse opens fewer hands.', coins: 40, run: (w, to) => { w.settlement.realm.glut[to] = 0; bump(w, [0, 2, 0]); return 'You have one half and he the other. Your grandsons will be able to fit them together.'; } },
   harbour: { in: 'port', at: 'quay', name: 'Drink with the captains', text: 'News of every sea, and a good word for your harbour.', run: w => { const s = w.settlement.world; s.repute = clamp(s.repute + 5, 0, 100); return 'By the third cup they had told you which harbours cheat, and had sworn that yours does not.'; } },
-  senate: { in: 'rome', at: 'curia', name: 'Speak for the town in the Senate', text: 'A friend brings you in, and you have as long as a water-clock runs: influence +6.', run: w => { influence(w, 6); return 'Two consulars talked through it. The third put down his tablet and asked you a question.'; } },
+  senate: { in: 'rome', at: 'curia', name: 'Speak for the town in the Senate', text: 'A friend brings you in, and you have as long as a water-clock runs: influence +6.', governed: { name: 'Ask to be heard by the senate', text: 'You need letters from the town, a friend to bring you in, and patience: the fathers choose the day.' }, issue: w => w.constitution ? askIssue(w) : '', run: w => { if (w.constitution) return ask(w); influence(w, 6); return 'Two consulars talked through it. The third put down his tablet and asked you a question.'; } },
   patron: { in: 'rome', at: 'forum', name: 'Attend your patron to the forum', text: 'At the door before dawn and beside him all morning: influence +4.', coins: 30, run: w => { influence(w, 4); const f = rome(w).friends[0]; f.favour = clamp(f.favour + 10, 0, 100); return `${f.name} walked down to the forum with you at his elbow, where everybody could see it.`; } },
   capitol: { in: 'rome', at: 'temple', name: 'Sacrifice on the Capitol', text: 'A white ox to Jupiter for the town: priests +5, common households +2.', coins: 50, run: w => { bump(w, [2, 0, 5]); return 'The liver was clean. You have sent the news home already.'; } }
 });
+/** What an act is called and says in this campaign. */
+export const actWords = (w, act) => w.constitution && ACTS[act].governed || ACTS[act];
 export const cargoPrice = (w, to) => Math.ceil(50 * w.logistics.market.prices[goodOf(w, to)] * 3 / 5);
 export function actIssue(w, act) {
   const v = arrived(w), a = ACTS[act];
@@ -73,7 +76,7 @@ export const go = Object.freeze({
 export const act = Object.freeze({
   syntax: c => Object.keys(c).length === 2 && typeof c.act === 'string' && Object.hasOwn(ACTS, c.act),
   issue: (w, c) => actIssue(w, c.act),
-  run(w, c, ctx) { const v = w.peers.visit, a = ACTS[c.act]; if (a.coins) w.treasury -= a.coins; v.done.push(c.act); ctx.report('politics', `At ${homeOf(w, v.to)}: ${a.name.toLowerCase()}`, a.run(w, v.to)); }
+  run(w, c, ctx) { const v = w.peers.visit, a = ACTS[c.act]; if (a.coins) w.treasury -= a.coins; v.done.push(c.act); ctx.report('politics', `At ${homeOf(w, v.to)}: ${actWords(w, c.act).name.toLowerCase()}`, a.run(w, v.to)); }
 });
 const turnBack = (w, v) => { v.home = Math.max(w.day + 1, w.day + Math.min(w.day - v.left, v.arrive - v.left)); };
 export const home = Object.freeze({
@@ -88,7 +91,7 @@ export function visitDay(w, ctx) {
   // A crossing is not a road: the wind may shut a ship in for days, in winter more often than not.
   if (w.constitution && v.home === null && w.day === v.arrive && journeyTo(w, v.to)?.legs.some(l => l.mode === 'sea') && roll(w, 'visit-wind', v.left, 1000) < WEATHER_RISK[monthOf(w.day)] * 8 && v.arrive - v.left < 90 && !w.constitution.hulls.includes(-v.left - 1)) { const wait = 2 + roll(w, 'visit-wait', v.left, 8); w.constitution.hulls = [...w.constitution.hulls, -v.left - 1].slice(-24); v.arrive += wait; ctx.report('politics', 'Shut in by the wind', `The master will not leave the roads. ${wait} more days, he says, and looks at the sky.`, 'info'); return; }
   if (v.home === null && w.day === v.arrive) ctx.report('politics', `You are at ${name}`, kindOf(v.to) === 'rome' ? 'The road runs in between the tombs, and then the noise begins. You can walk down to the forum.' : kindOf(v.to) === 'port' ? 'The ship is tied up. You can go ashore.' : 'They have opened the gate for you. You can walk in.', 'significant');
-  if (v.home === null && w.day >= v.arrive + LINGER) turnBack(w, v);
+  if (v.home === null && w.day >= v.arrive + LINGER && !(w.constitution && waiting(w))) turnBack(w, v);
   if (v.home !== null && w.day >= v.home) {
     if (v.cargo) { changePublic(w, v.cargo, 50); produceCommodity(w, v.cargo, 50); }
     w.peers.visit = null; ctx.report('politics', `Home from ${name}`, v.done.length ? 'Your household met you at the last milestone.' : 'You went a long way to look at another town’s roofs.', 'info');

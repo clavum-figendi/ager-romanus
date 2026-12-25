@@ -6,6 +6,7 @@
 import { connectedRoads, hasRoadAccess } from './transport-graph.js';
 import { builtTiles, functioning } from './built.js';
 import { getBuildings } from './content.js';
+import { BREAD_EFFORT, WATER_EFFORT, service } from './streets.js';
 
 /** Parcels a household goes for its bread and for its water. */
 export const MARKET_WALK = 12, WATER_WALK = 10;
@@ -35,21 +36,28 @@ export function townSupply(w) {
     sites[role === 'macellum' ? 'market' : role === 'well' || role === 'cistern' ? 'water' : role]?.push(t);
   }
   const onRoad = t => hasRoadAccess(w.map, t.id, roads), markets = sites.market.filter(onRoad), homes = sites.housing.length;
-  const cutHomes = sites.housing.filter(t => !onRoad(t) || !near(t, markets, MARKET_WALK)), cutFarms = sites.farm.filter(t => !onRoad(t)), served = homes - cutHomes.length;
-  const watered = sites.housing.filter(t => near(t, sites.water, WATER_WALK)).length, farms = sites.farm.length - cutFarms.length;
-  const market = Math.max(scaled(served * 100, homes * ENOUGH), roads.size ? FORUM : 0), haul = scaled(farms, FARMS_NEEDED);
+  // Under a constitution the way counts, not the distance on the map.
+  const bread = w.constitution && service(w, 'bread', sites.housing, markets.length ? markets : builtTiles(w).filter(t => roles[t.building.type]?.role === 'forum'), BREAD_EFFORT), drink = w.constitution && service(w, 'water', sites.housing, sites.water, WATER_EFFORT);
+  const cutHomes = bread ? bread.cut : sites.housing.filter(t => !onRoad(t) || !near(t, markets, MARKET_WALK)), cutFarms = sites.farm.filter(t => !onRoad(t)), served = homes - cutHomes.length;
+  const watered = drink ? drink.served : sites.housing.filter(t => near(t, sites.water, WATER_WALK)).length, farms = sites.farm.length - cutFarms.length;
+  const market = bread && !markets.length ? roads.size ? FORUM : 0 : Math.max(scaled(served * 100, homes * ENOUGH), roads.size ? FORUM : 0), haul = scaled(farms, FARMS_NEEDED);
   return {
     homes, served, watered, farms, cutHomes, cutFarms, granaries: sites.granary.length, market, haul,
     water: scaled(watered * 100, homes * ENOUGH), room: SHEDS + GRANARY * sites.granary.length,
+    ...(bread ? { stalls: markets.length, worst: { bread: bread.worst, water: drink.worst } } : {}),
     share: CARRIED + Math.floor((100 - CARRIED) * Math.min(market, haul) / 100),
   };
 }
 
+/** The worst-served house, in words. An average would hide it. */
+export const worstWord = (x, what) => !x ? '' : x.effort === Infinity ? ` A house ${x.where} is out of all reach of ${what}.` : ` The worst off fetch their ${what} from ${x.effort} parcels’ walk, ${x.where}.`;
 /** What stops grain from reaching the table, for the report and the panels. */
 export function supplyFault(s) {
   if (!s || s.share === 100) return '';
   return s.haul <= s.market
     ? (s.farms ? 'Only ' + s.farms + ' farms stand on a road to the forum' : 'No farm stands on a road to the forum') + '. ' + FARMS_NEEDED + ' are needed to cart in the harvest.'
+    : s.worst && !s.stalls ? 'There is no market house: only the stalls in the forum sell bread.' + worstWord(s.worst.bread, 'bread')
+    : s.worst ? `${s.cutHomes.length} of ${s.homes} homes are too far from a market by the streets they have.${worstWord(s.worst.bread, 'bread')}`
     : 'Too few homes have a street and a working market within ' + MARKET_WALK + ' parcels: only the stalls in the forum sell bread.';
 }
 

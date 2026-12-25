@@ -1,3 +1,6 @@
+import {fits} from './polity/schema.js';
+import {check as checkConstitutions} from './polity/check.js';
+import GOVERNMENTS from '../content/constitutions/constitutions.json' with {type:'json'};
 import {canonicalHash} from './kernel.js';
 import {ATLAS_IDS} from './frontier-maps.js';
 import {WORKS_ROLES} from './maritime.js';
@@ -32,6 +35,13 @@ for(const fields of Object.values(COMMAND_FIELDS)) Object.freeze(fields);
 Object.freeze(COMMAND_FIELDS);
 // Declarative content is copied and frozen; it never mutates the process defaults.
 export function deepFreeze(value){if(value&&typeof value==='object'&&!Object.isFrozen(value)){for(const v of Object.values(value))deepFreeze(v);Object.freeze(value);}return value;}
+const BUILT_IN=new Set(GOVERNMENTS.constitutions.map(c=>c.id)),BUILT_IN_STARTS=new Set(GOVERNMENTS.constitutions.map(c=>c.scenario+'/'+c.startBCE));
+/** The first thing wrong with the towns a pack governs, in the words of the checker; null when all is well. */
+function governmentFault(g,scenarios){
+ const shape=fits(g);if(shape.length)return shape[0];const faults=checkConstitutions(g);if(faults.length)return faults[0];
+ for(const c of g.constitutions){const s=scenarios[c.scenario];if(BUILT_IN.has(c.id))return c.id+': unique-id: the game has a record of that name';if(!s)return c.id+': reference: no scenario '+c.scenario;if(s.startYearBCE!==c.startBCE)return c.id+': date: '+c.scenario+' begins in '+s.startYearBCE;if(BUILT_IN_STARTS.has(c.scenario+'/'+c.startBCE))return c.id+': unique-start: the game already describes '+c.scenario;}
+ return null;
+}
 const TABLES=['buildings','commodities','crops','offices','scenarios','history','assets'];
 export const ROLES=[...Object.keys(BUILDINGS),'producer',...WORKS_ROLES,...SETTLEMENT_ROLES];
 export const CAPABILITIES=['construct','spend','tax','trade','ritual','levy'];
@@ -58,7 +68,7 @@ const base={schemaVersion:1,buildings:BUILDINGS,
 function dictionary(v){check(v&&typeof v==='object'&&!Array.isArray(v),'table record');check(Object.keys(v).length<=2000,'table size');for(const k of Object.keys(v))check(idPattern.test(k),'identifier');}
 function quantities(v,db,{allowGrain=true,positive=false}={}){dictionary(v);for(const [k,q] of Object.entries(v)){check(Object.hasOwn(db.commodities,k),'unknown commodity '+k);check(allowGrain||k!=='grain','grain recipes/costs are reserved for the reconciled food ledger');check(integer(q,positive?1:0,1000000),'commodity quantity');}}
 export function validateContent(db){
- safeContentTree(db);fields(db,['schemaVersion',...TABLES,'packs','hash'],['scenarioContracts']);check(db.schemaVersion===1,'schema version');
+ safeContentTree(db);fields(db,['schemaVersion',...TABLES,'packs','hash'],['scenarioContracts','government']);check(db.schemaVersion===1,'schema version');
  for(const table of TABLES)dictionary(db[table]);
  for(const k of Object.keys(BUILDINGS))check(Object.hasOwn(db.buildings,k),'missing base building '+k);
  for(const k of Object.keys(base.commodities))check(Object.hasOwn(db.commodities,k),'missing base commodity '+k);
@@ -103,6 +113,7 @@ export function validateContent(db){
   }
  }
  check(Object.hasOwn(db.scenarios,'colony'),'default scenario');
+ if(Object.hasOwn(db,'government')){const fault=governmentFault(db.government,db.scenarios);check(!fault,'constitution '+fault);}
  for(const d of Object.values(db.assets)){fields(d,['name','mediaType','data','license']);text(d.name,100);text(d.license,500);check(['image/png','image/webp','audio/ogg','audio/wav'].includes(d.mediaType),'asset media type');check(typeof d.data==='string'&&d.data.length<=500000&&/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(d.data),'asset base64');}
  check(Array.isArray(db.packs)&&db.packs.length<=64,'pack manifest list');const seen=new Set();for(const m of db.packs){fields(m,['id','version','dependencies','contentHash']);validateManifest({id:m.id,version:m.version,dependencies:m.dependencies});check(!seen.has(m.id)&&typeof m.contentHash==='string'&&/^[0-9a-f]{16}$/.test(m.contentHash),'manifest hash/duplicate');seen.add(m.id);}
  const applied=new Map();for(const m of db.packs){for(const [id,range] of Object.entries(m.dependencies))check(applied.has(id)&&compatible(applied.get(id),range),'resolved dependency order/version '+id);applied.set(m.id,m.version);}
@@ -110,7 +121,7 @@ export function validateContent(db){
  const {hash,...payload}=db;check(hash===canonicalHash(payload),'content hash mismatch');return true;
 }
 function validateManifest(m){fields(m,['id','version','dependencies']);check(idPattern.test(m.id),'pack id');check(typeof m.version==='string'&&/^\d+\.\d+\.\d+$/.test(m.version),'semantic version');dictionary(m.dependencies);for(const [id,range] of Object.entries(m.dependencies))check(id!==m.id&&typeof range==='string'&&/^\^?\d+\.\d+\.\d+$/.test(range),'dependency version');return true;}
-export function validatePack(pack){safeContentTree(pack);fields(pack,['manifest','content']);validateManifest(pack.manifest);fields(pack.content,[],[...TABLES,'patches']);for(const t of TABLES)if(pack.content[t])dictionary(pack.content[t]);if(pack.content.patches){check(Array.isArray(pack.content.patches)&&pack.content.patches.length<=2000,'patch list');for(const p of pack.content.patches){fields(p,['table','id','field','expect','value']);check(TABLES.includes(p.table)&&idPattern.test(p.id)&&typeof p.field==='string'&&/^[a-zA-Z][a-zA-Z0-9]*$/.test(p.field),'patch path');}}return true;}
+export function validatePack(pack){safeContentTree(pack);fields(pack,['manifest','content']);validateManifest(pack.manifest);fields(pack.content,[],[...TABLES,'patches','government']);for(const t of TABLES)if(pack.content[t])dictionary(pack.content[t]);if(pack.content.patches){check(Array.isArray(pack.content.patches)&&pack.content.patches.length<=2000,'patch list');for(const p of pack.content.patches){fields(p,['table','id','field','expect','value']);check(TABLES.includes(p.table)&&idPattern.test(p.id)&&typeof p.field==='string'&&/^[a-zA-Z][a-zA-Z0-9]*$/.test(p.field),'patch path');}}return true;}
 function compatible(version,range){const v=version.split('.').map(Number),r=range.replace(/^\^/,'').split('.').map(Number);if(!range.startsWith('^'))return version===range;const cmp=v[0]-r[0]||v[1]-r[1]||v[2]-r[2];return cmp>=0&&(r[0]>0?v[0]===r[0]:r[1]>0?v[0]===0&&v[1]===r[1]:v[0]===0&&v[1]===0&&v[2]===r[2]);}
 export function resolveContent(packs=[]){
  check(Array.isArray(packs)&&packs.length<=64,'pack count');const byId=new Map();for(const p of packs){validatePack(p);check(!byId.has(p.manifest.id),'duplicate pack '+p.manifest.id);byId.set(p.manifest.id,structuredClone(p));}
@@ -120,6 +131,7 @@ export function resolveContent(packs=[]){
  const db=structuredClone(base),writers=new Map();
  for(const p of ordered){const id=p.manifest.id;for(const table of TABLES)for(const [key,d] of Object.entries(p.content[table]??{})){check(!Object.hasOwn(db[table],key),'duplicate definition '+table+'.'+key);db[table][key]=d;writers.set(table+'.'+key,id);}
   for(const patch of p.content.patches??[]){const {table,id:key,field,expect,value}=patch,target=db[table][key],path=table+'.'+key+'.'+field;check(target&&Object.hasOwn(target,field),'patch target '+path);const owner=writers.get(path)??writers.get(table+'.'+key);check(!owner||ancestors.get(id).has(owner),'patch conflict '+path+' (declare dependency)');check(canonicalHash(target[field])===canonicalHash(expect),'patch expectation conflict '+path);target[field]=value;writers.set(path,id);}
+  if(p.content.government){const g=db.government??={format:'constitutions-v1',sources:{},constitutions:[]};const shape=fits(p.content.government);check(!shape.length,'constitution '+shape[0]);for(const [k,v] of Object.entries(p.content.government.sources)){check(!Object.hasOwn(g.sources,k)||canonicalHash(g.sources[k])===canonicalHash(v),'source declared twice '+k);g.sources[k]=v;}g.constitutions.push(...p.content.government.constitutions);}
   db.packs.push({...p.manifest,contentHash:canonicalHash(p.content)});
  }
  db.hash=canonicalHash(db);validateContent(db);return deepFreeze(db);

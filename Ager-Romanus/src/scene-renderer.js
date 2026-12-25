@@ -1,3 +1,4 @@
+import {hourTint} from './hour-tint.js';
 import {patrol} from './street-business.js';
 import {signals,network} from './signals.js';
 import {pixelDensity,solarDirection,latitudeOf,ADULT_HEIGHT} from './scene-scale.js';
@@ -208,6 +209,8 @@ export class Renderer{
    this.sun.color.multiply(new THREE.Color(...hour.sunColor));this.sun.intensity*=hour.sunPower;this.hemi.intensity*=hour.fill;this.hemi.color.multiply(new THREE.Color(...hour.fillColor));
    this.hourLight={grade:hour.grade,night:hour.night,lamps:hour.lamps,cloudiness:({fair:.5,dry:.24}[weather]??0)*hour.clouds};
   }else this.hourLight=null;
+  // The painted surfaces of the economy budget are lit by the grade alone, as its houses are.
+  if(hour&&this.budget!=='economy')hourTint.value.setRGB(...hour.fillColor).multiplyScalar(hour.fill);else hourTint.value.setRGB(1,1,1);
   const direction=new THREE.Vector3(...(hour?hour.direction:solarDirection(this.world)));
   this.sun.position.copy(this.sun.target.position).addScaledVector(direction,size);
   for(const set of [this.materials,this.art.materials])for(const material of Object.values(set)){

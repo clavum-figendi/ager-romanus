@@ -5,7 +5,7 @@ import {naturalGroundMesh} from './natural-terrain.js';
 import {waysOf,dwelling,premises,temple,lesser,life} from './building-ways.js';
 import {strew} from './wayside.js';
 import {JARS,CLOTHS,mannersOf} from './local-life.js';
-import {forumCourt,tower,gate,doricTemple} from './scene-civic.js';
+import {forumCourt,forumPlan,tower,gate,doricTemple} from './scene-civic.js';
 import {plantLandscape,streamFlora} from './scene-flora.js';
 import * as THREE from 'three';
 import {localTrees,lookFor,treeFor} from './place-look.js';
@@ -365,7 +365,7 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
    box('marble',x+.32,y+.05,z+.42,.12,.1,.08);sphere('red',x+.32,y+.11,z+.42,.025,.012,.02);pot(x-.34,z+.43,y,.6);return;
   }
   if(type==='forum'&&cityArt){
-   forumCourt(put,x,y,z,!pavedStreets(world),world.geography?.placeId,camp);
+   forumCourt(put,x,y,z,!pavedStreets(world),world.geography?.placeId,camp,forumPlan(world.geography?.placeId,{camp,years:Math.floor((world.day??0)/360),phase:world.constitution?.phase}));
    return;
   }
   if(type==='forum'){

@@ -3368,3 +3368,5 @@ ol.pl-list, .pl-poll ol { list-style: decimal; padding-left: 22px; }
   .pl-card { padding: 12px; }
   .pl-stand .pl-row, .pl-stand .pl-do { width: 100%; }
 }
+.pl-fields { margin-top: 8px; }
+.pl-fields .pl-list > li { padding: 6px 0; }

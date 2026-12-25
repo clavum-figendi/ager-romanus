@@ -1,8 +1,18 @@
-# Ager Romanus · 3.0.0
+# Ager Romanus · 3.1.0
 
 **Govern a town of the Roman Republic. Feed it, build it, keep your office.**
 
 Ager Romanus is a historical city-builder that runs in a browser. What you are depends on the town: a quaestor, an officer, a councillor, or nobody with an office. You propose public works (streets, wells, granaries, temples, walls), carry them out when they are decreed, and the households decide the rest for themselves: where to build, what to sow, whom to vote for. Harvests fail, Rome calls for soldiers and grain, rivals court the voters, and your term comes up for review.
+
+### New in 3.1 · Contracts, fields and crowds
+
+* **Works are let to contractors.** Compare bids, pay half, inspect the mortar.
+* **Fields you can walk.** Each explains its crop. Leave instructions, and see whether they were followed.
+* **Merchants with ships of their own.** Lend them money, or offend them and see them pass by.
+* **Trouble that grows.** A grumble can become a crowd, and a crowd a rising. An army can sleep in your streets.
+* **Five kinds of forum,** and nights you can see in.
+
+Campaigns begun in 3.0 or earlier do not load.
 
 ### New in 3.0 · Who decides
 
@@ -11,8 +21,6 @@ Ager Romanus is a historical city-builder that runs in a browser. What you are d
 * **A day is short.** Four parts, one place at a time. While you travel, your fellow holder decides.
 * **The country counts.** Farms beyond the walls feed the town, vote, fall into debt and are raided first.
 * **You can lose,** and you are told by whom and why.
-
-Campaigns begun with 2.5 or earlier do not load in 3.0.
 
 ### New in 2.5 · Man against man
 

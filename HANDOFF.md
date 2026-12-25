@@ -1,5 +1,40 @@
 # Ager Romanus handoff
 
+## 3.1.0 · Contracts, fields and crowds
+
+Everything below exists only where `w.constitution` does. State lives in `w.constitution` (`contracts, unrest, billet, receipts, audience, referred, reapers, merchants, cargoes, stakes`) and in `w.country[].fields`. Each module validates its own part.
+
+* **Rules:** in `src/polity/`: `contracts` (tender, bids, award, settle), `fields` (`bearing` is the one formula; panel and harvest both read it), `merchants` (voyages, `polity.stake`, `consignments`), `unrest`, `billets`, `audience`, `registers` (posts, feasts, annals: views that store nothing). Their matters are in `matters.js`. A matter's `options` may now be a function of the matter.
+* **`build` under a decree** opens a tender when the work costs 60 coins or more; `contractable` says when. Command posts build with their own hands.
+* **Streets:** `src/streets.js` runs one bounded search from all markets (`paths` in `water-service.js`) and keeps it until a day passes or an order is given.
+* **Places:** `src/places.js`. `located` turns `place:…` into the older number before any check; the journal keeps the name.
+* **Packs:** `content.government` in a pack, checked by `governmentFault` in `content.js`. See `docs/CONTENT-PACKS.md`.
+* **Pictures:** `forumPlan` in `scene-civic.js`; `src/hour-tint.js` puts painted (unlit) materials under the light of the hour.
+* **Tests:** `town-systems.test.js`, `government-packs.test.js`.
+
+### Checks
+
+* Unit: all 1,224 tests passed, the Rust comparison included, before the last changes to votes and succession; the six files those touch pass again after them.
+* All 34 openings ran 1,080 or 1,800 days on seeds 11 and 240 without an error or an empty chest.
+* Five policies over five years, six towns, three paired seeds (`node tools/compare-policies.mjs 1800`):
+
+| Policy | People, % of start | Chest | Purse | Name | Votes won | Worst food | Lowest chest | Worst anger | Ended |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| no decisions | 131 | 3475 | 3144 | 34 | 21 of 55 | 58 | 51 | 4 | 0 |
+| cautious delegation | 130 | 3304 | 3089 | 50 | 43 of 61 | 71 | 8 | 4 | 0 |
+| active building | 132 | 3029 | 3078 | 61 | 55 of 64 | 65 | 139 | 5 | 0 |
+| estate first | 132 | 3376 | 3364 | 2 | 9 of 60 | 58 | 130 | 4 | 0 |
+| constant travel | 133 | 3375 | 1861 | 42 | 39 of 62 | 58 | 51 | 4 | 0 |
+
+  Effort pays at the poll and is no guarantee. An idle holder wins 38% of his votes. **The size of the town and its chest hardly differ between policies:** the others govern well enough without you. That is the largest open question of balance.
+
+### Not done
+
+* **The gate:** no human has played the year at Cosa.
+* **Still two engines behind one page:** night crews and the street patrol are separate orders; the older provisions plots remain in the code, unused by governed towns.
+* **Rendering (15.2):** no new garments or heads. Town fabric (shared walls, lean-tos) and rooms in use are as in 2.5. Nothing was measured on a real graphics card or phone. The file is still one of 62 MB.
+* **Old builds:** the 25 HTML files are still in the root; this session could not create releases (HTTP 403). `Ager-Romanus/docs/old-builds.sha256` has their hashes. Upload each, compare, then remove all in one commit.
+
 ## 3.0.0 · Who decides
 
 New campaigns carry `civicRevision: 'civic-v7'` and `constitutionRevision: 'constitution-v1'`. `civic-v1` to `v6` are gone: the owner dropped the old saves, so the specification's reference hashes and replays (5.1, Q3) do not apply. `governed(w)` is `!!w.constitution`. `startCampaign(id, {constitution: false})` gives the older modules by themselves, for their tests; no player gets it.
@@ -17,15 +52,6 @@ New campaigns carry `civicRevision: 'civic-v7'` and `constitutionRevision: 'cons
 
 * Unit, including the Rust comparison: 1,201 tests, none failing once the two that need a browser run with the installed Chrome (`node --import ./tools/playwright-system-chrome.mjs --test …`).
 * Browser: `tests/governed-town.browser.mjs` passes. **The 97 older browser checks are not adapted.** A run stopped after 28 of them, on a slow software renderer, had 11 failures: some timeouts, and some that build without a decree or look for registers that governed towns no longer show. The other 69 were not run.
-
-### Not done
-
-* **The gate:** no human has played the year at Cosa. Whether persuading is more interesting than pressing a button is unknown.
-* **Systems still in two copies:** the defence posts, feasts, provisions beside the estate economy, moving goods, the two chronicles. Older order positions for neighbours and ports remain; there are no stable place ids.
-* **Not built:** street-network reach for food, fields with their own agronomy, auctions with bidders, consignments, a senate audience with a sponsor, billeting as a crisis, unrest that grows into revolt, player-made constitutions.
-* **Rendering (15.2):** only the ballot baskets and the burned senate house. Garments, bodies, forum plans and walls by site are untouched. Nothing was measured on a real graphics card or phone.
-* **Old builds:** the 25 HTML files are still in the root. This session could not create releases (HTTP 403), so nothing was uploaded or removed. `Ager-Romanus/docs/old-builds.sha256` has their hashes. Upload each, compare, then remove all in one commit.
-* **Balance** was tuned on unattended runs: every opening lasts five years without a tax on seed 11. The hunger case of the assessment (`wartime-218`, seed 412, day 810) no longer starves anybody, because dealers now bring grain. The five policies with paired seeds (17) were not compared.
 
 ## 2.5.0 · Man against man
 

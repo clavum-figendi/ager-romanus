@@ -55,6 +55,7 @@ import {builtTiles,touchBuilt,trackBuilt} from './built.js';
 import {BUILDINGS,VERSION,COMMAND_FIELDS,DEFAULT_CONTENT,getContent,getBuildings,validateContent,deepFreeze,roleTable} from './content.js';
 import {evidenceProfileOf,EVIDENCE_PROFILE} from './crop-calendars.js';
 import {validateChronicleProvenance} from './chronicle-evidence.js';
+import {located} from './places.js';
 import {CHRONICLE,CHRONICLE_REVISION,harvestDayOf,LIVING_RULES,createLiving,livingLabor,monthlyLiving,syncLiving,livingDecisionIssue,resolveLivingDecision,validateLiving,LIVING_PETITIONS,LOCAL_CHRONICLE} from './living.js';
 // Opt-in local chronicle: Living rules and Contracts v1 only (solo; network rejects contract revisions).
 function validateChronicleOptions(o){if(Object.hasOwn(o,'chronicleRevision')&&(o.chronicleRevision!==CHRONICLE_REVISION||o.rules!=='living'||o.contractRevision!=='contracts-v1'))throw new Error('The local chronicle requires Living rules and Contracts v1');}
@@ -173,7 +174,7 @@ export function createWorld(seed=240,options={}) {
  if((parcels??[]).some(p=>Object.hasOwn(p,'estate')))for(const t of w.map.tiles)delete t.estateId;
  for(const p of parcels??[]){const t=w.map.tiles[p.tile];Object.assign(t,{terrain:p.terrain,owner:p.owner,road:p.road,building:p.building?{type:p.building,progress:100,level:1,condition:100}:null});if(Object.hasOwn(p,'estate'))t.estateId=p.estate;}
  for(const r of routes??[])Object.assign(w.routes[r.id],r);
- if(Object.hasOwn(options,'constitutionRevision')){w.options.constitutionRevision=options.constitutionRevision;scaleTown(w,options);prepareGround(w,options);w.population=w.cohorts.reduce((n,c)=>n+c.count,0);}
+ if(Object.hasOwn(options,'constitutionRevision')){w.options.constitutionRevision=options.constitutionRevision;scaleTown(w,options,content);prepareGround(w,options);w.population=w.cohorts.reduce((n,c)=>n+c.count,0);}
  nameFrontierNeighbors(w);if(Object.hasOwn(options,'constitutionRevision'))renameNeighbours(w);
  if(levy){w.activeLevy=Object.hasOwn(options,'constitutionRevision')?Math.min(levy.workers,Math.floor(w.population/10)):levy.workers;schedule(w,levy.days,0,'returnLevy');}
  w.society=createSociety(w,definition);initializeProvince(w);w.logistics=createLogistics(w);
@@ -329,7 +330,8 @@ function buildIssue(w,c) {
 }
 const polityBase=w=>({report:(...a)=>report(w,...a),refresh:()=>refresh(w)});
 /** An order is first of all somebody's to give (polity/index.js); what it costs and needs is the order's own business. */
-function validate(w,c) {
+function validate(w,order) {
+ const c=located(w,order);
  if(!governed(w))return validateOrder(w,c);
  const type=safeCommandType(c);if(type===null)return fail('MALFORMED','Commands must be plain data records.');
  if(!type.startsWith('economy.')&&!syntax(c,w))return fail('MALFORMED','The command contains an invalid value, is incomplete, or has unexpected fields.');
@@ -463,8 +465,8 @@ export function validateCommand(w,c) {return validate(w,c)??{ok:true}; }
 export function command(w,c) {
  if(inspectionPending(w))return fail('inspection','Finish the inspected day before issuing commands');
  const issue=validate(w,c); if(issue) return issue;
- c=JSON.parse(JSON.stringify(c));
- const r=governed(w)?polityPerform(w,c,()=>apply(w,c),()=>validateOrder(w,c),polityBase(w)):apply(w,c);if(r.ok){w.journal.push({day:w.day,command:c});syncHomes(w);}return r;
+ const written=JSON.parse(JSON.stringify(c));c=located(w,written);
+ const r=governed(w)?polityPerform(w,c,()=>apply(w,c),()=>validateOrder(w,c),polityBase(w)):apply(w,c);if(r.ok){w.journal.push({day:w.day,command:written});syncHomes(w);}return r;
 }
 /** Carries out a validated command. The journal is the caller's business: an errand is journalled when sent, not when it lands. */
 function apply(w,c) {
@@ -1310,7 +1312,7 @@ function validateSnapshot(w,baseline) {
 }
 function validateJournal(journal,day,w) {
  requireState(Array.isArray(journal)&&journal.length<=100000,'command journal');let previous=0;
- for(const e of journal) {record(e,'day command');requireState(int(e.day,previous,day)&&syntax(e.command,w),'journal command/timestamp');previous=e.day;}
+ for(const e of journal) {record(e,'day command');requireState(int(e.day,previous,day)&&syntax(located(w,e.command),w),'journal command/timestamp');previous=e.day;}
 }
 function parsePortable(text) {
  if(typeof text!=='string'||text.length>16000000) throw new Error('Save/replay exceeds the portable format size limit');

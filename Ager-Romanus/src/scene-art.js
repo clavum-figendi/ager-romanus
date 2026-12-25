@@ -1,4 +1,5 @@
 // MIT renderer code. Independently implemented shaders; art data CC BY-SA 3.0.
+import {underHour} from './hour-tint.js';
 import * as THREE from 'three';
 import {models,textures as encodedTextures} from '../assets/0ad/converted/pack.js';
 import {sampleMap} from './portrait-mesh.js';
@@ -241,7 +242,7 @@ ${terrainGLSL}void main(){tAlt=worldPoint.y;gl_FragColor=vec4(terrainColor(world
   materials[key]=m;
  }
  const plane=new THREE.PlaneGeometry(1,1);plane.rotateX(-Math.PI/2);plane.setAttribute('uv1',plane.attributes.uv.clone());geometries.artFoundation=plane;
- const decal=(map,road=false,paved=false)=>new THREE.ShaderMaterial({
+ const decal=(map,road=false,paved=false)=>underHour(new THREE.ShaderMaterial({
   uniforms:{...groundUniforms,surfaceMap:{value:map},dirtMap:{value:dirt}},
   defines:{ROAD:Number(road),PAVED:Number(paved)},vertexShader:vertex,
   fragmentShader:`uniform sampler2D townShade,surfaceMap,dirtMap;
@@ -277,7 +278,7 @@ ${terrainGLSL}void main(){tAlt=worldPoint.y;gl_FragColor=vec4(terrainColor(world
     gl_FragColor=vec4(c*daylight*(1.-.37*contact),a*.96);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
-   }`,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});
+   }`,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}));
  materials.artFoundation=decal(dirt);
  materials.artRoad=decal(gravel,true);
  materials.artRoadPaved=decal(setts,true,true);
