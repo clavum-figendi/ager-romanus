@@ -1,3 +1,4 @@
+import { ungoverned } from './helpers/free-page.mjs';
 import {openOffline} from './helpers/offline.mjs';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
@@ -21,13 +22,13 @@ try{
  const context=await browser.newContext({viewport:{width:1280,height:720},deviceScaleFactor:2});
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(url);await page.evaluate(()=>localStorage.setItem('ager-romanus.settings.v1',JSON.stringify({audio:false,graphicsQuality:'canvas'})));await page.reload();
- await page.locator('[data-action="new"]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();await page.locator('#welcome').waitFor({state:'hidden'});
+ await ungoverned(page);await page.locator('[data-action="new"]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();await page.locator('#welcome').waitFor({state:'hidden'});
  await page.keyboard.press('?');
  await page.locator('[data-rebind="pause"]').waitFor({timeout:3000});
  await page.locator('[data-rebind="pause"]').focus();await page.keyboard.press('Enter');await page.keyboard.press('b');
  assert.match(await page.locator('#key-status').innerText(),/already assigned/i);await page.keyboard.press('q');assert.match(await page.locator('#key-status').innerText(),/reserved key/i);
  await page.keyboard.press('k');assert.equal(await page.locator('[data-rebind="pause"]').innerText(),'K');
- await page.keyboard.press('Escape');await page.locator('#world').focus();await page.keyboard.press('k');assert.equal(await page.locator('#pause').getAttribute('aria-label'),'Pause');await page.keyboard.press('k');assert.equal(await page.locator('#pause').getAttribute('aria-label'),'Resume');await page.reload();await page.locator('[data-action="new"]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();await page.keyboard.press('?');
+ await page.keyboard.press('Escape');await page.locator('#world').focus();await page.keyboard.press('k');assert.equal(await page.locator('#pause').getAttribute('aria-label'),'Pause');await page.keyboard.press('k');assert.equal(await page.locator('#pause').getAttribute('aria-label'),'Resume');await page.reload();await ungoverned(page);await page.locator('[data-action="new"]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();await page.keyboard.press('?');
  assert.equal(await page.locator('[data-rebind="pause"]').innerText(),'K');
  await page.locator('[data-action="reset-keys"]').focus();await page.keyboard.press('Enter');assert.equal(await page.locator('[data-rebind="pause"]').innerText(),'Space');
  await page.screenshot({path:out+'/keyboard-1280-hidpi.png'});
@@ -57,7 +58,7 @@ try{
  await page.keyboard.press('?');const isolated=await page.evaluate(()=>__AGER__.rural().center);await page.keyboard.press('ArrowRight');assert.deepEqual(await page.evaluate(()=>__AGER__.rural().center),isolated);
  await page.locator('#keys [data-action="keys"]').focus();await page.keyboard.press('Tab');assert.equal(await page.evaluate(()=>document.activeElement.dataset.rebind),'pause');await page.keyboard.press('Shift+Tab');assert.equal(await page.evaluate(()=>document.activeElement.dataset.action),'keys');await page.keyboard.press('Escape');
  assert.equal(await page.evaluate(()=>{const event=new KeyboardEvent('keydown',{key:'r',code:'KeyR',ctrlKey:true,bubbles:true,cancelable:true});document.dispatchEvent(event);return event.defaultPrevented;}),false);await page.reload(); // modifier shortcut is not cancelled
- await pickCampaign(page,'sicily-agyrium');await page.locator('[data-action="new"]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();
+ await pickCampaign(page,'sicily-agyrium');await ungoverned(page);await page.locator('[data-action="new"]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();
  await page.locator('#provincial-mandate').waitFor();
  let w=await page.evaluate(()=>__AGER__.snapshot());assert.equal(w.content.scenarioContracts?.['sicily-agyrium']?.revision,'coverage-v1');
  await page.locator('.scenario-coverage > summary').click();assert.match(await page.locator('.scenario-coverage').innerText(),/Missing evidence:/);
@@ -67,9 +68,9 @@ try{
  await page.reload();await page.locator('[data-action="continue"]').click();assert.equal(await page.evaluate(()=>__AGER__.hash()),hash);
  // Legacy modes are selected through the actual welcome controls, not constructors.
  await page.reload();await openCompat(page);
- await (await openCompat(page)).locator('#contract-revision').selectOption('legacy');await pickCampaign(page,'sicily-agyrium');await page.locator('[data-action="new"]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();await page.locator('#provincial-mandate').waitFor();
+ await (await openCompat(page)).locator('#contract-revision').selectOption('legacy');await pickCampaign(page,'sicily-agyrium');await ungoverned(page);await page.locator('[data-action="new"]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();await page.locator('#provincial-mandate').waitFor();
  assert.equal(await page.evaluate(()=>__AGER__.snapshot().content.scenarioContracts),undefined);
- await page.reload();await openCompat(page);await page.locator('#rules-mode').selectOption('classic');await pickCampaign(page,'sicily-agyrium');await page.locator('[data-action="new"]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();await page.locator('#provincial-mandate').waitFor();
+ await page.reload();await openCompat(page);await page.locator('#rules-mode').selectOption('classic');await pickCampaign(page,'sicily-agyrium');await ungoverned(page);await page.locator('[data-action="new"]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();await page.locator('#provincial-mandate').waitFor();
  assert.equal(await page.evaluate(()=>__AGER__.snapshot().content.scenarioContracts),undefined);
  // Restored released identity must not acquire the opt-in overlay.
  const released=createWorld(73,{content:bundledContent(),scenario:'sicily-agyrium',rules:'living'});
@@ -80,14 +81,14 @@ try{
  const pack={manifest:{id:'journey.millet',version:'1.0.0',dependencies:{}},content:{crops:{millet:{name:'Millet',commodity:'grain',harvestDay:220,yield:80}}}};
  await page.locator('#mod-file').setInputFiles({name:'millet.rmod',mimeType:'application/octet-stream',buffer:Buffer.from(writeContentPack(pack))});
  await page.locator('[data-mod-key="journey.millet@1.0.0"]').waitFor();const modToggle=await page.locator('[data-mod-key="journey.millet@1.0.0"]').elementHandle();await page.locator('[data-mod-key="journey.millet@1.0.0"]').check();await page.waitForFunction(el=>!el.isConnected,modToggle);
- await page.reload();await pickCampaign(page,'sicily-agyrium');await page.locator('[data-action="new"]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();await page.locator('#provincial-mandate').waitFor();
+ await page.reload();await pickCampaign(page,'sicily-agyrium');await ungoverned(page);await page.locator('[data-action="new"]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();await page.locator('#provincial-mandate').waitFor();
  w=await page.evaluate(()=>__AGER__.snapshot());assert.ok(w.content.crops.millet);assert.equal(w.content.scenarioContracts,undefined);
  assert.match(await page.locator('.scenario-coverage').textContent(),/Mod coverage gap/);
  await page.locator('.scenario-coverage > summary').click();await page.screenshot({path:out+'/mod-coverage-gap.png'});
  const webglContext=await browser.newContext({viewport:{width:1280,height:720},deviceScaleFactor:2});
  const webglPage=await webglContext.newPage();webglPage.on('pageerror',e=>errors.push(e.message));
  await webglPage.addInitScript(()=>localStorage.setItem('ager-romanus.settings.v1',JSON.stringify({audio:false})));
- await webglPage.goto(url);await webglPage.locator('[data-action="new"]').click();await webglPage.getByRole('button',{name:/^Enter /,exact:true}).click();await webglPage.locator('#welcome').waitFor({state:'hidden'});
+ await webglPage.goto(url);await ungoverned(webglPage);await webglPage.locator('[data-action="new"]').click();await webglPage.getByRole('button',{name:/^Enter /,exact:true}).click();await webglPage.locator('#welcome').waitFor({state:'hidden'});
  const graphics=await webglPage.evaluate(()=>__AGER__.graphics());
  if(graphics.mode==='webgl'){
    await webglPage.locator('#world').focus();const point=await webglPage.evaluate(()=>__AGER__.screenForTile(100));await webglPage.keyboard.press('q');assert.notDeepEqual(await webglPage.evaluate(()=>__AGER__.screenForTile(100)),point);
@@ -96,7 +97,7 @@ try{
  }
  await webglContext.close();
  await writeFile(out+'/offline.html',await buildGame({candidateOnly:true}));
- const offline=await context.newPage();await context.setOffline(true);await openOffline(offline,pathToFileURL(out+'/offline.html').href);await pickCampaign(offline,'sicily-agyrium');await offline.locator('[data-action="new"]').click();await offline.getByRole('button',{name:/^Enter /,exact:true}).click();await offline.locator('#provincial-mandate').waitFor();
+ const offline=await context.newPage();await context.setOffline(true);await openOffline(offline,pathToFileURL(out+'/offline.html').href);await pickCampaign(offline,'sicily-agyrium');await ungoverned(offline);await offline.locator('[data-action="new"]').click();await offline.getByRole('button',{name:/^Enter /,exact:true}).click();await offline.locator('#provincial-mandate').waitFor();
  assert.equal(await offline.evaluate(()=>__AGER__.snapshot().content.scenarioContracts['sicily-agyrium'].revision),'coverage-v1');
  await offline.locator('.scenario-coverage > summary').click();await offline.locator('.scenario-coverage h4').first().scrollIntoViewIfNeeded();await offline.screenshot({path:out+'/offline-sicily.png'});
  await writeFile(out+'/receipt.json',JSON.stringify({viewport:{width:1280,height:720,dpr:2},graphics,errors,journeys:['collision + reserved keys + persistence + reset','native controls + tile inspect/place + focused fallback pan','hinterland pan + city tool isolation + dialog focus trap','contracts-v1 Sicily coverage + remittance + save/reload hash','Classic + released contract selection unchanged','released embedded save hash unchanged','real rmod crop preserved + honest coverage gap','offline file:// start with built-in coverage']},null,2));

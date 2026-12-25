@@ -1,3 +1,4 @@
+import { ungoverned } from './helpers/free-page.mjs';
 import {openOffline} from './helpers/offline.mjs';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
@@ -10,7 +11,7 @@ try {
   page.on('pageerror', e => errors.push(e.message));
   await page.addInitScript(() => { if (!sessionStorage.getItem('flows')) { sessionStorage.setItem('flows', '1'); localStorage.setItem('ager-romanus.settings.v1', JSON.stringify({ guide: false, audio: false, graphicsQuality: 'canvas' })); } });
   await openOffline(page,pathToFileURL(resolve('dist/Ager Romanus.html')).href);
-  await pickCampaign(page, 'colony'); await page.locator('[data-action="new"]').click(); await page.getByRole('button', { name: /^Enter /, exact: true }).click();
+  await pickCampaign(page, 'colony'); await ungoverned(page);await page.locator('[data-action="new"]').click(); await page.getByRole('button', { name: /^Enter /, exact: true }).click();
   await page.waitForFunction(() => window.__AGER__?.snapshot().day === 0);
   if (await page.locator('#modal').isVisible()) await page.keyboard.press('Escape');
   const snap = () => page.evaluate(() => __AGER__.snapshot());

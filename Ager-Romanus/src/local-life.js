@@ -48,9 +48,14 @@ export function bodyFor(m, v, seed, foe) {
   if (v === 'child') return 'tunica'; if (v === 'citizen') return m.culture === 'hellenic' && home === 'hellenic' ? 'himation' : 'toga';
   return deal((v === 'woman' ? WOMEN : MEN)[home], r);
 }
+/** One walker in four carries something, and some are old. `null` for the rest. The load decides how he walks (street-company.js). */
+export function burdenFor(v, seed) {
+  const r = noise(seed, 613); if (v === 'woman') return r < .16 ? 'aquaria' : r < .32 ? 'corbularia' : null;
+  return v === 'man' || v === 'worker' || v === undefined ? r < .1 ? 'baiulus' : r < .19 ? 'saccarius' : r < .26 ? 'senex' : null : null;
+}
 /** Tunic, cloak or shield, hair and skin of a figure. */
 export function dressFor(m, kind, seed, k = 0) {
-  const d = n => noise(seed * 7 + k, n), grey = d(621) < .16, hair = grey ? pick(['#8d8378', '#b5ada2', '#6f665d'], d(622)) : pick(m.hair, d(622)), skin = pick(m.skins, d(623));
+  const d = n => noise(seed * 7 + k, n), grey = kind === 'senex' || d(621) < .16, hair = grey ? pick(['#8d8378', '#b5ada2', '#6f665d'], d(622)) : pick(m.hair, d(622)), skin = pick(m.skins, d(623));
   if (['miles', 'hastatus', 'veles', 'legionary'].includes(kind)) return [kind === 'legionary' ? pick(['#8f3a2c', '#86493a', '#cbbfa6'], d(624)) : pick(['#cbbfa6', '#a58662', '#8f3a2c', '#bfae8c', '#86493a'], d(624)), pick(['#8e2f24', '#b58a3a', '#8a4a2c', '#3f5a4a', '#a33d2a', '#c9b98e', '#5a3a2a', '#d6cdb8'], d(625)), hair, skin];
   if (kind === 'bellator') return [pick(TUNICS.gallic, d(624)), pick(CLOAKS.gallic, d(625)), pick(HAIR.gallic, d(622)), pick(SKINS.gallic, d(623))]; if (kind === 'iberus') return ['#ece6d6', pick(['#7a4a30', '#3a2d24', '#a33d2a'], d(625)), hair, skin];
   const own = m.native || noise(seed, 612) < .55 ? m.culture : 'italic'; return [pick(TUNICS[own], d(624)), kind === 'toga' ? pick(['#cbbfa6', '#c2b495', '#d2c7b0', '#b9a987', '#e0d8c6'], d(625)) : pick(CLOAKS[own], d(625)), hair, skin];

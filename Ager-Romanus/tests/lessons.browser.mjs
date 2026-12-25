@@ -1,3 +1,4 @@
+import { ungoverned } from './helpers/free-page.mjs';
 import {openOffline} from './helpers/offline.mjs';
 // Lessons in the packaged game: the ladder on the title screen, lesson 1 played through the
 // interface with only its tools shown, the completion panel, lesson 2's wider interface, and
@@ -51,7 +52,7 @@ try {
   assert.match(await page.locator('.lesson-step.next').textContent(), /The first harvest/, 'progress survives a reload');
 
   // A real campaign: the whole interface, the term's goals and standing.
-  await pickCampaign(page, 'colony'); await page.locator('[data-action="new"]').click(); await page.getByRole('button', { name: /^Enter /, exact: true }).click();
+  await pickCampaign(page, 'colony'); await ungoverned(page);await page.locator('[data-action="new"]').click(); await page.getByRole('button', { name: /^Enter /, exact: true }).click();
   await page.waitForFunction(() => window.__AGER__?.snapshot().day === 0);
   if (await page.locator('#modal').isVisible()) await page.keyboard.press('Escape');
   assert.ok((await visible('.rail [data-panel]')).length >= 7, 'campaign shows every hub');

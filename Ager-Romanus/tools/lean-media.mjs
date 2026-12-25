@@ -41,7 +41,8 @@ export function mediaBlocks(media,compact=false){
   return `<script type="application/octet-stream" id="ager-media-${m.id}"${size} data-mime="${m.mime}">${body}</script>`;
  }).join('\n')+`<script type="application/json" id="ager-media-manifest">${JSON.stringify(manifest)}</script>`;
 }
-export function leanMedia({root,full=false,cacheDir=resolve(root,'.cache/lean-media')}={}){
+/** `external`, given a medium, names the file it will be served from: the hosted build keeps media out of the script. */
+export function leanMedia({root,full=false,external=null,cacheDir=resolve(root,'.cache/lean-media')}={}){
  const media=new Map(),pending=new Map(),canTranscode=!full&&ffmpegReady();
  function transcode(bytes,profile,source){
   const key=sha(`${source}|${profile.settings}`);
@@ -85,10 +86,10 @@ export function leanMedia({root,full=false,cacheDir=resolve(root,'.cache/lean-me
    const found=findDataUrls(text);
    if(!found.length)return {contents:text,loader:'js'};
    const encoded=await Promise.all(found.map(f=>encode(f.mime,f.base64,path.endsWith('field-recordings.js'))));
-   const origin=path.slice(root.length+1).replaceAll('\\','/'),parts=['import {media as __agerMedia} from "ager:media";'];let last=0;
+   const origin=path.slice(root.length+1).replaceAll('\\','/'),parts=external?[]:['import {media as __agerMedia} from "ager:media";'];let last=0;
    found.forEach((f,i)=>{
     const m=encoded[i];if(!media.has(m.id))media.set(m.id,{...m,uses:[]});media.get(m.id).uses.push(`${origin}#${f.key}`);
-    parts.push(text.slice(last,f.start),`get ${JSON.stringify(f.key)}(){return __agerMedia(${JSON.stringify(m.id)})}`);last=f.end;
+    parts.push(text.slice(last,f.start),`get ${JSON.stringify(f.key)}(){return ${external?JSON.stringify(external(m)):`__agerMedia(${JSON.stringify(m.id)})`}}`);last=f.end;
    });
    parts.push(text.slice(last));
    return {contents:parts.join(''),loader:'js'};

@@ -1,0 +1,22 @@
+// The hosted page keeps pictures and sounds out of its script, and nothing it names is missing.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { buildHosted, lift } from '../tools/hosted.mjs';
+
+test('embedded files are lifted out wherever they stand, and small ones stay', () => {
+  const big = 'A'.repeat(8000), seen = [], put = (mime, data) => { seen.push([mime, data.length]); return 'play/x.webp'; };
+  assert.equal(lift(`export default 'data:image/webp;base64,${big}';const a="data:image/png;base64,AAAA",b="data:${''}";`, put), 'export default \'play/x.webp\';const a="data:image/png;base64,AAAA",b="data:";');
+  assert.deepEqual(seen, [['image/webp', 8000]]);
+});
+test('the hosted game is a small page, one script and files that all exist', async () => {
+  const into = await mkdtemp(join(tmpdir(), 'ager-hosted-'));
+  try {
+    const size = await buildHosted(into), files = new Set(await readdir(join(into, 'play'))), page = await readFile(join(into, 'index.html'), 'utf8'), script = await readFile(join(into, page.match(/src="(play\/[^"]+\.js)"/)[1]), 'utf8');
+    assert.ok(size.page < 500000 && size.script < 16000000, `${size.page} and ${size.script} bytes`);
+    const named = [...(page + script).matchAll(/play\/([0-9a-f]{16}\.\w+)/g)].map(m => m[1]); assert.ok(named.length > 300); for (const f of named) assert.ok(files.has(f), f);
+    assert.equal(/data:(image|audio)\/[\w+]+;base64,[A-Za-z0-9+/]{8000}/.test(script), false, "no picture or sound is left in the script");
+  } finally { await rm(into, { recursive: true, force: true }); }
+});

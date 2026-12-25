@@ -1,3 +1,4 @@
+import { oldTown } from './helpers/free-page.mjs';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 
@@ -10,7 +11,7 @@ try {
     graphicsQuality:'canvas', guide:false, audio:false, reducedMotion:true
   })));
   await page.goto(process.env.GAME_URL || 'http://127.0.0.1:4173');
-  await page.click('[data-action="new"]');
+  await oldTown(page);await page.click('[data-action="new"]');
   await page.getByRole('button',{name:/^Enter /}).click();
   const press = key => page.keyboard.press(key);
   const search = async text => {

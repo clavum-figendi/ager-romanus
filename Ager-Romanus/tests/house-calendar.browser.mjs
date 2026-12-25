@@ -1,3 +1,4 @@
+import { ungoverned } from './helpers/free-page.mjs';
 import {openOffline} from './helpers/offline.mjs';
 // In the packaged game: the house, the register, the festal year and the villages of the territory
 // are reachable from the People and Trade hubs, their buttons issue commands, and a town opened where the
@@ -15,7 +16,7 @@ try {
   const open = async (town, era) => {
     await openOffline(page,pathToFileURL(resolve('dist/Ager Romanus.html')).href);
     await pickCampaign(page, town); if (era) { await page.locator(".office-picker summary").click(); await page.locator(`#place-card [data-era="${era}"]`).click(); }
-    await page.locator('[data-action="new"]').click(); await page.getByRole('button', { name: /^Enter /, exact: true }).click();
+    await ungoverned(page);await page.locator('[data-action="new"]').click(); await page.getByRole('button', { name: /^Enter /, exact: true }).click();
     await page.waitForFunction(() => window.__AGER__?.snapshot().day === 0);
     if (await page.locator('#modal').isVisible()) await page.keyboard.press('Escape');
   };

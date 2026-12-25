@@ -1,3 +1,4 @@
+import { oldTown } from './helpers/free-page.mjs';
 import {advancedControl, visiblePublicLot} from './browser-fixture-navigation.mjs';
 // Single-player UI smoke test: node tests/ui-smoke.browser.mjs
 import assert from 'node:assert/strict';
@@ -13,7 +14,7 @@ try {
  await page.locator('[data-panel=howto]').click();
  assert.doesNotMatch(await page.locator('#modal-body').textContent(),/first harvest comes in/,'the title screen has no town whose harvest could be dated');
  await page.keyboard.press('Escape');
- await page.locator('[data-action=new]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();
+ await oldTown(page);await page.locator('[data-action="new"]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();
  await page.screenshot({path:'artifacts/ui-smoke/settlement.png'});
  for(const name of ['people','council','chronicle','history','resources','economy','settings']) {
   if(name==='resources'){await page.locator('.stat[data-flow=timber]').click();await page.locator('#flow-pop [data-panel=resources]').click();}

@@ -1,3 +1,4 @@
+import { oldTown } from './helpers/free-page.mjs';
 import {setToggle} from './browser-fixture-navigation.mjs';
 import assert from 'node:assert/strict';
 import {visiblePublicLot} from './browser-fixture-navigation.mjs';
@@ -5,7 +6,7 @@ import {chromium} from 'playwright';
 const browser=await chromium.launch({headless:true});
 try{
  const page=await browser.newPage({viewport:{width:1440,height:900}}),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(45000);
- await page.goto(process.env.GAME_URL||'http://127.0.0.1:4173');await page.locator('[data-action="new"]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();
+ await page.goto(process.env.GAME_URL||'http://127.0.0.1:4173');await oldTown(page);await page.locator('[data-action="new"]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();
  await page.waitForFunction(()=>__AGER__.snapshot().map.width===96);
  const before=await page.evaluate(()=>__AGER__.snapshot());assert.equal(before.map.tiles.length,9216);assert.equal(before.geography.placeId,'ostia');assert.equal(await page.evaluate(()=>__AGER__.graphics().mode),'webgl');
  const lot=await visiblePublicLot(page);assert.ok(lot,'unobscured central public lot');const id=lot.id;

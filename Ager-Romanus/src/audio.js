@@ -130,7 +130,7 @@ export class Soundscape {
  /** Decodes a clip once; null when it cannot be had. */
  clip(key){
   if(!this.ctx||!Object.hasOwn(CLIPS,key))return Promise.resolve(null);
-  if(!this.clips.has(key))this.clips.set(key,(async()=>{try{const url=CLIPS[key](),raw=atob(url.slice(url.indexOf(',')+1)),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);return await this.ctx.decodeAudioData(bytes.buffer);}catch{return null;}})());
+  if(!this.clips.has(key))this.clips.set(key,(async()=>{try{const url=CLIPS[key]();if(!url.startsWith('data:'))return await this.ctx.decodeAudioData(await (await fetch(url)).arrayBuffer());const raw=atob(url.slice(url.indexOf(',')+1)),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);return await this.ctx.decodeAudioData(bytes.buffer);}catch{return null;}})());
   return this.clips.get(key);
  }
  /** Where a staged scene may send its own noise: the context and the effects bus, or null while sound is off. */

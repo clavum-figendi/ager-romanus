@@ -1,3 +1,4 @@
+import { oldTown } from './helpers/free-page.mjs';
 import assert from 'node:assert/strict';
 import {visiblePublicLot} from './browser-fixture-navigation.mjs';
 import { chromium } from 'playwright';
@@ -6,7 +7,7 @@ try {
  const page=await browser.newPage({viewport:{width:1440,height:900}}),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  await page.goto(process.env.GAME_URL||'http://127.0.0.1:4173');
- await page.locator('[data-action="new"]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();
+ await oldTown(page);await page.locator('[data-action="new"]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();
  await page.waitForFunction(()=>window.__AGER__?.snapshot().day===0,{timeout:5000});
  assert.equal(await page.locator('#welcome').isVisible(),false);
  assert.equal(await page.locator('#time-status').textContent(),'Paused');

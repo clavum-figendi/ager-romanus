@@ -3,10 +3,12 @@
 import hashlib
 import json
 from pathlib import Path
+import subprocess
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / 'dist'
+WEB = DIST / 'web'
 ROOT_FILES = ['index.html', 'styles.css', 'package.json', 'package-lock.json', 'README.md', 'CHANGELOG.md', 'CREDITS.md',
               'LICENSE', 'ASSET-MANIFEST.json', 'build.sh', 'build.ps1', '.gitignore',
               'vendor/fflate.js', 'vendor/three.module.js', 'vendor/three.core.js']
@@ -59,10 +61,12 @@ def package():
     with zipfile.ZipFile(server_archive) as archive:
         if archive.testzip():
             raise RuntimeError('Operator archive integrity failure')
-    # The page for a static host or a games portal: the game as index.html beside its credits and licence texts.
+    # For a static host or a games portal: a small page, its script, and the media it fetches, beside credits and licence texts.
+    subprocess.run(['node', 'tools/hosted.mjs', str(WEB)], cwd=ROOT, check=True)
     web_archive = DIST / 'Ager-Romanus-web.zip'
     with zipfile.ZipFile(web_archive, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
-        archive.write(game, 'index.html')
+        for path in sorted(p for p in WEB.rglob('*') if p.is_file()):
+            archive.write(path, path.relative_to(WEB).as_posix())
         for name in ['CREDITS.md', 'LICENSE']:
             archive.write(ROOT / name, name)
         for path in sorted((ROOT / 'docs/licenses').iterdir()):

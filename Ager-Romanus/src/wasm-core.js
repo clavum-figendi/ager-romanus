@@ -9,7 +9,7 @@ async function coreBytes(){
  const block=document.getElementById(EMBEDDED);
  if(block?.readCore)return block.readCore();
  if(block)return Uint8Array.from(atob(block.textContent.trim()),c=>c.charCodeAt(0));
- const response=await fetch(new URL('src/wasm/ager_core.wasm',document.baseURI));
+ const response=await fetch(new URL(document.documentElement.dataset.core??'src/wasm/ager_core.wasm',document.baseURI));
  if(!response.ok)throw new Error(`Rust core unavailable (${response.status})`);
  return new Uint8Array(await response.arrayBuffer());
 }

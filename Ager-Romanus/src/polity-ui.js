@@ -87,9 +87,9 @@ function dayPanel(w) {
       ${letter[0] ? `<p><strong>A letter.</strong> ${e(letter[0])}</p>` : ''}</div>
     ${troubles(w)}
     ${here ? section('Where do you go?', `<div class="pl-choices">
-      ${mine[0] ? order(w, { type: 'polity.case', case: mine[0].id, way: 'go', option: '', person: '' }, `See for yourself: ${e(view(w, mine[0]).title.toLowerCase())}`, { hint: 'Two parts of the day' }) : ''}
-      ${others[0] ? order(w, { type: 'polity.case', case: others[0].id, way: 'go', option: '', person: '' }, `Look in on ${isOffice(w, others[0].owner) || !personOf(w, others[0].owner) ? 'the council' : e(nameOf(w, others[0].owner))}: ${e(view(w, others[0]).title.toLowerCase())}`, { hint: 'Two parts of the day' }) : ''}
-      ${order(w, { type: 'polity.inspect', district: far.id }, `Ride out to ${e(far.name)}`, { hint: far.daysFromTown ? 'The whole day' : 'Two parts of the day' })}
+      ${mine[0] ? order(w, { type: 'polity.case', case: mine[0].id, way: 'go', option: '', person: '' }, `See for yourself: “${e(view(w, mine[0]).title)}”`, { hint: 'Two parts of the day' }) : ''}
+      ${others[0] ? order(w, { type: 'polity.case', case: others[0].id, way: 'go', option: '', person: '' }, `Look in on ${isOffice(w, others[0].owner) || !personOf(w, others[0].owner) ? 'the council' : e(nameOf(w, others[0].owner))}: “${e(view(w, others[0]).title)}”`, { hint: 'Two parts of the day' }) : ''}
+      ${order(w, { type: 'polity.inspect', district: far.id }, `Ride out to ${e(far.name.replace(/^The /, 'the '))}`, { hint: far.daysFromTown ? 'The whole day' : 'Two parts of the day' })}
       <span class="pl-do"><button type="button" class="secondary" data-panel="journeys">Leave town</button><small>First see what falls due meanwhile</small></span></div>`) : ''}
     ${section('Until something needs you', `<div class="pl-choices"><button type="button" class="cta" data-action="quiet-days">${ico('play', 20)}Let the days pass</button></div>`, 'Time stops when a matter reaches you, a vote comes or somebody dies.')}
     ${ahead.length ? section('Promised already', `<ul class="pl-list">${ahead.slice(0, 5).map(a => `<li>${date(w, a.day)}: ${e(NAMED[a.act] ?? 'Business')}</li>`).join('')}</ul>`) : ''}
@@ -229,7 +229,7 @@ function postsPanel(w) {
 function feastsPanel(w) {
   const f = feasts(w);
   return `<div class="pl"><p class="pl-lead">${f.office.person ? `${person(w, f.office.person)}, ${e(f.office.office.toLowerCase())}, sees to the rites.` : 'Nobody has charge of the rites.'}${f.last ? ` ${e(f.last.name)} were last given on ${date(w, f.last.day)}.` : ''}</p>
-    ${f.ahead.length ? `<div class="pl-scroll"><table class="pl-table"><thead><tr><th>Day</th><th>Feast</th><th>Scale</th><th>Paid by</th><th>Presides</th></tr></thead><tbody>${f.ahead.map(x => `<tr><td>${date(w, x.day)}</td><td>${e(x.name)}</td><td>${e(x.scale)}</td><td>${e(x.payer ?? 'each house')}</td><td>${x.president ? e(nameOf(w, x.president)) : ''}</td></tr>`).join('')}</tbody></table></div>` : none('The feasts of this town are its own, and the sources do not list them.')}
+    ${f.ahead.length ? `<ul class="pl-list">${f.ahead.map(x => `<li><strong>${e(x.name)}</strong> <small>${date(w, x.day)}</small><br>${e(x.scale)}${x.payer ? `. Paid by ${e(x.payer.replace(/^The /, 'the '))}` : ''}${x.president ? `. ${e(nameOf(w, x.president))} presides` : ''}.</li>`).join('')}</ul>` : none('The feasts of this town are its own, and the sources do not list them.')}
     <div class="pl-row"><button type="button" class="secondary" data-panel="realm:gods">The sacred budget and vows</button><button type="button" class="secondary" data-panel="stage">Give games</button></div></div>`;
 }
 const KIND = Object.freeze({ town: 'The town', rome: 'Rome and the wars', office: 'Offices', works: 'Works', departs: 'Departures', failure: 'Failures' });

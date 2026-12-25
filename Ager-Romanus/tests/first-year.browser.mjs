@@ -1,3 +1,4 @@
+import { oldTown } from './helpers/free-page.mjs';
 import {openOffline} from './helpers/offline.mjs';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
@@ -13,7 +14,7 @@ try {
   await page.addInitScript(() => localStorage.setItem('ager-romanus.settings.v1', JSON.stringify({ guide: true, audio: false, graphicsQuality: 'canvas' })));
   const open = () => openOffline(page,pathToFileURL('dist/Ager Romanus.html').href);
   await open();
-  await page.locator('[data-action=new]').click();
+  await oldTown(page);await page.locator('[data-action=new]').click();
   await page.getByRole('button', { name: /^Enter / }).click();
   await page.locator('#guide').waitFor();
   const hash = () => page.evaluate(() => __AGER__.hash());

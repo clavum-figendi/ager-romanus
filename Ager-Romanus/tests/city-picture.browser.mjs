@@ -1,3 +1,4 @@
+import { oldTown } from './helpers/free-page.mjs';
 import {visiblePublicLot} from './browser-fixture-navigation.mjs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
@@ -7,7 +8,7 @@ const report={browser:browser.version(),checks:[],screenshots:[]};
 try{
  const page=await browser.newPage({viewport:{width:1440,height:900}}),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(60000);
  await page.addInitScript(()=>{if(!localStorage.getItem('ager-romanus.settings.v1'))localStorage.setItem('ager-romanus.settings.v1',JSON.stringify({guide:false}));});
- await page.goto(process.env.GAME_URL||'http://127.0.0.1:4173');await page.locator('[data-action="new"]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();await page.waitForTimeout(2200);
+ await page.goto(process.env.GAME_URL||'http://127.0.0.1:4173');await oldTown(page);await page.locator('[data-action="new"]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();await page.waitForTimeout(2200);
  const snapshot=await page.evaluate(()=>__AGER__.snapshot());assert.equal(snapshot.map.tiles.length,9216);assert.equal(await page.locator('#guide').isVisible(),false,'Explore is unobscured by default; guide is optional');
  const forum=snapshot.map.tiles.find(t=>t.building?.type==='forum');const p=await page.evaluate(id=>__AGER__.screenForTile(id),forum.id);await page.mouse.click(p.x,p.y);
  assert.ok((await page.locator('#inspector').boundingBox()).width<=340,'inspector no wider than 340px');

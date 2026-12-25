@@ -1,6 +1,7 @@
 // The guided first year, played with the mouse as its card asks: the well, the street, the council, grain, the watch, the
 // fields, the settlers and the vote. Checks on the way that nothing can stand on a street, that the card stays on the map,
 // and that what a chapter has not opened yet cannot be used.
+import { oldTown } from './helpers/free-page.mjs';
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright';
@@ -20,7 +21,7 @@ try {
   /** Lets time run at the fastest speed until the card moves on. */
   const run = async () => { await page.keyboard.press('5'); await go.click(); };
 
-  await page.locator('[data-action="new"]').click();
+  await oldTown(page);await page.locator('[data-action="new"]').click();
   await page.locator('.briefing-stakes').getByText(/Then the town votes/).waitFor();
   await page.getByRole('button', { name: 'Begin your guided first year' }).click();
   await chapter('Water'); await page.waitForTimeout(1500);

@@ -1,3 +1,4 @@
+import { ungoverned } from './helpers/free-page.mjs';
 import {openOffline,fixtureNavigation} from './helpers/offline.mjs';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
@@ -17,7 +18,7 @@ try{
  const shot=async label=>{if(process.env.AR_SHOTS)await page.screenshot({path:resolve(process.env.AR_SHOTS,label+'.png')});};
  const enter=async (id,layout)=>{
   await openOffline(page,fixtureURL);
-  await pickCampaign(page,id);await page.locator('[data-action="new"]').click();
+  await pickCampaign(page,id);await ungoverned(page);await page.locator('[data-action="new"]').click();
   if(layout){
    await page.locator('[data-found="lots"]').click();
    await page.locator('#survey-site').selectOption(layout);

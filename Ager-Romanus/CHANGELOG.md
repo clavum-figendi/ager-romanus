@@ -1,5 +1,12 @@
 # Ager Romanus · Changelog
 
+## 3.2.0 · On the way to market
+
+- **People carry things.** Porters with a jar on the shoulder or a sack across the back, women with water on the head or a basket on the arm, old men with sticks. Each walks as the load makes him walk.
+- **The online game loads in parts.** The page and its script come to about 5 MB on the wire, and pictures and sounds follow when they are needed: 14 MB until you stand in the town, where it was 62. The offline game is still one file, `Ager Romanus.html`.
+- The feasts of the year are a list that fits a phone. Matters keep the capitals of the people named in them.
+- The older browser checks run again, against a town without a constitution where they test parts that have none.
+
 ## 3.1.0 · Contracts, fields and crowds
 
 Campaigns begun in 3.0 do not load: the record of a governed town has new parts.
@@ -27,6 +34,7 @@ Campaigns begun in 3.0 do not load: the record of a governed town has new parts.
 - One page each for posts and watches, feasts of the year, and annals, in place of seven tabs.
 - **Content packs can govern a town of their own.** A faulty constitution is refused with its first fault.
 - Places have stable names in orders (`place:roma`).
+- **Elections are less certain.** Effort pays: over five years a holder who does nothing wins about four votes in ten, one who builds and decides wins more than eight. Work done by a steward earns you less name than work you do yourself.
 
 **Pictures**
 

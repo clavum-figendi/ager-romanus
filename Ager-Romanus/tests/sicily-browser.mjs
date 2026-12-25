@@ -1,3 +1,4 @@
+import { ungoverned } from './helpers/free-page.mjs';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {chromium} from 'playwright';
@@ -12,7 +13,7 @@ try{
  await page.goto(process.env.GAME_URL||url);
  await pickCampaign(page,'sicily-agyrium');
  assert.match(await page.locator('#scenario-description').textContent(),/partisan evidence/);
- await page.locator('[data-action="new"]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();
+ await ungoverned(page);await page.locator('[data-action="new"]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();
  await page.locator('#provincial-mandate').waitFor();
  let w=await page.evaluate(()=>__AGER__.snapshot());
  assert.equal(w.options.scenario,'sicily-agyrium');assert.equal(w.map.width,96);assert.equal(w.geography.placeId,'agyrium');

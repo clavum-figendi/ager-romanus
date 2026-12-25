@@ -1,3 +1,4 @@
+import { oldTown } from './helpers/free-page.mjs';
 import {advancedControl} from './browser-fixture-navigation.mjs';
 // Focused presentation regressions.
 import assert from 'node:assert/strict';
@@ -16,7 +17,7 @@ const browser=await chromium.launch({headless:true});let host,page;
 try{
  page=await browser.newPage({viewport:{width:1440,height:900}});page.setDefaultTimeout(30000);page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(()=>localStorage.setItem('ager-romanus.settings.v1',JSON.stringify({graphicsQuality:'low',audio:false,reducedMotion:true,guide:false})));
- await page.goto('http://127.0.0.1:4173');await openCompat(page);await (await openCompat(page)).locator('#contract-revision').selectOption('legacy');await page.locator('[data-action="new"]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();await page.waitForFunction(()=>__AGER__.graphics().frames>0);
+ await page.goto('http://127.0.0.1:4173');await openCompat(page);await (await openCompat(page)).locator('#contract-revision').selectOption('legacy');await oldTown(page);await page.locator('[data-action="new"]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();await page.waitForFunction(()=>__AGER__.graphics().frames>0);
  const hash=await page.evaluate(()=>__AGER__.hash());
  const well=await page.evaluate(()=>__AGER__.snapshot().map.tiles.find(t=>t.building?.type==='well').id);
  const city=()=>page.evaluate(id=>__AGER__.screenForTile(id),well);
@@ -56,7 +57,7 @@ try{
   assert.equal(await page.evaluate(()=>__AGER__.hash()),before.hash);await page.keyboard.press('Escape');return {text,options:before.options,hash:before.hash};
  });
  await check('displayed immersive startup command launches compatible real host and joins through actual lobby',async()=>{
-  await page.locator('[data-panel="settings"]').first().click();await (await advancedControl(page,'[data-action="menu"]')).click();await openCompat(page);await (await openCompat(page)).locator('#evidence-profile').selectOption('legacy-v1');await (await openCompat(page)).locator('#contract-revision').selectOption('legacy');await page.locator('[data-action="new"]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();
+  await page.locator('[data-panel="settings"]').first().click();await (await advancedControl(page,'[data-action="menu"]')).click();await openCompat(page);await (await openCompat(page)).locator('#evidence-profile').selectOption('legacy-v1');await (await openCompat(page)).locator('#contract-revision').selectOption('legacy');await oldTown(page);await page.locator('[data-action="new"]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();
   const options=await page.evaluate(()=>__AGER__.snapshot().options);assert.equal(Object.hasOwn(options,'evidenceProfile'),false);assert.equal(options.rules,'living');
   await page.locator('[data-panel="settings"]').first().click();await (await advancedControl(page,'[data-action="network-panel"]')).click();const body=page.locator('#modal-body');const command=await body.locator('code').first().innerText();assert.match(command,/^node server\.mjs .*--expanded/);assert.equal(await page.locator('#network-name').inputValue(),'Ostia');assert.ok(!(await body.innerText()).includes('Tokens are never displayed'));
   const details=body.locator('details').filter({has:page.locator('summary',{hasText:'Connection & security details'})});await details.locator('summary').first().click();const security=await details.innerText();for(const phrase of ['Do not expose','session storage','Tokens are never displayed or put in URLs','no account recovery'])assert.ok(security.includes(phrase));

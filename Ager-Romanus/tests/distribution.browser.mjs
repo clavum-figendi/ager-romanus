@@ -1,3 +1,4 @@
+import { ungoverned } from './helpers/free-page.mjs';
 import {openOffline} from './helpers/offline.mjs';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
@@ -13,7 +14,7 @@ try {
   await page.addInitScript(() => localStorage.setItem('ager-romanus.settings.v1', JSON.stringify({guide:false,audio:false,reducedMotion:false})));
   await openOffline(page,pathToFileURL(resolve('dist/Ager Romanus.html')).href);
   await pickCampaign(page,'colony');
-  await page.locator('[data-action="new"]').click();
+  await ungoverned(page);await page.locator('[data-action="new"]').click();
   await page.getByRole('button',{name:/^Enter /}).click();
   const before = await page.evaluate(() => __AGER__.snapshot().grain);
   await page.evaluate(() => __AGER__.open('economy'));

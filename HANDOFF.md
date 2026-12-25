@@ -1,5 +1,17 @@
 # Ager Romanus handoff
 
+## 3.2.0 · On the way to market
+
+* **Loads:** `burdenFor` in `local-life.js` gives a walker a load; the bodies and their gaits are `FOLK` and `CLIPS` in `stage/creatures.js`, the pairing is `GAIT` in `street-company.js`. Used only for people on foot who are doing nothing else.
+* **Hosted build:** `tools/hosted.mjs` writes `../index.html` and `../play/`. Files are named by content. `npm run stage` calls it, and `tools/package.py` puts it in `Ager-Romanus-web.zip`. The root page no longer works from `file://`; `Ager Romanus.html` does.
+* **Browser checks of older parts** call `oldTown` or `ungoverned` from `tests/helpers/free-page.mjs`. They set a mark on the civic-year box that `main.js` reads at Begin; no control sets it.
+
+### Checks
+
+* Unit: all 1,226 tests pass, the Rust comparison included, with the installed Chrome for the two that need a browser.
+* Browser: all 98 checks pass, over several runs on a software renderer. `client-flows` needs up to 15 minutes there.
+
+
 ## 3.1.0 · Contracts, fields and crowds
 
 Everything below exists only where `w.constitution` does. State lives in `w.constitution` (`contracts, unrest, billet, receipts, audience, referred, reapers, merchants, cargoes, stakes`) and in `w.country[].fields`. Each module validates its own part.
@@ -32,7 +44,7 @@ Everything below exists only where `w.constitution` does. State lives in `w.cons
 
 * **The gate:** no human has played the year at Cosa.
 * **Still two engines behind one page:** night crews and the street patrol are separate orders; the older provisions plots remain in the code, unused by governed towns.
-* **Rendering (15.2):** no new garments or heads. Town fabric (shared walls, lean-tos) and rooms in use are as in 2.5. Nothing was measured on a real graphics card or phone. The file is still one of 62 MB.
+* **Rendering (15.2):** no new heads. Town fabric (shared walls, lean-tos) and rooms in use are as in 2.5. Nothing was measured on a real graphics card or phone.
 * **Old builds:** the 25 HTML files are still in the root; this session could not create releases (HTTP 403). `Ager-Romanus/docs/old-builds.sha256` has their hashes. Upload each, compare, then remove all in one commit.
 
 ## 3.0.0 · Who decides

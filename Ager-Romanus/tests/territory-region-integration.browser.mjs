@@ -1,3 +1,4 @@
+import { oldTown } from './helpers/free-page.mjs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -5,7 +6,7 @@ const out=new URL('../artifacts/territory-region-integration/',import.meta.url);
 const browser=await chromium.launch({headless:true,args:['--disable-dev-shm-usage']});
 try{
  const page=await browser.newPage({viewport:{width:1440,height:900}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto('http://127.0.0.1:4173');await page.waitForFunction(()=>window.__AGER__);await page.click('[data-action="new"]');await page.getByRole('button',{name:/^Enter /,exact:true}).click();await page.locator('#welcome').waitFor({state:'hidden'});
+ await page.goto('http://127.0.0.1:4173');await page.waitForFunction(()=>window.__AGER__);await oldTown(page);await page.click('[data-action="new"]');await page.getByRole('button',{name:/^Enter /,exact:true}).click();await page.locator('#welcome').waitFor({state:'hidden'});
  const hash=await page.evaluate(()=>__AGER__.hash());
  await page.click('[data-view-level="world"]');
  assert.equal(await page.evaluate(()=>__AGER__.regional?.().level), 'region','Region must use the new measured-terrain renderer');

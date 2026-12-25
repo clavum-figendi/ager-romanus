@@ -33,11 +33,11 @@ for (const [file,pattern] of [
   if (output !== input) updates.push([file,output]);
 }
 for (const [file,text] of updates) await writeFile(resolve(root,file),text);
-for (const script of ['tools/build-credits.mjs','tools/build.mjs']) {
+for (const script of ['tools/build-credits.mjs','tools/build.mjs','tools/hosted.mjs']) {
   execFileSync(process.execPath,[script],{cwd:root,stdio:'inherit'});
 }
 for (const [source,targets] of [
-  ['dist/Ager Romanus.html',['Ager Romanus.html','../index.html','../Ager-Romanus-server/client/index.html',`dist/Ager-Romanus-${version}.html`]],
+  ['dist/Ager Romanus.html',['Ager Romanus.html','../Ager-Romanus-server/client/index.html',`dist/Ager-Romanus-${version}.html`]],
   ['CREDITS.md',['../Ager-Romanus-server/CREDITS.md']],
   ['dist/Ager-Romanus-server.mjs',['../Ager-Romanus-server/server.mjs']]
 ]) {

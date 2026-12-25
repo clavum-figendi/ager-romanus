@@ -1,3 +1,4 @@
+import { oldTown } from './helpers/free-page.mjs';
 import {classicRules, advancedControl, visiblePublicLot} from './browser-fixture-navigation.mjs';
 import test,{before,after} from 'node:test';
 import assert from 'node:assert/strict';
@@ -12,7 +13,7 @@ const base='http://127.0.0.1:4173';
 let browser;before(async()=>{browser=await chromium.launch();});after(async()=>{await browser?.close();});
 async function fresh(t){const context=await browser.newContext(),page=await context.newPage();t.after(()=>context.close());page.setDefaultTimeout(5000);page.setDefaultNavigationTimeout(30000);await page.addInitScript(()=>localStorage.setItem('ager-romanus.settings.v1',JSON.stringify({graphicsQuality:'canvas',audio:false})));await page.goto(base,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.__AGER__);await start(page);return page;}
 async function targetTile(page){const t=await visiblePublicLot(page);assert.ok(t,'Missing unobscured central public building lot');return t.id;}
-async function start(page,seed=240){await classicRules(page);await openCompat(page);await (await openCompat(page)).locator('#seed').fill(String(seed));await page.locator('[data-action=new]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();await page.waitForFunction(seed=>__AGER__.snapshot().seed===seed&&document.querySelector('#welcome').hidden,seed);}
+async function start(page,seed=240){await classicRules(page);await openCompat(page);await (await openCompat(page)).locator('#seed').fill(String(seed));await oldTown(page);await page.locator('[data-action=new]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();await page.waitForFunction(seed=>__AGER__.snapshot().seed===seed&&document.querySelector('#welcome').hidden,seed);}
 async function panel(page,name){
  if(['society','editor','content','extensions','land'].includes(name))return (await advancedControl(page,`[data-panel="${name}"]`)).click();
  if(await page.locator('#modal').isVisible())await page.keyboard.press('Escape');

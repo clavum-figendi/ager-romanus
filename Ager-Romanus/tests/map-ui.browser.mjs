@@ -1,3 +1,4 @@
+import { ungoverned } from './helpers/free-page.mjs';
 import {openOffline} from './helpers/offline.mjs';
 // Map units and fact sheets in the packaged game: the moored boat at Cosa's river landing is a
 // real figure that opens a unit card, a public work opens a fact sheet with live figures, the
@@ -15,7 +16,7 @@ try {
   await page.addInitScript(() => { if (!sessionStorage.getItem('map-ui')) { sessionStorage.setItem('map-ui', '1'); localStorage.setItem('ager-romanus.settings.v1', JSON.stringify({ guide: false, audio: false, graphicsQuality: 'high' })); } });
   await openOffline(page,pathToFileURL(resolve('dist/Ager Romanus.html')).href);
   await pickCampaign(page, 'cosa-218');
-  await page.locator('[data-action="new"]').click(); await page.getByRole('button', { name: /^Enter /, exact: true }).click();
+  await ungoverned(page);await page.locator('[data-action="new"]').click(); await page.getByRole('button', { name: /^Enter /, exact: true }).click();
   await page.waitForFunction(() => window.__AGER__?.snapshot().day === 0);
   if (await page.locator('#modal').isVisible()) await page.keyboard.press('Escape');
   assert.equal((await page.evaluate(() => __AGER__.graphics())).mode, 'webgl');

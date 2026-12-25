@@ -1,3 +1,4 @@
+import { ungoverned } from './helpers/free-page.mjs';
 import {openOffline} from './helpers/offline.mjs';
 // Characters & stories in the packaged game: Fregellae's Liris bridge petition answered at the
 // council, then the career, goals, people and story arc read in the Res gestae panel.
@@ -14,7 +15,7 @@ try {
   await page.addInitScript(() => { if (!sessionStorage.getItem('story')) { sessionStorage.setItem('story', '1'); localStorage.setItem('ager-romanus.settings.v1', JSON.stringify({ guide: false, audio: false, graphicsQuality: 'canvas' })); } });
   await openOffline(page,pathToFileURL(resolve('dist/Ager Romanus.html')).href);
   await pickCampaign(page, 'fregellae-209');
-  await page.locator('[data-action="new"]').click(); await page.getByRole('button', { name: /^Enter /, exact: true }).click();
+  await ungoverned(page);await page.locator('[data-action="new"]').click(); await page.getByRole('button', { name: /^Enter /, exact: true }).click();
   await page.waitForFunction(() => window.__AGER__?.snapshot().day === 0);
   let w = await page.evaluate(() => __AGER__.snapshot());
   assert.equal(w.options.settlementRevision, 'settlement-v6');

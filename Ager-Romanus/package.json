@@ -1,6 +1,6 @@
 {
   "name": "ager-romanus",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "private": true,
   "type": "module",
   "description": "An offline historical Roman settlement game with a deterministic simulation",
@@ -8,6 +8,7 @@
     "test": "node --test tests/*.test.js",
     "build": "node tools/build.mjs",
     "stage": "node tools/release.mjs",
+    "build:hosted": "node tools/hosted.mjs",
     "build:full": "node tools/build.mjs --full-media",
     "conformance": "node tools/conformance.mjs",
     "start": "node tools/serve.mjs",

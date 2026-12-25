@@ -2763,7 +2763,7 @@ async function action(name, el = null) {
       if (rules.settlementRevision) content = enlargedContent(content);
       if (surveySite) content=surveyContent(content,surveySite);
       if (scenario === 'fregellae-209' && rules.settlementRevision && content.scenarios[scenario].office === 'fregellae-magistracy') content = fregellaeContent(content);
-      if(rules.settlementRevision&&!coverageGap&&$('#civic-year').checked&&(scenario===GENERATED_SCENARIO.id||Object.hasOwn(mandates,scenario)||content.government?.constitutions.some(c=>c.scenario===scenario))) { rules.civicRevision='civic-v7'; if (scenario===GENERATED_SCENARIO.id||polity.recordFor({ scenario, founding: rules.founding }, TOWNS[scenario]?.eras?.[chosenEra - 1]?.start ?? content.scenarios[scenario].startYearBCE, content)) rules.constitutionRevision=CONSTITUTION_REVISION; }
+      if(rules.settlementRevision&&!coverageGap&&$('#civic-year').checked&&(scenario===GENERATED_SCENARIO.id||Object.hasOwn(mandates,scenario)||content.government?.constitutions.some(c=>c.scenario===scenario))) { rules.civicRevision='civic-v7'; if (!$('#civic-year').dataset.free&&(scenario===GENERATED_SCENARIO.id||polity.recordFor({ scenario, founding: rules.founding }, TOWNS[scenario]?.eras?.[chosenEra - 1]?.start ?? content.scenarios[scenario].startYearBCE, content))) rules.constitutionRevision=CONSTITUTION_REVISION; }
       const options = { historyMode: $('#history-mode').value, scenario, content, ...rules, ...(chosenEra && rules.settlementRevision && TOWNS[scenario]?.eras?.[chosenEra - 1] ? { era: chosenEra } : {}) };
       let candidate=createWorld(seed,options);
       // The town redrawn on its real ground, with its lots and its stone, written into the campaign's content.

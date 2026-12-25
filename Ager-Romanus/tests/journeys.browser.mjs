@@ -1,11 +1,12 @@
 // The wider world met in person: a journey to a neighbour from the register to the square and home again, a bargain, envoys, and a
 // raid fought on the map with thumbs.
+import { oldTown } from './helpers/free-page.mjs';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 const browser = await chromium.launch({ headless: true }), url = process.env.GAME_URL || 'http://127.0.0.1:4173', wait = { timeout: 120000 };
 const begin = async options => {
   const context = await browser.newContext(options), page = await context.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));
-  await page.goto(url); await page.locator('[data-action="new"]').click(); await page.getByRole('button', { name: /^Enter / }).click(); await page.waitForFunction(() => window.__AGER__?.snapshot().day === 0, null, wait); return { page, errors };
+  await page.goto(url); await oldTown(page);await page.locator('[data-action="new"]').click(); await page.getByRole('button', { name: /^Enter / }).click(); await page.waitForFunction(() => window.__AGER__?.snapshot().day === 0, null, wait); return { page, errors };
 };
 const inside = page => page.evaluate(() => [...document.querySelectorAll('.stage button, .stage-plan[open] button')].filter(b => b.offsetParent).map(b => b.getBoundingClientRect()).every(r => r.left >= -1 && r.right <= innerWidth + 1));
 try {

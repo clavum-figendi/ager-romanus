@@ -1,3 +1,4 @@
+import { ungoverned } from './helpers/free-page.mjs';
 import {openOffline} from './helpers/offline.mjs';
 // Geography & maps in the packaged game: a generated colony founded through the ceremony on the title screen, marsh drained
 // from the inspector, the elevation lens and the centuriated countryside.
@@ -14,7 +15,7 @@ try {
   await page.addInitScript(() => { if (!sessionStorage.getItem('geo')) { sessionStorage.setItem('geo', '1'); localStorage.setItem('ager-romanus.settings.v1', JSON.stringify({ guide: false, audio: false })); } });
   await openOffline(page,pathToFileURL(resolve('dist/Ager Romanus.html')).href);
   await pickCampaign(page, 'generated-colony');
-  await page.locator('[data-action="new"]').click();
+  await ungoverned(page);await page.locator('[data-action="new"]').click();
   // The founding ceremony: a Latin charter, the original marsh survey and auspices, then the lots and the furrow.
   const ceremony = page.locator('dialog.founding');
   await ceremony.waitFor();

@@ -197,7 +197,7 @@ export const orders = {
     },
     run(w, c, ctx) {
       const k = openCases(w).find(x => x.id === c.case), facts = stepOf(k)?.facts?.(w, k) ?? [], seen = by => facts.forEach((f, i) => { if (f.seen && !k.facts.some(x => x.id === `${k.step}.${i}`)) k.facts.push({ id: `${k.step}.${i}`, claim: f.claim, heardFrom: null, seenBy: by, day: w.day }); });
-      if (c.way === 'go') { k.seen = true; seen(you(w)); ctx.report('politics', `You go yourself: ${view(w, k).title.toLowerCase()}`, `${k.place}. ${k.facts.at(-1)?.seenBy === you(w) ? k.facts.at(-1).claim : 'You see what there is to see.'}`); return; }
+      if (c.way === 'go') { k.seen = true; seen(you(w)); ctx.report('politics', `You go yourself: “${view(w, k).title}”`, `${k.place}. ${k.facts.at(-1)?.seenBy === you(w) ? k.facts.at(-1).claim : 'You see what there is to see.'}`); return; }
       if (c.way === 'send') { const p = personOf(w, c.person), able = Math.max(p.skills.law, p.skills.trade, p.skills.speech); if (able >= 45 || roll(w, 'agent', w.day, 3)) seen(p.id); else k.facts.push({ id: `${k.step}.s`, claim: `${p.name} asked, and was told what everybody is told.`, heardFrom: null, seenBy: p.id, day: w.day }); if (c.option && !isYours(w, k)) k.word = { option: c.option, force: 8 + Math.trunc(able / 8), day: w.day }; return; }
       if (c.way === 'write') { k.word = { option: c.option, force: k.seen ? 26 : inTown(w, you(w)) ? 12 : 6, day: w.day }; return; }
       settleCase(w, k, c.option, you(w), ctx);

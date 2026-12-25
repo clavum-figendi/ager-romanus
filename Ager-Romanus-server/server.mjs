@@ -60749,7 +60749,7 @@ var orders2 = {
       if (c3.way === "go") {
         k.seen = true;
         seen(you(w2));
-        ctx.report("politics", `You go yourself: ${view(w2, k).title.toLowerCase()}`, `${k.place}. ${k.facts.at(-1)?.seenBy === you(w2) ? k.facts.at(-1).claim : "You see what there is to see."}`);
+        ctx.report("politics", `You go yourself: \u201C${view(w2, k).title}\u201D`, `${k.place}. ${k.facts.at(-1)?.seenBy === you(w2) ? k.facts.at(-1).claim : "You see what there is to see."}`);
         return;
       }
       if (c3.way === "send") {

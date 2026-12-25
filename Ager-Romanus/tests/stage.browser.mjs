@@ -1,11 +1,12 @@
 // The great scenes, played as a player would: a race from the title page with keys, the games of a campaign on a phone with
 // thumbs, a speech in five parts, and what each leaves in the town's books.
+import { oldTown } from './helpers/free-page.mjs';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 const browser = await chromium.launch({ headless: true }), url = process.env.GAME_URL || 'http://127.0.0.1:4173';
 const wait = { timeout: 120000 };
 async function town(page) {
-  await page.locator('[data-action="new"]').click(); await page.getByRole('button', { name: /^Enter / }).click();
+  await oldTown(page);await page.locator('[data-action="new"]').click(); await page.getByRole('button', { name: /^Enter / }).click();
   await page.waitForFunction(() => window.__AGER__?.snapshot().day === 0, null, wait);
 }
 const read = page => page.evaluate(() => { const w = __AGER__.snapshot(); return { orders: w.journal.map(e => e.command), support: w.factions.map(f => f.support), treasury: w.treasury }; });

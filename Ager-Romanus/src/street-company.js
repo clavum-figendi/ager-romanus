@@ -6,15 +6,17 @@ import { Poses, bodyMaterial, troop, part } from './stage/sculpt.js';
 import { bodyRig, person, horseRig, horseShape, oxShape, sheepShape, goatShape, dogShape, choreography, amble } from './stage/creatures.js';
 import { headGeometry, faceMap } from './portrait-mesh.js';
 import { ADULT_HEIGHT } from './scene-scale.js';
-import { mannersOf, mannersFrom, bodyFor, dressFor, vehicleFor, beastFor } from './local-life.js';
+import { mannersOf, mannersFrom, bodyFor, burdenFor, dressFor, vehicleFor, beastFor } from './local-life.js';
 import { life } from './building-ways.js';
 
 /** Parcels within which a walker sees bodies, and within which they have a portrait's face. */
 export const COMPANY_REACH = 9;
 const CLOSE = 2.6;
 const DOING = { seller: 'sermo', customer: 'listen', candidate: 'contentio', petitioner: 'listen', worker: 'clap', shopper: 'listen', fieldhand: 'hoe', reveller: 'acclaim', bucket: 'haul' };
-const GRACES = 'stand walk listen sermo contentio clap acclaim haul hoe ride guard march strike'.split(' ');
-const PEOPLE = ['tunica', 'toga', 'palla', 'miles', 'bellator', 'legionary', 'rusticus', 'paenula', 'himation', 'chiton', 'punicus', 'bracatus', 'sagatus', 'hastatus', 'veles', 'italicus', 'iberus', 'libycus', 'pirata'], ARMED = new Set(['miles', 'legionary', 'hastatus', 'veles', 'bellator', 'italicus', 'iberus', 'libycus', 'pirata']);
+/** How each load is carried, and how much slower. */
+const GAIT = { baiulus: ['bear', .85], saccarius: ['stoop', .72], aquaria: ['balance', .8], corbularia: ['basket', .95], senex: ['lean', .62] };
+const GRACES = 'stand walk listen sermo contentio clap acclaim haul hoe ride guard march strike bear stoop balance basket lean'.split(' ');
+const PEOPLE = ['tunica', 'toga', 'palla', 'miles', 'bellator', 'legionary', 'rusticus', 'paenula', 'himation', 'chiton', 'punicus', 'bracatus', 'sagatus', 'hastatus', 'veles', 'italicus', 'iberus', 'libycus', 'pirata', 'baiulus', 'saccarius', 'aquaria', 'corbularia', 'senex'], ARMED = new Set(['miles', 'legionary', 'hastatus', 'veles', 'bellator', 'italicus', 'iberus', 'libycus', 'pirata']);
 /** Those whose heads are covered keep the head they were modelled with; a portrait's hair would come through the hat. */
 const HATTED = new Set(['rusticus', 'paenula', 'punicus', 'veles', 'chiton', 'pirata']);
 /** Shape, height at the withers in metres as it is modelled and as it stands. */
@@ -46,7 +48,7 @@ export function createCompany(scene, fine, crowd = 120, { world = null, art = nu
   /** What an actor is and wears is settled once: the same man keeps his hat. */
   const settled = a => {
     let it = known.get(a), sign = `${a.traffic ?? ''}/${a.loaded ?? ''}`; if (it?.sign === sign) return it;
-    const stock = a.stock && art?.house ? vehicleFor(manners, a) : null, ways = a.speech ? mannersFrom(manners, a.speech) : manners, people = (a.bodies ?? []).map((b, k) => { const kind = bodyFor(ways, b.v, a.seed * 5 + k, a.culture); return { kind, wear: dressFor(ways, kind, a.seed * 5 + k, k) }; });
+    const stock = a.stock && art?.house ? vehicleFor(manners, a) : null, ways = a.speech ? mannersFrom(manners, a.speech) : manners, people = (a.bodies ?? []).map((b, k) => { const free = a.moving !== false && a.kind !== 'seller' && !DOING[a.kind] && !a.clip && !a.stock && !a.beasts?.length && !a.military && !a.speech && !(b.y > .05), kind = free && burdenFor(b.v, a.seed * 5 + k) || bodyFor(ways, b.v, a.seed * 5 + k, a.culture); return { kind, wear: dressFor(ways, kind, a.seed * 5 + k, k) }; });
     const team = (a.beasts ?? []).map((b, k) => beastFor(manners, b.kind, a.seed * 3 + k)); it = { sign, stock, people, team }; known.set(a, it); return it;
   };
   const vehicle = (a, { name, size: k, style }) => {
@@ -67,8 +69,8 @@ export function createCompany(scene, fine, crowd = 120, { world = null, art = nu
       if (stock) vehicle(a, stock);
       const crew = stock?.crew; for (const [k, b] of (crew ?? a.bodies ?? []).entries()) {
         const { kind, wear } = people[Math.min(k, people.length - 1)] ?? { kind: 'tunica', wear: dressFor(manners, 'tunica', s, k) }, arms = ARMED.has(kind), seated = !crew && b.y > .05;
-        const clip = crew ? b[3] : seated ? 'ride' : arms ? a.tilt ? 'stand' : a.kind === 'fighter' && !a.cheer ? 'strike' : walking ? 'march' : 'guard' : walking ? 'walk' : a.clip ?? DOING[a.kind] ?? 'stand';
-        const own = n => ((s * 7 + k * 13) * n % 17) / 17, pace = (clip === 'walk' || clip === 'march' ? 1.05 : clip === 'strike' ? .62 : clip === 'hoe' ? .5 : .34) * (.9 + .2 * own(3)), row = moves.row(clip, time * pace + s * .37 + k * .21), tall = adult * big * (b.v === 'child' ? .56 + .2 * own(5) : b.v === 'woman' ? .89 + .09 * own(5) : .94 + .13 * own(5)), girth = .92 + .22 * own(11);
+        const clip = crew ? b[3] : seated ? 'ride' : arms ? a.tilt ? 'stand' : a.kind === 'fighter' && !a.cheer ? 'strike' : walking ? 'march' : 'guard' : walking ? GAIT[kind]?.[0] ?? 'walk' : a.clip ?? DOING[a.kind] ?? 'stand';
+        const own = n => ((s * 7 + k * 13) * n % 17) / 17, pace = (clip === 'walk' || clip === 'march' ? 1.05 : GAIT[kind] && walking ? 1.05 * GAIT[kind][1] : clip === 'strike' ? .62 : clip === 'hoe' ? .5 : .34) * (.9 + .2 * own(3)), row = moves.row(clip, time * pace + s * .37 + k * .21), tall = adult * big * (b.v === 'child' ? .56 + .2 * own(5) : b.v === 'woman' ? .89 + .09 * own(5) : .94 + .13 * own(5)), girth = .92 + .22 * own(11);
         if (crew) place(b[0] * adult * stock.size, b[1] * adult * stock.size, b[2] * adult * stock.size, tall, girth); else place(b.x, seated ? b.y - .02 : b.y, b.z, tall, girth);
         if (far < CLOSE && !HATTED.has(kind) && put(`${kind}+`, row, wear)) put(`head${(b.v === 'woman' ? 3 : 0) + s % 3}`, row, ['#ffffff', '#ffffff', '#ffffff', wear[3]]); else put(kind, row, wear);
       }

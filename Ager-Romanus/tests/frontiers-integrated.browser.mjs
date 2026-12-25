@@ -1,3 +1,4 @@
+import { ungoverned } from './helpers/free-page.mjs';
 import {openOffline} from './helpers/offline.mjs';
 // Source-built offline acceptance: real forms, no state mutation or force-clicks.
 import assert from 'node:assert/strict';
@@ -49,7 +50,7 @@ try{
   page=await context.newPage();page.setDefaultTimeout(15000);page.on('pageerror',e=>errors.push({id,message:e.message}));
   await openOffline(page,pathToFileURL(candidate).href,{waitUntil:'domcontentloaded',timeout:90000});await page.waitForFunction(()=>!!window.__AGER__);
   assert.deepEqual((await campaignIds(page)).filter(id=>id!=='generated-colony').sort(),expected);
-  await pickCampaign(page,id);await page.locator('[data-action="new"]').click();
+  await pickCampaign(page,id);await ungoverned(page);await page.locator('[data-action="new"]').click();
   const intro=page.locator('dialog.campaign-briefing');await intro.waitFor();
   const briefing=await intro.innerText();assert.ok(briefing.length>100);
   if(id==='cosa-218')assert.match(briefing,/Cosa/);if(id==='fregellae-209')assert.match(briefing,/Fregellae/);

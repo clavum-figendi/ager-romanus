@@ -1,5 +1,6 @@
 // Within doors: the way in is offered at a door, Enter goes in and out, the card names the household, pointing at
 // a thing names it, stepping back over the threshold returns to the street, and none of it touches the campaign.
+import { oldTown } from './helpers/free-page.mjs';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 const browser = await chromium.launch({ headless: true });
@@ -7,7 +8,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } }), errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.goto(process.env.GAME_URL || 'http://127.0.0.1:4173');
-  await page.locator('[data-action="new"]').click(); await page.getByRole('button', { name: /^Enter /, exact: true }).click();
+  await oldTown(page);await page.locator('[data-action="new"]').click(); await page.getByRole('button', { name: /^Enter /, exact: true }).click();
   await page.waitForFunction(() => window.__AGER__?.snapshot().day === 0, null, { timeout: 20000 });
   if ((await page.evaluate(() => __AGER__.graphics()?.mode)) !== 'webgl') { console.log('Interior browser SKIP: no WebGL in this browser.'); process.exit(0); }
   const hash = await page.evaluate(() => __AGER__.hash());

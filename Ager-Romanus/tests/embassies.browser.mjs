@@ -1,3 +1,4 @@
+import { ungoverned } from './helpers/free-page.mjs';
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
@@ -22,7 +23,7 @@ try {
   await click('#show-map');
   await page.locator('#place-select').selectOption('ostia');
   assert.equal(await page.locator('#scenario').inputValue(),'colony');
-  await click('#welcome [data-action=new]');
+  await ungoverned(page);await click('#welcome [data-action=new]');
   await click('.briefing-ways .tale');
   const initial=await hash();
   await click('[data-sign="1"]');

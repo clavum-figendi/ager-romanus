@@ -1,3 +1,4 @@
+import { oldTown } from './helpers/free-page.mjs';
 import {openOffline} from './helpers/offline.mjs';
 // Towns & trades in the packaged game: a new campaign opts in, the trades group builds a kiln,
 // houses report their comfort step, the comfort lens and the trades register render, and the
@@ -14,7 +15,7 @@ try {
   await page.addInitScript(() => { if (!sessionStorage.getItem('tt')) { sessionStorage.setItem('tt', '1'); localStorage.setItem('ager-romanus.settings.v1', JSON.stringify({ guide: false, audio: false })); } });
   await openOffline(page,pathToFileURL(resolve('dist/Ager Romanus.html')).href);
   assert.equal(await page.locator('#towns-trades').isChecked(), true, 'on by default');
-  await page.locator('[data-action="new"]').click(); await page.getByRole('button', { name: /^Enter /, exact: true }).click();
+  await oldTown(page);await page.locator('[data-action="new"]').click(); await page.getByRole('button', { name: /^Enter /, exact: true }).click();
   await page.waitForFunction(() => window.__AGER__?.snapshot().day === 0);
   let w = await page.evaluate(() => __AGER__.snapshot());
   assert.equal(w.options.settlementRevision, 'settlement-v6');

@@ -1,3 +1,4 @@
+import { ungoverned } from './helpers/free-page.mjs';
 import {openOffline} from './helpers/offline.mjs';
 // Exact built artifact, all shipped campaigns, no network or server.
 import assert from 'node:assert/strict';
@@ -25,7 +26,7 @@ try{
   await openOffline(page,pathToFileURL(candidate).href,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>!!window.__AGER__);
   assert.deepEqual((await campaignIds(page)).filter(id=>id!=='generated-colony').sort(),expected);
   assert.equal(await page.locator('#rules-mode').inputValue(),'living');assert.equal(await (await openCompat(page)).locator('#contract-revision').inputValue(),'contracts-v1');
-  await pickCampaign(page,id);await page.locator('[data-action="new"]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();await page.locator('#welcome').waitFor({state:'hidden'});
+  await pickCampaign(page,id);await ungoverned(page);await page.locator('[data-action="new"]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();await page.locator('#welcome').waitFor({state:'hidden'});
   const initial=await page.evaluate(()=>({options:__AGER__.snapshot().options,hash:__AGER__.hash(),width:__AGER__.snapshot().map.width,contentHash:__AGER__.snapshot().contentHash,coverage:__AGER__.snapshot().content.scenarioContracts}));
   assert.equal(initial.options.scenario,id);assert.equal(initial.options.rules,'living');assert.equal(initial.options.contractRevision,'contracts-v1');
   assert.equal(initial.options.fiscalRevision,'upkeep-v2',id+' starts with the current public accounts');

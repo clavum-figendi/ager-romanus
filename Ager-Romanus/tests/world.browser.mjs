@@ -1,3 +1,4 @@
+import { ungoverned } from './helpers/free-page.mjs';
 import {openOffline} from './helpers/offline.mjs';
 // The wider world in the packaged game: Harsh difficulty and strict information chosen on the title
 // screen, estimated figures in the top bar, the neighbours read, mules bought and summer
@@ -20,7 +21,7 @@ try {
   assert.equal(await page.locator('#difficulty').isDisabled(), true, 'difficulty needs Towns & trades');
   await page.locator('#towns-trades').check();
   await pickCampaign(page, 'fregellae-209');
-  await page.locator('[data-action="new"]').click(); await page.getByRole('button', { name: /^Enter /, exact: true }).click();
+  await ungoverned(page);await page.locator('[data-action="new"]').click(); await page.getByRole('button', { name: /^Enter /, exact: true }).click();
   await page.waitForFunction(() => window.__AGER__?.snapshot().day === 0);
   let w = await page.evaluate(() => __AGER__.snapshot());
   assert.equal(w.options.settlementRevision, 'settlement-v6');

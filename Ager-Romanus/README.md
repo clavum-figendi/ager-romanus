@@ -1,4 +1,4 @@
-# Ager Romanus · 3.1.0
+# Ager Romanus · 3.2.0
 
 **Govern a town of the Roman Republic. Feed it, build it, keep your office.**
 
@@ -360,7 +360,7 @@ The houses are types, not excavated buildings, and which household lives behind 
 
 Open **`Ager Romanus.html`** in a current Chrome, Edge, Firefox or Safari. It is one file with everything inside: no installation, no account, and no network requests in single-player.
 
-To put it online, upload the contents of **`Ager-Romanus-web.zip`** to any static host or games portal: the game is its `index.html`, beside the credits and licence texts. The offline game is about 55 MB including its soundtrack, models and textures.
+To put it online, upload the contents of **`Ager-Romanus-web.zip`** to any static host or games portal: a small `index.html` and a folder `play/` with the script, pictures and sounds, which are fetched when needed. That page needs a web server; to play from a disk use the offline file, about 62 MB with its soundtrack, models and textures.
 
 1. Open **Learn to govern** for the lessons. To start a campaign, choose a painting or **View map**, then press **Begin**. Select the office beneath the town name to change the opening where alternatives exist.
 2. Time starts paused. Hover anything for its name; click a parcel to inspect it.

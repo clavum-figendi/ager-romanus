@@ -1,3 +1,4 @@
+import { oldTown } from './helpers/free-page.mjs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -5,7 +6,7 @@ const out=new URL('../artifacts/territory-targets/',import.meta.url);await mkdir
 const browser=await chromium.launch({headless:true,args:['--disable-gpu']});
 try{
  const page=await browser.newPage(),failures=[],measurements=[];
- await page.goto('http://127.0.0.1:4173');await page.waitForFunction(()=>window.__AGER__);await page.click('[data-action="new"]');await page.getByRole('button',{name:/^Enter /,exact:true}).click();await page.locator('#welcome').waitFor({state:'hidden'});
+ await page.goto('http://127.0.0.1:4173');await page.waitForFunction(()=>window.__AGER__);await oldTown(page);await page.click('[data-action="new"]');await page.getByRole('button',{name:/^Enter /,exact:true}).click();await page.locator('#welcome').waitFor({state:'hidden'});
  for(const width of [1440,390]){
   await page.setViewportSize({width,height:width===390?844:900});
   for(const level of ['city','world']){
