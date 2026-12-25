@@ -67,7 +67,8 @@ function accounts(w,set,record) {
   const final = w.day >= set.deadline && record.closing;
   // The hearing's own card above already gives the day's residents, bread and coin: the seal adds the standing.
   const seal = final ? `<div class="verdict-card">${ico('laurel',34)}<div><strong>${e(final.title)}</strong><p>Closing day · ${w.civic?.legacy ? '' : `${final.population.toLocaleString('en')} residents · ${final.fed}% fed · ${final.coins.toLocaleString('en')} coins · `}Standing ${final.score}/100</p></div></div>` : '';
-  return `${seal}<h3>Milestones</h3>${checklist(set.goals.filter(g=>!closing(g.id)))}<h3>Hold on closing day</h3>${checklist(set.goals.filter(g=>closing(g.id)))}`;
+  const last = set.goals.filter(g=>closing(g.id));
+  return `${seal}<h3>${last.length ? 'Milestones' : 'What you might aim at'}</h3>${checklist(set.goals.filter(g=>!closing(g.id)))}${last.length ? `<h3>Hold on closing day</h3>${checklist(last)}` : ''}`;
 }
 
 /** Goals with their state: done (recorded), met (true now), missed (term over) or open. */
@@ -129,7 +130,7 @@ export function goalsPanel(w, ui, progress) {
       ? `<p class="intro">The ${years}-year campaign is complete. You can keep governing after closing day. Your closing balance stays fixed as the town changes.</p>
          ${ui.shared ? '' : `<div class="button-row"><button class="primary" data-action="continue-town">Continue playing</button>
          <button class="secondary" data-action="menu">Save and return to title</button></div>`} `
-      : `<p class="intro">Year ${year + 1} of ${years} · ${w.constitution?'What you aim at is yours to choose':appointed(w)?'Command review':'Election every year'}. Milestones stay earned. Food and reserves can slip before the accounts close.</p>`;
+      : `<p class="intro">Year ${year + 1} of ${years} · ${w.constitution?'What you aim at is yours to choose':appointed(w)?'Command review':'Election every year'}. ${w.constitution ? 'What is once reached stays written down.' : 'Milestones stay earned. Food and reserves can slip before the accounts close.'}</p>`;
     head = introduction + (hearing(w) || w.constitution ? '' : hearingPanel(w)) + `${!w.constitution && passedOver(w) ? `<div class="verdict-card">${ico('laurel', 34)}<div><strong>Passed over</strong><p>Three votes running the town has chosen another household. Your friends at Rome write that the family should look to its estates. The record below is what your years in office amount to; you may campaign on, watch the town under other hands, or begin again elsewhere.</p><div class="button-row"><button class="secondary" data-panel="society">Campaign on</button><button class="secondary" data-action="menu">Begin again</button></div></div></div>` : ''}${appointed(w)&&outOfOffice(w)?'<p>Recalled. The next review can restore your commission.</p>':outOfOffice(w) && !passedOver(w) ? `<p class="small">${ico('laurel', 18)} You are out of office. Until you win the next vote you cannot spend public money or set taxes. <button class="text-button" data-panel="society">Campaign ↗</button></p>` : ''}${accounts(w,set,progress.campaigns[campaignKey(w)] ?? {})}${pledgePanel(w, set.deadline)}`;
   }
   // A lesson teaches one thing: the town's standing and its honours wait for a real campaign.

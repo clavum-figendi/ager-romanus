@@ -6,11 +6,26 @@ import { foodSummary } from './view.js';
 import { roomAdvice } from './town-feedback.js';
 import { harvestDayOf } from './living.js';
 import { COMITIA_COST } from './republican-governance.js';
+import { hunger, lowest } from './polity-ui.js';
+import { talk } from './polity/regard.js';
+import { PURPOSES } from './polity/purposes.js';
+import { dayLabel } from './view.js';
 
 const months = n => (n >= 24 ? `${Math.floor(n / 12)} years` : `${n} month${n === 1 ? '' : 's'}`);
 
+const TONES = { bad: 0, warn: 1, good: 2 }, ranked = notes => notes.sort((a, b) => TONES[a.tone] - TONES[b.tone]);
+/** Under a constitution nobody orders bread or money out alone: the notes say what is wrong and which decree would mend it. */
+function townNotes(w) {
+  const notes = officeAdvice(w), food = hunger(w), chest = lowest(w);
+  const add = (tone, icon, title, text, action) => notes.push({ tone, icon, title, text, action });
+  if (food.short) add('bad', 'bread', 'Some go hungry', food.text, { panel: 'books', label: 'Accounts & stores' });
+  if (chest.low < 0) add('bad', 'coin', 'The chest will not last', `More goes out each month than comes in. At this rate it is empty on ${dayLabel(w, chest.day)}.`, { panel: 'books', label: 'Accounts & stores' });
+  for (const t of talk(w).filter(t => t.value < 60).slice(0, 4)) add(t.value < 35 ? 'bad' : 'warn', 'council', t.name, t.text, { panel: 'government', label: t.purpose ? PURPOSES[t.purpose].name : 'Who decides' });
+  return ranked(notes);
+}
 /** Notes ranked by urgency (bad, warn, then good), each with an icon, a reading and an action. */
 export function advisorNotes(w) {
+  if (w.constitution) return townNotes(w);
   const defs = getBuildings(w), tiles = w.map.tiles, notes = officeAdvice(w);
   const add = (tone, icon, title, text, action) => notes.push({ tone, icon, title, text, action });
   const role = t => defs[t.building?.type]?.role;
@@ -50,6 +65,5 @@ export function advisorNotes(w) {
 
   if (w.labor < 24) add('warn', 'people', 'Few free hands', `${w.labor} workers are free. Construction crews of six and worksite crews draw on the same pool, so new projects will crawl until levies return or the town grows.`, { panel: 'people', label: 'Households' });
 
-  const order = { bad: 0, warn: 1, good: 2 };
-  return notes.sort((a, b) => order[a.tone] - order[b.tone]);
+  return ranked(notes);
 }

@@ -25,7 +25,7 @@ export function gamesLink(w) {
 export function gamesCard(w) {
   if (!hasGames(w)) return '';
   const duty = gamesDuty(w), won = palms(w);
-  return `<section class="stage-invite"><img src="${POSTERS.circus}" alt=""><div><h3>The games</h3><p>${duty ? duty.given ? 'You have given your games this term.' : `Your office owes the town a show for Jupiter, Juno and Minerva within ${Math.max(0, duty.due - w.day)} days.` : 'Only the magistrate in office gives the games.'}${won ? ` Your colours have won ${won === 1 ? 'one palm' : won + ' palms'}.` : ''}</p>
+  return `<section class="stage-invite"><img src="${POSTERS.circus}" alt=""><div><h3>The games</h3><p>${duty ? duty.given ? 'You have given your games this term.' : `Your office owes the town a show for Jupiter, Juno and Minerva within ${Math.max(0, duty.due - w.day)} days.` : w.constitution && w.authority.spend ? 'Nobody requires them of you here. A magistrate who gives them pays most of it himself, and is remembered for it.' : 'Only the magistrate in office gives the games.'}${won ? ` Your colours have won ${won === 1 ? 'one palm' : won + ' palms'}.` : ''}</p>
    ${w.authority.spend ? `<button class="act primary" data-action="games">${ico('quadriga', 24)}<span>Plan the games</span></button>` : ''}</div></section>`;
 }
 function dialog(name) {

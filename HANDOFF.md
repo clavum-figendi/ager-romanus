@@ -4,6 +4,26 @@
 
 Pages builds `main` with Jekyll on every push; nothing else is needed. `_config.yml` lists what is **not** published, `404.html` sends old addresses to the game. `play/version.json` names the published build; the script in `tools/hosted-page.js` compares it with the page's own. Test: `tests/newest-version.browser.mjs`.
 
+## 3.4.0 · In its place
+
+* **Tabs:** `TOWN_HUBS` lists every page; `TAB_GROUPS` in `main.js` folds some into one tab with a second row (`#farm-switch`). A new page needs a hub entry, or it has no way back.
+* **Joined houses:** `joined(w)` in `polity/people.js` reads the older alliances and loans; `candidates` and `appeal` in `government.js` use it. `house.js` `warm` changes the tie of the house's head (`r<id>`).
+* **Promises:** `wordKept` in `polity/index.js`, called by `judgePromise` in `sim.js`.
+* **Dates in reports:** `dayText` in `civil-calendar.js`. Older worlds keep "day N", because their hashes are fixed.
+* **Notes:** `townNotes` in `advisor-notes.js` for governed towns.
+
+### Checks
+
+* Unit: 1249 pass, 0 fail (`npm test`), new ones in `tests/joined-pages.test.js`. After that run only the trend strip's CSS, and which guide the title screen shows, were changed; the tests for the guide were run again.
+* Browser: 52 checks run on 3.4.0 pass, on a software renderer. `office-navigation` and `ui-smoke` found a strip too wide at 320 px and a harvest date on the title screen; both are fixed. The rest last passed on 3.3.0.
+* Every page was opened at 390 and 1366 px in a town of 700 days and one of 430: no fault, no page wider than its sheet. Campaigns saved in 3.3.0 load.
+
+### Not done
+
+* Nobody has yet played a full year at Cosa to judge pace, and nothing was measured on a real phone.
+* Cosa in 197 uses the street plan of 218.
+* The code for older, ungoverned worlds stays: their hashes are tested.
+
 ## 3.3.0 · What is said of the town
 
 * **`src/polity/regard.js`** holds the eight things said (`TALK`), the figure (`regardOf`), who sees to an affair (`overseer`, `yieldOf`), memory of judgements (`judged`), the yards (`yardsMonth`) and the monthly and yearly steps. State: `w.constitution.regard {now, was, went, people}`, `justice`, `springs`. `living.js` asks `drawn(w)` how many newcomers come; `sim.js` asks `watered` for health and `lotsOpen` for private houses. All of it is skipped without `w.constitution`.

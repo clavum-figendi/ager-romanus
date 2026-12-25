@@ -1,7 +1,7 @@
 // How an affair runs: propose, decide, decree, carry out, block. The same steps serve you, your colleague and your rivals:
 // nothing here asks who the player is.
 import { roll } from '../kernel.js';
-import { civil } from '../civil-calendar.js';
+import { civil, dayText } from '../civil-calendar.js';
 import { comitial } from '../house.js';
 import { YEAR, HOUSE, affairs, actorFor, bodyDef, councillors, fit, holdersOf, inTown, isOffice, nameOf, officeDef, personOf, phaseOf, recordOf, rights, titleOf, whoDecides, you } from './state.js';
 import { changeTie, owe, tie } from './people.js';
@@ -76,7 +76,7 @@ function decree(w, m, ctx) {
   gov(w).decrees.push(d); drop(gov(w).decrees, 64, x => x.closed);
   const who = affairs(w)[affair].carryOut.map(x => titleOf(w, x).toLowerCase()).join(' or ');
   log(w, proposer, affair, terms.purpose);
-  if (proposer === you(w) || rights(w, you(w), affair).carry) ctx.report('politics', `Decreed: ${p.name.toLowerCase()}`, `${budget ? `Up to ${budget} coins` : 'No money'}${terms.limit ? ` and ${terms.limit} grain` : ''}, until day ${d.until}.${who ? ` It is for the ${who} to carry out.` : ''}${m.last ? ` ${m.last.for} for, ${m.last.against} against.` : ''}`, 'significant');
+  if (proposer === you(w) || rights(w, you(w), affair).carry) ctx.report('politics', `Decreed: ${p.name.toLowerCase()}`, `${budget ? `Up to ${budget} coins` : 'No money'}${terms.limit ? ` and ${terms.limit} grain` : ''}, until ${dayText(w, d.until)}.${who ? ` It is for the ${who} to carry out.` : ''}${m.last ? ` ${m.last.for} for, ${m.last.against} against.` : ''}`, 'significant');
   return d;
 }
 /** What a holder has done in office, newest last: his first three decisions are what a rival is judged by. */

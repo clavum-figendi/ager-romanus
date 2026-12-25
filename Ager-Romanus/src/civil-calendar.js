@@ -73,6 +73,8 @@ export function civil(dayIndex, startYearBCE = 240, even = false) {
   throw new Error('Civil date out of range');
 }
 
+/** Day and month in English, as the reports of a campaign write them; the year too when the day is most of a year away. */
+export function dayText(w, day) { const c = civil(day, w.startYearBCE); return `${c.day} ${CIVIL_MONTHS[c.month].replace(/ \(.*/, '')}${Math.abs(day - w.day) > 300 ? ` ${yearLabel(civilYear(c))}` : ''}`; }
 /** Length in days of the civil year in which a day falls: what a year's term of office, begun that day, lasts. */
 export const civilYearDays = (dayIndex, startYearBCE, even = false) => civil(dayIndex, startYearBCE, even).days;
 

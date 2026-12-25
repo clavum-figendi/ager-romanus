@@ -245,9 +245,6 @@ function helm(feathers) {
   return [part(bowl, 2, [BRONZE], placed(0, 1.688, -.002)), ...[1, -1].map(s => part(new THREE.SphereGeometry(1, 8, 6), 2, [BRONZE], placed(s * .078, 1.62, .04, 0, 0, s * .1, .012, .062, .036))), ...(feathers ? [-1, 0, 1].map(s => part(new THREE.CapsuleGeometry(.0075, .25, 2, 5), 2, [s ? CREST : '#2a2420'], placed(s * .03, 2.0 + (s ? 0 : .02), -.01, 0, 0, -s * .16))) : [part(new THREE.CapsuleGeometry(.02, .1, 2, 6), 2, ['#5a3024'], placed(0, 1.88, -.06, -.7))])];
 }
 export const HAIR_COLOURS = ['#2a1c14', '#1c1512', '#3d281a', '#5a3c24', '#8d8378', '#4a3020'];
-export const TUNIC_COLOURS = ['#cfc2a4', '#bfae8c', '#a58662', '#8f5b43', '#7f654a', '#ad945c', '#cbc3b2', '#74675a', '#86493a', '#6f7760'];
-export const CLOAK_COLOURS = ['#6f5642', '#8c463a', '#586671', '#7d714f', '#aa956a', '#655868', '#50645a', '#c4b899'];
-export const TOGA_COLOURS = ['#cbbfa6', '#c2b495', '#d2c7b0', '#b9a987'];
 
 const still = (p, k = 1) => ({ move: [.012 * wave(p) * k, .004 * wave(p, .2) * k, 0], 0: [0, .05 * wave(p) * k, 0], 1: [.02 * wave(p, .3) * k, .04 * wave(p, .1) * k, 0], 2: [0, .16 * wave(p, .35) * k, 0], 3: [-.12, 0, .06], 4: [-.32, 0, 0], 5: [-.05, 0, -.06], 6: [-.22, 0, 0] });
 const ARMED = { 3: [-.42, 0, -.02], 4: [-1.08, .1, 0], 5: [-.28, 0, .1], 6: [-1.12, -.1, 0] };

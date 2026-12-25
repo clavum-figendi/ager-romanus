@@ -2,7 +2,7 @@
 // sway others. About sixty of them. All are invented unless content/constitutions/holders.json names them.
 // Everyone else in the town is a number in a household group, and everyone in the country a number in a district.
 import { roll } from '../kernel.js';
-import { housesOf } from '../town-houses.js';
+import { houseOfActor, housesOf } from '../town-houses.js';
 import { YEAR, HOUSE, bodyDef, fit, recordOf, you, personOf } from './state.js';
 
 export const SKILLS = Object.freeze(['farming', 'law', 'war', 'trade', 'building', 'rites', 'speech']);
@@ -85,6 +85,12 @@ export function syncRivals(w) {
   }
   const live = new Set(housesOf(w).map(h => `r${h.id}`)); w.people = w.people.filter(p => !p.id.startsWith('r') || live.has(p.id));
 }
+/** The heads of houses joined to yours: `kin` by a marriage that still counts, `bound` by a loan not yet run out. */
+export function joined(w) {
+  const mine = houseOfActor(w, w.society.player), wed = new Set(w.settlement.realm.house.alliances.filter(x => x.until > w.day).map(x => x.actor)), kin = new Set(), bound = new Set();
+  for (const h of housesOf(w)) if (h.actor && wed.has(h.actor)) kin.add(`r${h.id}`); else if (h.backs === mine.id && w.day < h.bound) bound.add(`r${h.id}`);
+  return { kin, bound };
+}
 /** Those who sway votes without sitting in the council, each at home in one voting unit. */
 const BROKERS = [
   ['smallholders', { roles: ['broker'], title: 'speaks for the near farms' }], ['smallholders', { roles: ['broker'] }], ['tenants', { roles: ['broker'] }], ['tenants', { roles: ['broker'] }],
@@ -112,6 +118,10 @@ export function peopleYear(w, ctx) {
   }
 }
 
+/** What a tie, or a name, amounts to in words. */
+export const feeling = v => v >= 45 ? 'a friend' : v >= 15 ? 'well disposed' : v > -15 ? 'neither one nor the other' : v > -45 ? 'cool' : 'an enemy';
+export const standingWord = v => v >= 70 ? 'highly thought of' : v >= 55 ? 'respected' : v >= 40 ? 'of ordinary name' : v >= 25 ? 'talked about' : 'in bad odour';
+
 // ── Obligations: who owes whom, for what, and who knows ──
 export function owe(w, debtor, creditor, kind, { caseId = null, open = false, due = null } = {}) {
   const o = { id: w.constitution.nextDebt++, debtor, creditor, kind, caseId, public: open, due, settled: null };
@@ -119,7 +129,6 @@ export function owe(w, debtor, creditor, kind, { caseId = null, open = false, du
   if (w.obligations.length > 256) w.obligations.splice(Math.max(0, w.obligations.findIndex(x => x.settled !== null)), 1);
   return o;
 }
-export const owing = (w, debtor, creditor) => w.obligations.find(o => o.settled === null && o.debtor === debtor && o.creditor === creditor) ?? null;
 export const debtsOf = (w, person) => w.obligations.filter(o => o.settled === null && (o.debtor === person || o.creditor === person));
 export function settle(w, o) { o.settled = w.day; }
 /** Promises left past their day are remembered, and their witnesses talk. */

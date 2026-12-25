@@ -1,5 +1,30 @@
 # Ager Romanus · Changelog
 
+## 3.4.0 · In its place
+
+**Pages that stood alone**
+
+* The night watch, signal fires and garrison now sit with the posts, under The desk. Gods & vows sit beside the feasts. The timeline and the full list of reports sit beside the annals. All keep their tabs, and Find knows them.
+
+**Your kin count at the vote**
+
+* A marriage makes the head of the other house a friend. For five years he speaks for your man and puts nobody up against him. A loan binds a smaller house the same way. Before, neither had any effect in towns governed by offices.
+* Put a brother or son forward for each office from his own card. The older "Name him to stand", which did nothing there, is gone.
+* The table of leading houses says how each feels about yours.
+* A public promise kept or broken moves your name and the men who sway votes.
+
+**Clearer**
+
+* How to play is rewritten for towns governed by offices: the day, the desk, decrees, contracts, friends.
+* The notes At a glance name the decree that would mend a fault, not an order you cannot give.
+* What you cannot do with a border people is folded away, each with its reason.
+* Reports give dates, never day numbers, and the year when it is not this one. The annals and timeline follow the civil year.
+* Settled matters are told in the words of the choice: who got the contract, and for how much.
+* On a wide screen the registers use the whole sheet. On a phone names are easier to tap and the glance is shorter.
+* Text about elections, platforms, taxes and Civic registers no longer appears where they do not exist.
+
+Campaigns begun in 3.3 continue.
+
 ## 3.3.0 · What is said of the town
 
 **Your decisions change the town**

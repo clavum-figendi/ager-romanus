@@ -3,7 +3,7 @@
 import { ATLAS_CREDITS } from './atlas-data.js';
 import { escapeHTML as e } from './view.js';
 
-export const RELEASE = '3.3.0';
+export const RELEASE = '3.4.0';
 const CC_ZERO = ['CC0', 'https://creativecommons.org/publicdomain/zero/1.0/'];
 const MIT = ['MIT', 'https://opensource.org/license/mit'], BY_SA = ['CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/'],
   OFL = ['SIL OFL 1.1', 'https://openfontlicense.org/'], PUBLIC = ['Public domain', ''], WILDFIRE = 'https://www.wildfiregames.com/', OWN = 'Ager Romanus contributors';

@@ -106,10 +106,10 @@ function advisorOverview(w){
  return `<h3>Needs attention</h3><div class="diagnostic-list">${diagnostics.map(d=>`<section><div class="row"><strong>${e(d.label)}</strong><span class="tag">${d.tiles.length} parcel${d.tiles.length===1?'':'s'}</span></div><button class="secondary" data-diagnostic="${e(d.key)}">Show on the map →</button><details><summary>List them</summary><div class="land-grid">${d.tiles.map(id=>{const t=w.map.tiles[id],def=t.building&&getContent(w).buildings[t.building.type];return `<button data-tile="${id}">${def?`<strong>${e(def.name)}</strong>`:''}<small>${whereabouts(w.map,t)}</small></button>`;}).join('')}</div></details></section>`).join('')||`<p class="vcalm">${ico('laurel',40)}<span>All works running: no building, input or street-access trouble.</span></p>`}</div><div class="button-row"><button data-overlay="food">${ico('food',18)} Map: who can eat</button><button data-overlay="access">${ico('access',18)} Map: street access</button></div>`;
 }
 const LESSON=(icon,title,text)=>`<article>${ico(icon,40)}<div><h3>${title}</h3><p>${text}</p></div></article>`;
-function howto(w,{started}={}){
- const harvest=started?` The first harvest comes in on ${e(dayLabel(w,harvestDayOf(w,getContent(w).crops.grain,'grain')))}.`:'';
- return `<p class="intro">New here? Begin at Cosa in 197 BCE and open <strong>The day</strong> each morning, or play the seven short lessons on the title screen.</p>
- <div class="howto-grid">${[
+const WALK=['walk','See it from the street','<strong>Street</strong> on the map switch, or <kbd>F</kbd>, puts you on foot: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to walk, drag to look, select a door to go in. At night the sky is the real one of the year.'];
+/** What a newcomer needs first. A town under a constitution is run by offices and votes, a lesson or an older world by its magistrate alone. Before a campaign begins the guide is for the towns, since nearly all of them have one. */
+const HOWTO={
+ civic:harvest=>[
   ['well','Begin with water and streets','Build a well near homes, extend a street, then buy 200 grain from a neighbour. Let time run on the slowest speed at first.'],
   ['eye','Look before you build','Select any parcel to learn whose it is. Public land is yours to build on; houses and farms are their owners’. The eye, top right, opens the map lenses.'],
   ['tools','Commission a work','Pick a building in the tray below the map, then select public ground. The price is paid at once; builders need days, so press <strong>▶</strong>. Owners build the houses themselves.'],
@@ -122,8 +122,25 @@ function howto(w,{started}={}){
   ['auspices','Keep the feasts','Fix the festal year within ten days of taking office, under <strong>People, Gods &amp; vows</strong>. A rite kept within ninety days makes the augurs easier at the vote.'],
   ['road','Send word and wait','Rome and the border peoples are days away. The button shows how long the envoy needs; the business is done when he arrives.'],
   ['peoples','Subjects, foreigners, armies','Villages in your territory owe dues, and rise if pressed too hard. Resident foreigners vote only once the senate lets you enrol them. An army that winters on you must be lodged and fed.'],
-  ['walk','See it from the street','<strong>Street</strong> on the map switch, or <kbd>F</kbd>, puts you on foot: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to walk, drag to look, select a door to go in. At night the sky is the real one of the year.'],
- ].map(row=>LESSON(...row)).join('')}</div>`;
+ ],
+ ruled:harvest=>[
+  ['clepsydra','A day has four parts','Seeing for yourself, bringing a proposal or calling on a man takes one or more of them. <strong>The day</strong> shows what is left; <strong>Let the days pass</strong> runs on until something needs you.'],
+  ['petition','Matters come to the desk','Each says what happens if you do nothing. Decide it, go and look, send somebody, or leave it. What belongs to others they settle; you can still write to them.'],
+  ['council','Money waits for a decree','You spend public coin and grain only under a vote. Bring a proposal under <strong>The desk, Who decides</strong>, and see who could be moved before it is put.'],
+  ['tools','Works are let by contract','Choose a building, then a site on public ground. If you may not order it yourself, propose it. Bids come in on a market day; half is paid at once and half when you approve the work.'],
+  ['grain','Bread',`Farms sell on market days, and dealers bring grain when the price is worth the journey. If people go hungry, <strong>Books, Accounts &amp; stores</strong> says why and what could be proposed.${harvest}`],
+  ['laurel','Office is a year, a name lasts','Men bring their friends to a vote. Greet them, keep your word and repay what you owe under <strong>People, Faces</strong>. Out of office you keep your seat in the council, your farms and your friends.'],
+  ['domus','Your kin','Put forward a brother or a grown son for office. A marriage joins another house to yours for five years: its head speaks for your man, and it puts nobody up against him. A loan binds a smaller house.'],
+  ['people','What is said of the town','Water, bread, justice and good streets give a town its name. Families come to a good one and leave a bad one. The worst is listed first under <strong>Who decides</strong>, with the decree that would mend it.'],
+  ['estate','Most people live outside the wall','Ride out to a district to learn how its farms do. What you have not seen for yourself may be out of date.'],
+  ['shield','Watch the horizon','Bands and pirates are seen before they strike. <strong>The desk, Posts &amp; watches</strong> shows who would stand at the wall, and sets the garrison, the night crews and the signal fires. <kbd>X</kbd> takes you to the next alarm.'],
+  ['route','Leaving town','Rome and the neighbours are days away. Before you go, read who acts for you and what falls due, and leave instructions with somebody you trust.'],
+  ['info','How sure is this?','● is attested for this town and time, ◐ inferred from other towns or later sources, ○ invented. Open a mark for its source.'],
+ ]};
+function howto(w,{started}={}){
+ const reaping=started?harvestDayOf(w,getContent(w).crops.grain,'grain'):-1,harvest=reaping>=w.day?` The first harvest comes in on ${e(dayLabel(w,reaping))}.`:'';
+ return `<p class="intro">New here? Begin at Cosa in 197 BCE and open <strong>The day</strong> each morning, or play the seven short lessons on the title screen.</p>
+ <div class="howto-grid">${[...HOWTO[started&&!w.constitution?'civic':'ruled'](harvest),WALK].map(row=>LESSON(...row)).join('')}</div>`;
 }
 // The register lists at most this many entries, nearest the forum first: the whole map is thousands of parcels.
 const LAND_LIMIT=60;

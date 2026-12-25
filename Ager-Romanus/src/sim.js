@@ -1,5 +1,5 @@
 import { roofState, waterState } from './river.js';
-import {governed,connect,beginPolity,polityDay,scaleTown,publish,isPolityOrder,politySyntax,check as polityCheck,perform as polityPerform,validatePolity} from './polity/index.js';
+import {governed,connect,wordKept,beginPolity,polityDay,scaleTown,publish,isPolityOrder,politySyntax,check as polityCheck,perform as polityPerform,validatePolity} from './polity/index.js';
 import {romeTravelDays} from './republican-governance.js';
 import {prepareGround} from './polity/ground.js';
 import {lotsOpen,watered} from './polity/regard.js';
@@ -32,7 +32,7 @@ import {WORLD_PETITION_CHOICES,worldDecisionIssue,resolveWorldDecision,expireWor
 import {enlargeMap} from './enlarge-map.js';
 import {colleagueVeto,sitsIn} from './house.js';
 import {inscribe} from './inscriptions.js';
-import {NUNDINAE} from './civil-calendar.js';
+import {NUNDINAE,dayText} from './civil-calendar.js';
 import {layRoutes,renameNeighbours} from './neighbourhood.js';
 import {REALM_PETITION_CHOICES,realmDecisionIssue,resolveRealmDecision,realmLabor,dailyRealm,errandDays} from './realm.js';
 import {placeAnnexes,settlementSyntax,settlementIssue,executeSettlementCommand,validateSettlementOptions,settlementLevel,settlementContent,settlementBuildIssue,initializeSettlement,monthlySettlement,housingCapacity,validateSettlement} from './settlement.js';
@@ -518,7 +518,7 @@ function apply(w,c) {
   depart(w,c.neighbor,c.quantity,'city',null,null,0,q.now);
   if(q.balance){
    w.civic.roll.notes.push({neighbor:c.neighbor,due:w.day+60,amount:q.balance,balance:q.balance});
-   report(w,'economy','Credit at the scales',q.balance+' coins due on day '+(w.day+60)+', even if the shipment is lost.','significant');
+   report(w,'economy','Credit at the scales',q.balance+' coins due on '+onDay(w,w.day+60)+', even if the shipment is lost.','significant');
   }
   break;
  }
@@ -535,7 +535,7 @@ function apply(w,c) {
  case 'civic.answer':answerHearing(w,c,societyContext(w),release);break;
  case 'promise':
   w.promise={pledge:c.choice,values:null};
-  report(w,'politics','Public promise made',pledgeStatus(w,c.choice).name+' · judgment on day '+promiseDeadline(w)+'.','significant');
+  report(w,'politics','Public promise made',pledgeStatus(w,c.choice).name+' · judgment on '+onDay(w,promiseDeadline(w))+'.','significant');
   break;
  case 'errand': {
   const days=errandDays(w,c.command);
@@ -1054,6 +1054,8 @@ function nundinae(w){
  const fee=Math.min(g.wealth,markets*Math.floor(g.count/10));if(!fee)return;
  changeGroupWealth(w,g.id,-fee);w.treasury+=fee;w.settlement.fees+=fee;
 }
+// Older worlds count days in their reports; a town under a constitution writes the date.
+const onDay=(w,day)=>w.constitution?dayText(w,day):'day '+day;
 // Freeze the readings before any change in support can affect a target.
 function judgePromise(w){
  const status=pledgeStatus(w,w.promise.pledge);
@@ -1064,6 +1066,7 @@ function judgePromise(w){
   f.support=clamp(before+delta,0,100);
   return f.name+' '+(f.support>before?'+':'')+(f.support-before);
  });
+ if(w.constitution)changes.push(wordKept(w,status.kept));
  report(w,'politics','Public promise '+(status.kept?'kept':'broken'),status.name+' · '+changes.join(', ')+'.','significant');
 }
 function closeDay(w,c){runCrops(w,c);w.day=c.day;advanceLogistics(w,societyContext(w));if(appointed(w))w.civic.marks+=appraisal(w).score;dailySociety(w);advanceGovernance(w,societyContext(w));advanceEconomy(w);if(w.settlement?.realm)dailyRealm(w,{report:(...a)=>report(w,...a),refresh:()=>refresh(w)});if(w.settlement?.world?.threats.length){dailyWorld(w,{report:(...a)=>report(w,...a),refresh:()=>refresh(w)});refresh(w);}if(w.settlement&&w.day%NUNDINAE===0)nundinae(w);if(w.fires){dailyFire(w,k=>role(w,k),fireCtx(w));refresh(w);}if(w.promise&&!w.promise.values&&w.day===promiseDeadline(w))judgePromise(w);if(w.civic){civicDay(w,societyContext(w));syncHomes(w);}if(w.peers){peersDay(w,{...societyContext(w),addDecision:(...a)=>addDecision(w,...a)});refresh(w);}constructionReservations.delete(w);inspectionDays.delete(w);if(governed(w))polityDay(w,polityBase(w));}

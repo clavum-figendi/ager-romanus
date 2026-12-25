@@ -17,6 +17,10 @@ try {
   await open('government'); assert.match(await body(), /Bring a proposal/); await page.evaluate(() => document.querySelector('[data-order-form="polity.propose"]').requestSubmit()); await page.waitForTimeout(400);
   await open('day'); const parts = await page.locator('.pl-parts li.taken').count(); assert.ok(parts >= 2, `${parts} parts of the day are taken`);
   await click('[data-action="quiet-days"]'); await page.waitForFunction(() => !document.querySelector('#modal-backdrop').hidden, null, { timeout: 120000 }); assert.match(await title(), /desk|decides|changes|ending/i);
+  // Every page of a register keeps the register's tabs: the night watch, the garrison and the timeline stand beside their neighbours.
+  for (const [first, ...rest] of [['posts', 'realm:arms', 'quarter', 'signals'], ['feasts', 'realm:gods'], ['annals', 'chronicle', 'timeline']]) {
+    await open(first); for (const key of [...rest, first]) { await click(`#farm-switch [data-panel="${key}"]`); await page.waitForTimeout(200); assert.equal(await page.locator('#farm-switch [aria-pressed=true]').getAttribute('data-panel'), key); assert.equal(await page.locator('#hub-tabs [aria-selected=true]').count(), 1); }
+  }
   await page.setViewportSize({ width: 320, height: 640 });
   for (const key of ['day', 'desk', 'government', 'faces', 'familia', 'books', 'country', 'journeys']) { await open(key); const [inner, outer] = await page.evaluate(() => { const m = document.querySelector('#modal-body'); return [m.scrollWidth, m.clientWidth]; }); assert.ok(inner <= outer, `${key} fits 320 pixels`); }
   assert.deepEqual(faults, []); console.log('Governed town UI PASS');

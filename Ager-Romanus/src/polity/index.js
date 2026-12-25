@@ -104,6 +104,12 @@ export function scaleTown(w, options, content) {
 }
 /** Smallholders and labourers, tenants, artisans and freed people, and the landed, in the hundred. Invented, but no longer the same everywhere. */
 const SHARES = Object.freeze({ default: [52, 31, 11, 6], 'latin-colony': [54, 28, 10, 8], 'command-post': [58, 24, 14, 4], 'provincial-city': [44, 32, 14, 10], 'cosa-197': [50, 26, 10, 14], 'cosa-218': [52, 28, 8, 12], 'corinth-44': [36, 14, 44, 6], 'puteoli-105': [34, 22, 36, 8], 'narbo-118': [48, 24, 22, 6], 'sinope-45': [42, 32, 18, 8], 'ostia-240': [50, 26, 18, 6], 'ostia-218': [46, 26, 22, 6], 'ostia-240-harbour': [46, 24, 24, 6] });
+/** A promise made to the whole town falls due: your name, and those who sway votes, move with it. */
+export function wordKept(w, kept) {
+  const p = personOf(w, you(w)), before = p.standing; p.standing = fit(before + (kept ? 8 : -12), 0, 100);
+  for (const b of w.people) if (b.roles.includes('broker')) changeTie(b, HOUSE, kept ? 8 : -12);
+  return `your name ${p.standing > before ? '+' : ''}${p.standing - before}`;
+}
 /** The older records are kept in step: they say whether you sit, and nothing more. */
 export function publish(w) {
   const s = w.society, o = s.offices.find(x => x.id === s.primaryOffice);

@@ -931,7 +931,7 @@ dialog.campaign-briefing .briefing-caption { font-size: calc(12px * var(--ts, 1)
 .vland strong { font: 600 calc(17px * var(--ts, 1)) var(--display); }
 .vland small { font-size: calc(12px * var(--ts, 1)); opacity: .9; line-height: 1.25; }
 .vland:hover, .vland:focus-visible { transform: translateY(-2px); box-shadow: inset 0 0 0 2px var(--gilt), 0 10px 22px #3a2a1440; }
-@media (max-width: 720px) { .vlands { grid-template-columns: 1fr; } }
+@media (max-width: 720px) { .vlands { grid-template-columns: 1fr; gap: 8px; } .vland { height: 96px; } }
 /* Sicilian grain mandate card */
 .province-card { display: grid; gap: 14px; }
 .province-head { display: flex; gap: 14px; align-items: center; }
@@ -1514,7 +1514,7 @@ a.real-person:hover, a.real-person:focus-visible { text-decoration-color: curren
 .modal-body table .num { text-align: right; font-variant-numeric: tabular-nums; } .modal-body table .nil { color: var(--muted); }
 .household-register .outside td { color: var(--muted); font-style: italic; }
 .household-register td .meter { min-width: 90px; margin-top: 3px; }
-.rl-people.subject { background: #f6f1e2; } .rl-people.subject .rl-stance { background: #d8cfae; }
+.rl-people.subject { background: #f6f1e2; } .rl-people.subject .rl-stance { background: #d8cfae; color: var(--ink); }
 .rl-wide .rl-plan small, .rl-wide .rl-plan button, .rl-wide .rl-plan .rl-badge, .rl-wide .rl-feasts small, .rl-wide .rl-acts button { grid-column: auto; }
 .rl-sacra > small .ico { display: inline-block; vertical-align: -2px; margin-right: 4px; }
 .rl-meta .ico { display: inline-block; vertical-align: -2px; margin-right: 4px; }
@@ -2536,6 +2536,7 @@ body.local-sky[data-weather="storm"] .weather-veil {background-color:#19233b25}
 /* The four figures of the town, each with its own line. */
 .trend-strip figure { padding: 10px 12px; border-radius: 12px; box-shadow: 0 2px 0 #d5c6a4; }
 .trend-strip figcaption { align-items: baseline; font-size: calc(13px * var(--ts, 1)); }
+@media (max-width: 720px) { .trend-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } .trend-strip figcaption { flex-wrap: wrap; } .trend-strip .spark-mini { width: 100%; } }
 .trend-strip figcaption b { font: 600 calc(19px * var(--ts, 1))/1.1 var(--display); font-variant-numeric: lining-nums tabular-nums; }
 .glance-works { grid-template-columns: repeat(auto-fit, minmax(118px, 190px)); margin-bottom: 4px; }
 .glance-works .vt { padding: 8px 8px 7px; grid-template-columns: auto 1fr; justify-items: start; text-align: left; column-gap: 10px; align-items: center; }
@@ -3295,14 +3296,15 @@ body.fighting.walk .walk-bar { display: none !important; }
 
 /* ── The governed town: day, desk, people, books ─────────────────────────────
    Text first: one column for reading, the act beside its cost, and the reason under a refused act. */
-.pl { max-width: 760px; font-size: calc(15px * var(--ts, 1)); display: grid; gap: 22px; }
+.pl { max-width: 1120px; font-size: calc(15px * var(--ts, 1)); display: grid; gap: 22px; }
+.pl > p, .pl-block > p, .pl-card > p, .pl-face > p { max-width: 72ch; }
 .pl > * { min-width: 0; }
 .pl p { margin: 0 0 8px; }
 .pl-lead { font: 500 calc(18px * var(--ts, 1))/1.4 var(--display); }
 .pl-block > h3 { margin: 0 0 8px; }
 .pl-none { color: var(--muted); font-style: italic; }
 .pl-list, .pl-people, .pl-offices, .pl-decrees, .pl-districts, .pl-legs { margin: 0; padding: 0; list-style: none; }
-.pl-talk > li { display: grid; gap: 3px; } .pl-talk button { justify-self: start; }
+.pl-talk > li { display: grid; gap: 3px; align-content: start; } .pl-talk button { justify-self: start; }
 .pl-meter { display: grid; grid-template-columns: 9.5em 1fr; align-items: center; gap: 10px; } .pl-meter meter { width: 100%; height: 12px; }
 ol.pl-list, .pl-poll ol { list-style: decimal; padding-left: 22px; }
 .pl-list > li, .pl-legs > li { padding: 5px 0; border-bottom: 1px solid var(--border); }
@@ -3316,6 +3318,7 @@ ol.pl-list, .pl-poll ol { list-style: decimal; padding-left: 22px; }
 .pl-morning { border-left: 3px solid var(--gilt); padding: 2px 0 2px 14px; }
 .pl-morning p:last-child { margin: 0; }
 .pl-link, .pl-name { color: var(--link); text-decoration: underline; text-underline-offset: 3px; border-radius: 3px; min-height: 28px; text-align: left; }
+.pl-people .pl-name { min-height: 40px; }
 .pl-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; align-items: start; }
 .pl-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; }
 .pl-do { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
@@ -3356,7 +3359,18 @@ ol.pl-list, .pl-poll ol { list-style: decimal; padding-left: 22px; }
 .pl-mark[open] { display: block; background: #fff8e8; border-radius: 8px; padding: 4px 10px 8px; }
 .pl-mark p { margin: 0; font-size: calc(13.5px * var(--ts, 1)); }
 .pl-scroll { overflow-x: auto; }
+.pl .secondary[aria-pressed="true"] { background: var(--chosen); color: var(--chosen-ink); }
+.rl-shut { font-size: calc(13.5px * var(--ts, 1)); color: var(--muted); } .rl-shut summary { min-height: 36px; align-content: center; } .rl-shut ul { margin: 0; padding-left: 18px; }
+.pl-scroll > .pl-table { min-width: 620px; }
 .pl-table td:last-child { text-align: left; }
+@media (min-width: 1000px) {
+  /* On a wide sheet the short sections stand two abreast; what is decided or typed keeps the full measure. */
+  .pl.two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 40px; align-items: start; }
+  .pl.two > :not(.pl-block), .pl.two > .pl-block:has(.pl-talk, .pl-card, form, .pl-scroll, .pl-offices) { grid-column: 1 / -1; }
+  .pl-block:has(> .pl-card + .pl-card), .pl-pairs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; align-items: start; }
+  .pl-block:has(> .pl-card + .pl-card) > :not(.pl-card) { grid-column: 1 / -1; }
+  .pl-offices, .pl-people, .pl-districts, .pl-talk { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; }
+}
 .pl-table tbody th { font-weight: 600; }
 .pl-districts > li { padding: 12px 0; border-bottom: 1px solid var(--border); }
 .pl-districts header { display: flex; justify-content: space-between; gap: 12px; }

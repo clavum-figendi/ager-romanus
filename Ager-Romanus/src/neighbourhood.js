@@ -49,6 +49,5 @@ export function wayToRome(w, day = w.day) {
   return [...(way.land ? [{ mode: 'road', name: way.sea ? 'the road to the coast' : 'the road', days: way.land }] : []), ...(way.sea ? [{ mode: 'sea', name: 'the passage to Ostia', days: Math.ceil(sailingDays(way.sea, OSTIA) * SEASON_DAYS[month] / 100) }] : []), ...(way.after ? [{ mode: 'road', name: 'the road from Ostia', days: way.after }] : [])];
 }
 export const daysToRome = (w, day = w.day) => wayToRome(w, day).reduce((n, l) => n + l.days, 0);
-/** One way, in days: a man with a servant and a mule makes thirty kilometres. A rider with a letter makes forty-five. Freight goes by the route’s own days. */
+/** One way, in days: a man with a servant and a mule makes thirty kilometres. Freight goes by the route’s own days. */
 export const travellerDays = (w, neighbor) => { const r = w.routes[neighbor]; return r.type === 'sea' ? r.travelDays : Math.max(1, Math.ceil(w.neighbors[neighbor].distance / 30)); };
-export const riderDays = (w, neighbor) => { const r = w.routes[neighbor]; return r.type === 'sea' ? r.travelDays : Math.max(1, Math.ceil(w.neighbors[neighbor].distance / 45)); };

@@ -1025,11 +1025,14 @@ const CIVIC_HUBS = {
 // Under a constitution: five registers, with the desk and the people first.
 const TOWN_HUBS = {
   town: ['The day', [['day', 'Today', 'clepsydra'], ['advisors', 'At a glance', 'advisors'], ['water', 'Water supply', 'water'], ['weather', 'Weather & soil', 'rain'], ['almanac', 'Farmer’s year', 'spring']]],
-  council: ['The desk', [['desk', 'Matters', 'petition'], ['government', 'Who decides', 'council'], ['stage', 'Forum & games', 'rostra'], ['posts', 'Posts & watches', 'shield'], ['feasts', 'Feasts', 'festival'], ['realm:rome', 'Rome', 'rome']]],
-  people: ['People', [['faces', 'Faces', 'people'], ['familia', 'Your household', 'domus'], ['realm:house', 'Your kin', 'laurel'], ['people', 'Households', 'sella'], ['tenants', 'Land & tenants', 'estate'], ['realm:gods', 'Gods & vows', 'temple']]],
+  council: ['The desk', [['desk', 'Matters', 'petition'], ['government', 'Who decides', 'council'], ['stage', 'Forum & games', 'rostra'], ['posts', 'Posts', 'shield'], ['realm:arms', 'Garrison & walls', 'military'], ['quarter', 'Night watch', 'firewatch'], ['signals', 'Signal fires', 'tower'], ['feasts', 'Feasts', 'festival'], ['realm:gods', 'Gods & vows', 'temple'], ['realm:rome', 'Rome', 'rome']]],
+  people: ['People', [['faces', 'Faces', 'people'], ['familia', 'Your household', 'domus'], ['realm:house', 'Your kin', 'laurel'], ['people', 'Households', 'sella'], ['tenants', 'Land & tenants', 'estate']]],
   trade: ['Trade & neighbours', [['region', 'Neighbours & supply', 'region'], ['realm:trade', 'Markets & carriers', 'ship'], ['fair', 'Market day', 'market'], ['realm:peoples', 'Border peoples', 'peoples'], ['journeys', 'Leave town', 'route']]],
-  records: ['Books', [['books', 'Accounts & stores', 'coin'], ['country', 'The country', 'estate'], ['resources', 'Works & trades', 'resources'], ['annals', 'Annals', 'chronicle'], ['history', 'Compendium', 'history'], ['howto', 'How to play', 'howto']]],
+  records: ['Books', [['books', 'Accounts & stores', 'coin'], ['country', 'The country', 'estate'], ['resources', 'Works & trades', 'resources'], ['annals', 'Annals', 'chronicle'], ['chronicle', 'Every report', 'petition'], ['timeline', 'Timeline', 'clepsydra'], ['history', 'Compendium', 'history'], ['howto', 'How to play', 'howto']]],
 };
+/** Tabs that share one place in the strip: the first page opens, and a second row switches between them. */
+const FARMING = { label: 'Farming', icon: 'spring', keys: ['provisions', 'weather', 'almanac'] };
+const TAB_GROUPS = { civic: { town: [FARMING] }, ruled: { town: [FARMING], council: [{ label: 'Posts & watches', icon: 'shield', keys: ['posts', 'realm:arms', 'quarter', 'signals'] }, { label: 'Feasts & gods', icon: 'festival', keys: ['feasts', 'realm:gods'] }], records: [{ label: 'Annals', icon: 'chronicle', keys: ['annals', 'chronicle', 'timeline'] }] } };
 const RAIL_TIPS = { town: 'The day: where you are and who is waiting', council: 'The desk: matters, decrees, offices', people: 'People: faces, your household, your kin', trade: 'Trade: neighbours, ships, journeys', records: 'Books: money, stores, the country, the chronicle' };
 /** Older registers that a constitution replaces, and where their business is done now. */
 const REPLACED = { economy: 'books', council: 'desk', society: 'government', provisions: 'books', land: 'country' };
@@ -2007,8 +2010,8 @@ function renderPanelBody() {
   if (panel === 'realm') {
     const [tab, icon, title, kicker] = REALM_TABS.find(([id]) => id === realmTab());
     const privateHouse = tab === 'house' && appointed(world);
-    setHeader(icon, title, privateHouse ? 'Kin, marriages and household succession' : kicker);
-    body.innerHTML = realmPanel(world) + (tab === 'house' && !privateHouse ? rivalsHTML(world, colleagueOf(world)) : tab === 'arms' ? defenceWatch(world) : '');
+    setHeader(icon, tab === 'house' && governed(world) ? 'Your kin' : title, privateHouse ? 'Kin, marriages and household succession' : kicker);
+    body.innerHTML = realmPanel(world) + (tab === 'house' && !privateHouse && !governed(world) ? rivalsHTML(world, colleagueOf(world)) : tab === 'arms' ? defenceWatch(world) : '');
     paintIcons(body); return;
   }
   if (panel === 'tenants') { setHeader('estate', 'Land & tenants', 'Who works which holding, and on what terms'); body.innerHTML = tenantsPanel(world); paintIcons(body); return; }
@@ -2109,7 +2112,7 @@ function renderPanelBody() {
     (body.querySelector('.glance-works') ?? body.querySelector('.register')).insertAdjacentHTML('beforebegin', trendStrip(series));
     if (asks.length) (body.querySelector('.vnotes-title') ?? body.querySelector('.register')).insertAdjacentHTML('beforebegin', `<h3 class="vnotes-title">Waiting for you</h3>${needsHTML(asks)}`);
   }
-  const ledger = { people: 'Household registers', council: appointed(world)?'Command review':'Offices & votes', region: 'Letters & agreements', land: 'Deeds, leases & credit' }[panel];
+  const ledger = ruled() ? null : { people: 'Household registers', council: appointed(world)?'Command review':'Offices & votes', region: 'Letters & agreements', land: 'Deeds, leases & credit' }[panel];
   // Each of these opens the Civic registers at its own ledger, and says so: one page under four names read as four pages.
   const ledgerAt = { people: 2, council: 0, region: 5, land: 3 }[panel];
   if (ledger) body.querySelector('.register').insertAdjacentHTML(panel === 'council' ? 'beforeend' : 'afterbegin', `<p class="ledger-link"><button class="secondary with-ico" data-panel="society" data-goto-ledger="${ledgerAt}" data-tip="Open this ledger in the Civic registers">${ico('sella', 20)} ${ledger} <span aria-hidden="true">→</span></button>${panel === 'region' && renderer.trackGrain && !remote.view && !lessonOf(world) ? `<button class="secondary with-ico" data-action="grain-cart">${ico('cart', 20)} Follow grain from farm to oven</button>` : ''}</p>`);
@@ -2158,12 +2161,12 @@ function renderHubTabs() {
   // Every page of an office carries the office's name, and its tabs keep one place on the screen from page to page.
   if (hub) $('#modal-kicker').textContent = hubs()[hub][0];
   // Keep the individual registers available to Find, lessons and adviser links.
-  const farming = hub === 'town' ? tabs.filter(([k]) => ['provisions','weather','almanac'].includes(k)) : [];
-  const selected = farming.find(([k]) => k === key);
-  $('#farm-switch').hidden = !selected || farming.length < 2;
-  if (farming.length > 1) {
-    tabs.splice(tabs.indexOf(farming[0]), farming.length, [(selected || farming[0])[0], 'Farming', 'spring']);
-    if (selected) $('#farm-switch').innerHTML = farming.map(([k, label, icon]) => `<button type="button" data-panel="${k}" aria-pressed="${k === key}">${ico(icon, 20)}<span>${label}</span></button>`).join('');
+  const row = $('#farm-switch'); row.hidden = true;
+  for (const { label, icon, keys } of TAB_GROUPS[ruled() ? 'ruled' : 'civic'][hub] ?? []) {
+    const pages = tabs.filter(([k]) => keys.includes(k)); if (pages.length < 2) continue;
+    const at = pages.find(([k]) => k === key);
+    tabs.splice(tabs.indexOf(pages[0]), pages.length, [(at || pages[0])[0], label, icon]);
+    if (at) { row.hidden = false; row.innerHTML = pages.map(([k, name, picture]) => `<button type="button" data-panel="${k}" aria-pressed="${k === key}">${ico(picture, 20)}<span>${name}</span></button>`).join(''); }
   }
   nav.hidden = tabs.length < 2; if (hub) lastTab[hub] = key;
   $('#modal-backdrop').classList.toggle('office', !nav.hidden);

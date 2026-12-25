@@ -26,6 +26,8 @@ import { legalPopulations } from './legal-population.js';
 import { institutionalProfile } from './republican-governance.js';
 import { yearOf } from './realm.js';
 import { bump } from './settlement-story.js';
+import { changeTie } from './polity/people.js';
+import { HOUSE, personOf } from './polity/state.js';
 
 const YEAR = 360;
 export const MAJORITY = 17, OFFICE_AGE = 30, SERVED_AGE = 20, SERVICE_YEARS = 3, SERVICE_COST = 150, DOWRY = 600, BRIDE_AGE = 14, ADOPTION = 300, ALLIANCE_YEARS = 5, PER_MAGISTRATUM = 124;
@@ -149,7 +151,8 @@ export function houseElection(w, office, served, runner, ctx) {
 export function houseIssue(w, c) {
   const h = houseOf(w), m = h.members.find(x => x.id === c.member), age = m ? ageOf(w, m) : 0, coins = purse(w).wealth;
   switch (c.act) {
-    case 'stand': return c.member === -1 || (m && mayStand(w, m)) ? null : fail('ELIGIBILITY', `A man stands at ${OFFICE_AGE}, or from ${SERVED_AGE} if he has served his campaigns, and not while he is with the army.`);
+    case 'stand': if (w.constitution) return fail('HOUSE', 'Men are put forward office by office, under Who decides.');
+      return c.member === -1 || (m && mayStand(w, m)) ? null : fail('ELIGIBILITY', `A man stands at ${OFFICE_AGE}, or from ${SERVED_AGE} if he has served his campaigns, and not while he is with the army.`);
     case 'serve':
       if (!m || m.sex !== 'm' || age < MAJORITY || age >= OFFICE_AGE || m.served || m.service) return fail('ELIGIBILITY', `Only a young man of ${MAJORITY} to ${OFFICE_AGE - 1} who has not yet served can be sent to the army.`);
       if (m.id === h.last) return fail('OFFICE', 'He holds the magistracy this year.');
@@ -167,6 +170,8 @@ export function houseIssue(w, c) {
     default: return fail('MALFORMED', 'Unknown act.');
   }
 }
+/** Under a constitution the heads of the other houses are people, and remember what yours did for them. */
+const warm = (w, house, by) => { if (w.constitution) changeTie(personOf(w, `r${house.id}`), HOUSE, by); };
 export function executeHouse(w, c, ctx) {
   const h = houseOf(w), m = h.members.find(x => x.id === c.member), report = (...a) => ctx.report?.(...a);
   switch (c.act) {
@@ -178,6 +183,7 @@ export function executeHouse(w, c, ctx) {
       const rival = w.society.actors.find(a => a.id === c.house);
       h.alliances = h.alliances.filter(x => x.actor !== rival.id).concat({ actor: rival.id, until: w.day + ALLIANCE_YEARS * YEAR });
       if (m.sex === 'f') { pay(w, DOWRY); h.members = h.members.filter(x => x !== m); } else { pay(w, -DOWRY / 2); m.wed = rival.id; }
+      warm(w, houseOfActor(w, rival.id), 35);
       report('politics', `A marriage with the house of ${rival.name}`, `${m.name} ${m.sex === 'f' ? `is given with a dowry of ${DOWRY} coins` : `takes a bride, who brings ${DOWRY / 2} coins`}. For ${ALLIANCE_YEARS} years ${rival.name} will not stand against your house.`, 'significant'); break;
     }
     case 'buy': {
@@ -187,8 +193,8 @@ export function executeHouse(w, c, ctx) {
         const mine = houseOfActor(w, w.society.player); mine.land = Math.min(4000, mine.land + Math.max(LAND_LOT, e.area)); publishSociety(w);
         report('politics', `Your house buys the ${e.name ?? `farm ${e.id + 1}`}`, `${price} coins to ${seller.name}. The soil stands at ${e.soil}, and the next crop is yours to sow.`); break;
       }
-      pay(w, LAND_PRICE); const mine = buyLand(w); report('politics', `Your house buys ${LAND_LOT} iugera`, `It now holds ${mine.land} iugera. Land brings clients and the votes of the landed.`); break; }
-    case 'bind': { pay(w, TIE_PRICE); const bound = tieHouse(w, c.house); report('politics', `${bound.name} is bound to your house`, `A loan of ${TIE_PRICE} coins from your purse, and a place at your table. For ${TIE_YEARS} years his clients and tenants vote for your man.`, 'significant'); break; }
+      pay(w, LAND_PRICE); const mine = buyLand(w); report('politics', `Your house buys ${LAND_LOT} iugera`, `It now holds ${mine.land} iugera. Land brings clients${w.constitution ? '' : ' and the votes of the landed'}.`); break; }
+    case 'bind': { pay(w, TIE_PRICE); const bound = tieHouse(w, c.house); warm(w, bound, 25); report('politics', `${bound.name} is bound to your house`, `A loan of ${TIE_PRICE} coins from your purse, and a place at your table. For ${TIE_YEARS} years ${w.constitution ? 'he speaks for your man before every vote' : 'his clients and tenants vote for your man'}.`, 'significant'); break; }
     case 'adopt': {
       pay(w, ADOPTION); const son = join(w, h, 'son', 'm', 24, true);
       report('politics', `${son.name} adopted`, 'A grown kinsman who has served takes the family’s name and its gods. He may stand for office.', 'significant'); break;

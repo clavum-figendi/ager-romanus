@@ -31,7 +31,7 @@ export function tenantsPanel(w) {
   }).join('');
   return `<section class="realm tenants">
     <div class="rl-strip three"><div class="rl-medal">${ico('estate', 30)}<b>${s.tenures.length}</b><small>holdings</small></div><div class="rl-medal">${ico('people', 30)}<b>${let_.length}</b><small>let to tenants</small></div><div class="rl-medal">${ico('coin', 30)}<b>${arrears}</b><small>coins of rent owed</small></div></div>
-    <p class="rl-note">${ico('info', 16)}Leases are made on an estate in the countryside view; rent claims come to you under Civic registers. Three rents unpaid bring the owner to your court.</p>
+    <p class="rl-note">${ico('info', 16)}Leases are made on an estate in the countryside view; ${w.constitution ? 'a claim for rent comes to the desk of whoever judges in the town' : 'rent claims come to you under Civic registers'}. Three rents unpaid bring the owner to your court.</p>
     ${families ? `<h3>${ico('people', 22)}Three households to follow</h3>
      <p class="rl-note">${ico('info', 16)}Three of the town’s ${tenantCount} tenants, followed by name, so you can see what rents, courts and bad seasons do to one household. The rest live by the same rules.</p>
      <div class="rl-cards">${families}</div><h3>${ico('estate', 22)}All holdings</h3>` : ''}

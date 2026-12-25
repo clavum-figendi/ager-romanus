@@ -2,6 +2,7 @@
 // when the work begins and half when it is approved. The form follows the wall contract of Puteoli, 105 BCE; the men and
 // their figures are invented. The same steps serve every magistrate.
 import { roll } from '../kernel.js';
+import { dayText } from '../civil-calendar.js';
 import { getBuildings } from '../content.js';
 import { touchBuilt } from '../built.js';
 import { HOUSE, fit, nameOf, personOf, recordOf, rights, you } from './state.js';
@@ -65,7 +66,7 @@ export function award(w, x, i, ctx) {
   w.treasury = chest; d.spent = spent; const first = Math.min(w.treasury, Math.ceil(b.price / 2)); w.treasury -= first; put(d, b.price);
   w.cohorts[2].wealth += Math.floor(first / 2);
   Object.assign(x, { state: 'running', man: b.person, price: b.price, paid: first, due: w.day + b.days, flaw: b.flaw });
-  changeTie(man, personOf(w, x.by)?.household, 6); ctx.report('construction', `${man.name} has the contract`, `The ${thing(w, x)}, for ${b.price} coins, by day ${x.due}. ${first} are paid over today.`);
+  changeTie(man, personOf(w, x.by)?.household, 6); ctx.report('construction', `${man.name} has the contract`, `The ${thing(w, x)}, for ${b.price} coins, by ${dayText(w, x.due)}. ${first} are paid over today.`);
 }
 /** Pays what is still owed and closes the account. `share` in the hundred of the second half. */
 export function settle(w, x, share, ctx) {

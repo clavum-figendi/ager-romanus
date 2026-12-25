@@ -134,7 +134,7 @@ test('every realm petition choice resolves and validates', () => {
 test('the realm panel draws every tab and disables refused commands with their reason', () => {
   const w = town();
   for (const tab of ['trade', 'arms', 'peoples', 'gods', 'rome']) { setRealmTab(tab); const html = realmPanel(w); assert.ok(html.length > 500, tab); }
-  setRealmTab('peoples'); assert.match(realmPanel(w), /disabled title="Only the senate/);
+  setRealmTab('peoples'); assert.match(realmPanel(w), /Not open to you now[^]*Only the senate/);
   setRealmTab('trade'); assert.doesNotMatch(realmPanel(w), /Trireme/, 'an inland town builds no warships');
 });
 

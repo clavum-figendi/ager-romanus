@@ -5,7 +5,7 @@ import { builtTiles } from '../built.js';
 import { civilYearDays } from '../civil-calendar.js';
 import { comitial, mayStand } from '../house.js';
 import { YEAR, HOUSE, affairs, bodyDef, councillors, fit, holdersOf, holds, inTown, isOffice, namedHolders, nameOf, officeDef, officesOf, personOf, phaseOf, recordOf, rights, titleOf, voters, yearNow, you } from './state.js';
-import { ageOf, changeTie, divided, makePerson, tie } from './people.js';
+import { ageOf, changeTie, divided, makePerson, tie, joined } from './people.js';
 import { PURPOSES, purposesOf, sumHouseholds } from './purposes.js';
 import { harvestDay } from './fields.js';
 import { contractable, hopeless, openContracts, tender, tendering } from './contracts.js';
@@ -51,16 +51,19 @@ export function eligible(w, p, office) {
   return def.requires.every(r => done(r) || w.day - gov(w).opened[r] < YEAR || !phaseOf(w).offices.includes(r) && gov(w).opened[r] === undefined);
 }
 /** Who your house puts forward: whoever you named, else yourself for the next step you may take. */
-function yourCandidate(w, office) {
+export function yourCandidate(w, office) {
   const named = gov(w).standing[office]; if (named === 'nobody') return null;
   const p = personOf(w, named ?? you(w)); if (!p || !eligible(w, p, office)) return null;
   if (named) return p;
   const next = Object.keys(gov(w).offices).filter(o => officeDef(w, o).filledBy === officeDef(w, office).filledBy && officeDef(w, o).playable && eligible(w, p, o) && !p.past.includes(o) && !holds(w, p.id, o));
   return !next.length || next.includes(office) ? p : null;
 }
+/** The vote that comes next, for whatever office. */
+export function nextPoll(w) { return Object.entries(w.constitution.offices).filter(([id]) => ['election', 'meeting'].includes(officeDef(w, id).filledBy)).flatMap(([office, list]) => list.filter(h => h.until !== null).map(h => ({ office, day: h.until }))).sort((a, b) => a.day - b.day)[0] ?? null; }
 export function candidates(w, office) {
-  const own = yourCandidate(w, office), seats = officeDef(w, office).seats;
-  const others = w.people.filter(p => p.household !== HOUSE && !p.roles.includes('household') && (p.roles.includes('candidate') || p.roles.includes('council') && p.standing >= 40) && eligible(w, p, office));
+  const own = yourCandidate(w, office), seats = officeDef(w, office).seats, kin = own ? joined(w).kin : new Set();
+  // A house joined to yours by marriage puts nobody up against your man.
+  const others = w.people.filter(p => p.household !== HOUSE && !kin.has(p.id) && !p.roles.includes('household') && (p.roles.includes('candidate') || p.roles.includes('council') && p.standing >= 40) && eligible(w, p, office));
   const keen = p => p.standing + (p.roles.includes('candidate') ? 12 : 0) + (p.past.includes(office) ? -14 : 0) + roll(w, `keen-${office}-${w.day}`, p.id, 25);
   return [...(own ? [own] : []), ...others.sort((a, b) => keen(b) - keen(a) || a.id.localeCompare(b.id)).slice(0, seats + 2)];
 }
@@ -76,14 +79,14 @@ export function units(w, day = w.day) {
 /** The most that friends can do for one man in one group: beyond that the group thinks for itself. */
 const SWAY = 14;
 /** What a group's men make of a candidate, and whose word moved them. */
-function appeal(w, u, c, office, swayed) {
+function appeal(w, u, c, office, swayed, friends) {
   let score = Math.floor(c.standing * 2 / 3) + Math.floor(c.skills.speech / 5) + (c.past.includes(office) ? 6 : 0) + roll(w, `poll-${office}-${w.day}-${u.id}`, c.id, PRIOR) + roll(w, `talk-${office}-${w.day}`, c.id, TALK), sway = 0;
   // A colonist house of good name is not a stranger at the poll.
   if (c.household === HOUSE) score += 5;
   // Whoever governed is judged by how the group fares.
   if (officesOf(w, c.id).length) score += Math.trunc((w.factions[0].support - 50) / 6);
   for (const b of w.people) if (b.unit % 10 === u.id && b.id !== c.id && (b.roles.includes('broker') || b.roles.includes('council'))) {
-    const weight = b.roles.includes('broker') ? 3 : 1, favour = Math.trunc(tie(b, c.household) / 4) + (b.interest === c.interest ? 5 : 0) + (gov(w).agreements[b.id] === c.id ? 16 : 0), v = Math.trunc(favour * weight / 2);
+    const weight = b.roles.includes('broker') ? 3 : 1, favour = Math.trunc(tie(b, c.household) / 4) + (b.interest === c.interest ? 5 : 0) + (gov(w).agreements[b.id] === c.id ? 16 : 0) + (c.household === HOUSE && friends.has(b.id) ? 16 : 0), v = Math.trunc(favour * weight / 2);
     sway += v; if (v) swayed.push({ person: b.id, for: c.id, weight: v });
   }
   return score + fit(sway, -SWAY, SWAY);
@@ -91,9 +94,9 @@ function appeal(w, u, c, office, swayed) {
 /** The vote for an office. Each group has one vote for each seat; the groups are invented, since no source says how these towns voted. */
 export function poll(w, office, ctx) {
   const def = officeDef(w, office), list = candidates(w, office), seats = def.seats; if (!list.length) return false;
-  const swayed = [], tally = Object.fromEntries(list.map(c => [c.id, { units: 0, score: 0 }])), groups = units(w).filter(u => u.come > 0 || u.id < 4);
+  const { kin, bound } = joined(w), friends = new Set([...kin, ...bound]), swayed = [], tally = Object.fromEntries(list.map(c => [c.id, { units: 0, score: 0 }])), groups = units(w).filter(u => u.come > 0 || u.id < 4);
   for (const u of groups) {
-    const ranked = list.map(c => ({ c, s: appeal(w, u, c, office, swayed) })).sort((a, b) => b.s - a.s || a.c.id.localeCompare(b.c.id));
+    const ranked = list.map(c => ({ c, s: appeal(w, u, c, office, swayed, friends) })).sort((a, b) => b.s - a.s || a.c.id.localeCompare(b.c.id));
     ranked.forEach(({ c, s }, i) => { tally[c.id].score += s; if (i < seats) tally[c.id].units++; });
   }
   const order = [...list].sort((a, b) => tally[b.id].units - tally[a.id].units || tally[b.id].score - tally[a.id].score || a.id.localeCompare(b.id)), won = order.slice(0, seats);

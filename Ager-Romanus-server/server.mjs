@@ -48405,6 +48405,12 @@ function syncRivals(w2) {
   const live2 = new Set(housesOf(w2).map((h) => `r${h.id}`));
   w2.people = w2.people.filter((p2) => !p2.id.startsWith("r") || live2.has(p2.id));
 }
+function joined2(w2) {
+  const mine = houseOfActor(w2, w2.society.player), wed = new Set(w2.settlement.realm.house.alliances.filter((x) => x.until > w2.day).map((x) => x.actor)), kin = /* @__PURE__ */ new Set(), bound = /* @__PURE__ */ new Set();
+  for (const h of housesOf(w2)) if (h.actor && wed.has(h.actor)) kin.add(`r${h.id}`);
+  else if (h.backs === mine.id && w2.day < h.bound) bound.add(`r${h.id}`);
+  return { kin, bound };
+}
 var BROKERS = [
   ["smallholders", { roles: ["broker"], title: "speaks for the near farms" }],
   ["smallholders", { roles: ["broker"] }],
@@ -48510,14 +48516,20 @@ function civil(dayIndex, startYearBCE = 240, even = false) {
   }
   throw new Error("Civil date out of range");
 }
+function dayText(w2, day) {
+  const c3 = civil(day, w2.startYearBCE);
+  return `${c3.day} ${CIVIL_MONTHS[c3.month].replace(/ \(.*/, "")}${Math.abs(day - w2.day) > 300 ? ` ${yearLabel(civilYear(c3))}` : ""}`;
+}
 var civilYearDays = (dayIndex, startYearBCE, even = false) => civil(dayIndex, startYearBCE, even).days;
 function intercalationDay(dayIndex, startYearBCE) {
   const c3 = civil(dayIndex, startYearBCE);
   return c3.added === 22 || c3.added === 23 ? c3.kalends + c3.days - 27 : -1;
 }
+var civilYear = (c3) => c3.yearBCE - (c3.month >= 10 && c3.month <= INTERCALARIS ? 1 : 0);
+var yearLabel = (yearBCE2) => yearBCE2 > 0 ? `${yearBCE2} BCE` : `${1 - yearBCE2} CE`;
 
 // src/measures.js
-var COIN = Object.freeze({ sesterces: 10, asses: 25, assesAfter141: 40 });
+var COIN = Object.freeze({ sesterces: 10, asses: 25 });
 var HOUSEHOLD = 4;
 var inCoins = (asses) => Math.floor(asses / COIN.asses);
 
@@ -49529,7 +49541,7 @@ function award(w2, x, i, ctx) {
   w2.cohorts[2].wealth += Math.floor(first / 2);
   Object.assign(x, { state: "running", man: b.person, price: b.price, paid: first, due: w2.day + b.days, flaw: b.flaw });
   changeTie(man, personOf(w2, x.by)?.household, 6);
-  ctx.report("construction", `${man.name} has the contract`, `The ${thing(w2, x)}, for ${b.price} coins, by day ${x.due}. ${first} are paid over today.`);
+  ctx.report("construction", `${man.name} has the contract`, `The ${thing(w2, x)}, for ${b.price} coins, by ${dayText(w2, x.due)}. ${first} are paid over today.`);
 }
 function settle(w2, x, share3, ctx) {
   const d = decreeOf(w2, x), rest = x.price - x.paid, due = Math.floor(rest * share3 / 100), paid = Math.min(w2.treasury, due);
@@ -49695,7 +49707,7 @@ function decree(w2, m, ctx) {
   drop(gov(w2).decrees, 64, (x) => x.closed);
   const who2 = affairs(w2)[affair].carryOut.map((x) => titleOf(w2, x).toLowerCase()).join(" or ");
   log(w2, proposer, affair, terms.purpose);
-  if (proposer === you(w2) || rights(w2, you(w2), affair).carry) ctx.report("politics", `Decreed: ${p2.name.toLowerCase()}`, `${budget ? `Up to ${budget} coins` : "No money"}${terms.limit ? ` and ${terms.limit} grain` : ""}, until day ${d.until}.${who2 ? ` It is for the ${who2} to carry out.` : ""}${m.last ? ` ${m.last.for} for, ${m.last.against} against.` : ""}`, "significant");
+  if (proposer === you(w2) || rights(w2, you(w2), affair).carry) ctx.report("politics", `Decreed: ${p2.name.toLowerCase()}`, `${budget ? `Up to ${budget} coins` : "No money"}${terms.limit ? ` and ${terms.limit} grain` : ""}, until ${dayText(w2, d.until)}.${who2 ? ` It is for the ${who2} to carry out.` : ""}${m.last ? ` ${m.last.for} for, ${m.last.against} against.` : ""}`, "significant");
   return d;
 }
 function log(w2, person2, affair, act2) {
@@ -50611,6 +50623,7 @@ function houseIssue(w2, c3) {
   const h = houseOf(w2), m = h.members.find((x) => x.id === c3.member), age = m ? ageOf3(w2, m) : 0, coins = purse(w2).wealth;
   switch (c3.act) {
     case "stand":
+      if (w2.constitution) return fail5("HOUSE", "Men are put forward office by office, under Who decides.");
       return c3.member === -1 || m && mayStand(w2, m) ? null : fail5("ELIGIBILITY", `A man stands at ${OFFICE_AGE}, or from ${SERVED_AGE} if he has served his campaigns, and not while he is with the army.`);
     case "serve":
       if (!m || m.sex !== "m" || age < MAJORITY || age >= OFFICE_AGE || m.served || m.service) return fail5("ELIGIBILITY", `Only a young man of ${MAJORITY} to ${OFFICE_AGE - 1} who has not yet served can be sent to the army.`);
@@ -50637,6 +50650,9 @@ function houseIssue(w2, c3) {
       return fail5("MALFORMED", "Unknown act.");
   }
 }
+var warm = (w2, house2, by) => {
+  if (w2.constitution) changeTie(personOf(w2, `r${house2.id}`), HOUSE, by);
+};
 function executeHouse(w2, c3, ctx) {
   const h = houseOf(w2), m = h.members.find((x) => x.id === c3.member), report3 = (...a) => ctx.report?.(...a);
   switch (c3.act) {
@@ -50660,6 +50676,7 @@ function executeHouse(w2, c3, ctx) {
         pay(w2, -DOWRY / 2);
         m.wed = rival.id;
       }
+      warm(w2, houseOfActor(w2, rival.id), 35);
       report3("politics", `A marriage with the house of ${rival.name}`, `${m.name} ${m.sex === "f" ? `is given with a dowry of ${DOWRY} coins` : `takes a bride, who brings ${DOWRY / 2} coins`}. For ${ALLIANCE_YEARS} years ${rival.name} will not stand against your house.`, "significant");
       break;
     }
@@ -50680,13 +50697,14 @@ function executeHouse(w2, c3, ctx) {
       }
       pay(w2, LAND_PRICE);
       const mine = buyLand(w2);
-      report3("politics", `Your house buys ${LAND_LOT} iugera`, `It now holds ${mine.land} iugera. Land brings clients and the votes of the landed.`);
+      report3("politics", `Your house buys ${LAND_LOT} iugera`, `It now holds ${mine.land} iugera. Land brings clients${w2.constitution ? "" : " and the votes of the landed"}.`);
       break;
     }
     case "bind": {
       pay(w2, TIE_PRICE);
       const bound = tieHouse(w2, c3.house);
-      report3("politics", `${bound.name} is bound to your house`, `A loan of ${TIE_PRICE} coins from your purse, and a place at your table. For ${TIE_YEARS} years his clients and tenants vote for your man.`, "significant");
+      warm(w2, bound, 25);
+      report3("politics", `${bound.name} is bound to your house`, `A loan of ${TIE_PRICE} coins from your purse, and a place at your table. For ${TIE_YEARS} years ${w2.constitution ? "he speaks for your man before every vote" : "his clients and tenants vote for your man"}.`, "significant");
       break;
     }
     case "adopt": {
@@ -50992,8 +51010,8 @@ function yourCandidate(w2, office) {
   return !next.length || next.includes(office) ? p2 : null;
 }
 function candidates(w2, office) {
-  const own = yourCandidate(w2, office), seats = officeDef(w2, office).seats;
-  const others = w2.people.filter((p2) => p2.household !== HOUSE && !p2.roles.includes("household") && (p2.roles.includes("candidate") || p2.roles.includes("council") && p2.standing >= 40) && eligible(w2, p2, office));
+  const own = yourCandidate(w2, office), seats = officeDef(w2, office).seats, kin = own ? joined2(w2).kin : /* @__PURE__ */ new Set();
+  const others = w2.people.filter((p2) => p2.household !== HOUSE && !kin.has(p2.id) && !p2.roles.includes("household") && (p2.roles.includes("candidate") || p2.roles.includes("council") && p2.standing >= 40) && eligible(w2, p2, office));
   const keen = (p2) => p2.standing + (p2.roles.includes("candidate") ? 12 : 0) + (p2.past.includes(office) ? -14 : 0) + roll(w2, `keen-${office}-${w2.day}`, p2.id, 25);
   return [...own ? [own] : [], ...others.sort((a, b) => keen(b) - keen(a) || a.id.localeCompare(b.id)).slice(0, seats + 2)];
 }
@@ -51006,12 +51024,12 @@ function units(w2, day = w2.day) {
   });
 }
 var SWAY = 14;
-function appeal(w2, u, c3, office, swayed) {
+function appeal(w2, u, c3, office, swayed, friends) {
   let score = Math.floor(c3.standing * 2 / 3) + Math.floor(c3.skills.speech / 5) + (c3.past.includes(office) ? 6 : 0) + roll(w2, `poll-${office}-${w2.day}-${u.id}`, c3.id, PRIOR) + roll(w2, `talk-${office}-${w2.day}`, c3.id, TALK), sway = 0;
   if (c3.household === HOUSE) score += 5;
   if (officesOf(w2, c3.id).length) score += Math.trunc((w2.factions[0].support - 50) / 6);
   for (const b of w2.people) if (b.unit % 10 === u.id && b.id !== c3.id && (b.roles.includes("broker") || b.roles.includes("council"))) {
-    const weight = b.roles.includes("broker") ? 3 : 1, favour3 = Math.trunc(tie(b, c3.household) / 4) + (b.interest === c3.interest ? 5 : 0) + (gov2(w2).agreements[b.id] === c3.id ? 16 : 0), v2 = Math.trunc(favour3 * weight / 2);
+    const weight = b.roles.includes("broker") ? 3 : 1, favour3 = Math.trunc(tie(b, c3.household) / 4) + (b.interest === c3.interest ? 5 : 0) + (gov2(w2).agreements[b.id] === c3.id ? 16 : 0) + (c3.household === HOUSE && friends.has(b.id) ? 16 : 0), v2 = Math.trunc(favour3 * weight / 2);
     sway += v2;
     if (v2) swayed.push({ person: b.id, for: c3.id, weight: v2 });
   }
@@ -51020,9 +51038,9 @@ function appeal(w2, u, c3, office, swayed) {
 function poll(w2, office, ctx) {
   const def2 = officeDef(w2, office), list3 = candidates(w2, office), seats = def2.seats;
   if (!list3.length) return false;
-  const swayed = [], tally2 = Object.fromEntries(list3.map((c3) => [c3.id, { units: 0, score: 0 }])), groups = units(w2).filter((u) => u.come > 0 || u.id < 4);
+  const { kin, bound } = joined2(w2), friends = /* @__PURE__ */ new Set([...kin, ...bound]), swayed = [], tally2 = Object.fromEntries(list3.map((c3) => [c3.id, { units: 0, score: 0 }])), groups = units(w2).filter((u) => u.come > 0 || u.id < 4);
   for (const u of groups) {
-    const ranked = list3.map((c3) => ({ c: c3, s: appeal(w2, u, c3, office, swayed) })).sort((a, b) => b.s - a.s || a.c.id.localeCompare(b.c.id));
+    const ranked = list3.map((c3) => ({ c: c3, s: appeal(w2, u, c3, office, swayed, friends) })).sort((a, b) => b.s - a.s || a.c.id.localeCompare(b.c.id));
     ranked.forEach(({ c: c3, s }, i) => {
       tally2[c3.id].score += s;
       if (i < seats) tally2[c3.id].units++;
@@ -52443,7 +52461,10 @@ var TALK2 = Object.freeze([
   { id: "debt", name: "Debts", weight: 2, purpose: "relief", value: (w2) => {
     const owed = poor(w2).reduce((n, c3) => n + c3.debt, 0);
     return 100 - share(owed, owed + poor(w2).reduce((n, c3) => n + c3.wealth, 0) || 1);
-  }, text: (w2) => `The poorer half owes ${poor(w2).reduce((n, c3) => n + c3.debt, 0)} coins.` },
+  }, text: (w2) => {
+    const owed = poor(w2).reduce((n, c3) => n + c3.debt, 0);
+    return owed ? `The poorer half owes ${owed} coins.` : "The poorer half owes nothing.";
+  } },
   { id: "quiet", name: "Quiet streets", weight: 2, purpose: null, value: (w2) => 100 - w2.constitution.unrest.stage * 16, text: (w2) => w2.constitution.unrest.stage ? "There is talk against those who govern." : "Nobody gathers at night." },
   { id: "safety", name: "Safety", weight: 2, purpose: "walls", value: (w2) => {
     const held = fit(holdsAgainst(w2, standing), 0, 100);
@@ -53501,14 +53522,14 @@ function streetPlan(map) {
       ends.get(at5).push({ c: c3, end: end2, dir: toward(chain, end2) });
     }
   });
-  const joined2 = /* @__PURE__ */ new Map(), key = (c3, end2) => c3 * 2 + end2;
+  const joined3 = /* @__PURE__ */ new Map(), key = (c3, end2) => c3 * 2 + end2;
   for (const list3 of ends.values()) {
     const pairs = [];
     for (let a = 0; a < list3.length; a++) for (let b = a + 1; b < list3.length; b++) if (list3[a].c !== list3[b].c) pairs.push([list3[a].dir[0] * list3[b].dir[0] + list3[a].dir[1] * list3[b].dir[1], list3[a], list3[b]]);
     pairs.sort((p2, q) => p2[0] - q[0] || key(p2[1].c, p2[1].end) - key(q[1].c, q[1].end));
-    for (const [dot, a, b] of pairs) if (dot < -0.72 && !joined2.has(key(a.c, a.end)) && !joined2.has(key(b.c, b.end))) {
-      joined2.set(key(a.c, a.end), b);
-      joined2.set(key(b.c, b.end), a);
+    for (const [dot, a, b] of pairs) if (dot < -0.72 && !joined3.has(key(a.c, a.end)) && !joined3.has(key(b.c, b.end))) {
+      joined3.set(key(a.c, a.end), b);
+      joined3.set(key(b.c, b.end), a);
     }
   }
   const used = new Uint8Array(chains.length), streets = [];
@@ -53518,7 +53539,7 @@ function streetPlan(map) {
       used[c3] = 1;
       const chain = end2 ? chains[c3].slice().reverse() : chains[c3];
       seq.push(...seq.length ? chain.slice(1) : chain);
-      const next = joined2.get(key(c3, end2 ? 0 : 1));
+      const next = joined3.get(key(c3, end2 ? 0 : 1));
       if (!next) break;
       c3 = next.c;
       end2 = next.end;
@@ -53526,7 +53547,7 @@ function streetPlan(map) {
     return seq;
   };
   chains.forEach((_, c3) => {
-    for (const end2 of [0, 1]) if (!used[c3] && !joined2.has(key(c3, end2))) streets.push(follow2(c3, end2));
+    for (const end2 of [0, 1]) if (!used[c3] && !joined3.has(key(c3, end2))) streets.push(follow2(c3, end2));
   });
   chains.forEach((_, c3) => {
     if (!used[c3]) streets.push(follow2(c3, 0));
@@ -61148,6 +61169,12 @@ function scaleTown(w2, options, content) {
   void now;
 }
 var SHARES = Object.freeze({ default: [52, 31, 11, 6], "latin-colony": [54, 28, 10, 8], "command-post": [58, 24, 14, 4], "provincial-city": [44, 32, 14, 10], "cosa-197": [50, 26, 10, 14], "cosa-218": [52, 28, 8, 12], "corinth-44": [36, 14, 44, 6], "puteoli-105": [34, 22, 36, 8], "narbo-118": [48, 24, 22, 6], "sinope-45": [42, 32, 18, 8], "ostia-240": [50, 26, 18, 6], "ostia-218": [46, 26, 22, 6], "ostia-240-harbour": [46, 24, 24, 6] });
+function wordKept(w2, kept2) {
+  const p2 = personOf(w2, you(w2)), before = p2.standing;
+  p2.standing = fit(before + (kept2 ? 8 : -12), 0, 100);
+  for (const b of w2.people) if (b.roles.includes("broker")) changeTie(b, HOUSE, kept2 ? 8 : -12);
+  return `your name ${p2.standing > before ? "+" : ""}${p2.standing - before}`;
+}
 function publish(w2) {
   const s = w2.society, o2 = s.offices.find((x) => x.id === s.primaryOffice);
   if (o2) o2.holder = yourOffices(w2).some((id2) => officeDef(w2, id2).decides) ? s.player : "fabia";
@@ -61609,11 +61636,11 @@ var goodOf = (w2, to) => {
 };
 var ACTS = Object.freeze({
   council: { in: "town", at: "curia", name: "Speak in their council", text: "A man who comes himself is listened to: trust +9.", run: (w2, to) => {
-    warm(w2, to, 9);
+    warm2(w2, to, 9);
     return "They heard you out standing, and the oldest of them walked you to the door.";
   } },
   gift: { in: "town", at: "temple", name: "Give a bronze to their temple", text: "It stands there with your town\u2019s name on it: trust +8, priests +2.", coins: 60, run: (w2, to) => {
-    warm(w2, to, 8);
+    warm2(w2, to, 8);
     bump(w2, [0, 0, 2]);
     return "The smith fixed it with lead into the step while they watched.";
   } },
@@ -61744,7 +61771,7 @@ function beginPeers(w2) {
   w2.battles = beginBattles();
   w2.peers = { towns: w2.neighbors.map((n) => ({ base: n.population, men: Math.floor(n.population / 12), hunger: 0, mood: "well", until: 0, foe: null, pact: 0, grown: 0 })), quarrel: null, nextQuarrel: 90 + dice(w2, "peer-quarrel", 0, 180), refugees: null, visit: null, matter: null };
 }
-function warm(w2, i, n) {
+function warm2(w2, i, n) {
   const a = w2.neighbors[i], b = w2.settlement.world.relations[i];
   a.trust = clamp(a.trust + n, 0, 100);
   if (b) b.trust = clamp(b.trust + n, 0, 100);
@@ -61773,16 +61800,16 @@ var give2 = (w2, n, q) => {
 var PEER_PETITIONS = Object.freeze({
   "peer-hunger": { title: (m) => `Hunger at ${m.a}`, text: (m) => `Three men of ${m.a} have come on foot. The harvest failed them, the old are dying first, and they have brought their silver cups to pawn.`, choices: [
     ch2("gift", "Send 300 grain as a gift", "Trust +18. Fewer will die, and fewer will come to your gate.", { grain: 300, effect: (w2, m) => {
-      warm(w2, m.i, 18);
+      warm2(w2, m.i, 18);
       w2.peers.towns[m.i].hunger = 0;
     } }),
     ch2("sell", "Sell them 300 grain \xB7 +330 coins", "They pay with the temple silver: trust \u22124.", { grain: 300, effect: (w2, m) => {
       w2.treasury += 330;
       w2.neighbors[m.i].wealth = Math.max(0, w2.neighbors[m.i].wealth - 330);
       w2.peers.towns[m.i].hunger = 1;
-      warm(w2, m.i, -4);
+      warm2(w2, m.i, -4);
     } }),
-    ch2("refuse", "Keep the stores closed", "Trust \u221212. Some of them will take to the road, and to worse.", { effect: (w2, m) => warm(w2, m.i, -12) })
+    ch2("refuse", "Keep the stores closed", "Trust \u221212. Some of them will take to the road, and to worse.", { effect: (w2, m) => warm2(w2, m.i, -12) })
   ] },
   "peer-refugees": { title: (m) => `Families from ${m.a} at the gate`, text: (m, w2) => `${w2.peers.refugees.heads} people stand before the gate with what they could carry. They ask for bread and a roof until ${m.siege ? "the enemy has gone" : "the next harvest"}.`, choices: [
     ch2("admit", "Take them in \xB7 80 grain", "They are entered as resident foreigners and look for work: trust +10, common households \u22122.", { grain: 80, effect: (w2, m, ctx) => {
@@ -61792,17 +61819,17 @@ var PEER_PETITIONS = Object.freeze({
         n.population = Math.max(60, n.population - r.heads);
       }
       w2.peers.refugees = null;
-      warm(w2, m.i, 10);
+      warm2(w2, m.i, 10);
       bump(w2, [-2, 0, 1]);
       ctx.refresh();
     } }),
     ch2("camp", "Let them camp outside \xB7 60 grain", "Bread is carried out to them for two months: trust +5.", { grain: 60, effect: (w2, m) => {
       Object.assign(w2.peers.refugees, { until: w2.day + 60, fed: true });
-      warm(w2, m.i, 5);
+      warm2(w2, m.i, 5);
     } }),
     ch2("close", "Shut the gate", "Trust \u221210, priests \u22124: strangers are under Jupiter\u2019s protection.", { effect: (w2, m) => {
       w2.peers.refugees = null;
-      warm(w2, m.i, -10);
+      warm2(w2, m.i, -10);
       bump(w2, [0, 1, -4]);
     } })
   ] },
@@ -61810,29 +61837,29 @@ var PEER_PETITIONS = Object.freeze({
     ch2("men", "Send 40 men", "Trust +20. They stay until it ends. How it ends is on record; what you send decides how many live through it.", { men: 40, effect: (w2, m, ctx) => {
       w2.settlement.realm.lent = { men: 40, until: w2.peers.towns[m.i].until };
       w2.peers.towns[m.i].men += 40;
-      warm(w2, m.i, 20);
+      warm2(w2, m.i, 20);
       ctx.refresh();
     } }),
     ch2("grain", "Send 200 grain", "Trust +10. Fewer will starve.", { grain: 200, effect: (w2, m) => {
       w2.peers.towns[m.i].men += 20;
-      warm(w2, m.i, 10);
+      warm2(w2, m.i, 10);
     } }),
-    ch2("refuse", "Look to our own walls", "Trust \u221215.", { effect: (w2, m) => warm(w2, m.i, -15) })
+    ch2("refuse", "Look to our own walls", "Trust \u221215.", { effect: (w2, m) => warm2(w2, m.i, -15) })
   ] },
   "peer-quarrel": { title: (m) => `${m.a} and ${m.b} fall out`, text: (m) => `Spokesmen of ${m.a} and ${m.b} stand at opposite ends of your forum. They cannot agree about ${m.cause}, and both say they will take your word for it.`, choices: [
     ch2("first", "Find for the first", "The town named first: trust +12. The other: \u221212.", { effect: (w2, m) => {
-      warm(w2, m.i, 12);
-      warm(w2, m.j, -12);
+      warm2(w2, m.i, 12);
+      warm2(w2, m.j, -12);
       w2.peers.quarrel = null;
     } }),
     ch2("second", "Find for the second", "The town named second: trust +12. The other: \u221212.", { effect: (w2, m) => {
-      warm(w2, m.j, 12);
-      warm(w2, m.i, -12);
+      warm2(w2, m.j, 12);
+      warm2(w2, m.i, -12);
       w2.peers.quarrel = null;
     } }),
     ch2("walk", "Walk the ground and divide it \xB7 60 coins", "Judges, surveyors and new stones, as at Genua in 117 BCE: trust +4 with both.", { coins: 60, effect: (w2, m) => {
-      warm(w2, m.i, 4);
-      warm(w2, m.j, 4);
+      warm2(w2, m.i, 4);
+      warm2(w2, m.j, 4);
       w2.peers.quarrel = null;
       w2.factions[1].support = clamp(w2.factions[1].support + 2, 0, 100);
     } }),
@@ -62106,7 +62133,7 @@ var deal = Object.freeze({
       else w2.stats.grainExported += who2.quantity;
       w2.treasury += price;
     }
-    if (who2.from < 4) warm(w2, who2.from, 1);
+    if (who2.from < 4) warm2(w2, who2.from, 1);
     ctx.report("economy", `A bargain with ${who2.name} of ${who2.home}`, who2.sells ? `${who2.quantity} ${who2.good} for ${price} coins, where he first asked ${who2.ask}. You struck hands on it.` : `${who2.quantity} grain sold for ${price} coins, where he first offered ${who2.ask}.`);
   }
 });
@@ -62132,7 +62159,7 @@ var audience = Object.freeze({
   run(w2, c3, ctx) {
     const i = envoyOf(w2, w2.decisions.find((d) => d.id === c3.id)), m = MANNERS[c3.manner], r = w2.settlement.world.relations[i];
     if (m.coins) w2.treasury -= m.coins;
-    warm(w2, i, m.trust);
+    warm2(w2, i, m.trust);
     if (m.support) bump(w2, m.support);
     if (m.fear && r) r.fear = clamp(r.fear + m.fear, 0, 100);
     ctx.report("politics", `The men of ${w2.neighbors[i].name} are received`, m.text);
@@ -63907,7 +63934,7 @@ function apply2(w2, c3) {
       depart(w2, c3.neighbor, c3.quantity, "city", null, null, 0, q.now);
       if (q.balance) {
         w2.civic.roll.notes.push({ neighbor: c3.neighbor, due: w2.day + 60, amount: q.balance, balance: q.balance });
-        report2(w2, "economy", "Credit at the scales", q.balance + " coins due on day " + (w2.day + 60) + ", even if the shipment is lost.", "significant");
+        report2(w2, "economy", "Credit at the scales", q.balance + " coins due on " + onDay(w2, w2.day + 60) + ", even if the shipment is lost.", "significant");
       }
       break;
     }
@@ -63935,7 +63962,7 @@ function apply2(w2, c3) {
       break;
     case "promise":
       w2.promise = { pledge: c3.choice, values: null };
-      report2(w2, "politics", "Public promise made", pledgeStatus(w2, c3.choice).name + " \xB7 judgment on day " + promiseDeadline(w2) + ".", "significant");
+      report2(w2, "politics", "Public promise made", pledgeStatus(w2, c3.choice).name + " \xB7 judgment on " + onDay(w2, promiseDeadline(w2)) + ".", "significant");
       break;
     case "errand": {
       const days = errandDays(w2, c3.command);
@@ -64719,6 +64746,7 @@ function nundinae(w2) {
   w2.treasury += fee;
   w2.settlement.fees += fee;
 }
+var onDay = (w2, day) => w2.constitution ? dayText(w2, day) : "day " + day;
 function judgePromise(w2) {
   const status = pledgeStatus(w2, w2.promise.pledge);
   w2.promise.values = status.targets.map((t) => t.value);
@@ -64728,6 +64756,7 @@ function judgePromise(w2) {
     f.support = clamp(before + delta, 0, 100);
     return f.name + " " + (f.support > before ? "+" : "") + (f.support - before);
   });
+  if (w2.constitution) changes.push(wordKept(w2, status.kept));
   report2(w2, "politics", "Public promise " + (status.kept ? "kept" : "broken"), status.name + " \xB7 " + changes.join(", ") + ".", "significant");
 }
 function closeDay(w2, c3) {

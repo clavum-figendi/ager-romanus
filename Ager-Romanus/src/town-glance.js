@@ -7,9 +7,13 @@ import {ico} from './icons.js';
 import {personPortrait} from './city-sprites.js';
 import {townOf} from './towns.js';
 import {standing} from './lessons.js';
+import {civil, civilYear, yearLabel} from './civil-calendar.js';
+import {holdersOf, phaseOf, officeDef, titleOf, personOf, HOUSE} from './polity/state.js';
+import {nextPoll} from './polity/government.js';
 
 const MONTH = 30, KEEP = 48;
-const support = w => Math.round(w.factions.reduce((s, f) => s + f.support, 0) / Math.max(1, w.factions.length));
+/** What the town thinks: under a constitution its good name, in older worlds the mean support of the three groups. */
+const support = w => w.constitution ? w.constitution.regard.now : Math.round(w.factions.reduce((s, f) => s + f.support, 0) / Math.max(1, w.factions.length));
 /** Appends a monthly sample (treasury, grain, food, support) to `series`; the record's yearly book seeds an empty one. */
 export function sampleSeries(series, w) {
   if (series.length && w.day < series.at(-1).day) series.length = 0;
@@ -43,7 +47,9 @@ export function needsNow(w, tips = []) {
     out.push(['petition', d.title, deadline+(cost ? ` Delay can cost up to ${cost} coins.` : ''), 'data-panel="council"', d.kind === 'threat' ? 'urgent' : '']);
   }
   if (vote?.status === 'announced') out.push(['rome', 'Comitia at Rome', `Voters leave in ${Math.max(0, vote.depart - w.day)} days. Pay the journey of poorer citizens?`, 'data-panel="society"', '']);
-  const seat = w.society?.offices?.find(o => o.id === w.society.primaryOffice), toVote = seat ? seat.nextElection - w.day : Infinity;
+  const poll = w.constitution && nextPoll(w);
+  if (poll && poll.day - w.day <= 45) out.push(['laurel', 'The town votes', `For ${titleOf(w, poll.office).toLowerCase()}, in ${Math.max(0, poll.day - w.day)} days. Friends bring men to the vote.`, 'data-panel="government"', '']);
+  const seat = !w.constitution && w.society?.offices?.find(o => o.id === w.society.primaryOffice), toVote = seat ? seat.nextElection - w.day : Infinity;
   if (toVote <= 45) out.push(['laurel', 'The town votes', `Election in ${Math.max(0, toVote)} days. Platform and patronage win votes.`, 'data-panel="society"', '']);
   if (realm?.vow && realm.vow.due - w.day <= 45) out.push(['vow', 'A vow falls due', `Pay it within ${Math.max(0, realm.vow.due - w.day)} days or the priests turn.`, 'data-panel="realm:gods"', 'urgent']);
   const worn = w.map.tiles.filter(t => t.owner !== 'private' && t.building?.progress === 100 && (t.building.condition ?? 100) < 40).length;
@@ -66,17 +72,19 @@ export function chapters(w) {
   return list.map(([from, name], i) => ({ from, to: list[i + 1]?.[0] ?? null, name, current: now <= from && (list[i + 1] ? now > list[i + 1][0] : true), done: list[i + 1] ? now <= list[i + 1][0] : false }));
 }
 const GRADES = [[80, 'remembered with honour'], [60, 'well regarded'], [40, 'unremarkable'], [20, 'in decline'], [0, 'a ruin']];
-const grade = score => GRADES.find(([min]) => score >= min)[1];
+/** Two harvests must pass before anybody draws a line under a house or a town. */
+const EARLY = 720;
+const grade = (score, w) => w.day < EARLY ? 'too early to tell' : GRADES.find(([min]) => score >= min)[1];
 /** The verdict on the house and on the colony as things stand. */
 export function verdict(w) {
   const house = w.settlement?.realm?.house, fam = familyOf(w), wins = (w.society?.elections ?? []).filter(x => x.winner === w.society.player).length;
   const men = house?.members.filter(m => m.sex === 'm').length ?? 0, served = house?.members.filter(m => m.served).length ?? 0, terms = house?.members.reduce((s, m) => s + (m.terms ?? 0), 0) ?? 0;
-  const years = Math.max(wins, terms), houseScore = Math.min(100, years * 7 + served * 6 + Math.min(15, men * 3) + Math.min(20, Math.floor((fam?.wealth ?? 0) / 2500)));
+  const years = w.constitution ? w.people.reduce((t, p) => t + (p.household === HOUSE ? p.past.length : 0), 0) : Math.max(wins, terms), houseScore = Math.min(100, years * 7 + served * 6 + Math.min(15, men * 3) + Math.min(20, Math.floor((fam?.wealth ?? 0) / 2500)));
   const start = w.living?.years?.[0]?.startPopulation ?? w.stats?.populationHistory?.[0]?.count ?? w.population, st = standing(w).score, repelled = w.settlement?.world?.repelled ?? 0;
   const colonyScore = Math.min(100, Math.round(st * .6 + Math.max(0, Math.min(25, (w.population - start) / Math.max(1, start) * 100)) + Math.min(15, repelled * 5)));
   return {
-    house: { score: houseScore, grade: grade(houseScore), lines: [`${years} year${years === 1 ? '' : 's'} in the town’s magistracy`, `${served} ${served === 1 ? 'man' : 'men'} who served with the legions`, `${men} ${men === 1 ? 'man' : 'men'} of the name living`, `${n(fam?.wealth ?? 0)} coins in the family chest`] },
-    colony: { score: colonyScore, grade: grade(colonyScore), lines: [`${n(w.population)} residents (from ${n(start)})`, `Standing ${st} of 100`, `${repelled} raid${repelled === 1 ? '' : 's'} driven off`, `${foodSummary(w)}% of households fed`] },
+    house: { score: houseScore, grade: grade(houseScore, w), lines: [w.constitution ? `${years} office${years === 1 ? '' : 's'} held by men of the family` : `${years} year${years === 1 ? '' : 's'} in the town’s magistracy`, `${served} ${served === 1 ? 'man' : 'men'} who served with the legions`, `${men} ${men === 1 ? 'man' : 'men'} of the name living`, `${n(fam?.wealth ?? 0)} coins in the family chest`] },
+    colony: { score: colonyScore, grade: grade(colonyScore, w), lines: [`${n(w.population)} residents (from ${n(start)})`, `Standing ${st} of 100`, `${repelled} raid${repelled === 1 ? '' : 's'} driven off`, `${foodSummary(w)}% of households fed`] },
   };
 }
 export function chapterHTML(w) {
@@ -92,10 +100,14 @@ export function chapterHTML(w) {
 export function timelineHTML(w) {
   const start = w.startYearBCE ?? 240, years = Math.floor(w.day / 360) + 1, actors = new Map((w.society?.actors ?? []).map(a => [a.id, a.name]));
   const elections = w.society?.elections ?? [], wars = new Map((w.living?.years ?? []).map(y => [y.year, y.war]));
+  // Under a constitution the names are those of the last vote for the town's first office, or of its holders before any vote.
+  const chief = w.constitution && (phaseOf(w).offices.find(id => ['election', 'meeting'].includes(officeDef(w, id).filledBy)) ?? phaseOf(w).offices[0]);
+  const ruling = to => { const r = w.constitution.polls.filter(x => x.office === chief && x.day < to).at(-1); return r ? r.order.slice(0, r.seats).map(o => ({ name: o.name, ours: personOf(w, o.person)?.household === HOUSE })) : holdersOf(w, chief).map(h => personOf(w, h.holder)).filter(Boolean).map(p => ({ name: p.name, ours: p.household === HOUSE })); };
+  const sat = to => { const poll = elections.filter(x => x.day < to).at(-1); return (poll ? [...poll.ballots].sort((a, b) => b.votes - a.votes || (a.actor < b.actor ? -1 : 1)).slice(0, 2).map(b => b.actor) : [w.society?.player].filter(Boolean)).map(id => ({ name: actors.get(id) ?? id, ours: id === w.society?.player })); };
   const cols = Array.from({ length: years }, (_, i) => {
     // The two who sat that year: those of the last vote by its end, or the founding magistrate before any vote.
-    const from = i * 360, to = from + 360, poll = elections.filter(x => x.day < to).at(-1), pair = poll ? [...poll.ballots].sort((a, b) => b.votes - a.votes || (a.actor < b.actor ? -1 : 1)).slice(0, 2).map(b => b.actor) : [w.society?.player].filter(Boolean), evs = w.events.filter(ev => ev.day >= from && ev.day < to && ev.severity !== 'info').slice(0, 4), war = wars.get(i + 1) ?? (i === years - 1 ? w.living?.war : null);
-    return `<li class="${war ? 'war' : ''}${i === years - 1 ? ' now' : ''}"><b>${start - i} BCE</b>${pair.map(id => `<small class="${id === w.society?.player ? 'ours' : ''}">${ico('laurel', 12)}${e(actors.get(id) ?? id)}</small>`).join('')}${war ? `<small class="war-tag">${ico('military', 12)}${e(war)}</small>` : ''}${evs.map(ev => `<i title="${e(ev.title)}">${ico(ev.severity === 'urgent' ? 'warning' : ev.category === 'politics' ? 'council' : ev.category === 'region' ? 'region' : 'chronicle', 14)}<span>${e(ev.title)}</span></i>`).join('')}</li>`;
+    const from = i * 360, to = from + 360, pair = (w.constitution ? ruling : sat)(to).slice(0, 2), evs = w.events.filter(ev => ev.day >= from && ev.day < to && ev.severity !== 'info').slice(0, 4), war = wars.get(i + 1) ?? (i === years - 1 ? w.living?.war : null);
+    return `<li class="${war ? 'war' : ''}${i === years - 1 ? ' now' : ''}"><b>${yearLabel(civilYear(civil(from, start)))}</b>${pair.map(p => `<small class="${p.ours ? 'ours' : ''}">${ico('laurel', 12)}${e(p.name)}</small>`).join('')}${war ? `<small class="war-tag">${ico('military', 12)}${e(war)}</small>` : ''}${evs.map(ev => `<i title="${e(ev.title)}">${ico(ev.severity === 'urgent' ? 'warning' : ev.category === 'politics' ? 'council' : ev.category === 'region' ? 'region' : 'chronicle', 14)}<span>${e(ev.title)}</span></i>`).join('')}</li>`;
   }).join('');
   return `<ol class="timeline-strip" aria-label="Years of the town">${cols}</ol>`;
 }

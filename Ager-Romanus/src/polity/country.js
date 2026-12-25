@@ -35,9 +35,6 @@ export function seedCountry(w) {
 const share = (n, weights) => { const all = weights.reduce((a, b) => a + b, 0) || 1, out = weights.map(x => Math.floor(n * x / all)); let rest = n - out.reduce((a, b) => a + b, 0); for (let i = 0; rest > 0; i = (i + 1) % out.length, rest--) out[i]++; return out; };
 /** Men of an age to fight or reap: one from each household, less those away. */
 const count = d => { d.men = sumHouseholds(d); };
-export const countryPeople = w => w.country.reduce((n, d) => n + sumHouseholds(d) * PER_HOUSEHOLD, 0);
-/** Townspeople the record gives for the first day. Settlers still to come are not among them. */
-export const townAtStart = rec => rec.people.filter(g => g.lives === 'town' && !arriving(g)).reduce((n, g) => n + g.count, 0);
 
 /** The crop comes in: by the ground of each field, the rain, the hands there were in the dry week, and how long the land has been worked. */
 export function countryHarvest(w, ctx) {
@@ -100,8 +97,6 @@ function arrivals(w, ctx) {
   if (town) { const people = town * PER_HOUSEHOLD, small = Math.floor(people * 3 / 4); w.cohorts[0].count += small; w.cohorts[0].wealth += small * 36; w.cohorts[0].inventory += small * 5; w.cohorts[1].count += people - small; w.cohorts[1].wealth += (people - small) * 40; w.cohorts[1].inventory += (people - small) * 5; w.constitution.newcomers += town; ctx.refresh(); }
   if (land + town && w.day % 90 === 0) ctx.report('population', 'A party of settlers', `${land + town} families have come this month: ${town} to house plots in town, ${land} to the land. ${a.town + a.country} more are on the list.`, 'significant');
 }
-/** Old and new hands on the land, for the map and for the reckoning at the end. */
-export const landMap = w => w.country.map(d => ({ id: d.id, name: d.name, old: d.households.voters, fresh: d.households.settlers, tenants: d.households.tenants, estates: d.households.estates, neighbours: d.households.neighbours, waiting: d.households.waiting }));
 /** What you know of a district: as it was on the day you saw it, or as the bailiff tells it. */
 export function reportOn(w, d) {
   const days = w.day - d.lastSeen, seen = d.lastSeen > 0 && days <= 45, bias = seen ? 0 : roll(w, 'bailiff', Math.floor(w.day / 30) * 16 + d.id, 31) - 8, months = Math.floor(d.grain / Math.max(1, sumHouseholds(d) * 3));
