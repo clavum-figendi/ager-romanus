@@ -266,7 +266,7 @@ function syntax(c,w) {
  if(type==='demolish'||type==='relocate')return Object.hasOwn(c,'tile')&&int(c.tile,0,w.map.tiles.length-1)&&(type==='demolish'?Object.keys(c).length===2:Object.keys(c).length===3&&Object.hasOwn(c,'to')&&int(c.to,0,w.map.tiles.length-1));
  if(type==='construction.cancel')return Object.keys(c).length===2&&int(c.tile,0,w.map.tiles.length-1);
  if(type==='construction.set')return newContracts(w)&&Object.keys(c).length===4&&['tile','priority','crew'].every(k=>Object.hasOwn(c,k))&&int(c.tile,0,w.map.tiles.length-1)&&int(c.priority,0,10)&&int(c.crew,0,24);
- if(type.startsWith('governance.'))return republicanGovernance(w)&&governanceSyntax(c);
+ if(type.startsWith('governance.'))return republicanGovernance(w)&&governanceSyntax(c,w);
  if(type.startsWith('logistics.'))return logisticsSyntax(c,w);
  if(type.startsWith('settlement.')||type.startsWith('realm.'))return settlementSyntax(c,w);
  if(type.startsWith('society.'))return societySyntax(c);
@@ -1069,7 +1069,7 @@ function judgePromise(w){
  if(w.constitution)changes.push(wordKept(w,status.kept));
  report(w,'politics','Public promise '+(status.kept?'kept':'broken'),status.name+' · '+changes.join(', ')+'.','significant');
 }
-function closeDay(w,c){runCrops(w,c);w.day=c.day;advanceLogistics(w,societyContext(w));if(appointed(w))w.civic.marks+=appraisal(w).score;dailySociety(w);advanceGovernance(w,societyContext(w));advanceEconomy(w);if(w.settlement?.realm)dailyRealm(w,{report:(...a)=>report(w,...a),refresh:()=>refresh(w)});if(w.settlement?.world?.threats.length){dailyWorld(w,{report:(...a)=>report(w,...a),refresh:()=>refresh(w)});refresh(w);}if(w.settlement&&w.day%NUNDINAE===0)nundinae(w);if(w.fires){dailyFire(w,k=>role(w,k),fireCtx(w));refresh(w);}if(w.promise&&!w.promise.values&&w.day===promiseDeadline(w))judgePromise(w);if(w.civic){civicDay(w,societyContext(w));syncHomes(w);}if(w.peers){peersDay(w,{...societyContext(w),addDecision:(...a)=>addDecision(w,...a)});refresh(w);}constructionReservations.delete(w);inspectionDays.delete(w);if(governed(w))polityDay(w,polityBase(w));}
+function closeDay(w,c){runCrops(w,c);w.day=c.day;advanceLogistics(w,societyContext(w));if(appointed(w))w.civic.marks+=appraisal(w).score;dailySociety(w);advanceGovernance(w,societyContext(w));advanceEconomy(w);if(w.settlement?.realm)dailyRealm(w,{report:(...a)=>report(w,...a),refresh:()=>refresh(w)});if(w.settlement?.world?.threats.length){dailyWorld(w,{report:(...a)=>report(w,...a),refresh:()=>refresh(w)});refresh(w);}if(w.settlement&&w.day%NUNDINAE===0)nundinae(w);if(w.fires){dailyFire(w,k=>role(w,k),fireCtx(w));refresh(w);}if(w.promise&&!w.promise.values&&w.day===promiseDeadline(w))judgePromise(w);if(w.civic){civicDay(w,societyContext(w));syncHomes(w);}if(w.peers){peersDay(w,{...societyContext(w),addDecision:(...a)=>addDecision(w,...a)});refresh(w);}constructionReservations.delete(w);inspectionDays.delete(w);if(governed(w)){polityDay(w,polityBase(w));syncHomes(w);}}
 function runEvent(w,c){const e=popEvent(w.queue);w.day=e.day;if(e.phase>2)runCrops(w,c);dispatchEvent(w,e,c.allocation,c.options);return structuredClone(e);}
 export function stepOneEvent(w){
  for(let n=0;n<36000;n++){

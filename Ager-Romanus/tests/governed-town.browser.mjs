@@ -18,10 +18,14 @@ try {
   await open('day'); const parts = await page.locator('.pl-parts li.taken').count(); assert.ok(parts >= 2, `${parts} parts of the day are taken`);
   await click('[data-action="quiet-days"]'); await page.waitForFunction(() => !document.querySelector('#modal-backdrop').hidden, null, { timeout: 120000 }); assert.match(await title(), /desk|decides|changes|ending/i);
   // Every page of a register keeps the register's tabs: the night watch, the garrison and the timeline stand beside their neighbours.
-  for (const [first, ...rest] of [['posts', 'realm:arms', 'quarter', 'signals'], ['feasts', 'realm:gods'], ['annals', 'chronicle', 'timeline']]) {
+  for (const [first, ...rest] of [['posts', 'realm:arms', 'quarter', 'signals'], ['feasts', 'realm:gods'], ['annals', 'chronicle', 'timeline'], ['tenants', 'land']]) {
     await open(first); for (const key of [...rest, first]) { await click(`#farm-switch [data-panel="${key}"]`); await page.waitForTimeout(200); assert.equal(await page.locator('#farm-switch [aria-pressed=true]').getAttribute('data-panel'), key); assert.equal(await page.locator('#hub-tabs [aria-selected=true]').count(), 1); }
   }
+  // The registers: the dilectus, the vote at Rome and the other ledgers, each a tap away, and a link that opens the right one.
+  await open('society'); assert.match(await title(), /Civic registers/); assert.match(await body(), /Dilectus/); assert.equal(await page.locator('.ledger-nav button').count(), 5);
+  for (const id of ['households', 'land', 'rites', 'letters', 'service']) { await click(`.ledger-nav [data-ledger="${id}"]`); assert.equal(await page.locator('details.governance-section[open]:visible').first().isVisible(), true); }
+  await open('region'); await click('[data-goto-ledger="letters"]'); await page.waitForTimeout(300); assert.match(await page.locator('#modal-body details.governance-section[open] > summary').first().textContent(), /Correspondence/);
   await page.setViewportSize({ width: 320, height: 640 });
-  for (const key of ['day', 'desk', 'government', 'faces', 'familia', 'books', 'country', 'journeys']) { await open(key); const [inner, outer] = await page.evaluate(() => { const m = document.querySelector('#modal-body'); return [m.scrollWidth, m.clientWidth]; }); assert.ok(inner <= outer, `${key} fits 320 pixels`); }
+  for (const key of ['day', 'desk', 'society', 'government', 'faces', 'familia', 'books', 'country', 'journeys']) { await open(key); const [inner, outer] = await page.evaluate(() => { const m = document.querySelector('#modal-body'); return [m.scrollWidth, m.clientWidth]; }); assert.ok(inner <= outer, `${key} fits 320 pixels`); }
   assert.deepEqual(faults, []); console.log('Governed town UI PASS');
 } finally { await browser.close(); }

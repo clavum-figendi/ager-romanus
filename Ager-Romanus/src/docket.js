@@ -51,11 +51,18 @@ export const DOCKET_SITES = CASES.map(c => c.site);
 /** The first sitting opens on this day; then one every `EVERY` days. A case stays open for `OPEN` days. */
 const FIRST = 130, EVERY = 120, OPEN = 45, HOUSEHOLDS = 4;
 
+export const DOCKET = Object.freeze(Object.fromEntries(CASES.map(c => [c.site, c])));
+const deckOf = w => CASES.map((c, i) => [keyedRandom(w.seed, 'docket', w.options.scenario, i), c]).sort((a, b) => a[0] - b[0] || (a[1].site < b[1].site ? -1 : 1));
+/** The dispute of the sitting that opens today: its site, and which of the returning households brings it. */
+export function sittingToday(w) {
+  if (w.day < FIRST || (w.day - FIRST) % EVERY) return null;
+  const sitting = (w.day - FIRST) / EVERY; return { site: deckOf(w)[sitting % CASES.length][1].site, home: sitting % HOUSEHOLDS };
+}
 /** The dispute before the council today, or null. `orders` are the hearings already answered. */
 export function docketCase(w, orders) {
   const sitting = Math.floor((w.day - FIRST) / EVERY), opened = FIRST + sitting * EVERY;
   if (sitting < 0) return null;
-  const deck = CASES.map((c, i) => [keyedRandom(w.seed, 'docket', w.options.scenario, i), c]).sort((a, b) => a[0] - b[0] || (a[1].site < b[1].site ? -1 : 1)), story = deck[sitting % deck.length][1];
+  const deck = deckOf(w), story = deck[sitting % deck.length][1];
   const [first, second] = orders.filter(e => e.command.site === story.site && e.day >= opened), kind = 'household-' + sitting % HOUSEHOLDS;
   if (second || w.day >= (first?.day + 60 || opened + OPEN)) return null;
   const offered = options => reformed(w) ? options : options.map(o => ({ ...o, name: o.before }));

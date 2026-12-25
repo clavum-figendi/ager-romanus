@@ -1671,7 +1671,7 @@ body.sources .fn { display: block; }
 .build-tray.many .chip { font-size: calc(11px * var(--ts, 1)); padding: 1px 5px 1px 2px; }
 @media (max-width: 760px) { .build-tray.many { display: flex; max-height: none; } }
 @media (max-width: 760px) { .census-table { display: block; overflow-x: auto; } }
-@media (max-width: 760px) { .ledger-nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .ledger-nav button { flex: none; } }
+@media (max-width: 760px) { .ledger-nav { position: static; } .ledger-nav button { min-height: 40px; } }
 /* Supplied art (1.50): signet seals of the leading houses, the Provisions picture, painted card pictures. */
 .rl-seal { float: left; margin: 1px 9px 0 0; filter: drop-shadow(0 1px 1px #0003); } .rl-houses td:first-child { padding-left: 51px; } .rl-houses td:first-child .rl-seal { margin-left: -43px; }
 .eco-figure { float: right; width: 288px; height: 160px; margin: 0 0 10px 16px; border-radius: 12px; object-fit: cover; box-shadow: 0 0 0 1px #c99a4566, 0 6px 14px #0002; }

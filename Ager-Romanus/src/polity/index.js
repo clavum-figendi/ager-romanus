@@ -1,14 +1,15 @@
 // The government of a town as the simulation sees it: one place to begin it, one step a day, one gate for every order.
 import { clamp, roll } from '../kernel.js';
 import { getBuildings } from '../content.js';
+import { dayText } from '../civil-calendar.js';
 import { changeGroupWealth, reconcileSociety, splitTenantFamily, publishSociety } from '../society.js';
 import { REALM_PETITIONS } from '../realm.js';
 import { WORLD_PETITIONS } from '../settlement-world.js';
-import { AFFAIRS, CONSTITUTION_REVISION, HOUSE, YEAR, affairs, councilId, dutiesNow, fit, governed, holdersOf, inTown, isOffice, nameOf, officeDef, officesOf, personOf, phaseOf, recordFor, recordOf, rights, titleOf, voters, whoDecides, yearNow, you, yourOffices } from './state.js';
+import { AFFAIRS, CONSTITUTION_REVISION, HOUSE, YEAR, affairs, councilId, dutiesNow, fit, governed, holdersOf, inTown, isOffice, nameOf, officeDef, officesOf, personOf, phaseOf, recordFor, recordOf, rights, titleIn, titleOf, voters, whoDecides, yearNow, you, yourOffices } from './state.js';
 import { changeTie, obligationsDay, owe, peopleYear, seedPeople, syncHouse, syncRivals, tie } from './people.js';
 import { PURPOSES, poorFood, standing } from './purposes.js';
-import { block, bridge, byFamily, carry, decreesDay, gate, no, openDecrees, proposalIssue, propose } from './decrees.js';
-import { candidates, change, eligible, enrol, officesDay, programme, seedOffices, standingMonth, transitionDue } from './government.js';
+import { block, bridge, byFamily, carry, decreesDay, gate, left, no, openDecrees, proposalIssue, propose } from './decrees.js';
+import { candidates, carrier, change, eligible, execute, STANDING, enrol, officesDay, programme, seedOffices, standingMonth, transitionDue } from './government.js';
 import { countryHarvest, countryMonth, marketDay, seedCountry } from './country.js';
 import { FIELD_ORDER, harvestDay, sowing, validateFields } from './fields.js';
 import { contractable, contractsDay, tender, validateContracts } from './contracts.js';
@@ -149,7 +150,7 @@ function estateMonth(w) {
 /** One line for each affair and whoever carries it. The words are made when it is read; the record keeps the facts. */
 export function monthlyLines(w) {
   const since = w.day - 30, lines = [];
-  for (const [office, list] of Object.entries(w.constitution.offices)) for (const h of list) { const done = h.acts.filter(a => a.day > since); if (done.length && h.holder !== you(w)) lines.push(`${nameOf(w, h.holder)}, ${titleOf(w, office).toLowerCase()}: ${done.map(a => PURPOSES[a.act]?.name.toLowerCase() ?? a.act).slice(0, 3).join(', ')}.`); }
+  for (const [office, list] of Object.entries(w.constitution.offices)) for (const h of list) { const done = h.acts.filter(a => a.day > since); if (done.length && h.holder !== you(w)) lines.push(`${nameOf(w, h.holder)}, ${titleIn(w, office)}: ${done.map(a => PURPOSES[a.act]?.name.toLowerCase() ?? a.act).slice(0, 3).join(', ')}.`); }
   for (const m of w.desk.mandates) { const n = m.log.filter(l => l.day > since).length; if (n) lines.push(`${nameOf(w, m.to)}, for you: ${n} ${n === 1 ? 'matter' : 'matters'} settled.`); }
   return lines;
 }
@@ -181,9 +182,29 @@ export const ORDERS = {
       else ctx.report('politics', `${p.name} will not bring it`, tie(p, HOUSE) < 0 ? 'He does not say why.' : 'He says that this is not the year for it.');
     },
   },
+  // What was decreed on your motion, and is yours to carry out: you see to it in person. `quantity` is the grain handed out from an open store.
+  'polity.carry': {
+    syntax: c => keys(c, 3) && int(c.decree, 0, 1e9) && int(c.quantity, 0, 5000), parts: () => 1,
+    issue(w, c) {
+      const d = w.constitution.decrees.find(x => x.id === c.decree && !x.closed), p = d && PURPOSES[d.terms.purpose]; if (!d) return no('NO_DECREE', 'There is no such decree.');
+      if (STANDING.has(d.terms.purpose)) return no('BLOCKED', 'It works by being in force.');
+      if (carrier(w, d) !== you(w)) return no('NO_OFFICE', 'Somebody else carries this out.');
+      if (!inTown(w, you(w))) return no('NOT_PRESENT', 'You are away from the town.');
+      if (d.terms.purpose === 'store') return !left(d).grain ? no('OVER_BUDGET', 'All that was voted has been handed out.') : c.quantity < 1 || c.quantity > left(d).grain ? no('OVER_BUDGET', `The decree has ${left(d).grain} grain left.`) : c.quantity > w.grain ? no('OVER_BUDGET', `The store holds ${w.grain} grain.`) : null;
+      if (d.terms.purpose === 'contingent' && w.levyDue <= w.day) return no('BLOCKED', 'Rome has not called for the men yet. The money and the grain are kept ready.');
+      return p.grain && d.terms.limit && w.grain < 20 ? no('OVER_BUDGET', 'The store is empty.') : null;
+    },
+    run(w, c, ctx) {
+      const d = w.constitution.decrees.find(x => x.id === c.decree), before = `${d.spent}/${d.terms.used}/${d.closed}/${w.constitution.contracts.length}`;
+      execute(w, d, you(w), { ...ctx, now: c.quantity || true });
+      if (before === `${d.spent}/${d.terms.used}/${d.closed}/${w.constitution.contracts.length}`) ctx.report('politics', `${PURPOSES[d.terms.purpose].name}: nothing could be done today`, d.terms.purpose === 'purchase' ? 'No seller within reach has grain at a price the decree can bear.' : 'The site, the men or the money were wanting.');
+      else if (d.terms.purpose === 'store') ctx.report('economy', 'Grain is handed out', `${c.quantity} measures from the open store. ${left(d).grain} more may be given under the decree.`);
+      else if (['relief', 'purchase', 'embassy', 'watch', 'treaty', 'strike', 'contingent'].includes(d.terms.purpose)) ctx.report('politics', `${PURPOSES[d.terms.purpose].name}: it is done`, `${d.spent ? `${d.spent} coins paid out.` : 'It cost the chest nothing.'}`);
+    },
+  },
   'polity.vote': { syntax: c => keys(c, 3) && int(c.motion, 0, 1e9) && typeof c.yes === 'boolean', parts: () => 0, issue: (w, c) => { const m = w.constitution.motions.find(x => x.id === c.motion); return !m ? no('NOT_ASKED', 'It has been settled.') : !inTown(w, you(w)) ? no('NOT_PRESENT', 'A voice counts only where it is heard.') : !rights(w, you(w), m.affair).votes && !rights(w, you(w), m.affair).decides ? no('NO_OFFICE', `${whoDecides(w, m.affair)} settle this.`) : null; }, run(w, c) { w.constitution.motions.find(x => x.id === c.motion).pledges[you(w)] = c.yes ? 30 : -30; } },
   'polity.block': { syntax: c => keys(c, 2) && int(c.decree, 0, 1e9), parts: () => 1, issue: (w, c) => { const d = w.constitution.decrees.find(x => x.id === c.decree && !x.closed); return !d ? no('NO_DECREE', 'There is no such decree.') : !rights(w, you(w), d.affair).block ? no('NO_OFFICE', 'You have no right to forbid this.') : !inTown(w, you(w)) ? no('NOT_PRESENT', 'A veto is spoken in person.') : d.spent ? no('BLOCKED', 'It has begun.') : null; }, run: (w, c, ctx) => block(w, you(w), w.constitution.decrees.find(x => x.id === c.decree), ctx) },
-  'polity.stand': { syntax: c => keys(c, 3) && text(c.office) && text(c.person), parts: () => 0, issue: (w, c) => { const p = personOf(w, c.person); return !phaseOf(w).offices.includes(c.office) ? no('NO_OFFICE', 'There is no such office here.') : !['election', 'meeting'].includes(officeDef(w, c.office).filledBy) ? no('NO_OFFICE', 'Nobody is elected to it.') : c.person === 'nobody' ? null : !p || p.household !== HOUSE || p.roles.includes('household') ? no('NOT_ASKED', 'Only a man of your house can stand in its name.') : !eligible(w, p, c.office) ? no('NO_OFFICE', `He may not stand${officeDef(w, c.office).requires.length ? `: he must have been ${officeDef(w, c.office).requires.map(r => titleOf(w, r).toLowerCase()).join(' and ')} first` : ''}.`) : null; }, run(w, c, ctx) { w.constitution.standing[c.office] = c.person; ctx.report('politics', c.person === 'nobody' ? 'Your house will not stand' : `${nameOf(w, c.person)} will stand`, titleOf(w, c.office)); } },
+  'polity.stand': { syntax: c => keys(c, 3) && text(c.office) && text(c.person), parts: () => 0, issue: (w, c) => { const p = personOf(w, c.person); return !phaseOf(w).offices.includes(c.office) ? no('NO_OFFICE', 'There is no such office here.') : !['election', 'meeting'].includes(officeDef(w, c.office).filledBy) ? no('NO_OFFICE', 'Nobody is elected to it.') : c.person === 'nobody' ? null : !p || p.household !== HOUSE || p.roles.includes('household') ? no('NOT_ASKED', 'Only a man of your house can stand in its name.') : !eligible(w, p, c.office) ? no('NO_OFFICE', `He may not stand${officeDef(w, c.office).requires.length ? `: he must have been ${officeDef(w, c.office).requires.map(r => titleIn(w, r)).join(' and ')} first` : ''}.`) : null; }, run(w, c, ctx) { w.constitution.standing[c.office] = c.person; ctx.report('politics', c.person === 'nobody' ? 'Your house will not stand' : `${nameOf(w, c.person)} will stand`, titleOf(w, c.office)); } },
   // A canvass is walked: one conversation at a time.
   'polity.canvass': {
     syntax: c => keys(c, 4) && text(c.person) && text(c.office) && ['greet', 'promise', 'favour', 'gift'].includes(c.how), parts: () => 1,
@@ -223,13 +244,15 @@ export function perform(w, c, apply, run, base) {
   if (isPolityOrder(c.type)) {
     const n = ORDERS[c.type].parts(w, c), day = n && inTown(w, me) ? firstFree(w, me, n) : w.day, id = c.case ?? null;
     if (n && inTown(w, me)) book(w, me, day, n, c.type, id, day > w.day ? JSON.parse(JSON.stringify(c)) : null);
-    if (day > w.day) { base.report('politics', 'Set down for another day', `Today is full. It will be done on day ${day}.`); return { ok: true, day }; }
+    if (day > w.day) { base.report('politics', 'Set down for another day', `Today is full. It will be done on ${dayText(w, day)}.`); return { ok: true, day }; }
     ORDERS[c.type].run(w, c, ctx); publish(w); base.refresh(); return { ok: true };
   }
   const n = hoursOf(w, c); if (n && inTown(w, me)) book(w, me, w.day, n, c.type);
   let r;
   if (c.type === 'decide') { const k = caseOfDecision(w, c.id); if (k) { settleCase(w, k, c.choice, me, ctx); r = { ok: true }; } else r = privately(w, w.decisions.find(d => d.id === c.id), ctx, apply); }
   else { const pass = gate(w, me, c, run, ctx); r = !pass.ok ? pass : contractable(w, c, pass.decree) ? tender(w, me, c, pass.decree, ctx) : carry(w, me, c, pass, apply, ctx); }
+  // Whoever takes poor men to Rome at his own cost is thanked for it by those who speak for them.
+  if (r.ok && c.type === 'governance.comitia' && c.fund === 'family') for (const p of w.people) if (p.roles.includes('broker')) changeTie(p, HOUSE, 4);
   publish(w); return r;
 }
 /** Before you leave: who holds what, and what falls due while you are away. */

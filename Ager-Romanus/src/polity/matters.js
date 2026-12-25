@@ -15,6 +15,8 @@ import { plead } from './audience.js';
 import { harvestDay } from './fields.js';
 import { harbourOf } from '../seaways.js';
 import { PURPOSES } from './purposes.js';
+import { dispute, disputeToday } from '../street-business.js';
+import { rememberHearing, testimony } from '../residents.js';
 
 const o = (id, label, text, more = {}) => Object.freeze({ id, label, text, leans: {}, fair: 0, ...more });
 const who = (w, c, role) => c.data[role] ? nameOf(w, c.data[role]) || 'a neighbour' : 'a neighbour';
@@ -27,6 +29,13 @@ const give = (w, n) => { const q = Math.min(w.grain, n); w.grain -= q; w.stats.g
 const rome = (w, n) => { const r = w.settlement.realm.rome; r.influence = fit(r.influence + n, 0, 100); };
 const patron = (w, n) => { const f = w.settlement.realm.rome.friends[0]; f.favour = fit(f.favour + n, 0, 100); };
 const mood = (w, i, n) => { w.country[i].mood = fit(w.country[i].mood + n, 0, 100); };
+// ── The disputes of the streets: two sittings twelve days apart, the second made by what was decided at the first.
+const RETURNS = 12, SIDES = ['first', 'second'];
+const speaker = c => c.data.home < 0 ? `street-${c.data.site}` : `household-${c.data.home}`;
+const sides = c => { const d = dispute(c.data.site); return c.data.stage === 1 ? d.first : d.second; };
+const returning = w => w.desk.cases.find(c => c.kind === 'street' && c.data.stage === 1 && c.outcome?.option && w.day === c.outcome.day + RETURNS);
+/** The poor and the men of property take it as the case says; dealers half as strongly as the landed. */
+const taken = (people, council) => ({ smallholders: people, labourers: people, tenants: people, landed: council, old: council, traders: Math.trunc(council / 2) });
 const service = (w, n) => { w.constitution.service = fit(w.constitution.service + n, 0, 100); };
 const work = (w, c) => { const x = contractOf(w, c.data.contract); return x ? thing(w, x) : 'work'; };
 const lodge = (w, where) => { if (w.constitution.billet) w.constitution.billet.where = where; };
@@ -71,6 +80,14 @@ export const MATTERS = Object.freeze({
       ctx.report('economy', 'The account of the seed ship', `Lost to damp: ${d.lot - dry} of ${d.lot}. Late on the road: ${late}. Paid: ${paid} coins. Seed owed by ${far.name}: ${Math.ceil(seed * 11 / 10)}. Families who found the stalls shut: ${d.missed}.${profit ? ` Your house has ${profit} coins of it.` : ''}`, 'significant');
     },
   },
+  street: { affair: 'justice', days: 14, place: 'The streets', source: 'Reconstructed: the ordinary business of a small town, not recorded events.',
+    opens: w => !!(returning(w) || disputeToday(w)),
+    data: w => { const back = returning(w); return back ? { site: back.data.site, home: back.data.home, stage: 2, before: SIDES.indexOf(back.outcome.option) } : { ...disputeToday(w), stage: 1, before: 0 }; },
+    title: (w, c) => dispute(c.data.site).title + (c.data.stage === 2 ? ': they are back' : ''),
+    text: (w, c) => `${testimony(w, { kind: speaker(c) }) ? `${testimony(w, { kind: speaker(c) })} ` : ''}${c.data.stage === 1 ? dispute(c.data.site).opening : dispute(c.data.site).return[c.data.before]}`,
+    fallback: 'It is settled between the parties, and the stronger one is content.',
+    options: (w, c) => sides(c).map((x, i) => o(SIDES[i], x.name, '', { ...(x.coins ? { coins: x.coins } : {}), ...(x.food ? { grain: x.food } : {}), fair: Math.sign(x.people), leans: taken(x.people, x.council) })),
+    close: (w, c) => rememberHearing(w, speaker(c), dispute(c.data.site).title, sides(c)[SIDES.indexOf(c.outcome?.option)] ?? null) },
   // ── The new quaestor's first year at Cosa
   'chest-short': { affair: 'house', opens: on(['cosa-197', 'cosa-218'], 1), place: 'The treasury', title: () => 'The chest does not balance', data: w => ({ man: pick(w, 'old-quaestor', p => p.roles.includes('candidate')) }), source: 'Invented. That a quaestor answers for the chest is borrowed from Firmum and Rome.',
     text: (w, c) => `By the tablets there should be 90 coins more. ${who(w, c, 'man')} kept them last year.`, facts: () => [{ claim: 'The clerk says that the tablets were always like that.', from: null }, { claim: 'One tablet has been smoothed and written again.', seen: true }], fallback: 'The gap becomes yours.', options: [

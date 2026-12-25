@@ -8,7 +8,7 @@ import {personPortrait} from './city-sprites.js';
 import {townOf} from './towns.js';
 import {standing} from './lessons.js';
 import {civil, civilYear, yearLabel} from './civil-calendar.js';
-import {holdersOf, phaseOf, officeDef, titleOf, personOf, HOUSE} from './polity/state.js';
+import {holdersOf, phaseOf, officeDef, titleIn, titleOf, personOf, HOUSE} from './polity/state.js';
 import {nextPoll} from './polity/government.js';
 
 const MONTH = 30, KEEP = 48;
@@ -48,7 +48,7 @@ export function needsNow(w, tips = []) {
   }
   if (vote?.status === 'announced') out.push(['rome', 'Comitia at Rome', `Voters leave in ${Math.max(0, vote.depart - w.day)} days. Pay the journey of poorer citizens?`, 'data-panel="society"', '']);
   const poll = w.constitution && nextPoll(w);
-  if (poll && poll.day - w.day <= 45) out.push(['laurel', 'The town votes', `For ${titleOf(w, poll.office).toLowerCase()}, in ${Math.max(0, poll.day - w.day)} days. Friends bring men to the vote.`, 'data-panel="government"', '']);
+  if (poll && poll.day - w.day <= 45) out.push(['laurel', 'The town votes', `For ${titleIn(w, poll.office)}, in ${Math.max(0, poll.day - w.day)} days. Friends bring men to the vote.`, 'data-panel="government"', '']);
   const seat = !w.constitution && w.society?.offices?.find(o => o.id === w.society.primaryOffice), toVote = seat ? seat.nextElection - w.day : Infinity;
   if (toVote <= 45) out.push(['laurel', 'The town votes', `Election in ${Math.max(0, toVote)} days. Platform and patronage win votes.`, 'data-panel="society"', '']);
   if (realm?.vow && realm.vow.due - w.day <= 45) out.push(['vow', 'A vow falls due', `Pay it within ${Math.max(0, realm.vow.due - w.day)} days or the priests turn.`, 'data-panel="realm:gods"', 'urgent']);

@@ -33,6 +33,8 @@ export const officeDef = (w, id) => recordOf(w).offices[id];
 export const bodyDef = (w, id) => recordOf(w).bodies[id];
 /** The word the evidence allows for an office or a body. */
 export const titleOf = (w, id) => { const o = officeDef(w, id); return o ? o.title.text ?? o.title.generic : bodyDef(w, id)?.name ?? id; };
+/** A title inside a sentence: offices lose their first capital, bodies only that of their article. */
+export const titleIn = (w, id) => titleOf(w, id).replace(isOffice(w, id) ? /^./ : /^(The|A)(?= )/, x => x.toLowerCase());
 export const yearNow = w => w.startYearBCE - Math.floor(w.day / YEAR);
 
 // ── People in office ──
@@ -71,7 +73,7 @@ export function actorFor(w, ids, not = null) {
 export function whoDecides(w, affair) {
   const ids = affairs(w)[affair].decide;
   if (!ids.length) return 'nobody here';
-  return ids.map(id => isOffice(w, id) ? holdersOf(w, id)[0] ? `${nameOf(w, holdersOf(w, id)[0].holder)}, ${titleOf(w, id).toLowerCase()}` : titleOf(w, id).toLowerCase() : titleOf(w, id).replace(/^The /, 'the ').replace(/^A /, 'a ')).join(' and ');
+  return ids.map(id => isOffice(w, id) && holdersOf(w, id)[0] ? `${nameOf(w, holdersOf(w, id)[0].holder)}, ${titleIn(w, id)}` : titleIn(w, id)).join(' and ');
 }
 export const AFFAIR_NAMES = Object.freeze({ spend: 'Public money', works: 'Public works', lease: 'Public land', market: 'Market and dealers', tax: 'Special levies', coin: 'Coinage', levy: 'Soldiers for Rome', alarm: 'Defence of the town', foreign: 'War, peace and envoys', justice: 'Lawsuits', capital: 'Trials for life or property', elections: 'Elections', census: 'The rolls', admission: 'New settlers', rites: 'Rites and festivals' });
 /** A duty is in force only while the one it is owed to is there. */

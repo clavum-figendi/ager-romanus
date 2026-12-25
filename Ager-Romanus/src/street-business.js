@@ -2,7 +2,7 @@
 // so loading a campaign does not invent new timers or issue another payment.
 import {rememberHearing} from './residents.js';
 import {foodSummary} from './food-summary.js';
-import {docketCase} from './docket.js';
+import {docketCase,DOCKET,sittingToday} from './docket.js';
 
 const option=(name,coins,food,people,council)=>({name,coins,food,people,council});
 const grain={
@@ -31,6 +31,14 @@ const triggers=[
  [lots,/^More settlers than the law allows$|^The size of the lots$|^Boundary stones for the colony$|^A colony at Carthage$|^A colony on the ruins|^A colony beyond the Alps$|^Three hundred families|^New citizen colonies on the coast$|^Colonia Iulia Felix$/],
  [grain,/^Grain is dear in Italy$|^Cheap grain at Rome$|^Free grain at Rome$/]
 ];
+const NEWS=Object.freeze({camp,survey:lots,granary:grain});
+/** A dispute of the streets by its site, for towns where they come to somebody's door (polity/matters.js). */
+export const dispute=site=>NEWS[site]??DOCKET[site];
+/** The dispute that news of the day, or the day's sitting, brings up in a governed town. */
+export function disputeToday(w){
+ const story=triggers.find(([x,re])=>!w.civic.roll.pleas.some(p=>p.kind==='street-'+x.site)&&w.events.some(e=>e.day===w.day&&re.test(e.title)))?.[0];
+ return story?{site:story.site,home:-1}:sittingToday(w);
+}
 export function canvasser(w){
  const society=w.society,office=society?.offices?.[0];
  if(!office||society.primaryOffice==='tarraco-prefect'||office.nextElection-w.day>60)return null;
@@ -112,7 +120,8 @@ export function gateIssue(w,c){
 }
 export function streetMarks(w){
  const active=type=>w.events?.some(e=>w.day-e.day<30&&e.title===type);
- const judgment=w.civic?(w.journal??[]).filter(e=>e.command.type==='civic.case'&&w.day-e.day<120):[];
+ // Under a constitution a dispute is settled at the desk, by whoever judges; elsewhere by your own order.
+ const judgment=w.constitution?w.desk.cases.filter(c=>c.kind==='street'&&c.outcome?.option&&w.day-c.outcome.day<120).map(c=>({command:{site:c.data.site,stage:c.data.stage,choice:c.outcome.option==='first'?1:2}})):w.civic?(w.journal??[]).filter(e=>e.command.type==='civic.case'&&w.day-e.day<120):[];
  return {flood:!!active('Low ground floods'),camp:judgment.some(e=>e.command.site==='camp'&&e.command.stage===1&&e.command.choice===1),
   survey:judgment.some(e=>e.command.site==='survey'),bins:judgment.some(e=>e.command.site==='granary'),barred:!!streetOrder(w,'civic.gates')?.command.barred};
 }

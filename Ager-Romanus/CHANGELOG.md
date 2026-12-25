@@ -1,5 +1,33 @@
 # Ager Romanus · Changelog
 
+## 3.5.0 · The registers reopened
+
+Version 3.0 gave the towns offices and closed the pages of the older magistrate. Some of what stood on them went on running with no way to see it or touch it. Every control of 2.5 was compared with today's; this puts back what was lost.
+
+**Repaired**
+
+* **Campaigns that could not be saved.** Agyrium from day 150, and other towns by chance, refused to save ("resident count"). The register of residents is now squared at the end of each day. All 34 openings were checked over three years, and nine towns with thousands of random orders.
+* **Your own decrees.** A decree that you brought and had to carry out yourself (open the store, relief, seed, grain from abroad, an embassy, a levy) waited for ever and did not say so. The desk now lists it with a button.
+* A contingent voted in advance goes when Rome calls. It used to do nothing.
+* The senate could send half your men home and leave the roll of service wrong, which also spoiled the save.
+* Some answered petitions showed program text in Settled lately, or a bare word.
+
+**Back again**
+
+* **Civic registers**, under People: the dilectus and the men away, the paid watch, the comitia at Rome, the consuls of the year, legal status and the enrolment of foreigners, land and credit, private and public rites, letters and agreements with neighbours. A button that is not yours says whose it is.
+* **The vote at Rome counts again.** The citizens on the farms go too, and your house may pay the journey of the poor. The day tells you when voters leave.
+* **Disputes of the street** come to the desk, with an owner, return after twelve days, and are remembered.
+* **Election day**: the count is read out group by group, in the order of the lot.
+* Receiving callers in your atrium, works in progress and their crews, the land register, the price of grain through the months, the accounts since the beginning, the cart from farm to oven, and the case of the short measure.
+
+**Closer to the sources**
+
+* A town sends gifts, mends roads and agrees market terms with its neighbours itself. Only boundaries, war and treaties belong to the senate.
+* A household or a burial club keeps its own days without asking a priest. Public grain given away needs a decree. Other families make their own bargains.
+* Ostia is told that it owes no men.
+
+Not brought back: the town kitchen with its own plots, flocks and boats. The design folds it into the estates, and that work is not done. Campaigns begun in 3.3 or 3.4 continue.
+
 ## 3.4.0 · In its place
 
 **Pages that stood alone**

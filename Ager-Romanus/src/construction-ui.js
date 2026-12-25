@@ -1,12 +1,12 @@
 import {escapeHTML as e,whereabouts} from './view.js';
 import {getBuildings} from './content.js';
 import {newContracts} from './contracts.js';
-import {constructionAllocation} from './sim.js';
+import {constructionAllocation,validateCommand} from './sim.js';
 
 // Markup uses escaped content names and validated numeric simulation fields;
 // command feedback is assigned with textContent rather than interpreted as HTML.
 function project(w,t,allocations){
- const b=t.building,allowed=w.authority.construct&&w.authority.spend,disabled=allowed?'':'disabled';
+ const b=t.building,order={type:'construction.set',tile:t.id,priority:b.priority??0,crew:b.crew??6},verdict=w.constitution?validateCommand(w,order):null,allowed=verdict?verdict.ok:w.authority.construct&&w.authority.spend,disabled=allowed?'':'disabled';
  return `<section class="petition"><h4>${e(getBuildings(w)[b.type].name)} · ${whereabouts(w.map,t)}</h4>
  <p>${b.progress}% complete · ${b.required-b.work} worker-days left. Workers on site: <strong>${allocations[t.id]??0}</strong>.</p>
  <p class="small">Municipal funding and materials paid at commissioning. No extra charge or refund when changing crews.</p>
@@ -14,7 +14,7 @@ function project(w,t,allocations){
  <label>Priority (10 is highest)<input name="priority" type="number" min="0" max="10" step="1" required value="${b.priority??0}" ${disabled}></label>
  <label>Maximum workers (0 to pause)<input name="crew" type="number" min="0" max="24" step="1" required value="${b.crew??6}" ${disabled}></label>
  <button class="secondary" type="submit" data-construction-apply="${t.id}" ${disabled}>Apply project allocation</button></form>
- ${allowed?'':'<p class="danger">Your current office cannot direct public works. Previously funded commissions may continue.</p>'}
+ ${allowed?'':`<p class="danger">${verdict?e(verdict.message):'Your current office cannot direct public works. Previously funded commissions may continue.'}</p>`}
  <button class="text-button" data-tile="${t.id}">Inspect parcel</button></section>`;
 }
 export function publicProjectsPanel(w){

@@ -1,8 +1,12 @@
-# Ager Romanus · 3.4.0
+# Ager Romanus · 3.5.0
 
 **Govern a town of the Roman Republic. Feed it, build it, keep your office.**
 
 Ager Romanus is a historical city-builder that runs in a browser. What you are depends on the town: a quaestor, an officer, a councillor, or nobody with an office. You propose public works (streets, wells, granaries, temples, walls), carry them out when they are decreed, and the households decide the rest for themselves: where to build, what to sow, whom to vote for. Harvests fail, Rome calls for soldiers and grain, rivals court the voters, and your term comes up for review.
+
+### New in 3.5 · The registers reopened
+
+The Civic registers are back under People: the dilectus, the comitia at Rome, statuses, credit, rites and letters. Decrees of your own can be carried out. Street disputes come to the desk. Campaigns that refused to save do so again. The [changelog](Ager-Romanus/CHANGELOG.md) has the details.
 
 ### New in 3.4 · In its place
 

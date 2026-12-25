@@ -4,6 +4,30 @@
 
 Pages builds `main` with Jekyll on every push; nothing else is needed. `_config.yml` lists what is **not** published, `404.html` sends old addresses to the game. `play/version.json` names the published build; the script in `tools/hosted-page.js` compares it with the page's own. Test: `tests/newest-version.browser.mjs`.
 
+## 3.5.0 · The registers reopened
+
+* **Registers:** `society-ui.js` serves both kinds of town. `ledgers` lists the pages by name; `data-goto-ledger` takes a name. `barred` gives the reason when an order is somebody else's.
+* **Own decrees:** `polity.carry` in `polity/index.js` runs `execute` with `ctx.now`. `waitsForYou` in `government.js` says which decrees wait. A new purpose must act in `execute` or be listed in `STANDING`.
+* **Comitia:** `countryCitizens` and `comitiaFavour` in `republican-governance.js`. The group `country` in `comitia.members` is only for governed towns.
+* **Street disputes:** the matter `street` in `matters.js`; texts in `docket.js` and `street-business.js` (`dispute`, `disputeToday`).
+* **Election day:** a poll keeps `read`: one row for each group in the order of the lot. Older saves lack it.
+* **Whose order:** `affairOf` in `decrees.js` (`NEIGHBOURLY`, `ownBargain`).
+* **Homes:** `syncHomes` runs again after `polityDay` in `closeDay`. Anything that moves people later in the day needs the same.
+
+To look for lost features, compare the controls on every page of an old-rules town and a governed one (`oldTown` in `tests/helpers/free-page.mjs` starts the first). To look for bad saves, call `validateWorld` after every order and every day, not only at the end.
+
+### Checks
+
+* Unit: 1258 pass, 0 fail; new ones in `tests/nothing-lost.test.js`.
+* All 34 openings, three years each, valid every five days. Ten openings, 900 days with random orders, valid after every order and every day.
+* Browser: 16 checks run on 3.5.0 pass, on a software renderer. The rest last passed on earlier versions.
+* Campaigns saved in 3.4.0 load and run on.
+
+### Not done
+
+* Provisions (the town kitchen, its plots, flocks and boats) has no page in governed towns; the specification folds it into the estates and the family villa.
+* Contingents are drawn from the town only, not from the farms.
+
 ## 3.4.0 · In its place
 
 * **Tabs:** `TOWN_HUBS` lists every page; `TAB_GROUPS` in `main.js` folds some into one tab with a second row (`#farm-switch`). A new page needs a hub entry, or it has no way back.

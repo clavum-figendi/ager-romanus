@@ -43,10 +43,20 @@ export const civicDutyLabor=w=>republicanGovernance(w)&&w.governance?.readinessU
 const ROME_DAYS=Object.freeze({ostia:1,...Object.fromEntries(Object.values(TOWNS).map(t=>[t.place,t.romeDays]))});
 const COMITIA_NOTICE=20;
 export const COMITIA_COST=60,COMITIA_FAVOUR=120;
+/** Under a constitution a town has the citizens the record gives it, so fewer of them make themselves felt. That candidates courted even small towns through their first men: Commentariolum petitionis 30. The figure is a game value. */
+const TOWN_FAVOUR=40;
+/** The weight in the centuries at which the consuls take notice of the town. */
+export const comitiaFavour=w=>w.constitution?TOWN_FAVOUR:COMITIA_FAVOUR;
+/** Citizens on the farms of a Roman colony: owners of large estates, men with a plot, tenants. They vote at Rome as the townsmen do. */
+const COUNTRY='country',FARM_CLASSES=Object.freeze({estates:'prima',voters:'quinta',settlers:'quinta',tenants:'proletarii'});
+const farmClass=Object.fromEntries(Object.entries(FARM_CLASSES).map(([k,id])=>[k,CENSUS_CLASSES.find(c=>c.id===id)]));
+/** Farm households of citizens, by census class; none outside a citizen colony under a constitution. */
+export const countryCitizens=w=>!w.constitution||institutionalProfile(w)!=='citizen-colony'?[]:Object.entries(farmClass).map(([kind,klass])=>({kind,klass,count:w.country.reduce((n,d)=>n+(d.households[kind]??0),0)})).filter(x=>x.count);
 export const romeTravelDays=w=>w.options.constitutionRevision?wayDays(w):ROME_DAYS[w.geography?.placeId]??3;
 /** A letter’s days to Rome in the sailing season. Every place has its own way; one without is an error, never a guess. */
 const wayDays=w=>daysToRome(w,120);
-export const comitiaLabor=w=>republicanGovernance(w)&&w.governance.comitia?.status==='away'?w.governance.comitia.count:0;
+/** Hands missing from the town while its voters are at Rome. Those from the farms are missed there, not here. */
+export const comitiaLabor=w=>republicanGovernance(w)&&w.governance.comitia?.status==='away'?w.governance.comitia.members.reduce((n,m)=>n+(m.group===COUNTRY?0:m.count),0):0;
 /** Day numbers of the first comitia whose notice falls on or after `day`: notice, departure, election (news day) and return. */
 // The consuls entered office on 1 March until 223, on the Ides of March from 222 to 154, and on 1 January from 153
 // (Livy 22.1.4: Servilius enters office at Rome on the Ides of March 217; Per. 47 for the change of 153). The game
@@ -73,12 +83,18 @@ function comitiaMembers(w,funded){
  // Freed clients owe their patron attendance first; freeborn poor clients follow.
  const pool=w.society.groups.filter(g=>romanCitizens(g)&&g.cohort<3).sort((a,b)=>(b.legalCondition==='freed')-(a.legalCondition==='freed')||a.id.localeCompare(b.id));
  for(const g of pool){if(clients===patrons)break;const q=Math.min(patrons-clients,g.count-(taken.get(g.id)??0));if(q>0){taken.set(g.id,(taken.get(g.id)??0)+q);clients+=q;influence+=q;}}
- const members=w.society.groups.filter(g=>taken.has(g.id)).map(g=>({group:g.id,count:taken.get(g.id)}));
+ let country=0,room=0;
+ for(const {klass:c,count} of countryCitizens(w)){
+  const q=Math.min(count,Math.floor(count*c.turnoutBp*(funded?15:10)/100000));
+  country+=q;influence+=q*c.weight;room+=count-q;if(c.id==='prima')patrons+=q;
+ }
+ const escorts=Math.min(patrons-clients,room);country+=escorts;clients+=escorts;influence+=escorts;
+ const members=w.society.groups.filter(g=>taken.has(g.id)).map(g=>({group:g.id,count:taken.get(g.id)}));if(country)members.push({group:COUNTRY,count:country});
  return {members,count:members.reduce((n,m)=>n+m.count,0),clients,influence};
 }
 function advanceComitia(w,ctx){
  const g=w.governance,c=g.comitia;
- if(c?.status==='away'&&w.day===c.returns){c.status='returned';ctx.refresh();ctx.report('politics','Voters return from Rome',`${c.count} citizens are home from the comitia. ${c.influence>=COMITIA_FAVOUR?'The town\'s voters were seen and counted: the new consuls lighten its recruitment assessment.':'Their votes were lost among the centuries of Rome.'}`);return;}
+ if(c?.status==='away'&&w.day===c.returns){c.status='returned';ctx.refresh();ctx.report('politics','Voters return from Rome',`${c.count} citizens are home from the comitia. ${c.influence>=comitiaFavour(w)?'The town\'s voters were seen and counted: the new consuls lighten its recruitment assessment.':'Their votes were lost among the centuries of Rome.'}`);return;}
  if(c?.status==='announced'&&w.day===c.depart){Object.assign(c,comitiaMembers(w,c.funded),{status:'away'});ctx.refresh();
   ctx.report('politics','Citizens set out for the comitia',`${c.count} heads of household walk to Rome to vote for the consuls, ${c.clients} of them clients escorting their patrons. Their work waits ${c.returns-c.depart} days.`,'significant');return;}
  const next=comitiaCalendar(w,w.day);
@@ -125,6 +141,13 @@ export function departDilectus(w,ctx){
  ctx.schedule(w.day+180,0,'returnLevy');
  ctx.report('politics','A service cohort departs',`${count} registered workers leave on dilectus with a 200-grain contribution. Their households retain their civic accounts; their labor returns in 180 game days.`, 'urgent');
 }
+/** Rome lets half the men go home early: each household gets its share back, and the register keeps those who stay. */
+export function halveService(w){
+ for(const c of w.governance.cohorts)if(c.status==='away'){
+  c.members=c.members.map(m=>({group:m.group,count:Math.ceil(m.count/2)}));c.count=c.members.reduce((n,m)=>n+m.count,0);
+ }
+ w.activeLevy=w.governance.cohorts.reduce((n,c)=>c.status==='away'?n+c.count:n,0);
+}
 export function returnDilectus(w,ctx){
  for(const c of w.governance.cohorts)if(c.status==='away'&&c.returns<=w.day){c.status='returned';c.returned=w.day;c.remaining=0;}
  w.activeLevy=w.governance.cohorts.filter(c=>c.status==='away').reduce((n,c)=>n+c.count,0);
@@ -143,15 +166,16 @@ export function advanceGovernance(w,ctx){
  const kind=recorded?'recorded-result':w.historyMode==='counterfactual'?'counterfactual-play':'grounded-play';
  // Local demand is explicitly authored in every mode, even when names are recorded.
  const influence=g.comitia?.election===w.day?g.comitia.influence:0;
- g.romeDemandBp=(choice?12000:10000)-(influence>=COMITIA_FAVOUR?1000:0);g.lastRomeYear=year;
+ g.romeDemandBp=(choice?12000:10000)-(influence>=comitiaFavour(w)?1000:0);g.lastRomeYear=year;
  g.rome.push({year,day:w.day,kind,names,demandBp:g.romeDemandBp,influence});if(g.rome.length>40)g.rome.shift();
  ctx.report('politics','New consuls at Rome',`${names.length?`${names.join(' and ')} take${names.length>1?'':'s'} office`:'The new consuls take office'}${choice?' and press the towns hard for men':''}. The town\'s recruitment assessment stands at ${g.romeDemandBp/100}% of its base.`,'significant');
 }
-export function governanceSyntax(c){
- return ['governance.readiness','governance.comitia'].includes(c?.type)&&Object.keys(c).length===1;
+export function governanceSyntax(c,w){
+ const keys=Object.keys(c??{}).length;
+ return ['governance.readiness','governance.comitia'].includes(c?.type)&&(keys===1||keys===2&&!!w?.constitution&&c.type==='governance.comitia'&&c.fund==='family');
 }
 export function validateGovernanceCommand(w,c){
- if(!governanceSyntax(c))return {ok:false,code:'MALFORMED',message:'Choose a recognized civic administration action.'};
+ if(!governanceSyntax(c,w))return {ok:false,code:'MALFORMED',message:'Choose a recognized civic administration action.'};
  if(!republicanGovernance(w))return {ok:false,code:'REVISION',message:'This campaign retains its original administration rules.'};
  if(c.type==='governance.comitia'){
   if(w.governance.comitia?.status!=='announced')return {ok:false,code:'COMITIA',message:'No comitia at Rome has been called.'};
@@ -167,7 +191,7 @@ export function validateGovernanceCommand(w,c){
 }
 export function executeGovernanceCommand(w,c,ctx){
  const r=validateGovernanceCommand(w,c);if(!r.ok)return r;
- if(c.type==='governance.comitia'){w.treasury-=COMITIA_COST;w.governance.comitia.funded=true;ctx.report('politics','The town pays the journey to Rome',`${COMITIA_COST} coins feed and lodge poorer citizens on the road: half as many again will vote.`);return {ok:true};}
+ if(c.type==='governance.comitia'){w.treasury-=COMITIA_COST;w.governance.comitia.funded=true;ctx.report('politics',c.fund==='family'?'Your house pays the journey to Rome':'The town pays the journey to Rome',`${COMITIA_COST} coins feed and lodge poorer citizens on the road: half as many again will vote.`);return {ok:true};}
  w.treasury-=40;ctx.releaseGrain(24);w.governance.readinessUntil=w.day+30;ctx.refresh();
  ctx.report('administration','Civic readiness funded','Six workers maintain the civic register, inspect public stores and coordinate local watch duties for thirty days. Forty coins fund administration; 24 existing public grain reach household stores. This is an abstract civic service, with no battlefield orders.');
  return {ok:true};
@@ -201,7 +225,7 @@ export function validateGovernance(w,check){
   const recorded=consuls(w,r.year);check(r.kind===(recorded?'recorded-result':w.historyMode==='counterfactual'?'counterfactual-play':'grounded-play'),'consular evidence mode');
   const choice=keyedRandom(w.seed,'consular-administration',r.year)%2;
   const expected=recorded||[];
-  check(JSON.stringify(r.names)===JSON.stringify(expected)&&r.demandBp===(choice?12000:10000)-(r.influence>=COMITIA_FAVOUR?1000:0),'consular names and modeled demand');
+  check(JSON.stringify(r.names)===JSON.stringify(expected)&&r.demandBp===(choice?12000:10000)-(r.influence>=comitiaFavour(w)?1000:0),'consular names and modeled demand');
  }
  const c=g.comitia;
  if(c!==null){
@@ -211,7 +235,7 @@ export function validateGovernance(w,check){
   check(c.status==='announced'?w.day>=c.notice&&w.day<c.depart&&!c.members.length&&!c.count&&!c.clients&&!c.influence:c.status==='away'?w.day>=c.depart&&w.day<c.returns:c.status==='returned'&&w.day>=c.returns,'comitia status');
   check(Array.isArray(c.members)&&c.members.length<=128&&integer(c.count)&&integer(c.clients,0,c.count)&&integer(c.influence,0,CENSUS_CLASSES[0].weight*c.count)&&c.members.reduce((n,m)=>n+m.count,0)===c.count,'comitia voters');
   // Households may merge or shrink while their voters are on the road; the roll keeps its departure record.
-  const seen=new Set();for(const m of c.members){record(m,'group count');check(typeof m.group==='string'&&/^g\d+$/.test(m.group)&&!seen.has(m.group)&&integer(m.count,1,1000000),'comitia member');seen.add(m.group);}
+  const seen=new Set();for(const m of c.members){record(m,'group count');check(typeof m.group==='string'&&(/^g\d+$/.test(m.group)||!!w.constitution&&m.group===COUNTRY)&&!seen.has(m.group)&&integer(m.count,1,1000000),'comitia member');seen.add(m.group);}
  }
  const last=g.rome.at(-1);check(g.lastRomeYear===(last?.year??null)&&g.romeDemandBp===(last?.demandBp??10000),'consular current assessment');
  {const now=consularYearAt(w,w.day);check(now===null?g.rome.length===0:!!last&&last.year===now,'consular news coverage');}

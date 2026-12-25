@@ -304,6 +304,17 @@ The numbers are stable within this report. The prefixes `p-`, `card-` and `scene
 | 256 | `signal-art` | 257 | `sky-art` | 258 | `water-art` |
 | 259 | `wayfarers` |  |  |  |  |
 
+## 3.5.0
+
+| Claim | Basis | Label |
+| --- | --- | --- |
+| Candidates at Rome courted small towns through their leading men | Commentariolum petitionis 30 | attested; the weight at which consuls take notice is a game value |
+| A patron pays his poorer clients' journey to the vote | Patronage in general; no such payment is recorded for these towns | inferred |
+| Boundaries between towns were judged at Rome | Livy 45.13 (Pisa and Luna, 168); the judgment of the Minucii at Genua, 117 (ILLRP 517) | attested |
+| Towns made gifts and market terms among themselves | none for these towns | inferred |
+| Ostia was exempt from the levy | Livy 27.38 (207) | attested |
+| Groups read out in an order drawn by lot | Charter of Malaca 55 to 57, Flavian | inferred from a later charter |
+
 ## 3.3.0
 
 | Claim | Basis | Label |

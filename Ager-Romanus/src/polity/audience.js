@@ -3,6 +3,7 @@
 // home unanswered. The waiting and the odds are invented; the steps are general knowledge.
 import { roll } from '../kernel.js';
 import { comitial } from '../house.js';
+import { halveService } from '../republican-governance.js';
 import { YEAR, fit, yearNow } from './state.js';
 
 export const LONGEST = 45;
@@ -32,20 +33,22 @@ export function outcome(w, want, weight) {
 }
 const GRANT = Object.freeze({
   settlers(w) { w.constitution.arrivals.country += 60; w.constitution.arrivals.town += 20; return 'Eighty families may be enrolled. Three men will be named to bring them.'; },
-  men(w) { w.activeLevy = Math.floor(w.activeLevy / 2); w.constitution.service = fit(w.constitution.service + 6, 0, 100); return 'Half the men may go home for this year.'; },
+  men(w) { halveService(w); w.constitution.service = fit(w.constitution.service + 6, 0, 100); return 'Half the men may go home for this year.'; },
   grain(w) { const q = 600; w.grain += q; w.stats.grainLedger.imports += q; return `${q} measures of Sicilian grain are assigned to you from the ships at Puteoli.`; },
   honour(w) { w.settlement.realm.rome.influence = fit(w.settlement.realm.rome.influence + 8, 0, 100); return 'It is decreed that the town has acted well, and the words are to be cut in bronze.'; },
 });
+/** Does what the senate decreed, and counts the hands of the town again. */
+const granted = (w, want, ctx) => { const text = GRANT[want](w); ctx.refresh(); return text; };
 export function plead(w, want, weight, ctx) {
   const state = outcome(w, want, weight), rome = w.settlement.realm.rome;
-  if (state === 'granted') ctx.report('politics', 'The senate grants it', GRANT[want](w), 'urgent');
+  if (state === 'granted') ctx.report('politics', 'The senate grants it', granted(w, want, ctx), 'urgent');
   else if (state === 'referred') { rome.influence = fit(rome.influence + 2, 0, 100); w.constitution.referred = { want, due: w.day + 30 + roll(w, 'refer', w.day, 60) }; ctx.report('politics', 'You are sent to a commander', 'The matter belongs to the magistrate in the field, they say. A letter goes with you, and his answer will follow you home.', 'significant'); }
   else ctx.report('politics', 'No answer', `Two consulars talked through your speech. ${w.constitution.audience.sponsor} says that it could have been worse.`, 'significant');
   if (w.peers.visit) w.peers.visit.arrive = Math.min(w.peers.visit.arrive, w.day);
 }
 export function referredDay(w, ctx) {
   const r = w.constitution.referred; if (!r || w.day < r.due) return; w.constitution.referred = null;
-  if (roll(w, 'commander-answer', r.due, 100) + w.constitution.service >= 90) ctx.report('politics', 'The commander agrees', GRANT[r.want](w), 'significant'); else ctx.report('politics', 'The commander regrets', 'He has read the letter, and he has a war to see to.');
+  if (roll(w, 'commander-answer', r.due, 100) + w.constitution.service >= 90) ctx.report('politics', 'The commander agrees', granted(w, r.want, ctx), 'significant'); else ctx.report('politics', 'The commander regrets', 'He has read the letter, and he has a war to see to.');
 }
 export function validateAudience(w, must, record, int) {
   const { audience: a, referred: r } = w.constitution; if (a !== null) { record(a, 'asked sponsor meets state want'); must(int(a.asked, 0, w.day) && int(a.meets, a.asked, a.asked + LONGEST) && ['waiting', 'called', 'left', 'granted', 'referred', 'unanswered'].includes(a.state) && (a.want === null || Object.hasOwn(GRANT, a.want)), 'audience'); }
