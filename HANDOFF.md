@@ -20,7 +20,7 @@ To look for lost features, compare the controls on every page of an old-rules to
 
 * Unit: 1258 pass, 0 fail; new ones in `tests/nothing-lost.test.js`.
 * All 34 openings, three years each, valid every five days. Ten openings, 900 days with random orders, valid after every order and every day.
-* Browser: 16 checks run on 3.5.0 pass, on a software renderer. The rest last passed on earlier versions.
+* Browser: 43 checks run on 3.5.0 pass, on a software renderer. The rest last passed on earlier versions.
 * Campaigns saved in 3.4.0 load and run on.
 
 ### Not done
