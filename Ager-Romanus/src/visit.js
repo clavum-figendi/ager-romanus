@@ -3,6 +3,9 @@
 import { clamp, dice } from './kernel.js';
 import { bump } from './settlement-story.js';
 import { errandDays, passage, EMPORIA, ridingDays } from './realm.js';
+import { daysToRome, isNeighbour, travellerDays, wayToRome } from './neighbourhood.js';
+import { danger, WEATHER_RISK, monthOf } from './seaways.js';
+import { roll } from './kernel.js';
 import { changePublic, produceCommodity } from './logistics.js';
 import { warm, hasPeers } from './peers.js';
 
@@ -14,11 +17,17 @@ export const homeOf = (w, to) => to === ROME ? 'Rome' : to < 4 ? w.neighbors[to]
 /** Days one way, and what the journey costs; null when there is no getting there. */
 export function journeyTo(w, to) {
   const kind = kindOf(to);
+  if (w.constitution) {
+    if (kind === 'rome') { const legs = wayToRome(w), days = daysToRome(w); return { days, coins: 30 + days * 5, legs }; }
+    if (kind === 'port') { const days = passage(w, to, 'sea'); return days === null ? null : { days, coins: 50 + days * 4, legs: [{ mode: 'sea', name: `the passage to ${EMPORIA[to - 4].name}`, days }], danger: danger(w, EMPORIA[to - 4]) }; }
+    const road = w.routes.find(r => r.from === to && r.open && r.closedUntil <= w.day), days = travellerDays(w, to);
+    return road && w.peers.towns[to].mood === 'well' ? { days, coins: 20 + days * 4, legs: [{ mode: road.type, name: `the way to ${w.neighbors[to].name}`, days }] } : null;
+  }
   if (kind === 'rome') { const i = w.neighbors.findIndex(n => n.name === 'Roma'), days = i >= 0 ? ridingDays(w, i) : Math.ceil(errandDays(w, { type: 'realm.rome' }) / 2); return { days, coins: 30 + days * 5 }; }
   if (kind === 'port') { const days = passage(w, to, 'sea'); return days === null ? null : { days, coins: 50 + days * 4 }; }
   return w.neighbors[to].name !== 'Roma' && w.peers.towns[to].mood === 'well' && w.routes.some(r => r.from === to && r.open && r.closedUntil <= w.day) ? { days: ridingDays(w, to), coins: 20 + ridingDays(w, to) * 4 } : null;
 }
-export const placesToGo = w => [ROME, ...w.neighbors.keys(), ...EMPORIA.keys().map(i => i + 4)].filter(to => !(to < 4 && w.neighbors[to].name === 'Roma')).map(to => ({ to, name: homeOf(w, to), kind: kindOf(to), way: journeyTo(w, to) }));
+export const placesToGo = w => [ROME, ...w.neighbors.keys(), ...EMPORIA.keys().map(i => i + 4)].filter(to => !(to < 4 && w.neighbors[to].name === 'Roma') && !(to >= 4 && to !== ROME && isNeighbour(w, EMPORIA[to - 4].name))).map(to => ({ to, name: homeOf(w, to), kind: kindOf(to), way: journeyTo(w, to) }));
 export const away = w => !!w.peers?.visit;
 /** He stands in the place today. */
 export const arrived = w => { const v = w.peers?.visit; return !!v && v.home === null && w.day >= v.arrive ? v : null; };
@@ -76,6 +85,8 @@ export const home = Object.freeze({
 export function visitDay(w, ctx) {
   const v = w.peers.visit; if (!v) return;
   const name = homeOf(w, v.to);
+  // A crossing is not a road: the wind may shut a ship in for days, in winter more often than not.
+  if (w.constitution && v.home === null && w.day === v.arrive && journeyTo(w, v.to)?.legs.some(l => l.mode === 'sea') && roll(w, 'visit-wind', v.left, 1000) < WEATHER_RISK[monthOf(w.day)] * 8 && v.arrive - v.left < 90 && !w.constitution.hulls.includes(-v.left - 1)) { const wait = 2 + roll(w, 'visit-wait', v.left, 8); w.constitution.hulls = [...w.constitution.hulls, -v.left - 1].slice(-24); v.arrive += wait; ctx.report('politics', 'Shut in by the wind', `The master will not leave the roads. ${wait} more days, he says, and looks at the sky.`, 'info'); return; }
   if (v.home === null && w.day === v.arrive) ctx.report('politics', `You are at ${name}`, kindOf(v.to) === 'rome' ? 'The road runs in between the tombs, and then the noise begins. You can walk down to the forum.' : kindOf(v.to) === 'port' ? 'The ship is tied up. You can go ashore.' : 'They have opened the gate for you. You can walk in.', 'significant');
   if (v.home === null && w.day >= v.arrive + LINGER) turnBack(w, v);
   if (v.home !== null && w.day >= v.home) {

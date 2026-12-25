@@ -1,3 +1,4 @@
+import { roofState } from './river.js';
 import {protectedSites} from './quarter.js';
 // Spatial fire (opt-in hazardRevision 'spatial-v1'). Fires are parcel-level
 // state that spreads by discrete daily rolls: dry weather, crowding and timber
@@ -41,7 +42,7 @@ export function fireRisk(w, t, roleOf, sites = guardSites(w, roleOf)) {
   const well = distanceTo(t, sites.wells, 9) <= 4 ? -6 : 6;
   const watch = distanceTo(t, sites.watches, 9) <= 6 ? -8 : 0;
   const crowded = w.population > w.housing ? 4 : 0;
-  return clamp((WEATHER[w.weather] ?? 7) + crowd + well + watch + crowded - (sites.patrol?.has(t.id)?10:0), 0, 40);
+  return clamp((WEATHER[roofState(w)] ?? 7) + crowd + well + watch + crowded - (sites.patrol?.has(t.id)?10:0), 0, 40);
 }
 
 export function createFires(w) { if (hasSpatialFire(w)) w.fires = []; }
@@ -59,7 +60,7 @@ export function dailyFire(w, roleOf, ctx) {
   if (!w.fires) return;
   // Crowded, dry summers start fires on their own.
   // Keyed rolls are pure, so the (rare) ignition roll comes before the parcel scan.
-  if (w.weather === 'dry' && w.fires.length === 0 && roll(w, 'fire-ignite', w.day, 1000) < (w.population > w.housing ? 8 : 3)) {
+  if (roofState(w) === 'dry' && w.fires.length === 0 && roll(w, 'fire-ignite', w.day, 1000) < (w.population > w.housing ? 8 : 3)) {
     const homes = w.map.tiles.filter(t => flammable(t, roleOf) && roleOf(t.building.type) === 'housing');
     if (homes.length) ignite(w, homes[roll(w, 'fire-site', w.day, homes.length)].id, ctx);
   }
@@ -72,7 +73,7 @@ export function dailyFire(w, roleOf, ctx) {
     b.condition = Math.max(0, (b.condition ?? 100) - (sites.patrol.has(f.tile)?3:6) * f.intensity);
     if (roleOf(b.type) === 'granary' && w.grain > 0) { const lost = Math.min(w.grain, Math.ceil(w.grain * f.intensity / 40)); w.grain -= lost; w.stats.losses += lost; w.stats.grainLedger.losses += lost; }
     let intensity = f.intensity;
-    if (w.weather === 'rain' || w.weather === 'storm') intensity -= 2;
+    if (roofState(w) === 'rain' || roofState(w) === 'storm') intensity -= 2;
     else if (roll(w, 'fire-grow', w.day * 4096 + f.tile, 100) < fireRisk(w, t, roleOf, sites) * 2) intensity++;
     // Each night watch within six parcels fights the nearest blaze a little.
     if (watches.some(o => Math.max(Math.abs(o.x - t.x), Math.abs(o.y - t.y)) <= 6)) intensity--;

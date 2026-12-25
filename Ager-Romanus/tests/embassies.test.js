@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as sim from '../src/sim.js';
-import { startCampaign } from '../tools/start-campaign.mjs';
+import { startCampaign } from './helpers/free-town.mjs';
 import { STORY_ORDER, storyPage, storyClock } from '../src/embassies.js';
 import { tourStops } from '../src/town-tour.js';
 import { functioning } from '../src/built.js';

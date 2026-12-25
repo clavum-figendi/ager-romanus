@@ -17,11 +17,11 @@ import {appointed} from './civic-year.js';
 // themselves off as colonists (32.2). In a Latin colony a man who had held the magistracy became a Roman citizen
 // (Asconius, In Pisonem 3C); the right is usually dated after the revolt of Fregellae in 125, and is given here from 124.
 
-import { townHousesYear, rivalGains, buyLand, buyLandIssue, tieHouse, tieIssue, LAND_LOT, LAND_PRICE, TIE_YEARS, TIE_PRICE } from './town-houses.js';
+import { townHousesYear, rivalGains, buyLand, farmPrice, forSale, houseOfActor, buyLandIssue, tieHouse, tieIssue, LAND_LOT, LAND_PRICE, TIE_YEARS, TIE_PRICE } from './town-houses.js';
 import { roll } from './kernel.js';
 import { townOf } from './towns.js';
 import { civil, intercalationDay, NUNDINAE } from './civil-calendar.js';
-import { changeGroupWealth, reconcileSociety } from './society.js';
+import { changeGroupWealth, publishSociety, reconcileSociety } from './society.js';
 import { legalPopulations } from './legal-population.js';
 import { institutionalProfile } from './republican-governance.js';
 import { yearOf } from './realm.js';
@@ -109,7 +109,7 @@ export const houseAllied = (w, actor) => !!houseOf(w)?.alliances.some(x => x.act
 // Colonies elected two chief magistrates with equal powers (duoviri, or praetors in the older Latin colonies): the winner
 // of the vote for the town's office holds it, and the runner-up sits beside him as his colleague (Lex Ursonensis 62; Cicero, De lege agraria 2.93, on the duoviri of Capua who styled themselves praetors).
 const secondOf = w => {
-  if(appointed(w))return null;
+  if(appointed(w)||w.constitution)return null;
   const s = w.society, office = houseOf(w) && s?.offices?.find(o => o.id === s.primaryOffice), poll = office && s.elections.filter(x => x.office === office.id).at(-1);
   // Before the first vote the town's founding colleague is the first of the rival houses.
   if (!poll) return office && office.holder !== 'fabia' && s.actors.some(a => a.id === 'fabia') ? 'fabia' : null;
@@ -180,7 +180,14 @@ export function executeHouse(w, c, ctx) {
       if (m.sex === 'f') { pay(w, DOWRY); h.members = h.members.filter(x => x !== m); } else { pay(w, -DOWRY / 2); m.wed = rival.id; }
       report('politics', `A marriage with the house of ${rival.name}`, `${m.name} ${m.sex === 'f' ? `is given with a dowry of ${DOWRY} coins` : `takes a bride, who brings ${DOWRY / 2} coins`}. For ${ALLIANCE_YEARS} years ${rival.name} will not stand against your house.`, 'significant'); break;
     }
-    case 'buy': { pay(w, LAND_PRICE); const mine = buyLand(w); report('politics', `Your house buys ${LAND_LOT} iugera`, `It now holds ${mine.land} iugera. Land brings clients and the votes of the landed.`); break; }
+    case 'buy': {
+      if (w.constitution) {
+        // A real farm from a real seller: its field, its soil and its next crop.
+        const t = forSale(w), price = farmPrice(w, t), seller = w.society.groups.find(g => g.id === t.owner), e = w.estates.find(x => x.id === t.estate); pay(w, price); changeGroupWealth(w, seller.id, price); t.owner = purse(w).id; t.expires = 0; t.rent = 0; t.arrears = 0;
+        const mine = houseOfActor(w, w.society.player); mine.land = Math.min(4000, mine.land + Math.max(LAND_LOT, e.area)); publishSociety(w);
+        report('politics', `Your house buys the ${e.name ?? `farm ${e.id + 1}`}`, `${price} coins to ${seller.name}. The soil stands at ${e.soil}, and the next crop is yours to sow.`); break;
+      }
+      pay(w, LAND_PRICE); const mine = buyLand(w); report('politics', `Your house buys ${LAND_LOT} iugera`, `It now holds ${mine.land} iugera. Land brings clients and the votes of the landed.`); break; }
     case 'bind': { pay(w, TIE_PRICE); const bound = tieHouse(w, c.house); report('politics', `${bound.name} is bound to your house`, `A loan of ${TIE_PRICE} coins from your purse, and a place at your table. For ${TIE_YEARS} years his clients and tenants vote for your man.`, 'significant'); break; }
     case 'adopt': {
       pay(w, ADOPTION); const son = join(w, h, 'son', 'm', 24, true);
@@ -261,7 +268,7 @@ export const FERIAE = Object.freeze([
   [0, 1, 'the Kalends of March', 0], [0, 17, 'the Liberalia', 2], [1, 19, 'the Cerialia', 1], [1, 21, 'the Parilia', 0], [1, 25, 'the Robigalia', 2], [3, 9, 'the Vestalia', 1],
   [5, 19, 'the Vinalia', 2], [5, 21, 'the Consualia', 1], [7, 11, 'the Meditrinalia', 1], [9, 17, 'the Saturnalia', 0], [10, 3, 'the Compitalia', 2], [11, 23, 'the Terminalia', 0]]);
 /** The feast of the civil calendar that falls on a day, kept or not. */
-export const feria = (w, day) => { const c = civil(day, w.startYearBCE); return FERIAE.find(f => f[0] === c.month && f[1] === c.day) ?? null; };
+export const feria = (w, day) => { const c = civil(day, w.startYearBCE, !w.options.constitutionRevision); return FERIAE.find(f => f[0] === c.month && f[1] === c.day) ?? null; };
 /** The feast the town keeps at public cost on a day, if any: no assembly meets on it. */
 // Assemblies met only on comitial days. Kept clear: the Kalends, Nones and Ides and the day after each (dies atri), the
 // public feasts, and the market days (nundinae, closed to assemblies after the lex Hortensia, Macrobius 1.16.29–30). The
@@ -269,7 +276,7 @@ export const feria = (w, day) => { const c = civil(day, w.startYearBCE); return 
 const LONG = [0, 2, 4, 7];
 export function comitial(w, day) {
   if (!realm(w)) return true;
-  const c = civil(day, w.startYearBCE), nones = LONG.includes(c.month) ? 7 : 5, ides = nones + 8;
+  const c = civil(day, w.startYearBCE, !w.options.constitutionRevision), nones = LONG.includes(c.month) ? 7 : 5, ides = nones + 8;
   return ![1, 2, nones, nones + 1, ides, ides + 1].includes(c.day) && !feria(w, day) && day % NUNDINAE !== 0;
 }
 export const feriaOn = (w, day) => { const r = realm(w), f = r && !greekCity(w) ? feria(w, day) : null; return f && f[3] <= SACRA.indexOf(r.sacra) ? f : null; };

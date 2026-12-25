@@ -81,14 +81,3 @@ test('a loan binds a council house to yours for five years, and the vote counts 
   sim.validateWorld?.(w);
 });
 
-test('a campaign saved before the houses took sides loads, and each council house is given its place', async () => {
-  const { readFileSync } = await import('node:fs');
-  const text = readFileSync(new URL('./fixtures/save-1.56-cosa.json', import.meta.url), 'utf8');
-  assert.equal(JSON.parse(text).state.settlement.realm.houses.some(h => 'backs' in h), false, 'the fixture is an old save');
-  const w = sim.loadWorld(text), list = housesOf(w);
-  assert.equal(w.day, 400); assert.equal(sim.validateWorld(w), true);
-  for (const h of list) assert.ok(h.actor ? h.backs === -1 : list.some(s => s.actor && s.id === h.backs));
-  sim.advance(w, 720); assert.equal(sim.validateWorld(w), true);
-  assert.equal(sim.loadWorld(sim.saveWorld(w)).day, w.day, 'and saves again');
-  assert.throws(() => sim.loadWorld(text.replace('"day":400', '"day":401')), /checksum|Invalid|state/i);
-});

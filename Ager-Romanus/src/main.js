@@ -99,6 +99,9 @@ import { newsSince, headline, forecast, seasonalOutlook, feedReports, priority, 
 import { flowSnapshot, flowReport } from './flows.js';
 import { sampleSeries, sparkline, trendStrip, needsNow, needsHTML, chapterHTML, timelineHTML, moveSnapshot, moved, standingHTML, standingAnswers, rivalsHTML, inscriptionsHTML } from './town-glance.js';
 import { colleagueOf, comitial, feriaOn } from './house.js';
+import { POLITY_PANELS, fatePanel, leavingPanel, morning, officeLine, phasePanel, polityPanel, polityTitle } from './polity-ui.js';
+import { governed, decrees, state as polity, CONSTITUTION_REVISION, PURPOSES } from './polity/index.js';
+import { placesToGo } from './visit.js';
 import {surveyContent} from './survey-content.js';
 import { foundingCeremony } from './founding-ui.js';
 import { LESSONS, lessonOf, lessonContent, campaignGoals } from './lessons.js';
@@ -530,6 +533,11 @@ const shortNames = { road: 'Road', well: 'Well', granary: 'Granary', market: 'Ma
 const nameOf = key => shortNames[key] || BUILDINGS[key]?.name || key;
 const roleIcon = key => { const r = BUILDINGS[key]?.role || BUILDINGS[key]?.visual || key; return ALIAS[r] || r; };
 
+/** What may be built today, and by whose leave: the open works decrees, or who has to agree first. */
+function worksNote() {
+  const open = decrees.openDecrees(world, 'works').filter(d => PURPOSES[d.terms.purpose].works), mine = polity.rights(world, polity.you(world), 'works').carry;
+  return `<p class="tray-note">${ico('laurel', 18)} ${open.length ? `Decreed: ${open.map(d => `${e(PURPOSES[d.terms.purpose].name.toLowerCase())}, ${n(decrees.left(d).coins)} coins left`).join('; ')}. ${mine ? '' : 'Others carry it out.'}` : `Public works need a decree. ${e(polity.whoDecides(world, 'works').replace(/^./, x => x.toUpperCase()))} must agree first.`} <button type="button" class="text-button" data-panel="government" data-purpose-go="water">Bring a proposal</button></p>`;
+}
 function costChips(def, { compact = false, own = false } = {}) {
   const parts = [[own ? 'domus' : 'coin', def.cost, own ? 'From the family purse' : 'From the treasury', own ? familyOf(world)?.wealth : world.treasury], ['timber', def.timber, 'Timber', world.timber], ['stone', def.stone, 'Stone', world.stone]];
   for (const [k, q] of Object.entries(def.materials || {})) parts.push([ALIAS[k] || k, q, getContent(world).commodities[k]?.name || k, world.inventory?.[k] ?? world[k] ?? 0]);
@@ -539,7 +547,7 @@ function costChips(def, { compact = false, own = false } = {}) {
 const affordable = def => world.treasury >= (def.cost || 0) && world.timber >= (def.timber || 0) && world.stone >= (def.stone || 0);
 /** Why a work cannot be commissioned anywhere today, in two or three words on its card. */
 function whyBlocked(def, own) {
-  if (!world.authority.construct && !own) return 'Out of office';
+  if (!world.authority.construct && !own) return governed(world) ? 'Needs a decree' : 'Out of office';
   const purse = own ? familyOf(world)?.wealth ?? 0 : world.treasury, cost = own ? benefactionCost(def) : def.cost || 0;
   const short = [[purse < cost, 'coin'], [world.timber < (def.timber || 0), 'timber'], [world.stone < (def.stone || 0), 'stone'], ...Object.entries(def.materials || {}).map(([k, q]) => [(world.inventory?.[k] ?? world[k] ?? 0) < q, (getContent(world).commodities[k]?.name || k).toLowerCase()])].filter(([lack]) => lack).map(([, name]) => name);
   if (short.length) return `Short of ${short.slice(0, 2).join(', ')}`;
@@ -566,7 +574,7 @@ function renderBuildTray() {
   $('#build-flyout').hidden = !group;
   $('#category-title').textContent = readable(group?.label || 'Public works');
   const own = benefaction(world);
-  $('#build-tray').innerHTML = (world.authority.construct && world.authority.spend ? '' : own ? `<p class="tray-note">${ico('domus', 18)} Out of office you build as a benefactor: the cost comes from your family’s purse (${n(familyOf(world).wealth)} coins), the town sells you its timber and stone, and your name goes on the work. ${appointed(world)?'The next command review decides your return.':'Each gift is remembered at the next vote.'}</p>` : `<p class="tray-note">${ico('laurel', 18)} You hold no office with works and spending powers, so nothing can be commissioned until ${appointed(world)?'the commander restores your commission':'you win the next vote'}.</p>`) + (group?.items || []).map(key => {
+  $('#build-tray').innerHTML = (governed(world) ? worksNote() : world.authority.construct && world.authority.spend ? '' : own ? `<p class="tray-note">${ico('domus', 18)} Out of office you build as a benefactor: the cost comes from your family’s purse (${n(familyOf(world).wealth)} coins), the town sells you its timber and stone, and your name goes on the work. ${appointed(world)?'The next command review decides your return.':'Each gift is remembered at the next vote.'}</p>` : `<p class="tray-note">${ico('laurel', 18)} You hold no office with works and spending powers, so nothing can be commissioned until ${appointed(world)?'the commander restores your commission':'you win the next vote'}.</p>`) + (group?.items || []).map(key => {
     const d = BUILDINGS[key];
     if (!unlocked('tool', key)) return `<button class="card locked" disabled data-tip="${e(opensWith('tool', key))}" aria-label="${e(`${d.name}. ${opensWith('tool', key)}`)}"><span class="card-art">${catalogueArt(key)}</span><span class="card-name">${e(nameOf(key))}</span><span class="card-why">${e(opensWith('tool', key))}</span></button>`;
     const eligible = world.map.tiles.some(t => siteCheck(world, key, t.id).ok);
@@ -735,7 +743,7 @@ function renderFeed() {
 
 // ── HUD ─────────────────────────────────────────────────────────────────────
 // The year's outlook, which the harvest follows, and the sky of the day.
-const WEATHER_TIP = { fair: 'An ordinary year for the crops', rain: 'A wet year', storm: 'A year of storms', dry: 'A dry year' };
+const WEATHER_TIP = { fair: 'Outlook for the crops: an ordinary year', rain: 'Outlook for the crops: a wet year', storm: 'Outlook for the crops: a stormy year', dry: 'Outlook for the crops: a dry year' };
 const SKY_TIP = { fair: 'Fair today', dry: 'Clear and dry today', rain: 'Rain today', storm: 'A storm today' };
 function trendMark(id, now, before) {
   const el = $(id), d = now - before;
@@ -787,7 +795,7 @@ function updateHUD(redraw = false, effects = []) {
   else if (!war.hidden) war.querySelector('span').textContent = band ? (band.phase === 'fight' ? (band.defenders ? `Fighting at ${band.place}` : band.prepared === 'shelter' ? 'The enemy is at the empty farms' : `The enemy is at ${band.place}`) : band.phase === 'parley' ? 'The raiders wait for their price' : `${band.sea ? 'Pirates offshore' : band.phase === 'camp' ? 'War band camped' : 'War band on the march'} · ${band.days} d${band.sally ? ` · ${band.sally} men out` : ''}`) : field.aftermath.outcome === 'repelled' ? 'The enemy is driven off' : 'Farms are burning';
   // Out of office: the reason every works button is refused must be one glance away.
   const seat = seatOf(world), out = started && outOfOffice(world), office = $('#office-chip'), toVote = seat ? Math.max(0, seat.nextElection - world.day) : 0;
-  office.hidden = !started || !seat || !!lessonOf(world);
+  office.hidden = !started || !seat || !!lessonOf(world) || governed(world);
   const race = seat ? electionForecast(world) : null;
   const prognosis = seat && world.options.information !== 'strict' ? votePrognosis(world,race) : '';
   const rival = race?.rival && world.society.actors.find(a => a.id === race.rival.actor);
@@ -809,6 +817,9 @@ function updateHUD(redraw = false, effects = []) {
     }
     office.setAttribute('aria-label', office.dataset.tip);
   }
+  if (governed(world) && started) {
+    const line = officeLine(world); office.hidden = false; office.classList.toggle('held', line.held !== 'No office'); office.querySelector('span').textContent = line.held; office.dataset.tip = `${line.held} · ${line.vote}`; office.setAttribute('aria-label', office.dataset.tip); wasOut = out;
+  }
   if (out !== wasOut && started && officeCampaign === campaignGeneration) { if(appointed(world))notify(out?'The commander has recalled you.':'Your commission has been restored.',out,'laurel'); else if (out) notify(`You lost the vote for ${seat.name}. Works, spending and taxes pass to the new holder until you win it back.`, true, 'laurel'); else if (wasOut) notify(`You hold ${seat.name} again.`, false, 'laurel'); }
   wasOut = out; officeCampaign = campaignGeneration;
   const next = deedsFor(world).filter(d => !world.living.honours.some(h => h.id === d.id)).map(d => ({ d, p: deedProgress(world, d.id) })).sort((a, b) => b.p - a.p)[0], chip = $('#deed-chip');
@@ -817,8 +828,8 @@ function updateHUD(redraw = false, effects = []) {
   // Strict information (v4) shows the council's estimates, not exact figures.
   $('#treasury').textContent = world.options.information === 'strict' ? shown(world, world.treasury, 50) : n(world.treasury);
   // Standing orders answer routine petitions as they arrive.
-  if (started && !remote.view) for (const [id, choice, title] of standingAnswers(world, settings.standing)) { const r = command(world, { type: 'decide', id, choice }); if (r.ok) notify(`Standing order: ${title}`, false, 'council'); }
-  const needs = started && !remote.view ? needsNow(world, advice()) : [], needChip = $('#needs-chip');
+  if (started && !remote.view && !governed(world)) for (const [id, choice, title] of standingAnswers(world, settings.standing)) { const r = command(world, { type: 'decide', id, choice }); if (r.ok) notify(`Standing order: ${title}`, false, 'council'); }
+  const needs = started && !remote.view && !governed(world) ? needsNow(world, advice()) : [], needChip = $('#needs-chip');
   needChip.hidden = !needs.length || !hubTabs('town').some(([key]) => key === 'advisors'); if (needs.length) { needChip.querySelector('span').textContent = needs.length; needChip.dataset.tone = needs.some(x => x[4] === 'urgent') ? 'urgent' : ''; needChip.dataset.tip = needs.slice(0, 3).map(x => x[1]).join(' · '); }
   const family = familyOf(world), purse = $('#purse'), onRoad = started ? errandsOf(world) : [], errandChip = $('#errand-chip');
   purse.hidden = !started || !family || !!lessonOf(world);
@@ -879,8 +890,9 @@ function updateHUD(redraw = false, effects = []) {
   if (remote.view) { $('#time-status').textContent = remote.view.region.paused ? 'Shared clock paused' : 'Shared clock'; pauseBtn.disabled = !remote.view.own.host; }
   else pauseBtn.disabled = false;
   $$('[data-speed]').forEach(b => (b.disabled = !!remote.view));
-  $('#petition-count').hidden = !world.decisions.length || !unlocked('panel', 'council');
-  $('#petition-count').textContent = world.decisions.length;
+  const waiting = ruled() ? officeLine(world).waiting : world.decisions.length;
+  $('#petition-count').hidden = !waiting || !unlocked('panel', 'council');
+  $('#petition-count').textContent = waiting;
 
   advanceGuide(); updateGuide(); updateInspector(); renderFeed(); updateGoals(); updateFlows();
   minimap.draw(renderer.getViewContext?.(), selected);
@@ -1001,13 +1013,27 @@ function closeFlow() { flowOpen = null; $('#flow-pop').hidden = true; }
 
 /** Shows only what the current lesson teaches; real campaigns show everything. */
 // Hubs: each rail button opens one register with tabs, so every screen is one click and one tab away.
-const HUBS = {
+const CIVIC_HUBS = {
   town: ['Overview', [['advisors', 'At a glance', 'advisors'], ['resources', 'Works & trades', 'resources'], ['water','Water supply','water'], ['provisions', 'Provisions', 'bread'], ['weather','Weather & soil','rain'], ['almanac', 'Farmer’s year', 'spring']]],
   people: ['People', [['people', 'Households', 'people'], ['tenants', 'Land & tenants', 'estate'], ['realm:house', 'Your house', 'domus'], ['realm:gods', 'Gods & vows', 'temple'], ['society', 'Civic registers', 'sella']]],
   council: ['Council', [['council', 'Petitions', 'petition'], ['economy', 'Accounts', 'economy'], ['realm:arms', 'Defence', 'shield'], ['quarter', 'Night watch', 'firewatch'], ['signals','Signal fires','tower'], ['stage','Forum & games','rostra'], ['realm:rome', 'Rome', 'rome']]],
   trade: ['Trade & neighbours', [['realm:trade', 'Markets & carriers', 'ship'], ['fair','Market day','market'], ['realm:peoples', 'Border peoples', 'peoples'], ['region', 'Neighbours & supply', 'region']]],
   records: ['Records', [['chronicle', 'Chronicle', 'chronicle'], ['timeline', 'Timeline', 'clepsydra'], ['history', 'Compendium', 'history'], ['howto', 'How to play', 'howto']]],
 };
+// Under a constitution: five registers, with the desk and the people first.
+const TOWN_HUBS = {
+  town: ['The day', [['day', 'Today', 'clepsydra'], ['advisors', 'At a glance', 'advisors'], ['water', 'Water supply', 'water'], ['weather', 'Weather & soil', 'rain'], ['almanac', 'Farmer’s year', 'spring']]],
+  council: ['The desk', [['desk', 'Matters', 'petition'], ['government', 'Who decides', 'council'], ['stage', 'Forum & games', 'rostra'], ['realm:arms', 'Defence', 'shield'], ['quarter', 'Night watch', 'firewatch'], ['signals', 'Signal fires', 'tower'], ['realm:rome', 'Rome', 'rome']]],
+  people: ['People', [['faces', 'Faces', 'people'], ['familia', 'Your household', 'domus'], ['realm:house', 'Your kin', 'laurel'], ['people', 'Households', 'sella'], ['tenants', 'Land & tenants', 'estate'], ['realm:gods', 'Gods & vows', 'temple']]],
+  trade: ['Trade & neighbours', [['region', 'Neighbours & supply', 'region'], ['realm:trade', 'Markets & carriers', 'ship'], ['fair', 'Market day', 'market'], ['realm:peoples', 'Border peoples', 'peoples'], ['journeys', 'Leave town', 'route']]],
+  records: ['Books', [['books', 'Accounts & stores', 'coin'], ['country', 'The country', 'estate'], ['resources', 'Works & trades', 'resources'], ['chronicle', 'Chronicle', 'chronicle'], ['timeline', 'Timeline', 'clepsydra'], ['history', 'Compendium', 'history'], ['howto', 'How to play', 'howto']]],
+};
+const RAIL_TIPS = { town: 'The day: where you are and who is waiting', council: 'The desk: matters, decrees, offices', people: 'People: faces, your household, your kin', trade: 'Trade: neighbours, ships, journeys', records: 'Books: money, stores, the country, the chronicle' };
+/** Older registers that a constitution replaces, and where their business is done now. */
+const REPLACED = { economy: 'books', council: 'desk', society: 'government', provisions: 'books', land: 'country' };
+const ruled = () => started && !remote.view && governed(world);
+const hubs = () => ruled() ? TOWN_HUBS : CIVIC_HUBS;
+const polityState = { open: null, all: false, find: '', kind: 'near', face: null, purpose: null };
 const lastTab = {};
 function applyLessonGates() {
   const lesson = started ? lessonOf(world) : null;
@@ -1017,7 +1043,7 @@ function applyLessonGates() {
   const lenses = key => !lesson ? unlocked('lens', key) : key === 'none' || !!lesson.overlays?.includes(key);
   for (const b of $$('.rail [data-panel]:not([data-hub])')) keep(b, panels(b.dataset.panel));
   // A hub shows while any of its tabs is open to the player, and names the first of them.
-  for (const b of $$('.rail [data-hub]')) { const first = started ? hubTabs(b.dataset.hub)[0]?.[0] : HUBS[b.dataset.hub][1][0][0]; b.hidden = !first; if (first) b.dataset.panel = first; }
+  for (const b of $$('.rail [data-hub]')) { const first = started ? hubTabs(b.dataset.hub)[0]?.[0] : hubs()[b.dataset.hub][1][0][0]; b.hidden = !first; if (first) b.dataset.panel = first; if (ruled()) { b.dataset.label = TOWN_HUBS[b.dataset.hub][0].split(' &')[0]; b.dataset.tip = RAIL_TIPS[b.dataset.hub]; b.setAttribute('aria-label', TOWN_HUBS[b.dataset.hub][0]); } }
   for (const b of $$('.scales [data-view-level]')) keep(b, views(b.dataset.viewLevel));
   keep($('.scales [data-action="scale-world"]'), views('world'));
   keep($('.scales [data-action="walk"]'), !lesson && unlocked('walk', 'walk'));
@@ -1034,7 +1060,7 @@ function applyLessonGates() {
 /** Says once that a local dispute has come before the council, and again when the parties return. */
 let disputeSeen = '';
 function announceDispute() {
-  const dispute = remote.view || !world.authority.spend || lessonOf(world) || guided() ? null : streetCase(world), key = dispute && !dispute.wait ? dispute.site + dispute.stage + dispute.due : '';
+  const dispute = remote.view || governed(world) || !world.authority.spend || lessonOf(world) || guided() ? null : streetCase(world), key = dispute && !dispute.wait ? dispute.site + dispute.stage + dispute.due : '';
   if (key && key !== disputeSeen) notify(`${dispute.title} · ${dispute.stage === 1 ? 'The parties are' : 'The parties are back'} before the council.`, false, 'council');
   disputeSeen = key;
 }
@@ -1057,7 +1083,7 @@ function updateGoals() {
       if (document.body.classList.contains('photo')) togglePhoto(false);
       openPanel('goals');
     }
-    if (passedOver(world) && !record.passedOver) { record.passedOver = world.day; changed = true; paused = true; openPanel('goals'); }
+    if (!governed(world) && passedOver(world) && !record.passedOver) { record.passedOver = world.day; changed = true; paused = true; openPanel('goals'); }
     if (changed) saveProgress();
   }
   if (set?.kind === 'lesson' && !lessonCelebrated && set.goals.every(g => g.state === 'done')) {
@@ -1115,7 +1141,7 @@ function advanceGuide() {
   // A phone keeps the card in its own sheet: what is asked next is laid open there.
   if (now && matchMedia('(max-width:760px)').matches && document.body.dataset.sheet !== 'guide') { updateGuide(); $('[data-mobile-tray] [data-sheet="guide"]').click(); }
 }
-const openedBy = c => { const names = [...new Set([...(c.opens.panels ?? []).map(k => Object.values(HUBS).flatMap(h => h[1]).find(([key]) => key === k)?.[1]), ...(c.opens.tools ?? []).filter(k => BUILDINGS[k]?.placeable).map(nameOf)].filter(Boolean))]; return names.length ? `Now open: ${names.slice(0, 4).join(', ')}${names.length > 4 ? ' and more' : ''}.` : ''; };
+const openedBy = c => { const names = [...new Set([...(c.opens.panels ?? []).map(k => Object.values(hubs()).flatMap(h => h[1]).find(([key]) => key === k)?.[1]), ...(c.opens.tools ?? []).filter(k => BUILDINGS[k]?.placeable).map(nameOf)].filter(Boolean))]; return names.length ? `Now open: ${names.slice(0, 4).join(', ')}${names.length > 4 ? ' and more' : ''}.` : ''; };
 function endGuide(complete = false) {
   const g = guideRecord(); if (!g) return;
   g.ended = true; g.judged = complete; saveProgress(); guideAt.key = null; paintGuide();
@@ -1176,11 +1202,12 @@ function updateGuide() {
   }
   guide.hidden = !started || !settings.guide || !!lessonOf(world) || viewLevel !== 'city' || selected !== null || !!tool || !!category;
   if (guide.hidden) return;
-  const live = officeAdvice(world).filter(tip => !dismissedTips.has(tip.key));
+  const live = governed(world) ? [] : officeAdvice(world).filter(tip => !dismissedTips.has(tip.key));
   showAdvice(guide, live[0]?.tone === 'bad' ? live[0] : advice(live)[0]);
 }
 
 function advice(live = officeAdvice(world)) {
+  if (governed(world)) return [{ key: `morning:${world.day - world.day % 10}`, icon: 'domus', title: 'Your steward', text: morning(world), panel: officeLine(world).waiting ? 'desk' : 'day' }].filter(t => !dismissedTips.has(t.key));
   const tips = [], food = foodSummary(world), L = world.living, m = Math.floor((world.day % 360) / 30);
   const wells = world.map.tiles.filter(t => (BUILDINGS[t.building?.type]?.role || t.building?.type) === 'well' && t.building.progress === 100).length;
   const overdueCost = world.decisions.reduce((sum,d)=>sum+deadlineCost(world,d),0);
@@ -1584,7 +1611,7 @@ function chooseTool(key) { patrolStart=null; clearance=null;
   $$('[data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === key));
   updateInspector(); updateLandmarks();
   renderer.canvas.focus({ preventScroll: true });
-  if (!started) notify('Take office first.', true);
+  if (!started) notify('Begin a campaign first.', true);
 }
 function clearTool() { patrolStart=null; clearance=null;
   worksPlacement.cancel(); $('#placement').classList.remove('works-preview');
@@ -1670,7 +1697,7 @@ function spendingWarning(cmd) {
   return !!over;
 }
 function issue(cmd) {
-  if (!started) { notify('Take office to begin.', true); return { ok: false }; }
+  if (!started) { notify('Begin a campaign first.', true); return { ok: false }; }
   if (spendingWarning(cmd)) return { ok: false, warned: true };
   if (remote.view) {
     remote.request('/command', cmd).then(() => refreshRemote()).then(() => notify('Accepted by the shared server.', false, 'network')).catch(err => notify(err.message, true));
@@ -1759,7 +1786,8 @@ function startGame(candidate, generation) {
   guideAt.key = guideShownAt = null; advanceGuide(); paintGuide();
   warmPreviews();
   if (settings.audio) sound.setEnabled(true).catch(() => notify('Sound could not start. Enable it in Settings.', true));
-  if (!lessonOf(world) && !world.day) notify('Your year of office begins.', false, 'laurel');
+  watched = ruled() ? marksOf(world) : null; quiet = false; Object.assign(polityState, { open: null, all: false, find: '', kind: 'near', face: null, purpose: null });
+  if (!lessonOf(world) && !world.day) notify(governed(world) ? 'The first morning.' : 'Your year of office begins.', false, 'laurel');
 }
 
 // Persistence/dev-tool boundary. All local client command/time publication is journaled.
@@ -1915,7 +1943,7 @@ function renderPanel() { renderPanelBody(); renderHubTabs(); renderOfficeNote();
 // Out of office: who holds the magistracy and when the town votes again, with what the house keeps folded beneath.
 function renderOfficeNote() {
   const note = $('#office-note'), seat = started && seatOf(world);
-  note.hidden = !seat || !outOfOffice(world) || !['economy', 'council', 'region', 'resources', 'realm', 'tenants', 'land', 'people', 'estate'].includes(panel);
+  note.hidden = !seat || governed(world) || !outOfOffice(world) || !['economy', 'council', 'region', 'resources', 'realm', 'tenants', 'land', 'people', 'estate'].includes(panel);
   if (note.hidden) return;
   const holder = world.society.actors.find(a => a.id === seat.holder)?.name, colleague = colleagueOf(world)?.name, days = Math.max(0, seat.nextElection - world.day);
   const open = note.querySelector('details')?.open ? ' open' : '', key = `${holder}|${colleague}|${days}|${open}`;
@@ -2059,6 +2087,7 @@ function renderPanelBody() {
     return;
   }
   if (!panel) return;
+  if (ruled() && (POLITY_PANELS.includes(panel) || ['journeys', 'phase', 'fate'].includes(panel))) { renderPolity(body); return; }
   const scroll = body.scrollTop;
   setHeader(panel, SHORT_TITLES[panel] || PANEL_TITLES[panel] || panel, PANEL_TITLES[panel] && SHORT_TITLES[panel] ? PANEL_TITLES[panel] : '');
   body.innerHTML = panel === 'provisions' ? `<div class="register">${economyPanel(world)}</div>` : panelHero(world, panel) + `<div class="register">${panelContent(world, panel, { started, historyKey, logFilter, landFilter, settings, saveStatus, commentary: settings.commentary === true })}</div>`;
@@ -2091,17 +2120,41 @@ function renderPanelBody() {
   body.scrollTop = scroll;
 }
 
+/** A screen of the governed town, redrawn in place: open notes stay open and the focus stays where it was. */
+function renderPolity(body) {
+  const same = body.dataset.polity === panel, scroll = same ? body.scrollTop : 0, open = same ? [...body.querySelectorAll('details')].map(d => d.open) : [], at = document.activeElement, field = same && body.contains(at) && at.name, caret = field && at.selectionStart;
+  const [icon, title, kicker] = panel === 'journeys' ? ['route', 'Leaving town', 'Who holds what, and what falls due'] : panel === 'phase' ? ['council', 'The government changes', 'What ended and what began'] : panel === 'fate' ? ['laurel', 'An ending', 'How it came to this'] : polityTitle(panel);
+  setHeader(icon, title, kicker); body.dataset.polity = panel;
+  body.innerHTML = panel === 'journeys' ? leavingPanel(world, placesToGo(world)) : panel === 'phase' ? phasePanel(world) : panel === 'fate' ? fatePanel(world) : polityPanel(world, panel, polityState);
+  const now = body.querySelectorAll('details'); if (now.length === open.length) open.forEach((v, i) => { now[i].open = v; });
+  if (field) { const el = body.querySelector(`[name="${CSS.escape(field)}"]`); el?.focus({ preventScroll: true }); if (caret !== null && el?.type === 'search') el.setSelectionRange(caret, caret); }
+  paintIcons(body); body.scrollTop = scroll;
+}
+/** What stops the clock under a constitution: a new matter for you, an ending, a change of government, a vote just taken in which your house stood. */
+let watched = null;
+const marksOf = w => ({ cases: new Set(w.desk.cases.filter(c => c.owner === polity.you(w)).map(c => `${c.id}:${c.step}`)), changes: w.constitution.changes.length, polls: w.constitution.polls.at(-1)?.day ?? -1, end: !!(w.fate.town || w.fate.house), year: w.living?.years.length ?? 0 });
+function watchPolity() {
+  if (!ruled()) { watched = null; return; }
+  const now = marksOf(world), before = watched; watched = now; if (!before) return;
+  const halt = () => { paused = true; budget = 0; quiet = false; };
+  if (now.end && !before.end) { halt(); openPanel('fate'); return; }
+  if (now.changes > before.changes) { halt(); openPanel('phase'); return; }
+  const poll = world.constitution.polls.at(-1), fresh = [...now.cases].filter(k => !before.cases.has(k));
+  if (now.polls > before.polls && poll.order.some(o => polity.personOf(world, o.person)?.household === polity.HOUSE)) { halt(); openPanel('government'); return; }
+  if (fresh.length) { const c = world.desk.cases.find(x => fresh[0].startsWith(x.id + ':')); if (quiet || c.due - world.day <= 5) { halt(); polityState.open = c.id; openPanel('desk'); } }
+}
+let quiet = false;
 const panelKey = () => panel === 'realm' ? `realm:${realmTab()}` : panel;
 /** The tabs of a hub the player may open now: realm tabs need the realm ruleset, lessons show only what they teach. */
 function hubTabs(hub) {
   const lesson = started ? lessonOf(world) : null;
-  return HUBS[hub][1].filter(([key]) => { const base = key.split(':')[0]; return unlocked('panel', key) && (base !== 'realm' || world?.settlement?.realm) && (key !== 'weather' || canTend(world)) && (key !== 'signals' || canSignal(world)) && (key !== 'stage' || hasGames(world) && !remote.view) && (key !== 'quarter' || watchAvailable(world)) && (key !== 'water' || waterAvailable(world)) && (key !== 'fair' || canFair(world)) && (key !== 'provisions' || world?.economy) && (key !== 'realm:peoples' || world.settlement.realm.peoples.length) && (!lesson || base === 'history' || lesson.panels.includes(base)); });
+  return hubs()[hub][1].filter(([key]) => { const base = key.split(':')[0]; return unlocked('panel', key) && (base !== 'realm' || world?.settlement?.realm) && (key !== 'weather' || canTend(world)) && (key !== 'signals' || canSignal(world)) && (key !== 'stage' || hasGames(world) && !remote.view) && (key !== 'quarter' || watchAvailable(world)) && (key !== 'water' || waterAvailable(world)) && (key !== 'fair' || canFair(world)) && (key !== 'provisions' || world?.economy) && (key !== 'realm:peoples' || world.settlement.realm.peoples.length) && (!lesson || base === 'history' || lesson.panels.includes(base)); });
 }
 function openHub(hub) { const tabs = hubTabs(hub); if (tabs.length) openPanel(tabs.some(([k]) => k === lastTab[hub]) ? lastTab[hub] : tabs[0][0]); }
 function renderHubTabs() {
-  const nav = $('#hub-tabs'), key = panelKey(), hub = started && Object.keys(HUBS).find(h => HUBS[h][1].some(([k]) => k === key)), tabs = hub ? hubTabs(hub) : [];
+  const nav = $('#hub-tabs'), key = panelKey(), hub = started && Object.keys(hubs()).find(h => hubs()[h][1].some(([k]) => k === key)), tabs = hub ? hubTabs(hub) : [];
   // Every page of an office carries the office's name, and its tabs keep one place on the screen from page to page.
-  if (hub) $('#modal-kicker').textContent = HUBS[hub][0];
+  if (hub) $('#modal-kicker').textContent = hubs()[hub][0];
   // Keep the individual registers available to Find, lessons and adviser links.
   const farming = hub === 'town' ? tabs.filter(([k]) => ['provisions','weather','almanac'].includes(k)) : [];
   const selected = farming.find(([k]) => k === key);
@@ -2122,7 +2175,7 @@ function renderHubTabs() {
 }
 // The palette: type a few letters to jump to any register, view or building group.
 function paletteEntries() {
-  const out = Object.keys(HUBS).flatMap(h => hubTabs(h).map(([k, label, icon]) => ({ label, hint: HUBS[h][0], icon, run: () => openPanel(k) })));
+  const out = Object.keys(hubs()).flatMap(h => hubTabs(h).map(([k, label, icon]) => ({ label, hint: hubs()[h][0], icon, run: () => openPanel(k) })));
   out.push({ label: 'Goals & honours', hint: 'Your term', icon: 'milestone', run: () => openPanel('goals') }, { label: 'Settings', hint: 'Game', icon: 'settings', run: () => openPanel('settings') });
   const views = {city:'Town map', hinterland:'Countryside map', world:'Regional map'};
   for (const button of $$('.scales [data-view-level], .scales [data-action="scale-world"]')) {
@@ -2196,6 +2249,7 @@ function togglePalette(open = $('#palette').hidden) {
 function runPalette(i) { const e = paletteHits[i]; if (!e) return; togglePalette(false); if (panel) closePanel(); e.run(); }
 let dispatchTown=0;
 function openPanel(name) {
+  if (ruled()) name = REPLACED[name] ?? name;
   if (name === 'realm') name = `realm:${realmTab()}`;
   if (!unlocked('panel', name)) { notify(opensWith('panel', name), false, 'clepsydra'); return; }
   if(panel==='settings')sound.stopAudition();
@@ -2575,6 +2629,8 @@ $('#welcome-fullscreen').hidden = !document.fullscreenEnabled;
 // The options open below the fold on a short window: bring them into view.
 $('.welcome-options').addEventListener('toggle', ev => { if (ev.target.open) ev.target.scrollIntoView({ block: 'nearest', behavior: settings.reducedMotion ? 'auto' : 'smooth' }); });
 if (scenarioSelect) new MutationObserver(syncScenarioCards).observe(scenarioSelect, { childList: true });
+// The first town a new player sees: Cosa in 197, when a thousand settlers arrive.
+if (scenarioSelect && [...scenarioSelect.options].some(o => o.value === 'cosa-218')) { scenarioSelect.value = 'cosa-218'; chosenEra = 1; }
 for (const id of ['towns-trades', 'rules-mode', 'contract-revision']) $('#' + id)?.addEventListener('change', syncScenarioCards);
 syncScenarioCards();
 
@@ -2658,7 +2714,7 @@ async function action(name, el = null) {
     case 'reset-keys': keyBindings = defaultBindings(); settings.keyBindings = {...keyBindings}; persistSettings(); rebinding = null; toggleKeys(true); $('#keys [data-action="reset-keys"]').focus(); $('#key-status').textContent = 'Keyboard defaults restored.'; break;
     case 'game-menu': if (started) openPanel('menu'); break;
     case 'needs': openPanel('advisors'); break;
-    case 'office': openPanel(unlocked('panel', 'society') ? 'society' : 'goals'); break;
+    case 'office': openPanel(ruled() ? 'government' : unlocked('panel', 'society') ? 'society' : 'goals'); break;
     case 'hud-fold': settings.hudFolded = !settings.hudFolded; persistSettings(); document.body.classList.toggle('hud-folded', settings.hudFolded); $('#hud-fold').setAttribute('aria-expanded', String(!settings.hudFolded)); break;
     case 'new': {
       const intent = beginCampaignIntent();
@@ -2707,7 +2763,7 @@ async function action(name, el = null) {
       if (rules.settlementRevision) content = enlargedContent(content);
       if (surveySite) content=surveyContent(content,surveySite);
       if (scenario === 'fregellae-209' && rules.settlementRevision && content.scenarios[scenario].office === 'fregellae-magistracy') content = fregellaeContent(content);
-      if(rules.settlementRevision&&!coverageGap&&$('#civic-year').checked&&(scenario===GENERATED_SCENARIO.id||Object.hasOwn(mandates,scenario))) rules.civicRevision='civic-v6';
+      if(rules.settlementRevision&&!coverageGap&&$('#civic-year').checked&&(scenario===GENERATED_SCENARIO.id||Object.hasOwn(mandates,scenario))) { rules.civicRevision='civic-v7'; if (scenario===GENERATED_SCENARIO.id||polity.recordFor({ scenario, founding: rules.founding }, TOWNS[scenario]?.eras?.[chosenEra - 1]?.start ?? content.scenarios[scenario].startYearBCE)) rules.constitutionRevision=CONSTITUTION_REVISION; }
       const options = { historyMode: $('#history-mode').value, scenario, content, ...rules, ...(chosenEra && rules.settlementRevision && TOWNS[scenario]?.eras?.[chosenEra - 1] ? { era: chosenEra } : {}) };
       let candidate=createWorld(seed,options);
       // The town redrawn on its real ground, with its lots and its stone, written into the campaign's content.
@@ -2720,7 +2776,7 @@ async function action(name, el = null) {
         stakes: stakesLines(world),
         story: storyFor(world)?.title, onStory: openStory, onTour: () => openTour(),
         onEnter: scenario === SICILY_ID ? () => openPanel('society') : undefined,
-        onGuide: settings.guide === false ? undefined : () => { progress.guides[campaignKey(world)] = newGuide(); saveProgress(); advanceGuide(); updateHUD(); updateLandmarks(); }
+        onGuide: settings.guide === false || governed(world) ? undefined : () => { progress.guides[campaignKey(world)] = newGuide(); saveProgress(); advanceGuide(); updateHUD(); updateLandmarks(); }
       });
       break;
     }
@@ -2733,7 +2789,7 @@ async function action(name, el = null) {
     }
     case 'pause':
       if (remote.view) { await remote.request('/clock', { paused: !remote.view.region.paused, speed: remote.view.region.speed }); await refreshRemote(); }
-      else if (started) { paused = !paused; sound.cue('time'); updateHUD(); }
+      else if (started) { paused = !paused; quiet = false; sound.cue('time'); updateHUD(); }
       break;
     case 'audition': {
       if(panel!=='settings'||!el?.dataset.listen)break;
@@ -2746,6 +2802,8 @@ async function action(name, el = null) {
         wasPaused = false; budget = 0; closePanel();
       }
       break;
+    // Time runs by itself to the next thing that needs you.
+    case 'quiet-days': watched = marksOf(world); closePanel(); quiet = true; paused = false; budget = 0; updateHUD(); break;
     case 'close': closePanel(); break;
     case 'cancel-tool': clearTool(); break;
     case 'deselect': patrolStart=null; clearance=null; selected = null; showReach(null); renderer.setSelected(null); if (renderer.unit) renderer.selectUnit(null); else updateInspector(); break;
@@ -2991,11 +3049,24 @@ async function action(name, el = null) {
   }
 }
 
+/** Forms of the governed town become orders: the fields by name, whole numbers as numbers. */
+document.addEventListener('submit', ev => {
+  const form = ev.target.closest?.('[data-order-form],[data-face-find]'); if (!form) return;
+  ev.preventDefault(); if (form.hasAttribute('data-face-find')) return;
+  const c = { type: form.dataset.orderForm, ...Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, form.elements[k].type === 'number' ? Math.trunc(Number(v)) : v])) };
+  if (form.dataset.case) Object.assign(c, { case: form.dataset.case, way: form.dataset.way });
+  issue(c);
+});
+document.addEventListener('input', ev => { if (ev.target.closest?.('[data-face-find]') && ev.target.name === 'find') { polityState.find = ev.target.value; polityState.face = null; renderPanel(); } });
 document.addEventListener('click', ev => {
   const b = ev.target.closest('button');
   if (!b || b.disabled) return;
   try {
-    if (b.dataset.rebind) {
+    if (b.dataset.order) { if (b.getAttribute('aria-disabled') === 'true') notify(b.dataset.refused, true); else issue(JSON.parse(b.dataset.order)); }
+    else if (b.dataset.face) { polityState.face = b.dataset.face; openPanel('faces'); }
+    else if (b.hasAttribute('data-desk-all')) { polityState.all = true; renderPanel(); }
+    else if (b.dataset.purposeGo) { polityState.purpose = b.dataset.purposeGo; openPanel('government'); }
+    else if (b.dataset.rebind) {
       rebinding = b.dataset.rebind;
       $('#key-status').textContent = `Press a key for ${KEY_COMMANDS[rebinding][0]}; Escape cancels.`;
     }
@@ -3117,7 +3188,9 @@ document.addEventListener('change', ev => {
   else if (el.id === 'atlas-location') {
     const place = atlasPlace(el.value);
     if (place) { atlas.selected = place.id; atlas.dirty = true; showAtlasPlace(place); }
-  } else if (el.dataset.policy) issue({ type: el.dataset.policy, enabled: el.checked });
+  } else if (el.hasAttribute('data-purpose')) { polityState.purpose = el.value; renderPanel(); }
+  else if (el.hasAttribute('data-face-kind')) { polityState.kind = el.value; polityState.find = ''; renderPanel(); }
+  else if (el.dataset.policy) issue({ type: el.dataset.policy, enabled: el.checked });
   else if (el.id === 'day-seconds') { settings.daySeconds=Number(el.value); persistSettings(); updateHUD(); }
   else if (el.id === 'feast-cards') { settings.feastCards=el.checked; persistSettings(); if(!el.checked) $('#feast-card')?.remove(); }
   else if (el.dataset.standingKind) { settings.standing = { ...settings.standing, [el.dataset.standingKind]: el.value || undefined }; persistSettings(); updateHUD(true); if (panel) renderPanel(); }
@@ -3160,7 +3233,7 @@ $('#import-file').addEventListener('change', async ev => {
     const text = await file.text();
     if (!current()) return;
     if (file.name.endsWith('.robject')) {
-      if (!started) throw new Error('Take office before importing a blueprint.');
+      if (!started) throw new Error('Begin a campaign before importing a blueprint.');
       const object = loadObject(text, world);
       if (!current()) return;
       if (panel) closePanel();
@@ -3362,18 +3435,18 @@ function loop(time) {
   // In the opening chapters the calendar waits for an order the guide has asked for.
   if (started && !paused && !panel && holds(world, guideNow())) { paused = true; budget = 0; notify(`The calendar waits. ${guideNow().step.label}, or skip the step.`, false, 'clepsydra'); updateHUD(); }
   if (started && !remote.view && !paused && !document.hidden) {
-    budget += elapsed * dayRate(speed,settings.daySeconds);
+    budget += elapsed * dayRate(quiet ? 5 : speed,settings.daySeconds);
     const term = campaignGoals(world)?.years * 360;
     const threat=world.settlement?.world?.threats[0];
     // Stop at the delegation's return even at maximum speed. Resuming after
     // closing the chapter must let the player work on a blocked option.
     const story = world.day < STORY_LIMIT && budget >= 1 ? storyClock(world) : null;
     const visit = story && !story.done && story.ready > world.day ? story.ready : Infinity;
-    const days = contactStep(threat,world.day,Math.min(visit-world.day, guideNow()?.step.kind === 'time' ? 1 : 32, Math.floor(budget), term > world.day ? term - world.day : Infinity));
+    const days = contactStep(threat,world.day,Math.min(visit-world.day, quiet || guideNow()?.step.kind === 'time' ? 1 : 32, Math.floor(budget), term > world.day ? term - world.day : Infinity));
     if (days) {
       budget -= days;
       try {
-        advance(world, days);
+        advance(world, days); watchPolity();
         if (world.day === visit) {
           paused = true; budget = 0;
           if (!panel && !document.querySelector('dialog[open]') && !document.body.classList.contains('photo')) openStory();

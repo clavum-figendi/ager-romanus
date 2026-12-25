@@ -46,9 +46,14 @@ export const portAt = at => ({ at, via: [NAMES.reduce((best, n) => kilometres(at
 export const SAILING_KM_PER_DAY = 110;
 export const sailingDays = (from, to) => Math.ceil(seaKilometres(from, to) / SAILING_KM_PER_DAY) + 2;
 const joined = (a, b) => LANES.some(([x, y]) => (x === a && y === b) || (y === a && x === b));
-/** The [lon, lat] course between two ports, for drawing a voyage on the world map. */
-export function seaRoute(from, to) {
+/** The waters a voyage between two ports crosses, by name, in order. */
+export function seaCourse(from, to) {
   const { m, n } = passage(from, to), course = [m];
   for (let at = m; at !== n; course.push(at)) at = NAMES.find(k => joined(at, k) && Math.abs(LEGS[m][at] + LEGS[at][k] + LEGS[k][n] - LEGS[m][n]) < 1e-6);
-  return [from.at, ...(m === n ? [] : course.map(k => WAYPOINTS[k])), to.at];
+  return course;
+}
+/** The [lon, lat] course between two ports, for drawing a voyage on the world map. */
+export function seaRoute(from, to) {
+  const course = seaCourse(from, to);
+  return [from.at, ...(course.length > 1 ? course.map(k => WAYPOINTS[k]) : []), to.at];
 }

@@ -11,6 +11,8 @@ import { resolveLivingDecision, livingDecisionIssue } from './living.js';
 import { publishHealth } from './settlement.js';
 import { PLACE_COORDINATES } from './settlement-catalog.js';
 import { TOWNS } from './towns.js';
+import { publishSociety, reconcileSociety } from './society.js';
+import { harbourOf } from './seaways.js';
 import { realmDefence, peopleDef } from './realm.js';
 import { armiesOf } from './wars.js';
 import { settle } from './battle.js';
@@ -289,7 +291,26 @@ function livestock(w, ctx) {
   }
 }
 
+/** Under a constitution there is one register, the household groups: this only copies its count. Nobody is made richer by a number, and those who run go somewhere. */
+function register(w, ctx) {
+  const s = w.settlement.world, group = w.society.groups.find(g => g.legalCondition === 'enslaved' && g.count), hard = group && (group.food < 60 || w.day % YEAR >= 90 && w.day % YEAR < 150);
+  if (group && group.count > 6 && roll(w, 'world-runaways', w.day, 100) < (hard ? 6 : 2)) {
+    const fled = 1 + roll(w, 'world-runaway-count', w.day, 3), where = harbourOf(w) ? 'A boat is missing too.' : 'Shepherds saw them on the high pastures.'; loseHeads(w, group, fled); ctx.refresh?.();
+    ctx.report?.('population', 'Missing at the morning count', `${fled} who worked the estates did not come when they were called. ${where} Their names are written on a board at the gate.`, 'info');
+  }
+  s.enslaved = group?.count ?? 0;
+}
+/** Takes people out of a household group and its stratum together. */
+export function loseHeads(w, g, n) { const q = Math.min(n, g.count - 1); if (q <= 0) return 0; reconcileSociety(w); g.count -= q; w.cohorts[g.cohort].count -= q; w.society.aggregate.find(a => a.id === g.cohort).count -= q; return q; }
+/** An illness goes from house to house: the crowded and the ill-fed first. It kills, and it leaves the rest weak. */
+function sicken(w, severity, ctx) {
+  const crowd = Math.max(0, Math.floor((w.population - w.housing) * 100 / Math.max(1, w.housing))); let dead = 0;
+  for (const g of w.society.groups) if (g.count > 1) { const risk = severity * (g.cohort === 3 ? 3 : 6) + Math.floor((100 - g.food) / 5) + Math.min(20, crowd); dead += loseHeads(w, g, Math.floor((g.count * risk + roll(w, 'sickness', `${w.day}-${g.id}`, 1000)) / 1000)); g.health = clamp(g.health - severity * 4, 0, 100); }
+  publishSociety(w); ctx.refresh?.();
+  if (dead) ctx.report?.('population', 'Fever and funerals', `${dead} ${dead === 1 ? 'person has' : 'people have'} died this month. Cypress stands at the doors of the houses that lost them.`, 'urgent');
+}
 function enslavement(w, ctx) {
+  if (w.constitution) { register(w, ctx); return; }
   const s = w.settlement.world, ratio = Math.floor(s.enslaved * 100 / Math.max(1, w.population));
   w.cohorts[3].wealth += s.enslaved;
   if (ratio > 12) { bump(w, [-1, 0, 0]); if (w.day % YEAR === 0) ctx.report?.('population', 'Free labourers undercut', 'Owners work their estates with enslaved hands; free day labourers find less work and lower wages.', 'info'); }
@@ -317,7 +338,7 @@ export function monthlyWorld(w, ctx) {
     s.epidemic = { until: w.day + 90, severity: Math.max(1, 3 + odds.severity - care), source: dated?.source ?? null };
     if (!addPetition(w, 'pestilence', ctx)) ctx.report?.('population', 'Pestilence in the town', 'Sickness spreads through the crowded quarters.', 'urgent');
   }
-  if (s.epidemic) { publishHealth(w, -s.epidemic.severity); if (w.day >= s.epidemic.until) { s.epidemic = null; ctx.report?.('population', 'The pestilence passes', 'The sick recover and the markets fill again.', 'info'); } }
+  if (s.epidemic) { if (w.constitution) sicken(w, s.epidemic.severity, ctx); else publishHealth(w, -s.epidemic.severity); if (w.day >= s.epidemic.until) { s.epidemic = null; ctx.report?.('population', 'The pestilence passes', 'The sick recover and the markets fill again.', 'info'); } }
   if (w.options.scenario === 'sicily-agyrium' && ((year === ETNA && doy === 60) || roll(w, 'world-etna', w.day, 600) === 0) && !w.decisions.some(d => d.kind === 'prodigy')) {
     w.cohorts[1].wealth -= Math.floor(w.cohorts[1].wealth * 15 / 100); publishHealth(w, -3);
     if (!addPetition(w, 'prodigy', ctx)) ctx.report?.('environment', 'Etna erupts', 'Ash falls on the fields.', 'urgent');
@@ -331,7 +352,11 @@ export function monthlyWorld(w, ctx) {
   enslavement(w, ctx);
   // Rome's calls and returning veterans wait for room at the council rather than lapse.
   const index = Math.floor(w.day / YEAR), o = s.owed;
-  if (italy && doy >= 150 && o.captives < index && CAPTIVES.some(e => e.yearBCE === year) && addPetition(w, 'captives', ctx)) o.captives = index;
+  if (italy && doy >= 150 && o.captives < index && CAPTIVES.some(e => e.yearBCE === year)) {
+    // Under a constitution this is no question for you: it is what other men do.
+    if (w.constitution) { ctx.report?.('economy', 'Dealers on the road', `${CAPTIVES.find(e => e.yearBCE === year).text} The dealers come through with a column of people roped in pairs. Some of the landowners go out to meet it.`, 'info'); o.captives = index; }
+    else if (addPetition(w, 'captives', ctx)) o.captives = index;
+  }
   if (LATIN.includes(w.options.scenario) && doy >= 60 && o.contingent < index && addPetition(w, 'contingent', ctx)) o.contingent = index;
   if (s.war && !w.living.war && w.options.scenario !== 'sicily-agyrium') o.veterans = true;
   if (o.veterans && addPetition(w, 'veterans', ctx)) o.veterans = false;

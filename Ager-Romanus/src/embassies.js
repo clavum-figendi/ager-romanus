@@ -133,6 +133,8 @@ const market = {
 };
 
 export function storyFor(w) {
+  // A town with a constitution has matters of its own, each with an owner (src/polity/matters.js).
+  if (w.constitution) return null;
   if (!w.civic?.roll || !hasTownSupply(w) || !republicanGovernance(w)) return null;
   // World-editor exports deliberately discard journals. Do not reopen a
   // story whose orders have already been baked into an authored origin.

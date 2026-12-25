@@ -16,7 +16,7 @@
 // one nearest it (the same patron family at Rome, the same trade, the same stock, a seat in the same colleges) and,
 // among those, the stronger. A loan from your purse binds one to your house for some years whatever its leanings.
 import {roll} from './kernel.js';
-import {housesFor} from './towns.js';
+import {leadingHouses} from './towns.js';
 import {FASTI} from './fasti.js';
 
 const YEAR = 360;
@@ -38,7 +38,7 @@ const ageOf = (w, born) => Math.floor((w.day - born) / YEAR);
 const nomen = name => name.split(' ')[1];
 const death = age => age < 50 ? 12 : age < 60 ? 40 : age < 70 ? 80 : 180;
 export const housesOf = w => w.settlement?.realm?.houses ?? null;
-const houseOfActor = (w, actor) => housesOf(w)?.find(h => h.actor === actor) ?? null;
+export const houseOfActor = (w, actor) => housesOf(w)?.find(h => h.actor === actor) ?? null;
 
 function house(w, id, name, trade, origin, born) {
   return { id, actor: '', backs: -1, bound: 0, name, born, heir: -1, land: 60 + roll(w, 'house-land', id, 60), clients: 4 + roll(w, 'house-clients', id, 8), priest: '', patron: PATRONS[roll(w, 'house-patron', id, PATRONS.length)], trade, origin, risen: w.day };
@@ -46,7 +46,7 @@ function house(w, id, name, trade, origin, born) {
 /** The houses as the campaign opens: the campaign's six (towns.js) and yours. */
 export function createTownHouses(w) {
   const s = w.society, seats = ['fabia', 'junius', 'terentia'];
-  const list = housesFor(w.options.scenario).map(([name, trade, origin], i) => {
+  const list = leadingHouses(w).map(([name, trade, origin], i) => {
     const age = 30 + roll(w, 'house-age', i, 31), born = w.day - age * YEAR, h = house(w, i, name, trade, origin, born);
     h.actor = seats[i] ?? ''; h.land = 100 + roll(w, 'house-land', i, 201); h.clients = 8 + roll(w, 'house-clients', i, 25); h.priest = ['pontifex', '', 'augur', '', 'pontifex', ''][i]; h.risen = 0;
     if (age >= 38 && roll(w, 'house-heir', i, 4)) h.heir = born + (22 + roll(w, 'house-heir-age', i, 14)) * YEAR;
@@ -72,8 +72,6 @@ function follow(w, list) {
   }
   return moved;
 }
-/** A town saved before the houses took sides: each is given its place now. */
-export function upgradeTownHouses(w) { const list = housesOf(w); if (!list?.some(h => !Object.hasOwn(h, 'backs'))) return; for (const h of list) Object.assign(h, { backs: h.backs ?? -1, bound: h.bound ?? 0 }); follow(w, list); }
 /** The house a council house follows, or null for one that stands itself. */
 export const followed = (w, h) => h.backs < 0 ? null : housesOf(w).find(x => x.id === h.backs) ?? null;
 /** Votes a house's followers bring it. */
@@ -97,7 +95,14 @@ export function rivalGains(w, actor, lean) {
   const h = houseOfActor(w, actor); if (!h) return;
   if (lean === 'landowners') h.land = Math.min(4000, h.land + LAND_LOT); else if (lean === 'people') h.clients = Math.min(400, h.clients + 2);
 }
-export const buyLandIssue = (w, coins) => coins < LAND_PRICE ? `${LAND_LOT} iugera cost ${LAND_PRICE} coins from the family purse.` : null;
+/** An estate that another landed family would sell: the poorest soil first, and never the seller’s last. */
+export function forSale(w) {
+  const you = w.society.actors.find(a => a.id === w.society.player).group, held = Map.groupBy(w.society.tenures, t => t.owner), area = t => w.estates.find(e => e.id === t.estate);
+  return w.society.tenures.filter(t => t.owner !== you && !t.tenant && held.get(t.owner).length > 1 && w.society.groups.some(g => g.id === t.owner && g.cohort === 3)).sort((a, b) => area(a).soil - area(b).soil || a.estate - b.estate)[0] ?? null;
+}
+/** What a farm costs: by its size, at the going rate for a lot. */
+export const farmPrice = (w, t) => { const e = w.estates.find(x => x.id === t.estate); return LAND_PRICE + Math.floor(e.area * e.soil * 6 / 100); };
+export const buyLandIssue = (w, coins) => w.constitution ? forSale(w) ? coins < farmPrice(w, forSale(w)) ? `The farm costs ${farmPrice(w, forSale(w))} coins from the family purse.` : null : 'Nobody is selling a farm this season.' : coins < LAND_PRICE ? `${LAND_LOT} iugera cost ${LAND_PRICE} coins from the family purse.` : null;
 export function buyLand(w) { const h = houseOfActor(w, w.society.player); h.land = Math.min(4000, h.land + LAND_LOT); return h; }
 
 /** Fill a vacant priesthood: your house if the priests favour it and holds none, else the strongest house without one. */
@@ -148,7 +153,7 @@ export function townHousesYear(w, ctx) {
 }
 export function validateTownHouses(w, requireState, int) {
   const list = housesOf(w), keys = o => Object.keys(o).sort().join(), s = w.society;
-  requireState(Array.isArray(list) && list.length === housesFor(w.options.scenario).length + 1 && list.every(h => keys(h) === 'actor,backs,born,bound,clients,heir,id,land,name,origin,patron,priest,risen,trade'
+  requireState(Array.isArray(list) && list.length === leadingHouses(w).length + 1 && list.every(h => keys(h) === 'actor,backs,born,bound,clients,heir,id,land,name,origin,patron,priest,risen,trade'
     && Number.isSafeInteger(h.bound) && h.bound >= 0 && (h.actor ? h.backs === -1 && h.bound === 0 : list.some(x => x.actor && x.id === h.backs))
     && int(h.id) && typeof h.name === 'string' && h.name.length <= 60 && Number.isSafeInteger(h.born) && h.born <= w.day && Number.isSafeInteger(h.heir) && h.heir <= w.day && int(h.land, 0, 4000) && int(h.clients, 0, 400)
     && PRIESTHOODS.includes(h.priest) && PATRONS.includes(h.patron) && TRADES.includes(h.trade) && ORIGINS.includes(h.origin) && int(h.risen, 0, w.day) && (h.actor === '' || s.actors.some(a => a.id === h.actor))), 'town houses');

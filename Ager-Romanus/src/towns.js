@@ -337,7 +337,7 @@ export const TOWNS = deepFreeze({
     hazards: ['quake', 'tempest'],
     harbour: { at: [22.88, 37.91], via: ['gulf', 'saronic'] },
     town: 'Corinth', place: 'corinth', atlas: 'corinth-isthmus', founded: 44, start: 44,
-    // The rival houses: the Babbii, a freedman family who gave Corinth its monuments (Cn. Babbius Philinus), and Antony's freedman Hipparchus, who settled there (Plutarch, Antony 67); Heius is invented.
+    // The rival houses bear names of the first magistrates on the colony's coins: L. Aeficius Certus in 44–43, C. Heius Pamphilus soon after, and Antony's freedman Hipparchus (Plutarch, Antony 67). Cn. Babbius Philinus, whose monument stands in the forum, belongs some forty years later.
     // The six leading houses: the first three stand for office, the rest sit in the council and wait their turn.
     // Strabo says Caesar settled Corinth mostly with freedmen (8.6.23).
     houses: [['Gnaeus Babbius', 'oil', 'freedman'], ['Marcus Antonius', 'cloth', 'freedman'], ['Gaius Heius', 'wine', 'freedman'], ['Lucius Castricius', 'amphorae', 'freedman'], ['Publius Caninius', 'oil', 'colonist'], ['Gaius Iulius', 'cloth', 'freedman']],
@@ -480,6 +480,10 @@ const OSTIA_HOUSES = Object.freeze([['Publius Lucilius', 'grain', 'colonist'], [
 export const SCENARIO_HOUSES = Object.freeze({ colony: OSTIA_HOUSES, harbor: OSTIA_HOUSES, 'wartime-218': OSTIA_HOUSES,
   'generated-colony': Object.freeze([['Quintus Fabius', 'grain', 'colonist'], ['Lucius Junius', 'wool', 'colonist'], ['Publius Terentius', 'wine', 'colonist'], ['Gaius Arrius', 'oil', 'colonist'], ['Titus Rubrius', 'iron', 'colonist'], ['Aulus Furius', 'cloth', 'colonist']]) });
 /** A campaign's six leading houses besides the player's own, or an empty list. */
+/** Names that do not belong to a town at its date, and who stands there instead. The older rules, which the Rust core shares, keep the first list. */
+const RENAMED = Object.freeze({ 'aquileia-181': { 'Titus Annius': 'Lucius Carminius' }, 'puteoli-194': { 'Titus Annius': 'Publius Avianius' }, 'corinth-44': { 'Gnaeus Babbius': 'Lucius Aeficius' } });
+/** The leading houses of a campaign’s town. */
+export const leadingHouses = w => { const swap = w.options.constitutionRevision ? RENAMED[w.options.scenario] : null, list = housesFor(w.options.scenario); return swap ? list.map(([name, ...rest]) => [swap[name] ?? name, ...rest]) : list; };
 export const housesFor = id => townOf(id)?.houses ?? (Object.hasOwn(SCENARIO_HOUSES, id) ? SCENARIO_HOUSES[id] : []);
 /** Towns whose maps are read from a declarative spec (the others have hand-written makers). */
 export const SITE_ATLASES = Object.freeze(Object.fromEntries(Object.values(TOWNS).filter(t => t.map).map(t => [t.atlas, t.place])));

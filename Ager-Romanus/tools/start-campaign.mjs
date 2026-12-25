@@ -19,12 +19,15 @@ import {ECONOMY_REVISION} from '../src/frontier-economy.js';
 import {CHRONICLE_REVISION} from '../src/living.js';
 import {HAZARD_REVISION} from '../src/fire.js';
 
+import {CIVIC_REVISION} from '../src/civic-year.js';
+import {CONSTITUTION_REVISION} from '../src/polity/index.js';
 import {FISCAL_REVISION} from '../src/civic-costs.js';
 
 const base = frontierContent(bundledContent());
 /** The campaigns the title screen offers, in alphabetical order. */
 export const scenarios = [...Object.keys(expandedContent(base).scenarios),'generated-colony'].sort();
-export function startCampaign(scenario,{difficulty = 'normal',seed = 240,era = 0,fiscalRevision = FISCAL_REVISION} = {}) {
+/** `constitution: false` leaves out the government of the town: the older modules can then be tested by themselves, with every power in one hand. No player ever gets such a campaign. */
+export function startCampaign(scenario,{difficulty = 'normal',seed = 240,era = 0,fiscalRevision = FISCAL_REVISION,constitution = true,charter = 'citizen'} = {}) {
   let content = enlargedContent(expandedContent(scenario === SICILY_ID ? provincialContent(base,{revision:'coverage-v1'}) : base));
   if (scenario === 'fregellae-209') content = fregellaeContent(content);
   const options = {scenario,content,...(era ? {era} : {}),...newCampaignRuleOptions(),historyMode:'grounded',
@@ -33,10 +36,11 @@ export function startCampaign(scenario,{difficulty = 'normal',seed = 240,era = 0
     hazardRevision:HAZARD_REVISION,settlementRevision:SETTLEMENT_REVISION};
   if (fiscalRevision) options.fiscalRevision = fiscalRevision;
   if (scenario === 'generated-colony') {
-    options.founding = {charter:'citizen',rite:'terrain',auspices:'proceed'};
+    options.founding = {charter,rite:'terrain',auspices:'proceed'};
     content = options.content = surveyContent(content,suggestedLandscape(seed));
   }
   if (difficulty !== 'normal') options.difficulty = difficulty;
-  if (scenario === 'generated-colony' || Object.hasOwn(mandates,scenario)) options.civicRevision = 'civic-v6';
+  if (scenario === 'generated-colony' || Object.hasOwn(mandates,scenario)) options.civicRevision = CIVIC_REVISION;
+  if (constitution && options.civicRevision) options.constitutionRevision = CONSTITUTION_REVISION;
   return createWorld(seed,{...options,content:openingContent(content,createWorld(seed,options))});
 }

@@ -4,6 +4,7 @@
 // close with the full voice. What can be truthfully said is read from the town; the weights are the game's.
 //
 // The order carries only what the speaker chose and how well he was heard. This module works out what it was worth.
+import { PURPOSES } from './polity/purposes.js';
 import { latest } from './civic-year.js';
 import { foodSummary } from './food-summary.js';
 import { getBuildings } from './content.js';
@@ -78,12 +79,12 @@ export function linesFor(w, part, lines = '') {
       ? line('Works', `Walk through your town. This year we finished ${list(t.works.slice(0, 3).map(n => 'the ' + n))}. Your own hands were paid for it.`, [2 + Math.min(2, t.works.length), 2, 0])
       : line('Works', 'You have seen the scaffolding, neighbours. No year in memory has seen so much built for this town.', [3, 2, 0], { boast: 'he had built for you!' }),
     t.coins >= 1200 && t.tax <= 10
-      ? line('Accounts', `The chest holds ${t.coins.toLocaleString('en')} coins, and I have not taken more than ${t.tax} in the hundred to fill it. The tablets hang in the forum.`, [1, 4, 1])
+      ? line('Accounts', `The chest holds ${t.coins.toLocaleString('en')} coins${w.constitution ? ', and nobody was asked for a levy to fill it' : `, and I have not taken more than ${t.tax} in the hundred to fill it`}. The tablets hang in the forum.`, [1, 4, 1])
       : line('Accounts', 'The public chest is sound, and nobody has been asked for more than his share.', [1, 3, 0], { boast: 'the chest was sound!' })
   ];
   if (part === 2) return [
     line('Bread for all', 'Hold me to this: while I sit in that chair, this town will eat. If in half a year a child goes hungry here, come to my door.', [5, -1, 0], { pledge: 'bread' }),
-    line('A tenth and no more', 'I will not have the assessment pass a tenth. Not this season, not for anybody’s column of soldiers. Let it be cut in bronze.', [1, 5, 0], { pledge: 'tenth' }),
+    w.constitution ? line('No levy on property', 'Nobody will come to your door with a tablet and a purse. Not this season, not for anybody’s column of soldiers. Let it be cut in bronze.', [1, 5, 0], { pledge: 'tenth' }) : line('A tenth and no more', 'I will not have the assessment pass a tenth. Not this season, not for anybody’s column of soldiers. Let it be cut in bronze.', [1, 5, 0], { pledge: 'tenth' }),
     line('What the gods are owed', 'We have asked much of heaven. Before half a year is out there will be a feast or games for Jupiter, Juno and Minerva, and I will see to it.', [2, 1, 5], { pledge: 'gods' })
   ];
   if (part === 3) {
@@ -137,21 +138,23 @@ export function giveSpeech(w, c, ctx) {
 }
 export const PLEDGES = Object.freeze({
   bread: { promise: 'that nobody would go hungry within the half-year', group: 0, kept: (w) => foodSummary(w) >= 90 },
-  tenth: { promise: 'an assessment of no more than a tenth for half a year', group: 1, kept: (w, since) => w.taxRate <= 10 && !w.journal.some(e => e.day >= since && e.command.type === 'tax' && e.command.rate > 10) },
+  tenth: { promise: 'an assessment of no more than a tenth for half a year', group: 1, kept: (w, since) => w.constitution ? !w.constitution.decrees.some(d => d.terms.purpose === 'levy' && d.until - PURPOSES.levy.days >= since) : w.taxRate <= 10 && !w.journal.some(e => e.day >= since && e.command.type === 'tax' && e.command.rate > 10) },
   gods: { promise: 'a feast or games for the gods within the half-year', group: 2, kept: (w, since) => w.lastFestival >= since || (lastGames(w)?.day ?? -1) >= since }
 });
+/** A promise in the words that fit the town: where there is no standing tax, nobody promises a rate. */
+const promised = (w, key) => key === 'tenth' && w.constitution ? { ...PLEDGES.tenth, promise: 'that there would be no levy on property for half a year' } : PLEDGES[key];
 /** The promise now running, from the last speech. */
 export function pledgeRunning(w) {
   const last = lastSpeech(w);
   if (!last || w.day >= last.day + PLEDGE_DAYS) return null;
   const key = linesFor(w, 2)[last.command.lines[2]].pledge;
-  return { ...PLEDGES[key], key, due: last.day + PLEDGE_DAYS, holds: PLEDGES[key].kept(w, last.day) };
+  return { ...promised(w, key), key, due: last.day + PLEDGE_DAYS, holds: PLEDGES[key].kept(w, last.day) };
 }
 /** Half a year later the town holds the speaker to his word, in office or out of it. */
 export function contioDay(w, ctx) {
   for (const { day, command } of spoken(w)) {
     if (day + PLEDGE_DAYS !== w.day) continue;
-    const pledge = PLEDGES[linesFor(w, 2)[command.lines[2]].pledge], kept = pledge.kept(w, day);
+    const pledge = promised(w, linesFor(w, 2)[command.lines[2]].pledge), kept = pledge.kept(w, day);
     move(w, [0, 1, 2].map(i => i === pledge.group ? kept ? 4 : -7 : kept ? 0 : -1));
     ctx.report('politics', kept ? 'You kept your word' : 'He promised us in the forum', `Half a year ago you promised ${pledge.promise}. ${kept ? 'It was done, and it is remembered.' : 'It was not done. They say your own words back to you in the street.'}`, 'significant');
   }

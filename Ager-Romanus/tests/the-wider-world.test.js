@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { startCampaign, scenarios } from '../tools/start-campaign.mjs';
+import { startCampaign, scenarios } from './helpers/free-town.mjs';
 import { advance, command, stateHash, validateWorld, playReplay, exportReplay } from '../src/sim.js';
 import { getBuildings } from '../src/content.js';
 import { armiesOf, miles, named, ARMIES } from '../src/wars.js';
@@ -40,11 +40,6 @@ test('neighbours grow, go hungry and quarrel; the record holds and replays to th
     assert.equal(stateHash(playReplay(exportReplay(w))), stateHash(w), id);
   }
   for (const s of ['hungry', 'quarrel', 'refugees']) assert.ok(seen.has(s), s); assert.ok(grew && shrank);
-});
-test('an older rule set has no peers, no callers and no journeys', () => {
-  const w = startCampaign('colony'); w.options.civicRevision = 'civic-v4'; delete w.peers; delete w.battles;
-  assert.ok(validateWorld(w)); assert.deepEqual(callers(w), []); assert.deepEqual(gateScenes(w), []); assert.equal(atTheWall(w), null);
-  assert.equal(command(w, { type: 'visit.go', to: ROME }).ok, false); assert.equal(neighboursPanel(w), '');
 });
 test('every petition of the neighbours can be answered in every way', () => {
   for (const [kind, p] of Object.entries(PEER_PETITIONS)) for (const choice of p.choices) {

@@ -1,0 +1,15 @@
+{
+ "tarraco-218": { "scipios": { "commander": ["Gnaeus Cornelius Scipio"] }, "leaderless": { "acting-commander": ["Lucius Marcius"] }, "commanders": { "commander": ["Gaius Claudius Nero"] } },
+ "palma-123": { "post": { "metellus": ["Quintus Caecilius Metellus"] } },
+ "placentia-218": { "founding": { "commissioners": ["Gaius Lutatius", "Gaius Servilius", "Marcus Annius"] } },
+ "placentia-190": { "founding": { "commissioners": ["Marcus Atilius Serranus", "Lucius Valerius Flaccus", "Lucius Valerius Tappo"] } },
+ "aquileia-181": { "founding": { "commissioners": ["Publius Scipio Nasica", "Gaius Flaminius", "Lucius Manlius Acidinus"] } },
+ "aquileia-169": { "reform": { "commissioners": ["Titus Annius Luscus", "Publius Decius Subulo", "Marcus Cornelius Cethegus"] } },
+ "carteia-171": { "founding": { "enroller": ["Lucius Canuleius"] } },
+ "puteoli-194": { "founding": { "founders": ["Tiberius Sempronius Longus", "Marcus Servilius", "Quintus Minucius Thermus"] } },
+ "puteoli-105": { "settled": { "chief-magistrate": ["Numerius Fufidius", "Marcus Pullius"] } },
+ "narbo-118": { "founding": { "founders": ["Lucius Licinius Crassus"] } },
+ "carthage-122": { "founding": { "founders": ["Gaius Sempronius Gracchus", "Marcus Fulvius Flaccus", "Gaius Papirius Carbo"] } },
+ "corinth-44": { "settled": { "duovir": ["Lucius Aeficius Certus", "Gaius Iulius"] } },
+ "lugdunum-43": { "founding": { "founders": ["Lucius Munatius Plancus", "Marcus Aemilius Lepidus"] } }
+}

@@ -1,5 +1,6 @@
 // The guide of the first year: the card that stays on the map, the stakes in the briefing and on the Goals page, and
 // the settlers' conditions on the People page. HTML only.
+import { firstLines } from './polity-ui.js';
 import { ico } from './icons.js';
 import { escapeHTML as e, outOfOffice, seatOf } from './view.js';
 import { CHAPTERS, stakes } from './first-year.js';
@@ -32,6 +33,7 @@ export function guideCard(w, now, { ground, paused, compact, folded }) {
 
 /** What is at stake, for the briefing before the first day. Plain text lines. */
 export function stakesLines(w) {
+  if (w.constitution) return firstLines(w);
   const s = stakes(w); if (!s) return [];
   const powers = 'public money, works and taxes';
   return [

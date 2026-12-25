@@ -9,7 +9,7 @@ import {advance, command, loadWorld, saveWorld, stateHash, exportReplay, playRep
 import {foodSummary} from '../src/food-summary.js';
 import {houseCapacity} from '../src/settlement.js';
 import {districtNote} from '../src/district.js';
-import {startCampaign} from '../tools/start-campaign.mjs';
+import {startCampaign} from './helpers/free-town.mjs';
 
 test('Fregenae lies on the strand between the sea and the lagoon', () => {
   const {lon,lat}=ATLAS_PLACES.find(p=>p.id==='fregenae');

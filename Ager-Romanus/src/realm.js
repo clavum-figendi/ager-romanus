@@ -11,11 +11,14 @@ import { functioning } from './built.js';
 import { getBuildings } from './content.js';
 import { changePublic, consumeCommodity, produceCommodity, publicStock } from './logistics.js';
 import { TOWNS, townOf, eraOf } from './towns.js';
-import { sailingDays } from './sea-lanes.js';
+import { EMPORIA } from './emporia.js';
+import { harbourOf, mishap, sailing } from './seaways.js';
+import { isNeighbour } from './neighbourhood.js';
 import { nameOf, bump, working } from './settlement-story.js';
 import { splitTenantFamily, termOf } from './society.js';
 import { createTownHouses, validateTownHouses, housesOf } from './town-houses.js';
 import { validateInscriptions } from './inscriptions.js';
+import { mayTreat } from './polity/decrees.js';
 import { greekCity, createHouse, houseIssue, executeHouse, houseYear, houseDay, HOUSE_ACTS, SACRA, sacraIssue, executeSacra, sacraDay, enrolIssue, executeEnrol, enfranchise, incolae, validateHouse, purse, pay } from './house.js';
 
 const YEAR = 360;
@@ -37,28 +40,23 @@ export const CARGO = Object.freeze(['wine', 'oil', 'cloth', 'tiles', 'amphorae',
 export const IMPORTS = Object.freeze(['wine', 'oil', 'salt', 'cloth', 'copper', 'tin', 'dye', 'amber']);
 export const HIRED_HOLD = Object.freeze({ road: 120, river: 150, sea: 150 });
 export const MAX_VOYAGES = 6;
-/** Home waters of a campaign with no harbour of its own in the registry: the mouth of the Tiber. */
-const OSTIA = Object.freeze({ at: [12.29, 41.75], via: ['tyrrhenian'] });
-const emporium = (name, at, via, offers, seeks, closed, note) => ({ name, at, via, offers, seeks, closed, note,
-  days: Object.freeze({ default: sailingDays(OSTIA, { at, via }), ...Object.fromEntries(Object.entries(TOWNS).filter(([, t]) => t.harbour).map(([id, t]) => [id, sailingDays(t.harbour, { at, via })])) }) });
-/**
- * Distant markets reached only by sea. `closed` lists spans of years BCE when no Roman ship may put in: a war with the
- * city or its masters, a siege, a sack. `days` is the passage one way from each town's harbour by the sea lanes.
- */
-export const EMPORIA = Object.freeze([
-  emporium('Massalia', [5.37, 43.3], ['lion'], ['tin', 'wine'], ['oil', 'arms', 'finecloth'], [[49, 49]], 'Rome’s old Greek ally near the mouth of the Rhône. Tin from the Atlantic comes down the river to its quays. Caesar’s legates besieged it in 49 BCE.'),
-  emporium('Carthage', [10.32, 36.85], ['africa'], ['dye', 'cloth'], ['wine', 'timber', 'iron'], [[264, 241], [218, 201], [149, 45]], 'By the treaties a Roman may do and sell at Carthage whatever a citizen may (Polybius 3.24). Punic purple and textiles; no trade in wartime. Destroyed in 146 BCE. Gracchus’ colony of 122 was disowned within two years, and the city rose again only with Caesar’s colony of 44.'),
-  emporium('Rhodes', [28.22, 36.44], ['carpathian'], ['copper', 'wine'], ['oil', 'garum', 'bronze'], [[42, 42]], 'The great carrying port of the Aegean: Cypriot copper and Rhodian wine in stamped amphorae. Cassius took and plundered the city in 42 BCE.'),
-  emporium('Head of the Adriatic', [12.9, 45.45], ['histria'], ['amber'], ['wine', 'bronze', 'finecloth'], [], 'Venetic markets where Baltic amber reaches the sea after its long road south.'),
-  emporium('Syracuse', [15.29, 37.06], ['pachynus'], ['wine', 'cloth'], ['timber', 'iron', 'bronze'], [[264, 263], [214, 212]], 'Hiero’s kingdom was Rome’s friend from 263 BCE to his death; the city went over to Carthage in 214 and fell to Marcellus in 212. Afterwards it is the seat of the governor of Sicily.'),
-  emporium('Tarentum', [17.23, 40.47], ['tarentine'], ['cloth', 'dye'], ['iron', 'timber', 'arms'], [[282, 272], [212, 209]], 'Fine wool and purple from the shellfish of its inner sea. Hannibal held the town from 212 BCE until Fabius retook it in 209.'),
-  emporium('Gades', [-6.29, 36.53], ['gades'], ['tin', 'salt'], ['wine', 'oil', 'finecloth'], [[264, 241], [218, 206]], 'The Phoenician city beyond the Pillars: salt fish, and tin from the Atlantic coasts. A Carthaginian base until it came over to Rome in 206 BCE.'),
-  emporium('Athens', [23.64, 37.94], ['saronic'], ['oil'], ['wine', 'garum', 'timber'], [[87, 86]], 'Attic oil and the trade of the Piraeus. Sulla besieged the city and burned the port in 87–86 BCE.'),
-  emporium('Delos', [25.27, 37.4], ['cyclades'], ['dye', 'copper', 'cloth'], ['oil', 'wine', 'arms'], [[88, 87], [69, 30]], 'Apollo’s island, where the traders of the Aegean and of Italy meet; a free port under Athens from 166 BCE. Mithridates’ forces sacked it in 88 and pirates again in 69, and it did not recover.'),
-  emporium('Ephesus', [27.34, 37.94], ['icaria'], ['cloth', 'dye'], ['wine', 'oil', 'bronze'], [[88, 85]], 'The chief port of Asia, at the end of the road from the interior. In 88 BCE Mithridates had the Italians of the province killed; no Roman traded here until Sulla’s peace.'),
-  emporium('Alexandria', [29.9, 31.2], ['pharos'], ['cloth', 'dye'], ['wine', 'oil', 'timber', 'tin'], [[48, 47]], 'The Ptolemies’ capital, in friendship with Rome since 273 BCE: linen and the goods of the Red Sea. Caesar fought through its streets in 48–47.'),
-  emporium('Tyre', [35.2, 33.27], ['phoenicia'], ['dye', 'cloth'], ['wine', 'tin', 'iron'], [[192, 188]], 'Purple of the true Tyrian dye and Sidonian glass. A Seleucid city: closed to Romans during the war with Antiochus.'),
-]);
+/** Whose a port was, by the year: [until the year BCE, inclusive, and what was so]. */
+const MASTERS = Object.freeze({
+  Massalia: [[50, 'A free city and Rome’s ally.'], [1, 'Caesar took its arsenal, its ships and most of its land after the siege of 49.']],
+  Carthage: [[202, 'The Punic republic, with its fleet and its empire.'], [147, 'Bound by the peace of 201: ten warships, no war without Rome’s leave, and tribute for fifty years.'], [45, 'A field of ruins, under a curse.'], [1, 'A colony of Caesar’s settlers.']],
+  Rhodes: [[168, 'A free republic that polices the sea.'], [1, 'Poorer since Rome made Delos a free port in 167–166.']],
+  Syracuse: [[215, 'Under King Hiero, Rome’s ally.'], [1, 'The seat of the Roman governor.']],
+  Tarentum: [[210, 'An ally of Rome that keeps its Greek ways.'], [1, 'Plundered by Fabius in 209, and never what it was.']],
+  Gades: [[206, 'In Carthaginian hands.'], [50, 'An ally of Rome by treaty since 206.'], [1, 'Its people were made Roman citizens by Caesar in 49.']],
+  Athens: [[88, 'A free city, Rome’s friend.'], [1, 'Its walls and the Piraeus were burned by Sulla in 86.']],
+  Delos: [[167, 'Apollo’s island, governed by its own people.'], [1, 'Given to Athens in 167–166 as a free port.']],
+  Ephesus: [[197, 'Held by the Ptolemies.'], [190, 'Held by King Antiochus.'], [133, 'Under the kings of Pergamum.'], [1, 'In the Roman province of Asia.']],
+  Alexandria: [[1, 'The capital of the Ptolemies.']],
+  Tyre: [[201, 'Under the Ptolemies.'], [127, 'Under the Seleucid kings, since about 200.'], [1, 'Independent of the Seleucids since 126.']],
+});
+export { EMPORIA };
+/** What a shipmaster would say of a port in this year. */
+export const portNote = (e, year) => { const now = MASTERS[e.name]?.find(([until]) => year >= until)?.[1]; return now ? `${e.note} ${now}` : e.note; };
 /** What each neighbour sends along an open route, by position. */
 export const SPECIALTIES = Object.freeze(['wine', 'oil', 'salt', 'cloth']);
 // What a cult does for a town is told as what its people do. The game never says whether a god is pleased.
@@ -158,7 +156,7 @@ export const muleBusy = w => w.settlement.realm.voyages.filter(v => v.carrier ==
 const deity = (w, id) => w.settlement.realm.dedications.some(d => d.god === id);
 /** A temple dedicated to the god stands and works. */
 const favoured = (w, id) => w.settlement.realm.dedications.some(d => d.god === id && functioning(w.map.tiles[d.tile]));
-export const treatyAuthority = w => !!townOf(w.options.scenario)?.treaty || w.settlement.realm.sanctionUntil > w.day;
+export const treatyAuthority = w => w.constitution ? mayTreat(w) || w.settlement.realm.sanctionUntil > w.day : !!townOf(w.options.scenario)?.treaty || w.settlement.realm.sanctionUntil > w.day;
 /** Men kept from the fields by the garrison and the emergency levy. */
 // Hands away from work: the garrison, men lent to Rome, the levy in a tumult, and men sent out against a band.
 export const realmLabor = w => { const r = w.settlement?.realm; return r ? r.garrison + (r.lent.until > w.day ? r.lent.men : 0) + (r.tumultusUntil > w.day ? Math.floor(w.baseLabor / 2) : 0) + (w.settlement.world?.threats[0]?.sally ?? 0) : 0; };
@@ -177,13 +175,15 @@ export const landing = w => working(w, ['landing', 'harbor', 'fishery']) > 0;
 /** A market by index: the neighbours first, then the distant emporia. */
 export function marketOf(w, m) {
   const n = w.neighbors.length;
-  return m < n ? { name: w.neighbors[m].name, offers: [SPECIALTIES[m % 4]], seeks: [], distant: false } : { ...EMPORIA[m - n], distant: true };
+  return m < n ? { name: w.neighbors[m].name, offers: [SPECIALTIES[m % 4]], seeks: [], distant: false } : { ...EMPORIA[m - n], note: portNote(EMPORIA[m - n], yearOf(w)), distant: true };
 }
 export const marketCount = w => w.neighbors.length + EMPORIA.length;
 /** Days one way to a market by this kind of route, or null when no carrier can get there now. */
 export function passage(w, m, mode) {
   if (m < w.neighbors.length) return routeTo(w, m, mode)?.travelDays ?? null;
   const e = EMPORIA[m - w.neighbors.length], year = yearOf(w);
+  // Under a constitution a voyage goes water by water, each open or shut and slow or quick by itself; and one city has one record.
+  if (w.constitution) return mode !== 'sea' || isNeighbour(w, e.name) || e.closed.some(([from, to]) => year <= from && year >= to) ? null : sailing(w, e);
   return mode === 'sea' && w.routes.some(r => r.type === 'sea' && r.open && r.closedUntil <= w.day) && !e.closed.some(([from, to]) => year <= from && year >= to) ? e.days[w.options.scenario] ?? e.days.default : null;
 }
 /** Coins a cargo fetches: distance, an open route, a buyer who seeks it and Mercury raise the price; a glutted market lowers it. */
@@ -230,7 +230,7 @@ export function realmIssue(w, c) {
       if (c.kind === 'warship' && !a.levy) return fail('AUTHORITY', 'Only an office that can levy men may fit out a warship.');
       if (!working(w, v.yard === 'shipyard' ? ['shipyard'] : ['landing', 'harbor', 'shipyard', 'fishery'])) return fail('YARD', v.yard === 'shipyard' ? 'Sea-going ships need a working shipyard.' : 'Boats are built at a landing, quay or shipyard.');
       if (c.kind === 'barge' && !w.routes.some(x => x.type === 'river')) return fail('WATER', 'Barges need a river route.');
-      if ((c.kind === 'merchant' || c.kind === 'warship') && !w.routes.some(x => x.type === 'sea')) return fail('WATER', 'This town has no sea route.');
+      if ((c.kind === 'merchant' || c.kind === 'warship') && !(w.constitution ? harbourOf(w) : w.routes.some(x => x.type === 'sea'))) return fail('WATER', 'This town has no sea route.');
       if (r.fleet[c.kind] + r.yard.filter(y => y.kind === c.kind).length >= v.cap) return fail('LIMIT', `The town can keep at most ${v.cap} of these.`);
       if (r.yard.length >= 2) return fail('YARD', 'Two hulls are already on the slipways.');
       return w.treasury < v.coins || w.timber < v.timber ? fail('RESOURCES', `${v.name}: ${v.coins} coins and ${v.timber} timber.`) : null;
@@ -715,7 +715,11 @@ export function dailyRealm(w, ctx) {
   if (r.quartered && w.day >= r.quartered) { r.quartered = 0; report('administration', 'The army marches', 'The legions break camp. The town counts what they ate and what they bought.'); }
   houseDay(w, ctx); sacraDay(w, ctx);
   if (r.tumultusUntil && w.day >= r.tumultusUntil) { r.tumultusUntil = 0; ctx.refresh?.(); report('administration', 'The dilectus is dismissed', 'The men go back to their fields.'); }
-  if (r.vow && w.day >= r.vow.due) { r.vow = null; bump(w, [-2, 0, -12]); for (const g of w.society.groups) g.health = clamp(g.health - 2, 0, 100); report('religion', 'A vow broken', 'The year has passed and the games were never held. The priests fear the gods’ anger.', 'urgent'); }
+  if (r.vow && w.day >= r.vow.due && w.constitution) {
+    // A vow is a debt. It is not wiped out by being late: it is atoned for, at a cost in money and in name, and still owed.
+    const cost = Math.min(60, w.treasury); w.treasury -= cost; r.vow.due += YEAR; bump(w, [0, 0, -10]); const head = w.people.find(p => p.roles.includes('head')); if (head) head.standing = clamp(head.standing - 6, 0, 100);
+    report('religion', 'A vow is late', `The year has passed and the games were never held. The priests kill a pig in atonement (${cost} coins), and the vow stands for another year. People remember who spoke the words.`, 'urgent');
+  } else if (r.vow && w.day >= r.vow.due) { r.vow = null; bump(w, [-2, 0, -12]); for (const g of w.society.groups) g.health = clamp(g.health - 2, 0, 100); report('religion', 'A vow broken', 'The year has passed and the games were never held. The priests fear the gods’ anger.', 'urgent'); }
   if (r.yard.some(y => y.ready <= w.day)) {
     for (const y of r.yard.filter(y => y.ready <= w.day)) { r.fleet[y.kind]++; report('economy', `${VESSELS[y.kind].name} launched`, `The town now has ${r.fleet[y.kind]}.`); }
     r.yard = r.yard.filter(y => y.ready > w.day);
@@ -724,7 +728,17 @@ export function dailyRealm(w, ctx) {
   const pirates = w.settlement.world?.threats.some(t => t.kind === 'pirates');
   for (const v of r.voyages.filter(v => w.day >= v.returns)) {
     const name = marketOf(w, v.market).name, own = v.carrier === 'merchant';
-    if (v.mode === 'sea' && pirates && !r.fleet.warship && roll(w, 'realm-voyage-loss', v.id, 3) === 0) {
+    if (w.constitution && v.mode === 'sea' && v.market >= w.neighbors.length && !w.constitution.hulls.includes(v.id)) {
+      const e = mishap(w, v, EMPORIA[v.market - w.neighbors.length], r.fleet.warship > 0); w.constitution.hulls = [...w.constitution.hulls, v.id].slice(-24);
+      if (e) {
+        const by = e.cause === 'pirates' ? 'pirates' : 'bad weather';
+        if (e.kind === 'lost') { if (own && r.fleet.merchant) r.fleet.merchant--; w.constitution.wrecked++; v.returns = 0; report('economy', 'A ship does not come home', `The venture to ${name} was lost to ${by} off ${e.where}${own ? ', and the town’s ship with it' : ''}.`, 'urgent'); continue; }
+        v.returns = w.day + e.days;
+        if (e.kind === 'part') { v.value = Math.floor(v.value / 2); v.backQuantity = Math.floor(v.backQuantity / 2); if (!v.backQuantity) v.back = ''; }
+        report('economy', 'Word of a ship', `The venture to ${name} met ${by} off ${e.where}. ${e.kind === 'part' ? 'Half the cargo is gone. ' : ''}She is expected in ${e.days} days.`, 'significant'); continue;
+      }
+    }
+    if (!w.constitution && v.mode === 'sea' && pirates && !r.fleet.warship && roll(w, 'realm-voyage-loss', v.id, 3) === 0) {
       if (own && r.fleet.merchant) r.fleet.merchant--;
       report('economy', 'A ship lost to pirates', `The venture to ${name} never comes home${own ? ', and the town’s ship with it' : ''}.`, 'urgent'); continue;
     }
@@ -822,7 +836,9 @@ export function monthlyRealm(w, ctx) {
 /** Three named households take five-year leases when the campaign opens, split from the tenant farmers. */
 function initializeTenants(w) {
   if (!w.society) return;
-  for (const [i, name] of (TENANT_FAMILIES[w.geography?.placeId] ?? TENANT_FAMILIES.default).entries()) {
+  for (const [i, listed] of (TENANT_FAMILIES[w.geography?.placeId] ?? TENANT_FAMILIES.default).entries()) {
+    // Vesna is a goddess of later Slavs. Frema is a Venetic name.
+    const name = w.options.constitutionRevision ? listed.replace('Vesna', 'Frema') : listed;
     const lease = w.society.tenures.find(t => t.estate === 3 + i), parent = w.society.groups.find(g => g.id === 'g1');
     if (!lease || !parent || parent.count < 8) continue;
     const family = splitTenantFamily(w, 'g1', name, 4 + i);

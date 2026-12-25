@@ -30,10 +30,10 @@ test('the civil year has 355 days, and a month of 27 is put in after the Termina
   const feb = civil(710 + 349, 218), ic = civil(710 + 350, 218), last = civil(710 + 376, 218);
   assert.deepEqual([feb.month, feb.day, feb.length], [11, 23, 23], 'February stops at the Terminalia');
   assert.deepEqual([CIVIL_MONTHS[ic.month], ic.day, ic.length], ['Intercalaris', 1, 27]); assert.deepEqual([last.month, last.day], [INTERCALARIS, 27]);
-  // Every day of forty years is a real date, and months only ever end on their last day.
+  // Every day of forty years is a real date, and months only ever end on their last day. Caesar’s year passes over five dates, never two running.
   for (const start of [303, 218, 190, 118, 60]) {
     let prev = civil(0, start);
-    for (let day = 1; day < 360 * 40; day++) { const c = civil(day, start); assert.ok(c.day === prev.day + 1 && c.month === prev.month || c.day === 1 && prev.day === prev.length, `day ${day} from ${start}`); prev = c; }
+    for (let day = 1; day < 360 * 40; day++) { const c = civil(day, start); const next = c.month === prev.month ? c.day - prev.day : c.day + prev.length - prev.day; assert.ok(next === 1 || c.julian && next === 2, `day ${day} from ${start}`); prev = c; }
   }
   assert.equal(civilYearDays(0, 218), 355); assert.equal(civilYearDays(710, 218), 377);
 });
@@ -46,10 +46,10 @@ test('the calendar drifts as the sources date it: four months ahead in 190, two 
   // The solar eclipse of 14 March 190 fell on 11 Quinctilis (Livy 37.4): a fortnight after a spring opening the calendar reads mid Quinctilis.
   const eclipse = civil(13, 190); assert.equal(CIVIL_MONTHS[eclipse.month], 'Quinctilis'); assert.ok(Math.abs(eclipse.day - 11) <= 3);
   assert.match(almanacDate(0, 190).roman, /Kal\. Quinct\./);
-  // Caesar's long year: the intercalation of February 46, then sixty-seven days between November and December.
+  // Caesar's long year: the intercalation of February 46, then sixty-seven days between November and December, and two more because his January and December are longer.
   const years = []; let day = 0;
   while (years.length < 6) { const c = civil(day, 48); years.push([c.yearBCE, c.days]); day = c.kalends + c.days; }
-  assert.deepEqual(years.slice(1, 4), [[47, 378], [46, 422], [45, 360]]);
+  assert.deepEqual(years.slice(1, 4), [[47, 378], [46, 424], [45, 360]]);
   const order = []; for (let d = 0; d < 1400; d++) { const c = civil(d, 48); if (c.yearBCE === 46 && order.at(-1) !== c.month) order.push(c.month); }
   assert.deepEqual(order.slice(7, 12).map(m => CIVIL_MONTHS[m]), ['October', 'November', 'Intercalaris prior', 'Intercalaris posterior', 'December']);
   assert.equal(civil(0, 45).julian, true); assert.equal(civil(0, 45).ahead, 0);

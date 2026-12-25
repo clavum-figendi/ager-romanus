@@ -7,7 +7,7 @@ import { ownerPlots, roomAdvice } from '../src/town-feedback.js';
 import { connectedRoads, hasRoadAccess } from '../src/transport-graph.js';
 import { canonicalHash } from '../src/kernel.js';
 import { validateContent } from '../src/content.js';
-import { scenarios, startCampaign } from '../tools/start-campaign.mjs';
+import { scenarios, startCampaign } from './helpers/free-town.mjs';
 
 const beside = (w, t) => [[-1, 0], [1, 0], [0, -1], [0, 1]].map(([dx, dy]) => w.map.tiles[(t.y + dy) * w.map.width + t.x + dx]).filter(n => Math.abs(n.x - t.x) <= 1);
 const months = (w, n) => { for (let m = 0; m < n; m++) { advance(w, 30); for (const d of [...w.decisions]) assert.ok(d.choices.some(c => command(w, { type: 'decide', id: d.id, choice: c.id }).ok), d.kind); } return w; };

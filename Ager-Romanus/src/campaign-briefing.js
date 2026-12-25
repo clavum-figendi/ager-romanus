@@ -1,4 +1,6 @@
 import {planNote} from './period-notes.js';
+import {campaignGoals} from './lessons.js';
+import {roleOf} from './polity-ui.js';
 import {districtNote} from './district.js';
 import {getContent} from './sim.js';
 import {frontierLandscape,frontierPanorama,sicilyPanorama,FRONTIER_ART_LICENSE} from './frontier-art.js';
@@ -17,7 +19,7 @@ const GOALS={
  harbor:[['landing','Keep the port open','Keep Ostia’s landings working between inland estates and sea merchants.'],['water','Read the river','River levels and closures can turn a cheap journey into a costly detour.'],['granary','Fill the stores','Balance public reserves against private trade.']],
  'wartime-218':[['military','War with Carthage','Carthage is at war with Rome; the routes that feed Ostia are under strain.'],['granary','Stock up','Build reserves before demands arrive: levies take workers at harvest time.'],['council','Govern within the law','Spend, negotiate and adapt within the powers of your office.']],
 };
-const goalsFor=(w,key,s)=>{const deeds=deedsFor(w);return deeds.length?deeds.map(d=>({icon:d.icon,title:d.title,text:d.text,points:d.points})):(GOALS[key]||[['forum','Your office',`${s?.geography||'Latium'}. You control public works; households and farms decide for themselves.`],['grain','Feed the town','Watch grain, households and the harvest calendar.'],['road','Lay streets','Carts, carriers and watchmen follow the streets that lead to your forum.']]).map(([icon,title,text])=>({icon,title,text}));};
+const goalsFor=(w,key,s)=>{if(w.constitution)return campaignGoals(w).goals.map(g=>({icon:{bread:'bread',name:'laurel',friends:'people',chosen:'sella',service:'military',settlers:'estate',homes:'estate',charter:'council',walls:'shield',store:'granary',tithe:'grain',trade:'amphora'}[g.id]??'target',title:{bread:'Bread',name:'A good name',friends:'Friends',chosen:'Office',service:'Trust',settlers:'Land for the new families',homes:'Land for the settlers',charter:'A charter',walls:'Walls',store:'The store',tithe:'The tithe',trade:'Trade'}[g.id],text:g.text+'.'}));const deeds=deedsFor(w);return deeds.length?deeds.map(d=>({icon:d.icon,title:d.title,text:d.text,points:d.points})):(GOALS[key]||[['forum','Your office',`${s?.geography||'Latium'}. You control public works; households and farms decide for themselves.`],['grain','Feed the town','Watch grain, households and the harvest calendar.'],['road','Lay streets','Carts, carriers and watchmen follow the streets that lead to your forum.']]).map(([icon,title,text])=>({icon,title,text}));};
 export function campaignBriefing(w){
  const db=getContent(w),s=db.scenarios[w.options.scenario],sicily=w.options.scenario==='sicily-agyrium',landscape=frontierLandscape(w.options.scenario);
  const town=townOf(w.options.scenario),era=eraOf(w.options),plate=campaignPainting(w.options.scenario,w.geography?.placeId??landscape?.id??town?.place??(sicily?'agyrium':null),era?.start);
@@ -31,14 +33,14 @@ export function showCampaignBriefing(w,{stakes=[],onEnter,onGuide,story,onStory,
  const heading=document.createElement('h1');heading.id='campaign-briefing-title';heading.textContent=brief.title;
  // SVG comes only from project-authored geometry, never content-pack HTML.
  const figure=document.createElement('div');figure.className='briefing-art'+(!brief.plate&&w.geography?.placeId==='ostia'?' harbour':'');if(brief.plate){const img=document.createElement('img');img.src=brief.plate;img.alt='';figure.append(img);}else figure.innerHTML=brief.illustration;
- const office=document.createElement('p');office.className='briefing-office';office.textContent=brief.office;
+ const office=document.createElement('p');office.className='briefing-office';office.textContent=w.constitution?roleOf(w):brief.office;
  const cards=document.createElement('div');cards.className='briefing-cards';for(const g of brief.goals){const card=document.createElement('div');card.className='briefing-goal';const icon=document.createElement('span');icon.innerHTML=ico(g.icon,48);const t=document.createElement('strong');t.textContent=g.title;const p=document.createElement('p');p.textContent=g.text;if(g.points){const b=document.createElement('b');b.className='briefing-points';b.textContent='●'.repeat(g.points)+' dignitas';card.append(icon,t,p,b);}else card.append(icon,t,p);cards.append(card);}
  const button=document.createElement('button');button.innerHTML=ico('laurel',24);button.append(`Enter ${/^A /.test(brief.town)?'the colony':brief.town}${onGuide?' with everything open':''}`);button.className=onGuide?'cta plain':'cta';// Leaving the briefing hands focus straight to the map so shortcuts work at once.
  const leave=()=>{if(dialog.open)dialog.close();if(dialog.isConnected){dialog.remove();document.querySelector('#world')?.focus({preventScroll:true});}};
  button.addEventListener('click',()=>{leave();onEnter?.();});
  const guide=onGuide&&document.createElement('button');
  if(guide){guide.className='cta';guide.innerHTML=ico('laurel',24);guide.append('Begin your guided first year');guide.addEventListener('click',()=>{leave();onGuide();});}
- const risk=document.createElement('div');risk.className='briefing-stakes';for(const line of [...stakes,districtNote(w)].filter(Boolean)){const p=document.createElement('p');p.textContent=line;risk.append(p);}
+ const risk=document.createElement('div');risk.className='briefing-stakes';for(const line of [...stakes,w.constitution?'':districtNote(w)].filter(Boolean)){const p=document.createElement('p');p.textContent=line;risk.append(p);}
  // Cycle only at the visible endpoints; closed source disclosures stay out of the tab order.
  dialog.addEventListener('keydown',event=>{
   if(event.key!=='Tab')return;

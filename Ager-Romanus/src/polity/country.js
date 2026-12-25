@@ -1,0 +1,114 @@
+// The country: farms and estates beyond the map, kept as districts with real numbers. Market days bring its people and
+// its food to town; levies, raids and hunger are felt there first. A visit shows a district as it is; without one you
+// have the bailiff's word.
+import { roll } from '../kernel.js';
+import { TOWNS } from '../towns.js';
+import { YEAR, affairs, fit, recordOf, yearNow, you } from './state.js';
+import { sumHouseholds } from './purposes.js';
+import { divided } from './people.js';
+import { openDecrees } from './decrees.js';
+
+export const PER_HOUSEHOLD = 4, HARVEST_DAY = 150;
+export const KINDS = Object.freeze({ voters: 'citizen farms', settlers: 'new farms', neighbours: 'older inhabitants', tenants: 'tenants', estates: 'estate farms', waiting: 'families without a plot' });
+const NAMES = Object.freeze({
+  cosa: [['The hill slopes', 0], ['The lagoon shore', 1], ['The near valley', 1], ['Val d’Oro', 1], ['The lower Albegna', 1], ['The road to Vulci', 2], ['The upper Albegna', 2], ['The far allotments', 2]],
+  ostia: [['The river fields', 0], ['The salt pans', 0], ['The Laurentum road', 1], ['The pine wood', 1], ['The road to Rome', 1], ['The dune pastures', 1], ['Beyond the lagoon', 2], ['The Lavinium road', 2]],
+});
+/** The families of one group of the record, once its people are counted by the four. */
+const families = g => Math.floor(g.count / PER_HOUSEHOLD);
+const arriving = g => /^New settlers|^New families/.test(g.name);
+export function seedCountry(w) {
+  const rec = recordOf(w), out = rec.people.filter(g => g.lives === 'country'), place = w.geography?.placeId, clusters = TOWNS[w.options.scenario]?.landscape?.clusters ?? ['River farms', 'Hill farms', 'Plain farms', 'Road farms'];
+  const names = NAMES[place] ?? clusters.flatMap((n, i) => [[n, i % 2], [`Far ${n.toLowerCase().replace(/^farms /, 'farms ')}`, 2]]).sort((a, b) => a[1] - b[1]);
+  w.country = names.map(([name, days], id) => ({ id, name, daysFromTown: days, households: { voters: 0, settlers: 0, neighbours: 0, tenants: 0, estates: 0, waiting: 0 }, grain: 0, men: 0, debt: 0, mood: 55, lastSeen: 0 }));
+  for (const g of out) {
+    if (arriving(g)) { w.constitution.arrivals.country += families(g); continue; }
+    const kind = g.votes ? 'voters' : 'neighbours';
+    share(families(g), w.country.map(d => kind === 'neighbours' ? 1 + d.daysFromTown : 4 - d.daysFromTown)).forEach((n, i) => { w.country[i].households[kind] += n; });
+  }
+  for (const g of rec.people) if (g.lives === 'town' && arriving(g)) w.constitution.arrivals.town += families(g);
+  // One farm in six belongs to somebody who lives elsewhere, and one family in eight pays rent. Both shares are invented.
+  for (const d of w.country) { const v = d.households.voters; d.households.tenants = Math.floor(v / 8); d.households.estates = Math.floor(v / 12); d.households.voters = v - d.households.tenants - d.households.estates; d.grain = sumHouseholds(d) * 20; count(d); }
+}
+const share = (n, weights) => { const all = weights.reduce((a, b) => a + b, 0) || 1, out = weights.map(x => Math.floor(n * x / all)); let rest = n - out.reduce((a, b) => a + b, 0); for (let i = 0; rest > 0; i = (i + 1) % out.length, rest--) out[i]++; return out; };
+/** Men of an age to fight or reap: one from each household, less those away. */
+const count = d => { d.men = sumHouseholds(d); };
+export const countryPeople = w => w.country.reduce((n, d) => n + sumHouseholds(d) * PER_HOUSEHOLD, 0);
+/** Townspeople the record gives for the first day. Settlers still to come are not among them. */
+export const townAtStart = rec => rec.people.filter(g => g.lives === 'town' && !arriving(g)).reduce((n, g) => n + g.count, 0);
+
+/** The crop comes in: by the men who are there, the weather, and how long the ground has been worked. */
+export function countryHarvest(w, ctx) {
+  let owed = 0;
+  for (const d of w.country) {
+    const h = d.households, luck = 80 + roll(w, 'district-harvest', w.day * 16 + d.id, 41), worked = (h.voters + h.tenants + h.neighbours) * 70 + h.estates * 105 + h.settlers * 58;
+    d.grain += Math.floor(worked * w.harvestForecast * luck * Math.max(30, 100 - Math.floor(w.activeLevy * 100 / Math.max(1, w.country.reduce((n, x) => n + x.men, 0)))) / 1000000);
+    if (d.debt && d.grain > sumHouseholds(d) * 30) { const q = Math.min(d.debt, Math.floor(d.grain / 8)); d.debt -= q; d.grain -= q; owed += q; }
+  }
+  const back = Math.min(owed, w.constitution.seedOwed);
+  if (back) { w.constitution.seedOwed -= back; w.grain += back; w.stats.grainLedger.imports += back; ctx.report('agriculture', 'Seed is returned', `${back} grain comes back to the store from the farms that borrowed it.`); }
+  if (owed > back) w.cohorts[3].inventory += owed - back;
+}
+/** What each stratum would buy today if it could: bread for three months in the jar. */
+export const wanted = w => w.cohorts.map(c => Math.max(0, c.count * 3 - c.inventory));
+/** What a stratum buys of what is offered: as much as it wants and can pay for. Moves the grain, and returns what was bought and paid. */
+export function buy(w, c, offered, want) { const q = Math.max(0, Math.min(offered, want, Math.floor(Math.max(0, c.wealth - c.count) * 100 / w.price))), cost = Math.ceil(q * w.price / 100); c.wealth -= cost; c.inventory += q; return { q, cost }; }
+/** Every eighth day the near districts bring what they can spare. Households buy it in the open market, and what they pay goes first to what the farms owe. */
+export function marketDay(w) {
+  const shut = w.routes.every(r => r.closedUntil > w.day), hungry = wanted(w); let sold = 0;
+  for (const d of w.country) {
+    if (shut && d.daysFromTown > 1) continue;
+    let spare = Math.max(0, Math.floor((d.grain - sumHouseholds(d) * 12) / (12 + d.daysFromTown * 6)));
+    for (const c of w.cohorts) {
+      const { q, cost } = buy(w, c, spare, hungry[c.id]); if (!q) continue;
+      d.grain -= q; spare -= q; hungry[c.id] -= q; sold += q;
+      const debt = Math.min(d.debt, cost); d.debt -= debt; w.cohorts[3].wealth += debt; w.cohorts[2].wealth += cost - debt;     // the rest is spent on tools and cloth before they go home
+    }
+  }
+  w.constitution.dealt = { day: w.day, country: sold, dealers: 0, short: hungry.reduce((a, b) => a + b, 0) };
+  return sold;
+}
+export function countryMonth(w, ctx) {
+  for (const d of w.country) {
+    const homes = sumHouseholds(d), need = homes * 3, ate = Math.min(d.grain, need); d.grain -= ate;
+    const short = need ? Math.floor((need - ate) * 100 / need) : 0;
+    d.mood = fit(d.mood + (short > 40 ? -6 : short > 10 ? -2 : d.mood < 55 ? 1 : 0) - (d.debt > homes * 30 ? 2 : 0) - (w.activeLevy && w.day % 60 === 0 ? 1 : 0), 0, 100);
+    if (short > 40) { d.debt += homes * 2; if (homes > 12 && roll(w, 'district-leave', w.day * 16 + d.id, 100) < short / 4) { const kind = d.households.settlers ? 'settlers' : d.households.tenants ? 'tenants' : 'voters', n = Math.min(d.households[kind], 1 + Math.floor(homes / 40)); d.households[kind] -= n; w.constitution.left += n; } }
+    // Debt moves land from small farms to large ones.
+    if (d.debt > homes * 40 && d.households.voters + d.households.settlers > 4 && roll(w, 'district-foreclose', w.day * 16 + d.id, 6) === 0) { const kind = d.households.settlers ? 'settlers' : 'voters'; if (d.households[kind]) { d.households[kind]--; d.households.tenants++; d.debt = Math.floor(d.debt * 9 / 10); w.constitution.foreclosed++; } }
+    count(d);
+  }
+  arrivals(w, ctx);
+  const homes = w.country.reduce((n, d) => n + d.households.voters + d.households.settlers, 0);
+  w.constitution.thinSince = homes < 40 ? w.constitution.thinSince ?? w.day : null;
+}
+/** Settlers come in parties over five years: some to house plots in town, most to the land. */
+function arrivals(w, ctx) {
+  const a = w.constitution.arrivals; if (!a.town && !a.country) return;
+  const month = Math.floor(w.day / 30); if (month < 2) return;
+  const come = n => Math.min(n, Math.max(1, Math.ceil(n / Math.max(1, 60 - month))));
+  const land = come(a.country), room = Math.max(0, Math.floor((w.housing - w.population) / PER_HOUSEHOLD)), town = Math.min(come(a.town), room + 1);
+  const free = openDecrees(w, 'lease', 'plots').length || affairs(w).lease.decide.some(x => ['commissioners', 'founders'].includes(x));
+  a.country -= land; a.town -= town;
+  // Plots are given out only as fast as they are marked out.
+  share(land, w.country.map(d => d.daysFromTown === 0 ? 1 : 3)).forEach((n, i) => { w.country[i].households[free ? 'settlers' : 'waiting'] += n; w.country[i].grain += n * 12; });
+  if (free) for (const d of w.country) { const n = Math.min(d.households.waiting, 6); d.households.waiting -= n; d.households.settlers += n; }
+  if (town) { const people = town * PER_HOUSEHOLD, small = Math.floor(people * 3 / 4); w.cohorts[0].count += small; w.cohorts[0].wealth += small * 36; w.cohorts[0].inventory += small * 5; w.cohorts[1].count += people - small; w.cohorts[1].wealth += (people - small) * 40; w.cohorts[1].inventory += (people - small) * 5; w.constitution.newcomers += town; ctx.refresh(); }
+  if (land + town && w.day % 90 === 0) ctx.report('population', 'A party of settlers', `${land + town} families have come this month: ${town} to house plots in town, ${land} to the land. ${a.town + a.country} more are on the list.`, 'significant');
+}
+/** Old and new hands on the land, for the map and for the reckoning at the end. */
+export const landMap = w => w.country.map(d => ({ id: d.id, name: d.name, old: d.households.voters, fresh: d.households.settlers, tenants: d.households.tenants, estates: d.households.estates, neighbours: d.households.neighbours, waiting: d.households.waiting }));
+/** What you know of a district: as it was on the day you saw it, or as the bailiff tells it. */
+export function reportOn(w, d) {
+  const days = w.day - d.lastSeen, seen = d.lastSeen > 0 && days <= 45, bias = seen ? 0 : roll(w, 'bailiff', Math.floor(w.day / 30) * 16 + d.id, 31) - 8, months = Math.floor(d.grain / Math.max(1, sumHouseholds(d) * 3));
+  return { seen, days, bread: seen ? months : Math.max(0, months + Math.trunc(bias / 8)), mood: fit(d.mood + bias, 0, 100), source: seen ? `Seen by you ${days} days ago` : 'By the bailiff’s word' };
+}
+export const divide = (w, side, n, d) => { const h = w.country[d].households, from = side === 'old' ? 'settlers' : 'voters', to = side === 'old' ? 'voters' : 'settlers', q = Math.min(n, h[from]); h[from] -= q; h[to] += q; return q; };
+/** Raids fall on the farms first; the families that run come to the gate. */
+export function countryRaid(w, strength, ctx) {
+  const d = w.country[roll(w, 'district-raid', w.day, w.country.length)], taken = Math.floor(d.grain * Math.min(60, strength) / 150), fled = Math.min(d.households.settlers + d.households.voters, Math.floor(strength / 20));
+  d.grain -= taken; d.mood = fit(d.mood - 10, 0, 100); d.debt += taken;
+  if (fled) { const kind = d.households.settlers >= fled ? 'settlers' : 'voters', q = Math.min(fled, d.households[kind]); d.households[kind] -= q; d.households.waiting += q; }
+  ctx.report('region', `${d.name} is raided`, `${taken} grain and the beasts are gone. ${fled ? `${fled} families have come in with what they could carry.` : ''}`, 'significant');
+}
+export { YEAR, divided, yearNow, you };

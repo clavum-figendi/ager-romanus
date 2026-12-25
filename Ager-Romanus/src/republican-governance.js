@@ -1,6 +1,7 @@
 // Opt-in Republican civic administration. No battlefield or weapon simulation.
 import {FASTI} from './fasti.js';
 import {keyedRandom} from './kernel.js';
+import {daysToRome} from './neighbourhood.js';
 import {CENSUS_CLASSES,censusClass,romanCitizens} from './census.js';
 import {TOWNS,townOf} from './towns.js';
 export const GOVERNANCE_REVISION='republican-governance-v1';
@@ -42,14 +43,17 @@ export const civicDutyLabor=w=>republicanGovernance(w)&&w.governance?.readinessU
 const ROME_DAYS=Object.freeze({ostia:1,...Object.fromEntries(Object.values(TOWNS).map(t=>[t.place,t.romeDays]))});
 const COMITIA_NOTICE=20;
 export const COMITIA_COST=60,COMITIA_FAVOUR=120;
-export const romeTravelDays=w=>ROME_DAYS[w.geography?.placeId]??3;
+export const romeTravelDays=w=>w.options.constitutionRevision?wayDays(w):ROME_DAYS[w.geography?.placeId]??3;
+/** A letter’s days to Rome in the sailing season. Every place has its own way; one without is an error, never a guess. */
+const wayDays=w=>daysToRome(w,120);
 export const comitiaLabor=w=>republicanGovernance(w)&&w.governance.comitia?.status==='away'?w.governance.comitia.count:0;
 /** Day numbers of the first comitia whose notice falls on or after `day`: notice, departure, election (news day) and return. */
 // The consuls entered office on 1 March until 223, on the Ides of March from 222 to 154, and on 1 January from 153
 // (Livy 22.1.4: Servilius enters office at Rome on the Ides of March 217; Per. 47 for the change of 153). The game
 // year opens on 1 March, so a January entry falls in its
 // eleventh month and names the consuls of the next year. Returns the game day on which the consuls of `year` enter.
-export const consularEntry=(w,year)=>year>222?(w.startYearBCE-year)*360+1:year>153?(w.startYearBCE-year)*360+15:(w.startYearBCE-year-1)*360+301;
+// Before 222 the day was probably 1 May: the triumphs of the period fit it (C. Bennett, Ptolemaic Dynasty; Mommsen put the change between 233 and 217).
+export const consularEntry=(w,year)=>year>222?(w.startYearBCE-year)*360+(w.options.constitutionRevision?61:1):year>153?(w.startYearBCE-year)*360+15:(w.startYearBCE-year-1)*360+301;
 /** The consular year whose consuls enter on `day`, if any. */
 export function consularYearOn(w,day){const g=w.startYearBCE-Math.floor(day/360);return [g,g-1].find(y=>consularEntry(w,y)===day)??null;}
 /** The consular year in office on `day` (the latest entry on or before it), or null before the first entry of the campaign. */
@@ -112,6 +116,7 @@ function appendCohort(w,count,provisions,depart,returns){
 export function initializeGovernance(w){
  if(!republicanGovernance(w))return;
  w.governance={version:1,institution:institutionalProfile(w),readinessUntil:0,nextCohort:0,cohorts:[],romeDemandBp:10000,rome:[],lastRomeYear:null,comitia:null};
+ if(w.activeLevy&&w.options.constitutionRevision)w.activeLevy=Math.min(w.activeLevy,eligibleGroups(w).reduce((n,g)=>n+Math.floor(g.count*55/100),0));
  if(w.activeLevy){const e=w.queue.find(e=>e.type==='returnLevy');appendCohort(w,w.activeLevy,0,w.day,e.day);}
 }
 export function departDilectus(w,ctx){

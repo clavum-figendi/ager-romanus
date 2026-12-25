@@ -1,8 +1,18 @@
-# Ager Romanus · 2.5.0
+# Ager Romanus · 3.0.0
 
 **Govern a town of the Roman Republic. Feed it, build it, keep your office.**
 
-Ager Romanus is a historical city-builder that runs in a browser. In most campaigns you are one of a town's two elected magistrates. With The civic year enabled, you serve by appointment at Tarraco instead. You commission the public works (streets, wells, granaries, temples, walls) and the households decide the rest for themselves: where to build, what to sow, whom to vote for. Harvests fail, Rome calls for soldiers and grain, rivals court the voters, and your term comes up for review.
+Ager Romanus is a historical city-builder that runs in a browser. What you are depends on the town: a quaestor, an officer, a councillor, or nobody with an office. You propose public works (streets, wells, granaries, temples, walls), carry them out when they are decreed, and the households decide the rest for themselves: where to build, what to sow, whom to vote for. Harvests fail, Rome calls for soldiers and grain, rivals court the voters, and your term comes up for review.
+
+### New in 3.0 · Who decides
+
+* **Every town has its own government.** Quaestor at Cosa, garrison officer at Tarraco, private citizen at Ostia, officer of a post at Palma: what you may decide follows the evidence for that town and year. Marks show what is attested, inferred or invented, and link to the source.
+* **You need other people.** Bring a proposal, persuade the council, and carry it out within the decree. Or ask, write, send somebody, go yourself, or leave it and see who takes the credit.
+* **A day is short.** Four parts, one place at a time. While you travel, your fellow holder decides.
+* **The country counts.** Farms beyond the walls feed the town, vote, fall into debt and are raided first.
+* **You can lose,** and you are told by whom and why.
+
+Campaigns begun with 2.5 or earlier do not load in 3.0.
 
 ### New in 2.5 · Man against man
 
@@ -352,7 +362,7 @@ Open **`Ager Romanus.html`** in a current Chrome, Edge, Firefox or Safari. It is
 
 To put it online, upload the contents of **`Ager-Romanus-web.zip`** to any static host or games portal: the game is its `index.html`, beside the credits and licence texts. The offline game is about 55 MB including its soundtrack, models and textures.
 
-1. Open **Learn to govern** for the lessons. To start a campaign, choose a painting or **View map**, then press **Take office**. Select the office beneath the town name to change the opening where alternatives exist.
+1. Open **Learn to govern** for the lessons. To start a campaign, choose a painting or **View map**, then press **Begin**. Select the office beneath the town name to change the opening where alternatives exist.
 2. Time starts paused. Hover anything for its name; click a parcel to inspect it.
 3. Open a category in the bar at the foot of the screen, choose a work and click public land. Press the sundial (or Space) to let the builders work.
 4. The top bar shows coins, grain, people, timber, stone and how many households can eat. Click a figure to see where it comes from.
@@ -375,7 +385,7 @@ To put it online, upload the contents of **`Ager-Romanus-web.zip`** to any stati
 
 ### Saves
 
-The game saves in the browser every 30 seconds and when you leave the page. Browser storage can be cleared, so use **Settings → Download** for a copy you keep. A `.rsave` file holds the whole campaign; **Load** reads it back on any machine.
+The game saves in the browser every 30 seconds and when you leave the page. Browser storage can be cleared, so use **Settings → Download** for a copy you keep. A `.rsave` file holds the whole campaign; **Load** reads it back on any machine. Version 3.0 loads campaigns begun in 3.0; older ones open in the release that made them.
 
 ## What is in it
 
@@ -389,7 +399,15 @@ The game saves in the browser every 30 seconds and when you leave the page. Brow
 
 - **Content packs and lenses.** Settings → Advanced installs `.rmod` content packs and `.rpanel` read-only lenses, and opens a map editor. See [docs/CONTENT-PACKS.md](docs/CONTENT-PACKS.md) and [docs/EXTENSIONS.md](docs/EXTENSIONS.md).
 - **Multiplayer on a trusted network.** `Ager-Romanus-server.zip` holds a small Node server for several towns sharing one region. It has no accounts and no encryption: do not expose it to the public Internet. See [docs/NETWORK.md](docs/NETWORK.md).
-- **A second core in Rust.** The simulation exists twice, in JavaScript and in Rust (compiled to WebAssembly and to a native binary), and the two must agree hash for hash. Settings → Tabularium → Rust core switches the browser to it.
+- **A second core in Rust.** The simulation exists twice, in JavaScript and in Rust (compiled to WebAssembly and to a native binary), and the two must agree hash for hash. Settings → Tabularium → Rust core switches the browser to it. Which core runs what:
+
+| Campaign | JavaScript | Rust | Multiplayer |
+|---|---|---|---|
+| Governed campaigns (`civic-v7`, `constitution-v1`) | yes | no | no |
+| Lessons and content-pack campaigns without a constitution | yes | only without the civic year, new trades and surveys | no |
+| The released 1.6 rules | yes | yes | yes |
+
+  The Rust core and multiplayer are frozen for now.
 
 ## Build and verify
 

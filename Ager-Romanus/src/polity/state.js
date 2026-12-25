@@ -1,0 +1,79 @@
+// The government of a town as its record describes it (content/constitutions), and the few facts a campaign adds to it:
+// who holds what, since when, and under which decree. No town's politics are written in code.
+import DATA from '../../content/constitutions/constitutions.json' with { type: 'json' };
+import NAMED from '../../content/constitutions/holders.json' with { type: 'json' };
+import { affairsIn, AFFAIRS } from './check.js';
+
+export { AFFAIRS };
+export const CONSTITUTION_REVISION = 'constitution-v1';
+export const YEAR = 360;
+export const SOURCES = DATA.sources, RECORDS = DATA.constitutions;
+const BY_ID = new Map(RECORDS.map(c => [c.id, c]));
+/** Whether a campaign is governed by a constitution. */
+export const governed = w => !!w.constitution;
+/** The record of an opening. An imagined colony has one for each charter. */
+export function recordFor({ scenario, founding }, startBCE) {
+  const key = founding?.charter === 'latin' ? `${scenario}-latin` : scenario;
+  return RECORDS.find(c => c.scenario === key && c.startBCE === startBCE) ?? null;
+}
+export const recordOf = w => BY_ID.get(w.constitution.id);
+export const phaseOf = w => recordOf(w).phases[w.constitution.phase];
+/** Names the sources give for the first holders of an office in a phase. */
+export const namedHolders = (id, phase, office) => NAMED[id]?.[phase]?.[office] ?? [];
+const IN_FORCE = new Map();
+/** The fifteen affairs as they are settled today. */
+export function affairs(w) {
+  const { id, phase } = w.constitution, key = `${id}/${phase}`;
+  if (!IN_FORCE.has(key)) IN_FORCE.set(key, Object.freeze(affairsIn(BY_ID.get(id), phase)));
+  return IN_FORCE.get(key);
+}
+export const isOffice = (w, id) => Object.hasOwn(recordOf(w).offices, id);
+export const officeDef = (w, id) => recordOf(w).offices[id];
+export const bodyDef = (w, id) => recordOf(w).bodies[id];
+/** The word the evidence allows for an office or a body. */
+export const titleOf = (w, id) => { const o = officeDef(w, id); return o ? o.title.text ?? o.title.generic : bodyDef(w, id)?.name ?? id; };
+export const yearNow = w => w.startYearBCE - Math.floor(w.day / YEAR);
+
+// ── People in office ──
+export const personOf = (w, id) => w.people.find(p => p.id === id) ?? null;
+export const nameOf = (w, id) => personOf(w, id)?.name ?? (id ? titleOf(w, id) : '');
+/** You are the head of your house, whoever that is today. */
+export const you = w => `h${w.settlement.realm.house.head}`;
+export const HOUSE = 'house:you';
+export const holdersOf = (w, office) => w.constitution.offices[office] ?? [];
+export const holds = (w, person, office) => holdersOf(w, office).some(h => h.holder === person);
+export const officesOf = (w, person) => Object.keys(w.constitution.offices).filter(o => holds(w, person, o));
+/** Offices of the present phase that decide something and that you hold. */
+export const yourOffices = w => officesOf(w, you(w));
+/** Whether somebody is in the town today. */
+export const inTown = (w, id) => id === you(w) ? !w.peers?.visit : personOf(w, id)?.where === 'town';
+export const councillors = w => w.people.filter(p => p.roles.includes('council'));
+export const councilId = w => phaseOf(w).bodies.find(b => bodyDef(w, b).kind === 'council' && bodyDef(w, b).filledBy !== 'own-custom') ?? null;
+export const voters = w => phaseOf(w).bodies.find(b => ['assembly', 'meeting'].includes(bodyDef(w, b).kind)) ?? null;
+/** What an actor may do in an affair: any one name in `propose`, `carryOut` or `block` may act, every name in `decide` must agree. */
+export function rights(w, person, affair) {
+  const a = affairs(w)[affair], held = officesOf(w, person), has = list => list.some(x => held.includes(x));
+  const sits = x => bodyDef(w, x)?.kind === 'council' && bodyDef(w, x).filledBy !== 'own-custom' ? !!personOf(w, person)?.roles.includes('council') : ['assembly', 'meeting'].includes(bodyDef(w, x)?.kind) && personOf(w, person)?.citizenship !== 'none';
+  return {
+    propose: has(a.propose) || a.propose.some(sits), carry: has(a.carryOut) || a.carryOut.some(x => ['meeting', 'assembly'].includes(bodyDef(w, x)?.kind) && sits(x)),
+    alone: a.decide.length === 1 && held.includes(a.decide[0]), decides: has(a.decide), votes: a.decide.some(sits),
+    // An office named in its own affair's `block` means a fellow holder, not the man himself.
+    block: a.block.some(x => held.includes(x) ? !a.carryOut.includes(x) || holdersOf(w, x).length > 1 : sits(x)),
+  };
+}
+/** The first person who can act in one step of an affair, other than `not`. */
+export function actorFor(w, ids, not = null) {
+  for (const id of ids) if (isOffice(w, id)) { const h = holdersOf(w, id).find(x => x.holder !== not && inTown(w, x.holder)) ?? holdersOf(w, id).find(x => x.holder !== not); if (h) return h.holder; }
+  return null;
+}
+/** Who settles an affair, in words: "The council", "Lucius Titius, chief magistrate". */
+export function whoDecides(w, affair) {
+  const ids = affairs(w)[affair].decide;
+  if (!ids.length) return 'nobody here';
+  return ids.map(id => isOffice(w, id) ? holdersOf(w, id)[0] ? `${nameOf(w, holdersOf(w, id)[0].holder)}, ${titleOf(w, id).toLowerCase()}` : titleOf(w, id).toLowerCase() : titleOf(w, id).replace(/^The /, 'the ').replace(/^A /, 'a ')).join(' and ');
+}
+export const AFFAIR_NAMES = Object.freeze({ spend: 'Public money', works: 'Public works', lease: 'Public land', market: 'Market and dealers', tax: 'Special levies', coin: 'Coinage', levy: 'Soldiers for Rome', alarm: 'Defence of the town', foreign: 'War, peace and envoys', justice: 'Lawsuits', capital: 'Trials for life or property', elections: 'Elections', census: 'The rolls', admission: 'New settlers', rites: 'Rites and festivals' });
+/** A duty is in force only while the one it is owed to is there. */
+export const dutiesNow = w => recordOf(w).duties.filter(d => phaseOf(w).offices.includes(d.owedTo) || phaseOf(w).bodies.includes(d.owedTo));
+/** Integers only, and never outside a range. */
+export const fit = (x, lo, hi) => Math.max(lo, Math.min(hi, Math.trunc(x)));

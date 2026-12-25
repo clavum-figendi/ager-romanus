@@ -1,0 +1,250 @@
+// How an affair runs: propose, decide, decree, carry out, block. The same steps serve you, your colleague and your rivals:
+// nothing here asks who the player is.
+import { roll } from '../kernel.js';
+import { civil } from '../civil-calendar.js';
+import { comitial } from '../house.js';
+import { YEAR, HOUSE, affairs, actorFor, bodyDef, councillors, fit, holdersOf, inTown, isOffice, nameOf, officeDef, personOf, phaseOf, recordOf, rights, titleOf, whoDecides, you } from './state.js';
+import { changeTie, owe, tie } from './people.js';
+import { PURPOSES, purposeOfWork } from './purposes.js';
+
+export const no = (code, message) => ({ ok: false, code, message });
+const gov = w => w.constitution;
+export const openDecrees = (w, affair, purpose = null) => gov(w).decrees.filter(d => !d.closed && d.affair === affair && (!purpose || d.terms.purpose === purpose));
+export const left = d => ({ coins: Math.max(0, d.budget - d.spent), grain: Math.max(0, d.terms.limit - d.terms.used) });
+const drop = (list, max, closed) => { while (list.length > max) { const i = list.findIndex(closed); list.splice(i < 0 ? 0 : i, 1); } };
+
+/** Days a letter to Rome, or to a commander in the province, takes each way. */
+export function journeyDays(w, body) { const def = bodyDef(w, body); return def && body !== 'roman-senate' && recordOf(w).status !== 'latin-colony' && recordOf(w).status !== 'roman-colony' ? 6 : Math.max(1, gov(w).romeDays); }
+
+// ── Proposing ──
+/** Why a man may not bring a proposal; null when he may. */
+export function proposalIssue(w, person, { purpose, budget, limit, fund }) {
+  const p = PURPOSES[purpose]; if (!p) return no('MALFORMED', 'Nobody has heard of such a proposal.');
+  const r = rights(w, person, p.affair), gift = fund === 'family';
+  if (!r.propose && !(gift && personOf(w, person)?.roles.includes('council'))) return no('NO_OFFICE', `${affairs(w)[p.affair].propose.length ? `Only ${affairs(w)[p.affair].propose.map(x => titleOf(w, x).toLowerCase()).join(' or ')} may propose this.` : 'Nobody here may propose this.'} Ask one of them to bring it.`);
+  if (!affairs(w)[p.affair].decide.length) return no('NO_OFFICE', 'Nobody settles this affair here.');
+  if (!inTown(w, person)) return no('NOT_PRESENT', 'A proposal is made in person.');
+  if (gov(w).motions.some(m => m.terms.purpose === purpose) || !gift && openDecrees(w, p.affair, purpose).some(d => d.until - w.day > 60 && left(d).coins * 3 > d.budget)) return no('BLOCKED', 'This has been put already.');
+  if (budget > p.budget * 4 || limit > Math.max(1, p.grain) * 4) return no('OVER_BUDGET', 'No council would hear such a sum.');
+  return null;
+}
+/** Puts terms before whoever decides. One man decides at once; a body takes a day and a vote; a distant decider takes the journey. */
+export function propose(w, person, { purpose, budget, limit, days, place = null, caseId = null, fund = 'public' }, ctx) {
+  const p = PURPOSES[purpose], m = { id: gov(w).nextMotion++, affair: p.affair, proposer: person, terms: { purpose, place, limit, used: 0 }, fund, budget, days, at: 0, day: w.day + 1, caseId, pledges: {} };
+  gov(w).motions.push(m); drop(gov(w).motions, 24, () => true);
+  if (person === you(w)) ctx.report('politics', `You propose: ${p.name.toLowerCase()}`, `${p.text} ${budget ? `${budget} coins. ` : ''}${limit ? `${limit} grain. ` : ''}It goes to ${whoDecides(w, p.affair)}.`);
+  step(w, m, ctx); return m;
+}
+const motionOver = (w, m) => { gov(w).motions = gov(w).motions.filter(x => x !== m); };
+/** Moves a motion past every decider who can answer today. */
+function step(w, m, ctx) {
+  const deciders = affairs(w)[m.affair].decide;
+  while (m.at < deciders.length) {
+    const id = deciders[m.at];
+    if (isOffice(w, id)) {
+      const mine = holdersOf(w, id).some(h => h.holder === m.proposer), who = mine ? m.proposer : actorFor(w, [id]);
+      if (!who) return;                                   // the office is empty or its holder is away: the affair waits
+      if (!mine) {
+        if (who === you(w)) { if (m.pledges[who] === undefined) return; if (m.pledges[who] < 0) { refuse(w, m, id, ctx); return; } }
+        else if (w.day < m.day) return;
+        else if (opinion(w, personOf(w, who), m) <= 0) { refuse(w, m, id, ctx); return; }
+      }
+    } else if (bodyDef(w, id).kind === 'outside') {
+      if (!m.sent) { m.sent = w.day; send(w, m, id); }
+      const q = gov(w).requests.find(r => r.id === m.request); if (!q || q.answer === null) return;
+      if (q.answer === 'no') { refuse(w, m, id, ctx); return; }
+    } else {
+      if (w.day < m.day || !comitial(w, w.day) && ['assembly'].includes(bodyDef(w, id).kind)) return;
+      const result = vote(w, m, id); if (!result.passed) { refuse(w, m, id, ctx, result); return; }
+      m.day = w.day + 1; m.last = result;
+    }
+    m.at++;
+  }
+  decree(w, m, ctx);
+}
+function refuse(w, m, id, ctx, result = null) {
+  motionOver(w, m); const p = PURPOSES[m.terms.purpose];
+  if (m.proposer === you(w) || m.asked === you(w)) ctx.report('politics', `${titleOf(w, id)}: ${p.name.toLowerCase()} is refused`, result ? `${result.against} against, ${result.for} for. ${voices(w, result, -1)}` : `${titleOf(w, id)} will not have it.`, 'significant');
+}
+/** The people whose voices settled a vote, in words. */
+export function voices(w, result, side) { const names = result.names.filter(n => n.side === side).slice(0, 3).map(n => personOf(w, n.person)?.name).filter(Boolean); return names.length ? `${names.join(', ')} spoke ${side > 0 ? 'for' : 'against'} it.` : ''; }
+function decree(w, m, ctx) {
+  const { affair, terms, budget, days, proposer, caseId, fund } = m, p = PURPOSES[terms.purpose];
+  motionOver(w, m);
+  const d = { id: gov(w).nextDecree++, caseId, affair, proposer, decidedBy: [...affairs(w)[affair].decide], terms, budget, spent: 0, until: w.day + days, closed: false, fund, rebate: affair === 'works' ? 1 : 0 };
+  gov(w).decrees.push(d); drop(gov(w).decrees, 64, x => x.closed);
+  const who = affairs(w)[affair].carryOut.map(x => titleOf(w, x).toLowerCase()).join(' or ');
+  log(w, proposer, affair, terms.purpose);
+  if (proposer === you(w) || rights(w, you(w), affair).carry) ctx.report('politics', `Decreed: ${p.name.toLowerCase()}`, `${budget ? `Up to ${budget} coins` : 'No money'}${terms.limit ? ` and ${terms.limit} grain` : ''}, until day ${d.until}.${who ? ` It is for the ${who} to carry out.` : ''}${m.last ? ` ${m.last.for} for, ${m.last.against} against.` : ''}`, 'significant');
+  return d;
+}
+/** What a holder has done in office, newest last: his first three decisions are what a rival is judged by. */
+export function log(w, person, affair, act) {
+  for (const list of Object.values(gov(w).offices)) for (const h of list) if (h.holder === person) { h.acts.push({ day: w.day, affair, act }); if (h.acts.length > 8) h.acts.splice(3, 1); }
+}
+
+// ── Opinions and votes ──
+const crowd = Object.freeze({ landed: ['landowners'], old: ['landowners'], traders: ['landowners', 'people'] });
+/** What a person makes of a motion before anyone counts: his interest, his ties to the man who brings it, what he was promised, and the state of the chest. */
+export function opinion(w, person, m) {
+  if (!person) return 0;
+  const p = PURPOSES[m.terms.purpose], proposer = personOf(w, m.proposer), pledge = m.pledges[person.id] ?? 0;
+  const chest = m.fund === 'family' ? 18 : m.budget > w.treasury ? -40 : m.budget * 3 > w.treasury ? -10 : 6;
+  return (p.wanted[person.interest] ?? 0) + Math.trunc(tie(person, proposer?.household) / 3) + p.need(w) + chest + pledge + Math.trunc(((proposer?.skills.speech ?? 30) - 45) / 4) + (person.traits.includes('stubborn') && !pledge ? -6 : 0) + (gov(w).agreements[`${person.id}`] === m.proposer ? 20 : 0) + roll(w, `opinion-${m.id}`, person.id, 21) - 10;
+}
+const strongest = (list, n) => list.sort((a, b) => Math.abs(b.weight) - Math.abs(a.weight) || a.person.localeCompare(b.person)).slice(0, n);
+/** A vote. The council counts heads; an assembly counts groups with one vote each. How Cosa's assembly voted is unknown: the groups are invented. */
+export function vote(w, m, body) {
+  const def = bodyDef(w, body); let yes = 0, nay = 0; const names = [];
+  if (def.kind === 'council' && def.filledBy !== 'own-custom') {
+    for (const p of councillors(w)) {
+      if (!inTown(w, p.id) && p.where !== 'country') continue;
+      const v = p.id === m.proposer ? 60 : p.id === you(w) ? (m.pledges[p.id] ?? 0) : opinion(w, p, m); if (!v) continue;
+      if (v > 0) yes++; else nay++; if (p.id !== m.proposer) names.push({ person: p.id, side: Math.sign(v), weight: v });
+    }
+    // The benches nobody has named follow the mood of the room.
+    const rest = Math.max(0, (def.size ?? 0) - yes - nay), share = yes + nay ? Math.round(rest * yes / (yes + nay)) : 0; yes += share; nay += rest - share;
+  } else {
+    const units = Array.from({ length: 10 }, () => ({ score: roll(w, `unit-${m.id}`, yes, 11) - 5, n: 0 }));
+    for (const p of w.people) if (p.roles.includes('broker') || p.roles.includes('council')) {
+      if (def.filledBy === 'own-custom' ? p.interest !== 'earlier' : p.citizenship === 'none') continue;
+      const v = opinion(w, p, m), u = units[p.unit % 10]; u.score += p.roles.includes('broker') ? v : Math.trunc(v / 2); u.n++; names.push({ person: p.id, side: Math.sign(v) || 1, weight: v });
+    }
+    for (const [i, u] of units.entries()) if ((u.n ? u.score : roll(w, `unit-empty-${m.id}`, i, 21) - 8) > 0) yes++; else nay++;
+  }
+  const result = { id: m.id, day: w.day, body, affair: m.affair, purpose: m.terms.purpose, for: yes, against: nay, passed: yes > nay, names: strongest(names, 5).map(({ person, side }) => ({ person, side })) };
+  gov(w).votes.push(result); if (gov(w).votes.length > 16) gov(w).votes.shift();
+  return result;
+}
+/** How a vote would go today, in words: a guess, not a count. */
+export function forecast(w, m) {
+  const id = affairs(w)[m.affair].decide[m.at], def = bodyDef(w, id); if (!def || def.kind === 'outside') return 'Nobody here can say.';
+  const list = (def.kind === 'council' ? councillors(w) : w.people.filter(p => p.roles.includes('broker'))).filter(p => p.id !== m.proposer).map(p => opinion(w, p, m)), n = list.filter(v => v > 0).length * 100 / Math.max(1, list.length);
+  return n > 66 ? 'Likely to pass.' : n > 52 ? 'Leaning towards yes.' : n > 42 ? 'Too close to call.' : n > 28 ? 'Leaning towards no.' : 'Likely to fail.';
+}
+
+// ── Letters to those who decide from far away ──
+function send(w, m, to) {
+  const days = journeyDays(w, to), waiting = to === 'roman-senate' ? 12 + roll(w, 'senate-wait', m.id, 40) : 2, q = { id: gov(w).nextRequest++, caseId: m.caseId, to, sent: w.day, due: w.day + 2 * days + waiting, answer: null, motion: m.id };
+  m.request = q.id; gov(w).requests.push(q); drop(gov(w).requests, 16, r => r.answer !== null);
+}
+/** An outside body answers by what it thinks of the town and of whoever asks. */
+function answer(w, q, m) {
+  const p = PURPOSES[m.terms.purpose], rome = w.settlement.realm.rome, favour = Math.max(...rome.friends.map(f => f.favour));
+  if (m.terms.purpose === 'settlers') { const year = w.startYearBCE - Math.floor(w.day / YEAR); if (recordOf(w).id === 'cosa-218') return year <= 197; }
+  if (m.terms.purpose === 'charter') return favour >= 60 && rome.influence >= 40;
+  return p.need(w) * 2 + rome.influence + Math.trunc(favour / 2) + (gov(w).service - 50) - (m.budget * 2 > w.treasury ? 25 : 0) + roll(w, 'answer', q.id, 41) >= 62;
+}
+/** The day's business: letters answered, votes taken, decrees that have run out. */
+export function decreesDay(w, ctx) {
+  for (const q of gov(w).requests) if (q.answer === null && w.day >= q.due) {
+    const m = gov(w).motions.find(x => x.id === q.motion); q.answer = m && answer(w, q, m) ? 'yes' : 'no';
+    if (m && q.answer === 'yes') gov(w).grants[q.to] = w.day;
+  }
+  for (const m of [...gov(w).motions]) { if (!personOf(w, m.proposer)) motionOver(w, m); else step(w, m, ctx); if (w.day - m.day > 400) motionOver(w, m); }
+  for (const d of gov(w).decrees) if (!d.closed && (w.day > d.until || d.budget > 0 && d.spent >= d.budget && !d.terms.limit)) d.closed = true;
+}
+/** Stops a decree before it is carried out, at a cost in goodwill. */
+export function block(w, person, d, ctx) {
+  d.closed = true; const proposer = personOf(w, d.proposer), p = personOf(w, person); changeTie(proposer, p.household, -25); changeTie(p, proposer?.household, -10);
+  p.standing = fit(p.standing - 2, 0, 100); log(w, person, d.affair, 'blocked');
+  ctx.report('politics', `${p.name} forbids it`, `${PURPOSES[d.terms.purpose].name} had been decreed. ${proposer?.name ?? 'Its author'} will remember who stopped it.`, 'significant');
+}
+
+// ── Doing: which order belongs to which affair, and whose money it spends ──
+const EXACT = Object.freeze({
+  build: 'works', demolish: 'works', relocate: 'works', 'construction.cancel': 'works', 'construction.set': 'works', 'battle.mend': 'works', 'realm.vessel': 'works', 'settlement.drain': 'works',
+  purchase: 'lease', 'society.purchaseLand': 'lease', conserve: 'lease', 'settlement.transhumance': 'lease', 'society.lease': 'lease',
+  import: 'market', convoy: 'market', 'civic.contract': 'market', 'civic.bid': 'market', 'realm.voyage': 'market', 'realm.route': 'market', fair: 'market', retainer: 'market', 'settlement.exports': 'market', 'caller.deal': 'market', 'settlement.mules': 'market', 'logistics.trade': 'market', 'logistics.purchaseProduct': 'market', 'logistics.haul': 'market', 'logistics.extract': 'works', 'logistics.remit': 'tax',
+  release: 'spend', water: 'spend', 'governance.readiness': 'spend', 'governance.comitia': 'spend', 'civic.case': 'justice', 'civic.answer': 'justice', 'society.resolveDispute': 'justice', 'battle.ransom': 'spend',
+  levy: 'levy', 'realm.garrison': 'alarm', 'realm.tumultus': 'alarm', 'settlement.sally': 'alarm', 'battle.fight': 'alarm', 'battle.pursue': 'alarm', 'civic.watch': 'alarm', 'civic.gates': 'alarm', 'civic.patrol': 'alarm', quarter: 'alarm', signal: 'alarm', 'fire.fight': null,
+  'society.negotiate': 'foreign', diplomacy: 'foreign', 'civic.story': 'spend',
+  festival: 'rites', 'realm.sacra': 'rites', 'realm.dedicate': 'rites', 'realm.vow': 'rites', 'games.open': 'rites', 'games.close': 'rites', 'society.ritual': 'rites', 'society.calendar': 'rites', 'realm.enrol': 'admission',
+});
+/** What your own purse pays for: journeys, gifts to friends, your own fields. */
+const PRIVATE = new Set(['visit.go', 'visit.act', 'furrow', 'field']);
+/** On a journey: what you do for your house, and what you do for the town. */
+const ABROAD = Object.freeze({ cargo: 'market', gift: 'spend', capitol: 'spend' });
+const paidByFamily = c => PRIVATE.has(c.type) && !(c.type === 'visit.act' && ABROAD[c.act]) || c.type === 'realm.rome' && ['gift', 'envoy'].includes(c.act);
+const WARLIKE = new Set(['war', 'peace', 'alliance', 'raid', 'demand']);
+export function affairOf(w, c) {
+  if (c.type === 'errand') return affairOf(w, c.command);
+  if (c.type === 'realm.people') return WARLIKE.has(c.act) ? 'foreign' : 'market';
+  if (c.type === 'visit.act') return ABROAD[c.act] ?? null;
+  if (c.type === 'realm.rome') return c.act === 'sanction' ? 'foreign' : null;
+  return EXACT[c.type] ?? null;
+}
+const purposeOf = (w, c) => c.type === 'build' ? purposeOfWork(w, c.building) : c.type === 'release' ? 'store' : ['import', 'convoy', 'civic.contract', 'civic.bid'].includes(c.type) ? 'purchase' : null;
+const POWERS = ['construct', 'spend', 'tax', 'trade', 'ritual', 'levy'];
+/** Runs something with the powers of an office for its own affair and nothing beyond it. */
+function empowered(w, run) { const kept = w.authority; w.authority = Object.fromEntries(POWERS.map(k => [k, true])); try { return run(); } finally { w.authority = kept; } }
+/** Runs something with only part of the public chest in sight, so that the ordinary checks of cost keep to the decree. */
+function within(w, coins, grain, run) {
+  const chest = w.treasury, store = w.grain, held = { coins: Math.max(0, chest - coins), grain: Math.max(0, store - grain) };
+  w.treasury = chest - held.coins; w.grain = store - held.grain;
+  try { return run(); } finally { w.treasury += held.coins; w.grain += held.grain; }
+}
+/** Runs something at the family's cost: what it takes from the chest is taken from the purse instead. */
+export function byFamily(w, ctx, run) {
+  const chest = w.treasury, purse = ctx.purse(w).wealth; w.treasury = purse;
+  try { return run(); } finally { const change = w.treasury - purse; w.treasury = chest; if (change) ctx.pay(w, -change); }
+}
+/** The decree an order may be charged to. */
+export function decreeFor(w, c, affair) {
+  const list = openDecrees(w, affair), want = purposeOf(w, c), exact = list.find(d => d.terms.purpose === want && (d.fund === 'public' || left(d).coins > 0 || !d.budget));
+  // Works and the store need a decree that names them; money for one purpose does not open the other.
+  if (want === 'store' || want && affair === 'works') return exact ?? null;
+  return exact ?? list.find(d => d.fund === 'public') ?? (affair === 'market' || affair === 'alarm' || affair === 'rites' ? openDecrees(w, 'spend', 'running')[0] : null) ?? null;
+}
+const FREE = new Set(['construction.set', 'construction.cancel', 'civic.watch', 'conserve', 'settlement.exports', 'settlement.transhumance', 'society.resolveDispute', 'civic.answer', 'civic.case', 'realm.sacra', 'realm.dedicate', 'society.calendar', 'battle.fight', 'battle.pursue', 'settlement.sally']);
+/**
+ * Whether a person may give an order, and out of what. Returns `{ ok, decree, family }` or a refusal that names who can.
+ * `core` is the order's own check, run with the powers and the money the decree allows.
+ */
+export function gate(w, person, c, core, ctx) {
+  if (c.type === 'tax') return no('TAX', 'There is no standing tax. Money comes from rents, dues, fines and contracts; a special levy needs a decree.');
+  if (c.type === 'ration') return no('NO_DECREE', 'There is no standing ration. A decree can open the store for a stated amount and time.');
+  // The right is the principal's; whoever acts for him must be on the spot.
+  const affair = affairOf(w, c), family = paidByFamily(c), here = inTown(w, ctx.proxy ?? person);
+  const run = (coins, grain) => empowered(w, () => within(w, coins, grain, core));
+  if (affair === null) {
+    if (!here && !AWAY.has(c.type)) return no('NOT_PRESENT', 'You are away from the town. Write to somebody who is there.');
+    const issue = family ? empowered(w, () => byFamily(w, { ...ctx, pay: () => {} }, core)) : empowered(w, core);
+    return issue ?? { ok: true, decree: null, family };
+  }
+  const r = rights(w, person, affair), a = affairs(w)[affair], names = ids => ids.map(id => titleOf(w, id).toLowerCase()).join(' or ');
+  if (!r.carry && !r.alone) return no('NO_OFFICE', `${a.carryOut.length ? `This is for the ${names(a.carryOut)}` : 'Nobody here does this'}; ${whoDecides(w, affair)} decide${a.decide.length === 1 && !/s$/.test(whoDecides(w, affair)) ? 's' : ''}.`);
+  if (!here && c.type !== 'visit.act') return no('NOT_PRESENT', 'You are away from the town. A fellow holder may act for you.');
+  const d = decreeFor(w, c, affair), funds = d?.fund === 'family' ? { coins: 0, grain: 0 } : d ? left(d) : { coins: 0, grain: 0 }, chest = r.alone && ['spend', 'works', 'market', 'rites'].includes(affair) && affairs(w).spend.decide.every(x => a.decide.includes(x));
+  if (!r.alone && !d && !FREE.has(c.type)) return no('NO_DECREE', `This needs a decree. ${whoDecides(w, affair).replace(/^./, x => x.toUpperCase())} must agree to it first.`);
+  if (d?.fund === 'family') { const issue = empowered(w, () => byFamily(w, { ...ctx, pay: () => {} }, core)); return issue ?? { ok: true, decree: d, family: true }; }
+  const issue = chest ? empowered(w, core) : run(funds.coins, d?.terms.limit ? funds.grain : c.type === 'release' ? 0 : w.grain);
+  if (!issue) return { ok: true, decree: d, family: false };
+  // The chest could pay, the decree does not allow it.
+  if (!chest && empowered(w, core) === null) return no(d ? 'OVER_BUDGET' : 'NO_DECREE', d ? `The decree has ${funds.coins} coins${d.terms.limit ? ` and ${funds.grain} grain` : ''} left. Ask ${whoDecides(w, affair)} for more.` : `Public money needs a decree. ${whoDecides(w, 'spend').replace(/^./, x => x.toUpperCase())} must agree to it first.`);
+  return issue;
+}
+/** Business that goes on while a man is on the road. */
+const AWAY = new Set(['visit.go', 'visit.act', 'visit.home', 'promise', 'realm.house', 'decide']);
+/** Carries out an order that has passed the gate, and charges it where it belongs. */
+export function carry(w, person, c, pass, apply, ctx) {
+  const before = w.treasury, store = w.grain, d = pass.decree;
+  const r = empowered(w, () => pass.family ? byFamily(w, ctx, apply) : apply());
+  if (r.ok && d && !pass.family) {
+    let coins = Math.max(0, before - w.treasury);
+    // Labour owed to the town stands in for hired hands: five days a year from each man, as at Urso.
+    if (d.affair === 'works' && c.type === 'build') { const saved = Math.min(Math.floor(coins / 3), Math.floor(gov(w).labourDays / 6)); if (saved) { gov(w).labourDays -= saved * 6; w.treasury += saved; coins -= saved; } }
+    d.spent += coins; d.terms.used += Math.max(0, store - w.grain);
+    if (d.budget) d.budget = Math.max(d.budget, d.spent);                      // only a man who decides alone can go past his own figure: he has just raised it
+  }
+  if (r.ok) { const affair = affairOf(w, c); if (affair) log(w, person, affair, c.type === 'build' ? c.building : c.type); }
+  return r;
+}
+/** The six powers of the older modules, worked out from the record: true when the affair is yours alone, or yours to carry out under an open decree with money left. */
+export function bridge(w) {
+  const me = you(w), can = affair => { const r = rights(w, me, affair); return inTown(w, me) && (r.alone || r.carry && openDecrees(w, affair).some(d => d.budget === 0 || left(d).coins > 0 || left(d).grain > 0)); };
+  return { construct: can('works'), spend: can('spend'), tax: can('tax'), trade: can('market'), ritual: can('rites'), levy: can('alarm') || can('levy') };
+}
+/** Whether any war or treaty is yours to decide. */
+export const mayTreat = w => rights(w, you(w), 'foreign').alone;
+export { HOUSE, crowd, civil, officeDef, phaseOf, owe };

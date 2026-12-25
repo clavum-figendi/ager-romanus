@@ -12,8 +12,9 @@ import {realmLabor,recordTenant} from './realm.js';
 import {civilYearDays} from './civil-calendar.js';
 import {appointed,review} from './civic-year.js';
 import {houseRunner,houseAllied,houseElection,standing,comitial,sitsIn} from './house.js';
+import {bridge} from './polity/decrees.js';
 import {houseVotes} from './town-houses.js';
-import {townOf} from './towns.js';
+import {townOf,leadingHouses} from './towns.js';
 
 // All dates, thresholds, preferences and costs here are simulation assumptions,
 // not a reconstruction of one historical municipal constitution.
@@ -49,6 +50,8 @@ function refreshSociety(w,ctx){
 // capabilities without extending that record.
 const ROOT_POWERS=CAPABILITIES.slice(0,6);
 function powers(w){
+ // Where the town has a constitution its record says what you may do.
+ if(w.constitution&&w.settlement?.realm?.house&&w.people)return bridge(w);
  const held=Object.fromEntries(ROOT_POWERS.map(cap=>[cap,false]));
  for(const office of w.society.offices)if(sitsIn(w,office,w.society.player)&&(!legalPopulations(w)||officeEligible(w,actor(w,w.society.player))))
   for(const cap of office.capabilities)if(Object.hasOwn(held,cap))held[cap]=true;
@@ -56,6 +59,7 @@ function powers(w){
 }
 const authority=w=>Object.assign(w.authority,powers(w));
 function legalPower(w,cap){
+ if(w.constitution)return w.authority[cap==='lease'?'trade':'spend'];
  if(w.society.offices.some(o=>sitsIn(w,o,w.society.player)&&o.capabilities.includes(cap)&&(!legalPopulations(w)||officeEligible(w,actor(w,w.society.player)))))return true;
  return cap==='lease'?w.authority.trade&&w.authority.construct:w.authority.tax&&w.authority.construct;
 }
@@ -82,7 +86,7 @@ export function createSociety(w,scenario={}){
   {id:'marcius',name:'Gaius Marcius',kind:'sanctuary',cohort:1,legitimacy:55,appeal:{people:65,landowners:40,priests:75}}
  ].map(a=>({...a,platform:null,group:'g'+a.cohort,patronage:{people:0,landowners:0,priests:0},memories:[],eligible:true}));
  // Each town has its own rival houses (towns.js).
- const houses=townOf(w.options?.scenario)?.houses;if(houses)['fabia','junius','terentia'].forEach((id,i)=>{actors.find(a=>a.id===id).name=houses[i][0];});
+ const houses=townOf(w.options?.scenario)?.houses&&leadingHouses(w);if(houses)['fabia','junius','terentia'].forEach((id,i)=>{actors.find(a=>a.id===id).name=houses[i][0];});
  const groups=w.cohorts.map(c=>({id:'g'+c.id,cohort:c.id,name:c.name,count:c.count,wealth:c.wealth,debt:c.debt,inventory:c.inventory,food:c.food,health:c.health,tenure:c.id===1?'tenant':w.estates.some(e=>e.owner===c.id)?'owner':'landless',networks:['domestic',c.id===2?'association':'civic'],patron:null}));
  const s={version:1,player:'aelia',primaryOffice:primary,lastDay:w.day,nextGroup:4,nextMemory:0,actors,groups,
   offices:defs.map(d=>({...d,holder:d.id===primary?'aelia':d.id==='priest'?'valeria':'terentia',termStart:w.day,nextElection:w.day+termOf(w,d,w.day)})),
@@ -217,7 +221,7 @@ function postpone(w,office,d,ctx){
  report(ctx,'religion','The auspices forbid the vote',`At dawn the augur announced that ${sign}. The comitia for ${office.name} are put off to another day.`,'significant');
 }
 /** Days a term of office lasts when it begins on a day: where the town keeps the civil calendar (a realm campaign) a year's office runs to the same civil date, so 355 days, or 377 or 378 when the pontiffs put in a month. */
-export const termOf=(w,office,day)=>office.termDays===360&&w.settlement?.realm?civilYearDays(day,w.startYearBCE):office.termDays;
+export const termOf=(w,office,day)=>office.termDays===360&&w.settlement?.realm?civilYearDays(day,w.startYearBCE,!w.options.constitutionRevision):office.termDays;
 // A forecast uses the same electorate and alliances, without revealing election-day luck.
 function rankCandidates(w,office,poll){
  const s=w.society,h=office.id===s.primaryOffice?w.settlement?.realm?.house:null,runner=h?houseRunner(w):null;
@@ -246,7 +250,7 @@ function rankCandidates(w,office,poll){
  return ballots;
 }
 export function electionForecast(w){
- if(appointed(w))return null;
+ if(w.constitution||appointed(w))return null;
  const s=w.society,office=s?.offices.find(o=>o.id===s.primaryOffice);
  if(!office||!w.settlement?.realm?.house||w.options.information==='strict')return null;
  const ballots=rankCandidates(w,office,false);
@@ -278,6 +282,8 @@ export function advanceSociety(w,ctx={}){
    w.day=d;advanceTenures(w,d,ctx);advanceCredit(w,d,ctx,memory);advanceReligion(w,d,ctx,memory);advanceInformation(w,d,ctx,memory);
    // The comitia never meet on a feast day the town keeps.
    for(const office of s.offices)if(d>=office.nextElection){
+    // The one office of the older rules only marks the years; elections are held by polity/government.js.
+    if(w.constitution){office.termStart=office.nextElection;office.nextElection+=termOf(w,office,office.termStart);continue;}
     if(appointed(w)){
      review(w,office,ctx);office.termStart=d;office.nextElection=d+termOf(w,office,d);authority(w);
     }else if(comitial(w,d)){

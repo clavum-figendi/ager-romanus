@@ -1,4 +1,4 @@
-// The living neighbours (civicRevision 'civic-v6'). The four towns round about eat, starve, grow, quarrel over water and boundary
+// The living neighbours (civicRevision 'civic-v7'). The four towns round about eat, starve, grow, quarrel over water and boundary
 // stones, and are besieged, fall and recover when the historians say so (sieges.js). What happens to them reaches this town as closed
 // roads, dear grain, families at the gate, envoys, and enemies who have a base next door.
 //
@@ -15,7 +15,7 @@ import { atTheWall, battlesDay, beginBattles, validateBattles } from './battle.j
 import { validateVisit, visitDay } from './visit.js';
 
 const YEAR = 360, REACH = 70, RUIN = 720;
-export const hasPeers = w => w.options?.civicRevision === 'civic-v6';
+export const hasPeers = w => w.options?.civicRevision === 'civic-v7';
 const yearOf = w => w.startYearBCE - Math.floor(w.day / YEAR);
 const int = (v, a, b) => Number.isSafeInteger(v) && v >= a && v <= b;
 export const MOODS = Object.freeze({ well: 'at peace', siege: 'besieged', taken: 'in enemy hands' });

@@ -1,5 +1,42 @@
 # Ager Romanus · Changelog
 
+## 3.0.0 · Who decides
+
+New campaigns are governed by a written constitution for their town and year (`civic-v7`, `constitution-v1`). **Saves and replays from 2.5 and earlier do not load.** They still open in the release that made them.
+
+**Government**
+
+- **35 constitutions for 34 openings.** Each says who proposes, decides, carries out and may forbid fifteen affairs, how offices are filled, and when one form of government gives way to another. Every rule is marked attested, inferred or invented, with its source.
+- **You hold only your own office.** A quaestor at Cosa spends nothing without a decree of the council. The officer at Tarraco cannot declare war or stand for election. At Ostia in 240 you hold no office. At Palma your command ends when the settlers form an association.
+- **Others govern too.** Colleagues, councillors and rivals bring proposals, vote, spend and stand for office by the same checks as you. Elections name the people who moved them.
+- **There is no tax rate and no standing ration.** Money comes from rents, dues, fines and contracts. Special levies and open stores need a decree with a sum and an end.
+
+**Days and people**
+
+- **A day has four parts.** Going to see something takes time, letters take the road, and what you leave undone goes to somebody else. Before a journey you see who acts for you.
+- **Some seventy known people** with offices, interests, ties and debts. Your own household has names, savings, kin and grievances, and can be freed.
+- **Fifty-one matters** with an owner and a deadline, among them a signature problem for each town and the four-part seed ship of Cosa.
+- **Instructions in one sentence** to a steward, a son or a friend. They are kept in the campaign and work without you.
+
+**Land, food and money**
+
+- **The country is counted.** Eight districts of farms beyond the map bring food and voters to town. A thousand settlers really come to Cosa from 197.
+- **Hunger has causes** that your steward explains. Dealers bring grain by sea when the price is worth it, and an army feeds its own post.
+- **Campaigns can be lost:** a sacked, emptied or dissolved town, a bankrupt or condemned house, a line without heirs. Never by one roll, one raid or one election.
+
+**Repairs**
+
+- No road crosses the sea. Rome and Cosa's own port are no longer neighbours. Every town has its own way to Rome, and one city has one record.
+- The sea is divided into named waters with their own wars, pirates and winters. Cargoes can be late or partly lost.
+- Rivers and fires follow the days that have passed, not a label for the year.
+- Pestilence kills and weakens households. A broken vow costs money and name, not health. The enslaved are counted in one register and make nobody richer by a number.
+- Private politics is paid for by the family. A farm bought is a real farm.
+- One table of money. Caesar's months have their true lengths. Consuls before 222 enter on 1 May (probable). The senate house is gone after 52. Before 139 votes are spoken.
+
+**Screens**
+
+- Five registers: the day, the desk, people, trade, books. New campaigns open at Cosa in 197.
+
 ## 2.5.0 · Man against man
 
 New campaigns use the rule set `civic-v6`. It replaces `civic-v5`: **saves and replays made with 2.4 do not load.** Older campaigns keep the rules they began with.

@@ -7,7 +7,7 @@ import { siteCheck } from '../src/works-impact.js';
 import { connectedRoads, hasRoadAccess } from '../src/transport-graph.js';
 import { ownerPlots, settlerConditions } from '../src/town-feedback.js';
 import { constructionGroups } from '../src/city-ui.js';
-import { scenarios, startCampaign } from '../tools/start-campaign.mjs';
+import { scenarios, startCampaign } from './helpers/free-town.mjs';
 import { lessonContent, missingLane } from '../src/lessons.js';
 import { goalsCard, goalsPanel, readProgress } from '../src/lessons-ui.js';
 import { bundledContent } from '../src/bundled-content.js';

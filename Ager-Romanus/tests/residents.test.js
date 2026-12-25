@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import {startCampaign} from '../tools/start-campaign.mjs';
+import {startCampaign} from './helpers/free-town.mjs';
 import {command,advance,saveWorld,loadWorld,playReplay,exportReplay,stateHash,getBuildings,contractQuote} from '../src/sim.js';
 import {anniversaries,testimony,identity} from '../src/residents.js';
 import {projection,rollPanel,householdPanel} from '../src/roll-ui.js';

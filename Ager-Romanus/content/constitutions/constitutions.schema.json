@@ -1,0 +1,970 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "urn:ager-romanus:constitutions-v1",
+ "title": "Ager Romanus town constitutions, version 1",
+ "type": "object",
+ "additionalProperties": false,
+ "properties": {
+  "format": {
+   "const": "constitutions-v1"
+  },
+  "sources": {
+   "type": "object",
+   "minProperties": 1,
+   "propertyNames": {
+    "$ref": "#/$defs/id"
+   },
+   "additionalProperties": {
+    "$ref": "#/$defs/source"
+   }
+  },
+  "constitutions": {
+   "type": "array",
+   "minItems": 1,
+   "maxItems": 64,
+   "items": {
+    "$ref": "#/$defs/constitution"
+   }
+  }
+ },
+ "required": [
+  "format",
+  "sources",
+  "constitutions"
+ ],
+ "$defs": {
+  "id": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{1,47}$"
+  },
+  "source": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "cite": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200
+    },
+    "url": {
+     "type": "string",
+     "pattern": "^https?://"
+    },
+    "read": {
+     "enum": [
+      "opened",
+      "extract"
+     ]
+    },
+    "edition": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 120
+    }
+   },
+   "required": [
+    "cite",
+    "url",
+    "read"
+   ],
+   "description": "read says how far the author got: opened the text, or saw a search extract only."
+  },
+  "evidence": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "label": {
+     "enum": [
+      "attested",
+      "inferred",
+      "invented"
+     ]
+    },
+    "sources": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/id"
+     },
+     "minItems": 0,
+     "maxItems": 12,
+     "uniqueItems": true
+    },
+    "from": {
+     "$ref": "#/$defs/lender"
+    },
+    "note": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 400
+    },
+    "disputed": {
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "label"
+   ],
+   "allOf": [
+    {
+     "if": {
+      "properties": {
+       "label": {
+        "const": "attested"
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "sources"
+      ],
+      "properties": {
+       "sources": {
+        "minItems": 1
+       }
+      },
+      "not": {
+       "required": [
+        "from"
+       ]
+      }
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "label": {
+        "const": "inferred"
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "from"
+      ]
+     }
+    },
+    {
+     "if": {
+      "properties": {
+       "label": {
+        "const": "invented"
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "note"
+      ],
+      "not": {
+       "required": [
+        "from"
+       ]
+      }
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "disputed"
+      ],
+      "properties": {
+       "disputed": {
+        "const": true
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "note"
+      ]
+     }
+    }
+   ]
+  },
+  "lender": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "basis": {
+     "enum": [
+      "same-town",
+      "sister",
+      "general"
+     ]
+    },
+    "town": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80
+    },
+    "status": {
+     "enum": [
+      "latin-colony",
+      "roman-colony",
+      "municipium",
+      "allied-town",
+      "command-post",
+      "provincial-city",
+      "rome",
+      "founding",
+      "citizen-association"
+     ]
+    },
+    "yearBCE": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 509
+    },
+    "why": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 400
+    }
+   },
+   "required": [
+    "basis",
+    "town",
+    "status",
+    "yearBCE"
+   ],
+   "if": {
+    "properties": {
+     "basis": {
+      "const": "general"
+     }
+    }
+   },
+   "then": {
+    "required": [
+     "why"
+    ]
+   }
+  },
+  "title": {
+   "description": "text is null when the evidence disagrees; the interface then shows generic.",
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "text": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "maxLength": 80
+    },
+    "generic": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80
+    },
+    "candidates": {
+     "type": "array",
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+     },
+     "maxItems": 6
+    }
+   },
+   "required": [
+    "text",
+    "generic",
+    "candidates"
+   ],
+   "if": {
+    "properties": {
+     "text": {
+      "type": "null"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "candidates": {
+      "minItems": 1
+     }
+    }
+   }
+  },
+  "term": {
+   "oneOf": [
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "kind": {
+       "const": "years"
+      },
+      "years": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 5
+      }
+     },
+     "required": [
+      "kind",
+      "years"
+     ]
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "kind": {
+       "const": "every"
+      },
+      "years": {
+       "type": "integer",
+       "minimum": 2,
+       "maximum": 10
+      }
+     },
+     "required": [
+      "kind",
+      "years"
+     ]
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "kind": {
+       "const": "pleasure"
+      }
+     },
+     "required": [
+      "kind"
+     ]
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "kind": {
+       "const": "task"
+      },
+      "maxYears": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 10
+      }
+     },
+     "required": [
+      "kind",
+      "maxYears"
+     ]
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "kind": {
+       "const": "life"
+      }
+     },
+     "required": [
+      "kind"
+     ]
+    }
+   ]
+  },
+  "office": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "title": {
+     "$ref": "#/$defs/title"
+    },
+    "seats": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 12
+    },
+    "term": {
+     "$ref": "#/$defs/term"
+    },
+    "filledBy": {
+     "enum": [
+      "election",
+      "appointment",
+      "co-option",
+      "founder",
+      "hire",
+      "meeting"
+     ]
+    },
+    "chosenBy": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/id"
+     },
+     "minItems": 1,
+     "maxItems": 12,
+     "uniqueItems": true
+    },
+    "requires": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/id"
+     },
+     "minItems": 0,
+     "maxItems": 12,
+     "uniqueItems": true
+    },
+    "playable": {
+     "type": "boolean"
+    },
+    "decides": {
+     "type": "boolean",
+     "description": "false for attendants, who only carry out."
+    },
+    "evidence": {
+     "$ref": "#/$defs/evidence"
+    }
+   },
+   "required": [
+    "title",
+    "seats",
+    "term",
+    "filledBy",
+    "chosenBy",
+    "requires",
+    "playable",
+    "decides",
+    "evidence"
+   ]
+  },
+  "body": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80
+    },
+    "kind": {
+     "enum": [
+      "council",
+      "assembly",
+      "meeting",
+      "outside"
+     ]
+    },
+    "size": {
+     "type": [
+      "integer",
+      "null"
+     ],
+     "minimum": 1,
+     "maximum": 100000
+    },
+    "filledBy": {
+     "enum": [
+      "censors",
+      "magistrates",
+      "founder",
+      "citizens",
+      "own-custom",
+      "rome"
+     ]
+    },
+    "quorum": {
+     "type": [
+      "integer",
+      "null"
+     ],
+     "minimum": 1
+    },
+    "evidence": {
+     "$ref": "#/$defs/evidence"
+    }
+   },
+   "required": [
+    "name",
+    "kind",
+    "size",
+    "filledBy",
+    "quorum",
+    "evidence"
+   ]
+  },
+  "affair": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "propose": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/id"
+     },
+     "minItems": 0,
+     "maxItems": 12,
+     "uniqueItems": true
+    },
+    "decide": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/id"
+     },
+     "minItems": 0,
+     "maxItems": 12,
+     "uniqueItems": true
+    },
+    "carryOut": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/id"
+     },
+     "minItems": 0,
+     "maxItems": 12,
+     "uniqueItems": true
+    },
+    "block": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/id"
+     },
+     "minItems": 0,
+     "maxItems": 12,
+     "uniqueItems": true
+    },
+    "limit": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 400
+    },
+    "evidence": {
+     "$ref": "#/$defs/evidence"
+    }
+   },
+   "required": [
+    "propose",
+    "decide",
+    "carryOut",
+    "block",
+    "evidence"
+   ]
+  },
+  "affairs": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "spend": {
+     "$ref": "#/$defs/affair"
+    },
+    "works": {
+     "$ref": "#/$defs/affair"
+    },
+    "lease": {
+     "$ref": "#/$defs/affair"
+    },
+    "market": {
+     "$ref": "#/$defs/affair"
+    },
+    "tax": {
+     "$ref": "#/$defs/affair"
+    },
+    "coin": {
+     "$ref": "#/$defs/affair"
+    },
+    "levy": {
+     "$ref": "#/$defs/affair"
+    },
+    "alarm": {
+     "$ref": "#/$defs/affair"
+    },
+    "foreign": {
+     "$ref": "#/$defs/affair"
+    },
+    "justice": {
+     "$ref": "#/$defs/affair"
+    },
+    "capital": {
+     "$ref": "#/$defs/affair"
+    },
+    "elections": {
+     "$ref": "#/$defs/affair"
+    },
+    "census": {
+     "$ref": "#/$defs/affair"
+    },
+    "admission": {
+     "$ref": "#/$defs/affair"
+    },
+    "rites": {
+     "$ref": "#/$defs/affair"
+    }
+   }
+  },
+  "phase": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80
+    },
+    "offices": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/id"
+     },
+     "minItems": 0,
+     "maxItems": 12,
+     "uniqueItems": true
+    },
+    "bodies": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/id"
+     },
+     "minItems": 0,
+     "maxItems": 12,
+     "uniqueItems": true
+    },
+    "affairs": {
+     "$ref": "#/$defs/affairs"
+    },
+    "evidence": {
+     "$ref": "#/$defs/evidence"
+    }
+   },
+   "required": [
+    "name",
+    "offices",
+    "bodies",
+    "affairs",
+    "evidence"
+   ]
+  },
+  "condition": {
+   "oneOf": [
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "kind": {
+       "const": "year"
+      },
+      "yearBCE": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 509
+      }
+     },
+     "required": [
+      "kind",
+      "yearBCE"
+     ]
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "kind": {
+       "const": "elapsed"
+      },
+      "years": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100
+      }
+     },
+     "required": [
+      "kind",
+      "years"
+     ]
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "kind": {
+       "const": "fact"
+      },
+      "fact": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9-]{1,47}$"
+      },
+      "atLeast": {
+       "type": "integer",
+       "minimum": 0
+      }
+     },
+     "required": [
+      "kind",
+      "fact",
+      "atLeast"
+     ]
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "kind": {
+       "const": "grant"
+      },
+      "from": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9-]{1,47}$"
+      }
+     },
+     "required": [
+      "kind",
+      "from"
+     ]
+    }
+   ]
+  },
+  "transition": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "from": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]{1,47}$"
+    },
+    "to": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]{1,47}$"
+    },
+    "when": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/condition"
+     },
+     "minItems": 1,
+     "maxItems": 6,
+     "description": "All must hold."
+    },
+    "keepsHolders": {
+     "type": "boolean"
+    },
+    "recordedAroundBCE": {
+     "type": [
+      "integer",
+      "null"
+     ],
+     "minimum": 1,
+     "maximum": 509,
+     "description": "If play gets here earlier, the chronicle says it is ahead of the record."
+    },
+    "evidence": {
+     "$ref": "#/$defs/evidence"
+    }
+   },
+   "required": [
+    "from",
+    "to",
+    "when",
+    "keepsHolders",
+    "recordedAroundBCE",
+    "evidence"
+   ]
+  },
+  "duty": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80
+    },
+    "owedTo": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]{1,47}$"
+    },
+    "terms": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 400
+    },
+    "evidence": {
+     "$ref": "#/$defs/evidence"
+    }
+   },
+   "required": [
+    "name",
+    "owedTo",
+    "terms",
+    "evidence"
+   ]
+  },
+  "group": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "name": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 80
+    },
+    "count": {
+     "type": "integer",
+     "minimum": 0,
+     "maximum": 100000
+    },
+    "lives": {
+     "enum": [
+      "town",
+      "country"
+     ]
+    },
+    "votes": {
+     "type": "boolean"
+    },
+    "evidence": {
+     "$ref": "#/$defs/evidence"
+    }
+   },
+   "required": [
+    "name",
+    "count",
+    "lives",
+    "votes",
+    "evidence"
+   ]
+  },
+  "constitution": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]{1,47}$"
+    },
+    "scenario": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]{1,47}$"
+    },
+    "startBCE": {
+     "type": "integer",
+     "minimum": 1,
+     "maximum": 509
+    },
+    "status": {
+     "enum": [
+      "latin-colony",
+      "roman-colony",
+      "municipium",
+      "allied-town",
+      "command-post",
+      "provincial-city",
+      "rome",
+      "founding",
+      "citizen-association"
+     ]
+    },
+    "summary": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 300
+    },
+    "offices": {
+     "type": "object",
+     "minProperties": 1,
+     "propertyNames": {
+      "$ref": "#/$defs/id"
+     },
+     "additionalProperties": {
+      "$ref": "#/$defs/office"
+     }
+    },
+    "bodies": {
+     "type": "object",
+     "propertyNames": {
+      "$ref": "#/$defs/id"
+     },
+     "additionalProperties": {
+      "$ref": "#/$defs/body"
+     }
+    },
+    "affairs": {
+     "$ref": "#/$defs/affairs"
+    },
+    "phases": {
+     "type": "object",
+     "minProperties": 1,
+     "propertyNames": {
+      "$ref": "#/$defs/id"
+     },
+     "additionalProperties": {
+      "$ref": "#/$defs/phase"
+     }
+    },
+    "firstPhase": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]{1,47}$"
+    },
+    "transitions": {
+     "type": "array",
+     "maxItems": 24,
+     "items": {
+      "$ref": "#/$defs/transition"
+     }
+    },
+    "duties": {
+     "type": "array",
+     "maxItems": 12,
+     "items": {
+      "$ref": "#/$defs/duty"
+     }
+    },
+    "player": {
+     "type": "object",
+     "additionalProperties": false,
+     "properties": {
+      "office": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "pattern": "^[a-z][a-z0-9-]{1,47}$"
+      },
+      "role": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 120
+      },
+      "evidence": {
+       "$ref": "#/$defs/evidence"
+      }
+     },
+     "required": [
+      "office",
+      "role",
+      "evidence"
+     ]
+    },
+    "people": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 32,
+     "items": {
+      "$ref": "#/$defs/group"
+     }
+    }
+   },
+   "required": [
+    "id",
+    "scenario",
+    "startBCE",
+    "status",
+    "summary",
+    "offices",
+    "bodies",
+    "affairs",
+    "phases",
+    "firstPhase",
+    "transitions",
+    "duties",
+    "player",
+    "people"
+   ]
+  }
+ }
+}

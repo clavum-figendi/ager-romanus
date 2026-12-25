@@ -1,5 +1,24 @@
 # Ager Romanus · Period audit
 
+## 3.0 · Constitutions and repairs
+
+Livy 21.25, 23.48–49, 25.3, 27.38, 31.10 and 36.3 and Polybius 6.17 were opened for the new records, in the Perseus texts. Tyre's masters and the consular year before 222 were checked in modern reference works on the web. Other passages are cited from general knowledge and were not opened again. The key unread work on magistrates around 90 BCE is still Bispham, *From Asculum to Actium*.
+
+| Feature | Evidence | Interpretation in play |
+|---|---|---|
+| Offices, bodies and affairs of each town | The label and source of each rule in `content/constitutions/constitutions.json`. | Attested, inferred or invented, as marked. Rules are borrowed only from towns of the same status within fifty years. |
+| How towns voted | No source for these towns. | Ten groups with one vote each are invented. |
+| Most population figures | The Cosa survey for 197; elsewhere none. | Invented, and marked in the records. |
+| Shares of enslaved and freed people | None by town. | Invented, but different by town and date (`src/polity/register.js`). |
+| Known people | Holders named in `content/constitutions/holders.json`. | Everyone else is invented. |
+| The seed ship at Cosa | None. | Invented, on the pattern of the period. |
+| Settlers of 197 | Livy 33.24 for the thousand. | They come over five years; the pace is the game's. |
+| Tax on freedom | Livy 7.16. | Asked only of Roman citizens. None is known for Latin colonies. |
+| Sack of Placentia, 200 | Livy 31.10, 31.21. | A town made ready may hold. The chronicle then says that it departs from the record. |
+| Closed seas and winter | Vegetius 4.39; Livy and Polybius for the wars; Strabo, Appian and Cicero for pirates. | Percentages are the game's. |
+| Consuls on 1 May before 222 | Modern reconstruction from the triumphs. | Probable, not certain. |
+| Neighbours' sizes | Orders of size inferred. | The numbers are invented. |
+
 ## 2.5 · Fights, sieges and cities
 
 Strabo on Massalia, Rhodes, Alexandria, Tyre and Gades, Appian on Carthage, Cicero on Syracuse, and the sieges of Mutina, Cremona, Nuceria, Capua, Syracuse and Tarentum were looked up for this version. The other passages named in the game are cited from general knowledge and were not opened again.

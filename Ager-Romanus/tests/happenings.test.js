@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { startCampaign, scenarios } from '../tools/start-campaign.mjs';
+import { startCampaign, scenarios } from './helpers/free-town.mjs';
 import { advance, command, stateHash } from '../src/sim.js';
 import { getBuildings } from '../src/content.js';
 import { happenings, eventPlace, bustle, ruleOf, squareOf, courseOf } from '../src/happenings.js';
@@ -64,6 +64,8 @@ test('every scene can be put up, with people on dry land, and fewer of them on a
     assert.ok(folk(full).length > 0, scene + ' has people'); assert.ok(folk(plain).length <= folk(full).length, scene); assert.equal(folk(drawn(w, defs, 'high', art, found.tile)).length, 0, scene + ' makes way for a stage');
     assert.match(full.describe(folk(full)[0])?.title ?? '', /./, scene); full.dispose(); plain.dispose();
   }
+  // Written ballots, and the baskets for them, come with the law of 139.
+  w.startYearBCE = 120; w.day = w.society.offices[0].nextElection; drawn(w, defs, 'high', art).dispose();
   for (const name of THING_NAMES) if (!pieces.has(name)) assert.fail(name + ' is drawn nowhere');
 });
 const PROBES = ['Damp and rats in the stores', 'Dealers hold back grain', 'Brigands in the hills', 'The last sheaf', 'A country shrine needs a roof', 'Hail flattens the fields', 'Locusts on the wind', 'Wolves among the flocks', 'A wreck on the shore', 'Storm-bound ships', 'Players at the gate', 'An army will winter here', 'The earth shakes', 'The river is over its banks', 'Pestilence in the town', 'The tributum is due', 'Rome calls for the colony’s contingent', 'Convoy safely arrived', 'Settlers ask for a place', 'Households leave', 'A caravan from Sora', 'A Greek schoolmaster', 'Boundary stones moved', 'Envoys of the Aequi', 'Moneylenders call in their loans', 'Labourers down tools', 'The fullers ask for a collegium', 'Captives for sale', 'A prodigy', 'Harvest gathered', 'No burial ground', 'The road to Sora is cut', 'A son is born to the house'];

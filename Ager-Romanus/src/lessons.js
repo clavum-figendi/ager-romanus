@@ -2,6 +2,8 @@
 // (so released content hashes are unchanged), played under the base rules on the small 28×28 map.
 // Each brings in one part of the game, with only the relevant tools, panels and views shown.
 // Goals and standing are read-only judgements of the world; the simulation never sees them.
+import { aimsFor } from './polity/aims.js';
+import { personOf, you } from './polity/state.js';
 import { deepFreeze, validateContent, getBuildings } from './content.js';
 import { canonicalHash } from './kernel.js';
 import { foodSummary } from './food-summary.js';
@@ -177,12 +179,15 @@ export const CAMPAIGN_GOALS = deepFreeze({
   'sicily-agyrium': { years: 4, goals: [residents(560), fed(90), coin(8000), works(['clinic'])] },
   ...Object.fromEntries(Object.entries(TOWNS).filter(([, t]) => t.lessons).map(([id, t]) => [id, { years: t.lessons.years, goals: t.lessons.goals.map(([kind, n]) => GOAL_KINDS[kind](n)) }])),
 });
-export const campaignGoals = w => CAMPAIGN_GOALS[w?.options?.scenario] ?? null;
+export const campaignGoals = w => w?.constitution ? aimsFor(w) : CAMPAIGN_GOALS[w?.options?.scenario] ?? null;
 
+const NAMES_FOR = [[70, 'Highly thought of'], [55, 'Respected'], [40, 'Of ordinary name'], [25, 'Talked about'], [0, 'In bad odour']];
 const RANKS = [[90, 'Celebrated'], [80, 'Esteemed'], [65, 'Respected'], [45, 'Tolerated'], [0, 'Disgraced']];
 const share = v => Math.max(0, Math.min(1, v));
 /** Standing out of 100 from food, a year's growth, health, upkeep covered, condition of works and faction support. */
 export function standing(w) {
+  // Under a constitution standing is not worked out from the town’s accounts: it is what people think of you.
+  if (w.constitution) { const score = personOf(w, you(w))?.standing ?? 0; return { score, rank: NAMES_FOR.find(([min]) => score >= min)[1], parts: [] }; }
   const defs = getBuildings(w), works = w.map.tiles.filter(t => t.owner !== 'private' && t.building?.progress === 100 && !['road', 'forum', 'annex', 'farm'].includes(defs[t.building.type]?.role));
   const upkeep = 8 + works.length * 3 + Math.floor(roads(w) / 8), yearAgo = w.stats.populationHistory.find(h => h.day >= w.day - 360)?.count ?? w.population;
   const parts = [

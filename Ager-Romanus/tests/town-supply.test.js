@@ -10,7 +10,7 @@ import { foodSummary } from '../src/food-summary.js';
 import { townSupply, supplyFault } from '../src/town-supply.js';
 import { removalWarning, supplyPanel } from '../src/town-supply-ui.js';
 import { loadRustCore } from '../src/wasm-core.js';
-import { scenarios, startCampaign } from '../tools/start-campaign.mjs';
+import { scenarios, startCampaign } from './helpers/free-town.mjs';
 
 const raze = (w, wanted, order = c => command(w, c)) => { for (const t of w.map.tiles) for (let i = 0; i < 2; i++) { const kind = removableWork(w, t); if (kind && wanted(kind)) order({ type: 'demolish', tile: t.id }); } return w; };
 const worst = (w, months) => { let least = 100; for (let m = 0; m < months; m++) { advance(w, 30); least = Math.min(least, foodSummary(w)); } return least; };
@@ -99,7 +99,7 @@ test('both engines agree on a town cut off from its fields', async () => {
 test('the quarterly disputes are painted, announced on the goals card and answered for by grown men', async () => {
   const { goalsCard } = await import('../src/lessons-ui.js'), { docketPanel } = await import('../src/civic-ui.js'), { spokesman } = await import('../src/residents.js');
   const w = startCampaign('colony');
-  assert.equal(w.options.civicRevision, 'civic-v6');
+  assert.equal(w.options.civicRevision, 'civic-v7');
   let sittings = 0;
   for (; w.day < 1300; advance(w, 5)) {
     w.treasury = 3000;

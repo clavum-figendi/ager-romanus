@@ -1,4 +1,4 @@
-// Orders the magistrate gives in person (civicRevision 'civic-v6'): in battle, at the gate, on the quay and abroad.
+// Orders the magistrate gives in person (civicRevision 'civic-v7'): in battle, at the gate, on the quay and abroad.
 import { BATTLE_ORDER, MEND_ORDER, PURSUE_ORDER, RANSOM_ORDER, fight, mend, pursue, ransom } from './battle.js';
 import { DEAL_ORDER, AUDIENCE_ORDER, deal, audience } from './callers.js';
 import { go, act, home, away } from './visit.js';

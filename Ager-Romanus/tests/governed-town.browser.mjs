@@ -1,0 +1,23 @@
+// The first days at Cosa in the built page: the desk, a visit, a proposal, and a clock that stops for you.
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+import { openOffline } from './helpers/offline.mjs';
+
+const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }), page = await browser.newPage({ viewport: { width: 1280, height: 800 } }), faults = [];
+page.on('pageerror', e => faults.push(e.message));
+const click = selector => page.evaluate(s => { const el = document.querySelector(s); if (!el) throw Error('missing ' + s); el.click(); }, selector);
+const open = async key => { await page.evaluate(k => { const b = document.createElement('button'); b.dataset.panel = k; document.body.append(b); b.click(); b.remove(); }, key); await page.waitForTimeout(300); };
+const title = () => page.locator('#modal-title').textContent(), body = () => page.locator('#modal-body').textContent();
+try {
+  await openOffline(page, new URL('../dist/Ager Romanus.html', import.meta.url).href); await page.waitForSelector('#welcome:not([hidden])', { timeout: 120000 }); await page.waitForTimeout(3000);
+  await click('[data-action="new"]'); await page.waitForSelector('dialog.campaign-briefing', { timeout: 120000 });
+  assert.match(await page.locator('dialog.campaign-briefing').textContent(), /quaestor in his first year.*Money moves only when the council agrees/s);
+  await click('dialog.campaign-briefing .cta'); await page.waitForTimeout(1500);
+  await open('desk'); assert.match(await body(), /at your door/); await click('.pl-ways [data-order]');
+  await open('government'); assert.match(await body(), /Bring a proposal/); await page.evaluate(() => document.querySelector('[data-order-form="polity.propose"]').requestSubmit()); await page.waitForTimeout(400);
+  await open('day'); const parts = await page.locator('.pl-parts li.taken').count(); assert.ok(parts >= 2, `${parts} parts of the day are taken`);
+  await click('[data-action="quiet-days"]'); await page.waitForFunction(() => !document.querySelector('#modal-backdrop').hidden, null, { timeout: 120000 }); assert.match(await title(), /desk|decides|changes|ending/i);
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const key of ['day', 'desk', 'government', 'faces', 'familia', 'books', 'country', 'journeys']) { await open(key); const [inner, outer] = await page.evaluate(() => { const m = document.querySelector('#modal-body'); return [m.scrollWidth, m.clientWidth]; }); assert.ok(inner <= outer, `${key} fits 320 pixels`); }
+  assert.deepEqual(faults, []); console.log('Governed town UI PASS');
+} finally { await browser.close(); }

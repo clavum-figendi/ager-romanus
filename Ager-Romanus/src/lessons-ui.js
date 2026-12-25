@@ -98,9 +98,9 @@ export function goalsCard(w, ui, progress) {
   const done = set ? set.goals.filter(g => g.state === 'done' || g.state === 'met' || g.state === 'holding').length : 0;
   if (set && w.day >= set.deadline) return `<button class="goals-head compact" data-panel="goals">${ico('laurel',22)}<span>Closing account · ${done}/${set.goals.length}</span></button>`;
   const pledge = w.promise ? pledgeStatus(w,w.promise.pledge) : null;
-  const dispute=w.authority.spend?hearing(w)??streetCase(w):null;
+  const dispute=w.authority.spend&&!w.constitution?hearing(w)??streetCase(w):null;
   const label = pledge ? (pledge.kept ? '✓ ' : '') + pledge.name : 'Choose a promise';
-  const link = set && mandates[w.options.scenario] && w.settlement && w.options.information !== 'strict' && (pledge || w.day < set.deadline) ? `<button class="promise" data-panel="goals">${ico('laurel',16)}${e(label)}</button>` : '';
+  const link = set && !w.constitution && mandates[w.options.scenario] && w.settlement && w.options.information !== 'strict' && (pledge || w.day < set.deadline) ? `<button class="promise" data-panel="goals">${ico('laurel',16)}${e(label)}</button>` : '';
   return `<button class="goals-head compact" data-panel="goals">${ico('milestone', 22)}<span>${set ? `Goals ${done}/${set.goals.length} · ` : ''}${e(s.rank)} <b>${s.score}</b></span></button>${link}${dispute && !dispute.wait ? `<button class="story-link" data-panel="council">${ico('council', 20)}${e(dispute.title)} <b>${dispute.due - w.day} d</b></button>` : ''}`;
 }
 
@@ -129,12 +129,13 @@ export function goalsPanel(w, ui, progress) {
       ? `<p class="intro">The ${years}-year campaign is complete. You can keep governing after closing day. Your closing balance stays fixed as the town changes.</p>
          ${ui.shared ? '' : `<div class="button-row"><button class="primary" data-action="continue-town">Continue playing</button>
          <button class="secondary" data-action="menu">Save and return to title</button></div>`} `
-      : `<p class="intro">Year ${year + 1} of ${years} · ${appointed(w)?'Command review':'Election'} every year. Milestones stay earned. Food and reserves can slip before the accounts close.</p>`;
-    head = introduction + (hearing(w) ? '' : hearingPanel(w)) + `${passedOver(w) ? `<div class="verdict-card">${ico('laurel', 34)}<div><strong>Passed over</strong><p>Three votes running the town has chosen another household. Your friends at Rome write that the family should look to its estates. The record below is what your years in office amount to; you may campaign on, watch the town under other hands, or begin again elsewhere.</p><div class="button-row"><button class="secondary" data-panel="society">Campaign on</button><button class="secondary" data-action="menu">Begin again</button></div></div></div>` : ''}${appointed(w)&&outOfOffice(w)?'<p>Recalled. The next review can restore your commission.</p>':outOfOffice(w) && !passedOver(w) ? `<p class="small">${ico('laurel', 18)} You are out of office. Until you win the next vote you cannot spend public money or set taxes. <button class="text-button" data-panel="society">Campaign ↗</button></p>` : ''}${accounts(w,set,progress.campaigns[campaignKey(w)] ?? {})}${pledgePanel(w, set.deadline)}`;
+      : `<p class="intro">Year ${year + 1} of ${years} · ${w.constitution?'What you aim at is yours to choose':appointed(w)?'Command review':'Election every year'}. Milestones stay earned. Food and reserves can slip before the accounts close.</p>`;
+    head = introduction + (hearing(w) || w.constitution ? '' : hearingPanel(w)) + `${!w.constitution && passedOver(w) ? `<div class="verdict-card">${ico('laurel', 34)}<div><strong>Passed over</strong><p>Three votes running the town has chosen another household. Your friends at Rome write that the family should look to its estates. The record below is what your years in office amount to; you may campaign on, watch the town under other hands, or begin again elsewhere.</p><div class="button-row"><button class="secondary" data-panel="society">Campaign on</button><button class="secondary" data-action="menu">Begin again</button></div></div></div>` : ''}${appointed(w)&&outOfOffice(w)?'<p>Recalled. The next review can restore your commission.</p>':outOfOffice(w) && !passedOver(w) ? `<p class="small">${ico('laurel', 18)} You are out of office. Until you win the next vote you cannot spend public money or set taxes. <button class="text-button" data-panel="society">Campaign ↗</button></p>` : ''}${accounts(w,set,progress.campaigns[campaignKey(w)] ?? {})}${pledgePanel(w, set.deadline)}`;
   }
   // A lesson teaches one thing: the town's standing and its honours wait for a real campaign.
   if (set?.kind === 'lesson') return head;
   if (set && w.day >= set.deadline) head += finale(w);
+  if (w.constitution) return `${head}<p>Your name in the town: <strong>${e(s.rank.toLowerCase())}</strong>, ${s.score} in the hundred. It moves with what you do, what you promise and what you leave undone.</p>`;
   return `${head}<details class="standing-book"><summary>Standing · ${e(s.rank)} ${s.score}/100</summary><div class="standing">${s.parts.map(p => `<div><span>${e(p.label)}</span><i style="--share:${(p.points / p.weight * 100).toFixed(0)}%"></i><b>${p.points}/${p.weight}</b></div>`).join('')}</div>
    <p class="fine-print">Standing weighs food access, a year’s growth, health, months of upkeep in the treasury, the condition of public works and faction support. It is a judgement for you; the town keeps its own rules.</p></details>`;
 }

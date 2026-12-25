@@ -4,6 +4,7 @@
 // "Servian" comitia centuriata (193 centuries). Turnout is the share of households sending their head
 // to vote at Rome: men of property with friends there went; the poorest rarely could, and their
 // single century almost never voted before the result was settled.
+import { HOUSEHOLD, inCoins } from './measures.js';
 export const CENSUS_CLASSES = Object.freeze([
   { id: 'equites', name: 'Equites', min: 1000, centuries: 18, turnoutBp: 7000, weight: 6 },
   { id: 'prima', name: 'First class', min: 400, centuries: 80, turnoutBp: 5000, weight: 4 },
@@ -13,6 +14,8 @@ export const CENSUS_CLASSES = Object.freeze([
   { id: 'quinta', name: 'Fifth class', min: 44, centuries: 30, turnoutBp: 400, weight: 1 },
   { id: 'proletarii', name: 'Proletarii (capite censi)', min: 0, centuries: 1, turnoutBp: 100, weight: 0 }
 ].map(Object.freeze));
+/** Livy’s ratings in asses, for campaigns that reckon by the one table of money (measures.js): what a whole household owns, at twenty-five asses a coin. The horsemen’s rating is inferred. */
+const ASSES = Object.freeze({ equites: 250000, prima: 100000, secunda: 75000, tertia: 50000, quarta: 25000, quinta: 11000, proletarii: 0 });
 /** Coins of assessed value per unit of estate area at full soil quality. */
 const LAND_COINS = 30;
 /** Only Roman citizens are enrolled; Latins, allies, provincials and the enslaved are not. */
@@ -25,6 +28,6 @@ export function censusRating(w, g) {
 }
 export function censusClass(w, g) {
   if (!romanCitizens(g)) return null;
-  const r = censusRating(w, g);
-  return CENSUS_CLASSES.find(c => r >= c.min && (c.id !== 'equites' || g.legalCondition === 'freeborn'));
+  const r = censusRating(w, g) * (w.constitution ? HOUSEHOLD : 1);
+  return CENSUS_CLASSES.find(c => r >= (w.constitution ? inCoins(ASSES[c.id]) : c.min) && (c.id !== 'equites' || g.legalCondition === 'freeborn'));
 }

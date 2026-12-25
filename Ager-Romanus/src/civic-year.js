@@ -8,15 +8,16 @@ import {beginRoll,validateRoll,anniversaries,rememberHearing} from './residents.
 import {hasGames,gamesDay} from './games.js';
 import {contioDay} from './contio.js';
 /** The rule sets that hold everything since the games came in. */
-export const latest=v=>v==='civic-v4'||v==='civic-v6';
-const civicVersion=v=>['civic-v1','civic-v2','civic-v3','civic-v4','civic-v6'].includes(v);
-export const appointed=w=>civicVersion(w?.options?.civicRevision)&&w.options.scenario==='tarraco-218'&&w.society?.primaryOffice==='tarraco-prefecture';
+export const CIVIC_REVISION='civic-v7';
+export const latest=v=>v===CIVIC_REVISION;
+const civicVersion=latest;
+export const appointed=w=>civicVersion(w?.options?.civicRevision)&&!w.constitution&&w.options.scenario==='tarraco-218'&&w.society?.primaryOffice==='tarraco-prefecture';
 export function beginCivic(w,options){
  if(!Object.hasOwn(options,'civicRevision'))return;
  if(!civicVersion(options.civicRevision)||options.settlementRevision!=='settlement-v6')throw new Error('Unknown or incompatible civic revision');
  w.options.civicRevision=options.civicRevision;
  w.civic={marks:0,review:null,answers:[null,null],legacy:null,watch:{formation:'line',morale:60,last:null,day:null}};
- if(options.civicRevision!=='civic-v1')beginRoll(w);
+ beginRoll(w);
 }
 export function appraisal(w){
  const trust=w.neighbors.reduce((sum,n)=>sum+n.trust,0)/w.neighbors.length;
@@ -38,9 +39,8 @@ export function review(w,office,ctx){
 export function validateCivic(w,requireState,int,record,baseline){
  if(!Object.hasOwn(w.options,'civicRevision'))return requireState(!Object.hasOwn(w,'civic'),'unexpected civic state');
  requireState(civicVersion(w.options.civicRevision)&&w.options.settlementRevision==='settlement-v6','civic revision');
- const modern=w.options.civicRevision!=='civic-v1';
- record(w.civic,'marks review answers legacy watch'+(modern?' roll':''));
- if(modern)validateRoll(w,requireState,int,record);
+ record(w.civic,'marks review answers legacy watch'+' roll');
+ validateRoll(w,requireState,int,record);
  const g=w.civic.watch;record(g,'formation morale last day');
  const order=w.journal.findLast(e=>e.command.type==='civic.watch');
 
@@ -55,7 +55,7 @@ export function validateCivic(w,requireState,int,record,baseline){
  record(r,'day score');requireState(r.day===o.termStart&&int(r.day,1,w.day)&&int(r.score,0,100)&&o.holder===(r.score>=60?w.society.player:'fabia'),'commission record');
 }
 const dates=[[20,50],[80,110]];
-const localCase=w=>Object.hasOwn(cases,w.options.scenario)?cases[w.options.scenario]:null;
+const localCase=w=>w.constitution?null:Object.hasOwn(cases,w.options.scenario)?cases[w.options.scenario]:null;
 export function hearing(w){
  const entry=localCase(w);if(!w.civic||!entry)return null;
  const [first,second]=w.civic.answers;

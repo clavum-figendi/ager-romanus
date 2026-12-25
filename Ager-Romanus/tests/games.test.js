@@ -2,7 +2,7 @@
 // replay of the orders give the same town.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { startCampaign } from '../tools/start-campaign.mjs';
+import { startCampaign } from './helpers/free-town.mjs';
 import { advance, command, saveWorld, loadWorld, stateHash, validateCommand, playReplay, exportReplay, validateWorld } from '../src/sim.js';
 import { GAMES_ORDER, PALM_ORDER, SHOWS, GRANT, LEAST, gamesDuty, pendingRace, palms, gamesQuote } from '../src/games.js';
 

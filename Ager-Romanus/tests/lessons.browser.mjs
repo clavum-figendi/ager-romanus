@@ -55,7 +55,7 @@ try {
   await page.waitForFunction(() => window.__AGER__?.snapshot().day === 0);
   if (await page.locator('#modal').isVisible()) await page.keyboard.press('Escape');
   assert.ok((await visible('.rail [data-panel]')).length >= 7, 'campaign shows every hub');
-  assert.match(await page.locator('#goals-card').textContent(), /Goals 0\/4 · \w+ \d+/);
+  assert.match(await page.locator('#goals-card').textContent(), /Goals 0\/\d · [\w ]+ \d+/);
   await page.locator('#goals-card .goals-head').click();
   assert.match(await page.locator('#modal-body').textContent(), /Grow to 650 residents[\s\S]*Standing/);
   assert.deepEqual(errors, []);

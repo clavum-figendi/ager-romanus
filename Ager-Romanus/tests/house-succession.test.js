@@ -103,8 +103,8 @@ test('the house purse and citizenship are visible in the succession view', () =>
   assert.ok(purse.wealth >= 0, 'the family purse has a non-negative wealth');
 });
 
-test('Tarraco (appointed civic-v1) does not show a nominee or election candidate', () => {
-  const w = town('tarraco-218', 3,{civicRevision:'civic-v1'});
+test('Tarraco (appointed civic-v7) does not show a nominee or election candidate', () => {
+  const w = town('tarraco-218', 3,{civicRevision:'civic-v7'});
   assert.equal(appointed(w),true);setRealmTab('house');
   const html=realmPanel(w).replace(/<[^>]*>/g,' ');
   assert.doesNotMatch(html,/may stand|will stand|votes|name him to stand|stands for office|poll|candidate|named to stand/i);

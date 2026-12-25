@@ -108,7 +108,7 @@ function advisorOverview(w){
 const LESSON=(icon,title,text)=>`<article>${ico(icon,40)}<div><h3>${title}</h3><p>${text}</p></div></article>`;
 function howto(w,{started}={}){
  const harvest=started?` The first harvest comes in on ${e(dayLabel(w,harvestDayOf(w,getContent(w).crops.grain,'grain')))}.`:'';
- return `<p class="intro">New here? Take office and choose <strong>Begin your guided first year</strong>, or play the seven short lessons on the title screen.</p>
+ return `<p class="intro">New here? Begin at Cosa in 197 BCE and open <strong>The day</strong> each morning, or play the seven short lessons on the title screen.</p>
  <div class="howto-grid">${[
   ['well','Begin with water and streets','Build a well near homes, extend a street, then buy 200 grain from a neighbour. Let time run on the slowest speed at first.'],
   ['eye','Look before you build','Select any parcel to learn whose it is. Public land is yours to build on; houses and farms are their owners’. The eye, top right, opens the map lenses.'],

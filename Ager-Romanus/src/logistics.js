@@ -1,3 +1,4 @@
+import { waterState } from './river.js';
 import {retained,retainerTerms} from './retainer.js';
 import {tenantHarvest} from './realm.js';
 import {newContracts} from './contracts.js';
@@ -69,7 +70,7 @@ function buildGraph(w){
  const risk=l.strategic,works=worksCount(w,k=>getBuildings(w)[k]?.role),landing=hasWaterAccess(works),guard=securityBonusBp(works);
  const contract=retained(w);
  for(const r of w.routes){
-  const water=r.type==='river'?(w.weather==='dry'?45:w.weather==='storm'?stormFactor(works):100):100;
+  const water=r.type==='river'?(waterState(w)==='dry'?45:waterState(w)==='storm'?stormFactor(works):100):100;
   const cap=Math.max(1,Math.floor(r.capacity*water*r.condition*(r.type==='road'?10000:harborCapacityBp(works))/100000000)),open=r.open&&r.closedUntil<=w.day&&r.condition>=20&&(r.type==='road'||landing);
   const security=clamp(10000+(r.type==='road'?risk.roadSecurityDelta:r.type==='sea'?risk.seaSecurityDelta:0)+(r.type==='river'?0:guard),0,10000);
   const days=r.travelDays,first=Math.max(1,Math.floor(days/2)),second=Math.max(1,days-first),cost=r.type==='road'?18:r.type==='river'?8:6;
@@ -78,13 +79,13 @@ function buildGraph(w){
   for(const [id,from,to,d,c] of [[`r${r.id}:a`,a,b,first-saved,Math.floor(cost/2)-rebate+Math.ceil((10000-security)/1000)],[`r${r.id}:b`,b,'city',second,Math.ceil(cost/2)],[`r${r.id}:up-a`,'city',b,second+(r.type==='river'?2:0),Math.ceil(cost/2)+(r.type==='river'?4:0)],[`r${r.id}:up-b`,b,a,first+(r.type==='river'?1:0),Math.floor(cost/2)+(r.type==='river'?3:0)]])edges.push({id,from,to,type:r.type,days:d,cost:c,capacity:r.type==='river'&&id.includes(':up')?Math.max(1,Math.floor(cap*65/100)):cap,open,security,...(r.type==='river'?{waterMin:50,waterMax:130}:{})});
  }
  const sea=landing,supply=l.strategic.externalSupplyBp;
- edges.push({id:'external:in',from:'external',to:ostia?'city':'n3',type:'sea',days:5,cost:6,capacity:Math.max(1,Math.floor(800*supply/10000)),open:sea&&w.weather!=='storm',security:clamp(9500+risk.seaSecurityDelta,0,10000),seasonStart:30,seasonEnd:330},{id:'external:out',from:ostia?'city':'n3',to:'external',type:'sea',days:4,cost:5,capacity:800,open:sea&&w.weather!=='storm',security:clamp(9500+risk.seaSecurityDelta,0,10000),seasonStart:30,seasonEnd:330});
+ edges.push({id:'external:in',from:'external',to:ostia?'city':'n3',type:'sea',days:5,cost:6,capacity:Math.max(1,Math.floor(800*supply/10000)),open:sea&&waterState(w)!=='storm',security:clamp(9500+risk.seaSecurityDelta,0,10000),seasonStart:30,seasonEnd:330},{id:'external:out',from:ostia?'city':'n3',to:'external',type:'sea',days:4,cost:5,capacity:800,open:sea&&waterState(w)!=='storm',security:clamp(9500+risk.seaSecurityDelta,0,10000),seasonStart:30,seasonEnd:330});
  for(const s of l.stores){const t=w.map.tiles[s.tile],open=hasRoadAccess(w.map,t.id,reached);edges.push({id:s.node+':haul',from:s.node,to:'city',type:'road',days:Math.max(1,Math.ceil((Math.abs(t.x-cx)+Math.abs(t.y-cy))/5)),cost:2,capacity:150,open,security:10000});}
  const estateTile=new Map();for(const t of w.map.tiles)if(t.estateId!==undefined&&!estateTile.has(t.estateId))estateTile.set(t.estateId,t);
  for(const e of w.estates){const t=estateTile.get(e.id);edges.push({id:'estate'+e.id+':haul',from:'estate'+e.id,to:'city',type:'road',days:Math.max(1,Math.ceil((Math.abs(t.x-cx)+Math.abs(t.y-cy))/5)),cost:2,capacity:150,open:hasRoadAccess(w.map,t.id,reached),security:10000});}
  return {nodes,edges};
 }
-const routeOptions=(w,q)=>({day:w.day,quantity:q,waterLevel:w.weather==='dry'?45:w.weather==='storm'?140:100});
+const routeOptions=(w,q)=>({day:w.day,quantity:q,waterLevel:waterState(w)==='dry'?45:waterState(w)==='storm'?140:100});
 export function regionalPlan(w,neighbor,q){return planRoute(logisticsGraph(w),'n'+neighbor,'city',routeOptions(w,q),usedEdges(w));}
 export function regionalAidPlan(w,neighbor){return route(w,'city','n'+neighbor,200);}
 export function launchRegionalAid(w,neighbor,plan){
@@ -290,7 +291,7 @@ function wildlife(w,labor){
   const nearby=fields.filter(n=>Math.abs(t.x-n.x)+Math.abs(t.y-n.y)<=2);
   if(z.population&&nearby.length&&keyedRandom(w.seed,'wildlife-crops',w.day,z.tile)%3===0){const e=w.estates[nearby[keyedRandom(w.seed,'wildlife-target',w.day,z.tile)%nearby.length].estateId],q=Math.min(e.grain,z.population);e.grain-=q;z.cropLoss+=q;w.stats.losses+=q;}
   for(const g of l.grazing)if(z.population&&Math.abs(t.x-w.map.tiles[g.tile].x)+Math.abs(t.y-w.map.tiles[g.tile].y)<=2&&w.herds[g.herd].count>5&&keyedRandom(w.seed,'wildlife-predation',w.day,z.tile,g.herd)%12===0){w.herds[g.herd].count--;z.herdLoss++;}
-  if(!w.conserve&&w.day%90===0&&z.population>2&&t.owner==='public'&&w.authority.spend&&w.tools>0&&w.timber>0&&labor>=3){
+  if(!w.conserve&&w.day%90===0&&z.population>2&&t.owner==='public'&&(w.peers||w.authority.spend)&&w.tools>0&&w.timber>0&&labor>=3){
    labor-=3;z.population--;z.hunted++;w.timber--;consumeCommodity(w,'timber',1);changePublic(w,'meat',6);produceCommodity(w,'meat',6);w.stats.meat+=6;w.stats.commodityProduced.meat=(w.stats.commodityProduced.meat??0)+6;
   }
  }
@@ -304,15 +305,15 @@ function urban(w,labor,ctx){
  for(const t of w.map.tiles.filter(t=>t.owner==='private'&&functioning(t)&&role(w,t)==='producer'&&hasRoadAccess(w.map,t.id,reached))){
   const p=getBuildings(w)[t.building.type].production,owner=3;if(labor<p.labor)continue;
   const purchases=Object.entries(p.inputs).map(([k,q])=>({k,q:Math.max(0,q-l.privateInventory[owner][k])})),cost=purchases.reduce((n,a)=>n+a.q*(l.market.prices[a.k]??2),0);
-  if(cost&&w.authority.trade&&w.authority.spend&&w.cohorts[owner].wealth>=cost&&purchases.every(a=>publicStock(w,a.k)>=a.q)){
+  if(cost&&(w.peers||w.authority.trade&&w.authority.spend)&&w.cohorts[owner].wealth>=cost&&purchases.every(a=>publicStock(w,a.k)>=a.q)){
    for(const a of purchases){changePublic(w,a.k,-a.q);l.privateInventory[owner][a.k]+=a.q;}w.cohorts[owner].wealth-=cost;w.treasury+=cost;
   }
   if(Object.entries(p.inputs).some(([k,q])=>l.privateInventory[owner][k]<q))continue;
   labor-=p.labor;for(const [k,q] of Object.entries(p.inputs)){l.privateInventory[owner][k]-=q;consumeCommodity(w,k,q);}for(const [k,q] of Object.entries(p.outputs)){l.privateInventory[owner][k]+=q;produceCommodity(w,k,q);w.stats.commodityProduced[k]=(w.stats.commodityProduced[k]??0)+q;}
-  for(const k of Object.keys(p.outputs))if(w.authority.trade&&w.authority.spend&&publicStock(w,k)<20){const price=l.market.prices[k]??2,q=Math.min(10,l.privateInventory[owner][k],20-publicStock(w,k),Math.floor(w.treasury/price));if(q){l.privateInventory[owner][k]-=q;changePublic(w,k,q);w.treasury-=q*price;w.cohorts[owner].wealth+=q*price;}}
+  for(const k of Object.keys(p.outputs))if((w.peers||w.authority.trade&&w.authority.spend)&&publicStock(w,k)<20){const price=l.market.prices[k]??2,q=Math.min(10,l.privateInventory[owner][k],20-publicStock(w,k),Math.floor(w.treasury/price));if(q){l.privateInventory[owner][k]-=q;changePublic(w,k,q);w.treasury-=q*price;w.cohorts[owner].wealth+=q*price;}}
  }
  if(!definitions.length||w.population*100>=w.housing*85||w.map.tiles.some(t=>t.building?.private&&role(w,t)==='producer'))return;
- const [id,d]=definitions.find(([,d])=>Object.entries(d.production.inputs).every(([k,q])=>publicStock(w,k)>=q))??[];if(!d||w.cohorts[3].wealth<d.cost+100||w.timber<d.timber||w.stone<d.stone||Object.entries(d.materials??{}).some(([k,q])=>publicStock(w,k)<q+(k==='timber'?d.timber:k==='stone'?d.stone:0))||labor<d.production.labor||!w.authority.trade||!w.authority.spend)return;
+ const [id,d]=definitions.find(([,d])=>Object.entries(d.production.inputs).every(([k,q])=>publicStock(w,k)>=q))??[];if(!d||w.cohorts[3].wealth<d.cost+100||w.timber<d.timber||w.stone<d.stone||Object.entries(d.materials??{}).some(([k,q])=>publicStock(w,k)<q+(k==='timber'?d.timber:k==='stone'?d.stone:0))||labor<d.production.labor||!w.peers&&(!w.authority.trade||!w.authority.spend))return;
  const t=w.map.tiles.find(t=>t.owner==='private'&&t.terrain==='grass'&&!t.building&&!t.road&&hasRoadAccess(w.map,t.id,reached)&&(!d.terrain||d.terrain===t.terrain)&&(!d.adjacentTerrain||adj(w,t).some(n=>n.terrain===d.adjacentTerrain)));if(!t)return;
  w.cohorts[3].wealth-=d.cost;w.treasury+=d.cost;w.timber-=d.timber;w.stone-=d.stone;consumeCommodity(w,'timber',d.timber);consumeCommodity(w,'stone',d.stone);for(const [k,q] of Object.entries(d.materials??{})){changePublic(w,k,-q);consumeCommodity(w,k,q);}
  t.building={type:id,progress:0,level:1,condition:100,work:0,required:d.days*6,started:w.day,private:true};touchBuilt(w);ctx.schedule?.(w.day+1,2,'construction',{tile:t.id});ctx.refresh?.();ctx.report?.('economy','Private workshop commissioned','Connected streets and finite family capital fund a privately owned workshop.');
@@ -392,7 +393,7 @@ export function carrierList(w) {
    }
    const reason=low?'':!r.open?'Closed':r.closedUntil>w.day?'Closed for '+(r.closedUntil-w.day)+' days':
     r.condition<20?'Needs repairs':!edge.open?'Needs a landing':!free?'Fully booked':
-    r.type==='river'&&w.weather==='dry'?'Low water':r.type==='river'&&w.weather==='storm'?'High water':'No onward passage';
+    r.type==='river'&&waterState(w)==='dry'?'Low water':r.type==='river'&&waterState(w)==='storm'?'High water':'No onward passage';
    return {id:r.id,from:r.from,type:r.type,capacity:low,reason,firstDays:edge.days};
   });
  });

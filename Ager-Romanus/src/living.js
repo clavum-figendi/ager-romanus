@@ -336,7 +336,9 @@ function localStart(w) { const list = localChronicle(w); let i = 0; while (i < l
 /** Labour pool from the age structure: adults plus a share of older children. */
 export function livingLabor(w) {
   const [children, adults] = w.living.ages;
-  return Math.floor(adults * 90 / 100 + children * 12 / 100);
+  // Farm hands walk in from the near districts.
+  const country = w.country ? Math.min(160, Math.floor(w.country.reduce((n, d) => n + (d.daysFromTown < 2 ? d.men : 0), 0) / 3)) : 0;
+  return Math.floor(adults * 90 / 100 + children * 12 / 100) + country;
 }
 
 function reconcileAges(L, population) {

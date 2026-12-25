@@ -1,3 +1,7 @@
+import { roofState, waterState } from './river.js';
+import {governed,connect,beginPolity,polityDay,scaleTown,publish,isPolityOrder,politySyntax,check as polityCheck,perform as polityPerform,validatePolity} from './polity/index.js';
+import {romeTravelDays} from './republican-governance.js';
+import {prepareGround} from './polity/ground.js';
 import {hasPeers,beginPeers,peersDay,validatePeers,PEER_CHOICES,peerDecisionIssue,resolvePeerDecision} from './peers.js';
 import {isVenture,ventureSyntax,ventureIssue,runVenture} from './ventures.js';
 import {GAMES_ORDER, PALM_ORDER, hasGames, gamesSyntax, gamesIssue, holdGames} from './games.js';
@@ -28,8 +32,8 @@ import {enlargeMap} from './enlarge-map.js';
 import {colleagueVeto,sitsIn} from './house.js';
 import {inscribe} from './inscriptions.js';
 import {NUNDINAE} from './civil-calendar.js';
+import {layRoutes,renameNeighbours} from './neighbourhood.js';
 import {REALM_PETITION_CHOICES,realmDecisionIssue,resolveRealmDecision,realmLabor,dailyRealm,errandDays} from './realm.js';
-import {upgradeTownHouses} from './town-houses.js';
 import {placeAnnexes,settlementSyntax,settlementIssue,executeSettlementCommand,validateSettlementOptions,settlementLevel,settlementContent,settlementBuildIssue,initializeSettlement,monthlySettlement,housingCapacity,validateSettlement} from './settlement.js';
 import {HAZARD_REVISION,hasSpatialFire,createFires,ignite,dailyFire,fightIssue,fightFire,validateFires} from './fire.js';
 import {firstGovernanceDemandDay,datedLatinObligation,republicanGovernance,validateGovernanceOptions,initializeGovernance,civicDutyLabor,comitiaLabor,governanceSyntax,validateGovernanceCommand,executeGovernanceCommand,governanceLevyIssue,departDilectus,returnDilectus,advanceGovernance,validateGovernance} from './republican-governance.js';
@@ -120,7 +124,7 @@ function makeMap(w) {
 }
 export function createWorld(seed=240,options={}) {
  if(!int(seed,0,4294967295)||!options||typeof options!=='object'||Array.isArray(options)) throw new Error('Invalid scenario seed/options');
- if(Object.keys(options).some(k=>!['historyMode','climate','scenario','content','rules','evidenceProfile','contractRevision','populationRevision','governanceRevision','economyRevision','chronicleRevision','hazardRevision','settlementRevision','difficulty','information','founding','era','civicRevision','fiscalRevision'].includes(k)))throw new Error('Unknown scenario option');
+ if(Object.keys(options).some(k=>!['historyMode','climate','scenario','content','rules','evidenceProfile','contractRevision','populationRevision','governanceRevision','economyRevision','chronicleRevision','hazardRevision','settlementRevision','difficulty','information','founding','era','civicRevision','fiscalRevision','constitutionRevision'].includes(k)))throw new Error('Unknown scenario option');
  validateFiscalOptions(options);validateContractRevision(options);validateSettlementOptions(options);validateFounding(options);validatePopulationOptions(options);validateGovernanceOptions(options);validateNativeEconomyOptions(options);
  const content=settlementLevel({options})?settlementContent(options.content??DEFAULT_CONTENT,settlementLevel({options})):options.content??DEFAULT_CONTENT;validateContent(content);
  const scenario=options.scenario??'colony',definition=content.scenarios[scenario];if(!definition)throw new Error('Unknown scenario');
@@ -169,8 +173,9 @@ export function createWorld(seed=240,options={}) {
  if((parcels??[]).some(p=>Object.hasOwn(p,'estate')))for(const t of w.map.tiles)delete t.estateId;
  for(const p of parcels??[]){const t=w.map.tiles[p.tile];Object.assign(t,{terrain:p.terrain,owner:p.owner,road:p.road,building:p.building?{type:p.building,progress:100,level:1,condition:100}:null});if(Object.hasOwn(p,'estate'))t.estateId=p.estate;}
  for(const r of routes??[])Object.assign(w.routes[r.id],r);
- nameFrontierNeighbors(w);
- if(levy){w.activeLevy=levy.workers;schedule(w,levy.days,0,'returnLevy');}
+ if(Object.hasOwn(options,'constitutionRevision')){w.options.constitutionRevision=options.constitutionRevision;scaleTown(w,options);prepareGround(w,options);w.population=w.cohorts.reduce((n,c)=>n+c.count,0);}
+ nameFrontierNeighbors(w);if(Object.hasOwn(options,'constitutionRevision'))renameNeighbours(w);
+ if(levy){w.activeLevy=Object.hasOwn(options,'constitutionRevision')?Math.min(levy.workers,Math.floor(w.population/10)):levy.workers;schedule(w,levy.days,0,'returnLevy');}
  w.society=createSociety(w,definition);initializeProvince(w);w.logistics=createLogistics(w);
  if(Object.hasOwn(options,'contractRevision'))w.options.contractRevision=options.contractRevision;
  if(Object.hasOwn(options,'populationRevision'))w.options.populationRevision=options.populationRevision;
@@ -194,9 +199,10 @@ export function createWorld(seed=240,options={}) {
   w.options.fiscalRevision=options.fiscalRevision;
   w.stats.emergencyPaid=0;
  }
- initializeSettlement(w);
+ initializeSettlement(w);if(Object.hasOwn(options,'constitutionRevision'))layRoutes(w);
  if(districtHouse&&w.settlement)w.housing=housingCapacity(w);
  beginCivic(w,options);if(hasPeers(w))beginPeers(w);
+ beginPolity(w,options,{report:(...a)=>report(w,...a),refresh:()=>refresh(w)});if(governed(w))syncHomes(w);
  return w;
 }
 function validateNativeEconomyOptions(options){validateEconomyOptions(options);if(Object.hasOwn(options,'economyRevision')&&options.contractRevision!=='contracts-v1')throw new Error('The frontier economy requires Contracts v1');}
@@ -252,6 +258,7 @@ function syntax(c,w) {
  if(type==='civic.watch')return !!w.civic&&Object.keys(c).length===2&&typeof c.formation==='string'&&Object.hasOwn(formations,c.formation);
  if(type==='civic.answer')return !!w.civic&&Object.keys(c).length===3&&int(c.stage,1,2)&&int(c.choice,1,2);
  if(type==='promise')return Object.keys(c).length===2&&int(c.choice,1,2);
+ if(isPolityOrder(type))return governed(w)&&politySyntax(c);
  if(type.startsWith('economy.'))return Boolean(w.options.economyRevision)&&economySyntax(c);
  if(type==='fire.fight')return hasSpatialFire(w)&&Object.keys(c).length===2&&int(c.tile,0,w.map.tiles.length-1);
  if(type==='demolish'||type==='relocate')return Object.hasOwn(c,'tile')&&int(c.tile,0,w.map.tiles.length-1)&&(type==='demolish'?Object.keys(c).length===2:Object.keys(c).length===3&&Object.hasOwn(c,'to')&&int(c.to,0,w.map.tiles.length-1));
@@ -278,7 +285,7 @@ function syntax(c,w) {
  }
 }
 /** Out of office in a settlement campaign, the family may still build for the town at its own cost (euergetism). */
-export const benefaction=w=>Boolean(w.settlement&&w.society&&!(w.authority.construct&&w.authority.spend));
+export const benefaction=w=>!governed(w)&&Boolean(!governed(w)&&w.settlement&&w.society&&!(w.authority.construct&&w.authority.spend));
 const family=w=>w.society.groups.find(g=>g.id===w.society.actors.find(a=>a.id===w.society.player).group);
 /** Coins a benefactor pays: the work itself and the town's price for its timber and stone. */
 export const benefactionCost=d=>d.cost+MATERIAL_PRICE*(d.timber+d.stone);
@@ -320,7 +327,15 @@ function buildIssue(w,c) {
  if(w.labor<12) return fail('LABOR','Not enough available labor for another work crew.');
  return null;
 }
+const polityBase=w=>({report:(...a)=>report(w,...a),refresh:()=>refresh(w)});
+/** An order is first of all somebody's to give (polity/index.js); what it costs and needs is the order's own business. */
 function validate(w,c) {
+ if(!governed(w))return validateOrder(w,c);
+ const type=safeCommandType(c);if(type===null)return fail('MALFORMED','Commands must be plain data records.');
+ if(!type.startsWith('economy.')&&!syntax(c,w))return fail('MALFORMED','The command contains an invalid value, is incomplete, or has unexpected fields.');
+ return polityCheck(w,c,()=>validateOrder(w,c),polityBase(w));
+}
+function validateOrder(w,c) {
  const type=safeCommandType(c);if(type===null)return fail('MALFORMED','Commands must be plain data records.');
  if(type.startsWith('economy.')){if(!economySyntax(c))return fail('MALFORMED','Invalid frontier economy command.');const r=validateEconomyCommand(w,c);return r.ok?null:r;}
  if(type==='fire.fight'){if(!syntax(c,w))return fail('MALFORMED','Choose a burning parcel.');const issue=fightIssue(w,c);return issue?fail('FIRE',issue):null;}
@@ -333,7 +348,7 @@ function validate(w,c) {
   const sent=w.queue.filter(e=>e.type==='errand');
   if(sent.length>=MAX_ERRANDS)return fail('ERRANDS',`${MAX_ERRANDS} messengers are already on the road.`);
   if(sent.some(e=>canonicalHash(e.data.command)===canonicalHash(c.command)))return fail('ERRANDS','A messenger is already on the road with that errand.');
-  return validate(w,c.command);
+  return validateOrder(w,c.command);
  }
  if(!syntax(c,w)) return fail('MALFORMED','The command contains an invalid value, is incomplete, or has unexpected fields.');
  if(type==='furrow'){
@@ -374,7 +389,7 @@ function validate(w,c) {
  if(type==='civic.bid'){
   if(!complete(w,'market'))return fail('MARKET','A working market is required.');
   if(w.journal.some(e=>e.day===w.day&&[type,'civic.contract'].includes(e.command.type)))return fail('MARKET','The brokers will hear another offer tomorrow.');
-  return validate(w,{type:'import',neighbor:c.neighbor,quantity:200});
+  return validateOrder(w,{type:'import',neighbor:c.neighbor,quantity:200});
  }
  if(type==='civic.watch'){const reason=watchIssue(w,c.formation);return reason?fail('WATCH',reason):null;}
  if(type==='civic.answer'){const reason=objection(w,c);return reason?fail('HEARING',reason):null;}
@@ -449,7 +464,7 @@ export function command(w,c) {
  if(inspectionPending(w))return fail('inspection','Finish the inspected day before issuing commands');
  const issue=validate(w,c); if(issue) return issue;
  c=JSON.parse(JSON.stringify(c));
- const r=apply(w,c);if(r.ok){w.journal.push({day:w.day,command:c});syncHomes(w);}return r;
+ const r=governed(w)?polityPerform(w,c,()=>apply(w,c),()=>validateOrder(w,c),polityBase(w)):apply(w,c);if(r.ok){w.journal.push({day:w.day,command:c});syncHomes(w);}return r;
 }
 /** Carries out a validated command. The journal is the caller's business: an errand is journalled when sent, not when it lands. */
 function apply(w,c) {
@@ -583,7 +598,7 @@ function apply(w,c) {
 /** A messenger arrives. If things have changed since he left (the money spent, the office lost), he comes home with nothing done. */
 function errand(w,e) {
  const c=e.data.command,issue=validate(w,c);
- if(issue)report(w,'region','An errand comes to nothing',issue.message,'significant');else apply(w,c);
+ if(issue)report(w,'region','An errand comes to nothing',issue.message,'significant');else if(governed(w))polityPerform(w,c,()=>apply(w,c),()=>validateOrder(w,c),polityBase(w));else apply(w,c);
 }
 function release(w,q,key) {
  w.grain-=q;w.stats.grainLedger[key]+=q;
@@ -621,7 +636,7 @@ function routeCapacity(w,r) {
  if(!r.open||r.closedUntil>w.day||r.condition<20) return 0;
  const n=worksCount(w,k=>role(w,k));
  if(r.type==='river'&&!hasWaterAccess(n)) return 0;
- const weather=r.type==='river'?(w.weather==='dry'?45:w.weather==='storm'?stormFactor(n):100):100;
+ const weather=r.type==='river'?(waterState(w)==='dry'?45:waterState(w)==='storm'?stormFactor(n):100):100;
  return Math.floor(r.capacity*weather*r.condition*(r.type==='road'?10000:harborCapacityBp(n))/100000000);
 }
 function chooseRoute(w,neighbor,q) {
@@ -688,7 +703,7 @@ function arrival(w,e) {
   s.arrival=legacyNextDay(w,s);schedule(w,s.arrival,3,'arrival',{id:s.id});return;
  }
  // Departed goods are already in the convoy. Closure prevents new departures; storms may delay existing cargo.
- if(!w.logistics.legacy[String(s.id)]&&w.weather==='storm'&&w.routes[s.route].type==='river'&&!s.delayed) {
+ if(!w.logistics.legacy[String(s.id)]&&waterState(w)==='storm'&&w.routes[s.route].type==='river'&&!s.delayed) {
   s.delayed=true;s.arrival=w.day+5;schedule(w,s.arrival,3,'arrival',{id:s.id});report(w,'region','River convoy delayed','Storm conditions force a convoy to shelter for five days.');return;
  }
  s.status='arrived';w.stats.imported+=s.quantity;
@@ -780,17 +795,32 @@ const settlingDue=w=>{const days=w.content.scenarios[w.options.scenario].initial
 function privateInvestment(w) {
  w.privateReviews++;
  const crowded=w.population*100>=w.housing*85;
- if(!crowded&&!settlingDue(w)||w.labor<24||w.cohorts[3].wealth<400) return;
- if(builtTiles(w).some(t=>t.building.private&&t.building.progress<100)) return;
+ if(!crowded&&!settlingDue(w)&&!w.constitution?.arrivals.town||w.labor<24||w.cohorts[3].wealth<400) return;
+ if(builtTiles(w).filter(t=>t.building.private&&t.building.progress<100).length>=(w.constitution?.arrivals.town?4:1)) return;
  const starts=builtTiles(w).filter(t=>role(w,t.building.type)==='forum'&&t.building.progress===100&&t.building.condition>=25).flatMap(t=>[t.id,...adjacent(w,t).map(n=>n.id)]);
  const reached=connectedRoads(w.map,starts);
- const t=w.map.tiles.find(t=>t.owner==='private'&&t.terrain==='grass'&&!t.building&&!t.road&&hasRoadAccess(w.map,t.id,reached));
- const d=getBuildings(w).housing;if(!t||!int(d.days,1,1000)||!w.authority.spend||!w.authority.trade||w.cohorts[3].wealth<d.cost||w.timber<d.timber||w.stone<d.stone||Object.entries(d.materials??{}).some(([k,q])=>stock(w,k)<q+(k==='timber'?d.timber:k==='stone'?d.stone:0))||d.terrain&&d.terrain!==t.terrain||d.adjacentTerrain&&!adjacent(w,t).some(n=>n.terrain===d.adjacentTerrain)) return;
+ const lot=t=>t.terrain==='grass'&&!t.building&&!t.road,ready=w.map.tiles.find(t=>t.owner==='private'&&lot(t)&&hasRoadAccess(w.map,t.id,reached));
+ // Settlers with a house plot do not wait for a street or a contractor: they put up a first house of their own timber on the next lot marked out.
+ if(w.constitution?.arrivals.town&&(!ready||w.timber<getBuildings(w).housing.timber||w.stone<getBuildings(w).housing.stone)){settlerHouse(w,ready??allotted(w,starts,lot),crowded);return;}
+ const t=ready,d=getBuildings(w).housing;if(!t||!int(d.days,1,1000)||!w.peers&&(!w.authority.spend||!w.authority.trade)||w.cohorts[3].wealth<d.cost||w.timber<d.timber||w.stone<d.stone||Object.entries(d.materials??{}).some(([k,q])=>stock(w,k)<q+(k==='timber'?d.timber:k==='stone'?d.stone:0))||d.terrain&&d.terrain!==t.terrain||d.adjacentTerrain&&!adjacent(w,t).some(n=>n.terrain===d.adjacentTerrain)) return;
  w.timber-=d.timber;w.stone-=d.stone;consumeCommodity(w,'timber',d.timber);consumeCommodity(w,'stone',d.stone);w.cohorts[3].wealth-=d.cost;w.treasury+=d.cost;w.stats.privateMaterialSales+=d.cost;
  for(const [k,q] of Object.entries(d.materials??{})){addStock(w,k,-q);consumeCommodity(w,k,q);}
  t.building={type:'housing',progress:0,level:1,condition:100,work:0,required:d.days*6,started:w.day,private:true};touchBuilt(w);
  schedule(w,w.day+1,2,'construction',{tile:t.id});refresh(w);
  report(w,'population','A private courtyard takes shape',crowded?'Crowding and road access draw private investment. Municipal timber and stone must be bought.':'A family builds on the lot allotted to it, now that a street reaches it. It buys timber and stone from the town.');
+}
+/** The lot nearest the forum that nobody uses: town land given to a settler, a parcel at a time. */
+function allotted(w,starts,lot){
+ const f=w.map.tiles[starts[0]];if(!f)return null;
+ const free=t=>lot(t)&&t.ground!=='marsh'&&t.estateId===undefined&&(t.owner==='private'||t.owner==='public'),span=t=>(t.x-f.x)**2+(t.y-f.y)**2;
+ // A house stands back from the forum, and beside a street or another house.
+ return w.map.tiles.reduce((best,t)=>free(t)&&span(t)>16&&span(t)<900&&(!best||span(t)<span(best))&&adjacent(w,t).some(n=>n.road||n.building?.type==='housing')?t:best,null);
+}
+function settlerHouse(w,t,crowded){
+ if(!t)return;
+ const d=getBuildings(w).housing;t.owner='private';t.building={type:'housing',progress:0,level:1,condition:100,work:0,required:d.days*6,started:w.day,private:true};touchBuilt(w);
+ schedule(w,w.day+1,2,'construction',{tile:t.id});refresh(w);
+ report(w,'population','A settler builds',crowded?'The lodgings are full. A family puts up walls of clay and timber on the lot that was drawn for it.':'A family puts up a first house on the lot that was drawn for it, with timber it has cut itself.');
 }
 function resources(w) {monthlyLogistics(w,societyContext(w));}
 function maintenance(w) {
@@ -854,8 +884,8 @@ function petitions(w) {
   choice('credit','Offer a building credit · 120 coins','A public grant to prospective private builders; road access remains necessary.'),choice('wait','Let owners invest','No public expenditure; building remains autonomous.')]);
 }
 function decisionIssue(w,d,c) {
- if(d.kind==='harvest'&&c==='ration') return validate(w,{type:'ration',enabled:true});
- if(d.kind==='woodland'&&c==='protect') return validate(w,{type:'conserve',enabled:true});
+ if(d.kind==='harvest'&&c==='ration') return validateOrder(w,{type:'ration',enabled:true});
+ if(d.kind==='woodland'&&c==='protect') return validateOrder(w,{type:'conserve',enabled:true});
  if(d.kind==='levy') return !w.authority.levy?fail('AUTHORITY','Your office cannot decide recruitment.'):levyIssue(w,c==='accept');
  if(Object.hasOwn(STORY_PETITIONS,d.kind)) return storyDecisionIssue(w,d,c);
  if(Object.hasOwn(WORLD_PETITION_CHOICES,d.kind)) return worldDecisionIssue(w,d,c);
@@ -864,7 +894,7 @@ function decisionIssue(w,d,c) {
  if(['relief','fund','credit'].includes(c)&&!w.authority.spend) return fail('AUTHORITY','Your office cannot commit public funds.');
  if(d.kind==='debt'&&c==='relief'&&w.treasury<180) return fail('FUNDS','Debt relief requires 180 coins.');
  if(d.kind==='crowding'&&c==='credit'&&w.treasury<120) return fail('FUNDS','A building credit requires 120 coins.');
- if(d.kind==='festival'&&c==='fund') return validate(w,{type:'festival'});
+ if(d.kind==='festival'&&c==='fund') return validateOrder(w,{type:'festival'});
  if(Object.hasOwn(LIVING_PETITIONS,d.kind)) return livingDecisionIssue(w,d,c);
  return null;
 }
@@ -874,7 +904,7 @@ function resolveDecision(w,d,c) {
  case 'levy':levy(w,c==='accept');break;
  case 'debt':if(c==='relief') {const p=Math.min(180,w.cohorts[0].debt);w.treasury-=180;w.cohorts[0].debt-=p;w.cohorts[3].wealth+=p;w.cohorts[0].wealth+=180-p;w.factions[0].support=clamp(w.factions[0].support+8,0,100);w.factions[1].support=clamp(w.factions[1].support-4,0,100);}else w.factions[0].support=clamp(w.factions[0].support-5,0,100);break;
  case 'festival':if(c==='fund') festival(w);else w.factions[2].support=clamp(w.factions[2].support-5,0,100);break;
- case 'harvest':if(c==='ration') w.ration=true;break;
+ case 'harvest':if(c==='ration'){if(governed(w))release(w,Math.min(w.grain,w.population),'rations');else w.ration=true;}break;
  case 'woodland':if(c==='protect') w.conserve=true;break;
  case 'requisition':case 'tributum':case 'colonists':case 'frumentum':resolveLivingDecision(w,d,c,{refresh:()=>refresh(w)});break;
  case 'crowding':if(c==='credit') {w.treasury-=120;w.cohorts[3].wealth+=120;privateInvestment(w);}break;
@@ -919,9 +949,11 @@ function levy(w,accept) {
  w.levyDue=0;w.decisions=w.decisions.filter(d=>d.kind!=='levy');refresh(w);
 }
 function boundary(w) {
+ // The colonies on the coast were free of the legions (Livy 27.38): no roll is called at Ostia as a matter of course.
+ const exempt=w.options.constitutionRevision&&w.geography?.placeId==='ostia';
  const id=roll(w,'boundary-route',w.day,4),r=w.routes[id];r.closedUntil=w.day+90;w.disruptionUntil=w.day+90;
- if(newContracts(w)&&!getContent(w).offices[getContent(w).scenarios[w.options.scenario].office].capabilities.includes('levy')){
-  report(w,'region','Regional transport disruption','The '+w.neighbors[id].name+' road is restricted for ninety days. The local grain delegation cannot recruit troops or negotiate a colonial exemption. This recurring transport pressure is a gameplay assumption.','significant');
+ if(exempt||newContracts(w)&&!getContent(w).offices[getContent(w).scenarios[w.options.scenario].office].capabilities.includes('levy')){
+  report(w,'region','Regional transport disruption','The '+w.neighbors[id].name+' road is restricted for ninety days. '+(exempt?'Ostia sends no men: its charter keeps them at home (Livy 27.38). This recurring transport pressure is a gameplay assumption.':'The local grain delegation cannot recruit troops or negotiate a colonial exemption. This recurring transport pressure is a gameplay assumption.'),'significant');
  }else{
   w.levyDue=w.day+45;
   const recorded=datedLatinObligation(w)&&w.day===90;
@@ -937,7 +969,7 @@ function hazard(w) {
  const risk=(w.weather==='dry'?35:18)+(water?0:30)+(w.population>w.housing?15:0);
  if(roll(w,'hazard',w.day,100)<risk) {
   w.stats.hazards++;
-  if(w.weather==='rain'||w.weather==='storm') {
+  if(roofState(w)==='rain'||roofState(w)==='storm') {
    const lost=Math.min(w.grain,Math.floor(w.grain/30));w.grain-=lost;w.stats.losses+=lost;w.stats.grainLedger.losses+=lost;
    for(const r of w.routes) if(r.type==='river') r.closedUntil=w.day+15;
    report(w,'environment','Flooded stores and swollen water',lost+' public grain spoiled. River departures pause for fifteen days.','significant');
@@ -1030,7 +1062,7 @@ function judgePromise(w){
  });
  report(w,'politics','Public promise '+(status.kept?'kept':'broken'),status.name+' · '+changes.join(', ')+'.','significant');
 }
-function closeDay(w,c){runCrops(w,c);w.day=c.day;advanceLogistics(w,societyContext(w));if(appointed(w))w.civic.marks+=appraisal(w).score;dailySociety(w);advanceGovernance(w,societyContext(w));advanceEconomy(w);if(w.settlement?.realm)dailyRealm(w,{report:(...a)=>report(w,...a),refresh:()=>refresh(w)});if(w.settlement?.world?.threats.length){dailyWorld(w,{report:(...a)=>report(w,...a),refresh:()=>refresh(w)});refresh(w);}if(w.settlement&&w.day%NUNDINAE===0)nundinae(w);if(w.fires){dailyFire(w,k=>role(w,k),fireCtx(w));refresh(w);}if(w.promise&&!w.promise.values&&w.day===promiseDeadline(w))judgePromise(w);if(w.civic){civicDay(w,societyContext(w));syncHomes(w);}if(w.peers){peersDay(w,{...societyContext(w),addDecision:(...a)=>addDecision(w,...a)});refresh(w);}constructionReservations.delete(w);inspectionDays.delete(w);}
+function closeDay(w,c){runCrops(w,c);w.day=c.day;advanceLogistics(w,societyContext(w));if(appointed(w))w.civic.marks+=appraisal(w).score;dailySociety(w);advanceGovernance(w,societyContext(w));advanceEconomy(w);if(w.settlement?.realm)dailyRealm(w,{report:(...a)=>report(w,...a),refresh:()=>refresh(w)});if(w.settlement?.world?.threats.length){dailyWorld(w,{report:(...a)=>report(w,...a),refresh:()=>refresh(w)});refresh(w);}if(w.settlement&&w.day%NUNDINAE===0)nundinae(w);if(w.fires){dailyFire(w,k=>role(w,k),fireCtx(w));refresh(w);}if(w.promise&&!w.promise.values&&w.day===promiseDeadline(w))judgePromise(w);if(w.civic){civicDay(w,societyContext(w));syncHomes(w);}if(w.peers){peersDay(w,{...societyContext(w),addDecision:(...a)=>addDecision(w,...a)});refresh(w);}constructionReservations.delete(w);inspectionDays.delete(w);if(governed(w))polityDay(w,polityBase(w));}
 function runEvent(w,c){const e=popEvent(w.queue);w.day=e.day;if(e.phase>2)runCrops(w,c);dispatchEvent(w,e,c.allocation,c.options);return structuredClone(e);}
 export function stepOneEvent(w){
  for(let n=0;n<36000;n++){
@@ -1074,14 +1106,14 @@ function record(value,required,optional='') {
 }
 const PETITION_CHOICES={levy:['accept','refuse'],debt:['relief','defer'],harvest:['ration','watch'],festival:['fund','postpone'],woodland:['protect','work'],crowding:['credit','wait'],...LIVING_PETITIONS,...STORY_PETITIONS,...WORLD_PETITION_CHOICES,...REALM_PETITION_CHOICES,...PEER_CHOICES};
 function validateSchema(w) {
- record(w,'version contentHash seed startYearBCE options day treasury grain timber stone iron ore tools price population housing labor baseLabor weather harvestForecast taxRate ration conserve historyMode health activeLevy levyDue festivalUntil lastFestival climateMemory disruptionUntil authority cohorts estates neighbors routes shipments factions herds pasture petitionHistory privateReviews deposits events decisions journal queue nextSeq nextEvent nextShipment nextDecision stats map content inventory society logistics','origin geography living governance economy fires settlement promise civic peers battles');
+ record(w,'version contentHash seed startYearBCE options day treasury grain timber stone iron ore tools price population housing labor baseLabor weather harvestForecast taxRate ration conserve historyMode health activeLevy levyDue festivalUntil lastFestival climateMemory disruptionUntil authority cohorts estates neighbors routes shipments factions herds pasture petitionHistory privateReviews deposits events decisions journal queue nextSeq nextEvent nextShipment nextDecision stats map content inventory society logistics','origin geography living governance economy fires settlement promise civic peers battles constitution desk agenda people obligations country familia fate');
  if(Object.hasOwn(w,'promise')){
   record(w.promise,'pledge values');
   const {pledge,values}=w.promise;
   requireState(w.settlement&&w.options.information!=='strict'&&promiseDeadline(w)>0&&int(pledge,1,2),'public promise');
   requireState(w.day<promiseDeadline(w)?values===null:Array.isArray(values)&&values.length===2&&values.every(v=>Number.isSafeInteger(v)),'promise readings');
  }
- record(w.options,'historyMode climate scenario','rules evidenceProfile contractRevision populationRevision governanceRevision economyRevision chronicleRevision hazardRevision settlementRevision difficulty information founding era civicRevision fiscalRevision');validateFounding(w.options);validateFiscalOptions(w.options);validateContractRevision(w.options);validatePopulationOptions(w.options);validateGovernanceOptions(w.options);validateNativeEconomyOptions(w.options);validateChronicleOptions(w.options);evidenceProfileOf(w);record(w.authority,'construct spend tax trade ritual levy');
+ record(w.options,'historyMode climate scenario','rules evidenceProfile contractRevision populationRevision governanceRevision economyRevision chronicleRevision hazardRevision settlementRevision difficulty information founding era civicRevision fiscalRevision constitutionRevision');validateFounding(w.options);validateFiscalOptions(w.options);validateContractRevision(w.options);validatePopulationOptions(w.options);validateGovernanceOptions(w.options);validateNativeEconomyOptions(w.options);validateChronicleOptions(w.options);evidenceProfileOf(w);record(w.authority,'construct spend tax trade ritual levy');
  record(w.map,'width height tiles');requireState(Array.isArray(w.map.tiles),'tiles');
  for(const t of w.map.tiles) {
   record(t,'id x y terrain owner road building fertility',settlementLevel(w)>=2?'estateId ground elevation':'estateId');
@@ -1262,11 +1294,11 @@ function validateSnapshot(w,baseline) {
  }
  validateSociety(w);validateLogistics(w);validateGovernance(w,requireState);requireState(w.options.rules===undefined||w.options.rules===LIVING_RULES,'rules profile');validateLiving(w,requireState);
  requireState(w.society.lastDay===w.day,'society daily clock');
- for(const cap of Object.keys(w.authority))requireState(w.authority[cap]===w.society.offices.some(o=>sitsIn(w,o,w.society.player)&&o.capabilities.includes(cap)),'office authority accounting');
+ if(!governed(w))for(const cap of Object.keys(w.authority))requireState(w.authority[cap]===w.society.offices.some(o=>sitsIn(w,o,w.society.player)&&o.capabilities.includes(cap)),'office authority accounting');
  const religion=w.society.religion;requireState(w.society.dailyLaborDelta===(religion.workUntil>w.day?-(religion.activeWork??0):0)+religion.visitors.filter(v=>v.depart>w.day).reduce((n,v)=>n+v.labor,0),'society labor accounting');
  validateJournal(w.journal,w.day,w);
  if(w.civic?.roll)requireState(validStoryHistory(w),'inconsistent story journal');
- validateCivic(w,requireState,int,record,baseline);validatePeers(w,requireState,record);
+ validateCivic(w,requireState,int,record,baseline);validatePeers(w,requireState,record);validatePolity(w,requireState,record);
  let promised=baseline?w.promise?.pledge:w.origin?.state?.promise?.pledge;
  for(const entry of w.journal)if(entry.command.type==='promise'){
   requireState(!promised&&entry.day<promiseDeadline(w),'promise already made or too late');
@@ -1294,13 +1326,13 @@ export function loadWorld(text) {
  record(e,'format version checksum state');
  requireState(e.format==='ager-romanus-save','unsupported save format');
  requireState(e.version===VERSION,'unsupported save version');
- requireState(e.state&&typeof e.state==='object'&&e.checksum===stateHash(e.state),'integrity checksum mismatch');upgradeWorld(e.state);validateWorld(e.state);deepFreeze(e.state.content);return e.state;
+ requireState(e.state&&typeof e.state==='object'&&e.checksum===stateHash(e.state),'integrity checksum mismatch');
+ // Campaigns of 2.5 and earlier were governed by rules that this version no longer has. They still open in the release that made them.
+ if(/^civic-v[1-6]$/.test(e.state.options?.civicRevision))throw new Error('This campaign was begun in version 2.5 or earlier, under rules this version no longer has. Open it with the release that made it.');
+validateWorld(e.state);deepFreeze(e.state.content);return e.state;
 }
-/** Brings a state saved by an earlier release up to this one's schema, in place (the state and the opening state kept with it). */
-export function upgradeWorld(w) {
- for(const state of [w,w?.origin?.state]) if(state&&typeof state==='object') upgradeTownHouses(state);
- return w;
-}
+// The government borrows the simulation's own checks and hands, so that nobody has rules of his own.
+connect({validate:validateOrder,apply,decisionIssue:(w,d,id)=>decisionIssue(w,d,id),resolveDecision:(w,d,id)=>resolveDecision(w,d,id),romeDays:romeTravelDays});
 export function exportReplay(w) {
  validateWorld(w);replayBudget(w.day,w.journal);
  const data={format:'ager-romanus-replay',version:VERSION,contentHash:w.contentHash,content:w.content,seed:w.seed,options:w.options,day:w.day,journal:w.journal,origin:w.origin??null,finalHash:stateHash(w)};
@@ -1309,7 +1341,7 @@ export function exportReplay(w) {
 export function playReplay(text) {
  const e=parsePortable(text),{checksum,...data}=e;
  record(e,'format version contentHash content seed options day journal origin finalHash checksum');
- record(e.options,'historyMode climate scenario','rules evidenceProfile contractRevision populationRevision governanceRevision economyRevision chronicleRevision hazardRevision settlementRevision difficulty information founding era civicRevision fiscalRevision');validateFounding(e.options);validateFiscalOptions(e.options);validateContractRevision(e.options);validatePopulationOptions(e.options);validateGovernanceOptions(e.options);validateNativeEconomyOptions(e.options);validateChronicleOptions(e.options);replayBudget(e.day,e.journal);
+ record(e.options,'historyMode climate scenario','rules evidenceProfile contractRevision populationRevision governanceRevision economyRevision chronicleRevision hazardRevision settlementRevision difficulty information founding era civicRevision fiscalRevision constitutionRevision');validateFounding(e.options);validateFiscalOptions(e.options);validateContractRevision(e.options);validatePopulationOptions(e.options);validateGovernanceOptions(e.options);validateNativeEconomyOptions(e.options);validateChronicleOptions(e.options);replayBudget(e.day,e.journal);
  requireState(e.format==='ager-romanus-replay'&&e.version===VERSION&&e.contentHash===e.content.hash&&int(e.day,0,1000000000),'unsupported replay');
  validateContent(e.content);requireState(checksum===canonicalHash(data),'replay checksum');
  let w;

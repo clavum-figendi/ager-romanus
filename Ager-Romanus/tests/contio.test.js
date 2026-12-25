@@ -2,7 +2,7 @@
 // promise is held against the speaker half a year later.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { startCampaign, scenarios } from '../tools/start-campaign.mjs';
+import { startCampaign, scenarios } from './helpers/free-town.mjs';
 import { advance, command, saveWorld, loadWorld, stateHash, playReplay, exportReplay, validateWorld } from '../src/sim.js';
 import { SPEECH_ORDER, PARTS, linesFor, weighSpeech, chargeFor, tallies, pledgeRunning, speechIssue, PLEDGE_DAYS } from '../src/contio.js';
 

@@ -1,6 +1,7 @@
-// The day the raiders come (civicRevision 'civic-v6'). Who stands against them, on what ground, and what is left afterwards. The fight itself
+// The day the raiders come (civicRevision 'civic-v7'). Who stands against them, on what ground, and what is left afterwards. The fight itself
 // is combat.js, man by man; the magistrate may lead it (his orders are entered in the journal and it is fought again from them) or
 // leave it to his captains, and it is the same fight either way.
+import { countryRaid } from './polity/country.js';
 import { alarm } from './signals.js';
 import { dice } from './kernel.js';
 import { getBuildings } from './content.js';
@@ -122,6 +123,8 @@ export function settle(w, t, ctx, orders = []) {
   const world = w.settlement.world, shut = (i, days) => { for (const x of w.routes) if (i === 'sea' ? x.type === 'sea' || x.type === 'river' : x.from === i) x.closedUntil = Math.max(x.closedUntil, w.day + days); };
   world.threats = world.threats.filter(x => x.id !== t.id);
   if (t.prepared === 'tribute') { world.repute = Math.max(0, world.repute - 12); if (t.from !== 'sea') world.relations[t.from].fear = Math.max(0, world.relations[t.from].fear - 10); ctx.report('region', 'The raiders take their price', `Paid off, the ${t.kind} go by without a blow. Word gets round that the town pays.`); return; }
+  // Before anybody sees the wall, the farms on the way have seen the enemy.
+  if (w.constitution && t.kind !== 'pirates') countryRaid(w, t.strength, ctx);
   const s = fightOf(w, t), r = resolve(s, w.civic?.watch.formation === 'withdraw' && !orders.length ? [[0, 'garrison', 'forum'], [0, 'militia', 'forum']] : orders), q = r.taken, where = t.target === 'estate' ? targetOf(w, t) : t.target === 'coast' ? 'the harbour' : 'the town', field = t.target === 'estate';
   w.battles.last = record(w, s, r, t.target, t.kind); bury(w, r, ctx);
   const watch = w.civic?.watch; if (watch) { watch.last = r.won ? 'held' : 'retreat'; watch.day = w.day; watch.morale = Math.max(0, Math.min(100, watch.morale + (r.won ? 8 : -12))); }

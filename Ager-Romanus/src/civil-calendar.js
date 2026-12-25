@@ -22,10 +22,12 @@ export const CIVIL_MONTHS = Object.freeze(['March', 'April', 'May', 'June', 'Qui
 /** The months' own names, in the order of CIVIL_MONTHS. */
 export const LATIN_MONTHS = Object.freeze(['Martius', 'Aprilis', 'Maius', 'Iunius', 'Quinctilis', 'Sextilis', 'September', 'October', 'November', 'December', 'Ianuarius', 'Februarius', 'Intercalaris', 'Intercalaris prior', 'Intercalaris posterior']);
 const LENGTHS = Object.freeze([31, 29, 31, 29, 31, 29, 29, 31, 29, 29, 29, 28]);
+/** Caesar’s months, from 1 January 45. */
+const JULIAN_LENGTHS = Object.freeze([31, 30, 31, 30, 31, 31, 30, 31, 30, 31, 31, 28]), JULIAN_YEAR = 365;
 // [year BCE, days the civil calendar runs ahead of the sun]. Before the Hannibalic war and between 146 and 64 it is
 // taken to be in step, which the sources neither prove nor contradict.
 const AHEAD = Object.freeze([[214, 0], [190, 119], [168, 74], [146, 0], [64, 0], [47, 80]]);
-/** From March 45 BCE the year is Caesar's: in step with the sun, shown as the engine's twelve even months. */
+/** From March 45 BCE the year is Caesar's: in step with the sun, in months of their true length. January and February 45, which close the long year 46 here, are his too. */
 export const JULIAN_FROM = 45;
 
 /** Where the sources put the calendar in a given year: days ahead of the sun. */
@@ -36,10 +38,10 @@ export function aheadTarget(yearBCE) {
 }
 
 /** Days added to the civil year that begins in March of this year BCE, given how far ahead the calendar stands and how many months have been put in so far. */
-function added(yearBCE, ahead, count) {
+function added(yearBCE, ahead, count, even) {
   if (yearBCE <= JULIAN_FROM) return SOLAR_YEAR - COMMON_YEAR;
   if (yearBCE === 47) return 23;                       // the intercalation of February 46
-  if (yearBCE === 46) return 67;                       // Caesar's two extra months, between November and December
+  if (yearBCE === 46) return even ? 67 : 69;                       // Caesar's two extra months, between November and December
   return ahead + SOLAR_YEAR - COMMON_YEAR - aheadTarget(yearBCE - 1) > 11 ? 22 + count % 2 : 0;
 }
 
@@ -49,24 +51,30 @@ function added(yearBCE, ahead, count) {
  * the length of that month, `ahead` how many days the calendar ran ahead of the sun when the year began, `of` the
  * day of the civil year from 0, and `yearBCE` the year in which that March fell.
  */
-export function civil(dayIndex, startYearBCE = 240) {
-  let yearBCE = startYearBCE, ahead = aheadTarget(startYearBCE), kalends = -ahead, count = 0, extra = added(yearBCE, ahead, count);
+export function civil(dayIndex, startYearBCE = 240, even = false) {
+  let yearBCE = startYearBCE, ahead = aheadTarget(startYearBCE), kalends = -ahead, count = 0, extra = added(yearBCE, ahead, count, even);
   while (dayIndex >= kalends + COMMON_YEAR + extra) {
     kalends += COMMON_YEAR + extra; ahead += SOLAR_YEAR - COMMON_YEAR - extra; if (extra === 22 || extra === 23) count++;
-    yearBCE--; extra = added(yearBCE, ahead, count);
+    yearBCE--; extra = added(yearBCE, ahead, count, even);
   }
   const of = dayIndex - kalends, julian = yearBCE <= JULIAN_FROM, date = { yearBCE, kalends, days: COMMON_YEAR + extra, added: julian ? 0 : extra, ahead: julian ? 0 : ahead, of, julian };
-  if (julian) return { ...date, month: Math.floor(of / 30), day: of % 30 + 1, length: 30 };
+  // `even`: the older rules, shared with the Rust core, count Caesar’s year in twelve months of thirty days.
+  if (julian && even) return { ...date, month: Math.floor(of / 30), day: of % 30 + 1, length: 30 };
+  if (julian) {
+    // The farming year has 360 days and Caesar’s 365: five dates in the year are passed over, evenly spread, and every month keeps its true length.
+    let rest = Math.floor(of * JULIAN_YEAR / SOLAR_YEAR), month = 0; while (rest >= JULIAN_LENGTHS[month]) rest -= JULIAN_LENGTHS[month++];
+    return { ...date, month, day: rest + 1, length: JULIAN_LENGTHS[month] };
+  }
   // February stops after the Terminalia (or a day later) and the 27-day month takes its place and its last days.
-  const months = LENGTHS.map((n, m) => [m, m === 11 && extra && extra < 67 ? extra + 1 : n]);
-  if (extra === 67) months.splice(9, 0, [13, 33], [14, 34]); else if (extra) months.push([INTERCALARIS, 27]);
+  const months = LENGTHS.map((n, m) => [m, m === 11 && extra && extra < 60 ? extra + 1 : extra === 69 && m === 10 ? 31 : n]);
+  if (extra > 60) months.splice(9, 0, [13, 33], [14, 34]); else if (extra) months.push([INTERCALARIS, 27]);
   let rest = of;
   for (const [month, length] of months) { if (rest < length) return { ...date, month, day: rest + 1, length }; rest -= length; }
   throw new Error('Civil date out of range');
 }
 
 /** Length in days of the civil year in which a day falls: what a year's term of office, begun that day, lasts. */
-export const civilYearDays = (dayIndex, startYearBCE) => civil(dayIndex, startYearBCE).days;
+export const civilYearDays = (dayIndex, startYearBCE, even = false) => civil(dayIndex, startYearBCE, even).days;
 
 /** The day on which the intercalary month begins in the civil year of this day, or −1 when none is put in. */
 export function intercalationDay(dayIndex, startYearBCE) {
@@ -84,7 +92,7 @@ const ADJ = ['Martiae', 'Apriles', 'Maiae', 'Iuniae', 'Quinctiles', 'Sextiles', 
 const ABBR = ['Mart.', 'Apr.', 'Mai.', 'Iun.', 'Quinct.', 'Sext.', 'Sept.', 'Oct.', 'Nov.', 'Dec.', 'Ian.', 'Feb.', 'Interc.', 'Interc. pr.', 'Interc. post.'];
 const numeral = n => 'X'.repeat(Math.floor(n / 10)) + ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'][n % 10];
 /** The month that follows in this civil year: the intercalary month after a shortened February, Caesar's two after November 46. */
-const following = c => c.month === 11 ? (c.added && !c.julian ? INTERCALARIS : 0) : c.month === INTERCALARIS ? 0 : c.month === 8 && c.added === 67 ? 13 : c.month === 13 ? 14 : c.month === 14 ? 9 : c.month + 1;
+const following = c => c.month === 11 ? (c.added && !c.julian ? INTERCALARIS : 0) : c.month === INTERCALARIS ? 0 : c.month === 8 && c.added > 60 ? 13 : c.month === 13 ? 14 : c.month === 14 ? 9 : c.month + 1;
 
 /** A civil date counted inclusively to the next Kalends, Nones or Ides, as the Romans wrote it. */
 export function romanDay(c) {

@@ -4,13 +4,15 @@
 // and to earlier centuries, the date it falls due and its weight at the poll are the game's rules.
 //
 // Everything is read from the journal of orders: no state of its own, so a replay needs nothing but the orders.
+import { holdersOf, recordOf, you } from './polity/state.js';
+import { COIN } from './measures.js';
 import { changeGroupWealth } from './society.js';
 import { consumeCommodity } from './logistics.js';
 import { appointed, latest } from './civic-year.js';
 
 export const GAMES_ORDER = 'games.open', PALM_ORDER = 'games.close';
 /** What the charter asks of him, and the most the town may add. */
-export const LEAST = 200, GRANT = 200, BREAD = 160, BENCHES = 60, GAMES_EVERY = 120;
+export const LEAST = 2000 / COIN.sesterces, GRANT = 2000 / COIN.sesterces, BREAD = 160, BENCHES = 60, GAMES_EVERY = 120;
 const DUE = 10, FINE = 200;
 
 export const SHOWS = Object.freeze({
@@ -38,7 +40,10 @@ export const palms = w => orders(w, PALM_ORDER).filter(e => e.command.place === 
 
 /** The duty of the year: when it falls due, and whether it is discharged. Null for an appointed prefect or a private man. */
 export function gamesDuty(w) {
-  if (!hasGames(w) || appointed(w) || !w.authority.spend) return null;
+  if (!hasGames(w)) return null;
+  // Urso asks it of the two chief magistrates (LVI 70). No other office owes a show, and no older town is known to have asked.
+  if (w.constitution) { const h = recordOf(w).status === 'roman-colony' && w.startYearBCE - Math.floor(w.day / 360) <= 60 ? holdersOf(w, 'duumvir').find(x => x.holder === you(w)) : null, last = lastGames(w); return h?.until ? { due: h.until - DUE, given: !!last && last.day >= h.from } : null; }
+  if (appointed(w) || !w.authority.spend) return null;
   const office = seat(w), last = lastGames(w);
   return { due: office.nextElection - DUE, given: !!last && last.day >= office.termStart };
 }
