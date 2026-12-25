@@ -24,6 +24,11 @@ Policies over five years, six towns, three paired seeds (`node tools/compare-pol
 | estate first | 128 | 68 | 1904 | 3413 | 2 | 10 of 57 | 72 | 15 | 4 | 0 |
 | constant travel | 128 | 68 | 1818 | 1763 | 42 | 38 of 62 | 72 | 15 | 4 | 0 |
 
+### Checks
+
+* Unit: all 1,243 tests pass, the Rust comparison included. All 34 openings ran two years on seed 240 without an error or an empty chest.
+* Browser: the 73 checks run on 3.3.0 pass, on a software renderer. The others (chiefly `client-flows`, editor, extensions, multiplayer content) last passed on 3.2.0.
+
 ### Not done
 
 * No human has played the year at Cosa. Nothing was measured on a real graphics card or phone.
