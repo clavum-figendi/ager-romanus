@@ -5,11 +5,12 @@ import { copyFile, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promi
 import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
-import { build } from 'esbuild';
+import { build, transform } from 'esbuild';
 import { assembleHTML } from './build.mjs';
 import { leanMedia, MEDIA_SOURCES } from './lean-media.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url)), LEAST = 6000;
+const BAR = '\n#newer-version{position:fixed;inset:auto 0 0;z-index:9999;padding:.6rem 1rem calc(.6rem + env(safe-area-inset-bottom));background:#1f1813;color:#e9dcc3;text-align:center;border-top:1px solid #a5793f}#newer-version button{min-height:44px;margin-left:.5rem;padding:0 1rem}\n';
 const EXTENSION = Object.freeze({ 'image/webp': 'webp', 'image/png': 'png', 'image/jpeg': 'jpg', 'audio/ogg': 'ogg', 'audio/wav': 'wav', 'audio/mpeg': 'mp3', 'font/woff2': 'woff2' });
 const name = (bytes, mime) => `${createHash('sha256').update(bytes).digest('hex').slice(0, 16)}.${EXTENSION[mime] ?? 'bin'}`;
 /** Every embedded file of a source text, found in one pass and handed to `put`, which answers with an address. */
@@ -30,10 +31,11 @@ export async function buildHosted(into = resolve(ROOT, '..')) {
   const loose = { name: 'loose-media', setup(b) { b.onLoad({ filter: /\.js$/ }, async ({ path }) => MEDIA_SOURCES.test(path) ? undefined : { contents: lift(await readFile(path, 'utf8'), put), loader: 'js' }); } };
   const result = await build({ entryPoints: [resolve(ROOT, 'src/main.js')], bundle: true, format: 'iife', target: 'es2022', write: false, minify: true, legalComments: 'none', plugins: [loose, lean.plugin] });
   const script = Buffer.from(result.outputFiles[0].contents), app = name(script, 'js').replace(/bin$/, 'js'); files.set(app, script);
-  const [html, sheet, core] = await Promise.all([readFile(resolve(ROOT, 'index.html'), 'utf8'), readFile(resolve(ROOT, 'styles.css'), 'utf8'), readFile(resolve(ROOT, 'src/wasm/ager_core.wasm'))]);
+  const [html, sheet, core, newest, { version }] = await Promise.all([readFile(resolve(ROOT, 'index.html'), 'utf8'), readFile(resolve(ROOT, 'styles.css'), 'utf8'), readFile(resolve(ROOT, 'src/wasm/ager_core.wasm')), readFile(resolve(ROOT, 'tools/hosted-page.js'), 'utf8'), readFile(resolve(ROOT, 'package.json'), 'utf8').then(JSON.parse)]);
   const wasm = `${createHash('sha256').update(core).digest('hex').slice(0, 16)}.wasm`; files.set(wasm, core);
   let css = sheet; for (const [, path] of sheet.matchAll(/url\(["']?(assets\/[\w./-]+)["']?\)/g)) { const bytes = await readFile(resolve(ROOT, path)), file = name(bytes, path.endsWith('.woff2') ? 'font/woff2' : `image/${path.split('.').at(-1)}`); files.set(file, bytes); css = css.replaceAll(path, `play/${file}`); }
-  const page = assembleHTML(html.replace(/<html/, `<html data-core="play/${wasm}"`), css, '', '').replace(/<script><\/script>/, () => `<script defer src="play/${app}"></script>`);
+  const head = (await transform(newest.replace('BUILD', app.slice(0, 16)), { minify: true, target: 'es2022' })).code.trim(); files.set('version.json', Buffer.from(JSON.stringify({ version, build: app.slice(0, 16) }) + '\n'));
+  const page = assembleHTML(html.replace(/<html/, `<html data-core="play/${wasm}"`).replace('</title>', () => `</title>\n<script>${head}</script>`), `${css}${BAR}`, '', '').replace(/<script><\/script>/, () => `<script defer src="play/${app}"></script>`);
   await mkdir(play, { recursive: true });
   await Promise.all((await readdir(play)).filter(f => !files.has(f) && f !== 'CREDITS.md').map(f => rm(resolve(play, f), { recursive: true })));
   await Promise.all([...files].map(([f, bytes]) => writeFile(resolve(play, f), bytes))); await writeFile(resolve(into, 'index.html'), page);

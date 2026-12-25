@@ -17,6 +17,7 @@ test('the hosted game is a small page, one script and files that all exist', asy
     const size = await buildHosted(into), files = new Set(await readdir(join(into, 'play'))), page = await readFile(join(into, 'index.html'), 'utf8'), script = await readFile(join(into, page.match(/src="(play\/[^"]+\.js)"/)[1]), 'utf8');
     assert.ok(size.page < 500000 && size.script < 16000000, `${size.page} and ${size.script} bytes`);
     const named = [...(page + script).matchAll(/play\/([0-9a-f]{16}\.\w+)/g)].map(m => m[1]); assert.ok(named.length > 300); for (const f of named) assert.ok(files.has(f), f);
+    const { version, build } = JSON.parse(await readFile(join(into, 'play/version.json'), 'utf8')); assert.equal(version, JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8')).version); assert.ok(page.includes(`play/${build}.js`) && page.includes(`"${build}"`), 'the page knows which build it is');
     assert.equal(/data:(image|audio)\/[\w+]+;base64,[A-Za-z0-9+/]{8000}/.test(script), false, "no picture or sound is left in the script");
   } finally { await rm(into, { recursive: true, force: true }); }
 });

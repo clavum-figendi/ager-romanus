@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ager Romanus</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-content:center;background:#1f1813;color:#e9dcc3;font:1.1rem/1.5 Georgia,serif;text-align:center}a{color:#e0a458}</style>
+</head>
+<body>
+<p>That page has moved. <a id="home" href="/ager-romanus/">Open the current game</a>.</p>
+<script>
+// Addresses of old builds and of copies inside the repository lead to the current game.
+const home = `/${location.hostname.endsWith('.github.io') ? `${location.pathname.split('/')[1]}/` : ''}`;
+document.getElementById('home').href = home;
+if (/\/Ager-Romanus[^/]*(\/|\.html$)/.test(decodeURI(location.pathname))) location.replace(home);
+</script>
+</body>
+</html>

@@ -1,5 +1,10 @@
 # Ager Romanus · Changelog
 
+## 3.2.1 · The current version
+
+* **The web address always leads to the newest version.** A browser that kept an older page moves to the new one by itself. A game already open says that a newer version is out and lets you choose when to load it.
+* The published site holds the game, its licences and its credits only: about 60 MB instead of 1.9 GB. Links to old builds lead to the current game.
+
 ## 3.2.0 · On the way to market
 
 - **People carry things.** Porters with a jar on the shoulder or a sack across the back, women with water on the head or a basket on the arm, old men with sticks. Each walks as the load makes him walk.

@@ -1,5 +1,9 @@
 # Ager Romanus handoff
 
+## GitHub Pages
+
+Pages builds `main` with Jekyll on every push; nothing else is needed. `_config.yml` lists what is **not** published, `404.html` sends old addresses to the game. `play/version.json` names the published build; the script in `tools/hosted-page.js` compares it with the page's own. Test: `tests/newest-version.browser.mjs`.
+
 ## 3.2.0 · On the way to market
 
 * **Loads:** `burdenFor` in `local-life.js` gives a walker a load; the bodies and their gaits are `FOLK` and `CLIPS` in `stage/creatures.js`, the pairing is `GAIT` in `street-company.js`. Used only for people on foot who are doing nothing else.

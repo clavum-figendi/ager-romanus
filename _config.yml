@@ -1,0 +1,4 @@
+# What GitHub Pages publishes: the game (index.html and play/), its licences and its credits. The sources, the server
+# and the old single-file builds stay in the repository; without this list each deployment would copy all 1.9 GB.
+title: Ager Romanus
+exclude: [Ager-Romanus, previews, README.md, HANDOFF.md, 3d-rendering.md, "ASSESSMENT-*.md"]
