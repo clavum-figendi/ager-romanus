@@ -256,6 +256,10 @@ function createKit(era, seed, host = null) {
   return { r, M, local, forged: !!forge, mesh, box, cyl, lathe, ball, group, jar, handles, flame, geo, keep, dispose() { for (const x of owned) x.dispose?.(); } };
 }
 
+/** Somebody under a blanket: the head on the bolster and the length of him. */
+function sleeper({ M, ball }, x, y, z, size) {
+  const head = ball(.1 * size, M.darkTimber, x, y + .1, z), body = ball(.17 * size, M.wool, x + .62 * size, y, z, .8), feet = ball(.12 * size, M.wool, x + 1.12 * size, y - .01, z, .8); body.scale.x = 3; feet.scale.x = 2.1; return [head, body, feet];
+}
 /** Furniture and stores, by type. Each returns a group standing on the floor at the origin, facing +z. */
 function furnish(kit, p, era) {
   const { M, box, cyl, ball, group, jar, handles, flame, mesh, geo, r } = kit;
@@ -271,10 +275,40 @@ function furnish(kit, p, era) {
       const rod = cyl(.014, .014, w, M.paleTimber, 0, h * .5, .05); rod.rotation.z = Math.PI / 2; rod.position.y = h * .5; g.add(rod); return group(g);
     }
     case 'woolbasket': { const g = group(jar('basket', M.straw)); g.add(ball(.15, M.wool, 0, .27, 0, .6)); const d = cyl(.008, .008, .5, M.paleTimber, .16, .1, .05); d.rotation.z = .5; g.add(d, ball(.045, M.wool, .28, .52, .05)); return g; }
+    case 'pallet': {
+      if (p.rolled) { const roll = cyl(.17, .17, .8, M.sack, 0, 0, 0, 12); roll.rotation.z = Math.PI / 2; roll.position.y = .17; const tie = [-.22, .22].map(x => { const t = mesh(geo(new THREE.TorusGeometry(.175, .012, 5, 14)), M.straw, x, .17, 0); t.rotation.y = Math.PI / 2; return t; }); return group(roll, ...tie, box(.5, .07, .36, M.wool, 0, .32, 0)); }
+      const g = group(box(1.35, .1, 1, M.sack, 0, 0, 0)); for (let i = 0; i < p.asleep; i++) g.add(...sleeper(kit, -.5, .16, (i - (p.asleep - 1) / 2) * .3, .66)); return g;
+    }
+    case 'pegs': {
+      const g = group(box(1.3, .07, .04, M.timber, 0, 1.66, .02)); for (const [i, x] of [-.48, -.12, .26, .5].entries()) { const peg = cyl(.012, .015, .12, M.timber, x, 1.66, .08, 6); peg.rotation.x = 1.2; g.add(peg); if (i === 3) { g.add(box(.2, .26, .07, M.sack, x, 1.34, .08)); continue; } if (i === 2) { if (p.hats) { const hat = kit.lathe([[.2, 0], [.19, .012], [.09, .03], [.08, .1], [0, .12]], M.straw, 16); hat.rotation.x = Math.PI / 2 - .2; hat.position.set(x, 1.62, .1); g.add(hat); } continue; } const cloak = kit.lathe([[.05, .92], [.1, .8], [.13, .4], [.17, .02], [.16, 0]], i ? M.red : M.wool, 9); cloak.scale.z = .45; cloak.position.set(x, .76, .1); g.add(cloak); }
+      return g;
+    }
+    case 'tools': {
+      const g = group(); for (const [i, kind] of p.list.entries()) {
+        const x = (i - (p.list.length - 1) / 2) * .26, long = kind === 'sickle' || kind === 'axe' ? .75 : kind === 'basket' ? 0 : 1.45;
+        if (!long) { const b = jar('basket', M.straw); b.scale.setScalar(1.35); b.position.set(x, 0, .18); g.add(b); continue; }
+        const t = group(cyl(.016, .018, long, M.paleTimber, 0, 0, 0, 7)); if (kind === 'spade') t.add(box(.17, .27, .018, M.iron, 0, -.1, 0)); else if (kind === 'hoe') { const b = box(.13, .2, .016, M.iron, 0, long - .04, .09); b.rotation.x = 1.15; t.add(b); } else if (kind === 'rake') { t.add(box(.42, .03, .03, M.timber, 0, long, 0)); for (let k = 0; k < 6; k++) t.add(cyl(.006, .008, .1, M.timber, -.18 + k * .072, long - .1, 0, 5)); } else if (kind === 'axe') t.add(box(.14, .09, .03, M.iron, .07, long - .1, 0)); else { const b = mesh(geo(new THREE.TorusGeometry(.13, .009, 5, 16, 3.7)), M.iron, .1, long + .06, 0); b.rotation.z = -.9; t.add(b); }
+        t.position.set(x, .02, .24); t.rotation.x = -.15; g.add(t);
+      } return g;
+    }
+    case 'washing': {
+      const g = group(...[-1, 1].map(s => cyl(.03, .035, 1.95, M.paleTimber, s * p.w / 2, 0, 0, 7))), cord = cyl(.006, .006, p.w, M.straw, 0, 0, 0, 5); cord.rotation.z = Math.PI / 2; cord.position.y = 1.84; g.add(cord);
+      for (let i = 0; i < p.n; i++) { const w = .42 + r() * .4, h = .55 + r() * .5, sheet = geo(new THREE.BoxGeometry(w, h, .012, 6, 8, 1)), v = sheet.attributes.position; for (let k = 0; k < v.count; k++) { const down = .5 - v.getY(k) / h; v.setZ(k, v.getZ(k) + .035 * down * Math.sin(v.getX(k) * 17 + i) + .05 * down * down); } sheet.computeVertexNormals(); g.add(mesh(sheet, i % 3 === 1 ? M.red : M.wool, (i + .5) / p.n * (p.w - .5) - (p.w - .5) / 2, 1.83 - h / 2, .012)); }
+      const tub = kit.lathe([[0, .03], [.27, .03], [.3, .3], [.33, .3], [.3, 0], [0, 0]], M.timber, 16); tub.position.set(p.w / 2 - .45, 0, .5); g.add(tub, cyl(.27, .27, .01, M.water, p.w / 2 - .45, .24, .5, 16)); return g;
+    }
+    case 'cradle': {
+      const g = group(box(.72, .04, .36, M.timber, 0, .13, 0)); for (const s of [-1, 1]) { g.add(box(.72, .2, .03, M.timber, 0, .15, s * .18), box(.03, .24, .36, M.timber, s * .36, .15, 0)); const rocker = mesh(geo(new THREE.TorusGeometry(.42, .018, 5, 14, 1.1)), M.timber, s * .27, .43, 0); rocker.rotation.set(0, Math.PI / 2, 0); rocker.rotation.z = -Math.PI / 2 - .55; g.add(rocker); }
+      const baby = ball(.11, M.wool, .05, .27, 0, .8); baby.scale.x = 2.2; g.add(baby, ball(.065, M.skin, -.23, .29, 0)); for (const x of [-.06, .08, .2]) { const band = mesh(geo(new THREE.TorusGeometry(.1, .008, 4, 12)), M.red, x, .27, 0); band.rotation.y = Math.PI / 2; g.add(band); } return g;
+    }
+    case 'toys': {
+      const g = group(); for (let i = 0; i < 9; i++) g.add(ball(.017, M.bark, (r() - .5) * .5, .016, (r() - .5) * .34)); for (let i = 0; i < 4; i++) g.add(box(.03, .014, .016, M.wool, -.2 + r() * .3, 0, r() * .2)); g.add(ball(.022, M.bark, -.02, .044, 0));
+      const horse = group(box(.13, .05, .045, M.terracotta, 0, .075, 0), box(.035, .09, .035, M.terracotta, .06, .1, 0), box(.07, .032, .03, M.terracotta, .085, .17, 0)); for (const x of [-.045, .045]) for (const z of [-.035, .035]) { const wheel = cyl(.03, .03, .012, M.terracotta, 0, 0, 0, 10); wheel.rotation.x = Math.PI / 2; wheel.position.set(x, .03, z); horse.add(wheel); } horse.position.set(.24, 0, .06); horse.rotation.y = .7; g.add(horse); return g;
+    }
     case 'lectus': case 'bed': {
       const fine = p.type === 'lectus', w = fine ? 2 : 1.8, d = fine ? 1.05 : 1.1, g = group(box(w, .08, d, fine ? M.darkTimber : M.paleTimber, 0, .42, 0));
       for (const [x, z] of [[-w / 2 + .06, -d / 2 + .06], [w / 2 - .06, -d / 2 + .06], [-w / 2 + .06, d / 2 - .06], [w / 2 - .06, d / 2 - .06]]) g.add(fine ? kit.lathe([[0, 0], [.05, 0], [.03, .08], [.055, .16], [.025, .26], [.05, .36], [.04, .42], [0, .42]], M.bronze, 10).translateX(x).translateZ(z) : cyl(.035, .035, .42, M.paleTimber, x, 0, z, 6));
       g.add(box(w - .06, .12, d - .06, fine ? M.red : M.sack, 0, .5, 0)); const bolster = cyl(.11, .11, d - .12, fine ? M.wool : M.sack, -w / 2 + .2, .62, 0, 10); bolster.rotation.x = Math.PI / 2; bolster.position.y = .68; g.add(bolster);
+      if (p.asleep) for (let i = 0; i < p.asleep; i++) g.add(...sleeper(kit, -w / 2 + .3, .66, (i - (p.asleep - 1) / 2) * .46, 1));
       if (fine) { const head = box(.06, .32, d, M.darkTimber, -w / 2 + .03, .5, 0); g.add(head, box(w * .6, .02, d - .04, M.wool, .2, .625, 0)); } else g.add(box(w * .55, .04, d - .1, M.wool, .25, .62, 0));
       return g;
     }

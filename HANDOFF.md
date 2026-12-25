@@ -4,6 +4,32 @@
 
 Pages builds `main` with Jekyll on every push; nothing else is needed. `_config.yml` lists what is **not** published, `404.html` sends old addresses to the game. `play/version.json` names the published build; the script in `tools/hosted-page.js` compares it with the page's own. Test: `tests/newest-version.browser.mjs`.
 
+## 3.3.0 · What is said of the town
+
+* **`src/polity/regard.js`** holds the eight things said (`TALK`), the figure (`regardOf`), who sees to an affair (`overseer`, `yieldOf`), memory of judgements (`judged`), the yards (`yardsMonth`) and the monthly and yearly steps. State: `w.constitution.regard {now, was, went, people}`, `justice`, `springs`. `living.js` asks `drawn(w)` how many newcomers come; `sim.js` asks `watered` for health and `lotsOpen` for private houses. All of it is skipped without `w.constitution`.
+* **Materials:** `supplied` in `contracts.js` lets a tender pass the older check as if the contractor's loads lay in the yard; `award` puts them there. `brings` is their number.
+* **Watch:** `quarter` takes an optional `to` in governed towns; `civic.patrol` is refused there. `patrol(w)` reads whichever applies.
+* **Fabric:** `src/town-fabric.js` decides, `infill, pentice, bounds, plot` in `domus.js` draw, `scene-architecture.js` places. `landscape.lots` tells the walker where the fences are.
+* **Heads:** `src/stage/heads.js`; `headFor` in `local-life.js` chooses. Near by the painted face is used with only the hair that stands out.
+* **Rooms:** `src/interior-use.js` adds to a plan; nothing is stored.
+* **Openings:** `STATES` in `src/polity/ground.js`. It applies only to the second of the two worlds a campaign start makes.
+
+Policies over five years, six towns, three paired seeds (`node tools/compare-policies.mjs 1800`):
+
+| Policy | People, % of start | Said of the town | Chest | Purse | Name | Votes won | Worst food | Lowest chest | Worst anger | Ended |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| no decisions | 128 | 68 | 1821 | 3131 | 34 | 21 of 55 | 72 | 15 | 4 | 0 |
+| cautious delegation | 129 | 68 | 1781 | 3109 | 49 | 46 of 64 | 72 | 109 | 4 | 0 |
+| active building | 165 | 79 | 1159 | 3192 | 59 | 59 of 66 | 58 | 28 | 2 | 0 |
+| estate first | 128 | 68 | 1904 | 3413 | 2 | 10 of 57 | 72 | 15 | 4 | 0 |
+| constant travel | 128 | 68 | 1818 | 1763 | 42 | 38 of 62 | 72 | 15 | 4 | 0 |
+
+### Not done
+
+* No human has played the year at Cosa. Nothing was measured on a real graphics card or phone.
+* The 25 old builds are still in the repository root (not on the site). `Ager-Romanus/docs/old-builds.sha256` has their hashes for a move to GitHub Releases.
+* The older provisions plots are still in the code for worlds without a constitution.
+
 ## 3.2.0 · On the way to market
 
 * **Loads:** `burdenFor` in `local-life.js` gives a walker a load; the bodies and their gaits are `FOLK` and `CLIPS` in `stage/creatures.js`, the pairing is `GAIT` in `street-company.js`. Used only for people on foot who are doing nothing else.

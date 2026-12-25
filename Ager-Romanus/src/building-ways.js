@@ -69,6 +69,8 @@ function style(ways, kind, seed) {
   const flat = cover === 'flat', trim = ['oak', 'oak', 'deep', 'pale', '#b9835f', '#8d9a86'][Math.floor(r(963) * 6)];
   return { key: `${kind}#${seed}`, kind, seed, style: { paint: 'white', dado: stuff ? null : 'red', stuff: stuff ?? undefined, core: ways.core, cover: flat ? 'tile' : cover, flat, arch: ways.arch, steep: ways.steep, loose: 1, trim } };
 }
+/** What grows between and before the houses (domus.js): built like the poorer houses of the place, in a handful of forms. */
+export const annexe = (ways, kind, id) => { const form = 1 + Math.floor(noise(id, 955) * 6), made = style(ways, 'cottage', form); return { ...made, kind, key: `${kind}#${form}` }; };
 /** The shops, farms and stores of the place, after its own manner. */
 export const premises = (ways, type, id) => style(ways, { workshop: 'workshop', granary: 'storehouse', farm: 'farmstead' }[type] ?? 'workshop', 1 + Math.floor(noise(id, 953) * 4));
 

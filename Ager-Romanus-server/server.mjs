@@ -2407,7 +2407,7 @@ function reachable(c3) {
   for (const at4 of reached) for (const t of c3.transitions) if (t.from === at4) reached.add(t.to);
   return reached;
 }
-function check({ sources: sources2, constitutions }) {
+function check({ sources: sources3, constitutions }) {
   const faults = [], used = /* @__PURE__ */ new Set(), seen = /* @__PURE__ */ new Set(), starts = /* @__PURE__ */ new Map();
   for (const c3 of constitutions) {
     const fault = (rule, text6) => faults.push(`${c3.id}: ${rule}: ${text6}`);
@@ -2421,7 +2421,7 @@ function check({ sources: sources2, constitutions }) {
     for (const [path, e2] of evidence(c3)) {
       for (const s of e2.sources ?? []) {
         used.add(s);
-        if (!sources2[s]) fault("source-exists", `${path} cites ${s}`);
+        if (!sources3[s]) fault("source-exists", `${path} cites ${s}`);
       }
       const f = e2.from;
       if (!f || f.basis !== "sister") continue;
@@ -2480,7 +2480,7 @@ function check({ sources: sources2, constitutions }) {
       else if (!phasesWith(c3, d.owedTo).length) fault("duty-creditor", `${d.name} is owed to ${d.owedTo}, who is never there`);
     }
   }
-  for (const s of Object.keys(sources2)) if (!used.has(s)) faults.push(`sources: unused: ${s}`);
+  for (const s of Object.keys(sources3)) if (!used.has(s)) faults.push(`sources: unused: ${s}`);
   return faults;
 }
 var phasesWith = (c3, id2) => Object.keys(c3.phases).filter((p2) => c3.phases[p2].offices.includes(id2) || c3.phases[p2].bodies.includes(id2));
@@ -47056,10 +47056,10 @@ var packTrack = (km) => Math.ceil(km / 25) + 1;
 function layRoutes(w2) {
   const over = OVERSEA[w2.geography?.placeId] ?? [];
   for (const [i, n] of w2.neighbors.entries()) {
-    const size = SIZE2[RANK[n.name] ?? "small"], share2 = size / Math.max(1, n.population);
+    const size = SIZE2[RANK[n.name] ?? "small"], share3 = size / Math.max(1, n.population);
     n.population = size;
-    n.grain = Math.floor(n.grain * share2);
-    n.wealth = Math.floor(n.wealth * share2);
+    n.grain = Math.floor(n.grain * share3);
+    n.wealth = Math.floor(n.wealth * share3);
     const [a, b] = [w2.routes[i], w2.routes[i + 4]];
     if (over.includes(n.name)) {
       Object.assign(a, { type: "sea", travelDays: crossing(n.distance), capacity: 900 });
@@ -47202,7 +47202,7 @@ function registerOf(w2) {
     return { peregrine: local ? 45 : 25, enslaved: local ? 70 : 55, foreignFreed: 10, freed: 20, richFreed: 5 };
   }
   const town2 = rec2.people.filter((g) => g.lives === "town" && !/^New (settlers|families)/.test(g.name)), out = town2.filter((g) => !g.votes).reduce((n, g) => n + g.count, 0), whole2 = town2.reduce((n, g) => n + g.count, 0) || 1;
-  const of = (share2, cap) => Math.max(1, Math.min(cap, Math.floor(all2 * share2 / 100))), enslaved = of(ENSLAVED[rec2.id] ?? ENSLAVED[rec2.status] ?? 7, Math.floor(a / 4)), freed = of(FREED[rec2.id] ?? FREED[rec2.status] ?? FREED.default, Math.floor(a / 4));
+  const of = (share3, cap) => Math.max(1, Math.min(cap, Math.floor(all2 * share3 / 100))), enslaved = of(ENSLAVED[rec2.id] ?? ENSLAVED[rec2.status] ?? 7, Math.floor(a / 4)), freed = of(FREED[rec2.id] ?? FREED[rec2.status] ?? FREED.default, Math.floor(a / 4));
   return { peregrine: Math.max(1, Math.min(a - enslaved - freed - 2, Math.floor(all2 * out / whole2))), enslaved, foreignFreed: Math.max(1, Math.floor(c3 / 5)), freed, richFreed: Math.max(1, Math.floor(d / 8)) };
 }
 
@@ -47758,14 +47758,16 @@ function patrolPath(map, from, to) {
   }
   return [];
 }
+var walkers = (w2) => w2?.constitution ? w2.queue.findLast((e2) => e2.type === "quarter" && e2.day > w2.day && e2.data.to !== void 0) ?? null : null;
 function patrol(w2) {
-  const c3 = streetOrder(w2, "civic.patrol")?.command;
+  const c3 = w2?.constitution ? walkers(w2)?.data : streetOrder(w2, "civic.patrol")?.command;
   return c3 ? patrolPath(w2.map, c3.tile, c3.to) : [];
 }
 function gateIssue(w2, c3) {
   if (!w2.authority.levy || !w2.authority.spend) return "Only the magistrate may post the watch.";
   if (w2.settlement.world.threats.some((t) => t.arrives - w2.day <= 4)) return "The watch is in contact.";
   if (c3.type === "civic.patrol") {
+    if (w2.constitution) return "One order posts every night crew here.";
     if (!patrolPath(w2.map, c3.tile, c3.to).length) return "Choose two different points joined by up to 24 street steps.";
     return w2.treasury < 48 ? "A patrol costs 48 coins." : "";
   }
@@ -49400,7 +49402,10 @@ var poorFood = (w2) => {
   const gs = w2.society.groups.filter((g) => g.cohort < 2 && g.count);
   return gs.length ? Math.floor(gs.reduce((n, g) => n + g.food * g.count, 0) / gs.reduce((n, g) => n + g.count, 0)) : 100;
 };
-var thirst = (w2) => Math.max(0, Math.ceil(w2.population / 160) - standing(w2, ["well", "cistern"])) * 8;
+var WELL_SERVES = 160;
+var sources2 = (w2) => standing(w2, ["well", "cistern"]);
+var drinkers = (w2) => w2.constitution.springs + sources2(w2) * WELL_SERVES;
+var thirst = (w2) => Math.max(0, Math.ceil((w2.population - drinkers(w2)) / WELL_SERVES)) * 8;
 var p = (affair, name, text6, budget, days, wanted2, more = {}) => Object.freeze({ affair, name, text: text6, budget, grain: 0, days, wanted: wanted2, need: () => 0, works: null, ...more });
 var PURPOSES = Object.freeze({
   running: p("spend", "Running costs", "Repairs, clerks, carriers and messengers for the year.", 300, 360, { landed: 4, traders: 4 }, { need: () => 12 }),
@@ -49413,7 +49418,7 @@ var PURPOSES = Object.freeze({
   trade: p("works", "Market and stores", "Stalls, store-houses and landing places.", 380, 300, { traders: 16, landed: 8, freed: 8, labourers: 4 }, { works: ["market", "macellum", "granary", "landing", "harbor", "emporium", "shipyard", "warehouse", "fishery"], need: (w2) => !standing(w2, ["market", "macellum"]) || !standing(w2, ["granary"]) ? 22 : 0 }),
   walls: p("works", "Walls and towers", "Stone or earth, and a place to stand on it.", 420, 300, { veterans: 14, old: 8, landed: 4, soldiers: 14, labourers: -2 }, { works: ["wall", "tower", "barracks", "firewatch"], need: (w2) => w2.settlement.world.threats.length ? 24 : w2.living.war && !standing(w2, ["wall", "tower"]) ? 16 : 0 }),
   temple: p("works", "Temples and public halls", "A house for a god or for the town\u2019s business.", 520, 360, { women: 12, landed: 8, veterans: 4, labourers: 4, traders: -4 }, { works: ["temple", "forum", "basilica", "curia", "comitium", "theatre", "shrine", "monument", "necropolis"], need: (w2) => standing(w2, ["temple"]) ? 0 : 14 }),
-  yards: p("works", "Public yards and pits", "Quarry, wood-yard and clay pit let by the town.", 240, 300, { landed: 6, labourers: 8, traders: 4 }, { works: null }),
+  yards: p("works", "Public yards and pits", "Woodcutters and quarrymen paid by the month, so that the town and those who build houses have timber and stone.", 240, 360, { landed: 6, labourers: 10, traders: 8, new: 8, tenants: 4 }, { works: null, need: (w2) => w2.timber < 40 || w2.stone < 40 ? 16 : 0 }),
   plots: p("lease", "Mark out plots", "Surveyors, stones and a list of names.", 120, 180, { new: 24, veterans: 14, tenants: 10, labourers: 10, old: -18, landed: -12 }, { need: (w2) => w2.country.some((d) => d.households.waiting > 0) ? 14 : 0 }),
   rents: p("lease", "Let the public land", "Pasture and lots at a yearly rent, five years at most.", 20, 360, { landed: 10, old: 6, traders: 6, tenants: -4 }, { need: () => 12 }),
   measures: p("market", "Stalls and measures", "One set of measures, a fee for each stall, and somebody to look at the scales.", 60, 360, { labourers: 8, smallholders: 8, traders: -4 }, { need: () => 8 }),
@@ -49436,6 +49441,159 @@ var purposesOf = (affair) => Object.keys(PURPOSES).filter((id2) => PURPOSES[id2]
 function purposeOfWork(w2, type) {
   const role3 = roleTable(w2).get(type) ?? type;
   return Object.keys(PURPOSES).find((id2) => PURPOSES[id2].works?.includes(role3)) ?? "yards";
+}
+
+// src/polity/contracts.js
+var LEAST = 60;
+var KEPT = 24;
+var CALL = 6;
+var ALONE = /* @__PURE__ */ new Set(["road", "bridge"]);
+var works = (w2) => w2.constitution.contracts;
+var contractOf = (w2, id2) => works(w2).find((x) => x.id === id2) ?? null;
+var running = (x) => !["done", "void"].includes(x.state);
+var openContracts = (w2) => works(w2).filter(running);
+var thing = (w2, x) => getBuildings(w2)[x.building].name.toLowerCase();
+function contractable(w2, c3, decree2) {
+  const d = c3.type === "build" && getBuildings(w2)[c3.building];
+  return !!d && !!decree2 && decree2.fund === "public" && d.cost >= LEAST && !ALONE.has(d.role) && recordOf(w2).status !== "command-post";
+}
+function lacking(w2, building) {
+  const d = getBuildings(w2)[building], need = { ...d.materials };
+  need.timber = (need.timber ?? 0) + d.timber;
+  need.stone = (need.stone ?? 0) + d.stone;
+  return Object.entries(need).map(([good, q]) => [good, q - publicStock(w2, good)]).filter(([, q]) => q > 0);
+}
+var loads = (list3) => list3.reduce((n, [, q]) => n + q, 0);
+function supplied(w2, building, run) {
+  const list3 = lacking(w2, building), put4 = (sign) => {
+    for (const [good, q] of list3) (Object.hasOwn(w2.inventory, good) ? w2.inventory : w2)[good] += sign * q;
+  };
+  put4(1);
+  try {
+    return run();
+  } finally {
+    put4(-1);
+  }
+}
+var hopeless = (w2, decree2) => works(w2).filter((x) => x.decree === decree2.id && x.state === "void").length >= 2;
+var tendering = (w2, decree2) => openContracts(w2).some((x) => x.decree === decree2.id && ["called", "bidding"].includes(x.state));
+function tender(w2, person2, c3, decree2, ctx) {
+  const x = { id: w2.constitution.nextContract++, decree: decree2.id, building: c3.building, tile: c3.tile, by: person2, called: w2.day, state: "called", bids: [], man: null, price: 0, paid: 0, due: null, late: false, flaw: false, cracks: null, brings: loads(lacking(w2, c3.building)) };
+  works(w2).push(x);
+  while (works(w2).length > KEPT) {
+    const i = works(w2).findIndex((y) => !running(y));
+    if (i < 0) break;
+    works(w2).splice(i, 1);
+  }
+  if (person2 === you(w2) || rights(w2, you(w2), "works").carry) ctx.report("construction", `A contract is announced: ${thing(w2, x)}`, "The crier reads the terms: half in advance against sureties, half when it is approved. Bids are taken in about a week.");
+  return { ok: true, tender: x.id };
+}
+function bidders(w2, x) {
+  const base2 = getBuildings(w2)[x.building].cost + x.brings, most = room(w2, x), days = getBuildings(w2)[x.building].days, busy = new Set(openContracts(w2).map((y) => y.man)), key = `bid-${x.id}`;
+  const pool = w2.people.filter((p2) => p2.sex === "m" && p2.household !== HOUSE && !p2.roles.includes("roman") && !p2.roles.includes("household") && !busy.has(p2.id) && ["traders", "freed", "landed", "old", "smallholders"].includes(p2.interest)).sort((a, b) => b.skills.building + roll(w2, key, b.id, 40) - a.skills.building - roll(w2, key, a.id, 40) || a.id.localeCompare(b.id));
+  return pool.slice(0, 2 + roll(w2, key, "n", 2)).map((p2, i) => {
+    const pct = Math.min(82 + roll(w2, `${key}-price`, i, 48), Math.max(82, Math.floor(most * 100 / base2))), risk = 52 - (pct - 82) - Math.trunc(p2.skills.building / 3) + (p2.traits.includes("greedy") ? 18 : 0) - (p2.traits.includes("honest") ? 25 : 0);
+    return { person: p2.id, price: Math.ceil(base2 * pct / 100), days: 12 + Math.ceil(days * (120 + roll(w2, `${key}-days`, i, 80)) / 100), surety: w2.people.filter((q) => q.id !== p2.id && !q.roles.includes("roman") && q.household !== HOUSE)[roll(w2, `${key}-surety`, i, Math.max(1, w2.people.length - 12))]?.id ?? null, flaw: roll(w2, `${key}-flaw`, i, 100) < risk };
+  });
+}
+var decreeOf = (w2, x) => w2.constitution.decrees.find((d) => d.id === x.decree) ?? null;
+var room = (w2, x) => {
+  const d = decreeOf(w2, x);
+  return d ? Math.max(0, d.budget - d.spent) : 0;
+};
+var put = (d, coins) => {
+  d.spent = Math.max(0, d.spent + coins);
+  d.budget = Math.max(d.budget, d.spent);
+};
+var bidOptions = (w2, c3) => {
+  const x = contractOf(w2, c3.data.contract);
+  return !x ? [] : x.bids.map((b, i) => ({ b, i })).filter(({ b }) => b.price <= room(w2, x)).map(({ b, i }) => ({ id: `bid-${i}`, label: `${nameOf(w2, b.person)} \xB7 ${b.price} coins`, text: `Ready in ${b.days} days${x.brings ? `, and he brings ${x.brings} loads of timber and stone himself` : ""}. ${b.surety ? `${nameOf(w2, b.surety)} stands surety.` : "He pledges his own land."}`, weight: b.price, leans: { [personOf(w2, b.person)?.interest ?? "traders"]: 4 }, fair: 0, effect: (v2, k, ctx) => award(v2, x, i, ctx) }));
+};
+function award(w2, x, i, ctx) {
+  const b = x.bids[i], d = decreeOf(w2, x), man = personOf(w2, b.person), site = w2.map.tiles[x.tile], chest = w2.treasury, spent = d?.spent ?? 0;
+  const bring = lacking(w2, x.building);
+  for (const [good, q] of bring) changePublic(w2, good, q);
+  const done = d && !d.closed && man && !site.building ? ctx.act(w2, x.by, { type: "build", tile: x.tile, building: x.building }) : { ok: false };
+  if (!done.ok) {
+    for (const [good, q] of bring) changePublic(w2, good, -q);
+    x.state = "void";
+    ctx.report("construction", `No contract for the ${thing(w2, x)}`, `${done.message ?? "The site or the money is gone."} The bidders go home.`);
+    return;
+  }
+  for (const [good, q] of bring) produceCommodity(w2, good, q);
+  w2.treasury = chest;
+  d.spent = spent;
+  const first = Math.min(w2.treasury, Math.ceil(b.price / 2));
+  w2.treasury -= first;
+  put(d, b.price);
+  w2.cohorts[2].wealth += Math.floor(first / 2);
+  Object.assign(x, { state: "running", man: b.person, price: b.price, paid: first, due: w2.day + b.days, flaw: b.flaw });
+  changeTie(man, personOf(w2, x.by)?.household, 6);
+  ctx.report("construction", `${man.name} has the contract`, `The ${thing(w2, x)}, for ${b.price} coins, by day ${x.due}. ${first} are paid over today.`);
+}
+function settle(w2, x, share3, ctx) {
+  const d = decreeOf(w2, x), rest = x.price - x.paid, due = Math.floor(rest * share3 / 100), paid = Math.min(w2.treasury, due);
+  w2.treasury -= paid;
+  x.paid += paid;
+  w2.cohorts[2].wealth += Math.floor(paid / 2);
+  if (d) put(d, paid - rest);
+  const man = personOf(w2, x.man);
+  if (paid < due && man) {
+    changeTie(man, personOf(w2, x.by)?.household, -15);
+    ctx.report("economy", `${man.name} is not paid in full`, `The chest is ${due - paid} coins short of what was promised him.`, "significant");
+  }
+  x.state = "done";
+  if (x.flaw) x.cracks = w2.day + 200 + roll(w2, "cracks", x.id, 300);
+}
+function sendBack(w2, x) {
+  const t = w2.map.tiles[x.tile], sound = !x.flaw;
+  x.flaw = false;
+  x.state = "mending";
+  x.due = w2.day + 24;
+  if (t.building) t.building.condition = 100;
+  return sound;
+}
+function contractsDay(w2, ctx) {
+  for (const x of works(w2)) {
+    const b = w2.map.tiles[x.tile].building, standing4 = b?.type === x.building;
+    if (x.state === "called" && w2.day >= x.called + CALL && w2.day % 8 === 0) {
+      x.bids = bidders(w2, x);
+      if (ctx.open("letting", { contract: x.id })) x.state = "bidding";
+    } else if (x.state === "bidding" && !w2.desk.cases.some((c3) => c3.kind === "letting" && c3.state !== "settled" && c3.data.contract === x.id)) x.state = "void";
+    else if (x.state === "running") {
+      if (!standing4) {
+        x.state = "void";
+        const d = decreeOf(w2, x);
+        if (d) put(d, x.paid - x.price);
+        continue;
+      }
+      if (b.progress < 100) {
+        b.work = Math.max(b.work, Math.min(b.required - 1, b.work + 3));
+        b.progress = Math.min(99, Math.floor(b.work * 100 / b.required));
+        if (w2.day > x.due && !x.late) {
+          x.late = true;
+          if (x.by === you(w2)) ctx.report("construction", `The ${thing(w2, x)} is late`, `${nameOf(w2, x.man)} blames the rain. A tenth of the second half is forfeit.`);
+        }
+      } else if (ctx.open("approval", { contract: x.id })) x.state = "shown";
+    } else if (x.state === "shown" && !w2.desk.cases.some((c3) => c3.kind === "approval" && c3.state !== "settled" && c3.data.contract === x.id)) settle(w2, x, x.late ? 90 : 100, ctx);
+    else if (x.state === "mending" && w2.day >= x.due) settle(w2, x, 90, ctx);
+    else if (x.cracks !== null && w2.day >= x.cracks) {
+      x.cracks = null;
+      if (!standing4) continue;
+      b.condition = Math.min(b.condition, 40);
+      touchBuilt(w2);
+      const man = personOf(w2, x.man), judge3 = personOf(w2, x.by);
+      if (judge3) judge3.standing = fit(judge3.standing - 2, 0, 100);
+      ctx.report("construction", `The ${thing(w2, x)} has cracked`, `${man?.name ?? "The contractor"} built it, and ${nameOf(w2, x.by)} approved it. The mortar was poor from the first day.`, "significant");
+    }
+  }
+}
+function validateContracts(w2, must, record6, int10) {
+  must(Array.isArray(works(w2)) && works(w2).length <= KEPT * 2, "contracts");
+  for (const x of works(w2)) {
+    record6(x, "id decree building tile by called state bids man price paid due late flaw cracks brings");
+    must(Object.hasOwn(getBuildings(w2), x.building) && int10(x.tile, 0, w2.map.tiles.length - 1) && int10(x.price, 0, 1e6) && int10(x.brings, 0, 1e5) && int10(x.paid, 0, x.price) && ["called", "bidding", "running", "shown", "mending", "done", "void"].includes(x.state) && x.bids.length <= 3, "contract");
+  }
 }
 
 // src/polity/decrees.js
@@ -49567,9 +49725,9 @@ function vote(w2, m, body) {
       else nay++;
       if (p2.id !== m.proposer) names2.push({ person: p2.id, side: Math.sign(v2), weight: v2 });
     }
-    const rest = Math.max(0, (def2.size ?? 0) - yes - nay), share2 = yes + nay ? Math.round(rest * yes / (yes + nay)) : 0;
-    yes += share2;
-    nay += rest - share2;
+    const rest = Math.max(0, (def2.size ?? 0) - yes - nay), share3 = yes + nay ? Math.round(rest * yes / (yes + nay)) : 0;
+    yes += share3;
+    nay += rest - share3;
   } else {
     const units2 = Array.from({ length: 10 }, () => ({ score: roll(w2, `unit-${m.id}`, yes, 11) - 5, n: 0 }));
     for (const p2 of w2.people) if (p2.roles.includes("broker") || p2.roles.includes("council")) {
@@ -49741,15 +49899,14 @@ function gate(w2, person2, c3, core3, ctx) {
   if (c3.type === "tax") return no("TAX", "There is no standing tax. Money comes from rents, dues, fines and contracts; a special levy needs a decree.");
   if (c3.type === "ration") return no("NO_DECREE", "There is no standing ration. A decree can open the store for a stated amount and time.");
   const affair = affairOf(w2, c3), family2 = paidByFamily(c3), here = inTown(w2, ctx.proxy ?? person2);
-  const run = (coins, grain2) => empowered(w2, () => within2(w2, coins, grain2, core3));
   if (affair === null) {
     if (!here && !AWAY.has(c3.type)) return no("NOT_PRESENT", "You are away from the town. Write to somebody who is there.");
     const issue2 = family2 ? empowered(w2, () => byFamily(w2, { ...ctx, pay: () => {
     } }, core3)) : empowered(w2, core3);
     return issue2 ?? { ok: true, decree: null, family: family2 };
   }
-  const r = rights(w2, person2, affair), a = affairs(w2)[affair], names2 = (ids) => ids.map((id2) => titleOf(w2, id2).toLowerCase()).join(" or ");
-  if (!r.carry && !r.alone) return no("NO_OFFICE", `${a.carryOut.length ? `This is for the ${names2(a.carryOut)}` : "Nobody here does this"}; ${whoDecides(w2, affair)} decide${a.decide.length === 1 && !/s$/.test(whoDecides(w2, affair)) ? "s" : ""}.`);
+  const r = rights(w2, person2, affair), a = affairs(w2)[affair];
+  if (!r.carry && !r.alone) return no("NO_OFFICE", `${a.carryOut.length ? `This is for ${a.carryOut.map((id2) => titleOf(w2, id2).toLowerCase().replace(/^(?!the )/, "the ")).join(" or ")}` : "Nobody here does this"}; ${whoDecides(w2, affair)} decide${a.decide.length === 1 && !/s$/.test(whoDecides(w2, affair)) ? "s" : ""}.`);
   if (!here && c3.type !== "visit.act") return no("NOT_PRESENT", "You are away from the town. A fellow holder may act for you.");
   const d = decreeFor(w2, c3, affair), funds = d?.fund === "family" ? { coins: 0, grain: 0 } : d ? left(d) : { coins: 0, grain: 0 }, chest = r.alone && ["spend", "works", "market", "rites"].includes(affair) && affairs(w2).spend.decide.every((x) => a.decide.includes(x));
   if (!r.alone && !d && !FREE.has(c3.type)) return no("NO_DECREE", `This needs a decree. ${whoDecides(w2, affair).replace(/^./, (x) => x.toUpperCase())} must agree to it first.`);
@@ -49758,9 +49915,9 @@ function gate(w2, person2, c3, core3, ctx) {
     } }, core3));
     return issue2 ?? { ok: true, decree: d, family: true };
   }
-  const issue = chest ? empowered(w2, core3) : run(funds.coins, d?.terms.limit ? funds.grain : c3.type === "release" ? 0 : w2.grain);
+  const look = contractable(w2, c3, d) ? () => supplied(w2, c3.building, core3) : core3, issue = empowered(w2, chest ? look : () => within2(w2, funds.coins, d?.terms.limit ? funds.grain : c3.type === "release" ? 0 : w2.grain, look));
   if (!issue) return { ok: true, decree: d, family: false };
-  if (!chest && empowered(w2, core3) === null) return no(d ? "OVER_BUDGET" : "NO_DECREE", d ? `The decree has ${funds.coins} coins${d.terms.limit ? ` and ${funds.grain} grain` : ""} left. Ask ${whoDecides(w2, affair)} for more.` : `Public money needs a decree. ${whoDecides(w2, "spend").replace(/^./, (x) => x.toUpperCase())} must agree to it first.`);
+  if (!chest && empowered(w2, look) === null) return no(d ? "OVER_BUDGET" : "NO_DECREE", d ? `The decree has ${funds.coins} coins${d.terms.limit ? ` and ${funds.grain} grain` : ""} left. Ask ${whoDecides(w2, affair)} for more.` : `Public money needs a decree. ${whoDecides(w2, "spend").replace(/^./, (x) => x.toUpperCase())} must agree to it first.`);
   return issue;
 }
 var AWAY = /* @__PURE__ */ new Set(["visit.go", "visit.act", "visit.home", "promise", "realm.house", "decide"]);
@@ -50671,9 +50828,9 @@ function executeEnrol(w2, c3, ctx) {
   reconcileSociety(w2);
   const r = realm(w2), from = incolae(w2), to = citizens(w2);
   for (const k of ["wealth", "debt", "inventory"]) {
-    const share2 = Math.floor(from[k] * c3.count / from.count);
-    from[k] -= share2;
-    to[k] += share2;
+    const share3 = Math.floor(from[k] * c3.count / from.count);
+    from[k] -= share3;
+    to[k] += share3;
   }
   from.count -= c3.count;
   to.count += c3.count;
@@ -50776,137 +50933,6 @@ function validateFields(w2, must, record6, int10) {
       record6(f, "kind tenure soil drain slope far plan asked kept planted last");
       must(f.kind === i && int10(f.soil, 0, 200) && int10(f.drain, 0, 100) && int10(f.slope, 0, 100) && Object.hasOwn(PLANS, f.plan) && (f.planted === null || int10(f.planted, 0, w2.day)), "field");
     }
-  }
-}
-
-// src/polity/contracts.js
-var LEAST = 60;
-var KEPT = 24;
-var CALL = 6;
-var ALONE = /* @__PURE__ */ new Set(["road", "bridge"]);
-var works = (w2) => w2.constitution.contracts;
-var contractOf = (w2, id2) => works(w2).find((x) => x.id === id2) ?? null;
-var running = (x) => !["done", "void"].includes(x.state);
-var openContracts = (w2) => works(w2).filter(running);
-var thing = (w2, x) => getBuildings(w2)[x.building].name.toLowerCase();
-function contractable(w2, c3, decree2) {
-  const d = c3.type === "build" && getBuildings(w2)[c3.building];
-  return !!d && !!decree2 && decree2.fund === "public" && d.cost >= LEAST && !ALONE.has(d.role) && recordOf(w2).status !== "command-post";
-}
-var hopeless = (w2, decree2) => works(w2).filter((x) => x.decree === decree2.id && x.state === "void").length >= 2;
-var tendering = (w2, decree2) => openContracts(w2).some((x) => x.decree === decree2.id && ["called", "bidding"].includes(x.state));
-function tender(w2, person2, c3, decree2, ctx) {
-  const x = { id: w2.constitution.nextContract++, decree: decree2.id, building: c3.building, tile: c3.tile, by: person2, called: w2.day, state: "called", bids: [], man: null, price: 0, paid: 0, due: null, late: false, flaw: false, cracks: null };
-  works(w2).push(x);
-  while (works(w2).length > KEPT) {
-    const i = works(w2).findIndex((y) => !running(y));
-    if (i < 0) break;
-    works(w2).splice(i, 1);
-  }
-  if (person2 === you(w2) || rights(w2, you(w2), "works").carry) ctx.report("construction", `A contract is announced: ${thing(w2, x)}`, "The crier reads the terms: half in advance against sureties, half when it is approved. Bids are taken in about a week.");
-  return { ok: true, tender: x.id };
-}
-function bidders(w2, x) {
-  const base2 = getBuildings(w2)[x.building].cost, most = room(w2, x), days = getBuildings(w2)[x.building].days, busy = new Set(openContracts(w2).map((y) => y.man)), key = `bid-${x.id}`;
-  const pool = w2.people.filter((p2) => p2.sex === "m" && p2.household !== HOUSE && !p2.roles.includes("roman") && !p2.roles.includes("household") && !busy.has(p2.id) && ["traders", "freed", "landed", "old", "smallholders"].includes(p2.interest)).sort((a, b) => b.skills.building + roll(w2, key, b.id, 40) - a.skills.building - roll(w2, key, a.id, 40) || a.id.localeCompare(b.id));
-  return pool.slice(0, 2 + roll(w2, key, "n", 2)).map((p2, i) => {
-    const pct = Math.min(82 + roll(w2, `${key}-price`, i, 48), Math.max(82, Math.floor(most * 100 / base2))), risk = 52 - (pct - 82) - Math.trunc(p2.skills.building / 3) + (p2.traits.includes("greedy") ? 18 : 0) - (p2.traits.includes("honest") ? 25 : 0);
-    return { person: p2.id, price: Math.ceil(base2 * pct / 100), days: 12 + Math.ceil(days * (120 + roll(w2, `${key}-days`, i, 80)) / 100), surety: w2.people.filter((q) => q.id !== p2.id && !q.roles.includes("roman") && q.household !== HOUSE)[roll(w2, `${key}-surety`, i, Math.max(1, w2.people.length - 12))]?.id ?? null, flaw: roll(w2, `${key}-flaw`, i, 100) < risk };
-  });
-}
-var decreeOf = (w2, x) => w2.constitution.decrees.find((d) => d.id === x.decree) ?? null;
-var room = (w2, x) => {
-  const d = decreeOf(w2, x);
-  return d ? Math.max(0, d.budget - d.spent) : 0;
-};
-var put = (d, coins) => {
-  d.spent = Math.max(0, d.spent + coins);
-  d.budget = Math.max(d.budget, d.spent);
-};
-var bidOptions = (w2, c3) => {
-  const x = contractOf(w2, c3.data.contract);
-  return !x ? [] : x.bids.map((b, i) => ({ b, i })).filter(({ b }) => b.price <= room(w2, x)).map(({ b, i }) => ({ id: `bid-${i}`, label: `${nameOf(w2, b.person)} \xB7 ${b.price} coins`, text: `Ready in ${b.days} days. ${b.surety ? `${nameOf(w2, b.surety)} stands surety.` : "He pledges his own land."}`, weight: b.price, leans: { [personOf(w2, b.person)?.interest ?? "traders"]: 4 }, fair: 0, effect: (v2, k, ctx) => award(v2, x, i, ctx) }));
-};
-function award(w2, x, i, ctx) {
-  const b = x.bids[i], d = decreeOf(w2, x), man = personOf(w2, b.person), site = w2.map.tiles[x.tile], chest = w2.treasury, spent = d?.spent ?? 0;
-  const done = d && !d.closed && man && !site.building ? ctx.act(w2, x.by, { type: "build", tile: x.tile, building: x.building }) : { ok: false };
-  if (!done.ok) {
-    x.state = "void";
-    ctx.report("construction", `No contract for the ${thing(w2, x)}`, `${done.message ?? "The site or the money is gone."} The bidders go home.`);
-    return;
-  }
-  w2.treasury = chest;
-  d.spent = spent;
-  const first = Math.min(w2.treasury, Math.ceil(b.price / 2));
-  w2.treasury -= first;
-  put(d, b.price);
-  w2.cohorts[2].wealth += Math.floor(first / 2);
-  Object.assign(x, { state: "running", man: b.person, price: b.price, paid: first, due: w2.day + b.days, flaw: b.flaw });
-  changeTie(man, personOf(w2, x.by)?.household, 6);
-  ctx.report("construction", `${man.name} has the contract`, `The ${thing(w2, x)}, for ${b.price} coins, by day ${x.due}. ${first} are paid over today.`);
-}
-function settle(w2, x, share2, ctx) {
-  const d = decreeOf(w2, x), rest = x.price - x.paid, due = Math.floor(rest * share2 / 100), paid = Math.min(w2.treasury, due);
-  w2.treasury -= paid;
-  x.paid += paid;
-  w2.cohorts[2].wealth += Math.floor(paid / 2);
-  if (d) put(d, paid - rest);
-  const man = personOf(w2, x.man);
-  if (paid < due && man) {
-    changeTie(man, personOf(w2, x.by)?.household, -15);
-    ctx.report("economy", `${man.name} is not paid in full`, `The chest is ${due - paid} coins short of what was promised him.`, "significant");
-  }
-  x.state = "done";
-  if (x.flaw) x.cracks = w2.day + 200 + roll(w2, "cracks", x.id, 300);
-}
-function sendBack(w2, x) {
-  const t = w2.map.tiles[x.tile], sound = !x.flaw;
-  x.flaw = false;
-  x.state = "mending";
-  x.due = w2.day + 24;
-  if (t.building) t.building.condition = 100;
-  return sound;
-}
-function contractsDay(w2, ctx) {
-  for (const x of works(w2)) {
-    const b = w2.map.tiles[x.tile].building, standing4 = b?.type === x.building;
-    if (x.state === "called" && w2.day >= x.called + CALL && w2.day % 8 === 0) {
-      x.bids = bidders(w2, x);
-      if (ctx.open("letting", { contract: x.id })) x.state = "bidding";
-    } else if (x.state === "bidding" && !w2.desk.cases.some((c3) => c3.kind === "letting" && c3.state !== "settled" && c3.data.contract === x.id)) x.state = "void";
-    else if (x.state === "running") {
-      if (!standing4) {
-        x.state = "void";
-        const d = decreeOf(w2, x);
-        if (d) put(d, x.paid - x.price);
-        continue;
-      }
-      if (b.progress < 100) {
-        b.work = Math.max(b.work, Math.min(b.required - 1, b.work + 3));
-        b.progress = Math.min(99, Math.floor(b.work * 100 / b.required));
-        if (w2.day > x.due && !x.late) {
-          x.late = true;
-          if (x.by === you(w2)) ctx.report("construction", `The ${thing(w2, x)} is late`, `${nameOf(w2, x.man)} blames the rain. A tenth of the second half is forfeit.`);
-        }
-      } else if (ctx.open("approval", { contract: x.id })) x.state = "shown";
-    } else if (x.state === "shown" && !w2.desk.cases.some((c3) => c3.kind === "approval" && c3.state !== "settled" && c3.data.contract === x.id)) settle(w2, x, x.late ? 90 : 100, ctx);
-    else if (x.state === "mending" && w2.day >= x.due) settle(w2, x, 90, ctx);
-    else if (x.cracks !== null && w2.day >= x.cracks) {
-      x.cracks = null;
-      if (!standing4) continue;
-      b.condition = Math.min(b.condition, 40);
-      touchBuilt(w2);
-      const man = personOf(w2, x.man), judge3 = personOf(w2, x.by);
-      if (judge3) judge3.standing = fit(judge3.standing - 2, 0, 100);
-      ctx.report("construction", `The ${thing(w2, x)} has cracked`, `${man?.name ?? "The contractor"} built it, and ${nameOf(w2, x.by)} approved it. The mortar was poor from the first day.`, "significant");
-    }
-  }
-}
-function validateContracts(w2, must, record6, int10) {
-  must(Array.isArray(works(w2)) && works(w2).length <= KEPT * 2, "contracts");
-  for (const x of works(w2)) {
-    record6(x, "id decree building tile by called state bids man price paid due late flaw cracks");
-    must(Object.hasOwn(getBuildings(w2), x.building) && int10(x.tile, 0, w2.map.tiles.length - 1) && int10(x.price, 0, 1e6) && int10(x.paid, 0, x.price) && ["called", "bidding", "running", "shown", "mending", "done", "void"].includes(x.state) && x.bids.length <= 3, "contract");
   }
 }
 
@@ -51162,10 +51188,10 @@ function programme(w2, ctx) {
     seen.add(h.holder);
     const p2 = personOf(w2, h.holder);
     if (!p2 || !officeDef(w2, id2).decides || p2.traits.includes("idle") && roll(w2, "idle", w2.day + i, 2)) continue;
-    const wants = ["running", "rents", ...h.aims, "store", "purchase", "levy", "watch", "trade", "water"].filter((x, k, all2) => all2.indexOf(x) === k);
+    const wants = ["running", "rents", ...h.aims, "store", "purchase", "levy", "watch", "trade", "water", "yards", "plots"].filter((x, k, all2) => all2.indexOf(x) === k);
     for (const purpose of wants) {
       const q = PURPOSES[purpose], need = q.need(w2);
-      if (!h.aims.includes(purpose) && need < 10) continue;
+      if (!h.aims.includes(purpose) && need < ((q.wanted[p2.interest] ?? 0) >= 8 || ["running", "rents"].includes(purpose) ? 10 : 20)) continue;
       if (openDecrees(w2, q.affair, purpose).length || w2.treasury < q.budget && purpose !== "levy" || w2.day < (g.tried[purpose] ?? -YEAR) + (h.aims.includes(purpose) && !need ? 240 : 75)) continue;
       const terms = { purpose, ...cost(w2, q) };
       if (purpose === "levy") terms.budget = 0;
@@ -51406,10 +51432,10 @@ function sack(w2, ctx, standing4) {
   ctx.report("region", "Placentia is sacked", `${foe} have plundered and burned it: ${burnt} buildings are gone, and of ${before} people in the town ${w2.population} are left. ${have < 20 ? "There was no wall worth the name." : "The walls were not enough."} (Livy 31.10.) Captives will be brought back when the praetor has beaten them (31.21).`, "urgent");
   if (strikes(w2, "sacked").length >= 3) fall(w2, "town", "sacked", "Hamilcar\u2019s Gauls took a town that nobody had made ready.", ctx);
 }
-function burn(w2, share2, worse) {
+function burn(w2, share3, worse) {
   let n = 0;
   const ids = /* @__PURE__ */ new Set();
-  for (const t of builtTiles(w2)) if (!["forum", "farm", "annex", "necropolis", "quarry", "mine", "claypit", "pasture", "forester"].includes(t.building.type) && t.owner !== "sacred" && roll(w2, "sack-tile", t.id, 100) < Math.min(85, share2 + Math.trunc(worse / 4))) {
+  for (const t of builtTiles(w2)) if (!["forum", "farm", "annex", "necropolis", "quarry", "mine", "claypit", "pasture", "forester"].includes(t.building.type) && t.owner !== "sacred" && roll(w2, "sack-tile", t.id, 100) < Math.min(85, share3 + Math.trunc(worse / 4))) {
     ids.add(t.id);
     n++;
   }
@@ -51450,7 +51476,7 @@ function fateMonth(w2, ctx, standing4) {
 }
 var FAMINE = Object.freeze(["", "There is talk about the price of bread.", "Some houses are buying more than they eat.", "Oxen and ploughs are for sale, and nobody asks why.", "Seed corn is being ground.", "Farms are pledged for a month of bread.", "Families are on the road.", "The old are dying first.", "Fields lie unsown."]);
 function famineMonth(w2, ctx) {
-  const poor = w2.society.groups.filter((g2) => g2.cohort < 2), n = poor.reduce((a, g2) => a + g2.count, 0), food = n ? Math.floor(poor.reduce((a, g2) => a + g2.food * g2.count, 0) / n) : 100, bare = w2.country.filter((d) => d.grain < sumHouseholds(d) * 3).length, g = w2.constitution, worse = food < 55 || bare * 2 > w2.country.length;
+  const poor2 = w2.society.groups.filter((g2) => g2.cohort < 2), n = poor2.reduce((a, g2) => a + g2.count, 0), food = n ? Math.floor(poor2.reduce((a, g2) => a + g2.food * g2.count, 0) / n) : 100, bare = w2.country.filter((d) => d.grain < sumHouseholds(d) * 3).length, g = w2.constitution, worse = food < 55 || bare * 2 > w2.country.length;
   const next = fit(g.famine + (worse ? 1 : food > 75 ? -1 : 0), 0, 8);
   if (next > g.famine) {
     ctx.report("population", ["", "Talk in the market", "Buyers with too many sacks", "Oxen for sale", "Seed in the mill", "Farms are pledged", "Families on the road", "The old are dying", "Unsown fields"][next], FAMINE[next], next >= 4 ? "urgent" : "significant");
@@ -52404,6 +52430,116 @@ function validateRoll(w2, check5, int10, record6) {
   }
 }
 
+// src/polity/regard.js
+var YEAR4 = 360;
+var share = (part, whole2) => whole2 > 0 ? Math.min(100, Math.floor(part * 100 / whole2)) : 100;
+var watered = (w2) => share(drinkers(w2), w2.population);
+var poor = (w2) => w2.cohorts.slice(0, 2);
+var threatened = (w2) => !!w2.living.war || w2.settlement.world.threats.length > 0;
+var TALK2 = Object.freeze([
+  { id: "bread", name: "Bread", weight: 3, purpose: "store", value: (w2) => fit(poorFood(w2), 0, 100), text: (w2) => `The poorer half eats ${Math.min(100, poorFood(w2))}% of what it needs.` },
+  { id: "justice", name: "Fair dealing", weight: 3, purpose: null, value: (w2) => w2.constitution.justice, text: (w2) => w2.constitution.justice >= 65 ? "A poor man gets a hearing here." : w2.constitution.justice >= 40 ? "Judgements are like those anywhere." : "It is said that everything here has a price." },
+  { id: "water", name: "Water", weight: 2, purpose: "water", value: watered, text: (w2) => `${sources2(w2)} public ${sources2(w2) === 1 ? "well or cistern" : "wells and cisterns"} at ${WELL_SERVES} people each${w2.constitution.springs ? `, and older springs and courtyard wells for ${w2.constitution.springs}` : ""}. ${w2.population} live here.` },
+  { id: "debt", name: "Debts", weight: 2, purpose: "relief", value: (w2) => {
+    const owed = poor(w2).reduce((n, c3) => n + c3.debt, 0);
+    return 100 - share(owed, owed + poor(w2).reduce((n, c3) => n + c3.wealth, 0) || 1);
+  }, text: (w2) => `The poorer half owes ${poor(w2).reduce((n, c3) => n + c3.debt, 0)} coins.` },
+  { id: "quiet", name: "Quiet streets", weight: 2, purpose: null, value: (w2) => 100 - w2.constitution.unrest.stage * 16, text: (w2) => w2.constitution.unrest.stage ? "There is talk against those who govern." : "Nobody gathers at night." },
+  { id: "safety", name: "Safety", weight: 2, purpose: "walls", value: (w2) => {
+    const held = fit(holdsAgainst(w2, standing), 0, 100);
+    return threatened(w2) ? held : Math.max(70, held);
+  }, text: (w2) => threatened(w2) ? "There is war about, and people look at the walls." : "No enemy is near." },
+  { id: "market", name: "Market and stores", weight: 1, purpose: "trade", value: (w2) => 30 + (standing(w2, ["market", "macellum"]) ? 40 : 0) + (standing(w2, ["granary"]) ? 30 : 0), text: (w2) => `${standing(w2, ["market", "macellum"]) ? "There is a market place" : "There is no market place"}, and ${standing(w2, ["granary"]) ? "a public granary" : "no public granary"}.` },
+  { id: "gods", name: "Gods and feasts", weight: 1, purpose: "feast", value: (w2) => (standing(w2, ["temple"]) ? 50 : 20) + (w2.day - w2.lastFestival <= YEAR4 ? 50 : 10), text: (w2) => w2.day - w2.lastFestival <= YEAR4 ? "A public feast was kept within the year." : "No public feast was kept this year." }
+]);
+var WEIGHT = TALK2.reduce((n, t) => n + t.weight, 0);
+var talk = (w2) => TALK2.map((t) => ({ id: t.id, name: t.name, weight: t.weight, purpose: t.purpose, value: t.value(w2), text: t.text(w2) })).sort((a, b) => a.value - b.value || b.weight - a.weight);
+function regardOf(w2) {
+  let sum2 = 0, worst = 100;
+  for (const t of TALK2) {
+    const v2 = t.value(w2);
+    sum2 += v2 * t.weight;
+    if (t.weight > 1) worst = Math.min(worst, v2);
+  }
+  return Math.floor((sum2 * 2 / WEIGHT + worst) / 3);
+}
+var WORDS = Object.freeze([[84, "People speak of it as far as Rome"], [73, "A good place to live"], [62, "A town like others"], [50, "Some think of leaving"], [0, "Whoever can leave does"]]);
+var regardWord = (v2) => WORDS.find(([least]) => v2 >= least)[1];
+function overseer(w2, affair) {
+  const list3 = affairs(w2)[affair].carryOut.filter((id3) => isOffice(w2, id3)).flatMap((id3) => holdersOf(w2, id3)).map((h) => h.holder), id2 = list3.find((p2) => p2 !== you(w2)) ?? list3[0];
+  return list3.includes(you(w2)) ? mandateHolder(w2, affair) ?? personOf(w2, you(w2)) : personOf(w2, id2);
+}
+var SKILL = Object.freeze({ lease: "law", market: "trade", justice: "law", works: "building", spend: "law" });
+function yieldOf(w2, affair) {
+  const p2 = overseer(w2, affair);
+  if (!p2) return 70;
+  return fit(72 + Math.floor(p2.skills[SKILL[affair]] * 2 / 5) + (p2.traits.includes("greedy") ? -22 : p2.traits.includes("idle") ? -14 : p2.traits.includes("honest") || p2.traits.includes("careful") ? 6 : 0), 40, 115);
+}
+var judged = (w2, fair, seen) => {
+  w2.constitution.justice = fit(w2.constitution.justice + (fair > 0 ? seen ? 5 : 1 : fair * 5), 0, 100);
+};
+var lotsOpen = (w2) => !!w2.constitution && w2.constitution.regard.now >= 62 && openDecrees(w2, "lease", "plots").length > 0;
+var drawn = (w2) => w2.constitution ? fit((w2.constitution.regard.now - 52) * 4, 0, 200) : 100;
+var FULL = 240;
+var WAGES = 20;
+function yardsMonth(w2) {
+  const d = openDecrees(w2, "works", "yards")[0];
+  if (!d) return;
+  const paid = Math.min(WAGES, d.budget - d.spent, w2.treasury);
+  if (paid < WAGES) return;
+  const near7 = { timber: "forest", stone: "hill" }, found = new Set(w2.map.tiles.map((t) => t.terrain));
+  w2.treasury -= paid;
+  d.spent += paid;
+  w2.cohorts[0].wealth += paid;
+  for (const [good, land2] of Object.entries(near7)) {
+    const q = Math.min(Math.max(0, FULL - w2[good]), Math.floor((found.has(land2) ? 26 : 14) * yieldOf(w2, "works") / 100));
+    w2[good] += q;
+    produceCommodity(w2, good, q);
+  }
+}
+function regardMonth(w2, ctx) {
+  const g = w2.constitution, r = g.regard;
+  r.now = regardOf(w2);
+  g.justice += Math.sign(50 - g.justice);
+  const gone2 = Math.floor(w2.population * Math.max(0, 60 - r.now) / 1600);
+  if (!gone2) return;
+  let left2 = 0;
+  reconcileSociety(w2);
+  for (const c3 of w2.cohorts.slice(0, 3)) {
+    const g2 = w2.society.groups.filter((x) => x.cohort === c3.id && x.legalCondition !== "enslaved").sort((a, b) => b.count - a.count || a.id.localeCompare(b.id))[0], n = g2 ? Math.min(Math.floor(gone2 * c3.count / Math.max(1, w2.population)) + (c3.id ? 0 : 1), Math.max(0, g2.count - 5)) : 0;
+    if (n < 1) continue;
+    const purse4 = Math.floor(g2.wealth * n / g2.count);
+    for (const x of [g2, c3, w2.society.aggregate.find((a) => a.id === c3.id)]) {
+      x.count -= n;
+      x.wealth -= purse4;
+    }
+    left2 += n;
+  }
+  if (!left2) return;
+  r.went += left2;
+  g.left += Math.ceil(left2 / 4);
+  ctx.refresh();
+  if (w2.day % 90 === 0) {
+    const worst = talk(w2)[0];
+    ctx.report("population", "Families leave the town", `${r.went} people have gone since the new year, to Rome or to their kin. ${worst.name}: ${worst.text}`, "significant");
+  }
+}
+function regardYear(w2, ctx) {
+  const r = w2.constitution.regard, list3 = talk(w2), best2 = list3.at(-1), worst = list3[0], more = w2.population - r.people, trend = r.now - r.was;
+  if (w2.day) ctx.report("population", `The year: ${regardWord(r.now).toLowerCase()}`, `${w2.population} people live in the town, ${more ? `${Math.abs(more)} ${more > 0 ? "more" : "fewer"} than a year ago` : "as many as a year ago"}. ${r.went ? `${r.went} went away for good. ` : ""}${Math.abs(trend) < 3 ? "Little has changed in what is said of it." : trend > 0 ? "More good is said of it than last year." : "Less good is said of it than last year."} Best: ${best2.name.toLowerCase()}. Worst: ${worst.name.toLowerCase()}. ${worst.text}`, "significant");
+  w2.constitution.regard = { now: r.now, was: r.now, went: 0, people: w2.population };
+}
+function seedRegard(w2) {
+  w2.constitution.springs = Math.max(0, Math.floor(w2.population * 3 / 5) - sources2(w2) * WELL_SERVES);
+  const now = regardOf(w2);
+  w2.constitution.regard = { now, was: now, went: 0, people: w2.population };
+}
+function validateRegard(w2, must, record6, int10) {
+  const { regard: r, justice } = w2.constitution;
+  record6(r, "now was went people");
+  must(int10(r.now, 0, 100) && int10(r.was, 0, 100) && int10(r.went, 0, 1e6) && int10(r.people, 0, 1e6) && int10(justice, 0, 100) && int10(w2.constitution.springs, 0, 1e6), "regard");
+}
+
 // src/living.js
 var LIVING_RULES = "living";
 var CALENDAR_SHIFT = 120;
@@ -52412,7 +52548,7 @@ function harvestDayOf(w2, crop2, cropId) {
   const day = calendarHarvestDay(w2, crop2, cropId);
   return day ?? (isLiving(w2) ? (crop2.harvestDay - 1 - CALENDAR_SHIFT + 360) % 360 + 1 : crop2.harvestDay);
 }
-var YEAR4 = 360;
+var YEAR5 = 360;
 var B = 12e4;
 var DEATH_SEASON = [9500, 9e3, 9500, 10500, 12e3, 13500, 14e3, 12500, 10500, 9500, 9500, 9500];
 var CHRONICLE = Object.freeze([
@@ -52651,7 +52787,7 @@ function deedMeasures(w2, test) {
 var honoursFor = (w2) => [...HONOURS, ...deedsFor(w2)];
 var HONOUR_IDS = [...HONOURS, ...DEEDS].map((h) => h.id);
 var int3 = (n, min = 0, max2 = Number.MAX_SAFE_INTEGER) => Number.isSafeInteger(n) && n >= min && n <= max2;
-var dayOf = (w2, e2) => (w2.startYearBCE - e2.yearBCE) * YEAR4 + e2.at;
+var dayOf = (w2, e2) => (w2.startYearBCE - e2.yearBCE) * YEAR5 + e2.at;
 function createLiving(w2) {
   evidenceProfileOf(w2);
   const p2 = w2.population;
@@ -52698,7 +52834,7 @@ function reconcileAges(L, population) {
   }
 }
 function demography(w2, ctx) {
-  const L = w2.living, month2 = Math.floor(w2.day % YEAR4 / 30), season2 = DEATH_SEASON[month2];
+  const L = w2.living, month2 = Math.floor(w2.day % YEAR5 / 30), season2 = DEATH_SEASON[month2];
   let births = 0, deaths = 0;
   for (const c3 of w2.cohorts) {
     if (c3.count <= 0) continue;
@@ -52753,7 +52889,8 @@ function migration(w2, ctx) {
   if (Math.floor(w2.day / 30) % 3 === 0 && room2 > 4 && food >= 80 && w2.health >= 60 && stored >= w2.population * 18 && (w2.stats.lastHarvest ?? 0) >= harvestNeeded(w2, stored)) {
     const repute = Math.floor((w2.factions.reduce((n, f) => n + f.support, 0) / w2.factions.length - 50) / 10);
     const rate = Math.max(0, 1 + roll(w2, "living-migration", w2.day, 3) + (L.war ? 2 : 0) + repute);
-    const arrivals2 = Math.min(room2 - 2, Math.max(1, Math.floor(w2.population * rate * (districtSize(w2) ? 8 : 3) / 1e3)));
+    const arrivals2 = Math.min(room2 - 2, Math.max(w2.constitution ? 0 : 1, Math.floor(w2.population * rate * (districtSize(w2) ? 8 : 3) * drawn(w2) / 1e5)));
+    if (!arrivals2) return;
     const shares = [Math.ceil(arrivals2 * 60 / 100), Math.floor(arrivals2 * 20 / 100)];
     shares.push(arrivals2 - shares[0] - shares[1]);
     for (const [i, n] of shares.entries()) {
@@ -52912,7 +53049,7 @@ function earned(w2, id2) {
     case "harvest":
       return w2.stats.harvestHistory.length > 0;
     case "year":
-      return w2.day >= YEAR4 && termsHeld(w2) >= 1;
+      return w2.day >= YEAR5 && termsHeld(w2) >= 1;
     case "water":
       return w2.map.tiles.filter((t) => t.building?.type === "well" && t.building.progress === 100 && (t.building.condition ?? 100) >= 25).length >= 2;
     case "trade":
@@ -52936,9 +53073,9 @@ function earned(w2, id2) {
     case "thriving":
       return w2.population >= 1e3;
     case "decade":
-      return w2.day >= YEAR4 * 10 && termsHeld(w2) >= 5;
+      return w2.day >= YEAR5 * 10 && termsHeld(w2) >= 5;
     case "agy-ploughmen":
-      return w2.day >= YEAR4 * 3 && w2.cohorts[1].count >= 150;
+      return w2.day >= YEAR5 * 3 && w2.cohorts[1].count >= 150;
     case "agy-heracles":
       return w2.factions[2].support >= 75 && w2.map.tiles.some((t) => t.building?.type === "temple" && t.building.progress === 100 && (t.building.condition ?? 100) >= 25);
     case "agy-frumentum": {
@@ -52959,10 +53096,10 @@ function honours(w2, ctx) {
 function census(w2, ctx) {
   const L = w2.living, t = L.tally;
   t.minFood = Math.min(t.minFood, ...w2.cohorts.map((c3) => c3.food));
-  if (w2.day % YEAR4 !== 0 || w2.day === 0) return;
+  if (w2.day % YEAR5 !== 0 || w2.day === 0) return;
   const harvest2 = w2.stats.harvestHistory.at(-1);
   L.years.push({
-    year: w2.day / YEAR4,
+    year: w2.day / YEAR5,
     births: t.births,
     deaths: t.deaths,
     arrivals: t.arrivals,
@@ -52971,7 +53108,7 @@ function census(w2, ctx) {
     startPopulation: t.startPopulation,
     treasury: w2.treasury,
     startTreasury: t.startTreasury,
-    harvest: harvest2 && harvest2.day > w2.day - YEAR4 ? harvest2.quantity : 0,
+    harvest: harvest2 && harvest2.day > w2.day - YEAR5 ? harvest2.quantity : 0,
     minFood: t.minFood,
     war: L.war
   });
@@ -53057,35 +53194,37 @@ function protectedSites(w2, duty) {
     sites.add(id2);
     for (const t of neighbours(w2.map, w2.map.tiles[id2])) sites.add(t.id);
   }
-  for (const e2 of crews(w2)) if (e2.data.duty === duty)
+  for (const e2 of crews(w2)) if (e2.data.duty === duty && e2.data.to === void 0)
     for (const id2 of beat(w2.map, e2.data.tile).keys()) sites.add(id2);
   return sites;
 }
-function postIssue(w2, tile, duty) {
+function postIssue(w2, tile, duty, to) {
   if (!canPost(w2, duty)) return "This campaign does not use this hazard.";
   if (!w2.authority.spend) return "Only the magistrate can hire crews.";
   if (w2.treasury < duties[duty].fee) return "Insufficient public coin.";
   const t = w2.map.tiles[tile];
   if (!t || t.terrain === "water" || t.ground === "marsh" || !t.road && !t.building) return "Choose a building or a dry street.";
+  if (to !== void 0 && (!w2.constitution || duty !== "fire" || !patrolPath(w2.map, tile, to).length)) return "Choose two different points joined by up to 24 street steps.";
+  if (to !== void 0 && crews(w2).some((e2) => e2.data.to !== void 0)) return "A crew is walking the streets already.";
   if (crews(w2).length >= 2) return "Both crews are on duty.";
   if (crews(w2).some((e2) => e2.data.tile === tile && e2.data.duty === duty)) return "Already stationed here.";
   return "";
 }
-function postCrew(w2, { tile, duty }, schedule2, report3) {
+function postCrew(w2, { tile, duty, to }, schedule2, report3) {
   const { name, fee } = duties[duty];
   w2.treasury -= fee;
-  schedule2(w2, w2.day + watchDays + 1, 0, "quarter", { tile, duty });
-  report3(w2, "environment", name + " begins", fee + " coins for the next " + watchDays + " days around parcel " + (tile + 1) + ".");
+  schedule2(w2, w2.day + watchDays + 1, 0, "quarter", to === void 0 ? { tile, duty } : { tile, duty, to });
+  report3(w2, "environment", name + " begins", fee + " coins for the next " + watchDays + " days " + (to === void 0 ? "around parcel " + (tile + 1) : "along the streets between two posts") + ".");
 }
 
 // src/water-service.js
 var waterAvailable = (w2) => !!w2?.settlement && newContracts(w2) && w2.options.settlementRevision === "settlement-v6";
 var rounds = (w2) => (w2.queue ?? []).filter((e2) => e2.type === "water" && e2.day >= w2.day).sort((a, b) => a.seq - b.seq);
 var waterTerm = 90;
-var nearWater = (t, sources2, defs) => sources2.some((o2) => Math.max(Math.abs(o2.x - t.x), Math.abs(o2.y - t.y)) <= (defs[o2.building.type].reach ?? RADIUS.water));
-function paths(map, sources2, budget) {
+var nearWater = (t, sources3, defs) => sources3.some((o2) => Math.max(Math.abs(o2.x - t.x), Math.abs(o2.y - t.y)) <= (defs[o2.building.type].reach ?? RADIUS.water));
+function paths(map, sources3, budget) {
   const buckets = Array.from({ length: budget + 1 }, () => []), cost2 = /* @__PURE__ */ new Map(), prev = /* @__PURE__ */ new Map();
-  for (const t of sources2) {
+  for (const t of sources3) {
     cost2.set(t.id, 0);
     buckets[0].push(t);
   }
@@ -53900,11 +54039,11 @@ var WATER_EFFORT = 14;
 var LIMIT = 48;
 var kept = /* @__PURE__ */ new WeakMap();
 var mark = (w2) => `${w2.day}/${w2.journal?.length ?? 0}/${w2.map.tiles.length}`;
-function reach(w2, key, sources2) {
+function reach(w2, key, sources3) {
   const stamp = mark(w2), known = kept.get(w2.map);
   const table = known?.stamp === stamp ? known : { stamp, at: /* @__PURE__ */ new Map() };
   if (table !== known) kept.set(w2.map, table);
-  if (!table.at.has(key)) table.at.set(key, paths(w2.map, sources2, LIMIT).cost);
+  if (!table.at.has(key)) table.at.set(key, paths(w2.map, sources3, LIMIT).cost);
   return table.at.get(key);
 }
 var doorstep2 = (w2, cost2, t) => neighbours(w2.map, t).reduce((n, x) => Math.min(n, cost2.get(x.id) ?? Infinity), cost2.get(t.id) ?? Infinity);
@@ -53914,8 +54053,8 @@ var compass = (t, f) => {
   const ns = Math.abs(dy) * 2 > Math.abs(dx) ? dy < 0 ? "north" : "south" : "", ew = Math.abs(dx) * 2 > Math.abs(dy) ? dx < 0 ? "west" : "east" : "";
   return `${ns}${ns && ew ? "-" : ""}${ew} of the forum`;
 };
-function service(w2, key, houses, sources2, effort) {
-  const cost2 = reach(w2, key, sources2), forum = w2.map.tiles.find((t) => getBuildings(w2)[t.building?.type]?.role === "forum") ?? w2.map.tiles[w2.map.tiles.length >> 1];
+function service(w2, key, houses, sources3, effort) {
+  const cost2 = reach(w2, key, sources3), forum = w2.map.tiles.find((t) => getBuildings(w2)[t.building?.type]?.role === "forum") ?? w2.map.tiles[w2.map.tiles.length >> 1];
   let worst = null;
   const cut = [], far = /* @__PURE__ */ new Map();
   for (const t of houses) {
@@ -53950,19 +54089,19 @@ function townSupply(w2) {
   const onRoad = (t) => hasRoadAccess(w2.map, t.id, roads3), markets2 = sites.market.filter(onRoad), homes2 = sites.housing.length;
   const bread = w2.constitution && service(w2, "bread", sites.housing, markets2.length ? markets2 : builtTiles(w2).filter((t) => roles2[t.building.type]?.role === "forum"), BREAD_EFFORT), drink = w2.constitution && service(w2, "water", sites.housing, sites.water, WATER_EFFORT);
   const cutHomes = bread ? bread.cut : sites.housing.filter((t) => !onRoad(t) || !near2(t, markets2, MARKET_WALK)), cutFarms = sites.farm.filter((t) => !onRoad(t)), served = homes2 - cutHomes.length;
-  const watered = drink ? drink.served : sites.housing.filter((t) => near2(t, sites.water, WATER_WALK)).length, farms = sites.farm.length - cutFarms.length;
+  const watered2 = drink ? drink.served : sites.housing.filter((t) => near2(t, sites.water, WATER_WALK)).length, farms = sites.farm.length - cutFarms.length;
   const market2 = bread && !markets2.length ? roads3.size ? FORUM : 0 : Math.max(scaled(served * 100, homes2 * ENOUGH), roads3.size ? FORUM : 0), haul2 = scaled(farms, FARMS_NEEDED);
   return {
     homes: homes2,
     served,
-    watered,
+    watered: watered2,
     farms,
     cutHomes,
     cutFarms,
     granaries: sites.granary.length,
     market: market2,
     haul: haul2,
-    water: scaled(watered * 100, homes2 * ENOUGH),
+    water: scaled(watered2 * 100, homes2 * ENOUGH),
     room: SHEDS + GRANARY * sites.granary.length,
     ...bread ? { stalls: markets2.length, worst: { bread: bread.worst, water: drink.worst } } : {},
     share: CARRIED + Math.floor((100 - CARRIED) * Math.min(market2, haul2) / 100)
@@ -54222,7 +54361,7 @@ function seedCountry(w2) {
       continue;
     }
     const kind2 = g.votes ? "voters" : "neighbours";
-    share(families(g), w2.country.map((d) => kind2 === "neighbours" ? 1 + d.daysFromTown : 4 - d.daysFromTown)).forEach((n, i) => {
+    share2(families(g), w2.country.map((d) => kind2 === "neighbours" ? 1 + d.daysFromTown : 4 - d.daysFromTown)).forEach((n, i) => {
       w2.country[i].households[kind2] += n;
     });
   }
@@ -54237,7 +54376,7 @@ function seedCountry(w2) {
   }
   seedFields(w2);
 }
-var share = (n, weights) => {
+var share2 = (n, weights) => {
   const all2 = weights.reduce((a, b) => a + b, 0) || 1, out = weights.map((x) => Math.floor(n * x / all2));
   let rest = n - out.reduce((a, b) => a + b, 0);
   for (let i = 0; rest > 0; i = (i + 1) % out.length, rest--) out[i]++;
@@ -54341,7 +54480,7 @@ function arrivals(w2, ctx) {
   const free3 = openDecrees(w2, "lease", "plots").length || affairs(w2).lease.decide.some((x) => ["commissioners", "founders"].includes(x));
   a.country -= land2;
   a.town -= town2;
-  share(land2, w2.country.map((d) => d.daysFromTown === 0 ? 1 : 3)).forEach((n, i) => {
+  share2(land2, w2.country.map((d) => d.daysFromTown === 0 ? 1 : 3)).forEach((n, i) => {
     w2.country[i].households[free3 ? "settlers" : "waiting"] += n;
     w2.country[i].grain += n * 12;
   });
@@ -55346,8 +55485,8 @@ function validateBattles(w2, must, record6) {
 }
 
 // src/settlement-world.js
-var YEAR5 = 360;
-var yearOf2 = (w2) => w2.startYearBCE - Math.floor(w2.day / YEAR5);
+var YEAR6 = 360;
+var yearOf2 = (w2) => w2.startYearBCE - Math.floor(w2.day / YEAR6);
 var towns = (test) => Object.keys(TOWNS).filter((id2) => test(TOWNS[id2]));
 var ITALY = ["colony", "harbor", "wartime-218", "generated-colony", ...towns((t) => t.italy)];
 var LATIN2 = towns((t) => t.profile === "latin-colony");
@@ -55647,7 +55786,7 @@ function relations(w2, ctx) {
       if (n.trust !== 50) n.trust += n.trust < 50 ? 1 : -1;
     }
     r.trust = n.trust;
-    if (w2.day % YEAR5 === 240 && r.dependence >= 60 && n.wealth >= 100) {
+    if (w2.day % YEAR6 === 240 && r.dependence >= 60 && n.wealth >= 100) {
       n.wealth -= 100;
       w2.treasury += 100;
       ctx.report?.("region", `A gift from ${n.name}`, `${n.name} relies on the town and sends 100 coins in thanks.`, "info");
@@ -55656,7 +55795,7 @@ function relations(w2, ctx) {
   }
 }
 function livestock(w2, ctx) {
-  const s = w2.settlement.world, l = s.livestock, woods = w2.deposits.timber > 1e3, doy2 = w2.day % YEAR5;
+  const s = w2.settlement.world, l = s.livestock, woods = w2.deposits.timber > 1e3, doy2 = w2.day % YEAR6;
   const grow = (k, pct) => {
     l[k] = Math.min(LIVESTOCK_CAPS[k], l[k] + Math.max(1, Math.floor(l[k] * pct / 100)));
   };
@@ -55689,7 +55828,7 @@ function livestock(w2, ctx) {
   }
 }
 function register(w2, ctx) {
-  const s = w2.settlement.world, group3 = w2.society.groups.find((g) => g.legalCondition === "enslaved" && g.count), hard = group3 && (group3.food < 60 || w2.day % YEAR5 >= 90 && w2.day % YEAR5 < 150);
+  const s = w2.settlement.world, group3 = w2.society.groups.find((g) => g.legalCondition === "enslaved" && g.count), hard = group3 && (group3.food < 60 || w2.day % YEAR6 >= 90 && w2.day % YEAR6 < 150);
   if (group3 && group3.count > 6 && roll(w2, "world-runaways", w2.day, 100) < (hard ? 6 : 2)) {
     const fled = 1 + roll(w2, "world-runaway-count", w2.day, 3), where = harbourOf(w2) ? "A boat is missing too." : "Shepherds saw them on the high pastures.";
     loseHeads(w2, group3, fled);
@@ -55728,7 +55867,7 @@ function enslavement(w2, ctx) {
   w2.cohorts[3].wealth += s.enslaved;
   if (ratio > 12) {
     bump(w2, [-1, 0, 0]);
-    if (w2.day % YEAR5 === 0) ctx.report?.("population", "Free labourers undercut", "Owners work their estates with enslaved hands; free day labourers find less work and lower wages.", "info");
+    if (w2.day % YEAR6 === 0) ctx.report?.("population", "Free labourers undercut", "Owners work their estates with enslaved hands; free day labourers find less work and lower wages.", "info");
   }
   const kinder = w2.settlement.story?.arcs.find((a) => a.id === "henna")?.picks.includes("rations");
   if (s.enslaved >= 10 && roll(w2, "world-runaways", w2.day, 200) < ratio * (kinder ? 1 : 2)) {
@@ -55742,7 +55881,7 @@ function dailyWorld(w2, ctx) {
   for (const t of [...w2.settlement.world.threats]) if (w2.day >= t.arrives) (w2.peers ? settle2 : strike2)(w2, t, ctx);
 }
 function monthlyWorld(w2, ctx) {
-  const s = w2.settlement.world, odds = difficultyOf(w2), year3 = yearOf2(w2), doy2 = w2.day % YEAR5, italy = ITALY.includes(w2.options.scenario);
+  const s = w2.settlement.world, odds = difficultyOf(w2), year3 = yearOf2(w2), doy2 = w2.day % YEAR6, italy = ITALY.includes(w2.options.scenario);
   shift(s, Math.sign(visibleDefence(w2) - s.repute));
   if (!s.threats.length && w2.day >= 60 && roll(w2, "world-threat", w2.day, odds.threats) === 0) raiseThreat(w2, ctx);
   relations(w2, ctx);
@@ -55765,14 +55904,14 @@ function monthlyWorld(w2, ctx) {
     publishHealth(w2, -3);
     if (!addPetition(w2, "prodigy", ctx)) ctx.report?.("environment", "Etna erupts", "Ash falls on the fields.", "urgent");
   }
-  if (w2.day >= YEAR5 && w2.herds.some((h) => h.count >= 20) && roll(w2, "world-murrain", w2.day, 48) === 0 && !w2.decisions.some((d) => d.kind === "murrain")) {
+  if (w2.day >= YEAR6 && w2.herds.some((h) => h.count >= 20) && roll(w2, "world-murrain", w2.day, 48) === 0 && !w2.decisions.some((d) => d.kind === "murrain")) {
     for (const h of w2.herds) h.count -= Math.floor(h.count * 15 / 100);
     for (const k of ["pigs", "goats"]) s.livestock[k] -= Math.floor(s.livestock[k] / 10);
     if (!addPetition(w2, "murrain", ctx)) ctx.report?.("agriculture", "Murrain among the herds", "Cattle and sheep sicken and die.", "significant");
   }
   livestock(w2, ctx);
   enslavement(w2, ctx);
-  const index = Math.floor(w2.day / YEAR5), o2 = s.owed;
+  const index = Math.floor(w2.day / YEAR6), o2 = s.owed;
   if (italy && doy2 >= 150 && o2.captives < index && CAPTIVES.some((e2) => e2.yearBCE === year3)) {
     if (w2.constitution) {
       ctx.report?.("economy", "Dealers on the road", `${CAPTIVES.find((e2) => e2.yearBCE === year3).text} The dealers come through with a column of people roped in pairs. Some of the landowners go out to meet it.`, "info");
@@ -55821,7 +55960,7 @@ var muleLoad = (w2) => 40 + (w2.settlement.world?.mules ?? 0) * 10;
 function validateWorldState(w2, requireState4, int10) {
   const s = w2.settlement.world, keys3 = (o2) => Object.keys(o2 ?? {}).sort().join();
   requireState4(keys3(s) === "arrears,enslaved,epidemic,livestock,mules,murrain,nextThreat,owed,relations,repelled,repute,threats,transhumance,war" && int10(s.repute, 0, 100), "world record");
-  requireState4(keys3(s.owed) === "captives,contingent,veterans" && int10(s.owed.captives + 1, 0, w2.day / YEAR5 + 1) && int10(s.owed.contingent + 1, 0, w2.day / YEAR5 + 1) && typeof s.owed.veterans === "boolean", "world obligations");
+  requireState4(keys3(s.owed) === "captives,contingent,veterans" && int10(s.owed.captives + 1, 0, w2.day / YEAR6 + 1) && int10(s.owed.contingent + 1, 0, w2.day / YEAR6 + 1) && typeof s.owed.veterans === "boolean", "world obligations");
   requireState4(Array.isArray(s.threats) && s.threats.length <= 1 && int10(s.nextThreat) && int10(s.repelled) && s.threats.every((t) => keys3(t) === "arrives,from,id,kind,prepared,sally,site,strength,target" && Object.hasOwn(THREAT_NAMES, t.kind) && int10(t.sally, 0, MAX_SALLY) && (t.target === "estate" ? int10(t.site, 0, w2.estates.length - 1) : t.target === "village" ? int10(t.site, 0, (w2.settlement.realm?.peoples.length ?? 0) - 1) : ["town", "coast"].includes(t.target) && t.site === 0) && t.target === "coast" === (t.kind === "pirates") && int10(t.id, 0, s.nextThreat - 1) && (t.from === "sea" ? t.kind === "pirates" : int10(t.from, 0, w2.neighbors.length - 1)) && int10(t.strength, 1, MAX_THREAT) && int10(t.arrives, 0, w2.day + 60) && ["none", "muster", "tribute", "shelter", "allies"].includes(t.prepared)), "world threats");
   requireState4(Array.isArray(s.relations) && s.relations.length === w2.neighbors.length && s.relations.every((r, i) => keys3(r) === "dependence,fear,neighbor,resentment,seen,trust" && r.neighbor === i && ["fear", "dependence", "resentment"].every((k) => int10(r[k], 0, 100)) && int10(r.seen, 0, w2.day + 1) && int10(r.trust, 0, 100)), "world relations");
   requireState4(s.epidemic === null || keys3(s.epidemic) === "severity,source,until" && int10(s.epidemic.severity, 1, 9) && int10(s.epidemic.until, 0, w2.day + 90) && (s.epidemic.source === null || PESTILENCES.some((p2) => p2.source === s.epidemic.source)), "world epidemic");
@@ -56350,7 +56489,7 @@ function validateSettlement(w2, requireState4, int10) {
 }
 
 // src/settlement-story.js
-var YEAR6 = 360;
+var YEAR7 = 360;
 var OSTIA3 = ["colony", "harbor", "wartime-218"];
 var exported = (w2) => Object.values(w2.settlement.exported).reduce((a, b) => a + b, 0);
 var working2 = (w2, roles2) => {
@@ -56410,7 +56549,7 @@ function patronLine(id2, founder) {
 }
 var PATRON_LINES = Object.freeze(Object.fromEntries(Object.entries(PATRONS2).map(([id2, founder]) => [id2, patronLine(id2, founder)])));
 function patronIndex(w2, day = w2.day) {
-  const line2 = PATRON_LINES[w2.options.scenario], year3 = w2.startYearBCE - Math.floor(day / YEAR6);
+  const line2 = PATRON_LINES[w2.options.scenario], year3 = w2.startYearBCE - Math.floor(day / YEAR7);
   let at4 = 0;
   if (line2) while (at4 + 1 < line2.length && line2[at4 + 1][0] >= year3) at4++;
   return at4;
@@ -56636,7 +56775,7 @@ var ARCS = Object.freeze([
   { id: "ostia", title: "Ostia in the Hannibalic war", places: OSTIA3, stages: [{ kind: "ostia-oath", yearBCE: 207, at: 70 }, { kind: "great-mother", yearBCE: 204, at: 25 }] },
   { id: "foundation", title: "Founding the colony", places: ["generated-colony"], stages: [{ kind: "survey", day: 30 }] }
 ]);
-var dueDay = (w2, s) => s.day ?? (w2.startYearBCE - s.yearBCE) * YEAR6 + s.at;
+var dueDay = (w2, s) => s.day ?? (w2.startYearBCE - s.yearBCE) * YEAR7 + s.at;
 var arcsFor = (w2) => ARCS.filter((a) => a.places.includes(w2.options.scenario));
 var arcDef = (id2) => ARCS.find((a) => a.id === id2);
 function picked(w2, id2, choice4) {
@@ -56675,7 +56814,7 @@ var OUTCOMES = {
 };
 var OFFER_GOODS = ["salt", "oil", "wine", "cloth", "tiles"];
 var EVENTS = Object.freeze([
-  ["crop-damage", (w2) => w2.day % YEAR6 >= 60 && w2.day % YEAR6 <= 210 && w2.cohorts[1].wealth > 0, (w2) => {
+  ["crop-damage", (w2) => w2.day % YEAR7 >= 60 && w2.day % YEAR7 <= 210 && w2.cohorts[1].wealth > 0, (w2) => {
     w2.cohorts[1].wealth -= Math.floor(w2.cohorts[1].wealth / 10);
   }],
   ["labour-unrest", (w2) => w2.cohorts[0].food < 75 || w2.taxRate >= 8],
@@ -56687,10 +56826,10 @@ var EVENTS = Object.freeze([
     const good = OFFER_GOODS[roll(w2, "story-offer", w2.day, OFFER_GOODS.length)], unit = w2.logistics.market.prices[good];
     w2.settlement.story.offer = { good, quantity: 60, price: Math.max(1, Math.floor(60 * unit * (person(w2, "trader").favour >= 60 ? 75 : 90) / 100)) };
   }],
-  ["quaestor", (w2) => OSTIA3.includes(w2.options.scenario) && w2.day % YEAR6 >= 150 && w2.day % YEAR6 <= 210],
-  ["rival-bid", (w2) => w2.day >= YEAR6 && person(w2, "rival").favour <= 30],
-  ["benefaction", (w2) => w2.day >= YEAR6 && w2.factions[1].support >= 55],
-  ["patron-favour", (w2) => w2.day >= YEAR6 && w2.day % YEAR6 >= 60 && w2.day % YEAR6 <= 150]
+  ["quaestor", (w2) => OSTIA3.includes(w2.options.scenario) && w2.day % YEAR7 >= 150 && w2.day % YEAR7 <= 210],
+  ["rival-bid", (w2) => w2.day >= YEAR7 && person(w2, "rival").favour <= 30],
+  ["benefaction", (w2) => w2.day >= YEAR7 && w2.factions[1].support >= 55],
+  ["patron-favour", (w2) => w2.day >= YEAR7 && w2.day % YEAR7 >= 60 && w2.day % YEAR7 <= 150]
 ]);
 var GOALS = Object.freeze({
   grow: { text: (t) => `Reach ${t.toLocaleString("en-US")} residents`, value: (w2) => w2.population, target: (w2) => w2.population + Math.max(20, Math.floor(w2.population / 20)) },
@@ -56816,7 +56955,7 @@ function monthlyStory(w2, ctx) {
       p2.favour = clamp(p2.favour + 10, 0, 100);
       ctx.report?.("politics", `${name} is pleased`, `${name} ${AGENDAS[p2.agenda]}, and has it.`, "info");
       setAgenda(w2, p2, pool[(pool.indexOf(p2.agenda) + 1 + roll(w2, "story-agenda", w2.day * 4 + ROLE_IDS.indexOf(p2.role), pool.length - 1)) % pool.length]);
-    } else if (w2.day - p2.since >= YEAR6) {
+    } else if (w2.day - p2.since >= YEAR7) {
       p2.favour = clamp(p2.favour - 5, 0, 100);
       ctx.report?.("politics", `${name} grows impatient`, `${name} ${AGENDAS[p2.agenda]}, and has waited a year.`, "info");
       setAgenda(w2, p2, p2.agenda);
@@ -56830,7 +56969,7 @@ function monthlyStory(w2, ctx) {
     bump(w2, [-2, 0, 0]);
     ctx.report?.("politics", `${nameOf2(w2, "rival")} stirs the forum`, "Your rival blames the council for every hardship. Common households listen.", "info");
   }
-  if (w2.day % YEAR6 === 180) {
+  if (w2.day % YEAR7 === 180) {
     const p2 = person(w2, "patron"), name = nameOf2(w2, "patron");
     if (p2.favour >= 70) {
       w2.treasury += 250;
@@ -56842,7 +56981,7 @@ function monthlyStory(w2, ctx) {
       ctx.report?.("politics", `${name} is cold`, "Your patron no longer answers your letters. The landed council notices.", "significant");
     }
   }
-  if (w2.day % (5 * YEAR6) === 4 * YEAR6 + 240) addPetition2(w2, "census", ctx);
+  if (w2.day % (5 * YEAR7) === 4 * YEAR7 + 240) addPetition2(w2, "census", ctx);
   const open5 = EVENTS.filter(([kind2, when]) => when(w2) && !w2.decisions.some((d) => d.kind === kind2));
   if (open5.length && roll(w2, "story-event", w2.day, w2.settlement.world ? difficultyOf(w2).troubles : 5) === 0) {
     const [kind2, , onOffer] = open5[roll(w2, "story-event-kind", w2.day, open5.length)];
@@ -56855,7 +56994,7 @@ function monthlyStory(w2, ctx) {
     g.done = true;
     ctx.report?.("administration", "Goal met", `${GOALS[g.id].text(g.target)}.`, "info");
   }
-  if (w2.day % YEAR6 === 0 && w2.day > 0) {
+  if (w2.day % YEAR7 === 0 && w2.day > 0) {
     const met = st.goals.filter((g) => g.done).length;
     st.career.points += 2 * met;
     ctx.report?.("administration", "The year in review", `${met} of ${st.goals.length} goals met: ${2 * met} career points. New goals are set for the year ahead.`, "significant");
@@ -56900,8 +57039,8 @@ function validateInscriptions(w2, requireState4, int10, buildings) {
 }
 
 // src/realm.js
-var YEAR7 = 360;
-var yearOf = (w2) => w2.startYearBCE - Math.floor(w2.day / YEAR7);
+var YEAR8 = 360;
+var yearOf = (w2) => w2.startYearBCE - Math.floor(w2.day / YEAR8);
 var VESSELS = Object.freeze({
   fishing: { name: "Fishing boat", coins: 60, timber: 20, days: 15, yard: "landing", cap: 8, hold: 0 },
   barge: { name: "River barge", coins: 90, timber: 30, days: 20, yard: "landing", cap: 4, hold: 150 },
@@ -57010,7 +57149,7 @@ function initializeRealm(w2) {
     auxilia: 0,
     auxiliaUntil: 0,
     tumultusUntil: 0,
-    tumultusLast: -YEAR7,
+    tumultusLast: -YEAR8,
     reliefUntil: 0,
     sanctionUntil: 0,
     lent: { men: 0, until: 0 },
@@ -57020,9 +57159,9 @@ function initializeRealm(w2) {
     sacra: "customary",
     peoples: (town2?.peoples ?? []).map((p2, i) => {
       const [stance, strength] = eraOf(w2.options)?.peoples?.[i] ?? [p2.stance, p2.strength];
-      return { id: i, stance, strength, truceUntil: stance === "truce" ? YEAR7 : 0, raided: -YEAR7, trade: false, dues: 1, temper: 50, heard: -YEAR7, worked: -YEAR7, client: false };
+      return { id: i, stance, strength, truceUntil: stance === "truce" ? YEAR8 : 0, raided: -YEAR8, trade: false, dues: 1, temper: 50, heard: -YEAR8, worked: -YEAR8, client: false };
     }),
-    rome: { influence: 20, friends, envoy: -YEAR7 },
+    rome: { influence: 20, friends, envoy: -YEAR8 },
     houses: createTownHouses(w2),
     inscriptions: [],
     dedications: [],
@@ -57180,7 +57319,7 @@ function realmIssue(w2, c3) {
     case "realm.tumultus":
       if (!a.levy) return fail6("AUTHORITY", "Your office cannot call a dilectus.");
       if (!w2.settlement.world?.threats.length && !w2.living?.war) return fail6("PEACE", "A tumultus is declared only when an enemy is near or at war.");
-      return w2.day < r.tumultusLast + YEAR7 ? fail6("RECENT", "The men were called out within the year; another call would empty the fields.") : null;
+      return w2.day < r.tumultusLast + YEAR8 ? fail6("RECENT", "The men were called out within the year; another call would empty the fields.") : null;
     case "realm.people":
       return peopleIssue(w2, c3);
     case "realm.dedicate": {
@@ -57215,7 +57354,7 @@ function realmIssue(w2, c3) {
   }
 }
 function peopleIssue(w2, c3) {
-  const r = w2.settlement.realm, p2 = r.peoples[c3.people], d = peopleDef(w2, c3.people), a = w2.authority, recent = w2.day - p2.raided < YEAR7;
+  const r = w2.settlement.realm, p2 = r.peoples[c3.people], d = peopleDef(w2, c3.people), a = w2.authority, recent = w2.day - p2.raided < YEAR8;
   if (HAMLET_ACTS.includes(c3.act)) {
     if (!d.subject) return fail6("SUBJECT", `The ${d.name} are a people of their own, outside your territory.`);
     if (p2.stance === "hostile") return fail6("STANCE", `The ${d.name} have taken to the hills against you.`);
@@ -57226,9 +57365,9 @@ function peopleIssue(w2, c3) {
     case "dues-heavy":
       return !a.tax ? fail6("AUTHORITY", "Only the sitting magistrate sets what the villages owe.") : p2.dues === HAMLET_ACTS.indexOf(c3.act) ? fail6("SET", "That is what they pay now.") : null;
     case "hear":
-      return !a.tax ? fail6("AUTHORITY", "Only the sitting magistrate gives judgment.") : w2.day - p2.heard < YEAR7 / 2 ? fail6("RECENT", "You sat in judgment there within the half-year.") : null;
+      return !a.tax ? fail6("AUTHORITY", "Only the sitting magistrate gives judgment.") : w2.day - p2.heard < YEAR8 / 2 ? fail6("RECENT", "You sat in judgment there within the half-year.") : null;
     case "works":
-      return !a.construct ? fail6("AUTHORITY", "Only the sitting magistrate calls out labour for the town\u2019s works.") : w2.day - p2.worked < YEAR7 ? fail6("RECENT", "They have given their days of labour this year.") : p2.temper < 30 ? fail6("TEMPER", `The ${d.name} will not come: they are too sore against the town.`) : null;
+      return !a.construct ? fail6("AUTHORITY", "Only the sitting magistrate calls out labour for the town\u2019s works.") : w2.day - p2.worked < YEAR8 ? fail6("RECENT", "They have given their days of labour this year.") : p2.temper < 30 ? fail6("TEMPER", `The ${d.name} will not come: they are too sore against the town.`) : null;
     case "settle":
       return !incolae(w2) ? fail6("REGISTER", "The town keeps no register of resident foreigners.") : !a.spend || w2.treasury < SETTLE_COST ? fail6("FUNDS", `House-plots and seed for ${SETTLERS} households cost ${SETTLE_COST} coins.`) : w2.housing - w2.population < SETTLERS + 2 ? fail6("HOUSING", `There are not houses for ${SETTLERS} more households.`) : p2.strength < 10 ? fail6("STRENGTH", "Their villages are too thin to spare anyone.") : null;
     case "hospitium":
@@ -57321,7 +57460,7 @@ function executeRealm(w2, c3, ctx) {
     }
     case "realm.vow": {
       if (c3.act === "make") {
-        r.vow = { due: w2.day + YEAR7 };
+        r.vow = { due: w2.day + YEAR8 };
         bump(w2, [2, 0, 3]);
         report3("religion", "A vow for the town", "Before the assembled people the magistrate vows games and a gift to the gods if the town comes through. The town takes heart. Pay 300 coins within the year.", "significant");
       } else {
@@ -57368,14 +57507,14 @@ function executePeople(w2, c3, ctx) {
     case "gifts":
       w2.treasury -= 100 + p2.strength * 3;
       p2.stance = "truce";
-      p2.truceUntil = w2.day + 2 * YEAR7;
+      p2.truceUntil = w2.day + 2 * YEAR8;
       report3("region", `Truce with the ${d.name}`, "Gifts and hostages buy two years of peace.", "significant");
       break;
     case "parley": {
       const defence = 10 + realmDefence(w2);
       if (defence >= p2.strength) {
         p2.stance = "truce";
-        p2.truceUntil = w2.day + YEAR7;
+        p2.truceUntil = w2.day + YEAR8;
         report3("region", `The ${d.name} agree a truce`, "Seeing the town armed, their elders accept a year\u2019s truce.", "significant");
       } else {
         p2.strength = Math.min(90, p2.strength + 5);
@@ -57412,7 +57551,7 @@ function executePeople(w2, c3, ctx) {
     case "enlist":
       w2.treasury -= 150;
       r.auxilia = 30;
-      r.auxiliaUntil = w2.day + YEAR7 / 2;
+      r.auxiliaUntil = w2.day + YEAR8 / 2;
       report3("administration", `Auxiliaries from the ${d.name}`, "Thirty warriors serve the town for half a year: defence +30.");
       break;
     case "alliance":
@@ -57500,7 +57639,7 @@ function executeRome(w2, c3, ctx) {
     co[0].wealth += 15 * 30;
     ctx.refresh?.();
   } else if (c3.act === "funds") w2.treasury += 500;
-  else r.sanctionUntil = w2.day + 2 * YEAR7;
+  else r.sanctionUntil = w2.day + 2 * YEAR8;
   report3("politics", `${f.name} wins your request`, q.text, "significant");
 }
 var ch = (id2, label, description, o2 = {}) => ({ id: id2, label, description, ...o2 });
@@ -57827,7 +57966,7 @@ function resolveRealmDecision(w2, d, choice4, ctx) {
     const p2 = r.peoples[e2.people];
     w2.treasury -= tributeOf2(w2, e2);
     p2.stance = "truce";
-    p2.truceUntil = w2.day + YEAR7;
+    p2.truceUntil = w2.day + YEAR8;
   }
   if (x.strength) {
     const p2 = r.peoples[e2.people];
@@ -57890,7 +58029,7 @@ function dailyRealm(w2, ctx) {
   if (r.vow && w2.day >= r.vow.due && w2.constitution) {
     const cost2 = Math.min(60, w2.treasury);
     w2.treasury -= cost2;
-    r.vow.due += YEAR7;
+    r.vow.due += YEAR8;
     bump(w2, [0, 0, -10]);
     const head2 = w2.people.find((p2) => p2.roles.includes("head"));
     if (head2) head2.standing = clamp(head2.standing - 6, 0, 100);
@@ -57952,7 +58091,7 @@ function dailyRealm(w2, ctx) {
   r.voyages = r.voyages.filter((v2) => w2.day < v2.returns);
 }
 function monthlyRealm(w2, ctx) {
-  const r = w2.settlement.realm, doy2 = w2.day % YEAR7, month2 = Math.floor(doy2 / 30), report3 = (...a) => ctx.report?.(...a), pirates = w2.settlement.world?.threats.some((t) => t.kind === "pirates");
+  const r = w2.settlement.realm, doy2 = w2.day % YEAR8, month2 = Math.floor(doy2 / 30), report3 = (...a) => ctx.report?.(...a), pirates = w2.settlement.world?.threats.some((t) => t.kind === "pirates");
   if (r.event && !w2.decisions.some((d) => d.kind === r.event.kind)) {
     const lapsed = REALM_PETITIONS[r.event.kind].unanswered;
     if (lapsed) resolveRealmDecision(w2, r.event, lapsed, ctx);
@@ -58062,7 +58201,7 @@ function monthlyRealm(w2, ctx) {
   }
   if (!r.event) {
     const due = Object.keys(REALM_PETITIONS).find((k) => {
-      const p2 = REALM_PETITIONS[k], day = p2.town ? p2.day : (w2.startYearBCE - p2.yearBCE) * YEAR7 + p2.at;
+      const p2 = REALM_PETITIONS[k], day = p2.town ? p2.day : (w2.startYearBCE - p2.yearBCE) * YEAR8 + p2.at;
       return (p2.town ? p2.town === w2.options.scenario && !w2.options.era : !!p2.yearBCE && (!p2.places || p2.places.includes(w2.options.scenario))) && w2.day >= day && w2.day < day + SCRIPTED_WINDOW && !Object.hasOwn(w2.petitionHistory, k);
     });
     if (due) offer2(w2, due, { people: REALM_PETITIONS[due].people ?? null }, ctx);
@@ -58084,26 +58223,26 @@ function initializeTenants(w2) {
     if (!lease || !parent || parent.count < 8) continue;
     const family2 = splitTenantFamily(w2, "g1", name, 4 + i);
     w2.society.groups.find((g) => g.id === family2).tenure = "tenant";
-    Object.assign(lease, { tenant: family2, rent: 3 + i, expires: 5 * YEAR7, nextRent: 30 });
+    Object.assign(lease, { tenant: family2, rent: 3 + i, expires: 5 * YEAR8, nextRent: 30 });
     recordTenant(w2, lease, "lease", lease.rent, 0);
   }
 }
-function recordTenant(w2, t, kind2, amount, share2) {
+function recordTenant(w2, t, kind2, amount, share3) {
   const r = w2.settlement?.realm, g = t?.tenant ? w2.society.groups.find((g2) => g2.id === t.tenant) : null;
   if (!r || !g) return;
-  r.book.push({ day: w2.day, estate: t.estate, tenant: g.id, name: g.name, kind: kind2, amount, share: share2, debt: g.debt });
+  r.book.push({ day: w2.day, estate: t.estate, tenant: g.id, name: g.name, kind: kind2, amount, share: share3, debt: g.debt });
   if (r.book.length > 240) r.book.shift();
 }
 function tenantHarvest(w2, e2, quantity, net) {
   if (!w2.settlement?.realm) return;
   const t = w2.society.tenures.find((t2) => t2.estate === e2.id), g = w2.society.groups.find((g2) => g2.id === t?.tenant);
   if (!g) return;
-  const share2 = Math.floor(net / 4);
-  e2.grain -= share2;
-  g.inventory += share2;
-  w2.cohorts[g.cohort].inventory += share2;
-  w2.society.aggregate[g.cohort].inventory += share2;
-  recordTenant(w2, t, "harvest", quantity, share2);
+  const share3 = Math.floor(net / 4);
+  e2.grain -= share3;
+  g.inventory += share3;
+  w2.cohorts[g.cohort].inventory += share3;
+  w2.society.aggregate[g.cohort].inventory += share3;
+  recordTenant(w2, t, "harvest", quantity, share3);
 }
 function validateRealm(w2, requireState4, int10) {
   const r = w2.settlement.realm, keys3 = (o2) => Object.keys(o2 ?? {}).sort().join();
@@ -58510,11 +58649,11 @@ function harvestCrops(w2) {
     a.lastHarvest = w2.day;
     harvested = true;
     if (crop2.commodity === "grain") {
-      const share2 = Math.floor(q * w2.taxRate / 100);
-      e2.grain += q - share2;
-      tenantHarvest(w2, e2, q, q - share2);
+      const share3 = Math.floor(q * w2.taxRate / 100);
+      e2.grain += q - share3;
+      tenantHarvest(w2, e2, q, q - share3);
       total += q;
-      tax += share2;
+      tax += share3;
     } else {
       w2.logistics.privateInventory[e2.owner][crop2.commodity] += q;
       produceCommodity(w2, crop2.commodity, q);
@@ -58983,7 +59122,7 @@ var CAUSES = Object.freeze({ bread: "bread", debt: "their debts", land: "the lan
 var causeWord = (u) => CAUSES[u.cause] ?? "the way things are";
 var homesOf = (w2) => w2.country.reduce((n, d) => n + sumHouseholds(d), 0);
 function grievances(w2) {
-  const poor = w2.society.groups.filter((g) => g.cohort < 2), heads = poor.reduce((n, g) => n + g.count, 0) || 1, homes2 = homesOf(w2) || 1, owed = poor.reduce((n, g) => n + g.debt, 0), farms = w2.country.reduce((n, d) => n + d.debt, 0), lost = w2.country.reduce((n, d) => n + d.households.waiting, 0) + w2.constitution.foreclosed;
+  const poor2 = w2.society.groups.filter((g) => g.cohort < 2), heads = poor2.reduce((n, g) => n + g.count, 0) || 1, homes2 = homesOf(w2) || 1, owed = poor2.reduce((n, g) => n + g.debt, 0), farms = w2.country.reduce((n, d) => n + d.debt, 0), lost = w2.country.reduce((n, d) => n + d.households.waiting, 0) + w2.constitution.foreclosed;
   return { bread: Math.max(0, 85 - poorFood(w2)), debt: Math.min(45, Math.floor(owed * 3 / heads) + Math.floor(farms / homes2)), land: Math.min(35, Math.floor(lost * 60 / homes2)), levy: Math.min(40, Math.floor(w2.activeLevy * 100 / Math.max(1, w2.population))) };
 }
 var anger = (w2) => {
@@ -59130,9 +59269,9 @@ function billetsDay(w2, ctx) {
 function receiptsDay(w2, ctx) {
   for (const r of w2.constitution.receipts) if (r.due !== null && w2.day >= r.due) {
     r.due = null;
-    const rome3 = w2.settlement.realm.rome, share2 = roll(w2, "receipt", r.sent, 100) + rome3.influence + Math.trunc(Math.max(...rome3.friends.map((f) => f.favour)) / 3) >= 95 ? 100 : roll(w2, "receipt-part", r.sent, 2) ? 40 : 0, paid = Math.floor(r.coins * share2 / 100);
+    const rome3 = w2.settlement.realm.rome, share3 = roll(w2, "receipt", r.sent, 100) + rome3.influence + Math.trunc(Math.max(...rome3.friends.map((f) => f.favour)) / 3) >= 95 ? 100 : roll(w2, "receipt-part", r.sent, 2) ? 40 : 0, paid = Math.floor(r.coins * share3 / 100);
     w2.treasury += paid;
-    ctx.report("economy", share2 === 100 ? "Rome pays its receipts" : share2 ? "Rome pays part of its receipts" : "Rome thanks the town", share2 ? `${paid} of ${r.coins} coins, in new silver.` : `The quaestor who signed for ${r.coins} coins is dead, and nobody knows his hand.`, "significant");
+    ctx.report("economy", share3 === 100 ? "Rome pays its receipts" : share3 ? "Rome pays part of its receipts" : "Rome thanks the town", share3 ? `${paid} of ${r.coins} coins, in new silver.` : `The quaestor who signed for ${r.coins} coins is dead, and nobody knows his hand.`, "significant");
   }
 }
 var sendReceipts = (w2) => {
@@ -59319,7 +59458,7 @@ function merchantsDay(w2, ctx) {
       x.note = `Waited out the wind off ${e2.where}`;
       continue;
     }
-    const share2 = e2?.kind === "lost" ? 0 : e2?.kind === "part" ? 50 : 100;
+    const share3 = e2?.kind === "lost" ? 0 : e2?.kind === "part" ? 50 : 100;
     if (e2) x.note = `${{ weather: "Storm", pirates: "Pirates", bandits: "Bandits" }[e2.cause]}: ${e2.where}`;
     if (!m || !p2) {
       x.state = "lost";
@@ -59327,30 +59466,30 @@ function merchantsDay(w2, ctx) {
       continue;
     }
     m.trips++;
-    if (!share2) {
+    if (!share3) {
       x.state = "lost";
       m.lost++;
       if (told2 || roll(w2, "news-loss", x.id, 2) === 0) ctx.report("region", `${p2.name} has lost a cargo`, `${x.quantity} ${x.good} from ${x.from}. ${x.note}.${told2 ? ` Your ${staked.reduce((n, s) => n + s.coins, 0)} coins went down with it: that is the bargain in a sea loan.` : ""}`, told2 ? "significant" : "info");
     } else {
       const offended = tie(p2, HOUSE) < -30, skip = offended || w2.price < 80 && roll(w2, "pass-by", x.id, 2) === 0;
-      m.capital += Math.floor(x.coins * share2 * (100 + MARGIN + roll(w2, "margin", x.id, 16)) / 1e4);
+      m.capital += Math.floor(x.coins * share3 * (100 + MARGIN + roll(w2, "margin", x.id, 16)) / 1e4);
       if (skip) {
         x.state = "sold elsewhere";
         m.skips++;
         if (offended) ctx.report("economy", `${p2.name} sold to somebody else`, `His ${x.good} went ashore at the next harbour. He says that he is not welcome here.`);
       } else {
         x.state = "sold here";
-        const q = Math.floor(x.quantity * share2 / 100);
+        const q = Math.floor(x.quantity * share3 / 100);
         if (Object.hasOwn(w2.logistics.market.goods, x.good)) {
           produceCommodity(w2, x.good, q);
           w2.logistics.market.goods[x.good] += q;
         }
       }
       for (const s of staked) {
-        const back2 = Math.min(m.capital, Math.floor(s.coins * (100 + LOAN) * (share2 === 100 ? 100 : 60) / 1e4));
+        const back2 = Math.min(m.capital, Math.floor(s.coins * (100 + LOAN) * (share3 === 100 ? 100 : 60) / 1e4));
         m.capital -= back2;
         ctx.pay(w2, -back2);
-        ctx.report("economy", `Your money is back from ${x.from}`, `${back2} coins for the ${s.coins} that ${p2.name} had of your house.${share2 < 100 ? " Part of the cargo was thrown over the side." : ""}`);
+        ctx.report("economy", `Your money is back from ${x.from}`, `${back2} coins for the ${s.coins} that ${p2.name} had of your house.${share3 < 100 ? " Part of the cargo was thrown over the side." : ""}`);
         changeTie(p2, HOUSE, 4);
       }
     }
@@ -59533,11 +59672,11 @@ function income(w2) {
   const farms = w2.country.reduce((n, d) => n + d.households.estates * 3 + d.households.neighbours + d.households.tenants, 0), let_ = openDecrees(w2, "lease", "rents").length > 0, stalls = openDecrees(w2, "market", "measures").length > 0, upkeep = monthlyUpkeep(w2);
   if (paidFromOutside(w2)) return [{ id: "chest", name: recordOf(w2).status === "command-post" ? "From the army\u2019s chest" : "From Rome\u2019s chest", coins: upkeep + 15, from: -1 }];
   return [
-    { id: "rents", name: let_ ? "Rents on public land" : "Old rents, half of them paid", coins: Math.floor((30 + Math.min(90, farms)) * (let_ ? 100 : 55) / 100), from: 3 },
-    { id: "dues", name: stalls ? "Stalls and measures" : "Stalls", coins: Math.floor((8 + w2.population / 40) * Math.min(2, works3(w2, ["market", "macellum"])) * (stalls ? 3 : 2) / 2), from: 2 },
-    { id: "harbour", name: "Harbour dues", coins: (works3(w2, ["landing"]) ? 10 : 0) + 14 * Math.min(2, works3(w2, ["harbor"])) + 16 * works3(w2, ["emporium"]), from: 2 },
-    { id: "fines", name: "Fines and entry gifts", coins: 6 + Math.floor(w2.population / 100), from: 3 }
-  ].map((x) => ({ ...x, coins: Math.floor(x.coins * duesPaid(w2) / 100) })).filter((x) => x.coins > 0);
+    { id: "rents", name: let_ ? "Rents on public land" : "Old rents, half of them paid", coins: Math.floor((30 + Math.min(90, farms)) * (let_ ? 100 : 55) / 100), from: 3, by: "lease" },
+    { id: "dues", name: stalls ? "Stalls and measures" : "Stalls", coins: Math.floor((8 + w2.population / 40) * Math.min(2, works3(w2, ["market", "macellum"])) * (stalls ? 3 : 2) / 2), from: 2, by: "market" },
+    { id: "harbour", name: "Harbour dues", coins: (works3(w2, ["landing"]) ? 10 : 0) + 14 * Math.min(2, works3(w2, ["harbor"])) + 16 * works3(w2, ["emporium"]), from: 2, by: "market" },
+    { id: "fines", name: "Fines and entry gifts", coins: 6 + Math.floor(w2.population / 100), from: 3, by: "justice" }
+  ].map((x) => ({ ...x, coins: Math.floor(x.coins * duesPaid(w2) * yieldOf(w2, x.by) / 1e4) })).filter((x) => x.coins > 0);
 }
 function revenueMonth(w2) {
   let sum2 = 0;
@@ -59602,10 +59741,10 @@ function dealersDay(w2) {
 function armyRations(w2, ctx) {
   if (recordOf(w2).status !== "command-post") return;
   const men2 = w2.cohorts.slice(0, 2), need = men2.map((c3) => Math.max(0, Math.min(c3.count, Math.ceil(c3.count * 3 / 2) - c3.inventory))), all2 = need.reduce((a, b) => a + b, 0), port = EMPORIA.find((e2) => e2.name === "Syracuse"), open5 = sailing(w2, port) !== null && danger(w2, port).percent < 40;
-  const drawn = open5 ? 0 : Math.min(all2, Math.floor(w2.grain / 3)), given = open5 ? all2 : drawn;
-  if (drawn) {
-    w2.grain -= drawn;
-    w2.stats.grainLedger.rations += drawn;
+  const drawn2 = open5 ? 0 : Math.min(all2, Math.floor(w2.grain / 3)), given = open5 ? all2 : drawn2;
+  if (drawn2) {
+    w2.grain -= drawn2;
+    w2.stats.grainLedger.rations += drawn2;
   }
   let rest = given;
   for (const [i, c3] of men2.entries()) {
@@ -60559,8 +60698,8 @@ function settleCase(w2, c3, id2, by, ctx) {
     if (d) ctx.resolvePetition(w2, d, id2);
     const gain = w2.factions.reduce((n, f, i) => n + f.support - before[i], 0), p2 = personOf(w2, by);
     if (p2) p2.standing = fit(p2.standing + Math.sign(gain) * Math.min(3, Math.abs(gain) >> 1), 0, 100);
+    if (affairNow(w2, c3) !== "house") judged(w2, Math.sign(w2.factions[0].support - before[0]), c3.seen);
   } else {
-    const step4 = stepOf(c3);
     if (o2.coins) w2.treasury = Math.max(0, w2.treasury - o2.coins);
     if (o2.grain) {
       const q = Math.min(w2.grain, o2.grain);
@@ -60582,8 +60721,8 @@ function settleCase(w2, c3, id2, by, ctx) {
         if (skill) p2.skills[skill] = fit(p2.skills[skill] + (c3.seen ? 2 : 1), 0, 100);
       }
     }
+    if (o2.fair && affairNow(w2, c3) !== "house") judged(w2, Math.sign(o2.fair), c3.seen);
     o2.effect?.(w2, c3, ctx);
-    void step4;
   }
   c3.outcome = { decidedBy: by, option: id2, day: w2.day };
   c3.log = [...c3.log ?? [], { by, option: id2, day: w2.day }].slice(-8);
@@ -60706,8 +60845,8 @@ function sales(w2, ctx) {
   if (w2.day % 8) return;
   const m = mandateFor(w2, "spend") ?? mandateFor(w2, "market");
   if (!m) return;
-  const d = openDecrees(w2, "spend", "store")[0], poor = w2.society.groups.filter((g) => g.cohort < 2 && g.food < 80);
-  if (!d || !poor.length) return;
+  const d = openDecrees(w2, "spend", "store")[0], poor2 = w2.society.groups.filter((g) => g.cohort < 2 && g.food < 80);
+  if (!d || !poor2.length) return;
   const q = Math.min(left(d).grain, w2.grain - m.reserve, 60);
   if (q > 0 && ctx.act(w2, you(w2), { type: "release", quantity: q }, m.to).ok) {
     m.log.push({ caseId: "market", option: `${q} grain`, day: w2.day });
@@ -60869,10 +61008,10 @@ var context = (w2, base2) => {
 var BASE = Object.freeze({ debt: { relief: { support: [8, -4, 0], coins: 180 }, defer: { support: [-5, 0, 0] } }, harvest: { ration: { support: [3, -1, 0] }, watch: { support: [0, 2, 0] } }, festival: { fund: { support: [6, 0, 10], coins: 100 }, postpone: { support: [0, 0, -5] } }, woodland: { protect: { support: [0, -1, 2] }, work: { support: [1, 1, 0] } }, crowding: { credit: { support: [3, 1, 0], coins: 120 }, wait: { support: [0, 1, 0] } }, levy: { accept: { influence: 6 }, refuse: { support: [2, -6, 0], coins: 200, defaulted: true } } });
 var OWN2 = /* @__PURE__ */ new Set(["rival-feast", "rival-suit", "rival-bid"]);
 var privately = (w2, d, ctx, run) => whole(w2, () => OWN2.has(d.kind) ? byFamily(w2, ctx, run) : run());
-var FULL = Object.freeze({ construct: true, spend: true, tax: true, trade: true, ritual: true, levy: true });
+var FULL2 = Object.freeze({ construct: true, spend: true, tax: true, trade: true, ritual: true, levy: true });
 function whole(w2, run) {
   const kept2 = w2.authority;
-  w2.authority = { ...FULL };
+  w2.authority = { ...FULL2 };
   try {
     return run();
   } finally {
@@ -60954,14 +61093,17 @@ function beginPolity(w2, options, base2) {
     merchants: [],
     cargoes: [],
     stakes: [],
-    nextCargo: 0
+    nextCargo: 0,
+    justice: 50,
+    regard: null,
+    springs: 0
   };
   Object.assign(w2, { desk: { cases: [], mandates: [] }, agenda: [], people: [], obligations: [], country: [], familia: null, fate: { town: null, house: null, warnings: [], past: [], over: false } });
   const landed = w2.society.groups.filter((g) => g.cohort === 3 && g.legalCondition === "freeborn").sort((a, b) => b.count - a.count)[0], heads = Math.max(1, Math.min(HOUSE_HEADS, landed.count - 1)), before = w2.society.nextGroup;
   splitTenantFamily(w2, landed.id, `The house of ${player2(w2).name.split(" ")[1] ?? player2(w2).name}`, heads);
-  const mine = w2.society.groups.find((g) => g.id === `g${before}`), share2 = Math.floor((landed.wealth + mine.wealth) / PURSE_SHARE);
-  landed.wealth += mine.wealth - share2;
-  mine.wealth = share2;
+  const mine = w2.society.groups.find((g) => g.id === `g${before}`), share3 = Math.floor((landed.wealth + mine.wealth) / PURSE_SHARE);
+  landed.wealth += mine.wealth - share3;
+  mine.wealth = share3;
   player2(w2).group = mine.id;
   mine.tenure = "owner";
   const farm = w2.society.tenures.find((t) => t.owner === landed.id && !t.tenant);
@@ -60978,6 +61120,7 @@ function beginPolity(w2, options, base2) {
   publish(w2);
   base2.refresh();
   w2.constitution.peak = w2.population;
+  seedRegard(w2);
   open3(w2, "dawn-visitor", {}, context(w2, base2));
   base2.report("politics", titleOf(w2, councilId(w2) ?? Object.keys(rec2.bodies)[0]), rec2.summary, "significant");
 }
@@ -61008,6 +61151,7 @@ var SHARES = Object.freeze({ default: [52, 31, 11, 6], "latin-colony": [54, 28, 
 function publish(w2) {
   const s = w2.society, o2 = s.offices.find((x) => x.id === s.primaryOffice);
   if (o2) o2.holder = yourOffices(w2).some((id2) => officeDef(w2, id2).decides) ? s.player : "fabia";
+  w2.settlement.world.enslaved = s.groups.find((g) => g.legalCondition === "enslaved")?.count ?? 0;
   w2.authority = bridge(w2);
   syncName(w2);
 }
@@ -61054,11 +61198,14 @@ function polityDay(w2, base2) {
     estateMonth(w2);
     unrestMonth(w2, ctx);
     merchantsMonth(w2, ctx);
+    yardsMonth(w2);
+    regardMonth(w2, ctx);
     letter(w2, ctx);
     const mine = yourOffices(w2).map((o2) => holdersOf(w2, o2).find((h) => h.holder === you(w2)).until).filter(Boolean);
     if (mine.length && officeAnswers(w2)) g.auditDue = Math.min(...mine) - 6;
   }
   if (doy2 === 0) {
+    regardYear(w2, ctx);
     peopleYear(w2, ctx);
     familiaYear(w2, ctx);
     dutiesYear(w2, ctx);
@@ -61297,7 +61444,7 @@ function validatePolity(w2, must, record6) {
     record6(d, "id name daysFromTown households grain men debt mood lastSeen fields");
     must(int6(d.grain, 0, 1e7) && int6(d.debt, 0, 1e7) && int6(d.mood, 0, 100) && Object.values(d.households).every((n) => int6(n, 0, 1e6)), "district");
   }
-  for (const v2 of [validateFields, validateContracts, validateUnrest, validateBillets, validateAudience, validateMerchants]) v2(w2, must, record6, int6);
+  for (const v2 of [validateFields, validateContracts, validateUnrest, validateBillets, validateAudience, validateMerchants, validateRegard]) v2(w2, must, record6, int6);
   const b = bridge(w2);
   must(Object.keys(b).every((k) => b[k] === w2.authority[k]), "office authority");
 }
@@ -61325,6 +61472,26 @@ var ABSENT = Object.freeze({
   "ostia-240-harbour": ["emporium", "dyeworks", "fishery"],
   "ostia-218": []
 });
+var STATES = Object.freeze({
+  "cosa-197": { built: ["cistern", "tower"], ruins: 5 },
+  "tarraco-197": { built: ["wall"] },
+  "fregellae-209": { built: ["comitium", "curia", "wall"] },
+  "fregellae-177": { built: ["comitium", "curia", "wall", "baths", "temple"] },
+  "alba-209": { built: ["comitium", "tower"] },
+  "alba-167": { built: ["comitium", "curia", "tower", "cistern"] },
+  "alba-91": { built: ["comitium", "curia", "tower", "cistern", "basilica", "macellum", "temple"] },
+  "paestum-216": { built: ["comitium", "curia"] },
+  "brundisium-200": { built: ["temple", "barracks", "wall"] },
+  "placentia-190": { ruins: 11 },
+  "aquileia-169": { built: ["curia"] },
+  "puteoli-105": { built: ["temple", "harbor", "warehouse", "curia"] },
+  "narbo-45": { built: ["curia", "warehouse", "bakery", "tavern"] },
+  "carthage-44": { ruins: 6 },
+  "corinth-44": { ruins: 9 },
+  "sinope-45": { built: ["harbor", "shipyard", "wall", "curia"] },
+  "agyrium-73": { built: ["theatre", "curia", "temple"] },
+  "carteia-171": { built: ["wall"] }
+});
 function prepareGround2(w2, options) {
   const rec2 = recordFor(options, w2.startYearBCE);
   if (!rec2) return;
@@ -61337,6 +61504,30 @@ function prepareGround2(w2, options) {
   const homes2 = w2.map.tiles.filter((t) => defs[t.building?.type]?.role === "housing").sort((a, b) => Math.hypot(a.x - forum.x, a.y - forum.y) - Math.hypot(b.x - forum.x, b.y - forum.y) || a.id - b.id), size = w2.content.scenarios[w2.options.scenario].initial.districtHouse ?? 28, people = w2.cohorts.reduce((n, c3) => n + c3.count, 0);
   for (const t of homes2.slice(Math.max(4, Math.ceil(people * 118 / 100 / size)))) clear(t);
   for (const t of w2.map.tiles) if (t.building?.type === "annex" && gone2.has(t.building.of)) t.building = null;
+  const state = STATES[rec2.id];
+  if (!state || w2.content.scenarios[w2.options.scenario].initial.settling === void 0) return;
+  const { width, tiles } = w2.map, at4 = (x, y) => x >= 0 && y >= 0 && x < width && y < w2.map.height ? tiles[y * width + x] : null, away2 = (t) => Math.hypot(t.x - forum.x, t.y - forum.y), open5 = (t) => !!t && t.terrain === "grass" && !t.building && !t.road && t.estateId === void 0 && t.owner !== "sacred";
+  const beside = (t) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([x, y]) => at4(t.x + x, t.y + y)?.road), near7 = tiles.filter((t) => open5(t) && away2(t) >= 2 && away2(t) < 22).sort((a, b) => away2(a) - away2(b) || a.id - b.id), water = (t) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([x, y]) => at4(t.x + x, t.y + y)?.terrain === "water");
+  const raise = (t, type, condition = 100) => {
+    t.building = { type, progress: 100, level: 1, condition };
+  };
+  for (const type of state.built ?? []) {
+    const def2 = defs[type];
+    if (!def2) continue;
+    const big = def2.footprint === 2, block2 = (t2) => big ? [t2, at4(t2.x + 1, t2.y), at4(t2.x, t2.y + 1), at4(t2.x + 1, t2.y + 1)] : [t2], shore = ["harbor", "shipyard", "landing"].includes(def2.role), edge = ["wall", "tower", "barracks"].includes(type);
+    const pool = shore ? tiles.filter((t2) => open5(t2) && water(t2) && away2(t2) < 40).sort((a, b) => away2(a) - away2(b) || a.id - b.id) : edge ? near7.filter((t2) => away2(t2) >= 7) : near7, t = pool.find((x) => block2(x).every(open5) && (shore || block2(x).some(beside))) ?? pool.find((x) => block2(x).every(open5));
+    if (!t) continue;
+    raise(t, type);
+    t.owner = "public";
+    if (big) for (const o2 of block2(t).slice(1)) {
+      o2.owner = "public";
+      o2.building = { type: "annex", progress: 100, level: 1, condition: 100, of: t.id };
+    }
+  }
+  for (const t of near7.filter((t2) => open5(t2) && away2(t2) >= 3 && beside(t2)).slice(0, state.ruins ?? 0)) {
+    raise(t, "housing", 0);
+    t.owner = "private";
+  }
 }
 
 // src/sieges.js
@@ -61367,10 +61558,10 @@ var SIEGES = Object.freeze([
   e("Heraclea Pontica", 31, 100, 4, "raid", "held", 0, "Adiatorix the Galatian", "Adiatorix has attacked the Roman settlers of Heraclea by night and killed them. He says that Antony allowed it.", "Strabo 12.3.6"),
   e("Patrae", 31, 200, 5, "siege", "taken", 60, "Agrippa", "Agrippa has beaten Antony\u2019s ships off Patrae and taken the town.", "Dio 50.13; Velleius 2.84")
 ]);
-var YEAR8 = 360;
+var YEAR9 = 360;
 var siegeOn = (w2, name) => {
-  const year3 = w2.startYearBCE - Math.floor(w2.day / YEAR8);
-  return SIEGES.find((s) => s.town === name && s.year === year3 && s.day === w2.day % YEAR8);
+  const year3 = w2.startYearBCE - Math.floor(w2.day / YEAR9);
+  return SIEGES.find((s) => s.town === name && s.year === year3 && s.day === w2.day % YEAR9);
 };
 
 // src/visit.js
@@ -61543,7 +61734,7 @@ function validateVisit(w2, must, record6) {
 }
 
 // src/peers.js
-var YEAR9 = 360;
+var YEAR10 = 360;
 var RUIN = 720;
 var hasPeers = (w2) => w2.options?.civicRevision === "civic-v7";
 var int8 = (v2, a, b) => Number.isSafeInteger(v2) && v2 >= a && v2 <= b;
@@ -61570,8 +61761,8 @@ var eat = (w2, n, q) => {
   n.grain -= q;
   w2.stats.regionalConsumed += q;
 };
-var shrink = (n, share2) => {
-  n.population = Math.max(60, n.population - Math.floor(n.population * share2 / 100));
+var shrink = (n, share3) => {
+  n.population = Math.max(60, n.population - Math.floor(n.population * share3 / 100));
 };
 var ch2 = (id2, label, description, o2 = {}) => ({ id: id2, label, description, ...o2 });
 var give2 = (w2, n, q) => {
@@ -61741,10 +61932,10 @@ function quarrelMonth(w2, ctx) {
   if (!put2(w2, "peer-quarrel", { i, j, a: w2.neighbors[i].name, b: w2.neighbors[j].name, cause: CAUSES2[cause] }, ctx)) ctx.report("region", `${w2.neighbors[i].name} and ${w2.neighbors[j].name} fall out`, `They cannot agree about ${CAUSES2[cause]}.`);
 }
 function townMonth(w2, i, ctx) {
-  const n = w2.neighbors[i], p2 = w2.peers.towns[i], year3 = Math.floor(w2.day / YEAR9), rome3 = n.name === "Roma";
+  const n = w2.neighbors[i], p2 = w2.peers.towns[i], year3 = Math.floor(w2.day / YEAR10), rome3 = n.name === "Roma";
   if (!p2.hunger) eat(w2, n, Math.floor(n.population / 5));
   eat(w2, n, Math.max(0, n.grain - n.population * 14));
-  if (w2.day % YEAR9 === 150 && !rome3 && dice(w2, "peer-blight", year3 * 4 + i, 100) < 14) {
+  if (w2.day % YEAR10 === 150 && !rome3 && dice(w2, "peer-blight", year3 * 4 + i, 100) < 14) {
     eat(w2, n, Math.floor(n.grain * (45 + dice(w2, "peer-blight-share", year3 * 4 + i, 30)) / 100));
     ctx.report("region", `A bad harvest at ${n.name}`, "Rust in the wheat, and then rain on the sheaves. Their barns are not half full.", "significant");
   }
@@ -62339,8 +62530,8 @@ function haul(w2, work5) {
   const sites = builtTiles(w2).filter(functioning), markets2 = sites.filter((t) => t.building.type === "market");
   const queue = [...markets2], prev = new Map(markets2.map((t) => [t, null]));
   const origins = sites.filter((t) => t.building.type === work5);
-  const sources2 = origins.length ? origins : sites.filter((t) => ["landing", "emporium", "granary"].includes(t.building.type));
-  const targets = new Set(sources2);
+  const sources3 = origins.length ? origins : sites.filter((t) => ["landing", "emporium", "granary"].includes(t.building.type));
+  const targets = new Set(sources3);
   for (let i = 0; i < queue.length; i++) {
     const t = queue[i];
     for (const n of neighbours(w2.map, t)) {
@@ -62356,7 +62547,7 @@ function haul(w2, work5) {
       }
     }
   }
-  return { path: [], from: sources2[0], to: markets2[0], local: !!origins.length };
+  return { path: [], from: sources3[0], to: markets2[0], local: !!origins.length };
 }
 function quote(w2, slot2, supply2) {
   const good = offers(w2)[slot2], [work5, qty, input, units2, name] = lots2[good], route2 = haul(w2, work5);
@@ -62532,18 +62723,18 @@ function enlargeMap(w2, atlas, size) {
 }
 
 // src/society-food.js
-var WAGES = Object.freeze([420, 200, 500, 400]);
+var WAGES2 = Object.freeze([420, 200, 500, 400]);
 var CUT = "Bread is not reaching the table";
 var HIRED = 70;
 var RESERVE = Object.freeze([12, 20, 60, 400]);
 function householdFoodMarket(w2, { markets: markets2, well, buyFood: buyFood2, report: report3, context: context2 }) {
   reconcileSociety(w2);
   const groups = w2.society.groups, settlements = [], creditor = groups.find((g) => g.cohort === 3);
-  const supply2 = townSupply(w2), share2 = supply2?.share ?? 100, water = supply2 ? supply2.water === 100 : well;
-  if (share2 < 100 && !w2.events.some((e2) => e2.title === CUT && w2.day - e2.day < 90)) report3("economy", CUT, supplyFault(supply2) + " Homes get " + share2 + "% of the usual bread.", "urgent");
+  const supply2 = townSupply(w2), share3 = supply2?.share ?? 100, water = supply2 ? supply2.water === 100 : well;
+  if (share3 < 100 && !w2.events.some((e2) => e2.title === CUT && w2.day - e2.day < 90)) report3("economy", CUT, supplyFault(supply2) + " Homes get " + share3 + "% of the usual bread.", "urgent");
   const priorShare = provincialShare(w2), lean = leanSeason(w2);
   for (const c3 of w2.cohorts) {
-    const gs = groups.filter((g) => g.cohort === c3.id), wage = Math.floor(c3.count * (lean && c3.id === 0 ? w2.options.difficulty === "hard" ? 160 : 200 : WAGES[c3.id]) * (c3.id === 0 && markets2 ? 110 : 100) / 1e4);
+    const gs = groups.filter((g) => g.cohort === c3.id), wage = Math.floor(c3.count * (lean && c3.id === 0 ? w2.options.difficulty === "hard" ? 160 : 200 : WAGES2[c3.id]) * (c3.id === 0 && markets2 ? 110 : 100) / 1e4);
     const earned2 = Math.floor(wage * Math.max(50, 100 - Math.floor(w2.activeLevy * 100 / Math.max(1, w2.baseLabor))) / 100), wages = allocate(earned2, gs.map((g) => g.count));
     if (c3.id === 0 && creditor) {
       const hired = Math.min(creditor.wealth, Math.floor(earned2 * HIRED / 100));
@@ -62569,7 +62760,7 @@ function householdFoodMarket(w2, { markets: markets2, well, buyFood: buyFood2, r
   advanceSociety(w2, context2);
   const relief = targetedRelief(w2) && w2.ration && w2.grain > 0;
   if (!relief && w2.ration && w2.grain > 0) {
-    const q = Math.min(w2.grain, w2.population * 2), poor = groups.filter((g) => g.count > 0 && g.wealth < g.count * 20), eligible2 = poor.length ? poor : groups;
+    const q = Math.min(w2.grain, w2.population * 2), poor2 = groups.filter((g) => g.count > 0 && g.wealth < g.count * 20), eligible2 = poor2.length ? poor2 : groups;
     const shares = allocate(q, eligible2.map((g) => g.count));
     eligible2.forEach((g, i) => g.inventory += shares[i]);
     w2.grain -= q;
@@ -62585,7 +62776,7 @@ function householdFoodMarket(w2, { markets: markets2, well, buyFood: buyFood2, r
     const need = g.count * 3;
     let fed2 = Math.min(need, g.inventory);
     g.inventory -= fed2;
-    const missing = Math.min(need - fed2, Math.floor(need * share2 / 100)), stock3 = () => w2.estates.reduce((n, e2) => n + Math.max(0, e2.grain - e2.seed), 0);
+    const missing = Math.min(need - fed2, Math.floor(need * share3 / 100)), stock3 = () => w2.estates.reduce((n, e2) => n + Math.max(0, e2.grain - e2.seed), 0);
     if (legalPopulations(w2) && g.legalCondition === "enslaved") {
       const controller = groups.find((x) => x.id === g.controller), q = Math.min(controller.wealth, Math.max(0, Math.ceil(Math.min(missing, stock3()) * w2.price / 100) - g.wealth));
       controller.wealth -= q;
@@ -62600,7 +62791,7 @@ function householdFoodMarket(w2, { markets: markets2, well, buyFood: buyFood2, r
       purchase = Math.min(missing, Math.floor(g.wealth * 100 / w2.price), stock3());
     }
     fed2 += buyFood2(g, purchase, settlements);
-    meals.push({ g, need, fed: fed2, purchase, borrowed, limited: fed2 < need && stock3() === 0, cut: share2 < 100 && fed2 < need && purchase === missing });
+    meals.push({ g, need, fed: fed2, purchase, borrowed, limited: fed2 < need && stock3() === 0, cut: share3 < 100 && fed2 < need && purchase === missing });
     const claims = w2.society.loans.filter((l) => l.borrower === g.id && l.status !== "paid").reduce((n, l) => n + l.principal, 0);
     const unsecured = Math.max(0, g.debt - claims);
     if (unsecured && g.wealth > g.count * 5 && g !== creditor && (!legalPopulations(w2) || g.legalCondition !== "enslaved")) {
@@ -63320,7 +63511,7 @@ function syntax(c3, w2) {
   if (type === "signal") return canSignal(w2) && Object.keys(c3).length === 2 && Object.hasOwn(c3, "tile") && int9(c3.tile, 0, w2.map.tiles.length - 1);
   if (type === "water") return waterAvailable(w2) && Object.keys(c3).length === 2 && Object.hasOwn(c3, "tile") && int9(c3.tile, 0, w2.map.tiles.length - 1);
   if (type === "fair") return canFair(w2) && Object.keys(c3).length === 3 && Object.hasOwn(c3, "slot") && Object.hasOwn(c3, "supply") && int9(c3.slot, 0, 3) && typeof c3.supply === "boolean";
-  if (type === "quarter") return Object.keys(c3).length === 3 && Object.hasOwn(c3, "tile") && Object.hasOwn(c3, "duty") && typeof c3.duty === "string" && int9(c3.tile, 0, w2.map.tiles.length - 1) && canPost(w2, c3.duty);
+  if (type === "quarter") return Object.keys(c3).length === (Object.hasOwn(c3, "to") ? 4 : 3) && (!Object.hasOwn(c3, "to") || governed(w2) && int9(c3.to, 0, w2.map.tiles.length - 1)) && Object.hasOwn(c3, "tile") && Object.hasOwn(c3, "duty") && typeof c3.duty === "string" && int9(c3.tile, 0, w2.map.tiles.length - 1) && canPost(w2, c3.duty);
   if (type === "retainer") return newContracts(w2) && Object.keys(c3).length === 2 && Object.hasOwn(c3, "route") && int9(c3.route, 0, w2.routes.length - 1);
   if (type === "field") return newContracts(w2) && Object.keys(c3).length === 3 && int9(c3.estate, 0, 19) && ["hands", "manure", "seed"].includes(c3.task);
   if (type === "convoy") return Object.keys(c3).length === 10 && int9(c3.limit, 0, 1e9) && w2.routes.length === 8 && w2.routes.every((r) => Object.hasOwn(c3, "r" + r.id) && int9(c3["r" + r.id], 0, 1e4)) && w2.routes.some((r) => c3["r" + r.id] > 0);
@@ -63485,7 +63676,7 @@ function validateOrder(w2, c3) {
     return reason ? fail9("FAIR", reason) : null;
   }
   if (type === "quarter") {
-    const reason = postIssue(w2, c3.tile, c3.duty);
+    const reason = postIssue(w2, c3.tile, c3.duty, c3.to);
     return reason ? fail9("QUARTER", reason) : null;
   }
   if (type === "retainer") {
@@ -63579,11 +63770,11 @@ function validateOrder(w2, c3) {
       return !w2.authority.spend || !int9(c3.quantity, 1) || c3.quantity > w2.grain ? fail9("GRAIN", "Release a positive quantity actually held in the public granary.") : null;
     case "convoy": {
       if (!w2.authority.spend || !w2.authority.trade) return fail9("AUTHORITY", "Only a magistrate with spending and trading powers may hire carriers.");
-      const loads = convoyLoads(w2, c3);
-      if (loads.some((l) => !l.plan)) return fail9("CAPACITY", "A carrier cannot take that load today. Check free space and onward passage.");
-      for (const n of w2.neighbors) if (loads.filter((l) => l.from === n.id).reduce((q, l) => q + l.quantity, 0) > n.grain)
+      const loads2 = convoyLoads(w2, c3);
+      if (loads2.some((l) => !l.plan)) return fail9("CAPACITY", "A carrier cannot take that load today. Check free space and onward passage.");
+      for (const n of w2.neighbors) if (loads2.filter((l) => l.from === n.id).reduce((q, l) => q + l.quantity, 0) > n.grain)
         return fail9("STOCK", n.name + " cannot supply the whole order. No coin has changed hands.");
-      const bill = loads.reduce((total, l) => total + tradeCost(w2.neighbors[l.from], { freight: l.plan.cost }, l.quantity), 0);
+      const bill = loads2.reduce((total, l) => total + tradeCost(w2.neighbors[l.from], { freight: l.plan.cost }, l.quantity), 0);
       if (c3.limit && bill > c3.limit) return fail9("LIMIT", "The sellers ask more than your limit. No grain or money moved.");
       return bill > w2.treasury ? fail9("FUNDS", "The treasury cannot cover all the grain and freight. No carriers hired.") : null;
     }
@@ -63766,7 +63957,7 @@ function apply2(w2, c3) {
       break;
     }
     case "construction.cancel": {
-      const t = w2.map.tiles[c3.tile], d = getBuildings(w2)[t.building.type], share2 = (100 - t.building.progress) / 100, back2 = (q) => Math.floor((q ?? 0) * share2);
+      const t = w2.map.tiles[c3.tile], d = getBuildings(w2)[t.building.type], share3 = (100 - t.building.progress) / 100, back2 = (q) => Math.floor((q ?? 0) * share3);
       w2.treasury += back2(d.cost);
       w2.timber += back2(d.timber);
       w2.stone += back2(d.stone);
@@ -63875,9 +64066,9 @@ function release(w2, q, key) {
   const eligible2 = recipients.length ? recipients : w2.cohorts, total = eligible2.reduce((n, c3) => n + c3.count, 0);
   let left2 = q;
   for (let i = 0; i < eligible2.length; i++) {
-    const c3 = eligible2[i], share2 = i === eligible2.length - 1 ? left2 : Math.floor(q * c3.count / Math.max(1, total));
-    c3.inventory += share2;
-    left2 -= share2;
+    const c3 = eligible2[i], share3 = i === eligible2.length - 1 ? left2 : Math.floor(q * c3.count / Math.max(1, total));
+    c3.inventory += share3;
+    left2 -= share3;
   }
   report2(w2, "economy", "Grain reaches households", q + " units transferred from the public reserve.");
 }
@@ -64088,7 +64279,7 @@ function households(w2) {
       w2.cohorts[3].wealth += pay4;
     }
     if (c3.debt) c3.debt += Math.min(Math.floor(c3.debt / 100), Math.max(0, c3.count * 32 - c3.debt));
-    c3.health = clamp(c3.health + (c3.food >= 85 ? 1 : -3) + (complete2(w2, "well") ? 1 : -2), 10, 100);
+    c3.health = clamp(c3.health + (c3.food >= 85 ? 1 : -3) + (governed(w2) ? Math.floor(watered(w2) / 50) - 1 : complete2(w2, "well") ? 1 : -2), 10, 100);
     if (c3.food < 35 && c3.count > 5) {
       const leaving = Math.max(1, Math.floor(c3.count / 100));
       c3.count -= leaving;
@@ -64107,12 +64298,13 @@ var settlingDue = (w2) => {
 function privateInvestment(w2) {
   w2.privateReviews++;
   const crowded = w2.population * 100 >= w2.housing * 85;
-  if (!crowded && !settlingDue(w2) && !w2.constitution?.arrivals.town || w2.labor < 24 || w2.cohorts[3].wealth < 400) return;
+  const settling = !!w2.constitution?.arrivals.town || crowded && lotsOpen(w2);
+  if (!crowded && !settlingDue(w2) && !settling || w2.labor < 24 || w2.cohorts[3].wealth < 400) return;
   if (builtTiles(w2).filter((t2) => t2.building.private && t2.building.progress < 100).length >= (w2.constitution?.arrivals.town ? 4 : 1)) return;
   const starts = builtTiles(w2).filter((t2) => role2(w2, t2.building.type) === "forum" && t2.building.progress === 100 && t2.building.condition >= 25).flatMap((t2) => [t2.id, ...adjacent(w2, t2).map((n) => n.id)]);
   const reached = connectedRoads(w2.map, starts);
   const lot = (t2) => t2.terrain === "grass" && !t2.building && !t2.road, ready = w2.map.tiles.find((t2) => t2.owner === "private" && lot(t2) && hasRoadAccess(w2.map, t2.id, reached));
-  if (w2.constitution?.arrivals.town && (!ready || w2.timber < getBuildings(w2).housing.timber || w2.stone < getBuildings(w2).housing.stone)) {
+  if (settling && (!ready || w2.timber < getBuildings(w2).housing.timber || w2.stone < getBuildings(w2).housing.stone)) {
     settlerHouse(w2, ready ?? allotted(w2, starts, lot), crowded);
     return;
   }
@@ -64742,7 +64934,7 @@ function validateSchema(w2) {
   }
   for (const e2 of w2.queue) {
     record5(e2, "day phase priority seq type data");
-    record5(e2.data, e2.type === "furrow" ? "estate task water score elapsed" : ["water", "signal"].includes(e2.type) ? "tile" : e2.type === "fair" ? "slot" : e2.type === "quarter" ? "tile duty" : e2.type === "retainer" ? "route" : e2.type === "field" ? "estate task" : ["construction"].includes(e2.type) ? "tile" : ["arrival", "decisionExpire"].includes(e2.type) ? "id" : e2.type === "errand" ? "command sent" : "");
+    record5(e2.data, e2.type === "furrow" ? "estate task water score elapsed" : ["water", "signal"].includes(e2.type) ? "tile" : e2.type === "fair" ? "slot" : e2.type === "quarter" ? e2.data.to === void 0 ? "tile duty" : "tile duty to" : e2.type === "retainer" ? "route" : e2.type === "field" ? "estate task" : ["construction"].includes(e2.type) ? "tile" : ["arrival", "decisionExpire"].includes(e2.type) ? "id" : e2.type === "errand" ? "command sent" : "");
     if (e2.type === "errand") requireState2(syntax({ type: "errand", command: e2.data.command }, w2) && int9(e2.data.sent, 0, w2.day) && e2.day > w2.day && e2.day === e2.data.sent + errandDays(w2, e2.data.command), "errand on the road");
     if (e2.type === "construction") requireState2(e2.day === w2.day + 1, "construction schedule");
     if (e2.type === "decisionExpire") requireState2(typeof e2.data.id === "string" && /^petition-\d+$/.test(e2.data.id) && int9(Number(e2.data.id.slice(9)), 0, w2.nextDecision - 1) && e2.day <= w2.day + 90, "expiration identity");
@@ -64758,7 +64950,7 @@ function validateSchema(w2) {
   requireState2(orders3.length <= 1 && orders3.every((e2) => canFair(w2) && int9(e2.data.slot, 0, 3) && e2.day === nextFair(w2)), "market order");
   const posts = w2.queue.filter((e2) => e2.type === "quarter");
   requireState2(posts.length <= 2 && new Set(posts.map((e2) => e2.data.tile + "/" + e2.data.duty)).size === posts.length, "duplicate quarter crews");
-  for (const e2 of posts) requireState2(typeof e2.data.duty === "string" && canPost(w2, e2.data.duty) && int9(e2.data.tile, 0, w2.map.tiles.length - 1) && e2.day <= w2.day + watchDays + 1, "quarter duty");
+  for (const e2 of posts) requireState2(typeof e2.data.duty === "string" && canPost(w2, e2.data.duty) && (e2.data.to === void 0 || governed(w2) && e2.data.duty === "fire" && int9(e2.data.to, 0, w2.map.tiles.length - 1)) && int9(e2.data.tile, 0, w2.map.tiles.length - 1) && e2.day <= w2.day + watchDays + 1, "quarter duty");
   const carriers = w2.queue.filter((e2) => e2.type === "retainer");
   requireState2(carriers.length <= 1 && carriers.every((e2) => newContracts(w2) && int9(e2.data.route, 0, w2.routes.length - 1) && e2.day <= w2.day + term), "carrier contract");
   const contracts = fieldJobs(w2);

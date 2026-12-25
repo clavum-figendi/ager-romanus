@@ -39,7 +39,7 @@ export function watchPanel(w){
 // A painting for each dispute, by its site.
 const DISPUTE_ART={channel:'dyeworks',lane:'housing',scales:'market',herds:'pasture',debtor:'smithy',porters:'warehouse',freedman:'pottery',ruts:'road',pyre:'necropolis',gleaners:'tenant-harvest',granary:'granary',camp:'generated-colony',survey:'lesson-4'};
 import {sceneArtURL} from './city-sprites.js';
-import {streetCase,caseIssue,streetOrder,gateIssue,patrol} from './street-business.js';
+import {streetCase,caseIssue,streetOrder,gateIssue,patrol,walkers} from './street-business.js';
 export function docketPanel(w){
  const h=streetCase(w);
  if(!h)return '';
@@ -54,7 +54,7 @@ function gatePanel(w){
  const barred=streetOrder(w,'civic.gates'),active=barred?.command.barred,route=patrol(w);
  const why=gateIssue(w,{type:'civic.gates',barred:!active});
  return `<p><button class="secondary" data-action="gate-watch" data-watch="${!active}" ${why?'disabled':''}>${active?'Stand down the extra watch':'Double the gate watch'}</button> ${active?barred.day+60-w.day+' days left':'60 coins · 60 days'} · +10 defence</p>
- <small>${why} ${route.length?'Patrol from the street '+whereabouts(w.map,w.map.tiles[route[0]])+' to the one '+whereabouts(w.map,w.map.tiles[route.at(-1)])+' · '+(streetOrder(w,'civic.patrol').day+60-w.day)+' days left. ':''}Select two streets on the town map to post a fire patrol.</small>`;
+ <small>${why} ${route.length?'Patrol from the street '+whereabouts(w.map,w.map.tiles[route[0]])+' to the one '+whereabouts(w.map,w.map.tiles[route.at(-1)])+' · '+((walkers(w)?.day??streetOrder(w,'civic.patrol').day+60)-w.day)+' days left. ':''}Select two streets on the town map to post a fire patrol.</small>`;
 }
 export function brokerPanel(w){
  if(!w.civic)return '';

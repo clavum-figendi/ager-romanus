@@ -6,7 +6,12 @@ import { yearNow } from './state.js';
 
 const standing = (w, roles) => { const table = roleTable(w); let n = 0; for (const t of builtTiles(w)) if (roles.includes(table.get(t.building.type)) && functioning(t)) n++; return n; };
 const poorFood = w => { const gs = w.society.groups.filter(g => g.cohort < 2 && g.count); return gs.length ? Math.floor(gs.reduce((n, g) => n + g.food * g.count, 0) / gs.reduce((n, g) => n + g.count, 0)) : 100; };
-const thirst = w => Math.max(0, Math.ceil(w.population / 160) - standing(w, ['well', 'cistern'])) * 8;
+/** How many people one public well or cistern serves: a game value. */
+export const WELL_SERVES = 160;
+export const sources = w => standing(w, ['well', 'cistern']);
+/** People who can drink: from the public wells, and from the springs and courtyard wells the town began with. */
+export const drinkers = w => w.constitution.springs + sources(w) * WELL_SERVES;
+const thirst = w => Math.max(0, Math.ceil((w.population - drinkers(w)) / WELL_SERVES)) * 8;
 const p = (affair, name, text, budget, days, wanted, more = {}) => Object.freeze({ affair, name, text, budget, grain: 0, days, wanted, need: () => 0, works: null, ...more });
 export const PURPOSES = Object.freeze({
   running: p('spend', 'Running costs', 'Repairs, clerks, carriers and messengers for the year.', 300, 360, { landed: 4, traders: 4 }, { need: () => 12 }),
@@ -19,7 +24,7 @@ export const PURPOSES = Object.freeze({
   trade: p('works', 'Market and stores', 'Stalls, store-houses and landing places.', 380, 300, { traders: 16, landed: 8, freed: 8, labourers: 4 }, { works: ['market', 'macellum', 'granary', 'landing', 'harbor', 'emporium', 'shipyard', 'warehouse', 'fishery'], need: w => !standing(w, ['market', 'macellum']) || !standing(w, ['granary']) ? 22 : 0 }),
   walls: p('works', 'Walls and towers', 'Stone or earth, and a place to stand on it.', 420, 300, { veterans: 14, old: 8, landed: 4, soldiers: 14, labourers: -2 }, { works: ['wall', 'tower', 'barracks', 'firewatch'], need: w => w.settlement.world.threats.length ? 24 : w.living.war && !standing(w, ['wall', 'tower']) ? 16 : 0 }),
   temple: p('works', 'Temples and public halls', 'A house for a god or for the town’s business.', 520, 360, { women: 12, landed: 8, veterans: 4, labourers: 4, traders: -4 }, { works: ['temple', 'forum', 'basilica', 'curia', 'comitium', 'theatre', 'shrine', 'monument', 'necropolis'], need: w => standing(w, ['temple']) ? 0 : 14 }),
-  yards: p('works', 'Public yards and pits', 'Quarry, wood-yard and clay pit let by the town.', 240, 300, { landed: 6, labourers: 8, traders: 4 }, { works: null }),
+  yards: p('works', 'Public yards and pits', 'Woodcutters and quarrymen paid by the month, so that the town and those who build houses have timber and stone.', 240, 360, { landed: 6, labourers: 10, traders: 8, new: 8, tenants: 4 }, { works: null, need: w => w.timber < 40 || w.stone < 40 ? 16 : 0 }),
   plots: p('lease', 'Mark out plots', 'Surveyors, stones and a list of names.', 120, 180, { new: 24, veterans: 14, tenants: 10, labourers: 10, old: -18, landed: -12 }, { need: w => w.country.some(d => d.households.waiting > 0) ? 14 : 0 }),
   rents: p('lease', 'Let the public land', 'Pasture and lots at a yearly rent, five years at most.', 20, 360, { landed: 10, old: 6, traders: 6, tenants: -4 }, { need: () => 12 }),
   measures: p('market', 'Stalls and measures', 'One set of measures, a fee for each stall, and somebody to look at the scales.', 60, 360, { labourers: 8, smallholders: 8, traders: -4 }, { need: () => 8 }),

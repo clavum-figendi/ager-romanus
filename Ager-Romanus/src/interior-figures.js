@@ -3,18 +3,19 @@
 // loom, stir the pot, write, pray, throw dice, and walk out by the door when they have been answered.
 //
 // The bodies are those of the street (stage/creatures.js) with portrait heads, dressed after the custom of the place:
-//  - the toga or the Greek mantle on citizens who come on business; tunics on men at work, darker stuff on slaves;
+//  - the toga or the Greek mantle on citizens who come on business; tunics on men at work, undyed wool on whoever works, free or not;
 //  - women in a long dress, with a mantle over the head when they pray;
 //  - clean-shaven faces follow an urban fashion, not a universal rule (Varro, Rust. 2.11.10).
 // Presentation only. The figures read a plan and never touch the world.
 import * as THREE from 'three';
 import { headGeometry, faceMap, blink } from './portrait-mesh.js';
-import { Poses, bodyMaterial, troop, part } from './stage/sculpt.js';
+import { Poses, bodyMaterial, sculpt, troop, part } from './stage/sculpt.js';
+import { HEADS, PAINTED_HAIR, standsOut } from './stage/heads.js';
 import { bodyRig, person, CLIPS } from './stage/creatures.js';
-import { mannersOf, dressFor } from './local-life.js';
+import { mannersOf, dressFor, headFor } from './local-life.js';
 
 // Wool as it came: greys and browns for those who work; the rest is dressed from the palette of the place.
-const WORK = ['#6e5a44', '#5b5347', '#75644e', '#4f4a40'], BUN = ['#32251c', '#382519', '#78675c'], ROOM = 24, SEAT = CLIPS.sit(0);
+const WORK = ['#6e5a44', '#5b5347', '#75644e', '#4f4a40'], ROOM = 24, SEAT = CLIPS.sit(0);
 const MEN = { punic: 'punicus', gallic: 'bracatus', iberian: 'sagatus' };
 const hash = text => { let h = 2166136261; for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 const ease = (from, to, k) => from + (to - from) * k, { sin, cos, max, PI } = Math;
@@ -27,6 +28,8 @@ const ACTS = {
   write: u => ({ 1: [.14, 0, 0], 2: [.3, 0, 0], 3: [-.5, 0, -.12], 4: [-1.3, .3, 0], 5: [-.58, 0, .12 + .03 * sin(u * 1.3)], 6: [-1.2 + .04 * sin(u * 6), -.2, 0] }),
   work: u => { const blow = max(0, sin(u * 3.2)); return { 1: [.22, 0, 0], 2: [.24, 0, 0], 3: [-.75, 0, -.08], 4: [-.95, .2, 0], 5: [-.85 - .55 * blow, 0, .05], 6: [-.85 - .3 * blow, 0, 0] }; },
   pray: u => ({ 1: [-.05, 0, 0], 2: [-.26, 0, 0], 3: [-1.75 + .03 * sin(u * .8), 0, .5], 4: [-.75, 0, 0], 5: [-1.75 + .03 * sin(u * .8), 0, -.5], 6: [-.75, 0, 0] }),
+  // On his heels over the nuts, one hand on a knee, the other rolling.
+  play: u => { const roll = max(0, sin(u * 1.4)) ** 3; return { move: [0, -.6, -.06], 0: [.12, 0, 0], 1: [.42, .05 * sin(u * .7), 0], 2: [.12, 0, 0], 3: [-.75, 0, -.1], 4: [-.7, 0, 0], 5: [-1.0 - .3 * roll, 0, .05], 6: [-.25 - .25 * roll, 0, 0], 7: [-2.05, 0, .28], 8: [2.35, 0, 0], 9: [-2.05, 0, -.28], 10: [2.35, 0, 0] }; },
   dice: u => { const shake = max(0, sin(u * 1.1)) ** 6; return { 1: [.14, 0, 0], 2: [.2, 0, 0], 3: [-.45, 0, .1], 4: [-1.2, 0, 0], 5: [-.85 - .25 * shake, 0, 0], 6: [-.95 + .3 * sin(u * 22) * shake, 0, 0] }; }
 };
 /** What the right hand holds: length, radius, colour, and whether it is an extension of the arm or lies across the palm. */
@@ -40,13 +43,14 @@ export function createFigures(scene, seed = 0, world = null, fine = true) {
   const shapeOf = (key, make) => { if (!shapes.has(key)) shapes.set(key, keep(make())); return shapes.get(key); }, silent = o => { o.raycast = () => {}; return o; };
 
   function build(p) {
-    const h = hash(`${seed}/${p.id}`), woman = p.role === 'woman' || p.dress === 'palla' || p.dress === 'workwoman', seated = p.pose === 'sit', index = (woman ? 3 : 0) + h % 3;
-    const kind = woman ? p.act === 'pray' || p.dress === 'palla' && h % 3 ? 'palla' : 'chiton' : p.dress === 'toga' ? manner.culture === 'hellenic' && h % 2 ? 'himation' : 'toga' : MEN[manner.culture] ?? 'tunica';
+    const h = hash(`${seed}/${p.id}`), woman = p.role === 'woman' || p.dress === 'palla' || p.dress === 'workwoman', seated = p.pose === 'sit', young = p.role === 'child';
+    const kind = young ? 'tunica' : woman ? p.act === 'pray' || p.dress === 'palla' && h % 3 ? 'palla' : 'chiton' : p.dress === 'toga' ? manner.culture === 'hellenic' && h % 2 ? 'himation' : 'toga' : MEN[manner.culture] ?? 'tunica';
     const [tunic, mantle, , skin] = dressFor(manner, kind, h % 8192), root = new THREE.Group(), body = silent(troop(shapeOf(kind, () => person(kind, fine ? .024 : .042, true)), cloth, 1));
-    const g = headGeometry(index, fine), worn = keep(part(g, 2, ['#ffffff', 4], new THREE.Matrix4().makeTranslation(0, 1.553, .005))); worn.setAttribute('uv', g.attributes.uv); worn.userData.eyelids = g.userData.eyelids; g.dispose();
+    const name = young ? p.girl ? 'girl' : 'boy' : headFor(manner, kind, woman ? 'woman' : 'man', h % 8192, (h >>> 13) % 5 === 0), { look, build: bones, size = 1, stands } = HEADS[name];
+    const g = headGeometry(look, fine, bones), worn = keep(part(g, 2, ['#ffffff', 4], new THREE.Matrix4().makeTranslation(0, 1.53 + .023 * size, .005).scale(new THREE.Vector3(size, size, size)))), hair = stands.length && kind !== 'palla' && kind !== 'punicus' ? silent(troop(sculpt(standsOut(name), fine ? .008 : .014), cloth, 1)) : null; worn.setAttribute('uv', g.attributes.uv); worn.userData.eyelids = g.userData.eyelids; g.dispose();
     const head = silent(troop(worn, face, 1)), row = free.pop() ?? 0, still = new THREE.Matrix4();
-    for (const o of [body, head]) { keep(o.geometry); o.setMatrixAt(0, still); o.userData.rows.setX(0, row); root.add(o); }
-    body.userData.dress(0, p.dress === 'work' || p.dress === 'workwoman' ? WORK[(h >>> 5) % 4] : tunic, mantle, BUN[index % 3], skin); head.userData.dress(0, '#ffffff', '#ffffff', '#ffffff', skin);
+    for (const o of hair ? [body, head, hair] : [body, head]) { keep(o.geometry); o.setMatrixAt(0, still); o.userData.rows.setX(0, row); root.add(o); }
+    body.userData.dress(0, p.dress === 'work' || p.dress === 'workwoman' ? WORK[(h >>> 5) % 4] : tunic, mantle, PAINTED_HAIR[look], skin); hair?.userData.dress(0, tunic, mantle, PAINTED_HAIR[look], skin); head.userData.dress(0, '#ffffff', '#ffffff', '#ffffff', skin);
     // A plain post stands for the figure where the pointer looks for it.
     const mark = new THREE.Mesh(shapeOf('mark' + seated, () => new THREE.CylinderGeometry(.24, .27, seated ? 1.3 : 1.72, 8).translate(0, seated ? .65 : .86, 0)), cloth.material); mark.visible = false; root.add(mark);
     let tool = null;
@@ -56,7 +60,7 @@ export function createFigures(scene, seed = 0, world = null, fine = true) {
       if (along) tool.geometry.applyQuaternion(ALONG).translate(HAND.x - sin(.67) * long * .42, HAND.y - cos(.67) * long * .42, HAND.z); else { tool.geometry.rotateX(PI / 2.3).translate(HAND.x, HAND.y, HAND.z + long * .28); for (const o of tool.children) { o.geometry.rotateX(PI / 2.3); o.position.set(HAND.x, HAND.y + .06, HAND.z + long * .72); } }
       root.add(tool);
     }
-    root.scale.setScalar((woman ? .92 : .98) + (h >>> 9) % 7 / 100); root.position.set(p.x, 0, p.z); root.rotation.y = p.turn; root.userData = { label: p.label, text: p.text, person: p };
+    root.scale.setScalar(young ? .47 + p.age * .034 : (woman ? .92 : .98) + (h >>> 9) % 7 / 100); root.position.set(p.x, 0, p.z); root.rotation.y = p.turn; root.userData = { label: p.label, text: p.text, person: p };
     return { person: p, root, head, tool, row, phase: h % 628 / 100, seated, leaving: null, look: 0, tilt: 0 };
   }
 

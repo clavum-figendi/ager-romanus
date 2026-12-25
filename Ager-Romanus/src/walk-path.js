@@ -18,8 +18,8 @@ const visualOf = (type, definitions) => definitions?.[type]?.visual || type;
 const street = t => !!t && (t.road || t.building?.type === 'road' || t.building?.type === 'bridge');
 
 /** The solid things of a town: turned boxes for buildings and wall faces, discs for towers. */
-export function obstacles(map, definitions = null, { towers = true,place } = {}) {
-  const out = [], plan = streetPlan(map);
+export function obstacles(map, definitions = null, { towers = true,place, fences = [] } = {}) {
+  const out = [...fences], plan = streetPlan(map);
   for (const t of map.tiles) {
     const b = t.building; if (!b) continue;
     const visual = visualOf(b.type, definitions);

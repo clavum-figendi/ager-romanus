@@ -23,6 +23,7 @@ import { SHELTER } from './polity/billets.js';
 import { atSea, consignments, word } from './polity/merchants.js';
 import { annals, feasts, posts } from './polity/registers.js';
 import { income } from './polity/revenue.js';
+import { overseer, regardWord, talk, yieldOf } from './polity/regard.js';
 import { MOOD, TERMS, jobOf, rodHolder, taxOf, valueOf } from './polity/familia.js';
 import { FAMINE, FATES, mayGoOn } from './polity/fates.js';
 import { leaving, monthlyLines, purse } from './polity/index.js';
@@ -152,9 +153,16 @@ function polls(w) {
     + (last.length ? section('How the votes went', last.map(r => { const ours = r.order.find(o => personOf(w, o.person)?.household === HOUSE); return `<details class="pl-poll"><summary>${e(titleOf(w, r.office))}, ${date(w, r.day)}: ${r.order.slice(0, r.seats).map(o => e(o.name)).join(' and ')}</summary><ol>${r.order.map(o => `<li>${e(o.name)}: ${o.units} of ${r.groups}</li>`).join('')}</ol><p>${e(ours ? why(w, r, ours.person) : `${r.names.map(x => x.name).join(', ')} moved the most men.`)}</p></details>`; }).join(''), 'Ten voting groups are assumed. No source says how these towns voted.') : '')
     + section('The ten groups', `<table class="pl-table"><thead><tr><th>Group</th><th>Voters</th><th>Would come today</th></tr></thead><tbody>${units(w).map(u => `<tr><td>${e(u.name)}</td><td>${n(u.men)}</td><td>${n(u.come)}</td></tr>`).join('')}</tbody></table>`, 'The far farms come only when the reaping is done.');
 }
+/** What is said of the town, worst first, with the decree that would mend it. The figures are those the rules use. */
+function repute(w) {
+  const { now, was, went } = w.constitution.regard, list = talk(w);
+  return section('What is said of the town', `<p><strong>${regardWord(now)}.</strong> ${Math.abs(now - was) < 3 ? 'It is as it was at the new year.' : now > was ? 'More good is said than at the new year.' : 'Less good is said than at the new year.'}${went ? ` ${n(went)} people have left since.` : ''}</p>
+    <ul class="pl-list pl-talk">${list.map((t, i) => `<li><span class="pl-meter"><strong>${e(t.name)}</strong><meter min="0" max="100" low="45" high="70" optimum="100" value="${t.value}" aria-label="${e(t.name)}: ${t.value} of 100"></meter></span><small>${e(t.text)}</small>${t.purpose && t.value < 75 && i < 4 ? `<button type="button" class="secondary" data-panel="government" data-purpose-go="${t.purpose}">${e(PURPOSES[t.purpose].name)}</button>` : ''}</li>`).join('')}</ul>`, 'Families come to a town of good name and leave a bad one. The worst of the great needs counts for a third of it.');
+}
 function governmentPanel(w, state) {
   const rec = recordOf(w), g = w.constitution, phase = phaseOf(w), open = g.decrees.filter(d => !d.closed), waiting = g.requests.filter(r => r.answer === null), last = g.changes.at(-1);
   return `<div class="pl"><p class="pl-lead"><strong>${e(phase.name)}.</strong> ${e(rec.summary)}${last ? ` It began on ${date(w, last.day)}${last.ahead ? ', ahead of the record' : ''}.` : ''}</p>
+    ${repute(w)}
     ${g.motions.length ? section('Under discussion', g.motions.map(m => motionCard(w, m)).join('')) : ''}
     ${section('Bring a proposal', proposals(w, state))}
     ${section('In force', open.length ? `<ul class="pl-decrees">${open.map(d => decreeRow(w, d)).join('')}</ul>` : none('No decree is open. Public money waits for one.'))}
@@ -210,7 +218,7 @@ function booksPanel(w) {
   return `<div class="pl">${section('Who eats', `<p>${e(h.text)}</p>${h.groups.length ? `<ul class="pl-list">${h.groups.map(x => `<li>${e(x.name)}: ${n(x.count)} people, ${x.food}% of what they need, ${n(Math.floor(x.wealth / Math.max(1, x.count)))} coins each${x.debt ? `, ${n(x.debt)} owed` : ''}</li>`).join('')}</ul>` : ''}
       <p>Last market day the near farms sold ${n(g.dealt.country)} measures and dealers ${n(g.dealt.dealers)}; ${n(g.dealt.short)} more were wanted. ${h.from ? `Dealers can reach ${e(h.from.name)} in ${h.from.days} days; ${w.price >= 125 ? 'at this price they come' : 'at this price they stay away'}.` : harbourOf(w) ? 'No ship can reach a grain port now.' : 'Everything comes by road, in small lots.'}</p>
       <div class="pl-choices"><button type="button" class="secondary" data-panel="government" data-purpose-go="store">Propose to open the store</button><button type="button" class="secondary" data-panel="government" data-purpose-go="purchase">Propose to buy grain abroad</button></div>`, `${e(steward(w)?.name ?? 'Your steward')} says so. He is unsure about private stores.`)}
-    ${section('The chest', `<table class="pl-table"><tbody><tr><th>In the chest</th><td>${n(w.treasury)}</td></tr>${lines.map(x => `<tr><td>${e(x.name)}</td><td>+${n(x.coins)}</td></tr>`).join('')}<tr><td>Repairs and wages</td><td>−${n(up)}</td></tr><tr><th>A month brings</th><td>${low.month >= 0 ? '+' : '−'}${n(Math.abs(low.month))}</td></tr><tr><th>Lowest before the harvest</th><td>${n(low.low)}</td></tr></tbody></table><p>There is no standing tax. Money comes from what the town owns and what it charges. ${n(g.labourDays)} days of labour are owed to the town.</p>`, 'Coins are game values: one stands for ten sesterces.')}
+    ${section('The chest', `<table class="pl-table"><tbody><tr><th>In the chest</th><td>${n(w.treasury)}</td></tr>${lines.map(x => `<tr><td>${e(x.name)}${x.by ? `<br><small>${e(overseer(w, x.by)?.name ?? 'Nobody')} sees to it: ${yieldOf(w, x.by)} in the hundred comes in</small>` : ''}</td><td>+${n(x.coins)}</td></tr>`).join('')}<tr><td>Repairs and wages</td><td>−${n(up)}</td></tr><tr><th>A month brings</th><td>${low.month >= 0 ? '+' : '−'}${n(Math.abs(low.month))}</td></tr><tr><th>Lowest before the harvest</th><td>${n(low.low)}</td></tr></tbody></table><p>There is no standing tax. Money comes from what the town owns and what it charges. ${n(g.labourDays)} days of labour are owed to the town.</p>`, 'Coins are game values: one stands for ten sesterces.')}
     ${section('What it was spent on', spent.length ? `<ul class="pl-list">${spent.map(d => `<li>${e(PURPOSES[d.terms.purpose].name)}: ${n(d.spent)} coins, brought by ${e(nameOf(w, d.proposer))}</li>`).join('')}</ul>` : none('Nothing yet under a decree.'))}
     ${section('The public store', `<p><strong>${n(w.grain)}</strong> measures, of about five modii each.</p>${claims.length ? `<ul class="pl-list">${claims.map(([t, q]) => `<li>${e(t)}: ${n(q)}</li>`).join('')}</ul>` : ''}${army ? '<p>Rome may ask for some of it at any time.</p>' : ''}`)}
     ${section('Your family', `<p>${n(purse(w).wealth)} coins${purse(w).debt ? `, and ${n(purse(w).debt)} owed` : ''}. ${w.society.tenures.filter(t => t.owner === purse(w).id).length} farms.</p>`)}

@@ -1,5 +1,27 @@
 # Ager Romanus · Changelog
 
+## 3.3.0 · What is said of the town
+
+**Your decisions change the town**
+
+* **People come to a town of good name and leave a bad one.** Eight things are said of it: bread, fair dealing, water, debts, quiet streets, safety, market and stores, gods and feasts. The worst of the great needs counts for a third. See them under Who decides, each with the decree that would mend it, and in a summary every first of March.
+* Judgements are remembered. A fair one you went to look into counts five times one passed from a chair; an unfair one undoes several.
+* Rents, dues and fines come in through somebody's hands. A greedy or idle officer loses part of them. The books say who sees to what, and how much of it arrives.
+* Other magistrates now bring only what they or their people care about, unless it is urgent. What nobody wants waits for you.
+* **Woodcutters and quarrymen.** A decree pays them by the month. Towns no longer run out of timber and stone for good. A contractor brings what the yards lack and puts it in his price.
+* With lots marked out by decree, families with some money build by themselves.
+* In 90 trial runs of five years a town with an active builder grew to 165% of its size; one left to others, to 129%. Before, both reached about 131%.
+
+**The town**
+
+* **Streets close up.** Rooms, sheds and passages fill the gaps between houses, yards share a wall, penthouse roofs stand over the edge of the street. Open lots inside the walls are gardens, vines, orchards, pens and fallen houses, with fences you walk round.
+* **Fourteen heads** by age, sex and custom: beards, grey hair, a matron's bound hair, plaits, kerchiefs, children.
+* **Rooms in use.** Bedding rolled by day and slept in by night, cloaks on pegs, the tools of the season, washing in the yard, cradles, and children at play.
+* **Later openings have a past.** Alba, Fregellae, Paestum, Brundisium, Puteoli, Narbo, Sinope, Agyrium and Tarraco show what stood at each date; Cosa in 197, Placentia in 190, Carthage and Corinth in 44 have ruins.
+* One order posts every night crew, whether it stands at a post or walks a route.
+
+Campaigns begun before 3.3 do not load.
+
 ## 3.2.1 · The current version
 
 * **The web address always leads to the newest version.** A browser that kept an older page moves to the new one by itself. A game already open says that a newer version is out and lets you choose when to load it.

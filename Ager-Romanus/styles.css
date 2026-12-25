@@ -3302,6 +3302,8 @@ body.fighting.walk .walk-bar { display: none !important; }
 .pl-block > h3 { margin: 0 0 8px; }
 .pl-none { color: var(--muted); font-style: italic; }
 .pl-list, .pl-people, .pl-offices, .pl-decrees, .pl-districts, .pl-legs { margin: 0; padding: 0; list-style: none; }
+.pl-talk > li { display: grid; gap: 3px; } .pl-talk button { justify-self: start; }
+.pl-meter { display: grid; grid-template-columns: 9.5em 1fr; align-items: center; gap: 10px; } .pl-meter meter { width: 100%; height: 12px; }
 ol.pl-list, .pl-poll ol { list-style: decimal; padding-left: 22px; }
 .pl-list > li, .pl-legs > li { padding: 5px 0; border-bottom: 1px solid var(--border); }
 .pl-list > li:last-child { border: 0; }

@@ -3,7 +3,7 @@
 import { menAgainst } from '../battle.js';
 import { feriaeAhead, feriaOn } from '../house.js';
 import { gamesDuty, lastGames, SHOWS } from '../games.js';
-import { patrol, streetOrder } from '../street-business.js';
+import { streetOrder } from '../street-business.js';
 import { crews, duties } from '../quarter.js';
 import { formations } from '../encounter.js';
 import { affairs, isOffice, nameOf, holdersOf, phaseOf, recordOf, titleOf } from './state.js';
@@ -14,11 +14,10 @@ import { openDecrees } from './decrees.js';
 const FROM = Object.freeze({ garrison: 'Men under arms', base: 'Towers and barracks', army: 'The army in quarters', warship: 'The ship’s crew', watch: 'Citizens who come running', tumultus: 'The levy in a tumult', enrolled: 'Men on the new roll', auxilia: 'Auxiliaries', relief: 'The Roman cohort', allies: 'Allied peoples', villages: 'The villages', sworn: 'Sworn neighbours', muster: 'The muster', friends: 'Friends sent for', sally: 'The sally' });
 /** Every post, with its men, its end and the panel where it is set. The first part is what the fight at the wall counts. */
 export function posts(w) {
-  const threat = w.settlement.world.threats[0] ?? null, wall = menAgainst(w, threat).map(([id, men]) => ({ id, name: FROM[id] ?? id, men, until: null, set: 'realm:arms' })), gates = streetOrder(w, 'civic.gates'), route = patrol(w);
+  const threat = w.settlement.world.threats[0] ?? null, wall = menAgainst(w, threat).map(([id, men]) => ({ id, name: FROM[id] ?? id, men, until: null, set: 'realm:arms' })), gates = streetOrder(w, 'civic.gates');
   const night = [
     { id: 'gates', name: gates?.command.barred ? 'The gates are barred at dusk' : 'The gates stand open until dark', men: 2, until: gates ? gates.day + 60 : null, set: 'realm:arms' },
-    ...(route.length ? [{ id: 'patrol', name: 'A lamp patrol through the streets', men: 4, until: streetOrder(w, 'civic.patrol').day + 60, set: 'quarter', tile: route[0] }] : []),
-    ...crews(w).map(e => ({ id: `crew-${e.data.tile}`, name: duties[e.data.duty].name, men: 6, until: e.day, set: 'quarter', tile: e.data.tile })),
+    ...crews(w).map(e => ({ id: `crew-${e.data.tile}`, name: e.data.to === undefined ? duties[e.data.duty].name : 'A lamp patrol through the streets', men: 6, until: e.day, set: 'quarter', tile: e.data.tile })),
     ...w.queue.filter(e => e.type === 'signal' && e.day > w.day).map(e => ({ id: `signal-${e.data.tile}`, name: 'Lookouts at a signal fire', men: 2, until: e.day, set: 'signals', tile: e.data.tile })),
   ];
   return { threat, wall, night, stand: formations[w.civic.watch.formation], total: wall.reduce((n, p) => n + p.men, 0) };

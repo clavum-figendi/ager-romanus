@@ -93,14 +93,17 @@ export function patrolPath(map,from,to){
  }
  return [];
 }
+/** The night crew that walks a route, in a governed town: there one order posts every crew. */
+export const walkers=w=>w?.constitution?w.queue.findLast(e=>e.type==='quarter'&&e.day>w.day&&e.data.to!==undefined)??null:null;
 export function patrol(w){
- const c=streetOrder(w,'civic.patrol')?.command;
+ const c=w?.constitution?walkers(w)?.data:streetOrder(w,'civic.patrol')?.command;
  return c?patrolPath(w.map,c.tile,c.to):[];
 }
 export function gateIssue(w,c){
  if(!w.authority.levy||!w.authority.spend)return 'Only the magistrate may post the watch.';
  if(w.settlement.world.threats.some(t=>t.arrives-w.day<=4))return 'The watch is in contact.';
  if(c.type==='civic.patrol'){
+  if(w.constitution)return 'One order posts every night crew here.';
   if(!patrolPath(w.map,c.tile,c.to).length)return 'Choose two different points joined by up to 24 street steps.';
   return w.treasury<48?'A patrol costs 48 coins.':'';
  }

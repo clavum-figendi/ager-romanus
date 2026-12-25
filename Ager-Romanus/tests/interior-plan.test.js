@@ -144,7 +144,7 @@ test('people keep the Roman hour: clients at first light, the loom by day, sleep
   assert.ok(at(stately, HOURS[2]).includes('dominus') && at(stately, HOURS[8]).includes('domina'), 'he is at his accounts in the morning and at the forum after it');
   for (const night of HOURS.slice(12)) { const plan = interiorPlan(world, definitions, stately, { hour: night }); assert.deepEqual(plan.people, []); assert.match(plan.quiet, /asleep/); }
   const casa = world.map.tiles.find(t => interiorPlan(world, definitions, t.id)?.type === 'casa').id;
-  assert.deepEqual(at(casa, HOURS[5]), ['mater'], 'the men are in the fields'); assert.deepEqual(at(casa, HOURS[11]), ['mater', 'pater']);
+  const grown = list => list.filter(id => !id.startsWith('child')); assert.deepEqual(grown(at(casa, HOURS[5])), ['mater'], 'the men are in the fields'); assert.deepEqual(grown(at(casa, HOURS[11])), ['mater', 'pater']);
   assert.equal(interiorPlan(world, definitions, casa, { hour: HOURS[0] }).people[0].act, 'stir'); assert.equal(interiorPlan(world, definitions, casa, { hour: HOURS[5] }).people[0].act, 'weave');
   // At every hour, in every building, the walker has floor to stand on, every room can still be reached past the
   // people in it, and nobody stands in a wall.

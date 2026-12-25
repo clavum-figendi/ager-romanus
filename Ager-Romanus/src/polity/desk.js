@@ -7,6 +7,7 @@ import { MATTERS, affairOfPetition } from './matters.js';
 import { carrier, execute } from './government.js';
 import { left, no, openDecrees } from './decrees.js';
 import { memberOf } from './familia.js';
+import { judged } from './regard.js';
 
 const gov = w => w.constitution;
 // ── The day ── four parts: dawn, morning, afternoon, evening. Costs are whole parts, taken when something begins.
@@ -96,16 +97,16 @@ function choice(w, c, ctx) {
 /** Settles a matter, or the step it has reached. `by` answers for it. What a steward does well in your name earns you less than what you do yourself; what he does badly costs you as much. */
 export function settleCase(w, c, id, by, ctx) {
   const v = view(w, c), o = v?.options.find(x => x.id === id), me = you(w), mine = by === me, credit = personOf(w, by)?.household, spoke = c.word?.option === id;
-  if (c.kind === 'petition') { const d = petitionOf(w, c), before = w.factions.map(f => f.support); if (d) ctx.resolvePetition(w, d, id); const gain = w.factions.reduce((n, f, i) => n + f.support - before[i], 0), p = personOf(w, by); if (p) p.standing = fit(p.standing + Math.sign(gain) * Math.min(3, Math.abs(gain) >> 1), 0, 100); }
+  if (c.kind === 'petition') { const d = petitionOf(w, c), before = w.factions.map(f => f.support); if (d) ctx.resolvePetition(w, d, id); const gain = w.factions.reduce((n, f, i) => n + f.support - before[i], 0), p = personOf(w, by); if (p) p.standing = fit(p.standing + Math.sign(gain) * Math.min(3, Math.abs(gain) >> 1), 0, 100); if (affairNow(w, c) !== 'house') judged(w, Math.sign(w.factions[0].support - before[0]), c.seen); }
   else {
-    const step = stepOf(c);
     if (o.coins) w.treasury = Math.max(0, w.treasury - o.coins); if (o.grain) { const q = Math.min(w.grain, o.grain); w.grain -= q; w.stats.grainLedger.aid += q; }
     if (o.family) { if (mine) ctx.pay(w, o.family); }
     for (const p of w.people) if (o.leans[p.interest] && (roll(w, `heard-${c.id}`, p.id, 3) < (p.roles.includes('broker') ? 3 : 2))) {
       if (credit) changeTie(p, credit, Math.trunc(o.leans[p.interest] * (ctx.delegated ? 1 : mine ? 5 : 3) / 5)); if (!mine && spoke) changeTie(p, HOUSE, Math.trunc(o.leans[p.interest] * (c.seen ? 4 : 2) / 5));
     }
     const p = personOf(w, by); if (p && o.fair && !(ctx.delegated && o.fair > 0)) { p.standing = fit(p.standing + o.fair, 0, 100); if (mine) { const skill = { spend: 'law', works: 'building', lease: 'farming', market: 'trade', levy: 'war', alarm: 'war', justice: 'law', rites: 'rites', capital: 'speech' }[affairNow(w, c)]; if (skill) p.skills[skill] = fit(p.skills[skill] + (c.seen ? 2 : 1), 0, 100); } }
-    o.effect?.(w, c, ctx); void step;
+    if (o.fair && affairNow(w, c) !== 'house') judged(w, Math.sign(o.fair), c.seen);
+    o.effect?.(w, c, ctx);
   }
   c.outcome = { decidedBy: by, option: id, day: w.day }; c.log = [...(c.log ?? []), { by, option: id, day: w.day }].slice(-8);
   const m = matter(c);

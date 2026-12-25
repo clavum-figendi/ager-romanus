@@ -433,7 +433,39 @@ const DESIGNS = {
   iber_house_1: [terraced, IBERIAN], iber_house_2: [terraced, { ...IBERIAN, paint: 'ochre', high: 3.4 }], iber_storehouse: [storehouse, { ...IBERIAN, stuff: 'rubble', paint: 'cream' }], iber_siege_workshop_struct1: [workshop, IBERIAN]
 };
 /** Everything a household or a trade is housed in, by kind; `building-ways.js` says which stand where. */
-const KINDS = { cabin, gable, atrium, hipped, storeyed, angled, tenement, row, cottage, pastas, terraced, towerhouse, apsidal, longhouse, drystone, framed, workshop, storehouse, farmstead };
+/** What fills the gap between two houses of one row: a closed room, an open shed, or a room bridging the passage to the yards. */
+function infill(b, s) {
+  const o = { ...own(s), dado: null }, W = 2.5, D = span(s, 1, 3.2, 5.2), z = span(s, 2, -1.7, -.4), form = s.seed % 3, h = form === 2 ? 2.15 : span(s, 3, 2.1, 2.6), base = form === 2 ? 2.45 : .04, top = base + h, sides = { left: null, right: null };
+  if (form === 1) { b.block(0, .04, z, W, D, h, { ...sides, front: null, back: {} }, { ...o, stuff: s.core ?? 'rubble', paint: 'white' }); b.box(0, h - .12, z + D / 2, W, .16, .16, 'wood', 'oak', { grain: 1 }); for (const x of [-1.02, 1.02]) b.post(x, 0, z + D / 2, .07, h - .1); woodpile(b, .2, z - D / 4); yardGoods(b, -.6, z + D / 5, 3); }
+  else b.block(0, base, z, W, D, h, { ...sides, front: { gaps: form ? [win(.85, .75, .6, .7)] : [[.75, .04, .95, 1.85, 'plank']] }, back: { gaps: [slit(1.1, 1.2)] } }, o);
+  if (form === 2) { for (const e of [z + D / 2 - .1, z, z - D / 2 + .1]) b.box(0, base - .18, e, W, .18, .2, 'wood', 'oak', { grain: 1 }); b.quad([-W / 2, base - .01, z - D / 2], [W / 2, base - .01, z - D / 2], [W / 2, base - .01, z + D / 2], [-W / 2, base - .01, z + D / 2], 'wood', 'deep'); b.quad([-W / 2, .05, 4.4], [W / 2, .05, 4.4], [W / 2, .05, z - D / 2], [-W / 2, .05, z - D / 2], 'earth', 'pale'); }
+  if (s.flat) b.deck(0, top, z, W, D, s.paint, .3, s.stuff ?? 'plaster'); else b.lean(0, top + .02, z, W, D, span(s, 4, .7, 1.1) * (s.steep ?? 1), .3, .02);
+}
+/** A penthouse roof run out from the front of a house over the edge of the street, with what the household keeps or sells there. */
+function pentice(b, s) {
+  const W = span(s, 1, 2.3, 3.5), h = span(s, 2, 2.15, 2.5), what = s.seed % 4, D = 1.15;
+  for (const x of [-W / 2 + .1, W / 2 - .1]) b.post(x, 0, D, .06, h - .28); b.box(0, h - .32, D, W, .1, .1, 'wood', 'oak', { grain: 1, under: true });
+  if (s.flat) { b.quad([-W / 2, h - .2, D + .2], [W / 2, h - .2, D + .2], [W / 2, h + .1, 0], [-W / 2, h + .1, 0], 'thatch', 'straw'); b.quad([-W / 2, h + .06, 0], [W / 2, h + .06, 0], [W / 2, h - .24, D + .2], [-W / 2, h - .24, D + .2], 'thatch', 'thatched'); } else b.lean(0, h - .12, D / 2, W - .3, D, .34, .22, .15);
+  if (what === 0) { b.box(0, .72, .72, W - .7, .08, .5, 'wood', 'oak', { grain: 1, under: true }); for (const x of [-1, 1]) b.box(x * (W / 2 - .55), 0, .72, .09, .72, .42, 'wood', 'oak'); yardGoods(b, -W / 4, .3, 3); }
+  else if (what === 1) woodpile(b, 0, .4); else if (what === 2) { b.box(0, 0, .3, W - .6, .44, .42, 'hewn', 'tufa'); b.jar(W / 2 - .45, 0, .75, .8); } else { yardGoods(b, -.2, .5, 5); b.jar(-W / 2 + .5, 0, .3, .9); }
+}
+/** The wall two yards share, under a coping of tiles, now and then with a door through it. */
+function bounds(b, s) {
+  const h = span(s, 1, 1.5, 2.1), door = s.seed % 3 === 0, stuff = s.core ?? 'rubble', at = span(s, 2, -2, 2), run = (from, to) => { b.box((from + to) / 2, 0, 0, to - from, h, .3, stuff, 'white', { role: 1 }); if (s.flat) return; b.box((from + to) / 2, h, 0, to - from + .06, .09, .46, 'clay', 'clay'); };
+  if (door) { run(-4.7, at - .5); run(at + .5, 4.7); b.box(at, .02, 0, .96, h - .1, .07, 'wood', 'oak'); } else run(-4.7, 4.7);
+}
+const fruit = (b, x, z, size = 1) => { b.post(x, 0, z, .09, 1.3 * size, 'bark', 'white'); b.shrub(x, 1 * size, z, .95 * size, 'leaf'); b.shrub(x + .5 * size, 1.4 * size, z + .2, .6 * size, 'green'); };
+/** Open ground inside the walls, which was never lawn: beds and a tank, vines on frames, an orchard with hens, a pen, or a lot whose house has fallen in. */
+function plot(b, s) {
+  const form = (s.seed - 1) % 5, runs = [[-4.6, 0, .26, 9.2], [4.6, 0, .26, 9.2], [0, -4.6, 9.2, .26], [-2.9, 4.6, 3.4, .26], [2.9, 4.6, 3.4, .26]]; edging(b, s, form === 4 ? runs.slice(1, 4) : runs, 10);
+  b.quad([-1, .03, 4.7], [1, .03, 4.7], [1, .03, -4], [-1, .03, -4], 'earth', 'pale');
+  if (form === 0) { for (const x of [-3.9, 1.6]) for (const z of [-3.1, -.6, 1.9]) cropBeds(b, x, z, 4); cistern(b, 0, -3.4); }
+  else if (form === 1) { for (const z of [-2.9, .1]) { pergola(b, -2.8, z, 2.6, 2.2); pergola(b, 2.8, z, 2.6, 2.2); } cropBeds(b, -3.8, 3, 3); fruit(b, 3, 3); }
+  else if (form === 2) { for (const [x, z, k] of [[-3, -3, 1.1], [2.8, -2.8, .9], [-2.7, 1.2, 1], [3, 1.4, 1.15]]) fruit(b, x, z, k); hen(b, -2.6, 3.4); woodpile(b, 2.6, 3.2); }
+  else if (form === 3) { b.block(-2.5, .04, -3.2, 3.6, 2.2, 1.9, { front: null, back: {} }, { ...own(s), stuff: s.core ?? 'rubble', paint: 'white', dado: null }); if (s.flat) b.deck(-2.5, 1.94, -3.2, 3.6, 2.2, s.paint, .2); else b.lean(-2.5, 1.96, -3.2, 3.6, 2.2, .7); trough(b, 2.6, -1); YARD[9](b, 3, -3.2); b.quad([-4.3, .035, 3.6], [-1.2, .035, 3.6], [-1.2, .035, -1.9], [-4.3, .035, -1.9], 'earth', 'pale'); }
+  else { const r = own(s).stuff ?? s.core ?? 'rubble'; for (const [x, z, w, d, h] of [[-1.6, -3.4, 5, .42, 1.5], [-3.9, -1.6, .42, 3.4, .9], [.7, -2.6, .42, 1.4, .6], [-2.2, .1, 2.6, .42, .4]]) b.box(x, 0, z, w, h, d, r === 'plaster' ? 'rubble' : r, 'tufa', { role: 1 }); for (let i = 0; i < 9; i++) b.within(-3 + s.r(20 + i) * 4, .02, -2.6 + s.r(30 + i) * 3, s.r(40 + i) * 3, w => w.box(0, 0, 0, .5, .26, .36, 'rubble', 'tufa')); for (const [x, z, k] of [[-2.7, -2.3, .6], [.2, -3.7, .5], [2.9, .6, .7], [-3.2, 2.6, .55]]) b.shrub(x, 0, z, k, 'green'); fruit(b, 2.6, -2.6, .8); }
+}
+const KINDS = { infill, pentice, bounds, plot, cabin, gable, atrium, hipped, storeyed, angled, tenement, row, cottage, pastas, terraced, towerhouse, apsidal, longhouse, drystone, framed, workshop, storehouse, farmstead };
 const shaped = (design, style, seed = 0) => { const [fine, plain] = [true, false].map(detail => { const b = new Builder(detail, { ...style, seed }); design(b, { ...style, seed, r: k => seed ? noise(seed * 31, k) : .5 }); return b.geometry(seed % 2 === 1); }); fine.userData.plain = plain; return fine; };
 /** The shape of a named house, with its plain twin in `userData.plain`. */
 export const houseShape = name => shaped(...DESIGNS[name]);

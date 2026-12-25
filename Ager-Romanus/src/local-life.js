@@ -53,9 +53,22 @@ export function burdenFor(v, seed) {
   const r = noise(seed, 613); if (v === 'woman') return r < .16 ? 'aquaria' : r < .32 ? 'corbularia' : null;
   return v === 'man' || v === 'worker' || v === undefined ? r < .1 ? 'baiulus' : r < .19 ? 'saccarius' : r < .26 ? 'senex' : null : null;
 }
+/**
+ * The head somebody has (stage/heads.js), settled by age, sex, people and year. Barbers came to Italy about 300 (Varro, On
+ * Farming 2.11.10) and shaving spread slowly; Carthaginians and older Greeks wore the beard.
+ */
+export function headFor(m, kind, v, seed, grey) {
+  const r = noise(seed, 614), pickFrom = list => list[Math.floor(r * list.length)];
+  if (v === 'child') return seed % 2 ? 'boy' : 'girl';
+  if (v === 'woman') return grey ? 'crone' : pickFrom(kind === 'aquaria' ? ['knot', 'plait'] : m.culture === 'italic' ? ['knot', 'tower', 'plait', 'kerchief'] : ['knot', 'plait', 'kerchief', 'kerchief']);
+  const bearded = m.culture === 'punic' ? .7 : m.culture === 'hellenic' ? .4 : m.year > 200 ? .32 : m.year > 100 ? .18 : .08;
+  return noise(seed, 615) < bearded ? grey ? 'greybeard' : 'beard' : grey ? 'lean' : pickFrom(kind === 'toga' ? ['fringe', 'crop', 'heavy', 'fringe'] : ['crop', 'curls', 'heavy', 'fringe']);
+}
+/** Whether hair has gone grey. */
+export const greyOf = (kind, seed, k = 0) => kind === 'senex' || noise(seed * 7 + k, 621) < .16;
 /** Tunic, cloak or shield, hair and skin of a figure. */
 export function dressFor(m, kind, seed, k = 0) {
-  const d = n => noise(seed * 7 + k, n), grey = kind === 'senex' || d(621) < .16, hair = grey ? pick(['#8d8378', '#b5ada2', '#6f665d'], d(622)) : pick(m.hair, d(622)), skin = pick(m.skins, d(623));
+  const d = n => noise(seed * 7 + k, n), grey = greyOf(kind, seed, k), hair = grey ? pick(['#8d8378', '#b5ada2', '#6f665d'], d(622)) : pick(m.hair, d(622)), skin = pick(m.skins, d(623));
   if (['miles', 'hastatus', 'veles', 'legionary'].includes(kind)) return [kind === 'legionary' ? pick(['#8f3a2c', '#86493a', '#cbbfa6'], d(624)) : pick(['#cbbfa6', '#a58662', '#8f3a2c', '#bfae8c', '#86493a'], d(624)), pick(['#8e2f24', '#b58a3a', '#8a4a2c', '#3f5a4a', '#a33d2a', '#c9b98e', '#5a3a2a', '#d6cdb8'], d(625)), hair, skin];
   if (kind === 'bellator') return [pick(TUNICS.gallic, d(624)), pick(CLOAKS.gallic, d(625)), pick(HAIR.gallic, d(622)), pick(SKINS.gallic, d(623))]; if (kind === 'iberus') return ['#ece6d6', pick(['#7a4a30', '#3a2d24', '#a33d2a'], d(625)), hair, skin];
   const own = m.native || noise(seed, 612) < .55 ? m.culture : 'italic'; return [pick(TUNICS[own], d(624)), kind === 'toga' ? pick(['#cbbfa6', '#c2b495', '#d2c7b0', '#b9a987', '#e0d8c6'], d(625)) : pick(CLOAKS[own], d(625)), hair, skin];

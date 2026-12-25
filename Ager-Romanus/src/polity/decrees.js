@@ -6,6 +6,7 @@ import { comitial } from '../house.js';
 import { YEAR, HOUSE, affairs, actorFor, bodyDef, councillors, fit, holdersOf, inTown, isOffice, nameOf, officeDef, personOf, phaseOf, recordOf, rights, titleOf, whoDecides, you } from './state.js';
 import { changeTie, owe, tie } from './people.js';
 import { PURPOSES, purposeOfWork } from './purposes.js';
+import { contractable, supplied } from './contracts.js';
 
 export const no = (code, message) => ({ ok: false, code, message });
 const gov = w => w.constitution;
@@ -206,22 +207,21 @@ export function gate(w, person, c, core, ctx) {
   if (c.type === 'ration') return no('NO_DECREE', 'There is no standing ration. A decree can open the store for a stated amount and time.');
   // The right is the principal's; whoever acts for him must be on the spot.
   const affair = affairOf(w, c), family = paidByFamily(c), here = inTown(w, ctx.proxy ?? person);
-  const run = (coins, grain) => empowered(w, () => within(w, coins, grain, core));
   if (affair === null) {
     if (!here && !AWAY.has(c.type)) return no('NOT_PRESENT', 'You are away from the town. Write to somebody who is there.');
     const issue = family ? empowered(w, () => byFamily(w, { ...ctx, pay: () => {} }, core)) : empowered(w, core);
     return issue ?? { ok: true, decree: null, family };
   }
-  const r = rights(w, person, affair), a = affairs(w)[affair], names = ids => ids.map(id => titleOf(w, id).toLowerCase()).join(' or ');
-  if (!r.carry && !r.alone) return no('NO_OFFICE', `${a.carryOut.length ? `This is for the ${names(a.carryOut)}` : 'Nobody here does this'}; ${whoDecides(w, affair)} decide${a.decide.length === 1 && !/s$/.test(whoDecides(w, affair)) ? 's' : ''}.`);
+  const r = rights(w, person, affair), a = affairs(w)[affair];
+  if (!r.carry && !r.alone) return no('NO_OFFICE', `${a.carryOut.length ? `This is for ${a.carryOut.map(id => titleOf(w, id).toLowerCase().replace(/^(?!the )/, 'the ')).join(' or ')}` : 'Nobody here does this'}; ${whoDecides(w, affair)} decide${a.decide.length === 1 && !/s$/.test(whoDecides(w, affair)) ? 's' : ''}.`);
   if (!here && c.type !== 'visit.act') return no('NOT_PRESENT', 'You are away from the town. A fellow holder may act for you.');
   const d = decreeFor(w, c, affair), funds = d?.fund === 'family' ? { coins: 0, grain: 0 } : d ? left(d) : { coins: 0, grain: 0 }, chest = r.alone && ['spend', 'works', 'market', 'rites'].includes(affair) && affairs(w).spend.decide.every(x => a.decide.includes(x));
   if (!r.alone && !d && !FREE.has(c.type)) return no('NO_DECREE', `This needs a decree. ${whoDecides(w, affair).replace(/^./, x => x.toUpperCase())} must agree to it first.`);
   if (d?.fund === 'family') { const issue = empowered(w, () => byFamily(w, { ...ctx, pay: () => {} }, core)); return issue ?? { ok: true, decree: d, family: true }; }
-  const issue = chest ? empowered(w, core) : run(funds.coins, d?.terms.limit ? funds.grain : c.type === 'release' ? 0 : w.grain);
+  const look = contractable(w, c, d) ? () => supplied(w, c.building, core) : core, issue = empowered(w, chest ? look : () => within(w, funds.coins, d?.terms.limit ? funds.grain : c.type === 'release' ? 0 : w.grain, look));
   if (!issue) return { ok: true, decree: d, family: false };
   // The chest could pay, the decree does not allow it.
-  if (!chest && empowered(w, core) === null) return no(d ? 'OVER_BUDGET' : 'NO_DECREE', d ? `The decree has ${funds.coins} coins${d.terms.limit ? ` and ${funds.grain} grain` : ''} left. Ask ${whoDecides(w, affair)} for more.` : `Public money needs a decree. ${whoDecides(w, 'spend').replace(/^./, x => x.toUpperCase())} must agree to it first.`);
+  if (!chest && empowered(w, look) === null) return no(d ? 'OVER_BUDGET' : 'NO_DECREE', d ? `The decree has ${funds.coins} coins${d.terms.limit ? ` and ${funds.grain} grain` : ''} left. Ask ${whoDecides(w, affair)} for more.` : `Public money needs a decree. ${whoDecides(w, 'spend').replace(/^./, x => x.toUpperCase())} must agree to it first.`);
   return issue;
 }
 /** Business that goes on while a man is on the road. */

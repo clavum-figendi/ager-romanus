@@ -245,6 +245,8 @@ document.addEventListener('pointerup', ev => { const b = ev.target.closest?.('bu
 import {docketPanel,brokerPanel,hearingPanel} from './civic-ui.js';
 import {gateIssue,patrolPath,canvasser,streetCase} from './street-business.js';
 let patrolStart=null;
+/** A fire patrol between two posts: in a governed town a night crew like the others, elsewhere the older order. */
+const patrolOrder=to=>world.constitution?{type:'quarter',duty:'fire',tile:patrolStart.tile,to}:{type:'civic.patrol',tile:patrolStart.tile,to};
 let clearance = null;
 let world = createWorld(240, { content: bundledContent() }), started = false, paused = true, speed = 1, selected = null, tool = null, panel = null, modalFocus = null, wasPaused = true, lastEvent = -1, feastDay = -1, saveStatus = '', historyKey = null, logFilter = 'all', landFilter = 'public', lastSave = 0, lastRender = 0;
 let BUILDINGS = getBuildings(world);
@@ -1430,8 +1432,8 @@ function updateInspector() {
     if (world.civic && t.road) {
       if (patrolStart?.world!==world) actions+='<button class="act wide" data-action="patrol-start">'+ico('bucket',26)+'<span>Start a fire patrol here</span></button>';
       else {
-        const tile=patrolStart.tile,why=gateIssue(world,{type:'civic.patrol',tile,to:t.id});
-        actions+=`<div class="clearance">Fire patrol from the street ${whereabouts(world.map, world.map.tiles[tile])} · 48 coins · 60 days<p>${why||patrolPath(world.map,tile,t.id).length+' parcels. Replaces the current route.'}</p>
+        const order=patrolOrder(t.id),{tile}=order,check=validateCommand(world,order),why=check.ok?'':check.message;
+        actions+=`<div class="clearance">Fire patrol from the street ${whereabouts(world.map, world.map.tiles[tile])} · 48 coins · 60 days<p>${why||patrolPath(world.map,tile,t.id).length+' parcels.'+(world.constitution?' It is one of the two night crews.':' Replaces the current route.')}</p>
         ${why?'':'<button class="act" data-action="post-patrol">Post patrol</button>'}<button class="act" data-action="end-patrol">Cancel</button></div>`;
       }
     }
@@ -2893,7 +2895,7 @@ async function action(name, el = null) {
       break;
     case 'patrol-start': patrolStart={world,tile:selected}; updateInspector();break;
     case 'post-patrol':
-      if(patrolStart?.world===world&&issue({type:'civic.patrol',tile:patrolStart.tile,to:selected}).ok)patrolStart=null;
+      if(patrolStart?.world===world&&issue(patrolOrder(selected)).ok)patrolStart=null;
       updateInspector();break;
     case 'end-patrol': patrolStart=null; updateInspector();break;
     case 'clear-start': case 'clear-move': {

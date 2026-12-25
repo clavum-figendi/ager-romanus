@@ -303,3 +303,23 @@ The numbers are stable within this report. The prefixes `p-`, `card-` and `scene
 | 253 | `seal-star` | 254 | `seal-wheat` | 255 | `seal-wreath` |
 | 256 | `signal-art` | 257 | `sky-art` | 258 | `water-art` |
 | 259 | `wayfarers` |  |  |  |  |
+
+## 3.3.0
+
+| Claim | Basis | Label |
+| --- | --- | --- |
+| Families leave a badly governed colony, usually for Rome | Livy 39.3 (187: 12,000 Latins sent home), 41.8 (177) | attested; the rates are game values |
+| One well for 160 people; three in five served by older springs | none | invented |
+| A share of dues is lost in the collector's hands | general complaint in Cicero and Livy | inferred; percentages invented |
+| The contractor supplies materials | wall contract of Puteoli, 105 BCE | inferred for earlier towns |
+| Owners keep the street before their houses; officials stop building on it | Tabula Heracleensis 20-55, 68-72 (about 45 BCE) | attested for Rome, inferred here |
+| Gardens, pens and empty lots inside colony walls | excavated open areas at Cosa and Fregellae | inferred |
+| Barbers in Italy from about 300 | Varro, On Farming 2.11.10; Pliny 7.211 | attested; the share of beards by date is invented |
+| A matron's hair wound up with bands | Varro, On the Latin Language 7.44 | attested |
+| Children play with nuts and knucklebones | many authors | attested |
+| Theatre and council house at Agyrium | Diodorus 16.83 | attested |
+| Harbours, ship-sheds and walls at Sinope | Strabo 12.3.11 | attested |
+| Temple of Serapis at Puteoli in 105 | the wall contract | attested |
+| Number of ruined houses at an opening | none | invented |
+
+No head, garment or load marks anyone as free or enslaved.

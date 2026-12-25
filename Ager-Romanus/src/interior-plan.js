@@ -23,6 +23,7 @@
 //    those with business did at a great man's morning greeting. That greeting (the salutatio) is best known from
 //    Cicero's time; the tie of patron and client it served is far older. Answering one there is the same command
 //    as answering it at the council (main.js), so this module still changes nothing itself.
+import { signsOfUse } from './interior-use.js';
 import { keyedRandom, clamp } from './kernel.js';
 import { housingStanding } from './scene-model.js';
 import { localCulture } from './place-look.js';
@@ -439,7 +440,13 @@ export function interiorPlan(world, definitions, tileId, at = {}) {
     facts.push(['Grain in store', `${Math.round(world.grain ?? 0).toLocaleString('en-US')} measures`], ['The bins stand', body.fill >= .95 ? 'full' : body.fill >= .6 ? 'well filled' : body.fill >= .3 ? 'half empty' : body.fill > .05 ? 'low' : 'empty']);
   } else if (type === 'templum') lead = 'A single room behind the porch, lit from the door, with the god’s image at the back.';
   else lead = 'Wine, hot food and dice.';
-  const people = peopleOf(world, era, type, household ?? {}, body, at.hour), h = hourNumber(at.hour);
+  const h = hourNumber(at.hour), people = peopleOf(world, era, type, household ?? {}, body, at.hour);
+  if (household) {
+    const areas = walkable(body), taken = people.map(p => [p.x, p.z]), free = (x, z) => standable(body, x, z, areas) && taken.every(([u, v]) => (u - x) ** 2 + (v - z) ** 2 > .36), use = signsOfUse(world, type, household, h, free);
+    // By night the bed has people in it. In the great houses they sleep in the closed rooms.
+    if (h > 12) for (const p of body.props) if (p.type === 'bed') Object.assign(p, { asleep: 2, text: 'They are asleep.' });
+    body.props.push(...use.props); people.push(...use.people);
+  }
   const quiet = people.length ? '' : h > 12 ? (kind === 'house' ? 'The household is asleep.' : 'No one is here at this hour of the night.') : type === 'taberna' ? 'The shop is shut for the day.' : '';
   return { kind, type, tile: tileId, latin, title, lead, era, household, facts, voice, quiet, source: SOURCES[type], rooms: body.rooms, openings: body.openings, props: body.props, people, wayOut: type === 'domus' ? [[2.6, 12.3], [2.6, 5.2], [0, 4.2], [0, .2]] : [[body.start.x, body.start.z + .6], [body.start.x, .2]], start: body.start };
 }
@@ -454,7 +461,7 @@ export function walkable(plan, margin = .28) {
   return out;
 }
 /** Radius a piece of furniture keeps a walker off, by type; 0 can be walked through. */
-export const BULK = Object.freeze({ impluvium: 0, puteal: .42, cartibulum: .6, arca: .5, loom: .55, woolbasket: .25, lectus: 1, bench: .5, table: .62, chair: .3, scrolls: .3, lampstand: .22, figtree: .35, beds: 0, dolium: .48, door: 0, curtain: 0, amphora: .2, quern: .4, saddlequern: .4, sacks: .55, hearth: .5, shrine: .2, arms: 0, cauldron: 0, stool: .24, bed: .95, chest: .45, lamp: 0, testum: .3, waterjar: .3, workbench: .75, counter: .7, ladder: .3, scales: .5, bin: 1.25, statue: .7, offeringtable: .55, thymiaterion: .2, votives: .3, shelf: .3 });
+export const BULK = Object.freeze({ impluvium: 0, puteal: .42, cartibulum: .6, arca: .5, loom: .55, woolbasket: .25, lectus: 1, bench: .5, table: .62, chair: .3, scrolls: .3, lampstand: .22, figtree: .35, beds: 0, dolium: .48, door: 0, curtain: 0, amphora: .2, quern: .4, saddlequern: .4, sacks: .55, hearth: .5, shrine: .2, arms: 0, cauldron: 0, stool: .24, bed: .95, chest: .45, lamp: 0, testum: .3, waterjar: .3, pallet: 0, pegs: 0, tools: .12, washing: 0, cradle: .34, toys: 0, workbench: .75, counter: .7, ladder: .3, scales: .5, bin: 1.25, statue: .7, offeringtable: .55, thymiaterion: .2, votives: .3, shelf: .3 });
 
 /** The room a point lies in, or null on a threshold. */
 export const roomAt = (plan, x, z) => plan.rooms.find(r => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1) ?? null;

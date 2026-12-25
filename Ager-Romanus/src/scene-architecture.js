@@ -2,7 +2,8 @@ import {streetMarks} from './street-business.js';
 import {townMask} from './town-circuit.js';
 import {streetPlan,frontage} from './town-streets.js';
 import {naturalGroundMesh} from './natural-terrain.js';
-import {waysOf,dwelling,premises,temple,lesser,life} from './building-ways.js';
+import {annexe,waysOf,dwelling,premises,temple,lesser,life} from './building-ways.js';
+import {fabricOf,keptLot} from './town-fabric.js';
 import {strew} from './wayside.js';
 import {JARS,CLOTHS,mannersOf} from './local-life.js';
 import {forumCourt,forumPlan,tower,gate,doricTemple} from './scene-civic.js';
@@ -191,7 +192,10 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
    box('wood',x,y+(sign<0?.085:-.062)*d,z+sign*d*.46,w+.013,.014,.012);
  };
  const fence=(x,z,y)=>{for(const a of [-.44,.44]){for(let i=0;i<5;i++)post(x-.44+i*.22,y,z+a,.22,.017);for(const yy of [.09,.18])box('wood',x,y+yy,z+a,.9,.018,.018);}for(const a of [-.44,.44])for(const yy of [.09,.18])box('wood',x+a,y+yy,z,.018,.018,.9);};
- const standing=housingStanding(map,definitions),forumTile=map.tiles.find(t=>t.building?.progress===100&&visualFor(t.building.type,definitions)==='forum');
+ const age=townYears(world),homeAt=(x,z)=>{const n=x>=0&&z>=0&&x<map.width&&z<map.height?map.tiles[z*map.width+x]:null;return n?.building?.progress===100&&n.building.condition>0&&visualFor(n.building.type,definitions)==='housing'?frontOf(n):null;};
+ // Open lots inside the walls that somebody keeps: the walker is told of their fences.
+ const lots=new Map(),kept=t=>{const front=keptLot(t,homeAt,(x,z)=>isStreet(tileAt(x,z)),age);if(front!==null)lots.set(t.id,{x:t.x,y:t.y,front});return front!==null;};
+ const inside=ways?townMask(map):null,standing=housingStanding(map,definitions),forumTile=map.tiles.find(t=>t.building?.progress===100&&visualFor(t.building.type,definitions)==='forum');
  // A country hut (casa): a low wattle-and-daub room under a steep thatch, a fenced plot, a jar and a woodpile.
  const hut=(t,x,z,y)=>{
   const turn=noise(t.id,840)<.5,w=turn?.4:.5,d=turn?.5:.4,hx=x-.08,hz=z+.1;
@@ -300,6 +304,11 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
     // Nobody measured twice: each house is a little longer, lower or more askew than its neighbour of the same form.
     const n=k=>noise(t.id,k)-.5,means=home?Math.min(1,(level-1)/3+(rank==='family'||rank==='stately'?.35:0)):.6,size=home?[.9,.9,.96,1,1.03][level]:1;
     b.add(lodge(t,type,level,rank),'edifice',x+n(981)*.03,y+.018+n(982)*.01,z+n(983)*.03,scale.x*size*(1+n(984)*.05),scale.x*size*(home?1+n(985)*.16:1.12+n(985)*.1),scale.z*size*(1+n(986)*.05),0,turn+n(987)*.035,0,life(t.id,wear,t.building.condition,means));
+    // What has been built between this house and the next, behind it and before it.
+    if(home&&quality!=='low'&&rank!=='hut'&&rank!=='family')for(const [kind,id,along,out]of fabricOf(t,frontOf(t),homeAt,age)){
+     const made=annexe(ways,kind,id),c=Math.cos(turn),s=Math.sin(turn);b.geometries[made.key]??=art.house(made);
+     b.add(made.key,'edifice',x+along*c+out*s,y+.016,z-along*s+out*c,1,1+n(988)*.12,1,0,turn,0,life(id,wear,t.building.condition,means*.6));
+    }
    }else b.add(model,wear===1?model:`${model}~${wear}`,x,y+.025,z,scale.x*grow,scale.y*grow,scale.z*grow,0,turn);
    if(type==='housing'&&level>=3&&!ways){tree(x+.4,z+.4,.38*growth,extraTrees?.palm?'palm':treeFor(look,noise(t.id,914),extraTrees));if(level>=4)sphere('bronze',x-.4,y+.1,z+.42,.035,.06,.035);}
    if(type==='farm'){pot(x+.36,z+.34,y,.5);}
@@ -824,6 +833,9 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
    }
    else if(t.id%3===1){counter(x-.18,z,y,t.id);counter(x+.22,z+.1,y,t.id+1);awning(x-.18,z,y+.36,.34,.28,true);awning(x+.22,z+.1,y+.36,.34,.28,false);pot(x-.33,z+.19,y,.42);pot(x+.37,z+.26,y,.36);}
    else box('hewn',x,y+.05,z+.3,.6,.07,.1);
+  }else if(ways&&t.terrain==='grass'&&quality!=='low'&&inside[t.id]&&t.owner!=='sacred'&&!t.building&&kept(t)){
+   const turn=lots.get(t.id).front*Math.PI/2,made=annexe(ways,'plot',t.id);b.geometries[made.key]??=art.house(made);
+   b.add(made.key,'edifice',x,y+.012,z,1,1,1,0,turn,0,life(t.id,1+Math.floor(noise(t.id,976)*3),100,.3));
   }else if(t.terrain==='grass'){
    if(r>.955){const kind=treeFor(look,noise(t.id,12),extraTrees);kind==='pine'?pine(x+(noise(t.id,8)-.5)*.3,z+(noise(t.id,9)-.5)*.3,.75+noise(t.id,10)*.35):tree(x,z,.7,kind);}
    else if(r>.9&&(look.scrubOlive||look.trees.olive>0))olive(x+(noise(t.id,5)-.5)*.4,z+(noise(t.id,6)-.5)*.4,.55+noise(t.id,7)*.35);
@@ -1061,5 +1073,5 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
  else cityArt?.batchTrees(group,trees,ground);
  const flora=large&&cityArt&&quality!=='low'?streamFlora(group,trees,map,ground,art.materials.flora,cropOf,economy):null;
  const updateView=(camera,walker=null)=>{flora?.(camera,walker);b.tiers.view(camera,walker);};
- return {group,updateView,visualCounts,artCounts,landmarkBounds,instances:bake?[]:instances,dispose(){group.traverse(o=>{if(o.isInstancedMesh)o.dispose();else if(o.isMesh)o.geometry.dispose();});for(const m of ownedMaterials)m.dispose();}};
+ return {group,lots,updateView,visualCounts,artCounts,landmarkBounds,instances:bake?[]:instances,dispose(){group.traverse(o=>{if(o.isInstancedMesh)o.dispose();else if(o.isMesh)o.geometry.dispose();});for(const m of ownedMaterials)m.dispose();}};
 }

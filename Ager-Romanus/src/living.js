@@ -352,6 +352,7 @@ function reconcileAges(L, population) {
 }
 
 import {familyChanges} from './residents.js';
+import { drawn } from './polity/regard.js';
 function demography(w, ctx) {
   const L = w.living, month = Math.floor((w.day % YEAR) / 30), season = DEATH_SEASON[month];
   let births = 0, deaths = 0;
@@ -408,7 +409,8 @@ function migration(w, ctx) {
     // Word of a well-run town travels: every ten points of goodwill above or below the middle moves the rate a point.
     const repute = Math.floor((w.factions.reduce((n, f) => n + f.support, 0) / w.factions.length - 50) / 10);
     const rate = Math.max(0, 1 + roll(w, 'living-migration', w.day, 3) + (L.war ? 2 : 0) + repute);
-    const arrivals = Math.min(room - 2, Math.max(1, Math.floor(w.population * rate * (districtSize(w) ? 8 : 3) / 1000)));
+    const arrivals = Math.min(room - 2, Math.max(w.constitution ? 0 : 1, Math.floor(w.population * rate * (districtSize(w) ? 8 : 3) * drawn(w) / 100000)));
+    if (!arrivals) return;
     const shares = [Math.ceil(arrivals * 60 / 100), Math.floor(arrivals * 20 / 100)];
     shares.push(arrivals - shares[0] - shares[1]);
     for (const [i, n] of shares.entries()) {

@@ -53,7 +53,8 @@ const sections = [
 ];
 const centres = [267, 261, 262, 268, 263, 266];
 const bell = x => Math.exp(-x*x);
-export function headGeometry(index, close = false) {
+/** `wide`, `jaw` and `nose` give the same painted face other bones. */
+export function headGeometry(index, close = false, { wide = 1, jaw = 1, nose = 1 } = {}) {
   const positions=[], uvs=[], indices=[], eyelids=[];
   const sides=close ? 80 : 24, rings=close ? 64 : 18;
   for (let j=0; j<=rings; j++) {
@@ -64,11 +65,11 @@ export function headGeometry(index, close = false) {
     const [,w,front,back] = a.map((v,i)=>v+(b[i]-v)*ratio);
     for(let i=0;i<=sides;i++) {
       const angle=(2*i/sides-1)*Math.PI, cos=Math.cos(angle);
-      const x=w*Math.sin(angle), ax=Math.abs(x);
+      const flat=w*Math.sin(angle), x=flat*wide*(1+(jaw-1)*bell((y-8)/34)), ax=Math.abs(flat);
       let z=(front+back)/2 + (front-back)*cos/2;
       if(cos>0) {
         z += 13*(1-cos)*cos*3;
-        z += 17*bell(x/10)*bell((y-77)/34) + 18*bell(x/13)*bell((y-63)/11);
+        z += (17*bell(x/10)*bell((y-77)/34) + 18*bell(x/13)*bell((y-63)/11))*(.6+.4*nose);
         z += 7*bell((ax-13)/6)*bell((y-58)/7);
         z += bell((ax-32)/21)*(5*bell((y-112)/9)-7*bell((y-97)/10)+5*bell((y-75)/15));
         z += bell(x/26)*(4*bell((y-32)/4)+5*bell((y-23)/5)-3*bell((y-14)/6));
@@ -77,7 +78,7 @@ export function headGeometry(index, close = false) {
       // The temple passes into hair behind the ear. Keep the rear UVs inside
       // the hair sample even along the back of the neck.
       const temple = THREE.MathUtils.smoothstep(-cos,.01,.49)*(y<25 ? THREE.MathUtils.smoothstep(y,-5,25) : 1);
-      const u = centres[index] + x*1.93;
+      const u = centres[index] + flat*1.93;
       const v = THREE.MathUtils.clamp(411-y*2.045,5,468);
       const scalp = 16+35*bell((y-101)/82);
       uvs.push((index%3+u/512)/3,1-(Math.floor(index/3)+(v+(scalp-v)*temple)/512)/2);

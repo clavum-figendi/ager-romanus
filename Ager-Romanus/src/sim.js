@@ -2,6 +2,7 @@ import { roofState, waterState } from './river.js';
 import {governed,connect,beginPolity,polityDay,scaleTown,publish,isPolityOrder,politySyntax,check as polityCheck,perform as polityPerform,validatePolity} from './polity/index.js';
 import {romeTravelDays} from './republican-governance.js';
 import {prepareGround} from './polity/ground.js';
+import {lotsOpen,watered} from './polity/regard.js';
 import {hasPeers,beginPeers,peersDay,validatePeers,PEER_CHOICES,peerDecisionIssue,resolvePeerDecision} from './peers.js';
 import {isVenture,ventureSyntax,ventureIssue,runVenture} from './ventures.js';
 import {GAMES_ORDER, PALM_ORDER, hasGames, gamesSyntax, gamesIssue, holdGames} from './games.js';
@@ -242,7 +243,7 @@ function syntax(c,w) {
  if(type==='signal')return canSignal(w)&&Object.keys(c).length===2&&Object.hasOwn(c,'tile')&&int(c.tile,0,w.map.tiles.length-1);
  if(type==='water')return waterAvailable(w)&&Object.keys(c).length===2&&Object.hasOwn(c,'tile')&&int(c.tile,0,w.map.tiles.length-1);
  if(type==='fair')return canFair(w)&&Object.keys(c).length===3&&Object.hasOwn(c,'slot')&&Object.hasOwn(c,'supply')&&int(c.slot,0,3)&&typeof c.supply==='boolean';
- if(type==='quarter')return Object.keys(c).length===3&&Object.hasOwn(c,'tile')&&Object.hasOwn(c,'duty')&&typeof c.duty==='string'&&int(c.tile,0,w.map.tiles.length-1)&&canPost(w,c.duty);
+ if(type==='quarter')return Object.keys(c).length===(Object.hasOwn(c,'to')?4:3)&&(!Object.hasOwn(c,'to')||governed(w)&&int(c.to,0,w.map.tiles.length-1))&&Object.hasOwn(c,'tile')&&Object.hasOwn(c,'duty')&&typeof c.duty==='string'&&int(c.tile,0,w.map.tiles.length-1)&&canPost(w,c.duty);
  if(type==='retainer')return newContracts(w)&&Object.keys(c).length===2&&Object.hasOwn(c,'route')&&int(c.route,0,w.routes.length-1);
  if(type==='field')return newContracts(w)&&Object.keys(c).length===3&&int(c.estate,0,19)&&['hands','manure','seed'].includes(c.task);
  if(type==='convoy')return Object.keys(c).length===10&&int(c.limit,0,1000000000)&&w.routes.length===8&&
@@ -367,7 +368,7 @@ function validateOrder(w,c) {
  }
  if(type==='fair'){const reason=quote(w,c.slot,c.supply).issue;return reason?fail('FAIR',reason):null;}
  if(type==='quarter'){
-  const reason=postIssue(w,c.tile,c.duty);
+  const reason=postIssue(w,c.tile,c.duty,c.to);
   return reason?fail('QUARTER',reason):null;
  }
  if(type==='retainer'){
@@ -782,7 +783,7 @@ function households(w) {
   // Prototype arrears ceiling: interest stops at four times the ordinary credit line.
   // Migration does not forgive existing principal, but cannot restart runaway compounding.
   if(c.debt) c.debt+=Math.min(Math.floor(c.debt/100),Math.max(0,c.count*32-c.debt));
-  c.health=clamp(c.health+(c.food>=85?1:-3)+(complete(w,'well')?1:-2),10,100);
+  c.health=clamp(c.health+(c.food>=85?1:-3)+(governed(w)?Math.floor(watered(w)/50)-1:complete(w,'well')?1:-2),10,100);
   if(c.food<35&&c.count>5) {const leaving=Math.max(1,Math.floor(c.count/100));c.count-=leaving;report(w,'population','Households leave','Persistent hunger drives '+leaving+' residents away.','urgent');}
  }
  // Settle the market together: one buyer's place in the loop must not let its
@@ -797,13 +798,14 @@ const settlingDue=w=>{const days=w.content.scenarios[w.options.scenario].initial
 function privateInvestment(w) {
  w.privateReviews++;
  const crowded=w.population*100>=w.housing*85;
- if(!crowded&&!settlingDue(w)&&!w.constitution?.arrivals.town||w.labor<24||w.cohorts[3].wealth<400) return;
+ const settling=!!w.constitution?.arrivals.town||crowded&&lotsOpen(w);
+ if(!crowded&&!settlingDue(w)&&!settling||w.labor<24||w.cohorts[3].wealth<400) return;
  if(builtTiles(w).filter(t=>t.building.private&&t.building.progress<100).length>=(w.constitution?.arrivals.town?4:1)) return;
  const starts=builtTiles(w).filter(t=>role(w,t.building.type)==='forum'&&t.building.progress===100&&t.building.condition>=25).flatMap(t=>[t.id,...adjacent(w,t).map(n=>n.id)]);
  const reached=connectedRoads(w.map,starts);
  const lot=t=>t.terrain==='grass'&&!t.building&&!t.road,ready=w.map.tiles.find(t=>t.owner==='private'&&lot(t)&&hasRoadAccess(w.map,t.id,reached));
  // Settlers with a house plot do not wait for a street or a contractor: they put up a first house of their own timber on the next lot marked out.
- if(w.constitution?.arrivals.town&&(!ready||w.timber<getBuildings(w).housing.timber||w.stone<getBuildings(w).housing.stone)){settlerHouse(w,ready??allotted(w,starts,lot),crowded);return;}
+ if(settling&&(!ready||w.timber<getBuildings(w).housing.timber||w.stone<getBuildings(w).housing.stone)){settlerHouse(w,ready??allotted(w,starts,lot),crowded);return;}
  const t=ready,d=getBuildings(w).housing;if(!t||!int(d.days,1,1000)||!w.peers&&(!w.authority.spend||!w.authority.trade)||w.cohorts[3].wealth<d.cost||w.timber<d.timber||w.stone<d.stone||Object.entries(d.materials??{}).some(([k,q])=>stock(w,k)<q+(k==='timber'?d.timber:k==='stone'?d.stone:0))||d.terrain&&d.terrain!==t.terrain||d.adjacentTerrain&&!adjacent(w,t).some(n=>n.terrain===d.adjacentTerrain)) return;
  w.timber-=d.timber;w.stone-=d.stone;consumeCommodity(w,'timber',d.timber);consumeCommodity(w,'stone',d.stone);w.cohorts[3].wealth-=d.cost;w.treasury+=d.cost;w.stats.privateMaterialSales+=d.cost;
  for(const [k,q] of Object.entries(d.materials??{})){addStock(w,k,-q);consumeCommodity(w,k,q);}
@@ -1182,7 +1184,7 @@ function validateSchema(w) {
  }
  for(const e of w.queue) {
   record(e,'day phase priority seq type data');
-  record(e.data,e.type==='furrow'?'estate task water score elapsed':['water','signal'].includes(e.type)?'tile':e.type==='fair'?'slot':e.type==='quarter'?'tile duty':e.type==='retainer'?'route':e.type==='field'?'estate task':['construction'].includes(e.type)?'tile':['arrival','decisionExpire'].includes(e.type)?'id':e.type==='errand'?'command sent':'');
+  record(e.data,e.type==='furrow'?'estate task water score elapsed':['water','signal'].includes(e.type)?'tile':e.type==='fair'?'slot':e.type==='quarter'?e.data.to===undefined?'tile duty':'tile duty to':e.type==='retainer'?'route':e.type==='field'?'estate task':['construction'].includes(e.type)?'tile':['arrival','decisionExpire'].includes(e.type)?'id':e.type==='errand'?'command sent':'');
   if(e.type==='errand') requireState(syntax({type:'errand',command:e.data.command},w)&&int(e.data.sent,0,w.day)&&e.day>w.day&&e.day===e.data.sent+errandDays(w,e.data.command),'errand on the road');
   if(e.type==='construction') requireState(e.day===w.day+1,'construction schedule');
   if(e.type==='decisionExpire') requireState(typeof e.data.id==='string'&&/^petition-\d+$/.test(e.data.id)&&int(Number(e.data.id.slice(9)),0,w.nextDecision-1)&&e.day<=w.day+90,'expiration identity');
@@ -1198,7 +1200,7 @@ function validateSchema(w) {
  requireState(orders.length<=1&&orders.every(e=>canFair(w)&&int(e.data.slot,0,3)&&e.day===nextFair(w)),'market order');
  const posts=w.queue.filter(e=>e.type==='quarter');
  requireState(posts.length<=2&&new Set(posts.map(e=>e.data.tile+'/'+e.data.duty)).size===posts.length,'duplicate quarter crews');
- for(const e of posts)requireState(typeof e.data.duty==='string'&&canPost(w,e.data.duty)&&int(e.data.tile,0,w.map.tiles.length-1)&&e.day<=w.day+watchDays+1,'quarter duty');
+ for(const e of posts)requireState(typeof e.data.duty==='string'&&canPost(w,e.data.duty)&&(e.data.to===undefined||governed(w)&&e.data.duty==='fire'&&int(e.data.to,0,w.map.tiles.length-1))&&int(e.data.tile,0,w.map.tiles.length-1)&&e.day<=w.day+watchDays+1,'quarter duty');
  const carriers=w.queue.filter(e=>e.type==='retainer');
  requireState(carriers.length<=1&&carriers.every(e=>newContracts(w)&&int(e.data.route,0,w.routes.length-1)&&e.day<=w.day+carrierTerm),'carrier contract');
  const contracts=fieldJobs(w);

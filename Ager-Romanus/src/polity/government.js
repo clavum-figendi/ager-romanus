@@ -221,10 +221,11 @@ export function programme(w, ctx) {
   for (const [id, list] of Object.entries(g.offices)) for (const [i, h] of list.entries()) {
     if (h.holder === you(w) || seen.has(h.holder) || !inTown(w, h.holder)) continue; seen.add(h.holder);
     const p = personOf(w, h.holder); if (!p || !officeDef(w, id).decides || p.traits.includes('idle') && roll(w, 'idle', w.day + i, 2)) continue;
-    // Everybody must see to the running of the town; after that each has his own aims.
-    const wants = ['running', 'rents', ...h.aims, 'store', 'purchase', 'levy', 'watch', 'trade', 'water'].filter((x, k, all) => all.indexOf(x) === k);
+    // Everybody must see to the running of the town; after that each has his own aims. What neither he nor the people
+    // he speaks for care about waits until it is urgent, or until somebody else brings it.
+    const wants = ['running', 'rents', ...h.aims, 'store', 'purchase', 'levy', 'watch', 'trade', 'water', 'yards', 'plots'].filter((x, k, all) => all.indexOf(x) === k);
     for (const purpose of wants) {
-      const q = PURPOSES[purpose], need = q.need(w); if (!h.aims.includes(purpose) && need < 10) continue;
+      const q = PURPOSES[purpose], need = q.need(w); if (!h.aims.includes(purpose) && need < ((q.wanted[p.interest] ?? 0) >= 8 || ['running', 'rents'].includes(purpose) ? 10 : 20)) continue;
       if (openDecrees(w, q.affair, purpose).length || w.treasury < q.budget && purpose !== 'levy' || w.day < (g.tried[purpose] ?? -YEAR) + (h.aims.includes(purpose) && !need ? 240 : 75)) continue;
       const terms = { purpose, ...cost(w, q) }; if (purpose === 'levy') terms.budget = 0;
       if (proposalIssue(w, p.id, terms)) continue;
