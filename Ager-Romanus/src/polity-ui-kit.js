@@ -24,5 +24,9 @@ export function order(w, command, label, { kind = 'secondary', hint = '' } = {})
 export const person = (w, id) => { const p = personOf(w, id); return p ? `<button type="button" class="pl-name" data-face="${e(id)}">${e(p.name)}</button>` : e(titleOf(w, id)); };
 export const owner = (w, id) => personOf(w, id) ? person(w, id) : e(titleOf(w, id));
 export const section = (title, body, note = '') => `<section class="pl-block"><h3>${title}</h3>${note ? `<p class="fine-print">${note}</p>` : ''}${body}</section>`;
+/** A heading under which the rest of a page is folded away until it is wanted. */
+export const fold = (title, body, note = '', open = false) => `<details class="pl-block pl-fold"${open ? ' open' : ''}><summary><h3>${title}</h3></summary>${note ? `<p class="fine-print">${note}</p>` : ''}${body}</details>`;
+/** Leaves the first `keep` sections of a page open, which is what needs you today, and folds the others under their headings. */
+export function foldRest(html, keep) { let n = 0; return html.replace(/<section class="pl-block"><h3>([\s\S]*?)<\/h3>([\s\S]*?)<\/section>/g, (all, title, body) => ++n <= keep ? all : fold(title, body)); }
 export const days = q => q === 1 ? 'one day' : `${n(q)} days`;
 export const none = text => `<p class="pl-none">${text}</p>`;

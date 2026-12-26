@@ -91,3 +91,12 @@ export const HIRED = Object.freeze({
 });
 /** A word from you in a matter that is somebody else’s: from a friend, from anybody, and from a man he does not like. By letter, and in person after you have been there. */
 export const WORD = Object.freeze({ letter: ['{He} has it read out twice, and says: “If he says so.”', '{He} reads your letter and puts it with the others. It is a small heap.', '{He} asks the messenger whether that is all, and goes on eating.'], there: ['“You have been there,” {he} says. “That is more than I have.” {He} will think about it.', '{He} lets you tell {him} what you saw, and asks one question, the right one.', '“So you have been there as well,” {he} says. {He} does not like it that you know more than {he} does.'], body: ['Your letter is read out between two others. Somebody asks who it was from.'] });
+/** When it came to it, and he had your word: kept, and not kept. */
+export const KEPT_WORD = Object.freeze({
+  careful: '“You said that you would,” {he} says. {He} has crossed it out already.', greedy: '“Then we are quits,” {he} says, and sounds as if {he} were sorry about it.', honest: '{He} nods to you across the benches. That is all, and it is a good deal.', idle: '“Oh, that,” {he} says. {He} had forgotten that you owed it to {him}.',
+  bold: '{He} calls your name out loud when it is over, so that the last row hears it as well.', vain: '{He} tells everybody that you had been convinced.', devout: '“Somebody was listening when you promised it,” {he} says. {He} means upstairs.', stubborn: '“I should have won without you too,” {he} says. {He} walks home with you all the same.',
+});
+export const BROKEN_WORD = Object.freeze({
+  careful: '{He} looks for you on the benches, finds you, and makes a mark on {his} tablet.', greedy: '“That will cost you something,” {he} says quite kindly.', honest: '“I had told my son that one can rely on you,” {he} says.', idle: '{He} stays seated until the hall is empty. So do you.',
+  bold: '“A word!” {he} calls after you. “He gave me his word!”', vain: '{He} greets everybody on the steps, and you are standing on the steps.', devout: '{He} asks you by which god it was, again.', stubborn: '{He} does not say anything. {He} will not say anything next year either.',
+});

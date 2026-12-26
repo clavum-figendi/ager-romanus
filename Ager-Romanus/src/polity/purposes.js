@@ -11,8 +11,10 @@ export const WELL_SERVES = 160;
 export const sources = w => standing(w, ['well', 'cistern']);
 /** People who can drink: from the public wells, and from the springs and courtyard wells the town began with. */
 export const drinkers = w => w.constitution.springs + sources(w) * WELL_SERVES;
-/** How the coming gap in the bread presses on whoever has seen the reckoning of the month (foresight.js), 0 to 25. */
-const pressing = w => w.constitution.gap?.press ?? 0;
+/** Within how many days of it a town notices by itself that bread will run short, and how long it remembers having been shown. */
+const NOTICED = 20, REMEMBERED = 240;
+/** How the coming gap in the bread presses on the council, 0 to 25: early if somebody has laid the reckoning before it, and otherwise when everybody can see the bottom of the jars. */
+const pressing = w => { const { gap, shown } = w.constitution; return gap && (gap.day - w.day <= NOTICED || shown !== null && w.day - shown <= REMEMBERED) ? gap.press : 0; };
 const thirst = w => Math.max(0, Math.ceil((w.population - drinkers(w)) / WELL_SERVES)) * 8;
 const p = (affair, name, text, budget, days, wanted, more = {}) => Object.freeze({ affair, name, text, budget, grain: 0, days, wanted, need: () => 0, works: null, ...more });
 export const PURPOSES = Object.freeze({

@@ -8,6 +8,7 @@ import { o } from './kit.js';
 import { because } from './reasons.js';
 import { PURPOSES } from './purposes.js';
 import { vote } from './decrees.js';
+import { deed, fades } from './absence.js';
 
 const gov = w => w.constitution, band = w => w.settlement.world.threats[0] ?? null;
 /** What an empty stomach or a full one is worth in a line, and how many men somebody can bring of his own. */
@@ -133,7 +134,7 @@ const PAID = 'paid', FOUGHT = 'fought';
 export function raidOver(w, t, { r = null, lost, how = FOUGHT }) {
   const x = gov(w)?.raid; if (!x || x.id !== t.id || x.over) return; const me = you(w), lead = leaderOf(w), mine = lead === me, won = how === PAID ? true : r.won, dead = r?.dead ?? 0;
   const farm = how === FOUGHT && !won && x.kind !== 'pirates' && !x.home ? 20 + roll(w, 'raid-farm', x.id, 25) : 0; x.owed = farm;
-  const said = [], say = (who, good, why, n) => { said.push({ who, good, why }); const p = personOf(w, who); if (p && n) p.standing = fit(p.standing + n, 0, 100); };
+  const said = [], say = (who, good, why, n) => { said.push({ who, good, why }); const p = personOf(w, who); if (p && n > 0) p.standing = fit(p.standing + n, 0, 100); else if (p && n) fades(p, -n); };
   because(w, won ? 'the raid was beaten off' : 'the raid', () => {
     if (how === PAID) say(lead ?? 'council', false, 'paid them to go by. It was cheap, and it will not be the last time.', -2);
     else {
@@ -146,6 +147,7 @@ export function raidOver(w, t, { r = null, lost, how = FOUGHT }) {
       if (x.shelter) say(me, true, 'had forty people sleeping in the hall.', 2); if (x.away && !x.line) say(me, false, 'was not seen.', -4); else if (!x.did.length && x.role !== 'chief' && inTown(w, me)) say(me, false, 'was asked twice what was to be done, and had no answer.', -3);
     }
   });
+  for (const s of said) if (s.who === me) deed(w, `The raid of the ${FOE[x.kind]}: you ${s.why.replace(/^was /, 'were ')}`, s.good, 8);
   if (x.line) for (const p of w.people) if (['veterans', 'soldiers'].includes(p.interest)) changeTie(p, HOUSE, 4);
   x.over = { day: w.day, how, won, foe: r?.foeDead ?? 0, town: dead, fallen: Array.from({ length: Math.min(dead, NAMED) }, (_, i) => localName(w, recordOf(w).status === 'provincial-city' ? 'greek' : 'latin', `fallen-${x.id}-${i}`)), lost: { ...lost, farm }, said: said.slice(0, 8) }; closeParts(w);
 }

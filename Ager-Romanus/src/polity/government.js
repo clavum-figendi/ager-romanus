@@ -11,7 +11,7 @@ import { spareOf } from './country.js';
 import { overseas, sendShip } from './dealers.js';
 import { contractable, hopeless, openContracts, tender, tendering } from './contracts.js';
 import { mendCost, mendDays, mendable, sites, street } from './plans.js';
-import { warmth } from './renown.js';
+import { repute, warmth } from './renown.js';
 import { countRead } from './matters-house.js';
 import { decreeFor, left, log, openDecrees, proposalIssue, propose } from './decrees.js';
 
@@ -137,12 +137,10 @@ function appeal(w, u, c, office, swayed, friends, guess = false) {
   let score = Math.floor(c.standing * 2 / 3) + Math.floor(c.skills.speech / 5) + (c.past.includes(office) ? 6 : 0) + (guess ? PRIOR + TALK >> 1 : roll(w, `poll-${office}-${w.day}-${u.id}`, c.id, PRIOR) + roll(w, `talk-${office}-${w.day}`, c.id, TALK)), sway = 0;
   const mate = mateOf(w, office), other = !mate ? null : c.household === HOUSE ? mate.household : c === mate ? HOUSE : null, named = c.id === you(w);
   if (other) score += 4;
-  // A colonist house of good name is not a stranger at the poll.
-  if (c.household === HOUSE) score += 5;
   // Whoever governed is judged by how the group fares.
   if (officesOf(w, c.id).length) score += Math.trunc((w.factions[0].support - 50) / 6);
   for (const b of w.people) if (b.unit % 10 === u.id && b.id !== c.id && (b.roles.includes('broker') || b.roles.includes('council'))) {
-    const weight = b.roles.includes('broker') ? 3 : 1, favour = Math.trunc(tie(b, c.household) / 4) + (b.interest === c.interest ? 5 : 0) + (gov(w).agreements[b.id] === c.id ? 16 : 0) + (c.household === HOUSE && friends.has(b.id) ? 16 : 0) + (other ? Math.trunc(tie(b, other) / 8) : 0) + (named ? warmth(w, b.interest) : 0), v = Math.trunc(favour * weight / 2);
+    const weight = b.roles.includes('broker') ? 3 : 1, favour = Math.trunc(tie(b, c.household) / 4) + (b.interest === c.interest ? 5 : 0) + (gov(w).agreements[b.id] === c.id ? 16 : 0) + (c.household === HOUSE && friends.has(b.id) ? 16 : 0) + (other ? Math.trunc(tie(b, other) / 8) : 0) + (named ? warmth(w, b.interest) : repute(c, b.interest)), v = Math.trunc(favour * weight / 2);
     sway += v; if (v) swayed.push({ person: b.id, for: c.id, weight: v });
   }
   // Where few of a group have come to town, the few who speak for it count for more.
@@ -387,7 +385,7 @@ export function carrier(w, d) {
 export function standingMonth(w) {
   for (const p of w.people) {
     if (p.roles.includes('roman')) continue;
-    const natural = p.roles.includes('candidate') ? 50 : p.id === you(w) ? 52 : p.household === HOUSE ? 44 : 42; p.standing += Math.sign(natural - p.standing) * (w.day % 60 === 0 ? 1 : 0);
+    const natural = p.roles.includes('candidate') || p.roles.includes('head') ? 50 : 42; p.standing += Math.sign(natural - p.standing) * (w.day % 60 === 0 ? 1 : 0);
     for (const k of Object.keys(p.ties)) if (w.day % 90 === 0) { p.ties[k] -= Math.sign(p.ties[k]); if (!p.ties[k] && k !== HOUSE) delete p.ties[k]; }
   }
 }

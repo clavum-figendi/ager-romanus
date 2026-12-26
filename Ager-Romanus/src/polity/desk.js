@@ -19,6 +19,7 @@ import { answered, note, stale, tell, words } from './tales.js';
 import { CALLERS } from './callers.js';
 import { PETITION_SIGHTS, SIGHTS } from './sights.js';
 import { callToArms, partSource } from './raids.js';
+import { deed, fades, suffers, thanked } from './absence.js';
 import { PURPOSES } from './purposes.js';
 import { TOWN_MATTERS } from './matters-town.js';
 
@@ -55,10 +56,11 @@ const petitionOf = (w, c) => c.kind === 'petition' ? w.decisions.find(d => d.id 
 /** What can be done: a fixed list, or one made from the matter itself (the bids for a contract). */
 const optionsOf = (w, c, s = stepOf(c)) => typeof s.options === 'function' ? s.options(w, c) : s.options;
 /** What comes of an answer to a caller is told afterwards, by the one who came. Before it you see what it costs. */
+const paid = o => { const leans = paysFor(o.leans); return leans === o.leans ? o : { ...o, leans }; };
 const untold = o => o.closed ? o : { ...o, text: '', after: o.text };
 export function view(w, c) {
   if (c.kind === 'petition') { const d = petitionOf(w, c); const [said, source] = d ? sources(d.text) : []; return d && { title: d.title, text: said, place: 'The council house', source: source || null, fallback: 'It is settled without you.', options: d.choices.map(x => ({ id: x.id, label: x.label, text: x.description })) }; }
-  const m = matter(c), s = stepOf(c); return { title: s.title(w, c), text: s.text(w, c), place: s.place ?? m.place, source: partSource(c) ?? m.source, fallback: ending(w, c, s), grave: !!m.grave, options: m.tale ? optionsOf(w, c, s).map(untold) : optionsOf(w, c, s) };
+  const m = matter(c), s = stepOf(c); return { title: s.title(w, c), text: s.text(w, c), place: s.place ?? m.place, source: partSource(c) ?? m.source, fallback: ending(w, c, s), grave: !!m.grave, options: optionsOf(w, c, s).map(m.tale ? x => paid(untold(x)) : paid) };
 }
 /** Somebody who has come to you: you need not go anywhere to hear him. */
 export const atHome = c => !!matter(c)?.home;
@@ -154,6 +156,13 @@ function choice(w, c, ctx) {
   const plead = c.kind === 'petition' && !wanting(w, c, ctx) ? DEMANDS[c.data.kind]?.plead : null, person = c.owner, list = view(w, c).options.filter(o => o.id !== plead).filter(o => !o.present && !o.yours && !((o.family ?? 0) > 0) && !optionIssue(w, c, o.id, ctx)); if (!list.length) return null;
   return list.map(o => ({ o, v: weigh(w, c, o, person, ctx) })).sort((a, b) => b.v - a.v || a.o.id.localeCompare(b.o.id))[0].o.id;
 }
+/** Who minds when a group gets something: whoever lives from the same land, the same bread or the same coin. */
+const MINDS = Object.freeze({ landed: 'tenants', old: 'new', new: 'old', traders: 'smallholders', smallholders: 'traders', labourers: 'landed', tenants: 'landed', freed: 'veterans', veterans: 'freed', women: 'traders', foreigners: 'labourers', earlier: 'smallholders', soldiers: 'labourers' });
+/** Nobody can please everybody: where an answer names only those who gain by it, those who pay for it are found here. */
+export function paysFor(leans) {
+  const gains = Object.entries(leans).filter(([, n]) => n >= 4).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); if (!gains.length || Object.values(leans).some(n => n < 0)) return leans;
+  const who = gains.map(([k]) => MINDS[k]).find(k => k && !(k in leans)); return who ? { ...leans, [who]: -Math.ceil(gains[0][1] / 2) } : leans;
+}
 /** What somebody else settles earns you no thanks, and no blame either: your name and your friendships stay as they were. */
 function unsung(w, run) {
   const me = personOf(w, you(w)), standing = me?.standing, ties = w.people.map(p => [p, p.ties[HOUSE]]); run();
@@ -168,6 +177,7 @@ export function settleCase(w, c, id, by, ctx) {
   const answer = v && hearing(w, c, { title, option, by, delegated: !!ctx.delegated, hand: ctx.hand, support: c.kind === 'petition' ? ctx.choice(c.data.kind, id)?.support ?? [0, 0, 0] : null });
   reckoned(w, ctx.account, () => because(w, () => by === you(w) ? ctx.delegated ? `“${title}” was settled for you: “${plainly}”` : `you answered “${title}” with “${plainly}”` : `“${title}” was settled: “${plainly}”`, () => settled(w, c, id, by, ctx), answer));
   if (vote) gov(w).answers.at(-1).vote = vote;
+  if (by === you(w) && !ctx.delegated) deed(w, `“${title}”: you chose “${plainly}”. ${gov(w).answers.at(-1).heard}`, !/not kindly|People speak worse|loses/.test(gov(w).answers.at(-1).heard), 3 + Object.values(option.leans ?? {}).reduce((n, v) => Math.max(n, Math.abs(v)), 0) / 2 + (option.coins ?? 0) / 20);
 }
 function settled(w, c, id, by, ctx) {
   const v = view(w, c), o = v?.options.find(x => x.id === id), me = you(w), mine = by === me, credit = personOf(w, by)?.household, spoke = c.word?.option === id;
@@ -237,10 +247,11 @@ const aloof = w => w.desk.cases.some(c => c.outcome?.option === '' && c.outcome.
 /** Silence is an answer. The matter goes to a fellow holder, or takes its course; it costs you only what neglect costs. */
 function lapse(w, c, affair, ctx) {
   const p = personOf(w, you(w)), other = affair === 'house' ? null : ownerOf(w, affair, you(w));
-  if (other && other !== you(w)) { c.owner = other; const id = choice(w, c, ctx); if (id) { settleCase(w, c, id, other, ctx); p.standing = fit(p.standing - 1, 0, 100); return; } }
+  if (other && other !== you(w)) { c.owner = other; const id = choice(w, c, ctx); if (id) { const { title } = view(w, c); settleCase(w, c, id, other, ctx); fades(p, 1); thanked(w, other, title); return; } }
   if (c.kind === 'charge') { settleCase(w, c, 'plead', you(w), ctx); return; }
+  if (!matter(c)?.tale && affair !== 'house') suffers(w, affair, view(w, c).title, c.petitioner);
   // Nobody but the caller minds that a man had no time for him once. Whoever never has time is talked about.
-  p.standing = fit(p.standing - (matter(c)?.tale && !aloof(w) ? 0 : affair === 'house' ? 1 : 2), 0, 100);
+  fades(p, matter(c)?.tale && !aloof(w) ? 0 : affair === 'house' ? 1 : 2);
   const m = matter(c); if (m?.steps && c.step + 1 < m.steps.length) { c.step++; c.due = w.day + m.steps[c.step].days; c.seen = false; place(w, c); announce(w, c, ctx); return; }
   if (m?.close) { c.state = 'settled'; m.close(w, c, ctx); } else drop(w, c);
   if (c.petitioner) changeTie(personOf(w, c.petitioner), HOUSE, -4);

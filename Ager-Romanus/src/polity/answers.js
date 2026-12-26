@@ -9,7 +9,7 @@ import { pick } from './kit.js';
 import { reasonsFor } from './reasons.js';
 import { words } from './tales.js';
 import { PLAIN, SAID, TOLD } from './said.js';
-import { GIFT, GREET, ASKED, HEARD, HIRED, PAIRED, PROMISE, REFUSED_WORD, VIEWS, WON, FAVOUR, WORD } from './voices.js';
+import { BROKEN_WORD, GIFT, GREET, ASKED, KEPT_WORD, HEARD, HIRED, PAIRED, PROMISE, REFUSED_WORD, VIEWS, WON, FAVOUR, WORD } from './voices.js';
 
 const KEPT = 24, gov = w => w.constitution;
 const fill = (text, by) => text.replace(/\{(\w+)\}/g, (all, k) => by[k] ?? (k === 'Kind' ? upper(by.kind) : all));
@@ -117,6 +117,8 @@ export function asked(w, p, purpose, budget, yes) {
   const x = PURPOSES[purpose], by = words(w, p.id), t = tie(p, HOUSE), wants = x.wanted[p.interest] ?? 0, key = yes ? wants >= 8 ? 'own' : t >= 25 ? 'friend' : 'need' : t < -10 ? 'cold' : wants < 0 ? 'loss' : budget > w.treasury / 2 ? 'money' : 'later';
   return { said: `${fill(ASKED[key], { ...by, chest: String(w.treasury), kind: INTERESTS[p.interest] })}${yes ? ' You owe him a good turn.'.replace('him', by.him) : instead(w, p, purpose)}` };
 }
+/** What the man says to whom you had promised to stand by him, when it came to it. */
+export const wordTold = (w, p, how) => ({ said: fresh(w, p, how === 'kept' ? KEPT_WORD : BROKEN_WORD, null, words(w, p.id)) });
 export const paired = (w, p) => ({ said: fresh(w, p, PAIRED, null, words(w, p.id)) });
 
 /** What somebody makes of your word in a matter that is his to settle. */

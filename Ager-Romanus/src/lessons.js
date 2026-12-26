@@ -104,7 +104,7 @@ export const LESSONS = deepFreeze([
     briefing: [
       'In five weeks Cosa votes for its two chief magistrates. Names are given in forty days before; then everybody knows who stands.',
       'Ten groups vote, and each has one voice for each seat. Men bring their friends, and that settles most of it. So you walk: a greeting, a promise, an old debt, a gift that an honest man sends back by daylight.',
-      'A promise is written down as a debt. Before you make one, think who will be there when it falls due.',
+      'A promise is written down as a debt. It falls due on the day on which he has something of his own before the council. The others go round as well, and whoever has given them his word is not free for you.',
     ],
     tools: [], panels: ['day', 'desk', 'government', 'faces', 'realm:house'], views: ['city'],
     goals: [
@@ -120,7 +120,7 @@ export const LESSONS = deepFreeze([
     briefing: [
       'It is 218, and Rome is at war. Pirates have been seen, and the men who would stand against them are the men who plough.',
       'You are chief magistrate, and the alarm is yours to give. See who stands where, by day and by night. Every man on the wall is one fewer in the fields.',
-      'When they come you may take command yourself, or leave it to those on the wall.',
+      'Time stops when they are seen, when they are there and when it is over. The council must say yes before the men are armed. Then you may lead them yourself, or leave it to those on the wall.',
     ],
     tools: ['tower', 'wall'], panels: ['day', 'desk', 'posts', 'realm:arms', 'quarter', 'region'], views: ['city'],
     goals: [

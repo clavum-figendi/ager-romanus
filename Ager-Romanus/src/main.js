@@ -75,7 +75,7 @@ import { nextPoll } from './polity/government.js';
 import { skyOf, pavedStreets } from './scene-model.js';
 import { Soundscape } from './audio.js';
 import { setLatinNames, latinNames } from './latin-names.js';
-import { CIVIL_MONTHS } from './civil-calendar.js';
+import { ahead, CIVIL_MONTHS } from './civil-calendar.js';
 import { dateLabel as calendarDate, season, number as n, escapeHTML as e, shown as readable, prose, whereabouts, foodSummary, dayLabel, passedOver, seatOf, outOfOffice, votePrognosis, familyOf, errandsOf, errandName } from './view.js';
 import { PANEL_TITLES, panelContent } from './panels.js';
 import { HISTORY, historyFor } from './history.js';
@@ -92,7 +92,7 @@ import { RoadInput } from './road-input.js';
 import { thanks } from './plans-ui.js';
 import { worksImpact, isServiceWork, roadBenefit, siteCheck, WorksPlacement, WORKS_COLORS } from './works-impact.js';
 import { newGuide, currentStep, recordSteps, holds, markedGround, sight } from './first-year.js';
-import { guideCard, yearPanel, yearVerdict, stakesLines } from './first-year-ui.js';
+import { guideCard, guideStrip, yearPanel, yearVerdict, stakesLines } from './first-year-ui.js';
 import { pickTile as canvasPick } from './renderer.js';
 import { bindLogisticsForms } from './logistics-ui.js';
 import { publicProjectsPanel, publicProjectInspector, bindConstructionForms } from './construction-ui.js';
@@ -593,7 +593,7 @@ function renderBuildTray() {
   const many = (group?.items?.length ?? 0) > 5; $('#build-tray').classList.toggle('many', many); $('#build-tray').style.setProperty('--cols', many ? Math.ceil(group.items.length / 2) : '');
   $('#build-tray').scrollTop = 0;
 }
-function showCategory(id) { category = category === id ? null : id; renderBuildTray(); if (tipTouch) hideTip(); else if (category) $('#build-tray button:not(:disabled)')?.focus(); }
+function showCategory(id) { category = category === id ? null : id; renderBuildTray(); updateGuide(); if (tipTouch) hideTip(); else if (category) $('#build-tray button:not(:disabled)')?.focus(); }
 
 /** Runs a placement; on success keeps a snapshot that can be restored while nothing else has happened. */
 function undoable(label, run) {
@@ -824,7 +824,7 @@ function paintHUD(redraw, effects) {
   const rival = race?.rival && world.society.actors.find(a => a.id === race.rival.actor);
   const weakest = rival && world.factions.reduce((a,b) => a.support <= b.support ? a : b);
   const contest = rival ? `Leading rival ${rival.name} · Least support from ${weakest.name} (${weakest.support}%)` : '';
-  office.dataset.tip = seat ? `${seat.name} · ${appointed(world) ? 'Command review' : 'Vote'} in ${toVote} days${prognosis ? ' · ' + prognosis : ''}` : '';
+  office.dataset.tip = seat ? `${seat.name} · ${appointed(world) ? 'Command review' : 'Vote'} ${ahead(toVote)}${prognosis ? ' · ' + prognosis : ''}` : '';
   if (contest) office.dataset.tip += ' · ' + contest;
   office.classList.toggle('held', !out);
   if (!office.hidden) {
@@ -1964,7 +1964,12 @@ function gameMenu() {
   </div>`;
 }
 
-function renderPanel() { for (const part of [renderPanelBody, renderHubTabs, renderOfficeNote]) drawn(part); }
+function renderPanel() { for (const part of [renderPanelBody, renderHubTabs, renderOfficeNote, renderGuideStrip]) drawn(part); }
+/** While a page is open the guide speaks at the head of it, and not from behind it. */
+function renderGuideStrip() {
+  const now = guideNow(), here = now && !lessonOf(world) && (now.step.panel === panel || now.step.panel === undefined && POLITY_PANELS.includes(panel)), strip = $('#guide-strip'); if (!here) { strip?.remove(); return; }
+  const el = strip ?? Object.assign(document.createElement('div'), { id: 'guide-strip' }); if (!strip) $('#modal-body').before(el); el.innerHTML = guideStrip(world, now, markedGround(world, now.step)); paintIcons(el);
+}
 // Out of office: who holds the magistracy and when the town votes again, with what the house keeps folded beneath.
 function renderOfficeNote() {
   const note = $('#office-note'), seat = started && seatOf(world);
@@ -2490,7 +2495,7 @@ function updateAudience(inside) {
   const key = d ? `p/${d.id}/${world.day}/${commandRevision}` : voice ? `v/${who.id}/${voice.text}` : '';
   if (key === audienceShown) return; audienceShown = key;
   if (!key) { card.hidden = true; card.innerHTML = ''; return; }
-  if (d) card.innerHTML = `<header><small>${Math.max(0, d.expires - world.day)} days to reply</small><b>${e(d.title)}</b></header><p>${e(d.text)}</p>${petitionChoices(world,d)}<p class="walk-quiet">Your answer here is your answer in council.</p>`;
+  if (d) card.innerHTML = `<header><small>${daysOf(Math.max(0, d.expires - world.day))} to reply</small><b>${e(d.title)}</b></header><p>${e(d.text)}</p>${petitionChoices(world,d)}<p class="walk-quiet">Your answer here is your answer in council.</p>`;
   else card.innerHTML = `<header><small lang="la">${e(who.label)}</small><b>${e(housePlan.title)}</b></header><blockquote><i lang="la">${e(voice.latin)}</i> ${e(voice.text)}</blockquote>${voice.also.map(x => `<p>${e(x)}</p>`).join('')}`;
   card.hidden = false;
 }
@@ -3122,6 +3127,8 @@ document.addEventListener('submit', ev => {
   if (form.dataset.case) Object.assign(c, { case: form.dataset.case, way: form.dataset.way });
   issue(c);
 });
+// A link to a part of the page that is folded away unfolds it first.
+document.addEventListener('click', ev => { const a = ev.target.closest?.('#modal-body a[href^="#"]'), to = a && document.getElementById(a.getAttribute('href').slice(1)); if (!to) return; ev.preventDefault(); for (let d = to; d; d = d.parentElement?.closest('details')) if (d.tagName === 'DETAILS') d.open = true; to.scrollIntoView({ block: 'start' }); });
 document.addEventListener('input', ev => { if (ev.target.closest?.('[data-face-find]') && ev.target.name === 'find') { polityState.find = ev.target.value; polityState.face = null; renderPanel(); } });
 document.addEventListener('click', ev => {
   const b = ev.target.closest('button');

@@ -42,4 +42,4 @@ export function foresight(w) {
 export function reckon(w) { const f = foresight(w); w.constitution.gap = f.day === null ? null : { day: f.day, lacking: f.lacking, mouths: f.mouths, homes: f.homes, made: w.day, press: fit(8 + f.lacking * 20 / Math.max(1, w.population * 6), 8, 25) }; }
 /** How long the steward wants to know of it beforehand. */
 export const WARN = 180;
-export function validateGap(w, must, record, int) { const { gap: g, held } = w.constitution; must(int(held, 0, 1e9), 'arrivals held'); if (g === null) return; record(g, 'day lacking mouths homes made press'); must(int(g.day, 0, 1e9) && int(g.lacking, 0, 1e9) && int(g.mouths, 0, 1e9) && int(g.homes, 0, 1e9) && int(g.made, 0, w.day) && int(g.press, 0, 25), 'gap'); }
+export function validateGap(w, must, record, int) { const { gap: g, held } = w.constitution; must(int(held, 0, 1e9) && (w.constitution.shown === null || int(w.constitution.shown, 0, w.day)), 'arrivals held'); if (g === null) return; record(g, 'day lacking mouths homes made press'); must(int(g.day, 0, 1e9) && int(g.lacking, 0, 1e9) && int(g.mouths, 0, 1e9) && int(g.homes, 0, 1e9) && int(g.made, 0, w.day) && int(g.press, 0, 25), 'gap'); }

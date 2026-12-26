@@ -22,6 +22,9 @@ export function knownFor(w) {
 }
 /** What your name is worth with one interest. */
 export const warmth = (w, interest) => knownFor(w).reduce((n, k) => n + (KNOWN[k].wins[interest] ?? 0), 0);
+/** The same for anybody else: he is known for what he does best, once he does it well enough to be talked about. */
+const TALKED = 55;
+export function repute(p, interest) { const best = Object.values(KNOWN).filter(k => p.skills[k.skill] >= TALKED).sort((a, b) => p.skills[b.skill] - p.skills[a.skill] || a.skill.localeCompare(b.skill))[0]; return best?.wins[interest] ?? 0; }
 /** People forget: a quarter of it every year, so that a man may become something else. */
 export function renownYear(w) { if (w.day % YEAR === 0) for (const k of Object.keys(w.constitution.renown)) w.constitution.renown[k] -= Math.ceil(w.constitution.renown[k] / 4); }
 export function validateRenown(w, must, record, int) { record(w.constitution.renown, Object.keys(KNOWN).join(' ')); must(Object.values(w.constitution.renown).every(n => int(n, 0, MOST)), 'renown'); }

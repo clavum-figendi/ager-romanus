@@ -4,11 +4,12 @@ import { roll, upper } from '../kernel.js';
 import { civil, dayText } from '../civil-calendar.js';
 import { comitial } from '../house.js';
 import { YEAR, HOUSE, affairs, actorFor, bodyDef, councillors, fit, holdersOf, inTown, instead, isOffice, nameOf, notYours, officeDef, personOf, phaseOf, recordOf, rights, theTitle, titleIn, titleOf, whoDecides, withArticle, you } from './state.js';
-import { changeTie, owe, tie } from './people.js';
+import { changeTie, owe, standBy, tie } from './people.js';
 import { PURPOSES, purposeOfWork } from './purposes.js';
 import { fromTheLine } from '../battle.js';
+import { deed } from './absence.js';
 import { contractable, supplied } from './contracts.js';
-import { asked, putForward, record, voicesOn, voted } from './answers.js';
+import { asked, putForward, record, voicesOn, voted, wordTold } from './answers.js';
 
 export const no = (code, message) => ({ ok: false, code, message });
 const gov = w => w.constitution;
@@ -59,7 +60,11 @@ export function wayToPut(w, terms) {
 }
 /** Puts it that way. */
 export function bring(w, terms, ctx) { const way = wayToPut(w, terms); if (way.self) propose(w, you(w), terms, ctx); else if (way.through) ask(w, way.through, terms, ctx); }
-const motionOver = (w, m) => { gov(w).motions = gov(w).motions.filter(x => x !== m); };
+/** Takes a motion off the table. Whoever brought it and had your word has now seen what you did. */
+function motionOver(w, m) {
+  gov(w).motions = gov(w).motions.filter(x => x !== m); const me = you(w); if (m.proposer === me || m.asked === me || !inTown(w, me) || !(rights(w, me, m.affair).votes || rights(w, me, m.affair).decides)) return;
+  const p = personOf(w, m.proposer), how = standBy(w, m.proposer, me, m.pledges[me] ?? 0); if (how && p) record(w, { title: PURPOSES[m.terms.purpose].name, did: how === 'kept' ? 'You stood by your word' : 'You had given your word', who: p.id, ...wordTold(w, p, how) });
+}
 /** Moves a motion past every decider who can answer today. */
 function step(w, m, ctx) {
   const deciders = affairs(w)[m.affair].decide;
@@ -103,7 +108,7 @@ function decree(w, m, ctx) {
   gov(w).decrees.push(d); drop(gov(w).decrees, 64, x => x.closed);
   const who = affairs(w)[affair].carryOut.map(x => theTitle(w, x)).join(' or ');
   log(w, proposer, affair, terms.purpose);
-  if (yours(w, m)) { const last = affairs(w)[affair].decide.at(-1); voted(w, m, { passed: true, result: m.last ?? null, judge: isOffice(w, last) ? actorFor(w, [last]) ?? last : last, voices: m.last ? m.voices : inTheStreet(w, m) }); }
+  if (yours(w, m)) { deed(w, `${p.name}: it was decreed because you ${proposer === you(w) ? 'brought it' : 'had it brought'}.`, true, 6 + budget / 60); const last = affairs(w)[affair].decide.at(-1); voted(w, m, { passed: true, result: m.last ?? null, judge: isOffice(w, last) ? actorFor(w, [last]) ?? last : last, voices: m.last ? m.voices : inTheStreet(w, m) }); }
   if (proposer === you(w) || rights(w, you(w), affair).carry) ctx.report('politics', `Decreed: ${p.name.toLowerCase()}`, `${budget ? `Up to ${budget} coins` : 'No money'}${terms.limit ? ` and ${terms.limit} grain` : ''}, until ${dayText(w, d.until)}.${who ? ` It is for ${who} to carry out.` : ''}${m.last ? ` ${m.last.for} for, ${m.last.against} against.` : ''}`, 'significant');
   return d;
 }

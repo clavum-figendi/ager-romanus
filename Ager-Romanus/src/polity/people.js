@@ -150,10 +150,20 @@ export function owe(w, debtor, creditor, kind, { caseId = null, open = false, du
 }
 export const debtsOf = (w, person) => w.obligations.filter(o => o.settled === null && (o.debtor === person || o.creditor === person));
 export function settle(w, o) { o.settled = w.day; }
+/** Promises that are kept or broken on the day on which they are asked for (`standBy`), and lapse if nobody asks. */
+const ASKED_FOR = ['support', 'vote'];
+/** Somebody who has your word brings something before the council: now it is seen what your word was worth. `stood` is what you did: for him, against him, or nothing. Returns what is said of it, or null when you owed him nothing. */
+export function standBy(w, creditor, debtor, stood) {
+  const o = w.obligations.find(o => o.settled === null && o.debtor === debtor && o.creditor === creditor && ASKED_FOR.includes(o.kind)), p = personOf(w, creditor), d = personOf(w, debtor); if (!o || !p || !d) return null; o.settled = w.day;
+  because(w, stood > 0 ? `you stood by ${p.name}, as you had promised` : `${p.name} had your word, and you ${stood < 0 ? 'spoke against him' : 'said nothing'}`, () => { changeTie(p, d.household, stood > 0 ? 8 : -30); d.standing = fit(d.standing + (stood > 0 ? 1 : o.public ? -4 : -2), 0, 100); }); return stood > 0 ? 'kept' : 'broken';
+}
+/** Whether somebody has your word that you will stand by him. */
+export const hasYourWord = (w, id) => w.obligations.some(o => o.settled === null && o.debtor === you(w) && o.creditor === id && ASKED_FOR.includes(o.kind));
 /** Promises left past their day are remembered, and their witnesses talk. */
 export function obligationsDay(w, ctx) {
   for (const o of w.obligations) if (o.settled === null && o.due !== null && w.day > o.due) {
-    o.settled = w.day; const p = personOf(w, o.creditor), d = personOf(w, o.debtor); if (!p || !d) continue;
+    o.settled = w.day; if (ASKED_FOR.includes(o.kind)) continue;                   // he never asked, and does not hold it against anybody
+    const p = personOf(w, o.creditor), d = personOf(w, o.debtor); if (!p || !d) continue;
     because(w, `a promise to ${p.name} was not kept`, () => { changeTie(p, d.household, -30); d.standing = fit(d.standing - (o.public ? 4 : 1), 0, 100); });
     if (o.debtor === you(w)) ctx.report('politics', `A promise to ${p.name} is not kept`, `You had promised: ${KINDS[o.kind] ?? o.kind}. The day has passed.`, 'significant');
   }

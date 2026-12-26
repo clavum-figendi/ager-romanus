@@ -29,6 +29,9 @@ export function guideCard(w, now, { ground, paused, compact, folded }) {
    <span class="guide-track" aria-label="Chapter ${index + 1} of ${CHAPTERS.length}">${CHAPTERS.map((c, i) => `<i class="${i < index ? 'done' : i === index ? 'now' : ''}" title="${e(c.title)}"></i>`).join('')}</span>`;
 }
 
+/** The step in one line, at the head of the page that it speaks of: the card on the map would lie behind the page. */
+export function guideStrip(world, { step, chapter }, ground = null) { return `<span class="fy-ico">${ico(chapter.icon, 26)}</span><p><b>${e(chapter.title)}.</b> ${e(step.text(world, ground))}</p><button type="button" data-action="guide-skip">Skip</button>`; }
+
 /** Who you are and what is yours to decide, for the briefing before the first day. Plain text lines. */
 export const stakesLines = w => w.constitution ? firstLines(w) : [];
 

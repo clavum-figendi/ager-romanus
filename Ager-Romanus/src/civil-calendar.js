@@ -107,3 +107,5 @@ export function romanDay(c) {
   if (c.day < ides) return before(ides, 'Id.', c.month);
   return before(c.length + 1, 'Kal.', following(c));
 }
+/** So many days from now, as one says it. */
+export const ahead = d => d <= 0 ? 'today' : d === 1 ? 'tomorrow' : `in ${d.toLocaleString('en')} days`;

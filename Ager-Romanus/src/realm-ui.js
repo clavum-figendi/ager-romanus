@@ -24,7 +24,7 @@ import { eligible, nextPoll, yourCandidate } from './polity/government.js';
 import { feeling, standingWord, tie } from './polity/people.js';
 import { institutionalProfile } from './republican-governance.js';
 import { populationRights } from './legal-population.js';
-import { civil, civilYear, yearLabel as eraYear } from './civil-calendar.js';
+import { ahead as soon, civil, civilYear, yearLabel as eraYear } from './civil-calendar.js';
 const bar = (v, max, cls = '') => `<span class="rl-bar ${cls}"><i style="width:${Math.max(0, Math.min(100, Math.round(v * 100 / Math.max(1, max))))}%"></i></span>`;
 /** Tabs of the realm, each shown inside its hub: id, icon, title, kicker. */
 export const REALM_TABS = [['trade', 'ship', 'Markets & carriers', 'Sell abroad, bring goods home, keep a fleet'], ['arms', 'shield', 'Defence', 'Garrison, dilectus, arms and walls'], ['peoples', 'peoples', 'Border peoples', 'Truce, trade, raid and treaty'], ['gods', 'temple', 'Gods & vows', 'Dedications and public vows'], ['rome', 'rome', 'Rome', 'Friends in the senate and what they can win you'],
@@ -216,7 +216,7 @@ function gods(w, r) {
     return `<article class="rl-god${d ? ' lit' : ''}">${ico(g, 40)}<strong>${esc(def.name)}</strong><small>${esc(def.gift)}</small>
       ${d ? `<b class="rl-badge">Its temple stands ${whereabouts(w.map, w.map.tiles[d.tile])}</b>` : `<button class="secondary" data-action="realm-dedicate" data-god="${g}" ${temples.length && (v.ok || v.code === 'TEMPLE') ? '' : `disabled title="${esc(v.message ?? '')}"`}>Dedicate</button>`}</article>`;
   }).join('');
-  const vow = r.vow ? act(w, { type: 'realm.vow', act: 'fulfil' }, 'vow', `Pay the vow · 300 (due in ${r.vow.due - w.day} days)`, 'cta') : act(w, { type: 'realm.vow', act: 'make' }, 'vow', 'Vow games for the town’s safety');
+  const vow = r.vow ? act(w, { type: 'realm.vow', act: 'fulfil' }, 'vow', `Pay the vow · 300 (due ${soon(r.vow.due - w.day)})`, 'cta') : act(w, { type: 'realm.vow', act: 'make' }, 'vow', 'Vow games for the town’s safety');
   return `${greekCity(w) ? `<article class="rl-card rl-wide">${ico('auspices', 30)}<strong>The city’s feasts</strong><small>The city keeps its own gods’ days, and the Roman feasts are none of its business. Each year it sacrifices and holds games for Heracles and for Iolaus (Diodorus 4.24); with all Sicily it keeps the festivals of Demeter and Kore, when the grain ripens and at the sowing (Diodorus 5.4). The council calls the gathering for the two goddesses from the Petitions tab.</small></article>` : sacra(w, r)}<p class="rl-note">${ico('info', 16)}A cult is known by what its people do. Whether the gods are pleased, nobody can tell you.</p>${select}<div class="rl-gods">${tiles}</div>
     <article class="rl-card rl-wide">${ico('vow', 30)}<strong>A public vow</strong><small>In danger the magistrate may vow games and a gift to the gods before the people. The town takes heart; an unpaid vow turns the priests against you after a year.</small>${vow}</article>`;
 }
