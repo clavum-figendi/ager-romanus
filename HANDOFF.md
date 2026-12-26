@@ -1,6 +1,6 @@
 # Ager Romanus handoff
 
-## Situational sound (unreleased, on top of 4.1.0)
+## Situational sound (4.2.0)
 
 * **Tune here:** `src/sound-routing.js`. `TOWN` (bed level, crossfade, night, rain, storm, scene), `SCORE` (level, fades, silence afterwards, order of precedence, and for each piece `dwell`, `fresh`, `rest`), `DETAIL` (thresholds, dwell, spacing, `trim` per recording), `SELECT` (level, lock, which touch for which trade).
 * **Who plays what:** `src/town-bed.js` the bed; `src/situation-score.js` the one piece of music and its silence, holding `RecordedScore` through `hold()` and `release()`; `Soundscape.lookClosely` and `select` in `src/audio.js` the close-ups and touches. `src/situations.js` reads fire, feast, crossing, pestilence, harvest and night from the record; the wall, the race, the play, the senate and a bargain call `sound.enterScene(name)` and the function it returns.
