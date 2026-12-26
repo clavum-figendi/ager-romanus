@@ -53,7 +53,7 @@ Whoever follows the steward has bread in 95 months of 100. One seed has three dr
 ### Checks
 
 * Unit: 1345 pass, 0 fail on the release build, the pinned vectors of the older worlds among them.
-* Browser: 26 of 96 were run one after another on the release build and passed, `position`, `governed-town`, `first-year`, `guided-year`, `keyboard-only`, `newest-version` and `multiplayer` among them. The others were not run on 4.3.0. `quiet-town` and `client-flows` fail when another heavy program runs beside them, because a card or a click waits only five seconds.
+* Browser: 35 of 98 were run one after another on the release build and passed, `position`, `governed-town`, `first-year`, `guided-year`, `keyboard-only`, `newest-version`, `all-campaigns-offline` and `multiplayer` among them. The others were not run on 4.3.0. `quiet-town` and `client-flows` fail when another heavy program runs beside them, because a card or a click waits only five seconds.
 * `tools/check-position.mjs` over all openings, 199 states without pressing the buttons: nothing without an entry.
 * A day at Ostia takes 1.5 ms (1.8 in 4.2), at Cosa 7.5 (8.2).
 * Campaigns saved by 4.2 in six towns were loaded and run on.
