@@ -13,6 +13,7 @@ import {harvestDayOf} from './living.js';
 import {clamp,keyedRandom,roll} from './kernel.js';
 import {worksCount,hasWaterAccess,harborCapacityBp,stormFactor,securityBonusBp} from './maritime.js';
 import {changeGroupWealth,reconcileSociety,allocate} from './society.js';
+import {SEASON_DAYS,monthOf} from './seaways.js';
 import {bearing,cropChanged,storesFull,canPlant} from './settlement.js';
 import {PERENNIAL} from './settlement-catalog.js';
 const ROOT=['grain','timber','stone','iron','ore','tools'];
@@ -63,6 +64,9 @@ function usedEdges(w){const used={};for(const p of [...w.logistics.shipments,...
 let pass=null;
 export function graphPass(w,run){if(pass?.w===w)return run();const outer=pass;pass={w,graph:null};try{return run();}finally{pass=outer;}}
 export function logisticsGraph(w){return pass?.w===w?pass.graph??=indexGraph(buildGraph(w)):buildGraph(w);}
+/** Under a constitution ships keep to the sailing year, 10 March to 10 November (Vegetius 4.39), and coasters are slow in winter. */
+export const openSea=w=>w.constitution?{seasonStart:9,seasonEnd:249}:{seasonStart:30,seasonEnd:330};
+const atSea=(w,days)=>w.constitution?Math.ceil(days*SEASON_DAYS[monthOf(w.day)]/100):days;
 function buildGraph(w){
  const ostia=w.geography?.atlasId==='ostia-castrum';
  const forum=w.geography?builtTiles(w).find(t=>functioning(t)&&role(w,t)==='forum'):null,cx=forum?.x??12,cy=forum?.y??13;
@@ -73,13 +77,13 @@ function buildGraph(w){
   const water=r.type==='river'?(waterState(w)==='dry'?45:waterState(w)==='storm'?stormFactor(works):100):100;
   const cap=Math.max(1,Math.floor(r.capacity*water*r.condition*(r.type==='road'?10000:harborCapacityBp(works))/100000000)),open=r.open&&r.closedUntil<=w.day&&r.condition>=20&&(r.type==='road'||landing);
   const security=clamp(10000+(r.type==='road'?risk.roadSecurityDelta:r.type==='sea'?risk.seaSecurityDelta:0)+(r.type==='river'?0:guard),0,10000);
-  const days=r.travelDays,first=Math.max(1,Math.floor(days/2)),second=Math.max(1,days-first),cost=r.type==='road'?18:r.type==='river'?8:6;
+  const days=r.type==='sea'?atSea(w,r.travelDays):r.travelDays,first=Math.max(1,Math.floor(days/2)),second=Math.max(1,days-first),cost=r.type==='road'?18:r.type==='river'?8:6;
   const a='n'+r.from,b=ostia&&r.id>=4&&r.id<=6?'n3':'port'+r.from;
   const {rebate,saved}=contract?.data.route===r.id?retainerTerms(r):{rebate:0,saved:0};
   for(const [id,from,to,d,c] of [[`r${r.id}:a`,a,b,first-saved,Math.floor(cost/2)-rebate+Math.ceil((10000-security)/1000)],[`r${r.id}:b`,b,'city',second,Math.ceil(cost/2)],[`r${r.id}:up-a`,'city',b,second+(r.type==='river'?2:0),Math.ceil(cost/2)+(r.type==='river'?4:0)],[`r${r.id}:up-b`,b,a,first+(r.type==='river'?1:0),Math.floor(cost/2)+(r.type==='river'?3:0)]])edges.push({id,from,to,type:r.type,days:d,cost:c,capacity:r.type==='river'&&id.includes(':up')?Math.max(1,Math.floor(cap*65/100)):cap,open,security,...(r.type==='river'?{waterMin:50,waterMax:130}:{})});
  }
- const sea=landing,supply=l.strategic.externalSupplyBp;
- edges.push({id:'external:in',from:'external',to:ostia?'city':'n3',type:'sea',days:5,cost:6,capacity:Math.max(1,Math.floor(800*supply/10000)),open:sea&&waterState(w)!=='storm',security:clamp(9500+risk.seaSecurityDelta,0,10000),seasonStart:30,seasonEnd:330},{id:'external:out',from:ostia?'city':'n3',to:'external',type:'sea',days:4,cost:5,capacity:800,open:sea&&waterState(w)!=='storm',security:clamp(9500+risk.seaSecurityDelta,0,10000),seasonStart:30,seasonEnd:330});
+ const sea=landing,supply=l.strategic.externalSupplyBp,open=openSea(w);
+ edges.push({id:'external:in',from:'external',to:ostia?'city':'n3',type:'sea',days:atSea(w,5),cost:6,capacity:Math.max(1,Math.floor(800*supply/10000)),open:sea&&waterState(w)!=='storm',security:clamp(9500+risk.seaSecurityDelta,0,10000),...open},{id:'external:out',from:ostia?'city':'n3',to:'external',type:'sea',days:atSea(w,4),cost:5,capacity:800,open:sea&&waterState(w)!=='storm',security:clamp(9500+risk.seaSecurityDelta,0,10000),...open});
  for(const s of l.stores){const t=w.map.tiles[s.tile],open=hasRoadAccess(w.map,t.id,reached);edges.push({id:s.node+':haul',from:s.node,to:'city',type:'road',days:Math.max(1,Math.ceil((Math.abs(t.x-cx)+Math.abs(t.y-cy))/5)),cost:2,capacity:150,open,security:10000});}
  const estateTile=new Map();for(const t of w.map.tiles)if(t.estateId!==undefined&&!estateTile.has(t.estateId))estateTile.set(t.estateId,t);
  for(const e of w.estates){const t=estateTile.get(e.id);edges.push({id:'estate'+e.id+':haul',from:'estate'+e.id,to:'city',type:'road',days:Math.max(1,Math.ceil((Math.abs(t.x-cx)+Math.abs(t.y-cy))/5)),cost:2,capacity:150,open:hasRoadAccess(w.map,t.id,reached),security:10000});}
@@ -211,7 +215,9 @@ function strategic(w,ctx){
 export function advanceLogistics(w,ctx={}){
  const l=w.logistics;strategic(w,ctx);
  graphPass(w,()=>{
- for(const p of activeLegacy(w)){const s=w.shipments[Number(p.shipment)];if(s?.status==='transit')step(w,p,s.quantity);}
+ for(const p of activeLegacy(w)){const s=w.shipments[Number(p.shipment)];if(s?.status!=='transit')continue;step(w,p,s.quantity);
+  // A shorter way round does not bring the cargo in before the day it was contracted for.
+  if(p.edge&&p.path.length===1&&p.due<s.arrival)p.due=s.arrival;}
  for(const p of l.shipments)if(p.status!=='arrived'&&step(w,p,p.quantity)){
   if(p.commodity==='grain'){
    const neighbor=w.neighbors.find(n=>'n'+n.id===p.to);neighbor.grain+=p.quantity;

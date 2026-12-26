@@ -17,18 +17,11 @@ import { harbourOf } from '../seaways.js';
 import { PURPOSES } from './purposes.js';
 import { dispute, disputeToday } from '../street-business.js';
 import { rememberHearing, testimony } from '../residents.js';
+import { any, doy, give, inYear, mood, o, often, on, patron, pick, rome, service, town, who, year } from './kit.js';
+import { HOUSE_MATTERS } from './matters-house.js';
+import { WORLD_MATTERS } from './matters-world.js';
 
-const o = (id, label, text, more = {}) => Object.freeze({ id, label, text, leans: {}, fair: 0, ...more });
-const who = (w, c, role) => c.data[role] ? nameOf(w, c.data[role]) || 'a neighbour' : 'a neighbour';
-const pick = (w, key, test) => { const list = w.people.filter(p => !p.roles.includes('roman') && !p.roles.includes('household') && p.household !== HOUSE && test(p)); return list.length ? list[roll(w, `pick-${key}`, w.day, list.length)].id : null; };
-const town = w => recordOf(w).id, any = () => true, year = w => Math.floor(w.day / YEAR), doy = w => w.day % YEAR;
-const on = (ids, day) => w => ids.includes(town(w)) && w.day === day;
-const inYear = (ids, bce, day) => w => ids.includes(town(w)) && yearNow(w) === bce && doy(w) === day;
-const often = (key, odds, test = any) => w => w.day > 60 && w.day % 30 === 15 && test(w) && roll(w, `matter-${key}`, w.day, odds) === 0;
-const give = (w, n) => { const q = Math.min(w.grain, n); w.grain -= q; w.stats.grainLedger.aid += q; };
-const rome = (w, n) => { const r = w.settlement.realm.rome; r.influence = fit(r.influence + n, 0, 100); };
-const patron = (w, n) => { const f = w.settlement.realm.rome.friends[0]; f.favour = fit(f.favour + n, 0, 100); };
-const mood = (w, i, n) => { w.country[i].mood = fit(w.country[i].mood + n, 0, 100); };
+
 // ── The disputes of the streets: two sittings twelve days apart, the second made by what was decided at the first.
 const RETURNS = 12, SIDES = ['first', 'second'];
 const speaker = c => c.data.home < 0 ? `street-${c.data.site}` : `household-${c.data.home}`;
@@ -36,7 +29,6 @@ const sides = c => { const d = dispute(c.data.site); return c.data.stage === 1 ?
 const returning = w => w.desk.cases.find(c => c.kind === 'street' && c.data.stage === 1 && c.outcome?.option && w.day === c.outcome.day + RETURNS);
 /** The poor and the men of property take it as the case says; dealers half as strongly as the landed. */
 const taken = (people, council) => ({ smallholders: people, labourers: people, tenants: people, landed: council, old: council, traders: Math.trunc(council / 2) });
-const service = (w, n) => { w.constitution.service = fit(w.constitution.service + n, 0, 100); };
 const work = (w, c) => { const x = contractOf(w, c.data.contract); return x ? thing(w, x) : 'work'; };
 const lodge = (w, where) => { if (w.constitution.billet) w.constitution.billet.where = where; };
 /** Hands in the dry week, for your own fields and for everybody’s, in the hundred. */
@@ -45,6 +37,7 @@ const LATIN = ['cosa-197', 'cosa-218', 'fregellae-209', 'fregellae-177', 'alba-2
 const OSTIA = ['ostia-240', 'ostia-240-harbour', 'ostia-218'];
 
 export const MATTERS = Object.freeze({
+  ...HOUSE_MATTERS, ...WORLD_MATTERS,
   // ── The seed ship: one market cycle (after the proving slice of the specification). All names and terms are invented.
   'seed-ship': {
     affair: 'spend', place: 'The landing', source: 'Invented. Seed voted by a council and carried from a harbour below the hill is a reconstruction.',

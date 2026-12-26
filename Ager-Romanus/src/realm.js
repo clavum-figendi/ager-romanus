@@ -19,6 +19,7 @@ import { splitTenantFamily, termOf } from './society.js';
 import { createTownHouses, validateTownHouses, housesOf } from './town-houses.js';
 import { validateInscriptions } from './inscriptions.js';
 import { mayTreat } from './polity/decrees.js';
+import { recordOf } from './polity/state.js';
 import { greekCity, createHouse, houseIssue, executeHouse, houseYear, houseDay, HOUSE_ACTS, SACRA, sacraIssue, executeSacra, sacraDay, enrolIssue, executeEnrol, enfranchise, incolae, validateHouse, purse, pay } from './house.js';
 
 const YEAR = 360;
@@ -31,6 +32,9 @@ export const VESSELS = Object.freeze({
   merchant: { name: 'Merchant ship', coins: 240, timber: 80, days: 40, yard: 'shipyard', cap: 4, hold: 200 },
   warship: { name: 'Trireme', coins: 420, timber: 140, days: 60, yard: 'shipyard', cap: 2, hold: 0 },
 });
+/** No small town kept triremes. Where a constitution governs, it keeps light boats of the kind the pirates use, and Rome asks for ships when it wants them. */
+const PATROL = Object.freeze({ name: 'Patrol boat', coins: 110, timber: 40, days: 25, yard: 'landing', cap: 3, hold: 0 });
+export const vesselOf = (w, kind) => kind === 'warship' && w.constitution ? PATROL : VESSELS[kind];
 /** Which vessel or animals carry a cargo on each kind of route. */
 export const CARRIERS = Object.freeze({ sea: 'merchant', river: 'barge', road: 'caravan' });
 export const CARAVAN_HOLD = 120;
@@ -164,7 +168,7 @@ export const realmLabor = w => { const r = w.settlement?.realm; return r ? r.gar
 export function defenceParts(w, t) {
   const r = w.settlement?.realm; if (!r) return [];
   return [['garrison', Math.floor(r.garrison / 2)], ['auxilia', r.auxiliaUntil > w.day ? r.auxilia : 0], ['arms', Math.min(20, Math.floor(publicStock(w, 'arms') / 10))], ['wall', 8 * Math.min(5, working(w, ['wall']))],
-    ['relief', r.reliefUntil > w.day ? 40 : 0], ['tumultus', r.tumultusUntil > w.day ? 60 : 0], ['warship', t?.from === 'sea' ? 15 * r.fleet.warship : 0],
+    ['relief', r.reliefUntil > w.day ? 40 : 0], ['tumultus', r.tumultusUntil > w.day ? 60 : 0], ['warship', t?.from === 'sea' ? (w.constitution ? 6 : 15) * r.fleet.warship : 0],
     ['allies', 10 * r.peoples.filter(p => p.stance === 'ally').length], ['army', r.quartered > w.day ? QUARTERED_DEFENCE : 0], ['enrolled', Math.min(10, Math.floor(r.enrolled / 20))],
     ['villages', 5 * r.peoples.filter(p => p.temper >= 70 && p.stance !== 'hostile' && peopleDef(w, p.id).subject).length]];
 }
@@ -225,9 +229,9 @@ export function realmIssue(w, c) {
   const r = w.settlement.realm, a = w.authority;
   switch (c.type) {
     case 'realm.vessel': {
-      const v = VESSELS[c.kind];
+      const v = vesselOf(w, c.kind);
       if (!a.construct || !a.spend) return fail('AUTHORITY', 'Your office cannot commission boats.');
-      if (c.kind === 'warship' && !a.levy) return fail('AUTHORITY', 'Only an office that can levy men may fit out a warship.');
+      if (c.kind === 'warship' && !a.levy) return fail('AUTHORITY', `Only an office that can levy men may fit out a ${v.name.toLowerCase()}.`);
       if (!working(w, v.yard === 'shipyard' ? ['shipyard'] : ['landing', 'harbor', 'shipyard', 'fishery'])) return fail('YARD', v.yard === 'shipyard' ? 'Sea-going ships need a working shipyard.' : 'Boats are built at a landing, quay or shipyard.');
       if (c.kind === 'barge' && !w.routes.some(x => x.type === 'river')) return fail('WATER', 'Barges need a river route.');
       if ((c.kind === 'merchant' || c.kind === 'warship') && !(w.constitution ? harbourOf(w) : w.routes.some(x => x.type === 'sea'))) return fail('WATER', 'This town has no sea route.');
@@ -331,7 +335,7 @@ export function executeRealm(w, c, ctx) {
   const r = w.settlement.realm, report = (...a) => ctx.report?.(...a);
   switch (c.type) {
     case 'realm.vessel': {
-      const v = VESSELS[c.kind]; w.treasury -= v.coins; w.timber -= v.timber; consumeCommodity(w, 'timber', v.timber);
+      const v = vesselOf(w, c.kind); w.treasury -= v.coins; w.timber -= v.timber; consumeCommodity(w, 'timber', v.timber);
       r.yard.push({ kind: c.kind, ready: w.day + v.days });
       report('economy', `${v.name} laid down`, `The hull will be ready in ${v.days} days.`); return;
     }
@@ -405,6 +409,7 @@ function executePeople(w, c, ctx) {
     case 'peace': p.stance = 'friendly'; p.truceUntil = 0; report('region', `Peace with the ${d.name}`, 'A treaty ends the war.', 'significant'); break;
     case 'dues-light': case 'dues-custom': case 'dues-heavy': {
       p.dues = HAMLET_ACTS.indexOf(c.act);
+      if (w.constitution && recordOf(w).status === 'command-post') { report('region', `Supplies from the ${d.name}`, `They will bring ${Math.floor(p.strength * DUES[p.dues].grain / 10)} grain a month to the post${p.dues === 2 ? '. They say it is more than they had agreed' : ''}.`); break; }
       report('region', `Dues of the ${d.name}`, `For the ager publicus they hold they will bring ${Math.floor(p.strength * DUES[p.dues].grain / 10)} grain a month${p.dues === 2 ? '. They say it is more than the land bears' : p.dues ? ', as is customary' : ', a token of whose land it is'}.`); break;
     }
     case 'hear': p.heard = w.day; p.temper = Math.min(100, p.temper + 10); bump(w, [1, 0, 0]); report('region', `Judgment among the ${d.name}`, 'You sit for two days under their oak: boundary stones, a debt, a stolen ox. Those the town had in chains for small wrongs are let go.'); break;
@@ -721,7 +726,7 @@ export function dailyRealm(w, ctx) {
     report('religion', 'A vow is late', `The year has passed and the games were never held. The priests kill a pig in atonement (${cost} coins), and the vow stands for another year. People remember who spoke the words.`, 'urgent');
   } else if (r.vow && w.day >= r.vow.due) { r.vow = null; bump(w, [-2, 0, -12]); for (const g of w.society.groups) g.health = clamp(g.health - 2, 0, 100); report('religion', 'A vow broken', 'The year has passed and the games were never held. The priests fear the gods’ anger.', 'urgent'); }
   if (r.yard.some(y => y.ready <= w.day)) {
-    for (const y of r.yard.filter(y => y.ready <= w.day)) { r.fleet[y.kind]++; report('economy', `${VESSELS[y.kind].name} launched`, `The town now has ${r.fleet[y.kind]}.`); }
+    for (const y of r.yard.filter(y => y.ready <= w.day)) { r.fleet[y.kind]++; report('economy', `${vesselOf(w, y.kind).name} launched`, `The town now has ${r.fleet[y.kind]}.`); }
     r.yard = r.yard.filter(y => y.ready > w.day);
   }
   if (!r.voyages.some(v => w.day >= v.returns)) return;
@@ -868,7 +873,7 @@ export function tenantHarvest(w, e, quantity, net) {
 export function validateRealm(w, requireState, int) {
   const r = w.settlement.realm, keys = o => Object.keys(o ?? {}).sort().join();
   requireState(keys(r) === 'auxilia,auxiliaUntil,book,dedications,enrolled,event,fleet,garrison,glut,house,houses,inscriptions,lent,municipium,nextVoyage,peoples,quartered,reliefUntil,rome,routes,sacra,sanctionUntil,tally,tumultusLast,tumultusUntil,vow,voyages,yard', 'realm record');
-  requireState(keys(r.fleet) === 'barge,fishing,merchant,warship' && Object.entries(r.fleet).every(([k, n]) => int(n, 0, VESSELS[k].cap)), 'realm fleet');
+  requireState(keys(r.fleet) === 'barge,fishing,merchant,warship' && Object.entries(r.fleet).every(([k, n]) => int(n, 0, vesselOf(w, k).cap)), 'realm fleet');
   requireState(r.yard.length <= 2 && r.yard.every(y => keys(y) === 'kind,ready' && Object.hasOwn(VESSELS, y.kind) && int(y.ready, w.day + 1, w.day + 60)), 'realm yard');
   requireState(r.voyages.length <= MAX_VOYAGES && int(r.nextVoyage) && r.voyages.every(v => keys(v) === 'back,backQuantity,carrier,good,id,market,mode,quantity,returns,value' && int(v.id, 0, r.nextVoyage - 1) && ['caravan', 'barge', 'merchant', 'hired'].includes(v.carrier) && Object.hasOwn(CARRIERS, v.mode)
     && (v.good === '' ? v.quantity === 0 : CARGO.includes(v.good) && int(v.quantity, 10, 200)) && (v.back === '' ? v.backQuantity === 0 : IMPORTS.includes(v.back) && int(v.backQuantity, 10, 200)) && int(v.market, 0, r.glut.length - 1) && int(v.value) && int(v.returns, w.day + 1)), 'realm voyages');

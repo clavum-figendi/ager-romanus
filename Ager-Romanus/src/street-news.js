@@ -1,7 +1,6 @@
 import { distributionRoute, pathPosition } from './town-journeys.js';
 import { activeSites, siteChanges } from './town-feedback.js';
 import { eventPlace, happenings } from './happenings.js';
-import { missingLane, lessonOf } from './lessons.js';
 import { travellers } from './travellers.js';
 import { escapeHTML as e, prose } from './view.js';
 import { ico, ALIAS } from './icons.js';
@@ -35,7 +34,6 @@ export class StreetNews {
     this.flashes = new Map();
     this.trips = [];
     this.delivery = null;
-    this.missing = [];
     this.last = null;
     this.button.hidden = true;
     this.button.textContent = '';
@@ -63,7 +61,6 @@ export class StreetNews {
       this.flash(change.id, change.title, 'check');
     }
     this.sites = current;
-    this.missing = lessonOf(w)?.id === 'lesson-1' ? missingLane(w) : [];
     this.trips = travellers(w);
     const oldest = w.events.at(-1)?.id ?? Infinity;
     for (const id of this.anchors.keys()) if (id < oldest) this.anchors.delete(id);
@@ -169,7 +166,6 @@ export class StreetNews {
       if (time >= f.until) { this.flashes.delete(id); continue; }
       if (!placing && !this.sites.has(id)) pin('flash'+id, renderer.screenForTile(id), f.label, f.icon, null, f.urgent ? 'danger' : 'done');
     }
-    for (const id of this.missing) pin('lane'+id, renderer.screenForTile(id), 'House needs a street to the forum', 'road', null, 'lost');
     if (!placing) {
       // What is going on, by its mark alone: the words are in the tip, and a petition's leads to the council.
       for (const h of happenings(w, defs).filter(h => h.weight > 1).slice(0, 6)) pin('scene' + h.scene, renderer.screenForPoint(h.x, h.z), h.title, h.petition ? 'council' : MARK[h.scene] ?? 'people', h.petition ? { panel: 'council' } : { tile: h.tile }, 'scene');

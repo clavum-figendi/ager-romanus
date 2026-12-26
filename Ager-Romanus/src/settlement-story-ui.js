@@ -10,7 +10,7 @@ const mood = f => f < 25 ? 'Hostile' : f < 45 ? 'Cool' : f < 60 ? 'Indifferent' 
 function arcLine(w, a) {
   const def = ARCS.find(x => x.id === a.id), picks = a.picks.map((p, i) => PETITIONS[def.stages.filter(s => s.kind)[i].kind].choices.find(c => c.id === p).label.replace(/ · .*$/, '')).join(' → ');
   const s = def.stages[a.stage];
-  const state = a.pending ? `${ico('petition', 16)}Awaiting your answer at the council`
+  const state = a.pending ? `${ico('petition', 16)}${w.constitution ? 'It lies on the desk now' : 'Awaiting your answer at the council'}`
     : !s ? `${ico('check', 16)}Concluded`
     : `${ico('chronicle', 16)}${s.kind ? `Next: ${esc(PETITIONS[s.kind].title(w))}` : 'Next: the outcome'}${s.yearBCE ? `, ${s.yearBCE} BCE` : ''}`;
   return `<li><strong>${esc(def.title)}</strong><span>${state}</span>${picks ? `<small>Your choices: ${esc(picks)}</small>` : ''}</li>`;
@@ -19,6 +19,7 @@ function arcLine(w, a) {
 /** The magistrate's career, this year's goals, the four people and the town's story arcs. */
 export function storyPanel(w) {
   const st = w.settlement?.story; if (!st) return '';
+  if (w.constitution) return st.arcs.length ? `<h3>Recorded history still to come</h3><ul class="story-arcs">${st.arcs.map(a => arcLine(w, a)).join('')}</ul>` : '';
   const score = careerScore(w), rank = st.career.rank, next = RANKS[rank + 1];
   const goals = st.goals.map(g => `<li>${ico(g.done ? 'check' : 'laurel', 18)}<span>${esc(GOALS[g.id].text(g.target))}</span>${bar(goalProgress(w, g))}</li>`).join('');
   const people = st.people.map(p => `<article class="story-person"><h4>${personPortrait(p.role) || ico(ROLE_ICON[p.role], 20)}${personHTML(nameOf(w, p.role))}</h4><small>${esc(ROLES[p.role].title)} · ${mood(p.favour)}</small>${bar(p.favour)}<p>${esc(AGENDAS[p.agenda].replace(/^./, c => c.toUpperCase()))}.</p></article>`).join('');

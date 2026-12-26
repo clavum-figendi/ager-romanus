@@ -4,8 +4,6 @@ import { priority, priorityLabels, roomAdvice } from './town-feedback.js';
 import { headline } from './street-news.js';
 import { settlersHTML } from './first-year-ui.js';
 import {escapeHTML as e,number as n,dateLabel as calendarDate,dayLabel,foodSummary,CATEGORY_LABELS,prose,whereabouts} from './view.js';
-import {HISTORY,historyFor} from './history.js';
-import {HISTORICAL_CLAIMS,SOURCE_RECORDS,claimsFor} from './knowledge.js';
 import {regionPanel,resourcePanel} from './logistics-ui.js';
 import {getContent} from './content.js';
 import {petitionChoices} from './petition-ui.js';
@@ -28,15 +26,6 @@ function resourceOverview(w){
  }).join('')}</div>`;
 }
 const historyButton=key=>`<button class="text-button" data-history="${e(key)}">Open Compendium ↗</button>`;
-function historyOverview(context){
- const items=context.historyKey?[historyFor(context.historyKey)]:HISTORY;
- return `<p class="intro">A plausible world is not the same as a documented one. Here is the evidence, and where the game departs from it.</p>${context.historyKey?'<button class="text-button" data-action="all-history">← All entries</button>':`<div class="history-index">${HISTORY.map(h=>`<button data-history="${h.id}">${e(h.title.split(',')[0])}</button>`).join('')}</div>`}${items.map(h=>`<article class="history-item"><h3>${e(h.title)}</h3><span class="tag">${e(h.evidence)}</span><p>${e(h.text)}${h.source?` [${h.source.id}]`:''}</p><p><strong>In the game.</strong> ${e(h.mechanic)}</p><details><summary>Chronology, geography & source limitations</summary><p>${e(h.chronology)}<br>${e(h.geography)}</p>${h.source?`<p class="source">[${h.source.id}] ${e(h.source.label)}<a href="${e(h.source.url)}" target="_blank" rel="noopener noreferrer">${e(h.source.url)}</a></p><p>${e(h.source.bias)}</p>`:'<p>Project-created procedural artwork and sound. See the bundled asset provenance manifest.</p>'}</details></article>`).join('')}`;
-}
-function historyPanel(context){return historyOverview(context)+historicalClaimRegister(context);}
-export function historicalClaimRegister(context={}){
- const claims=context.historyKey?claimsFor(historyFor(context.historyKey).id):HISTORICAL_CLAIMS;
- return `<h3>Claim register</h3><p class="fine-print">Sources, dates, places and campaign rules.</p>${claims.map(c=>`<details class="history-item" data-claim-id="${e(c.id)}" ${context.commentary?'open':''}><summary>${e(c.statement)}</summary><span class="tag">${e(c.classification)}</span><p>${e(c.chronology)}<br>${e(c.geography)}</p><p><strong>Game abstraction.</strong> ${e(c.abstraction)}</p>${c.sources.map(ref=>{const s=SOURCE_RECORDS[ref.id];return `<p class="source">[${s.ledger}] ${e(s.author)}, ${e(s.work)} · ${e(ref.passage)}<br>${e(s.kind)} · ${e(s.language)} · ${e(s.date)}<a href="${e(s.url)}" target="_blank" rel="noopener noreferrer">${e(s.url)}</a></p><p>${e(s.bias)}</p>`;}).join('')}</details>`).join('')}`;
-}
 function foodPolicies(w){
  const spend=w.authority.spend;
  const release=spend&&w.grain>0;
@@ -78,7 +67,7 @@ export function chart(history){
  return `<figure class="chart-frame priced"><figcaption>Grain price, month by month</figcaption><svg class="chart" viewBox="0 0 680 100" preserveAspectRatio="none" role="img" aria-label="Grain price, lowest ${min/100}, highest ${max/100}"><polyline points="${points}" fill="none" stroke="#77835b" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><span class="hi">${(max/100).toFixed(2)}</span><span class="lo">${(min/100).toFixed(2)}</span></figure>`;
 }
 function people(w){
- return `${districtNote(w)?`<p class="intro">${e(districtNote(w))}</p>`:''}${w.living?settlersHTML(w):`<h3>How the town grows</h3><p>Private owners decide where to build. ${roomAdvice(w)} You cannot place houses as public works.</p>`}<div class="button-row"><button data-panel="economy">${ico('economy',18)} Distributions & taxes</button><button data-overlay="ownership">${ico('ownership',18)} Map: ownership</button><button data-panel="land">${ico('land',18)} Land register</button></div>${historyButton('people')}`;
+ return `${districtNote(w)?`<p class="intro">${e(districtNote(w))}</p>`:''}${w.living?settlersHTML(w):`<h3>How the town grows</h3><p>Private owners decide where to build. ${roomAdvice(w)} You cannot place houses as public works.</p>`}<div class="button-row">${w.constitution?`<button data-panel="books">${ico('bread',18)} Who eats</button><button data-panel="government">${ico('council',18)} What is said of the town</button>`:`<button data-panel="economy">${ico('economy',18)} Distributions & taxes</button>`}<button data-overlay="ownership">${ico('ownership',18)} Map: ownership</button><button data-panel="land">${ico('land',18)} Land register</button></div>${historyButton('people')}`;
 }
 function region(w){
  if(w.logistics)return regionPanel(w);
@@ -107,42 +96,62 @@ function advisorOverview(w){
  const diagnostics=cityDiagnostics(w);
  return `<h3>Needs attention</h3><div class="diagnostic-list">${diagnostics.map(d=>`<section><div class="row"><strong>${e(d.label)}</strong><span class="tag">${d.tiles.length} parcel${d.tiles.length===1?'':'s'}</span></div><button class="secondary" data-diagnostic="${e(d.key)}">Show on the map →</button><details><summary>List them</summary><div class="land-grid">${d.tiles.map(id=>{const t=w.map.tiles[id],def=t.building&&getContent(w).buildings[t.building.type];return `<button data-tile="${id}">${def?`<strong>${e(def.name)}</strong>`:''}<small>${whereabouts(w.map,t)}</small></button>`;}).join('')}</div></details></section>`).join('')||`<p class="vcalm">${ico('laurel',40)}<span>All works running: no building, input or street-access trouble.</span></p>`}</div><div class="button-row"><button data-overlay="food">${ico('food',18)} Map: who can eat</button><button data-overlay="access">${ico('access',18)} Map: street access</button></div>`;
 }
-const LESSON=(icon,title,text)=>`<article>${ico(icon,40)}<div><h3>${title}</h3><p>${text}</p></div></article>`;
+const LESSON=started=>([icon,title,text,panel])=>`<article>${ico(icon,40)}<div><h3>${title}</h3><p>${text}</p>${started&&panel?`<button class="text-button" data-panel="${panel}">Open ↗</button>`:''}</div></article>`;
 const WALK=['walk','See it from the street','<strong>Street</strong> on the map switch, or <kbd>F</kbd>, puts you on foot: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to walk, drag to look, select a door to go in. At night the sky is the real one of the year.'];
-/** What a newcomer needs first. A town under a constitution is run by offices and votes, a lesson or an older world by its magistrate alone. Before a campaign begins the guide is for the towns, since nearly all of them have one. */
+/** What a newcomer needs, part by part. A town with a constitution is run by offices and votes; only a campaign saved before there were constitutions is run by its magistrate alone. */
 const HOWTO={
- civic:harvest=>[
+ civic:harvest=>[['The first months',[
   ['well','Begin with water and streets','Build a well near homes, extend a street, then buy 200 grain from a neighbour. Let time run on the slowest speed at first.'],
-  ['eye','Look before you build','Select any parcel to learn whose it is. Public land is yours to build on; houses and farms are their owners’. The eye, top right, opens the map lenses.'],
-  ['tools','Commission a work','Pick a building in the tray below the map, then select public ground. The price is paid at once; builders need days, so press <strong>▶</strong>. Owners build the houses themselves.'],
-  ['grain','Prepare for the harvest',`Families buy their grain and can go hungry while the granary is full. Distribute grain or open a ration under <strong>Council, Accounts</strong>.${harvest}`],
-  ['region','Keep your neighbours close','Buy grain and share roads under <strong>Trade, Neighbours &amp; supply</strong>. Every load takes days, and weather can close a route.'],
-  ['petition','Answer petitions','The number on the top bar is what waits for you. Silence costs goodwill, and sometimes coin.'],
-  ['shield','Watch the horizon','War bands and pirates are seen before they strike. Raise a watch, pay them or shelter the country under <strong>Council, Defence</strong>. <kbd>X</kbd> takes you to the next alarm.'],
-  ['laurel','Keep your office','The town votes every year. Bread, answered petitions and patronage win it. Out of office you keep your estates and can still build from the family purse.'],
-  ['domus','Your house holds the seat','A man who seeks to follow himself loses the sitting house’s advantage: put forward a brother or a grown son under <strong>People, Your house</strong>. A daughter married into a rival house keeps it from standing for five years.'],
-  ['auspices','Keep the feasts','Fix the festal year within ten days of taking office, under <strong>People, Gods &amp; vows</strong>. A rite kept within ninety days makes the augurs easier at the vote.'],
-  ['road','Send word and wait','Rome and the border peoples are days away. The button shows how long the envoy needs; the business is done when he arrives.'],
-  ['peoples','Subjects, foreigners, armies','Villages in your territory owe dues, and rise if pressed too hard. Resident foreigners vote only once the senate lets you enrol them. An army that winters on you must be lodged and fed.'],
- ],
+  ['tools','Commission a work','Select any parcel to learn whose it is. Pick a building in the tray below the map, then public ground. The price is paid at once; builders need days, so press <strong>▶</strong>. Owners build the houses themselves.'],
+  ['grain','Prepare for the harvest',`Families buy their grain and can go hungry while the granary is full. Distribute grain or open a ration under <strong>Council, Accounts</strong>.${harvest}`,'economy'],
+  ['petition','Answer petitions','The number on the top bar is what waits for you. Silence costs goodwill, and sometimes coin.','council'],
+  ['laurel','Keep your office','The town votes every year. Bread, answered petitions and patronage win it. Out of office you keep your estates and can still build from the family purse.','society'],
+  ['shield','Watch the horizon','War bands and pirates are seen before they strike. Raise a watch, pay them or shelter the country under <strong>Council, Defence</strong>. <kbd>X</kbd> takes you to the next alarm.','realm:arms'],
+  WALK]]],
  ruled:harvest=>[
-  ['clepsydra','A day has four parts','Seeing for yourself, bringing a proposal or calling on a man takes one or more of them. <strong>The day</strong> shows what is left; <strong>Let the days pass</strong> runs on until something needs you.'],
-  ['petition','Matters come to the desk','Each says what happens if you do nothing. Decide it, go and look, send somebody, or leave it. What belongs to others they settle; you can still write to them.'],
-  ['council','Money waits for a decree','You spend public coin and grain only under a vote. Bring a proposal under <strong>The desk, Who decides</strong>, and see who could be moved before it is put.'],
-  ['tools','Works are let by contract','Choose a building, then a site on public ground. If you may not order it yourself, propose it. Bids come in on a market day; half is paid at once and half when you approve the work.'],
-  ['grain','Bread',`Farms sell on market days, and dealers bring grain when the price is worth the journey. If people go hungry, <strong>Books, Accounts &amp; stores</strong> says why and what could be proposed.${harvest}`],
-  ['laurel','Office is a year, a name lasts','Men bring their friends to a vote. Greet them, keep your word and repay what you owe under <strong>People, Faces</strong>. Out of office you keep your seat in the council, your farms and your friends.'],
-  ['domus','Your kin','Put forward a brother or a grown son for office. A marriage joins another house to yours for five years: its head speaks for your man, and it puts nobody up against him. A loan binds a smaller house.'],
-  ['people','What is said of the town','Water, bread, justice and good streets give a town its name. Families come to a good one and leave a bad one. The worst is listed first under <strong>Who decides</strong>, with the decree that would mend it.'],
-  ['estate','Most people live outside the wall','Ride out to a district to learn how its farms do. What you have not seen for yourself may be out of date.'],
-  ['shield','Watch the horizon','Bands and pirates are seen before they strike. <strong>The desk, Posts &amp; watches</strong> shows who would stand at the wall, and sets the garrison, the night crews and the signal fires. <kbd>X</kbd> takes you to the next alarm.'],
-  ['route','Leaving town','Rome and the neighbours are days away. Before you go, read who acts for you and what falls due, and leave instructions with somebody you trust.'],
-  ['info','How sure is this?','● is attested for this town and time, ◐ inferred from other towns or later sources, ○ invented. Open a mark for its source.'],
- ]};
+  ['How it works',[
+   ['clepsydra','A day has four parts','Reading is free. A word, a proposal or a decision takes one part; going to look takes two; a lawsuit or a long ride takes all four. <strong>Let the days pass</strong> runs on until somebody needs you. You are not meant to answer everything.','day'],
+   ['petition','Matters come to the desk','Each says who began it, who must agree, who pays, who can stop it and who will answer for it, and what happens if you do nothing. Decide it, go and look, write, send somebody, or leave it.','desk'],
+   ['eye','Going yourself','What you are told is somebody’s version. On the spot you see what nobody mentioned, and are given an answer that nobody else has.','desk'],
+   ['milestone','Rules of your own','When you settle a matter, <strong>And always so</strong> makes it your rule: the next one like it is settled the same way without you, until you strike the rule out. People get used to rules, and adapt to them.','desk'],
+   ['sella','People who act for you','Leave an affair to somebody in one plain sentence: what, how much, and when to ask you. Whom you choose shows in the work. You can always see what he will do next.','desk'],
+  ]],
+  ['Governing',[
+   ['council','Money waits for a decree','Public coin and grain move only when they have been voted. Bring a proposal, see who could be moved, then let the council decide. What you brought stays yours to carry out.','government'],
+   ['tools','Works are let by contract','Choose a building, then public ground for it. Bids come in on the next market day; half is paid at once, half when you approve the work. Streets are laid by the town’s own people: drag from one end to the other.','government'],
+   ['laurel','Office is a year, a name lasts','Names are given in forty days before the vote. Greet those who bring friends, promise only what you can keep, and find somebody to stand beside you. Losing leaves you your seat, your land and your friends.','government'],
+   ['basilica','Judge, advocate, accused','You may be asked to judge, to speak for somebody, or to answer for what you did. Accusations point at something real. Proof, character and whoever sits on the bench decide.','desk'],
+   ['rostra','Speeches','You speak in five parts, in one of three voices. The crowd knows how things stand, and so does your rival. Whatever you promise is given a date.','stage'],
+  ]],
+  ['Bread and land',[
+   ['bread','Bread',`Farms sell what they can spare on market days, and dealers come when the price is worth the voyage. If somebody goes hungry, the books say who, whether money or supply is missing, and what could be proposed.${harvest}`,'books'],
+   ['estate','Your own land','You live from three fields, not from the town. Write to the steward before the sowing, decide what becomes of the crop, and look at the reasons when a field disappoints.','estate'],
+   ['hinterland','The country','Most people live outside the wall. What you hear from there is old and a little kinder than the truth. Ride out and see.','country'],
+   ['health','Sickness','People see where it is and guess why. Go and look before you spend money: low ground, a bad well and a lodged army are cured differently.','people'],
+  ]],
+  ['People',[
+   ['people','Faces','About sixty people are known by name: what they want, whom they owe, what they think of your house. A favour given can be called in once.','faces'],
+   ['domus','Your house','Each of your kin is good at something. A son can stand for office or go to the army, a marriage joins two houses, and somebody has to be named in the will.','realm:house'],
+   ['workshop','People you hold as slaves','How they live is your decision, and what they do is their answer to it. You may let them save, promise them freedom, and keep the promise.','familia'],
+   ['forum','What is said of the town','Water, bread, justice, quiet and good streets give a town its name. Families come to a good one and leave a bad one. The worst is listed first, with the decree that would mend it.','government'],
+  ]],
+  ['The world outside',[
+   ['region','Next door','Each neighbour has somebody who speaks for it, a rival, and a wish. Learn them, keep your word, and they will help you in a bad year.','region'],
+   ['ship','Merchants','You own no ships. Lend on somebody else’s voyage, or go along. A loan is lost with the ship.','realm:trade'],
+   ['rome','Rome','Rome is as far away as it was. You need letters from the town, a man to bring you in, and time to wait.','realm:rome'],
+   ['route','Leaving town','Before you go, read who acts for you and what falls due while you are away.','journeys'],
+   ['shield','Watch and wall','Bands and pirates are seen before they come. Look at who would stand at the wall, by day and by night. You may take command yourself. <kbd>X</kbd> takes you to the next alarm.','posts'],
+  ]],
+  ['Reading the page',[
+   ['info','How sure is this?','● is attested for this town and time, ◐ inferred from other towns or later sources, ○ invented. Open a mark for its source. The Compendium explains every part of the game with its evidence.','history'],
+   ['search','Finding a page','Each button on the rail opens one register; its other pages are along the top, or in the list on a phone. <kbd>/</kbd> finds any page, building or person by name.'],
+   ['eye','Maps','The eye, at the top right, opens the lenses: whose ground is whose, where water reaches, who eats, what could burn.'],
+   ['save','Saving, and going back','The game saves by itself in this browser. <strong>Menu, Download</strong> keeps a copy as a file. If your house or your town falls, you may go on wherever somebody is left to go on.'],
+   WALK]]]};
 function howto(w,{started}={}){
- const reaping=started?harvestDayOf(w,getContent(w).crops.grain,'grain'):-1,harvest=reaping>=w.day?` The first harvest comes in on ${e(dayLabel(w,reaping))}.`:'';
- return `<p class="intro">New here? Begin at Cosa in 197 BCE and open <strong>The day</strong> each morning, or play the seven short lessons on the title screen.</p>
- <div class="howto-grid">${[...HOWTO[started&&!w.constitution?'civic':'ruled'](harvest),WALK].map(row=>LESSON(...row)).join('')}</div>`;
+ const reaping=started?harvestDayOf(w,getContent(w).crops.grain,'grain'):-1,harvest=reaping>=w.day?` The first harvest comes in on ${e(dayLabel(w,reaping))}.`:'',row=LESSON(started);
+ return `<p class="intro">${started?'You are one person in a town, not the town.':'New here? Begin at Cosa in 197 BCE with the first-year guide, or play the eight short lessons on the title screen.'} Most things here are done by asking, going or waiting.</p>
+ ${HOWTO[started&&!w.constitution?'civic':'ruled'](harvest).map(([title,rows],i)=>`<details class="howto-part" ${i<2?'open':''}><summary>${title}</summary><div class="howto-grid">${rows.map(row).join('')}</div></details>`).join('')}`;
 }
 // The register lists at most this many entries, nearest the forum first: the whole map is thousands of parcels.
 const LAND_LIMIT=60;
@@ -159,5 +168,5 @@ function land(w,c){
 }
 const GROUND={grass:'Open ground',field:'Cultivated land',forest:'Woodland',hill:'Hillside',water:'Water'},GROUND_ICON={field:'farm',forest:'forester',hill:'quarry',water:'water'};
 export function panelContent(w,name,context={}){
- switch(name){case'advisors':return advisorOverview(w);case'history':return historyPanel(context);case'economy':return economy(w);case'people':return people(w);case'region':return region(w);case'council':return council(w);case'resources':return resources(w);case'chronicle':return chronicle(w,context);case'diagnostics':return diagnostics(w,context);case'credits':return creditsHTML();case'land':return land(w,context);case'howto':return howto(w,context);case'menu':return `<p class="intro">A place worth keeping.</p><div class="button-row"><button data-action="close">Return to the settlement</button><button data-action="save">Save locally</button><button data-action="download-save">Download save</button><button data-panel="settings">Settings</button><button data-action="menu">Return to title</button></div>`;default:return '<p>Unknown panel.</p>';}
+ switch(name){case'advisors':return advisorOverview(w);case'economy':return economy(w);case'people':return people(w);case'region':return region(w);case'council':return council(w);case'resources':return resources(w);case'chronicle':return chronicle(w,context);case'diagnostics':return diagnostics(w,context);case'credits':return creditsHTML();case'land':return land(w,context);case'howto':return howto(w,context);case'menu':return `<p class="intro">A place worth keeping.</p><div class="button-row"><button data-action="close">Return to the settlement</button><button data-action="save">Save locally</button><button data-action="download-save">Download save</button><button data-panel="settings">Settings</button><button data-action="menu">Return to title</button></div>`;default:return '<p>Unknown panel.</p>';}
 }

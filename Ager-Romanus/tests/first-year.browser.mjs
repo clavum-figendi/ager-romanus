@@ -28,17 +28,6 @@ try {
   assert.ok(await page.locator('#modal .log-entry').count());
   assert.equal(await page.locator('#modal .log-entry .notice-label[data-priority=routine]').count(), 0);
   assert.equal(await hash(), initial);
-  await page.reload();
-  await page.locator('.lesson-ladder summary').click();
-  await page.locator('[data-lesson=lesson-1]').click();
-  await page.locator('#modal .lane-link').first().waitFor();
-  const lesson = await hash();
-  assert.equal(await page.locator('#modal .lane-link').count(), 6);
-  await page.locator('#modal .lane-link').first().click();
-  await page.locator('#inspector').waitFor();
-  assert.equal(await page.locator('#modal-backdrop').isVisible(), false);
-  assert.equal(await hash(), lesson);
-  await page.screenshot({ path: 'artifacts/lesson-location.png' });
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

@@ -3,7 +3,7 @@
 import { roll } from '../kernel.js';
 import { civil, dayText } from '../civil-calendar.js';
 import { comitial } from '../house.js';
-import { YEAR, HOUSE, affairs, actorFor, bodyDef, councillors, fit, holdersOf, inTown, isOffice, nameOf, officeDef, personOf, phaseOf, recordOf, rights, titleIn, titleOf, whoDecides, you } from './state.js';
+import { YEAR, HOUSE, affairs, actorFor, bodyDef, councillors, fit, holdersOf, inTown, isOffice, nameOf, notYours, officeDef, personOf, phaseOf, recordOf, rights, titleIn, titleOf, whoDecides, withArticle, you } from './state.js';
 import { changeTie, owe, tie } from './people.js';
 import { PURPOSES, purposeOfWork } from './purposes.js';
 import { contractable, supplied } from './contracts.js';
@@ -19,13 +19,15 @@ export function journeyDays(w, body) { const def = bodyDef(w, body); return def 
 
 // ── Proposing ──
 /** Why a man may not bring a proposal; null when he may. */
+/** Whether the same thing lies before somebody already, or has been voted and has most of its money left. */
+export const alreadyPut = (w, purpose, gift = false) => gov(w).motions.some(m => m.terms.purpose === purpose) || !gift && openDecrees(w, PURPOSES[purpose].affair, purpose).some(d => d.until - w.day > 60 && left(d).coins * 3 > d.budget);
 export function proposalIssue(w, person, { purpose, budget, limit, fund }) {
   const p = PURPOSES[purpose]; if (!p) return no('MALFORMED', 'Nobody has heard of such a proposal.');
   const r = rights(w, person, p.affair), gift = fund === 'family';
-  if (!r.propose && !(gift && personOf(w, person)?.roles.includes('council'))) return no('NO_OFFICE', `${affairs(w)[p.affair].propose.length ? `Only ${affairs(w)[p.affair].propose.map(x => titleIn(w, x)).join(' or ')} may propose this.` : 'Nobody here may propose this.'} Ask one of them to bring it.`);
+  if (!r.propose && !(gift && personOf(w, person)?.roles.includes('council'))) return no('NO_OFFICE', `${affairs(w)[p.affair].propose.length ? `Only ${affairs(w)[p.affair].propose.map(x => withArticle(titleIn(w, x))).join(' or ')} may propose this. Ask one of them to bring it.` : 'Nobody in this town may propose this.'}`);
   if (!affairs(w)[p.affair].decide.length) return no('NO_OFFICE', 'Nobody settles this affair here.');
   if (!inTown(w, person)) return no('NOT_PRESENT', 'A proposal is made in person.');
-  if (gov(w).motions.some(m => m.terms.purpose === purpose) || !gift && openDecrees(w, p.affair, purpose).some(d => d.until - w.day > 60 && left(d).coins * 3 > d.budget)) return no('BLOCKED', 'This has been put already.');
+  if (alreadyPut(w, purpose, gift)) return no('BLOCKED', 'This has been put already.');
   if (budget > p.budget * 4 || limit > Math.max(1, p.grain) * 4) return no('OVER_BUDGET', 'No council would hear such a sum.');
   return null;
 }
@@ -145,6 +147,15 @@ export function decreesDay(w, ctx) {
   for (const m of [...gov(w).motions]) { if (!personOf(w, m.proposer)) motionOver(w, m); else step(w, m, ctx); if (w.day - m.day > 400) motionOver(w, m); }
   for (const d of gov(w).decrees) if (!d.closed && (w.day > d.until || d.budget > 0 && d.spent >= d.budget && !d.terms.limit)) d.closed = true;
 }
+/**
+ * At Bantia nobody could forbid an assembly before he had sworn that he did it for the public good and not from favour or
+ * enmity, and the greater part of the council had to be of the same mind (first clause). Borrowed for the Latin colonies.
+ */
+export function oathIssue(w, d) {
+  if (recordOf(w).status !== 'latin-colony') return null;
+  const list = councillors(w).filter(p => p.id !== you(w) && p.id !== d.proposer && inTown(w, p.id)).map(p => (PURPOSES[d.terms.purpose].wanted[p.interest] ?? 0) + PURPOSES[d.terms.purpose].need(w) + Math.trunc(tie(p, personOf(w, d.proposer)?.household) / 3) - Math.trunc(tie(p, HOUSE) / 3)), against = list.filter(v => v < 0).length;
+  return against * 2 > list.length ? null : no('BLOCKED', `You would have to swear that it harms the town, with the council behind you. ${against} of ${list.length} are.`);
+}
 /** Stops a decree before it is carried out, at a cost in goodwill. */
 export function block(w, person, d, ctx) {
   d.closed = true; const proposer = personOf(w, d.proposer), p = personOf(w, person); changeTie(proposer, p.household, -25); changeTie(p, proposer?.household, -10);
@@ -228,7 +239,7 @@ export function gate(w, person, c, core, ctx) {
     return issue ?? { ok: true, decree: null, family };
   }
   const r = rights(w, person, affair), a = affairs(w)[affair];
-  if (!r.carry && !r.alone) return no('NO_OFFICE', `${a.carryOut.length ? `This is for ${a.carryOut.map(id => titleIn(w, id).replace(/^(?!the )/, 'the ')).join(' or ')}` : 'Nobody here does this'}; ${whoDecides(w, affair)} decide${a.decide.length === 1 && !/s$|^the \w+s\b/.test(whoDecides(w, affair)) ? 's' : ''}.`);
+  if (!r.carry && !r.alone) return no('NO_OFFICE', notYours(w, affair));
   if (!here && c.type !== 'visit.act') return no('NOT_PRESENT', 'You are away from the town. A fellow holder may act for you.');
   const d = decreeFor(w, c, affair), funds = d?.fund === 'family' ? { coins: 0, grain: 0 } : d ? left(d) : { coins: 0, grain: 0 }, chest = r.alone && ['spend', 'works', 'market', 'rites'].includes(affair) && affairs(w).spend.decide.every(x => a.decide.includes(x));
   if (!r.alone && !d && !FREE.has(c.type)) return no('NO_DECREE', `This needs a decree. ${whoDecides(w, affair).replace(/^./, x => x.toUpperCase())} must agree to it first.`);

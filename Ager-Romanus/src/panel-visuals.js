@@ -7,6 +7,8 @@ import { escapeHTML as e, number as n, foodSummary, dayLabel, monthNames, monthS
 import { advisorNotes } from './advisor-notes.js';
 import { publicStock } from './logistics.js';
 import { HONOURS, dignitas, CHRONICLE, harvestDayOf, deedsFor, deedProgress, honourOf } from './living.js';
+import { personOf, titleIn } from './polity/state.js';
+import { regardWord } from './polity/regard.js';
 import { MONTHS, almanacForWorld } from './almanac.js';
 import { feria } from './house.js';
 import { calendarDisclosure } from './evidence-ui.js';
@@ -113,10 +115,10 @@ function resources(w) {
 
 function honours(w) {
   const L = w.living, got = new Map((L?.honours || []).map(h => [h.id, h.day]));
-  const deeds = deedsFor(w);
-  return `<div class="vdign">${ico('laurel', 64)}<span><strong>${dignitas(w)}</strong><small>Dignitas</small></span><span class="vdign-n">${got.size} / ${HONOURS.length + deeds.length} honours</span></div>
-  ${deeds.length ? `<h3 class="vdeeds-h">Deeds of ${e(w.content.scenarios[w.options.scenario].name.split(' · ')[0])}</h3><div class="vdeeds">${deeds.map(d => { const p = deedProgress(w, d.id); return `<div class="vdeed ${got.has(d.id) ? 'on' : ''}">${ico(d.icon, 52)}<div><strong>${e(d.title)}</strong><small>${e(d.text)}</small><i style="--p:${p}%"></i></div><b>${'●'.repeat(d.points)}</b></div>`; }).join('')}</div>` : ''}
-  <div class="vhonours">${HONOURS.map(h => `<div class="vhon ${got.has(h.id) ? 'on' : ''}" title="${e(h.text)}">${ico('laurel', 40)}<strong>${e(h.title)}</strong><small>${e(h.text)}</small><b>${'●'.repeat(h.points)}</b></div>`).join('')}</div>
+  const deeds = deedsFor(w), governed = !!w.constitution;
+  return `${governed ? '' : `<div class="vdign">${ico('laurel', 64)}<span><strong>${dignitas(w)}</strong><small>Dignitas</small></span><span class="vdign-n">${got.size} / ${HONOURS.length + deeds.length} honours</span></div>`}
+  ${deeds.length ? `<h3 class="vdeeds-h">Deeds of ${e(w.content.scenarios[w.options.scenario].name.split(' · ')[0])}</h3><div class="vdeeds">${deeds.map(d => { const p = deedProgress(w, d.id); return `<div class="vdeed ${got.has(d.id) ? 'on' : ''}">${ico(d.icon, 52)}<div><strong>${e(d.title)}</strong><small>${e(d.text)}</small><i style="--p:${p}%"></i></div><b>${governed ? '' : '●'.repeat(d.points)}</b></div>`; }).join('')}</div>` : ''}
+  ${governed ? '' : `<div class="vhonours">${HONOURS.map(h => `<div class="vhon ${got.has(h.id) ? 'on' : ''}" title="${e(h.text)}">${ico('laurel', 40)}<strong>${e(h.title)}</strong><small>${e(h.text)}</small><b>${'●'.repeat(h.points)}</b></div>`).join('')}</div>`}
   ${L ? '' : '<p class="vnote">Honours are recorded in campaigns using the Living rules.</p>'}`;
 }
 
@@ -179,7 +181,9 @@ export function yearReport(w, y) {
   const dPop = y.population - y.startPopulation, dCoin = y.treasury - y.startTreasury;
   const sign = v => (v > 0 ? `+${n(v)}` : v < 0 ? `−${n(-v)}` : '0');
   const soc = w.society, vote = soc?.elections.findLast(x => x.office === soc.primaryOffice && x.day > (y.year - 1) * 360 && x.day <= y.year * 360), mine = vote?.ballots.find(b => b.actor === soc.player), best = vote?.ballots.find(b => b.actor !== soc.player), seat = soc?.offices.find(o => o.id === soc.primaryOffice);
-  const verdict = !vote ? '' : `<p class="yr-vote ${vote.winner === soc.player ? 'won' : 'lost'}">${ico('laurel', 22)}${vote.winner === soc.player ? `The town returned you as ${e(seat.name.replace(/^(?!Latin|Roman|Sicilian)[A-Z]/, c => c.toLowerCase()))}, with ${n(mine.votes)} votes${best ? `; ${e(soc.actors.find(a => a.id === best.actor)?.name ?? 'your rival')} had ${n(best.votes)}` : ''}.` : `${e(soc.actors.find(a => a.id === vote.winner)?.name ?? 'Another household')} won the vote for ${e(seat.name.replace(/^(?!Latin|Roman|Sicilian)[A-Z]/, c => c.toLowerCase()))}${mine ? `, ${n(vote.ballots[0].votes)} to your ${n(mine.votes)}` : ''}. Works, spending and taxes are theirs until the next vote.`}</p>`;
+  const polls = w.constitution?.polls.filter(p => p.day > (y.year - 1) * 360 && p.day <= y.year * 360) ?? [];
+  const chosen = polls.length ? `<p class="yr-vote">${ico('laurel', 22)}${polls.map(p => `${e(p.order.slice(0, p.seats).map(o => personOf(w, o.person)?.name ?? 'somebody since dead').join(' and '))} ${p.seats > 1 ? 'were' : 'was'} chosen ${e(titleIn(w, p.office))}`).join('; ')}.</p><p>What is said of the town: ${e(regardWord(w.constitution.regard.now).toLowerCase())}.</p>` : '';
+  const verdict = !vote ? chosen : `<p class="yr-vote ${vote.winner === soc.player ? 'won' : 'lost'}">${ico('laurel', 22)}${vote.winner === soc.player ? `The town returned you as ${e(seat.name.replace(/^(?!Latin|Roman|Sicilian)[A-Z]/, c => c.toLowerCase()))}, with ${n(mine.votes)} votes${best ? `; ${e(soc.actors.find(a => a.id === best.actor)?.name ?? 'your rival')} had ${n(best.votes)}` : ''}.` : `${e(soc.actors.find(a => a.id === vote.winner)?.name ?? 'Another household')} won the vote for ${e(seat.name.replace(/^(?!Latin|Roman|Sicilian)[A-Z]/, c => c.toLowerCase()))}${mine ? `, ${n(vote.ballots[0].votes)} to your ${n(mine.votes)}` : ''}. Works, spending and taxes are theirs until the next vote.`}</p>`;
   return `<div class="yr-head">${ico('laurel', 54)}<div><small>Year ${y.year}${y.war ? ` · ${e(y.war)}` : ''}</small><strong>The year’s reckoning</strong></div></div>
   <div class="vstrip">${tile('people', sign(dPop), 'Residents')}${tile('spring', n(y.births), 'Born')}${tile('urn', n(y.deaths), 'Died')}${tile('landing', n(y.arrivals), 'Settled')}${tile('road', n(y.departures || 0), 'Left')}${tile('grain', n(y.harvest), 'Harvest')}${tile('coin', sign(dCoin), 'Treasury')}${gauge(y.minFood, 'Leanest month', 'bread')}</div>
   ${verdict}

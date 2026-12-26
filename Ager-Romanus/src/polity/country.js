@@ -8,6 +8,7 @@ import { sumHouseholds } from './purposes.js';
 import { divided } from './people.js';
 import { openDecrees } from './decrees.js';
 import { districtYield, harvestDay, reap, seedFields } from './fields.js';
+import { garner } from './estate.js';
 
 export const PER_HOUSEHOLD = 4;
 export const KINDS = Object.freeze({ voters: 'citizen farms', settlers: 'new farms', neighbours: 'older inhabitants', tenants: 'tenants', estates: 'estate farms', waiting: 'families without a plot' });
@@ -20,7 +21,7 @@ const families = g => Math.floor(g.count / PER_HOUSEHOLD);
 const arriving = g => /^New settlers|^New families/.test(g.name);
 export function seedCountry(w) {
   const rec = recordOf(w), out = rec.people.filter(g => g.lives === 'country'), place = w.geography?.placeId, clusters = TOWNS[w.options.scenario]?.landscape?.clusters ?? ['River farms', 'Hill farms', 'Plain farms', 'Road farms'];
-  const names = NAMES[place] ?? clusters.flatMap((n, i) => [[n, i % 2], [`Far ${n.toLowerCase().replace(/^farms /, 'farms ')}`, 2]]).sort((a, b) => a[1] - b[1]);
+  const names = NAMES[place] ?? clusters.flatMap((n, i) => [[n, i % 2], [`The far ${/^(Natiso|Trebia|Arar|Iberian)/.test(n) ? n : n.replace(/^./, x => x.toLowerCase())}`, 2]]).sort((a, b) => a[1] - b[1]);
   w.country = names.map(([name, days], id) => ({ id, name, daysFromTown: days, households: { voters: 0, settlers: 0, neighbours: 0, tenants: 0, estates: 0, waiting: 0 }, grain: 0, men: 0, debt: 0, mood: 55, lastSeen: 0 }));
   for (const g of out) {
     if (arriving(g)) { w.constitution.arrivals.country += families(g); continue; }
@@ -38,14 +39,14 @@ const count = d => { d.men = sumHouseholds(d); };
 
 /** The crop comes in: by the ground of each field, the rain, the hands there were in the dry week, and how long the land has been worked. */
 export function countryHarvest(w, ctx) {
-  let owed = 0, own = 0; const men = w.country.reduce((n, x) => n + x.men, 0) || 1, help = w.constitution.reapers && w.day - w.constitution.reapers.day < 30 ? w.constitution.reapers : { own: 0, all: 0 }, here = Math.max(30, 100 - Math.floor(w.activeLevy * 100 / men));
+  let owed = 0, own = 0; const away = w.constitution.muster?.away, help = w.constitution.reapers && w.day - w.constitution.reapers.day < 30 ? w.constitution.reapers : { own: 0, all: 0 };
   for (const d of w.country) {
-    const h = d.households, luck = 90 + roll(w, 'district-harvest', w.day * 16 + d.id, 21), hands = Math.min(110, here + help.all), ground = districtYield(w, d, hands), worked = (h.voters + h.tenants + h.neighbours) * 70 + h.estates * 105 + h.settlers * 58;
+    const h = d.households, luck = 90 + roll(w, 'district-harvest', w.day * 16 + d.id, 21), hands = Math.min(110, Math.max(30, 100 - Math.floor((away?.[d.id] ?? 0) * 100 / Math.max(1, d.men))) + help.all), ground = districtYield(w, d, hands), worked = (h.voters + h.tenants + h.neighbours) * 70 + h.estates * 105 + h.settlers * 58;
     d.grain += Math.floor(worked * w.harvestForecast * luck * ground / 1000000);
     own += Math.floor(reap(w, d, hands) * (100 + help.own) / 100);
     if (d.debt && d.grain > sumHouseholds(d) * 30) { const q = Math.min(d.debt, Math.floor(d.grain / 8)); d.debt -= q; d.grain -= q; owed += q; }
   }
-  if (own) { ctx.pay(w, -own); ctx.report('agriculture', 'Your own fields', `${own} coins from what they bore. Walk them, and ask why one did better than another.`); }
+  if (own) garner(w, own, ctx);
   const back = Math.min(owed, w.constitution.seedOwed);
   if (back) { w.constitution.seedOwed -= back; w.grain += back; w.stats.grainLedger.imports += back; ctx.report('agriculture', 'Seed is returned', `${back} grain comes back to the store from the farms that borrowed it.`); }
   if (owed > back) w.cohorts[3].inventory += owed - back;

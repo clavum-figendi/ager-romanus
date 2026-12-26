@@ -1,5 +1,5 @@
 import { roofState, waterState } from './river.js';
-import {governed,connect,wordKept,beginPolity,polityDay,scaleTown,publish,isPolityOrder,politySyntax,check as polityCheck,perform as polityPerform,validatePolity} from './polity/index.js';
+import {governed,connect,completePolity,wordKept,beginPolity,polityDay,scaleTown,publish,isPolityOrder,politySyntax,check as polityCheck,perform as polityPerform,validatePolity} from './polity/index.js';
 import {romeTravelDays} from './republican-governance.js';
 import {prepareGround} from './polity/ground.js';
 import {lotsOpen,watered} from './polity/regard.js';
@@ -63,6 +63,7 @@ function validateChronicleOptions(o){if(Object.hasOwn(o,'chronicleRevision')&&(o
 import {connectedRoads,hasRoadAccess} from './transport-graph.js';
 import {createSociety,advanceSociety,validateSociety,validateSocietyCommand,executeSocietyCommand,allocate,changeGroupWealth,reconcileSociety} from './society.js';
 import {createLogistics,advanceLogistics,monthlyLogistics,validateLogistics,logisticsSyntax,validateLogisticsCommand,executeLogisticsCommand,logisticsGraph,charterPlan,graphPass,regionalPlan,launchLegacy,stepLegacy,legacyNextDay,harvestCrops,consumeCommodity,syncProducts} from './logistics.js';
+import { notYours } from './polity/state.js';
 export {BUILDINGS,getContent,getBuildings};
 const ROOT_COMMODITIES=['grain','timber','stone','iron','ore','tools'];
 const stock=(w,key)=>ROOT_COMMODITIES.includes(key)?w[key]:w.inventory[key];
@@ -651,7 +652,7 @@ const tradeCost=(n,r,q)=>Math.ceil(q*n.price/100)+(r.freight??Math.ceil(q*(r.typ
 export function contractQuote(w,i,quantity,terms){
  const n=w.neighbors[i],route=chooseRoute(w,i,quantity),credit=terms==='credit';
  if(!route)return {reason:'No room on the route'};
- if(!w.authority.trade||!w.authority.spend||!complete(w,'market'))return {reason:'Requires a market and trading authority'};
+ if(!w.authority.trade||!w.authority.spend||!complete(w,'market'))return {reason:complete(w,'market')&&notYours(w,'market')||'Requires a market and trading authority'};
  if(w.journal.some(e=>e.day===w.day&&['civic.bid','civic.contract'].includes(e.command.type)))return {reason:'Next offer tomorrow'};
  if(n.grain<quantity)return {reason:'Insufficient stock'};
  if(credit&&w.civic.roll.notes.some(p=>p.balance))return {reason:'Settle outstanding credit first'};
@@ -837,7 +838,7 @@ function maintenance(w) {
  for(const r of w.routes) r.condition=clamp(r.condition+(paid?1:-1),10,100);
  if(!paid&&w.day%90===0) report(w,'construction','Maintenance deferred','Without coin for repairs public structures and trade roads are deteriorating.','significant');
 }
-function addDecision(w,kind,title,text,choices,days=90) {
+export function addDecision(w,kind,title,text,choices,days=90) {
  if(w.decisions.some(d=>d.kind===kind)||(kind!=='levy'&&w.decisions.length>=4)||(w.petitionHistory[kind]??-1000)>w.day-180) return;
  const d={id:'petition-'+w.nextDecision++,kind,title,text,choices,expires:w.day+days};w.decisions.push(d);w.petitionHistory[kind]=w.day;
  schedule(w,d.expires,6,'decisionExpire',{id:d.id});
@@ -961,8 +962,8 @@ function boundary(w) {
  }else{
   w.levyDue=w.day+45;
   const recorded=datedLatinObligation(w)&&w.day===90;
-  const title=recorded?'Fregellae’s recorded pledge, 209 BCE':'A recruitment demand from Rome';
-  const text=recorded?'Livy 27.9–10 places Fregellae among the eighteen Latin colonies continuing support; Marcus Sextilius speaks for them. This campaign lets the community administer that obligation. The request’s 90th game day, 200-grain contribution and 180-day service are authored; choosing exemption creates a local departure from the recorded pledge.':'Regional military preparations restrict the '+w.neighbors[id].name+' road. The town must supply men and grain or negotiate an expensive exemption.';
+  const title=recorded?'Fregellae’s recorded pledge, 209 BCE':w.constitution?'Rome calls for men':'A recruitment demand from Rome';
+  const text=recorded?'Livy 27.9–10 places Fregellae among the eighteen Latin colonies continuing support; Marcus Sextilius speaks for them. This campaign lets the community administer that obligation. The request’s 90th game day, 200-grain contribution and 180-day service are authored; choosing exemption creates a local departure from the recorded pledge.':w.constitution?'The consuls have written how many men they want. They take 200 measures for the march and are away for half a year. Until the number is made up the '+w.neighbors[id].name+' road is kept for the army.':'Regional military preparations restrict the '+w.neighbors[id].name+' road. The town must supply men and grain or negotiate an expensive exemption.';
   addDecision(w,'levy',title,text,[
    choice('accept','Supply the dilectus · 200 grain',republicanGovernance(w)?'Dispatch a registered eligible contingent; its local labor returns after 180 game days.':'Lose one fifth of the available labor force for 180 days.'),choice('refuse','Negotiate exemption · 200 coins','Avoid labor loss; council confidence and regional trust suffer.')],45);
  }
@@ -1336,6 +1337,8 @@ export function loadWorld(text) {
  requireState(e.state&&typeof e.state==='object'&&e.checksum===stateHash(e.state),'integrity checksum mismatch');
  // Campaigns of 2.5 and earlier were governed by rules that this version no longer has. They still open in the release that made them.
  if(/^civic-v[1-6]$/.test(e.state.options?.civicRevision))throw new Error('This campaign was begun in version 2.5 or earlier, under rules this version no longer has. Open it with the release that made it.');
+ // A campaign of the release before this one has no estate book, no leaders next door and no rules of its own yet.
+ completePolity(e.state);if(e.state.origin?.state)completePolity(e.state.origin.state);
 validateWorld(e.state);deepFreeze(e.state.content);return e.state;
 }
 // The government borrows the simulation's own checks and hands, so that nobody has rules of his own.

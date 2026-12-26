@@ -1,90 +1,55 @@
-// The guided first year, played with the mouse as its card asks: the well, the street, the council, grain, the watch, the
-// fields, the settlers and the vote. Checks on the way that nothing can stand on a street, that the card stays on the map,
-// and that what a chapter has not opened yet cannot be used.
-import { oldTown } from './helpers/free-page.mjs';
+// The guided first year at Cosa, played with the mouse as its card asks: the day, the desk, a proposal and a word before the
+// vote, bread and a ride, a letter to the steward, the faces, the neighbours and a name given in for office. Checks on the
+// way that the card stays on the map, that nothing is locked, and that the calendar waits while the first pages are shown.
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright';
+import { pickCampaign } from './helpers/welcome.mjs';
 
 const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }), errors = [];
 mkdirSync('artifacts', { recursive: true });
+/** What to press on the page a step opens; nothing for a step that asks only for a look. */
+const PRESS = { 'Where do you go?': '.pl-choices [data-order]:not([aria-disabled="true"])', 'Open the desk': '.pl-card .pl-choices [data-order]:not([aria-disabled="true"])', 'Who could be moved?': '[data-order*="polity.persuade"]:not([aria-disabled="true"])', 'Ride out': '[data-order*="polity.inspect"]:not([aria-disabled="true"])', 'Write to the steward': '[data-order*="polity.estate"]:not([aria-disabled="true"])', 'Ask about one of them': '[data-order*="polity.neighbour"]:not([aria-disabled="true"])', 'Standing for office': '[data-order*="polity.stand"]:not([aria-disabled="true"])', 'Walk round': '[data-order*="polity.canvass"]:not([aria-disabled="true"])' };
 try {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
-  page.on('pageerror', err => errors.push(err.message));
-  await page.addInitScript(() => localStorage.getItem('ager-romanus.settings.v1') ?? localStorage.setItem('ager-romanus.settings.v1', JSON.stringify({ audio: false, reducedMotion: true, comitia: false, yearCards: false, feastCards: false })));
-  await page.goto(process.env.GAME_URL || 'http://127.0.0.1:4173');
-  const guide = page.locator('#guide'), go = page.locator('#guide .fy-go'), world = () => page.evaluate(() => __AGER__.snapshot()), shot = name => page.screenshot({ path: `artifacts/guided-${name}.png` });
-  const chapter = title => page.waitForFunction(title => document.querySelector('#guide .fy-head strong')?.textContent === title, title, { timeout: 360000 });
-  const step = text => page.waitForFunction(text => document.querySelector('#guide .fy-steps .now')?.textContent.includes(text), text, { timeout: 360000 });
-  const shut = async () => { await page.keyboard.press('Escape'); await page.locator('#modal-backdrop').waitFor({ state: 'hidden' }); };
-  const at = tile => page.evaluate(id => __AGER__.screenForTile(id), tile);
-  /** Lets time run at the fastest speed until the card moves on. */
-  const run = async () => { await page.keyboard.press('5'); await go.click(); };
-
-  await oldTown(page);await page.locator('[data-action="new"]').click();
-  await page.locator('.briefing-stakes').getByText(/Then the town votes/).waitFor();
-  await page.getByRole('button', { name: 'Begin your guided first year' }).click();
-  await chapter('Water'); await page.waitForTimeout(1500);
-  // Only what the chapter needs is on offer, and the calendar waits for the order.
-  assert.equal(await page.locator('[data-category]:not(:disabled)').count(), 1);
-  assert.equal(await page.locator('.quick-road').count(), 0, 'roads are drawn from the Roads tray');
-  assert.equal(await page.locator('#petition-count').isVisible(), false);
-  await page.locator('#pause').click(); await page.waitForTimeout(300);
-  assert.equal((await world()).day, 0); assert.match(await page.locator('#toasts').innerText(), /The calendar waits/);
-
-  await go.click(); await page.waitForTimeout(800);
-  assert.ok(await guide.isVisible(), 'the card stays while a work is placed');
-  await shot('well');
-  assert.ok(await page.locator('#city-landmarks [data-tip="Forum"], #city-landmarks button:not([hidden])').first().isVisible(), 'and so does the forum');
-  const map = (await world()).map.tiles, before = (await world()).journal.length;
-  const street = await page.evaluate(ids => ids.map(id => ({ id, ...__AGER__.screenForTile(id) })).find(p => p.x > 480 && p.x < 900 && p.y > 200 && p.y < 420), map.filter(t => t.road && !t.building).map(t => t.id));
-  await page.mouse.move(street.x, street.y); await page.waitForTimeout(400);
-  assert.match(await page.locator('#hover-card').innerText(), /A street runs here/); await shot('refused');
-  await page.mouse.click(street.x, street.y); assert.equal((await world()).journal.length, before, 'no well on a street');
-  const pin = await page.locator('#guide-pins span').first().boundingBox(), site = { x: pin.x + pin.width / 2, y: pin.y + pin.height * 1.4 };
-  await page.mouse.move(site.x, site.y); await page.waitForTimeout(400);
-  assert.match(await page.locator('#hover-card').innerText(), /may stand here/); await shot('allowed');
-  await page.mouse.click(site.x, site.y); await step('built'); await page.keyboard.press('Escape');
-  // A click on the map used to put the quest away.
-  await page.mouse.click(640, 420); await page.waitForTimeout(300); assert.ok(await guide.isVisible(), 'the card stays while a parcel is inspected'); await shot('stays');
-  await page.keyboard.press('Escape'); await run();
-
-  await chapter('Streets'); await go.click(); await page.waitForTimeout(900);
-  assert.equal(await page.locator('#guide-pins span:not([hidden])').count(), 2); await shot('street');
-  await page.locator('[data-action="commission-road"]').click(); await step('The street is'); await run();
-
-  await chapter('The council'); await run(); await step('Answer one'); await shot('council'); await go.click();
-  await page.locator('#modal [data-decision]:not(:disabled)').first().click(); if (await page.locator('#modal-backdrop').isVisible()) await shut();
-
-  await chapter('Grain'); await go.click(); await page.locator('#modal').getByText('Standing public ration').waitFor(); await shut();
-  await step('Buy grain'); await go.click(); await shot('trade');
-  await page.locator('#modal [data-action="settings"], #modal .itinerary').first().waitFor();
-  await page.evaluate(() => { const input = document.querySelector('#modal .itinerary input[type="number"]'); input.value = 100; input.dispatchEvent(new Event('input', { bubbles: true })); });
-  await page.locator('#modal .itinerary').getByRole('button', { name: /hire|send|order|buy/i }).first().click(); if (await page.locator('#modal-backdrop').isVisible()) await shut();
-  await step('on the road'); await run();
-  await step('standing public ration'); await go.click(); await page.locator('[data-policy="ration"]').check(); await shut();
-
-  await chapter('Fire and sickness'); await go.click(); await page.waitForTimeout(800);
-  const post = await page.locator('#guide-pins span').first().boundingBox(); await page.mouse.click(post.x + post.width / 2, post.y + post.height * 1.4);
-  await chapter('Fields and sky'); await page.keyboard.press('Escape'); await go.click(); await page.waitForTimeout(1500); await shot('country'); assert.ok(await guide.isVisible(), 'and in the country');
-  await step('weather'); await go.click(); await shut(); await page.locator('[data-view-level="city"]').click(); await step('harvest'); await run();
-
-  await chapter('Settlers'); await go.click(); await page.locator('.settlers').waitFor(); await shot('settlers'); await shut(); await step('day'); await run();
-  // The games and the speech: the plan is given as a play, the speech without timing the pauses.
-  await chapter('In the public eye'); await go.click(); await page.locator('#modal-body [data-action="games"]').click();
-  await page.locator('.stage-plan input[value="comedy"]').check({ force: true }); await page.locator('.stage-plan [data-go="play"]').click();
-  await page.waitForFunction(() => window.__AGER_PLAY__, null, { timeout: 90000 }); await shot('play'); await page.keyboard.press('Escape'); await page.locator('.played [data-x]').click();
-  await step('Call the people'); await go.click(); await page.locator('#modal-body [data-action="contio"]').click();
-  await page.waitForFunction(() => window.__AGER_CONTIO__, null, { timeout: 90000 }); await page.locator('[data-plain]').check(); await shot('speech');
-  for (const voice of [0, 0, 1, 1, 2]) { await page.locator(`[data-voice="${voice}"]`).click(); await page.locator('[data-next]').click(); }
-  await page.locator('[data-end]').click();
-  await chapter('The reckoning'); await go.click(); await shut(); await step('stand for'); await go.click();
-  await page.evaluate(() => { const form = document.querySelector('form[data-society-command="platform"]'); for (let el = form; el; el = el.parentElement) if (el.tagName === 'DETAILS') el.open = true; });
-  await page.locator('form[data-society-command="platform"] button').first().click(); if (await page.locator('#modal-backdrop').isVisible()) await shut();
-  await step('town votes'); await run();
-  await page.waitForFunction(() => !document.querySelector('#guide').classList.contains('first-year'), null, { timeout: 540000 });
-  await page.locator('.fy-verdict').getByText(/you keep your seat|another holds your seat/).waitFor(); await shot('judged'); await shut();
-  assert.equal(await page.locator('[data-category]:disabled').count(), 0, 'after the year everything is open');
-  assert.ok((await world()).day >= 355);
-  assert.deepEqual(errors, []);
-} catch (error) { for (const p of browser.contexts().flatMap(c => c.pages())) await p.screenshot({ path: 'artifacts/guided-failure.png' }).catch(() => {}); throw error; } finally { await browser.close(); }
+  for (const [name, viewport, more] of [['desktop', { width: 1280, height: 800 }, {}], ['phone', { width: 390, height: 844 }, { hasTouch: true, isMobile: true }]]) {
+    const page = await browser.newPage({ viewport, ...more }); page.on('pageerror', err => errors.push(`${name}: ${err.message}`));
+    await page.addInitScript(() => localStorage.getItem('ager-romanus.settings.v1') ?? localStorage.setItem('ager-romanus.settings.v1', JSON.stringify({ audio: false, reducedMotion: true, comitia: false, yearCards: false, feastCards: false, graphicsQuality: 'low' })));
+    await page.goto(process.env.GAME_URL || 'http://127.0.0.1:4173'); await page.waitForFunction(() => !document.querySelector('#boot') && !!window.__AGER__, null, { timeout: 120000 });
+    await pickCampaign(page, 'cosa-218'); await page.locator('[data-action="new"]').click();
+    await page.locator('.briefing-stakes').getByText(/Money moves only when the council agrees/).waitFor(); await page.getByRole('button', { name: 'Begin your guided first year' }).click(); await page.waitForTimeout(1500);
+    const guide = page.locator('#guide'), title = () => guide.locator('.fy-head strong').textContent(), label = async () => (await guide.locator('.fy-go').count()) ? (await guide.locator('.fy-go').innerText()).trim() : '';
+    const world = () => page.evaluate(() => { const w = __AGER__.snapshot(); return { day: w.day, orders: w.journal.length, types: [...new Set(w.journal.map(j => j.command?.type))] }; });
+    const shut = async () => { for (let i = 0; i < 4 && await page.locator('#modal-backdrop').isVisible(); i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(250); } };
+    if (name === 'phone' && !(await guide.isVisible())) await page.locator('[data-mobile-tray] [data-sheet="guide"]').click();
+    assert.equal(await title(), 'The day'); assert.match(await guide.textContent(), /1 of 9/);
+    if (name === 'desktop') {
+      // Every register is open from the first day, and the calendar waits for the look.
+      assert.ok(await page.locator('[data-category]:not(:disabled)').count() > 3); await page.locator('#pause').click(); await page.waitForTimeout(500); assert.equal((await world()).day, 0); assert.match(await page.locator('#toasts').innerText(), /calendar waits/i);
+      await page.screenshot({ path: 'artifacts/guided-day.png' });
+    }
+    const chapters = [];
+    for (let i = 0; i < 80; i++) {
+      await shut(); if (name === 'phone' && !(await guide.isVisible())) await page.locator('[data-mobile-tray] [data-sheet="guide"]').click();
+      const chapter = await title(); if (chapters.at(-1) !== chapter) { chapters.push(chapter); await page.screenshot({ path: `artifacts/guided-${name}-${chapters.length}.png` }); }
+      const now = await label(); if (chapter === 'The end of the year' && now !== 'Standing for office') break;
+      if (!now) { await page.waitForTimeout(500); continue; }
+      if (process.env.TRACE) console.log(name, i, chapter, now, (await world()).day); const before = await world(); await guide.locator('.fy-go').click(); await page.waitForTimeout(400);
+      if (/Let the days pass/.test(now)) { await page.waitForFunction(d => __AGER__.snapshot().day > d && (document.querySelector('#modal-backdrop')?.hidden === false || document.querySelector('#pause')?.getAttribute('aria-label') === 'Resume'), before.day, { timeout: 120000 }); continue; }
+      if (now === 'Bring a proposal') await page.evaluate(() => document.querySelector('[data-order-form="polity.propose"],[data-order-form="polity.ask"]').requestSubmit());
+      else if (PRESS[now]) await page.evaluate(sel => { const b = [...document.querySelectorAll(`#modal ${sel}`)][0]; if (b) b.click(); }, PRESS[now]);
+      await page.waitForTimeout(500);
+      // What cannot be done today can be done tomorrow: a day goes by.
+      if (now !== 'Open the day' && (await world()).orders === before.orders) { await shut(); await page.evaluate(() => { const b = document.querySelector('#pause'); if (b.getAttribute('aria-label') === 'Resume') b.click(); }); await page.waitForTimeout(1300); await page.evaluate(() => { const b = document.querySelector('#pause'); if (b.getAttribute('aria-label') === 'Pause') b.click(); }); }
+    }
+    assert.deepEqual(chapters, ['The day', 'The desk', 'Who decides', 'Bread', 'Your own land', 'Faces', 'Next door', 'The end of the year'], name);
+    const { types } = await world(); for (const t of ['polity.case', 'polity.propose', 'polity.inspect', 'polity.neighbour']) assert.ok(types.includes(t), `${name}: ${t}`);
+    if (name === 'desktop') {
+      // Folded, reloaded, put away: the guide keeps its place.
+      await shut(); await page.locator('[data-action="guide-fold"]').click(); assert.equal(await guide.locator('.fy-flow').count(), 0); await page.locator('[data-action="guide-fold"]').click();
+      await page.locator('.rail [data-panel="goals"]').click(); assert.match(await page.locator('#modal-body').textContent(), /Your first year[\s\S]*The end of the year/); await shut();
+      await page.locator('[data-action="guide-end"]').click(); await page.waitForTimeout(300); assert.match(await page.locator('#toasts').innerText(), /guide is put away/);
+    }
+    await page.close();
+  }
+  assert.deepEqual(errors, []); console.log('Guided year: eight chapters played by hand at a desk and on a phone, nothing locked, the card folded and put away: OK');
+} finally { await browser.close(); }

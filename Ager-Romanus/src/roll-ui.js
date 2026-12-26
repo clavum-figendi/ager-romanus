@@ -42,7 +42,7 @@ export function householdPanel(w){
  const latest=r.market.length?`<h4>Market of ${dayLabel(w,r.market[0].day)}</h4>${results(w,r.market)}`:`<p>The first market is weighed on ${dayLabel(w,30)}.</p>`;
  return supplyPanel(w)+`<section class="petition grain-roll"><h3>Household grain</h3>${accounts}${latest}
  <div class="button-row">${w.options.information==='strict'?'':`<button class="secondary with-ico" data-action="forecast">${ico('eye',20)} Forecast three markets</button>`}
- ${w.authority.spend?`<button class="secondary with-ico" data-action="roll-ration">${ico('bread',20)} ${w.ration?'Suspend':'Open'} public rations</button>`:''}</div>
+ ${w.authority.spend&&!w.constitution?`<button class="secondary with-ico" data-action="roll-ration">${ico('bread',20)} ${w.ration?'Suspend':'Open'} public rations</button>`:''}</div>
  ${w.options.information==='strict'?'':'<div class="grain-outlook" aria-live="polite"></div>'}</section>`;
 }
 /** The residents one by one, their births and deaths, and what petitioners remember. */
@@ -55,7 +55,7 @@ export function rollPanel(w){
   return `<details><summary>${e(g.name)} · ${g.count}</summary>${list.map(h=>{
    const people=h.people.map(p=>identity(w,p));
    const link=h.tile!==null&&w.map.tiles[h.tile]?.building?.type==='housing'?`<button class="secondary" data-tile="${h.tile}">Show the house</button>`:'Unhoused';
-   return `<p tabindex="-1" data-record="${h.id}"><strong>House ${h.id}</strong> · ${meal(r.market.find(m=>m.id===h.id))}<br>${people.map(p=>e(p.name)+(p.born?' (born ':' (here since ')+since(w,p.since)+')').join(', ')} ${link}</p>`;
+   return `<p tabindex="-1" data-record="${h.id}"><strong>House ${h.id}</strong> · ${meal(r.market.find(m=>m.id===h.id))}<br>${people.map(p=>e(p.name)+(p.since?(p.born?' (born ':' (here since ')+since(w,p.since)+')':'')).join(', ')} ${link}</p>`;
   }).join('')}</details>`;
  }).join('');
  const family=r.vital.filter(v=>w.day-v.day<720).reverse().map(v=>`<p>${since(w,v.day)} · House ${v.home} · ${e(v.name)} ${v.born?'was born':'died'}</p>`).join('');

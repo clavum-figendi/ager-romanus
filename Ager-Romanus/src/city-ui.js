@@ -33,9 +33,25 @@ export function parcelStatus(world,id){
  if(status.blocker)status.state='Blocked';
  return status;
 }
+const KIND={housing:['house','houses'],farm:['farm','farms'],market:['market','markets'],granary:['granary','granaries'],temple:['sanctuary','sanctuaries']};
+const listed=words=>words.length>1?words.slice(0,-1).join(', ')+' and '+words.at(-1):words[0];
+/** Streets that lead nowhere, each with what stands along it and the parcel at which it could be joined: the one cause of many small complaints. */
+export function severedStreets(world,reached=connectedRoads(world.map)){
+ const {width:W,height:H,tiles}=world.map,part=new Int32Array(tiles.length).fill(-1),parts=[];if(!reached.size)return parts;
+ const around=id=>{const x=id%W,y=(id-x)/W,out=[];if(y>0)out.push(id-W);if(x>0)out.push(id-1);if(x<W-1)out.push(id+1);if(y<H-1)out.push(id+W);return out;};
+ for(const t of tiles)if(t.road&&!reached.has(t.id)&&part[t.id]<0){const n=parts.push({gap:null,stands:[]})-1,queue=[t.id];part[t.id]=n;for(let i=0;i<queue.length;i++)for(const o of around(queue[i]))if(tiles[o].road&&part[o]<0){part[o]=n;queue.push(o);}}
+ for(const t of tiles)if(t.building&&t.building.progress===100&&t.building.type!=='annex'){const near=around(t.id);if(!near.some(id=>reached.has(id))){const id=near.find(id=>part[id]>=0);if(id!==undefined)parts[part[id]].stands.push(t.id);}}
+ // Spreads out from the joined streets over dry ground: the first parcel of a cut street it meets lies across the shortest gap.
+ const seen=new Uint8Array(tiles.length),queue=[...reached],from=new Int32Array(tiles.length).fill(-1);for(const id of queue)seen[id]=1;
+ for(let i=0;i<queue.length;i++)for(const o of around(queue[i]))if(!seen[o]&&tiles[o].terrain!=='water'){seen[o]=1;from[o]=queue[i];if(part[o]>=0){parts[part[o]].gap??=queue[i];continue;}queue.push(o);}
+ return parts;
+}
 export function cityDiagnostics(world){
- const groups=new Map();const add=(key,label,id,overlay='resources',panel='resources')=>{if(!groups.has(key))groups.set(key,{key,label,tiles:[],overlay,panel});groups.get(key).tiles.push(id);};
+ const groups=new Map(),explained=new Set();const add=(key,label,id,overlay='resources',panel='resources')=>{if(explained.has(id)&&key!=='construction')return;if(!groups.has(key))groups.set(key,{key,label,tiles:[],overlay,panel});groups.get(key).tiles.push(id);};
  const reached=connectedRoads(world.map),isForum=t=>t.building?.type==='forum'||t.building?.role==='forum',forumCut=reached.size===0&&world.map.tiles.some(isForum);
+ // What hangs on one missing piece of street is said once, and first.
+ const defs=getBuildings(world);
+ for(const [i,s] of severedStreets(world,reached).entries())if(s.stands.length>1){const by=Map.groupBy(s.stands,id=>defs[world.map.tiles[id].building.type]?.role??'');add('cut:'+i,'One gap in the street cuts off '+listed([...by].map(([role,ids])=>{const [one,many]=KIND[role]??['other building','other buildings'];return ids.length>1?ids.length+' '+many:role in KIND?'a '+one:'an'+one;})),s.gap??s.stands[0],'access');for(const id of s.stands)explained.add(id);}
  for(const t of world.map.tiles){if(!t.building)continue;const s=parcelStatus(world,t.id);if(s?.state==='Blocked'||s?.state==='Needs repair')add('block:'+s.blocker,s.blocker,t.id,'resources',s.panel);if(t.building.progress<100)add('construction','Works under construction',t.id,'density');if(t.owner==='public'&&!hasRoadAccess(world.map,t.id,reached)){if(forumCut){if(isForum(t))add('forum','No street touches the forum, so no work counts as joined to the town. Draw a road from the forum to the nearest street.',t.id,'access','land');}else if(needsStreet(getBuildings(world)[t.building.type]))add('access','Worksites with no street to the forum: what they cut cannot be hauled',t.id,'access','land');}}
  for(const s of world.logistics?.stores??[])if(world.map.tiles[s.tile].owner==='public'&&Object.values(s.goods).some(q=>q>0))add('stock','Materials waiting at outlying stores',s.tile,'resources');
  const supply=townSupply(world);

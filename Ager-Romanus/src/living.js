@@ -303,7 +303,8 @@ export function deedProgress(w, id) {
     default: return 0;
   }
 }
-const honoursFor = w => [...HONOURS, ...deedsFor(w)];
+/** What the annals of a town may set down: its own history and, where one man governs, the milestones of his rule. */
+const honoursFor = w => w.constitution ? deedsFor(w) : [...HONOURS, ...deedsFor(w)];
 const HONOUR_IDS = [...HONOURS, ...DEEDS].map(h => h.id);
 
 const int = (n, min = 0, max = Number.MAX_SAFE_INTEGER) => Number.isSafeInteger(n) && n >= min && n <= max;
@@ -353,6 +354,7 @@ function reconcileAges(L, population) {
 
 import {familyChanges} from './residents.js';
 import { drawn } from './polity/regard.js';
+import { recordOf } from './polity/state.js';
 function demography(w, ctx) {
   const L = w.living, month = Math.floor((w.day % YEAR) / 30), season = DEATH_SEASON[month];
   let births = 0, deaths = 0;
@@ -479,13 +481,15 @@ function chronicle(w, ctx) {
   }
 }
 
+/** The tributum was a tax on Roman citizens. A Latin colony or an ally pays its own soldiers, and a garrison is fed, not taxed. */
+const taxed = w => !w.constitution || ['roman-colony', 'municipium'].includes(recordOf(w).status);
 function offer(w, ctx, kind) {
   const { choice } = ctx;
   if (kind === 'requisition') ctx.addDecision('requisition', 'The legions need grain', `Commissaries ask the town for grain${w.living.war ? ` for the ${w.living.war}` : ''}. Supply is not compulsory, but loyalty is remembered in Rome.`, [
     choice('supply', 'Send grain · 300', 'The public reserve ships 300 grain to the army. Landed families and Rome approve.'),
     choice('plead', 'Plead poverty', 'Keep the grain. Landed families think the town shirks its duty.'),
   ], 60);
-  else if (kind === 'tributum' && w.living.tributum) ctx.addDecision('tributum', 'The tributum is due', 'Rome levies its war tax on citizens according to their census rating.', [
+  else if (kind === 'tributum' && w.living.tributum && taxed(w)) ctx.addDecision('tributum', 'The tributum is due', 'Rome levies its war tax on citizens according to their census rating.', [
     choice('collect', 'Collect from households', 'Each household group pays a twentieth of its wealth. Common households resent it.'),
     choice('treasury', 'Pay from the treasury · 250', 'The town pays on its citizens’ behalf. Popular, but expensive.'),
   ], 60);
@@ -597,7 +601,9 @@ function wartime(w, ctx) {
   // A war rarely leaves a town alone for long; one petition at a time is gated by addDecision.
   // Sicilians were not Roman citizens and paid no tributum: with the local chronicle,
   // a Sicilian town is asked for purchased grain (frumentum) instead.
-  if (roll(w, 'living-war', w.day, 8) === 0) offer(w, ctx, roll(w, 'living-war-kind', w.day, 2) ? 'requisition' : hasLocal(w) && w.options.scenario === 'sicily-agyrium' ? 'frumentum' : 'tributum');
+  if (roll(w, 'living-war', w.day, 8)) return;
+  const spare = hasLocal(w) && w.options.scenario === 'sicily-agyrium' ? 'frumentum' : 'tributum';
+  offer(w, ctx, roll(w, 'living-war-kind', w.day, 2) || spare === 'tributum' && !taxed(w) ? 'requisition' : spare);
 }
 
 /** Monthly step. ctx: {report, refresh, addDecision, choice}. */

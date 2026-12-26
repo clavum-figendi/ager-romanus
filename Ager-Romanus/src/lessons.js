@@ -1,165 +1,159 @@
-// Starter lessons and campaign goals. Lessons are ordinary scenarios in a separate content layer
-// (so released content hashes are unchanged), played under the base rules on the small 28×28 map.
-// Each brings in one part of the game, with only the relevant tools, panels and views shown.
-// Goals and standing are read-only judgements of the world; the simulation never sees them.
+// Lessons and campaign goals. A lesson is an ordinary governed campaign at Cosa, opened at a day when one thing can be
+// learnt, with only the pages and tools that thing needs. It is known by its seed, so that a saved lesson is a saved
+// campaign like any other. Goals are read-only judgements of the world; the simulation never sees them. How each lesson's
+// opening is prepared is in lesson-worlds.js.
 import { aimsFor } from './polity/aims.js';
 import { personOf, you } from './polity/state.js';
-import { deepFreeze, validateContent, getBuildings } from './content.js';
-import { canonicalHash } from './kernel.js';
+import { poorFood } from './polity/purposes.js';
+import { deepFreeze, getBuildings } from './content.js';
 import { foodSummary } from './food-summary.js';
-import { hasRoadAccess, connectedRoads } from './transport-graph.js';
 import { TOWNS } from './towns.js';
 
-const W = 28, at = (x, y) => y * W + x;
-const parcel = (x, y, terrain = 'grass', owner = 'public', road = false, building = null) => ({ tile: at(x, y), terrain, owner, road, building });
 const working = (w, role) => w.map.tiles.filter(t => t.building?.progress === 100 && (t.building.condition ?? 100) >= 25 && getBuildings(w)[t.building.type]?.role === role).length;
-const commands = (w, type) => w.journal.filter(j => j.command?.type === type);
 const roads = w => w.map.tiles.filter(t => t.road).length;
+const orders = (w, type, test = () => true) => w.journal.filter(j => j.command?.type === type && test(j.command)).length;
+const look = (id, panel, text, hint) => ({ id, text, hint, done: (w, ui) => !!ui?.seen?.has(`panel:${panel}`) });
 
-// Base-map parcels (see makeMap): the southern lane, the southern stub of the cardo and the central well.
-const SOUTH_LANE = [...Array.from({ length: 12 }, (_, i) => [8 + i, 17]), ...Array.from({ length: 6 }, (_, i) => [13, 18 + i])];
-const SOUTH_HOUSES = [[9, 18], [11, 18], [14, 18], [16, 18], [12, 20], [14, 20]];
-
-export function missingLane(w) {
-  const reached = connectedRoads(w.map);
-  return SOUTH_HOUSES.map(([x, y]) => at(x, y)).filter(id => !hasRoadAccess(w.map, id, reached));
-}
-
-/** The lesson ladder. `tools`, `panels` and `views` list what the interface shows during the lesson. */
+/**
+ * The lessons in order. `tools`, `panels` and `views` list what the interface shows; `year` is the opening of Cosa they use, `art` the painting.
+ * `seed` marks a campaign as this lesson.
+ */
 export const LESSONS = deepFreeze([
   {
-    id: 'lesson-1', title: 'A well and a street', teaches: 'Building, streets, water and upkeep',
+    id: 'lesson-1', seed: 1970197001, year: 197, art: 'office', title: 'A day at Cosa', teaches: 'The parts of a day, the desk, and going to see for yourself',
     briefing: [
-      'This small town has lost its well, and the lane to the southern houses has washed out.',
-      'Pick the well from the tray at the bottom and click open public land near the houses. Then draw a street from the forum to the southern houses: open the Roads tray, pick the gravel road, drag along the route and confirm the plan.',
-      'Press ▶ to let time pass. Builders need days to finish, and every public work adds to the monthly upkeep.',
+      'You are the new quaestor of Cosa. You keep the town’s chest, and this morning it does not balance.',
+      'A day has four parts: dawn, morning, afternoon and evening. To go somewhere costs two of them, and most answers cost one. Reading costs nothing.',
+      'Matters reach your desk with a date on them. If you do nothing, they are settled without you. Those who go themselves see what nobody reported, and are given choices that nobody else has.',
     ],
-    tools: ['road', 'well'], panels: [], views: ['city'],
-    initial: { treasury: 1400, parcels: [...SOUTH_LANE.map(([x, y]) => parcel(x, y)), parcel(14, 14)] },
+    tools: [], panels: ['day', 'desk'], views: ['city'],
     goals: [
-      { id: 'well', text: 'Build a well', hint: 'Water tray → well → click public land.', done: w => working(w, 'well') >= 1 },
-      { id: 'lane', text: 'Reconnect the six southern houses to the forum', hint: 'Roads tray → Gravel road, then drag a street from the cardo to the houses.', done: w => !missingLane(w).length },
-      { id: 'upkeep', text: 'Pay upkeep for two months', hint: 'Let time run to the start of the third month with coins in the treasury.', done: w => w.day >= 60 && w.treasury > 0 },
+      look('day', 'day', 'Open the day', 'The first button on the rail: The day.'),
+      { id: 'go', text: 'Go to the treasury and look at the tablets yourself', hint: 'The desk, then “Go and see” under the matter.', done: w => orders(w, 'polity.case', c => c.way === 'go') > 0 },
+      { id: 'settle', text: 'Settle the matter of the chest', hint: 'The desk: choose one of the answers. One of them is open only because you went.', done: w => w.desk.cases.some(c => c.state === 'settled' && c.outcome?.option && c.outcome.decidedBy === you(w)) },
+      { id: 'pass', text: 'Let the first week go by', hint: 'The day, then “Let the days pass”, or ▶ at the top. Time stops by itself when somebody needs you.', done: w => w.day >= 9 },
     ],
-    success: 'Water and streets are the bones of a town. Every house you connect can be reached by markets, services and builders.',
+    success: 'That is the whole rhythm: look at the day, go where it matters, and let the rest be settled by those whose business it is.',
   },
   {
-    id: 'lesson-2', title: 'The first harvest', teaches: 'Food, granary, distributions and prices',
+    id: 'lesson-2', seed: 1970197002, year: 197, art: 'curia', title: 'Somebody must agree', teaches: 'Proposals, votes, decrees and carrying them out',
     briefing: [
-      'Households buy grain from the market with their own money; the poorest run short first. The public reserve is yours, and it is finite.',
-      'Build a granary: without one, a tenth of the reserve rots each year. Open Households to see who eats, and Accounts to distribute grain.',
-      'The harvest comes in on 1 November. Speed up time and see the town through it.',
+      'You keep the chest, and you may not open it. Public money moves only when the council has decreed it: what for, how much, and until when.',
+      'Bring a proposal, talk to those who are undecided, and let the council vote. If the vote is lost, ask why: every vote names the men who swayed it.',
+      'A decree that you brought waits for you. Nothing happens until you see to it, or leave it to somebody.',
     ],
-    tools: ['road', 'well', 'granary'], panels: ['people', 'economy'], views: ['city'],
-    initial: { treasury: 1800, grain: 2600, parcels: [parcel(10, 14)] },
+    tools: [], panels: ['day', 'desk', 'government', 'faces'], views: ['city'],
     goals: [
-      { id: 'granary', text: 'Build a granary', hint: 'Food tray → granary.', done: w => working(w, 'granary') >= 1 },
-      { id: 'release', text: 'Distribute public grain to households once', hint: 'Accounts → Distribute.', done: w => commands(w, 'release').length > 0 },
-      { id: 'harvest', text: 'Bring in the harvest with 90% of households fed', hint: 'Watch Households; distribute again if food access falls.', done: w => w.stats.harvestHistory.length > 0 && foodSummary(w) >= 90 },
+      { id: 'propose', text: 'Propose to open the public store', hint: 'Who decides, then Bring a proposal: “Open the public store”.', done: w => orders(w, 'polity.propose', c => c.purpose === 'store') > 0 },
+      { id: 'talk', text: 'Speak with two people before the vote', hint: 'Who decides, then Under discussion: “Who could be moved”.', done: w => orders(w, 'polity.persuade') >= 2 },
+      { id: 'decree', text: 'See your proposal become a decree', hint: 'Let a day or two pass. If it fails, win more people over and bring it again.', done: w => w.constitution.decrees.some(d => d.proposer === you(w) && d.terms.purpose === 'store') },
+      { id: 'carry', text: 'Open the store and hand out some grain', hint: 'The desk: “Decreed, and yours to carry out”.', done: w => orders(w, 'polity.carry') > 0 },
     ],
-    success: 'A full granary is not the same as fed households. Prices, wages and distributions decide who eats.',
+    success: 'Nobody rules a town like this alone. Who begins a thing, who must agree, who pays, who can stop it and who answers for it later: every affair shows you those five.',
   },
   {
-    id: 'lesson-3', title: 'Stone and timber', teaches: 'Worksites, crews and materials',
+    id: 'lesson-3', seed: 1970197003, year: 197, art: 'well', title: 'A well by contract', teaches: 'Building: the site, the bids, the inspection, and streets',
     briefing: [
-      'Public works need stone and timber as well as coin. Both come from finite deposits worked by crews.',
-      'Build a quarry on the hill to the north-west and a woodcutter in the western woods; lanes already reach both. Then assign a crew to the quarry from its inspector.',
-      'Materials travel to the town stores. Open Materials to follow them.',
+      'Some years have passed, and you are chief magistrate. The council has voted money for water and for streets, on your motion.',
+      'The town has no builders of its own. You choose the site; a crier calls for bids; you choose the man; he has half his money at once and the rest when the work is approved. Look at it before you pay.',
+      'Streets are laid by the town’s own people. Pick the road in the tray below, and drag from one end to the other.',
     ],
-    tools: ['road', 'quarry', 'forester'], panels: ['resources', 'economy'], views: ['city'],
-    initial: { treasury: 1600, stone: 60, timber: 200, parcels: [[5, 9], [5, 10], [5, 11], [5, 12], [3, 13], [4, 13]].map(([x, y]) => parcel(x, y, 'grass', 'public', true)) },
+    tools: ['well', 'road'], panels: ['day', 'desk', 'government', 'water'], views: ['city'], overlays: ['access'],
     goals: [
-      { id: 'quarry', text: 'Build a quarry on the hill', hint: 'Industry tray → quarry → a hill parcel by the lane at the top of the hill.', done: w => working(w, 'quarry') >= 1 },
-      { id: 'forester', text: 'Build a woodcutter in the woods', hint: 'Industry tray → woodcutter → a wooded parcel by the western lane.', done: w => working(w, 'forester') >= 1 },
-      { id: 'crew', text: 'Assign a crew to a worksite', hint: 'Click the quarry → Details → Crew → Assign.', done: w => commands(w, 'logistics.extract').length > 0 },
-      { id: 'stone', text: 'Quarry 100 stone', hint: 'Let time pass; crews cut stone each month.', done: w => (w.stats.resourceProduced?.stone ?? 0) >= 100 },
+      { id: 'site', text: 'Choose a place for a well', hint: 'Water in the building tray, then the well, then open public ground near houses.', done: w => w.constitution.contracts.some(x => x.building === 'well') },
+      { id: 'let', text: 'Choose the man who is to dig it', hint: 'Bids are taken on a market day. Then the matter lies on your desk. Go and see before you choose.', done: w => w.constitution.contracts.some(x => x.man) },
+      { id: 'paid', text: 'Have the finished well approved', hint: 'He shows you the work when it is done. It pays to look into it.', done: w => w.constitution.contracts.some(x => x.building === 'well' && x.state === 'done') },
+      { id: 'street', text: 'Lay five parcels of new street', hint: 'Streets in the tray, then the gravel road: drag it over public ground.', done: w => orders(w, 'build', c => c.building === 'road') >= 5 },
     ],
-    success: 'Deposits run out and crews draw on the same free hands as builders. Plan materials before you plan monuments.',
+    success: 'The terms are those of a contract we can still read, cut in stone at Puteoli in 105. A cheap bid, a friend’s bid and a sound one are seldom the same.',
   },
   {
-    id: 'lesson-4', title: 'Owners and tenants', teaches: 'Private land, streets and housing growth',
+    id: 'lesson-4', seed: 1970197004, year: 197, art: 'lesson-2', title: 'Bread before the harvest', teaches: 'Who eats, why not, the country, and the store',
     briefing: [
-      'You cannot build houses. Private owners do, on their own parcels beside streets, when the town is fed and has room to grow.',
-      'Switch the lens to Ownership to see public, private and sacred land. Lay new streets past private parcels and watch owners build.',
-      'You may also buy a private parcel for the town.',
+      'It is spring, and last year’s corn is running out. There is grain in the town, and there are people without bread. Both are true, and your steward can tell you why.',
+      'Households buy their bread. When they cannot, it is money or supply that is missing, and those need different cures. The council has already voted that the store may be opened.',
+      'Most people live outside the walls. What you hear of them from the bailiff is a month old and a little kinder than the truth.',
     ],
-    tools: ['road', 'well', 'market'], panels: ['land', 'people', 'economy'], views: ['city'], overlays: ['ownership', 'access'],
-    initial: { treasury: 2200, timber: 320, stone: 260 },
+    tools: [], panels: ['day', 'desk', 'books', 'country', 'government'], views: ['city'],
     goals: [
-      { id: 'streets', text: 'Lay 8 new street parcels', hint: 'Roads tray → Gravel road, then drag it over public land beside private parcels.', done: w => roads(w) >= START_ROADS + 8 },
-      { id: 'houses', text: 'See owners build 2 new houses', hint: 'Houses rise beside streets on private parcels; give it a few months.', done: w => w.stats.privateBuildings >= 2 },
-      { id: 'purchase', text: 'Buy a private parcel', hint: 'Click a private parcel → Buy parcel.', done: w => commands(w, 'purchase').length > 0 },
+      look('books', 'books', 'Ask your steward who goes hungry, and why', 'Books, then Accounts and stores.'),
+      { id: 'hand', text: 'Hand out 150 measures from the store', hint: 'The desk: “Decreed, and yours to carry out”. A little every market day goes further than all of it at once.', done: w => w.constitution.decrees.some(d => d.terms.purpose === 'store' && d.terms.used >= 150) },
+      { id: 'ride', text: 'Ride out to a district and see its barns', hint: 'Books, then The country: “Ride out”.', done: w => orders(w, 'polity.inspect') > 0 },
+      { id: 'fed', text: 'See the poorer half eat at least three quarters of what they need, a month from now', hint: 'Watch “Who eats” in the books.', done: w => w.day >= 60 && poorFood(w) >= 75 },
     ],
-    success: 'The town grows through other people’s decisions. Streets, food and room to build are your levers.',
+    success: 'A full granary is not the same as fed households. Price, money, roads and trust decide who eats.',
   },
   {
-    id: 'lesson-5', title: 'The river road', teaches: 'Trade, routes and boats',
+    id: 'lesson-5', seed: 1970197005, year: 197, art: 'tenant-harvest', title: 'Your own land', teaches: 'Fields, instructions, the crop, and people who act for you',
     briefing: [
-      'Neighbouring communities sell grain from their own finite stocks. Carts are slow and small; river boats carry far more.',
-      'Build a river landing on the bank at the east end of the main street. Then open Region & trade and buy grain.',
-      'Boats on the river are real cargoes: click one to see what it carries and when it docks. The Region map shows your neighbours.',
+      'Office lasts a year. Land lasts longer. You have three fields of your own in the districts round the town, and they bore badly last summer.',
+      'What you write to the steward is carried out at the sowing, if he is a good man and the letter comes in time. Next summer you can see whether it was.',
+      'You cannot be everywhere. Leave an affair to somebody in one plain sentence: what, how much, and when to ask you.',
     ],
-    tools: ['road', 'landing', 'granary'], panels: ['region', 'economy'], views: ['city', 'world'],
-    initial: { treasury: 3200, grain: 1500, parcels: [parcel(22, 13, 'grass', 'public', true), parcel(23, 13)] },
+    tools: [], panels: ['day', 'desk', 'estate', 'weather', 'almanac', 'familia'], views: ['city', 'hinterland'],
     goals: [
-      { id: 'landing', text: 'Build a river landing', hint: 'Harbour tray → landing → the bank beside the river.', done: w => working(w, 'landing') >= 1 },
-      { id: 'import', text: 'Bring 400 grain into the town', hint: 'Region & trade → buy from a neighbour.', done: w => w.stats.imported >= 400 },
-      { id: 'region', text: 'Look at the region map', hint: 'The globe button at the top switches to the region.', done: (w, ui) => !!ui?.seen?.has('view:world') },
+      { id: 'write', text: 'Write an instruction for one of your fields', hint: 'People, then Your estate: open “Instructions” under a field.', done: w => orders(w, 'polity.field') > 0 },
+      { id: 'use', text: 'Decide what is to be done with the crop', hint: 'Your estate: “What is done with the crop”. Think of the winter.', done: w => orders(w, 'polity.estate', c => c.act === 'use') > 0 },
+      { id: 'leave', text: 'Leave your land to somebody', hint: 'The desk, then “People who act for you”: choose Your land.', done: w => w.desk.mandates.some(m => m.scope.includes('estate')) },
+      { id: 'reap', text: 'See your own corn reaped', hint: 'Cosa reaps at midsummer. Go by the fields and not by the date: in these years the priests’ calendar runs three months ahead of the sun.', done: w => w.constitution.estate.book.some(b => b.day >= 110) },
     ],
-    success: 'Every load has a route, a time and a cost. Rivers and seas let a town reach far beyond its own fields.',
+    success: 'Fields remember what was done to them. So do stewards, and so do the people who ate your bread in the winter.',
   },
   {
-    id: 'lesson-6', title: 'The council', teaches: 'Petitions, factions and feasts',
+    id: 'lesson-6', seed: 1970197006, year: 197, art: 'comitium', title: 'Asking for votes', teaches: 'Candidates, a canvass, a running mate and the count',
     briefing: [
-      'Common households, landowners and priests each judge you. Their petitions arrive at the council with two choices and a deadline.',
-      'Open the Council when the badge appears, weigh the costs and decide. A civic feast pleases the priesthood and neighbours, but stops work for three days.',
-      'Keep every faction’s support at 50 or more.',
+      'In five weeks Cosa votes for its two chief magistrates. Names are given in forty days before; then everybody knows who stands.',
+      'Ten groups vote, and each has one voice for each seat. Men bring their friends, and that settles most of it. So you walk: a greeting, a promise, an old debt, a gift that an honest man sends back by daylight.',
+      'A promise is written down as a debt. Before you make one, think who will be there when it falls due.',
     ],
-    tools: ['road', 'well', 'market', 'temple'], panels: ['council', 'chronicle', 'people', 'economy'], views: ['city'],
-    initial: { treasury: 2600, grain: 4200 },
+    tools: [], panels: ['day', 'desk', 'government', 'faces', 'realm:house'], views: ['city'],
     goals: [
-      { id: 'decide', text: 'Answer two petitions', hint: 'Council → choose one option on each petition.', done: w => commands(w, 'decide').length >= 2 },
-      { id: 'feast', text: 'Hold a civic feast', hint: 'Fund the priesthood’s petition, or Accounts → Feast.', done: w => w.lastFestival >= 0 },
-      { id: 'support', text: 'Reach day 180 with every faction at 50 or more', hint: 'Petitions and feasts move support; so do hunger and unpaid upkeep.', done: w => w.day >= 180 && w.factions.every(f => f.support >= 50) },
+      { id: 'stand', text: 'Give in your name for chief magistrate', hint: 'Who decides, then Standing for office.', done: w => orders(w, 'polity.stand') > 0 },
+      { id: 'canvass', text: 'Walk round to three people who sway votes', hint: 'Faces, then “Those who sway votes”: open a face and choose how to speak.', done: w => orders(w, 'polity.canvass') >= 3 },
+      { id: 'mate', text: 'Find somebody to stand beside you', hint: 'Who decides: “Stand together with somebody”.', done: w => orders(w, 'polity.pair') > 0 },
+      { id: 'count', text: 'Hear the count', hint: 'Let the days pass until the vote. The desk will stop you when somebody wants something.', done: w => w.constitution.polls.some(r => r.office === 'chief-magistrate') },
     ],
-    success: 'Authority rests on consent. A choice that pleases one group usually costs another.',
+    success: 'Losing is an ordinary year: your seat in the council, your land and your friends remain, and the winner now has to do what he promised.',
   },
   {
-    id: 'lesson-7', title: 'Fire, fever and war', teaches: 'Hazards, health and levies',
+    id: 'lesson-7', seed: 1970197007, year: 218, art: 'raid', title: 'Sails off the headland', teaches: 'Watches, the garrison, the alarm and the wall',
     briefing: [
-      'It is 218 BCE. Rome calls for men, the summer is dry, and timber houses burn.',
-      'Fires spread between crowded buildings: build a watch house, keep wells near houses, and send a bucket chain to any blaze (the red alert at the top).',
-      'A care house helps the sick. Keep the town healthy and fed until the harvest.',
+      'It is 218, and Rome is at war. Pirates have been seen, and the men who would stand against them are the men who plough.',
+      'You are chief magistrate, and the alarm is yours to give. See who stands where, by day and by night. Every man on the wall is one fewer in the fields.',
+      'When they come you may take command yourself, or leave it to those on the wall.',
     ],
-    tools: ['road', 'well', 'firewatch', 'clinic', 'granary'], panels: ['people', 'economy', 'council', 'chronicle'], views: ['city'], overlays: ['risk'],
-    options: { hazardRevision: 'spatial-v1' }, startYearBCE: 218, climate: 'dry',
-    initial: { treasury: 2400, grain: 3600, levy: { workers: 40, days: 150 } },
+    tools: ['tower', 'wall'], panels: ['day', 'desk', 'posts', 'realm:arms', 'quarter', 'region'], views: ['city'],
     goals: [
-      { id: 'watch', text: 'Build a watch house', hint: 'Defence tray → watch house, among the houses.', done: w => working(w, 'firewatch') >= 1 },
-      { id: 'clinic', text: 'Build a care house', hint: 'Civic tray → care house.', done: w => working(w, 'clinic') >= 1 },
-      { id: 'health', text: 'Reach the harvest with health at 80% or more', hint: 'Wells, a care house and full bellies keep households healthy.', done: w => w.stats.harvestHistory.length > 0 && health(w) >= 80 },
+      look('posts', 'posts', 'See who stands where', 'The desk, then Posts and watches.'),
+      { id: 'garrison', text: 'Put twenty men under arms', hint: 'Posts and watches, then Garrison and walls.', done: w => w.settlement.realm.garrison >= 20 },
+      { id: 'night', text: 'Send out a night crew', hint: 'Posts and watches, then Night watch.', done: w => orders(w, 'quarter') > 0 },
+      { id: 'raid', text: 'See the raid out', hint: 'Let the days pass until they come, and take command at the wall if you wish.', done: w => w.day > 20 && !w.settlement.world.threats.length },
     ],
-    success: 'Disasters are certain; their size is not. Water, watchmen and reserves turn catastrophes into setbacks.',
+    success: 'A town is seldom taken in a night. It is lost in the years when nobody counted the men on the wall.',
+  },
+  {
+    id: 'lesson-8', seed: 1970197008, year: 197, art: 'landing', title: 'Next door and over the sea', teaches: 'Neighbours, merchants and a journey',
+    briefing: [
+      'The towns round about have their own quarrels. Each has somebody who speaks for it and somebody who would like to, and each wants something it will not say in public.',
+      'You own no ships. Merchants do, and they sail with other people’s money. A loan at sea pays back 130 for every 100 if the ship comes home, and nothing if it does not.',
+      'You may also go yourself. Look first at who will act for you and what falls due while you are away.',
+    ],
+    tools: [], panels: ['day', 'desk', 'region', 'realm:trade', 'books', 'journeys'], views: ['city', 'world'],
+    goals: [
+      { id: 'learn', text: 'Find out who speaks for one of your neighbours', hint: 'Trade, then Neighbours and supply.', done: w => orders(w, 'polity.neighbour', c => c.act === 'learn') > 0 },
+      { id: 'word', text: 'Promise a neighbour what he wants, or help his rival', hint: 'The same page. A promise has a date.', done: w => orders(w, 'polity.neighbour', c => c.act !== 'learn') > 0 },
+      { id: 'lend', text: 'Lend a merchant money for a voyage', hint: 'Books, then Merchants.', done: w => orders(w, 'polity.stake') > 0 },
+      { id: 'journey', text: 'Go to a neighbouring town and come home', hint: 'Trade, then Leave town.', done: w => orders(w, 'visit.go') > 0 && !w.peers.visit },
+    ],
+    success: 'That is all of it. Choose a town now. You will hold an office in some of them and none in others, and the sources will be shown wherever there are any.',
   },
 ]);
-const START_ROADS = (() => { let n = 0; for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const riverX = 22 + Math.floor((y % 14) / 5) - (y > 17 ? 1 : 0), water = x >= riverX && x <= riverX + 1; if (!water && ((y === 13 && x >= 5 && x <= 21) || (x === 13 && y >= 6 && y <= 23) || (y === 17 && x >= 8 && x <= 19))) n++; } return n; })();
-
-export const lessonOf = w => LESSONS.find(l => l.id === w?.options?.scenario && w.content?.scenarios?.[l.id]?.office === 'lesson-office') ?? null;
+const BY_SEED = new Map(LESSONS.map(l => [l.seed, l]));
+export const lessonOf = w => w?.constitution && w.options?.scenario === 'cosa-218' ? BY_SEED.get(w.seed) ?? null : null;
 export const nextLesson = lesson => LESSONS[LESSONS.indexOf(lesson) + 1] ?? null;
 const health = w => Math.round(w.cohorts.reduce((s, c) => s + c.health * c.count, 0) / Math.max(1, w.cohorts.reduce((s, c) => s + c.count, 0)));
 
-const cache = new WeakMap();
-/** Adds the lesson scenarios to a content database. Kept apart from the campaign catalogue. */
-export function lessonContent(base) {
-  if (cache.has(base)) return cache.get(base);
-  const db = structuredClone(base);
-  db.offices['lesson-office'] = { name: 'Apprentice magistrate', capabilities: ['construct', 'spend', 'tax', 'trade', 'ritual', 'levy'], termDays: 360 };
-  for (const l of LESSONS) db.scenarios[l.id] = { id: l.id, name: `Lesson ${LESSONS.indexOf(l) + 1} · ${l.title}`, geography: 'A small Latin town (teaching map)', office: 'lesson-office', startYearBCE: l.startYearBCE ?? 240, history: [], climate: l.climate ?? 'normal', initial: structuredClone(l.initial) };
-  delete db.hash; db.hash = canonicalHash(db); validateContent(db);
-  const result = deepFreeze(db); cache.set(base, result); cache.set(result, result); return result;
-}
-
-/** Goal status for the current world; `ui.seen` holds interface milestones such as 'view:world'. */
+/** Goal status for the current world; `ui.seen` holds interface milestones such as 'panel:books'. */
 export const goalStatus = (w, goals, ui) => goals.map(g => ({ ...g, met: !!g.done(w, ui) }));
 
 // Campaign goals for the real towns, judged against the term of office.

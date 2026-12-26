@@ -57,7 +57,7 @@ export function advisorNotes(w) {
   const health = Math.round(w.cohorts.reduce((s, c) => s + c.health * c.count, 0) / Math.max(1, w.cohorts.reduce((s, c) => s + c.count, 0)));
   const wells = publicWorks.filter(t => ['well', 'cistern'].includes(role(t)) && t.building.condition >= 25).length;
   if (!wells) add('bad', 'well', 'No working well', `Without fresh water households lose 2 health a month instead of gaining 1, and fires and disasters strike harder. A well near the houses is the first work of any colony.`, { panel: 'resources', label: 'Works' });
-  else if (health < 70) add('warn', 'health', 'Sickness is spreading', `Average health is ${health}%. Hunger and crowding drive it down; wells, a care house and full bellies bring it back.`, { panel: 'people', label: 'Households' });
+  else if (health < 70) add('warn', 'health', 'Sickness is spreading', `Average health is ${health}%. Hunger and crowding drive it down; wells, somebody to nurse the sick and full bellies bring it back.`, { panel: 'people', label: 'Households' });
 
   const worn = publicWorks.filter(t => t.building.condition < 60).length;
   if (worn) add(worn > 2 ? 'warn' : 'good', 'tools', `${worn} public work${worn === 1 ? ' is' : 's are'} wearing out`, 'Condition recovers 2% each month the upkeep is paid. Works below 25% stop serving the town until repaired.', { panel: 'economy', label: 'Maintenance' });

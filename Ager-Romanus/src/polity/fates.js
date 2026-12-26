@@ -6,6 +6,8 @@ import { YEAR, fit, nameOf, personOf, recordOf, yearNow, you } from './state.js'
 import { changeTie } from './people.js';
 import { HOUSE } from './state.js';
 import { sumHouseholds } from './purposes.js';
+import { newEstate } from './estate.js';
+import { recent } from './kit.js';
 
 const strikes = (w, kind) => w.fate.warnings.filter(x => x.kind === kind);
 /** A visible failure, once in a hundred days for each kind. The second or third makes the end possible. */
@@ -26,6 +28,7 @@ export function goOn(w, ctx) {
   const h = w.settlement.realm.house, f = w.fate;
   if (f.house) {
     if (['condemned', 'exile'].includes(f.house.kind) || h.members.find(m => m.id === h.head)?.sex === 'm') { h.members = h.members.filter(m => m.id !== h.head); const next = [...h.members].sort((a, b) => (b.sex === 'm') - (a.sex === 'm') || a.born - b.born || a.id - b.id)[0]; if (next) { h.head = next.id; next.tie = 'head'; } ctx.syncHouse(w); }
+    if (f.house.kind === 'bankrupt') seize(w);
     const p = personOf(w, you(w)); if (p) p.standing = 30; w.constitution.convictions = 0; f.past.push(f.house); f.house = null; f.warnings = f.warnings.filter(x => !['bankrupt', 'condemned', 'extinct'].includes(x.kind));
     const roof = w.people.filter(x => x.roles.includes('candidate')).sort((a, b) => (b.ties[HOUSE] ?? 0) - (a.ties[HOUSE] ?? 0) || a.id.localeCompare(b.id))[0]; changeTie(roof, HOUSE, 10);
     ctx.report('politics', 'Under another roof', `${p?.name ?? 'The heir'} is received by ${roof?.name ?? 'a friend'}, and sits below his sons at table.`, 'significant');
@@ -35,6 +38,12 @@ export function goOn(w, ctx) {
     ctx.report('politics', 'You lead the survivors to Rome', 'The senate hears you on the ninth day. There will be new families in the spring.', 'urgent');
   }
 }
+/** Everything goes with the estate: fields, press, shops, and the people who had no say in any of it. */
+function seize(w) {
+  for (const d of w.country) for (const f of d.fields) if (f.tenure === 'yours') Object.assign(f, { tenure: 'estate', planted: null, plan: 'careful', kept: true });
+  const held = new Set(w.familia.members.map(m => m.person)); w.people = w.people.filter(p => !held.has(p.id)); w.familia.members = []; w.familia.deputy = null;
+  w.constitution.estate = newEstate(); const g = w.society.groups.find(x => x.id === w.society.actors.find(a => a.id === w.society.player).group); w.cohorts[g.cohort].debt -= g.debt; w.society.aggregate[g.cohort].debt -= g.debt; g.debt = 0;
+}
 export function end(w) { w.fate.over = true; }
 
 /** What the town can set against an army: its ditch or walls, its men, and what others think of it. */
@@ -42,28 +51,35 @@ export const holdsAgainst = (w, standing) => 12 * Math.min(6, standing(w, ['wall
 const NEEDED = Object.freeze({ easy: 45, normal: 70, hard: 95 });
 /** Placentia, 200 BCE (Livy 31.10): plundered and mostly burned, barely two thousand people left in the ruins. A town made ready may keep the Gauls out; the record is then diverged from, and the chronicle says so. */
 export function sack(w, ctx, standing) {
-  const need = NEEDED[w.options.difficulty ?? 'normal'], have = holdsAgainst(w, standing), foe = 'Hamilcar and the Gauls';
+  const need = NEEDED[w.options.difficulty ?? 'normal'], ready = w.constitution.readied, have = holdsAgainst(w, standing), foe = 'Hamilcar and the Gauls'; w.constitution.readied = null;
+  if (ready === 'buy' && roll(w, 'bought', w.day, 100) < 55) { w.constitution.diverged.push({ day: w.day, text: 'Placentia bought itself free in 200. Livy has it sacked and burned (31.10).' }); ctx.report('region', 'They take the money', `${foe} drive your oxen away over the ford and burn somebody else. This departs from the record: Livy has the town sacked and burned (31.10).`, 'urgent'); return; }
+  // Whoever went over the river in time is alive.
+  const lost = ready === 'leave' ? 6 : 1;
   if (have >= need) { w.settlement.world.repute = fit(w.settlement.world.repute + 15, 0, 100); w.constitution.diverged.push({ day: w.day, text: 'Placentia held in 200. Livy has it sacked and burned (31.10).' }); ctx.report('region', 'Placentia holds', `${foe} go round the walls for eleven days and cross the river to Cremona. This departs from the record: Livy has the town sacked and burned (31.10).`, 'urgent'); return; }
   const before = w.population, burnt = burn(w, 65, need - have);
-  for (const c of w.cohorts) { const n = Math.floor(c.count * 2 / 3); c.count -= n; c.wealth = Math.floor(c.wealth / 3); c.inventory = Math.floor(c.inventory / 4); }
-  for (const d of w.country) { for (const k of Object.keys(d.households)) d.households[k] = Math.floor(d.households[k] / 2); d.grain = Math.floor(d.grain / 5); d.mood = 15; }
+  for (const c of w.cohorts) { const n = Math.floor(c.count * 2 / (3 * lost)); c.count -= n; c.wealth = Math.floor(c.wealth / 3); c.inventory = Math.floor(c.inventory / 4); }
+  for (const d of w.country) { for (const k of Object.keys(d.households)) d.households[k] -= Math.floor(d.households[k] / (2 * lost)); d.grain = Math.floor(d.grain / 5); d.mood = 15; }
   w.stats.grainLedger.losses += w.grain - Math.floor(w.grain / 5); w.stats.losses += w.grain - Math.floor(w.grain / 5); w.grain = Math.floor(w.grain / 5); w.treasury = Math.floor(w.treasury / 5);
-  const dead = w.people.filter(p => !/^[hr]/.test(p.id) && !p.roles.includes('roman') && roll(w, 'sack-person', p.id, 3) === 0); w.people = w.people.filter(p => !dead.includes(p));
+  const dead = w.people.filter(p => !/^[hr]/.test(p.id) && !p.roles.includes('roman') && roll(w, 'sack-person', p.id, 3 * lost) === 0); w.people = w.people.filter(p => !dead.includes(p));
   w.constitution.arrivals.town += Math.floor(before / 24); w.constitution.arrivals.country += Math.floor(before / 12);   // Livy 31.21: about two thousand freeborn captives were brought back
   ctx.refresh();
   w.fate.warnings.push({ kind: 'sacked', day: w.day, text: `The town was taken with ${have} to set against ${need}`, person: null });
-  ctx.report('region', 'Placentia is sacked', `${foe} have plundered and burned it: ${burnt} buildings are gone, and of ${before} people in the town ${w.population} are left. ${have < 20 ? 'There was no wall worth the name.' : 'The walls were not enough.'} (Livy 31.10.) Captives will be brought back when the praetor has beaten them (31.21).`, 'urgent');
+  ctx.report('region', 'Placentia is sacked', `${foe} have plundered and burned it: ${burnt} buildings are gone, and of ${before} people in the town ${w.population} are left. ${ready === 'leave' ? 'Most of them had gone over the river in time, and watched it from there.' : have < 20 ? 'There was no wall worth the name.' : 'The walls were not enough.'} (Livy 31.10.) Captives will be brought back when the praetor has beaten them (31.21).`, 'urgent');
   if (strikes(w, 'sacked').length >= 3) fall(w, 'town', 'sacked', 'Hamilcar’s Gauls took a town that nobody had made ready.', ctx);
 }
 /** Fire goes through a share of the buildings, private and public. */
 function burn(w, share, worse) {
   let n = 0; const ids = new Set();
   for (const t of builtTiles(w)) if (!['forum', 'farm', 'annex', 'necropolis', 'quarry', 'mine', 'claypit', 'pasture', 'forester'].includes(t.building.type) && t.owner !== 'sacred' && roll(w, 'sack-tile', t.id, 100) < Math.min(85, share + Math.trunc(worse / 4))) { ids.add(t.id); n++; }
+  raze(w, ids); return n;
+}
+/** Takes buildings off the ground with everything that points at them: annexes, work in hand, dedications. */
+export function raze(w, ids) {
   for (const t of w.map.tiles) if (t.building?.type === 'annex' && ids.has(t.building.of)) t.building = null;
   for (const t of w.map.tiles) if (ids.has(t.id)) t.building = null;
   w.queue = w.queue.filter(e => !(e.type === 'construction' && ids.has(e.data.tile))).sort((a, b) => a.day - b.day || a.phase - b.phase || a.priority - b.priority || a.seq - b.seq);
   w.settlement.realm.dedications = w.settlement.realm.dedications.filter(d => !ids.has(d.tile));
-  touchBuilt(w); return n;
+  touchBuilt(w);
 }
 
 /** The monthly look at what is failing. */
@@ -71,12 +87,12 @@ export function fateMonth(w, ctx, standing) {
   const f = w.fate, g = w.constitution, purse = ctx.purse(w).wealth, debts = ctx.purse(w).debt, year = yearNow(w);
   if (f.town || f.house) return;
   // The house
-  if (purse < 25 && debts > 300) { warn(w, 'bankrupt', 'A creditor at the door', `Your house owes ${debts} coins and has ${purse}. He is polite today.`, ctx); if (strikes(w, 'bankrupt').length >= 3) fall(w, 'house', 'bankrupt', 'The land was sold in lots before the temple, to people you had dined with. Those who served your house were sold with it, and you could do nothing for them.', ctx); }
+  if (purse < 25 && debts > 300) { warn(w, 'bankrupt', 'A creditor at the door', `Your house owes ${debts} coins and has ${purse}. He is polite today.`, ctx); if (strikes(w, 'bankrupt').length === 2 && !recent(w, 'creditors', 500)) ctx.open('creditors', {}); if (strikes(w, 'bankrupt').length >= 3) fall(w, 'house', 'bankrupt', 'The land was sold in lots before the temple, to people you had dined with. Those who served your house were sold with it, and you could do nothing for them.', ctx); }
   if (!w.settlement.realm.house.members.some(m => m.id !== w.settlement.realm.house.head && m.sex === 'm') && w.day % YEAR === 0) warn(w, 'extinct', 'There is no heir', 'If you die tomorrow, the name dies with you. A kinsman could be adopted.', ctx);
   // The town
   const full = Math.max(g.peak, w.population); g.peak = full;
-  if (w.population * 5 < full * 2) { warn(w, 'emptied', 'Shuttered doors', `Of ${full} people who once lived here, ${w.population} are left. Those who are leaving tell nobody.`, ctx); if (strikes(w, 'emptied').length >= 3 && w.population * 4 < full) fall(w, 'town', 'emptied', 'The last families went before the winter. Rome was not asked in time for others.', ctx); }
-  if (recordOf(w).status === 'latin-colony' && w.settlement.world.arrears >= 2) { warn(w, 'dissolved', 'Rome has a list', 'The town is on it, for men and money that it owes. In 204 the twelve that had refused were made to give double (Livy 29.15).', ctx); if (strikes(w, 'dissolved').length >= 4 && w.settlement.world.arrears >= 3 && w.settlement.realm.rome.influence < 5) fall(w, 'town', 'dissolved', 'A praetor read out the senate’s decree in your own forum. The magistrates laid down their seats, and he took the keys.', ctx); }
+  if (w.population * 5 < full * 2) { warn(w, 'emptied', 'Shuttered doors', `Of ${full} people who once lived here, ${w.population} are left. Those who are leaving tell nobody.`, ctx); if (strikes(w, 'emptied').length === 2 && !recent(w, 'empty-town', 500)) ctx.open('empty-town', {}); if (strikes(w, 'emptied').length >= 3 && w.population * 4 < full) fall(w, 'town', 'emptied', 'The last families went before the winter. Rome was not asked in time for others.', ctx); }
+  if (recordOf(w).status === 'latin-colony' && w.settlement.world.arrears >= 2) { warn(w, 'dissolved', 'Rome has a list', 'The town is on it, for men and money that it owes. In 204 the twelve that had refused were made to give double (Livy 29.15).', ctx); if (strikes(w, 'dissolved').length === 2 && !recent(w, 'rome-list', 500)) ctx.open('rome-list', {}); if (strikes(w, 'dissolved').length >= 4 && w.settlement.world.arrears >= 3 && w.settlement.realm.rome.influence < 5) fall(w, 'town', 'dissolved', 'A praetor read out the senate’s decree in your own forum. The magistrates laid down their seats, and he took the keys.', ctx); }
   if (recordOf(w).id.startsWith('fregellae') && year === 125 && w.day % YEAR === 210) {
     if (w.settlement.realm.rome.influence >= 45) { g.diverged.push({ day: w.day, text: 'Fregellae did not rise in 125. The sources have it revolt and razed.' }); ctx.report('politics', 'Fregellae does not rise', 'Those who wanted to fight were outvoted. This departs from the record: in 125 the town rebelled and was razed.', 'urgent'); }
     else { f.warnings.push({ kind: 'dissolved', day: w.day, text: 'Rome refused the allies its citizenship', person: null }); fall(w, 'town', 'dissolved', 'The town rose, was betrayed by one of its own, and was razed by the praetor Opimius.', ctx); }

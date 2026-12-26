@@ -151,7 +151,7 @@ export function sheet(seed) {
      * points to stand at or nearest to. Whatever has no named site is placed by its kind: public buildings round the
      * forum, trades in the blocks, houses on the street fronts, farms among the fields, shrines at the crossroads.
      */
-    settle(works, sites = {}, { share = .78 } = {}) {
+    settle(works, sites = {}, { share = .78, vacant = 6 } = {}) {
       const t = s.towns[0], left = { ...works }, take = type => { if (!left[type]) return false; left[type]--; return true; };
       const place = (type, at, test, ground = null) => { const p = at && s.nearest(at[0], at[1], test, 60); if (!p || !take(type)) return false; s.put(p[0], p[1], type, ground); return true; };
       const lot = (u, v) => t && urban[id(u, v)] && !road[id(u, v)] && !t.square(u, v);
@@ -214,13 +214,13 @@ export function sheet(seed) {
       for (const [x, y] of roads) { if (!left.compitum) break; if (shrines.some(q => Math.hypot(q[0] - x, q[1] - y) < 10) || t && Math.hypot(x - t.cx, y - t.cy) < 12) continue; if (place('compitum', [x, y], (u, v) => !urban[id(u, v)] && Math.hypot(u - x, v - y) < 2.5 && land[id(u, v)] !== HILL)) shrines.push([x, y]); }
       // Whatever is left finds the nearest free ground to the town.
       for (const type of Object.keys(left)) while (left[type]) if (!place(type, from, (x, y) => land[id(x, y)] !== HILL || type === 'quarry')) { warnings.push(`no room for ${left[type]} ${type}`); break; }
-      // Six lots given to families who have not built yet, toward the edge of the plan: two on a street, the others at
+      // Lots given to families who have not built yet (six, or more in a town that waits for settlers), toward the edge of the plan: a third on a street, the others at
       // the back of a block beside an open front, where a lane must be led in first. Fronts make up what backs are wanting.
       if (t) {
         const [fx, fy] = t.forum, open = t.lots.filter(p => s.free(...p) && land[id(...p)] === GRASS).sort((a, b) => Math.hypot(b[0] - fx, b[1] - fy) - Math.hypot(a[0] - fx, a[1] - fy));
-        const fronts = open.filter(p => s.byRoad(...p)), given = fronts.splice(0, 2);
-        const backs = open.filter(([x, y]) => !s.byRoad(x, y) && fronts.some(([u, v]) => Math.abs(u - x) + Math.abs(v - y) === 1)).slice(0, 4);
-        for (const p of [...given, ...backs, ...fronts.slice(0, 4 - backs.length)]) allotted[id(...p)] = 1;
+        const fronts = open.filter(p => s.byRoad(...p)), given = fronts.splice(0, Math.floor(vacant / 3)), behind = vacant - given.length;
+        const backs = open.filter(([x, y]) => !s.byRoad(x, y) && fronts.some(([u, v]) => Math.abs(u - x) + Math.abs(v - y) === 1)).slice(0, behind);
+        for (const p of [...given, ...backs, ...fronts.slice(0, behind - backs.length)]) allotted[id(...p)] = 1;
       }
       return s;
     },

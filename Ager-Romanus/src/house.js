@@ -26,7 +26,7 @@ import { legalPopulations } from './legal-population.js';
 import { institutionalProfile } from './republican-governance.js';
 import { yearOf } from './realm.js';
 import { bump } from './settlement-story.js';
-import { changeTie } from './polity/people.js';
+import { changeTie, marriedInto, marryOut } from './polity/people.js';
 import { HOUSE, personOf } from './polity/state.js';
 
 const YEAR = 360;
@@ -182,7 +182,7 @@ export function executeHouse(w, c, ctx) {
     case 'wed': {
       const rival = w.society.actors.find(a => a.id === c.house);
       h.alliances = h.alliances.filter(x => x.actor !== rival.id).concat({ actor: rival.id, until: w.day + ALLIANCE_YEARS * YEAR });
-      if (m.sex === 'f') { pay(w, DOWRY); h.members = h.members.filter(x => x !== m); } else { pay(w, -DOWRY / 2); m.wed = rival.id; }
+      if (m.sex === 'f') { pay(w, DOWRY); h.members = h.members.filter(x => x !== m); if (w.constitution) marryOut(w, m, houseOfActor(w, rival.id)); } else { pay(w, -DOWRY / 2); m.wed = rival.id; }
       warm(w, houseOfActor(w, rival.id), 35);
       report('politics', `A marriage with the house of ${rival.name}`, `${m.name} ${m.sex === 'f' ? `is given with a dowry of ${DOWRY} coins` : `takes a bride, who brings ${DOWRY / 2} coins`}. For ${ALLIANCE_YEARS} years ${rival.name} will not stand against your house.`, 'significant'); break;
     }
@@ -200,6 +200,15 @@ export function executeHouse(w, c, ctx) {
       report('politics', `${son.name} adopted`, 'A grown kinsman who has served takes the family’s name and its gods. He may stand for office.', 'significant'); break;
     }
   }
+}
+
+/** A marriage ends: the alliance with it. A daughter comes home with her dowry; a daughter-in-law goes home with hers. */
+export function divorce(w, actor, ctx) {
+  const h = houseOf(w), rival = houseOfActor(w, actor); h.alliances = h.alliances.filter(x => x.actor !== actor); if (!rival) return;
+  const back = marriedInto(w, rival), son = h.members.find(m => m.wed === actor);
+  if (back) { w.people = w.people.filter(p => p !== back); const m = join(w, h, 'daughter', 'f', 0, false, back.name); m.born = back.born; pay(w, -DOWRY); }
+  else if (son) { son.wed = ''; pay(w, Math.min(purse(w).wealth, DOWRY / 2)); }
+  ctx.report('politics', `The marriage with the house of ${rival.name} is over`, `${back ? `${back.name} is home, with ${DOWRY} coins and her loom.` : son ? `Her people have fetched her, and her ${DOWRY / 2} coins.` : 'The gifts have been sent back.'} Their man is free to stand against yours again.`, 'significant');
 }
 
 // ── The house through the years ───────────────────────────────────────────

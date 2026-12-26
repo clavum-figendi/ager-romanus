@@ -1,0 +1,58 @@
+// Your own land on one page, in the order in which a farmer thinks of it: what stands in the fields, what is done with it,
+// what lies in the cellar, who runs a shop with your money, and what is pledged. And the towns next door: who speaks for
+// them, what they want, and what you have promised.
+import { escapeHTML as e, number as n } from './view.js';
+import { ico } from './icons.js';
+import { date, none, order, person, section } from './polity-ui-kit.js';
+import { HOUSE, YEAR, personOf, recordOf } from './polity/state.js';
+import { feeling, tie } from './polity/people.js';
+import { PLANS, bearing, fieldName, harvestDay } from './polity/fields.js';
+import { BEARS, DATES, EWES, FLOCK, LOANS, PRESS, SHOP, TRADES, USES, balance, keepers, lenders } from './polity/estate.js';
+import { NEEDS, costOf, knows } from './polity/neighbours.js';
+import { mandateHolder } from './polity/mandate-holder.js';
+import { purse } from './polity/index.js';
+
+const soilWord = v => v >= 108 ? 'strong soil' : v >= 92 ? 'good soil' : v >= 78 ? 'thin soil' : 'tired soil', wetWord = v => v >= 75 ? 'drains well' : v >= 45 ? 'wet in spring' : 'stands in water', slopeWord = v => v >= 30 ? 'steep' : v >= 14 ? 'sloping' : 'level';
+const TENURE = Object.freeze({ yours: 'yours', farms: 'citizen farms', tenants: 'tenants', estate: 'a large owner’s' });
+/** One field, in words: its ground, last year, and, if it is yours, what is written for it. */
+export function fieldLine(w, d, f, i, { own = f.tenure === 'yours', place = false } = {}) {
+  const last = f.last, bears = f.planted !== null && BEARS[f.plan] ? f.planted + BEARS[f.plan] * YEAR : null;
+  return `<li><strong>${e(fieldName(f).replace(/^./, x => x.toUpperCase()))}</strong>${place ? ` in ${e(d.name.replace(/^The /, 'the '))}` : `, ${TENURE[f.tenure]}`}: ${soilWord(f.soil)}, ${wetWord(f.drain)}, ${slopeWord(f.slope)}.${bears ? bears > w.day ? ` ${f.plan.replace(/^./, x => x.toUpperCase())}, bearing from ${date(w, bears)}.` : ` ${f.plan.replace(/^./, x => x.toUpperCase())}, bearing.` : ''}${last ? ` Last harvest ${last.yield} in the hundred. ${e(last.why)}${own && last.plan !== 'careful' ? last.kept ? ' Your instructions were followed.' : ' Your instructions were not followed.' : ''}` : place ? ` It would bear about ${bearing(w, f).yield} in the hundred of an ordinary field this year.` : ''}${own ? `<details><summary>Instructions: ${e(PLANS[f.plan].name.toLowerCase())}</summary><div class="pl-choices">${Object.entries(PLANS).filter(([k]) => k !== f.plan).map(([k, p]) => order(w, { type: 'polity.field', district: d.id, field: i, plan: k }, e(p.name), { hint: `${e(p.text)}${p.coins ? ` ${p.coins} coins from your family.` : ''}` })).join('')}</div></details>` : ''}</li>`;
+}
+/** The farmer's year for your own land, from today onwards. */
+function season(w) {
+  const day = w.day % YEAR, est = w.constitution.estate, planted = tree => w.country.some(d => d.fields.some(f => f.tenure === 'yours' && f.planted !== null && f.plan === tree));
+  const list = [[harvestDay(w), 'Your corn is reaped', true], [255, 'Sowing. What you have written is done now, or not', true], [DATES.shear, 'Shearing', est.ewes > 0], [DATES.cellar, 'Wine and oil are sold', est.store.wine + est.store.oil > 0], [DATES.pasture, 'The winter pasture is let', est.uses.flock === 'let'], [DATES.vintage, 'The vintage', planted('vines')], [DATES.olives, 'The olives', planted('olives')], [DATES.dear, 'The barn is opened', est.store.grain > 0]];
+  return list.filter(([, , on]) => on).map(([at, text]) => [(at - day + YEAR) % YEAR || YEAR, text]).sort((a, b) => a[0] - b[0]);
+}
+/** The holdings of yours that stand in the land register and on the map of the countryside, with their soil, their barn and whoever works them. */
+function farms(w) {
+  const mine = purse(w).id, list = w.society.tenures.filter(t => t.owner === mine), name = id => w.society.groups.find(g => g.id === id)?.name ?? 'somebody'; if (!list.length) return '';
+  return section('Your farms on the map', `<ul class="pl-list">${list.map(t => { const x = w.estates.find(y => y.id === t.estate); return `<li><strong>${e(x.name ?? `Farm ${x.id + 1}`)}</strong>: ${n(x.area)} iugera, soil ${x.soil} of 100, ${n(x.grain)} measures in its barn. ${t.tenant ? `Let to ${e(name(t.tenant))} for ${t.rent} coins every thirty days${t.arrears ? `; ${n(t.arrears)} owed` : ''}.` : 'Worked by your own people.'}</li>`; }).join('')}</ul><div class="pl-row"><button type="button" class="secondary" data-view-level="hinterland">See them in the countryside</button><button type="button" class="secondary" data-panel="tenants">Land and tenants</button></div>`);
+}
+const act = (w, what, label, { person: who = '', name = 'use', hint = '', kind } = {}) => order(w, { type: 'polity.estate', act: name, what, person: who }, label, { hint, ...(kind ? { kind } : {}) });
+export function estatePanel(w) {
+  const est = w.constitution.estate, b = balance(w, purse(w)), steward = mandateHolder(w, 'estate'), fields = w.country.flatMap(d => d.fields.map((f, i) => ({ d, f, i }))).filter(x => x.f.tenure === 'yours'), can = keepers(w), lend = lenders(w), next = season(w);
+  const has = { grain: fields.some(x => x.f.planted === null), vines: fields.some(x => x.f.plan === 'vines' && x.f.planted !== null), olives: fields.some(x => x.f.plan === 'olives' && x.f.planted !== null), flock: true };
+  return `<div class="pl two"><p class="pl-lead">${recordOf(w).status === 'command-post' ? `${b.fields} fields are worked for you while you hold the post, by leave of the people whose country it is.` : `${b.fields} fields of your own.`} ${steward ? `${e(steward.name)} runs them on your instructions.` : 'Nobody has your instructions for them, and a farm without a master’s eye loses a little every year.'} <button type="button" class="pl-link" data-panel="desk">Leave the land to somebody</button></p>
+    ${section('Your fields', fields.length ? `<ul class="pl-list">${fields.map(({ d, f, i }) => fieldLine(w, d, f, i, { place: true })).join('')}</ul>` : none('You have no field left.'), 'Instructions are carried out at the autumn sowing. Walk a field in the countryside to see for yourself.')}
+    ${farms(w)}
+    ${section('What is done with the crop', Object.entries(USES).filter(([k]) => has[k]).map(([k, u]) => `<div class="pl-use"><strong>${u.name}</strong><div class="pl-choices">${Object.entries(u.list).map(([id, [label, text]]) => act(w, `${k}:${id}`, `${est.uses[k] === id ? '✓ ' : ''}${e(label)}`, { hint: e(text) })).join('')}</div></div>`).join('') + `<div class="pl-row">${est.press ? '' : act(w, 'press', `Buy a press and vats · ${PRESS} coins`, { name: 'press' })}${est.ewes ? `<p>${est.ewes} ewes.</p>` : act(w, 'ewes', `Buy ${EWES} ewes · ${FLOCK} coins`, { name: 'ewes' })}</div>`, 'The bargains are those of Cato’s farming manual (144–150).')}
+    ${section('In barn and cellar', est.store.grain + est.store.wine + est.store.oil ? `<p>${[est.store.grain && `${n(est.store.grain)} measures of grain`, est.store.wine && `${n(est.store.wine)} jars of wine`, est.store.oil && `${n(est.store.oil)} jars of oil`].filter(Boolean).join(', ')}, worth about ${n(b.stored)} coins today.</p>` : none('Nothing. What you sold is eaten by others.'))}
+    ${section('What comes next', `<ul class="pl-list">${next.slice(0, 5).map(([d, t]) => `<li>${e(t)} <small>${d === YEAR ? 'today' : `in ${n(d)} days`}</small></li>`).join('')}</ul><button type="button" class="secondary" data-panel="almanac">${ico('spring', 18)}The whole farmer’s year</button>`)}
+    ${section('The family’s money', `<table class="pl-table"><tbody><tr><th>In the strong-box</th><td>${n(b.cash)}</td></tr>${b.shops ? `<tr><td>Due from the shops</td><td>+${n(b.shops)}</td></tr>` : ''}${b.stored ? `<tr><td>In barn and cellar</td><td>+${n(b.stored)}</td></tr>` : ''}${b.loans ? `<tr><td>Lent to you on ${b.pledged === 1 ? 'a field' : `${b.pledged} fields`}</td><td>−${n(b.loans)}</td></tr>` : ''}${b.debt ? `<tr><td>Owed besides</td><td>−${n(b.debt)}</td></tr>` : ''}${b.sureties ? `<tr><td>You stand surety for others</td><td>${b.sureties}</td></tr>` : ''}</tbody></table>
+      ${est.loans.length ? `<ul class="pl-list">${est.loans.map(l => `<li>${n(l.coins)} coins from ${person(w, l.person)}, due ${date(w, l.due)}, on ${e(fieldName(w.country[l.district].fields[l.field]))} in ${e(w.country[l.district].name)}.</li>`).join('')}</ul>` : ''}
+      <details><summary>Borrow on a field</summary>${lend.length ? `<div class="pl-row">${lend.slice(0, 3).flatMap(p => LOANS.map(c => act(w, String(c), `${c} from ${e(p.name)}`, { name: 'borrow', person: p.id }))).join('')}</div><p class="fine-print">For two years at twelve in the hundred. If you cannot pay on the day, the field is his.</p>` : none('Nobody will lend to you.')}</details>
+      ${est.book.length ? `<details><summary>Lately</summary><ul class="pl-list">${est.book.slice().reverse().map(x => `<li>${e(x.text)}${x.coins ? `: ${x.coins > 0 ? '+' : '−'}${n(Math.abs(x.coins))}` : ''} <small>${date(w, x.day)}</small></li>`).join('')}</ul></details>` : ''}`)}
+    ${section('Shops run by your freed people', `${est.shops.length ? `<ul class="pl-people">${est.shops.map(s => { const p = personOf(w, s.person); return p ? `<li>${person(w, p.id)}<small>${TRADES[s.trade]}, worth ${n(s.worth)} · ${feeling(tie(p, HOUSE))}</small>${act(w, 'rent', `Collect ${n(s.due)} coins`, { name: 'collect', person: p.id })}</li>` : ''; }).join('')}</ul>` : none('None.')}
+      ${can.length ? `<details><summary>Set somebody up</summary>${can.slice(0, 4).map(p => `<p><strong>${e(p.name)}</strong>, ${feeling(tie(p, HOUSE))}</p><div class="pl-row">${Object.entries(TRADES).map(([k, t]) => act(w, k, e(t.replace(/^a /, '').replace(/^./, x => x.toUpperCase())), { name: 'shop', person: p.id })).join('')}</div>`).join('')}<p class="fine-print">${SHOP} coins for the stock. A third of what the shop makes is yours. The rest makes a free person of substance.</p></details>` : '<p class="fine-print">Only freed people who think well of you will do it.</p>'}`)}
+    </div>`;
+}
+/** The towns next door as people: who speaks for each, who would like to, what they want, and what stands between you. */
+export function leadersBlock(w, i) {
+  const l = w.constitution?.leaders[i]; if (!l) return ''; const town = w.neighbors[i].name, ask = (act_, label, hint = '') => order(w, { type: 'polity.neighbour', neighbor: i, act: act_ }, label, { hint });
+  if (!knows(w, i)) return `<div class="pl-leader"><p>You do not know who speaks for them this year.</p>${ask('learn', 'Find out', 'One part of the day')}</div>`;
+  const grip = l.hold >= 65 ? 'firmly in his seat' : l.hold >= 40 ? 'not safe in his seat' : 'about to lose it';
+  return `<div class="pl-leader"><p><strong>${e(l.leader)}</strong> speaks for them, said to be ${e(l.nature)} and ${grip}. ${l.friend ? 'He is well disposed to you.' : 'He makes his name by being against you.'} ${e(l.rival)} wants his place.</p><p>They want ${e(NEEDS[l.need].name)}. ${e(NEEDS[l.need].text)}${l.owed ? ` <strong>You have promised it by ${date(w, l.owed.due)}.</strong>` : ''}</p>
+    <div class="pl-row">${l.owed ? ask('deliver', `Keep your word · ${n(costOf(w, i))} coins`) : ask('promise', 'Promise it', `It would cost your family ${n(costOf(w, i))} coins`)}${ask('back', `Help ${e(l.leader)} · 30 coins`)}${ask('oppose', `Help ${e(l.rival)} · 30 coins`)}</div>${l.kept + l.broken ? `<small>Promises kept at ${e(town)}: ${l.kept}. Broken: ${l.broken}.</small>` : ''}</div>`;
+}

@@ -2,6 +2,7 @@
 // the core. The estate's real haul edge sets the cost of moving manure.
 import {newContracts} from './contracts.js';
 import {logisticsGraph} from './logistics.js';
+import { notYours } from './polity/state.js';
 
 export const tasks={manure:'Cart manure',hands:'Hire four hands',seed:'Supply seed'};
 export const fieldJobs=w=>w.queue.filter(e=>e.type==='field');
@@ -14,7 +15,7 @@ export function fieldQuote(w,id,task){
  const jobs=fieldJobs(w);
  let reason='';
  if(!newContracts(w))reason='Requires seasonal field work.';
- else if(!w.authority.spend)reason='Only the sitting magistrate can fund this.';
+ else if(!w.authority.spend)reason=notYours(w,'spend')??'Only the sitting magistrate can fund this.';
  else if(task==='manure'&&estate.soil>=100)reason='Soil already at full strength.';
  else if(task!=='manure'&&!work)reason='For grain fields only.';
  else if(task==='seed'&&(w.day>=work.sowEnd||!seed))reason='No outstanding seed shortage in this sowing season.';

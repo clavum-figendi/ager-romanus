@@ -34,7 +34,7 @@ export function sparkline(values, label, width = 120, height = 30) {
 }
 export const TRENDS = [['treasury', 'Treasury', 'coin'], ['grain', 'Public grain', 'grain'], ['food', 'Households fed', 'bread'], ['support', 'Goodwill', 'laurel']];
 /** The four trend lines as a strip of tiles. */
-export const trendStrip = series => `<div class="trend-strip">${TRENDS.map(([k, label, icon]) => { const v = series.map(s => s[k]); return `<figure>${ico(icon, 18)}<figcaption>${label}<b>${Number.isFinite(v.at(-1)) ? n(v.at(-1)) + (k === 'food' ? '%' : '') : '—'}</b></figcaption>${sparkline(v, label)}</figure>`; }).join('')}</div>`;
+export const trendStrip = (series, governed) => `<div class="trend-strip">${TRENDS.map(([k, name, icon]) => { const label = k === 'support' && governed ? 'Name of the town' : name, v = series.map(s => s[k]); return `<figure>${ico(icon, 18)}<figcaption>${label}<b>${Number.isFinite(v.at(-1)) ? n(v.at(-1)) + (k === 'food' ? '%' : '') : '—'}</b></figcaption>${sparkline(v, label)}</figure>`; }).join('')}</div>`;
 
 // ── What wants the magistrate now ────────────────────────────────────────────
 /** Items that need an answer, most urgent first: [icon, title, detail, button attributes, tone]. `tips` are the advisers' notes. */

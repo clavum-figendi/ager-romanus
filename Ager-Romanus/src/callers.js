@@ -7,6 +7,7 @@ import { functioning } from './built.js';
 import { EMPORIA, SPECIALTIES, passage } from './realm.js';
 import { changePublic, produceCommodity } from './logistics.js';
 import { warm, stateOf } from './peers.js';
+import { notYours } from './polity/state.js';
 
 export const DEAL_ORDER = 'caller.deal', AUDIENCE_ORDER = 'envoy.receive', MARKET_DAYS = 8, TRIES = 3;
 const STAY = 5;
@@ -63,7 +64,7 @@ export const deal = Object.freeze({
   issue(w, c) {
     const who = callers(w).find(x => x.k === c.caller);
     if (!who || who.done) return 'He has packed up and gone.';
-    if (!w.authority.spend || !w.authority.trade) return 'Only a magistrate in office buys and sells for the town.';
+    if (!w.authority.spend || !w.authority.trade) return notYours(w, 'market') ?? 'Only a magistrate in office buys and sells for the town.';
     if (c.closes !== (answerTo(w, who, c.offer) !== 'no')) return 'He has not answered that yet.';
     if (who.sells && w.treasury < costOf(who, c.offer)) return `The treasury cannot find ${costOf(who, c.offer)} coins.`;
     return who.sells || w.grain >= who.quantity ? '' : `The public store has not ${who.quantity} grain to sell.`;

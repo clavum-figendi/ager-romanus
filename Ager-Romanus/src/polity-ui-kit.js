@@ -1,0 +1,26 @@
+// The parts that every page of a governed town is written with: a date, a name that opens a face, a button that asks the
+// rules whether it may be pressed, a mark of how firmly something is known.
+import { escapeHTML as e, number as n, dateLabel } from './view.js';
+import { validateCommand } from './sim.js';
+import { personOf, sourceOf, titleOf } from './polity/state.js';
+
+const LABEL = Object.freeze({ attested: ['●', 'Attested', 'A source says so for this town and time'], inferred: ['◐', 'Inferred', 'Worked out from other towns or later sources'], invented: ['○', 'Invented', 'Made up for the game'] });
+/** The mark of how firmly something is known, with its source behind it. */
+export function mark(ev, w) {
+  if (!ev) return ''; const [sign, word, text] = LABEL[ev.label], from = ev.from ? ` From ${ev.from.town}, ${ev.from.yearBCE} BCE${ev.from.why ? `: ${ev.from.why}` : ''}` : '';
+  const sources = (ev.sources ?? []).map(id => sourceOf(w, id)).filter(Boolean);
+  return `<details class="pl-mark ${ev.label}"><summary aria-label="${word}${ev.disputed ? ', disputed' : ''}: show why"><span aria-hidden="true">${sign}</span>${ev.disputed ? '<b title="Disputed">?</b>' : ''}</summary><p><strong>${word}${ev.disputed ? ', and disputed' : ''}.</strong> ${text}.${e(from)} ${e(ev.note ?? '')} ${sources.map(s => `<a href="${e(s.url)}" target="_blank" rel="noopener noreferrer">${e(s.cite)}</a>`).join('; ')}</p></details>`;
+}
+/** Day and month; the year too when the day is most of a year away. Under a heading that names the year, `short` leaves it out. */
+export const date = (w, day, short = false) => { const [text, year] = dateLabel(day, w.startYearBCE).split(' · '); return e(short || Math.abs(day - w.day) <= 300 ? text : `${text} ${year}`); };
+export const inDays = (w, day) => { const d = day - w.day; return d <= 0 ? 'today' : d === 1 ? 'tomorrow' : `in ${n(d)} days`; };
+/** A button that gives an order. Refused orders stay visible, grey, with the reason beneath. */
+export function order(w, command, label, { kind = 'secondary', hint = '' } = {}) {
+  const r = validateCommand(w, command);
+  return `<span class="pl-do"><button type="button" class="${kind}" data-order="${e(JSON.stringify(command))}" ${r.ok ? '' : `aria-disabled="true" data-refused="${e(r.message ?? r.code)}"`}>${label}</button>${!r.ok ? `<small class="pl-why">${e(r.message ?? r.code)}</small>` : hint ? `<small>${hint}</small>` : ''}</span>`;
+}
+export const person = (w, id) => { const p = personOf(w, id); return p ? `<button type="button" class="pl-name" data-face="${e(id)}">${e(p.name)}</button>` : e(titleOf(w, id)); };
+export const owner = (w, id) => personOf(w, id) ? person(w, id) : e(titleOf(w, id));
+export const section = (title, body, note = '') => `<section class="pl-block"><h3>${title}</h3>${note ? `<p class="fine-print">${note}</p>` : ''}${body}</section>`;
+export const days = q => q === 1 ? 'one day' : `${n(q)} days`;
+export const none = text => `<p class="pl-none">${text}</p>`;

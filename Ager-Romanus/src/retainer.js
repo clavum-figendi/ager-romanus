@@ -1,4 +1,5 @@
 // A town pays one carrier to keep carts or a vessel ready at origin.
+import { notYours } from './polity/state.js';
 // The queue is the contract register. Entered legs keep their booked due date.
 export const term=30;
 export const retained=w=>w.queue?.find(e=>e.type==='retainer'&&e.day>w.day);
@@ -9,7 +10,7 @@ export function retainerTerms(r){
  return {rebate,advance,saved};
 }
 export function retainerIssue(w,id){
- if(!w.authority.spend||!w.authority.trade)return 'You lack authority to contract for the town.';
+ if(!w.authority.spend||!w.authority.trade)return notYours(w,'market')??'You lack authority to contract for the town.';
  if(retained(w))return 'One carrier is already retained.';
  const r=w.routes[id];
  if(!r.open||r.closedUntil>w.day||r.condition<20)return 'The route is closed.';

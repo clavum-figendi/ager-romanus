@@ -76,6 +76,22 @@ function cosa(s, works) {
   s.allot().settle(works, { temple: [[34, 57, 'hill']], landing: [[53, 60]], fishery: [[58, 61]], garum: [[52, 61]], tower: [[55, 62]] });
 }
 
+// Cosa in 197, before the thousand came. The rock, the wall and the port are the same, but the grid inside the wall is
+// pegged out for a larger town than lives there: houses keep to the forum and the northern gates, and whole blocks behind
+// them are marked lots with nobody on them. Beyond the Via Aurelia the surveyors have carried the limites up the valley
+// for the new allotments, with a second road through the middle of them. That the town stood half empty and was filled in
+// 197 is in Livy (32.2, 33.24); which blocks were empty is not known, and how far the first survey reached is disputed.
+function cosaRefounded(s, works) {
+  s.water((x, y) => y > 63 + s.n(x, y, 12, 1.6) - 2 * bump(x, 40, 12)).blob('grass', 40, 60, 14, 6.5, .2)
+    .blob('water', 73, 56, 14, 3.6, .25).river([[58, 57], [57, 66]], 1.6, .1).blob('water', 6, 42, 12, 9, .3)
+    .blob('hill', 41, 52, 17, 12.5, .22);
+  const t = s.town({ x: 30, y: 44, cols: 5, rows: 3, forum: [2, 1], shape: (x, y) => (x - 29) + (y - 43) > 3 && (51 - x) + (y - 43) > 2 });
+  s.road([0, 34], [28, 33], [60, 37], [95, 33]).road(t.gate('n'), [42, 34]).road(t.gate('e'), [54, 54], [55, 60]).road(t.gate('w', .3), [22, 50], [14, 56], [0, 57]).road([42, 34], [45, 22], [44, 0]).road([45, 22], [70, 20], [95, 16]);
+  s.band('forest', [[0, 58], [22, 58]], 4, .3, [0]).band('hill', [[0, 5], [38, 2]], 9, .5).band('hill', [[52, 1], [95, 6]], 9, .5).woods((x, y) => y < 12, .5)
+    .fields((x, y) => y > 8 && y < 42 && x > 12, { pitch: 7, ox: 3, oy: 5, fallow: .2, waste: .22 }).woods(all, .07);
+  s.allot().settle(works, { temple: [[32, 55, 'hill']], landing: [[54, 60]], tower: [[56, 61]] }, { share: .62, vacant: 24 });
+}
+
 // Fregellae. A long plateau on the left bank of the Liris, just below the point where the Trerus (Sacco) joins it
 // from the north-west. The Via Latina was the town's main street: it came down the Sacco valley, crossed the Liris
 // and ran the length of the plateau toward Casinum. The Apennines rise to the north-east, the Aurunci to the south-west.
@@ -279,6 +295,8 @@ const PLANS = Object.freeze({
   'paestum-273': paestum, 'placentia-218': placentia, 'brundisium-244': brundisium, 'aquileia-181': aquileia, 'tarraco-218': tarraco, 'puteoli-194': puteoli,
   'carteia-171': carteia, 'narbo-118': narbo, 'corinth-44': corinth, 'carthage-122': carthage, 'palma-123': palma, 'sinope-45': sinope, 'lugdunum-43': lugdunum
 });
+/** Openings whose ground differs from the same town’s at another date, by the year they begin. */
+const AT = Object.freeze({ 'cosa-218': { 197: cosaRefounded } });
 /** The scenarios that have a surveyed plan. */
 export const SURVEYED = Object.freeze(Object.keys(PLANS));
 /** Where the Greek temples stand on a surveyed sheet, for the renderer: Paestum's three, and Apollo's at Corinth. */
@@ -312,8 +330,8 @@ export function openGround(initial, parcels, id) {
 }
 
 /** Draws the plan of a town on a sheet: the finished parcels and any warnings. `works` is what the town owns (type → count). */
-export function surveyOf(scenario, works) {
-  const plan = PLANS[scenario]; if (!plan) return null;
+export function surveyOf(scenario, works, year = null) {
+  const plan = AT[scenario]?.[year] ?? PLANS[scenario]; if (!plan) return null;
   const s = sheet(SURVEYED.indexOf(scenario) + 1);
   plan(s, works);
   return { parcels: s.parcels(), warnings: s.warnings };
@@ -328,7 +346,7 @@ export function surveyedContent(base, w) {
   if (!PLANS[id] || !initial || w.map.width !== SIZE || w.map.height !== SIZE) return base;
   const works = {};
   for (const t of w.map.tiles) if (t.building) works[t.building.type] = (works[t.building.type] ?? 0) + 1;
-  const survey = surveyOf(id, works), changes = new Map((initial.parcels ?? []).map(p => [p.tile, p]));
+  const survey = surveyOf(id, works, w.options.constitutionRevision ? w.startYearBCE : null), changes = new Map((initial.parcels ?? []).map(p => [p.tile, p]));
   if (survey.parcels.filter(p => p.estate !== undefined).length !== 20) return base;
   survey.parcels.forEach((p, i) => {
     const t = w.map.tiles[i];

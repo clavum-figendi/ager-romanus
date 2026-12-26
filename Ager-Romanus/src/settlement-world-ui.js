@@ -66,7 +66,7 @@ export function healthPanel(w) {
   // The recorded pestilences still ahead of a campaign that opens this late are none: say nothing of them then.
   const plagues = PESTILENCES.map(p => p.yearBCE).filter(y => y <= w.startYearBCE);
   return `<section class="world">
-   <h3 class="with-ico">${ico('health', 22)}Health</h3><p>${e ? `${ico('health', 18)}Pestilence: health falls by ${e.severity} a month for another ${Math.max(0, e.until - w.day)} days${e.source ? ` (${esc(e.source)})` : ''}.` : `${ico('check', 18)}No epidemic. Crowding and poor health invite one; baths, cisterns and care houses soften it.${plagues.length ? ` The annals record pestilences in ${plagues.join(', ')} BCE.` : ''}`}</p>
+   <h3 class="with-ico">${ico('health', 22)}Health</h3><p>${e ? `${ico('health', 18)}Pestilence: health falls by ${e.severity} a month for another ${Math.max(0, e.until - w.day)} days${e.source ? ` (${esc(e.source)})` : ''}.` : `${ico('check', 18)}No epidemic. Crowding and poor health invite one; baths, cisterns and a healer’s house soften it.${plagues.length ? ` The annals record pestilences in ${plagues.join(', ')} BCE.` : ''}`}</p>
    <h3 class="with-ico">${ico('people', 22)}Labour and obligations</h3>
    <p>Enslaved workers on the estates: <b>${shown(w, s.enslaved, 10)}</b>${strict ? '' : ` (${ratio}% of residents)`}. They enrich their owners; beyond about one in eight they undercut free labourers, and harsh treatment means runaways.</p>
    ${s.arrears ? `<p>${ico('warning', 18)}The colony owes Rome ${s.arrears} year${s.arrears > 1 ? 's' : ''} of its contingent; the next call will be multiplied.</p>` : ''}

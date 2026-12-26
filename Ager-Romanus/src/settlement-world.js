@@ -103,9 +103,11 @@ export function resolveWorldDecision(w, d, choice, ctx) {
   if (x.support) bump(w, x.support);
   x.effect?.(w, ctx);
 }
+/** Where the men themselves are called for by another letter, this one is about what they are paid and fed with. */
+const RETITLED = Object.freeze({ contingent: 'Pay and grain for our soldiers' });
 function addPetition(w, kind, ctx) {
   const p = WORLD_PETITIONS[kind];
-  ctx.addDecision(kind, p.title(w), p.text(w), p.choices.map(({ id, label, description }) => ({ id, label, description })), 30);
+  ctx.addDecision(kind, w.constitution && RETITLED[kind] || p.title(w), p.text(w), p.choices.map(({ id, label, description }) => ({ id, label, description })), 30);
   return w.decisions.some(d => d.kind === kind);
 }
 

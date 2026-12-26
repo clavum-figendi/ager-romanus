@@ -4,6 +4,7 @@ import {createWorld, advance, stateHash, saveWorld, loadWorld, exportReplay, pla
 import {calendarDisclosure, chronicleDisclosure, campaignEvidence} from '../src/evidence-ui.js';
 import {panelHero} from '../src/panel-visuals.js';
 import {panelContent} from '../src/panels.js';
+import {civilopediaPanel} from '../src/civilopedia-ui.js';
 
 test('public new-profile campaign evidence views are detached, escaped and stable-ID based', () => {
  const w=createWorld(240,{rules:'living',evidenceProfile:'mediterranean-v1',historyMode:'grounded',scenario:'wartime-218'});
@@ -13,7 +14,7 @@ test('public new-profile campaign evidence views are detached, escaped and stabl
  assert.match(html,/chronicle:punic-war:v1/);assert.match(html,/Livy/);assert.match(html,/21.18/);
  assert.match(html,/In the game\./);assert.match(html,/day within the year is invented/);assert.match(html,/record provenance/);
  assert.match(panelContent(w,'chronicle'),/data-chronicle-claim/);
- assert.match(panelContent(w,'history'),/Claim register/);
+ assert.match(civilopediaPanel(null,w),/Claim register/);
  assert.match(panelHero(w,'almanac'),/Crop production/);
  assert.match(calendarDisclosure(w),/day 100/);
  assert.ok(!calendarDisclosure(w).includes('data-calendar-crop="olives"'),'No imaginary crops added to base content');
@@ -29,7 +30,7 @@ test('public new-profile campaign evidence views are detached, escaped and stabl
 test('released campaigns retain missing profile and reports gain no invented metadata', () => {
  for(const options of [{},{rules:'living'},{rules:'living',historyMode:'counterfactual'}]){
   const w=createWorld(77,options);advance(w,90);const before=stateHash(w),keys=Object.keys(w.options);
-  calendarDisclosure(w);campaignEvidence(w);panelHero(w,'almanac');panelContent(w,'history');
+  calendarDisclosure(w);campaignEvidence(w);panelHero(w,'almanac');civilopediaPanel(null,w);
   assert.equal(chronicleDisclosure(w.events[0]),'');
   assert.equal(stateHash(w),before);assert.deepEqual(Object.keys(w.options),keys);
   assert.ok(!Object.hasOwn(w.options,'evidenceProfile'));

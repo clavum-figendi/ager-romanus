@@ -9,6 +9,7 @@ import {carrierList,charterPlan,grainJourney,graphPass,regionalPlan} from './log
 import {readSociety} from './society.js';
 import {escapeHTML as e,number as n,dayLabel,reportLine} from './view.js';
 import {ico} from './icons.js';
+import { notYours } from './polity/state.js';
 
 const quarters=['north','north-east','east','south-east','south','south-west','west','north-west'];
 const mode={road:'Road',river:'River',sea:'Sea'};
@@ -188,7 +189,7 @@ export function mountDispatch(root,w,issue,initial=0){
   <label>Coin limit <input type="number" placeholder="None" min="1" max="1000000000" value="${limit}" data-limit></label>
   <button class="secondary" data-clear>Clear</button></div>
   <div class="it-order"><output aria-live="polite"></output><button class="primary" data-hire>Hire carriers</button></div>
-  <small>${!w.authority.spend||!w.authority.trade?'You lack authority to contract for the town. ':''}Suggestions replace the manifest and fill up to the available space. Estimates use letters. The limit covers today’s purchase and freight. Later diversions may cost extra. The order succeeds or fails as a whole.</small>
+  <small>${!w.authority.spend||!w.authority.trade?(notYours(w,'market')??'You lack authority to contract for the town.')+' ':''}Suggestions replace the manifest and fill up to the available space. Estimates use letters. The limit covers today’s purchase and freight. Later diversions may cost extra. The order succeeds or fails as a whole.</small>
   ${receipts(w,cargo)}
   <details><summary>How the carriers travel</summary><p>Heavy loads often went by water when a navigable river or harbour was close. Unloading, finding carts and changing carriers could erase the saving. Cato, <i>On Agriculture</i> 1.3, values access to a good road, navigable river or sea. In 135 he includes cartage in buying an olive mill. The painted towns, freight rates and transit times here illustrate the game’s network.</p></details>`;
   if(view)panorama(find('canvas'),w,active);

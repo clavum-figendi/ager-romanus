@@ -25,6 +25,14 @@ const SINGLE = {
 };
 /** Whose names the earlier inhabitants of each place bear. */
 const NATIVE = Object.freeze({ cosa: 'etruscan', ostia: 'oscan', fregellae: 'oscan', 'alba-fucens': 'oscan', paestum: 'greek', brundisium: 'greek', placentia: 'gallic', aquileia: 'venetic', tarraco: 'iberian', carteia: 'punic', puteoli: 'oscan', narbo: 'gallic', carthage: 'punic', corinth: 'greek', sinope: 'greek', lugdunum: 'gallic', palma: 'iberian', agyrium: 'greek' });
+/** A name such as people of that tongue bear: used for those who are named once and never met. */
+export function localName(w, tongue, key) {
+  const r = (k, n) => roll(w, `${key}-${k}`, 0, n); if (tongue === 'latin') return `${LATIN.first[r('first', LATIN.first.length)]} ${LATIN.family[r('family', LATIN.family.length)]}`;
+  const list = SINGLE[tongue][0]; return list[r('name', list.length)];
+}
+/** Farms where no Roman has marked out land are called after those who work them. Twenty different names from any list of five or more. */
+const LIE = ['by the stream', 'on the terrace', 'at the ford', 'under the oaks'];
+export function nameFarms(w) { const list = nativePool(w)[0]; w.estates.forEach((e, i) => { e.name = `${list[i % list.length]}’s farm ${LIE[Math.floor(i / list.length)]}`; }); }
 const FREED = ['Hilarus', 'Eros', 'Philargyrus', 'Antiochus', 'Nicepor', 'Diphilus', 'Stephanus', 'Pamphilus'];
 const greek = w => w.options.scenario === 'sicily-agyrium';
 const nativePool = w => SINGLE[NATIVE[w.geography?.placeId] ?? 'oscan'];
@@ -57,10 +65,10 @@ function interestOf(w, i, n) {
   return mix[(i + roll(w, 'interest', n, 3)) % mix.length];
 }
 
-/** Your kin are people like any others: they can be sent, asked, elected, and they die. */
+/** Your kin are people like any others: they can be sent, asked, elected, and they die. Returns those who are no longer there. */
 export function syncHouse(w) {
   const house = w.settlement.realm.house, ids = new Set(house.members.map(m => `h${m.id}`)), old = w.people.find(p => p.roles.includes('head'));
-  w.people = w.people.filter(p => !p.id.startsWith('h') || ids.has(p.id));
+  const gone = w.people.filter(p => p.id.startsWith('h') && !ids.has(p.id)); if (gone.length) w.people = w.people.filter(p => !gone.includes(p));
   for (const m of house.members) {
     let p = personOf(w, `h${m.id}`);
     if (!p) {
@@ -73,7 +81,15 @@ export function syncHouse(w) {
     // An heir takes over what people thought of the house; his own name is still to make.
     if (m.id === house.head && old && old.id !== p.id) p.standing = fit((old.standing + p.standing * 2) / 3, 0, 100);
   }
+  return gone;
 }
+/** A daughter given in marriage lives in another house, and does not forget yours. */
+export function marryOut(w, m, house) {
+  const p = personOf(w, `h${m.id}`); if (!p) return;
+  Object.assign(p, { id: `p${w.constitution.nextPerson++}`, household: `house:r${house.id}`, roles: ['broker', 'married'], interest: 'women', ties: { [HOUSE]: 70 }, where: 'town' });
+}
+/** Whoever of yours lives in that house by marriage, or null. */
+export const marriedInto = (w, house) => w.people.find(p => p.roles.includes('married') && p.household === `house:r${house.id}`) ?? null;
 /** The heads of the rival houses follow the register of houses. */
 export function syncRivals(w) {
   for (const h of housesOf(w)) {
@@ -112,8 +128,10 @@ export function peopleYear(w, ctx) {
     const age = ageOf(w, p), risk = age < 50 ? 12 : age < 60 ? 35 : age < 70 ? 80 : 180;
     if (roll(w, 'person-death', w.day * 128 + Number(p.id.slice(1)), 1000) >= risk) continue;
     w.people = w.people.filter(x => x !== p);
-    const heir = p.condition === 'enslaved' || p.roles.includes('household') ? null : makePerson(w, { roles: p.roles, interest: p.interest, household: p.household, unit: p.unit, sex: p.sex, native: p.citizenship === 'local', ties: Object.fromEntries(Object.entries(p.ties).map(([k, v]) => [k, Math.trunc(v / 2)])) });
+    const heir = p.condition === 'enslaved' || p.roles.includes('household') || p.roles.includes('married') ? null : makePerson(w, { roles: p.roles, interest: p.interest, household: p.household, unit: p.unit, sex: p.sex, native: p.citizenship === 'local', ties: Object.fromEntries(Object.entries(p.ties).map(([k, v]) => [k, Math.trunc(v / 2)])) });
     if (heir) heir.born = w.day - (22 + roll(w, 'heir-age', w.day + Number(heir.id.slice(1)), 14)) * YEAR;
+    // Friends remember one another in their wills, and heirs look at the last tablet twice.
+    if (heir && tie(p, HOUSE) >= 35 && p.standing >= 40 && roll(w, 'legacy-left', w.day + Number(p.id.slice(1)), 2)) ctx.open('legacy', { dead: p.name, heir: heir.id, sum: 60 + roll(w, 'legacy-sum', w.day, 90), forged: roll(w, 'legacy-forged', w.day, 3) === 0 });
     if (p.roles.includes('council') || Math.abs(tie(p, HOUSE)) >= 30) ctx.report('politics', `${p.name} has died`, heir ? `${heir.name} takes over his friends and his quarrels.`.replace('his friends and his', p.sex === 'f' ? 'her friends and her' : 'his friends and his') : 'The household buries one of its own.');
   }
 }

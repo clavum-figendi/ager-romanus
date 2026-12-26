@@ -12,6 +12,7 @@ import { changePublic, consumeCommodity, publicStock } from './logistics.js';
 import { bump, working } from './settlement-story.js';
 import { ignite } from './fire.js';
 import { CELL, GROUPS, ORDERS, createFight, down, field, groundOf, near, resolve } from './combat.js';
+import { notYours } from './polity/state.js';
 
 export const BATTLE_ORDER = 'battle.fight', PURSUE_ORDER = 'battle.pursue', MEND_ORDER = 'battle.mend', RANSOM_ORDER = 'battle.ransom';
 /** Days a band laden with plunder camps within reach; days its captives can still be bought back; timber and coins for a new gate. */
@@ -94,7 +95,7 @@ export const fight = Object.freeze({
 });
 export const pursue = Object.freeze({
   syntax: c => keys(c, 3) && Number.isSafeInteger(c.men) && c.men >= 5 && c.men <= 120 && orderly(c.orders),
-  issue: (w, c) => !w.authority.levy ? 'Your office cannot call the citizens to arms.' : !w.battles?.camp ? 'There is no camp to attack.' : c.men > pursuers(w) ? `No more than ${pursuers(w)} men can go.` : '',
+  issue: (w, c) => !w.authority.levy ? notYours(w, 'alarm') ?? 'Your office cannot call the citizens to arms.' : !w.battles?.camp ? 'There is no camp to attack.' : c.men > pursuers(w) ? `No more than ${pursuers(w)} men can go.` : '',
   run(w, c, ctx) {
     const camp = w.battles.camp, s = pursuitOf(w, c.men), r = resolve(s, c.orders), n = camp.captives; bury(w, r, ctx); w.battles.last = record(w, s, r, 'camp', camp.kind);
     if (r.won) {
@@ -106,7 +107,7 @@ export const pursue = Object.freeze({
 });
 export const mend = Object.freeze({
   syntax: c => keys(c, 2) && Number.isSafeInteger(c.gate) && c.gate >= 0 && c.gate < 64,
-  issue: (w, c) => !w.battles?.gates.some(g => g.gate === c.gate) ? 'That gate is sound.' : !w.authority.construct ? 'Your office cannot order public works.' : w.timber < GATE.timber || w.treasury < GATE.coins ? `New gates need ${GATE.timber} timber and ${GATE.coins} coins.` : '',
+  issue: (w, c) => !w.battles?.gates.some(g => g.gate === c.gate) ? 'That gate is sound.' : !w.authority.construct ? notYours(w, 'works') ?? 'Your office cannot order public works.' : w.timber < GATE.timber || w.treasury < GATE.coins ? `New gates need ${GATE.timber} timber and ${GATE.coins} coins.` : '',
   run(w, c, ctx) { changePublic(w, 'timber', -GATE.timber); consumeCommodity(w, 'timber', GATE.timber); w.treasury -= GATE.coins; w.battles.gates = w.battles.gates.filter(g => g.gate !== c.gate); ctx.report('construction', 'The gate is hung again', 'New leaves of oak, and the old hinges.'); }
 });
 export const priceOf = w => (w.battles?.captives?.heads ?? 0) * RANSOM;

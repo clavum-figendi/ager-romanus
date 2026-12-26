@@ -36,7 +36,7 @@ try {
   assert.match(await card.textContent(), /Tied up at\s*River landing/);
   await card.locator('[data-action="unit-place"]').click();
   await card.locator('h3', { hasText: 'River landing' }).waitFor();
-  assert.match(await card.locator('.facts .lead').textContent(), /river quay/i);
+  assert.match(await card.locator('.facts .lead').textContent(), /Boats load and unload/);
 
   // A public work: the granary's sheet carries the live reserve and the spoilage rule.
   const granary = await page.evaluate(() => __AGER__.snapshot().map.tiles.find(t => t.building?.type === 'granary').id);

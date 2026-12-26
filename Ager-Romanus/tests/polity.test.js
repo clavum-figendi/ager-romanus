@@ -99,7 +99,7 @@ test('the seed ship can be played four ways, and each leaves another account', (
   assert.equal(new Set([left, delegate, go, letter].map(x => JSON.stringify([x.lost, x.spent, x.missed, x.tie, x.purse]))).size, 4);
 });
 test('no roll and no raid ends a campaign by itself: two earlier failures stand in the record first', () => {
-  const w = town('cosa-218'), told = [], ctx = { report: (...a) => told.push(a[1]), refresh() {}, purse: () => ({ wealth: 0, debt: 900 }) };
+  const w = town('cosa-218'), told = [], ctx = { report: (...a) => told.push(a[1]), refresh() {}, open() {}, purse: () => ({ wealth: 0, debt: 900 }) };
   for (const day of [30, 60, 140, 250]) { w.day = day; assert.equal(w.fate.house, null, `day ${day}`); fateMonth(w, ctx, standing); }
   assert.equal(w.fate.house.kind, 'bankrupt'); assert.ok(w.fate.house.causes.length >= 2); assert.ok(told.filter(t => t === 'A creditor at the door').length >= 3, 'somebody came to the door each time');
   assert.equal(code(w, { type: 'polity.inspect', district: 0 }), 'BLOCKED'); assert.equal(code(w, { type: 'polity.fate', on: true }), 'ok');

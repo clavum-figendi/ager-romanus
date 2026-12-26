@@ -42,33 +42,33 @@ addEventListener('error',function(){var b=document.getElementById('boot');if(!b|
  <header class="hud" data-ui>
   <button class="crest" data-action="game-menu" aria-label="Game menu" data-tip="Menu"><span class="crest-mark">AR</span><i id="dignitas" class="dignitas" hidden data-tip="Dignitas"></i><span class="crest-name"><b>Ager Romanus</b><small id="scenario-name">Ostia</small></span></button>
   <div class="ledger" aria-label="Accounts">
-   <button data-label="Treasury" class="stat" data-flow="treasury" data-open="economy" aria-haspopup="dialog" data-tip="The town’s treasury. Public money: only the sitting magistrate spends it."><i data-ico="coin"></i><strong id="treasury">—</strong><em id="treasury-trend" class="trend"></em></button>
-   <button data-label="Grain" class="stat" data-flow="grain" data-open="economy" aria-haspopup="dialog" data-tip="The town’s granary. Public grain: rations, festivals and aid come out of it."><i data-ico="grain"></i><strong id="grain">—</strong><em id="grain-trend" class="trend"></em></button>
-   <button data-label="People" class="stat" data-flow="population" data-open="people" aria-haspopup="dialog" data-tip="Residents"><i data-ico="people"></i><strong id="population">—</strong><em id="population-trend" class="trend"></em></button>
-   <button data-label="Timber" class="stat" data-flow="timber" data-open="resources" aria-haspopup="dialog" data-tip="Timber"><i data-ico="timber"></i><strong id="timber">—</strong></button>
-   <button data-label="Stone" class="stat" data-flow="stone" data-open="resources" aria-haspopup="dialog" data-tip="Stone"><i data-ico="stone"></i><strong id="stone">—</strong></button>
-   <button data-label="Fed" class="stat ring-stat" data-panel="people" data-tip="Households able to eat"><svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="ring-track"/><circle cx="18" cy="18" r="15" class="ring-fill" id="food-ring"/></svg><i data-ico="bread" class="ring-ico"></i><strong id="food">—</strong></button>
-   <button id="purse" class="stat purse" data-panel="realm:house" hidden data-label="Family" data-tip="Your family’s own purse. It pays for your estates, your clients, your enquiries, and anything you build for the town out of office."><i data-ico="domus"></i><strong id="purse-coins">—</strong></button>
+   <button data-label="Treasury" class="stat" data-flow="treasury" data-open="economy" aria-haspopup="dialog" data-tip="The town’s chest. Public money, spent for the purposes that were voted and for nothing else."><i data-ico="coin"></i><strong id="treasury">—</strong><em id="treasury-trend" class="trend"></em></button>
+   <button data-label="Grain" class="stat" data-flow="grain" data-open="economy" aria-haspopup="dialog" data-tip="The public store. Households buy their own bread; this grain is opened when the town decides so."><i data-ico="grain"></i><strong id="grain">—</strong><em id="grain-trend" class="trend"></em></button>
+   <button data-label="People" class="stat" data-flow="population" data-open="people" aria-haspopup="dialog" data-tip="People living in the town"><i data-ico="people"></i><strong id="population">—</strong><em id="population-trend" class="trend"></em></button>
+   <button data-label="Timber" class="stat" data-flow="timber" data-open="resources" aria-haspopup="dialog" data-tip="Timber in the public yard, for works and for householders who build"><i data-ico="timber"></i><strong id="timber">—</strong></button>
+   <button data-label="Stone" class="stat" data-flow="stone" data-open="resources" aria-haspopup="dialog" data-tip="Stone in the public yard, for works and for householders who build"><i data-ico="stone"></i><strong id="stone">—</strong></button>
+   <button data-label="Fed" class="stat ring-stat" data-panel="people" data-tip="How many households get enough to eat"><svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="ring-track"/><circle cx="18" cy="18" r="15" class="ring-fill" id="food-ring"/></svg><i data-ico="bread" class="ring-ico"></i><strong id="food">—</strong></button>
+   <button id="purse" class="stat purse" data-panel="realm:house" hidden data-label="Family" data-tip="Your family’s purse. It pays for your land, your household, your friends, and whatever you give the town."><i data-ico="domus"></i><strong id="purse-coins">—</strong></button>
   </div>
   <div id="war-ribbon" class="war-ribbon" hidden data-tip="At war"><i data-ico="military"></i><span></span></div>
   <button id="fire-alert" class="fire-alert" data-action="fire-alert" hidden data-tip="Fire! Go to the blaze"><i data-ico="fire"></i><span></span></button>
   <button id="war-alert" class="fire-alert war-alert" data-action="war-alert" hidden data-tip="Go to the enemy"><i data-ico="tower"></i><span></span></button>
-  <button id="office-chip" class="fire-alert office-alert" data-action="office" hidden data-tip="The town elects two magistrates each year: the first and second at the poll share the powers over works, spending and taxes. Goodwill, patronage and a platform win votes (Civic registers)."><i data-ico="laurel"></i><span></span></button>
+  <button id="office-chip" class="fire-alert office-alert" data-action="office" hidden data-tip="Your office, and the next vote"><i data-ico="laurel"></i><span></span></button>
   <button id="needs-chip" class="fire-alert office-alert needs-alert" data-action="needs" hidden aria-label="What needs you now"><i data-ico="petition"></i><span></span></button>
   <button id="errand-chip" class="fire-alert office-alert errand-alert" data-panel="region" hidden><i data-ico="route"></i><span></span></button>
   <button id="deed-chip" class="deed-chip" data-panel="honours" hidden><i></i><span><strong></strong><small></small></span><b></b></button>
   <button id="hud-fold" class="hud-fold" data-action="hud-fold" aria-expanded="true" aria-label="Fold or unfold the accounts" data-ico-btn="chevron"></button>
-  <button id="date" class="almanac" data-panel="economy" data-tip="Season & weather"><span id="season-ico" class="almanac-ico"></span><span class="almanac-text"><strong id="date-label">1 March</strong><small id="civil-drift" hidden></small><small id="year-label">240 BCE</small></span><span id="weather-ico" class="almanac-weather"></span></button>
+  <button id="date" class="almanac" data-panel="economy" data-tip="Date, season and weather"><span id="season-ico" class="almanac-ico"></span><span class="almanac-text"><strong id="date-label">1 March</strong><small id="civil-drift" hidden></small><small id="year-label">240 BCE</small></span><span id="weather-ico" class="almanac-weather"></span></button>
  </header>
 
  <nav class="rail" aria-label="Administration" data-ui>
-  <button data-label="Goals" data-panel="goals" data-tip="Goals & honours" data-shortcut="goals" data-ico-btn="milestone" data-size="32"></button>
-  <button data-label="Overview" data-hub="town" data-tip="Overview: at a glance, works, water, the farmer’s year" data-ico-btn="advisors" data-size="32"></button>
+  <button data-label="Goals" data-panel="goals" data-tip="What you might aim at, and how you are thought of" data-shortcut="goals" data-ico-btn="milestone" data-size="32"></button>
+  <button data-label="Overview" data-hub="town" data-tip="The day, the town at a glance, water" data-shortcut="day" data-ico-btn="advisors" data-size="32"></button>
   <button data-label="People" data-hub="people" data-tip="People: households, tenants, your house, gods" data-shortcut="people" data-ico-btn="people" data-size="32"></button>
   <button data-label="Council" data-hub="council" data-tip="Council: petitions, accounts, defence, Rome" data-shortcut="council" data-ico-btn="council"><i id="petition-count" class="badge" hidden></i></button>
   <button data-label="Trade" data-hub="trade" data-tip="Trade: markets, market day, neighbours" data-shortcut="realm" data-ico-btn="ship" data-size="32"></button>
   <button data-label="Records" data-hub="records" data-tip="Records: chronicle, timeline, compendium, how to play" data-shortcut="chronicle" data-ico-btn="chronicle" data-size="32"></button>
-  <button data-label="Find" data-action="palette" data-tip="Find a work, map or office" data-ico-btn="search" data-size="32"></button>
+  <button data-label="Find" data-action="palette" data-tip="Find a page, a building or a person" data-ico-btn="search" data-size="32"></button>
   <span class="rail-gap"></span>
   <button data-label="Settings" data-panel="settings" data-tip="Settings" data-ico-btn="settings" data-size="32"></button>
  </nav>
@@ -244,7 +244,7 @@ addEventListener('error',function(){var b=document.getElementById('boot');if(!b|
   </div>
  </section>
 
- <div id="modal-backdrop" class="modal-backdrop" hidden><section id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1"><header class="modal-header"><span id="panel-emblem" aria-hidden="true"></span><div><div id="modal-kicker" class="kicker"></div><h2 id="modal-title"></h2></div><button class="modal-close" data-action="close" aria-label="Close panel" data-ico-btn="close" data-size="32"></button></header><nav id="hub-tabs" class="hub-tabs" role="tablist" aria-label="Office sections" hidden></nav><div id="farm-switch" role="group" aria-label="Farming" hidden></div><div id="office-note" class="office-note" role="status" hidden></div><div id="modal-body" class="modal-body"></div></section></div>
+ <div id="modal-backdrop" class="modal-backdrop" hidden><section id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1"><header class="modal-header"><span id="panel-emblem" aria-hidden="true"></span><div><div id="modal-kicker" class="kicker"></div><h2 id="modal-title"></h2></div><button class="modal-close" data-action="close" aria-label="Close panel" data-ico-btn="close" data-size="32"></button></header><div id="hub-pick" class="hub-pick" hidden></div><nav id="hub-tabs" class="hub-tabs" role="tablist" aria-label="Office sections" hidden></nav><div id="farm-switch" role="group" aria-label="Farming" hidden></div><div id="office-note" class="office-note" role="status" hidden></div><div id="modal-body" class="modal-body"></div></section></div>
  <div id="keys" class="keys" hidden></div>
  <div id="palette" class="palette" hidden><div class="palette-card"><input id="palette-input" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" type="search" placeholder="Find a register, a view or a work…" aria-label="Find anything" autocomplete="off"><ul id="palette-list" role="listbox"></ul></div></div>
  <input id="import-file" type="file" accept=".rsave,.rreplay,.rworld,.robject,.json" hidden>

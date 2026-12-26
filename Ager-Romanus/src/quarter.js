@@ -2,6 +2,7 @@
 // never a client-supplied list of protected buildings.
 import {patrol,patrolPath} from './street-business.js';
 import {newContracts} from './contracts.js';
+import { notYours } from './polity/state.js';
 
 export const duties=Object.freeze({
  fire:{name:'Lamp patrol',fee:48,ink:'#ff9b50'},
@@ -54,7 +55,7 @@ export function protectedSites(w,duty){
 
 export function postIssue(w,tile,duty,to){
  if(!canPost(w,duty))return 'This campaign does not use this hazard.';
- if(!w.authority.spend)return 'Only the magistrate can hire crews.';
+ if(!w.authority.spend)return notYours(w,'alarm')??'Only the magistrate can hire crews.';
  if(w.treasury<duties[duty].fee)return 'Insufficient public coin.';
  const t=w.map.tiles[tile];
  if(!t||t.terrain==='water'||t.ground==='marsh'||(!t.road&&!t.building))return 'Choose a building or a dry street.';

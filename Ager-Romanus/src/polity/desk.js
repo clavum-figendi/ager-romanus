@@ -7,6 +7,8 @@ import { MATTERS, affairOfPetition } from './matters.js';
 import { carrier, execute } from './government.js';
 import { left, no, openDecrees } from './decrees.js';
 import { memberOf } from './familia.js';
+import { seenAt } from './renown.js';
+import { changed, keep, maySettle, ruleFor } from './custom.js';
 import { judged } from './regard.js';
 
 const gov = w => w.constitution;
@@ -71,6 +73,17 @@ export function openPetition(w, d, ctx) {
   const affair = affairOfPetition(w, d.kind), c = { id: `case-${gov(w).nextCase++}`, kind: 'petition', affair, cause: `${d.kind}:${w.day}`, petitioner: null, owner: ownerOf(w, affair), place: 'The council house', opened: w.day, due: Math.min(d.expires - 2, w.day + (affair === 'house' ? 20 : 10 + roll(w, 'petition-due', w.day, 8))), fallback: 'It is settled without you.', households: [], witnesses: [], facts: [], state: 'open', outcome: null, step: 0, seen: false, word: null, data: { decision: d.id, kind: d.kind, title: d.title } };
   trim(w); w.desk.cases.push(c); return c;
 }
+/** Two people in the same matter who both hold your word: nobody but you can break one of them. */
+const collides = (w, c) => { const owed = c.witnesses.filter(id => w.obligations.some(o => o.settled === null && o.debtor === you(w) && o.creditor === id)); return owed.length > 1 ? owed : null; };
+/** What an answer costs, whether the matter carries its own figures or is one of the older petitions. */
+const priced = (w, c, o, ctx) => c.kind === 'petition' ? { ...o, ...(({ coins = 0, grain = 0, cost }) => ({ coins: coins || cost?.coins || 0, grain: grain || cost?.grain || 0 }))(ctx.choice(c.data.kind, o.id) ?? {}) } : o;
+/** A question you have already answered is answered in the same way, unless something in it has changed. */
+function byCustom(w, c, ctx) {
+  const r = ruleFor(w, c), v = r && view(w, c); if (!r || c.data.changed || !maySettle(c, v, matter(c))) return false;
+  const o = v.options.find(x => x.id === r.option && !x.present), full = o && priced(w, c, o, ctx), why = changed(w, c, r, full) ?? (collides(w, c) ? 'You have given your word to both sides.' : null) ?? (optionIssue(w, c, o.id, ctx) || (o.family ?? 0) > ctx.purse(w).wealth ? 'It cannot be paid for now.' : null);
+  if (why) { c.data.changed = `You used to answer: “${r.label}”. ${why}`.slice(0, 260); return false; }
+  settleCase(w, c, o.id, you(w), { ...ctx, delegated: true }); r.used++; ctx.report('politics', `As before: ${v.title}`, `${o.label}. You have settled this before, and nothing in it has changed.`); return true;
+}
 export const caseOfDecision = (w, id) => w.desk.cases.find(c => c.state !== 'settled' && c.data.decision === id) ?? null;
 
 // ── Choosing ──
@@ -108,6 +121,7 @@ export function settleCase(w, c, id, by, ctx) {
     if (o.fair && affairNow(w, c) !== 'house') judged(w, Math.sign(o.fair), c.seen);
     o.effect?.(w, c, ctx);
   }
+  if (mine && !ctx.delegated) { seenAt(w, affairNow(w, c), c.seen); c.data.custom = maySettle(c, v, matter(c)) && !o.present ? Math.max(0, priced(w, c, o, ctx).coins ?? 0) + 1 : 0; }
   c.outcome = { decidedBy: by, option: id, day: w.day }; c.log = [...(c.log ?? []), { by, option: id, day: w.day }].slice(-8);
   const m = matter(c);
   if (m?.steps && c.step + 1 < m.steps.length) { c.step++; c.seen = false; c.word = null; c.due = w.day + m.steps[c.step].days; place(w, c); announce(w, c, ctx); return; }
@@ -128,7 +142,8 @@ export function deskDay(w, ctx) {
     const affair = affairNow(w, c), grave = view(w, c).grave;
     if (!isYours(w, c) && isPerson(c.owner) && !personOf(w, c.owner)) c.owner = ownerOf(w, affair);
     if (isYours(w, c)) {
-      const m = mandateFor(w, affair), delegate = m && personOf(w, m.to);
+      if (w.day > c.opened && inTown(w, you(w)) && byCustom(w, c, ctx)) continue;
+      const m = collides(w, c) ? null : mandateFor(w, affair), delegate = m && personOf(w, m.to);
       if (delegate && inTown(w, delegate.id) && w.day > c.opened && !(grave && m.report !== 'after') && !(m.report === 'ask' && w.day < c.due - 1)) {
         const id = delegated(w, c, m, delegate, ctx); if (id) { settleCase(w, c, id, you(w), { ...ctx, delegated: true }); m.log.push({ caseId: c.id, option: id, day: w.day }); if (m.log.length > 12) m.log.shift(); continue; }
       }
@@ -222,10 +237,23 @@ export const orders = {
       ctx.report('politics', `You speak with ${p.name}`, c.how === 'gift' && force < 0 ? 'He gives it back, in front of his door.' : c.how === 'reason' ? force > 16 ? 'He nods twice.' : 'He listens, and looks at the door.' : 'You understand one another.');
     },
   },
+  // “And always so”: the answer you gave becomes the rule for that kind of question. A negative number ends a rule.
+  'polity.custom': {
+    syntax: c => Object.keys(c).length === 3 && (c.case === '' || text(c.case)) && int(c.end, -1, 1e9), parts: () => 0,
+    issue(w, c) {
+      if (c.end >= 0) return w.desk.rules.some(r => r.id === c.end) ? null : no('NOT_ASKED', 'There is no such rule.');
+      const k = w.desk.cases.find(x => x.id === c.case); return !k || k.state !== 'settled' || k.outcome?.decidedBy !== you(w) || !k.data.custom ? no('BLOCKED', 'This is not something to settle by habit.') : ruleFor(w, k)?.option === k.outcome.option ? no('BLOCKED', 'That is the rule already.') : null;
+    },
+    run(w, c, ctx) {
+      if (c.end >= 0) { w.desk.rules = w.desk.rules.filter(r => r.id !== c.end); return; }
+      const k = w.desk.cases.find(x => x.id === c.case), v = view(w, k), id = k.outcome.option, o = v?.options.find(x => x.id === id) ?? { id, label: k.data.answer ?? id }, title = v?.title ?? k.data.title ?? 'A petition';
+      keep(w, k, { ...priced(w, k, o, ctx), coins: k.data.custom - 1 }, title); ctx.report('politics', 'A rule of yours', `When it comes again: ${o.label}. It will be brought to you if the cost, the price of bread or the government has changed.`);
+    },
+  },
   'polity.revoke': { syntax: c => Object.keys(c).length === 2 && int(c.id, 0, 1e9), parts: () => 0, issue: (w, c) => w.desk.mandates.some(m => m.id === c.id) ? null : no('NOT_ASKED', 'That mandate has ended.'), run(w, c) { w.desk.mandates = w.desk.mandates.filter(m => m.id !== c.id); } },
   'polity.mandate': {
     syntax: c => Object.keys(c).length === 6 && text(c.to) && SCOPES.includes(c.scope) && int(c.ceiling, 0, 10000) && int(c.reserve, 0, 100000) && Object.hasOwn(presets, c.report), parts: () => 1,
-    issue: (w, c) => !agents(w).some(p => p.id === c.to) ? no('NOT_ASKED', 'You cannot leave anything to that person.') : !['estate', 'house'].includes(c.scope) && !rights(w, you(w), c.scope).carry && !rights(w, you(w), c.scope).decides ? no('NO_OFFICE', 'That affair is not yours to leave to anybody.') : w.desk.mandates.length >= 32 ? no('BLOCKED', 'Too many people are acting for you.') : null,
+    issue: (w, c) => !agents(w).some(p => p.id === c.to) ? no('NOT_ASKED', 'You cannot leave anything to that person.') : !['estate', 'house'].includes(c.scope) && personOf(w, c.to).condition === 'enslaved' ? no('NOT_ASKED', `The town would not take orders from ${nameOf(w, c.to)}, who is not free. Choose somebody else for a public affair.`) : !['estate', 'house'].includes(c.scope) && !rights(w, you(w), c.scope).carry && !rights(w, you(w), c.scope).decides ? no('NO_OFFICE', 'That affair is not yours to leave to anybody.') : w.desk.mandates.length >= 32 ? no('BLOCKED', 'Too many people are acting for you.') : null,
     run(w, c, ctx) {
       w.desk.mandates = w.desk.mandates.filter(m => !m.scope.includes(c.scope)); const p = personOf(w, c.to);
       w.desk.mandates.push({ id: gov(w).nextMandate++, by: you(w), to: c.to, scope: [c.scope], fund: ['estate', 'house'].includes(c.scope) ? 'family' : 'public', ceiling: c.ceiling, reserve: c.reserve, except: [], report: c.report, review: w.day + 90, successor: null, log: [] });
@@ -236,4 +264,11 @@ export const orders = {
 const DUTY = Object.freeze({ spend: 'pay out what has been decreed, and sell from the open store on market days', works: 'see the works through', lease: 'see to the public land', market: 'see to stalls, measures and purchases', levy: 'call the roll', alarm: 'keep the watch', justice: 'hear small suits', rites: 'see that the feasts are kept', census: 'keep the rolls', estate: 'run the land', house: 'answer the door' });
 /** A mandate in one plain sentence. */
 export const sentence = (w, m) => `Have ${nameOf(w, m.to)} ${m.scope.map(s => DUTY[s]).join(', and ')}. Spend up to ${m.ceiling} coins at a time.${m.reserve ? ` Leave ${m.reserve} grain untouched.` : ''} ${{ after: 'Show me the account afterwards.', 'above-loss': 'Bring me anything grave, and anything dearer.', ask: 'Ask me first, while there is time.' }[m.report]}`;
+/** What a delegate would most likely do next, for the page that shows his instructions. Null when nothing of his is open. */
+export function likely(w, m, ctx) {
+  const c = openCases(w).find(x => isYours(w, x) && m.scope.includes(affairNow(w, x))), p = personOf(w, m.to); if (!c || !p) return null; const v = view(w, c);
+  if (collides(w, c)) return { title: v.title, answer: null, why: 'you have given your word to both sides' };
+  if (v.grave && m.report !== 'after') return { title: v.title, answer: null, why: 'it is too grave for him' };
+  const id = delegated(w, c, m, p, ctx); return { title: v.title, answer: id && v.options.find(o => o.id === id)?.label || null, why: 'it costs more than he may spend' };
+}
 export { memberOf, owe, affairNow };

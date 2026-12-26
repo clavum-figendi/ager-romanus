@@ -378,6 +378,9 @@ export function monthlyStory(w, ctx) {
     if (friend) Object.assign(friend, { name, favour: Math.round(friend.favour / 2) });
     ctx.report?.('politics', `${name} is the town’s patron`, how, 'significant');
   }
+  // Under a constitution people have lives and wishes of their own, troubles reach the desk by its own rules and nobody
+  // hands out goals or ranks: of all this only the recorded history of the town and its line of patrons goes on.
+  if (w.constitution) return;
   // People: a satisfied wish earns favour and gives way to a new one; a year's neglect costs favour.
   for (const p of st.people) {
     const name = nameOf(w, p.role), pool = ROLES[p.role].agendas;

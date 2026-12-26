@@ -9,6 +9,8 @@ import { ageOf, changeTie, divided, makePerson, tie, joined } from './people.js'
 import { PURPOSES, purposesOf, sumHouseholds } from './purposes.js';
 import { harvestDay } from './fields.js';
 import { contractable, hopeless, openContracts, tender, tendering } from './contracts.js';
+import { warmth } from './renown.js';
+import { countRead } from './matters-house.js';
 import { decreeFor, left, log, openDecrees, proposalIssue, propose } from './decrees.js';
 
 const gov = w => w.constitution;
@@ -67,33 +69,74 @@ export function candidates(w, office) {
   const keen = p => p.standing + (p.roles.includes('candidate') ? 12 : 0) + (p.past.includes(office) ? -14 : 0) + roll(w, `keen-${office}-${w.day}`, p.id, 25);
   return [...(own ? [own] : []), ...others.sort((a, b) => keen(b) - keen(a) || a.id.localeCompare(b.id)).slice(0, seats + 2)];
 }
+/** Names are given in so many days before a vote. From then on everybody knows who stands. */
+export const PROFESSED = 40;
+/** Who stands: those whose names were given in and who may still hold the office, and whoever your house puts up in the meantime. */
+export function runners(w, office) {
+  const ids = gov(w).field[office]; if (!ids) return candidates(w, office);
+  const own = yourCandidate(w, office), list = ids.map(id => personOf(w, id)).filter(p => p && p.household !== HOUSE && eligible(w, p, office)); return [...(own ? [own] : []), ...list];
+}
+function profess(w, office, ctx) {
+  const list = candidates(w, office); gov(w).field[office] = list.filter(p => p.household !== HOUSE).map(p => p.id); const own = list.find(p => p.household === HOUSE);
+  if (list.length) ctx.report('politics', `Names for ${titleIn(w, office)}`, `Given in before the magistrate: ${list.map(p => p.name).join(', ')}. ${own ? `${own.id === you(w) ? 'Yours is' : 'Your man is'} among them.` : 'Nobody of your house is among them.'} They vote in ${PROFESSED} days.`, own ? 'significant' : 'info');
+}
+/** Two men who ask for votes together. Each lends the other his friends, and answers for what the other does. */
+export const mateOf = (w, office) => personOf(w, gov(w).pairs[office]);
+export function pairIssue(w, office, person, no) {
+  const ours = yourCandidate(w, office), p = personOf(w, person); if (officeDef(w, office).seats < 2) return no('BLOCKED', 'There is only one place to fill.');
+  return !ours ? no('NOT_ASKED', 'Nobody of your house stands for it.') : gov(w).pairs[office] ? no('BLOCKED', 'Your man has his partner.') : !p || !runners(w, office).includes(p) || p.household === HOUSE ? no('NOT_ASKED', 'He is not standing.') : tie(p, HOUSE) < -10 ? no('NOT_ASKED', `${p.name} would rather lose.`) : null;
+}
+/** A lead of so much in a group is called safe. */
+const SAFE = 8;
+/** How the vote looks from outside: no roll of the day is in it, because nobody can know that. Null when your house does not stand. */
+export function prospects(w, office) {
+  const list = runners(w, office), ours = list.find(p => p.household === HOUSE); if (!ours || list.length < 2) return null;
+  const { seats } = officeDef(w, office), { kin, bound } = joined(w), friends = new Set([...kin, ...bound]), tally = new Map(list.map(c => [c.id, 0])), held = [], close = [], lost = [];
+  for (const u of units(w, holdersOf(w, office).find(h => h.until !== null)?.until ?? w.day).filter(u => u.come > 0 || u.id < 4)) {
+    const ranked = list.map(c => ({ c, s: appeal(w, u, c, office, [], friends, true) })).sort((a, b) => b.s - a.s || a.c.id.localeCompare(b.c.id)), at = ranked.findIndex(r => r.c === ours), edge = at < seats ? ranked[at].s - (ranked[seats]?.s ?? 0) : ranked[at].s - ranked[seats - 1].s;
+    ranked.slice(0, seats).forEach(r => tally.set(r.c.id, tally.get(r.c.id) + 1));
+    const speaker = w.people.filter(b => b.unit % 10 === u.id && b.roles.includes('broker')).sort((a, b) => tie(a, HOUSE) - tie(b, HOUSE) || a.id.localeCompare(b.id))[0]?.id ?? null;
+    (Math.abs(edge) < SAFE ? close : edge > 0 ? held : lost).push({ name: u.name, far: u.id >= 4 && u.come * 2 < u.men, speaker });
+  }
+  const place = [...tally].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).findIndex(([id]) => id === ours.id); return { ours: ours.id, place, seats, held, close, lost, rivals: list.filter(c => c !== ours).map(c => c.id) };
+}
+const PLACES = ['first', 'second', 'third', 'fourth', 'fifth'];
+/** The forecast in words: what is likely, and what it hangs on. Who broke his word last time is never told. */
+export function outlook(w, p) {
+  const all = p.held.length + p.close.length + p.lost.length, sure = p.held.length * 2 > all, hopeless = p.lost.length * 3 > all * 2, far = p.close.find(g => g.far) ?? p.held.find(g => g.far), hinge = p.close.find(g => g.speaker);
+  const first = hopeless ? 'He will not get in as things stand.' : sure ? `Likely ${PLACES[p.place] ?? 'last'}.` : `${p.place < p.seats ? 'In front' : 'Behind'}, and it could go either way.`;
+  return `${first} ${hinge ? `The group “${hinge.name}” is undecided, and listens to ${nameOf(w, hinge.speaker)}.` : ''} ${far ? `Vulnerable if the men from ${far.name.replace(/^The /, 'the ')} stay at home.` : ''}`.replace(/\s+/g, ' ').trim();
+}
 /** The ten groups that vote, with who sways each and how many of its men can come today. */
 export function units(w, day = w.day) {
   const country = w.country, votersIn = w.society.groups.filter(g => g.legalCondition !== 'enslaved' && ['roman', 'latin'].concat(recordOf(w).status === 'provincial-city' ? 'local' : []).includes(g.citizenship)).reduce((n, g) => n + g.count, 0), doy = day % YEAR, ripe = harvestDay(w), harvest = doy >= ripe - 50 && doy <= ripe;
   return Array.from({ length: 10 }, (_, i) => {
-    const d = i < 4 ? null : country[(i - 4) % Math.max(1, country.length)], men = d ? Math.floor((d.households.voters + d.households.settlers) * 4 / 4) : Math.floor(votersIn / 16);
-    const turnout = d ? fit(85 - d.daysFromTown * 18 - (harvest ? 30 : 0), 5, 85) : 75;
-    return { id: i, name: d ? d.name : ['By the forum', 'By the gate', 'The upper streets', 'The lower streets'][i], men, come: Math.floor(men * turnout / 100), mood: d?.mood ?? 50 };
+    const d = i < 4 ? null : country[(i - 4) % Math.max(1, country.length)], men = d ? d.households.voters + d.households.settlers : Math.floor(votersIn / 16);
+    const serving = d && w.constitution.muster && day - w.constitution.muster.day < 180 ? w.constitution.muster.away[d.id] : 0, turnout = d ? fit(85 - d.daysFromTown * 18 - (harvest ? 30 : 0), 5, 85) : 75;
+    return { id: i, name: d ? d.name : ['By the forum', 'By the gate', 'The upper streets', 'The lower streets'][i], men, come: Math.floor(Math.max(0, men - serving) * turnout / 100), mood: d?.mood ?? 50 };
   });
 }
 /** The most that friends can do for one man in one group: beyond that the group thinks for itself. */
 const SWAY = 14;
 /** What a group's men make of a candidate, and whose word moved them. */
-function appeal(w, u, c, office, swayed, friends) {
-  let score = Math.floor(c.standing * 2 / 3) + Math.floor(c.skills.speech / 5) + (c.past.includes(office) ? 6 : 0) + roll(w, `poll-${office}-${w.day}-${u.id}`, c.id, PRIOR) + roll(w, `talk-${office}-${w.day}`, c.id, TALK), sway = 0;
+function appeal(w, u, c, office, swayed, friends, guess = false) {
+  let score = Math.floor(c.standing * 2 / 3) + Math.floor(c.skills.speech / 5) + (c.past.includes(office) ? 6 : 0) + (guess ? PRIOR + TALK >> 1 : roll(w, `poll-${office}-${w.day}-${u.id}`, c.id, PRIOR) + roll(w, `talk-${office}-${w.day}`, c.id, TALK)), sway = 0;
+  const mate = mateOf(w, office), other = !mate ? null : c.household === HOUSE ? mate.household : c === mate ? HOUSE : null, named = c.id === you(w);
+  if (other) score += 4;
   // A colonist house of good name is not a stranger at the poll.
   if (c.household === HOUSE) score += 5;
   // Whoever governed is judged by how the group fares.
   if (officesOf(w, c.id).length) score += Math.trunc((w.factions[0].support - 50) / 6);
   for (const b of w.people) if (b.unit % 10 === u.id && b.id !== c.id && (b.roles.includes('broker') || b.roles.includes('council'))) {
-    const weight = b.roles.includes('broker') ? 3 : 1, favour = Math.trunc(tie(b, c.household) / 4) + (b.interest === c.interest ? 5 : 0) + (gov(w).agreements[b.id] === c.id ? 16 : 0) + (c.household === HOUSE && friends.has(b.id) ? 16 : 0), v = Math.trunc(favour * weight / 2);
+    const weight = b.roles.includes('broker') ? 3 : 1, favour = Math.trunc(tie(b, c.household) / 4) + (b.interest === c.interest ? 5 : 0) + (gov(w).agreements[b.id] === c.id ? 16 : 0) + (c.household === HOUSE && friends.has(b.id) ? 16 : 0) + (other ? Math.trunc(tie(b, other) / 8) : 0) + (named ? warmth(w, b.interest) : 0), v = Math.trunc(favour * weight / 2);
     sway += v; if (v) swayed.push({ person: b.id, for: c.id, weight: v });
   }
-  return score + fit(sway, -SWAY, SWAY);
+  // Where few of a group have come to town, the few who speak for it count for more.
+  const cap = u.come * 2 < u.men ? SWAY + 6 : SWAY; return score + fit(sway, -cap, cap);
 }
 /** The vote for an office. Each group has one vote for each seat; the groups are invented, since no source says how these towns voted. */
 export function poll(w, office, ctx) {
-  const def = officeDef(w, office), list = candidates(w, office), seats = def.seats; if (!list.length) return false;
+  const def = officeDef(w, office), given = runners(w, office), list = given.length ? given : candidates(w, office), seats = def.seats; if (!list.length) return false;
   const { kin, bound } = joined(w), friends = new Set([...kin, ...bound]), swayed = [], read = [], tally = Object.fromEntries(list.map(c => [c.id, { units: 0, score: 0 }])), groups = units(w).filter(u => u.come > 0 || u.id < 4);
   for (const u of groups) {
     const ranked = list.map(c => ({ c, s: appeal(w, u, c, office, swayed, friends) })).sort((a, b) => b.s - a.s || a.c.id.localeCompare(b.c.id));
@@ -106,7 +149,8 @@ export function poll(w, office, ctx) {
   gov(w).polls.push(result); if (gov(w).polls.length > 12) gov(w).polls.shift();
   for (const h of [...holdersOf(w, office)]) layDown(w, office, h);
   for (const c of won) install(w, office, c.id, w.day, ctx);
-  delete gov(w).standing[office]; for (const k of Object.keys(gov(w).agreements)) if (won.concat(order).some(c => c.id === gov(w).agreements[k])) delete gov(w).agreements[k];
+  const beaten = ours && !won.includes(ours); if (beaten) gov(w).beaten = { office, day: w.day, by: won.map(c => c.id) }; else if (ours && gov(w).beaten?.office === office) gov(w).beaten = null;
+  delete gov(w).standing[office]; delete gov(w).field[office]; delete gov(w).pairs[office]; for (const k of Object.keys(gov(w).agreements)) if (won.concat(order).some(c => c.id === gov(w).agreements[k])) delete gov(w).agreements[k];
   const lost = ours && !won.includes(ours), title = titleOf(w, office);
   ctx.report('politics', `${title}: ${won.map(c => c.name).join(' and ')}`, `${ours ? lost ? `${ours.name} came ${['first', 'second', 'third', 'fourth', 'fifth'][order.indexOf(ours)] ?? 'last'}, with ${tally[ours.id].units} of ${groups.length} groups. ${why(w, result, ours.id)}` : `${ours.name} carried ${tally[ours.id].units} of ${groups.length} groups. ${why(w, result, ours.id)}` : `They carried ${won.map(c => tally[c.id].units).join(' and ')} of ${groups.length} groups.`} Holding no office is an ordinary year: the council, your land and your friends remain.`.replace(ours && !lost || !ours ? / Holding no office.*$/ : /$^/, ''), ours ? 'significant' : 'info');
   return true;
@@ -154,9 +198,10 @@ function nextCount(w) { let year = yearNow(w); while (year % 5 !== 4) year--; re
 
 /** The daily round: seats that fall empty, votes that fall due, and the change of phase at the end of a day. */
 export function officesDay(w, ctx) {
-  const g = gov(w);
+  const g = gov(w); succession(w, ctx);
   for (const id of phaseOf(w).offices) {
-    const def = officeDef(w, id), list = holdersOf(w, id);
+    const def = officeDef(w, id), list = holdersOf(w, id), votes = def.filledBy === 'election' || def.filledBy === 'meeting';
+    const next = def.term.kind === 'every' ? g.censusDue : list.find(h => h.until !== null)?.until ?? null; if (votes && next !== null && next > w.day && next - w.day <= PROFESSED && !g.field[id]) profess(w, id, ctx);
     for (const h of [...list]) if (!personOf(w, h.holder)) { g.offices[id] = holdersOf(w, id).filter(x => x !== h); }
     if (def.term.kind === 'every') {
       for (const h of [...holdersOf(w, id)]) if (h.until <= w.day) layDown(w, id, h);
@@ -172,6 +217,15 @@ export function officesDay(w, ctx) {
   }
 }
 
+/** Ten days after a lost vote the winner goes through what you left behind. A friend carries it on, a cool man puts his own name on it, an enemy stops it, and a man with a grudge and a reason asks for your accounts. */
+function succession(w, ctx) {
+  const b = gov(w).beaten; if (!b || w.day !== b.day + 10) return; const winner = b.by.map(id => personOf(w, id)).find(Boolean); if (!winner) return;
+  const feeling = tie(winner, HOUSE), yours = gov(w).decrees.filter(d => !d.closed && d.proposer === you(w) && !STANDING.has(d.terms.purpose) && (d.budget === 0 || d.spent * 2 < d.budget)), d = yours[0];
+  if (d && feeling < -10) { d.closed = true; ctx.report('politics', `${winner.name} stops your plan`, `${PURPOSES[d.terms.purpose].name}: it was decreed on your motion, and is not going to happen. The money stays in the chest, he says, and lets that sound like a virtue.`, 'significant'); }
+  else if (d && feeling < 25) { d.proposer = winner.id; ctx.report('politics', `${winner.name} takes over your plan`, `${PURPOSES[d.terms.purpose].name} will be done, and his name will be on it. He has thanked you in passing.`, 'significant'); }
+  else if (d) ctx.report('politics', `${winner.name} carries your plan on`, `${PURPOSES[d.terms.purpose].name}. When he speaks of it he says whose idea it was.`);
+  if (feeling < -20 && (gov(w).gifts > 0 || gov(w).episodes.some(e => e.conflict))) ctx.open('accusation', { rival: winner.id });
+}
 // ── From one form of government to another ──
 const mules = w => w.settlement.realm;
 /** Facts are worked out from the world and never stored. */
@@ -201,7 +255,7 @@ export function change(w, t, ctx) {
   const g = gov(w), rec = recordOf(w), before = phaseOf(w), old = g.offices, held = officesOf(w, you(w)), then = g.phase;
   for (const [id, list] of Object.entries(old)) if (!rec.phases[t.to].offices.includes(id) || !t.keepsHolders) for (const h of [...list]) layDown(w, id, h);
   const kept = t.keepsHolders ? Object.fromEntries(Object.entries(g.offices).filter(([id]) => rec.phases[t.to].offices.includes(id))) : {};
-  g.phase = t.to; g.since = w.day; g.offices = {}; g.grants = {};
+  g.phase = t.to; g.since = w.day; g.offices = {}; g.grants = {}; g.field = {}; g.pairs = {}; g.beaten = null;
   for (const id of phaseOf(w).offices) { g.offices[id] = kept[id] ?? []; if (!before.offices.includes(id)) g.opened[id] = w.day; }
   g.motions = g.motions.filter(m => affairs(w)[m.affair].decide.length); for (const d of g.decrees) if (!affairs(w)[d.affair].carryOut.length) d.closed = true;
   // Those who came from Rome go home, unless the new order keeps them.
@@ -261,6 +315,8 @@ export function execute(w, d, person, ctx) {
     case 'purchase': { const i = [...w.neighbors.keys()].sort((a, b) => w.neighbors[a].price - w.neighbors[b].price || a - b).find(i => ctx.may(w, person, { type: 'import', neighbor: i, quantity: 200 }).ok); if (i !== undefined) act({ type: 'import', neighbor: i, quantity: 200 }); if (left(d).coins < 100) close(d); return; }
     case 'measures': case 'rents': case 'running': case 'suits': case 'roll': case 'plots': case 'yards': return;                // these work by being in force (revenue.js, country.js)
     case 'levy': { let sum = 0; for (const c of w.cohorts) { const q = Math.floor(c.wealth * (c.id === 3 ? 3 : 2) / 100); c.wealth -= q; sum += q; } w.treasury += sum; w.stats.taxCollected += sum; ctx.report('economy', 'The special levy is collected', `${sum} coins, by property.`, 'significant'); return close(d); }
+    // In danger somebody speaks the words before the people: what is vowed, by whom, and before which witness.
+    case 'vow': if (!w.settlement.realm.vow && act({ type: 'realm.vow', act: 'make' })) { const me = personOf(w, person), witness = w.people.filter(p => p.id !== person && p.roles.includes('council')).sort((a, b) => b.standing - a.standing || a.id.localeCompare(b.id))[0]; gov(w).vowed = { by: person, name: me?.name ?? titleOf(w, person), witness: witness?.name ?? 'the whole people', day: w.day }; } else if (w.settlement.realm.vow && w.settlement.realm.vow.due - w.day < 120 && left(d).coins >= 300 && act({ type: 'realm.vow', act: 'fulfil' })) { gov(w).vowed = null; close(d); } return;
     case 'strike': pay(w, d, Math.min(left(d).coins, 80)); w.treasury += 220; w.settlement.world.repute = fit(w.settlement.world.repute + 2, 0, 100); return close(d);
     case 'watch': if (w.settlement.realm.garrison < 40) act({ type: 'realm.garrison', size: Math.min(40, w.settlement.realm.garrison + Math.min(40, w.labor)) }); return;
     case 'feast': if (act({ type: 'festival' })) close(d); return;
@@ -297,6 +353,6 @@ export function enrol(w, person, ctx) {
   for (const p of out) p.roles = p.roles.filter(r => r !== 'council').concat('struck');
   for (let i = 0; i < out.length; i++) makePerson(w, { roles: ['council'], interest: divided(w) ? ['old', 'landed'].includes(c.interest) && i !== 1 ? 'old' : 'new' : c.interest, ties: { [c.household]: 25, [HOUSE]: c.household === HOUSE ? 40 : Math.trunc(tie(c, HOUSE) / 3) } });
   w.people = w.people.filter(p => !p.roles.includes('struck') || w.obligations.some(o => o.settled === null && (o.debtor === p.id || o.creditor === p.id)));
-  gov(w).counted = w.day; ctx.report('politics', 'The council is enrolled', `${c.name} reads out the list. ${out.length} names are missing, and ${out.length} are new.`, 'significant');
+  countRead(w, person, ctx); gov(w).counted = w.day; ctx.report('politics', 'The council is enrolled', `${c.name} reads out the list. ${out.length} names are missing, and ${out.length} are new.`, 'significant');
 }
 export { rights, decreeFor, changeTie, voters };

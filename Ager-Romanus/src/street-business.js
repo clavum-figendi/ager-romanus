@@ -3,6 +3,7 @@
 import {rememberHearing} from './residents.js';
 import {foodSummary} from './food-summary.js';
 import {docketCase,DOCKET,sittingToday} from './docket.js';
+import { notYours } from './polity/state.js';
 
 const option=(name,coins,food,people,council)=>({name,coins,food,people,council});
 const grain={
@@ -66,7 +67,7 @@ export function streetCase(w){
 export function caseIssue(w,c){
  const h=streetCase(w);
  if(!h||h.wait||h.site!==c.site||h.stage!==c.stage)return 'The case is not before the council.';
- if(!w.authority.spend)return 'Only the magistrate can settle this case.';
+ if(!w.authority.spend)return notYours(w,'justice')??'Only the magistrate can settle this case.';
  const o=h.options[c.choice-1];
  return w.grain<o.food?'Insufficient public grain.':w.treasury<o.coins?'Insufficient coin.':'';
 }
@@ -108,7 +109,7 @@ export function patrol(w){
  return c?patrolPath(w.map,c.tile,c.to):[];
 }
 export function gateIssue(w,c){
- if(!w.authority.levy||!w.authority.spend)return 'Only the magistrate may post the watch.';
+ if(!w.authority.levy||!w.authority.spend)return notYours(w,'alarm')??'Only the magistrate may post the watch.';
  if(w.settlement.world.threats.some(t=>t.arrives-w.day<=4))return 'The watch is in contact.';
  if(c.type==='civic.patrol'){
   if(w.constitution)return 'One order posts every night crew here.';

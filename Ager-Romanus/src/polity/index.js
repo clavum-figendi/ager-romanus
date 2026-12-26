@@ -6,10 +6,10 @@ import { changeGroupWealth, reconcileSociety, splitTenantFamily, publishSociety 
 import { REALM_PETITIONS } from '../realm.js';
 import { WORLD_PETITIONS } from '../settlement-world.js';
 import { AFFAIRS, CONSTITUTION_REVISION, HOUSE, YEAR, affairs, councilId, dutiesNow, fit, governed, holdersOf, inTown, isOffice, nameOf, officeDef, officesOf, personOf, phaseOf, recordFor, recordOf, rights, titleIn, titleOf, voters, whoDecides, yearNow, you, yourOffices } from './state.js';
-import { changeTie, obligationsDay, owe, peopleYear, seedPeople, syncHouse, syncRivals, tie } from './people.js';
+import { changeTie, nameFarms, obligationsDay, owe, peopleYear, seedPeople, syncHouse, syncRivals, tie } from './people.js';
 import { PURPOSES, poorFood, standing } from './purposes.js';
-import { block, bridge, byFamily, carry, decreesDay, gate, left, no, openDecrees, proposalIssue, propose } from './decrees.js';
-import { candidates, carrier, change, eligible, execute, STANDING, enrol, officesDay, programme, seedOffices, standingMonth, transitionDue } from './government.js';
+import { affairOf, oathIssue, block, bridge, byFamily, carry, decreesDay, gate, left, no, openDecrees, proposalIssue, propose } from './decrees.js';
+import { candidates, carrier, change, eligible, execute, STANDING, enrol, officesDay, pairIssue, programme, seedOffices, standingMonth, transitionDue } from './government.js';
 import { countryHarvest, countryMonth, marketDay, seedCountry } from './country.js';
 import { FIELD_ORDER, harvestDay, sowing, validateFields } from './fields.js';
 import { contractable, contractsDay, tender, validateContracts } from './contracts.js';
@@ -17,11 +17,18 @@ import { seedUnrest, unrestMonth, validateUnrest } from './unrest.js';
 import { billetsDay, receiptsDay, validateBillets } from './billets.js';
 import { audienceDay, referredDay, validateAudience } from './audience.js';
 import { STAKE, heirsDay, merchantsDay, merchantsMonth, seedMerchants, validateMerchants } from './merchants.js';
-import { FAMILIA_ACTS, familiaIssue, familiaMonth, familiaYear, runFamilia, seedFamilia } from './familia.js';
+import { FAMILIA_ACTS, familiaIssue, familiaMonth, familiaYear, runFamilia, seedFamilia, validateFamilia, willRead } from './familia.js';
 import { revenueMonth } from './revenue.js';
 import { yardsMonth, regardMonth, regardYear, seedRegard, validateRegard } from './regard.js';
 import { armyRations, dealersDay } from './dealers.js';
-import { agents, book, caseOfDecision, deskDay, firstFree, freeParts, hoursOf, open, openCases, orders as deskOrders, settleCase, slot } from './desk.js';
+import { ESTATE_ORDER, balance, estateDay, newEstate, validateEstate } from './estate.js';
+import { knownFor, newRenown, renownYear, seen, seenAt, validateRenown } from './renown.js';
+import { validateCustom } from './custom.js';
+import { NEIGHBOUR_ORDER, neighboursMonth, seedNeighbours, validateNeighbours } from './neighbours.js';
+import { musterDay, validateMuster } from './muster.js';
+import { sidesDay } from './matters-house.js';
+import { sacredDay } from './matters-world.js';
+import { agents, book, caseOfDecision, deskDay, likely, firstFree, freeParts, hoursOf, open, openCases, orders as deskOrders, settleCase, slot } from './desk.js';
 import { end, fall, famineMonth, fateMonth, goOn, mayGoOn, sack, warn } from './fates.js';
 
 export { governed, CONSTITUTION_REVISION };
@@ -51,7 +58,7 @@ export function payFamily(w, coins) {
 }
 const context = (w, base) => {
   const ctx = {
-    report: base.report, refresh: base.refresh, purse, pay: payFamily, buildings: getBuildings, syncHouse,
+    report: base.report, refresh: base.refresh, known: (kind, n) => seen(w, kind, n), purse, pay: payFamily, buildings: getBuildings, syncHouse,
     open: (kind, data) => open(w, kind, data, ctx), fall: (what, kind, text) => fall(w, what, kind, text, ctx),
     may: (x, person, c, proxy) => gate(x, person, c, () => core.validate(x, c), { ...ctx, proxy }), 
     act: (x, person, c, proxy) => { const pass = gate(x, person, c, () => core.validate(x, c), { ...ctx, proxy }); return pass.ok ? carry(x, person, c, pass, () => core.apply(x, c), ctx) : pass; },
@@ -70,6 +77,13 @@ const FULL = Object.freeze({ construct: true, spend: true, tax: true, trade: tru
 function whole(w, run) { const kept = w.authority; w.authority = { ...FULL }; try { return run(); } finally { w.authority = kept; } }
 
 // ── The beginning ──
+/** What later versions added to the record of a town. A new campaign and one from an older release are completed by the same lines. */
+export function completePolity(w) {
+  const g = w.constitution; if (!g) return;
+  for (const [k, v] of Object.entries({ estate: newEstate, renown: newRenown, field: () => ({}), pairs: () => ({}), beaten: () => null, tokens: () => [], guardian: () => null, hidden: () => null, sided: () => null, sacred: () => null, vowed: () => null, muster: () => null, light: () => 0, nextRule: () => 0, readied: () => null, leaders: () => w.neighbors && w.peers ? seedNeighbours(w) : [] })) g[k] ??= v();
+  if (w.desk) w.desk.rules ??= [];
+  if (w.familia) { w.familia.deputy ??= null; for (const m of w.familia.members) m.willed ??= false; }
+}
 export function beginPolity(w, options, base) {
   if (!Object.hasOwn(options, 'constitutionRevision')) return;
   if (options.constitutionRevision !== CONSTITUTION_REVISION || !w.peers) throw new Error('A constitution needs constitution-v1 and civic-v7');
@@ -78,13 +92,14 @@ export function beginPolity(w, options, base) {
   w.constitution = { version: 1, id: rec.id, phase: rec.firstPhase, since: 0, offices: {}, opened: {}, decrees: [], requests: [], motions: [], votes: [], polls: [], changes: [], grants: {}, agreements: {}, standing: {}, sent: [], romans: [], tried: {}, episodes: [], diverged: [], hulls: [], wrecked: 0,
     dealt: { day: 0, country: 0, dealers: 0, short: 0 }, rationed: 0, nextPerson: 0, nextDebt: 0, nextMotion: 0, nextDecree: 0, nextRequest: 0, nextCase: 0, nextMandate: 0, romeDays: core.romeDays(w), service: 55, seedOwed: 0, arrivals: { town: 0, country: 0 }, newcomers: 0, left: 0, foreclosed: 0, labourDays: 0, revenue: 0, thinSince: null, censusDue: null, counted: null, auditDue: null, gifts: 0, fraud: 0, convictions: 0, roof: 0, roofer: null, water: 0, ditch: 0, titles: 0, archive: null, famine: 0, unsown: 0, peak: w.population,
     contracts: [], nextContract: 0, unrest: seedUnrest(), billet: null, receipts: [], audience: null, referred: null, reapers: null, merchants: [], cargoes: [], stakes: [], nextCargo: 0, justice: 50, regard: null, springs: 0 };
-  Object.assign(w, { desk: { cases: [], mandates: [] }, agenda: [], people: [], obligations: [], country: [], familia: null, fate: { town: null, house: null, warnings: [], past: [], over: false } });
+  completePolity(w); Object.assign(w, { desk: { cases: [], mandates: [], rules: [] }, agenda: [], people: [], obligations: [], country: [], familia: null, fate: { town: null, house: null, warnings: [], past: [], over: false } });
   // Your house is a household with a purse of its own, not the pooled cash of the landed.
   const landed = w.society.groups.filter(g => g.cohort === 3 && g.legalCondition === 'freeborn').sort((a, b) => b.count - a.count)[0], heads = Math.max(1, Math.min(HOUSE_HEADS, landed.count - 1)), before = w.society.nextGroup;
   splitTenantFamily(w, landed.id, `The house of ${player(w).name.split(' ')[1] ?? player(w).name}`, heads);
   const mine = w.society.groups.find(g => g.id === `g${before}`), share = Math.floor((landed.wealth + mine.wealth) / PURSE_SHARE); landed.wealth += mine.wealth - share; mine.wealth = share; player(w).group = mine.id; mine.tenure = 'owner';
   // One of the estates of the landed is yours, with its crop.
   const farm = w.society.tenures.find(t => t.owner === landed.id && !t.tenant); if (farm) farm.owner = mine.id; publishSociety(w);
+  if (['command-post', 'provincial-city'].includes(rec.status)) nameFarms(w);
   seedPeople(w); seedCountry(w); seedOffices(w); seedFamilia(w); seedMerchants(w);
   if (affairs(w).spend.decide.length) openingDecrees(w);
   if (rec.player.office) w.constitution.auditDue = holdersOf(w, rec.player.office).find(h => h.holder === you(w))?.until ?? null; if (w.constitution.auditDue) w.constitution.auditDue -= 6;
@@ -99,9 +114,8 @@ const actor = (w, ids) => ids.filter(id => isOffice(w, id)).flatMap(id => holder
 /** Townspeople for the first day, by the record, spread over the four strata as they stand. */
 export function scaleTown(w, options, content) {
   if (!Object.hasOwn(options, 'constitutionRevision')) return; const rec = recordFor(options, w.startYearBCE, content); if (!rec) return;
-  const total = rec.people.filter(g => g.lives === 'town' && !/^New (settlers|families)/.test(g.name)).reduce((n, g) => n + g.count, 0), now = w.cohorts.reduce((n, c) => n + c.count, 0), shares = SHARES[rec.id] ?? SHARES[rec.status] ?? SHARES.default;
+  const total = rec.people.filter(g => g.lives === 'town' && !/^New (settlers|families)/.test(g.name)).reduce((n, g) => n + g.count, 0), shares = SHARES[rec.id] ?? SHARES[rec.status] ?? SHARES.default;
   let rest = total; for (const [i, c] of w.cohorts.entries()) { const n = i === 3 ? rest : Math.floor(total * shares[i] / 100); rest -= n; const old = c.count; c.count = Math.max(4, n); for (const k of ['wealth', 'debt', 'inventory']) c[k] = Math.floor(c[k] * c.count / Math.max(1, old)); }
-  void now;
 }
 /** Smallholders and labourers, tenants, artisans and freed people, and the landed, in the hundred. Invented, but no longer the same everywhere. */
 const SHARES = Object.freeze({ default: [52, 31, 11, 6], 'latin-colony': [54, 28, 10, 8], 'command-post': [58, 24, 14, 4], 'provincial-city': [44, 32, 14, 10], 'cosa-197': [50, 26, 10, 14], 'cosa-218': [52, 28, 8, 12], 'corinth-44': [36, 14, 44, 6], 'puteoli-105': [34, 22, 36, 8], 'narbo-118': [48, 24, 22, 6], 'sinope-45': [42, 32, 18, 8], 'ostia-240': [50, 26, 18, 6], 'ostia-218': [46, 26, 22, 6], 'ostia-240-harbour': [46, 24, 24, 6] });
@@ -123,23 +137,30 @@ function syncName(w) { const p = personOf(w, you(w)); if (p) { p.name = player(w
 // ── The day ──
 export function polityDay(w, base) {
   const ctx = context(w, base), g = w.constitution, doy = w.day % YEAR; if (w.fate.over) { publish(w); return; }
-  syncHouse(w); if (w.day % 30 === 1) syncRivals(w);
+  mourn(w, syncHouse(w), ctx); if (w.day % 30 === 1) syncRivals(w);
   if (g.auditDue !== null && w.day > g.auditDue) g.auditDue = null;
   deskDay(w, ctx); decreesDay(w, ctx); officesDay(w, ctx); obligationsDay(w, ctx);
-  contractsDay(w, ctx); billetsDay(w, ctx); receiptsDay(w, ctx); audienceDay(w, ctx); referredDay(w, ctx); merchantsDay(w, ctx);
+  contractsDay(w, ctx); billetsDay(w, ctx); receiptsDay(w, ctx); audienceDay(w, ctx); referredDay(w, ctx); merchantsDay(w, ctx); estateDay(w, ctx); musterDay(w, ctx); sidesDay(w, ctx); sacredDay(w, ctx);
   if (w.day % 8 === 0) { marketDay(w); dealersDay(w); }
   if (doy === harvestDay(w)) countryHarvest(w, ctx);
   if (doy === SOWING) sowing(w, ctx);
   if (w.day % 30 === 0) {
-    programme(w, ctx); countryMonth(w, ctx); revenueMonth(w); armyRations(w, ctx); familiaMonth(w); standingMonth(w); famineMonth(w, ctx); fateMonth(w, ctx, standing); estateMonth(w); unrestMonth(w, ctx); merchantsMonth(w, ctx); yardsMonth(w); regardMonth(w, ctx); letter(w, ctx);
+    programme(w, ctx); countryMonth(w, ctx); revenueMonth(w); armyRations(w, ctx); familiaMonth(w); standingMonth(w); famineMonth(w, ctx); fateMonth(w, ctx, standing); estateMonth(w); unrestMonth(w, ctx); merchantsMonth(w, ctx); yardsMonth(w); regardMonth(w, ctx); neighboursMonth(w, ctx); letter(w, ctx);
     const mine = yourOffices(w).map(o => holdersOf(w, o).find(h => h.holder === you(w)).until).filter(Boolean); if (mine.length && officeAnswers(w)) g.auditDue = Math.min(...mine) - 6;
   }
-  if (doy === 0) { regardYear(w, ctx); peopleYear(w, ctx); familiaYear(w, ctx); dutiesYear(w, ctx); }
+  if (doy === 0) { regardYear(w, ctx); peopleYear(w, ctx); familiaYear(w, ctx); dutiesYear(w, ctx); renownYear(w); }
   const counters = affairs(w).census.carryOut.filter(id => isOffice(w, id)).flatMap(id => holdersOf(w, id)); if (counters[0] && w.day === counters[0].from + 60 && ['censor', 'commissioners'].some(id => affairs(w).census.carryOut.includes(id))) enrol(w, counters[0].holder, ctx);
   if (recordOf(w).id === 'placentia-218' && yearNow(w) === 200 && doy === 90) sack(w, ctx, standing);
   heirsDay(w);
   const t = transitionDue(w); if (t) change(w, t, ctx);
   publish(w);
+}
+/** Somebody of the house has died: how he is buried is your business, his will is read, and if no grown man is left somebody must lend the house his authority. */
+function mourn(w, gone, ctx) {
+  const dead = gone.find(p => p.roles.includes('head')) ?? gone[0]; if (!dead) return; const heir = personOf(w, you(w));
+  ctx.open('funeral', { name: dead.name, high: dead.past.length > 0 || dead.roles.includes('head') });
+  if (!dead.roles.includes('head')) return;
+  willRead(w, ctx); if (heir && (heir.sex === 'f' || w.day - heir.born < 17 * YEAR)) ctx.open('guardian', {});
 }
 const officeAnswers = w => yourOffices(w).some(id => affairs(w).spend.carryOut.includes(id) || affairs(w).spend.decide.includes(id));
 /** Your bailiff sells what the farm can spare, and looks after it as well as he can. Nobody in charge costs a little every month. */
@@ -203,7 +224,7 @@ export const ORDERS = {
     },
   },
   'polity.vote': { syntax: c => keys(c, 3) && int(c.motion, 0, 1e9) && typeof c.yes === 'boolean', parts: () => 0, issue: (w, c) => { const m = w.constitution.motions.find(x => x.id === c.motion); return !m ? no('NOT_ASKED', 'It has been settled.') : !inTown(w, you(w)) ? no('NOT_PRESENT', 'A voice counts only where it is heard.') : !rights(w, you(w), m.affair).votes && !rights(w, you(w), m.affair).decides ? no('NO_OFFICE', `${whoDecides(w, m.affair)} settle this.`) : null; }, run(w, c) { w.constitution.motions.find(x => x.id === c.motion).pledges[you(w)] = c.yes ? 30 : -30; } },
-  'polity.block': { syntax: c => keys(c, 2) && int(c.decree, 0, 1e9), parts: () => 1, issue: (w, c) => { const d = w.constitution.decrees.find(x => x.id === c.decree && !x.closed); return !d ? no('NO_DECREE', 'There is no such decree.') : !rights(w, you(w), d.affair).block ? no('NO_OFFICE', 'You have no right to forbid this.') : !inTown(w, you(w)) ? no('NOT_PRESENT', 'A veto is spoken in person.') : d.spent ? no('BLOCKED', 'It has begun.') : null; }, run: (w, c, ctx) => block(w, you(w), w.constitution.decrees.find(x => x.id === c.decree), ctx) },
+  'polity.block': { syntax: c => keys(c, 2) && int(c.decree, 0, 1e9), parts: () => 1, issue: (w, c) => { const d = w.constitution.decrees.find(x => x.id === c.decree && !x.closed); return !d ? no('NO_DECREE', 'There is no such decree.') : !rights(w, you(w), d.affair).block ? no('NO_OFFICE', 'You have no right to forbid this.') : !inTown(w, you(w)) ? no('NOT_PRESENT', 'A veto is spoken in person.') : d.spent ? no('BLOCKED', 'It has begun.') : oathIssue(w, d); }, run: (w, c, ctx) => block(w, you(w), w.constitution.decrees.find(x => x.id === c.decree), ctx) },
   'polity.stand': { syntax: c => keys(c, 3) && text(c.office) && text(c.person), parts: () => 0, issue: (w, c) => { const p = personOf(w, c.person); return !phaseOf(w).offices.includes(c.office) ? no('NO_OFFICE', 'There is no such office here.') : !['election', 'meeting'].includes(officeDef(w, c.office).filledBy) ? no('NO_OFFICE', 'Nobody is elected to it.') : c.person === 'nobody' ? null : !p || p.household !== HOUSE || p.roles.includes('household') ? no('NOT_ASKED', 'Only a man of your house can stand in its name.') : !eligible(w, p, c.office) ? no('NO_OFFICE', `He may not stand${officeDef(w, c.office).requires.length ? `: he must have been ${officeDef(w, c.office).requires.map(r => titleIn(w, r)).join(' and ')} first` : ''}.`) : null; }, run(w, c, ctx) { w.constitution.standing[c.office] = c.person; ctx.report('politics', c.person === 'nobody' ? 'Your house will not stand' : `${nameOf(w, c.person)} will stand`, titleOf(w, c.office)); } },
   // A canvass is walked: one conversation at a time.
   'polity.canvass': {
@@ -219,8 +240,16 @@ export const ORDERS = {
     },
   },
   // Going to see a district takes days for the far ones; you know it afterwards.
-  'polity.inspect': { syntax: c => keys(c, 2) && int(c.district, 0, 15), parts: (w, c) => (w.country[c.district]?.daysFromTown ?? 1) ? 4 : 2, issue: (w, c) => !w.country[c.district] ? no('NOT_ASKED', 'There is no such place.') : !inTown(w, you(w)) ? no('NOT_PRESENT', 'You are away.') : null, run(w, c, ctx) { const d = w.country[c.district]; d.lastSeen = w.day; d.mood = fit(d.mood + 3, 0, 100); personOf(w, you(w)).skills.farming = fit(personOf(w, you(w)).skills.farming + 1, 0, 100); for (const p of w.people) if (p.unit - 4 === d.id) changeTie(p, HOUSE, 6); ctx.report('agriculture', `You ride out to ${d.name}`, `Bread for ${Math.floor(d.grain / Math.max(1, Object.values(d.households).reduce((a, b) => a + b, 0) * 3))} months. ${d.debt ? `They owe ${d.debt}.` : 'They owe nothing.'}`); } },
+  'polity.inspect': { syntax: c => keys(c, 2) && int(c.district, 0, 15), parts: (w, c) => (w.country[c.district]?.daysFromTown ?? 1) ? 4 : 2, issue: (w, c) => !w.country[c.district] ? no('NOT_ASKED', 'There is no such place.') : !inTown(w, you(w)) ? no('NOT_PRESENT', 'You are away.') : null, run(w, c, ctx) { const d = w.country[c.district]; d.lastSeen = w.day; d.mood = fit(d.mood + 3, 0, 100); seen(w, 'farmer', 3); personOf(w, you(w)).skills.farming = fit(personOf(w, you(w)).skills.farming + 1, 0, 100); for (const p of w.people) if (p.unit - 4 === d.id) changeTie(p, HOUSE, 6); ctx.report('agriculture', `You ride out to ${d.name}`, `Bread for ${Math.floor(d.grain / Math.max(1, Object.values(d.households).reduce((a, b) => a + b, 0) * 3))} months. ${d.debt ? `They owe ${d.debt}.` : 'They owe nothing.'}`); } },
   'polity.field': { ...FIELD_ORDER, syntax: c => FIELD_ORDER.syntax(c, keys, int), issue: (w, c) => FIELD_ORDER.issue(w, c, no) },
+  'polity.estate': { ...ESTATE_ORDER, syntax: c => ESTATE_ORDER.syntax(c, keys, text), issue: (w, c) => ESTATE_ORDER.issue(w, c, no, purse(w)) },
+  'polity.neighbour': { ...NEIGHBOUR_ORDER, syntax: c => NEIGHBOUR_ORDER.syntax(c, keys, int), issue: (w, c) => NEIGHBOUR_ORDER.issue(w, c, no, purse(w)) },
+  // Two who stand together: you speak for him, and he for your man. It is a promise like any other.
+  'polity.pair': {
+    syntax: c => keys(c, 3) && text(c.office) && text(c.person), parts: () => 1,
+    issue: (w, c) => !phaseOf(w).offices.includes(c.office) ? no('NO_OFFICE', 'There is no such office here.') : !inTown(w, you(w)) ? no('NOT_PRESENT', 'You must meet him.') : pairIssue(w, c.office, c.person, no),
+    run(w, c, ctx) { const p = personOf(w, c.person); w.constitution.pairs[c.office] = p.id; changeTie(p, HOUSE, 8); owe(w, you(w), p.id, 'support', { open: true, due: w.day + 400 }); ctx.report('politics', `${p.name} asks for votes beside your man`, 'You walk round the forum together. His friends greet you, and yours greet him, and his enemies have noticed it as well.', 'significant'); },
+  },
   'polity.stake': { ...STAKE, syntax: c => STAKE.syntax(c, keys, int, text), issue: (w, c) => STAKE.issue(w, c, no, purse(w)) },
   'polity.household': { syntax: c => keys(c, 4) && FAMILIA_ACTS.includes(c.act) && typeof c.person === 'string' && typeof c.value === 'string' && c.person.length < 20 && c.value.length < 20, parts: (w, c) => c.act === 'free' ? 1 : 0, issue: (w, c) => familiaIssue(w, c, no), run: runFamilia },
   'polity.fate': { syntax: c => keys(c, 2) && typeof c.on === 'boolean', parts: () => 0, issue: (w, c) => c.on ? mayGoOn(w) ? null : no('BLOCKED', 'Nobody is left to go on.') : w.fate.house || w.fate.town ? null : no('BLOCKED', 'Nothing has ended.'), run: (w, c, ctx) => c.on ? goOn(w, ctx) : end(w) },
@@ -252,6 +281,7 @@ export function perform(w, c, apply, run, base) {
   if (c.type === 'decide') { const k = caseOfDecision(w, c.id); if (k) { settleCase(w, k, c.choice, me, ctx); r = { ok: true }; } else r = privately(w, w.decisions.find(d => d.id === c.id), ctx, apply); }
   else { const pass = gate(w, me, c, run, ctx); r = !pass.ok ? pass : contractable(w, c, pass.decree) ? tender(w, me, c, pass.decree, ctx) : carry(w, me, c, pass, apply, ctx); }
   // Whoever takes poor men to Rome at his own cost is thanked for it by those who speak for them.
+  if (r.ok) { const affair = affairOf(w, c); if (affair) seenAt(w, affair, inTown(w, me)); if (['field', 'furrow'].includes(c.type)) seen(w, 'farmer', 2); if (['battle.fight', 'realm.garrison'].includes(c.type)) seen(w, 'soldier', 2); }
   if (r.ok && c.type === 'governance.comitia' && c.fund === 'family') for (const p of w.people) if (p.roles.includes('broker')) changeTie(p, HOUSE, 4);
   publish(w); return r;
 }
@@ -276,7 +306,13 @@ export function validatePolity(w, must, record) {
   for (const a of w.agenda) must(int(a.part, 0, 3) && int(a.parts, 1, 4) && a.part + a.parts <= 4, 'appointment'); 
   const seen = new Set(); for (const a of w.agenda) for (let i = 0; i < a.parts; i++) { const k = `${a.person}/${a.day}/${a.part + i}`; must(!seen.has(k), 'two commitments at once'); seen.add(k); }
   for (const d of w.country) { record(d, 'id name daysFromTown households grain men debt mood lastSeen fields'); must(int(d.grain, 0, 1e7) && int(d.debt, 0, 1e7) && int(d.mood, 0, 100) && Object.values(d.households).every(n => int(n, 0, 1e6)), 'district'); }
-  for (const v of [validateFields, validateContracts, validateUnrest, validateBillets, validateAudience, validateMerchants, validateRegard]) v(w, must, record, int);
+  must(Object.values(g.field).every(l => Array.isArray(l) && l.length <= 16) && g.tokens.length <= 4 && (g.sacred === null || int(g.sacred.coins, 0, 1e6)) && (g.hidden === null || int(g.hidden, 0, w.day)), 'candidates, tokens and debts');
+  validateFamilia(w, must, record, int);
+  for (const v of [validateEstate, validateRenown, validateCustom, validateNeighbours, validateMuster, validateFields, validateContracts, validateUnrest, validateBillets, validateAudience, validateMerchants, validateRegard]) v(w, must, record, int);
   const b = bridge(w); must(Object.keys(b).every(k => b[k] === w.authority[k]), 'office authority');
 }
+/** What a delegate of yours would do with the next matter in his charge. */
+const quiet = Object.freeze({ report() {}, refresh() {} });
+export const likelyNext = (w, m) => likely(w, m, context(w, quiet));
+export { balance, knownFor };
 export { candidates, poorFood, openDecrees, agents, phaseOf, voters, officesOf };

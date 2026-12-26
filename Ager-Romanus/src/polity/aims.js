@@ -7,7 +7,8 @@ import { holdsAgainst } from './fates.js';
 import { poorFood, standing } from './purposes.js';
 
 const aim = (id, text, now, goal) => ({ id, text, now, done: w => (now(w) ?? 0) >= goal, goal });
-const homes = w => FACTS['settler-households'](w), after = (w, days, v) => w.day >= days ? v : 0;
+// What is judged only from a certain day on says nothing before it.
+const homes = w => FACTS['settler-households'](w), after = (w, days, v) => w.day >= days ? v : null;
 /** Everyone's: bread, a name, people. */
 const COMMON = [
   aim('bread', 'After the first year, see that the poorest eat at least four fifths of what they need', w => after(w, 360, poorFood(w)), 80),

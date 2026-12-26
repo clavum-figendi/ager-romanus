@@ -1,5 +1,6 @@
 import {functioning} from './built.js';
 import {newContracts} from './contracts.js';
+import { notYours } from './polity/state.js';
 
 export const signalTerm=180,signalFee=72,signalFuel=6;
 export const canSignal=w=>!!w?.settlement?.world&&newContracts(w)&&w.options.settlementRevision==='settlement-v6';
@@ -43,7 +44,7 @@ export function alarm(w,t){
  return !!t&&signals(w).length>0&&warned(network(w),t);
 }
 export function signalIssue(w,t,net=network(w)){
- if(!w.authority.spend)return 'Only a magistrate can station lookouts.';
+ if(!w.authority.spend)return notYours(w,'alarm')??'Only a magistrate can station lookouts.';
  if(net.posts.length>=3)return 'All three stations are staffed.';
  if(!open(t)||net.posts.includes(t))return 'Choose vacant public land or a working public tower.';
  if(!net.forum)return 'Restore the forum to receive signals.';

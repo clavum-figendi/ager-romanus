@@ -7,7 +7,7 @@
 <meta property="og:description" content="Govern a town of the Roman Republic. Feed it, build it, keep your office.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2329352c'/%3E%3Ccircle cx='32' cy='32' r='26' stroke='%23cfb17e' fill='none'/%3E%3Ctext x='32' y='43' font-family='serif' font-size='32' text-anchor='middle' fill='%23f4dfb1'%3EAR%3C/text%3E%3C/svg%3E">
 <meta name="theme-color" content="#1f1813"><title>Ager Romanus</title>
-<script>((d,l)=>{const o=new URL(location.href),r=o.searchParams.get("v");r&&(o.searchParams.delete("v"),history.replaceState(history.state,"",o));let c=null;const s=n=>{o.searchParams.set("v",n),location.replace(o)},m=n=>{if(c===n||document.getElementById("newer-version"))return;const e=document.createElement("div"),t=document.createElement("button"),a=document.createElement("button");e.id="newer-version",e.setAttribute("role","status"),e.append("A newer version of the game is out. "),t.textContent="Load it",a.textContent="Later",t.onclick=()=>s(n),a.onclick=()=>{c=n,e.remove()},e.append(t," ",a),document.body.append(e)},i=async n=>{try{const e=await fetch("play/version.json",{cache:"no-store"});if(!e.ok)return;const{build:t}=await e.json();if(t===d)return;n&&performance.now()<l?r!==t&&s(t):m(t)}catch{}};i(!0),document.addEventListener("visibilitychange",()=>{document.hidden||i(!1)})})("53307aeae84bebf7",5e3);</script>
+<script>((d,l)=>{const o=new URL(location.href),a=o.searchParams.get("v");a&&(o.searchParams.delete("v"),history.replaceState(history.state,"",o));let c=null;const s=n=>{o.searchParams.set("v",n),location.replace(o)},m=n=>{if(c===n||document.getElementById("newer-version"))return;const e=document.createElement("div"),t=document.createElement("button"),r=document.createElement("button");e.id="newer-version",e.setAttribute("role","status"),e.append("A newer version of the game is out. "),t.textContent="Load it",r.textContent="Later",t.onclick=()=>s(n),r.onclick=()=>{c=n,e.remove()},e.append(t," ",r),document.body.append(e)},i=async n=>{try{const e=await fetch("play/version.json",{cache:"no-store"});if(!e.ok)return;const{build:t}=await e.json();if(t===d)return;n&&performance.now()<l?a!==t&&s(t):m(t)}catch{}};i(!0),document.addEventListener("visibilitychange",()=>{document.hidden||i(!1)})})("2231e5d3e86627dc",5e3);</script>
 <style>
 /* The first paint: a still title card that covers the page until every panel behind it is drawn. */
 .boot{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;background:#1c1712;color:#f1e4c3;font-family:"Ager Serif","Palatino Linotype",Palatino,Georgia,serif;transition:opacity .4s ease}
@@ -855,6 +855,7 @@ dialog.campaign-briefing .briefing-caption { font-size: calc(12px * var(--ts, 1)
 .codex-plate{flex: none; width: 288px; height: 160px; object-fit: cover; border-radius: 10px; box-shadow: 0 0 0 1px #c99a4577, 0 8px 18px #0003;}
 @media (max-width: 760px){.codex-cover{flex-direction: column; align-items: stretch; gap: 12px;} .codex-plate{width: 100%; height: 150px;}}
 .codex-index{display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;}
+.codex-part{margin: 22px 0 10px;} .codex-rule{padding: 12px 16px; border-left: 3px solid #b0532f; background: #fff8e8;}
 .codex-index button{display: flex; flex-direction: column; align-items: center; gap: 7px; min-height: 112px; padding: 12px 8px; border: 1px solid #c6b38b; background: #eee2c455; font: calc(16px * var(--ts, 1)) var(--display);}
 .codex-index button:hover{background: #e0cfa7; transform: translateY(-2px);}
 .codex-index button{position: relative; overflow: hidden;}
@@ -1075,9 +1076,6 @@ dialog.campaign-briefing .briefing-caption { font-size: calc(12px * var(--ts, 1)
 .goal-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; font-size: calc(13px * var(--ts, 1)); }
 .goal-list li { display: flex; gap: 8px; align-items: flex-start; line-height: 1.35; }
 .goal-list li small { display: block; margin-top: 2px; color: #d9c79f; font-style: italic; }
-.lane-links { display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; }
-.lane-link { display:flex; align-items:center; gap:5px; padding:5px 8px; color:inherit; background:#bda26522; border:1px solid #bda26566; border-radius:6px; text-align:left; font-size: calc(13px * var(--ts, 1)); min-height:44px; }
-.lane-link:hover,.lane-link:focus-visible { background:#bda26555; }
 .goal-list li.done, .goal-list li.met { color: #b7d6a3; }
 .goal-list li.missed { color: #e8a08c; }
 .modal .goal-list { font-size: calc(15px * var(--ts, 1)); color: inherit; }
@@ -2777,6 +2775,7 @@ body[data-view]:not([data-view="city"]) .chart-tools [data-action="civic"] { dis
 #street-business > :not(button) { background: #21170eea; border-radius: 10px; padding: 8px 12px; }
 #street-business button { padding: 9px 14px; border-radius: 10px; font-weight: 600; box-shadow: var(--plate-edge); }
 /* how to play */
+.howto-part { margin-top: 14px; } .howto-part > summary { padding: 10px 0; min-height: 44px; font: calc(21px * var(--ts, 1)) var(--display); cursor: pointer; }
 .howto-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }
 .howto-grid article { display: grid; grid-template-columns: 44px 1fr; gap: 14px; padding: 14px 16px; border-radius: 12px; background: #fff8e8; box-shadow: inset 0 0 0 1px #dccfb2; }
 .howto-grid h3 { margin: 0 0 4px; font-size: calc(17px * var(--ts, 1)); } .howto-grid p { margin: 0; line-height: 1.5; } .howto-grid kbd { margin: 0 2px; min-width: 22px; height: 21px; }
@@ -3364,6 +3363,7 @@ ol.pl-list, .pl-poll ol { list-style: decimal; padding-left: 22px; }
 .pl-form.stacked { display: grid; gap: 10px; justify-items: start; margin-top: 8px; }
 .pl-form label { display: inline-flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
 .pl-form select, .pl-form input, .pl-find select, .pl-find input { min-height: 44px; }
+.pl-form select, .pl-form label { min-width: 0; max-width: 100%; } .pl-form.stacked { grid-template-columns: minmax(0, 1fr); }
 .pl-find { display: flex; flex-wrap: wrap; gap: 10px 18px; }
 .pl-people > li { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border); }
 .pl-people > li > .pl-row { flex-basis: 100%; }
@@ -3408,6 +3408,26 @@ ol.pl-list, .pl-poll ol { list-style: decimal; padding-left: 22px; }
 .pl-fields { margin-top: 8px; }
 .pl-fields .pl-list > li { padding: 6px 0; }
 
+/* Pages of an office on a phone: one labelled list with counts, instead of a strip that runs off the edge. */
+.hub-pick { display: none; }
+@media (max-width: 760px) {
+  .hub-pick:not([hidden]) { display: flex; align-items: center; gap: 10px; flex: none; padding: 8px 14px; border-bottom: 1px solid var(--border); background: linear-gradient(180deg, #e2d6b9, var(--travertine)); }
+  .hub-pick label { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; font-weight: 600; }
+  .hub-pick label > span { flex: none; color: var(--muted); font-size: 14px; }
+  .hub-pick select { flex: 1; min-width: 0; min-height: 44px; font: 600 17px/1.2 inherit; font-family: inherit; }
+  .hub-pick small { flex: none; color: var(--muted); }
+  .hub-pick:not([hidden]) + .hub-tabs, .hub-pick:not([hidden]) ~ #farm-switch { display: none; }
+}
+/* The five questions of an affair, the forecast, the uses of a crop and the man next door. */
+.pl-five { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 4px 14px; margin: 8px 0; padding: 8px 0; border-block: 1px solid var(--border); font-size: 15px; }
+.pl-five dt { color: var(--muted); font-size: 13px; }
+.pl-five dd { margin: 0; }
+.pl-changed { padding-left: 10px; border-left: 3px solid var(--gold, #b58a2e); }
+.pl-outlook, .pl-leader { margin: 8px 0; padding: 10px 12px; background: #fff8e866; border-radius: 8px; }
+.pl-outlook p, .pl-leader p { margin: 0 0 6px; }
+.pl-use + .pl-use { margin-top: 12px; }
+.pl-use > strong { display: block; margin-bottom: 6px; }
+
 #newer-version{position:fixed;inset:auto 0 0;z-index:9999;padding:.6rem 1rem calc(.6rem + env(safe-area-inset-bottom));background:#1f1813;color:#e9dcc3;text-align:center;border-top:1px solid #a5793f}#newer-version button{min-height:44px;margin-left:.5rem;padding:0 1rem}
 </style>
 
@@ -3433,33 +3453,33 @@ addEventListener('error',function(){var b=document.getElementById('boot');if(!b|
  <header class="hud" data-ui>
   <button class="crest" data-action="game-menu" aria-label="Game menu" data-tip="Menu"><span class="crest-mark">AR</span><i id="dignitas" class="dignitas" hidden data-tip="Dignitas"></i><span class="crest-name"><b>Ager Romanus</b><small id="scenario-name">Ostia</small></span></button>
   <div class="ledger" aria-label="Accounts">
-   <button data-label="Treasury" class="stat" data-flow="treasury" data-open="economy" aria-haspopup="dialog" data-tip="The town’s treasury. Public money: only the sitting magistrate spends it."><i data-ico="coin"></i><strong id="treasury">—</strong><em id="treasury-trend" class="trend"></em></button>
-   <button data-label="Grain" class="stat" data-flow="grain" data-open="economy" aria-haspopup="dialog" data-tip="The town’s granary. Public grain: rations, festivals and aid come out of it."><i data-ico="grain"></i><strong id="grain">—</strong><em id="grain-trend" class="trend"></em></button>
-   <button data-label="People" class="stat" data-flow="population" data-open="people" aria-haspopup="dialog" data-tip="Residents"><i data-ico="people"></i><strong id="population">—</strong><em id="population-trend" class="trend"></em></button>
-   <button data-label="Timber" class="stat" data-flow="timber" data-open="resources" aria-haspopup="dialog" data-tip="Timber"><i data-ico="timber"></i><strong id="timber">—</strong></button>
-   <button data-label="Stone" class="stat" data-flow="stone" data-open="resources" aria-haspopup="dialog" data-tip="Stone"><i data-ico="stone"></i><strong id="stone">—</strong></button>
-   <button data-label="Fed" class="stat ring-stat" data-panel="people" data-tip="Households able to eat"><svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="ring-track"/><circle cx="18" cy="18" r="15" class="ring-fill" id="food-ring"/></svg><i data-ico="bread" class="ring-ico"></i><strong id="food">—</strong></button>
-   <button id="purse" class="stat purse" data-panel="realm:house" hidden data-label="Family" data-tip="Your family’s own purse. It pays for your estates, your clients, your enquiries, and anything you build for the town out of office."><i data-ico="domus"></i><strong id="purse-coins">—</strong></button>
+   <button data-label="Treasury" class="stat" data-flow="treasury" data-open="economy" aria-haspopup="dialog" data-tip="The town’s chest. Public money, spent for the purposes that were voted and for nothing else."><i data-ico="coin"></i><strong id="treasury">—</strong><em id="treasury-trend" class="trend"></em></button>
+   <button data-label="Grain" class="stat" data-flow="grain" data-open="economy" aria-haspopup="dialog" data-tip="The public store. Households buy their own bread; this grain is opened when the town decides so."><i data-ico="grain"></i><strong id="grain">—</strong><em id="grain-trend" class="trend"></em></button>
+   <button data-label="People" class="stat" data-flow="population" data-open="people" aria-haspopup="dialog" data-tip="People living in the town"><i data-ico="people"></i><strong id="population">—</strong><em id="population-trend" class="trend"></em></button>
+   <button data-label="Timber" class="stat" data-flow="timber" data-open="resources" aria-haspopup="dialog" data-tip="Timber in the public yard, for works and for householders who build"><i data-ico="timber"></i><strong id="timber">—</strong></button>
+   <button data-label="Stone" class="stat" data-flow="stone" data-open="resources" aria-haspopup="dialog" data-tip="Stone in the public yard, for works and for householders who build"><i data-ico="stone"></i><strong id="stone">—</strong></button>
+   <button data-label="Fed" class="stat ring-stat" data-panel="people" data-tip="How many households get enough to eat"><svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="ring-track"/><circle cx="18" cy="18" r="15" class="ring-fill" id="food-ring"/></svg><i data-ico="bread" class="ring-ico"></i><strong id="food">—</strong></button>
+   <button id="purse" class="stat purse" data-panel="realm:house" hidden data-label="Family" data-tip="Your family’s purse. It pays for your land, your household, your friends, and whatever you give the town."><i data-ico="domus"></i><strong id="purse-coins">—</strong></button>
   </div>
   <div id="war-ribbon" class="war-ribbon" hidden data-tip="At war"><i data-ico="military"></i><span></span></div>
   <button id="fire-alert" class="fire-alert" data-action="fire-alert" hidden data-tip="Fire! Go to the blaze"><i data-ico="fire"></i><span></span></button>
   <button id="war-alert" class="fire-alert war-alert" data-action="war-alert" hidden data-tip="Go to the enemy"><i data-ico="tower"></i><span></span></button>
-  <button id="office-chip" class="fire-alert office-alert" data-action="office" hidden data-tip="The town elects two magistrates each year: the first and second at the poll share the powers over works, spending and taxes. Goodwill, patronage and a platform win votes (Civic registers)."><i data-ico="laurel"></i><span></span></button>
+  <button id="office-chip" class="fire-alert office-alert" data-action="office" hidden data-tip="Your office, and the next vote"><i data-ico="laurel"></i><span></span></button>
   <button id="needs-chip" class="fire-alert office-alert needs-alert" data-action="needs" hidden aria-label="What needs you now"><i data-ico="petition"></i><span></span></button>
   <button id="errand-chip" class="fire-alert office-alert errand-alert" data-panel="region" hidden><i data-ico="route"></i><span></span></button>
   <button id="deed-chip" class="deed-chip" data-panel="honours" hidden><i></i><span><strong></strong><small></small></span><b></b></button>
   <button id="hud-fold" class="hud-fold" data-action="hud-fold" aria-expanded="true" aria-label="Fold or unfold the accounts" data-ico-btn="chevron"></button>
-  <button id="date" class="almanac" data-panel="economy" data-tip="Season & weather"><span id="season-ico" class="almanac-ico"></span><span class="almanac-text"><strong id="date-label">1 March</strong><small id="civil-drift" hidden></small><small id="year-label">240 BCE</small></span><span id="weather-ico" class="almanac-weather"></span></button>
+  <button id="date" class="almanac" data-panel="economy" data-tip="Date, season and weather"><span id="season-ico" class="almanac-ico"></span><span class="almanac-text"><strong id="date-label">1 March</strong><small id="civil-drift" hidden></small><small id="year-label">240 BCE</small></span><span id="weather-ico" class="almanac-weather"></span></button>
  </header>
 
  <nav class="rail" aria-label="Administration" data-ui>
-  <button data-label="Goals" data-panel="goals" data-tip="Goals & honours" data-shortcut="goals" data-ico-btn="milestone" data-size="32"></button>
-  <button data-label="Overview" data-hub="town" data-tip="Overview: at a glance, works, water, the farmer’s year" data-ico-btn="advisors" data-size="32"></button>
+  <button data-label="Goals" data-panel="goals" data-tip="What you might aim at, and how you are thought of" data-shortcut="goals" data-ico-btn="milestone" data-size="32"></button>
+  <button data-label="Overview" data-hub="town" data-tip="The day, the town at a glance, water" data-shortcut="day" data-ico-btn="advisors" data-size="32"></button>
   <button data-label="People" data-hub="people" data-tip="People: households, tenants, your house, gods" data-shortcut="people" data-ico-btn="people" data-size="32"></button>
   <button data-label="Council" data-hub="council" data-tip="Council: petitions, accounts, defence, Rome" data-shortcut="council" data-ico-btn="council"><i id="petition-count" class="badge" hidden></i></button>
   <button data-label="Trade" data-hub="trade" data-tip="Trade: markets, market day, neighbours" data-shortcut="realm" data-ico-btn="ship" data-size="32"></button>
   <button data-label="Records" data-hub="records" data-tip="Records: chronicle, timeline, compendium, how to play" data-shortcut="chronicle" data-ico-btn="chronicle" data-size="32"></button>
-  <button data-label="Find" data-action="palette" data-tip="Find a work, map or office" data-ico-btn="search" data-size="32"></button>
+  <button data-label="Find" data-action="palette" data-tip="Find a page, a building or a person" data-ico-btn="search" data-size="32"></button>
   <span class="rail-gap"></span>
   <button data-label="Settings" data-panel="settings" data-tip="Settings" data-ico-btn="settings" data-size="32"></button>
  </nav>
@@ -3635,11 +3655,11 @@ addEventListener('error',function(){var b=document.getElementById('boot');if(!b|
   </div>
  </section>
 
- <div id="modal-backdrop" class="modal-backdrop" hidden><section id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1"><header class="modal-header"><span id="panel-emblem" aria-hidden="true"></span><div><div id="modal-kicker" class="kicker"></div><h2 id="modal-title"></h2></div><button class="modal-close" data-action="close" aria-label="Close panel" data-ico-btn="close" data-size="32"></button></header><nav id="hub-tabs" class="hub-tabs" role="tablist" aria-label="Office sections" hidden></nav><div id="farm-switch" role="group" aria-label="Farming" hidden></div><div id="office-note" class="office-note" role="status" hidden></div><div id="modal-body" class="modal-body"></div></section></div>
+ <div id="modal-backdrop" class="modal-backdrop" hidden><section id="modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1"><header class="modal-header"><span id="panel-emblem" aria-hidden="true"></span><div><div id="modal-kicker" class="kicker"></div><h2 id="modal-title"></h2></div><button class="modal-close" data-action="close" aria-label="Close panel" data-ico-btn="close" data-size="32"></button></header><div id="hub-pick" class="hub-pick" hidden></div><nav id="hub-tabs" class="hub-tabs" role="tablist" aria-label="Office sections" hidden></nav><div id="farm-switch" role="group" aria-label="Farming" hidden></div><div id="office-note" class="office-note" role="status" hidden></div><div id="modal-body" class="modal-body"></div></section></div>
  <div id="keys" class="keys" hidden></div>
  <div id="palette" class="palette" hidden><div class="palette-card"><input id="palette-input" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" type="search" placeholder="Find a register, a view or a work…" aria-label="Find anything" autocomplete="off"><ul id="palette-list" role="listbox"></ul></div></div>
  <input id="import-file" type="file" accept=".rsave,.rreplay,.rworld,.robject,.json" hidden>
 </div>
-<script defer src="play/53307aeae84bebf7.js"></script>
+<script defer src="play/2231e5d3e86627dc.js"></script>
 </body>
 </html>

@@ -4,7 +4,7 @@
 // and to earlier centuries, the date it falls due and its weight at the poll are the game's rules.
 //
 // Everything is read from the journal of orders: no state of its own, so a replay needs nothing but the orders.
-import { holdersOf, recordOf, you } from './polity/state.js';
+import { notYours, holdersOf, recordOf, you } from './polity/state.js';
 import { COIN } from './measures.js';
 import { changeGroupWealth } from './society.js';
 import { consumeCommodity } from './logistics.js';
@@ -58,7 +58,7 @@ export const gamesSyntax = c => c.type === GAMES_ORDER
 
 export function gamesIssue(w, c) {
   if (c.type === PALM_ORDER) return pendingRace(w) ? '' : 'No race is being run.';
-  if (!w.authority.spend || !w.authority.ritual) return 'Only the sitting magistrate gives the games.';
+  if (!w.authority.spend || !w.authority.ritual) return notYours(w, 'rites') ?? 'Only the sitting magistrate gives the games.';
   const q = gamesQuote(w, c), last = lastGames(w), wait = last ? last.day + GAMES_EVERY - w.day : 0;
   // Cicero, Brutus 72: Livius Andronicus, in the consulship of 240.
   if (w.startYearBCE - Math.floor(w.day / 360) > (q.show.since ?? 999)) return `Nobody has yet put a play in Latin on a stage. The first is remembered in ${q.show.since} BCE.`;

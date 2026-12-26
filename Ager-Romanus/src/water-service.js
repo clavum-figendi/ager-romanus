@@ -2,6 +2,7 @@ import {neighbours} from './quarter.js';
 import {newContracts} from './contracts.js';
 import {getBuildings} from './content.js';
 import {RADIUS} from './settlement-catalog.js';
+import { notYours } from './polity/state.js';
 
 export const waterAvailable=w=>!!w?.settlement&&newContracts(w)&&w.options.settlementRevision==='settlement-v6';
 export const rounds=w=>(w.queue??[]).filter(e=>e.type==='water'&&e.day>=w.day).sort((a,b)=>a.seq-b.seq);
@@ -59,7 +60,7 @@ export function delivery(w,plan,t){
  return doorstep(w,plan,t);
 }
 export function waterIssue(w,plan,q){
- if(!w.authority.spend)return 'Only a magistrate can hire carriers.';
+ if(!w.authority.spend)return notYours(w,'works')??'Only a magistrate can hire carriers.';
  if(plan.active.length>=2)return 'Both teams are working.';
  if(!q)return 'Select a dry street within 24 effort of a working source.';
  if(!q.homes.length)return 'No additional homes within reach.';

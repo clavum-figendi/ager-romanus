@@ -1,5 +1,53 @@
 # Ager Romanus · Changelog
 
+## 4.0.0 · Lives and land
+
+The last chapters of the design, and a help that describes the game as it now is. Every page, lesson, tooltip and article was read again against the rules, and one older system that still ran beside the new one is gone.
+
+**Your land**
+
+* **The estate book** (Your house) puts fields, vines, olives and flock on one page. Sell a crop on the tree or the vine, or press and keep it for the dear months; let the winter pasture; buy ewes; borrow on a field, which goes to the lender if you do not pay; set up a freed person in a shop for a third of what it makes. The bargains are those in Cato’s manual.
+
+**Your house**
+
+* Funerals, guardians, wills, legacies, divorce and guest-friends come to your door. Those held as slaves in your house can run your land or your callers, hear of the risings that the sources date, and be freed before a magistrate. They cannot be given the town’s business.
+* **What people say of you** follows from where they see you: farmer, soldier, advocate, builder, merchant. It is worth votes, and it fades.
+
+**Public life**
+
+* Two candidates may stand together. The forecast is given in words. An answer you have given can become a custom, which settles the next such case without you and comes back when its price has changed.
+* In Latin colonies a decree is stopped only by somebody who swears, and whom the council stands behind; offices come in a fixed order; and what you leave out of the count may be found. The rules are borrowed from the law of Bantia.
+* The side your friends at Rome take in 133, 88, 82, 49 and 43 has a price.
+
+**The world**
+
+* Each neighbour has a man who speaks for it, a rival who wants his place, and something it needs. Promises are written down. Nobody judges between two towns unless both want him or Rome has asked.
+* A contingent takes men from the farms as well as the town. They have names, are missed at the harvest and the vote, and some do not come back.
+* Fire, flood and landslip leave quarrels about boundaries. Some forty matters belong to one town or a few: silt at Aquileia, the Po at Placentia, the hauling road at Corinth, the mint at Paestum.
+* **Ships keep to the season.** Goods from overseas come between 10 March and 10 November, and coasters are slow in winter. Before, the sea was open until the end of January.
+* Cosa in 197 stands on its own plan, with room for the new settlers.
+
+**Help, rewritten**
+
+* Eight lessons and a first year in nine chapters, played with today’s rules in every one of the 34 openings. The guide points at the page and stops the calendar only while you have something to do.
+* How to play and the Compendium are in parts, with a link from each article to its page. The Compendium says what a source tells, what is inferred and what is invented.
+* On a phone, one list names every page and how much waits there. D, C, H, J and G open the day, the desk, the people, the books and the goals.
+* Trouble is told by cause: “One gap in the street cuts off 2 farms and a house”, once, not three times.
+
+**Closer to the sources**
+
+* Only Roman citizens are asked for the tributum. Latins and allies pay and feed their own men.
+* Buildings carry sober names: Landing, Healer’s house, Watch house, Council house. Farms at Tarraco, Palma and Agyrium have local names, not Roman ones. A post under command has hosts, not subjects.
+
+**Repaired**
+
+* The older story of careers, goals of the year and honours still ran in governed towns beside the new one. It is retired there.
+* A cargo sent round another way could arrive before its day and stop the game (seen at Agyrium).
+* The guide could wait for ever when an order was set for tomorrow.
+* The proposal form offered decrees already in force. Forms ran off the edge of a phone.
+
+Campaigns begun in 3.3 or later continue; older ones do not.
+
 ## 3.5.0 · The registers reopened
 
 Version 3.0 gave the towns offices and closed the pages of the older magistrate. Some of what stood on them went on running with no way to see it or touch it. Every control of 2.5 was compared with today's; this puts back what was lost.

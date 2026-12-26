@@ -1,5 +1,36 @@
 # Ager Romanus · Period audit
 
+## Added in 4.0.0
+
+Passages are cited from general knowledge and from modern works found on the web; the ancient texts were not all opened again. What the game makes of them is in the second column.
+
+| In the game | Standing | Basis |
+| --- | --- | --- |
+| Olives sold on the tree, grapes on the vine, wine in the jar, winter pasture let, the yield of a flock | Attested as contracts; prices and amounts invented | Cato, On Farming 144–150 |
+| Interest at a twelfth of the capital | The old legal ceiling, of disputed meaning | Tacitus, Annals 6.16 |
+| A freed person’s shop with the patron’s money | General; the third share is invented | |
+| Vines bear in three years, olives in seven | General idea, rounded figures | |
+| Masks, procession and speech at a funeral | Attested for great Roman houses; borrowed for the towns | Polybius 6.53–54 |
+| Guardians for children and women | General Roman law | Gaius, Institutes 1.144–200 |
+| Legacies held to a limit | Attested in name; the small town case is invented | The Furian law on wills |
+| Divorce by a word through a friend, the dowry returned | General; the case is invented | Plautus, Amphitruo 928 |
+| Half a token kept by guest-friends | Attested in comedy and by finds | Plautus, Poenulus 1047–1052 |
+| Risings of 214, 198, 185, 133, 104 and 73 | Attested; how the news reaches your kitchen is invented | Livy 24.14–16, 32.26, 39.29; Orosius 5.9; Diodorus 36; Plutarch, Crassus 8 |
+| Which side a friend at Rome took in 133, 88, 82, 49 and 43 | The quarrel is attested, your friends’ part invented | Plutarch, Appian, Caesar, Cassius Dio, as cited in play |
+| Oath, order of offices and penalty for missing the count | Attested at Bantia, about 100 BCE; borrowed for Latin colonies | The Oscan law of Bantia |
+| Soldiers with names, farms and letters | Invented; the drain on farms is what Appian and Plutarch say | Appian, Civil Wars 1.7 |
+| Losses in a half-year of service | Invented | |
+| Neighbours’ spokesmen, needs and promises | Invented. Names follow each people’s inscriptions | |
+| A judge called from another town | General Greek and Italian practice; the rule of “both willing” is a simplification | |
+| Tributum from Roman citizens only | General | Livy 27.9 on Latin towns paying their own men |
+| No trade by sea from 11 November to 10 March | Attested as advice, later than the period; some ships did sail | Vegetius 4.39 |
+| A mint that puts magistrates’ names on small bronze at Paestum | Attested; the quarrel is invented | The town’s coins |
+| Ships asked of Paestum by treaty, 210 | Attested | Livy 26.39 |
+| Fifty, a hundred and a hundred and forty iugera at Aquileia | Attested | Livy 40.34 |
+| Healer’s house | A physician given a shop at public cost is attested at Rome in 219; elsewhere borrowed | Pliny, Natural History 29.12 |
+| Cosa’s wider plot plan in 197 | Inferred from the second settlement | Livy 33.24 |
+
+
 
 ## Added in 3.1.0
 

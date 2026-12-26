@@ -11,6 +11,7 @@ import { raiseRaid, targetOf, HOME } from './settlement-world.js';
 import { bump } from './settlement-story.js';
 import { takeIn } from './realm.js';
 import { incolae } from './house.js';
+import { accepted } from './polity/neighbours.js';
 import { atTheWall, battlesDay, beginBattles, validateBattles } from './battle.js';
 import { validateVisit, visitDay } from './visit.js';
 
@@ -64,7 +65,7 @@ export const PEER_PETITIONS = Object.freeze({
     ch('men', 'Send 40 men', 'Trust +20. They stay until it ends. How it ends is on record; what you send decides how many live through it.', { men: 40, effect: (w, m, ctx) => { w.settlement.realm.lent = { men: 40, until: w.peers.towns[m.i].until }; w.peers.towns[m.i].men += 40; warm(w, m.i, 20); ctx.refresh(); } }),
     ch('grain', 'Send 200 grain', 'Trust +10. Fewer will starve.', { grain: 200, effect: (w, m) => { w.peers.towns[m.i].men += 20; warm(w, m.i, 10); } }),
     ch('refuse', 'Look to our own walls', 'Trust −15.', { effect: (w, m) => warm(w, m.i, -15) })] },
-  'peer-quarrel': { title: m => `${m.a} and ${m.b} fall out`, text: m => `Spokesmen of ${m.a} and ${m.b} stand at opposite ends of your forum. They cannot agree about ${m.cause}, and both say they will take your word for it.`, choices: [
+  'peer-quarrel': { title: m => `${m.a} and ${m.b} fall out`, text: m => m.asked ? `${m.a} and ${m.b} cannot agree about ${m.cause}, and neither would have chosen you. The senate has written that somebody close by is to hear them, and has named your town.` : `Spokesmen of ${m.a} and ${m.b} stand at opposite ends of your forum. They cannot agree about ${m.cause}, and both say they will take your word for it.`, choices: [
     ch('first', 'Find for the first', 'The town named first: trust +12. The other: −12.', { effect: (w, m) => { warm(w, m.i, 12); warm(w, m.j, -12); w.peers.quarrel = null; } }),
     ch('second', 'Find for the second', 'The town named second: trust +12. The other: −12.', { effect: (w, m) => { warm(w, m.j, 12); warm(w, m.i, -12); w.peers.quarrel = null; } }),
     ch('walk', 'Walk the ground and divide it · 60 coins', 'Judges, surveyors and new stones, as at Genua in 117 BCE: trust +4 with both.', { coins: 60, effect: (w, m) => { warm(w, m.i, 4); warm(w, m.j, 4); w.peers.quarrel = null; w.factions[1].support = clamp(w.factions[1].support + 2, 0, 100); } }),
@@ -129,7 +130,7 @@ function quarrelMonth(w, ctx) {
       for (const i of [q.a, q.b]) { const p = s.towns[i]; p.men = Math.max(5, p.men - 8); shrink(w.neighbors[i], 1); eat(w, w.neighbors[i], 200); shut(w, i, 25); }
       ctx.report('region', `Blood between ${a.name} and ${b.name}`, `Over ${CAUSES[q.cause]}. Barns were burned on both sides, and nobody will bring a cart that way this month.`, 'significant');
       s.quarrel = null;
-    } else if (heat > 75) { s.quarrel = null; ctx.report('region', `${a.name} and ${b.name} make it up`, 'Older men than those who began it have settled it over a pig and a jar of wine.'); }
+    } else if (heat > 75) { s.quarrel = null; ctx.report('region', `${a.name} and ${b.name} make it up`, w.constitution && !accepted(w, q.a, q.b) ? 'Two men sent by the senate have walked the line with them, and had it cut in bronze.' : 'Older men than those who began it have settled it over a pig and a jar of wine.'); }
     return;
   }
   if (w.day < s.nextQuarrel) return;
@@ -137,7 +138,10 @@ function quarrelMonth(w, ctx) {
   const calm = s.towns.flatMap((p, i) => p.mood === 'well' && w.neighbors[i].name !== 'Roma' ? [i] : []); if (calm.length < 2) return;
   const i = calm.splice(dice(w, 'peer-pair', w.day, calm.length), 1)[0], j = calm[dice(w, 'peer-pair', w.day + 1, calm.length)], cause = dice(w, 'peer-cause', w.day, CAUSES.length);
   s.quarrel = { a: i, b: j, cause, since: w.day };
-  if (!put(w, 'peer-quarrel', { i, j, a: w.neighbors[i].name, b: w.neighbors[j].name, cause: CAUSES[cause] }, ctx)) ctx.report('region', `${w.neighbors[i].name} and ${w.neighbors[j].name} fall out`, `They cannot agree about ${CAUSES[cause]}.`);
+  // Nobody judges between two towns uninvited: both must want him, or Rome must send him (Minucii, CIL V 7749).
+  const trusted = !w.constitution || accepted(w, i, j), asked = !trusted && w.settlement.realm.rome.influence >= 30;
+  if (!trusted && !asked) { ctx.report('region', `${w.neighbors[i].name} and ${w.neighbors[j].name} fall out`, `They cannot agree about ${CAUSES[cause]}. ${w.neighbors[w.settlement.world.relations[i].trust < w.settlement.world.relations[j].trust ? i : j].name} will not have you for a judge, and they have written to the senate.`); return; }
+  if (!put(w, 'peer-quarrel', { i, j, a: w.neighbors[i].name, b: w.neighbors[j].name, cause: CAUSES[cause], asked }, ctx)) ctx.report('region', `${w.neighbors[i].name} and ${w.neighbors[j].name} fall out`, `They cannot agree about ${CAUSES[cause]}.`);
 }
 function townMonth(w, i, ctx) {
   const n = w.neighbors[i], p = w.peers.towns[i], year = Math.floor(w.day / YEAR), rome = n.name === 'Roma';

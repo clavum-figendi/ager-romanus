@@ -1,27 +1,20 @@
-// The guided first year: eight chapters that bring in one part of the town at a time and end at the first vote.
-// Read-only. The simulation knows nothing of the guide: every step is judged from the world and its journal, so a
-// guided campaign has the same hash, save and replay as an unguided one with the same orders. What the player has
-// finished is kept beside the save (progress.guides in lessons-ui.js).
-import { hasGames, gamesIssue } from './games.js';
-import { speechIssue } from './contio.js';
-import { command, getBuildings } from './sim.js';
+// The guide of the first year in a governed town: nine short chapters, each about one page of the game and one thing to do
+// there. Read-only. The simulation knows nothing of the guide: every step is judged from the world and its journal, so a
+// guided campaign has the same hash, save and replay as an unguided one with the same orders. Nothing is locked. A step
+// that a town or an office does not know (a vote at Tarraco, a proposal by a man without a seat) is passed over. What the
+// player has finished is kept beside the save (progress.guides in lessons-ui.js).
+import { getBuildings } from './sim.js';
 import { functioning } from './built.js';
-import { connectedRoads, hasRoadAccess } from './transport-graph.js';
-import { isolatedHomes, siteCheck } from './works-impact.js';
+import { siteCheck } from './works-impact.js';
 import { enceinte } from './town-circuit.js';
 import { RADIUS } from './settlement-catalog.js';
-import { appointed } from './civic-year.js';
-import { fiscalOutlook } from './civic-costs.js';
-import { canTend } from './furrows.js';
-import { settlerConditions, daysToSettlers } from './town-feedback.js';
-import { canPost, crews } from './quarter.js';
-import { electionForecast } from './society.js';
-import { familyOf, seatOf, votePrognosis } from './view.js';
+import { harvestDay } from './polity/fields.js';
+import { openDecrees } from './polity/decrees.js';
+import { eligible, nextPoll, runners } from './polity/government.js';
+import { isYours, mayspeak, openCases, view } from './polity/desk.js';
+import { HOUSE, affairs, personOf, rights, titleIn, you } from './polity/state.js';
 
-const orders = (w, ...types) => w.journal.filter(j => types.includes(j.command?.type));
-const builds = (w, ...roles) => { const defs = getBuildings(w); return orders(w, 'build').filter(j => roles.includes(defs[j.command.building]?.role)).map(j => w.map.tiles[j.command.tile]); };
-const works = (w, ...roles) => { const defs = getBuildings(w); return builds(w, ...roles).filter(t => roles.includes(defs[t.building?.type]?.role)); };
-const finished = t => t.building.progress === 100;
+const orders = (w, type, test = () => true) => w.journal.filter(j => j.command?.type === type && test(j.command)).length;
 const plural = (n, one, many = `${one}s`) => `${n.toLocaleString('en')} ${n === 1 ? one : many}`;
 
 // ── Sites the guide marks on the map ─────────────────────────────────────────
@@ -60,157 +53,106 @@ function serviceSites(w, key, radius, rivals) {
   return { tile: best.id, cells, homes: homesServed };
 }
 
-const STREET_LIMIT = 14, STEPS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-/** Ground a street may be laid on: open, dry and public. A magistrate has no right of way over private fields. */
-const openGround = t => t.owner === 'public' && t.terrain !== 'water' && t.ground !== 'marsh' && !t.building && !t.road;
-/** The parcels of a drag from one parcel to another, as planRoad lays them: along first, then across. */
-function dragged({ tiles, width }, a, b) {
-  const out = [a]; let { x, y } = a;
-  while (x !== b.x) { x += Math.sign(b.x - x); out.push(tiles[y * width + x]); }
-  while (y !== b.y) { y += Math.sign(b.y - y); out.push(tiles[y * width + x]); }
-  return out;
-}
-/**
- * The street worth laying first: one drag that joins a cut-off house, or an estate without a cart track, to the forum's
- * streets. { from, to, cells, target, kind }, or null where the town has nothing cut off within reach.
- */
-export function streetTarget(w) {
-  const { tiles, width, height } = w.map, defs = getBuildings(w), forum = tiles.find(t => defs[t.building?.type]?.role === 'forum');
-  if (!forum) return null;
-  const reached = connectedRoads(w.map), around = t => STEPS.flatMap(([dx, dy]) => { const x = t.x + dx, y = t.y + dy; return x >= 0 && y >= 0 && x < width && y < height ? [tiles[y * width + x]] : []; });
-  // Parcels of new street from the forum's network to every open parcel.
-  const far = new Map([...reached].map(id => [id, 0])), queue = [...reached];
-  for (let i = 0; i < queue.length; i++) { const d = far.get(queue[i]); if (d < STREET_LIMIT) for (const t of around(tiles[queue[i]])) if (!far.has(t.id) && openGround(t)) { far.set(t.id, d + 1); queue.push(t.id); } }
-  const cutOff = isolatedHomes(w).map(id => ({ kind: 'house', t: tiles[id] }));
-  if (!cutOff.length) for (const t of tiles) if (t.estateId !== undefined && !hasRoadAccess(w.map, t.id, reached)) cutOff.push({ kind: 'estate', t });
-  // A street of a few parcels near the forum teaches more than one stone laid at the edge of the map.
-  const ends = cutOff.flatMap(({ kind, t }) => around(t).filter(e => far.get(e.id) > 0).map(e => ({ kind, t, e, score: far.get(e.id) + Math.hypot(t.x - forum.x, t.y - forum.y) * .1 + (far.get(e.id) === 1 ? 8 : 0) }))).sort((a, b) => a.score - b.score || a.e.id - b.e.id);
-  for (const { kind, t, e } of ends) {
-    let best = null;
-    for (let y = Math.max(0, e.y - STREET_LIMIT); y <= Math.min(height - 1, e.y + STREET_LIMIT); y++) for (let x = Math.max(0, e.x - STREET_LIMIT); x <= Math.min(width - 1, e.x + STREET_LIMIT); x++) {
-      const length = Math.abs(x - e.x) + Math.abs(y - e.y);
-      if (length > STREET_LIMIT || best && length >= best.length || !reached.has(y * width + x)) continue;
-      const cells = dragged(w.map, tiles[y * width + x], e);
-      if (cells.every(c => c.road || openGround(c))) best = { length, cells };
-    }
-    if (best) return { from: best.cells[0].id, to: e.id, cells: best.cells.map(c => c.id), target: t.id, kind };
-  }
-  return null;
-}
-const plot = { well: w => serviceSites(w, 'well', RADIUS.water, ['well', 'cistern']), firewatch: w => serviceSites(w, 'firewatch', 6, ['firewatch']) };
+const wellSite = w => serviceSites(w, 'well', RADIUS.water, ['well', 'cistern']);
 
 // ── The chapters ─────────────────────────────────────────────────────────────
 /** The mark left when a register or a view is opened during a chapter: a look given earlier, unprompted, is not the lesson. */
 export const sight = (chapter, kind, key) => `${chapter}/${kind}:${key}`;
-// A step is an order to give, a register to look at, or time to let pass. While an order or a look of the first four
-// chapters is open the calendar waits (`holds`): no petition can fall due while the player is still finding the map.
-// A `live` order comes back if its work is cancelled before it is built; a step that `follows` an order goes with it when that is skipped.
-const look = (chapter, kind, key, text, label) => ({ id: `look-${key}`, kind: 'look', [kind]: key, label, text: () => text, done: (w, seen) => seen.has(sight(chapter, kind, key)) });
-const building = (w, name, sites) => { const t = sites.find(t => t.building && !finished(t)); return t ? `${name} is ${t.building.progress}% built. The crew needs time, not orders.` : `The crew is at work.`; };
+// A step is an order to give, a page to look at, or time to let pass. While an order or a look of the first chapters is
+// open the calendar waits (`holds`): nothing falls due while the player is still finding the way about.
+const look = (chapter, kind, key, text, label) => ({ id: `look-${key.replace(':', '-')}`, kind: 'look', [kind]: key, label, text: () => text, done: (w, seen) => seen.has(sight(chapter, kind, key)) });
+const motionOf = w => w.constitution.motions.find(m => m.proposer === you(w) || m.asked === you(w)) ?? null;
+/** What you ordered on a full day is set down for the next free one. */
+const setDown = (w, ...types) => w.agenda.some(a => a.person === you(w) && a.order && (!types.length || types.includes(a.order.type)));
+const brought = w => !!motionOf(w) || setDown(w, 'polity.propose', 'polity.ask');
+const maySpeakUp = w => personOf(w, you(w))?.roles.includes('council') || Object.keys(affairs(w)).some(a => rights(w, you(w), a).propose);
+const votes = w => !!nextPoll(w), mine = w => votes(w) && runners(w, nextPoll(w).office).some(p => p.household === HOUSE);
+const reaches = w => openCases(w).find(c => isYours(w, c)) ?? openCases(w).find(c => mayspeak(w, c)) ?? null;
 export const CHAPTERS = Object.freeze([
   {
-    id: 'water', title: 'Water', icon: 'well', flow: [['well', 'Well'], ['housing', 'Houses within 4 parcels'], ['health', 'Better houses, better health']],
-    lesson: 'A well serves the houses within four parcels. With a market also in reach, owners can rebuild to make room for more people. A town with no working well at all sickens.',
-    source: 'Vitruvius, On Architecture 8.6, on wells and cisterns. The distance and the numbers are rules of the game.',
-    opens: { tools: ['well'] },
+    id: 'day', title: 'The day', icon: 'clepsydra', flow: [['clepsydra', 'Four parts'], ['walk', 'Go yourself'], ['petition', 'Or leave it']],
+    lesson: 'A day has four parts. To see something for yourself costs two of them, a word or a decision one, and a long ride the whole day. Reading costs nothing. When the day is full, what you order is set down for the next.',
+    source: 'The Romans counted twelve hours of daylight, long in summer and short in winter. Four parts are a rule of the game.',
     steps: [
-      { id: 'well', kind: 'order', live: true, tool: 'well', label: 'Show me where', site: plot.well, text: (w, site) => site ? `Place a public well on the marked ground. From there it reaches ${plural(site.homes, 'house')} that no well serves today.` : 'Place a public well on open public land near houses.', done: w => works(w, 'well').length > 0 },
-      { id: 'well-built', kind: 'time', follows: true, text: w => building(w, 'The well', works(w, 'well')), done: w => works(w, 'well').some(finished) },
+      look('day', 'panel', 'day', 'Open the day. Your steward says what will bite first, and the four parts show what still fits before dark.', 'Open the day'),
+      { id: 'go', kind: 'order', panel: 'day', label: 'Where do you go?', text: () => 'Go somewhere in person: to a matter that is waiting, or out to a district. You learn what no letter would have told you.', done: w => orders(w, 'polity.case', c => c.way === 'go') + orders(w, 'polity.inspect') > 0 },
     ],
   },
   {
-    id: 'streets', title: 'Streets', icon: 'road', flow: [['forum', 'Forum'], ['road', 'Street'], ['cart', 'Carts, carriers and watchmen']],
-    lesson: 'Everything that rolls or walks for the town follows streets that lead to the forum. Quarries and woodcutters can only send home what a street reaches; the water carriers and night watch you may hire later walk faster on them. A street crosses public ground only.',
-    source: 'The charters of Tarentum (lines 39–42) and of Urso (ch. 77) let a magistrate lay roads and drains inside the boundary if no private person is harmed. Both are later than most campaigns.',
-    opens: { tools: ['road', 'bridge'], lenses: ['access', 'ownership'] },
+    id: 'desk', title: 'The desk', icon: 'petition', flow: [['petition', 'A matter'], ['eye', 'What is known'], ['council', 'An answer'], ['people', 'Who remembers it']],
+    lesson: 'Every matter has one owner and a date. Yours are yours; those of others are settled without you, but you may write, send somebody or go. Silence is an answer too. When you have settled the same thing often enough you can say “And always so”, and it comes back only when something in it has changed.',
+    source: 'The matters are typical of small towns. Each says on its back whether a source stands behind it.',
     steps: [
-      { id: 'street', kind: 'order', live: true, tool: 'road', label: 'Show me where', street: true, text: (w, s) => !s ? 'Drag a street from the forum’s network over open public ground.' : `Drag a street from ① to ②, or press ✓ below to build the one laid out. ${s.kind === 'estate' ? 'The estate at its end has no track to the forum: with one, its harvest comes in by cart.' : 'It joins a house that no street links to the forum.'}`, done: w => builds(w, 'road').some(t => t.road || t.building) },
-      { id: 'street-built', kind: 'time', follows: true, text: w => building(w, 'The street', works(w, 'road')), done: w => builds(w, 'road').some(t => t.road) },
+      { id: 'wait', kind: 'time', text: () => 'Let the days pass. Time stops by itself when a matter reaches you.', done: w => !!reaches(w) || orders(w, 'polity.case') > 0 },
+      { id: 'answer', kind: 'order', panel: 'desk', label: 'Open the desk', text: w => { const c = reaches(w), t = c && view(w, c)?.title; return !t ? 'Nothing is waiting. Let some days pass.' : isYours(w, c) ? `“${t}” is for you. Choose an answer, or go and look first.` : `“${t}” is for somebody else. Say what you would like: write, or send a messenger.`; }, done: w => orders(w, 'polity.case', c => c.way !== 'go') + orders(w, 'decide') > 0 },
     ],
   },
   {
-    id: 'council', title: 'The council', icon: 'council', flow: [['petition', 'Petition'], ['council', 'Your answer'], ['laurel', 'Votes']],
-    lesson: 'Common households, landowners and priests judge you separately, and their goodwill becomes votes. Every answer pleases one and costs another, or costs coin. An unanswered petition always costs goodwill. A feast is one such answer: 100 coins and 120 grain. On foot you can hear the petitioners in your own house; the rest of the street view is for looking.',
-    source: 'Charter of Urso ch. 98: public work went by decree of the town council. The petitions here are typical cases, not recorded ones.',
-    opens: { panels: ['council'], tools: ['temple', 'compitum'], walk: true },
+    id: 'decrees', title: 'Who decides', icon: 'council', flow: [['petition', 'Proposal'], ['people', 'Persuasion'], ['council', 'Vote'], ['coin', 'Decree']],
+    lesson: 'Public money and grain move only under a decree that says what for, how much and until when. For every affair you can see who begins it, who must agree, who pays, who can stop it and who answers for it. If you may not bring something yourself, ask somebody who may; you will owe him a good turn.',
+    source: 'Charter of Urso, chapters 97 to 100 and 129–130, on decrees and quorums; the contract of Puteoli of 105. How Cosa voted is not recorded.',
     steps: [
-      { id: 'petitions', kind: 'time', text: () => 'Let time run until the council meets. Petitions can arrive throughout the first season.', done: w => w.decisions.length > 0 || orders(w, 'decide').length > 0 || w.day >= 90 },
-      { id: 'answer', kind: 'order', panel: 'council', label: 'Hear the petitions', text: w => `${plural(w.decisions.length, 'petition waits', 'petitions wait')}. Each choice shows what it moves. Answer one.`, done: w => orders(w, 'decide').length > 0 || !w.decisions.length },
+      look('decrees', 'panel', 'government', 'Open the page of offices and votes. Look at what is said of the town: the worst comes first, with the decree that would mend it.', 'See who decides'),
+      { id: 'propose', kind: 'order', panel: 'government', label: 'Bring a proposal', skip: w => !maySpeakUp(w), text: () => 'Bring a proposal, or ask somebody with the right to bring it.', done: w => orders(w, 'polity.propose') + orders(w, 'polity.ask') > 0 },
+      { id: 'talk', kind: 'order', panel: 'government', label: 'Who could be moved?', follows: true, skip: w => !maySpeakUp(w) || !brought(w), text: w => motionOf(w) ? 'Before it is voted on, speak with somebody who is undecided.' : 'Today is full, so you bring it tomorrow. Let a day pass, then speak with somebody who is undecided.', done: w => orders(w, 'polity.persuade') > 0 },
+      { id: 'vote', kind: 'time', follows: true, skip: w => !maySpeakUp(w), text: w => brought(w) ? 'They decide on the next day fit for business. An answer from Rome takes the journey both ways.' : 'It is settled.', done: w => !brought(w) },
     ],
   },
   {
-    id: 'grain', title: 'Grain', icon: 'grain', flow: [['farm', 'Estates'], ['market', 'Market'], ['bread', 'Households'], ['granary', 'Public reserve']],
-    lesson: 'There are three stores. The estates own the harvest. The market sells it, and households pay. The public granary gets only the tithe and what you buy: it is the reserve you open when households cannot pay. Carts need a road from the farms, and homes a market within reach: cut either and bread runs short within the month.',
-    source: 'Cato, On Agriculture 1.3 and 135, on access to transport and the cost of carting. Prices and tithe are rules of the game.',
-    opens: { panels: ['economy', 'region', 'resources', 'people', 'advisors'], tools: ['granary', 'market'], lenses: ['food'], views: ['world'] },
+    id: 'bread', title: 'Bread', icon: 'bread', flow: [['farm', 'Farms'], ['market', 'Market day'], ['coin', 'Money'], ['bread', 'Households']],
+    lesson: 'Farms sell what they can spare every eighth day; dealers bring grain when the price is worth the journey. A family without money goes hungry beside a full barn. The public store is a reserve that a decree can open. What the bailiff tells you of the country is a month old: ride out and see.',
+    source: 'Livy 2.34, 4.12 and 38.35, on dear years, purchases abroad and dealers fined for hoarding at Rome. Amounts are rules of the game.',
     steps: [
-      look('grain', 'panel', 'economy', 'Open the accounts: what comes in, what the public works cost each month, and the public grain.', 'Open the accounts'),
-      { id: 'buy', kind: 'order', panel: 'region', label: 'Choose a neighbour', skip: w => !w.authority.trade, text: () => 'Buy grain from a neighbouring town: 100 is enough to see how it works. The bill and the day of arrival are shown before you agree.', done: w => orders(w, 'import', 'convoy').length > 0 },
-      { id: 'arrival', kind: 'time', follows: true, skip: w => !w.authority.trade, text: w => { const s = w.shipments.filter(s => s.to === 'city' && s.status === 'transit').sort((a, b) => a.arrival - b.arrival)[0]; return s ? `${s.quantity} grain is on the road, due in ${plural(Math.max(1, s.arrival - w.day), 'day')}.` : 'Your grain is on the road.'; }, done: w => w.stats.imported > 0 },
-      { id: 'ration', kind: 'order', panel: 'economy', label: 'Open the accounts', skip: w => !w.authority.spend, text: () => 'In the accounts, turn on the standing public ration. It gives grain only to households that the market has left short.', done: w => w.ration || orders(w, 'release').length > 0 },
+      look('bread', 'panel', 'books', 'Open the books. Your steward tells you who eats, who does not, and why.', 'Open the books'),
+      look('bread', 'panel', 'country', 'Then the country, where most people live. Notice what you have seen yourself and what you have only heard.', 'Look at the country'),
+      { id: 'ride', kind: 'order', panel: 'country', label: 'Ride out', text: () => 'Ride out to a district. You will know how its barns stand, and people there will know you.', done: w => orders(w, 'polity.inspect') > 0 },
     ],
   },
   {
-    id: 'safety', title: 'Fire and sickness', icon: 'firewatch', flow: [['fire', 'Fire or raid'], ['firewatch', 'Watch'], ['housing', 'Homes saved']],
-    lesson: 'Fire jumps between close-built houses, most of all in dry weather. A watch house or a hired patrol keeps it small. Raiders are announced days ahead: pay them, meet them or bring the country people inside.',
-    source: 'Livy 39.14 on night watches against fire at Rome in 186 BCE.',
-    opens: { panels: ['quarter', 'realm:arms', 'signals'], tools: ['firewatch', 'clinic', 'cistern', 'tower', 'barracks', 'wall', 'armoury'], lenses: ['risk', 'signals'] },
-    steps: [{ id: 'watch', kind: 'order', tool: 'firewatch', label: 'Show me where', site: plot.firewatch, text: (w, site) => site ? `Build a watch house on the marked ground, among ${plural(site.homes, 'house')}, or hire a night watch in the Council.` : 'Hire a night watch in the Council, or build a watch house among the houses.', done: w => works(w, 'firewatch').length > 0 || (canPost(w, 'fire') && crews(w).length > 0) }],
-  },
-  {
-    id: 'fields', title: 'Fields and sky', icon: 'farm', flow: [['rain', 'Weather'], ['farm', 'Fields'], ['people', 'Reapers'], ['grain', 'Harvest']],
-    lesson: 'The estates lie outside the town map and work by themselves. Weather decides how well, and the harvest needs hands: every building crew and every levy takes some of them. You can hire hands, clear ditches or spread straw where it helps.',
-    source: 'Cato, On Agriculture 155, on clearing ditches; Varro, On Agriculture 1.17, on hired hands.',
-    opens: { views: ['hinterland'], panels: ['weather', 'almanac', 'fields', 'tenants', 'provisions'], tools: ['pasture', 'forester', 'quarry', 'mine', 'smithy', 'claypit', 'pottery'], lenses: ['resources', 'ground', 'wetness'] },
+    id: 'land', title: 'Your own land', icon: 'estate', flow: [['estate', 'Fields'], ['petition', 'Instructions'], ['grain', 'Harvest'], ['coin', 'The strong-box']],
+    lesson: 'Your fields, cellar, flock and shops pay for everything you do as a private man: gifts, journeys, dowries, games. What you write to the steward is done at the autumn sowing, and you see the result in summer. Tired ground, standing water and too few hands each leave their own mark.',
+    source: 'Cato, On Agriculture 1–5 and 144–150, on the master’s visit, the steward’s duties and the bargains for each crop.',
     steps: [
-      look('fields', 'view', 'hinterland', 'Look at the country beyond the walls. Click an estate to see its fields, its hands and its road.', 'Go to the country'),
-      { ...look('fields', 'panel', 'weather', 'Open the weather and see how wet each estate is over the next eight days.', 'Open the weather'), skip: w => !canTend(w) },
-      { id: 'harvest', kind: 'time', text: w => { const h = w.options.information !== 'strict' && w.queue.find(q => q.type === 'harvest'); return h ? `The grain harvest is ${plural(h.day - w.day, 'day')} away. Keep hands free for it.` : 'Let the season run to the harvest, and keep hands free for it.'; }, done: w => w.stats.harvestHistory.length > 0 },
+      look('land', 'panel', 'estate', 'Open your estate: three fields in the country round the town, and what is done with their crop.', 'Open your estate'),
+      { id: 'write', kind: 'order', panel: 'estate', label: 'Write to the steward', text: w => `Write one instruction, for a field or for the crop. The next harvest is in ${plural((harvestDay(w) - w.day % 360 + 360) % 360 || 360, 'day')}.`, done: w => orders(w, 'polity.field') + orders(w, 'polity.estate') + orders(w, 'polity.mandate', c => c.scope === 'estate') > 0 },
     ],
   },
   {
-    id: 'settlers', title: 'Settlers', icon: 'housing', flow: [['housing', 'Room'], ['bread', 'Bread'], ['laurel', 'Good name'], ['people', 'Settlers']],
-    lesson: 'Neither you nor the town places settlers. Families come once a season if five conditions hold: free room, enough to eat, health, half a year’s grain in store and a good last harvest. Then goodwill decides how many. That is why nobody came before the harvest was in.',
-    source: 'Livy 32.2 and 33.24: Cosa asked Rome for more colonists in 199 BCE and was allowed a thousand in 197. The conditions are rules of the game.',
-    opens: { tools: ['bakery', 'baths', 'tavern', 'fountain', 'macellum'], lenses: ['comfort', 'density'] },
+    id: 'people', title: 'Faces', icon: 'people', flow: [['people', 'Sixty people'], ['coin', 'Who owes whom'], ['laurel', 'A name']],
+    lesson: 'About sixty people in and around the town are known to you by name. What they think of your house, what they want and who owes whom decides votes, bids and testimony. Some of the people under your own roof are held as slaves. You decide how they live and whether they go free, and nothing else about them is a business here.',
+    source: 'Names are invented unless a card says otherwise. On savings, promises and freedom: Plautus, Rudens and Asinaria; Cicero, Topica 10.',
     steps: [
-      look('settlers', 'panel', 'people', 'See who lives here, and which of the five conditions still keeps new families away.', 'Open the households'),
-      { id: 'party', kind: 'time', text: w => w.living && settlerConditions(w).every(c => c.met) ? `All five conditions hold. The next party can come in ${plural(daysToSettlers(w), 'day')}.` : `The next quarter day is ${plural(daysToSettlers(w), 'day')} away. Until then you can still mend what keeps families out.`, done: w => !w.living || w.living.tally.arrivals > 0 || w.day >= 190 },
+      look('people', 'panel', 'faces', 'Open the faces: friends, enemies, and those who sway votes.', 'See who is who'),
+      look('people', 'panel', 'familia', 'Then your own household. Read how they live before you decide whether to change it.', 'Go into the kitchen'),
     ],
   },
   {
-    id: 'public', title: 'In the public eye', icon: 'rostra', flow: [['quadriga', 'Games'], ['rostra', 'Speech'], ['people', 'Goodwill']],
-    lesson: 'Twice a year the whole town looks at one man. The games are owed to Jupiter, Juno and Minerva, and part of the cost is yours: for the races you may take the reins yourself. In the forum you give an account of the year. Say what the tallies bear out, begin quietly, and mind what you promise.',
-    source: 'Charter of Urso ch. 70 and 71 on the games each magistrate owes; Rhetorica ad Herennium 1.4 and 3.19–27 on the parts of a speech and the use of the voice.',
-    opens: { panels: ['stage'] },
+    id: 'works', title: 'A work by contract', icon: 'tools', flow: [['council', 'Decree'], ['target', 'Site'], ['people', 'Bids'], ['check', 'Inspection']],
+    lesson: 'The town has no builders. Whoever carries out a decree for works chooses the site and calls for bids; one man gets it, with sureties, half his price at once and half when the work is approved. Go and look at his last wall before you choose, and at this one before you pay.',
+    source: 'The wall contract of Puteoli, 105 BCE (CIL X 1781): sureties, half in advance, half on approval by twenty former magistrates on oath.',
+    steps: [{ id: 'site', kind: 'order', tool: 'well', site: wellSite, label: 'Show me where', skip: w => !rights(w, you(w), 'works').carry || !openDecrees(w, 'works', 'water').length, text: (w, site) => site ? `Water has been voted. On the marked ground a well would serve ${plural(site.homes, 'house')} that none reaches today.` : 'Water has been voted. Choose public ground near houses for a well.', done: w => orders(w, 'build') > 0 || w.constitution.contracts.some(x => x.by === you(w)) }],
+  },
+  {
+    id: 'neighbours', title: 'Next door', icon: 'region', flow: [['region', 'Four towns'], ['people', 'Who speaks for them'], ['petition', 'Your word']],
+    lesson: 'Each neighbour has a man who speaks for it, another who would like to, and something it wants. A promise kept keeps a road open; one broken costs your friend there his place. War and peace belong to Rome. So does judging between two towns, unless both ask you.',
+    source: 'Rome settled boundaries between towns: the judgment of the Minucii at Genua, 117 BCE (ILLRP 517). The people named are invented.',
     steps: [
-      { id: 'games', kind: 'order', panel: 'stage', label: 'Plan the games', skip: w => !hasGames(w) || appointed(w) || !orders(w, 'games.open').length && ['circus', 'comedy'].every(show => gamesIssue(w, { show, purse: 0, grant: false, bread: false })), text: () => 'Under Forum & games, choose a show. The least the law asks is enough. Win the race and the households will remember it.', done: w => orders(w, 'games.open').length > 0 },
-      { id: 'speech', kind: 'order', panel: 'stage', label: 'Go to the forum', skip: w => !hasGames(w) || !w.authority.spend || !!speechIssue(w) && !orders(w, 'civic.speech').length, text: () => 'Call the people together and speak. Hold while the crowd is quiet, let go when it swells.', done: w => orders(w, 'civic.speech').length > 0 },
+      look('neighbours', 'panel', 'region', 'Open the neighbours: who is at peace, who is hungry, and which roads are open.', 'Look over the wall'),
+      { id: 'learn', kind: 'order', panel: 'region', label: 'Ask about one of them', text: () => 'Find out who speaks for one of them, and what he wants.', done: w => orders(w, 'polity.neighbour') > 0 },
     ],
   },
   {
-    id: 'vote', title: 'The reckoning', icon: 'laurel', flow: [['council', 'Three groups'], ['society', 'Votes'], ['laurel', 'Another year']],
-    lesson: 'Your year ends in a judgement on you. Goodwill counts most; a platform and patronage move the rest. Lose and you keep your house, estates and clients, but the winner spends the public money until you win the seat back.',
-    source: 'At Rome a rule of 342 BCE asked for ten years between two terms in the same office (Livy 7.42), and it was often waived. How strictly the towns kept to it is not recorded; later, Marcus Holconius Rufus was duovir at Pompeii five times. Standing again every year is a rule of the game.',
-    opens: { panels: ['society', 'realm:house', 'realm:gods', 'realm:rome'], tools: ['comitium', 'necropolis', 'curia', 'basilica'] },
+    id: 'year', title: 'The end of the year', icon: 'laurel', flow: [['sella', 'A year in office'], ['people', 'Ten groups'], ['laurel', 'A name lasts']],
+    lesson: 'Office lasts a year, or as long as the man who gave it to you pleases. Before a vote, names are given in forty days ahead, men walk round asking, and two may stand together. Losing is an ordinary year. You keep your seat in the council, your land and your friends, and you watch the first three things the winner does.',
+    source: 'Law of Bantia on the order of offices; Handbook on Electioneering, ascribed to Quintus Cicero, on the canvass. The ten groups are invented.',
     steps: [
-      look('vote', 'panel', 'society', 'Open the civic registers: who stands against you, and what each group thinks of you.', 'Open the registers'),
-      { id: 'platform', kind: 'order', panel: 'society', label: 'Choose a platform', skip: w => appointed(w) || judged(w), text: () => 'In the registers, say publicly what you stand for. A platform wins one group and costs you something with another.', done: w => orders(w, 'society.platform').length > 0 },
-      { id: 'poll', kind: 'time', text: w => { const s = stakes(w); return s ? `${s.appointed ? 'The commander reviews your service' : 'The town votes'} in ${plural(s.days, 'day')}. Today: ${s.outlook}.` : 'Let the year run out.'; }, done: w => judged(w) },
+      { id: 'stand', kind: 'order', panel: 'government', label: 'Standing for office', skip: w => !votes(w) || !Object.keys(w.constitution.offices).some(o => eligible(w, personOf(w, you(w)), o)) && !mine(w), text: w => `The next vote is for ${titleIn(w, nextPoll(w).office)}, in ${plural(Math.max(0, nextPoll(w).day - w.day), 'day')}. Say who of your house is to stand, or that nobody is.`, done: w => orders(w, 'polity.stand') > 0 },
+      { id: 'canvass', kind: 'order', panel: 'faces', label: 'Walk round', skip: w => !votes(w) || !mine(w) || nextPoll(w).day - w.day > 60, text: () => 'Names are in. Call on somebody who sways votes, and mind what you promise.', done: w => orders(w, 'polity.canvass') > 0 },
+      { id: 'close', kind: 'time', text: w => votes(w) ? `The town votes in ${plural(Math.max(0, nextPoll(w).day - w.day), 'day')}. Until then the year is yours.` : 'Let the year run out. What you owe Rome is looked at when it closes.', done: w => w.constitution.polls.length > 0 || w.day >= 360 },
     ],
   },
 ]);
-const HOLDING = 4;
-/** Whether the first judgement of the player's office has been given. */
-const judged = w => { const seat = seatOf(w); return !seat || w.society.elections.some(p => p.office === seat.id) || seat.termStart > 0 || w.day >= 366; };
-
-const GROUP_ICONS = ['people', 'estate', 'temple'];
-/** What the player stands to lose, for the card, the briefing and the Goals page; null without an office. */
-export function stakes(w) {
-  const seat = seatOf(w); if (!seat) return null;
-  const player = w.society.actors.find(a => a.id === w.society.player), strict = w.options.information === 'strict', forecast = electionForecast(w), rival = forecast?.rival && w.society.actors.find(a => a.id === forecast.rival.actor);
-  return { name: player?.name ?? '', office: seat.name, appointed: appointed(w), days: Math.max(0, seat.nextElection - w.day), outlook: strict ? 'your friends cannot say' : votePrognosis(w, forecast), rival: rival?.name ?? null, groups: w.factions.map((f, i) => ({ name: f.name, support: f.support, icon: GROUP_ICONS[i] })), purse: familyOf(w)?.wealth ?? 0 };
-}
+const HOLDING = 3;
 
 // ── Where the player stands ──────────────────────────────────────────────────
 /** A new guide: nothing finished, the card open. */
@@ -225,7 +167,7 @@ function settled(w, guide, seen, chapter, i) {
   if (s.live && !guide.done.includes(keyOf(chapter, i + 1))) return s.done(w, seen);
   return guide.done.includes(keyOf(chapter, i)) || s.done(w, seen);
 }
-/** The chapter and step now open, as { chapter, index, step, at }; null when the year is through. */
+/** The chapter and step now open, as { chapter, index, step, at }; null when all of it is through. */
 export function currentStep(w, guide, seen) {
   for (const [index, chapter] of CHAPTERS.entries()) {
     const at = chapter.steps.findIndex((_, i) => !settled(w, guide, seen, chapter, i));
@@ -243,56 +185,13 @@ export function recordSteps(w, guide, seen) {
   return fresh;
 }
 /** Whether the calendar waits for the player: an order or a look of the opening chapters that can be carried out today. */
-export const holds = (w, now) => !!now && now.index < HOLDING && now.step.kind !== 'time' && !(now.step.tool && w.labor < 12);
+export const holds = (w, now) => !!now && now.index < HOLDING && now.step.kind !== 'time' && !setDown(w) && !(now.step.tool && w.labor < 12);
 
 const sites = new WeakMap();
-/** What the open step marks on the map: { tile, cells, homes } or a street. Kept for the day, since the search reads the whole map. */
+/** What the open step marks on the map: { tile, cells, homes }. Kept for the day, since the search reads the whole map. */
 export function markedGround(w, step) {
-  const find = step.site ?? (step.street ? streetTarget : null); if (!find) return null;
+  const find = step.site; if (!find) return null;
   const key = `${step.id}/${w.day}/${w.journal.length}`, kept = sites.get(w);
   if (kept?.key === key) return kept.value;
   const value = find(w); sites.set(w, { key, value }); return value;
-}
-
-// ── What is open ─────────────────────────────────────────────────────────────
-const ALWAYS = new Set(['goals', 'settings', 'menu', 'howto', 'history', 'credits', 'advanced', 'chronicle', 'timeline', 'dispatch', 'year', 'comitia', 'content', 'extensions', 'multiplayer', 'editor']);
-const NEEDS = { tool: new Map(), panel: new Map(), view: new Map([['city', 0]]), lens: new Map([['none', 0]]), walk: new Map() };
-for (const [i, { opens }] of CHAPTERS.entries()) {
-  for (const [kind, list] of [['tool', opens.tools], ['panel', opens.panels], ['view', opens.views], ['lens', opens.lenses]]) for (const key of list ?? []) NEEDS[kind].set(key, i);
-  if (opens.walk) NEEDS.walk.set('walk', i);
-}
-/** Events do not wait for lessons: what answers a danger at the gate opens at once. */
-const URGENT = {
-  'tool:firewatch': w => w.fires?.length > 0, 'panel:quarter': w => w.fires?.length > 0,
-  'panel:realm:arms': w => !!w.settlement?.world?.threats?.length,
-  'panel:council': w => w.levyDue > 0 || w.decisions.some(d => d.expires - w.day <= 20),
-  'panel:society': w => (seatOf(w)?.nextElection ?? Infinity) - w.day <= 45,
-  'panel:people': w => w.cohorts.some(c => c.food < 60), 'panel:economy': w => w.treasury < 200 || w.cohorts.some(c => c.food < 60), 'panel:region': w => w.cohorts.some(c => c.food < 60),
-};
-/** The chapter that opens a tool, panel, view or lens; past the last chapter for what waits until the year is over. */
-export const chapterFor = (kind, key) => kind === 'panel' && ALWAYS.has(key) ? 0 : NEEDS[kind].get(key) ?? CHAPTERS.length;
-export const isOpen = (w, index, kind, key) => chapterFor(kind, key) <= index || !!URGENT[`${kind}:${key}`]?.(w);
-/** When something locked will open, in words for its tooltip. */
-export const opensWith = (kind, key) => { const c = CHAPTERS[chapterFor(kind, key)]; return c ? `Opens with the chapter “${c.title}”` : 'Opens after your first year'; };
-
-// ── Money set aside ──────────────────────────────────────────────────────────
-const RESERVED_WORKS = { well: 'water/well', firewatch: 'safety/watch' };
-const STREET_PARCELS = 8, GRAIN_PURSE = 150, UPKEEP_MONTHS = 2;
-/** The coin, timber and stone that the rest of the guided year still needs, with two months of upkeep. */
-export function setAside(w, guide) {
-  const defs = getBuildings(w), need = { treasury: UPKEEP_MONTHS * fiscalOutlook(w).upkeep, timber: 0, stone: 0 }, add = (d, n = 1) => { need.treasury += d.cost * n; need.timber += d.timber * n; need.stone += d.stone * n; };
-  const open = key => !guide.done.includes(key) && !guide.skipped.includes(key);
-  for (const [key, step] of Object.entries(RESERVED_WORKS)) if (open(step) && !works(w, defs[key].role).length) add(defs[key]);
-  if (open('streets/street')) add(defs.road, STREET_PARCELS);
-  if (open('grain/buy') && w.authority.trade) need.treasury += GRAIN_PURSE;
-  return need;
-}
-const EMERGENCY = new Set(['fire.fight', 'release', 'ration', 'settlement.sally', 'construction.cancel']);
-/** Why an order should wait, when it would eat into what is set aside; null when it may go ahead. */
-export function overspend(w, guide, step, cmd) {
-  if (EMERGENCY.has(cmd.type) || cmd.type === 'build' && step?.tool && getBuildings(w)[cmd.building]?.role === getBuildings(w)[step.tool].role) return null;
-  const after = structuredClone(w); after.content = w.content;
-  if (!command(after, cmd).ok) return null;
-  const need = setAside(w, guide), short = Object.keys(need).find(k => after[k] < w[k] && after[k] < need[k]);
-  return short ? { left: after[short], need: need[short], what: short === 'treasury' ? 'coins' : short } : null;
 }
