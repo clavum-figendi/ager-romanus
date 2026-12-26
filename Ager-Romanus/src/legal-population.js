@@ -1,5 +1,6 @@
 // Opt-in detail overlay: never applied when loading a released campaign.
 import {townOf} from './towns.js';
+import {sicilian} from './founding.js';
 import {registerOf} from './polity/register.js';
 export const POPULATION_REVISION='legal-populations-v1';
 // A founded Latin colony's settlers gave up Roman citizenship for Latin rights.
@@ -10,13 +11,13 @@ export function validatePopulationOptions(o){
 }
 export function populationRights(w,g){
  if(!legalPopulations(w))return null;
- const free=g.legalCondition!=='enslaved',local=w.options.scenario==='sicily-agyrium';
+ const free=g.legalCondition!=='enslaved',local=sicilian(w);
  const citizen=latinCivic(w)?['local','latin'].includes(g.citizenship):g.citizenship==='roman'||local&&g.citizenship==='local';
  return {contract:free,property:free,credit:free,independentMovement:free,ballot:free&&citizen,office:free&&citizen&&g.legalCondition==='freeborn',ritual:true,foodRelief:true};
 }
 export function initializeLegalPopulation(w){
  if(!legalPopulations(w))return;
- const s=w.society,local=w.options.scenario==='sicily-agyrium',n=registerOf(w);
+ const s=w.society,local=sicilian(w),n=registerOf(w);
  for(const g of s.groups)Object.assign(g,{legalCondition:g.cohort===2?'freed':'freeborn',citizenship:local?'local':latinCivic(w)?'latin':g.cohort===1?'latin':'roman',controller:null,hungryMonths:0});
  function partition(source,count,name,condition,citizenship,controller=null){
   const child={...structuredClone(source),id:'g'+s.nextGroup++,name,count,legalCondition:condition,citizenship,controller};

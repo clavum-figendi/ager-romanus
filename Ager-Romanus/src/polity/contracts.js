@@ -5,7 +5,7 @@ import { roll } from '../kernel.js';
 import { dayText } from '../civil-calendar.js';
 import { getBuildings } from '../content.js';
 import { touchBuilt } from '../built.js';
-import { HOUSE, fit, nameOf, personOf, recordOf, rights, you } from './state.js';
+import { HOUSE, actorFor, affairs, fit, nameOf, personOf, recordOf, rights, you } from './state.js';
 import { changeTie } from './people.js';
 import { changePublic, produceCommodity, publicStock } from '../logistics.js';
 
@@ -59,6 +59,8 @@ export const bidOptions = (w, c) => { const x = contractOf(w, c.data.contract); 
 export function award(w, x, i, ctx) {
   const b = x.bids[i], d = decreeOf(w, x), man = personOf(w, b.person), site = w.map.tiles[x.tile], chest = w.treasury, spent = d?.spent ?? 0;
   const bring = lacking(w, x.building); for (const [good, q] of bring) changePublic(w, good, q);
+  // Whoever ordered the work may be out of office by the time the bids are in: his successor signs.
+  if (!rights(w, x.by, 'works').carry && !rights(w, x.by, 'works').alone) x.by = actorFor(w, affairs(w).works.carryOut) ?? x.by;
   const done = d && !d.closed && man && !site.building ? ctx.act(w, x.by, { type: 'build', tile: x.tile, building: x.building }) : { ok: false };
   if (!done.ok) { for (const [good, q] of bring) changePublic(w, good, -q); x.state = 'void'; ctx.report('construction', `No contract for the ${thing(w, x)}`, `${done.message ?? 'The site or the money is gone.'} The bidders go home.`); return; }
   for (const [good, q] of bring) produceCommodity(w, good, q);

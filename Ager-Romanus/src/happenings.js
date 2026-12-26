@@ -36,10 +36,10 @@ const RULES = [
   [/^Hunger at|is under siege$|fall out$|asks to be bought free|^The men of/, 'envoys', 'forum', 6, 4],
   [/^Families from/, 'refuge', 'country', 20, 60],
   [/has fallen$|^They are before the walls|^The gate was forced/, 'flight', 'gate', 8, 8],
-  [/^Damp and rats|^Grain spoils|^Flooded stores/, 'stores', 'granary', 8, 12],
-  [/^Dealers hold back|^Grain is becoming dear|^Grain is dear|^Farmers ask for a reserve|^Free grain|^Cheap grain/, 'queue', 'granary', 10, 10],
-  [/^Brigands|^War bands on|^Pirate ships off|^The Boii attack|^The Aequi|village burns|burn the farms|estate is plundered|^Pirates strike|taken off Cosa|^Hannibal at the gates/, 'flight', 'gate', 12, 12],
-  [/^A feast|^The last sheaf|^The civic feast|^A rival feasts|grain dole|^Guests at/, 'feast', 'temple', 3, 4],
+  [/^Damp and rats|^Grain (?:spoils|rots)|^Flooded stores|^Water in the store/, 'stores', 'granary', 8, 12],
+  [/^Dealers hold back|^Grain is becoming dear|^Bread is getting dear|^Grain is dear|^Farmers ask for a reserve|^A dry spring|^Free grain|^Cheap grain/, 'queue', 'granary', 10, 10],
+  [/^Brigands|^War bands on|^Pirate ships off|^The Boii attack|^The Aequi|village burns|burn the farms|estate is plundered|^Pirates strike|taken off Cosa|^Hannibal at the gates|^Enemy foragers/, 'flight', 'gate', 12, 12],
+  [/^A feast|^The last sheaf|^The civic feast|^Three days of holiday|^A rival feasts|grain dole|^Guests at/, 'feast', 'temple', 3, 4],
   [/^A country shrine/, 'shrine', 'country', 4, 40],
   [/^Hail/, 'hail', 'field', 24, 24],
   [/^Locusts/, 'locusts', 'field', 14, 10],
@@ -47,34 +47,40 @@ const RULES = [
   [/^A wreck/, 'wreck', 'shore', 40, 40],
   [/^Storm-bound|^A gale on|^A foreign ship|offers a cargo|needs crews|^The Adriatic|pilots$/, 'ships', 'water', 12, 8],
   [/^Players at/, 'players', 'gate', 3, 5, 'play', 'forum'],
-  [/winter here|^Winter quarters|winters at|falls back on|^The consul marches|^A column on|soldiers’? ?$|legions? marches/, 'billet', 'gate', 6, 80, 'camp', 'country'],
+  [/winter here|^Winter quarters|winters at|falls back on|^The consul marches|^The legions for|^A column on|soldiers’? ?$|legions? marches/, 'billet', 'gate', 6, 80, 'camp', 'country'],
   [/earth shakes|arthquakes/, 'quake', 'home', 30, 70],
   [/^The river is|^Low ground floods|swollen water/, 'flood', 'bank', 24, 30],
-  [/^Pestilence|ever among|summer fever/, 'sick', 'home', 20, 30],
+  [/^Pestilence|ever (?:among|in some)|summer fever/, 'sick', 'home', 20, 30],
   [/tributum|censors|^The census|governor orders|^Apronius|harbour dues|^Tolls|civic roll|admire our silver/, 'table', 'forum', 8, 8],
-  [/contingent|recruitment|ervice cohort|^Men called|^The dilectus|^The army marches|^The men return|volunteers/, 'muster', 'gate', 5, 6],
-  [/legions need|^Grain contracted|^Convoy safely|^Material delivered|^Grain held|convoy delayed|^Grain reaches/, 'porters', 'quay', 4, 6],
+  [/contingent|^Rome calls for men|recruitment|ervice cohort|^The men (?:leave|are back)|^Men called|^The dilectus|^The army marches|^The men return|volunteers/, 'muster', 'gate', 5, 6],
+  [/legions need|^Grain contracted|^Grain is on its way|^A convoy comes in|^Grain waits|^The barges have tied up|^Convoy safely|^Material delivered|^Grain held|convoy delayed|^Grain reaches/, 'porters', 'quay', 4, 6],
   [/new households|^Settlers|^More settlers|^Veterans|^New households|exiles|^Three hundred|^Land for the/, 'settlers', 'gate', 8, 30],
-  [/^Households leave|^Runaways/, 'leaving', 'gate', 5, 5],
+  [/^Households leave|^Hungry people leave|^Runaways/, 'leaving', 'gate', 5, 5],
   [/caravan from|market day|fair$|Volcae/, 'caravan', 'market', 8, 6],
-  [/schoolmaster/, 'school', 'forum', 4, 90],
+  [/schoolmaster|^A teacher without/, 'school', 'forum', 4, 90],
   [/^Boundary|^The size of|^Lots on|surveyors/, 'survey', 'field', 10, 25],
   [/^Envoys|asks for help|^A match with|^Games at|^A festival at|^The old |^Twelve colonies|^Two cities|^The islanders|^An agreement|^Aid dispatched|drove you out/, 'envoys', 'forum', 8, 3],
-  [/indebted|^Moneylenders|brings a charge|^A suit/, 'lenders', 'forum', 8, 6],
+  [/indebted|in debt$|^Moneylenders|brings a charge|^A suit/, 'lenders', 'forum', 8, 6],
   [/^Labourers|stirs the forum|canvasses against|^Commons under|another Henna/, 'protest', 'forum', 6, 3],
   [/fullers/, 'fullers', 'workshop', 6, 40],
   [/^Captives/, 'captives', 'market', 8, 5],
-  [/rodigy|pontifices|^The auspices|^Hannibal|Cannae|Trebia|Trasimene|for Jupiter|Great Mother|founder is dead|sacrifice/, 'sacrifice', 'temple', 4, 5],
+  [/rodigy|pontifices|^The auspices|^Hannibal|^Hasdrubal|Cannae|Trebia|Trasimene|for Jupiter|Great Mother|founder is dead|sacrifice/, 'sacrifice', 'temple', 4, 5],
   [/^Harvest gathered/, 'harvest', 'field', 14, 14],
   [/^No burial/, 'burial', 'country', 5, 5],
   [/^The road to .* cut|bridge lies broken|^The ferry|crossing$/, 'roadworks', 'gate', 8, 30],
   [/is born|comes of age/, 'family', 'home', 3, 3]
 ];
 /** What a refusal sounds like: nothing more is to be seen of the matter. */
-const REFUSED = /^(Refuse|Decline|Send (them|him|it) (on|away)|Not this year|Later|Ignore|Dismiss|Let it pass|Let them pass$|Let others|Let each|Make do|Pass$|Forbid|They must|Leave|Plead|Discourage|Postpone|Stand firm|Contracts are|Keep existing|It is the|Carry on|Trust to|Wait|The granary cannot|Denounce|Speak against|Resist|Stay silent|Ask your patron)/;
+const REFUSED = /^(Refuse|Decline|Send (them|him|it) (on|away|home)|Not this year|Later|Ignore|Dismiss|Let it pass|Let them pass$|Let others|Let each|Make do|Pass$|Forbid|They must|Leave|Plead|Discourage|Postpone|Stand firm|Contracts are|Keep existing|It is the|Carry on|Trust to|Wait|The granary cannot|Denounce|Speak against|Resist|Stay silent|Ask your patron|Send excuses|Say that|Shut the gate|Keep (?:the doors|the stores|them at|the old|the ferry|to the number)|Let (?:them see|them shift|it run|the lenders)|Stay out|Look to our own|A contract is|Appeal to|The city has)/;
 /** Where a report without a scene of its own is to be looked up, by its category. */
 const HOME_OF = { politics: 'forum', administration: 'forum', law: 'forum', region: 'gate', religion: 'temple', economy: 'market', agriculture: 'field', population: 'forum', environment: 'forum', construction: 'forum' };
-const ANSWER = 'The council answers', MOST = 16;
+const MOST = 16;
+/** What a report says was settled, by whom and how: `{title, by, choice}`, or null when it is no answer to a petition. */
+export function answerOf(ev) {
+  if (ev.title.startsWith('As before: ')) return { title: ev.title.slice(11), by: 'As before', choice: ev.text };
+  const by = ev.title === 'The council answers' ? 'The council answered' : ev.title === 'You have answered' ? 'You answered' : / (?:has|have) decided$/.test(ev.title) ? ev.title : null, cut = by ? ev.text.indexOf(': ') : -1;
+  return cut > 0 ? { title: ev.text.slice(0, cut), by, choice: ev.text.slice(cut + 2) } : null;
+}
 /** Those that are looked at first when there are more than can be shown. */
 const WEIGHT = { circus: 5, assembly: 5, poll: 5, play: 4, camp: 4, flood: 4, sick: 4, quake: 4, queue: 3, protest: 3, flight: 3, crier: 0, porters: 0, family: 0, table: 1 };
 
@@ -157,11 +163,12 @@ function gather(w) {
   const waiting = new Map((w.decisions ?? []).map(d => [d.title, d])), answered = new Map();
   for (const ev of w.events ?? []) {
     if (w.day - ev.day > 90) break;
-    if (ev.title === ANSWER) { const cut = ev.text.indexOf(': '); if (cut > 0 && !answered.has(ev.text.slice(0, cut))) answered.set(ev.text.slice(0, cut), { day: ev.day, choice: ev.text.slice(cut + 2) }); continue; }
+    const said = answerOf(ev); if (said) { if (!answered.has(said.title)) answered.set(said.title, { ...said, day: ev.day }); continue; }
     const rule = ruleOf(ev.title), pending = waiting.get(ev.title), answer = pending ? null : answered.get(ev.title);
-    if (!rule) { if (ev.severity === 'urgent' || ev.severity === 'significant') add('crier', 'forum', ev.day, ev.day + 3, ev.title, ev.text, { weight: ev.severity === 'urgent' ? 1 : 0, event: ev.id }); continue; }
+    // The opening page of a campaign is read once; nobody stands in the forum and says it again.
+    if (!rule) { if (ev.day > 0 && (ev.severity === 'urgent' || ev.severity === 'significant')) add('crier', 'forum', ev.day, ev.day + 3, ev.title, ev.text, { weight: ev.severity === 'urgent' ? 1 : 0, event: ev.id }); continue; }
     const [, scene, where, days, after, then = scene, there = where] = rule;
-    if (answer && answer.day >= ev.day) { if (!REFUSED.test(answer.choice)) add(then, there, answer.day, answer.day + after, ev.title, `The council answered: ${answer.choice}`, { event: ev.id }); }
+    if (answer && answer.day >= ev.day) { if (!REFUSED.test(answer.choice)) add(then, there, answer.day, answer.day + after, ev.title, `${answer.by}: ${answer.choice}`, { event: ev.id }); }
     else add(scene, where, ev.day, pending ? Math.max(pending.expires, w.day + 1) : ev.day + days, ev.title, ev.text, { event: ev.id, petition: pending?.id, weight: (WEIGHT[scene] ?? 2) + (pending ? 1 : 0) });
   }
   const show = w.journal && lastGames(w), speech = w.journal && lastSpeech(w);

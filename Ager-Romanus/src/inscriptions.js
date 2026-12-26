@@ -4,7 +4,7 @@
 // of Aletrium, CIL I² 1529, and of Pompeii's magistrates, CIL I² 1627–1636).
 import {magistrates} from './house.js';
 
-export const INSCRIPTION_LIMIT = 60;
+const INSCRIPTION_LIMIT = 60;
 /** The works a town put its magistrates' names on. */
 const CIVIC = new Set(['well', 'granary', 'market', 'temple', 'forum', 'harbor', 'tower', 'cistern', 'baths', 'theatre', 'monument', 'shrine', 'comitium', 'basilica', 'macellum', 'bridge', 'curia', 'wall', 'emporium', 'warehouse']);
 export function inscribe(w, type, role, tile) {

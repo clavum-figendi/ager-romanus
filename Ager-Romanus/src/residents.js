@@ -1,5 +1,6 @@
 import { latest } from './civic-year.js';
 import {expiryTerms} from './civic-costs.js';
+import {institutionalProfile} from './republican-governance.js';
 // Persistent members of the simulated population. The economic actors remain
 // groups. Rounds at the scales divide their actual consumption among homes.
 export function beginRoll(w){
@@ -85,8 +86,10 @@ export function syncHomes(w){
 }
 const latin=[['Aelia','Livia','Tertia','Quarta','Vibia','Fausta','Prima','Secunda','Marcia','Gaia','Tullia'],['Dama','Felix','Lucius','Titus','Sextus','Gaius','Publius','Quintus','Marcus','Aulus','Statius']];
 const greek=[['Thais','Daphne','Myrto','Philista','Niko','Kleio'],['Dion','Agathon','Menon','Hermon','Glaukon','Damon']];
+/** A Greek city under a governor has Greek citizens. The names are common ones of Sicily, most of them borne by somebody in Cicero’s speeches against Verres. */
+const sicilian=[['Philista','Nymphodora','Kleio','Aristoboule','Timo','Damarete','Lysis','Archippe','Zopyra','Megallis','Artemisia'],['Apollodoros','Sosippos','Philinos','Nymphodoros','Sostratos','Eubulidas','Artemidoros','Diokles','Herakleios','Philon','Dexon','Andron','Zosippos']];
 export function identity(w,[id,since,born]){
- const bank=/corinth|sinope|agyr|paestum/.test(w.options.scenario)&&id%3?greek:latin;
+ const bank=w.constitution&&institutionalProfile(w)==='provincial-city'?sicilian:/corinth|sinope|agyr|paestum/.test(w.options.scenario)&&id%3?greek:latin;
  const female=id%2===0;
  const names=bank[+!female],name=names[(id*37+(w.seed>>>0))%names.length];
  return {id,since,female,born:!!born,name:name+' · '+id};
@@ -128,6 +131,7 @@ export function testimony(w,d){
  const p=spokesman(w,d);
  if(!p)return '';
  const l=p.last;
+ if(w.constitution)return p.name.replace(/ · \d+$/,'')+' speaks for '+['the poorer families','the owners of land','those who keep the rites'][p.faction]+'.'+(l&&l.answer!=='No reply'?' The last time they came, the answer was: “'+l.answer+'”.':'');
  return p.name.replace(/ · \d+$/,'')+' of house '+p.home+' speaks for the '+w.factions[p.faction].name[0].toLowerCase()+w.factions[p.faction].name.slice(1)+'. '+(l?'Last time you recorded “'+l.answer+'”. ':'')+'The delegation recalls your reply for '+(recalls(w,d.kind).length>1?'two years':'a year')+'.'+(['harvest','woodland'].includes(d.kind)?' Rescinding the policy before review costs 1 support instead.':'');
 }
 export function rememberHearing(w,kind,title,option){

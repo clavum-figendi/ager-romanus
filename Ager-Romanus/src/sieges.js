@@ -30,4 +30,6 @@ export const SIEGES = Object.freeze([
 ]);
 const YEAR = 360;
 /** What begins at a neighbour on this very day. */
-export const siegeOn = (w, name) => { const year = w.startYearBCE - Math.floor(w.day / YEAR); return SIEGES.find(s => s.town === name && s.year === year && s.day === w.day % YEAR); };
+export const siegeOn = (w, name) => { const year = w.startYearBCE - Math.floor(w.day / YEAR); return SIEGES.find(s => s.town === name && s.year === year && (w.constitution && BEFORE_TREBIA === s ? 274 : s.day) === w.day % YEAR); };
+/** Clastidium was betrayed before the battle on the Trebia, not after it (Polybius 3.69; Livy 21.48). */
+const BEFORE_TREBIA = SIEGES.find(s => s.town === 'Clastidium' && s.year === 218);

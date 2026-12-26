@@ -65,7 +65,7 @@ let pass=null;
 export function graphPass(w,run){if(pass?.w===w)return run();const outer=pass;pass={w,graph:null};try{return run();}finally{pass=outer;}}
 export function logisticsGraph(w){return pass?.w===w?pass.graph??=indexGraph(buildGraph(w)):buildGraph(w);}
 /** Under a constitution ships keep to the sailing year, 10 March to 10 November (Vegetius 4.39), and coasters are slow in winter. */
-export const openSea=w=>w.constitution?{seasonStart:9,seasonEnd:249}:{seasonStart:30,seasonEnd:330};
+const openSea=w=>w.constitution?{seasonStart:9,seasonEnd:249}:{seasonStart:30,seasonEnd:330};
 const atSea=(w,days)=>w.constitution?Math.ceil(days*SEASON_DAYS[monthOf(w.day)]/100):days;
 function buildGraph(w){
  const ostia=w.geography?.atlasId==='ostia-castrum';
@@ -204,7 +204,7 @@ export function harvestCrops(w){
  return {total,tax,labor};
 }
 const timelines=new WeakMap();
-function timelineFor(w){const key=w.seed+'|'+w.startYearBCE+'|'+w.historyMode;let t=timelines.get(w);if(!t||t.key!==key){t={key,events:w.startYearBCE>=1?scheduleTimeline(w.seed,w.startYearBCE,w.historyMode):[]};timelines.set(w,t);}return t.events;}
+function timelineFor(w){const exact=!!w.options.constitutionRevision,key=w.seed+'|'+w.startYearBCE+'|'+w.historyMode+'|'+exact;let t=timelines.get(w);if(!t||t.key!==key){t={key,events:w.startYearBCE>=1?scheduleTimeline(w.seed,w.startYearBCE,w.historyMode,exact):[]};timelines.set(w,t);}return t.events;}
 function strategic(w,ctx){
  const s=w.logistics.strategic;
  if(s.until&&w.day>s.until){Object.assign(s,{roadSecurityDelta:0,seaSecurityDelta:0,militaryDemandBp:10000,externalSupplyBp:10000,until:0});}
@@ -324,6 +324,13 @@ function urban(w,labor,ctx){
  w.cohorts[3].wealth-=d.cost;w.treasury+=d.cost;w.timber-=d.timber;w.stone-=d.stone;consumeCommodity(w,'timber',d.timber);consumeCommodity(w,'stone',d.stone);for(const [k,q] of Object.entries(d.materials??{})){changePublic(w,k,-q);consumeCommodity(w,k,q);}
  t.building={type:id,progress:0,level:1,condition:100,work:0,required:d.days*6,started:w.day,private:true};touchBuilt(w);ctx.schedule?.(w.day+1,2,'construction',{tile:t.id});ctx.refresh?.();ctx.report?.('economy','Private workshop commissioned','Connected streets and finite family capital fund a privately owned workshop.');
 }
+/** What the wars told of so far do to roads, seas, demand and supply today. */
+function strategicBy(w,timeline,applied){
+ const last=timeline.filter(e=>applied.includes(e.id)).at(-1),until=last?last.day+last.duration:0,active=last&&w.day<=until;
+ return {roadSecurityDelta:active?last.modifiers.roadSecurityDelta:0,seaSecurityDelta:active?last.modifiers.seaSecurityDelta:0,militaryDemandBp:active?last.modifiers.militaryDemandBp:10000,externalSupplyBp:active?last.modifiers.externalSupplyBp:10000,until:active?until:0};
+}
+/** A campaign saved before the war had its days by the sun takes it up where it now stands. */
+export function redateWar(w){const timeline=timelineFor(w),applied=timeline.filter(e=>e.day<=w.day).map(e=>e.id);w.logistics.strategic={applied,...strategicBy(w,timeline,applied)};}
 function rec(v,keys){if(!v||typeof v!=='object'||Array.isArray(v)||Object.keys(v).sort().join(' ')!==keys.split(' ').sort().join(' '))throw new Error('Invalid logistics record');}
 function inventory(w,v){rec(v,Object.keys(w.content.commodities).join(' '));for(const q of Object.values(v))if(!integer(q))throw new Error('Invalid logistics inventory');}
 export function validateLogistics(w){
@@ -356,10 +363,7 @@ export function validateLogistics(w){
  for(const k of Object.keys(w.content.commodities).filter(k=>k!=='grain')){const v=l.ledger[k];rec(v,'initial produced consumed boundaryIn boundaryOut');if(Object.values(v).some(n=>!integer(n)))throw new Error('Invalid commodity ledger');}
  rec(l.ledger,Object.keys(w.content.commodities).filter(k=>k!=='grain').join(' '));for(const b of Object.values(commodityBalance(w)))if(b.error!==0)throw new Error('Commodity ledger does not reconcile');
  rec(l.strategic,'applied roadSecurityDelta seaSecurityDelta militaryDemandBp externalSupplyBp until');const timeline=timelineFor(w);if(!Array.isArray(l.strategic.applied)||new Set(l.strategic.applied).size!==l.strategic.applied.length||l.strategic.applied.some(id=>!timeline.some(e=>e.id===id&&e.day<=w.day))||!integer(l.strategic.roadSecurityDelta,-10000,0)||!integer(l.strategic.seaSecurityDelta,-10000,0)||!integer(l.strategic.militaryDemandBp,10000,20000)||!integer(l.strategic.externalSupplyBp,0,10000)||!integer(l.strategic.until,0,w.day+540))throw new Error('Invalid strategic conditions');
- for(const key of ['roadSecurityDelta','seaSecurityDelta','militaryDemandBp','externalSupplyBp','until']){
-  const last=timeline.filter(e=>l.strategic.applied.includes(e.id)).at(-1),active=last&&w.day<=last.day+last.duration,expected=key==='until'?(active?last.day+last.duration:0):active?last.modifiers[key]:key.endsWith('Delta')?0:10000;
-  if(l.strategic[key]!==expected)throw new Error('Strategic conditions do not match chronology');
- }
+ for(const [key,expected] of Object.entries(strategicBy(w,timeline,l.strategic.applied)))if(l.strategic[key]!==expected)throw new Error('Strategic conditions do not match chronology');
  for(const [i,g] of l.grazing.entries()){rec(g,'herd estate tile grass disease');if(g.herd!==i||!integer(g.estate,0,19)||!integer(g.tile,0,maxTile)||w.map.tiles[g.tile].estateId!==g.estate||!integer(g.grass,0,100)||!integer(g.disease,0,100)||g.grass!==w.herds[i].pasture)throw new Error('Invalid grazing ecology');}
  if(!Array.isArray(l.productStores)||l.productStores.length!==20)throw new Error('Invalid animal store bounds');
  const expectedProducts=w.cohorts.map(()=>({wool:0,meat:0}));

@@ -1,22 +1,22 @@
-# Ager Romanus · 4.0.0
+# Ager Romanus · 4.1.0
 
 **A small town of the Roman Republic, and your life in it.**
 
 You are one person in a town, not the town: a quaestor at Cosa, an officer at Tarraco, a man without any office at Ostia, a leading settler in a colony three weeks old. Public money moves when somebody has voted for it, works are let to contractors, and most people live on farms you do not see from the wall. You can go and look for yourself, write, send somebody, or leave it and see who takes the credit. It runs in a browser.
 
-Eighteen real towns, thirty-four openings between 303 and 43 BCE, each with its own government. Every rule of it carries a mark: attested, inferred or invented, with the source.
+Eighteen real towns, thirty-four openings between 303 and 43 BCE, and seven kinds of imagined town, each with its own government. Every rule of it carries a mark: attested, inferred or invented, with the source.
 
 ![A raid fought in the fields](../previews/battle-street.jpg)
 
-### New in 4.0 · Lives and land
+### New in 4.1 · What people say
 
-* **Your own land is a business.** Three fields, a cellar, a flock, a press, shops run by people you freed, loans with a field for a pledge. What you write to the steward is done at the sowing, or not, and next summer says why.
-* **Your family are people.** They are good at things, die, leave wills, need guardians, get divorced. Halves of old tokens turn up at your door.
-* **Neighbours have somebody who speaks for them,** a rival who would like to, and something they want. Nobody judges between two towns unless both ask, or Rome does.
-* **Votes are explained.** A running mate, a forecast in words, the first three things the winner does.
-* **Soldiers have names,** and are missed at the harvest, at the vote and in one farm for good.
-* **Answers become customs.** Say “And always so”, and it comes back only when something in it has changed.
-* **Eight new lessons, a new first-year guide, a new Compendium** and a new page on how to play, all for the game as it is now.
+* **Seven kinds of imagined town** beside the real ones: a new colony or an old one, veterans of Caesar, a post in Spain, a Greek city of Sicily, each in years when it existed.
+* **An engineer’s plan for every decree:** whose ground, how many doors, how many hands, who will thank you, and what a mason would ask to mend the old one.
+* **Stay for the harvest.** Two whole days, and more comes in where you stand by.
+* **Bandits come before dawn,** without ladders. They stop you on the road and hold people for ransom.
+* **Nobody speaks in scores.** Reports and petitions are in people’s own words, and news arrives when a traveller could have brought it.
+
+New in 4.0: your own land as a business, a family that dies and inherits, neighbours with a will of their own, votes that are explained, soldiers with names, and a new guide, lessons and Compendium.
 
 The [changelog](CHANGELOG.md) has the rest, and the news of every earlier version.
 

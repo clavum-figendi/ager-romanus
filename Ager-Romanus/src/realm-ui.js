@@ -1,3 +1,4 @@
+import { upper } from './kernel.js';
 import {alarm} from './signals.js';
 // The realm panel (settlement-v6): harbour and roads, arms, peoples, gods and Rome, one tab at a time.
 // Pure markup from the world; every button carries the exact command it issues and is disabled with
@@ -323,7 +324,7 @@ const nearTo = (h, c) => [h.patron === c.patron && `both clients of the ${h.patr
 function towards(w, h) {
   if (h.actor === w.society.player) return '—';
   const p = personOf(w, `r${h.id}`), mine = housesOf(w).find(x => x.actor === w.society.player), bound = h.backs === mine.id && w.day < h.bound, wed = w.settlement.realm.house.alliances.find(x => x.actor === h.actor && x.until > w.day);
-  return `${feeling(tie(p, HOUSE)).replace(/^./, x => x.toUpperCase())}<small>${wed ? `joined by marriage until ${yearLabel(w, wed.until)}` : bound ? `bound until ${yearLabel(w, h.bound)}` : ''}</small>${h.actor || bound ? '' : act(w, { type: 'realm.house', act: 'bind', member: -1, house: String(h.id) }, 'coin', `Lend ${TIE_PRICE}`)}`;
+  return `${upper(feeling(tie(p, HOUSE)))}<small>${wed ? `joined by marriage until ${yearLabel(w, wed.until)}` : bound ? `bound until ${yearLabel(w, h.bound)}` : ''}</small>${h.actor || bound ? '' : act(w, { type: 'realm.house', act: 'bind', member: -1, house: String(h.id) }, 'coin', `Lend ${TIE_PRICE}`)}`;
 }
 function councilHouses(w) {
   const byAppointment = appointed(w);

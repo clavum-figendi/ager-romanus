@@ -4,16 +4,17 @@ import {keyedRandom} from './kernel.js';
 import {daysToRome} from './neighbourhood.js';
 import {CENSUS_CLASSES,censusClass,romanCitizens} from './census.js';
 import {TOWNS,townOf} from './towns.js';
+import {charterOf,sicilian} from './founding.js';
 export const GOVERNANCE_REVISION='republican-governance-v1';
 export const republicanGovernance=w=>w?.options?.governanceRevision===GOVERNANCE_REVISION;
 export function validateGovernanceOptions(o){
  if(Object.hasOwn(o,'governanceRevision')&&(o.governanceRevision!==GOVERNANCE_REVISION||o.contractRevision!=='contracts-v1'||o.populationRevision!=='legal-populations-v1'))throw new Error('Republican governance requires contracts-v1 and legal-populations-v1');
 }
 export function institutionalProfile(w){
- if(w.options.scenario==='sicily-agyrium')return 'provincial-city';
+ if(sicilian(w))return 'provincial-city';
  // A Latin colony that has taken the citizenship under the Julian law is a municipium of Roman citizens.
  const town=townOf(w.options.scenario);if(town)return w.settlement?.realm?.municipium?'citizen-colony':town.profile;
- if(w.options.founding?.charter==='latin')return 'latin-colony';
+ const charter=charterOf(w.options);if(charter&&(charter.profile==='latin-colony'||w.options.constitutionRevision))return charter.profile;
  if(w.options.scenario==='italian-allied-town')return 'italian-ally';
  if(w.options.scenario==='colony'||w.geography?.atlasId==='ostia-castrum')return 'citizen-colony';
  return 'appointed-commission';
@@ -65,9 +66,9 @@ export const comitiaLabor=w=>republicanGovernance(w)&&w.governance.comitia?.stat
 // Before 222 the day was probably 1 May: the triumphs of the period fit it (C. Bennett, Ptolemaic Dynasty; Mommsen put the change between 233 and 217).
 export const consularEntry=(w,year)=>year>222?(w.startYearBCE-year)*360+(w.options.constitutionRevision?61:1):year>153?(w.startYearBCE-year)*360+15:(w.startYearBCE-year-1)*360+301;
 /** The consular year whose consuls enter on `day`, if any. */
-export function consularYearOn(w,day){const g=w.startYearBCE-Math.floor(day/360);return [g,g-1].find(y=>consularEntry(w,y)===day)??null;}
+function consularYearOn(w,day){const g=w.startYearBCE-Math.floor(day/360);return [g,g-1].find(y=>consularEntry(w,y)===day)??null;}
 /** The consular year in office on `day` (the latest entry on or before it), or null before the first entry of the campaign. */
-export function consularYearAt(w,day){let y=w.startYearBCE+1;while(consularEntry(w,y-1)<=day)y--;return consularEntry(w,y)<=day&&consularEntry(w,y)>0?y:null;}
+function consularYearAt(w,day){let y=w.startYearBCE+1;while(consularEntry(w,y-1)<=day)y--;return consularEntry(w,y)<=day&&consularEntry(w,y)>0?y:null;}
 /** How many consular entries the campaign has seen by `day` (at most the forty kept). */
 function consularNews(w,day){const now=consularYearAt(w,day);if(now===null)return 0;let first=w.startYearBCE+1;while(consularEntry(w,first)<1)first--;return Math.min(40,first-now+1);}
 export function comitiaCalendar(w,day){

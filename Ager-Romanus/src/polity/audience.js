@@ -6,7 +6,7 @@ import { comitial } from '../house.js';
 import { halveService } from '../republican-governance.js';
 import { YEAR, fit, yearNow } from './state.js';
 
-export const LONGEST = 45;
+const LONGEST = 45;
 /** Letters from the town: a decree for envoys within the year. */
 export const credentials = w => w.constitution.decrees.some(d => d.terms.purpose === 'embassy' && w.day - (d.until - 90) < YEAR);
 const best = w => [...w.settlement.realm.rome.friends].sort((a, b) => b.favour - a.favour)[0] ?? null;

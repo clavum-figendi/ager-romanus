@@ -167,7 +167,7 @@ function straightened(points, closed) {
 }
 // Approximate ridgelines, not excavated wall coordinates. Keep the town
 // road ring inside the curtain and take in the spurs overlooking it.
-export function hillCircuit(map,place,points) {
+function hillCircuit(map,place,points) {
   if(!['cosa','alba-fucens'].includes(place)||points.length<3)return points;
   const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
   const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);

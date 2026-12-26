@@ -1,7 +1,8 @@
 // The towns around as people deal with them: each has a man who speaks for it and another who would like to, a need of its
 // own, and a list of what was promised. The names are invented. What the towns wanted of each other is general: seed,
 // roads, pasture, a judge from outside, men for a wall. Nothing here lets a town make war or peace; that was for Rome.
-import { roll } from '../kernel.js';
+import { charterOf } from '../founding.js';
+import { roll, upper } from '../kernel.js';
 import { YEAR, fit, inTown, personOf, you } from './state.js';
 import { TRAITS, localName } from './people.js';
 import { seen } from './renown.js';
@@ -22,15 +23,15 @@ const NAMES = Object.freeze({
   greek: [['Dion', 'Philinos', 'Nikon', 'Sosias', 'Archias', 'Damon', 'Herakleides', 'Apollonios', 'Menon', 'Zopyros', 'Kallias', 'Lysis', 'Philon', 'Timon', 'Xenokles', 'Aristippos']], punic: [['Hanno', 'Bodmelqart', 'Himilco', 'Abdeshmun', 'Gisco', 'Mago', 'Bomilcar', 'Azrubaal', 'Abdmelqart', 'Bostar']],
   gallic: [['Togirix', 'Litugenos', 'Segomaros', 'Bitutos', 'Andecamulos', 'Cingetorix', 'Dannotalos', 'Lugurix', 'Matugenos', 'Vindillos']], venetic: [['Voltiomnos', 'Kants', 'Enno', 'Lessa', 'Vants', 'Moldo', 'Fougon', 'Ostios', 'Voltigenes', 'Lemetor']], iberian: [['Bilosti', 'Edekon', 'Baisebilos', 'Adimels', 'Sosimilos', 'Beles', 'Turinnus', 'Arranes', 'Balciadin', 'Umargibas']],
 });
-/** Two neighbours never have the same man. */
-function name(w, i, salt) {
-  const list = NAMES[TONGUE.get(w.neighbors[i].name)]; if (!list) return localName(w, 'latin', `leader-${i}-${salt}`);
-  const at = roll(w, `leader-name-${salt}`, 0, 97) + i * 2 + (String(salt).startsWith('b') ? 1 : 0); return list.map((x, k) => x[(at * (k ? 5 : 1)) % x.length]).join(' ');
+/** Two neighbours never have the same man, and nobody is his own rival (`not`). */
+function name(w, i, salt, not = '') {
+  const list = NAMES[TONGUE.get(w.neighbors[i].name) ?? charterOf(w.options)?.tongue]; if (!list) return localName(w, 'latin', `leader-${i}-${salt}`);
+  const at = roll(w, `leader-name-${salt}`, 0, 97) + i * 2 + (String(salt).startsWith('b') ? 1 : 0); const called = n => list.map((x, k) => x[(n * (k ? 5 : 1)) % x.length]).join(' '), first = called(at); return first === not ? called(at + 1) : first;
 }
 export function seedNeighbours(w) {
-  return w.neighbors.map((n, i) => ({ leader: name(w, i, 0), rival: name(w, i, 'b0'), nature: TRAITS[roll(w, 'leader-nature', i, TRAITS.length)], hold: 45 + roll(w, 'leader-hold', i, 40), friend: roll(w, 'leader-friend', i, 2) === 0, need: Object.keys(NEEDS)[roll(w, 'leader-need', i, 5)], since: 0, known: -YEAR, owed: null, kept: 0, broken: 0 }));
+  return w.neighbors.map((n, i) => ({ leader: name(w, i, 0), rival: name(w, i, 'b0', name(w, i, 0)), nature: TRAITS[roll(w, 'leader-nature', i, TRAITS.length)], hold: 45 + roll(w, 'leader-hold', i, 40), friend: roll(w, 'leader-friend', i, 2) === 0, need: Object.keys(NEEDS)[roll(w, 'leader-need', i, 5)], since: 0, known: -YEAR, owed: null, kept: 0, broken: 0 }));
 }
-export const trustOf = (w, i) => w.neighbors[i].trust;
+const trustOf = (w, i) => w.neighbors[i].trust;
 export function warmTo(w, i, n) { const a = w.neighbors[i], b = w.settlement.world.relations[i]; a.trust = fit(a.trust + n, 0, 100); if (b) b.trust = fit(b.trust + n, 0, 100); }
 export const knows = (w, i) => w.day - w.constitution.leaders[i].known <= YEAR;
 /** Once a month: a man who leans your way keeps the road open; one who does not makes a name out of it. Needs change with the year, and so do the men. */
@@ -40,13 +41,13 @@ export function neighboursMonth(w, ctx) {
     if (w.day % 90 === 0) { warmTo(w, i, l.friend ? 1 : -1); l.hold = fit(l.hold + roll(w, 'leader-drift', w.day + i, 21) - 11 + (l.kept - l.broken), 5, 95); }
     if (l.owed && w.day > l.owed.due) { l.owed = null; l.broken = Math.min(9, l.broken + 1); warmTo(w, i, -16); l.hold = fit(l.hold - (l.friend ? 15 : -5), 5, 95); const p = personOf(w, you(w)); p.standing = fit(p.standing - 3, 0, 100); ctx.report('region', `Your word at ${w.neighbors[i].name}`, `${l.leader} had told his people what you promised. The day has passed, and he has had to stand there.`, 'significant'); }
     if (l.hold < 25 && w.day - l.since > YEAR) {
-      const old = l.leader; Object.assign(l, { leader: l.rival, rival: name(w, i, `b${w.day}`), nature: TRAITS[roll(w, 'leader-nature', w.day + i, TRAITS.length)], friend: !l.friend, hold: 50 + roll(w, 'leader-hold', w.day + i, 25), since: w.day, known: Math.min(l.known, w.day - YEAR), owed: null });
+      const old = l.leader; Object.assign(l, { leader: l.rival, rival: name(w, i, `b${w.day}`, l.rival), nature: TRAITS[roll(w, 'leader-nature', w.day + i, TRAITS.length)], friend: !l.friend, hold: 50 + roll(w, 'leader-hold', w.day + i, 25), since: w.day, known: Math.min(l.known, w.day - YEAR), owed: null });
       ctx.report('region', `A new man at ${w.neighbors[i].name}`, `${old} no longer speaks for the town. ${l.leader} does, and he won it by saying the opposite.`, 'significant');
     }
     if (w.day % YEAR === 30 && !l.owed) l.need = Object.keys(NEEDS)[roll(w, 'leader-need', w.day + i, 5)];
   }
 }
-export const NEIGHBOUR_ACTS = Object.freeze(['learn', 'promise', 'deliver', 'back', 'oppose']);
+const NEIGHBOUR_ACTS = Object.freeze(['learn', 'promise', 'deliver', 'back', 'oppose']);
 export const NEIGHBOUR_ORDER = {
   syntax: (c, keys, int) => keys(c, 3) && int(c.neighbor, 0, 7) && NEIGHBOUR_ACTS.includes(c.act),
   parts: (w, c) => c.act === 'deliver' ? 0 : 1,
@@ -64,7 +65,7 @@ export const NEIGHBOUR_ORDER = {
     const l = w.constitution.leaders[c.neighbor], town = w.neighbors[c.neighbor].name, need = NEEDS[l.need];
     switch (c.act) {
       case 'learn': l.known = w.day; ctx.report('region', `Who speaks for ${town}`, `${l.leader}, said to be ${l.nature}. ${l.friend ? 'He likes to be seen with people from your town' : 'He got where he is by speaking against outsiders'}. ${l.rival} would like his place. What they want is ${need.name}. ${need.text}`); break;
-      case 'promise': l.owed = { need: l.need, due: w.day + 180 }; warmTo(w, c.neighbor, 3); ctx.report('region', `Promised to ${town}`, `${need.name.replace(/^./, x => x.toUpperCase())}, within half a year. ${l.leader} has read your letter aloud.`, 'significant'); break;
+      case 'promise': l.owed = { need: l.need, due: w.day + 180 }; warmTo(w, c.neighbor, 3); ctx.report('region', `Promised to ${town}`, `${upper(need.name)}, within half a year. ${l.leader} has read your letter aloud.`, 'significant'); break;
       case 'deliver': { const coins = cost(w, need); ctx.pay(w, coins); const n = w.neighbors[c.neighbor]; n.wealth += coins; l.owed = null; l.kept = Math.min(9, l.kept + 1); l.hold = fit(l.hold + 12, 5, 95); l.friend = true; warmTo(w, c.neighbor, 14); seen(w, l.need === 'judge' ? 'advocate' : l.need === 'pasture' || l.need === 'seed' ? 'farmer' : 'builder', 2); ctx.report('region', `Your word at ${town} is kept`, `${l.leader} came to the boundary to meet it himself.`, 'significant'); break; }
       default: { ctx.pay(w, 30); const up = c.act === 'back' ? 1 : -1, known = roll(w, 'meddling', w.day + c.neighbor, 100) < 30; l.hold = fit(l.hold + up * 18, 5, 95); if (up > 0) l.friend = true; if (known) warmTo(w, c.neighbor, -8); ctx.report('region', up > 0 ? `Money for ${l.leader}` : `Money for ${l.rival}`, known ? 'It was seen on the road, and it was counted. Nobody there likes to be bought by a neighbour.' : 'It went by way of a cousin and a mule-driver.'); }
     }

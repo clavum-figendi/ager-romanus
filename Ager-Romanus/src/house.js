@@ -32,7 +32,7 @@ import { HOUSE, personOf } from './polity/state.js';
 const YEAR = 360;
 export const MAJORITY = 17, OFFICE_AGE = 30, SERVED_AGE = 20, SERVICE_YEARS = 3, SERVICE_COST = 150, DOWRY = 600, BRIDE_AGE = 14, ADOPTION = 300, ALLIANCE_YEARS = 5, PER_MAGISTRATUM = 124;
 export const HOUSE_ACTS = Object.freeze(['stand', 'serve', 'wed', 'adopt', 'buy', 'bind']);
-export const TIES = Object.freeze(['head', 'wife', 'widow', 'brother', 'son', 'daughter']);
+const TIES = Object.freeze(['head', 'wife', 'widow', 'brother', 'son', 'daughter']);
 const PRAENOMINA = Object.freeze(['Marcus', 'Lucius', 'Gaius', 'Quintus', 'Publius', 'Titus', 'Gnaeus', 'Aulus', 'Sextus', 'Decimus']);
 const BRIDES = Object.freeze(['Caecilia', 'Papiria', 'Hostilia', 'Vibia']);
 const ORDINALS = Object.freeze(['', ' Secunda', ' Tertia', ' Quarta', ' Quinta', ' Sexta']);
@@ -191,7 +191,7 @@ export function executeHouse(w, c, ctx) {
         // A real farm from a real seller: its field, its soil and its next crop.
         const t = forSale(w), price = farmPrice(w, t), seller = w.society.groups.find(g => g.id === t.owner), e = w.estates.find(x => x.id === t.estate); pay(w, price); changeGroupWealth(w, seller.id, price); t.owner = purse(w).id; t.expires = 0; t.rent = 0; t.arrears = 0;
         const mine = houseOfActor(w, w.society.player); mine.land = Math.min(4000, mine.land + Math.max(LAND_LOT, e.area)); publishSociety(w);
-        report('politics', `Your house buys the ${e.name ?? `farm ${e.id + 1}`}`, `${price} coins to ${seller.name}. The soil stands at ${e.soil}, and the next crop is yours to sow.`); break;
+        report('politics', w.constitution ? `Your house buys ${e.name ?? 'a farm'}` : `Your house buys the ${e.name ?? `farm ${e.id + 1}`}`, w.constitution ? `${price} coins, paid before witnesses. The soil is ${e.soil >= 70 ? 'rich' : e.soil >= 45 ? 'fair' : 'tired'}, and the next crop is yours to sow.` : `${price} coins to ${seller.name}. The soil stands at ${e.soil}, and the next crop is yours to sow.`); break;
       }
       pay(w, LAND_PRICE); const mine = buyLand(w); report('politics', `Your house buys ${LAND_LOT} iugera`, `It now holds ${mine.land} iugera. Land brings clients${w.constitution ? '' : ' and the votes of the landed'}.`); break; }
     case 'bind': { pay(w, TIE_PRICE); const bound = tieHouse(w, c.house); warm(w, bound, 25); report('politics', `${bound.name} is bound to your house`, `A loan of ${TIE_PRICE} coins from your purse, and a place at your table. For ${TIE_YEARS} years ${w.constitution ? 'he speaks for your man before every vote' : 'his clients and tenants vote for your man'}.`, 'significant'); break; }
@@ -256,7 +256,7 @@ export function houseDay(w, ctx) {
 // the priests, each binding a part of the town to them; and against a sitting magistrate, a charge before the council.
 // Favours fade: every year each house's hold on each part of the town slips by two.
 const RIVAL_MOVES = { people: ['gives a grain dole to his clients', 'The commons he feeds will remember it at the vote, and two families become his clients.'], landowners: ['buys out a smallholder', `His house gains ${LAND_LOT} iugera, and the landed take note at the vote.`], priests: ['pays for a sacrifice and a banquet for the priests', 'The priesthood will remember it at the vote.'] };
-export const rivalFocus = a => Object.keys(a.appeal).sort((x, y) => a.appeal[y] - a.appeal[x] || (x < y ? -1 : 1))[0];
+const rivalFocus = a => Object.keys(a.appeal).sort((x, y) => a.appeal[y] - a.appeal[x] || (x < y ? -1 : 1))[0];
 export const rivalStrategy = a => RIVAL_MOVES[rivalFocus(a)][0];
 function rivalMoves(w, ctx) {
   const s = w.society, office = s.offices.find(o => o.id === s.primaryOffice), you = s.actors.find(a => a.id === s.player);

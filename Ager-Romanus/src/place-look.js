@@ -44,7 +44,7 @@ const LOCAL_ART = deepFreeze({
 });
 
 export function localCulture(geography, countryside=false) {
-  const local = LOCAL_ART[geography?.placeId];
+  const local = LOCAL_ART[geography?.placeId ?? geography?.like];
   return (countryside && local?.villageCulture) || local?.culture || 'italic';
 }
 
@@ -122,8 +122,8 @@ export function lookFor(geography) {
   const id = geography?.placeId ?? (geography?.atlasId === 'ostia-castrum' ? 'ostia' : null);
   return (id && Object.hasOwn(PLACE_LOOK, id) && PLACE_LOOK[id]) || DEFAULT_LOOK;
 }
-export const localGround = geography => LOCAL_ART[geography?.placeId]?.ground ?? null;
-export const localTrees = geography => LOCAL_ART[geography?.placeId]?.trees ?? null;
+export const localGround = geography => LOCAL_ART[geography?.placeId ?? geography?.like]?.ground ?? null;
+export const localTrees = geography => LOCAL_ART[geography?.placeId ?? geography?.like]?.trees ?? null;
 /** A tree species for a draw in [0, 1), by the place's shares. */
 export function treeFor(look, draw, extra) {
   const shares = look?.trees ?? DEFAULT_LOOK.trees;

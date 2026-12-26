@@ -28,7 +28,7 @@ const all = (w, n) => { for (const m of w.familia.members) m.resentment = fit(m.
 export const MOOD = r => r < 20 ? 'at ease' : r < 40 ? 'does what is asked' : r < 55 ? 'silent' : r < 70 ? 'slow at work, and looks away' : r < 85 ? 'has been seen at the road' : 'whispers at night';
 export const FAMILIA_ACTS = Object.freeze(['terms', 'savings', 'take', 'promise', 'free', 'deputy', 'will', 'count']);
 /** Whoever heads the household for you and may have somebody under him. */
-export const stewardOf = w => w.people.find(p => p.household === HOUSE && p.roles.includes('steward')) ?? null;
+const stewardOf = w => w.people.find(p => p.household === HOUSE && p.roles.includes('steward')) ?? null;
 /** Whether names are being taken for a Roman count this season: every fifth year, and only a Roman citizen’s people could be freed by it (Cicero, Topica 10). */
 export const countOpen = w => personOf(w, you(w))?.citizenship === 'roman' && yearNow(w) % 5 === 4 && w.day % YEAR < 300;
 export function familiaIssue(w, c, no) {

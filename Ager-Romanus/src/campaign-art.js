@@ -1,4 +1,5 @@
 import {eraOf} from './towns.js';
+import {charterOf} from './founding.js';
 import {PLATES} from './plates.js';
 import {sceneArtURL} from './city-sprites.js';
 
@@ -21,5 +22,6 @@ export function campaignPainting(scenario, place, year) {
 }
 
 export function settingPicture(w){
- return campaignPainting(w.options.scenario,w.geography?.placeId,eraOf(w.options)?.start);
+ const own=charterOf(w.options)?.picture;
+ return own?sceneArtURL(own):campaignPainting(w.options.scenario,w.geography?.placeId,eraOf(w.options)?.start);
 }

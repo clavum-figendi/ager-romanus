@@ -1,3 +1,4 @@
+import { abroad, charterOf, sicilian } from './founding.js';
 import {alarm} from './signals.js';
 import {encounterFrame,watchStrength,watchResult} from './encounter.js';
 // The wider world (settlementRevision 'settlement-v4'): raids,
@@ -70,7 +71,7 @@ export const WORLD_PETITIONS = Object.freeze({
     c('supply', 'Supply the contingent', 'Grain and pay go with our men. Rome is satisfied.', { contingent: true, effect: (w, ctx) => {
       const q = contingent(w); w.grain -= q.grain; w.stats.grainLedger.aid += q.grain; w.stats.grainExported += q.grain; w.treasury -= q.coins; w.settlement.world.arrears = 0;
       if (w.settlement.story) { w.settlement.story.people[0].favour = clamp(w.settlement.story.people[0].favour + 5, 0, 100); w.settlement.story.career.points++; }
-      bump(w, [-1, 2, 0]); ctx.report?.('politics', 'The contingent marches', `${q.grain} grain and ${q.coins} coins leave with the colony’s soldiers.`, 'info');
+      bump(w, [-1, 2, 0]); ctx.report?.('politics', 'The contingent marches', w.constitution ? `The paymaster has ${q.coins} coins in his box and signs for them.` : `${q.grain} grain and ${q.coins} coins leave with the colony’s soldiers.`, 'info');
     } }),
     c('defer', 'Plead hardship', 'In 209 BCE twelve colonies refused and were made to pay double in 204 (Livy 27.9; 29.15).', { effect: (w, ctx) => {
       const s = w.settlement.world; s.arrears = Math.min(3, s.arrears + 1);
@@ -85,7 +86,8 @@ export const WORLD_PETITIONS = Object.freeze({
     c('discourage', 'Discourage the trade', 'The landowners are annoyed; labourers are relieved.', { support: [2, -3, 0] })] },
 });
 export const WORLD_PETITION_CHOICES = Object.freeze(Object.fromEntries(Object.entries(WORLD_PETITIONS).map(([k, p]) => [k, p.choices.map(x => x.id)])));
-const contingent = w => { const k = w.settlement.world.arrears ? 2 : 1; return { grain: Math.ceil(w.population / 4) * k, coins: Math.ceil(w.population / 3) * k }; };
+/** Under a constitution the town pays its men and Rome feeds them (Polybius 6.21, 6.39). */
+const contingent = w => { const k = w.settlement.world.arrears ? 2 : 1; return { grain: w.constitution ? 0 : Math.ceil(w.population / 4) * k, coins: Math.ceil(w.population / 3) * k }; };
 
 /** Validation of a world petition choice; null when allowed. */
 export function worldDecisionIssue(w, d, choice) {
@@ -103,11 +105,9 @@ export function resolveWorldDecision(w, d, choice, ctx) {
   if (x.support) bump(w, x.support);
   x.effect?.(w, ctx);
 }
-/** Where the men themselves are called for by another letter, this one is about what they are paid and fed with. */
-const RETITLED = Object.freeze({ contingent: 'Pay and grain for our soldiers' });
 function addPetition(w, kind, ctx) {
   const p = WORLD_PETITIONS[kind];
-  ctx.addDecision(kind, w.constitution && RETITLED[kind] || p.title(w), p.text(w), p.choices.map(({ id, label, description }) => ({ id, label, description })), 30);
+  ctx.addDecision(kind, p.title(w), p.text(w), p.choices.map(({ id, label, description }) => ({ id, label, description })), 30);
   return w.decisions.some(d => d.kind === kind);
 }
 
@@ -303,7 +303,7 @@ function register(w, ctx) {
   s.enslaved = group?.count ?? 0;
 }
 /** Takes people out of a household group and its stratum together. */
-export function loseHeads(w, g, n) { const q = Math.min(n, g.count - 1); if (q <= 0) return 0; reconcileSociety(w); g.count -= q; w.cohorts[g.cohort].count -= q; w.society.aggregate.find(a => a.id === g.cohort).count -= q; return q; }
+function loseHeads(w, g, n) { const q = Math.min(n, g.count - 1); if (q <= 0) return 0; reconcileSociety(w); g.count -= q; w.cohorts[g.cohort].count -= q; w.society.aggregate.find(a => a.id === g.cohort).count -= q; return q; }
 /** An illness goes from house to house: the crowded and the ill-fed first. It kills, and it leaves the rest weak. */
 function sicken(w, severity, ctx) {
   const crowd = Math.max(0, Math.floor((w.population - w.housing) * 100 / Math.max(1, w.housing))); let dead = 0;
@@ -328,7 +328,7 @@ export function dailyWorld(w, ctx) { for (const t of [...w.settlement.world.thre
 
 /** Monthly step. ctx: {report, refresh, addDecision}. */
 export function monthlyWorld(w, ctx) {
-  const s = w.settlement.world, odds = difficultyOf(w), year = yearOf(w), doy = w.day % YEAR, italy = ITALY.includes(w.options.scenario);
+  const s = w.settlement.world, odds = difficultyOf(w), year = yearOf(w), doy = w.day % YEAR, italy = ITALY.includes(w.options.scenario) && !abroad(w);
   // Repute settles towards what can be seen of the town's strength, a step a month.
   shift(s, Math.sign(visibleDefence(w) - s.repute));
   if (!s.threats.length && w.day >= 60 && roll(w, 'world-threat', w.day, odds.threats) === 0) raiseThreat(w, ctx);
@@ -359,8 +359,8 @@ export function monthlyWorld(w, ctx) {
     if (w.constitution) { ctx.report?.('economy', 'Dealers on the road', `${CAPTIVES.find(e => e.yearBCE === year).text} The dealers come through with a column of people roped in pairs. Some of the landowners go out to meet it.`, 'info'); o.captives = index; }
     else if (addPetition(w, 'captives', ctx)) o.captives = index;
   }
-  if (LATIN.includes(w.options.scenario) && doy >= 60 && o.contingent < index && addPetition(w, 'contingent', ctx)) o.contingent = index;
-  if (s.war && !w.living.war && w.options.scenario !== 'sicily-agyrium') o.veterans = true;
+  if ((LATIN.includes(w.options.scenario) || w.constitution && charterOf(w.options)?.profile === 'latin-colony') && doy >= 60 && o.contingent < index && addPetition(w, 'contingent', ctx)) o.contingent = index;
+  if (s.war && !w.living.war && !sicilian(w)) o.veterans = true;
   if (o.veterans && addPetition(w, 'veterans', ctx)) o.veterans = false;
   s.war = w.living.war;
 }

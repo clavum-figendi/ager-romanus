@@ -10,7 +10,7 @@ import { yieldOf } from './regard.js';
 
 const works = (w, roles) => { const table = roleTable(w); let n = 0; for (const t of builtTiles(w)) if (roles.includes(table.get(t.building.type)) && functioning(t)) n++; return n; };
 /** Whether the town's money comes from outside: an army's chest, a founding commission, or Rome itself. */
-export const paidFromOutside = w => affairs(w).spend.decide.every(x => ['army-quaestor', 'metellus', 'governor', 'commissioners', 'founders', 'enroller', 'fleet-quaestor', 'garrison-officer', 'post-officer', 'spokesman'].includes(x));
+const paidFromOutside = w => affairs(w).spend.decide.every(x => ['army-quaestor', 'metellus', 'governor', 'commissioners', 'founders', 'enroller', 'fleet-quaestor', 'garrison-officer', 'post-officer', 'spokesman'].includes(x));
 /** What the month brings in, line by line, and from whom. Private fortunes pay it: nothing is made from nothing. */
 export function income(w) {
   const farms = w.country.reduce((n, d) => n + d.households.estates * 3 + d.households.neighbours + d.households.tenants, 0), let_ = openDecrees(w, 'lease', 'rents').length > 0, stalls = openDecrees(w, 'market', 'measures').length > 0, upkeep = monthlyUpkeep(w);

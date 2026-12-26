@@ -71,7 +71,7 @@ function port(w, to) {
 /** `{pieces, sights, start, bounds, paved, quay?, kind, name}` of the place the magistrate is in. */
 export const abroadPlan = (w, to) => ({ ...(to === ROME ? rome(w) : cityPlan(homeOf(w, to), kindOf(to), year(w)) ?? (to < 4 ? town(w, to) : port(w, to))), kind: kindOf(to), name: homeOf(w, to), to });
 /** Half the ground a piece takes on each axis, for those one cannot walk through. */
-export const FOOT = Object.freeze({ temple: [4.6, 6], shrine: [4.6, 6], curia: [6, 5.6], store: [4.8, 3.6], hall: [5, 4.8], house: [5.2, 5.2], portico: [0, 2.6], rostra: [4.4, 2.6], honour: [.9, .9], altar: [1.2, 1], puteal: [1, 1], booth: [1.5, 1.1], vesta: [3.6, 3.6], column: [.9, .9], wares: [1.6, 1.2], crane: [1, 1], council: [6, 5.6], tenement: [5.6, 5.1], giant: [1.6, 1.6], tholos: [3.4, 3.4], vats: [4, 4], pool: [8, 8] });
+const FOOT = Object.freeze({ temple: [4.6, 6], shrine: [4.6, 6], curia: [6, 5.6], store: [4.8, 3.6], hall: [5, 4.8], house: [5.2, 5.2], portico: [0, 2.6], rostra: [4.4, 2.6], honour: [.9, .9], altar: [1.2, 1], puteal: [1, 1], booth: [1.5, 1.1], vesta: [3.6, 3.6], column: [.9, .9], wares: [1.6, 1.2], crane: [1, 1], council: [6, 5.6], tenement: [5.6, 5.1], giant: [1.6, 1.6], tholos: [3.4, 3.4], vats: [4, 4], pool: [8, 8] });
 /** Those whose ground depends on how they are drawn. */
 const SPREAD = { peripteral: s => [(s.n - 1) * s.span / 2 + 2.6, (s.m - 1) * s.span / 2 + 2.6], stoa: s => [s.long / 2, (s.deep ?? 9) / 2 + 1], magazine: s => [s.long / 2, (s.deep ?? 12) / 2 + .6], court: s => [s.w / 2 + 3.6, s.d / 2 + 3.6], palace: s => [s.w / 2 + 2, s.d / 2 + 2], shipsheds: s => [s.bays * 3.1 + 1, s.deep / 2 + 3], colossus: () => [16, 12] };
 export function blocks(plan) {

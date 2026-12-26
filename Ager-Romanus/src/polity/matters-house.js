@@ -1,5 +1,6 @@
 // The matters of your own house: its dead and their wills, marriages that end, guardians, guest-friends, the people under
 // your roof, and the great men at Rome whose friend you are. Written like those in matters.js.
+import { abroad } from '../founding.js';
 import { roll } from '../kernel.js';
 import { HOUSE, YEAR, fit, personOf, recordOf, yearNow, you } from './state.js';
 import { changeTie, owe, tie } from './people.js';
@@ -18,7 +19,7 @@ const personHeir = w => { const h = heirOf(w); return h ? personOf(w, `h${h.id}`
 const greek = w => recordOf(w).status === 'provincial-city';
 
 /** Risings of the enslaved, as the sources date them. `towns` are the openings that hear of it as something near; without it, all Italy does. */
-const ITALY = w => !greek(w) && !['tarraco', 'palma', 'carteia', 'carthage', 'corinth', 'sinope', 'narbo', 'lugdunum'].includes(w.geography?.placeId);
+const ITALY = w => !abroad(w) && !greek(w) && !['tarraco', 'palma', 'carteia', 'carthage', 'corinth', 'sinope', 'narbo', 'lugdunum'].includes(w.geography?.placeId);
 const RISINGS = Object.freeze([
   { bce: 214, day: 120, title: 'Caps of white wool', text: 'At Beneventum an army of slaves, bought by the state after Cannae, has beaten Hanno. Their general has freed them all on the field, and they ate their dinner in the street with their heads covered in white.', source: 'Livy 24.14–16.' },
   { bce: 198, day: 95, title: 'Chains of ten pounds', text: 'At Setia the captives from Africa meant to rise during the games. Now Praeneste too. The praetor has written to all the Latin towns: hostages are to be kept indoors, captives held in the public prison, in irons of ten pounds at least.', source: 'Livy 32.26.' },

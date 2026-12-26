@@ -23,7 +23,7 @@ import {formations,watchIssue} from './encounter.js';
 import {remember,syncHomes} from './residents.js';
 import {answerHearing,objection,civicDay,beginCivic,validateCivic,appointed,appraisal} from './civic-year.js';
 import {pledgeStatus,promiseDeadline,promiseReward,promisePenalty} from './public-promise.js';
-import {validateFounding,applyFounding} from './founding.js';
+import {validateFounding,applyFounding,charterOf,foundingYear} from './founding.js';
 import {initializeLegalPopulation,validatePopulationOptions} from './legal-population.js';
 import {makeFrontierMap,ATLAS_IDS,placeOfAtlas} from './frontier-maps.js';
 import {worksCount,harborCapacityBp,hasWaterAccess,stormFactor,levyShareBp,monthlyWorks} from './maritime.js';
@@ -37,7 +37,7 @@ import {layRoutes,renameNeighbours} from './neighbourhood.js';
 import {REALM_PETITION_CHOICES,realmDecisionIssue,resolveRealmDecision,realmLabor,dailyRealm,errandDays} from './realm.js';
 import {placeAnnexes,settlementSyntax,settlementIssue,executeSettlementCommand,validateSettlementOptions,settlementLevel,settlementContent,settlementBuildIssue,initializeSettlement,monthlySettlement,housingCapacity,validateSettlement} from './settlement.js';
 import {HAZARD_REVISION,hasSpatialFire,createFires,ignite,dailyFire,fightIssue,fightFire,validateFires} from './fire.js';
-import {firstGovernanceDemandDay,datedLatinObligation,republicanGovernance,validateGovernanceOptions,initializeGovernance,civicDutyLabor,comitiaLabor,governanceSyntax,validateGovernanceCommand,executeGovernanceCommand,governanceLevyIssue,departDilectus,returnDilectus,advanceGovernance,validateGovernance} from './republican-governance.js';
+import {firstGovernanceDemandDay,institutionalProfile,datedLatinObligation,republicanGovernance,validateGovernanceOptions,initializeGovernance,civicDutyLabor,comitiaLabor,governanceSyntax,validateGovernanceCommand,executeGovernanceCommand,governanceLevyIssue,departDilectus,returnDilectus,advanceGovernance,validateGovernance} from './republican-governance.js';
 import {householdFoodMarket} from './society-food.js';
 import {larderNote,townSupply} from './town-supply.js';
 import {constructionAllocation} from './construction-labor.js';
@@ -57,13 +57,14 @@ import {BUILDINGS,VERSION,COMMAND_FIELDS,DEFAULT_CONTENT,getContent,getBuildings
 import {evidenceProfileOf,EVIDENCE_PROFILE} from './crop-calendars.js';
 import {validateChronicleProvenance} from './chronicle-evidence.js';
 import {located} from './places.js';
-import {CHRONICLE,CHRONICLE_REVISION,harvestDayOf,LIVING_RULES,createLiving,livingLabor,monthlyLiving,syncLiving,livingDecisionIssue,resolveLivingDecision,validateLiving,LIVING_PETITIONS,LOCAL_CHRONICLE} from './living.js';
+import {CHRONICLE,CHRONICLE_REVISION,chronicle,chronicleTiming,redateNews,harvestDayOf,LIVING_RULES,createLiving,livingLabor,monthlyLiving,syncLiving,livingDecisionIssue,resolveLivingDecision,validateLiving,LIVING_PETITIONS,LOCAL_CHRONICLE} from './living.js';
 // Opt-in local chronicle: Living rules and Contracts v1 only (solo; network rejects contract revisions).
 function validateChronicleOptions(o){if(Object.hasOwn(o,'chronicleRevision')&&(o.chronicleRevision!==CHRONICLE_REVISION||o.rules!=='living'||o.contractRevision!=='contracts-v1'))throw new Error('The local chronicle requires Living rules and Contracts v1');}
 import {connectedRoads,hasRoadAccess} from './transport-graph.js';
 import {createSociety,advanceSociety,validateSociety,validateSocietyCommand,executeSocietyCommand,allocate,changeGroupWealth,reconcileSociety} from './society.js';
-import {createLogistics,advanceLogistics,monthlyLogistics,validateLogistics,logisticsSyntax,validateLogisticsCommand,executeLogisticsCommand,logisticsGraph,charterPlan,graphPass,regionalPlan,launchLegacy,stepLegacy,legacyNextDay,harvestCrops,consumeCommodity,syncProducts} from './logistics.js';
+import {createLogistics,advanceLogistics,monthlyLogistics,validateLogistics,logisticsSyntax,validateLogisticsCommand,executeLogisticsCommand,logisticsGraph,charterPlan,graphPass,regionalPlan,launchLegacy,stepLegacy,legacyNextDay,harvestCrops,consumeCommodity,syncProducts,redateWar} from './logistics.js';
 import { notYours } from './polity/state.js';
+import { asked, told } from './polity/voice.js';
 export {BUILDINGS,getContent,getBuildings};
 const ROOT_COMMODITIES=['grain','timber','stone','iron','ore','tools'];
 const stock=(w,key)=>ROOT_COMMODITIES.includes(key)?w[key]:w.inventory[key];
@@ -73,12 +74,14 @@ const int=(n,min=0,max=1000000000)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
 const fail=(code,message)=>({ok:false,code,message});
 /** Business done at a distance or needing preparation: an envoy, herald or messenger carries it and it takes effect on arrival. */
 export const ERRANDS=Object.freeze(['realm.people','realm.rome','society.negotiate','diplomacy','festival']);
-export const MAX_ERRANDS=6;
+const MAX_ERRANDS=6;
 const ERRAND_TITLES={'realm.people':['Envoys set out','Mounted envoys ride for the border with the town’s words.'],'realm.rome':['A legate leaves for Rome','He carries the council’s letter to the town’s friends in the city.'],'society.negotiate':['A delegation sets out','Two councillors ride to the neighbouring town with the draft of an agreement.'],diplomacy:['A delegation sets out','Councillors ride to the neighbouring town.'],festival:['A festival is proclaimed','Heralds cry the day in the forum; victims are bought and the tables hired.']};
 function schedule(w,day,phase,type,data={},priority=0) {
  pushEvent(w.queue,{day,phase,priority,seq:w.nextSeq++,type,data});
 }
 function report(w,category,title,text,severity='info',provenance) {
+ // The people of a governed town have their own words for what the older engine reports. A passage of the chronicle is quoted as it stands.
+ if(w.constitution&&!provenance){const said=told(w,title,text);if(!said)return;[title,text]=said;}
  w.events.unshift({id:w.nextEvent++,day:w.day,category,severity,title,text,...(provenance===undefined?{}:{provenance:structuredClone(provenance)})});
  if(w.events.length>150) w.events.length=150;
 }
@@ -125,6 +128,9 @@ function makeMap(w) {
   const t=tiles[y*28+x]; if(!t.building) {t.owner='public';t.terrain='grass';}
  }
 }
+/** The year a campaign opens: of the date chosen in a town's history, of an imagined town, or of the scenario. */
+const likeness=w=>{const like=charterOf(w.options)?.like;return like?{like}:{};};
+const startYear=(options,definition)=>eraOf(options)?.start??foundingYear(options)??definition.startYearBCE;
 export function createWorld(seed=240,options={}) {
  if(!int(seed,0,4294967295)||!options||typeof options!=='object'||Array.isArray(options)) throw new Error('Invalid scenario seed/options');
  if(Object.keys(options).some(k=>!['historyMode','climate','scenario','content','rules','evidenceProfile','contractRevision','populationRevision','governanceRevision','economyRevision','chronicleRevision','hazardRevision','settlementRevision','difficulty','information','founding','era','civicRevision','fiscalRevision','constitutionRevision'].includes(k)))throw new Error('Unknown scenario option');
@@ -135,7 +141,7 @@ export function createWorld(seed=240,options={}) {
  if(Object.hasOwn(options,'era')&&!(int(options.era,1)&&eraOf(options)))throw new Error('Unknown era');
  if(!['grounded','chronology','counterfactual'].includes(historyMode)||!['normal','dry','wet'].includes(climate)) throw new Error('Unknown scenario mode');
  if(options.rules!==undefined&&options.rules!==LIVING_RULES) throw new Error('Unknown rules profile');
- const w={version:VERSION,contentHash:content.hash,content:deepFreeze(structuredClone(content)),inventory:Object.fromEntries(Object.entries(content.commodities).filter(([k])=>!ROOT_COMMODITIES.includes(k)).map(([k,d])=>[k,d.initial])),seed,startYearBCE:eraOf(options)?.start??definition.startYearBCE,options:{historyMode,climate,scenario,...(options.era?{era:options.era}:{})},day:0,treasury:3200,grain:4800,timber:240,stone:200,iron:28,ore:0,tools:40,
+ const w={version:VERSION,contentHash:content.hash,content:deepFreeze(structuredClone(content)),inventory:Object.fromEntries(Object.entries(content.commodities).filter(([k])=>!ROOT_COMMODITIES.includes(k)).map(([k,d])=>[k,d.initial])),seed,startYearBCE:startYear(options,definition),options:{historyMode,climate,scenario,...(options.era?{era:options.era}:{})},day:0,treasury:3200,grain:4800,timber:240,stone:200,iron:28,ore:0,tools:40,
  price:100,population:480,housing:504,labor:264,baseLabor:264,weather:'fair',harvestForecast:100,taxRate:5,ration:false,conserve:false,historyMode,
  health:90,activeLevy:0,levyDue:0,festivalUntil:0,lastFestival:-360,climateMemory:0,disruptionUntil:0,
  authority:{construct:true,spend:true,tax:true,trade:true,ritual:true,levy:true},
@@ -169,7 +175,7 @@ export function createWorld(seed=240,options={}) {
   w.geography={atlasId,placeId:'ostia'};['Laurentum','Lavinium','Fregenae','Roma'].forEach((name,i)=>w.neighbors[i].name=name);
   for(const r of w.routes)r.type=r.id===7?'river':'road';
   makeOstiaMap(w);
- }else if(atlasId){w.geography={atlasId,placeId:placeOfAtlas(atlasId)};makeFrontierMap(w,atlasId);}
+ }else if(atlasId){w.geography={atlasId,placeId:placeOfAtlas(atlasId),...likeness(w)};makeFrontierMap(w,atlasId);}
  else makeMap(w);
  if(mapSize>64)enlargeMap(w,atlasId,mapSize);
  // A surveyed plan (surveyed-towns.js) may say where the twenty estates stand: then every estate is set by the plan.
@@ -179,7 +185,7 @@ export function createWorld(seed=240,options={}) {
  if(Object.hasOwn(options,'constitutionRevision')){w.options.constitutionRevision=options.constitutionRevision;scaleTown(w,options,content);prepareGround(w,options);w.population=w.cohorts.reduce((n,c)=>n+c.count,0);}
  nameFrontierNeighbors(w);if(Object.hasOwn(options,'constitutionRevision'))renameNeighbours(w);
  if(levy){w.activeLevy=Object.hasOwn(options,'constitutionRevision')?Math.min(levy.workers,Math.floor(w.population/10)):levy.workers;schedule(w,levy.days,0,'returnLevy');}
- w.society=createSociety(w,definition);initializeProvince(w);w.logistics=createLogistics(w);
+ w.society=createSociety(w,definition);{const family=charterOf(w.options)?.family;for(const a of w.society.actors)a.name=family?.[a.id]??a.name;}initializeProvince(w);w.logistics=createLogistics(w);
  if(Object.hasOwn(options,'contractRevision'))w.options.contractRevision=options.contractRevision;
  if(Object.hasOwn(options,'populationRevision'))w.options.populationRevision=options.populationRevision;
  if(Object.hasOwn(options,'governanceRevision'))w.options.governanceRevision=options.governanceRevision;
@@ -840,6 +846,7 @@ function maintenance(w) {
 }
 export function addDecision(w,kind,title,text,choices,days=90) {
  if(w.decisions.some(d=>d.kind===kind)||(kind!=='levy'&&w.decisions.length>=4)||(w.petitionHistory[kind]??-1000)>w.day-180) return;
+ if(w.constitution)[title,text,choices]=asked(w,kind,title,text,choices);
  const d={id:'petition-'+w.nextDecision++,kind,title,text,choices,expires:w.day+days};w.decisions.push(d);w.petitionHistory[kind]=w.day;
  schedule(w,d.expires,6,'decisionExpire',{id:d.id});
  report(w,'politics',title,text,'significant');
@@ -1070,7 +1077,7 @@ function judgePromise(w){
  if(w.constitution)changes.push(wordKept(w,status.kept));
  report(w,'politics','Public promise '+(status.kept?'kept':'broken'),status.name+' · '+changes.join(', ')+'.','significant');
 }
-function closeDay(w,c){runCrops(w,c);w.day=c.day;advanceLogistics(w,societyContext(w));if(appointed(w))w.civic.marks+=appraisal(w).score;dailySociety(w);advanceGovernance(w,societyContext(w));advanceEconomy(w);if(w.settlement?.realm)dailyRealm(w,{report:(...a)=>report(w,...a),refresh:()=>refresh(w)});if(w.settlement?.world?.threats.length){dailyWorld(w,{report:(...a)=>report(w,...a),refresh:()=>refresh(w)});refresh(w);}if(w.settlement&&w.day%NUNDINAE===0)nundinae(w);if(w.fires){dailyFire(w,k=>role(w,k),fireCtx(w));refresh(w);}if(w.promise&&!w.promise.values&&w.day===promiseDeadline(w))judgePromise(w);if(w.civic){civicDay(w,societyContext(w));syncHomes(w);}if(w.peers){peersDay(w,{...societyContext(w),addDecision:(...a)=>addDecision(w,...a)});refresh(w);}constructionReservations.delete(w);inspectionDays.delete(w);if(governed(w)){polityDay(w,polityBase(w));syncHomes(w);}}
+function closeDay(w,c){runCrops(w,c);w.day=c.day;advanceLogistics(w,societyContext(w));if(appointed(w))w.civic.marks+=appraisal(w).score;dailySociety(w);advanceGovernance(w,societyContext(w));advanceEconomy(w);if(w.settlement?.realm)dailyRealm(w,{report:(...a)=>report(w,...a),refresh:()=>refresh(w)});if(w.settlement?.world?.threats.length){dailyWorld(w,{report:(...a)=>report(w,...a),refresh:()=>refresh(w)});refresh(w);}if(w.settlement&&w.day%NUNDINAE===0)nundinae(w);if(w.fires){dailyFire(w,k=>role(w,k),fireCtx(w));refresh(w);}if(w.promise&&!w.promise.values&&w.day===promiseDeadline(w))judgePromise(w);if(w.civic){civicDay(w,societyContext(w));syncHomes(w);}if(w.peers){peersDay(w,{...societyContext(w),addDecision:(...a)=>addDecision(w,...a)});refresh(w);}constructionReservations.delete(w);inspectionDays.delete(w);if(governed(w)){if(w.living)chronicle(w,{report:(...a)=>report(w,...a),refresh:()=>refresh(w),addDecision:(...a)=>addDecision(w,...a),choice});polityDay(w,polityBase(w));syncHomes(w);}}
 function runEvent(w,c){const e=popEvent(w.queue);w.day=e.day;if(e.phase>2)runCrops(w,c);dispatchEvent(w,e,c.allocation,c.options);return structuredClone(e);}
 export function stepOneEvent(w){
  for(let n=0;n<36000;n++){
@@ -1167,7 +1174,7 @@ function validateSchema(w) {
  for(const [kind,day] of Object.entries(w.petitionHistory)) requireState(Object.hasOwn(PETITION_CHOICES,kind)&&int(day,0,w.day),'petition history entry');
  const reportIds=new Set();for(const e of w.events) {
   record(e,'id day category severity title text','provenance');
-  if(Object.hasOwn(e,'provenance')){validateChronicleProvenance(w,e.provenance,[...CHRONICLE,...LOCAL_CHRONICLE],requireState);requireState(e.day===e.provenance.reportedDay,'chronicle report day');}
+  if(Object.hasOwn(e,'provenance')){validateChronicleProvenance(w,e.provenance,[...CHRONICLE,...LOCAL_CHRONICLE],chronicleTiming,requireState);requireState(e.day===e.provenance.reportedDay,'chronicle report day');}
   if(evidenceProfileOf(w)===EVIDENCE_PROFILE&&e.category==='politics'&&CHRONICLE.some(c=>c.title===e.title&&c.text===e.text))requireState(Object.hasOwn(e,'provenance'),'missing chronicle provenance');requireState(!reportIds.has(e.id)&&['administration','construction','economy','region','agriculture','population','politics','religion','environment'].includes(e.category)&&['info','significant','urgent'].includes(e.severity),'report metadata');reportIds.add(e.id);
  }
  const kinds=new Set();for(const d of w.decisions) {
@@ -1231,7 +1238,7 @@ function validateSnapshot(w,baseline) {
  validateSchema(w);validateEconomy(w);validateFires(w,requireState,int);validateSettlement(w,requireState,int);if(Object.hasOwn(w.options,'hazardRevision'))requireState(w.options.hazardRevision===HAZARD_REVISION,'hazard revision');
  validateContent(w.content);requireState(w.version===VERSION&&w.contentHash===w.content.hash,'unsupported simulation/content version');
  record(w.inventory,Object.keys(w.content.commodities).filter(k=>!ROOT_COMMODITIES.includes(k)).join(' '));for(const q of Object.values(w.inventory))requireState(int(q),'commodity inventory');
- requireState(Object.hasOwn(w.content.scenarios,w.options.scenario)&&(!Object.hasOwn(w.options,'era')||int(w.options.era,1)&&!!eraOf(w.options))&&w.startYearBCE===(eraOf(w.options)?.start??w.content.scenarios[w.options.scenario].startYearBCE),'scenario reference/date');
+ requireState(Object.hasOwn(w.content.scenarios,w.options.scenario)&&(!Object.hasOwn(w.options,'era')||int(w.options.era,1)&&!!eraOf(w.options))&&w.startYearBCE===startYear(w.options,w.content.scenarios[w.options.scenario]),'scenario reference/date');
  requireState(w.stats.commodityProduced&&typeof w.stats.commodityProduced==='object'&&!Array.isArray(w.stats.commodityProduced),'commodity production ledger record');
  for(const [key,q] of Object.entries(w.stats.commodityProduced))requireState(Object.hasOwn(w.content.commodities,key)&&int(q,0,Number.MAX_SAFE_INTEGER),'commodity production ledger');
  requireState(int(w.seed,0,4294967295)&&int(w.day,0,1000000000),'invalid seed/day');
@@ -1243,7 +1250,7 @@ function validateSnapshot(w,baseline) {
  for(const k of ['construct','spend','tax','trade','ritual','levy']) requireState(typeof w.authority?.[k]==='boolean','authority');
  const mapSize=w.content.scenarios[w.options.scenario].initial.mapSize??28;
  requireState(w.map?.width===mapSize&&w.map.height===mapSize&&w.map.tiles?.length===mapSize*mapSize,'map dimensions');
- if(mapSize>=64){const atlas=w.content.scenarios[w.options.scenario].initial.atlasId;record(w.geography,'atlasId placeId');requireState(w.geography.atlasId===atlas&&ATLAS_IDS.includes(atlas)&&w.geography.placeId===placeOfAtlas(atlas),'world geography');}
+ if(mapSize>=64){const atlas=w.content.scenarios[w.options.scenario].initial.atlasId;record(w.geography,'atlasId placeId','like');requireState(w.geography.atlasId===atlas&&w.geography.like===likeness(w).like&&ATLAS_IDS.includes(atlas)&&w.geography.placeId===placeOfAtlas(atlas),'world geography');}
  else requireState(!Object.hasOwn(w,'geography'),'legacy geography');
  for(const [i,t] of w.map.tiles.entries()) {
   requireState(t.id===i&&t.x===i%mapSize&&t.y===Math.floor(i/mapSize),'parcel identity');
@@ -1329,6 +1336,13 @@ export function saveWorld(w) {
  validateWorld(w);
  return JSON.stringify({format:'ager-romanus-save',version:VERSION,checksum:stateHash(w),state:w});
 }
+/** Brings a governed campaign of 3.3 to 4.0 up to the present rules: the parts it did not have yet, and the days on which the news and the wars fall. */
+function renew(w) {
+ completePolity(w);if(w.constitution.version!==1)return;
+ w.governance.institution=institutionalProfile(w);redateWar(w);
+ redateNews(w,r=>{try{validateChronicleProvenance(w,r.provenance,[...CHRONICLE,...LOCAL_CHRONICLE],chronicleTiming,requireState);return true;}catch{return false;}});
+ w.constitution.version=2;
+}
 export function loadWorld(text) {
  const e=parsePortable(text);
  record(e,'format version checksum state');
@@ -1338,7 +1352,7 @@ export function loadWorld(text) {
  // Campaigns of 2.5 and earlier were governed by rules that this version no longer has. They still open in the release that made them.
  if(/^civic-v[1-6]$/.test(e.state.options?.civicRevision))throw new Error('This campaign was begun in version 2.5 or earlier, under rules this version no longer has. Open it with the release that made it.');
  // A campaign of the release before this one has no estate book, no leaders next door and no rules of its own yet.
- completePolity(e.state);if(e.state.origin?.state)completePolity(e.state.origin.state);
+ for(const w of [e.state,e.state.origin?.state])if(w?.constitution)renew(w);
 validateWorld(e.state);deepFreeze(e.state.content);return e.state;
 }
 // The government borrows the simulation's own checks and hands, so that nobody has rules of his own.

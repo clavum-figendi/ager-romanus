@@ -1,5 +1,48 @@
 # Ager Romanus · Changelog
 
+## 4.1.0 · What people say
+
+The design is now carried out to its last points, and every report, petition and refusal was read again in all openings.
+
+**Imagined towns**
+
+* **Seven kinds, each in years when it existed.** A new citizen colony, a new Latin colony, a coast guard of three hundred families, an old citizen colony, a colony of veterans, a command post in Spain, a Greek city of Sicily. Each has its own government, people, neighbours, names, houses and road to Rome. The rules come from the best known town of the kind, and nothing is called attested.
+
+**Works**
+
+* **An engineer’s plan** comes with a decree for works: whose ground, how many doors, what it takes in coins and hands, what it costs every month, who will thank you. Beside it stands the cheaper way: to send a mason to what is there already. You may still choose the site yourself.
+* **Streets are laid** by a decree for streets, plot by plot, towards the houses that have none. Before, such a decree did nothing.
+* The town’s magistrates follow the same plan and mend what is falling down.
+
+**Outside the walls**
+
+* **A visit at the harvest** takes two whole days. The threshing floor is shared in peace where you stand by, less is left lying, and people remember it.
+* **Bandits and pirates come before first light**, carry no ladders and make for a gate. They stop travellers on the road, and take people for ransom.
+* An officer at a post needs orders before he goes to Rome.
+
+**Words**
+
+* Reports and petitions no longer speak in scores. “Trust +15, influence +3” is now what a person would expect: they will trust you more, and it will be liked at Rome. Citations stand beside the text, not in it.
+* Every decision made by somebody else is told with his name.
+* A refusal names the office and the man, and says what you can do instead.
+
+**Dates**
+
+* A governed town hears of battles and laws when a traveller could have brought the news, two to eight days after the day itself. Before, Trasimene could be reported months too early. The days of the Trebia, Pydna, Arausio, Pharsalus, Actium and others were set right by the sun.
+* The opening questions of a town come in their season: Hannibal over the Alps in November, not in March.
+* Nobody holds two yearly offices at once. The tributum is not asked for between 167 and 43.
+
+**Repaired**
+
+* A contract could be lost when the magistrate who had let it left office.
+* The colony at Carthage could be dissolved before the law against it was passed.
+* A Roman consul no longer decides whether a Latin town pays its own soldiers.
+* In a Greek city the townspeople have Greek names.
+* The street follows your answers again: players put up their stage, an army pitches its camp, and a refusal ends the scene.
+* The month’s letter names every deed in plain words, and once, under the office it belongs to.
+
+Campaigns saved in 3.3 to 4.0 open and go on; news and wars then follow the corrected dates.
+
 ## 4.0.0 · Lives and land
 
 The last chapters of the design, and a help that describes the game as it now is. Every page, lesson, tooltip and article was read again against the rules, and one older system that still ran beside the new one is gone.

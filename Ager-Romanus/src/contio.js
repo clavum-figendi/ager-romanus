@@ -136,7 +136,7 @@ export function giveSpeech(w, c, ctx) {
   ctx.report('politics', total[0] + total[1] + total[2] >= 9 ? 'The forum roared' : total.some(n => n < 0) ? 'A divided forum' : 'You spoke in the forum',
     `“${best.title}” was the part they repeated on the way home. You promised ${PLEDGES[parts[2].pledge].promise}.`, 'significant');
 }
-export const PLEDGES = Object.freeze({
+const PLEDGES = Object.freeze({
   bread: { promise: 'that nobody would go hungry within the half-year', group: 0, kept: (w) => foodSummary(w) >= 90 },
   tenth: { promise: 'an assessment of no more than a tenth for half a year', group: 1, kept: (w, since) => w.constitution ? !w.constitution.decrees.some(d => d.terms.purpose === 'levy' && d.until - PURPOSES.levy.days >= since) : w.taxRate <= 10 && !w.journal.some(e => e.day >= since && e.command.type === 'tax' && e.command.rate > 10) },
   gods: { promise: 'a feast or games for the gods within the half-year', group: 2, kept: (w, since) => w.lastFestival >= since || (lastGames(w)?.day ?? -1) >= since }

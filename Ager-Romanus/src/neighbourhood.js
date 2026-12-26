@@ -1,4 +1,5 @@
 // The towns around, as they were: their size, whether the way to them is by land or water, and the way to Rome leg by leg.
+import { abroad, charterOf } from './founding.js';
 import { TOWNS } from './towns.js';
 import { sailingDays } from './sea-lanes.js';
 import { OSTIA, SEASON_DAYS, monthOf } from './seaways.js';
@@ -32,7 +33,7 @@ export const isNeighbour = (w, name) => !!w.constitution && w.neighbors.some(n =
 /** The way to Rome. Every place has its own; a place without one cannot be opened. Days by land are Roman miles at a traveller’s pace. */
 const WAY = Object.freeze({
   ostia: { land: 1 },
-  generated: { land: 4 },
+  generated: { land: 4 }, 'generated-spain': { sea: TOWNS['tarraco-218'].harbour, after: 1, overland: TOWNS['tarraco-218'].romeDays }, 'generated-sicily': { land: 3, sea: { at: [15.09, 37.5], via: ['messina', 'pachynus'] }, after: 1 },
   agyrium: { land: 3, sea: { at: [15.09, 37.5], via: ['messina', 'pachynus'] }, after: 1 },
   palma: { sea: TOWNS['palma-123'].harbour, after: 1 }, carthage: { sea: TOWNS['carthage-122'].harbour, after: 1 }, sinope: { sea: TOWNS['sinope-45'].harbour, after: 1 }, corinth: { sea: TOWNS['corinth-44'].harbour, after: 1 },
   tarraco: { sea: TOWNS['tarraco-218'].harbour, after: 1, overland: TOWNS['tarraco-218'].romeDays }, carteia: { sea: TOWNS['carteia-171'].harbour, after: 1, overland: TOWNS['carteia-171'].romeDays }, narbo: { sea: TOWNS['narbo-118'].harbour, after: 1, overland: TOWNS['narbo-118'].romeDays },
@@ -40,7 +41,7 @@ const WAY = Object.freeze({
 });
 /** A town out of a content pack has no road described: three days by land, as the older rules had for every town. */
 const ELSEWHERE = Object.freeze({ land: 3 });
-export const placeKey = w => w.geography?.placeId ?? (w.options.scenario === 'generated-colony' ? 'generated' : null);
+const placeKey = w => w.geography?.placeId ?? (w.options.scenario === 'generated-colony' ? abroad(w) ? `generated-${charterOf(w.options).land}` : 'generated' : null);
 /** The legs of a journey to Rome begun today. In winter whoever can go by land does. */
 export function wayToRome(w, day = w.day) {
   const way = WAY[placeKey(w)] ?? (w.content.government ? ELSEWHERE : null); if (!way) throw new Error(`No way to Rome is described from ${placeKey(w) ?? w.options.scenario}`);

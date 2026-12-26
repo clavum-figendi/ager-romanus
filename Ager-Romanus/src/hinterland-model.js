@@ -1,3 +1,4 @@
+import {sicilian} from './founding.js';
 import {landscapes} from './survey.js';
 import {logisticsGraph} from './logistics.js';
 import {connectedRoads,hasRoadAccess} from './transport-graph.js';
@@ -10,7 +11,7 @@ import {ruralGeography,RURAL_WIDTH,RURAL_HEIGHT} from './hinterland-geo.js';
 function ruralRegion(w){
  const sicily=w.options?.scenario==='sicily-agyrium',day=(w.day-1+360)%360+1,seasonName=['Spring','Summer','Autumn','Winter'][Math.floor((((w.day%360)+360)%360)/90)],frontier=frontierLandscape(w.options?.scenario);
  const id=w.geography?.atlasId,site=id?.startsWith('survey-')?id.slice(7):null;
- if(Object.hasOwn(landscapes,site))return {id,name:landscapes[site]+' · fictional countryside',season:seasonName,day,sanctuary:'Rural shrine',palette:{land:({ridge:'#999268',vale:'#8caa76',headland:'#a4a675',plain:'#b5ac72'})[site],roof:'#ab664a',water:'#548c95'}};
+ if(Object.hasOwn(landscapes,site))return {id,name:landscapes[site]+' · fictional countryside',season:seasonName,day,sanctuary:sicilian(w)?'Shrine of Demeter and Kore':'Rural shrine',palette:{land:({ridge:'#999268',vale:'#8caa76',headland:'#a4a675',plain:'#b5ac72'})[site],roof:'#ab664a',water:'#548c95'}};
  if(frontier)return {...frontier,season:seasonName,day};
  return {id:sicily?'sicily':'latium',name:sicily?'Agyrium · Sicilian interior':'Latium · lowland countryside',season:seasonName,day,sanctuary:sicily?'Shrine of Demeter and Kore':'Rural shrine',palette:sicily?{land:'#b8ad77',roof:'#ad674b',water:'#749c9c'}:{land:'#93a077',roof:'#a75f47',water:'#648f92'}};
 }

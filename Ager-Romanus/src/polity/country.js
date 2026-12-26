@@ -10,7 +10,7 @@ import { openDecrees } from './decrees.js';
 import { districtYield, harvestDay, reap, seedFields } from './fields.js';
 import { garner } from './estate.js';
 
-export const PER_HOUSEHOLD = 4;
+const PER_HOUSEHOLD = 4;
 export const KINDS = Object.freeze({ voters: 'citizen farms', settlers: 'new farms', neighbours: 'older inhabitants', tenants: 'tenants', estates: 'estate farms', waiting: 'families without a plot' });
 const NAMES = Object.freeze({
   cosa: [['The hill slopes', 0], ['The lagoon shore', 1], ['The near valley', 1], ['Val d’Oro', 1], ['The lower Albegna', 1], ['The road to Vulci', 2], ['The upper Albegna', 2], ['The far allotments', 2]],
@@ -37,13 +37,20 @@ const share = (n, weights) => { const all = weights.reduce((a, b) => a + b, 0) |
 /** Men of an age to fight or reap: one from each household, less those away. */
 const count = d => { d.men = sumHouseholds(d); };
 
+/** Whether the reapers are about to start or are at work: whoever rides out now stays until the threshing floor is swept. */
+export const reaping = w => { const left = harvestDay(w) - w.day % YEAR; return left >= 0 && left <= HARVEST_VISIT; };
+const HARVEST_VISIT = 8;
+/** How long a visit to a district takes, in parts of a day. */
+export const visitParts = (w, d) => reaping(w) ? 8 : d.daysFromTown ? 4 : 2;
 /** The crop comes in: by the ground of each field, the rain, the hands there were in the dry week, and how long the land has been worked. */
 export function countryHarvest(w, ctx) {
-  let owed = 0, own = 0; const away = w.constitution.muster?.away, help = w.constitution.reapers && w.day - w.constitution.reapers.day < 30 ? w.constitution.reapers : { own: 0, all: 0 };
+  let owed = 0, own = 0; const watched = d => d.lastSeen > 0 && w.day - d.lastSeen <= HARVEST_VISIT;
+  const away = w.constitution.muster?.away, help = w.constitution.reapers && w.day - w.constitution.reapers.day < 30 ? w.constitution.reapers : { own: 0, all: 0 };
   for (const d of w.country) {
-    const h = d.households, luck = 90 + roll(w, 'district-harvest', w.day * 16 + d.id, 21), hands = Math.min(110, Math.max(30, 100 - Math.floor((away?.[d.id] ?? 0) * 100 / Math.max(1, d.men))) + help.all), ground = districtYield(w, d, hands), worked = (h.voters + h.tenants + h.neighbours) * 70 + h.estates * 105 + h.settlers * 58;
+    const h = d.households, luck = 90 + roll(w, 'district-harvest', w.day * 16 + d.id, 21), hands = Math.min(110, Math.max(30, 100 - Math.floor((away?.[d.id] ?? 0) * 100 / Math.max(1, d.men))) + help.all + (watched(d) ? 8 : 0)), ground = districtYield(w, d, hands), worked = (h.voters + h.tenants + h.neighbours) * 70 + h.estates * 105 + h.settlers * 58;
     d.grain += Math.floor(worked * w.harvestForecast * luck * ground / 1000000);
     own += Math.floor(reap(w, d, hands) * (100 + help.own) / 100);
+    if (watched(d)) { d.mood = fit(d.mood + 5, 0, 100); ctx.report('agriculture', `The floor is swept at ${d.name}`, `You were there when they carried the last sheaves in. There was one threshing floor and nobody quarrelled about the turns, and little was left lying in the fields. Bread for ${breadMonths(d)} months, and you have seen it with your own eyes.`, 'significant'); }
     if (d.debt && d.grain > sumHouseholds(d) * 30) { const q = Math.min(d.debt, Math.floor(d.grain / 8)); d.debt -= q; d.grain -= q; owed += q; }
   }
   if (own) garner(w, own, ctx);
@@ -98,9 +105,11 @@ function arrivals(w, ctx) {
   if (town) { const people = town * PER_HOUSEHOLD, small = Math.floor(people * 3 / 4); w.cohorts[0].count += small; w.cohorts[0].wealth += small * 36; w.cohorts[0].inventory += small * 5; w.cohorts[1].count += people - small; w.cohorts[1].wealth += (people - small) * 40; w.cohorts[1].inventory += (people - small) * 5; w.constitution.newcomers += town; ctx.refresh(); }
   if (land + town && w.day % 90 === 0) ctx.report('population', 'A party of settlers', `${land + town} families have come this month: ${town} to house plots in town, ${land} to the land. ${a.town + a.country} more are on the list.`, 'significant');
 }
+/** For how many months a district has bread. */
+export const breadMonths = d => Math.floor(d.grain / Math.max(1, sumHouseholds(d) * 3));
 /** What you know of a district: as it was on the day you saw it, or as the bailiff tells it. */
 export function reportOn(w, d) {
-  const days = w.day - d.lastSeen, seen = d.lastSeen > 0 && days <= 45, bias = seen ? 0 : roll(w, 'bailiff', Math.floor(w.day / 30) * 16 + d.id, 31) - 8, months = Math.floor(d.grain / Math.max(1, sumHouseholds(d) * 3));
+  const days = w.day - d.lastSeen, seen = d.lastSeen > 0 && days <= 45, bias = seen ? 0 : roll(w, 'bailiff', Math.floor(w.day / 30) * 16 + d.id, 31) - 8, months = breadMonths(d);
   return { seen, days, bread: seen ? months : Math.max(0, months + Math.trunc(bias / 8)), mood: fit(d.mood + bias, 0, 100), source: seen ? `Seen by you ${days} days ago` : 'By the bailiff’s word' };
 }
 export const divide = (w, side, n, d) => { const h = w.country[d].households, from = side === 'old' ? 'settlers' : 'voters', to = side === 'old' ? 'voters' : 'settlers', q = Math.min(n, h[from]); h[from] -= q; h[to] += q; return q; };
@@ -109,6 +118,6 @@ export function countryRaid(w, strength, ctx) {
   const d = w.country[roll(w, 'district-raid', w.day, w.country.length)], taken = Math.floor(d.grain * Math.min(60, strength) / 150), fled = Math.min(d.households.settlers + d.households.voters, Math.floor(strength / 20));
   d.grain -= taken; d.mood = fit(d.mood - 10, 0, 100); d.debt += taken;
   if (fled) { const kind = d.households.settlers >= fled ? 'settlers' : 'voters', q = Math.min(fled, d.households[kind]); d.households[kind] -= q; d.households.waiting += q; }
-  ctx.report('region', `${d.name} is raided`, `${taken} grain and the beasts are gone. ${fled ? `${fled} families have come in with what they could carry.` : ''}`, 'significant');
+  ctx.report('region', `${d.name} is raided`, `${taken} grain and the beasts are gone.${fled ? ` ${fled} families have come in with what they could carry.` : ''}`, 'significant');
 }
 export { YEAR, divided, harvestDay, yearNow, you };

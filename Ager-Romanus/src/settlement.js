@@ -1,3 +1,4 @@
+import { charterOf, sicilian } from './founding.js';
 import {districtSize} from './district.js';
 import {supplyPlan,nearWater} from './water-service.js';
 // Towns & trades (opt-in settlementRevision 'settlement-v1'; new Living + Contracts v1 campaigns).
@@ -68,6 +69,7 @@ export function settlementContent(base, rulesetLevel = 1) {
 /** Era, ground, footprint and coastal restrictions for a public work; null when it may be built. */
 export function settlementBuildIssue(w, d, t) {
   if (Object.hasOwn(d, 'fromYearBCE') && yearBCE(w) > d.fromYearBCE) return { code: 'ERA', message: `${d.name} becomes available in ${d.fromYearBCE} BCE (it is now ${yearBCE(w)} BCE).` };
+  if (w.constitution && d.role === 'comitium' && sicilian(w)) return { code: 'ERA', message: 'A Greek city meets in its theatre. It has no use for a Roman comitium.' };
   if (settlementLevel(w) >= 2) { const issue = groundIssue(w, d, t) ?? footprintIssue(w, d, t); return issue ? { code: 'TERRAIN', message: issue } : null; }
   if (d.visual === 'saltworks' && !coastal(w)) return { code: 'TERRAIN', message: 'Salt pans need the sea. Inland towns buy salt from traders.' };
   return null;
@@ -125,7 +127,7 @@ const TOWNS = { colony: 'Ostia', 'sicily-agyrium': 'Agyrium', ...Object.fromEntr
 /** Neighbour names for a generated map, and road, river and sea journeys measured on the real map
  *  (carts about 12 km a day, barges 10, coasters 40, plus a day to load) where both places are known. */
 function placeRoads(w) {
-  if (w.options.scenario === GENERATED_SCENARIO.id) w.neighbors.forEach((n, i) => { n.name = GENERATED_NEIGHBORS[i]; });
+  if (w.options.scenario === GENERATED_SCENARIO.id) w.neighbors.forEach((n, i) => { n.name = (charterOf(w.options)?.neighbours ?? GENERATED_NEIGHBORS)[i]; });
   const home = PLACE_COORDINATES[TOWNS[w.options.scenario]]; if (!home) return;
   const km = ([lon1, lat1], [lon2, lat2]) => { const k = Math.PI / 180, x = (lon2 - lon1) * k * Math.cos((lat1 + lat2) * k / 2), y = (lat2 - lat1) * k; return Math.max(1, Math.round(Math.hypot(x, y) * 6371)); };
   for (const r of w.routes) {

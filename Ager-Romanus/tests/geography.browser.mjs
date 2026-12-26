@@ -28,7 +28,7 @@ try {
   await page.waitForFunction(() => window.__AGER__?.snapshot().day === 0);
   let w = await page.evaluate(() => __AGER__.snapshot());
   assert.equal(w.options.scenario, 'generated-colony'); assert.equal(w.options.settlementRevision, 'settlement-v6');
-  assert.deepEqual(w.options.founding, { charter: 'latin', rite: 'terrain', auspices: 'proceed' }); assert.equal(w.cohorts[3].count, 50);
+  assert.deepEqual(w.options.founding, { charter: 'latin', year: 194, rite: 'terrain', auspices: 'proceed' }); assert.equal(w.cohorts[3].count, 50);
   assert.equal(w.geography.atlasId, 'generated'); assert.ok(w.map.tiles.every(t => Number.isSafeInteger(t.elevation)));
   if (await page.locator('#modal').isVisible()) await page.keyboard.press('Escape');
   // Drain the marsh nearest the forum from its inspector, as a player would.

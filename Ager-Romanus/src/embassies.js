@@ -142,7 +142,7 @@ export function storyFor(w) {
   if (w.startYearBCE===209 && ['alba-fucens-303','fregellae-209'].includes(w.options.scenario)) return levy;
   return ['colony','harbor','wartime-218'].includes(w.options.scenario) ? river : market;
 }
-export const storyOrders = w => w.journal.filter(e => e.command.type===STORY_ORDER);
+const storyOrders = w => w.journal.filter(e => e.command.type===STORY_ORDER);
 
 // Reading the calendar is cheap enough for the clock. Resolve terrain, weather
 // and eligibility only when displaying or authorising an actual decision.

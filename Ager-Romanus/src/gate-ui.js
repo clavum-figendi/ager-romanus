@@ -4,6 +4,7 @@ import { MOODS, breadOf, stateOf, armiesNear } from './peers.js';
 import { PEOPLE } from './cities.js';
 import { atTheWall } from './battle.js';
 import { arrived, away, homeOf, placesToGo, go, LINGER } from './visit.js';
+import { standIn } from './polity/voice.js';
 import { PLATES } from './plates.js';
 import { ico } from './icons.js';
 import { leadersBlock } from './estate-ui.js';
@@ -73,7 +74,7 @@ export function neighboursPanel(w) {
   if (!w.peers) return '';
   const here = callers(w).filter(c => !c.done), v = w.peers.visit, there = arrived(w), t = atTheWall(w), roads = placesToGo(w), open = roads.filter(r => r.way), closed = roads.filter(r => !r.way).map(r => r.name);
   const journey = there ? `<p>You are at <b>${e(homeOf(w, v.to))}</b>, and may stay ${Math.max(0, v.arrive + LINGER - w.day)} more days.</p><div class="acts"><button class="act primary" data-action="abroad">${ico('walk', 22)}<span>Walk there</span></button><button class="act" data-action="turn-home">Turn for home</button></div>`
-    : v ? `<p>${v.home === null ? `On the way to <b>${e(homeOf(w, v.to))}</b>: ${v.arrive - w.day} days.` : `On the way home from <b>${e(homeOf(w, v.to))}</b>: ${v.home - w.day} days.`} Your colleague has the keys. Nobody can speak, bargain or command for you.</p>${v.home === null ? '<div class="acts"><button class="act" data-action="turn-home">Turn back</button></div>' : ''}`
+    : v ? `<p>${v.home === null ? `On the way to <b>${e(homeOf(w, v.to))}</b>: ${v.arrive - w.day} days.` : `On the way home from <b>${e(homeOf(w, v.to))}</b>: ${v.home - w.day} days.`} ${w.constitution ? standIn(w) : 'Your colleague has the keys. Nobody can speak, bargain or command for you.'}</p>${v.home === null ? '<div class="acts"><button class="act" data-action="turn-home">Turn back</button></div>' : ''}`
       : `<p>Go in person, by road or ship, and do on the spot what letters cannot.</p><div class="go-list">${open.map(r => `<button data-go="${r.to}" ${go.issue(w, { to: r.to }) ? 'disabled' : ''}><b>${e(r.name)}</b><small>${r.way.days} day${r.way.days === 1 ? '' : 's'} · ${r.way.coins} coins</small></button>`).join('')}</div>${closed.length ? `<p class="fine">No way there now: ${e(closed.join(', '))}.${closed.length > 4 ? ' Ports overseas need an open sea route from your own harbour.' : ''}</p>` : ''}`;
   return `<section class="peers"><h3>${ico('peoples', 24)}The towns round about</h3>
    ${t ? `<button class="act primary" data-action="battle">${ico('military', 22)}<span>${t.strength} ${t.kind} are in sight. Take command</span></button>` : ''}

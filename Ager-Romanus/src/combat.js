@@ -38,7 +38,7 @@ const mix = n => { n = Math.imul(n ^ (n >>> 15), 2246822507); n = Math.imul(n ^ 
 const root = n => Math.floor(Math.sqrt(n));
 
 /**
- * `foe`: { kind, count, from: [x, y], boats }; `town`: { garrison, militia, ally, sally }, in men, with { arms, barred, walls, reserve };
+ * `foe`: { kind, count, from: [x, y], boats, ladders }: `ladders: false` for a band that has carried none and must come in by the gate; `town`: { garrison, militia, ally, sally }, in men, with { arms, barred, walls, reserve };
  * `sites`: [{ x, y, tile, kind, worth }] what they come for; `forum`: [x, y], where the beaten run to; `muster`: where the town's men gather, if not there; `camp`: they are asleep round `foe.from` and the town comes to them.
  */
 export function createFight({ ground, foe, town, sites, forum, muster: gather = forum, seed, camp = false }) {
@@ -81,7 +81,7 @@ function aim(s) {
   for (const p of s.sites) if (p.door === undefined) { p.door = doors(p); if (reach[p.door] >= FAR) p.left = 0; }
   const open = s.sites.filter(p => p.left > 0);
   const goals = open.length ? open.map(p => p.door) : [Math.floor(s.forum[1] / CELL) * g.W + Math.floor(s.forum[0] / CELL)];
-  s.fields.gate = field(s, 'foe', goals); s.fields.ladder = g.walled ? field(s, 'foe', goals, true) : s.fields.gate;
+  s.fields.gate = field(s, 'foe', goals); s.fields.ladder = g.walled && s.foe.ladders !== false ? field(s, 'foe', goals, true) : s.fields.gate;
   s.fields.away = field(s, 'away', [cellOf(g, { x: s.foe.from[0], y: s.foe.from[1] })]);
 }
 /** Follows a field downhill from a man's place to where it crosses the wall: the threatened point. */

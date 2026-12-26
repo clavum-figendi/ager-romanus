@@ -1,5 +1,29 @@
 # Ager Romanus · Period audit
 
+## Added in 4.1.0
+
+“Opened” means that the passage, or a reference work on it, was read on the web for this version.
+
+| In the game | Standing | Basis |
+| --- | --- | --- |
+| Trasimene in late June, Pydna on 22 June, both by the sun | Opened. The Roman dates 21 June and 4 September need correcting for the calendar | Bennett’s notes on 217; the eclipse of 21 June 168; Attalus, year 168 |
+| The Trebia about the winter solstice, Cannae early in August, Arausio in October, Actium in September | General | Livy 21.54–56, 22.38–50 |
+| News two to eight days after the event | Invented speed, of the right order for a rider | |
+| One yearly office at a time | Opened, for Rome; carried over to the towns | Livy 7.42 |
+| No tributum from 167 to 43 | Opened | Plutarch, Aemilius Paulus 38; Cicero, On Duties 2.76 |
+| The colony at Carthage dissolved after the death of Gracchus | Opened | Appian, Civil Wars 1.24, Punica 136; the agrarian law of 111 |
+| Rome feeds the men of Latin towns, the towns pay them | General | Polybius 6.21, 6.39 |
+| Antium given laws and magistrates by its patrons, 317 | Opened. The model for a small coast colony | Livy 9.20 |
+| Ten citizen colonies on the coast before 241, three hundred settlers each | Opened. The number is recorded for Tarracina and for 194 | Livy 27.38, 36.3 |
+| Freedom from the levy claimed by coast colonies | Attested; upheld in 207 for Ostia and Antium alone | Livy 27.38 |
+| Years of new colonies: 283, 264, 247; 268, 241, 189; 194, 184 | Opened in part, else general | Velleius 1.14–15; Livy 34.45, 37.57, 39.44 |
+| Everything about an imagined town | Inferred from its model, or invented | As marked in the records |
+| Roads unsafe in Apulia, seven thousand condemned, 185 | Opened | Livy 39.29 |
+| Good land left unfarmed because of bandits | Opened | Varro 1.16 |
+| Bandits without ladders, before dawn | General; the odds are invented | |
+| An officer leaves his post only with orders | General | |
+| What an engineer tells the magistrate | Invented form; site, price and sureties as at Puteoli | The wall contract of 105 |
+
 ## Added in 4.0.0
 
 Passages are cited from general knowledge and from modern works found on the web; the ancient texts were not all opened again. What the game makes of them is in the second column.

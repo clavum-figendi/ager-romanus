@@ -69,3 +69,5 @@ export const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
 export const roll=(world,system,id,limit)=>keyedRandom(world.seed,system,id)%limit;
 /** The same, but another town with the same seed throws another number. */
 export const dice=(world,system,id,limit)=>roll(world,system+'/'+world.options.scenario,id,limit);
+/** The same words with a capital at the head. */
+export const upper=s=>s.replace(/^./,x=>x.toUpperCase());

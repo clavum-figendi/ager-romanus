@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { startCampaign, scenarios } from './helpers/free-town.mjs';
 import { advance, command, stateHash } from '../src/sim.js';
 import { getBuildings } from '../src/content.js';
-import { happenings, eventPlace, bustle, ruleOf, squareOf, courseOf } from '../src/happenings.js';
+import { answerOf, happenings, eventPlace, bustle, ruleOf, squareOf, courseOf } from '../src/happenings.js';
 import { SCENES, THING_NAMES, thingShape } from '../src/scene-happenings.js';
 import { createActivity } from '../src/scene-activity.js';
 import { terrainHeights } from '../src/scene-model.js';
@@ -81,4 +81,13 @@ test('hunger, sickness and numbers show in the streets, and in the crowd before 
 });
 test('the town stands behind the racecourse and never on it', () => {
   for (const id of ['cosa-218', 'lugdunum-43', 'harbor']) { const [w, defs] = campaign(id), town = townSeen(w, defs); if (!town) continue; assert.ok(town.pieces.filter(o => o.house !== undefined).length > 5, id); for (const o of town.pieces) assert.ok(Math.abs(o.x) >= 118 - 1e-6 || Math.abs(o.z) >= 84 - 1e-6, id); }
+});
+
+test('the street follows an answer in whatever words a governed town reports it', () => {
+  const said = (title, text) => answerOf({ title, text });
+  assert.deepEqual(said('You have answered', 'Players at the gate: Hire them for the town · 40 coins.'), { title: 'Players at the gate', by: 'You answered', choice: 'Hire them for the town · 40 coins.' });
+  assert.deepEqual(said('The decurions have decided', 'Rome calls for men: Send the men · 200 grain.'), { title: 'Rome calls for men', by: 'The decurions have decided', choice: 'Send the men · 200 grain.' });
+  assert.equal(said('As before: Families from Vulci at the gate', 'Shut the gate. You have settled this before, and nothing in it has changed.').title, 'Families from Vulci at the gate');
+  assert.equal(said('Marcus Aelius has decided', 'Let the lowest bidder have it.'), null, 'a matter of the desk has no petition');
+  assert.equal(said('A wreck on the shore', 'Six jars: all broken.'), null);
 });

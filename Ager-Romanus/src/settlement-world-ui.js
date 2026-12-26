@@ -8,6 +8,7 @@ import { defenceOf, difficultyOf, strictInformation, LIVESTOCK_CAPS, MULE_PRICE,
 
 import { escapeHTML as esc, supplyBar as bar } from './view.js';
 import { townOf } from './towns.js';
+import { warName } from './polity/voice.js';
 import { EMPORIA } from './realm.js';
 import { institutionalProfile } from './republican-governance.js';
 const KIND = { brigands: 'Brigands', pirates: 'Pirates', foragers: 'Enemy foragers', raiders: 'A war band' };
@@ -27,7 +28,7 @@ function newsOfTheRoads(w){
   else if(r.resentment>=50)say('warning',`At ${name} they speak ill of this town. Brigands find shelter where a town is resented.`);
   else if(r.trust>=60)say('council',`${name} counts this town a friend, and would send men if raiders came.`);}
  for(const [i,p] of (realm?.peoples??[]).entries()){const d=townOf(w.options.scenario)?.peoples?.[i];if(d&&p.stance==='hostile')say('peoples',`The ${d.name} are hostile, and traders put their strength at about ${Math.round(p.strength/5)*5}.`);}
- if(w.living?.war)say('military',`Rome is at war (${w.living.war}). Armies requisition and their foragers follow.`);
+ if(w.living?.war)say('military',w.constitution?`Rome is at war: ${warName(w)}. Armies take what they need, and those who live off the land follow them.`:`Rome is at war (${w.living.war}). Armies requisition and their foragers follow.`);
  // A port shut for a war is this year's news; one shut for a generation lies ruined, and its own card says so.
  const shut=EMPORIA.filter(x=>x.closed.some(([from,to])=>year<=from&&year>=to&&from-to<=10)).map(x=>x.name);
  if(realm&&shut.length)say('ship',`Shipmasters say no Roman can put in at ${shut.join(', ')} this year.`);

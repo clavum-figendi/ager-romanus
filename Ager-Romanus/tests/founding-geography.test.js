@@ -27,7 +27,7 @@ test('the founding charter, survey and auspices shape the new colony and survive
   assert.ok(citizen.estates.every((e, i) => e.soil === Math.min(100, plain.estates[i].soil + 4)), 'a grid that follows the land drains better');
   assert.deepEqual(citizen.options.founding, { charter: 'citizen', rite: 'terrain', auspices: 'proceed' });
   for (const w of [citizen, latin]) { sim.advance(w, 120); assert.equal(sim.stateHash(sim.loadWorld(sim.saveWorld(w))), sim.stateHash(w)); assert.equal(sim.stateHash(sim.playReplay(sim.exportReplay(w))), sim.stateHash(w)); }
-  for (const bad of [{ charter: 'greek', rite: 'terrain', auspices: 'proceed' }, { charter: 'latin', rite: 'terrain' }, 'latin']) assert.throws(() => found(5, bad), /Unknown founding/);
+  for (const bad of [{ charter: 'etruscan', rite: 'terrain', auspices: 'proceed' }, { charter: 'latin', rite: 'terrain' }, 'latin']) assert.throws(() => found(5, bad), /Unknown founding/);
   assert.throws(() => sim.createWorld(5, { ...towns, scenario: 'cosa-218', founding: { charter: 'latin', rite: 'terrain', auspices: 'proceed' } }), /Only a new foundation/);
 });
 

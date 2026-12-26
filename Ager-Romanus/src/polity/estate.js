@@ -59,7 +59,7 @@ function shopsMonth(w) {
 }
 /** The lender wants his money: it is paid, or what was pledged goes to him. */
 function callIn(w, l, ctx) {
-  const e = w.constitution.estate, sum = l.coins + Math.ceil(l.coins * INTEREST * Math.max(1, Math.floor((l.due - l.from) / YEAR)) / 100), who = nameOf(w, l.person) || 'the lender'; e.loans = e.loans.filter(x => x !== l);
+  const e = w.constitution.estate, sum = l.coins + Math.ceil(l.coins * INTEREST * Math.max(1, Math.floor((l.due - l.from) / YEAR)) / 100), who = personOf(w, l.person)?.name ?? 'the lender’s heirs'; e.loans = e.loans.filter(x => x !== l);
   if (ctx.purse(w).wealth >= sum) { ctx.pay(w, sum); book(w, 'A loan repaid', -sum); ctx.report('economy', 'The loan is repaid', `${sum} coins to ${who}, counted before witnesses. The stones come off your boundary.`); return; }
   const f = w.country[l.district]?.fields[l.field]; if (f?.tenure === 'yours') { f.tenure = 'estate'; f.planted = null; f.plan = 'careful'; f.kept = true; }
   book(w, 'A pledged field lost', 0); personOf(w, you(w)).standing = fit(personOf(w, you(w)).standing - 6, 0, 100); ctx.report('economy', 'The pledged field is taken', `The day has come and the purse has not ${sum} coins. ${who} walks the boundary with two witnesses. People talk about it.`, 'urgent');
@@ -67,10 +67,10 @@ function callIn(w, l, ctx) {
 export const lenders = w => w.people.filter(p => p.household !== HOUSE && !p.roles.includes('roman') && ['landed', 'traders', 'old', 'freed'].includes(p.interest) && p.standing >= 35 && tie(p, HOUSE) > -30).sort((a, b) => tie(b, HOUSE) - tie(a, HOUSE) || a.id.localeCompare(b.id)).slice(0, 6);
 const pledged = (w, d, i) => w.constitution.estate.loans.some(l => l.district === d && l.field === i);
 /** A field of yours that nobody has a claim on. */
-export const freeField = w => { for (const d of w.country) for (const [i, f] of d.fields.entries()) if (f.tenure === 'yours' && !pledged(w, d.id, i)) return { d, i, f }; return null; };
+const freeField = w => { for (const d of w.country) for (const [i, f] of d.fields.entries()) if (f.tenure === 'yours' && !pledged(w, d.id, i)) return { d, i, f }; return null; };
 /** Freed people who could run a shop with your money. */
 export const keepers = w => w.people.filter(p => p.condition === 'freed' && !w.constitution.estate.shops.some(s => s.person === p.id) && (p.household === HOUSE || tie(p, HOUSE) >= 10) && !p.roles.includes('steward'));
-export const ESTATE_ACTS = Object.freeze(['use', 'press', 'ewes', 'borrow', 'shop', 'collect']);
+const ESTATE_ACTS = Object.freeze(['use', 'press', 'ewes', 'borrow', 'shop', 'collect']);
 export const ESTATE_ORDER = {
   syntax: (c, keys, text) => keys(c, 4) && ESTATE_ACTS.includes(c.act) && text(c.what) && typeof c.person === 'string' && c.person.length < 20,
   parts: (w, c) => ['borrow', 'shop'].includes(c.act) ? 1 : 0,

@@ -1,11 +1,12 @@
 // The people whose names are known: your house and household, the leading families, the council, the men and women who
 // sway others. About sixty of them. All are invented unless content/constitutions/holders.json names them.
 // Everyone else in the town is a number in a household group, and everyone in the country a number in a district.
+import { charterOf, sicilian as greek } from '../founding.js';
 import { roll } from '../kernel.js';
 import { houseOfActor, housesOf } from '../town-houses.js';
 import { YEAR, HOUSE, bodyDef, fit, recordOf, you, personOf } from './state.js';
 
-export const SKILLS = Object.freeze(['farming', 'law', 'war', 'trade', 'building', 'rites', 'speech']);
+const SKILLS = Object.freeze(['farming', 'law', 'war', 'trade', 'building', 'rites', 'speech']);
 export const TRAITS = Object.freeze(['careful', 'greedy', 'honest', 'idle', 'bold', 'vain', 'devout', 'stubborn']);
 /** Interests overlap and include people without a vote. */
 export const INTERESTS = Object.freeze({ landed: 'the large landowners', smallholders: 'the smallholders', tenants: 'the tenants', labourers: 'the day labourers', traders: 'the traders', freed: 'the freed people', foreigners: 'the foreigners', earlier: 'the earlier inhabitants', veterans: 'the veterans', women: 'the matrons’ cults', old: 'the older colonists', new: 'the new settlers', soldiers: 'the garrison' });
@@ -34,8 +35,7 @@ export function localName(w, tongue, key) {
 const LIE = ['by the stream', 'on the terrace', 'at the ford', 'under the oaks'];
 export function nameFarms(w) { const list = nativePool(w)[0]; w.estates.forEach((e, i) => { e.name = `${list[i % list.length]}’s farm ${LIE[Math.floor(i / list.length)]}`; }); }
 const FREED = ['Hilarus', 'Eros', 'Philargyrus', 'Antiochus', 'Nicepor', 'Diphilus', 'Stephanus', 'Pamphilus'];
-const greek = w => w.options.scenario === 'sicily-agyrium';
-const nativePool = w => SINGLE[NATIVE[w.geography?.placeId] ?? 'oscan'];
+const nativePool = w => SINGLE[NATIVE[w.geography?.placeId] ?? charterOf(w.options)?.tongue ?? 'oscan'];
 
 /** A new known person. `p` overrides whatever is drawn. */
 export function makePerson(w, p) {

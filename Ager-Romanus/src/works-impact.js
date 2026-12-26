@@ -2,19 +2,14 @@
 // alternative-service rules as houseOutlook; they never grant service or build.
 import { getBuildings } from './content.js';
 import { functioning } from './built.js';
-import { RADIUS } from './settlement-catalog.js';
+import { reachOf, serviceGroup } from './settlement-catalog.js';
 import { connectedRoads, hasRoadAccess } from './transport-graph.js';
 import { benefaction, benefactionCost, validateCommand } from './sim.js';
 import { settlementLevel } from './settlement.js';
 
 export const WORKS_COLORS = Object.freeze({ new: '#53c997', covered: '#67b9ee', edge: '#f2d36b', overlap: '#ca9bea' });
 
-const GROUPS = [
-  ['well', 'cistern'], ['market', 'macellum'], ['temple', 'shrine'],
-  ['granary', 'bakery'], ['baths', 'tavern'], ['theatre', 'monument'],
-];
 const distance = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
-const radiusOf = d => d.reach ?? RADIUS[['well', 'cistern'].includes(d.role) ? 'water' : d.role] ?? 0;
 
 function forumStarts(w) {
   const defs = getBuildings(w);
@@ -62,7 +57,7 @@ export function siteCheck(w, key, tile) {
 
 export function isServiceWork(w, key) {
   const d = getBuildings(w)[key];
-  return !!d?.placeable && (GROUPS.some(g => g.includes(d.role)) || ['clinic', 'firewatch'].includes(d.role));
+  return !!d?.placeable && (!!serviceGroup(d.role) || ['clinic', 'firewatch'].includes(d.role));
 }
 
 /** A map tap only selects a service site; only an explicit button consumes it.
@@ -88,9 +83,9 @@ export function worksImpact(w, key, tile, { overlay = 'none', existing = false }
   const defs = getBuildings(w), def = defs[key], at = w.map.tiles[tile];
   if (!def) return null;
   const fire = w.options.hazardRevision === 'spatial-v1' && (def.role === 'firewatch' || !w.settlement && def.role === 'well');
-  const roles = fire ? [def.role] : GROUPS.find(g => g.includes(def.role));
-  const radius = fire ? def.role === 'well' ? 4 : 6 : w.settlement && roles ? radiusOf(def) : 0;
-  const providerRadius = d => fire ? radius : radiusOf(d);
+  const roles = fire ? [def.role] : serviceGroup(def.role);
+  const radius = fire ? def.role === 'well' ? 4 : 6 : w.settlement && roles ? reachOf(def) : 0;
+  const providerRadius = d => fire ? radius : reachOf(d);
   const homes = at ? w.map.tiles.filter(t => functioning(t) && defs[t.building.type]?.role === 'housing' && distance(at, t) <= radius) : [];
   const sites = w.map.tiles.filter(t => t.id !== tile && functioning(t) && roles?.includes(defs[t.building.type]?.role));
   const newHomes = [], coveredHomes = [], overlap = new Set(), notes = [];

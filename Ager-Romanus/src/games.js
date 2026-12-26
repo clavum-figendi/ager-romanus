@@ -24,7 +24,7 @@ export const SHOWS = Object.freeze({
     text: 'Troy falls in Latin verse to the double pipe. The front benches will quote it at dinner.' }
 });
 /** Votes the finish is worth among the households: a win, a place, a wreck they will talk about for a year. */
-export const PALM = Object.freeze([1, 4, 2, 1, 0]);
+const PALM = Object.freeze([1, 4, 2, 1, 0]);
 
 const orders = (w, type) => w.journal.filter(e => e.command.type === type);
 const purse = w => w.society.groups.find(g => g.id === w.society.actors.find(a => a.id === w.society.player).group);

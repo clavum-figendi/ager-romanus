@@ -45,7 +45,7 @@ import {cityEncounter,contactStep} from './encounter.js';
 import {territoryTravellers} from './travellers.js';
 import { pack, unpack } from './pack-text.js';
 import {SICILY_ID,SICILY_PACK,provincialContent,provincialDuty} from './provincial-scenario.js';
-import {canonicalHash} from './kernel.js';
+import {canonicalHash,upper} from './kernel.js';
 import {showCampaignBriefing} from './campaign-briefing.js';
 import {campaignPainting} from './campaign-art.js';
 import {frontierCity,frontierContent} from './frontier-cities.js';
@@ -85,6 +85,7 @@ import { EditorController } from './world-editor-ui.js';
 import { constructionGroups, parcelStatus, cityDiagnostics, CityMinimap } from './city-ui.js';
 import { canUndoRoad, planRoad } from './construction-planner.js';
 import { RoadInput } from './road-input.js';
+import { thanks } from './plans-ui.js';
 import { worksImpact, isServiceWork, roadBenefit, siteCheck, WorksPlacement, WORKS_COLORS } from './works-impact.js';
 import { newGuide, currentStep, recordSteps, holds, markedGround, sight } from './first-year.js';
 import { guideCard, yearPanel, yearVerdict, stakesLines } from './first-year-ui.js';
@@ -104,6 +105,7 @@ import { governed, decrees, state as polity, CONSTITUTION_REVISION, PURPOSES } f
 import { placesToGo } from './visit.js';
 import {surveyContent} from './survey-content.js';
 import { foundingCeremony } from './founding-ui.js';
+import { IMAGINED_SPAN, imagined } from './founding.js';
 import { LESSONS, lessonOf, campaignGoals } from './lessons.js';
 import { lessonWorld } from './lesson-worlds.js';
 import { RELEASE } from './credits.js';
@@ -151,7 +153,7 @@ const SPEEDS = [1, 2, 5, 20, 80];
 // Download names follow the town: Cosa-day-90.rsave, Ostia.rworld, Agyrium-day-12.rreplay.
 // Election day: the step of the reading now shown, and the day of the last poll already seen.
 let comitiaStep = 0, comitiaSeen = 0;
-const townName = () => placeForWorld(world)?.name || getContent(world).scenarios[world.options.scenario]?.name.split(/ · |,/)[0] || 'the town';
+const townName = () => placeForWorld(world)?.name || imagined(world.options)?.place || getContent(world).scenarios[world.options.scenario]?.name.split(/ · |,/)[0] || 'the town';
 const fileStem = () => (placeForWorld(world)?.name || getContent(world).scenarios[world.options.scenario]?.name.split(/ · |,/)[0] || 'Settlement').replace(/[^A-Za-z0-9-]+/g, '-');
 // The monthly trend lines are the player's view, not the world's: they are kept beside the save, so Continue does not
 // open on two months of dashes. A list from another campaign is not used, nor a point later than the save.
@@ -538,7 +540,7 @@ const roleIcon = key => { const r = BUILDINGS[key]?.role || BUILDINGS[key]?.visu
 /** What may be built today, and by whose leave: the open works decrees, or who has to agree first. */
 function worksNote() {
   const open = decrees.openDecrees(world, 'works').filter(d => PURPOSES[d.terms.purpose].works), mine = polity.rights(world, polity.you(world), 'works').carry;
-  return `<p class="tray-note">${ico('laurel', 18)} ${open.length ? `Decreed: ${open.map(d => `${e(PURPOSES[d.terms.purpose].name.toLowerCase())}, ${n(decrees.left(d).coins)} coins left`).join('; ')}. ${mine ? '' : 'Others carry it out.'}` : `Public works need a decree. ${e(polity.whoDecides(world, 'works').replace(/^./, x => x.toUpperCase()))} must agree first.`} <button type="button" class="text-button" data-panel="government" data-purpose-go="water">Bring a proposal</button></p>`;
+  return `<p class="tray-note">${ico('laurel', 18)} ${open.length ? `Decreed: ${open.map(d => `${e(PURPOSES[d.terms.purpose].name.toLowerCase())}, ${n(decrees.left(d).coins)} coins left`).join('; ')}. ${mine ? '' : 'Others carry it out.'}` : `Public works need a decree. ${e(upper(polity.whoDecides(world, 'works')))} must agree first.`} <button type="button" class="text-button" data-panel="government" data-purpose-go="water">Bring a proposal</button></p>`;
 }
 function costChips(def, { compact = false, own = false } = {}) {
   const parts = [[own ? 'domus' : 'coin', def.cost, own ? 'From the family purse' : 'From the treasury', own ? familyOf(world)?.wealth : world.treasury], ['timber', def.timber, 'Timber', world.timber], ['stone', def.stone, 'Stone', world.stone]];
@@ -656,10 +658,10 @@ const SCENES = [
   [/^(A recruitment demand|Rome calls for|The legions need|War (?:with|is declared|at)\b)|\b(?:levy|dilectus)\b/i, 'barracks', 'levy'],
   [/^(Raiders|Brigands|War bands|Pirates strike|Pirate ships|Foragers|Enemy foragers|The raiders take)/i, 'tower', 'raid'],
   [/^(Envoys (?:set out|to the senate)|A legate leaves for Rome|A delegation sets out)/i, 'caravan', 'caravan'],
-  [/^A festival is proclaimed|festival|feast|games/i, 'festival-procession', 'festival-procession'],
+  [/festival|feast|days of holiday|games/i, 'festival-procession', 'festival-procession'],
   [/^(Office transferred|Second of the two magistrates)/, 'forum', 'office'],
   [/auspices|vow|prodigy|portent|supplicatio|holy day|The spear that burned|Etna erupts/i, 'temple', 'omen'],
-  [/^(Regional agreement|Alliance with|The .* submit|Truce with|Peace with|Trade with the|Gifts for the|Parley with)|border fair/i, 'border-fair', 'border-fair'],
+  [/^(Regional agreement|An agreement with|Alliance with|The .* submit|Truce with|Peace with|Trade with the|Gifts for the|Parley with)|border fair/i, 'border-fair', 'border-fair'],
   [/^(A gift for|.* speaks for the town|The senate)/i, 'curia', 'senate-answer'],
   [/harvest/i, 'tenant-harvest', 'tenant-harvest'],
   [/market|caravan|cargo|voyage/i, 'market-day', 'market-day'],
@@ -1566,7 +1568,7 @@ function hoverTile(id) {
   box.classList.toggle('works-preview', true);
   // Authored names, validation messages and notes are escaped; color tokens and
   // numeric counts come only from the read-only model, never raw content HTML.
-  const markup = `<span class="pl-ico"><img src="${paintingURL(tool)}" alt=""></span><span class="pl-main"><strong>${e(nameOf(tool))}${pending ? ` · ${whereabouts(world.map, world.map.tiles[id])}` : ''}</strong>${chips}${benefit ? `<small class="pl-benefit">${e(benefit)}</small>` : ''}<small>${p.cost.purse === 'family' ? 'Paid from the family purse' : 'Paid from the treasury'} · upkeep ${p.monthlyUpkeep} a month · about ${def.days} days to build</small>${route || p.roadAccess === null ? '' : p.roadAccess ? '' : '<small class="warn">No street joins this parcel to the forum yet</small>'}<small class="${check ? check.ok ? 'ok' : 'bad' : ''}">${e(hint)}</small>${id === null ? '' : workDetails(p)}${def.role === 'road' && remote.view ? '<small>Shared city: one tile at a time.</small>' : ''}</span><span class="works-actions">${pending ? `<button class="pl-go works-confirm" data-action="confirm-work" ${check?.ok ? '' : 'disabled'}>Confirm</button>` : ''}<button class="pl-x works-cancel" data-action="cancel-tool" aria-label="Cancel placement">${ico('close', 22)}<span>Cancel</span></button></span>`;
+  const markup = `<span class="pl-ico"><img src="${paintingURL(tool)}" alt=""></span><span class="pl-main"><strong>${e(nameOf(tool))}${pending ? ` · ${whereabouts(world.map, world.map.tiles[id])}` : ''}</strong>${chips}${benefit ? `<small class="pl-benefit">${e(benefit)}</small>` : ''}<small>${p.cost.purse === 'family' ? 'Paid from the family purse' : 'Paid from the treasury'} · upkeep ${p.monthlyUpkeep} a month · about ${def.days} days for six men</small>${governed(world) ? `<small>${e(thanks(world, tool))}</small>` : ''}${route || p.roadAccess === null ? '' : p.roadAccess ? '' : '<small class="warn">No street joins this parcel to the forum yet</small>'}<small class="${check ? check.ok ? 'ok' : 'bad' : ''}">${e(hint)}</small>${id === null ? '' : workDetails(p)}${def.role === 'road' && remote.view ? '<small>Shared city: one tile at a time.</small>' : ''}</span><span class="works-actions">${pending ? `<button class="pl-go works-confirm" data-action="confirm-work" ${check?.ok ? '' : 'disabled'}>Confirm</button>` : ''}<button class="pl-x works-cancel" data-action="cancel-tool" aria-label="Cancel placement">${ico('close', 22)}<span>Cancel</span></button></span>`;
   // A HUD refresh between pointer-down and pointer-up must not detach Confirm.
   if (box.workMarkup === markup) return;
   const scroll = box.querySelector?.('.pl-main')?.scrollTop || 0;
@@ -1939,13 +1941,13 @@ function renderPanelBody() {
   }
   if (panel === 'history') { setHeader('history', 'Compendium', 'History and sources'); body.innerHTML = civilopediaPanel(historyKey, world) + '<p class="fine-print">A name underlined in the game is a person the sources record, and opens a reference. A plain name is an invented person of a kind the sources attest.</p>'; paintIcons(body); return; }
   if (panel === 'editor') { setHeader('editor', 'Worldmaker’s table', 'Separate from your campaign'); body.innerHTML = editor.html(); return; }
-  if (panel === 'comitia') { setHeader('sella', 'Election day', `The comitia at ${townName()}`); body.innerHTML = governed(world) ? pollPanel(world, comitiaStep) : comitiaPanel(world, comitiaStep, { dateLabel, town: townName() }); return; }
+  if (panel === 'comitia') { setHeader('sella', 'Election day', `The comitia at ${upper(townName())}`); body.innerHTML = governed(world) ? pollPanel(world, comitiaStep) : comitiaPanel(world, comitiaStep, { dateLabel, town: townName() }); return; }
   if (panel === 'settings') { setHeader('settings', 'Settings'); body.innerHTML = simpleSettings(); return; }
   if (panel === 'advanced') { setHeader('advanced', 'Advanced', 'The record office: replays, packs, multiplayer'); body.innerHTML = advancedSettings(); return; }
   if (panel === 'menu') { setHeader('menu', 'Ager Romanus', dateLabel(world.day)); body.innerHTML = gameMenu(); return; }
   if (panel === 'goals') {
     if (guided()) {
-      setHeader('goals', 'Your first year', townName());
+      setHeader('goals', 'Your first year', upper(townName()));
       body.innerHTML = yearPanel(world, guideNow());
       return;
     }
@@ -2537,7 +2539,7 @@ const SCENARIO_ICON = { 'generated-colony': 'landscape', colony: 'forum', harbor
 // The generated-map campaign belongs to Towns & trades; it joins the list while that option is on.
 function syncGeneratedCampaign(select) {
   const want = $('#towns-trades')?.checked !== false && $('#rules-mode')?.value === 'living' && $('#contract-revision')?.value !== 'legacy', option = select.querySelector(`option[value="${GENERATED_SCENARIO.id}"]`);
-  if (want && !option) select.add(new Option(`${GENERATED_SCENARIO.name} · ${GENERATED_SCENARIO.startYearBCE} BCE`, GENERATED_SCENARIO.id));
+  if (want && !option) select.add(new Option(`An imagined town · ${IMAGINED_SPAN}`, GENERATED_SCENARIO.id));
   if (!want && option) { if (select.value === option.value) select.value = 'colony'; option.remove(); }
   for (const id of ['difficulty', 'information']) if ($('#' + id)) $('#' + id).disabled = !want;
 }
@@ -2552,6 +2554,7 @@ function syncScenarioCards() {
   const label = o => {
     const s = db.scenarios?.[o.value], office = s ? db.offices?.[s.office]?.name : '';
     const [where, year] = o.textContent.split(' · ');
+    if (o.value === GENERATED_SCENARIO.id) return { role: 'You choose the town', year, where };
     return { role: (office || where).replace(/\s*\(.*\)/, '').replace(/^Latin colonial magistracy$/, 'Colonial magistrate'), year: s?.startYearBCE ? `${s.startYearBCE} BCE` : year || where, where };
   };
   const eras = TOWNS[current]?.eras ?? [];

@@ -32,7 +32,7 @@ export const PURPOSES = Object.freeze({
   levy: p('tax', 'A special levy', 'Once, by property, for a stated purpose.', 0, 60, { labourers: 4, landed: -20, traders: -14, smallholders: -10, old: -8, new: -8 }, { need: w => w.treasury < 150 ? 25 : w.treasury < 500 ? 12 : 0 }),
   strike: p('coin', 'Strike bronze', 'In whose name, and how light?', 80, 120, { traders: 10, landed: 4, veterans: 4 }),
   contingent: p('levy', 'The town’s contingent', 'Men, a commander and a paymaster.', 200, 200, { veterans: 4, landed: 0, smallholders: -10, tenants: -6 }, { grain: 200, need: () => 20 }),
-  watch: p('alarm', 'Arm the colonists', 'Men on the wall and the gates until the danger has passed.', 120, 90, { veterans: 14, soldiers: 14, landed: 8, labourers: -4, tenants: -4 }, { need: w => w.settlement.world.threats.length ? 25 : 0 }),
+  watch: p('alarm', 'Call men to arms', 'Men on the wall and the gates until the danger has passed.', 120, 90, { veterans: 14, soldiers: 14, landed: 8, labourers: -4, tenants: -4 }, { need: w => w.settlement.world.threats.length ? 25 : 0 }),
   treaty: p('foreign', 'Envoys to a neighbour', 'To ask, to warn, or to bind.', 120, 180, { traders: 8, landed: 4, veterans: 2 }),
   suits: p('justice', 'Hear lawsuits', 'The magistrate sits in the forum.', 0, 360, { smallholders: 4, landed: 4 }),
   charge: p('capital', 'Bring a charge', 'Announced four times, then thirty days before judgement.', 0, 90, {}),

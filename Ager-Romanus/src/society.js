@@ -1,3 +1,4 @@
+import {sicilian} from './founding.js';
 import {districtSize} from './district.js';
 import {legalPopulations,populationRights} from './legal-population.js';
 import {republicanGovernance,governanceOfficeEligible,serviceGroupLocked,civicDutyLabor,comitiaLabor} from './republican-governance.js';
@@ -123,7 +124,7 @@ export function publishSociety(w){
 }
 export function reconcileSociety(w){
  const s=w.society;
- if(newContracts(w))for(const g of s.groups){if(!legalPopulations(w))g.legalStatus??=w.options.scenario==='sicily-agyrium'?'resident':'citizen';g.hungryMonths??=0;}
+ if(newContracts(w))for(const g of s.groups){if(!legalPopulations(w))g.legalStatus??=sicilian(w)?'resident':'citizen';g.hungryMonths??=0;}
  for(const c of w.cohorts){
   const gs=s.groups.filter(g=>g.cohort===c.id),old=s.aggregate.find(x=>x.id===c.id);
   if(!old||!gs.length)throw new Error('Missing society aggregate');
@@ -201,13 +202,13 @@ export function officeEligible(w,a){
  if(republicanGovernance(w))return governanceOfficeEligible(w,a);
  if(legalPopulations(w))return !!a&&!!populationRights(w,group(w,a.group))?.office;
  if(!newContracts(w))return true;
- const status=group(w,a.group)?.legalStatus??(w.options.scenario==='sicily-agyrium'?'resident':'citizen');
- return w.options.scenario==='sicily-agyrium'?status==='resident'||status==='citizen':status==='citizen';
+ const status=group(w,a.group)?.legalStatus??(sicilian(w)?'resident':'citizen');
+ return sicilian(w)?status==='resident'||status==='citizen':status==='citizen';
 }
 const INCUMBENCY=25;
 /** Days a vote may be put off before the presiding magistrate holds it regardless. */
 export const AUSPICE_DAYS=3;
-export const AUSPICE_SIGNS=Object.freeze(['thunder was heard','lightning was seen in a clear sky','the sacred chickens would not feed','a man fell in a fit among the voters']);
+const AUSPICE_SIGNS=Object.freeze(['thunder was heard','lightning was seen in a clear sky','the sacred chickens would not feed','a man fell in a fit among the voters']);
 /**
  * Percent chance that the dawn auspices forbid an assembly on a given day. No assembly may meet when Jupiter thunders
  * or lightens (Cicero, On Divination 2.42–43); the town's augurs are easier to satisfy when rites have been kept in

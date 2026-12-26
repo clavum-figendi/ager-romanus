@@ -11,7 +11,7 @@ import { PLACE_COORDINATES } from './settlement-catalog.js';
 const COLUMN_EVERY = 45, COLUMN_DAYS = 4;
 const list = names => names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0];
 /** The way to a neighbour from the town, as a unit vector on the map (north is up). */
-export function wayTo(w, i) {
+function wayTo(w, i) {
   const a = PLACE_COORDINATES[HOME[w.options.scenario]], b = PLACE_COORDINATES[w.neighbors[i].name], angle = a && b ? Math.atan2(-(b[1] - a[1]), (b[0] - a[0]) * Math.cos(a[1] * Math.PI / 180)) : (i + .5) * Math.PI / 2;
   return [Math.cos(angle), Math.sin(angle)];
 }

@@ -4,6 +4,31 @@
 
 Pages builds `main` with Jekyll on every push; nothing else is needed. `_config.yml` lists what is **not** published, `404.html` sends old addresses to the game. `play/version.json` names the published build; the script in `tools/hosted-page.js` compares it with the page's own. Test: `tests/newest-version.browser.mjs`.
 
+## 4.1.0 · What people say
+
+* **Wording:** `polity/voice.js` puts the older engine's reports (`told`) and petitions (`asked`) into the words of a governed town; `report()` and `addDecision()` in `sim.js` call it. A new report may still speak in scores (`Trust +5`): `plain` turns them into words. Renamed titles must keep their picture and sound: extend the tables in `happenings.js`, `city-sounds.js` and `main.js`.
+* **Dates:** `SUN` and `chronicleTiming` in `living.js`, `KNOWN` in `chronology.js`, `IN_SEASON` in `realm.js`. Days are counted from 1 March by the sun. The chronicle runs daily in governed worlds, monthly in older ones.
+* **Imagined towns:** `CHARTERS` in `founding.js` (years, land, names, citizens), records `generated-*` in the constitutions (one for each kind, whatever the year), `STATES` in `polity/ground.js` for what stands there. `geography.like` borrows the houses and trees of a real place.
+* **Works:** `polity/plans.js` (sites, mending, missing streets), shown by `plans-ui.js`. Orders: `build`, `polity.carry`, `polity.mend`; a decree keeps `mend` while the mason is at work.
+* **Time:** `slot`, `book` and `firstFree` in `desk.js` take acts of more than four parts as whole days in a row.
+* **Raids:** `byNight` in `battle.js`; `foe.ladders` in `combat.js`.
+* **Answers in the street:** `answerOf` in `happenings.js` reads who settled a petition and how, in the old words and the new. A new way of reporting an answer belongs there.
+
+### Checks
+
+* Unit: 1299 pass, 0 fail, the pinned vectors of the older worlds among them; one is skipped, as no native Rust program is built here. New: `imagined-towns`, `works-plan`, `town-at-work`, `older-saves`.
+* Browser: all 95 checks were run on one build, on a software renderer. One failed, `walk`: the long opening report was cried in the forum and pushed a button under the test's click. It is no longer cried there, and `walk` passes. Six more, `newest-version`, `governed-town`, `street-news`, `guided-year`, `keyboard-only` and `geography`, were run again on 4.1.0.
+* All 34 openings and the six other kinds of imagined town ran two to three years with random orders. Every report, petition and refusal that came up was read (`told`, `asked`), and wrong names, doubled offices and raw order names were corrected.
+* Five ways of governing, 90 runs of three years (`tools/compare-policies.mjs`): left alone, a town grows by 12% and wins 5 of 27 votes; careful delegation wins 24 of 34, building 29 of 33, constant travel 14 of 33. No run ended the town or the house.
+* **Saves:** `constitution.version` is 2. `renew` in `sim.js` brings campaigns of 3.3 to 4.0 up to date (`redateNews`, `redateWar`) and leaves everything else alone; 15 campaigns saved by 4.0.0 were loaded and run on. Agyrium of 3.3 and saves of 3.0 are refused.
+
+### Not done
+
+* Nobody has yet played a full year to judge pace, and nothing was measured on a real phone or graphics card.
+* The 25 single-file builds of 1.58 to 1.78 are still in the root. The specification wants verified Releases first, and the owner has not decided.
+* The code for older, ungoverned worlds stays: their hashes are tested.
+* Imagined towns have the map and the first houses of a new colony; an old one has a few public works more.
+
 ## 4.0.0 · Lives and land
 
 * **New rules** under `src/polity/`: `kit.js` (what every matter is written with), `estate.js`, `renown.js`, `custom.js`, `neighbours.js`, `muster.js`, `matters-house.js`, `matters-world.js`. State in `w.constitution`: `estate`, `renown`, `leaders`, `muster`, `tokens`; in `w.desk`: `rules`. `completePolity` in `polity/index.js` gives them to older campaigns.
@@ -20,13 +45,12 @@ Pages builds `main` with Jekyll on every push; nothing else is needed. `_config.
 
 * Unit: 1276 pass, 0 fail on 4.0.0; new ones in `tests/lives-and-land.test.js`, `tests/whole-game.test.js` (section 17 of the specification) and `tests/lessons.test.js`.
 * Browser: all 95 checks were run on the last build before the version number changed, on a software renderer. Six failed at first: four named old wording and one left the guide on, and were corrected; `title-effects` passed when run again alone. `governed-town`, `newest-version`, `guided-year` and `keyboard-only` were run again on 4.0.0.
-* All 34 openings ran a year, valid every five days. Eighteen runs of 900 days with random orders passed.
+* All 34 openings ran a year, valid every five days. Runs of 900 days with random orders passed in eighteen openings.
 * Five ways of governing, 40 runs of three years (`tools/compare-policies.mjs`): left alone, a town keeps its people and wins 5 of 17 votes; active building wins 10 of 14; no way leads in everything.
 * Campaigns saved in 3.3 and 3.5 load and run on. Agyrium in 3.3 could spoil its own save, and such a campaign cannot be saved there. Saves of 3.0 are refused.
 
 ### Not done
 
-* The visit at harvest takes four parts of the day, not the eight of the specification.
 * Nobody has yet played a full year to judge pace, and nothing was measured on a real phone or graphics card.
 * The 25 single-file builds of 1.58 to 1.78 are still in the root. The specification wants verified Releases first, and the owner has not decided.
 * The code for older, ungoverned worlds stays: their hashes are tested.

@@ -4,6 +4,7 @@
 // latitude; the system is described by Censorinus, De die natali 23, and Vitruvius 9.7 on sundials).
 // The night was kept in four watches, vigiliae (Vegetius 3.8; Caesar, Gallic War 1.12, de tertia vigilia).
 // Noon closed the sixth hour: meridies. Presentation only: nothing here touches the simulation.
+import { upper } from './kernel.js';
 import { moonSky } from './moon.js';
 
 const RAD = Math.PI / 180;
@@ -36,7 +37,7 @@ export function dayLength(latitude, day) {
   return { hours, hourMinutes: hours * 5, nightHourMinutes: (24 - hours) * 5 };
 }
 /** A unit vector towards a body at the given declination and hour angle. North is -Z, east is +X, up is +Y. */
-export function skyDirection(latitude, dec, hourAngle) {
+function skyDirection(latitude, dec, hourAngle) {
   const lat = latitude * RAD, meridian = Math.cos(dec) * Math.cos(hourAngle);
   return [-Math.cos(dec) * Math.sin(hourAngle), Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * meridian, Math.sin(lat) * meridian - Math.cos(lat) * Math.sin(dec)];
 }
@@ -94,8 +95,7 @@ export function romanHour(latitude, day, phase) {
 /** A sentence for the tooltip: the hour, what it meant, and how long it lasted at this place and season. */
 export function hourNote(latitude, day, phase) {
   const h = romanHour(latitude, day, phase);
-  if (h.night) return `${cap(h.latin)}, ${h.english}: the night is kept in four watches of about ${h.minutes} minutes each`;
+  if (h.night) return `${upper(h.latin)}, ${h.english}: the night is kept in four watches of about ${h.minutes} minutes each`;
   const part = h.index <= 6 ? (h.index === 6 ? 'towards midday (meridies)' : 'before midday') : h.index >= 11 ? 'towards sunset' : 'after midday';
-  return `${cap(h.latin)}, ${h.english} ${part}: at this season an hour of daylight lasts about ${h.minutes} minutes`;
+  return `${upper(h.latin)}, ${h.english} ${part}: at this season an hour of daylight lasts about ${h.minutes} minutes`;
 }
-const cap = s => s[0].toUpperCase() + s.slice(1);

@@ -3,7 +3,7 @@
 import { ATLAS_CREDITS } from './atlas-data.js';
 import { escapeHTML as e } from './view.js';
 
-export const RELEASE = '4.0.0';
+export const RELEASE = '4.1.0';
 const CC_ZERO = ['CC0', 'https://creativecommons.org/publicdomain/zero/1.0/'];
 const MIT = ['MIT', 'https://opensource.org/license/mit'], BY_SA = ['CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/'],
   OFL = ['SIL OFL 1.1', 'https://openfontlicense.org/'], PUBLIC = ['Public domain', ''], WILDFIRE = 'https://www.wildfiregames.com/', OWN = 'Ager Romanus contributors';
@@ -54,7 +54,7 @@ export const CREDITS = Object.freeze([
     item('fflate, for content packs', '© Arjun Barrett', MIT, '', 'https://github.com/101arrowz/fflate'),
   ]],
 ]);
-export const CREDITS_NOTE = 'Each licence covers its own material only. No author or institution named here endorses the game. The source archive holds the full licence texts (docs/licenses), the record of every asset (ASSET-MANIFEST.json) and the conversion records. Field recordings are included as game-ready excerpts with pinned links to the originals.';
+const CREDITS_NOTE = 'Each licence covers its own material only. No author or institution named here endorses the game. The source archive holds the full licence texts (docs/licenses), the record of every asset (ASSET-MANIFEST.json) and the conversion records. Field recordings are included as game-ready excerpts with pinned links to the originals.';
 
 const link = (text, url) => url ? `<a href="${e(url)}" target="_blank" rel="noopener noreferrer">${e(text)}</a>` : e(text);
 /** The credits as a panel body. */

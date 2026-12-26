@@ -1,7 +1,6 @@
 // A provenance register, not additional authoritative historical events.
 // Stable IDs and schema version let the UI disclose the claim behind a report.
 import { EVIDENCE_PROFILE, evidenceProfileOf } from './crop-calendars.js';
-import { roll } from './kernel.js';
 const freeze = value => {
   if (value && typeof value === 'object') { Object.values(value).forEach(freeze); Object.freeze(value); }
   return value;
@@ -211,22 +210,21 @@ export function chronicleReportProvenance(w, entry, scheduledDay, jitter) {
   return freeze({
     profile: EVIDENCE_PROFILE, version: CHRONICLE_EVIDENCE_VERSION, claimId: claim.id, eventId: entry.id,
     scheduledDay, jitter, reportedDay: w.day,
-    timing: w.historyMode === 'grounded' ? 'invented-placement-plus-seeded-jitter-monthly-dispatch' : 'invented-placement-monthly-dispatch',
+    timing: w.options.constitutionRevision ? 'dated-by-source-plus-days-of-travel' : w.historyMode === 'grounded' ? 'invented-placement-plus-seeded-jitter-monthly-dispatch' : 'invented-placement-monthly-dispatch',
   });
 }
 
-export function validateChronicleProvenance(w, value, entries, requireState) {
+/** `timing` tells when an entry falls in this campaign and how long the news takes: `chronicleTiming` in living.js. */
+export function validateChronicleProvenance(w, value, entries, timing, requireState) {
   const keys = ['profile', 'version', 'claimId', 'eventId', 'scheduledDay', 'jitter', 'reportedDay', 'timing'];
   requireState(value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length === keys.length && keys.every(k => Object.hasOwn(value, k)), 'chronicle provenance record');
   requireState(evidenceProfileOf(w) === EVIDENCE_PROFILE && value.profile === EVIDENCE_PROFILE && value.version === CHRONICLE_EVIDENCE_VERSION, 'chronicle provenance version');
   const entry = entries.find(e => e.id === value.eventId);
   requireState(Boolean(entry), 'chronicle provenance event');
-  const scheduledDay = (w.startYearBCE - entry.yearBCE) * 360 + entry.at;
+  const { scheduledDay, jitter } = timing(w, entry);
   requireState(value.claimId === chronicleClaim(entry).id && value.scheduledDay === scheduledDay, 'chronicle provenance claim');
-  // Town entries (with `places`) draw their jitter from the local chronicle's own sequence.
-  const expectedJitter = w.historyMode !== 'grounded' ? 0 : entry.places ? roll(w, 'living-local-news', entries.filter(e => e.places?.includes(w.options.scenario)).indexOf(entry), 41) - 20 : roll(w, 'living-news', entries.indexOf(entry), 41) - 20;
-  requireState(value.jitter === expectedJitter, 'chronicle provenance jitter');
-  requireState(Number.isSafeInteger(value.reportedDay) && value.reportedDay >= 0 && value.reportedDay <= w.day && value.reportedDay % 30 === 0 && value.reportedDay >= scheduledDay + value.jitter, 'chronicle provenance report day');
+  requireState(value.jitter === jitter, 'chronicle provenance jitter');
+  requireState(Number.isSafeInteger(value.reportedDay) && value.reportedDay >= 0 && value.reportedDay <= w.day && (w.options.constitutionRevision || value.reportedDay % 30 === 0) && value.reportedDay >= scheduledDay + value.jitter, 'chronicle provenance report day');
   const expected = chronicleReportProvenance(w, entry, scheduledDay, value.jitter);
   requireState(w.historyMode !== 'counterfactual' && value.timing === expected.timing, 'chronicle provenance timing');
 }

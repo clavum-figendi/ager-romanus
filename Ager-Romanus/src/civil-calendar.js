@@ -12,8 +12,8 @@
 // Because the engine's year is 360 days and not 365¼, a common year gains five days on the sun, not ten: the pontiffs
 // of the game need the extra month less often than the real ones did, and the drift before 190 starts a little early.
 
-export const SOLAR_YEAR = 360;
-export const COMMON_YEAR = 355;
+const SOLAR_YEAR = 360;
+const COMMON_YEAR = 355;
 /** The market cycle: every eighth day is nundinae. */
 export const NUNDINAE = 8;
 export const INTERCALARIS = 12;
@@ -28,7 +28,7 @@ const JULIAN_LENGTHS = Object.freeze([31, 30, 31, 30, 31, 31, 30, 31, 30, 31, 31
 // taken to be in step, which the sources neither prove nor contradict.
 const AHEAD = Object.freeze([[214, 0], [190, 119], [168, 74], [146, 0], [64, 0], [47, 80]]);
 /** From March 45 BCE the year is Caesar's: in step with the sun, in months of their true length. January and February 45, which close the long year 46 here, are his too. */
-export const JULIAN_FROM = 45;
+const JULIAN_FROM = 45;
 
 /** Where the sources put the calendar in a given year: days ahead of the sun. */
 export function aheadTarget(yearBCE) {

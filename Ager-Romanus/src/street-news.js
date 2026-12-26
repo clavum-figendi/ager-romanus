@@ -1,6 +1,6 @@
 import { distributionRoute, pathPosition } from './town-journeys.js';
 import { activeSites, siteChanges } from './town-feedback.js';
-import { eventPlace, happenings } from './happenings.js';
+import { answerOf, eventPlace, happenings } from './happenings.js';
 import { travellers } from './travellers.js';
 import { escapeHTML as e, prose } from './view.js';
 import { ico, ALIAS } from './icons.js';
@@ -9,13 +9,11 @@ const iconFor = t => t.kind === 'envoy' ? 'route' : t.kind === 'ship' ? 'landing
 const badge = (icon, text) => ico(icon, 20) + '<span>' + e(text) + '</span>';
 const eta = t => t.left > 0 ? t.left + ' d' : 'today';
 
-const ANSWER = 'The council answers';
 /** The marks of the scenes on the map (happenings.js); anything else is a matter of people. */
 const MARK = { pedlars: 'market', captain: 'landing', drover: 'cart', refuge: 'people', column: 'military', watchers: 'warning', ladders: 'warning', horizon: 'warning', circus: 'quadriga', play: 'festival', players: 'festival', feast: 'festival', sick: 'health', queue: 'grain', stores: 'grain', hail: 'farm', locusts: 'farm', harvest: 'farm', wolves: 'pasture', flood: 'warning', quake: 'warning', flight: 'warning', camp: 'tower', billet: 'tower', muster: 'tower', wreck: 'landing', ships: 'landing', caravan: 'cart', sacrifice: 'temple', shrine: 'temple', poll: 'council', assembly: 'council', roadworks: 'tools', survey: 'tools' };
 /** A council answer is headed by its own business, or every ruling in the record would carry the same name. */
 export function headline(ev) {
-  const cut = ev.title === ANSWER ? ev.text.indexOf(': ') : -1;
-  return cut < 0 ? ev : { ...ev, title: ev.text.slice(0, cut), text: `The council answered: ${ev.text.slice(cut + 2)}` };
+  const said = answerOf(ev); return said ? { ...ev, title: said.title, text: `${said.by}: ${said.choice}` } : ev;
 }
 
 // Keep only observations for the current campaign. Site locations never enter save data.
@@ -82,7 +80,7 @@ export class StreetNews {
       const tile = locations.get(ev.title)?.pop() ?? eventPlace(w, defs, ev);
       if (tile === null) continue;
       this.anchors.set(ev.id, tile);
-      if (ev.severity !== 'info' || ev.title === ANSWER) this.flash(tile, headline(ev).title, ALIAS[ev.category] ?? ev.category, ev.severity === 'urgent');
+      if (ev.severity !== 'info' || answerOf(ev)) this.flash(tile, headline(ev).title, ALIAS[ev.category] ?? ev.category, ev.severity === 'urgent');
     }
     for (const move of moves) {
       const tile = move.tile ?? institution(move.role);

@@ -39,11 +39,11 @@ function passage(from, to) {
   for (const m of from.via) for (const n of to.via) { const km = m === n ? kilometres(from.at, to.at) : kilometres(from.at, WAYPOINTS[m]) + LEGS[m][n] + kilometres(WAYPOINTS[n], to.at); if (km < best.km) best = { km, m, n }; }
   return best;
 }
-export const seaKilometres = (from, to) => passage(from, to).km;
+const seaKilometres = (from, to) => passage(from, to).km;
 /** A port at a place on the coast with no waypoints named for it: it joins the lanes at the nearest one. For display only. */
 export const portAt = at => ({ at, via: [NAMES.reduce((best, n) => kilometres(at, WAYPOINTS[n]) < kilometres(at, WAYPOINTS[best]) ? n : best)] });
 /** A freighter made about a hundred and ten kilometres in a day and a night with ordinary winds, and lost a day in port at each end. */
-export const SAILING_KM_PER_DAY = 110;
+const SAILING_KM_PER_DAY = 110;
 export const sailingDays = (from, to) => Math.ceil(seaKilometres(from, to) / SAILING_KM_PER_DAY) + 2;
 const joined = (a, b) => LANES.some(([x, y]) => (x === a && y === b) || (y === a && x === b));
 /** The waters a voyage between two ports crosses, by name, in order. */

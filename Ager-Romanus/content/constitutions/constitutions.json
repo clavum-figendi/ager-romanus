@@ -32724,6 +32724,11 @@
       {
        "kind": "year",
        "yearBCE": 121
+      },
+      {
+       "kind": "fact",
+       "fact": "rubrian-law-repealed",
+       "atLeast": 1
       }
      ],
      "keepsHolders": false,
@@ -40731,6 +40736,3744 @@
      "evidence": {
       "label": "invented",
       "note": "An imagined town."
+     }
+    }
+   ]
+  },
+  {
+   "id": "generated-guard",
+   "scenario": "generated-colony-guard",
+   "startBCE": 264,
+   "status": "roman-colony",
+   "summary": "An imagined colony of three hundred families that watches the coast.",
+   "offices": {
+    "chief-magistrate": {
+     "title": {
+      "text": null,
+      "generic": "Magistrate",
+      "candidates": [
+       "praetor",
+       "duovir"
+      ]
+     },
+     "seats": 2,
+     "term": {
+      "kind": "years",
+      "years": 1
+     },
+     "filledBy": "election",
+     "chosenBy": [
+      "assembly"
+     ],
+     "requires": [],
+     "playable": true,
+     "decides": true,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "livy-9"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Antium",
+       "status": "roman-colony",
+       "yearBCE": 317,
+       "why": "In 317 the men of Antium complained that they lived without laws or magistrates. The patrons of the colony were sent to give them both."
+      }
+     }
+    },
+    "priest": {
+     "title": {
+      "text": null,
+      "generic": "Public priest",
+      "candidates": [
+       "pontifex",
+       "augur"
+      ]
+     },
+     "seats": 1,
+     "term": {
+      "kind": "life"
+     },
+     "filledBy": "co-option",
+     "chosenBy": [
+      "council"
+     ],
+     "requires": [],
+     "playable": true,
+     "decides": true,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44,
+       "why": "Colonies kept public priests; only the bare office is borrowed."
+      }
+     }
+    },
+    "founders": {
+     "title": {
+      "text": null,
+      "generic": "Commissioner from Rome",
+      "candidates": [
+       "triumvir coloniae deducendae"
+      ]
+     },
+     "seats": 3,
+     "term": {
+      "kind": "task",
+      "maxYears": 3
+     },
+     "filledBy": "appointment",
+     "chosenBy": [
+      "roman-senate"
+     ],
+     "requires": [],
+     "playable": false,
+     "decides": true,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "livy-34"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the colonies of citizens",
+       "status": "founding",
+       "yearBCE": 194,
+       "why": "Three commissioners led out every such colony that Livy records; the closest full account is of 194."
+      }
+     }
+    }
+   },
+   "bodies": {
+    "roman-senate": {
+     "name": "The Roman senate",
+     "kind": "outside",
+     "size": null,
+     "filledBy": "rome",
+     "quorum": null,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "livy-9"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the colonies of citizens",
+       "status": "roman-colony",
+       "yearBCE": 194,
+       "why": "Three commissioners led out every such colony that Livy records; the closest full account is of 194."
+      }
+     }
+    },
+    "roman-magistrates": {
+     "name": "The magistrates at Rome",
+     "kind": "outside",
+     "size": null,
+     "filledBy": "rome",
+     "quorum": null,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "polybius-6"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the colonies of citizens",
+       "status": "roman-colony",
+       "yearBCE": 194,
+       "why": "Three commissioners led out every such colony that Livy records; the closest full account is of 194."
+      }
+     }
+    },
+    "council": {
+     "name": "The council",
+     "kind": "council",
+     "size": 12,
+     "filledBy": "magistrates",
+     "quorum": null,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "livy-9"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Antium",
+       "status": "roman-colony",
+       "yearBCE": 317,
+       "why": "Patrons sent from Rome gave the colony its rules. A small council is assumed; nothing is said of its size."
+      }
+     }
+    },
+    "assembly": {
+     "name": "The assembly of colonists",
+     "kind": "assembly",
+     "size": null,
+     "filledBy": "citizens",
+     "quorum": null,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44,
+       "why": "Colonists elect their magistrates."
+      }
+     }
+    }
+   },
+   "affairs": {
+    "spend": {
+     "propose": [
+      "chief-magistrate"
+     ],
+     "decide": [
+      "council"
+     ],
+     "carryOut": [
+      "chief-magistrate"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "puteoli"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Puteoli",
+       "status": "roman-colony",
+       "yearBCE": 105,
+       "why": "The clearest evidence for a colony of citizens before Caesar, though later."
+      }
+     }
+    },
+    "works": {
+     "propose": [
+      "chief-magistrate"
+     ],
+     "decide": [
+      "council"
+     ],
+     "carryOut": [
+      "chief-magistrate"
+     ],
+     "block": [
+      "chief-magistrate"
+     ],
+     "limit": "By contract: drawing, price, sureties, half in advance, sworn inspection.",
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "puteoli"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Puteoli",
+       "status": "roman-colony",
+       "yearBCE": 105,
+       "why": "The clearest evidence for a colony of citizens before Caesar, though later."
+      }
+     }
+    },
+    "lease": {
+     "propose": [
+      "chief-magistrate"
+     ],
+     "decide": [
+      "council"
+     ],
+     "carryOut": [
+      "chief-magistrate"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44,
+       "why": "Public land is leased, for five years at most."
+      }
+     }
+    },
+    "market": {
+     "propose": [
+      "chief-magistrate"
+     ],
+     "decide": [
+      "chief-magistrate"
+     ],
+     "carryOut": [
+      "chief-magistrate"
+     ],
+     "block": [
+      "chief-magistrate"
+     ],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44,
+       "why": "The junior magistrates see to streets and market."
+      }
+     }
+    },
+    "tax": {
+     "propose": [
+      "chief-magistrate"
+     ],
+     "decide": [
+      "council",
+      "assembly"
+     ],
+     "carryOut": [
+      "chief-magistrate"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44,
+       "why": "A levy needs the council."
+      }
+     }
+    },
+    "coin": {
+     "propose": [],
+     "decide": [],
+     "carryOut": [],
+     "block": [],
+     "evidence": {
+      "label": "invented",
+      "note": "No coinage of the town is known for these years."
+     }
+    },
+    "levy": {
+     "propose": [
+      "roman-magistrates"
+     ],
+     "decide": [
+      "roman-senate"
+     ],
+     "carryOut": [],
+     "block": [
+      "council"
+     ],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "livy-exemption"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the coast colonies",
+       "status": "roman-colony",
+       "yearBCE": 207,
+       "why": "In 207 the coast colonies claimed that they were free of the levy. The senate upheld it for Ostia and Antium alone while an enemy stood in Italy."
+      }
+     }
+    },
+    "alarm": {
+     "propose": [
+      "chief-magistrate"
+     ],
+     "decide": [
+      "council",
+      "chief-magistrate"
+     ],
+     "carryOut": [
+      "chief-magistrate"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44,
+       "why": "Colonists are armed by decree of the council."
+      }
+     }
+    },
+    "foreign": {
+     "propose": [
+      "council"
+     ],
+     "decide": [
+      "roman-senate"
+     ],
+     "carryOut": [],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "polybius-6"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Rome",
+       "status": "rome",
+       "yearBCE": 160,
+       "why": "War and treaties belong to the senate and people."
+      }
+     }
+    },
+    "justice": {
+     "propose": [
+      "chief-magistrate"
+     ],
+     "decide": [
+      "chief-magistrate"
+     ],
+     "carryOut": [
+      "chief-magistrate"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "puteoli"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Puteoli",
+       "status": "roman-colony",
+       "yearBCE": 105,
+       "why": "The clearest evidence for a colony of citizens before Caesar, though later."
+      }
+     }
+    },
+    "capital": {
+     "propose": [
+      "chief-magistrate"
+     ],
+     "decide": [
+      "roman-magistrates"
+     ],
+     "carryOut": [],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "polybius-6"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Rome",
+       "status": "rome",
+       "yearBCE": 160,
+       "why": "A citizen’s life is judged by the people at Rome."
+      }
+     }
+    },
+    "elections": {
+     "propose": [
+      "chief-magistrate"
+     ],
+     "decide": [
+      "assembly"
+     ],
+     "carryOut": [
+      "chief-magistrate"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "puteoli"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Puteoli",
+       "status": "roman-colony",
+       "yearBCE": 105,
+       "why": "The clearest evidence for a colony of citizens before Caesar, though later."
+      }
+     }
+    },
+    "census": {
+     "propose": [
+      "chief-magistrate"
+     ],
+     "decide": [
+      "chief-magistrate"
+     ],
+     "carryOut": [
+      "chief-magistrate"
+     ],
+     "block": [],
+     "limit": "Citizens are counted by the Roman censors; the council roll is local.",
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44,
+       "why": "The magistrates keep the roll."
+      }
+     }
+    },
+    "admission": {
+     "propose": [
+      "council"
+     ],
+     "decide": [
+      "roman-senate"
+     ],
+     "carryOut": [
+      "chief-magistrate"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "livy-puteoli"
+      ],
+      "from": {
+       "basis": "same-town",
+       "town": "the colonies of citizens",
+       "status": "roman-colony",
+       "yearBCE": 194,
+       "why": "Three commissioners led out every such colony that Livy records; the closest full account is of 194."
+      }
+     }
+    },
+    "rites": {
+     "propose": [
+      "priest",
+      "chief-magistrate"
+     ],
+     "decide": [
+      "council"
+     ],
+     "carryOut": [
+      "priest",
+      "chief-magistrate"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44,
+       "why": "Festival days are fixed by the council."
+      }
+     }
+    }
+   },
+   "phases": {
+    "founding": {
+     "name": "The founding",
+     "offices": [
+      "founders"
+     ],
+     "bodies": [
+      "roman-senate",
+      "roman-magistrates",
+      "council"
+     ],
+     "affairs": {
+      "spend": {
+       "propose": [
+        "founders"
+       ],
+       "decide": [
+        "founders"
+       ],
+       "carryOut": [
+        "founders"
+       ],
+       "block": [],
+       "evidence": {
+        "label": "inferred",
+        "sources": [
+         "livy-34"
+        ],
+        "from": {
+         "basis": "general",
+         "town": "the colonies of citizens",
+         "status": "founding",
+         "yearBCE": 194,
+         "why": "Three commissioners led out every such colony that Livy records; the closest full account is of 194."
+        }
+       }
+      },
+      "works": {
+       "propose": [
+        "founders"
+       ],
+       "decide": [
+        "founders"
+       ],
+       "carryOut": [
+        "founders"
+       ],
+       "block": [],
+       "limit": "Ditch, stakes and streets first.",
+       "evidence": {
+        "label": "inferred",
+        "sources": [
+         "livy-34"
+        ],
+        "from": {
+         "basis": "general",
+         "town": "the colonies of citizens",
+         "status": "founding",
+         "yearBCE": 194,
+         "why": "Three commissioners led out every such colony that Livy records; the closest full account is of 194."
+        }
+       }
+      },
+      "lease": {
+       "propose": [
+        "founders"
+       ],
+       "decide": [
+        "founders"
+       ],
+       "carryOut": [
+        "founders"
+       ],
+       "block": [],
+       "limit": "Plots are drawn by lot.",
+       "evidence": {
+        "label": "inferred",
+        "sources": [
+         "livy-34"
+        ],
+        "from": {
+         "basis": "general",
+         "town": "the colonies of citizens",
+         "status": "founding",
+         "yearBCE": 194,
+         "why": "Three commissioners led out every such colony that Livy records; the closest full account is of 194."
+        }
+       }
+      },
+      "market": {
+       "propose": [
+        "founders"
+       ],
+       "decide": [
+        "founders"
+       ],
+       "carryOut": [
+        "founders"
+       ],
+       "block": [],
+       "evidence": {
+        "label": "inferred",
+        "sources": [
+         "livy-34"
+        ],
+        "from": {
+         "basis": "general",
+         "town": "the colonies of citizens",
+         "status": "founding",
+         "yearBCE": 194,
+         "why": "Three commissioners led out every such colony that Livy records; the closest full account is of 194."
+        }
+       }
+      },
+      "tax": {
+       "propose": [],
+       "decide": [
+        "roman-senate"
+       ],
+       "carryOut": [],
+       "block": [],
+       "evidence": {
+        "label": "invented",
+        "note": "Settlers without a harvest are not taxed."
+       }
+      },
+      "coin": {
+       "propose": [],
+       "decide": [],
+       "carryOut": [],
+       "block": [],
+       "evidence": {
+        "label": "invented",
+        "note": "Nobody strikes coin in a colony being founded."
+       }
+      },
+      "levy": {
+       "propose": [
+        "roman-magistrates"
+       ],
+       "decide": [
+        "roman-senate"
+       ],
+       "carryOut": [],
+       "block": [
+        "council"
+       ],
+       "evidence": {
+        "label": "inferred",
+        "sources": [
+         "livy-exemption"
+        ],
+        "from": {
+         "basis": "general",
+         "town": "the coast colonies",
+         "status": "roman-colony",
+         "yearBCE": 207,
+         "why": "In 207 the coast colonies claimed that they were free of the levy. The senate upheld it for Ostia and Antium alone while an enemy stood in Italy."
+        }
+       }
+      },
+      "alarm": {
+       "propose": [
+        "founders"
+       ],
+       "decide": [
+        "founders"
+       ],
+       "carryOut": [
+        "founders"
+       ],
+       "block": [],
+       "evidence": {
+        "label": "inferred",
+        "sources": [
+         "livy-34"
+        ],
+        "from": {
+         "basis": "general",
+         "town": "the colonies of citizens",
+         "status": "founding",
+         "yearBCE": 194,
+         "why": "Three commissioners led out every such colony that Livy records; the closest full account is of 194."
+        }
+       }
+      },
+      "foreign": {
+       "propose": [
+        "founders"
+       ],
+       "decide": [
+        "roman-senate"
+       ],
+       "carryOut": [],
+       "block": [],
+       "evidence": {
+        "label": "inferred",
+        "sources": [
+         "livy-34"
+        ],
+        "from": {
+         "basis": "general",
+         "town": "the colonies of citizens",
+         "status": "founding",
+         "yearBCE": 194,
+         "why": "Three commissioners led out every such colony that Livy records; the closest full account is of 194."
+        }
+       }
+      },
+      "justice": {
+       "propose": [
+        "founders"
+       ],
+       "decide": [
+        "founders"
+       ],
+       "carryOut": [
+        "founders"
+       ],
+       "block": [],
+       "limit": "Boundary quarrels above all.",
+       "evidence": {
+        "label": "inferred",
+        "sources": [
+         "livy-34"
+        ],
+        "from": {
+         "basis": "general",
+         "town": "the colonies of citizens",
+         "status": "founding",
+         "yearBCE": 194,
+         "why": "Three commissioners led out every such colony that Livy records; the closest full account is of 194."
+        }
+       }
+      },
+      "capital": {
+       "propose": [
+        "founders"
+       ],
+       "decide": [
+        "roman-senate"
+       ],
+       "carryOut": [],
+       "block": [],
+       "evidence": {
+        "label": "inferred",
+        "sources": [
+         "livy-34"
+        ],
+        "from": {
+         "basis": "general",
+         "town": "the colonies of citizens",
+         "status": "founding",
+         "yearBCE": 194,
+         "why": "Three commissioners led out every such colony that Livy records; the closest full account is of 194."
+        }
+       }
+      },
+      "elections": {
+       "propose": [
+        "founders"
+       ],
+       "decide": [
+        "founders"
+       ],
+       "carryOut": [
+        "founders"
+       ],
+       "block": [],
+       "limit": "The founders name the first magistrates.",
+       "evidence": {
+        "label": "inferred",
+        "sources": [
+         "livy-34"
+        ],
+        "from": {
+         "basis": "general",
+         "town": "the colonies of citizens",
+         "status": "founding",
+         "yearBCE": 194,
+         "why": "Three commissioners led out every such colony that Livy records; the closest full account is of 194."
+        }
+       }
+      },
+      "census": {
+       "propose": [
+        "founders"
+       ],
+       "decide": [
+        "founders"
+       ],
+       "carryOut": [
+        "founders"
+       ],
+       "block": [],
+       "limit": "They draw up the first roll and the first council.",
+       "evidence": {
+        "label": "inferred",
+        "sources": [
+         "livy-34"
+        ],
+        "from": {
+         "basis": "general",
+         "town": "the colonies of citizens",
+         "status": "founding",
+         "yearBCE": 194,
+         "why": "Three commissioners led out every such colony that Livy records; the closest full account is of 194."
+        }
+       }
+      },
+      "admission": {
+       "propose": [
+        "founders"
+       ],
+       "decide": [
+        "founders"
+       ],
+       "carryOut": [
+        "founders"
+       ],
+       "block": [],
+       "evidence": {
+        "label": "inferred",
+        "sources": [
+         "livy-34"
+        ],
+        "from": {
+         "basis": "general",
+         "town": "the colonies of citizens",
+         "status": "founding",
+         "yearBCE": 194,
+         "why": "Three commissioners led out every such colony that Livy records; the closest full account is of 194."
+        }
+       }
+      },
+      "rites": {
+       "propose": [
+        "founders"
+       ],
+       "decide": [
+        "founders"
+       ],
+       "carryOut": [
+        "founders"
+       ],
+       "block": [],
+       "limit": "The furrow, the auspices and the first sacrifices.",
+       "evidence": {
+        "label": "inferred",
+        "sources": [
+         "livy-34"
+        ],
+        "from": {
+         "basis": "general",
+         "town": "the colonies of citizens",
+         "status": "founding",
+         "yearBCE": 194,
+         "why": "Three commissioners led out every such colony that Livy records; the closest full account is of 194."
+        }
+       }
+      }
+     },
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "livy-34"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the colonies of citizens",
+       "status": "founding",
+       "yearBCE": 194,
+       "why": "Three commissioners led out every such colony that Livy records; the closest full account is of 194."
+      }
+     }
+    },
+    "settled": {
+     "name": "The colony",
+     "offices": [
+      "chief-magistrate",
+      "priest"
+     ],
+     "bodies": [
+      "roman-senate",
+      "roman-magistrates",
+      "council",
+      "assembly"
+     ],
+     "affairs": {},
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "puteoli"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Puteoli",
+       "status": "roman-colony",
+       "yearBCE": 105,
+       "why": "The clearest evidence for a colony of citizens before Caesar, though later."
+      }
+     }
+    }
+   },
+   "firstPhase": "founding",
+   "transitions": [
+    {
+     "from": "founding",
+     "to": "settled",
+     "when": [
+      {
+       "kind": "elapsed",
+       "years": 1
+      }
+     ],
+     "keepsHolders": false,
+     "recordedAroundBCE": null,
+     "evidence": {
+      "label": "invented",
+      "note": "When the first magistrates took over is not recorded."
+     }
+    }
+   ],
+   "duties": [
+    {
+     "name": "Watch on the coast",
+     "owedTo": "roman-senate",
+     "terms": "The colonists guard the shore, sleep at home and in return stay out of the legions.",
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "livy-exemption"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the coast colonies",
+       "status": "roman-colony",
+       "yearBCE": 207,
+       "why": "In 207 the coast colonies claimed that they were free of the levy. The senate upheld it for Ostia and Antium alone while an enemy stood in Italy."
+      }
+     }
+    }
+   ],
+   "player": {
+    "office": null,
+    "role": "A leading settler",
+    "evidence": {
+     "label": "invented",
+     "note": "The house of Aelius is invented, and so is the town."
+    }
+   },
+   "people": [
+    {
+     "name": "Colonists in town",
+     "count": 330,
+     "lives": "town",
+     "votes": true,
+     "evidence": {
+      "label": "invented",
+      "note": "The town is imagined, and so is the figure."
+     }
+    },
+    {
+     "name": "Boatmen and herdsmen in town",
+     "count": 60,
+     "lives": "town",
+     "votes": false,
+     "evidence": {
+      "label": "invented",
+      "note": "The town is imagined, and so is the figure."
+     }
+    },
+    {
+     "name": "Colonists on farms",
+     "count": 800,
+     "lives": "country",
+     "votes": true,
+     "evidence": {
+      "label": "invented",
+      "note": "The town is imagined, and so is the figure."
+     }
+    },
+    {
+     "name": "Older inhabitants",
+     "count": 700,
+     "lives": "country",
+     "votes": false,
+     "evidence": {
+      "label": "invented",
+      "note": "The town is imagined, and so is the figure."
+     }
+    }
+   ]
+  },
+  {
+   "id": "generated-mature",
+   "scenario": "generated-colony-mature",
+   "startBCE": 105,
+   "status": "roman-colony",
+   "summary": "An imagined colony of citizens, two generations old and used to governing itself.",
+   "offices": {
+    "chief-magistrate": {
+     "title": {
+      "text": "Duovir",
+      "generic": "Duovir",
+      "candidates": []
+     },
+     "seats": 2,
+     "term": {
+      "kind": "years",
+      "years": 1
+     },
+     "filledBy": "election",
+     "chosenBy": [
+      "assembly"
+     ],
+     "requires": [
+      "aedile"
+     ],
+     "playable": true,
+     "decides": true,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "puteoli"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Puteoli",
+       "status": "roman-colony",
+       "yearBCE": 105,
+       "why": "An imagined town: its rules are those of Puteoli, the best known colony of citizens before Caesar."
+      }
+     }
+    },
+    "aedile": {
+     "title": {
+      "text": null,
+      "generic": "Junior magistrate",
+      "candidates": [
+       "aedile"
+      ]
+     },
+     "seats": 2,
+     "term": {
+      "kind": "years",
+      "years": 1
+     },
+     "filledBy": "election",
+     "chosenBy": [
+      "assembly"
+     ],
+     "requires": [],
+     "playable": true,
+     "decides": true,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44,
+       "why": "A first step below the chief magistrates."
+      }
+     }
+    },
+    "priest": {
+     "title": {
+      "text": null,
+      "generic": "Public priest",
+      "candidates": [
+       "pontifex",
+       "augur"
+      ]
+     },
+     "seats": 1,
+     "term": {
+      "kind": "life"
+     },
+     "filledBy": "co-option",
+     "chosenBy": [
+      "council"
+     ],
+     "requires": [],
+     "playable": true,
+     "decides": true,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44,
+       "why": "Colonies kept public priests; only the bare office is borrowed."
+      }
+     }
+    },
+    "prefect": {
+     "title": {
+      "text": null,
+      "generic": "Prefect from Rome",
+      "candidates": [
+       "praefectus iure dicundo"
+      ]
+     },
+     "seats": 1,
+     "term": {
+      "kind": "years",
+      "years": 1
+     },
+     "filledBy": "appointment",
+     "chosenBy": [
+      "roman-magistrates"
+     ],
+     "requires": [],
+     "playable": false,
+     "decides": true,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "festus",
+       "keytoumbria"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Puteoli",
+       "status": "roman-colony",
+       "yearBCE": 105,
+       "why": "An imagined town: its rules are those of Puteoli, the best known colony of citizens before Caesar."
+      }
+     }
+    }
+   },
+   "bodies": {
+    "roman-senate": {
+     "name": "The Roman senate",
+     "kind": "outside",
+     "size": null,
+     "filledBy": "rome",
+     "quorum": null,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "livy-9"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Puteoli",
+       "status": "roman-colony",
+       "yearBCE": 105,
+       "why": "An imagined town: its rules are those of Puteoli, the best known colony of citizens before Caesar."
+      }
+     }
+    },
+    "roman-magistrates": {
+     "name": "The magistrates at Rome",
+     "kind": "outside",
+     "size": null,
+     "filledBy": "rome",
+     "quorum": null,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "polybius-6"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Puteoli",
+       "status": "roman-colony",
+       "yearBCE": 105,
+       "why": "An imagined town: its rules are those of Puteoli, the best known colony of citizens before Caesar."
+      }
+     }
+    },
+    "council": {
+     "name": "The council",
+     "kind": "council",
+     "size": 30,
+     "filledBy": "magistrates",
+     "quorum": null,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "puteoli"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Puteoli",
+       "status": "roman-colony",
+       "yearBCE": 105,
+       "why": "An imagined town: its rules are those of Puteoli, the best known colony of citizens before Caesar."
+      }
+     }
+    },
+    "assembly": {
+     "name": "The assembly of colonists",
+     "kind": "assembly",
+     "size": null,
+     "filledBy": "citizens",
+     "quorum": null,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44,
+       "why": "Colonists elect their magistrates."
+      }
+     }
+    }
+   },
+   "affairs": {
+    "spend": {
+     "propose": [
+      "chief-magistrate"
+     ],
+     "decide": [
+      "council"
+     ],
+     "carryOut": [
+      "aedile"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "puteoli"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Puteoli",
+       "status": "roman-colony",
+       "yearBCE": 105,
+       "why": "An imagined town: its rules are those of Puteoli, the best known colony of citizens before Caesar."
+      }
+     }
+    },
+    "works": {
+     "propose": [
+      "chief-magistrate"
+     ],
+     "decide": [
+      "council"
+     ],
+     "carryOut": [
+      "chief-magistrate"
+     ],
+     "block": [
+      "chief-magistrate"
+     ],
+     "limit": "By contract: drawing, price, sureties, half in advance, sworn inspection.",
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "puteoli"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Puteoli",
+       "status": "roman-colony",
+       "yearBCE": 105,
+       "why": "An imagined town: its rules are those of Puteoli, the best known colony of citizens before Caesar."
+      }
+     }
+    },
+    "lease": {
+     "propose": [
+      "chief-magistrate"
+     ],
+     "decide": [
+      "council"
+     ],
+     "carryOut": [
+      "aedile"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44,
+       "why": "Public land is leased, for five years at most."
+      }
+     }
+    },
+    "market": {
+     "propose": [
+      "aedile"
+     ],
+     "decide": [
+      "aedile"
+     ],
+     "carryOut": [
+      "aedile"
+     ],
+     "block": [
+      "chief-magistrate"
+     ],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44,
+       "why": "The junior magistrates see to streets and market."
+      }
+     }
+    },
+    "tax": {
+     "propose": [
+      "chief-magistrate"
+     ],
+     "decide": [
+      "council",
+      "assembly"
+     ],
+     "carryOut": [
+      "aedile"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44,
+       "why": "A levy needs the council."
+      }
+     }
+    },
+    "coin": {
+     "propose": [],
+     "decide": [],
+     "carryOut": [],
+     "block": [],
+     "evidence": {
+      "label": "invented",
+      "note": "No coinage of the town is known for these years."
+     }
+    },
+    "levy": {
+     "propose": [
+      "roman-magistrates"
+     ],
+     "decide": [
+      "roman-magistrates"
+     ],
+     "carryOut": [
+      "chief-magistrate"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "polybius-6"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Rome",
+       "status": "rome",
+       "yearBCE": 160,
+       "why": "Citizens serve in the legions by the consuls’ levy."
+      }
+     }
+    },
+    "alarm": {
+     "propose": [
+      "chief-magistrate"
+     ],
+     "decide": [
+      "council",
+      "chief-magistrate"
+     ],
+     "carryOut": [
+      "chief-magistrate"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44,
+       "why": "Colonists are armed by decree of the council."
+      }
+     }
+    },
+    "foreign": {
+     "propose": [
+      "council"
+     ],
+     "decide": [
+      "roman-senate"
+     ],
+     "carryOut": [],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "polybius-6"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Rome",
+       "status": "rome",
+       "yearBCE": 160,
+       "why": "War and treaties belong to the senate and people."
+      }
+     }
+    },
+    "justice": {
+     "propose": [
+      "chief-magistrate"
+     ],
+     "decide": [
+      "prefect"
+     ],
+     "carryOut": [
+      "chief-magistrate"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "festus",
+       "keytoumbria"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Puteoli",
+       "status": "roman-colony",
+       "yearBCE": 105,
+       "why": "An imagined town: its rules are those of Puteoli, the best known colony of citizens before Caesar."
+      }
+     }
+    },
+    "capital": {
+     "propose": [
+      "chief-magistrate"
+     ],
+     "decide": [
+      "roman-magistrates"
+     ],
+     "carryOut": [],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "polybius-6"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Rome",
+       "status": "rome",
+       "yearBCE": 160,
+       "why": "A citizen’s life is judged by the people at Rome."
+      }
+     }
+    },
+    "elections": {
+     "propose": [
+      "chief-magistrate"
+     ],
+     "decide": [
+      "assembly"
+     ],
+     "carryOut": [
+      "chief-magistrate"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "puteoli"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Puteoli",
+       "status": "roman-colony",
+       "yearBCE": 105,
+       "why": "An imagined town: its rules are those of Puteoli, the best known colony of citizens before Caesar."
+      }
+     }
+    },
+    "census": {
+     "propose": [
+      "chief-magistrate"
+     ],
+     "decide": [
+      "chief-magistrate"
+     ],
+     "carryOut": [
+      "chief-magistrate"
+     ],
+     "block": [],
+     "limit": "Citizens are counted by the Roman censors; the council roll is local.",
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44,
+       "why": "The magistrates keep the roll."
+      }
+     }
+    },
+    "admission": {
+     "propose": [
+      "council"
+     ],
+     "decide": [
+      "roman-senate"
+     ],
+     "carryOut": [
+      "chief-magistrate"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "livy-puteoli"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Puteoli",
+       "status": "roman-colony",
+       "yearBCE": 194,
+       "why": "The senate decided who counted as a colonist and citizen."
+      }
+     }
+    },
+    "rites": {
+     "propose": [
+      "priest",
+      "chief-magistrate"
+     ],
+     "decide": [
+      "council"
+     ],
+     "carryOut": [
+      "priest",
+      "chief-magistrate"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44,
+       "why": "Festival days are fixed by the council."
+      }
+     }
+    }
+   },
+   "phases": {
+    "settled": {
+     "name": "The colony",
+     "offices": [
+      "chief-magistrate",
+      "aedile",
+      "priest",
+      "prefect"
+     ],
+     "bodies": [
+      "roman-senate",
+      "roman-magistrates",
+      "council",
+      "assembly"
+     ],
+     "affairs": {},
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "puteoli"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Puteoli",
+       "status": "roman-colony",
+       "yearBCE": 105,
+       "why": "An imagined town: its rules are those of Puteoli, the best known colony of citizens before Caesar."
+      }
+     }
+    }
+   },
+   "firstPhase": "settled",
+   "transitions": [],
+   "duties": [
+    {
+     "name": "Soldiers for the legions",
+     "owedTo": "roman-magistrates",
+     "terms": "Citizens answer the levy at Rome or before the magistrate sent to hold it.",
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "polybius-6"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Rome",
+       "status": "rome",
+       "yearBCE": 160,
+       "why": "The common duty of citizens."
+      }
+     }
+    }
+   ],
+   "player": {
+    "office": "aedile",
+    "role": "A junior magistrate in his first year",
+    "evidence": {
+     "label": "invented",
+     "note": "The house of Aelius is invented, and so is the town."
+    }
+   },
+   "people": [
+    {
+     "name": "Citizens in town",
+     "count": 480,
+     "lives": "town",
+     "votes": true,
+     "evidence": {
+      "label": "invented",
+      "note": "The town is imagined, and so is the figure."
+     }
+    },
+    {
+     "name": "Traders and freed people in town",
+     "count": 220,
+     "lives": "town",
+     "votes": false,
+     "evidence": {
+      "label": "invented",
+      "note": "The town is imagined, and so is the figure."
+     }
+    },
+    {
+     "name": "Citizens on farms",
+     "count": 1900,
+     "lives": "country",
+     "votes": true,
+     "evidence": {
+      "label": "invented",
+      "note": "The town is imagined, and so is the figure."
+     }
+    },
+    {
+     "name": "Older inhabitants",
+     "count": 1200,
+     "lives": "country",
+     "votes": false,
+     "evidence": {
+      "label": "invented",
+      "note": "The town is imagined, and so is the figure."
+     }
+    }
+   ]
+  },
+  {
+   "id": "generated-caesarian",
+   "scenario": "generated-colony-caesarian",
+   "startBCE": 44,
+   "status": "roman-colony",
+   "summary": "An imagined colony of Caesar’s veterans, with its laws cut in bronze.",
+   "offices": {
+    "duovir": {
+     "title": {
+      "text": null,
+      "generic": "Chief magistrate",
+      "candidates": [
+       "praetor duovir",
+       "duovir"
+      ]
+     },
+     "seats": 2,
+     "term": {
+      "kind": "years",
+      "years": 1
+     },
+     "filledBy": "election",
+     "chosenBy": [
+      "assembly"
+     ],
+     "requires": [
+      "aedile"
+     ],
+     "playable": true,
+     "decides": true,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44,
+       "why": "An imagined town: its rules are those of Caesar’s colony at Urso, whose charter survives in bronze."
+      }
+     }
+    },
+    "aedile": {
+     "title": {
+      "text": "Aedile",
+      "generic": "Aedile",
+      "candidates": []
+     },
+     "seats": 2,
+     "term": {
+      "kind": "years",
+      "years": 1
+     },
+     "filledBy": "election",
+     "chosenBy": [
+      "assembly"
+     ],
+     "requires": [],
+     "playable": true,
+     "decides": true,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44,
+       "why": "An imagined town: its rules are those of Caesar’s colony at Urso, whose charter survives in bronze."
+      }
+     }
+    },
+    "prefect": {
+     "title": {
+      "text": "Prefect",
+      "generic": "Prefect",
+      "candidates": []
+     },
+     "seats": 1,
+     "term": {
+      "kind": "task",
+      "maxYears": 1
+     },
+     "filledBy": "appointment",
+     "chosenBy": [
+      "duovir"
+     ],
+     "requires": [],
+     "playable": true,
+     "decides": true,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44,
+       "why": "An imagined town: its rules are those of Caesar’s colony at Urso, whose charter survives in bronze."
+      }
+     }
+    },
+    "priest": {
+     "title": {
+      "text": null,
+      "generic": "Public priest",
+      "candidates": [
+       "pontifex",
+       "augur"
+      ]
+     },
+     "seats": 2,
+     "term": {
+      "kind": "life"
+     },
+     "filledBy": "co-option",
+     "chosenBy": [
+      "decurions"
+     ],
+     "requires": [],
+     "playable": true,
+     "decides": true,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44,
+       "why": "An imagined town: its rules are those of Caesar’s colony at Urso, whose charter survives in bronze."
+      }
+     }
+    },
+    "clerk": {
+     "title": {
+      "text": "Clerk",
+      "generic": "Clerk",
+      "candidates": []
+     },
+     "seats": 2,
+     "term": {
+      "kind": "years",
+      "years": 1
+     },
+     "filledBy": "hire",
+     "chosenBy": [
+      "duovir",
+      "aedile"
+     ],
+     "requires": [],
+     "playable": false,
+     "decides": false,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44,
+       "why": "An imagined town: its rules are those of Caesar’s colony at Urso, whose charter survives in bronze."
+      }
+     }
+    }
+   },
+   "bodies": {
+    "decurions": {
+     "name": "The decurions",
+     "kind": "council",
+     "size": 40,
+     "filledBy": "magistrates",
+     "quorum": null,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44,
+       "why": "An imagined town: its rules are those of Caesar’s colony at Urso, whose charter survives in bronze."
+      }
+     }
+    },
+    "assembly": {
+     "name": "The assembly of colonists",
+     "kind": "assembly",
+     "size": null,
+     "filledBy": "citizens",
+     "quorum": null,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44,
+       "why": "An imagined town: its rules are those of Caesar’s colony at Urso, whose charter survives in bronze."
+      }
+     }
+    },
+    "governor": {
+     "name": "The governor of the province",
+     "kind": "outside",
+     "size": null,
+     "filledBy": "rome",
+     "quorum": null,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "cicero-brutus"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44,
+       "why": "An imagined town: its rules are those of Caesar’s colony at Urso, whose charter survives in bronze."
+      }
+     }
+    },
+    "roman-senate": {
+     "name": "The Roman senate",
+     "kind": "outside",
+     "size": null,
+     "filledBy": "rome",
+     "quorum": null,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "cicero-brutus"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44,
+       "why": "An imagined town: its rules are those of Caesar’s colony at Urso, whose charter survives in bronze."
+      }
+     }
+    }
+   },
+   "affairs": {
+    "spend": {
+     "propose": [
+      "duovir"
+     ],
+     "decide": [
+      "decurions"
+     ],
+     "carryOut": [
+      "aedile"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44,
+       "why": "An imagined town: its rules are those of Caesar’s colony at Urso, whose charter survives in bronze."
+      }
+     }
+    },
+    "works": {
+     "propose": [
+      "duovir",
+      "aedile"
+     ],
+     "decide": [
+      "decurions"
+     ],
+     "carryOut": [
+      "aedile"
+     ],
+     "block": [
+      "duovir"
+     ],
+     "limit": "Five days’ labour a year from each man and three from each yoke.",
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44,
+       "why": "An imagined town: its rules are those of Caesar’s colony at Urso, whose charter survives in bronze."
+      }
+     }
+    },
+    "lease": {
+     "propose": [
+      "duovir"
+     ],
+     "decide": [
+      "decurions"
+     ],
+     "carryOut": [
+      "duovir"
+     ],
+     "block": [],
+     "limit": "Leases run five years at most. Public land is not sold.",
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44,
+       "why": "An imagined town: its rules are those of Caesar’s colony at Urso, whose charter survives in bronze."
+      }
+     }
+    },
+    "market": {
+     "propose": [
+      "aedile"
+     ],
+     "decide": [
+      "aedile"
+     ],
+     "carryOut": [
+      "aedile"
+     ],
+     "block": [
+      "duovir"
+     ],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44,
+       "why": "An imagined town: its rules are those of Caesar’s colony at Urso, whose charter survives in bronze."
+      }
+     }
+    },
+    "tax": {
+     "propose": [
+      "duovir"
+     ],
+     "decide": [
+      "decurions",
+      "assembly"
+     ],
+     "carryOut": [
+      "aedile"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44,
+       "why": "An imagined town: its rules are those of Caesar’s colony at Urso, whose charter survives in bronze."
+      }
+     }
+    },
+    "coin": {
+     "propose": [
+      "duovir"
+     ],
+     "decide": [
+      "decurions"
+     ],
+     "carryOut": [
+      "duovir"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44,
+       "why": "An imagined town: its rules are those of Caesar’s colony at Urso, whose charter survives in bronze."
+      }
+     }
+    },
+    "levy": {
+     "propose": [
+      "governor"
+     ],
+     "decide": [
+      "governor"
+     ],
+     "carryOut": [
+      "duovir"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44,
+       "why": "An imagined town: its rules are those of Caesar’s colony at Urso, whose charter survives in bronze."
+      }
+     }
+    },
+    "alarm": {
+     "propose": [
+      "duovir"
+     ],
+     "decide": [
+      "decurions"
+     ],
+     "carryOut": [
+      "duovir"
+     ],
+     "block": [],
+     "limit": "By decree of the decurions, for the defence of the colony’s land.",
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44,
+       "why": "An imagined town: its rules are those of Caesar’s colony at Urso, whose charter survives in bronze."
+      }
+     }
+    },
+    "foreign": {
+     "propose": [
+      "decurions"
+     ],
+     "decide": [
+      "governor"
+     ],
+     "carryOut": [],
+     "block": [],
+     "limit": "Envoys and patrons need a decree.",
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44,
+       "why": "An imagined town: its rules are those of Caesar’s colony at Urso, whose charter survives in bronze."
+      }
+     }
+    },
+    "justice": {
+     "propose": [
+      "duovir"
+     ],
+     "decide": [
+      "duovir"
+     ],
+     "carryOut": [
+      "duovir"
+     ],
+     "block": [
+      "duovir"
+     ],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44,
+       "why": "An imagined town: its rules are those of Caesar’s colony at Urso, whose charter survives in bronze."
+      }
+     }
+    },
+    "capital": {
+     "propose": [
+      "duovir"
+     ],
+     "decide": [
+      "governor"
+     ],
+     "carryOut": [],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44,
+       "why": "An imagined town: its rules are those of Caesar’s colony at Urso, whose charter survives in bronze."
+      }
+     }
+    },
+    "elections": {
+     "propose": [
+      "duovir"
+     ],
+     "decide": [
+      "assembly"
+     ],
+     "carryOut": [
+      "duovir"
+     ],
+     "block": [],
+     "limit": "Whoever feasts voters pays five thousand sesterces.",
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44,
+       "why": "An imagined town: its rules are those of Caesar’s colony at Urso, whose charter survives in bronze."
+      }
+     }
+    },
+    "census": {
+     "propose": [
+      "duovir"
+     ],
+     "decide": [
+      "duovir"
+     ],
+     "carryOut": [
+      "duovir"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44,
+       "why": "An imagined town: its rules are those of Caesar’s colony at Urso, whose charter survives in bronze."
+      }
+     }
+    },
+    "admission": {
+     "propose": [
+      "duovir"
+     ],
+     "decide": [
+      "decurions"
+     ],
+     "carryOut": [
+      "duovir"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44,
+       "why": "An imagined town: its rules are those of Caesar’s colony at Urso, whose charter survives in bronze."
+      }
+     }
+    },
+    "rites": {
+     "propose": [
+      "duovir",
+      "priest"
+     ],
+     "decide": [
+      "decurions"
+     ],
+     "carryOut": [
+      "priest",
+      "aedile"
+     ],
+     "block": [],
+     "limit": "The magistrates lay the year’s feasts before the decurions within ten days.",
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44,
+       "why": "An imagined town: its rules are those of Caesar’s colony at Urso, whose charter survives in bronze."
+      }
+     }
+    }
+   },
+   "phases": {
+    "settled": {
+     "name": "The colony",
+     "offices": [
+      "duovir",
+      "aedile",
+      "prefect",
+      "priest",
+      "clerk"
+     ],
+     "bodies": [
+      "decurions",
+      "assembly",
+      "governor",
+      "roman-senate"
+     ],
+     "affairs": {},
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44,
+       "why": "An imagined town: its rules are those of Caesar’s colony at Urso, whose charter survives in bronze."
+      }
+     }
+    }
+   },
+   "firstPhase": "settled",
+   "transitions": [],
+   "duties": [
+    {
+     "name": "What the governor asks",
+     "owedTo": "governor",
+     "terms": "Lodging, carts and men when he passes with an army.",
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "urso"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Urso",
+       "status": "roman-colony",
+       "yearBCE": 44,
+       "why": "An imagined town: its rules are those of Caesar’s colony at Urso, whose charter survives in bronze."
+      }
+     }
+    }
+   ],
+   "player": {
+    "office": "aedile",
+    "role": "An aedile in his first year",
+    "evidence": {
+     "label": "invented",
+     "note": "The house of Aelius is invented, and so is the town."
+    }
+   },
+   "people": [
+    {
+     "name": "Veterans in town",
+     "count": 360,
+     "lives": "town",
+     "votes": true,
+     "evidence": {
+      "label": "invented",
+      "note": "The town is imagined, and so is the figure."
+     }
+    },
+    {
+     "name": "Freed people from Rome",
+     "count": 160,
+     "lives": "town",
+     "votes": true,
+     "evidence": {
+      "label": "invented",
+      "note": "The town is imagined, and so is the figure."
+     }
+    },
+    {
+     "name": "Older inhabitants in town",
+     "count": 160,
+     "lives": "town",
+     "votes": false,
+     "evidence": {
+      "label": "invented",
+      "note": "The town is imagined, and so is the figure."
+     }
+    },
+    {
+     "name": "Veterans on the land",
+     "count": 2000,
+     "lives": "country",
+     "votes": true,
+     "evidence": {
+      "label": "invented",
+      "note": "The town is imagined, and so is the figure."
+     }
+    },
+    {
+     "name": "Older inhabitants on the land",
+     "count": 1800,
+     "lives": "country",
+     "votes": false,
+     "evidence": {
+      "label": "invented",
+      "note": "The town is imagined, and so is the figure."
+     }
+    }
+   ]
+  },
+  {
+   "id": "generated-post",
+   "scenario": "generated-colony-post",
+   "startBCE": 197,
+   "status": "command-post",
+   "summary": "An imagined Roman post beside an Iberian town. You hold it at a general’s pleasure.",
+   "offices": {
+    "praetor": {
+     "title": {
+      "text": "Praetor",
+      "generic": "Praetor",
+      "candidates": []
+     },
+     "seats": 1,
+     "term": {
+      "kind": "years",
+      "years": 1
+     },
+     "filledBy": "appointment",
+     "chosenBy": [
+      "roman-senate"
+     ],
+     "requires": [],
+     "playable": false,
+     "decides": true,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "livy-33",
+       "kese"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Tarraco",
+       "status": "command-post",
+       "yearBCE": 197,
+       "why": "An imagined post: its rules are those of the Roman base at Tarraco."
+      }
+     }
+    },
+    "army-quaestor": {
+     "title": {
+      "text": "Quaestor of the army",
+      "generic": "Quaestor of the army",
+      "candidates": []
+     },
+     "seats": 1,
+     "term": {
+      "kind": "pleasure"
+     },
+     "filledBy": "appointment",
+     "chosenBy": [
+      "roman-senate"
+     ],
+     "requires": [],
+     "playable": false,
+     "decides": true,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "polybius-6"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Roman commanders abroad",
+       "status": "command-post",
+       "yearBCE": 210,
+       "why": "A commander has a quaestor for the money."
+      }
+     }
+    },
+    "garrison-officer": {
+     "title": {
+      "text": null,
+      "generic": "Officer of the garrison",
+      "candidates": [
+       "praefectus",
+       "tribunus militum"
+      ]
+     },
+     "seats": 1,
+     "term": {
+      "kind": "pleasure"
+     },
+     "filledBy": "appointment",
+     "chosenBy": [
+      "praetor"
+     ],
+     "requires": [],
+     "playable": true,
+     "decides": true,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "livy-28",
+       "livy-21",
+       "livy-32",
+       "livy-43"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Tarraco",
+       "status": "command-post",
+       "yearBCE": 197,
+       "why": "An imagined post: its rules are those of the Roman base at Tarraco."
+      }
+     }
+    }
+   },
+   "bodies": {
+    "roman-senate": {
+     "name": "The Roman senate",
+     "kind": "outside",
+     "size": null,
+     "filledBy": "rome",
+     "quorum": null,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "livy-33"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Tarraco",
+       "status": "command-post",
+       "yearBCE": 197,
+       "why": "An imagined post: its rules are those of the Roman base at Tarraco."
+      }
+     }
+    },
+    "town-elders": {
+     "name": "The elders of the town",
+     "kind": "council",
+     "size": 12,
+     "filledBy": "own-custom",
+     "quorum": null,
+     "evidence": {
+      "label": "invented",
+      "note": "The town kept an identity and coinage of its own. Its government is unknown, and the number is a guess."
+     }
+    }
+   },
+   "affairs": {
+    "spend": {
+     "propose": [
+      "garrison-officer"
+     ],
+     "decide": [
+      "army-quaestor"
+     ],
+     "carryOut": [
+      "army-quaestor"
+     ],
+     "block": [
+      "praetor"
+     ],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "polybius-6"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Roman commanders abroad",
+       "status": "command-post",
+       "yearBCE": 210,
+       "why": "Money belongs to the army’s quaestor."
+      }
+     }
+    },
+    "works": {
+     "propose": [
+      "garrison-officer"
+     ],
+     "decide": [
+      "praetor"
+     ],
+     "carryOut": [
+      "garrison-officer"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "polybius-6"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Roman commanders abroad",
+       "status": "command-post",
+       "yearBCE": 210,
+       "why": "Camp and walls are built by order."
+      }
+     }
+    },
+    "lease": {
+     "propose": [
+      "garrison-officer"
+     ],
+     "decide": [
+      "praetor"
+     ],
+     "carryOut": [
+      "garrison-officer"
+     ],
+     "block": [
+      "town-elders"
+     ],
+     "evidence": {
+      "label": "invented",
+      "note": "Ground for traders and ships must come from somewhere; The elders’ consent makes it a negotiation."
+     }
+    },
+    "market": {
+     "propose": [
+      "garrison-officer"
+     ],
+     "decide": [
+      "garrison-officer"
+     ],
+     "carryOut": [
+      "garrison-officer"
+     ],
+     "block": [
+      "praetor"
+     ],
+     "evidence": {
+      "label": "invented",
+      "note": "Licensing the traders who follow an army."
+     }
+    },
+    "tax": {
+     "propose": [
+      "praetor"
+     ],
+     "decide": [
+      "praetor"
+     ],
+     "carryOut": [
+      "garrison-officer"
+     ],
+     "block": [],
+     "limit": "Grain, hides, ships and hostages, by request or force.",
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "livy-23",
+       "livy-43"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Roman commanders abroad",
+       "status": "command-post",
+       "yearBCE": 210,
+       "why": "The Scipios proposed to find their soldiers’ pay among the Spaniards."
+      }
+     }
+    },
+    "coin": {
+     "propose": [
+      "town-elders"
+     ],
+     "decide": [
+      "town-elders"
+     ],
+     "carryOut": [
+      "town-elders"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "kese"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Tarraco",
+       "status": "command-post",
+       "yearBCE": 197,
+       "why": "An imagined post: its rules are those of the Roman base at Tarraco."
+      }
+     }
+    },
+    "levy": {
+     "propose": [
+      "praetor"
+     ],
+     "decide": [
+      "praetor"
+     ],
+     "carryOut": [
+      "garrison-officer"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "polybius-6"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Roman commanders abroad",
+       "status": "command-post",
+       "yearBCE": 210,
+       "why": "Allied troops are raised for a campaign."
+      }
+     }
+    },
+    "alarm": {
+     "propose": [
+      "garrison-officer"
+     ],
+     "decide": [
+      "garrison-officer"
+     ],
+     "carryOut": [
+      "garrison-officer"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "invented",
+      "note": "The commander is days away."
+     }
+    },
+    "foreign": {
+     "propose": [
+      "garrison-officer"
+     ],
+     "decide": [
+      "praetor"
+     ],
+     "carryOut": [
+      "garrison-officer"
+     ],
+     "block": [],
+     "limit": "The officer may ask, warn and hold hostages. He may not make war or peace.",
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "livy-21"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Tarraco",
+       "status": "command-post",
+       "yearBCE": 197,
+       "why": "An imagined post: its rules are those of the Roman base at Tarraco."
+      }
+     }
+    },
+    "justice": {
+     "propose": [
+      "garrison-officer"
+     ],
+     "decide": [
+      "garrison-officer"
+     ],
+     "carryOut": [
+      "garrison-officer"
+     ],
+     "block": [
+      "praetor"
+     ],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "polybius-6"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Roman commanders abroad",
+       "status": "command-post",
+       "yearBCE": 210,
+       "why": "Discipline over soldiers and followers. The town judges its own."
+      }
+     }
+    },
+    "capital": {
+     "propose": [
+      "garrison-officer"
+     ],
+     "decide": [
+      "praetor"
+     ],
+     "carryOut": [
+      "garrison-officer"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "livy-21"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Tarraco",
+       "status": "command-post",
+       "yearBCE": 197,
+       "why": "An imagined post: its rules are those of the Roman base at Tarraco."
+      }
+     }
+    },
+    "elections": {
+     "propose": [],
+     "decide": [
+      "praetor"
+     ],
+     "carryOut": [],
+     "block": [],
+     "evidence": {
+      "label": "invented",
+      "note": "There are none. The commander confirms or recalls."
+     }
+    },
+    "census": {
+     "propose": [
+      "garrison-officer"
+     ],
+     "decide": [
+      "praetor"
+     ],
+     "carryOut": [
+      "garrison-officer"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "invented",
+      "note": "Muster rolls and store lists, not a census."
+     }
+    },
+    "admission": {
+     "propose": [
+      "garrison-officer"
+     ],
+     "decide": [
+      "praetor"
+     ],
+     "carryOut": [
+      "garrison-officer"
+     ],
+     "block": [
+      "town-elders"
+     ],
+     "evidence": {
+      "label": "invented",
+      "note": "Who may live by the camp."
+     }
+    },
+    "rites": {
+     "propose": [
+      "praetor"
+     ],
+     "decide": [
+      "praetor"
+     ],
+     "carryOut": [
+      "garrison-officer"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "livy-23",
+       "livy-26"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Roman commanders abroad",
+       "status": "command-post",
+       "yearBCE": 210,
+       "why": "The commander holds the auspices; a general returned to Rome to renew his."
+      }
+     }
+    }
+   },
+   "phases": {
+    "province": {
+     "name": "Hither Spain",
+     "offices": [
+      "praetor",
+      "army-quaestor",
+      "garrison-officer"
+     ],
+     "bodies": [
+      "roman-senate",
+      "town-elders"
+     ],
+     "affairs": {},
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "livy-33",
+       "kese"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Tarraco",
+       "status": "command-post",
+       "yearBCE": 197,
+       "why": "An imagined post: its rules are those of the Roman base at Tarraco."
+      }
+     }
+    }
+   },
+   "firstPhase": "province",
+   "transitions": [],
+   "duties": [
+    {
+     "name": "Reports and stores for the praetor",
+     "owedTo": "praetor",
+     "terms": "Grain, ships and hostages kept ready; a letter before the sailing season ends.",
+     "evidence": {
+      "label": "invented",
+      "note": "A believable measure of good service."
+     }
+    }
+   ],
+   "player": {
+    "office": "garrison-officer",
+    "role": "The officer left with the garrison",
+    "evidence": {
+     "label": "invented",
+     "note": "The post and the officer are invented."
+    }
+   },
+   "people": [
+    {
+     "name": "Garrison",
+     "count": 240,
+     "lives": "town",
+     "votes": false,
+     "evidence": {
+      "label": "invented",
+      "note": "The town is imagined, and so is the figure."
+     }
+    },
+    {
+     "name": "Sailors, traders and women who followed the army",
+     "count": 160,
+     "lives": "town",
+     "votes": false,
+     "evidence": {
+      "label": "invented",
+      "note": "The town is imagined, and so is the figure."
+     }
+    },
+    {
+     "name": "Iberian households",
+     "count": 700,
+     "lives": "town",
+     "votes": false,
+     "evidence": {
+      "label": "invented",
+      "note": "The town is imagined, and so is the figure."
+     }
+    },
+    {
+     "name": "Iberian farms",
+     "count": 1300,
+     "lives": "country",
+     "votes": false,
+     "evidence": {
+      "label": "invented",
+      "note": "The town is imagined, and so is the figure."
+     }
+    }
+   ]
+  },
+  {
+   "id": "generated-greek",
+   "scenario": "generated-colony-greek",
+   "startBCE": 90,
+   "status": "provincial-city",
+   "summary": "An imagined Greek city of Sicily that pays Rome a tenth of its grain.",
+   "offices": {
+    "magistrate": {
+     "title": {
+      "text": null,
+      "generic": "Magistrate",
+      "candidates": [
+       "archon",
+       "proagoros"
+      ]
+     },
+     "seats": 2,
+     "term": {
+      "kind": "years",
+      "years": 1
+     },
+     "filledBy": "election",
+     "chosenBy": [
+      "people"
+     ],
+     "requires": [],
+     "playable": true,
+     "decides": true,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "cicero-verres"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Agyrium",
+       "status": "provincial-city",
+       "yearBCE": 73,
+       "why": "An imagined city: its rules are those of Agyrium, as Cicero describes it."
+      }
+     }
+    },
+    "secretary": {
+     "title": {
+      "text": null,
+      "generic": "Keeper of the records",
+      "candidates": [
+       "grammateus"
+      ]
+     },
+     "seats": 1,
+     "term": {
+      "kind": "years",
+      "years": 1
+     },
+     "filledBy": "appointment",
+     "chosenBy": [
+      "council"
+     ],
+     "requires": [],
+     "playable": true,
+     "decides": true,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "cicero-verres"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the cities of Sicily",
+       "status": "provincial-city",
+       "yearBCE": 73,
+       "why": "The orders of Verres stood in the public records of the towns."
+      },
+      "note": "Somebody kept them. The office is inferred."
+     }
+    },
+    "priest": {
+     "title": {
+      "text": null,
+      "generic": "Priest of Apollo",
+      "candidates": [
+       "hiereus"
+      ]
+     },
+     "seats": 1,
+     "term": {
+      "kind": "years",
+      "years": 1
+     },
+     "filledBy": "election",
+     "chosenBy": [
+      "people"
+     ],
+     "requires": [],
+     "playable": true,
+     "decides": true,
+     "evidence": {
+      "label": "invented",
+      "note": "The cult is known from Diodorus; its priesthood is not described."
+     }
+    }
+   },
+   "bodies": {
+    "council": {
+     "name": "The city’s senate",
+     "kind": "council",
+     "size": 40,
+     "filledBy": "own-custom",
+     "quorum": null,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "cicero-verres"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Agyrium",
+       "status": "provincial-city",
+       "yearBCE": 73,
+       "why": "An imagined city: its rules are those of Agyrium, as Cicero describes it."
+      }
+     }
+    },
+    "people": {
+     "name": "The people",
+     "kind": "assembly",
+     "size": null,
+     "filledBy": "citizens",
+     "quorum": null,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "cicero-verres"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the cities of Sicily",
+       "status": "provincial-city",
+       "yearBCE": 73,
+       "why": "Greek cities elected their magistrates."
+      }
+     }
+    },
+    "governor": {
+     "name": "The governor of Sicily",
+     "kind": "outside",
+     "size": null,
+     "filledBy": "rome",
+     "quorum": null,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "cicero-verres"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Agyrium",
+       "status": "provincial-city",
+       "yearBCE": 73,
+       "why": "An imagined city: its rules are those of Agyrium, as Cicero describes it."
+      }
+     }
+    },
+    "roman-senate": {
+     "name": "The Roman senate",
+     "kind": "outside",
+     "size": null,
+     "filledBy": "rome",
+     "quorum": null,
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "cicero-verres"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Agyrium",
+       "status": "provincial-city",
+       "yearBCE": 73,
+       "why": "An imagined city: its rules are those of Agyrium, as Cicero describes it."
+      }
+     }
+    }
+   },
+   "affairs": {
+    "spend": {
+     "propose": [
+      "magistrate"
+     ],
+     "decide": [
+      "council"
+     ],
+     "carryOut": [
+      "magistrate"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "cicero-verres"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the cities of Sicily",
+       "status": "provincial-city",
+       "yearBCE": 73,
+       "why": "The city’s money is voted by its senate."
+      }
+     }
+    },
+    "works": {
+     "propose": [
+      "magistrate"
+     ],
+     "decide": [
+      "council"
+     ],
+     "carryOut": [
+      "magistrate"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "cicero-verres"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the cities of Sicily",
+       "status": "provincial-city",
+       "yearBCE": 73,
+       "why": "The city builds for itself."
+      }
+     }
+    },
+    "lease": {
+     "propose": [
+      "magistrate"
+     ],
+     "decide": [
+      "council"
+     ],
+     "carryOut": [
+      "magistrate"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "cicero-verres"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the cities of Sicily",
+       "status": "provincial-city",
+       "yearBCE": 73,
+       "why": "The city lets its own land."
+      }
+     }
+    },
+    "market": {
+     "propose": [
+      "magistrate"
+     ],
+     "decide": [
+      "magistrate"
+     ],
+     "carryOut": [
+      "magistrate"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "cicero-verres"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the cities of Sicily",
+       "status": "provincial-city",
+       "yearBCE": 73,
+       "why": "The magistrates keep the market."
+      }
+     }
+    },
+    "tax": {
+     "propose": [
+      "governor"
+     ],
+     "decide": [
+      "governor"
+     ],
+     "carryOut": [
+      "magistrate"
+     ],
+     "block": [
+      "council"
+     ],
+     "limit": "A tenth of the grain, sold each year to the highest bidder.",
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "cicero-verres"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Agyrium",
+       "status": "provincial-city",
+       "yearBCE": 73,
+       "why": "An imagined city: its rules are those of Agyrium, as Cicero describes it."
+      }
+     }
+    },
+    "coin": {
+     "propose": [],
+     "decide": [],
+     "carryOut": [],
+     "block": [],
+     "evidence": {
+      "label": "invented",
+      "note": "The city struck no coin in these years as far as is known."
+     }
+    },
+    "levy": {
+     "propose": [
+      "governor"
+     ],
+     "decide": [
+      "governor"
+     ],
+     "carryOut": [
+      "magistrate"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "cicero-verres"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the cities of Sicily",
+       "status": "provincial-city",
+       "yearBCE": 73,
+       "why": "The governor may ask for ships and men."
+      }
+     }
+    },
+    "alarm": {
+     "propose": [
+      "magistrate"
+     ],
+     "decide": [
+      "magistrate",
+      "council"
+     ],
+     "carryOut": [
+      "magistrate"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "cicero-verres"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the cities of Sicily",
+       "status": "provincial-city",
+       "yearBCE": 73,
+       "why": "The city looks to its own walls."
+      }
+     }
+    },
+    "foreign": {
+     "propose": [
+      "council"
+     ],
+     "decide": [
+      "roman-senate"
+     ],
+     "carryOut": [],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "cicero-verres"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the cities of Sicily",
+       "status": "provincial-city",
+       "yearBCE": 73,
+       "why": "Rome decides on war and peace."
+      }
+     }
+    },
+    "justice": {
+     "propose": [
+      "magistrate"
+     ],
+     "decide": [
+      "magistrate"
+     ],
+     "carryOut": [
+      "magistrate"
+     ],
+     "block": [
+      "governor"
+     ],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "cicero-verres"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the cities of Sicily",
+       "status": "provincial-city",
+       "yearBCE": 73,
+       "why": "Lawsuits between citizens are heard at home under the city’s own law."
+      }
+     }
+    },
+    "capital": {
+     "propose": [
+      "magistrate"
+     ],
+     "decide": [
+      "governor"
+     ],
+     "carryOut": [],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "cicero-verres"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Agyrium",
+       "status": "provincial-city",
+       "yearBCE": 73,
+       "why": "An imagined city: its rules are those of Agyrium, as Cicero describes it."
+      }
+     }
+    },
+    "elections": {
+     "propose": [
+      "magistrate"
+     ],
+     "decide": [
+      "people"
+     ],
+     "carryOut": [
+      "magistrate"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "cicero-verres"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the cities of Sicily",
+       "status": "provincial-city",
+       "yearBCE": 73,
+       "why": "The city elects."
+      }
+     }
+    },
+    "census": {
+     "propose": [
+      "magistrate"
+     ],
+     "decide": [
+      "council"
+     ],
+     "carryOut": [
+      "magistrate"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "cicero-verres"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the cities of Sicily",
+       "status": "provincial-city",
+       "yearBCE": 73,
+       "why": "Each city filled its senate by its own rules."
+      }
+     }
+    },
+    "admission": {
+     "propose": [
+      "magistrate"
+     ],
+     "decide": [
+      "council"
+     ],
+     "carryOut": [
+      "magistrate"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "cicero-verres"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the cities of Sicily",
+       "status": "provincial-city",
+       "yearBCE": 73,
+       "why": "The city grants its own citizenship."
+      }
+     }
+    },
+    "rites": {
+     "propose": [
+      "priest",
+      "magistrate"
+     ],
+     "decide": [
+      "council"
+     ],
+     "carryOut": [
+      "priest"
+     ],
+     "block": [],
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "cicero-verres"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the cities of Sicily",
+       "status": "provincial-city",
+       "yearBCE": 73,
+       "why": "The city keeps its festivals."
+      }
+     }
+    }
+   },
+   "phases": {
+    "province": {
+     "name": "Under the governor",
+     "offices": [
+      "magistrate",
+      "secretary",
+      "priest"
+     ],
+     "bodies": [
+      "council",
+      "people",
+      "governor",
+      "roman-senate"
+     ],
+     "affairs": {},
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "cicero-verres"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "the cities of Sicily",
+       "status": "provincial-city",
+       "yearBCE": 73,
+       "why": "Later governors were less greedy, or less prosecuted."
+      }
+     }
+    }
+   },
+   "firstPhase": "province",
+   "transitions": [],
+   "duties": [
+    {
+     "name": "The tithe",
+     "owedTo": "governor",
+     "terms": "A tenth of the wheat and barley, to the collector who bought the right.",
+     "evidence": {
+      "label": "inferred",
+      "sources": [
+       "cicero-verres"
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Agyrium",
+       "status": "provincial-city",
+       "yearBCE": 73,
+       "why": "An imagined city: its rules are those of Agyrium, as Cicero describes it."
+      }
+     }
+    }
+   ],
+   "player": {
+    "office": null,
+    "role": "A leading citizen",
+    "evidence": {
+     "label": "invented",
+     "note": "The house is invented, and so is the city."
+    }
+   },
+   "people": [
+    {
+     "name": "Citizens in town",
+     "count": 480,
+     "lives": "town",
+     "votes": true,
+     "evidence": {
+      "label": "invented",
+      "note": "The town is imagined, and so is the figure."
+     }
+    },
+    {
+     "name": "Freed people and foreigners in town",
+     "count": 90,
+     "lives": "town",
+     "votes": false,
+     "evidence": {
+      "label": "invented",
+      "note": "The town is imagined, and so is the figure."
+     }
+    },
+    {
+     "name": "Citizen farmers",
+     "count": 1000,
+     "lives": "country",
+     "votes": true,
+     "evidence": {
+      "label": "invented",
+      "note": "The town is imagined, and so is the figure."
+     }
+    },
+    {
+     "name": "Farm workers and tenants",
+     "count": 1500,
+     "lives": "country",
+     "votes": false,
+     "evidence": {
+      "label": "invented",
+      "note": "The town is imagined, and so is the figure."
      }
     }
    ]

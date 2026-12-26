@@ -51,7 +51,7 @@ export const BUILDING_WAYS = Object.freeze({
   // Sinope: a Greek city in a rainy land of timber, which shipped its red tiles all round the Black Sea.
   sinope: way({ core: 'daub', rock: 'schist', damp: .9, steep: 1.2, cover: { tile: 8, shingle: 3 }, stuff: { wood: .16 }, arch: 'laconian', plain: { pastas: 4, framed: 3, row: 2, storeyed: 1 }, poor: { cottage: 4, framed: 2 } }, GREEK)
 });
-export const waysOf = geography => BUILDING_WAYS[geography?.placeId ?? (geography?.atlasId === 'ostia-castrum' ? 'ostia' : '')] ?? ITALIC;
+export const waysOf = geography => BUILDING_WAYS[geography?.placeId ?? geography?.like ?? (geography?.atlasId === 'ostia-castrum' ? 'ostia' : '')] ?? ITALIC;
 
 const deal = (shares, draw) => { const list = Object.entries(shares); let left = draw * list.reduce((n, [, w]) => n + w, 0); for (const [name, w] of list) if ((left -= w) < 0) return name; return list.at(-1)[0]; };
 /** How many forms of one kind of house a town has: enough that no street repeats itself, few enough to draw. */

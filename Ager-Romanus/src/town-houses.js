@@ -21,8 +21,8 @@ import {FASTI} from './fasti.js';
 
 const YEAR = 360;
 export const TRADES = Object.freeze(['grain', 'wine', 'oil', 'wool', 'cloth', 'amphorae', 'fish', 'salt', 'iron']);
-export const PRIESTHOODS = Object.freeze(['', 'pontifex', 'augur']);
-export const ORIGINS = Object.freeze(['colonist', 'native', 'freedman']);
+const PRIESTHOODS = Object.freeze(['', 'pontifex', 'augur']);
+const ORIGINS = Object.freeze(['colonist', 'native', 'freedman']);
 /** Roman families who take a colony's houses under their protection. */
 export const PATRONS = Object.freeze(['Cornelius', 'Fabius', 'Claudius', 'Aemilius', 'Fulvius', 'Sempronius', 'Valerius', 'Caecilius', 'Licinius', 'Domitius']);
 /** Iugera a house buys at a time, and their price from the family purse. */

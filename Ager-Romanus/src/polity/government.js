@@ -1,14 +1,14 @@
 // Who holds office: how each seat is filled, what its holder means to do with it, and how one form of government gives
 // way to another. Everybody is chosen by the same rules, you among them.
 import { roll } from '../kernel.js';
-import { builtTiles } from '../built.js';
-import { civilYearDays } from '../civil-calendar.js';
+import { civilYearDays, dayText } from '../civil-calendar.js';
 import { comitial, mayStand } from '../house.js';
 import { YEAR, HOUSE, affairs, bodyDef, councillors, fit, holdersOf, holds, inTown, isOffice, namedHolders, nameOf, officeDef, officesOf, personOf, phaseOf, recordOf, rights, titleIn, titleOf, voters, yearNow, you } from './state.js';
 import { ageOf, changeTie, divided, makePerson, tie, joined } from './people.js';
 import { PURPOSES, purposesOf, sumHouseholds } from './purposes.js';
 import { harvestDay } from './fields.js';
 import { contractable, hopeless, openContracts, tender, tendering } from './contracts.js';
+import { mendCost, mendDays, mendable, sites, street } from './plans.js';
 import { warmth } from './renown.js';
 import { countRead } from './matters-house.js';
 import { decreeFor, left, log, openDecrees, proposalIssue, propose } from './decrees.js';
@@ -27,11 +27,14 @@ const aimsOf = (w, p, office) => {
   const open = Object.entries(affairs(w)).filter(([, a]) => a.propose.includes(office) || a.decide.includes(office)).flatMap(([id]) => purposesOf(id)).filter(id => !['charge', 'poll', 'suits', 'levy', 'contingent'].includes(id));
   return open.sort((a, b) => (PURPOSES[b].wanted[p.interest] ?? 0) - (PURPOSES[a].wanted[p.interest] ?? 0) || roll(w, `aim-${p.id}`, a, 97) - roll(w, `aim-${p.id}`, b, 97) || a.localeCompare(b)).slice(0, 3);
 };
+/** An office of the yearly round, or a censor's. Nobody held two at once (at Rome a law of 342 said so: Livy 7.42); priesthoods and commissions do not count. */
+const yearly = (w, office) => office !== 'priest' && ['election', 'meeting'].includes(officeDef(w, office).filledBy) && ['years', 'every'].includes(officeDef(w, office).term.kind);
 export function install(w, office, person, from = w.day, ctx = null) {
+  if (yearly(w, office)) for (const id of officesOf(w, person)) if (id !== office && yearly(w, id)) for (const h of holdersOf(w, id).filter(x => x.holder === person)) layDown(w, id, h);
   const p = personOf(w, person), list = gov(w).offices[office] ??= [];
   list.push({ holder: person, from, until: termEnd(w, office, from), aims: aimsOf(w, p, office), acts: [] });
   if (officeDef(w, office).decides && !p.roles.includes('roman') && !p.roles.includes('council') && p.id !== you(w) && p.condition !== 'enslaved' && officeDef(w, office).filledBy !== 'hire') p.roles.push('council');
-  if (person === you(w) && ctx) ctx.report('politics', `You are ${titleIn(w, office)}`, `${list.at(-1).until ? `Your term runs to day ${list.at(-1).until}.` : 'You serve until you are recalled.'}`, 'significant');
+  if (person === you(w) && ctx) ctx.report('politics', `You are ${titleIn(w, office)}`, `${list.at(-1).until ? `Your term runs until ${dayText(w, list.at(-1).until)}.` : 'You serve until you are recalled.'}`, 'significant');
 }
 function layDown(w, office, h) {
   gov(w).offices[office] = holdersOf(w, office).filter(x => x !== h); const p = personOf(w, h.holder); if (!p) return;
@@ -164,7 +167,7 @@ export function why(w, result, person) {
 function choose(w, office, ctx) {
   const def = officeDef(w, office), free = def.seats - holdersOf(w, office).length; if (free < 1) return;
   if (outsider(w, office)) { for (let i = 0; i < free; i++) install(w, office, roman(w, office, i).id); return; }
-  const pool = def.filledBy === 'hire' ? w.people.filter(p => p.condition === 'freed' && !p.roles.includes('household'))
+  const pool = def.filledBy === 'hire' ? w.people.filter(p => p.condition === 'freed' && !p.roles.includes('household') && !p.roles.includes('council') && !p.id.startsWith('r') && !officesOf(w, p.id).length)
     : w.people.filter(p => eligible(w, p, office) && !officesOf(w, p.id).length && (p.household !== HOUSE || p.id === you(w)) && !p.roles.includes('household'));
   const chooser = def.chosenBy.flatMap(o => isOffice(w, o) ? holdersOf(w, o).map(h => personOf(w, h.holder)) : []).filter(Boolean)[0];
   const worth = p => p.standing + (chooser ? Math.trunc(tie(p, chooser.household) / 2) + Math.trunc(tie(chooser, p.household) / 2) : 0) + (def.filledBy === 'hire' ? p.skills.law : p.skills[office === 'priest' ? 'rites' : office.includes('commander') || office.includes('officer') ? 'war' : 'law'] / 2) + roll(w, `choice-${office}-${w.day}`, p.id, 20);
@@ -198,7 +201,7 @@ function nextCount(w) { let year = yearNow(w); while (year % 5 !== 4) year--; re
 
 /** The daily round: seats that fall empty, votes that fall due, and the change of phase at the end of a day. */
 export function officesDay(w, ctx) {
-  const g = gov(w); succession(w, ctx);
+  const g = gov(w); succession(w, ctx); for (const d of g.decrees) if (d.mend && w.day >= d.mend.until) mended(w, d, ctx);
   for (const id of phaseOf(w).offices) {
     const def = officeDef(w, id), list = holdersOf(w, id), votes = def.filledBy === 'election' || def.filledBy === 'meeting';
     const next = def.term.kind === 'every' ? g.censusDue : list.find(h => h.until !== null)?.until ?? null; if (votes && next !== null && next > w.day && next - w.day <= PROFESSED && !g.field[id]) profess(w, id, ctx);
@@ -231,14 +234,15 @@ const mules = w => w.settlement.realm;
 /** Facts are worked out from the world and never stored. */
 export const FACTS = Object.freeze({
   'accepted-citizenship': w => mules(w).municipium ? 1 : 0,
-  'scipios-killed': w => yearNow(w) < 211 || yearNow(w) === 211 && w.day % YEAR >= 60 ? 1 : 0,
+  'scipios-killed': w => yearNow(w) < 211 || yearNow(w) === 211 && w.day % YEAR >= 152 ? 1 : 0,
   // Only families with a plot and a season's residence count.
   'settler-households': w => w.country.reduce((n, d) => n + d.households.settlers + d.households.voters, 0),
   'market-founded': w => w.map.tiles.some(t => t.building?.type === 'market' && t.building.progress === 100) ? 1 : 0,
   'common-chest': w => w.treasury,
   'patron-at-rome': w => mules(w).rome.friends.some(f => f.favour >= 60) ? 1 : 0,
   'settlers-left': w => gov(w).thinSince !== null && w.day - gov(w).thinSince >= YEAR ? 1 : 0,
-  'commissioners-fled': w => yearNow(w) < 218 || yearNow(w) === 218 && w.day >= 70 ? 1 : 0,
+  'commissioners-fled': w => yearNow(w) < 218 || yearNow(w) === 218 && w.day >= 112 ? 1 : 0,
+  'rubrian-law-repealed': w => yearNow(w) < 121 || yearNow(w) === 121 && w.day % YEAR >= 138 ? 1 : 0,
 });
 function holdsTrue(w, c) {
   switch (c.kind) {
@@ -267,7 +271,7 @@ export function change(w, t, ctx) {
   if (g.censusDue === null && phaseOf(w).offices.some(id => officeDef(w, id).term.kind === 'every')) g.censusDue = nextCount(w);
   const year = yearNow(w), ahead = t.recordedAroundBCE !== null && year > t.recordedAroundBCE + 1;
   g.changes.push({ day: w.day, from: then, to: t.to, ahead, lost: held });
-  ctx.report('politics', `${phaseOf(w).name}`, `${before.name} is over.${ahead ? ` Ahead of the record: the sources place this around ${t.recordedAroundBCE} BCE.` : ''} ${officesOf(w, you(w)).length ? `You are ${officesOf(w, you(w)).map(o => titleIn(w, o)).join(' and ')}.` : held.length ? 'Your office went with it.' : ''}`.trim(), 'urgent');
+  ctx.report('politics', `${phaseOf(w).name}`, `What went before has ended: ${before.name.replace(/^The /, 'the ')}.${ahead ? ` Ahead of the record: the sources place this around ${t.recordedAroundBCE} BCE.` : ''} ${officesOf(w, you(w)).length ? `You are ${officesOf(w, you(w)).map(o => titleIn(w, o)).join(' and ')}.` : held.length ? 'Your office went with it.' : ''}`.trim(), 'urgent');
 }
 
 // ── What holders do ──
@@ -291,14 +295,17 @@ export function programme(w, ctx) {
     }
   }
 }
-/** A site for a building of the wanted kinds, near the forum, that passes the ordinary checks. */
+/** A site for a building of the wanted kinds that passes the ordinary checks: the engineer's first choice that can be had. */
 function siteFor(w, person, roles, coins, ctx) {
-  const have = Map.groupBy(builtTiles(w), t => t.building.type), count = k => have.get(k)?.length ?? 0, promised = new Set(openContracts(w).map(x => x.tile));
-  const forum = w.map.tiles.find(t => t.building?.type === 'forum') ?? w.map.tiles[Math.floor(w.map.tiles.length / 2)], types = Object.keys(ctx.buildings(w)).filter(k => roles.includes(ctx.buildings(w)[k].role) && ctx.buildings(w)[k].placeable && !['road', 'bridge', 'arch', 'ludus', 'necropolis'].includes(k) && count(k) <= w.population / 400 && ctx.buildings(w)[k].cost <= coins).sort((a, b) => ctx.buildings(w)[a].cost - ctx.buildings(w)[b].cost || a.localeCompare(b));
-  const near = w.map.tiles.filter(t => t.owner === 'public' && !t.building && !t.road && !promised.has(t.id) && Math.abs(t.x - forum.x) < 14 && Math.abs(t.y - forum.y) < 14).sort((a, b) => Math.hypot(a.x - forum.x, a.y - forum.y) - Math.hypot(b.x - forum.x, b.y - forum.y) || a.id - b.id);
-  const kind = types.filter(k => !w.map.tiles.some(t => t.building?.type === k)).concat(types)[0];
-  for (const building of [...new Set([kind, ...types])].filter(Boolean).slice(0, 3)) for (const t of near.slice(0, 120)) { const c = { type: 'build', tile: t.id, building }; if (ctx.may(w, person, c).ok) return c; }
+  for (const { building, plots } of sites(w, roles, coins, new Set(openContracts(w).map(x => x.tile)))) for (const { tile } of plots) { const c = { type: 'build', tile, building }; if (ctx.may(w, person, c).ok) return c; }
   return null;
+}
+/** Sends the mason to a public building. The decree pays him when he begins, and the work is done when his days are over. */
+export function mend(w, d, t) { d.mend = { tile: t.id, until: w.day + mendDays(t) }; const q = pay(w, d, mendCost(w, t)); w.cohorts[2].wealth += q; }
+/** The mason has finished, whatever has become of the decree that paid him. */
+function mended(w, d, ctx) {
+  const t = w.map.tiles[d.mend.tile]; d.mend = null; if (!t.building) return;
+  t.building.condition = 100; ctx.report('construction', `Mended: ${ctx.buildings(w)[t.building.type].name.toLowerCase()}`, 'The mason has gone over it with a mallet, and his boy has swept up.');
 }
 /** Whoever is charged with a decree gets on with it, unless it is you: then it waits, or your delegate sees to it. */
 export function execute(w, d, person, ctx) {
@@ -323,7 +330,9 @@ export function execute(w, d, person, ctx) {
     case 'treaty': { const r = [...w.settlement.world.relations].sort((a, b) => a.trust - b.trust || a.neighbor - b.neighbor)[0]; pay(w, d, Math.min(left(d).coins, 100)); w.neighbors[r.neighbor].trust = fit(w.neighbors[r.neighbor].trust + 10, 0, 100); w.neighbors[r.neighbor].wealth += Math.min(100, d.spent); return close(d); }
     // The men go when Rome calls for them; until then the decree holds the grain and the paymaster’s money ready.
     case 'contingent': if (w.levyDue > w.day && act({ type: 'levy', accept: true })) { const q = pay(w, d, left(d).coins); w.cohorts[0].wealth += q; gov(w).service = fit(gov(w).service + 6, 0, 100); close(d); } return;
-    default: if (p.works && (w.day % 10 === 0 || ctx.now)) { if (w.map.tiles.some(t => t.building && !t.building.private && t.building.progress < 100 && ctx.buildings(w)[t.building.type] && p.works.includes(ctx.buildings(w)[t.building.type].role))) return; if (tendering(w, d)) return; if (hopeless(w, d)) return close(d); const c = siteFor(w, person, p.works, left(d).coins, ctx); if (!c || !(contractable(w, c, d) ? tender(w, person, c, d, ctx).ok : act(c))) { if (left(d).coins < 60 || d.until - w.day < 60) close(d); } }
+    // A street is laid plot by plot towards the nearest house that has none.
+    case 'streets': { if (w.day % 10 && !ctx.now) return; const plots = street(w); if (!plots.length || !plots.slice(0, 6).filter(tile => act({ type: 'build', tile, building: 'road' })).length) close(d); return; }
+    default: if (p.works && (w.day % 10 === 0 || ctx.now)) { const worn = d.mend ? null : mendable(w, p.works, 50); if (d.mend) return; if (worn && mendCost(w, worn) <= left(d).coins && !ctx.now) return mend(w, d, worn); if (w.map.tiles.some(t => t.building && !t.building.private && t.building.progress < 100 && ctx.buildings(w)[t.building.type] && p.works.includes(ctx.buildings(w)[t.building.type].role))) return; if (tendering(w, d)) return; if (hopeless(w, d)) return close(d); const c = siteFor(w, person, p.works, left(d).coins, ctx); if (!c || !(contractable(w, c, d) ? tender(w, person, c, d, ctx).ok : act(c))) { if (left(d).coins < 60 || d.until - w.day < 60) close(d); } }
   }
 }
 const close = d => { d.closed = true; };

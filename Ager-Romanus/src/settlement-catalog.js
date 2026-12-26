@@ -189,4 +189,9 @@ export const HOUSE_LEVELS = Object.freeze([
 ]);
 /** Monthly goods per house at each level. */
 export const HOUSE_GOODS = Object.freeze([null, {}, {}, { salt: 1, oil: 1 }, { salt: 1, oil: 1, wine: 2, cloth: 1 }]);
+/** Works that serve the houses round them in the same way: either of a pair will do. */
+const SERVICE_GROUPS = Object.freeze([['well', 'cistern'], ['market', 'macellum'], ['temple', 'shrine'], ['granary', 'bakery'], ['baths', 'tavern'], ['theatre', 'monument']]);
+export const serviceGroup = role => SERVICE_GROUPS.find(g => g.includes(role));
+/** How far a work serves the houses round it, in parcels. */
+export const reachOf = d => d.reach ?? RADIUS[['well', 'cistern'].includes(d.role) ? 'water' : d.role] ?? 0;
 export const RADIUS = Object.freeze({ water: 4, market: 6, temple: 8, bakery: 6, granary: 8, baths: 6, tavern: 6, theatre: 10, monument: 8, shrine: 4, macellum: 6 });

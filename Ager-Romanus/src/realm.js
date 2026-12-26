@@ -119,6 +119,8 @@ export const MAX_GARRISON = 200;
 const TUMULTUS_DAYS = 30;
 /** Days a dated petition waits for the council to be free of other business before it is lost. */
 const SCRIPTED_WINDOW = 120;
+/** Openings and decrees that the older list sets months too early: the day of the year, by the sun, on which a governed town hears of them. Null: the town has it told otherwise. */
+const IN_SEASON = Object.freeze({ 'open-cosa': 247, 'open-placentia': 100, 'open-tarraco': null, 'open-fregellae': null, 'open-aquileia': null, 'open-paestum': null, 'open-brundisium': null, 'quakes-217': 124, 'placentia-218': 296 });
 /** Condition a building loses to an earthquake, flood or gale. */
 const DAMAGE = 40;
 
@@ -823,13 +825,13 @@ export function monthlyRealm(w, ctx) {
   }
   // Scripted petitions come first: a town's opening dilemma, and Rome's decrees in the month they fall, or as soon after as the council is free.
   if (!r.event) {
-    const due = Object.keys(REALM_PETITIONS).find(k => { const p = REALM_PETITIONS[k], day = p.town ? p.day : (w.startYearBCE - p.yearBCE) * YEAR + p.at; return (p.town ? p.town === w.options.scenario && !w.options.era : !!p.yearBCE && (!p.places || p.places.includes(w.options.scenario))) && w.day >= day && w.day < day + SCRIPTED_WINDOW && !Object.hasOwn(w.petitionHistory, k); });
+    const due = Object.keys(REALM_PETITIONS).find(k => { const p = REALM_PETITIONS[k], day = w.constitution && Object.hasOwn(IN_SEASON, k) ? IN_SEASON[k] === null ? Infinity : (p.town ? 0 : (w.startYearBCE - p.yearBCE) * YEAR) + IN_SEASON[k] : p.town ? p.day : (w.startYearBCE - p.yearBCE) * YEAR + p.at; return (p.town ? p.town === w.options.scenario && !w.options.era : !!p.yearBCE && (!p.places || p.places.includes(w.options.scenario))) && w.day >= day && w.day < day + SCRIPTED_WINDOW && !Object.hasOwn(w.petitionHistory, k); });
     if (due) offer(w, due, { people: REALM_PETITIONS[due].people ?? null }, ctx);
   }
   // Neighbours and strangers: one realm petition at a time.
   if (!r.event && w.day >= 90 && w.decisions.length < 3 && roll(w, 'realm-event', w.day, 4) === 0) {
     const hazards = townOf(w.options.scenario)?.hazards ?? [];
-    const open = p => !p.town && !p.yearBCE && (!p.hazard || hazards.includes(p.hazard)) && (!p.needs || (p.needs === 'road' ? markets(w) && w.routes.some(x => x.type === 'road') : p.needs === 'landing' ? landing(w) && w.routes.some(x => x.type === 'sea' || x.type === 'river') : p.needs === 'war' ? !!w.living?.war && !r.quartered : hostile.length > 0));
+    const open = p => !p.town && !p.yearBCE && !(w.constitution && (p === REALM_PETITIONS['neighbour-famine'] || p === REALM_PETITIONS.censors && !['latin-colony', 'roman-colony', 'municipium'].includes(recordOf(w).status))) && (!p.hazard || hazards.includes(p.hazard)) && (!p.needs || (p.needs === 'road' ? markets(w) && w.routes.some(x => x.type === 'road') : p.needs === 'landing' ? landing(w) && w.routes.some(x => x.type === 'sea' || x.type === 'river') : p.needs === 'war' ? !!w.living?.war && !r.quartered : hostile.length > 0));
     const kinds = Object.keys(REALM_PETITIONS).filter(k => open(REALM_PETITIONS[k]));
     const kind = kinds[roll(w, 'realm-event-kind', w.day, kinds.length)], p = REALM_PETITIONS[kind], neighbor = roll(w, 'realm-event-neighbor', w.day, w.neighbors.length);
     const good = ['wine', 'oil', 'salt', 'cloth', 'garum', 'leather'][roll(w, 'realm-event-good', w.day, 6)];
@@ -841,7 +843,7 @@ export function monthlyRealm(w, ctx) {
 /** Three named households take five-year leases when the campaign opens, split from the tenant farmers. */
 function initializeTenants(w) {
   if (!w.society) return;
-  for (const [i, listed] of (TENANT_FAMILIES[w.geography?.placeId] ?? TENANT_FAMILIES.default).entries()) {
+  for (const [i, listed] of (TENANT_FAMILIES[w.geography?.placeId ?? w.geography?.like] ?? TENANT_FAMILIES.default).entries()) {
     // Vesna is a goddess of later Slavs. Frema is a Venetic name.
     const name = w.options.constitutionRevision ? listed.replace('Vesna', 'Frema') : listed;
     const lease = w.society.tenures.find(t => t.estate === 3 + i), parent = w.society.groups.find(g => g.id === 'g1');

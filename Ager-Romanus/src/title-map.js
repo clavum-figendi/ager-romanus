@@ -69,7 +69,7 @@ export const PITCH = {
   'cosa-218': 'A walled hilltop colony above the Tyrrhenian sea. Fish, salt and coastal trade.',
   'fregellae-209': 'The Liris crossing, loyal while twelve colonies refuse Rome. Roads, levies and harvests.',
   ...Object.fromEntries(Object.entries(TOWNS).filter(([, t]) => t.title).map(([id, t]) => [id, t.title.blurb])),
-  'generated-colony': 'A new colony on ground no one has mapped: the land is drawn from the world seed. Change the seed under Campaign setup for another.',
+  'generated-colony': 'A town that never was: a new colony or an old one, a post in Spain, a Greek city of Sicily. You choose the kind and the year. The land is drawn from the world seed.',
 };
 
 export const placeOf = scenario => PLACES.find(p => p.scenarios.includes(scenario)) || null;

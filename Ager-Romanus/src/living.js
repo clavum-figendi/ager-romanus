@@ -1,3 +1,4 @@
+import { sicilian } from './founding.js';
 import {districtSize, harvestNeeded} from './district.js';
 // "Living" rules profile (simulation 3 + rules:'living').
 //
@@ -224,7 +225,31 @@ export const LOCAL_CHRONICLE = Object.freeze([
   ...ERA,
   // Each town reads its entries in order of date; a later entry must not stand in front of an earlier one.
 ].sort((a, b) => b.yearBCE - a.yearBCE || a.at - b.at));
-export const localChronicle = w => LOCAL_CHRONICLE.filter(e => e.places.includes(w.options.scenario));
+/**
+ * Where the sources fix the season more closely than the older list does, a governed campaign follows them. Days run from
+ * 1 March by the sun, so a battle of the years when the calendar was adrift stands where the sun had it: Pydna by the
+ * eclipse of 21 June 168 (Livy 44.37), Pharsalus early in June 48, the Rubicon in the last weeks of 50.
+ */
+const SUN = Object.freeze({
+  trebia: { at: 292 }, fabius: { at: 124 }, pydna: { at: 112 }, aegates: { at: 12 }, arausio: { at: 216 }, rubicon: { yearBCE: 50, at: 265 }, pharsalus: { at: 98 }, actium: { at: 182 }, 'sextus-defeated': { at: 183 }, naulochus: { at: 183 },
+  'colline-gate': { at: 241 }, 'boii-rise': { at: 104 }, 'junonia-omens': { at: 104 }, 'rubria-repealed': { at: 136 }, philippi: { at: 234 },
+});
+/** What a town now settles for itself, and may settle otherwise than the record, is not also told as news. */
+const OWN_STORY = Object.freeze({ 'placentia-218': ['placentia-sacked'], 'fregellae-209': ['fregellae-razed'], 'paestum-273': ['paestum-paterae', 'paestum-ships'], 'alba-fucens-303': ['alba-refuses', 'alba-punished'], 'sicily-agyrium': ['verres-trial'] });
+const byDate = (a, b) => when(b).yearBCE - when(a).yearBCE || when(a).at - when(b).at, when = e => ({ yearBCE: e.yearBCE, at: e.at, ...SUN[e.id] });
+const localLists = new Map();
+/** The dated entries of a campaign's own town, in the order in which it hears them. */
+export function localChronicle(w) {
+  const { scenario, constitutionRevision } = w.options, key = `${scenario}/${constitutionRevision ?? ''}`; let list = localLists.get(key);
+  if (!list) { list = LOCAL_CHRONICLE.filter(e => e.places.includes(scenario) && !(constitutionRevision && OWN_STORY[scenario]?.includes(e.id))); if (constitutionRevision) list.sort(byDate); localLists.set(key, list); }
+  return list;
+}
+/** When an entry happened, in days of this campaign, and how many days later or earlier the town hears of it. A governed town hears of everything as fast as a letter: from two to eight days. */
+export function chronicleTiming(w, e) {
+  const { yearBCE, at } = w.options.constitutionRevision ? when(e) : e, scheduledDay = (w.startYearBCE - yearBCE) * YEAR + at;
+  if (w.options.constitutionRevision) return { scheduledDay, jitter: 2 + roll(w, 'news-travels', yearBCE * YEAR + at, 7) };
+  return { scheduledDay, jitter: w.historyMode !== 'grounded' ? 0 : e.places ? roll(w, 'living-local-news', localChronicle(w).indexOf(e), 41) - 20 : roll(w, 'living-news', CHRONICLE.indexOf(e), 41) - 20 };
+}
 const hasLocal = w => w.options.chronicleRevision === CHRONICLE_REVISION;
 
 export const HONOURS = Object.freeze([
@@ -308,7 +333,7 @@ const honoursFor = w => w.constitution ? deedsFor(w) : [...HONOURS, ...deedsFor(
 const HONOUR_IDS = [...HONOURS, ...DEEDS].map(h => h.id);
 
 const int = (n, min = 0, max = Number.MAX_SAFE_INTEGER) => Number.isSafeInteger(n) && n >= min && n <= max;
-const dayOf = (w, e) => (w.startYearBCE - e.yearBCE) * YEAR + e.at;
+const dayOf = (w, e) => chronicleTiming(w, e).scheduledDay;
 
 export function createLiving(w) {
   evidenceProfileOf(w);
@@ -440,49 +465,36 @@ function applyEffects(w, ctx, effects = {}) {
   if (effects.seas) for (const r of w.routes) if (r.type === 'sea' || r.type === 'river') r.capacity += 100;
 }
 
-function chronicle(w, ctx) {
-  const L = w.living;
-  if (w.historyMode === 'counterfactual') return;
-  while (L.news < CHRONICLE.length) {
-    const e = CHRONICLE[L.news];
-    const jitter = w.historyMode === 'grounded' ? roll(w, 'living-news', L.news, 41) - 20 : 0;
-    if (dayOf(w, e) + jitter > w.day) break;
-    L.news++;
-    if (e.war !== undefined) {
-      if (e.war && !L.war) { L.war = e.war; L.warStart = w.day; }
-      else if (e.war === null && L.war) { L.war = null; L.wars++; }
-    }
-    applyEffects(w, ctx, e.effects);
-    const provenance = chronicleReportProvenance(w, e, dayOf(w, e), jitter);
-    const severity = e.kind === 'war' ? 'significant' : 'info';
-    // Preserve the exact legacy report call; only the explicit new profile emits
-    // a fifth argument for sim.report to persist (see evidence-integration.md).
-    if (provenance) ctx.report('politics', e.title, e.text, severity, provenance);
-    else ctx.report('politics', e.title, e.text, severity);
-    if (e.petition) offer(w, ctx, e.petition);
+/** A campaign saved before the news had its days by the sun: reports that carry another day than the one now known are dropped, and what is past by now counts as told. */
+export function redateNews(w, valid) {
+  if (!w.living || w.historyMode === 'counterfactual') return; const L = w.living;
+  w.events = w.events.filter(e => !Object.hasOwn(e, 'provenance') || valid(e));
+  for (const [list, mark] of [[CHRONICLE, 'news'], ...(hasLocal(w) ? [[localChronicle(w), 'local']] : [])]) for (; L[mark] < list.length; L[mark]++) {
+    const e = list[L[mark]], { scheduledDay, jitter } = chronicleTiming(w, e); if (scheduledDay + jitter > w.day) break;
+    if (e.war && !L.war) { L.war = e.war; L.warStart = w.day; } else if (e.war === null && L.war) { L.war = null; L.wars++; }
   }
-  if (!hasLocal(w)) return;
-  const list = localChronicle(w);
-  while (L.local < list.length) {
-    const e = list[L.local];
-    const jitter = w.historyMode === 'grounded' ? roll(w, 'living-local-news', L.local, 41) - 20 : 0;
-    if (dayOf(w, e) + jitter > w.day) break;
-    L.local++;
-    if (e.war !== undefined) {
-      if (e.war && !L.war) { L.war = e.war; L.warStart = w.day; }
-      else if (e.war === null && L.war) { L.war = null; L.wars++; }
-    }
+}
+/** Tells what has happened by today, first of the world and then of the town. */
+export function chronicle(w, ctx) {
+  if (w.historyMode === 'counterfactual') return;
+  tell(w, ctx, CHRONICLE, 'news'); if (hasLocal(w)) tell(w, ctx, localChronicle(w), 'local');
+}
+function tell(w, ctx, list, mark) {
+  const L = w.living;
+  while (L[mark] < list.length) {
+    const e = list[L[mark]], { scheduledDay, jitter } = chronicleTiming(w, e); if (scheduledDay + jitter > w.day) return;
+    L[mark]++;
+    if (e.war && !L.war) { L.war = e.war; L.warStart = w.day; } else if (e.war === null && L.war) { L.war = null; L.wars++; }
     applyEffects(w, ctx, e.effects);
-    const provenance = chronicleReportProvenance(w, e, dayOf(w, e), jitter);
-    const severity = e.kind === 'war' ? 'significant' : 'info';
-    if (provenance) ctx.report('politics', e.title, e.text, severity, provenance);
-    else ctx.report('politics', e.title, e.text, severity);
+    // Only the evidence profile adds a fifth argument, which the report keeps.
+    const provenance = chronicleReportProvenance(w, e, scheduledDay, jitter);
+    ctx.report('politics', e.title, e.text, e.kind === 'war' ? 'significant' : 'info', ...(provenance ? [provenance] : []));
     if (e.petition) offer(w, ctx, e.petition);
   }
 }
 
-/** The tributum was a tax on Roman citizens. A Latin colony or an ally pays its own soldiers, and a garrison is fed, not taxed. */
-const taxed = w => !w.constitution || ['roman-colony', 'municipium'].includes(recordOf(w).status);
+/** The tributum was a tax on Roman citizens, not raised between 167 and 43 (Cicero, On Duties 2.76; Plutarch, Aemilius 38). A Latin colony or an ally pays its own soldiers, and a garrison is fed, not taxed. */
+const taxed = w => { if (!w.constitution) return true; const year = w.startYearBCE - Math.floor(w.day / YEAR); return recordOf(w).status === 'roman-colony' && (year > 167 || year <= 43); };
 function offer(w, ctx, kind) {
   const { choice } = ctx;
   if (kind === 'requisition') ctx.addDecision('requisition', 'The legions need grain', `Commissaries ask the town for grain${w.living.war ? ` for the ${w.living.war}` : ''}. Supply is not compulsory, but loyalty is remembered in Rome.`, [
@@ -602,7 +614,7 @@ function wartime(w, ctx) {
   // Sicilians were not Roman citizens and paid no tributum: with the local chronicle,
   // a Sicilian town is asked for purchased grain (frumentum) instead.
   if (roll(w, 'living-war', w.day, 8)) return;
-  const spare = hasLocal(w) && w.options.scenario === 'sicily-agyrium' ? 'frumentum' : 'tributum';
+  const spare = hasLocal(w) && sicilian(w) ? 'frumentum' : 'tributum';
   offer(w, ctx, roll(w, 'living-war-kind', w.day, 2) || spare === 'tributum' && !taxed(w) ? 'requisition' : spare);
 }
 
@@ -611,7 +623,7 @@ export function monthlyLiving(w, ctx) {
   demography(w, ctx);
   migration(w, ctx);
   reconcileAges(w.living, w.population);
-  chronicle(w, ctx);
+  if (!w.options.constitutionRevision) chronicle(w, ctx);    // a governed town hears of things on the day (closeDay)
   wartime(w, ctx);
   census(w, ctx);
   honours(w, ctx);

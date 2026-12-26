@@ -17,18 +17,20 @@ import { notYours } from './polity/state.js';
 export const BATTLE_ORDER = 'battle.fight', PURSUE_ORDER = 'battle.pursue', MEND_ORDER = 'battle.mend', RANSOM_ORDER = 'battle.ransom';
 /** Days a band laden with plunder camps within reach; days its captives can still be bought back; timber and coins for a new gate. */
 export const CAMP_DAYS = 4, RANSOM_DAYS = 60, GATE = Object.freeze({ timber: 12, coins: 20 }), MAX_ORDERS = 80, RANSOM = 25;
-export const hasBattles = w => !!w.peers;
+const hasBattles = w => !!w.peers;
 export const beginBattles = () => ({ gates: [], camp: null, captives: null, last: null });
 const roles = w => { const b = getBuildings(w); return t => t.building ? b[t.building.type]?.role ?? 'other' : ''; };
 const centre = t => [t.x * 100 + 50, t.y * 100 + 50];
 export const placeOf = w => w.geography?.placeId;
 
+/** Ladders and rams belong to armies. Bandits and pirates come before first light, two times in three, and make for a gate. */
+export const byNight = (w, t) => !!w.constitution && ['brigands', 'pirates'].includes(t?.kind) && dice(w, 'by-night', t.id, 3) > 0;
 /** Every body of men that would stand against a band, by name: `[id, men, arms]`; with no band, those who would stand at the town. */
 export function menAgainst(w, t) {
   const r = w.settlement.realm, field = t?.target === 'estate', part = Object.fromEntries(defenceParts(w, t)), sworn = 12 * w.peers.towns.filter(n => n.pact > w.day && n.mood === 'well').length, sally = t?.sally ?? 0;
   const muster = [['muster', t?.prepared === 'muster' ? Math.min(60, Math.max(20, Math.floor(w.baseLabor / 5))) : 0, 'militia'], ['friends', t?.prepared === 'allies' ? 30 : 0, 'ally'], ['sally', sally, 'sally']];
-  // Out in the fields stand only those who were sent there. At the town, everybody who is in it: ten men are always on watch, and one labourer in twelve has a spear at home and comes running.
-  return (field ? muster : [['garrison', Math.max(0, r.garrison - sally), 'garrison'], ['base', working(w, ['tower', 'barracks']) * 6, 'garrison'], ['army', part.army, 'garrison'], ['warship', part.warship, 'garrison'], ['watch', 10 + Math.floor(w.baseLabor / 12), 'militia'], ['tumultus', part.tumultus, 'militia'], ['enrolled', part.enrolled, 'militia'],
+  // Out in the fields stand only those who were sent there. At the town, everybody who is in it: ten men are always on watch, and one labourer in twelve has a spear at home and comes running; in the dark, when nobody has given the alarm, one in thirty.
+  return (field ? muster : [['garrison', Math.max(0, r.garrison - sally), 'garrison'], ['base', working(w, ['tower', 'barracks']) * 6, 'garrison'], ['army', part.army, 'garrison'], ['warship', part.warship, 'garrison'], ['watch', 10 + Math.floor(w.baseLabor / (byNight(w, t) && !alarm(w, t) ? 30 : 12)), 'militia'], ['tumultus', part.tumultus, 'militia'], ['enrolled', part.enrolled, 'militia'],
     ['auxilia', part.auxilia, 'ally'], ['relief', part.relief, 'ally'], ['allies', part.allies, 'ally'], ['villages', part.villages, 'ally'], ['sworn', sworn, 'ally'], ...muster]).filter(([, n]) => n > 0);
 }
 /** The same as the fight takes them: how many of each arm, how well armed and how forewarned. */
@@ -70,7 +72,7 @@ const forumOf = (w, role) => { const f = w.map.tiles.find(p => role(p) === 'foru
 export function fightOf(w, t) {
   const role = roles(w), ground = groundFor(w), forum = forumOf(w, role), field = t.target === 'estate', farm = field ? w.map.tiles.filter(p => p.estateId === t.site) : [], quay = t.target === 'coast' && w.map.tiles.find(p => ['harbor', 'landing', 'emporium', 'fishery'].includes(role(p)));
   const aim = farm.length ? centre(farm[farm.length >> 1]) : quay ? centre(quay) : forum, from = comingFrom(w, t, ground, aim), town = defenders(w, t), far = p => { const [x, y] = centre(p); return (x - from[0]) ** 2 + (y - from[1]) ** 2; };
-  return createFight({ ground, foe: { kind: t.kind, count: t.strength, from, field }, town, sites: sitesOf(w, t, role, from), forum, muster: farm.length ? centre(farm.reduce((a, b) => far(b) < far(a) ? b : a)) : forum, seed: dice(w, 'battle', t.id * 64 + w.day % 64, 2147483647) });
+  return createFight({ ground, foe: { kind: t.kind, count: t.strength, from, field, ladders: !w.constitution }, town, sites: sitesOf(w, t, role, from), forum, muster: farm.length ? centre(farm.reduce((a, b) => far(b) < far(a) ? b : a)) : forum, seed: dice(w, 'battle', t.id * 64 + w.day % 64, 2147483647) });
 }
 /** The attack on a camp that has not yet broken up. */
 export function pursuitOf(w, men) {
@@ -144,7 +146,7 @@ export function settle(w, t, ctx, orders = []) {
     ctx.report('region', field ? 'The band is caught in the fields' : 'Raiders driven off', `${dead}${gates}${fires}`, 'significant');
   } else {
     world.repute = Math.max(0, world.repute - 8); shut(t.from, t.kind === 'pirates' ? 45 : 25); bump(w, [heads ? -5 : -3, -3, 0]);
-    ctx.report('region', field ? 'An estate is plundered' : t.kind === 'pirates' ? 'Pirates strike' : t.kind === 'foragers' ? 'Foragers strip the countryside' : 'Raiders are in the streets', `The ${t.kind} fell on ${where} and carried off ${lost.join(', ') || 'little'}. ${dead}${gates}${fires}${w.battles.camp?.day === w.day ? ` They are camped within sight, and will be gone in ${CAMP_DAYS} days.` : ''}`, 'urgent');
+    ctx.report('region', field ? 'An estate is plundered' : t.kind === 'pirates' ? 'Pirates strike' : t.kind === 'foragers' ? 'Foragers strip the countryside' : 'Raiders are in the streets', `The ${t.kind} fell on ${where}${byNight(w, t) ? ' before first light' : ''} and carried off ${lost.join(', ') || 'little'}. ${dead}${gates}${fires}${w.battles.camp?.day === w.day ? ` They are camped within sight, and will be gone in ${CAMP_DAYS} days.` : ''}`, 'urgent');
   }
   ctx.refresh();
 }

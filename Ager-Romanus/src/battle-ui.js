@@ -1,6 +1,6 @@
 // The fight as it is played: over the live map or in the street, with three bodies of men to command. Every order is noted with the
 // step it was given at; when it is over the orders are entered in the journal and the rules fight the same fight again from them.
-import { BATTLE_ORDER, CAMP_DAYS, GATE, MEND_ORDER, PURSUE_ORDER, RANSOM_ORDER, atTheWall, fightOf, mend, priceOf, pursue, pursuers, pursuitOf, ransom } from './battle.js';
+import { BATTLE_ORDER, byNight, CAMP_DAYS, GATE, MEND_ORDER, PURSUE_ORDER, RANSOM_ORDER, atTheWall, fightOf, mend, priceOf, pursue, pursuers, pursuitOf, ransom } from './battle.js';
 import { GROUPS, ORDERS, STEP_SECONDS, command, outcome, resolve, standing, step } from './combat.js';
 import { THREAT_NAMES, targetOf } from './settlement-world.js';
 import { StageSound } from './stage/stage-sound.js';
@@ -25,16 +25,17 @@ export function battleOrder(w, action, el, { issue, notify }) {
 export function runBattle(w, kind, { renderer, issue, settings, sound, walking, onDone }) {
   if (session) return; const t = kind === 'defend' ? atTheWall(w) : null, camp = kind === 'pursue' ? w.battles?.camp : null; if (!t && !camp) return;
   const root = document.createElement('section'); root.className = 'battle'; root.setAttribute('aria-label', 'The fight'); document.body.append(root); document.body.classList.add('fighting');
-  const noise = new StageSound(sound), orders = []; let fight = null, chosen = 'garrison', placing = false, speed = 0, last = 0, spare = 0, raf = 0, men = camp ? Math.max(5, pursuers(w)) : 0, shoutUntil = 0, ended = false;
+  const noise = new StageSound(sound), orders = []; let fight = null, chosen = 'garrison', placing = false, speed = 0, last = 0, spare = 0, raf = 0, dark = !camp && byNight(w, t), men = camp ? Math.max(5, pursuers(w)) : 0, shoutUntil = 0, ended = false;
   const send = list => issue(camp ? { type: PURSUE_ORDER, men, orders: list } : { type: BATTLE_ORDER, threat: t.id, orders: list });
-  const close = () => { cancelAnimationFrame(raf); noise.close(); renderer.battlefield?.play(null); root.remove(); document.body.classList.remove('fighting', 'placing'); session = null; onDone?.(); };
+  const close = () => { cancelAnimationFrame(raf); noise.close(); if (dark) renderer.setHour?.(null); renderer.battlefield?.play(null); root.remove(); document.body.classList.remove('fighting', 'placing'); session = null; onDone?.(); };
   const look = (x, y, span = 9) => { if (!walking()) renderer.focusPoint?.(x / 100, y / 100, span); };
   const make = () => camp ? pursuitOf(w, men) : fightOf(w, t);
   const counts = f => GROUPS.map(g => [g, f.men.filter(m => m.side === 'town' && m.group === g && !['dead', 'hurt', 'gone'].includes(m.state)).length]).filter(([, n]) => n);
+  if (dark) renderer.setHour?.(.004);
   function before() {
     fight = make(); chosen = counts(fight)[0]?.[0] ?? 'garrison'; const own = counts(fight), can = !!renderer.battlefield;
     root.innerHTML = `<div class="battle-card"><p class="stage-kicker">${camp ? 'The camp in the fields' : THREAT_NAMES[t.kind]}</p><h2>${camp ? `${camp.men} raiders, asleep round their fires` : `${t.strength} men, making for ${e(targetOf(w, t))}`}</h2>
-     <p>${camp ? `They have ${[camp.coins && `${camp.coins} coins`, camp.grain && `${camp.grain} grain`, camp.cattle && `${camp.cattle} cattle`, camp.captives && `${camp.captives} of our people`].filter(Boolean).join(', ')} with them, and will be gone in ${camp.until - w.day} days.` : `Against them: ${own.map(([g, n]) => `${NAMES[g].toLowerCase()} ${n}`).join(', ') || 'nobody'}. Every man on the map is a man of the town, and the fight decides who comes home.`}</p>
+     <p>${camp ? `They have ${[camp.coins && `${camp.coins} coins`, camp.grain && `${camp.grain} grain`, camp.cattle && `${camp.cattle} cattle`, camp.captives && `${camp.captives} of our people`].filter(Boolean).join(', ')} with them, and will be gone in ${camp.until - w.day} days.` : `${dark ? 'They come before first light, when the town is asleep. ' : ''}${w.constitution ? 'They have no ladders: they will make for a gate. ' : ''}Against them: ${own.map(([g, n]) => `${NAMES[g].toLowerCase()} ${n}`).join(', ') || 'nobody'}. Every man on the map is a man of the town, and the fight decides who comes home.`}</p>
      ${camp ? `<label>Men to take <b>${men}</b><input type="range" min="5" max="${Math.max(5, pursuers(w))}" value="${men}"></label>` : ''}
      <div class="stage-choices">${can ? `<button class="cta" data-do="lead">${ico('military', 22)} Lead them yourself</button>` : ''}<button data-do="captains">Leave it to the captains</button><button data-do="wait">${camp ? 'Let them go' : 'Not yet'}</button></div></div>`;
     const range = root.querySelector('input'); range?.addEventListener('input', () => { men = Number(range.value); root.querySelector('label b').textContent = men; });

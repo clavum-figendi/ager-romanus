@@ -21,7 +21,7 @@ export const TEAMS = Object.freeze({
   apulia: { name: 'Apulian bays', land: 'The plain of Apulia', text: 'The fastest on the straight, the hardest to turn.', cruise: 10.2, top: 15.0, wind: 1.02, grip: .97 },
   agrigentum: { name: 'Agrigentine blacks', land: 'Acragas, in Sicily', text: 'Quick round the posts. They hold the inside line.', cruise: 10.2, top: 14.0, wind: 1.06, grip: 1.12 }
 });
-export const DRIVERS = Object.freeze([
+const DRIVERS = Object.freeze([
   { name: 'Scorpus', nerve: .8, craft: .93 }, { name: 'Felix', nerve: .45, craft: .97 }, { name: 'Dama', nerve: .62, craft: .9 },
   { name: 'Eutyches', nerve: .3, craft: .94 }, { name: 'Menander', nerve: .7, craft: .88 }
 ]);
@@ -83,7 +83,7 @@ export function createRace({ seed = 240, laps = 7, team = 'rosea', player = 0, p
 
 const GRIP = 7.6;
 /** The pace a bend of this radius allows a team. */
-export const bendPace = (radius, grip = 1) => Math.sqrt(GRIP * grip * radius);
+const bendPace = (radius, grip = 1) => Math.sqrt(GRIP * grip * radius);
 /** The ground beside the bank is cut up by every wheel that hugs it. */
 const rutted = (race, d) => d < 3.2 ? .035 * Math.min(4, race.cars[race.order[0]].lap) * (1 - d / 3.2) : 0;
 

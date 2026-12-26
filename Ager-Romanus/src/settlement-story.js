@@ -2,6 +2,7 @@
 // Four named people want things from the town; dated arcs from each town's recorded history put
 // choices before the council; ordinary troubles arrive as petitions; yearly goals and a career rank
 // measure the magistrate. Every change goes through journaled petitions or the monthly step.
+import { charterOf, sicilian } from './founding.js';
 import { clamp, roll } from './kernel.js';
 import { builtTiles, functioning } from './built.js';
 import { getBuildings } from './content.js';
@@ -102,7 +103,7 @@ export const AGENDAS = Object.freeze({
 export function nameOf(w, role) {
   const actor = ROLES[role].actor && w.society.actors.find(a => a.id === ROLES[role].actor);
   if (actor) return actor.name;
-  return role === 'patron' ? PATRON_LINES[w.options.scenario]?.[patronIndex(w)][1] ?? 'Publius Aelius' : w.options.scenario === 'sicily-agyrium' ? 'Heraclius of Syracuse (composite)' : 'Lucius Ofellius (composite)';
+  return role === 'patron' ? PATRON_LINES[w.options.scenario]?.[patronIndex(w)][1] ?? 'Publius Aelius' : sicilian(w) ? 'Heraclius of Syracuse (composite)' : 'Lucius Ofellius (composite)';
 }
 function markOf(w, agenda) {
   if (agenda === 'loyalty') return (w.living?.served ?? 0) + w.stats.levied;
@@ -240,8 +241,10 @@ export const ARCS = Object.freeze([
   { id: 'ostia', title: 'Ostia in the Hannibalic war', places: OSTIA, stages: [{ kind: 'ostia-oath', yearBCE: 207, at: 70 }, { kind: 'great-mother', yearBCE: 204, at: 25 }] },
   { id: 'foundation', title: 'Founding the colony', places: ['generated-colony'], stages: [{ kind: 'survey', day: 30 }] },
 ]);
+/** What the matters of a governed town tell in their own way (polity/matters.js, polity/fates.js) is not told twice. */
+const TOLD_THERE = new Set(['apronius', 'cicero', 'verdict', 'latin-revolt', 'ostia-oath']);
 const dueDay = (w, s) => s.day ?? (w.startYearBCE - s.yearBCE) * YEAR + s.at;
-const arcsFor = w => ARCS.filter(a => a.places.includes(w.options.scenario));
+const arcsFor = w => ARCS.filter(a => a.places.includes(w.options.scenario) && (a.id !== 'foundation' || charterOf(w.options)?.founds !== false));
 const arcDef = id => ARCS.find(a => a.id === id);
 function picked(w, id, choice) { return w.settlement.story.arcs.find(a => a.id === id)?.picks.includes(choice) ?? false; }
 const OUTCOMES = {
@@ -363,7 +366,8 @@ export function monthlyStory(w, ctx) {
     const stages = arcDef(a.id).stages;
     while (!a.pending && a.stage < stages.length && w.day >= dueDay(w, stages[a.stage])) {
       const s = stages[a.stage];
-      if (s.outcome) { OUTCOMES[s.outcome](w, ctx); a.stage++; }
+      if (w.constitution && TOLD_THERE.has(s.kind ?? s.outcome)) a.stage++;
+      else if (s.outcome) { OUTCOMES[s.outcome](w, ctx); a.stage++; }
       else if (addPetition(w, s.kind, ctx)) a.pending = true;
       else break;
     }

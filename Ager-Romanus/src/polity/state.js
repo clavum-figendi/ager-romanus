@@ -13,8 +13,9 @@ const BY_ID = new Map(RECORDS.map(c => [c.id, c]));
 export const governed = w => !!w.constitution;
 /** The record of an opening. An imagined colony has one for each charter. */
 export function recordFor({ scenario, founding }, startBCE, content = null) {
-  const key = founding?.charter === 'latin' ? `${scenario}-latin` : scenario;
-  return [...RECORDS, ...(content?.government?.constitutions ?? [])].find(c => c.scenario === key && c.startBCE === startBCE) ?? null;
+  // An imagined town has one record for each kind, whatever the year.
+  if (founding) return RECORDS.find(c => c.scenario === (founding.charter === 'citizen' ? scenario : `${scenario}-${founding.charter}`)) ?? null;
+  return [...RECORDS, ...(content?.government?.constitutions ?? [])].find(c => c.scenario === scenario && c.startBCE === startBCE) ?? null;
 }
 /** The record in force: the game's own, or one that came with a content pack. */
 export const recordOf = w => BY_ID.get(w.constitution.id) ?? w.content.government.constitutions.find(c => c.id === w.constitution.id);
@@ -41,7 +42,7 @@ export const yearNow = w => w.startYearBCE - Math.floor(w.day / YEAR);
 
 // ── People in office ──
 export const personOf = (w, id) => w.people.find(p => p.id === id) ?? null;
-export const nameOf = (w, id) => personOf(w, id)?.name ?? (id ? titleOf(w, id) : '');
+export const nameOf = (w, id) => personOf(w, id)?.name ?? (/^[a-z]\d+$/.test(id ?? '') ? 'a man who is dead' : id ? titleOf(w, id) : '');
 /** You are the head of your house, whoever that is today. */
 export const you = w => `h${w.settlement.realm.house.head}`;
 export const HOUSE = 'house:you';
@@ -71,16 +72,28 @@ export function actorFor(w, ids, not = null) {
   for (const id of ids) if (isOffice(w, id)) { const h = holdersOf(w, id).find(x => x.holder !== not && inTown(w, x.holder)) ?? holdersOf(w, id).find(x => x.holder !== not); if (h) return h.holder; }
   return null;
 }
-/** Who settles an affair, in words: "The council", "Lucius Titius, chief magistrate". */
+/** A title with "the" before it, whatever it begins with. */
+export const theTitle = (w, id) => titleIn(w, id).replace(/^(?!the |an? )/, 'the ');
+/** Who settles an affair, in words: "the council", "the chief magistrate Lucius Titius". */
 export function whoDecides(w, affair) {
   const ids = affairs(w)[affair].decide;
   if (!ids.length) return 'nobody here';
-  return ids.map(id => isOffice(w, id) && holdersOf(w, id)[0] ? `${nameOf(w, holdersOf(w, id)[0].holder)}, ${titleIn(w, id)}` : titleIn(w, id)).join(' and ');
+  return ids.map(id => isOffice(w, id) && holdersOf(w, id)[0] ? `${theTitle(w, id)} ${nameOf(w, holdersOf(w, id)[0].holder)}` : theTitle(w, id)).join(' and ');
 }
+/** Whoever has a matter on his table, in words. */
+export const ownerName = (w, id) => personOf(w, id)?.name ?? (isOffice(w, id) || bodyDef(w, id) ? theTitle(w, id) : 'somebody else');
+/** Whether a verb after `whoDecides` is in the plural: several who must agree, or a body named in the plural (the decurions, the colonists). */
+const several = (w, affair) => { const ids = affairs(w)[affair].decide; return ids.length > 1 || ids.length === 1 && !isOffice(w, ids[0]) && many(theTitle(w, ids[0])); };
+/** Whether a body is named in the plural. */
+export const many = title => /^the .*s$/i.test(title.split(/ (?:of|in|at) /)[0]);
+/** The same as a clause: "the council decides", "the decurions decide", or "you decide" where it is your office alone. */
+export const settles = (w, affair, verb = 'decide') => { const [id, more] = affairs(w)[affair].decide; return id && !more && isOffice(w, id) && holdersOf(w, id)[0]?.holder === you(w) ? `you ${verb}` : `${whoDecides(w, affair)} ${verb}${several(w, affair) ? '' : 's'}`; };
 /** Why somebody without the office cannot do a thing: whose it is. Null in a town that one magistrate rules by himself, which keeps its own words. */
 export function notYours(w, affair) {
   if (!w.constitution) return null;
-  const a = affairs(w)[affair]; return `${a.carryOut.length ? `This is for ${a.carryOut.map(id => titleIn(w, id).replace(/^(?!the )/, 'the ')).join(' or ')}` : 'Nobody here does this'}; ${whoDecides(w, affair)} ${a.decide.length === 1 && !/s$|^the \w+s\b/.test(whoDecides(w, affair)) ? 'decides' : 'decide'}.`;
+  const a = affairs(w)[affair]; if (!a.decide.length && !a.carryOut.length) return 'Nobody here does this.';
+  if (a.decide.length === 1 && a.carryOut.includes(a.decide[0])) return `This is for ${whoDecides(w, affair)}.`;
+  return `${a.carryOut.length ? `This is for ${a.carryOut.map(id => theTitle(w, id)).join(' or ')}` : 'Nobody here does this'}; ${settles(w, affair)}.`;
 }
 export const AFFAIR_NAMES = Object.freeze({ spend: 'Public money', works: 'Public works', lease: 'Public land', market: 'Market and dealers', tax: 'Special levies', coin: 'Coinage', levy: 'Soldiers for Rome', alarm: 'Defence of the town', foreign: 'War, peace and envoys', justice: 'Lawsuits', capital: 'Trials for life or property', elections: 'Elections', census: 'The rolls', admission: 'New settlers', rites: 'Rites and festivals' });
 /** A duty is in force only while the one it is owed to is there. */

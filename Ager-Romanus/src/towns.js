@@ -8,6 +8,7 @@
 // ([type, capacity, travelDays] for routes 4–7), map (an atlas id whose maker is hand-written, or a
 // declarative spec read by siteMap in frontier-maps.js and frontier_maps.rs).
 // No imports: the map, content and rules modules all read this registry, so it must load first.
+import { charterOf } from './founding.js';
 const deepFreeze = v => { if (v && typeof v === 'object') { Object.values(v).forEach(deepFreeze); Object.freeze(v); } return v; };
 
 const latin = 'Latin colonial magistracy';
@@ -483,7 +484,7 @@ export const SCENARIO_HOUSES = Object.freeze({ colony: OSTIA_HOUSES, harbor: OST
 /** Names that do not belong to a town at its date, and who stands there instead. The older rules, which the Rust core shares, keep the first list. */
 const RENAMED = Object.freeze({ 'aquileia-181': { 'Titus Annius': 'Lucius Carminius' }, 'puteoli-194': { 'Titus Annius': 'Publius Avianius' }, 'corinth-44': { 'Gnaeus Babbius': 'Lucius Aeficius' } });
 /** The leading houses of a campaign’s town. */
-export const leadingHouses = w => { const swap = w.options.constitutionRevision ? RENAMED[w.options.scenario] : null, list = housesFor(w.options.scenario); return swap ? list.map(([name, ...rest]) => [swap[name] ?? name, ...rest]) : list; };
-export const housesFor = id => townOf(id)?.houses ?? (Object.hasOwn(SCENARIO_HOUSES, id) ? SCENARIO_HOUSES[id] : []);
+export const leadingHouses = w => { const own = charterOf(w.options)?.houses; if (own) return own; const swap = w.options.constitutionRevision ? RENAMED[w.options.scenario] : null, list = housesFor(w.options.scenario); return swap ? list.map(([name, ...rest]) => [swap[name] ?? name, ...rest]) : list; };
+const housesFor = id => townOf(id)?.houses ?? (Object.hasOwn(SCENARIO_HOUSES, id) ? SCENARIO_HOUSES[id] : []);
 /** Towns whose maps are read from a declarative spec (the others have hand-written makers). */
 export const SITE_ATLASES = Object.freeze(Object.fromEntries(Object.values(TOWNS).filter(t => t.map).map(t => [t.atlas, t.place])));

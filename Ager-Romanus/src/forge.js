@@ -215,7 +215,7 @@ const fragmentBody = `
 `;
 const BEDROCK = SURFACES.karst;
 /** The rock of the place, shared by its boulders and by the ground: limestone, tuff, slaty rock or river gravel. */
-export const bedrock = { forgeBedrock: { value: BEDROCK.layer }, forgeScale: { value: 10 / BEDROCK.metres }, forgeRelief: { value: BEDROCK.depth * 1024 / BEDROCK.metres } };
+const bedrock = { forgeBedrock: { value: BEDROCK.layer }, forgeScale: { value: 10 / BEDROCK.metres }, forgeRelief: { value: BEDROCK.depth * 1024 / BEDROCK.metres } };
 export function setBedrock(name) {
   const { layer, metres, depth } = SURFACES[name], { groundScale, groundDepth, groundLayer } = forgeGround.uniforms;
   bedrock.forgeBedrock.value = groundLayer.value[3] = layer; bedrock.forgeScale.value = groundScale.value[3] = 10 / metres; bedrock.forgeRelief.value = groundDepth.value[3] = depth * 1024 / metres;

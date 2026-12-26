@@ -110,7 +110,7 @@ const HOWTO={
   WALK]]],
  ruled:harvest=>[
   ['How it works',[
-   ['clepsydra','A day has four parts','Reading is free. A word, a proposal or a decision takes one part; going to look takes two; a lawsuit or a long ride takes all four. <strong>Let the days pass</strong> runs on until somebody needs you. You are not meant to answer everything.','day'],
+   ['clepsydra','A day has four parts','Reading is free. A word, a proposal or a decision takes one part; going to look takes two; a lawsuit or a long ride takes all four; a harvest takes two whole days. <strong>Let the days pass</strong> runs on until somebody needs you. You are not meant to answer everything.','day'],
    ['petition','Matters come to the desk','Each says who began it, who must agree, who pays, who can stop it and who will answer for it, and what happens if you do nothing. Decide it, go and look, write, send somebody, or leave it.','desk'],
    ['eye','Going yourself','What you are told is somebody’s version. On the spot you see what nobody mentioned, and are given an answer that nobody else has.','desk'],
    ['milestone','Rules of your own','When you settle a matter, <strong>And always so</strong> makes it your rule: the next one like it is settled the same way without you, until you strike the rule out. People get used to rules, and adapt to them.','desk'],
@@ -118,7 +118,7 @@ const HOWTO={
   ]],
   ['Governing',[
    ['council','Money waits for a decree','Public coin and grain move only when they have been voted. Bring a proposal, see who could be moved, then let the council decide. What you brought stays yours to carry out.','government'],
-   ['tools','Works are let by contract','Choose a building, then public ground for it. Bids come in on the next market day; half is paid at once, half when you approve the work. Streets are laid by the town’s own people: drag from one end to the other.','government'],
+   ['tools','Works are let by contract','The engineer names a site: whose ground it is, how many doors it serves, what it takes in coins and hands and who will thank you. Take his plan, mend what stands already, or choose the ground yourself on the map. Bids come in on the next market day; half is paid at once, half when you approve the work. Streets are laid by the town’s own people.','government'],
    ['laurel','Office is a year, a name lasts','Names are given in forty days before the vote. Greet those who bring friends, promise only what you can keep, and find somebody to stand beside you. Losing leaves you your seat, your land and your friends.','government'],
    ['basilica','Judge, advocate, accused','You may be asked to judge, to speak for somebody, or to answer for what you did. Accusations point at something real. Proof, character and whoever sits on the bench decide.','desk'],
    ['rostra','Speeches','You speak in five parts, in one of three voices. The crowd knows how things stand, and so does your rival. Whatever you promise is given a date.','stage'],
@@ -126,7 +126,7 @@ const HOWTO={
   ['Bread and land',[
    ['bread','Bread',`Farms sell what they can spare on market days, and dealers come when the price is worth the voyage. If somebody goes hungry, the books say who, whether money or supply is missing, and what could be proposed.${harvest}`,'books'],
    ['estate','Your own land','You live from three fields, not from the town. Write to the steward before the sowing, decide what becomes of the crop, and look at the reasons when a field disappoints.','estate'],
-   ['hinterland','The country','Most people live outside the wall. What you hear from there is old and a little kinder than the truth. Ride out and see.','country'],
+   ['hinterland','The country','Most people live outside the wall. What you hear from there is old and a little kinder than the truth. Ride out and see. In the week before the harvest you may stay for it: more comes in where you stand by.','country'],
    ['health','Sickness','People see where it is and guess why. Go and look before you spend money: low ground, a bad well and a lodged army are cured differently.','people'],
   ]],
   ['People',[
@@ -139,8 +139,8 @@ const HOWTO={
    ['region','Next door','Each neighbour has somebody who speaks for it, a rival, and a wish. Learn them, keep your word, and they will help you in a bad year.','region'],
    ['ship','Merchants','You own no ships. Lend on somebody else’s voyage, or go along. A loan is lost with the ship.','realm:trade'],
    ['rome','Rome','Rome is as far away as it was. You need letters from the town, a man to bring you in, and time to wait.','realm:rome'],
-   ['route','Leaving town','Before you go, read who acts for you and what falls due while you are away.','journeys'],
-   ['shield','Watch and wall','Bands and pirates are seen before they come. Look at who would stand at the wall, by day and by night. You may take command yourself. <kbd>X</kbd> takes you to the next alarm.','posts'],
+   ['route','Leaving town','Before you go, read who acts for you and what falls due while you are away. Not every road is safe. An officer at a post needs orders before he goes far.','journeys'],
+   ['shield','Watch and wall','Bands and pirates are seen before they come. They like the hour before dawn, carry no ladders and make for a gate. Look at who would stand there, by day and by night. You may take command yourself. <kbd>X</kbd> takes you to the next alarm.','posts'],
   ]],
   ['Reading the page',[
    ['info','How sure is this?','● is attested for this town and time, ◐ inferred from other towns or later sources, ○ invented. Open a mark for its source. The Compendium explains every part of the game with its evidence.','history'],

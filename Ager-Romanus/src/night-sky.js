@@ -103,7 +103,7 @@ export const poleDistance = (name, year) => 90 - starOfDate(name, year).dec / RA
 export const siderealTime = (day, sunHourAngle) => equatorial(sunLongitude(day)).ra + sunHourAngle;
 
 /** The rotation from the equator of date to the local horizon (north -Z, east +X, up +Y), row by row. */
-export function horizonMatrix(latitude, sidereal) {
+function horizonMatrix(latitude, sidereal) {
   const sp = Math.sin(latitude * RAD), cp = Math.cos(latitude * RAD), sl = Math.sin(sidereal), cl = Math.cos(sidereal);
   return [-sl, cl, 0, cp * cl, cp * sl, sp, sp * cl, sp * sl, -cp];
 }

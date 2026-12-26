@@ -5,7 +5,7 @@ import { localDay } from './local-weather.js';
 const SEASON = Object.freeze([12, -22, 4, 14]), MEMORY = 12, LOW = 72, HIGH = 138;
 let last = { seed: null, day: -1, place: null, outlook: '', level: 100 };
 /** The river against its usual height, 100: the season and the last twelve days of rain and sun. */
-export function riverLevel(w) {
+function riverLevel(w) {
   const place = w.geography?.placeId ?? w.options.scenario;
   if (last.day === w.day && last.seed === w.seed && last.place === place && last.outlook === w.weather) return last.level;
   let level = 100 + SEASON[Math.floor(w.day % 360 / 90)];

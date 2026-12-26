@@ -35,6 +35,15 @@ export function hasRoadAccess(map,tileId,reached=connectedRoads(map)){
  const t=map.tiles[tileId];if(!t)return false;if(reached.has(tileId))return true;
  const W=map.width;return (t.x>0&&reached.has(tileId-1))||(t.x<W-1&&reached.has(tileId+1))||(t.y>0&&reached.has(tileId-W))||(t.y<map.height-1&&reached.has(tileId+W));
 }
+/** The street that is missing: the shortest run of open public ground from the streets that are there to the nearest of `targets` that has none, as parcel ids to be paved in order. */
+export function missingStreet(map,targets,reached=connectedRoads(map)){
+ const W=map.width,tiles=map.tiles,beside=id=>{const {x,y}=tiles[id],out=[];if(x>0)out.push(id-1);if(x<W-1)out.push(id+1);if(y>0)out.push(id-W);if(y<map.height-1)out.push(id+W);return out;};
+ const open=id=>{const t=tiles[id];return t.owner==='public'&&!t.building&&!t.road&&t.terrain!=='water'&&t.estateId===undefined;},goals=new Set(targets.filter(id=>!hasRoadAccess(map,id,reached)).flatMap(beside).filter(open));
+ if(!goals.size)return [];
+ const from=new Map(),queue=[...reached];
+ for(let i=0;i<queue.length;i++)for(const id of beside(queue[i]))if(open(id)&&!from.has(id)){from.set(id,queue[i]);if(goals.has(id)){const path=[];for(let at=id;!reached.has(at);at=from.get(at))path.unshift(at);return path;}queue.push(id);}
+ return [];
+}
 // Validated origin buckets in stable id order (the order a per-node filter would give).
 function bucket(graph){
  validateGraph(graph);const outgoing=new Map(graph.nodes.map(n=>[n.id,[]]));

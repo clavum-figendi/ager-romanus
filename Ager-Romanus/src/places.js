@@ -13,7 +13,7 @@ export function journeyNumber(w, id) {
   return id === 'place:roma' ? ROME : PORTS.has(id) ? PORTS.get(id) + NEIGHBOURS : null;
 }
 /** The same place in the list of markets, which has no Rome of its own unless Rome is a neighbour. */
-export function marketNumber(w, id) { const near = w.neighbors.findIndex(n => slug(n.name) === id); return near >= 0 ? near : PORTS.has(id) ? w.neighbors.length + PORTS.get(id) : null; }
+function marketNumber(w, id) { const near = w.neighbors.findIndex(n => slug(n.name) === id); return near >= 0 ? near : PORTS.has(id) ? w.neighbors.length + PORTS.get(id) : null; }
 const NAMED = Object.freeze({ 'visit.go': ['to', journeyNumber], 'realm.voyage': ['market', marketNumber] });
 /** An order with its place written as a number. An unknown name is left as it is, and the ordinary check refuses it. */
 export function located(w, c) {

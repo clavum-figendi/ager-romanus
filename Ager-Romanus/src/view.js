@@ -75,7 +75,7 @@ export const prose = text => shown(text).replace(/^[a-z]/, c => c.toUpperCase())
 const REAL_PEOPLE = new Set(['Gaius Lutatius', 'Lucius Manlius', 'Gnaeus Cornelius Scipio', 'Quintus Minucius Thermus', 'Lucius Canuleius', 'Lucius Licinius Crassus', 'Gaius Julius Caesar', 'Claudius Marcellus', 'Apollodorus Pyragrus']);
 const bare = name => String(name ?? '').replace(/ \((?:composite|inferred|schematic)\)/g, '');
 /** Whether the sources name this person (as opposed to a typical figure the game invents). */
-export const isRealPerson = name => REAL_PEOPLE.has(bare(name));
+const isRealPerson = name => REAL_PEOPLE.has(bare(name));
 /**
  * A person's name for the screen. A real person is underlined and opens a reference search in a new tab, so their
  * history can be checked; an invented one is plain text. `real` forces the link (every consul in the Fasti is real);

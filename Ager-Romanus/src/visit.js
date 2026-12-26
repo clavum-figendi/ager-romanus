@@ -8,7 +8,9 @@ import { danger, WEATHER_RISK, monthOf } from './seaways.js';
 import { roll } from './kernel.js';
 import { changePublic, produceCommodity } from './logistics.js';
 import { warm, hasPeers } from './peers.js';
-import { ask, askIssue, waiting } from './polity/audience.js';
+import { ask, askIssue, credentials, waiting } from './polity/audience.js';
+import { recordOf, yourOffices } from './polity/state.js';
+import { plain } from './polity/voice.js';
 
 export const ROME = 90, LINGER = 8;
 const int = (v, a, b) => Number.isSafeInteger(v) && v >= a && v <= b;
@@ -49,7 +51,7 @@ export const ACTS = Object.freeze({
   capitol: { in: 'rome', at: 'temple', name: 'Sacrifice on the Capitol', text: 'A white ox to Jupiter for the town: priests +5, common households +2.', coins: 50, run: w => { bump(w, [2, 0, 5]); return 'The liver was clean. You have sent the news home already.'; } }
 });
 /** What an act is called and says in this campaign. */
-export const actWords = (w, act) => w.constitution && ACTS[act].governed || ACTS[act];
+export const actWords = (w, act) => { const said = w.constitution && ACTS[act].governed || ACTS[act]; return w.constitution ? { ...said, text: plain(said.text) } : said; };
 export const cargoPrice = (w, to) => Math.ceil(50 * w.logistics.market.prices[goodOf(w, to)] * 3 / 5);
 export function actIssue(w, act) {
   const v = arrived(w), a = ACTS[act];
@@ -65,6 +67,8 @@ export const go = Object.freeze({
     if (away(w)) return 'You are on the road already.';
     if (!w.authority.spend) return 'Only a sitting magistrate travels for the town.';
     const way = c.to < 4 && w.neighbors[c.to].name === 'Roma' ? null : journeyTo(w, c.to); if (!way) return 'There is no safe way there now.';
+    // An officer at a post answers to his commander for the place.
+    if (w.constitution && way.days > 3 && recordOf(w).status === 'command-post' && yourOffices(w).length && !credentials(w)) return 'An officer does not leave his post for so long without orders. Ask for envoys to be decreed, and go as one of them.';
     return w.treasury < way.coins ? `The journey costs ${way.coins} coins.` : '';
   },
   run(w, c, ctx) {
@@ -90,6 +94,12 @@ export function visitDay(w, ctx) {
   const name = homeOf(w, v.to);
   // A crossing is not a road: the wind may shut a ship in for days, in winter more often than not.
   if (w.constitution && v.home === null && w.day === v.arrive && journeyTo(w, v.to)?.legs.some(l => l.mode === 'sea') && roll(w, 'visit-wind', v.left, 1000) < WEATHER_RISK[monthOf(w.day)] * 8 && v.arrive - v.left < 90 && !w.constitution.hulls.includes(-v.left - 1)) { const wait = 2 + roll(w, 'visit-wait', v.left, 8); w.constitution.hulls = [...w.constitution.hulls, -v.left - 1].slice(-24); v.arrive += wait; ctx.report('politics', 'Shut in by the wind', `The master will not leave the roads. ${wait} more days, he says, and looks at the sky.`, 'info'); return; }
+  // Nor is a road only a road. A man with a servant and a mule is worth stopping, and most of all where the town is not feared.
+  const halfway = v.home === null ? v.left + Math.max(1, (v.arrive - v.left) >> 1) : null, legs = w.constitution && w.day === halfway ? journeyTo(w, v.to)?.legs : null;
+  if (legs?.some(l => l.mode === 'road') && roll(w, 'ambush', v.left, 100) < (w.settlement.world.repute < 40 ? 9 : 4) + (w.settlement.world.threats.some(t => t.kind === 'brigands') ? 6 : 0)) {
+    const purse = w.society.groups.find(g => g.id === w.society.actors.find(a => a.id === w.society.player).group), taken = Math.min(purse.wealth, 20 + roll(w, 'ambush-purse', v.left, 30)); purse.wealth -= taken; w.cohorts[0].wealth += taken; if (w.day < v.arrive) v.arrive++;
+    ctx.report('politics', 'Stopped at the ford', `Five men came out of the willows, and two more were behind you. They took ${taken ? `${taken} coins, ` : ''}your cloak and the mule, and one of them wished you a good journey.`, 'urgent');
+  }
   if (v.home === null && w.day === v.arrive) ctx.report('politics', `You are at ${name}`, kindOf(v.to) === 'rome' ? 'The road runs in between the tombs, and then the noise begins. You can walk down to the forum.' : kindOf(v.to) === 'port' ? 'The ship is tied up. You can go ashore.' : 'They have opened the gate for you. You can walk in.', 'significant');
   if (v.home === null && w.day >= v.arrive + LINGER && !(w.constitution && waiting(w))) turnBack(w, v);
   if (v.home !== null && w.day >= v.home) {

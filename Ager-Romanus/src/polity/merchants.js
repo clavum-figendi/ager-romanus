@@ -15,7 +15,7 @@ export const seedMerchants = w => {
   w.constitution.merchants = known.map((p, i) => ({ person: p.id, ship: sea && i !== 1, capital: 160 + roll(w, 'capital', i, 180), debt: 0, partners: known.filter((q, k) => k === (i + 1) % known.length).map(q => q.id), trips: 0, lost: 0, skips: 0 }));
   w.constitution.cargoes = [];
 };
-export const merchantOf = (w, id) => w.constitution.merchants.find(m => m.person === id) ?? null;
+const merchantOf = (w, id) => w.constitution.merchants.find(m => m.person === id) ?? null;
 export const atSea = (w, id) => w.constitution.cargoes.find(c => c.owner === id && c.state === 'under way') ?? null;
 /** The best voyage a shipmaster can see today: what is worth fetching, set against days and danger. */
 function venture(w, m) {

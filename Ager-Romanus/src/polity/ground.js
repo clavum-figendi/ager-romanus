@@ -22,6 +22,7 @@ const STATES = Object.freeze({
   'fregellae-209': { built: ['comitium', 'curia', 'wall'] }, 'fregellae-177': { built: ['comitium', 'curia', 'wall', 'baths', 'temple'] },
   'alba-209': { built: ['comitium', 'tower'] }, 'alba-167': { built: ['comitium', 'curia', 'tower', 'cistern'] }, 'alba-91': { built: ['comitium', 'curia', 'tower', 'cistern', 'basilica', 'macellum', 'temple'] },
   'paestum-216': { built: ['comitium', 'curia'] }, 'brundisium-200': { built: ['temple', 'barracks', 'wall'] }, 'placentia-190': { ruins: 11 }, 'aquileia-169': { built: ['curia'] },
+  'generated-mature': { built: ['curia', 'temple', 'warehouse', 'macellum'] }, 'generated-caesarian': { built: ['curia', 'warehouse', 'bakery'] }, 'generated-post': { built: ['wall', 'barracks', 'tower'] }, 'generated-greek': { built: ['theatre', 'curia', 'temple'] },
   'puteoli-105': { built: ['temple', 'harbor', 'warehouse', 'curia'] }, 'narbo-45': { built: ['curia', 'warehouse', 'bakery', 'tavern'] }, 'carthage-44': { ruins: 6 }, 'corinth-44': { ruins: 9 },
   'sinope-45': { built: ['harbor', 'shipyard', 'wall', 'curia'] }, 'agyrium-73': { built: ['theatre', 'curia', 'temple'] }, 'carteia-171': { built: ['wall'] },
 });
