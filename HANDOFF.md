@@ -1,5 +1,12 @@
 # Ager Romanus handoff
 
+## Situational sound (unreleased, on top of 4.1.0)
+
+* **Tune here:** `src/sound-routing.js`. `TOWN` (bed level, crossfade, night, rain, storm, scene), `SCORE` (level, fades, silence afterwards, order of precedence, and for each piece `dwell`, `fresh`, `rest`), `DETAIL` (thresholds, dwell, spacing, `trim` per recording), `SELECT` (level, lock, which touch for which trade).
+* **Who plays what:** `src/town-bed.js` the bed; `src/situation-score.js` the one piece of music and its silence, holding `RecordedScore` through `hold()` and `release()`; `Soundscape.lookClosely` and `select` in `src/audio.js` the close-ups and touches. `src/situations.js` reads fire, feast, crossing, pestilence, harvest and night from the record; the wall, the race, the play, the senate and a bargain call `sound.enterScene(name)` and the function it returns.
+* **Files:** `assets/situations` (59 Ogg, hashes in `intake.json`), embedded by `node tools/build-situation-sounds.mjs`. The build moves them out of the script and re-encodes them; `tests/situation-sounds.browser.mjs` checks that every bed is still whole to the frame.
+* **Not known:** nobody has listened to the mix. The levels are the pack's, evened out by measured loudness for eight close-ups. A speech in the forum has no piece of its own, because its timing is followed by ear.
+
 ## GitHub Pages
 
 Pages builds `main` with Jekyll on every push; nothing else is needed. `_config.yml` lists what is **not** published, `404.html` sends old addresses to the game. `play/version.json` names the published build; the script in `tools/hosted-page.js` compares it with the page's own. Test: `tests/newest-version.browser.mjs`.

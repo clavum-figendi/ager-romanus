@@ -28,6 +28,23 @@
       "attributionRequired": false
     },
     {
+      "id": "audio.situations",
+      "source": "assets/situations/intake.json",
+      "author": "Ager Romanus contributors; AI generated",
+      "license": "MIT",
+      "licenseFile": "LICENSE",
+      "acquisitionDate": "2026-12-26",
+      "originalLocation": "assets/situations; per-file titles and SHA-256 in assets/situations/intake.json",
+      "generator": "tools/build-situation-sounds.mjs",
+      "modifications": "59 Ogg Vorbis recordings, embedded byte for byte: 19 town beds with a baked-in three-second loop overlap, 12 situation cues, 16 close-ups of work, 12 tactile selections. Edited, filtered and levelled before delivery. The town bed of Corinth is a mix of other recordings of the same pack. The lean build re-encodes them as Ogg Vorbis q1. Levels, times and triggers: src/sound-routing.js.",
+      "redistributionPermission": true,
+      "attributionRequired": true,
+      "aiMetadata": {
+        "method": "Sound generation, then editing",
+        "historicalReview": "Artistic interpretation of ancient life; not reconstructed Roman music"
+      }
+    },
+    {
       "id": "art.frontier-landscapes",
       "source": "Original SVG and Canvas geometry; geography informed by Cosa Excavations and Museo Archeologico di Fregellae A. Maiuri",
       "author": "Ager Romanus contributors, AI-assisted",

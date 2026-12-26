@@ -27,7 +27,7 @@ def source_files():
     files.extend(p for p in (ROOT / 'rust').rglob('*')
                  if p.is_file() and 'target' not in p.relative_to(ROOT / 'rust').parts
                  and (p.suffix in {'.rs', '.toml', '.json', '.md'} or p.name == 'Cargo.lock'))
-    for directory in ['assets/0ad', 'assets/audio-0ad', 'assets/field-sounds', 'assets/geography', 'assets/city', 'assets/plates', 'assets/fonts']:
+    for directory in ['assets/0ad', 'assets/audio-0ad', 'assets/field-sounds', 'assets/situations', 'assets/geography', 'assets/city', 'assets/plates', 'assets/fonts']:
         files.extend(p for p in (ROOT / directory).rglob('*')
                      if p.is_file() and not p.is_symlink() and p.suffix in ASSET_ALLOWED)
     return sorted(set(files))

@@ -15,7 +15,7 @@ const scripts=['browser.mjs','decisions.browser.mjs','content.browser.mjs','cont
 scripts.push('embassies.browser.mjs','title-effects.browser.mjs','quiet-town.browser.mjs','magistrate.browser.mjs','street-news.browser.mjs','distribution.browser.mjs');
 scripts.push('client-journey.browser.mjs','client-journey-gaps.browser.mjs','presentation-regressions.browser.mjs','presentation-details.browser.mjs');
 scripts.push('scene-fallback-motion.browser.mjs','guided-year.browser.mjs','stage.browser.mjs','journeys.browser.mjs');
-scripts.push('audio-pack.browser.mjs','encounter.browser.mjs','civic-year.browser.mjs','country-clock.browser.mjs','mobile-hud.browser.mjs');
+scripts.push('audio-pack.browser.mjs','situation-sounds.browser.mjs','situation-scenes.browser.mjs','encounter.browser.mjs','civic-year.browser.mjs','country-clock.browser.mjs','mobile-hud.browser.mjs');
 scripts.push('works-impact.browser.mjs','build-planner.browser.mjs','input-preservation.browser.mjs','shared-ui.browser.mjs','route-confirm.browser.mjs','imported-art.browser.mjs','imported-art.offline.mjs');
 scripts.push('scene-static-batches.browser.mjs','walk.browser.mjs','interior.browser.mjs','inquest.browser.mjs','convoy.browser.mjs','lookout.browser.mjs','weather-fields.browser.mjs','signals.browser.mjs','water-service.browser.mjs','market-day.browser.mjs','night-watch.browser.mjs','field-office.browser.mjs');
 scripts.push('territory-targets.browser.mjs','office-navigation.browser.mjs','campaign-close.browser.mjs','walk-stick.browser.mjs','civic-costs.browser.mjs');

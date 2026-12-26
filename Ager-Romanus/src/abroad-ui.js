@@ -13,10 +13,10 @@ export async function runAbroad(w, { issue, settings, sound, onDone }) {
   const v = arrived(w); if (!v) return;
   const plan = abroadPlan(w, v.to), geography = landOf(w, v.to), layer = openLayer('abroad', plan.name), { ui, held } = layer, noise = new StageSound(sound), people = plan.great && PEOPLE[plan.name], acts = Object.entries(ACTS).filter(([, a]) => a.in === plan.kind).map(([id, a]) => [id, { ...a, ...actWords(w, id) }]);
   ui.innerHTML = `<p class="stage-wait">${e(plan.name)}<small>${COMING[plan.kind]}</small></p>`; await new Promise(done => requestAnimationFrame(() => setTimeout(done, 30)));
-  let scene = null; const leave = () => { noise.close(); scene?.close(); delete window.__AGER_ABROAD__; layer.close(); onDone?.(); };
+  let scene = null, music = null; const leave = () => { music?.(); noise.close(); scene?.close(); delete window.__AGER_ABROAD__; layer.close(); onDone?.(); };
   const label = (id, a) => `${e(a.name)}<small>${id === 'cargo' ? cargoPrice(w, v.to) + ' coins' : a.coins ? a.coins + ' coins' : ''}</small>`;
   const button = ([id, a]) => { const done = v.done.includes(id), why = done ? 'Done' : actIssue(w, id); return `<div class="deed"><button class="${done ? '' : 'cta'}" data-act="${id}" ${why ? 'disabled' : ''}>${label(id, a)}</button><p>${e(done ? 'That is done.' : why || a.text)}</p></div>`; };
-  const deed = id => { const r = issue({ type: 'visit.act', act: id }); return r.ok ? w.events[0].text : r.message ?? 'That cannot be done.'; };
+  const deed = id => { const r = issue({ type: 'visit.act', act: id }); if (r.ok && id === 'senate' && !w.constitution) music ??= sound?.enterScene?.('senate'); return r.ok ? w.events[0].text : r.message ?? 'That cannot be done.'; };
   try { scene = (await import('./stage/abroad-scene.js')).createAbroadScene(layer.canvas, plan, { quality: stageQuality(settings.graphicsQuality), seed: w.seed + v.to * 101 + v.arrive, crowd: plan.great ? plan.crowd : plan.kind === 'town' ? Math.max(.4, Math.min(1.3, w.neighbors[v.to].population / 1100)) : 1, reduced: settings.reducedMotion, place: { plain: !!plan.plain, relief: plan.plain ? .03 : plan.kind === 'port' ? .3 : .45, sea: false, geography, manner: mannersOf({ geography, startYearBCE: w.startYearBCE, day: w.day }) } }); }
   catch (err) { console.warn(cannotStage, err); }
   // Without a picture the business can still be done, from a list.
@@ -35,7 +35,7 @@ export async function runAbroad(w, { issue, settings, sound, onDone }) {
   layer.onKey('escape', leave); layer.onSize(scene.size); layer.onSlow(scene.ease);
   layer.listen(ui, 'click', ev => { const b = ev.target.closest('button'); if (!b) return; if (b.dataset.act) { said = deed(b.dataset.act); sound?.cue?.('order'); shown = ''; } else if (b.dataset.do === 'height') { const up = !scene.me.high; scene.me.high = up ? 34 : 0; scene.me.pitch = up ? -.2 : .02; b.textContent = up ? 'Down to the street' : 'See it from above'; b.setAttribute('aria-pressed', up); } else if (b.dataset.do === 'leave') leave(); else if (b.dataset.do === 'home') { issue({ type: 'visit.home' }); leave(); } });
   function show() {
-    const here = sightAt(plan, scene.me.x, scene.me.z), key = (here?.latin ?? '') + '/' + v.done.length + said; if (key === shown) return; if (here?.latin !== shown.split('/')[0]) said = shown ? '' : said; shown = (here?.latin ?? '') + '/' + v.done.length + said;
+    const here = sightAt(plan, scene.me.x, scene.me.z); if (music && ![here?.id].flat().includes('curia')) { music(); music = null; } const key = (here?.latin ?? '') + '/' + v.done.length + said; if (key === shown) return; if (here?.latin !== shown.split('/')[0]) said = shown ? '' : said; shown = (here?.latin ?? '') + '/' + v.done.length + said;
     box.hidden = !here; if (here) box.innerHTML = `<h3>${e(here.name)}</h3><p class="latin" lang="la">${e(here.latin)}</p><p>${e(said || here.text)}</p>${here.id ? acts.filter(([, a]) => [here.id].flat().includes(a.at)).map(button).join('') : ''}`;
     for (const li of ui.querySelectorAll('[data-aim]')) { li.classList.toggle('done', v.done.includes(li.dataset.aim)); li.classList.toggle('near', [here?.id].flat().includes(ACTS[li.dataset.aim].at)); }
   }

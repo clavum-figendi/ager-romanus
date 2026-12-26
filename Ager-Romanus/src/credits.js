@@ -32,6 +32,7 @@ export const CREDITS = Object.freeze([
     item('Carnyx', 'Kabuto 7', BY_SA, 'Re-encoded as Ogg Vorbis.', 'https://commons.wikimedia.org/wiki/File:Carnyx.ogg'),
     item('“Salt and Laurel”, “The Potter’s Garden”, “Night Ferries” and “Travertine Steps”', OWN, MIT, 'Original compositions for paired strings, pipe and frame drum. Rendered with tools/render-town.py.'),
     item('“Song of Seikilos”', 'The melody cut on the Seikilos stele (Tralles, first or second century CE)', MIT, 'The oldest complete melody that survives, in the public domain. Its notes are played on a plucked string and a reed pipe synthesised in code for this game; the note lengths follow the long and short marks on the stone.'),
+    item('Nineteen town ambiences, twelve situation cues, sixteen close-ups of work and twelve selection sounds (“The sounds of the Republic”)', OWN, MIT, 'AI generated for this game with Sound, then edited, looped and levelled. Interpretations of ancient life, not reconstructions.'),
   ]],
   ['Field recordings and Foley', [
     item('Cloth, locks, doors, coins, paper and tableware', 'OwlishMedia', CC_ZERO, 'Excerpt · trimmed, filtered and levelled for the game.', 'https://opengameart.org/content/202-more-sound-effects'),

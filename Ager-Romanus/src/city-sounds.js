@@ -3,6 +3,7 @@ import {AUDIO_PACK} from './audio-pack-data.js';
 import {CITY_MEDIA} from './city-media.js';
 import {TOWN_RECORDINGS} from './town-recordings.js';
 import {FIELD_RECORDINGS} from './field-recordings.js';
+import {SITUATION_CLIPS} from './sound-routing.js';
 const recording=key=>TOWN_RECORDINGS[key]??CITY_MEDIA[key];
 const CITY_SCORE={
  'salt-road':'Salt and Laurel','olive-courts':'The Potter’s Garden','lamps-on-the-tiber':'Night Ferries','seikilos':'Song of Seikilos',
@@ -30,7 +31,7 @@ const imported=Object.fromEntries(Object.entries(AUDIO_PACK).filter(([,v])=>v.bu
 const crowd=()=>CITY_MEDIA['assembly-recorded'];
 export const BEDS=Object.freeze(new Set(['waves','river','farmyard','trade','birds','leaves','port','songbirds','field-calls','summer-insects']));
 export const CLIPS=Object.freeze({
- ...field,...imported,...Object.fromEntries(civic.map(key=>[key,()=>CITY_MEDIA[key]])),
+ ...field,...imported,...SITUATION_CLIPS,...Object.fromEntries(civic.map(key=>[key,()=>CITY_MEDIA[key]])),
  'vote-crier':crowd,market:crowd,courtyard:crowd,alarm:()=>CITY_MEDIA['alarm-recorded']
 });
 /** What is heard when something happens: [clip, level, seconds before it may sound again]. */

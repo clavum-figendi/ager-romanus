@@ -14,7 +14,7 @@ test('twenty embedded recordings are exact pinned Ogg bytes with retained licens
 test('source package closes original audio assets and does not include browser/download caches',()=>{
  const paths=JSON.parse(execFileSync('python3',['-c','import json; from tools.package import source_files,ROOT; print(json.dumps([str(p.relative_to(ROOT)) for p in source_files()]))'],{encoding:'utf8'}));
  for(const a of Object.values(AUDIO_PACK))assert.ok(paths.includes('assets/audio-0ad/'+a.path),a.path);
- for(const file of ['assets/field-sounds/intake.json','src/field-recordings.js','tools/build-field-sounds.py'])assert.ok(paths.includes(file),file);
+ for(const file of ['assets/situations/intake.json','assets/situations/town/ostia.ogg','src/situation-recordings.js','tools/build-situation-sounds.mjs','assets/field-sounds/intake.json','src/field-recordings.js','tools/build-field-sounds.py'])assert.ok(paths.includes(file),file);
  const operator=JSON.parse(execFileSync('python3',['-c',"import json;from tools.package import operator_sources,ROOT;print(json.dumps(list(operator_sources(ROOT/'game',ROOT/'server'))))"],{encoding:'utf8'}));
  assert.ok(operator.includes('assets/field-sounds/intake.json'));
  assert.ok(paths.includes('assets/audio-0ad/LICENSE.txt'));assert.ok(paths.includes('assets/audio-0ad/intake.json'));assert.ok(paths.includes('tools/build-audio-pack.py'));assert.ok(paths.every(p=>!p.includes('node_modules/')&&!p.endsWith('.rsave')&&!p.includes('research/engine-reference-study/')));

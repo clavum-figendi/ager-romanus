@@ -24,6 +24,7 @@
 - **Carnyx.** [Kabuto 7](https://commons.wikimedia.org/wiki/File:Carnyx.ogg) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Re-encoded as Ogg Vorbis.
 - **“Salt and Laurel”, “The Potter’s Garden”, “Night Ferries” and “Travertine Steps”.** Ager Romanus contributors · [MIT](https://opensource.org/license/mit). Original compositions for paired strings, pipe and frame drum. Rendered with tools/render-town.py.
 - **“Song of Seikilos”.** The melody cut on the Seikilos stele (Tralles, first or second century CE) · [MIT](https://opensource.org/license/mit). The oldest complete melody that survives, in the public domain. Its notes are played on a plucked string and a reed pipe synthesised in code for this game; the note lengths follow the long and short marks on the stone.
+- **Nineteen town ambiences, twelve situation cues, sixteen close-ups of work and twelve selection sounds (“The sounds of the Republic”).** Ager Romanus contributors · [MIT](https://opensource.org/license/mit). AI generated for this game with Sound, then edited, looped and levelled. Interpretations of ancient life, not reconstructions.
 
 ## Field recordings and Foley
 

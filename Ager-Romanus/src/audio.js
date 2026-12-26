@@ -4,6 +4,9 @@
 // Effects and ambience have their own levels, and either can be turned to nothing.
 import {RecordedScore} from './recorded-score.js';
 import {CLIPS,CUES,BEDS} from './city-sounds.js';
+import {DETAIL,IN_TOWN_BED,KEPT,SELECT,TOWN,CloseLook,detailKey,selectKey,townKey} from './sound-routing.js';
+import {SituationScore} from './situation-score.js';
+import {TownBed} from './town-bed.js';
 const RAIN={rain:.27,storm:.43};
 const SCORES={
  title:{beat:.88,notes:[0,7,12,15,12,7,5,3],bass:[0,-5,-7,-2]},
@@ -29,11 +32,14 @@ export class Soundscape {
   this.preview=null;this.ambienceEpoch=0;this.ambientVoices=new Map();
   this.clips=new Map();this.lastCue=new Map();this.paused=true;this.weather='fair';this.district=[];this.lastStreet=null;this.nextStreet=0;this.nextThunder=0;this.rain=null;this.random=Math.random;
   this.voices=new Set();this.beds=new Set();this.place=null;this.buffers=new Map();this.beat=0;this.nextBeat=0;this.destroyed=false;this.score=null;
+  const bank={load:key=>this.clip(key),drop:key=>this.clips.delete(key)};
+  this.town=new TownBed({...bank,random:()=>this.random()});this.situations=new SituationScore(bank);
+  this.inTown=false;this.fighting=false;this.roofed=false;this.closeLook=new CloseLook();this.detail=null;this.detailAfter=0;this.lastStreetTurn=-Infinity;
  }
  setMix(values){
   if(!values||typeof values!=='object'||Array.isArray(values))throw new Error('Invalid audio mix');
   for(const [key,value] of Object.entries(values))if(!Object.hasOwn(this.mix,key)||!Number.isFinite(value)||value<0||value>1)throw new Error('Audio levels must be between zero and one');
-  if(values.ambience===0&&this.mix.ambience!==0){this.stopAmbience();this.stopRain();}
+  if(values.ambience===0&&this.mix.ambience!==0){this.stopAmbience();this.stopRain();this.town.stop();}
   this.mix={...this.mix,...values};
   if(this.preview&&!this.canAudition(this.preview.bus))this.stopAudition();
   this.applyMix();
@@ -52,7 +58,7 @@ export class Soundscape {
  stopSamples(){
   this.stopAudition();this.sampleEpoch++;
   for(const source of this.samples){try{source.stop();}catch{}this.voices.delete(source);}
-  this.samples.clear();this.beds.clear();this.ambientVoices.clear();
+  this.samples.clear();this.beds.clear();this.ambientVoices.clear();this.detail=null;
  }
  // An excursion, pause or muted bus also cancels clips still waiting for the decoder.
  // Do not swallow a confirmation or a warning on the effects bus.
@@ -65,18 +71,23 @@ export class Soundscape {
    }catch{try{source.stop();}catch{}}
    this.samples.delete(source);this.voices.delete(source);
   }
-  this.ambientVoices.clear();this.beds.clear();
+  this.ambientVoices.clear();this.beds.clear();this.detail=null;
  }
  get effectsEnabled(){return this.mix.effects>0&&(this.view!=='title'||this.menuEffects);}
  /** The town governed, or null on the title screen: decides which country's music is in the rotation. */
- setPlace(place){this.place=place||null;this.score?.setPlace(this.place);}
+ setPlace(place){
+  place=place||null;
+  if(place!==this.place){this.situations.forget();this.closeLook.clear();}
+  this.place=place;this.score?.setPlace(place);this.syncTown();
+ }
  syncScore(){return this.score?.setActive(this.enabled&&this.mix.music>0&&!globalThis.document?.hidden&&this.ctx?.state==='running'&&!this.destroyed);}
  /** The view on screen chooses the piece: title, city, hinterland or world. */
  setScene(view){
   if(!Object.hasOwn(SCORES,view)||view===this.view)return;
   if(view==='title'||this.view==='title'){this.stopSamples();this.stopRain();}
   else {this.stopAudition();this.stopAmbience();}
-  this.district=[];this.nextStreet=0;this.view=view;
+  this.district=[];this.nextStreet=0;this.view=view;this.closeLook.clear();
+  if(view==='title')this.situations.forget();
   if(this.ctx){this.beat=0;this.nextBeat=this.ctx.currentTime+.2;this.score?.select(view);}
  }
  initialize(){
@@ -96,7 +107,7 @@ export class Soundscape {
  async setEnabled(value){
   if(this.destroyed)return;
   const token=++this.generation;this.enabled=Boolean(value);clearInterval(this.timer);this.timer=null;
-  if(!this.enabled){this.score?.setActive(false);this.stopRain();this.stopSamples();for(const voice of this.voices)try{voice.stop();}catch{}if(this.ctx?.state==='running')await this.ctx.suspend();return;}
+  if(!this.enabled){if(this.ctx)this.situations.stop(this.ctx);this.town.stop();this.score?.setActive(false);this.stopRain();this.stopSamples();for(const voice of this.voices)try{voice.stop();}catch{}if(this.ctx?.state==='running')await this.ctx.suspend();return;}
   if(!this.ctx&&!this.initialize()){this.enabled=false;return;}
   const ctx=this.ctx;await ctx.resume();if(token!==this.generation||!this.enabled||this.destroyed){if(!this.enabled&&ctx.state==='running')await ctx.suspend();return;}
   this.nextBeat=this.ctx.currentTime+.15;this.beat=0;
@@ -131,7 +142,10 @@ export class Soundscape {
  clip(key){
   if(!this.ctx||!Object.hasOwn(CLIPS,key))return Promise.resolve(null);
   if(!this.clips.has(key))this.clips.set(key,(async()=>{try{const url=CLIPS[key]();if(!url.startsWith('data:'))return await this.ctx.decodeAudioData(await (await fetch(url)).arrayBuffer());const raw=atob(url.slice(url.indexOf(',')+1)),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);return await this.ctx.decodeAudioData(bytes.buffer);}catch{return null;}})());
-  return this.clips.get(key);
+  // Long recordings are let go again, the oldest first: what is playing holds its own.
+  const promise=this.clips.get(key),kind=Object.keys(KEPT).find(k=>key.startsWith(k));
+  if(kind){const others=[...this.clips.keys()].filter(k=>k!==key&&k.startsWith(kind));for(const old of others.slice(0,Math.max(0,others.length-KEPT[kind]+1)))this.clips.delete(old);}
+  return promise;
  }
  /** Where a staged scene may send its own noise: the context and the effects bus, or null while sound is off. */
  stage(){return this.ready()&&this.mix.effects>0?{ctx:this.ctx,out:this.effects}:null;}
@@ -156,9 +170,9 @@ export class Soundscape {
   return ok;
  }
  /** Plays a clip once on a bus ('effects' or 'ambience'); returns whether it was started. */
- async sample(key,{bus='effects',level=1,pan=0,near=1,tactile=false,preview=null}={}){
+ async sample(key,{bus='effects',level=1,pan=0,near=1,tactile=false,preview=null,detail=null}={}){
   const bed=!preview&&BEDS.has(key);
-  const allowed=()=>preview ? this.preview===preview&&this.ready()&&this.canAudition(bus) : this.ready()&&(!bed||!this.beds.size)&&
+  const allowed=()=>preview ? this.preview===preview&&this.ready()&&this.canAudition(bus) : this.ready()&&(!bed||!this.beds.size)&&(!detail||this.detail===detail)&&
    (bus==='effects'?this.effectsEnabled:bus==='ambience'&&this.mix.ambience>0&&!this.paused&&this.view!=='title');
   if(!allowed())return false;
   const generation=this.generation,epoch=this.sampleEpoch,ambient=this.ambienceEpoch,buffer=await this.clip(key);
@@ -178,10 +192,12 @@ export class Soundscape {
   g.connect(panner);panner.connect(this[bus]);this.voices.add(source);this.samples.add(source);
   if(preview)preview.source=source;
   else if(bus==='ambience')this.ambientVoices.set(source,g.gain);
+  if(detail){detail.source=source;detail.gain=g.gain;}
   source.onended=()=>{
    source.disconnect();filter?.disconnect();g.disconnect();panner.disconnect();this.voices.delete(source);
    this.ambientVoices.delete(source);
    if(preview&&this.preview===preview)this.preview=null;
+   if(detail&&this.detail===detail)this.detail=null;
    if(this.samples.delete(source)&&bed)this.beds.delete(key);
   };
   if(preview)source.start(0,0,duration);else source.start();
@@ -209,6 +225,7 @@ export class Soundscape {
   if(tactile && now<(this.nextTouch??0))return false;
   if(tactile)this.nextTouch=now+.45;
   this.lastCue.set(name,now);
+  if(name==='alarm'){this.dropDetail();this.detailAfter=now+SELECT.alarm;}
   // Alternate distinct physical takes rather than pitch-shifting a single impact.
   let key=cue[0];
   if(tactile){
@@ -216,6 +233,20 @@ export class Soundscape {
   }
   this.sample(key,{level:cue[1]*(tactile?.46:name==='alarm'?.9:.58),tactile});return true;
  }
+ /** A building chosen by the player: one quiet touch of what it is made of or for, by the clip its trade gives the street. */
+ select(clip){
+  if(!this.ready())return false;const now=this.ctx.currentTime;
+  this.dropDetail();this.detailAfter=Math.max(this.detailAfter,now+SELECT.quiet);
+  if(!this.effectsEnabled||now<(this.nextTouch??0)||now-(this.lastCue.get('alarm')??-Infinity)<SELECT.alarm)return false;
+  const key=selectKey(clip);this.nextTouch=now+SELECT.debounce;this.lastCue.set(key,now);
+  this.sample(key,{level:SELECT.gain,tactile:true});return true;
+ }
+ /** A scene the player has entered (sound-routing.js SCORE). Returns what ends it. */
+ enterScene(name){return this.situations.enter(name);}
+ /** The other situations the town is in (situations.js). */
+ setSituations(found){this.situations.setWorld(found);}
+ /** The player's own choice of music ends what a situation is playing. */
+ chooseScore(key){if(!this.score)return;this.situations.stop(this.ctx);this.score.choose(key);this.score.release();}
  /**
   * One footfall of the player on foot: a short soft thud shaped for the ground under it (earth, stone, boards).
   * Made, not recorded: a burst of filtered noise is all a step in soft shoes is, and it is kept under the ambience.
@@ -232,12 +263,41 @@ export class Soundscape {
   return true;
  }
  /** The town as it is heard: whether time runs, the weather, and the buildings near the camera as [{clip,pan,near}] (near 0..1). */
- setAmbience({paused=this.paused,weather=this.weather,district=this.district,hour=this.hour}={}){
+ setAmbience({paused=this.paused,weather=this.weather,district=this.district,hour=this.hour,inTown=this.inTown,fighting=this.fighting,roofed=this.roofed,camera=null,works=[]}={}){
   if(paused&&!this.paused)this.stopAmbience();
   // The hour of the town's light, when it turns: {night 0..1, dawn, warm}. Null under the fixed afternoon.
   this.hour=hour&&Number.isFinite(hour.night)?{night:hour.night,dawn:!!hour.dawn,warm:!!hour.warm}:null;
   this.paused=!!paused;this.weather=typeof weather==='string'?weather:'fair';this.district=Array.isArray(district)?district.filter(d=>d&&Object.hasOwn(CLIPS,d.clip)&&Number.isFinite(d.pan)&&Number.isFinite(d.near)).slice(0,8):[];
-  this.syncRain();
+  // `inTown`: the town governed is before the player, not a neighbour's. A fight is heard though the calendar stands.
+  this.inTown=!!inTown;this.fighting=!!fighting;this.roofed=!!roofed;
+  if(this.ctx){this.closeLook.look(this.ctx.currentTime,this.view==='city'&&!this.paused?camera:null,works);if(this.detail&&this.detail.tile!==this.closeLook.at?.tile)this.dropDetail();}
+  this.syncRain();this.syncTown();
+ }
+ get night(){return (this.hour?.night??0)>.6;}
+ /** The bed of the town: silent while time stands, lower by night, in rain and under a scene, and all but gone in a storm. */
+ syncTown(){
+  if(!this.ready())return;
+  const key=this.inTown&&this.view==='city'&&this.mix.ambience>0?townKey(this.place):null;if(!key&&!this.town.key)return;
+  const level=!key||this.paused&&!this.fighting?0:(this.night?TOWN.night:1)*(this.situations.inScene?TOWN.scene:1)*(TOWN[this.weather]??1)*(this.roofed?TOWN.roofed:1);
+  this.town.play(this.ctx,this.ambience,key,level);
+ }
+ /** Leaves off the close-up, sounding or still being decoded. */
+ dropDetail(){
+  const detail=this.detail;this.detail=null;if(!detail?.source)return;
+  const now=this.ctx.currentTime,{source,gain}=detail;
+  gain.cancelScheduledValues(now);gain.setValueAtTime(gain.value,now);gain.linearRampToValueAtTime(0,now+DETAIL.fadeOut);
+  try{source.stop(now+DETAIL.fadeOut+.05);}catch{}
+ }
+ /** The work the camera has settled on takes the street's turn: one short glimpse, and nothing again until it is approached afresh. */
+ lookClosely(now){
+  const at=this.view==='city'&&!this.roofed&&now>=this.detailAfter&&now>=this.lastStreetTurn+DETAIL.interval[0]&&!this.detail?this.closeLook.settled(now):null;
+  if(!at||this.night&&!DETAIL.night.includes(at.clip)||BEDS.has(at.clip)&&this.beds.size||(this.lastCue.get('street:'+at.clip)??-Infinity)>now-DETAIL.cooldown)return false;
+  this.closeLook.heard.add(at.tile);this.lastStreet=at.clip;this.lastCue.set('street:'+at.clip,now);this.lastCue.set(detailKey(at.clip),now);
+  const [least,most]=DETAIL.interval;this.lastStreetTurn=now;this.nextStreet=now+least+this.random()*(most-least);
+  const near=Math.min(1,at.close),level=DETAIL.gain*(DETAIL.trim[at.clip]??1)*near*near*(this.weather==='rain'?DETAIL.rain:1);
+  const detail=this.detail={tile:at.tile,source:null,gain:null};
+  this.sample(detailKey(at.clip),{bus:'ambience',level,near,pan:Math.max(-DETAIL.pan,Math.min(DETAIL.pan,at.pan)),detail}).then(ok=>{if(!ok&&this.detail===detail)this.detail=null;});
+  return true;
  }
  syncRain(){
   const level=this.ready()&&!this.paused&&this.view!=='title'&&this.mix.ambience>0?RAIN[this.weather]??0:0;
@@ -259,10 +319,11 @@ export class Soundscape {
    return;
   }
   this.nextThunder=0;
+  if(this.lookClosely(now))return;
   if(now<this.nextStreet||!['city','hinterland'].includes(this.view)||!this.district.length)return;
-  this.nextStreet=now+(this.view==='hinterland'?13:9)+this.random()*12;
+  this.nextStreet=now+(this.view==='hinterland'?13:9)+this.random()*12;this.lastStreetTurn=now;
   // Let the rain fill the distance. Leave space between calls from a solitary source.
-  const audible=hourly(this.district,this.hour,this.view).filter(d=>d.near>0&&(this.lastCue.get('street:'+d.clip)??-Infinity)<=now-24&&(!this.beds.size||!BEDS.has(d.clip))&&
+  const audible=hourly(this.district,this.hour,this.view).filter(d=>d.near>0&&!(this.town.key&&IN_TOWN_BED.has(d.clip))&&(this.lastCue.get('street:'+d.clip)??-Infinity)<=now-24&&(!this.beds.size||!BEDS.has(d.clip))&&
    (this.weather!=='rain'||(!BEDS.has(d.clip)&&d.near>.55)));
   if(!audible.length)return;
   const others=audible.filter(d=>d.clip!==this.lastStreet);
@@ -277,16 +338,17 @@ export class Soundscape {
  }
  tick(){
   if(!this.ready())return;const now=this.ctx.currentTime,score=SCORES[this.view];
-  this.syncRain();this.street(now);
+  this.syncRain();this.syncTown();this.street(now);
+  this.situations.tick(now,{ctx:this.ctx,out:this.mix.music>0&&this.mix.master>0?this.music:null,score:this.score,running:!this.paused});
   if(this.nextBeat<now-.5)this.nextBeat=now;
   while(this.nextBeat<now+.3){
    const step=this.beat%score.notes.length,delay=this.nextBeat-now,f=146.83*Math.pow(2,score.notes[step]/12);
-   if(this.mix.music>0&&!this.score?.playing && (!this.score?.Audio||(this.view!=='title'&&this.score.status==='failed'))){
+   if(this.mix.music>0&&!this.score?.held&&!this.score?.playing && (!this.score?.Audio||(this.view!=='title'&&this.score.status==='failed'))){
     this.pluck(f,delay,step%4===0?.31:.2,Math.sin(this.beat*.7)*.38);
     if(step%4===0)this.pluck(73.415*Math.pow(2,score.bass[Math.floor(step/4)]/12),delay,.26,-.2);
    }
    this.beat++;this.nextBeat+=score.beat;
   }
  }
- async destroy(){if(this.destroyed)return;this.destroyed=true;this.generation++;this.enabled=false;clearInterval(this.timer);this.timer=null;globalThis.document?.removeEventListener('visibilitychange',this.visibilityHandler);this.ctx?.removeEventListener('statechange',this.visibilityHandler);this.score?.dispose();this.stopRain();this.stopSamples();this.clips.clear();for(const voice of this.voices)try{voice.stop();}catch{}if(this.ctx&&this.ctx.state!=='closed')await this.ctx.close();this.voices.clear();this.buffers.clear();}
+ async destroy(){if(this.destroyed)return;this.destroyed=true;this.generation++;this.enabled=false;clearInterval(this.timer);this.timer=null;globalThis.document?.removeEventListener('visibilitychange',this.visibilityHandler);this.ctx?.removeEventListener('statechange',this.visibilityHandler);if(this.ctx)this.situations.stop(this.ctx);this.town.stop();this.score?.dispose();this.stopRain();this.stopSamples();this.clips.clear();for(const voice of this.voices)try{voice.stop();}catch{}if(this.ctx&&this.ctx.state!=='closed')await this.ctx.close();this.voices.clear();this.buffers.clear();}
 }

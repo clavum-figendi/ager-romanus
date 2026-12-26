@@ -36,7 +36,7 @@ import {mountDispatch,quickPurchase} from './dispatch.js';
 import { createInquest, inquestBanner } from './inquest.js';
 import {installMobileHUD} from './mobile-hud.js';
 import {appointed,hearing} from './civic-year.js';
-import {DAY_SHARE} from './roman-day.js';
+import {DAY_SHARE,DAY_SECONDS} from './roman-day.js';
 import {moonOf,moonIcon} from './moon.js';
 import {workBefore} from './walk-path.js';
 import {doorBefore, interiorPlan, ownHouse, hourNumber} from './interior-plan.js';
@@ -68,6 +68,9 @@ import { buildingPreview } from './building-previews.js';
 import { civicSpriteURL, cardArtURL, sceneArtURL } from './city-sprites.js';
 import { CITY_MEDIA } from './city-media.js';
 import { SOUNDS, MUSIC, eventCue, districtClip, countryClip, ruralSounds } from './city-sounds.js';
+import { earshot } from './sound-routing.js';
+import { situationsOf } from './situations.js';
+import { nextPoll } from './polity/government.js';
 import { skyOf, pavedStreets } from './scene-model.js';
 import { Soundscape } from './audio.js';
 import { setLatinNames, latinNames } from './latin-names.js';
@@ -1471,6 +1474,8 @@ function selectTile(id) { if (id != null && battleLive()) { const t = world.map.
   if (!started || viewLevel !== 'city') return;
   if (world.map.tiles[id]?.building?.type === 'annex') id = world.map.tiles[id].building.of; // a large work's other parcels
   if (!clearance?.move || id===null) clearance=null;
+  // A building newly chosen answers with its own material; the same one again, bare ground and a site for a new work do not.
+  if (id !== null && id !== selected && !tool && !blueprint && clipAt(world.map.tiles[id]) !== undefined) sound.select(clipAt(world.map.tiles[id]));
   selected = id; renderer.setSelected(id); hideHoverCard();
   if (blueprint && id !== null) {
     if (!blueprintContext || !localContextCurrent(blueprintContext)) { clearTool(); notify('Blueprint cancelled: the campaign changed.', true); return; }
@@ -2506,7 +2511,7 @@ function updateWalk() {
       if (hasGames(world) && !remote.view) lines.push('<button data-action="contio">Mount the platform and speak</button>');
       if (world.decisions.length) lines.push(`<button data-panel="council">Hear ${e(world.decisions[0].title??'a petition')}</button>`);
       const rival=canvasser(world);
-      if (rival && world.civic) lines.push(`<button data-panel="society">${e(rival.name)} is canvassing · See the race</button>`);
+      if (rival && world.civic) lines.push(`<button data-panel="society" data-canvass>${e(rival.name)} is canvassing · See the race</button>`);
     }
   }
   business.hidden=!lines.length;business.innerHTML=lines.join(' ');
@@ -3188,7 +3193,7 @@ document.addEventListener('change', ev => {
   else if (el.dataset.standingKind) { settings.standing = { ...settings.standing, [el.dataset.standingKind]: el.value || undefined }; persistSettings(); updateHUD(true); if (panel) renderPanel(); }
   else if (el.id === 'menu-effects-setting') { setMenuEffects(el.checked); persistSettings(); }
   else if (el.id === 'audio-setting') { settings.audio = el.checked; persistSettings(); sound.setEnabled(el.checked).then(titleState).catch(() => notify('Audio is unavailable in this browser.', true)); }
-  else if (el.id === 'score-choice') sound.score?.choose(el.value);
+  else if (el.id === 'score-choice') sound.chooseScore(el.value);
   else if (el.id === 'graphics-setting') { settings.graphicsQuality = el.value; persistSettings(); notify('Detail applies the next time the game opens.', false, 'landscape'); }
   else if (el.dataset.audioMix) { sound.setMix({ [el.dataset.audioMix]: Number(el.value) }); titleState(); settings.audioMix = { ...sound.mix }; persistSettings(); }
   else if (el.id === 'look-setting') { settings.look = el.value; renderer.lookSense = el.value === 'drag' ? 1 : -1; persistSettings(); }
@@ -3403,23 +3408,32 @@ function seaCoast(map) {
   return COASTS.get(map);
 }
 function districtSounds(context) {
-  if (!context || !world.map || context.span > 44) return [];
-  const reach = Math.max(4, context.span * .55), zoom = Math.min(1, (44 - context.span) / 26), heard = new Map(), coastal = seaCoast(world.map);
-  for (const t of world.map.tiles) {
-    const b = t.building; if (b && b.progress < 100) continue;
-    const dx = t.x + .5 - context.center.x, dz = t.y + .5 - context.center.z, d = Math.hypot(dx, dz); if (d > reach) continue;
-    const clip = b ? districtClip(b.type, BUILDINGS[b.type]?.visual) : countryClip(t.terrain, coastal); if (!clip) continue;
-    const near = (1 - d / reach) * zoom * (clip === 'hearth' ? .5 : b ? 1 : .35), old = heard.get(clip);
-    if (!old || near > old.near) heard.set(clip, { clip, near, pan: (dx * context.right.x + dz * context.right.z) / reach });
-  }
-  return [...heard.values()].sort((a, b) => b.near - a.near).slice(0, 6);
+  const { clientWidth: width, clientHeight: height } = renderer.canvas, coastal = !!world.map && seaCoast(world.map);
+  return earshot(world.map, context, t => t.building ? clipAt(t) : countryClip(t.terrain, coastal), id => { const p = renderer.screenForTile(id); return !!p && p.x >= 0 && p.y >= 0 && p.x <= width && p.y <= height; });
+}
+/** The clip the trade of a building gives the street: null for one with none, undefined where nothing stands. */
+function clipAt({ building: b }) { return b ? districtClip(b.type, BUILDINGS[b.type]?.visual) : undefined; }
+/** Whether the player is asking for votes now: with the race before him, at a voter's door, or beside the rival in the forum. */
+function canvassing() {
+  if (panel === 'society') return !!$('#modal-body .canvass')?.offsetParent;
+  if (panel === 'faces') { const poll = governed(world) && nextPoll(world); return !!poll && poll.day - world.day <= 60 && !!$('#modal-body [data-order*="polity.canvass"]:not([aria-disabled])'); }
+  return walking() && !panel && !indoors() && !!$('#street-business:not([hidden]) [data-canvass]');
+}
+/** What the town is in the middle of, for the music. */
+function soundSituations() {
+  if (!started || remote.view) return {};
+  const h = viewLevel === 'city' ? renderer.hourInfo?.() : null, band = world.battles ? null : renderer.military?.band;
+  return situationsOf(world, {
+    view: viewLevel, panel, matter: panel === 'desk' ? world.desk?.cases.find(c => c.id === polityState.open)?.kind ?? null : null, night: h?.night ? (1 - h.phase) * DAY_SECONDS : null,
+    rate: paused ? 0 : dayRate(quiet ? 5 : speed, settings.daySeconds), combat: band?.phase === 'fight' ? band.days : null, canvassing: canvassing()
+  });
 }
 
 // ── Main loop ───────────────────────────────────────────────────────────────
 let stageUp = false, fought = null, lastTime = performance.now(), budget = 0, lastDistrict = 0;
 function loop(time) {
   // Nothing of the town is seen or heard while a great scene fills the window.
-  if (document.body.classList.contains('staged')) { lastTime = time; if (!stageUp) { stageUp = true; renderer.setVisible(false); sound.setAmbience({ paused: true }); } requestAnimationFrame(loop); return; }
+  if (document.body.classList.contains('staged')) { lastTime = time; if (!stageUp) { stageUp = true; renderer.setVisible(false); sound.setAmbience({ paused: true, fighting: false }); sound.setSituations({}); } requestAnimationFrame(loop); return; }
   if (stageUp) { stageUp = false; renderer.setVisible(viewLevel === 'city'); }
   const elapsed = Math.min(0.2, (time - lastTime) / 1e3);
   lastTime = time;
@@ -3469,10 +3483,11 @@ function loop(time) {
     signalFrame = time;
   }
   if (started && !document.hidden && time - lastDistrict > 400) {
-    const context = renderer.getViewContext?.();
+    const context = renderer.getViewContext?.(), roofed = !!indoors()?.roofed, inCity = viewLevel === 'city', { district, works } = inCity ? districtSounds(context) : { district: viewLevel === 'hinterland' ? ruralSounds(rural) : [], works: [] };
     minimap.draw(context, selected);
     updateLandmarks();
-    sound.setAmbience({ paused: paused || !!panel || !!remote.view?.region.paused, weather: skyOf(world), district: viewLevel === 'city' ? (indoors()?.roofed ? districtSounds(context).map(d => ({ ...d, near: d.near * .4 })) : districtSounds(context)) : viewLevel === 'hinterland' ? ruralSounds(rural) : [], hour: hourOfSound() });
+    sound.setAmbience({ paused: paused || !!panel || !!remote.view?.region.paused, weather: skyOf(world), district: roofed ? district.map(d => ({ ...d, near: d.near * .4 })) : district, hour: hourOfSound(), inTown: inCity && !remote.view, fighting: !!battleLive(), roofed, camera: indoors() ? null : context, works });
+    sound.setSituations(soundSituations());
     lastDistrict = time;
   }
   if (started && time - lastSave > 3e4) { saveLocal(true); lastSave = time; }
@@ -3505,7 +3520,7 @@ document.addEventListener('visibilitychange', () => {
 function compactJournal() { if ((recovery.active?.entries.length ?? 0) >= 500) saveLocal(true); }
 window.addEventListener('pagehide', compactJournal);
 renderLadder();
-Object.defineProperty(window, '__AGER__', { value: Object.freeze({ open: name => openPanel(name), audio: () => ({ enabled: sound.enabled, state: sound.ctx?.state || 'idle', track: sound.score?.key, status: sound.score?.status, cues: [...sound.lastCue.keys()], weather: sound.weather, raining: !!sound.rain, street: sound.district.map(d => d.clip) }), snapshot: () => JSON.parse(JSON.stringify(world)), hash: () => stateHash(world), screenForTile: id => renderer.screenForTile(id), show: w => renderer.setWorld(w), focus: (x, z, span) => renderer.focusPoint?.(x, z, span), orbit: (yaw, pitch) => renderer.orbitTo?.(yaw, pitch), military: () => renderer.military, unitScreens: kind => renderer.unitScreens?.(kind) || [], landmarkExtents: () => renderer.landmarkExtents?.() || [], view: () => viewLevel, countryside:()=>rural.getViewContext(), graphics: () => renderer.diagnostics?.(), screenForPlace: id => atlas.screenForPlace(id), regional: () => atlas.getViewContext(), walk: pose => pose ? renderer.walkPose?.(pose) ?? null : renderer.walkInfo?.() ?? null, interior: () => { const i = indoors(); return i ? { tile: i.tile, type: i.type, room: i.room, x: i.x, z: i.z, near: i.near, people: housePlan?.people.map(p => ({ id: p.id, x: p.x, z: p.z, petition: p.petition ?? null, speaks: !!p.speaks })) ?? [], figures: i.people, title: housePlan?.title ?? '', facts: housePlan?.facts ?? [], voice: housePlan?.voice ?? null, props: i.plan.props.length, rooms: i.plan.rooms.map(r => r.id) } : null; }, enterDoor: tile => { toggleIndoors(tile); return !!indoors(); }, interiorOf: id => { const p = interiorPlan(world, BUILDINGS, id); return p ? { type: p.type, title: p.title, facts: p.facts, voice: p.voice, rooms: p.rooms.length, props: p.props.length } : null; }, rural: () => rural.getViewContext(), screenForRural: s => rural.screenForEntity(s) }), writable: false });
+Object.defineProperty(window, '__AGER__', { value: Object.freeze({ open: name => openPanel(name), audio: () => ({ enabled: sound.enabled, state: sound.ctx?.state || 'idle', track: sound.score?.key, status: sound.score?.status, cues: [...sound.lastCue.keys()], weather: sound.weather, raining: !!sound.rain, street: sound.district.map(d => d.clip), town: sound.town.key, townLevel: sound.town.aim, situation: sound.situations.playing, closeLook: sound.closeLook.at?.clip ?? null }), snapshot: () => JSON.parse(JSON.stringify(world)), hash: () => stateHash(world), screenForTile: id => renderer.screenForTile(id), show: w => renderer.setWorld(w), focus: (x, z, span) => renderer.focusPoint?.(x, z, span), orbit: (yaw, pitch) => renderer.orbitTo?.(yaw, pitch), military: () => renderer.military, unitScreens: kind => renderer.unitScreens?.(kind) || [], landmarkExtents: () => renderer.landmarkExtents?.() || [], view: () => viewLevel, countryside:()=>rural.getViewContext(), graphics: () => renderer.diagnostics?.(), screenForPlace: id => atlas.screenForPlace(id), regional: () => atlas.getViewContext(), walk: pose => pose ? renderer.walkPose?.(pose) ?? null : renderer.walkInfo?.() ?? null, interior: () => { const i = indoors(); return i ? { tile: i.tile, type: i.type, room: i.room, x: i.x, z: i.z, near: i.near, people: housePlan?.people.map(p => ({ id: p.id, x: p.x, z: p.z, petition: p.petition ?? null, speaks: !!p.speaks })) ?? [], figures: i.people, title: housePlan?.title ?? '', facts: housePlan?.facts ?? [], voice: housePlan?.voice ?? null, props: i.plan.props.length, rooms: i.plan.rooms.map(r => r.id) } : null; }, enterDoor: tile => { toggleIndoors(tile); return !!indoors(); }, interiorOf: id => { const p = interiorPlan(world, BUILDINGS, id); return p ? { type: p.type, title: p.title, facts: p.facts, voice: p.voice, rooms: p.rooms.length, props: p.props.length } : null; }, rural: () => rural.getViewContext(), screenForRural: s => rural.screenForEntity(s) }), writable: false });
 updateHUD();
 syncLenses();
 // Everything behind the title card is drawn: let it go.

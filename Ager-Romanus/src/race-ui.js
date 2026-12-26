@@ -83,7 +83,7 @@ export async function runRace({ seed, laps = 3, team = 'rosea', colour = 1, ride
     }
   }
   if (ride) say('Rein in before the posts. Whip on the straight.', 3);
-  noise.open();
+  noise.open(); const music = sound?.enterScene?.('race');
   const placed = await new Promise(done => {
     finish = done;
     window.__AGER_RACE__ = { race, scene, held, finish };
@@ -96,7 +96,7 @@ export async function runRace({ seed, laps = 3, team = 'rosea', colour = 1, ride
       scene.update(dt); scene.draw(); show();
       noise.crowd(Math.min(1, .3 + scene.roar * .6), Math.min(1, scene.roar)); noise.gallop(own.v, dt, own.slip);
       if (race.over && !ended) {
-        ended = true;
+        ended = true; music?.();
         const place = result(race);
         card.hidden = false;
         card.innerHTML = `<p class="stage-kicker">${e(title)}</p><h2>${['Naufragium', 'The palm is yours', 'Second', 'Third', 'Last'][place]}</h2>
@@ -108,7 +108,7 @@ export async function runRace({ seed, laps = 3, team = 'rosea', colour = 1, ride
     });
   });
   delete window.__AGER_RACE__;
-  noise.close(); scene.close(); layer.close();
+  music?.(); noise.close(); scene.close(); layer.close();
   return { place: placed, left: leaving };
 }
 export const help = () => `<dl class="stage-keys"><dt><kbd>◀</kbd><kbd>▶</kbd></dt><dd>Towards the bank, or away from it. The horses follow the course by themselves.</dd><dt><kbd>▲</kbd></dt><dd>Whip up. It costs wind, and wind comes back only at a hand gallop.</dd><dt><kbd>▼</kbd></dt><dd>Rein in. Take the posts too fast and the car slides wide.</dd><dt><kbd>Space</kbd></dt><dd>Call the horses for a short burst. Passing a team wins you another.</dd><dt><kbd>C</kbd></dt><dd>Stand behind the car, or in it.</dd></dl>`;

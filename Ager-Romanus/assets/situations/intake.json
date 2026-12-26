@@ -1,0 +1,423 @@
+{
+ "title": "The sounds of the Republic",
+ "pack": "Ager-Romanus-Audio",
+ "mappedAgainst": "73da11e",
+ "received": "2026-12-26",
+ "origin": "58 generated recordings edited for this game. Corinth's town bed is a separate mix of the Italia and Paestum recordings with courtyard, market, pottery, linen and fountain details from the same pack.",
+ "encoding": "Ogg Vorbis, 48 kHz stereo, as supplied. The pack's MP3 and WAV copies are not kept here.",
+ "clips": {
+  "ar-town-ostia": {
+   "title": "The Tiber Quay",
+   "file": "town/ostia.ogg",
+   "seconds": 48.3,
+   "loop": true,
+   "sha256": "13497457be341339cc711b5e3f26b6bf773373b9fd7799144e524d43097a9c4b"
+  },
+  "ar-town-carthage": {
+   "title": "The Round Harbour",
+   "file": "town/carthage.ogg",
+   "seconds": 48.4,
+   "loop": true,
+   "sha256": "59efe6431b66fcf54eee3227972a1dd8b45cfb6dfffbced81d5768dad4961152"
+  },
+  "ar-town-lugdunum": {
+   "title": "Mist at the Confluence",
+   "file": "town/lugdunum.ogg",
+   "seconds": 48.5,
+   "loop": true,
+   "sha256": "7d94ad6b00325880b9d0616948c2bae18260882abcfc8d1ca37fb1a39c9797cd"
+  },
+  "ar-town-tarraco": {
+   "title": "Pines Above the Sea",
+   "file": "town/tarraco.ogg",
+   "seconds": 48.5,
+   "loop": true,
+   "sha256": "7b56720d375f8129f29d54f11f4693f335677895e9772fa04a71cc4330792407"
+  },
+  "ar-town-palma": {
+   "title": "The Dry Stone Fold",
+   "file": "town/palma.ogg",
+   "seconds": 48.5,
+   "loop": true,
+   "sha256": "11f7c2cc3faa390410baa5fe59c3e65add407ffe6e0407b47249afdf90148d58"
+  },
+  "ar-town-sinope": {
+   "title": "Between Two Harbours",
+   "file": "town/sinope.ogg",
+   "seconds": 48.5,
+   "loop": true,
+   "sha256": "f5cb1286dce8485fb72d5d75c1d866cf5adad018f4996ec1f979701dc1a54ae3"
+  },
+  "ar-town-narbo": {
+   "title": "Reeds of Narbo",
+   "file": "town/narbo.ogg",
+   "seconds": 48.5,
+   "loop": true,
+   "sha256": "3a3d72c299aa235b5a57e0877b08928a7a7be4f250d1c4fabb81ec80ddeba557"
+  },
+  "ar-town-carteia": {
+   "title": "The Nets Come In",
+   "file": "town/carteia.ogg",
+   "seconds": 47.6,
+   "loop": true,
+   "sha256": "dfaffe1456229e02d1402e07eb59840f7bccbc89a7e8862791aa66b90f5ab528"
+  },
+  "ar-town-corinth": {
+   "title": "Under the Colonnade",
+   "file": "town/corinth.ogg",
+   "seconds": 48.5,
+   "loop": true,
+   "sha256": "9ecdb5a222296b593e768988109c452ff72f658a3f5be813a279700a953a6c28"
+  },
+  "ar-town-cosa": {
+   "title": "Wind on the Headland",
+   "file": "town/cosa.ogg",
+   "seconds": 47.2,
+   "loop": true,
+   "sha256": "80b6b753b2c42239cc2731aa9cabc251feef1c73caf20226d202f86a1606bfe9"
+  },
+  "ar-town-fregellae": {
+   "title": "Crossing the Liris",
+   "file": "town/fregellae.ogg",
+   "seconds": 48.0,
+   "loop": true,
+   "sha256": "7abed4b2b5cd0b9dd87c03bf96169ac0e60ace09f6e3cd067412a1e5d7f9a3ab"
+  },
+  "ar-town-alba-fucens": {
+   "title": "Above the Snow Line",
+   "file": "town/alba-fucens.ogg",
+   "seconds": 48.5,
+   "loop": true,
+   "sha256": "5fa6a587835645f3b79cfe3706027611cc14f115633444949e50a1331830f967"
+  },
+  "ar-town-paestum": {
+   "title": "Bees Among the Columns",
+   "file": "town/paestum.ogg",
+   "seconds": 48.5,
+   "loop": true,
+   "sha256": "21faa17c572abe416bafd9e24b1fc6b95c7df41db2f0a402f29c379728af0988"
+  },
+  "ar-town-placentia": {
+   "title": "Cart Road to the Po",
+   "file": "town/placentia.ogg",
+   "seconds": 48.5,
+   "loop": true,
+   "sha256": "e3c84b04280847569487508ce329d926c5ccf1932adee193e2cb0313c9797554"
+  },
+  "ar-town-brundisium": {
+   "title": "The Sheltered Oar",
+   "file": "town/brundisium.ogg",
+   "seconds": 48.5,
+   "loop": true,
+   "sha256": "2a644aa7c366295257d9a7033ee8519e250628c22b7dcb684fa002587c07d757"
+  },
+  "ar-town-aquileia": {
+   "title": "Northern Channels",
+   "file": "town/aquileia.ogg",
+   "seconds": 48.5,
+   "loop": true,
+   "sha256": "609cf21268c355dc21938ae348aae3cbe547d77f60a65dfd8c8896574831ee98"
+  },
+  "ar-town-puteoli": {
+   "title": "Amphorae on the Mole",
+   "file": "town/puteoli.ogg",
+   "seconds": 48.3,
+   "loop": true,
+   "sha256": "712d5af48020712b04e1736b51d2109798a008b0c65566be2751e46da616bd21"
+  },
+  "ar-town-agyrium": {
+   "title": "Wheat on the Hillside",
+   "file": "town/agyrium.ogg",
+   "seconds": 48.5,
+   "loop": true,
+   "sha256": "85e714e44805c5ee206236179523161d354d45dea46d5e95f9183698581e7671"
+  },
+  "ar-town-italia": {
+   "title": "A Colony Takes Root",
+   "file": "town/italia.ogg",
+   "seconds": 48.5,
+   "loop": true,
+   "sha256": "02387fb566a4ff7c5771b6f0bdfc6595663ca0b1382a42d5fdb0a66d8b05ee83"
+  },
+  "ar-score-raid": {
+   "title": "Hold the Wall",
+   "file": "score/raid.ogg",
+   "seconds": 48.0,
+   "loop": false,
+   "sha256": "4e29e41275054a2533026860b61f697b7400e023ea18a37b60e64dd78ea345d7"
+  },
+  "ar-score-canvass": {
+   "title": "Door to Door",
+   "file": "score/canvass.ogg",
+   "seconds": 48.0,
+   "loop": false,
+   "sha256": "79e7cc71f3ab5454755ca2ba955bdadd73ca7c1a33ecf073c3dd1de1c9a5774f"
+  },
+  "ar-score-race": {
+   "title": "The Last Turn",
+   "file": "score/race.ogg",
+   "seconds": 48.0,
+   "loop": false,
+   "sha256": "8af0a67d7b74dd47ece5f03bacedf4e563e3fae4852a612ffd49b711c0efca66"
+  },
+  "ar-score-senate": {
+   "title": "Before the Fathers",
+   "file": "score/senate.ogg",
+   "seconds": 48.0,
+   "loop": false,
+   "sha256": "6b3eea4b83bab6625b0a89463d59e6304b935bac115a037f19c2b24b749da9f5"
+  },
+  "ar-score-haggle": {
+   "title": "The Counteroffer",
+   "file": "score/haggle.ogg",
+   "seconds": 48.0,
+   "loop": false,
+   "sha256": "2122949f51191e5e19a8ac29205bfe349374eea620729e7610148b7e7c61ab42"
+  },
+  "ar-score-voyage": {
+   "title": "Beyond the Breakwater",
+   "file": "score/voyage.ogg",
+   "seconds": 48.0,
+   "loop": false,
+   "sha256": "51a730a92d6b203fb4e8e616b3b471d63c1ac3e164bf19e07092619982781427"
+  },
+  "ar-score-harvest": {
+   "title": "The First Sheaf",
+   "file": "score/harvest.ogg",
+   "seconds": 44.0,
+   "loop": false,
+   "sha256": "ee4899f1a169a06cfcba6b6ed69d0781721fb6583683485b0e476a003bc34e17"
+  },
+  "ar-score-plague": {
+   "title": "Cypress at the Door",
+   "file": "score/plague.ogg",
+   "seconds": 44.0,
+   "loop": false,
+   "sha256": "30737e1ba56bc387cf1d95d8b193f78214e167b0a0301aec3a3755b07f5bb0fb"
+  },
+  "ar-score-election": {
+   "title": "Two Seats",
+   "file": "score/election.ogg",
+   "seconds": 44.0,
+   "loop": false,
+   "sha256": "478ec13c148be0df809a74929633c36cb8f3be46255338f80892492f5f67d0f4"
+  },
+  "ar-score-festival": {
+   "title": "Players in the Forum",
+   "file": "score/festival.ogg",
+   "seconds": 44.0,
+   "loop": false,
+   "sha256": "545dff05617456f26d5378e353de3d3065517a42e7fd100ce013dd969dbfac40"
+  },
+  "ar-score-night": {
+   "title": "The Last Lamp",
+   "file": "score/night.ogg",
+   "seconds": 44.0,
+   "loop": false,
+   "sha256": "54ce3fad32564cf3b236748f2aa5573d380080e046ddbf868c7481a285a7f18f"
+  },
+  "ar-score-fire": {
+   "title": "The Bucket Line",
+   "file": "score/fire.ogg",
+   "seconds": 44.0,
+   "loop": false,
+   "sha256": "4be10cfa9f6d43c0ebcabf65aa1912fd70f7c536a89eeef28852b6cd2cc8329e"
+  },
+  "ar-detail-forge": {
+   "title": "The Smith",
+   "file": "detail/forge.ogg",
+   "seconds": 6.5,
+   "loop": false,
+   "sha256": "122df1044d09e0d46bb0f65e4bfe267b0b78a04da61be8980d9dd8e7e0826552"
+  },
+  "ar-detail-pottery": {
+   "title": "Fresh Clay",
+   "file": "detail/pottery.ogg",
+   "seconds": 6.5,
+   "loop": false,
+   "sha256": "afe5abcde7e23271b07547cf16a50a10a5dd77bf9db711d53862e19c0beb4387"
+  },
+  "ar-detail-hearth": {
+   "title": "At the Hearth",
+   "file": "detail/hearth.ogg",
+   "seconds": 6.5,
+   "loop": false,
+   "sha256": "908932dde10c62f1c708ce2814ce64a4bfbdfa4c9748009be0d14c871a426229"
+  },
+  "ar-detail-sanctuary": {
+   "title": "Votive Offerings",
+   "file": "detail/sanctuary.ogg",
+   "seconds": 6.5,
+   "loop": false,
+   "sha256": "f41085dc31407822705a612a72078c07de27a8ecb4b8e70fc7fcaab5f9a523cc"
+  },
+  "ar-detail-fountain": {
+   "title": "The Basin",
+   "file": "detail/fountain.ogg",
+   "seconds": 6.5,
+   "loop": false,
+   "sha256": "bdcfee00f6bf3b582cda0f157bbeb93c5dbd22a81427ee72ece803eac90f04ca"
+  },
+  "ar-detail-market": {
+   "title": "Basket Sellers",
+   "file": "detail/market.ogg",
+   "seconds": 6.5,
+   "loop": false,
+   "sha256": "dc632b9a2ec548e6b16b4c482dbe6ce3f0d11d646f5c4471939973c4357de38c"
+  },
+  "ar-detail-loom": {
+   "title": "The Shuttle",
+   "file": "detail/loom.ogg",
+   "seconds": 6.5,
+   "loop": false,
+   "sha256": "1d0d3c006ca970908aa575e0e44b9738311e94957ca40090d218c878eb57b97e"
+  },
+  "ar-detail-millstone": {
+   "title": "Hand Mill",
+   "file": "detail/millstone.ogg",
+   "seconds": 6.5,
+   "loop": false,
+   "sha256": "c98a71ce501552a7b3c44cff97a4f2852cbc0708e0767f2a60cbe8ae4369fa4f"
+  },
+  "ar-detail-street-watch": {
+   "title": "The Patrol",
+   "file": "detail/street-watch.ogg",
+   "seconds": 6.5,
+   "loop": false,
+   "sha256": "29c76a517c2d2b71913fb8ecb558b56cb1304e7289bd83518d998978bbdbadb7"
+  },
+  "ar-detail-port": {
+   "title": "Moorings",
+   "file": "detail/port.ogg",
+   "seconds": 6.5,
+   "loop": false,
+   "sha256": "df9c06bee8ca8eb8ecdc233dad41f56e6ac709750402bd7b68b4ec8c4d3ee1df"
+  },
+  "ar-detail-farmyard": {
+   "title": "Straw Yard",
+   "file": "detail/farmyard.ogg",
+   "seconds": 6.5,
+   "loop": false,
+   "sha256": "1596c45273445247e895902a4f161404d94426bf3183d23867ccd8211f15c139"
+  },
+  "ar-detail-carpenter": {
+   "title": "Wood Shavings",
+   "file": "detail/carpenter.ogg",
+   "seconds": 6.5,
+   "loop": false,
+   "sha256": "bf52842fd8e06e01a2d8f860d38217bbf6e77b85865f1aff5f2deda3311c8030"
+  },
+  "ar-detail-press-beam": {
+   "title": "The Press",
+   "file": "detail/press-beam.ogg",
+   "seconds": 6.5,
+   "loop": false,
+   "sha256": "7651b66a775684e47b9ae529436e89087c6064cfbdfb7ff9f842c8dba9194ab8"
+  },
+  "ar-detail-courtyard": {
+   "title": "The Arcade",
+   "file": "detail/courtyard.ogg",
+   "seconds": 6.5,
+   "loop": false,
+   "sha256": "6d8b65b712f34802d96f2b8deeea0f4e82c04ea84e87244315cc95e866668922"
+  },
+  "ar-detail-trade": {
+   "title": "Sacks of Grain",
+   "file": "detail/trade.ogg",
+   "seconds": 6.5,
+   "loop": false,
+   "sha256": "255ad513b993a6acfb1eeabdfa2e8a4328f041de2e053df0be293fd3629f57ef"
+  },
+  "ar-detail-ship": {
+   "title": "The Shipwright",
+   "file": "detail/ship.ogg",
+   "seconds": 6.5,
+   "loop": false,
+   "sha256": "ec3f14d31d9a096e32e1e0138f983ae3673f1d7c4d1fa27b29be64d000b9c8bf"
+  },
+  "ar-select-seal": {
+   "title": "Wax Seal",
+   "file": "select/seal.ogg",
+   "seconds": 0.257,
+   "loop": false,
+   "sha256": "ba1e28cb103cf64d16f50241c1bc1db2293b69a847a5cc4e3964b008e8d82fea"
+  },
+  "ar-select-coin": {
+   "title": "Denarius",
+   "file": "select/coin.ogg",
+   "seconds": 0.275,
+   "loop": false,
+   "sha256": "1384fa7881011bc29554831956820cae23a09a35b956f209b3aa715c7de73917"
+  },
+  "ar-select-tile": {
+   "title": "Terracotta",
+   "file": "select/tile.ogg",
+   "seconds": 0.257,
+   "loop": false,
+   "sha256": "bf12820b4f236ba2f09f5e30d058168b17dcf9849472e9e41b275d8f9ada238a"
+  },
+  "ar-select-bolt": {
+   "title": "Latch",
+   "file": "select/bolt.ogg",
+   "seconds": 0.257,
+   "loop": false,
+   "sha256": "1c875eb78be136d4306a8434afde7a8cb83c5560e1e8fb722489c4aeeb31d09c"
+  },
+  "ar-select-wax": {
+   "title": "Stylus",
+   "file": "select/wax.ogg",
+   "seconds": 0.257,
+   "loop": false,
+   "sha256": "31119f8dcd5e75be36fef9084082606ef90b27cbf34aced12e950b08c1f9bdbe"
+  },
+  "ar-select-stone": {
+   "title": "Marble",
+   "file": "select/stone.ogg",
+   "seconds": 0.257,
+   "loop": false,
+   "sha256": "7d5bac0d8bbb6ba2b761dc40219654a6ca90d70a74681554df6b88ecf0555eb7"
+  },
+  "ar-select-water": {
+   "title": "Droplet",
+   "file": "select/water.ogg",
+   "seconds": 0.257,
+   "loop": false,
+   "sha256": "6480d37b567a4f0361e8875841f9eb00a0ccf14549a0ca9da4fa442738df5bad"
+  },
+  "ar-select-cloth": {
+   "title": "Linen",
+   "file": "select/cloth.ogg",
+   "seconds": 0.257,
+   "loop": false,
+   "sha256": "b29218367a63a3a54856f9805c5e627900bead0182004312888a9e7dbf5e4ca2"
+  },
+  "ar-select-bronze": {
+   "title": "Shield Rim",
+   "file": "select/bronze.ogg",
+   "seconds": 0.445,
+   "loop": false,
+   "sha256": "c221e26431d923f205c46ac1c9722f269dbee8c7e0a958c6019de2184c2793f4"
+  },
+  "ar-select-wood": {
+   "title": "Peg",
+   "file": "select/wood.ogg",
+   "seconds": 0.257,
+   "loop": false,
+   "sha256": "0b1ef6123a67678a749c1093e8b0ab8ce3e557e244d1a0b0e27a33f1637a86f9"
+  },
+  "ar-select-scroll": {
+   "title": "Papyrus",
+   "file": "select/scroll.ogg",
+   "seconds": 0.264,
+   "loop": false,
+   "sha256": "fd328a432ba11b41f6222429cb1d3a48f5280da6b2a4a72b59f51b2827676da8"
+  },
+  "ar-select-jar": {
+   "title": "Stopper",
+   "file": "select/jar.ogg",
+   "seconds": 0.257,
+   "loop": false,
+   "sha256": "5e4041f0a6d75f54aad757647d036bbb7f45f7ee300ed9ed98bf4f5a51cc0780"
+  }
+ }
+}

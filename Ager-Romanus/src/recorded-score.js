@@ -1,10 +1,11 @@
 // Stream the separately licensed score; do not decode multi-minute tracks into PCM buffers.
 import {SOUNDS,MUSIC,musicFor} from './city-sounds.js';
+const HOLD_FADE=1.1;
 export class RecordedScore {
  constructor(ctx,bus,{Audio=globalThis.Audio,random=Math.random,onStatus}={}){
   this.onStatus=onStatus;
   this.random=random;this.bag=[];this.place=null;
-  this.ctx=ctx;this.bus=bus;this.Audio=Audio;this.media=null;this.source=null;this.level=null;this.active=false;this.playing=false;this.disposed=false;this.generation=0;this.timer=null;this.key=MUSIC[Math.floor(random()*MUSIC.length)];this.loadedKey=null;this.view='city';this.status='idle';
+  this.ctx=ctx;this.bus=bus;this.Audio=Audio;this.media=null;this.source=null;this.level=null;this.active=false;this.held=false;this.playing=false;this.disposed=false;this.generation=0;this.timer=null;this.key=MUSIC[Math.floor(random()*MUSIC.length)];this.loadedKey=null;this.view='city';this.status='idle';
  }
  setStatus(status){
   this.status=status;this.playing=status==='playing';
@@ -23,6 +24,17 @@ export class RecordedScore {
   if(!value){this.generation++;clearTimeout(this.timer);this.timer=null;this.media?.pause();this.setStatus('paused');return Promise.resolve(false);}
   return this.play();
  }
+ /** A situation has music of its own: this score fades out and waits at the place it had reached. */
+ hold(){
+  if(this.held||this.disposed)return;this.held=true;this.generation++;clearTimeout(this.timer);
+  if(!this.active||!this.media)return;
+  const now=this.ctx.currentTime;this.level.gain.cancelScheduledValues(now);this.level.gain.setTargetAtTime(0,now,HOLD_FADE/4);
+  this.timer=setTimeout(()=>{this.timer=null;this.media.pause();},HOLD_FADE*1000);this.setStatus('paused');
+ }
+ release(){
+  if(!this.held||this.disposed)return;this.held=false;clearTimeout(this.timer);this.timer=null;
+  if(this.active)this.play();
+ }
  play(){this.pending=this.start();return this.pending;}
  nextTrack(){
   if(!this.bag.length){
@@ -33,12 +45,12 @@ export class RecordedScore {
   return this.bag.pop();
  }
  async start(){
-  if(this.disposed||!this.active||!this.Audio)return false;const token=++this.generation;
+  if(this.disposed||!this.active||this.held||!this.Audio)return false;const token=++this.generation;
   try{
    if(!this.media){this.media=new this.Audio();this.media.preload='metadata';this.source=this.ctx.createMediaElementSource(this.media);this.level=this.ctx.createGain();this.level.gain.setValueAtTime(0,this.ctx.currentTime);this.source.connect(this.level);this.level.connect(this.bus);this.media.onended=()=>{this.playing=false;if(this.active&&!this.disposed){this.key=this.nextTrack();this.play();}};}
    if(this.loadedKey!==this.key){this.media.src=SOUNDS[this.key].url;this.loadedKey=this.key;this.media.load();}
    this.setStatus('loading');this.level.gain.cancelScheduledValues(this.ctx.currentTime);this.level.gain.setValueAtTime(0,this.ctx.currentTime);await this.media.play();
-   if(token!==this.generation||!this.active||this.disposed){if(!this.active||this.disposed)this.media.pause();return false;}
+   if(token!==this.generation||!this.active||this.disposed){if(!this.active||this.held||this.disposed)this.media.pause();return false;}
    this.level.gain.setTargetAtTime(.5,this.ctx.currentTime,.5);this.setStatus('playing');return true;
   }catch{if(token===this.generation&&!this.disposed){this.setStatus('failed');this.media?.pause();}return false;}
  }

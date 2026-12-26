@@ -1,0 +1,91 @@
+// Where the situational recordings are heard, how loud and how often: every level and time to be tuned is in this file.
+// Gains are linear, before the bus and the master volume; times are real seconds. Pure: what plays them is in audio.js,
+// town-bed.js and situation-score.js, and nothing here reads or moves the simulation's random numbers.
+import { SITUATION_RECORDINGS } from './situation-recordings.js';
+
+/** The recordings as clips, each fetched when it is first asked for. */
+export const SITUATION_CLIPS = Object.freeze(Object.fromEntries(Object.keys(SITUATION_RECORDINGS).map(key => [key, () => SITUATION_RECORDINGS[key]])));
+/** How many decoded recordings of a kind are kept: a town bed or a piece of music is some 18 MB once decoded. */
+export const KEPT = Object.freeze({ 'ar-town-': 1, 'ar-score-': 1, 'ar-detail-': 4 });
+
+/** One steady bed for the town governed. The factors multiply, so a stormy night is quieter than either. */
+export const TOWN = Object.freeze({ gain: .4, crossfade: 3, ease: .8, night: .5, scene: .5, rain: .6, storm: .15, roofed: .4 });
+
+/**
+ * Situations with music of their own, the most pressing first. `dwell`: how long one must last before its piece begins; `fresh`: how late
+ * it may still begin; `rest`: how long before the piece may be heard again.
+ */
+export const SCORE = Object.freeze({
+  gain: .55, fadeIn: .6, fadeOut: 1.5, handover: 1.2, breath: 8, apart: 60, least: 12,
+  order: Object.freeze(['raid', 'fire', 'race', 'festival', 'senate', 'haggle', 'canvass', 'election', 'voyage', 'plague', 'harvest', 'night']),
+  scenes: Object.freeze({
+    raid: { dwell: 0, fresh: 20, rest: 20 }, fire: { dwell: .8, fresh: Infinity, rest: 90 }, race: { dwell: 0, fresh: 15, rest: 20 }, festival: { dwell: .3, fresh: 15, rest: 60 },
+    senate: { dwell: 0, fresh: 15, rest: 60 }, haggle: { dwell: 1.2, fresh: 20, rest: 90 }, canvass: { dwell: 1.5, fresh: 20, rest: 180 }, election: { dwell: .6, fresh: 15, rest: 60 },
+    voyage: { dwell: 2, fresh: 40, rest: 240 }, plague: { dwell: 2, fresh: 60, rest: 600 }, harvest: { dwell: 1.5, fresh: 30, rest: 300 }, night: { dwell: 8, fresh: 45, rest: 900 }
+  })
+});
+
+/** Work heard close by. `trim` brings the recordings half the way to one loudness (measured in LUFS, not by ear). */
+export const DETAIL = Object.freeze({
+  gain: .28, enterSpan: 23, leaveSpan: 29, enterNear: .55, leaveNear: .34, dwell: .85, interval: Object.freeze([9, 21]), cooldown: 24, pan: .55, fadeOut: .35,
+  rain: .48, night: Object.freeze(['fountain', 'street-watch', 'sanctuary']),
+  trim: Object.freeze({ hearth: 1.37, trade: 1.45, port: 1.26, 'street-watch': 1.3, loom: 1.13, 'press-beam': .78, sanctuary: .9, courtyard: .9 })
+});
+
+/** What a building sounds like under the hand, by the clip its trade gives the street. */
+export const SELECT = Object.freeze({
+  gain: .22, debounce: .45, quiet: 1.5, alarm: 3, other: 'seal',
+  by: Object.freeze({
+    'care-house': 'cloth', 'clay-cutting': 'tile', 'soaking-vats': 'water', 'salting-fish': 'jar', leaves: 'stone', 'assembly-recorded': 'wax', flock: 'cloth', hearth: 'bolt', forge: 'bronze',
+    pottery: 'tile', sanctuary: 'bronze', fountain: 'water', market: 'coin', loom: 'cloth', millstone: 'stone', 'street-watch': 'bronze', port: 'wood', farmyard: 'cloth', carpenter: 'wood',
+    'press-beam': 'jar', courtyard: 'scroll', trade: 'seal', ship: 'wood'
+  })
+});
+
+/** Beds of the street that a town's own bed already holds: they are not laid over it. */
+export const IN_TOWN_BED = Object.freeze(new Set(['waves', 'river', 'birds', 'leaves', 'port', 'trade', 'farmyard']));
+
+const has = key => Object.hasOwn(SITUATION_CLIPS, key);
+export const townKey = place => !place ? null : has('ar-town-' + place) ? 'ar-town-' + place : 'ar-town-italia';
+export const detailKey = clip => has('ar-detail-' + clip) ? 'ar-detail-' + clip : null;
+export const selectKey = clip => 'ar-select-' + (Object.hasOwn(SELECT.by, clip) ? SELECT.by[clip] : SELECT.other);
+
+/**
+ * What stands within earshot of the camera, in one pass over the map: `district`, the nearest of each clip as the street wants it, and
+ * `works`, every finished building with a close-up recording that is on screen and near enough to be kept in view.
+ * `clipOf` names the clip of a tile, `seen` says whether a tile is on screen.
+ */
+export function earshot(map, context, clipOf, seen = () => true) {
+  if (!context || !map || context.span > 44) return { district: [], works: [] };
+  const { span, center, right } = context, reach = Math.max(4, span * .55), zoom = Math.min(1, (44 - span) / 26), heard = new Map(), works = [];
+  for (const t of map.tiles) {
+    const b = t.building; if (b && b.progress < 100) continue;
+    const dx = t.x + .5 - center.x, dz = t.y + .5 - center.z, d = Math.hypot(dx, dz); if (d > reach) continue;
+    const clip = clipOf(t); if (!clip) continue;
+    const close = (1 - d / reach) * zoom, near = close * (clip === 'hearth' ? .5 : b ? 1 : .35), pan = (dx * right.x + dz * right.z) / reach, old = heard.get(clip);
+    if (!old || near > old.near) heard.set(clip, { clip, near, pan });
+    if (b && span < DETAIL.leaveSpan && close >= DETAIL.leaveNear && detailKey(clip) && seen(t.id)) works.push({ tile: t.id, clip, close, near, pan });
+  }
+  return { district: [...heard.values()].sort((a, b) => b.near - a.near).slice(0, 6), works };
+}
+
+/** Which building the camera has come to rest on. A building heard once must be left before it is heard again. */
+export class CloseLook {
+  constructor() { this.clear(); }
+  clear() { this.at = null; this.since = 0; this.heard = new Set(); this.pose = null; }
+  /** Takes the view as it is now; returns whether the building looked at is another one, or none. */
+  look(now, context, works) {
+    const pose = context ? [context.center.x, context.center.z, context.span, context.right.x, context.right.z] : null;
+    const still = !!pose && !!this.pose && pose.every((v, i) => Math.abs(v - this.pose[i]) < .02), close = context?.span <= DETAIL.enterSpan, before = this.at?.tile;
+    this.pose = pose;
+    const here = new Map(works.map(w => [w.tile, w]));
+    for (const tile of this.heard) if (!here.has(tile)) this.heard.delete(tile);
+    this.at = here.get(before) ?? null;
+    const best = close ? works.reduce((a, b) => b.close >= DETAIL.enterNear && (!a || b.near > a.near) ? b : a, null) : null;
+    if (best && best.tile !== before) this.at = best;
+    if (!still || this.at?.tile !== before) this.since = now;
+    return this.at?.tile !== before;
+  }
+  /** The building to be heard now, or null. */
+  settled(now) { return this.at && this.at.close >= DETAIL.enterNear && !this.heard.has(this.at.tile) && now - this.since >= DETAIL.dwell ? this.at : null; }
+}

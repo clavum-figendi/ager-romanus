@@ -27,7 +27,7 @@ export async function runPlay(w, show, { settings, sound, host = null }) {
   let scene;
   try { scene = (await import('./stage/contio-scene.js')).createContioScene(layer.canvas, { seed: w.seed + w.day, quality: stageQuality(settings.graphicsQuality), place: landscapeOf(w), reduced: settings.reducedMotion, play: show, host, ...assembly(w) }); layer.root.classList.toggle('live', scene.real); }
   catch (err) { console.warn(cannotStage, err); layer.close(); return; }
-  layer.onSize(scene.size); layer.onSlow(scene.ease); scene.lift(.09); noise.open();
+  layer.onSize(scene.size); layer.onSlow(scene.ease); scene.lift(.09); noise.open(); const music = sound?.enterScene?.('festival');
   await new Promise(done => {
     let i = -1;
     const next = () => {
@@ -45,5 +45,5 @@ export async function runPlay(w, show, { settings, sound, host = null }) {
     layer.run(dt => { scene.update(dt); scene.draw(); });
   });
   delete window.__AGER_PLAY__;
-  noise.close(); scene.close(); layer.close();
+  music?.(); noise.close(); scene.close(); layer.close();
 }

@@ -1,5 +1,12 @@
 # Ager Romanus · Changelog
 
+## Unreleased · The sounds of the Republic
+
+* **Every town has its own air.** Eighteen towns, and one bed for the colonies, each a quiet recording that goes on under the street. It is lower by night, in rain and under a scene, all but gone in a storm, and silent while time stands.
+* **Music for what you are doing.** Taking the wall, a fire, a race, the play or a feast, the senate, a bargain, a canvass, the count, a crossing, a pestilence, the harvest and the night watch each have one piece. It is played once; the regional score waits, and comes back after a silence.
+* **Work heard close by.** Let the view rest on a workshop, a shrine or a house, and now and then you hear what is done there.
+* **Buildings answer to the hand.** Bronze for the smith, a latch for a house, a stopper for the press.
+
 ## 4.1.0 · What people say
 
 The design is now carried out to its last points, and every report, petition and refusal was read again in all openings.

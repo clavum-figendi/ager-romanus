@@ -19,7 +19,7 @@ const head = (kicker, title) => `<header><div><p class="stage-kicker">${e(kicker
 /** Three offers, a face to read, and a hand to strike. */
 export function bargain(w, k, { issue, sound, onDone }) {
   const d = dialog('bargain'), first = callers(w).find(c => c.k === k); if (!first) { d.remove(); return; }
-  const buys = first.sells, good = buys ? nameOfGood(w, first.good) : 'grain', said = []; let offer = buys ? 80 : 118, over = null;
+  const buys = first.sells, good = buys ? nameOfGood(w, first.good) : 'grain', said = [], music = sound?.enterScene?.('haggle'); let offer = buys ? 80 : 118, over = null;
   const price = p => Math.ceil(first.ask * p / 100);
   const paint = () => {
     const c = callers(w).find(c => c.k === k) ?? { ...first, done: true }, left = TRIES - c.tries, close = over ? 0 : Math.abs(limitOf(w, c) - offer);
@@ -37,9 +37,9 @@ export function bargain(w, k, { issue, sound, onDone }) {
     const c = callers(w).find(c => c.k === k), answer = c && !c.done ? answerTo(w, c, offer) : 'leaves', r = issue({ type: DEAL_ORDER, caller: k, offer, closes: answer !== 'no' });
     if (!r.ok) { d.querySelector('.refusal').textContent = r.message ?? 'That cannot be done now.'; return; }
     said.push([offer, answer === 'deal' ? 'He spits in his palm and holds it out.' : answer === 'leaves' ? 'He begins to tie up his bundle.' : ['“My children eat too.”', '“At that price I would sooner drink it.”', '“Look at the weight of it.”'][said.length], answer]);
-    if (answer !== 'no') over = answer; if (answer === 'deal') sound?.cue?.('coins'); paint(); d.querySelector('.cta')?.focus();
+    if (answer !== 'no') { over = answer; music?.(); } if (answer === 'deal') sound?.cue?.('coins'); paint(); d.querySelector('.cta')?.focus();
   });
-  d.addEventListener('close', () => onDone?.()); paint(); d.showModal();
+  d.addEventListener('close', () => { music?.(); onDone?.(); }); paint(); d.showModal();
 }
 
 /** Envoys met before their business is answered: how they are received colours everything after. */
