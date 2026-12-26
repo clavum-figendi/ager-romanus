@@ -8,6 +8,7 @@ import { HOUSE } from './state.js';
 import { sumHouseholds } from './purposes.js';
 import { newEstate } from './estate.js';
 import { recent } from './kit.js';
+import { whyHungry } from './bread.js';
 
 const strikes = (w, kind) => w.fate.warnings.filter(x => x.kind === kind);
 /** A visible failure, once in a hundred days for each kind. The second or third makes the end possible. */
@@ -48,7 +49,8 @@ export function end(w) { w.fate.over = true; }
 
 /** What the town can set against an army: its ditch or walls, its men, and what others think of it. */
 export const holdsAgainst = (w, standing) => 12 * Math.min(6, standing(w, ['wall'])) + 14 * Math.min(3, standing(w, ['tower'])) + 12 * Math.min(2, standing(w, ['barracks'])) + Math.trunc(w.settlement.realm.garrison / 3) + 6 * w.constitution.ditch + Math.trunc(w.settlement.world.repute / 4) + 5 * w.settlement.realm.peoples.filter(p => p.stance === 'ally').length + (w.settlement.realm.reliefUntil > w.day ? 30 : 0);
-const NEEDED = Object.freeze({ easy: 45, normal: 70, hard: 95 });
+/** A town where nobody has done anything has three towers and a sleepy guard by then: between 60 and 80. One that has been made ready has twice that. */
+const NEEDED = Object.freeze({ easy: 60, normal: 90, hard: 120 });
 /** Placentia, 200 BCE (Livy 31.10): plundered and mostly burned, barely two thousand people left in the ruins. A town made ready may keep the Gauls out; the record is then diverged from, and the chronicle says so. */
 export function sack(w, ctx, standing) {
   const need = NEEDED[w.options.difficulty ?? 'normal'], ready = w.constitution.readied, have = holdsAgainst(w, standing), foe = 'Hamilcar and the Gauls'; w.constitution.readied = null;
@@ -103,7 +105,7 @@ export const FAMINE = Object.freeze(['', 'There is talk about the price of bread
 export function famineMonth(w, ctx) {
   const poor = w.society.groups.filter(g => g.cohort < 2), n = poor.reduce((a, g) => a + g.count, 0), food = n ? Math.floor(poor.reduce((a, g) => a + g.food * g.count, 0) / n) : 100, bare = w.country.filter(d => d.grain < sumHouseholds(d) * 3).length, g = w.constitution, worse = food < 55 || bare * 2 > w.country.length;
   const next = fit(g.famine + (worse ? 1 : food > 75 ? -1 : 0), 0, 8); if (next > g.famine) {
-    ctx.report('population', ['', 'Talk in the market', 'Buyers with too many sacks', 'Oxen for sale', 'Seed in the mill', 'Farms are pledged', 'Families on the road', 'The old are dying', 'Unsown fields'][next], FAMINE[next], next >= 4 ? 'urgent' : 'significant');
+    ctx.report('population', ['', 'Talk in the market', 'Buyers with too many sacks', 'Oxen for sale', 'Seed in the mill', 'Farms are pledged', 'Families on the road', 'The old are dying', 'Unsown fields'][next], `${FAMINE[next]}${next === 2 || next === 4 ? ` ${whyHungry(w)}` : ''}`, next >= 4 ? 'urgent' : 'significant');
     if (next === 3) for (const h of w.herds) h.count -= Math.floor(h.count / 8);
     if (next === 4) for (const d of w.country) d.grain += Math.floor(sumHouseholds(d) * 2);
     if (next === 5) for (const d of w.country) d.debt += sumHouseholds(d) * 6;

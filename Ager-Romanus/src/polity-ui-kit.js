@@ -14,10 +14,12 @@ export function mark(ev, w) {
 /** Day and month; the year too when the day is most of a year away. Under a heading that names the year, `short` leaves it out. */
 export const date = (w, day, short = false) => { const [text, year] = dateLabel(day, w.startYearBCE).split(' · '); return e(short || Math.abs(day - w.day) <= 300 ? text : `${text} ${year}`); };
 export const inDays = (w, day) => { const d = day - w.day; return d <= 0 ? 'today' : d === 1 ? 'tomorrow' : `in ${n(d)} days`; };
+/** A small mark that opens the entry about one thing where it stands. */
+export const why = (ref, name) => `<button type="button" class="why-mark" data-why="${e(ref)}" aria-expanded="false" aria-label="What is this: ${e(name)}">?</button>`;
 /** A button that gives an order. Refused orders stay visible, grey, with the reason beneath. */
 export function order(w, command, label, { kind = 'secondary', hint = '' } = {}) {
   const r = validateCommand(w, command);
-  return `<span class="pl-do"><button type="button" class="${kind}" data-order="${e(JSON.stringify(command))}" ${r.ok ? '' : `aria-disabled="true" data-refused="${e(r.message ?? r.code)}"`}>${label}</button>${!r.ok ? `<small class="pl-why">${e(r.message ?? r.code)}</small>` : hint ? `<small>${hint}</small>` : ''}</span>`;
+  return `<span class="pl-do"><button type="button" class="${kind}" data-order="${e(JSON.stringify(command))}" ${r.ok ? '' : `aria-disabled="true" data-refused="${e(r.message ?? r.code)}"`}>${label}</button>${!r.ok ? `<small class="pl-why">${e(r.message ?? r.code)} ${why(`refusal:${r.code}`, 'why this is refused')}</small>` : hint ? `<small>${hint}</small>` : ''}</span>`;
 }
 export const person = (w, id) => { const p = personOf(w, id); return p ? `<button type="button" class="pl-name" data-face="${e(id)}">${e(p.name)}</button>` : e(titleOf(w, id)); };
 export const owner = (w, id) => personOf(w, id) ? person(w, id) : e(titleOf(w, id));

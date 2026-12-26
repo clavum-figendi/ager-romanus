@@ -103,6 +103,7 @@ import { newsSince, headline, forecast, seasonalOutlook, feedReports, priority, 
 import { flowSnapshot, flowReport } from './flows.js';
 import { sampleSeries, sparkline, trendStrip, needsNow, needsHTML, chapterHTML, timelineHTML, moveSnapshot, moved, standingHTML, standingAnswers, rivalsHTML, inscriptionsHTML } from './town-glance.js';
 import { colleagueOf, comitial, feriaOn } from './house.js';
+import { entryCard } from './position-ui.js';
 import { POLITY_PANELS, fatePanel, rememberedPanel, leavingPanel, morning, officeLine, phasePanel, pollPanel, pollSteps, polityPanel, polityTitle } from './polity-ui.js';
 import { governed, decrees, state as polity, CONSTITUTION_REVISION, PURPOSES } from './polity/index.js';
 import { placesToGo } from './visit.js';
@@ -1022,7 +1023,7 @@ const CIVIC_HUBS = {
 };
 // Under a constitution: five registers, with the desk and the people first.
 const TOWN_HUBS = {
-  town: ['The day', [['day', 'Today', 'clepsydra'], ['advisors', 'At a glance', 'advisors'], ['water', 'Water supply', 'water']]],
+  town: ['The day', [['day', 'Today', 'clepsydra'], ['position', 'Your position', 'laurel'], ['advisors', 'At a glance', 'advisors'], ['water', 'Water supply', 'water']]],
   council: ['The desk', [['desk', 'Matters', 'petition'], ['government', 'Who decides', 'council'], ['stage', 'Forum & games', 'rostra'], ['posts', 'Posts', 'shield'], ['realm:arms', 'Garrison & walls', 'military'], ['quarter', 'Night watch', 'firewatch'], ['signals', 'Signal fires', 'tower'], ['feasts', 'Feasts', 'festival'], ['realm:gods', 'Gods & vows', 'temple'], ['realm:rome', 'Rome', 'rome']]],
   people: ['People', [['faces', 'Faces', 'people'], ['familia', 'Your household', 'domus'], ['realm:house', 'Your kin', 'laurel'], ['people', 'Households', 'people'], ['society', 'Civic registers', 'sella'], ['estate', 'Your estate', 'estate'], ['weather', 'Weather & soil', 'rain'], ['almanac', 'Farmer’s year', 'spring'], ['tenants', 'Land & tenants', 'people'], ['land', 'Land register', 'land']]],
   trade: ['Trade & neighbours', [['region', 'Neighbours & supply', 'region'], ['realm:trade', 'Markets & carriers', 'ship'], ['fair', 'Market day', 'market'], ['realm:peoples', 'Border peoples', 'peoples'], ['journeys', 'Leave town', 'route']]],
@@ -2109,12 +2110,25 @@ function renderPolity(body) {
   setHeader(icon, title, kicker); body.dataset.polity = panel;
   body.innerHTML = panel === 'journeys' ? leavingPanel(world, placesToGo(world)) : panel === 'phase' ? phasePanel(world) : panel === 'fate' ? fatePanel(world) : polityPanel(world, panel, polityState) + (panel === 'books' && !remote.view ? inquestBanner : '');
   const now = body.querySelectorAll('details'); if (now.length === open.length) open.forEach((v, i) => { now[i].open = v; });
+  const again = explained?.panel === panel && marksFor(explained.ref)[explained.at]; if (again) explain(again, false);
   if (field) { const el = body.querySelector(`[name="${CSS.escape(field)}"]`); el?.focus({ preventScroll: true }); if (caret !== null && el?.type === 'search') el.setSelectionRange(caret, caret); }
   paintIcons(body); body.scrollTop = scroll;
 }
+/** Opens the entry behind a “?” where it stands, or folds it away again. Costs no time and moves nothing else. */
+let explained = null;
+const marksFor = ref => $$(`[data-why="${CSS.escape(ref)}"]`);
+function explain(mark, show = true) {
+  const same = mark.getAttribute('aria-expanded') === 'true';
+  document.querySelector('[data-why][aria-expanded="true"]')?.setAttribute('aria-expanded', 'false'); document.getElementById('why-entry')?.remove(); explained = null; if (same || !ruled()) return;
+  const card = entryCard(world, mark.dataset.why); if (!card) return;
+  const host = mark.closest('li, td, th, dd, .pl-do, .pl-stand-row') ?? mark.closest('p, h3, h4, summary, header') ?? mark.parentElement, aside = document.createElement('aside');
+  Object.assign(aside, { id: 'why-entry', className: 'why-entry', innerHTML: card }); aside.setAttribute('role', 'note'); explained = { panel, ref: mark.dataset.why, at: marksFor(mark.dataset.why).indexOf(mark) };
+  if (host.matches('p, h3, h4, header, summary, .pl-stand-row')) host.after(aside); else host.append(aside);
+  mark.setAttribute('aria-expanded', 'true'); if (show) aside.scrollIntoView({ block: 'nearest' });
+}
 /** What stops the clock under a constitution: a new matter for you, an ending, a change of government, a vote just taken in which your house stood. */
 let watched = null;
-const marksOf = w => ({ cases: new Set(w.desk.cases.filter(c => c.owner === polity.you(w)).map(c => `${c.id}:${c.step}`)), changes: w.constitution.changes.length, polls: w.constitution.polls.at(-1)?.day ?? -1, end: !!(w.fate.town || w.fate.house), year: w.living?.years.length ?? 0 });
+const marksOf = w => ({ cases: new Set(w.desk.cases.filter(c => c.owner === polity.you(w)).map(c => `${c.id}:${c.step}`)), changes: w.constitution.changes.length, polls: w.constitution.polls.at(-1)?.day ?? -1, turned: w.constitution.turned?.day ?? -1, end: !!(w.fate.town || w.fate.house), year: w.living?.years.length ?? 0 });
 function watchPolity() {
   if (!ruled()) { watched = null; return; }
   const now = marksOf(world), before = watched; watched = now; if (!before) return;
@@ -2123,6 +2137,7 @@ function watchPolity() {
   if (now.changes > before.changes) { halt(); openPanel('phase'); return; }
   const poll = world.constitution.polls.at(-1), fresh = [...now.cases].filter(k => !before.cases.has(k));
   if (now.polls > before.polls && poll.order.some(o => polity.personOf(world, o.person)?.household === polity.HOUSE)) { halt(); if (settings.comitia === false || !poll.read?.length) openPanel('government'); else { comitiaStep = 0; openPanel('comitia'); } return; }
+  if (now.turned > before.turned) { halt(); openPanel('position'); return; }
   if (fresh.length) { const c = world.desk.cases.find(x => fresh[0].startsWith(x.id + ':')); if (quiet || c.due - world.day <= 5) { halt(); polityState.open = c.id; openPanel('desk'); } }
 }
 let quiet = false;
@@ -2709,7 +2724,7 @@ async function action(name, el = null) {
     case 'reset-keys': keyBindings = defaultBindings(); settings.keyBindings = {...keyBindings}; persistSettings(); rebinding = null; toggleKeys(true); $('#keys [data-action="reset-keys"]').focus(); $('#key-status').textContent = 'Keyboard defaults restored.'; break;
     case 'game-menu': if (started) openPanel('menu'); break;
     case 'needs': openPanel('advisors'); break;
-    case 'office': openPanel(ruled() ? 'government' : 'society'); break;
+    case 'office': openPanel(ruled() ? 'position' : 'society'); break;
     case 'hud-fold': settings.hudFolded = !settings.hudFolded; persistSettings(); document.body.classList.toggle('hud-folded', settings.hudFolded); $('#hud-fold').setAttribute('aria-expanded', String(!settings.hudFolded)); break;
     case 'new': {
       const intent = beginCampaignIntent();
@@ -3059,6 +3074,7 @@ document.addEventListener('click', ev => {
   if (!b || b.disabled) return;
   try {
     if (b.dataset.order) { if (b.getAttribute('aria-disabled') === 'true') notify(b.dataset.refused, true); else issue(JSON.parse(b.dataset.order)); }
+    else if (b.dataset.why) explain(b);
     else if (b.dataset.face) { polityState.face = b.dataset.face; openPanel('faces'); }
     else if (b.hasAttribute('data-annal')) { polityState.annal = b.dataset.annal || null; renderPanel(); }
     else if (b.hasAttribute('data-desk-all')) { polityState.all = true; renderPanel(); }

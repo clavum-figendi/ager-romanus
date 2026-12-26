@@ -10,7 +10,13 @@ import { memberOf } from './familia.js';
 import { seenAt } from './renown.js';
 import { changed, keep, maySettle, ruleFor } from './custom.js';
 import { judged } from './regard.js';
+import { contingent } from '../settlement-world.js';
+import { monthlyUpkeep } from '../civic-costs.js';
 import { sources } from './voice.js';
+import { because } from './reasons.js';
+import { answered, note, stale, tell, words } from './tales.js';
+import { CALLERS } from './callers.js';
+import { TOWN_MATTERS } from './matters-town.js';
 
 const gov = w => w.constitution;
 // ── The day ── four parts: dawn, morning, afternoon, evening. Costs are whole parts, taken when something begins.
@@ -38,6 +44,7 @@ const ONCE = new Set(['build', 'field', 'furrow']);
 export function hoursOf(w, c) { const n = HOURS[c.type] ?? 0; return n && ONCE.has(c.type) && w.agenda.some(a => a.person === you(w) && a.day === w.day && a.act === c.type) ? 0 : n; }
 
 // ── Matters ──
+const TALES = Object.entries({ ...CALLERS, ...TOWN_MATTERS });
 export const matter = c => c.kind === 'petition' ? null : MATTERS[c.kind];
 const stepOf = c => matter(c)?.steps?.[c.step] ?? matter(c);
 const petitionOf = (w, c) => c.kind === 'petition' ? w.decisions.find(d => d.id === c.data.decision) ?? null : null;
@@ -45,8 +52,12 @@ const petitionOf = (w, c) => c.kind === 'petition' ? w.decisions.find(d => d.id 
 const optionsOf = (w, c, s = stepOf(c)) => typeof s.options === 'function' ? s.options(w, c) : s.options;
 export function view(w, c) {
   if (c.kind === 'petition') { const d = petitionOf(w, c); const [said, source] = d ? sources(d.text) : []; return d && { title: d.title, text: said, place: 'The council house', source: source || null, fallback: 'It is settled without you.', options: d.choices.map(x => ({ id: x.id, label: x.label, text: x.description })) }; }
-  const m = matter(c), s = stepOf(c); return { title: s.title(w, c), text: s.text(w, c), place: s.place ?? m.place, source: m.source, fallback: s.fallback, grave: !!m.grave, options: optionsOf(w, c, s) };
+  const m = matter(c), s = stepOf(c); return { title: s.title(w, c), text: s.text(w, c), place: s.place ?? m.place, source: m.source, fallback: ending(w, c, s), grave: !!m.grave, options: optionsOf(w, c, s) };
 }
+/** Somebody who has come to you: you need not go anywhere to hear him. */
+export const atHome = c => !!matter(c)?.home;
+/** What happens if nobody does anything, in words. */
+const ending = (w, c, s) => typeof s?.fallback === 'function' ? s.fallback(w, c) : s?.fallback;
 const affairNow = (w, c) => stepOf(c)?.affair ?? c.affair;
 /** Whose door it lies at: whoever decides the affair, or your own when it is your house’s. */
 function ownerOf(w, affair, avoid = null) {
@@ -67,14 +78,15 @@ export const openCases = w => w.desk.cases.filter(c => c.state !== 'settled');
 export const isYours = (w, c) => c.owner === you(w);
 /** Matters another settles and you may speak to. */
 export const mayspeak = (w, c) => { const a = affairNow(w, c); return a !== 'house' && !isYours(w, c) && (personOf(w, you(w))?.roles.includes('council') || rights(w, you(w), a).propose || gov(w).phase === 'roman-rule'); };
-export function open(w, kind, data, ctx) {
+export function open(w, kind, data, ctx, scene = null) {
   const m = MATTERS[kind], cause = `${kind}:${w.day}`; if (openCases(w).some(c => c.kind === kind)) return null;
-  const c = { id: `case-${gov(w).nextCase++}`, kind, affair: m.steps ? m.affair : m.affair, cause, petitioner: null, owner: '', place: m.place, opened: w.day, due: w.day + (m.steps?.[0].days ?? m.days ?? 12), fallback: '', households: [], witnesses: [], facts: [], state: 'open', outcome: null, step: 0, seen: false, word: null, data: { ...(m.data?.(w) ?? {}), ...data } };
+  const c = { id: `case-${gov(w).nextCase++}`, kind, affair: m.steps ? m.affair : m.affair, cause, petitioner: null, owner: '', place: m.place, opened: w.day, due: w.day + (m.steps?.[0].days ?? m.days ?? 12), fallback: '', households: [], witnesses: [], facts: [], state: 'open', outcome: null, step: 0, seen: false, word: null, data: { ...(m.data?.(w) ?? {}), ...data, ...scene } };
+  note(w, kind, scene?.stage);
   c.petitioner = Object.values(c.data).find(v => typeof v === 'string' && personOf(w, v)) ?? null; c.witnesses = Object.values(c.data).filter(v => typeof v === 'string' && personOf(w, v)).slice(0, 4);
   place(w, c); trim(w); w.desk.cases.push(c); announce(w, c, ctx); return c;
 }
-function place(w, c) { const s = stepOf(c); c.owner = ownerOf(w, affairNow(w, c)); c.fallback = s?.fallback ?? c.fallback; const facts = s?.facts?.(w, c) ?? []; for (const [i, f] of facts.entries()) if (!f.seen) c.facts.push({ id: `${c.step}.${i}`, claim: f.claim, heardFrom: f.from ? c.data[f.from] ?? null : null, seenBy: null, day: w.day }); }
-function announce(w, c, ctx) { if (isYours(w, c)) { const v = view(w, c); ctx.report('politics', v.title, v.text, v.grave ? 'urgent' : 'significant'); } }
+function place(w, c) { const s = stepOf(c); c.owner = ownerOf(w, affairNow(w, c)); c.fallback = ending(w, c, s) ?? c.fallback; const facts = s?.facts?.(w, c) ?? []; for (const [i, f] of facts.entries()) if (!f.seen) c.facts.push({ id: `${c.step}.${i}`, claim: f.claim, heardFrom: f.from ? c.data[f.from] ?? null : null, seenBy: null, day: w.day }); }
+function announce(w, c, ctx) { if (isYours(w, c)) { w.constitution.lastCall = w.day; const v = view(w, c); ctx.report('politics', v.title, v.text, v.grave ? 'urgent' : 'significant'); } }
 const trim = w => { while (w.desk.cases.length > 63) { const i = w.desk.cases.findIndex(c => c.state === 'settled'); w.desk.cases.splice(i < 0 ? 0 : i, 1); } };
 /** A petition of the older modules becomes a matter with an owner. */
 function openPetition(w, d, ctx) {
@@ -107,18 +119,38 @@ function weigh(w, c, o, person, ctx) {
 function optionIssue(w, c, id, ctx) {
   if (c.kind === 'petition') { const d = petitionOf(w, c); return !d ? no('NOT_ASKED', 'That matter is closed.') : !d.choices.some(x => x.id === id) ? no('MALFORMED', 'Nobody proposed that.') : ctx.petition(w, d, id); }
   const o = optionsOf(w, c).find(x => x.id === id); if (!o) return no('MALFORMED', 'Nobody proposed that.');
+  if (o.closed) return no('NO_OFFICE', o.text);
   if ((o.coins ?? 0) > w.treasury) return no('OVER_BUDGET', `The chest has not the ${o.coins} coins.`);
   if ((o.grain ?? 0) > w.grain) return no('OVER_BUDGET', `The store has not the ${o.grain} grain.`);
   return null;
 }
+/** Demands of Rome that a town may plead its way out of: the answer that meets them, and the one that does not. */
+const DEMANDS = Object.freeze({ contingent: { meet: 'supply', plead: 'defer', coins: w => contingent(w).coins }, levy: { meet: 'accept', plead: 'refuse', coins: () => 0 } });
+/** What a chest must still hold afterwards: a season of running costs. */
+const reserve = w => Math.max(150, monthlyUpkeep(w) * 3);
+/** What is really wanting, in words, when Rome's demand cannot be met; null when it can. */
+function wanting(w, c, ctx) {
+  const d = c.kind === 'petition' && DEMANDS[c.data.kind]; if (!d) return null; const coins = d.coins(w);
+  return w.treasury - coins < reserve(w) && coins ? `The chest holds ${w.treasury} coins, and ${coins} are asked` : optionIssue(w, c, d.meet, ctx) ? 'There are not men enough of an age to go' : null;
+}
 function choice(w, c, ctx) {
-  const person = c.owner, list = view(w, c).options.filter(o => !o.present && !o.yours && !((o.family ?? 0) > 0) && !optionIssue(w, c, o.id, ctx)); if (!list.length) return null;
+  const plead = c.kind === 'petition' && !wanting(w, c, ctx) ? DEMANDS[c.data.kind]?.plead : null, person = c.owner, list = view(w, c).options.filter(o => o.id !== plead).filter(o => !o.present && !o.yours && !((o.family ?? 0) > 0) && !optionIssue(w, c, o.id, ctx)); if (!list.length) return null;
   return list.map(o => ({ o, v: weigh(w, c, o, person, ctx) })).sort((a, b) => b.v - a.v || a.o.id.localeCompare(b.o.id))[0].o.id;
+}
+/** What somebody else settles earns you no thanks, and no blame either: your name and your friendships stay as they were. */
+function unsung(w, run) {
+  const me = personOf(w, you(w)), standing = me?.standing, ties = w.people.map(p => [p, p.ties[HOUSE]]); run();
+  if (me) me.standing = standing; for (const [p, n] of ties) if (n === undefined) delete p.ties[HOUSE]; else p.ties[HOUSE] = n;
 }
 /** Settles a matter, or the step it has reached. `by` answers for it. What a steward does well in your name earns you less than what you do yourself; what he does badly costs you as much. */
 export function settleCase(w, c, id, by, ctx) {
+  const title = view(w, c)?.title ?? '', label = view(w, c)?.options.find(o => o.id === id)?.label ?? id, plainly = label.split(' · ')[0];
+  because(w, () => by === you(w) ? ctx.delegated ? `“${title}” was settled for you: “${plainly}”` : `you answered “${title}” with “${plainly}”` : `“${title}” was settled: “${plainly}”`, () => settled(w, c, id, by, ctx));
+}
+function settled(w, c, id, by, ctx) {
   const v = view(w, c), o = v?.options.find(x => x.id === id), me = you(w), mine = by === me, credit = personOf(w, by)?.household, spoke = c.word?.option === id;
-  if (c.kind === 'petition') { const d = petitionOf(w, c), before = w.factions.map(f => f.support); if (d) { c.data.answer = o.label; ctx.resolvePetition(w, d, id); if (!ctx.delegated && (mine || !c.word)) ctx.report('politics', mine ? 'You have answered' : `${upper(ownerName(w, by))} ${many(ownerName(w, by)) ? 'have' : 'has'} decided`, `${d.title}: ${o.label}.`); } const gain = w.factions.reduce((n, f, i) => n + f.support - before[i], 0), p = personOf(w, by); if (p) p.standing = fit(p.standing + Math.sign(gain) * Math.min(3, Math.abs(gain) >> 1), 0, 100); if (affairNow(w, c) !== 'house') judged(w, Math.sign(w.factions[0].support - before[0]), c.seen); }
+  const lack = !mine && DEMANDS[c.data.kind]?.plead === id ? wanting(w, c, ctx) : null;
+  if (c.kind === 'petition') { const d = petitionOf(w, c), before = w.factions.map(f => f.support); if (d) { c.data.answer = o.label; ctx.resolvePetition(w, d, id); if (!ctx.delegated && (mine || !c.word)) ctx.report('politics', mine ? 'You have answered' : `${upper(ownerName(w, by))} ${many(ownerName(w, by)) ? 'have' : 'has'} decided`, `${d.title}: ${o.label}.${lack ? ` ${lack}.` : ''}`); } const gain = w.factions.reduce((n, f, i) => n + f.support - before[i], 0), p = personOf(w, by); if (p) p.standing = fit(p.standing + Math.sign(gain) * Math.min(3, Math.abs(gain) >> 1), 0, 100); if (affairNow(w, c) !== 'house') judged(w, Math.sign(w.factions[0].support - before[0]), c.seen); }
   else {
     if (o.coins) w.treasury = Math.max(0, w.treasury - o.coins); if (o.grain) { const q = Math.min(w.grain, o.grain); w.grain -= q; w.stats.grainLedger.aid += q; }
     if (o.family) { if (mine) ctx.pay(w, o.family); }
@@ -127,13 +159,13 @@ export function settleCase(w, c, id, by, ctx) {
     }
     const p = personOf(w, by); if (p && o.fair && !(ctx.delegated && o.fair > 0)) { p.standing = fit(p.standing + o.fair, 0, 100); if (mine) { const skill = { spend: 'law', works: 'building', lease: 'farming', market: 'trade', levy: 'war', alarm: 'war', justice: 'law', rites: 'rites', capital: 'speech' }[affairNow(w, c)]; if (skill) p.skills[skill] = fit(p.skills[skill] + (c.seen ? 2 : 1), 0, 100); } }
     if (o.fair && affairNow(w, c) !== 'house') judged(w, Math.sign(o.fair), c.seen);
-    o.effect?.(w, c, ctx);
+    if (matter(c).tale && !mine) unsung(w, () => o.effect?.(w, c, ctx)); else o.effect?.(w, c, ctx);
   }
   if (mine && !ctx.delegated) { seenAt(w, affairNow(w, c), c.seen); c.data.custom = maySettle(c, v, matter(c)) && !o.present ? Math.max(0, priced(w, c, o, ctx).coins ?? 0) + 1 : 0; }
   c.outcome = { decidedBy: by, option: id, day: w.day }; c.log = [...(c.log ?? []), { by, option: id, day: w.day }].slice(-8);
   const m = matter(c);
   if (m?.steps && c.step + 1 < m.steps.length) { c.step++; c.seen = false; c.word = null; c.due = w.day + m.steps[c.step].days; place(w, c); announce(w, c, ctx); return; }
-  c.state = 'settled'; m?.close?.(w, c, ctx);
+  c.state = 'settled'; answered(w, c.kind, id, c.data.man ?? c.petitioner); m?.close?.(w, c, ctx);
 }
 /** Whether one of your people looks after an affair. */
 const mandateFor = (w, affair) => w.desk.mandates.find(m => m.scope.includes(affair) && personOf(w, m.to)) ?? null;
@@ -143,7 +175,7 @@ export function deskDay(w, ctx) {
   // Appointments made for today.
   for (const a of w.agenda.filter(a => a.day === w.day && a.order && a.person === you(w))) { const order = a.order; a.order = null; if (inTown(w, you(w))) ctx.appointment(w, order); }
   w.agenda = w.agenda.filter(a => a.day >= w.day - 8);
-  for (const [kind, m] of Object.entries(MATTERS)) if (m.opens(w)) open(w, kind, {}, ctx);
+  for (const [kind, m] of Object.entries(MATTERS)) if (m.opens(w) && (m.yearly || !stale(w, kind))) open(w, kind, {}, ctx);
   for (const d of w.decisions) if (!caseOfDecision(w, d.id)) openPetition(w, d, ctx);
   for (const c of [...openCases(w)]) {
     if (c.kind === 'petition' && !petitionOf(w, c)) { c.state = 'settled'; c.outcome ??= { decidedBy: c.owner, option: '', day: w.day }; continue; }
@@ -157,9 +189,10 @@ export function deskDay(w, ctx) {
       }
       if (w.day < c.due && inTown(w, you(w))) continue;
       if (w.day < c.due - 1) continue;
-      lapse(w, c, affair, ctx);
+      const title = view(w, c).title; because(w, `“${title}” was left lying`, () => lapse(w, c, affair, ctx));
     } else if (w.day >= c.due) { const id = choice(w, c, ctx); if (id) { const by = c.owner; settleCase(w, c, id, by, ctx); if (c.word || w.day - c.opened > 0 && isYours(w, c)) told(w, c, by, id, ctx); } else drop(w, c); }
   }
+  tell(w, TALES, (kind, scene) => open(w, kind, {}, ctx, scene), openCases(w).filter(c => isYours(w, c)).length);
   for (const m of w.desk.mandates) if (!personOf(w, m.to) && m.successor && personOf(w, m.successor)) { m.to = m.successor; m.successor = null; }
   w.desk.mandates = w.desk.mandates.filter(m => personOf(w, m.to));
   // Open decrees are carried out by whoever holds the office; yours wait for you, or for the one you named.
@@ -174,15 +207,18 @@ const isPerson = id => /^[hrp]\d/.test(id);
 const drop = (w, c) => { c.state = 'settled'; c.outcome = { decidedBy: c.owner, option: '', day: w.day }; if (c.kind === 'petition') w.decisions = w.decisions.filter(d => d.id !== c.data.decision); };
 /** A delegate keeps to his terms: he takes the sound course he can pay for. A greedy one takes the other. */
 function delegated(w, c, m, delegate, ctx) {
-  const list = view(w, c).options.filter(o => !o.present && !o.yours && (o.family ?? 0) <= m.ceiling && (o.coins ?? 0) <= m.ceiling && w.treasury - (o.coins ?? 0) >= 0 && !optionIssue(w, c, o.id, ctx)); if (!list.length) return null;
+  const plead = c.kind === 'petition' && !wanting(w, c, ctx) ? DEMANDS[c.data.kind]?.plead : null, list = view(w, c).options.filter(o => o.id !== plead && !o.present && !o.yours && (o.family ?? 0) <= m.ceiling && (o.coins ?? 0) <= m.ceiling && w.treasury - (o.coins ?? 0) >= 0 && !optionIssue(w, c, o.id, ctx)); if (!list.length) return null;
   const able = Math.trunc((delegate.skills.law + delegate.skills.trade) / 12); return list.map(o => ({ o, v: weigh(w, c, o, delegate.id, ctx) + (o.fair ?? 0) * able })).sort((a, b) => b.v - a.v || a.o.id.localeCompare(b.o.id))[0].o.id;
 }
+/** Whether you have left somebody without an answer in the last months already. */
+const aloof = w => w.desk.cases.some(c => c.outcome?.option === '' && c.outcome.decidedBy === you(w) && w.day - c.outcome.day < 120);
 /** Silence is an answer. The matter goes to a fellow holder, or takes its course; it costs you only what neglect costs. */
 function lapse(w, c, affair, ctx) {
   const p = personOf(w, you(w)), other = affair === 'house' ? null : ownerOf(w, affair, you(w));
   if (other && other !== you(w)) { c.owner = other; const id = choice(w, c, ctx); if (id) { settleCase(w, c, id, other, ctx); p.standing = fit(p.standing - 1, 0, 100); return; } }
   if (c.kind === 'charge') { settleCase(w, c, 'plead', you(w), ctx); return; }
-  p.standing = fit(p.standing - (affair === 'house' ? 1 : 2), 0, 100);
+  // Nobody but the caller minds that a man had no time for him once. Whoever never has time is talked about.
+  p.standing = fit(p.standing - (matter(c)?.tale && !aloof(w) ? 0 : affair === 'house' ? 1 : 2), 0, 100);
   const m = matter(c); if (m?.steps && c.step + 1 < m.steps.length) { c.step++; c.due = w.day + m.steps[c.step].days; c.seen = false; place(w, c); announce(w, c, ctx); return; }
   if (m?.close) { c.state = 'settled'; m.close(w, c, ctx); } else drop(w, c);
   if (c.petitioner) changeTie(personOf(w, c.petitioner), HOUSE, -4);
@@ -205,7 +241,7 @@ export const SCOPES = Object.freeze([...['spend', 'works', 'lease', 'market', 'l
 export const orders = {
   'polity.case': {
     syntax: c => Object.keys(c).length === 5 && text(c.case) && Object.hasOwn(WAYS, c.way) && (c.option === '' || text(c.option)) && (c.person === '' || text(c.person)),
-    parts: (w, c) => { const k = w.desk.cases.find(x => x.id === c.case); return c.way === 'write' && k?.seen || c.way === 'decide' && k?.seen ? 0 : WAYS[c.way]; },
+    parts: (w, c) => { const k = w.desk.cases.find(x => x.id === c.case); return c.way === 'write' && k?.seen || c.way === 'decide' && k?.seen ? 0 : c.way === 'go' && k && atHome(k) ? 1 : WAYS[c.way]; },
     issue(w, c, ctx) {
       const k = openCases(w).find(x => x.id === c.case); if (!k) return no('NOT_ASKED', 'That matter is closed.');
       if (c.way === 'go') return !inTown(w, you(w)) ? no('NOT_PRESENT', 'You are away from the town.') : k.seen ? no('BLOCKED', 'You have been there.') : null;
@@ -221,7 +257,7 @@ export const orders = {
     },
     run(w, c, ctx) {
       const k = openCases(w).find(x => x.id === c.case), facts = stepOf(k)?.facts?.(w, k) ?? [], seen = by => facts.forEach((f, i) => { if (f.seen && !k.facts.some(x => x.id === `${k.step}.${i}`)) k.facts.push({ id: `${k.step}.${i}`, claim: f.claim, heardFrom: null, seenBy: by, day: w.day }); });
-      if (c.way === 'go') { k.seen = true; seen(you(w)); ctx.report('politics', `You go yourself: “${view(w, k).title}”`, `${k.place}. ${k.facts.at(-1)?.seenBy === you(w) ? k.facts.at(-1).claim : 'You see what there is to see.'}`); return; }
+      if (c.way === 'go') { k.seen = true; seen(you(w)); ctx.report('politics', atHome(k) ? `You have him in: “${view(w, k).title}”`.replace('him in', k.data.man ? `${words(w, k.data.man).him} in` : 'them in') : `You go yourself: “${view(w, k).title}”`, `${k.place}. ${k.facts.at(-1)?.seenBy === you(w) ? k.facts.at(-1).claim : 'You see what there is to see.'}`); return; }
       if (c.way === 'send') { const p = personOf(w, c.person), able = Math.max(p.skills.law, p.skills.trade, p.skills.speech); if (able >= 45 || roll(w, 'agent', w.day, 3)) seen(p.id); else k.facts.push({ id: `${k.step}.s`, claim: `${p.name} asked, and was told what everybody is told.`, heardFrom: null, seenBy: p.id, day: w.day }); if (c.option && !isYours(w, k)) k.word = { option: c.option, force: 8 + Math.trunc(able / 8), day: w.day }; return; }
       if (c.way === 'write') { k.word = { option: c.option, force: k.seen ? 26 : inTown(w, you(w)) ? 12 : 6, day: w.day }; return; }
       settleCase(w, k, c.option, you(w), ctx);

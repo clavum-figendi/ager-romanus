@@ -70,7 +70,7 @@ test('a guide leaves the campaign as it was, keeps what is done and survives a d
   const w = startCampaign('cosa-218', { era: 1 }), hash = stateHash(w), guide = newGuide(), seen = new Set(), now = currentStep(w, guide, seen);
   assert.equal(now.chapter.id, 'day'); assert.match(guideCard(w, now, { ground: null, paused: true, compact: false, folded: false }), /First year · 1 of 9.*Open the day/s);
   assert.ok(holds(w, now), 'the calendar waits while the first page is still unopened'); assert.equal(stateHash(w), hash);
-  seen.add(sight('day', 'panel', 'day')); assert.deepEqual(recordSteps(w, guide, seen), ['day/look-day']); assert.equal(currentStep(w, guide, seen).step.id, 'go');
+  seen.add(sight('day', 'panel', 'day')); assert.deepEqual(recordSteps(w, guide, seen), ['day/look-day']); assert.equal(currentStep(w, guide, seen).step.id, 'look-position'); seen.add(sight('day', 'panel', 'position')); recordSteps(w, guide, seen); assert.equal(currentStep(w, guide, seen).step.id, 'go');
   assert.match(yearPanel(w, now), /Your first year.*Still to come/s); assert.match(yearVerdict(w), /Your first year is over/);
   for (let i = 0; i < 60; i++) { const next = currentStep(w, guide, seen); if (next) guide.skipped.push(`${next.chapter.id}/${next.step.id}`); }
   assert.equal(currentStep(w, guide, seen), null, 'every step can be skipped');

@@ -5,7 +5,7 @@ import { upper } from './kernel.js';
 import { escapeHTML as e, number as n } from './view.js';
 import { ico } from './icons.js';
 import { date, none, order, person, section } from './polity-ui-kit.js';
-import { HOUSE, YEAR, personOf, recordOf } from './polity/state.js';
+import { HOUSE, YEAR, personOf, placeIn, recordOf } from './polity/state.js';
 import { feeling, tie } from './polity/people.js';
 import { PLANS, bearing, fieldName, harvestDay } from './polity/fields.js';
 import { BEARS, DATES, EWES, FLOCK, LOANS, PRESS, SHOP, TRADES, USES, balance, keepers, lenders } from './polity/estate.js';
@@ -18,7 +18,7 @@ const TENURE = Object.freeze({ yours: 'yours', farms: 'citizen farms', tenants: 
 /** One field, in words: its ground, last year, and, if it is yours, what is written for it. */
 export function fieldLine(w, d, f, i, { own = f.tenure === 'yours', place = false } = {}) {
   const last = f.last, bears = f.planted !== null && BEARS[f.plan] ? f.planted + BEARS[f.plan] * YEAR : null;
-  return `<li><strong>${e(upper(fieldName(f)))}</strong>${place ? ` in ${e(d.name.replace(/^The /, 'the '))}` : `, ${TENURE[f.tenure]}`}: ${soilWord(f.soil)}, ${wetWord(f.drain)}, ${slopeWord(f.slope)}.${bears ? bears > w.day ? ` ${upper(f.plan)}, bearing from ${date(w, bears)}.` : ` ${upper(f.plan)}, bearing.` : ''}${last ? ` Last harvest ${last.yield} in the hundred. ${e(last.why)}${own && last.plan !== 'careful' ? last.kept ? ' Your instructions were followed.' : ' Your instructions were not followed.' : ''}` : place ? ` It would bear about ${bearing(w, f).yield} in the hundred of an ordinary field this year.` : ''}${own ? `<details><summary>Instructions: ${e(PLANS[f.plan].name.toLowerCase())}</summary><div class="pl-choices">${Object.entries(PLANS).filter(([k]) => k !== f.plan).map(([k, p]) => order(w, { type: 'polity.field', district: d.id, field: i, plan: k }, e(p.name), { hint: `${e(p.text)}${p.coins ? ` ${p.coins} coins from your family.` : ''}` })).join('')}</div></details>` : ''}</li>`;
+  return `<li><strong>${e(upper(fieldName(f)))}</strong>${place ? ` in ${e(placeIn(d.name))}` : `, ${TENURE[f.tenure]}`}: ${soilWord(f.soil)}, ${wetWord(f.drain)}, ${slopeWord(f.slope)}.${bears ? bears > w.day ? ` ${upper(f.plan)}, bearing from ${date(w, bears)}.` : ` ${upper(f.plan)}, bearing.` : ''}${last ? ` Last harvest ${last.yield} in the hundred. ${e(last.why)}${own && last.plan !== 'careful' ? last.kept ? ' Your instructions were followed.' : ' Your instructions were not followed.' : ''}` : place ? ` It would bear about ${bearing(w, f).yield} in the hundred of an ordinary field this year.` : ''}${own ? `<details><summary>Instructions: ${e(PLANS[f.plan].name.toLowerCase())}</summary><div class="pl-choices">${Object.entries(PLANS).filter(([k]) => k !== f.plan).map(([k, p]) => order(w, { type: 'polity.field', district: d.id, field: i, plan: k }, e(p.name), { hint: `${e(p.text)}${p.coins ? ` ${p.coins} coins from your family.` : ''}` })).join('')}</div></details>` : ''}</li>`;
 }
 /** The farmer's year for your own land, from today onwards. */
 function season(w) {

@@ -1,5 +1,40 @@
 # Ager Romanus · Changelog
 
+## 4.3.0 · Where you stand
+
+This version stops at the gate of its brief: a year at Cosa, to be played by a person, comes before anything further is built.
+
+**Your position**
+
+* **A page that says where you stand.** What you are in this town, who can stop you, what you may do alone, for what you need a yes and whose, whom to ask for the rest, and how somebody in your place comes to more. Three steps come first: the three things most worth doing now, for you. One tap on the office badge opens it, and reading it takes no time.
+* **It knows why.** “Respected, since you answered “Your accounts” with “Lay every tablet on the table”.” Every change in your name, your friendships and your credit at Rome is kept with its cause.
+* **A “?” beside things** explains them where they stand: every office, body, affair, decree, figure, refusal, ending and Latin word. The guide and How to play open the same explanations.
+* **When your office or the government changes,** one page says what you can do now, what you can no longer do, and what to do first.
+
+**People at the door**
+
+* **Twenty-six callers** instead of one: a boy who can count, a widow with a letter nobody has read to her, a man who would sell you his ox, somebody at the back door. Who comes depends on the town, the season, what you hold and what you did the last time, and nine of them come back.
+* **Twenty-seven matters that belong to one town:** the slaves’ rising of 196 seen from Cosa, a name cut into the first tower at Tarraco, five hundred Italians in a Carthaginian prison, the first play at Rome told by a ferryman. Each can return, changed by your answer, and says what is recorded and what is made up.
+* **Nothing is put in the same words twice within two years,** and no long silence falls outside the winter.
+* A caller is at your house already: a word takes one part of the day. If you have no time for him once, only he minds; if you never have, it is talked about.
+
+**Bread at Cosa**
+
+* **The steward counts ahead.** Half a year and more before bread runs short he says how many mouths there will be, what the farms and stores hold, and when it ends.
+* **Seven things can be done about it,** each with its price and its opponents: free grain ships from dues, lay in part of the harvest, buy over the sea, open the store, lend seed, mark out plots, ask Rome to send the next families later. They stand in the books.
+* The council acts too when it sees the gap. Farms in a dry country reap what such a country usually gives; before, every year at Cosa was a bad year.
+
+**Repairs**
+
+* A colleague pays Rome’s soldiers while the chest can bear it, and says what is wanting when it cannot.
+* Placentia falls in 200 if nobody has made it ready.
+* At Agyrium you begin without an office. In a new colony your house stands for quaestor first, nobody counts the people before he has governed them, and nobody is chosen for two yearly offices on one day.
+* At Carthage a freed man may be aedile or prefect, as Marcus Caelius Phileros was.
+* A refusal names somebody who has the right.
+* Voyages are worked out once: a day at Ostia takes less time than in 4.2.
+
+Campaigns saved by 4.2 open here; the people who were at the door have gone home.
+
 ## 4.2.0 · The sounds of the Republic
 
 * **Every town has its own air.** Eighteen towns, and one bed for the colonies, each a quiet recording that goes on under the street. It is lower by night, in rain and under a scene, all but gone in a storm, and silent while time stands.

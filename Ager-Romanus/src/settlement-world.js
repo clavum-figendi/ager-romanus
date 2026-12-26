@@ -87,7 +87,8 @@ export const WORLD_PETITIONS = Object.freeze({
 });
 export const WORLD_PETITION_CHOICES = Object.freeze(Object.fromEntries(Object.entries(WORLD_PETITIONS).map(([k, p]) => [k, p.choices.map(x => x.id)])));
 /** Under a constitution the town pays its men and Rome feeds them (Polybius 6.21, 6.39). */
-const contingent = w => { const k = w.settlement.world.arrears ? 2 : 1; return { grain: w.constitution ? 0 : Math.ceil(w.population / 4) * k, coins: Math.ceil(w.population / 3) * k }; };
+/** What Rome asks of a Latin colony this year. */
+export const contingent = w => { const k = w.settlement.world.arrears ? 2 : 1; return { grain: w.constitution ? 0 : Math.ceil(w.population / 4) * k, coins: Math.ceil(w.population / 3) * k }; };
 
 /** Validation of a world petition choice; null when allowed. */
 export function worldDecisionIssue(w, d, choice) {

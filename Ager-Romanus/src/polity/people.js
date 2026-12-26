@@ -4,6 +4,7 @@
 import { charterOf, sicilian as greek } from '../founding.js';
 import { roll } from '../kernel.js';
 import { houseOfActor, housesOf } from '../town-houses.js';
+import { because } from './reasons.js';
 import { YEAR, HOUSE, bodyDef, fit, recordOf, you, personOf } from './state.js';
 
 const SKILLS = Object.freeze(['farming', 'law', 'war', 'trade', 'building', 'rites', 'speech']);
@@ -153,7 +154,7 @@ export function settle(w, o) { o.settled = w.day; }
 export function obligationsDay(w, ctx) {
   for (const o of w.obligations) if (o.settled === null && o.due !== null && w.day > o.due) {
     o.settled = w.day; const p = personOf(w, o.creditor), d = personOf(w, o.debtor); if (!p || !d) continue;
-    changeTie(p, d.household, -30); d.standing = fit(d.standing - (o.public ? 4 : 1), 0, 100);
+    because(w, `a promise to ${p.name} was not kept`, () => { changeTie(p, d.household, -30); d.standing = fit(d.standing - (o.public ? 4 : 1), 0, 100); });
     if (o.debtor === you(w)) ctx.report('politics', `A promise to ${p.name} is not kept`, `You had promised: ${KINDS[o.kind] ?? o.kind}. The day has passed.`, 'significant');
   }
 }

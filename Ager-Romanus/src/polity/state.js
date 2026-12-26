@@ -80,6 +80,8 @@ export function whoDecides(w, affair) {
   if (!ids.length) return 'nobody here';
   return ids.map(id => isOffice(w, id) && holdersOf(w, id)[0] ? `${theTitle(w, id)} ${nameOf(w, holdersOf(w, id)[0].holder)}` : theTitle(w, id)).join(' and ');
 }
+/** The name of a district inside a sentence: “the river farms”, “the farms beyond the lagoon”, “Val d’Oro”. */
+export const placeIn = name => name.startsWith('The ') ? `the ${name.slice(4)}` : name.startsWith('Beyond ') ? `the farms b${name.slice(1)}` : name.startsWith('Val ') ? name : `the ${/^(?:Trebia|Natiso|Arar|Iberian)\b/.test(name) ? name : name[0].toLowerCase() + name.slice(1)}`;
 /** Whoever has a matter on his table, in words. */
 export const ownerName = (w, id) => personOf(w, id)?.name ?? (isOffice(w, id) || bodyDef(w, id) ? theTitle(w, id) : 'somebody else');
 /** Whether a verb after `whoDecides` is in the plural: several who must agree, or a body named in the plural (the decurions, the colonists). */
@@ -92,8 +94,14 @@ export const settles = (w, affair, verb = 'decide') => { const [id, more] = affa
 export function notYours(w, affair) {
   if (!w.constitution) return null;
   const a = affairs(w)[affair]; if (!a.decide.length && !a.carryOut.length) return 'Nobody here does this.';
-  if (a.decide.length === 1 && a.carryOut.includes(a.decide[0])) return `This is for ${whoDecides(w, affair)}.`;
-  return `${a.carryOut.length ? `This is for ${a.carryOut.map(id => theTitle(w, id)).join(' or ')}` : 'Nobody here does this'}; ${settles(w, affair)}.`;
+  if (a.decide.length === 1 && a.carryOut.includes(a.decide[0])) return `This is for ${whoDecides(w, affair)}.${instead(w, affair)}`;
+  return `${a.carryOut.length ? `This is for ${a.carryOut.map(id => theTitle(w, id)).join(' or ')}` : 'Nobody here does this'}; ${settles(w, affair)}.${instead(w, affair)}`;
+}
+/** What somebody who may not do a thing can do about it. */
+export function instead(w, affair) {
+  if (rights(w, you(w), affair).propose) return ' You may propose it.';
+  const near = affairs(w)[affair].propose.filter(id => isOffice(w, id)).flatMap(id => holdersOf(w, id)).map(h => h.holder).find(id => id !== you(w) && inTown(w, id));
+  return near ? ` Ask ${nameOf(w, near)} to bring it.` : '';
 }
 export const AFFAIR_NAMES = Object.freeze({ spend: 'Public money', works: 'Public works', lease: 'Public land', market: 'Market and dealers', tax: 'Special levies', coin: 'Coinage', levy: 'Soldiers for Rome', alarm: 'Defence of the town', foreign: 'War, peace and envoys', justice: 'Lawsuits', capital: 'Trials for life or property', elections: 'Elections', census: 'The rolls', admission: 'New settlers', rites: 'Rites and festivals' });
 /** A duty is in force only while the one it is owed to is there. */

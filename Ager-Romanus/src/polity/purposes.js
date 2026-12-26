@@ -11,12 +11,15 @@ export const WELL_SERVES = 160;
 export const sources = w => standing(w, ['well', 'cistern']);
 /** People who can drink: from the public wells, and from the springs and courtyard wells the town began with. */
 export const drinkers = w => w.constitution.springs + sources(w) * WELL_SERVES;
+/** How the coming gap in the bread presses on whoever has seen the reckoning of the month (foresight.js), 0 to 25. */
+const pressing = w => w.constitution.gap?.press ?? 0;
 const thirst = w => Math.max(0, Math.ceil((w.population - drinkers(w)) / WELL_SERVES)) * 8;
 const p = (affair, name, text, budget, days, wanted, more = {}) => Object.freeze({ affair, name, text, budget, grain: 0, days, wanted, need: () => 0, works: null, ...more });
 export const PURPOSES = Object.freeze({
   running: p('spend', 'Running costs', 'Repairs, clerks, carriers and messengers for the year.', 300, 360, { landed: 4, traders: 4 }, { need: () => 12 }),
   seed: p('spend', 'Seed on loan', 'Grain from the store to families without a harvest, returned with a tenth after the next one.', 40, 120, { new: 20, smallholders: 16, tenants: 12, landed: -6, old: -8, traders: -4 }, { grain: 300, need: w => w.country.some(d => d.grain < sumHouseholds(d) * 4) ? 15 : 0 }),
-  store: p('spend', 'Open the public store', 'A stated amount for those on a list, at a set price, until a set day.', 60, 90, { labourers: 22, tenants: 14, smallholders: 8, freed: 10, landed: -10, traders: -12 }, { grain: 400, need: w => poorFood(w) < 60 ? 25 : poorFood(w) < 80 ? 14 : 0 }),
+  store: p('spend', 'Open the public store', 'A stated amount for those on a list, at the ordinary price, until a set day. What they pay comes back to the chest.', 60, 90, { labourers: 22, tenants: 14, smallholders: 8, freed: 10, landed: -10, traders: -12 }, { grain: 400, need: w => poorFood(w) < 60 ? 25 : poorFood(w) < 80 ? 14 : 0 }),
+  stock: p('spend', 'Lay in part of the harvest', 'Grain bought from the farms and estates while it is cheap, and put under the town’s seal for the winter.', 500, 210, { labourers: 14, tenants: 10, smallholders: 6, women: 8, landed: -6, traders: -12 }, { need: w => pressing(w) && w.price < 160 ? 18 : 0 }),
   embassy: p('spend', 'Envoys', 'Two councillors, their mules and their lodging.', 90, 90, { landed: 8, veterans: 4 }),
   relief: p('spend', 'Relief for debtors', 'The chest pays part of what poor households owe.', 180, 60, { smallholders: 14, tenants: 14, labourers: 12, landed: -14 }),
   water: p('works', 'Wells and cisterns', 'By contract: drawing, price, sureties, half in advance, sworn inspection.', 260, 240, { new: 14, labourers: 8, women: 12, smallholders: 6, old: -4 }, { works: ['well', 'cistern', 'aqueduct', 'baths'], need: thirst }),
@@ -28,7 +31,8 @@ export const PURPOSES = Object.freeze({
   plots: p('lease', 'Mark out plots', 'Surveyors, stones and a list of names.', 120, 180, { new: 24, veterans: 14, tenants: 10, labourers: 10, old: -18, landed: -12 }, { need: w => w.country.some(d => d.households.waiting > 0) ? 14 : 0 }),
   rents: p('lease', 'Let the public land', 'Pasture and lots at a yearly rent, five years at most.', 20, 360, { landed: 10, old: 6, traders: 6, tenants: -4 }, { need: () => 12 }),
   measures: p('market', 'Stalls and measures', 'One set of measures, a fee for each stall, and somebody to look at the scales.', 60, 360, { labourers: 8, smallholders: 8, traders: -4 }, { need: () => 8 }),
-  purchase: p('market', 'Buy grain abroad', 'A dealer is sent to a neighbour or over the sea with the town’s money.', 380, 120, { labourers: 12, tenants: 8, traders: 8, landed: -8 }, { need: w => poorFood(w) < 75 ? 18 : w.grain < w.population * 4 ? 10 : 0 }),
+  purchase: p('market', 'Buy grain abroad', 'A dealer is sent to a neighbour or over the sea with the town’s money.', 380, 120, { labourers: 12, tenants: 8, traders: 8, landed: -8 }, { need: w => pressing(w) || (poorFood(w) < 75 ? 18 : w.grain < w.population * 4 ? 10 : 0) }),
+  dealers: p('market', 'Free grain ships from dues', 'Whoever brings grain pays nothing at the landing or the gate, and is unloaded first, for a year. Dealers come sooner, and more of them.', 60, 360, { traders: 14, labourers: 12, tenants: 8, freed: 8, women: 6, landed: -14, old: -6 }, { need: w => pressing(w) }),
   levy: p('tax', 'A special levy', 'Once, by property, for a stated purpose.', 0, 60, { labourers: 4, landed: -20, traders: -14, smallholders: -10, old: -8, new: -8 }, { need: w => w.treasury < 150 ? 25 : w.treasury < 500 ? 12 : 0 }),
   strike: p('coin', 'Strike bronze', 'In whose name, and how light?', 80, 120, { traders: 10, landed: 4, veterans: 4 }),
   contingent: p('levy', 'The town’s contingent', 'Men, a commander and a paymaster.', 200, 200, { veterans: 4, landed: 0, smallholders: -10, tenants: -6 }, { grain: 200, need: () => 20 }),
@@ -38,6 +42,7 @@ export const PURPOSES = Object.freeze({
   charge: p('capital', 'Bring a charge', 'Announced four times, then thirty days before judgement.', 0, 90, {}),
   poll: p('elections', 'Hold the vote', 'The assembly is called for a day fit for business.', 0, 60, {}),
   roll: p('census', 'Draw up the roll', 'Households, property, and who sits in the council.', 40, 90, { new: 10, old: -4, landed: 4 }),
+  hold: p('admission', 'Ask Rome to send the next families later', 'No new families for a year, so that those who are here can eat. The list is not lost.', 40, 60, { landed: 8, old: 14, smallholders: 4, labourers: 4, new: -16, traders: -8 }, { need: w => w.constitution.arrivals.town + w.constitution.arrivals.country > 0 && w.day > w.constitution.held ? Math.trunc(pressing(w) * 2 / 3) : 0 }),
   settlers: p('admission', 'Ask for settlers', 'Envoys to the senate with a request for new households.', 90, 300, { new: 8, landed: -4, smallholders: 2, traders: 8, old: -6 }, { need: w => w.population < w.housing / 2 ? 18 : 0 }),
   feast: p('rites', 'A public festival', 'Victims, bread and three days without work.', 120, 90, { women: 12, labourers: 12, tenants: 8, freed: 8, landed: -2 }, { grain: 120, need: w => w.day - w.lastFestival > 330 ? 14 : 0 }),
   vow: p('rites', 'A vow or a dedication', 'Words, cost, debtor, witness and the day it falls due.', 300, 360, { women: 10, veterans: 8, landed: 2 }),

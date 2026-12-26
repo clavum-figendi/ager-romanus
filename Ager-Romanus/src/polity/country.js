@@ -2,6 +2,7 @@
 // its food to town; levies, raids and hunger are felt there first. A visit shows a district as it is; without one you
 // have the bailiff's word.
 import { roll } from '../kernel.js';
+import { cropOutlook } from '../climate.js';
 import { TOWNS } from '../towns.js';
 import { YEAR, affairs, fit, recordOf, yearNow, you } from './state.js';
 import { sumHouseholds } from './purposes.js';
@@ -42,15 +43,19 @@ export const reaping = w => { const left = harvestDay(w) - w.day % YEAR; return 
 const HARVEST_VISIT = 8;
 /** How long a visit to a district takes, in parts of a day. */
 export const visitParts = (w, d) => reaping(w) ? 8 : d.daysFromTown ? 4 : 2;
+/** What the farms of a district bear in an ordinary year on ordinary ground: a new farm less than an old one, an estate more. Families without a plot sow nothing. */
+export const worked = ({ households: h }) => (h.voters + h.tenants + h.neighbours) * 70 + h.estates * 105 + h.settlers * 58;
 /** The crop comes in: by the ground of each field, the rain, the hands there were in the dry week, and how long the land has been worked. */
 export function countryHarvest(w, ctx) {
-  let owed = 0, own = 0; const watched = d => d.lastSeen > 0 && w.day - d.lastSeen <= HARVEST_VISIT;
+  const outlook = cropOutlook(w); let owed = 0, own = 0; const watched = d => d.lastSeen > 0 && w.day - d.lastSeen <= HARVEST_VISIT;
   const away = w.constitution.muster?.away, help = w.constitution.reapers && w.day - w.constitution.reapers.day < 30 ? w.constitution.reapers : { own: 0, all: 0 };
   for (const d of w.country) {
-    const h = d.households, luck = 90 + roll(w, 'district-harvest', w.day * 16 + d.id, 21), hands = Math.min(110, Math.max(30, 100 - Math.floor((away?.[d.id] ?? 0) * 100 / Math.max(1, d.men))) + help.all + (watched(d) ? 8 : 0)), ground = districtYield(w, d, hands), worked = (h.voters + h.tenants + h.neighbours) * 70 + h.estates * 105 + h.settlers * 58;
-    d.grain += Math.floor(worked * w.harvestForecast * luck * ground / 1000000);
+    const h = d.households, luck = 90 + roll(w, 'district-harvest', w.day * 16 + d.id, 21), hands = Math.min(110, Math.max(30, 100 - Math.floor((away?.[d.id] ?? 0) * 100 / Math.max(1, d.men))) + help.all + (watched(d) ? 8 : 0)), ground = districtYield(w, d, hands);
+    d.grain += Math.floor(worked(d) * outlook * luck * ground / 1000000);
     own += Math.floor(reap(w, d, hands) * (100 + help.own) / 100);
     if (watched(d)) { d.mood = fit(d.mood + 5, 0, 100); ctx.report('agriculture', `The floor is swept at ${d.name}`, `You were there when they carried the last sheaves in. There was one threshing floor and nobody quarrelled about the turns, and little was left lying in the fields. Bread for ${breadMonths(d)} months, and you have seen it with your own eyes.`, 'significant'); }
+    // Ground that has been cleared and ploughed for two years bears like any other.
+    if (w.day > 2 * YEAR && h.settlers) { const n = Math.ceil(h.settlers / 5); h.settlers -= n; h.voters += n; }
     if (d.debt && d.grain > sumHouseholds(d) * 30) { const q = Math.min(d.debt, Math.floor(d.grain / 8)); d.debt -= q; d.grain -= q; owed += q; }
   }
   if (own) garner(w, own, ctx);
@@ -62,12 +67,16 @@ export function countryHarvest(w, ctx) {
 export const wanted = w => w.cohorts.map(c => Math.max(0, c.count * 3 - c.inventory));
 /** What a stratum buys of what is offered: as much as it wants and can pay for. Moves the grain, and returns what was bought and paid. */
 export function buy(w, c, offered, want) { const q = Math.max(0, Math.min(offered, want, Math.floor(Math.max(0, c.wealth - c.count) * 100 / w.price))), cost = Math.ceil(q * w.price / 100); c.wealth -= cost; c.inventory += q; return { q, cost }; }
+/** Market days in a month, near enough. */
+export const MARKET_DAYS = 4;
+/** What a district can spare on one market day: what it holds beyond four months’ bread, brought in slowly from far off. */
+export const spareOf = (d, grain = d.grain, homes = sumHouseholds(d)) => Math.max(0, Math.floor((grain - homes * 12) / (12 + d.daysFromTown * 6)));
 /** Every eighth day the near districts bring what they can spare. Households buy it in the open market, and what they pay goes first to what the farms owe. */
 export function marketDay(w) {
   const shut = w.routes.every(r => r.closedUntil > w.day), hungry = wanted(w); let sold = 0;
   for (const d of w.country) {
     if (shut && d.daysFromTown > 1) continue;
-    let spare = Math.max(0, Math.floor((d.grain - sumHouseholds(d) * 12) / (12 + d.daysFromTown * 6)));
+    let spare = spareOf(d);
     for (const c of w.cohorts) {
       const { q, cost } = buy(w, c, spare, hungry[c.id]); if (!q) continue;
       d.grain -= q; spare -= q; hungry[c.id] -= q; sold += q;
@@ -91,12 +100,15 @@ export function countryMonth(w, ctx) {
   const homes = w.country.reduce((n, d) => n + d.households.voters + d.households.settlers, 0);
   w.constitution.thinSince = homes < 40 ? w.constitution.thinSince ?? w.day : null;
 }
+/** The families due in the month that ends on a day: nobody in the first two months, nor while Rome has been asked to wait. */
+export function arrivingIn(w, a, day) {
+  const month = Math.floor(day / 30), come = n => Math.min(n, Math.max(1, Math.ceil(n / Math.max(1, 60 - month))));
+  return month < 2 || day <= w.constitution.held ? { land: 0, town: 0 } : { land: a.country && come(a.country), town: a.town && come(a.town) };
+}
 /** Settlers come in parties over five years: some to house plots in town, most to the land. */
 function arrivals(w, ctx) {
-  const a = w.constitution.arrivals; if (!a.town && !a.country) return;
-  const month = Math.floor(w.day / 30); if (month < 2) return;
-  const come = n => Math.min(n, Math.max(1, Math.ceil(n / Math.max(1, 60 - month))));
-  const land = come(a.country), room = Math.max(0, Math.floor((w.housing - w.population) / PER_HOUSEHOLD)), town = Math.min(come(a.town), room + 1);
+  const a = w.constitution.arrivals, { land, town: named } = arrivingIn(w, a, w.day); if (!land && !named) return;
+  const room = Math.max(0, Math.floor((w.housing - w.population) / PER_HOUSEHOLD)), town = Math.min(named, room + 1);
   const free = openDecrees(w, 'lease', 'plots').length || affairs(w).lease.decide.some(x => ['commissioners', 'founders'].includes(x));
   a.country -= land; a.town -= town;
   // Plots are given out only as fast as they are marked out.

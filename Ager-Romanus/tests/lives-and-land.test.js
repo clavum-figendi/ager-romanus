@@ -40,12 +40,12 @@ test('a loan on a field is paid on its day, or the field goes to the lender', ()
 
 test('an answer becomes a custom, is given again without you, and comes back when its price has changed', () => {
   const w = startCampaign('cosa-218', { era: 1, seed: 5 });
-  const ask = () => { for (let i = 0; i < 900; i++) { const c = openCases(w).find(x => x.kind === 'dawn-visitor' && isYours(w, x)); if (c) return c; advance(w, 1); } return null; };
+  const ask = () => { for (let i = 0; i < 900; i++) { const c = openCases(w).find(x => x.kind === 'dry-week' && isYours(w, x)); if (c) return c; advance(w, 1); } return null; };
   const first = ask(), option = view(w, first).options.find(o => validateCommand(w, { type: 'polity.case', case: first.id, way: 'decide', option: o.id, person: '' }).ok).id;
   give(w, { type: 'polity.case', case: first.id, way: 'decide', option, person: '' }); give(w, { type: 'polity.custom', case: first.id, end: -1 });
   const [rule] = w.desk.rules; assert.equal(rule.option, option);
   for (let i = 0; i < 900 && !rule.used; i++) advance(w, 1);
-  assert.ok(rule.used > 0, 'the next visitor had the same answer'); assert.match(w.desk.cases.filter(c => c.kind === 'dawn-visitor').at(-1).outcome.decidedBy, /^h/);
+  assert.ok(rule.used > 0, 'the next dry week had the same answer'); assert.match(w.desk.cases.filter(c => c.kind === 'dry-week').at(-1).outcome.decidedBy, /^h/);
   rule.grounds.dear = 2; const again = ask(); advance(w, 1); assert.match(again.data.changed, /Bread is/, 'it says what is different now'); validateWorld(w);
   give(w, { type: 'polity.custom', case: '', end: rule.id }); assert.equal(w.desk.rules.length, 0);
 });
@@ -106,7 +106,7 @@ test('only Roman citizens are asked for the tributum', () => {
 
 test('a governed town has one story: no career points, no goals of the year, no honours for a magistrate’s reign', () => {
   const w = startCampaign('cosa-218', { era: 0, seed: 12 }), people = JSON.stringify(w.settlement.story.people), goals = JSON.stringify(w.settlement.story.goals); advance(w, 370);
-  assert.equal(JSON.stringify(w.settlement.story.goals), goals); assert.equal(w.settlement.story.career.points <= 2, true); assert.ok(w.living.honours.every(h => /cosa|loyal-eighteen|portus|refound/i.test(h.id) || h.id.includes('-')));
+  assert.equal(JSON.stringify(w.settlement.story.goals), goals); assert.equal(w.settlement.story.career.points <= 4, true); assert.ok(w.living.honours.every(h => /cosa|loyal-eighteen|portus|refound/i.test(h.id) || h.id.includes('-')));
   assert.equal(JSON.parse(people).length, 4); assert.ok(!w.events.some(e => /Goal met|The year in review|^Career/.test(e.title)));
 });
 

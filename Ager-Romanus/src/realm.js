@@ -19,6 +19,7 @@ import { splitTenantFamily, termOf } from './society.js';
 import { createTownHouses, validateTownHouses, housesOf } from './town-houses.js';
 import { validateInscriptions } from './inscriptions.js';
 import { mayTreat } from './polity/decrees.js';
+import { rested } from './polity/voice.js';
 import { recordOf } from './polity/state.js';
 import { greekCity, createHouse, houseIssue, executeHouse, houseYear, houseDay, HOUSE_ACTS, SACRA, sacraIssue, executeSacra, sacraDay, enrolIssue, executeEnrol, enfranchise, incolae, validateHouse, purse, pay } from './house.js';
 
@@ -832,8 +833,8 @@ export function monthlyRealm(w, ctx) {
   if (!r.event && w.day >= 90 && w.decisions.length < 3 && roll(w, 'realm-event', w.day, 4) === 0) {
     const hazards = townOf(w.options.scenario)?.hazards ?? [];
     const open = p => !p.town && !p.yearBCE && !(w.constitution && (p === REALM_PETITIONS['neighbour-famine'] || p === REALM_PETITIONS.censors && !['latin-colony', 'roman-colony', 'municipium'].includes(recordOf(w).status))) && (!p.hazard || hazards.includes(p.hazard)) && (!p.needs || (p.needs === 'road' ? markets(w) && w.routes.some(x => x.type === 'road') : p.needs === 'landing' ? landing(w) && w.routes.some(x => x.type === 'sea' || x.type === 'river') : p.needs === 'war' ? !!w.living?.war && !r.quartered : hostile.length > 0));
-    const kinds = Object.keys(REALM_PETITIONS).filter(k => open(REALM_PETITIONS[k]));
-    const kind = kinds[roll(w, 'realm-event-kind', w.day, kinds.length)], p = REALM_PETITIONS[kind], neighbor = roll(w, 'realm-event-neighbor', w.day, w.neighbors.length);
+    const kinds = Object.keys(REALM_PETITIONS).filter(k => open(REALM_PETITIONS[k]) && (!w.constitution || rested(w, k)));
+    if (!kinds.length) return; const kind = kinds[roll(w, 'realm-event-kind', w.day, kinds.length)], p = REALM_PETITIONS[kind], neighbor = roll(w, 'realm-event-neighbor', w.day, w.neighbors.length);
     const good = ['wine', 'oil', 'salt', 'cloth', 'garum', 'leather'][roll(w, 'realm-event-good', w.day, 6)];
     if (kind !== 'neighbour-famine' || w.neighbors[neighbor].grain < w.neighbors[neighbor].population * 2) offer(w, kind, { neighbor: p.neighbour ? neighbor : null, people: p.needs === 'hostile' ? hostile[0].id : null, good: p.good ? good : null }, ctx);
   }

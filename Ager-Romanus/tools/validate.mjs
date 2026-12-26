@@ -1,6 +1,7 @@
 import {readFile} from 'node:fs/promises';import {pathToFileURL} from 'node:url';import {resolve} from 'node:path';
 import {BUILDINGS,createWorld,validateWorld} from '../src/sim.js';import {HISTORY,historyFor} from '../src/history.js';
 import {validateKnowledge} from '../src/knowledge.js';
+import {checkPositions} from './check-position.mjs';
 import {RECORDS,faultsOf} from './check-constitutions.mjs';
 import {compile} from './build-schema.mjs';
 export function validateAssets(manifest){
@@ -20,6 +21,7 @@ export async function validateContent(){
  for(const [id,b]of Object.entries(BUILDINGS)){if(!b.name||!b.description||!b.history||!historyFor(id))throw new Error('Unexplained building '+id);for(const k of ['cost','timber','stone','days'])if(!Number.isSafeInteger(b[k])||b[k]<0)throw new Error('Invalid building value');}
  const records=JSON.parse(await readFile(RECORDS,'utf8')),faults=faultsOf(records);if(faults.length)throw new Error('Constitutions: '+faults[0]);
  if(await readFile(new URL('../src/polity/schema.js',import.meta.url),'utf8')!==await compile())throw new Error('src/polity/schema.js is older than constitutions.schema.json: run node tools/build-schema.mjs');
+ const lost=checkPositions();if(lost.length)throw new Error('Unexplained on a page: '+lost[0]);
  validateWorld(createWorld());return {assets,constitutions:records.constitutions.length,history:HISTORY.length,buildings:Object.keys(BUILDINGS).length};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href)console.log('Content validated:',await validateContent());

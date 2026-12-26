@@ -3,7 +3,7 @@
 import { roll, upper } from '../kernel.js';
 import { civil, dayText } from '../civil-calendar.js';
 import { comitial } from '../house.js';
-import { YEAR, HOUSE, affairs, actorFor, bodyDef, councillors, fit, holdersOf, inTown, isOffice, nameOf, notYours, officeDef, personOf, phaseOf, recordOf, rights, theTitle, titleIn, titleOf, whoDecides, withArticle, you } from './state.js';
+import { YEAR, HOUSE, affairs, actorFor, bodyDef, councillors, fit, holdersOf, inTown, instead, isOffice, nameOf, notYours, officeDef, personOf, phaseOf, recordOf, rights, theTitle, titleIn, titleOf, whoDecides, withArticle, you } from './state.js';
 import { changeTie, owe, tie } from './people.js';
 import { PURPOSES, purposeOfWork } from './purposes.js';
 import { contractable, supplied } from './contracts.js';
@@ -21,10 +21,12 @@ export function journeyDays(w, body) { const def = bodyDef(w, body); return def 
 /** Why a man may not bring a proposal; null when he may. */
 /** Whether the same thing lies before somebody already, or has been voted and has most of its money left. */
 export const alreadyPut = (w, purpose, gift = false) => gov(w).motions.some(m => m.terms.purpose === purpose) || !gift && openDecrees(w, PURPOSES[purpose].affair, purpose).some(d => d.until - w.day > 60 && left(d).coins * 3 > d.budget);
+/** What a family may offer to pay for although it has no right to bring it forward. */
+const GIVEN = new Set(['spend', 'works', 'market', 'alarm', 'rites']);
 export function proposalIssue(w, person, { purpose, budget, limit, fund }) {
   const p = PURPOSES[purpose]; if (!p) return no('MALFORMED', 'Nobody has heard of such a proposal.');
-  const r = rights(w, person, p.affair), gift = fund === 'family';
-  if (!r.propose && !(gift && personOf(w, person)?.roles.includes('council'))) return no('NO_OFFICE', `${affairs(w)[p.affair].propose.length ? `Only ${affairs(w)[p.affair].propose.map(x => withArticle(titleIn(w, x))).join(' or ')} may propose this. You may ask for it to be brought.` : 'Nobody in this town may propose this.'}`);
+  const r = rights(w, person, p.affair), gift = fund === 'family' && GIVEN.has(p.affair);
+  if (!r.propose && !(gift && personOf(w, person)?.roles.includes('council'))) return no('NO_OFFICE', `${affairs(w)[p.affair].propose.length ? `Only ${affairs(w)[p.affair].propose.map(x => withArticle(titleIn(w, x))).join(' or ')} may propose this.${instead(w, p.affair)}` : 'Nobody in this town may propose this.'}`);
   if (!affairs(w)[p.affair].decide.length) return no('NO_OFFICE', 'Nobody settles this affair here.');
   if (!inTown(w, person)) return no('NOT_PRESENT', 'A proposal is made in person.');
   if (alreadyPut(w, purpose, gift)) return no('BLOCKED', 'This has been put already.');
@@ -38,6 +40,23 @@ export function propose(w, person, { purpose, budget, limit, days, place = null,
   if (person === you(w)) ctx.report('politics', `You propose: ${p.name.toLowerCase()}`, `${p.text} ${budget ? `${budget} coins. ` : ''}${limit ? `${limit} grain. ` : ''}It goes to ${whoDecides(w, p.affair)}.`);
   step(w, m, ctx); return m;
 }
+/** Those who may bring an affair before the ones who decide it, and are in town: holders first, then the council where it has the right. */
+export const bringers = (w, affair) => [...new Set(affairs(w)[affair].propose.flatMap(id => isOffice(w, id) ? holdersOf(w, id).map(h => h.holder) : bodyDef(w, id).kind === 'council' && bodyDef(w, id).filledBy !== 'own-custom' ? councillors(w).map(p => p.id) : []))].filter(id => id !== you(w) && inTown(w, id));
+/** You ask somebody with the right to bring a thing. He does it for the town’s need, his own interest or your friendship, and you owe him a good turn. */
+export function ask(w, p, terms, ctx) {
+  const q = PURPOSES[terms.purpose], will = (q.wanted[p.interest] ?? 0) + q.need(w) + Math.trunc(tie(p, HOUSE) / 2) + Math.trunc((personOf(w, you(w)).skills.speech - 40) / 4) - (terms.budget > w.treasury / 2 ? 15 : 0) + roll(w, `ask-${terms.purpose}`, w.day, 15);
+  (gov(w).asked ??= {})[p.id] = w.day;
+  if (will > 0) { const m = propose(w, p.id, terms, ctx); m.asked = you(w); owe(w, you(w), p.id, 'support', { due: w.day + 400 }); ctx.report('politics', `${p.name} will bring it`, `${q.name}. You owe him a good turn.`, 'significant'); }
+  else ctx.report('politics', `${p.name} will not bring it`, tie(p, HOUSE) < 0 ? 'He does not say why.' : 'He says that this is not the year for it.');
+}
+/** Whether a thing can be put at all, by you or through somebody: `{ self }`, `{ through }` or the refusal. */
+export function wayToPut(w, terms) {
+  const mine = proposalIssue(w, you(w), terms); if (!mine) return { self: true };
+  const { affair, wanted } = PURPOSES[terms.purpose], through = bringers(w, affair).filter(id => !(gov(w).asked?.[id] > w.day - 20) && !proposalIssue(w, id, terms)).map(id => personOf(w, id)).sort((a, b) => tie(b, HOUSE) / 2 + (wanted[b.interest] ?? 0) - tie(a, HOUSE) / 2 - (wanted[a.interest] ?? 0) || a.id.localeCompare(b.id))[0];
+  return through ? { through } : { issue: mine };
+}
+/** Puts it that way. */
+export function bring(w, terms, ctx) { const way = wayToPut(w, terms); if (way.self) propose(w, you(w), terms, ctx); else if (way.through) ask(w, way.through, terms, ctx); }
 const motionOver = (w, m) => { gov(w).motions = gov(w).motions.filter(x => x !== m); };
 /** Moves a motion past every decider who can answer today. */
 function step(w, m, ctx) {

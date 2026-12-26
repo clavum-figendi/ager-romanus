@@ -1,11 +1,15 @@
 // The card of the first-year guide, which stays on the map, the guide on the Goals page, and the settlers' conditions on the
 // People page. HTML only.
 import { firstLines } from './polity-ui.js';
+import { why } from './polity-ui-kit.js';
+import { entry } from './polity/entries.js';
 import { ico } from './icons.js';
 import { escapeHTML as e } from './view.js';
 import { CHAPTERS } from './first-year.js';
 import { settlerConditions, daysToSettlers } from './town-feedback.js';
 
+/** The entries behind a chapter: the guide points to them and does not say them again. */
+const asks = (w, chapter) => `<ul class="fy-asks">${chapter.refs.map(ref => `<li>${why(ref, entry(w, ref).title)} ${e(entry(w, ref).title)}</li>`).join('')}</ul>`;
 const days = n => `${n} day${n === 1 ? '' : 's'}`;
 /** One chapter as a row of pictures: what comes from where, and what it does. */
 const flowHTML = flow => `<ol class="fy-flow">${flow.map(([icon, label]) => `<li>${ico(icon, 24)}<span>${e(label)}</span></li>`).join('')}</ol>`;
@@ -20,7 +24,7 @@ export function guideCard(w, now, { ground, paused, compact, folded }) {
   const steps = chapter.steps.map((s, i) => i === at ? `<li class="now" aria-current="step">${ico('target', 18)}<span>${e(step.text(w, ground))}</span></li>` : i < at || s.skip?.(w) ? '' : '<li class="next"><i></i></li>').join('');
   return `<header class="fy-head"><span class="fy-ico">${ico(chapter.icon, 30)}</span><span><small>First year · ${index + 1} of ${CHAPTERS.length}</small><strong>${e(chapter.title)}</strong></span><button class="fy-fold" data-action="guide-fold" aria-expanded="${!folded}" aria-label="${folded ? 'Open' : 'Fold'} the guide">${ico('chevron', 18)}</button></header>
    ${small ? '' : flowHTML(chapter.flow)}<ul class="fy-steps">${steps}</ul>${button}
-   ${small ? '' : `<details class="fy-why"><summary>Why it matters</summary><p>${e(chapter.lesson)}</p><p class="fy-source">${e(chapter.source)}</p></details>
+   ${small ? '' : `<details class="fy-why"><summary>Why it matters</summary><p>${e(chapter.lesson)}</p><p class="fy-source">${e(chapter.source)}</p>${asks(w, chapter)}</details>
    <footer><button data-action="guide-skip">Skip this step</button><button data-action="guide-end">End the guide</button></footer>`}
    <span class="guide-track" aria-label="Chapter ${index + 1} of ${CHAPTERS.length}">${CHAPTERS.map((c, i) => `<i class="${i < index ? 'done' : i === index ? 'now' : ''}" title="${e(c.title)}"></i>`).join('')}</span>`;
 }

@@ -1,3 +1,4 @@
+import {why} from './polity-ui-kit.js';
 import {districtNote, districtSize} from './district.js';
 import {provincialAccounts,provincialShare,targetedRelief,budgetLine,fiscalOutlook,residentUpkeep} from './civic-costs.js';
 import { priority, priorityLabels, roomAdvice } from './town-feedback.js';
@@ -96,7 +97,7 @@ function advisorOverview(w){
  const diagnostics=cityDiagnostics(w);
  return `<h3>Needs attention</h3><div class="diagnostic-list">${diagnostics.map(d=>`<section><div class="row"><strong>${e(d.label)}</strong><span class="tag">${d.tiles.length} parcel${d.tiles.length===1?'':'s'}</span></div><button class="secondary" data-diagnostic="${e(d.key)}">Show on the map →</button><details><summary>List them</summary><div class="land-grid">${d.tiles.map(id=>{const t=w.map.tiles[id],def=t.building&&getContent(w).buildings[t.building.type];return `<button data-tile="${id}">${def?`<strong>${e(def.name)}</strong>`:''}<small>${whereabouts(w.map,t)}</small></button>`;}).join('')}</div></details></section>`).join('')||`<p class="vcalm">${ico('laurel',40)}<span>All works running: no building, input or street-access trouble.</span></p>`}</div><div class="button-row"><button data-overlay="food">${ico('food',18)} Map: who can eat</button><button data-overlay="access">${ico('access',18)} Map: street access</button></div>`;
 }
-const LESSON=started=>([icon,title,text,panel])=>`<article>${ico(icon,40)}<div><h3>${title}</h3><p>${text}</p>${started&&panel?`<button class="text-button" data-panel="${panel}">Open ↗</button>`:''}</div></article>`;
+const LESSON=(started,w)=>([icon,title,text,panel,ref])=>`<article>${ico(icon,40)}<div><h3>${title}${started&&w?.constitution&&ref?` ${why(ref,title)}`:''}</h3><p>${text}</p>${started&&panel?`<button class="text-button" data-panel="${panel}">Open ↗</button>`:''}</div></article>`;
 const WALK=['walk','See it from the street','<strong>Street</strong> on the map switch, or <kbd>F</kbd>, puts you on foot: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to walk, drag to look, select a door to go in. At night the sky is the real one of the year.'];
 /** What a newcomer needs, part by part. A town with a constitution is run by offices and votes; only a campaign saved before there were constitutions is run by its magistrate alone. */
 const HOWTO={
@@ -110,46 +111,47 @@ const HOWTO={
   WALK]]],
  ruled:harvest=>[
   ['How it works',[
-   ['clepsydra','A day has four parts','Reading is free. A word, a proposal or a decision takes one part; going to look takes two; a lawsuit or a long ride takes all four; a harvest takes two whole days. <strong>Let the days pass</strong> runs on until somebody needs you. You are not meant to answer everything.','day'],
-   ['petition','Matters come to the desk','Each says who began it, who must agree, who pays, who can stop it and who will answer for it, and what happens if you do nothing. Decide it, go and look, write, send somebody, or leave it.','desk'],
+   ['laurel','Where you stand','<strong>Your position</strong> says what you are in this town, what you may do, whom to ask for the rest, and the three things most worth doing next. A small <strong>?</strong> beside anything explains it on the spot.','position','badge:office'],
+   ['clepsydra','A day has four parts','Reading is free. A word, a proposal or a decision takes one part; going to look takes two; a lawsuit or a long ride takes all four; a harvest takes two whole days. <strong>Let the days pass</strong> runs on until somebody needs you. You are not meant to answer everything.','day','badge:parts'],
+   ['petition','Matters come to the desk','Each says who began it, who must agree, who pays, who can stop it and who will answer for it, and what happens if you do nothing. Decide it, go and look, write, send somebody, or leave it.','desk','order:polity.case'],
    ['eye','Going yourself','What you are told is somebody’s version. On the spot you see what nobody mentioned, and are given an answer that nobody else has.','desk'],
-   ['milestone','Rules of your own','When you settle a matter, <strong>And always so</strong> makes it your rule: the next one like it is settled the same way without you, until you strike the rule out. People get used to rules, and adapt to them.','desk'],
-   ['sella','People who act for you','Leave an affair to somebody in one plain sentence: what, how much, and when to ask you. Whom you choose shows in the work. You can always see what he will do next.','desk'],
+   ['milestone','Rules of your own','When you settle a matter, <strong>And always so</strong> makes it your rule: the next one like it is settled the same way without you, until you strike the rule out. People get used to rules, and adapt to them.','desk','order:polity.custom'],
+   ['sella','People who act for you','Leave an affair to somebody in one plain sentence: what, how much, and when to ask you. Whom you choose shows in the work. You can always see what he will do next.','desk','order:polity.mandate'],
   ]],
   ['Governing',[
-   ['council','Money waits for a decree','Public coin and grain move only when they have been voted. Bring a proposal, see who could be moved, then let the council decide. What you brought stays yours to carry out.','government'],
-   ['tools','Works are let by contract','The engineer names a site: whose ground it is, how many doors it serves, what it takes in coins and hands and who will thank you. Take his plan, mend what stands already, or choose the ground yourself on the map. Bids come in on the next market day; half is paid at once, half when you approve the work. Streets are laid by the town’s own people.','government'],
-   ['laurel','Office is a year, a name lasts','Names are given in forty days before the vote. Greet those who bring friends, promise only what you can keep, and find somebody to stand beside you. Losing leaves you your seat, your land and your friends.','government'],
-   ['basilica','Judge, advocate, accused','You may be asked to judge, to speak for somebody, or to answer for what you did. Accusations point at something real. Proof, character and whoever sits on the bench decide.','desk'],
-   ['rostra','Speeches','You speak in five parts, in one of three voices. The crowd knows how things stand, and so does your rival. Whatever you promise is given a date.','stage'],
+   ['council','Money waits for a decree','Public coin and grain move only when they have been voted. Bring a proposal, see who could be moved, then let the council decide. What you brought stays yours to carry out.','government','refusal:NO_DECREE'],
+   ['tools','Works are let by contract','The engineer names a site: whose ground it is, how many doors it serves, what it takes in coins and hands and who will thank you. Take his plan, mend what stands already, or choose the ground yourself on the map. Bids come in on the next market day; half is paid at once, half when you approve the work. Streets are laid by the town’s own people.','government','affair:works'],
+   ['laurel','Office is a year, a name lasts','Names are given in forty days before the vote. Greet those who bring friends, promise only what you can keep, and find somebody to stand beside you. Losing leaves you your seat, your land and your friends.','government','order:polity.canvass'],
+   ['basilica','Judge, advocate, accused','You may be asked to judge, to speak for somebody, or to answer for what you did. Accusations point at something real. Proof, character and whoever sits on the bench decide.','desk','affair:justice'],
+   ['rostra','Speeches','You speak in five parts, in one of three voices. The crowd knows how things stand, and so does your rival. Whatever you promise is given a date.','stage','order:civic.speech'],
   ]],
   ['Bread and land',[
-   ['bread','Bread',`Farms sell what they can spare on market days, and dealers come when the price is worth the voyage. If somebody goes hungry, the books say who, whether money or supply is missing, and what could be proposed.${harvest}`,'books'],
-   ['estate','Your own land','You live from three fields, not from the town. Write to the steward before the sowing, decide what becomes of the crop, and look at the reasons when a field disappoints.','estate'],
-   ['hinterland','The country','Most people live outside the wall. What you hear from there is old and a little kinder than the truth. Ride out and see. In the week before the harvest you may stay for it: more comes in where you stand by.','country'],
-   ['health','Sickness','People see where it is and guess why. Go and look before you spend money: low ground, a bad well and a lodged army are cured differently.','people'],
+   ['bread','Bread',`Farms sell what they can spare on market days, and dealers come when the price is worth the voyage. If somebody goes hungry, the books say who, whether money or supply is missing, and what could be proposed.${harvest}`,'books','bar:price'],
+   ['estate','Your own land','You live from three fields, not from the town. Write to the steward before the sowing, decide what becomes of the crop, and look at the reasons when a field disappoints.','estate','order:polity.field'],
+   ['hinterland','The country','Most people live outside the wall. What you hear from there is old and a little kinder than the truth. Ride out and see. In the week before the harvest you may stay for it: more comes in where you stand by.','country','bar:mood'],
+   ['health','Sickness','People see where it is and guess why. Go and look before you spend money: low ground, a bad well and a lodged army are cured differently.','people','bar:health'],
   ]],
   ['People',[
-   ['people','Faces','About sixty people are known by name: what they want, whom they owe, what they think of your house. A favour given can be called in once.','faces'],
-   ['domus','Your house','Each of your kin is good at something. A son can stand for office or go to the army, a marriage joins two houses, and somebody has to be named in the will.','realm:house'],
-   ['workshop','People you hold as slaves','How they live is your decision, and what they do is their answer to it. You may let them save, promise them freedom, and keep the promise.','familia'],
-   ['forum','What is said of the town','Water, bread, justice, quiet and good streets give a town its name. Families come to a good one and leave a bad one. The worst is listed first, with the decree that would mend it.','government'],
+   ['people','Faces','About sixty people are known by name: what they want, whom they owe, what they think of your house. A favour given can be called in once.','faces','bar:tie'],
+   ['domus','Your house','Each of your kin is good at something. A son can stand for office or go to the army, a marriage joins two houses, and somebody has to be named in the will.','realm:house','path:family'],
+   ['workshop','People you hold as slaves','How they live is your decision, and what they do is their answer to it. You may let them save, promise them freedom, and keep the promise.','familia','bar:resentment'],
+   ['forum','What is said of the town','Water, bread, justice, quiet and good streets give a town its name. Families come to a good one and leave a bad one. The worst is listed first, with the decree that would mend it.','government','bar:regard'],
   ]],
   ['The world outside',[
-   ['region','Next door','Each neighbour has somebody who speaks for it, a rival, and a wish. Learn them, keep your word, and they will help you in a bad year.','region'],
-   ['ship','Merchants','You own no ships. Lend on somebody else’s voyage, or go along. A loan is lost with the ship.','realm:trade'],
-   ['rome','Rome','Rome is as far away as it was. You need letters from the town, a man to bring you in, and time to wait.','realm:rome'],
-   ['route','Leaving town','Before you go, read who acts for you and what falls due while you are away. Not every road is safe. An officer at a post needs orders before he goes far.','journeys'],
-   ['shield','Watch and wall','Bands and pirates are seen before they come. They like the hour before dawn, carry no ladders and make for a gate. Look at who would stand there, by day and by night. You may take command yourself. <kbd>X</kbd> takes you to the next alarm.','posts'],
+   ['region','Next door','Each neighbour has somebody who speaks for it, a rival, and a wish. Learn them, keep your word, and they will help you in a bad year.','region','order:polity.neighbour'],
+   ['ship','Merchants','You own no ships. Lend on somebody else’s voyage, or go along. A loan is lost with the ship.','realm:trade','order:polity.stake'],
+   ['rome','Rome','Rome is as far away as it was. You need letters from the town, a man to bring you in, and time to wait.','realm:rome','bar:rome'],
+   ['route','Leaving town','Before you go, read who acts for you and what falls due while you are away. Not every road is safe. An officer at a post needs orders before he goes far.','journeys','order:visit.go'],
+   ['shield','Watch and wall','Bands and pirates are seen before they come. They like the hour before dawn, carry no ladders and make for a gate. Look at who would stand there, by day and by night. You may take command yourself. <kbd>X</kbd> takes you to the next alarm.','posts','affair:alarm'],
   ]],
   ['Reading the page',[
-   ['info','How sure is this?','● is attested for this town and time, ◐ inferred from other towns or later sources, ○ invented. Open a mark for its source. The Compendium explains every part of the game with its evidence.','history'],
+   ['info','How sure is this?','● is attested for this town and time, ◐ inferred from other towns or later sources, ○ invented. Open a mark for its source. The Compendium explains every part of the game with its evidence.','history','badge:inferred'],
    ['search','Finding a page','Each button on the rail opens one register; its other pages are along the top, or in the list on a phone. <kbd>/</kbd> finds any page, building or person by name.'],
    ['eye','Maps','The eye, at the top right, opens the lenses: whose ground is whose, where water reaches, who eats, what could burn.'],
    ['save','Saving, and going back','The game saves by itself in this browser. <strong>Menu, Download</strong> keeps a copy as a file. If your house or your town falls, you may go on wherever somebody is left to go on.'],
    WALK]]]};
 function howto(w,{started}={}){
- const reaping=started?harvestDayOf(w,getContent(w).crops.grain,'grain'):-1,harvest=reaping>=w.day?` The first harvest comes in on ${e(dayLabel(w,reaping))}.`:'',row=LESSON(started);
+ const reaping=started?harvestDayOf(w,getContent(w).crops.grain,'grain'):-1,harvest=reaping>=w.day?` The first harvest comes in on ${e(dayLabel(w,reaping))}.`:'',row=LESSON(started,w);
  return `<p class="intro">${started?'You are one person in a town, not the town.':'New here? Begin at Cosa in 197 BCE with the first-year guide, or play the eight short lessons on the title screen.'} Most things here are done by asking, going or waiting.</p>
  ${HOWTO[started&&!w.constitution?'civic':'ruled'](harvest).map(([title,rows],i)=>`<details class="howto-part" ${i<2?'open':''}><summary>${title}</summary><div class="howto-grid">${rows.map(row).join('')}</div></details>`).join('')}`;
 }

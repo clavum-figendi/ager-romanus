@@ -11,7 +11,7 @@ const grounds = (w, c, o) => ({ coins: Math.max(0, o.coins ?? 0), grain: Math.ma
 const key = c => c.kind === 'petition' ? `petition:${c.data.kind}` : c.kind;
 export const ruleFor = (w, c) => w.desk.rules.find(r => r.kind === key(c)) ?? null;
 /** Matters that must never be settled by habit: grave ones, those of several sittings, and those about one named event. */
-export const maySettle = (c, v, m) => !!v && !v.grave && !m?.steps && !['charge', 'audit', 'letting', 'approval', 'spokesman', 'hearing', 'street'].includes(c.kind);
+export const maySettle = (c, v, m) => !!v && !v.grave && !m?.steps && !m?.once && !['charge', 'audit', 'letting', 'approval', 'spokesman', 'hearing', 'street'].includes(c.kind);
 /** Why the old answer no longer fits, in words; null while it does. */
 export function changed(w, c, r, o) {
   if (!o) return 'The answer you used to give is not among those that are open.';

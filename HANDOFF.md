@@ -1,5 +1,77 @@
 # Ager Romanus handoff
 
+## 4.3.0 · Where you stand: steps 1 to 3 of the 4.2 brief
+
+**Here is the gate.** The brief wants the owner to play a year at Cosa before steps 4 to 6 are begun. Do not pass it without his word. Write down here where he skipped, where he was lost and what he remembered.
+
+* **Your position:** `polity/position.js` is the model (`who`, `standing`, `mandate`, `own`, `paths`, `steps`, `dangers`, `falling`, `town`, `changed`), `position-ui.js` the page. `kindOf` chooses sentences, never rules. A new next step is one `add(weight, …)` in `steps`.
+* **Entries:** `polity/entries.js`. A reference is `kind:key`; `why(ref, name)` in `polity-ui-kit.js` draws the “?”, `explain` in `main.js` opens it in place. A new order, purpose, figure, refusal code, defeat or Latin word needs an entry: `tools/check-position.mjs`, run by `npm run validate`, fails without one. It enters every phase of the openings in `TOWNS`; step 6 adds the other towns there.
+* **Causes:** `because(w, cause, run)` in `polity/reasons.js` measures name, ties, Rome, patron and service before and after, and writes the difference down with its cause. Wrap whatever moves them. `placeDay` compares your rights with yesterday’s.
+* **Callers and town matters:** `tale({ scenes, who, when, … })` in `polity/tales.js`; the data are in `callers.js` and `matters-town.js`. A later scene has `after` and `wait` and may answer the last choice with `text: { choice: '…' }`. `tell` is the only thing that opens them. `turn(w, kind, list)` gives yearly business other words; a matter without `yearly` rests for `FRESH` days. Petitions of the older engine: `AGAIN`, `RECURS` and `between` in `voice.js`.
+* **Bread:** `climate.js` (what a country usually gives), `foresight.js` (the reckoning, monthly, `constitution.gap`), `bread.js` (answers, opponents, the explanation afterwards), `dealers.js` (`dealers` decree, grain ships `constitution.afar`).
+* **Repairs:** F1 `tools/compare-policies.mjs` takes `town@year`; F3 `wanting` in `desk.js`; F5 `atHome`; F6 `NEEDED` in `fates.js`; F7 to F9 `eligible`, `yourCandidate`, `FREED`, `choose` in `government.js`. Tests: `tests/position-and-callers.test.js`, `tests/position.browser.mjs`.
+
+### Bread at Cosa and the balance
+
+Standard, seven years, seeds 11, 240, 412, 1, 2, 3 (`node tools/compare-policies.mjs 2520 11,240,412,1,2,3 ""`). “Fed” is the share of months in which the poorer half had 60% of its bread or more: mean of the runs, and the worst run.
+
+#### cosa-218@197
+
+| Policy | Fed, mean | Fed, worst run | Hungriest month | People, % of start | Said of the town | Chest | Lowest chest | Purse | Name | Votes won | Worst anger | Ended |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| no decisions | 93 | 82 | 24 | 771 | 46 | 412 | 3 | 3153 | 1 | 2 of 22 | 5 | 0 |
+| follows the steward | 95 | 89 | 33 | 832 | 52 | 1238 | 0 | 2027 | 64 | 36 of 36 | 4 | 0 |
+| cautious delegation | 93 | 78 | 26 | 798 | 48 | 276 | 1 | 3239 | 51 | 38 of 41 | 5 | 0 |
+| active building | 92 | 79 | 18 | 826 | 55 | 348 | 9 | 2532 | 82 | 36 of 36 | 4 | 0 |
+| estate first | 95 | 90 | 31 | 720 | 41 | 291 | 4 | 3107 | 26 | 28 of 49 | 5 | 0 |
+| constant travel | 94 | 79 | 19 | 764 | 49 | 282 | 36 | 1205 | 13 | 24 of 50 | 5 | 0 |
+
+#### tarraco-218@218
+
+| Policy | Fed, mean | Fed, worst run | Hungriest month | People, % of start | Said of the town | Chest | Lowest chest | Purse | Name | Votes won | Worst anger | Ended |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| no decisions | 98 | 96 | 52 | 64 | 62 | 5516 | 2218 | 2867 | 1 | 0 of 0 | 5 | 0 |
+| follows the steward | 100 | 100 | 62 | 73 | 61 | 404 | 0 | 2865 | 98 | 0 of 0 | 5 | 0 |
+| cautious delegation | 99 | 97 | 54 | 60 | 58 | 7091 | 2218 | 2998 | 43 | 0 of 0 | 5 | 0 |
+| active building | 98 | 95 | 49 | 74 | 71 | 6290 | 396 | 2876 | 99 | 0 of 0 | 5 | 0 |
+| estate first | 99 | 98 | 58 | 43 | 45 | 6125 | 2218 | 3026 | 19 | 0 of 0 | 5 | 0 |
+| constant travel | 99 | 96 | 52 | 63 | 61 | 6422 | 2218 | 2842 | 1 | 0 of 0 | 5 | 0 |
+
+#### colony@240
+
+| Policy | Fed, mean | Fed, worst run | Hungriest month | People, % of start | Said of the town | Chest | Lowest chest | Purse | Name | Votes won | Worst anger | Ended |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| no decisions | 100 | 100 | 100 | 131 | 67 | 1233 | 545 | 3246 | 1 | 0 of 0 | 0 | 0 |
+| follows the steward | 100 | 100 | 100 | 132 | 67 | 1262 | 623 | 3211 | 82 | 0 of 0 | 0 | 0 |
+| cautious delegation | 100 | 100 | 100 | 133 | 67 | 1234 | 529 | 3245 | 51 | 0 of 0 | 0 | 0 |
+| active building | 100 | 100 | 100 | 133 | 66 | 1021 | 305 | 3229 | 95 | 0 of 0 | 0 | 0 |
+| estate first | 100 | 100 | 100 | 132 | 67 | 1146 | 547 | 3309 | 43 | 0 of 0 | 0 | 0 |
+| constant travel | 100 | 100 | 100 | 132 | 67 | 1294 | 507 | 612 | 21 | 0 of 0 | 0 | 0 |
+
+Whoever follows the steward has bread in 95 months of 100. One seed has three droughts running and stays at 89: that is left as it is, because no council of that size could have bought its way out of it. Left alone, Cosa also does better than in 4.1 (93, where the poorest used to fall to 14%), since its council now buys; it still has months at 24%, and nobody votes for a man who has let everything lie.
+
+### Checks
+
+* Unit: 1345 pass, 0 fail on the release build, the pinned vectors of the older worlds among them.
+* Browser: 26 of 96 were run one after another on the release build and passed, `position`, `governed-town`, `first-year`, `guided-year`, `keyboard-only`, `newest-version` and `multiplayer` among them. The others were not run on 4.3.0. `quiet-town` and `client-flows` fail when another heavy program runs beside them, because a card or a click waits only five seconds.
+* `tools/check-position.mjs` over all openings, 199 states without pressing the buttons: nothing without an entry.
+* A day at Ostia takes 1.5 ms (1.8 in 4.2), at Cosa 7.5 (8.2).
+* Campaigns saved by 4.2 in six towns were loaded and run on.
+
+### Departures from the brief
+
+* Freed men at Carthage may be aedile or prefect, not duovir: Phileros was duovir at Clupea.
+* The mice of Cosa, a joke of the fifth century CE, are told as an invention with their source.
+* A crowd that has been sent away comes back after ninety days, not every month.
+* The figure for a neglected Placentia is a threshold (90 on Standard), set between what neglected and active towns reached (62–77 and 123–141).
+
+### Not done
+
+* Steps 4 to 6: Ostia’s petitions, contracts, the map that fits the role, solo acts, private trade, the helper and town matters for the other towns, F10 and F11.
+* Nobody has played it. The rhythm of callers (a matter of yours every 16 to 41 days, slower in winter) is a guess.
+* Entries exist for all towns, but only Cosa, Tarraco and Ostia are tested phase by phase.
+* **Read for this version:** Livy 21.61, 22.19, 22.22, 23.48, 27.9–10, 28.45, 33.36; Polybius 1.83 and 1.88; the entries for Vibius (AE 1981, 573) and Phileros (CIL X 6104). **Not read:** Livy 1.33, 29.37, 39.23, 42.32, 43.3; Orosius 4.11; Cicero, Brutus 72; Varro, On the Latin Language 6.20; Festus on the Sardinians and on the fish; Strabo 5.3.5; Rutilius 1.285–290. They are cited from general knowledge.
+
 ## Situational sound (4.2.0)
 
 * **Tune here:** `src/sound-routing.js`. `TOWN` (bed level, crossfade, night, rain, storm, scene), `SCORE` (level, fades, silence afterwards, order of precedence, and for each piece `dwell`, `fresh`, `rest`), `DETAIL` (thresholds, dwell, spacing, `trim` per recording), `SELECT` (level, lock, which touch for which trade).

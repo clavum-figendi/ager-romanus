@@ -1,0 +1,59 @@
+// What is told, and when. A caller at your door or a quarrel in the town is a matter like any other, with one thing
+// more: the town remembers it. It may come back, with the same person and what you did the last time; if it is over,
+// nothing like it is told again for two years. One teller sees to it that no long silence falls while you are in town.
+import { roll } from '../kernel.js';
+import { YEAR, inTown, personOf, you } from './state.js';
+import { doy, pick } from './kit.js';
+
+/** Within how many days nothing is told twice. */
+export const FRESH = 2 * YEAR + 60;
+/** The shortest quiet after a matter of yours, and how much longer it may last. In winter people stay at home. */
+const QUIET = 16, SPREAD = 26, WINTER = 24;
+const winter = w => doy(w) >= 265 && doy(w) < 350;
+/** Notes that something of a kind has been told. `stage` is the scene, `was` the answer to it, `who` the person it was about. */
+export function note(w, kind, stage = 0) { const t = w.constitution.told[kind]; w.constitution.told[kind] = { day: w.day, n: (t?.n ?? 0) + 1, stage, was: null, who: null }; }
+export const toldOf = (w, kind) => w.constitution.told[kind] ?? null;
+/** How often a kind of thing had come up before this time: chooses among several ways of putting it. */
+export const turn = (w, kind, list) => list[Math.max(0, (toldOf(w, kind)?.n ?? 1) - 1) % list.length];
+export const stale = (w, kind) => { const t = toldOf(w, kind); return !!t && w.day - t.day < FRESH; };
+export function answered(w, kind, option, who) { const t = toldOf(w, kind); if (t) { t.was = option; t.who = who; } }
+
+const PRONOUNS = Object.freeze({ m: { he: 'he', He: 'He', him: 'him', his: 'his', His: 'His' }, f: { he: 'she', He: 'She', him: 'her', his: 'her', His: 'Her' } });
+/** The words for a person, whoever it is: “he” only for a man. */
+export const words = (w, id) => ({ ...PRONOUNS[personOf(w, id)?.sex ?? 'm'], name: personOf(w, id)?.name ?? 'a neighbour' });
+
+const say = (v, w, c) => typeof v === 'function' ? v(w, c, words(w, c.data.man)) : v;
+/**
+ * A matter in one scene or several. `who` picks the person, `when` says where and in what season it can happen; a later
+ * scene has `after`, which looks at the last answer, and `wait`, the days before it. `once` belongs to one year of history.
+ */
+export function tale({ scenes, who = null, when = () => true, affair = 'house', place = 'Your door', source = 'Invented.', once = false, dated = false, days = 12, home = place === 'Your door' }) {
+  const now = c => scenes[c.data.stage];
+  return Object.freeze({
+    affair, place, source, home, dated, days, tale: true, once: true, opens: () => false,
+    /** The scene that could be told today, with its person, or null. */
+    ready(w, kind) {
+      const t = toldOf(w, kind), next = t ? scenes[t.stage + 1] : null;
+      if (next && t.was !== null && (next.after?.(t, w) ?? true)) return w.day - t.day < (next.wait ?? 240) || t.who && !personOf(w, t.who) ? null : { stage: t.stage + 1, man: t.who, was: t.was, good: roll(w, `turns-out-${kind}`, t.day, 2) };
+      if (t && (once || w.day - t.day < FRESH) || !when(w)) return null;
+      const fits = p => p.where === 'town' && who(p, w), lately = new Set(who ? w.desk.cases.map(c => c.data.man) : []);
+      const man = who ? pick(w, kind, p => fits(p) && !lately.has(p.id)) ?? pick(w, kind, fits) : null; return who && !man ? null : { stage: 0, man, was: null, good: 0 };
+    },
+    title: (w, c) => say(now(c).title, w, c), text: (w, c) => { const s = now(c), t = say(s.text, w, c); return typeof t === 'string' ? t : t[c.data.was] ?? Object.values(t)[0]; },
+    facts: (w, c) => say(now(c).facts ?? [], w, c), fallback: (w, c) => now(c).fallback ?? (c.data.stage ? 'It is left as it is.' : 'Somebody else hears about it.'),
+    options: (w, c) => say(now(c).options, w, c),
+  });
+}
+/** Opens a scene when the town has been quiet long enough: what comes back first, then what belongs to this year, then anything else. */
+export function tell(w, matters, open, busy) {
+  if (!inTown(w, you(w))) return; const since = w.constitution.lastCall, quiet = w.day - since, dated = [], back = [], town = [], callers = [];
+  const due = quiet >= QUIET + roll(w, 'quiet', since, SPREAD) + (winter(w) ? WINTER : 0) && busy < 2;
+  for (const [kind, m] of matters) if (m.dated || due) { const s = m.ready(w, kind); if (s) (s.stage ? back : m.dated ? dated : m.home ? callers : town).push([kind, s]); }
+  if (dated.length) { open(...dated[0]); return; } if (!due) return;
+  const turnOf = roll(w, 'teller', w.day, 5), lists = turnOf < 2 ? [back, town, callers] : turnOf < 4 ? [town, callers, back] : [callers, back, town], list = lists.find(l => l.length); if (!list) return;
+  open(...list[roll(w, 'tale', w.day, list.length)]);
+}
+export function validateTales(w, must, record, int) {
+  const { told, lastCall } = w.constitution; must(told && typeof told === 'object' && !Array.isArray(told) && Object.keys(told).length <= 400 && int(lastCall, 0, w.day), 'tales');
+  for (const t of Object.values(told)) { record(t, 'day n stage was who'); must(int(t.day, 0, w.day) && int(t.n, 1, 1e6) && int(t.stage, 0, 9) && (t.was === null || typeof t.was === 'string') && (t.who === null || typeof t.who === 'string'), 'tale'); }
+}

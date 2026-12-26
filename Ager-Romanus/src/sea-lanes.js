@@ -45,12 +45,13 @@ export const portAt = at => ({ at, via: [NAMES.reduce((best, n) => kilometres(at
 /** A freighter made about a hundred and ten kilometres in a day and a night with ordinary winds, and lost a day in port at each end. */
 const SAILING_KM_PER_DAY = 110;
 export const sailingDays = (from, to) => Math.ceil(seaKilometres(from, to) / SAILING_KM_PER_DAY) + 2;
-const joined = (a, b) => LANES.some(([x, y]) => (x === a && y === b) || (y === a && x === b));
+/** The waypoints one lane away from each, in the order of `NAMES`, and the courses worked out so far. */
+const NEAR = Object.fromEntries(NAMES.map(a => { const joined = new Set(LANES.filter(l => l.includes(a)).flat()); return [a, NAMES.filter(k => k !== a && joined.has(k))]; })), COURSES = new Map();
 /** The waters a voyage between two ports crosses, by name, in order. */
 export function seaCourse(from, to) {
-  const { m, n } = passage(from, to), course = [m];
-  for (let at = m; at !== n; course.push(at)) at = NAMES.find(k => joined(at, k) && Math.abs(LEGS[m][at] + LEGS[at][k] + LEGS[k][n] - LEGS[m][n]) < 1e-6);
-  return course;
+  const { m, n } = passage(from, to), key = `${m}|${n}`; if (COURSES.has(key)) return COURSES.get(key);
+  const course = [m]; for (let at = m; at !== n; course.push(at)) at = NEAR[at].find(k => Math.abs(LEGS[m][at] + LEGS[at][k] + LEGS[k][n] - LEGS[m][n]) < 1e-6);
+  COURSES.set(key, Object.freeze(course)); return course;
 }
 /** The [lon, lat] course between two ports, for drawing a voyage on the world map. */
 export function seaRoute(from, to) {

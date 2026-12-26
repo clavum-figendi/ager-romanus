@@ -7,6 +7,8 @@ import { YEAR, HOUSE, affairs, bodyDef, councillors, fit, holdersOf, holds, inTo
 import { ageOf, changeTie, divided, makePerson, tie, joined } from './people.js';
 import { PURPOSES, purposesOf, sumHouseholds } from './purposes.js';
 import { harvestDay } from './fields.js';
+import { spareOf } from './country.js';
+import { overseas, sendShip } from './dealers.js';
 import { contractable, hopeless, openContracts, tender, tendering } from './contracts.js';
 import { mendCost, mendDays, mendable, sites, street } from './plans.js';
 import { warmth } from './renown.js';
@@ -24,7 +26,7 @@ function termEnd(w, office, from) {
   return null;
 }
 const aimsOf = (w, p, office) => {
-  const open = Object.entries(affairs(w)).filter(([, a]) => a.propose.includes(office) || a.decide.includes(office)).flatMap(([id]) => purposesOf(id)).filter(id => !['charge', 'poll', 'suits', 'levy', 'contingent'].includes(id));
+  const open = Object.entries(affairs(w)).filter(([, a]) => a.propose.includes(office) || a.decide.includes(office)).flatMap(([id]) => purposesOf(id)).filter(id => !['charge', 'poll', 'suits', 'levy', 'contingent', 'stock', 'dealers', 'hold'].includes(id));
   return open.sort((a, b) => (PURPOSES[b].wanted[p.interest] ?? 0) - (PURPOSES[a].wanted[p.interest] ?? 0) || roll(w, `aim-${p.id}`, a, 97) - roll(w, `aim-${p.id}`, b, 97) || a.localeCompare(b)).slice(0, 3);
 };
 /** An office of the yearly round, or a censor's. Nobody held two at once (at Rome a law of 342 said so: Livy 7.42); priesthoods and commissions do not count. */
@@ -46,14 +48,22 @@ function layDown(w, office, h) {
 // ── Choosing ──
 /** What no canvasser can foresee: the talk of the day about a man, the same everywhere, and how each group takes it. */
 const TALK = 30, PRIOR = 14;
+/**
+ * Where freed men could hold office. Corinth: Strabo 8.6.23 and its first coins. Carthage: Marcus Caelius Phileros, freedman of
+ * Marcus, was aedile there and prefect for jurisdiction, and duovir only at Clupea (CIL X 6104 = ILS 1945, from Formiae).
+ */
+const FREED = Object.freeze({ 'corinth-44': () => true, 'palma-123': () => true, 'carthage-44': office => ['aedile', 'prefect'].includes(office) });
 export function eligible(w, p, office) {
   const def = officeDef(w, office), done = r => p.past.includes(r) || holds(w, p.id, r);
   if (p.sex !== 'm' || p.condition === 'enslaved' || p.roles.includes('roman') || ageOf(w, p) < 25 || holdersOf(w, office).some(h => h.holder === p.id && h.until === null)) return false;
-  if (p.condition === 'freed' && !['corinth-44', 'palma-123'].includes(recordOf(w).id)) return false;
+  // Whoever has just been chosen for one yearly office is not asked again for another on the same day.
+  if (yearly(w, office) && officesOf(w, p.id).some(o => o !== office && yearly(w, o) && holdersOf(w, o).some(h => h.holder === p.id && w.day - h.from < 60 && w.day > 60))) return false;
+  if (p.condition === 'freed' && !(FREED[recordOf(w).id]?.(office))) return false;
   if (p.citizenship === 'local' && recordOf(w).status !== 'provincial-city') return false;
   if (p.id.startsWith('h')) { const m = w.settlement.realm.house.members.find(x => `h${x.id}` === p.id); if (!m || m.service || !mayStand(w, m)) return false; }
   // Nobody can have held an office that did not exist before this phase opened.
-  return def.requires.every(r => done(r) || w.day - gov(w).opened[r] < YEAR || !phaseOf(w).offices.includes(r) && gov(w).opened[r] === undefined);
+  // Nobody counts the people before he has governed them: the first censors wait for the first former magistrates (inferred).
+  return def.requires.every(r => done(r) || def.term.kind !== 'every' && (w.day - gov(w).opened[r] < YEAR || !phaseOf(w).offices.includes(r) && gov(w).opened[r] === undefined));
 }
 /** Who your house puts forward: whoever you named, else yourself for the next step you may take. */
 export function yourCandidate(w, office) {
@@ -61,7 +71,8 @@ export function yourCandidate(w, office) {
   const p = personOf(w, named ?? you(w)); if (!p || !eligible(w, p, office)) return null;
   if (named) return p;
   const next = Object.keys(gov(w).offices).filter(o => officeDef(w, o).filledBy === officeDef(w, office).filledBy && officeDef(w, o).playable && eligible(w, p, o) && !p.past.includes(o) && !holds(w, p.id, o));
-  return !next.length || next.includes(office) ? p : null;
+  // In a young town several steps are open at once: a man takes the lowest first, unless he says otherwise (inferred).
+  return !next.length || next.includes(office) && !officeDef(w, office).requires.some(r => next.includes(r)) ? p : null;
 }
 /** The vote that comes next, for whatever office. */
 export function nextPoll(w) { return Object.entries(w.constitution.offices).filter(([id]) => ['election', 'meeting'].includes(officeDef(w, id).filledBy)).flatMap(([office, list]) => list.filter(h => h.until !== null).map(h => ({ office, day: h.until }))).sort((a, b) => a.day - b.day)[0] ?? null; }
@@ -164,11 +175,11 @@ export function why(w, result, person) {
   return `${pro.length ? `${pro.join(', ')} brought men to him. ` : ''}${against.length ? `${against.join(', ')} worked for others.` : ''}`.trim();
 }
 /** Fills one seat in the way the record says. */
-function choose(w, office, ctx) {
+function choose(w, office, ctx, open = () => true) {
   const def = officeDef(w, office), free = def.seats - holdersOf(w, office).length; if (free < 1) return;
   if (outsider(w, office)) { for (let i = 0; i < free; i++) install(w, office, roman(w, office, i).id); return; }
   const pool = def.filledBy === 'hire' ? w.people.filter(p => p.condition === 'freed' && !p.roles.includes('household') && !p.roles.includes('council') && !p.id.startsWith('r') && !officesOf(w, p.id).length)
-    : w.people.filter(p => eligible(w, p, office) && !officesOf(w, p.id).length && (p.household !== HOUSE || p.id === you(w)) && !p.roles.includes('household'));
+    : w.people.filter(p => open(p) && eligible(w, p, office) && !officesOf(w, p.id).length && (p.household !== HOUSE || p.id === you(w)) && !p.roles.includes('household'));
   const chooser = def.chosenBy.flatMap(o => isOffice(w, o) ? holdersOf(w, o).map(h => personOf(w, h.holder)) : []).filter(Boolean)[0];
   const worth = p => p.standing + (chooser ? Math.trunc(tie(p, chooser.household) / 2) + Math.trunc(tie(chooser, p.household) / 2) : 0) + (def.filledBy === 'hire' ? p.skills.law : p.skills[office === 'priest' ? 'rites' : office.includes('commander') || office.includes('officer') ? 'war' : 'law'] / 2) + roll(w, `choice-${office}-${w.day}`, p.id, 20);
   pool.sort((a, b) => worth(b) - worth(a) || a.id.localeCompare(b.id)).slice(0, free).forEach(p => install(w, office, p.id, w.day, ctx));
@@ -191,8 +202,8 @@ export function seedOffices(w) {
     const def = rec.offices[id]; if (def.term.kind === 'every') continue;   // censors come with the next count
     namedHolders(rec.id, g.phase, id).slice(0, def.seats - g.offices[id].length).forEach(name => { if (def.playable) { const p = w.people.find(x => x.name === name) ?? makePerson(w, { name, roles: ['council'], interest: 'landed', standing: 58 }); p.past.push(...def.requires); install(w, id, p.id, 0); } });
     for (const p of w.people) if (def.requires.length && p.roles.includes('council') && p.id !== you(w) && !p.id.startsWith('h') && roll(w, `past-${id}`, p.id, 3) === 0) p.past.push(...def.requires.filter(r => !p.past.includes(r)));
-    const taken = w.people.filter(p => p.id === you(w)); void taken;
-    choose(w, id, null);
+    // Whoever the record leaves without an office begins without one, and may stand at the first vote.
+    choose(w, id, null, p => rec.player.office !== null || p.id !== you(w));
   }
   g.censusDue = Object.values(rec.offices).some(o => o.term.kind === 'every') ? nextCount(w) : null;
 }
@@ -208,7 +219,7 @@ export function officesDay(w, ctx) {
     for (const h of [...list]) if (!personOf(w, h.holder)) { g.offices[id] = holdersOf(w, id).filter(x => x !== h); }
     if (def.term.kind === 'every') {
       for (const h of [...holdersOf(w, id)]) if (h.until <= w.day) layDown(w, id, h);
-      if (g.censusDue !== null && w.day >= g.censusDue && comitial(w, w.day)) { g.censusDue = w.day + YEAR * def.term.years; poll(w, id, ctx); }
+      if (g.censusDue !== null && w.day >= g.censusDue && comitial(w, w.day)) g.censusDue = w.day + YEAR * (poll(w, id, ctx) ? def.term.years : 1);
       continue;
     }
     const due = holdersOf(w, id).some(h => h.until !== null && w.day >= h.until), vacant = def.seats > holdersOf(w, id).length;
@@ -255,6 +266,17 @@ function holdsTrue(w, c) {
 }
 /** The transition that fires at the end of today, if any: the first listed whose conditions all hold. */
 export const transitionDue = w => recordOf(w).transitions.find(t => t.from === gov(w).phase && t.when.every(c => holdsTrue(w, c))) ?? null;
+/** What people here say about each condition; what only a later reader could know has no words. */
+const SAID = Object.freeze({
+  'accepted-citizenship': () => 'if Rome offers its citizenship, and the people accept it', 'scipios-killed': () => 'if anything should happen to the commanders', 'commissioners-fled': () => 'if the commissioners should be driven out',
+  'settler-households': (w, c) => `when ${c.atLeast} families have settled (there are ${FACTS['settler-households'](w)})`, 'market-founded': () => 'when there is a market place', 'common-chest': (w, c) => `when the chest holds ${c.atLeast} coins (it holds ${w.treasury})`,
+  'patron-at-rome': () => 'when a friend at Rome speaks for the town', 'settlers-left': () => 'if the settlers go away again', 'rubrian-law-repealed': () => 'if the law that founded the colony is struck down at Rome',
+});
+/** The changes that may follow the present form, in words: `{ to, when, day }`. Years that only the record knows are left out. */
+export const transitions = w => recordOf(w).transitions.filter(t => t.from === gov(w).phase).map(t => {
+  const elapsed = t.when.find(c => c.kind === 'elapsed'), facts = t.when.filter(c => c.kind === 'fact').map(c => SAID[c.fact](w, c)), grant = t.when.some(c => c.kind === 'grant') ? ['when the senate allows it'] : [];
+  return { to: recordOf(w).phases[t.to].name, day: elapsed ? gov(w).since + elapsed.years * YEAR : null, when: [...(elapsed ? [`after ${elapsed.years} years of the present order`] : []), ...facts, ...grant], evidence: t.evidence };
+}).filter(t => t.when.length);
 export function change(w, t, ctx) {
   const g = gov(w), rec = recordOf(w), before = phaseOf(w), old = g.offices, held = officesOf(w, you(w)), then = g.phase;
   for (const [id, list] of Object.entries(old)) if (!rec.phases[t.to].offices.includes(id) || !t.keepsHolders) for (const h of [...list]) layDown(w, id, h);
@@ -276,7 +298,9 @@ export function change(w, t, ctx) {
 
 // ── What holders do ──
 /** A full chest makes for larger plans. */
-const cost = (w, p) => ({ budget: p.budget * Math.max(1, Math.min(3, Math.floor(w.treasury / Math.max(1, p.budget * 6)))), limit: p.grain, days: p.days });
+const cost = (w, p) => ({ budget: p.budget * Math.max(1, Math.min(3, Math.floor(w.treasury / Math.max(1, p.budget * 6)))), limit: portion(w, p), days: p.days });
+/** How much grain a decree is asked for: a full store opens wider than a poor one. */
+export const portion = (w, p) => p.grain && fit(Math.min(w.grain / 2, w.population * 2), p.grain, p.grain * 4);
 /** Once a month every man in office looks to his programme: he brings a proposal, or carries out what has been decreed. */
 export function programme(w, ctx) {
   const g = gov(w), seen = new Set();
@@ -285,7 +309,7 @@ export function programme(w, ctx) {
     const p = personOf(w, h.holder); if (!p || !officeDef(w, id).decides || p.traits.includes('idle') && roll(w, 'idle', w.day + i, 2)) continue;
     // Everybody must see to the running of the town; after that each has his own aims. What neither he nor the people
     // he speaks for care about waits until it is urgent, or until somebody else brings it.
-    const wants = ['running', 'rents', ...h.aims, 'store', 'purchase', 'levy', 'watch', 'trade', 'water', 'yards', 'plots'].filter((x, k, all) => all.indexOf(x) === k);
+    const wants = ['running', 'rents', ...h.aims, 'store', 'stock', 'dealers', 'purchase', 'hold', 'levy', 'watch', 'trade', 'water', 'yards', 'plots'].filter((x, k, all) => all.indexOf(x) === k);
     for (const purpose of wants) {
       const q = PURPOSES[purpose], need = q.need(w); if (!h.aims.includes(purpose) && need < ((q.wanted[p.interest] ?? 0) >= 8 || ['running', 'rents'].includes(purpose) ? 10 : 20)) continue;
       if (openDecrees(w, q.affair, purpose).length || w.treasury < q.budget && purpose !== 'levy' || w.day < (g.tried[purpose] ?? -YEAR) + (h.aims.includes(purpose) && !need ? 240 : 75)) continue;
@@ -316,11 +340,23 @@ export function execute(w, d, person, ctx) {
       w.grain -= g; w.stats.grainLedger.aid += g; hungry.grain += g; hungry.debt += Math.ceil(g * 11 / 10); gov(w).seedOwed += Math.ceil(g * 11 / 10); d.terms.used += g; pay(w, d, Math.min(left(d).coins, 40));
       ctx.report('agriculture', 'Seed is lent out', `${g} grain goes to ${hungry.name}, to be returned with a tenth after the harvest.`); return close(d);
     }
-    case 'store': { if (w.day % 8 && !ctx.now) return; const q = Math.min(left(d).grain, ctx.now > 1 ? ctx.now : Math.ceil(d.terms.limit / 8), w.grain); if (q > 0) act({ type: 'release', quantity: q }); return; }
+    case 'store': { if (w.day % 8 && !ctx.now) return; const q = Math.min(left(d).grain, ctx.now > 1 ? ctx.now : Math.ceil(d.terms.limit / 8), w.grain), jars = w.cohorts.map(c => c.inventory); if (q > 0 && act({ type: 'release', quantity: q })) for (const [i, c] of w.cohorts.entries()) { const paid = Math.min(c.inventory - jars[i], Math.floor(c.wealth / 3)); c.wealth -= paid; w.treasury += paid; } return; }
+    // Bought on market days while it is cheap: from the estates, and from farms that have more than they eat.
+    case 'stock': {
+      if (w.day % 8 && !ctx.now) return; if (w.price >= 160 || left(d).coins < 20) return close(d); let coins = Math.min(left(d).coins, w.treasury, Math.ceil(d.budget / 3));
+      const take = (from, most, seller) => { const q = Math.min(most, Math.floor(coins * 100 / w.price)); if (q <= 0) return; const cost = Math.ceil(q * w.price / 100); from.grain -= q; w.grain += q; w.stats.grainLedger.imports += q; coins -= cost; pay(w, d, cost); w.cohorts[seller].wealth += cost; };
+      for (const f of [...w.country].sort((a, b) => b.grain - a.grain || a.id - b.id)) take(f, spareOf(f) * 2, 2);
+      for (const e of [...w.estates].sort((a, b) => b.grain - a.grain || a.id - b.id)) take(e, Math.floor(Math.max(0, e.grain - e.seed) / 4), 3);
+      return;
+    }
+    case 'hold': gov(w).held = w.day + YEAR; pay(w, d, Math.min(left(d).coins, 40)); ctx.report('population', 'The next families are to wait', `Rome keeps the list, and sends nobody before ${dayText(w, gov(w).held)}. Some who were on the road turn round.`, 'significant'); return close(d);
     case 'embassy': pay(w, d, Math.min(left(d).coins, 60)); w.settlement.realm.rome.influence = fit(w.settlement.realm.rome.influence + 5, 0, 100); log(w, person, d.affair, 'embassy'); return close(d);
     case 'relief': { const c = w.cohorts[0], q = Math.min(left(d).coins, c.debt, w.treasury); pay(w, d, q); c.debt -= q; w.cohorts[3].wealth += q; return close(d); }
-    case 'purchase': { const i = [...w.neighbors.keys()].sort((a, b) => w.neighbors[a].price - w.neighbors[b].price || a - b).find(i => ctx.may(w, person, { type: 'import', neighbor: i, quantity: 200 }).ok); if (i !== undefined) act({ type: 'import', neighbor: i, quantity: 200 }); if (left(d).coins < 100) close(d); return; }
-    case 'measures': case 'rents': case 'running': case 'suits': case 'roll': case 'plots': case 'yards': return;                // these work by being in force (revenue.js, country.js)
+    case 'purchase': {
+      const coins = Math.min(left(d).coins, w.treasury), ship = gov(w).afar.length < 4 ? overseas(w, coins) : null, cheap = Math.min(...w.neighbors.map(n => n.grain >= 200 ? n.price + 13 : Infinity));
+      if (ship && ship.unit <= cheap) { pay(w, d, ship.coins); sendShip(w, ship, ctx); log(w, person, d.affair, 'purchase'); if (left(d).coins < 100) close(d); return; }
+      const i = [...w.neighbors.keys()].sort((a, b) => w.neighbors[a].price - w.neighbors[b].price || a - b).find(i => ctx.may(w, person, { type: 'import', neighbor: i, quantity: 200 }).ok); if (i !== undefined) act({ type: 'import', neighbor: i, quantity: 200 }); if (left(d).coins < 100) close(d); return; }
+    case 'measures': case 'rents': case 'running': case 'suits': case 'roll': case 'plots': case 'yards': case 'dealers': return;                // these work by being in force (revenue.js, country.js)
     case 'levy': { let sum = 0; for (const c of w.cohorts) { const q = Math.floor(c.wealth * (c.id === 3 ? 3 : 2) / 100); c.wealth -= q; sum += q; } w.treasury += sum; w.stats.taxCollected += sum; ctx.report('economy', 'The special levy is collected', `${sum} coins, by property.`, 'significant'); return close(d); }
     // In danger somebody speaks the words before the people: what is vowed, by whom, and before which witness.
     case 'vow': if (!w.settlement.realm.vow && act({ type: 'realm.vow', act: 'make' })) { const me = personOf(w, person), witness = w.people.filter(p => p.id !== person && p.roles.includes('council')).sort((a, b) => b.standing - a.standing || a.id.localeCompare(b.id))[0]; gov(w).vowed = { by: person, name: me?.name ?? titleOf(w, person), witness: witness?.name ?? 'the whole people', day: w.day }; } else if (w.settlement.realm.vow && w.settlement.realm.vow.due - w.day < 120 && left(d).coins >= 300 && act({ type: 'realm.vow', act: 'fulfil' })) { gov(w).vowed = null; close(d); } return;
@@ -337,7 +373,7 @@ export function execute(w, d, person, ctx) {
 }
 const close = d => { d.closed = true; };
 /** Decrees that work by being in force: nobody has to go and do anything. */
-export const STANDING = Object.freeze(new Set(['measures', 'rents', 'running', 'suits', 'roll', 'plots', 'yards']));
+export const STANDING = Object.freeze(new Set(['measures', 'rents', 'running', 'suits', 'roll', 'plots', 'yards', 'dealers']));
 /** Decrees that wait for you, because you brought them and hold the office that carries them out. */
 export const waitsForYou = (w, d) => !d.closed && !STANDING.has(d.terms.purpose) && carrier(w, d) === you(w) && (left(d).coins > 0 || left(d).grain > 0 || d.budget === 0 && !d.terms.limit);
 export function pay(w, d, coins) { const q = Math.min(coins, w.treasury); w.treasury -= q; d.spent += q; return q; }

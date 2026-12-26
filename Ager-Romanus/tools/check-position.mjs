@@ -1,0 +1,66 @@
+// Whether a player can always find out where he stands: every phase of an opening is entered, every page of the governed
+// town is drawn, and whatever stands on it must have an entry that explains it. Every button on “Your position” is pressed:
+// what the page says you can do is done, and what it says you cannot do is refused for the reason that it gives.
+import { command as execute, validateCommand } from '../src/sim.js';
+import { POLITY_PANELS, polityPanel } from '../src/polity-ui.js';
+import { ORDERS } from '../src/polity/index.js';
+import { change } from '../src/polity/government.js';
+import { LATIN_WORDS, entry, index, refusalKnown } from '../src/polity/entries.js';
+import { MATTERS } from '../src/polity/matters.js';
+import { PURPOSES } from '../src/polity/purposes.js';
+import { AFFAIRS, holdersOf, phaseOf, recordOf, you } from '../src/polity/state.js';
+import { FATES } from '../src/polity/fates.js';
+import { startCampaign } from './start-campaign.mjs';
+
+/** The towns that the gate version answers for: scenario and era. */
+export const TOWNS = Object.freeze([['cosa-218', 1], ['cosa-218', 0], ['tarraco-218', 0], ['tarraco-218', 1], ['colony', 0], ['harbor', 0], ['wartime-218', 0]]);
+const quiet = Object.freeze({ report() {}, refresh() {}, open: () => null });
+const decode = s => s.replaceAll('&quot;', '"').replaceAll('&#39;', '’').replaceAll('&#039;', '’').replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&');
+/** A town in each of its phases, first as it opens and then as the record lets it change. */
+export function* phases(scenario, era) {
+  const seen = new Set(), queue = [[]];
+  for (const way of queue) {
+    const w = startCampaign(scenario, { seed: 5, era }); let ok = true;
+    for (const to of way) { const t = recordOf(w).transitions.find(x => x.from === w.constitution.phase && x.to === to); if (!t) { ok = false; break; } change(w, t, quiet); }
+    if (!ok || seen.has(w.constitution.phase)) continue; seen.add(w.constitution.phase); yield w;
+    for (const t of recordOf(w).transitions) if (t.from === w.constitution.phase && !seen.has(t.to)) queue.push([...way, t.to]);
+  }
+}
+/** The same town for somebody without office, and for somebody who has just lost a vote. */
+export function* people(w) {
+  yield ['as it opens', w]; const idle = structuredClone(w), me = you(idle);
+  for (const id of Object.keys(idle.constitution.offices)) idle.constitution.offices[id] = holdersOf(idle, id).filter(h => h.holder !== me); yield ['without office', idle];
+  const office = phaseOf(idle).offices.find(id => recordOf(idle).offices[id].filledBy === 'election' && holdersOf(idle, id).length); if (!office) return;
+  const lost = structuredClone(idle); lost.constitution.beaten = { office, day: lost.day, by: [holdersOf(lost, office)[0].holder] }; yield ['after a lost vote', lost];
+}
+const ORDER = /<button[^>]*data-order="([^"]*)"([^>]*)>/g, WORD = new RegExp(`\\b(${LATIN_WORDS.join('|')})(?:s|es)?\\b`, 'gi');
+/** What is wrong with one state of one town, as sentences. */
+export function faults(w, press = true) {
+  const out = new Set(), need = ref => { if (!entry(w, ref)) out.add(`no entry for ${ref}`); }, rec = recordOf(w);
+  for (const id of phaseOf(w).offices) need(`office:${id}`); for (const id of phaseOf(w).bodies) need(`body:${id}`); for (const id of AFFAIRS) need(`affair:${id}`); need(`phase:${w.constitution.phase}`); need(`status:${rec.status}`);
+  for (const [, refs] of index(w)) refs.forEach(need);
+  for (const key of POLITY_PANELS) {
+    const html = polityPanel(w, key, {});
+    for (const [, ref] of html.matchAll(/data-why="([^"]*)"/g)) need(decode(ref));
+    for (const m of html.matchAll(/<meter/g)) if (!html.slice(Math.max(0, m.index - 420), m.index).includes('data-why')) out.add(`${key}: a bar without an explanation`);
+    for (const [, text, rest] of html.matchAll(ORDER)) {
+      const c = JSON.parse(decode(text)), r = validateCommand(w, c), grey = rest.includes('aria-disabled="true"'); need(`order:${c.type}`);
+      if (r.ok === grey) out.add(`${key}: ${c.type} is shown the wrong way round`);
+      if (!r.ok && !refusalKnown(r.code)) out.add(`no entry for refusal ${r.code}`);
+      if (!r.ok && !decode(rest).includes(r.message.replaceAll("'", '’')) && !decode(rest).replaceAll('’', "'").includes(r.message.replaceAll('’', "'"))) out.add(`${key}: ${c.type} is refused for another reason than the page gives`);
+      if (r.ok && press && key === 'position') { const done = execute(structuredClone(w), c); if (done.ok === false) out.add(`${key}: ${c.type} was offered and then refused: ${done.message}`); }
+    }
+    for (const [word] of html.replace(/<[^>]*>/g, ' ').matchAll(WORD)) need(`latin:${word.toLowerCase()}`);
+  }
+  return [...out];
+}
+/** Everything that can be ordered, decreed, asked or lost, whatever page it is on. */
+export function gaps(w) {
+  return [...Object.keys(ORDERS).map(k => `order:${k}`), ...Object.keys(PURPOSES).map(k => `decree:${k}`), ...Object.keys(MATTERS).map(k => `matter:${k}`), ...Object.keys(FATES).map(k => `defeat:${k}`)].filter(ref => !entry(w, ref));
+}
+export function checkPositions(towns = TOWNS) {
+  const wrong = [];
+  for (const [scenario, era] of towns) for (const w of phases(scenario, era)) { for (const [who, v] of people(w)) for (const f of faults(v)) wrong.push(`${w.constitution.id}, ${w.constitution.phase}, ${who}: ${f}`); wrong.push(...gaps(w)); }
+  return wrong;
+}
+if (import.meta.url === `file://${process.argv[1]}`) { const wrong = checkPositions(); console.log(wrong.length ? wrong.join('\n') : 'Every phase of every opening explains itself.'); process.exit(wrong.length ? 1 : 0); }

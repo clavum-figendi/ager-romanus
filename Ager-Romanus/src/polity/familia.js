@@ -2,6 +2,7 @@
 // they go free. Nobody is bought or sold here, nobody counts in anyone's wealth, and the game does not praise you for it.
 // A value appears only to work out the tax on freedom or a promised price.
 import { roll } from '../kernel.js';
+import { stale } from './tales.js';
 import { YEAR, HOUSE, affairs, fit, holdersOf, inTown, isOffice, personOf, recordOf, yearNow, you } from './state.js';
 import { changeTie, makePerson, owe, tie } from './people.js';
 
@@ -101,7 +102,7 @@ export function familiaYear(w, ctx) {
     }
   }
   const mean = f.members.length ? Math.floor(f.members.reduce((n, m) => n + m.resentment, 0) / f.members.length) : 0;
-  if (mean > 75 && roll(w, 'plot', w.day, 100) < 3) ctx.open('house-plot', {}); else if (mean > 55) ctx.open('house-petition', {});
+  if (mean > 75 && roll(w, 'plot', w.day, 100) < 3) ctx.open('house-plot', {}); else if (mean > 55 && !stale(w, 'house-petition')) ctx.open('house-petition', {});
 }
 export function validateFamilia(w, must, record, int) {
   const f = w.familia; record(f, 'terms members freed fled last deputy'); must(Object.hasOwn(TERMS, f.terms) && f.members.length <= 12 && int(f.freed, 0, 1e4) && int(f.fled, 0, 1e4) && (f.deputy === null || !!personOf(w, f.deputy)), 'the household');

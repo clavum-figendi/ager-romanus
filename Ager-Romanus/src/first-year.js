@@ -70,16 +70,17 @@ const votes = w => !!nextPoll(w), mine = w => votes(w) && runners(w, nextPoll(w)
 const reaches = w => openCases(w).find(c => isYours(w, c)) ?? openCases(w).find(c => mayspeak(w, c)) ?? null;
 export const CHAPTERS = Object.freeze([
   {
-    id: 'day', title: 'The day', icon: 'clepsydra', flow: [['clepsydra', 'Four parts'], ['walk', 'Go yourself'], ['petition', 'Or leave it']],
+    id: 'day', refs: ['badge:parts', 'order:polity.case'], title: 'The day', icon: 'clepsydra', flow: [['clepsydra', 'Four parts'], ['walk', 'Go yourself'], ['petition', 'Or leave it']],
     lesson: 'A day has four parts. To see something for yourself costs two of them, a word or a decision one, and a long ride the whole day. Reading costs nothing. When the day is full, what you order is set down for the next.',
     source: 'The Romans counted twelve hours of daylight, long in summer and short in winter. Four parts are a rule of the game.',
     steps: [
       look('day', 'panel', 'day', 'Open the day. Your steward says what will bite first, and the four parts show what still fits before dark.', 'Open the day'),
+      look('day', 'panel', 'position', 'Then your position: what you are in this town, who can stop you, and the three things most worth doing first. A tap on “?” explains anything, anywhere.', 'See where you stand'),
       { id: 'go', kind: 'order', panel: 'day', label: 'Where do you go?', text: () => 'Go somewhere in person: to a matter that is waiting, or out to a district. You learn what no letter would have told you.', done: w => orders(w, 'polity.case', c => c.way === 'go') + orders(w, 'polity.inspect') > 0 },
     ],
   },
   {
-    id: 'desk', title: 'The desk', icon: 'petition', flow: [['petition', 'A matter'], ['eye', 'What is known'], ['council', 'An answer'], ['people', 'Who remembers it']],
+    id: 'desk', refs: ['order:polity.custom', 'order:polity.mandate'], title: 'The desk', icon: 'petition', flow: [['petition', 'A matter'], ['eye', 'What is known'], ['council', 'An answer'], ['people', 'Who remembers it']],
     lesson: 'Every matter has one owner and a date. Yours are yours; those of others are settled without you, but you may write, send somebody or go. Silence is an answer too. When you have settled the same thing often enough you can say “And always so”, and it comes back only when something in it has changed.',
     source: 'The matters are typical of small towns. Each says on its back whether a source stands behind it.',
     steps: [
@@ -88,7 +89,7 @@ export const CHAPTERS = Object.freeze([
     ],
   },
   {
-    id: 'decrees', title: 'Who decides', icon: 'council', flow: [['petition', 'Proposal'], ['people', 'Persuasion'], ['council', 'Vote'], ['coin', 'Decree']],
+    id: 'decrees', refs: ['affair:spend', 'refusal:NO_OFFICE'], title: 'Who decides', icon: 'council', flow: [['petition', 'Proposal'], ['people', 'Persuasion'], ['council', 'Vote'], ['coin', 'Decree']],
     lesson: 'Public money and grain move only under a decree that says what for, how much and until when. For every affair you can see who begins it, who must agree, who pays, who can stop it and who answers for it. If you may not bring something yourself, ask somebody who may; you will owe him a good turn.',
     source: 'Charter of Urso, chapters 97 to 100 and 129–130, on decrees and quorums; the contract of Puteoli of 105. How Cosa voted is not recorded.',
     steps: [
@@ -99,7 +100,7 @@ export const CHAPTERS = Object.freeze([
     ],
   },
   {
-    id: 'bread', title: 'Bread', icon: 'bread', flow: [['farm', 'Farms'], ['market', 'Market day'], ['coin', 'Money'], ['bread', 'Households']],
+    id: 'bread', refs: ['bar:price', 'decree:store'], title: 'Bread', icon: 'bread', flow: [['farm', 'Farms'], ['market', 'Market day'], ['coin', 'Money'], ['bread', 'Households']],
     lesson: 'Farms sell what they can spare every eighth day; dealers bring grain when the price is worth the journey. A family without money goes hungry beside a full barn. The public store is a reserve that a decree can open. What the bailiff tells you of the country is a month old: ride out and see.',
     source: 'Livy 2.34, 4.12 and 38.35, on dear years, purchases abroad and dealers fined for hoarding at Rome. Amounts are rules of the game.',
     steps: [
@@ -109,7 +110,7 @@ export const CHAPTERS = Object.freeze([
     ],
   },
   {
-    id: 'land', title: 'Your own land', icon: 'estate', flow: [['estate', 'Fields'], ['petition', 'Instructions'], ['grain', 'Harvest'], ['coin', 'The strong-box']],
+    id: 'land', refs: ['order:polity.field'], title: 'Your own land', icon: 'estate', flow: [['estate', 'Fields'], ['petition', 'Instructions'], ['grain', 'Harvest'], ['coin', 'The strong-box']],
     lesson: 'Your fields, cellar, flock and shops pay for everything you do as a private man: gifts, journeys, dowries, games. What you write to the steward is done at the autumn sowing, and you see the result in summer. Tired ground, standing water and too few hands each leave their own mark.',
     source: 'Cato, On Agriculture 1–5 and 144–150, on the master’s visit, the steward’s duties and the bargains for each crop.',
     steps: [
@@ -118,7 +119,7 @@ export const CHAPTERS = Object.freeze([
     ],
   },
   {
-    id: 'people', title: 'Faces', icon: 'people', flow: [['people', 'Sixty people'], ['coin', 'Who owes whom'], ['laurel', 'A name']],
+    id: 'people', refs: ['bar:tie', 'bar:debts', 'bar:resentment'], title: 'Faces', icon: 'people', flow: [['people', 'Sixty people'], ['coin', 'Who owes whom'], ['laurel', 'A name']],
     lesson: 'About sixty people in and around the town are known to you by name. What they think of your house, what they want and who owes whom decides votes, bids and testimony. Some of the people under your own roof are held as slaves. You decide how they live and whether they go free, and nothing else about them is a business here.',
     source: 'Names are invented unless a card says otherwise. On savings, promises and freedom: Plautus, Rudens and Asinaria; Cicero, Topica 10.',
     steps: [
@@ -127,13 +128,13 @@ export const CHAPTERS = Object.freeze([
     ],
   },
   {
-    id: 'works', title: 'A work by contract', icon: 'tools', flow: [['council', 'Decree'], ['target', 'Site'], ['people', 'Bids'], ['check', 'Inspection']],
+    id: 'works', refs: ['decree:water'], title: 'A work by contract', icon: 'tools', flow: [['council', 'Decree'], ['target', 'Site'], ['people', 'Bids'], ['check', 'Inspection']],
     lesson: 'The town has no builders. Whoever carries out a decree for works chooses the site and calls for bids; one man gets it, with sureties, half his price at once and half when the work is approved. Go and look at his last wall before you choose, and at this one before you pay.',
     source: 'The wall contract of Puteoli, 105 BCE (CIL X 1781): sureties, half in advance, half on approval by twenty former magistrates on oath.',
     steps: [{ id: 'site', kind: 'order', tool: 'well', site: wellSite, label: 'Show me where', skip: w => !rights(w, you(w), 'works').carry || !openDecrees(w, 'works', 'water').length, text: (w, site) => site ? `Water has been voted. On the marked ground a well would serve ${plural(site.homes, 'house')} that none reaches today.` : 'Water has been voted. Choose public ground near houses for a well.', done: w => orders(w, 'build') > 0 || w.constitution.contracts.some(x => x.by === you(w)) }],
   },
   {
-    id: 'neighbours', title: 'Next door', icon: 'region', flow: [['region', 'Four towns'], ['people', 'Who speaks for them'], ['petition', 'Your word']],
+    id: 'neighbours', refs: ['order:polity.neighbour'], title: 'Next door', icon: 'region', flow: [['region', 'Four towns'], ['people', 'Who speaks for them'], ['petition', 'Your word']],
     lesson: 'Each neighbour has a man who speaks for it, another who would like to, and something it wants. A promise kept keeps a road open; one broken costs your friend there his place. War and peace belong to Rome. So does judging between two towns, unless both ask you.',
     source: 'Rome settled boundaries between towns: the judgment of the Minucii at Genua, 117 BCE (ILLRP 517). The people named are invented.',
     steps: [
@@ -142,7 +143,7 @@ export const CHAPTERS = Object.freeze([
     ],
   },
   {
-    id: 'year', title: 'The end of the year', icon: 'laurel', flow: [['sella', 'A year in office'], ['people', 'Ten groups'], ['laurel', 'A name lasts']],
+    id: 'year', refs: ['bar:name', 'order:polity.stand', 'order:polity.canvass'], title: 'The end of the year', icon: 'laurel', flow: [['sella', 'A year in office'], ['people', 'Ten groups'], ['laurel', 'A name lasts']],
     lesson: 'Office lasts a year, or as long as the man who gave it to you pleases. Before a vote, names are given in forty days ahead, men walk round asking, and two may stand together. Losing is an ordinary year. You keep your seat in the council, your land and your friends, and you watch the first three things the winner does.',
     source: 'Law of Bantia on the order of offices; Handbook on Electioneering, ascribed to Quintus Cicero, on the canvass. The ten groups are invented.',
     steps: [

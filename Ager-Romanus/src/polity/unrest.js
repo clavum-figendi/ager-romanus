@@ -5,6 +5,10 @@ import { HOUSE, fit, personOf } from './state.js';
 import { changeTie, makePerson, tie } from './people.js';
 import { poorFood, sumHouseholds } from './purposes.js';
 import { fall, warn } from './fates.js';
+import { toldOf } from './tales.js';
+
+/** Days before a crowd that was sent away comes back with an answer to ask for. */
+const PATIENCE = 90;
 
 export const STAGES = Object.freeze(['', 'Grumbling', 'A meeting by night', 'A refusal', 'A crowd', 'A seizure', 'A rising']);
 const CAUSES = Object.freeze({ bread: 'bread', debt: 'their debts', land: 'the land they lost', levy: 'the men who were taken' });
@@ -39,7 +43,7 @@ export function unrestMonth(w, ctx) {
     warn(w, 'rising', 'The town has risen', `The gates are held by ${p.name}’s people, two of the large houses have burned, and ${q} coins are gone from the chest. They ask for terms about ${why}.`, ctx, p.id); u.stage = 4;
     if (w.fate.warnings.filter(x => x.kind === 'rising').length >= 3 && u.risings >= 3) fall(w, 'town', 'rising', 'The third rising was not about bread any more. Rome sent soldiers, and after them a man with a list.', ctx);
   } else ctx.report('politics', STAGES[u.stage], TEXT[u.stage], u.stage >= 4 ? 'urgent' : 'significant');
-  if (u.stage >= 3 && !w.fate.town) ctx.open('spokesman', { man: p.id });
+  if (u.stage >= 3 && !w.fate.town && w.day - (toldOf(w, 'spokesman')?.day ?? -PATIENCE) >= PATIENCE) ctx.open('spokesman', { man: p.id });
 }
 /** While dues are refused the town collects only part of them. */
 export const duesPaid = w => w.constitution.unrest.stage >= 3 ? 50 : 100;

@@ -1,4 +1,4 @@
-# Ager Romanus · 4.2.0
+# Ager Romanus · 4.3.0
 
 **A small town of the Roman Republic, and your life in it.**
 
@@ -7,6 +7,12 @@ You are one person in a town, not the town: a quaestor at Cosa, an officer at Ta
 Eighteen real towns, thirty-four openings between 303 and 43 BCE, and seven kinds of imagined town, each with its own government. Every rule of it carries a mark: attested, inferred or invented, with the source.
 
 ![A raid fought in the fields](previews/battle-street.jpg)
+
+### New in 4.3 · Where you stand
+
+* **Your position:** one page that says what you are here, who can stop you, what you may do, whom to ask, and the three things most worth doing next. A “?” beside anything explains it on the spot.
+* **People at the door:** twenty-six callers and twenty-seven matters that belong to Cosa, Tarraco or Ostia alone. They come back, changed by what you answered.
+* **Bread can be foreseen.** The steward counts half a year ahead, and there are seven things to do about it.
 
 ### New in 4.1 · What people say
 

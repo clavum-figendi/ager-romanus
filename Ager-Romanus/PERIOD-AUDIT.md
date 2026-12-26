@@ -1,5 +1,28 @@
 # Ager Romanus · Period audit
 
+## Added in 4.3.0
+
+| In the game | Standing | Basis |
+| --- | --- | --- |
+| Slaves rise in Etruria in 196; a praetor with one legion; the leaders crucified, the others returned | Opened | Livy 33.36 |
+| Cosa among the colonies that did not refuse in 209 | Opened | Livy 27.10 |
+| Firs from Perusia, Clusium and Rusellae for Scipio’s ships, 205 | Opened. That a wood of Cosa was sold is invented | Livy 28.45 |
+| Crews scattered in the fields near Tarraco cut down in 218, captains punished | Opened | Livy 21.61 |
+| Two scouting ships of Massalia, 217 | Opened | Livy 22.19 |
+| The hostages of Saguntum sent home, 217 | Opened | Livy 22.22 |
+| The Scipios write for pay, clothing and grain; contractors supply on credit, 215 | Opened. The letter came at the end of the summer | Livy 23.48–49 |
+| M. Vibius to Menerva on the first tower of Tarraco | Opened, in a database of inscriptions | AE 1981, 573 |
+| Five hundred men from Italy held at Carthage and given back | Opened | Polybius 1.83 |
+| Rome takes Sardinia when the mercenaries there offer it | Opened | Polybius 1.88 |
+| The first Latin play, 240 | General | Cicero, Brutus 72 |
+| Flood and fire at Rome, 241 | General | Orosius 4.11 |
+| Fish for Vulcan on 23 August | General; that Ostia did it so is inferred | Varro, On the Latin Language 6.20; Festus |
+| The mice of Cosa | Invented, after a late joke | Rutilius 1.285–290 |
+| Freed men in office at Carthage: aedile and prefect | Attested for one man | CIL X 6104 |
+| No second yearly office on the same day; quaestor before chief magistrate | Inferred from Rome and from the law of Bantia | Livy 7.42 |
+| Callers, their goods and their words | Invented | |
+| When bread runs short, and what a steward can reckon | Invented figures. Towns bought abroad and favoured those who brought grain | Livy 2.34, 4.12; Greek decrees |
+
 ## Added in 4.1.0
 
 “Opened” means that the passage, or a reference work on it, was read on the web for this version.

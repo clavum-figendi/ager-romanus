@@ -57,6 +57,7 @@ import {BUILDINGS,VERSION,COMMAND_FIELDS,DEFAULT_CONTENT,getContent,getBuildings
 import {evidenceProfileOf,EVIDENCE_PROFILE} from './crop-calendars.js';
 import {validateChronicleProvenance} from './chronicle-evidence.js';
 import {located} from './places.js';
+import {climateBias} from './climate.js';
 import {CHRONICLE,CHRONICLE_REVISION,chronicle,chronicleTiming,redateNews,harvestDayOf,LIVING_RULES,createLiving,livingLabor,monthlyLiving,syncLiving,livingDecisionIssue,resolveLivingDecision,validateLiving,LIVING_PETITIONS,LOCAL_CHRONICLE} from './living.js';
 // Opt-in local chronicle: Living rules and Contracts v1 only (solo; network rejects contract revisions).
 function validateChronicleOptions(o){if(Object.hasOwn(o,'chronicleRevision')&&(o.chronicleRevision!==CHRONICLE_REVISION||o.rules!=='living'||o.contractRevision!=='contracts-v1'))throw new Error('The local chronicle requires Living rules and Contracts v1');}
@@ -64,7 +65,7 @@ import {connectedRoads,hasRoadAccess} from './transport-graph.js';
 import {createSociety,advanceSociety,validateSociety,validateSocietyCommand,executeSocietyCommand,allocate,changeGroupWealth,reconcileSociety} from './society.js';
 import {createLogistics,advanceLogistics,monthlyLogistics,validateLogistics,logisticsSyntax,validateLogisticsCommand,executeLogisticsCommand,logisticsGraph,charterPlan,graphPass,regionalPlan,launchLegacy,stepLegacy,legacyNextDay,harvestCrops,consumeCommodity,syncProducts,redateWar} from './logistics.js';
 import { notYours } from './polity/state.js';
-import { asked, told } from './polity/voice.js';
+import { asked,between, told } from './polity/voice.js';
 export {BUILDINGS,getContent,getBuildings};
 const ROOT_COMMODITIES=['grain','timber','stone','iron','ore','tools'];
 const stock=(w,key)=>ROOT_COMMODITIES.includes(key)?w[key]:w.inventory[key];
@@ -724,7 +725,7 @@ function arrival(w,e) {
 function weather(w) {
  const year=Math.floor(w.day/360),anomaly=roll(w,'climate',year,61)-30;
  w.climateMemory=clamp(Math.trunc((w.climateMemory*2+anomaly)/3),-25,25);
- const bias=w.options.climate==='dry'?-38:w.options.climate==='wet'?12:0;
+ const bias=climateBias(w);
  // A drought or a wet year is a departure from what the country is used to: dry country has them oftener, not every year.
  // Rules before settlement-v6 keep their reckoning, where a dry climate was a drought every year.
  if(settlementLevel(w)>=6){
@@ -845,7 +846,7 @@ function maintenance(w) {
  if(!paid&&w.day%90===0) report(w,'construction','Maintenance deferred','Without coin for repairs public structures and trade roads are deteriorating.','significant');
 }
 export function addDecision(w,kind,title,text,choices,days=90) {
- if(w.decisions.some(d=>d.kind===kind)||(kind!=='levy'&&w.decisions.length>=4)||(w.petitionHistory[kind]??-1000)>w.day-180) return;
+ if(w.decisions.some(d=>d.kind===kind)||(kind!=='levy'&&w.decisions.length>=4)||(w.petitionHistory[kind]??-1000)>w.day-(w.constitution?between(kind):180)) return;
  if(w.constitution)[title,text,choices]=asked(w,kind,title,text,choices);
  const d={id:'petition-'+w.nextDecision++,kind,title,text,choices,expires:w.day+days};w.decisions.push(d);w.petitionHistory[kind]=w.day;
  schedule(w,d.expires,6,'decisionExpire',{id:d.id});

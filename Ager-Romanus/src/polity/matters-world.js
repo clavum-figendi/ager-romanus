@@ -2,7 +2,8 @@
 // something, walls and fords that a disaster has moved, smoke, signs, temple money, and what only one town has to settle.
 // Written like those in matters.js.
 import { roll } from '../kernel.js';
-import { HOUSE, YEAR, fit, personOf, you } from './state.js';
+import { toldOf } from './tales.js';
+import { HOUSE, YEAR, fit, personOf, placeIn, you } from './state.js';
 import { changeTie, owe, tie } from './people.js';
 import { divide } from './country.js';
 import { warmTo } from './neighbours.js';
@@ -13,7 +14,7 @@ import { doy, inYear, mood, o, pick, rome, seldom, service, town, who, year } fr
 
 const name = (w, n) => { const p = personOf(w, you(w)); p.standing = fit(p.standing + n, 0, 100); };
 const repute = (w, n) => { w.settlement.world.repute = fit(w.settlement.world.repute + n, 0, 100); };
-const place = (w, c) => w.country[c.data.district]?.name.replace(/^The /, 'the ') ?? 'the farms';
+const place = (w, c) => { const d = w.country[c.data.district]; return d ? placeIn(d.name) : 'the farms'; };
 const isIn = (...ids) => w => ids.includes(town(w)), begins = (...prefixes) => w => prefixes.some(p => town(w).startsWith(p));
 /** A petition about a disaster that was settled so many days ago leaves something behind that nobody thought of. */
 const AFTER = 26, DISASTERS = Object.freeze({ earthquake: 'wall', tempest: 'wall', flood: 'ford' });
@@ -38,8 +39,8 @@ const sacredChest = w => builtTiles(w).some(t => getBuildings(w)[t.building.type
 
 export const WORLD_MATTERS = Object.freeze({
   // ── The levy has faces ──
-  muster: { affair: 'levy', opens: () => false, days: 3, place: 'The forum', title: () => 'Three who would rather not go', data: w => ({ lame: roll(w, 'lame', w.day, 2), father: pick(w, 'only-son', p => ['smallholders', 'tenants'].includes(p.interest)), rich: pick(w, 'rich-son', p => p.interest === 'landed') }), source: 'Excuses and appeals before the consuls in 171: Livy 42.32–35. A man who found a trained horseman in his place, in 205: Livy 29.1. The three are invented.',
-    text: (w, c) => `The crier has reached the end of the roll. One man limps forward. The only son of ${who(w, c, 'father')} has a mother and nine iugera. The nephew of ${who(w, c, 'rich')} has brought another man with him, armed and already paid.`, facts: (w, c) => [{ claim: 'All three swear by Jupiter.', from: null }, { claim: c.data.lame ? 'The limp changes legs at the corner of the market.' : 'The foot was crushed by a cart. You see it when he takes off the shoe.', seen: true }], fallback: 'The roll stands, and all three go.', options: [
+  muster: { affair: 'levy', opens: () => false, days: 3, place: 'The forum', title: () => 'Three who would rather not go', data: w => ({ lame: roll(w, 'lame', w.day, 2), told: Math.max(0, (toldOf(w, 'muster')?.n ?? 0)) % 3, father: pick(w, 'only-son', p => ['smallholders', 'tenants'].includes(p.interest)), rich: pick(w, 'rich-son', p => p.interest === 'landed') }), source: 'Excuses and appeals before the consuls in 171: Livy 42.32–35. A man who found a trained horseman in his place, in 205: Livy 29.1. The three are invented.',
+    text: (w, c) => { const father = who(w, c, 'father'), rich = who(w, c, 'rich'); return [`The crier has reached the end of the roll. One man limps forward. The only son of ${father} has a mother and nine iugera. The nephew of ${rich} has brought another man with him, armed and already paid.`, `The roll has been read, and most have gone to fetch their cloaks. One stays, on a stick that is very new. The wife of ${father} stands where her son should be standing: he is sowing, and she can carry a shield as far as the gate. A tall Gaul, well fed, answers to the name of the nephew of ${rich}.`, `They have been reading since dawn. A man has had himself carried here on a door, so that everybody can see his foot. ${father} says that he had three sons on the last roll, and has one on this one. And ${rich} has sent a horse, a rider for it, and his regrets.`][c.data.told ?? 0]; }, facts: (w, c) => [{ claim: 'All three swear by Jupiter.', from: null }, { claim: c.data.lame ? 'The limp changes legs at the corner of the market.' : 'The foot was crushed by a cart. You see it when he takes off the shoe.', seen: true }], fallback: 'The roll stands, and all three go.', options: [
       o('stand', 'All three go', 'Nobody is asked, and nobody is let off.', { fair: 1, leans: { veterans: 6, smallholders: -4, landed: -4 }, effect: w => service(w, 3) }),
       o('hear', 'Look at the foot, and at the farm', 'The lame man is judged on his foot. The only son stays until after the sowing.', { present: true, fair: 1, leans: { smallholders: 10, tenants: 8, veterans: 4 }, effect: (w, c) => { changeTie(personOf(w, c.data.father), HOUSE, 14); } }),
       o('swap', 'Take the substitute', 'He is a better soldier than the nephew would have been, and everybody has seen the money.', { leans: { landed: 8, labourers: -8, smallholders: -6 }, effect: (w, c) => { if (c.data.rich) owe(w, c.data.rich, you(w), 'support'); } }),
