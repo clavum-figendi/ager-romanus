@@ -1,5 +1,11 @@
 # Ager Romanus · Changelog
 
+## 4.3.1 · The clock goes on
+
+* **The game no longer stops in the days before a raid.** From eight to four days before a band reaches the town it is known to be near and cannot be seen yet, and the page had no words for that. In the default campaign, Cosa in 197, time ended on 16 September. It now says “Pirates offshore · 7 d”.
+* **What cannot be drawn no longer ends the campaign.** You are told once, can download the campaign on the spot, and time goes on.
+* **Campaigns saved on such a day open again.**
+
 ## 4.3.0 · Where you stand
 
 This version stops at the gate of its brief: a year at Cosa, to be played by a person, comes before anything further is built.

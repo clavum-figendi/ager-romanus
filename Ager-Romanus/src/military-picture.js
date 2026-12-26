@@ -107,6 +107,20 @@ export function militaryPicture(world, definitions, last = null) {
   const column = !!recent && !Object.hasOwn(OUTCOMES, recent.title), drill = levy ? forum : null;
   return { key: `${guards.length}/${+levy}/${band ? `${band.id}:${band.phase}:${band.count}:${band.defenders}:${band.fallen.foe}:${band.fallen.town}:${band.sortie ? Math.round(band.sortie.progress * 10) : ''}` : ''}/${aftermath ? `${aftermath.event}:${aftermath.burning}` : ''}/${+column}`, guards, drill, band, aftermath, column, garrison, levy };
 }
+/**
+ * What the alarm at the top of the screen says, or null when nothing threatens and nothing burns. Between the day a band is
+ * known to be near and the day it can be seen from the wall there is nobody to draw: it is said all the same.
+ */
+export function alarmText(world, field) {
+  const threat = world.settlement?.world?.threats[0], band = field?.band, left = threat ? Math.max(0, threat.arrives - world.day) : 0;
+  if (threat && !cityEncounter(threat, world.day)) return `Country · ${threat.kind} · ${left} d ↗`;
+  if (band) {
+    if (band.phase === 'fight') return band.defenders ? `Fighting at ${band.place}` : band.prepared === 'shelter' ? 'The enemy is at the empty farms' : `The enemy is at ${band.place}`;
+    return band.phase === 'parley' ? 'The raiders wait for their price' : `${band.sea ? 'Pirates offshore' : band.phase === 'camp' ? 'War band camped' : 'War band on the march'} · ${band.days} d${band.sally ? ` · ${band.sally} men out` : ''}`;
+  }
+  if (threat) return threat.prepared === 'tribute' ? 'The raiders wait for their price' : `${threat.from === 'sea' ? 'Pirates offshore' : 'War band on the march'} · ${left} d${threat.sally ? ` · ${threat.sally} men out` : ''}`;
+  return field?.aftermath ? field.aftermath.outcome === 'repelled' ? 'The enemy is driven off' : 'Farms are burning' : null;
+}
 // Preserve the full strategic picture for observers; only the last leg is drawable here.
 export function cityPicture(w,definitions,last=null){
  const m=militaryPicture(w,definitions,last),b=m.band;

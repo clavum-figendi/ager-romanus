@@ -1,5 +1,11 @@
 # Ager Romanus handoff
 
+## 4.3.1 · The freeze
+
+* **Cause:** `cityEncounter` counts a raid as near from eight days before, `militaryPicture` draws a band from four, and `updateHUD` read `field.aftermath.outcome` in between, where both were empty. The error was caught as “Simulation paused”, and every later repaint met it again.
+* **Repair:** `alarmText` in `military-picture.js` is the only place that words the alarm; it has something to say whenever there is a threat. `drawn` in `main.js` runs whatever only shows the town: `updateHUD`, `renderPanel`, the frame and each step of `startGame`. Only a fault in `advance` itself pauses time.
+* **Tests:** `tests/raid-days.test.js` (every day of every raid, all openings, three years; the save of day 113 in `tests/fixtures`), `tests/raid-days.browser.mjs` (seed 240 to day 130 with a save, a reload and a fault made on purpose).
+
 ## 4.3.0 · Where you stand: steps 1 to 3 of the 4.2 brief
 
 **Here is the gate.** The brief wants the owner to play a year at Cosa before steps 4 to 6 are begun. Do not pass it without his word. Write down here where he skipped, where he was lost and what he remembered.

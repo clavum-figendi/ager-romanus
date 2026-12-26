@@ -42,6 +42,7 @@ import {workBefore} from './walk-path.js';
 import {doorBefore, interiorPlan, ownHouse, hourNumber} from './interior-plan.js';
 import { openingContent } from './opening-content.js';
 import {cityEncounter,contactStep} from './encounter.js';
+import {alarmText} from './military-picture.js';
 import {territoryTravellers} from './travellers.js';
 import { pack, unpack } from './pack-text.js';
 import {SICILY_ID,SICILY_PACK,provincialContent,provincialDuty} from './provincial-scenario.js';
@@ -770,7 +771,23 @@ function updateTrends() {
   if (series.length !== points && started && !remote.view) keepSeries();
 }
 
-function updateHUD(redraw = false, effects = []) {
+/** Faults met while drawing, by their message: each is told once, and written down for the diagnostics. */
+const drawingFaults = new Set();
+/**
+ * Runs something that only shows the town. A picture that cannot be drawn must not stop the campaign, which is whole without
+ * it: the player is told, may take a copy away with him, and time goes on.
+ */
+function drawn(show) {
+  try { return show(); } catch (err) {
+    console.error(err); const key = String(err?.message ?? err); if (drawingFaults.has(key)) return undefined;
+    drawingFaults.add(key); recovery.error('drawing', err);
+    const note = $('#fault-note') ?? document.body.appendChild(Object.assign(document.createElement('div'), { id: 'fault-note' })); note.setAttribute('role', 'alert'); note.dataset.ui = '';
+    note.innerHTML = '<span><strong>Something here could not be drawn.</strong> The town goes on, and nothing of it is lost.</span><button data-action="download-save">Download the campaign</button><button data-action="fault-close" aria-label="Close this note">×</button>';
+    return undefined;
+  }
+}
+function updateHUD(redraw = false, effects = []) { drawn(() => paintHUD(redraw, effects)); }
+function paintHUD(redraw, effects) {
   if (roadPlan && (roadPlan.day !== world.day || roadPlan.revision !== commandRevision || roadPlan.campaign !== campaignGeneration || roadPlan.remote !== remote.generation || remote.view || remote.joining || remote.token)) cancelRoadPlan();
   atlas.setWorld(world); rural.setWorld(world); updateRuralInspector();
   sound.setScene(started ? viewLevel : 'title');
@@ -784,8 +801,7 @@ function updateHUD(redraw = false, effects = []) {
   const fires = world.fires?.length ?? 0, alert = $('#fire-alert');
   alert.hidden = !started || !fires; if (fires) alert.querySelector('span').textContent = fires > 1 ? `${fires} fires` : 'Fire!';
   if (redraw && started) renderer.setWorld(world);
-  const threat=world.settlement?.world?.threats[0], remoteRaid=threat&&!cityEncounter(threat,world.day);
-  const field = renderer.military, band = field?.band, war = $('#war-alert');
+    const field = renderer.military, band = field?.band, war = $('#war-alert');
   // At contact the clock drops to normal speed, once: the fight should not pass unseen at ×5.
   if (band?.phase === 'fight' && contactSeen !== band.id) {
     contactSeen = band.id;
@@ -794,9 +810,7 @@ function updateHUD(redraw = false, effects = []) {
     sound.cue('alarm');
     notify(`${band.name} reached ${band.place}.${slowed ? ' The clock slowed so you can respond.' : ''}`, true, 'military');
   }
-  war.hidden = !started || !(threat || band || field?.aftermath);
-  if (!war.hidden && remoteRaid) war.querySelector('span').textContent = `Country · ${threat.kind} · ${Math.max(0,threat.arrives-world.day)} d ↗`;
-  else if (!war.hidden) war.querySelector('span').textContent = band ? (band.phase === 'fight' ? (band.defenders ? `Fighting at ${band.place}` : band.prepared === 'shelter' ? 'The enemy is at the empty farms' : `The enemy is at ${band.place}`) : band.phase === 'parley' ? 'The raiders wait for their price' : `${band.sea ? 'Pirates offshore' : band.phase === 'camp' ? 'War band camped' : 'War band on the march'} · ${band.days} d${band.sally ? ` · ${band.sally} men out` : ''}`) : field.aftermath.outcome === 'repelled' ? 'The enemy is driven off' : 'Farms are burning';
+  const alarm = started ? alarmText(world, field) : null; war.hidden = !alarm; if (alarm) war.querySelector('span').textContent = alarm;
   // Out of office: the reason every works button is refused must be one glance away.
   const seat = seatOf(world), out = started && outOfOffice(world), office = $('#office-chip'), toVote = seat ? Math.max(0, seat.nextElection - world.day) : 0;
   office.hidden = !started || !seat || !!lessonOf(world) || governed(world);
@@ -1751,9 +1765,8 @@ function startGame(candidate, generation) {
   $('#toasts').replaceChildren();
   $$('[data-view-level]').forEach(b=>{b.disabled=false;});
   uiSeen.clear(); goalsHTML = ''; flowHistory = [flowSnapshot(candidate)]; flowOpen = null; $('#flow-pop').hidden = true; lessonCelebrated = !!lessonOf(candidate) && !!progress.lessons[lessonOf(candidate).id]; termReviewed = candidate.day >= campaignGoals(candidate)?.years * 360 && !!progress.campaigns[campaignKey(candidate)]?.reviewed;
-  started = true; applyLessonGates();
-  renderBuildTray();
-  ruralSelection = null; rural.selection = null; rural.setWorld(world); rural.resetCamera();
+  started = true; drawn(applyLessonGates); drawn(renderBuildTray);
+  ruralSelection = null; rural.selection = null; drawn(() => { rural.setWorld(world); rural.resetCamera(); });
   started = true; paused = true; selected = null; tool = null;
   trend = { day: -1, samples: [] }; series = keptSeries(candidate);
   seenYears = candidate.living?.years.length || 0; dismissedTips.clear();
@@ -1761,13 +1774,11 @@ function startGame(candidate, generation) {
   speed = 1; budget = 0; diary = new FestivalDiary();
   document.body.classList.add('playing');
   $('#welcome').hidden = true; $('#placement').hidden = true;
-  renderer.setTool(null); renderer.setSelected(null); renderer.setWorld(world); renderer.resetCamera();
+  drawn(() => { renderer.setTool(null); renderer.setSelected(null); renderer.setWorld(world); renderer.resetCamera(); });
   updateHUD();
   lastSave = performance.now();
-  setViewLevel('city');
-  renderer.focusCivic?.();
-  guideAt.key = guideShownAt = null; advanceGuide(); paintGuide();
-  warmPreviews();
+  guideAt.key = guideShownAt = null;
+  for (const show of [() => setViewLevel('city'), () => renderer.focusCivic?.(), advanceGuide, paintGuide, warmPreviews]) drawn(show);
   if (settings.audio) sound.setEnabled(true).catch(() => notify('Sound could not start. Enable it in Settings.', true));
   watched = ruled() ? marksOf(world) : null; quiet = false; Object.assign(polityState, { open: null, all: false, find: '', kind: 'near', face: null, purpose: null });
   if (!lessonOf(world) && !world.day) notify(governed(world) ? 'The first morning.' : 'Your year of office begins.', false, 'laurel');
@@ -1922,7 +1933,7 @@ function gameMenu() {
   </div>`;
 }
 
-function renderPanel() { renderPanelBody(); renderHubTabs(); renderOfficeNote(); }
+function renderPanel() { for (const part of [renderPanelBody, renderHubTabs, renderOfficeNote]) drawn(part); }
 // Out of office: who holds the magistracy and when the town votes again, with what the house keeps folded beneath.
 function renderOfficeNote() {
   const note = $('#office-note'), seat = started && seatOf(world);
@@ -2924,6 +2935,7 @@ async function action(name, el = null) {
     case 'guide-go': followGuide(); break;
     case 'guide-fold': { const g = guideRecord(); if (g) { g.folded = !g.folded; saveProgress(); updateGuide(); $('#guide .fy-fold')?.focus(); } break; }
     case 'guide-skip': { const now = guideNow(); if (now) { guideRecord().skipped.push(`${now.chapter.id}/${now.step.id}`); saveProgress(); clearTool(); updateHUD(); } break; }
+    case 'fault-close': $('#fault-note')?.remove(); break;
     case 'guide-end': clearTool(); endGuide(); break;
     case 'dismiss-tip': dismissedTips.add(el?.dataset.key); $('#guide').dataset.step = ''; updateGuide(); break;
     case 'release': {
@@ -3447,9 +3459,10 @@ function soundSituations() {
 
 // ── Main loop ───────────────────────────────────────────────────────────────
 let stageUp = false, fought = null, lastTime = performance.now(), budget = 0, lastDistrict = 0;
-function loop(time) {
+function loop(time) { drawn(() => frame(time)); requestAnimationFrame(loop); }
+function frame(time) {
   // Nothing of the town is seen or heard while a great scene fills the window.
-  if (document.body.classList.contains('staged')) { lastTime = time; if (!stageUp) { stageUp = true; renderer.setVisible(false); sound.setAmbience({ paused: true, fighting: false }); sound.setSituations({}); } requestAnimationFrame(loop); return; }
+  if (document.body.classList.contains('staged')) { lastTime = time; if (!stageUp) { stageUp = true; renderer.setVisible(false); sound.setAmbience({ paused: true, fighting: false }); sound.setSituations({}); } return; }
   if (stageUp) { stageUp = false; renderer.setVisible(viewLevel === 'city'); }
   const elapsed = Math.min(0.2, (time - lastTime) / 1e3);
   lastTime = time;
@@ -3465,9 +3478,10 @@ function loop(time) {
     const visit = story && !story.done && story.ready > world.day ? story.ready : Infinity;
     const days = contactStep(threat,world.day,Math.min(visit-world.day, quiet || guideNow()?.step.kind === 'time' ? 1 : 32, Math.floor(budget), term > world.day ? term - world.day : Infinity));
     if (days) {
-      budget -= days;
-      try {
-        advance(world, days); watchPolity();
+      budget -= days; let passed = false;
+      try { advance(world, days); passed = true; } catch (err) { paused = true; notify('Simulation paused: ' + err.message, true); }
+      if (passed) {
+        watchPolity();
         if (world.day === visit) {
           paused = true; budget = 0;
           if (!panel && !document.querySelector('dialog[open]') && !document.body.classList.contains('photo')) openStory();
@@ -3477,7 +3491,7 @@ function loop(time) {
         advanceGuide();
         updateHUD(!!threat || time - lastRender > 200);
         if (time - lastRender > 200) lastRender = time;
-      } catch (err) { paused = true; notify('Simulation paused: ' + err.message, true); }
+      }
     }
   } else if (!started || remote.view) budget = 0;
   // Interpolate within the current civic day only. At a pause the clock stays put.
@@ -3507,7 +3521,6 @@ function loop(time) {
     lastDistrict = time;
   }
   if (started && time - lastSave > 3e4) { saveLocal(true); lastSave = time; }
-  requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
 
