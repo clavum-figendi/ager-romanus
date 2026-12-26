@@ -100,6 +100,10 @@ import { HinterlandView } from './hinterland-view.js';
 import { parcelFacts, placementBenefit } from './parcel-info.js';
 import { StreetNews } from './street-news.js';
 import { happeningNear } from './happenings.js';
+import { answersHTML } from './answer-ui.js';
+import { answersSince } from './polity/answers.js';
+import { paintFaces } from './face-picture.js';
+import { createVisit } from './visit-ui.js';
 import { newsSince, headline, forecast, seasonalOutlook, feedReports, priority, priorityLabels, roomAdvice, ownerPlots } from './town-feedback.js';
 import { flowSnapshot, flowReport } from './flows.js';
 import { sampleSeries, sparkline, trendStrip, needsNow, needsHTML, chapterHTML, timelineHTML, moveSnapshot, moved, standingHTML, standingAnswers, rivalsHTML, inscriptionsHTML } from './town-glance.js';
@@ -1704,7 +1708,7 @@ function issue(cmd) {
   // Business at a distance goes by messenger and is done when he arrives.
   const carried = ERRANDS.includes(cmd.type) && world.options.settlementRevision === SETTLEMENT_REVISION;
   const decision = cmd.type === 'decide' ? world.decisions.find(d => d.id === cmd.id) : null;
-  const before = moveSnapshot(world), result = command(world, carried ? { type: 'errand', command: cmd } : cmd);
+  const before = { ...moveSnapshot(world), event: world.events[0]?.id ?? -1 }, result = command(world, carried ? { type: 'errand', command: cmd } : cmd);
   if (result.ok && carried) notify(`${errandName(world, cmd)} · ${errandsOf(world).find(x => x.sent === world.day && x.command.type === cmd.type).due - world.day} days`, false, 'route');
   renderer.feedback?.({ type: cmd.type, tile: cmd.tile, ok: result.ok });
   if (!result.ok) notify(result.message || result.code, true);
@@ -1728,7 +1732,7 @@ function issue(cmd) {
       closePanel();
     }
     else if (panel) renderPanel();
-    showMoves(cmd, moves);
+    if (!answer(cmd, before.event)) showMoves(cmd, moves);
     if (panel && ['import','convoy'].includes(cmd.type) && news.trips.length) {
       const trip = news.trips.find(t => t.id === 'grain-' + world.shipments.at(-1)?.id);
       if (trip) {
@@ -1752,7 +1756,33 @@ function showMoves(cmd, moves) {
   for (const [, d, key] of moves) { const el = STAT_OF[key] && $(STAT_OF[key]); if (!el) continue; el.classList.remove('moved-up', 'moved-down'); void el.offsetWidth; el.classList.add(d > 0 ? 'moved-up' : 'moved-down'); }
 }
 
+// ── What people say ──
+let answered = 0;
+/** Shows whatever has been said to you since the last time, over the page or the street you are in; `cmd` is the order that led to it, `event` the last report before it. */
+function answer(cmd = null, event = 0) {
+  if (!ruled()) return false;
+  if (cmd?.type === 'polity.case' && cmd.way === 'go') { const c = world.desk.cases.find(x => x.id === cmd.case); if (c?.seen) { goAndSee(c); return true; } }
+  let list = answersSince(world, answered); answered = world.constitution.nextAnswer;
+  // An order that nobody has answered is still told in the words of its report, and not in figures.
+  if (!list.length && cmd?.type.startsWith('polity.')) { const ev = world.events[0]; if (ev && ev.id > event) list = [{ title: ev.title, did: '', said: ev.text, name: '', heard: '', price: '', vote: null }]; }
+  if (!list.length) return false;
+  const card = $('#answer-card') ?? document.body.appendChild(Object.assign(document.createElement('div'), { id: 'answer-card' }));
+  card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'What was said'); card.innerHTML = answersHTML(world, list.slice(-4).reverse()); paintFaces(card, world); paintIcons(card); card.querySelector('.cta').focus({ preventScroll: true }); return true;
+}
+function closeAnswer() { $('#answer-card')?.remove(); if (visit.at) { const c = world.desk.cases.find(x => x.id === visit.at); if (c.state === 'settled') visit.leave(); else visit.show(); } else if (panel) $('#modal').focus({ preventScroll: true }); }
+const visit = createVisit({
+  renderer, world: () => world, definitions: () => BUILDINGS, still: () => settings.reducedMotion || renderer.budget === 'economy' || !renderer.enterInterior, paint: el => { paintIcons(el); paintFaces(el, world); }, refresh: () => updateHUD(true),
+  enter(tile, who) { const t = world.map.tiles[tile]; guests = who; if (walking()) toggleWalk(false); toggleWalk(true, { x: t.x + .5, z: t.y + .5 }); if (walking()) toggleIndoors(tile); if (!indoors()) { guests = []; if (walking()) toggleWalk(false); return false; } renderer.walkPose?.({ x: .3, z: 11.1, heading: 0, pitch: -.05 }); return true; },
+  exit() { guests = []; if (indoors()) toggleIndoors(); if (walking()) toggleWalk(false); },
+});
+/** Closes the page, and opens it again at the same line when one has seen enough. */
+function goAndSee(c) {
+  const from = panel, line = $('#modal-body').scrollTop; if (panel) closePanel(); if (viewLevel !== 'city') setViewLevel('city'); paused = true; budget = 0; updateHUD();
+  visit.go(c, () => { if (!from) return; openPanel(from); $('#modal-body').scrollTop = line; });
+}
+
 function startGame(candidate, generation) {
+  visit.leave(true); $('#answer-card')?.remove(); answered = candidate.constitution?.nextAnswer ?? 0;
   if (generation === undefined) remote.disconnect();
   else if (generation !== remote.generation || !remote.view || !remote.token) return;
   beginCampaignIntent();
@@ -2123,7 +2153,7 @@ function renderPolity(body) {
   const now = body.querySelectorAll('details'); if (now.length === open.length) open.forEach((v, i) => { now[i].open = v; });
   const again = explained?.panel === panel && marksFor(explained.ref)[explained.at]; if (again) explain(again, false);
   if (field) { const el = body.querySelector(`[name="${CSS.escape(field)}"]`); el?.focus({ preventScroll: true }); if (caret !== null && el?.type === 'search') el.setSelectionRange(caret, caret); }
-  paintIcons(body); body.scrollTop = scroll;
+  paintIcons(body); paintFaces(body, world); body.scrollTop = scroll;
 }
 /** Opens the entry behind a “?” where it stands, or folds it away again. Costs no time and moves nothing else. */
 let explained = null;
@@ -2139,11 +2169,14 @@ function explain(mark, show = true) {
 }
 /** What stops the clock under a constitution: a new matter for you, an ending, a change of government, a vote just taken in which your house stood. */
 let watched = null;
-const marksOf = w => ({ cases: new Set(w.desk.cases.filter(c => c.owner === polity.you(w)).map(c => `${c.id}:${c.step}`)), changes: w.constitution.changes.length, polls: w.constitution.polls.at(-1)?.day ?? -1, turned: w.constitution.turned?.day ?? -1, end: !!(w.fate.town || w.fate.house), year: w.living?.years.length ?? 0 });
+const marksOf = w => ({ cases: new Set(w.desk.cases.filter(c => c.owner === polity.you(w)).map(c => `${c.id}:${c.step}`)), changes: w.constitution.changes.length, polls: w.constitution.polls.at(-1)?.day ?? -1, turned: w.constitution.turned?.day ?? -1, seen: new Set(w.desk.cases.filter(c => c.seen).map(c => `${c.id}:${c.step}`)), end: !!(w.fate.town || w.fate.house), year: w.living?.years.length ?? 0 });
 function watchPolity() {
   if (!ruled()) { watched = null; return; }
   const now = marksOf(world), before = watched; watched = now; if (!before) return;
   const halt = () => { paused = true; budget = 0; quiet = false; };
+  // Something was set down for today, and somebody has answered; or you had meant to go and see, and have arrived.
+  const gone = world.desk.cases.find(c => c.seen && !before.seen.has(`${c.id}:${c.step}`)); if (gone) { halt(); goAndSee(gone); return; }
+  if (world.constitution.nextAnswer > answered && answer()) halt();
   if (now.end && !before.end) { halt(); openPanel('fate'); return; }
   if (now.changes > before.changes) { halt(); openPanel('phase'); return; }
   const poll = world.constitution.polls.at(-1), fresh = [...now.cases].filter(k => !before.cases.has(k));
@@ -2409,7 +2442,8 @@ function toggleWalk(on = !walking(), at = null) {
 // state, and nothing indoors can be decided or changed.
 let houseShown = '', housePlan = null, audienceShown = '', houseFolded = null;
 /** The interior of a parcel as it stands at this hour: who is at home follows the Roman day. */
-const planOf = tile => interiorPlan(world, BUILDINGS, tile, { hour: renderer.hourInfo?.() ?? null });
+let guests = [];
+const planOf = tile => interiorPlan(world, BUILDINGS, tile, { hour: renderer.hourInfo?.() ?? null, visitors: guests });
 const indoors = () => walking() ? renderer.interiorInfo?.() ?? null : null;
 function toggleIndoors(tile = null) {
   if (!walking()) return;
@@ -2935,6 +2969,8 @@ async function action(name, el = null) {
     case 'guide-go': followGuide(); break;
     case 'guide-fold': { const g = guideRecord(); if (g) { g.folded = !g.folded; saveProgress(); updateGuide(); $('#guide .fy-fold')?.focus(); } break; }
     case 'guide-skip': { const now = guideNow(); if (now) { guideRecord().skipped.push(`${now.chapter.id}/${now.step.id}`); saveProgress(); clearTool(); updateHUD(); } break; }
+    case 'answer-close': closeAnswer(); break;
+    case 'visit-leave': visit.leave(); break;
     case 'fault-close': $('#fault-note')?.remove(); break;
     case 'guide-end': clearTool(); endGuide(); break;
     case 'dismiss-tip': dismissedTips.add(el?.dataset.key); $('#guide').dataset.step = ''; updateGuide(); break;
@@ -3347,6 +3383,8 @@ document.addEventListener('keydown', ev => {
   if (started && !picture && !keysOpen && ev.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName)) { ev.preventDefault(); togglePalette(true); return; }
   if (ev.key === 'Escape') {
     if (keysOpen) toggleKeys(false);
+    else if ($('#answer-card')) closeAnswer();
+    else if (visit.at) visit.leave();
     else if (flowOpen) closeFlow();
     else if (document.body.classList.contains('photo')) togglePhoto(false);
     else if (panel) closePanel();

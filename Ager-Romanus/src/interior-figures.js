@@ -46,7 +46,7 @@ export function createFigures(scene, seed = 0, world = null, fine = true) {
     const h = hash(`${seed}/${p.id}`), woman = p.role === 'woman' || p.dress === 'palla' || p.dress === 'workwoman', seated = p.pose === 'sit', young = p.role === 'child';
     const kind = young ? 'tunica' : woman ? p.act === 'pray' || p.dress === 'palla' && h % 3 ? 'palla' : 'chiton' : p.dress === 'toga' ? manner.culture === 'hellenic' && h % 2 ? 'himation' : 'toga' : MEN[manner.culture] ?? 'tunica';
     const [tunic, mantle, , skin] = dressFor(manner, kind, h % 8192), root = new THREE.Group(), body = silent(troop(shapeOf(kind, () => person(kind, fine ? .024 : .042, true)), cloth, 1));
-    const name = young ? p.girl ? 'girl' : 'boy' : headFor(manner, kind, woman ? 'woman' : 'man', h % 8192, (h >>> 13) % 5 === 0), { look, build: bones, size = 1, stands } = HEADS[name];
+    const name = young ? p.girl ? 'girl' : 'boy' : headFor(manner, kind, woman ? 'woman' : 'man', h % 8192, p.grey ?? (h >>> 13) % 5 === 0), { look, build: bones, size = 1, stands } = HEADS[name];
     const g = headGeometry(look, fine, bones), worn = keep(part(g, 2, ['#ffffff', 4], new THREE.Matrix4().makeTranslation(0, 1.53 + .023 * size, .005).scale(new THREE.Vector3(size, size, size)))), hair = stands.length && kind !== 'palla' && kind !== 'punicus' ? silent(troop(sculpt(standsOut(name), fine ? .008 : .014), cloth, 1)) : null; worn.setAttribute('uv', g.attributes.uv); worn.userData.eyelids = g.userData.eyelids; g.dispose();
     const head = silent(troop(worn, face, 1)), row = free.pop() ?? 0, still = new THREE.Matrix4();
     for (const o of hair ? [body, head, hair] : [body, head]) { keep(o.geometry); o.setMatrixAt(0, still); o.userData.rows.setX(0, row); root.add(o); }

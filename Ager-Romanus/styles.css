@@ -3437,3 +3437,20 @@ ol.pl-list, .pl-poll ol { list-style: decimal; padding-left: 22px; }
 .fy-asks { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 6px 0 0; padding: 0; list-style: none; }
 /* Something could not be drawn: the town goes on, and its record can be taken away. */
 #fault-note { position: fixed; z-index: 90; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; width: min(560px, 94vw); padding: 12px 14px; border-radius: 12px; background: #2b2118; color: #f6ead0; font: 500 calc(14.5px * var(--ts, 1))/1.4 var(--sans); box-shadow: 0 8px 30px #0008; } #fault-note span { flex: 1 1 220px; } #fault-note button { min-height: 44px; padding: 8px 14px; border-radius: 9px; background: #f6ead0; color: #2b2118; font-weight: 600; }
+
+/* ── What people say, and going to see (answer-ui.js, visit-ui.js) ── */
+.face { flex: none; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: #d8c9a8 center/cover; box-shadow: 0 0 0 2px var(--gilt); color: #6d5a44; font-weight: 700; letter-spacing: .04em; }
+.face.small { width: 40px; height: 40px; font-size: 13px; } .face.large { width: 104px; height: 104px; font-size: 26px; } .face.drawn { color: transparent; }
+#answer-card, #visit-card { position: fixed; z-index: 60; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%); box-sizing: border-box; width: min(560px, calc(100vw - 20px)); max-height: min(78vh, 640px); overflow: auto; padding: 16px 18px; border-radius: 14px; background: #fffaf0; color: var(--ink, #2f261c); box-shadow: 0 0 0 1px var(--border), 0 14px 44px #1f181399; animation: fade .2s; }
+#visit-card { z-index: 40; max-height: 62vh; } #answer-card { z-index: 70; }
+.said-title { margin: 0; font-size: calc(18px * var(--ts, 1)); } .said-did { margin: 2px 0 12px; color: var(--muted); }
+.said { display: flex; gap: 14px; margin: 0 0 12px; } .said > div { min-width: 0; } .said small { display: block; color: var(--muted); } .said p { margin: 4px 0 0; font-size: calc(17px * var(--ts, 1)); line-height: 1.45; }
+.said.pro .face { box-shadow: 0 0 0 3px #6d8a4e; } .said.con .face { box-shadow: 0 0 0 3px var(--cinnabar); }
+.said-heard { margin: 0 0 6px; } .said-price { margin: 0; color: var(--muted); font-size: calc(13px * var(--ts, 1)); }
+#answer-card article + article { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); } #answer-card > .cta, #visit-card > .secondary { margin-top: 12px; width: 100%; min-height: 44px; }
+#visit-card header small { color: var(--muted); } #visit-card h3 { margin: 0 0 8px; } .visit-people { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-bottom: 10px; } .visit-people > span { display: grid; grid-template-columns: 40px auto; column-gap: 10px; align-items: center; } .visit-people .face { grid-row: 1 / 3; }
+.visit-saw { margin: 0 0 12px; padding: 8px 12px; border-left: 3px solid var(--gilt); background: #f6ecd4; } .only-here { font-style: normal; font-size: .8em; padding: 1px 7px; border-radius: 9px; background: var(--gilt); color: #2f261c; }
+@media (min-width: 900px) { #visit-card, body.visiting #answer-card { left: auto; right: 24px; bottom: 50%; transform: translateY(50%); width: 440px; max-height: 80vh; } }
+body:has(#answer-card) #visit-card { visibility: hidden; }
+body.visiting footer.works, body.visiting #toasts, body.visiting #walk-bar, body.visiting #walk-house, body.visiting #walk-audience, body.visiting #street-business { display: none !important; }
+@media (max-width: 560px) { body.visiting .scales, body.visiting [data-open="goals"], body.visiting .goals-pill { display: none !important; } .face { width: 54px; height: 54px; } #answer-card, #visit-card { padding: 14px; } }

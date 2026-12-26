@@ -12,19 +12,21 @@ function measure(w) {
   if (p) m.set('name', p.standing); for (const x of w.people) if (x.household !== HOUSE) m.set(x.id, x.ties[HOUSE] ?? 0);
   return { me, m };
 }
-/** Runs something and notes what it did to your figures. `cause` ends a sentence that begins “since”; a function is asked only if there is something to explain. */
-export function because(w, cause, run) {
+/** Runs something and notes what it did to your figures. `cause` ends a sentence that begins “since”; a function is asked only if there is something to explain. `told` hears everything that moved, however little. */
+export function because(w, cause, run, told = null) {
   if (!w.constitution) return run();
   const before = measure(w), frame = new Map(); open.push(frame);
   try { return run(); } finally {
-    open.pop(); const after = measure(w), outer = open.at(-1), moved = [];
+    open.pop(); const after = measure(w), outer = open.at(-1), moved = [], every = new Map();
     for (const [k, v] of after.m) {
       if (!before.m.has(k) || k === 'name' && before.me !== after.me) continue;
       const all = v - before.m.get(k), own = all - (frame.get(k) ?? 0); if (all && outer) outer.set(k, (outer.get(k) ?? 0) + all);
+      if (own) every.set(k, own);
       if (Math.abs(own) >= (SMALL[k] ?? TIE)) moved.push([k, own]);
     }
     const why = moved.length ? typeof cause === 'function' ? cause() : cause : null;
     if (why) write(w, moved, why);
+    told?.(every);
   }
 }
 function write(w, moved, why) {

@@ -350,9 +350,11 @@ const TOGATE = new Set(['festival', 'prodigy', 'omen', 'tributum', 'requisition'
 const AUDIENCE = [[.3, 13.2], [1.5, 13.2], [-.9, 13.2], [2.7, 13.2]];
 
 /** The people in a building at an hour (see the head of this file). Each stands or sits at a point of the plan. */
-function peopleOf(world, era, type, household, body, hour) {
+function peopleOf(world, era, type, household, body, hour, visitors = []) {
   const h = hourNumber(hour), day = h <= 12, out = [], has = t => body.props.some(p => p.type === t);
   if (type === 'domus') {
+    // Somebody whom the master of the house has had in is there at any hour, and stands in the place of the first petitioner.
+    visitors.forEach((v, i) => out.push(person('visitor/' + v.id, v.woman ? 'woman' : 'visitor', AUDIENCE[i][0], AUDIENCE[i][1], Math.PI, v.name, v.text, { dress: v.woman ? 'palla' : v.dress })));
     if (!day) return out;
     out.push(person('ianitor', 'slave', 1.7, 4.5, Math.PI * .86, 'Ianitor', 'The doorkeeper, one of the household’s slaves. He knows every client by name, and who is to be let in.', { dress: 'work' }));
     if (h >= 2 && h <= 11) out.push(person('lanifica', 'woman', 3.12, 6.4, Math.PI / 2, 'Lanifica', 'A woman of the house at the loom. “She kept the house; she worked wool” is the praise cut on a Roman wife’s tomb (the epitaph of Claudia, CIL I² 1211).', { dress: 'palla', act: 'weave' }));
@@ -361,7 +363,7 @@ function peopleOf(world, era, type, household, body, hour) {
       const n = clamp(Math.round((household.record?.clients ?? 12) / 10), 1, 3), seats = [[-3.1, 4.0, 0, 'sit'], [-2.3, 4.0, 0, 'sit'], [-1.2, 5.1, .5, 'stand']];
       for (let i = 0; i < n; i++) out.push(person('cliens-' + i, 'client', seats[i][0], seats[i][1], seats[i][2], 'Cliens', 'A client, come in his toga to greet his patron at first light. If he is asked he will walk down to the forum at his side.', { dress: 'toga', pose: seats[i][3] }));
     }
-    if (household.own) (world.decisions ?? []).slice(0, AUDIENCE.length).forEach((d, i) => out.push(person('petition/' + d.id, 'petitioner', AUDIENCE[i][0], AUDIENCE[i][1], Math.PI, d.title, 'Waits for your answer. Walk up to him to hear it.', { dress: TOGATE.has(d.kind) ? 'toga' : 'tunic', petition: d.id })));
+    if (household.own) (world.decisions ?? []).slice(0, AUDIENCE.length - visitors.length).forEach((d, i) => out.push(person('petition/' + d.id, 'petitioner', AUDIENCE[i + visitors.length][0], AUDIENCE[i + visitors.length][1], Math.PI, d.title, 'Waits for your answer. Walk up to him to hear it.', { dress: TOGATE.has(d.kind) ? 'toga' : 'tunic', petition: d.id })));
     else if (h <= 6) out.push(person('dominus', 'householder', 0, 17.7, Math.PI, 'Paterfamilias', 'The head of the house at his accounts.', { dress: 'toga', pose: 'sit', act: 'write', speaks: true }));
     else out.push(person('domina', 'woman', -1.3, 15.6, Math.PI * .9, 'Materfamilias', 'The mistress of the house. Her husband is at the forum.', { dress: 'palla', speaks: true }));
   } else if (type === 'casa') {
@@ -440,7 +442,7 @@ export function interiorPlan(world, definitions, tileId, at = {}) {
     facts.push(['Grain in store', `${Math.round(world.grain ?? 0).toLocaleString('en-US')} measures`], ['The bins stand', body.fill >= .95 ? 'full' : body.fill >= .6 ? 'well filled' : body.fill >= .3 ? 'half empty' : body.fill > .05 ? 'low' : 'empty']);
   } else if (type === 'templum') lead = 'A single room behind the porch, lit from the door, with the god’s image at the back.';
   else lead = 'Wine, hot food and dice.';
-  const h = hourNumber(at.hour), people = peopleOf(world, era, type, household ?? {}, body, at.hour);
+  const h = hourNumber(at.hour), people = peopleOf(world, era, type, household ?? {}, body, at.hour, at.visitors);
   if (household) {
     const areas = walkable(body), taken = people.map(p => [p.x, p.z]), free = (x, z) => standable(body, x, z, areas) && taken.every(([u, v]) => (u - x) ** 2 + (v - z) ** 2 > .36), use = signsOfUse(world, type, household, h, free);
     // By night the bed has people in it. In the great houses they sleep in the closed rooms.

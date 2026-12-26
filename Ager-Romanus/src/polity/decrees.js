@@ -7,6 +7,7 @@ import { YEAR, HOUSE, affairs, actorFor, bodyDef, councillors, fit, holdersOf, i
 import { changeTie, owe, tie } from './people.js';
 import { PURPOSES, purposeOfWork } from './purposes.js';
 import { contractable, supplied } from './contracts.js';
+import { asked, putForward, record, voicesOn, voted } from './answers.js';
 
 export const no = (code, message) => ({ ok: false, code, message });
 const gov = w => w.constitution;
@@ -38,16 +39,16 @@ export function propose(w, person, { purpose, budget, limit, days, place = null,
   const p = PURPOSES[purpose], m = { id: gov(w).nextMotion++, affair: p.affair, proposer: person, terms: { purpose, place, limit, used: 0 }, fund, budget, days, at: 0, day: w.day + 1, caseId, pledges: {} };
   gov(w).motions.push(m); drop(gov(w).motions, 24, () => true);
   if (person === you(w)) ctx.report('politics', `You propose: ${p.name.toLowerCase()}`, `${p.text} ${budget ? `${budget} coins. ` : ''}${limit ? `${limit} grain. ` : ''}It goes to ${whoDecides(w, p.affair)}.`);
-  step(w, m, ctx); return m;
+  step(w, m, ctx); if (person === you(w) && gov(w).motions.includes(m)) putForward(w, m, forecast(w, m)); return m;
 }
 /** Those who may bring an affair before the ones who decide it, and are in town: holders first, then the council where it has the right. */
 export const bringers = (w, affair) => [...new Set(affairs(w)[affair].propose.flatMap(id => isOffice(w, id) ? holdersOf(w, id).map(h => h.holder) : bodyDef(w, id).kind === 'council' && bodyDef(w, id).filledBy !== 'own-custom' ? councillors(w).map(p => p.id) : []))].filter(id => id !== you(w) && inTown(w, id));
 /** You ask somebody with the right to bring a thing. He does it for the town’s need, his own interest or your friendship, and you owe him a good turn. */
 export function ask(w, p, terms, ctx) {
   const q = PURPOSES[terms.purpose], will = (q.wanted[p.interest] ?? 0) + q.need(w) + Math.trunc(tie(p, HOUSE) / 2) + Math.trunc((personOf(w, you(w)).skills.speech - 40) / 4) - (terms.budget > w.treasury / 2 ? 15 : 0) + roll(w, `ask-${terms.purpose}`, w.day, 15);
-  (gov(w).asked ??= {})[p.id] = w.day;
-  if (will > 0) { const m = propose(w, p.id, terms, ctx); m.asked = you(w); owe(w, you(w), p.id, 'support', { due: w.day + 400 }); ctx.report('politics', `${p.name} will bring it`, `${q.name}. You owe him a good turn.`, 'significant'); }
-  else ctx.report('politics', `${p.name} will not bring it`, tie(p, HOUSE) < 0 ? 'He does not say why.' : 'He says that this is not the year for it.');
+  (gov(w).asked ??= {})[p.id] = w.day; const a = record(w, { title: q.name, did: `You ask ${p.name} to bring it`, who: p.id, ...asked(w, p, terms.purpose, terms.budget, will > 0) });
+  if (will > 0) { const m = propose(w, p.id, terms, ctx); m.asked = you(w); owe(w, you(w), p.id, 'support', { due: w.day + 400 }); ctx.report('politics', `${p.name} will bring it`, `${q.name}. ${a.said}`, 'significant'); }
+  else ctx.report('politics', `${p.name} will not bring it`, a.said);
 }
 /** Whether a thing can be put at all, by you or through somebody: `{ self }`, `{ through }` or the refusal. */
 export function wayToPut(w, terms) {
@@ -84,9 +85,13 @@ function step(w, m, ctx) {
   }
   decree(w, m, ctx);
 }
+/** What the town says of a thing that was put, when nobody counted heads. */
+const inTheStreet = (w, m) => voicesOn(w, m, w.people.filter(p => p.where === 'town' && !p.roles.includes('roman') && (p.roles.includes('council') || p.roles.includes('broker'))).map(p => ({ person: p.id, weight: opinion(w, p, m) })));
+const yours = (w, m) => m.proposer === you(w) || m.asked === you(w);
 function refuse(w, m, id, ctx, result = null) {
   motionOver(w, m); const p = PURPOSES[m.terms.purpose];
-  if (m.proposer === you(w) || m.asked === you(w)) ctx.report('politics', `Refused: ${p.name.toLowerCase()}`, `${upper(theTitle(w, id))} will not have it.${result ? ` ${result.against} against, ${result.for} for. ${voices(w, result, -1)}`.trimEnd() : ''}`, 'significant');
+  if (yours(w, m)) voted(w, m, { passed: false, result, judge: isOffice(w, id) ? actorFor(w, [id]) ?? id : id, voices: result ? m.voices : inTheStreet(w, m) });
+  if (yours(w, m)) ctx.report('politics', `Refused: ${p.name.toLowerCase()}`, `${upper(theTitle(w, id))} will not have it.${result ? ` ${result.against} against, ${result.for} for. ${voices(w, result, -1)}`.trimEnd() : ''}`, 'significant');
 }
 /** The people whose voices settled a vote, in words. */
 export function voices(w, result, side) { const names = result.names.filter(n => n.side === side).slice(0, 3).map(n => personOf(w, n.person)?.name).filter(Boolean); return names.length ? `${names.join(', ')} spoke ${side > 0 ? 'for' : 'against'} it.` : ''; }
@@ -97,6 +102,7 @@ function decree(w, m, ctx) {
   gov(w).decrees.push(d); drop(gov(w).decrees, 64, x => x.closed);
   const who = affairs(w)[affair].carryOut.map(x => theTitle(w, x)).join(' or ');
   log(w, proposer, affair, terms.purpose);
+  if (yours(w, m)) { const last = affairs(w)[affair].decide.at(-1); voted(w, m, { passed: true, result: m.last ?? null, judge: isOffice(w, last) ? actorFor(w, [last]) ?? last : last, voices: m.last ? m.voices : inTheStreet(w, m) }); }
   if (proposer === you(w) || rights(w, you(w), affair).carry) ctx.report('politics', `Decreed: ${p.name.toLowerCase()}`, `${budget ? `Up to ${budget} coins` : 'No money'}${terms.limit ? ` and ${terms.limit} grain` : ''}, until ${dayText(w, d.until)}.${who ? ` It is for ${who} to carry out.` : ''}${m.last ? ` ${m.last.for} for, ${m.last.against} against.` : ''}`, 'significant');
   return d;
 }
@@ -136,7 +142,7 @@ export function vote(w, m, body) {
     for (const [i, u] of units.entries()) if ((u.n ? u.score : roll(w, `unit-empty-${m.id}`, i, 21) - 8) > 0) yes++; else nay++;
   }
   const result = { id: m.id, day: w.day, body, affair: m.affair, purpose: m.terms.purpose, for: yes, against: nay, passed: yes > nay, names: strongest(names, 5).map(({ person, side }) => ({ person, side })) };
-  gov(w).votes.push(result); if (gov(w).votes.length > 16) gov(w).votes.shift();
+  m.voices = voicesOn(w, m, names); gov(w).votes.push(result); if (gov(w).votes.length > 16) gov(w).votes.shift();
   return result;
 }
 /** How a vote would go today, in words: a guess, not a count. */

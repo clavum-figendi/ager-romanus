@@ -166,7 +166,7 @@ export class StreetNews {
     }
     if (!placing) {
       // What is going on, by its mark alone: the words are in the tip, and a petition's leads to the council.
-      for (const h of happenings(w, defs).filter(h => h.weight > 1).slice(0, 6)) pin('scene' + h.scene, renderer.screenForPoint(h.x, h.z), h.title, h.petition ? 'council' : MARK[h.scene] ?? 'people', h.petition ? { panel: 'council' } : { tile: h.tile }, 'scene');
+      for (const h of happenings(w, defs).filter(h => h.weight > 1 && h.scene !== 'meeting').slice(0, 6)) pin('scene' + h.scene, renderer.screenForPoint(h.x, h.z), h.title, h.petition ? 'council' : MARK[h.scene] ?? 'people', h.petition ? { panel: 'council' } : { tile: h.tile }, 'scene');
       for (const a of renderer.activity?.trafficActors ?? []) {
         if (!a.matrix || a.visible === false) continue;
         const v = a.matrix.elements, trip = a.trav;

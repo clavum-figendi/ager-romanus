@@ -130,9 +130,10 @@ function frontOf(p, t) {
   return [[0, 1], [1, 0], [0, -1], [-1, 0]].map(([x, y]) => [x, y, [1, 2].reduce((n, j) => n + [-1, 0, 1].filter(i => { const o = p.at(t.x + x * j - y * i, t.y + y * j + x * i); return o && !o.building && o.terrain !== 'water'; }).length * (3 - j), 0)]).reduce((a, b) => b[2] > a[2] ? b : a);
 }
 /** Where a scene stands, and which way: -z of its own frame looks at the house it is about. */
-function stand(p, scene, where, seed, taken, ways = null) {
+function stand(p, scene, where, seed, taken, ways = null, at = null) {
   const [wide, deep] = SPREAD[scene] ?? [1, 1], outside = where === 'gate' || where === 'country';
   const look = (x, z, t, sideways = false) => { let turn = Math.round(Math.atan2(-(t.x + .5 - x), -(t.y + .5 - z)) / (Math.PI / 2)) * Math.PI / 2; if (sideways && wide > deep !== Math.abs(Math.cos(turn)) > .5) turn += Math.PI / 2; return { x, z, turn }; };
+  if (Number.isInteger(at)) { const t = p.map.tiles[at]; return { ...doorOf(p.map, t), tile: t.id }; }
   if (where === 'home') { const t = p.homes.length ? p.homes[Math.floor(noise(seed, 961) * p.homes.length)] : p.heart; return { ...doorOf(p.map, t), tile: t.id }; }
   if (['field', 'bank', 'shore', 'water', 'pasture'].includes(where)) {
     const t = where === 'water' ? p.role.quay ?? p.shore : where === 'pasture' ? p.role.pasture ?? p.field : p[where]; if (!t) return null;
@@ -158,6 +159,9 @@ function stand(p, scene, where, seed, taken, ways = null) {
 }
 
 // ── What is going on ──
+let visited = null, last = null;
+/** Puts the people of a matter where it lies, for as long as somebody is there to see it: `{id, where, tile, title, people}`, or null to let them go home. Shown and never recorded. */
+export function meetAt(v) { visited = v; last = null; }
 function gather(w) {
   const found = [], add = (scene, where, from, until, title, text, more) => { if (until > w.day) found.push({ scene, where, from, until, title, text, weight: WEIGHT[scene] ?? 2, ...more }); };
   const waiting = new Map((w.decisions ?? []).map(d => [d.title, d])), answered = new Map();
@@ -182,6 +186,8 @@ function gather(w) {
   if (ill) add('sick', 'home', w.day, w.day + 30, 'Sickness in the town', 'Cypress hangs at the doors. The dead are carried out at dusk.', { size: 3 });
   for (const { scene, where, from, until, title, text, ...more } of gateScenes(w)) add(scene, where, from, until, title, text, more);
   // One scene of a kind is enough, the weightiest and newest of them: but each keeps its own place.
+  // Whoever you have gone to see stands there as long as you do.
+  if (visited) add('meeting', visited.where, w.day, w.day + 1, visited.title, '', { weight: 99, people: visited.people, tag: visited.id, tile: visited.tile });
   const best = new Map(); for (const h of found) { const o = best.get(h.scene); if (!o || h.weight > o.weight || h.weight === o.weight && h.from > o.from) best.set(h.scene, h); }
   return [...best.values()].sort((a, b) => b.weight - a.weight || b.from - a.from || a.scene.localeCompare(b.scene)).slice(0, MOST);
 }
@@ -191,7 +197,6 @@ export function squareOf(w, defs) { const p = placesOf(w, defs); return p.role.f
 /** The field outside the walls where the course is laid out for the games. */
 export const courseOf = (w, defs) => stand(placesOf(w, defs), 'circus', 'country', 0, []);
 
-let last = null;
 /** The scenes to be drawn now, weightiest first: `{scene, x, z, turn, tile, from, until, title, text, size, seed, wide, deep}` in parcels. */
 export function happenings(w, defs = null) {
   if (!w?.map?.tiles?.length || !w.events) return [];
@@ -200,7 +205,7 @@ export function happenings(w, defs = null) {
   const taken = [], list = [];
   // Those that need most ground choose first, so that a play is not crowded out of the forum by a money-changer.
   for (const h of gather(w).sort((a, b) => (SPREAD[b.scene]?.[0] ?? 1) - (SPREAD[a.scene]?.[0] ?? 1))) {
-    const seed = Math.floor(noise(h.event ?? h.from, h.scene.length * 31 + h.scene.charCodeAt(0)) * 8191), at = stand(places, h.scene, h.where, seed, taken, h.ways);
+    const seed = Math.floor(noise(h.event ?? h.from, h.scene.length * 31 + h.scene.charCodeAt(0)) * 8191), at = stand(places, h.scene, h.where, seed, taken, h.ways, h.tile);
     if (at) list.push({ size: 1, ...h, ...at, seed, id: `${h.scene}/${h.tag ?? h.event ?? h.from}` });
   }
   last = { world: w, key, list }; return list;
