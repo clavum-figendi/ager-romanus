@@ -209,7 +209,7 @@ function loot(s, m) {
 /** Who has had enough. Men who came for plunder do not die for it; townsmen at their own doors hold longer. */
 function judge(s) {
   const foe = s.men.filter(m => m.side === 'foe'), up = foe.filter(m => !gone(m)), town = standing(s, 'town'), dead = foe.filter(down).length;
-  if (!s.rout.foe && (dead * 100 > s.start.foe * (s.foe.kind === 'foragers' || s.foe.kind === 'raiders' ? 38 : 28) || s.tick > 1500 || s.sites.every(p => p.left <= 0))) { s.rout.foe = true; s.events.push({ kind: 'rout', side: 'foe' }); }
+  if (!s.rout.foe && (dead * 100 > s.start.foe * (s.foe.shy ?? (s.foe.kind === 'foragers' || s.foe.kind === 'raiders' ? 38 : 28)) || s.tick > 1500 || s.sites.every(p => p.left <= 0))) { s.rout.foe = true; s.events.push({ kind: 'rout', side: 'foe' }); }
   if (!s.rout.town && s.start.town && (s.start.town - town) * 100 > s.start.town * (s.camp ? 40 : s.foe.field ? 34 : 48)) { s.rout.town = true; s.events.push({ kind: 'rout', side: 'town' }); }
   if (!up.length || s.camp && s.rout.town || s.tick >= LIMIT) { for (const m of up) if (m.load || s.rout.foe) m.state = 'gone'; s.over = true; s.events.push({ kind: 'end' }); }
 }

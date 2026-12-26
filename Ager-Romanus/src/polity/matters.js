@@ -20,6 +20,7 @@ import { rememberHearing, testimony } from '../residents.js';
 import { any, doy, give, inYear, mood, o, often, on, patron, pick, rome, seldom, service, town, who, year } from './kit.js';
 import { HOUSE_MATTERS } from './matters-house.js';
 import { WORLD_MATTERS } from './matters-world.js';
+import { RAID_MATTERS } from './raids.js';
 import { turn } from './tales.js';
 import { BREAD_MATTERS } from './bread.js';
 import { CALLERS } from './callers.js';
@@ -43,7 +44,7 @@ const LATIN = ['cosa-197', 'cosa-218', 'fregellae-209', 'fregellae-177', 'alba-2
 const OSTIA = ['ostia-240', 'ostia-240-harbour', 'ostia-218'];
 
 export const MATTERS = Object.freeze({
-  ...HOUSE_MATTERS, ...WORLD_MATTERS, ...BREAD_MATTERS, ...CALLERS, ...TOWN_MATTERS,
+  ...HOUSE_MATTERS, ...WORLD_MATTERS, ...RAID_MATTERS, ...BREAD_MATTERS, ...CALLERS, ...TOWN_MATTERS,
   // ── The seed ship: one market cycle (after the proving slice of the specification). All names and terms are invented.
   'seed-ship': {
     affair: 'spend', place: 'The landing', source: 'Invented. Seed voted by a council and carried from a harbour below the hill is a reconstruction.',

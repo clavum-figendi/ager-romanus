@@ -845,8 +845,10 @@ function maintenance(w) {
  for(const r of w.routes) r.condition=clamp(r.condition+(paid?1:-1),10,100);
  if(!paid&&w.day%90===0) report(w,'construction','Maintenance deferred','Without coin for repairs public structures and trade roads are deteriorating.','significant');
 }
+/** Under a constitution a raid is always put to those who must decide, however much else is waiting. */
+const raidIn=(w,kind)=>!!w.constitution&&kind==='threat';
 export function addDecision(w,kind,title,text,choices,days=90) {
- if(w.decisions.some(d=>d.kind===kind)||(kind!=='levy'&&w.decisions.length>=4)||(w.petitionHistory[kind]??-1000)>w.day-(w.constitution?between(kind):180)) return;
+ if(w.decisions.some(d=>d.kind===kind)||(kind!=='levy'&&w.decisions.length>=4&&!raidIn(w,kind))||(w.petitionHistory[kind]??-1000)>w.day-(w.constitution?between(kind):180)&&!raidIn(w,kind)) return;
  if(w.constitution)[title,text,choices]=asked(w,kind,title,text,choices);
  const d={id:'petition-'+w.nextDecision++,kind,title,text,choices,expires:w.day+days};w.decisions.push(d);w.petitionHistory[kind]=w.day;
  schedule(w,d.expires,6,'decisionExpire',{id:d.id});
@@ -1304,7 +1306,7 @@ function validateSnapshot(w,baseline) {
  requireState(w.queue.every(e=>e.type!=='arrival'||w.shipments.some(s=>s.id===e.data.id&&s.status==='transit')),'orphan arrival');
  requireState((w.activeLevy===0&&w.queue.every(e=>e.type!=='returnLevy'))||(w.activeLevy>0&&w.queue.filter(e=>e.type==='returnLevy').length===1),'levy return');
  requireState(Array.isArray(w.events)&&w.events.length<=150,'reports');for(const e of w.events) requireState(int(e.id,0,w.nextEvent-1)&&int(e.day,0,w.day)&&typeof e.title==='string'&&typeof e.text==='string','report');
- requireState(Array.isArray(w.decisions)&&w.decisions.length<=5,'petitions');const decisions=new Set();for(const d of w.decisions) {
+ requireState(Array.isArray(w.decisions)&&w.decisions.length<=(w.constitution?6:5),'petitions');const decisions=new Set();for(const d of w.decisions) {
   requireState(typeof d.id==='string'&&!decisions.has(d.id)&&Object.hasOwn(PETITION_CHOICES,d.kind)&&Array.isArray(d.choices)&&d.choices.length===PETITION_CHOICES[d.kind].length&&int(d.expires,1)&&typeof d.title==='string'&&typeof d.text==='string','petition');decisions.add(d.id);
   requireState(d.choices.every(c=>typeof c.id==='string'&&typeof c.label==='string'&&typeof c.description==='string'),'petition choices');
  }

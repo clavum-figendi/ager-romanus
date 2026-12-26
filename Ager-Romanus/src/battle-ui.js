@@ -1,6 +1,6 @@
 // The fight as it is played: over the live map or in the street, with three bodies of men to command. Every order is noted with the
 // step it was given at; when it is over the orders are entered in the journal and the rules fight the same fight again from them.
-import { BATTLE_ORDER, byNight, CAMP_DAYS, GATE, MEND_ORDER, PURSUE_ORDER, RANSOM_ORDER, atTheWall, fightOf, mend, priceOf, pursue, pursuers, pursuitOf, ransom } from './battle.js';
+import { BATTLE_ORDER, byNight, CAMP_DAYS, GATE, MEND_ORDER, PURSUE_ORDER, RANSOM_ORDER, atTheWall, fightOf, fromTheLine, mend, priceOf, pursue, pursuers, pursuitOf, ransom } from './battle.js';
 import { GROUPS, ORDERS, STEP_SECONDS, command, outcome, resolve, standing, step } from './combat.js';
 import { THREAT_NAMES, targetOf } from './settlement-world.js';
 import { StageSound } from './stage/stage-sound.js';
@@ -21,9 +21,9 @@ export function battleOrder(w, action, el, { issue, notify }) {
   const c = action === 'mend-gate' ? { type: MEND_ORDER, gate: Number(el.dataset.gate) } : { type: RANSOM_ORDER }, why = (action === 'mend-gate' ? mend : ransom).issue(w, c); if (why) return notify(why, true); issue(c);
 }
 
-/** `kind` is 'defend' or 'pursue'. */
+/** `kind` is 'defend', 'pursue', or 'stand': from the line one sees the fight and commands nobody. */
 export function runBattle(w, kind, { renderer, issue, settings, sound, walking, onDone }) {
-  if (session) return; const t = kind === 'defend' ? atTheWall(w) : null, camp = kind === 'pursue' ? w.battles?.camp : null; if (!t && !camp) return;
+  if (session) return; const t = kind === 'defend' ? atTheWall(w) : kind === 'stand' ? fromTheLine(w) : null, camp = kind === 'pursue' ? w.battles?.camp : null; if (!t && !camp) return;
   const root = document.createElement('section'); root.className = 'battle'; root.setAttribute('aria-label', 'The fight'); document.body.append(root); document.body.classList.add('fighting');
   const noise = new StageSound(sound), orders = []; let fight = null, chosen = 'garrison', placing = false, speed = 0, last = 0, spare = 0, raf = 0, dark = !camp && byNight(w, t), men = camp ? Math.max(5, pursuers(w)) : 0, shoutUntil = 0, ended = false, music = null;
   const send = list => issue(camp ? { type: PURSUE_ORDER, men, orders: list } : { type: BATTLE_ORDER, threat: t.id, orders: list });
@@ -44,18 +44,18 @@ export function runBattle(w, kind, { renderer, issue, settings, sound, walking, 
   function lead() {
     fight = make(); speed = 1; session.fight = fight; renderer.battlefield.play(session); noise.open(); sound.cue('alarm'); music = sound.enterScene?.('raid');
     root.innerHTML = `<header><span class="foe"><b></b> ${KINDS[fight.foe.kind]}</span><i><b></b></i><span class="own"><b></b> of ours</span></header><p class="battle-shout" role="status"></p>
-     <div class="battle-panel"><div class="battle-groups" role="group" aria-label="Whom to command"></div><div class="battle-orders">${Object.entries(ORDERS).filter(([id]) => !camp || id !== 'wall').map(([id, name]) => `<button data-order="${id}">${id === 'forum' && camp ? 'Fall back' : name}</button>`).join('')}</div>
-     <div class="battle-tools"><button data-do="speed" aria-label="Speed">×1</button><button data-do="find">Find the fight</button><button data-do="finish">To the end</button></div></div>`;
+     ${kind === 'stand' ? `<div class="battle-panel"><p class="battle-line">You stand in the line. The orders are not yours.</p><div class="battle-tools"><button data-do="speed" aria-label="Speed">×1</button><button data-do="find">Find the fight</button><button data-do="finish">To the end</button></div></div>` : `<div class="battle-panel"><div class="battle-groups" role="group" aria-label="Whom to command"></div><div class="battle-orders">${Object.entries(ORDERS).filter(([id]) => !camp || id !== 'wall').map(([id, name]) => `<button data-order="${id}">${id === 'forum' && camp ? 'Fall back' : name}</button>`).join('')}</div>
+     <div class="battle-tools"><button data-do="speed" aria-label="Speed">×1</button><button data-do="find">Find the fight</button><button data-do="finish">To the end</button></div></div>`}`;
     const p = fight.points?.[0]; look(...(camp ? fight.foe.from : p === undefined ? fight.foe.from : [(p % fight.ground.W) * 50, Math.floor(p / fight.ground.W) * 50]), 10); show(); last = performance.now(); raf = requestAnimationFrame(tick);
   }
   const say = text => { const p = root.querySelector('.battle-shout'); if (p) { p.textContent = text; p.classList.add('on'); shoutUntil = performance.now() + 2600; } };
   function show() {
-    const foe = standing(fight, 'foe'), own = standing(fight, 'town'), q = s => root.querySelector(s); if (!q('.battle-groups')) return;
+    const foe = standing(fight, 'foe'), own = standing(fight, 'town'), q = s => root.querySelector(s), box = q('.battle-groups'); if (!q('.foe b')) return;
     q('.foe b').textContent = foe; q('.own b').textContent = own; q('header i b').style.width = `${100 * foe / Math.max(1, foe + own)}%`;
-    const html = counts(fight).map(([g, n]) => `<button data-group="${g}" aria-pressed="${g === chosen}"><b>${NAMES[g]}</b><small>${n} · ${ORDERS[fight.orders[g][0]].toLowerCase()}</small></button>`).join(''); if (q('.battle-groups').dataset.html !== html) { q('.battle-groups').dataset.html = html; q('.battle-groups').innerHTML = html; }
+    const html = counts(fight).map(([g, n]) => `<button data-group="${g}" aria-pressed="${g === chosen}"><b>${NAMES[g]}</b><small>${n} · ${ORDERS[fight.orders[g][0]].toLowerCase()}</small></button>`).join(''); if (box && box.dataset.html !== html) { box.dataset.html = html; box.innerHTML = html; }
   }
   function give(kind, x, y) {
-    if (!fight || fight.over || orders.length >= 80) return; const order = kind === 'stand' ? [fight.tick, chosen, kind, x, y] : [fight.tick, chosen, kind];
+    if (kind === 'stand' || !fight || fight.over || orders.length >= 80) return; const order = kind === 'stand' ? [fight.tick, chosen, kind, x, y] : [fight.tick, chosen, kind];
     if (command(fight, ...order.slice(1))) { orders.push(order); sound.cue('tick'); say(`${NAMES[chosen]}: ${ORDERS[kind].toLowerCase()}`); show(); }
   }
   const place = on => { placing = on; document.body.classList.toggle('placing', on); if (on) say('Tap the ground where they are to stand'); };
@@ -83,5 +83,5 @@ export function runBattle(w, kind, { renderer, issue, settings, sound, walking, 
     /** A press on the map: true when it was an order. */
     press(x, y) { if (!placing) return false; place(false); give('stand', x, y); return true; },
     key(key) { const i = ['1', '2', '3'].indexOf(key); if (i < 0 || !fight || ended) return false; const g = counts(fight)[i]?.[0]; if (g) { chosen = g; show(); } return !!g; } };
-  window.__AGER_BATTLE__ = session; before();
+  window.__AGER_BATTLE__ = session; if (kind !== 'stand') before(); else if (renderer.battlefield) { renderer.battlefield.setWorld(w); lead(); } else { fight = make(); resolve(fight); after(); }
 }

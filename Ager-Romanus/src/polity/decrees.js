@@ -6,6 +6,7 @@ import { comitial } from '../house.js';
 import { YEAR, HOUSE, affairs, actorFor, bodyDef, councillors, fit, holdersOf, inTown, instead, isOffice, nameOf, notYours, officeDef, personOf, phaseOf, recordOf, rights, theTitle, titleIn, titleOf, whoDecides, withArticle, you } from './state.js';
 import { changeTie, owe, tie } from './people.js';
 import { PURPOSES, purposeOfWork } from './purposes.js';
+import { fromTheLine } from '../battle.js';
 import { contractable, supplied } from './contracts.js';
 import { asked, putForward, record, voicesOn, voted } from './answers.js';
 
@@ -208,6 +209,8 @@ const paidByFamily = c => PRIVATE.has(c.type) && !(c.type === 'visit.act' && ABR
 const NEIGHBOURLY = Object.freeze({ gift: 'spend', road: 'works', aid: 'market', commerce: 'market', sanctuary: 'rites', boundary: 'foreign' });
 const WARLIKE = new Set(['war', 'peace', 'alliance', 'raid', 'demand']);
 export function affairOf(w, c) {
+  // Whoever stands in the line commands nobody, and needs no right to be there.
+  if (c.type === 'battle.fight' && fromTheLine(w)) return null;
   if (c.type === 'errand') return affairOf(w, c.command);
   if (c.type === 'realm.people') return WARLIKE.has(c.act) ? 'foreign' : 'market';
   if (c.type === 'visit.act') return ABROAD[c.act] ?? null;

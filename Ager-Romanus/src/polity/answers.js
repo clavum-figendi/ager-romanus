@@ -2,7 +2,7 @@
 // something you brought. The words for a matter are in said.js; here they get a speaker, and with him his mood, what you
 // did before, who else has heard of it and what it did to your name. The record is read by the pages and by no rule.
 import { roll, upper } from '../kernel.js';
-import { HOUSE, YEAR, many, nameOf, officesOf, ownerName, personOf, titleIn, you } from './state.js';
+import { HOUSE, YEAR, many, nameOf, officesOf, ownerName, personOf, recordOf, titleIn, you } from './state.js';
 import { INTERESTS, tie } from './people.js';
 import { PURPOSES } from './purposes.js';
 import { pick } from './kit.js';
@@ -41,7 +41,7 @@ export function heard(w, moved, who) {
   return [Math.abs(own) >= 4 && (own > 0 ? `${by.He} thinks better of you for it.` : `${by.He} will not forget it.`),
     glad.length && `${listed(glad)} ${glad.length > 1 ? 'have' : 'has'} heard of it and ${glad.length > 1 ? 'are' : 'is'} pleased.`, cross.length && `${listed(cross)} ${cross.length > 1 ? 'have' : 'has'} heard of it${glad.length ? ' too' : ''}, and ${cross.length > 1 ? 'are' : 'is'} not.`.replace(glad.length ? /$^/ : / and (is|are) not\./, ' and $1 displeased.'),
     name && (Math.abs(name) < 3 ? `Your name ${name > 0 ? 'gains' : 'loses'} a little by it.` : Math.abs(name) < 6 ? name > 0 ? 'People speak better of you for it.' : 'People speak worse of you for it.' : name > 0 ? 'The whole town speaks well of you for it.' : 'The whole town talks about it, and not kindly.'),
-    Math.abs(rome) >= 2 && (rome > 0 ? 'It is liked at Rome.' : 'It is not liked at Rome.')].filter(Boolean).join(' ');
+    Math.abs(rome) >= 2 && `${recordOf(w).status === 'command-post' ? 'The commander' : 'Rome'} ${rome > 0 ? 'likes it' : 'does not like it'}.`].filter(Boolean).join(' ');
 }
 const LEANS = 3, FACTIONS = ['ordinary people', 'the owners of land', 'the priests'];
 /** How the groups of the town take something somebody else has settled. */

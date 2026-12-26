@@ -104,6 +104,7 @@ import { answersHTML } from './answer-ui.js';
 import { answersSince } from './polity/answers.js';
 import { paintFaces } from './face-picture.js';
 import { createVisit } from './visit-ui.js';
+import { raidStage } from './polity/raids.js';
 import { newsSince, headline, forecast, seasonalOutlook, feedReports, priority, priorityLabels, roomAdvice, ownerPlots } from './town-feedback.js';
 import { flowSnapshot, flowReport } from './flows.js';
 import { sampleSeries, sparkline, trendStrip, needsNow, needsHTML, chapterHTML, timelineHTML, moveSnapshot, moved, standingHTML, standingAnswers, rivalsHTML, inscriptionsHTML } from './town-glance.js';
@@ -1782,7 +1783,7 @@ function goAndSee(c) {
 }
 
 function startGame(candidate, generation) {
-  visit.leave(true); $('#answer-card')?.remove(); answered = candidate.constitution?.nextAnswer ?? 0;
+  visit.leave(true); $('#answer-card')?.remove(); raidSeen = candidate.constitution ? raidStage(candidate) : ''; answered = candidate.constitution?.nextAnswer ?? 0;
   if (generation === undefined) remote.disconnect();
   else if (generation !== remote.generation || !remote.view || !remote.token) return;
   beginCampaignIntent();
@@ -2181,6 +2182,7 @@ function watchPolity() {
   if (now.changes > before.changes) { halt(); openPanel('phase'); return; }
   const poll = world.constitution.polls.at(-1), fresh = [...now.cases].filter(k => !before.cases.has(k));
   if (now.polls > before.polls && poll.order.some(o => polity.personOf(world, o.person)?.household === polity.HOUSE)) { halt(); if (settings.comitia === false || !poll.read?.length) openPanel('government'); else { comitiaStep = 0; openPanel('comitia'); } return; }
+  if (seeRaid()) return;
   if (now.turned > before.turned) { halt(); openPanel('position'); return; }
   if (fresh.length) { const c = world.desk.cases.find(x => fresh[0].startsWith(x.id + ':')); if (quiet || c.due - world.day <= 5) { halt(); polityState.open = c.id; openPanel('desk'); } }
 }
@@ -2705,8 +2707,11 @@ function openBattle(name = 'battle') {
   if (!started || remote.view || battleLive() || lessonOf(world)) return;
   if (panel) closePanel(); if (tool) clearTool(); if (viewLevel !== 'city') setViewLevel('city');
   paused = true; budget = 0; updateHUD();
-  runBattle(world, name === 'pursue' ? 'pursue' : 'defend', { renderer, issue, settings, sound, walking, onDone: () => { updateHUD(true); $('#world')?.focus({ preventScroll: true }); } });
+  runBattle(world, { pursue: 'pursue', 'stand-line': 'stand' }[name] ?? 'defend', { renderer, issue, settings, sound, walking, onDone: () => { updateHUD(true); if (!seeRaid()) $('#world')?.focus({ preventScroll: true }); } });
 }
+/** A raid stops the clock when it is seen, when it is there and when it is over, and opens its page each time. */
+let raidSeen = '';
+function seeRaid() { const now = ruled() ? raidStage(world) : ''; if (now === raidSeen) return false; raidSeen = now; if (!now || battleLive()) return false; paused = true; budget = 0; quiet = false; openPanel('raid'); return true; }
 /** Face to face with a dealer or an envoy: the calendar waits. */
 const stageTools = () => ({ issue, settings, sound, host: renderer.walk === undefined ? null : renderer, onDone: () => { updateHUD(true); if (panel) renderPanel(); } });
 function meet(open) { if (!started || remote.view) return; paused = true; budget = 0; updateHUD(); sound.cue('open'); open(world); }
@@ -2908,7 +2913,7 @@ async function action(name, el = null) {
     case 'tour': openTour(); break;
     case 'story': openStory(); break;
     case 'games': case 'contio': case 'abroad': openStage(name); break;
-    case 'battle': case 'pursue': openBattle(name); break;
+    case 'battle': case 'pursue': case 'stand-line': openBattle(name); break;
     case 'mend-gate': case 'ransom': battleOrder(world, name, el, { issue, notify }); updateHUD(true); break;
     case 'turn-home': issue({ type: 'visit.home' }); renderPanel(); break;
     case 'free-race': showFreeRace({ settings, sound }); break;
@@ -3047,6 +3052,7 @@ async function action(name, el = null) {
       setViewLevel('hinterland'); selectRural(site); rural.focusEntity(site); break;
     }
     case 'war-alert': {
+      if (ruled() && world.constitution.raid && !world.constitution.raid.over) { openPanel('raid'); break; }
       const t=world.settlement?.world?.threats[0];
       if(t&&!cityEncounter(t,world.day)){
         ruralSelection=null;rural.selection=null;setViewLevel('hinterland');rural.focusThreat(t.id);
@@ -3525,7 +3531,7 @@ function frame(time) {
           if (!panel && !document.querySelector('dialog[open]') && !document.body.classList.contains('photo')) openStory();
           else notify(story.story.title + ' · The delegation is waiting in Goals.', false, 'petition');
         }
-        const foe = atTheWall(world); if (foe && fought !== foe.id) { fought = foe.id; paused = true; budget = 0; if (!document.querySelector('dialog[open]') && !document.body.classList.contains('photo')) openBattle(); }
+        const foe = ruled() ? null : atTheWall(world); if (foe && fought !== foe.id) { fought = foe.id; paused = true; budget = 0; if (!document.querySelector('dialog[open]') && !document.body.classList.contains('photo')) openBattle(); }
         advanceGuide();
         updateHUD(!!threat || time - lastRender > 200);
         if (time - lastRender > 200) lastRender = time;

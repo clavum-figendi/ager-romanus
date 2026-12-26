@@ -11,7 +11,7 @@ import { thing } from './contracts.js';
 import { PURPOSES } from './purposes.js';
 import { openDecrees } from './decrees.js';
 
-const FROM = Object.freeze({ garrison: 'Men under arms', base: 'Towers and barracks', army: 'The army in quarters', warship: 'The ship’s crew', watch: 'Citizens who come running', tumultus: 'The levy in a tumult', enrolled: 'Men on the new roll', auxilia: 'Auxiliaries', relief: 'The Roman cohort', allies: 'Allied peoples', villages: 'The villages', sworn: 'Sworn neighbours', muster: 'The muster', friends: 'Friends sent for', sally: 'The sally' });
+export const FROM = Object.freeze({ garrison: 'Men under arms', base: 'Towers and barracks', army: 'The army in quarters', warship: 'The ship’s crew', watch: 'Citizens who come running', tumultus: 'The levy in a tumult', enrolled: 'Men on the new roll', auxilia: 'Auxiliaries', relief: 'The Roman cohort', allies: 'Allied peoples', villages: 'The villages', sworn: 'Sworn neighbours', muster: 'The muster', friends: 'Friends sent for', sally: 'The sally', yours: 'Those you brought' });
 /** Every post, with its men, its end and the panel where it is set. The first part is what the fight at the wall counts. */
 export function posts(w) {
   const threat = w.settlement.world.threats[0] ?? null, wall = menAgainst(w, threat).map(([id, men]) => ({ id, name: FROM[id] ?? id, men, until: null, set: 'realm:arms' })), gates = streetOrder(w, 'civic.gates');

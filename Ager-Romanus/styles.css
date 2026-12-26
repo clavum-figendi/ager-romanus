@@ -3454,3 +3454,4 @@ ol.pl-list, .pl-poll ol { list-style: decimal; padding-left: 22px; }
 body:has(#answer-card) #visit-card { visibility: hidden; }
 body.visiting footer.works, body.visiting #toasts, body.visiting #walk-bar, body.visiting #walk-house, body.visiting #walk-audience, body.visiting #street-business { display: none !important; }
 @media (max-width: 560px) { body.visiting .scales, body.visiting [data-open="goals"], body.visiting .goals-pill { display: none !important; } .face { width: 54px; height: 54px; } #answer-card, #visit-card { padding: 14px; } }
+.raid-said { list-style: none; padding: 0; } .raid-said .said { margin: 0 0 10px; } .battle-line { margin: 0; padding: 6px 10px; }
