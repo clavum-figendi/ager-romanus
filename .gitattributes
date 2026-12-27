@@ -4,3 +4,6 @@
 /index.html binary linguist-generated=true
 "/Ager-Romanus/Ager Romanus.html" binary linguist-generated=true
 /Ager-Romanus-server/client/index.html binary linguist-generated=true
+
+# The hosted build writes content-addressed copies of the game, worker and languages.
+/play/*.js -diff linguist-generated=true
