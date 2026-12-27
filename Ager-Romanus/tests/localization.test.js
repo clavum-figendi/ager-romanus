@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { languages, languageOptions } from '../src/languages.js';
+import { CHAPTERS } from '../src/first-year.js';
 import { translator } from '../src/localization.js';
 
 const slots = text => (text.match(/\{\d+\}/g) ?? []).sort();
@@ -23,6 +24,10 @@ for (const [code, [name, load]] of Object.entries(languages)) {
   test(`${name} has the common controls and preserves message arguments`, async () => {
     const { default: messages } = await load();
     for (const key of core) assert.ok(messages[key], key);
+    for (const { lesson, source } of CHAPTERS) {
+      assert.ok(messages[lesson], lesson);
+      assert.ok(messages[source], source);
+    }
     for (const [key, value] of Object.entries(messages)) {
       assert.ok(value.trim(), key);
       assert.deepEqual(slots(value), slots(key), key);
@@ -31,6 +36,9 @@ for (const [code, [name, load]] of Object.entries(languages)) {
     assert.equal(t('  Settings '), '  ' + messages.Settings + ' ');
     assert.equal(t('Enter Cosa'), messages['Enter {0}'].replace('{0}', 'Cosa'));
     assert.equal(t('Ostia · 240 BCE'), 'Ostia · ' + messages['{0} BCE'].replace('{0}', '240'));
+    assert.equal(t('2 of 9'), messages['{0} of {1}'].replace('{0}', 2).replace('{1}', 9));
+    const election = t('The next vote is for chief magistrate, in 90 days. Say who of your house is to stand, or that nobody is.');
+    assert.ok(election.includes('90') && !/chief magistrate|90 days|\{\d\}/.test(election), election);
     assert.equal(t('Marcus Aelius Secundus'), 'Marcus Aelius Secundus');
     assert.equal(t('Ager Romanus'), 'Ager Romanus');
     assert.equal(t('Livy 31.49, 32.2'), 'Livy 31.49, 32.2');
