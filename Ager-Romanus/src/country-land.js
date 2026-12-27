@@ -20,16 +20,22 @@ function rings(map, fine) {
 /** A point `u` (0–1) of the way round a square of half-side `s`, from its north-west corner by the east. */
 const onSquare = (u, s, cx, cz) => { const t = (u % 1) * 4, side = Math.floor(t), f = (t - side) * 2 - 1; return side === 0 ? [cx + f * s, cz - s] : side === 1 ? [cx + s, cz + f * s] : side === 2 ? [cx - f * s, cz + s] : [cx - s, cz - f * s]; };
 
-/** How far a place is worked, and how far it is wooded: level open ground near the town first, slopes and hollows left to trees. */
-function cover(land, look, x, z, h, slope) {
-  // The meadow and maquis at the edge of the map run on a little way before the next man's fields begin.
-  const far = Math.hypot(x - land.centre.x, z - land.centre.z), out = Math.max(-x, x - 96, -z, z - 96), patch = value(x * .035, z * .035, 3) * .65 + value(x * .11, z * .11, 4) * .35;
-  const till = smooth(.11, .035, slope) * smooth(.05, .14, h) * smooth(.24, .4, patch + .3 * smooth(150, 40, far)) * (1 - smooth(260, 420, far)) * smooth(1, 9, out + 5 * (value(x * .2, z * .2, 5) - .5));
-  const wood = (smooth(.44, .7, patch + slope * 1.5 + smooth(1, 9, h) * .16 - (look.arid ?? 0) * .26) * (1 - till)) * smooth(.04, .2, h);
-  return [till, wood];
+/** How far a place is worked, and how far it is wooded: level open ground near the town first, slopes and hollows left to
+ *  trees. What the town's own map has along its edge runs on beyond it and thins out, so that no edge can be seen. */
+function coverOf({ map: { width: W, height: H, tiles } }, land, look) {
+  const CELL = 8, cols = Math.ceil(W / CELL), rows = Math.ceil(H / CELL), field = new Float32Array(cols * rows), forest = new Float32Array(cols * rows), count = new Float32Array(cols * rows);
+  for (const t of tiles) { if (t.terrain === 'water') continue; const i = Math.floor(t.y / CELL) * cols + Math.floor(t.x / CELL); count[i]++; field[i] += t.terrain === 'field'; forest[i] += t.terrain === 'forest'; }
+  for (let i = 0; i < count.length; i++) if (count[i]) { field[i] /= count[i]; forest[i] /= count[i]; }
+  const within = (grid, x, z) => { const u = clamp(x / CELL - .5, 0, cols - 1), v = clamp(z / CELL - .5, 0, rows - 1), i = Math.min(cols - 2, Math.floor(u)), j = Math.min(rows - 2, Math.floor(v)), a = u - i, b = v - j, k = j * cols + i; return (grid[k] * (1 - a) + grid[k + 1] * a) * (1 - b) + (grid[k + cols] * (1 - a) + grid[k + cols + 1] * a) * b; };
+  return (x, z, h, slope) => {
+    const far = Math.hypot(x - land.centre.x, z - land.centre.z), out = Math.hypot(Math.max(-x, x - W, 0), Math.max(-z, z - H, 0)), patch = value(x * .035, z * .035, 3) * .65 + value(x * .11, z * .11, 4) * .35, own = 1 - smooth(4, 46, out + 26 * (value(x * .08, z * .08, 5) - .5)), dry = smooth(.04, .2, h);
+    const till = smooth(.11, .035, slope) * smooth(.05, .14, h) * smooth(.24, .4, patch + .3 * smooth(150, 40, far)) * (1 - smooth(260, 420, far)), mine = own && within(field, x, z) * smooth(1, 9, out);
+    const wood = smooth(.44, .7, patch + slope * 1.5 + smooth(1, 9, h) * .16 - (look.arid ?? 0) * .26) * (1 - till), planted = own && within(forest, x, z);
+    return [till + (mine - till) * own, (wood + (planted - wood) * own) * dry];
+  };
 }
 
-function terrain(world, land, look, material, fine) {
+function terrain(world, land, cover, material, fine) {
   const { map } = world, { half, around, sizes } = rings(map, fine), cx = half, cz = map.height / 2, rows = sizes.length, n = rows * around;
   const position = new Float32Array(n * 3), normal = new Float32Array(n * 3), covering = new Float32Array(n * 2), heights = new Float32Array(n);
   for (let r = 0, i = 0; r < rows; r++) for (let k = 0; k < around; k++, i++) { const [x, z] = onSquare(k / around, sizes[r], cx, cz), h = land.at(x, z); heights[i] = h; position[i * 3] = x; position[i * 3 + 1] = r < 3 ? h - .03 : h; position[i * 3 + 2] = z; }
@@ -37,7 +43,7 @@ function terrain(world, land, look, material, fine) {
   const between = (out, i, j) => out.set(position[j * 3] - position[i * 3], heights[j] - heights[i], position[j * 3 + 2] - position[i * 3 + 2]);
   for (let r = 0, i = 0; r < rows; r++) for (let k = 0; k < around; k++, i++) {
     between(a, at(r, k - 1), at(r, k + 1)); between(b, at(r - 1, k), at(r + 1, k)); a.cross(b).normalize(); if (a.y < 0) a.negate(); normal.set([a.x, a.y, a.z], i * 3);
-    covering.set(cover(land, look, position[i * 3], position[i * 3 + 2], heights[i], Math.sqrt(1 - a.y * a.y) / Math.max(.2, a.y)), i * 2);
+    covering.set(cover(position[i * 3], position[i * 3 + 2], heights[i], Math.sqrt(1 - a.y * a.y) / Math.max(.2, a.y)), i * 2);
   }
   const group = new THREE.Group(), SECTORS = 8, shared = { position: new THREE.BufferAttribute(position, 3), normal: new THREE.BufferAttribute(normal, 3), cover: new THREE.BufferAttribute(covering, 2) };
   for (let s = 0; s < SECTORS; s++) for (const [from, to] of [[0, Math.floor(rows * .45)], [Math.floor(rows * .45), rows - 1]]) {
@@ -107,14 +113,14 @@ function roadMesh(lines, land, tone) {
 }
 
 /** Trees of the place out to where one can no longer be told from the next; beyond that the ground itself is coloured as woodland. */
-function woods(world, land, look, material, many, roads) {
+function woods(world, land, look, cover, material, many, roads) {
   const { map } = world, cx = map.width / 2, cz = map.height / 2, extra = localTrees(world.geography), rows = [], near = new Set(roads.flatMap(l => l.map(([x, z]) => `${Math.round(x)}/${Math.round(z)}`)));
   const plant = (x, z, height, kind, seed) => rows.push([x, land.at(x, z), z, height, kind === 'cypress' ? TREE.cypress : TREE[kind] ?? TREE.oak, seed]);
   for (let i = 0, tries = many * 5; i < tries && rows.length < many; i++) {
     // Thick near the map, thinner outward, so that as many stand in each part of the picture.
     const a = i * 2.399963, r = 49 + (WOODS - 49) * ((i + .5) / tries) ** 1.35, x = cx + Math.cos(a) * r * 1.12 + (noise(i, 5) - .5) * 3, z = cz + Math.sin(a) * r * 1.12 + (noise(i, 6) - .5) * 3;
     if (x > -.5 && z > -.5 && x < map.width + .5 && z < map.height + .5) continue; const h = land.at(x, z); if (h < .05 || near.has(`${Math.round(x)}/${Math.round(z)}`)) continue;
-    const slope = Math.hypot(land.at(x + 1.5, z) - h, land.at(x, z + 1.5) - h) / 1.5, [till, wood] = cover(land, look, x, z, h, slope), draw = noise(i, 7), along = land.riverAt(x, z);
+    const slope = Math.hypot(land.at(x + 1.5, z) - h, land.at(x, z + 1.5) - h) / 1.5, [till, wood] = cover(x, z, h, slope), draw = noise(i, 7), along = land.riverAt(x, z);
     if (draw > Math.max(wood * 1.2, till > .5 ? .035 : .11, along < 3 && along > .4 ? .5 : 0)) continue;
     const orchard = till > .5 && look.scrubOlive !== false && noise(i, 9) > .4;
     plant(x, z, (.42 + .5 * noise(i, 8)) * (1 + r / 420), orchard ? 'olive' : treeFor(look, noise(i, 10), extra), noise(i, 11));
@@ -144,11 +150,11 @@ function farmShape(kind) {
   else { house(0, 0, 1.8, .7, .5, .24, true); house(-.65, .95, .55, 1.3, .4, .19, false); house(.65, .95, .55, 1.3, .4, .19, false); house(.0, -.1, .5, .5, .95, .16, true); wall(0, 1.62, 1.9, .03); }
   const geometry = new THREE.BufferGeometry(); for (const [name, data] of [['position', position], ['normal', normal], ['color', color]]) geometry.setAttribute(name, new THREE.Float32BufferAttribute(data, 3)); return geometry;
 }
-function farms(world, land, look, many) {
+function farms(world, land, look, cover, many) {
   const { map } = world, cx = map.width / 2, cz = map.height / 2, spots = [[], [], []], wealthy = (world.startYearBCE ?? 240) < 170;
   for (let i = 0; i < many * 9; i++) {
     const a = i * 2.399963 + .7, r = 52 + (FARMS - 52) * Math.sqrt((i + .5) / (many * 9)), x = cx + Math.cos(a) * r * 1.15, z = cz + Math.sin(a) * r * 1.15; if (x > -2 && z > -2 && x < map.width + 2 && z < map.height + 2) continue;
-    const h = land.at(x, z), slope = Math.hypot(land.at(x + 2, z) - h, land.at(x, z + 2) - h) / 2; if (h < .09 || slope > .12 || cover(land, look, x, z, h, slope)[0] < .45 || noise(i, 21) > .42 || land.riverAt(x, z) < 2.4) continue;
+    const h = land.at(x, z), slope = Math.hypot(land.at(x + 2, z) - h, land.at(x, z + 2) - h) / 2; if (h < .09 || slope > .12 || cover(x, z, h, slope)[0] < .45 || noise(i, 21) > .42 || land.riverAt(x, z) < 2.4) continue;
     // Great houses with towers belong to the second century and later; before that the country is full of small holdings.
     const kind = noise(i, 22) < (wealthy ? .2 : .05) ? 2 : noise(i, 22) < .55 ? 0 : 1; spots[kind].push([x, Math.min(h, land.at(x - .6, z), land.at(x + .6, z), land.at(x, z + .9)) - .02, z, Math.floor(noise(i, 23) * 4) * Math.PI / 2 + (noise(i, 24) - .5) * .3, .85 + .35 * noise(i, 25)]);
   }
@@ -166,8 +172,8 @@ function townships(land, look, places) {
 
 /** Everything beyond the map. `materials` are those of the art: `land`, `sea`, `paintedTrees`. */
 export function buildCountry(world, land, look, materials, { rich = true, towns = [] } = {}) {
-  const group = new THREE.Group(); group.name = 'country'; const roads = outerRoads(world, land), holdings = farms(world, land, look, rich ? 90 : 45);
-  const parts = [terrain(world, land, look, materials.land, rich), materials.sea && waters(world, land, materials.sea, rich), materials.sea && streams(land, materials.sea), roadMesh(roads, land, look.earth), materials.paintedTrees && woods(world, land, look, materials.paintedTrees, rich ? 9000 : 3200, roads), townships(land, look, towns), holdings].filter(Boolean);
+  const group = new THREE.Group(); group.name = 'country'; const cover = coverOf(world, land, look), roads = outerRoads(world, land), holdings = farms(world, land, look, cover, rich ? 90 : 45);
+  const parts = [terrain(world, land, cover, materials.land, rich), materials.sea && waters(world, land, materials.sea, rich), materials.sea && streams(land, materials.sea), roadMesh(roads, land, look.earth), materials.paintedTrees && woods(world, land, look, cover, materials.paintedTrees, rich ? 9000 : 3200, roads), townships(land, look, towns), holdings].filter(Boolean);
   group.add(...parts);
   return { group, roads, farms: holdings.userData.places, dispose() { const own = new Set(); group.traverse(o => { o.geometry?.dispose(); o.isInstancedMesh && o.dispose(); if (o.name === 'country/roads' || o.name === 'country/farms' || o.name === 'country/towns') own.add(o.material); }); for (const m of own) m.dispose(); } };
 }

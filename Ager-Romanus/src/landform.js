@@ -50,7 +50,8 @@ function sampled(data, { reach, n }, x, z) {
   return h;
 }
 const hash = (x, y) => { let n = Math.imul(x, 374761393) ^ Math.imul(y, 668265263); n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
-const value = (x, y) => { const i = Math.floor(x), j = Math.floor(y), a = x - i, b = y - j, u = a * a * (3 - 2 * a), v = b * b * (3 - 2 * b), g = hash(i, j), h = hash(i + 1, j), k = hash(i, j + 1), l = hash(i + 1, j + 1); return g + (h - g) * u + (k - g) * v + (g - h - k + l) * u * v; };
+/** Chance that changes slowly from place to place, 0 to 1. */
+export const value = (x, y) => { const i = Math.floor(x), j = Math.floor(y), a = x - i, b = y - j, u = a * a * (3 - 2 * a), v = b * b * (3 - 2 * b), g = hash(i, j), h = hash(i + 1, j), k = hash(i, j + 1), l = hash(i + 1, j + 1); return g + (h - g) * u + (k - g) * v + (g - h - k + l) * u * v; };
 /** Folds of the ground between the measured posts: gullies on slopes, none on the plain. */
 function folds(x, z) { let s = 0, a = .5; x *= .11; z *= .11; for (let o = 0; o < 4; o++) { s += a * (1 - 2 * Math.abs(value(x, z) * 2 - 1)); a *= .5; const t = x * 1.63 + z * 1.37 + 7.1; z = z * 1.63 - x * 1.37 - 3.7; x = t; } return s; }
 

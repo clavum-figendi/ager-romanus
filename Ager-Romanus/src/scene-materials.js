@@ -114,7 +114,7 @@ export function createMaterials(quality,renderer=null){
   materials.armour=new THREE.MeshStandardMaterial({map:maps.hammered,roughness:.48,metalness:.28});
   materials.baldric=new THREE.MeshStandardMaterial({map:maps.leather,roughness:.85});
  }
- const economyVertex=`uniform vec3 sunDirection;uniform float presentationTime; uniform float effect; varying vec2 vUV; varying float vLight;
+ const economyVertex=`uniform vec3 sunDirection;uniform float presentationTime; uniform float effect; varying vec2 vUV; varying float vLight; varying vec3 vLeaf; varying float vFace;
  void main(){vec3 p=position;vUV=uv;float e=effect;
   if(e>1.5)p.y+=sin(p.x*8.+presentationTime*.9)*.009+cos(p.z*9.-presentationTime*.6)*.009;
   else if(e>.5)p.x+=sin(presentationTime*1.2+p.y*3.)*.018*max(p.y,0.);
@@ -124,14 +124,23 @@ export function createMaterials(quality,renderer=null){
   #endif
   n=normalize(mat3(modelMatrix)*n);vLight=.7+.65*max(0.,dot(n,sunDirection));
   vec4 mv=modelViewMatrix*point;gl_Position=projectionMatrix*mv;
+  #ifdef LEAFY
+   vLeaf=point.xyz;vFace=dot(normalize(mat3(viewMatrix)*n),normalize(-mv.xyz));vLight*=.72+.34*n.y;
+  #endif
  }`;
- const economyFragment=`uniform sampler2D surfaceMap;uniform vec3 tint;uniform float opacity;varying vec2 vUV;varying float vLight;
+ const economyFragment=`uniform sampler2D surfaceMap;uniform vec3 tint;uniform float opacity;varying vec2 vUV;varying float vLight;varying vec3 vLeaf;varying float vFace;
  void main(){vec2 uv=vUV;vec3 color=tint;
+  #ifdef LEAFY
+   // Leaves: small patches of light and dark, and an outline that breaks up instead of a disc.
+   vec3 at=floor(vLeaf*46.);float leaf=fract(sin(dot(at,vec3(12.9898,78.233,37.719)))*43758.5453);
+   if(vFace<.16+leaf*.42)discard;color*=.62+leaf*.62;
+  #endif
   vec4 texel=texture2D(surfaceMap,uv);vec3 c=texel.rgb*color*vLight;
   gl_FragColor=vec4(c,opacity*texel.a);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
  }`;
+ const LEAVES=new Set(['leaf','leafLight','olive','shrub','ivy']);
  const make=(name,color,kind,extra={})=>{
   const base=name.split('~')[0],surface=base in FORGED?FORGED[base]:kind;
   // The forged tile and timber carry their own colour: a tint over them only ages or varies them.
@@ -145,7 +154,7 @@ export function createMaterials(quality,renderer=null){
   if(quality==='economy'){
    if(map)map.anisotropy=2;
    if(!maps.white){maps.white=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1);maps.white.needsUpdate=true;}
-   return materials[name]=new THREE.ShaderMaterial({uniforms:{sunDirection:{value:new THREE.Vector3(-.93,1.25,.32).normalize()},surfaceMap:{value:map||maps.white},tint:{value:new THREE.Color(color)},opacity:{value:extra.opacity??1},presentationTime:time,effect:{value:name==='water'?2:['leaf','leafLight','cypress','crop','reed','olive','shrub'].includes(name)?1:0}},vertexShader:economyVertex,fragmentShader:economyFragment,transparent:!!extra.transparent});
+   return materials[name]=new THREE.ShaderMaterial({uniforms:{sunDirection:{value:new THREE.Vector3(-.93,1.25,.32).normalize()},surfaceMap:{value:map||maps.white},tint:{value:new THREE.Color(color)},opacity:{value:extra.opacity??1},presentationTime:time,effect:{value:name==='water'?2:['leaf','leafLight','cypress','crop','reed','olive','shrub'].includes(name)?1:0}},vertexShader:economyVertex,fragmentShader:economyFragment,transparent:!!extra.transparent,...(LEAVES.has(name)&&{defines:{LEAFY:1}})});
   }
   return materials[name]=new THREE.MeshStandardMaterial({color,map,bumpMap:map,bumpScale:kind==='roof'?.028:kind==='stone'?.022:.012,roughness:.91,metalness:0,...extra});
  };

@@ -255,7 +255,8 @@ vec3 countryColor(vec2 p,float distance){
  vec2 square=floor(p/14.),within=fract(p/14.);float own=tHash(square+3.7);if(own>.5)within=within.yx;
  vec2 grid=within*vec2(5.,2.),plot=floor(grid),inside=fract(grid);float crop=tHash(plot+square*7.3+own),shade=tHash(plot*3.1+square*5.7);
  vec2 rim=min(inside,1.-inside)*vec2(2.8,7.);float line=min(rim.x,rim.y),aa=fwidth(p.x)+fwidth(p.y),bound=1.-smoothstep(.05,.12+aa,line);
- vec2 side=min(fract(p/14.),1.-fract(p/14.))*14.;float lane=1.-smoothstep(.1,.24+aa,min(side.x,side.y));
+ vec2 side=min(fract(p/14.),1.-fract(p/14.))*14.;// A road narrower than a pixel only tints it.
+ float lane=(1.-smoothstep(.07,.2+aa,min(side.x,side.y)))*min(1.,.42/max(aa,.01));
  float ragged=tFbm(p*.55),worked=smoothstep(.42,.6,vCover.x+.3*(ragged-.5));
  field=crop<.56?worked:0.;
  float keep=yearDay;yearDay_=mod(yearDay+22.*(shade-.5)+360.,360.);
@@ -268,7 +269,7 @@ vec3 countryColor(vec2 p,float distance){
   vec2 o=fract(p*1.15)-.5;float r=length(o),tree=1.-smoothstep(.2,.3+aa,r),fall=1.-smoothstep(.2,.32+aa,length(o-vec2(.12,.08)));
   vec3 grove=mix(mix(c,soil*1.15,.6),vec3(.03,.04,.02),fall*.5*fine);grove=mix(grove,vec3(.13,.155,.085)*leafTone,mix(.34,tree,fine));c=mix(c,grove,worked);
  }else if(crop<.56)c*=mix(1.,.86+.28*shade,worked);
- c=mix(c,leaf*.62,bound*worked*.62);c=mix(c,pow(earthTone*1.2,vec3(2.1)),lane*worked*.7);
+ c=mix(c,leaf*.62,bound*worked*.62*min(1.,.8/max(aa,.01)));c=mix(c,mix(pow(earthTone*1.12,vec3(2.1)),leaf,.18),lane*worked*.62);
  // Woods, and the maquis of slopes: crowns packed together, darker in their gaps, turning in autumn where they are not evergreen.
  float crowns=tNoise(p*1.7)*.55+tNoise(p*4.1)*.45,wooded=smoothstep(.34,.62,vCover.y+.45*(tFbm(p*.31+4.)-.5));
  vec3 autumn=mix(vec3(1.),vec3(1.75,1.12,.62),smoothstep(205.,240.,keep)*(1.-smoothstep(285.,320.,keep))*.6*tNoise(p*.5+9.));

@@ -9,6 +9,7 @@ import {JARS,CLOTHS,mannersOf} from './local-life.js';
 import {forumCourt,forumPlan,tower,gate,doricTemple} from './scene-civic.js';
 import {plantLandscape,streamFlora} from './scene-flora.js';
 import * as THREE from 'three';
+import {value} from './landform.js';
 import {localTrees,lookFor,treeFor} from './place-look.js';
 import {townWalls,wallPieces} from './town-circuit.js';
 import {seaParcels} from './water-bodies.js';
@@ -847,10 +848,10 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
   if(t.ground==='marsh'){for(let i=0;i<(economy?2:5);i++)b.add('tuft','reed',t.x+.1+noise(t.id,i+50)*.8,y+.1,t.y+.1+noise(t.id,i+60)*.8,.035,.24,.035,0,0,(noise(t.id,i+70)-.5)*.4);continue;}
   if(t.terrain==='forest'){const count=quality==='low'||(large&&softwareBatching)?1:2;for(let i=0;i<count;i++){const px=t.x+.16+noise(t.id,i+2)*.65,pz=t.y+.16+noise(t.id,i+9)*.65,k=noise(t.id,i+4);const kind=treeFor(look,k,extraTrees);kind==='pine'&&!economy&&!cityArt?pine(px,pz,.8+noise(t.id,i+10)*.3):tree(px,pz,.67+noise(t.id,i+10)*.4,kind);}if(!economy)for(let i=0;i<2;i++)sphere('shrub',t.x+.15+noise(t.id,i+40)*.7,y+.05,t.y+.15+noise(t.id,i+41)*.7,.09+noise(t.id,i+42)*.06,.07,.1);}
   else if(t.terrain==='hill'){
-   for(let i=0;i<2;i++){
-    const xx=t.x+.2+noise(t.id,i)*.6,zz=t.y+.2+noise(t.id,i+8)*.6;
-    const s=.055+.22*noise(t.id,i+7);
-    sphere('rock',xx,ground(xx,zz)-.018,zz,s,s*.67,s*.82);
+   // The bones of the hill come through in places, many together, and the slope between them is grown over.
+   for(let i=0,n=Math.round(Math.min(1,Math.max(0,(value(t.x*.17+9.3,t.y*.17)-.56)*6))*(economy?2:4));i<n;i++){
+    const xx=t.x+noise(t.id,i),zz=t.y+noise(t.id,i+8),s=.04+.2*noise(t.id,i+17)**2.4;
+    sphere('rock',xx,ground(xx,zz)-s*.2,zz,s,s*.62,s*.8);
    }
    // Macchia: broom, lentisk and the odd olive on the slopes.
    if(!t.building&&!economy&&quality!=='low'){for(let i=0;i<3;i++){const u=t.x+.12+noise(t.id,i+30)*.76,v=t.y+.12+noise(t.id,i+33)*.76,k=.6+noise(t.id,i+39);sphere(i||!look.scrubOlive?'shrub':'olive',u,ground(u,v)+.05*k,v,(.08+noise(t.id,i+36)*.07)*k,.07*k,.09*k);}if(r>.82&&look.scrubOlive)olive(x+(noise(t.id,5)-.5)*.4,z+(noise(t.id,6)-.5)*.4,.5+noise(t.id,7)*.3);}

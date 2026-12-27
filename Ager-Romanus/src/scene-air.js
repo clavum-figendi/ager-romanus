@@ -287,7 +287,7 @@ void main(){
 const mix = (a, b, t) => a + (b - a) * t, mix3 = (a, b, t) => a.map((v, i) => mix(v, b[i], t));
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 /** What the weather makes of the sky: cloud cover, how grey it turns the blue, how thick the air is, what is left of the sun, and the mist that stays all day. */
-const WEATHER = { fair: { cover: .46, grey: 0, haze: .00022, sun: 1, mist: 0 }, dry: { cover: .2, grey: 0, haze: .0006, sun: 1, mist: 0 }, rain: { cover: 1.05, grey: .85, haze: .0075, sun: .25, mist: .012 }, storm: { cover: 1.25, grey: 1, haze: .013, sun: .12, mist: .016 } };
+const CLEAR = .00022, WEATHER = { fair: { cover: .46, grey: 0, haze: CLEAR, sun: 1, mist: 0 }, dry: { cover: .2, grey: 0, haze: .0006, sun: 1, mist: 0 }, rain: { cover: 1.05, grey: .85, haze: .0075, sun: .25, mist: .012 }, storm: { cover: 1.25, grey: 1, haze: .013, sun: .12, mist: .016 } };
 /** The colours of the sky for an hour (roman-day.js skyAt) and a weather: linear light, before the tone curve. */
 export function skyColours(hour, weather = 'fair') {
   const w = WEATHER[weather] ?? WEATHER.fair, night = hour.night, low = hour.low, moonlight = hour.moonlight ?? 1;
@@ -388,7 +388,7 @@ export function createAir(renderer) {
       uniforms.sunDir.value.set(...hour.sun).normalize(); uniforms.moonDir.value.set(...(hour.moon?.direction ?? [0, -1, 0])).normalize();
       for (const name of ['zenith', 'horizon', 'glow', 'cloudLit', 'cloudShade', 'discColor']) uniforms[name].value.set(...colours[name]);
       uniforms.discColor.value.multiplyScalar(colours.sunlight); uniforms.grade.value.set(...(light?.grade ?? [1, 1, 1]));
-      uniforms.night.value = hour.night; uniforms.warmth.value = 1 - hour.night; uniforms.low.value = hour.low; uniforms.sunlight.value = Math.min(1, host.sun.intensity / 3.2); uniforms.haze.value = colours.haze; uniforms.cloudCover.value = colours.cover;
+      uniforms.night.value = hour.night; uniforms.warmth.value = 1 - hour.night; uniforms.low.value = hour.low; uniforms.sunlight.value = Math.min(1, host.sun.intensity / 3.2); uniforms.cloudCover.value = colours.cover;
       uniforms.groundClouds.value = light?.cloudiness ?? 0; uniforms.moonGlow.value = hour.night * (hour.moon && hour.moon.elevation > -1 ? hour.moon.illumination : 0);
       // The sky of the year, turned to the hour: the same rotation places the stars and the Milky Way.
       const toSky = skyMatrix(campaignYear(world), latitude, siderealTime(world.day, hour.hourAngle)), pole = galacticPole();
@@ -433,6 +433,8 @@ export function createAir(renderer) {
       uniforms.ground.value = host.ground(camera.position.x, camera.position.z); uniforms.forged.value = host.materialSet.forge?.value ? 1 : 0;
       // Livy 41.27: in 174 BCE the censors first had streets laid with fitted stone in the city, and with gravel outside it.
       uniforms.blocks.value = campaignYear(world) >= -174 ? 1 : 0;
+      // In the street wet air closes the view; from above one looks down through less of it the higher one stands.
+      uniforms.haze.value = CLEAR + (colours.haze - CLEAR) * (afoot ? 1 : Math.min(1, 24 / Math.max(1, camera.position.distanceTo(focus))));
       uniforms.mist.value.set(colours.mist * (afoot ? 1 : .55), 1.3 + .5 * hour.low, 0);
       uniforms.fires.value.forEach((f, i) => { const s = host.smokes?.[i]; f.set(...(s ?? [0, 0]), s ? 1 - .12 * i : 0); });
       uniforms.toWorld.value.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse); view.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); uniforms.toClip.value.copy(view);
