@@ -39,6 +39,14 @@ for (const [code, [name, load]] of Object.entries(languages)) {
     assert.equal(t('2 of 9'), messages['{0} of {1}'].replace('{0}', 2).replace('{1}', 9));
     const election = t('The next vote is for chief magistrate, in 90 days. Say who of your house is to stand, or that nobody is.');
     assert.ok(election.includes('90') && !/chief magistrate|90 days|\{\d\}/.test(election), election);
+    const title = messages['{0} has a son'].replace('{0}', 'Quintus Carvilius');
+    for (const prompt of [
+      '“{0}” waits for your answer.',
+      '“{0}” is waiting. Look at it yourself before you answer.',
+      '“{0}” is for you. Choose an answer, or go and look first.'
+    ]) {
+      assert.equal(t(prompt.replace('{0}', 'Quintus Carvilius has a son')), messages[prompt].replace('{0}', title));
+    }
     assert.equal(t('Marcus Aelius Secundus'), 'Marcus Aelius Secundus');
     assert.equal(t('Ager Romanus'), 'Ager Romanus');
     assert.equal(t('Livy 31.49, 32.2'), 'Livy 31.49, 32.2');

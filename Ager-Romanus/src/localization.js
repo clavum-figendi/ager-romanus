@@ -15,7 +15,7 @@ function indexTemplates(messages) {
     const parts = source.split(/\{\d+\}/);
 
     if (!index.has(anchor)) index.set(anchor, []);
-    const numeric = source === '{0} of {1}' || /^\{0\} (?:d|days|days\/s|s per day|pages|coins|waiting|grain|BCE|CE|people|points|hands|men|years|votes|fires|months)$/.test(source);
+    const numeric = source === '{0} of {1}' || source === '{0} from {1}' || /^\{0\} (?:d|days|days\/s|s per day|pages|coins|waiting|grain|BCE|CE|people|points|hands|men|years|votes|fires|months)$/.test(source);
     index.get(anchor).push({ parts, target, numeric, weight: parts.join('').length });
   }
   return index;
@@ -45,11 +45,14 @@ export function translator(code, messages, useLatin = false) {
   const lookup = s => Object.hasOwn(messages, s) ? messages[s] : undefined;
 
   function phrase(s, depth) {
-    if (!s || depth > 7 || /^(?:https?:\/\/|(?:Livy|Cicero|Polybius|Pliny|Varro|Cato|Strabo|CIL) \d)/.test(s)) return s;
+    if (!s || depth > 7 || /^https?:\/\//.test(s)) return s;
     if (useLatin && Object.hasOwn(LATIN_NAMES, s)) return LATIN_NAMES[s];
     if (useLatin && names.has(s)) return s;
     const exact = lookup(s);
     if (exact !== undefined) return exact;
+    // A reference alone is a title and section number. Never localize the
+    // dots or commas as decimal separators. Full source notes can be translated.
+    if (/^(?:Livy|Cicero|Polybius|Pliny|Varro|Cato|Strabo|CIL) [IVXLC\d., –—-]+$/.test(s)) return s;
     // The dot separates independent fields of a ledger, date or tooltip.
     if (s.includes(' · ')) return s.split(' · ').map(part => phrase(part, depth + 1)).join(' · ');
     if (/^[+-]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s) || /^\d+\.\d+$/.test(s))
@@ -60,21 +63,23 @@ export function translator(code, messages, useLatin = false) {
       const label = lookup(s.slice(0, -1));
       if (label) return label + s.at(-1);
     }
-    const lead = s.match(/^[,.:;!?()“”•✓✕→+−]+\s*/);
-    if (lead) return lead[0] + inner(s.slice(lead[0].length));
     // Inspect only templates indexed by a word present in this message. Prefer the
     // most specific match, e.g. "Enter {0} with everything open" over "Enter {0}".
     let best, args;
     for (const token of new Set(s.match(word))) {
       for (const entry of patterns.get(token) ?? []) {
         if (entry.numeric && !/^[+±−-]?[\d.,]+ /.test(s)) continue;
-        if (entry.numeric && entry.parts.length === 3 && !/^[\d,.]+ of [\d,.]+$/.test(s)) continue;
+        if (entry.numeric && entry.parts[1] === ' of ' && !/^[\d,.]+ of [\d,.]+$/.test(s)) continue;
         if (best && entry.weight <= best.weight) continue;
         const match = argumentsOf(s, entry.parts, messages);
         if (match) { best = entry; args = match; }
       }
     }
     if (best) return best.target.replace(slot, (_, i) => inner(args[i]));
+    // Quotation marks and parentheses can belong to a template. Only strip
+    // punctuation if no complete template, such as “{0}” waits …, matched.
+    const lead = s.match(/^[,.:;!?()“”•✓✕→+−]+\s*/);
+    if (lead) return lead[0] + inner(s.slice(lead[0].length));
     // Keep multi-sentence summaries together when embedded in a longer report.
     const sentences = s.split(/(?<=[.!?]) (?=[A-Z“])/);
     if (sentences.length > 1) {
@@ -89,13 +94,17 @@ export function translator(code, messages, useLatin = false) {
     }
     const aside = s.match(/^(.+?) (\([\d/]+\))$/);
     if (aside) return inner(aside[1]) + ' ' + aside[2];
+    // Break ledger fields before an initial number can swallow the unit of
+    // its quantity. Numbers with grouping commas are still one field.
+    const fields = s.split(/([:;] +|\n+| +[—|/] +)/);
+    if (fields.length > 1) return fields.map((x, i) => {
+      if (!(i % 2)) return inner(x);
+      return code === 'fr' && /^[:;]/.test(x) ? '\u00a0' + x : x;
+    }).join('');
     const count = s.match(/^([±+−-]?[\d,.]+%?) (.+)$/);
     if (count) return inner(count[1]) + ' ' + inner(count[2]);
     const edge = s.match(/^([\s,.:;!?()“”•✓✕→+−]*)(.*?)([\s,.:;!?()“”]+)$/);
     if (edge) return edge[1] + inner(edge[2]) + edge[3];
-    // Reports are often several independently authored sentences.
-    const fields = s.split(/([:;] +|\n+| +[—|/] +)/);
-    if (fields.length > 1) return fields.map((x, i) => i % 2 ? x : inner(x)).join('');
     if (s.includes(', ')) return s.split(', ').map(inner).join(', ');
     return useLatin ? latinize(s) : s;
   }
