@@ -45,7 +45,8 @@ try{for(const [name,[make,enter,leave]] of Object.entries(SCENES)){
  await page.addInitScript(quality=>localStorage.setItem('ager-romanus.settings.v1',JSON.stringify({graphicsQuality:quality,audio:true,guide:false,comitia:false,yearCards:false,feastCards:false,daySeconds:20})),name==='raid'?'low':'canvas');
  await openOffline(page,game);await page.locator('#import-file').setInputFiles({name:name+'.rsave',mimeType:'application/json',buffer:Buffer.from(save)});await page.waitForFunction(()=>window.__AGER__?.audio().town,null,wait);
  if(await page.locator('#modal').isVisible())await page.keyboard.press('Escape');
- await page.waitForFunction(()=>__AGER__.audio().status==='playing',null,wait);assert.equal((await page.evaluate(()=>__AGER__.audio())).situation,null,name+' waits to be entered');
+ // A fire does not wait for the clock: its music begins within a second of the town, before or after this line.
+ if(name!=='fire'){await page.waitForFunction(()=>__AGER__.audio().status==='playing',null,wait);assert.equal((await page.evaluate(()=>__AGER__.audio())).situation,null,name+' waits to be entered');}
  await enter(page);await page.waitForFunction(n=>__AGER__.audio().situation===n,name,{timeout:45000}).catch(async()=>{throw Error(`${name} was not heard: `+JSON.stringify(await page.evaluate(()=>({...__AGER__.audio(),day:__AGER__.snapshot().day,clock:document.querySelector('#time-status').textContent}))));});
  assert.equal((await page.evaluate(()=>__AGER__.audio())).status,'paused',name+': the regional score has given way');
  if(leave){await leave(page);await page.waitForFunction(()=>__AGER__.audio().situation===null,null,wait);await page.waitForFunction(()=>__AGER__.audio().status==='playing',null,wait);}

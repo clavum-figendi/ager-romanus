@@ -1,4 +1,4 @@
-# Ager Romanus · 4.4.0
+# Ager Romanus · 4.5.0
 
 **A small town of the Roman Republic, and your life in it.**
 
@@ -7,6 +7,13 @@ You are one person in a town, not the town: a quaestor at Cosa, an officer at Ta
 Eighteen real towns, thirty-four openings between 303 and 43 BCE, and seven kinds of imagined town, each with its own government. Every rule of it carries a mark: attested, inferred or invented, with the source.
 
 ![A raid fought in the fields](previews/battle-street.jpg)
+
+### New in 4.5 · Lighter, and of one mind
+
+* **Quicker to open, and a fraction of the download:** the title page fetches 0.6 MB of pictures instead of 8, a day costs 3 thousandths of a second instead of 60, and saving no longer stops the town.
+* **Every page tells the same story.** Stones, requests to Rome, decrees, offices and water read one record.
+* **Buttons that work, or say why not** and whom to ask.
+* **Pages that can be read and pressed on a phone,** upright or on its side.
 
 ### New in 4.3 · Where you stand
 

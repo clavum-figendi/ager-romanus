@@ -1,5 +1,66 @@
 # Ager Romanus handoff
 
+## 4.5.0 · Speed, and the faults found in 4.3.1
+
+Two briefs were built whole: “speed and memory” (P1 to P14) and “faults to fix” (B, H, U, G, and of section 5 only “Also to settle”). **The gate of 4.4 still stands.** Contracts, private trade and the other towns are not begun, no page was merged or removed, and nobody has played the year at Cosa yet.
+
+### Before and after
+
+A container with two processors and no graphics card; the browser draws in software. “Before” is 4.4.0 on the same machine.
+
+| | 4.4.0 | 4.5.0 |
+| --- | --- | --- |
+| A day through the journal (Cosa, Fregellae, Tarraco) | 57 / 68 / 55 ms | 3.0 / 2.6 / 2.8 ms (the day alone: 1.3 to 3.1) |
+| 720 days at the same three | 3.0 / 4.9 / 2.7 s | 2.0 / 2.6 / 2.3 s, same state hash |
+| Autosave: how long the page stands still | 200 to 340 ms | 10 to 20 ms to hand over, 3 to 8 ms to store |
+| Pictures fetched before the title stands | 43, 8.2 MB | 2, 0.63 MB |
+| Script of the hosted game | 13.8 MB | 6.0 MB |
+| “Begin”, two runs | 5.4 / 7.1 s | 3.5 to 3.9 / 5.6 to 6.1 s |
+| The day of a raid | 89 to 286 ms | 24 to 41 ms when rehearsed; 103 ms the first time |
+| Ground texture (calculated) | 89 MB | 22 MB |
+| Single file | 80.7 MB | 63.0 MB, and 19.4 MB of sounds beside it |
+
+`npm run measure` prints the figures and fails when one has grown by more than a quarter over `tests/fixtures/speed.json`; `tests/speed.test.js` checks the sizes with the unit tests, not the times. `--write` sets new ones.
+
+**Not measured: a phone, an ordinary laptop, a real graphics card.** Step 5 of the brief asks for them and there is none here. P14 was to be measured on a card first; it was built without that. Shaders are compiled side by side, and errors are not asked for in a release build (`AGER_RELEASE`). If a town stays black on some machine, look there first.
+
+### Where things are
+
+* **Journal** (`local-recovery.js`): written first, done once, sealed with a hash every 30 days or entries. The checkpoint is made in a worker (`background.js`, `background-client.js`; the page does it where there is no worker). A journal carries the release that wrote it. One of another release is proved by its own chain of hashes and played on under today’s rules.
+* **Saves** (`save-shelf.js`): content is stored once, under its hash, **beside the saves and not taken from the running game** as the brief had it. A later release has other content, and old saves would have had none.
+* **Raids:** `rehearse` and `fought` in `combat.js`. A rehearsed fight counts only if ground, plan and orders are the same to the last figure.
+* **Loose files:** `loose-data.js`, `art-models.js`, `colony-relief.js`; `tools/lean-media.mjs` takes models, relief and the extra recordings out of the script.
+* **Stones** `stones.js`, `inscriptions.js`; **water** `water-measure.js`, the only place that says how many homes have it; **aims** `aims.js`.
+* **Buttons of the older pages:** `ask-instead.js` (`refusal`, `askInstead`, `paidFrom`).
+* **Numbers and nouns:** `number-words.js`. New text uses `tally(n, 'coins')`; `agree` puts right what older rules and saves say. `tests/plain-pages.test.js` reads every page of five towns for a year.
+* **Lines that explain themselves:** `line(ref, html)` in `polity-ui-kit.js`; `why` draws the “?” and belongs once in a section.
+* **Type:** `--least` in `styles.css` is the smallest size. **Names on maps:** `map-chrome.js` gives the boxes of the controls.
+* **`Ager Romanus sounds.js`** belongs beside the single file and into `client/` of the server. `npm run stage` and `npm run package` put it there.
+
+### What the brief had otherwise
+
+* **G1:** `estateLane` was not the cause. No lane of any town crosses water. The “road” over the sea at Cosa was the town wall, drawn larger than its ground.
+* **`society.purchaseLand`** has no button and stays: old journals, saves and the conformance runs hold it. The reason stands in `society.js`.
+* **Dead functions:** ten deleted, six no longer exported. Kept are those that a tool or a test needs to check the game’s own data.
+* **`network.js` and `server.js`** are the shared server (`npm run server`). The game never loads them.
+
+### Found on the way
+
+* Brokers shared one list of roles for a whole session, so that a second campaign could begin with another council than its seed gives. Repaired in `makePerson`.
+* The table of 4.4, run again (`node tools/measure-stakes.mjs 24 2520`): doing nothing 1 of 24 chief magistrates (target 1 at most), first answer **9** (target 4 to 8), steward and canvassing 16 (14 to 18), bread when doing nothing **88** of 100 months (75 to 85, as in 4.4). The second is over by one. I have not tuned it away.
+* On the region map the Via Aurelia still runs over the water south-east of Cosa: the road is surveyed, the coast simplified. Not touched.
+
+### Sources
+
+Dates and names of the H list were checked by web search. **Livy himself was not opened.** The praetors after 194 come from secondary lists, Numidia in 46 and Syracuse in 212 from general knowledge. Whoever has Livy at hand should compare `content/constitutions/holders.json`. The friends at Rome are invented men and are marked so.
+
+### Checks
+
+* Unit: 1399 pass, 0 fail, 1 skipped (the native Rust build) on the release build, the pinned vectors of the older worlds among them.
+* Browser: 36 of 100 were run and pass, in Chrome on a software renderer. `client-flows`, `lessons`, `title-effects` and `situation-scenes` failed once while other work ran beside them and pass by themselves; `situation-scenes` now allows for a fire whose music begins at once. The other 64 were not run on 4.5.0.
+* Layout: at 320 × 568, 390 × 844, 820 × 1180, 844 × 390 and 1366 × 768 no control lies under another on the title page or in the town. At 320 the open guide, a sheet that closes, covers four. On 24 pages at 390 no target is under 32 pixels, no type under 13 and no evidence mark under 4.5 to 1; exceptions are one play button and two short links, 27 to 34 pixels wide, and check boxes, which their labels enlarge.
+* Saves and journals of 4.4.0 from eight openings were opened and run on for 300 days.
+
 ## 4.4.0 · Feedback and stakes: Release 2 up to the gate
 
 **Here is the gate.** The owner plays a year at Cosa. Contracts, private trade and the other towns wait until he says go on. Write down here where he skipped, where he was lost and what he remembered.

@@ -1,5 +1,55 @@
 # Ager Romanus · Changelog
 
+## 4.5.0 · Lighter, and of one mind
+
+**Speed and memory**
+
+* The same campaign, day for day, with less work: a day through the journal takes about 3 ms instead of 55 to 68.
+* The title page fetches two pictures (0.6 MB) before it stands, no longer 43 (8.2 MB). The script has shrunk from 13.8 to 6.0 MB; 3D models and the relief of each town are files of their own.
+* Saving while the clock runs happens in the background. So does the fighting of a raid, while you read its page.
+* The ground of the town takes a quarter of the graphics memory it did.
+* Each save holds the game’s content once and no longer again in every copy.
+* **The single file is 63 MB again, no longer 81.** The sound of each town and the music of its occasions lie beside it in `Ager Romanus sounds.js`, and are read when one is first heard. Without that file the older sounds and music go on alone.
+
+**One record**
+
+* **Building stones** name whoever let the work and whoever approved it. They give a title only where the town had one.
+* **Requests to Rome** go by the embassy that a decree has sent. There is no second way round the council.
+* What is done about the peoples nearby, dues among it, belongs to foreign business and to nobody’s private purse.
+* The audience in the senate has an answer for each thing you may have come for.
+* No town is offered a second theatre, basilica or senate house, nor a comitium where its forum has one.
+* Whoever leads the men to war lays his yearly office down, and nobody holds two commands.
+* **Water is measured once.** The page of the wells, the supply of the town, its good name and the thirst of its houses give one figure.
+* The Goals page has aims that fit town and year, and asks for no final choice.
+
+**History**
+
+* Patrons die when the sources say. Caesar falls on the Ides of March, and no Claudius is called Lucius.
+* The praetors of Hither Spain from 197 to 178 bear their names. Friends at Rome are invented men of houses then heard in the senate, and none is a man whom the sources know.
+* Corinth is founded again while Caesar lives.
+* The political map has its own borders for each period.
+
+**Pages**
+
+* **A button works, or says why not,** and names the man to ask or the proposal to make.
+* An order says which decree pays for it and what is left there. After you have posted a watch you hear who walks tonight.
+* No control lies under another on a phone, upright or on its side, or on a small tablet.
+* The smallest type is 13 pixels on a phone and 12 elsewhere. A whole line opens its explanation; there is no “?” before each.
+* Numbers agree with what they count: nobody has 1 coins.
+* The answer to a choice says first what came of it. Before you choose, the card gives away only prices, risks and terms.
+* The months over the crops are those of the calendar, which in 197 ran a season ahead of the sun. The Farmer’s year names the feasts of the next thirty days.
+
+**Maps and pictures**
+
+* The walls of a town stand on its own ground on the country map. At Cosa they ran out over the sea and looked like a road.
+* Names keep clear of the controls and of the little pictures of towns.
+* The Roman granary is a plain storehouse on stone piers, with sacks and jars, and no longer a builder’s yard with a crane.
+
+**Repairs**
+
+* A second campaign in one session began with a council that depended on the first. It now begins as it always would.
+* Campaigns saved by 4.4 open. A journal of an earlier version is played on under the present rules.
+
 ## 4.4.0 · Somebody answers
 
 This version stops at the gate of its brief: a year at Cosa, played by a person, comes before anything further is built.
