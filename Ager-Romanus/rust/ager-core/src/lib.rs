@@ -1,6 +1,16 @@
 //! Deterministic Ager Romanus simulation core: a Rust port of `src/sim.js` and its
 //! 31 host-independent dependencies. State, saves, replays and canonical hashes are
 //! byte-identical with the JavaScript core (verified by the shared conformance vectors).
+// Independent browser modules are built directly from these files by
+// tools/build-simulation.mjs. Keep their separate ABIs out of ager-wasm.
+#[cfg(not(target_arch = "wasm32"))]
+pub mod combat;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod households;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod provisions;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod routing;
 pub mod value;
 pub mod census;
 pub mod json;

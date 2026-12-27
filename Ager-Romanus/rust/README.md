@@ -8,7 +8,7 @@ A byte-identical Rust port of the deterministic simulation (`src/sim.js`, its de
 
 - `ager-core` is the library.
 - `ager-cli` is the native `ager` command line.
-- `ager-wasm` is the WebAssembly module the browser can use (*Settings → Advanced → Rust core*).
+- `ager-wasm` is the WebAssembly module the browser can use (*Settings → Advanced → Rust clock*).
 
 ```
 npm run build:rust                    # from the repository root

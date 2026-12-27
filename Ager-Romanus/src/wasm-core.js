@@ -1,5 +1,4 @@
-import civicBytes from './wasm/civic.js';
-import {civicHost} from './civic-engine.js';
+import {civicHost,civicCore} from './civic-engine.js';
 import * as sim from './sim.js';
 // Civic v7 towns use Rust over the live object graph. The original engine
 // continues to keep older worlds in linear memory behind opaque handles.
@@ -19,14 +18,7 @@ async function instantiateCore(imports){
  return WebAssembly.instantiate(await response.arrayBuffer(),imports);
 }
 /** Standalone civic-v7 build, compiled without legacy catalogues. */
-export async function loadCivicCore(){
- const {imports,bind}=civicHost();
- const bytes=Uint8Array.fromBase64?Uint8Array.fromBase64(civicBytes):Uint8Array.from(atob(civicBytes),c=>c.charCodeAt(0));
- const {instance}=await WebAssembly.instantiate(bytes,imports);
- const civic=bind(instance.exports);
- if(!civic)throw new Error('Missing civic-v7 exports');
- return {civic,version:'civic-v7',civicOnly:true};
-}
+export async function loadCivicCore(){return civicCore();}
 export async function loadRustCore(bytes){
  const {imports,bind}=civicHost();
  const {instance}=await (bytes==null?instantiateCore(imports):WebAssembly.instantiate(bytes,imports));

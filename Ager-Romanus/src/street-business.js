@@ -1,3 +1,4 @@
+import {search,PATROL} from './routing.js';
 // Optional civic orders. Decisions and patrols are read back from the journal,
 // so loading a campaign does not invent new timers or issue another payment.
 import {rememberHearing} from './residents.js';
@@ -85,23 +86,9 @@ export function decideCase(w,c,report,release){
 export const streetOrder=(w,type)=>w?.civic?w.journal?.findLast(e=>e.day>w.day-60&&e.command.type===type):null;
 export function patrolPath(map,from,to){
  if(from===to||!map.tiles[from]?.road||!map.tiles[to]?.road)return [];
- const queue=[from],prev=new Map([[from,null]]);
- for(const id of queue){
-  const t=map.tiles[id];
-  if(id===to){
-   const path=[];
-   for(let i=to;i!==null;i=prev.get(i))path.push(i);
-   return path.length<=25?path.reverse():[];
-  }
-  for(const d of [-map.width,-1,1,map.width]){
-   const n=map.tiles[id+d];
-   if(n?.road&&Math.abs(n.x-t.x)+Math.abs(n.y-t.y)===1&&!prev.has(n.id)){
-    prev.set(n.id,id);queue.push(n.id);
-   }
-  }
- }
- return [];
+ return search(map,PATROL,[from],[to]);
 }
+
 /** The night crew that walks a route, in a governed town: there one order posts every crew. */
 export const walkers=w=>w?.constitution?w.queue.findLast(e=>e.type==='quarter'&&e.day>w.day&&e.data.to!==undefined)??null:null;
 export function patrol(w){

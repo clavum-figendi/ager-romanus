@@ -5,12 +5,17 @@ import {pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
 import assert from 'node:assert/strict';
 import {startCampaign} from '../src/new-campaign.js';
-import {advance,stateHash} from '../src/sim.js';
+import {advanceCivic as advance,stateHash} from '../src/sim.js';
 import {loadCivicCore,rustAdvance} from '../src/wasm-core.js';
 const core=await loadCivicCore();
 const engines={};
 if(process.argv[2])engines.original=(await import(pathToFileURL(resolve(process.argv[2],'src/sim.js')))).advance;
-engines.javascript=advance;
+if(process.argv[3]){
+ const dir=resolve(process.argv[3],'src');
+ const old=await import(pathToFileURL(resolve(dir,'wasm-core.js')));
+ const previous=await old.loadCivicCore();
+ engines.previous=(w,n)=>old.rustAdvance(previous,w,n);
+}else engines.jsClock=advance;
 engines.wasm=(w,n)=>rustAdvance(core,w,n);
 const clock=()=>{
  if(!process.threadCpuUsage)return performance.now();

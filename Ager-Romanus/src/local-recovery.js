@@ -1,5 +1,5 @@
 // Local-only crash recovery. No network APIs or credentials enter this module.
-import {saveWorld,loadWorld,stateHash,command,advance,inspectionPending,stepOneEvent} from './sim.js';
+import {saveWorld,loadWorld,stateHash,applyCommand as command,advanceCivic as advance,inspectionPending,stepOneEvent} from './sim.js';
 import {placeObject} from './portable.js';
 import {planRoad,commissionRoad} from './construction-planner.js';
 import {canonicalHash} from './kernel.js';

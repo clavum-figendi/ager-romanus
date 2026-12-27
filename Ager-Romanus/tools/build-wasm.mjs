@@ -14,6 +14,6 @@ const prebuilt=existsSync(`${sysroot}/lib/rustlib/${target}/lib`);
 run(['build','--profile','wasm','-p','ager-wasm','--target',target,...prebuilt?[]:['-Zbuild-std=std,panic_abort']],prebuilt?{}:{RUSTC_BOOTSTRAP:'1'});
 mkdirSync(root+'src/wasm',{recursive:true});
 copyFileSync(`${rust}/target/${target}/wasm/ager_wasm.wasm`,root+'src/wasm/ager_core.wasm');
-if(prebuilt)await import('./build-civic.mjs');
+if(prebuilt){await import('./build-civic.mjs');await import('./build-simulation.mjs');}
 else console.warn('Run node tools/build-civic.mjs with the wasm32 target installed to update the standalone civic clock.');
 console.log(`Rust core built: ${rust}/target/release/ager, src/wasm/ager_core.wasm`);

@@ -1,5 +1,22 @@
 // One synchronous host per Wasm instance. Never put a clock, pointer or typed
-// buffer into the serializable town. Background workers can still replay in JS.
+// buffer into the serializable town. Workers and servers use the same clock.
+import civicBytes from './wasm/civic.js';
+let compiled, shared;
+export function civicCore() {
+  if (shared && !shared.civic.busy) return shared;
+  if (!compiled) {
+    const data = Uint8Array.fromBase64 ? Uint8Array.fromBase64(civicBytes) : Uint8Array.from(atob(civicBytes), c=>c.charCodeAt(0));
+    compiled = new WebAssembly.Module(data);
+  }
+  const {imports,bind} = civicHost();
+  const civic = bind(new WebAssembly.Instance(compiled, imports).exports);
+  if (!civic) throw Error('Missing civic-v7 exports');
+  const core = {civic,version:'civic-v7',civicOnly:true};
+  // A nested forecast gets its own scratch space without displacing the active instance.
+  shared ??= core;
+  return core;
+}
+
 const active = new WeakMap();
 export const civicEngine = w => active.get(w);
 
@@ -19,6 +36,7 @@ export function civicHost() {
     if (!x.civic_advance) return null;
     const engine = {
       rules: x,
+      get busy() { return !!host; },
       run(w, days, bindings) {
         engine.withWorld(w, bindings, () => x.civic_advance(w.day, days));
       },

@@ -1,3 +1,4 @@
+import {search,BEAT} from './routing.js';
 // Temporary neighbourhood crews. The command stores a starting parcel,
 // never a client-supplied list of protected buildings.
 import {patrol,patrolPath} from './street-business.js';
@@ -26,19 +27,7 @@ export function neighbours(map,t){
 // Dial's shortest-path search. An alley costs twice a street, climbing
 // a bank costs one extra step. Only a road span can cross open water.
 export function beat(map,id){
- const cost=new Map([[id,0]]),buckets=Array.from({length:9},()=>[]);
- buckets[0].push(id);
- for(let d=0;d<buckets.length;d++)for(const here of buckets[d]){
-  if(cost.get(here)!==d)continue;
-  const t=map.tiles[here];
-  for(const n of neighbours(map,t)){
-   if(!n.road&&(n.terrain==='water'||n.ground==='marsh'))continue;
-   const step=d+(n.road?1:2)+(n.elevation>t.elevation?1:0);
-   if(step>8||step>=(cost.get(n.id)??Infinity))continue;
-   cost.set(n.id,step);buckets[step].push(n.id);
-  }
- }
- return cost;
+ return search(map,BEAT,[id],[],8);
 }
 
 export function protectedSites(w,duty){

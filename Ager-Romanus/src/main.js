@@ -1870,11 +1870,11 @@ async function setRustCore(on, quiet = false) {
       rustStatus = `Rust core ${rustCore.version} is ready.`;
     } else { rustCore = null; rustStatus = ''; }
     useRustCore(on ? rustCore : null);
-    if (!quiet) notify(on ? rustStatus : 'JavaScript core restored.', false, 'key');
+    if (!quiet) notify(on ? rustStatus : 'JavaScript clock restored.', false, 'key');
   } catch (err) {
     if (request !== rustRequest) return;
     rustCore = null; useRustCore(null);
-    rustStatus = `Rust core unavailable: ${err.message}. JavaScript is running.`;
+    rustStatus = `Rust core unavailable: ${err.message}. JavaScript clock is running.`;
     if (!quiet) notify(rustStatus, true);
   }
   if (panel === 'advanced') renderPanel();
@@ -2018,7 +2018,7 @@ function advancedSettings() {
    <button class="tile-btn" data-panel="editor" ${remote.view ? 'disabled' : ''}>${ico('brush', 40)}<span>Author a world</span></button>
    <button class="tile-btn" data-panel="land">${ico('land', 40)}<span>Land register</span></button>
   </div>
-  <div class="opts">${toggle('rust-core-setting', 'Rust core', 'settings', !!rustCore, 'Use WebAssembly for the civic calendar, votes and street access')}</div>${rustStatus ? `<p role="status">${e(rustStatus)} ${rustCore ? (remote.view ? 'The shared server runs this town.' : nativeClock(world) ? 'Rust runs this town’s clock.' : 'JavaScript runs this town’s clock.') : ''}</p>` : ''}
+  <div class="opts">${toggle('rust-core-setting', 'Rust clock', 'settings', !!rustCore, 'Use WebAssembly for the civic calendar, votes and street access')}</div>${rustStatus ? `<p role="status">${e(rustStatus)} ${rustCore ? (remote.view ? 'The shared server runs this town.' : nativeClock(world) ? 'Rust runs this town’s clock.' : 'JavaScript runs this town’s clock.') : ''}</p>` : ''}
   <details class="legacy"><summary>${ico('settings', 20)} Diagnostics</summary>${panelContent(world, 'diagnostics', { hash: stateHash(world) })}${recoveryControls()}</details>`;
 }
 

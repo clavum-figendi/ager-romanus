@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {startCampaign} from '../src/new-campaign.js';
-import {advance,command,stateHash,saveWorld,exportReplay,playReplay} from '../src/sim.js';
+import {advanceCivic as advance,applyCommand as command,stateHash,saveWorld,exportReplay,playReplay} from '../src/sim.js';
 import {loadCivicCore,loadRustCore,rustAdvance,rustCommand} from '../src/wasm-core.js';
 import {useRustCore,nativeClock,LocalRecovery} from '../src/local-recovery.js';
 import {civicEngine} from '../src/civic-engine.js';

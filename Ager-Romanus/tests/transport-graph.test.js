@@ -21,3 +21,18 @@ test('routing respects seasonal windows and reserved capacity with stable tie br
  assert.deepEqual(m.planRoute(g,'city','market',{quantity:100,day:90}).edges,['river-down','sea']);
  assert.throws(()=>m.planRoute(g,'city','market',{quantity:-1,day:0}),/Invalid/);
 });
+
+test('freight ties use the full path key and the current reservation ledger',()=>{
+ const edge=(id,from,to)=>({id,from,to,type:'road',days:1,cost:2,capacity:30,open:true,security:9600});
+ const g=m.indexGraph({nodes:['start','one','two','end'].map(id=>({id})),edges:[
+  edge('a','start','one'),edge('a0','start','two'),edge('z','two','end'),edge('b','one','end')
+ ]});
+ // The delimiter sorts after '0'. A naive comparison of arrays gets this wrong.
+ const opts={day:5,quantity:24};
+ assert.deepEqual(m.planRoute(g,'start','end',opts).edges,['a0','z']);
+ assert.deepEqual(m.planRoute(g,'start','end',opts,{z:9}).edges,['a','b']);
+ assert.deepEqual(m.planRoute(g,'one','one',opts).edges,[]);
+ assert.equal(m.planRoute(g,'end','start',opts),null);
+ assert.deepEqual(m.planRoute(graph,'city','market',{day:0,quantity:100}).edges,['river-down','sea']);
+ assert.deepEqual(m.planRoute(g,'start','end',opts).edges,['a0','z']);
+});

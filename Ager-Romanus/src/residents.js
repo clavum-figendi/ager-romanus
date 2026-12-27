@@ -7,41 +7,62 @@ export function beginRoll(w){
  w.civic.roll={next:1,homes:[],pleas:[],notes:[],market:[],vital:[]};
  syncHomes(w);
 }
-// Record turnover before the monthly census nets births against deaths.
-// The cohort ledger supplies totals. The choice of individuals is illustrative.
-function draw(w,stratum,index,salt,count){
- // Mix the month before taking a remainder. Using the day directly would
- // repeatedly select the same household in strata divisible by thirty.
- let n=Math.imul(w.day^w.seed,2654435761)^Math.imul(index+1,1597334677)^Math.imul(stratum+salt,2246822519);
- n=Math.imul(n^(n>>>16),3266489917);
- return ((n^(n>>>13))>>>0)%count;
+import bytes from './wasm/households.js';
+import {builtTiles} from './built.js';
+// Only transfer households on changes to the population or a distribution.
+// A snapshot is invalidated by turnover and never retained by saves or clones.
+const balanced = new WeakMap();
+let engine;
+export function householdCore() {
+  if (!engine) {
+    const binary = Uint8Array.fromBase64 ? Uint8Array.fromBase64(bytes) : Uint8Array.from(atob(bytes), c=>c.charCodeAt(0));
+    engine = new WebAssembly.Instance(new WebAssembly.Module(binary)).exports;
+  }
+  return engine;
+}
+function census(w, mode, extra, stratum=0, births=0, deaths=0) {
+  householdCore();
+  const r=w.civic.roll, groups=w.society.groups.slice(), ids=new Map(groups.map((g,i)=>[g.id,i]));
+  let size=5+extra.length;
+  for(const h of r.homes){
+    // A merged group has already left the census. Its remaining residents
+    // still belong to their cohort and may move to another group.
+    if(!ids.has(h.group)){
+      ids.set(h.group,groups.length);
+      groups.push({id:h.group,count:0,cohort:h.stratum});
+    }
+    size+=4+3*h.people.length;
+  }
+  size+=groups.length*2;
+  const ptr=engine.buffer(size), input=new Int32Array(engine.memory.buffer,ptr,size);
+  input.set([r.next,w.day,w.seed,groups.length,r.homes.length]);
+  let i=5;
+  for(const g of groups){input[i++]=g.cohort;input[i++]=g.count;}
+  for(const h of r.homes){
+    input[i++]=h.id;input[i++]=ids.get(h.group);input[i++]=h.tile??-1;input[i++]=h.people.length;
+    for(const p of h.people){input[i++]=p[0];input[i++]=p[1];input[i++]=p[2]??0;}
+  }
+  input.set(extra,i);
+  const offset=engine.census(mode,stratum,births,deaths);
+  const out=new Int32Array(engine.memory.buffer,offset);
+  if(mode===2)return out;
+  i=3;
+  const person=()=>{const id=out[i++]>>>0,since=out[i++];return out[i++]?[id,since,1]:[id,since];};
+  r.next=out[0]>>>0;
+  const homes=new Array(out[1]);
+  for(let j=0;j<homes.length;j++){
+    const id=out[i++]>>>0,g=groups[out[i++]],tile=out[i++],people=new Array(out[i++]);
+    for(let k=0;k<people.length;k++)people[k]=person();
+    homes[j]={id,group:g.id,stratum:g.cohort,people,tile:tile<0?null:tile};
+  }
+  r.homes=homes;
+  for(let j=0;j<out[2];j++)r.vital.push({day:w.day,home:out[i++]>>>0,name:identity(w,person()).name,born:!!out[i++]});
 }
 export function familyChanges(w,stratum,births,deaths){
- const r=w.civic?.roll;
- if(!r||!(births||deaths))return;
- const homes=r.homes.filter(h=>h.stratum===stratum);
- const record=(h,p,born)=>r.vital.push({day:w.day,home:h.id,name:identity(w,p).name,born});
- for(let i=0;i<deaths;i++){
-  const occupied=homes.filter(h=>h.people.length);
-  if(!occupied.length)break;
-  const h=occupied[draw(w,stratum,i,1,occupied.length)];
-  const index=draw(w,stratum,i,6,h.people.length);
-  record(h,h.people.splice(index,1)[0],false);
- }
- for(let i=0;i<births;i++){
-  const open=homes.filter(h=>h.people.length&&h.people.length<6&&h.people.some(p=>!minor(w,p)));
-  let h=open.length?open[draw(w,stratum,i,11,open.length)]:null;
-  if(!h){
-   const source=homes.find(t=>t.people.length>1);
-   if(!source)break;
-   h={...source,id:r.next++,people:[source.people.shift()]};
-   homes.push(h);r.homes.push(h);
-  }
-  const baby=[r.next++,w.day,1];
-  h.people.push(baby);record(h,baby,true);
- }
- r.homes=r.homes.filter(h=>h.people.length);
- r.vital=r.vital.filter(v=>w.day-v.day<720);
+  const r=w.civic?.roll;
+  if(!r||!(births||deaths))return;
+  census(w,1,[],stratum,births,deaths);
+  r.vital=r.vital.filter(v=>w.day-v.day<720);
 }
 /** Since civic-v3 a grown man, where the house has one, answers for it at the scales and before the council. */
 export const reformed=w=>latest(w.options.civicRevision);
@@ -53,36 +74,18 @@ const head=(w,h)=>{
 export const recalls=(w,kind)=>reformed(w)&&kind.startsWith('household-')?[360]:[360,720];
 export const minor=(w,p)=>p[2]===1&&w.day-p[1]<15*360;
 export function syncHomes(w){
- const r=w.civic?.roll;
- if(!r)return;
- const gaps=new Map(w.society.groups.map(g=>[g.id,g.count]));
- for(const h of r.homes)gaps.set(h.group,(gaps.get(h.group)||0)-h.people.length);
- if(![...gaps.values()].some(Boolean))return;
- const pool=new Map();
- // Split and merge preserve residents within their original stratum.
- for(let i=r.homes.length-1;i>=0;i--){
-  const h=r.homes[i];
-  while(gaps.get(h.group)<0&&h.people.length){
-   if(!pool.has(h.stratum))pool.set(h.stratum,[]);
-   pool.get(h.stratum).push(h.people.pop());
-   gaps.set(h.group,gaps.get(h.group)+1);
+  const r=w.civic?.roll;
+  if(!r)return;
+  const groups=w.society.groups, known=balanced.get(r.homes);
+  if(known&&known.length===groups.length){
+    let i=0;
+    while(i<groups.length&&known[i].id===groups[i].id&&known[i].count===groups[i].count)i++;
+    if(i===groups.length)return;
   }
- }
- r.homes=r.homes.filter(h=>h.people.length);
- const dwellings=w.map.tiles.filter(t=>t.building?.type==='housing'&&t.building.progress===100);
- for(const g of w.society.groups){
-  let n=gaps.get(g.id);
-  if(!n)continue;
-  let h=r.homes.findLast(x=>x.group===g.id);
-  while(n-->0){
-   if(!h||h.people.length>=5){
-    const id=r.next++;
-    h={id,group:g.id,stratum:g.cohort,people:[],tile:dwellings[r.homes.length%dwellings.length]?.id??null};
-    r.homes.push(h);
-   }
-   h.people.push(pool.get(g.cohort)?.pop()??[r.next++,w.day]);
-  }
- }
+  const dwellings=[];
+  for(const t of builtTiles(w))if(t.building.type==='housing'&&t.building.progress===100)dwellings.push(t.id);
+  census(w,0,dwellings);
+  balanced.set(r.homes,groups.map(g=>({id:g.id,count:g.count})));
 }
 const latin=[['Aelia','Livia','Tertia','Quarta','Vibia','Fausta','Prima','Secunda','Marcia','Gaia','Tullia'],['Dama','Felix','Lucius','Titus','Sextus','Gaius','Publius','Quintus','Marcus','Aulus','Statius']];
 const greek=[['Thais','Daphne','Myrto','Philista','Niko','Kleio'],['Dion','Agathon','Menon','Hermon','Glaukon','Damon']];
@@ -98,21 +101,17 @@ export function weigh(w,meals){
  const r=w.civic?.roll;
  if(!r)return;
  syncHomes(w);
+ const rows=[],byGroup=new Map();
+ for(const m of meals)if(m.need){
+   rows.push(w.society.groups.findIndex(g=>g.id===m.g.id),m.fed,m.borrowed);
+   byGroup.set(m.g.id,m);
+ }
+ const out=census(w,2,rows);
  r.market=[];
- for(const {g,need,fed,borrowed,limited,cut} of meals){
-  if(!need)continue;
-  const homes=r.homes.filter(h=>h.group===g.id);
-  // A rotating start prevents the same last household always going hungry.
-  const start=Math.floor(w.day/30)%homes.length;
-  let left=fed%g.count,credit=borrowed,total=g.count;
-  for(let i=0;i<homes.length;i++){
-   const h=homes[(start+i)%homes.length],n=h.people.length;
-   const extra=Math.min(n,left),q=Math.floor(fed/g.count)*n+extra;
-   const loan=Math.ceil(credit*n/total);
-   left-=extra;credit-=loan;total-=n;
-   r.market.push({id:h.id,group:g.id,day:w.day,need:n*3,fed:q,loan,
-    name:(reformed(w)?head(w,h):identity(w,h.people[0])).name,why:q===n*3?'':cut?'No cart or market within reach':limited?'No saleable grain above seed':'Household cash and credit exhausted'});
-  }
+ for(let i=1;i<out[0];i+=4){
+   const h=r.homes[out[i]],{cut,limited}=byGroup.get(h.group),need=h.people.length*3,fed=out[i+2];
+   r.market.push({id:h.id,group:h.group,day:w.day,need,fed,loan:out[i+3],
+    name:identity(w,h.people[out[i+1]]).name,why:fed===need?'':cut?'No cart or market within reach':limited?'No saleable grain above seed':'Household cash and credit exhausted'});
  }
 }
 export function spokesman(w,d){

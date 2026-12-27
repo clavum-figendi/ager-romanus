@@ -5,16 +5,18 @@ import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {OPENINGS,IMAGINED,open} from './check-position.mjs';
-import {advance,stateHash} from '../src/sim.js';
+import {advanceCivic as advance,stateHash} from '../src/sim.js';
 import {loadRustCore,rustAdvance} from '../src/wasm-core.js';
 
 const core=await loadRustCore(readFileSync(new URL('../src/wasm/ager_core.wasm',import.meta.url)));
 const original=process.argv[2] && await import(pathToFileURL(resolve(process.argv[2],'src/sim.js')));
+const previous=original&&await import(pathToFileURL(resolve(process.argv[2],'src/new-campaign.js')));
 const openings=[...OPENINGS,...IMAGINED];
 let passed=0;
 for(const opening of openings){
  try{
-  const w=open(opening,240),js=structuredClone(w),old=original&&structuredClone(w);
+  const w=open(opening,240),js=structuredClone(w),old=previous?.startCampaign(opening.scenario,{seed:240,era:opening.era??0,charter:opening.charter??'citizen'});
+  if(old)assert.equal(original.stateHash(old),stateHash(w),'initial households');
   assert.ok(w.constitution && w.options.civicRevision==='civic-v7');
   for(const stop of [1,30,180,360]){
    const days=stop-w.day;

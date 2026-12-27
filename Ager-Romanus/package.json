@@ -20,6 +20,7 @@
     "measure": "node tools/measure-speed.mjs",
     "package": "python3 tools/package.py",
     "server": "node src/server.js",
+    "build:simulation": "node tools/build-simulation.mjs",
     "build:civic": "node tools/build-civic.mjs",
     "bench:civic": "node tools/bench-civic.mjs",
     "check:civic": "node tools/check-civic-wasm.mjs",

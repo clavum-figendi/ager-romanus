@@ -1,3 +1,4 @@
+import {civicCore,civicEngine} from './civic-engine.js';
 import {agree} from './number-words.js';
 import { roofState, waterState } from './river.js';
 import {governed,connect,completePolity,wordKept,beginPolity,polityDay,scaleTown,publish,isPolityOrder,politySyntax,check as polityCheck,perform as polityPerform,validatePolity} from './polity/index.js';
@@ -473,6 +474,10 @@ function validateOrder(w,c) {
 }
 export function validateCommand(w,c) {return validate(w,c)??{ok:true}; }
 export function command(w,c) {
+ if(w.civic&&!civicEngine(w))return civicCore().civic.withWorld(w,{},()=>applyCommand(w,c));
+ return applyCommand(w,c);
+}
+export function applyCommand(w,c) {
  if(inspectionPending(w))return fail('inspection','Finish the inspected day before issuing commands');
  const issue=validate(w,c); if(issue) return issue;
  const written=JSON.parse(JSON.stringify(c));c=located(w,written);
@@ -768,7 +773,7 @@ function households(w) {
  // This is not a tax or another minted wage: cash stays with its real recipient.
  reconcileSociety(w);const artisan=w.society.groups.find(g=>g.cohort===2);
  for(const e of w.estates){const owner=w.society.groups.find(g=>g.id===w.society.tenures.find(t=>t.estate===e.id).owner),paid=owner===artisan?0:Math.min(owner.wealth,e.labor*2);if(paid){changeGroupWealth(w,owner.id,-paid);changeGroupWealth(w,artisan.id,paid);w.society.ledger.fees+=paid;}}
- if(newContracts(w)){householdFoodMarket(w,{markets,well:complete(w,'well'),buyFood:(g,q,s)=>buyFood(w,g,q,s),report:(...a)=>report(w,...a),context:societyContext(w)});return;}
+ if(newContracts(w)){householdFoodMarket(w,{markets,well:complete(w,'well'),report:(...a)=>report(w,...a),context:societyContext(w)});return;}
  if(w.ration&&w.grain>0) release(w,Math.min(w.grain,w.population*2),'rations');
  // Prior purchasing power gives wealthy households first access to scarce market stock.
  for(const c of [...w.cohorts].reverse()) {
@@ -1119,7 +1124,7 @@ export function stepOneEvent(w){
  throw new Error('No event within inspection horizon');
 }
 export function advance(w,days=1,options={}) {
- return advanceCivic(w,days,options,null);
+ return advanceCivic(w,days,options,w.civic?civicCore().civic:null);
 }
 export function advanceCivic(w,days=1,options={},engine=null) {
  if(!int(days,0,360000)||!int(w.day+days,0,1000000000))throw new Error('Advance requires a nonnegative whole number of days, at most 360000');
@@ -1402,7 +1407,7 @@ export function exportReplay(w) {
  const data={format:'ager-romanus-replay',version:VERSION,contentHash:w.contentHash,content:w.content,seed:w.seed,options:w.options,day:w.day,journal:w.journal,origin:w.origin??null,finalHash:stateHash(w)};
  return JSON.stringify({...data,checksum:canonicalHash(data)});
 }
-export function playReplay(text) {return replayCivic(text,null);}
+export function playReplay(text) {return replayCivic(text,undefined);}
 export function replayCivic(text,engine) {
  const e=parsePortable(text),{checksum,...data}=e;
  record(e,'format version contentHash content seed options day journal origin finalHash checksum');
@@ -1413,8 +1418,9 @@ export function replayCivic(text,engine) {
  if(e.origin){record(e.origin,'state');requireState(!e.origin.state.origin&&e.origin.state.journal?.length===0,'recursive/nonempty replay origin');validateAuthored(e.origin.state);w=structuredClone(e.origin.state);requireState(w.seed===e.seed&&w.contentHash===e.contentHash&&canonicalHash(w.options)===canonicalHash(e.options)&&w.day<=e.day,'replay origin mismatch');w.origin=structuredClone(e.origin);deepFreeze(w.content);}
  else w=createWorld(e.seed,{...e.options,content:e.content});
  validateJournal(e.journal,e.day,w);
+ if(engine===undefined&&w.civic)engine=civicCore().civic;
  const until=day=>{requireState(day>=w.day,'replay before authored origin');while(w.day<day)advanceCivic(w,Math.min(360000,day-w.day),{},engine);};
- for(const entry of e.journal){until(entry.day);const r=engine?engine.withWorld(w,{},()=>command(w,entry.command)):command(w,entry.command);requireState(r.ok,'replayed command rejected: '+r.message);}
+ for(const entry of e.journal){until(entry.day);const r=engine?engine.withWorld(w,{},()=>command(w,entry.command)):applyCommand(w,entry.command);requireState(r.ok,'replayed command rejected: '+r.message);}
  until(e.day);requireState(stateHash(w)===e.finalHash,'replay final state mismatch');return w;
 }
 function replayBudget(day,journal) {

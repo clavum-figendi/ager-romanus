@@ -84,7 +84,7 @@ function groundFor(w) { const role = roles(w), key = `${w.day}/${w.journal.lengt
 const forumOf = (w, role) => { const f = w.map.tiles.find(p => role(p) === 'forum'); return f ? centre(f) : [w.map.width * 50, w.map.height * 50]; };
 
 /** Everything that decides the fight this threat would be today. */
-function planOf(w, t) {
+export function planOf(w, t) {
   const role = roles(w), ground = groundFor(w), forum = forumOf(w, role), field = t.target === 'estate', farm = field ? w.map.tiles.filter(p => p.estateId === t.site) : [], quay = t.target === 'coast' && w.map.tiles.find(p => ['harbor', 'landing', 'emporium', 'fishery'].includes(role(p)));
   const beach = w.constitution && t.kind === 'pirates' && !quay ? sitesOf(w, t, role, forum, ground)[0] : null, aim = farm.length ? centre(farm[farm.length >> 1]) : quay ? centre(quay) : beach ? [beach.x, beach.y] : forum, from = comingFrom(w, t, ground, aim), town = defenders(w, t), far = p => { const [x, y] = centre(p); return (x - from[0]) ** 2 + (y - from[1]) ** 2; };
   return { ground, foe: { kind: t.kind, count: t.strength, from, field, ladders: !w.constitution, ...(w.constitution && t.kind === 'pirates' ? { shy: SHY } : {}) }, town, sites: sitesOf(w, t, role, from, ground), forum, muster: farm.length ? centre(farm.reduce((a, b) => far(b) < far(a) ? b : a)) : forum, seed: dice(w, 'battle', t.id * 64 + w.day % 64, 2147483647) };

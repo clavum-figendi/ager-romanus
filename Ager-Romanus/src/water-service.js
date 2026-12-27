@@ -1,3 +1,4 @@
+import {search,CARRY} from './routing.js';
 import {neighbours} from './quarter.js';
 import {newContracts} from './contracts.js';
 import {getBuildings} from './content.js';
@@ -21,19 +22,7 @@ export function reachedBy(w,houses,water){
 // Multi-source, bounded shortest paths. Uphill costs more with full jars.
 // Sources and the four compass directions break equal-cost ties stably.
 export function paths(map,sources,budget){
- const buckets=Array.from({length:budget+1},()=>[]),cost=new Map(),prev=new Map();
- for(const t of sources){cost.set(t.id,0);buckets[0].push(t);}
- for(let i=0;i<=budget;i++)for(const t of buckets[i]){
-  if(cost.get(t.id)!==i)continue;
-  for(const n of neighbours(map,t)){
-   if(!n.road&&(n.terrain==='water'||n.ground==='marsh'||(n.building&&n.building.type!=='housing')))continue;
-   if(n.building?.type==='wall')continue;
-   const d=i+(n.road?1:3)+2*Math.max(0,n.elevation-t.elevation);
-   if(d>budget||d>=(cost.get(n.id)??Infinity))continue;
-   cost.set(n.id,d);prev.set(n.id,t);buckets[d].push(n);
-  }
- }
- return {cost,prev};
+ return search(map,CARRY,sources.map(t=>t.id),[],budget);
 }
 
 function doorstep(w,plan,t){
