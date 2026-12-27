@@ -1,7 +1,7 @@
 import test from'node:test';import{execFileSync}from'node:child_process';import{mkdtempSync,rmSync}from'node:fs';import{tmpdir}from'node:os';import{join}from'node:path';import{fileURLToPath}from'node:url';
 test('source archive includes playable mod examples and offline dependency, excludes private data',()=>{const dir=mkdtempSync(join(process.env.TMPDIR||tmpdir(),'ager-package-'));try{execFileSync(process.platform==='win32'?'python':'python3',['-c',`import importlib.util, pathlib, sys, zipfile
 spec=importlib.util.spec_from_file_location('game_package',sys.argv[1]); m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
-m.DIST=pathlib.Path(sys.argv[2]);(m.DIST/'Ager Romanus.html').write_text('<html>Isolated packaging fixture</html>');(m.DIST/'Ager-Romanus-server.mjs').write_text('// Isolated packaging fixture');m.package()
+m.DIST=pathlib.Path(sys.argv[2]);(m.DIST/'Ager Romanus.html').write_text('<html>Isolated packaging fixture</html>');(m.DIST/'Ager Romanus sounds.js').write_text('// Isolated packaging fixture');(m.DIST/'Ager-Romanus-server.mjs').write_text('// Isolated packaging fixture');m.package()
 with zipfile.ZipFile(m.DIST/'Ager-Romanus-server.zip') as z:
  assert 'Ager-Romanus-server/server.mjs' in z.namelist()
  assert 'Ager-Romanus-server/client/index.html' in z.namelist()

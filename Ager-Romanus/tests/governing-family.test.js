@@ -21,7 +21,8 @@ const errands = w => w.queue.filter(e => e.type === 'errand');
 
 test('an envoy takes the days the road takes, and the business is done when he arrives', () => {
   const w = town(); sim.advance(w, 5);
-  const gift = { type: 'realm.rome', act: 'gift', friend: 0 }, favour = w.settlement.realm.rome.friends[0].favour, coins = w.treasury;
+  // The second friend: the first is Caesar, who does not outlive the Ides.
+  const gift = { type: 'realm.rome', act: 'gift', friend: 1 }, favour = w.settlement.realm.rome.friends[1].favour, coins = w.treasury;
   assert.equal(errandDays(w, gift), 2 * TOWNS['corinth-44'].romeDays, 'to Rome and back');
   ok(w, { type: 'errand', command: gift });
   assert.equal(w.treasury, coins, 'nothing is paid until the legate hands over the gift');
@@ -34,7 +35,7 @@ test('an envoy takes the days the road takes, and the business is done when he a
   assert.equal(sim.stateHash(sim.loadWorld(sim.saveWorld(w))), sim.stateHash(w), 'messengers on the road survive a save');
   sim.advance(w, 2 * TOWNS['corinth-44'].romeDays);
   assert.equal(errands(w).length, 0);
-  assert.equal(w.settlement.realm.rome.friends[0].favour, favour + 8);
+  assert.equal(w.settlement.realm.rome.friends[1].favour, favour + 8);
   assert.equal(sim.stateHash(sim.playReplay(sim.exportReplay(w))), sim.stateHash(w));
 });
 

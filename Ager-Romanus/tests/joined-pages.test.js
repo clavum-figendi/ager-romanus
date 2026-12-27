@@ -41,7 +41,7 @@ test('men are put forward office by office, not through the older candidate', ()
 test('a public promise moves your name and those who sway votes', () => {
   const w = cosa(), me = personOf(w, you(w)), broker = w.people.find(p => p.roles.includes('broker')), name = me.standing, friend = tie(broker, HOUSE);
   assert.match(wordKept(w, true), /^your name \+8$/); assert.equal(tie(broker, HOUSE), friend + 8); wordKept(w, false); assert.equal(me.standing, name - 4);
-  const html = pledgePanel(w, 1440); assert.match(html, /men who sway votes/); assert.doesNotMatch(html, /platform|constituency/i);
+  const html = pledgePanel(w, 1440); assert.match(html, /You need not choose/); assert.doesNotMatch(html, /platform|constituency/i);
 });
 test('the guide and the notes speak of decrees, not of orders a magistrate cannot give', () => {
   const w = cosa(40), guide = panelContent(w, 'howto', { started: true }); assert.match(guide, /decree/); assert.doesNotMatch(guide, /Council, (Accounts|Defence)|buy 200 grain/);

@@ -9,7 +9,7 @@ import { dedication, titulus, titulusMeaning } from '../src/town-fates.js';
 import { inscriptionsHTML } from '../src/town-glance.js';
 import { getBuildings } from '../src/sim.js';
 import { holdersOf, nameOf, recordOf } from '../src/polity/state.js';
-import { nameOf as storyName, PATRON_LINES } from '../src/settlement-story.js';
+import { nameOf as storyName, GOVERNED_LINES } from '../src/settlement-story.js';
 import { campaignBriefing } from '../src/campaign-briefing.js';
 import { pledgePanel } from '../src/mandates.js';
 import { AIMS } from '../src/aims.js';
@@ -51,7 +51,7 @@ test('Caesar’s colony is told before his death, and he is nobody’s patron af
 test('friends at Rome fit the town and the year; a commander in the field is not one of them', () => {
   const lists = [...openings()].map(w => w.settlement.realm.rome.friends.slice(1).map(f => f.name).join()); assert.ok(new Set(lists).size > lists.length / 2, 'they differ from town to town');
   assert.ok(!startCampaign('tarraco-218', { seed: 240 }).settlement.realm.rome.friends.some(f => /Scipio/.test(f.name)));
-  for (const line of Object.values(PATRON_LINES)) for (const [, name] of line) assert.doesNotMatch(name, /^(Lucius|Titus|Aulus|Gnaeus) Claudius/);
+  for (const line of Object.values(GOVERNED_LINES)) for (const [, name] of line) assert.doesNotMatch(name, /^(Lucius|Titus|Aulus|Gnaeus) Claudius/);
 });
 test('each opening has its own name and its own aims', () => {
   const titles = new Set(); for (const w of openings()) { const title = campaignBriefing(w).title; assert.ok(!titles.has(title), title); titles.add(title); if (w.startYearBCE < 211) assert.doesNotMatch(`${title}${pledgePanel(w, 3600)}`, /Scipio/); assert.doesNotMatch(pledgePanel(w, 3600), /final|objective/); }

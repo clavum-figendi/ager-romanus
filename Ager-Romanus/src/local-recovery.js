@@ -3,6 +3,7 @@ import {saveWorld,loadWorld,stateHash,command,advance,inspectionPending,stepOneE
 import {placeObject} from './portable.js';
 import {planRoad,commissionRoad} from './construction-planner.js';
 import {canonicalHash} from './kernel.js';
+import {RELEASE} from './credits.js';
 import {rustAdvance,rustHash,invalidate} from './wasm-core.js';
 import {parcel} from './save-shelf.js';
 const MAX=1000,SEAL=30,LIMIT=4000000;
@@ -44,16 +45,21 @@ export class LocalRecovery{
  entriesOf(raw){
   if(raw.length>LIMIT)throw new Error('Journal size limit');
   const j=JSON.parse(raw);if(j.version!==1&&j.version!==2||!Array.isArray(j.entries))throw new Error('Journal format');
-  if(j.version===2?j.checksum!==canonicalHash({base:j.base,entries:j.entries}):j.entries.some(r=>r.checksum===undefined))throw new Error('Journal checksum mismatch');
+  if(j.version===2?j.checksum!==canonicalHash({release:j.release,base:j.base,entries:j.entries}):j.entries.some(r=>r.checksum===undefined))throw new Error('Journal checksum mismatch');
   return j;
  }
- replay(text,entries){
+ /**
+  * Does again what was written down. `strict`, for a journal of this very release: every hash must be met. The rules of a
+  * later release may give the same day another ending, so a journal of an earlier one is proved by its own chain of hashes
+  * and played on by the rules of today, as far as they allow it.
+  */
+ replay(text,entries,strict=true){
   if(!Array.isArray(entries)||entries.length>MAX)throw new Error('Journal count limit');
-  const w=loadWorld(text);let work=0;
+  const w=loadWorld(text);let work=0,state=hash(w);
   for(const [i,r] of entries.entries()){
-   if(r.seq!==i||r.checksum!==undefined&&(r.before!==hash(w)||r.checksum!==canonicalHash({seq:r.seq,before:r.before,after:r.after,op:r.op})))throw new Error('Journal binding/checksum mismatch');
+   if(r.seq!==i||r.checksum!==undefined&&(r.before!==(strict?hash(w):state)||r.checksum!==canonicalHash({seq:r.seq,before:r.before,after:r.after,op:r.op})))throw new Error('Journal binding/checksum mismatch');
    work+=r.op.kind==='advance'?r.op.days:r.op.kind==='event'?Math.max(0,(w.queue[0]?.day??w.day+36000)-w.day):0;if(work>36000)throw new Error('Journal replay work limit');
-   const result=applyOperation(w,r.op);if(!result.ok||r.after!==undefined&&r.after!==hash(w))throw new Error('Journal replay diverged');
+   const result=applyOperation(w,r.op);if(!strict&&!result.ok)break;if(!result.ok||strict&&r.after!==undefined&&r.after!==hash(w))throw new Error('Journal replay diverged');state=r.after??state;
   }
   return w;
  }
@@ -66,15 +72,17 @@ export class LocalRecovery{
   const raw=this.read(this.key+'.journal');let j=null;
   if(raw)try{j=this.entriesOf(raw);}catch(e){this.error('journal',e);}
   if(j&&!candidates.some(c=>hash(c.w)===j.base))this.error('journal',new Error('Journal has no matching snapshot'));
-  const recovered=[];
+  const recovered=[],strict=j?.release===RELEASE;
   for(const c of candidates){
    let entries=[];
-   if(j&&j.base===hash(c.w))try{c.w=this.replay(c.text,j.entries);entries=j.entries;}catch(e){this.error('journal replay',e);c.w=loadWorld(c.text);}
+   if(j&&j.base===hash(c.w))try{c.w=this.replay(c.text,j.entries,strict);entries=j.entries;}catch(e){this.error('journal replay',e);c.w=loadWorld(c.text);}
    recovered.push({...c,entries});
   }
   // Journal-bound progress wins over an unbound staged snapshot at an equal day.
   recovered.sort((a,b)=>b.w.day-a.w.day||b.entries.length-a.entries.length||['.pending','','.backup'].indexOf(a.suffix)-['.pending','','.backup'].indexOf(b.suffix));
   const best=recovered[0];if(!best)throw new Error('No valid local snapshot; download diagnostics or import a save.');
+  // What an earlier release wrote is not continued: the next action starts from a snapshot of its own.
+  if(best.entries.length&&!strict){this.active=null;this.world=null;this.last=null;return {world:best.w,source:best.suffix||'current',entries:best.entries.length,errors:structuredClone(this.errors)};}
   const start=loadWorld(best.text);this.active={text:best.text,base:hash(start),baseDay:start.day,entries:best.entries};this.world=best.w;this.last=null;
   return {world:best.w,source:best.suffix||'current',entries:best.entries.length,errors:structuredClone(this.errors)};
  }
@@ -110,7 +118,7 @@ export class LocalRecovery{
  }
  /** Stores the journal of a snapshot under one checksum: an entry carries none of its own. */
  write({base},entries){
-  const encoded=JSON.stringify({version:2,base,entries,checksum:canonicalHash({base,entries})});if(encoded.length>LIMIT)throw new Error('Journal size limit; save a snapshot before continuing');
+  const encoded=JSON.stringify({version:2,release:RELEASE,base,entries,checksum:canonicalHash({release:RELEASE,base,entries})});if(encoded.length>LIMIT)throw new Error('Journal size limit; save a snapshot before continuing');
   this.storage.setItem(this.key+'.journal',encoded);
  }
  /** Writes the operation down, then does it. A replay does the same from the same snapshot; every SEAL days or entries a hash proves it. */

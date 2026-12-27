@@ -75,8 +75,16 @@ test('a journal of 4.4 and before still opens, and goes on in the new form',()=>
  const s=new Storage(),w=createWorld(240),r=new LocalRecovery(s,key);r.checkpoint(w);const entries=[];
  for(const op of [{kind:'advance',days:2},{kind:'command',command:{type:'tax',rate:12}}]){const entry={seq:entries.length,before:stateHash(w),op};if(op.kind==='advance')advance(w,op.days);else command(w,op.command);entry.after=stateHash(w);entry.checksum=canonicalHash(entry);entries.push(entry);}
  s.setItem(key+'.journal',JSON.stringify({version:1,base:r.active.base,entries}));const next=new LocalRecovery(s,key),found=next.recover();assert.equal(found.errors.length,0);assert.equal(stateHash(found.world),stateHash(w));
- next.execute(found.world,{kind:'advance',days:3});const last=new LocalRecovery(s,key).recover();assert.equal(last.entries,3);assert.equal(stateHash(last.world),stateHash(found.world));
+ next.execute(found.world,{kind:'advance',days:3});const last=new LocalRecovery(s,key).recover();assert.equal(last.entries,1,'from a snapshot of its own');assert.equal(stateHash(last.world),stateHash(found.world));
  s.setItem(key+'.journal',JSON.stringify({version:1,base:r.active.base,entries:entries.map(({checksum,...x})=>x)}));assert.equal(new LocalRecovery(s,key).recover().world.day,0);
+});
+test('a journal written under the rules of an earlier release is played on under those of today',()=>{
+ const s=new Storage(),w=createWorld(240),r=new LocalRecovery(s,key);r.checkpoint(w);const entries=[];let before=stateHash(w);
+ for(const days of [2,3]){const entry={seq:entries.length,before,op:{kind:'advance',days},after:canonicalHash({elsewhere:days})};entry.checksum=canonicalHash(entry);before=entry.after;entries.push(entry);}
+ const put=list=>s.setItem(key+'.journal',JSON.stringify({version:1,base:r.active.base,entries:list}));put(entries);
+ const next=new LocalRecovery(s,key),found=next.recover();assert.deepEqual([found.errors.length,found.world.day],[0,5]);
+ next.execute(found.world,{kind:'advance',days:1});assert.equal(new LocalRecovery(s,key).recover().world.day,6);
+ s.setItem(key,saveWorld(createWorld(240)));put([entries[0],{...entries[1],before:entries[0].before}]);assert.equal(new LocalRecovery(s,key).recover().world.day,0,'a broken chain is refused');
 });
 test('another campaign, begun in the same session, is not written into the journal of the first',()=>{
  const s=new Storage(),r=new LocalRecovery(s,key),first=createWorld(240),second=createWorld(241);r.execute(first,{kind:'advance',days:5});r.execute(second,{kind:'advance',days:2});

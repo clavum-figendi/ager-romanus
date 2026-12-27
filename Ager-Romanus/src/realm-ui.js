@@ -58,7 +58,7 @@ export const setRealmTab = t => { if (REALM_TABS.some(([id]) => id === t)) tab =
 
 /**
  * A button that issues one command. Refused, it is shut and says why beside it. In a governed town an order that belongs to
- * somebody else is not drawn at all: the page says once whose it is, and how he is asked (`OTHERS`, see realmPanel).
+ * somebody else is not drawn at all: the page says once whose it is, and how he is asked (`OTHERS`, see realmPanel and census).
  */
 function button(w, cmd, attributes, inner, cls, v = validateCommand(w, cmd)) {
   if (!v.ok && w.constitution && ['NO_OFFICE', 'NO_DECREE', 'ENVOYS'].includes(v.code)) { if (!OTHERS.has(v.message)) OTHERS.set(v.message, cmd); return ''; }
@@ -372,7 +372,7 @@ export const subjectVillages = (w, r) => r.peoples.map((p, i) => ({ p, d: people
 export function census(w, r) {
   const latin = civicStatus(w) === 'latin', groups = w.society.groups.filter(g => g.count > 0), total = groups.reduce((k, g) => k + g.count, 0), g = incolae(w), leave = enrolLeave(w);
   const voters = groups.filter(x => populationRights(w, x)?.ballot).reduce((k, x) => k + x.count, 0);
-  const enrol = [10, 20, 40].map(count => act(w, { type: 'realm.enrol', count }, 'people', `Enrol ${tally(count, 'households')} · ${tally(count * ENROL_FEE, 'coins')}`)).join('');
+  OTHERS = new Map(); const enrol = [10, 20, 40].map(count => act(w, { type: 'realm.enrol', count }, 'people', `Enrol ${tally(count, 'households')} · ${tally(count * ENROL_FEE, 'coins')}`)).join('');
   // A Sicilian city is no colony: its people are citizens of their own town and foreigners at Rome, and Rome's senate enrols nobody there.
   if (institutionalProfile(w) === 'provincial-city') return `<article class="rl-card rl-wide">${ico('rome', 30)}<strong>A tithe-paying city of Sicily</strong>
      <small>Its people are citizens of their own city, under their own laws, council and courts; at Rome they are foreigners. The city owes a tenth of its grain each year under the law of Hiero, which Rome kept when it took the island (Cicero, Against Verres 2.3.12–15).</small>
@@ -382,5 +382,5 @@ export function census(w, r) {
      <b class="rl-badge">${n(voters)} of ${tally(n(total), 'households')} vote</b></article>
     ${g ? `<article class="rl-card rl-wide">${ico('people', 30)}<strong>Enrol resident foreigners</strong>
      <small>${n(g.count)} free households live in the town without its citizenship: they pay, they labour on its works, and they do not vote. Written into the register they become ${latin ? 'colonists of Latin right' : 'Roman citizens of the colony'}: the vote of the people weighs more, the dilectus gains men (defence +1 for every 20, to 10), and the old colonists resent sharing. Only the senate can allow it: ${leave} influence each time. Cosa had to ask in 197 before it could enrol a thousand (Livy 33.24).</small>
-     <div class="rl-acts">${enrol}</div>${r.enrolled ? `<b class="rl-badge">${n(r.enrolled)} enrolled so far</b>` : ''}</article>` : ''}`;
+     ${othersBusiness(w)}<div class="rl-acts">${enrol}</div>${r.enrolled ? `<b class="rl-badge">${n(r.enrolled)} enrolled so far</b>` : ''}</article>` : ''}`;
 }

@@ -238,6 +238,8 @@ const SUN = Object.freeze({
 });
 /** What a town now settles for itself, and may settle otherwise than the record, is not also told as news. */
 const OWN_STORY = Object.freeze({ 'placentia-218': ['placentia-sacked'], 'fregellae-209': ['fregellae-razed'], 'paestum-273': ['paestum-paterae', 'paestum-ships'], 'alba-fucens-303': ['alba-refuses', 'alba-punished'], 'sicily-agyrium': ['verres-trial'] });
+/** Dates that 4.4 gave, and its saves still hold. */
+const FORMER_DATES = Object.freeze({ 'corinth-refounded': { yearBCE: 44, at: 30 } });
 const byDate = (a, b) => when(b).yearBCE - when(a).yearBCE || when(a).at - when(b).at, when = e => ({ yearBCE: e.yearBCE, at: e.at, ...SUN[e.id] });
 const localLists = new Map();
 /** The dated entries of a campaign's own town, in the order in which it hears them. */
@@ -247,8 +249,8 @@ export function localChronicle(w) {
   return list;
 }
 /** When an entry happened, in days of this campaign, and how many days later or earlier the town hears of it. A governed town hears of everything as fast as a letter: from two to eight days. */
-export function chronicleTiming(w, e) {
-  const { yearBCE, at } = w.options.constitutionRevision ? when(e) : e, scheduledDay = (w.startYearBCE - yearBCE) * YEAR + at;
+export function chronicleTiming(w, e, former = false) {
+  const { yearBCE, at } = former && FORMER_DATES[e.id] || (w.options.constitutionRevision ? when(e) : e), scheduledDay = (w.startYearBCE - yearBCE) * YEAR + at;
   if (w.options.constitutionRevision) return { scheduledDay, jitter: 2 + roll(w, 'news-travels', yearBCE * YEAR + at, 7) };
   return { scheduledDay, jitter: w.historyMode !== 'grounded' ? 0 : e.places ? roll(w, 'living-local-news', localChronicle(w).indexOf(e), 41) - 20 : roll(w, 'living-news', CHRONICLE.indexOf(e), 41) - 20 };
 }

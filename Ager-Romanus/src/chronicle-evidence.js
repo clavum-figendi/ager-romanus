@@ -221,7 +221,7 @@ export function validateChronicleProvenance(w, value, entries, timing, requireSt
   requireState(evidenceProfileOf(w) === EVIDENCE_PROFILE && value.profile === EVIDENCE_PROFILE && value.version === CHRONICLE_EVIDENCE_VERSION, 'chronicle provenance version');
   const entry = entries.find(e => e.id === value.eventId);
   requireState(Boolean(entry), 'chronicle provenance event');
-  const { scheduledDay, jitter } = timing(w, entry);
+  const now = timing(w, entry), { scheduledDay, jitter } = now.scheduledDay === value.scheduledDay ? now : timing(w, entry, true);
   requireState(value.claimId === chronicleClaim(entry).id && value.scheduledDay === scheduledDay, 'chronicle provenance claim');
   requireState(value.jitter === jitter, 'chronicle provenance jitter');
   requireState(Number.isSafeInteger(value.reportedDay) && value.reportedDay >= 0 && value.reportedDay <= w.day && (w.options.constitutionRevision || value.reportedDay % 30 === 0) && value.reportedDay >= scheduledDay + value.jitter, 'chronicle provenance report day');

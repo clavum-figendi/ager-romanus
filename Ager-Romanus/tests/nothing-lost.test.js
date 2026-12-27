@@ -22,7 +22,7 @@ test('the Civic registers of a governed town hold every ledger but the older off
   const w = startCampaign('colony'), html = societyPanel(w), ledgers = [...html.matchAll(/data-ledger="(\w+)"/g)].map(m => m[1]);
   assert.deepEqual(ledgers, ['service', 'households', 'land', 'rites', 'letters']); assert.match(html, /Comitia at Rome/); assert.match(html, /Dilectus/); assert.match(html, /Consular elections/);
   for (const type of ['readiness', 'charity', 'landSale', 'lease', 'credit', 'ritual', 'calendar', 'enquire', 'negotiate']) assert.match(html, new RegExp(`data-society-command="${type}"`), type);
-  assert.match(html, /realm\.enrol/); assert.doesNotMatch(html, /undefined|NaN|at ostia/); assert.deepEqual(commandFromFields('comitia', { fund: 'family' }), { type: 'governance.comitia', fund: 'family' });
+  assert.match(html, /Enrol resident foreigners/); assert.match(html, /Nobody here does this; the Roman senate decides/, 'no button that would be refused'); assert.doesNotMatch(html, /undefined|NaN|at ostia/); assert.deepEqual(commandFromFields('comitia', { fund: 'family' }), { type: 'governance.comitia', fund: 'family' });
   assert.match(societyPanel(startCampaign('narbo-118')), /across the sea, and nobody goes/); assert.match(html, /Ostia owes no men/);
 });
 test('a house may pay the journey to the vote at Rome, and then the town is noticed', () => {
