@@ -1,6 +1,7 @@
 // Standing grass round the eye: a square of tufts that goes with the walker, each planted at its own spot of ground, so
 // that the meadow stays where it is while only the near part of it is drawn. Trodden yards, streets and tilth stay bare.
 import * as THREE from 'three';
+import {streetCore} from './street-detail.js';
 
 const CELL = .031;
 function tuft() {
@@ -18,20 +19,52 @@ function tuft() {
 /** `ground` holds the shared uniforms of the terrain (scene-art.js); `reach` in parcels. */
 export function createTurf(map, heights, ground, { time, reach = 1.9, crops = new Map() }) {
   const side = Math.ceil(reach / CELL) * 2, geometry = tuft(); geometry.instanceCount = side * side;
+  const slots=new THREE.InstancedBufferAttribute(new Float32Array(side*side*2),2).setUsage(THREE.DynamicDrawUsage);
+  geometry.setAttribute('slot',slots);
   const relief = new THREE.DataTexture(heights, map.width + 1, map.height + 1, THREE.RedFormat, THREE.FloatType), cover = new Uint8Array(map.width * map.height * 2);
   // Red: how thickly wild grass stands on a parcel. Green: corn, which fills its parcel to the balk.
   map.tiles.forEach((t, i) => { cover[i * 2] = t.terrain === 'water' || t.terrain === 'field' || t.road || t.building ? 0 : t.ground ? 90 : t.terrain === 'hill' ? 150 : 255; cover[i * 2 + 1] = t.terrain === 'field' && !t.building && !t.road && !['olives', 'grapes'].includes(crops.get(t.estateId)) ? 255 : 0; });
   const sward = new THREE.DataTexture(cover, map.width, map.height, THREE.RGFormat); sward.magFilter = sward.minFilter = THREE.LinearFilter; relief.needsUpdate = sward.needsUpdate = true;
-  const uniforms = { ...ground, relief: { value: relief }, sward: { value: sward }, focus: { value: new THREE.Vector2() }, turfReach: { value: reach }, windTime: time, side: { value: side } };
+  const uniforms = { ...ground, relief: { value: relief }, sward: { value: sward }, focus: { value: new THREE.Vector2() }, turfReach: { value: reach }, windTime: time };
+  const frustum=new THREE.Frustum(), projection=new THREE.Matrix4(), stride=Math.ceil(reach+CELL)*2+5;
+  function select(x,z,camera){
+    const cx=Math.floor(x/CELL),cz=Math.floor(z/CELL);
+    const ox=Math.floor(x)-(stride>>1),oz=Math.floor(z)-(stride>>1);
+    const wasm=streetCore(), ptr=wasm.meadow_input(stride);
+    const data=new Float32Array(wasm.memory.buffer,ptr,24+stride*stride*4);
+    if(camera){
+      frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+      for(let i=0;i<6;i++){
+        const p=frustum.planes[i];
+        p.normal.toArray(data,i*4); data[i*4+3]=p.constant;
+      }
+    }else data.fill(0,0,24);
+    // A compact window keeps this independent of province size. Outside
+    // the map repeat the edge texels, as the GPU's ClampToEdge does.
+    let at=24;
+    for(let j=oz;j<oz+stride;j++)for(let i=ox;i<ox+stride;i++){
+      const u=Math.max(0,Math.min(map.width-1,i)),v=Math.max(0,Math.min(map.height-1,j));
+      const k=v*map.width+u,a=k+v,b=a+map.width+1;
+      data[at++]=cover[2*k];data[at++]=cover[2*k+1];
+      data[at++]=Math.min(heights[a],heights[a+1],heights[b],heights[b+1]);
+      data[at++]=Math.max(heights[a],heights[a+1],heights[b],heights[b+1]);
+    }
+    const start=wasm.meadow_select(cx,cz,side,CELL,reach,ox,oz,stride);
+    geometry.instanceCount=wasm.meadow_count();
+    const n=2*geometry.instanceCount;
+    if(n){
+      slots.array.set(new Float32Array(wasm.memory.buffer,start,n));
+      slots.clearUpdateRanges();slots.addUpdateRange(0,n);slots.needsUpdate=true;
+    }
+  }
   const material = new THREE.MeshStandardMaterial({ roughness: .95, side: THREE.DoubleSide });
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, uniforms);
-    shader.vertexShader = `attribute vec2 tip;uniform sampler2D relief,sward,townShade;uniform vec2 focus,townSize;uniform float turfReach,windTime,season,snow,arid,side,yearDay;uniform vec3 landTint;varying vec3 blade;
+    shader.vertexShader = `attribute vec2 tip,slot;uniform sampler2D relief,sward,townShade;uniform vec2 focus,townSize;uniform float turfReach,windTime,season,snow,arid,yearDay;uniform vec3 landTint;varying vec3 blade;
 float gH(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 float gN(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gH(i),gH(i+vec2(1,0)),f.x),mix(gH(i+vec2(0,1)),gH(i+vec2(1,1)),f.x),f.y);}
 float lie(vec2 p){ivec2 i=ivec2(floor(p));vec2 f=p-vec2(i);return mix(mix(texelFetch(relief,i,0).r,texelFetch(relief,i+ivec2(1,0),0).r,f.x),mix(texelFetch(relief,i+ivec2(0,1),0).r,texelFetch(relief,i+1,0).r,f.x),f.y);}
 ${shader.vertexShader.replace('#include <begin_vertex>', `
- vec2 slot=floor(focus/${CELL})+vec2(mod(float(gl_InstanceID),side),floor(float(gl_InstanceID)/side))-side*.5;
  float own=gH(slot),kin=gH(slot+31.7);vec2 at=(slot+vec2(own,kin))*${CELL};
  vec2 uv0=at/townSize;ivec2 plot=clamp(ivec2(at),ivec2(0),ivec2(townSize)-1);float corn=texelFetch(sward,plot,0).g;
  // Corn is drilled along the furrows of the ground beneath it.
@@ -58,7 +91,13 @@ ${shader.vertexShader.replace('#include <begin_vertex>', `
   return {
     mesh, reach,
     /** Moves the square to the eye; nothing is drawn when `x` is null. */
-    follow(x, z) { mesh.visible = x !== null; if (mesh.visible) uniforms.focus.value.set(x, z); },
+    follow(x,z,camera) {
+      mesh.visible=x!==null;
+      if(!mesh.visible)return;
+      uniforms.focus.value.set(x,z);
+      select(x,z,camera);
+      mesh.visible=geometry.instanceCount>0;
+    },
     dispose() { geometry.dispose(); material.dispose(); relief.dispose(); sward.dispose(); }
   };
 }

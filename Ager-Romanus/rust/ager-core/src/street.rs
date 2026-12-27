@@ -523,9 +523,148 @@ pub fn surface() -> *const u8 {
     })
 }
 
+// The turf vertex shader grows seven blades at every slot. Reject a slot
+// only when all its blades are outside the view or necessarily have size
+// zero. Leave the shader in charge of jitter, filtering, sowing and wind.
+#[derive(Default)]
+struct Meadow {
+    // Six world-space frustum planes, then [grass, grain, min_y, max_y]
+    // for the local parcels with a halo for the texture's bilinear taps.
+    input: Vec<f32>,
+    slots: Vec<[f32; 2]>,
+}
+impl Meadow {
+    fn select(
+        &mut self,
+        cx: i32,
+        cz: i32,
+        side: i32,
+        cell: f32,
+        reach: f32,
+        ox: i32,
+        oz: i32,
+        stride: usize,
+    ) {
+        self.slots.clear();
+        let stride = stride.min(32);
+        if stride < 3 || self.input.len() != 24 + stride * stride * 4 {
+            return;
+        }
+        let (planes, plots) = self.input.split_at(24);
+        for j in -side / 2..side / 2 {
+            let z = (cz + j) as f32 * cell;
+            for i in -side / 2..side / 2 {
+                let x = (cx + i) as f32 * cell;
+                // The focus and seed can each lie anywhere within their
+                // respective cells. Corn can shift another furrow across.
+                let dx = i as f32 * cell;
+                let dz = j as f32 * cell;
+                if dx * dx + dz * dz > (reach + cell * 1.5 + 0.13).powi(2) {
+                    continue;
+                }
+                let u = (x.floor() as i32 - ox) as usize;
+                let v = (z.floor() as i32 - oz) as usize;
+                if u < 1 || u >= stride - 1 || v < 1 || v >= stride - 1 {
+                    continue;
+                }
+                let k = (v * stride + u) * 4;
+                // Dry parcels may still receive turf from a neighbour.
+                // Keep both sides of any boundary touched by a jittered seed.
+                let wx = x - x.floor();
+                let wz = z - z.floor();
+                let left = k - if wx <= 0.501 { 4 } else { 0 };
+                let right = k + if wx + cell >= 0.499 { 4 } else { 0 };
+                let above = if wz <= 0.501 { stride * 4 } else { 0 };
+                let below = if wz + cell >= 0.499 { stride * 4 } else { 0 };
+                let mut live = false;
+                let mut low = f32::INFINITY;
+                let mut high = f32::NEG_INFINITY;
+                for row in (left - above..=left + below).step_by(stride * 4) {
+                    for p in (row..=row + (right - left)).step_by(4) {
+                        live |= plots[p] > 0. || plots[p + 1] > 0.;
+                        low = low.min(plots[p + 2]);
+                        high = high.max(plots[p + 3]);
+                    }
+                }
+                if !live {
+                    continue;
+                }
+                // Generous envelope for the tallest ripe corn, including
+                // lean, the furrow offset, and the full excursion of wind.
+                if planes.chunks_exact(4).any(|p| {
+                    let y = if p[1] >= 0. { high } else { low };
+                    x * p[0] + y * p[1] + z * p[2] + p[3] < -0.37
+                }) {
+                    continue;
+                }
+                self.slots.push([(cx + i) as f32, (cz + j) as f32]);
+            }
+        }
+    }
+}
+thread_local! { static MEADOW: RefCell<Meadow> = RefCell::new(Meadow::default()); }
+#[unsafe(no_mangle)]
+pub fn meadow_input(stride: usize) -> *mut f32 {
+    MEADOW.with_borrow_mut(|m| {
+        m.input.resize(24 + stride.min(32).pow(2) * 4, 0.);
+        m.input.as_mut_ptr()
+    })
+}
+#[unsafe(no_mangle)]
+pub fn meadow_select(
+    cx: i32,
+    cz: i32,
+    side: i32,
+    cell: f32,
+    reach: f32,
+    ox: i32,
+    oz: i32,
+    stride: usize,
+) -> *const f32 {
+    MEADOW.with_borrow_mut(|m| {
+        m.select(cx, cz, side.clamp(0, 256), cell, reach, ox, oz, stride);
+        m.slots.as_ptr().cast()
+    })
+}
+#[unsafe(no_mangle)]
+pub fn meadow_count() -> usize {
+    MEADOW.with_borrow(|m| m.slots.len())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn meadow_respects_visibility_but_keeps_bilinear_edges_and_corn() {
+        let mut m = Meadow {
+            input: vec![0.; 24 + 5 * 5 * 4],
+            slots: vec![],
+        };
+        let select = |m: &mut Meadow| m.select(0, 0, 32, 0.0625, 1., -2, -2, 5);
+        select(&mut m);
+        assert!(m.slots.is_empty());
+        let center = 24 + 12 * 4;
+        m.input[center] = 255.;
+        select(&mut m);
+        assert!(m.slots.contains(&[-7., 0.]));
+        assert!(!m.slots.contains(&[-15., 0.]));
+        m.input[center] = 0.;
+        m.input[center + 1] = 255.;
+        select(&mut m);
+        assert!(m.slots.contains(&[12., 1.]));
+        // A plant behind the plane but within sway distance stays visible.
+        m.input[0] = 1.;
+        m.input[3] = -0.5;
+        select(&mut m);
+        assert!(m.slots.contains(&[4., 1.]));
+        assert!(!m.slots.contains(&[0., 1.]));
+        m.input[3] = -2.;
+        select(&mut m);
+        assert!(m.slots.is_empty());
+        m.input.clear();
+        select(&mut m);
+        assert!(m.slots.is_empty());
+    }
     #[test]
     fn bounded_and_repeatable() {
         let mut s = Street::default();

@@ -167,7 +167,7 @@ export function createLighting(renderer) {
  /** The shadow map as it is: how it was cast, and when. */
  const cast={focus:new THREE.Vector3(),direction:new THREE.Vector3(),radius:0,at:-Infinity};
  /** The depth of everything on `layer` that casts a shadow, as the light sees it, into `into`. */
- function shadows(scene,into,layer){
+ function shadows(scene,into,layer,draw){
   const hidden=[],posed=[],background=scene.background;
   scene.traverseVisible(o=>{
    if(o.material && (!o.castShadow || o.material.transparent)){
@@ -186,7 +186,8 @@ export function createLighting(renderer) {
    scene.background=null;
    scene.overrideMaterial=depth;
    renderer.setRenderTarget(into);
-   renderer.render(scene,sunView);
+   if(draw)draw(sunView,()=>renderer.render(scene,sunView));
+   else renderer.render(scene,sunView);
   }finally{
    scene.overrideMaterial=null;
    scene.background=background;
@@ -199,7 +200,7 @@ export function createLighting(renderer) {
   * Draws the shadow map over `radius` parcels round `focus`. One not older than `lag` ms is left as it is while it still
   * covers the place under the same sun; `spare` widens it, so that a view may be moved some way over it.
   */
- function castShadows(scene,light,focus,radius,{lag=0,spare=1,layer}={}){
+ function castShadows(scene,light,focus,radius,{lag=0,spare=1,layer,draw}={}){
   const now=performance.now();direction.subVectors(light.position,light.target.position).normalize();
   if(now-cast.at<lag&&cast.layer===layer&&cast.radius>=radius+cast.focus.distanceTo(focus)&&cast.radius<radius*spare*1.8&&cast.direction.dot(direction)>.9995)return false;
   cast.at=now;cast.layer=layer;cast.focus.copy(focus);cast.direction.copy(direction);cast.radius=radius*spare;
@@ -209,11 +210,11 @@ export function createLighting(renderer) {
   sunView.right=sunView.top=cast.radius;
   sunView.updateProjectionMatrix();
   sunView.updateMatrixWorld();
-  shadows(scene,sun,layer);
+  shadows(scene,sun,layer,draw);
   return true;
  }
  /** The shadows of all that moves, under the sun of the last `castShadows`; answers with the depth by which a thing must stand clear of its own shadow. */
- function castMovers(scene){shadows(scene,movers,0);return cast.radius*3.2/(movers.width*sunView.far);}
+ function castMovers(scene,draw){shadows(scene,movers,0,draw);return cast.radius*3.2/(movers.width*sunView.far);}
  /** Draws one layer of the scene into `into`; the town, which comes first, clears it and brings the sky. */
  function layer({scene,camera,materialSet},into,which){
   const mask=camera.layers.mask,background=scene.background,clear=renderer.autoClear,time=materialSet.time.value;

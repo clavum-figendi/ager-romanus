@@ -17,6 +17,8 @@ test('the hosted game is a small page, one script and files that all exist', asy
   try {
     const size = await buildHosted(into), files = new Set(await readdir(join(into, 'play'))), page = await readFile(join(into, 'index.html'), 'utf8'), script = await readFile(join(into, page.match(/src="(play\/[^"]+\.js)"/)[1]), 'utf8');
     assert.ok(size.page < 500000 && size.script < 16000000, `${size.page} and ${size.script} bytes`);
+    const sculpt = page.match(/data-sculpt="play\/([0-9a-f]{16}\.js)"/)?.[1];
+    assert.ok(files.has(sculpt), 'the hosted street has a dedicated sculpting worker');
     const street = new Set();
     for (const clip of ['cart','ceramic','doves']) {
       const bytes = await readFile(new URL('../assets/street/'+clip+'.mp3',import.meta.url));

@@ -36,3 +36,11 @@ test('the asked-for quality is kept to, and the chip is left time for the page',
   const pace = new Pace({ gpu: INTEL }); assert.equal(pace.rest(true), 31); assert.equal(pace.rest(false), 15); feed(pace, 40, false, 5); assert.equal(pace.rest(true), 50);
   assert.equal(pace.lag, 2500); feed(pace, 200, true, 3); assert.equal(pace.lag, 6000); feed(pace, 2000, true, 2); feed(pace, 2000, true, 1); assert.ok(pace.lag <= 20000);
 });
+
+test('a moving street can use the next refresh after the fence clears', () => {
+  const pace = new Pace();
+  pace.done(29, true);
+  assert.equal(pace.rest(true, true), 0);
+  assert.equal(pace.rest(true), 29 * 1.25);
+  assert.equal(pace.rest(false), 29 * 1.25);
+});

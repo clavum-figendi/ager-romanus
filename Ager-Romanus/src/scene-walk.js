@@ -13,6 +13,7 @@ import { starField, skyMatrix, siderealTime, campaignYear, galacticPole } from '
 import { fencesOf } from './town-fabric.js';
 import { walkGround, arrival, standingAt } from './walk-path.js';
 import { skyOf, clamp } from './scene-model.js';
+import { streetVisibility } from './street-visibility.js';
 import { STILL } from './scene-lighting.js';
 
 /** Eye height of a standing adult, and the highest vantage the view can be raised to (about a tower's top). */
@@ -82,8 +83,10 @@ vec3 sky(vec3 d){
  float s=max(dot(d,sunDir),0.);
  c+=glow*(pow(s,48.)*.35+pow(s,900.)*1.4)*(1.-night)*sunlight;
  c+=discColor*smoothstep(.99990,.99996,s)*(1.-night)*step(-.02,sunDir.y)*(.25+.75*sunlight);
+ if(moonGlow>0.){
  float m=max(dot(d,moonDir),0.);
  c+=vec3(.5,.6,.85)*(pow(m,900.)*.16+pow(m,120.)*.05)*moonGlow;
+ }
  // The Milky Way: a pale, broken band along the galactic equator, seen only in full dark.
  if(night>.6){float b=dot(d,galaxy);c+=vec3(.55,.62,.8)*exp(-b*b*26.)*(.35+.65*valueNoise(d.xz*7.+d.y*5.))*.03*(night-.6)*2.5*smoothstep(0.,.25,d.y)*(1.-moonGlow*.7);}
  float k=cloudAt(d);
@@ -113,8 +116,7 @@ void main(){
  vec3 p=worldAt(st,d),ray=normalize(p-eye);
  vec3 c;
  if(d>=.999995){
-  c=sky(ray);
-  if(ray.y<0.)c=mix(horizon,horizon*.82,smoothstep(0.,.25,-ray.y));
+  c=ray.y<0.?mix(horizon,horizon*.82,smoothstep(0.,.25,-ray.y)):sky(ray);
  }else{
   c=texture2D(imageMap,st).rgb;
   float distance=length(p-eye);
@@ -159,8 +161,11 @@ void main(){
    float glint=pow(max(0.,dot(reflect(ray,n),sunDir)),48.);
    c=mix(c,c*.61+horizon*(.03+.48*puddle*pow(1.-abs(ray.y),3.))+glint*glow*.32,rain);
   }
-  float shade=shadow(p+n*texel*shadowReach*1.2)*sunlight;
-  shade*=1.-smoothstep(shadowReach*.7,shadowReach,distance);
+  float shade=0.;
+  if(distance<shadowReach && sunlight>0.){
+   shade=shadow(p+n*texel*shadowReach*1.2)*sunlight;
+   shade*=1.-smoothstep(shadowReach*.7,shadowReach,distance);
+  }
   if(groundClouds>0.)shade=1.-(1.-shade)*(1.-cloudShadow(p)*groundClouds);
   float amber=low*sunlight*warmth;
   c*=mix(vec3(1.12,1.046,.935)+amber*vec3(.2,.01,-.16),vec3(.36,.457,.59),shade);
@@ -285,6 +290,8 @@ export function createWalk(host) {
   // Resolve the shadows of people and posts where the player stands.
   const REACH = host.budget === 'economy' ? 6 : 10;
   let detail = null;
+  const visibility=streetVisibility();
+  const drawVisible=(eye,render)=>visibility.draw(eye,[host.landscape?.group,host.activity?.group,detail],render);
   const camera = new THREE.PerspectiveCamera(64, 1, .02, FAR); camera.rotation.order = 'YXZ'; camera.layers.enable(STILL);
   // Looking straight down on the walker: decides which figures are alive (scene-activity.js culls by an orthographic view).
   const survey = new THREE.OrthographicCamera(-44, 44, 44, -44, .1, 400); survey.rotation.set(-Math.PI / 2, 0, 0);
@@ -460,8 +467,8 @@ export function createWalk(host) {
       detail?.follow(state.x, state.z);
       host.landscape?.updateView?.(survey, { x: state.x, z: state.z, reach: FLORA }, host.pace.at);
       host.standGrass(state.x + forward.x * 1.1, state.z + forward.z * 1.1);
-      lighting.castShadows(host.scene, light, focus, REACH, host.pace.at.kept ? { lag: host.pace.lag, spare: 1.12, layer: STILL } : {});
-      uniforms.moverBias.value = host.pace.at.kept ? lighting.castMovers(host.scene) : 0; uniforms.moverTexel.value = lighting.moverTexel;
+      lighting.castShadows(host.scene, light, focus, REACH, host.pace.at.kept ? { lag: host.pace.lag, spare: 1.12, layer: STILL, draw: drawVisible } : { draw: drawVisible });
+      uniforms.moverBias.value = host.pace.at.kept ? lighting.castMovers(host.scene,drawVisible) : 0; uniforms.moverTexel.value = lighting.moverTexel;
       uniforms.texel.value = 1 / lighting.size; uniforms.bias.value = lighting.sunView.right * 3.2 / (lighting.size * lighting.sunView.far);
       uniforms.wet.value = weather === 'storm' ? 1 : weather === 'rain' ? .74 : 0;
       uniforms.toSun.value.multiplyMatrices(lighting.sunView.projectionMatrix, lighting.sunView.matrixWorldInverse);
@@ -487,7 +494,7 @@ export function createWalk(host) {
       // laid over them by the lighting pass, so they go into the picture in a deeper tone.
       const hills = host.horizon?.group.children.find(c => c.name === 'horizon'), paled = hills?.material.color.clone();
       hills?.material.color.multiply(HILLS);
-      try { webgl.setRenderTarget(lighting.frame); webgl.render(host.scene, camera); } finally { if (hills) hills.material.color.copy(paled); }
+      try { webgl.setRenderTarget(lighting.frame); drawVisible(camera,()=>webgl.render(host.scene, camera)); } finally { if (hills) hills.material.color.copy(paled); }
       const stats = { ...webgl.info.render };
       webgl.setRenderTarget(null); webgl.render(quad, camera);
       const clear = webgl.autoClear; webgl.autoClear = false;

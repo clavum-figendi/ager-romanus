@@ -18,8 +18,10 @@ for(const block of document.querySelectorAll('script[data-bytes][data-mime]')){
 }
 const core=document.getElementById('ager-wasm-core');
 if(core)core.readCore=()=>inflateSync(bytes(core));
-const background=document.getElementById('ager-background');
-if(background)background.readText=()=>new TextDecoder().decode(inflateSync(bytes(background)));
+for(const id of ['ager-background','ager-sculpt']){
+ const worker=document.getElementById(id);
+ if(worker)worker.readText=()=>new TextDecoder().decode(inflateSync(bytes(worker)));
+}
 const block=document.getElementById('ager-js');
 const script=document.createElement('script');
 script.textContent=new TextDecoder().decode(inflateSync(bytes(block)));

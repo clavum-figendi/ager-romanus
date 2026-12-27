@@ -2,9 +2,11 @@
 // walker, and under the eye when the map is close, the same actors, at the same places and about the same business, are
 // shown as sculpted bodies (stage/creatures.js). Presentation only.
 import * as THREE from 'three';
-import { Poses, bodyMaterial, troop, part, sculpt, placed, weld } from './stage/sculpt.js';
-import { HEADS, PAINTED_HAIR, streetHair, wholeHead } from './stage/heads.js';
-import { bodyRig, person, horseRig, horseShape, oxShape, sheepShape, goatShape, dogShape, choreography, amble } from './stage/creatures.js';
+import { Poses, bodyMaterial, troop, part } from './stage/sculpt.js';
+import { HEADS, PAINTED_HAIR } from './stage/heads.js';
+import { bodyRig, horseRig, choreography, amble } from './stage/creatures.js';
+import { streetShape, COVERED, BEASTS } from './stage/street-shapes.js';
+import { shapeQueue } from './stage/shape-queue.js';
 import { headGeometry, faceMap } from './portrait-mesh.js';
 import { STREET_MEDIA } from './street-media.js';
 import { ADULT_HEIGHT } from './scene-scale.js';
@@ -18,12 +20,7 @@ const DOING = { seller: 'sermo', customer: 'listen', candidate: 'contentio', pet
 /** How each load is carried, and how much slower. */
 const GAIT = { baiulus: ['bear', .85], saccarius: ['stoop', .72], aquaria: ['balance', .8], corbularia: ['basket', .95], senex: ['lean', .62] };
 const GRACES = 'stand walk listen sermo contentio clap acclaim haul hoe ride guard march strike bear stoop balance basket lean'.split(' ');
-const PEOPLE = ['tunica', 'toga', 'palla', 'miles', 'bellator', 'legionary', 'rusticus', 'paenula', 'himation', 'chiton', 'punicus', 'bracatus', 'sagatus', 'hastatus', 'veles', 'italicus', 'iberus', 'libycus', 'pirata', 'baiulus', 'saccarius', 'aquaria', 'corbularia', 'senex'], ARMED = new Set(['miles', 'legionary', 'hastatus', 'veles', 'bellator', 'italicus', 'iberus', 'libycus', 'pirata']);
-/** Hats and veils carry their own sculpted silhouette. Keep separate locks clear of them. */
-const COVERED = new Set(['rusticus', 'paenula', 'punicus', 'veles', 'palla', 'corbularia', 'bracatus', 'miles', 'legionary', 'hastatus', 'bellator', 'italicus', 'iberus', 'libycus']);
-/** Shape, height at the withers in metres as it is modelled and as it stands. */
-const BEASTS = { mule: [horseShape, 1.42, 1.33], ass: [horseShape, 1.42, 1.06], ox: [oxShape, 1.42, 1.36], cattle: [oxShape, 1.42, 1.3], sheep: [sheepShape, 1.32, .68], goat: [goatShape, 1.4, .72], dog: [dogShape, 1.3, .58], wolf: [dogShape, 1.3, .78] };
-
+const ARMED = new Set(['miles', 'legionary', 'hastatus', 'veles', 'bellator', 'italicus', 'iberus', 'libycus', 'pirata']);
 const NEIGHBOURS = {fringe:0, curls:1, boy:2, kerchief:3, plait:4, girl:5};
 function neighbourMap(redraw) {
   if (typeof Image === 'undefined') return new THREE.Texture();
@@ -31,25 +28,6 @@ function neighbourMap(redraw) {
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 4;
   return map;
-}
-
-// Weld the fittings onto their bones once. No extra draws per sandal or pin.
-function dressedBody(kind, cell) {
-  const body = person(kind, cell, true), fittings = [];
-  if (['palla','toga','himation','corbularia'].includes(kind)) {
-    fittings.push(part(new THREE.TorusGeometry(.023,.005,5,14),1,['#cd994a'],placed(.129,1.421,.096)),
-      part(new THREE.SphereGeometry(1,10,6),1,['#805032'],placed(.129,1.421,.096,0,0,0,.018,.018,.011)));
-  }
-  if (['tunica','toga','himation','senex','baiulus','saccarius','aquaria'].includes(kind)) {
-    for (const sign of [-1,1]) {
-      const bone = sign>0 ? 8 : 10, x = sign*.1;
-      fittings.push(part(new THREE.SphereGeometry(1,10,6),bone,['#482b1b'],placed(x,.014,.047,0,0,0,.049,.015,.12)));
-      for (const tilt of [-.3,.3]) fittings.push(part(new THREE.TorusGeometry(.04,.005,4,10),bone,['#865637'],
-        placed(x,.104,-.01,Math.PI/2,tilt,0,1.02,1.12,1)));
-      fittings.push(part(new THREE.TorusGeometry(.038,.007,4,10,Math.PI),bone,['#8b5a35'],placed(x,.028,.08,0,0,0,1.1,1.1,1.4)));
-    }
-  }
-  return fittings.length ? weld(body.clone(), ...fittings) : body;
 }
 
 /**
@@ -64,16 +42,21 @@ export function createCompany(scene, fine, crowd = 120, { world = null, art = nu
   const gait = new Poses(horseRig(), HERD), hide = bodyMaterial(gait, { roughness: .78, cloth: false });
   // The street's own pass draws the shadows from depth alone: the bodies keep their poses in it.
   for (const skin of [cloth, face, localFace, hide]) skin.material.allowOverride = false;
-  // A body is sculpted the first time somebody needs it.
-  const makers = { ...Object.fromEntries(PEOPLE.flatMap(kind => [[kind, () => [person(kind, fine ? .05 : .075, !COVERED.has(kind)), cloth, crowd]], [`${kind}+`, () => [dressedBody(kind, fine ? .028 : .038), cloth, 14]]])), ...Object.fromEntries(Object.entries(BEASTS).map(([kind, [shape]]) => [kind, () => [shape(fine ? .042 : .06), hide, HERD]])) };
-  // Each head three ways: whole, for those a few steps off; the painted face; and what stands out from the face.
-  for (const [name, { look, build, size = 1 }] of Object.entries(HEADS)) {
-    makers[`whole ${name}`] = () => [sculpt(wholeHead(name), fine ? .017 : .026), cloth, crowd];
-    const index = NEIGHBOURS[name], street = index !== undefined;
-    makers[`face ${name}`] = () => { const g = headGeometry(index ?? look, fine, {...build, street}), { uv } = g.attributes, head = part(g, 2, ['#ffffff', 4], new THREE.Matrix4().makeTranslation(0, 1.53 + .023 * size, .005).scale(new THREE.Vector3(size, size, size))); head.setAttribute('uv', uv); return [head, street ? localFace : face, 16]; };
-    makers[`hair ${name}`] = () => [streetHair(name, fine ? .009 : .013), cloth, 16];
+  const pending = shapeQueue(fine, pools);
+  function make(key) {
+    if (key.startsWith('face ')) {
+      const name = key.slice(5), { look, build, size = 1 } = HEADS[name];
+      const index = NEIGHBOURS[name], street = index !== undefined;
+      const g = headGeometry(index ?? look, fine, {...build, street}), { uv } = g.attributes;
+      const head = part(g, 2, ['#ffffff', 4], new THREE.Matrix4().makeTranslation(0, 1.53 + .023 * size, .005).scale(new THREE.Vector3(size, size, size)));
+      head.setAttribute('uv', uv);
+      return [head, street ? localFace : face, 16];
+    }
+    const shape = pending.take(key) ?? streetShape(key, fine);
+    if (BEASTS[key]) return [shape, hide, HERD];
+    return [shape, cloth, key.endsWith('+') ? 14 : key.startsWith('hair ') ? 16 : crowd];
   }
-  const pool = key => { if (!pools[key]) { const [shape, skin, count] = makers[key](), mesh = pools[key] = troop(shape, skin, count); mesh.count = 0; mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); group.add(mesh); shape.dispose(); } return pools[key]; };
+  const pool = key => { if (!pools[key]) { const [shape, skin, count] = make(key), mesh = pools[key] = troop(shape, skin, count); mesh.count = 0; mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); group.add(mesh); shape.dispose(); } return pools[key]; };
   scene.add(group);
   const local = new THREE.Matrix4(), at = new THREE.Matrix4(), size = new THREE.Vector3(), spot = new THREE.Vector3(), turn = new THREE.Quaternion(), upright = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), counts = {}, adult = ADULT_HEIGHT / 1.78;
   const put = (key, row, dress) => {
@@ -103,7 +86,23 @@ export function createCompany(scene, fine, crowd = 120, { world = null, art = nu
     if (camera) frustum.setFromProjectionMatrix(local.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     for (const key of Object.keys(counts)) counts[key] = 0;
     strides = 0; for (const mesh of fleet.values()) mesh.count = 0;
+    pending.begin();
     for (const a of actors) {
+      if (camera && (a.bodies || a.beasts) && !a.asleep && a.visible !== false && a.matrix) {
+        const distance = spot.setFromMatrixPosition(a.matrix).distanceTo(eye);
+        if (distance < COMPANY_REACH + 2) {
+          const { people, team } = settled(a);
+          for (const { kind, head } of people) {
+            pending.offer(kind, distance);
+            if (!COVERED.has(kind)) pending.offer(`whole ${head}`, distance);
+            if (distance < CLOSE + 2) {
+              pending.offer(`${kind}+`, distance);
+              if (!COVERED.has(kind)) pending.offer(`hair ${head}`, distance);
+            }
+          }
+          for (const { kind } of team) pending.offer(kind, distance);
+        }
+      }
       if (!a.near) continue;
       a.matrix.decompose(spot, turn, size);
       if (camera) {
@@ -135,6 +134,7 @@ export function createCompany(scene, fine, crowd = 120, { world = null, art = nu
       // A dog goes with the flock.
       if (a.kind === 'sheep' && s % 7 === 2 && strides < HERD) { const i = strides, dog = beastFor(manners, 'ass', s); place(.32, 0, .1, .58 / 1.3 * adult * (.85 + .3 * (s % 5) / 5)); if (put('dog', i, [dog.dress[0], dog.dress[2]])) { strides++; gait.set(i, amble(time * .9 + s, .5)); } }
     }
+    pending.finish();
     for (const mesh of fleet.values()) { mesh.visible = mesh.count > 0; if (mesh.visible) { mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true; } }
     for (const [key, mesh] of Object.entries(pools)) {
       mesh.count = counts[key] ?? 0; mesh.visible = mesh.count > 0;
@@ -143,6 +143,7 @@ export function createCompany(scene, fine, crowd = 120, { world = null, art = nu
   }
   return {
     group, update, key: manners.key, get counts() { return { ...counts }; },
-    dispose() { scene.remove(group); for (const mesh of fleet.values()) mesh.dispose(); for (const mesh of Object.values(pools)) { mesh.geometry.dispose(); mesh.dispose(); } for (const { material, depth } of [cloth, face, localFace, hide]) { material.map?.dispose(); material.dispose(); depth.dispose(); } poses.texture.dispose(); gait.texture.dispose(); }
+    get prepared() { return pending.hits; },
+    dispose() { pending.stop(); scene.remove(group); for (const mesh of fleet.values()) mesh.dispose(); for (const mesh of Object.values(pools)) { mesh.geometry.dispose(); mesh.dispose(); } for (const { material, depth } of [cloth, face, localFace, hide]) { material.map?.dispose(); material.dispose(); depth.dispose(); } poses.texture.dispose(); gait.texture.dispose(); }
   };
 }

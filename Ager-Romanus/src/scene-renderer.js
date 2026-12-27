@@ -150,9 +150,10 @@ export class Renderer{
    if(this.stale&&(this.paused||t>=this.restUntil))this.setWorld(this.world);
    if(this.lightPhase()!==null)this.applyLight();
    if(this.feedbackUntil){const f=(t-this.feedbackStart)/900;if(f>=1){this.feedbackMesh.visible=false;this.feedbackUntil=false;}else{this.feedbackMesh.scale.setScalar(1+f*.9);this.feedbackMaterial.opacity=(1-f)*.65;}this.touch();}
-   // At most thirty pictures a second, and never so many that the page has no share of the chip. A still scene is drawn only when dirty.
+   // Keep the map cadence when idle and indoors. Never submit two frames together.
    const free=this.gpuReady();// asked at every turn, or the wait below would be counted as the chip's own time
-   if(free&&this.dirty&&(this.lastDraw===undefined||t-this.lastDraw>this.pace.rest(active||afoot))&&!this.compiling){
+   const delay=this.pace.rest(active||afoot,moving&&!this.indoor);
+   if(free&&this.dirty&&(this.lastDraw===undefined||t-this.lastDraw>delay)&&!this.compiling){
     if(moving!==!!this.streetBusy&&this.software&&this.resolution!=='ultra'&&this.quality!=='low'){this.streetBusy=moving;this.resize();}
     this.meet();this.battlefield?.update(dt*(this.battlefield.live?1:active?1:0),this.walk?this.walk.camera.position:this.target,this.walk?0:this.span);this.followUnit();this.materialSet.time.value=this.art.cityArt.time.value=this.animationTime;this.draw(t);}
    if(active||afoot||this.streetBusy||this.feedbackUntil||this.dirty)this.scheduleFrame();
@@ -424,7 +425,7 @@ export class Renderer{
  /** A picture of the whole town is rare and its cost decides the level: look for its end more often than the screen does. */
  watch(){if(!this.destroyed&&this.gpuFence&&!this.contextLost&&!this.gpuReady())setTimeout(()=>this.watch(),4);}
  /** Fine grass and corn stand round (x, z), or nowhere; the coarser tufts of the open country give place to them. */
- standGrass(x,z){if(!this.turf)return;this.turf.follow(x,z);this.art.materials.flora.uniforms.clearing.value.set(x??0,z,x===null?0:this.turf.reach*.8);}
+ standGrass(x,z){if(!this.turf)return;this.turf.follow(x,z,this.walk?.camera);this.art.materials.flora.uniforms.clearing.value.set(x??0,z,x===null?0:this.turf.reach*.8);}
  draw(time=performance.now()){if(this.destroyed||this.contextLost||!this.gpuReady())return;const start=performance.now();if(!this.walk){this.landscape?.updateView?.(this.camera,null,this.pace.at);const close=this.span<3.6;this.standGrass(close?this.target.x:null,this.target.z);}
   this.tune();
   let town=true,owed=false;

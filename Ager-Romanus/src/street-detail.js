@@ -8,7 +8,7 @@ import {isRoad,neighbors,noise,snowDepth,visualFor} from './scene-model.js';
 import {hourTint} from './hour-tint.js';
 
 let wasm;
-function core(){
+export function streetCore(){
   if(!wasm){
     const data=Uint8Array.fromBase64?Uint8Array.fromBase64(bytes):Uint8Array.from(atob(bytes),c=>c.charCodeAt(0));
     wasm=new WebAssembly.Instance(new WebAssembly.Module(data)).exports;
@@ -79,7 +79,7 @@ export function streetSites(world,definitions,plan,ground,cx,cz,fine){
 }
 
 export function streetMesh(rows,fine,season){
-  const x=core(),n=Math.min(rows.length,2048),ptr=x.sites(n);
+  const x=streetCore(),n=Math.min(rows.length,2048),ptr=x.sites(n);
   const input=new Float32Array(x.memory.buffer,ptr,n*7);
   for(let i=0;i<n;i++)input.set(rows[i],i*7);
   const start=x.build(+fine,season);
@@ -88,7 +88,7 @@ export function streetMesh(rows,fine,season){
 }
 
 export function footingTexture(){
-  const x=core(),ptr=x.surface();
+  const x=streetCore(),ptr=x.surface();
   const t=new THREE.DataTexture(new Uint8Array(x.memory.buffer,ptr,256*256*4).slice(),256,256);
   t.wrapS=t.wrapT=THREE.RepeatWrapping;
   t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;
