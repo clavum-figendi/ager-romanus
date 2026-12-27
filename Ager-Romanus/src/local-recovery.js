@@ -4,6 +4,7 @@ import {placeObject} from './portable.js';
 import {planRoad,commissionRoad} from './construction-planner.js';
 import {canonicalHash} from './kernel.js';
 import {rustAdvance,rustHash,invalidate} from './wasm-core.js';
+import {parcel} from './save-shelf.js';
 const MAX=1000,SEAL=30,LIMIT=4000000;
 let rust=null;
 /** Routes clock advances and state hashes through a Rust/WebAssembly core; null restores JavaScript. */
@@ -33,7 +34,7 @@ function changes(a,b,path='',out=[]){
  return out;
 }
 export class LocalRecovery{
- constructor(storage,key){this.storage=storage;this.key=key;this.errors=[];this.active=null;this.last=null;this.world=null;this.joining=true;}
+ constructor(storage,key){this.storage=storage;this.key=key;this.errors=[];this.active=null;this.last=null;this.world=null;this.stamp=null;this.saving=false;this.joining=true;}
  // What the last accepted operation changed, worked out only when asked (the developer inspector): replaying the journal
  // to just before and just after it costs nothing on the ordinary path, where a copy of the whole world per day did.
  get lastMutation(){const m=this.last;if(!m)return null;if(!m.changes){const from=this.replay(m.text,m.entries.slice(0,-1)),to=this.replay(m.text,m.entries);Object.assign(m,{from:hash(from),to:hash(to),changes:changes(from,to)});}return {action:m.action,from:m.from,to:m.to,changes:m.changes,limit:200};}
@@ -82,14 +83,30 @@ export class LocalRecovery{
  checkpoint(w){
   try{
    const text=saveWorld(w);loadWorld(text);
-   this.storage.setItem(this.key+'.pending',text);
-   // What this session wrote was proved when it was written; only a save from elsewhere is proved again.
-   const old=this.read(this.key);if(old)try{if(old!==this.active?.text)loadWorld(old);this.storage.setItem(this.key+'.backup',old);}catch(e){if(e.name==='QuotaExceededError')throw e;this.error('previous snapshot',e);}
-   this.storage.setItem(this.key,text);
-   const active={text,base:hash(w),baseDay:w.day,entries:[]};
-   this.write(active,[]);
-   this.storage.removeItem(this.key+'.pending');this.active=active;this.world=w;return true;
+   this.store(text,this.storage.place&&parcel(text,w),{text,base:hash(w),baseDay:w.day,entries:[]});this.world=w;return true;
   }catch(e){this.error('checkpoint',e);throw e;}
+ }
+ /** The checkpoint of the clock: `prepare` takes a plain copy of the world and proves, hashes and packs it elsewhere, while play goes on. Only the writing is done here. */
+ async checkpointAway(w,prepare){
+  if(this.saving)return false;
+  const {active}=this;if(!active||this.world!==w||inspectionPending(w))return this.checkpoint(w);
+  // What is done from now on belongs to the journal of the new snapshot, so no day is joined to an entry before it.
+  const mark=active.from=active.entries.length,baseDay=w.day;this.saving=true;
+  try{
+   const {text,base,stored}=await prepare(w);if(this.active!==active||this.world!==w)return false;
+   this.store(text,stored,{text,base,baseDay,entries:active.entries.slice(mark).map((entry,seq)=>({...entry,seq}))});return true;
+  }catch(e){this.error('checkpoint',e);throw e;}finally{this.saving=false;}
+ }
+ /** Puts a proved snapshot in the place of the last one, which becomes the backup. Whenever this is cut short, one of the three still opens. */
+ store(text,stored,active){
+  const {storage,key}=this,place=k=>stored?storage.place(k,stored):storage.setItem(k,text),stamp=()=>storage.stamp?storage.stamp(key):storage.getItem(key);
+  place(key+'.pending');
+  // What this session wrote was proved when it was written; only a save from elsewhere is proved again.
+  try{const old=stamp();if(old){if(old!==this.stamp)loadWorld(storage.getItem(key));if(storage.copy)storage.copy(key,key+'.backup');else storage.setItem(key+'.backup',old);}}
+  catch(e){if(e.name==='QuotaExceededError')throw e;this.error('previous snapshot',e);}
+  place(key);this.stamp=stamp();
+  this.write(active,active.entries);
+  storage.removeItem(key+'.pending');this.active=active;
  }
  /** Stores the journal of a snapshot under one checksum: an entry carries none of its own. */
  write({base},entries){
@@ -104,7 +121,7 @@ export class LocalRecovery{
    if(this.active.entries.length>=(op.kind==='event'?MAX-1:MAX)){if(inspectionPending(w))throw new Error('Finish current day before journal rollover');this.checkpoint(w);}
    if(w.day+(op.days||0)-this.active.baseDay>36000)throw new Error('Journal day limit; save a snapshot before continuing');
    const {active}=this,kept=active.entries,run=kept.at(-1),sum=op.kind==='advance'&&run?.op.kind==='advance'&&run.after===undefined?run.op.days+op.days:0;
-   const days=this.joining&&sum&&sum<=SEAL&&!inspectionPending(w)?sum:0;
+   const days=this.joining&&kept.length>(active.from??0)&&sum&&sum<=SEAL&&!inspectionPending(w)?sum:0;
    const entry=days?{...run,op:{kind:'advance',days}}:{seq:kept.length,op:structuredClone(op)},entries=[...(days?kept.slice(0,-1):kept),entry];
    this.write(active,entries);let result;
    // A fault half way leaves this copy of the world unfit: the entry is struck out, and the caller takes the world up again from the journal.

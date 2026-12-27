@@ -44,7 +44,6 @@ import { openingContent } from './opening-content.js';
 import {cityEncounter,contactStep} from './encounter.js';
 import {alarmText} from './military-picture.js';
 import {territoryTravellers} from './travellers.js';
-import { pack, unpack } from './pack-text.js';
 import {SICILY_ID,SICILY_PACK,provincialContent,provincialDuty} from './provincial-scenario.js';
 import {canonicalHash,upper} from './kernel.js';
 import {showCampaignBriefing} from './campaign-briefing.js';
@@ -146,6 +145,10 @@ import { kilometres, sailingDays, portAt } from './sea-lanes.js';
 /** Distant markets under the names the atlas gives their towns. */
 const EMPORIUM_PLACES = { Carthage: 'Carthago', Rhodes: 'Rhodos', Syracuse: 'Syracusae', Gades: 'Gadeira', Athens: 'Athenae' };
 import { mirror, restoreMirror } from './storage-mirror.js';
+import { shelf } from './save-shelf.js';
+import { backgroundReady, inBackground } from './background-client.js';
+import { rehearse } from './combat.js';
+import { loadRelief } from './colony-relief.js';
 import { dignitas, CHRONICLE, CHRONICLE_REVISION, deedsFor, deedProgress } from './living.js';
 import { almanacDate, almanacForWorld } from './almanac.js';
 import { campaignEvidence } from './evidence-ui.js';
@@ -335,7 +338,7 @@ const remote = new RemoteSession();
 let remoteBusy = false, remoteSignature = '';
 const editor = new EditorController({
   getWorld: () => { if (remote.view) throw new Error('Disconnect before authoring a separate world.'); return world; },
-  download, start: candidate => { if (panel) closePanel(); startGame(candidate); }, notify,
+  download, start: candidate => begin(candidate, () => { if (panel) closePanel(); }), notify,
   refresh: () => { if (panel === 'editor') renderPanel(); },
 });
 let blueprint = null, blueprintContext = null, campaignGeneration = 0, importGeneration = 0;
@@ -515,7 +518,7 @@ renderer.setReducedMotion(settings.reducedMotion);
 renderer.setLivingLight?.(settings.livingLight !== false);
 if (settings.look === 'drag') renderer.lookSense = 1;
 atlas.setReducedMotion(settings.reducedMotion);
-rural.setWorld(world); rural.setVisible(false); rural.setReducedMotion(settings.reducedMotion); rural.resetCamera();
+rural.setVisible(false); rural.setReducedMotion(settings.reducedMotion);
 document.documentElement.style.setProperty('--font', `${settings.fontSize === 17 ? 17 : 15}px`);
 document.documentElement.style.setProperty('--ts', settings.fontSize === 17 ? String(17 / 15) : '1');
 document.body.classList.toggle('reduced-motion', !!settings.reducedMotion);
@@ -791,10 +794,10 @@ function drawn(show) {
     return undefined;
   }
 }
-function updateHUD(redraw = false, effects = []) { drawn(() => paintHUD(redraw, effects)); }
+function updateHUD(redraw = false, effects = []) { drawn(() => paintHUD(redraw, effects)); rehearseRaid(); }
 function paintHUD(redraw, effects) {
   if (roadPlan && (roadPlan.day !== world.day || roadPlan.revision !== commandRevision || roadPlan.campaign !== campaignGeneration || roadPlan.remote !== remote.generation || remote.view || remote.joining || remote.token)) cancelRoadPlan();
-  atlas.setWorld(world); rural.setWorld(world); updateRuralInspector();
+  if (started) { atlas.setWorld(world); rural.setWorld(world); } updateRuralInspector();
   sound.setScene(started ? viewLevel : 'title');
   // A town with no place of its own (a lesson, a seeded colony) hears the pieces common to every country.
   sound.setPlace(started ? world.geography?.placeId ?? 'italia' : null);
@@ -1122,8 +1125,7 @@ function updateGoals() {
 function startLesson(id) {
   const lesson = LESSONS.find(l => l.id === id);
   if (!lesson) return;
-  startGame(lessonWorld(lesson));
-  openPanel('goals');
+  begin(lessonWorld(lesson)).then(begun => { if (begun) openPanel('goals'); }).catch(err => notify(err.message, true));
 }
 
 function renderLadder() { const box = $('#lesson-ladder'); if (box) { box.innerHTML = ladderHTML(progress); paintIcons(box); } }
@@ -1782,6 +1784,18 @@ function goAndSee(c) {
   visit.go(c, () => { if (!from) return; openPanel(from); $('#modal-body').scrollTop = line; });
 }
 
+/** What a campaign needs before its town can be drawn: the materials and models, and the measured country round it. */
+function furnished(w, priority) {
+  return Promise.all([renderer.prepare?.(priority), w && loadRelief(placeForWorld(w)?.id).catch(err => { recovery.error('relief', err); })]);
+}
+/** Starts a campaign once everything it needs is here; false when another was begun, or the server left, while it was fetched. */
+async function begin(candidate, before = () => {}, generation) {
+  const intent = generation === undefined ? beginCampaignIntent() : campaignGeneration;
+  document.body.classList.add('fetching');
+  try { await furnished(candidate); } catch (err) { throw new Error(`The town could not be fetched. Look to the connection, and try again. (${err.message})`); } finally { document.body.classList.remove('fetching'); }
+  if (intent !== campaignGeneration) return false;
+  before(); startGame(candidate, generation); return true;
+}
 function startGame(candidate, generation) {
   visit.leave(true); $('#answer-card')?.remove(); raidSeen = candidate.constitution ? raidStage(candidate) : ''; answered = candidate.constitution?.nextAnswer ?? 0;
   if (generation === undefined) remote.disconnect();
@@ -1834,11 +1848,9 @@ async function setRustCore(on, quiet = false) {
   }
   if (panel === 'advanced') renderPanel();
 }
-// JSON-escape characters beyond Latin-1: Chromium then stores the text one byte per character, doubling the room for snapshots.
-const latin1 = v => v.replace(/[^\x00-\xff]/g, c => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
-// Snapshots and long journals are stored packed (see pack-text.js): three copies of a large world would not fit otherwise.
-const PACK_FROM = 65536;
-const recovery = new LocalRecovery({ getItem: k => unpack(localStorage.getItem(k)), setItem: (k,v) => { const plain = latin1(v), text = plain.length < PACK_FROM ? plain : pack(plain); localStorage.setItem(k, text); mirror(k, text); }, removeItem: k => { localStorage.removeItem(k); mirror(k, null); } }, STORAGE);
+// A browser may refuse its storage altogether: then nothing is kept, and every save says so.
+const browserStorage = (() => { try { return localStorage; } catch (err) { return { getItem: () => null, removeItem() {}, setItem() { throw err; } }; } })();
+const recovery = new LocalRecovery(shelf(browserStorage, STORAGE, mirror), STORAGE);
 if (settings.rustCore) setRustCore(true, true);
 const developmentInspection = new URLSearchParams(location.search).get('dev') === '1';
 // The inspector shows what the last action changed; days joined into one entry would show it a month at once.
@@ -1874,6 +1886,19 @@ function saveLocal(silent = false) {
  try{recovery.checkpoint(world);saveStatus=`Saved locally at ${dateLabel(world.day)}.`;if(!silent)notify('Saved.',false,'save');return true;}
  catch(err){saveStatus=`This browser did not keep the save (${err.name}). Use Download to keep your game.`;if(!silent)notify(saveStatus,true);return false;}
 }
+/** The save of the clock: proved, hashed and packed by the background script, so that the town does not stand still for it. */
+function autosave(){
+ if(remote.view||!backgroundReady())return saveLocal(true);
+ if(recovery.unchanged(world))return true;
+ const day=world.day;return recovery.checkpointAway(world,w=>inBackground('save',w)).then(done=>{if(done)saveStatus=`Saved locally at ${dateLabel(day)}.`;},()=>saveLocal(true));
+}
+/** While a raid stands before the town, the coming day is fought beforehand, so that the page does not stop for it (combat.js). */
+function rehearseRaid(){
+ if(!started||remote.view||!raidStage(world).endsWith('here')||!backgroundReady())return;
+ const token=`${campaignGeneration}/${world.day}/${world.journal.length}`;if(token===rehearsedAt)return;rehearsedAt=token;
+ inBackground('rehearse',world).then(result=>{if(token===rehearsedAt)rehearse(result);},()=>{});
+}
+let rehearsedAt='';
 function recoveryControls(){
  const error=recovery.errors.at(-1);
  return `<p>${e(saveStatus||'Every action is written to this browser before it takes effect.')}</p>${error?`<p role="status">${e(error.stage+': '+error.code+': '+error.message)}</p>`:''}<button class="secondary" data-action="diagnostic-export" ${remote.view?'disabled':''}>Download a diagnostic file</button><p class="fine-print">The file is saved to this device only and holds no credentials.</p>`;
@@ -2851,7 +2876,7 @@ async function action(name, el = null) {
       let candidate=createWorld(seed,options);
       // The town redrawn on its real ground, with its lots and its stone, written into the campaign's content.
       if (rules.settlementRevision && !coverageGap) candidate = createWorld(seed, { ...options, content: openingContent(content, candidate, { surveyed: $('#surveyed-plans').checked, approach: $('#approach-streets').checked }) });
-      startGame(candidate);
+      if (!await begin(candidate)) return;
       if (coverageGap) notify(coverageGap, true);
       // Taking office anew forgets the guide of an earlier run on the same seed.
       delete progress.guides[campaignKey(world)]; saveProgress();
@@ -2866,7 +2891,7 @@ async function action(name, el = null) {
     case 'lesson': beginCampaignIntent(); remote.disconnect(); if (panel) closePanel(); startLesson(el?.dataset.lesson); break;
     case 'continue': {
       beginCampaignIntent(); remote.disconnect();
-      try { const found=recovery.recover();startGame(found.world);notify(found.errors.length ? 'The last save was damaged. This is the newest one that could be read; Advanced settings hold the details.' : `Welcome back. It is ${dateLabel(world.day)}.`, found.errors.length > 0); }
+      try { const found=recovery.recover();if(!await begin(found.world))return;notify(found.errors.length ? 'The last save was damaged. This is the newest one that could be read; Advanced settings hold the details.' : `Welcome back. It is ${dateLabel(world.day)}.`, found.errors.length > 0); }
       catch(err){notify(err.message,true);}
       break;
     }
@@ -3097,7 +3122,7 @@ async function action(name, el = null) {
       const intent = beginCampaignIntent(), pending = remote.join($('#network-url').value, $('#network-name').value), generation = remote.generation;
       const view = await pending;
       if (intent !== campaignGeneration || generation !== remote.generation || remote.view !== view || !remote.token) break;
-      startGame(view.own.city, generation);
+      if (!await begin(view.own.city, undefined, generation)) break;
       const active = campaignGeneration; await refreshRemote();
       if (active === campaignGeneration && generation === remote.generation) renderPanel();
       break;
@@ -3107,7 +3132,7 @@ async function action(name, el = null) {
       const intent = beginCampaignIntent(), pending = remote.reconnect(), generation = remote.generation;
       const view = await pending;
       if (intent !== campaignGeneration || generation !== remote.generation || remote.view !== view || !remote.token) break;
-      startGame(view.own.city, generation);
+      if (!await begin(view.own.city, undefined, generation)) break;
       const active = campaignGeneration; await refreshRemote();
       if (active === campaignGeneration && generation === remote.generation) renderPanel();
       break;
@@ -3333,9 +3358,7 @@ $('#import-file').addEventListener('change', async ev => {
       return;
     }
     const candidate = file.name.endsWith('.rreplay') ? playReplay(text) : file.name.endsWith('.rworld') ? loadWorldPackage(text) : loadWorld(text);
-    if (!current()) return;
-    if (panel) closePanel();
-    startGame(candidate);
+    if (!current() || !await begin(candidate, () => { if (panel) closePanel(); })) return;
     notify('Campaign restored and validated.', false, 'save');
   } catch (err) {
     if (!context || current()) notify('Could not load file: ' + err.message, true);
@@ -3586,7 +3609,7 @@ function frame(time) {
     sound.setSituations(soundSituations());
     lastDistrict = time;
   }
-  if (started && time - lastSave > 3e4) { saveLocal(true); lastSave = time; }
+  if (started && time - lastSave > 3e4) { autosave(); lastSave = time; }
 }
 requestAnimationFrame(loop);
 
@@ -3620,6 +3643,11 @@ updateHUD();
 syncLenses();
 // Everything behind the title card is drawn: let it go.
 { const boot = $('#boot'); boot.classList.add('done'); setTimeout(() => boot.remove(), 450); }
+// The town is made ready while the title page is idle and its own pictures are in. “Begin” finds it done, or waits for the rest.
+{
+  const idle = globalThis.requestIdleCallback ?? (run => setTimeout(run, 200)), ahead = () => idle(() => { if (!started) furnished(null, 'low').catch(() => {}); }, { timeout: 3000 });
+  if (document.readyState === 'complete') ahead(); else addEventListener('load', ahead, { once: true });
+}
 // A bar that scrolls sideways says so: its cut edge fades while more lies beyond it.
 {
   const bars = () => [$('.rail'), $('#construction-categories'), $('#hub-tabs'), $('.ledger'), $('#build-tray')].filter(Boolean);

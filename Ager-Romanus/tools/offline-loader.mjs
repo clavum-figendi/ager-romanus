@@ -7,6 +7,7 @@ function bytes(block){
  return unpack(block.textContent,Number(block.dataset.bytes));
 }
 for(const block of document.querySelectorAll('script[data-bytes][data-mime]')){
+ block.readBytes=()=>bytes(block);
  block.readBase64=()=>{
   const data=bytes(block);
   let binary='';
@@ -17,6 +18,8 @@ for(const block of document.querySelectorAll('script[data-bytes][data-mime]')){
 }
 const core=document.getElementById('ager-wasm-core');
 if(core)core.readCore=()=>inflateSync(bytes(core));
+const background=document.getElementById('ager-background');
+if(background)background.readText=()=>new TextDecoder().decode(inflateSync(bytes(background)));
 const block=document.getElementById('ager-js');
 const script=document.createElement('script');
 script.textContent=new TextDecoder().decode(inflateSync(bytes(block)));

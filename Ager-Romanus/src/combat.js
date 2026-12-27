@@ -224,3 +224,18 @@ export function outcome(s) {
 }
 /** Runs it to the end with the orders given: `[tick, group, order, x, y]`. */
 export function resolve(s, orders = []) { let i = 0; while (!s.over) { while (i < orders.length && orders[i][0] <= s.tick) command(s, ...orders[i++].slice(1)); step(s); s.events.length = 0; } return outcome(s); }
+// ── A fight worked out beforehand ──
+// While the page of a raid is open the clock stands still, and a worker plays the coming day (background.js). When the
+// day comes and everything that decides the fight is as it was then, its result is taken; otherwise it is fought again.
+const FIELDS = ['kind', 'inside', 'gateAt'], bare = ({ ground: { kind, inside, gateAt, ...ground }, ...plan }, orders) => JSON.stringify([ground, plan, orders]);
+let rehearsed = null, last = null;
+/** The fight of `plan` (the argument of createFight) with these orders, run to its end: where its men are, and its outcome. */
+export function fought(plan, orders) {
+  const key = bare(plan, orders), known = rehearsed; rehearsed = null;
+  if (known?.key === key && FIELDS.every(f => known.ground[f].length === plan.ground[f].length && known.ground[f].every((v, i) => v === plan.ground[f][i]))) return known;
+  const s = createFight(plan), result = resolve(s, orders);
+  return last = { key, ground: Object.fromEntries(FIELDS.map(f => [f, plan.ground[f]])), men: s.men, outcome: result };
+}
+/** What was fought last here, for the page to keep. */
+export const lastFought = () => last;
+export const rehearse = result => { rehearsed = result; };

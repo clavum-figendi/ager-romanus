@@ -103,6 +103,11 @@ export class RegionalView extends AtlasView{
   this.images={};this.imagesReady=false;this.terrain=null;this.terrainBuilds=0;
   this.sprites=new Map();this.credits=ATLAS_CREDITS;
   this.assetErrors=[];
+  this.resize();this.invalidate();
+ }
+ /** The small pictures of the sheet, fetched when a campaign first needs them. */
+ loadSprites(){
+  if(this.asked)return;this.asked=true;
   // Image handlers never access incomplete state, or resurrect a disposed view.
   const keys=['housing','granary','temple','wayfarers'];let pending=keys.length;
   for(const key of keys){
@@ -110,7 +115,6 @@ export class RegionalView extends AtlasView{
    const finish=()=>{if(this.destroyed)return;if(!image.naturalWidth)this.assetErrors.push(key);if(--pending===0){this.imagesReady=true;this.sprites.clear();this.invalidate();}};
    image.onload=finish;image.onerror=finish;image.src=key==='wayfarers'?wayfarers:buildingPreview(key);
   }
-  this.resize();this.invalidate();
  }
  // Towns beyond the Latium relief raster get their own window, rivers and peaks.
  get profile(){const id=placeForWorld(this.world)?.id;return id&&Object.hasOwn(FRONTIER_REGIONS,id)?FRONTIER_REGIONS[id]:null;}
@@ -150,7 +154,7 @@ export class RegionalView extends AtlasView{
   if(Math.abs(dy)>1e-6)camera.y+=dy;
  }
  setLevel(level){if(!['region','world'].includes(level))throw new Error('Unknown regional level');this.level=level;this.pointer=null;this.hold();this.invalidate();}
- setWorld(world){this.world=world;this.invalidate();}
+ setWorld(world){this.world=world;this.loadSprites();this.invalidate();}
  setReducedMotion(value){this.reducedMotion=!!value;this.invalidate();}
  resetCamera(){Object.assign(this.camera,{zoom:this.level==='region'?1.65:1.25,x:0,y:0});this.hold();this.invalidate();}
  zoomBy(factor){if(!Number.isFinite(factor)||factor<=0)return;this.camera.zoom=Math.max(.65,Math.min(8,this.camera.zoom*factor));this.hold();this.invalidate();}

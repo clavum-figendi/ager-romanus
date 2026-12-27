@@ -11,7 +11,7 @@ import { defenceParts, peopleDef } from './realm.js';
 import { changePublic, consumeCommodity, publicStock } from './logistics.js';
 import { bump, working } from './settlement-story.js';
 import { ignite } from './fire.js';
-import { CELL, GROUPS, ORDERS, createFight, down, field, groundOf, near, resolve } from './combat.js';
+import { CELL, GROUPS, ORDERS, createFight, down, field, fought, groundOf, near, resolve } from './combat.js';
 import { notYours } from './polity/state.js';
 import { chestLoss, mayLead, raidArms, raidOver, raidSpares } from './polity/raids.js';
 
@@ -83,12 +83,14 @@ const grounds = new WeakMap();
 function groundFor(w) { const role = roles(w), key = `${w.day}/${w.journal.length}/${w.battles.gates.map(g => g.gate)}`, held = grounds.get(w.map); if (held?.key === key) return held.ground; const ground = groundOf(w.map, placeOf(w), role, w.battles.gates.map(g => g.gate)); grounds.set(w.map, { key, ground }); return ground; }
 const forumOf = (w, role) => { const f = w.map.tiles.find(p => role(p) === 'forum'); return f ? centre(f) : [w.map.width * 50, w.map.height * 50]; };
 
-/** The fight that this threat would be today, ready to be stepped. */
-export function fightOf(w, t) {
+/** Everything that decides the fight this threat would be today. */
+function planOf(w, t) {
   const role = roles(w), ground = groundFor(w), forum = forumOf(w, role), field = t.target === 'estate', farm = field ? w.map.tiles.filter(p => p.estateId === t.site) : [], quay = t.target === 'coast' && w.map.tiles.find(p => ['harbor', 'landing', 'emporium', 'fishery'].includes(role(p)));
   const beach = w.constitution && t.kind === 'pirates' && !quay ? sitesOf(w, t, role, forum, ground)[0] : null, aim = farm.length ? centre(farm[farm.length >> 1]) : quay ? centre(quay) : beach ? [beach.x, beach.y] : forum, from = comingFrom(w, t, ground, aim), town = defenders(w, t), far = p => { const [x, y] = centre(p); return (x - from[0]) ** 2 + (y - from[1]) ** 2; };
-  return createFight({ ground, foe: { kind: t.kind, count: t.strength, from, field, ladders: !w.constitution, ...(w.constitution && t.kind === 'pirates' ? { shy: SHY } : {}) }, town, sites: sitesOf(w, t, role, from, ground), forum, muster: farm.length ? centre(farm.reduce((a, b) => far(b) < far(a) ? b : a)) : forum, seed: dice(w, 'battle', t.id * 64 + w.day % 64, 2147483647) });
+  return { ground, foe: { kind: t.kind, count: t.strength, from, field, ladders: !w.constitution, ...(w.constitution && t.kind === 'pirates' ? { shy: SHY } : {}) }, town, sites: sitesOf(w, t, role, from, ground), forum, muster: farm.length ? centre(farm.reduce((a, b) => far(b) < far(a) ? b : a)) : forum, seed: dice(w, 'battle', t.id * 64 + w.day % 64, 2147483647) };
 }
+/** That fight, ready to be stepped. */
+export const fightOf = (w, t) => createFight(planOf(w, t));
 /** The attack on a camp that has not yet broken up. */
 export function pursuitOf(w, men) {
   const c = w.battles.camp, ground = groundFor(w), role = roles(w), soldiers = Math.min(men, w.settlement.realm.garrison), from = near(ground, c.x, c.y), [fx, fy] = forumOf(w, role), dx = fx - from[0], dy = fy - from[1], len = Math.max(1, Math.floor(Math.sqrt(dx * dx + dy * dy)));
@@ -145,7 +147,7 @@ export function settle(w, t, ctx, orders = []) {
   if (t.prepared === 'tribute') { world.repute = Math.max(0, world.repute - 12); if (t.from !== 'sea') world.relations[t.from].fear = Math.max(0, world.relations[t.from].fear - 10); ctx.report('region', 'The raiders take their price', `Paid off, the ${t.kind} go by without a blow. Word gets round that the town pays.`); if (w.constitution) raidOver(w, t, { how: 'paid', lost: { coins: 0, chest: 0, grain: 0, cattle: 0, captives: 0, burnt: 0, gates: 0, farm: 0 } }); return; }
   // Before anybody sees the wall, the farms on the way have seen the enemy.
   if (w.constitution && t.kind !== 'pirates') countryRaid(w, t.strength, ctx);
-  const s = fightOf(w, t), r = raidSpares(w, t, resolve(s, w.civic?.watch.formation === 'withdraw' && !orders.length ? [[0, 'garrison', 'forum'], [0, 'militia', 'forum']] : orders), t.target === 'estate'), q = r.taken, where = t.target === 'estate' ? targetOf(w, t) : t.target === 'coast' ? 'the harbour' : 'the town', field = t.target === 'estate';
+  const s = fought(planOf(w, t), w.civic?.watch.formation === 'withdraw' && !orders.length ? [[0, 'garrison', 'forum'], [0, 'militia', 'forum']] : orders), r = raidSpares(w, t, s.outcome, t.target === 'estate'), q = r.taken, where = t.target === 'estate' ? targetOf(w, t) : t.target === 'coast' ? 'the harbour' : 'the town', field = t.target === 'estate';
   w.battles.last = record(w, s, r, t.target, t.kind); bury(w, r, ctx);
   const watch = w.civic?.watch; if (watch) { watch.last = r.won ? 'held' : 'retreat'; watch.day = w.day; watch.morale = Math.max(0, Math.min(100, watch.morale + (r.won ? 8 : -12))); }
   // What was carried off comes from those who had it.

@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import { build, transform } from 'esbuild';
 import { assembleHTML } from './build.mjs';
-import { leanMedia, MEDIA_SOURCES } from './lean-media.mjs';
+import { backgroundScript, leanMedia, MEDIA_SOURCES } from './lean-media.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url)), LEAST = 6000;
 const BAR = '\n#newer-version{position:fixed;inset:auto 0 0;z-index:9999;padding:.6rem 1rem calc(.6rem + env(safe-area-inset-bottom));background:#1f1813;color:#e9dcc3;text-align:center;border-top:1px solid #a5793f}#newer-version button{min-height:44px;margin-left:.5rem;padding:0 1rem}\n';
@@ -33,9 +33,10 @@ export async function buildHosted(into = resolve(ROOT, '..')) {
   const script = Buffer.from(result.outputFiles[0].contents), app = name(script, 'js').replace(/bin$/, 'js'); files.set(app, script);
   const [html, sheet, core, newest, { version }] = await Promise.all([readFile(resolve(ROOT, 'index.html'), 'utf8'), readFile(resolve(ROOT, 'styles.css'), 'utf8'), readFile(resolve(ROOT, 'src/wasm/ager_core.wasm')), readFile(resolve(ROOT, 'tools/hosted-page.js'), 'utf8'), readFile(resolve(ROOT, 'package.json'), 'utf8').then(JSON.parse)]);
   const wasm = `${createHash('sha256').update(core).digest('hex').slice(0, 16)}.wasm`; files.set(wasm, core);
+  const helper = await backgroundScript(ROOT), background = name(helper, 'js').replace(/bin$/, 'js'); files.set(background, helper);
   let css = sheet; for (const [, path] of sheet.matchAll(/url\(["']?(assets\/[\w./-]+)["']?\)/g)) { const bytes = await readFile(resolve(ROOT, path)), file = name(bytes, path.endsWith('.woff2') ? 'font/woff2' : `image/${path.split('.').at(-1)}`); files.set(file, bytes); css = css.replaceAll(path, `play/${file}`); }
   const head = (await transform(newest.replace('BUILD', app.slice(0, 16)), { minify: true, target: 'es2022' })).code.trim(); files.set('version.json', Buffer.from(JSON.stringify({ version, build: app.slice(0, 16) }) + '\n'));
-  const page = assembleHTML(html.replace(/<html/, `<html data-core="play/${wasm}"`).replace('</title>', () => `</title>\n<script>${head}</script>`), `${css}${BAR}`, '', '').replace(/<script><\/script>/, () => `<script defer src="play/${app}"></script>`);
+  const page = assembleHTML(html.replace(/<html/, `<html data-core="play/${wasm}" data-background="play/${background}"`).replace('</title>', () => `</title>\n<script>${head}</script>`), `${css}${BAR}`, '', '').replace(/<script><\/script>/, () => `<script defer src="play/${app}"></script>`);
   await mkdir(play, { recursive: true });
   await Promise.all((await readdir(play)).filter(f => !files.has(f) && f !== 'CREDITS.md').map(f => rm(resolve(play, f), { recursive: true })));
   await Promise.all([...files].map(([f, bytes]) => writeFile(resolve(play, f), bytes))); await writeFile(resolve(into, 'index.html'), page);

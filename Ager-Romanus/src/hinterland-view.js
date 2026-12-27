@@ -37,7 +37,7 @@ export class HinterlandView{
   canvas.tabIndex=0;canvas.setAttribute?.('aria-label','Countryside. Arrow keys explore holdings; H explores hamlets; plus and minus zoom; Home resets the map.');
   listen('pointerleave',()=>{this.hover=null;this.draw();});
   listen('keydown',e=>{if(this.photoMode||!this.model)return;const key=e.key;if(['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','h','H'].includes(key)){e.preventDefault();const kind=key.toLowerCase()==='h'?'hamlet':this.selection?.kind==='hamlet'?'hamlet':'estate',list=kind==='hamlet'?this.model.hamlets:this.model.estates;if(!list.length)return;const index=list.findIndex(a=>a.id===this.selection?.id),step=key==='ArrowLeft'||key==='ArrowUp'?-1:1,entity=list[(index+step+list.length)%list.length],selection={kind,id:entity.id};this.focusEntity(selection);this.onSelect({...selection});}else if(['+','=','-','Home'].includes(key)){e.preventDefault();key==='Home'?this.resetCamera():this.zoomBy(key==='-'?.9:1.1);}});
-  this.images={};this.loadArt('latium');
+  this.images={};
   canvas.style&&(canvas.style.touchAction='none');this.resize();
  }
  loadArt(region){if(typeof Image==='undefined'||this.artRegion===region)return;this.artRegion=region;for(const key of ['estate','cottage','villa','hamlet','sanctuary','cart']){const image=new Image();this.images[key]=image;image.onload=()=>{if(!this.destroyed)this.draw();};image.src=ruralAsset(key,region);}}

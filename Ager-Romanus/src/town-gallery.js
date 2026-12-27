@@ -1,6 +1,17 @@
 import { PLACES } from './title-map.js';
 import { campaignPainting } from './campaign-art.js';
 
+// A card fetches its picture when it comes into the strip; the rest follow, at low priority, once the page stands.
+const paint = image => { if (image.dataset.painting) { image.src = image.dataset.painting; delete image.dataset.painting; } };
+let watcher = null;
+function pictures(strip) {
+  watcher?.disconnect(); const images = [...strip.querySelectorAll('img')];
+  if (typeof IntersectionObserver === 'undefined') { images.forEach(paint); return; }
+  watcher = new IntersectionObserver(entries => { for (const x of entries) if (x.isIntersecting) { watcher.unobserve(x.target); paint(x.target.querySelector('img')); } }, { root: strip });
+  for (const card of strip.children) watcher.observe(card);
+  const rest = () => setTimeout(() => { for (const image of images) if (image.dataset.painting) { image.fetchPriority = 'low'; paint(image); } }, 1500);
+  if (document.readyState === 'complete') rest(); else addEventListener('load', rest, { once: true });
+}
 // Keep the strip and its scroll position when changing office or campaign rules.
 const ordered = [...PLACES].sort((a, b) => Number(b.id === 'ostia') - Number(a.id === 'ostia'));
 export function showTowns(options, place) {
@@ -14,12 +25,13 @@ export function showTowns(options, place) {
       button.dataset.town = p.id;
       const image = document.createElement('img');
       image.alt = '';
-      image.src = campaignPainting(p.scenarios[0], p.id);
+      image.dataset.painting = campaignPainting(p.scenarios[0], p.id);
       const name = document.createElement('span');
       name.textContent = p.name;
       button.append(image, name);
       return button;
     }));
+    pictures(strip);
   }
   for (const b of strip.children) {
     const active = b.dataset.town === place?.id;

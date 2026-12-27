@@ -8,7 +8,7 @@ import {deflateRawSync} from 'node:zlib';
 import {pack} from './compact-blocks.mjs';
 import {build} from 'esbuild';
 import {validateContent} from './validate.mjs';
-import {leanMedia,mediaBlocks} from './lean-media.mjs';
+import {backgroundScript,leanMedia,mediaBlocks} from './lean-media.mjs';
 import {creditsMarkdown} from '../src/credits.js';
 export function assembleHTML(html,css,js,media=''){
  html=html.replace(/<script\s+type="importmap">[\s\S]*?<\/script>/g,'');
@@ -37,7 +37,7 @@ export async function buildGame({candidateOnly=false,full=process.argv.includes(
  }
  const wasm=resolve(root,'src/wasm/ager_core.wasm');
  const core=existsSync(wasm)?block('ager-wasm-core',await readFile(wasm)):'';
- const blocks=mediaBlocks(lean.media,true)+core+block('ager-js',result.outputFiles[0].contents);
+ const blocks=mediaBlocks(lean.media,true)+core+block('ager-background',await backgroundScript(root))+block('ager-js',result.outputFiles[0].contents);
  // Keep the large raw-text blocks in a single-byte HTML document.
  // Only convert markup and CSS, never scan the packed payloads.
  const ascii=markup=>markup.replace(/[^\x00-\x7f]/gu,c=>'&#'+c.codePointAt(0)+';');

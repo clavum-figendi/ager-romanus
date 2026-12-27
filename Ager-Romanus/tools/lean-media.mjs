@@ -4,14 +4,17 @@
 // the manifest embedded in the build records each source sha256 and the transcoding applied.
 import {TOWN_RECORDINGS} from '../src/town-recordings.js';
 import {MUSIC} from '../src/city-sounds.js';
+import {build} from 'esbuild';
 import {pack} from './compact-blocks.mjs';
 import {readFile,writeFile,mkdir,rm} from 'node:fs/promises';
 import {spawnSync,execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {createHash} from 'node:crypto';
 import {tmpdir} from 'node:os';
+import {deflateRawSync} from 'node:zlib';
+import {pathToFileURL} from 'node:url';
 import {resolve,join} from 'node:path';
-export const MEDIA_SOURCES=/[\\/](?:audio-pack-data|building-previews|previews|pack|town-recordings|field-recordings|situation-recordings|city-media|plates)\.js$/;
+export const MEDIA_SOURCES=/[\\/](?:audio-pack-data|building-previews|previews|pack|town-recordings|field-recordings|situation-recordings|city-media|plates|colony-relief)\.js$/;
 export const LEAN_PROFILE=Object.freeze({
  'audio/ogg':{mime:'audio/ogg',ext:'ogg',args:['-c:a','libvorbis','-q:a','1'],settings:'ffmpeg libvorbis -q:a 1'},
  'image/png':{mime:'image/webp',ext:'webp',args:['-c:v','libwebp','-quality','90','-compression_level','6'],settings:'ffmpeg libwebp -quality 90'}
@@ -41,6 +44,25 @@ export function mediaBlocks(media,compact=false){
   return `<script type="application/octet-stream" id="ager-media-${m.id}"${size} data-mime="${m.mime}">${body}</script>`;
  }).join('\n')+`<script type="application/json" id="ager-media-manifest">${JSON.stringify(manifest)}</script>`;
 }
+/** The background script (src/background.js), complete in itself. */
+export async function backgroundScript(root){
+ const result=await build({entryPoints:[resolve(root,'src/background.js')],bundle:true,format:'iife',target:'es2022',write:false,minify:true,legalComments:'none'});
+ return Buffer.from(result.outputFiles[0].contents);
+}
+/** Takes the numbers of the 3D models out of their module: one binary file, compressed here because no server is sure to do it. */
+export function takeModels(text,models,place){
+ const parts=[];let at=0;const put=base64=>{const bytes=Buffer.from(base64,'base64'),ref=[at,bytes.length],room=-bytes.length&3;parts.push(bytes,Buffer.alloc(room));at+=bytes.length+room;return ref;};
+ const lean=Object.fromEntries(Object.entries(models).map(([name,m])=>[name,{...m,attributes:Object.fromEntries(Object.entries(m.attributes).map(([k,v])=>[k,put(v)])),index:put(m.index)}]));
+ const start=text.indexOf('export const models='),end=text.indexOf(';',start);if(start<0)throw new Error('The model pack has changed its form');
+ return text.slice(0,start)+`export const models=${JSON.stringify(lean)}`+text.slice(end)+`\nexport const packed=${place(deflateRawSync(Buffer.concat(parts),{level:9}))};`;
+}
+/** The measured relief as one file for each town. */
+export function takeRelief(grids,place){
+ return `export default {${Object.entries(grids).map(([id,list])=>{
+  const parts=[];let at=0;const lean=list.map(grid=>{if(!grid)return grid;const bytes=Buffer.from(grid[3],'base64'),ref=[at,bytes.length];parts.push(bytes);at+=bytes.length;return [...grid.slice(0,3),ref];});
+  return `${JSON.stringify(id)}:{file:${place(Buffer.concat(parts))},grids:${JSON.stringify(lean)}}`;
+ }).join(',')}};`;
+}
 /** `external`, given a medium, names the file it will be served from: the hosted build keeps media out of the script. */
 export function leanMedia({root,full=false,external=null,cacheDir=resolve(root,'.cache/lean-media')}={}){
  const media=new Map(),pending=new Map(),canTranscode=!full&&ffmpegReady();
@@ -65,11 +87,19 @@ export function leanMedia({root,full=false,external=null,cacheDir=resolve(root,'
   const out=profile&&await transcode(bytes,profile,source),lean=out&&out.length<bytes.length;
   return {id:source.slice(0,16),source,sourceBytes:bytes.length,...(lean?{mime:profile.mime,base64:out.toString('base64'),bytes:out.length,settings:profile.settings}:{mime,base64,bytes:bytes.length,settings:'original'})};
  }
+ /** Data that is no picture or sound: named by its address, or by its block in the single file. */
+ const place=origin=>bytes=>{
+  const m={id:sha(bytes).slice(0,16),source:sha(bytes),sourceBytes:bytes.length,mime:'application/octet-stream',base64:bytes.toString('base64'),bytes:bytes.length,settings:'packed',uses:[origin]};
+  if(external)return JSON.stringify(external(m));
+  media.set(m.id,m);return JSON.stringify({block:`ager-media-${m.id}`});
+ };
  return {media,plugin:{name:'lean-media',setup(b){
+  b.onLoad({filter:/[\\/]content[\\/]geography[\\/]colony-relief\.js$/},async({path})=>({contents:takeRelief((await import(pathToFileURL(path))).default,place('content/geography/colony-relief.js')),loader:'js'}));
   b.onResolve({filter:/^ager:media$/},()=>({path:'media',namespace:'ager'}));
   b.onLoad({filter:/^media$/,namespace:'ager'},()=>({contents:RUNTIME,loader:'js'}));
   b.onLoad({filter:MEDIA_SOURCES},async({path})=>{
    let text=await readFile(path,'utf8');
+   if(/converted[\\/]pack\.js$/.test(path))text=takeModels(text,(await import(pathToFileURL(path))).models,place('assets/0ad/converted/pack.js'));
    // The source catalogue still supplies the paintings and licensed tracks.
    // Remove superseded audio before encoding or adding it to the manifest.
    const town=path.endsWith('town-recordings.js');

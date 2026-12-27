@@ -1,7 +1,7 @@
 // MIT renderer code. Independently implemented shaders; art data CC BY-SA 3.0.
 import {underHour} from './hour-tint.js';
 import * as THREE from 'three';
-import {models,textures as encodedTextures} from '../assets/0ad/converted/pack.js';
+import {models,numbers,textures as encodedTextures} from './art-models.js';
 import {sampleMap} from './portrait-mesh.js';
 import {weathered} from './art-palette.js';
 import {CITY_MEDIA} from './city-media.js';
@@ -31,7 +31,6 @@ export function artModelFor(visual,id=0,culture='italic'){
  if(local?.[visual])return local[visual];
  switch(visual){case 'farm':return 'rome_fc';case 'workshop':case 'smithy':return 'rome_workshop';case 'granary':return 'rome_storehouse';default:return null;}
 }
-function decode(text,Type){const raw=atob(text),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);return new Type(bytes.buffer);}
 const vertex=`uniform vec3 sunDirection;varying vec2 atlasUV;varying vec2 contactUV;varying vec3 worldPoint;varying float daylight;
 attribute vec2 uv1;
 void main(){atlasUV=uv;contactUV=uv1;vec4 p=vec4(position,1.);vec3 n=normal;
@@ -60,9 +59,11 @@ void main(){vec3 color=texture2D(atlasMap,atlasUV).rgb*tint;float tile=smoothste
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }`;
+/** Pictures are fetched after whatever the page itself needs, so that beginning a campaign does not wait for them. */
+const quietLoader={load(url,done,_,failed){const image=new Image();image.fetchPriority='low';image.onload=()=>done(image);image.onerror=failed;image.src=url;}};
 export function createArtResources(quality,{onChange=()=>{},loadTextures=true,loader=null,culture='italic',ground=null,forge=null}={}){
  const geometries={},materials={},maps={},aoTextures={},errors=[];let disposed=false,loaded=0,pending=0;const jobs=[];
- const imageLoader=loader||(loadTextures?new THREE.ImageLoader():null);
+ const imageLoader=loader||(loadTextures?quietLoader:null);
  // ImageLoader, rather than TextureLoader.load, keeps late completion from ever
  // mutating a disposed texture. No callback captures a world or a landscape.
  // A placeholder may already be uploaded when an image decodes. WebGL2 uses
@@ -85,7 +86,7 @@ export function createArtResources(quality,{onChange=()=>{},loadTextures=true,lo
  const colours=forge?.value?houseColours():null;if(colours){materials.edifice=houseSurface(forge,colours);geometries.wallblock=wallBlock();}else materials.edifice=plainWork();
  for(const name of availableModels){
   if(colours&&hasDesign(name)){geometries[name]=houseShape(name);materials[name]=materials.edifice;continue;}
-  const data=models[name],g=new THREE.BufferGeometry();for(const [key,text]of Object.entries(data.attributes))g.setAttribute(key,new THREE.BufferAttribute(decode(text,Float32Array),key==='position'||key==='normal'?3:2));g.setIndex(new THREE.BufferAttribute(decode(data.index,Uint16Array),1));g.computeBoundingBox();g.computeBoundingSphere();geometries[name]=g;
+  const data=models[name],g=new THREE.BufferGeometry();for(const [key,text]of Object.entries(data.attributes))g.setAttribute(key,new THREE.BufferAttribute(numbers(text,Float32Array),key==='position'||key==='normal'?3:2));g.setIndex(new THREE.BufferAttribute(numbers(data.index,Uint16Array),1));g.computeBoundingBox();g.computeBoundingSphere();geometries[name]=g;
   const atlas=load(data.atlas??'atlas',THREE.SRGBColorSpace);
   const aoKey=name.replace('roman_','rome_'),ao=load(aoKey);ao.channel=1;aoTextures[aoKey]=ao;
   // The same weathering curve as the procedural buildings: `name~stage` shells for stages 0, 2, 3 and 4.
