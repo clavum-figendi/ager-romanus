@@ -29,7 +29,10 @@ export function sealPhase(w) {
 // The local trade leads. Then a permutation of the other eleven lots. Stepping
 // by 1..10 around a ring of prime length visits each exactly once in a circuit.
 const goods = Object.keys(GOODS);
-const opening = w => OPENINGS[w.constitution.id] ?? ['grain', 'The market', GOODS.grain.title, GOODS.grain.pitch];
+function opening(w) {
+  const id = w.constitution.id, key = w.options.founding ? id + '-' + w.startYearBCE : id;
+  return OPENINGS[key] ?? ['grain', 'The market', GOODS.grain.title, GOODS.grain.pitch];
+}
 const draw = (w, id, key, n) => dice(w, 'seal-' + key + '-' + w.startYearBCE, id, n);
 // The broker's reference piece is in the left pan. Targets alternate between
 // small and large amounts. Each requires at least two weights. Some require

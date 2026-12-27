@@ -23,15 +23,15 @@ function choose(w, act) {
 const saved = w => loadWorld(saveWorld(w));
 
 test('each opening and every founding year has a local voice, trade and named partner', () => {
-  const seen = new Set(), stories = new Set();
+  const seen = new Set(), stories = new Set(), titles = new Set();
   for (const scenario of scenarios) {
     const versions = scenario === 'generated-colony'
       ? Object.keys(CHARTERS).flatMap(charter => yearsOf(charter).map(year => ({ charter, year })))
       : Array.from({ length: 1 + (TOWNS[scenario]?.eras?.length ?? 0) }, (_, era) => ({ era }));
     for (const version of versions) {
-      const w = startCampaign(scenario, version), v = sealView(w), key = w.constitution.id;
+      const w = startCampaign(scenario, version), v = sealView(w), key = w.constitution.id + (version.year ? '-' + version.year : '');
       assert.ok(Object.hasOwn(OPENINGS, key), key);
-      seen.add(key); stories.add(v.story);
+      seen.add(key); stories.add(v.story); titles.add(v.title);
       assert.equal(v.phase, 'offer');
       assert.ok(v.title && v.place && v.source.includes('Invented') && v.source.includes('Cato'));
       assert.equal(v.name, personOf(w, v.person).name);
@@ -52,7 +52,9 @@ test('each opening and every founding year has a local voice, trade and named pa
     }
   }
   assert.deepEqual(seen, new Set(Object.keys(OPENINGS)));
+  assert.equal(seen.size, 53);
   assert.equal(stories.size, seen.size);
+  assert.equal(titles.size, seen.size);
 });
 
 test('one condition covers one risk, and the same clues always lead to the same result', () => {

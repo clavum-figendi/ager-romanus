@@ -41,10 +41,18 @@ try {
     if (mobile) {
       assert.equal(await $('input[name=charter]:checked').inputValue(),'greek');
       assert.equal(await $('input[name=year]:checked').inputValue(),String(year));
+      await $('#survey-site').selectOption('headland');
+      assert.match(await $('.survey-climate').textContent(),/headland · Sicily/i);
       await click('[data-found=found]');
     }
     await $('.homecoming').waitFor();
     assert.equal(await page.evaluate(() => __AGER__.snapshot().startYearBCE),year);
+    if (mobile) {
+      assert.equal(await page.evaluate(() => __AGER__.snapshot().options.founding.local),'land-v1');
+      assert.match(await $('.brief-trade').textContent(), /shipmasters/);
+    }
+    assert.ok(await $('.briefing-art').evaluate(el => el.scrollWidth <= el.clientWidth + 1 &&
+      [...el.querySelectorAll('.brief-year svg, .brief-trade svg')].every(svg => svg.clientHeight <= 38 && svg.clientWidth <= 38)));
     await shot('door');
     await click('[data-invite]');
     await shot('offer');

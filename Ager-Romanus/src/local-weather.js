@@ -1,3 +1,4 @@
+import { localSurvey } from './survey-economy.js';
 import {economy} from './economy-engine.js';
 // The seasonal weights are comparative game assumptions, not modern station
 // records. The farming year begins in March. Wind names describe the source.
@@ -23,7 +24,7 @@ export const climates={
  lugdunum:place('Rhône and Saône',[32,24,31,26],1,0,'The river corridors channel winds from north and south. Summer showers reach the hills above the confluence.')
 };
 const fallback=place('Local countryside',[22,10,25,28],2,6,'Low ground retains rain longer than exposed ridges.');
-export const profile=w=>climates[w?.geography?.placeId]??fallback;
+export const profile=w=>climates[w?.geography?.placeId]??localSurvey(w)?.climate??fallback;
 export const windNames=['N','NE','E','SE','S','SW','W','NW'];
 const skyNames=['fair','dry','rain','storm'];
 const seasons=p=>p.wet[0]|p.wet[1]<<8|p.wet[2]<<16|p.wet[3]<<24;

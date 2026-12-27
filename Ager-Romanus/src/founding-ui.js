@@ -1,3 +1,4 @@
+import { surveyEconomy } from './survey-economy.js';
 // An imagined town, before it is entered: what kind of town, and when. A colony is then founded: the orientation of the
 // survey, the auspices, the lots of the allotments. An older town is entered as it stands. Resolves with the founding
 // option, or null when the player withdraws.
@@ -25,7 +26,7 @@ const kind = (id, i) => option('charter', id, upper(CHARTERS[id].name), KINDS[id
 const years = id => yearsOf(id).map((y, i) => option('year', y, `${y} BCE`, [upper(CHARTERS[id].years[y]), ''], !i)).join('');
 
 /** Opens the page for a world seed and resolves with `{charter, year, rite, auspices, landscape}` or null. */
-export function foundingCeremony(seed, preset = null) {
+export function foundingCeremony(seed, preset = null, regional = false) {
   const favourable = auspicesFavourable({ seed }), dialog = document.createElement('dialog'), ids = Object.keys(CHARTERS);
   dialog.className = 'campaign-briefing founding'; dialog.setAttribute('aria-labelledby', 'founding-title');
   dialog.innerHTML = `<p class="briefing-office">An imagined town</p><h1 id="founding-title">Which town, and when?</h1>
@@ -33,7 +34,8 @@ export function foundingCeremony(seed, preset = null) {
    <fieldset><legend>${ico('farm', 22)}To be founded</legend>${ids.filter(id => CHARTERS[id].founds).map(kind).join('')}</fieldset>
    <fieldset><legend>${ico('forum', 22)}Already standing</legend>${ids.filter(id => !CHARTERS[id].founds).map(id => kind(id, 1)).join('')}</fieldset>
    <fieldset class="found-years"><legend>${ico('clepsydra', 22)}The year</legend><div>${years(ids[0])}</div></fieldset>
-   <fieldset><legend>${ico('landscape', 22)}The land</legend><select id="survey-site" aria-label="Land of the town">${Object.entries(landscapes).map(([id,label])=>`<option value="${id}" ${suggestedLandscape(seed)===id?'selected':''}>${label}</option>`).join('')}<option value="classic">Older survey</option></select></fieldset>
+   <fieldset><legend>${ico('landscape', 22)}The land</legend><select id="survey-site" aria-label="Land of the town">${Object.entries(landscapes).map(([id,label])=>`<option value="${id}" ${suggestedLandscape(seed)===id?'selected':''}>${label}</option>`).join('')}<option value="classic">Older survey</option></select>
+    <div class="survey-climate" aria-live="polite" hidden></div></fieldset>
    <fieldset class="found-only"><legend>${ico('road', 22)}The survey</legend>${option('rite', 'terrain', RITES.terrain.name, TEXT.terrain, true)}${option('rite', 'cardinal', RITES.cardinal.name, TEXT.cardinal)}</fieldset>
    <fieldset class="found-only"><legend>${ico('temple', 22)}Auspices</legend><p class="found-augur">At dawn the augur watches the sky from the templum. <b>${favourable ? 'The birds fly from the favourable side.' : 'The signs are unfavourable today.'}</b></p>
     ${option('auspices', 'proceed', 'Found today', favourable ? ['Plough the furrow at once.', 'The priests are satisfied.'] : ['Ignore the signs and plough the furrow at once.', 'The priests are offended.'], true)}
@@ -46,6 +48,12 @@ export function foundingCeremony(seed, preset = null) {
   /** The page as the chosen kind needs it: only a colony has a furrow to plough. */
   const settle = () => {
     const { founds } = CHARTERS[value('charter')]; lots.hidden = true;
+    if (regional) {
+      const {climate, district} = surveyEconomy(value('charter'), $('#survey-site').value);
+      const note = $('.survey-climate');
+      note.hidden = false;
+      note.innerHTML = `<b>${ico(district[0],26)}${climate.region}</b><p>${climate.land} ${district[2]}</p>`;
+    }
     for (const part of dialog.querySelectorAll('.found-only')) part.hidden = !founds;
     if (founds) step('lots', 'chronicle', 'Draw the lots'); else step('found', 'gate', 'Enter the town');
   };

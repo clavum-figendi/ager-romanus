@@ -1121,6 +1121,9 @@ dialog.campaign-briefing .briefing-caption { font-size: calc(max(12px, var(--lea
 dialog.campaign-briefing.founding { padding-bottom: 0; }
 .founding [hidden] { display: none; }
 .found-years > div { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+.founding .survey-climate { grid-column:1/-1; padding:10px 14px; border-left:3px solid #e6c87a; background:#0b0b072e; line-height:1.4; }
+.founding .survey-climate b { display:flex; gap:9px; align-items:center; color:#e6c87a; font:600 19px var(--display); }
+.founding .survey-climate p { margin:6px 0 0; }
 .founding legend { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font: 600 calc(17px * var(--ts, 1)) var(--display); color: #e6c87a; }
 .found-lead, .found-augur, .found-lots { margin: 0 28px 14px; line-height: 1.55; }
 .found-augur { grid-column: 1 / -1; margin: 0; }
@@ -3672,7 +3675,13 @@ dialog.campaign-briefing.homecoming[open] {
 }
 .homecoming .briefing-art::after { content:""; background:linear-gradient(transparent 25%,#24170930 40%,#180f08ef); }
 .homecoming .brief-tour { top:16px; left:18px; right:auto; bottom:auto; }
-.homecoming .brief-year { font:600 16px var(--display); letter-spacing:.14em; color:#ffe49d; margin-left:28px; }
+.homecoming .brief-year { display:flex; align-items:center; gap:16px; font:600 16px var(--display); letter-spacing:.14em; color:#ffe49d; margin-left:28px; }
+.homecoming .brief-year span { display:inline-flex; align-items:center; gap:6px; letter-spacing:.03em; color:#fff6da; }
+.homecoming .brief-trade { display:flex; align-items:center; gap:13px; margin:0 28px 28px; padding-top:14px; border-top:1px solid #efcc947a; font:calc(16px * var(--ts,1))/1.4 var(--sans); color:#fff2d6; }
+.homecoming .briefing-art .brief-trade svg { width:38px; height:38px; min-height:0; flex:none; }
+.homecoming .briefing-art .brief-year svg { width:22px; height:22px; min-height:0; flex:none; }
+.homecoming .briefing-art:has(.brief-trade)::after { background:linear-gradient(transparent 25%,#24170940 40%,#180f08bb 77%,#180f08f5); }
+@media(max-height:600px) { .homecoming .brief-trade { display:none; } }
 dialog.homecoming .briefing-art h1 { font-weight:500; color:#fff5da; margin:9px 28px 32px; text-wrap:balance; text-shadow:0 2px 6px #160d06; }
 .homecoming .brief-page { min-width:0; overflow:auto; overscroll-behavior:contain; padding:0 26px; }
 dialog.homecoming .brief-page .briefing-office { margin:24px 0 12px; font:500 calc(24px * var(--ts,1))/1.12 var(--display); color:#ffe6a9; }
@@ -3719,6 +3728,7 @@ dialog.homecoming .briefing-ways .cta svg { flex:none; }
   dialog.campaign-briefing.homecoming[open] { display:block; overflow:auto; height:auto; }
   dialog.homecoming .briefing-art { min-height:clamp(150px,25vh,220px); padding:66px 0 16px; }
   dialog.homecoming .briefing-art h1 { margin:4px 18px 0; font-size:clamp(23px,6vw,32px); }
+  .homecoming .brief-trade { display:none; }
   .homecoming .brief-year { font-size:13px; margin-left:18px; }
   .homecoming .brief-tour { top:10px; left:12px; }
   .homecoming .brief-page { padding:0 16px; overflow:visible; }

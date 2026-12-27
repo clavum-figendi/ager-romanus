@@ -3,6 +3,8 @@ import {campaignGoals} from './lessons.js';
 import {invitation} from './seal-ui.js';
 import {yearLabel} from './civil-calendar.js';
 import {roleOf} from './polity-ui.js';
+import {district} from './market-day.js';
+import {localDay} from './local-weather.js';
 import {districtNote} from './district.js';
 import {getContent} from './sim.js';
 import {frontierLandscape,frontierPanorama,sicilyPanorama,FRONTIER_ART_LICENSE} from './frontier-art.js';
@@ -35,7 +37,7 @@ export function campaignBriefing(w){
 /** The page before the first day. With `onGuide` the guided year is the main way in and plain entry the second. */
 export function showCampaignBriefing(w,{stakes=[],onEnter,onGuide,onOffer,story,onStory,onTour}={}){
  installBriefingStyles();const brief=campaignBriefing(w),dialog=document.createElement('dialog');dialog.className='campaign-briefing homecoming';dialog.setAttribute('aria-labelledby','campaign-briefing-title');
- const heading=document.createElement('h1');heading.id='campaign-briefing-title';heading.textContent=brief.title;
+ const heading=document.createElement('h1');heading.id='campaign-briefing-title';heading.textContent=imagined(w.options)?.title ?? brief.title;
  // SVG comes only from project-authored geometry, never content-pack HTML.
  const figure=document.createElement('div');figure.className='briefing-art'+(!brief.plate&&w.geography?.placeId==='ostia'?' harbour':'');if(brief.plate){const img=document.createElement('img');img.src=brief.plate;img.alt='';figure.append(img);}else figure.innerHTML=brief.illustration;
  const office=document.createElement('p');office.className='briefing-office';office.textContent=w.constitution?roleOf(w):brief.office;
@@ -67,6 +69,17 @@ export function showCampaignBriefing(w,{stakes=[],onEnter,onGuide,onOffer,story,
  const year = document.createElement('span');
  year.className='brief-year';year.textContent=yearLabel(w.startYearBCE);
  figure.append(year,heading);
+ if(w.constitution){
+  const sky=localDay(w);
+  const icon=sky.snow||sky.frost?'winter':sky.sky==='dry'?'drought':sky.sky;
+  const weather=sky.snow?'Snow':sky.frost?'Frost':{fair:'Fair',dry:'Dry',rain:'Rain',storm:'Storm'}[sky.sky];
+  year.insertAdjacentHTML('beforeend',`<span>${ico(icon,22)}${weather}</span>`);
+  const [good,,trade]=district(w);
+  const local=document.createElement('div');local.className='brief-trade';
+  local.innerHTML=ico(good,38);
+  local.append(trade);
+  figure.append(local);
+ }
  const page=document.createElement('div');page.className='brief-page';
  page.append(office,risk);
  if(onOffer && w.constitution){

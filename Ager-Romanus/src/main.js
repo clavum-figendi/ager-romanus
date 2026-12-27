@@ -119,7 +119,7 @@ import { governed, decrees, state as polity, CONSTITUTION_REVISION, PURPOSES } f
 import { placesToGo } from './visit.js';
 import {surveyContent} from './survey-content.js';
 import { foundingCeremony } from './founding-ui.js';
-import { IMAGINED_SPAN, imagined } from './founding.js';
+import { IMAGINED_SPAN, imagined, LAND_REVISION } from './founding.js';
 import { LESSONS, lessonOf, campaignGoals } from './lessons.js';
 import { lessonWorld } from './lesson-worlds.js';
 import { RELEASE } from './credits.js';
@@ -3020,7 +3020,7 @@ async function action(name, el = null) {
       }
       let surveySite;
       if (scenario === GENERATED_SCENARIO.id && rules.settlementRevision) {
-        const founding = await foundingCeremony(seed, chosenFounding);
+        const founding = await foundingCeremony(seed, chosenFounding, hasGovernment());
         if (intent !== campaignGeneration || !founding) return;
         const {landscape,...terms}=founding;
         rules.founding=terms;
@@ -3031,6 +3031,7 @@ async function action(name, el = null) {
       if (surveySite) content=surveyContent(content,surveySite);
       if (scenario === 'fregellae-209' && rules.settlementRevision && content.scenarios[scenario].office === 'fregellae-magistracy') content = fregellaeContent(content);
       if(rules.settlementRevision&&!coverageGap&&$('#civic-year').checked&&magistrates(scenario, content)) { rules.civicRevision='civic-v7'; if (!$('#civic-year').dataset.free&&(scenario===GENERATED_SCENARIO.id||polity.recordFor({ scenario, founding: rules.founding }, TOWNS[scenario]?.eras?.[chosenEra - 1]?.start ?? content.scenarios[scenario].startYearBCE, content))) rules.constitutionRevision=CONSTITUTION_REVISION; }
+      if (rules.founding && rules.constitutionRevision) rules.founding.local = LAND_REVISION;
       const options = { historyMode: $('#history-mode').value, scenario, content, ...rules, ...(chosenEra && rules.settlementRevision && TOWNS[scenario]?.eras?.[chosenEra - 1] ? { era: chosenEra } : {}) };
       let candidate=createWorld(seed,options);
       // The town redrawn on its real ground, with its lots and its stone, written into the campaign's content.

@@ -1,6 +1,6 @@
 // A campaign exactly as the title screen starts it when nothing is changed there: the default founding ceremony, the
 // built-in catalogues and the surveyed plan. The lessons are made with it, and so are the audits and the tests.
-import {yearsOf} from './founding.js';
+import {LAND_REVISION,yearsOf} from './founding.js';
 import {suggestedLandscape} from './survey.js';
 import {surveyContent} from './survey-content.js';
 import {createWorld} from './sim.js';
@@ -44,5 +44,6 @@ export function startCampaign(scenario,{difficulty = 'normal',seed = 240,era = 0
   if (difficulty !== 'normal') options.difficulty = difficulty;
   if (magistrates(scenario,content)) options.civicRevision = CIVIC_REVISION;
   if (constitution && options.civicRevision) options.constitutionRevision = CONSTITUTION_REVISION;
+  if (options.founding && options.constitutionRevision) options.founding.local = LAND_REVISION;
   return createWorld(seed,{...options,content:openingContent(content,createWorld(seed,options))});
 }

@@ -7,6 +7,7 @@
 // content/constitutions, with the town it is modelled on; nothing about an imagined town is ever called attested.
 import { roll, clamp } from './kernel.js';
 
+export const LAND_REVISION = 'land-v1';
 const FOUNDING_SCENARIO = 'generated-colony';
 /** `years`: when such a town can begin, the first by default, each with the real towns of that kind. `profile`: whose citizens they are. `land`: which part of the world it lies in. `like`: the place whose houses and countryside it borrows. `picture`: what is shown of a town that stands already. */
 export const CHARTERS = Object.freeze({
@@ -51,7 +52,8 @@ const DEFAULT = Object.freeze({ citizen: 194, latin: 194, guard: 264, mature: 10
 export function validateFounding(options) {
   if (!Object.hasOwn(options, 'founding')) return;
   const f = options.founding;
-  if (!f || typeof f !== 'object' || Array.isArray(f) || Object.keys(f).some(k => k !== 'year' && !KEYS.includes(k)) || !KEYS.every(k => Object.hasOwn(f, k))
+  if (!f || typeof f !== 'object' || Array.isArray(f) || Object.keys(f).some(k => k !== 'year' && k !== 'local' && !KEYS.includes(k)) || !KEYS.every(k => Object.hasOwn(f, k))
+    || Object.hasOwn(f,'local') && (f.local !== LAND_REVISION || !options.constitutionRevision)
     || !Object.hasOwn(CHARTERS, f.charter) || !Object.hasOwn(RITES, f.rite) || !Object.hasOwn(AUSPICES, f.auspices)
     || Object.hasOwn(f, 'year') && !Object.hasOwn(CHARTERS[f.charter].years, f.year) || !CHARTERS[f.charter].founds && (f.rite !== 'terrain' || f.auspices !== 'proceed')) throw new Error('Unknown founding');
   if ((options.scenario ?? 'colony') !== FOUNDING_SCENARIO) throw new Error('Only a new foundation can be founded');

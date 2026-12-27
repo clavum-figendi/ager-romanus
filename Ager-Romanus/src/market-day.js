@@ -1,3 +1,4 @@
+import { localSurvey } from './survey-economy.js';
 import {newContracts} from './contracts.js';
 import {NUNDINAE} from './civil-calendar.js';
 import {builtTiles,functioning} from './built.js';
@@ -28,7 +29,7 @@ export const districts={
  sinope:['fish','Pontic headland','The projecting headland shelters anchorages on the Black Sea. Crews follow shoals along the Pontic coast.'],
  lugdunum:['wine','Two rivers','Merchants bring Mediterranean wine north up the Rhône. Near the Saône, loads change boats for the journey inland.']
 };
-export const district=w=>districts[w.geography?.placeId]??['tiles','Local exchange','Bulky roofing tiles are costly to haul. Look for a short road between kiln and market.'];
+export const district=w=>districts[w.geography?.placeId]??localSurvey(w)?.district??['tiles','Local exchange','Bulky roofing tiles are costly to haul. Look for a short road between kiln and market.'];
 // good: [workplace, sale lot, optional part payment in kind, quantity, trade]
 const lots={
  tiles:['pottery',16,'timber',4,'Roof tiles'],amphorae:['pottery',14,'clay',14,'Transport jars'],
