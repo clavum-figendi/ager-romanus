@@ -1,6 +1,6 @@
 // Who holds office: how each seat is filled, what its holder means to do with it, and how one form of government gives
 // way to another. Everybody is chosen by the same rules, you among them.
-import { roll } from '../kernel.js';
+import { counted, roll } from '../kernel.js';
 import { civilYearDays, dayText } from '../civil-calendar.js';
 import { comitial, mayStand } from '../house.js';
 import { YEAR, HOUSE, affairs, bodyDef, councillors, fit, holdersOf, holds, inTown, isOffice, namedHolders, nameOf, officeDef, officesOf, personOf, phaseOf, recordOf, rights, titleIn, titleOf, voters, yearNow, you } from './state.js';
@@ -275,7 +275,7 @@ const SAID = Object.freeze({
 /** The changes that may follow the present form, in words: `{ to, when, day }`. Years that only the record knows are left out. */
 export const transitions = w => recordOf(w).transitions.filter(t => t.from === gov(w).phase).map(t => {
   const elapsed = t.when.find(c => c.kind === 'elapsed'), facts = t.when.filter(c => c.kind === 'fact').map(c => SAID[c.fact](w, c)), grant = t.when.some(c => c.kind === 'grant') ? ['when the senate allows it'] : [];
-  return { to: recordOf(w).phases[t.to].name, day: elapsed ? gov(w).since + elapsed.years * YEAR : null, when: [...(elapsed ? [`after ${elapsed.years} years of the present order`] : []), ...facts, ...grant], evidence: t.evidence };
+  return { to: recordOf(w).phases[t.to].name, day: elapsed ? gov(w).since + elapsed.years * YEAR : null, when: [...(elapsed ? [`after ${counted(elapsed.years, 'year', 'years')} of the present order`] : []), ...facts, ...grant], evidence: t.evidence };
 }).filter(t => t.when.length);
 export function change(w, t, ctx) {
   const g = gov(w), rec = recordOf(w), before = phaseOf(w), old = g.offices, held = officesOf(w, you(w)), then = g.phase;

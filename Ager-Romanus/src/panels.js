@@ -1,4 +1,4 @@
-import {why} from './polity-ui-kit.js';
+import {dot,why} from './polity-ui-kit.js';
 import {districtNote, districtSize} from './district.js';
 import {provincialAccounts,provincialShare,targetedRelief,budgetLine,fiscalOutlook,residentUpkeep} from './civic-costs.js';
 import { priority, priorityLabels, roomAdvice } from './town-feedback.js';
@@ -151,7 +151,7 @@ const HOWTO={
    ['shield','Watch and wall','Bands and pirates are seen before they come. They like the hour before dawn, carry no ladders and make for a gate. Look at who would stand there, by day and by night. You may take command yourself. <kbd>X</kbd> takes you to the next alarm.','posts','affair:alarm'],
   ]],
   ['Reading the page',[
-   ['info','How sure is this?','● is attested for this town and time, ◐ inferred from other towns or later sources, ○ invented. Open a mark for its source. The Compendium explains every part of the game with its evidence.','history','badge:inferred'],
+   ['info','How sure is this?',`A disc says it: ${dot('attested')} attested for this town and time, ${dot('partly')} attested in part, with the rest worked out or made up, ${dot('inferred')} inferred from other towns or later sources, ${dot('invented')} invented. Open a mark for its source. The Compendium explains every part of the game with its evidence.`,'history','badge:inferred'],
    ['search','Finding a page','Each button on the rail opens one register; its other pages are along the top, or in the list on a phone. <kbd>/</kbd> finds any page, building or person by name.'],
    ['eye','Maps','The eye, at the top right, opens the lenses: whose ground is whose, where water reaches, who eats, what could burn.'],
    ['save','Saving, and going back','The game saves by itself in this browser. <strong>Menu, Download</strong> keeps a copy as a file. If your house or your town falls, you may go on wherever somebody is left to go on.'],

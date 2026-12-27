@@ -1,5 +1,52 @@
 # Ager Romanus · Period audit
 
+## Added in 4.6.0
+
+“General” means general knowledge of the passage: it was not opened for this version, and is the first thing to check.
+
+| In the game | Standing | Basis |
+| --- | --- | --- |
+| Samnites and Paelignians at Fregellae, 177 | General | Livy 41.8 |
+| The bridges over the Liris broken down, 211 | General | Livy 26.9 |
+| Clay limbs in the sanctuary of Aesculapius; battle reliefs in a house at Fregellae | General | Excavation reports |
+| The speech of Lucius Papirius of Fregellae | General | Cicero, Brutus 170 |
+| The Aequi try to storm Alba, 302 | Opened earlier | Livy 10.1 |
+| Perseus and his son at Alba | Read in extracts | Livy 45.42; Diodorus 31.9; Plutarch, Aemilius 37 |
+| Two thousand men of Alba march to Rome, 211 | General | Appian, Hannibal 39 |
+| The Greeks of Paestum weep once a year | Read in extracts | Aristoxenus, in Athenaeus 14.632 |
+| Golden bowls from Paestum, 216 | Opened earlier | Livy 22.36 |
+| Pacuvius from Brundisium; its oysters; the fleet of 229 | General | Pliny 35.19, 9.169; Polybius 2.11 |
+| Placentia: the winter of 218, the trading post, the runaways of 206 | General | Livy 21.56–57, 28.11 |
+| Cheap inns on the plain of the Po | General | Polybius 2.15 |
+| Gold of the Taurisci; its price falls by a third | Read in extracts. Told a little before Polybius’ own time | Strabo 4.6.12 |
+| The consul Cassius marches off to Macedonia, 171 | General | Livy 43.1 |
+| Gauls build a town near Aquileia and are sent home, 186–183 | General | Livy 39.22, 39.54–55 |
+| The polyp of Carteia | Read in extracts | Pliny 9.92 |
+| Lusitanians at the strait after 155 | General | Appian, Iberian Wars 56–58 |
+| Pirates visit Scipio at Liternum | General. A web search did not show the passage | Valerius Maximus 2.10.2 |
+| Sipontum and Buxentum found deserted, 186 | General | Livy 39.23 |
+| A slave for a jar of wine | General | Diodorus 5.26 |
+| Arausio, 6 October 105 | General | Livy, Periochae 67; Plutarch, Lucullus 27 |
+| Varro of the Aude, born 82 | General | Jerome |
+| Wolves, wind and storm at Carthage, 122 | Opened earlier | Appian, Punic Wars 136; Plutarch, Gaius Gracchus 11 |
+| Phileros at Carthage | General | CIL X 6104 |
+| Settlers at Corinth, most of them freed, open the graves | Read in extracts | Strabo 8.6.23 |
+| Corinthians on the ruins | General | Cicero, Tusculans 3.53 |
+| Sicyon holds the Isthmian games | General | Pausanias 2.2.2 |
+| Lucullus takes the Autolycus and the globe from Sinope; the second catch of tunny | Read in a summary of the page | Strabo 12.3.11 |
+| Red earth of Sinope goes by Ephesus | General | Strabo 12.2.10 |
+| Crows on the hill of Lugdunum | General, and late | Pseudo-Plutarch, On Rivers 6.4 |
+| Plancus writes to Cicero, 43 | General | Cicero, Letters to Friends 10 |
+| No gold or silver in the Baleares; wine and women; ransom | Read in extracts | Diodorus 5.17 |
+| Pirates blamed on a few; bread won with the sling | Read in extracts | Strabo 3.5.1 |
+| Hides over the decks; three thousand settlers | General | Strabo 3.5.1 |
+| Sosippus and Philocrates of Agyrium | Read in extracts | Cicero, Against Verres 2.2.25 |
+| The boys’ hair for Iolaus at Agyrium | Read in extracts | Diodorus 4.24 |
+| The shepherd with the boar spear | General | Cicero, Against Verres 2.5.7 |
+| Lepidus is given Narbonese Gaul, 44 | Read in an extract | Cassius Dio 43.51 |
+| Crassus speaks for Narbo against the senate’s authority | Read in a modern article that quotes it | Cicero, For Cluentius 140 |
+| All people met in these matters, and what they say | Invented |  |
+
 ## Added in 4.3.0
 
 | In the game | Standing | Basis |

@@ -3,6 +3,8 @@
 export const AFFAIRS = Object.freeze(['spend', 'works', 'lease', 'market', 'tax', 'coin', 'levy', 'alarm', 'foreign', 'justice', 'capital', 'elections', 'census', 'admission', 'rites']);
 const STEPS = ['propose', 'decide', 'carryOut', 'block'];
 const REFORM = 90, SISTER_YEARS = 50;
+/** Words with which a note admits that something is not in the sources. */
+const GUESS = /\b(?:guess|assum|invent)/i;
 
 /** Walks every evidence record of a constitution once. */
 export function* evidence(node, path = '') {
@@ -31,6 +33,7 @@ export function check({ sources, constitutions }) {
 
     for (const [path, e] of evidence(c)) {
       for (const s of e.sources ?? []) { used.add(s); if (!sources[s]) fault('source-exists', `${path} cites ${s}`); }
+      if (e.label === 'attested' && !e.attests && GUESS.test(e.note ?? '')) fault('guess-attested', `${path} is attested, but its note admits a guess: say in “attests” what the sources do say`);
       const f = e.from; if (!f || f.basis !== 'sister') continue;
       const own = path.startsWith('/phases/municipium') || path === '/offices/board-of-four' ? 'municipium' : c.status, years = Math.abs(f.yearBCE - c.startBCE);
       if (f.status !== own) fault('sister-status', `${path} borrows from ${f.town}, a ${f.status}`);

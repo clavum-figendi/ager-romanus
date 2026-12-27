@@ -1,23 +1,15 @@
 // What belongs to one town and to nobody else: Cosa on its hill without a spring, the base at Tarraco beside the people of
 // Kese, the river mouth at Ostia. Each can come back, changed by what was done about it the first time. The source line
-// says what is recorded and what is made up.
-import { HOUSE, fit, personOf, yearNow, you } from './state.js';
-import { changeTie, owe } from './people.js';
-import { doy, give, mood, o, patron, rome, service, stock, town } from './kit.js';
+// says what is recorded and what is made up. The other towns have theirs in matters-elsewhere.js and matters-provinces.js.
+import { fit, you } from './state.js';
+import { give, mood, o, patron, rome, service, stock, town } from './kit.js';
 import { seen } from './renown.js';
 import { tale } from './tales.js';
+import { ELSEWHERE } from './matters-elsewhere.js';
+import { PROVINCES } from './matters-provinces.js';
+import { at, crowd, during, free, known, owesYou, people, repute, season, warm } from './tale-kit.js';
 
-const at = (...ids) => w => ids.includes(town(w)), COSA = at('cosa-197', 'cosa-218'), COSA_197 = at('cosa-197'), KESE = at('tarraco-218', 'tarraco-197'), SCIPIOS = at('tarraco-218'), OSTIA = at('ostia-240', 'ostia-240-harbour', 'ostia-218'), OSTIA_240 = at('ostia-240', 'ostia-240-harbour');
-/** From one day of a year to another. */
-const during = (test, bce, from, to) => w => test(w) && yearNow(w) === bce && doy(w) >= from && doy(w) <= to;
-const season = (test, from, to) => w => test(w) && w.day > 20 && doy(w) >= from && doy(w) <= to;
-const known = (w, n) => { const p = personOf(w, you(w)); p.standing = fit(p.standing + n, 0, 100); };
-const crowd = (w, interest, n) => { for (const p of w.people) if (p.interest === interest) changeTie(p, HOUSE, n); };
-const warm = (w, c, n) => { const p = personOf(w, c.data.man); if (p) changeTie(p, HOUSE, n); };
-const owesYou = (w, c) => { if (personOf(w, c.data.man)) owe(w, c.data.man, you(w), 'support', { caseId: c.id }); };
-const repute = (w, n) => { w.settlement.world.repute = fit(w.settlement.world.repute + n, 0, 100); };
-const people = (w, i, n) => { const p = w.settlement.realm.peoples[i]; if (p) p.temper = fit(p.temper + n, 0, 100); };
-const free = p => p.condition !== 'enslaved' && p.sex === 'm' && !p.roles.includes('council');
+const COSA = at('cosa-197', 'cosa-218'), COSA_197 = at('cosa-197'), KESE = at('tarraco-218', 'tarraco-197'), SCIPIOS = at('tarraco-218'), OSTIA = at('ostia-240', 'ostia-240-harbour', 'ostia-218'), OSTIA_240 = at('ostia-240', 'ostia-240-harbour');
 
 export const TOWN_MATTERS = Object.freeze({
   // ── Cosa ──
@@ -153,4 +145,5 @@ export const TOWN_MATTERS = Object.freeze({
       o('poles', 'Two poles in a line, for everybody to see · 10 from the family', 'He looks at them for a long time.', { family: 10, fair: 1, effect: (w, c) => { warm(w, c, -10); crowd(w, 'traders', 12); repute(w, 2); } }), o('fee', 'A fixed fee, and he answers for the ship', 'He becomes very careful, and rather proud.', { effect: (w, c) => { warm(w, c, 8); crowd(w, 'traders', 6); } }), o('night', 'Go out with him at night, in a swell', 'He does it by the sound.', { present: true, effect: (w, c) => { warm(w, c, 18); known(w, 1); seen(w, 'merchant', 2); } })] },
     { after: () => true, wait: 340, title: () => 'The bar has moved again', text: { poles: 'The poles now lead straight onto it. A ship from Neapolis has followed them with great care.', fee: 'His fee is what it was. He says that he is sixty-three, that he cannot hear as he did, and that there is a boy.', night: 'He has taught you more than he meant to. Yesterday you saw from the bank that it had shifted before he did. He asks you not to say so.' }, options: [
       o('boys', 'Let him teach four boys, at your cost · 16 from the family', '', { family: 16, fair: 1, effect: (w, c) => { warm(w, c, 14); crowd(w, 'labourers', 8); repute(w, 2); } }), o('fire', 'A fire on the point at night, all summer · 20 from the family', 'It is the first thing that one sees of Italy.', { family: 20, effect: w => { crowd(w, 'traders', 14); repute(w, 4); known(w, 2); } }), o('sea', 'It is the sea’s bar', '', { effect: w => crowd(w, 'traders', -6) })] }] }),
+  ...ELSEWHERE, ...PROVINCES,
 });

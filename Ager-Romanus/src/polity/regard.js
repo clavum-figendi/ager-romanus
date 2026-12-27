@@ -2,6 +2,7 @@
 // fairly, and left one that did not: in 187 the Latin towns complained that 12,000 of their people had moved to Rome
 // (Livy 39.3), in 177 that their towns and fields would soon be empty (41.8); Cosa had to ask for new settlers twice.
 // The eight things looked at come from the campaign as it stands. Their weights are game values.
+import { counted } from '../kernel.js';
 import { fit, holdersOf, isOffice, affairs, personOf, you } from './state.js';
 import { mandateHolder } from './mandate-holder.js';
 import { drinkers, poorFood, sources, standing, WELL_SERVES } from './purposes.js';
@@ -71,7 +72,7 @@ export function regardMonth(w, ctx) {
     const purse = Math.floor(g.wealth * n / g.count); for (const x of [g, c, w.society.aggregate.find(a => a.id === c.id)]) { x.count -= n; x.wealth -= purse; } left += n;
   }
   if (!left) return; r.went += left; g.left += Math.ceil(left / 4);
-  ctx.refresh(); if (w.day % 90 === 0) { const worst = talk(w)[0]; ctx.report('population', 'Families leave the town', `${r.went} people have gone since the new year, to Rome or to their kin. ${worst.name}: ${worst.text}`, 'significant'); }
+  ctx.refresh(); if (w.day % 90 === 0) { const worst = talk(w)[0]; ctx.report('population', 'Families leave the town', `${counted(r.went, 'person has', 'people have')} gone since the new year, to Rome or to their kin. ${worst.name}: ${worst.text}`, 'significant'); }
 }
 /** The year in a few lines, on the first of March. */
 export function regardYear(w, ctx) {

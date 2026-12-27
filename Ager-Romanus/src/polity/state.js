@@ -80,6 +80,8 @@ export function actorFor(w, ids, not = null) {
 }
 /** A title with "the" before it, whatever it begins with. */
 export const theTitle = (w, id) => titleIn(w, id).replace(/^(?!the |an? )/, 'the ');
+/** Whoever it is, inside a sentence: a person by name, an office or a body with its article. */
+export const nameIn = (w, id) => personOf(w, id) || !id || /^[a-z]\d+$/.test(id) ? nameOf(w, id) : theTitle(w, id);
 /** Who settles an affair, in words: "the council", "the chief magistrate Lucius Titius". */
 export function whoDecides(w, affair) {
   const ids = affairs(w)[affair].decide;
@@ -110,6 +112,8 @@ export function instead(w, affair) {
   return near ? ` Ask ${nameOf(w, near)} to bring it.` : '';
 }
 export const AFFAIR_NAMES = Object.freeze({ spend: 'Public money', works: 'Public works', lease: 'Public land', market: 'Market and dealers', tax: 'Special levies', coin: 'Coinage', levy: 'Soldiers for Rome', alarm: 'Defence of the town', foreign: 'War, peace and envoys', justice: 'Lawsuits', capital: 'Trials for life or property', elections: 'Elections', census: 'The rolls', admission: 'New settlers', rites: 'Rites and festivals' });
+/** The name of an affair inside a sentence. */
+export const affairIn = id => AFFAIR_NAMES[id].replace(/^./, x => x.toLowerCase());
 /** A duty is in force only while the one it is owed to is there. */
 export const dutiesNow = w => recordOf(w).duties.filter(d => phaseOf(w).offices.includes(d.owedTo) || phaseOf(w).bodies.includes(d.owedTo));
 /** Integers only, and never outside a range. */

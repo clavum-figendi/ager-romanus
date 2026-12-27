@@ -2,8 +2,8 @@
 // where to act. A reference is a kind and a key, “office:quaestor”, “bar:name”, “refusal:NO_TIME”. Whatever depends on
 // the town is read from its record; what is written here holds for every town. The “Why?” marks, “Your position”, the
 // guide and How to play all open the same entries, and a test asks that nothing on a page is without one.
-import { AFFAIRS, AFFAIR_NAMES, affairs, bodyDef, holdersOf, isOffice, nameOf, officeDef, phaseOf, recordOf, rights, theTitle, titleIn, titleOf, withArticle, you } from './state.js';
-import { upper } from '../kernel.js';
+import { AFFAIRS, AFFAIR_NAMES, affairIn, affairs, bodyDef, holdersOf, isOffice, nameOf, officeDef, phaseOf, recordOf, rights, theTitle, titleIn, titleOf, withArticle, you } from './state.js';
+import { listed, upper } from '../kernel.js';
 import { PURPOSES } from './purposes.js';
 import { FATES } from './fates.js';
 import { MATTERS } from './matters.js';
@@ -11,7 +11,7 @@ import { TALK } from './regard.js';
 import { INTERESTS } from './people.js';
 
 const e = (title, what, why = '', moves = '', go = null, label = null) => Object.freeze({ title, what, why, moves, go, label });
-const list = (xs, or = 'or') => xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} ${or} ${xs.at(-1)}`;
+const list = (xs, or = 'or') => listed(xs, or);
 
 // ── Offices and bodies ──
 const OFFICES = Object.freeze({
@@ -23,8 +23,8 @@ const OFFICES = Object.freeze({
 });
 const FILLED = Object.freeze({ appointment: 'appointed', election: 'elected', 'co-option': 'taken in', hire: 'hired', meeting: 'chosen in a meeting', founder: 'named at the founding' });
 const lasts = t => ({ task: 'until the task is done', years: t.years === 1 ? 'for one year' : `for ${t.years} years`, every: 'every fifth year, for eighteen months', life: 'for life', pleasure: 'until whoever sent him calls him back' })[t.kind];
-const touching = (w, id, key) => AFFAIRS.filter(a => affairs(w)[a][key].includes(id)).map(a => AFFAIR_NAMES[a].toLowerCase());
-const deeds = (w, id) => [['brings forward', 'propose'], ['decides', 'decide'], ['carries out', 'carryOut'], ['may forbid', 'block']].map(([verb, key]) => [verb, touching(w, id, key)]).filter(([, xs]) => xs.length).map(([verb, xs]) => `${verb}: ${list(xs, 'and')}`).join('. ').replace(/(^|\. )(\w)/g, (_, a, b) => a + b.toUpperCase());
+const touching = (w, id, key) => AFFAIRS.filter(a => affairs(w)[a][key].includes(id)).map(affairIn);
+const deeds = (w, id) => [['brings forward', 'propose'], ['decides', 'decide'], ['carries out', 'carryOut'], ['may forbid', 'block']].map(([verb, key]) => [verb, touching(w, id, key)]).filter(([, xs]) => xs.length).map(([verb, xs]) => `${verb}: ${xs.join('; ')}`).join('. ').replace(/(^|\. )(\w)/g, (_, a, b) => a + b.toUpperCase());
 function office(w, id) {
   if (!isOffice(w, id)) return null; const o = officeDef(w, id), hold = holdersOf(w, id), by = o.chosenBy.filter(x => isOffice(w, x) ? phaseOf(w).offices.includes(x) : phaseOf(w).bodies.includes(x)).map(x => theTitle(w, x));
   return { ...e(titleOf(w, id), OFFICES[id] ?? 'An office of this town.', deeds(w, id) ? `${deeds(w, id)}.` : 'It decides nothing by itself.', `${upper(FILLED[o.filledBy])}${by.length ? ` by ${list(by)}` : ''} ${lasts(o.term)}.${o.requires.length ? ` Whoever wants it must have been ${list(o.requires.map(r => withArticle(titleIn(w, r))), 'and')}.` : ''}${hold.length ? ` Now: ${list(hold.map(h => nameOf(w, h.holder)), 'and')}.` : ' Nobody holds it now.'}`, 'government', 'Who decides'), evidence: o.evidence };
@@ -55,7 +55,7 @@ function decree(w, id) {
 const PETITION = 'Somebody has come with a request, and somebody has to answer it.';
 function matter(w, id) {
   const m = Object.hasOwn(MATTERS, id) ? MATTERS[id] : null, whose = m?.affair === 'house' || m?.home;
-  return { ...e('A matter', m ? whose ? 'It is yours, and nobody else can settle it for you unless you have told him to.' : `It belongs to ${AFFAIR_NAMES[m.affair]?.toLowerCase() ?? 'the town'}, and goes to whoever holds that affair.` : PETITION, 'Each answer has its price and its friends. Some can only be given by somebody who has gone to look.', m?.steps ? 'It comes in several steps, and each remembers the one before.' : 'If nobody does anything, it takes its course on the day that is written above it.', 'desk', 'The desk'), source: m?.source ?? null };
+  return { ...e('A matter', m ? whose ? 'It is yours, and nobody else can settle it for you unless you have told him to.' : `It belongs to ${Object.hasOwn(AFFAIR_NAMES, m.affair) ? affairIn(m.affair) : 'the town'}, and goes to whoever holds that affair.` : PETITION, 'Each answer has its price and its friends. Some can only be given by somebody who has gone to look.', m?.steps ? 'It comes in several steps, and each remembers the one before.' : 'If nobody does anything, it takes its course on the day that is written above it.', 'desk', 'The desk'), source: m?.source ?? null };
 }
 
 // ── What can be ordered ──
@@ -124,7 +124,7 @@ const THING = Object.freeze({
 // ── Marks, states, endings ──
 const BADGE = Object.freeze({
   office: e('Your office', 'What you hold in this town, or that you hold nothing.', 'It says what you may decide, bring forward and carry out.', 'Votes, appointments, and the end of a term.', 'position', 'Your position'), waiting: e('What waits', 'The number of matters that are yours to answer.', 'Each has a day after which it is settled without you.', '', 'desk', 'The desk'), parts: e('The parts of the day', 'A day has four parts. Reading costs nothing.', 'A word, a proposal or an answer takes one; going to look takes two; a ride to the far farms three.', 'When a day is full, business is set down for the next one that has room.', 'day', 'The day'),
-  attested: e('● Attested', 'A source says so for this town and this time.', 'You can open the mark and read which one.', '', 'history', 'The Compendium'), inferred: e('◐ Inferred', 'Worked out from other towns, or from later sources.', 'The mark says from where.', '', 'history', 'The Compendium'), invented: e('○ Invented', 'Made up for the game, because no source says.', 'Most people you meet are invented, and so are most of their quarrels.', '', 'history', 'The Compendium'), disputed: e('? Disputed', 'Scholars disagree.', 'The game follows one view, and the note names it.', '', 'history', 'The Compendium'),
+  attested: e('Attested', 'A source says so for this town and this time.', 'You can open the mark and read which one.', '', 'history', 'The Compendium'), partly: e('Attested in part', 'A source says part of it, such as how many settlers came. The rest, such as how many of them lived in the town, is worked out or made up.', 'The mark keeps the two apart.', '', 'history', 'The Compendium'), inferred: e('Inferred', 'Worked out from other towns, or from later sources.', 'The mark says from where.', '', 'history', 'The Compendium'), invented: e('Invented', 'Made up for the game, because no source says.', 'Most people you meet are invented, and so are most of their quarrels.', '', 'history', 'The Compendium'), disputed: e('? Disputed', 'Scholars disagree.', 'The game follows one view, and the note names it.', '', 'history', 'The Compendium'),
 });
 const STATUS = Object.freeze({
   'latin-colony': e('A Latin colony', 'A town of its own, founded by Rome and allied to it. It has its own magistrates, council, law and coins, and sends its own soldiers.', 'Whoever holds office here decides in the town’s own name. Rome asks for men, and says little else.', 'Rome’s citizenship, if it is offered and accepted, ends it.', 'government', 'Who decides'), 'roman-colony': e('A colony of Roman citizens', 'A small settlement of citizens, set to watch a coast. Its people belong to Rome’s own tribes.', 'Much that a town elsewhere settles for itself is settled here by Rome’s magistrates.', '', 'government', 'Who decides'),

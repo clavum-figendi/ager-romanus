@@ -324,14 +324,15 @@ document.addEventListener('keydown',startTitle);
 startTitle();
 let viewLevel = 'city';
 // Lesson and goal progress is a client preference store, like settings; never campaign state.
-let progress = readProgress((() => { try { return localStorage.getItem(PROGRESS_KEY); } catch { return null; } })());
+const storedProgress = () => readProgress((() => { try { return localStorage.getItem(PROGRESS_KEY); } catch { return null; } })());
+let progress = storedProgress();
 const uiSeen = new Set();
 let goalsHTML = '', lessonCelebrated = false, termReviewed = false;
 // Daily ledger snapshots for the last 30 days, so the top-bar numbers can say why they moved.
 const news = new StreetNews($('#town-signals'), $('#dispatch'));
 let signalFrame = 0;
 let flowHistory = [], flowOpen = null;
-function saveProgress() { try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress)); } catch { /* storage unavailable */ } }
+function saveProgress() { const text = JSON.stringify(progress); try { localStorage.setItem(PROGRESS_KEY, text); } catch { /* storage unavailable */ } mirror(PROGRESS_KEY, text); }
 const remote = new RemoteSession();
 let remoteBusy = false, remoteSignature = '';
 const editor = new EditorController({
@@ -522,6 +523,7 @@ document.documentElement.style.setProperty('--ts', settings.fontSize === 17 ? St
 document.body.classList.toggle('reduced-motion', !!settings.reducedMotion);
 if (stored(STORAGE) || stored(STORAGE + '.backup') || stored(STORAGE + '.pending')) $('#continue').hidden = false;
 restoreMirror(STORAGE).then(restored => { if (restored && !started) $('#continue').hidden = false; });
+restoreMirror(PROGRESS_KEY).then(restored => { if (restored) { progress = storedProgress(); renderLadder(); } });
 
 // ── Building pictures ───────────────────────────────────────────────────────
 /** A definition list of [term, value] rows; nothing when there are none. */

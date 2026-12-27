@@ -6,7 +6,7 @@ import { dayText } from '../civil-calendar.js';
 import { changeGroupWealth, reconcileSociety, splitTenantFamily, publishSociety } from '../society.js';
 import { REALM_PETITIONS } from '../realm.js';
 import { WORLD_PETITIONS } from '../settlement-world.js';
-import { AFFAIRS, AFFAIR_NAMES, CONSTITUTION_REVISION, HOUSE, YEAR, affairs, councilId, dutiesNow, fit, governed, holdersOf, inTown, isOffice, many, nameOf, officeDef, officesOf, ownerName, personOf, phaseOf, recordFor, recordOf, rights, settles, table, theTitle, titleIn, titleOf, voters, whoDecides, withArticle, yearNow, you, yourOffices } from './state.js';
+import { AFFAIRS, affairIn, CONSTITUTION_REVISION, HOUSE, YEAR, affairs, councilId, dutiesNow, fit, governed, holdersOf, inTown, isOffice, many, nameOf, officeDef, officesOf, ownerName, personOf, phaseOf, recordFor, recordOf, rights, settles, table, theTitle, titleIn, titleOf, voters, whoDecides, withArticle, yearNow, you, yourOffices } from './state.js';
 import { changeTie, nameFarms, obligationsDay, owe, peopleYear, seedPeople, syncHouse, syncRivals, tie } from './people.js';
 import { PURPOSES, poorFood, standing } from './purposes.js';
 import { affairOf, alreadyPut, ask, oathIssue, block, bridge, byFamily, carry, decreesDay, gate, left, no, openDecrees, proposalIssue, propose } from './decrees.js';
@@ -194,11 +194,13 @@ function estateMonth(w) {
 /** The decree that an officeholder carries out by each order. Buildings bring their own names. */
 const DEEDS = Object.freeze({ import: 'purchase', release: 'store', festival: 'feast', levy: 'contingent', 'realm.garrison': 'watch', 'realm.vow': 'vow' });
 /** A deed in words: the decree or the building it was for, a decree forbidden, or else the affair it belongs to. */
-const deedName = (w, a) => a.act === 'blocked' ? 'a decree forbidden' : (PURPOSES[DEEDS[a.act] ?? a.act] ?? getBuildings(w)[a.act])?.name.toLowerCase() ?? AFFAIR_NAMES[a.affair].replace(/^./, x => x.toLowerCase());
+const deedName = (w, a) => a.act === 'blocked' ? 'a decree forbidden' : (PURPOSES[DEEDS[a.act] ?? a.act] ?? getBuildings(w)[a.act])?.name.toLowerCase() ?? affairIn(a.affair);
+/** What an officeholder has done, in words, the first of them first, each once. */
+export const deedsIn = (w, acts) => [...new Set(acts.map(a => deedName(w, a)))].slice(0, 3);
 /** One line for each affair and whoever carries it. The words are made when it is read; the record keeps the facts. */
 export function monthlyLines(w) {
   const since = w.day - 30, lines = [];
-  for (const [office, list] of Object.entries(w.constitution.offices)) for (const h of list) { const done = h.acts.filter(a => a.day > since); if (done.length && h.holder !== you(w)) lines.push(`${nameOf(w, h.holder)}, ${titleIn(w, office)}: ${[...new Set(done.map(a => deedName(w, a)))].slice(0, 3).join(', ')}.`); }
+  for (const [office, list] of Object.entries(w.constitution.offices)) for (const h of list) { const done = h.acts.filter(a => a.day > since); if (done.length && h.holder !== you(w)) lines.push(`${nameOf(w, h.holder)}, ${titleIn(w, office)}: ${deedsIn(w, done).join(', ')}.`); }
   for (const m of w.desk.mandates) { const n = m.log.filter(l => l.day > since).length; if (n) lines.push(`${nameOf(w, m.to)}, for you: ${n} ${n === 1 ? 'matter' : 'matters'} settled.`); }
   return lines;
 }

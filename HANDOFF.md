@@ -1,5 +1,23 @@
 # Ager Romanus handoff
 
+## 4.6.0 · Step 6 of the 4.2 brief
+
+All six steps of the brief are built now.
+
+* **Matters:** `matters-elsewhere.js` (Fregellae, Alba, Paestum, Brundisium, Placentia) and `matters-provinces.js` (Aquileia and beyond, Puteoli, imagined towns) are joined in `TOWN_MATTERS`. `tale-kit.js` holds what they share. A new one is one entry; `every other town has matters of its own` fails if it has no source or is told in the wrong town.
+* **Coverage:** `OPENINGS` (33 real ones) and `IMAGINED` (7) in `tools/check-position.mjs`. The brief counts 34 because it takes the imagined colony of 194 with the real towns. `npm run validate` enters every phase of all forty, in about four minutes.
+* **Labels:** `evidence.attests` says what the sources do say; `mark` shows a disc three quarters full (`dot` in `polity-ui-kit.js`). The rule `guess-attested` in `check.js` refuses a note with “guess”, “assumed” or “invented” under an attested label without it.
+* **Language:** `counted` and `listed` in `kernel.js` (one and many; a, b and c), `nameIn` and `affairIn` in `state.js` (inside a sentence), `deedsIn` in `polity/index.js` (what an officeholder has done). Use these.
+
+**Checks:** 1,380 unit tests pass (the native core is skipped), one of them only after a repair that was tested by itself; after the last changes the 31 files nearest to them were run again. 26 of 100 browser checks were run and pass; `quiet-town` and `walk` failed once while other work ran beside them, and passed when run alone. Every opening and every imagined town was played for five years by an automatic player. The random player went through twenty openings. Campaigns saved in 4.1, 4.4.0 and 4.5.0 load and go on. `measure-stakes` with eight seeds gives Cosa the figures of 4.4.0: 0, 4 and 5 of 8 at the first vote, 88, 88 and 95 of 100 months with bread.
+
+**Not done**
+
+* About half of the passages behind the new matters are from general knowledge and were not opened: see the table in `PERIOD-AUDIT.md`.
+* Only some of the new matters have a second scene.
+* Nobody but automatic players has played a town beyond the first three to its end since 4.3.
+* Overstepping one’s powers stays unbuilt, as the brief says.
+
 ## 4.5.0 · Steps 4 and 5 of the 4.2 brief
 
 The owner said go on after 4.4.0. He has written down nothing about his year at Cosa yet.

@@ -2,8 +2,8 @@
 // to more. Everything is read from the record of the town and from the campaign; the page and the tests ask the same
 // functions. What you could not know is not here: no rival’s purse, no secret vote, no hidden store.
 import { ahead } from '../civil-calendar.js';
-import { upper } from '../kernel.js';
-import { AFFAIRS, AFFAIR_NAMES, HOUSE, YEAR, actorFor, affairs, bodyDef, dutiesNow, holdersOf, inTown, isOffice, many, nameOf, officeDef, officesOf, personOf, phaseOf, placeIn, recordOf, rights, theTitle, titleIn, titleOf, voters, whoDecides, withArticle, you, yourOffices } from './state.js';
+import { listed, upper } from '../kernel.js';
+import { AFFAIRS, AFFAIR_NAMES, HOUSE, YEAR, actorFor, affairs, bodyDef, dutiesNow, holdersOf, inTown, isOffice, many, nameIn, nameOf, officeDef, officesOf, personOf, phaseOf, placeIn, recordOf, rights, theTitle, titleIn, titleOf, voters, whoDecides, withArticle, you, yourOffices } from './state.js';
 import { KINDS, debtsOf, feeling, standingWord, tie } from './people.js';
 import { PURPOSES, poorFood, purposesOf } from './purposes.js';
 import { alreadyPut, journeyDays, proposalIssue, wayToPut } from './decrees.js';
@@ -14,7 +14,7 @@ import { offered } from './alone.js';
 import { powers, reasonsFor, rightsIn } from './reasons.js';
 import { ageOf as ageInHouse, houseOf } from '../house.js';
 
-const LATELY = 200, lower = s => s[0].toLowerCase() + s.slice(1), list = (xs, or = 'or') => xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} ${or} ${xs.at(-1)}`;
+const LATELY = 200, lower = s => s[0].toLowerCase() + s.slice(1), list = (xs, or = 'or') => listed(xs, or);
 const spanOf = n => n === 1 ? 'a day' : `${n} days`;
 const me = w => personOf(w, you(w)), termsOf = (w, purpose, fund = 'public') => { const p = PURPOSES[purpose]; return { purpose, budget: p.budget, limit: p.grain, days: p.days, fund }; };
 const asOrder = (type, { days: _days, ...terms }, more = {}) => ({ type, ...terms, ...more });
@@ -79,7 +79,7 @@ export function mandate(w) {
 function routes(w, affair, seat, asked) {
   const a = affairs(w)[affair], first = purposesOf(affair).find(p => !alreadyPut(w, p, true)), open = a.propose.filter(id => elective(w).includes(id)), holder = actorFor(w, [...a.carryOut, ...a.decide], you(w)), matter = openCases(w).find(c => c.affair === affair && !isYours(w, c)), out = [];
   if (asked.length) out.push({ text: `Ask ${nameOf(w, asked[0].person)} to bring it. You will owe a good turn.`, command: asked[0].command, label: `Ask ${nameOf(w, asked[0].person)}: ${asked[0].name.toLowerCase()}` });
-  if (matter) out.push({ text: `“${view(w, matter).title}” is before ${nameOf(w, matter.owner) || 'somebody else'} now. Go and speak, or write.`, command: { type: 'polity.case', case: matter.id, way: 'go', option: '', person: '' }, label: 'Go and speak' });
+  if (matter) out.push({ text: `“${view(w, matter).title}” is before ${nameIn(w, matter.owner) || 'somebody else'} now. Go and speak, or write.`, command: { type: 'polity.case', case: matter.id, way: 'go', option: '', person: '' }, label: 'Go and speak' });
   else if (holder && inTown(w, holder)) out.push({ text: `When something of this kind comes up, it goes to ${nameOf(w, holder)}. You may go there and speak. ${upper(feeling(tie(personOf(w, holder), HOUSE)))}, as far as you can tell.`, face: holder });
   if (seat && first && PURPOSES[first].budget && !proposalIssue(w, you(w), termsOf(w, first, 'family'))) out.push({ text: 'Offer it at your own family’s cost. Whoever sits among the leading men may do that.', command: put(w, first, 'family').command, label: `Offer from your purse: ${PURPOSES[first].name.toLowerCase()}` });
   if (open.length) out.push({ text: `Become ${withArticle(titleIn(w, open[0]))} yourself.`, path: 'office' });
@@ -124,13 +124,13 @@ export function paths(w) {
       ...need.map(r => met(!office.lacks.includes(r), `You have been ${withArticle(titleIn(w, r))}.`, `First you must have been ${withArticle(titleIn(w, r))}.`)),
       met(office.may, 'Nothing stands in the way of your name.', need.length && office.lacks.length ? 'Until then your name is not taken.' : 'Your name would not be taken this time.'),
       { ok: null, text: `The vote is ${ahead(day - w.day)}.${stands.length ? ` Others who are spoken of: ${list(stands.slice(0, 4).map(x => x.name), 'and')}.` : ''}` },
-      ...(look?.close.length ? [{ ok: null, text: `Undecided: ${list(look.close.slice(0, 3).map(g => `${g.name}${g.speaker ? `, who listen to ${nameOf(w, g.speaker)}` : ''}`), 'and')}.` }] : [])],
+      ...(look?.close.length ? [{ ok: null, text: `Undecided: ${list(look.close.slice(0, 3).map(g => `${g.name}${g.speaker ? ` (they listen to ${nameOf(w, g.speaker)})` : ''}`), 'and')}.` }] : [])],
     acts: office.may && ours?.id !== you(w) ? [{ command: { type: 'polity.stand', office: office.id, person: you(w) }, label: 'Put your name down' }] : office.may && brokers[0] ? [{ command: { type: 'polity.canvass', person: brokers[0].id, office: office.id, how: 'greet' }, label: `Greet ${brokers[0].name}` }] : [], panel: 'government' });
   }
   const praise = reasonsFor(w, 'name').filter(r => r.n > 0)[0], blame = reasonsFor(w, 'name').filter(r => r.n < 0)[0];
   out.push({ id: 'name', ref: 'bar:name', title: 'A better name', lines: [met(praise, `It rose when ${praise?.why}.`, 'Nothing you did has been talked about yet.'), ...(blame ? [met(false, '', `It fell when ${blame.why}.`)] : []), { ok: null, text: 'Go and look before you settle a matter: an answer that only somebody on the spot can give is the one that is told afterwards.' }], acts: [], panel: 'desk' });
   if (brokers.length) out.push({ id: 'people', ref: 'bar:tie', title: 'People who bring others', lines: [...brokers.slice(0, 3).map(b => ({ ok: null, text: `${b.name} speaks for the ${b.speaksFor}.${b.hinge ? ' That group is undecided.' : ''}` })), met(owing.length, `${list([...new Set(owing.map(o => nameOf(w, o.debtor)))].slice(0, 3), 'and')} ${owing.length === 1 ? 'owes' : 'owe'} you a good turn.`, 'Nobody owes you anything. A matter settled in somebody’s favour changes that.')], acts: [], face: brokers[0].id, panel: 'faces' });
-  if (body) out.push({ id: 'council', ref: `body:${body}`, title: `A seat in ${theTitle(w, body)}`, lines: [met(seat, 'You have one.', 'You have none.'), { ok: null, text: `${upper(COUNCIL[bodyDef(w, body).filledBy] ?? 'It chooses its own members.')} ${seat ? 'Whoever draws up the next list can leave you off it.' : 'Whoever draws up the list looks at friends first, and at offices held.'}` }], acts: [], panel: 'government' });
+  if (body) out.push({ id: 'council', ref: `body:${body}`, title: `A seat ${among(w, body)}`, lines: [met(seat, 'You have one.', 'You have none.'), { ok: null, text: `${upper(COUNCIL[bodyDef(w, body).filledBy] ?? 'It chooses its own members.')} ${seat ? 'Whoever draws up the next list can leave you off it.' : 'Whoever draws up the list looks at friends first, and at offices held.'}` }], acts: [], panel: 'government' });
   const gift = ['water', 'feast', 'streets'].find(id => !proposalIssue(w, you(w), termsOf(w, id, 'family')));
   if (gift) out.push({ id: 'purse', ref: 'bar:purse', title: 'Your own purse', lines: [met(wealth >= PURPOSES[gift].budget, `${PURPOSES[gift].name} would cost about ${PURPOSES[gift].budget} coins, and the house has ${wealth}.`, `${PURPOSES[gift].name} would cost about ${PURPOSES[gift].budget} coins. The house has ${wealth}.`), { ok: null, text: 'What a family gives, people walk past every day, with its name on it. A bad harvest after it is paid for by the family too.' }], acts: [{ command: asOrder('polity.propose', termsOf(w, gift, 'family')), label: `Offer it: ${PURPOSES[gift].name.toLowerCase()}` }], panel: 'estate' });
   out.push({ id: 'rome', ref: 'bar:rome', title: 'Rome', lines: [met(rome.friends[0].favour >= 30, `${rome.friends[0].name} would bring you before the senate.`, `${rome.friends[0].name} does not know you well enough to bring you in.`), met(w.constitution.decrees.some(d => d.terms.purpose === 'embassy' && !d.closed), 'The town has given you letters.', 'To be heard there you need letters from the town: a decree for envoys.'), { ok: null, text: `The journey takes ${spanOf(w.constitution.romeDays)} each way. A gift goes faster.` }], acts: [{ command: { type: 'realm.rome', act: 'gift', friend: 0 }, label: `A gift for ${rome.friends[0].name}` }], panel: 'realm:rome' });
@@ -140,6 +140,8 @@ export function paths(w) {
   if (recordOf(w).status === 'command-post') out.push({ id: 'service', ref: 'bar:service', title: 'Service under a commander', lines: [met(w.grain >= 900, `There are ${w.grain} measures in the stores. He wants 900 at the end of the year.`, `There are ${w.grain} measures in the stores. He wants at least 900 at the end of the year.`), met(w.constitution.service >= 40, 'He is content with you.', 'He has begun to ask others about you.'), { ok: null, text: 'He values full stores, a true letter before the ships stop sailing, and quiet at the gate of Kese. Excuses, and men killed for nothing, lose his trust.' }], acts: [], panel: 'books' });
   return out;
 }
+/** In the council, or among the leading colonists. */
+export const among = (w, body) => `${bodyDef(w, body).filledBy === 'notables' ? 'among' : 'in'} ${theTitle(w, body)}`;
 const COUNCIL = Object.freeze({ censors: 'the censors draw up the list every fifth year.', magistrates: 'the magistrates call men to it.', 'own-custom': 'it follows its own custom.' });
 
 /** The three things most worth doing now, for a person in exactly your place. Each names its reason. */
@@ -162,7 +164,7 @@ export function steps(w) {
   if (wants) add(kind === 'magistrate' || kind === 'officer' ? 74 : 60, 'need', wants.way.self ? `The town needs it, and you may bring it: ${PURPOSES[wants.id].name.toLowerCase()}.` : `The town needs it, and ${wants.way.through.name} can bring it: ${PURPOSES[wants.id].name.toLowerCase()}. You would owe a good turn, and have your part in it.`, { command: wants.way.self ? asOrder('polity.propose', termsOf(w, wants.id)) : asOrder('polity.ask', termsOf(w, wants.id), { person: wants.way.through.id }), label: wants.way.self ? `Propose: ${PURPOSES[wants.id].name.toLowerCase()}` : `Ask ${wants.way.through.name}` });
   if (kind === 'officer') add(w.grain < 900 ? 82 : 50, 'stores', w.grain < 900 ? `Fill the stores. There are ${w.grain} measures, and the commander wants 900 at the end of the year.` : 'The stores are full enough for the commander. Write it to him before anybody else does.', { panel: 'books', label: 'The books' });
   if (kind === 'recalled') add(80, 'patron', 'You have no post. A letter from a friend at Rome is how one comes to another.', { command: { type: 'realm.rome', act: 'gift', friend: 0 }, label: `A gift for ${w.settlement.realm.rome.friends[0].name}` });
-  if (['notable', 'subject', 'servant'].includes(kind)) { const holder = openCases(w).filter(c => !isYours(w, c) && c.affair !== 'house').sort((a, b) => a.due - b.due)[0]; if (holder) add(68, 'speak', `“${view(w, holder).title}” is before ${nameOf(w, holder.owner) || 'others'}. Go and speak. People see who comes when nobody has sent for him.`, { command: { type: 'polity.case', case: holder.id, way: 'go', option: '', person: '' }, label: 'Go and speak' }); }
+  if (['notable', 'subject', 'servant'].includes(kind)) { const holder = openCases(w).filter(c => !isYours(w, c) && c.affair !== 'house').sort((a, b) => a.due - b.due)[0]; if (holder) add(68, 'speak', `“${view(w, holder).title}” is before ${nameIn(w, holder.owner) || 'others'}. Go and speak. People see who comes when nobody has sent for him.`, { command: { type: 'polity.case', case: holder.id, way: 'go', option: '', person: '' }, label: 'Go and speak' }); }
   if (kind === 'subject') add(64, 'rome', 'Whatever is decided here is decided by men from Rome. A friend there is worth an office here.', { command: { type: 'realm.rome', act: 'gift', friend: 0 }, label: `A gift for ${w.settlement.realm.rome.friends[0].name}` });
   if (first && first.due - w.day > 6) add(58, 'matter', `“${view(w, first).title}” is waiting. Look at it yourself before you answer.`, { command: { type: 'polity.case', case: first.id, way: 'go', option: '', person: '' }, label: 'Go and see' });
   for (const x of own(w)) if (x.command) add(45, 'ride', `${x.text} You are told that all is well, and it is kindly meant.`, { command: x.command, label: x.label });
@@ -183,7 +185,7 @@ export function dangers(w) {
   if (p.debt) add('defeat:bankrupt', `The family owes ${p.debt} coins${p.debt > p.wealth ? ', more than it has' : ''}.`, null, 'estate');
   if (recordOf(w).status === 'command-post' && yourOffices(w).length) add('bar:service', 'The commander can recall you. He looks at the stores and the letters at the new year.', w.day + YEAR - w.day % YEAR, 'books');
   for (const d of dutiesNow(w)) add('bar:rome', `${d.name}, to ${nameOf(w, d.owedTo).replace(/^(The|A) /, x => x.toLowerCase())}. It is looked at every year.`, w.day + YEAR - w.day % YEAR, null);
-  const marks = [...new Set(w.fate.warnings.filter(x => w.day - x.day < YEAR * 2).map(x => x.kind))]; for (const k of marks) add(`defeat:${k}`, `It has been noticed: ${w.fate.warnings.findLast(x => x.kind === k).text.replace(/^./, x => x.toLowerCase())}.`, null, null);
+  const marks = [...new Set(w.fate.warnings.filter(x => w.day - x.day < YEAR * 2).map(x => x.kind))]; for (const k of marks) add(`defeat:${k}`, `It has been noticed: “${w.fate.warnings.findLast(x => x.kind === k).text}”.`, null, null);
   return lines.sort((a, b) => (a.day ?? 1e9) - (b.day ?? 1e9)).slice(0, 10);
 }
 // ── 7. If you fall ──

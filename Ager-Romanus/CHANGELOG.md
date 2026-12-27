@@ -1,5 +1,32 @@
 # Ager Romanus · Changelog
 
+## 4.6.0 · Every town its own
+
+**Matters of their own for the other towns**
+
+* **Seventy-five new matters** for the fifteen towns beyond Cosa, Tarraco and Ostia, five for each: a fallen king under guard at Alba, a festival at which Greeks weep at Paestum, gold two feet under the grass above Aquileia, a beast in the fish tanks at Carteia, pirates at Scipio’s door, wolves among the boundary stones of Carthage, corpse ware at Corinth, a boy with too many questions at Agyrium.
+* Sixteen for the imagined towns, each kind its own, which say that they are invented.
+* Each has its source, and says what in it is made up.
+
+**Help everywhere**
+
+* Every phase of all openings, and of the seven imagined towns, has been entered: whatever stands on a page explains itself, and every button on “Your position” does what it says.
+
+**Labels**
+
+* Seventeen entries were called attested although part of them was a guess. They now carry a mark of their own, **attested in part**, a disc three quarters full: what is on record comes first, and what is worked out or made up after it.
+* Tarraco in 197, the governor of Narbo in 45 and the Roman senate at seven towns rested on sources about another year or another town. They say so now, or have a source that fits.
+
+* The marks are drawn, and no longer characters that some machines show far too small.
+
+**Language**
+
+* All generated sentences of all openings were written out and searched, and the pages read: one tenant is no longer “1 tenants”, nobody “means to see to let the public land”, the duovir is asked and not “duovir”.
+
+**Repairs**
+
+* What you had reached in the lessons could be lost when the page was reloaded at once. It is kept twice now, as campaigns are.
+
 ## 4.5.0 · Something to do in every place
 
 **Ostia, and wherever Rome decides**

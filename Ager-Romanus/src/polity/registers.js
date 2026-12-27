@@ -6,7 +6,7 @@ import { gamesDuty, lastGames, SHOWS } from '../games.js';
 import { streetOrder } from '../street-business.js';
 import { crews, duties } from '../quarter.js';
 import { formations } from '../encounter.js';
-import { affairs, isOffice, nameOf, holdersOf, phaseOf, recordOf, titleOf } from './state.js';
+import { affairs, isOffice, nameIn, nameOf, holdersOf, phaseOf, recordOf, titleOf } from './state.js';
 import { thing } from './contracts.js';
 import { PURPOSES } from './purposes.js';
 import { openDecrees } from './decrees.js';
@@ -38,7 +38,7 @@ export function annals(w) {
   for (const p of g.polls) add(p.day, 'office', `${titleOf(w, p.office)}: ${p.order.slice(0, p.seats).map(o => o.name).join(' and ')}`, `${p.order[0]?.units ?? 0} of ${p.groups} groups.`);
   for (const c of g.changes) add(c.day, 'office', phaseNameOf(w, c.to), c.ahead ? 'Ahead of the record.' : '');
   for (const d of g.diverged) add(d.day, 'departs', 'This departs from the record', d.text);
-  for (const x of g.contracts) if (x.state === 'done') add(Math.min(w.day, x.due ?? x.called), 'works', `${thing(w, x).replace(/^./, c => c.toUpperCase())}, by contract`, `${nameOf(w, x.man)}, for ${x.price} coins; let by ${nameOf(w, x.by)}.`);
+  for (const x of g.contracts) if (x.state === 'done') add(Math.min(w.day, x.due ?? x.called), 'works', `${thing(w, x).replace(/^./, c => c.toUpperCase())}, by contract`, `${nameOf(w, x.man)}, for ${x.price} coins; let by ${nameIn(w, x.by)}.`);
   for (const x of w.fate.warnings) add(x.day, 'failure', x.text);
   const seen = new Set(); return out.sort((a, b) => b.day - a.day || a.title.localeCompare(b.title)).filter(e => { const k = `${e.day}/${e.title}`; return !seen.has(k) && seen.add(k); });
 }

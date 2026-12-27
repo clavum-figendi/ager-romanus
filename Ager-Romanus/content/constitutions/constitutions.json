@@ -325,6 +325,18 @@
    "cite": "Citizen settlement in Campania, on the prefects",
    "url": "https://www.keytoumbria.com/Umbria/Citizen_Settlement_in_Campania.html",
    "read": "opened"
+  },
+  "dio-43": {
+   "cite": "Cassius Dio 43.51",
+   "url": "https://lexundria.com/dio/43.51/cy",
+   "read": "extract",
+   "edition": "Loeb Classical Library, translation by Earnest Cary"
+  },
+  "cicero-cluentius": {
+   "cite": "Cicero, For Cluentius 140",
+   "url": "https://atlas.perseus.tufts.edu/library/passage/urn:cts:latinLit:phi0474.phi010.perseus-eng2:136-140/text",
+   "read": "extract",
+   "edition": "Perseus Digital Library, translation by Yonge"
   }
  },
  "constitutions": [
@@ -1713,7 +1725,8 @@
       "sources": [
        "cosa-survey"
       ],
-      "note": "About 259 households is the excavators’ estimate. Four people each is assumed, reached over several years."
+      "attests": "About 259 households in the town, by the excavators’ estimate.",
+      "note": "Four people a household are assumed, reached over several years."
      }
     },
     {
@@ -5039,7 +5052,8 @@
       "sources": [
        "strabo-3"
       ],
-      "note": "Strabo gives three thousand Romans from Spain for the island. An even split with Pollentia is assumed."
+      "attests": "Three thousand Romans from Spain for the island.",
+      "note": "An even split with Pollentia is assumed."
      }
     },
     {
@@ -6707,7 +6721,8 @@
       "sources": [
        "livy-fregellae"
       ],
-      "note": "Marcus Sextilius of Fregellae answered the consuls for the eighteen loyal colonies in 209. The number 30 is invented."
+      "attests": "Marcus Sextilius of Fregellae answered the consuls for the eighteen loyal colonies in 209.",
+      "note": "A council that sent him, and its thirty seats, are invented."
      }
     },
     "assembly": {
@@ -8792,7 +8807,8 @@
       "sources": [
        "livy-fregellae"
       ],
-      "note": "Livy gives four thousand families in all. How many lived in town is a guess."
+      "attests": "Four thousand Samnite and Paelignian families had moved to Fregellae.",
+      "note": "How many of them lived in town is a guess."
      }
     },
     {
@@ -10408,7 +10424,8 @@
       "sources": [
        "livy-alba"
       ],
-      "note": "Livy gives six thousand colonists; the split is a guess. Families are not counted in his figure."
+      "attests": "Six thousand colonists.",
+      "note": "How many lived on the land is a guess. Livy does not say whether families are counted."
      }
     },
     {
@@ -21602,7 +21619,8 @@
       "sources": [
        "livy-placentia"
       ],
-      "note": "Livy and Polybius give six thousand colonists; the split is a guess."
+      "attests": "Six thousand colonists.",
+      "note": "How many lived on their plots is a guess."
      }
     },
     {
@@ -23207,7 +23225,8 @@
       "sources": [
        "livy-placentia"
       ],
-      "note": "Six thousand families for Placentia and Cremona together. The half share and three people a family are assumed."
+      "attests": "Six thousand new families for Placentia and Cremona together.",
+      "note": "The half share and three people a family are assumed."
      }
     }
    ]
@@ -24792,7 +24811,8 @@
       "sources": [
        "livy-aquileia"
       ],
-      "note": "Livy gives three thousand foot soldiers, with centurions and horsemen. The split is a guess."
+      "attests": "Three thousand foot soldiers, with centurions and horsemen.",
+      "note": "How many lived on the land is a guess."
      }
     },
     {
@@ -25097,7 +25117,8 @@
       "sources": [
        "annius"
       ],
-      "note": "Annius recorded that he enrolled the council three times. No council house has been found: it met in a temple. The number 30 is invented."
+      "attests": "Annius recorded that he enrolled the council three times.",
+      "note": "No council house has been found: it met in a temple. The number 30 is invented."
      }
     },
     "assembly": {
@@ -26148,7 +26169,8 @@
       "sources": [
        "livy-aquileia"
       ],
-      "note": "Fifteen hundred families. Three people a family are assumed."
+      "attests": "Fifteen hundred new families.",
+      "note": "Three people a family are assumed."
      }
     },
     {
@@ -27363,7 +27385,8 @@
       "sources": [
        "livy-carteia"
       ],
-      "note": "More than four thousand asked for a home. The split is a guess."
+      "attests": "More than four thousand soldiers’ sons asked for a home.",
+      "note": "How many lived on the land is a guess."
      }
     },
     {
@@ -27465,10 +27488,17 @@
      "filledBy": "rome",
      "quorum": null,
      "evidence": {
-      "label": "attested",
+      "label": "inferred",
       "sources": [
        "livy-9"
-      ]
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Antium",
+       "status": "roman-colony",
+       "yearBCE": 317,
+       "why": "The senate named men to give the Roman colonists at Antium their laws."
+      }
      }
     },
     "roman-magistrates": {
@@ -28053,10 +28083,17 @@
      "filledBy": "rome",
      "quorum": null,
      "evidence": {
-      "label": "attested",
+      "label": "inferred",
       "sources": [
        "livy-9"
-      ]
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Antium",
+       "status": "roman-colony",
+       "yearBCE": 317,
+       "why": "The senate named men to give the Roman colonists at Antium their laws."
+      }
      }
     },
     "roman-magistrates": {
@@ -28660,10 +28697,17 @@
      "filledBy": "rome",
      "quorum": null,
      "evidence": {
-      "label": "attested",
+      "label": "inferred",
       "sources": [
        "livy-9"
-      ]
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Antium",
+       "status": "roman-colony",
+       "yearBCE": 317,
+       "why": "The senate named men to give the Roman colonists at Antium their laws."
+      }
      }
     },
     "roman-magistrates": {
@@ -29376,10 +29420,17 @@
      "filledBy": "rome",
      "quorum": null,
      "evidence": {
-      "label": "attested",
+      "label": "inferred",
       "sources": [
        "livy-9"
-      ]
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Antium",
+       "status": "roman-colony",
+       "yearBCE": 317,
+       "why": "The senate named men to give the Roman colonists at Antium their laws."
+      }
      }
     },
     "roman-magistrates": {
@@ -30254,7 +30305,8 @@
       "sources": [
        "livy-puteoli"
       ],
-      "note": "Three hundred settlers. The families and the split are assumed."
+      "attests": "Three hundred settlers.",
+      "note": "Their families, and how many lived in the post, are assumed."
      }
     },
     {
@@ -30437,10 +30489,17 @@
      "filledBy": "rome",
      "quorum": null,
      "evidence": {
-      "label": "attested",
+      "label": "inferred",
       "sources": [
        "livy-9"
-      ]
+      ],
+      "from": {
+       "basis": "general",
+       "town": "Antium",
+       "status": "roman-colony",
+       "yearBCE": 317,
+       "why": "The senate named men to give the Roman colonists at Antium their laws."
+      }
      }
     },
     "roman-magistrates": {
@@ -31108,8 +31167,10 @@
      "evidence": {
       "label": "attested",
       "sources": [
-       "livy-9"
-      ]
+       "cicero-cluentius",
+       "cicero-brutus"
+      ],
+      "note": "Crassus spoke for the colony, and against the authority of the senate."
      }
     },
     "roman-magistrates": {
@@ -32055,8 +32116,9 @@
      "evidence": {
       "label": "attested",
       "sources": [
-       "livy-9"
-      ]
+       "appian-carthage"
+      ],
+      "note": "When wolves had moved the boundary stones, the senate stopped the settlement."
      }
     },
     "roman-magistrates": {
@@ -32771,7 +32833,8 @@
       "sources": [
        "appian-carthage"
       ],
-      "note": "Appian gives six thousand settlers, more than the law allowed. The split is a guess."
+      "attests": "Six thousand settlers, more than the law allowed.",
+      "note": "How many lived on their plots is a guess."
      }
     },
     {
@@ -33465,7 +33528,8 @@
       "sources": [
        "strabo-corinth"
       ],
-      "note": "Strabo says most settlers were freed people. The number is invented."
+      "attests": "Most of the settlers were freed people.",
+      "note": "The number is invented."
      }
     },
     {
@@ -34445,10 +34509,17 @@
      "filledBy": "rome",
      "quorum": null,
      "evidence": {
-      "label": "attested",
+      "label": "inferred",
       "sources": [
-       "cicero-brutus"
-      ]
+       "dio-43"
+      ],
+      "from": {
+       "basis": "same-town",
+       "town": "Narbo",
+       "status": "roman-colony",
+       "yearBCE": 44
+      },
+      "note": "In 44 Caesar gave Lepidus the province of Narbo together with Hither Spain. Who held it in 45 is not known to us."
      }
     },
     "roman-senate": {
@@ -34458,10 +34529,17 @@
      "filledBy": "rome",
      "quorum": null,
      "evidence": {
-      "label": "attested",
+      "label": "inferred",
       "sources": [
        "cicero-brutus"
-      ]
+      ],
+      "from": {
+       "basis": "same-town",
+       "town": "Narbo",
+       "status": "roman-colony",
+       "yearBCE": 118
+      },
+      "note": "The source is about the founding, seventy-three years earlier."
      }
     }
    },
@@ -37162,11 +37240,17 @@
      "block": [],
      "limit": "The officer may ask, warn and hold hostages. He may not make war or peace.",
      "evidence": {
-      "label": "attested",
+      "label": "inferred",
       "sources": [
        "livy-21"
       ],
-      "note": "Scipio himself wins over and punishes the peoples of the coast."
+      "from": {
+       "basis": "same-town",
+       "town": "Tarraco",
+       "status": "command-post",
+       "yearBCE": 218
+      },
+      "note": "In 218 Scipio himself won over and punished the peoples of the coast."
      }
     },
     "justice": {
@@ -37208,10 +37292,16 @@
      ],
      "block": [],
      "evidence": {
-      "label": "attested",
+      "label": "inferred",
       "sources": [
        "livy-21"
       ],
+      "from": {
+       "basis": "same-town",
+       "town": "Tarraco",
+       "status": "command-post",
+       "yearBCE": 218
+      },
       "note": "In 218 Scipio punished some ships’ captains on his return."
      }
     },
@@ -37407,7 +37497,8 @@
       "sources": [
        "cicero-verres"
       ],
-      "note": "Cicero names the magistrates of Agyrium without a title. The number is invented."
+      "attests": "Cicero names magistrates of Agyrium, without a title.",
+      "note": "That there were two is invented."
      }
     },
     "secretary": {
@@ -37483,7 +37574,8 @@
       "sources": [
        "cicero-verres"
       ],
-      "note": "Envoys reported to their senate. The number is invented."
+      "attests": "Envoys of Agyrium reported to their senate.",
+      "note": "The number of its members is invented."
      }
     },
     "people": {
@@ -38032,7 +38124,8 @@
       "sources": [
        "cicero-verres"
       ],
-      "note": "Cicero says that the farmers fell from two hundred and fifty to eighty under Verres. Four people a farm are assumed."
+      "attests": "The farmers fell from two hundred and fifty to eighty under Verres.",
+      "note": "Four people a farm are assumed."
      }
     },
     {

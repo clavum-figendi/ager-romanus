@@ -3,7 +3,7 @@ import { createServer } from "node:http";
 import { open as open6 } from "node:fs/promises";
 import { constants } from "node:fs";
 
-// ../../../home/claude/repo/Ager-Romanus/node_modules/fflate/esm/index.mjs
+// node_modules/fflate/esm/index.mjs
 import { createRequire } from "module";
 var require2 = createRequire("/");
 var _a;
@@ -444,19 +444,19 @@ function strFromU8(dat, latin1) {
 }
 
 // src/polity/schema.js
-var ie = (t, s) => () => (s || t((s = { exports: {} }).exports, s), s.exports);
-var le = ie((ae) => {
+var ae = (t, s) => () => (s || t((s = { exports: {} }).exports, s), s.exports);
+var le = ae((ie) => {
   "use strict";
-  Object.defineProperty(ae, "__esModule", { value: true });
+  Object.defineProperty(ie, "__esModule", { value: true });
   function fe(t) {
     let s = t.length, Y = 0, S = 0, O;
     for (; S < s; ) Y++, O = t.charCodeAt(S++), O >= 55296 && O <= 56319 && S < s && (O = t.charCodeAt(S), (O & 64512) === 56320 && S++);
     return Y;
   }
-  ae.default = fe;
+  ie.default = fe;
   fe.code = 'require("ajv/dist/runtime/ucs2length").default';
 });
-var de = ie((xe, pe) => {
+var de = ae((xe, pe) => {
   "use strict";
   pe.exports = function t(s, Y) {
     if (s === Y) return true;
@@ -482,7 +482,7 @@ var de = ie((xe, pe) => {
     return s !== s && Y !== Y;
   };
 });
-var ce = ie((ne) => {
+var ce = ae((ne) => {
   "use strict";
   Object.defineProperty(ne, "__esModule", { value: true });
   var ue = de();
@@ -491,39 +491,39 @@ var ce = ie((ne) => {
 });
 var je = K;
 var ge = { type: "object", additionalProperties: false, properties: { cite: { type: "string", minLength: 1, maxLength: 200 }, url: { type: "string", pattern: "^https?://" }, read: { enum: ["opened", "extract"] }, edition: { type: "string", minLength: 1, maxLength: 120 } }, required: ["cite", "url", "read"], description: "read says how far the author got: opened the text, or saw a search extract only." };
-var G = new RegExp("^[a-z][a-z0-9-]{1,47}$", "u");
+var W = new RegExp("^[a-z][a-z0-9-]{1,47}$", "u");
 var ve = new RegExp("^https?://", "u");
-var V = le().default;
+var C = le().default;
 var oe = { type: "object", additionalProperties: false, properties: { id: { type: "string", pattern: "^[a-z][a-z0-9-]{1,47}$" }, scenario: { type: "string", pattern: "^[a-z][a-z0-9-]{1,47}$" }, startBCE: { type: "integer", minimum: 1, maximum: 509 }, status: { enum: ["latin-colony", "roman-colony", "municipium", "allied-town", "command-post", "provincial-city", "rome", "founding", "citizen-association"] }, summary: { type: "string", minLength: 1, maxLength: 300 }, offices: { type: "object", minProperties: 1, propertyNames: { $ref: "#/$defs/id" }, additionalProperties: { $ref: "#/$defs/office" } }, bodies: { type: "object", propertyNames: { $ref: "#/$defs/id" }, additionalProperties: { $ref: "#/$defs/body" } }, affairs: { $ref: "#/$defs/affairs" }, phases: { type: "object", minProperties: 1, propertyNames: { $ref: "#/$defs/id" }, additionalProperties: { $ref: "#/$defs/phase" } }, firstPhase: { type: "string", pattern: "^[a-z][a-z0-9-]{1,47}$" }, transitions: { type: "array", maxItems: 24, items: { $ref: "#/$defs/transition" } }, duties: { type: "array", maxItems: 12, items: { $ref: "#/$defs/duty" } }, player: { type: "object", additionalProperties: false, properties: { office: { type: ["string", "null"], pattern: "^[a-z][a-z0-9-]{1,47}$" }, role: { type: "string", minLength: 1, maxLength: 120 }, evidence: { $ref: "#/$defs/evidence" } }, required: ["office", "role", "evidence"] }, people: { type: "array", minItems: 1, maxItems: 32, items: { $ref: "#/$defs/group" } } }, required: ["id", "scenario", "startBCE", "status", "summary", "offices", "bodies", "affairs", "phases", "firstPhase", "transitions", "duties", "player", "people"] };
 var me = Object.prototype.hasOwnProperty;
 var ye = { type: "object", additionalProperties: false, properties: { title: { $ref: "#/$defs/title" }, seats: { type: "integer", minimum: 1, maximum: 12 }, term: { $ref: "#/$defs/term" }, filledBy: { enum: ["election", "appointment", "co-option", "founder", "hire", "meeting"] }, chosenBy: { type: "array", items: { $ref: "#/$defs/id" }, minItems: 1, maxItems: 12, uniqueItems: true }, requires: { type: "array", items: { $ref: "#/$defs/id" }, minItems: 0, maxItems: 12, uniqueItems: true }, playable: { type: "boolean" }, decides: { type: "boolean", description: "false for attendants, who only carry out." }, evidence: { $ref: "#/$defs/evidence" } }, required: ["title", "seats", "term", "filledBy", "chosenBy", "requires", "playable", "decides", "evidence"] };
 var ke = { description: "text is null when the evidence disagrees; the interface then shows generic.", type: "object", additionalProperties: false, properties: { text: { type: ["string", "null"], maxLength: 80 }, generic: { type: "string", minLength: 1, maxLength: 80 }, candidates: { type: "array", items: { type: "string", minLength: 1, maxLength: 60 }, maxItems: 6 } }, required: ["text", "generic", "candidates"], if: { properties: { text: { type: "null" } } }, then: { properties: { candidates: { minItems: 1 } } } };
 var re = ce().default;
-var be = { type: "object", additionalProperties: false, properties: { label: { enum: ["attested", "inferred", "invented"] }, sources: { type: "array", items: { $ref: "#/$defs/id" }, minItems: 0, maxItems: 12, uniqueItems: true }, from: { $ref: "#/$defs/lender" }, note: { type: "string", minLength: 1, maxLength: 400 }, disputed: { type: "boolean" } }, required: ["label"], allOf: [{ if: { properties: { label: { const: "attested" } } }, then: { required: ["sources"], properties: { sources: { minItems: 1 } }, not: { required: ["from"] } } }, { if: { properties: { label: { const: "inferred" } } }, then: { required: ["from"] } }, { if: { properties: { label: { const: "invented" } } }, then: { required: ["note"], not: { required: ["from"] } } }, { if: { required: ["disputed"], properties: { disputed: { const: true } } }, then: { required: ["note"] } }] };
+var be = { type: "object", additionalProperties: false, properties: { label: { enum: ["attested", "inferred", "invented"] }, sources: { type: "array", items: { $ref: "#/$defs/id" }, minItems: 0, maxItems: 12, uniqueItems: true }, from: { $ref: "#/$defs/lender" }, attests: { type: "string", minLength: 1, maxLength: 200, description: "What the sources do say, where the rest of the entry is worked out or made up. The note then tells how." }, note: { type: "string", minLength: 1, maxLength: 400 }, disputed: { type: "boolean" } }, required: ["label"], allOf: [{ if: { properties: { label: { const: "attested" } } }, then: { required: ["sources"], properties: { sources: { minItems: 1 } }, not: { required: ["from"] } } }, { if: { properties: { label: { const: "inferred" } } }, then: { required: ["from"] } }, { if: { properties: { label: { const: "invented" } } }, then: { required: ["note"], not: { required: ["from"] } } }, { if: { required: ["disputed"], properties: { disputed: { const: true } } }, then: { required: ["note"] } }] };
 var he = { type: "object", additionalProperties: false, properties: { basis: { enum: ["same-town", "sister", "general"] }, town: { type: "string", minLength: 1, maxLength: 80 }, status: { enum: ["latin-colony", "roman-colony", "municipium", "allied-town", "command-post", "provincial-city", "rome", "founding", "citizen-association"] }, yearBCE: { type: "integer", minimum: 1, maximum: 509 }, why: { type: "string", minLength: 1, maxLength: 400 } }, required: ["basis", "town", "status", "yearBCE"], if: { properties: { basis: { const: "general" } } }, then: { required: ["why"] } };
 function w(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, rootData: O = t, dynamicAnchors: A = {} } = {}) {
   let r = null, e2 = 0, z = w.evaluated;
   z.dynamicProps && (z.props = void 0), z.dynamicItems && (z.items = void 0);
-  let a = e2, x = e2, k = true, o2 = e2;
+  let i = e2, x = e2, k = true, o2 = e2;
   if (t && typeof t == "object" && !Array.isArray(t) && t.label !== void 0 && t.label !== "attested") {
     let c3 = {};
     r === null ? r = [c3] : r.push(c3), e2++;
   }
   var b = o2 === e2;
   if (e2 = x, r !== null && (x ? r.length = x : r = null), b) {
-    let c3 = e2, y = e2, n2 = e2;
+    let c3 = e2, h = e2, n2 = e2;
     if (t && typeof t == "object" && !Array.isArray(t)) {
-      let F;
-      if (t.from === void 0 && (F = "from")) {
+      let V;
+      if (t.from === void 0 && (V = "from")) {
         let H = {};
         r === null ? r = [H] : r.push(H), e2++;
       }
     }
     var $ = n2 === e2;
     if ($) return w.errors = [{ instancePath: s, schemaPath: "#/allOf/0/then/not", keyword: "not", params: {}, message: "must NOT be valid" }], false;
-    if (e2 = y, r !== null && (y ? r.length = y : r = null), e2 === c3 && t && typeof t == "object" && !Array.isArray(t)) {
-      let F;
-      if (t.sources === void 0 && (F = "sources")) return w.errors = [{ instancePath: s, schemaPath: "#/allOf/0/then/required", keyword: "required", params: { missingProperty: F }, message: "must have required property '" + F + "'" }], false;
+    if (e2 = h, r !== null && (h ? r.length = h : r = null), e2 === c3 && t && typeof t == "object" && !Array.isArray(t)) {
+      let V;
+      if (t.sources === void 0 && (V = "sources")) return w.errors = [{ instancePath: s, schemaPath: "#/allOf/0/then/required", keyword: "required", params: { missingProperty: V }, message: "must have required property '" + V + "'" }], false;
       if (t.sources !== void 0) {
         let H = t.sources;
         if (Array.isArray(H) && H.length < 1) return w.errors = [{ instancePath: s + "/sources", schemaPath: "#/allOf/0/then/properties/sources/minItems", keyword: "minItems", params: { limit: 1 }, message: "must NOT have fewer than 1 items" }], false;
@@ -539,15 +539,15 @@ function w(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
     let c3 = { instancePath: s, schemaPath: "#/allOf/0/if", keyword: "if", params: { failingKeyword: "then" }, message: 'must match "then" schema' };
     return r === null ? r = [c3] : r.push(c3), e2++, w.errors = r, false;
   }
-  var d = a === e2;
+  var d = i === e2;
   if (d) {
-    let c3 = e2, y = e2, n2 = true, h = e2;
+    let c3 = e2, h = e2, n2 = true, y = e2;
     if (t && typeof t == "object" && !Array.isArray(t) && t.label !== void 0 && t.label !== "inferred") {
       let H = {};
       r === null ? r = [H] : r.push(H), e2++;
     }
-    var L = h === e2;
-    if (e2 = y, r !== null && (y ? r.length = y : r = null), L) {
+    var L = y === e2;
+    if (e2 = h, r !== null && (h ? r.length = h : r = null), L) {
       let H = e2;
       if (t && typeof t == "object" && !Array.isArray(t)) {
         let j;
@@ -572,17 +572,17 @@ function w(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
       if (e2 = _, r !== null && (_ ? r.length = _ : r = null), B2) {
         let N = e2, l = e2, g = e2;
         if (t && typeof t == "object" && !Array.isArray(t)) {
-          let C;
-          if (t.from === void 0 && (C = "from")) {
-            let J = {};
-            r === null ? r = [J] : r.push(J), e2++;
+          let F;
+          if (t.from === void 0 && (F = "from")) {
+            let G = {};
+            r === null ? r = [G] : r.push(G), e2++;
           }
         }
         var p2 = g === e2;
         if (p2) return w.errors = [{ instancePath: s, schemaPath: "#/allOf/2/then/not", keyword: "not", params: {}, message: "must NOT be valid" }], false;
         if (e2 = l, r !== null && (l ? r.length = l : r = null), e2 === N && t && typeof t == "object" && !Array.isArray(t)) {
-          let C;
-          if (t.note === void 0 && (C = "note")) return w.errors = [{ instancePath: s, schemaPath: "#/allOf/2/then/required", keyword: "required", params: { missingProperty: C }, message: "must have required property '" + C + "'" }], false;
+          let F;
+          if (t.note === void 0 && (F = "note")) return w.errors = [{ instancePath: s, schemaPath: "#/allOf/2/then/required", keyword: "required", params: { missingProperty: F }, message: "must have required property '" + F + "'" }], false;
         }
         var B2 = N === e2;
         j = B2;
@@ -596,8 +596,8 @@ function w(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
         T !== true && (T = T || {}, T.label = true);
         let N = e2, l = e2, g = true, R = e2;
         if (t && typeof t == "object" && !Array.isArray(t)) {
-          let J;
-          if (t.disputed === void 0 && (J = "disputed")) {
+          let G;
+          if (t.disputed === void 0 && (G = "disputed")) {
             let Z = {};
             r === null ? r = [Z] : r.push(Z), e2++;
           } else if (t.disputed !== void 0 && t.disputed !== true) {
@@ -607,17 +607,17 @@ function w(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
         }
         var f = R === e2;
         if (e2 = l, r !== null && (l ? r.length = l : r = null), f) {
-          let J = e2;
+          let G = e2;
           if (t && typeof t == "object" && !Array.isArray(t)) {
             let te;
             if (t.note === void 0 && (te = "note")) return w.errors = [{ instancePath: s, schemaPath: "#/allOf/3/then/required", keyword: "required", params: { missingProperty: te }, message: "must have required property '" + te + "'" }], false;
           }
-          var f = J === e2;
+          var f = G === e2;
           g = f;
         }
         if (!g) {
-          let J = { instancePath: s, schemaPath: "#/allOf/3/if", keyword: "if", params: { failingKeyword: "then" }, message: 'must match "then" schema' };
-          return r === null ? r = [J] : r.push(J), e2++, w.errors = r, false;
+          let G = { instancePath: s, schemaPath: "#/allOf/3/if", keyword: "if", params: { failingKeyword: "then" }, message: 'must match "then" schema' };
+          return r === null ? r = [G] : r.push(G), e2++, w.errors = r, false;
         }
         var d = N === e2;
         d && T !== true && (T = T || {}, T.disputed = true);
@@ -628,21 +628,21 @@ function w(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
     let c3;
     if (t.label === void 0 && (c3 = "label")) return w.errors = [{ instancePath: s, schemaPath: "#/required", keyword: "required", params: { missingProperty: c3 }, message: "must have required property '" + c3 + "'" }], false;
     {
-      let y = e2;
-      for (let n2 in t) if (!(n2 === "label" || n2 === "sources" || n2 === "from" || n2 === "note" || n2 === "disputed")) {
+      let h = e2;
+      for (let n2 in t) if (!(n2 === "label" || n2 === "sources" || n2 === "from" || n2 === "attests" || n2 === "note" || n2 === "disputed")) {
         return w.errors = [{ instancePath: s, schemaPath: "#/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: n2 }, message: "must NOT have additional properties" }], false;
         break;
       }
-      if (y === e2) {
+      if (h === e2) {
         if (t.label !== void 0) {
-          let n2 = t.label, h = e2;
+          let n2 = t.label, y = e2;
           if (!(n2 === "attested" || n2 === "inferred" || n2 === "invented")) return w.errors = [{ instancePath: s + "/label", schemaPath: "#/properties/label/enum", keyword: "enum", params: { allowedValues: be.properties.label.enum }, message: "must be equal to one of the allowed values" }], false;
-          var q = h === e2;
+          var q = y === e2;
         } else var q = true;
         if (q) {
           if (t.sources !== void 0) {
-            let n2 = t.sources, h = e2;
-            if (e2 === h) if (Array.isArray(n2)) {
+            let n2 = t.sources, y = e2;
+            if (e2 === y) if (Array.isArray(n2)) {
               if (n2.length > 12) return w.errors = [{ instancePath: s + "/sources", schemaPath: "#/properties/sources/maxItems", keyword: "maxItems", params: { limit: 12 }, message: "must NOT have more than 12 items" }], false;
               if (n2.length < 0) return w.errors = [{ instancePath: s + "/sources", schemaPath: "#/properties/sources/minItems", keyword: "minItems", params: { limit: 0 }, message: "must NOT have fewer than 0 items" }], false;
               {
@@ -651,7 +651,7 @@ function w(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
                 for (let _ = 0; _ < H; _++) {
                   let j = n2[_], I = e2;
                   if (e2 === e2) if (typeof j == "string") {
-                    if (!G.test(j)) return w.errors = [{ instancePath: s + "/sources/" + _, schemaPath: "#/$defs/id/pattern", keyword: "pattern", params: { pattern: "^[a-z][a-z0-9-]{1,47}$" }, message: 'must match pattern "^[a-z][a-z0-9-]{1,47}$"' }], false;
+                    if (!W.test(j)) return w.errors = [{ instancePath: s + "/sources/" + _, schemaPath: "#/$defs/id/pattern", keyword: "pattern", params: { pattern: "^[a-z][a-z0-9-]{1,47}$" }, message: 'must match pattern "^[a-z][a-z0-9-]{1,47}$"' }], false;
                   } else return w.errors = [{ instancePath: s + "/sources/" + _, schemaPath: "#/$defs/id/type", keyword: "type", params: { type: "string" }, message: "must be string" }], false;
                   var m = I === e2;
                   if (!m) break;
@@ -667,30 +667,30 @@ function w(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
                 }
               }
             } else return w.errors = [{ instancePath: s + "/sources", schemaPath: "#/properties/sources/type", keyword: "type", params: { type: "array" }, message: "must be array" }], false;
-            var q = h === e2;
+            var q = y === e2;
           } else var q = true;
           if (q) {
             if (t.from !== void 0) {
-              let n2 = t.from, h = e2, F = e2, H = e2, _ = true, j = e2;
+              let n2 = t.from, y = e2, V = e2, H = e2, _ = true, j = e2;
               if (n2 && typeof n2 == "object" && !Array.isArray(n2) && n2.basis !== void 0 && n2.basis !== "general") {
                 let u = {};
                 r === null ? r = [u] : r.push(u), e2++;
               }
-              var i = j === e2;
-              if (e2 = H, r !== null && (H ? r.length = H : r = null), i) {
+              var a = j === e2;
+              if (e2 = H, r !== null && (H ? r.length = H : r = null), a) {
                 let u = e2;
                 if (n2 && typeof n2 == "object" && !Array.isArray(n2)) {
                   let l;
                   if (n2.why === void 0 && (l = "why")) return w.errors = [{ instancePath: s + "/from", schemaPath: "#/$defs/lender/then/required", keyword: "required", params: { missingProperty: l }, message: "must have required property '" + l + "'" }], false;
                 }
-                var i = u === e2;
-                _ = i;
+                var a = u === e2;
+                _ = a;
               }
               if (!_) {
                 let u = { instancePath: s + "/from", schemaPath: "#/$defs/lender/if", keyword: "if", params: { failingKeyword: "then" }, message: 'must match "then" schema' };
                 return r === null ? r = [u] : r.push(u), e2++, w.errors = r, false;
               }
-              if (e2 === F) if (n2 && typeof n2 == "object" && !Array.isArray(n2)) {
+              if (e2 === V) if (n2 && typeof n2 == "object" && !Array.isArray(n2)) {
                 let u;
                 if (n2.basis === void 0 && (u = "basis") || n2.town === void 0 && (u = "town") || n2.status === void 0 && (u = "status") || n2.yearBCE === void 0 && (u = "yearBCE")) return w.errors = [{ instancePath: s + "/from", schemaPath: "#/$defs/lender/required", keyword: "required", params: { missingProperty: u }, message: "must have required property '" + u + "'" }], false;
                 {
@@ -709,8 +709,8 @@ function w(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
                       if (n2.town !== void 0) {
                         let l = n2.town, g = e2;
                         if (e2 === g) if (typeof l == "string") {
-                          if (V(l) > 80) return w.errors = [{ instancePath: s + "/from/town", schemaPath: "#/$defs/lender/properties/town/maxLength", keyword: "maxLength", params: { limit: 80 }, message: "must NOT have more than 80 characters" }], false;
-                          if (V(l) < 1) return w.errors = [{ instancePath: s + "/from/town", schemaPath: "#/$defs/lender/properties/town/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" }], false;
+                          if (C(l) > 80) return w.errors = [{ instancePath: s + "/from/town", schemaPath: "#/$defs/lender/properties/town/maxLength", keyword: "maxLength", params: { limit: 80 }, message: "must NOT have more than 80 characters" }], false;
+                          if (C(l) < 1) return w.errors = [{ instancePath: s + "/from/town", schemaPath: "#/$defs/lender/properties/town/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" }], false;
                         } else return w.errors = [{ instancePath: s + "/from/town", schemaPath: "#/$defs/lender/properties/town/type", keyword: "type", params: { type: "string" }, message: "must be string" }], false;
                         var P = g === e2;
                       } else var P = true;
@@ -733,8 +733,8 @@ function w(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
                           if (P) if (n2.why !== void 0) {
                             let l = n2.why, g = e2;
                             if (e2 === g) if (typeof l == "string") {
-                              if (V(l) > 400) return w.errors = [{ instancePath: s + "/from/why", schemaPath: "#/$defs/lender/properties/why/maxLength", keyword: "maxLength", params: { limit: 400 }, message: "must NOT have more than 400 characters" }], false;
-                              if (V(l) < 1) return w.errors = [{ instancePath: s + "/from/why", schemaPath: "#/$defs/lender/properties/why/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" }], false;
+                              if (C(l) > 400) return w.errors = [{ instancePath: s + "/from/why", schemaPath: "#/$defs/lender/properties/why/maxLength", keyword: "maxLength", params: { limit: 400 }, message: "must NOT have more than 400 characters" }], false;
+                              if (C(l) < 1) return w.errors = [{ instancePath: s + "/from/why", schemaPath: "#/$defs/lender/properties/why/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" }], false;
                             } else return w.errors = [{ instancePath: s + "/from/why", schemaPath: "#/$defs/lender/properties/why/type", keyword: "type", params: { type: "string" }, message: "must be string" }], false;
                             var P = g === e2;
                           } else var P = true;
@@ -744,22 +744,32 @@ function w(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
                   }
                 }
               } else return w.errors = [{ instancePath: s + "/from", schemaPath: "#/$defs/lender/type", keyword: "type", params: { type: "object" }, message: "must be object" }], false;
-              var q = h === e2;
+              var q = y === e2;
             } else var q = true;
             if (q) {
-              if (t.note !== void 0) {
-                let n2 = t.note, h = e2;
-                if (e2 === h) if (typeof n2 == "string") {
-                  if (V(n2) > 400) return w.errors = [{ instancePath: s + "/note", schemaPath: "#/properties/note/maxLength", keyword: "maxLength", params: { limit: 400 }, message: "must NOT have more than 400 characters" }], false;
-                  if (V(n2) < 1) return w.errors = [{ instancePath: s + "/note", schemaPath: "#/properties/note/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" }], false;
-                } else return w.errors = [{ instancePath: s + "/note", schemaPath: "#/properties/note/type", keyword: "type", params: { type: "string" }, message: "must be string" }], false;
-                var q = h === e2;
+              if (t.attests !== void 0) {
+                let n2 = t.attests, y = e2;
+                if (e2 === y) if (typeof n2 == "string") {
+                  if (C(n2) > 200) return w.errors = [{ instancePath: s + "/attests", schemaPath: "#/properties/attests/maxLength", keyword: "maxLength", params: { limit: 200 }, message: "must NOT have more than 200 characters" }], false;
+                  if (C(n2) < 1) return w.errors = [{ instancePath: s + "/attests", schemaPath: "#/properties/attests/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" }], false;
+                } else return w.errors = [{ instancePath: s + "/attests", schemaPath: "#/properties/attests/type", keyword: "type", params: { type: "string" }, message: "must be string" }], false;
+                var q = y === e2;
               } else var q = true;
-              if (q) if (t.disputed !== void 0) {
-                let n2 = e2;
-                if (typeof t.disputed != "boolean") return w.errors = [{ instancePath: s + "/disputed", schemaPath: "#/properties/disputed/type", keyword: "type", params: { type: "boolean" }, message: "must be boolean" }], false;
-                var q = n2 === e2;
-              } else var q = true;
+              if (q) {
+                if (t.note !== void 0) {
+                  let n2 = t.note, y = e2;
+                  if (e2 === y) if (typeof n2 == "string") {
+                    if (C(n2) > 400) return w.errors = [{ instancePath: s + "/note", schemaPath: "#/properties/note/maxLength", keyword: "maxLength", params: { limit: 400 }, message: "must NOT have more than 400 characters" }], false;
+                    if (C(n2) < 1) return w.errors = [{ instancePath: s + "/note", schemaPath: "#/properties/note/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" }], false;
+                  } else return w.errors = [{ instancePath: s + "/note", schemaPath: "#/properties/note/type", keyword: "type", params: { type: "string" }, message: "must be string" }], false;
+                  var q = y === e2;
+                } else var q = true;
+                if (q) if (t.disputed !== void 0) {
+                  let n2 = e2;
+                  if (typeof t.disputed != "boolean") return w.errors = [{ instancePath: s + "/disputed", schemaPath: "#/properties/disputed/type", keyword: "type", params: { type: "boolean" }, message: "must be boolean" }], false;
+                  var q = n2 === e2;
+                } else var q = true;
+              }
             }
           }
         }
@@ -776,61 +786,61 @@ function D(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
     if (t.title === void 0 && (q = "title") || t.seats === void 0 && (q = "seats") || t.term === void 0 && (q = "term") || t.filledBy === void 0 && (q = "filledBy") || t.chosenBy === void 0 && (q = "chosenBy") || t.requires === void 0 && (q = "requires") || t.playable === void 0 && (q = "playable") || t.decides === void 0 && (q = "decides") || t.evidence === void 0 && (q = "evidence")) return D.errors = [{ instancePath: s, schemaPath: "#/required", keyword: "required", params: { missingProperty: q }, message: "must have required property '" + q + "'" }], false;
     {
       let m = e2;
-      for (let i in t) if (!me.call(ye.properties, i)) {
-        return D.errors = [{ instancePath: s, schemaPath: "#/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: i }, message: "must NOT have additional properties" }], false;
+      for (let a in t) if (!me.call(ye.properties, a)) {
+        return D.errors = [{ instancePath: s, schemaPath: "#/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: a }, message: "must NOT have additional properties" }], false;
         break;
       }
       if (m === e2) {
         if (t.title !== void 0) {
-          let i = t.title, P = e2, c3 = e2, y = e2, n2 = true, h = e2;
-          if (i && typeof i == "object" && !Array.isArray(i) && i.text !== void 0 && i.text !== null) {
-            let F = {};
-            r === null ? r = [F] : r.push(F), e2++;
+          let a = t.title, P = e2, c3 = e2, h = e2, n2 = true, y = e2;
+          if (a && typeof a == "object" && !Array.isArray(a) && a.text !== void 0 && a.text !== null) {
+            let V = {};
+            r === null ? r = [V] : r.push(V), e2++;
           }
-          var a = h === e2;
-          if (e2 = y, r !== null && (y ? r.length = y : r = null), a) {
-            let F = e2;
-            if (i && typeof i == "object" && !Array.isArray(i) && i.candidates !== void 0) {
-              let _ = i.candidates;
+          var i = y === e2;
+          if (e2 = h, r !== null && (h ? r.length = h : r = null), i) {
+            let V = e2;
+            if (a && typeof a == "object" && !Array.isArray(a) && a.candidates !== void 0) {
+              let _ = a.candidates;
               if (Array.isArray(_) && _.length < 1) return D.errors = [{ instancePath: s + "/title/candidates", schemaPath: "#/$defs/title/then/properties/candidates/minItems", keyword: "minItems", params: { limit: 1 }, message: "must NOT have fewer than 1 items" }], false;
             }
-            var a = F === e2;
-            if (n2 = a, n2) {
+            var i = V === e2;
+            if (n2 = i, n2) {
               var x = {};
               x.candidates = true, x.text = true;
             }
           }
           if (!n2) {
-            let F = { instancePath: s + "/title", schemaPath: "#/$defs/title/if", keyword: "if", params: { failingKeyword: "then" }, message: 'must match "then" schema' };
-            return r === null ? r = [F] : r.push(F), e2++, D.errors = r, false;
+            let V = { instancePath: s + "/title", schemaPath: "#/$defs/title/if", keyword: "if", params: { failingKeyword: "then" }, message: 'must match "then" schema' };
+            return r === null ? r = [V] : r.push(V), e2++, D.errors = r, false;
           }
-          if (e2 === c3) if (i && typeof i == "object" && !Array.isArray(i)) {
-            let F;
-            if (i.text === void 0 && (F = "text") || i.generic === void 0 && (F = "generic") || i.candidates === void 0 && (F = "candidates")) return D.errors = [{ instancePath: s + "/title", schemaPath: "#/$defs/title/required", keyword: "required", params: { missingProperty: F }, message: "must have required property '" + F + "'" }], false;
+          if (e2 === c3) if (a && typeof a == "object" && !Array.isArray(a)) {
+            let V;
+            if (a.text === void 0 && (V = "text") || a.generic === void 0 && (V = "generic") || a.candidates === void 0 && (V = "candidates")) return D.errors = [{ instancePath: s + "/title", schemaPath: "#/$defs/title/required", keyword: "required", params: { missingProperty: V }, message: "must have required property '" + V + "'" }], false;
             {
               let H = e2;
-              for (let _ in i) if (!(_ === "text" || _ === "generic" || _ === "candidates")) {
+              for (let _ in a) if (!(_ === "text" || _ === "generic" || _ === "candidates")) {
                 return D.errors = [{ instancePath: s + "/title", schemaPath: "#/$defs/title/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: _ }, message: "must NOT have additional properties" }], false;
                 break;
               }
               if (H === e2) {
-                if (i.text !== void 0) {
-                  let _ = i.text, j = e2;
+                if (a.text !== void 0) {
+                  let _ = a.text, j = e2;
                   if (typeof _ != "string" && _ !== null) return D.errors = [{ instancePath: s + "/title/text", schemaPath: "#/$defs/title/properties/text/type", keyword: "type", params: { type: ke.properties.text.type }, message: "must be string,null" }], false;
-                  if (e2 === j && typeof _ == "string" && V(_) > 80) return D.errors = [{ instancePath: s + "/title/text", schemaPath: "#/$defs/title/properties/text/maxLength", keyword: "maxLength", params: { limit: 80 }, message: "must NOT have more than 80 characters" }], false;
+                  if (e2 === j && typeof _ == "string" && C(_) > 80) return D.errors = [{ instancePath: s + "/title/text", schemaPath: "#/$defs/title/properties/text/maxLength", keyword: "maxLength", params: { limit: 80 }, message: "must NOT have more than 80 characters" }], false;
                   var k = j === e2;
                 } else var k = true;
                 if (k) {
-                  if (i.generic !== void 0) {
-                    let _ = i.generic, j = e2;
+                  if (a.generic !== void 0) {
+                    let _ = a.generic, j = e2;
                     if (e2 === j) if (typeof _ == "string") {
-                      if (V(_) > 80) return D.errors = [{ instancePath: s + "/title/generic", schemaPath: "#/$defs/title/properties/generic/maxLength", keyword: "maxLength", params: { limit: 80 }, message: "must NOT have more than 80 characters" }], false;
-                      if (V(_) < 1) return D.errors = [{ instancePath: s + "/title/generic", schemaPath: "#/$defs/title/properties/generic/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" }], false;
+                      if (C(_) > 80) return D.errors = [{ instancePath: s + "/title/generic", schemaPath: "#/$defs/title/properties/generic/maxLength", keyword: "maxLength", params: { limit: 80 }, message: "must NOT have more than 80 characters" }], false;
+                      if (C(_) < 1) return D.errors = [{ instancePath: s + "/title/generic", schemaPath: "#/$defs/title/properties/generic/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" }], false;
                     } else return D.errors = [{ instancePath: s + "/title/generic", schemaPath: "#/$defs/title/properties/generic/type", keyword: "type", params: { type: "string" }, message: "must be string" }], false;
                     var k = j === e2;
                   } else var k = true;
-                  if (k) if (i.candidates !== void 0) {
-                    let _ = i.candidates, j = e2;
+                  if (k) if (a.candidates !== void 0) {
+                    let _ = a.candidates, j = e2;
                     if (e2 === j) if (Array.isArray(_)) {
                       if (_.length > 6) return D.errors = [{ instancePath: s + "/title/candidates", schemaPath: "#/$defs/title/properties/candidates/maxItems", keyword: "maxItems", params: { limit: 6 }, message: "must NOT have more than 6 items" }], false;
                       {
@@ -839,8 +849,8 @@ function D(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
                         for (let N = 0; N < u; N++) {
                           let l = _[N], g = e2;
                           if (e2 === g) if (typeof l == "string") {
-                            if (V(l) > 60) return D.errors = [{ instancePath: s + "/title/candidates/" + N, schemaPath: "#/$defs/title/properties/candidates/items/maxLength", keyword: "maxLength", params: { limit: 60 }, message: "must NOT have more than 60 characters" }], false;
-                            if (V(l) < 1) return D.errors = [{ instancePath: s + "/title/candidates/" + N, schemaPath: "#/$defs/title/properties/candidates/items/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" }], false;
+                            if (C(l) > 60) return D.errors = [{ instancePath: s + "/title/candidates/" + N, schemaPath: "#/$defs/title/properties/candidates/items/maxLength", keyword: "maxLength", params: { limit: 60 }, message: "must NOT have more than 60 characters" }], false;
+                            if (C(l) < 1) return D.errors = [{ instancePath: s + "/title/candidates/" + N, schemaPath: "#/$defs/title/properties/candidates/items/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" }], false;
                           } else return D.errors = [{ instancePath: s + "/title/candidates/" + N, schemaPath: "#/$defs/title/properties/candidates/items/type", keyword: "type", params: { type: "string" }, message: "must be string" }], false;
                           var o2 = g === e2;
                           if (!o2) break;
@@ -857,40 +867,40 @@ function D(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
         } else var b = true;
         if (b) {
           if (t.seats !== void 0) {
-            let i = t.seats, P = e2;
-            if (!(typeof i == "number" && !(i % 1) && !isNaN(i) && isFinite(i))) return D.errors = [{ instancePath: s + "/seats", schemaPath: "#/properties/seats/type", keyword: "type", params: { type: "integer" }, message: "must be integer" }], false;
-            if (e2 === P && typeof i == "number" && isFinite(i)) {
-              if (i > 12 || isNaN(i)) return D.errors = [{ instancePath: s + "/seats", schemaPath: "#/properties/seats/maximum", keyword: "maximum", params: { comparison: "<=", limit: 12 }, message: "must be <= 12" }], false;
-              if (i < 1 || isNaN(i)) return D.errors = [{ instancePath: s + "/seats", schemaPath: "#/properties/seats/minimum", keyword: "minimum", params: { comparison: ">=", limit: 1 }, message: "must be >= 1" }], false;
+            let a = t.seats, P = e2;
+            if (!(typeof a == "number" && !(a % 1) && !isNaN(a) && isFinite(a))) return D.errors = [{ instancePath: s + "/seats", schemaPath: "#/properties/seats/type", keyword: "type", params: { type: "integer" }, message: "must be integer" }], false;
+            if (e2 === P && typeof a == "number" && isFinite(a)) {
+              if (a > 12 || isNaN(a)) return D.errors = [{ instancePath: s + "/seats", schemaPath: "#/properties/seats/maximum", keyword: "maximum", params: { comparison: "<=", limit: 12 }, message: "must be <= 12" }], false;
+              if (a < 1 || isNaN(a)) return D.errors = [{ instancePath: s + "/seats", schemaPath: "#/properties/seats/minimum", keyword: "minimum", params: { comparison: ">=", limit: 1 }, message: "must be >= 1" }], false;
             }
             var b = P === e2;
           } else var b = true;
           if (b) {
             if (t.term !== void 0) {
-              let i = t.term, P = e2, c3 = e2, y = false, n2 = null, h = e2;
-              if (e2 === h) if (i && typeof i == "object" && !Array.isArray(i)) {
+              let a = t.term, P = e2, c3 = e2, h = false, n2 = null, y = e2;
+              if (e2 === y) if (a && typeof a == "object" && !Array.isArray(a)) {
                 let _;
-                if (i.kind === void 0 && (_ = "kind") || i.years === void 0 && (_ = "years")) {
+                if (a.kind === void 0 && (_ = "kind") || a.years === void 0 && (_ = "years")) {
                   let j = { instancePath: s + "/term", schemaPath: "#/$defs/term/oneOf/0/required", keyword: "required", params: { missingProperty: _ }, message: "must have required property '" + _ + "'" };
                   r === null ? r = [j] : r.push(j), e2++;
                 } else {
                   let j = e2;
-                  for (let I in i) if (!(I === "kind" || I === "years")) {
+                  for (let I in a) if (!(I === "kind" || I === "years")) {
                     let u = { instancePath: s + "/term", schemaPath: "#/$defs/term/oneOf/0/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: I }, message: "must NOT have additional properties" };
                     r === null ? r = [u] : r.push(u), e2++;
                     break;
                   }
                   if (j === e2) {
-                    if (i.kind !== void 0) {
+                    if (a.kind !== void 0) {
                       let I = e2;
-                      if (i.kind !== "years") {
+                      if (a.kind !== "years") {
                         let u = { instancePath: s + "/term/kind", schemaPath: "#/$defs/term/oneOf/0/properties/kind/const", keyword: "const", params: { allowedValue: "years" }, message: "must be equal to constant" };
                         r === null ? r = [u] : r.push(u), e2++;
                       }
                       var $ = I === e2;
                     } else var $ = true;
-                    if ($) if (i.years !== void 0) {
-                      let I = i.years, u = e2;
+                    if ($) if (a.years !== void 0) {
+                      let I = a.years, u = e2;
                       if (!(typeof I == "number" && !(I % 1) && !isNaN(I) && isFinite(I))) {
                         let l = { instancePath: s + "/term/years", schemaPath: "#/$defs/term/oneOf/0/properties/years/type", keyword: "type", params: { type: "integer" }, message: "must be integer" };
                         r === null ? r = [l] : r.push(l), e2++;
@@ -912,35 +922,35 @@ function D(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
                 let _ = { instancePath: s + "/term", schemaPath: "#/$defs/term/oneOf/0/type", keyword: "type", params: { type: "object" }, message: "must be object" };
                 r === null ? r = [_] : r.push(_), e2++;
               }
-              var L = h === e2;
+              var L = y === e2;
               if (L) {
-                y = true, n2 = 0;
+                h = true, n2 = 0;
                 var T = true;
               }
-              let F = e2;
-              if (e2 === F) if (i && typeof i == "object" && !Array.isArray(i)) {
+              let V = e2;
+              if (e2 === V) if (a && typeof a == "object" && !Array.isArray(a)) {
                 let _;
-                if (i.kind === void 0 && (_ = "kind") || i.years === void 0 && (_ = "years")) {
+                if (a.kind === void 0 && (_ = "kind") || a.years === void 0 && (_ = "years")) {
                   let j = { instancePath: s + "/term", schemaPath: "#/$defs/term/oneOf/1/required", keyword: "required", params: { missingProperty: _ }, message: "must have required property '" + _ + "'" };
                   r === null ? r = [j] : r.push(j), e2++;
                 } else {
                   let j = e2;
-                  for (let I in i) if (!(I === "kind" || I === "years")) {
+                  for (let I in a) if (!(I === "kind" || I === "years")) {
                     let u = { instancePath: s + "/term", schemaPath: "#/$defs/term/oneOf/1/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: I }, message: "must NOT have additional properties" };
                     r === null ? r = [u] : r.push(u), e2++;
                     break;
                   }
                   if (j === e2) {
-                    if (i.kind !== void 0) {
+                    if (a.kind !== void 0) {
                       let I = e2;
-                      if (i.kind !== "every") {
+                      if (a.kind !== "every") {
                         let u = { instancePath: s + "/term/kind", schemaPath: "#/$defs/term/oneOf/1/properties/kind/const", keyword: "const", params: { allowedValue: "every" }, message: "must be equal to constant" };
                         r === null ? r = [u] : r.push(u), e2++;
                       }
                       var d = I === e2;
                     } else var d = true;
-                    if (d) if (i.years !== void 0) {
-                      let I = i.years, u = e2;
+                    if (d) if (a.years !== void 0) {
+                      let I = a.years, u = e2;
                       if (!(typeof I == "number" && !(I % 1) && !isNaN(I) && isFinite(I))) {
                         let l = { instancePath: s + "/term/years", schemaPath: "#/$defs/term/oneOf/1/properties/years/type", keyword: "type", params: { type: "integer" }, message: "must be integer" };
                         r === null ? r = [l] : r.push(l), e2++;
@@ -962,24 +972,24 @@ function D(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
                 let _ = { instancePath: s + "/term", schemaPath: "#/$defs/term/oneOf/1/type", keyword: "type", params: { type: "object" }, message: "must be object" };
                 r === null ? r = [_] : r.push(_), e2++;
               }
-              var L = F === e2;
-              if (L && y) y = false, n2 = [n2, 1];
+              var L = V === e2;
+              if (L && h) h = false, n2 = [n2, 1];
               else {
-                L && (y = true, n2 = 1, T !== true && (T = true));
+                L && (h = true, n2 = 1, T !== true && (T = true));
                 let _ = e2;
-                if (e2 === _) if (i && typeof i == "object" && !Array.isArray(i)) {
+                if (e2 === _) if (a && typeof a == "object" && !Array.isArray(a)) {
                   let I;
-                  if (i.kind === void 0 && (I = "kind")) {
+                  if (a.kind === void 0 && (I = "kind")) {
                     let u = { instancePath: s + "/term", schemaPath: "#/$defs/term/oneOf/2/required", keyword: "required", params: { missingProperty: I }, message: "must have required property '" + I + "'" };
                     r === null ? r = [u] : r.push(u), e2++;
                   } else {
                     let u = e2;
-                    for (let N in i) if (N !== "kind") {
+                    for (let N in a) if (N !== "kind") {
                       let l = { instancePath: s + "/term", schemaPath: "#/$defs/term/oneOf/2/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: N }, message: "must NOT have additional properties" };
                       r === null ? r = [l] : r.push(l), e2++;
                       break;
                     }
-                    if (u === e2 && i.kind !== void 0 && i.kind !== "pleasure") {
+                    if (u === e2 && a.kind !== void 0 && a.kind !== "pleasure") {
                       let N = { instancePath: s + "/term/kind", schemaPath: "#/$defs/term/oneOf/2/properties/kind/const", keyword: "const", params: { allowedValue: "pleasure" }, message: "must be equal to constant" };
                       r === null ? r = [N] : r.push(N), e2++;
                     }
@@ -989,44 +999,44 @@ function D(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
                   r === null ? r = [I] : r.push(I), e2++;
                 }
                 var L = _ === e2;
-                if (L && y) y = false, n2 = [n2, 2];
+                if (L && h) h = false, n2 = [n2, 2];
                 else {
-                  L && (y = true, n2 = 2, T !== true && (T = true));
+                  L && (h = true, n2 = 2, T !== true && (T = true));
                   let I = e2;
-                  if (e2 === I) if (i && typeof i == "object" && !Array.isArray(i)) {
+                  if (e2 === I) if (a && typeof a == "object" && !Array.isArray(a)) {
                     let N;
-                    if (i.kind === void 0 && (N = "kind") || i.maxYears === void 0 && (N = "maxYears")) {
+                    if (a.kind === void 0 && (N = "kind") || a.maxYears === void 0 && (N = "maxYears")) {
                       let l = { instancePath: s + "/term", schemaPath: "#/$defs/term/oneOf/3/required", keyword: "required", params: { missingProperty: N }, message: "must have required property '" + N + "'" };
                       r === null ? r = [l] : r.push(l), e2++;
                     } else {
                       let l = e2;
-                      for (let g in i) if (!(g === "kind" || g === "maxYears")) {
+                      for (let g in a) if (!(g === "kind" || g === "maxYears")) {
                         let R = { instancePath: s + "/term", schemaPath: "#/$defs/term/oneOf/3/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: g }, message: "must NOT have additional properties" };
                         r === null ? r = [R] : r.push(R), e2++;
                         break;
                       }
                       if (l === e2) {
-                        if (i.kind !== void 0) {
+                        if (a.kind !== void 0) {
                           let g = e2;
-                          if (i.kind !== "task") {
+                          if (a.kind !== "task") {
                             let R = { instancePath: s + "/term/kind", schemaPath: "#/$defs/term/oneOf/3/properties/kind/const", keyword: "const", params: { allowedValue: "task" }, message: "must be equal to constant" };
                             r === null ? r = [R] : r.push(R), e2++;
                           }
                           var B2 = g === e2;
                         } else var B2 = true;
-                        if (B2) if (i.maxYears !== void 0) {
-                          let g = i.maxYears, R = e2;
+                        if (B2) if (a.maxYears !== void 0) {
+                          let g = a.maxYears, R = e2;
                           if (!(typeof g == "number" && !(g % 1) && !isNaN(g) && isFinite(g))) {
-                            let J = { instancePath: s + "/term/maxYears", schemaPath: "#/$defs/term/oneOf/3/properties/maxYears/type", keyword: "type", params: { type: "integer" }, message: "must be integer" };
-                            r === null ? r = [J] : r.push(J), e2++;
+                            let G = { instancePath: s + "/term/maxYears", schemaPath: "#/$defs/term/oneOf/3/properties/maxYears/type", keyword: "type", params: { type: "integer" }, message: "must be integer" };
+                            r === null ? r = [G] : r.push(G), e2++;
                           }
                           if (e2 === R && typeof g == "number" && isFinite(g)) {
                             if (g > 10 || isNaN(g)) {
-                              let J = { instancePath: s + "/term/maxYears", schemaPath: "#/$defs/term/oneOf/3/properties/maxYears/maximum", keyword: "maximum", params: { comparison: "<=", limit: 10 }, message: "must be <= 10" };
-                              r === null ? r = [J] : r.push(J), e2++;
+                              let G = { instancePath: s + "/term/maxYears", schemaPath: "#/$defs/term/oneOf/3/properties/maxYears/maximum", keyword: "maximum", params: { comparison: "<=", limit: 10 }, message: "must be <= 10" };
+                              r === null ? r = [G] : r.push(G), e2++;
                             } else if (g < 1 || isNaN(g)) {
-                              let J = { instancePath: s + "/term/maxYears", schemaPath: "#/$defs/term/oneOf/3/properties/maxYears/minimum", keyword: "minimum", params: { comparison: ">=", limit: 1 }, message: "must be >= 1" };
-                              r === null ? r = [J] : r.push(J), e2++;
+                              let G = { instancePath: s + "/term/maxYears", schemaPath: "#/$defs/term/oneOf/3/properties/maxYears/minimum", keyword: "minimum", params: { comparison: ">=", limit: 1 }, message: "must be >= 1" };
+                              r === null ? r = [G] : r.push(G), e2++;
                             }
                           }
                           var B2 = R === e2;
@@ -1038,25 +1048,25 @@ function D(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
                     r === null ? r = [N] : r.push(N), e2++;
                   }
                   var L = I === e2;
-                  if (L && y) y = false, n2 = [n2, 3];
+                  if (L && h) h = false, n2 = [n2, 3];
                   else {
-                    L && (y = true, n2 = 3, T !== true && (T = true));
+                    L && (h = true, n2 = 3, T !== true && (T = true));
                     let N = e2;
-                    if (e2 === N) if (i && typeof i == "object" && !Array.isArray(i)) {
+                    if (e2 === N) if (a && typeof a == "object" && !Array.isArray(a)) {
                       let g;
-                      if (i.kind === void 0 && (g = "kind")) {
+                      if (a.kind === void 0 && (g = "kind")) {
                         let R = { instancePath: s + "/term", schemaPath: "#/$defs/term/oneOf/4/required", keyword: "required", params: { missingProperty: g }, message: "must have required property '" + g + "'" };
                         r === null ? r = [R] : r.push(R), e2++;
                       } else {
                         let R = e2;
-                        for (let C in i) if (C !== "kind") {
-                          let J = { instancePath: s + "/term", schemaPath: "#/$defs/term/oneOf/4/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: C }, message: "must NOT have additional properties" };
-                          r === null ? r = [J] : r.push(J), e2++;
+                        for (let F in a) if (F !== "kind") {
+                          let G = { instancePath: s + "/term", schemaPath: "#/$defs/term/oneOf/4/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: F }, message: "must NOT have additional properties" };
+                          r === null ? r = [G] : r.push(G), e2++;
                           break;
                         }
-                        if (R === e2 && i.kind !== void 0 && i.kind !== "life") {
-                          let C = { instancePath: s + "/term/kind", schemaPath: "#/$defs/term/oneOf/4/properties/kind/const", keyword: "const", params: { allowedValue: "life" }, message: "must be equal to constant" };
-                          r === null ? r = [C] : r.push(C), e2++;
+                        if (R === e2 && a.kind !== void 0 && a.kind !== "life") {
+                          let F = { instancePath: s + "/term/kind", schemaPath: "#/$defs/term/oneOf/4/properties/kind/const", keyword: "const", params: { allowedValue: "life" }, message: "must be equal to constant" };
+                          r === null ? r = [F] : r.push(F), e2++;
                         }
                       }
                     } else {
@@ -1064,11 +1074,11 @@ function D(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
                       r === null ? r = [g] : r.push(g), e2++;
                     }
                     var L = N === e2;
-                    L && y ? (y = false, n2 = [n2, 4]) : L && (y = true, n2 = 4, T !== true && (T = true));
+                    L && h ? (h = false, n2 = [n2, 4]) : L && (h = true, n2 = 4, T !== true && (T = true));
                   }
                 }
               }
-              if (y) e2 = c3, r !== null && (c3 ? r.length = c3 : r = null);
+              if (h) e2 = c3, r !== null && (c3 ? r.length = c3 : r = null);
               else {
                 let _ = { instancePath: s + "/term", schemaPath: "#/$defs/term/oneOf", keyword: "oneOf", params: { passingSchemas: n2 }, message: "must match exactly one schema in oneOf" };
                 return r === null ? r = [_] : r.push(_), e2++, D.errors = r, false;
@@ -1077,32 +1087,32 @@ function D(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
             } else var b = true;
             if (b) {
               if (t.filledBy !== void 0) {
-                let i = t.filledBy, P = e2;
-                if (!(i === "election" || i === "appointment" || i === "co-option" || i === "founder" || i === "hire" || i === "meeting")) return D.errors = [{ instancePath: s + "/filledBy", schemaPath: "#/properties/filledBy/enum", keyword: "enum", params: { allowedValues: ye.properties.filledBy.enum }, message: "must be equal to one of the allowed values" }], false;
+                let a = t.filledBy, P = e2;
+                if (!(a === "election" || a === "appointment" || a === "co-option" || a === "founder" || a === "hire" || a === "meeting")) return D.errors = [{ instancePath: s + "/filledBy", schemaPath: "#/properties/filledBy/enum", keyword: "enum", params: { allowedValues: ye.properties.filledBy.enum }, message: "must be equal to one of the allowed values" }], false;
                 var b = P === e2;
               } else var b = true;
               if (b) {
                 if (t.chosenBy !== void 0) {
-                  let i = t.chosenBy, P = e2;
-                  if (e2 === P) if (Array.isArray(i)) {
-                    if (i.length > 12) return D.errors = [{ instancePath: s + "/chosenBy", schemaPath: "#/properties/chosenBy/maxItems", keyword: "maxItems", params: { limit: 12 }, message: "must NOT have more than 12 items" }], false;
-                    if (i.length < 1) return D.errors = [{ instancePath: s + "/chosenBy", schemaPath: "#/properties/chosenBy/minItems", keyword: "minItems", params: { limit: 1 }, message: "must NOT have fewer than 1 items" }], false;
+                  let a = t.chosenBy, P = e2;
+                  if (e2 === P) if (Array.isArray(a)) {
+                    if (a.length > 12) return D.errors = [{ instancePath: s + "/chosenBy", schemaPath: "#/properties/chosenBy/maxItems", keyword: "maxItems", params: { limit: 12 }, message: "must NOT have more than 12 items" }], false;
+                    if (a.length < 1) return D.errors = [{ instancePath: s + "/chosenBy", schemaPath: "#/properties/chosenBy/minItems", keyword: "minItems", params: { limit: 1 }, message: "must NOT have fewer than 1 items" }], false;
                     {
                       var p2 = true;
-                      let y = i.length;
-                      for (let n2 = 0; n2 < y; n2++) {
-                        let h = i[n2], F = e2;
-                        if (e2 === e2) if (typeof h == "string") {
-                          if (!G.test(h)) return D.errors = [{ instancePath: s + "/chosenBy/" + n2, schemaPath: "#/$defs/id/pattern", keyword: "pattern", params: { pattern: "^[a-z][a-z0-9-]{1,47}$" }, message: 'must match pattern "^[a-z][a-z0-9-]{1,47}$"' }], false;
+                      let h = a.length;
+                      for (let n2 = 0; n2 < h; n2++) {
+                        let y = a[n2], V = e2;
+                        if (e2 === e2) if (typeof y == "string") {
+                          if (!W.test(y)) return D.errors = [{ instancePath: s + "/chosenBy/" + n2, schemaPath: "#/$defs/id/pattern", keyword: "pattern", params: { pattern: "^[a-z][a-z0-9-]{1,47}$" }, message: 'must match pattern "^[a-z][a-z0-9-]{1,47}$"' }], false;
                         } else return D.errors = [{ instancePath: s + "/chosenBy/" + n2, schemaPath: "#/$defs/id/type", keyword: "type", params: { type: "string" }, message: "must be string" }], false;
-                        var p2 = F === e2;
+                        var p2 = V === e2;
                         if (!p2) break;
                       }
                       if (p2) {
-                        let n2 = i.length, h;
+                        let n2 = a.length, y;
                         if (n2 > 1) {
-                          e: for (; n2--; ) for (h = n2; h--; ) if (re(i[n2], i[h])) {
-                            return D.errors = [{ instancePath: s + "/chosenBy", schemaPath: "#/properties/chosenBy/uniqueItems", keyword: "uniqueItems", params: { i: n2, j: h }, message: "must NOT have duplicate items (items ## " + h + " and " + n2 + " are identical)" }], false;
+                          e: for (; n2--; ) for (y = n2; y--; ) if (re(a[n2], a[y])) {
+                            return D.errors = [{ instancePath: s + "/chosenBy", schemaPath: "#/properties/chosenBy/uniqueItems", keyword: "uniqueItems", params: { i: n2, j: y }, message: "must NOT have duplicate items (items ## " + y + " and " + n2 + " are identical)" }], false;
                             break e;
                           }
                         }
@@ -1113,26 +1123,26 @@ function D(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
                 } else var b = true;
                 if (b) {
                   if (t.requires !== void 0) {
-                    let i = t.requires, P = e2;
-                    if (e2 === P) if (Array.isArray(i)) {
-                      if (i.length > 12) return D.errors = [{ instancePath: s + "/requires", schemaPath: "#/properties/requires/maxItems", keyword: "maxItems", params: { limit: 12 }, message: "must NOT have more than 12 items" }], false;
-                      if (i.length < 0) return D.errors = [{ instancePath: s + "/requires", schemaPath: "#/properties/requires/minItems", keyword: "minItems", params: { limit: 0 }, message: "must NOT have fewer than 0 items" }], false;
+                    let a = t.requires, P = e2;
+                    if (e2 === P) if (Array.isArray(a)) {
+                      if (a.length > 12) return D.errors = [{ instancePath: s + "/requires", schemaPath: "#/properties/requires/maxItems", keyword: "maxItems", params: { limit: 12 }, message: "must NOT have more than 12 items" }], false;
+                      if (a.length < 0) return D.errors = [{ instancePath: s + "/requires", schemaPath: "#/properties/requires/minItems", keyword: "minItems", params: { limit: 0 }, message: "must NOT have fewer than 0 items" }], false;
                       {
                         var f = true;
-                        let y = i.length;
-                        for (let n2 = 0; n2 < y; n2++) {
-                          let h = i[n2], F = e2;
-                          if (e2 === e2) if (typeof h == "string") {
-                            if (!G.test(h)) return D.errors = [{ instancePath: s + "/requires/" + n2, schemaPath: "#/$defs/id/pattern", keyword: "pattern", params: { pattern: "^[a-z][a-z0-9-]{1,47}$" }, message: 'must match pattern "^[a-z][a-z0-9-]{1,47}$"' }], false;
+                        let h = a.length;
+                        for (let n2 = 0; n2 < h; n2++) {
+                          let y = a[n2], V = e2;
+                          if (e2 === e2) if (typeof y == "string") {
+                            if (!W.test(y)) return D.errors = [{ instancePath: s + "/requires/" + n2, schemaPath: "#/$defs/id/pattern", keyword: "pattern", params: { pattern: "^[a-z][a-z0-9-]{1,47}$" }, message: 'must match pattern "^[a-z][a-z0-9-]{1,47}$"' }], false;
                           } else return D.errors = [{ instancePath: s + "/requires/" + n2, schemaPath: "#/$defs/id/type", keyword: "type", params: { type: "string" }, message: "must be string" }], false;
-                          var f = F === e2;
+                          var f = V === e2;
                           if (!f) break;
                         }
                         if (f) {
-                          let n2 = i.length, h;
+                          let n2 = a.length, y;
                           if (n2 > 1) {
-                            e: for (; n2--; ) for (h = n2; h--; ) if (re(i[n2], i[h])) {
-                              return D.errors = [{ instancePath: s + "/requires", schemaPath: "#/properties/requires/uniqueItems", keyword: "uniqueItems", params: { i: n2, j: h }, message: "must NOT have duplicate items (items ## " + h + " and " + n2 + " are identical)" }], false;
+                            e: for (; n2--; ) for (y = n2; y--; ) if (re(a[n2], a[y])) {
+                              return D.errors = [{ instancePath: s + "/requires", schemaPath: "#/properties/requires/uniqueItems", keyword: "uniqueItems", params: { i: n2, j: y }, message: "must NOT have duplicate items (items ## " + y + " and " + n2 + " are identical)" }], false;
                               break e;
                             }
                           }
@@ -1143,20 +1153,20 @@ function D(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
                   } else var b = true;
                   if (b) {
                     if (t.playable !== void 0) {
-                      let i = e2;
+                      let a = e2;
                       if (typeof t.playable != "boolean") return D.errors = [{ instancePath: s + "/playable", schemaPath: "#/properties/playable/type", keyword: "type", params: { type: "boolean" }, message: "must be boolean" }], false;
-                      var b = i === e2;
+                      var b = a === e2;
                     } else var b = true;
                     if (b) {
                       if (t.decides !== void 0) {
-                        let i = e2;
+                        let a = e2;
                         if (typeof t.decides != "boolean") return D.errors = [{ instancePath: s + "/decides", schemaPath: "#/properties/decides/type", keyword: "type", params: { type: "boolean" }, message: "must be boolean" }], false;
-                        var b = i === e2;
+                        var b = a === e2;
                       } else var b = true;
                       if (b) if (t.evidence !== void 0) {
-                        let i = e2;
+                        let a = e2;
                         w(t.evidence, { instancePath: s + "/evidence", parentData: t, parentDataProperty: "evidence", rootData: O, dynamicAnchors: A }) || (r = r === null ? w.errors : r.concat(w.errors), e2 = r.length);
-                        var b = i === e2;
+                        var b = a === e2;
                       } else var b = true;
                     }
                   }
@@ -1172,70 +1182,70 @@ function D(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
 }
 D.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
 var se = { type: "object", additionalProperties: false, properties: { name: { type: "string", minLength: 1, maxLength: 80 }, kind: { enum: ["council", "assembly", "meeting", "outside"] }, size: { type: ["integer", "null"], minimum: 1, maximum: 1e5 }, filledBy: { enum: ["censors", "magistrates", "founder", "citizens", "own-custom", "notables", "rome"] }, quorum: { type: ["integer", "null"], minimum: 1 }, evidence: { $ref: "#/$defs/evidence" } }, required: ["name", "kind", "size", "filledBy", "quorum", "evidence"] };
-function U(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, rootData: O = t, dynamicAnchors: A = {} } = {}) {
-  let r = null, e2 = 0, z = U.evaluated;
+function Q(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, rootData: O = t, dynamicAnchors: A = {} } = {}) {
+  let r = null, e2 = 0, z = Q.evaluated;
   if (z.dynamicProps && (z.props = void 0), z.dynamicItems && (z.items = void 0), e2 === 0) if (t && typeof t == "object" && !Array.isArray(t)) {
     let x;
-    if (t.name === void 0 && (x = "name") || t.kind === void 0 && (x = "kind") || t.size === void 0 && (x = "size") || t.filledBy === void 0 && (x = "filledBy") || t.quorum === void 0 && (x = "quorum") || t.evidence === void 0 && (x = "evidence")) return U.errors = [{ instancePath: s, schemaPath: "#/required", keyword: "required", params: { missingProperty: x }, message: "must have required property '" + x + "'" }], false;
+    if (t.name === void 0 && (x = "name") || t.kind === void 0 && (x = "kind") || t.size === void 0 && (x = "size") || t.filledBy === void 0 && (x = "filledBy") || t.quorum === void 0 && (x = "quorum") || t.evidence === void 0 && (x = "evidence")) return Q.errors = [{ instancePath: s, schemaPath: "#/required", keyword: "required", params: { missingProperty: x }, message: "must have required property '" + x + "'" }], false;
     {
       let k = e2;
       for (let o2 in t) if (!(o2 === "name" || o2 === "kind" || o2 === "size" || o2 === "filledBy" || o2 === "quorum" || o2 === "evidence")) {
-        return U.errors = [{ instancePath: s, schemaPath: "#/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: o2 }, message: "must NOT have additional properties" }], false;
+        return Q.errors = [{ instancePath: s, schemaPath: "#/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: o2 }, message: "must NOT have additional properties" }], false;
         break;
       }
       if (k === e2) {
         if (t.name !== void 0) {
           let o2 = t.name, b = e2;
           if (e2 === b) if (typeof o2 == "string") {
-            if (V(o2) > 80) return U.errors = [{ instancePath: s + "/name", schemaPath: "#/properties/name/maxLength", keyword: "maxLength", params: { limit: 80 }, message: "must NOT have more than 80 characters" }], false;
-            if (V(o2) < 1) return U.errors = [{ instancePath: s + "/name", schemaPath: "#/properties/name/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" }], false;
-          } else return U.errors = [{ instancePath: s + "/name", schemaPath: "#/properties/name/type", keyword: "type", params: { type: "string" }, message: "must be string" }], false;
-          var a = b === e2;
-        } else var a = true;
-        if (a) {
+            if (C(o2) > 80) return Q.errors = [{ instancePath: s + "/name", schemaPath: "#/properties/name/maxLength", keyword: "maxLength", params: { limit: 80 }, message: "must NOT have more than 80 characters" }], false;
+            if (C(o2) < 1) return Q.errors = [{ instancePath: s + "/name", schemaPath: "#/properties/name/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" }], false;
+          } else return Q.errors = [{ instancePath: s + "/name", schemaPath: "#/properties/name/type", keyword: "type", params: { type: "string" }, message: "must be string" }], false;
+          var i = b === e2;
+        } else var i = true;
+        if (i) {
           if (t.kind !== void 0) {
             let o2 = t.kind, b = e2;
-            if (!(o2 === "council" || o2 === "assembly" || o2 === "meeting" || o2 === "outside")) return U.errors = [{ instancePath: s + "/kind", schemaPath: "#/properties/kind/enum", keyword: "enum", params: { allowedValues: se.properties.kind.enum }, message: "must be equal to one of the allowed values" }], false;
-            var a = b === e2;
-          } else var a = true;
-          if (a) {
+            if (!(o2 === "council" || o2 === "assembly" || o2 === "meeting" || o2 === "outside")) return Q.errors = [{ instancePath: s + "/kind", schemaPath: "#/properties/kind/enum", keyword: "enum", params: { allowedValues: se.properties.kind.enum }, message: "must be equal to one of the allowed values" }], false;
+            var i = b === e2;
+          } else var i = true;
+          if (i) {
             if (t.size !== void 0) {
               let o2 = t.size, b = e2;
-              if (!(typeof o2 == "number" && !(o2 % 1) && !isNaN(o2) && isFinite(o2)) && o2 !== null) return U.errors = [{ instancePath: s + "/size", schemaPath: "#/properties/size/type", keyword: "type", params: { type: se.properties.size.type }, message: "must be integer,null" }], false;
+              if (!(typeof o2 == "number" && !(o2 % 1) && !isNaN(o2) && isFinite(o2)) && o2 !== null) return Q.errors = [{ instancePath: s + "/size", schemaPath: "#/properties/size/type", keyword: "type", params: { type: se.properties.size.type }, message: "must be integer,null" }], false;
               if (e2 === b && typeof o2 == "number" && isFinite(o2)) {
-                if (o2 > 1e5 || isNaN(o2)) return U.errors = [{ instancePath: s + "/size", schemaPath: "#/properties/size/maximum", keyword: "maximum", params: { comparison: "<=", limit: 1e5 }, message: "must be <= 100000" }], false;
-                if (o2 < 1 || isNaN(o2)) return U.errors = [{ instancePath: s + "/size", schemaPath: "#/properties/size/minimum", keyword: "minimum", params: { comparison: ">=", limit: 1 }, message: "must be >= 1" }], false;
+                if (o2 > 1e5 || isNaN(o2)) return Q.errors = [{ instancePath: s + "/size", schemaPath: "#/properties/size/maximum", keyword: "maximum", params: { comparison: "<=", limit: 1e5 }, message: "must be <= 100000" }], false;
+                if (o2 < 1 || isNaN(o2)) return Q.errors = [{ instancePath: s + "/size", schemaPath: "#/properties/size/minimum", keyword: "minimum", params: { comparison: ">=", limit: 1 }, message: "must be >= 1" }], false;
               }
-              var a = b === e2;
-            } else var a = true;
-            if (a) {
+              var i = b === e2;
+            } else var i = true;
+            if (i) {
               if (t.filledBy !== void 0) {
                 let o2 = t.filledBy, b = e2;
-                if (!(o2 === "censors" || o2 === "magistrates" || o2 === "founder" || o2 === "citizens" || o2 === "own-custom" || o2 === "notables" || o2 === "rome")) return U.errors = [{ instancePath: s + "/filledBy", schemaPath: "#/properties/filledBy/enum", keyword: "enum", params: { allowedValues: se.properties.filledBy.enum }, message: "must be equal to one of the allowed values" }], false;
-                var a = b === e2;
-              } else var a = true;
-              if (a) {
+                if (!(o2 === "censors" || o2 === "magistrates" || o2 === "founder" || o2 === "citizens" || o2 === "own-custom" || o2 === "notables" || o2 === "rome")) return Q.errors = [{ instancePath: s + "/filledBy", schemaPath: "#/properties/filledBy/enum", keyword: "enum", params: { allowedValues: se.properties.filledBy.enum }, message: "must be equal to one of the allowed values" }], false;
+                var i = b === e2;
+              } else var i = true;
+              if (i) {
                 if (t.quorum !== void 0) {
                   let o2 = t.quorum, b = e2;
-                  if (!(typeof o2 == "number" && !(o2 % 1) && !isNaN(o2) && isFinite(o2)) && o2 !== null) return U.errors = [{ instancePath: s + "/quorum", schemaPath: "#/properties/quorum/type", keyword: "type", params: { type: se.properties.quorum.type }, message: "must be integer,null" }], false;
-                  if (e2 === b && typeof o2 == "number" && isFinite(o2) && (o2 < 1 || isNaN(o2))) return U.errors = [{ instancePath: s + "/quorum", schemaPath: "#/properties/quorum/minimum", keyword: "minimum", params: { comparison: ">=", limit: 1 }, message: "must be >= 1" }], false;
-                  var a = b === e2;
-                } else var a = true;
-                if (a) if (t.evidence !== void 0) {
+                  if (!(typeof o2 == "number" && !(o2 % 1) && !isNaN(o2) && isFinite(o2)) && o2 !== null) return Q.errors = [{ instancePath: s + "/quorum", schemaPath: "#/properties/quorum/type", keyword: "type", params: { type: se.properties.quorum.type }, message: "must be integer,null" }], false;
+                  if (e2 === b && typeof o2 == "number" && isFinite(o2) && (o2 < 1 || isNaN(o2))) return Q.errors = [{ instancePath: s + "/quorum", schemaPath: "#/properties/quorum/minimum", keyword: "minimum", params: { comparison: ">=", limit: 1 }, message: "must be >= 1" }], false;
+                  var i = b === e2;
+                } else var i = true;
+                if (i) if (t.evidence !== void 0) {
                   let o2 = e2;
                   w(t.evidence, { instancePath: s + "/evidence", parentData: t, parentDataProperty: "evidence", rootData: O, dynamicAnchors: A }) || (r = r === null ? w.errors : r.concat(w.errors), e2 = r.length);
-                  var a = o2 === e2;
-                } else var a = true;
+                  var i = o2 === e2;
+                } else var i = true;
               }
             }
           }
         }
       }
     }
-  } else return U.errors = [{ instancePath: s, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" }], false;
-  return U.errors = r, e2 === 0;
+  } else return Q.errors = [{ instancePath: s, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" }], false;
+  return Q.errors = r, e2 === 0;
 }
-U.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
+Q.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
 var Pe = { type: "object", additionalProperties: false, properties: { spend: { $ref: "#/$defs/affair" }, works: { $ref: "#/$defs/affair" }, lease: { $ref: "#/$defs/affair" }, market: { $ref: "#/$defs/affair" }, tax: { $ref: "#/$defs/affair" }, coin: { $ref: "#/$defs/affair" }, levy: { $ref: "#/$defs/affair" }, alarm: { $ref: "#/$defs/affair" }, foreign: { $ref: "#/$defs/affair" }, justice: { $ref: "#/$defs/affair" }, capital: { $ref: "#/$defs/affair" }, elections: { $ref: "#/$defs/affair" }, census: { $ref: "#/$defs/affair" }, admission: { $ref: "#/$defs/affair" }, rites: { $ref: "#/$defs/affair" } } };
 function v(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, rootData: O = t, dynamicAnchors: A = {} } = {}) {
   let r = null, e2 = 0, z = v.evaluated;
@@ -1255,17 +1265,17 @@ function v(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
             if (d.length > 12) return v.errors = [{ instancePath: s + "/propose", schemaPath: "#/properties/propose/maxItems", keyword: "maxItems", params: { limit: 12 }, message: "must NOT have more than 12 items" }], false;
             if (d.length < 0) return v.errors = [{ instancePath: s + "/propose", schemaPath: "#/properties/propose/minItems", keyword: "minItems", params: { limit: 0 }, message: "must NOT have fewer than 0 items" }], false;
             {
-              var a = true;
+              var i = true;
               let B2 = d.length;
               for (let p2 = 0; p2 < B2; p2++) {
                 let f = d[p2], q = e2;
                 if (e2 === e2) if (typeof f == "string") {
-                  if (!G.test(f)) return v.errors = [{ instancePath: s + "/propose/" + p2, schemaPath: "#/$defs/id/pattern", keyword: "pattern", params: { pattern: "^[a-z][a-z0-9-]{1,47}$" }, message: 'must match pattern "^[a-z][a-z0-9-]{1,47}$"' }], false;
+                  if (!W.test(f)) return v.errors = [{ instancePath: s + "/propose/" + p2, schemaPath: "#/$defs/id/pattern", keyword: "pattern", params: { pattern: "^[a-z][a-z0-9-]{1,47}$" }, message: 'must match pattern "^[a-z][a-z0-9-]{1,47}$"' }], false;
                 } else return v.errors = [{ instancePath: s + "/propose/" + p2, schemaPath: "#/$defs/id/type", keyword: "type", params: { type: "string" }, message: "must be string" }], false;
-                var a = q === e2;
-                if (!a) break;
+                var i = q === e2;
+                if (!i) break;
               }
-              if (a) {
+              if (i) {
                 let p2 = d.length, f;
                 if (p2 > 1) {
                   e: for (; p2--; ) for (f = p2; f--; ) if (re(d[p2], d[f])) {
@@ -1290,7 +1300,7 @@ function v(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
                 for (let f = 0; f < p2; f++) {
                   let q = d[f], m = e2;
                   if (e2 === e2) if (typeof q == "string") {
-                    if (!G.test(q)) return v.errors = [{ instancePath: s + "/decide/" + f, schemaPath: "#/$defs/id/pattern", keyword: "pattern", params: { pattern: "^[a-z][a-z0-9-]{1,47}$" }, message: 'must match pattern "^[a-z][a-z0-9-]{1,47}$"' }], false;
+                    if (!W.test(q)) return v.errors = [{ instancePath: s + "/decide/" + f, schemaPath: "#/$defs/id/pattern", keyword: "pattern", params: { pattern: "^[a-z][a-z0-9-]{1,47}$" }, message: 'must match pattern "^[a-z][a-z0-9-]{1,47}$"' }], false;
                   } else return v.errors = [{ instancePath: s + "/decide/" + f, schemaPath: "#/$defs/id/type", keyword: "type", params: { type: "string" }, message: "must be string" }], false;
                   var k = m === e2;
                   if (!k) break;
@@ -1320,7 +1330,7 @@ function v(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
                   for (let f = 0; f < p2; f++) {
                     let q = d[f], m = e2;
                     if (e2 === e2) if (typeof q == "string") {
-                      if (!G.test(q)) return v.errors = [{ instancePath: s + "/carryOut/" + f, schemaPath: "#/$defs/id/pattern", keyword: "pattern", params: { pattern: "^[a-z][a-z0-9-]{1,47}$" }, message: 'must match pattern "^[a-z][a-z0-9-]{1,47}$"' }], false;
+                      if (!W.test(q)) return v.errors = [{ instancePath: s + "/carryOut/" + f, schemaPath: "#/$defs/id/pattern", keyword: "pattern", params: { pattern: "^[a-z][a-z0-9-]{1,47}$" }, message: 'must match pattern "^[a-z][a-z0-9-]{1,47}$"' }], false;
                     } else return v.errors = [{ instancePath: s + "/carryOut/" + f, schemaPath: "#/$defs/id/type", keyword: "type", params: { type: "string" }, message: "must be string" }], false;
                     var o2 = m === e2;
                     if (!o2) break;
@@ -1350,7 +1360,7 @@ function v(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
                     for (let f = 0; f < p2; f++) {
                       let q = d[f], m = e2;
                       if (e2 === e2) if (typeof q == "string") {
-                        if (!G.test(q)) return v.errors = [{ instancePath: s + "/block/" + f, schemaPath: "#/$defs/id/pattern", keyword: "pattern", params: { pattern: "^[a-z][a-z0-9-]{1,47}$" }, message: 'must match pattern "^[a-z][a-z0-9-]{1,47}$"' }], false;
+                        if (!W.test(q)) return v.errors = [{ instancePath: s + "/block/" + f, schemaPath: "#/$defs/id/pattern", keyword: "pattern", params: { pattern: "^[a-z][a-z0-9-]{1,47}$" }, message: 'must match pattern "^[a-z][a-z0-9-]{1,47}$"' }], false;
                       } else return v.errors = [{ instancePath: s + "/block/" + f, schemaPath: "#/$defs/id/type", keyword: "type", params: { type: "string" }, message: "must be string" }], false;
                       var b = m === e2;
                       if (!b) break;
@@ -1372,8 +1382,8 @@ function v(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
                 if (t.limit !== void 0) {
                   let d = t.limit, L = e2;
                   if (e2 === L) if (typeof d == "string") {
-                    if (V(d) > 400) return v.errors = [{ instancePath: s + "/limit", schemaPath: "#/properties/limit/maxLength", keyword: "maxLength", params: { limit: 400 }, message: "must NOT have more than 400 characters" }], false;
-                    if (V(d) < 1) return v.errors = [{ instancePath: s + "/limit", schemaPath: "#/properties/limit/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" }], false;
+                    if (C(d) > 400) return v.errors = [{ instancePath: s + "/limit", schemaPath: "#/properties/limit/maxLength", keyword: "maxLength", params: { limit: 400 }, message: "must NOT have more than 400 characters" }], false;
+                    if (C(d) < 1) return v.errors = [{ instancePath: s + "/limit", schemaPath: "#/properties/limit/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" }], false;
                   } else return v.errors = [{ instancePath: s + "/limit", schemaPath: "#/properties/limit/type", keyword: "type", params: { type: "string" }, message: "must be string" }], false;
                   var x = L === e2;
                 } else var x = true;
@@ -1404,91 +1414,91 @@ function ee(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, roo
       if (t.spend !== void 0) {
         let k = e2;
         v(t.spend, { instancePath: s + "/spend", parentData: t, parentDataProperty: "spend", rootData: O, dynamicAnchors: A }) || (r = r === null ? v.errors : r.concat(v.errors), e2 = r.length);
-        var a = k === e2;
-      } else var a = true;
-      if (a) {
+        var i = k === e2;
+      } else var i = true;
+      if (i) {
         if (t.works !== void 0) {
           let k = e2;
           v(t.works, { instancePath: s + "/works", parentData: t, parentDataProperty: "works", rootData: O, dynamicAnchors: A }) || (r = r === null ? v.errors : r.concat(v.errors), e2 = r.length);
-          var a = k === e2;
-        } else var a = true;
-        if (a) {
+          var i = k === e2;
+        } else var i = true;
+        if (i) {
           if (t.lease !== void 0) {
             let k = e2;
             v(t.lease, { instancePath: s + "/lease", parentData: t, parentDataProperty: "lease", rootData: O, dynamicAnchors: A }) || (r = r === null ? v.errors : r.concat(v.errors), e2 = r.length);
-            var a = k === e2;
-          } else var a = true;
-          if (a) {
+            var i = k === e2;
+          } else var i = true;
+          if (i) {
             if (t.market !== void 0) {
               let k = e2;
               v(t.market, { instancePath: s + "/market", parentData: t, parentDataProperty: "market", rootData: O, dynamicAnchors: A }) || (r = r === null ? v.errors : r.concat(v.errors), e2 = r.length);
-              var a = k === e2;
-            } else var a = true;
-            if (a) {
+              var i = k === e2;
+            } else var i = true;
+            if (i) {
               if (t.tax !== void 0) {
                 let k = e2;
                 v(t.tax, { instancePath: s + "/tax", parentData: t, parentDataProperty: "tax", rootData: O, dynamicAnchors: A }) || (r = r === null ? v.errors : r.concat(v.errors), e2 = r.length);
-                var a = k === e2;
-              } else var a = true;
-              if (a) {
+                var i = k === e2;
+              } else var i = true;
+              if (i) {
                 if (t.coin !== void 0) {
                   let k = e2;
                   v(t.coin, { instancePath: s + "/coin", parentData: t, parentDataProperty: "coin", rootData: O, dynamicAnchors: A }) || (r = r === null ? v.errors : r.concat(v.errors), e2 = r.length);
-                  var a = k === e2;
-                } else var a = true;
-                if (a) {
+                  var i = k === e2;
+                } else var i = true;
+                if (i) {
                   if (t.levy !== void 0) {
                     let k = e2;
                     v(t.levy, { instancePath: s + "/levy", parentData: t, parentDataProperty: "levy", rootData: O, dynamicAnchors: A }) || (r = r === null ? v.errors : r.concat(v.errors), e2 = r.length);
-                    var a = k === e2;
-                  } else var a = true;
-                  if (a) {
+                    var i = k === e2;
+                  } else var i = true;
+                  if (i) {
                     if (t.alarm !== void 0) {
                       let k = e2;
                       v(t.alarm, { instancePath: s + "/alarm", parentData: t, parentDataProperty: "alarm", rootData: O, dynamicAnchors: A }) || (r = r === null ? v.errors : r.concat(v.errors), e2 = r.length);
-                      var a = k === e2;
-                    } else var a = true;
-                    if (a) {
+                      var i = k === e2;
+                    } else var i = true;
+                    if (i) {
                       if (t.foreign !== void 0) {
                         let k = e2;
                         v(t.foreign, { instancePath: s + "/foreign", parentData: t, parentDataProperty: "foreign", rootData: O, dynamicAnchors: A }) || (r = r === null ? v.errors : r.concat(v.errors), e2 = r.length);
-                        var a = k === e2;
-                      } else var a = true;
-                      if (a) {
+                        var i = k === e2;
+                      } else var i = true;
+                      if (i) {
                         if (t.justice !== void 0) {
                           let k = e2;
                           v(t.justice, { instancePath: s + "/justice", parentData: t, parentDataProperty: "justice", rootData: O, dynamicAnchors: A }) || (r = r === null ? v.errors : r.concat(v.errors), e2 = r.length);
-                          var a = k === e2;
-                        } else var a = true;
-                        if (a) {
+                          var i = k === e2;
+                        } else var i = true;
+                        if (i) {
                           if (t.capital !== void 0) {
                             let k = e2;
                             v(t.capital, { instancePath: s + "/capital", parentData: t, parentDataProperty: "capital", rootData: O, dynamicAnchors: A }) || (r = r === null ? v.errors : r.concat(v.errors), e2 = r.length);
-                            var a = k === e2;
-                          } else var a = true;
-                          if (a) {
+                            var i = k === e2;
+                          } else var i = true;
+                          if (i) {
                             if (t.elections !== void 0) {
                               let k = e2;
                               v(t.elections, { instancePath: s + "/elections", parentData: t, parentDataProperty: "elections", rootData: O, dynamicAnchors: A }) || (r = r === null ? v.errors : r.concat(v.errors), e2 = r.length);
-                              var a = k === e2;
-                            } else var a = true;
-                            if (a) {
+                              var i = k === e2;
+                            } else var i = true;
+                            if (i) {
                               if (t.census !== void 0) {
                                 let k = e2;
                                 v(t.census, { instancePath: s + "/census", parentData: t, parentDataProperty: "census", rootData: O, dynamicAnchors: A }) || (r = r === null ? v.errors : r.concat(v.errors), e2 = r.length);
-                                var a = k === e2;
-                              } else var a = true;
-                              if (a) {
+                                var i = k === e2;
+                              } else var i = true;
+                              if (i) {
                                 if (t.admission !== void 0) {
                                   let k = e2;
                                   v(t.admission, { instancePath: s + "/admission", parentData: t, parentDataProperty: "admission", rootData: O, dynamicAnchors: A }) || (r = r === null ? v.errors : r.concat(v.errors), e2 = r.length);
-                                  var a = k === e2;
-                                } else var a = true;
-                                if (a) if (t.rites !== void 0) {
+                                  var i = k === e2;
+                                } else var i = true;
+                                if (i) if (t.rites !== void 0) {
                                   let k = e2;
                                   v(t.rites, { instancePath: s + "/rites", parentData: t, parentDataProperty: "rites", rootData: O, dynamicAnchors: A }) || (r = r === null ? v.errors : r.concat(v.errors), e2 = r.length);
-                                  var a = k === e2;
-                                } else var a = true;
+                                  var i = k === e2;
+                                } else var i = true;
                               }
                             }
                           }
@@ -1522,12 +1532,12 @@ function M(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
         if (t.name !== void 0) {
           let $ = t.name, T = e2;
           if (e2 === T) if (typeof $ == "string") {
-            if (V($) > 80) return M.errors = [{ instancePath: s + "/name", schemaPath: "#/properties/name/maxLength", keyword: "maxLength", params: { limit: 80 }, message: "must NOT have more than 80 characters" }], false;
-            if (V($) < 1) return M.errors = [{ instancePath: s + "/name", schemaPath: "#/properties/name/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" }], false;
+            if (C($) > 80) return M.errors = [{ instancePath: s + "/name", schemaPath: "#/properties/name/maxLength", keyword: "maxLength", params: { limit: 80 }, message: "must NOT have more than 80 characters" }], false;
+            if (C($) < 1) return M.errors = [{ instancePath: s + "/name", schemaPath: "#/properties/name/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" }], false;
           } else return M.errors = [{ instancePath: s + "/name", schemaPath: "#/properties/name/type", keyword: "type", params: { type: "string" }, message: "must be string" }], false;
-          var a = T === e2;
-        } else var a = true;
-        if (a) {
+          var i = T === e2;
+        } else var i = true;
+        if (i) {
           if (t.offices !== void 0) {
             let $ = t.offices, T = e2;
             if (e2 === T) if (Array.isArray($)) {
@@ -1539,7 +1549,7 @@ function M(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
                 for (let B2 = 0; B2 < L; B2++) {
                   let p2 = $[B2], f = e2;
                   if (e2 === e2) if (typeof p2 == "string") {
-                    if (!G.test(p2)) return M.errors = [{ instancePath: s + "/offices/" + B2, schemaPath: "#/$defs/id/pattern", keyword: "pattern", params: { pattern: "^[a-z][a-z0-9-]{1,47}$" }, message: 'must match pattern "^[a-z][a-z0-9-]{1,47}$"' }], false;
+                    if (!W.test(p2)) return M.errors = [{ instancePath: s + "/offices/" + B2, schemaPath: "#/$defs/id/pattern", keyword: "pattern", params: { pattern: "^[a-z][a-z0-9-]{1,47}$" }, message: 'must match pattern "^[a-z][a-z0-9-]{1,47}$"' }], false;
                   } else return M.errors = [{ instancePath: s + "/offices/" + B2, schemaPath: "#/$defs/id/type", keyword: "type", params: { type: "string" }, message: "must be string" }], false;
                   var x = f === e2;
                   if (!x) break;
@@ -1555,9 +1565,9 @@ function M(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
                 }
               }
             } else return M.errors = [{ instancePath: s + "/offices", schemaPath: "#/properties/offices/type", keyword: "type", params: { type: "array" }, message: "must be array" }], false;
-            var a = T === e2;
-          } else var a = true;
-          if (a) {
+            var i = T === e2;
+          } else var i = true;
+          if (i) {
             if (t.bodies !== void 0) {
               let $ = t.bodies, T = e2;
               if (e2 === T) if (Array.isArray($)) {
@@ -1569,7 +1579,7 @@ function M(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
                   for (let B2 = 0; B2 < L; B2++) {
                     let p2 = $[B2], f = e2;
                     if (e2 === e2) if (typeof p2 == "string") {
-                      if (!G.test(p2)) return M.errors = [{ instancePath: s + "/bodies/" + B2, schemaPath: "#/$defs/id/pattern", keyword: "pattern", params: { pattern: "^[a-z][a-z0-9-]{1,47}$" }, message: 'must match pattern "^[a-z][a-z0-9-]{1,47}$"' }], false;
+                      if (!W.test(p2)) return M.errors = [{ instancePath: s + "/bodies/" + B2, schemaPath: "#/$defs/id/pattern", keyword: "pattern", params: { pattern: "^[a-z][a-z0-9-]{1,47}$" }, message: 'must match pattern "^[a-z][a-z0-9-]{1,47}$"' }], false;
                     } else return M.errors = [{ instancePath: s + "/bodies/" + B2, schemaPath: "#/$defs/id/type", keyword: "type", params: { type: "string" }, message: "must be string" }], false;
                     var k = f === e2;
                     if (!k) break;
@@ -1585,19 +1595,19 @@ function M(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
                   }
                 }
               } else return M.errors = [{ instancePath: s + "/bodies", schemaPath: "#/properties/bodies/type", keyword: "type", params: { type: "array" }, message: "must be array" }], false;
-              var a = T === e2;
-            } else var a = true;
-            if (a) {
+              var i = T === e2;
+            } else var i = true;
+            if (i) {
               if (t.affairs !== void 0) {
                 let $ = e2;
                 ee(t.affairs, { instancePath: s + "/affairs", parentData: t, parentDataProperty: "affairs", rootData: O, dynamicAnchors: A }) || (r = r === null ? ee.errors : r.concat(ee.errors), e2 = r.length);
-                var a = $ === e2;
-              } else var a = true;
-              if (a) if (t.evidence !== void 0) {
+                var i = $ === e2;
+              } else var i = true;
+              if (i) if (t.evidence !== void 0) {
                 let $ = e2;
                 w(t.evidence, { instancePath: s + "/evidence", parentData: t, parentDataProperty: "evidence", rootData: O, dynamicAnchors: A }) || (r = r === null ? w.errors : r.concat(w.errors), e2 = r.length);
-                var a = $ === e2;
-              } else var a = true;
+                var i = $ === e2;
+              } else var i = true;
             }
           }
         }
@@ -1608,53 +1618,53 @@ function M(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
 }
 M.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
 var we = { type: "object", additionalProperties: false, properties: { from: { type: "string", pattern: "^[a-z][a-z0-9-]{1,47}$" }, to: { type: "string", pattern: "^[a-z][a-z0-9-]{1,47}$" }, when: { type: "array", items: { $ref: "#/$defs/condition" }, minItems: 1, maxItems: 6, description: "All must hold." }, keepsHolders: { type: "boolean" }, recordedAroundBCE: { type: ["integer", "null"], minimum: 1, maximum: 509, description: "If play gets here earlier, the chronicle says it is ahead of the record." }, evidence: { $ref: "#/$defs/evidence" } }, required: ["from", "to", "when", "keepsHolders", "recordedAroundBCE", "evidence"] };
-function Q(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, rootData: O = t, dynamicAnchors: A = {} } = {}) {
-  let r = null, e2 = 0, z = Q.evaluated;
+function J(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, rootData: O = t, dynamicAnchors: A = {} } = {}) {
+  let r = null, e2 = 0, z = J.evaluated;
   if (z.dynamicProps && (z.props = void 0), z.dynamicItems && (z.items = void 0), e2 === 0) if (t && typeof t == "object" && !Array.isArray(t)) {
     let L;
-    if (t.from === void 0 && (L = "from") || t.to === void 0 && (L = "to") || t.when === void 0 && (L = "when") || t.keepsHolders === void 0 && (L = "keepsHolders") || t.recordedAroundBCE === void 0 && (L = "recordedAroundBCE") || t.evidence === void 0 && (L = "evidence")) return Q.errors = [{ instancePath: s, schemaPath: "#/required", keyword: "required", params: { missingProperty: L }, message: "must have required property '" + L + "'" }], false;
+    if (t.from === void 0 && (L = "from") || t.to === void 0 && (L = "to") || t.when === void 0 && (L = "when") || t.keepsHolders === void 0 && (L = "keepsHolders") || t.recordedAroundBCE === void 0 && (L = "recordedAroundBCE") || t.evidence === void 0 && (L = "evidence")) return J.errors = [{ instancePath: s, schemaPath: "#/required", keyword: "required", params: { missingProperty: L }, message: "must have required property '" + L + "'" }], false;
     {
       let B2 = e2;
       for (let p2 in t) if (!(p2 === "from" || p2 === "to" || p2 === "when" || p2 === "keepsHolders" || p2 === "recordedAroundBCE" || p2 === "evidence")) {
-        return Q.errors = [{ instancePath: s, schemaPath: "#/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: p2 }, message: "must NOT have additional properties" }], false;
+        return J.errors = [{ instancePath: s, schemaPath: "#/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: p2 }, message: "must NOT have additional properties" }], false;
         break;
       }
       if (B2 === e2) {
         if (t.from !== void 0) {
           let p2 = t.from, f = e2;
           if (e2 === f) if (typeof p2 == "string") {
-            if (!G.test(p2)) return Q.errors = [{ instancePath: s + "/from", schemaPath: "#/properties/from/pattern", keyword: "pattern", params: { pattern: "^[a-z][a-z0-9-]{1,47}$" }, message: 'must match pattern "^[a-z][a-z0-9-]{1,47}$"' }], false;
-          } else return Q.errors = [{ instancePath: s + "/from", schemaPath: "#/properties/from/type", keyword: "type", params: { type: "string" }, message: "must be string" }], false;
-          var a = f === e2;
-        } else var a = true;
-        if (a) {
+            if (!W.test(p2)) return J.errors = [{ instancePath: s + "/from", schemaPath: "#/properties/from/pattern", keyword: "pattern", params: { pattern: "^[a-z][a-z0-9-]{1,47}$" }, message: 'must match pattern "^[a-z][a-z0-9-]{1,47}$"' }], false;
+          } else return J.errors = [{ instancePath: s + "/from", schemaPath: "#/properties/from/type", keyword: "type", params: { type: "string" }, message: "must be string" }], false;
+          var i = f === e2;
+        } else var i = true;
+        if (i) {
           if (t.to !== void 0) {
             let p2 = t.to, f = e2;
             if (e2 === f) if (typeof p2 == "string") {
-              if (!G.test(p2)) return Q.errors = [{ instancePath: s + "/to", schemaPath: "#/properties/to/pattern", keyword: "pattern", params: { pattern: "^[a-z][a-z0-9-]{1,47}$" }, message: 'must match pattern "^[a-z][a-z0-9-]{1,47}$"' }], false;
-            } else return Q.errors = [{ instancePath: s + "/to", schemaPath: "#/properties/to/type", keyword: "type", params: { type: "string" }, message: "must be string" }], false;
-            var a = f === e2;
-          } else var a = true;
-          if (a) {
+              if (!W.test(p2)) return J.errors = [{ instancePath: s + "/to", schemaPath: "#/properties/to/pattern", keyword: "pattern", params: { pattern: "^[a-z][a-z0-9-]{1,47}$" }, message: 'must match pattern "^[a-z][a-z0-9-]{1,47}$"' }], false;
+            } else return J.errors = [{ instancePath: s + "/to", schemaPath: "#/properties/to/type", keyword: "type", params: { type: "string" }, message: "must be string" }], false;
+            var i = f === e2;
+          } else var i = true;
+          if (i) {
             if (t.when !== void 0) {
               let p2 = t.when, f = e2;
               if (e2 === f) if (Array.isArray(p2)) {
-                if (p2.length > 6) return Q.errors = [{ instancePath: s + "/when", schemaPath: "#/properties/when/maxItems", keyword: "maxItems", params: { limit: 6 }, message: "must NOT have more than 6 items" }], false;
-                if (p2.length < 1) return Q.errors = [{ instancePath: s + "/when", schemaPath: "#/properties/when/minItems", keyword: "minItems", params: { limit: 1 }, message: "must NOT have fewer than 1 items" }], false;
+                if (p2.length > 6) return J.errors = [{ instancePath: s + "/when", schemaPath: "#/properties/when/maxItems", keyword: "maxItems", params: { limit: 6 }, message: "must NOT have more than 6 items" }], false;
+                if (p2.length < 1) return J.errors = [{ instancePath: s + "/when", schemaPath: "#/properties/when/minItems", keyword: "minItems", params: { limit: 1 }, message: "must NOT have fewer than 1 items" }], false;
                 {
                   var x = true;
                   let m = p2.length;
-                  for (let i = 0; i < m; i++) {
-                    let P = p2[i], c3 = e2, y = e2, n2 = false, h = null, F = e2;
-                    if (e2 === F) if (P && typeof P == "object" && !Array.isArray(P)) {
+                  for (let a = 0; a < m; a++) {
+                    let P = p2[a], c3 = e2, h = e2, n2 = false, y = null, V = e2;
+                    if (e2 === V) if (P && typeof P == "object" && !Array.isArray(P)) {
                       let j;
                       if (P.kind === void 0 && (j = "kind") || P.yearBCE === void 0 && (j = "yearBCE")) {
-                        let I = { instancePath: s + "/when/" + i, schemaPath: "#/$defs/condition/oneOf/0/required", keyword: "required", params: { missingProperty: j }, message: "must have required property '" + j + "'" };
+                        let I = { instancePath: s + "/when/" + a, schemaPath: "#/$defs/condition/oneOf/0/required", keyword: "required", params: { missingProperty: j }, message: "must have required property '" + j + "'" };
                         r === null ? r = [I] : r.push(I), e2++;
                       } else {
                         let I = e2;
                         for (let u in P) if (!(u === "kind" || u === "yearBCE")) {
-                          let N = { instancePath: s + "/when/" + i, schemaPath: "#/$defs/condition/oneOf/0/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: u }, message: "must NOT have additional properties" };
+                          let N = { instancePath: s + "/when/" + a, schemaPath: "#/$defs/condition/oneOf/0/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: u }, message: "must NOT have additional properties" };
                           r === null ? r = [N] : r.push(N), e2++;
                           break;
                         }
@@ -1662,7 +1672,7 @@ function Q(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
                           if (P.kind !== void 0) {
                             let u = e2;
                             if (P.kind !== "year") {
-                              let N = { instancePath: s + "/when/" + i + "/kind", schemaPath: "#/$defs/condition/oneOf/0/properties/kind/const", keyword: "const", params: { allowedValue: "year" }, message: "must be equal to constant" };
+                              let N = { instancePath: s + "/when/" + a + "/kind", schemaPath: "#/$defs/condition/oneOf/0/properties/kind/const", keyword: "const", params: { allowedValue: "year" }, message: "must be equal to constant" };
                               r === null ? r = [N] : r.push(N), e2++;
                             }
                             var k = u === e2;
@@ -1670,15 +1680,15 @@ function Q(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
                           if (k) if (P.yearBCE !== void 0) {
                             let u = P.yearBCE, N = e2;
                             if (!(typeof u == "number" && !(u % 1) && !isNaN(u) && isFinite(u))) {
-                              let g = { instancePath: s + "/when/" + i + "/yearBCE", schemaPath: "#/$defs/condition/oneOf/0/properties/yearBCE/type", keyword: "type", params: { type: "integer" }, message: "must be integer" };
+                              let g = { instancePath: s + "/when/" + a + "/yearBCE", schemaPath: "#/$defs/condition/oneOf/0/properties/yearBCE/type", keyword: "type", params: { type: "integer" }, message: "must be integer" };
                               r === null ? r = [g] : r.push(g), e2++;
                             }
                             if (e2 === N && typeof u == "number" && isFinite(u)) {
                               if (u > 509 || isNaN(u)) {
-                                let g = { instancePath: s + "/when/" + i + "/yearBCE", schemaPath: "#/$defs/condition/oneOf/0/properties/yearBCE/maximum", keyword: "maximum", params: { comparison: "<=", limit: 509 }, message: "must be <= 509" };
+                                let g = { instancePath: s + "/when/" + a + "/yearBCE", schemaPath: "#/$defs/condition/oneOf/0/properties/yearBCE/maximum", keyword: "maximum", params: { comparison: "<=", limit: 509 }, message: "must be <= 509" };
                                 r === null ? r = [g] : r.push(g), e2++;
                               } else if (u < 1 || isNaN(u)) {
-                                let g = { instancePath: s + "/when/" + i + "/yearBCE", schemaPath: "#/$defs/condition/oneOf/0/properties/yearBCE/minimum", keyword: "minimum", params: { comparison: ">=", limit: 1 }, message: "must be >= 1" };
+                                let g = { instancePath: s + "/when/" + a + "/yearBCE", schemaPath: "#/$defs/condition/oneOf/0/properties/yearBCE/minimum", keyword: "minimum", params: { comparison: ">=", limit: 1 }, message: "must be >= 1" };
                                 r === null ? r = [g] : r.push(g), e2++;
                               }
                             }
@@ -1687,24 +1697,24 @@ function Q(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
                         }
                       }
                     } else {
-                      let j = { instancePath: s + "/when/" + i, schemaPath: "#/$defs/condition/oneOf/0/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+                      let j = { instancePath: s + "/when/" + a, schemaPath: "#/$defs/condition/oneOf/0/type", keyword: "type", params: { type: "object" }, message: "must be object" };
                       r === null ? r = [j] : r.push(j), e2++;
                     }
-                    var $ = F === e2;
+                    var $ = V === e2;
                     if ($) {
-                      n2 = true, h = 0;
+                      n2 = true, y = 0;
                       var o2 = true;
                     }
                     let H = e2;
                     if (e2 === H) if (P && typeof P == "object" && !Array.isArray(P)) {
                       let j;
                       if (P.kind === void 0 && (j = "kind") || P.years === void 0 && (j = "years")) {
-                        let I = { instancePath: s + "/when/" + i, schemaPath: "#/$defs/condition/oneOf/1/required", keyword: "required", params: { missingProperty: j }, message: "must have required property '" + j + "'" };
+                        let I = { instancePath: s + "/when/" + a, schemaPath: "#/$defs/condition/oneOf/1/required", keyword: "required", params: { missingProperty: j }, message: "must have required property '" + j + "'" };
                         r === null ? r = [I] : r.push(I), e2++;
                       } else {
                         let I = e2;
                         for (let u in P) if (!(u === "kind" || u === "years")) {
-                          let N = { instancePath: s + "/when/" + i, schemaPath: "#/$defs/condition/oneOf/1/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: u }, message: "must NOT have additional properties" };
+                          let N = { instancePath: s + "/when/" + a, schemaPath: "#/$defs/condition/oneOf/1/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: u }, message: "must NOT have additional properties" };
                           r === null ? r = [N] : r.push(N), e2++;
                           break;
                         }
@@ -1712,7 +1722,7 @@ function Q(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
                           if (P.kind !== void 0) {
                             let u = e2;
                             if (P.kind !== "elapsed") {
-                              let N = { instancePath: s + "/when/" + i + "/kind", schemaPath: "#/$defs/condition/oneOf/1/properties/kind/const", keyword: "const", params: { allowedValue: "elapsed" }, message: "must be equal to constant" };
+                              let N = { instancePath: s + "/when/" + a + "/kind", schemaPath: "#/$defs/condition/oneOf/1/properties/kind/const", keyword: "const", params: { allowedValue: "elapsed" }, message: "must be equal to constant" };
                               r === null ? r = [N] : r.push(N), e2++;
                             }
                             var b = u === e2;
@@ -1720,15 +1730,15 @@ function Q(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
                           if (b) if (P.years !== void 0) {
                             let u = P.years, N = e2;
                             if (!(typeof u == "number" && !(u % 1) && !isNaN(u) && isFinite(u))) {
-                              let g = { instancePath: s + "/when/" + i + "/years", schemaPath: "#/$defs/condition/oneOf/1/properties/years/type", keyword: "type", params: { type: "integer" }, message: "must be integer" };
+                              let g = { instancePath: s + "/when/" + a + "/years", schemaPath: "#/$defs/condition/oneOf/1/properties/years/type", keyword: "type", params: { type: "integer" }, message: "must be integer" };
                               r === null ? r = [g] : r.push(g), e2++;
                             }
                             if (e2 === N && typeof u == "number" && isFinite(u)) {
                               if (u > 100 || isNaN(u)) {
-                                let g = { instancePath: s + "/when/" + i + "/years", schemaPath: "#/$defs/condition/oneOf/1/properties/years/maximum", keyword: "maximum", params: { comparison: "<=", limit: 100 }, message: "must be <= 100" };
+                                let g = { instancePath: s + "/when/" + a + "/years", schemaPath: "#/$defs/condition/oneOf/1/properties/years/maximum", keyword: "maximum", params: { comparison: "<=", limit: 100 }, message: "must be <= 100" };
                                 r === null ? r = [g] : r.push(g), e2++;
                               } else if (u < 1 || isNaN(u)) {
-                                let g = { instancePath: s + "/when/" + i + "/years", schemaPath: "#/$defs/condition/oneOf/1/properties/years/minimum", keyword: "minimum", params: { comparison: ">=", limit: 1 }, message: "must be >= 1" };
+                                let g = { instancePath: s + "/when/" + a + "/years", schemaPath: "#/$defs/condition/oneOf/1/properties/years/minimum", keyword: "minimum", params: { comparison: ">=", limit: 1 }, message: "must be >= 1" };
                                 r === null ? r = [g] : r.push(g), e2++;
                               }
                             }
@@ -1737,23 +1747,23 @@ function Q(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
                         }
                       }
                     } else {
-                      let j = { instancePath: s + "/when/" + i, schemaPath: "#/$defs/condition/oneOf/1/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+                      let j = { instancePath: s + "/when/" + a, schemaPath: "#/$defs/condition/oneOf/1/type", keyword: "type", params: { type: "object" }, message: "must be object" };
                       r === null ? r = [j] : r.push(j), e2++;
                     }
                     var $ = H === e2;
-                    if ($ && n2) n2 = false, h = [h, 1];
+                    if ($ && n2) n2 = false, y = [y, 1];
                     else {
-                      $ && (n2 = true, h = 1, o2 !== true && (o2 = true));
+                      $ && (n2 = true, y = 1, o2 !== true && (o2 = true));
                       let j = e2;
                       if (e2 === j) if (P && typeof P == "object" && !Array.isArray(P)) {
                         let u;
                         if (P.kind === void 0 && (u = "kind") || P.fact === void 0 && (u = "fact") || P.atLeast === void 0 && (u = "atLeast")) {
-                          let N = { instancePath: s + "/when/" + i, schemaPath: "#/$defs/condition/oneOf/2/required", keyword: "required", params: { missingProperty: u }, message: "must have required property '" + u + "'" };
+                          let N = { instancePath: s + "/when/" + a, schemaPath: "#/$defs/condition/oneOf/2/required", keyword: "required", params: { missingProperty: u }, message: "must have required property '" + u + "'" };
                           r === null ? r = [N] : r.push(N), e2++;
                         } else {
                           let N = e2;
                           for (let l in P) if (!(l === "kind" || l === "fact" || l === "atLeast")) {
-                            let g = { instancePath: s + "/when/" + i, schemaPath: "#/$defs/condition/oneOf/2/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: l }, message: "must NOT have additional properties" };
+                            let g = { instancePath: s + "/when/" + a, schemaPath: "#/$defs/condition/oneOf/2/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: l }, message: "must NOT have additional properties" };
                             r === null ? r = [g] : r.push(g), e2++;
                             break;
                           }
@@ -1761,7 +1771,7 @@ function Q(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
                             if (P.kind !== void 0) {
                               let l = e2;
                               if (P.kind !== "fact") {
-                                let g = { instancePath: s + "/when/" + i + "/kind", schemaPath: "#/$defs/condition/oneOf/2/properties/kind/const", keyword: "const", params: { allowedValue: "fact" }, message: "must be equal to constant" };
+                                let g = { instancePath: s + "/when/" + a + "/kind", schemaPath: "#/$defs/condition/oneOf/2/properties/kind/const", keyword: "const", params: { allowedValue: "fact" }, message: "must be equal to constant" };
                                 r === null ? r = [g] : r.push(g), e2++;
                               }
                               var T = l === e2;
@@ -1770,25 +1780,25 @@ function Q(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
                               if (P.fact !== void 0) {
                                 let l = P.fact, g = e2;
                                 if (e2 === g) if (typeof l == "string") {
-                                  if (!G.test(l)) {
-                                    let C = { instancePath: s + "/when/" + i + "/fact", schemaPath: "#/$defs/condition/oneOf/2/properties/fact/pattern", keyword: "pattern", params: { pattern: "^[a-z][a-z0-9-]{1,47}$" }, message: 'must match pattern "^[a-z][a-z0-9-]{1,47}$"' };
-                                    r === null ? r = [C] : r.push(C), e2++;
+                                  if (!W.test(l)) {
+                                    let F = { instancePath: s + "/when/" + a + "/fact", schemaPath: "#/$defs/condition/oneOf/2/properties/fact/pattern", keyword: "pattern", params: { pattern: "^[a-z][a-z0-9-]{1,47}$" }, message: 'must match pattern "^[a-z][a-z0-9-]{1,47}$"' };
+                                    r === null ? r = [F] : r.push(F), e2++;
                                   }
                                 } else {
-                                  let C = { instancePath: s + "/when/" + i + "/fact", schemaPath: "#/$defs/condition/oneOf/2/properties/fact/type", keyword: "type", params: { type: "string" }, message: "must be string" };
-                                  r === null ? r = [C] : r.push(C), e2++;
+                                  let F = { instancePath: s + "/when/" + a + "/fact", schemaPath: "#/$defs/condition/oneOf/2/properties/fact/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                                  r === null ? r = [F] : r.push(F), e2++;
                                 }
                                 var T = g === e2;
                               } else var T = true;
                               if (T) if (P.atLeast !== void 0) {
                                 let l = P.atLeast, g = e2;
                                 if (!(typeof l == "number" && !(l % 1) && !isNaN(l) && isFinite(l))) {
-                                  let C = { instancePath: s + "/when/" + i + "/atLeast", schemaPath: "#/$defs/condition/oneOf/2/properties/atLeast/type", keyword: "type", params: { type: "integer" }, message: "must be integer" };
-                                  r === null ? r = [C] : r.push(C), e2++;
+                                  let F = { instancePath: s + "/when/" + a + "/atLeast", schemaPath: "#/$defs/condition/oneOf/2/properties/atLeast/type", keyword: "type", params: { type: "integer" }, message: "must be integer" };
+                                  r === null ? r = [F] : r.push(F), e2++;
                                 }
                                 if (e2 === g && typeof l == "number" && isFinite(l) && (l < 0 || isNaN(l))) {
-                                  let C = { instancePath: s + "/when/" + i + "/atLeast", schemaPath: "#/$defs/condition/oneOf/2/properties/atLeast/minimum", keyword: "minimum", params: { comparison: ">=", limit: 0 }, message: "must be >= 0" };
-                                  r === null ? r = [C] : r.push(C), e2++;
+                                  let F = { instancePath: s + "/when/" + a + "/atLeast", schemaPath: "#/$defs/condition/oneOf/2/properties/atLeast/minimum", keyword: "minimum", params: { comparison: ">=", limit: 0 }, message: "must be >= 0" };
+                                  r === null ? r = [F] : r.push(F), e2++;
                                 }
                                 var T = g === e2;
                               } else var T = true;
@@ -1796,151 +1806,151 @@ function Q(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
                           }
                         }
                       } else {
-                        let u = { instancePath: s + "/when/" + i, schemaPath: "#/$defs/condition/oneOf/2/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+                        let u = { instancePath: s + "/when/" + a, schemaPath: "#/$defs/condition/oneOf/2/type", keyword: "type", params: { type: "object" }, message: "must be object" };
                         r === null ? r = [u] : r.push(u), e2++;
                       }
                       var $ = j === e2;
-                      if ($ && n2) n2 = false, h = [h, 2];
+                      if ($ && n2) n2 = false, y = [y, 2];
                       else {
-                        $ && (n2 = true, h = 2, o2 !== true && (o2 = true));
+                        $ && (n2 = true, y = 2, o2 !== true && (o2 = true));
                         let u = e2;
                         if (e2 === u) if (P && typeof P == "object" && !Array.isArray(P)) {
                           let l;
                           if (P.kind === void 0 && (l = "kind") || P.from === void 0 && (l = "from")) {
-                            let g = { instancePath: s + "/when/" + i, schemaPath: "#/$defs/condition/oneOf/3/required", keyword: "required", params: { missingProperty: l }, message: "must have required property '" + l + "'" };
+                            let g = { instancePath: s + "/when/" + a, schemaPath: "#/$defs/condition/oneOf/3/required", keyword: "required", params: { missingProperty: l }, message: "must have required property '" + l + "'" };
                             r === null ? r = [g] : r.push(g), e2++;
                           } else {
                             let g = e2;
                             for (let R in P) if (!(R === "kind" || R === "from")) {
-                              let C = { instancePath: s + "/when/" + i, schemaPath: "#/$defs/condition/oneOf/3/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: R }, message: "must NOT have additional properties" };
-                              r === null ? r = [C] : r.push(C), e2++;
+                              let F = { instancePath: s + "/when/" + a, schemaPath: "#/$defs/condition/oneOf/3/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: R }, message: "must NOT have additional properties" };
+                              r === null ? r = [F] : r.push(F), e2++;
                               break;
                             }
                             if (g === e2) {
                               if (P.kind !== void 0) {
                                 let R = e2;
                                 if (P.kind !== "grant") {
-                                  let C = { instancePath: s + "/when/" + i + "/kind", schemaPath: "#/$defs/condition/oneOf/3/properties/kind/const", keyword: "const", params: { allowedValue: "grant" }, message: "must be equal to constant" };
-                                  r === null ? r = [C] : r.push(C), e2++;
+                                  let F = { instancePath: s + "/when/" + a + "/kind", schemaPath: "#/$defs/condition/oneOf/3/properties/kind/const", keyword: "const", params: { allowedValue: "grant" }, message: "must be equal to constant" };
+                                  r === null ? r = [F] : r.push(F), e2++;
                                 }
                                 var d = R === e2;
                               } else var d = true;
                               if (d) if (P.from !== void 0) {
-                                let R = P.from, C = e2;
-                                if (e2 === C) if (typeof R == "string") {
-                                  if (!G.test(R)) {
-                                    let Z = { instancePath: s + "/when/" + i + "/from", schemaPath: "#/$defs/condition/oneOf/3/properties/from/pattern", keyword: "pattern", params: { pattern: "^[a-z][a-z0-9-]{1,47}$" }, message: 'must match pattern "^[a-z][a-z0-9-]{1,47}$"' };
+                                let R = P.from, F = e2;
+                                if (e2 === F) if (typeof R == "string") {
+                                  if (!W.test(R)) {
+                                    let Z = { instancePath: s + "/when/" + a + "/from", schemaPath: "#/$defs/condition/oneOf/3/properties/from/pattern", keyword: "pattern", params: { pattern: "^[a-z][a-z0-9-]{1,47}$" }, message: 'must match pattern "^[a-z][a-z0-9-]{1,47}$"' };
                                     r === null ? r = [Z] : r.push(Z), e2++;
                                   }
                                 } else {
-                                  let Z = { instancePath: s + "/when/" + i + "/from", schemaPath: "#/$defs/condition/oneOf/3/properties/from/type", keyword: "type", params: { type: "string" }, message: "must be string" };
+                                  let Z = { instancePath: s + "/when/" + a + "/from", schemaPath: "#/$defs/condition/oneOf/3/properties/from/type", keyword: "type", params: { type: "string" }, message: "must be string" };
                                   r === null ? r = [Z] : r.push(Z), e2++;
                                 }
-                                var d = C === e2;
+                                var d = F === e2;
                               } else var d = true;
                             }
                           }
                         } else {
-                          let l = { instancePath: s + "/when/" + i, schemaPath: "#/$defs/condition/oneOf/3/type", keyword: "type", params: { type: "object" }, message: "must be object" };
+                          let l = { instancePath: s + "/when/" + a, schemaPath: "#/$defs/condition/oneOf/3/type", keyword: "type", params: { type: "object" }, message: "must be object" };
                           r === null ? r = [l] : r.push(l), e2++;
                         }
                         var $ = u === e2;
-                        $ && n2 ? (n2 = false, h = [h, 3]) : $ && (n2 = true, h = 3, o2 !== true && (o2 = true));
+                        $ && n2 ? (n2 = false, y = [y, 3]) : $ && (n2 = true, y = 3, o2 !== true && (o2 = true));
                       }
                     }
-                    if (n2) e2 = y, r !== null && (y ? r.length = y : r = null);
+                    if (n2) e2 = h, r !== null && (h ? r.length = h : r = null);
                     else {
-                      let j = { instancePath: s + "/when/" + i, schemaPath: "#/$defs/condition/oneOf", keyword: "oneOf", params: { passingSchemas: h }, message: "must match exactly one schema in oneOf" };
-                      return r === null ? r = [j] : r.push(j), e2++, Q.errors = r, false;
+                      let j = { instancePath: s + "/when/" + a, schemaPath: "#/$defs/condition/oneOf", keyword: "oneOf", params: { passingSchemas: y }, message: "must match exactly one schema in oneOf" };
+                      return r === null ? r = [j] : r.push(j), e2++, J.errors = r, false;
                     }
                     var x = c3 === e2;
                     if (!x) break;
                   }
                 }
-              } else return Q.errors = [{ instancePath: s + "/when", schemaPath: "#/properties/when/type", keyword: "type", params: { type: "array" }, message: "must be array" }], false;
-              var a = f === e2;
-            } else var a = true;
-            if (a) {
+              } else return J.errors = [{ instancePath: s + "/when", schemaPath: "#/properties/when/type", keyword: "type", params: { type: "array" }, message: "must be array" }], false;
+              var i = f === e2;
+            } else var i = true;
+            if (i) {
               if (t.keepsHolders !== void 0) {
                 let p2 = e2;
-                if (typeof t.keepsHolders != "boolean") return Q.errors = [{ instancePath: s + "/keepsHolders", schemaPath: "#/properties/keepsHolders/type", keyword: "type", params: { type: "boolean" }, message: "must be boolean" }], false;
-                var a = p2 === e2;
-              } else var a = true;
-              if (a) {
+                if (typeof t.keepsHolders != "boolean") return J.errors = [{ instancePath: s + "/keepsHolders", schemaPath: "#/properties/keepsHolders/type", keyword: "type", params: { type: "boolean" }, message: "must be boolean" }], false;
+                var i = p2 === e2;
+              } else var i = true;
+              if (i) {
                 if (t.recordedAroundBCE !== void 0) {
                   let p2 = t.recordedAroundBCE, f = e2;
-                  if (!(typeof p2 == "number" && !(p2 % 1) && !isNaN(p2) && isFinite(p2)) && p2 !== null) return Q.errors = [{ instancePath: s + "/recordedAroundBCE", schemaPath: "#/properties/recordedAroundBCE/type", keyword: "type", params: { type: we.properties.recordedAroundBCE.type }, message: "must be integer,null" }], false;
+                  if (!(typeof p2 == "number" && !(p2 % 1) && !isNaN(p2) && isFinite(p2)) && p2 !== null) return J.errors = [{ instancePath: s + "/recordedAroundBCE", schemaPath: "#/properties/recordedAroundBCE/type", keyword: "type", params: { type: we.properties.recordedAroundBCE.type }, message: "must be integer,null" }], false;
                   if (e2 === f && typeof p2 == "number" && isFinite(p2)) {
-                    if (p2 > 509 || isNaN(p2)) return Q.errors = [{ instancePath: s + "/recordedAroundBCE", schemaPath: "#/properties/recordedAroundBCE/maximum", keyword: "maximum", params: { comparison: "<=", limit: 509 }, message: "must be <= 509" }], false;
-                    if (p2 < 1 || isNaN(p2)) return Q.errors = [{ instancePath: s + "/recordedAroundBCE", schemaPath: "#/properties/recordedAroundBCE/minimum", keyword: "minimum", params: { comparison: ">=", limit: 1 }, message: "must be >= 1" }], false;
+                    if (p2 > 509 || isNaN(p2)) return J.errors = [{ instancePath: s + "/recordedAroundBCE", schemaPath: "#/properties/recordedAroundBCE/maximum", keyword: "maximum", params: { comparison: "<=", limit: 509 }, message: "must be <= 509" }], false;
+                    if (p2 < 1 || isNaN(p2)) return J.errors = [{ instancePath: s + "/recordedAroundBCE", schemaPath: "#/properties/recordedAroundBCE/minimum", keyword: "minimum", params: { comparison: ">=", limit: 1 }, message: "must be >= 1" }], false;
                   }
-                  var a = f === e2;
-                } else var a = true;
-                if (a) if (t.evidence !== void 0) {
+                  var i = f === e2;
+                } else var i = true;
+                if (i) if (t.evidence !== void 0) {
                   let p2 = e2;
                   w(t.evidence, { instancePath: s + "/evidence", parentData: t, parentDataProperty: "evidence", rootData: O, dynamicAnchors: A }) || (r = r === null ? w.errors : r.concat(w.errors), e2 = r.length);
-                  var a = p2 === e2;
-                } else var a = true;
+                  var i = p2 === e2;
+                } else var i = true;
               }
             }
           }
         }
       }
     }
-  } else return Q.errors = [{ instancePath: s, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" }], false;
-  return Q.errors = r, e2 === 0;
+  } else return J.errors = [{ instancePath: s, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" }], false;
+  return J.errors = r, e2 === 0;
 }
-Q.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
-function W(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, rootData: O = t, dynamicAnchors: A = {} } = {}) {
-  let r = null, e2 = 0, z = W.evaluated;
+J.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
+function U(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, rootData: O = t, dynamicAnchors: A = {} } = {}) {
+  let r = null, e2 = 0, z = U.evaluated;
   if (z.dynamicProps && (z.props = void 0), z.dynamicItems && (z.items = void 0), e2 === 0) if (t && typeof t == "object" && !Array.isArray(t)) {
     let x;
-    if (t.name === void 0 && (x = "name") || t.owedTo === void 0 && (x = "owedTo") || t.terms === void 0 && (x = "terms") || t.evidence === void 0 && (x = "evidence")) return W.errors = [{ instancePath: s, schemaPath: "#/required", keyword: "required", params: { missingProperty: x }, message: "must have required property '" + x + "'" }], false;
+    if (t.name === void 0 && (x = "name") || t.owedTo === void 0 && (x = "owedTo") || t.terms === void 0 && (x = "terms") || t.evidence === void 0 && (x = "evidence")) return U.errors = [{ instancePath: s, schemaPath: "#/required", keyword: "required", params: { missingProperty: x }, message: "must have required property '" + x + "'" }], false;
     {
       let k = e2;
       for (let o2 in t) if (!(o2 === "name" || o2 === "owedTo" || o2 === "terms" || o2 === "evidence")) {
-        return W.errors = [{ instancePath: s, schemaPath: "#/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: o2 }, message: "must NOT have additional properties" }], false;
+        return U.errors = [{ instancePath: s, schemaPath: "#/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: o2 }, message: "must NOT have additional properties" }], false;
         break;
       }
       if (k === e2) {
         if (t.name !== void 0) {
           let o2 = t.name, b = e2;
           if (e2 === b) if (typeof o2 == "string") {
-            if (V(o2) > 80) return W.errors = [{ instancePath: s + "/name", schemaPath: "#/properties/name/maxLength", keyword: "maxLength", params: { limit: 80 }, message: "must NOT have more than 80 characters" }], false;
-            if (V(o2) < 1) return W.errors = [{ instancePath: s + "/name", schemaPath: "#/properties/name/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" }], false;
-          } else return W.errors = [{ instancePath: s + "/name", schemaPath: "#/properties/name/type", keyword: "type", params: { type: "string" }, message: "must be string" }], false;
-          var a = b === e2;
-        } else var a = true;
-        if (a) {
+            if (C(o2) > 80) return U.errors = [{ instancePath: s + "/name", schemaPath: "#/properties/name/maxLength", keyword: "maxLength", params: { limit: 80 }, message: "must NOT have more than 80 characters" }], false;
+            if (C(o2) < 1) return U.errors = [{ instancePath: s + "/name", schemaPath: "#/properties/name/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" }], false;
+          } else return U.errors = [{ instancePath: s + "/name", schemaPath: "#/properties/name/type", keyword: "type", params: { type: "string" }, message: "must be string" }], false;
+          var i = b === e2;
+        } else var i = true;
+        if (i) {
           if (t.owedTo !== void 0) {
             let o2 = t.owedTo, b = e2;
             if (e2 === b) if (typeof o2 == "string") {
-              if (!G.test(o2)) return W.errors = [{ instancePath: s + "/owedTo", schemaPath: "#/properties/owedTo/pattern", keyword: "pattern", params: { pattern: "^[a-z][a-z0-9-]{1,47}$" }, message: 'must match pattern "^[a-z][a-z0-9-]{1,47}$"' }], false;
-            } else return W.errors = [{ instancePath: s + "/owedTo", schemaPath: "#/properties/owedTo/type", keyword: "type", params: { type: "string" }, message: "must be string" }], false;
-            var a = b === e2;
-          } else var a = true;
-          if (a) {
+              if (!W.test(o2)) return U.errors = [{ instancePath: s + "/owedTo", schemaPath: "#/properties/owedTo/pattern", keyword: "pattern", params: { pattern: "^[a-z][a-z0-9-]{1,47}$" }, message: 'must match pattern "^[a-z][a-z0-9-]{1,47}$"' }], false;
+            } else return U.errors = [{ instancePath: s + "/owedTo", schemaPath: "#/properties/owedTo/type", keyword: "type", params: { type: "string" }, message: "must be string" }], false;
+            var i = b === e2;
+          } else var i = true;
+          if (i) {
             if (t.terms !== void 0) {
               let o2 = t.terms, b = e2;
               if (e2 === b) if (typeof o2 == "string") {
-                if (V(o2) > 400) return W.errors = [{ instancePath: s + "/terms", schemaPath: "#/properties/terms/maxLength", keyword: "maxLength", params: { limit: 400 }, message: "must NOT have more than 400 characters" }], false;
-                if (V(o2) < 1) return W.errors = [{ instancePath: s + "/terms", schemaPath: "#/properties/terms/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" }], false;
-              } else return W.errors = [{ instancePath: s + "/terms", schemaPath: "#/properties/terms/type", keyword: "type", params: { type: "string" }, message: "must be string" }], false;
-              var a = b === e2;
-            } else var a = true;
-            if (a) if (t.evidence !== void 0) {
+                if (C(o2) > 400) return U.errors = [{ instancePath: s + "/terms", schemaPath: "#/properties/terms/maxLength", keyword: "maxLength", params: { limit: 400 }, message: "must NOT have more than 400 characters" }], false;
+                if (C(o2) < 1) return U.errors = [{ instancePath: s + "/terms", schemaPath: "#/properties/terms/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" }], false;
+              } else return U.errors = [{ instancePath: s + "/terms", schemaPath: "#/properties/terms/type", keyword: "type", params: { type: "string" }, message: "must be string" }], false;
+              var i = b === e2;
+            } else var i = true;
+            if (i) if (t.evidence !== void 0) {
               let o2 = e2;
               w(t.evidence, { instancePath: s + "/evidence", parentData: t, parentDataProperty: "evidence", rootData: O, dynamicAnchors: A }) || (r = r === null ? w.errors : r.concat(w.errors), e2 = r.length);
-              var a = o2 === e2;
-            } else var a = true;
+              var i = o2 === e2;
+            } else var i = true;
           }
         }
       }
     }
-  } else return W.errors = [{ instancePath: s, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" }], false;
-  return W.errors = r, e2 === 0;
+  } else return U.errors = [{ instancePath: s, schemaPath: "#/type", keyword: "type", params: { type: "object" }, message: "must be object" }], false;
+  return U.errors = r, e2 === 0;
 }
-W.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
+U.evaluated = { props: true, dynamicProps: false, dynamicItems: false };
 var $e = { type: "object", additionalProperties: false, properties: { name: { type: "string", minLength: 1, maxLength: 80 }, count: { type: "integer", minimum: 0, maximum: 1e5 }, lives: { enum: ["town", "country"] }, votes: { type: "boolean" }, evidence: { $ref: "#/$defs/evidence" } }, required: ["name", "count", "lives", "votes", "evidence"] };
 function X(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, rootData: O = t, dynamicAnchors: A = {} } = {}) {
   let r = null, e2 = 0, z = X.evaluated;
@@ -1957,12 +1967,12 @@ function X(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
         if (t.name !== void 0) {
           let o2 = t.name, b = e2;
           if (e2 === b) if (typeof o2 == "string") {
-            if (V(o2) > 80) return X.errors = [{ instancePath: s + "/name", schemaPath: "#/properties/name/maxLength", keyword: "maxLength", params: { limit: 80 }, message: "must NOT have more than 80 characters" }], false;
-            if (V(o2) < 1) return X.errors = [{ instancePath: s + "/name", schemaPath: "#/properties/name/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" }], false;
+            if (C(o2) > 80) return X.errors = [{ instancePath: s + "/name", schemaPath: "#/properties/name/maxLength", keyword: "maxLength", params: { limit: 80 }, message: "must NOT have more than 80 characters" }], false;
+            if (C(o2) < 1) return X.errors = [{ instancePath: s + "/name", schemaPath: "#/properties/name/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" }], false;
           } else return X.errors = [{ instancePath: s + "/name", schemaPath: "#/properties/name/type", keyword: "type", params: { type: "string" }, message: "must be string" }], false;
-          var a = b === e2;
-        } else var a = true;
-        if (a) {
+          var i = b === e2;
+        } else var i = true;
+        if (i) {
           if (t.count !== void 0) {
             let o2 = t.count, b = e2;
             if (!(typeof o2 == "number" && !(o2 % 1) && !isNaN(o2) && isFinite(o2))) return X.errors = [{ instancePath: s + "/count", schemaPath: "#/properties/count/type", keyword: "type", params: { type: "integer" }, message: "must be integer" }], false;
@@ -1970,25 +1980,25 @@ function X(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
               if (o2 > 1e5 || isNaN(o2)) return X.errors = [{ instancePath: s + "/count", schemaPath: "#/properties/count/maximum", keyword: "maximum", params: { comparison: "<=", limit: 1e5 }, message: "must be <= 100000" }], false;
               if (o2 < 0 || isNaN(o2)) return X.errors = [{ instancePath: s + "/count", schemaPath: "#/properties/count/minimum", keyword: "minimum", params: { comparison: ">=", limit: 0 }, message: "must be >= 0" }], false;
             }
-            var a = b === e2;
-          } else var a = true;
-          if (a) {
+            var i = b === e2;
+          } else var i = true;
+          if (i) {
             if (t.lives !== void 0) {
               let o2 = t.lives, b = e2;
               if (!(o2 === "town" || o2 === "country")) return X.errors = [{ instancePath: s + "/lives", schemaPath: "#/properties/lives/enum", keyword: "enum", params: { allowedValues: $e.properties.lives.enum }, message: "must be equal to one of the allowed values" }], false;
-              var a = b === e2;
-            } else var a = true;
-            if (a) {
+              var i = b === e2;
+            } else var i = true;
+            if (i) {
               if (t.votes !== void 0) {
                 let o2 = e2;
                 if (typeof t.votes != "boolean") return X.errors = [{ instancePath: s + "/votes", schemaPath: "#/properties/votes/type", keyword: "type", params: { type: "boolean" }, message: "must be boolean" }], false;
-                var a = o2 === e2;
-              } else var a = true;
-              if (a) if (t.evidence !== void 0) {
+                var i = o2 === e2;
+              } else var i = true;
+              if (i) if (t.evidence !== void 0) {
                 let o2 = e2;
                 w(t.evidence, { instancePath: s + "/evidence", parentData: t, parentDataProperty: "evidence", rootData: O, dynamicAnchors: A }) || (r = r === null ? w.errors : r.concat(w.errors), e2 = r.length);
-                var a = o2 === e2;
-              } else var a = true;
+                var i = o2 === e2;
+              } else var i = true;
             }
           }
         }
@@ -2011,217 +2021,217 @@ function E(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
       }
       if (q === e2) {
         if (t.id !== void 0) {
-          let m = t.id, i = e2;
-          if (e2 === i) if (typeof m == "string") {
-            if (!G.test(m)) return E.errors = [{ instancePath: s + "/id", schemaPath: "#/properties/id/pattern", keyword: "pattern", params: { pattern: "^[a-z][a-z0-9-]{1,47}$" }, message: 'must match pattern "^[a-z][a-z0-9-]{1,47}$"' }], false;
+          let m = t.id, a = e2;
+          if (e2 === a) if (typeof m == "string") {
+            if (!W.test(m)) return E.errors = [{ instancePath: s + "/id", schemaPath: "#/properties/id/pattern", keyword: "pattern", params: { pattern: "^[a-z][a-z0-9-]{1,47}$" }, message: 'must match pattern "^[a-z][a-z0-9-]{1,47}$"' }], false;
           } else return E.errors = [{ instancePath: s + "/id", schemaPath: "#/properties/id/type", keyword: "type", params: { type: "string" }, message: "must be string" }], false;
-          var a = i === e2;
-        } else var a = true;
-        if (a) {
+          var i = a === e2;
+        } else var i = true;
+        if (i) {
           if (t.scenario !== void 0) {
-            let m = t.scenario, i = e2;
-            if (e2 === i) if (typeof m == "string") {
-              if (!G.test(m)) return E.errors = [{ instancePath: s + "/scenario", schemaPath: "#/properties/scenario/pattern", keyword: "pattern", params: { pattern: "^[a-z][a-z0-9-]{1,47}$" }, message: 'must match pattern "^[a-z][a-z0-9-]{1,47}$"' }], false;
+            let m = t.scenario, a = e2;
+            if (e2 === a) if (typeof m == "string") {
+              if (!W.test(m)) return E.errors = [{ instancePath: s + "/scenario", schemaPath: "#/properties/scenario/pattern", keyword: "pattern", params: { pattern: "^[a-z][a-z0-9-]{1,47}$" }, message: 'must match pattern "^[a-z][a-z0-9-]{1,47}$"' }], false;
             } else return E.errors = [{ instancePath: s + "/scenario", schemaPath: "#/properties/scenario/type", keyword: "type", params: { type: "string" }, message: "must be string" }], false;
-            var a = i === e2;
-          } else var a = true;
-          if (a) {
+            var i = a === e2;
+          } else var i = true;
+          if (i) {
             if (t.startBCE !== void 0) {
-              let m = t.startBCE, i = e2;
+              let m = t.startBCE, a = e2;
               if (!(typeof m == "number" && !(m % 1) && !isNaN(m) && isFinite(m))) return E.errors = [{ instancePath: s + "/startBCE", schemaPath: "#/properties/startBCE/type", keyword: "type", params: { type: "integer" }, message: "must be integer" }], false;
-              if (e2 === i && typeof m == "number" && isFinite(m)) {
+              if (e2 === a && typeof m == "number" && isFinite(m)) {
                 if (m > 509 || isNaN(m)) return E.errors = [{ instancePath: s + "/startBCE", schemaPath: "#/properties/startBCE/maximum", keyword: "maximum", params: { comparison: "<=", limit: 509 }, message: "must be <= 509" }], false;
                 if (m < 1 || isNaN(m)) return E.errors = [{ instancePath: s + "/startBCE", schemaPath: "#/properties/startBCE/minimum", keyword: "minimum", params: { comparison: ">=", limit: 1 }, message: "must be >= 1" }], false;
               }
-              var a = i === e2;
-            } else var a = true;
-            if (a) {
+              var i = a === e2;
+            } else var i = true;
+            if (i) {
               if (t.status !== void 0) {
-                let m = t.status, i = e2;
+                let m = t.status, a = e2;
                 if (!(m === "latin-colony" || m === "roman-colony" || m === "municipium" || m === "allied-town" || m === "command-post" || m === "provincial-city" || m === "rome" || m === "founding" || m === "citizen-association")) return E.errors = [{ instancePath: s + "/status", schemaPath: "#/properties/status/enum", keyword: "enum", params: { allowedValues: oe.properties.status.enum }, message: "must be equal to one of the allowed values" }], false;
-                var a = i === e2;
-              } else var a = true;
-              if (a) {
+                var i = a === e2;
+              } else var i = true;
+              if (i) {
                 if (t.summary !== void 0) {
-                  let m = t.summary, i = e2;
-                  if (e2 === i) if (typeof m == "string") {
-                    if (V(m) > 300) return E.errors = [{ instancePath: s + "/summary", schemaPath: "#/properties/summary/maxLength", keyword: "maxLength", params: { limit: 300 }, message: "must NOT have more than 300 characters" }], false;
-                    if (V(m) < 1) return E.errors = [{ instancePath: s + "/summary", schemaPath: "#/properties/summary/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" }], false;
+                  let m = t.summary, a = e2;
+                  if (e2 === a) if (typeof m == "string") {
+                    if (C(m) > 300) return E.errors = [{ instancePath: s + "/summary", schemaPath: "#/properties/summary/maxLength", keyword: "maxLength", params: { limit: 300 }, message: "must NOT have more than 300 characters" }], false;
+                    if (C(m) < 1) return E.errors = [{ instancePath: s + "/summary", schemaPath: "#/properties/summary/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" }], false;
                   } else return E.errors = [{ instancePath: s + "/summary", schemaPath: "#/properties/summary/type", keyword: "type", params: { type: "string" }, message: "must be string" }], false;
-                  var a = i === e2;
-                } else var a = true;
-                if (a) {
+                  var i = a === e2;
+                } else var i = true;
+                if (i) {
                   if (t.offices !== void 0) {
-                    let m = t.offices, i = e2;
-                    if (e2 === i) if (m && typeof m == "object" && !Array.isArray(m)) {
+                    let m = t.offices, a = e2;
+                    if (e2 === a) if (m && typeof m == "object" && !Array.isArray(m)) {
                       if (Object.keys(m).length < 1) return E.errors = [{ instancePath: s + "/offices", schemaPath: "#/properties/offices/minProperties", keyword: "minProperties", params: { limit: 1 }, message: "must NOT have fewer than 1 properties" }], false;
                       for (let c3 in m) {
-                        let y = e2;
+                        let h = e2;
                         if (e2 === e2) if (typeof c3 == "string") {
-                          if (!G.test(c3)) {
-                            let h = { instancePath: s + "/offices", schemaPath: "#/$defs/id/pattern", keyword: "pattern", params: { pattern: "^[a-z][a-z0-9-]{1,47}$" }, message: 'must match pattern "^[a-z][a-z0-9-]{1,47}$"', propertyName: c3 };
-                            r === null ? r = [h] : r.push(h), e2++;
+                          if (!W.test(c3)) {
+                            let y = { instancePath: s + "/offices", schemaPath: "#/$defs/id/pattern", keyword: "pattern", params: { pattern: "^[a-z][a-z0-9-]{1,47}$" }, message: 'must match pattern "^[a-z][a-z0-9-]{1,47}$"', propertyName: c3 };
+                            r === null ? r = [y] : r.push(y), e2++;
                           }
                         } else {
-                          let h = { instancePath: s + "/offices", schemaPath: "#/$defs/id/type", keyword: "type", params: { type: "string" }, message: "must be string", propertyName: c3 };
-                          r === null ? r = [h] : r.push(h), e2++;
+                          let y = { instancePath: s + "/offices", schemaPath: "#/$defs/id/type", keyword: "type", params: { type: "string" }, message: "must be string", propertyName: c3 };
+                          r === null ? r = [y] : r.push(y), e2++;
                         }
-                        var x = y === e2;
+                        var x = h === e2;
                         if (!x) {
-                          let h = { instancePath: s + "/offices", schemaPath: "#/properties/offices/propertyNames", keyword: "propertyNames", params: { propertyName: c3 }, message: "property name must be valid" };
-                          return r === null ? r = [h] : r.push(h), e2++, E.errors = r, false;
+                          let y = { instancePath: s + "/offices", schemaPath: "#/properties/offices/propertyNames", keyword: "propertyNames", params: { propertyName: c3 }, message: "property name must be valid" };
+                          return r === null ? r = [y] : r.push(y), e2++, E.errors = r, false;
                           break;
                         }
                       }
                       if (x) for (let c3 in m) {
-                        let y = e2;
+                        let h = e2;
                         D(m[c3], { instancePath: s + "/offices/" + c3.replace(/~/g, "~0").replace(/\//g, "~1"), parentData: m, parentDataProperty: c3, rootData: O, dynamicAnchors: A }) || (r = r === null ? D.errors : r.concat(D.errors), e2 = r.length);
-                        var k = y === e2;
+                        var k = h === e2;
                         if (!k) break;
                       }
                     } else return E.errors = [{ instancePath: s + "/offices", schemaPath: "#/properties/offices/type", keyword: "type", params: { type: "object" }, message: "must be object" }], false;
-                    var a = i === e2;
-                  } else var a = true;
-                  if (a) {
+                    var i = a === e2;
+                  } else var i = true;
+                  if (i) {
                     if (t.bodies !== void 0) {
-                      let m = t.bodies, i = e2;
-                      if (e2 === i) if (m && typeof m == "object" && !Array.isArray(m)) {
+                      let m = t.bodies, a = e2;
+                      if (e2 === a) if (m && typeof m == "object" && !Array.isArray(m)) {
                         for (let c3 in m) {
-                          let y = e2;
+                          let h = e2;
                           if (e2 === e2) if (typeof c3 == "string") {
-                            if (!G.test(c3)) {
-                              let h = { instancePath: s + "/bodies", schemaPath: "#/$defs/id/pattern", keyword: "pattern", params: { pattern: "^[a-z][a-z0-9-]{1,47}$" }, message: 'must match pattern "^[a-z][a-z0-9-]{1,47}$"', propertyName: c3 };
-                              r === null ? r = [h] : r.push(h), e2++;
+                            if (!W.test(c3)) {
+                              let y = { instancePath: s + "/bodies", schemaPath: "#/$defs/id/pattern", keyword: "pattern", params: { pattern: "^[a-z][a-z0-9-]{1,47}$" }, message: 'must match pattern "^[a-z][a-z0-9-]{1,47}$"', propertyName: c3 };
+                              r === null ? r = [y] : r.push(y), e2++;
                             }
                           } else {
-                            let h = { instancePath: s + "/bodies", schemaPath: "#/$defs/id/type", keyword: "type", params: { type: "string" }, message: "must be string", propertyName: c3 };
-                            r === null ? r = [h] : r.push(h), e2++;
+                            let y = { instancePath: s + "/bodies", schemaPath: "#/$defs/id/type", keyword: "type", params: { type: "string" }, message: "must be string", propertyName: c3 };
+                            r === null ? r = [y] : r.push(y), e2++;
                           }
-                          var o2 = y === e2;
+                          var o2 = h === e2;
                           if (!o2) {
-                            let h = { instancePath: s + "/bodies", schemaPath: "#/properties/bodies/propertyNames", keyword: "propertyNames", params: { propertyName: c3 }, message: "property name must be valid" };
-                            return r === null ? r = [h] : r.push(h), e2++, E.errors = r, false;
+                            let y = { instancePath: s + "/bodies", schemaPath: "#/properties/bodies/propertyNames", keyword: "propertyNames", params: { propertyName: c3 }, message: "property name must be valid" };
+                            return r === null ? r = [y] : r.push(y), e2++, E.errors = r, false;
                             break;
                           }
                         }
                         if (o2) for (let c3 in m) {
-                          let y = e2;
-                          U(m[c3], { instancePath: s + "/bodies/" + c3.replace(/~/g, "~0").replace(/\//g, "~1"), parentData: m, parentDataProperty: c3, rootData: O, dynamicAnchors: A }) || (r = r === null ? U.errors : r.concat(U.errors), e2 = r.length);
-                          var b = y === e2;
+                          let h = e2;
+                          Q(m[c3], { instancePath: s + "/bodies/" + c3.replace(/~/g, "~0").replace(/\//g, "~1"), parentData: m, parentDataProperty: c3, rootData: O, dynamicAnchors: A }) || (r = r === null ? Q.errors : r.concat(Q.errors), e2 = r.length);
+                          var b = h === e2;
                           if (!b) break;
                         }
                       } else return E.errors = [{ instancePath: s + "/bodies", schemaPath: "#/properties/bodies/type", keyword: "type", params: { type: "object" }, message: "must be object" }], false;
-                      var a = i === e2;
-                    } else var a = true;
-                    if (a) {
+                      var i = a === e2;
+                    } else var i = true;
+                    if (i) {
                       if (t.affairs !== void 0) {
                         let m = e2;
                         ee(t.affairs, { instancePath: s + "/affairs", parentData: t, parentDataProperty: "affairs", rootData: O, dynamicAnchors: A }) || (r = r === null ? ee.errors : r.concat(ee.errors), e2 = r.length);
-                        var a = m === e2;
-                      } else var a = true;
-                      if (a) {
+                        var i = m === e2;
+                      } else var i = true;
+                      if (i) {
                         if (t.phases !== void 0) {
-                          let m = t.phases, i = e2;
-                          if (e2 === i) if (m && typeof m == "object" && !Array.isArray(m)) {
+                          let m = t.phases, a = e2;
+                          if (e2 === a) if (m && typeof m == "object" && !Array.isArray(m)) {
                             if (Object.keys(m).length < 1) return E.errors = [{ instancePath: s + "/phases", schemaPath: "#/properties/phases/minProperties", keyword: "minProperties", params: { limit: 1 }, message: "must NOT have fewer than 1 properties" }], false;
                             for (let c3 in m) {
-                              let y = e2;
+                              let h = e2;
                               if (e2 === e2) if (typeof c3 == "string") {
-                                if (!G.test(c3)) {
-                                  let h = { instancePath: s + "/phases", schemaPath: "#/$defs/id/pattern", keyword: "pattern", params: { pattern: "^[a-z][a-z0-9-]{1,47}$" }, message: 'must match pattern "^[a-z][a-z0-9-]{1,47}$"', propertyName: c3 };
-                                  r === null ? r = [h] : r.push(h), e2++;
+                                if (!W.test(c3)) {
+                                  let y = { instancePath: s + "/phases", schemaPath: "#/$defs/id/pattern", keyword: "pattern", params: { pattern: "^[a-z][a-z0-9-]{1,47}$" }, message: 'must match pattern "^[a-z][a-z0-9-]{1,47}$"', propertyName: c3 };
+                                  r === null ? r = [y] : r.push(y), e2++;
                                 }
                               } else {
-                                let h = { instancePath: s + "/phases", schemaPath: "#/$defs/id/type", keyword: "type", params: { type: "string" }, message: "must be string", propertyName: c3 };
-                                r === null ? r = [h] : r.push(h), e2++;
+                                let y = { instancePath: s + "/phases", schemaPath: "#/$defs/id/type", keyword: "type", params: { type: "string" }, message: "must be string", propertyName: c3 };
+                                r === null ? r = [y] : r.push(y), e2++;
                               }
-                              var $ = y === e2;
+                              var $ = h === e2;
                               if (!$) {
-                                let h = { instancePath: s + "/phases", schemaPath: "#/properties/phases/propertyNames", keyword: "propertyNames", params: { propertyName: c3 }, message: "property name must be valid" };
-                                return r === null ? r = [h] : r.push(h), e2++, E.errors = r, false;
+                                let y = { instancePath: s + "/phases", schemaPath: "#/properties/phases/propertyNames", keyword: "propertyNames", params: { propertyName: c3 }, message: "property name must be valid" };
+                                return r === null ? r = [y] : r.push(y), e2++, E.errors = r, false;
                                 break;
                               }
                             }
                             if ($) for (let c3 in m) {
-                              let y = e2;
+                              let h = e2;
                               M(m[c3], { instancePath: s + "/phases/" + c3.replace(/~/g, "~0").replace(/\//g, "~1"), parentData: m, parentDataProperty: c3, rootData: O, dynamicAnchors: A }) || (r = r === null ? M.errors : r.concat(M.errors), e2 = r.length);
-                              var T = y === e2;
+                              var T = h === e2;
                               if (!T) break;
                             }
                           } else return E.errors = [{ instancePath: s + "/phases", schemaPath: "#/properties/phases/type", keyword: "type", params: { type: "object" }, message: "must be object" }], false;
-                          var a = i === e2;
-                        } else var a = true;
-                        if (a) {
+                          var i = a === e2;
+                        } else var i = true;
+                        if (i) {
                           if (t.firstPhase !== void 0) {
-                            let m = t.firstPhase, i = e2;
-                            if (e2 === i) if (typeof m == "string") {
-                              if (!G.test(m)) return E.errors = [{ instancePath: s + "/firstPhase", schemaPath: "#/properties/firstPhase/pattern", keyword: "pattern", params: { pattern: "^[a-z][a-z0-9-]{1,47}$" }, message: 'must match pattern "^[a-z][a-z0-9-]{1,47}$"' }], false;
+                            let m = t.firstPhase, a = e2;
+                            if (e2 === a) if (typeof m == "string") {
+                              if (!W.test(m)) return E.errors = [{ instancePath: s + "/firstPhase", schemaPath: "#/properties/firstPhase/pattern", keyword: "pattern", params: { pattern: "^[a-z][a-z0-9-]{1,47}$" }, message: 'must match pattern "^[a-z][a-z0-9-]{1,47}$"' }], false;
                             } else return E.errors = [{ instancePath: s + "/firstPhase", schemaPath: "#/properties/firstPhase/type", keyword: "type", params: { type: "string" }, message: "must be string" }], false;
-                            var a = i === e2;
-                          } else var a = true;
-                          if (a) {
+                            var i = a === e2;
+                          } else var i = true;
+                          if (i) {
                             if (t.transitions !== void 0) {
-                              let m = t.transitions, i = e2;
-                              if (e2 === i) if (Array.isArray(m)) {
+                              let m = t.transitions, a = e2;
+                              if (e2 === a) if (Array.isArray(m)) {
                                 if (m.length > 24) return E.errors = [{ instancePath: s + "/transitions", schemaPath: "#/properties/transitions/maxItems", keyword: "maxItems", params: { limit: 24 }, message: "must NOT have more than 24 items" }], false;
                                 {
                                   var d = true;
                                   let c3 = m.length;
-                                  for (let y = 0; y < c3; y++) {
+                                  for (let h = 0; h < c3; h++) {
                                     let n2 = e2;
-                                    Q(m[y], { instancePath: s + "/transitions/" + y, parentData: m, parentDataProperty: y, rootData: O, dynamicAnchors: A }) || (r = r === null ? Q.errors : r.concat(Q.errors), e2 = r.length);
+                                    J(m[h], { instancePath: s + "/transitions/" + h, parentData: m, parentDataProperty: h, rootData: O, dynamicAnchors: A }) || (r = r === null ? J.errors : r.concat(J.errors), e2 = r.length);
                                     var d = n2 === e2;
                                     if (!d) break;
                                   }
                                 }
                               } else return E.errors = [{ instancePath: s + "/transitions", schemaPath: "#/properties/transitions/type", keyword: "type", params: { type: "array" }, message: "must be array" }], false;
-                              var a = i === e2;
-                            } else var a = true;
-                            if (a) {
+                              var i = a === e2;
+                            } else var i = true;
+                            if (i) {
                               if (t.duties !== void 0) {
-                                let m = t.duties, i = e2;
-                                if (e2 === i) if (Array.isArray(m)) {
+                                let m = t.duties, a = e2;
+                                if (e2 === a) if (Array.isArray(m)) {
                                   if (m.length > 12) return E.errors = [{ instancePath: s + "/duties", schemaPath: "#/properties/duties/maxItems", keyword: "maxItems", params: { limit: 12 }, message: "must NOT have more than 12 items" }], false;
                                   {
                                     var L = true;
                                     let c3 = m.length;
-                                    for (let y = 0; y < c3; y++) {
+                                    for (let h = 0; h < c3; h++) {
                                       let n2 = e2;
-                                      W(m[y], { instancePath: s + "/duties/" + y, parentData: m, parentDataProperty: y, rootData: O, dynamicAnchors: A }) || (r = r === null ? W.errors : r.concat(W.errors), e2 = r.length);
+                                      U(m[h], { instancePath: s + "/duties/" + h, parentData: m, parentDataProperty: h, rootData: O, dynamicAnchors: A }) || (r = r === null ? U.errors : r.concat(U.errors), e2 = r.length);
                                       var L = n2 === e2;
                                       if (!L) break;
                                     }
                                   }
                                 } else return E.errors = [{ instancePath: s + "/duties", schemaPath: "#/properties/duties/type", keyword: "type", params: { type: "array" }, message: "must be array" }], false;
-                                var a = i === e2;
-                              } else var a = true;
-                              if (a) {
+                                var i = a === e2;
+                              } else var i = true;
+                              if (i) {
                                 if (t.player !== void 0) {
-                                  let m = t.player, i = e2;
-                                  if (e2 === i) if (m && typeof m == "object" && !Array.isArray(m)) {
+                                  let m = t.player, a = e2;
+                                  if (e2 === a) if (m && typeof m == "object" && !Array.isArray(m)) {
                                     let c3;
                                     if (m.office === void 0 && (c3 = "office") || m.role === void 0 && (c3 = "role") || m.evidence === void 0 && (c3 = "evidence")) return E.errors = [{ instancePath: s + "/player", schemaPath: "#/properties/player/required", keyword: "required", params: { missingProperty: c3 }, message: "must have required property '" + c3 + "'" }], false;
                                     {
-                                      let y = e2;
+                                      let h = e2;
                                       for (let n2 in m) if (!(n2 === "office" || n2 === "role" || n2 === "evidence")) {
                                         return E.errors = [{ instancePath: s + "/player", schemaPath: "#/properties/player/additionalProperties", keyword: "additionalProperties", params: { additionalProperty: n2 }, message: "must NOT have additional properties" }], false;
                                         break;
                                       }
-                                      if (y === e2) {
+                                      if (h === e2) {
                                         if (m.office !== void 0) {
-                                          let n2 = m.office, h = e2;
+                                          let n2 = m.office, y = e2;
                                           if (typeof n2 != "string" && n2 !== null) return E.errors = [{ instancePath: s + "/player/office", schemaPath: "#/properties/player/properties/office/type", keyword: "type", params: { type: oe.properties.player.properties.office.type }, message: "must be string,null" }], false;
-                                          if (e2 === h && typeof n2 == "string" && !G.test(n2)) return E.errors = [{ instancePath: s + "/player/office", schemaPath: "#/properties/player/properties/office/pattern", keyword: "pattern", params: { pattern: "^[a-z][a-z0-9-]{1,47}$" }, message: 'must match pattern "^[a-z][a-z0-9-]{1,47}$"' }], false;
-                                          var B2 = h === e2;
+                                          if (e2 === y && typeof n2 == "string" && !W.test(n2)) return E.errors = [{ instancePath: s + "/player/office", schemaPath: "#/properties/player/properties/office/pattern", keyword: "pattern", params: { pattern: "^[a-z][a-z0-9-]{1,47}$" }, message: 'must match pattern "^[a-z][a-z0-9-]{1,47}$"' }], false;
+                                          var B2 = y === e2;
                                         } else var B2 = true;
                                         if (B2) {
                                           if (m.role !== void 0) {
-                                            let n2 = m.role, h = e2;
-                                            if (e2 === h) if (typeof n2 == "string") {
-                                              if (V(n2) > 120) return E.errors = [{ instancePath: s + "/player/role", schemaPath: "#/properties/player/properties/role/maxLength", keyword: "maxLength", params: { limit: 120 }, message: "must NOT have more than 120 characters" }], false;
-                                              if (V(n2) < 1) return E.errors = [{ instancePath: s + "/player/role", schemaPath: "#/properties/player/properties/role/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" }], false;
+                                            let n2 = m.role, y = e2;
+                                            if (e2 === y) if (typeof n2 == "string") {
+                                              if (C(n2) > 120) return E.errors = [{ instancePath: s + "/player/role", schemaPath: "#/properties/player/properties/role/maxLength", keyword: "maxLength", params: { limit: 120 }, message: "must NOT have more than 120 characters" }], false;
+                                              if (C(n2) < 1) return E.errors = [{ instancePath: s + "/player/role", schemaPath: "#/properties/player/properties/role/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" }], false;
                                             } else return E.errors = [{ instancePath: s + "/player/role", schemaPath: "#/properties/player/properties/role/type", keyword: "type", params: { type: "string" }, message: "must be string" }], false;
-                                            var B2 = h === e2;
+                                            var B2 = y === e2;
                                           } else var B2 = true;
                                           if (B2) if (m.evidence !== void 0) {
                                             let n2 = e2;
@@ -2232,26 +2242,26 @@ function E(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
                                       }
                                     }
                                   } else return E.errors = [{ instancePath: s + "/player", schemaPath: "#/properties/player/type", keyword: "type", params: { type: "object" }, message: "must be object" }], false;
-                                  var a = i === e2;
-                                } else var a = true;
-                                if (a) if (t.people !== void 0) {
-                                  let m = t.people, i = e2;
-                                  if (e2 === i) if (Array.isArray(m)) {
+                                  var i = a === e2;
+                                } else var i = true;
+                                if (i) if (t.people !== void 0) {
+                                  let m = t.people, a = e2;
+                                  if (e2 === a) if (Array.isArray(m)) {
                                     if (m.length > 32) return E.errors = [{ instancePath: s + "/people", schemaPath: "#/properties/people/maxItems", keyword: "maxItems", params: { limit: 32 }, message: "must NOT have more than 32 items" }], false;
                                     if (m.length < 1) return E.errors = [{ instancePath: s + "/people", schemaPath: "#/properties/people/minItems", keyword: "minItems", params: { limit: 1 }, message: "must NOT have fewer than 1 items" }], false;
                                     {
                                       var p2 = true;
                                       let c3 = m.length;
-                                      for (let y = 0; y < c3; y++) {
+                                      for (let h = 0; h < c3; h++) {
                                         let n2 = e2;
-                                        X(m[y], { instancePath: s + "/people/" + y, parentData: m, parentDataProperty: y, rootData: O, dynamicAnchors: A }) || (r = r === null ? X.errors : r.concat(X.errors), e2 = r.length);
+                                        X(m[h], { instancePath: s + "/people/" + h, parentData: m, parentDataProperty: h, rootData: O, dynamicAnchors: A }) || (r = r === null ? X.errors : r.concat(X.errors), e2 = r.length);
                                         var p2 = n2 === e2;
                                         if (!p2) break;
                                       }
                                     }
                                   } else return E.errors = [{ instancePath: s + "/people", schemaPath: "#/properties/people/type", keyword: "type", params: { type: "array" }, message: "must be array" }], false;
-                                  var a = i === e2;
-                                } else var a = true;
+                                  var i = a === e2;
+                                } else var i = true;
                               }
                             }
                           }
@@ -2285,9 +2295,9 @@ function K(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
         if (t.format !== void 0) {
           let d = e2;
           if (t.format !== "constitutions-v1") return K.errors = [{ instancePath: s + "/format", schemaPath: "#/properties/format/const", keyword: "const", params: { allowedValue: "constitutions-v1" }, message: "must be equal to constant" }], false;
-          var a = d === e2;
-        } else var a = true;
-        if (a) {
+          var i = d === e2;
+        } else var i = true;
+        if (i) {
           if (t.sources !== void 0) {
             let d = t.sources, L = e2;
             if (e2 === L) if (d && typeof d == "object" && !Array.isArray(d)) {
@@ -2295,7 +2305,7 @@ function K(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
               for (let p2 in d) {
                 let f = e2;
                 if (e2 === e2) if (typeof p2 == "string") {
-                  if (!G.test(p2)) {
+                  if (!W.test(p2)) {
                     let m = { instancePath: s + "/sources", schemaPath: "#/$defs/id/pattern", keyword: "pattern", params: { pattern: "^[a-z][a-z0-9-]{1,47}$" }, message: 'must match pattern "^[a-z][a-z0-9-]{1,47}$"', propertyName: p2 };
                     r === null ? r = [m] : r.push(m), e2++;
                   }
@@ -2313,8 +2323,8 @@ function K(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
               if (x) for (let p2 in d) {
                 let f = d[p2], q = e2;
                 if (e2 === e2) if (f && typeof f == "object" && !Array.isArray(f)) {
-                  let i;
-                  if (f.cite === void 0 && (i = "cite") || f.url === void 0 && (i = "url") || f.read === void 0 && (i = "read")) return K.errors = [{ instancePath: s + "/sources/" + p2.replace(/~/g, "~0").replace(/\//g, "~1"), schemaPath: "#/$defs/source/required", keyword: "required", params: { missingProperty: i }, message: "must have required property '" + i + "'" }], false;
+                  let a;
+                  if (f.cite === void 0 && (a = "cite") || f.url === void 0 && (a = "url") || f.read === void 0 && (a = "read")) return K.errors = [{ instancePath: s + "/sources/" + p2.replace(/~/g, "~0").replace(/\//g, "~1"), schemaPath: "#/$defs/source/required", keyword: "required", params: { missingProperty: a }, message: "must have required property '" + a + "'" }], false;
                   {
                     let P = e2;
                     for (let c3 in f) if (!(c3 === "cite" || c3 === "url" || c3 === "read" || c3 === "edition")) {
@@ -2323,34 +2333,34 @@ function K(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
                     }
                     if (P === e2) {
                       if (f.cite !== void 0) {
-                        let c3 = f.cite, y = e2;
-                        if (e2 === y) if (typeof c3 == "string") {
-                          if (V(c3) > 200) return K.errors = [{ instancePath: s + "/sources/" + p2.replace(/~/g, "~0").replace(/\//g, "~1") + "/cite", schemaPath: "#/$defs/source/properties/cite/maxLength", keyword: "maxLength", params: { limit: 200 }, message: "must NOT have more than 200 characters" }], false;
-                          if (V(c3) < 1) return K.errors = [{ instancePath: s + "/sources/" + p2.replace(/~/g, "~0").replace(/\//g, "~1") + "/cite", schemaPath: "#/$defs/source/properties/cite/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" }], false;
+                        let c3 = f.cite, h = e2;
+                        if (e2 === h) if (typeof c3 == "string") {
+                          if (C(c3) > 200) return K.errors = [{ instancePath: s + "/sources/" + p2.replace(/~/g, "~0").replace(/\//g, "~1") + "/cite", schemaPath: "#/$defs/source/properties/cite/maxLength", keyword: "maxLength", params: { limit: 200 }, message: "must NOT have more than 200 characters" }], false;
+                          if (C(c3) < 1) return K.errors = [{ instancePath: s + "/sources/" + p2.replace(/~/g, "~0").replace(/\//g, "~1") + "/cite", schemaPath: "#/$defs/source/properties/cite/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" }], false;
                         } else return K.errors = [{ instancePath: s + "/sources/" + p2.replace(/~/g, "~0").replace(/\//g, "~1") + "/cite", schemaPath: "#/$defs/source/properties/cite/type", keyword: "type", params: { type: "string" }, message: "must be string" }], false;
-                        var k = y === e2;
+                        var k = h === e2;
                       } else var k = true;
                       if (k) {
                         if (f.url !== void 0) {
-                          let c3 = f.url, y = e2;
-                          if (e2 === y) if (typeof c3 == "string") {
+                          let c3 = f.url, h = e2;
+                          if (e2 === h) if (typeof c3 == "string") {
                             if (!ve.test(c3)) return K.errors = [{ instancePath: s + "/sources/" + p2.replace(/~/g, "~0").replace(/\//g, "~1") + "/url", schemaPath: "#/$defs/source/properties/url/pattern", keyword: "pattern", params: { pattern: "^https?://" }, message: 'must match pattern "^https?://"' }], false;
                           } else return K.errors = [{ instancePath: s + "/sources/" + p2.replace(/~/g, "~0").replace(/\//g, "~1") + "/url", schemaPath: "#/$defs/source/properties/url/type", keyword: "type", params: { type: "string" }, message: "must be string" }], false;
-                          var k = y === e2;
+                          var k = h === e2;
                         } else var k = true;
                         if (k) {
                           if (f.read !== void 0) {
-                            let c3 = f.read, y = e2;
+                            let c3 = f.read, h = e2;
                             if (!(c3 === "opened" || c3 === "extract")) return K.errors = [{ instancePath: s + "/sources/" + p2.replace(/~/g, "~0").replace(/\//g, "~1") + "/read", schemaPath: "#/$defs/source/properties/read/enum", keyword: "enum", params: { allowedValues: ge.properties.read.enum }, message: "must be equal to one of the allowed values" }], false;
-                            var k = y === e2;
+                            var k = h === e2;
                           } else var k = true;
                           if (k) if (f.edition !== void 0) {
-                            let c3 = f.edition, y = e2;
-                            if (e2 === y) if (typeof c3 == "string") {
-                              if (V(c3) > 120) return K.errors = [{ instancePath: s + "/sources/" + p2.replace(/~/g, "~0").replace(/\//g, "~1") + "/edition", schemaPath: "#/$defs/source/properties/edition/maxLength", keyword: "maxLength", params: { limit: 120 }, message: "must NOT have more than 120 characters" }], false;
-                              if (V(c3) < 1) return K.errors = [{ instancePath: s + "/sources/" + p2.replace(/~/g, "~0").replace(/\//g, "~1") + "/edition", schemaPath: "#/$defs/source/properties/edition/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" }], false;
+                            let c3 = f.edition, h = e2;
+                            if (e2 === h) if (typeof c3 == "string") {
+                              if (C(c3) > 120) return K.errors = [{ instancePath: s + "/sources/" + p2.replace(/~/g, "~0").replace(/\//g, "~1") + "/edition", schemaPath: "#/$defs/source/properties/edition/maxLength", keyword: "maxLength", params: { limit: 120 }, message: "must NOT have more than 120 characters" }], false;
+                              if (C(c3) < 1) return K.errors = [{ instancePath: s + "/sources/" + p2.replace(/~/g, "~0").replace(/\//g, "~1") + "/edition", schemaPath: "#/$defs/source/properties/edition/minLength", keyword: "minLength", params: { limit: 1 }, message: "must NOT have fewer than 1 characters" }], false;
                             } else return K.errors = [{ instancePath: s + "/sources/" + p2.replace(/~/g, "~0").replace(/\//g, "~1") + "/edition", schemaPath: "#/$defs/source/properties/edition/type", keyword: "type", params: { type: "string" }, message: "must be string" }], false;
-                            var k = y === e2;
+                            var k = h === e2;
                           } else var k = true;
                         }
                       }
@@ -2361,9 +2371,9 @@ function K(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
                 if (!o2) break;
               }
             } else return K.errors = [{ instancePath: s + "/sources", schemaPath: "#/properties/sources/type", keyword: "type", params: { type: "object" }, message: "must be object" }], false;
-            var a = L === e2;
-          } else var a = true;
-          if (a) if (t.constitutions !== void 0) {
+            var i = L === e2;
+          } else var i = true;
+          if (i) if (t.constitutions !== void 0) {
             let d = t.constitutions, L = e2;
             if (e2 === L) if (Array.isArray(d)) {
               if (d.length > 64) return K.errors = [{ instancePath: s + "/constitutions", schemaPath: "#/properties/constitutions/maxItems", keyword: "maxItems", params: { limit: 64 }, message: "must NOT have more than 64 items" }], false;
@@ -2379,8 +2389,8 @@ function K(t, { instancePath: s = "", parentData: Y, parentDataProperty: S, root
                 }
               }
             } else return K.errors = [{ instancePath: s + "/constitutions", schemaPath: "#/properties/constitutions/type", keyword: "type", params: { type: "array" }, message: "must be array" }], false;
-            var a = L === e2;
-          } else var a = true;
+            var i = L === e2;
+          } else var i = true;
         }
       }
     }
@@ -2396,6 +2406,7 @@ var AFFAIRS = Object.freeze(["spend", "works", "lease", "market", "tax", "coin",
 var STEPS = ["propose", "decide", "carryOut", "block"];
 var REFORM = 90;
 var SISTER_YEARS = 50;
+var GUESS = /\b(?:guess|assum|invent)/i;
 function* evidence(node, path = "") {
   if (!node || typeof node !== "object") return;
   for (const [key2, value] of Object.entries(node)) if (key2 === "evidence") yield [path, value];
@@ -2408,14 +2419,14 @@ function reachable(c3) {
   return reached;
 }
 function check({ sources: sources4, constitutions }) {
-  const faults = [], used = /* @__PURE__ */ new Set(), seen2 = /* @__PURE__ */ new Set(), starts = /* @__PURE__ */ new Map();
+  const faults = [], used = /* @__PURE__ */ new Set(), seen3 = /* @__PURE__ */ new Set(), starts2 = /* @__PURE__ */ new Map();
   for (const c3 of constitutions) {
     const fault = (rule, text6) => faults.push(`${c3.id}: ${rule}: ${text6}`);
-    if (seen2.has(c3.id)) fault("unique-id", "declared twice");
-    seen2.add(c3.id);
+    if (seen3.has(c3.id)) fault("unique-id", "declared twice");
+    seen3.add(c3.id);
     const start = `${c3.scenario}/${c3.startBCE}`;
-    if (starts.has(start)) fault("unique-start", `${starts.get(start)} already describes ${c3.scenario} in ${c3.startBCE}`);
-    else starts.set(start, c3.id);
+    if (starts2.has(start)) fault("unique-start", `${starts2.get(start)} already describes ${c3.scenario} in ${c3.startBCE}`);
+    else starts2.set(start, c3.id);
     const known3 = /* @__PURE__ */ new Set([...Object.keys(c3.offices), ...Object.keys(c3.bodies)]);
     if (known3.size !== Object.keys(c3.offices).length + Object.keys(c3.bodies).length) fault("unique-id", "an office and a body share an id");
     for (const [path, e2] of evidence(c3)) {
@@ -2423,6 +2434,7 @@ function check({ sources: sources4, constitutions }) {
         used.add(s);
         if (!sources4[s]) fault("source-exists", `${path} cites ${s}`);
       }
+      if (e2.label === "attested" && !e2.attests && GUESS.test(e2.note ?? "")) fault("guess-attested", `${path} is attested, but its note admits a guess: say in \u201Cattests\u201D what the sources do say`);
       const f = e2.from;
       if (!f || f.basis !== "sister") continue;
       const own3 = path.startsWith("/phases/municipium") || path === "/offices/board-of-four" ? "municipium" : c3.status, years = Math.abs(f.yearBCE - c3.startBCE);
@@ -2457,9 +2469,9 @@ function check({ sources: sources4, constitutions }) {
         if (!o2) continue;
         if (!o2.chosenBy.some((x) => present.has(x))) fault("unfillable", `${name6}: nobody can choose ${id2}`);
         if (o2.filledBy === "election" && !o2.chosenBy.some((x) => present.has(x) && c3.bodies[x]?.kind === "assembly")) fault("election-needs-assembly", `${name6}: ${id2}`);
-        const before = c3.transitions.filter((t) => t.to === name6).map((t) => c3.phases[t.from]), old = before.some((q) => q?.offices.includes(id2));
+        const before2 = c3.transitions.filter((t) => t.to === name6).map((t) => c3.phases[t.from]), old = before2.some((q) => q?.offices.includes(id2));
         if (old) {
-          for (const r of o2.requires) if (!p2.offices.includes(r) && !before.some((q) => q?.offices.includes(r))) fault("ladder", `${name6}: nobody can have held ${r}, which ${id2} requires`);
+          for (const r of o2.requires) if (!p2.offices.includes(r) && !before2.some((q) => q?.offices.includes(r))) fault("ladder", `${name6}: nobody can have held ${r}, which ${id2} requires`);
         }
       }
     }
@@ -2813,6 +2825,18 @@ var constitutions_default = {
       cite: "Citizen settlement in Campania, on the prefects",
       url: "https://www.keytoumbria.com/Umbria/Citizen_Settlement_in_Campania.html",
       read: "opened"
+    },
+    "dio-43": {
+      cite: "Cassius Dio 43.51",
+      url: "https://lexundria.com/dio/43.51/cy",
+      read: "extract",
+      edition: "Loeb Classical Library, translation by Earnest Cary"
+    },
+    "cicero-cluentius": {
+      cite: "Cicero, For Cluentius 140",
+      url: "https://atlas.perseus.tufts.edu/library/passage/urn:cts:latinLit:phi0474.phi010.perseus-eng2:136-140/text",
+      read: "extract",
+      edition: "Perseus Digital Library, translation by Yonge"
     }
   },
   constitutions: [
@@ -4201,7 +4225,8 @@ var constitutions_default = {
             sources: [
               "cosa-survey"
             ],
-            note: "About 259 households is the excavators\u2019 estimate. Four people each is assumed, reached over several years."
+            attests: "About 259 households in the town, by the excavators\u2019 estimate.",
+            note: "Four people a household are assumed, reached over several years."
           }
         },
         {
@@ -7527,7 +7552,8 @@ var constitutions_default = {
             sources: [
               "strabo-3"
             ],
-            note: "Strabo gives three thousand Romans from Spain for the island. An even split with Pollentia is assumed."
+            attests: "Three thousand Romans from Spain for the island.",
+            note: "An even split with Pollentia is assumed."
           }
         },
         {
@@ -9195,7 +9221,8 @@ var constitutions_default = {
             sources: [
               "livy-fregellae"
             ],
-            note: "Marcus Sextilius of Fregellae answered the consuls for the eighteen loyal colonies in 209. The number 30 is invented."
+            attests: "Marcus Sextilius of Fregellae answered the consuls for the eighteen loyal colonies in 209.",
+            note: "A council that sent him, and its thirty seats, are invented."
           }
         },
         assembly: {
@@ -11280,7 +11307,8 @@ var constitutions_default = {
             sources: [
               "livy-fregellae"
             ],
-            note: "Livy gives four thousand families in all. How many lived in town is a guess."
+            attests: "Four thousand Samnite and Paelignian families had moved to Fregellae.",
+            note: "How many of them lived in town is a guess."
           }
         },
         {
@@ -12896,7 +12924,8 @@ var constitutions_default = {
             sources: [
               "livy-alba"
             ],
-            note: "Livy gives six thousand colonists; the split is a guess. Families are not counted in his figure."
+            attests: "Six thousand colonists.",
+            note: "How many lived on the land is a guess. Livy does not say whether families are counted."
           }
         },
         {
@@ -24090,7 +24119,8 @@ var constitutions_default = {
             sources: [
               "livy-placentia"
             ],
-            note: "Livy and Polybius give six thousand colonists; the split is a guess."
+            attests: "Six thousand colonists.",
+            note: "How many lived on their plots is a guess."
           }
         },
         {
@@ -25695,7 +25725,8 @@ var constitutions_default = {
             sources: [
               "livy-placentia"
             ],
-            note: "Six thousand families for Placentia and Cremona together. The half share and three people a family are assumed."
+            attests: "Six thousand new families for Placentia and Cremona together.",
+            note: "The half share and three people a family are assumed."
           }
         }
       ]
@@ -27280,7 +27311,8 @@ var constitutions_default = {
             sources: [
               "livy-aquileia"
             ],
-            note: "Livy gives three thousand foot soldiers, with centurions and horsemen. The split is a guess."
+            attests: "Three thousand foot soldiers, with centurions and horsemen.",
+            note: "How many lived on the land is a guess."
           }
         },
         {
@@ -27585,7 +27617,8 @@ var constitutions_default = {
             sources: [
               "annius"
             ],
-            note: "Annius recorded that he enrolled the council three times. No council house has been found: it met in a temple. The number 30 is invented."
+            attests: "Annius recorded that he enrolled the council three times.",
+            note: "No council house has been found: it met in a temple. The number 30 is invented."
           }
         },
         assembly: {
@@ -28636,7 +28669,8 @@ var constitutions_default = {
             sources: [
               "livy-aquileia"
             ],
-            note: "Fifteen hundred families. Three people a family are assumed."
+            attests: "Fifteen hundred new families.",
+            note: "Three people a family are assumed."
           }
         },
         {
@@ -29851,7 +29885,8 @@ var constitutions_default = {
             sources: [
               "livy-carteia"
             ],
-            note: "More than four thousand asked for a home. The split is a guess."
+            attests: "More than four thousand soldiers\u2019 sons asked for a home.",
+            note: "How many lived on the land is a guess."
           }
         },
         {
@@ -29953,10 +29988,17 @@ var constitutions_default = {
           filledBy: "rome",
           quorum: null,
           evidence: {
-            label: "attested",
+            label: "inferred",
             sources: [
               "livy-9"
-            ]
+            ],
+            from: {
+              basis: "general",
+              town: "Antium",
+              status: "roman-colony",
+              yearBCE: 317,
+              why: "The senate named men to give the Roman colonists at Antium their laws."
+            }
           }
         },
         "roman-magistrates": {
@@ -30541,10 +30583,17 @@ var constitutions_default = {
           filledBy: "rome",
           quorum: null,
           evidence: {
-            label: "attested",
+            label: "inferred",
             sources: [
               "livy-9"
-            ]
+            ],
+            from: {
+              basis: "general",
+              town: "Antium",
+              status: "roman-colony",
+              yearBCE: 317,
+              why: "The senate named men to give the Roman colonists at Antium their laws."
+            }
           }
         },
         "roman-magistrates": {
@@ -31148,10 +31197,17 @@ var constitutions_default = {
           filledBy: "rome",
           quorum: null,
           evidence: {
-            label: "attested",
+            label: "inferred",
             sources: [
               "livy-9"
-            ]
+            ],
+            from: {
+              basis: "general",
+              town: "Antium",
+              status: "roman-colony",
+              yearBCE: 317,
+              why: "The senate named men to give the Roman colonists at Antium their laws."
+            }
           }
         },
         "roman-magistrates": {
@@ -31864,10 +31920,17 @@ var constitutions_default = {
           filledBy: "rome",
           quorum: null,
           evidence: {
-            label: "attested",
+            label: "inferred",
             sources: [
               "livy-9"
-            ]
+            ],
+            from: {
+              basis: "general",
+              town: "Antium",
+              status: "roman-colony",
+              yearBCE: 317,
+              why: "The senate named men to give the Roman colonists at Antium their laws."
+            }
           }
         },
         "roman-magistrates": {
@@ -32742,7 +32805,8 @@ var constitutions_default = {
             sources: [
               "livy-puteoli"
             ],
-            note: "Three hundred settlers. The families and the split are assumed."
+            attests: "Three hundred settlers.",
+            note: "Their families, and how many lived in the post, are assumed."
           }
         },
         {
@@ -32925,10 +32989,17 @@ var constitutions_default = {
           filledBy: "rome",
           quorum: null,
           evidence: {
-            label: "attested",
+            label: "inferred",
             sources: [
               "livy-9"
-            ]
+            ],
+            from: {
+              basis: "general",
+              town: "Antium",
+              status: "roman-colony",
+              yearBCE: 317,
+              why: "The senate named men to give the Roman colonists at Antium their laws."
+            }
           }
         },
         "roman-magistrates": {
@@ -33596,8 +33667,10 @@ var constitutions_default = {
           evidence: {
             label: "attested",
             sources: [
-              "livy-9"
-            ]
+              "cicero-cluentius",
+              "cicero-brutus"
+            ],
+            note: "Crassus spoke for the colony, and against the authority of the senate."
           }
         },
         "roman-magistrates": {
@@ -34543,8 +34616,9 @@ var constitutions_default = {
           evidence: {
             label: "attested",
             sources: [
-              "livy-9"
-            ]
+              "appian-carthage"
+            ],
+            note: "When wolves had moved the boundary stones, the senate stopped the settlement."
           }
         },
         "roman-magistrates": {
@@ -35259,7 +35333,8 @@ var constitutions_default = {
             sources: [
               "appian-carthage"
             ],
-            note: "Appian gives six thousand settlers, more than the law allowed. The split is a guess."
+            attests: "Six thousand settlers, more than the law allowed.",
+            note: "How many lived on their plots is a guess."
           }
         },
         {
@@ -35953,7 +36028,8 @@ var constitutions_default = {
             sources: [
               "strabo-corinth"
             ],
-            note: "Strabo says most settlers were freed people. The number is invented."
+            attests: "Most of the settlers were freed people.",
+            note: "The number is invented."
           }
         },
         {
@@ -36933,10 +37009,17 @@ var constitutions_default = {
           filledBy: "rome",
           quorum: null,
           evidence: {
-            label: "attested",
+            label: "inferred",
             sources: [
-              "cicero-brutus"
-            ]
+              "dio-43"
+            ],
+            from: {
+              basis: "same-town",
+              town: "Narbo",
+              status: "roman-colony",
+              yearBCE: 44
+            },
+            note: "In 44 Caesar gave Lepidus the province of Narbo together with Hither Spain. Who held it in 45 is not known to us."
           }
         },
         "roman-senate": {
@@ -36946,10 +37029,17 @@ var constitutions_default = {
           filledBy: "rome",
           quorum: null,
           evidence: {
-            label: "attested",
+            label: "inferred",
             sources: [
               "cicero-brutus"
-            ]
+            ],
+            from: {
+              basis: "same-town",
+              town: "Narbo",
+              status: "roman-colony",
+              yearBCE: 118
+            },
+            note: "The source is about the founding, seventy-three years earlier."
           }
         }
       },
@@ -39650,11 +39740,17 @@ var constitutions_default = {
           block: [],
           limit: "The officer may ask, warn and hold hostages. He may not make war or peace.",
           evidence: {
-            label: "attested",
+            label: "inferred",
             sources: [
               "livy-21"
             ],
-            note: "Scipio himself wins over and punishes the peoples of the coast."
+            from: {
+              basis: "same-town",
+              town: "Tarraco",
+              status: "command-post",
+              yearBCE: 218
+            },
+            note: "In 218 Scipio himself won over and punished the peoples of the coast."
           }
         },
         justice: {
@@ -39696,10 +39792,16 @@ var constitutions_default = {
           ],
           block: [],
           evidence: {
-            label: "attested",
+            label: "inferred",
             sources: [
               "livy-21"
             ],
+            from: {
+              basis: "same-town",
+              town: "Tarraco",
+              status: "command-post",
+              yearBCE: 218
+            },
             note: "In 218 Scipio punished some ships\u2019 captains on his return."
           }
         },
@@ -39895,7 +39997,8 @@ var constitutions_default = {
             sources: [
               "cicero-verres"
             ],
-            note: "Cicero names the magistrates of Agyrium without a title. The number is invented."
+            attests: "Cicero names magistrates of Agyrium, without a title.",
+            note: "That there were two is invented."
           }
         },
         secretary: {
@@ -39971,7 +40074,8 @@ var constitutions_default = {
             sources: [
               "cicero-verres"
             ],
-            note: "Envoys reported to their senate. The number is invented."
+            attests: "Envoys of Agyrium reported to their senate.",
+            note: "The number of its members is invented."
           }
         },
         people: {
@@ -40520,7 +40624,8 @@ var constitutions_default = {
             sources: [
               "cicero-verres"
             ],
-            note: "Cicero says that the farmers fell from two hundred and fifty to eighty under Verres. Four people a farm are assumed."
+            attests: "The farmers fell from two hundred and fifty to eighty under Verres.",
+            note: "Four people a farm are assumed."
           }
         },
         {
@@ -47073,6 +47178,8 @@ var clamp = (x, min, max2) => Math.max(min, Math.min(max2, x));
 var roll = (world, system, id2, limit) => keyedRandom(world.seed, system, id2) % limit;
 var dice = (world, system, id2, limit) => roll(world, system + "/" + world.options.scenario, id2, limit);
 var upper = (s) => s.replace(/^./, (x) => x.toUpperCase());
+var listed = (xs, or = "and") => xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} ${or} ${xs.at(-1)}`;
+var counted = (q, one, many2) => `${q.toLocaleString("en-GB")} ${q === 1 ? one : many2}`;
 
 // src/survey.js
 var landscapes = Object.freeze({ ridge: "Ridge \xB7 quarry and mine", vale: "River bend \xB7 landing and pasture", headland: "Headland \xB7 quay and woodland", plain: "Open plain \xB7 smithy and pasture" });
@@ -48754,7 +48861,7 @@ function edgeAvailable(edge, { day, quantity, waterLevel = 100, minSecurity = 0,
   if (start <= end2 ? season3 < start || season3 > end2 : season3 < start && season3 > end2) return false;
   return edge.type !== "river" || waterLevel >= (edge.waterMin ?? 0) && waterLevel <= (edge.waterMax ?? 200);
 }
-function connectedRoads(map, starts = null) {
+function connectedRoads(map, starts2 = null) {
   if (!map || !integer(map.width, 1, 128) || !integer(map.height, 1, 128) || !Array.isArray(map.tiles) || map.tiles.length !== map.width * map.height) throw new Error("Invalid urban map");
   const W2 = map.width, H = map.height, tiles = map.tiles;
   const neighbors = (id2) => {
@@ -48765,19 +48872,19 @@ function connectedRoads(map, starts = null) {
     if (y < H - 1) out.push(id2 + W2);
     return out;
   };
-  const origins = starts || tiles.filter((t) => t.building?.type === "forum" || t.building?.role === "forum").flatMap((t) => [t.id, ...neighbors(t.id)]);
-  const seen2 = new Uint8Array(tiles.length), reached = /* @__PURE__ */ new Set(), queue = [];
+  const origins = starts2 || tiles.filter((t) => t.building?.type === "forum" || t.building?.role === "forum").flatMap((t) => [t.id, ...neighbors(t.id)]);
+  const seen3 = new Uint8Array(tiles.length), reached = /* @__PURE__ */ new Set(), queue = [];
   for (const id2 of origins) if (integer(id2, 0, tiles.length - 1) && tiles[id2].road) queue.push(id2);
   for (let i = 0; i < queue.length; i++) {
     const id2 = queue[i];
-    if (seen2[id2]) continue;
-    seen2[id2] = 1;
+    if (seen3[id2]) continue;
+    seen3[id2] = 1;
     reached.add(id2);
     const x = id2 % W2, y = (id2 - x) / W2;
-    if (x > 0 && !seen2[id2 - 1] && tiles[id2 - 1].road) queue.push(id2 - 1);
-    if (x < W2 - 1 && !seen2[id2 + 1] && tiles[id2 + 1].road) queue.push(id2 + 1);
-    if (y > 0 && !seen2[id2 - W2] && tiles[id2 - W2].road) queue.push(id2 - W2);
-    if (y < H - 1 && !seen2[id2 + W2] && tiles[id2 + W2].road) queue.push(id2 + W2);
+    if (x > 0 && !seen3[id2 - 1] && tiles[id2 - 1].road) queue.push(id2 - 1);
+    if (x < W2 - 1 && !seen3[id2 + 1] && tiles[id2 + 1].road) queue.push(id2 + 1);
+    if (y > 0 && !seen3[id2 - W2] && tiles[id2 - W2].road) queue.push(id2 - W2);
+    if (y < H - 1 && !seen3[id2 + W2] && tiles[id2 + W2].road) queue.push(id2 + W2);
   }
   return reached;
 }
@@ -48830,18 +48937,18 @@ function planRoute(graph, from, to, options, used = {}) {
   const outgoing = indexed.get(graph) ?? bucket(graph), opts = { waterLevel: 100, minSecurity: 0, allowedTypes: ["road", "river", "sea"], ...options };
   if (!integer(opts.day, 0, 1e9) || !integer(opts.quantity, 1, 1e6) || !integer(opts.waterLevel, 0, 200) || !integer(opts.minSecurity, 0, 1e4) || !Array.isArray(opts.allowedTypes) || opts.allowedTypes.some((t) => !["road", "river", "sea"].includes(t)) || Object.values(used).some((n2) => !integer(n2, 0, 1e9))) throw new Error("Invalid route request");
   if (!outgoing.has(from) || !outgoing.has(to)) throw new Error("Unknown route endpoint");
-  const queue = [{ node: from, nodes: [from], edges: [], legs: [], cost: 0, days: 0, risk: 0, key: "" }], seen2 = /* @__PURE__ */ new Set();
+  const queue = [{ node: from, nodes: [from], edges: [], legs: [], cost: 0, days: 0, risk: 0, key: "" }], seen3 = /* @__PURE__ */ new Set();
   while (queue.length) {
     queue.sort((a, b) => a.cost - b.cost || a.days - b.days || order(a.key, b.key));
     const current = queue.shift();
-    if (seen2.has(current.node)) continue;
+    if (seen3.has(current.node)) continue;
     if (current.node === to) {
       const { node, key: key2, ...result } = current;
       return { ...result, from, to };
     }
-    seen2.add(current.node);
+    seen3.add(current.node);
     for (const edge of outgoing.get(current.node)) {
-      if (seen2.has(edge.to) || !edgeAvailable(edge, opts, used)) continue;
+      if (seen3.has(edge.to) || !edgeAvailable(edge, opts, used)) continue;
       const cost4 = Math.ceil(opts.quantity * edge.cost / 100), days2 = current.days + edge.days;
       queue.push({ node: edge.to, nodes: [...current.nodes, edge.to], edges: [...current.edges, edge.id], legs: [...current.legs, { edge: edge.id, from: edge.from, to: edge.to, departOffset: current.days, arrivalOffset: days2, cost: cost4 }], cost: current.cost + cost4, days: days2, risk: Math.max(current.risk, 1e4 - edge.security), key: current.key + "|" + edge.id });
     }
@@ -49457,7 +49564,7 @@ var PARTS = Object.freeze([["governing", "Governing"], ["people", "People"], ["l
 var entry = (part2, id2, title2, evidence2, text6, mechanic, source2, panel = null) => ({ part: part2, id: id2, title: title2, evidence: evidence2, text: text6, mechanic, source: source2 ? SOURCES[source2] : null, panel });
 var HISTORY = Object.freeze([
   // ── Governing ──
-  entry("governing", "scenario", "The town you are in", "Differs from town to town", "Every opening is a real town at a real date, or an imagined one of a kind that existed. Its form of government is taken from what is known of it, and where nothing is known, from towns of the same kind. Many ordinary facts about these places are lost: no magistrate of Cosa is known by name.", "Each fact of government carries a mark. \u25CF is attested for this town and time, \u25D0 inferred from other towns or later sources, \u25CB invented. Open a mark for its source. The people you meet are invented unless a card says otherwise. An imagined town takes its rules from the best known town of its kind, and nothing about it is called attested. News of wars and laws comes when a traveller could have brought it.", "livy", "government"),
+  entry("governing", "scenario", "The town you are in", "Differs from town to town", "Every opening is a real town at a real date, or an imagined one of a kind that existed. Its form of government is taken from what is known of it, and where nothing is known, from towns of the same kind. Many ordinary facts about these places are lost: no magistrate of Cosa is known by name.", "Each fact of government carries a mark, a disc as full as the thing is certain: attested for this town and time, attested in part, inferred from other towns or later sources, or invented. Open a mark for its source. The people you meet are invented unless a card says otherwise. An imagined town takes its rules from the best known town of its kind, and nothing about it is called attested. News of wars and laws comes when a traveller could have brought it.", "livy", "government"),
   entry("governing", "day", "Hours of a day", "Gameplay abstraction", "Romans divided daylight into twelve hours, long in summer and short in winter, and did public business early. A great deal of a public man\u2019s day went on being visited, walking to the forum and being seen there.", "A day has four parts. Going to see something costs two, a word, a proposal or a decision one, a lawsuit or a long ride all four, a harvest two whole days. Reading costs nothing. What does not fit today is set down for the next free day. Time stops when somebody needs you.", "polybius", "day"),
   entry("governing", "office", "Office, council and people", "Inferred for most towns", "Colonies elected magistrates every year and kept a council of former magistrates and men of property. At Bantia a man had to be quaestor before he could be praetor, and praetor before he could be censor. Freedmen were shut out of office, except in some of Caesar\u2019s colonies.", "For every affair the game knows who begins it, who must agree, who pays, who can stop it and who answers for it. You may hold an office, or none. Losing one leaves you your seat in the council, your land and your friends. Some posts are not elective at all: at Tarraco a general gives you yours and can take it back.", "bantia", "government"),
   entry("governing", "decree", "Money waits for a decree", "Directly attested \xB7 later source", "At Urso the magistrates needed decrees of the council for spending, for embassies and for calling out labour, and the charter lays down how many councillors had to be present. The money of the town and the money of its magistrates were different things, and people went to court over the difference.", "A decree names a purpose, a sum, an amount of grain and an end. You propose, or ask somebody who may. Before the vote you can reason with people, promise, call in a favour or send a gift. What you brought waits for you until you see to it or leave it to somebody.", "urso", "government"),
@@ -49534,12 +49641,12 @@ function validateScenarioContracts(db, base2) {
     requireAt(c3.chronology.eventIds.length === 0, p2 + ".chronology.eventIds", "coverage-v1 has no period-specific chronology");
     text(c3.chronology.absence, p2 + ".chronology.absence");
     requireAt(Array.isArray(c3.relations) && c3.relations.length === 4, p2 + ".relations", "four initial regional relationships required");
-    const seen2 = /* @__PURE__ */ new Set();
+    const seen3 = /* @__PURE__ */ new Set();
     for (const [i, r] of c3.relations.entries()) {
       const q = p2 + ".relations[" + i + "]";
       record(r, ["neighbor", "name", "trust", "history"], q);
-      requireAt(Number.isSafeInteger(r.neighbor) && r.neighbor >= 0 && r.neighbor <= 3 && !seen2.has(r.neighbor), q + ".neighbor", "unknown/duplicate neighbor");
-      seen2.add(r.neighbor);
+      requireAt(Number.isSafeInteger(r.neighbor) && r.neighbor >= 0 && r.neighbor <= 3 && !seen3.has(r.neighbor), q + ".neighbor", "unknown/duplicate neighbor");
+      seen3.add(r.neighbor);
       text(r.name, q + ".name");
       requireAt(Number.isSafeInteger(r.trust) && r.trust >= 0 && r.trust <= 100, q + ".trust", "integer 0..100 required");
       requireAt(s.history.includes(r.history), q + ".history", "scenario history reference required");
@@ -49849,12 +49956,12 @@ function validateContent(db) {
     check2(typeof d.data === "string" && d.data.length <= 5e5 && /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(d.data), "asset base64");
   }
   check2(Array.isArray(db.packs) && db.packs.length <= 64, "pack manifest list");
-  const seen2 = /* @__PURE__ */ new Set();
+  const seen3 = /* @__PURE__ */ new Set();
   for (const m of db.packs) {
     fields(m, ["id", "version", "dependencies", "contentHash"]);
     validateManifest({ id: m.id, version: m.version, dependencies: m.dependencies });
-    check2(!seen2.has(m.id) && typeof m.contentHash === "string" && /^[0-9a-f]{16}$/.test(m.contentHash), "manifest hash/duplicate");
-    seen2.add(m.id);
+    check2(!seen3.has(m.id) && typeof m.contentHash === "string" && /^[0-9a-f]{16}$/.test(m.contentHash), "manifest hash/duplicate");
+    seen3.add(m.id);
   }
   const applied = /* @__PURE__ */ new Map();
   for (const m of db.packs) {
@@ -50873,6 +50980,7 @@ function instead(w2, affair) {
   return near7 ? ` Ask ${nameOf(w2, near7)} to bring it.` : "";
 }
 var AFFAIR_NAMES = Object.freeze({ spend: "Public money", works: "Public works", lease: "Public land", market: "Market and dealers", tax: "Special levies", coin: "Coinage", levy: "Soldiers for Rome", alarm: "Defence of the town", foreign: "War, peace and envoys", justice: "Lawsuits", capital: "Trials for life or property", elections: "Elections", census: "The rolls", admission: "New settlers", rites: "Rites and festivals" });
+var affairIn = (id2) => AFFAIR_NAMES[id2].replace(/^./, (x) => x.toLowerCase());
 var dutiesNow = (w2) => recordOf(w2).duties.filter((d) => phaseOf(w2).offices.includes(d.owedTo) || phaseOf(w2).bodies.includes(d.owedTo));
 var fit = (x, lo, hi) => Math.max(lo, Math.min(hi, Math.trunc(x)));
 
@@ -51567,7 +51675,7 @@ function foodSummary(world) {
 }
 
 // src/docket.js
-var option = (name6, coins, food, people3, council, before = name6) => ({ name: name6, coins, food, people: people3, council, before });
+var option = (name6, coins, food, people3, council, before2 = name6) => ({ name: name6, coins, food, people: people3, council, before: before2 });
 var CASES = [
   {
     site: "channel",
@@ -52337,16 +52445,16 @@ function measure(w2) {
 }
 function because(w2, cause, run, told3 = null) {
   if (!w2.constitution) return run();
-  const before = measure(w2), frame = /* @__PURE__ */ new Map();
+  const before2 = measure(w2), frame = /* @__PURE__ */ new Map();
   open.push(frame);
   try {
     return run();
   } finally {
     open.pop();
-    const after2 = measure(w2), outer = open.at(-1), moved = [], every = /* @__PURE__ */ new Map();
-    for (const [k, v2] of after2.m) {
-      if (!before.m.has(k) || k === "name" && before.me !== after2.me) continue;
-      const all2 = v2 - before.m.get(k), own3 = all2 - (frame.get(k) ?? 0);
+    const after3 = measure(w2), outer = open.at(-1), moved = [], every = /* @__PURE__ */ new Map();
+    for (const [k, v2] of after3.m) {
+      if (!before2.m.has(k) || k === "name" && before2.me !== after3.me) continue;
+      const all2 = v2 - before2.m.get(k), own3 = all2 - (frame.get(k) ?? 0);
       if (all2 && outer) outer.set(k, (outer.get(k) ?? 0) + all2);
       if (own3) every.set(k, own3);
       if (Math.abs(own3) >= (SMALL[k] ?? TIE)) moved.push([k, own3]);
@@ -52471,10 +52579,10 @@ function makePerson(w2, p2) {
   w2.people.push(person2);
   return person2;
 }
-var tie = (p2, household) => p2.household === household ? 90 : p2.ties[household] ?? 0;
-function changeTie(p2, household, n2) {
-  if (!p2 || p2.household === household) return;
-  p2.ties[household] = fit((p2.ties[household] ?? 0) + n2, -100, 100);
+var tie = (p2, household2) => p2.household === household2 ? 90 : p2.ties[household2] ?? 0;
+function changeTie(p2, household2, n2) {
+  if (!p2 || p2.household === household2) return;
+  p2.ties[household2] = fit((p2.ties[household2] ?? 0) + n2, -100, 100);
   const keys3 = Object.keys(p2.ties);
   if (keys3.length > 10) delete p2.ties[keys3.filter((k) => k !== HOUSE).sort((a, b) => Math.abs(p2.ties[a]) - Math.abs(p2.ties[b]) || a.localeCompare(b))[0]];
 }
@@ -52972,8 +53080,8 @@ function validateGovernance(w2, check5) {
       groups.add(m.group);
       count4 += m.count;
       if (c4.status === "away") {
-        const household = w2.society.groups.find((h) => h.id === m.group);
-        check5(household && eligibleGroups(w2).some((h) => h.id === m.group) && m.count <= household.count, "service household");
+        const household2 = w2.society.groups.find((h) => h.id === m.group);
+        check5(household2 && eligibleGroups(w2).some((h) => h.id === m.group) && m.count <= household2.count, "service household");
       }
     }
     check5(count4 === c4.count, "service count");
@@ -53003,11 +53111,11 @@ function validateGovernance(w2, check5) {
     check5(c3.notice === cal.notice && c3.depart === cal.depart && c3.election === cal.election && c3.returns === cal.returns && c3.year === consularYearOn(w2, c3.election) && typeof c3.funded === "boolean", "comitia calendar");
     check5(c3.status === "announced" ? w2.day >= c3.notice && w2.day < c3.depart && !c3.members.length && !c3.count && !c3.clients && !c3.influence : c3.status === "away" ? w2.day >= c3.depart && w2.day < c3.returns : c3.status === "returned" && w2.day >= c3.returns, "comitia status");
     check5(Array.isArray(c3.members) && c3.members.length <= 128 && integer7(c3.count) && integer7(c3.clients, 0, c3.count) && integer7(c3.influence, 0, CENSUS_CLASSES[0].weight * c3.count) && c3.members.reduce((n2, m) => n2 + m.count, 0) === c3.count, "comitia voters");
-    const seen2 = /* @__PURE__ */ new Set();
+    const seen3 = /* @__PURE__ */ new Set();
     for (const m of c3.members) {
       record7(m, "group count");
-      check5(typeof m.group === "string" && (/^g\d+$/.test(m.group) || !!w2.constitution && m.group === COUNTRY) && !seen2.has(m.group) && integer7(m.count, 1, 1e6), "comitia member");
-      seen2.add(m.group);
+      check5(typeof m.group === "string" && (/^g\d+$/.test(m.group) || !!w2.constitution && m.group === COUNTRY) && !seen3.has(m.group) && integer7(m.count, 1, 1e6), "comitia member");
+      seen3.add(m.group);
     }
   }
   const last4 = g.rome.at(-1);
@@ -53379,7 +53487,7 @@ function unique2(a, key2) {
 }
 function jsonTree(root2) {
   let count4 = 0;
-  const seen2 = /* @__PURE__ */ new Set();
+  const seen3 = /* @__PURE__ */ new Set();
   function walk2(x, depth) {
     requireState(++count4 <= 1e5 && depth <= 14, "JSON size/depth");
     if (x === null || typeof x === "boolean" || typeof x === "string") {
@@ -53390,8 +53498,8 @@ function jsonTree(root2) {
       requireState(Number.isSafeInteger(x), "integer JSON");
       return;
     }
-    requireState(typeof x === "object" && !seen2.has(x), "plain acyclic JSON");
-    seen2.add(x);
+    requireState(typeof x === "object" && !seen3.has(x), "plain acyclic JSON");
+    seen3.add(x);
     requireState(Object.getOwnPropertySymbols(x).length === 0, "symbol keys");
     requireState(Array.isArray(x) ? Object.getPrototypeOf(x) === Array.prototype : [Object.prototype, null].includes(Object.getPrototypeOf(x)), "prototype");
     const ds = Object.getOwnPropertyDescriptors(x);
@@ -53402,7 +53510,7 @@ function jsonTree(root2) {
       requireState(d.enumerable, "non-JSON property");
       walk2(d.value, depth + 1);
     }
-    seen2.delete(x);
+    seen3.delete(x);
   }
   walk2(root2, 0);
 }
@@ -53949,7 +54057,7 @@ function validateEstate(w2, must, record7, int10) {
 
 // src/polity/country.js
 var PER_HOUSEHOLD = 4;
-var KINDS2 = Object.freeze({ voters: "citizen farms", settlers: "new farms", neighbours: "older inhabitants", tenants: "tenants", estates: "estate farms", waiting: "families without a plot" });
+var KINDS2 = Object.freeze({ voters: ["citizen farm", "citizen farms"], settlers: ["new farm", "new farms"], neighbours: ["older inhabitant", "older inhabitants"], tenants: ["tenant", "tenants"], estates: ["estate farm", "estate farms"], waiting: ["family without a plot", "families without a plot"] });
 var NAMES2 = Object.freeze({
   cosa: [["The hill slopes", 0], ["The lagoon shore", 1], ["The near valley", 1], ["Val d\u2019Oro", 1], ["The lower Albegna", 1], ["The road to Vulci", 2], ["The upper Albegna", 2], ["The far allotments", 2]],
   ostia: [["The river fields", 0], ["The salt pans", 0], ["The Laurentum road", 1], ["The pine wood", 1], ["The road to Rome", 1], ["The dune pastures", 1], ["Beyond the lagoon", 2], ["The Lavinium road", 2]]
@@ -54123,7 +54231,7 @@ function arrivals(w2, ctx) {
     w2.constitution.newcomers += town2;
     ctx.refresh();
   }
-  if (land2 + town2 && w2.day % 90 === 0) ctx.report("population", "A party of settlers", `${land2 + town2} families have come this month: ${town2} to house plots in town, ${land2} to the land. ${a.town + a.country} more are on the list.`, "significant");
+  if (land2 + town2 && w2.day % 90 === 0) ctx.report("population", "A party of settlers", `${counted(land2 + town2, "family has", "families have")} come this month: ${town2 || "none"} to house plots in town, ${land2 || "none"} to the land. ${a.town + a.country ? `${a.town + a.country} more on the list.` : "The list is empty."}`, "significant");
 }
 var breadMonths = (d) => Math.floor(d.grain / Math.max(1, sumHouseholds(d) * 3));
 var divide = (w2, side2, n2, d) => {
@@ -54178,9 +54286,9 @@ function network2(w2, extra) {
   const live2 = linked.slice(1);
   const fields2 = map.tiles.filter((t) => Number.isInteger(t.estateId));
   const ports = map.tiles.filter((t) => ["harbor", "landing", "shipyard"].includes(t.building?.type) && functioning(t));
-  const seen2 = (t) => live2.some((p2) => sight(map, p2, t, 18, height(t) + 1));
-  const estates = new Set(fields2.filter(seen2).map((t) => t.estateId));
-  return { forum, posts, edges, live: live2, fields: fields2, ports, estates, seen: seen2, coast: ports.some(seen2), town: live2.some((t) => sq(forum, t) >= 36) };
+  const seen3 = (t) => live2.some((p2) => sight(map, p2, t, 18, height(t) + 1));
+  const estates = new Set(fields2.filter(seen3).map((t) => t.estateId));
+  return { forum, posts, edges, live: live2, fields: fields2, ports, estates, seen: seen3, coast: ports.some(seen3), town: live2.some((t) => sq(forum, t) >= 36) };
 }
 var warned = (net, t) => t?.target === "estate" ? net.estates.has(t.site) : t?.target === "coast" ? net.coast : t?.target === "town" ? net.town : false;
 function alarm(w2, t) {
@@ -54342,9 +54450,9 @@ function constructionAllocation(w2) {
 }
 
 // src/agriculture-work.js
-function createStapleWork(w2, a, after2 = w2.day) {
+function createStapleWork(w2, a, after3 = w2.day) {
   const h = harvestDayOf(w2, w2.content.crops[a.crop], a.crop);
-  const harvestDay2 = Math.floor(after2 / 360) * 360 + h + (after2 % 360 >= h ? 360 : 0);
+  const harvestDay2 = Math.floor(after3 / 360) * 360 + h + (after3 % 360 >= h ? 360 : 0);
   const calendar = cropCalendarOf(w2, a.crop);
   let sowEnd = calendar ? harvestDay2 - (h - calendar.sowing[0][1] + 360) % 360 : harvestDay2 - 121;
   let sowStart = sowEnd - 59;
@@ -54352,7 +54460,7 @@ function createStapleWork(w2, a, after2 = w2.day) {
     sowStart = 1;
     sowEnd = Math.min(30, harvestDay2 - 16);
   }
-  return { harvestDay: harvestDay2, sowStart, sowEnd, sow: 0, tend: 0, harvest: 0, seedSpent: 0, lastWorkDay: after2 };
+  return { harvestDay: harvestDay2, sowStart, sowEnd, sow: 0, tend: 0, harvest: 0, seedSpent: 0, lastWorkDay: after3 };
 }
 function initializeStapleWork(w2, crops) {
   if (newContracts(w2)) for (const a of crops) a.work = a.crop === "grain" ? createStapleWork(w2, a) : null;
@@ -54367,9 +54475,9 @@ function advanceAgriculturalWork(w2) {
     const r = a.work, e2 = w2.estates[a.estate];
     if (r.lastWorkDay >= w2.day) continue;
     r.lastWorkDay = w2.day;
-    const before = e2.grain;
+    const before2 = e2.grain;
     workDay(w2.day, e2, r, ratio, hired.some((j) => j.data.estate === e2.id));
-    w2.stats.consumed += before - e2.grain;
+    w2.stats.consumed += before2 - e2.grain;
   }
 }
 function fieldLabor(w2) {
@@ -55057,7 +55165,7 @@ function wallPieces(map, { towers = true, place: place5 } = {}) {
         if (wet(x, y) || gates[i].some((g) => Math.abs(g - mid) < 0.46)) continue;
         pieces.push({ kind: "wall", x, y, a: [a[0] + dx * d0 / len, a[1] + dy * d0 / len], b: [a[0] + dx * d1 / len, a[1] + dy * d1 / len], turn: turn2 });
       }
-      const before = points[(i + n2 - 1) % n2], bx = a[0] - before[0], by = a[1] - before[1], bl = Math.hypot(bx, by);
+      const before2 = points[(i + n2 - 1) % n2], bx = a[0] - before2[0], by = a[1] - before2[1], bl = Math.hypot(bx, by);
       const corner = (closed || i > 0) && bl > 1e-6 ? Math.acos(Math.max(-1, Math.min(1, (bx * dx + by * dy) / (bl * len)))) : closed ? 0 : Math.PI;
       if (corner > 0.26) tower(a[0], a[1], turn2);
       const spans2 = Math.floor(len / 9);
@@ -56804,18 +56912,18 @@ function step(s) {
       if (s.tick >= m.wait || !m.wait) m.state = "go";
       else continue;
     }
-    const seen2 = nearest(m, m.shots && !m.load ? THROW + (m.up ? 60 : 0) : 60), fleeing = s.rout[m.side] || m.load;
-    if (seen2 && seen2[1] <= REACH && touch(m, seen2[0]) && (!fleeing || s.chance(3) === 0)) {
+    const seen3 = nearest(m, m.shots && !m.load ? THROW + (m.up ? 60 : 0) : 60), fleeing = s.rout[m.side] || m.load;
+    if (seen3 && seen3[1] <= REACH && touch(m, seen3[0]) && (!fleeing || s.chance(3) === 0)) {
       if (m.state === "hack" || m.state === "loot") m.state = "go";
-      if (!m.rest) strike2(s, m, seen2[0]);
+      if (!m.rest) strike2(s, m, seen3[0]);
       else {
-        m.fx = seen2[0].x - m.x;
-        m.fy = seen2[0].y - m.y;
+        m.fx = seen3[0].x - m.x;
+        m.fy = seen3[0].y - m.y;
       }
       if (!fleeing && m.state !== "ladder") continue;
     }
-    if (seen2 && m.shots && !fleeing && !m.rest && seen2[1] > 30 && m.state !== "ladder" && m.state !== "loot") {
-      throwAt(s, m, seen2[0], seen2[1]);
+    if (seen3 && m.shots && !fleeing && !m.rest && seen3[1] > 30 && m.state !== "ladder" && m.state !== "loot") {
+      throwAt(s, m, seen3[0], seen3[1]);
       continue;
     }
     if (foe) {
@@ -56871,8 +56979,8 @@ function step(s) {
         m.wait = s.tick + (s.foe.field ? 60 : 30) + s.chance(20);
         continue;
       }
-      if (seen2 && seen2[1] < 60 && touch(m, seen2[0]) && !seen2[0].up) {
-        go(s, m, seen2[0].x, seen2[0].y, a.run);
+      if (seen3 && seen3[1] < 60 && touch(m, seen3[0]) && !seen3[0].up) {
+        go(s, m, seen3[0].x, seen3[0].y, a.run);
         continue;
       }
       walk(s, m, dist, g.inside[c3] || s.tick > 40 && nearest(m, 300) ? a.run : a.walk);
@@ -56883,8 +56991,8 @@ function step(s) {
       walk(s, m, s.fields.forum, a.run);
       continue;
     }
-    if (what !== "forum" && seen2 && seen2[1] < 60 && (touch(m, seen2[0]) || m.up && !seen2[0].up && g.inside[cellOf(g, seen2[0])])) {
-      go(s, m, seen2[0].x, seen2[0].y, a.run);
+    if (what !== "forum" && seen3 && seen3[1] < 60 && (touch(m, seen3[0]) || m.up && !seen3[0].up && g.inside[cellOf(g, seen3[0])])) {
+      go(s, m, seen3[0].x, seen3[0].y, a.run);
       continue;
     }
     const hunt = what === "charge" || what === "wall" && s.within && !(m.up && m.id % 3 === 0) || (what === "stand" || what === "wall" && !(s.points && g.kind[s.points[m.post ?? 0]] !== FREE)) && !s.camp && s.fields.charge && s.fields.charge[cellOf(g, m)] < (what === "wall" ? 60 : m.group === "sally" ? 40 : 14);
@@ -57036,6 +57144,10 @@ var give = (w2, n2) => {
   const q = Math.min(w2.grain, n2);
   w2.grain -= q;
   w2.stats.grainLedger.aid += q;
+};
+var shipIn = (w2, n2) => {
+  w2.grain += n2;
+  w2.stats.grainLedger.imports += n2;
 };
 var stock = (w2, kind2, n2) => {
   const q = Math.max(-w2[kind2], n2), book3 = w2.logistics.ledger[kind2];
@@ -57377,7 +57489,7 @@ var listFor = (role4, stage) => role4 === "chief" ? LEADING[stage] ?? [] : CHOIC
 var stageOf = (c3) => c3.kind === "raid" ? 0 : 1;
 var optionsFor = (w2, c3) => {
   const r = gov(w2).raid;
-  return !r ? [] : (c3.data.pay ? COUNTING : listFor(c3.data.role, stageOf(c3))).map(([id2, label, text6, { run, name: name6 = 0, after: after2 = null, ...more }]) => o(id2, label, text6, { ...more, ...after2 ? { after: after2(w2) } : {}, fair: name6, effect: (w3) => {
+  return !r ? [] : (c3.data.pay ? COUNTING : listFor(c3.data.role, stageOf(c3))).map(([id2, label, text6, { run, name: name6 = 0, after: after3 = null, ...more }]) => o(id2, label, text6, { ...more, ...after3 ? { after: after3(w2) } : {}, fair: name6, effect: (w3) => {
     const x = gov(w3).raid;
     run(w3, x);
     x.did.push(id2);
@@ -57747,7 +57859,7 @@ var ransom = Object.freeze({
     w2.cohorts[0].count += heads;
     bump(w2, [6, 0, 2]);
     ctx.refresh();
-    ctx.report("population", "The captives come home", `${heads} people, bought back at ${RANSOM} coins a head.`, "significant");
+    ctx.report("population", "The captives come home", `${heads === 1 ? "one person" : `${heads} people`}, bought back at ${RANSOM} coins a head.`, "significant");
   }
 });
 var record3 = (w2, s, r, where, kind2) => ({ day: w2.day, where, kind: kind2, won: r.won, foe: r.foeDead, town: r.dead, fallen: s.men.filter(down).slice(0, 60).map((m) => [m.x, m.y, m.side === "foe" ? 1 : 0]), burnt: r.burnt.slice(0, 24) });
@@ -57786,8 +57898,8 @@ function settle(w2, t, ctx, orders4 = []) {
   w2.cohorts[1].wealth -= coins;
   w2.herds[0].count -= cattle;
   w2.cohorts[0].count -= heads;
-  const chest = chestLoss(w2, t, r, field2);
-  w2.treasury -= chest;
+  const chest2 = chestLoss(w2, t, r, field2);
+  w2.treasury -= chest2;
   for (const id2 of r.burnt) {
     const b = w2.map.tiles[id2].building;
     if (!b) continue;
@@ -57800,7 +57912,7 @@ function settle(w2, t, ctx, orders4 = []) {
     w2.battles.camp = { kind: t.kind, from: t.from, men: r.foeLeft, coins, grain: grain2, cattle, captives: heads, day: w2.day, until: w2.day + CAMP_DAYS, x, y };
   }
   if (heads) w2.battles.captives = { heads: heads + (w2.battles.captives?.heads ?? 0), kind: t.kind, until: w2.day + RANSOM_DAYS };
-  const dead = `They left ${r.foeDead} dead of ${t.strength}; we lost ${r.dead || "nobody"}.`, lost = [coins && `${coins} coins`, chest && `${chest} coins out of the chest`, grain2 && `${grain2} grain`, cattle && `${cattle} cattle`, heads && `${heads} people`].filter(Boolean), gates = r.gates.length ? ` ${r.gates.length > 1 ? "Gates lie" : "A gate lies"} broken.` : "", fires = r.burnt.length ? ` ${r.burnt.length} ${r.burnt.length > 1 ? "places" : "place"} set alight.` : "";
+  const dead = `They left ${r.foeDead} dead of ${t.strength}; we lost ${r.dead || "nobody"}.`, lost = [coins && `${coins} coins`, chest2 && `${chest2} coins out of the chest`, grain2 && `${grain2} grain`, cattle && `${cattle} cattle`, heads && `${heads === 1 ? "one person" : `${heads} people`}`].filter(Boolean), gates = r.gates.length ? ` ${r.gates.length > 1 ? "Gates lie" : "A gate lies"} broken.` : "", fires = r.burnt.length ? ` ${r.burnt.length} ${r.burnt.length > 1 ? "places" : "place"} set alight.` : "";
   if (r.won) {
     world.repelled++;
     world.repute = Math.min(100, world.repute + 10);
@@ -57815,7 +57927,7 @@ function settle(w2, t, ctx, orders4 = []) {
     bump(w2, [heads ? -5 : -3, -3, 0]);
     ctx.report("region", field2 ? "An estate is plundered" : t.kind === "pirates" ? "Pirates strike" : t.kind === "foragers" ? "Foragers strip the countryside" : "Raiders are in the streets", `The ${t.kind} fell on ${where}${byNight(w2, t) ? " before first light" : ""} and carried off ${lost.join(", ") || "little"}. ${dead}${gates}${fires}${w2.battles.camp?.day === w2.day ? ` They are camped within sight, and will be gone in ${CAMP_DAYS} days.` : ""}`, "urgent");
   }
-  if (w2.constitution) raidOver(w2, t, { r, lost: { coins, chest, grain: grain2, cattle, captives: heads, burnt: r.burnt.length, gates: r.gates.length, farm: 0 } });
+  if (w2.constitution) raidOver(w2, t, { r, lost: { coins, chest: chest2, grain: grain2, cattle, captives: heads, burnt: r.burnt.length, gates: r.gates.length, farm: 0 } });
   ctx.refresh();
 }
 function battlesDay(w2, ctx) {
@@ -57825,7 +57937,7 @@ function battlesDay(w2, ctx) {
     b.camp = null;
   }
   if (b.captives && w2.day >= b.captives.until) {
-    ctx.report("population", "Sold over the sea", `Nobody paid for the ${b.captives.heads} people who were carried off. They have been sold.`, "urgent");
+    ctx.report("population", "Sold over the sea", `Nobody paid for the ${b.captives.heads === 1 ? "one" : `${b.captives.heads} people`} who had been carried off. ${b.captives.heads === 1 ? "He has" : "They have"} been sold.`, "urgent");
     bump(w2, [-8, 0, -2]);
     b.captives = null;
   }
@@ -58169,7 +58281,7 @@ var JOB_MATTERS = {
     close: (w2, c3, ctx) => {
       if (!c3.outcome) mend2(w2, c3, { days: 8 }, ctx);
     },
-    options: (w2, c3) => mishap2(c3).options.map(([id2, label, after2, more]) => o(id2, label, after2, { ...more.cost ? { family: costs(w2, c3, more.cost) } : {}, effect: (v2, k, ctx) => mend2(v2, k, more, { ...ctx, pay: () => {
+    options: (w2, c3) => mishap2(c3).options.map(([id2, label, after3, more]) => o(id2, label, after3, { ...more.cost ? { family: costs(w2, c3, more.cost) } : {}, effect: (v2, k, ctx) => mend2(v2, k, more, { ...ctx, pay: () => {
     } }) }))
   },
   "job-shown": {
@@ -58315,7 +58427,7 @@ var bidOptions = (w2, c3) => {
   return !x ? [] : x.bids.map((b, i) => ({ b, i })).filter(({ b }) => b.price <= room(w2, x)).map(({ b, i }) => ({ id: `bid-${i}`, label: `${nameOf(w2, b.person)} \xB7 ${b.price} coins`, text: `Ready in ${b.days} days${x.brings ? `, and he brings ${x.brings} loads of timber and stone himself` : ""}. ${b.surety ? `${nameOf(w2, b.surety)} stands surety.` : "He pledges his own land."}`, weight: b.price, leans: liking(personOf(w2, b.person), judge3), fair: 0, effect: (v2, k, ctx) => award(v2, x, i, ctx) }));
 };
 function award(w2, x, i, ctx) {
-  const b = x.bids[i], d = decreeOf(w2, x), man3 = personOf(w2, b.person), site = w2.map.tiles[x.tile], chest = w2.treasury, spent = d?.spent ?? 0;
+  const b = x.bids[i], d = decreeOf(w2, x), man3 = personOf(w2, b.person), site = w2.map.tiles[x.tile], chest2 = w2.treasury, spent = d?.spent ?? 0;
   const bring2 = lacking(w2, x.building);
   for (const [good, q] of bring2) changePublic(w2, good, q);
   const rome3 = letFromRome(w2, "works");
@@ -58328,7 +58440,7 @@ function award(w2, x, i, ctx) {
     return;
   }
   for (const [good, q] of bring2) produceCommodity(w2, good, q);
-  w2.treasury = chest;
+  w2.treasury = chest2;
   d.spent = spent;
   const first = Math.min(w2.treasury, Math.ceil(b.price / 2));
   w2.treasury -= first;
@@ -59315,18 +59427,18 @@ function record4(w2, a) {
 var answersSince = (w2, id2) => gov2(w2).answers.filter((a) => a.mine && a.id >= id2);
 var PRICES2 = [["The chest", (w2) => w2.treasury, "coins"], ["The store", (w2) => w2.grain, "grain"], ["Your family", (w2, purse6) => purse6(w2).wealth - purse6(w2).debt, "coins"], ["Timber", (w2) => w2.timber, ""], ["Stone", (w2) => w2.stone, ""]];
 function reckoned(w2, purse6, run) {
-  const mark2 = gov2(w2).nextAnswer, before = PRICES2.map(([, of]) => of(w2, purse6)), out = run(), last4 = gov2(w2).answers.at(-1);
-  if (last4?.id >= mark2 && !last4.price) last4.price = PRICES2.map(([name6, of, unit], i) => [name6, of(w2, purse6) - before[i], unit]).filter((x) => x[1]).map(([name6, n2, unit]) => `${name6} ${n2 > 0 ? "+" : "\u2212"}${Math.abs(n2)}${unit ? ` ${unit}` : ""}`).join(" \xB7 ");
+  const mark2 = gov2(w2).nextAnswer, before2 = PRICES2.map(([, of]) => of(w2, purse6)), out = run(), last4 = gov2(w2).answers.at(-1);
+  if (last4?.id >= mark2 && !last4.price) last4.price = PRICES2.map(([name6, of, unit], i) => [name6, of(w2, purse6) - before2[i], unit]).filter((x) => x[1]).map(([name6, n2, unit]) => `${name6} ${n2 > 0 ? "+" : "\u2212"}${Math.abs(n2)}${unit ? ` ${unit}` : ""}`).join(" \xB7 ");
   return out;
 }
-var listed = (names2) => names2.length > 1 ? `${names2.slice(0, -1).join(", ")} and ${names2.at(-1)}` : names2[0];
+var listed2 = (names2) => names2.length > 1 ? `${names2.slice(0, -1).join(", ")} and ${names2.at(-1)}` : names2[0];
 function heard(w2, moved, who2) {
   const by = words(w2, who2), own3 = moved.get(who2) ?? 0, others = [...moved].filter(([id2, n2]) => id2 !== who2 && Math.abs(n2) >= 3 && personOf(w2, id2)).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]) || a[0].localeCompare(b[0])), named5 = (sign) => others.filter(([, n2]) => Math.sign(n2) === sign).slice(0, 2).map(([id2]) => nameOf(w2, id2));
   const glad = named5(1), cross = named5(-1), name6 = moved.get("name") ?? 0, rome3 = (moved.get("rome") ?? 0) + (moved.get("patron") ?? 0) + (moved.get("service") ?? 0);
   return [
     Math.abs(own3) >= 4 && (own3 > 0 ? `${by.He} thinks better of you for it.` : `${by.He} will not forget it.`),
-    glad.length && `${listed(glad)} ${glad.length > 1 ? "have" : "has"} heard of it and ${glad.length > 1 ? "are" : "is"} pleased.`,
-    cross.length && `${listed(cross)} ${cross.length > 1 ? "have" : "has"} heard of it${glad.length ? " too" : ""}, and ${cross.length > 1 ? "are" : "is"} not.`.replace(glad.length ? /$^/ : / and (is|are) not\./, " and $1 displeased."),
+    glad.length && `${listed2(glad)} ${glad.length > 1 ? "have" : "has"} heard of it and ${glad.length > 1 ? "are" : "is"} pleased.`,
+    cross.length && `${listed2(cross)} ${cross.length > 1 ? "have" : "has"} heard of it${glad.length ? " too" : ""}, and ${cross.length > 1 ? "are" : "is"} not.`.replace(glad.length ? /$^/ : / and (is|are) not\./, " and $1 displeased."),
     name6 && (Math.abs(name6) < 3 ? `Your name ${name6 > 0 ? "gains" : "loses"} a little by it.` : Math.abs(name6) < 6 ? name6 > 0 ? "People speak better of you for it." : "People speak worse of you for it." : name6 > 0 ? "The whole town speaks well of you for it." : "The whole town talks about it, and not kindly."),
     Math.abs(rome3) >= 2 && `${recordOf(w2).status === "command-post" ? "The commander" : "Rome"} ${rome3 > 0 ? "likes it" : "does not like it"}.`
   ].filter(Boolean).join(" ");
@@ -59335,7 +59447,7 @@ var LEANS = 3;
 var FACTIONS = ["ordinary people", "the owners of land", "the priests"];
 function taken(leans, support2) {
   const list3 = support2 ? support2.map((n2, i) => [FACTIONS[i], n2]) : Object.entries(leans ?? {}).map(([k, n2]) => [INTERESTS[k], n2]), side2 = (s) => list3.filter(([, n2]) => n2 * s >= LEANS).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 2).map(([name6]) => name6), glad = side2(1), cross = side2(-1);
-  return `${glad.length ? `${upper(listed(glad))} speak well of it.` : ""} ${cross.length ? `${upper(listed(cross))} do not${glad.length ? "" : " like it"}.` : ""}`.trim() || "Nobody in the street has much to say about it.";
+  return `${glad.length ? `${upper(listed2(glad))} speak well of it.` : ""} ${cross.length ? `${upper(listed2(cross))} do not${glad.length ? "" : " like it"}.` : ""}`.trim() || "Nobody in the street has much to say about it.";
 }
 function wordsFor(kind2, step4, option3, { petition: petition2 = null, site = null, side: side2 = null, text: text6 = "" } = {}) {
   if (petition2) return SAID[`petition/${petition2}/${option3}`] ?? null;
@@ -59389,10 +59501,10 @@ function ground(w2, p2, m, against2) {
   if (against2) return (x.wanted[p2.interest] ?? 0) > 5 ? "gain" : "needed";
   return m.fund !== "family" && m.budget > w2.treasury ? "money" : (x.wanted[p2.interest] ?? 0) < 0 ? "loss" : proposer && tie(p2, proposer.household) < -10 ? "man" : m.fund !== "family" && m.budget * 3 > w2.treasury ? "dear" : p2.traits.includes("stubborn") ? "stubborn" : "other";
 }
-function persuaded(w2, p2, m, { how, against: against2, before, after: after2, returned }) {
-  const by = words(w2, p2.id), g = { ...by, chest: String(w2.treasury), sum: String(m.budget), proposer: m.proposer === you(w2) ? "you" : nameOf(w2, m.proposer), kind: INTERESTS[p2.interest] }, with_ = after2 > 0;
-  const said = returned ? fresh(w2, p2, GIFT, 2, g) : how === "gift" ? fresh(w2, p2, GIFT, with_ ? 0 : 1, g) : how === "promise" ? fresh(w2, p2, PROMISE, with_ ? 0 : 1, g) : how === "favour" ? fill(FAVOUR[with_ ? 0 : 1], g) : with_ ? fresh(w2, p2, WON, before > 0 ? 1 : 0, g) : fill(REFUSED_WORD[ground(w2, p2, m, against2)], g);
-  const verdict = with_ ? before > 0 ? how === "reason" && !against2 ? ` ${by.He} wants ${VIEWS[m.terms.purpose][2]} as much as you do.` : "" : ` ${by.He} is with you now.` : after2 === before ? "" : ` ${by.He} is not with you.`, past = with_ ? "" : instead2(w2, p2, m.terms.purpose);
+function persuaded(w2, p2, m, { how, against: against2, before: before2, after: after3, returned }) {
+  const by = words(w2, p2.id), g = { ...by, chest: String(w2.treasury), sum: String(m.budget), proposer: m.proposer === you(w2) ? "you" : nameOf(w2, m.proposer), kind: INTERESTS[p2.interest] }, with_ = after3 > 0;
+  const said = returned ? fresh(w2, p2, GIFT, 2, g) : how === "gift" ? fresh(w2, p2, GIFT, with_ ? 0 : 1, g) : how === "promise" ? fresh(w2, p2, PROMISE, with_ ? 0 : 1, g) : how === "favour" ? fill(FAVOUR[with_ ? 0 : 1], g) : with_ ? fresh(w2, p2, WON, before2 > 0 ? 1 : 0, g) : fill(REFUSED_WORD[ground(w2, p2, m, against2)], g);
+  const verdict = with_ ? before2 > 0 ? how === "reason" && !against2 ? ` ${by.He} wants ${VIEWS[m.terms.purpose][2]} as much as you do.` : "" : ` ${by.He} is with you now.` : after3 === before2 ? "" : ` ${by.He} is not with you.`, past = with_ ? "" : instead2(w2, p2, m.terms.purpose);
   return { said: `${said}${verdict}${past}` };
 }
 function canvassed(w2, p2, { how, won, returned, office, man: man3 }) {
@@ -59631,8 +59743,8 @@ var crowd = Object.freeze({ landed: ["landowners"], old: ["landowners"], traders
 function opinion(w2, person2, m) {
   if (!person2) return 0;
   const p2 = PURPOSES[m.terms.purpose], proposer = personOf(w2, m.proposer), pledge = m.pledges[person2.id] ?? 0;
-  const chest = m.fund === "family" ? 18 : m.budget > w2.treasury ? -40 : m.budget * 3 > w2.treasury ? -10 : 6;
-  return (p2.wanted[person2.interest] ?? 0) + Math.trunc(tie(person2, proposer?.household) / 3) + p2.need(w2) + chest + pledge + Math.trunc(((proposer?.skills.speech ?? 30) - 45) / 4) + (person2.traits.includes("stubborn") && !pledge ? -6 : 0) + (gov3(w2).agreements[`${person2.id}`] === m.proposer ? 20 : 0) + roll(w2, `opinion-${m.id}`, person2.id, 21) - 10;
+  const chest2 = m.fund === "family" ? 18 : m.budget > w2.treasury ? -40 : m.budget * 3 > w2.treasury ? -10 : 6;
+  return (p2.wanted[person2.interest] ?? 0) + Math.trunc(tie(person2, proposer?.household) / 3) + p2.need(w2) + chest2 + pledge + Math.trunc(((proposer?.skills.speech ?? 30) - 45) / 4) + (person2.traits.includes("stubborn") && !pledge ? -6 : 0) + (gov3(w2).agreements[`${person2.id}`] === m.proposer ? 20 : 0) + roll(w2, `opinion-${m.id}`, person2.id, 21) - 10;
 }
 var strongest = (list3, n2) => list3.sort((a, b) => Math.abs(b.weight) - Math.abs(a.weight) || a.person.localeCompare(b.person)).slice(0, n2);
 function vote(w2, m, body) {
@@ -59805,8 +59917,8 @@ function empowered(w2, run) {
   }
 }
 function within2(w2, coins, grain2, run) {
-  const chest = w2.treasury, store = w2.grain, held = { coins: Math.max(0, chest - coins), grain: Math.max(0, store - grain2) };
-  w2.treasury = chest - held.coins;
+  const chest2 = w2.treasury, store = w2.grain, held = { coins: Math.max(0, chest2 - coins), grain: Math.max(0, store - grain2) };
+  w2.treasury = chest2 - held.coins;
   w2.grain = store - held.grain;
   try {
     return run();
@@ -59816,13 +59928,13 @@ function within2(w2, coins, grain2, run) {
   }
 }
 function byFamily(w2, ctx, run) {
-  const chest = w2.treasury, purse6 = ctx.purse(w2).wealth;
+  const chest2 = w2.treasury, purse6 = ctx.purse(w2).wealth;
   w2.treasury = purse6;
   try {
     return run();
   } finally {
     const change2 = w2.treasury - purse6;
-    w2.treasury = chest;
+    w2.treasury = chest2;
     if (change2) ctx.pay(w2, -change2);
   }
 }
@@ -59851,24 +59963,24 @@ function gate(w2, person2, c3, core3, ctx) {
   const r = rights(w2, person2, affair), a = affairs(w2)[affair], d = decreeFor(w2, c3, affair), agent = ctx.proxy === OUTSIDE || d?.fund === "family" && d.proposer === person2 && letFromRome(w2, affair);
   if (!r.carry && !r.alone && !agent) return no("NO_OFFICE", notYours(w2, affair));
   if (!here && c3.type !== "visit.act") return no("NOT_PRESENT", "You are away from the town. A fellow holder may act for you.");
-  const funds = d?.fund === "family" ? { coins: 0, grain: 0 } : d ? left2(d) : { coins: 0, grain: 0 }, chest = r.alone && ["spend", "works", "market", "rites"].includes(affair) && affairs(w2).spend.decide.every((x) => a.decide.includes(x));
+  const funds = d?.fund === "family" ? { coins: 0, grain: 0 } : d ? left2(d) : { coins: 0, grain: 0 }, chest2 = r.alone && ["spend", "works", "market", "rites"].includes(affair) && affairs(w2).spend.decide.every((x) => a.decide.includes(x));
   if (!r.alone && !d && !FREE2.has(c3.type)) return no("NO_DECREE", `This needs a decree. ${upper(whoDecides(w2, affair))} must agree to it first.`);
   if (d?.fund === "family") {
     const issue2 = empowered(w2, () => byFamily(w2, { ...ctx, pay: () => {
     } }, core3));
     return issue2 ?? { ok: true, decree: d, family: true };
   }
-  const look2 = contractable(w2, c3, d) ? () => supplied(w2, c3.building, core3) : core3, issue = empowered(w2, chest ? look2 : () => within2(w2, funds.coins, d?.terms.limit ? funds.grain : ["release", "society.charity"].includes(c3.type) ? 0 : w2.grain, look2));
+  const look2 = contractable(w2, c3, d) ? () => supplied(w2, c3.building, core3) : core3, issue = empowered(w2, chest2 ? look2 : () => within2(w2, funds.coins, d?.terms.limit ? funds.grain : ["release", "society.charity"].includes(c3.type) ? 0 : w2.grain, look2));
   if (!issue) return { ok: true, decree: d, family: false };
-  if (!chest && empowered(w2, look2) === null) return no(d ? "OVER_BUDGET" : "NO_DECREE", d ? `The decree has ${funds.coins} coins${d.terms.limit ? ` and ${funds.grain} grain` : ""} left. Ask ${whoDecides(w2, affair)} for more.` : `Public money needs a decree. ${upper(whoDecides(w2, "spend"))} must agree to it first.`);
+  if (!chest2 && empowered(w2, look2) === null) return no(d ? "OVER_BUDGET" : "NO_DECREE", d ? `The decree has ${funds.coins} coins${d.terms.limit ? ` and ${funds.grain} grain` : ""} left. Ask ${whoDecides(w2, affair)} for more.` : `Public money needs a decree. ${upper(whoDecides(w2, "spend"))} must agree to it first.`);
   return issue;
 }
 var AWAY = /* @__PURE__ */ new Set(["visit.go", "visit.act", "visit.home", "promise", "realm.house", "decide"]);
 function carry(w2, person2, c3, pass2, apply3, ctx) {
-  const before = w2.treasury, store = w2.grain, d = pass2.decree;
+  const before2 = w2.treasury, store = w2.grain, d = pass2.decree;
   const r = empowered(w2, () => pass2.family ? byFamily(w2, ctx, apply3) : apply3());
   if (r.ok && d && !pass2.family) {
-    let coins = Math.max(0, before - w2.treasury);
+    let coins = Math.max(0, before2 - w2.treasury);
     if (d.affair === "works" && c3.type === "build") {
       const saved = Math.min(Math.floor(coins / 3), Math.floor(gov3(w2).labourDays / 6));
       if (saved) {
@@ -60669,12 +60781,12 @@ function divorce(w2, actor3, ctx) {
 }
 var mortality = (age, serving) => (age < 5 ? 60 : age < 50 ? 12 : age < 60 ? 40 : age < 70 ? 80 : 180) + (serving ? 40 : 0);
 function succeed(w2, h, ctx) {
-  const widow = h.members.find((m) => m.tie === "wife"), extinct = !h.members.length;
+  const widow2 = h.members.find((m) => m.tie === "wife"), extinct = !h.members.length;
   const heir = successionPool(w2, h)[0] ?? join(w2, h, "head", "m", OFFICE_AGE, true);
   h.head = heir.id;
   if (heir.sex === "m") {
     heir.tie = "head";
-    if (widow) widow.tie = "widow";
+    if (widow2) widow2.tie = "widow";
     if (heir.wed) join(w2, h, "wife", "f", 24, false, brides(w2)[roll(w2, "house-bride", heir.id, BRIDES.length)]);
   }
   ctx.report?.("politics", `${heir.name} heads the house`, extinct ? "No one of the old line is left. A cousin from the mother city takes up the name, the land and the clients." : heir.sex === "m" ? "The masks of the ancestors, the land and the clients pass to him." : "Until a son comes of age she holds the house together as its guardians allow.", "significant");
@@ -61161,8 +61273,7 @@ var HOUSE_MATTERS = Object.freeze({
     fallback: "The letter lies unanswered.",
     options: (w2, c3) => [
       ...c3.data.news === 0 ? [o("buy", "Take the grain for the town \xB7 70 coins", "", { coins: 70, fair: 1, leans: { labourers: 6 }, effect: (w3) => {
-        w3.grain += 100;
-        w3.stats.grainLedger.imports += 100;
+        shipIn(w3, 100);
         w3.stats.imported += 100;
       } })] : c3.data.news === 1 ? [o("bail", "Give your word for the man", "His family will know whose word it was.", { fair: 1, leans: { labourers: 5, traders: 4 }, effect: (w3) => {
         const p2 = pick(w3, "bailed", (x) => ["labourers", "traders"].includes(x.interest));
@@ -61723,7 +61834,7 @@ var VENTURE_MATTERS = {
     title: (w2, c3) => tale2(c3).title,
     text: (w2, c3) => tale2(c3).text(who(w2, c3, "man")),
     fallback: "He waits, and then he does what he would have done anyway.",
-    options: (w2, c3) => tale2(c3).options.map(([id2, label, after2, x]) => o(id2, label, after2, { ...x.family > 0 ? { family: x.family } : {}, ...x.crowd ? { leans: { [x.crowd[0]]: x.crowd[1] } } : {}, effect: (v2, k, ctx) => {
+    options: (w2, c3) => tale2(c3).options.map(([id2, label, after3, x]) => o(id2, label, after3, { ...x.family > 0 ? { family: x.family } : {}, ...x.crowd ? { leans: { [x.crowd[0]]: x.crowd[1] } } : {}, effect: (v2, k, ctx) => {
       if (x.family < 0) ctx.pay(v2, x.family);
       const me3 = personOf(v2, you(v2)), p2 = personOf(v2, k.data.man);
       if (x.name) me3.standing = fit(me3.standing + x.name, 0, 100);
@@ -62049,7 +62160,7 @@ var SAID2 = Object.freeze({
   "rubrian-law-repealed": () => "if the law that founded the colony is struck down at Rome"
 });
 function change(w2, t, ctx) {
-  const g = gov4(w2), rec2 = recordOf(w2), before = phaseOf(w2), old = g.offices, held = officesOf(w2, you(w2)), then = g.phase;
+  const g = gov4(w2), rec2 = recordOf(w2), before2 = phaseOf(w2), old = g.offices, held = officesOf(w2, you(w2)), then = g.phase;
   for (const [id2, list3] of Object.entries(old)) if (!rec2.phases[t.to].offices.includes(id2) || !t.keepsHolders) for (const h of [...list3]) layDown(w2, id2, h);
   const kept2 = t.keepsHolders ? Object.fromEntries(Object.entries(g.offices).filter(([id2]) => rec2.phases[t.to].offices.includes(id2))) : {};
   g.phase = t.to;
@@ -62061,7 +62172,7 @@ function change(w2, t, ctx) {
   g.beaten = null;
   for (const id2 of phaseOf(w2).offices) {
     g.offices[id2] = kept2[id2] ?? [];
-    if (!before.offices.includes(id2)) g.opened[id2] = w2.day;
+    if (!before2.offices.includes(id2)) g.opened[id2] = w2.day;
   }
   g.motions = g.motions.filter((m) => affairs(w2)[m.affair].decide.length);
   for (const d of g.decrees) if (!affairs(w2)[d.affair].carryOut.length) d.closed = true;
@@ -62079,15 +62190,15 @@ function change(w2, t, ctx) {
   if (g.censusDue === null && phaseOf(w2).offices.some((id2) => officeDef(w2, id2).term.kind === "every")) g.censusDue = nextCount(w2);
   const year3 = yearNow(w2), ahead = t.recordedAroundBCE !== null && year3 > t.recordedAroundBCE + 1;
   g.changes.push({ day: w2.day, from: then, to: t.to, ahead, lost: held });
-  ctx.report("politics", `${phaseOf(w2).name}`, `What went before has ended: ${before.name.replace(/^The /, "the ")}.${ahead ? ` Ahead of the record: the sources place this around ${t.recordedAroundBCE} BCE.` : ""} ${officesOf(w2, you(w2)).length ? `You are ${officesOf(w2, you(w2)).map((o2) => titleIn(w2, o2)).join(" and ")}.` : held.length ? "Your office went with it." : ""}`.trim(), "urgent");
+  ctx.report("politics", `${phaseOf(w2).name}`, `What went before has ended: ${before2.name.replace(/^The /, "the ")}.${ahead ? ` Ahead of the record: the sources place this around ${t.recordedAroundBCE} BCE.` : ""} ${officesOf(w2, you(w2)).length ? `You are ${officesOf(w2, you(w2)).map((o2) => titleIn(w2, o2)).join(" and ")}.` : held.length ? "Your office went with it." : ""}`.trim(), "urgent");
 }
 var cost = (w2, p2) => ({ budget: p2.budget * Math.max(1, Math.min(3, Math.floor(w2.treasury / Math.max(1, p2.budget * 6)))), limit: portion(w2, p2), days: p2.days });
 var portion = (w2, p2) => p2.grain && fit(Math.min(w2.grain / 2, w2.population * 2), p2.grain, p2.grain * 4);
 function programme(w2, ctx) {
-  const g = gov4(w2), seen2 = /* @__PURE__ */ new Set();
+  const g = gov4(w2), seen3 = /* @__PURE__ */ new Set();
   for (const [id2, list3] of Object.entries(g.offices)) for (const [i, h] of list3.entries()) {
-    if (h.holder === you(w2) || seen2.has(h.holder) || !inTown(w2, h.holder)) continue;
-    seen2.add(h.holder);
+    if (h.holder === you(w2) || seen3.has(h.holder) || !inTown(w2, h.holder)) continue;
+    seen3.add(h.holder);
     const p2 = personOf(w2, h.holder);
     if (!p2 || !officeDef(w2, id2).decides || p2.traits.includes("idle") && roll(w2, "idle", w2.day + i, 2)) continue;
     const wants = ["running", "rents", ...h.aims, "store", "stock", "dealers", "purchase", "hold", "levy", "watch", "trade", "water", "yards", "plots"].filter((x, k, all2) => all2.indexOf(x) === k);
@@ -62346,7 +62457,7 @@ function foresight(w2) {
   const held = stocks(w2), farms2 = w2.country.map((d) => ({ d, grain: d.grain, homes: sumHouseholds(d) })), a = { ...w2.constitution.arrivals };
   let stock4 = held.estates + held.jars, people3 = w2.population, day = null, lacking2 = 0, mouths = people3, homes2 = 0, relief = null;
   for (let m = 1; m <= AHEAD2; m++) {
-    const at4 = w2.day + m * MONTH, before = at4 - MONTH, reaped = Math.floor((at4 - harvestDay(w2)) / YEAR) > Math.floor((before - harvestDay(w2)) / YEAR);
+    const at4 = w2.day + m * MONTH, before2 = at4 - MONTH, reaped = Math.floor((at4 - harvestDay(w2)) / YEAR) > Math.floor((before2 - harvestDay(w2)) / YEAR);
     if (reaped) {
       if (day !== null) {
         relief = at4;
@@ -62375,7 +62486,7 @@ function foresight(w2) {
     stock4 -= eaten;
     const missing = need - sold - eaten;
     if (missing * 100 > need * HUNGRY) {
-      day ??= before;
+      day ??= before2;
       lacking2 += missing;
     }
     if (day === null || lacking2) {
@@ -62546,7 +62657,7 @@ function sack(w2, ctx, standing4) {
     ctx.report("region", "Placentia holds", `${foe} go round the walls for eleven days and cross the river to Cremona. This departs from the record: Livy has the town sacked and burned (31.10).`, "urgent");
     return;
   }
-  const before = w2.population, burnt = burn(w2, 65, need - have);
+  const before2 = w2.population, burnt = burn(w2, 65, need - have);
   for (const c3 of w2.cohorts) {
     const n2 = Math.floor(c3.count * 2 / (3 * lost));
     c3.count -= n2;
@@ -62564,11 +62675,11 @@ function sack(w2, ctx, standing4) {
   w2.treasury = Math.floor(w2.treasury / 5);
   const dead = w2.people.filter((p2) => !/^[hr]/.test(p2.id) && !p2.roles.includes("roman") && roll(w2, "sack-person", p2.id, 3 * lost) === 0);
   w2.people = w2.people.filter((p2) => !dead.includes(p2));
-  w2.constitution.arrivals.town += Math.floor(before / 24);
-  w2.constitution.arrivals.country += Math.floor(before / 12);
+  w2.constitution.arrivals.town += Math.floor(before2 / 24);
+  w2.constitution.arrivals.country += Math.floor(before2 / 12);
   ctx.refresh();
   w2.fate.warnings.push({ kind: "sacked", day: w2.day, text: `The town was taken with ${have} to set against ${need}`, person: null });
-  ctx.report("region", "Placentia is sacked", `${foe} have plundered and burned it: ${burnt} buildings are gone, and of ${before} people in the town ${w2.population} are left. ${ready === "leave" ? "Most of them had gone over the river in time, and watched it from there." : have < 20 ? "There was no wall worth the name." : "The walls were not enough."} (Livy 31.10.) Captives will be brought back when the praetor has beaten them (31.21).`, "urgent");
+  ctx.report("region", "Placentia is sacked", `${foe} have plundered and burned it: ${burnt} buildings are gone, and of ${before2} people in the town ${w2.population} are left. ${ready === "leave" ? "Most of them had gone over the river in time, and watched it from there." : have < 20 ? "There was no wall worth the name." : "The walls were not enough."} (Livy 31.10.) Captives will be brought back when the praetor has beaten them (31.21).`, "urgent");
   if (strikes(w2, "sacked").length >= 3) fall2(w2, "town", "sacked", "Hamilcar\u2019s Gauls took a town that nobody had made ready.", ctx);
 }
 function burn(w2, share4, worse) {
@@ -63549,9 +63660,9 @@ function anniversaries(w2, ctx) {
     if (!recalls(w2, p2.kind).includes(elapsed)) continue;
     const f = w2.factions[p2.faction], change2 = Math.sign(p2.mood) * (elapsed === 360 ? Math.abs(p2.mood) : 1);
     const reversed = p2.mood > 0 && (p2.kind === "harvest" && !w2.ration || p2.kind === "woodland" && !w2.conserve);
-    const before = f.support;
-    f.support = Math.max(0, Math.min(100, before + (reversed ? -1 : change2)));
-    ctx.report("politics", (reformed(w2) ? p2.name.replace(/ · \d+$/, "") + " of house " + p2.home : p2.name) + " remembers the hearing", p2.title + " \xB7 " + p2.answer + ". " + (reversed ? "You reversed the order. " : "") + f.name + " support " + before + " \u2192 " + f.support + ".");
+    const before2 = f.support;
+    f.support = Math.max(0, Math.min(100, before2 + (reversed ? -1 : change2)));
+    ctx.report("politics", (reformed(w2) ? p2.name.replace(/ · \d+$/, "") + " of house " + p2.home : p2.name) + " remembers the hearing", p2.title + " \xB7 " + p2.answer + ". " + (reversed ? "You reversed the order. " : "") + f.name + " support " + before2 + " \u2192 " + f.support + ".");
   }
   for (const note3 of r.notes) {
     if (note3.balance === 0 || note3.due > w2.day) continue;
@@ -63589,11 +63700,11 @@ function validateRoll(w2, check5, int10, record7) {
     record7(v2, "day home name born");
     check5(int10(v2.day, 0, w2.day) && int10(v2.home, 1, r.next - 1) && label(v2.name) && typeof v2.born === "boolean", "family record");
   }
-  const seen2 = /* @__PURE__ */ new Set();
+  const seen3 = /* @__PURE__ */ new Set();
   for (const m of r.market) {
     record7(m, "id group day need fed loan name why");
-    check5(!seen2.has(m.id) && int10(m.id, 1, r.next - 1) && int10(m.day, 0, w2.day) && int10(m.need, 1, 18) && int10(m.fed, 0, m.need) && int10(m.loan, 0) && [m.name, m.group, m.why].every(label), "market roll");
-    seen2.add(m.id);
+    check5(!seen3.has(m.id) && int10(m.id, 1, r.next - 1) && int10(m.day, 0, w2.day) && int10(m.need, 1, 18) && int10(m.fed, 0, m.need) && int10(m.loan, 0) && [m.name, m.group, m.why].every(label), "market roll");
+    seen3.add(m.id);
   }
   for (const p2 of r.pleas) {
     record7(p2, "kind title name home faction answer day mood");
@@ -63653,8 +63764,8 @@ function yieldOf(w2, affair) {
   if (!p2) return 70;
   return fit(72 + Math.floor(p2.skills[SKILL[affair]] * 2 / 5) + (p2.traits.includes("greedy") ? -22 : p2.traits.includes("idle") ? -14 : p2.traits.includes("honest") || p2.traits.includes("careful") ? 6 : 0), 40, 115);
 }
-var judged2 = (w2, fair, seen2) => {
-  w2.constitution.justice = fit(w2.constitution.justice + (fair > 0 ? seen2 ? 5 : 1 : fair * 5), 0, 100);
+var judged2 = (w2, fair, seen3) => {
+  w2.constitution.justice = fit(w2.constitution.justice + (fair > 0 ? seen3 ? 5 : 1 : fair * 5), 0, 100);
 };
 var lotsOpen = (w2) => !!w2.constitution && w2.constitution.regard.now >= 62 && openDecrees(w2, "lease", "plots").length > 0;
 var drawn = (w2) => w2.constitution ? fit((w2.constitution.regard.now - 52) * 4, 0, 200) : 100;
@@ -63699,7 +63810,7 @@ function regardMonth(w2, ctx) {
   ctx.refresh();
   if (w2.day % 90 === 0) {
     const worst = talk(w2)[0];
-    ctx.report("population", "Families leave the town", `${r.went} people have gone since the new year, to Rome or to their kin. ${worst.name}: ${worst.text}`, "significant");
+    ctx.report("population", "Families leave the town", `${counted(r.went, "person has", "people have")} gone since the new year, to Rome or to their kin. ${worst.name}: ${worst.text}`, "significant");
   }
 }
 function regardYear(w2, ctx) {
@@ -65543,10 +65654,10 @@ function executeRealm(w2, c3, ctx) {
       return;
     }
     case "realm.garrison": {
-      const before = r.garrison;
+      const before2 = r.garrison;
       r.garrison = c3.size;
       ctx.refresh?.();
-      report3("administration", c3.size > before ? "The garrison is reinforced" : "Men stood down", `${c3.size} men now stand guard. They eat ${Math.ceil(c3.size / 2)} grain a month and do no farm work.`);
+      report3("administration", c3.size > before2 ? "The garrison is reinforced" : "Men stood down", `${c3.size} men now stand guard. They eat ${Math.ceil(c3.size / 2)} grain a month and do no farm work.`);
       return;
     }
     case "realm.tumultus": {
@@ -66332,8 +66443,8 @@ function monthlyRealm(w2, ctx) {
 }
 function initializeTenants(w2) {
   if (!w2.society) return;
-  for (const [i, listed2] of (TENANT_FAMILIES[w2.geography?.placeId ?? w2.geography?.like] ?? TENANT_FAMILIES.default).entries()) {
-    const name6 = w2.options.constitutionRevision ? listed2.replace("Vesna", "Frema") : listed2;
+  for (const [i, listed3] of (TENANT_FAMILIES[w2.geography?.placeId ?? w2.geography?.like] ?? TENANT_FAMILIES.default).entries()) {
+    const name6 = w2.options.constitutionRevision ? listed3.replace("Vesna", "Frema") : listed3;
     const lease = w2.society.tenures.find((t) => t.estate === 3 + i), parent = w2.society.groups.find((g) => g.id === "g1");
     if (!lease || !parent || parent.count < 8) continue;
     const family2 = splitTenantFamily(w2, "g1", name6, 4 + i);
@@ -66431,8 +66542,8 @@ function adj(w2, t) {
   return out;
 }
 function access(w2) {
-  const starts = builtTiles(w2).filter((t) => functioning(t) && role2(w2, t) === "forum").flatMap((t) => [t.id, ...adj(w2, t).map((n2) => n2.id)]);
-  return connectedRoads(w2.map, starts);
+  const starts2 = builtTiles(w2).filter((t) => functioning(t) && role2(w2, t) === "forum").flatMap((t) => [t.id, ...adj(w2, t).map((n2) => n2.id)]);
+  return connectedRoads(w2.map, starts2);
 }
 function totalCommodity(w2, k) {
   const l = w2.logistics;
@@ -67269,16 +67380,16 @@ function unrestMonth(w2, ctx) {
   if (!u.stage && !angry) return;
   if (!u.stage) u.cause = a.cause;
   if (broken) u.promised = null;
-  const step4 = u.promised !== null ? 0 : broken && a.force > 20 ? 2 : angry ? 1 : a.force < 18 ? -2 : -1, before = u.stage;
-  u.stage = fit(before + step4, 0, Math.min(6, before + 2));
-  if (u.stage === before) return;
+  const step4 = u.promised !== null ? 0 : broken && a.force > 20 ? 2 : angry ? 1 : a.force < 18 ? -2 : -1, before2 = u.stage;
+  u.stage = fit(before2 + step4, 0, Math.min(6, before2 + 2));
+  if (u.stage === before2) return;
   u.since = w2.day;
   if (!u.stage) {
     ctx.report("politics", "The streets are quiet again", "People have gone back to complaining about the weather.");
     u.spokesman = null;
     return;
   }
-  if (u.stage < before) return;
+  if (u.stage < before2) return;
   const p2 = spokesman2(w2, u), why2 = causeWord(u);
   const TEXT = ["", `At the well they stop talking when your people come. It is about ${why2}.`, `Lamps were seen in a barn. ${p2.name} spoke, and nobody will say what he said.`, `Market fees and rents were not paid this month. ${p2.name} told them to wait. It is about ${why2}.`, `Three hundred people stand before the council house and do not shout. ${p2.name} is in front.`, "", ""];
   if (u.stage === 5) {
@@ -67902,7 +68013,7 @@ function news(w2, ctx) {
 function home(w2, ctx) {
   const m = w2.constitution.muster, back2 = m.named.filter((s) => s.state === "serving"), hurt = back2.filter((s, i) => roll(w2, "soldier-hurt", w2.day * 16 + i, 6) === 0);
   w2.constitution.muster = null;
-  ctx.report("politics", "The men come home", `Of those whose names you wrote down, ${back2.map((s) => s.name).join(", ") || "nobody"} ${back2.length === 1 ? "is" : "are"} back${m.lost ? `, and ${m.named.filter((s) => s.state === "dead").map((s) => s.name).join(" and ")} ${m.lost === 1 ? "is" : "are"} not` : ""}.${hurt.length ? ` ${hurt[0].name} walks with a stick.` : ""} They stand in the forum for a while, as if somebody had to dismiss them.`, "significant");
+  ctx.report("politics", "The men come home", `Of those whose names you wrote down, ${listed(back2.map((s) => s.name)) || "nobody"} ${back2.length === 1 ? "is" : "are"} back${m.lost ? `, and ${m.named.filter((s) => s.state === "dead").map((s) => s.name).join(" and ")} ${m.lost === 1 ? "is" : "are"} not` : ""}.${hurt.length ? ` ${hurt[0].name} walks with a stick.` : ""} They stand in the forum for a while, as if somebody had to dismiss them.`, "significant");
   if (m.lost && roll(w2, "pay-owed", w2.day, 2) === 0) ctx.open("pay-owed", { men: back2.length, soldier: (hurt[0] ?? back2[0])?.name ?? "A centurion" });
 }
 function musterDay(w2, ctx) {
@@ -68712,8 +68823,7 @@ var WORLD_MATTERS = Object.freeze({
       if (roll(w2, "wet-sacks", w2.day, 3) === 0) ctx.open("charge", { cause: "forty sacks sealed for the army" });
     } }),
     o("ask", "Ask the quaestor to lend the town forty", "", { present: true, fair: 1, leans: { labourers: 14, women: 6 }, effect: (w2) => {
-      w2.grain += 40;
-      w2.stats.grainLedger.imports += 40;
+      shipIn(w2, 40);
       w2.stats.imported += 40;
     } })
   ] }
@@ -69188,14 +69298,11 @@ var CALLERS = Object.freeze({
   ] })
 });
 
-// src/polity/matters-town.js
+// src/polity/tale-kit.js
 var at3 = (...ids) => (w2) => ids.includes(town(w2));
-var COSA = at3("cosa-197", "cosa-218");
-var COSA_197 = at3("cosa-197");
-var KESE = at3("tarraco-218", "tarraco-197");
-var SCIPIOS = at3("tarraco-218");
-var OSTIA4 = at3("ostia-240", "ostia-240-harbour", "ostia-218");
-var OSTIA_240 = at3("ostia-240", "ostia-240-harbour");
+var starts = (prefix) => (w2) => town(w2).startsWith(prefix);
+var before = (test, year3) => (w2) => test(w2) && yearNow(w2) > year3;
+var after2 = (test, year3) => (w2) => test(w2) && yearNow(w2) <= year3;
 var during = (test, bce, from, to) => (w2) => test(w2) && yearNow(w2) === bce && doy(w2) >= from && doy(w2) <= to;
 var season = (test, from, to) => (w2) => test(w2) && w2.day > 20 && doy(w2) >= from && doy(w2) <= to;
 var known2 = (w2, n2) => {
@@ -69219,7 +69326,1334 @@ var people2 = (w2, i, n2) => {
   const p2 = w2.settlement.realm.peoples[i];
   if (p2) p2.temper = fit(p2.temper + n2, 0, 100);
 };
+var household = (w2, n2) => {
+  for (const m of w2.familia.members) m.resentment = fit(m.resentment + n2, 0, 100);
+};
+var chest = (w2, n2) => {
+  w2.treasury = Math.max(0, w2.treasury + n2);
+};
 var free4 = (p2) => p2.condition !== "enslaved" && p2.sex === "m" && !p2.roles.includes("council");
+var plain3 = (p2) => free4(p2) && ["smallholders", "tenants", "labourers", "new", "veterans"].includes(p2.interest);
+var trader = (p2) => free4(p2) && ["traders", "freed"].includes(p2.interest);
+var widow = (p2) => p2.sex === "f" && p2.condition !== "enslaved";
+var seen2 = (claim) => [{ claim, seen: true }];
+
+// src/polity/matters-elsewhere.js
+var FREG = starts("fregellae-");
+var ALBA = starts("alba-");
+var PAES = starts("paestum-");
+var BRUN = starts("brundisium-");
+var PLAC = starts("placentia-");
+var ELSEWHERE2 = Object.freeze({
+  // ── Fregellae ──
+  "freg-samnites": tale({ affair: "admission", place: "The Liris bridge", when: season(FREG, 60, 200), who: plain3, source: "Livy 41.8: in 177 the Samnites and Paelignians complained at Rome that four thousand of their families had moved to Fregellae, and that they still had to send as many soldiers as before. The man at the bridge is invented.", scenes: [
+    { title: () => "They are coming down from the hills", text: (w2, c3, p2) => `This is the ninth cart this month. The man on it speaks Latin like somebody who has learned it at a market. ${p2.name} rents rooms to them, three to a room, and says that they are quiet people who pay in cheese.`, fallback: "They stay, and nobody writes them down.", options: [
+      o("write", "Have them written down as they are", "The clerk asks how one spells it. The man does not know either.", { fair: 1, leans: { labourers: 4, landed: -4 }, effect: (w2) => {
+        w2.constitution.arrivals.town += 12;
+        repute3(w2, 1);
+      } }),
+      o("quiet", "Let them stay, and do not write it down", "One hears weaving in the evenings, in streets where nobody used to weave.", { leans: { traders: 6, freed: 4 }, effect: (w2) => {
+        w2.constitution.arrivals.town += 8;
+      } }),
+      o("back", "Turn the carts round", "They camp on the other bank for three nights, with fires. On the fourth night it is dark there.", { leans: { labourers: 6, traders: -6 }, effect: (w2) => people2(w2, 0, -6) })
+    ] },
+    { after: (t) => t.was !== "back", wait: 260, title: () => "Two old men from the hills", text: { write: "They have walked for three days. Their village owes Rome forty soldiers, and has nineteen men left. The other twenty-one stand on your list, in the clerk\u2019s bad spelling. They would like to see it.", quiet: "They have walked for three days. Their village owes Rome forty soldiers, and has nineteen men left. They ask, very politely, whether anybody here has seen the others." }, options: [
+      o("show", "Show them where the others live", "There is a good deal of embracing, and then a good deal of shouting.", { fair: 1, effect: (w2) => {
+        people2(w2, 0, 10);
+        crowd3(w2, "traders", -3);
+      } }),
+      o("men", "Offer to send some of the soldiers yourselves", "They count on their fingers, and then they count again, and then one of them sits down.", { leans: { smallholders: -8, veterans: 4 }, effect: (w2) => {
+        people2(w2, 0, 14);
+        service2(w2, -3);
+        known2(w2, 2);
+      } }),
+      o("no", "Say that nobody here comes from the hills", "While you are saying it a woman calls a child in from the street, in their language.", { fair: -1, effect: (w2) => people2(w2, 0, -8) })
+    ] }
+  ] }),
+  "freg-bridge": tale({ affair: "works", place: "The Liris bridge", when: before(season(FREG, 0, 330), 190), who: (p2) => plain3(p2) || trader(p2), source: "Livy 26.9: in 211 the people of Fregellae broke down the bridges over the Liris to delay Hannibal. That somebody still has the timbers is invented.", scenes: [
+    { title: () => "He has the bridge in his barn", text: (w2, c3, p2) => `When Hannibal came everybody helped to break it down, and everybody took home what floated past. ${p2.name} has fourteen beams of it. The new bridge has a soft place in the middle, and he thinks that somebody ought to know.`, fallback: "He builds a stable with them.", options: [
+      o("buy", "Buy them back for the town \xB7 40 coins", "\u201CThey were yours before,\u201D he says, and takes the money.", { coins: 40, leans: { smallholders: 4, traders: 6 }, effect: (w2) => repute3(w2, 2) }),
+      o("ask", "Ask him to give them, in front of people", "He gives them. He tells the story at the bridge, to everybody who crosses it, for the rest of his life.", { effect: (w2, c3) => {
+        warm3(w2, c3, 6);
+        known2(w2, 1);
+      } }),
+      o("leave", "Let him keep them, he earned them", "The soft place gets softer. People walk round it, on the outside.", { effect: (w2, c3) => warm3(w2, c3, 8) })
+    ] }
+  ] }),
+  "freg-limbs": tale({ affair: "rites", place: "The healing god\u2019s hill", when: season(FREG, 20, 330), who: widow, source: "The sanctuary of Aesculapius above Fregellae and thousands of clay feet, hands and eyes given there are excavated. The woman is invented.", scenes: [
+    { title: () => "Where are all the feet to go?", text: (w2, c3, p2) => `The priest has had a pit dug behind the temple, because one cannot get in for feet. ${p2.name} has seen him throw her husband\u2019s down with the others. It was a good foot. It worked.`, fallback: "The pit is filled in, and she puts a flower on it.", options: [
+      o("pit", "Say that what lies in the pit is still the god\u2019s", "She thinks about it. \u201CThen he had better not mix them up,\u201D she says.", { effect: (w2, c3) => {
+        warm3(w2, c3, 3);
+        crowd3(w2, "women", 2);
+      } }),
+      o("shelf", "Have a shelf put up for the old ones \xB7 15 coins", "It is full on the first evening. She has put his in the middle, with the toes forward.", { coins: 15, effect: (w2, c3) => {
+        warm3(w2, c3, 10);
+        crowd3(w2, "women", 5);
+      } }),
+      o("sell", "Tell the priest to sell the space on the wall", "The rich feet hang at eye level now.", { leans: { women: -6, landed: 3 }, effect: (w2) => chest(w2, 30) })
+    ] }
+  ] }),
+  "freg-speaker": tale({ place: "Your door", when: during(FREG, 176, 0, 300), once: true, who: (p2) => p2.sex === "m" && p2.roles.includes("council") && p2.skills.speech > 40, source: "Cicero, Brutus 170, knew a speech that Lucius Papirius of Fregellae gave in the senate for the people of Fregellae and the Latin colonies, in the time of the elder Tiberius Gracchus. Who paid for his cloak is invented.", scenes: [
+    { title: () => "He is to speak before the senate", text: (w2, c3, p2) => `They want somebody who will stand up at Rome and say what it is like to be a Latin. ${p2.name} says that Papirius is the man for it. Papirius has the words, and no cloak in which one could say them there.`, fallback: "He borrows one. It is too long.", options: [
+      o("cloak", "Give him yours", "He speaks for an hour. They say that nobody coughed.", { effect: (w2) => {
+        rome(w2, 5);
+        known2(w2, 3);
+      } }),
+      o("words", "Read the speech first, and take out a page", "He looks for the page while he is speaking. One can hear the place where it was.", { effect: (w2) => rome(w2, 2) }),
+      o("not", "Say that Latins should not be too loud", "He goes all the same, in the wrong cloak, and does it well.", { effect: (w2) => {
+        rome(w2, 3);
+        known2(w2, -2);
+      } })
+    ] }
+  ] }),
+  "freg-frieze": tale({ place: "Your door", when: after2(season(FREG, 30, 320), 189), who: (p2) => free4(p2) && ["veterans", "landed", "freed", "traders"].includes(p2.interest), source: "Clay reliefs with battles of the wars in the East were found in a rich house at Fregellae. Who had them made, and with whose face, is not known.", scenes: [
+    { title: () => "Your face, with an elephant", text: (w2, c3, p2) => `${p2.name} works in clay. A man who fought at Magnesia has ordered the whole battle for his dining room, a hand high, all the way round. He needs a face for the king who runs away, and yours would suit him very well.`, fallback: "The king who runs away has his brother-in-law\u2019s face.", options: [
+      o("sit", "Sit for him", "It is a good likeness. Your friends ask you at dinner where you are running to.", { effect: (w2, c3) => {
+        warm3(w2, c3, 10);
+        known2(w2, 1);
+      } }),
+      o("general", "Only if you may be the general", "The general is taken, he says. The general is paying.", { effect: (w2, c3) => warm3(w2, c3, -2) }),
+      o("elephant", "Send him to the wool merchant, for the elephant", "The wool merchant is flattered. He has not been told everything.", { effect: (w2, c3) => {
+        warm3(w2, c3, 6);
+        crowd3(w2, "traders", 1);
+      } })
+    ] }
+  ] }),
+  // ── Alba Fucens ──
+  "alba-aequi": tale({ affair: "alarm", place: "The new wall", when: during(at3("alba-303"), 302, 20, 200), once: true, dated: true, source: "Livy 10.1: in 302 the Aequi, on whose land the colony stood, tried to storm it as if it were a citadel set over them, and the colonists threw them back themselves. What was said beforehand is invented.", scenes: [
+    { title: () => "It was their pasture", text: () => "Every morning there are more of them on the slope across the valley. They do not shout. They sit there with their dogs and look at the place where the wall is not finished. An old man of theirs has come as far as the ditch. He would like to know how long you mean to stay.", fallback: "He waits until noon. In the evening the slope is empty, and that is worse.", options: [
+      o("stay", "Say: for good", "He nods as if he had only wanted to hear it. Four days later they come, all at once, and the wall holds, because everybody is standing on it.", { leans: { veterans: 10, new: 8 }, effect: (w2) => {
+        known2(w2, 3);
+        people2(w2, 0, -10);
+      } }),
+      o("grass", "Offer them the summer grass above the lake", "He says that one cannot be given what is one\u2019s own. Some of them stay away all the same when the others come.", { fair: 1, leans: { smallholders: -6 }, effect: (w2) => people2(w2, 0, 6) }),
+      o("wall", "Ask him to dinner, and build until he has gone", "He eats slowly. By the time he gets up there is a gate where there had been a gap, and he laughs about it, once.", { leans: { veterans: 6, labourers: 4 }, effect: (w2) => {
+        stock(w2, "stone", -10);
+        known2(w2, 2);
+      } })
+    ] }
+  ] }),
+  "alba-king": tale({ affair: "spend", place: "The room under the hall", when: during(at3("alba-167"), 166, 0, 300), once: true, dated: true, source: "King Perseus of Macedon was held at Alba with his son Alexander until he died, about two years later (Livy 45.42; Diodorus 31.9; Plutarch, Aemilius 37). Diodorus has him at first in a hole for condemned men, until a senator objected.", scenes: [
+    { title: () => "The king has not eaten", text: () => "He lies in the room under the hall, nine paces long, with men who have killed people for a purse. The town has its orders from Rome, and there is nothing in them about food. The others give him some of theirs. They have offered him a sword as well, and a rope, whichever he likes.", facts: seen2("He has scratched a horse on the wall, very well."), fallback: "The jailer goes on as before.", options: [
+      o("move", "Bring him up into a decent room", "He walks up the steps by himself. At the top he stops, because of the light.", { fair: 1, leans: { veterans: -4, women: 6 }, effect: (w2) => {
+        known2(w2, 3);
+        rome(w2, 2);
+      } }),
+      o("write", "Write to Rome, and wait", "A senator has asked there what future ages are to say of them. It takes nineteen days until the answer comes.", { effect: (w2) => patron(w2, 5) }),
+      o("leave", "Say that the town did not choose its guest", "One of the murderers has given him his blanket.", { fair: -1, leans: { veterans: 4 } })
+    ] },
+    { after: () => true, wait: 420, title: () => "The king\u2019s son would like to learn something", text: () => "The father is dead. The guards cannot agree on how. The boy is called Alexander, like the other one. He turns small things on a lathe, better than anybody in the town, and he has learned Latin from the jailer. He asks whether the town could use a clerk.", options: [
+      o("clerk", "Give him a table among the clerks", "He writes the cleanest hand that the council has ever had. Strangers are told who it is only afterwards.", { effect: (w2) => {
+        known2(w2, 3);
+        repute3(w2, 3);
+      } }),
+      o("lathe", "Buy him a bench in the market", "Everybody has a bowl by the last of the Macedonians now. Nobody remembers what one paid for it.", { family: 15, effect: (w2) => {
+        crowd3(w2, "traders", 4);
+        known2(w2, 1);
+      } }),
+      o("guard", "Leave him where the senate has put him", "He goes on turning. The guards sell it.", { effect: (w2) => rome(w2, 1) })
+    ] }
+  ] }),
+  "alba-snakes": tale({ affair: "rites", place: "The market", when: season(ALBA, 40, 200), who: (p2) => plain3(p2), source: "The Marsi by the Fucine lake had a name as charmers and healers of snakes (Pliny, Natural History 7.15; Virgil, Aeneid 7.750). The man with the basket is invented.", scenes: [
+    { title: () => "The man with the basket", text: (w2, c3, p2) => `He comes from the lake, from the next people. There is something in his basket that he sings to. He heals bites, he says, and before he had come nobody had been bitten for years. Now it is two in a week. ${p2.name} would like you to look into the basket.`, facts: seen2("There are four of them. They have no teeth left."), fallback: "He stays until the feast, and goes when the money does.", options: [
+      o("song", "Let him sing, and pay him", "The second one who was bitten gets better. The first had been better already.", { family: 5, effect: (w2) => {
+        crowd3(w2, "women", 3);
+        people2(w2, 0, 4);
+      } }),
+      o("gate", "Take him to the gate, with his basket", "He goes without a word, and does not close the lid.", { leans: { smallholders: 4 }, effect: (w2) => people2(w2, 0, -4) }),
+      o("teeth", "Show the crowd what is in it", "For a moment nobody says anything. Then everybody has always known it.", { present: true, fair: 1, effect: (w2, c3) => {
+        warm3(w2, c3, 6);
+        known2(w2, 2);
+        people2(w2, 0, -2);
+      } })
+    ] }
+  ] }),
+  "alba-lake": tale({ affair: "lease", place: "The Fucine lake", when: season(ALBA, 10, 110), who: plain3, source: "The Fucine lake had no outlet that could be seen, and rose and fell by itself; Claudius drained part of it two centuries later (Strabo 5.3.13; Pliny 36.124). The field is invented.", scenes: [
+    { title: () => "The lake has taken it, the lake has given it", text: (w2, c3, p2) => `The water has gone back by two hundred paces. What is left is black, and one could plant spoons in it. ${p2.name} was the first to stand on it, with a stake in each hand. His neighbour points out that this used to be his fishing ground.`, fallback: "They both sow. One reaps.", options: [
+      o("first", "Whoever put in the stake may have it", "He has the best beans of the year. The lake has them the year after.", { effect: (w2, c3) => {
+        warm3(w2, c3, 10);
+        crowd3(w2, "traders", -2);
+      } }),
+      o("town", "It is the town\u2019s, and is let by the year", "Both of them bid. Neither would have paid so much to anybody but the other.", { leans: { landed: 5, smallholders: -3 }, effect: (w2) => chest(w2, 45) }),
+      o("fish", "Leave it to the reeds and the fishermen", "The water is back in the autumn. The fisherman rows across it very slowly, and looks at the stakes.", { effect: (w2, c3) => {
+        warm3(w2, c3, -6);
+        known2(w2, 1);
+      } })
+    ] }
+  ] }),
+  "alba-help": tale({ affair: "levy", place: "The forum", when: season(at3("alba-209"), 0, 300), who: (p2) => p2.interest === "veterans" || p2.interest === "old", source: "Appian, Hannibal 39: in 211, when Hannibal stood before Rome, two thousand men of Alba marched there with their weapons, and nobody had sent for them. That anybody has thanked them is not recorded.", scenes: [
+    { title: () => "Two years ago we went by ourselves", text: (w2, c3, p2) => `${p2.name} was one of the two thousand who went to Rome when Hannibal stood before the gate. Nobody had called them. Now there is a letter asking why Alba is behind with its men. He has come with the letter, and with his shield, and would like to know what he is to do with them.`, fallback: "He nails the letter to the inside of the shield.", options: [
+      o("read", "Have both read out in the forum, the letter and the names", "It is very quiet for the names. For the letter it is not quiet at all.", { leans: { veterans: 10, smallholders: 6 }, effect: (w2) => {
+        known2(w2, 3);
+        service2(w2, -3);
+      } }),
+      o("answer", "Answer Rome with the number: two thousand", "The answer comes in another hand, and is a good deal shorter.", { effect: (w2) => {
+        rome(w2, 3);
+        service2(w2, 2);
+      } }),
+      o("home", "Tell him that Rome forgets, and that he need not", "He hangs it over the door. The children knock on it.", { effect: (w2, c3) => {
+        warm3(w2, c3, 10);
+        owesYou2(w2, c3);
+      } })
+    ] }
+  ] }),
+  // ── Paestum ──
+  "paes-weep": tale({ affair: "rites", place: "The old sanctuary", when: season(PAES, 150, 200), who: (p2) => p2.interest === "earlier" || widow(p2) || p2.interest === "freed", source: "Aristoxenus, in Athenaeus 14.632: the Greeks of Paestum, whose language had changed with their masters, still met at one festival in the year, called their old names to mind, wept together, and went home. The stool is invented.", scenes: [
+    { title: () => "Once a year they weep", text: (w2, c3, p2) => `They come one by one, so that it does not look like a gathering. When it is dark they say the old names of the streets to each other, and the months, and what their grandfathers were called. Then they weep, and then they go home. ${p2.name} asks whether the watch could be somewhere else that evening.`, facts: seen2("An old man says a word, and nobody knows any more what it was for."), fallback: "They do it more quietly than last year.", options: [
+      o("watch", "Send the watch to the other gate", "In the morning there are lamps in the grass, very small ones, all burnt out.", { effect: (w2) => {
+        crowd3(w2, "earlier", 12);
+        known2(w2, 1);
+      } }),
+      o("sit", "Go, and sit at the back", "Somebody brings you a stool without asking. Nobody speaks to you. The next day they greet you, all of them.", { present: true, fair: 1, effect: (w2) => {
+        crowd3(w2, "earlier", 18);
+        known2(w2, 2);
+      } }),
+      o("forbid", "Say that there is one calendar in this town", "They weep at home. One hears it from the street, now that one knows.", { leans: { veterans: 4, new: 3 }, effect: (w2) => crowd3(w2, "earlier", -18) })
+    ] }
+  ] }),
+  "paes-bowls": tale({ affair: "foreign", place: "The treasury", when: during(at3("paestum-216"), 216, 5, 200), once: true, dated: true, source: "Livy 22.36: before Cannae envoys of Paestum brought golden bowls to Rome. They were thanked, and the gold was not accepted. Who had to carry them home again is invented.", scenes: [
+    { title: () => "Golden bowls", text: () => "Naples has sent forty to Rome, and had thirty-nine back, with thanks. Now everybody in the council is looking at the shelf where ours stand. They are the best thing that the town has. They were given to the goddess by people who could not write Latin.", fallback: "They are dusted, and stay where they are.", options: [
+      o("send", "Send all of them", "They come home on the same mules. Rome has thanked us, and has touched every one of them.", { leans: { old: 6, women: -4 }, effect: (w2) => {
+        rome(w2, 8);
+        repute3(w2, 3);
+      } }),
+      o("grain", "Send grain instead, which they will keep", "They keep it. The thanks are the same, word for word.", { grain: 120, effect: (w2) => {
+        rome(w2, 6);
+        service2(w2, 6);
+      } }),
+      o("one", "Send one, and say how much it weighs", "It comes back. With it comes a clerk, who would like to see the others.", { effect: (w2) => {
+        rome(w2, 2);
+        known2(w2, -1);
+      } })
+    ] }
+  ] }),
+  "paes-wall-tomb": tale({ affair: "justice", place: "The road to the river", when: season(PAES, 30, 330), who: plain3, source: "The painted tombs of the Lucanians round Paestum, with riders coming home and boxers, are excavated; many had been opened in antiquity. The ploughman is invented.", scenes: [
+    { title: () => "There is a rider under his field", text: (w2, c3, p2) => `The ox has gone in up to the knee. ${p2.name} has looked down with a lamp. There is a room, and on the wall a man rides home on a white horse, and a woman gives him something to drink. There is also a bronze belt. ${p2.He} has the belt with him.`, facts: seen2("She looks as if she had been waiting for a long time, and did not want to show it."), fallback: "He ploughs round it. The belt hangs on his own wall.", options: [
+      o("close", "Have him put it back, and close the slab", "He does it by himself, at night, because he does not want to be laughed at.", { effect: (w2, c3) => {
+        warm3(w2, c3, 4);
+        crowd3(w2, "earlier", 8);
+        known2(w2, 1);
+      } }),
+      o("belt", "Let him keep the belt, and close the slab", "He wears it at the feast. It is a little too narrow for people of today.", { effect: (w2, c3) => {
+        warm3(w2, c3, 10);
+        crowd3(w2, "earlier", -4);
+      } }),
+      o("show", "Let people look, one lamp at a time", "On the fourth day the horse has begun to flake. On the fifth you close it.", { effect: (w2) => {
+        repute3(w2, 2);
+        crowd3(w2, "women", 3);
+        crowd3(w2, "earlier", -3);
+      } })
+    ] }
+  ] }),
+  "paes-pool": tale({ affair: "rites", place: "The pool by the forum", when: season(PAES, 25, 60), who: widow, source: "A large pool with a platform lies beside the forum of the colony, built over the Greek market place. That women bathed a goddess there in spring, as at Rome on 1 April, is one explanation among several.", scenes: [
+    { title: () => "The goddess is to be bathed", text: (w2, c3, p2) => `Once a year they carry her down the ramp into the water, wash her, dry her and put her jewels on again. ${p2.name} has done it for twenty years. Now the boys of the drill ground say that the pool is theirs, and that they were swimming.`, fallback: "They bathe her before sunrise, while the boys are asleep.", options: [
+      o("day", "Give the women the day, and a rope across the street", "One hears singing, and splashing, and a good deal of laughter. Nobody has told the boys what there is to laugh about.", { effect: (w2, c3) => {
+        warm3(w2, c3, 8);
+        crowd3(w2, "women", 10);
+        crowd3(w2, "veterans", -2);
+      } }),
+      o("morning", "The women until noon, the boys afterwards", "At noon the boys find flowers on the water, and get out again rather quickly.", { effect: (w2) => {
+        crowd3(w2, "women", 4);
+        known2(w2, 1);
+      } }),
+      o("boys", "Say that a pool is for swimming", "She is bathed in a tub this year. It has not rained since, says somebody, every day.", { effect: (w2, c3) => {
+        warm3(w2, c3, -10);
+        crowd3(w2, "women", -10);
+      } })
+    ] }
+  ] }),
+  "paes-tax-stone": tale({ affair: "market", place: "The mint", when: season(PAES, 60, 300), who: trader, source: "Paestum went on striking small bronze of its own long after the other towns of Italy had stopped. That a neighbour refused it is invented.", scenes: [
+    { title: () => "Nobody takes it beyond the river", text: (w2, c3, p2) => `${p2.name} has been to the fair with a bag of our bronze and has come home with the same bag. There they weigh it, and laugh, and give it back. Here it is worth what the letters say. ${p2.He} holds one out to you, so that you can weigh it.`, facts: seen2("It is as light as a button. The goddess on it has no nose left."), fallback: "He pays his rent with it, and that is that.", options: [
+      o("take", "Say that the town takes it at its full worth", "So the town has it all by the autumn.", { fair: 1, leans: { labourers: 6, traders: 4 }, effect: (w2) => chest(w2, -25) }),
+      o("weigh", "Let everybody weigh as he likes", "There are two prices for everything now, and one more reason to shout.", { leans: { traders: 3, labourers: -6 } }),
+      o("new", "Have better ones struck, for the next fair \xB7 50 coins", "She has a nose again. She looks surprised.", { coins: 50, effect: (w2) => {
+        repute3(w2, 3);
+        crowd3(w2, "traders", 5);
+      } })
+    ] }
+  ] }),
+  // ── Brundisium ──
+  "brun-fleet": tale({ affair: "levy", place: "The inner harbour", when: during(at3("brundisium-244"), 229, 60, 200), once: true, dated: true, source: "Polybius 2.11: in 229 two hundred Roman ships sailed against the Illyrians, and the other consul gathered twenty thousand men on foot and two thousand horses at Brundisium to be taken across. What that did to the price of an onion is invented.", scenes: [
+    { title: () => "Twenty thousand, and their horses", text: () => "One can cross the harbour without wetting one\u2019s feet, so many hulls lie there. The consul is polite. He needs water for two thousand horses, straw, onions, and somewhere to put the horses while they are being afraid of the ships.", fallback: "They find what they need. One hears them finding it.", options: [
+      o("price", "Fix the price of straw and onions for the time", "It is kept until the evening. After that one pays the difference round the corner.", { leans: { labourers: 8, traders: -8 }, effect: (w2) => {
+        w2.price = Math.max(60, w2.price - 6);
+        known2(w2, 1);
+      } }),
+      o("free", "Let everybody sell as he can", "An onion costs as much as a hen. A hen is not to be had.", { leans: { traders: 12, labourers: -8 }, effect: (w2) => {
+        w2.price = Math.min(400, w2.price + 12);
+        chest(w2, 60);
+      } }),
+      o("wells", "Give the horses the lower wells, and keep the upper ones shut", "The horses drink them dry in six days. On the seventh there is wind, and they are gone.", { fair: 1, effect: (w2) => {
+        service2(w2, 6);
+        rome(w2, 4);
+      } })
+    ] }
+  ] }),
+  "brun-pacuvius": tale({ affair: "house", place: "Your door", when: season(at3("brundisium-200"), 20, 330), who: (p2) => free4(p2) || widow(p2), source: "Marcus Pacuvius, painter and later the greatest writer of tragedies at Rome, was born at Brundisium about 220, a nephew of Ennius (Pliny 35.19; Jerome). That anybody at home had asked him for a sign is invented.", scenes: [
+    { title: () => "A boy who paints", text: (w2, c3, p2) => `${p2.name} has a neighbour\u2019s boy with ${p2.him}, about twenty, with blue under his fingernails. He is called Pacuvius. He has painted a sea battle on the wall of a tavern, and one can hear it, people say. He wants to go to his uncle at Rome, who writes. His father has a place for him among the rope makers.`, fallback: "He goes one night. His father keeps the brushes.", options: [
+      o("money", "Give him the money for the road \xB7 20", "He forgets to thank you. He is looking at the colour of your wall.", { family: 20, effect: (w2) => known2(w2, 1) }),
+      o("wall", "Have him paint your dining room first", "It is Medea, just before. Your guests eat rather little.", { family: 30, effect: (w2, c3) => {
+        warm3(w2, c3, 6);
+        known2(w2, 2);
+      } }),
+      o("rope", "Talk to him about rope", "He listens to all of it. Later he uses it for a king who talks too much.", { effect: (w2, c3) => {
+        warm3(w2, c3, -4);
+        crowd3(w2, "traders", 2);
+      } })
+    ] }
+  ] }),
+  "brun-snails": tale({ affair: "market", place: "The outer harbour", when: season(BRUN, 0, 330), who: trader, source: "The good oysters of Brundisium were known at Rome (Pliny 9.169; 32.61). The quarrel is invented.", scenes: [
+    { title: () => "Whose oysters?", text: (w2, c3, p2) => `They have always sat there on the rocks, for anybody who does not mind wet knees. Now ${p2.name} has hung ropes between posts, and they sit on his ropes. A bucket of them has gone to Rome in wet straw, and the answer was an order for forty.`, fallback: "He puts a dog on a raft.", options: [
+      o("ropes", "What sits on his ropes is his", "There are more posts every week. The boats have to steer between them.", { leans: { traders: 8, labourers: -6 }, effect: (w2, c3) => {
+        warm3(w2, c3, 10);
+        chest(w2, 25);
+      } }),
+      o("rocks", "His ropes, but the rocks stay open to all", "He agrees at once. All the big ones are on the ropes by now.", { fair: 1, effect: (w2) => known2(w2, 2) }),
+      o("all", "The sea belongs to everybody", "Everybody takes them. By the winter there are ropes, and posts, and nothing on them.", { leans: { labourers: 6, traders: -8 } })
+    ] }
+  ] }),
+  "brun-bones": tale({ affair: "rites", place: "The beach outside", when: season(BRUN, 250, 340), who: plain3, source: "Bodies washed ashore, and what one owes them, are a common theme (Horace, Odes 1.28, for this very coast). The man is invented.", scenes: [
+    { title: () => "Seven, after the storm", text: (w2, c3, p2) => `They came from the other side; one can see it by the shoes. ${p2.name} has pulled them up above the line of the weed. One has a bag round his neck with nineteen silver coins in it, foreign ones. It is enough for seven graves, or for a cow.`, fallback: "He buries them by himself. Nobody asks about the bag.", options: [
+      o("graves", "Seven graves, out of the bag", "There is one coin left over. He puts it on the sand, and the sea takes it.", { fair: 1, effect: (w2, c3) => {
+        warm3(w2, c3, 6);
+        crowd3(w2, "women", 4);
+      } }),
+      o("cow", "One grave for all of them, and the cow is his", "It is a good cow. He calls her \u201CForeigner\u201D.", { effect: (w2, c3) => {
+        warm3(w2, c3, 12);
+        crowd3(w2, "women", -4);
+      } }),
+      o("post", "Put the bag up in the temple, in case somebody comes", "In the spring a woman comes, and counts to nineteen without opening it.", { effect: (w2) => {
+        known2(w2, 2);
+        repute3(w2, 3);
+      } })
+    ] }
+  ] }),
+  "brun-road": tale({ affair: "works", place: "The end of the road", when: season(BRUN, 60, 300), who: trader, source: "When the Appian Way reached Brundisium is not recorded: some time after the colony of 244, and it was a paved road only by stages. The innkeeper is invented.", scenes: [
+    { title: () => "Does it end here or there?", text: (w2, c3, p2) => `Rome has written that the road is to be measured to the sea. The surveyor has asked which sea: there are two arms of the harbour. ${p2.name} has an inn on the left one. He has also a brother-in-law, who has an inn on the right one, and has been to see you already.`, fallback: "The surveyor tosses a coin, and does not tell anybody.", options: [
+      o("left", "The left arm", "He has a new sign painted: \u201CAt the End\u201D.", { leans: { traders: 3 }, effect: (w2, c3) => {
+        warm3(w2, c3, 12);
+        owesYou2(w2, c3);
+      } }),
+      o("hill", "The hill between them, where the wind is", "Both innkeepers have further to carry. They have begun to speak to each other again.", { fair: 1, effect: (w2) => {
+        known2(w2, 2);
+        repute3(w2, 1);
+      } }),
+      o("sell", "Whoever pays for the last hundred paces of paving", "The brother-in-law pays. The paving is very good, and very narrow.", { effect: (w2, c3) => {
+        warm3(w2, c3, -10);
+        chest(w2, 50);
+      } })
+    ] }
+  ] }),
+  // ── Placentia ──
+  "plac-winter": tale({ affair: "spend", place: "The river gate", when: during(at3("placentia-218"), 218, 285, 345), once: true, dated: true, source: "Livy 21.56\u201357: after the defeat on the Trebia in December 218 what was left of the army reached Placentia in the snow, and was fed over the winter by boats on the Po. The door is invented.", scenes: [
+    { title: () => "They are coming across the river", text: () => "It is snowing. One sees them only when they are quite close. They had no breakfast yesterday, and then they stood in the river up to the chest, and then came the elephants. The gate has been barred since the evening. Nobody can say who else is out there.", fallback: "The sergeant opens on his own account.", options: [
+      o("open", "Open the gate, and light every fire", "They come in until morning. Many of them sit down by the fire and do not get up again.", { grain: 60, leans: { women: 8, soldiers: 14 }, effect: (w2) => {
+        service2(w2, 8);
+        known2(w2, 3);
+      } }),
+      o("count", "Open, and have each man called by his century", "It takes longer. Two are found who do not know the name of any centurion.", { effect: (w2) => {
+        service2(w2, 4);
+        known2(w2, 2);
+      } }),
+      o("wait", "Wait until there is light", "In the morning they are sitting along the wall. One takes them for the wall at first.", { fair: -1, effect: (w2) => {
+        service2(w2, -10);
+        crowd3(w2, "soldiers", -14);
+      } })
+    ] }
+  ] }),
+  "plac-emporium": tale({ affair: "alarm", place: "The landing on the Po", when: during(at3("placentia-218"), 217, 0, 60), once: true, dated: true, who: trader, source: "Livy 21.57: near Placentia there was a fortified trading post, full of supplies, which Hannibal tried to storm by night and where he was wounded. The merchant is invented.", scenes: [
+    { title: () => "Salt, bronze and a fever", text: (w2, c3, p2) => `${p2.name} has half of what he owns in the trading post up the river. Last night somebody tried the wall there with ladders. The garrison shouted so loudly that the consul heard it here. He says that their general was hit himself, and that it was only a thigh.`, fallback: "He goes by himself, with a boat and a lamp.", options: [
+      o("boats", "Send boats and bring the stores here", "Half of it is grain. The other half is his.", { effect: (w2, c3) => {
+        shipIn(w2, 90);
+        warm3(w2, c3, 12);
+      } }),
+      o("men", "Send thirty men to stand on that wall", "They come back with a cloak that has a good border, and a hole in it.", { leans: { veterans: 6, smallholders: -4 }, effect: (w2) => {
+        repute3(w2, 4);
+        known2(w2, 1);
+      } }),
+      o("leave", "Say that every wall needs its own people", "It holds until the spring. After that nobody writes from there.", { effect: (w2, c3) => warm3(w2, c3, -8) })
+    ] }
+  ] }),
+  "plac-home": tale({ affair: "admission", place: "The council", when: (w2) => PLAC(w2) && w2.day > 60 && doy(w2) >= 30 && doy(w2) <= 330 && (yearNow(w2) === 206 || yearNow(w2) <= 189), who: plain3, source: "Livy 28.11: in 206 Placentia and Cremona complained that most of their settlers had run away, and the consuls had the runaways looked for and sent back. The family is invented.", scenes: [
+    { title: () => "They have been brought back", text: (w2, c3, p2) => `Rome has had them looked for, and has sent them home: eleven families, on foot, with a clerk behind them. ${p2.name} used to be their neighbour. He has been ploughing their land since they left, and has moved the fence, because it stood in the way.`, fallback: "They sleep in the barn that used to be theirs.", options: [
+      o("fence", "Move the fence back", "He does it himself, post by post. The two do not look at each other. In the evening they both sit on it.", { fair: 1, leans: { new: 6, smallholders: -3 }, effect: (w2, c3) => warm3(w2, c3, -6) }),
+      o("other", "Give them other land, further out", "One can see the river from there, and the other bank, and who is on it.", { effect: (w2, c3) => {
+        warm3(w2, c3, 8);
+        crowd3(w2, "new", -5);
+        mood(w2, 0, 3);
+      } }),
+      o("half", "He keeps this harvest, they have the land after it", "He ploughs for them in the autumn without having been asked.", { fair: 1, effect: (w2) => {
+        known2(w2, 2);
+        mood(w2, 0, 2);
+      } })
+    ] }
+  ] }),
+  "plac-gaul": tale({ affair: "market", place: "The cattle market", when: season(PLAC, 60, 300), who: (p2) => p2.sex === "m" && p2.condition !== "enslaved", source: "Polybius 2.15 praises the cheapness of the plain of the Po: whole herds of pigs, fed on acorns, and inns where one does not ask what a thing costs but what one pays for the day. The Gaul is invented.", scenes: [
+    { title: () => "Three hundred pigs and one man", text: (w2, c3, p2) => `He is standing in the market with a gold ring round his neck, and round him there is nothing but pigs as far as the gate. He wants salt for them, a great deal of it, and no silver. ${p2.name} says that his father was one of those who came over the wall. He says also that they are very good pigs.`, fallback: "He drives them on to Cremona, where they ask fewer questions.", options: [
+      o("salt", "Trade the salt for the pigs", "There is ham in every chimney. He sends greetings in the autumn, and forty more.", { leans: { labourers: 8, traders: 4 }, effect: (w2) => {
+        shipIn(w2, 60);
+        people2(w2, 0, 10);
+      } }),
+      o("father", "Ask him about his father", "His father is dead. He was killed by yours, or by somebody who stood beside him. You drink on it.", { present: true, fair: 1, effect: (w2) => {
+        people2(w2, 0, 14);
+        known2(w2, 2);
+      } }),
+      o("gate", "Say that Gauls trade outside the gate", "It takes until night to get the pigs out again. Some never leave.", { leans: { veterans: 6 }, effect: (w2) => people2(w2, 0, -8) })
+    ], facts: seen2("He has nicked every ear with the same small mark. It is a good mark.") }
+  ] }),
+  "plac-liver": tale({ affair: "rites", place: "The altar", when: season(PLAC, 20, 330), who: (p2) => p2.roles.includes("council") || plain3(p2), source: "A bronze model of a sheep\u2019s liver, divided into fields with the names of gods in Etruscan, was found near Piacenza; it is about a century younger. The reader is invented.", scenes: [
+    { title: () => "He reads it from a bronze one", text: (w2, c3, p2) => `The man who reads the livers has come from the other side of the mountains, and has a bronze one with him to compare. It is full of small letters. By the bronze one there is a danger in the north. ${p2.name} says that there has been a danger in the north since there has been a north.`, facts: seen2("His thumb has worn one of the names away."), fallback: "The meat is eaten. It is tough.", options: [
+      o("watch", "Double the watch on the north side", "Nothing comes from the north. He writes that down as well.", { coins: 15, leans: { veterans: 4, women: 3 } }),
+      o("again", "Have another sheep brought", "The second liver is kinder. The owner of the sheep is not.", { family: 6, effect: (w2) => crowd3(w2, "women", 2) }),
+      o("learn", "Let him show you how it is done", "Each god has his field, like settlers. You recognise some neighbours.", { present: true, effect: (w2) => {
+        known2(w2, 2);
+        crowd3(w2, "old", 3);
+      } })
+    ] }
+  ] })
+});
+
+// src/polity/matters-provinces.js
+var AQUI = starts("aquileia-");
+var CART = starts("carteia-");
+var PUTE = starts("puteoli-");
+var NARB = starts("narbo-");
+var KART = starts("carthage-");
+var SINO = starts("sinope-");
+var LUGD = starts("lugdunum-");
+var PALM2 = starts("palma-");
+var AGYR = starts("agyrium-");
+var CORI = starts("corinth-");
+var NEW = at3("generated-citizen", "generated-latin", "generated-guard");
+var MATURE = at3("generated-mature");
+var VETERANS = at3("generated-caesarian");
+var POST = at3("generated-post");
+var GREEK2 = at3("generated-greek");
+var PROVINCES = Object.freeze({
+  // ── Aquileia ──
+  "aqui-gold": tale({ affair: "market", place: "The road to the mountains", when: after2(season(AQUI, 60, 240), 175), who: plain3, source: "Polybius, in Strabo 4.6.12: among the Taurisci above Aquileia gold lay two feet under the grass. Italians helped to dig, the price of gold fell by a third in all Italy within two months, and the Taurisci drove them out again. That was in his own time; it is told somewhat early here, and the digger is invented.", scenes: [
+    { title: () => "It lies under the grass", text: (w2, c3, p2) => `${p2.name} has been away for five weeks. ${p2.He} opens a hand, and there is a lump in it the size of a bean, yellow. They let one dig there, up at the Taurisci, for half of what one finds. Since this morning you cannot find anybody to mend a roof.`, fallback: "By the evening nineteen are on the road, with kitchen pans.", options: [
+      o("let", "Let them go", "The town is very quiet. The women bring in the hay.", { leans: { labourers: 8, landed: -10 }, effect: (w2) => {
+        chest(w2, 60);
+        mood(w2, 0, -4);
+      } }),
+      o("after", "After the harvest, and not before", "They reap as they have never reaped. On the last day the sickles are left lying in the field.", { fair: 1, leans: { landed: 8, labourers: -4 }, effect: (w2) => known2(w2, 1) }),
+      o("buy", "Buy the bean from him \xB7 30", "You keep it in a box. In two months it is worth twenty.", { family: 30, effect: (w2, c3) => warm3(w2, c3, 6) })
+    ] },
+    { after: () => true, wait: 90, title: () => "They have been sent home", text: () => "All of them are back on one day, without their pans. The Taurisci have noticed what gold is worth when everybody has some, and have closed the hill. They want to sell it themselves from now on. Two of our people have stayed up there, under a tree.", options: [
+      o("war", "Write to Rome that Romans have been killed", "Rome writes back that they were not Romans.", { leans: { veterans: 6 }, effect: (w2) => people2(w2, 0, -12) }),
+      o("trade", "Send somebody with wine, and buy", "It costs more than when one dug it. But one comes home.", { leans: { traders: 10 }, effect: (w2) => {
+        people2(w2, 0, 10);
+        chest(w2, 30);
+      } }),
+      o("tree", "Ask for the two under the tree", "They bring them down themselves, on a sledge, with green branches.", { fair: 1, effect: (w2) => {
+        people2(w2, 0, 6);
+        known2(w2, 2);
+      } })
+    ] }
+  ] }),
+  "aqui-wall": tale({ affair: "works", place: "The north side", when: during(at3("aquileia-181", "aquileia-169"), 171, 0, 200), once: true, dated: true, source: "Livy 43.1: in 171 envoys of Aquileia complained that their colony was new and weak and not yet safely walled, between Histrians and Illyrians. The senate asked whether the consul Cassius should see to it, and learned from them that he had marched off towards Macedonia through the mountains.", scenes: [
+    { title: () => "Is the consul with you?", text: () => "We have asked Rome for a wall. Rome asks back whether the consul could not do it, since he is here with an army. But he is not here. He took guides, and corn for thirty days, and went off to the east through the mountains, and told nobody. Perhaps one ought to mention that.", fallback: "Somebody else mentions it.", options: [
+      o("tell", "Write what you have seen, day by day", "In the senate somebody reads it aloud twice. Three men are sent after him, and ride day and night.", { fair: 1, effect: (w2) => {
+        rome(w2, 10);
+        known2(w2, 3);
+      } }),
+      o("hint", "Write that you miss him", "They understand it at the third reading.", { effect: (w2) => rome(w2, 5) }),
+      o("wall", "Write only about the wall", "You get an answer about the wall. It is long, and there is no stone in it.", { effect: (w2) => {
+        service2(w2, 2);
+        stock(w2, "stone", 30);
+      } })
+    ] }
+  ] }),
+  "aqui-amber": tale({ affair: "market", place: "The river quay", when: season(AQUI, 40, 280), who: trader, source: "Amber came down to the head of the Adriatic from the Baltic; the great workshops of Aquileia are later (Pliny 37.43\u201345). The fly is invented.", scenes: [
+    { title: () => "There is a fly in it", text: (w2, c3, p2) => `The man has walked for seventy days. He has a sack of it, brown and dirty, like something that one sweeps up. ${p2.name} has rubbed one piece on a sleeve and held it to the light. A fly sits in it, with all its legs. The man had meant to throw that one away.`, facts: seen2("He has sewn six more into his belt, all with something in them."), fallback: "They come to terms without you, by nodding.", options: [
+      o("tell", "Tell the man what it is worth", "He looks at the fly, and at you, and sits down. Next year four of them come.", { fair: 1, leans: { traders: -4 }, effect: (w2) => {
+        people2(w2, 0, 12);
+        known2(w2, 2);
+      } }),
+      o("buy", "Buy the whole sack from him, at his price", "He is content. It takes three evenings to look through it.", { leans: { traders: 6 }, effect: (w2, c3) => {
+        warm3(w2, c3, 8);
+        chest(w2, 25);
+      } }),
+      o("belt", "Ask what he has in his belt", "He laughs, and shows you. He had only wanted to see who would ask.", { present: true, effect: (w2) => {
+        people2(w2, 0, 8);
+        known2(w2, 1);
+      } })
+    ] }
+  ] }),
+  "aqui-gauls": tale({ affair: "lease", place: "Empty farms by the woods", when: season(AQUI, 30, 300), who: (p2) => ["old", "landed", "veterans", "smallholders"].includes(p2.interest) && p2.condition !== "enslaved" && p2.sex === "m", source: "Livy 39.22 and 39.54\u201355: in 186 twelve thousand Gauls crossed the Alps in peace and began to build a town near the later Aquileia. In 183 they were disarmed and sent home. That a hearth of theirs was found again is invented.", scenes: [
+    { title: () => "Somebody has lived here before", text: (w2, c3, p2) => `${p2.name} was digging for a fence. There is a floor, burnt hard, and a ring of stones, and a child\u2019s spoon. They were here for three years. They had only wanted a place that was empty, and had not harmed anybody. Then somebody came and explained to them that it was not empty.`, facts: seen2("Beside the hearth somebody has planted apple trees, in a row. They bear."), fallback: "He puts the fence through the middle.", options: [
+      o("trees", "Leave the trees to whoever passes", "In the autumn there are baskets under them. Nobody says whose.", { effect: (w2) => {
+        people2(w2, 0, 8);
+        known2(w2, 1);
+      } }),
+      o("fence", "Say that a floor is a good thing to build on", "He has the driest barn for miles.", { effect: (w2, c3) => warm3(w2, c3, 8) }),
+      o("spoon", "Ask him for the spoon", "It lies on your table for a while. Then somebody clears it away.", { family: 1, effect: () => {
+      } })
+    ] }
+  ] }),
+  "aqui-horsemen": tale({ affair: "census", place: "The council", when: season(AQUI, 60, 320), who: (p2) => p2.interest === "veterans" || p2.interest === "smallholders", source: "Livy 40.34: at Aquileia a foot soldier had fifty iugera, a centurion a hundred, a horseman a hundred and forty. The horse is invented.", scenes: [
+    { title: () => "The horse is dead", text: (w2, c3, p2) => `${p2.name} has a hundred and forty iugera, because he is a horseman. For three years he has had no horse. His neighbour has fifty and two sound feet, and has worked it out on the barn door with a piece of coal.`, fallback: "It rains, and the sum is gone.", options: [
+      o("horse", "Give him a year to buy one", "He buys one. It is nineteen years old, and may be looked at on feast days.", { effect: (w2, c3) => {
+        warm3(w2, c3, 6);
+        crowd3(w2, "smallholders", -3);
+      } }),
+      o("land", "Take back ninety, for somebody who has nothing", "He goes on greeting you, on foot.", { fair: 1, leans: { new: 10, veterans: -8 }, effect: (w2, c3) => warm3(w2, c3, -16) }),
+      o("past", "Say that it was given for what he had done", "He says to everybody that you have understood it. The neighbour buys another piece of coal.", { leans: { veterans: 8, smallholders: -5 } })
+    ] }
+  ] }),
+  // ── Carteia ──
+  "cart-beast": tale({ affair: "market", place: "The fish tanks", when: after2(season(CART, 60, 260), 171), who: trader, source: "Pliny 9.92, from Trebius Niger, who was in Spain with Lucullus about 150: at Carteia a huge polyp climbed out of the sea by way of a tree and robbed the open tanks of the salters at night, until the dogs found it. Its head is said to have been as large as a cask of ninety jars. The night watch is invented.", scenes: [
+    { title: () => "Something comes out of the sea at night", text: (w2, c3, p2) => `Every morning a tank is empty. ${p2.name} has put up a fence, and it has climbed over the fence, by the tree. The dogs have been at it. They have no wounds, but they smell so badly that nobody lets them in. He asks for ten men with tridents.`, facts: seen2("There are marks on the tree, round ones, as big as a plate, up to the first fork."), fallback: "It comes until the tanks are empty, and then it does not come any more.", options: [
+      o("men", "Give him the men", "It takes until morning. They bring you one arm, on two poles. It is longer than your table.", { leans: { traders: 8 }, effect: (w2, c3) => {
+        warm3(w2, c3, 10);
+        repute3(w2, 4);
+      } }),
+      o("tree", "Have the tree cut down", "It is as simple as that. He is a little disappointed.", { effect: (w2, c3) => {
+        warm3(w2, c3, 4);
+        known2(w2, 2);
+      } }),
+      o("watch", "Sit up with him, and look", "About midnight two of the round marks open. They are eyes.", { present: true, effect: (w2, c3) => {
+        warm3(w2, c3, 14);
+        known2(w2, 3);
+      } })
+    ] }
+  ] }),
+  "cart-mothers": tale({ affair: "census", place: "The council", when: season(CART, 20, 300), who: widow, source: "Livy 43.3: in 171 more than four thousand sons of Roman soldiers and Spanish women, between whom there was no lawful marriage, asked for a town, and Carteia became a Latin colony, called that of the freedmen. The mothers are not mentioned again. This one is invented.", scenes: [
+    { title: () => "What is she?", text: (w2, c3, p2) => `The sons are on the list. The fathers, where they are still alive, are Romans. ${p2.name} has asked the clerk what she is to be called, and he has looked through both lists and then under the table. She has cooked for this colony since before there was one.`, fallback: "He leaves a gap, and means to ask.", options: [
+      o("write", "Write her down after her son", "She has it read to her. \u201CSo he has borne me,\u201D she says.", { effect: (w2, c3) => {
+        warm3(w2, c3, 4);
+        crowd3(w2, "women", 3);
+      } }),
+      o("own", "Open a third list", "By the evening there are two hundred names on it. The clerk has given up spelling them.", { fair: 1, leans: { women: 14, veterans: -4, earlier: 6 }, effect: (w2) => known2(w2, 2) }),
+      o("law", "Say that the senate\u2019s letter says nothing about it", "She says that she cannot read, but that she had thought so.", { effect: (w2, c3) => {
+        warm3(w2, c3, -10);
+        crowd3(w2, "women", -6);
+      } })
+    ] }
+  ] }),
+  "cart-tunny": tale({ affair: "market", place: "The beach", when: season(CART, 70, 130), who: plain3, source: "Tunny are caught in the strait in early summer as they pass; Strabo 3.1.7 and 3.2.7 praises the fish of this coast, and Carteia put a fisherman on its coins. The man on the tower is invented.", scenes: [
+    { title: () => "He has shouted too soon", text: (w2, c3, p2) => `All spring ${p2.name} sits on the tower and looks at the water, and when it turns dark he shouts. Yesterday he shouted, sixty boats went out, and it was a cloud. Today it was not a cloud. Nobody went.`, fallback: "Somebody else climbs up. He is short-sighted.", options: [
+      o("stay", "Leave him up there", "On the ninth day the sea is black, and he shouts so that one hears it in the forum. They are still salting at the new moon.", { effect: (w2, c3) => {
+        warm3(w2, c3, 14);
+        shipIn(w2, 70);
+      } }),
+      o("two", "Put a second man beside him", "They argue. While they are arguing the fish go by.", { leans: { labourers: 3 } }),
+      o("down", "Bring him down", "He looks at the sea from below now, and is always right.", { effect: (w2, c3) => {
+        warm3(w2, c3, -10);
+        known2(w2, -1);
+      } })
+    ] }
+  ] }),
+  "cart-lusitanians": tale({ affair: "alarm", place: "The road inland", when: (w2) => after2(season(CART, 60, 250), 156)(w2), who: (p2) => plain3(p2) || trader(p2), source: "Appian, Iberian Wars 56\u201358: from 155 the Lusitanians raided the south of Spain down to the strait, and some crossed it. That they halted at Carteia then is invented.", scenes: [
+    { title: () => "They want to cross", text: (w2, c3, p2) => `They have left the town alone. They are sitting on the beach beside it, a thousand or more, with everything that they have taken from other people, and are looking across. ${p2.name} has eight boats. They have asked him what he charges.`, fallback: "He names a price, and does not tell you which.", options: [
+      o("row", "Let him row them over", "It takes four days. On the last evening the beach is empty, and very dirty.", { leans: { traders: 6, veterans: -8 }, effect: (w2) => {
+        chest(w2, 40);
+        service2(w2, -5);
+      } }),
+      o("pull", "Have every boat drawn inside the wall", "They wait for three days. Then they go back the way they came, and pay themselves for the waiting.", { leans: { veterans: 6 }, effect: (w2) => {
+        service2(w2, 5);
+        mood(w2, 0, -10);
+      } }),
+      o("letter", "Let him begin slowly, and write to the praetor", "He is very slow. On the third day there is dust on the road.", { fair: 1, effect: (w2, c3) => {
+        service2(w2, 10);
+        warm3(w2, c3, 6);
+        known2(w2, 2);
+      } })
+    ] }
+  ] }),
+  "cart-purple": tale({ affair: "works", place: "Down the wind", when: season(CART, 200, 320), who: trader, source: "Strabo 3.1.7 and 3.2.7: whelks and purple shells of this coast that hold ten cups. The smell of dye works is a commonplace. The dyer is invented.", scenes: [
+    { title: () => "It is purple only at the end", text: (w2, c3, p2) => `Up to then it is something else. ${p2.name} has forty thousand shells rotting in the sun, and when the wind is in the west they shut the windows in the council. He has brought you a thread, to show what it is all for.`, facts: seen2("In the shade it is black. In the sun it burns."), fallback: "The wind turns. It turns back again.", options: [
+      o("point", "Send him out to the point \xB7 20 coins", "The gulls go with him.", { coins: 20, effect: (w2, c3) => {
+        warm3(w2, c3, 6);
+        crowd3(w2, "women", 4);
+      } }),
+      o("stay", "Let him stay, and pay for it", "He pays. The council meets out of doors.", { leans: { women: -6, traders: 4 }, effect: (w2) => chest(w2, 45) }),
+      o("hem", "Let him stay, if the priestess gets her hem", "She wears it at the feast. She stands down the wind.", { leans: { women: 5 }, effect: (w2, c3) => warm3(w2, c3, 8) })
+    ] }
+  ] }),
+  // ── Puteoli ──
+  "pute-scipio": tale({ affair: "alarm", place: "The road to Liternum", when: during(PUTE, 184, 60, 300), once: true, dated: true, who: (p2) => plain3(p2) || trader(p2), source: "Valerius Maximus 2.10.2: when Scipio Africanus lived retired at Liternum, up the coast, some captains of pirates came to his house. He thought that they had come to rob him. They laid down their arms, kissed his hand, left gifts at the door, and went away glad to have seen him. That Puteoli was asked for help is invented.", scenes: [
+    { title: () => "Pirates at Scipio\u2019s door", text: (w2, c3, p2) => `${p2.name} has come running from Liternum. There are four captains before the old man\u2019s house, armed, with their crews. He has put his slaves on the roof. If one started now, one could be there by the evening, with forty men.`, fallback: "By the time somebody has decided it is over.", options: [
+      o("go", "Go, with forty men", "You meet them coming back. They are walking in the ditch, to leave the road to you, and one of them has been crying.", { leans: { veterans: 8 }, effect: (w2) => {
+        known2(w2, 2);
+        patron(w2, 6);
+      } }),
+      o("one", "Send one man, to look first", "He says that they have hung wreaths on the doorposts, as at a temple. He has brought a leaf.", { effect: (w2) => {
+        known2(w2, 1);
+        rome(w2, 2);
+      } }),
+      o("stay", "Say that Scipio has seen worse", "So he has. He is said to have told the story to everybody, and to have mentioned who had not come.", { effect: (w2) => {
+        patron(w2, -4);
+      } })
+    ] }
+  ] }),
+  "pute-dust": tale({ affair: "works", place: "The hill above the harbour", when: season(PUTE, 60, 320), who: trader, source: "The volcanic earth of Puteoli makes mortar that sets under water (Vitruvius 2.6; 5.12). Harbour works of that kind are certain only from the second century on. The builder is invented.", scenes: [
+    { title: () => "It has gone hard under water", text: (w2, c3, p2) => `${p2.name} has dropped a bucket of mortar into the harbour, and was sorry about the bucket. This morning he has pulled it up. It is a stone now, in the shape of a bucket. He had taken the grey earth from the hill, because the sand was finished. He has put it on your table, wet.`, fallback: "He uses it as an anchor.", options: [
+      o("try", "Let him try it on the landing \xB7 30 coins", "The first pier stands crooked. It does stand.", { coins: 30, leans: { traders: 8 }, effect: (w2) => {
+        repute3(w2, 4);
+        stock(w2, "stone", 25);
+      } }),
+      o("hill", "Put a fence round the hill first", "It is only earth, people say. By next year nobody says it.", { effect: (w2) => {
+        chest(w2, 40);
+        crowd3(w2, "traders", -4);
+      } }),
+      o("table", "Keep the bucket", "It holds your door open. Strangers knock on it.", { effect: (w2, c3) => {
+        warm3(w2, c3, 5);
+      } })
+    ] }
+  ] }),
+  "pute-customs": tale({ affair: "market", place: "The customs house", when: before(season(PUTE, 60, 290), 150), who: trader, source: "Rome let the customs of Puteoli by contract from 199 (Livy 32.7), before there was a colony. The jar is invented.", scenes: [
+    { title: () => "What is in the jar?", text: (w2, c3, p2) => `Rome\u2019s man takes a fortieth of everything that goes over the quay. ${p2.name} says that this is his grandmother. Rome\u2019s man says that nobody has a grandmother who weighs so much. The jar is sealed with the family\u2019s ring.`, facts: seen2("He has put it down very carefully. It clinked."), fallback: "It stands on the quay for nine days. People take off their hats to it.", options: [
+      o("open", "Have it opened, with a priest there", "It is his grandmother. She is lying on a good deal of silver.", { fair: 1, effect: (w2, c3) => {
+        warm3(w2, c3, -10);
+        rome(w2, 3);
+      } }),
+      o("swear", "Let him swear by her", "He swears, and goes pale, and carries her home by himself.", { effect: (w2, c3) => {
+        warm3(w2, c3, 8);
+      } }),
+      o("pay", "Let her pay a fortieth of what she weighs", "Everybody laughs, he the loudest. He pays rather quickly.", { effect: (w2) => {
+        known2(w2, 2);
+        crowd3(w2, "traders", 3);
+        chest(w2, 12);
+      } })
+    ] }
+  ] }),
+  "pute-deserted": tale({ affair: "admission", place: "The council", when: during(PUTE, 186, 0, 300), once: true, dated: true, source: "Livy 39.23: in 186 the consul Postumius reported that two of the young coast colonies, Sipontum and Buxentum, were deserted, and new settlers had to be written down for them. That Puteoli was asked how many it still had is invented.", scenes: [
+    { title: () => "How many are you still?", text: () => "A consul has ridden round the coast, and has found two colonies with nobody in them: a wall, a gate, and goats. Now each of the others is to say how many it still has. Three hundred came here eight years ago. The clerk has counted twice, and would rather not say it aloud.", fallback: "He writes three hundred, and goes to lie down.", options: [
+      o("true", "Send the true number", "Two hundred and twelve. Rome is surprised that there are so many.", { fair: 1, effect: (w2) => {
+        rome(w2, 6);
+        w2.constitution.arrivals.town += 15;
+      } }),
+      o("round", "Count the wives\u2019 brothers as well", "It comes to three hundred and four. Four are taken out again, so that it looks honest.", { fair: -1, effect: (w2) => {
+        rome(w2, 3);
+      } }),
+      o("why", "Ask those who are packing why they go", "There is work at the harbour, they say, but no land. One has not known that they were packing.", { effect: (w2) => {
+        known2(w2, 2);
+        crowd3(w2, "smallholders", 6);
+      } })
+    ] }
+  ] }),
+  "pute-steam": tale({ affair: "works", place: "The hot field", when: season(PUTE, 0, 340), who: widow, source: "Sulphur and hot springs behind Puteoli (Strabo 5.4.6, who has the earth there full of fire). The bath of the poor is invented.", scenes: [
+    { title: () => "The hill is warm", text: (w2, c3, p2) => `${p2.name} has dug a hole behind the town, where the ground smokes, and sits in it up to the neck. Her knees have not hurt since. Now others sit there as well, in the evenings, a dozen of them, and somebody has begun to take money for the towels.`, fallback: "He puts up a hut, and a sign.", options: [
+      o("free", "Say that the ground belongs to nobody", "One hears them laughing in the dark. The councillors come after the ninth hour, one by one.", { leans: { labourers: 6, women: 8 }, effect: (w2) => known2(w2, 1) }),
+      o("build", "Have a proper basin made \xB7 45 coins", "It smells of eggs, and strangers come for it.", { coins: 45, effect: (w2) => {
+        repute3(w2, 5);
+        crowd3(w2, "women", 5);
+      } }),
+      o("let", "Let the place to the man with the towels", "He has a second hole dug, for better people. It is not so warm.", { effect: (w2, c3) => {
+        chest(w2, 35);
+        warm3(w2, c3, -8);
+      } })
+    ] }
+  ] }),
+  // ── Narbo ──
+  "narb-wine": tale({ affair: "market", place: "The river quay", when: season(NARB, 200, 330), who: trader, source: "Diodorus 5.26: Italian merchants brought wine up the rivers of Gaul, and for one jar they were given a slave. The boy is invented.", scenes: [
+    { title: () => "A boy for a jar", text: (w2, c3, p2) => `${p2.name} is back from the interior with an empty boat and a boy of nine. They drink it there without water, he says, and fall asleep, or fight. For the last jar somebody gave him this one. It was a middling jar. He does not know what to do with him; he had only been polite.`, facts: seen2("The boy is looking at the jars on the quay. He is counting them."), fallback: "He sells him down the coast.", options: [
+      o("home", "Send him back with the next boat", "His uncle is not pleased. He had finished the jar long ago.", { fair: 1, effect: (w2) => {
+        people2(w2, 0, 10);
+        known2(w2, 2);
+      } }),
+      o("take", "Take him into your house", "He eats, and does not say anything. In the spring he says a whole sentence, in Latin, to the dog.", { family: 12, effect: (w2, c3) => {
+        warm3(w2, c3, 8);
+        household(w2, -4);
+      } }),
+      o("keep", "Say that he has bought him", "He carries the boat\u2019s papers by now, and is quick. He has not laughed yet.", { effect: (w2, c3) => {
+        warm3(w2, c3, 6);
+        household(w2, 6);
+      } })
+    ] }
+  ] }),
+  "narb-massalia": tale({ affair: "foreign", place: "The lagoon", when: before(season(NARB, 40, 280), 60), who: trader, source: "Narbo took over much of the trade that had gone through Massalia (Strabo 4.1.6; 4.1.12). The pilot is invented.", scenes: [
+    { title: () => "He has forgotten the channel", text: (w2, c3, p2) => `The pilots of the lagoon have learned their trade from Massalia. Now three of our ships have sat on the mud in one month, always with the same man at the rudder, and always when one from Massalia was waiting outside. ${p2.name} says that he used to know the way in his sleep.`, fallback: "The next one sits there until the autumn rain.", options: [
+      o("ask", "Ask him over a jug who pays him", "He tells you after the second one. It is not much. He is almost ashamed of the sum.", { fair: 1, effect: (w2) => {
+        known2(w2, 2);
+        crowd3(w2, "traders", 5);
+      } }),
+      o("poles", "Have poles set along the channel \xB7 25 coins", "Any fool can find it now. Some of them come from Massalia.", { coins: 25, leans: { traders: 10 }, effect: (w2) => repute3(w2, 3) }),
+      o("more", "Pay him more", "He knows the way again. In Massalia somebody is working out a new sum.", { family: 15, effect: (w2, c3) => warm3(w2, c3, 5) })
+    ] }
+  ] }),
+  "narb-cimbri": tale({ affair: "alarm", place: "The gate to the east", when: during(at3("narbo-118"), 105, 215, 300), once: true, dated: true, source: "On 6 October 105 two Roman armies were destroyed by the Cimbri near Arausio on the Rh\xF4ne, six or seven days from Narbo (Livy, Periochae 67; Plutarch, Lucullus 27, for the day). The Cimbri then went to Spain. The man on the mule is invented.", scenes: [
+    { title: () => "There were two armies", text: () => "Yesterday there were two armies on the Rh\xF4ne. A man has come in on a mule, without a saddle and without a shield. The generals could not bear each other, he says, and had two camps. He has slept in neither. They hang the prisoners in the trees, and throw the gold into the river. He does not know which way they will go now.", fallback: "People go, with beds on their backs, and come back in the evening because it rains.", options: [
+      o("wall", "Shut the gates, and count everybody who can stand", "Six hundred and eleven. They come near enough to be heard: carts, for a day and a night. Then they are past, towards the Pyrenees.", { fair: 1, leans: { veterans: 12, women: 4 }, effect: (w2) => {
+        known2(w2, 4);
+        repute3(w2, 5);
+      } }),
+      o("ships", "Send the children out on the ships", "They lie in the lagoon for nine days, and all of them are sick. Nobody is missing.", { effect: (w2) => {
+        crowd3(w2, "women", 14);
+        known2(w2, 2);
+      } }),
+      o("grain", "Put grain and cattle on the road, a day out", "It is gone in the morning. They have left something in return: a cauldron, very beautiful, with a hole in it.", { grain: 150, effect: (w2) => {
+        mood(w2, 0, 8);
+        rome(w2, -2);
+      } })
+    ] }
+  ] }),
+  "narb-toga": tale({ affair: "census", place: "The forum", when: season(at3("narbo-45"), 275, 335), who: (p2) => p2.interest === "earlier" || p2.interest === "traders" || p2.interest === "freed", source: "Caesar settled veterans of the tenth legion at Narbo beside the old colonists, and had taken Gauls into the senate, about whom people sang that they had left off their trousers there (Suetonius, Caesar 80). The man is invented.", scenes: [
+    { title: () => "In trousers before the council", text: (w2, c3, p2) => `${p2.name} has been a citizen since last year. He has come to the council in a toga, as one does. Under it he has his trousers on, and there is ice on the fountain. The oldest councillor has stopped in the middle of a sentence.`, fallback: "The sentence is never finished.", options: [
+      o("cold", "Say that it is cold, and go on", "Two of the old colonists come in trousers the week after. They have waited for it for thirty years.", { leans: { earlier: 10, old: -5 }, effect: (w2) => known2(w2, 1) }),
+      o("door", "Ask him to go home and change", "He goes. He does not come back, and neither do the four who stood at the door.", { leans: { old: 8, earlier: -12 } }),
+      o("law", "Have it looked up", "The charter speaks of property, age and free birth. There is nothing in it about legs.", { fair: 1, effect: (w2, c3) => {
+        warm3(w2, c3, 8);
+        known2(w2, 2);
+      } })
+    ] }
+  ] }),
+  "narb-poet": tale({ affair: "house", place: "Your door", when: season(at3("narbo-45"), 20, 330), who: (p2) => p2.roles.includes("council") || trader(p2), source: "Publius Terentius Varro, born by the Aude in 82, wrote on Caesar\u2019s war with the Sequani, and learned Greek at thirty-five (Jerome). So he would be thirty-seven now. The dinner is invented.", scenes: [
+    { title: () => "A poet from the Aude", text: (w2, c3, p2) => `${p2.name} has a cousin with ${p2.him}, Varro, thirty-seven years old. He has written a whole war in verse, and the first book is with him, and the second as well. For two years he has been learning Greek. He would like to read to you what he makes of the Argonauts.`, fallback: "He reads to the innkeeper, who weeps.", options: [
+      o("read", "Invite people, and let him read", "It is long, and it is good. One of the guests says so before he has fallen asleep.", { family: 10, effect: (w2, c3) => {
+        warm3(w2, c3, 8);
+        known2(w2, 2);
+        repute3(w2, 2);
+      } }),
+      o("one", "Ask for the shortest", "He recites two lines about night, when everything is asleep. Nobody reaches for a cup for a while.", { effect: (w2, c3) => {
+        warm3(w2, c3, 5);
+        known2(w2, 1);
+      } }),
+      o("war", "Ask whether you are in the war", "You are not. He could put you in, by a river.", { effect: (w2, c3) => {
+        warm3(w2, c3, 3);
+        owesYou2(w2, c3);
+      } })
+    ] }
+  ] }),
+  // ── Carthage ──
+  "karth-wolves": tale({ affair: "lease", place: "The surveyors\u2019 lines", when: during(at3("carthage-122"), 122, 10, 200), once: true, dated: true, source: "Appian, Punic Wars 136 and Plutarch, Gaius Gracchus 11: wolves tore out the boundary stones of the new colony and carried them off; a gust broke the first standard, and a storm blew the offerings from the altars over the lines. His enemies at Rome made the most of it. The grease on the stones is Roman surveyors\u2019 custom; that the wolves came for it is invented.", scenes: [
+    { title: () => "The wolves have moved the stones", text: () => "Sixty stones were set yesterday, in a line, with grease and a wreath on each, as it ought to be. This morning twenty-two are lying about the plain, some of them a long way off. There are teeth marks on them. There are also people who have packed since breakfast.", facts: seen2("It was the grease that they wanted."), fallback: "Rome hears of it before the stones are back.", options: [
+      o("back", "Set them again before noon, without grease", "They stand. An old settler says that he would have liked the wolves better than the silence.", { fair: 1, leans: { veterans: 6, new: 4 }, effect: (w2) => known2(w2, 2) }),
+      o("write", "Write to Rome yourself, before others do", "Two letters arrive on the same day. In the other one there are more wolves.", { effect: (w2) => {
+        rome(w2, 3);
+        known2(w2, 1);
+      } }),
+      o("sign", "Have a priest say what it means", "He says that it can be read in two ways, and looks at the ships.", { leans: { women: 5 }, effect: (w2) => {
+        rome(w2, -4);
+      } })
+    ] }
+  ] }),
+  "karth-ash": tale({ affair: "works", place: "The hill", when: season(KART, 20, 330), who: plain3, source: "Appian, Punic Wars 128\u2013131 describes the six days of fighting from house to house in 146, and the burning; the black layer is excavated. The ploughman is invented.", scenes: [
+    { title: () => "Two spans down it is black", text: (w2, c3, p2) => `${p2.name} was digging a cellar. First there is earth, then there is a black layer as thick as a hand, and in it is everything: nails, a comb, a door hinge, small bones. Under it is a floor of red and white, as clean as if it had been swept. He would like to know whether he may use the floor.`, facts: seen2("On the floor lies a loaf. It is black, and one can see the four cuts in it."), fallback: "He uses the floor.", options: [
+      o("use", "Tell him to use it", "It is the best cellar on the hill. He does not send the children down.", { effect: (w2, c3) => warm3(w2, c3, 6) }),
+      o("bury", "Have what is in it collected and buried", "It fills seventeen baskets from one house. An old Libyan has been standing at the fence all the time.", { fair: 1, effect: (w2) => {
+        crowd3(w2, "earlier", 12);
+        people2(w2, 0, 6);
+        known2(w2, 2);
+      } }),
+      o("elsewhere", "Give him another plot, further down", "He goes. Whoever digs there finds the same, a little deeper.", { effect: (w2, c3) => {
+        warm3(w2, c3, -3);
+        crowd3(w2, "earlier", 4);
+      } })
+    ] }
+  ] }),
+  "karth-marble": tale({ affair: "market", place: "The broken harbour", when: season(KART, 40, 300), who: trader, source: "For centuries the ruins of Carthage were a quarry for others. The dealer from Utica is invented.", scenes: [
+    { title: () => "Three ships of columns", text: (w2, c3, p2) => `A dealer from Utica wants to buy columns, lying ones, by the cartload. He pays by the foot and does not ask whose they were. ${p2.name} has already rolled a dozen of them to the water. They come from a temple. One can tell by the steps.`, fallback: "They are gone, and so are the steps.", options: [
+      o("sell", "Sell them \xB7 brings 70 coins", "He has counted well. Later you see one of them at Utica, in a bath.", { coins: -70, leans: { traders: 8, earlier: -10 } }),
+      o("keep", "Keep them, the town will need columns", "They lie in the grass, and children walk along them with their arms out.", { effect: (w2) => {
+        stock(w2, "stone", 40);
+      } }),
+      o("step", "Sell what lies about, but not what stands on steps", "He shakes his head over so much piety, and pays for nine.", { fair: 1, effect: (w2) => {
+        chest(w2, 40);
+        known2(w2, 1);
+        crowd3(w2, "earlier", 4);
+      } })
+    ] }
+  ] }),
+  "karth-phileros": tale({ affair: "justice", place: "The forum", when: season(at3("carthage-44"), 40, 330), who: (p2) => p2.interest === "freed" && p2.sex === "m", source: "Marcus Caelius Phileros, a freedman, was among the first magistrates of the new colony, and let the dues of eighty-three country places (CIL X 6104). The insult is invented.", scenes: [
+    { title: () => "His father had no name", text: (w2, c3, p2) => `A settler from Italy has said in the open forum that he does not pay his dues to somebody who used to carry his master\u2019s sandals. ${p2.name} was standing beside him, with the list in his hand. He has gone on reading it out. His voice was as before. The list was not quite so steady.`, fallback: "The settler pays late, and tells everybody about it.", options: [
+      o("pay", "Make the man pay at once, in front of him", "It is counted out. The freedman gives him a receipt, with both his names on it.", { fair: 1, leans: { freed: 14, veterans: -5 }, effect: (w2, c3) => {
+        warm3(w2, c3, 14);
+        known2(w2, 1);
+      } }),
+      o("stand", "Go and stand beside him", "You do not say anything. By and by three others stand there too.", { present: true, leans: { freed: 10 }, effect: (w2, c3) => {
+        warm3(w2, c3, 18);
+        known2(w2, 3);
+      } }),
+      o("home", "Send somebody else round for the dues", "They come in. He asks for other work a week later, and is given it.", { leans: { freed: -12, veterans: 5 }, effect: (w2, c3) => warm3(w2, c3, -12) })
+    ], facts: seen2("He has pressed the wax so hard that the tablet has cracked.") }
+  ] }),
+  "karth-dream": tale({ affair: "rites", place: "The old temple hill", when: season(at3("carthage-44"), 20, 320), who: (p2) => p2.interest === "earlier" || widow(p2), source: "Appian, Punic Wars 136: Caesar, camped near the ruins, dreamed of a great army weeping, and wrote a note to himself to settle Carthage. The goddess Tanit had her place there; the Romans called her Caelestis. The old woman is invented.", scenes: [
+    { title: () => "She sweeps where there is nothing", text: (w2, c3, p2) => `Every morning an old woman goes up the hill with a broom and sweeps a piece of bare ground, ten steps by twenty. Her mother did it, and her mother\u2019s mother. ${p2.name} says that this is where the goddess lives. The surveyor says that it is lot number nine.`, fallback: "She sweeps round the surveyor\u2019s stakes.", options: [
+      o("lot", "Leave lot nine empty", "It is the only place in the town where nothing is built. Everybody can tell you why.", { leans: { women: 8, earlier: 14, veterans: -4 }, effect: (w2) => known2(w2, 2) }),
+      o("altar", "Put up an altar, and call the goddess Juno", "She sweeps round the altar. She calls it what she likes.", { coins: 25, leans: { women: 8, earlier: 8 }, effect: (w2) => repute3(w2, 3) }),
+      o("other", "Give her another place to sweep", "She goes there once. After that you see her in the evenings, standing at the corner of number nine.", { leans: { earlier: -12 } })
+    ] }
+  ] }),
+  // ── Corinth ──
+  "cori-graves": tale({ affair: "market", place: "The old cemetery", when: season(CORI, 20, 330), who: trader, source: "Strabo 8.6.23: Caesar\u2019s settlers at Corinth, most of them freedmen, dug up the ruins and the graves, left none untouched, and filled Rome with \u201Ccorpse ware\u201D of clay and bronze. Dolls with arms that move were a ware of old Corinth; this grave is invented.", scenes: [
+    { title: () => "Corpse ware", text: (w2, c3, p2) => `At Rome they pay for the clay ones with reliefs, and for the bronzes they pay whatever one asks. ${p2.name} has twelve men with sieves in the cemetery. Between the pots they find those who had been given the pots. These they put on one side, in a heap, tidily.`, facts: seen2("A little girl had a doll with arms that move. They still move."), fallback: "When the graves are empty they begin on the wells.", options: [
+      o("tenth", "Let him dig, for a tenth to the town", "It is a great deal of money. One gets used to the sound of the sieves.", { leans: { freed: 8, traders: 8, women: -6 }, effect: (w2) => {
+        chest(w2, 90);
+        repute3(w2, -4);
+      } }),
+      o("bury", "He may dig, but everybody is put back", "It takes twice as long. The doll goes back too. You have looked.", { fair: 1, effect: (w2, c3) => {
+        warm3(w2, c3, -4);
+        chest(w2, 30);
+        known2(w2, 2);
+      } }),
+      o("stop", "Have the sieves brought in", "It is quiet for four nights. On the fifth there is a lamp between the stones.", { leans: { women: 6, freed: -10, foreigners: 8 }, effect: (w2) => known2(w2, 1) })
+    ] }
+  ] }),
+  "cori-greeks": tale({ affair: "admission", place: "The lower ruins", when: season(CORI, 20, 330), who: (p2) => p2.interest === "foreigners" || p2.interest === "earlier" || p2.interest === "freed", source: "Cicero, Tusculans 3.53: as a young man he saw Corinthians in the Peloponnese, some of them on the site itself; time had put a skin over their grief, and the sudden sight of the ruins moved him more than it did them. The old man is invented.", scenes: [
+    { title: () => "He has always lived here", text: (w2, c3, p2) => `Between two walls, under a roof of branches, lives an old man with goats. He was born here after the town was dead, he says, and so was his father. Now ${p2.name} has the plot by lot, with a tablet. The old man cannot read it. He has asked whether the new people have brought any salt.`, facts: seen2("Above his bed there is a piece of painted wall: a woman\u2019s hand, with a ring."), fallback: "He is found further up in the spring, with the goats, between two other walls.", options: [
+      o("stay", "Let him stay where he is until he dies", "The other has to wait for his plot. They play a board game by now. The old man wins.", { fair: 1, leans: { foreigners: 10 }, effect: (w2, c3) => {
+        warm3(w2, c3, 2);
+        known2(w2, 2);
+      } }),
+      o("watch", "Make him keeper of the ruins, with bread", "He shows strangers round, and tells them which king it was. It is a different one each time.", { effect: (w2) => {
+        repute3(w2, 4);
+        crowd3(w2, "foreigners", 8);
+        give(w2, 20);
+      } }),
+      o("lot", "The lot has decided", "He takes the roof with him, branch by branch.", { leans: { freed: 4, foreigners: -10 } })
+    ] }
+  ] }),
+  "cori-games": tale({ affair: "rites", place: "The Isthmus", when: season(CORI, 20, 110), who: (p2) => p2.roles.includes("council") || trader(p2), source: "While Corinth lay in ruins Sicyon held the Isthmian games (Pausanias 2.2.2); the colony had them back some years after its founding, on what day is disputed. The visit is invented.", scenes: [
+    { title: () => "Whose games are they?", text: (w2, c3, p2) => `For a hundred years Sicyon has held them, properly and at its own cost. ${p2.name} says that they belong to whoever is called Corinth. Sicyon has sent an old gentleman, who has brought the list of the victors, all hundred years of it, and has not let go of it yet.`, facts: seen2("He has marked the places where the paint has come off, so as to have it mended."), fallback: "He goes home, with the list.", options: [
+      o("demand", "Say that they come home now", "He puts the list down. He asks whether anybody here can judge a wrestling match.", { leans: { traders: 8 }, effect: (w2) => {
+        repute3(w2, 4);
+        people2(w2, 0, -10);
+      } }),
+      o("together", "Hold them together the first time", "He weeps a little. Then he shows you where the water has to come from.", { fair: 1, effect: (w2) => {
+        repute3(w2, 6);
+        people2(w2, 0, 10);
+        chest(w2, -20);
+        known2(w2, 2);
+      } }),
+      o("later", "Say that you have no stadium yet", "He has seen that. He thanks you, and hopes that it will take long.", { effect: (w2) => people2(w2, 0, 6) })
+    ] }
+  ] }),
+  "cori-bronze": tale({ affair: "market", place: "The market", when: season(CORI, 30, 330), who: trader, source: "Corinthian bronze was prized above all others; the story that it first came about when the burning city melted together is Roman, and Pliny did not believe it (34.6\u20138). The seller is invented.", scenes: [
+    { title: () => "He makes them old", text: (w2, c3, p2) => `They must smell right, says ${p2.name}. The buyers from Rome smell at them. So he makes them new, and lays them in wine and other things for a month, and then they have been in the great fire. He does not say so. He only looks sad when somebody asks.`, facts: seen2("He has a little pot of soot from the real one."), fallback: "He has taken on a second man, who looks sad as well.", options: [
+      o("let", "Say nothing", "A senator has bought three, and tells everybody at Rome how he knew at once.", { leans: { traders: 6 }, effect: (w2, c3) => {
+        warm3(w2, c3, 8);
+        chest(w2, 20);
+      } }),
+      o("mark", "Have him put his own mark on the foot", "They sell for half. After a year they sell for as much as before, because of the mark.", { fair: 1, effect: (w2) => {
+        repute3(w2, 3);
+        known2(w2, 2);
+      } }),
+      o("gift", "Buy one for your friend at Rome \xB7 25", "He smells at it, and is very much moved.", { family: 25, effect: (w2) => patron(w2, 8) })
+    ] }
+  ] }),
+  "cori-freed": tale({ affair: "census", place: "The council", when: season(CORI, 20, 330), who: (p2) => p2.interest === "freed" && p2.sex === "m", source: "At Corinth freedmen could be magistrates, and the names of the first duoviri on the coins show it. The seat is invented.", scenes: [
+    { title: () => "Who sits by the window?", text: (w2, c3, p2) => `Half of the council used to belong to somebody. The other half used to have a farm in Italy. There are thirty seats with their backs to the wall, and one by the window, where it is warm. ${p2.name} sat down on it on the first day, because it was free. Now there is talk.`, fallback: "He is there first every morning.", options: [
+      o("first", "Whoever comes first sits there", "The council has never been so full so early.", { fair: 1, leans: { freed: 6 }, effect: (w2) => known2(w2, 1) }),
+      o("turn", "By turns, a month each", "It is written down. That is the first decree which everybody knows by heart.", { effect: (w2) => {
+        known2(w2, 2);
+        crowd3(w2, "freed", 3);
+        crowd3(w2, "veterans", 3);
+      } }),
+      o("age", "The oldest", "Three of them claim to be. One has to believe them, since none of them knows when he was born.", { leans: { old: 4, freed: -3 } })
+    ] }
+  ] }),
+  // ── Sinope ──
+  "sino-statue": tale({ affair: "rites", place: "The empty base", when: season(SINO, 20, 330), who: (p2) => p2.interest === "earlier" || p2.interest === "foreigners", source: "Strabo 12.3.11: Lucullus took from Sinope the globe of Billarus and the Autolycus, a work of Sthenis, whom the people honoured as founder and as a god, and who gave oracles. That was in 70. The wreath and the worn foot are invented.", scenes: [
+    { title: () => "Whoever stood here is at Rome", text: (w2, c3, p2) => `Once a year they lay a wreath on a stone block. Their founder used to stand on it. He gave answers when one asked him something, and he was always right, says ${p2.name}. Then Lucullus came. He was very polite about it. They still ask, and wait for a while, and go home.`, facts: seen2("One can see the marks of his feet. The left one is worn, from kissing."), fallback: "The wreath dries, and the wind takes it.", options: [
+      o("write", "Write to Rome, and ask for him back", "The answer is a long one. He stands in somebody\u2019s garden, it says, and is well.", { effect: (w2) => {
+        crowd3(w2, "earlier", 12);
+        rome(w2, -2);
+        known2(w2, 1);
+      } }),
+      o("new", "Have a new one made \xB7 60 coins", "He looks like Caesar, a little. They lay the wreath in front of him, and go on asking the marks.", { coins: 60, effect: (w2) => {
+        crowd3(w2, "earlier", 6);
+        crowd3(w2, "veterans", 3);
+      } }),
+      o("ask", "Go with them, and ask something", "You wait, like all the others. On the way home you know the answer.", { present: true, effect: (w2) => {
+        crowd3(w2, "earlier", 16);
+        known2(w2, 2);
+      } })
+    ] }
+  ] }),
+  "sino-red": tale({ affair: "market", place: "The warehouse", when: season(SINO, 40, 300), who: trader, source: "Strabo 12.2.10: the best red earth came from Cappadocia and was called Sinopic because it used to be shipped there; then the merchants of Ephesus reached the miners first. The mules are invented.", scenes: [
+    { title: () => "It is still called after us", text: (w2, c3, p2) => `Every painter in the world asks for red of Sinope. It has not come through Sinope for years. It goes over the hills to Ephesus now, and is only called after us. ${p2.name} has seven mules, and knows a man who knows the pass.`, fallback: "He goes on selling what is still in the corners.", options: [
+      o("mules", "Go in with him \xB7 40", "They are back after seventy days, and all red: the men, the mules, and the bread.", { family: 40, effect: (w2, c3) => {
+        warm3(w2, c3, 12);
+        chest(w2, 50);
+        repute3(w2, 3);
+      } }),
+      o("name", "Write to Ephesus that the name is ours", "Ephesus sends a small sack of it, with compliments.", { effect: (w2) => {
+        known2(w2, 1);
+        repute3(w2, 1);
+      } }),
+      o("other", "Paint your own doors with what is left", "It is a very fine red. One sees now what one used to have.", { effect: (w2) => crowd3(w2, "earlier", 4) })
+    ] }
+  ] }),
+  "sino-tunny": tale({ affair: "market", place: "The narrow of the peninsula", when: season(SINO, 0, 110), who: plain3, source: "Strabo 12.3.11 and 7.6.2: the young tunny come round the Black Sea from the marshes in the east, and Sinope has the second catch of them, after Trapezus. The nets are invented.", scenes: [
+    { title: () => "Two towns, one shoal", text: (w2, c3, p2) => `The fish come once, and past both harbours. The Greeks have always closed the bay with a net from both sides. Now ${p2.name} and the other colonists have set theirs in front of it. This morning there were two nets in the water, and both of them were full of net.`, fallback: "The fish go on to Byzantium, which thanks nobody.", options: [
+      o("days", "One day the Greeks, one day the colonists", "It works for as long as the fish can count.", { fair: 1, leans: { earlier: 6, new: 3 }, effect: (w2) => known2(w2, 1) }),
+      o("one", "One net for all, and the catch is shared at the beach", "They shout in two languages, and pull in the same one.", { fair: 1, leans: { earlier: 10, new: 6, traders: -3 }, effect: (w2) => {
+        shipIn(w2, 50);
+        known2(w2, 2);
+      } }),
+      o("ours", "The colony goes first", "In the night somebody has cut the floats off, very neatly, all of them.", { leans: { new: 8, earlier: -14 } })
+    ] }
+  ] }),
+  "sino-pharnaces": tale({ affair: "justice", place: "Your chair", when: season(SINO, 20, 330), who: (p2) => p2.interest === "earlier" || widow(p2), source: "Pharnaces, son of Mithridates, retook Sinope and Amisus in 47 before Caesar beat him at Zela; his cruelty at Amisus is recorded (Appian, Mithridatic Wars 120; Dio 42.46). What he did at Sinope is less clear, and the list is invented.", scenes: [
+    { title: () => "Who opened the gate to him?", text: (w2, c3, p2) => `It is two years ago. The king\u2019s son stood before the wall, and in the morning the gate was open. Since then nobody has asked. Now ${p2.name} has a list. There are nine names on it, and three of them sit in the Greek council. One of the nine has lent you a mule.`, facts: seen2("The last name has been written with another ink."), fallback: "The list goes on to somebody who does more with it.", options: [
+      o("burn", "Burn it unread, in front of people", "It burns badly. Everybody watches until the last corner has gone.", { fair: 1, leans: { earlier: 12, new: -4 }, effect: (w2) => known2(w2, 3) }),
+      o("hear", "Hear the nine, one by one", "Each of them opened it, each to save the others. The gate has only one bar.", { effect: (w2) => {
+        known2(w2, 1);
+        crowd3(w2, "earlier", -4);
+      } }),
+      o("keep", "Put it in a drawer", "They are all very friendly to you. It is not pleasant.", { fair: -1, effect: (w2) => {
+        crowd3(w2, "earlier", -8);
+        chest(w2, 30);
+      } })
+    ] }
+  ] }),
+  "sino-dog": tale({ affair: "rites", place: "The gate", when: season(SINO, 20, 330), who: free4, source: "Diogenes of Sinope, called the Dog, was banished in the fourth century because he or his father had spoiled the coin of the city; a pillar with a dog stood on his grave at Corinth (Diogenes Laertius 6.20\u201321; 6.78). His admirer is invented.", scenes: [
+    { title: () => "A man lives in a jar", text: (w2, c3, p2) => `He has rolled it in front of the gate and lives in it. He is from Rhodes, and has read about it. Every stranger stops there now. He asks them for alms, and tells them what they look like. ${p2.name} has been told what he looks like. He would like the jar removed.`, facts: seen2("He has a cushion in there, and hides it when somebody comes."), fallback: "The first frost settles it.", options: [
+      o("stay", "Leave him, he is good for business", "He has told you what you look like as well. It has got about.", { leans: { traders: 6 }, effect: (w2) => {
+        repute3(w2, 3);
+        known2(w2, -1);
+      } }),
+      o("sun", "Ask him what he would wish for", "He looks at you with great hope. You are standing quite correctly in his sun.", { present: true, effect: (w2) => {
+        known2(w2, 2);
+        crowd3(w2, "earlier", 4);
+      } }),
+      o("roll", "Have him rolled outside the boundary", "He is delighted. It is exactly what happened to the other one.", { effect: (w2, c3) => {
+        warm3(w2, c3, 8);
+        known2(w2, 1);
+      } })
+    ] }
+  ] }),
+  // ── Lugdunum ──
+  "lugd-crows": tale({ affair: "rites", place: "The hill", when: season(LUGD, 10, 200), who: (p2) => p2.interest === "earlier" || plain3(p2), source: "A late story explains the name by crows that settled on the hill while the town was being founded (Pseudo-Plutarch, On Rivers 6.4). Others hear in it the god Lug. The furrow is known only from coins of the founder\u2019s type.", scenes: [
+    { title: () => "What do the crows want?", text: (w2, c3, p2) => `The furrow is half drawn. The hill is black with crows, and they do not fly away; they walk along behind the plough, like people. The colonists think it a bad sign. The Gaul with the oxen thinks it a very good one, and will not say why. ${p2.name} asks you which it is.`, fallback: "The oxen go on. They have no opinion.", options: [
+      o("good", "A good one", "By the evening everybody has known it. One of them is put on the first coin.", { leans: { women: 6, earlier: 6 }, effect: (w2) => {
+        known2(w2, 2);
+        repute3(w2, 2);
+      } }),
+      o("worms", "They want the worms", "It is quite true, and nobody wants to have heard it.", { effect: (w2, c3) => {
+        warm3(w2, c3, 5);
+        known2(w2, -1);
+      } }),
+      o("gaul", "Ask the Gaul again", "He says a word, and points at the birds, and at the sky. It is also the name of the hill.", { fair: 1, leans: { earlier: 12 }, effect: (w2) => people2(w2, 0, 10) })
+    ] }
+  ] }),
+  "lugd-plancus": tale({ affair: "foreign", place: "The tent", when: during(LUGD, 43, 100, 330), once: true, dated: true, source: "Lucius Munatius Plancus, who founded the colony, wrote loyal letters to Cicero all through the spring and summer of 43 (Cicero, Letters to Friends 10) and went over to Antony by the autumn. The scribe is invented.", scenes: [
+    { title: () => "Three letters, all of them loyal", text: () => "The founder has dictated three letters today. One goes to Cicero, one to Antony, one to young Caesar. His scribe has mixed up the covers, and has come to you because he cannot ask him. Each of the three is told that he is the only one.", facts: seen2("The one to Cicero is the most beautiful. It has been written out twice."), fallback: "The scribe draws lots.", options: [
+      o("help", "Read them, and put them in their covers", "You know a good deal now. He knows that you know it.", { effect: (w2) => {
+        known2(w2, 1);
+        rome(w2, 4);
+      } }),
+      o("burn", "Tell him to say that the river has them", "The founder is silent for a while. Then he laughs, and dictates only one.", { fair: 1, effect: (w2) => {
+        known2(w2, 2);
+      } }),
+      o("shut", "Say that you have seen nothing", "He sends them off as they lie. Nobody ever answers. That may have other reasons, that year.", { effect: (w2) => rome(w2, -3) })
+    ] }
+  ] }),
+  "lugd-vienna": tale({ affair: "justice", place: "The river bank", when: season(LUGD, 40, 330), who: (p2) => trader(p2) || p2.interest === "landed", source: "Dio 46.50: the first settlers were people whom the Allobroges had driven out of Vienna. The two towns hated each other for a century (Tacitus, Histories 1.65). The bed is invented.", scenes: [
+    { title: () => "That is her bed", text: (w2, c3, p2) => `A dealer from Vienna has laid out his goods on the bank: pots, blankets, a bed with bronze feet. ${p2.name} knows the bed. His children were born in it. The dealer says that he bought it honestly from somebody who had found it in an empty house.`, facts: seen2("A small mark has been cut into the left foot, at the height of a child."), fallback: "There is a crowd, and then there is no dealer.", options: [
+      o("back", "Have the bed given back", "The dealer goes, and tells it at Vienna. From there only empty boats come for a while.", { leans: { new: 10, traders: -6 }, effect: (w2, c3) => {
+        warm3(w2, c3, 16);
+        people2(w2, 0, -8);
+      } }),
+      o("buy", "Buy it, and give it to him \xB7 25", "He does not know what to say. He feels for the mark with his thumb.", { family: 25, effect: (w2, c3) => {
+        warm3(w2, c3, 18);
+        known2(w2, 2);
+        owesYou2(w2, c3);
+      } }),
+      o("law", "Whoever has bought in the open market has bought", "It is the law. Nobody buys anything from him that day.", { fair: 1, leans: { traders: 6, new: -6 }, effect: (w2, c3) => warm3(w2, c3, -8) })
+    ] }
+  ] }),
+  "lugd-confluence": tale({ affair: "market", place: "Where the rivers meet", when: season(LUGD, 60, 300), who: trader, source: "Lugdunum lay where the Sa\xF4ne meets the Rh\xF4ne, and lived from both (Strabo 4.3.2). The boatmen\u2019s guilds are attested later. The quarrel is invented.", scenes: [
+    { title: () => "Two rivers, two kinds of boatmen", text: (w2, c3, p2) => `Those from the Sa\xF4ne row, and those from the Rh\xF4ne curse. Where the two waters meet each side unloads the other, and each says that the other is slow. ${p2.name} has had forty jars of wine standing between them since yesterday. Nobody carries them, because nobody knows whose they are now.`, fallback: "By the evening it is known. They have drunk them.", options: [
+      o("stone", "Set a stone in the bank: up to here, and from here", "They sit on it, both sides, back to back.", { fair: 1, leans: { labourers: 6, freed: 6 }, effect: (w2) => known2(w2, 1) }),
+      o("one", "Give the landing to one of them, for a rent", "It goes much faster. One hears the others on the far bank, singing something about it.", { leans: { traders: 8, labourers: -8 }, effect: (w2) => chest(w2, 55) }),
+      o("day", "Let them race for it", "The whole town stands on the bank. The Sa\xF4ne wins by an oar, and pays for the wine.", { effect: (w2) => {
+        crowd3(w2, "labourers", 8);
+        known2(w2, 2);
+      } })
+    ] }
+  ] }),
+  "lugd-tents": tale({ affair: "works", place: "The camp", when: season(LUGD, 210, 340), who: widow, source: "Invented. The first houses on the hill, of wood and clay, are excavated.", scenes: [
+    { title: () => "The second winter in a tent", text: (w2, c3, p2) => `The forum has been marked out, with a string. The temple has been marked out, too. ${p2.name} lives behind the temple, in a tent, with two children and somebody\u2019s grandmother. It has snowed on the string.`, fallback: "They move together into one tent. It is warmer.", options: [
+      o("huts", "Huts first, and the string can wait", "It becomes a street that nobody has marked out. It is crooked, and stays.", { leans: { new: 12, labourers: 6, landed: -4 }, effect: (w2) => {
+        stock(w2, "timber", -20);
+        known2(w2, 2);
+      } }),
+      o("home", "Take them in until the spring", "The grandmother tells your cook how it is done. You have a warm house, and no peace.", { family: 8, effect: (w2, c3) => {
+        warm3(w2, c3, 18);
+        crowd3(w2, "women", 6);
+      } }),
+      o("temple", "Say that a town begins with its gods", "The first stone is laid. She has watched, with a blanket round both of them.", { leans: { women: -6, old: 4 } })
+    ] }
+  ] }),
+  // ── Palma ──
+  "palm-bread": tale({ affair: "house", place: "The edge of the pines", when: season(PALM2, 20, 330), who: (p2) => p2.interest === "earlier" || widow(p2) || free4(p2), source: "Diodorus 5.18, Strabo 3.5.1: on the Balearic islands the mothers put the boys\u2019 bread on a pole, and they had nothing to eat until they had hit it with the sling. The sergeant is invented.", scenes: [
+    { title: () => "No bread until he has hit it", text: (w2, c3, p2) => `There is a loaf on a pole, sixty paces off, and before it a boy of seven with a sling, who is crying. His mother is sitting beside him and spinning. ${p2.name} says that this is how they do it here. The sergeant has already taken a loaf out of his bag.`, facts: seen2("She has moved the pole closer by three paces, when she thought that nobody was looking."), fallback: "The boy hits it. The gulls have the rest.", options: [
+      o("wait", "Hold the sergeant back, and wait", "The ninth stone takes the loaf off the pole. He does not eat it at once. He looks round to see who has seen it.", { effect: (w2) => {
+        people2(w2, 0, 12);
+        known2(w2, 1);
+      } }),
+      o("try", "Let the sergeant try it first", "He hits a pine, a goat, and the sea. The boy has stopped crying, and is showing him how to stand.", { present: true, effect: (w2) => {
+        people2(w2, 0, 16);
+        crowd3(w2, "soldiers", 4);
+      } }),
+      o("bread", "Let him give the boy the bread", "The mother takes it out of the boy\u2019s hand, and gives it back to the sergeant, quite politely.", { effect: (w2) => people2(w2, 0, -8) })
+    ] }
+  ] }),
+  "palm-hides": tale({ affair: "alarm", place: "The beach", when: during(PALM2, 123, 0, 140), once: true, dated: true, source: "Strabo 3.5.1: when Metellus sailed against the islands he had hides stretched over the decks, as a shield against the slings. What became of the hides is invented.", scenes: [
+    { title: () => "Four hundred ox hides", text: () => "They kept the stones off, and now they lie on the beach and stink. The fleet has sailed without them. One could make shoes of them for the whole post. The people from the hills come down in the evenings and look at the dents. Each knows which ones are his.", facts: seen2("There are more dents than one would have thought possible."), fallback: "The dogs have them by the winter.", options: [
+      o("shoes", "Have shoes made", "The whole garrison walks on dented soles. It is said to be good for the feet.", { leans: { soldiers: 10 }, effect: (w2) => service2(w2, 3) }),
+      o("give", "Let each of them have the one he has hit", "They are very exact about it. There are two quarrels and a wedding.", { effect: (w2) => {
+        people2(w2, 0, 18);
+        known2(w2, 2);
+      } }),
+      o("sell", "Sell them to a tanner from the mainland", "He counts the holes, and pays accordingly.", { effect: (w2) => chest(w2, 45) })
+    ] }
+  ] }),
+  "palm-gold": tale({ affair: "market", place: "The market", when: season(PALM2, 40, 300), who: trader, source: "Diodorus 5.17: the islanders let no gold or silver into the country, because Geryon had been killed for his; their pay as mercenaries they spent on women and wine before they came home. The shopkeeper is invented.", scenes: [
+    { title: () => "They will not take silver", text: (w2, c3, p2) => `${p2.name} has bought six goats and paid for them, properly, in silver. The man looked at it, laid it on a stone, and walked away. The goats have gone after him. Silver brings people with swords, he has explained. He would like wine.`, fallback: "The coins lie on the stone. Nobody touches them. After three days one of the soldiers does.", options: [
+      o("wine", "Pay in wine", "All the goats are here, and all their owners. It is a long evening.", { leans: { soldiers: 4 }, effect: (w2) => {
+        people2(w2, 0, 6);
+        crowd3(w2, "traders", 3);
+      } }),
+      o("oil", "Pay in oil and salt", "He tastes the salt, and brings two more goats. He asks once more about the wine.", { fair: 1, effect: (w2) => {
+        people2(w2, 0, 10);
+        known2(w2, 1);
+      } }),
+      o("silver", "Say that from now on this is what one pays with", "They nod. For a month nobody has anything to sell.", { effect: (w2) => {
+        people2(w2, 0, -12);
+        w2.price = Math.min(400, w2.price + 8);
+      } })
+    ] }
+  ] }),
+  "palm-caves": tale({ affair: "justice", place: "The cliff", when: season(PALM2, 30, 330), who: free4, source: "Strabo 3.5.1: a few evildoers had made common cause with the pirates, and all had been blamed for it; many lived in caves and hollows under the cliffs (Diodorus 5.17). The prisoner is invented.", scenes: [
+    { title: () => "Nine rings, and he does not know whose", text: (w2, c3, p2) => `The patrol has found a cave with a bed in it, a stove, and a jar with nine rings, all different sizes. An old man lives there. He used to row for the others, he says. He had been hungry. ${p2.name} has recognised one of the rings. It was his brother\u2019s.`, facts: seen2("He has scratched a ship into the rock for each one. Some of them have a cross."), fallback: "The patrol settles it on the way back.", options: [
+      o("hill", "Hand him over to the hill people", "They sit round him for a night. In the morning he is carrying water for the widows, and will do it until he dies.", { effect: (w2) => {
+        people2(w2, 0, 14);
+        known2(w2, 1);
+      } }),
+      o("crosses", "Have him say where the others lie", "He goes along the coast with you for three days, and points. He has forgotten none.", { fair: 1, effect: (w2, c3) => {
+        warm3(w2, c3, 12);
+        known2(w2, 3);
+      } }),
+      o("law", "Do what one does with pirates", "It is done before noon. The brother has not asked for the ring.", { leans: { soldiers: 6, veterans: 4 }, effect: (w2) => {
+        people2(w2, 0, -8);
+        service2(w2, 3);
+      } })
+    ] }
+  ] }),
+  "palm-settlers": tale({ affair: "admission", place: "The landing", when: season(PALM2, 40, 300), who: (p2) => plain3(p2) || trader(p2), source: "Strabo 3.5.1: Metellus brought three thousand settlers over from the Romans in Spain. Their language is invented.", scenes: [
+    { title: () => "Romans, more or less", text: (w2, c3, p2) => `The next boat is here. They are Romans from Spain, it says on the list. ${p2.name} has greeted them, and has not understood the answer. They say \u201Cformaticum\u201D, or something like it, and mean a cheese. One of them has asked, very slowly, whether there is anybody here who speaks Latin.`, fallback: "They settle by themselves, further along.", options: [
+      o("mix", "Put one of theirs between two of ours", "After a year nobody speaks as he used to. It is a new kind of Latin, with goats in it.", { fair: 1, leans: { new: 8 }, effect: (w2) => known2(w2, 2) }),
+      o("street", "Give them a street of their own", "It smells of other food there. In the evening everybody goes there.", { leans: { new: 6, traders: 6 }, effect: (w2) => repute3(w2, 2) }),
+      o("cheese", "Try the cheese", "It is excellent. You have learned four words.", { present: true, effect: (w2, c3) => {
+        warm3(w2, c3, 6);
+        crowd3(w2, "new", 8);
+      } })
+    ], facts: seen2("They have carried their hearthstones with them, one for each family.") }
+  ] }),
+  // ── Agyrium ──
+  "agyr-brothers": tale({ affair: "justice", place: "The old theatre", when: season(at3("agyrium-73"), 10, 200), who: (p2) => p2.roles.includes("council") || p2.interest === "landed", source: "Cicero, Verrines 2.2.25: Sosippus and Philocrates, brothers of Agyrium, had inherited from their father under a clause that something would fall to Venus of Eryx if a condition was not met. In the twentieth year after his death they were sued in the name of Venus. They won, and left poorer than if they had lost.", scenes: [
+    { title: () => "Venus wants her share", text: (w2, c3, p2) => `Their father has been dead for twenty years. Now somebody has found that he should have put up something or other, and had not, and that therefore the goddess inherits. The goddess is represented by a man called Naevius. ${p2.name} says that it is said that one can win such a case. It is said also what it costs.`, facts: seen2("The condition has been met. The thing stands in the garden, with ivy on it."), fallback: "They win. One sees them selling a field afterwards.", options: [
+      o("stand", "Go with them, and point at the thing in the garden", "They win. On the way out somebody asks them for a word in private.", { fair: 1, leans: { landed: 8 }, effect: (w2, c3) => {
+        warm3(w2, c3, 12);
+        known2(w2, 2);
+        if (w2.constitution.archive !== null) w2.constitution.archive = Math.min(100, w2.constitution.archive + 5);
+      } }),
+      o("write", "Write down who asked for how much, and when", "You use small letters. The tablet goes behind the oil jars.", { effect: (w2) => {
+        w2.constitution.archive = Math.min(100, (w2.constitution.archive ?? 0) + 14);
+      } }),
+      o("pay", "Advise them to pay before it comes to a hearing", "It is cheaper. It is so cheap that he comes again the next year, about an uncle.", { effect: (w2, c3) => {
+        warm3(w2, c3, 3);
+        crowd3(w2, "landed", -4);
+      } })
+    ] }
+  ] }),
+  "agyr-hair": tale({ affair: "rites", place: "The precinct of Iolaus", when: season(AGYR, 30, 330), who: widow, source: "Diodorus, who was born at Agyrium, tells it of his own town (4.24): Heracles had founded a precinct there for his nephew Iolaus; all boys let their hair grow for him until they had made him a costly offering, and whoever neglected it lost his voice. This boy is invented.", scenes: [
+    { title: () => "He has lost his voice", text: (w2, c3, p2) => `The boy is eleven, and his hair reaches down to his belt. It ought to have been cut in the spring, with an offering, a large one. ${p2.name} did not have the money for it. Since yesterday he has not said a word. The priest says that he had thought so.`, facts: seen2("He has a sore throat. One can see it when he yawns."), fallback: "He whispers after a week. The priest says that the god is patient.", options: [
+      o("offer", "Pay for the offering \xB7 12", "It falls all round him on the floor. The first thing that he says is that his neck is cold.", { family: 12, effect: (w2, c3) => {
+        warm3(w2, c3, 14);
+        crowd3(w2, "women", 6);
+      } }),
+      o("small", "Ask the priest what the god takes from poor people", "He looks into his book for a long time. The god takes honey, it turns out.", { fair: 1, leans: { labourers: 8, women: 6 }, effect: (w2) => known2(w2, 2) }),
+      o("throat", "Have him drink something hot", "He speaks again by the evening. Nobody thanks you for it.", { present: true, effect: (w2, c3) => {
+        warm3(w2, c3, 6);
+        crowd3(w2, "women", -4);
+      } })
+    ] }
+  ] }),
+  "agyr-diodorus": tale({ affair: "house", place: "Your door", when: season(AGYR, 20, 330), who: (p2) => p2.roles.includes("council") || free4(p2), source: "Diodorus of Agyrium wrote a history of the whole world in forty books and says that he spent thirty years on it; he can have been hardly more than a boy in 73. His question is invented.", scenes: [
+    { title: () => "A boy with too many questions", text: (w2, c3, p2) => `${p2.name} has his neighbour\u2019s son with him, Diodorus, about fifteen. He asks everybody what used to be here, and writes it down, and then he asks the next one, and it is different. Now he wants to know which of them is right. He would like to see the tablets of the council as well.`, fallback: "He asks your cook. She knows a good deal.", options: [
+      o("tablets", "Let him read the tablets", "He finds three mistakes. He wants to know who made them.", { effect: (w2, c3) => {
+        warm3(w2, c3, 6);
+        known2(w2, 1);
+        if (w2.constitution.archive !== null) w2.constitution.archive = Math.min(100, w2.constitution.archive + 4);
+      } }),
+      o("tell", "Tell him how it really was", "You talk until it is dark. While you are talking you notice that you are no longer quite sure.", { effect: (w2) => known2(w2, 2) }),
+      o("herakles", "Tell him about Heracles, and the oxen\u2019s footprints", "He has been shown them. He has measured them.", { effect: (w2, c3) => {
+        warm3(w2, c3, 4);
+        crowd3(w2, "women", 2);
+      } })
+    ] }
+  ] }),
+  "agyr-verres-boar": tale({ affair: "rites", place: "The market", when: season(at3("agyrium-73"), 40, 330), who: free4, source: "The Sicilians made jokes on the name of Verres, which means boar (Cicero, Verrines 2.4.95). The puppets are invented.", scenes: [
+    { title: () => "The boar in the vineyard", text: (w2, c3, p2) => `There are puppets in the market. A boar gets into a vineyard and eats everything, and then he orders the vines to be punished. People weep with laughter. At the back stands somebody who is not laughing, and is writing. ${p2.name} belongs to the puppets.`, facts: seen2("The boar has a gold ring, and a small bald head."), fallback: "They are gone in the morning. So is the donkey.", options: [
+      o("end", "Go up to the man who is writing, and talk to him about pigs", "You know a great deal about pigs. By the time he can get away the stage is empty.", { present: true, leans: { labourers: 8, tenants: 8 }, effect: (w2, c3) => {
+        warm3(w2, c3, 16);
+        known2(w2, 3);
+      } }),
+      o("stop", "Have it stopped", "People go home. One hears children grunting in the lanes.", { leans: { labourers: -8, tenants: -6 }, effect: (w2) => service2(w2, 3) }),
+      o("laugh", "Stay, and laugh", "It has been written down that you did.", { leans: { labourers: 6 }, effect: (w2) => {
+        known2(w2, 2);
+        service2(w2, -5);
+      } })
+    ] }
+  ] }),
+  "agyr-slaves": tale({ affair: "alarm", place: "The upper pasture", when: season(AGYR, 60, 300), who: (p2) => p2.interest === "landed" || plain3(p2), source: "The second slave war in Sicily ended in 100 or 99; afterwards no slave might carry a weapon, and Domitius had a shepherd crucified who had killed a boar with a spear (Cicero, Verrines 2.5.7). In 73 Spartacus rose in Italy. The shepherd here is invented.", scenes: [
+    { title: () => "A shepherd with a spear", text: (w2, c3, p2) => `A shepherd has brought in a wolf, a large one. He is proud, and holds it up. Then everybody sees what he has killed it with. It is a spear, a good one. It has been forbidden for thirty years. ${p2.name}, who owns him, has gone quite white.`, facts: seen2("The spear is older than he is. Somebody has kept it well oiled."), fallback: "The spear is gone by the evening. The shepherd stays in the mountains.", options: [
+      o("stick", "Say that it is a stick with a nail in it", "Everybody looks at the stick with the nail. Yes, now one can see it.", { fair: 1, leans: { tenants: 6 }, effect: (w2, c3) => {
+        warm3(w2, c3, 14);
+        household(w2, -10);
+        known2(w2, 2);
+      } }),
+      o("spear", "Take the spear, and say no more", "It hangs in your hall. Your people do not look at it, all of them, whenever they pass.", { effect: (w2, c3) => {
+        warm3(w2, c3, 6);
+        household(w2, 6);
+      } }),
+      o("report", "Report it, as the law says", "The governor remembers what was done about a boar. The wolf hangs on the gate for a while longer.", { fair: -1, leans: { landed: 4, tenants: -10 }, effect: (w2) => {
+        service2(w2, 6);
+        household(w2, 20);
+      } })
+    ] }
+  ] }),
+  // ── Towns that never existed: a new colony, an old one, one of veterans, a post in Spain, a Greek city ──
+  "made-new-name": tale({ affair: "rites", place: "The meeting place", when: season(NEW, 10, 330), who: (p2) => free4(p2), source: "Invented, like the town.", scenes: [
+    { title: () => "What is the brook called?", text: (w2, c3, p2) => `The surveyor needs a name for his map. The people who were here before have one, which none of us can say. The settlers call it \u201Cthe wet one\u201D. ${p2.name} suggests that it could be called after you.`, fallback: "He writes \u201Cbrook\u201D.", options: [
+      o("old", "The old name, as well as one can", "He writes it with four consonants in a row. The old people laugh, and say it for him again.", { effect: (w2) => {
+        people2(w2, 0, 10);
+        known2(w2, 1);
+      } }),
+      o("wet", "\u201CThe wet one\u201D", "In a hundred years scholars will know that it comes from a goddess.", { leans: { new: 4, labourers: 3 } }),
+      o("you", "Well, if he insists", "It dries up in the summer. People mention it.", { effect: (w2, c3) => {
+        warm3(w2, c3, 6);
+        known2(w2, -1);
+      } })
+    ] }
+  ] }),
+  "made-new-first-child": tale({ affair: "rites", place: "Your door", when: (w2) => NEW(w2) && w2.day > 100 && doy(w2) < 330, who: widow, source: "Invented, like the town.", scenes: [
+    { title: () => "Born here", text: (w2, c3, p2) => `${p2.name} has brought the child for you to look at. It is the first one, she says, who does not come from anywhere else. All the others here have a town that they talk about in the evenings. This one will have this one.`, fallback: "She shows it to the forum instead. The forum is touched.", options: [
+      o("tree", "Plant a tree", "It is as high as the child for a while. Then it is not.", { effect: (w2, c3) => {
+        warm3(w2, c3, 8);
+        crowd3(w2, "women", 5);
+      } }),
+      o("list", "Have it written at the head of a new page", "The clerk takes trouble with it. He draws a small line underneath.", { effect: (w2) => {
+        crowd3(w2, "women", 4);
+        crowd3(w2, "new", 4);
+      } }),
+      o("hold", "Hold it for a moment", "It is heavier than one thinks, and looks at you as if it were you who had to explain yourself.", { effect: (w2, c3) => {
+        warm3(w2, c3, 10);
+        known2(w2, 1);
+      } })
+    ] }
+  ] }),
+  "made-new-old-road": tale({ affair: "works", place: "The edge of the fields", when: season(NEW, 40, 300), who: plain3, source: "Invented, like the town. Roman surveyors\u2019 writers do discuss older paths that cross the lines.", scenes: [
+    { title: () => "They walk through his beans", text: (w2, c3, p2) => `${p2.name} has his field by lot, straight as a table. Every full moon forty people walk through it, one behind the other, with torches. They have always walked there. They step over the beans where they can.`, facts: seen2("The path is a hand deep. It is older than anybody\u2019s beans."), fallback: "He plants the beans on both sides, and grumbles.", options: [
+      o("path", "Leave them the path, and give him a strip elsewhere", "The surveyor draws a crooked line across his map, and is ill for two days.", { fair: 1, effect: (w2, c3) => {
+        people2(w2, 0, 14);
+        warm3(w2, c3, 3);
+      } }),
+      o("fence", "Let him put up a fence, with a gate", "They walk through the gate. The last one closes it.", { effect: (w2, c3) => {
+        warm3(w2, c3, 6);
+        people2(w2, 0, 5);
+        known2(w2, 1);
+      } }),
+      o("close", "The lines are the lines", "At the next full moon the torches stop at the edge of the field, and stay there until morning.", { effect: (w2, c3) => {
+        warm3(w2, c3, 10);
+        people2(w2, 0, -16);
+      } })
+    ] }
+  ] }),
+  "made-new-stranger": tale({ affair: "justice", place: "The gate", when: season(NEW, 20, 330), who: trader, source: "Invented, like the town.", scenes: [
+    { title: () => "He has been here before", text: (w2, c3, p2) => `An old man is standing in the forum, and turns round slowly. There was a wood here, he says, and here he once hid for three days, from soldiers. He will not say from whose. ${p2.name} has offered him a cup of wine, and he has asked whether there is still water behind the temple.`, facts: seen2("There is. Nobody had known of it."), fallback: "He drinks it up, and is gone.", options: [
+      o("ask", "Ask him to show you the water", "He finds it with his foot. It has been running there all the time, under the leaves.", { present: true, effect: (w2) => {
+        w2.constitution.springs += 60;
+        known2(w2, 2);
+      } }),
+      o("eat", "Have him eat with you", "He eats like somebody who is counting the doors. In the end he laughs, and stays until noon.", { effect: (w2) => {
+        repute3(w2, 2);
+        people2(w2, 0, 6);
+      } }),
+      o("watch", "Have somebody keep an eye on him", "He nods to the man, quite friendly. He knows how it is done.", { leans: { veterans: 4 } })
+    ] }
+  ] }),
+  "made-old-treaty": tale({ affair: "census", place: "The record office", when: season(MATURE, 20, 330), who: (p2) => p2.roles.includes("council") || p2.interest === "old", source: "Invented, like the town. Three hundred settlers were the rule for the first colonies on the coast.", scenes: [
+    { title: () => "Three hundred names", text: (w2, c3, p2) => `Behind the shelf lay the first list: three hundred names, in a hand that nobody writes any more. ${p2.name} has read it aloud at dinner. Now everybody has a great-grandfather on it. By this evening there are four hundred and twelve of them.`, facts: seen2("Some of the names have been struck out. They went home in the second winter."), fallback: "The list is put back. It has more names than before.", options: [
+      o("read", "Have it read out in the forum, as it stands", "There are long faces, and one old carter who has never said anything about it, and is on it.", { fair: 1, leans: { labourers: 6, old: -4 }, effect: (w2) => known2(w2, 2) }),
+      o("cut", "Have it cut in bronze \xB7 40 coins", "The smith asks whether he should leave some room at the bottom.", { coins: 40, leans: { old: 10 }, effect: (w2) => repute3(w2, 3) }),
+      o("struck", "Ask about those who were struck out", "Somebody\u2019s grandmother knows why. There was nothing to eat, she says; the others had only been too ashamed to go.", { present: true, leans: { new: 6 }, effect: (w2) => known2(w2, 3) })
+    ] }
+  ] }),
+  "made-wall-garden": tale({ affair: "works", place: "The town wall", when: season(MATURE, 40, 300), who: widow, source: "Invented, like the town.", scenes: [
+    { title: () => "There are beans on the wall", text: (w2, c3, p2) => `Nobody has attacked this town for two generations. ${p2.name} grows beans on the wall-walk, and has a goat in the tower. She has hung a curtain in the gate chamber. A stranger from Rome has asked her where the wall was.`, fallback: "The goat has kids in the spring.", options: [
+      o("clear", "Have the wall cleared", "One sees now what the beans had been holding together.", { leans: { veterans: 6, women: -6 }, effect: (w2, c3) => {
+        warm3(w2, c3, -10);
+        stock(w2, "stone", 10);
+      } }),
+      o("rent", "Let her stay, for a rent", "She pays in beans, and keeps the steps swept.", { effect: (w2, c3) => {
+        warm3(w2, c3, 8);
+        chest(w2, 15);
+      } }),
+      o("key", "Give her the key to the tower", "She is the first in forty years who shuts the gate at night. The goat is on the list as a watchman.", { fair: 1, effect: (w2, c3) => {
+        warm3(w2, c3, 14);
+        known2(w2, 2);
+      } })
+    ] }
+  ] }),
+  "made-allies": tale({ affair: "admission", place: "The market", when: season(MATURE, 30, 320), who: trader, source: "Invented, like the town. That Italian allies served beside citizens and could not vote at Rome was the grievance of these decades.", scenes: [
+    { title: () => "He has the same scar", text: (w2, c3, p2) => `${p2.name} comes from a village two hours away. He has served for as long as your cousin, in the unit beside his, and has the same scar from the same afternoon. Your cousin may vote at Rome, and never goes. He may not, and has asked how one gets there.`, facts: seen2("He has it from the front as well."), fallback: "He finds the way by himself.", options: [
+      o("write", "Write for him to somebody who can help", "It is a careful answer. One will think about it, when things are quieter.", { effect: (w2, c3) => {
+        warm3(w2, c3, 12);
+        rome(w2, -2);
+        known2(w2, 1);
+      } }),
+      o("table", "Have both of them at your table", "They compare. By the second jug nobody could say who is the citizen.", { family: 8, effect: (w2, c3) => {
+        warm3(w2, c3, 10);
+        people2(w2, 0, 6);
+      } }),
+      o("law", "Tell him what the law says", "He knows it. He says it along with you, the last part.", { effect: (w2, c3) => {
+        warm3(w2, c3, -8);
+        people2(w2, 0, -6);
+      } })
+    ] }
+  ] }),
+  "made-boots": tale({ affair: "lease", place: "The allotments", when: season(VETERANS, 30, 320), who: (p2) => p2.interest === "veterans" || plain3(p2), source: "Invented, like the town. Veterans who sold or left their plots were a common complaint.", scenes: [
+    { title: () => "He ploughs in step", text: (w2, c3, p2) => `${p2.name} has served for nineteen years, and has a farm now, for the first time. He gets up with the trumpet, though there is none. The furrows are as straight as a street. Nothing has come up. He asks you, standing to attention, what he has forgotten.`, facts: seen2("He has sown it very deep, and stamped it down."), fallback: "In the autumn the plot is for sale.", options: [
+      o("neighbour", "Ask the man who had the farm before to show him", "They do not speak for three days. Then one hears somebody shouting \u201CNot so deep!\u201D across the whole plain.", { fair: 1, leans: { earlier: 8, veterans: 5 }, effect: (w2, c3) => {
+        warm3(w2, c3, 12);
+        known2(w2, 2);
+      } }),
+      o("seed", "Give him seed, and a second try \xB7 30 grain", "It comes up, in ranks.", { grain: 30, leans: { veterans: 8 }, effect: (w2, c3) => warm3(w2, c3, 12) }),
+      o("buy", "Offer to buy it from him", "He signs where you point. A week later you see him at the harbour, asking about ships.", { family: 40, leans: { veterans: -8, landed: 5 }, effect: (w2, c3) => warm3(w2, c3, -6) })
+    ] }
+  ] }),
+  "made-same-house": tale({ affair: "justice", place: "A door", when: season(VETERANS, 20, 300), who: (p2) => p2.interest === "earlier" || widow(p2), source: "Invented, like the town. Virgil\u2019s first and ninth Eclogues are about people put off their land for soldiers.", scenes: [
+    { title: () => "She still has the key", text: (w2, c3, p2) => `A soldier has been living in the house for a year now. ${p2.name} was born in it. She has never said a word. But every evening she comes past, and tries the door, to see whether it is shut. He has told you that he cannot sleep for it.`, facts: seen2("He has had the lock changed. She has a key to that one, too."), fallback: "He leaves the door open. She closes it.", options: [
+      o("room", "Suggest that he might let her have the back room", "She moves in with a chair. He says that he has not slept so well since the Rhine.", { fair: 1, leans: { earlier: 10, veterans: 3 }, effect: (w2, c3) => {
+        warm3(w2, c3, 16);
+        known2(w2, 2);
+      } }),
+      o("forbid", "Forbid her the street", "She goes round by the other one. It is longer, and she is older.", { leans: { veterans: 5, earlier: -12 }, effect: (w2, c3) => warm3(w2, c3, -18) }),
+      o("listen", "Go past with her one evening", "She shows you which board creaks. It is all that she wanted to tell somebody.", { present: true, leans: { earlier: 6 }, effect: (w2, c3) => warm3(w2, c3, 14) })
+    ] }
+  ] }),
+  "made-bronze-law": tale({ affair: "rites", place: "The forum", when: season(VETERANS, 40, 330), who: (p2) => free4(p2), source: "Invented, like the town. The charter of Urso was cut on bronze tablets and hung up where it could be read from the ground.", scenes: [
+    { title: () => "The law hangs too high", text: (w2, c3, p2) => `It says at the end of the law that it has to hang where one can read it from level ground. It hangs very well, and one can read the first nine lines. The other hundred chapters are higher up. ${p2.name} has brought a ladder, and has been fined, under chapter one hundred and something.`, fallback: "He pays. He would like to see where it says so.", options: [
+      o("ladder", "Give him back his fine, and leave the ladder there", "There is a queue. Two lawsuits are withdrawn the same day.", { fair: 1, leans: { labourers: 6, smallholders: 6 }, effect: (w2) => {
+        known2(w2, 2);
+        chest(w2, -5);
+      } }),
+      o("lower", "Have the tablets hung lower \xB7 35 coins", "Now one can read chapter one hundred and something. There is nothing in it about ladders.", { coins: 35, effect: (w2, c3) => {
+        warm3(w2, c3, 12);
+        repute3(w2, 3);
+      } }),
+      o("high", "Bronze has to be seen from far away", "So it is. On clear days one sees it from the sea.", { leans: { landed: 3 }, effect: (w2, c3) => warm3(w2, c3, -10) })
+    ] }
+  ] }),
+  "made-whistle": tale({ affair: "foreign", place: "The palisade", when: season(POST, 20, 320), who: (p2) => p2.interest === "soldiers" || free4(p2), source: "Invented, like the post.", scenes: [
+    { title: () => "Somebody whistles back", text: (w2, c3, p2) => `${p2.name} has the third watch. He whistles, because it is long. Since last week somebody whistles back, from the other side, in the dark, always the second line. The sergeant wants to shoot at it. ${p2.name} says that it is quite well whistled.`, facts: seen2("In the morning there is a place in the grass where somebody has been sitting. There are olive stones."), fallback: "One night there is no second line. He does not whistle any more either.", options: [
+      o("song", "Let him teach the third line", "By the new moon they have a whole song. It has two languages.", { effect: (w2, c3) => {
+        people2(w2, 0, 12);
+        warm3(w2, c3, 8);
+      } }),
+      o("quiet", "No whistling on watch", "It is quiet now on both sides. One listens harder.", { leans: { soldiers: 3 }, effect: (w2) => {
+        service2(w2, 4);
+        people2(w2, 0, -4);
+      } }),
+      o("bread", "Have a loaf laid out where the grass is flat", "It is gone in the morning. There is a cheese.", { present: true, effect: (w2) => {
+        people2(w2, 0, 16);
+        known2(w2, 1);
+      } })
+    ] }
+  ] }),
+  "made-weights": tale({ affair: "market", place: "The gate market", when: season(POST, 40, 310), who: (p2) => trader(p2) || free4(p2), source: "Invented, like the post. Iberian balances and sets of weights have been found.", scenes: [
+    { title: () => "Whose pound?", text: (w2, c3, p2) => `The people from the hill have a set of bronze weights on a string, small rings, very fine. Ours are of lead, and have been dropped. ${p2.name} has weighed the same cheese on both. He would like to go on using ours for buying, and theirs for selling.`, fallback: "He does so.", options: [
+      o("theirs", "Use theirs, for both", "The rings are checked every morning by an old woman, who smells at them.", { fair: 1, leans: { traders: -5 }, effect: (w2) => {
+        people2(w2, 0, 14);
+        known2(w2, 2);
+      } }),
+      o("ours", "Use ours, Rome\u2019s pound is Rome\u2019s pound", "They nod, and bring smaller cheeses.", { effect: (w2) => {
+        service2(w2, 3);
+        people2(w2, 0, -8);
+      } }),
+      o("both", "Hang both up, and write down what one makes of the other", "It is on a board at the gate. Children learn to count by it.", { fair: 1, effect: (w2) => {
+        people2(w2, 0, 8);
+        repute3(w2, 2);
+      } })
+    ] }
+  ] }),
+  "made-relief": tale({ affair: "levy", place: "The barracks", when: season(POST, 60, 330), who: (p2) => free4(p2), source: "Invented, like the post. Long service in Spain, and soldiers\u2019 children there, are recorded from these decades (Livy 40.35; 43.3).", scenes: [
+    { title: () => "He does not want to go home", text: (w2, c3, p2) => `The ship that takes them home is lying in the bay. They have waited for it for seven years. ${p2.name} has packed, and unpacked, and is sitting on his bundle. Behind the camp there is a hut, and before the hut somebody with a child on her arm, who does not look towards the ship.`, facts: seen2("The child has his ears."), fallback: "He goes on board. He gets off again on the other side.", options: [
+      o("stay", "Write him down as fallen ill, and leave him here", "He is very well. He builds on a room.", { fair: -1, effect: (w2, c3) => {
+        warm3(w2, c3, 20);
+        people2(w2, 0, 8);
+        service2(w2, -3);
+      } }),
+      o("ask", "Ask the commander for his discharge", "It takes until the ship has gone, and then it is granted.", { fair: 1, effect: (w2, c3) => {
+        warm3(w2, c3, 14);
+        service2(w2, 1);
+        known2(w2, 2);
+      } }),
+      o("go", "Send him on board", "He waves for a long time. One cannot make out to whom.", { leans: { soldiers: -5 }, effect: (w2, c3) => {
+        warm3(w2, c3, -10);
+        service2(w2, 4);
+      } })
+    ] }
+  ] }),
+  "made-echo": tale({ affair: "rites", place: "The theatre", when: season(GREEK2, 30, 300), who: (p2) => p2.roles.includes("council") || free4(p2), source: "Invented, like the city.", scenes: [
+    { title: () => "One hears everything", text: (w2, c3, p2) => `The theatre is so well built that in the last row one hears a coin fall on the stage. The governor\u2019s clerk has sat in the last row yesterday, during the council. ${p2.name} had only wanted to try out how it sounds when one says exactly what one thinks of the governor.`, fallback: "It sounded very good. It has gone to Syracuse.", options: [
+      o("play", "Say that it was from a play", "There is no such play. By the next feast there is one, and everybody comes.", { effect: (w2, c3) => {
+        warm3(w2, c3, 12);
+        known2(w2, 2);
+        service2(w2, -2);
+      } }),
+      o("sorry", "Go to the clerk with a jar of honey \xB7 8", "He has not heard anything, he says. He has very good ears for honey.", { family: 8, effect: (w2, c3) => {
+        warm3(w2, c3, 6);
+        service2(w2, 2);
+      } }),
+      o("row", "Hold the council in the wine cellar from now on", "It is damp, and one hears nothing at all. The meetings are longer.", { leans: { landed: 4 }, effect: (w2) => known2(w2, 1) })
+    ] }
+  ] }),
+  "made-tenth": tale({ affair: "tax", place: "The threshing floor", when: season(GREEK2, 95, 160), who: plain3, source: "Invented, like the city. The tenth of Sicily was measured on the threshing floor under the law of Hiero (Cicero, Verrines 2.3).", scenes: [
+    { title: () => "Nine for him, one for Rome", text: (w2, c3, p2) => `The collector counts aloud: nine measures there, one here. ${p2.name} counts too, in Greek. At seven the collector always has to cough. After the cough he goes on with nine. ${p2.name} has asked whether somebody might bring the man a glass of water.`, facts: seen2("He coughs a little before seven, if one looks closely."), fallback: "His cough gets worse towards the end of the harvest.", options: [
+      o("count", "Send a schoolmaster to count along", "He counts very loudly, with a stick. The cough is cured by noon.", { fair: 1, leans: { tenants: 6, smallholders: 8 }, effect: (w2, c3) => {
+        warm3(w2, c3, 12);
+        known2(w2, 2);
+      } }),
+      o("water", "Bring him the water, yourself, at every seven", "It is a hot day. He drinks nine cups. He measures correctly, and rather quickly.", { present: true, leans: { smallholders: 8 }, effect: (w2, c3) => {
+        warm3(w2, c3, 16);
+        known2(w2, 3);
+      } }),
+      o("leave", "It is one measure in ten", "It is two in eleven. A schoolmaster would have noticed.", { leans: { smallholders: -8 }, effect: (w2) => service2(w2, 3) })
+    ] }
+  ] }),
+  "made-names-greek": tale({ affair: "house", place: "Your door", when: season(GREEK2, 20, 330), who: (p2) => free4(p2), source: "Invented, like the city.", scenes: [
+    { title: () => "He wants to be called Marcus", text: (w2, c3, p2) => `${p2.name} has a son of sixteen who has been to Rome, for nine days. Since then he is called Marcus. He says \u201Ccerte\u201D when he means yes, and pulls his cloak up on the wrong side. His father asks whether you could speak with him, in any language.`, fallback: "He is called Marcus until he falls in love.", options: [
+      o("rome", "Speak Latin with him, fast", "He says \u201Ccerte\u201D to everything. Among other things he has agreed to turn your olive press.", { effect: (w2, c3) => {
+        warm3(w2, c3, 12);
+        known2(w2, 1);
+      } }),
+      o("letter", "Give him a letter to a friend at Rome", "He really goes. He writes home, in Greek, that it rains.", { effect: (w2, c3) => {
+        warm3(w2, c3, 4);
+        patron(w2, 4);
+      } }),
+      o("leave", "Tell the father what you called yourself at sixteen", "He has to sit down. It is all over the town by the evening.", { effect: (w2, c3) => {
+        warm3(w2, c3, 16);
+        crowd3(w2, "women", 3);
+      } })
+    ] }
+  ] })
+});
+
+// src/polity/matters-town.js
+var COSA = at3("cosa-197", "cosa-218");
+var COSA_197 = at3("cosa-197");
+var KESE = at3("tarraco-218", "tarraco-197");
+var SCIPIOS = at3("tarraco-218");
+var OSTIA4 = at3("ostia-240", "ostia-240-harbour", "ostia-218");
+var OSTIA_240 = at3("ostia-240", "ostia-240-harbour");
 var TOWN_MATTERS = Object.freeze({
   // ── Cosa ──
   "cosa-slaves": tale({ place: "The road to Vulci", once: true, dated: true, when: during(COSA_197, 196, 60, 150), source: "Livy 33.36: in 196 the slaves of Etruria rose, and the praetor Manius Acilius Glabrio put them down with a legion; the leaders were crucified and the others given back to their owners. What happened at Cosa is not recorded.", scenes: [
@@ -69889,7 +71323,9 @@ var TOWN_MATTERS = Object.freeze({
       } }),
       o("sea", "It is the sea\u2019s bar", "", { effect: (w2) => crowd3(w2, "traders", -6) })
     ] }
-  ] })
+  ] }),
+  ...ELSEWHERE2,
+  ...PROVINCES
 });
 
 // src/polity/matters.js
@@ -71192,15 +72628,15 @@ function settled3(w2, c3, id2, by, ctx) {
   const v2 = view(w2, c3), o2 = v2?.options.find((x) => x.id === id2), me3 = you(w2), mine = by === me3, credit = personOf(w2, by)?.household, spoke = c3.word?.option === id2;
   const lack = !mine && DEMANDS[c3.data.kind]?.plead === id2 ? wanting(w2, c3, ctx) : null;
   if (c3.kind === "petition") {
-    const d = petitionOf(w2, c3), before = w2.factions.map((f) => f.support);
+    const d = petitionOf(w2, c3), before2 = w2.factions.map((f) => f.support);
     if (d) {
       c3.data.answer = o2.label;
       ctx.resolvePetition(w2, d, id2);
       if (!ctx.delegated && (mine || !c3.word)) ctx.report("politics", mine ? "You have answered" : `${upper(ownerName(w2, by))} ${many(ownerName(w2, by)) ? "have" : "has"} decided`, `${d.title}: ${o2.label}.${lack ? ` ${lack}.` : ""}`);
     }
-    const gain = w2.factions.reduce((n2, f, i) => n2 + f.support - before[i], 0), p2 = personOf(w2, by);
+    const gain = w2.factions.reduce((n2, f, i) => n2 + f.support - before2[i], 0), p2 = personOf(w2, by);
     if (p2) p2.standing = fit(p2.standing + Math.sign(gain) * Math.min(3, Math.abs(gain) >> 1), 0, 100);
-    if (affairNow(w2, c3) !== "house") judged2(w2, Math.sign(w2.factions[0].support - before[0]), c3.seen);
+    if (affairNow(w2, c3) !== "house") judged2(w2, Math.sign(w2.factions[0].support - before2[0]), c3.seen);
   } else {
     if (o2.coins) w2.treasury = Math.max(0, w2.treasury - o2.coins);
     if (o2.grain) {
@@ -71444,10 +72880,10 @@ var orders3 = {
       return c3.how === "gift" && ctx.purse(w2).wealth < 40 ? no("OVER_BUDGET", "A gift worth taking costs 40 coins.") : null;
     },
     run(w2, c3, ctx) {
-      const m = gov5(w2).motions.find((x) => x.id === c3.motion), p2 = personOf(w2, c3.person), me3 = personOf(w2, you(w2)), sign = c3.against ? -1 : 1, force = { reason: 8 + Math.trunc((me3.skills.speech + tie(p2, HOUSE)) / 6), promise: 24, favour: 40, gift: p2.traits.includes("honest") ? -10 : 30 }[c3.how], before = opinion(w2, p2, m) * sign;
+      const m = gov5(w2).motions.find((x) => x.id === c3.motion), p2 = personOf(w2, c3.person), me3 = personOf(w2, you(w2)), sign = c3.against ? -1 : 1, force = { reason: 8 + Math.trunc((me3.skills.speech + tie(p2, HOUSE)) / 6), promise: 24, favour: 40, gift: p2.traits.includes("honest") ? -10 : 30 }[c3.how], before2 = opinion(w2, p2, m) * sign;
       m.pledges[p2.id] = sign * force;
-      const after2 = opinion(w2, p2, m) * sign;
-      if (c3.how === "favour" && after2 > 0) {
+      const after3 = opinion(w2, p2, m) * sign;
+      if (c3.how === "favour" && after3 > 0) {
         const o2 = w2.obligations.find((o3) => o3.settled === null && o3.debtor === p2.id && o3.creditor === you(w2));
         o2.settled = w2.day;
       }
@@ -71457,7 +72893,7 @@ var orders3 = {
         gov5(w2).gifts++;
         if (force < 0) changeTie(p2, HOUSE, -15);
       }
-      const a = record4(w2, { title: PURPOSES[m.terms.purpose].name, did: { reason: "You reason with", promise: "You promise a vote to", favour: "You call in a favour from", gift: "You bring a gift to" }[c3.how] + ` ${p2.name}`, who: p2.id, ...persuaded(w2, p2, m, { how: c3.how, against: c3.against, before, after: after2, returned: c3.how === "gift" && force < 0 }) });
+      const a = record4(w2, { title: PURPOSES[m.terms.purpose].name, did: { reason: "You reason with", promise: "You promise a vote to", favour: "You call in a favour from", gift: "You bring a gift to" }[c3.how] + ` ${p2.name}`, who: p2.id, ...persuaded(w2, p2, m, { how: c3.how, against: c3.against, before: before2, after: after3, returned: c3.how === "gift" && force < 0 }) });
       ctx.report("politics", `You speak with ${p2.name}`, a.said);
     }
   },
@@ -71673,9 +73109,9 @@ function beginPolity(w2, options, base2) {
   };
   completePolity(w2);
   Object.assign(w2, { desk: { cases: [], mandates: [], rules: [] }, agenda: [], people: [], obligations: [], country: [], familia: null, fate: { town: null, house: null, warnings: [], past: [], over: false } });
-  const landed = w2.society.groups.filter((g) => g.cohort === 3 && g.legalCondition === "freeborn").sort((a, b) => b.count - a.count)[0], heads = Math.max(1, Math.min(HOUSE_HEADS, landed.count - 1)), before = w2.society.nextGroup;
+  const landed = w2.society.groups.filter((g) => g.cohort === 3 && g.legalCondition === "freeborn").sort((a, b) => b.count - a.count)[0], heads = Math.max(1, Math.min(HOUSE_HEADS, landed.count - 1)), before2 = w2.society.nextGroup;
   splitTenantFamily(w2, landed.id, `The house of ${player2(w2).name.split(" ")[1] ?? player2(w2).name}`, heads);
-  const mine = w2.society.groups.find((g) => g.id === `g${before}`), share4 = Math.floor((landed.wealth + mine.wealth) / PURSE_SHARE);
+  const mine = w2.society.groups.find((g) => g.id === `g${before2}`), share4 = Math.floor((landed.wealth + mine.wealth) / PURSE_SHARE);
   landed.wealth += mine.wealth - share4;
   mine.wealth = share4;
   player2(w2).group = mine.id;
@@ -71729,12 +73165,12 @@ function scaleTown(w2, options, content) {
 }
 var SHARES = Object.freeze({ default: [52, 31, 11, 6], "latin-colony": [54, 28, 10, 8], "command-post": [58, 24, 14, 4], "provincial-city": [44, 32, 14, 10], "cosa-197": [50, 26, 10, 14], "cosa-218": [52, 28, 8, 12], "corinth-44": [36, 14, 44, 6], "puteoli-105": [34, 22, 36, 8], "narbo-118": [48, 24, 22, 6], "sinope-45": [42, 32, 18, 8], "ostia-240": [50, 26, 18, 6], "ostia-218": [46, 26, 22, 6], "ostia-240-harbour": [46, 24, 24, 6] });
 function wordKept(w2, kept2) {
-  const p2 = personOf(w2, you(w2)), before = p2.standing;
+  const p2 = personOf(w2, you(w2)), before2 = p2.standing;
   because(w2, kept2 ? "you kept what you had promised the town" : "you did not keep what you had promised the town", () => {
-    p2.standing = fit(before + (kept2 ? 8 : -12), 0, 100);
+    p2.standing = fit(before2 + (kept2 ? 8 : -12), 0, 100);
     for (const b of w2.people) if (b.roles.includes("broker")) changeTie(b, HOUSE, kept2 ? 8 : -12);
   });
-  return `your name ${p2.standing > before ? "+" : ""}${p2.standing - before}`;
+  return `your name ${p2.standing > before2 ? "+" : ""}${p2.standing - before2}`;
 }
 function publish(w2) {
   const s = w2.society, o2 = s.offices.find((x) => x.id === s.primaryOffice);
@@ -71850,12 +73286,13 @@ function estateMonth(w2) {
   }
 }
 var DEEDS2 = Object.freeze({ import: "purchase", release: "store", festival: "feast", levy: "contingent", "realm.garrison": "watch", "realm.vow": "vow" });
-var deedName = (w2, a) => a.act === "blocked" ? "a decree forbidden" : (PURPOSES[DEEDS2[a.act] ?? a.act] ?? getBuildings(w2)[a.act])?.name.toLowerCase() ?? AFFAIR_NAMES[a.affair].replace(/^./, (x) => x.toLowerCase());
+var deedName = (w2, a) => a.act === "blocked" ? "a decree forbidden" : (PURPOSES[DEEDS2[a.act] ?? a.act] ?? getBuildings(w2)[a.act])?.name.toLowerCase() ?? affairIn(a.affair);
+var deedsIn = (w2, acts) => [...new Set(acts.map((a) => deedName(w2, a)))].slice(0, 3);
 function monthlyLines(w2) {
   const since = w2.day - 30, lines = [];
   for (const [office, list3] of Object.entries(w2.constitution.offices)) for (const h of list3) {
     const done = h.acts.filter((a) => a.day > since);
-    if (done.length && h.holder !== you(w2)) lines.push(`${nameOf(w2, h.holder)}, ${titleIn(w2, office)}: ${[...new Set(done.map((a) => deedName(w2, a)))].slice(0, 3).join(", ")}.`);
+    if (done.length && h.holder !== you(w2)) lines.push(`${nameOf(w2, h.holder)}, ${titleIn(w2, office)}: ${deedsIn(w2, done).join(", ")}.`);
   }
   for (const m of w2.desk.mandates) {
     const n2 = m.log.filter((l) => l.day > since).length;
@@ -71950,9 +73387,9 @@ var ORDERS2 = {
       return p2.grain && d.terms.limit && w2.grain < 20 ? no("OVER_BUDGET", "The store is empty.") : null;
     },
     run(w2, c3, ctx) {
-      const d = w2.constitution.decrees.find((x) => x.id === c3.decree), before = `${d.spent}/${d.terms.used}/${d.closed}/${w2.constitution.contracts.length}`;
+      const d = w2.constitution.decrees.find((x) => x.id === c3.decree), before2 = `${d.spent}/${d.terms.used}/${d.closed}/${w2.constitution.contracts.length}`;
       execute(w2, d, you(w2), { ...ctx, now: c3.quantity || true });
-      if (before === `${d.spent}/${d.terms.used}/${d.closed}/${w2.constitution.contracts.length}`) ctx.report("politics", `${PURPOSES[d.terms.purpose].name}: nothing could be done today`, d.terms.purpose === "purchase" ? "No seller within reach has grain at a price the decree can bear." : "The site, the men or the money were wanting.");
+      if (before2 === `${d.spent}/${d.terms.used}/${d.closed}/${w2.constitution.contracts.length}`) ctx.report("politics", `${PURPOSES[d.terms.purpose].name}: nothing could be done today`, d.terms.purpose === "purchase" ? "No seller within reach has grain at a price the decree can bear." : "The site, the men or the money were wanting.");
       else if (d.terms.purpose === "store") ctx.report("economy", "Grain is handed out", `${c3.quantity} measures from the open store. ${left2(d).grain} more may be given under the decree.`);
       else if (["relief", "purchase", "embassy", "watch", "treaty", "strike", "contingent"].includes(d.terms.purpose)) ctx.report("politics", `${PURPOSES[d.terms.purpose].name}: it is done`, `${d.spent ? `${d.spent} coins paid out.` : "It cost the chest nothing."}`);
     }
@@ -72143,11 +73580,11 @@ function validatePolity(w2, must, record7) {
   for (const d of g.decrees) must(AFFAIRS.includes(d.affair) && Object.hasOwn(PURPOSES, d.terms.purpose) && int6(d.budget, 0, 1e6) && int6(d.spent, 0, 1e6) && (d.budget === 0 || d.spent <= d.budget) && (!d.mend || int6(d.mend.tile, 0, w2.map.tiles.length - 1) && int6(d.mend.until, 0, w2.day + 60)), "decree");
   must(w2.desk.cases.length <= 64 && w2.desk.mandates.length <= 32 && w2.agenda.length <= 128 && w2.obligations.length <= 256 && w2.country.length >= 1 && w2.country.length <= 12, "desk bounds");
   for (const a of w2.agenda) must(int6(a.part, 0, 3) && int6(a.parts, 1, 4) && a.part + a.parts <= 4, "appointment");
-  const seen2 = /* @__PURE__ */ new Set();
+  const seen3 = /* @__PURE__ */ new Set();
   for (const a of w2.agenda) for (let i = 0; i < a.parts; i++) {
     const k = `${a.person}/${a.day}/${a.part + i}`;
-    must(!seen2.has(k), "two commitments at once");
-    seen2.add(k);
+    must(!seen3.has(k), "two commitments at once");
+    seen3.add(k);
   }
   for (const d of w2.country) {
     record7(d, "id name daysFromTown households grain men debt mood lastSeen fields");
@@ -73087,10 +74524,10 @@ function storyClock(w2) {
   return { story, orders: orders4, stage, ready, due, done, expired: !done && w2.day >= due };
 }
 function validStoryHistory(w2) {
-  let after2 = 0;
+  let after3 = 0;
   return storyOrders(w2).every(({ day, command: c3 }, i) => {
-    const legal = c3.stage === i && day >= after2 && day < (i ? after2 + grace : opening);
-    after2 = day + interval;
+    const legal = c3.stage === i && day >= after3 && day < (i ? after3 + grace : opening);
+    after3 = day + interval;
     return legal;
   });
 }
@@ -73892,7 +75329,7 @@ function marketNumber(w2, id2) {
 }
 var NAMED3 = Object.freeze({ "visit.go": ["to", journeyNumber], "realm.voyage": ["market", marketNumber] });
 function located(w2, c3) {
-  const plain3 = (key2) => c3 && typeof c3 === "object" ? Object.getOwnPropertyDescriptor(c3, key2)?.value : void 0, type = plain3("type"), rule = typeof type === "string" && Object.hasOwn(NAMED3, type) ? NAMED3[type] : null, id2 = rule && plain3(rule[0]);
+  const plain4 = (key2) => c3 && typeof c3 === "object" ? Object.getOwnPropertyDescriptor(c3, key2)?.value : void 0, type = plain4("type"), rule = typeof type === "string" && Object.hasOwn(NAMED3, type) ? NAMED3[type] : null, id2 = rule && plain4(rule[0]);
   if (typeof id2 !== "string") return c3;
   const n2 = rule[1](w2, id2);
   return n2 === null ? c3 : { ...c3, [rule[0]]: n2 };
@@ -75009,11 +76446,11 @@ function privateInvestment(w2) {
   const settling = !!w2.constitution?.arrivals.town || crowded && lotsOpen(w2);
   if (!crowded && !settlingDue(w2) && !settling || w2.labor < 24 || w2.cohorts[3].wealth < 400) return;
   if (builtTiles(w2).filter((t2) => t2.building.private && t2.building.progress < 100).length >= (w2.constitution?.arrivals.town ? 4 : 1)) return;
-  const starts = builtTiles(w2).filter((t2) => role3(w2, t2.building.type) === "forum" && t2.building.progress === 100 && t2.building.condition >= 25).flatMap((t2) => [t2.id, ...adjacent(w2, t2).map((n2) => n2.id)]);
-  const reached = connectedRoads(w2.map, starts);
+  const starts2 = builtTiles(w2).filter((t2) => role3(w2, t2.building.type) === "forum" && t2.building.progress === 100 && t2.building.condition >= 25).flatMap((t2) => [t2.id, ...adjacent(w2, t2).map((n2) => n2.id)]);
+  const reached = connectedRoads(w2.map, starts2);
   const lot = (t2) => t2.terrain === "grass" && !t2.building && !t2.road, ready = w2.map.tiles.find((t2) => t2.owner === "private" && lot(t2) && hasRoadAccess(w2.map, t2.id, reached));
   if (settling && (!ready || w2.timber < getBuildings(w2).housing.timber || w2.stone < getBuildings(w2).housing.stone)) {
-    settlerHouse(w2, ready ?? allotted(w2, starts, lot), crowded);
+    settlerHouse(w2, ready ?? allotted(w2, starts2, lot), crowded);
     return;
   }
   const t = ready, d = getBuildings(w2).housing;
@@ -75035,8 +76472,8 @@ function privateInvestment(w2) {
   refresh(w2);
   report2(w2, "population", "A private courtyard takes shape", crowded ? "Crowding and road access draw private investment. Municipal timber and stone must be bought." : "A family builds on the lot allotted to it, now that a street reaches it. It buys timber and stone from the town.");
 }
-function allotted(w2, starts, lot) {
-  const f = w2.map.tiles[starts[0]];
+function allotted(w2, starts2, lot) {
+  const f = w2.map.tiles[starts2[0]];
   if (!f) return null;
   const free6 = (t) => lot(t) && t.ground !== "marsh" && t.estateId === void 0 && (t.owner === "private" || t.owner === "public"), span = (t) => (t.x - f.x) ** 2 + (t.y - f.y) ** 2;
   return w2.map.tiles.reduce((best2, t) => free6(t) && span(t) > 16 && span(t) < 900 && (!best2 || span(t) < span(best2)) && adjacent(w2, t).some((n2) => n2.road || n2.building?.type === "housing") ? t : best2, null);
@@ -75435,9 +76872,9 @@ function judgePromise(w2) {
   w2.promise.values = status.targets.map((t) => t.value);
   const delta = status.kept ? promiseReward : -promisePenalty;
   const changes = w2.factions.map((f) => {
-    const before = f.support;
-    f.support = clamp(before + delta, 0, 100);
-    return f.name + " " + (f.support > before ? "+" : "") + (f.support - before);
+    const before2 = f.support;
+    f.support = clamp(before2 + delta, 0, 100);
+    return f.name + " " + (f.support > before2 ? "+" : "") + (f.support - before2);
   });
   if (w2.constitution) changes.push(wordKept(w2, status.kept));
   report2(w2, "politics", "Public promise " + (status.kept ? "kept" : "broken"), status.name + " \xB7 " + changes.join(", ") + ".", "significant");
