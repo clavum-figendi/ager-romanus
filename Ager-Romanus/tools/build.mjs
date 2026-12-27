@@ -24,7 +24,7 @@ export async function buildGame({candidateOnly=false,full=process.argv.includes(
  await validateContent();
  if (!candidateOnly) await syncHinterlandStyles();
  const root=resolve(dirname(fileURLToPath(import.meta.url)),'..'),lean=leanMedia({root,full});
- const result=await build({entryPoints:[resolve(root,'src/main.js')],bundle:true,format:'iife',target:'es2022',write:false,minify:true,legalComments:'inline',plugins:[lean.plugin]});
+ const result=await build({entryPoints:[resolve(root,'src/main.js')],bundle:true,format:'iife',target:'es2022',write:false,minify:true,legalComments:'inline',define:{AGER_RELEASE:'true'},plugins:[lean.plugin]});
  const [html,sheet]=await Promise.all(['index.html','styles.css'].map(p=>readFile(resolve(root,p),'utf8')));
  const dawn='assets/plates/ostia-dawn.webp';
  const dawnBytes=await readFile(resolve(root,dawn),'base64');
