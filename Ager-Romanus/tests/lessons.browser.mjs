@@ -34,14 +34,17 @@ try {
   await page.locator('.pl-card', { hasText: 'The chest does not balance' }).locator('.pl-choices [data-order]:not([aria-disabled="true"])').first().click(); await page.waitForTimeout(400);
   for (let i = 0; i < 5 && (await page.locator('#modal-backdrop').isVisible() || await page.locator('#answer-card').count()); i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(300); }
   assert.match(await page.locator('#goals-card').textContent(), /3\/4/);
-  await page.locator('[data-speed="5"]').click(); if ((await page.locator('#pause').getAttribute('aria-label')) === 'Resume') await page.locator('#pause').click();
-  await page.locator('#modal .lesson-done').waitFor({ timeout: 90000 }); assert.match(await page.locator('#goals-card').textContent(), /4\/4/);
+  // Time stops when somebody needs you, as the lesson says: whoever only wants the week to pass sets it going again.
+  const over = page.locator('#modal .lesson-done'); await page.locator('[data-speed="5"]').click();
+  for (let i = 0; i < 180 && !await over.isVisible(); i++) { if (await page.locator('#modal-backdrop').isVisible()) await page.keyboard.press('Escape'); else if ((await page.locator('#pause').getAttribute('aria-label')) === 'Resume') await page.locator('#pause').click({ timeout: 2000 }).catch(() => {}); await page.waitForTimeout(500); }
+  await over.waitFor({ timeout: 5000 }); assert.match(await page.locator('#goals-card').textContent(), /4\/4/);
   await page.locator('#modal [data-lesson="lesson-2"]').click(); await page.locator('#modal-title', { hasText: 'Lesson 2' }).waitFor(); await close();
   assert.deepEqual(await rail(), ['day', 'desk', 'faces', 'goals', 'history', 'settings']);
 
+  await page.waitForTimeout(2000);                                          // Chrome writes what a page of a file keeps a moment later
   await page.reload(); await page.waitForFunction(() => !!window.__AGER__);
-  if (!(await page.locator('#welcome').isVisible())) await page.locator('[data-action="menu"]').first().click().catch(() => {});
-  await page.waitForFunction(() => document.querySelector('.lesson-step.done')); assert.match(await page.locator('.lesson-step.next').textContent(), /Somebody must agree/, 'progress survives a reload');
+  // Either the title page comes, or the campaign that was open: then the menu leads there.
+  for (let i = 0; i < 40 && !await page.locator('.lesson-step.done').count(); i++) { if (!await page.locator('#welcome').isVisible()) await page.locator('[data-action="menu"]').first().click({ timeout: 1000 }).catch(() => {}); await page.waitForTimeout(500); } assert.match(await page.locator('.lesson-step.next').textContent(), /Somebody must agree/, 'progress survives a reload');
 
   // A campaign: every register, and what one might aim at.
   await pickCampaign(page, 'cosa-218'); await page.locator('[data-action="new"]').click(); await page.getByRole('button', { name: /^Enter / }).click();

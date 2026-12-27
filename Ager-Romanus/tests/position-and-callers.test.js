@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import { advance, command, loadWorld, saveWorld, validateCommand, validateWorld } from '../src/sim.js';
 import { startCampaign } from '../tools/start-campaign.mjs';
 import { POLICIES, STANDARD_TOWNS, opening } from '../tools/compare-policies.mjs';
-import { faults, people, phases } from '../tools/check-position.mjs';
+import { IMAGINED, OPENINGS, faults, gaps, open, people, phases } from '../tools/check-position.mjs';
+import { commodityBalance } from '../src/logistics.js';
 import { polityPanel } from '../src/polity-ui.js';
 import { WARN, foresight } from '../src/polity/foresight.js';
 import { whyHungry } from '../src/polity/bread.js';
@@ -83,6 +84,15 @@ test('nothing is said twice within two years in a run of five, and no long silen
   }
 });
 
+test('every other town has matters of its own, each with its source, and an imagined one says that it is invented', () => {
+  const PREFIX = { fregellae: 'freg', alba: 'alba', paestum: 'paes', brundisium: 'brun', placentia: 'plac', aquileia: 'aqui', carteia: 'cart', puteoli: 'pute', narbo: 'narb', carthage: 'karth', corinth: 'cori', sinope: 'sino', lugdunum: 'lugd', palma: 'palm', agyrium: 'agyr', generated: 'made' };
+  const elsewhere = [...OPENINGS, ...IMAGINED].filter(o => !/^(cosa|tarraco|ostia)-/.test(o.id)); for (const o of elsewhere) {
+    const w = open(o, 2), prefix = PREFIX[o.id.split('-')[0]], own = Object.entries(TOWN_MATTERS).filter(([k]) => k.startsWith(`${prefix}-`)); assert.ok(own.length >= (prefix === 'made' ? 16 : 5), o.id);
+    for (const [k, m] of own) assert.match(m.source, prefix === 'made' ? /^Invented/ : /\d|excavated|found|recorded|invented|Invented/, k);
+    const told = new Set(); for (let d = 0; d < 360 && told.size < 2; d++) for (const [k, m] of Object.entries(TOWN_MATTERS)) { w.day = d; if (m.ready(w, k)) { assert.ok(k.startsWith(`${prefix}-`), `${k} is told at ${o.id}`); told.add(k); } } assert.ok(told.size >= 2, `${o.id}: ${[...told]}`);
+  }
+});
+
 test('each of the three towns has eight matters of its own that can come back changed, and says what is known of them', () => {
   for (const [prefix, town] of [['cosa-', 'cosa-218@197'], ['kese-', 'tarraco-218@218'], ['ostia-', 'colony@240']]) {
     const own = Object.entries(TOWN_MATTERS).filter(([k]) => k.startsWith(prefix)); assert.ok(own.length >= 8, prefix); for (const [k, m] of own) assert.ok(m.source.length > 7, k);
@@ -92,15 +102,30 @@ test('each of the three towns has eight matters of its own that can come back ch
   assert.ok(FRESH >= 720);
 });
 
+test('whatever is answered to whoever comes, the stores still add up and the town can be saved', () => {
+  const w = start('colony@240', 2), man = w.people.find(p => p.roles.includes('council') && p.id !== you(w)).id;
+  for (const [kind, m] of Object.entries({ ...CALLERS, ...TOWN_MATTERS })) for (let stage = 0; stage < 4; stage++) for (const good of [0, 1]) {
+    const c = { id: 1, kind, data: { stage, man, was: null, good } }; let options; try { options = m.options(w, c); } catch { break; }
+    for (const o of options) { o.effect?.(w, c, {}); for (const [k, b] of Object.entries(commodityBalance(w))) assert.equal(b.error, 0, `${kind}, ${o.id}: ${k}`); w.treasury = 500; }
+  }
+  validateWorld(w); assert.equal(saveWorld(loadWorld(saveWorld(w))), saveWorld(w));
+});
+
+test('a campaign is the same whatever has been played before it', () => {
+  const alba = () => saveWorld(startCampaign('alba-fucens-303', { seed: 2 })), first = alba(); play(startCampaign('cosa-218', { seed: 1, era: 1 }), 'follows the steward', 60, () => {}); assert.equal(alba(), first);
+});
+
 test('what another settles neither thanks nor blames you', () => {
   const w = start('colony@240', 2), c = { ...openCases(w)[0] }; assert.ok(c); const before = personOf(w, you(w)).standing, ties = JSON.stringify(w.people.map(p => p.ties['house:you']));
   const other = w.people.find(p => p.roles.includes('council') && p.id !== you(w)), v = view(w, openCases(w)[0]); settleCase(w, openCases(w)[0], v.options[0].id, other.id, { report() {}, pay() {}, purse: () => ({ wealth: 0 }), account: () => ({ wealth: 0, debt: 0 }), delegated: false, open: () => null });
   assert.equal(personOf(w, you(w)).standing, before); assert.equal(JSON.stringify(w.people.map(p => p.ties['house:you'])), ties);
 });
 
-test('every phase of Cosa, Tarraco and Ostia explains what is on its pages, and its buttons do what they say', () => {
-  let states = 0; for (const [s, e] of [['cosa-218', 1], ['tarraco-218', 0], ['colony', 0]]) for (const w of phases(s, e)) for (const [who, v] of people(w)) { states++; assert.deepEqual(faults(v), [], `${v.constitution.id}, ${v.constitution.phase}, ${who}`); }
-  assert.ok(states >= 12); const w = start('cosa-218@197', 1); assert.equal(entry(w, 'office:nobody'), null); assert.equal(entry(w, 'bar:nothing'), null); assert.equal(entry(w, 'refusal:NEW_ONE'), null); assert.equal(refusalKnown('NEW_ONE'), false);
+// Every phase of all of them is entered by `npm run validate`; here each begins, and three are followed to their end.
+test('all openings and the imagined towns explain what is on their pages, and the buttons do what they say', () => {
+  assert.equal(OPENINGS.length + IMAGINED.length, 40); const whole = new Set(['cosa-197', 'tarraco-218', 'ostia-240']);
+  let states = 0; for (const o of [...OPENINGS, ...IMAGINED]) for (const w of whole.has(o.id) ? phases(o) : [open(o)]) for (const [who, v] of whole.has(o.id) ? people(w) : [['as it opens', w]]) { states++; assert.deepEqual(faults(v), [], `${v.constitution.id}, ${v.constitution.phase}, ${who}`); }
+  assert.ok(states >= 49); assert.deepEqual(gaps(open(OPENINGS[0])), []); const w = start('cosa-218@197', 1); assert.equal(entry(w, 'office:nobody'), null); assert.equal(entry(w, 'bar:nothing'), null); assert.equal(entry(w, 'refusal:NEW_ONE'), null); assert.equal(refusalKnown('NEW_ONE'), false);
 });
 
 test('every reason for which the game can refuse has an entry', async () => {

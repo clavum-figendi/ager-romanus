@@ -1,5 +1,5 @@
 import { tally } from './number-words.js';
-import {why} from './polity-ui-kit.js';
+import {dot,why} from './polity-ui-kit.js';
 import {districtNote, districtSize} from './district.js';
 import {provincialAccounts,provincialShare,targetedRelief,budgetLine,fiscalOutlook,residentUpkeep} from './civic-costs.js';
 import { priority, priorityLabels, roomAdvice } from './town-feedback.js';
@@ -122,6 +122,8 @@ const HOWTO={
   ]],
   ['Governing',[
    ['council','Money waits for a decree','Public coin and grain move only when they have been voted. Bring a proposal, see who could be moved, then let the council decide. What you brought stays yours to carry out.','government','refusal:NO_DECREE'],
+   ['well','Ask for it on the map','If you do not build, the same trays let you ask. Choose a work and a place: the page then says who must bring it, who decides, and what it would cost if you paid for it yourself.','government','order:polity.propose'],
+   ['petition','Where Rome decides','What the leading men agree goes to a Roman as a petition. He grants it, says nothing, or lets it be known what he would like. A friend at Rome can put in a word. What you pay for yourself needs nobody there.','government','thing:petition'],
    ['tools','Works are let by contract','The engineer names a site: whose ground it is, how many doors it serves, what it takes in coins and hands and who will thank you. Take his plan, mend what stands already, or choose the ground yourself on the map. Bids come in on the next market day; half is paid at once, half when you approve the work. Streets are laid by the town’s own people.','government','affair:works'],
    ['laurel','Office is a year, a name lasts','Names are given in forty days before the vote. The others go round for months, ask for words and speak against whoever is in front. Greet those who bring friends, promise only what you can keep, and find somebody to stand beside you. Losing leaves you your seat, your land and your friends.','government','thing:rivals'],
    ['shield','When they come','A raid stops the clock when it is seen, when it is there and when it is over. The chief magistrate arms the men, with the council’s yes, and leads them. A quaestor feeds them and looks after the chest, an aedile the gates and the water. Without an office you still have people, a purse, and a place in the line.','raid','thing:raid'],
@@ -143,13 +145,14 @@ const HOWTO={
   ]],
   ['The world outside',[
    ['region','Next door','Each neighbour has somebody who speaks for it, a rival, and a wish. Learn them, keep your word, and they will help you in a bad year.','region','order:polity.neighbour'],
-   ['ship','Merchants','You own no ships. Lend on somebody else’s voyage, or go along. A loan is lost with the ship.','realm:trade','order:polity.stake'],
+   ['ship','Your own trade','Lend on somebody’s voyage, take up to a third of a cargo, or let one of your people run a small ship or a string of mules. A loan is lost with the ship, and a share is as good as the sale.','business','thing:trade'],
+   ['amphora','Contracts for your house','Somebody lets a work, and you may bid for it: a price, a day, a surety. Then you find lime and hands, and somebody comes with a plumb line. Whoever lets a work, approves it or pays for it cannot bid.','business','thing:contract'],
    ['rome','Rome','Rome is as far away as it was. You need letters from the town, a man to bring you in, and time to wait.','realm:rome','bar:rome'],
    ['route','Leaving town','Before you go, read who acts for you and what falls due while you are away. Not every road is safe. An officer at a post needs orders before he goes far.','journeys','order:visit.go'],
    ['shield','Watch and wall','Bands and pirates are seen before they come. They like the hour before dawn, carry no ladders and make for a gate. Look at who would stand there, by day and by night. You may take command yourself. <kbd>X</kbd> takes you to the next alarm.','posts','affair:alarm'],
   ]],
   ['Reading the page',[
-   ['info','How sure is this?','● is attested for this town and time, ◐ inferred from other towns or later sources, ○ invented. Open a mark for its source. The Compendium explains every part of the game with its evidence.','history','badge:inferred'],
+   ['info','How sure is this?',`A disc says it: ${dot('attested')} attested for this town and time, ${dot('partly')} attested in part, with the rest worked out or made up, ${dot('inferred')} inferred from other towns or later sources, ${dot('invented')} invented. Open a mark for its source. The Compendium explains every part of the game with its evidence.`,'history','badge:inferred'],
    ['search','Finding a page','Each button on the rail opens one register; its other pages are along the top, or in the list on a phone. <kbd>/</kbd> finds any page, building or person by name.'],
    ['eye','Maps','The eye, at the top right, opens the lenses: whose ground is whose, where water reaches, who eats, what could burn.'],
    ['save','Saving, and going back','The game saves by itself in this browser. <strong>Menu, Download</strong> keeps a copy as a file. If your house or your town falls, you may go on wherever somebody is left to go on.'],

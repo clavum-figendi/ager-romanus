@@ -1,14 +1,14 @@
 # Ager Romanus handoff
 
-## 4.5.0 · Speed, and the faults found in 4.3.1
+## 4.7.0 · Speed, and the faults found in 4.3.1
 
-Two briefs were built whole: “speed and memory” (P1 to P14) and “faults to fix” (B, H, U, G, and of section 5 only “Also to settle”). **The gate of 4.4 still stands.** Contracts, private trade and the other towns are not begun, no page was merged or removed, and nobody has played the year at Cosa yet.
+Two briefs were built whole: “speed and memory” (P1 to P14) and “faults to fix” (B, H, U, G, and of section 5 only “Also to settle”). No page was merged or removed. The work was begun on 4.4.0 and joined with 4.6.0, which another session had published meanwhile.
 
 ### Before and after
 
 A container with two processors and no graphics card; the browser draws in software. “Before” is 4.4.0 on the same machine.
 
-| | 4.4.0 | 4.5.0 |
+| | 4.4.0 | 4.7.0 |
 | --- | --- | --- |
 | A day through the journal (Cosa, Fregellae, Tarraco) | 57 / 68 / 55 ms | 3.0 / 2.6 / 2.8 ms (the day alone: 1.3 to 3.1) |
 | 720 days at the same three | 3.0 / 4.9 / 2.7 s | 2.0 / 2.6 / 2.3 s, same state hash |
@@ -32,7 +32,7 @@ A container with two processors and no graphics card; the browser draws in softw
 * **Loose files:** `loose-data.js`, `art-models.js`, `colony-relief.js`; `tools/lean-media.mjs` takes models, relief and the extra recordings out of the script.
 * **Stones** `stones.js`, `inscriptions.js`; **water** `water-measure.js`, the only place that says how many homes have it; **aims** `aims.js`.
 * **Buttons of the older pages:** `ask-instead.js` (`refusal`, `askInstead`, `paidFrom`).
-* **Numbers and nouns:** `number-words.js`. New text uses `tally(n, 'coins')`; `agree` puts right what older rules and saves say. `tests/plain-pages.test.js` reads every page of five towns for a year.
+* **Numbers and nouns:** `number-words.js`. New text uses `tally(n, 'coins')`, or `counted` in `kernel.js` where the verb changes too; `agree` puts right what older rules and saves say. `tests/plain-pages.test.js` reads every page of five towns for a year.
 * **Lines that explain themselves:** `line(ref, html)` in `polity-ui-kit.js`; `why` draws the “?” and belongs once in a section.
 * **Type:** `--least` in `styles.css` is the smallest size. **Names on maps:** `map-chrome.js` gives the boxes of the controls.
 * **`Ager Romanus sounds.js`** belongs beside the single file and into `client/` of the server. `npm run stage` and `npm run package` put it there.
@@ -46,7 +46,6 @@ A container with two processors and no graphics card; the browser draws in softw
 
 ### Found on the way
 
-* Brokers shared one list of roles for a whole session, so that a second campaign could begin with another council than its seed gives. Repaired in `makePerson`.
 * The table of 4.4, run again (`node tools/measure-stakes.mjs 24 2520`): doing nothing 1 of 24 chief magistrates (target 1 at most), first answer **9** (target 4 to 8), steward and canvassing 16 (14 to 18), bread when doing nothing **88** of 100 months (75 to 85, as in 4.4). The second is over by one. I have not tuned it away.
 * On the region map the Via Aurelia still runs over the water south-east of Cosa: the road is surveyed, the coast simplified. Not touched.
 
@@ -56,10 +55,47 @@ Dates and names of the H list were checked by web search. **Livy himself was not
 
 ### Checks
 
-* Unit: 1399 pass, 0 fail, 1 skipped (the native Rust build) on the release build, the pinned vectors of the older worlds among them.
-* Browser: 36 of 100 were run and pass, in Chrome on a software renderer. `client-flows`, `lessons`, `title-effects` and `situation-scenes` failed once while other work ran beside them and pass by themselves; `situation-scenes` now allows for a fire whose music begins at once. The other 64 were not run on 4.5.0.
-* Layout: at 320 × 568, 390 × 844, 820 × 1180, 844 × 390 and 1366 × 768 no control lies under another on the title page or in the town. At 320 the open guide, a sheet that closes, covers four. On 24 pages at 390 no target is under 32 pixels, no type under 13 and no evidence mark under 4.5 to 1; exceptions are one play button and two short links, 27 to 34 pixels wide, and check boxes, which their labels enlarge.
-* Saves and journals of 4.4.0 from eight openings were opened and run on for 300 days.
+* Unit: 1416 pass, 0 fail, 1 skipped (the native Rust build), on the joined release build.
+* Browser: 25 of 100 were run on the joined release and pass, in Chrome on a software renderer; `lessons` failed once while other work ran beside it and passes by itself. Another 11 passed before the join, `client-flows` and `situation-scenes` among them, and were not run again.
+* Layout: at 320 × 568, 390 × 844, 820 × 1180, 844 × 390 and 1366 × 768 no control lies under another on the title page or in the town (1366 was looked at before the join). At 320 the open guide, a sheet that closes, covers four. On 24 pages at 390 no type is under 13 pixels, no evidence mark under 4.5 to 1, and no target under 32 pixels but one play button, two short links of 27 and 29 pixels, and check boxes, which their labels enlarge.
+* Saves and journals of 4.4.0 and of 4.6.0 from eight openings were opened, and the saves run on for 300 days. Worlds of the older rules give the same hash as in 4.6.0 after 900 days.
+* The figures of the table were taken before the join. The script has since grown to 6.2 MB with the new matters, and the single file is 63.1 MB.
+
+## 4.6.0 · Step 6 of the 4.2 brief
+
+All six steps of the brief are built now.
+
+* **Matters:** `matters-elsewhere.js` (Fregellae, Alba, Paestum, Brundisium, Placentia) and `matters-provinces.js` (Aquileia and beyond, Puteoli, imagined towns) are joined in `TOWN_MATTERS`. `tale-kit.js` holds what they share. A new one is one entry; `every other town has matters of its own` fails if it has no source or is told in the wrong town.
+* **Coverage:** `OPENINGS` (33 real ones) and `IMAGINED` (7) in `tools/check-position.mjs`. The brief counts 34 because it takes the imagined colony of 194 with the real towns. `npm run validate` enters every phase of all forty, in about four minutes.
+* **Labels:** `evidence.attests` says what the sources do say; `mark` shows a disc three quarters full (`dot` in `polity-ui-kit.js`). The rule `guess-attested` in `check.js` refuses a note with “guess”, “assumed” or “invented” under an attested label without it.
+* **Language:** `counted` and `listed` in `kernel.js` (one and many; a, b and c), `nameIn` and `affairIn` in `state.js` (inside a sentence), `deedsIn` in `polity/index.js` (what an officeholder has done). Use these.
+
+**Checks:** 1,380 unit tests pass (the native core is skipped), one of them only after a repair that was tested by itself; after the last changes the 31 files nearest to them were run again. 26 of 100 browser checks were run and pass; `quiet-town` and `walk` failed once while other work ran beside them, and passed when run alone. Every opening and every imagined town was played for five years by an automatic player. The random player went through twenty openings. Campaigns saved in 4.1, 4.4.0 and 4.5.0 load and go on. `measure-stakes` with eight seeds gives Cosa the figures of 4.4.0: 0, 4 and 5 of 8 at the first vote, 88, 88 and 95 of 100 months with bread.
+
+**Not done**
+
+* About half of the passages behind the new matters are from general knowledge and were not opened: see the table in `PERIOD-AUDIT.md`.
+* Only some of the new matters have a second scene.
+* Nobody but automatic players has played a town beyond the first three to its end since 4.3.
+* Overstepping one’s powers stays unbuilt, as the brief says.
+
+## 4.5.0 · Steps 4 and 5 of the 4.2 brief
+
+The owner said go on after 4.4.0. He has written down nothing about his year at Cosa yet.
+
+* **Whose table it is:** `filledBy: 'notables'` in the constitutions is a council of leading men in which your house sits (the three records of Ostia). `own-custom` stays closed: Kese, Sinope’s Greek council, Agyrium. `table(w, affair, fund)` in `state.js` gives everybody whose yes is needed, in order.
+* **Petitions:** `polity/petitions.js`. `hear` weighs, `plead` and `named` move a motion past a Roman (`motion.plea`), `tableMonth` brings what the town needs without you, `PATRON_ORDER` is the friend at Rome. Works that Rome lets are carried by the proxy `OUTSIDE` (`decrees.js`).
+* **Contracts:** `contracts.js` lets, `jobs.js` is the contractor’s side (`mayBid`, `BID_ORDER`, `JOB_MATTERS`, `contractInHand`). A contract has `offer` (your sealed bid) and `job` (your building site). `supplies.js` is the army contract of 218 (`constitution.supply`).
+* **Private trade:** `ventures.js`: `share: true` on a stake, `constitution.carrier`. `mixing` says when an office and your goods meet.
+* **Alone:** `alone.js`. A new act is one entry in `ACTS`. `tests/alone-and-trade.test.js` fails if a position settles nothing in its first days.
+* **Map:** `asking.js`: `role` is `build`, `ask` or empty. `siteCheck` in `works-impact.js` follows it. A proposal may carry `place: { tile, building }`.
+* **Pages:** `business-ui.js`. A matter whose option texts are told after the answer has `afterwards: true`.
+
+**Older faults found on the way:** answers may not touch `w.stone` or `w.timber` by themselves; `stock` in `kit.js` books them, and a test answers every caller in every way. `makePerson` copies what it is given: before, it wrote into a shared table, so that one campaign changed the next in the same page. The random player found three more: `f.deputy` outlived its man, `monthlyLines` knew no word for `blocked`, and `ctx.act` carried out what the gate had allowed only as a contract.
+
+**Checks:** 1,379 unit tests pass, those of the native core skipped. 26 of 100 browser checks were run, those that touch the pages, the map and the lessons; all pass. A random player gave every new order in fifteen openings for two years and a half, and campaigns saved in 4.1 and 4.4.0 load and go on.
+
+**Not done:** contracts for supply exist only at Ostia in 218. The sums are small beside a family’s purse in small towns: a well leaves about twenty coins.
 
 ## 4.4.0 · Feedback and stakes: Release 2 up to the gate
 

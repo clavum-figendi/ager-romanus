@@ -48,7 +48,7 @@ export function makePerson(w, p) {
   const person = { id: `p${n}`, household: `house:p${n}`, name, sex, born: w.day - (28 + r('age', 34)) * YEAR - r('day', YEAR), condition: 'freeborn', citizenship: local && !greek(w) ? 'local' : roman, roles: [],
     skills: Object.fromEntries(SKILLS.map(k => [k, 25 + roll(w, `skill-${k}`, n, 46)])), traits: [TRAITS[r('trait', TRAITS.length)]], where: 'town', since: w.day,
     interest: 'smallholders', standing: 35 + r('standing', 21), ties: { [HOUSE]: r('tie', 41) - 20 }, unit: r('unit', 10), past: [] };
-  const { native: _native, ...given } = p; Object.assign(person, given, given.roles && { roles: [...given.roles] }); // his own list: BROKERS serves every campaign of a session
+  const { native: _native, ...given } = p; Object.assign(person, structuredClone(given)); // his own list: BROKERS serves every campaign of a session
   while (w.people.some(x => x.name === person.name)) person.name += ['', ' Rufus', ' Niger', ' Varus', ' Paetus', ' Silo', ' Cotta', ' the younger'][1 + w.people.filter(x => x.name.startsWith(person.name)).length % 7];
   w.people.push(person); return person;
 }

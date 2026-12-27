@@ -5,12 +5,16 @@ import { escapeHTML as e, number as n, dateLabel } from './view.js';
 import { validateCommand } from './sim.js';
 import { personOf, sourceOf, titleOf } from './polity/state.js';
 
-const LABEL = Object.freeze({ attested: ['●', 'Attested', 'A source says so for this town and time'], inferred: ['◐', 'Inferred', 'Worked out from other towns or later sources'], invented: ['○', 'Invented', 'Made up for the game'] });
+const LABEL = Object.freeze({ attested: ['Attested', 'A source says so for this town and time'], partly: ['Attested in part', 'A source says so for this town and time, but not all of it'], inferred: ['Inferred', 'Worked out from other towns or later sources'], invented: ['Invented', 'Made up for the game'] });
+/** The sign itself, a disc as full as the thing is certain. Drawn, because every machine has these characters in another size. */
+export const dot = kind => `<i class="pl-dot ${kind}" aria-hidden="true"></i>`;
+/** The signs with their names, for the head of a page. */
+export const dotKey = Object.keys(LABEL).map(k => `${dot(k)} ${LABEL[k][0].toLowerCase()}`).join(' · ');
 /** The mark of how firmly something is known, with its source behind it. */
 export function mark(ev, w) {
-  if (!ev) return ''; const [sign, word, text] = LABEL[ev.label], from = ev.from ? ` From ${ev.from.town}, ${ev.from.yearBCE} BCE${ev.from.why ? `: ${ev.from.why}` : ''}` : '';
-  const sources = (ev.sources ?? []).map(id => sourceOf(w, id)).filter(Boolean);
-  return `<details class="pl-mark ${ev.label}"><summary aria-label="${word}${ev.disputed ? ', disputed' : ''}: show why"><span aria-hidden="true">${sign}</span>${ev.disputed ? '<b title="Disputed">?</b>' : ''}</summary><p><strong>${word}${ev.disputed ? ', and disputed' : ''}.</strong> ${text}.${e(from)} ${e(ev.note ?? '')} ${sources.map(s => `<a href="${e(s.url)}" target="_blank" rel="noopener noreferrer">${e(s.cite)}</a>`).join('; ')}</p></details>`;
+  if (!ev) return ''; const kind = ev.attests ? 'partly' : ev.label, [word, text] = LABEL[kind], from = ev.from ? ` From ${ev.from.town}, ${ev.from.yearBCE} BCE${ev.from.why ? `: ${ev.from.why}` : ''}` : '';
+  const sources = (ev.sources ?? []).map(id => sourceOf(w, id)).filter(Boolean), parts = ev.attests ? `On record: ${ev.attests} Beyond that: ` : '';
+  return `<details class="pl-mark ${kind}"><summary aria-label="${word}${ev.disputed ? ', disputed' : ''}: show why">${dot(kind)}${ev.disputed ? '<b title="Disputed">?</b>' : ''}</summary><p><strong>${word}${ev.disputed ? ', and disputed' : ''}.</strong> ${text}.${e(from)} ${e(parts + (ev.note ?? ''))} ${sources.map(s => `<a href="${e(s.url)}" target="_blank" rel="noopener noreferrer">${e(s.cite)}</a>`).join('; ')}</p></details>`;
 }
 /** Day and month; the year too when the day is most of a year away. Under a heading that names the year, `short` leaves it out. */
 export const date = (w, day, short = false) => { const [text, year] = dateLabel(day, w.startYearBCE).split(' · '); return e(short || Math.abs(day - w.day) <= 300 ? text : `${text} ${year}`); };

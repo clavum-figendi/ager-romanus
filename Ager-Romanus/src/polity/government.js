@@ -1,7 +1,7 @@
 // Who holds office: how each seat is filled, what its holder means to do with it, and how one form of government gives
 // way to another. Everybody is chosen by the same rules, you among them.
 import { tally } from '../number-words.js';
-import { roll } from '../kernel.js';
+import { counted, roll } from '../kernel.js';
 import { graphPass } from '../logistics.js';
 import { civilYearDays, dayText } from '../civil-calendar.js';
 import { comitial, mayStand } from '../house.js';
@@ -15,7 +15,9 @@ import { contractable, hopeless, openContracts, tender, tendering } from './cont
 import { mendCost, mendDays, mendable, sites, street } from './plans.js';
 import { repute, warmth } from './renown.js';
 import { countRead } from './matters-house.js';
-import { decreeFor, left, log, openDecrees, proposalIssue, propose } from './decrees.js';
+import { OUTSIDE, decreeFor, left, log, openDecrees, proposalIssue, propose } from './decrees.js';
+import { letFromRome } from './petitions.js';
+import { mixed } from './ventures.js';
 
 const gov = w => w.constitution;
 const outsider = (w, office) => !officeDef(w, office).playable && officeDef(w, office).chosenBy.every(x => bodyDef(w, x)?.kind === 'outside');
@@ -241,7 +243,7 @@ function succession(w, ctx) {
   if (d && feeling < -10) { d.closed = true; ctx.report('politics', `${winner.name} stops your plan`, `${PURPOSES[d.terms.purpose].name}: it was decreed on your motion, and is not going to happen. The money stays in the chest, he says, and lets that sound like a virtue.`, 'significant'); }
   else if (d && feeling < 25) { d.proposer = winner.id; ctx.report('politics', `${winner.name} takes over your plan`, `${PURPOSES[d.terms.purpose].name} will be done, and his name will be on it. He has thanked you in passing.`, 'significant'); }
   else if (d) ctx.report('politics', `${winner.name} carries your plan on`, `${PURPOSES[d.terms.purpose].name}. When he speaks of it he says whose idea it was.`);
-  if (feeling < -20 && (gov(w).gifts > 0 || gov(w).episodes.some(e => e.conflict))) ctx.open('accusation', { rival: winner.id });
+  if (feeling < -20 && (gov(w).gifts > 0 || mixed(w) || gov(w).episodes.some(e => e.conflict))) ctx.open('accusation', { rival: winner.id });
 }
 // ── From one form of government to another ──
 const mules = w => w.settlement.realm;
@@ -278,7 +280,7 @@ const SAID = Object.freeze({
 /** The changes that may follow the present form, in words: `{ to, when, day }`. Years that only the record knows are left out. */
 export const transitions = w => recordOf(w).transitions.filter(t => t.from === gov(w).phase).map(t => {
   const elapsed = t.when.find(c => c.kind === 'elapsed'), facts = t.when.filter(c => c.kind === 'fact').map(c => SAID[c.fact](w, c)), grant = t.when.some(c => c.kind === 'grant') ? ['when the senate allows it'] : [];
-  return { to: recordOf(w).phases[t.to].name, day: elapsed ? gov(w).since + elapsed.years * YEAR : null, when: [...(elapsed ? [`after ${tally(elapsed.years, 'years')} of the present order`] : []), ...facts, ...grant], evidence: t.evidence };
+  return { to: recordOf(w).phases[t.to].name, day: elapsed ? gov(w).since + elapsed.years * YEAR : null, when: [...(elapsed ? [`after ${counted(elapsed.years, 'year', 'years')} of the present order`] : []), ...facts, ...grant], evidence: t.evidence };
 }).filter(t => t.when.length);
 export function change(w, t, ctx) {
   const g = gov(w), rec = recordOf(w), before = phaseOf(w), old = g.offices, held = officesOf(w, you(w)), then = g.phase;
@@ -301,7 +303,7 @@ export function change(w, t, ctx) {
 
 // ── What holders do ──
 /** A full chest makes for larger plans. */
-const cost = (w, p) => ({ budget: p.budget * Math.max(1, Math.min(3, Math.floor(w.treasury / Math.max(1, p.budget * 6)))), limit: portion(w, p), days: p.days });
+export const cost = (w, p) => ({ budget: p.budget * Math.max(1, Math.min(3, Math.floor(w.treasury / Math.max(1, p.budget * 6)))), limit: portion(w, p), days: p.days });
 /** How much grain a decree is asked for: a full store opens wider than a poor one. */
 export const portion = (w, p) => p.grain && fit(Math.min(w.grain / 2, w.population * 2), p.grain, p.grain * 4);
 /** Once a month every man in office looks to his programme: he brings a proposal, or carries out what has been decreed. */
@@ -323,8 +325,9 @@ export function programme(w, ctx) {
   }
 }
 /** A site for a building of the wanted kinds that passes the ordinary checks: the engineer's first choice that can be had. */
-function siteFor(w, person, roles, coins, ctx) {
-  for (const { building, plots } of sites(w, roles, coins, new Set(openContracts(w).map(x => x.tile)))) for (const { tile } of plots) { const c = { type: 'build', tile, building }; if (ctx.may(w, person, c).ok) return c; }
+export function siteFor(w, person, roles, coins, ctx, place = null, proxy) {
+  if (place) { const c = { type: 'build', ...place }; if (ctx.may(w, person, c, proxy).ok) return c; }
+  for (const { building, plots } of sites(w, roles, coins, new Set(openContracts(w).map(x => x.tile)))) for (const { tile } of plots) { const c = { type: 'build', tile, building }; if (ctx.may(w, person, c, proxy).ok) return c; }
   return null;
 }
 /** Sends the mason to a public building. The decree pays him when he begins, and the work is done when his days are over. */
@@ -336,7 +339,7 @@ function mended(w, d, ctx) {
 }
 /** Whoever is charged with a decree gets on with it, unless it is you: then it waits, or your delegate sees to it. */
 export function execute(w, d, person, ctx) {
-  const p = PURPOSES[d.terms.purpose], act = c => { const r = ctx.act(w, person, c); if (r.ok) log(w, person, d.affair, d.terms.purpose); return r.ok; };
+  const p = PURPOSES[d.terms.purpose], proxy = letFromRome(w, d.affair) && d.fund === 'public' ? OUTSIDE : undefined, act = c => { const r = ctx.act(w, person, c, proxy); if (r.ok) log(w, person, d.affair, d.terms.purpose); return r.ok; };
   switch (d.terms.purpose) {
     case 'seed': {
       const g = Math.min(left(d).grain, w.grain), hungry = [...w.country].sort((a, b) => a.grain * Math.max(1, sumHouseholds(b)) - b.grain * Math.max(1, sumHouseholds(a)) || a.id - b.id)[0]; if (g < 20 || !hungry) return close(d);
@@ -371,17 +374,20 @@ export function execute(w, d, person, ctx) {
     case 'contingent': if (w.levyDue > w.day && act({ type: 'levy', accept: true })) { const q = pay(w, d, left(d).coins); w.cohorts[0].wealth += q; gov(w).service = fit(gov(w).service + 6, 0, 100); close(d); } return;
     // A street is laid plot by plot towards the nearest house that has none.
     case 'streets': { if (w.day % 10 && !ctx.now) return; const plots = street(w); if (!plots.length || !plots.slice(0, 6).filter(tile => act({ type: 'build', tile, building: 'road' })).length) close(d); return; }
-    default: if (p.works && (w.day % 10 === 0 || ctx.now)) { const worn = d.mend ? null : mendable(w, p.works, 50); if (d.mend) return; if (worn && mendCost(w, worn) <= left(d).coins && !ctx.now) return mend(w, d, worn); if (w.map.tiles.some(t => t.building && !t.building.private && t.building.progress < 100 && ctx.buildings(w)[t.building.type] && p.works.includes(ctx.buildings(w)[t.building.type].role))) return; if (tendering(w, d)) return; if (hopeless(w, d)) return close(d); const c = siteFor(w, person, p.works, left(d).coins, ctx); if (!c || !(contractable(w, c, d) ? tender(w, person, c, d, ctx).ok : act(c))) { if (left(d).coins < 60 || d.until - w.day < 60) close(d); } }
+    default: if (p.works && (w.day % 10 === 0 || ctx.now)) { if (d.terms.place && w.map.tiles[d.terms.place.tile].building) return close(d); const worn = d.mend || d.terms.place ? null : mendable(w, p.works, 50); if (d.mend) return; if (worn && mendCost(w, worn) <= left(d).coins && !ctx.now) return mend(w, d, worn); if (w.map.tiles.some(t => t.building && !t.building.private && t.building.progress < 100 && ctx.buildings(w)[t.building.type] && p.works.includes(ctx.buildings(w)[t.building.type].role))) return; if (tendering(w, d)) return; if (hopeless(w, d)) return close(d); const c = siteFor(w, person, p.works, left(d).coins, ctx, d.terms.place, proxy); if (!c || !(contractable(w, c, d) ? tender(w, person, c, d, ctx).ok : act(c))) { if (left(d).coins < 60 || d.until - w.day < 60) close(d); } }
   }
 }
 const close = d => { d.closed = true; };
 /** Decrees that work by being in force: nobody has to go and do anything. */
 export const STANDING = Object.freeze(new Set(['measures', 'rents', 'running', 'suits', 'roll', 'plots', 'yards', 'dealers']));
 /** Decrees that wait for you, because you brought them and hold the office that carries them out. */
-export const waitsForYou = (w, d) => !d.closed && !STANDING.has(d.terms.purpose) && carrier(w, d) === you(w) && (left(d).coins > 0 || left(d).grain > 0 || d.budget === 0 && !d.terms.limit);
+export const waitsForYou = (w, d) => !d.closed && !(letFromRome(w, d.affair) && d.fund === 'public') && !STANDING.has(d.terms.purpose) && carrier(w, d) === you(w) && (left(d).coins > 0 || left(d).grain > 0 || d.budget === 0 && !d.terms.limit);
 export function pay(w, d, coins) { const q = Math.min(coins, w.treasury); w.treasury -= q; d.spent += q; return q; }
+/** Whoever has the contract from Rome, before he has a name. */
+export const ROME = 'roman-magistrates';
 /** The man who carries a decree out: another holder first, for he has nothing better to do; you only when there is nobody else and you have named a delegate. */
 export function carrier(w, d) {
+  if (letFromRome(w, d.affair) && d.fund === 'public') return ROME;
   const list = affairs(w)[d.affair].carryOut.filter(id => isOffice(w, id)).flatMap(id => holdersOf(w, id)).map(h => h.holder);
   const yours = d.proposer === you(w) && list.includes(you(w));
   return yours ? you(w) : list.find(x => x !== you(w) && inTown(w, x)) ?? list.find(x => x === you(w)) ?? (affairs(w)[d.affair].carryOut.some(id => !isOffice(w, id)) ? d.proposer : null);

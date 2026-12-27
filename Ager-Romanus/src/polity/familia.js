@@ -98,7 +98,7 @@ export function familiaYear(w, ctx) {
     if (m.promise?.kind === 'price' && m.savings >= m.promise.amount) { if (rodHolder(w)) { ctx.pay(w, -m.savings); free(w, p, m, ctx, 'rod'); } continue; }
     const chance = 30 + (r > 50 ? Math.floor((r - 50) * 100 / 9) : 0);
     if (roll(w, 'flight', w.day * 128 + Number(p.id.slice(1)), 10000) < chance) {
-      f.members = f.members.filter(x => x !== m); f.fled++; f.last = { name: p.name, how: 'fled', day: w.day }; w.people = w.people.filter(x => x !== p); all(w, 2);
+      f.members = f.members.filter(x => x !== m); f.fled++; f.last = { name: p.name, how: 'fled', day: w.day }; if (f.deputy === p.id) f.deputy = null; w.people = w.people.filter(x => x !== p); all(w, 2);
       ctx.report('population', `${p.name} is gone`, 'The bed is cold and the back door was on the latch. Somebody has seen a figure on the road towards the hills.', 'significant');
     }
   }

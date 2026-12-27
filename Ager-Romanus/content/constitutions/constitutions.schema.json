@@ -92,6 +92,12 @@
     "from": {
      "$ref": "#/$defs/lender"
     },
+    "attests": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 200,
+     "description": "What the sources do say, where the rest of the entry is worked out or made up. The note then tells how."
+    },
     "note": {
      "type": "string",
      "minLength": 1,
@@ -467,6 +473,7 @@
       "founder",
       "citizens",
       "own-custom",
+      "notables",
       "rome"
      ]
     },

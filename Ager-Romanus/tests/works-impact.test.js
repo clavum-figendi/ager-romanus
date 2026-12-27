@@ -217,7 +217,7 @@ test('real client placement handlers stage touch, retain preview on leave, reval
   const inspector = { hidden: false }, lenses = {hidden:false};
   let dispatches = 0;
   const context = {
-    tally, battleLive: () => null, governed: () => false,
+    tally, battleLive: () => null, governed: () => false, asks: { role: () => 'build' },
     world: w, BUILDINGS: defs, tool: 'well', selected: null, started: true, viewLevel: 'city', blueprint: null,
     clearance: null, patrolStart: null, roadMode: false, roadPlan: null, blueprintContext: null, campaignGeneration: 1, commandRevision: 0,
     reachShown: false, lastProject: null, paused: true, remote: { generation: 1, view: null },

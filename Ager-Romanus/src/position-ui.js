@@ -4,7 +4,7 @@ import { tally } from './number-words.js';
 import { escapeHTML as e, number as n } from './view.js';
 import { date, fold, inDays, mark, none, order, line, person, section, why } from './polity-ui-kit.js';
 import { nameOf, officeDef, personOf, theTitle, titleOf } from './polity/state.js';
-import { changed, dangers, falling, mandate, own, paths, standing, steps, town, who } from './polity/position.js';
+import { among, changed, dangers, falling, mandate, own, paths, standing, steps, town, who } from './polity/position.js';
 import { entry, index } from './polity/entries.js';
 
 const link = (panel, label) => `<button type="button" class="secondary" data-panel="${panel}">${e(label)}</button>`;
@@ -20,7 +20,7 @@ export function entryCard(w, ref) {
 function whoYouAre(w) {
   const x = who(w);
   return `<p>${e(SENTENCE[x.kind])}</p>${x.offices.map(o => `<p>${line(`office:${o.id}`, `<strong>${e(o.title)}</strong>`)}, since ${date(w, o.since)}. ${e(o.how)} ${e(o.remover)}${o.fellows.length ? ` Beside you: ${o.fellows.map(id => person(w, id)).join(', ')}.` : ''}</p>`).join('')}
-    ${x.body ? `<p>${line(`body:${x.body}`, `${x.council ? 'You sit' : 'You have no seat'} in ${e(theTitle(w, x.body))}.`)}</p>` : ''}${x.past.length ? `<p>You have been: ${e(x.past.map(id => titleOf(w, id).toLowerCase()).join(', '))}.</p>` : ''}`;
+    ${x.body ? `<p>${line(`body:${x.body}`, `${x.council ? 'You sit' : 'You have no seat'} ${e(among(w, x.body))}.`)}</p>` : ''}${x.past.length ? `<p>You have been: ${e(x.past.map(id => titleOf(w, id).toLowerCase()).join(', '))}.</p>` : ''}`;
 }
 const SENTENCE = Object.freeze({
   magistrate: 'People come to you because you hold it. Much of what you want still needs somebody else’s yes.', servant: 'It gives you a place, and no say about money.', officer: 'You hold it from one man, and as long as he likes. Within the walls you decide a good deal alone.',
@@ -35,10 +35,10 @@ const affairLine = (w, m, open) => `<details ${open ? 'open' : ''}><summary>${e(
   ${m.items.length ? `<div class="pl-choices">${m.items.map(i => `${order(w, i.command, i.person ? `Ask ${e(nameOf(w, i.person))}: ${e(i.name.toLowerCase())}` : `${m.way === 'alone' ? 'Do it' : 'Propose it'}: ${e(i.name.toLowerCase())}`, { hint: `${i.command.budget ? `${tally(n(i.command.budget), 'coins')}` : 'No money'}${i.command.limit ? `, ${n(i.command.limit)} grain` : ''}` })}`).join('')}</div>` : ''}
   ${m.routes.length ? `<ul class="pl-list">${m.routes.map(r => `<li>${e(r.text)} ${r.command ? act(w, r) : r.face ? act(w, { ...r, label: nameOf(w, r.face) }) : `<a class="pl-link" href="#path-${r.path}">How</a>`}</li>`).join('')}</ul>` : ''}<p>${line(`affair:${m.affair}`, 'Who settles it')}</p></details>`;
 /** Who does a thing that is not yours, and whose yes it needs. */
-const settledBy = (w, { does, decides }) => { const said = (ids, or) => ids.map(id => theTitle(w, id)).join(` ${or} `); return does.join() === decides.join() ? `It is settled by ${said(decides, 'and')}.` : `${does.length ? `It is done by ${said(does, 'or')}` : 'Nobody here does it'}, with the yes of ${said(decides, 'and')}.`; };
+const settledBy = (w, { does, decides }) => { const said = (ids, or) => ids.map(id => theTitle(w, id)).join(` ${or} `); return !does.length ? `Nobody here has it in hand. It would need the yes of ${said(decides, 'and')}.` : does.join() === decides.join() ? `It is settled by ${said(decides, 'and')}.` : `It is done by ${said(does, 'or')}, with the yes of ${said(decides, 'and')}.`; };
 function whatYouCan(w) {
   const all = mandate(w), by = way => all.filter(m => m.way === way), rest = by('none').filter(m => !m.idle), part = (title, list, note, empty = '') => list.length || empty ? `<h4>${title}</h4>${note ? `<p class="fine-print">${note}</p>` : ''}${list.length ? list.map((m, i) => affairLine(w, m, i === 0 && title !== 'You must ask')).join('') : none(empty)}` : '';
-  return [folded('What you can do', `<h4>Nobody need be asked</h4><ul class="pl-list pl-own">${own(w).map(x => `<li>${line(x.ref, e(x.text))} ${act(w, x)}</li>`).join('')}</ul>${part('You decide', by('alone'), 'For the town, by your office alone.')}${part('You bring it, others agree', by('yes'), 'A vote is taken, or a letter goes.')}${part('You must ask', by('ask'), 'These people have the right, and are in town.')}`),
+  return [folded('What you can do', `<h4>Nobody need be asked</h4><ul class="pl-list pl-own">${own(w).map(x => `<li>${line(x.ref, e(x.text))} ${x.choices ? `<span class="pl-row">${x.choices.map(c => act(w, c)).join('')}</span>` : act(w, x)}</li>`).join('')}</ul>${part('You decide', by('alone'), 'For the town, by your office alone.')}${part('You bring it, others agree', by('yes'), 'A vote is taken, or a letter goes.')}${part('You must ask', by('ask'), 'These people have the right, and are in town.')}`),
     rest.length ? folded('What you cannot do', `<ul class="pl-list">${rest.map(m => `<li><strong>${e(m.name)}.</strong> ${e(settledBy(w, m))}${affairLine(w, m, false).replace(/<summary>.*?<\/summary>/s, '<summary>Ways round it</summary>')}</li>`).join('')}</ul>`) : ''].join('');
 }
 const SIGN = new Map([[true, ['✓', 'met']], [false, ['✗', 'missing']], [null, ['·', '']]]);

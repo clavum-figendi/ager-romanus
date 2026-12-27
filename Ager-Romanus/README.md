@@ -1,4 +1,4 @@
-# Ager Romanus · 4.5.0
+# Ager Romanus · 4.7.0
 
 **A small town of the Roman Republic, and your life in it.**
 
@@ -8,12 +8,24 @@ Eighteen real towns, thirty-four openings between 303 and 43 BCE, and seven kind
 
 ![A raid fought in the fields](../previews/battle-street.jpg)
 
-### New in 4.5 · Lighter, and of one mind
+### New in 4.7 · Lighter, and of one mind
 
 * **Quicker to open, and a fraction of the download:** the title page fetches 0.6 MB of pictures instead of 8, a day costs 3 thousandths of a second instead of 60, and saving no longer stops the town.
 * **Every page tells the same story.** Stones, requests to Rome, decrees, offices and water read one record.
 * **Buttons that work, or say why not** and whom to ask.
 * **Pages that can be read and pressed on a phone,** upright or on its side.
+
+### New in 4.6 · Every town its own
+
+* **Matters that belong to one town alone** for all eighteen: a king under guard at Alba, wolves among the boundary stones of Carthage, corpse ware at Corinth. A hundred and two in all, each with its source, and sixteen for towns that never existed.
+* **A mark for what is attested in part:** what is on record, and what is made up beyond it.
+
+### New in 4.5 · Something to do in every place
+
+* **Ask on the map** for what you may not build yourself.
+* **Petitions to Rome,** which grants them, says nothing, or names a price.
+* **Contracts, a share in a cargo, a small ship:** your house does business of its own.
+* **Every position settles something alone,** and somebody remembers it.
 
 ### New in 4.4 · Somebody answers
 
@@ -26,7 +38,7 @@ Eighteen real towns, thirty-four openings between 303 and 43 BCE, and seven kind
 ### New in 4.3 · Where you stand
 
 * **Your position:** one page that says what you are here, who can stop you, what you may do, whom to ask, and the three things most worth doing next. A “?” beside anything explains it on the spot.
-* **People at the door:** twenty-six callers and twenty-seven matters that belong to Cosa, Tarraco or Ostia alone. They come back, changed by what you answered.
+* **People at the door:** twenty-six callers, who come back, changed by what you answered.
 * **Bread can be foreseen.** The steward counts half a year ahead, and there are seven things to do about it.
 
 ### New in 4.1 · What people say

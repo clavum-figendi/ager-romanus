@@ -134,7 +134,7 @@ export const mend = Object.freeze({
 export const priceOf = w => (w.battles?.captives?.heads ?? 0) * RANSOM;
 export const ransom = Object.freeze({
   syntax: c => keys(c, 1), issue: w => !w.battles?.captives ? 'Nobody is held for ransom.' : !w.authority.spend || w.treasury < priceOf(w) ? `They ask ${priceOf(w)} coins.` : '',
-  run(w, c, ctx) { const { heads } = w.battles.captives; w.treasury -= priceOf(w); w.battles.captives = null; if (w.battles.camp) w.battles.camp.captives = 0; w.cohorts[0].count += heads; bump(w, [6, 0, 2]); ctx.refresh(); ctx.report('population', 'The captives come home', `${heads} people, bought back at ${RANSOM} coins a head.`, 'significant'); }
+  run(w, c, ctx) { const { heads } = w.battles.captives; w.treasury -= priceOf(w); w.battles.captives = null; if (w.battles.camp) w.battles.camp.captives = 0; w.cohorts[0].count += heads; bump(w, [6, 0, 2]); ctx.refresh(); ctx.report('population', 'The captives come home', `${heads === 1 ? 'one person' : `${heads} people`}, bought back at ${RANSOM} coins a head.`, 'significant'); }
 });
 
 // ── What is left afterwards ──
@@ -158,7 +158,7 @@ export function settle(w, t, ctx, orders = []) {
   for (const gate of r.gates) if (!w.battles.gates.some(g => g.gate === gate)) w.battles.gates.push({ gate, day: w.day });
   if (r.foeLeft >= 5 && (heads || coins + grain + cattle > 0) && t.kind !== 'pirates') { const [x, y] = s.foe.from; w.battles.camp = { kind: t.kind, from: t.from, men: r.foeLeft, coins, grain, cattle, captives: heads, day: w.day, until: w.day + CAMP_DAYS, x, y }; }
   if (heads) w.battles.captives = { heads: heads + (w.battles.captives?.heads ?? 0), kind: t.kind, until: w.day + RANSOM_DAYS };
-  const dead = `They left ${r.foeDead} dead of ${t.strength}; we lost ${r.dead || 'nobody'}.`, lost = [coins && `${coins} coins`, chest && `${chest} coins out of the chest`, grain && `${grain} grain`, cattle && `${cattle} cattle`, heads && `${heads} people`].filter(Boolean), gates = r.gates.length ? ` ${r.gates.length > 1 ? 'Gates lie' : 'A gate lies'} broken.` : '', fires = r.burnt.length ? ` ${r.burnt.length} ${r.burnt.length > 1 ? 'places' : 'place'} set alight.` : '';
+  const dead = `They left ${r.foeDead} dead of ${t.strength}; we lost ${r.dead || 'nobody'}.`, lost = [coins && `${coins} coins`, chest && `${chest} coins out of the chest`, grain && `${grain} grain`, cattle && `${cattle} cattle`, heads && `${heads === 1 ? 'one person' : `${heads} people`}`].filter(Boolean), gates = r.gates.length ? ` ${r.gates.length > 1 ? 'Gates lie' : 'A gate lies'} broken.` : '', fires = r.burnt.length ? ` ${r.burnt.length} ${r.burnt.length > 1 ? 'places' : 'place'} set alight.` : '';
   if (r.won) {
     world.repelled++; world.repute = Math.min(100, world.repute + 10); if (w.settlement.story) w.settlement.story.career.points++;
     for (const p of w.settlement.realm.peoples) if (p.stance === 'hostile' && t.kind === 'raiders' && peopleDef(w, p.id).from === t.from) p.strength = Math.max(5, p.strength - 5 - r.foeDead);
@@ -174,7 +174,7 @@ export function settle(w, t, ctx, orders = []) {
 export function battlesDay(w, ctx) {
   const b = w.battles;
   if (b.camp && w.day >= b.camp.until) { ctx.report('region', 'The camp in the hills is empty', b.camp.captives ? 'They have gone, and our people with them. A herdsman brings word of the price.' : 'They have gone home with what they took.'); b.camp = null; }
-  if (b.captives && w.day >= b.captives.until) { ctx.report('population', 'Sold over the sea', `Nobody paid for the ${b.captives.heads} people who were carried off. They have been sold.`, 'urgent'); bump(w, [-8, 0, -2]); b.captives = null; }
+  if (b.captives && w.day >= b.captives.until) { ctx.report('population', 'Sold over the sea', `Nobody paid for the ${b.captives.heads === 1 ? 'one' : `${b.captives.heads} people`} who had been carried off. ${b.captives.heads === 1 ? 'He has' : 'They have'} been sold.`, 'urgent'); bump(w, [-8, 0, -2]); b.captives = null; }
 }
 export function validateBattles(w, must, record) {
   if (!w.peers) return must(w.battles === undefined, 'battles revision'); const b = w.battles, int = (v, a, z) => Number.isSafeInteger(v) && v >= a && v <= z; record(b, 'gates camp captives last');

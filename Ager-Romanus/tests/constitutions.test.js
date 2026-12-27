@@ -33,6 +33,7 @@ const MISTAKES = {
   'source-exists': c => { c.offices.quaestor.evidence.sources = ['nobody']; },
   'sister-status': c => { c.offices.quaestor.evidence.from.status = 'roman-colony'; },
   'sister-date': c => { c.offices.quaestor.evidence.from.yearBCE = 300; },
+  'guess-attested': (c, d) => { delete d.constitutions.find(x => x.id === 'alba-303').people[1].evidence.attests; },
   reference: c => { c.offices.quaestor.requires = ['dictator']; },
   player: c => { c.player.office = 'commissioners'; },
   'absent-holder': c => { c.phases.settled.offices = c.phases.settled.offices.filter(o => o !== 'quaestor'); },

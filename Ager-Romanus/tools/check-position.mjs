@@ -8,19 +8,24 @@ import { change } from '../src/polity/government.js';
 import { LATIN_WORDS, entry, index, refusalKnown } from '../src/polity/entries.js';
 import { MATTERS } from '../src/polity/matters.js';
 import { PURPOSES } from '../src/polity/purposes.js';
-import { AFFAIRS, holdersOf, phaseOf, recordOf, you } from '../src/polity/state.js';
+import { AFFAIRS, RECORDS, holdersOf, phaseOf, recordOf, you } from '../src/polity/state.js';
 import { FATES } from '../src/polity/fates.js';
+import { CHARTERS } from '../src/founding.js';
 import { startCampaign } from './start-campaign.mjs';
 
-/** The towns that the gate version answers for: scenario and era. */
-export const TOWNS = Object.freeze([['cosa-218', 1], ['cosa-218', 0], ['tarraco-218', 0], ['tarraco-218', 1], ['colony', 0], ['harbor', 0], ['wartime-218', 0]]);
+/** Every way in which a campaign of a governed town can begin: the openings of real towns by scenario and era, and one imagined town for each charter. */
+const byScenario = Map.groupBy(RECORDS.filter(r => !r.id.startsWith('generated-')), r => r.scenario);
+export const OPENINGS = Object.freeze([...byScenario].flatMap(([scenario, list]) => list.toSorted((a, b) => b.startBCE - a.startBCE).map((r, era) => ({ id: r.id, scenario, era }))));
+export const IMAGINED = Object.freeze(Object.keys(CHARTERS).map(charter => ({ id: `generated-${charter}`, scenario: 'generated-colony', charter })));
+/** The world of an opening on its first day. */
+export const open = ({ scenario, era = 0, charter = 'citizen' }, seed = 5) => startCampaign(scenario, { seed, era, charter });
 const quiet = Object.freeze({ report() {}, refresh() {}, open: () => null });
 const decode = s => s.replaceAll('&quot;', '"').replaceAll('&#39;', '’').replaceAll('&#039;', '’').replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&');
 /** A town in each of its phases, first as it opens and then as the record lets it change. */
-export function* phases(scenario, era) {
+export function* phases(opening) {
   const seen = new Set(), queue = [[]];
   for (const way of queue) {
-    const w = startCampaign(scenario, { seed: 5, era }); let ok = true;
+    const w = open(opening); let ok = true;
     for (const to of way) { const t = recordOf(w).transitions.find(x => x.from === w.constitution.phase && x.to === to); if (!t) { ok = false; break; } change(w, t, quiet); }
     if (!ok || seen.has(w.constitution.phase)) continue; seen.add(w.constitution.phase); yield w;
     for (const t of recordOf(w).transitions) if (t.from === w.constitution.phase && !seen.has(t.to)) queue.push([...way, t.to]);
@@ -58,9 +63,9 @@ export function faults(w, press = true) {
 export function gaps(w) {
   return [...Object.keys(ORDERS).map(k => `order:${k}`), ...Object.keys(PURPOSES).map(k => `decree:${k}`), ...Object.keys(MATTERS).map(k => `matter:${k}`), ...Object.keys(FATES).map(k => `defeat:${k}`)].filter(ref => !entry(w, ref));
 }
-export function checkPositions(towns = TOWNS) {
+export function checkPositions(openings = [...OPENINGS, ...IMAGINED]) {
   const wrong = [];
-  for (const [scenario, era] of towns) for (const w of phases(scenario, era)) { for (const [who, v] of people(w)) for (const f of faults(v)) wrong.push(`${w.constitution.id}, ${w.constitution.phase}, ${who}: ${f}`); wrong.push(...gaps(w)); }
+  for (const opening of openings) for (const w of phases(opening)) { for (const [who, v] of people(w)) for (const f of faults(v)) wrong.push(`${w.constitution.id}, ${w.constitution.phase}, ${who}: ${f}`); wrong.push(...gaps(w)); }
   return wrong;
 }
 if (import.meta.url === `file://${process.argv[1]}`) { const wrong = checkPositions(); console.log(wrong.length ? wrong.join('\n') : 'Every phase of every opening explains itself.'); process.exit(wrong.length ? 1 : 0); }

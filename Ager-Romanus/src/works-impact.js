@@ -1,5 +1,6 @@
 // Read-only consequence estimates. These use the same distance, repair and
 // alternative-service rules as houseOutlook; they never grant service or build.
+import { role, siteFor } from './polity/asking.js';
 import { getBuildings } from './content.js';
 import { functioning } from './built.js';
 import { reachOf, serviceGroup } from './settlement-catalog.js';
@@ -43,10 +44,11 @@ const spansStreet = d => d.role === 'wall' || d.visual === 'arch';
  * building on a finished street, which walls the street up; released saves and replays depend on that, so the refusal
  * is made here, before the order is given.
  */
+/** Whether a work may stand there: for somebody who builds, whether he may build it now; for anybody else, whether he could ask for it there. */
 export function siteCheck(w, key, tile) {
   const t = w.map.tiles[tile], d = getBuildings(w)[key];
   if (t?.road && !t.building && d && !['road', 'bridge'].includes(d.role) && !spansStreet(d)) return { ok: false, code: 'STREET', message: 'A street runs here. Building on it would block the way: choose open ground beside it.' };
-  return validateCommand(w, { type: 'build', building: key, tile });
+  return role(w, key) === 'ask' ? siteFor(w, key, tile) : validateCommand(w, { type: 'build', building: key, tile });
 }
 
 export function isServiceWork(w, key) {

@@ -2,7 +2,7 @@
 // its food to town; levies, raids and hunger are felt there first. A visit shows a district as it is; without one you
 // have the bailiff's word.
 import { tally } from '../number-words.js';
-import { roll } from '../kernel.js';
+import { counted, roll } from '../kernel.js';
 import { cropOutlook } from '../climate.js';
 import { TOWNS } from '../towns.js';
 import { YEAR, affairs, fit, recordOf, yearNow, you } from './state.js';
@@ -13,7 +13,8 @@ import { districtYield, harvestDay, reap, seedFields } from './fields.js';
 import { garner } from './estate.js';
 
 const PER_HOUSEHOLD = 4;
-export const KINDS = Object.freeze({ voters: 'citizen farms', settlers: 'new farms', neighbours: 'older inhabitants', tenants: 'tenants', estates: 'estate farms', waiting: 'families without a plot' });
+/** What the households of a district are, one and many. */
+export const KINDS = Object.freeze({ voters: ['citizen farm', 'citizen farms'], settlers: ['new farm', 'new farms'], neighbours: ['older inhabitant', 'older inhabitants'], tenants: ['tenant', 'tenants'], estates: ['estate farm', 'estate farms'], waiting: ['family without a plot', 'families without a plot'] });
 const NAMES = Object.freeze({
   cosa: [['The hill slopes', 0], ['The lagoon shore', 1], ['The near valley', 1], ['Val d’Oro', 1], ['The lower Albegna', 1], ['The road to Vulci', 2], ['The upper Albegna', 2], ['The far allotments', 2]],
   ostia: [['The river fields', 0], ['The salt pans', 0], ['The Laurentum road', 1], ['The pine wood', 1], ['The road to Rome', 1], ['The dune pastures', 1], ['Beyond the lagoon', 2], ['The Lavinium road', 2]],
@@ -116,7 +117,7 @@ function arrivals(w, ctx) {
   share(land, w.country.map(d => d.daysFromTown === 0 ? 1 : 3)).forEach((n, i) => { w.country[i].households[free ? 'settlers' : 'waiting'] += n; w.country[i].grain += n * 12; });
   if (free) for (const d of w.country) { const n = Math.min(d.households.waiting, 6); d.households.waiting -= n; d.households.settlers += n; }
   if (town) { const people = town * PER_HOUSEHOLD, small = Math.floor(people * 3 / 4); w.cohorts[0].count += small; w.cohorts[0].wealth += small * 36; w.cohorts[0].inventory += small * 5; w.cohorts[1].count += people - small; w.cohorts[1].wealth += (people - small) * 40; w.cohorts[1].inventory += (people - small) * 5; w.constitution.newcomers += town; ctx.refresh(); }
-  if (land + town && w.day % 90 === 0) ctx.report('population', 'A party of settlers', `${tally(land + town, 'families')} have come this month: ${town} to house plots in town, ${land} to the land. ${a.town + a.country} more are on the list.`, 'significant');
+  if (land + town && w.day % 90 === 0) ctx.report('population', 'A party of settlers', `${counted(land + town, 'family has', 'families have')} come this month: ${town || 'none'} to house plots in town, ${land || 'none'} to the land. ${a.town + a.country ? `${a.town + a.country} more on the list.` : 'The list is empty.'}`, 'significant');
 }
 /** For how many months a district has bread. */
 export const breadMonths = d => Math.floor(d.grain / Math.max(1, sumHouseholds(d) * 3));
