@@ -285,3 +285,54 @@ pub fn key_chunk(mut h: u32, len: usize, end: bool) -> u32 {
 pub fn numbered_key(prefix: u32, id: u32) -> u32 {
     random_key::numbered(prefix, id)
 }
+
+// Apply district scaling to each house before summing. Rounding only once
+// after the sum would let fractional beds from different houses combine.
+#[unsafe(no_mangle)]
+pub fn housing(
+    size: f64,
+    a: u32,
+    b: u32,
+    c: u32,
+    d: u32,
+    ca: f64,
+    cb: f64,
+    cc: f64,
+    cd: f64,
+) -> f64 {
+    let beds = |n: u32, capacity: f64| n as f64 * (size * capacity / 28.).floor();
+    beds(a, ca) + beds(b, cb) + beds(c, cc) + beds(d, cd)
+}
+#[unsafe(no_mangle)]
+pub fn workforce(children: f64, adults: f64, nearby: f64) -> f64 {
+    (adults * 90. / 100. + children * 12. / 100.).floor() + (nearby / 3.).floor().min(160.)
+}
+
+// Wildlife never exceeds twelve animals per forest parcel. Pack the
+// carrying capacity, surviving animals, displacement and births in nibbles.
+#[unsafe(no_mangle)]
+pub fn habitat(forest: bool, remaining: f64, total: f64, population: u32, season: bool) -> u32 {
+    let capacity = if forest {
+        (12. * remaining / total.max(1.)).floor() as u32
+    } else {
+        0
+    };
+    let kept = population.min(capacity);
+    let born = (season && kept < capacity) as u32;
+    capacity | ((kept + born) << 4) | ((population - kept) << 8) | (born << 12)
+}
+
+#[cfg(test)]
+mod totals {
+    use super::*;
+    #[test]
+    fn district_rounding() {
+        assert_eq!(housing(15., 1, 2, 1, 0, 28., 34., 40., 48.), 72.);
+        assert_eq!(workforce(4., 11., 700.), 170.);
+    }
+    #[test]
+    fn forest_loss_before_birth() {
+        assert_eq!(habitat(true, 30., 60., 8, true), 6 | (6 << 4) | (2 << 8));
+        assert_eq!(habitat(true, 30., 60., 5, true), 6 | (6 << 4) | (1 << 12));
+    }
+}

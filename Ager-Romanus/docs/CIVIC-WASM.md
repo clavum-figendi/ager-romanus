@@ -17,18 +17,18 @@ Rust also controls the civic day sequence. It drains due events, places harvest 
 
 | Additional module | Rust responsibilities | Host boundary |
 | --- | --- | --- |
-| Economy | Republican and Julian civil dates, local weather and moisture, river levels, market, maintenance and voyage calculations | Selects inputs, mutates world records and formats reports |
-| Landscape and picking | Terrain heights, ground colors and patches, regional pathfinding, label placement, overlay classification, Canvas camera math and terrain ray bounds | Supplies map data and regional masks, builds scenes and materials, performs exact triangle tests and draws via Three or Canvas |
-| Panel and client | Multiplayer panel HTML, handshake decisions, connection state, cancellation, heartbeat eligibility and region header checks | Escapes text, stores credentials, performs fetch and validates detailed records |
-| Region | Request routing, regional clock and shipment scheduling | Handles HTTP, authentication, commands and persistent state |
+| Economy | Republican and Julian civil dates, local weather and moisture, river levels, deterministic draws, freight legs, housing, workforce, wildlife, market, maintenance and voyage calculations | Selects inputs, mutates world records and formats reports |
+| Landscape and picking | Settlement elevation, coast and marsh classification, terrain heights, ground colors and patches, regional pathfinding, label placement, overlay classification, Canvas camera math and terrain ray bounds | Supplies map data and regional masks, builds scenes and materials, performs exact triangle tests and draws via Three or Canvas |
+| Panel and client | Trade SVG, cargo, route tables, purchase and diplomacy controls, multiplayer panel HTML, handshake decisions, connection state, cancellation, heartbeat eligibility and region header checks | Escapes text, stores credentials, performs fetch and validates detailed records |
+| Region | Request routing, regional clock, purchase and proposal decisions, freight payment checks and shipment scheduling | Handles HTTP, authentication, commands and persistent state |
 
-The migration remains partial. JavaScript owns the world, generation and content, command handlers, case scripts, parts of government, logistics and society, validation, persistence, hashing, audio, most UI and browser input. The native CLI cannot run civic v7 independently.
+The migration remains partial. JavaScript owns the world, much of generation and content, command handlers, case scripts, parts of government, logistics and society, validation, persistence, hashing, audio, most UI and browser input. The native CLI cannot run civic v7 independently.
 
 The new simulations are in `rust/ager-core/src`. The standalone modules are compiled from the same Rust sources that native tests exercise. The original civic clock lives in `rust/ager-wasm/src/civic.rs`. The page and its worker bundle the modules for offline play. Each realm compiles them on demand. A running fight owns its own linear memory. A weak reference allows reuse between fights until collection. The routing graph caches only the latest index. Its urban search uses generation stamps, so a five-step delivery does not require clearing an entire town. Costs and predecessors use the original directional tie ordering.
 
 ## Reproduce the checks
 
-Run in the Ager-Romanus directory with Node 24, dependencies installed and Rust edition 2024 available. The comparison paths below refer to separate project directories with dependencies installed. For the 4.8 measurements use f9c4aad for the release and eb3b50b for the previous port. For the earlier measurements use e2ee267 and fcf5a71 respectively.
+Run in the Ager-Romanus directory with Node 24, dependencies installed and Rust edition 2024 available. The comparison paths below refer to separate project directories with dependencies installed. The 4.8.1 comparisons below name their own baselines. For the earlier 4.8 labor measurements use f9c4aad for the release and eb3b50b for the previous port. For the earlier measurements use e2ee267 and fcf5a71 respectively.
 
 ```sh
 rustup target add wasm32-unknown-unknown
@@ -48,6 +48,44 @@ node tests/governed-town.browser.mjs
 ```
 
 Use `npm run build:simulation` to rebuild the eleven standalone modules. Use `npm run build:civic` for the small clock. Run the full build before release.
+
+## 4.8.1 integration and performance
+
+Run from the merged checkout with Node 24 and separate project directories for a6b4128 (4.8.1), de53dcd (earlier Wasm) and dbbc257 (last Wasm). The 4.8.0 and 4.8.1 release simulation sources are identical. The new upstream code changes presentation, credits and packaging.
+
+```sh
+node tools/check-civic-wasm.mjs "$RELEASE"
+node tools/check-continued-play.mjs "$RELEASE"
+node tools/check-trade.mjs "$LAST"
+node tools/bench-ground.mjs "$LAST"
+node tools/bench-civic.mjs "$RELEASE" "$EARLIER" "$LAST"
+node tools/bench-logistics.mjs "$RELEASE" "$EARLIER" "$LAST"
+node tools/bench-region.mjs "$RELEASE" "$EARLIER" "$LAST"
+for project in "$RELEASE" "$EARLIER" "$LAST" .; do
+  node --expose-gc tools/measure-simulation.mjs "$project"
+done
+```
+
+The civic benchmark rotates the four engines. Each sample advances a fresh clone 360 times, one day per call. Cloning, startup and final hashing are outside the timer. Each run checks every final hash and takes five samples after a warm-up. The figures below are main-thread CPU milliseconds on Node 24.22.3. The campaign rows use the median per town across three runs on a shared machine. The regional rows use one benchmark run with five timed samples after warm-up. The private view measurement batches 16 alternating host and guest requests. It excludes network I/O.
+
+| Workload | 4.8.1 | de53dcd | dbbc257 | Merged |
+| --- | ---: | ---: | ---: | ---: |
+| Cosa | 817.24 | 603.25 | 534.28 | 547.81 |
+| Tarraco | 888.86 | 522.66 | 527.56 | 425.85 |
+| Fregellae | 731.03 | 578.31 | 655.61 | 542.68 |
+| Sum of campaign medians | 2437.13 | 1704.22 | 1717.45 | 1516.34 |
+| Regional clock, 90 days | 216.703 | 266.430 | 262.804 | 194.387 |
+| One private view | 7.286 | 5.816 | 5.620 | 2.493 |
+
+The sum of campaign medians fell 37.8% against 4.8.1, 11.0% against de53dcd and 11.7% against dbbc257. Cosa alone was 2.5% slower than dbbc257. The combined result was faster than both ports in each of the three runs, with merged sums ranging from 1,516 to 1,864 ms. Individual towns were more variable. The runs used Linux CPU affinity 3,4 and shared the machine with other checks. These figures describe simulation CPU time and cannot predict frame rate.
+
+For the same Cosa opening at day 360 after GC, retained Wasm linear memory fell from 1,024 KiB to 768 KiB. The earlier Wasm port used 960 KiB. The release's JavaScript simulation used no Wasm pages for this workload. These figures exclude the host heap, graphics and compiled code. In the same run the JS heap used 28.78, 29.33, 29.41 and 29.38 MB respectively in release, earlier, last and merged order. These are single snapshots after forced GC, including loaded modules, and cannot establish peak or browser memory use. The optional checkpoint codec adds 448 KiB.
+
+The freight graph now excludes one-way haul origins when both endpoints are regional. A route starting at a store or estate still uses the complete graph. The solver stores urban parcel IDs in 16 bits, retains full-width costs, and reserves space for weighted results once. Routing accounted for the entire 256 KiB reduction. Building scans also compute the road signature, which expires when a building or road changes and at the end of advancement. The server clones only one public response before redacting the client's city.
+
+The building index retains candidate houses and work sites during advancement. Each refresh still reads current comfort, condition and completion. A wildlife group can reach at most thirteen parcels, so a radius-two search in row order preserves its original random target. Monthly inventory reconciliation counts all three stored resources in one pass. In Fregellae at day 90, 100 commodity reconciliations took about 4 ms versus 153 ms in dbbc257, and 16 regional plans took about 4 ms versus 81 ms. These are medians of seven timed batches after two warm-ups. On this host the shortest batches approached CPU timer resolution.
+
+All 40 openings matched 4.8.1 at days 1, 30, 180 and 360. For Cosa, Tarraco and Fregellae, the merged code loaded 4.8.1 day-180 saves and replays. After another 180 days the saves and replays matched the release byte for byte. Comparisons against dbbc257 matched 16 full trade panels, graphs and local and regional route selections. On 102 synthetic maps the ground survey matched every parcel. For the 96 and 128 square maps, median CPU time went from 33.21 to 1.33 ms and 67.14 to 2.35 ms respectively. Cloning is excluded and short surveys are measured in batches of 12.
 
 ## 4.8.0 calendar, weather and regional pass
 

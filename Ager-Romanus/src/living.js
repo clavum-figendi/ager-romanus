@@ -1,3 +1,4 @@
+import {economy} from './economy-engine.js';
 import { sicilian } from './founding.js';
 import {districtSize, harvestNeeded} from './district.js';
 // "Living" rules profile (simulation 3 + rules:'living').
@@ -367,8 +368,9 @@ function localStart(w) { const list = localChronicle(w); let i = 0; while (i < l
 export function livingLabor(w) {
   const [children, adults] = w.living.ages;
   // Farm hands walk in from the near districts.
-  const country = w.country ? Math.min(160, Math.floor(w.country.reduce((n, d) => n + (d.daysFromTown < 2 ? d.men : 0), 0) / 3)) : 0;
-  return Math.floor(adults * 90 / 100 + children * 12 / 100) + country;
+  let nearby=0;
+  if(w.country)for(const d of w.country)if(d.daysFromTown<2)nearby+=d.men;
+  return economy.workforce(children,adults,nearby);
 }
 
 function reconcileAges(L, population) {

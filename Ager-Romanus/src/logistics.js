@@ -33,10 +33,29 @@ export function produceCommodity(w,k,q){count(w,k,q);if(k==='meat'||k==='wool')w
 // Four-neighbourhood by index, in parcel-id order (north, west, east, south) as the old full-map filter returned it.
 function adj(w,t){const {width:W,height:H,tiles:T}=w.map,out=[];if(t.y>0)out.push(T[t.id-W]);if(t.x>0)out.push(T[t.id-1]);if(t.x<W-1)out.push(T[t.id+1]);if(t.y<H-1)out.push(T[t.id+W]);return out;}
 function access(w){const starts=builtTiles(w).filter(t=>functioning(t)&&role(w,t)==='forum').flatMap(t=>[t.id,...adj(w,t).map(n=>n.id)]);return connectedRoads(w.map,starts);}
-function totalCommodity(w,k){
- const l=w.logistics;return publicStock(w,k)+l.stores.reduce((n,s)=>n+(s.goods[k]??0),0)+l.privateInventory.reduce((n,s)=>n+s[k],0)+l.productStores.reduce((n,s)=>n+(s.goods[k]??0),0)+l.market.goods[k]+l.shipments.filter(s=>s.status!=='arrived'&&s.commodity===k).reduce((n,s)=>n+s.quantity,0);
+// Deposit stores have exactly three validated goods. Count them once per
+// reconciliation instead of visiting every store for every commodity.
+function storedGoods(l){
+ let timber=0,ore=0,stone=0;
+ for(const {goods:g} of l.stores){timber+=g.timber;ore+=g.ore;stone+=g.stone;}
+ return {timber,ore,stone};
 }
-export function commodityBalance(w){return Object.fromEntries(Object.entries(w.logistics.ledger).map(([k,l])=>{const actual=totalCommodity(w,k),expected=l.initial+l.produced-l.consumed+l.boundaryIn-l.boundaryOut;return [k,{actual,expected,error:actual-expected}];}));}
+function totalCommodity(w,k,stored){
+ const l=w.logistics;
+ let total=publicStock(w,k)+(Object.hasOwn(stored,k)?stored[k]:0);
+ for(const s of l.privateInventory)total+=s[k];
+ for(const s of l.productStores)total+=s.goods[k]??0;
+ total+=l.market.goods[k];
+ for(const s of l.shipments)if(s.status!=='arrived'&&s.commodity===k)total+=s.quantity;
+ return total;
+}
+export function commodityBalance(w){
+ const stored=storedGoods(w.logistics);
+ return Object.fromEntries(Object.entries(w.logistics.ledger).map(([k,l])=>{
+  const actual=totalCommodity(w,k,stored),expected=l.initial+l.produced-l.consumed+l.boundaryIn-l.boundaryOut;
+  return [k,{actual,expected,error:actual-expected}];
+ }));
+}
 export function createLogistics(w){
  // A deposit store holds only what is dug or felled there (ore, stone, timber), not a line for every commodity.
  const empty=goods(w),deposits=[];
@@ -54,7 +73,8 @@ export function createLogistics(w){
   grazing:[3,17].map((estate,herd)=>({herd,estate,tile:w.map.tiles.find(t=>t.estateId===estate).id,grass:w.herds[herd].pasture,disease:0})),productStores:w.estates.map(e=>({estate:e.id,goods:{wool:0,meat:0}})),products:w.cohorts.map(()=>({wool:0,meat:0})),productLedger:{woolProduced:0,meatProduced:0,meatConsumed:0},
   wildlife:deposits.filter(d=>d.commodity==='timber'&&adj(w,w.map.tiles[d.tile]).some(t=>t.terrain==='field')).slice(0,32).map(d=>({tile:d.tile,population:8,capacity:12,initial:8,born:0,hunted:0,displaced:0,cropLoss:0,herdLoss:0})),landValues:[],privateReviews:0,monthAudits:[]};
  const previous=w.logistics;w.logistics=l;
- for(const k of Object.keys(empty).filter(k=>k!=='grain'))l.ledger[k]={initial:totalCommodity(w,k),produced:0,consumed:0,boundaryIn:0,boundaryOut:0};
+ const stored=storedGoods(l);
+ for(const k of Object.keys(empty).filter(k=>k!=='grain'))l.ledger[k]={initial:totalCommodity(w,k,stored),produced:0,consumed:0,boundaryIn:0,boundaryOut:0};
  try{if(w.content.scenarioContracts?.[w.options.scenario])validateRequiredMarkets(w,logisticsGraph(w));}
  finally{if(previous)w.logistics=previous;else delete w.logistics;}
  return l;
@@ -275,9 +295,17 @@ export function monthlyLogistics(w,ctx={}){
   const q=Math.min(w.ore,w.timber,Math.min(8,labor));if(q){labor-=q;w.ore-=q;w.timber-=q;w.iron+=q;consumeCommodity(w,'ore',q);consumeCommodity(w,'timber',q);produceCommodity(w,'iron',q);w.stats.resourceProduced.iron+=q;}
   const tools=Math.min(w.iron,4,Math.floor(labor/2));labor-=tools*2;w.iron-=tools;w.tools+=tools;consumeCommodity(w,'iron',tools);produceCommodity(w,'tools',tools);w.stats.resourceProduced.tools+=tools;
  }
- let growth=w.conserve?12:l.grazing.some(g=>g.grass<40&&adj(w,w.map.tiles[g.tile]).some(t=>t.terrain==='forest'))?1:3;for(const d of l.deposits.filter(d=>d.commodity==='timber')){const q=Math.min(growth,d.capacity-d.remaining);d.remaining+=q;growth-=q;if(!growth)break;}
- w.deposits.stone=l.deposits.filter(d=>d.commodity==='stone').reduce((n,d)=>n+d.remaining,0);w.deposits.iron=l.deposits.filter(d=>d.commodity==='ore').reduce((n,d)=>n+d.remaining,0);w.deposits.timber=l.deposits.filter(d=>d.commodity==='timber').reduce((n,d)=>n+d.remaining,0);
- graphPass(w,()=>{for(const s of l.stores)for(const [k,stock] of Object.entries(s.goods))if(stock>0&&w.map.tiles[s.tile].owner==='public'){
+ let growth=w.conserve?12:l.grazing.some(g=>g.grass<40&&adj(w,w.map.tiles[g.tile]).some(t=>t.terrain==='forest'))?1:3;
+ let timber=0,stone=0,iron=0;
+ for(const d of l.deposits){
+  if(d.commodity==='timber'){
+   if(growth){const q=Math.min(growth,d.capacity-d.remaining);d.remaining+=q;growth-=q;}
+   timber+=d.remaining;
+  }else if(d.commodity==='stone')stone+=d.remaining;
+  else iron+=d.remaining;
+ }
+ w.deposits.stone=stone;w.deposits.iron=iron;w.deposits.timber=timber;
+ graphPass(w,()=>{for(const s of l.stores)if(s.goods.timber||s.goods.stone||s.goods.ore)for(const [k,stock] of Object.entries(s.goods))if(stock>0&&w.map.tiles[s.tile].owner==='public'){
   const q=Math.min(stock,150),plan=route(w,s.node,'city',q);if(plan&&w.treasury>=plan.cost){s.goods[k]-=q;w.treasury-=plan.cost;l.freight+=plan.cost;ship(w,{from:s.node,to:'city',commodity:k,quantity:q,plan});}
  }});
  consumeMeat(w);labor=wildlife(w,labor);animals(w);urban(w,labor,ctx);syncProducts(w);
@@ -312,14 +340,31 @@ function consumeMeat(w){
  w.health=Math.floor(w.cohorts.reduce((n,c)=>n+c.health*c.count,0)/Math.max(1,w.population));
 }
 function wildlife(w,labor){
- const l=w.logistics,fields=w.map.tiles.filter(t=>t.estateId!==undefined);
+ const l=w.logistics,{tiles,width,height}=w.map;
+ const nearby=[];
  for(const z of l.wildlife){
-  const t=w.map.tiles[z.tile],d=l.deposits.find(d=>d.tile===z.tile&&d.commodity==='timber'),habitat=t.terrain==='forest'&&!t.building&&!t.road;
-  z.capacity=habitat?Math.floor(12*d.remaining/Math.max(1,d.capacity)):0;
-  if(z.population>z.capacity){const lost=z.population-z.capacity;z.population-=lost;z.displaced+=lost;}
-  if(z.population<z.capacity&&w.day%90===0){z.population++;z.born++;}
-  const nearby=fields.filter(n=>Math.abs(t.x-n.x)+Math.abs(t.y-n.y)<=2);
-  if(z.population&&nearby.length&&keyedRandom(w.seed,'wildlife-crops',w.day,z.tile)%3===0){const e=w.estates[nearby[keyedRandom(w.seed,'wildlife-target',w.day,z.tile)%nearby.length].estateId],q=Math.min(e.grain,z.population);e.grain-=q;z.cropLoss+=q;w.stats.losses+=q;}
+  const t=tiles[z.tile],forest=t.terrain==='forest'&&!t.building&&!t.road;
+  const d=forest?l.deposits.find(d=>d.tile===z.tile&&d.commodity==='timber'):null;
+  const update=economy.habitat(forest,d?.remaining??0,d?.capacity??0,z.population,w.day%90===0);
+  z.capacity=update&15;z.population=update>>4&15;
+  z.displaced+=update>>8&15;z.born+=update>>12;
+  if(z.population&&keyedRandom(w.seed,'wildlife-crops',w.day,z.tile)%3===0){
+   // Row-major order gives the same keyed target as filtering the whole
+   // estate list. Only thirteen parcels can lie in a radius-two diamond.
+   nearby.length=0;
+   for(let y=Math.max(0,t.y-2);y<=Math.min(height-1,t.y+2);y++){
+    const reach=2-Math.abs(y-t.y);
+    for(let x=Math.max(0,t.x-reach);x<=Math.min(width-1,t.x+reach);x++){
+     const id=tiles[y*width+x].estateId;
+     if(id!==undefined)nearby.push(id);
+    }
+   }
+   if(nearby.length){
+    const e=w.estates[nearby[keyedRandom(w.seed,'wildlife-target',w.day,z.tile)%nearby.length]];
+    const q=Math.min(e.grain,z.population);
+    e.grain-=q;z.cropLoss+=q;w.stats.losses+=q;
+   }
+  }
   for(const g of l.grazing)if(z.population&&Math.abs(t.x-w.map.tiles[g.tile].x)+Math.abs(t.y-w.map.tiles[g.tile].y)<=2&&w.herds[g.herd].count>5&&keyedRandom(w.seed,'wildlife-predation',w.day,z.tile,g.herd)%12===0){w.herds[g.herd].count--;z.herdLoss++;}
   if(!w.conserve&&w.day%90===0&&z.population>2&&t.owner==='public'&&(w.peers||w.authority.spend)&&w.tools>0&&w.timber>0&&labor>=3){
    labor-=3;z.population--;z.hunted++;w.timber--;consumeCommodity(w,'timber',1);changePublic(w,'meat',6);produceCommodity(w,'meat',6);w.stats.meat+=6;w.stats.commodityProduced.meat=(w.stats.commodityProduced.meat??0)+6;

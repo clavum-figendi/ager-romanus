@@ -1,3 +1,4 @@
+import {economy} from './economy-engine.js';
 import { charterOf, sicilian } from './founding.js';
 import {districtSize} from './district.js';
 import {supplyPlan,nearWater,reachedBy} from './water-service.js';
@@ -7,7 +8,7 @@ import {supplyPlan,nearWater,reachedBy} from './water-service.js';
 // and their houses grow more comfortable as services and goods reach them. Without the revision
 // nothing here runs, so released saves, replays and hashes are unchanged.
 import { canonicalHash, clamp } from './kernel.js';
-import { builtTiles, touchBuilt, functioning } from './built.js';
+import { builtTiles, touchBuilt, functioning, housingSites } from './built.js';
 import { validateContent, deepFreeze, getBuildings } from './content.js';
 import { publicStock, changePublic, consumeCommodity, produceCommodity, route, ship, syncProducts, logisticsGraph, graphPass } from './logistics.js';
 import { canSwitchCrop } from './agriculture-work.js';
@@ -174,17 +175,25 @@ export function houseCapacity(w, level) {
 }
 
 export function housingCapacity(w) {
-  const roles = getBuildings(w), size = districtSize(w) || 28;
-  let n = 0;
-  for (const t of builtTiles(w)) if (functioning(t) && roles[t.building.type]?.role === 'housing')
-    n += Math.floor(size * HOUSE_LEVELS[t.building.level].capacity / 28);
-  return n;
+  let a=0,b=0,c=0,d=0;
+  for(const t of housingSites(w,getBuildings(w))){
+    if(!functioning(t))continue;
+    switch(t.building.level){
+      case 1:a++;break;
+      case 2:b++;break;
+      case 3:c++;break;
+      case 4:d++;break;
+      default:throw new Error('Invalid house level');
+    }
+  }
+  return economy.housing(districtSize(w)||28,a,b,c,d,HOUSE_LEVELS[1].capacity,
+    HOUSE_LEVELS[2].capacity,HOUSE_LEVELS[3].capacity,HOUSE_LEVELS[4].capacity);
 }
 
 /** Working service sites by kind, gathered once per review. */
 export function serviceSites(w) {
   const roles = getBuildings(w), s = { water: [], market: [], temple: [], bakery: [], granary: [], baths: [], tavern: [], theatre: [], monument: [], necropolis: [], shrine: [], comitium: [], basilica: [], macellum: [], warehouse: 0, houses: [], producers: {} };
-  for (const t of w.map.tiles) {
+  for (const t of builtTiles(w)) {
     if (!functioning(t)) continue;
     const d = roles[t.building.type], r = d?.role;
     if (r === 'well' || r === 'cistern') s.water.push(t);

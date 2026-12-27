@@ -109,19 +109,17 @@ What is attested, inferred and invented is set out in the [period audit](PERIOD-
 
 - **Content packs and lenses.** Settings → Advanced installs `.rmod` content packs and `.rpanel` read-only lenses, and opens a map editor. See [docs/CONTENT-PACKS.md](docs/CONTENT-PACKS.md) and [docs/EXTENSIONS.md](docs/EXTENSIONS.md).
 - **Multiplayer on a trusted network.** `Ager-Romanus-server.zip` holds a small Node server for several towns sharing one region. It has no accounts and no encryption: do not expose it to the public Internet. See [docs/NETWORK.md](docs/NETWORK.md).
-- **A second core in Rust.** The simulation exists twice, in JavaScript and in Rust (compiled to WebAssembly and to a native binary), and the two must agree hash for hash. Settings → Advanced → Rust core switches the browser to it. Which core runs what:
+- **Rust and WebAssembly.** Governed campaigns use the Rust civic clock by default. Settings → Advanced lets you compare it with the JavaScript clock. Both use WebAssembly for systems including freight, households and combat. The browser still runs JavaScript for the world, much of the interface and other rules. See [what runs where and how to benchmark it](docs/CIVIC-WASM.md).
 
-| Campaign | JavaScript | Rust | Multiplayer |
-|---|---|---|---|
-| Governed campaigns and lessons (`civic-v7`, `constitution-v1`) | yes | no | no |
-| Content-pack campaigns without a constitution | yes | only without the civic year, new trades and surveys | no |
-| The released 1.6 rules | yes | yes | yes |
-
-  The Rust core and multiplayer are frozen for now.
+| Campaign | Simulation | Multiplayer |
+|---|---|---|
+| Governed campaigns and lessons (`civic-v7`, `constitution-v1`) | Rust/Wasm and JavaScript | no |
+| Content-pack campaigns without a constitution | JavaScript and applicable Wasm modules | see network requirements |
+| The released 1.6 rules | JavaScript or the original Rust core | yes |
 
 ## Build and verify
 
-Node 22 or later builds the game; Python 3 packages it; Rust is needed only to rebuild the second core.
+Node 22 or later builds the game. Python 3 packages it. Compiled Wasm modules are checked in. To rebuild them, install Rust with the `wasm32-unknown-unknown` target and run `npm run build:rust -- --wasm-only` before the game build.
 
 ```sh
 npm ci --no-audit --no-fund

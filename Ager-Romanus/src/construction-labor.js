@@ -2,8 +2,8 @@
 import {allocate} from './labor-engine.js';
 import {civicDutyLabor,comitiaLabor} from './republican-governance.js';
 import {realmLabor} from './realm.js';
-import {builtTiles} from './built.js';
+import {unfinished} from './built.js';
 export function constructionAllocation(w) {
  const available=w.baseLabor-w.activeLevy-civicDutyLabor(w)-comitiaLabor(w)-realmLabor(w)+(w.society?.dailyLaborDelta??0);
- return allocate(builtTiles(w).filter(t=>t.building.progress<100),available,w.festivalUntil>w.day);
+ return allocate(unfinished(w),available,w.festivalUntil>w.day);
 }

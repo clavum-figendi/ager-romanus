@@ -29,5 +29,22 @@ export function roadStamp(w) {
   for (const t of w.map.tiles) if (t.road) roads += t.id + 1;
   return roads;
 }
+// Cache membership only within advancement. Levels, condition and progress
+// can all change between refreshes, so callers still read the live record.
+export function housingSites(w,roles){
+  const all=builtTiles(w),index=live.get(w.map);
+  if(index?.housing)return index.housing;
+  const houses=all.filter(t=>roles[t.building.type]?.role==='housing');
+  if(index)index.housing=houses;
+  return houses;
+}
+export function unfinished(w){
+  const all=builtTiles(w),index=live.get(w.map);
+  // Existing projects can finish. New starts invalidate the entire index.
+  if(index?.projects)return index.projects.filter(t=>t.building.progress<100);
+  const projects=all.filter(t=>t.building.progress<100);
+  if(index)index.projects=projects;
+  return projects;
+}
 /** A finished building in fair repair. */
 export const functioning = t => t?.building?.progress === 100 && (t.building.condition ?? 100) >= 25;

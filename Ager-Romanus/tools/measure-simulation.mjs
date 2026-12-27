@@ -24,12 +24,15 @@ try {
    if(stop>w.day)advance(w,stop-w.day);
    await new Promise(resolve=>setImmediate(resolve));
    global.gc();
+   // The JS heap includes host records and loaded modules. Report it
+   // separately from Wasm pages and from resident process memory.
+   const {heapUsed}=process.memoryUsage();
    const retained={};
    for(const [name,ref] of memories){
      const memory=ref.deref();
      if(memory)retained[name]=(retained[name]??0)+memory.buffer.byteLength;
    }
-   console.log(stop,stateHash(w),Object.values(retained).reduce((a,b)=>a+b,0),retained);
+   console.log(stop,stateHash(w),'heap',heapUsed,'linear',Object.values(retained).reduce((a,b)=>a+b,0),retained);
  }
  pack("checkpoint");
  console.log("Additional codec bytes",memories.find(([name])=>name==="checkpoint")?.[1].deref()?.buffer.byteLength??0);
