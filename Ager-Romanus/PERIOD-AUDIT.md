@@ -469,3 +469,19 @@ The numbers are stable within this report. The prefixes `p-`, `card-` and `scene
 | Number of ruined houses at an opening | none | invented |
 
 No head, garment or load marks anyone as free or enslaved.
+
+## 5.0.0
+
+| Claim | Basis | Label |
+| --- | --- | --- |
+| People came to a man of standing at dawn, and he received them in the atrium | Horace, Epistles 2.1.103-105 | attested later, for Rome; not opened, from general knowledge |
+| An atrium without columns, its roof falling to a basin; a hall for the council beside the forum | Vitruvius 6.3.1 and 5.2 | attested as types; the rooms shown are no survey |
+| A private man could summon an aedile or quaestor in office, but no magistrate with imperium | Varro, in Gellius 13.13; read in Rolfe's translation as search extracts | attested for Rome; inferred for a town |
+| Magistrates answered for public money after their year | charters of Tarentum and Urso | attested; not opened again for this version |
+| A colleague could forbid an act and need not say why | the veto of equal or greater power at Rome | attested for Rome, inferred here |
+| Tablets marked A, C and N.L. | Smith's Dictionary, article Tabella | attested for the courts of Rome in the later Republic; **too early at most of the openings** |
+| Both sides rejected judges | Lex Servilia and other laws on the courts | attested for Rome; two each is the game's |
+| Equal votes set a man free | general knowledge | not checked for this version |
+| The kinds of question, the proofs and the close | Rhetorica ad Herennium 1.18-25, 2.47-50 | attested, 80s BCE; the lines are written for the game |
+| Nine judges from the council, their tempers and what moves them | none | invented |
+| Spending first and asking later, and how often one is charged for it | none for these towns | invented |

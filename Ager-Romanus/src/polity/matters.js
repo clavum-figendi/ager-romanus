@@ -249,10 +249,11 @@ export const MATTERS = Object.freeze({
 const sicken = (w, n) => { for (const g of w.society.groups) if (g.cohort < 2 && n) g.health = fit(g.health - n * 3, 0, 100); for (const c of w.cohorts) if (c.id < 2 && n) { const gs = w.society.groups.filter(g => g.cohort === c.id), sum = gs.reduce((a, g) => a + g.count, 0); if (sum) c.health = w.society.aggregate[c.id].health = Math.floor(gs.reduce((a, g) => a + g.health * g.count, 0) / sum); } };
 /** The people judge. A fine is capped at half of what a man has; a conviction for violence or theft without the means to pay is ruin. */
 function judge(w, c, ctx, help) {
-  const p = personOf(w, you(w)), friends = w.people.filter(x => tie(x, HOUSE) >= 25).length, foes = w.people.filter(x => tie(x, HOUSE) <= -25).length, score = help + p.standing + p.skills.speech / 2 + friends * 3 - foes * 4 - w.constitution.fraud * 8 + roll(w, 'verdict', w.day, 41) - 20;
-  if (score >= 58) { p.standing = fit(p.standing + 3, 0, 100); ctx.report('politics', 'Acquitted', 'The groups vote one after another, and at the sixth people begin to go home.', 'urgent'); return; }
-  const fine = Math.floor(ctx.purse(w).wealth / 2); ctx.pay(w, fine); w.treasury += fine; p.standing = fit(p.standing - 18, 0, 100); w.constitution.convictions++;
-  ctx.report('politics', 'Condemned', `The fine is ${tally(fine, 'coins')}: half of what the house has.${w.constitution.convictions > 1 ? ' It is the second time.' : ''}`, 'urgent');
+  // Pleaded before the judges themselves, it is their tablets that count (iudicium.js).
+  const sat = c.data.verdict, p = personOf(w, you(w)), friends = w.people.filter(x => tie(x, HOUSE) >= 25).length, foes = w.people.filter(x => tie(x, HOUSE) <= -25).length, score = help + p.standing + p.skills.speech / 2 + friends * 3 - foes * 4 - w.constitution.fraud * 8 + roll(w, 'verdict', w.day, 41) - 20;
+  if (sat ? sat.a >= sat.c : score >= 58) { p.standing = fit(p.standing + 3, 0, 100); ctx.report('politics', 'Acquitted', 'The groups vote one after another, and at the sixth people begin to go home.', 'urgent'); return; }
+  const half = Math.floor(ctx.purse(w).wealth / 2), fine = c.data.sum ? Math.min(half, c.data.sum) : half; ctx.pay(w, fine); w.treasury += fine; p.standing = fit(p.standing - 18, 0, 100); w.constitution.convictions++;
+  ctx.report('politics', 'Condemned', `The fine is ${tally(fine, 'coins')}${fine < half ? ': what was spent, and not a coin less' : ': half of what the house has'}.${w.constitution.convictions > 1 ? ' It is the second time.' : ''}`, 'urgent');
   if (w.constitution.convictions > 1) ctx.fall('house', 'condemned', `You were condemned twice, the second time for ${c.data.cause ?? 'theft of public money'}.`);
 }
 /** The six petitions of the older modules, and the sixty others, each sent to the affair it belongs to. `house` is your own business. */

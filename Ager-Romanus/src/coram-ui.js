@@ -11,6 +11,7 @@ import { partsWord } from './polity/desk.js';
 import { personOf, you, yourOffices } from './polity/state.js';
 import { tie } from './polity/people.js';
 import { HOUSE } from './polity/state.js';
+import { plead } from './iudicium-ui.js';
 import { tally } from './number-words.js';
 import { ico } from './icons.js';
 import { dateLabel, escapeHTML as e } from './view.js';
@@ -31,7 +32,7 @@ const caseOf = (w, id) => w.desk.cases.find(c => c.id === id && c.state !== 'set
 export async function runCoram({ world, first, issue, settings, sound, onDone }) {
   if (live) return false; let c = caseOf(world(), first), s = c && sceneOf(world(), c); if (!s) return false;
   const layer = openLayer('coram', 'Somebody is before you'), { ui } = layer, noise = new StageSound(sound), drawn = settings.graphicsQuality !== 'canvas'; live = layer;
-  let scene = null, beat = 0, stage = 'enter', open = true, building = 0, wait = null;
+  let scene = null, beat = 0, stage = 'enter', open = true, building = 0, wait = null, trial = null;
   const heardToday = { count: 0 }, still = () => !!settings.reducedMotion || !drawn;
 
   const castOf = () => { const w = world(), about = OPEN_AIR.has(s.set) || s.set === 'curia' ? bystanders(w, c, s.set === 'curia' ? 10 : 7, s.set === 'curia' ? 'council' : null) : []; return { you: guise(w, personOf(w, you(w))), speaker: s.speaker, others: s.others, bench: s.set === 'atrium' ? bench(w, c.id) : [], about }; };
@@ -44,7 +45,7 @@ export async function runCoram({ world, first, issue, settings, sound, onDone })
       const { createCoramScene } = await import('./stage/coram-scene.js'); if (mine !== building || !open) return; scene?.close(); scene = null; const w = world();
       // A canvas keeps the context it was first given: each place gets a fresh one.
       const fresh = layer.canvas.cloneNode(false); (layer.root.querySelector('canvas') ?? layer.canvas).replaceWith(fresh);
-      scene = createCoramScene(fresh, { world: w, seed: w.options.seed, set: s.set, cast: castOf(), quality: stageQuality(settings), place: landscapeOf(w), season: Math.floor(w.day % 360 / 90), office: yourOffices(w).length > 0, reduced: settings.reducedMotion });
+      scene = createCoramScene(fresh, { world: w, seed: w.options.seed, set: s.set, cast: castOf(), quality: stageQuality(settings, 1), place: landscapeOf(w), season: Math.floor(w.day % 360 / 90), office: yourOffices(w).length > 0, reduced: settings.reducedMotion });
       layer.onSize(scene.size); layer.onSlow(scene.ease); raise(); scene.update(.01);
     } catch (err) { console.warn(cannotStage, err); layer.root.classList.add('plain'); }
     veil(false);
@@ -73,7 +74,12 @@ export async function runCoram({ world, first, issue, settings, sound, onDone })
   }
   const upperFirst = t => t.replace(/^./, x => x.toUpperCase());
 
+  /** A charge is not answered with a word: one stands before the judges and pleads. */
+  function defend(id) {
+    trial = plead({ world, c, patron: id === 'patron', issue, stage: { page: html => page(html, 'trial'), shoot, act, cue: name => sound.cue?.(name), still }, done(end) { trial = null; const a = world().constitution.answers.at(-1); if (end.refused || !end.result?.ok) { tell(); shake(id, end.refused ?? end.result?.message); return; } heardToday.count++; scene?.mood(end.free ? 'sour' : 'glad'); shoot('close'); close(a?.did ?? '', a?.said ?? '', 'The verdict', a, end.free ? 'calm' : 'bitter'); } });
+  }
   function decide(id) {
+    if (c.kind === 'charge' && ['plead', 'patron'].includes(id)) { const r = validateCommand(world(), orderFor(id)); if (r.ok) defend(id); else shake(id, r.message); return; }
     const before = tie(personOf(world(), s.speaker.id) ?? { ties: {} }, HOUSE), mark = world().constitution.nextAnswer, r = issue(orderFor(id)); if (!r.ok) { shake(id, r.message); return; }
     const w = world(), man = personOf(w, s.speaker.id), moved = man && !s.teller ? tie(man, HOUSE) - before : 0, list = w.constitution.answers.filter(a => a.id >= mark), a = list.find(x => x.mine) ?? list.at(-1) ?? null, option = s.options.find(o => o.id === id);
     heardToday.count++; if (r.day > w.day || !a) { close('It is set down', w.events[0]?.text ?? '', option.label); return; }
@@ -83,7 +89,7 @@ export async function runCoram({ world, first, issue, settings, sound, onDone })
   /** What came of it, and who is next. */
   function close(did, said, kicker = '', a = null, mood = 'calm') {
     const w = world(), next = waiting(w).find(x => x.id !== s.id) ?? null, again = caseOf(w, s.id), then = next && sceneOf(w, next), who = a?.name && a.who !== s.speaker.id ? a.name : '';
-    page(`${plate()}<div class="coram-words after ${mood}"><p class="stage-kicker">${e(kicker || 'Your answer')}</p><h2>${e(did)}</h2>${said ? `<p class="coram-beat">${who ? `<i>${e(who)}</i> ` : ''}${spoken(said)}</p>` : ''}${a?.vote && a.vote.for + a.vote.against ? `<p class="coram-vote"><b>${a.vote.for}</b> for · <b>${a.vote.against}</b> against</p>` : ''}${a?.heard ? `<p class="coram-heard">${e(a.heard)}</p>` : ''}${a?.price ? `<p class="coram-price">${e(a.price)}</p>` : ''}${again && again.step !== s.step ? '<p class="coram-heard">It is not over. You will hear more of it.</p>' : ''}</div>
+    page(`${plate()}<div class="coram-words after ${mood}"><p class="stage-kicker">${e(kicker || 'Your answer')}</p><h2>${e(did)}</h2>${said ? `<p class="coram-beat">${who ? `<i>${e(who)}</i> ` : ''}${spoken(said)}</p>` : ''}${a?.vote && kicker !== 'The verdict' && a.vote.for + a.vote.against ? `<p class="coram-vote"><b>${a.vote.for}</b> for · <b>${a.vote.against}</b> against</p>` : ''}${a?.heard ? `<p class="coram-heard">${e(a.heard)}</p>` : ''}${a?.price ? `<p class="coram-price">${e(a.price)}</p>` : ''}${again && again.step !== s.step ? '<p class="coram-heard">It is not over. You will hear more of it.</p>' : ''}</div>
       <div class="coram-next">${then ? `<button class="cta" data-next="${e(next.id)}">${ico('petition', 22)} Next: ${e(then.plate.name)}</button>` : ''}<button class="${then ? '' : 'cta'}" data-end>${ico('laurel', 22)} ${then ? 'Enough for now' : 'Back to the town'}</button>${s.source ? `<details class="stage-source"><summary>What this rests on</summary><p>${e(s.source)}</p></details>` : ''}</div>`, 'after');
     ui.querySelector('.cta')?.focus({ preventScroll: true });
   }
@@ -99,19 +105,19 @@ export async function runCoram({ world, first, issue, settings, sound, onDone })
     if (scene && s.set === was.set) scene.next(castOf(), () => {}); else await build(); if (!open) return; enter(scene && s.set === was.set ? 2400 : 1500);
   }
   function enter(ms) { stage = 'enter'; ui.innerHTML = `${crown()}<div class="coram-title"><p>${e(s.place)}</p></div>`; shoot('room'); later(ms, tell); }
-  function leave(reason = 'done') { if (!open) return; open = false; building++; clearTimeout(wait); noise.close(); scene?.close(); layer.close(); live = null; delete window.__AGER_CORAM__; onDone?.({ reason, heard: heardToday.count }); }
+  function leave(reason = 'done') { if (!open) return; open = false; building++; clearTimeout(wait); trial?.stop(); noise.close(); scene?.close(); layer.close(); live = null; delete window.__AGER_CORAM__; onDone?.({ reason, heard: heardToday.count }); }
   /** One press shows the rest of a sentence, the next goes on. */
   function on() {
     if (stage === 'enter') { later(0, tell); return; } const p = ui.querySelector('.coram-beat:not(.whole)'); if (p && !still() && p.getAnimations({ subtree: true }).some(a => a.playState === 'running')) { p.classList.add('whole'); return; }
     if (stage === 'tell' && beat < s.beats.length - 1) { beat++; tell(); }
   }
   layer.listen(ui, 'click', ev => {
-    const b = ev.target.closest('button'); if (!b) { if (!ev.target.closest('summary,details,a')) on(); return; } if (b.getAttribute('aria-disabled') === 'true') return;
+    const b = ev.target.closest('button'); if (!b) { if (!ev.target.closest('summary,details,a')) on(); return; } if (b.getAttribute('aria-disabled') === 'true' || trial?.click(b)) return;
     if ('on' in b.dataset) on(); else if ('answer' in b.dataset) decide(b.dataset.answer); else if ('look' in b.dataset) look(); else if ('later' in b.dataset) leave('later'); else if ('next' in b.dataset) call(b.dataset.next); else if ('end' in b.dataset) leave();
   });
   layer.listen(layer.root, 'click', ev => { if (ev.target.matches('canvas,.stage-shade')) on(); });
   layer.listen(window, 'keydown', ev => { if (ev.repeat || ev.ctrlKey || ev.metaKey || ev.altKey || !/^[1-9]$/.test(ev.key)) return; ui.querySelectorAll('.coram-answer')[+ev.key - 1]?.click(); }, true);
-  layer.onKey('space', on); layer.onKey('enter', on); layer.onKey('escape', () => leave('later')); layer.listen(window, 'resize', raise);
+  layer.onKey('space', on); layer.onKey('enter', on); layer.onKey('escape', () => { if (!trial) leave('later'); }); layer.listen(window, 'resize', raise);
   window.__AGER_CORAM__ = { get scene() { return scene; }, get stage() { return stage; }, get about() { return s; }, on, decide, leave };
   layer.root.classList.add('veiled'); layer.run(dt => { if (scene) { scene.update(dt); scene.draw(); } });
   await build(); if (!open) return true; if (OPEN_AIR.has(s.set) || s.set === 'curia') noise.open().then?.(() => noise.crowd(.16, 0)); enter(1700); return true;

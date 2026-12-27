@@ -102,7 +102,7 @@ void main(){
   shade=1.-(1.-shade)*(1.-cloudShadow(world)*cloudiness);
  }
  float amber=(1.-smoothstep(.12,.77,altitude))*sunlight*warmth;
- c*=mix(vec3(1.12,1.046,.935)+amber*vec3(.16,.005,-.134),vec3(.325,.424,.575),shade);
+ c*=mix(vec3(1.12,1.046,.935)+amber*vec3(.16,.005,-.134),vec3(.415,.485,.605),shade);
  // At low sun, dust in the lanes takes on the colour of the sky.
  // Fade it off the roofs and keep the nearby edges of buildings crisp.
  vec3 surface=(toWorld*vec4(vec3(st,d)*2.-1.,1.)).xyz;
@@ -117,6 +117,8 @@ void main(){
  c=mix(c,vec3(.56,.67,.775)+amber*vec3(.22,.05,-.075),haze);
  if(night>0.)c=mix(c,vec3(dot(c,vec3(.3,.59,.11))),night*.32);
  c*=grade;
+ // Shade leans to the sky, light to the sun, and colours keep their strength between them.
+ float tone=dot(c,vec3(.2126,.7152,.0722));c=max(vec3(0.),mix(vec3(tone),c,1.13))*mix(vec3(.97,.995,1.05),vec3(1.05,1.015,.965),smoothstep(.03,.5,tone));
  c*=1.-.38*dot(st-.5,st-.5);
  gl_FragColor=vec4(c,1.);
  #include <tonemapping_fragment>

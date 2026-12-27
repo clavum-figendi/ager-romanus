@@ -1,4 +1,4 @@
-# Ager Romanus · 4.9.0
+# Ager Romanus · 5.0.0
 
 **A small town of the Roman Republic, and your life in it.**
 
@@ -7,6 +7,12 @@ You are one person in a town, not the town: a quaestor at Cosa, an officer at Ta
 Eighteen real towns, thirty-four openings between 303 and 43 BCE, and seven kinds of imagined town, each with its own government. Every rule of it carries a mark: attested, inferred or invented, with the source.
 
 ![A raid fought in the fields](previews/battle-street.jpg)
+
+### New in 5.0 · Face to face
+
+* **People stand before you.** Every matter is a scene in one of seven places: hear it, look closer, answer, and see how it is taken.
+* **Act on your own word,** without a vote, and answer for it afterwards.
+* **Plead for yourself** before nine judges. What you say to whom decides it, not dice.
 
 ### New in 4.7 · Lighter, and of one mind
 
