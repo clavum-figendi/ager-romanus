@@ -7,6 +7,7 @@
 * Each of the eighteen towns lies in its measured country, out to the horizon. Hills, coasts, islands and lakes are the real ones, at their true bearing. A parcel stands for 26 to 110 metres of country, whichever lets the real coast meet the coast of the town’s own map; farther off the land is drawn closer together, so that what is seen from the walls on a clear day stands on the horizon. Heights are drawn 1.75 times what they are. Towns that never existed borrow the country of a like one.
 * Beyond the map lie the plots of the surveyors, vineyards, olive groves, woods, farms, roads that go on from your own streets, and the neighbouring towns.
 * **One view from the doorstep to the province.** "Country" at the top now only takes you higher. The old sheet of the farms is under **Plan** there.
+* **It is alive.** Merchantmen pass under sail from 10 March to 10 November, few at either end of the season and none in a storm. Fishing boats keep near the shore. On the roads people, mules and ox carts come and go; on market days most of them come. At night the roads are empty.
 * Names of peaks, seas, rivers, farms and towns stand on the land, each in its true direction. The nearer towns can be pressed.
 * Snow lies on mountains as high as they are and as the month allows. Fields, meadows and woods beyond the map keep the same year as yours.
 * Marsh is painted into the meadow, with its reeds and standing water. Rock comes through where the slope is steep, not one stone to each parcel.

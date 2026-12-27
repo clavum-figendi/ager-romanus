@@ -9,6 +9,7 @@ import {createAir,STILL} from './scene-air.js';
 import {Rig,FOV,FARTHEST,distanceFor,naturalPitch} from './camera-rig.js';
 import {shapeLand,loadLandform} from './landform.js';
 import {buildCountry} from './country-land.js';
+import {countryLife} from './country-life.js';
 import {namesOf} from './land-names.js';
 import {Pace} from './pace.js';
 import {createCompany,COMPANY_REACH} from './street-company.js';
@@ -33,7 +34,7 @@ import {createArtResources} from './scene-art.js';
 import {loadModels,modelsReady} from './art-models.js';
 
 /** What of the landscape is drawn anew into every picture: the water, which has its own motion. */
-const MOVING=/^(terrain|country)\/(water|sea|river)$/;
+const MOVING=/^(terrain|country)\/(water|sea|river|life)$/;
 // One detached context, zero RAFs. Preview the same local model/atlas data as
 // the interactive world; no runtime network artwork or substitute geometry.
 let previewState=null;
@@ -154,7 +155,7 @@ export class Renderer{
    if(this.feedbackUntil){const f=(t-this.feedbackStart)/900;if(f>=1){this.feedbackMesh.visible=false;this.feedbackUntil=false;}else{this.feedbackMesh.scale.setScalar(1+f*.9);this.feedbackMaterial.opacity=(1-f)*.65;}this.touch();}
    // At most thirty pictures a second, and never so many that the page has no share of the chip. A still scene is drawn only when dirty.
    const free=this.gpuReady();// asked at every turn, or the wait below would be counted as the chip's own time
-   if(free&&this.dirty&&(this.lastDraw===undefined||t-this.lastDraw>this.pace.rest(active||afoot,gliding||this.pointer?.dragged||this.fingers.size>1))&&!this.compiling){if(this.activity){this.activity.night=this.hourLight?.night??0;this.activity.afoot=this.company?this.companyRound():null;this.activity.crafts=!!this.art?.house;this.activity.sight=this.walk&&!this.indoor?this.walk.sight(this.pace.at.sight):null;}this.activity?.update(this.animationTime,this.walk?this.walk.survey:this.camera);this.meet();this.battlefield?.update(dt*(this.battlefield.live?1:active?1:0),this.walk?this.walk.camera.position:this.target,this.walk?0:this.span);this.followUnit();this.materialSet.time.value=this.art.cityArt.time.value=this.animationTime;this.draw(t);}
+   if(free&&this.dirty&&(this.lastDraw===undefined||t-this.lastDraw>this.pace.rest(active||afoot,gliding||this.pointer?.dragged||this.fingers.size>1))&&!this.compiling){if(this.activity){this.activity.night=this.hourLight?.night??0;this.activity.afoot=this.company?this.companyRound():null;this.activity.crafts=!!this.art?.house;this.activity.sight=this.walk&&!this.indoor?this.walk.sight(this.pace.at.sight):null;}this.activity?.update(this.animationTime,this.walk?this.walk.survey:this.camera);this.life?.update(this.animationTime,this.world,this.hourLight?.night);this.meet();this.battlefield?.update(dt*(this.battlefield.live?1:active?1:0),this.walk?this.walk.camera.position:this.target,this.walk?0:this.span);this.followUnit();this.materialSet.time.value=this.art.cityArt.time.value=this.animationTime;this.draw(t);}
    if(active||afoot||gliding||this.feedbackUntil||this.dirty)this.scheduleFrame();
   };
   Object.defineProperty(this,'dirty',{configurable:true,get:()=>this._dirty,set:value=>{this._dirty=!!value;if(value){this.change=2;this.scheduleFrame();}}});this.dirty=true;
@@ -236,7 +237,7 @@ export class Renderer{
   // While time runs, the town is drawn anew at most for a ninth of it: what changes meanwhile is shown together, a moment later.
   this.stale=changed&&same&&!this.forceRebuild&&!this.paused&&!!this.landscape&&start<this.restUntil;
   const rebuilding=changed&&!this.stale;
-  if(rebuilding){this.signature=signature;this.forceRebuild=false;this.rebuild();const now=performance.now();this.restUntil=now+(now-start)*8;}else{this.activity?.setWorld?.(world,this.military);this.activity?.update(this.animationTime);}
+  if(rebuilding){this.signature=signature;this.forceRebuild=false;this.rebuild();const now=performance.now();this.restUntil=now+(now-start)*8;}else{this.activity?.setWorld?.(world,this.military);this.activity?.update(this.animationTime);this.life?.update(this.animationTime,world,this.hourLight?.night);}
   const posts=signals(world);
   const relay=posts.length?posts.map(e=>e.data.tile).join(',')+':'+network(world).live.map(t=>t.id).join(','):'';
   const activityKey=`${patrol(world).join(",")}/${(world?.herds||[]).map(h=>`${h.species}:${Math.min(88,h.count)}`).join(',')}/${(world?.fires||[]).map(f=>f.tile+':'+f.intensity).join(',')}/${(world?.festivalUntil??0)>(world?.day??0)}/${this.military.key}/${relay}/${this.world?.map?happeningsKey(world,this.definitions):''}`;
@@ -268,8 +269,9 @@ export class Renderer{
   this.retire(this.lamps);this.lamps=createLamps(lampSites(this.world,this.definitions,this.heights));
   // The country beyond the map changes only with the place: its shape is kept while the town is built anew within it.
   const country=[this.world.geography?.placeId,this.world.geography?.like,this.world.map.width,this.world.map.tiles.reduce((h,t,i)=>t.terrain==='water'?(h*31+i)|0:h,7)].join('/');
-  if(country!==this.countryKey||this.countryArt!==this.art){this.countryKey=country;this.countryArt=this.art;if(this.country){this.scene.remove(this.country.group);this.retire(this.country);}
-   this.country=buildCountry(this.world,shape,look,{land:this.art.materials.land,sea:this.art.materials.sea,paintedTrees:this.art.materials.paintedTrees},{rich:this.budget!=='economy'&&!globalThis.matchMedia?.('(pointer:coarse)').matches,towns:namesOf(this.world,shape).filter(n=>n.kind==='town'&&Math.hypot(n.x-shape.centre.x,n.z-shape.centre.z)<430)});this.scene.add(this.country.group);}
+  if(country!==this.countryKey||this.countryArt!==this.art){this.countryKey=country;this.countryArt=this.art;if(this.country){this.scene.remove(this.country.group);this.retire(this.country);this.retire(this.life);}
+   const rich=this.budget!=='economy'&&!globalThis.matchMedia?.('(pointer:coarse)').matches;
+   this.country=buildCountry(this.world,shape,look,{land:this.art.materials.land,sea:this.art.materials.sea,paintedTrees:this.art.materials.paintedTrees},{rich,towns:namesOf(this.world,shape).filter(n=>n.kind==='town'&&Math.hypot(n.x-shape.centre.x,n.z-shape.centre.z)<430)});this.life=countryLife(this.world,shape,this.country.roads,{rich});this.country.group.add(this.life.group);this.scene.add(this.country.group);}
   this.rebuildActivity();
  }
  /** Sun and sky follow the season and the day's weather: a high white summer sun, a low pale winter one, grey light under rain. */

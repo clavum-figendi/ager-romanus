@@ -12,6 +12,7 @@ Written for whoever takes this branch over. It begins at `main` as it stood on 2
 | One perspective camera for map, country and scenes | `src/camera-rig.js`, `src/scene-renderer.js` |
 | One compositor for map and street: sky, clouds, haze, mist, shadows, reflections, lamps, and the kept town of 4.9 | `src/scene-air.js` (takes the place of `scene-lighting.js`, `scene-horizon.js` and the drawing half of `scene-walk.js`) |
 | Names on the land | `src/land-names.js` |
+| Ships, fishing boats, carts and people beyond the map | `src/country-life.js`; the season is `openSea` of the rules |
 | Matters that stand in the world as people, with a talk card | `src/world-matters.js`, `talkBody` in `src/polity-ui.js`, `stage` and `spotOf` in `src/visit-ui.js` |
 | The round of the forum before a vote | rule `src/polity/walkabout.js` (order `polity.walk`), play `src/walkabout-ui.js` |
 | The hour follows the parts of the day used | `sunOfTheDay` in `src/main.js` |
@@ -48,7 +49,7 @@ Written for whoever takes this branch over. It begins at `main` as it stood on 2
 * Thin lines can show in marsh along the shore where finely and coarsely cut parcels meet.
 * Neighbouring towns in the country are little groups of houses, the same for all.
 * The canvas drawing for machines without WebGL (`renderer.js`) is as it was in 4.9: no country, no names, no faces on the map.
-* Ideas, in the order I would take them: ships on the sea roads and carts on the outer roads, from the real trade of the day; fires and smoke of neighbours at war on the horizon; the round of the forum for the other candidates, seen by you; walking out through the gate into the country.
+* Ideas, in the order I would take them: cargoes of the trade of the day on the ships and carts of `country-life.js`, which now carry nothing that is counted; fires and smoke of neighbours at war on the horizon; the round of the forum for the other candidates, seen by you; walking out through the gate into the country.
 
 ### How to bring this into `main`
 

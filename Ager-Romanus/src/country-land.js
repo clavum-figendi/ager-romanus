@@ -137,10 +137,15 @@ function woods(world, land, look, cover, material, many, roads) {
   geometry.setIndex(new THREE.BufferAttribute(index, 1)); const mesh = new THREE.Mesh(geometry, material); mesh.name = 'country/woods'; mesh.frustumCulled = false; return mesh;
 }
 
+/** A thing seen from afar, made of flat painted faces: `build` is given `face(colour, a, b, c, d?)`, corners against the clock. */
+export function painted(build) {
+  const position = [], normal = [], color = [], up = new THREE.Vector3(), p = new THREE.Vector3(), q = new THREE.Vector3();
+  build((c, ...v) => { p.fromArray(v[1]).sub(up.fromArray(v[0])); q.fromArray(v[2]).sub(up); p.cross(q).normalize(); for (const k of v.length > 3 ? [0, 1, 2, 0, 2, 3] : [0, 1, 2]) { position.push(...v[k]); normal.push(p.x, p.y, p.z); color.push(...c); } });
+  const geometry = new THREE.BufferGeometry(); for (const [name, data] of [['position', position], ['normal', normal], ['color', color]]) geometry.setAttribute(name, new THREE.Float32BufferAttribute(data, 3)); return geometry;
+}
+const WALL = [.8, .72, .58], ROOF = [.55, .25, .15], STONE = [.6, .55, .44];
 /** A farm as it is seen from a mile off: a house with its yard, a barn or a tower, a wall round it. */
-function farmShape(kind) {
-  const position = [], normal = [], color = [], WALL = [.8, .72, .58], ROOF = [.55, .25, .15], STONE = [.6, .55, .44], up = new THREE.Vector3(), p = new THREE.Vector3(), q = new THREE.Vector3();
-  const face = (c, ...v) => { p.fromArray(v[1]).sub(up.fromArray(v[0])); q.fromArray(v[2]).sub(up); p.cross(q).normalize(); for (const k of v.length > 3 ? [0, 1, 2, 0, 2, 3] : [0, 1, 2]) { position.push(...v[k]); normal.push(p.x, p.y, p.z); color.push(...c); } };
+const farmShape = kind => painted(face => {
   const house = (x, z, w, d, h, rise, along) => {
     const a = x - w / 2, b = x + w / 2, e = z - d / 2, f = z + d / 2, o = .035, t = h + rise;
     face(WALL, [a, 0, f], [b, 0, f], [b, h, f], [a, h, f]); face(WALL, [b, 0, e], [a, 0, e], [a, h, e], [b, h, e]); face(WALL, [b, 0, f], [b, 0, e], [b, h, e], [b, h, f]); face(WALL, [a, 0, e], [a, 0, f], [a, h, f], [a, h, e]);
@@ -151,8 +156,7 @@ function farmShape(kind) {
   if (kind === 0) { house(0, 0, 1.5, .62, .42, .2, true); house(-.52, .72, .5, .9, .34, .16, false); wall(.2, .85, 1.5, .03); wall(.95, .45, .03, .85); }
   else if (kind === 1) { house(0, 0, .9, .6, .36, .19, true); house(.75, .1, .42, .44, .26, .12, false); wall(.1, .75, 1.6, .03); }
   else { house(0, 0, 1.8, .7, .5, .24, true); house(-.65, .95, .55, 1.3, .4, .19, false); house(.65, .95, .55, 1.3, .4, .19, false); house(.0, -.1, .5, .5, .95, .16, true); wall(0, 1.62, 1.9, .03); }
-  const geometry = new THREE.BufferGeometry(); for (const [name, data] of [['position', position], ['normal', normal], ['color', color]]) geometry.setAttribute(name, new THREE.Float32BufferAttribute(data, 3)); return geometry;
-}
+});
 function farms(world, land, look, cover, many) {
   const { map } = world, cx = map.width / 2, cz = map.height / 2, spots = [[], [], []], wealthy = (world.startYearBCE ?? 240) < 170;
   for (let i = 0; i < many * 9; i++) {

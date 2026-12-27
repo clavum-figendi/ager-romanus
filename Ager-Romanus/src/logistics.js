@@ -87,7 +87,7 @@ let pass=null;
 export function graphPass(w,run){if(pass?.w===w)return run();const outer=pass;pass={w,graph:null};try{return run();}finally{pass=outer;}}
 export function logisticsGraph(w){return pass?.w===w?pass.graph??=indexGraph(buildGraph(w)):buildGraph(w);}
 /** Under a constitution ships keep to the sailing year, 10 March to 10 November (Vegetius 4.39), and coasters are slow in winter. */
-const openSea=w=>w.constitution?{seasonStart:9,seasonEnd:249}:{seasonStart:30,seasonEnd:330};
+export const openSea=w=>w.constitution?{seasonStart:9,seasonEnd:249}:{seasonStart:30,seasonEnd:330};
 const atSea=(w,days)=>w.constitution?Math.ceil(days*SEASON_DAYS[monthOf(w.day)]/100):days;
 // Stores and estates have only outbound haul edges. A regional trip
 // can never visit one, even on a detour. Keep full graphs for local
