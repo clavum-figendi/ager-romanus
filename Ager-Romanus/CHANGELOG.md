@@ -1,5 +1,14 @@
 # Ager Romanus · Changelog
 
+## 4.10.0 · First Light
+
+* Browse historical offices and imagined towns by year. Draw lots within any search. The painted arrival page opens straight into a hearing, a walk, the guide, or free play.
+* Four private disputes concern a disputed track, a short measure, a broken axle and a guarantor. Evidence varies with the seed. Family money, standing, neighbourhood goodwill, promises and personal ties carry forward. Settled matters stay in the household record.
+* The first dispute has a local introduction for each of the 40 governments. The historical notes separate the ancient evidence from invented people and circumstances.
+* In the 3D town, make the rounds of actual callers and public business. Visit on foot or go straight to the speaker. Town politics still follows the local offices and procedures.
+* The steward, The day and The desk give direct access to this work. The clock stops at the return of both households. A pressing matter may interrupt you sooner.
+* Faster first interaction and lower initial graphics work on software renderers. Click-to-walk now recognises ground drawn on the static layer.
+
 ## 4.9.0 · Weak graphics chips, and Firefox
 
 * **The town that stands still is drawn once and kept.** Only people, carts, boats and water are drawn into each picture. Until now every picture drew the whole town, about 2.5 million triangles at twice the dots of the screen, on every device.

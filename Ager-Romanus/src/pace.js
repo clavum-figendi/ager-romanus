@@ -21,8 +21,9 @@ const LAST = LEVELS.length - 1;
 const SLOW = 42, HEAVY = 260, EASY = 14, FRAME = 31, HAND = 15, SHORTEST = 2500, LONGEST = 20000;
 const middle = list => [...list].sort((a, b) => a - b)[list.length >> 1];
 
-/** Where to begin with a chip not yet measured: cards made for it at the finest, drawing without a chip near it, everything built into a processor or a phone below. */
-export const firstLevel = (gpu, quality, software) => quality === 'ultra' ? 0 : quality === 'low' ? 3 : software ? 1 : /nvidia|geforce|quadro|rtx|radeon (pro|rx)|apple m\d|\barc\b/i.test(gpu) ? 0 : 2;
+/** Before measurements: dedicated cards at the finest, integrated chips in the middle.
+ * Software starts without a second shadow map or supersampling. It can still earn both. */
+export const firstLevel = (gpu, quality, software) => quality === 'ultra' ? 0 : quality === 'low' || software ? 3 : /nvidia|geforce|quadro|rtx|radeon (pro|rx)|apple m\d|\barc\b/i.test(gpu) ? 0 : 2;
 
 export class Pace {
   /** `level` is what was found out about this chip before; `onChange` hears of every change. */

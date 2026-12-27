@@ -21,10 +21,11 @@ const placeOf = name => PLACES.find(([re]) => re.test(name))?.[1] ?? 'forum';
 /** The petitions of the older books are heard at the council house; what they are about lies elsewhere. */
 const ABOUT = Object.freeze({ harvest: 'field', woodland: 'country', crowding: 'home', 'boundary-stones': 'country', 'foreign-ship': 'quay', 'caravan-arrives': 'market', 'grain-dealers': 'market', washout: 'gate', wolves: 'country', 'grain-fleet': 'quay', wreck: 'quay', omen: 'temple', portent: 'temple', players: 'gate', earthquake: 'home', flood: 'bank', tempest: 'quay', locusts: 'field', threat: 'gate', pestilence: 'home', murrain: 'field', 'peer-refugees': 'gate', 'army-winter': 'gate', 'army-march': 'gate', 'crop-damage': 'field', 'store-damage': 'granary', sanctuary: 'country', colonists: 'gate', captives: 'market', 'open-cosa': 'gate', 'liris-bridge': 'gate', survey: 'field' });
 const NEAR = 1.05, LOW = .47, WIDE = 900, GLIDE = 900, MOST = 5;
-const people = (w, c) => [...new Set([c.data.man, c.petitioner, ...c.witnesses])].map(id => personOf(w, id)).filter(p => p && p.id !== you(w) && p.where === 'town').slice(0, 3);
+export const people = (w, c) => [...new Set([c.data.man, c.petitioner, ...c.witnesses])].map(id => personOf(w, id)).filter(p => p && p.id !== you(w) && p.where === 'town').slice(0, 3);
 const guise = (w, p) => ageOf(w, p) < 14 ? 'child' : p.sex === 'f' ? 'woman' : p.roles.includes('council') ? 'citizen' : 'man';
 /** The figures on the spot: those whose matter it is, and somebody who has stopped to listen. */
-const company = (w, c, named) => [...named.map(p => guise(w, p)), 'man', 'woman', 'man'].slice(0, Math.min(MOST, Math.max(3, named.length + 1)));
+export const company = (w, named) => [...named.map(p => guise(w, p)), 'man', 'woman', 'man'].slice(0, Math.min(MOST, Math.max(3, named.length + 1)));
+export const meetingPlace = (c, v) => c.kind === 'petition' ? ABOUT[c.data.kind] ?? 'forum' : placeOf(v.place ?? c.place);
 
 /** The view of a spot with room left for the card: beside it on a wide screen, below it on a narrow one. */
 function framed(x, z, yaw) {
@@ -32,7 +33,7 @@ function framed(x, z, yaw) {
   return { x: x + Math.cos(yaw) * beside + Math.sin(yaw) * below, z: z - Math.sin(yaw) * beside + Math.cos(yaw) * below, span: NEAR, yaw, pitch: LOW };
 }
 /** Your own house where there is room before its door, and otherwise the first house of the town that has some. */
-function houseWithRoom(w, definitions, own) {
+export function houseWithRoom(w, definitions, own) {
   const { map } = w, homes = map.tiles.filter(t => stands(t) && visualFor(t.building.type, definitions) === 'housing'), open = t => { const { turn } = doorOf(map, t), at = map.tiles[(t.y + Math.round(Math.cos(turn))) * map.width + t.x + Math.round(Math.sin(turn))]; return !!at && !at.building && at.terrain !== 'water'; };
   return own !== null && open(map.tiles[own]) ? own : (homes.find(open) ?? homes[0])?.id ?? null;
 }
@@ -60,11 +61,11 @@ export function createVisit(tools) {
   /** Goes to a matter that you have just been to see. */
   function go(c, back) {
     const w = tools.world(), v = view(w, c); if (!v) return; if (now) leave(true);
-    const named = people(w, c), where = c.kind === 'petition' ? ABOUT[c.data.kind] ?? 'forum' : placeOf(v.place ?? c.place), own = where === 'own' ? ownHouse(w, tools.definitions()) : null, r = tools.renderer;
+    const named = people(w, c), where = meetingPlace(c, v), own = where === 'own' ? ownHouse(w, tools.definitions()) : null, r = tools.renderer;
     now = { id: c.id, step: c.step, back, was: r.view?.() ?? null, inside: false };
     if (own !== null && !tools.still() && tools.enter(own, (named.length ? named : [{ id: 'caller', name: v.title, sex: 'm', roles: [] }]).map(p => ({ id: p.id, name: p.name, text: v.title, woman: p.sex === 'f', dress: p.roles.includes('council') ? 'toga' : 'tunic' })))) now.inside = true;
     else {
-      const tile = where === 'own' ? houseWithRoom(w, tools.definitions(), own) : null; meetAt({ id: `${c.id}/${c.step}`, where: where === 'own' ? 'home' : where, tile, title: v.title, people: company(w, c, named) }); tools.refresh();
+      const tile = where === 'own' ? houseWithRoom(w, tools.definitions(), own) : null; meetAt({ id: `${c.id}/${c.step}`, where: where === 'own' ? 'home' : where, tile, title: v.title, people: company(w, named) }); tools.refresh();
       const at = happenings(w, tools.definitions()).find(h => h.scene === 'meeting'); if (at) { const front = where === 'own' || where === 'home' ? .69 : .12; if (r.setView) glide(framed(at.x + Math.sin(at.turn) * front, at.z + Math.cos(at.turn) * front, at.turn + .4)); else r.focusTile?.(at.tile); }
     }
     document.body.classList.add('visiting'); show();

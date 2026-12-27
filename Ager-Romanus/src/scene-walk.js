@@ -330,6 +330,8 @@ export function createWalk(host) {
   const state = { x: 0, z: 0, heading: 0, pitch: 0, height: EYE, stride: 0, path: null, moving: false, film: null };
   const keys = new Set(); let ground = null, groundKey = null, fog = null, hidden = [], active = false;
   const dimensions = new THREE.Vector2(), focus = new THREE.Vector3(), forward = new THREE.Vector3(), raycaster = new THREE.Raycaster();
+  // The terrain is on the static render layer, just as it is for the map picker.
+  raycaster.layers.enable(STILL);
   function footing() {
     const key = host.signature + '/' + (host.world?.map.tiles.length ?? 0) + '/' + host.rebuilds;
     if (key !== groundKey || !ground) { groundKey = key; const w = host.world, castrum = w.geography?.placeId === 'ostia' && (w.startYearBCE ?? 240) - Math.floor((w.day ?? 0) / 360) > 63; ground = walkGround(w.map, host.definitions, { towers: !castrum,place:w.geography?.placeId,fences:fencesOf(host.landscape?.lots??[]) }); buildOutland(); }
@@ -383,9 +385,16 @@ export function createWalk(host) {
     walkTo(p) {
       raycaster.setFromCamera(new THREE.Vector2(p.x / host.width * 2 - 1, 1 - p.y / host.height * 2), camera);
       const hit = raycaster.intersectObjects(host.terrainMeshes ?? [], false)[0]; if (!hit) return false;
-      const path = footing().route([state.x, state.z], [hit.point.x, hit.point.z]); if (!path || path.length < 2) return false;
-      state.path = path.slice(1); host.dirty = true; return true;
+      return api.routeTo(hit.point.x, hit.point.z);
     },
+    /** A local guide uses the same ground as a click. A movement key or a fresh click takes over. */
+    routeTo(x, z, guided = false) {
+      const path = footing().route([state.x, state.z], [x, z]); if (!path || path.length < 2) return false;
+      state.path = path.slice(1); state.guided = guided; host.dirty = true; return true;
+    },
+    get guided() { return !!(state.path && state.guided); },
+    get ground() { return footing(); },
+    stopGuide() { if (state.guided) state.path = null; },
     /** Moves the walker for a frame of `dt` seconds; true while there is motion to draw. */
     update() {
       if (!active || !host.world?.map || state.film) return false;
@@ -411,7 +420,7 @@ export function createWalk(host) {
           state.path = null;
         }
       } else if (state.path?.length) {
-        const [tx, tz] = state.path[0], d = Math.hypot(tx - state.x, tz - state.z), stepLength = pace * dt;
+        const [tx, tz] = state.path[0], d = Math.hypot(tx - state.x, tz - state.z), stepLength = (state.guided ? Math.max(pace, .95) : pace) * dt;
         if (d <= stepLength) { dx = tx - state.x; dz = tz - state.z; state.path.shift(); if (!state.path.length) state.path = null; }
         else { dx = (tx - state.x) / d * stepLength; dz = (tz - state.z) / d * stepLength; }
         // The head comes round to the way being walked.
@@ -420,7 +429,7 @@ export function createWalk(host) {
       }
       if (dx || dz) {
         const [x, z] = g.step(state.x, state.z, dx, dz), gone = Math.hypot(x - state.x, z - state.z);
-        if (gone < 1e-5 && state.path) state.path = null;
+        if (gone < 1e-5 && state.path && dt > 0) state.path = null;
         state.x = x; state.z = z; state.stride += gone * 22; moved = true;
       }
       // If the town was rebuilt under the walker (a new house on the spot), step out of it.

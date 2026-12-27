@@ -9,7 +9,7 @@ import { changeGroupWealth, reconcileSociety, splitTenantFamily, publishSociety 
 import { REALM_PETITIONS } from '../realm.js';
 import { WORLD_PETITIONS } from '../settlement-world.js';
 import { patronDies } from '../settlement-story.js';
-import { AFFAIRS, affairIn, CONSTITUTION_REVISION, HOUSE, YEAR, affairs, bodyDef, councilId, dutiesNow, fit, governed, holdersOf, inTown, isOffice, many, nameOf, officeDef, officesOf, ownerName, personOf, phaseOf, recordFor, recordOf, rights, settles, table, theTitle, titleIn, titleOf, voters, whoDecides, withArticle, yearNow, you, yourOffices } from './state.js';
+import { AFFAIRS, affairIn, CONSTITUTION_REVISION, HOUSE, YEAR, affairs, bodyDef, councilId, dutiesNow, fit, governed, holdersOf, inTown, isOffice, many, nameOf, officeDef, officesOf, ownerName, personOf, phaseOf, player, purse, recordFor, recordOf, rights, settles, table, theTitle, titleIn, titleOf, voters, whoDecides, withArticle, yearNow, you, yourOffices } from './state.js';
 import { changeTie, nameFarms, obligationsDay, owe, peopleYear, seedPeople, syncHouse, syncRivals, tie } from './people.js';
 import { PURPOSES, poorFood, standing } from './purposes.js';
 import { affairOf, alreadyPut, ask, oathIssue, block, bridge, byFamily, carry, decreesDay, gate, left, no, openDecrees, proposalIssue, propose } from './decrees.js';
@@ -42,6 +42,7 @@ import { PATRON_ORDER, outside, tableMonth } from './petitions.js';
 import { BID_ORDER, contractInHand } from './jobs.js';
 import { supplyDay, validateSupply } from './supplies.js';
 import { ALONE_ORDER, validateAlone } from './alone.js';
+import { HEARING_ORDER, hearingDay, validateHearings } from './hearing.js';
 import { CARRIER_ORDER, SHARE_ORDER, validateVentures, venturesDay } from './ventures.js';
 import { sidesDay } from './matters-house.js';
 import { MATTERS } from './matters.js';
@@ -66,8 +67,7 @@ const PURSE_SHARE = 5, HOUSE_HEADS = 8, SOWING = 255;
 let core = null;
 /** The simulation lends its own checks and its own hands: one implementation of every order. */
 export function connect(functions) { core = functions; }
-const player = w => w.society.actors.find(a => a.id === w.society.player);
-export const purse = w => w.society.groups.find(g => g.id === player(w).group);
+export { purse };
 /** The purse as it stands once every house has settled with its kin: the figure a price is reckoned from. */
 const account = w => { reconcileSociety(w); return purse(w); };
 /** Pays from the family purse; what it cannot pay it owes. A negative sum is a receipt. */
@@ -173,6 +173,7 @@ function dayOf(w, base) {
   if (g.auditDue !== null && w.day > g.auditDue) g.auditDue = null;
   patronDies(w, ctx, 1); raidsDay(w, ctx); deskDay(w, ctx); rivalsDay(w, ctx); decreesDay(w, ctx); officesDay(w, ctx); obligationsDay(w, ctx);
   if (engine ? tasks & 2 : w.day === 1) contractInHand(w, ctx); contractsDay(w, ctx); supplyDay(w, ctx); venturesDay(w, ctx); billetsDay(w, ctx); receiptsDay(w, ctx); audienceDay(w, ctx); referredDay(w, ctx); merchantsDay(w, ctx); estateDay(w, ctx); musterDay(w, ctx); sidesDay(w, ctx); sacredDay(w, ctx);
+  if (g.hearings) hearingDay(w, ctx);
   shipsDay(w, ctx); if (engine ? tasks & 4 : w.day % 8 === 0) { marketDay(w); dealersDay(w); }
   if (engine ? tasks & 8 : doy === harvestDay(w)) countryHarvest(w, ctx);
   if (engine ? tasks & 16 : doy === SOWING) sowing(w, ctx);
@@ -240,6 +241,7 @@ function siteIssue(w, c) {
 export const siteFree = (w, place) => whole(w, () => { const issue = core.validate(w, { type: 'build', ...place }); return issue && !['FUNDS', 'RESOURCES', 'LABOR'].includes(issue.code) ? issue : null; });
 export const ORDERS = {
   ...deskOrders,
+  'polity.hearing': HEARING_ORDER,
   'polity.propose': { syntax: c => terms(c, 5), parts: () => 1, issue: (w, c) => proposalIssue(w, you(w), motionTerms(c)) ?? siteIssue(w, c), run: (w, c, ctx) => propose(w, you(w), motionTerms(c), ctx) },
   // Somebody with the right to propose may be asked to bring it.
   'polity.ask': {
@@ -373,7 +375,7 @@ export function validatePolity(w, must, record) {
   for (const d of w.country) { record(d, 'id name daysFromTown households grain men debt mood lastSeen fields'); must(int(d.grain, 0, 1e7) && int(d.debt, 0, 1e7) && int(d.mood, 0, 100) && Object.values(d.households).every(n => int(n, 0, 1e6)), 'district'); }
   must(Object.values(g.field).every(l => Array.isArray(l) && l.length <= 16) && g.tokens.length <= 4 && (g.sacred === null || int(g.sacred.coins, 0, 1e6)) && (g.hidden === null || int(g.hidden, 0, w.day)), 'candidates, tokens and debts');
   validateFamilia(w, must, record, int);
-  for (const v of [validateEstate, validateRenown, validateCustom, validateNeighbours, validateMuster, validateFields, validateContracts, validateUnrest, validateBillets, validateAudience, validateMerchants, validateRegard, validateGap, validateShips, validateTales, validateReasons, validateAnswers, validateRaid, validateDeeds, validateSupply, validateVentures, validateAlone]) v(w, must, record, int);
+  for (const v of [validateEstate, validateRenown, validateCustom, validateNeighbours, validateMuster, validateFields, validateContracts, validateUnrest, validateBillets, validateAudience, validateMerchants, validateRegard, validateGap, validateShips, validateTales, validateReasons, validateAnswers, validateRaid, validateDeeds, validateSupply, validateVentures, validateAlone, validateHearings]) v(w, must, record, int);
   const b = bridge(w); must(Object.keys(b).every(k => b[k] === w.authority[k]), 'office authority');
 }
 /** What a delegate of yours would do with the next matter in his charge. */

@@ -1,12 +1,23 @@
-# Ager Romanus · 4.9.0
+# Ager Romanus · 4.10.0
 
 **A small town of the Roman Republic, and your life in it.**
 
 You are one person in a town, not the town: a quaestor at Cosa, an officer at Tarraco, a man without any office at Ostia, a leading settler in a colony three weeks old. Public money moves when somebody has voted for it, works are let to contractors, and most people live on farms you do not see from the wall. You can go and look for yourself, write, send somebody, or leave it and see who takes the credit. It runs in a browser.
 
-Eighteen real towns, thirty-four openings between 303 and 43 BCE, and seven kinds of imagined town, each with its own government. Every rule of it carries a mark: attested, inferred or invented, with the source.
+Eighteen historical towns offer 33 openings between 303 and 43 BCE. Seven kinds of imagined town add 20 combinations of charter and year. Each has a government of its own.
 
-![A raid fought in the fields](../previews/battle-street.jpg)
+![Sinope on the Black Sea, 45 BCE](../previews/first-light-sinope.jpg)
+
+### New in 4.10 · First Light
+
+**A woman bought eight measures of grain. At the mill she had seven.** The seller blames the sack. She blames his measure. Whom will you hear in private? Will you inspect the vessel yourself, pay to find a witness, or trust your first impression?
+
+* **Choose a beginning.** Open **By year** and search for a place, office or date. Try **Draw lots** within the results. The little map shows where a historical town stands.
+* **Hear a dispute.** Each campaign opens with a question drawn from its setting. Four private cases bring your neighbours back with evidence eight days after you give your word. The people and disputes are fictional. Open **Historical note** for the evidence behind the setting.
+* **Make the rounds.** In the 3D town, walk to a meeting or go straight there. Speak to a caller, bring a proposal, or try to turn a vote. Your day has four parts. Walking costs none of them.
+* **Return to your work.** Press **D** for **The day**. Pick up a hearing, read the judgements of your house, or see who is waiting. The desk also offers both ways into town business.
+
+[Hear the grain dispute in Agyrium](../previews/first-light-agyrium.jpg) · [Plan a morning in Tarraco](../previews/first-light-tarraco.jpg)
 
 ### New in 4.7 · Lighter, and of one mind
 
@@ -57,7 +68,7 @@ The [changelog](CHANGELOG.md) has the rest, and the news of every earlier versio
 
 Open **`Ager Romanus.html`** in a current Chrome, Edge, Firefox or Safari, or play [online](https://clavum-figendi.github.io/ager-romanus/). The file holds the whole game: no installation, no account, no network requests. Keep **`Ager Romanus sounds.js`** beside it for the sound of each town and the music of its occasions; without it the game plays its other sounds and music.
 
-1. **New here?** Choose Cosa, 197 BCE, press **Begin**, then **Begin your guided first year**. Nine short chapters walk through a year, one page at a time, and lock nothing. Or open **Learn to govern** for eight lessons of a few minutes each.
+1. **New here?** Choose a town and press **Begin**. Select **Begin your guided first year** for a guided start. Nine short chapters walk through a year, one page at a time, and lock nothing. Or open **Learn to govern** for eight lessons of a few minutes each.
 2. **Open The day each morning.** It says what your steward thinks, what is waiting and what still fits before dark. A day has four parts; reading costs none of them.
 3. **Let the days pass.** Time stops by itself when somebody needs you.
 4. **Go yourself where it matters.** Those who go see something that nobody reported, and sometimes have an answer that nobody else has.
@@ -89,6 +100,8 @@ The switch at the top moves between the street, the town, its countryside, the r
 | Home · Escape · ? | Reset the camera · close or cancel · all keys (they can be changed) |
 
 ### Saves
+
+Use 4.10 or later to continue a save or replay containing a private hearing. Keep a copy of any earlier save you want to use in an older version.
 
 The game saves in the browser every 30 seconds and when you leave the page. Browser storage can be cleared, so use **Settings → Download** for a copy you keep. A `.rsave` file holds the whole campaign; **Load** reads it back on any machine. Campaigns begun in 3.3 or later load; older ones open in the release that made them.
 

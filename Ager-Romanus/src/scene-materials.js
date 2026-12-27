@@ -20,7 +20,8 @@ function speckle(S,wood){
  canvas=document.createElement('canvas');canvas.width=canvas.height=S;const c=canvas.getContext('2d'),k=S/256;
  for(let i=0;i<22000*k*k;i++){
   const x=noise(i,11)*S,y=noise(i,12)*S,a=.02+noise(i,13)*.11;
-  c.fillStyle=i%3?`rgba(255,244,205,${a})`:`rgba(40,34,22,${a})`;
+  // Keep the two inks constant. Parsing a fresh CSS colour for every fleck can stall the title screen.
+  c.fillStyle=i%3?'#fff4cd':'#282216';c.globalAlpha=a;
   c.fillRect(x,y,wood?1:(.8+noise(i,14)*2.2)*k,wood?7*k:(.8+noise(i,15)*2.2)*k);
  }
  SPECKLES.set(key,canvas);return canvas;

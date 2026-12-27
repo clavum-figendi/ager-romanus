@@ -1,5 +1,20 @@
 # Ager Romanus · Period audit
 
+## Private hearings
+
+Two neighbours voluntarily accept a household’s word in a dispute. The player’s standing and personal ties matter even without office. Public power over land, prosecutions and the treasury stays with the bodies named in the town’s constitution.
+
+The following passages were checked in the [Latin text of Cato’s *On Agriculture*](https://www.thelatinlibrary.com/cato/cato.agri.html). They describe Italian estate practice in the second century BCE. Their use in other periods and communities is by analogy.
+
+| Dispute | Ancient parallel | Invented for play |
+| --- | --- | --- |
+| The path under the fig tree | §149 tells a seller of winter grazing to state the boundaries. | Two contested routes and the evidence of wheels. |
+| Seven measures for eight | §136 specifies how to divide a crop using a grain measure. | A short sale, a false bottom and a torn sack. |
+| A wheel in the dust | §144 allows a fair assessment of damage under a harvesting contract. | The carter, the load limit and the broken axle. |
+| One seal, two debts | §146 provides for security in a sale of standing olives. | A freed trader’s guarantee and the disputed second loan. |
+
+The historical note in each opening gives the local context and its source. In the seven generated settings it gives a comparison. The speakers, clues, outcomes, costs and eight-day return are fictional. No surviving record is claimed for any of the four disputes. The interval is a game rule even where a Roman market cycle would be inappropriate.
+
 ## Added in 4.6.0
 
 “General” means general knowledge of the passage: it was not opened for this version, and is the first thing to check.

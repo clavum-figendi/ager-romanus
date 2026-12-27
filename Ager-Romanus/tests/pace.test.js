@@ -18,6 +18,16 @@ test('a chip built into a processor begins with a kept town, a card of its own w
   assert.equal(new Pace({ gpu: INTEL, quality: 'ultra' }).level, 0); assert.equal(new Pace({ gpu: 'GeForce', quality: 'low' }).level, 3); assert.equal(new Pace({ gpu: INTEL, level: 4 }).level, 4);
 });
 
+test('software rasterizers start at screen density and can earn finer shadows', () => {
+  const pace = new Pace({ software: true });
+  assert.equal(pace.at.movers, 0);
+  assert.equal(pixelDensity(1366, 768, 1, pace.at.density), 1);
+  feed(pace, 10, true, 5);
+  assert.ok(pace.at.movers > 0);
+  assert.equal(new Pace({ software: true, level: 1 }).level, 1, 'remember measured performance');
+  assert.equal(new Pace({ software: true, quality: 'ultra' }).level, 0, 'respect an explicit override');
+});
+
 test('a slow chip is asked for less until it keeps up, and never again for what it failed at', () => {
   const heard = [], pace = new Pace({ gpu: INTEL, onChange: at => heard.push(at) });
   feed(pace, 90, false, 9); assert.equal(pace.level, 3); feed(pace, 20); assert.equal(pace.level, 3);

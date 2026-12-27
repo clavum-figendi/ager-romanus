@@ -1,3 +1,4 @@
+import {hearingLink} from './hearing-ui.js';
 import {planNote} from './period-notes.js';
 import {campaignGoals} from './lessons.js';
 import {roleOf} from './polity-ui.js';
@@ -31,14 +32,14 @@ export function campaignBriefing(w){
  const own=imagined(w.options);return {title:own?`${own.title}, ${w.startYearBCE} BCE`:nameIn(era,town,s)||'Your administration begins',town:own?own.place:sicily?'Agyrium':s?.name?.split(' · ')[0]||'the town',office:(db.offices[s?.office]?.name||'Local administration').replace(/\s*\([^)]*\)/,''),illustration:sicily?sicilyPanorama():art,plate,goals,cards:goals.map(g=>g.text)};
 }
 /** The page before the first day. With `onGuide` the guided year is the main way in and plain entry the second. */
-export function showCampaignBriefing(w,{stakes=[],onEnter,onGuide,story,onStory,onTour}={}){
- installBriefingStyles();const brief=campaignBriefing(w),dialog=document.createElement('dialog');dialog.className='campaign-briefing';dialog.setAttribute('aria-labelledby','campaign-briefing-title');
- const heading=document.createElement('h1');heading.id='campaign-briefing-title';heading.textContent=brief.title;
+export function showCampaignBriefing(w,{stakes=[],onEnter,onGuide,story,onStory,onTour,onHearing,onRounds}={}){
+ installBriefingStyles();const brief=campaignBriefing(w),dialog=document.createElement('dialog');dialog.className='campaign-briefing arrival';dialog.setAttribute('aria-labelledby','campaign-briefing-title');
+ const heading=document.createElement('h1');heading.id='campaign-briefing-title';heading.textContent=brief.title.replace(/,? *\d+ BCE$/, '');
  // SVG comes only from project-authored geometry, never content-pack HTML.
  const figure=document.createElement('div');figure.className='briefing-art'+(!brief.plate&&w.geography?.placeId==='ostia'?' harbour':'');if(brief.plate){const img=document.createElement('img');img.src=brief.plate;img.alt='';figure.append(img);}else figure.innerHTML=brief.illustration;
  const office=document.createElement('p');office.className='briefing-office';office.textContent=w.constitution?roleOf(w):brief.office;
- const cards=document.createElement('div');cards.className='briefing-cards';for(const g of brief.goals){const card=document.createElement('div');card.className='briefing-goal';const icon=document.createElement('span');icon.innerHTML=ico(g.icon,48);const t=document.createElement('strong');t.textContent=g.title;const p=document.createElement('p');p.textContent=g.text;if(g.points){const b=document.createElement('b');b.className='briefing-points';b.textContent='●'.repeat(g.points)+' dignitas';card.append(icon,t,p,b);}else card.append(icon,t,p);cards.append(card);}
- const button=document.createElement('button');button.innerHTML=ico('laurel',24);button.append(`Enter ${brief.town}${onGuide?' with everything open':''}`);button.className=onGuide?'cta plain':'cta';// Leaving the briefing hands focus straight to the map so shortcuts work at once.
+ const cards=document.createElement('div');cards.className='briefing-cards';for(const g of brief.goals){const card=document.createElement('div');card.className='briefing-goal';const icon=document.createElement('span');icon.innerHTML=ico(g.icon,30);const t=document.createElement('strong');t.textContent=g.title;const p=document.createElement('p');p.textContent=g.text;if(g.points){const b=document.createElement('b');b.className='briefing-points';b.textContent='●'.repeat(g.points)+' dignitas';card.append(icon,t,p,b);}else card.append(icon,t,p);cards.append(card);}
+ const button=document.createElement('button');button.innerHTML=ico('laurel',24);button.append(`Enter ${brief.town}`);button.className=onGuide?'cta plain':'cta';// Leaving the briefing hands focus straight to the map so shortcuts work at once.
  const leave=()=>{if(dialog.open)dialog.close();if(dialog.isConnected){dialog.remove();document.querySelector('#world')?.focus({preventScroll:true});}};
  button.addEventListener('click',()=>{leave();onEnter?.();});
  const guide=onGuide&&document.createElement('button');
@@ -62,13 +63,32 @@ export function showCampaignBriefing(w,{stakes=[],onEnter,onGuide,story,onStory,
   tour.onclick=()=>{leave();onTour();};
   figure.append(tour);
  }
- dialog.append(figure,office,heading,risk,cards);
+ const title=document.createElement('div');title.className='arrival-title';
+ const year=document.createElement('span');year.textContent=w.startYearBCE+' BCE';
+ title.append(year,heading,office);figure.append(title);
+ const entry=document.createElement('div');entry.className='arrival-entry';
+ dialog.append(figure,entry);
+ if(onHearing){
+  entry.innerHTML=hearingLink(w);
+  const hearing=entry.querySelector('.hearing-link');
+  // Leave the briefing before the document's delegated action opens the scene.
+  if(hearing)hearing.onclick=event=>{event.stopPropagation();leave();onHearing();};
+ }
+ if(onRounds){
+  const rounds=document.createElement('button');rounds.className='arrival-rounds';
+  rounds.innerHTML=ico('walk',24)+'Make the rounds'+ico('forward',18);
+  rounds.onclick=()=>{leave();onRounds();};entry.append(rounds);
+ }
+ const report=document.createElement('div');report.className='arrival-report';report.append(risk);
+ const goals=document.createElement('details');goals.className='arrival-goals';
+ const summary=document.createElement('summary');summary.textContent='Campaign goals';goals.append(summary,cards);
+ report.append(goals);dialog.append(report);
  if(brief.source){
   const caption=document.createElement('p');caption.className='briefing-caption';caption.textContent=brief.caption;
   const details=document.createElement('details');details.className='briefing-provenance';
   const summary=document.createElement('summary');summary.textContent=brief.plate?'Landscape evidence':'Landscape evidence & original art';
-  const note=document.createElement('p');note.textContent=brief.plate?'The painting is an illustration of the setting. The source below describes the ancient landscape; it is optional reading.':`${brief.provenance.license} · ${brief.provenance.creator}. ${brief.provenance.provenance} Source links are optional reading; all artwork works offline.`;
-  const link=document.createElement('a');link.href=brief.source.url;link.textContent=brief.source.title;link.target='_blank';link.rel='noopener noreferrer';details.append(summary,note,link);dialog.append(caption,details);
+  const note=document.createElement('p');note.textContent=brief.plate?'The painting is an illustration of the setting. The source below describes the ancient landscape.':`${brief.provenance.license} · ${brief.provenance.creator}. ${brief.provenance.provenance} Source links are optional reading; all artwork works offline.`;
+  const link=document.createElement('a');link.href=brief.source.url;link.textContent=brief.source.title;link.target='_blank';link.rel='noopener noreferrer';details.append(summary,note,link);details.append(caption);report.append(details);
  }
  const reconstruction=planNote(w);
  if(reconstruction){
@@ -76,7 +96,7 @@ export function showCampaignBriefing(w,{stakes=[],onEnter,onGuide,story,onStory,
   if(!details){
    details=document.createElement('details');details.className='briefing-provenance';
    const summary=document.createElement('summary');summary.textContent='About this reconstruction';
-   details.append(summary);dialog.append(details);
+   details.append(summary);report.append(details);
   }
   const text=document.createElement('p');text.textContent=reconstruction;
   details.querySelector('summary').after(text);
@@ -88,5 +108,5 @@ export function showCampaignBriefing(w,{stakes=[],onEnter,onGuide,story,onStory,
   tale.append('Play story · '+story);
   tale.onclick=()=>{leave();onStory();};
  }
- const ways=document.createElement('div');ways.className='briefing-ways';ways.append(...[guide,tale,button].filter(Boolean));dialog.append(ways);dialog.addEventListener('close',leave,{once:true});document.body.append(dialog);dialog.showModal();ways.firstElementChild.focus({preventScroll:true});dialog.scrollTop=0;
+ const ways=document.createElement('div');ways.className='briefing-ways';ways.append(...[guide,tale,button].filter(Boolean));entry.append(ways);dialog.addEventListener('close',leave,{once:true});document.body.append(dialog);dialog.showModal();entry.querySelector('button').focus({preventScroll:true});dialog.scrollTop=0;
 }

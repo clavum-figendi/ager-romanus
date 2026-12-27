@@ -23,9 +23,13 @@ function open() {
 /** The painted heads are one picture, read once: nothing is drawn before it is there. */
 const painted = map => map.image ? Promise.resolve() : new Promise(done => { const look = () => map.image ? done() : setTimeout(look, 60); look(); });
 const keyOf = (w, p) => `${w.constitution.id}/${w.options.seed}/${p.id}/${p.name}/${Math.floor(ageOf(w, p) / 10)}`;
+export function portraitSubject(w, p) {
+  const age = ageOf(w, p), child = age < GROWN, high = p.id === you(w) || p.roles.includes('council');
+  return { id: p.id, role: child ? 'child' : p.sex === 'f' ? 'woman' : 'man', girl: p.sex === 'f', age, grey: age >= 52, dress: p.sex === 'f' ? WORKING.has(p.interest) ? 'workwoman' : 'palla' : high ? 'toga' : 'work' };
+}
 function likeness(w, p) {
-  const { canvas, renderer, scene, camera } = studio, age = ageOf(w, p), child = age < GROWN, high = p.id === you(w) || p.roles.includes('council'), figures = createFigures(scene, w.options.seed, w, true);
-  figures.set([{ id: p.id, role: child ? 'child' : p.sex === 'f' ? 'woman' : 'man', girl: p.sex === 'f', age, grey: age >= 52, dress: p.sex === 'f' ? WORKING.has(p.interest) ? 'workwoman' : 'palla' : high ? 'toga' : 'work', pose: 'stand', act: 'idle', x: 0, z: 0, turn: .22, label: '', text: '' }]);
+  const { canvas, renderer, scene, camera } = studio, figures = createFigures(scene, w.options.seed, w, true);
+  figures.set([{ ...portraitSubject(w, p), pose: 'stand', act: 'idle', x: 0, z: 0, turn: .22, label: '', text: '' }]);
   figures.update(1.1, .01, null); const tall = scene.children.at(-1).scale.y;
   camera.position.set(.05, 1.62 * tall, 1.42 * tall); camera.lookAt(0, 1.585 * tall, 0); renderer.render(scene, camera);
   const url = canvas.toDataURL('image/jpeg', .86); figures.dispose(); return url;

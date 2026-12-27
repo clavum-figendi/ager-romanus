@@ -185,6 +185,7 @@ addEventListener('error',function(){var b=document.getElementById('boot');if(!b|
 
    </header>
    <main class="campaign-hero">
+    <button id="title-locator" type="button" aria-label="Locate this town on the map" aria-haspopup="dialog" hidden></button>
     <div id="place-card" class="place-card" aria-live="polite"></div>
     <div id="scenario-cards" hidden></div>
     <div class="welcome-actions">
@@ -225,6 +226,7 @@ addEventListener('error',function(){var b=document.getElementById('boot');if(!b|
    <section class="town-gallery" aria-label="Campaigns">
     <div class="gallery-heading">
      <h2>Choose a town</h2><i></i>
+     <button id="show-years" aria-haspopup="dialog"><span data-ico-inline="clepsydra"></span>By year</button>
      <button id="show-map" aria-haspopup="dialog"><span data-ico-inline="world"></span>View map</button>
      <button class="turn" data-turn="-1" aria-label="Previous towns"></button>
      <button class="turn" data-turn="1" aria-label="Next towns"></button>

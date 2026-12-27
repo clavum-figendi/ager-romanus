@@ -189,7 +189,7 @@ function gather(w) {
   for (const { scene, where, from, until, title, text, ...more } of gateScenes(w)) add(scene, where, from, until, title, text, more);
   // One scene of a kind is enough, the weightiest and newest of them: but each keeps its own place.
   // Whoever you have gone to see stands there as long as you do.
-  if (visited) add('meeting', visited.where, w.day, w.day + 1, visited.title, '', { weight: 99, people: visited.people, tag: visited.id, tile: visited.tile });
+  if (visited) add('meeting', visited.where, w.day, w.day + 1, visited.title, '', { weight: 99, people: visited.people, tag: visited.id, tile: visited.tile, prop: visited.prop, guests: visited.guests });
   const best = new Map(); for (const h of found) { const o = best.get(h.scene); if (!o || h.weight > o.weight || h.weight === o.weight && h.from > o.from) best.set(h.scene, h); }
   return [...best.values()].sort((a, b) => b.weight - a.weight || b.from - a.from || a.scene.localeCompare(b.scene)).slice(0, MOST);
 }

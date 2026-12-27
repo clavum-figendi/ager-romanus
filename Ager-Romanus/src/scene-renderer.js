@@ -41,6 +41,9 @@ function skyTexture(){
  grad.addColorStop(0,'#9fb7c4');grad.addColorStop(.55,'#cdd3bf');grad.addColorStop(1,'#d9cfae');g.fillStyle=grad;g.fillRect(0,0,4,256);
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;
 }
+const previewKey=(type,size,definitions)=>`${type}/${visualFor(type,definitions)}/${size}/${definitions?.[type]?.footprint ?? 1}`;
+/** A finished miniature only. Looking up a card must never create a context or wait for the GPU. */
+export const cachedBuildingPreview=(type,size,definitions)=>previewState?.cache.get(previewKey(type,size,definitions))??null;
 export function createBuildingPreview(type,size=144,definitions=null){
  if(!modelsReady())return null;
  const visual=visualFor(type,definitions);size=Math.round(clamp(Number(size)||144,48,512));
@@ -52,7 +55,7 @@ export function createBuildingPreview(type,size=144,definitions=null){
   previewState={canvas,renderer,scene,camera,geometries:createGeometries('high'),materialSet:createMaterials('economy'),cache:new Map()};
   const state=previewState;state.art=createArtResources('economy',{onChange:()=>{if(previewState===state)state.cache.clear();}});
  }
- const p=previewState;if(!p.art.diagnostics().ready)return null;const key=`${type}/${visual}/${size}/${definitions?.[type]?.footprint ?? 1}`;if(p.cache.has(key))return p.cache.get(key);
+ const p=previewState;if(!p.art.diagnostics().ready)return null;const key=previewKey(type,size,definitions);if(p.cache.has(key))return p.cache.get(key);
  const map={width:1,height:1,tiles:[{id:0,x:0,y:0,terrain:visual==='farm'?'field':visual==='mine'||visual==='quarry'?'hill':'grass',owner:'public',road:visual==='road',building:{type,progress:100,level:1}}]},world={map,day:0};
  // The preview has one parcel. Keep the model centred on it even for two-by-two works.
  const previewDefinitions=definitions?.[type]?.footprint===2?{...definitions,[type]:{...definitions[type],footprint:1}}:definitions;
@@ -280,7 +283,8 @@ export class Renderer{
  rebuildActivity(){this.smokes=this.world?.map?happenings(this.world,this.definitions).find(h=>h.scene==='horizon')?.ways:null;const resume=this.tracking&&this.unit?.journey?.grain;this.detailedFigures=this.closeFigures();this.clearActivity();if(!this.world?.map)return;this.activity=createActivity(this.world,this.definitions,this.heights,this.geometries,this.materials,this.budget==='economy'?'low':this.quality,this.military,this.detailedFigures,this.art,this.held??null);this.activity.update(this.animationTime,this.camera);this.scene.add(this.activity.group);if(resume)this.trackGrain();}
  /** While a scene is played in the town, nothing else of its size goes on at that parcel. */
  hold(tile){if(this.held===tile)return;this.held=tile;if(this.world?.map)this.rebuildActivity();}
- setDefinitions(definitions){this.definitions=definitions;this.forceRebuild=true;if(this.world)this.setWorld(this.world);}
+ // When switching campaigns, apply the new catalogue at the next setWorld. Never rebuild the outgoing town with it.
+ setDefinitions(definitions,{defer=false}={}){this.definitions=definitions;this.forceRebuild=true;if(this.world&&!defer)this.setWorld(this.world);}
  setOverlay(name){this.overlay=['ownership','food','access','resources','density'].includes(name)?name:'none';this.customOverlay=null;this.updateOverlay();}
  setCustomOverlay(cells){if(cells!==null&&(!Array.isArray(cells)||cells.length>16384||cells.some(c=>!Number.isSafeInteger(c.id)||!/^#[a-fA-F0-9]{6}$/.test(c.color))))throw new Error('Invalid extension overlay');this.customOverlay=cells===null?null:cells.map(c=>({id:c.id,color:c.color}));this.updateOverlay();}
  updateOverlay(){

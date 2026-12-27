@@ -18,8 +18,8 @@ const DOING = { seller: 'sermo', customer: 'listen', candidate: 'contentio', pet
 const GAIT = { baiulus: ['bear', .85], saccarius: ['stoop', .72], aquaria: ['balance', .8], corbularia: ['basket', .95], senex: ['lean', .62] };
 const GRACES = 'stand walk listen sermo contentio clap acclaim haul hoe ride guard march strike bear stoop balance basket lean'.split(' ');
 const PEOPLE = ['tunica', 'toga', 'palla', 'miles', 'bellator', 'legionary', 'rusticus', 'paenula', 'himation', 'chiton', 'punicus', 'bracatus', 'sagatus', 'hastatus', 'veles', 'italicus', 'iberus', 'libycus', 'pirata', 'baiulus', 'saccarius', 'aquaria', 'corbularia', 'senex'], ARMED = new Set(['miles', 'legionary', 'hastatus', 'veles', 'bellator', 'italicus', 'iberus', 'libycus', 'pirata']);
-/** Under a hat the modelled head stays, near and far: hair would come through. Under a veil or a helmet a painted face takes its place near by. */
-const HATTED = new Set(['rusticus', 'paenula', 'punicus', 'veles', 'chiton', 'pirata']), COVERED = new Set([...HATTED, 'palla', 'corbularia', 'bracatus', 'miles', 'legionary', 'hastatus', 'bellator', 'italicus', 'iberus', 'libycus']);
+/** Under a hat, veil or helmet the painted face replaces the modelled head near by. Leave off hair that would come through the covering. */
+const COVERED = new Set(['rusticus', 'paenula', 'punicus', 'veles', 'chiton', 'pirata', 'palla', 'corbularia', 'bracatus', 'miles', 'legionary', 'hastatus', 'bellator', 'italicus', 'iberus', 'libycus']);
 /** Shape, height at the withers in metres as it is modelled and as it stands. */
 const BEASTS = { mule: [horseShape, 1.42, 1.33], ass: [horseShape, 1.42, 1.06], ox: [oxShape, 1.42, 1.36], cattle: [oxShape, 1.42, 1.3], sheep: [sheepShape, 1.32, .68], goat: [goatShape, 1.4, .72], dog: [dogShape, 1.3, .58], wolf: [dogShape, 1.3, .78] };
 
@@ -74,11 +74,13 @@ export function createCompany(scene, fine, crowd = 120, { world = null, art = nu
       const stance = a.kind === 'fieldhand' ? upright.setFromAxisAngle(up, a.facing) : turn, place = (x, y, z, k, girth = 1) => at.compose(spot, stance, size.setScalar(scale)).multiply(local.makeTranslation(x, y, z)).scale(size.set(k * girth / scale, k / scale, k * girth / scale));
       if (stock) vehicle(a, stock);
       const crew = stock?.crew; for (const [k, b] of (crew ?? a.bodies ?? []).entries()) {
-        const { kind, wear, head } = people[Math.min(k, people.length - 1)] ?? { kind: 'tunica', wear: dressFor(manners, 'tunica', s, k), head: 'crop' }, arms = ARMED.has(kind), seated = !crew && b.y > .05;
+        const { kind, wear, head } = a.guest ?? people[Math.min(k, people.length - 1)] ?? { kind: 'tunica', wear: dressFor(manners, 'tunica', s, k), head: 'crop' }, arms = ARMED.has(kind), seated = !crew && b.y > .05;
         const clip = crew ? b[3] : seated ? 'ride' : arms ? a.tilt ? 'stand' : a.kind === 'fighter' && !a.cheer ? 'strike' : walking ? 'march' : 'guard' : walking ? GAIT[kind]?.[0] ?? 'walk' : a.clip ?? DOING[a.kind] ?? 'stand';
         const own = n => ((s * 7 + k * 13) * n % 17) / 17, pace = (clip === 'walk' || clip === 'march' ? 1.05 : GAIT[kind] && walking ? 1.05 * GAIT[kind][1] : clip === 'strike' ? .62 : clip === 'hoe' ? .5 : .34) * (.9 + .2 * own(3)), row = moves.row(clip, time * pace + s * .37 + k * .21), tall = adult * big * (b.v === 'child' ? .56 + .2 * own(5) : b.v === 'woman' ? .89 + .09 * own(5) : .94 + .13 * own(5)), girth = .92 + .22 * own(11);
-        if (crew) place(b[0] * adult * stock.size, b[1] * adult * stock.size, b[2] * adult * stock.size, tall, girth); else place(b.x, seated ? b.y - .02 : b.y, b.z, tall, girth);
-        if (far < CLOSE && !HATTED.has(kind) && put(`${kind}+`, row, wear)) {
+        if (crew) place(b[0] * adult * stock.size, b[1] * adult * stock.size, b[2] * adult * stock.size, tall, girth);
+        else if (a.guest) place(b.x, b.y, b.z, adult * a.guest.height);
+        else place(b.x, seated ? b.y - .02 : b.y, b.z, tall, girth);
+        if (far < CLOSE && (counts[`face ${head}`] ?? 0) < 16 && put(`${kind}+`, row, wear)) {
           put(`face ${head}`, row, ['#ffffff', '#ffffff', '#ffffff', wear[3]]);
           if (HEADS[head].stands.length && !COVERED.has(kind)) put(`hair ${head}`, row, [wear[0], wear[1], PAINTED_HAIR[HEADS[head].look], wear[3]]);
         } else if (put(kind, row, wear) && !COVERED.has(kind)) put(`whole ${head}`, row, wear);
