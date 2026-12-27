@@ -105,6 +105,8 @@ import { answersHTML } from './answer-ui.js';
 import { answersSince } from './polity/answers.js';
 import { paintFaces } from './face-picture.js';
 import { createVisit } from './visit-ui.js';
+import { WorldMatters } from './world-matters.js';
+import { createWalkabout } from './walkabout-ui.js';
 import { raidStage } from './polity/raids.js';
 import { newsSince, headline, forecast, seasonalOutlook, feedReports, priority, priorityLabels, roomAdvice, ownerPlots } from './town-feedback.js';
 import { flowSnapshot, flowReport } from './flows.js';
@@ -155,6 +157,7 @@ import { rehearse } from './combat.js';
 import { loadRelief } from './colony-relief.js';
 import { loadLandform } from './landform.js';
 import { LandNames } from './land-names.js';
+import { PARTS, freeParts } from './polity/desk.js';
 import { dignitas, CHRONICLE, CHRONICLE_REVISION, deedsFor, deedProgress } from './living.js';
 import { almanacDate, almanacForWorld } from './almanac.js';
 import { campaignEvidence } from './evidence-ui.js';
@@ -453,7 +456,7 @@ function setAtlasLevel(level) {
   markScale();
 }
 // The four map scales read as one switch: the atlas serves both Region and World, so World is pressed in place of Region.
-let viewSeen = '', countryNow = false;
+let viewSeen = '';
 function markScale() {
   const outer = viewLevel === 'world' && atlas.level === 'world';
   const at = overCountry() ? 'hinterland' : viewLevel;
@@ -522,7 +525,7 @@ function setViewLevel(level) { patrolStart=null; clearance=null;
   $('#overlay-legend').hidden = !city || $('#overlay').value === 'none';
   $$('[data-view-level]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.viewLevel === level)));
   markScale();
-  $('[data-action="farm-plan"]').hidden = level === 'hinterland'; countryNow = false; viewSeen = '';
+  $('[data-action="farm-plan"]').hidden = level === 'hinterland'; viewSeen = '';
   if (level === 'hinterland') fillRuralFinder();
   hideHoverCard(); updateHUD(); updateLandmarks();
 }
@@ -1847,14 +1850,18 @@ function answer(cmd = null, event = 0) {
   const card = $('#answer-card') ?? document.body.appendChild(Object.assign(document.createElement('div'), { id: 'answer-card' }));
   card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'What was said'); card.innerHTML = answersHTML(world, list.slice(-4).reverse()); paintFaces(card, world); paintIcons(card); card.querySelector('.cta').focus({ preventScroll: true }); return true;
 }
-function closeAnswer() { $('#answer-card')?.remove(); if (visit.at) { const c = world.desk.cases.find(x => x.id === visit.at); if (c.state === 'settled') visit.leave(); else visit.show(); } else if (panel) $('#modal').focus({ preventScroll: true }); }
+function closeAnswer() { $('#answer-card')?.remove(); matters.check(); if (matters.talking) return; if (visit.at) { const c = world.desk.cases.find(x => x.id === visit.at); if (c.state === 'settled') visit.leave(); else visit.show(); } else if (panel) $('#modal').focus({ preventScroll: true }); }
 const visit = createVisit({
   renderer, world: () => world, definitions: () => BUILDINGS, still: () => settings.reducedMotion || renderer.budget === 'economy' || !renderer.enterInterior, paint: el => { paintIcons(el); paintFaces(el, world); }, refresh: () => updateHUD(true),
   enter(tile, who) { const t = world.map.tiles[tile]; guests = who; if (walking()) toggleWalk(false); toggleWalk(true, { x: t.x + .5, z: t.y + .5 }); if (walking()) toggleIndoors(tile); if (!indoors()) { guests = []; if (walking()) toggleWalk(false); return false; } renderer.walkPose?.({ x: .3, z: 11.1, heading: 0, pitch: -.05 }); return true; },
   exit() { guests = []; if (indoors()) toggleIndoors(); if (walking()) toggleWalk(false); },
 });
+/** What waits for you, over the places it is about. */
+const matters = new WorldMatters($('#matter-marks'), { renderer, world: () => world, definitions: () => BUILDINGS, still: () => settings.reducedMotion, paint: el => { paintIcons(el); paintFaces(el, world); }, say(open) { document.body.classList.toggle('talking', open); if (open) { if (panel) closePanel(); if (tool) clearTool(); if (viewLevel !== 'city') setViewLevel('city'); paused = true; budget = 0; selected = null; renderer.setSelected(null); $('#inspector').hidden = true; } updateHUD(true); } });
+const walkabout = createWalkabout({ renderer, world: () => world, definitions: () => BUILDINGS, issue: cmd => issue(cmd), paint: el => { paintIcons(el); paintFaces(el, world); }, still: () => settings.reducedMotion, busy(open) { document.body.classList.toggle('talking', open); if (open) { matters.close(true); if (panel) closePanel(); if (tool) clearTool(); if (viewLevel !== 'city') setViewLevel('city'); paused = true; budget = 0; } updateHUD(true); } });
 /** Closes the page, and opens it again at the same line when one has seen enough. */
 function goAndSee(c) {
+  matters.close(true);
   const from = panel, line = $('#modal-body').scrollTop; if (panel) closePanel(); if (viewLevel !== 'city') setViewLevel('city'); paused = true; budget = 0; updateHUD();
   visit.go(c, () => { if (!from) return; openPanel(from); $('#modal-body').scrollTop = line; });
 }
@@ -1872,7 +1879,7 @@ async function begin(candidate, before = () => {}, generation) {
   before(); startGame(candidate, generation); return true;
 }
 function startGame(candidate, generation) {
-  visit.leave(true); $('#answer-card')?.remove(); raidSeen = candidate.constitution ? raidStage(candidate) : ''; answered = candidate.constitution?.nextAnswer ?? 0;
+  visit.leave(true); walkabout.close(); matters.close(true); matters.key = ''; $('#answer-card')?.remove(); raidSeen = candidate.constitution ? raidStage(candidate) : ''; answered = candidate.constitution?.nextAnswer ?? 0;
   if (generation === undefined) remote.disconnect();
   else if (generation !== remote.generation || !remote.view || !remote.token) return;
   beginCampaignIntent();
@@ -2469,6 +2476,7 @@ function togglePalette(open = $('#palette').hidden) {
 function runPalette(i) { const e = paletteHits[i]; if (!e) return; togglePalette(false); if (panel) closePanel(); e.run(); }
 let dispatchTown=0;
 function openPanel(name) {
+  if (matters.talking) matters.close(true);
   if (visit.at) visit.leave(true); // a page opened from the keyboard ends the visit under it
   if (ruled()) name = REPLACED[name] ?? name;
   if (name === 'realm') name = `realm:${realmTab()}`;
@@ -2510,6 +2518,19 @@ function hourOfSound() {
 }
 // The Roman hour beside the sundial. It follows the light of the town view and is hidden under the fixed afternoon.
 let hourShown = '';
+/**
+ * While the calendar stands still in a governed town the sun stands where your own day has got to: low at dawn, over the
+ * roofs in the morning, past noon, and at the hill's edge when the last part of the day is spent. It moves there as you act,
+ * and never backwards; when time runs, the light runs on from where it is.
+ */
+const PART_LIGHT = [.13, .26, .5, .7, .772]; let sunAt = null, sunDay = -1, sunTime = 0;
+function sunOfTheDay() {
+  if (document.body.classList.contains('photo')) return;
+  if (!started || !oneWorld() || settings.livingLight === false || settings.reducedMotion || remote.view || !ruled() || !paused) { if (sunAt !== null) { renderer.lightStart = sunAt - renderer.animationTime / DAY_SECONDS; renderer.setHour(null); sunAt = null; } return; }
+  const spent = PARTS.length - freeParts(world), goal = PART_LIGHT[Math.min(PARTS.length, spent)], now = performance.now(), dt = Math.min(.1, (now - sunTime) / 1000); sunTime = now;
+  if (sunAt === null) { sunAt = ((renderer.lightPhase() ?? goal) % 1 + 1) % 1; if (world.day !== sunDay && sunAt > goal || sunAt > .8) sunAt = goal; } if (world.day !== sunDay) { sunDay = world.day; if (sunAt > goal) sunAt = goal; }
+  if (goal - sunAt > .0004) { sunAt += Math.min(goal - sunAt, dt * Math.max(.012, (goal - sunAt) * 1.1)); renderer.setHour(sunAt, true); } else if (renderer.hourOverride === null) renderer.setHour(sunAt, true);
+}
 function updateHour(force = false) {
   const el = $('#hora'), dial = $('#pause'), h = started && viewLevel === 'city' ? renderer.hourInfo?.() : null;
   if (el.hidden !== !h) el.hidden = !h;
@@ -3144,6 +3165,9 @@ async function action(name, el = null) {
     case 'guide-skip': { const now = guideNow(); if (now) { guideRecord().skipped.push(`${now.chapter.id}/${now.step.id}`); saveProgress(); clearTool(); updateHUD(); } break; }
     case 'answer-close': closeAnswer(); break;
     case 'visit-leave': visit.leave(); break;
+    case 'talk-leave': matters.close(); break;
+    case 'walk-forum': walkabout.open(); break;
+    case 'talk-next': matters.next(); break;
     case 'fault-close': $('#fault-note')?.remove(); break;
     case 'guide-end': clearTool(); endGuide(); break;
     case 'dismiss-tip': dismissedTips.add(el?.dataset.key); $('#guide').dataset.step = ''; updateGuide(); break;
@@ -3301,7 +3325,8 @@ document.addEventListener('click', ev => {
   const b = ev.target.closest('button');
   if (!b || b.disabled) return;
   try {
-    if (b.dataset.order) { if (b.getAttribute('aria-disabled') === 'true') notify(b.dataset.refused, true); else issue(JSON.parse(b.dataset.order)); }
+    if (b.dataset.walkabout) walkabout.press(b);
+    else if (b.dataset.order) { if (b.getAttribute('aria-disabled') === 'true') notify(b.dataset.refused, true); else issue(JSON.parse(b.dataset.order)); }
     else if (b.dataset.why) explain(b);
     else if (b.dataset.face) { polityState.face = b.dataset.face; openPanel('faces'); }
     else if (b.hasAttribute('data-annal')) { polityState.annal = b.dataset.annal || null; renderPanel(); }
@@ -3563,6 +3588,8 @@ document.addEventListener('keydown', ev => {
     if (keysOpen) toggleKeys(false);
     else if ($('#answer-card')) closeAnswer();
     else if (visit.at) visit.leave();
+    else if (walkabout.active) walkabout.close();
+    else if (matters.talking) matters.close();
     else if (flowOpen) closeFlow();
     else if (document.body.classList.contains('photo')) togglePhoto(false);
     else if (panel) closePanel();
@@ -3659,6 +3686,7 @@ function districtSounds(context) {
 function clipAt({ building: b }) { return b ? districtClip(b.type, BUILDINGS[b.type]?.visual) : undefined; }
 /** Whether the player is asking for votes now: with the race before him, at a voter's door, or beside the rival in the forum. */
 function canvassing() {
+  if (walkabout.active) return true;
   if (panel === 'society') return !!$('#modal-body .canvass')?.offsetParent;
   if (panel === 'faces') { const poll = governed(world) && nextPoll(world); return !!poll && poll.day - world.day <= 60 && !!$('#modal-body [data-order*="polity.canvass"]:not([aria-disabled])'); }
   return walking() && !panel && !indoors() && !!$('#street-business:not([hidden]) [data-canvass]');
@@ -3721,12 +3749,13 @@ function frame(time) {
   }
   if(started&&viewLevel==='hinterland')rural.setPresentationTime({dayFraction:budget,paused:paused||document.hidden||!!remote.view,reducedMotion:settings.reducedMotion});
   if (viewLevel === 'hinterland' && !document.hidden) rural.present(time);
-  updateHour(); updateWalk(); placePins();
+  sunOfTheDay(); updateHour(); updateWalk(); placePins();
   if (started && viewLevel === 'city' && oneWorld() && !document.hidden) {
     // Whatever is written over the country moves with it, in the same picture.
     const { rig } = renderer, at = `${rig.x.toFixed(3)}/${rig.z.toFixed(3)}/${rig.span.toFixed(3)}/${rig.yaw.toFixed(4)}/${rig.pitch.toFixed(4)}`;
-    if (at !== viewSeen) { viewSeen = at; updateLandmarks(true); const wide = overCountry(); if (wide !== countryNow) { countryNow = wide; markScale(); $('.rural-finder').hidden = !wide; $('.works').hidden = wide; $('[data-action="country-relief"]').hidden = true; if (wide) fillRuralFinder(); updateHUD(); } }
+    if (at !== viewSeen) { viewSeen = at; updateLandmarks(true); const wide = overCountry(); if (wide !== document.body.classList.contains('over-country')) { markScale(); $('.rural-finder').hidden = !wide; $('.works').hidden = wide; $('[data-action="country-relief"]').hidden = true; if (wide) fillRuralFinder(); updateHUD(); } }
     landNames.setWorld(world); landNames.place({ show: !panel && !tool && !indoors() && !document.body.classList.contains('photo') && (!walking() || !!renderer.walkInfo?.()?.raised), keep: landmarkBars });
+    matters.place(!panel && !tool && !walking() && !visit.at && !walkabout.active && !document.body.classList.contains('photo'), viewSeen);
   }
   weatherVeil($('#precipitation'),world,time,settings.reducedMotion||paused,started&&canTend(world)&&viewLevel==='city'&&!document.hidden);
   const signalsVisible = started && !remote.view && viewLevel === 'city' && !document.hidden && !document.body.classList.contains('photo') && !walking();
@@ -3738,7 +3767,7 @@ function frame(time) {
   if (started && !document.hidden && time - lastDistrict > 400) {
     const context = renderer.getViewContext?.(), roofed = !!indoors()?.roofed, inCity = viewLevel === 'city', { district, works } = inCity ? districtSounds(context) : { district: viewLevel === 'hinterland' ? ruralSounds(rural) : [], works: [] };
     minimap.draw(context, selected);
-    updateLandmarks();
+    updateLandmarks(); matters.refresh(!!visit.at || walkabout.active || viewLevel !== 'city'); matters.check();
     sound.setAmbience({ paused: paused || !!panel || !!remote.view?.region.paused, weather: skyOf(world), district: roofed ? district.map(d => ({ ...d, near: d.near * .4 })) : district, hour: hourOfSound(), inTown: inCity && !remote.view, fighting: !!battleLive(), roofed, camera: indoors() ? null : context, works });
     sound.setSituations(soundSituations());
     lastDistrict = time;
@@ -3772,7 +3801,8 @@ document.addEventListener('visibilitychange', () => {
 function compactJournal() { if ((recovery.active?.entries.length ?? 0) >= 500) saveLocal(true); }
 window.addEventListener('pagehide', compactJournal);
 renderLadder();
-if (typeof AGER_RELEASE === 'undefined') window.__RENDERER__ = renderer;
+// For checks and for whoever is at work on the game: only from the sources, never in a build.
+if (typeof AGER_RELEASE === 'undefined') Object.assign(window, { __RENDERER__: renderer, __PLAY__: { start: startGame, issue, get world() { return world; }, talk: id => matters.open(id), walkabout } });
 Object.defineProperty(window, '__AGER__', { value: Object.freeze({ open: name => openPanel(name), audio: () => ({ enabled: sound.enabled, state: sound.ctx?.state || 'idle', track: sound.score?.key, status: sound.score?.status, cues: [...sound.lastCue.keys()], weather: sound.weather, raining: !!sound.rain, street: sound.district.map(d => d.clip), town: sound.town.key, townLevel: sound.town.aim, situation: sound.situations.playing, closeLook: sound.closeLook.at?.clip ?? null }), snapshot: () => JSON.parse(JSON.stringify(world)), hash: () => stateHash(world), screenForTile: id => renderer.screenForTile(id), show: w => renderer.setWorld(w), focus: (x, z, span) => renderer.focusPoint?.(x, z, span), orbit: (yaw, pitch) => renderer.orbitTo?.(yaw, pitch), military: () => renderer.military, unitScreens: kind => renderer.unitScreens?.(kind) || [], landmarkExtents: () => renderer.landmarkExtents?.() || [], view: () => viewLevel, countryside:()=>rural.getViewContext(), graphics: () => renderer.diagnostics?.(), screenForPlace: id => atlas.screenForPlace(id), regional: () => atlas.getViewContext(), walk: pose => pose ? renderer.walkPose?.(pose) ?? null : renderer.walkInfo?.() ?? null, interior: () => { const i = indoors(); return i ? { tile: i.tile, type: i.type, room: i.room, x: i.x, z: i.z, near: i.near, people: housePlan?.people.map(p => ({ id: p.id, x: p.x, z: p.z, petition: p.petition ?? null, speaks: !!p.speaks })) ?? [], figures: i.people, title: housePlan?.title ?? '', facts: housePlan?.facts ?? [], voice: housePlan?.voice ?? null, props: i.plan.props.length, rooms: i.plan.rooms.map(r => r.id) } : null; }, enterDoor: tile => { toggleIndoors(tile); return !!indoors(); }, interiorOf: id => { const p = interiorPlan(world, BUILDINGS, id); return p ? { type: p.type, title: p.title, facts: p.facts, voice: p.voice, rooms: p.rooms.length, props: p.props.length } : null; }, rural: () => rural.getViewContext(), screenForRural: s => rural.screenForEntity(s) }), writable: false });
 updateHUD();
 syncLenses();

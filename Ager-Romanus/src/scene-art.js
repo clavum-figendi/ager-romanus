@@ -143,7 +143,9 @@ vec3 terrainColor(vec2 p,vec4 edgeMask){
  if(regionalBlend>0.)turf=mix(turf,texture2D(regionalGrass,p*.26).rgb,regionalBlend);
  float lum=dot(turf,vec3(.30,.59,.11));
  float macro=smoothstep(.15,.82,tFbm(p*.13)),micro=tFbm(p*1.25);
- vec3 tint=season<.5?vec3(.73,1.01,.92):season<1.5?vec3(1.13,1.03,.83):season<2.5?vec3(1.09,.96,.83):vec3(.90,.98,1.);
+ // The Mediterranean year: the grass is green from the autumn rains to May, and straw from June until they come again.
+ float parched=smoothstep(72.,128.,yearDay)*(1.-smoothstep(212.,262.,yearDay));
+ vec3 tint=mix(mix(vec3(.73,1.01,.92),vec3(.84,.98,.98),smoothstep(262.,320.,yearDay)),vec3(1.24,1.06,.72),parched*(.62+.38*arid));
  vec3 ground=pow(max(vec3(.0001),mix(turf,echo,.19)),vec3(1./2.1))*tint*landTint*(.74+.40*macro);
  // Broad patches of cool clover among the sunlit grasses.
  float clover=smoothstep(.3,.69,micro*.38+tFbm(p*.46)*.62);

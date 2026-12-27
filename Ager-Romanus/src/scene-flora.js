@@ -18,7 +18,7 @@ export function floraMaterial(time,season,leafTone){
     float wind=sin(time*1.7+p.z*3.+p.x)+.37*sin(3.7*time+7.*p.x);
     p.x+=growth.x*wind;
     vec3 tint=season<.5?vec3(1.):season<1.5?vec3(1.25,1.,.76):
-     season<2.5?vec3(1.72,.79,.54):vec3(.82,.85,.97);
+     season<2.5?vec3(1.22,.92,.74):vec3(.86,.9,.94);
     // Grain greens up in spring and dries before the summer harvest.
     vec3 grain=season<.5?vec3(.49,.93,.43):season<1.5?vec3(1.):vec3(.61,.54,.56);
     pigment=color*(growth.y>1.5?grain:mix(vec3(1.),leafTone*tint,min(growth.y,1.)));

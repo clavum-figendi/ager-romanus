@@ -139,11 +139,12 @@ export class Renderer{
   listen(canvas,'webglcontextlost',e=>{e.preventDefault();this.contextLost=true;this.gpuFence=null;cancelAnimationFrame(this.raf);this.raf=null;});listen(canvas,'webglcontextrestored',()=>{this.contextLost=false;this.dirty=true;});
   this.resizeObserver=new ResizeObserver(()=>this.resize());this.resizeObserver.observe(canvas);listen(window,'resize',()=>this.resize());this.resize();
   this.frame=t=>{
-   this.raf=null;if(this.destroyed)return;const dt=this.lastFrame===null||this.lastFrame===undefined?0:Math.min(.05,(t-this.lastFrame)/1000);this.lastFrame=t;
+   this.raf=null;if(this.destroyed)return;const passed=this.lastFrame===null||this.lastFrame===undefined?0:(t-this.lastFrame)/1000,dt=Math.min(.05,passed);this.lastFrame=t;
    if(!this.visible||document.hidden||this.contextLost)return;
    const active=!this.reducedMotion&&!this.paused&&!!this.world;
    if(active){this.animationTime+=dt*Math.min(3,Math.sqrt(this.speed));this._dirty=true;}
-   const gliding=!this.walk&&!!this.world&&this.rig.update(dt);if(gliding)this.updateCamera();
+   // The eye keeps to the clock on the wall, or a slow chip would make every journey a long one.
+   const gliding=!this.walk&&!!this.world&&this.rig.update(Math.min(.3,passed));if(gliding)this.updateCamera();
    // On foot the walker moves on the wall clock, whether or not the calendar is running.
    const afoot=!!this.walk?.update(dt);if(afoot)this._dirty=true;
    // Stepping back over a threshold returns the walker to the street.
@@ -216,7 +217,7 @@ export class Renderer{
  /** Turns and tilts the view to the given angles (radians); the tilt keeps to the range a drag allows. */
  orbitTo(yaw,pitch){this.rig.set({yaw,pitch});this.updateCamera();}
  /** Carries the eye to another view; without motion where the player asked for none. */
- fly(to,seconds){if(this.reducedMotion||!this.visible){this.rig.set({...to,pitch:to.pitch??(to.span?naturalPitch(to.span):undefined)});this.updateCamera();return Promise.resolve(true);}const arrived=this.rig.fly(to,seconds);this.scheduleFrame();return arrived;}
+ fly(to,seconds){if(this.reducedMotion||!this.visible||this.pace.latency>220){this.rig.set({...to,pitch:to.pitch??(to.span?naturalPitch(to.span):undefined)});this.updateCamera();return Promise.resolve(true);}const arrived=this.rig.fly(to,seconds);this.scheduleFrame();return arrived;}
  resetCamera(){if(!this.world)return;const m=this.world.map;this.rig.bounds={x0:-46,z0:-46,x1:m.width+46,z1:m.height+46};this.rig.set({x:m.width*.5,z:m.height*.5,yaw:Math.PI/4,span:this.fitSpan(),pitch:.62});this.updateCamera();}
  civicView(){const f=civicFrame(this.world.map,this.width,this.height,this.definitions),span=(this.width>900?f.span*.82:f.span)*.94;return{x:f.center.x,z:f.center.z,yaw:Math.PI/4,span,pitch:naturalPitch(span)};}
  countryView(){const m=this.world.map,wide=this.width/this.height;return{x:m.width*.5,z:m.height*.5,span:clamp(112/Math.min(1.25,Math.max(.62,wide)),96,170),yaw:this.yaw,pitch:.6};}
@@ -362,7 +363,7 @@ export class Renderer{
  /** The living day turns the light through the Roman hours; off (or with reduced motion) the town keeps its classic afternoon. */
  setLivingLight(value){this.livingLight=!!value;this.lightKey=null;this.applyLight();this.dirty=true;}
  /** Holds the light at a phase of the day (0 sunrise, 0.8 sunset, then night), for photographs; null lets it turn again. */
- setHour(phase){this.hourOverride=Number.isFinite(phase)?((phase%1)+1)%1:null;this.lightKey=null;this.applyLight();this.dirty=true;}
+ setHour(phase,gently=false){this.hourOverride=Number.isFinite(phase)?((phase%1)+1)%1:null;if(!gently)this.lightKey=null;this.applyLight();if(!gently)this.dirty=true;}
  /** The phase of the turning light, or null under the classic afternoon. */
  lightPhase(){if(this.hourOverride!==null)return this.hourOverride;if(!this.livingLight||this.reducedMotion)return null;return (this.lightStart+this.animationTime/DAY_SECONDS)%1;}
  /** The Roman hour now showing, for the header: null under the classic afternoon. */
