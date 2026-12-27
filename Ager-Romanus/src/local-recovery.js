@@ -1,7 +1,7 @@
 // Local-only crash recovery. No network APIs or credentials enter this module.
 import {snapshot,loadWorld,stateHash,applyCommand as command,advanceCivic as advance,inspectionPending,stepOneEvent} from './sim.js';
 import {placeObject} from './portable.js';
-import {planRoad,commissionRoad} from './construction-planner.js';
+import {commissionRoute} from './construction-planner.js';
 import {canonicalHash} from './kernel.js';
 import {RELEASE} from './credits.js';
 import {rustAdvance,rustCommand,rustHash,invalidate} from './wasm-core.js';
@@ -20,7 +20,7 @@ function applyOperation(w,op){
  if(op.kind==='advance'&&nativeClock(w)&&!inspectionPending(w)&&Number.isInteger(op.days)&&op.days>=0&&op.days<=36000){rustAdvance(rust,w,op.days);return {ok:true};}
  invalidate(w);
  if(op.kind==='blueprint')return placeObject(w,op.object,op.tile);
- if(op.kind==='road')return commissionRoad(w,planRoad(w,op.start,op.end,op.type),op.context);
+ if(op.kind==='road')return commissionRoute(w,op.start,op.end,op.type,op.context);
  if(op.kind==='command')return w.civic&&nativeClock(w)
   ? rustCommand(rust,w,op.command) : command(w,op.command);
  if(op.kind==='advance'&&Number.isInteger(op.days)&&op.days>=0&&op.days<=36000){advance(w,op.days);return {ok:true};}

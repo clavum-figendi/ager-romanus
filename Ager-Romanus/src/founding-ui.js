@@ -25,7 +25,7 @@ const kind = (id, i) => option('charter', id, upper(CHARTERS[id].name), KINDS[id
 const years = id => yearsOf(id).map((y, i) => option('year', y, `${y} BCE`, [upper(CHARTERS[id].years[y]), ''], !i)).join('');
 
 /** Opens the page for a world seed and resolves with `{charter, year, rite, auspices, landscape}` or null. */
-export function foundingCeremony(seed) {
+export function foundingCeremony(seed, preset = null) {
   const favourable = auspicesFavourable({ seed }), dialog = document.createElement('dialog'), ids = Object.keys(CHARTERS);
   dialog.className = 'campaign-briefing founding'; dialog.setAttribute('aria-labelledby', 'founding-title');
   dialog.innerHTML = `<p class="briefing-office">An imagined town</p><h1 id="founding-title">Which town, and when?</h1>
@@ -49,6 +49,11 @@ export function foundingCeremony(seed) {
     for (const part of dialog.querySelectorAll('.found-only')) part.hidden = !founds;
     if (founds) step('lots', 'chronicle', 'Draw the lots'); else step('found', 'gate', 'Enter the town');
   };
+  if (preset) {
+    $(`input[name="charter"][value="${preset.charter}"]`).checked = true;
+    $('.found-years div').innerHTML = years(preset.charter);
+    $(`input[name="year"][value="${preset.year}"]`).checked = true;
+  }
   settle();
   return new Promise(resolve => {
     const finish = result => { dialog.close(); dialog.remove(); resolve(result); };

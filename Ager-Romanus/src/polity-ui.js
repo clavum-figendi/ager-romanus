@@ -1,6 +1,7 @@
 // The screens of a governed town: the day, the desk, the people, the books, and who decides what. They read the
 // campaign and hand back orders; nothing here changes it, and no rule is repeated here: a button is grey because the
 // same check that would refuse the order has refused it, and it says why.
+import { invitation } from './seal-ui.js';
 import { tally } from './number-words.js';
 import { counted, listed, upper } from './kernel.js';
 import { escapeHTML as e, number as n } from './view.js';
@@ -51,7 +52,7 @@ const TITLES = Object.freeze({ day: ['clepsydra', 'The day', 'Where you are, who
 export const POLITY_PANELS = Object.freeze(Object.keys(TITLES));
 export const polityTitle = key => TITLES[key];
 // ── The day ──
-const NAMED = Object.freeze({ 'civic.speech': 'A speech', 'games.open': 'The games', 'battle.fight': 'The wall', 'polity.propose': 'You bring a proposal', 'polity.ask': 'A favour asked', 'polity.persuade': 'A word before the vote', 'polity.canvass': 'A round among the voters', 'polity.inspect': 'A district', 'polity.case': 'A matter', 'polity.mandate': 'Instructions', 'polity.block': 'A veto', build: 'A contractor', decide: 'A hearing', field: 'Your fields', furrow: 'Your fields', 'society.resolveDispute': 'A lawsuit', 'caller.deal': 'A dealer', 'envoy.receive': 'Envoys', 'civic.answer': 'A hearing', 'civic.case': 'A hearing' });
+const NAMED = Object.freeze({ 'polity.seal': 'At the market', 'civic.speech': 'A speech', 'games.open': 'The games', 'battle.fight': 'The wall', 'polity.propose': 'You bring a proposal', 'polity.ask': 'A favour asked', 'polity.persuade': 'A word before the vote', 'polity.canvass': 'A round among the voters', 'polity.inspect': 'A district', 'polity.case': 'A matter', 'polity.mandate': 'Instructions', 'polity.block': 'A veto', build: 'A contractor', decide: 'A hearing', field: 'Your fields', furrow: 'Your fields', 'society.resolveDispute': 'A lawsuit', 'caller.deal': 'A dealer', 'envoy.receive': 'Envoys', 'civic.answer': 'A hearing', 'civic.case': 'A hearing' });
 const daysAhead = (w, day) => { const mine = w.agenda.filter(a => a.person === you(w) && a.day === day); return PARTS.map((name, i) => { const a = mine.find(x => x.part <= i && i < x.part + x.parts); return `<li class="${a ? 'taken' : 'free'}"><span>${name}</span><b>${a ? e(a.caseId ? w.desk.cases.find(c => c.id === a.caseId) ? view(w, w.desk.cases.find(c => c.id === a.caseId))?.title ?? NAMED[a.act] : NAMED[a.act] ?? 'Business' : NAMED[a.act] ?? 'Business') : 'Free'}</b></li>`; }).join(''); };
 const goingTakes = c => atHome(c) ? 'One part of the day: the caller is at your door' : 'Two parts of the day';
 const steward = w => w.people.find(p => p.roles.includes('steward')) ?? null;
@@ -86,11 +87,11 @@ function troubles(w) {
 function dayPanel(w) {
   const me = you(w), here = inTown(w, me), v = w.peers.visit, mine = openCases(w).filter(c => isYours(w, c)).sort((a, b) => a.due - b.due), others = openCases(w).filter(c => mayspeak(w, c)).sort((a, b) => a.due - b.due), far = [...w.country].sort((a, b) => a.lastSeen - b.lastSeen || b.daysFromTown - a.daysFromTown)[0], s = steward(w), letter = monthlyLines(w), ahead = w.agenda.filter(a => a.person === me && a.day > w.day).sort((a, b) => a.day - b.day);
   const held = yourOffices(w).map(o => titleOf(w, o)), known = knownFor(w);
-  return `<div class="pl pl-day two"><p class="pl-lead"><strong>${e(personOf(w, me)?.name ?? '')}</strong>, ${held.length ? e(held.join(' and ').toLowerCase()) : 'without office'}, ${standingWord(personOf(w, me)?.standing ?? 40)}${ask('bar:name', 'your name')}. <button type="button" class="pl-link" data-panel="position">Your position</button>. ${known.length ? `People call you ${known.map(k => KNOWN[k].name).join(' and ')}. ` : ''}${here ? 'You are in town.' : v?.home === null ? `You are away: ${w.day < v.arrive ? `there ${inDays(w, v.arrive)}` : 'you have arrived'}.` : `You are on the way home, there ${inDays(w, v?.home ?? w.day)}.`}</p>
+  return `<div class="pl pl-day"><p class="pl-lead"><strong>${e(personOf(w, me)?.name ?? '')}</strong>, ${held.length ? e(held.join(' and ').toLowerCase()) : 'without office'}, ${standingWord(personOf(w, me)?.standing ?? 40)}${ask('bar:name', 'your name')}. <button type="button" class="pl-link" data-panel="position">Your position</button>. ${known.length ? `People call you ${known.map(k => KNOWN[k].name).join(' and ')}. ` : ''}${here ? 'You are in town.' : v?.home === null ? `You are away: ${w.day < v.arrive ? `there ${inDays(w, v.arrive)}` : 'you have arrived'}.` : `You are on the way home, there ${inDays(w, v?.home ?? w.day)}.`}</p>
     <ol class="pl-parts" aria-label="The parts of today">${daysAhead(w, w.day)}</ol>
-    <div class="pl-morning">${s ? `<p><strong>${e(s.name)}, your steward.</strong> ${e(morning(w))}</p>` : `<p>${e(morning(w))}</p>`}
+    <div class="pl-dispatch"><div class="pl-morning">${s ? `<p><strong>${e(s.name)}, your steward.</strong> ${e(morning(w))}</p>` : `<p>${e(morning(w))}</p>`}
       ${mine[0] ? `<p><strong>At the door.</strong> <button type="button" class="pl-link" data-panel="desk">${e(view(w, mine[0]).title)}</button>${mine.length > 1 ? `, and ${mine.length - 1} more.` : /[?!.]$/.test(view(w, mine[0]).title) ? '' : '.'}</p>` : ''}
-      ${letter[0] ? `<p><strong>A letter.</strong> ${e(letter[0])} <button type="button" class="pl-link" data-panel="position">Your position</button></p>` : ''}</div>
+      ${letter[0] ? `<p><strong>A letter.</strong> ${e(letter[0])} <button type="button" class="pl-link" data-panel="position">Your position</button></p>` : ''}</div>${invitation(w)}</div>
     ${here ? section('Where do you go?', `<div class="pl-choices">
       ${mine[0] ? order(w, { type: 'polity.case', case: mine[0].id, way: 'go', option: '', person: '' }, `See for yourself: “${e(view(w, mine[0]).title)}”`, { hint: goingTakes(mine[0]) }) : ''}
       ${others[0] ? order(w, { type: 'polity.case', case: others[0].id, way: 'go', option: '', person: '' }, `Look in on ${isOffice(w, others[0].owner) || !personOf(w, others[0].owner) ? 'the council' : e(nameOf(w, others[0].owner))}: “${e(view(w, others[0]).title)}”`, { hint: 'Two parts of the day' }) : ''}

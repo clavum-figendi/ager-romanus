@@ -21,8 +21,8 @@ const LAST = LEVELS.length - 1;
 const SLOW = 42, HEAVY = 260, EASY = 14, FRAME = 31, HAND = 15, SHORTEST = 2500, LONGEST = 20000;
 const middle = list => [...list].sort((a, b) => a - b)[list.length >> 1];
 
-/** Where to begin with a chip not yet measured: cards made for it at the finest, drawing without a chip near it, everything built into a processor or a phone below. */
-export const firstLevel = (gpu, quality, software) => quality === 'ultra' ? 0 : quality === 'low' ? 3 : software ? 1 : /nvidia|geforce|quadro|rtx|radeon (pro|rx)|apple m\d|\barc\b/i.test(gpu) ? 0 : 2;
+/** Where to begin with a chip not yet measured: cards made for it at the finest, integrated chips in the middle, software drawing one step below. */
+export const firstLevel = (gpu, quality, software) => quality === 'ultra' ? 0 : quality === 'low' || software ? 3 : /nvidia|geforce|quadro|rtx|radeon (pro|rx)|apple m\d|\barc\b/i.test(gpu) ? 0 : 2;
 
 export class Pace {
   /** `level` is what was found out about this chip before; `onChange` hears of every change. */
@@ -35,8 +35,9 @@ export class Pace {
   /** How long the kept town may lag behind the sun: long enough that drawing it anew takes no more than a thirtieth of the time. */
   get lag() { return Math.min(LONGEST, Math.max(SHORTEST, 30 * (middle(this.towns) ?? 0))); }
   reset() { this.pictures = []; this.towns = []; this.latency = 0; }
-  /** How long to leave the chip alone after a picture: the page and the browser draw with it too. */
-  rest(moving) { return Math.max(moving ? FRAME : HAND, this.latency * 1.25); }
+  /** A first shader compilation can take seconds. Never carry that debt
+   * into the next input. The fence still limits this to one frame in flight. */
+  rest(moving) { return Math.max(moving ? FRAME : HAND, Math.min(120, this.latency * 1.25)); }
   /** A picture was finished `ms` after it was sent; `town`: the whole town was drawn for it. */
   done(ms, town = false) {
     const kept = town ? this.towns : this.pictures, size = town ? 5 : 9; kept.push(ms); if (kept.length > size) kept.shift();

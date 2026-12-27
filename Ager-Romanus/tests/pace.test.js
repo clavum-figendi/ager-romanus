@@ -36,3 +36,19 @@ test('the asked-for quality is kept to, and the chip is left time for the page',
   const pace = new Pace({ gpu: INTEL }); assert.equal(pace.rest(true), 31); assert.equal(pace.rest(false), 15); feed(pace, 40, false, 5); assert.equal(pace.rest(true), 50);
   assert.equal(pace.lag, 2500); feed(pace, 200, true, 3); assert.equal(pace.lag, 6000); feed(pace, 2000, true, 2); feed(pace, 2000, true, 1); assert.ok(pace.lag <= 20000);
 });
+
+test('software rasterisers start lean and can still recover on a fast device', () => {
+  const pace = new Pace({software: true});
+  assert.equal(pace.level, 3);
+  assert.equal(pace.at.kept, true);
+  for (let i = 0; i < 10; i++) pace.done(5, true);
+  assert.equal(pace.level, 1);
+  assert.equal(new Pace({software: true, quality: 'ultra'}).level, 0);
+});
+
+test('a cold shader compile cannot stall the next mouse or keyboard input', () => {
+  const pace = new Pace({software: true});
+  pace.done(9000, true);
+  assert.equal(pace.towns[0], 9000);
+  assert.ok(pace.rest(false) <= 120 && pace.rest(true) <= 120);
+});

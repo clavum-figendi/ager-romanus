@@ -5,6 +5,20 @@ import {DEFAULT_CONTENT,resolveContent} from '../src/content.js';
 import {planRoad,commissionRoad} from '../src/construction-planner.js';
 import {panelContent} from '../src/panels.js';
 
+test('dragging a road reuses the start hash but checks fresh plots and rejects stale orders',()=>{
+ const w=createWorld(240),first=planRoad(w,0,0,'road');
+ const next=planRoad(w,0,2,'road',first.hash);
+ assert.deepEqual(next,planRoad(w,0,2,'road'));
+ w.treasury++;
+ const stale=planRoad(w,0,2,'road',first.hash);
+ assert.ok(stale.ok);
+ assert.equal(commissionRoad(w,stale,{}).ok,false);
+ w.map.tiles[1].owner='sacred';
+ const moved=planRoad(w,0,2,'road',first.hash);
+ assert.equal(moved.ok,false);
+ assert.equal(moved.cells[1].valid,false);
+});
+
 test('every underfunded road cell uses cumulative candidate eligibility',()=>{
  const w=createWorld(240);w.treasury=getBuildings(w).road.cost;const before=stateHash(w),plan=planRoad(w,0,2,'road');
  assert.equal(plan.cost.coins,54);assert.deepEqual(plan.cells.map(c=>c.valid),[true,false,false]);assert.equal(plan.ok,false);

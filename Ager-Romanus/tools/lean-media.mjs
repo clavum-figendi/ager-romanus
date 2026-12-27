@@ -12,7 +12,7 @@ import {promisify} from 'node:util';
 import {createHash} from 'node:crypto';
 import {tmpdir} from 'node:os';
 import {deflateRawSync} from 'node:zlib';
-import {pathToFileURL} from 'node:url';
+import {fileURLToPath,pathToFileURL} from 'node:url';
 import {resolve,join} from 'node:path';
 export const MEDIA_SOURCES=/[\\/](?:audio-pack-data|building-previews|previews|pack|town-recordings|field-recordings|situation-recordings|city-media|plates|colony-relief)\.js$/;
 export const LEAN_PROFILE=Object.freeze({
@@ -31,7 +31,10 @@ export function findDataUrls(text){
  }
  return out;
 }
-const RUNTIME='const cache=new Map();export function media(id){let v=cache.get(id);if(v===undefined){const e=document.getElementById("ager-media-"+id);v="data:"+e.dataset.mime+";base64,"+(e.readBase64?e.readBase64():e.textContent);cache.set(id,v);}return v;}let sounds;export const apart=id=>(sounds??=new Promise((done,fail)=>{const s=document.createElement("script");s.src="Ager%20Romanus%20sounds.js";s.onload=()=>done(globalThis.agerSounds);s.onerror=fail;document.head.append(s);})).then(all=>all[id]);';
+const RUNTIME=fileURLToPath(new URL('./offline-media.mjs',import.meta.url));
+// Unlike the catalogues above, these files export individual pictures, used
+// as URLs. The hosted build's lift() already gives them separate files.
+const ILLUSTRATIONS=/[\\/](?:inspection-art|itinerary-art|lamps|market-art|material-images|reapers|signal-art|sky-art|stage-plates|water-art|wayfarers)\.js$/;
 // The beds of the towns, the music of a situation and the close-ups are a quarter of the single file. They lie beside it in
 // a file of their own, fetched when the first of them is to be heard; without that file the older sounds go on alone.
 const APART=/^ar-(?:town|score|detail)-/;
@@ -100,8 +103,20 @@ export function leanMedia({root,full=false,external=null,cacheDir=resolve(root,'
  };
  return {media,apart,plugin:{name:'lean-media',setup(b){
   b.onLoad({filter:/[\\/]content[\\/]geography[\\/]colony-relief\.js$/},async({path})=>({contents:takeRelief((await import(pathToFileURL(path))).default,place('content/geography/colony-relief.js')),loader:'js'}));
-  b.onResolve({filter:/^ager:media$/},()=>({path:'media',namespace:'ager'}));
-  b.onLoad({filter:/^media$/,namespace:'ager'},()=>({contents:RUNTIME,loader:'js'}));
+  b.onResolve({filter:/^ager:media$/},()=>({path:RUNTIME}));
+  if(!external)b.onLoad({filter:ILLUSTRATIONS},async({path})=>{
+   const text=await readFile(path,'utf8'),origin=path.slice(root.length+1).replaceAll('\\','/');
+   const parts=['import {picture as __agerPicture} from "ager:media";'];
+   let last=0;
+   for(const hit of text.matchAll(/(['"])data:image\/webp;base64,([A-Za-z0-9+/=]+)\1/g)){
+    const m=await encode('image/webp',hit[2],true);
+    if(!media.has(m.id))media.set(m.id,{...m,uses:[]});
+    media.get(m.id).uses.push(origin+'#'+hit.index);
+    parts.push(text.slice(last,hit.index),'__agerPicture('+JSON.stringify(m.id)+')');
+    last=hit.index+hit[0].length;
+   }
+   return {contents:parts.join('')+text.slice(last),loader:'js'};
+  });
   b.onLoad({filter:MEDIA_SOURCES},async({path})=>{
    let text=await readFile(path,'utf8');
    if(/converted[\\/]pack\.js$/.test(path))text=takeModels(text,(await import(pathToFileURL(path))).models,place('assets/0ad/converted/pack.js'));

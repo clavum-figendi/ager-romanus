@@ -2,6 +2,7 @@
 // town is drawn, and whatever stands on it must have an entry that explains it. Every button on “Your position” is pressed:
 // what the page says you can do is done, and what it says you cannot do is refused for the reason that it gives.
 import { command as execute, validateCommand } from '../src/sim.js';
+import { trialWorld } from '../src/trial-world.js';
 import { POLITY_PANELS, polityPanel } from '../src/polity-ui.js';
 import { ORDERS } from '../src/polity/index.js';
 import { change } from '../src/polity/government.js';
@@ -33,10 +34,10 @@ export function* phases(opening) {
 }
 /** The same town for somebody without office, and for somebody who has just lost a vote. */
 export function* people(w) {
-  yield ['as it opens', w]; const idle = structuredClone(w), me = you(idle);
+  yield ['as it opens', w]; const idle = trialWorld(w), me = you(idle);
   for (const id of Object.keys(idle.constitution.offices)) idle.constitution.offices[id] = holdersOf(idle, id).filter(h => h.holder !== me); yield ['without office', idle];
   const office = phaseOf(idle).offices.find(id => recordOf(idle).offices[id].filledBy === 'election' && holdersOf(idle, id).length); if (!office) return;
-  const lost = structuredClone(idle); lost.constitution.beaten = { office, day: lost.day, by: [holdersOf(lost, office)[0].holder] }; yield ['after a lost vote', lost];
+  const lost = trialWorld(idle); lost.constitution.beaten = { office, day: lost.day, by: [holdersOf(lost, office)[0].holder] }; yield ['after a lost vote', lost];
 }
 const ORDER = /<button[^>]*data-order="([^"]*)"([^>]*)>/g, WORD = new RegExp(`\\b(${LATIN_WORDS.join('|')})(?:s|es)?\\b`, 'gi');
 /** What is wrong with one state of one town, as sentences. */
@@ -53,7 +54,7 @@ export function faults(w, press = true) {
       if (r.ok === grey) out.add(`${key}: ${c.type} is shown the wrong way round`);
       if (!r.ok && !refusalKnown(r.code)) out.add(`no entry for refusal ${r.code}`);
       if (!r.ok && !decode(rest).includes(r.message.replaceAll("'", '’')) && !decode(rest).replaceAll('’', "'").includes(r.message.replaceAll('’', "'"))) out.add(`${key}: ${c.type} is refused for another reason than the page gives`);
-      if (r.ok && press && key === 'position') { const done = execute(structuredClone(w), c); if (done.ok === false) out.add(`${key}: ${c.type} was offered and then refused: ${done.message}`); }
+      if (r.ok && press && key === 'position') { const done = execute(trialWorld(w), c); if (done.ok === false) out.add(`${key}: ${c.type} was offered and then refused: ${done.message}`); }
     }
     for (const [word] of html.replace(/<[^>]*>/g, ' ').matchAll(WORD)) need(`latin:${word.toLowerCase()}`);
   }

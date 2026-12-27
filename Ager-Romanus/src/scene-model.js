@@ -1,3 +1,4 @@
+import {functioning} from './built.js';
 import {streetMarks} from './street-business.js';
 import {localDay} from './local-weather.js';
 import {SURVEYED_GREEK_TEMPLES} from './surveyed-temples.js';
@@ -34,6 +35,9 @@ export function sceneSignature(world,definitions){
   if(t.ground)feed(t.ground);
   mix(t.road?1:0);
   const b=t.building,v=b&&visualFor(b.type,definitions);
+  // A market closes at the same condition threshold used by public
+  // commissions. At that point visiting traders leave the square.
+  if(b?.type==='market')mix(+functioning(t));
   if(v)feed(`${v}/${b.type}:${scaffoldStage(b.progress)}:${b.level??1}${b.condition===0?':ruin':b.condition<70?':repair':''}:${b.progress===100?wearStage(world,t,v):1}`);
   mix(59);
  }

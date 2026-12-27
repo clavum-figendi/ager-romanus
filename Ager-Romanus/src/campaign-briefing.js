@@ -1,5 +1,7 @@
 import {planNote} from './period-notes.js';
 import {campaignGoals} from './lessons.js';
+import {invitation} from './seal-ui.js';
+import {yearLabel} from './civil-calendar.js';
 import {roleOf} from './polity-ui.js';
 import {districtNote} from './district.js';
 import {getContent} from './sim.js';
@@ -31,8 +33,8 @@ export function campaignBriefing(w){
  const own=imagined(w.options);return {title:own?`${own.title}, ${w.startYearBCE} BCE`:nameIn(era,town,s)||'Your administration begins',town:own?own.place:sicily?'Agyrium':s?.name?.split(' · ')[0]||'the town',office:(db.offices[s?.office]?.name||'Local administration').replace(/\s*\([^)]*\)/,''),illustration:sicily?sicilyPanorama():art,plate,goals,cards:goals.map(g=>g.text)};
 }
 /** The page before the first day. With `onGuide` the guided year is the main way in and plain entry the second. */
-export function showCampaignBriefing(w,{stakes=[],onEnter,onGuide,story,onStory,onTour}={}){
- installBriefingStyles();const brief=campaignBriefing(w),dialog=document.createElement('dialog');dialog.className='campaign-briefing';dialog.setAttribute('aria-labelledby','campaign-briefing-title');
+export function showCampaignBriefing(w,{stakes=[],onEnter,onGuide,onOffer,story,onStory,onTour}={}){
+ installBriefingStyles();const brief=campaignBriefing(w),dialog=document.createElement('dialog');dialog.className='campaign-briefing homecoming';dialog.setAttribute('aria-labelledby','campaign-briefing-title');
  const heading=document.createElement('h1');heading.id='campaign-briefing-title';heading.textContent=brief.title;
  // SVG comes only from project-authored geometry, never content-pack HTML.
  const figure=document.createElement('div');figure.className='briefing-art'+(!brief.plate&&w.geography?.placeId==='ostia'?' harbour':'');if(brief.plate){const img=document.createElement('img');img.src=brief.plate;img.alt='';figure.append(img);}else figure.innerHTML=brief.illustration;
@@ -62,13 +64,24 @@ export function showCampaignBriefing(w,{stakes=[],onEnter,onGuide,story,onStory,
   tour.onclick=()=>{leave();onTour();};
   figure.append(tour);
  }
- dialog.append(figure,office,heading,risk,cards);
+ const year = document.createElement('span');
+ year.className='brief-year';year.textContent=yearLabel(w.startYearBCE);
+ figure.append(year,heading);
+ const page=document.createElement('div');page.className='brief-page';
+ page.append(office,risk);
+ if(onOffer && w.constitution){
+  page.insertAdjacentHTML('beforeend',invitation(w,true));
+  page.querySelector('[data-invite]')?.addEventListener('click',()=>{leave();onOffer();});
+ }
+ const goals=document.createElement('h2');goals.textContent='What to aim for';
+ page.append(goals,cards);
+ dialog.append(figure,page);
  if(brief.source){
   const caption=document.createElement('p');caption.className='briefing-caption';caption.textContent=brief.caption;
   const details=document.createElement('details');details.className='briefing-provenance';
   const summary=document.createElement('summary');summary.textContent=brief.plate?'Landscape evidence':'Landscape evidence & original art';
   const note=document.createElement('p');note.textContent=brief.plate?'The painting is an illustration of the setting. The source below describes the ancient landscape; it is optional reading.':`${brief.provenance.license} · ${brief.provenance.creator}. ${brief.provenance.provenance} Source links are optional reading; all artwork works offline.`;
-  const link=document.createElement('a');link.href=brief.source.url;link.textContent=brief.source.title;link.target='_blank';link.rel='noopener noreferrer';details.append(summary,note,link);dialog.append(caption,details);
+  const link=document.createElement('a');link.href=brief.source.url;link.textContent=brief.source.title;link.target='_blank';link.rel='noopener noreferrer';details.append(summary,note,link);page.append(caption,details);
  }
  const reconstruction=planNote(w);
  if(reconstruction){
@@ -76,7 +89,7 @@ export function showCampaignBriefing(w,{stakes=[],onEnter,onGuide,story,onStory,
   if(!details){
    details=document.createElement('details');details.className='briefing-provenance';
    const summary=document.createElement('summary');summary.textContent='About this reconstruction';
-   details.append(summary);dialog.append(details);
+   details.append(summary);page.append(details);
   }
   const text=document.createElement('p');text.textContent=reconstruction;
   details.querySelector('summary').after(text);

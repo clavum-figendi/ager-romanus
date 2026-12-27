@@ -8,12 +8,11 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / 'dist'
-WEB = DIST / 'web'
 ROOT_FILES = ['index.html', 'styles.css', 'package.json', 'package-lock.json', 'README.md', 'CHANGELOG.md', 'CREDITS.md',
               'LICENSE', 'ASSET-MANIFEST.json', 'build.sh', 'build.ps1', '.gitignore',
               'vendor/fflate.js', 'vendor/three.module.js', 'vendor/three.core.js']
 ALLOWED = {'.js', '.mjs', '.py', '.json', '.md', '.txt', '.css', '.rmod', '.rpanel', '.yml', '.patch'}
-ASSET_ALLOWED = ALLOWED | {'.png', '.webp', '.jpg', '.dae', '.dds', '.ogg', '.xml', '.bin', '.glb', '.gltf', '.woff2'}
+ASSET_ALLOWED = ALLOWED | {'.png', '.webp', '.jpg', '.dae', '.dds', '.ogg', '.mp3', '.xml', '.bin', '.glb', '.gltf', '.woff2'}
 
 
 def source_files():
@@ -35,6 +34,8 @@ def source_files():
 
 def package():
     DIST.mkdir(exist_ok=True)
+    # Keep hosted files with this run's archives, including isolated test builds.
+    web = DIST / 'web'
     game = DIST / 'Ager Romanus.html'
     sounds = DIST / 'Ager Romanus sounds.js'
     server = DIST / 'Ager-Romanus-server.mjs'
@@ -64,11 +65,11 @@ def package():
         if archive.testzip():
             raise RuntimeError('Operator archive integrity failure')
     # For a static host or a games portal: a small page, its script, and the media it fetches, beside credits and licence texts.
-    subprocess.run(['node', 'tools/hosted.mjs', str(WEB)], cwd=ROOT, check=True)
+    subprocess.run(['node', 'tools/hosted.mjs', str(web)], cwd=ROOT, check=True)
     web_archive = DIST / 'Ager-Romanus-web.zip'
     with zipfile.ZipFile(web_archive, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
-        for path in sorted(p for p in WEB.rglob('*') if p.is_file()):
-            archive.write(path, path.relative_to(WEB).as_posix())
+        for path in sorted(p for p in web.rglob('*') if p.is_file()):
+            archive.write(path, path.relative_to(web).as_posix())
         for name in ['CREDITS.md', 'LICENSE']:
             archive.write(ROOT / name, name)
         for path in sorted((ROOT / 'docs/licenses').iterdir()):
@@ -77,7 +78,7 @@ def package():
     with zipfile.ZipFile(web_archive) as archive:
         if archive.testzip():
             raise RuntimeError('Web archive integrity failure')
-    outputs = [game, server, target, server_archive, web_archive]
+    outputs = [game, sounds, server, target, server_archive, web_archive]
     checksums = ''.join(hashlib.sha256(p.read_bytes()).hexdigest() + '  ' + p.name + '\n' for p in outputs)
     (DIST / 'SHA256SUMS.txt').write_text(checksums)
     print(json.dumps({'archive_members': len(members), 'files': [

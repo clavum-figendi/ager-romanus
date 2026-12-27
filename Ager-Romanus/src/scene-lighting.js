@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {airShader, wetShader, setWeather} from './scene-weather.js';
 
 // Orthographic views have linear depth. Reproject it directly into the sun's
 // view, so atlas, procedural and animated meshes all receive the same light.
@@ -17,15 +18,8 @@ uniform float rangeZ, span, texel, moverTexel, bias, sunlight;
 uniform mat4 toWorld;
 uniform vec3 grade;
 uniform float night, warmth, cloudiness, time;
-float hash2(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
-float valueNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
- return mix(mix(hash2(i),hash2(i+vec2(1.,0.)),f.x),mix(hash2(i+vec2(0.,1.)),hash2(i+vec2(1.,1.)),f.x),f.y);}
-float cloudShadow(vec3 p){
- vec2 q=p.xz*.043+vec2(time*.021,time*.008);
- float n=valueNoise(q)*.56+valueNoise(q*2.13+7.3)*.29+valueNoise(q*4.7+2.1)*.15;
- return smoothstep(.55,.74,n);
-}
-
+${airShader}
+${wetShader}
 float shadow(vec3 p) {
  vec3 q=(toSun*vec4(p*2.-1.,1.)).xyz*.5+.5;
  if(any(lessThan(q,vec3(0.))) || any(greaterThan(q,vec3(1.))))return 0.;
@@ -97,15 +91,22 @@ void main(){
   sampleColor.a>.15&&sampleColor.a<.46?vec2(1.,shadow(vec3(st,d))):measure(d);
  if(moverBias>0.)lit.y=max(lit.y,moving(vec3(st,d)));
  float shade=lit.y*sunlight;
+ vec3 surface=(toWorld*vec4(vec3(st,d)*2.-1.,1.)).xyz;
  if(cloudiness>0.){
-  vec3 world=(toWorld*vec4(vec3(st,d)*2.-1.,1.)).xyz;
-  shade=1.-(1.-shade)*(1.-cloudShadow(world)*cloudiness);
+  shade=1.-(1.-shade)*(1.-cloudShadow(surface)*cloudiness);
  }
  float amber=(1.-smoothstep(.12,.77,altitude))*sunlight*warmth;
  c*=mix(vec3(1.12,1.046,.935)+amber*vec3(.16,.005,-.134),vec3(.325,.424,.575),shade);
  // At low sun, dust in the lanes takes on the colour of the sky.
  // Fade it off the roofs and keep the nearby edges of buildings crisp.
- vec3 surface=(toWorld*vec4(vec3(st,d)*2.-1.,1.)).xyz;
+ if(wet>0.&&sampleColor.a>.5&&sampleColor.a<.99){
+  vec2 rain=rainRoad(sampleColor.a);
+  c*=1.-rain.x*.36;
+  vec3 gleam=vec3(.39,.5,.61)*(1.-shade*.6);
+  if(rain.y>0.&&span<mirror)
+   gleam=reflection(gleam,d,raindrop(surface.xz*7.5,time));
+  c=mix(c,gleam,.31*rain.y);
+ }
  float dust=amber*exp(-max(0.,surface.y)*1.6)*smoothstep(2.,11.,span);
  c+=vec3(.056,.026,.008)*dust*(1.-.7*shade);
  c*=lit.x;
@@ -117,6 +118,7 @@ void main(){
  c=mix(c,vec3(.56,.67,.775)+amber*vec3(.22,.05,-.075),haze);
  if(night>0.)c=mix(c,vec3(dot(c,vec3(.3,.59,.11))),night*.32);
  c*=grade;
+ c=precipitation(c,st,pixel.y/pixel.x,time,night,1.-smoothstep(10.,28.,span));
  c*=1.-.38*dot(st-.5,st-.5);
  gl_FragColor=vec4(c,1.);
  #include <tonemapping_fragment>
@@ -155,7 +157,7 @@ export function createLighting(renderer) {
   litMap:{value:lit.texture},stillDepth:{value:frame.depthTexture},moverMap:{value:movers.depthTexture},kept:{value:0},moverBias:{value:0},moverTexel:{value:0},mirror:{value:17},
   toSun:{value:new THREE.Matrix4()},pixel:{value:new THREE.Vector2()},
   pitch:{value:0},altitude:{value:0},focusDepth:{value:0},rangeZ:{value:0},span:{value:0},texel:{value:0},bias:{value:0},sunlight:{value:1},
-  toWorld:{value:new THREE.Matrix4()},grade:{value:new THREE.Vector3(1,1,1)},night:{value:0},warmth:{value:1},cloudiness:{value:0},time:{value:0}
+  toWorld:{value:new THREE.Matrix4()},grade:{value:new THREE.Vector3(1,1,1)},night:{value:0},warmth:{value:1},cloudiness:{value:0},time:{value:0},wet:{value:0},snow:{value:0},crosswind:{value:0},drift:{value:new THREE.Vector2()}
  };
  const pass=defines=>new THREE.ShaderMaterial({uniforms,defines,depthTest:false,depthWrite:false,
   vertexShader:'varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader});
@@ -237,7 +239,7 @@ export function createLighting(renderer) {
    * moved on, 0 when nothing but the figures did. Answers with its cost, whether the whole town was drawn, and whether
    * another picture is owed, since the view was on the move and this one is a coarse one.
    */
-  draw({scene,camera,span,pitch,target:focus,sun:light,hourLight=null,lamps=null,animationTime=0,materialSet,pace},change=2,whole=false){
+  draw({scene,camera,span,pitch,target:focus,sun:light,hourLight=null,lamps=null,animationTime=0,materialSet,pace,air,drift},change=2,whole=false){
    renderer.getDrawingBufferSize(dimensions);
    const {x:w,y:h}=dimensions,now=performance.now(),kept=level.kept&&!whole;
    let resized=frame.width!==w||frame.height!==h;
@@ -254,6 +256,7 @@ export function createLighting(renderer) {
    uniforms.warmth.value=hourLight?1-hourLight.night:1;
    uniforms.cloudiness.value=hourLight?.cloudiness??0;
    uniforms.time.value=animationTime;
+   setWeather(uniforms,camera,air,drift);
    uniforms.toWorld.value.multiplyMatrices(camera.matrixWorld,camera.projectionMatrixInverse);
    view.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
    const moved=!view.equals(seen);seen.copy(view);

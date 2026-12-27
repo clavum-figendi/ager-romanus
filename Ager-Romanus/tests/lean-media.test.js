@@ -7,6 +7,41 @@ import {build} from 'esbuild';
 import {findDataUrls,leanMedia,mediaBlocks,mediaManifest,soundsBeside} from '../tools/lean-media.mjs';
 import {assembleHTML} from '../tools/build.mjs';
 const payload=Buffer.alloc(2048,7).toString('base64');
+test('offline paintings unpack once on use, sharing their URL with catalogue entries',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'ager-pictures-')),entry=join(root,'art.js');
+ const url='data:image/webp;base64,'+payload;
+ let objectURL;
+ try{
+  await writeFile(entry,"export {default as map} from './itinerary-art.js';export {POSTERS} from './stage-plates.js';export {R} from './pack.js'");
+  await writeFile(join(root,'itinerary-art.js'),`export default '${url}';`);
+  await writeFile(join(root,'stage-plates.js'),`export const POSTERS = Object.freeze({play: "${url}"});`);
+  await writeFile(join(root,'pack.js'),`export const R={"map":"${url}"};`);
+  const lean=leanMedia({root,full:true}),out=await build({entryPoints:[entry],bundle:true,format:'esm',write:false,plugins:[lean.plugin]});
+  const js=out.outputFiles[0].text;
+  assert.ok(!js.includes(payload));
+  assert.equal(lean.media.size,1);
+  const [file]=mediaManifest(lean.media);assert.equal(file.uses.length,3);
+  let reads=0;
+  globalThis.document={getElementById(id){
+   assert.equal(id,'ager-media-'+file.id);
+   return {dataset:{mime:file.mime},readBytes(){reads++;return Buffer.from(payload,'base64');}};
+  }};
+  const art=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'));
+  assert.equal(reads,0);
+  objectURL=String(art.map);
+  assert.match(objectURL,/^blob:/);
+  assert.equal(String(art.POSTERS.play),objectURL);
+  assert.equal(art.R.map,objectURL);
+  assert.equal(reads,1);
+  const response=await fetch(objectURL);
+  assert.equal(response.headers.get('content-type'),'image/webp');
+  assert.equal(Buffer.from(await response.arrayBuffer()).toString('base64'),payload);
+ }finally{
+  if(objectURL)URL.revokeObjectURL(objectURL);
+  delete globalThis.document;
+  await rm(root,{recursive:true,force:true});
+ }
+});
 test('the recordings of towns and occasions lie beside the page and are fetched when one is asked for',async()=>{
  const root=await mkdtemp(join(tmpdir(),'ager-apart-')),entry=join(root,'situation-recordings.js');
  try{

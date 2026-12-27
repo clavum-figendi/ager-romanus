@@ -1,5 +1,6 @@
 import { tally } from './number-words.js';
 import {advance} from './sim.js';
+import {trialWorld} from './trial-world.js';
 import {identity,recalls} from './residents.js';
 import {escapeHTML as e,dayLabel,dateLabel} from './view.js';
 import {ico} from './icons.js';
@@ -19,7 +20,7 @@ function results(w,rows){
 }
 export function projection(w){
  if(!w.civic?.roll||w.options.information==='strict')return [];
- const copy=structuredClone(w),out=[];
+ const copy=trialWorld(w),out=[];
  for(let i=0;i<3;i++){
   const before=copy.stats.grainLedger.rations;
   advance(copy,30-copy.day%30);
