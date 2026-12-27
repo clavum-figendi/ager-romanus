@@ -4,10 +4,10 @@ import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../',import.meta.url));
 mkdirSync(root+'rust/target',{recursive:true});
-for(const name of ['combat','households','routing','checkpoint','labor','landscape','region','economy','panel']){
+for(const name of ['combat','households','routing','checkpoint','labor','landscape','region','economy','panel','client','picking']){
   const file=root+'rust/target/'+name+'.wasm', source='rust/ager-core/src/'+name+'.rs';
   execFileSync('rustc',['--edition','2024','--target','wasm32-unknown-unknown','--crate-type=cdylib',
-    '-Copt-level=3','-Cpanic=abort','-Cstrip=symbols','-Clto=fat','-Clink-arg=-zstack-size='+(['labor','checkpoint','economy','region'].includes(name)?32768:65536),
+    '-Copt-level=3','-Cpanic=abort','-Cstrip=symbols','-Clto=fat','-Clink-arg=-zstack-size='+(['labor','checkpoint','economy','region','client','picking'].includes(name)?32768:65536),
     source,'-o',file],{cwd:root,stdio:'inherit'});
   const data=readFileSync(file);
   if(WebAssembly.Module.imports(new WebAssembly.Module(data)).some(i=>name==='region'?i.module!=='region':name!=='routing'||i.module!=='map'||i.name!=='parcel'))throw Error(name+' requires a host');

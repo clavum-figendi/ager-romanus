@@ -1128,14 +1128,48 @@ export function advanceCivic(w,days=1,options={},engine=null) {
  try{
   if(inspectionDays.has(w)){const c=inspectionDays.get(w);while(w.queue.length&&w.queue[0].day<=c.day)runEvent(w,c);closeDay(w,c);}
   if(engine&&latest(w.options.civicRevision)&&w.day<target){
+   let current;
+   const phase=()=>w.queue.length&&w.queue[0].day<=current.day?w.queue[0].phase:-1;
+   const ctx=societyContext(w);
+   const base=polityBase(w);
    engine.run(w,target-w.day,{
-    ...civicBindings(w,societyContext(w)),
-    begin(day){
-     const c=openDay(w,options);
-     while(w.queue.length&&w.queue[0].day<=day)runEvent(w,c);
-     beforeCivic(w,c,engine.rules);
+    ...civicBindings(w,ctx),
+    begin(){current=openDay(w,options);return phase();},
+    dispatch(harvest){
+     const e=popEvent(w.queue);
+     w.day=e.day;
+     if(harvest)runCrops(w,current);
+     dispatchEvent(w,e,current.allocation,options);
+     return phase();
     },
-    finish:()=>afterCivic(w),
+    provision(pending){
+     if(pending)runCrops(w,current);
+     w.day=current.day;
+     advanceLogistics(w,ctx);
+     if(appointed(w))w.civic.marks+=appraisalScore(w,engine.rules);
+    },
+    society:()=>dailySociety(w),
+    governance:()=>advanceGovernance(w,ctx),
+    economy(){
+     advanceEconomy(w);
+     return (w.settlement?.realm?1:0)|(w.settlement?2:0)|(w.fires?4:0)
+      |(w.promise&&!w.promise.values?8:0)|(w.peers?16:0);
+    },
+    realm:()=>dailyRealm(w,base),
+    threats:()=>!!w.settlement?.world?.threats.length,
+    world(){dailyWorld(w,base);refresh(w);},
+    market:()=>nundinae(w),
+    fire(){dailyFire(w,k=>role(w,k),fireCtx(w));refresh(w);},
+    promise_day:()=>promiseDeadline(w),
+    judge:()=>judgePromise(w),
+    homes:()=>syncHomes(w),
+    peers(){peersDay(w,{...ctx,addDecision:(...a)=>addDecision(w,...a)});refresh(w);},
+    release_day(){
+     constructionReservations.delete(w);inspectionDays.delete(w);
+     return (governed(w)?1:0)|(w.living?2:0);
+    },
+    chronicle:()=>chronicle(w,{...base,addDecision:(...a)=>addDecision(w,...a),choice}),
+    polity:()=>polityDay(w,base),
    });
   }else while(w.day<target){const c=openDay(w,options);while(w.queue.length&&w.queue[0].day<=c.day)runEvent(w,c);closeDay(w,c);}
   w.day=target;refresh(w);return w;

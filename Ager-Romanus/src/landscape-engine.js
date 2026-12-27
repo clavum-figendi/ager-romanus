@@ -78,3 +78,43 @@ export function patchBuilder(){
     return p;
   };
 }
+
+export function initialCamera(width,height,w,h){
+  const x=core(),p=parameters(x,3);
+  x.camera_reset(width,height,w,h);
+  return {zoom:p[2],x:p[0],y:p[1]};
+}
+export function zoomCamera(c,anchor,factor){
+  const x=core(),p=parameters(x,3);
+  x.camera_zoom(c.x,c.y,c.zoom,anchor.x,anchor.y,factor);
+  c.x=p[0];c.y=p[1];c.zoom=p[2];
+}
+export function canvasPick(sx,sy,map,c){
+  return core().pick_tile(c.x,c.y,c.zoom,sx,sy,map.width,map.height);
+}
+
+const modes=['none','ownership','food','access','resources','density'];
+// A caller consumes this view synchronously, before the next map pass.
+export function layerClasses(map,name,canvas,definitions){
+  const x=core(),n=map.tiles.length,ptr=x.tiles(n),mode=modes.indexOf(name);
+  const data=new Uint8Array(x.memory.buffer,ptr,n);
+  for(let i=0;i<n;i++){
+    const t=map.tiles[i],type=t.building?.type;
+    if(mode===3)data[i]=t.road||type==='road'?1:0;
+    else if(mode===1)data[i]=t.owner==='private'?1:t.owner==='sacred'?2:0;
+    else if(mode===4){
+      const k=t.terrain;
+      data[i]=(k==='forest'?1:k==='hill'?2:k==='field'?3:k==='water'?4:0)|(type==='mine'?8:0);
+    }else{
+      const home=canvas?type==='housing'||type==='house'||type==='villa'||type==='insula':(definitions?.[type]?.visual||type)==='housing';
+      data[i]=(t.building?1:0)|(home?2:0);
+    }
+  }
+  const out=x.overlay(map.width||n||1,mode,canvas);
+  return new Uint8Array(x.memory.buffer,out,n);
+}
+export function foodShare(world){
+  let count=0,food=0;
+  for(const c of world.cohorts??[]){count+=c.count;food+=c.count*c.food;}
+  return count?Math.min(1,Math.max(0,food/count/100)):null;
+}

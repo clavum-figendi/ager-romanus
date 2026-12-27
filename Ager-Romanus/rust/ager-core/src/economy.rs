@@ -96,3 +96,75 @@ mod tests {
         assert_eq!(season_weather(5, 12, true, true), 117 | 768);
     }
 }
+
+#[path = "almanac.rs"]
+mod almanac;
+#[unsafe(no_mangle)]
+pub fn ahead_target(year: i32) -> i32 {
+    almanac::target(year)
+}
+#[unsafe(no_mangle)]
+pub fn civil(day: i32, start: i32, even: bool) -> *const i32 {
+    almanac::date(day, start, even)
+}
+
+#[path = "weather.rs"]
+mod weather;
+
+// Frontier boats change direction at delivery, including an empty return.
+// Pack the current node, delivery flag and duration of the next leg together.
+#[unsafe(no_mangle)]
+pub fn voyage(leg: u32, fish: bool, coast: bool, buy: bool) -> u32 {
+    let end = if coast { 2 } else { 1 };
+    let stages = if fish {
+        1
+    } else if coast {
+        3
+    } else {
+        2
+    };
+    let node = if fish {
+        3
+    } else if leg == 0 {
+        if buy { end } else { 0 }
+    } else if leg == stages {
+        if buy { 0 } else { end }
+    } else if leg > stages {
+        4
+    } else if leg == 1 {
+        if coast { 5 } else { 6 }
+    } else {
+        7
+    };
+    let duration = if leg >= if fish { 1 } else { stages * 2 } {
+        0
+    } else if fish {
+        2
+    } else if coast {
+        3
+    } else if buy == (leg < stages) {
+        2
+    } else {
+        4
+    };
+    node | ((leg == stages) as u32) << 4 | duration << 8 | stages << 16
+}
+#[unsafe(no_mangle)]
+pub fn navigable(
+    day: u32,
+    coast: bool,
+    open: bool,
+    condition: f64,
+    until: f64,
+    storm: bool,
+    dry: bool,
+) -> bool {
+    open && condition > 0.
+        && until <= day as f64
+        && !storm
+        && if coast {
+            (30..=300).contains(&(day % 360))
+        } else {
+            !dry
+        }
+}

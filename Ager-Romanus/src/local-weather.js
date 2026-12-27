@@ -1,3 +1,4 @@
+import {economy} from './economy-engine.js';
 // The seasonal weights are comparative game assumptions, not modern station
 // records. The farming year begins in March. Wind names describe the source.
 const place=(region,wet,heat,wind,land)=>({region,wet,heat,wind,land});
@@ -24,22 +25,20 @@ export const climates={
 const fallback=place('Local countryside',[22,10,25,28],2,6,'Low ground retains rain longer than exposed ridges.');
 export const profile=w=>climates[w?.geography?.placeId]??fallback;
 export const windNames=['N','NE','E','SE','S','SW','W','NW'];
-const clamp=(v,l,h)=>Math.max(l,Math.min(v,h));
-function draw(seed,day,stream){
- let n=Math.imul(seed^Math.imul(day,374761393),668265263)^Math.imul(stream,1597334677);
- n=Math.imul(n^(n>>>13),1274126177);
- return ((n^(n>>>16))>>>0)%100;
-}
+const skyNames=['fair','dry','rain','storm'];
+const seasons=p=>p.wet[0]|p.wet[1]<<8|p.wet[2]<<16|p.wet[3]<<24;
+const outlook=w=>w.weather==='dry'?1:w.weather==='rain'?2:w.weather==='storm'?3:0;
 export function localDay(w,day=w.day){
- const p=profile(w),season=Math.floor(day%360/90),spell=Math.floor(day/2);
- const seed=w.seed+Math.imul(p.wet[0]*100+p.wet[2],71)+p.wind;
- const chance=clamp(p.wet[season]+({rain:12,dry:-9,storm:14}[w.weather]??0),1,65);
- const wet=draw(seed,spell,1)<chance,storm=wet&&draw(seed,day,2)<(w.weather==='storm'?38:12);
- const frost=season===3&&p.heat<=1&&draw(seed,spell,3)<(p.heat?14:69);
- const wind=(p.wind+Math.floor(draw(seed,spell,4)/20)+6)%8;
- const breeze=storm?3:Math.floor(draw(seed,day,5)/34);
- const sky=storm?'storm':wet?'rain':season===1&&(p.heat>=2||w.weather==='dry')?'dry':'fair';
- const snow=wet&&frost;
- const loss=frost?0:Math.max(1,[3,6,3,1][season]+p.heat-1+breeze);
- return {sky,snow,frost,wind,breeze,loss,rain:storm?26:wet?13:0};
+ const p=profile(w);
+ const value=economy.local_day(w.seed,day,seasons(p),p.heat,p.wind,outlook(w));
+ const sky=skyNames[value&3],frost=!!(value&4),rain=value>>>16;
+ return {sky,snow:!!rain&&frost,frost,wind:(value>>3)&7,breeze:(value>>6)&3,loss:(value>>8)&255,rain};
+}
+export function riverSky(w){
+ const p=profile(w);
+ return skyNames[economy.river(w.seed,w.day,seasons(p),p.heat,p.wind,outlook(w))];
+}
+export function fieldMoisture(w,band){
+ const p=profile(w);
+ return economy.moisture(w.seed,w.day,seasons(p),p.heat,p.wind,outlook(w),band);
 }

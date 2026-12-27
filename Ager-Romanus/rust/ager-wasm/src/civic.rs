@@ -3,7 +3,24 @@
 //! No world snapshot, JSON conversion or second copy of the map is required.
 #[link(wasm_import_module = "civic")]
 unsafe extern "C" {
-    fn begin(day: i32);
+    fn begin(day: i32) -> i32;
+    fn dispatch(harvest_first: bool) -> i32;
+    fn provision(harvest_pending: bool);
+    fn society();
+    fn governance();
+    fn economy() -> u32;
+    fn realm();
+    fn threats() -> bool;
+    fn world();
+    fn market();
+    fn fire();
+    fn promise_day() -> i32;
+    fn judge();
+    fn homes();
+    fn peers();
+    fn release_day() -> u32;
+    fn chronicle();
+    fn polity();
     fn plea_count() -> i32;
     fn plea_day(index: i32) -> i32;
     fn plea_mood(index: i32) -> i32;
@@ -28,7 +45,7 @@ unsafe extern "C" {
     fn lapse(stage: i32, penalty: i32);
     fn deadline() -> i32;
     fn legacy();
-    fn finish(day: i32);
+
     fn terrain(id: usize) -> i32;
 }
 
@@ -37,7 +54,25 @@ pub extern "C" fn civic_advance(start: i32, days: i32) {
     // All imports are synchronous and bound to the current campaign by the host.
     unsafe {
         for day in start + 1..=start + days {
-            begin(day);
+            // Drain same-day events, including ones inserted by a callback.
+            // Harvest follows phase two and must precede the first later event.
+            let mut phase = begin(day);
+            let mut pending = true;
+            while phase >= 0 {
+                let harvest = pending && phase > 2;
+                pending &= !harvest;
+                phase = dispatch(harvest);
+            }
+            provision(pending);
+            society();
+            governance();
+            let flags = economy();
+            if flags & 1 != 0 { realm(); }
+            // A change in the realm can create the first threat today.
+            if threats() { world(); }
+            if flags & 2 != 0 && day % 8 == 0 { market(); }
+            if flags & 4 != 0 { fire(); }
+            if flags & 8 != 0 && day == promise_day() { judge(); }
             for i in 0..plea_count() {
                 let elapsed = day - plea_day(i);
                 if elapsed != 360 && (elapsed != 720 || household(i)) {
@@ -98,7 +133,15 @@ pub extern "C" fn civic_advance(start: i32, days: i32) {
                     legacy();
                 }
             }
-            finish(day);
+            homes();
+            if flags & 16 != 0 { peers(); }
+            // Orders issued by the constitution use tomorrow's reservations.
+            let end = release_day();
+            if end & 1 != 0 {
+                if end & 2 != 0 { chronicle(); }
+                polity();
+                homes();
+            }
         }
     }
 }

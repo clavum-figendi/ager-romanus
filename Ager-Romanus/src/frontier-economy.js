@@ -1,3 +1,4 @@
+import {economy} from './economy-engine.js';
 // Municipal food-and-navigation economy, on in every Living-rules campaign; never mutates released content.
 import {townOf} from './towns.js';
 export const ECONOMY_REVISION='frontier-economy-v1';
@@ -43,7 +44,7 @@ const year=w=>Math.floor(w.day/360),season=w=>w.day%360;
 export function navigableEconomyLeg(w,mode){
  const landing=w.map?.tiles?.some(t=>t.building?.progress===100&&t.building.condition>0&&(['landing','harbor'].includes(w.content?.buildings?.[t.building.type]?.role)||t.building.type==='landing'));
  const route=w.routes?.find(r=>r.id===7),routeType=mode==='coast'?'sea':'river';
- return !!landing&&!!route&&route.type===routeType&&route.open&&route.condition>0&&route.closedUntil<=w.day&&w.weather!=='storm'&&(mode!=='coast'||(season(w)>=30&&season(w)<=300))&&(mode!=='river'||w.weather!=='dry');
+ return !!landing&&!!route&&route.type===routeType&&!!economy.navigable(w.day,mode==='coast',!!route.open,route.condition,route.closedUntil,w.weather==='storm',w.weather==='dry');
 }
 const commands={sow:['plot'],tend:['plot'],harvest:['plot'],process:['recipe','batches'],husbandry:[],shear:[],slaughter:['species','quantity'],fish:['boat','quantity'],sail:['boat','direction','commodity','quantity'],eat:['commodity','quantity'],ration:['commodity','quantity']};
 export function economySyntax(c){
@@ -86,8 +87,10 @@ export function validateEconomyCommand(w,c){
  if(['eat','ration'].includes(action)&&(!FOODS.has(c.commodity)||!integer(c.quantity,action==='ration'?0:1,100)||h[c.commodity]<c.quantity))return fail('Select a food actually held at the home store (zero suspends a ration).');
  return {ok:true};
 }
-const deliveryLeg=v=>v.kind==='fish'?1:v.boat==='coaster'?3:2;
-const voyageNode=v=>{if(v.kind==='fish')return 'fishing-ground';const end=v.boat==='coaster'?'coast':'river',n=deliveryLeg(v);if(v.leg===0)return v.direction==='buy'?end:'home';if(v.leg===n)return v.direction==='sell'?end:'home';if(v.leg>n)return 'return-passage';return v.leg===1?(v.boat==='coaster'?'roadstead':'towpath-junction'):'coastal-call';};
+const ports=['home','river','coast','fishing-ground','return-passage','roadstead','towpath-junction','coastal-call'];
+const voyage=v=>economy.voyage(v.leg,v.kind==='fish',v.boat==='coaster',v.direction==='buy');
+const deliveryLeg=v=>voyage(v)>>>16;
+const voyageNode=v=>ports[voyage(v)&15];
 export function executeEconomyCommand(w,c){
  const valid=validateEconomyCommand(w,c);if(!valid.ok)return valid;
  const e=w.economy,a=c.type.slice(8),p=e.plots[c.plot],h=e.stores.home;
@@ -104,8 +107,8 @@ export function executeEconomyCommand(w,c){
  if(a==='fish'||a==='sail'){
   const b=e.boats.find(x=>x.id===c.boat),id=e.nextId++,remote=b.mode,freight=a==='fish'?4:remote==='coast'?8:5;
   e.cash.home-=freight;e.cash.carriers+=freight;b.mission=id;
-  const v={id,boat:b.id,kind:a,commodity:a==='fish'?'fish':c.commodity,quantity:c.quantity,direction:a==='fish'?'catch':c.direction,leg:0,node:'home',due:w.day+(a==='fish'?2:remote==='river'?(c.direction==='buy'?2:4):3),status:'moving',payment:0,delivered:false};
-  v.node=voyageNode(v);
+  const v={id,boat:b.id,kind:a,commodity:a==='fish'?'fish':c.commodity,quantity:c.quantity,direction:a==='fish'?'catch':c.direction,leg:0,node:'home',due:w.day,status:'moving',payment:0,delivered:false};
+  const step=voyage(v);v.node=ports[step&15];v.due+=(step>>8)&255;
   if(a==='fish'){e.fishRemaining-=c.quantity;e.fishCaught+=c.quantity;e.produced.fish+=c.quantity;}
   else {const source=c.direction==='buy'?remote:'home',buyer=c.direction==='buy'?'home':remote;e.stores[source][c.commodity]-=c.quantity;v.payment=PRICES[c.commodity]*c.quantity;e.cash[buyer]-=v.payment;}
   e.voyages.push(v);
@@ -118,24 +121,27 @@ function consume(e,k,q){e.stores.home[k]-=q;e.eaten[k]+=q;e.meals+=q;}
 export function advanceEconomy(w){
  const e=w.economy;if(!e)return;
  if(w.day!==e.day+1)throw new Error('Economy must advance exactly one authoritative day');e.day=w.day;
- for(const j of e.jobs.filter(j=>j.due<=w.day)){put(e,j.goods);if(j.kind==='husbandry')e.husbandryDue=0;}e.jobs=e.jobs.filter(j=>j.due>w.day);
- const finished=new Set();
+ if(e.jobs.length)e.jobs=e.jobs.filter(j=>{
+  if(j.due>w.day)return true;
+  put(e,j.goods);if(j.kind==='husbandry')e.husbandryDue=0;return false;
+ });
+ let finished;
  for(const v of e.voyages){
   if(v.due>w.day)continue;
   const b=e.boats.find(b=>b.id===v.boat);
   // Conditions are rechecked before each leg and landing; cargo is never destroyed by a closure.
   if(!navigableEconomyLeg(w,b.mode)){v.status='held';continue;}
-  const stages=deliveryLeg(v);
-  v.leg++;v.status='moving';v.node=voyageNode(v);
-  if(v.leg===stages){
+  v.leg++;v.status='moving';
+  const step=voyage(v);v.node=ports[step&15];
+  if(step&16){
    const dest=v.direction==='sell'?b.mode:'home';e.stores[dest][v.commodity]+=v.quantity;
    if(v.payment)e.cash[v.direction==='buy'?b.mode:'home']+=v.payment;
    v.delivered=true;v.payment=0;
   }
-  if(v.leg<(v.kind==='fish'?1:stages*2)){v.due=w.day+(b.mode==='coast'?3:((v.direction==='buy')===(v.leg<stages)?2:4));continue;}
-  b.mission=null;finished.add(v.id);
+  const delay=(step>>8)&255;if(delay){v.due=w.day+delay;continue;}
+  b.mission=null;(finished??=new Set()).add(v.id);
  }
- e.voyages=e.voyages.filter(v=>!finished.has(v.id));
+ if(finished)e.voyages=e.voyages.filter(v=>!finished.has(v.id));
  if(e.ration){const {commodity:k,quantity:q}=e.ration;consume(e,k,Math.min(q,e.stores.home[k]));}
 }
 function require(ok,why){if(!ok)throw new Error('Invalid frontier economy: '+why);}

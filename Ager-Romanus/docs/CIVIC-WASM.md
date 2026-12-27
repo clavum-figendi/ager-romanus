@@ -13,7 +13,16 @@ Local play, background rehearsal, the shared server and replay use the Rust civi
 | Labor | Crew priority, tie breaking, festival reservations, sowing calendar, physical seed use, field work, forecasts and harvest quantities | The host supplies projects and estate records, tracks crop changes and books produce and taxes. |
 | Checkpoint | Streaming 15-bit LZW compression and decompression, including dictionary resets | The host escapes non-Latin characters, transfers text in blocks and manages storage and journal recovery. |
 
-This is a partial migration. JavaScript still owns the town, creation and content, event dispatch, command handling, case scripts, parts of government, logistics and society, validation, persistence, hashing, rendering, sound, user interface and networking. The native CLI does not run civic v7 independently.
+Rust also controls the civic day sequence. It drains due events, places harvest relative to those events, then calls the appropriate daily systems in order. The host still implements individual event handlers and several of the systems.
+
+| Additional module | Rust responsibilities | Host boundary |
+| --- | --- | --- |
+| Economy | Republican and Julian civil dates, local weather and moisture, river levels, market, maintenance and voyage calculations | Selects inputs, mutates world records and formats reports |
+| Landscape and picking | Terrain heights, ground colors and patches, regional pathfinding, label placement, overlay classification, Canvas camera math and terrain ray bounds | Supplies map data and regional masks, builds scenes and materials, performs exact triangle tests and draws via Three or Canvas |
+| Panel and client | Multiplayer panel HTML, handshake decisions, connection state, cancellation, heartbeat eligibility and region header checks | Escapes text, stores credentials, performs fetch and validates detailed records |
+| Region | Request routing, regional clock and shipment scheduling | Handles HTTP, authentication, commands and persistent state |
+
+The migration remains partial. JavaScript owns the world, generation and content, command handlers, case scripts, parts of government, logistics and society, validation, persistence, hashing, audio, most UI and browser input. The native CLI cannot run civic v7 independently.
 
 The new simulations are in `rust/ager-core/src`. The standalone modules are compiled from the same Rust sources that native tests exercise. The original civic clock lives in `rust/ager-wasm/src/civic.rs`. The page and its worker bundle the modules for offline play. Each realm compiles them on demand. A running fight owns its own linear memory. A weak reference allows reuse between fights until collection. The routing graph caches only the latest index. Its urban search uses generation stamps, so a five-step delivery does not require clearing an entire town. Costs and predecessors use the original directional tie ordering.
 
@@ -38,9 +47,9 @@ npm run build
 node tests/governed-town.browser.mjs
 ```
 
-Use `npm run build:simulation` to rebuild combat, households, routing, labor and compression. Use `npm run build:civic` for the small clock. Run the full build before release.
+Use `npm run build:simulation` to rebuild the eleven standalone modules. Use `npm run build:civic` for the small clock. Run the full build before release.
 
-## Version 4.8.0
+## Earlier 4.8.0 labor and checkpoint measurements
 
 The day opens with one construction allocation. Field work and the construction dispatcher use the same reservation. A differential test compares 10,000 seasonal forecasts and 500 construction queues against 4.8.0. The queue uses inline storage for up to 128 sites and grows on demand.
 

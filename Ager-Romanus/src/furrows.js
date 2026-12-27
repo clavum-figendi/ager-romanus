@@ -1,11 +1,12 @@
 import {newContracts} from './contracts.js';
-import {localDay} from './local-weather.js';
+import {economy} from './economy-engine.js';
+import {localDay,fieldMoisture} from './local-weather.js';
 
 export const canTend=w=>!!w?.logistics&&newContracts(w)&&w.options.settlementRevision==='settlement-v6';
 export const tendJobs=w=>w.queue.filter(e=>e.type==='furrow');
 export const practices={mulch:'Spread straw',ditch:'Clear ditches'};
 export const term=8;
-const clamp=n=>Math.min(100,Math.max(0,n));
+
 export function plot(w,id){
  const t=w.map.tiles.find(t=>t.estateId===id);
  return {band:t?.elevation??4,tile:t?.id};
@@ -13,18 +14,13 @@ export function plot(w,id){
 // An index of wetness, not millimetres. Free-draining slopes shed more
 // of each shower. Estimate the starting bed, then track actual days on site.
 export function balance(value,band,day){
- return clamp(value+Math.floor(day.rain*(14-band)/12)-Math.max(0,day.loss+(band>=6?2:band<=2?-1:0)));
+ return economy.balance(value,band,day.rain,day.loss);
 }
-export function moisture(w,band){
- let value=62-3*band+({rain:16,storm:20,dry:-17}[w.weather]??0);
- for(let d=Math.max(0,w.day-9);d<=w.day;d++)value=balance(value,band,localDay(w,d));
- return value;
-}
+export const moisture=fieldMoisture;
 export function dayWork(data,band,day){
  const water=balance(data.water,band,day);
  if(data.elapsed<0)return {...data,water,elapsed:data.elapsed+1};
- const useful=data.task==='mulch'?water<45:water>58;
- const points=day.frost?0:useful?2:water>=35&&water<=65?1:0;
+ const points=economy.points(water,!!day.frost,data.task==='mulch');
  return {...data,water,score:data.score+points,elapsed:data.elapsed+1};
 }
 export function estimate(w,id,task,delay=0){

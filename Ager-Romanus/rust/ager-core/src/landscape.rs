@@ -404,3 +404,104 @@ pub fn patches(id: u32, x: f64, z: f64, cos: f64, sin: f64) {
         }
     })
 }
+
+// Layer classes index renderer-specific palettes. Road reach is the same
+// Manhattan distance as the original road-by-parcel scan, capped at four.
+#[unsafe(no_mangle)]
+pub fn overlay(width: usize, mode: u32, canvas: bool) -> *const u8 {
+    SCENE.with_borrow_mut(|s| {
+        if mode == 3 {
+            let d = distance(&s.tiles, width, 1, 4);
+            for (t, steps) in s.tiles.iter_mut().zip(d) {
+                *t = match steps {
+                    0..=1 => 0,
+                    2..=3 => 1,
+                    _ => 2,
+                };
+            }
+        } else {
+            for t in &mut s.tiles {
+                let b = *t;
+                *t = match mode {
+                    1 => b & 3,
+                    2 => (b & 2 != 0) as u8,
+                    4 => match b & 7 {
+                        1 => 1,
+                        2 => 2,
+                        _ if canvas && b & 8 != 0 => 3,
+                        3 => 4,
+                        4 if !canvas => 5,
+                        _ => 0,
+                    },
+                    5 => {
+                        if b & 2 != 0 {
+                            2
+                        } else {
+                            b & 1
+                        }
+                    }
+                    _ => 0,
+                };
+            }
+        }
+        s.tiles.as_ptr()
+    })
+}
+#[unsafe(no_mangle)]
+pub fn camera_reset(width: f64, height: f64, w: f64, h: f64) {
+    let fit = ((width - 60.) / ((w + h) * 36. + 60.)).min((height - 130.) / ((w + h) * 18. + 90.));
+    let zoom = (fit * 1.32).clamp(0.34, 1.25);
+    SCENE.with_borrow_mut(|s| {
+        s.params[..3].copy_from_slice(&[
+            width * 0.5 - (w - h) * 18. * zoom,
+            height * 0.5 - (w + h) * 9. * zoom + 15.,
+            zoom,
+        ])
+    });
+}
+#[unsafe(no_mangle)]
+pub fn camera_zoom(x: f64, y: f64, zoom: f64, ax: f64, ay: f64, factor: f64) {
+    let a = (ax - x) / (36. * zoom);
+    let b = (ay - y) / (18. * zoom);
+    let u = (a + b) / 2.;
+    let v = (b - a) / 2.;
+    let next = (zoom * factor).clamp(0.2, 2.8);
+    SCENE.with_borrow_mut(|s| {
+        s.params[..3].copy_from_slice(&[
+            x + (ax - (x + (u - v) * 36. * next)),
+            y + (ay - (y + (u + v) * 18. * next)),
+            next,
+        ])
+    });
+}
+#[unsafe(no_mangle)]
+pub fn pick_tile(x: f64, y: f64, zoom: f64, sx: f64, sy: f64, w: f64, h: f64) -> i32 {
+    let a = (sx - x) / (36. * zoom);
+    let b = (sy - y) / (18. * zoom);
+    let u = ((a + b) / 2. + 1e-10).floor();
+    let v = ((b - a) / 2. + 1e-10).floor();
+    if u >= 0. && v >= 0. && u < w && v < h {
+        (v * w + u) as i32
+    } else {
+        -1
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn capped_distance_does_not_wrap_rows() {
+        assert_eq!(
+            distance(&[0, 0, 1, 0, 0, 0], 3, 1, 4),
+            vec![2, 1, 0, 3, 2, 1]
+        );
+    }
+    #[test]
+    fn plateau_is_open_only_at_a_gap() {
+        let mut map = [PRESENT | HILL; 9];
+        map[4] = PRESENT;
+        assert!(!plateau(&map, 3)[4]);
+        map[1] = PRESENT;
+        assert!(plateau(&map, 3)[4]);
+    }
+}

@@ -1,3 +1,4 @@
+import {layerClasses,foodShare,canvasPick,initialCamera,zoomCamera} from './landscape-engine.js';
 import {signals,network} from './signals.js';
 import {paintNaturalGround} from './natural-terrain.js';
 import {battleScene} from './encounter.js';
@@ -26,9 +27,8 @@ export function unproject(x,y,camera=IDENTITY) {
 }
 export function pickTile(sx,sy,map,camera) {
   if(!map)return null;
-  const p=unproject(sx,sy,camera),x=Math.floor(p.x+1e-10),y=Math.floor(p.y+1e-10);
-  if(x<0||y<0||x>=map.width||y>=map.height)return null;
-  return map.tiles[y*map.width+x]?.id??null;
+  const id=canvasPick(sx,sy,map,camera??IDENTITY);
+  return id<0?null:map.tiles[id]?.id??null;
 }
 export function tileScreen(id,map,camera) {
   if(id===null||!map)return null;
@@ -1170,17 +1170,13 @@ export class Renderer {
     const {width:w,height:h}=this.world.map;
     // Start close enough to read roofs and people. The outer countryside can
     // extend beyond the viewport; one wheel gesture reveals the whole estate.
-    const fit=Math.min((this.width-60)/((w+h)*36+60),(this.height-130)/((w+h)*18+90));
-    const zoom=clamp(fit*1.32,.34,1.25);
-    this.camera={zoom,x:this.width*.5-(w-h)*18*zoom,y:this.height*.5-(w+h)*9*zoom+15};
+    this.camera=initialCamera(this.width,this.height,w,h);
     this.dirty=true;
   }
   zoomAt(factor,anchor) {
     if(!Number.isFinite(factor)||factor<=0)return;
     if(factor<1&&this.camera.zoom<=.20001&&this.crossScale?.())return;
-    const before=unproject(anchor.x,anchor.y,this.camera),next=clamp(this.camera.zoom*factor,.2,2.8);
-    this.camera.zoom=next;
-    const after=project(before.x,before.y,this.camera);this.camera.x+=anchor.x-after.x;this.camera.y+=anchor.y-after.y;this.dirty=true;
+    zoomCamera(this.camera,anchor,factor);this.dirty=true;
   }
   zoomBy(factor) {this.zoomAt(factor,{x:this.width*.5,y:this.height*.5});}
   updateHover(p) {
@@ -1491,23 +1487,21 @@ export class Renderer {
   }
   drawOverlay(ctx) {
     const map=this.world.map,mode=this.overlay;
-    const roadTiles=this.roads;
-    // Cohorts have no parcel addresses. Show the real population-weighted
-    // settlement average on housing only; do not invent a soil-based census.
-    const cohorts=this.world.cohorts||[],population=cohorts.reduce((sum,c)=>sum+c.count,0);
-    const foodAccess=population?clamp(cohorts.reduce((sum,c)=>sum+c.count*c.food,0)/population/100,0,1):null;
-    for(const tile of map.tiles) {
-      let color;
-      if(mode==='ownership')color=tile.owner==='sacred'?'rgba(162,128,190,.35)':tile.owner==='private'?'rgba(208,141,74,.34)':'rgba(92,151,166,.27)';
-      else if(mode==='food') {
-        const residential=['housing','house','villa','insula'].includes(tile.building?.type);
-        color=residential&&foodAccess!==null?`rgba(${Math.round(213-foodAccess*171)},${Math.round(94+foodAccess*33)},${Math.round(foodAccess*186)},.4)`:'rgba(204,201,159,.12)';
-      } else if(mode==='access') {
-        let distance=30;for(const r of roadTiles)distance=Math.min(distance,Math.abs(r.x-tile.x)+Math.abs(r.y-tile.y));
-        color=distance<=1?'rgba(91,166,147,.34)':distance<=3?'rgba(212,183,90,.33)':'rgba(168,100,83,.30)';
-      } else if(mode==='resources')color=tile.terrain==='forest'?'rgba(65,128,88,.43)':tile.terrain==='hill'?'rgba(155,141,180,.43)':tile.building?.type==='mine'?'rgba(92,111,135,.43)':tile.terrain==='field'?'rgba(219,183,79,.40)':'rgba(204,201,159,.14)';
-      else if(mode==='density')color=tile.building&&['housing','house','villa','insula'].includes(tile.building.type)?'rgba(194,113,74,.48)':tile.building?'rgba(211,179,100,.36)':'rgba(96,153,144,.18)';
-      if(color)parcel(ctx,tile.x+.025,tile.y+.025,.95,.95,color);
+    const colors={
+      ownership:['rgba(92,151,166,.27)','rgba(208,141,74,.34)','rgba(162,128,190,.35)'],
+      access:['rgba(91,166,147,.34)','rgba(212,183,90,.33)','rgba(168,100,83,.30)'],
+      resources:['rgba(204,201,159,.14)','rgba(65,128,88,.43)','rgba(155,141,180,.43)','rgba(92,111,135,.43)','rgba(219,183,79,.40)'],
+      density:['rgba(96,153,144,.18)','rgba(211,179,100,.36)','rgba(194,113,74,.48)']
+    };
+    if(mode==='food'){
+      const f=foodShare(this.world),empty='rgba(204,201,159,.12)';
+      colors.food=[empty,f===null?empty:`rgba(${Math.round(213-f*171)},${Math.round(94+f*33)},${Math.round(f*186)},.4)`];
+    }
+    const palette=colors[mode];if(!palette)return;
+    const classes=layerClasses(map,mode,true);
+    for(let i=0;i<map.tiles.length;i++){
+      const tile=map.tiles[i];
+      parcel(ctx,tile.x+.025,tile.y+.025,.95,.95,palette[classes[i]]);
     }
   }
   setPhotoMode(on) { this.photoMode=on;this.dirty=true; }

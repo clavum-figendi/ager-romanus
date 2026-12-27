@@ -24,3 +24,23 @@ for (const indexed of [true, false]) test('terrain picking matches Three across 
     }
   }
 });
+
+test('disposing a visited landscape frees its index without invalidating another one',()=>{
+ const material=new THREE.MeshBasicMaterial({side:THREE.DoubleSide});
+ const make=()=>{
+  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(128,96,128,96),material);
+  mesh.updateMatrixWorld();
+  accelerateTerrain(mesh);
+  return mesh;
+ };
+ const a=make(),b=make();
+ const ray=new THREE.Raycaster(new THREE.Vector3(0,0,5),new THREE.Vector3(0,0,-1));
+ const check=mesh=>{
+  const actual=[],expected=[];
+  mesh.raycast(ray,actual);
+  THREE.Mesh.prototype.raycast.call(mesh,ray,expected);
+  assert.deepEqual(actual.map(h=>h.faceIndex),expected.map(h=>h.faceIndex));
+ };
+ check(a);check(b);a.geometry.dispose();check(b);check(a);
+ a.geometry.dispose();b.geometry.dispose();material.dispose();
+});

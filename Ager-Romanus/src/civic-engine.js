@@ -24,14 +24,22 @@ export function civicHost() {
   let host = null;
   const imports = {};
   for (const name of [
-    'begin', 'finish', 'plea_count', 'plea_day', 'plea_mood', 'household', 'reversed', 'recall',
+    'plea_count', 'plea_day', 'plea_mood', 'household', 'reversed', 'recall',
     'note_count', 'balance', 'due', 'treasury', 'settle', 'games_due', 'family_wealth',
     'games_warning', 'games_fine', 'speech', 'watch', 'morale', 'has_case', 'hearing',
     'unanswered', 'lapse', 'deadline', 'legacy',
   ]) imports[name] = (...args) => host[name](...args);
 
+  // Fixed-arity calls avoid a rest array for every stage of every day.
+  imports.begin = day => host.begin(day);
+  imports.dispatch = harvest => host.dispatch(harvest);
+  imports.provision = pending => host.provision(pending);
+  for(const name of ['society','governance','economy','realm','threats','world','market','fire',
+    'promise_day','judge','homes','peers','release_day','chronicle','polity']){
+    imports[name] = () => host[name]();
+  }
   // This is the hot import during a street search. Avoid an argument array per tile.
-  imports.terrain = id => terrainCell(host.world.map.tiles[id]);
+  imports.terrain = id => terrainCell(host.town.map.tiles[id]);
   function bind(x) {
     if (!x.civic_advance) return null;
     const engine = {
@@ -42,7 +50,7 @@ export function civicHost() {
       },
       withWorld(w, bindings, apply) {
         if (host || active.has(w)) throw new Error('Already advancing a civic town');
-        host = bindings; host.world = w;
+        host = bindings; host.town = w;
         active.set(w, engine);
         try { return apply(); }
         finally { active.delete(w); host = null; }

@@ -12,8 +12,7 @@
 // Because the engine's year is 360 days and not 365¼, a common year gains five days on the sun, not ten: the pontiffs
 // of the game need the extra month less often than the real ones did, and the drift before 190 starts a little early.
 
-const SOLAR_YEAR = 360;
-const COMMON_YEAR = 355;
+import {economy} from './economy-engine.js';
 /** The market cycle: every eighth day is nundinae. */
 export const NUNDINAE = 8;
 export const INTERCALARIS = 12;
@@ -21,62 +20,20 @@ export const INTERCALARIS = 12;
 export const CIVIL_MONTHS = Object.freeze(['March', 'April', 'May', 'June', 'Quinctilis', 'Sextilis', 'September', 'October', 'November', 'December', 'January', 'February', 'Intercalaris', 'Intercalaris prior', 'Intercalaris posterior']);
 /** The months' own names, in the order of CIVIL_MONTHS. */
 export const LATIN_MONTHS = Object.freeze(['Martius', 'Aprilis', 'Maius', 'Iunius', 'Quinctilis', 'Sextilis', 'September', 'October', 'November', 'December', 'Ianuarius', 'Februarius', 'Intercalaris', 'Intercalaris prior', 'Intercalaris posterior']);
-const LENGTHS = Object.freeze([31, 29, 31, 29, 31, 29, 29, 31, 29, 29, 29, 28]);
-/** Caesar’s months, from 1 January 45. */
-const JULIAN_LENGTHS = Object.freeze([31, 30, 31, 30, 31, 31, 30, 31, 30, 31, 31, 28]), JULIAN_YEAR = 365;
-// [year BCE, days the civil calendar runs ahead of the sun]. Before the Hannibalic war and between 146 and 64 it is
-// taken to be in step, which the sources neither prove nor contradict.
-const AHEAD = Object.freeze([[214, 0], [190, 119], [168, 74], [146, 0], [64, 0], [47, 80]]);
-/** From March 45 BCE the year is Caesar's: in step with the sun, in months of their true length. January and February 45, which close the long year 46 here, are his too. */
-const JULIAN_FROM = 45;
-
-/** Where the sources put the calendar in a given year: days ahead of the sun. */
-export function aheadTarget(yearBCE) {
-  if (yearBCE >= AHEAD[0][0] || yearBCE <= JULIAN_FROM) return 0;
-  const i = AHEAD.findIndex(([y]) => y < yearBCE), [y0, a0] = AHEAD[i - 1] ?? AHEAD.at(-1), [y1, a1] = AHEAD[i] ?? AHEAD.at(-1);
-  return y0 === y1 ? a0 : Math.round(a0 + (a1 - a0) * (y0 - yearBCE) / (y0 - y1));
+export const aheadTarget = year => economy.ahead_target(year);
+const buffer = new Int32Array(economy.memory.buffer, economy.civil(0,240,false),9);
+/** The Rust engine owns a single nine-word scratch record. Each caller gets
+ * an independent date, including the original sign of the first Kalends. */
+export function civil(dayIndex,startYearBCE=240,even=false){
+  economy.civil(dayIndex,startYearBCE,!!even);
+  const yearBCE=buffer[0],kalends=buffer[1]===0&&yearBCE===startYearBCE?-0:buffer[1];
+  return {yearBCE,kalends,days:buffer[2],added:buffer[3],ahead:buffer[4],of:buffer[5],
+    julian:yearBCE<=45,month:buffer[6],day:buffer[7],length:buffer[8]};
 }
-
-/** Days added to the civil year that begins in March of this year BCE, given how far ahead the calendar stands and how many months have been put in so far. */
-function added(yearBCE, ahead, count, even) {
-  if (yearBCE <= JULIAN_FROM) return SOLAR_YEAR - COMMON_YEAR;
-  if (yearBCE === 47) return 23;                       // the intercalation of February 46
-  if (yearBCE === 46) return even ? 67 : 69;                       // Caesar's two extra months, between November and December
-  return ahead + SOLAR_YEAR - COMMON_YEAR - aheadTarget(yearBCE - 1) > 11 ? 22 + count % 2 : 0;
-}
-
-/**
- * The civil date of a day. `kalends` is the day on which the civil year began (the Kalends of March), `days` its
- * length, `added` the days put in, `month` an index into CIVIL_MONTHS, `day` the day of that month from 1, `length`
- * the length of that month, `ahead` how many days the calendar ran ahead of the sun when the year began, `of` the
- * day of the civil year from 0, and `yearBCE` the year in which that March fell.
- */
-export function civil(dayIndex, startYearBCE = 240, even = false) {
-  let yearBCE = startYearBCE, ahead = aheadTarget(startYearBCE), kalends = -ahead, count = 0, extra = added(yearBCE, ahead, count, even);
-  while (dayIndex >= kalends + COMMON_YEAR + extra) {
-    kalends += COMMON_YEAR + extra; ahead += SOLAR_YEAR - COMMON_YEAR - extra; if (extra === 22 || extra === 23) count++;
-    yearBCE--; extra = added(yearBCE, ahead, count, even);
-  }
-  const of = dayIndex - kalends, julian = yearBCE <= JULIAN_FROM, date = { yearBCE, kalends, days: COMMON_YEAR + extra, added: julian ? 0 : extra, ahead: julian ? 0 : ahead, of, julian };
-  // `even`: the older rules, shared with the Rust core, count Caesar’s year in twelve months of thirty days.
-  if (julian && even) return { ...date, month: Math.floor(of / 30), day: of % 30 + 1, length: 30 };
-  if (julian) {
-    // The farming year has 360 days and Caesar’s 365: five dates in the year are passed over, evenly spread, and every month keeps its true length.
-    let rest = Math.floor(of * JULIAN_YEAR / SOLAR_YEAR), month = 0; while (rest >= JULIAN_LENGTHS[month]) rest -= JULIAN_LENGTHS[month++];
-    return { ...date, month, day: rest + 1, length: JULIAN_LENGTHS[month] };
-  }
-  // February stops after the Terminalia (or a day later) and the 27-day month takes its place and its last days.
-  const months = LENGTHS.map((n, m) => [m, m === 11 && extra && extra < 60 ? extra + 1 : extra === 69 && m === 10 ? 31 : n]);
-  if (extra > 60) months.splice(9, 0, [13, 33], [14, 34]); else if (extra) months.push([INTERCALARIS, 27]);
-  let rest = of;
-  for (const [month, length] of months) { if (rest < length) return { ...date, month, day: rest + 1, length }; rest -= length; }
-  throw new Error('Civil date out of range');
-}
-
 /** Day and month in English, as the reports of a campaign write them; the year too when the day is most of a year away. */
 export function dayText(w, day) { const c = civil(day, w.startYearBCE); return `${c.day} ${CIVIL_MONTHS[c.month].replace(/ \(.*/, '')}${Math.abs(day - w.day) > 300 ? ` ${yearLabel(civilYear(c))}` : ''}`; }
 /** Length in days of the civil year in which a day falls: what a year's term of office, begun that day, lasts. */
-export const civilYearDays = (dayIndex, startYearBCE, even = false) => civil(dayIndex, startYearBCE, even).days;
+export const civilYearDays = (dayIndex, startYearBCE, even = false) => { economy.civil(dayIndex,startYearBCE,!!even); return buffer[2]; };
 
 /** The day on which the intercalary month begins in the civil year of this day, or −1 when none is put in. */
 export function intercalationDay(dayIndex, startYearBCE) {

@@ -1,3 +1,4 @@
+import {newClient,validRegion} from './client-engine.js';
 import {renderNetwork} from './panel-engine.js';
 import {VERSION,CONTENT_HASH,getContent} from './content.js';
 import {escapeHTML as e,number as n} from './view.js';
@@ -6,14 +7,14 @@ const compatibility={protocol:1,version:VERSION,contentHash:CONTENT_HASH};
 const SESSION='ager-romanus.remote-session';
 export function validateClientView(view,expected=null){
  const invalid=()=>{throw new Error('Invalid server view');},int=(v,max=1000000000)=>Number.isSafeInteger(v)&&v>=0&&v<=max;
- const r=view?.region,o=view?.own;if(!r||!o||!int(o.slot,7)||typeof o.host!=='boolean'||!int(r.day)||typeof r.paused!=='boolean'||![1,2,4,8].includes(r.speed)||!int(r.host,7))invalid();
+ const r=view?.region,o=view?.own;
+ if(!r||!o||typeof o.host!=='boolean'||typeof r.paused!=='boolean'||!validRegion(o.slot,r))invalid();
  const routine=o.routine;if(!routine||typeof routine!=='object'||Array.isArray(routine)||![Object.prototype,null].includes(Object.getPrototypeOf(routine))||Object.keys(routine).sort().join(' ')!=='conserve ration'||typeof routine.ration!=='boolean'||typeof routine.conserve!=='boolean')invalid();
  if(Object.hasOwn(o.city?.options??{},'contractRevision')||Object.hasOwn(view,'contractRevision'))invalid();
  if(Object.hasOwn(o.city?.options??{},'evidenceProfile')||Object.hasOwn(view,'evidenceProfile'))invalid();
  validateWorld(o.city);if(o.city.day!==r.day)invalid();
  if(view.rules!==o.city.options.rules)invalid();
  if(expected&&(Object.keys(expected).some(k=>view[k]!==expected[k])||view.rules!==expected.rules||o.city.contentHash!==expected.contentHash||o.city.version!==expected.version))invalid();
- if(!Array.isArray(r.administrations)||r.administrations.length<2||r.administrations.length>8||!Array.isArray(r.routes)||r.routes.length>28||!Array.isArray(r.contracts)||r.contracts.length>4096||o.slot>=r.administrations.length||r.host>=r.administrations.length)invalid();
  for(const [i,a]of r.administrations.entries())if(a.id!==i||typeof a.name!=='string'||a.name.length>80||typeof a.occupied!=='boolean'||a.connected!==undefined&&typeof a.connected!=='boolean')invalid();
  for(const route of r.routes){if(!int(route.id,27)||!Array.isArray(route.endpoints)||route.endpoints.length!==2||!route.endpoints.every(v=>int(v,r.administrations.length-1)))invalid();for(const k of ['capacity','travelDays','closedUntil','seasonStart','seasonEnd'])if(route[k]!==undefined&&!int(route[k]))invalid();}
  for(const c of r.contracts){
@@ -26,9 +27,12 @@ export function validateClientView(view,expected=null){
  return view;
 }
 export class RemoteSession{
- constructor(world=null){this.url='';this.token='';this.view=null;this.joining=false;this.generation=0;this.compatibility={...compatibility};this.heartbeatTimer=null;if(world)this.setCompatibilityFromWorld(world);}
+ #client;
+ get generation(){return this.#client?.generation()??0;}
+ get joining(){return !!this.#client?.joining();}
+ constructor(world=null){this.url='';this.token='';this.view=null;this.compatibility={...compatibility};this.heartbeatTimer=null;if(world)this.setCompatibilityFromWorld(world);}
  setCompatibilityFromWorld(world){if(this.joining||this.token)throw new Error('Disconnect before changing selected content');validateWorld(world);if(Object.hasOwn(world.options,'contractRevision'))throw new Error('Network contract revisions are unsupported');if(Object.hasOwn(world.options,'evidenceProfile'))throw new Error('Network evidence profiles are unsupported');this.compatibility={protocol:1,version:world.version,contentHash:getContent(world).hash,...(world.options.rules?{rules:world.options.rules}:{})};return {...this.compatibility};}
- startHeartbeat(){clearInterval(this.heartbeatTimer);const generation=this.generation;this.heartbeatTimer=setInterval(()=>{if(generation===this.generation&&this.token)this.request('/heartbeat',{}).catch(()=>{});},10000);this.heartbeatTimer.unref?.();}
+ startHeartbeat(){clearInterval(this.heartbeatTimer);const generation=this.generation;this.heartbeatTimer=setInterval(()=>{if(this.#client?.heartbeat(generation)&&this.token)this.request('/heartbeat',{}).catch(()=>{});},10000);this.heartbeatTimer.unref?.();}
  async heartbeat(){return this.request('/heartbeat',{});}
  async setRoutine(ration,conserve){return this.request('/routine',{ration,conserve});}
  async propose(terms){return this.request('/trade/propose',terms);}
@@ -36,7 +40,11 @@ export class RemoteSession{
  async cancel(id){return this.request('/trade/cancel',{id});}
  async replay(){return this.request('/replay');}
  current(generation){if(generation!==this.generation)throw new Error('Session disconnected or connection cancelled');}
- begin(){if(this.joining)throw new Error('A connection is already in progress');this.generation++;this.joining=true;this.token='';this.view=null;return this.generation;}
+ begin(returning=false){
+  const generation=(this.#client??=newClient()).begin(returning);
+  if(!generation)throw new Error('A connection is already in progress');
+  this.token='';this.view=null;return generation;
+ }
  saved(){try{const d=JSON.parse(sessionStorage.getItem(SESSION));return d&&typeof d.url==='string'&&typeof d.token==='string'?d:null;}catch{return null;}}
  async request(path,body,authenticated=true,session=this){
   const response=await fetch(session.url+path,{method:body===undefined?'GET':'POST',headers:{...(body===undefined?{}:{'Content-Type':'application/json'}),...(authenticated?{Authorization:`Bearer ${session.token}`}:{})},...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(7000),credentials:'omit',redirect:'error'});
@@ -45,29 +53,53 @@ export class RemoteSession{
   if(!response.ok||!data.ok)throw new Error(data.message||'Server rejected the request');return data;
  }
  setURL(url){const parsed=new URL(url);if(!['http:','https:'].includes(parsed.protocol)||parsed.username||parsed.password||parsed.pathname!=='/'||parsed.search||parsed.hash)throw new Error('Use a plain HTTP(S) server origin without credentials or paths.');this.url=parsed.origin;}
- async handshake(session=this){const expected=session.compatibility??this.compatibility,h=await this.request('/hello',undefined,false,session);if(Object.hasOwn(expected,'contractRevision')||Object.hasOwn(h,'contractRevision'))throw new Error('Network contract revisions are unsupported');if(Object.hasOwn(expected,'evidenceProfile')||Object.hasOwn(h,'evidenceProfile'))throw new Error('Network evidence profiles are unsupported');for(const k of new Set([...Object.keys(expected),'rules']))if(h[k]!==expected[k])throw new Error('This server uses a different game, rules, protocol or content version.');}
- async join(url,name){
-  const generation=this.begin();
-  try{
-   try{sessionStorage.setItem(SESSION+'.probe','1');sessionStorage.removeItem(SESSION+'.probe');}catch{throw new Error('Session storage is required to preserve access to your administration.');}
-   this.setURL(url);const session={url:this.url,token:'',compatibility:{...this.compatibility}};await this.handshake(session);this.current(generation);
-   const result=await this.request('/join',{...session.compatibility,name},false,session);this.current(generation);
-   if(typeof result.token!=='string'||!/^[a-f0-9]{64}$/.test(result.token))throw new Error('Invalid server session');
-   session.token=result.token;const view=validateClientView(await this.request('/state',undefined,true,session),session.compatibility);this.current(generation);
-   sessionStorage.setItem(SESSION,JSON.stringify(session));this.token=session.token;this.view=view;this.startHeartbeat();return view;
-  }finally{if(generation===this.generation)this.joining=false;}
+ async handshake(session=this){
+  const expected=session.compatibility??this.compatibility,h=await this.request('/hello',undefined,false,session);
+  const unsupported=k=>Object.hasOwn(expected,k)||Object.hasOwn(h,k);
+  const same=Object.keys(expected).every(k=>h[k]===expected[k])&&h.rules===expected.rules;
+  const error=(this.#client??=newClient()).compatible(unsupported('contractRevision'),unsupported('evidenceProfile'),same);
+  if(error===1)throw new Error('Network contract revisions are unsupported');
+  if(error===2)throw new Error('Network evidence profiles are unsupported');
+  if(error)throw new Error('This server uses a different game, rules, protocol or content version.');
  }
- async reconnect(){
-  const generation=this.begin();
+ join(url,name){return this.#connect(false,url,name);}
+ reconnect(){return this.#connect(true);}
+ async #connect(returning,url,name){
+  const generation=this.begin(returning);
   try{
-   const saved=this.saved();if(!saved)throw new Error('No session exists in this tab.');if(saved.compatibility&&Object.hasOwn(saved.compatibility,'contractRevision'))throw new Error('Network contract revisions are unsupported');if(saved.compatibility&&Object.hasOwn(saved.compatibility,'evidenceProfile'))throw new Error('Network evidence profiles are unsupported');this.setURL(saved.url);const session={url:this.url,token:saved.token,compatibility:{...this.compatibility}};
-   await this.handshake(session);this.current(generation);
-   const view=validateClientView(await this.request('/reconnect',session.compatibility,true,session),session.compatibility);this.current(generation);
-   this.token=session.token;this.view=view;this.startHeartbeat();return view;
-  }finally{if(generation===this.generation)this.joining=false;}
+   let token='';
+   if(returning){
+    const saved=this.saved();if(!saved)throw new Error('No session exists in this tab.');
+    if(saved.compatibility&&Object.hasOwn(saved.compatibility,'contractRevision'))throw new Error('Network contract revisions are unsupported');
+    if(saved.compatibility&&Object.hasOwn(saved.compatibility,'evidenceProfile'))throw new Error('Network evidence profiles are unsupported');
+    url=saved.url;token=saved.token;
+   }else{
+    try{sessionStorage.setItem(SESSION+'.probe','1');sessionStorage.removeItem(SESSION+'.probe');}
+    catch{throw new Error('Session storage is required to preserve access to your administration.');}
+   }
+   this.setURL(url);
+   const session={url:this.url,token,compatibility:{...this.compatibility}};
+   await this.handshake(session);
+   let view;
+   for(;;){
+    const step=this.#client.progress(generation);
+    if(!step)throw new Error('Session disconnected or connection cancelled');
+    if(step===1){
+     const result=await this.request('/join',{...session.compatibility,name},false,session);
+     if(typeof result.token!=='string'||!/^[a-f0-9]{64}$/.test(result.token))throw new Error('Invalid server session');
+     session.token=result.token;
+    }else if(step===2||step===3){
+     const data=await this.request(step===2?'/state':'/reconnect',step===2?undefined:session.compatibility,true,session);
+     view=validateClientView(data,session.compatibility);
+    }else{
+     if(!returning)sessionStorage.setItem(SESSION,JSON.stringify(session));
+     this.token=session.token;this.view=view;this.startHeartbeat();return view;
+    }
+   }
+  }catch(error){this.#client.abort_attempt(generation);throw error;}
  }
  async refresh(){const generation=this.generation,token=this.token;const view=validateClientView(await this.request('/state'),this.compatibility);this.current(generation);if(!token||this.token!==token)throw new Error('Session disconnected');this.view=view;return view;}
- disconnect(){const session={url:this.url,token:this.token};this.generation++;this.joining=false;clearInterval(this.heartbeatTimer);this.heartbeatTimer=null;this.view=null;this.token='';if(session.token)return this.request('/disconnect',{},true,session).catch(()=>null);}
+ disconnect(){const session={url:this.url,token:this.token};(this.#client??=newClient()).disconnect();clearInterval(this.heartbeatTimer);this.heartbeatTimer=null;this.view=null;this.token='';if(session.token)return this.request('/disconnect',{},true,session).catch(()=>null);}
 }
 export function networkPanel(remote,region,setup={}){
  if(!remote.view){

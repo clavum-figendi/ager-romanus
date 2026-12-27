@@ -1,3 +1,4 @@
+import {layerClasses,foodShare} from './landscape-engine.js';
 import {hourTint} from './hour-tint.js';
 import {patrol} from './street-business.js';
 import {signals,network} from './signals.js';
@@ -15,7 +16,7 @@ import {civicFrame} from './city-framing.js';
 import {Renderer as CanvasRenderer} from './renderer.js';
 import {nearTown} from './travellers.js';
 import {feriaOn} from './house.js';
-import {clamp,renderBudget,sceneSignature,terrainHeights,heightAt,placementHint,visualFor,isRoad,snowDepth,skyOf} from './scene-model.js';
+import {clamp,renderBudget,sceneSignature,terrainHeights,heightAt,placementHint,visualFor,snowDepth,skyOf} from './scene-model.js';
 import {localCulture,localGround,lookFor} from './place-look.js';
 import {buildHorizon} from './scene-horizon.js';
 import {createMaterials,createGeometries} from './scene-materials.js';
@@ -271,15 +272,26 @@ export class Renderer{
  setCustomOverlay(cells){if(cells!==null&&(!Array.isArray(cells)||cells.length>16384||cells.some(c=>!Number.isSafeInteger(c.id)||!/^#[a-fA-F0-9]{6}$/.test(c.color))))throw new Error('Invalid extension overlay');this.customOverlay=cells===null?null:cells.map(c=>({id:c.id,color:c.color}));this.updateOverlay();}
  updateOverlay(){
   if(this.overlayMesh){this.scene.remove(this.overlayMesh);this.overlayMesh.dispose();this.overlayMesh=null;}
-  if(!this.world?.map)return;const map=this.world.map,cells=[],mode=this.overlay,roads=map.tiles.filter(isRoad),cohorts=this.world.cohorts||[],pop=cohorts.reduce((s,c)=>s+c.count,0),food=pop?cohorts.reduce((s,c)=>s+c.count*c.food,0)/pop/100:null;
-  const color=(t)=>{
-   if(mode==='ownership')return t.owner==='private'?'#dc995c':t.owner==='sacred'?'#ac8fcb':'#5ea9af';
-   if(mode==='resources')return ({forest:'#429560',hill:'#a292c5',field:'#e7c55d',water:'#529fb4'})[t.terrain]||'#b5bea1';
-   if(mode==='density')return t.building?visualFor(t.building.type,this.definitions)==='housing'?'#df8353':'#e3bb67':'#67a597';
-   if(mode==='food')return visualFor(t.building?.type,this.definitions)==='housing'&&food!==null?new THREE.Color().lerpColors(new THREE.Color('#d55e00'),new THREE.Color('#2a7fba'),clamp(food,0,1)):null;
-   if(mode==='access'){let d=30;for(const r of roads)d=Math.min(d,Math.abs(r.x-t.x)+Math.abs(r.y-t.y));return d<=1?'#61b29a':d<=3?'#e1c16b':'#be7864';}return null;
-  };
-  for(const t of map.tiles){const c=color(t);if(c)cells.push({t,c});}for(const c of this.customOverlay||[]){const t=map.tiles[c.id];if(t)cells.push({t,c:c.color});}
+  if(!this.world?.map)return;
+  const map=this.world.map,cells=[],mode=this.overlay;
+  if(mode&&mode!=='none'){
+   const colors={
+    ownership:['#5ea9af','#dc995c','#ac8fcb'],
+    resources:['#b5bea1','#429560','#a292c5',null,'#e7c55d','#529fb4'],
+    density:['#67a597','#e3bb67','#df8353'],
+    access:['#61b29a','#e1c16b','#be7864']
+   };
+   if(mode==='food'){
+    const f=foodShare(this.world);
+    colors.food=[null,f===null?null:new THREE.Color().lerpColors(new THREE.Color('#d55e00'),new THREE.Color('#2a7fba'),f)];
+   }
+   const palette=colors[mode],classes=layerClasses(map,mode,false,this.definitions);
+   for(let i=0;i<map.tiles.length;i++){
+    const c=palette[classes[i]];
+    if(c)cells.push({t:map.tiles[i],c});
+   }
+  }
+  for(const c of this.customOverlay||[]){const t=map.tiles[c.id];if(t)cells.push({t,c:c.color});}
   if(cells.length){const mesh=new THREE.InstancedMesh(this.geometries.box,this.overlayMaterial,cells.length),d=new THREE.Object3D();for(let i=0;i<cells.length;i++){const {t,c}=cells[i];d.position.set(t.x+.5,this.ground(t.x+.5,t.y+.5)+.035,t.y+.5);d.scale.set(.95,.012,.95);d.updateMatrix();mesh.setMatrixAt(i,d.matrix);mesh.setColorAt(i,c instanceof THREE.Color?c:new THREE.Color(c));}mesh.renderOrder=10;mesh.frustumCulled=false;this.scene.add(mesh);this.overlayMesh=mesh;}
   this.dirty=true;
  }
