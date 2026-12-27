@@ -122,7 +122,7 @@ function layOut(world) {
   for (let y = 0; y <= H; y++) for (let x = 0; x <= W; x++) { const deep = corner(x, y, (v, i) => Math.min(v ?? Infinity, toLand[i])); if (deep >= 1) heights[y * w1 + x] = Math.min(heights[y * w1 + x], -.05 - .035 * Math.min(6, deep - 1)); }
 
   const inner = (x, z) => { const i = clamp(Math.floor(x), 0, W - 1), j = clamp(Math.floor(z), 0, H - 1), u = clamp(x - i, 0, 1), v = clamp(z - j, 0, 1), k = j * w1 + i, a = heights[k] * (1 - u) + heights[k + 1] * u; return a + (heights[k + w1] * (1 - u) + heights[k + w1 + 1] * u - a) * v; };
-  const edge = (x, z) => { const h = inner(x, z), i = clamp(Math.floor(x), 0, W - 1), j = clamp(Math.floor(z), 0, H - 1), at = j * W + i; return broad[at] ? Math.min(h, -.25 - .05 * toLand[at]) : wet(at) ? .1 : h; };
+  const edge = (x, z) => { const h = inner(x, z), i = clamp(Math.floor(x), 0, W - 1), j = clamp(Math.floor(z), 0, H - 1), at = j * W + i; return broad[at] ? Math.min(h, -.05 - .06 * toLand[at]) : wet(at) ? .1 : h; };
   // Rivers run on beyond the map, by the lowest of the ways that lead outward.
   const mouths = []; for (let side = 0; side < 4; side++) { let run = []; const size = side % 2 ? H : W; for (let u = 0; u <= size; u++) { const [x, y] = u < size ? rim(u, side) : [0, 0], i = y * W + x; if (u < size && wet(i) && !broad[i]) run.push([x + .5, y + .5]); else { if (run.length) mouths.push({ side, at: run[run.length >> 1], wide: Math.min(4, run.length) }); run = []; } } }
   const raw = (x, z) => { const ex = Math.max(-x, x - W, 0), ez = Math.max(-z, z - H, 0), e = Math.hypot(ex, ez); if (!e) return inner(x, z); const k = smooth(0, SEAM, e), real = measured(x, z); if (k >= 1) return real;
@@ -148,5 +148,10 @@ function layOut(world) {
     const d = riverAt(x, z); if (d < 13) { const bank = smooth(-.1, 9, d); h = h < 0 ? h : Math.max(-.12, -.12 * (1 - smooth(-.6, .35, d)) + h * bank * bank + (d > .3 ? .03 : 0)); }
     return h;
   };
-  return { heights, centre, own, broad, rivers, riverAt, scale: place?.scale[0] ?? 50, level: place?.scale[3] ?? 0, coastal: broad.some(Boolean) || !!place && place.near.some(h => h < 0), at: (x, z) => { if (x < 0 || z < 0 || x > W || z > H) return outer(x, z); const h = inner(x, z), i = Math.min(H - 1, z | 0) * W + Math.min(W - 1, x | 0); return broad[i] && toLand[i] > 1.5 ? Math.min(h, -.05 - .06 * toLand[i]) : h; } };
+  return { heights, centre, own, broad, rivers, riverAt, project(lon, lat, from) {
+      // The other way round from tools/build-landforms.mjs: where a real place lies among the parcels of the scene.
+      const k = place.scale[0], X = (lon - from.lon) * 111320 * Math.cos(from.lat * Math.PI / 180) / k, Z = (from.lat - lat) * 111320 / k; let g = 1;
+      for (let i = 0; i < 30; i++) { const x = X / g - place.scale[1], z = Z / g - place.scale[2]; g += (1 + (x * x + z * z) / 108900 - g) * .5; }
+      return [centre.x + X / g - place.scale[1], centre.z + Z / g - place.scale[2]];
+    }, scale: place?.scale[0] ?? 50, level: place?.scale[3] ?? 0, coastal: broad.some(Boolean) || !!place && place.near.some(h => h < 0), at: (x, z) => { if (x < 0 || z < 0 || x > W || z > H) return outer(x, z); const h = inner(x, z), i = Math.min(H - 1, z | 0) * W + Math.min(W - 1, x | 0); return broad[i] && toLand[i] > 1.5 ? Math.min(h, -.05 - .06 * toLand[i]) : h; } };
 }

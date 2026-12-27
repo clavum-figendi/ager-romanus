@@ -154,6 +154,7 @@ import { backgroundReady, inBackground } from './background-client.js';
 import { rehearse } from './combat.js';
 import { loadRelief } from './colony-relief.js';
 import { loadLandform } from './landform.js';
+import { LandNames } from './land-names.js';
 import { dignitas, CHRONICLE, CHRONICLE_REVISION, deedsFor, deedProgress } from './living.js';
 import { almanacDate, almanacForWorld } from './almanac.js';
 import { campaignEvidence } from './evidence-ui.js';
@@ -393,8 +394,34 @@ function passBoundary(move){
  }else try{move();}finally{done();}
  return true;
 }
+// Town and country are one scene where it can be drawn in 3D: the two buttons are two heights of the same view, and beyond
+// the farthest of them lies the painted map of the region. The plain picture keeps its plan of the farms.
+const oneWorld = () => renderer.mode === 'webgl', COUNTRY_SPAN = 58;
+const overCountry = () => viewLevel === 'city' && oneWorld() && (renderer.rig.flight?.goal.span ?? renderer.rig.wish?.span ?? renderer.span) > COUNTRY_SPAN;
+const landNames = new LandNames($('#land-names'), renderer, item => {
+ if (item.select) showRural(item.select);
+ else if (item.neighbour !== undefined) openPanel('region');
+ else if (item.kind === 'town' || item.kind === 'peak') notify(`${item.name}: ${item.note}.`, false, 'region');
+});
+/** Goes to one of the heights the country is seen from. */
+function goScale(level) {
+ if (!oneWorld() || !['city', 'hinterland'].includes(level) || !started) { setViewLevel(level); return; }
+ const away = viewLevel !== 'city' || walking(), high = overCountry(); if (away) setViewLevel('city');
+ noteSight('view', level);
+ if (level === 'hinterland' && (!high || away)) renderer.fly(renderer.countryView(), away ? .01 : 1.7);
+ else if (level === 'city' && (high || away)) { ruralSelection = null; updateRuralInspector(); renderer.fly(renderer.civicView(), away ? .01 : 1.7); }
+ markScale();
+}
+/** A farm or a hamlet, wherever the player asked for it: in the country itself, or on the plan. */
+function showRural(site) {
+ if (!oneWorld()) { setViewLevel('hinterland'); selectRural(site); rural.focusEntity(site); return; }
+ if (viewLevel !== 'city' || walking()) setViewLevel('city');
+ selectRural(site); const m = hinterlandModel(world), tiles = (site.kind === 'hamlet' ? m.estates.filter(e => e.hamlet === site.id) : m.estates.filter(e => e.id === site.id)).map(e => world.map.tiles[e.tile]).filter(Boolean); if (!tiles.length) return;
+ const mean = k => tiles.reduce((n, t) => n + t[k], 0) / tiles.length + .5; renderer.fly({ x: mean('x'), z: mean('y'), span: site.kind === 'hamlet' ? 26 : 13 }, 1.5);
+}
 renderer.crossScale=()=>{
  if(!started||viewLevel!=='city'||walking()||panel||!world?.geography)return false;
+ if(oneWorld())return placeForWorld(world)?passBoundary(()=>setViewLevel('world')):false;
  if(!rural.model?.geo)rural.setWorld(world);
  if(!rural.model?.geo)return false;
  const {center}=renderer.getViewContext(),{X,Z}=townCoordinates(rural.model,world);
@@ -426,20 +453,24 @@ function setAtlasLevel(level) {
   markScale();
 }
 // The four map scales read as one switch: the atlas serves both Region and World, so World is pressed in place of Region.
+let viewSeen = '', countryNow = false;
 function markScale() {
   const outer = viewLevel === 'world' && atlas.level === 'world';
-  for (const b of $$('.scales [data-view-level]')) b.setAttribute('aria-pressed', String(b.dataset.viewLevel === viewLevel && !outer));
+  const at = overCountry() ? 'hinterland' : viewLevel;
+  for (const b of $$('.scales [data-view-level]')) b.setAttribute('aria-pressed', String(b.dataset.viewLevel === at && !outer));
+  document.body.classList.toggle('over-country', at === 'hinterland' && viewLevel === 'city');
   $('.scales [data-action="scale-world"]').setAttribute('aria-pressed', String(outer));
 }
 function selectRural(s) {
-  if (!started || viewLevel !== 'hinterland') return;
+  if (!started || viewLevel !== 'hinterland' && !(oneWorld() && viewLevel === 'city')) return;
   // A village of a subject or allied people: its dealings are with the town's envoys.
   if (s?.kind === 'people') { openPanel('realm:peoples'); return; }
+  if (viewLevel === 'city' && s) { selected = null; renderer.setSelected(null); $('#inspector').hidden = true; }
   ruralSelection = s; rural.selection = s; updateRuralInspector();
 }
 function updateRuralInspector() {
   const box = $('#rural-inspector');
-  box.hidden = !started || viewLevel !== 'hinterland' || !ruralSelection;
+  box.hidden = !started || viewLevel === 'world' || walking() || !ruralSelection;
   if (box.hidden) return;
   const key = JSON.stringify(ruralSelection), open = box.dataset.selection === key && !!box.querySelector('details[open]'), focus = box.contains(document.activeElement) ? document.activeElement.dataset.ruralAction : null, scroll = box.scrollTop;
   box.innerHTML = inspectorHTML(world, ruralSelection); paintIcons(box);
@@ -451,6 +482,13 @@ function updateRuralInspector() {
 window.addEventListener('resize', () => rural.resize());
 const sourceHints = new CivilopediaHints();
 
+function fillRuralFinder() {
+  const m = hinterlandModel(world), select = $('#rural-location'), value = select.value;
+  select.replaceChildren(new Option('Choose estate or hamlet', ''));
+  for (const h of m.hamlets) select.add(new Option(h.name, `hamlet:${h.id}`));
+  for (const a of m.estates) select.add(new Option(a.name, `estate:${a.id}`));
+  select.value = value;
+}
 function setViewLevel(level) { patrolStart=null; clearance=null;
   if (!['city', 'hinterland', 'world'].includes(level)) return;
   if (level !== 'city' && walking()) toggleWalk(false);
@@ -484,13 +522,8 @@ function setViewLevel(level) { patrolStart=null; clearance=null;
   $('#overlay-legend').hidden = !city || $('#overlay').value === 'none';
   $$('[data-view-level]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.viewLevel === level)));
   markScale();
-  if (level === 'hinterland') {
-    const m = hinterlandModel(world), select = $('#rural-location'), value = select.value;
-    select.replaceChildren(new Option('Choose estate or hamlet', ''));
-    for (const h of m.hamlets) select.add(new Option(h.name, `hamlet:${h.id}`));
-    for (const a of m.estates) select.add(new Option(a.name, `estate:${a.id}`));
-    select.value = value;
-  }
+  $('[data-action="farm-plan"]').hidden = level === 'hinterland'; countryNow = false; viewSeen = '';
+  if (level === 'hinterland') fillRuralFinder();
   hideHoverCard(); updateHUD(); updateLandmarks();
 }
 
@@ -1221,7 +1254,7 @@ function placePins() {
 function followGuide() {
   const now = guideNow(); if (!now) return;
   const { step } = now;
-  if (step.view) { setViewLevel(step.view); return; }
+  if (step.view) { goScale(step.view); return; }
   if (!step.tool) { openPanel(step.panel); if (step.panel === 'people') $('.settlers')?.scrollIntoView({ block: 'start' }); return; }
   if (viewLevel !== 'city') setViewLevel('city');
   const ground = markedGround(world, step);
@@ -1307,13 +1340,16 @@ let yearShown = null;
 /** Where the enemy stands on the town map, or where the last fight was; null in peace. */
 function enemyPlace() { const field = renderer.military, band = field?.band; return band ? { x: band.from.x + (band.to.x - band.from.x) * band.progress, z: band.from.z + (band.to.z - band.from.z) * band.progress } : field?.aftermath?.to ?? null; }
 let alertTurn = 0, contactSeen = null;
-function updateLandmarks() {
+/** What stands over the picture and must keep still on it: the bars of the page, measured now and then and not in every picture. */
+let landmarkTiles = null, landmarkBars = [];
+/** `quick`: only the view has moved. */
+function updateLandmarks(quick = false) {
   const nav = $('#city-landmarks');
   nav.hidden = !started || viewLevel !== 'city' || document.body.classList.contains('photo') || walking();
   // While a work is placed only the forum keeps its marker, out of the pointer's way: streets are reckoned from it.
   nav.classList.toggle('placing', !!tool);
   if (nav.hidden) return;
-  const tiles = world.map.tiles.filter(t => ['forum', 'temple', 'granary', 'market', 'landing'].includes(BUILDINGS[t.building?.type]?.role || t.building?.type));
+  const tiles = quick && landmarkTiles ? landmarkTiles : landmarkTiles = world.map.tiles.filter(t => ['forum', 'temple', 'granary', 'market', 'landing'].includes(BUILDINGS[t.building?.type]?.role || t.building?.type));
   const signature = tiles.map(t => `${t.id}:${t.building.type}`).join('/');
   if (nav.dataset.signature !== signature) {
     nav.dataset.signature = signature; nav.replaceChildren();
@@ -1333,11 +1369,11 @@ function updateLandmarks() {
   // It stands a parcel's height over its building, so from far off it does not hang over a neighbour and take his clicks.
   const across = tiles[0] && [0, 1].map(n => renderer.screenForTile(tiles[0].id + (tiles[0].x + 1 < world.map.width ? n : -n)));
   const rise = across?.[0] && across[1] ? Math.min(70, 14 + Math.hypot(across[1].x - across[0].x, across[1].y - across[0].y)) : 70;
-  const placed = [], bars = [$('.scales'), $('#overlay-legend'), $('.lenses'), $('#feed'), $('#dispatch'), $('#goals-card')].filter(Boolean).map(el => el.getBoundingClientRect()).filter(r => r.width && r.top < innerHeight / 2);
-  const under = p => bars.some(bar => p.x > bar.left - 24 && p.x < bar.right + 24 && p.y - rise < bar.bottom + 24);
+  if (!quick) landmarkBars = [$('.scales'), $('#overlay-legend'), $('.lenses'), $('#feed'), $('#dispatch'), $('#goals-card'), $('.rural-finder')].filter(Boolean).map(el => el.getBoundingClientRect()).filter(r => r.width && r.top < innerHeight / 2);
+  const placed = [], far = overCountry(), under = p => landmarkBars.some(bar => p.x > bar.left - 24 && p.x < bar.right + 24 && p.y - rise < bar.bottom + 24);
   for (const b of nav.children) {
     const p = b === foe ? renderer.screenForPoint(at.x, at.z) : renderer.screenForTile(Number(b.dataset.landmark));
-    b.hidden = !p || !!tool && b !== foe && BUILDINGS[world.map.tiles[Number(b.dataset.landmark)]?.building?.type]?.role !== 'forum' || b !== foe && under(p) || p.x < 90 || p.x > innerWidth - 24 || p.y < 110 || p.y > innerHeight - 170 || (b !== foe && placed.some(q => Math.hypot(q.x - p.x, q.y - p.y) < 44));
+    b.hidden = !p || far && b !== foe && BUILDINGS[world.map.tiles[Number(b.dataset.landmark)]?.building?.type]?.role !== 'forum' || !!tool && b !== foe && BUILDINGS[world.map.tiles[Number(b.dataset.landmark)]?.building?.type]?.role !== 'forum' || b !== foe && under(p) || p.x < 90 || p.x > innerWidth - 24 || p.y < 110 || p.y > innerHeight - 170 || (b !== foe && placed.some(q => Math.hypot(q.x - p.x, q.y - p.y) < 44));
     if (p) { b.style.left = `${p.x}px`; b.style.top = `${p.y - (b === foe ? 96 : rise)}px`; }
     if (!b.hidden && b !== foe) placed.push(p);
   }
@@ -1864,7 +1900,7 @@ function startGame(candidate, generation) {
   updateHUD();
   lastSave = performance.now();
   guideAt.key = guideShownAt = null;
-  for (const show of [() => setViewLevel('city'), () => renderer.focusCivic?.(), advanceGuide, paintGuide, warmPreviews]) drawn(show);
+  for (const show of [() => setViewLevel('city'), () => renderer.arrive ? renderer.arrive() : renderer.focusCivic?.(), advanceGuide, paintGuide, warmPreviews]) drawn(show);
   if (!remote.view && backgroundReady()) recovery.ready(world, w => inBackground('save', w));
   if (settings.audio) sound.setEnabled(true).catch(() => notify('Sound could not start. Enable it in Settings.', true));
   watched = ruled() ? marksOf(world) : null; quiet = false; Object.assign(polityState, { open: null, all: false, find: '', kind: 'near', face: null, purpose: null, place: null, budget: 0 });
@@ -2184,8 +2220,7 @@ function renderPanelBody() {
     setHeader('farm','The field survey','Ager · holdings and labour');
     const scroll=body.scrollTop;
     openFields(body,world,fieldState,issue,id=>{
-      closePanel();setViewLevel('hinterland');
-      const site={kind:'estate',id};selectRural(site);rural.focusEntity(site);
+      closePanel();showRural({kind:'estate',id});
     });
     body.scrollTop=scroll;
     return;
@@ -2868,7 +2903,8 @@ async function action(name, el = null) {
     case 'province-remit': if(world.options.scenario===SICILY_ID)issue({type:'logistics.remit',quantity:provincialDuty(world).remaining});break;
     case 'province-ritual': if(world.options.scenario===SICILY_ID)issue({type:'society.ritual',network:'civic',source:'public'});break;
     case 'atlas-city': setViewLevel('city'); break;
-    case 'atlas-hinterland': setViewLevel('hinterland'); break;
+    case 'atlas-hinterland': goScale('hinterland'); break;
+    case 'farm-plan': setViewLevel('hinterland'); break;
     case 'atlas-locate': enterAtlasPlace(atlasPlace(atlas.selected)); break;
     case 'signal-site':
       signalState={tile:Number(el.dataset.station)};
@@ -3180,8 +3216,7 @@ async function action(name, el = null) {
     case 'buy-mules': issue({ type: 'settlement.mules', count: 5 }); break;
     case 'transhumance': issue({ type: 'settlement.transhumance', enabled: el?.dataset.enabled === 'true' }); break;
     case 'estate-gate': {
-      const site={kind:'estate',id:Number(el.dataset.estate)};
-      setViewLevel('hinterland'); selectRural(site); rural.focusEntity(site); break;
+      showRural({kind:'estate',id:Number(el.dataset.estate)}); break;
     }
     case 'war-alert': {
       if (ruled() && world.constitution.raid && !world.constitution.raid.over) { openPanel('raid'); break; }
@@ -3312,7 +3347,7 @@ document.addEventListener('click', ev => {
         renderer.focusTile?.(d.tiles[0]); selectTile(d.tiles[0]);
         $('#inspector').focus({ preventScroll: true });
       } else notify('That has been put right already.');
-    } else if (b.dataset.viewLevel) { if (panel && b.closest('#panel, .panel, #modal')) closePanel(); setViewLevel(b.dataset.viewLevel); }
+    } else if (b.dataset.viewLevel) { if (panel && b.closest('#panel, .panel, #modal')) closePanel(); goScale(b.dataset.viewLevel); }
     else if (b.dataset.action) Promise.resolve(action(b.dataset.action, b)).catch(err => notify(err.message, true));
     else if (b.dataset.flow) { if (started) openFlow(b.dataset.flow, b); else openPanel(b.dataset.open); }
     else if (b.dataset.hub) openHub(b.dataset.hub);
@@ -3388,7 +3423,7 @@ document.addEventListener('change', ev => {
     $('#contract-revision').disabled = el.value === 'classic';
   } else if (el.id === 'rural-location') {
     const [kind, id] = el.value.split(':');
-    if (id !== undefined) { selectRural({ kind, id: kind === 'estate' ? Number(id) : id }); rural.focusEntity(ruralSelection); }
+    if (id !== undefined) { showRural({ kind, id: kind === 'estate' ? Number(id) : id }); }
   } else if (el.id === 'scenario') syncScenarioCards();
   else if (el.id === 'overlay') setOverlay(el.value);
   else if (el.id === 'atlas-location') {
@@ -3687,6 +3722,12 @@ function frame(time) {
   if(started&&viewLevel==='hinterland')rural.setPresentationTime({dayFraction:budget,paused:paused||document.hidden||!!remote.view,reducedMotion:settings.reducedMotion});
   if (viewLevel === 'hinterland' && !document.hidden) rural.present(time);
   updateHour(); updateWalk(); placePins();
+  if (started && viewLevel === 'city' && oneWorld() && !document.hidden) {
+    // Whatever is written over the country moves with it, in the same picture.
+    const { rig } = renderer, at = `${rig.x.toFixed(3)}/${rig.z.toFixed(3)}/${rig.span.toFixed(3)}/${rig.yaw.toFixed(4)}/${rig.pitch.toFixed(4)}`;
+    if (at !== viewSeen) { viewSeen = at; updateLandmarks(true); const wide = overCountry(); if (wide !== countryNow) { countryNow = wide; markScale(); $('.rural-finder').hidden = !wide; $('.works').hidden = wide; $('[data-action="country-relief"]').hidden = true; if (wide) fillRuralFinder(); updateHUD(); } }
+    landNames.setWorld(world); landNames.place({ show: !panel && !tool && !indoors() && !document.body.classList.contains('photo') && (!walking() || !!renderer.walkInfo?.()?.raised), keep: landmarkBars });
+  }
   weatherVeil($('#precipitation'),world,time,settings.reducedMotion||paused,started&&canTend(world)&&viewLevel==='city'&&!document.hidden);
   const signalsVisible = started && !remote.view && viewLevel === 'city' && !document.hidden && !document.body.classList.contains('photo') && !walking();
   if (news.layer.hidden === signalsVisible) news.layer.hidden = !signalsVisible;

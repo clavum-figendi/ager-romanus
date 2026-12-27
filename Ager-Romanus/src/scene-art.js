@@ -60,6 +60,12 @@ void main(){vec3 color=texture2D(atlasMap,atlasUV).rgb*tint;float tile=smoothste
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }`;
+let chance=null;
+/** 256 by 256 numbers drawn once, for the noise of every kind of ground. */
+function chanceMap(){
+ if(chance)return chance;const data=new Uint8Array(65536);let n=2463534242;for(let i=0;i<data.length;i++){n^=n<<13;n^=n>>>17;n^=n<<5;data[i]=n>>>24;}
+ chance=new THREE.DataTexture(data,256,256,THREE.RedFormat);chance.wrapS=chance.wrapT=THREE.RepeatWrapping;chance.magFilter=chance.minFilter=THREE.LinearFilter;chance.needsUpdate=true;return chance;
+}
 /** Pictures are fetched after whatever the page itself needs, so that beginning a campaign does not wait for them. */
 const quietLoader={load(url,done,_,failed){const image=new Image();image.fetchPriority='low';image.onload=()=>done(image);image.onerror=failed;image.src=url;}};
 export function createArtResources(quality,{onChange=()=>{},loadTextures=true,loader=null,culture='italic',ground=null,forge=null}={}){
@@ -101,7 +107,7 @@ export function createArtResources(quality,{onChange=()=>{},loadTextures=true,lo
  const regionalGrass=ground?load(ground,THREE.SRGBColorSpace,true):grass;
  // Ground map (city-art townGroundMap): red = building shade, green = trampled earth; redrawn per landscape.
  const shadeCanvas=typeof document!=='undefined'?document.createElement('canvas'):null,groundShade=new THREE.Texture(shadeCanvas);if(shadeCanvas){shadeCanvas.width=shadeCanvas.height=1;}groundShade.flipY=false;maps.groundShade=groundShade;
- const groundUniforms={roadMap:{value:gravel},paved:{value:0},sunDirection:{value:new THREE.Vector3(-.93,1.25,.32).normalize()},townShade:{value:groundShade},townSize:{value:new THREE.Vector2(1,1)},landTint:{value:new THREE.Vector3(1,1,1)},earthTone:{value:new THREE.Vector3(.57,.49,.375)},rockTone:{value:new THREE.Vector3(.8,.77,.69)},arid:{value:0},altRock:{value:new THREE.Vector2(50,60)}};
+ const groundUniforms={chance:{value:chanceMap()},roadMap:{value:gravel},paved:{value:0},sunDirection:{value:new THREE.Vector3(-.93,1.25,.32).normalize()},townShade:{value:groundShade},townSize:{value:new THREE.Vector2(1,1)},landTint:{value:new THREE.Vector3(1,1,1)},earthTone:{value:new THREE.Vector3(.57,.49,.375)},rockTone:{value:new THREE.Vector3(.8,.77,.69)},arid:{value:0},altRock:{value:new THREE.Vector2(50,60)}};
  // Terrain transitions use semantic neighbour boundaries, never random parcel
  // colours. The source bitmap is sampled in world space across tile edges.
  const terrainVertex=vertex.replace('attribute vec2 uv1;','attribute vec2 uv1;attribute vec4 edges;varying vec4 edgeMask;varying float slope;').replace('atlasUV=uv;','slope=1.-normal.y;edgeMask=edges;atlasUV=uv;');
@@ -125,7 +131,9 @@ uniform float season;uniform float snow;uniform vec3 landTint;uniform vec3 earth
 uniform sampler2D roadMap;uniform float paved;
 float tAlt=0.;
 float tHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-float tNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(tHash(i),tHash(i+vec2(1.,0.)),f.x),mix(tHash(i+vec2(0.,1.)),tHash(i+vec2(1.,1.)),f.x),f.y);}
+// One look into a square of chance numbers does the work of four; the ground asks some forty times for every dot.
+uniform sampler2D chance;
+float tNoise(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return textureLod(chance,(i+f+.5)/256.,0.).r;}
 float tFbm(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*tNoise(p);p=p*2.03+17.1;a*=.5;}return v;}
 vec3 terrainColor(vec2 p,vec4 edgeMask){
  vec2 f=fract(p+vec2(.0001));float border=min(min(mix(1.,f.x,edgeMask.x),mix(1.,1.-f.x,edgeMask.y)),min(mix(1.,f.y,edgeMask.z),mix(1.,1.-f.y,edgeMask.w)));float a=smoothstep(0.,.2,border);

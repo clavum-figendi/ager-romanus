@@ -9,6 +9,7 @@ import {createAir,STILL} from './scene-air.js';
 import {Rig,FOV,FARTHEST,distanceFor,naturalPitch} from './camera-rig.js';
 import {shapeLand,loadLandform} from './landform.js';
 import {buildCountry} from './country-land.js';
+import {namesOf} from './land-names.js';
 import {Pace} from './pace.js';
 import {createCompany,COMPANY_REACH} from './street-company.js';
 import {createWalk} from './scene-walk.js';
@@ -218,6 +219,12 @@ export class Renderer{
  fly(to,seconds){if(this.reducedMotion||!this.visible){this.rig.set({...to,pitch:to.pitch??(to.span?naturalPitch(to.span):undefined)});this.updateCamera();return Promise.resolve(true);}const arrived=this.rig.fly(to,seconds);this.scheduleFrame();return arrived;}
  resetCamera(){if(!this.world)return;const m=this.world.map;this.rig.bounds={x0:-46,z0:-46,x1:m.width+46,z1:m.height+46};this.rig.set({x:m.width*.5,z:m.height*.5,yaw:Math.PI/4,span:this.fitSpan(),pitch:.62});this.updateCamera();}
  civicView(){const f=civicFrame(this.world.map,this.width,this.height,this.definitions),span=(this.width>900?f.span*.82:f.span)*.94;return{x:f.center.x,z:f.center.z,yaw:Math.PI/4,span,pitch:naturalPitch(span)};}
+ countryView(){const m=this.world.map,wide=this.width/this.height;return{x:m.width*.5,z:m.height*.5,span:clamp(112/Math.min(1.25,Math.max(.62,wide)),96,170),yaw:this.yaw,pitch:.6};}
+ /** The first sight of a town: from the sea or the hills down to its forum. A slow chip stands there at once. */
+ arrive(){
+  const to=this.civicView();if(this.reducedMotion||this.software||this.pace.level>3){this.focusCivic();return Promise.resolve(true);}
+  this.rig.set({x:to.x,z:to.z,span:210,yaw:to.yaw-1.15,pitch:.24});this.updateCamera();return this.fly({...to,level:true},6.5);
+ }
  focusCivic(){if(!this.world)return;this.rig.set(this.civicView());this.updateCamera();}
  zoomBy(factor,at=null){if(!Number.isFinite(factor)||factor<=0)return;if(factor<1&&(this.rig.wish?.span??this.span)>=FARTHEST-.5&&this.crossScale?.())return;this.rig.zoom(factor,at&&this.landHit(at),!this.reducedMotion);if(this.reducedMotion)this.updateCamera();else this.scheduleFrame();}
  setWorld(world){
@@ -261,7 +268,7 @@ export class Renderer{
   // The country beyond the map changes only with the place: its shape is kept while the town is built anew within it.
   const country=[this.world.geography?.placeId,this.world.geography?.like,this.world.map.width,this.world.map.tiles.reduce((h,t,i)=>t.terrain==='water'?(h*31+i)|0:h,7)].join('/');
   if(country!==this.countryKey||this.countryArt!==this.art){this.countryKey=country;this.countryArt=this.art;if(this.country){this.scene.remove(this.country.group);this.retire(this.country);}
-   this.country=buildCountry(this.world,shape,look,{land:this.art.materials.land,sea:this.art.materials.sea,paintedTrees:this.art.materials.paintedTrees},{rich:this.budget!=='economy'&&!globalThis.matchMedia?.('(pointer:coarse)').matches});this.scene.add(this.country.group);}
+   this.country=buildCountry(this.world,shape,look,{land:this.art.materials.land,sea:this.art.materials.sea,paintedTrees:this.art.materials.paintedTrees},{rich:this.budget!=='economy'&&!globalThis.matchMedia?.('(pointer:coarse)').matches,towns:namesOf(this.world,shape).filter(n=>n.kind==='town'&&Math.hypot(n.x-shape.centre.x,n.z-shape.centre.z)<430)});this.scene.add(this.country.group);}
   this.rebuildActivity();
  }
  /** Sun and sky follow the season and the day's weather: a high white summer sun, a low pale winter one, grey light under rain. */
@@ -284,7 +291,7 @@ export class Renderer{
   }
   this.touch(1);
  }
- screenFor(x,y,z){const v=new THREE.Vector3(x,y,z).project(this.eye);if(this.walk&&v.z>1)return{x:-1e6,y:-1e6};return{x:(v.x+1)/2*this.width,y:(1-v.y)/2*this.height};}
+ screenFor(x,y,z){const v=new THREE.Vector3(x,y,z).project(this.eye);if(v.z>1)return{x:-1e6,y:-1e6,z:2};return{x:(v.x+1)/2*this.width,y:(1-v.y)/2*this.height,z:v.z};}
  /** Selects a moving figure (boat, cart, herd, townsperson); null clears it. Reports its facts. */
  trackGrain(){
   const cart=this.activity?.actors.find(a=>a.journey?.grain);

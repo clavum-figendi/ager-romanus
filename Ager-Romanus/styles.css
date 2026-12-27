@@ -319,6 +319,19 @@ body[data-view="hinterland"] #city-minimap, body[data-view="world"] #city-minima
 .guide-track i.done { background: var(--gilt); }
 
 /* ── Map labels ──────────────────────────────────────────────────────── */
+#land-names { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+.land-name { position: absolute; left: 0; top: 0; display: block; padding: 2px 6px; background: none; border: 0; color: #fff6df; font: 600 15px/1.1 var(--display); letter-spacing: .02em; white-space: nowrap; text-align: center; text-shadow: 0 1px 2px #1a120cdd, 0 0 9px #1a120c99; will-change: transform; transition: opacity .2s; }
+.land-name[hidden] { display: none; }
+.land-name small { display: block; font: 500 11.5px/1.2 var(--sans); letter-spacing: 0; opacity: .82; }
+button.land-name { pointer-events: auto; cursor: pointer; }
+button.land-name:hover { color: #ffd98a; }
+.land-name.peak { font-style: italic; font-weight: 500; }
+.land-name.peak::after, .land-name.town::after { content: ""; display: block; width: 1px; height: 12px; margin: 3px auto 0; background: linear-gradient(#fff6dfcc, #fff6df00); }
+.land-name.sea, .land-name.stream { font-style: italic; font-weight: 500; letter-spacing: .22em; color: #d9ecf4; font-size: 19px; }
+.land-name.stream { font-size: 14px; letter-spacing: .08em; }
+.land-name.hamlet { padding: 4px 11px; border-radius: 999px; background: #2a1d14c9; box-shadow: 0 0 0 1px #c99a4566; text-shadow: none; }
+.land-name.farm { font-size: 13.5px; }
+body.shows-panel #land-names, body.photo #land-names { visibility: hidden; }
 #city-landmarks { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 2; }
 #city-landmarks button { position: absolute; transform: translate(-50%, -100%); width: 42px; height: 42px; display: grid; place-items: center; pointer-events: auto; border-radius: 50%; background: radial-gradient(circle at 40% 30%, #3b2f24, #1f1813); box-shadow: 0 0 0 2px var(--gilt), 0 6px 12px #0006; transition: transform .15s; }
 #city-landmarks button.enemy { background: radial-gradient(circle at 40% 30%, #8e2a1e, #4f1712); box-shadow: 0 0 0 2px #e0b25a, 0 0 14px #8e2a1ecc; animation: fire-pulse 2.2s ease-in-out infinite; }

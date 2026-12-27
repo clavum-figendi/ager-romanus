@@ -8,7 +8,7 @@ import { localTrees, treeFor } from './place-look.js';
 
 /** Parcels from the middle of the map to the last ring of land; how far trees and farms are planted. */
 export const LAND_REACH = 1050;
-const WOODS = 190, FARMS = 175, WATER = -.035;
+const WOODS = 190, FARMS = 175, WATER = -.012;
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const value = (x, z, seed) => { const i = Math.floor(x), j = Math.floor(z), a = x - i, b = z - j, u = a * a * (3 - 2 * a), v = b * b * (3 - 2 * b), s = seed * 57; return (noise(i + s, j) * (1 - u) + noise(i + 1 + s, j) * u) * (1 - v) + (noise(i + s, j + 1) * (1 - u) + noise(i + 1 + s, j + 1) * u) * v; };
 
@@ -57,7 +57,7 @@ function waters(world, land, material, fine) {
   const position = new Float32Array(n * 3), uv = new Float32Array(n * 2), shore = new Float32Array(n), bank = new Float32Array(n), salt = new Float32Array(n);
   for (let r = 0, i = 0; r < rows; r++) for (let k = 0; k < around; k++, i++) {
     const [x, z] = onSquare(k / around, use[r], cx, cz), h = land.at(x + (x - cx) * 1e-4, z + (z - cz) * 1e-4), stream = land.riverAt(x, z), fresh = stream < 2 && h > -.2; position.set([x, WATER, z], i * 3); uv.set([x * 2, z * 2], i * 2);
-    wet[i] = h < .16 || stream < 1.4 ? 1 : 0; shore[i] = fresh ? clamp(-stream, -1, 3) : h < 0 ? clamp((-h - .04) * 14, 0, 40) : -h * 6; bank[i] = h - WATER; salt[i] = fresh ? 0 : 1;
+    wet[i] = h < .16 || stream < 1.4 ? 1 : 0; shore[i] = fresh ? clamp(-stream, -1, 3) : h < 0 ? clamp((-h - .05) / .06, 0, 50) : -h * 6; bank[i] = h - WATER; salt[i] = fresh ? 0 : 1;
   }
   const index = [], at = (r, k) => r * around + (k + around) % around;
   for (let r = 0; r < rows - 1; r++) for (let k = 0; k < around; k++) { const p = at(r, k), q = at(r, k + 1), t = at(r + 1, k), u = at(r + 1, k + 1); if (wet[p] || wet[q] || wet[t] || wet[u]) index.push(p, q, t, q, u, t); }
@@ -157,10 +157,17 @@ function farms(world, land, look, many) {
   group.userData.places = spots.flat().map(([x, y, z]) => ({ x, y, z })); return group;
 }
 
+/** The towns of the neighbours, a cluster of roofs inside a wall wherever one lies within sight. */
+function townships(land, look, places) {
+  const list = []; places.forEach(({ x, z, size = 1 }, t) => { for (let i = 0; i < 16 * size; i++) { const a = i * 2.4, r = .75 * Math.sqrt(i) * (1 + .2 * noise(i, t)), u = x + Math.cos(a) * r, v = z + Math.sin(a) * r, h = land.at(u, v); if (h > .06) list.push([u, h - .05, v, noise(i, t + 40) * 1.5, .7 + .6 * noise(i, t + 41)]); } }); if (!list.length) return null;
+  const material = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), mesh = new THREE.InstancedMesh(farmShape(1), material, list.length), d = new THREE.Object3D(); list.forEach(([x, y, z, turn, size], i) => { d.position.set(x, y, z); d.rotation.set(0, turn, 0); d.scale.set(size, size * 1.5, size); d.updateMatrix(); mesh.setMatrixAt(i, d.matrix); });
+  mesh.name = 'country/towns'; mesh.computeBoundingSphere(); return mesh;
+}
+
 /** Everything beyond the map. `materials` are those of the art: `land`, `sea`, `paintedTrees`. */
-export function buildCountry(world, land, look, materials, { rich = true } = {}) {
+export function buildCountry(world, land, look, materials, { rich = true, towns = [] } = {}) {
   const group = new THREE.Group(); group.name = 'country'; const roads = outerRoads(world, land), holdings = farms(world, land, look, rich ? 90 : 45);
-  const parts = [terrain(world, land, look, materials.land, rich), materials.sea && waters(world, land, materials.sea, rich), materials.sea && streams(land, materials.sea), roadMesh(roads, land, look.earth), materials.paintedTrees && woods(world, land, look, materials.paintedTrees, rich ? 9000 : 3200, roads), holdings].filter(Boolean);
+  const parts = [terrain(world, land, look, materials.land, rich), materials.sea && waters(world, land, materials.sea, rich), materials.sea && streams(land, materials.sea), roadMesh(roads, land, look.earth), materials.paintedTrees && woods(world, land, look, materials.paintedTrees, rich ? 9000 : 3200, roads), townships(land, look, towns), holdings].filter(Boolean);
   group.add(...parts);
-  return { group, roads, farms: holdings.userData.places, dispose() { const own = new Set(); group.traverse(o => { o.geometry?.dispose(); o.isInstancedMesh && o.dispose(); if (o.name === 'country/roads' || o.name === 'country/farms') own.add(o.material); }); for (const m of own) m.dispose(); } };
+  return { group, roads, farms: holdings.userData.places, dispose() { const own = new Set(); group.traverse(o => { o.geometry?.dispose(); o.isInstancedMesh && o.dispose(); if (o.name === 'country/roads' || o.name === 'country/farms' || o.name === 'country/towns') own.add(o.material); }); for (const m of own) m.dispose(); } };
 }
