@@ -49,6 +49,51 @@ node tests/governed-town.browser.mjs
 
 Use `npm run build:simulation` to rebuild the eleven standalone modules. Use `npm run build:civic` for the small clock. Run the full build before release.
 
+## Parcel indexes and sea lanes at 42a30a8
+
+The recovered Rust engines described below were integrated at c88abea. This update adds Wasm sea-lane distances, course reconstruction, herd ecology and water coverage. Rust stores the 38-waypoint distance matrix and adjacency masks in the economy module's existing memory. JavaScript computes great-circle lengths once per edge. All 1,444 ordered port pairs matched the former voyage lengths in days, course names and map coordinates.
+
+The local game and server own their campaigns and route edits through commands. They can reuse the occupied parcel list and road stamp between days. Site categories and housing capacity are recomputed. Construction, demolition, road changes and failed operations invalidate the index. The editor and ordinary callers of advance can replace arbitrary records, so those calls always start fresh.
+
+### CPU time for a simulated year
+
+Node 24.22.3, seed 240, 360 separate one-day steps. Each version ran in three independent processes in rotating order. Medians use 15 timed samples per town after three warmups per process. Totals sum the three medians. Opening and final hashes matched. These are simulation times excluding rendering, journaling and disk access.
+
+| Version and caller | Cosa (ms) | Tarraco (ms) | Fregellae (ms) | Total (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| Main 9348867 | 336.81 | 275.91 | 294.95 | 907.67 |
+| Previous branch 2db3743 | 304.84 | 247.72 | 258.21 | 810.77 |
+| Current public API | 275.36 | 223.91 | 242.86 | 742.13 |
+| Current private game loop | 217.65 | 183.67 | 201.98 | 603.30 |
+
+The private loop took 25.6% less CPU time across the three towns than 2db3743, including 28.6% less in Cosa. The public API took 8.5% less across the three towns. Both paths use the same Rust rules.
+
+**Local play with crash recovery had a different result.** A separate benchmark of the Cosa year through LocalRecovery with in-memory storage took 614.48 ms on main, 679.82 ms on 2db3743 and 739.54 ms on 42a30a8. This is 8.8% slower than the previous branch. Each version ran two warmups and five measured years in rotating order in one process. The initial checkpoint and replay were outside the timed interval. All journals recovered to the same final state. The cause of the slowdown is unconfirmed. These measurements do not establish an improvement in interactive frame rates.
+
+### Multiplayer and memory
+
+| Version | Two seats, 90 days (ms) | Private view (ms) | Day 360 JS heap (bytes) | Simulation Wasm (KiB) |
+| --- | ---: | ---: | ---: | ---: |
+| Main 9348867 | 144.317 | 1.721 | 29,534,616 | 640 |
+| Previous branch 2db3743 | 129.474 | 1.750 | 29,498,608 | 640 |
+| Current private loop | 130.742 | 0.725 | 29,537,288 | 576 |
+
+The regional clock took 1.0% longer than 2db3743 and 9.4% less than main. Private views took 58.6% less than 2db3743. Multiplayer figures are medians of five runs. The memory columns measure a separate single-player Cosa campaign after GC, median of three fresh processes. Wasm saved 64 KiB while the JS heap grew by about 38 KiB over 2db3743. These figures exclude graphics, native engine allocations and checkpoint encoding. Timings on shared hardware vary between runs.
+
+The 40-opening audit drives one private tick per day against batched reference steps. The continuation test compares annual states for ten years in each benchmark town and checks save and replay bytes. Run from this project directory with MAIN and PREVIOUS set to project directories at 9348867 and 2db3743 respectively.
+
+```sh
+node tools/check-civic-wasm.mjs "$PREVIOUS" --owned
+node tools/check-continued-play.mjs "$PREVIOUS" --decade
+node tools/check-sea.mjs "$PREVIOUS"
+node tools/bench-isolated.mjs "$MAIN" "$PREVIOUS" --owned
+node tools/bench-region.mjs "$MAIN" "$PREVIOUS"
+node tools/bench-journal.mjs "$MAIN" "$PREVIOUS"
+node --expose-gc tools/measure-simulation.mjs "$MAIN" --daily
+node --expose-gc tools/measure-simulation.mjs "$PREVIOUS" --daily
+node --expose-gc tools/measure-simulation.mjs . --owned
+```
+
 ## Cosa and regional accounts after 9348867
 
 A Cosa opening has 9,216 parcels. During a simulation tick, the host now collects occupied parcels once and computes road totals on demand. Outside the tick, commands and the editor still read the live map. The routing engine backs its search grid with 32-parcel strips as they are visited. The roster index checks a person's ID again before reusing a position.
