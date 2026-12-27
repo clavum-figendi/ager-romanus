@@ -1,3 +1,4 @@
+import {accelerateTerrain} from './terrain-picking.js';
 import {streetMarks} from './street-business.js';
 import {townMask} from './town-circuit.js';
 import {streetPlan,frontage} from './town-streets.js';
@@ -29,7 +30,7 @@ export function bakeStaticBatches(group){
   const source=mesh.geometry,{position,normal}=source.attributes,count=position.count,g=new THREE.BufferGeometry();
   const out=Object.fromEntries(Object.entries(source.attributes).map(([key,a])=>[key,new a.array.constructor(a.array.length*mesh.count)]));
   const p=position.array,v=normal?.array,at=out.position,nt=out.normal,rest=Object.entries(source.attributes).filter(([key])=>key!=='position'&&key!=='normal').map(([key,a])=>[out[key],a.array]);
-  const index=source.index?.array,perIndex=index?.length??count,indices=new Uint32Array(perIndex*mesh.count);
+  const index=source.index?.array,perIndex=index?.length??count,indices=count*mesh.count<65536?new Uint16Array(perIndex*mesh.count):new Uint32Array(perIndex*mesh.count);
   const wind=mesh.material.uniforms?.effect?.value===1?new Float32Array(count*mesh.count*4):null;
   // Written straight into the joined arrays: a copy of the shape for each of some thousand instances stood the town still.
   for(let i=0;i<mesh.count;i++){
@@ -781,7 +782,20 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
   const other=tileAt(t.x+dx,t.y+dz);
   return other&&coast(t)!==coast(other);
  }));
- const surface=(name,t,level,cut=-1,whole=true)=>{if(!surfaces.has(name))surfaces.set(name,{positions:[],uvs:[],edges:[]});const a=surfaces.get(name),{x,y:z}=t;const same=(xx,zz)=>{const n=tileAt(xx,zz);return !!n&&(n.terrain==='field'||visualFor(n.building?.type,definitions)==='farm');};const edges=cut<0?[same(x-1,z)?0:1,same(x+1,z)?0:1,same(x,z-1)?0:1,same(x,z+1)?0:1]:[0,0,0,0];
+ // Only surfaces with analytical normals can share vertices across triangle boundaries.
+ // Keep field borders and smoothed beach samples separate, even at matching UVs.
+ const smoothSurface=name=>['rock','grass','wheat','sand'].includes(name);
+ const stride=map.width*4+1;
+ const surface=(name,t,level,cut=-1,whole=true)=>{if(!surfaces.has(name))surfaces.set(name,{positions:[],uvs:[],edges:[],vertices:smoothSurface(name)?new Map():null,indices:[]});const a=surfaces.get(name),{x,y:z}=t;const same=(xx,zz)=>{const n=tileAt(xx,zz);return !!n&&(n.terrain==='field'||visualFor(n.building?.type,definitions)==='farm');};const edges=cut<0?[same(x-1,z)?0:1,same(x+1,z)?0:1,same(x,z-1)?0:1,same(x,z+1)?0:1]:[0,0,0,0];
+  const mask=edges[0]+2*edges[1]+4*edges[2]+8*edges[3];
+  const reuse=(u,v,coastal=false)=>{
+   if(!a.vertices)return false;
+   const key=(v*4*stride+u*4)*32+mask+(coastal?16:0);
+   const id=a.vertices.get(key);
+   if(id!==undefined){a.indices.push(id);return true;}
+   const next=a.positions.length/3;
+   a.vertices.set(key,next);a.indices.push(next);return false;
+  };
   const points=cut<0?[...QUADS[0],...QUADS[1]]:whole?QUADS[cut]:QUADS[cut^1];
   // Split steep ground at its surveyed centre without adding edge vertices.
   // Both sides of a parcel boundary still share the same segment.
@@ -791,11 +805,11 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
     points.push(a,b,[.5,.5]);
   }
   if(level===undefined&&cut<0&&beach(t)){
-   const steps=economy?2:4;
+   const steps=economy?2:4,nw=corner(x,z),ne=corner(x+1,z),sw=corner(x,z+1),se=corner(x+1,z+1);
    for(let v=0;v<steps;v++)for(let u=0;u<steps;u++)for(const [i,j] of [...QUADS[0],...QUADS[1]]){
     const dx=(u+i)/steps,dz=(v+j)/steps,px=x+dx,pz=z+dz;
-    const at=(i,j)=>corner(x+i,z+j);
-    const [sx,sz]=[0,1].map(k=>(1-dz)*((1-dx)*at(0,0)[k]+dx*at(1,0)[k])+dz*((1-dx)*at(0,1)[k]+dx*at(1,1)[k]));
+    if(reuse(px,pz,true))continue;
+    const [sx,sz]=[0,1].map(k=>(1-dz)*((1-dx)*nw[k]+dx*ne[k])+dz*((1-dx)*sw[k]+dx*se[k]));
     const bed=ground(sx,sz);
     // Smoothing fades to zero on high ground and deep water.
     const smooth=(ground(sx-.42,sz)+ground(sx+.42,sz)+ground(sx,sz-.42)+ground(sx,sz+.42))*.25;
@@ -806,6 +820,7 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
    return;
   }
   for(const [dx,dz]of points){
+   if(reuse(x+dx,z+dz))continue;
    const [px,pz]=level===undefined&&dx!==.5?corner(x+dx,z+dz):[x+dx,z+dz];a.positions.push(px,level??(name==='water'?-.012:ground(px,pz)),pz);a.uvs.push((x+dx)*(name==='wheat'?1:2),(z+dz)*(name==='wheat'?1:2));a.edges.push(...edges);}};
  // The corner a parcel yields, as an index into QUADS (0 north-west, 1 south-east, 2 north-east, 3 south-west), and the ground that takes it.
  const yielded=t=>{if(!loose(t))return null;const own=cover(t),at=(dx,dz)=>{const n=tileAt(t.x+dx,t.y+dz);return n&&n.terrain!=='water'?cover(n):null;},w=at(-1,0),e=at(1,0),n=at(0,-1),s=at(0,1);
@@ -1060,7 +1075,7 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
   const geo=new THREE.BufferGeometry();
   geo.setAttribute('position',new THREE.Float32BufferAttribute(data.positions,3));
   geo.setAttribute('uv',new THREE.Float32BufferAttribute(data.uvs,2));
-  geo.setAttribute('uv1',geo.attributes.uv.clone());
+  geo.setAttribute('uv1',geo.attributes.uv);
   geo.setAttribute('edges',new THREE.Float32BufferAttribute(data.edges,4));
   if(cityArt&&(name==='water'||name==='sea')){
    const depths=new Float32Array(data.positions.length/3),bank=new Float32Array(depths.length),salt=new Float32Array(depths.length);
@@ -1073,19 +1088,21 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
    geo.setAttribute('bankHeight',new THREE.BufferAttribute(bank,1));
    geo.setAttribute('salt',new THREE.BufferAttribute(salt,1));
   }
-  geo.computeVertexNormals();
   // Central differences give adjacent parcels the same lighting at a
   // shared vertex, including where the land cover changes.
-  if(['rock','grass','wheat','sand'].includes(name)){
+  if(data.vertices){
+   geo.setIndex(data.indices);
+   geo.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(data.positions.length),3));
    const n=geo.attributes.normal,v=new THREE.Vector3();
    for(let i=0;i<n.count;i++){
     const x=data.positions[3*i],z=data.positions[3*i+2];
     v.set(ground(x-.47,z)-ground(x+.47,z),.94,ground(x,z-.47)-ground(x,z+.47)).normalize();
     n.setXYZ(i,v.x,v.y,v.z);
    }
-  }
+  }else geo.computeVertexNormals();
   const mesh=new THREE.Mesh(geo,art?.materials[name]||materials[name]);
   mesh.name=`terrain/${name}`;
+  accelerateTerrain(mesh);
   mesh.receiveShadow=true;
   group.add(mesh);
  }
@@ -1097,6 +1114,9 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
  if(botanical)plantLandscape(group,trees,map,ground,art.materials.flora,cropOf,economy||large);
  else cityArt?.batchTrees(group,trees,ground);
  const flora=large&&cityArt&&quality!=='low'?streamFlora(group,trees,map,ground,art.materials.flora,cropOf,economy):null;
- const updateView=(camera,walker=null)=>{flora?.(camera,walker);b.tiers.view(camera,walker);};
+ // Do not retain the construction matrices and colours through the view callback.
+ const tiers=b.tiers;
+ b.entries.clear();
+ const updateView=(camera,walker=null)=>{flora?.(camera,walker);tiers.view(camera,walker);};
  return {group,lots,updateView,visualCounts,artCounts,landmarkBounds,instances:bake?[]:instances,dispose(){group.traverse(o=>{if(o.isInstancedMesh)o.dispose();else if(o.isMesh)o.geometry.dispose();});for(const m of ownedMaterials)m.dispose();}};
 }

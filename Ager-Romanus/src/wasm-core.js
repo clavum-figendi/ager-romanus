@@ -5,16 +5,19 @@ const enc=new TextEncoder(),dec=new TextDecoder();
 const EMBEDDED='ager-wasm-core';
 
 /** Bytes of the bundled core: embedded bytes by the single-file build, else served beside index.html. */
-async function coreBytes(){
+async function instantiateCore(){
  const block=document.getElementById(EMBEDDED);
- if(block?.readCore)return block.readCore();
- if(block)return Uint8Array.from(atob(block.textContent.trim()),c=>c.charCodeAt(0));
+ if(block?.readCore)return WebAssembly.instantiate(block.readCore(),{});
+ if(block)return WebAssembly.instantiate(Uint8Array.from(atob(block.textContent.trim()),c=>c.charCodeAt(0)),{});
  const response=await fetch(new URL(document.documentElement.dataset.core??'src/wasm/ager_core.wasm',document.baseURI));
  if(!response.ok)throw new Error(`Rust core unavailable (${response.status})`);
- return new Uint8Array(await response.arrayBuffer());
+ // Compile as the module arrives. Generic file servers may send an octet stream.
+ if(WebAssembly.instantiateStreaming&&response.headers.get('Content-Type')==='application/wasm')
+  return WebAssembly.instantiateStreaming(response,{});
+ return WebAssembly.instantiate(await response.arrayBuffer(),{});
 }
 export async function loadRustCore(bytes){
- const {instance}=await WebAssembly.instantiate(bytes??await coreBytes(),{});
+ const {instance}=await (bytes==null?instantiateCore():WebAssembly.instantiate(bytes,{}));
  return new RustCore(instance.exports);
 }
 class RustCore{

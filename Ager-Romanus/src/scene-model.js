@@ -27,7 +27,16 @@ export function sceneSignature(world,definitions){
  const feed=s=>{for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}};
  if(world.civic)feed(JSON.stringify(streetMarks(world))+Math.min(8,Math.floor(world.day/360)));
  feed(`${m.width}/${m.height}/${world.geography?.atlasId||''}/${world.geography?.placeId||''}/${Math.floor((world.day||0)/90)}/${snowDepth(world)}/${Math.floor(townYears(world)/10)}/${+pavedStreets(world)}/${world.options?.climate||''}/${(world.logistics?.crops??[]).map(c=>c.crop[0]).join('')}/${(world.settlement?.groves??[]).map(g=>g.estate+g.crop[0]).join('')}`);
- for(const t of m.tiles){const v=t.building&&visualFor(t.building.type,definitions);feed(`${t.id}:${t.terrain}${t.ground?'/'+t.ground:''}:${+!!t.road}:${v?`${v}/${t.building.type}:${scaffoldStage(t.building.progress)}:${t.building.level??1}${t.building.condition===0?':ruin':t.building.condition<70?':repair':''}:${t.building.progress===100?wearStage(world,t,v):1}`:''};`);}
+ // Mix the common unbuilt parcel directly, avoiding a formatted string for every tile each tick.
+ const mix=n=>{h=Math.imul(h^n,16777619);};
+ for(const t of m.tiles){
+  mix(t.id);feed(t.terrain);mix(0);
+  if(t.ground)feed(t.ground);
+  mix(t.road?1:0);
+  const b=t.building,v=b&&visualFor(b.type,definitions);
+  if(v)feed(`${v}/${b.type}:${scaffoldStage(b.progress)}:${b.level??1}${b.condition===0?':ruin':b.condition<70?':repair':''}:${b.progress===100?wearStage(world,t,v):1}`);
+  mix(59);
+ }
  return h>>>0;
 }
 // Hills are relief, not a tile tint: the hill share at each vertex is blurred
