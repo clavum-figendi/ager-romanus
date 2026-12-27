@@ -35,7 +35,7 @@ Pictures of the town itself: 0.2 a second before, 5 to 10 now. **Not measured: a
 
 ### Checks
 
-* Unit: 1,428 pass, 0 fail, 1 skipped, on the merged release.
+* Unit: the full suite ran on the pushed release. Two tests failed and were brought up to date: `building-index` (whoever changes a house within a tick calls `touchHousing`; checked in four towns over two years, no use of a stale figure) and `package` (two new technical notes in `docs`).
 * Browser: 32 pass. `lessons` and `quiet-town` ran out of time once in the long run and passed in five repeats; the cause of the slow moment was not found. `scene-static-batches` swapped the town by hand and now asks for a whole picture.
 
 ## 4.8.1 · Scrollbars

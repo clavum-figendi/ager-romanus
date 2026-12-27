@@ -10,6 +10,6 @@ with zipfile.ZipFile(m.DIST/'Ager-Romanus-source.zip') as z:
  for name in ['content/examples/clayworks.rmod','content/examples/efficient-clayworks.rmod','content/ui/Civic-ledger.rpanel','vendor/fflate.js','docs/licenses/fflate.txt','tests/fixtures/calibration-v3.json']:
   assert 'Ager-Romanus/'+name in names, 'Missing distributable: '+name
  assert not any(n.startswith(('Ager-Romanus/artifacts/','Ager-Romanus/scratch/')) for n in names), 'Test output and working files stay out of the archive'
- assert {n.split('/')[2] for n in names if n.startswith('Ager-Romanus/docs/')} == {'licenses','CONTENT-PACKS.md','EXTENSIONS.md','NETWORK.md','SERVER-PACKAGE.md'}, 'docs holds the guides and the licence texts only'
+ assert {n.split('/')[2] for n in names if n.startswith('Ager-Romanus/docs/')} == {'licenses','CONTENT-PACKS.md','EXTENSIONS.md','NETWORK.md','SERVER-PACKAGE.md','CIVIC-WASM.md','RENDERING-PERFORMANCE.md'}, 'docs holds the guides and the licence texts only'
  assert not any('/userdata/' in n or '/node_modules/' in n or n.endswith(('.rsave','.rregion')) for n in names)
 `,fileURLToPath(new URL('../tools/package.py',import.meta.url)),dir],{stdio:'pipe'});}finally{rmSync(dir,{recursive:true,force:true});}});
