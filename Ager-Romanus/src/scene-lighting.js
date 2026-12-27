@@ -133,11 +133,17 @@ export function createLighting(renderer,economy) {
   sunView.right=sunView.top=radius;
   sunView.updateProjectionMatrix();
   sunView.updateMatrixWorld();
-  const hidden=[];
+  const hidden=[],posed=[];
   scene.traverseVisible(o=>{
    if(o.material && (!o.castShadow || o.material.transparent)){
     o.visible=false;
     hidden.push(o);
+   }else if(o.customDepthMaterial && o.material?.allowOverride===false){
+    // Posed figures need their bone matrices but no colour or lighting in this pass.
+    posed.push([o,o.material]);
+    o.material=o.customDepthMaterial;
+    o.material.allowOverride=false;
+    o.material.colorWrite=false;
    }
   });
   const background=scene.background;
@@ -149,6 +155,7 @@ export function createLighting(renderer,economy) {
   }finally{
    scene.overrideMaterial=null;
    scene.background=background;
+   for(const [o,skin] of posed)o.material=skin;
    for(const o of hidden)o.visible=true;
    renderer.setRenderTarget(null);
   }

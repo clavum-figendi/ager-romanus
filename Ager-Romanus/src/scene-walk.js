@@ -5,6 +5,7 @@
 // composes it with its own lighting pass, since the map's pass (scene-lighting.js) relies on an orthographic
 // camera's linear depth. Presentation only: it reads the world and never changes it.
 import * as THREE from 'three';
+import { createStreetDetail, footingTexture } from './street-detail.js';
 import { ADULT_HEIGHT, latitudeOf } from './scene-scale.js';
 import { skyAt, phaseOfHourAngle, AFTERNOON } from './roman-day.js';
 import { moonOf } from './moon.js';
@@ -17,7 +18,7 @@ import { skyOf, clamp } from './scene-model.js';
 export const EYE = ADULT_HEIGHT * .93, VANTAGE = 3.2;
 /** Parcels a second at a walk and at a run. A parcel is about ten paces, so the walk is brisk. */
 const WALK = .5, RUN = 1.35, TURN = 1.7;
-const REACH = 26, FLORA = 20, FAR = 950, HILLS = new THREE.Color(.44, .47, .47);
+const FLORA = 20, FAR = 950, HILLS = new THREE.Color(.44, .47, .47);
 
 // Cloud is shared by the sky and by the stars it hides: a layer seen from below, thinning to the horizon.
 const cloudGLSL = `
@@ -28,7 +29,8 @@ float valueNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
 float cloudAt(vec3 d){
  if(d.y<=.005||cloudCover<=0.)return 0.;
  vec2 q=d.xz/(d.y+.12)*1.15+vec2(time*.006,time*.0023);
- float n=valueNoise(q)*.5+valueNoise(q*2.07+3.1)*.26+valueNoise(q*4.3+9.7)*.15+valueNoise(q*9.1+1.3)*.09;
+ float n=valueNoise(q)*.46+valueNoise(q*2.07+3.1)*.26+valueNoise(q*4.3+9.7)*.15+valueNoise(q*9.1+1.3)*.08;
+ n+=valueNoise(q*18.3+3.1)*.04+valueNoise(q*34.8)*.02;
  return smoothstep(1.-cloudCover*.78,1.12-cloudCover*.6,n+.18)*smoothstep(.005,.11,d.y);
 }`;
 
@@ -46,19 +48,8 @@ float cloudShadow(vec3 p){
  float n=valueNoise(q)*.56+valueNoise(q*2.13+7.3)*.29+valueNoise(q*4.7+2.1)*.15;
  return smoothstep(.55,.74,n);
 }
-uniform float ground, blocks, forged;
-// The nearest and next nearest of scattered points: pebbles, or the joints of polygonal paving.
-vec3 cells(vec2 p){vec2 i=floor(p),f=fract(p);float a=9.,b=9.,id=0.;
- for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(float(x),float(y)),o=vec2(hash2(i+g),hash2(i+g+19.7))*.8+.1;float d=length(g+o-f);if(d<a){b=a;a=d;id=hash2(i+g+5.3);}else if(d<b)b=d;}
- return vec3(a,b,id);}
-float footingHeight(vec2 q,float green,float stony){
- float blades=valueNoise(q*vec2(210.,95.)+valueNoise(q*18.)*6.)*.6+valueNoise(q*vec2(120.,260.))*.4;
- vec3 k=cells(q*(blocks>.5?13.:46.));
- float stones=blocks>.5?smoothstep(.02,.16,k.y-k.x)*.85+.15*valueNoise(q*90.):smoothstep(.62,.12,k.x)*.8+.2*valueNoise(q*120.);
- float earth=valueNoise(q*31.)*.45+valueNoise(q*88.)*.35+smoothstep(.34,.1,cells(q*38.).x)*.3;
- return mix(mix(earth,stones,stony),blades,green);
-}
-float stoneTone(vec2 q){return cells(q*(blocks>.5?13.:46.)).z;}
+uniform float ground, blocks, forged, wet;
+uniform sampler2D footingMap;
 vec3 worldAt(vec2 uv,float d){vec4 w=toWorld*vec4(uv*2.-1.,d*2.-1.,1.);return w.xyz/w.w;}
 float shadow(vec3 p){
  vec3 q=(toSun*vec4(p,1.)).xyz*.5+.5;
@@ -75,7 +66,7 @@ float shadow(vec3 p){
 // The sky in a direction: a wash from horizon to zenith, the glow round the sun and the moon, the sun's disc, cloud.
 vec3 sky(vec3 d){
  float h=max(d.y,0.);
- vec3 c=mix(horizon,zenith,pow(h,.42));
+ vec3 c=mix(horizon,zenith,pow(h,.32));
  float toward=max(dot(normalize(vec3(d.x,0.,d.z)+1e-5),normalize(vec3(sunDir.x,0.,sunDir.z)+1e-5)),0.);
  // A low sun fires the horizon on its own side.
  c=mix(c,glow,low*pow(toward,3.)*pow(1.-h,5.)*.85);
@@ -88,8 +79,8 @@ vec3 sky(vec3 d){
  if(night>.6){float b=dot(d,galaxy);c+=vec3(.55,.62,.8)*exp(-b*b*26.)*(.35+.65*valueNoise(d.xz*7.+d.y*5.))*.03*(night-.6)*2.5*smoothstep(0.,.25,d.y)*(1.-moonGlow*.7);}
  float k=cloudAt(d);
  if(k>0.){
-  float lit=.5+.5*pow(s,6.);
-  vec3 cloud=mix(cloudShade,cloudLit,clamp(lit*(1.-k*.55)+valueNoise(d.xz/(d.y+.12)*3.+4.)*.25,0.,1.));
+  float lit=.61+.37*pow(s,6.);
+  vec3 cloud=mix(cloudShade,cloudLit,clamp(lit*(1.-k*.71)+valueNoise(d.xz/(d.y+.12)*3.+4.)*.25,0.,1.));
   // Sunlit fringes and blue-grey bellies, subdued under a full overcast.
   float rim=k*(1.-k)*4.*pow(s,8.)*sunlight*(1.-night);
   cloud+=glow*rim*.68;
@@ -123,11 +114,11 @@ void main(){
   if(dot(n,ray)>0.)n=-n;
   float occlusion=0.,turn=hash2(gl_FragCoord.xy)*6.2832;
   for(int i=0;i<6;i++){
-   float a=float(i)*2.4+turn,r=(.05+.05*float(i))/max(distance,.3)*.9;
+   float a=float(i)*2.4+turn,r=(.012+.029*float(i))/max(distance,.2)*.9;
    vec2 uv=st+vec2(cos(a),sin(a)*pixel.y/pixel.x)*r*.55;
    vec3 v=worldAt(uv,texture2D(depthMap,uv).r)-p;
    float l=length(v);
-   occlusion+=max(0.,dot(n,v)/(l+1e-4)-.12)*(1.-smoothstep(.2,.6,l));
+   occlusion+=max(0.,dot(n,v)/(l+1e-4)-.12)*(1.-smoothstep(.056,.32,l));
   }
   // The ground textures are made to be seen from a rooftop. Near the walker the ground is given what a foot would find there:
   // grass in tufts, gravel or fitted blocks on the streets, grit and clods on bare earth, a grain on plaster and stone.
@@ -138,32 +129,42 @@ void main(){
    vec2 q=p.xz;
    if(footing>0.){
     vec2 sunward=normalize(sunDir.xz+1e-4)*.0022;
-    float here=footingHeight(q,green,stony),lee=footingHeight(q+sunward,green,stony);
+    vec4 texelHere=texture2D(footingMap,q*1.2);
+    vec3 channel=mix(vec3(1.,0.,0.),blocks>.5?vec3(0.,0.,1.):vec3(0.,1.,0.),stony);
+    float here=dot(texelHere.rgb,channel),lee=dot(texture2D(footingMap,(q+sunward)*1.2).rgb,channel);
     float relief=clamp((here-lee)*mix(5.5,3.2,green),-.55,.6),fine=1.-smoothstep(.5,2.6,distance);
     c*=1.+(relief*mix(.4,.85,fine)+(here-.5)*mix(.42,.26,green))*footing*near;
     // Tufts go from straw to deep green; stones differ from one another.
     c=mix(c,c*mix(vec3(1.24,1.06,.62),vec3(.72,1.02,.66),valueNoise(q*7.)),green*footing*near*.7);
-    c=mix(c,c*(.8+.42*stoneTone(q)),stony*footing*near);
+    c=mix(c,c*(.84+.34*texelHere.a),stony*footing*near);
    }else{
     vec2 w=abs(n.y)>.6?q:vec2(abs(n.x)>abs(n.z)?p.z:p.x,p.y);
     float grain=valueNoise(w*62.)*.5+valueNoise(w*vec2(150.,190.))*.32+valueNoise(w*21.)*.35-.58;
     c*=1.+grain*.24*near;
    }
   }
-  float shade=shadow(p+n*.012)*sunlight;
+  // Reflections in shallow depressions break up wet roads after a shower.
+  float rain=wet*smoothstep(.94,.995,n.y)*(1.-smoothstep(.01,.045,p.y-ground))*(1.-smoothstep(2.,6.,distance));
+  if(rain>0.){
+   float puddle=smoothstep(.46,.69,valueNoise(p.xz*4.)*.74+valueNoise(p.xz*29.)*.26);
+   float glint=pow(max(0.,dot(reflect(ray,n),sunDir)),48.);
+   c=mix(c,c*.61+horizon*(.03+.48*puddle*pow(1.-abs(ray.y),3.))+glint*glow*.32,rain);
+  }
+  float shade=shadow(p+n*texel*shadowReach*1.2)*sunlight;
   shade*=1.-smoothstep(shadowReach*.7,shadowReach,distance);
   if(groundClouds>0.)shade=1.-(1.-shade)*(1.-cloudShadow(p)*groundClouds);
   float amber=low*sunlight*warmth;
-  c*=mix(vec3(1.12,1.046,.935)+amber*vec3(.2,.01,-.16),vec3(.325,.424,.575),shade);
-  c*=exp(-.2*occlusion);
+  c*=mix(vec3(1.12,1.046,.935)+amber*vec3(.2,.01,-.16),vec3(.36,.457,.59),shade);
+  c*=exp(-.27*occlusion);
   c+=vec3(.006,.009,.015)*(1.+shade);
   if(night>0.)c=mix(c,vec3(dot(c,vec3(.3,.59,.11))),night*.32);
   // From above, the night is kept light enough to read the town; from the street it may be as dark as the moon leaves it.
   c*=grade*mix(1.,nightGround,night);
   // The air between: distance pales towards the colour of the horizon.
-  float air=1.-exp(-distance*haze);
+  float air=1.-exp(-distance*haze*1.36);
   // Far ground and far hills take the blue of the air, a little deeper than the bright rim of the sky behind them.
-  vec3 far=mix(mix(horizon,zenith,.3)*.92,sky(normalize(vec3(ray.x,.03,ray.z))),.3*low);
+  vec3 far=mix(horizon,zenith,.3)*.92;
+  if(low>.01)far=mix(far,sky(normalize(vec3(ray.x,.03,ray.z))),.3*low);
   c=mix(c,far,air);
   // Dust catches raking sun only along the illuminated sections of the view ray.
   // Jitter a short march through the existing light-space depth map.
@@ -272,6 +273,9 @@ export function facing(heading) {
  */
 export function createWalk(host) {
   const webgl = host.webgl, lighting = host.lighting;
+  // Resolve the shadows of people and posts where the player stands.
+  const REACH = host.budget === 'economy' ? 6 : 10;
+  let detail = null;
   const camera = new THREE.PerspectiveCamera(64, 1, .02, FAR); camera.rotation.order = 'YXZ';
   // Looking straight down on the walker: decides which figures are alive (scene-activity.js culls by an orthographic view).
   const survey = new THREE.OrthographicCamera(-44, 44, 44, -44, .1, 400); survey.rotation.set(-Math.PI / 2, 0, 0);
@@ -281,6 +285,7 @@ export function createWalk(host) {
     sunDir: { value: new THREE.Vector3(0, 1, 0) }, moonDir: { value: new THREE.Vector3(0, -1, 0) }, zenith: { value: new THREE.Vector3() }, horizon: { value: new THREE.Vector3() }, glow: { value: new THREE.Vector3() },
     cloudLit: { value: new THREE.Vector3() }, cloudShade: { value: new THREE.Vector3() }, grade: { value: new THREE.Vector3(1, 1, 1) }, discColor: { value: new THREE.Vector3() }, galaxy: { value: new THREE.Vector3(0, 1, 0) },
     texel: { value: 1 / lighting.size }, bias: { value: 0 }, sunlight: { value: 1 }, night: { value: 0 }, warmth: { value: 1 }, haze: { value: .004 }, fires: { value: Array.from({ length: 6 }, () => new THREE.Vector3()) }, low: { value: 0 }, moonGlow: { value: 0 }, shadowReach: { value: REACH }, groundClouds: { value: 0 }, nightGround: { value: .5 },
+    footingMap: { value: host.materialSet.forge?.value ? null : footingTexture() }, wet: { value: 0 },
     cloudCover: { value: .4 }, time: { value: 0 }, ground: { value: 0 }, forged: { value: 0 }, blocks: { value: 0 }
   };
   const material = new THREE.ShaderMaterial({ uniforms, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: compositeShader });
@@ -351,12 +356,13 @@ export function createWalk(host) {
       Object.assign(state, { x: spot[0], z: spot[1], heading: heading ?? 0, pitch: 0, height: EYE, path: null, stride: 0, clock: undefined }); keys.clear();
       active = true; fog = { near: host.scene.fog.near, far: host.scene.fog.far }; host.scene.fog.near = 1e5; host.scene.fog.far = 2e5;
       hidden = (host.horizon?.group.children ?? []).filter(c => c.name === 'mist'); for (const c of hidden) c.visible = false;
+      if (host.quality !== 'low') detail ??= createStreetDetail(host);
       buildOutland(); resize(); place(); return true;
     },
     leave() {
       if (!active) return; active = false; keys.clear(); state.path = null;
       if (fog) { host.scene.fog.near = fog.near; host.scene.fog.far = fog.far; fog = null; }
-      for (const c of hidden) c.visible = true; hidden = []; disposeOutland(); host.dirty = true;
+      for (const c of hidden) c.visible = true; hidden = []; detail?.dispose(); detail = null; disposeOutland(); host.dirty = true;
     },
     resize,
     /** Lends the walker's eyes to a scene played in the town: `eye` and `aim` in parcels, `shift` the share of the picture left to a panel. Null gives them back. */
@@ -439,7 +445,11 @@ export function createWalk(host) {
       // Shadows are kept round the ground in front of the walker.
       camera.getWorldDirection(forward); forward.y = 0; forward.normalize();
       focus.set(state.x + forward.x * REACH * .45, host.ground(state.x, state.z), state.z + forward.z * REACH * .45);
+      detail?.follow(state.x, state.z);
+      host.landscape?.updateView?.(survey, { x: state.x, z: state.z, reach: FLORA, fineReach: 6 });
+      host.standGrass(state.x + forward.x * 1.1, state.z + forward.z * 1.1);
       lighting.castShadows(host.scene, light, focus, REACH);
+      uniforms.wet.value = weather === 'storm' ? 1 : weather === 'rain' ? .74 : 0;
       uniforms.bias.value = REACH * 3.2 / (lighting.size * lighting.sunView.far);
       uniforms.toSun.value.multiplyMatrices(lighting.sunView.projectionMatrix, lighting.sunView.matrixWorldInverse);
       uniforms.toWorld.value.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse);
@@ -460,7 +470,6 @@ export function createWalk(host) {
       uniforms.moonGlow.value = hour.night * (hour.moon && hour.moon.elevation > -1 ? hour.moon.illumination : 0);
       // A rebuilt town brings a new haze skirt: keep it out of the walker's sight.
       for (const c of host.horizon?.group.children ?? []) if (c.name === 'mist' && c.visible) { c.visible = false; hidden.push(c); }
-      host.landscape?.updateView?.(survey, { x: state.x, z: state.z, reach: FLORA }); host.standGrass(state.x + forward.x * 1.1, state.z + forward.z * 1.1);
       // The hills beyond the map are painted already paled by distance for the view from above. On foot the air is
       // laid over them by the lighting pass, so they go into the picture in a deeper tone.
       const hills = host.horizon?.group.children.find(c => c.name === 'horizon'), paled = hills?.material.color.clone();
@@ -483,7 +492,7 @@ export function createWalk(host) {
       } finally { webgl.autoClear = clear; }
       return stats;
     },
-    dispose() { api.leave(); disposeOutland(); if (stars) stars.geometry.dispose(); starMaterial.dispose(); moonMaterial.dispose(); moon.geometry.dispose(); material.dispose(); quad.geometry.dispose(); }
+    dispose() { api.leave(); uniforms.footingMap.value?.dispose(); disposeOutland(); if (stars) stars.geometry.dispose(); starMaterial.dispose(); moonMaterial.dispose(); moon.geometry.dispose(); material.dispose(); quad.geometry.dispose(); }
   };
   return api;
 }

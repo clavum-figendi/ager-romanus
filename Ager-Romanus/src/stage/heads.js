@@ -44,3 +44,16 @@ export const wholeHead = name => { const h = HEADS[name]; return grown([...face(
 const TRESSES = new Map();
 /** What stands out from a painted face, sculpted once for each fineness; whoever draws it takes a copy. */
 export const tress = (name, cell) => { const key = `${name}/${cell}`; if (!TRESSES.has(key)) { const h = HEADS[name]; TRESSES.set(key, sculpt(grown(h.stands, h.size ?? 1), cell)); } return TRESSES.get(key); };
+
+// A painted face alone has no silhouette behind the temples. Keep the hair
+// clear of the brow and carry the same ears and locks through a turn.
+export function streetHair(name, cell) {
+  const key = `street/${name}/${cell}`;
+  if (!TRESSES.has(key)) {
+    const h = HEADS[name], wide = h.build.wide ?? 1;
+    const hair = h.hair.map(m => ({...m, r:[m.r[0]*wide, m.r[1], m.r[2]*.94]}));
+    const ears = both(s => mass([s*.079*wide,1.645,.002],[.012,.027,.017],2,SKIN,{k:.005}));
+    TRESSES.set(key, sculpt(grown([...hair,...h.stands,...ears], h.size ?? 1), cell));
+  }
+  return TRESSES.get(key);
+}

@@ -65,7 +65,29 @@ export function forumPlan(place,{camp=false,years=0,phase=null}={}){
 /** The assembly place: a ring of steps sunk before the council house, which has one door and a porch. */
 function comitium(at,box){
  box('hewn',0,.1,-.325,.52,.14,.3);box('plaster',0,.36,-.335,.46,.4,.26);box('red',0,.2,-.332,.465,.07,.264);
- box('door',0,.3,-.2,.1,.26,.02);box('hewn',0,.445,-.198,.14,.024,.03);
+ // A painted timber porch. The two leaves meet under a projecting lintel.
+ box('dark',0,.3,-.2,.122,.263,.02);
+ for(const side of [-1,1]){
+  const u=side*.028;
+  box('door',u,.3,-.188,.054,.255,.01);
+  for(const y of [.229,.353])box('wood',u,y,-.182,.041,.092,.005);
+  for(const y of [.194,.29,.399])box('bronze',u,y,-.177,.049,.006,.003);
+  at('ring','bronze',side*.014,.282,-.171,.025,.02,.025,Math.PI/2);
+  box('hewn',side*.072,.301,-.192,.026,.267,.036);
+  box('hewn',side*.147,.115,-.114,.061,.16,.064);
+  at('tuscanColumn','marble',side*.147,.187,-.114,.56,.4,.56);
+  box('red',side*.147,.477,-.114,.057,.014,.058);
+  box('wood',side*.147,.506,-.154,.039,.037,.163);
+  for(const height of [.307,.322,.337])box('timber',side*.174,height,-.202,.04,.011,.013);
+  box('hewn',side*.174,.294,-.198,.054,.011,.025);
+ }
+ box('hewn',0,.445,-.19,.18,.024,.045);
+ box('timber',0,.497,-.115,.376,.029,.068);
+ box('painted-palmettes',0,.522,-.115,.394,.021,.073);
+ at('box','roof',0,.549,-.138,.418,.015,.157,.21);
+ box('painted-palmettes',0,.551,-.199,.487,.024,.031);
+ for(let i=-6;i<=6;i++)at('cylinder','roofDark',i*.032,.558,-.137,.005,.16,.005,Math.PI/2+.21);
+ for(let i=-4;i<=4;i++)box('timber',i*.043,.485,-.095,.015,.016,.045);
  for(let i=0;i<4;i++)box('hewn',0,.045+i*.03,-.09-i*.026,.2,.03,.03);
  for(const sign of [-1,1])at('box','roof',0,.6,-.335+sign*.075,.52,.026,.18,sign*.42);
  at('cylinder','roofDark',0,.643,-.335,.018,.53,.018,0,0,Math.PI/2);
@@ -73,7 +95,7 @@ function comitium(at,box){
  // The speakers' step, a water-clock and the board of decrees.
  box('hewn',0,.07,-.02,.15,.07,.05);box('wood',-.4,.2,-.12,.14,.12,.014);box('linen',-.4,.2,-.112,.12,.1,.005);
  for(let i=0;i<6;i++)box(i?'timber':'red',-.4,.238-i*.015,-.108,.1-(i%3)*.013,.003,.003);
- at('forumPot','pot',.1,.041,-.03,.3,.3,.3);
+ at('forumPot','slipware',.1,.041,-.03,.3,.3,.3);
 }
 /** Where an army measures out a town: the commander's tent, the altar, the standards, and ditched lines for streets. */
 function campCourt(at,box){
@@ -157,8 +179,7 @@ export function forumCourt(put,x,y,z,early=false,place='',camp=false,plan='shops
  }
  for(let i=0;i<3;i++){
   const x=.282+i*.069,h=.33+i*.034;
-  at('forumPot','pot',x,.041,.372,.32,h,.32);
-  at('cylinder','red',x,.041+h*.144,.372,.029,h*.014,.029);
+  at('forumPot','slipware',x,.041,.372,.32,h,.32);
   for(const side of [-1,1])at('handle','pot',x,.041,.372,1.18,h*2.08,1.18,0,side>0?0:Math.PI);
  }
 }

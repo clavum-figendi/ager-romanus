@@ -13,7 +13,7 @@ ROOT_FILES = ['index.html', 'styles.css', 'package.json', 'package-lock.json', '
               'LICENSE', 'ASSET-MANIFEST.json', 'build.sh', 'build.ps1', '.gitignore',
               'vendor/fflate.js', 'vendor/three.module.js', 'vendor/three.core.js']
 ALLOWED = {'.js', '.mjs', '.py', '.json', '.md', '.txt', '.css', '.rmod', '.rpanel', '.yml', '.patch'}
-ASSET_ALLOWED = ALLOWED | {'.png', '.webp', '.jpg', '.dae', '.dds', '.ogg', '.xml', '.bin', '.glb', '.gltf', '.woff2'}
+ASSET_ALLOWED = ALLOWED | {'.png', '.webp', '.jpg', '.dae', '.dds', '.ogg', '.xml', '.bin', '.glb', '.mp3', '.gltf', '.woff2'}
 
 
 def source_files():
@@ -27,7 +27,7 @@ def source_files():
     files.extend(p for p in (ROOT / 'rust').rglob('*')
                  if p.is_file() and 'target' not in p.relative_to(ROOT / 'rust').parts
                  and (p.suffix in {'.rs', '.toml', '.json', '.md'} or p.name == 'Cargo.lock'))
-    for directory in ['assets/0ad', 'assets/audio-0ad', 'assets/field-sounds', 'assets/situations', 'assets/geography', 'assets/city', 'assets/plates', 'assets/fonts']:
+    for directory in ['assets/0ad', 'assets/audio-0ad', 'assets/field-sounds', 'assets/situations', 'assets/geography', 'assets/street', 'assets/city', 'assets/plates', 'assets/fonts']:
         files.extend(p for p in (ROOT / directory).rglob('*')
                      if p.is_file() and not p.is_symlink() and p.suffix in ASSET_ALLOWED)
     return sorted(set(files))

@@ -138,14 +138,21 @@ export class Renderer{
    if(active){this.animationTime+=dt*Math.min(3,Math.sqrt(this.speed));this._dirty=true;}
    // On foot the walker moves on the wall clock, whether or not the calendar is running.
    const afoot=!!this.walk?.update(dt);if(afoot)this._dirty=true;
+   // Hysteresis keeps rapid key taps and drags from reallocating every frame.
+   if(this.walk&&(afoot||this.pointer?.dragged))this.lastStride=t;
+   const moving=!!this.walk&&!this.photoMode&&t-this.lastStride<240;
+   if(this.streetBusy&&!moving)this._dirty=true;
    // Stepping back over a threshold returns the walker to the street.
    if(this.indoor?.left){this.leaveInterior();this.onIndoor?.(null);}
    if(this.stale&&(this.paused||t>=this.restUntil))this.setWorld(this.world);
    if(this.lightPhase()!==null)this.applyLight();
    if(this.feedbackUntil){const f=(t-this.feedbackStart)/900;if(f>=1){this.feedbackMesh.visible=false;this.feedbackUntil=false;}else{this.feedbackMesh.scale.setScalar(1+f*.9);this.feedbackMaterial.opacity=(1-f)*.65;}this.dirty=true;}
    // Cap presentation to 30 fps. Idle/reduced/paused scenes draw only when dirty.
-   if(this.dirty&&(this.lastDraw===undefined||t-this.lastDraw>31||!(active||afoot))&&!this.compiling&&this.gpuReady()){if(this.activity){this.activity.night=this.hourLight?.night??0;this.activity.afoot=this.company?this.companyRound():null;this.activity.crafts=!!this.art?.house;}this.activity?.update(this.animationTime,this.walk?this.walk.survey:this.camera);this.meet();this.battlefield?.update(dt*(this.battlefield.live?1:active?1:0),this.walk?this.walk.camera.position:this.target,this.walk?0:this.span);this.followUnit();this.materialSet.time.value=this.art.cityArt.time.value=this.animationTime;this.draw(t);}
-   if(active||afoot||this.feedbackUntil||this.dirty)this.scheduleFrame();
+   if(this.dirty&&(this.lastDraw===undefined||t-this.lastDraw>31||!(active||afoot))&&!this.compiling&&this.gpuReady()){
+    const ease=moving&&(this.resolution==='software'||this.resolution==='high'&&this.walkPressure>=3);
+    if(ease!==!!this.streetBusy){this.streetBusy=ease;this.resize();}
+    this.meet();this.battlefield?.update(dt*(this.battlefield.live?1:active?1:0),this.walk?this.walk.camera.position:this.target,this.walk?0:this.span);this.followUnit();this.materialSet.time.value=this.art.cityArt.time.value=this.animationTime;this.draw(t);}
+   if(active||afoot||this.streetBusy||this.feedbackUntil||this.dirty)this.scheduleFrame();
   };
   Object.defineProperty(this,'dirty',{configurable:true,get:()=>this._dirty,set:value=>{this._dirty=!!value;if(value)this.scheduleFrame();}});this.dirty=true;
  }
@@ -166,7 +173,13 @@ export class Renderer{
  scheduleFrame(){if(this.frame&&!this.raf&&!this.destroyed&&this.visible&&!document.hidden&&!this.contextLost)this.raf=requestAnimationFrame(this.frame);}
  resize(){if(this.destroyed)return;const r=this.canvas.getBoundingClientRect();this.width=Math.max(1,r.width);this.height=Math.max(1,r.height);// The canvas backing store is CSS size × pixel ratio; compare like with like or every call reallocates it.
   const ratio=pixelDensity(this.width,this.height,window.devicePixelRatio,this.resolution,this.webgl.capabilities.maxTextureSize);
-  const w=Math.floor(this.width*ratio),h=Math.floor(this.height*ratio);
+  // Keep the full-screen sky and depth passes within a software rasterizer's budget.
+  const pixels=this.width*this.height;
+  let scale=ratio;
+  if(this.walk&&!this.photoMode&&this.resolution==='software'){
+   scale=Math.min(ratio,this.streetBusy?.77:1,Math.sqrt((this.streetBusy?440000:800000)/pixels));
+  }else if(this.walk&&!this.photoMode&&this.streetBusy)scale=Math.min(ratio,1.14,Math.sqrt(1750000/pixels));
+  const w=Math.max(1,Math.floor(this.width*scale)),h=Math.max(1,Math.floor(this.height*scale));
   if(this.canvas.width!==w||this.canvas.height!==h)this.webgl.setSize(w,h,false);
   this.walk?.resize();this.updateCamera();}
  /** The widest useful view: the whole map on screen. Beyond it there is only haze. */
@@ -260,10 +273,10 @@ export class Renderer{
  /** Where, and how far round, people are shown as bodies and not as figures: about the walker, or about the middle of a close view. */
  companyRound(){
   if(this.quality==='low'||this.indoor)return null;
-  if(this.walk)return{x:this.walk.camera.position.x,z:this.walk.camera.position.z,reach:COMPANY_REACH};
+  if(this.walk)return{x:this.walk.camera.position.x,z:this.walk.camera.position.z,reach:this.budget==='economy'?4:COMPANY_REACH};
   return this.budget==='high'&&this.span<13?{x:this.target.x,z:this.target.z,reach:2+this.span*Math.max(1,.62*this.width/this.height)}:null;
  }
- closeFigures(){return this.quality!=='low'&&(!!this.walk||this.span<22);}
+ closeFigures(){return this.quality!=='low'&&(this.walk?this.budget!=='economy':this.span<22);}
  rebuildActivity(){this.smokes=this.world?.map?happenings(this.world,this.definitions).find(h=>h.scene==='horizon')?.ways:null;const resume=this.tracking&&this.unit?.journey?.grain;this.detailedFigures=this.closeFigures();this.clearActivity();if(!this.world?.map)return;this.activity=createActivity(this.world,this.definitions,this.heights,this.geometries,this.materials,this.budget==='economy'?'low':this.quality,this.military,this.detailedFigures,this.art,this.held??null);this.activity.update(this.animationTime,this.camera);this.scene.add(this.activity.group);if(resume)this.trackGrain();}
  /** While a scene is played in the town, nothing else of its size goes on at that parcel. */
  hold(tile){if(this.held===tile)return;this.held=tile;if(this.world?.map)this.rebuildActivity();}
@@ -318,19 +331,34 @@ export class Renderer{
   * Steps down into the town at eye level (scene-walk.js). `at` may name a parcel point {x,z,heading}; without one the
   * walker is set down in the street by the forum. Returns false where there is no town to stand in.
   */
- enterWalk(at=null){if(this.destroyed||!this.world?.map)return false;this.walker??=createWalk(this);if(!this.walker.enter(at))return false;this.walk=this.walker;this.walkSeen=null;this.selectUnit(null);this.updateMarkers();this.canvas.style.cursor='crosshair';this.lastFrame=null;this.dirty=true;return true;}
+ enterWalk(at=null){if(this.destroyed||!this.world?.map)return false;this.walker??=createWalk(this);if(!this.walker.enter(at))return false;this.walk=this.walker;this.walkPressure=0;this.lastStride=-Infinity;this.resize();this.walkSeen=null;this.selectUnit(null);this.updateMarkers();this.canvas.style.cursor='crosshair';this.lastFrame=null;this.dirty=true;return true;}
  /** Returns to the map, looking down on the place the walker stood. */
  /** Bodies for the people near the eye, made the first time anybody is seen from close by. */
  meet(){
+  if(this.activity&&this.closeFigures()!==this.detailedFigures){
+   // The population and its order are independent of mesh detail. Retain
+   // the selected actor across the switch without dispatching a deselection.
+   const index=this.activity.actors.indexOf(this.unit);
+   this.unit=null;
+   this.rebuildActivity();
+   this.unit=this.activity.actors[index]??null;
+   this.followUnit();
+  }
   const round=this.companyRound();
+  if(this.activity){
+   this.activity.night=this.hourLight?.night??0;
+   this.activity.afoot=round;
+   this.activity.crafts=!!this.art?.house;
+   this.activity.update(this.animationTime,this.walk?this.walk.survey:this.camera);
+  }
   if(!round){if(this.company)this.company.group.visible=false;return;}
   const home=this.world?.geography?.placeId;if(this.company&&(this.companyArt!==this.art||this.companyHome!==home)){this.company.dispose();this.company=null;}
-  if(!this.company){this.companyArt=this.art;this.companyHome=home;this.company=createCompany(this.scene,this.budget!=='economy',120,{world:this.world,art:this.art});this.dirty=true;return;}
+  if(!this.company){this.companyArt=this.art;this.companyHome=home;this.company=createCompany(this.scene,this.budget!=='economy',120,{world:this.world,art:this.art,redraw:()=>{if(!this.destroyed)this.dirty=true;}});}
   this.company.group.visible=true;
   // From the map a face is made out only when the view is brought right down to the street.
-  if(this.activity)this.company.update(this.activity.actors,this.walk?this.walk.camera.position:this.span<4?this.target:this.camera.position,this.animationTime);
+  if(this.activity)this.company.update(this.activity.actors,this.walk?this.walk.camera.position:this.span<4?this.target:this.camera.position,this.animationTime,this.walk?.camera);
  }
- leaveWalk(){if(!this.walk)return;this.leaveInterior();const at=this.walk.info();if(this.unit)this.selectUnit(null);this.walk.leave();this.walk=null;this.landscape?.updateView?.(this.camera);this.target.set(at.x,this.ground(at.x,at.z),at.z);this.updateCamera();this.updateMarkers();this.canvas.style.cursor=this.tool?'crosshair':'grab';this.dirty=true;}
+ leaveWalk(){if(!this.walk)return;this.leaveInterior();const at=this.walk.info();if(this.unit)this.selectUnit(null);this.walk.leave();this.walk=null;this.streetBusy=false;this.resize();this.landscape?.updateView?.(this.camera);this.target.set(at.x,this.ground(at.x,at.z),at.z);this.updateCamera();this.updateMarkers();this.canvas.style.cursor=this.tool?'crosshair':'grab';this.dirty=true;}
  /** Movement keys of the walk: forward, back, left, right, turn-left, turn-right, run. */
  walkKey(name,down){this.walk?.key(name,down);}
  /** Sets the walker's place and gaze directly, for tours and tests. */
@@ -355,7 +383,7 @@ export class Renderer{
  }
  /** The client's own ruling on a parcel for the work in hand; without one the marker falls back to the plain hint. */
  setPlacementTest(test){this.placementTest=test;}
- setPhotoMode(value){this.photoMode=!!value;this.updateMarkers();if(this.photoMode)this.unitRing.visible=false;this.dirty=true;}
+ setPhotoMode(value){this.photoMode=!!value;if(this.walk)this.resize();this.updateMarkers();if(this.photoMode)this.unitRing.visible=false;this.dirty=true;}
  feedback({type='build',tile,ok=true}={}){const t=this.world?.map.tiles[tile];if(!t)return;this.feedbackMesh.position.set(t.x+.5,this.ground(t.x+.5,t.y+.5)+.06,t.y+.5);this.feedbackMaterial.color.set(ok?'#ffe49a':'#ea795a');this.feedbackStart=performance.now();this.feedbackUntil=true;this.feedbackMesh.visible=true;this.dirty=true;}
  updateMarkers(){
   if(!this.ghost)return;
@@ -376,19 +404,16 @@ export class Renderer{
  setView({x,z,span,yaw,pitch}){if(!this.world?.map)return false;this.target.set(x,this.ground(x,z),z);Object.assign(this,{span,yaw,pitch});this.updateCamera();return true;}
  focusPoint(x,z,span=24){if(!this.world?.map)return false;this.target.set(x,this.ground(x,z),z);this.span=Math.min(this.span,span);this.updateCamera();return true;}
  focusTile(id){const t=Number.isSafeInteger(id)?this.world?.map.tiles[id]:null;return !!t&&this.focusPoint(t.x+.5,t.y+.5);}
- gpuReady(){if(!this.gpuFence)return true;const gl=this.webgl.getContext(),status=gl.clientWaitSync(this.gpuFence,0,0);if(status===gl.TIMEOUT_EXPIRED)return false;gl.deleteSync(this.gpuFence);this.gpuFence=null;return true;}
+ gpuReady(){if(!this.gpuFence)return true;const gl=this.webgl.getContext(),status=gl.clientWaitSync(this.gpuFence,0,0);if(status===gl.TIMEOUT_EXPIRED){
+   // Count late fences, not animation time. A paused or hidden tab cannot trigger this.
+   if(this.walk&&this.lateFence!==this.gpuFence&&performance.now()-this.lastDraw>32){this.lateFence=this.gpuFence;this.walkPressure=Math.min(5,this.walkPressure+1);}
+   return false;
+  }
+  if(this.walk&&this.lateFence!==this.gpuFence&&!this.streetBusy)this.walkPressure=Math.max(0,this.walkPressure-1);
+  this.lateFence=null;gl.deleteSync(this.gpuFence);this.gpuFence=null;return true;}
  /** Fine grass and corn stand round (x, z), or nowhere; the coarser tufts of the open country give place to them. */
  standGrass(x,z){if(!this.turf)return;this.turf.follow(x,z);this.art.materials.flora.uniforms.clearing.value.set(x??0,z,x===null?0:this.turf.reach*.8);}
  draw(time=performance.now()){if(this.destroyed||this.contextLost||!this.gpuReady())return;const start=performance.now();if(!this.walk){this.landscape?.updateView?.(this.camera);const close=this.span<3.6;this.standGrass(close?this.target.x:null,this.target.z);}
-  if(this.activity&&this.closeFigures()!==this.detailedFigures){
-   // The population and its order are independent of mesh detail. Retain
-   // the selected actor across the switch without dispatching a deselection.
-   const index=this.activity.actors.indexOf(this.unit);
-   this.unit=null;
-   this.rebuildActivity();
-   this.unit=this.activity.actors[index]??null;
-   this.followUnit();
-  }
   this.sceneStats=this.walk?this.walk.draw():this.lighting.draw(this);const gl=this.webgl.getContext();this.gpuFence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();this.renderSamples.push(performance.now()-start);if(this.renderSamples.length>120)this.renderSamples.shift();this.frames++;this.lastDraw=time;this.dirty=false;}
  diagnostics(){const samples=[...this.renderSamples].sort((a,b)=>a-b);return{artReady:this.art?.diagnostics().ready||false,hour:this.hourInfo()?.label??null,lamps:this.lamps?.count??0,art:this.art?.diagnostics(),artCounts:{...this.landscape?.artCounts},planCells:this.planPreview?.length||0,light:this.lightKey,sun:this.sun.intensity,horizon:this.horizon?{sea:this.horizon.sea,features:this.horizon.features}:null,relief:this.heights?Math.max(...this.heights):0,mode:this.mode,quality:this.quality,budget:this.budget,gpu:this.gpu,gpuFramesInFlight:this.gpuFence?1:0,bufferWidth:this.canvas.width,bufferHeight:this.canvas.height,width:this.width,height:this.height,mapWidth:this.world?.map.width,mapHeight:this.world?.map.height,rebuilds:this.rebuilds,frames:this.frames,drawCalls:this.sceneStats?.calls??0,triangles:this.sceneStats?.triangles??0,geometries:this.webgl.info.memory.geometries,textures:this.webgl.info.memory.textures,animationTime:this.animationTime,visualCounts:this.landscape?.visualCounts||{},actors:this.activity?.counts||{},cpuFrameMedianMs:samples[Math.floor(samples.length*.5)]||0,cpuFrameP95Ms:samples[Math.floor(samples.length*.95)]||0,destroyed:this.destroyed,contextLost:this.contextLost};}
  destroy({loseContext=false}={}){if(this.destroyed)return;this.destroyed=true;this.walk=null;this.indoor=null;this.interior?.dispose();this.interior=null;this.turf?.dispose();this.turf=null;this.company?.dispose();this.company=null;this.battlefield?.dispose();this.battlefield=null;this.walker?.dispose();this.walker=null;this.lamps?.dispose();this.lamps=null;this.scene.background?.dispose?.();this.unitRing.geometry.dispose();this.unitRing.material.dispose();cancelAnimationFrame(this.raf);this.raf=null;this.resizeObserver.disconnect();for(const [target,type,fn,opts]of this.listeners)target.removeEventListener(type,fn,opts);this.listeners=[];this.landscape?.dispose();this.art?.dispose();disposeBuildingPreviews();this.clearActivity();this.overlayMesh?.dispose();this.planMesh?.dispose();this.horizon?.dispose();this.overlayMaterial.dispose();this.selection.geometry.dispose();this.selectionMaterial.dispose();this.hoverMaterial.dispose();this.feedbackMesh.geometry.dispose();this.feedbackMaterial.dispose();for(const g of Object.values(this.geometries))g.dispose();this.materialSet.dispose();if(this.gpuFence)this.webgl.getContext().deleteSync(this.gpuFence);this.gpuFence=null;this.lighting.dispose();this.webgl.dispose();if(loseContext)this.webgl.forceContextLoss();this.canvas.style.touchAction=this.oldTouchAction;this.canvas.style.cursor='';this.world=null;}

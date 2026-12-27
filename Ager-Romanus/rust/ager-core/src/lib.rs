@@ -12,6 +12,8 @@ pub mod labor;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod landscape;
 #[cfg(not(target_arch = "wasm32"))]
+pub mod street;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod picking;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod region;

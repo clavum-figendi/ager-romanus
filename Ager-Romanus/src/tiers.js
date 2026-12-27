@@ -34,7 +34,7 @@ export class Tiers {
   /** Follows the map's camera, or the walker's place. The whole town at once is drawn plain. */
   view(camera, walker = null) {
     if (!this.pairs.length) return;
-    if (walker) { this.sort(walker.x, walker.z, 11); return; }
+    if (walker) { this.sort(walker.x, walker.z, walker.fineReach ?? 11); return; }
     camera.getWorldDirection(look); const t = -camera.position.y / look.y;
     this.sort(camera.position.x + look.x * t, camera.position.z + look.z * t, camera.top < 11 ? Math.hypot(camera.right, camera.top / Math.max(.3, -look.y)) + 1.5 : 0);
   }

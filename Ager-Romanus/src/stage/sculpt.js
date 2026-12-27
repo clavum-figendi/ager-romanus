@@ -169,7 +169,7 @@ mat4 posed(){int r=int(floor(row));float f=fract(row);mat4 a=boneAt(tie.x,r)*(1.
  if(f<.02)return a;return a*(1.-f)+(boneAt(tie.x,r+1)*(1.-tie.z)+boneAt(tie.y,r+1)*tie.z)*f;}
 `;
 /** A standard material whose vertices follow the poses, and its twin for shadows. */
-export function bodyMaterial(poses, { map = null, roughness = .82, cloth = true } = {}) {
+export function bodyMaterial(poses, { map = null, roughness = .82, cloth = true, street = false } = {}) {
   const uniforms = { poses: { value: poses.texture } };
   const pose = (shader, limbs) => {
     Object.assign(shader.uniforms, uniforms);
@@ -191,11 +191,25 @@ export function bodyMaterial(poses, { map = null, roughness = .82, cloth = true 
         float hang=cos(turn*17.+sin(vRest.y*5.)*1.3)*.5+cos(turn*29.+vRest.y*7.)*.3;
         normal=normalize(normal+normalize(cross(normal,vec3(0.,1.,0.))+1e-4)*hang*.34*near);
         diffuseColor.rgb*=1.-.13*near*(.5-.5*hang);
-        float weave=sin(vRest.y*900.)*sin(turn*420.);diffuseColor.rgb*=1.+.035*weave*(1.-smoothstep(1.5,5.,length(vViewPosition)));
+        ${street ? `
+        // Twin woven borders, with a diamond repeat between the guards.
+        float y=vRest.y, dy=max(fwidth(y),.001), x=abs(vRest.x);
+        float hem=min(abs(y-.595),abs(y-.32));
+        float clavus=abs(x-.092);
+        float edge=y>1.09 && vDye.a<1.5 ? clavus : hem;
+        float bands=1.-smoothstep(.012,.012+dy,edge);
+        float guard=1.-smoothstep(.002,.002+dy,abs(edge-.021));
+        float knot=abs(fract((y>1.09?y*20.:turn*6.366))-.5)*2.+edge*90.;
+        vec3 trim=mix(vec3(.72,.44,.17),vec3(.21,.036,.022),smoothstep(.18,.42,vDye.g));
+        vec3 thread=mix(trim,vec3(.81,.59,.28),1.-smoothstep(.46,.79,knot));
+        diffuseColor.rgb=mix(diffuseColor.rgb,thread,.78*max(bands,guard)*(1.-smoothstep(.013,.06,dy)));
+        float weave=sin(y*500.)*sin(turn*95.);
+        diffuseColor.rgb*=1.+.055*weave*(1.-smoothstep(.002,.009,dy));
+        ` : `float weave=sin(vRest.y*900.)*sin(turn*420.);diffuseColor.rgb*=1.+.035*weave*(1.-smoothstep(1.5,5.,length(vViewPosition)));`}
        }` : '#include <normal_fragment_maps>');
   };
   // Skins with and without cloth differ only by what this function closes over: tell their programs apart.
-  material.customProgramCacheKey = () => `body/${cloth}`;
+  material.customProgramCacheKey = () => `body/${cloth}/${street}`;
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   depth.onBeforeCompile = shader => pose(shader, 'posed()');
   return { material, depth };

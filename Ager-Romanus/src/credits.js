@@ -16,6 +16,7 @@ export const CREDITS = Object.freeze([
     item('Design, rules, program and text; interface icons, 3D models and drawn landscapes', OWN, MIT, '© 2026. Written with AI assistance.'),
   ]],
   ['Illustrations', [
+    item('Six street portraits, shop emblems and woven borders', OWN, MIT, 'Original AI-generated artwork made with OpenAI image generation.'),
     item('Ostia at dawn, painted towns, field weather, signal fires, water carriers, market day, night watch, harvest scene for the field survey, grain itinerary and map travellers, granary casebook, facial and material textures, painted shields, campaign openings, lessons, works, occasions, Compendium scenes and portraits; family seals; trees and meadow', OWN, MIT, 'AI generated for this game, then cut, scaled and encoded for it.'),
     item('Roman, Greek, Punic, Gallic and Iberian civilian buildings and regional ground textures', 'Wildfire Games and contributors, from 0 A.D.', BY_SA, 'Adapted: models converted and fitted to the game’s parcels, textures recompressed, previews rendered from them. The adapted art stays under CC BY-SA 3.0.', WILDFIRE),
   ]],
@@ -24,6 +25,7 @@ export const CREDITS = Object.freeze([
     item('Cabin, for controls and figures', 'The Cabin Project Authors', OFL, 'Latin subset, unmodified.', 'https://github.com/impallari/Cabin'),
   ]],
   ['Music and sound', [
+    item('Passing cart, courtyard doves and handling pottery', OWN, MIT, 'Original AI-generated sound effects made with OpenAI Sound.'),
     item('“The Governor”, “Roman Ingenuity”, “Harvest Festival”, “Juno Protect You”, “Helen Leaves Sparta”, “Celtica”, “The Hellespont” and “Peaks of Atlas”; harbour, market, farmyard, shore, river, birdsong, wind and thunder; a forge, a gate, a ship and a falling building', 'Wildfire Games, from 0 A.D.', BY_SA, '© 2009 Wildfire Games. The soundtrack’s main composer is Omri Lahav (play0ad.com/media/music). Re-encoded at a lower bitrate for the single-file game; the source archive keeps the original recordings.', WILDFIRE),
     item('“Alba Longa Burns”, “Mountain Idyll”, rain, outdoor crowd and town alarm', 'Wildfire Games and contributors, from 0 A.D.', BY_SA, 'Resampled and re-encoded for the game.', WILDFIRE),
     item('Epitaph of Seikilos, sung', 'Marcus Harvey (User:Byz)', ['CC BY-SA 2.5', 'https://creativecommons.org/licenses/by-sa/2.5/'], 'Re-encoded as Ogg Vorbis.', 'https://commons.wikimedia.org/wiki/File:%CE%9F_%CE%95%CF%80%CE%B9%CF%84%CE%AC%CF%86%CE%B9%CE%BF%CF%82_%CF%84%CE%BF%CF%85_%CE%A3%CE%B5%E1%BF%96%CE%BA%CE%B9%CE%BB%CE%BF%CF%85_-_Epitaph_of_Seikilos.ogg'),

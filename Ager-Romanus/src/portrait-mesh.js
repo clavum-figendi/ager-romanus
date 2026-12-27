@@ -8,11 +8,11 @@ function decode(src) {
   img.src = src;
   return img;
 }
-export function faceMap(shield = false) {
+export function faceMap(shield = false, onReady) {
   const t = new THREE.Texture();
   if (typeof Image === 'undefined') return t;
   const img = shield ? (devices ??= decode(shields)) : (portraits ??= decode(faces));
-  const ready = () => { t.image = img; t.needsUpdate = true; };
+  const ready = () => { t.image = img; t.needsUpdate = true; onReady?.(); };
   if (img.naturalWidth) ready(); else img.addEventListener('load', ready, {once:true});
   t.anisotropy = 4;
   t.colorSpace = THREE.SRGBColorSpace;
@@ -54,7 +54,9 @@ const sections = [
 const centres = [267, 261, 262, 268, 263, 266];
 const bell = x => Math.exp(-x*x);
 /** `wide`, `jaw` and `nose` give the same painted face other bones. */
-export function headGeometry(index, close = false, { wide = 1, jaw = 1, nose = 1 } = {}) {
+const neighbours = [[262,422,2.2],[261,424,2.18],[261,415,1.92],[263,417,2.17],[266,416,2.18],[260,404,1.90]];
+export function headGeometry(index, close = false, { wide = 1, jaw = 1, nose = 1, street = false } = {}) {
+  const [centre, chin, pixels] = street ? neighbours[index] : [centres[index],411,2.045];
   const positions=[], uvs=[], indices=[], eyelids=[];
   const sides=close ? 80 : 24, rings=close ? 64 : 18;
   for (let j=0; j<=rings; j++) {
@@ -78,8 +80,8 @@ export function headGeometry(index, close = false, { wide = 1, jaw = 1, nose = 1
       // The temple passes into hair behind the ear. Keep the rear UVs inside
       // the hair sample even along the back of the neck.
       const temple = THREE.MathUtils.smoothstep(-cos,.01,.49)*(y<25 ? THREE.MathUtils.smoothstep(y,-5,25) : 1);
-      const u = centres[index] + flat*1.93;
-      const v = THREE.MathUtils.clamp(411-y*2.045,5,468);
+      const u = centre + flat*(street ? 2.03 : 1.93);
+      const v = THREE.MathUtils.clamp(chin-y*pixels,5,468);
       const scalp = 16+35*bell((y-101)/82);
       uvs.push((index%3+u/512)/3,1-(Math.floor(index/3)+(v+(scalp-v)*temple)/512)/2);
       if (close && cos>.5 && ax>14 && ax<51 && v>192 && v<235)

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { createHash } from 'node:crypto';
 import { buildHosted, lift } from '../tools/hosted.mjs';
 
 test('embedded files are lifted out wherever they stand, and small ones stay', () => {
@@ -16,7 +17,14 @@ test('the hosted game is a small page, one script and files that all exist', asy
   try {
     const size = await buildHosted(into), files = new Set(await readdir(join(into, 'play'))), page = await readFile(join(into, 'index.html'), 'utf8'), script = await readFile(join(into, page.match(/src="(play\/[^"]+\.js)"/)[1]), 'utf8');
     assert.ok(size.page < 500000 && size.script < 16000000, `${size.page} and ${size.script} bytes`);
-    const fallback = [...files].filter(f => f.endsWith('.mp3') && script.includes('play/' + f));
+    const street = new Set();
+    for (const clip of ['cart','ceramic','doves']) {
+      const bytes = await readFile(new URL('../assets/street/'+clip+'.mp3',import.meta.url));
+      const file = createHash('sha256').update(bytes).digest('hex').slice(0,16)+'.mp3';
+      assert.ok(files.has(file) && script.includes('play/'+file),clip+' is a primary MP3');
+      street.add(file);
+    }
+    const fallback = [...files].filter(f => f.endsWith('.mp3') && !street.has(f) && script.includes('play/' + f));
     assert.equal(fallback.length, 59, 'each situational recording has a separate MP3 alternative');
     const named = [...(page + script).matchAll(/play\/([0-9a-f]{16}\.\w+)/g)].map(m => m[1]); assert.ok(named.length > 300); for (const f of named) assert.ok(files.has(f), f);
     const { version, build } = JSON.parse(await readFile(join(into, 'play/version.json'), 'utf8')); assert.equal(version, JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8')).version); assert.ok(page.includes(`play/${build}.js`) && page.includes(`"${build}"`), 'the page knows which build it is');

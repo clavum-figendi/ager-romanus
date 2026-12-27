@@ -122,7 +122,9 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
  };
  // The walker passes close to the finer jar; the software-drawn scene keeps the plain one.
  const JAR=economy?'pot':'jar';
- const pot=(x,z,y=ground(x,z),s=1)=>b.add(JAR,'pot',x,y,z,s,s,s);
+ // The prominent single vessels get a rounded shoulder, even with economy scatter.
+ const vessel=economy&&quality!=='low'?'fieldJar':JAR;
+ const pot=(x,z,y=ground(x,z),s=1)=>b.add(vessel,'pot',x,y,z,s,s,s);
  // A tree of the place: `kind` is a species (pine, cypress, oak, olive), true for a planted cypress, or left out for
  // the old mix of oak and pine.
  const tree=(x,z,s=1,kind=false)=>{
@@ -170,13 +172,11 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
   for(const s of [-1,1])box('wood',x+s*w*.42,y+h*.5,z+d/2+.018,.022,h,.022);
  };
  const richStalls=!economy||map.tiles.filter(t=>t.building?.type==='market').length<=6;
- // Market furniture is compressed vertically, so restore the jars'
- // aspect ratio locally and set the upper band just below the handles.
+ // Market furniture is compressed vertically, so restore the jars' aspect ratio.
  const jar=(x,y,z,size)=>{
   const h=size/.52;
-  b.add('amphora','pot',x,y,z,size,h,size);
+  b.add('amphora','slipware',x,y,z,size,h,size);
   for(const side of [0,Math.PI])b.add('handle','pot',x,y,z,size,h,size,0,side);
-  b.add('cylinder','red',x,y+.075*h,z,size*.0303,h*.005,size*.0303);
  };
  // A market counter and what is sold over it: loaves, greens and fruit, or cloth. The goods follow the lot, not the stores.
  const counter=(x,z,y,seed)=>{
