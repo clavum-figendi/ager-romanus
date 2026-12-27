@@ -16,7 +16,7 @@ try {
     await page.addInitScript(() => localStorage.getItem('ager-romanus.settings.v1') ?? localStorage.setItem('ager-romanus.settings.v1', JSON.stringify({ audio: false, reducedMotion: true, comitia: false, yearCards: false, feastCards: false, graphicsQuality: 'low' })));
     await page.goto(process.env.GAME_URL || 'http://127.0.0.1:4173'); await page.waitForFunction(() => !document.querySelector('#boot') && !!window.__AGER__, null, { timeout: 120000 });
     await pickCampaign(page, 'cosa-218'); await page.locator('[data-action="new"]').click();
-    await page.locator('.briefing-stakes').getByText(/Money moves only when the council agrees/).waitFor(); await page.getByRole('button', { name: 'Begin your guided first year' }).click(); await page.waitForTimeout(1500);
+    await page.locator('.briefing-stakes').getByText(/You may bring before the council/).waitFor(); await page.getByRole('button', { name: 'Begin your guided first year' }).click(); await page.waitForTimeout(1500);
     const guide = page.locator('#guide'), title = () => guide.locator('.fy-head strong').textContent(), label = async () => (await guide.locator('.fy-go').count()) ? (await guide.locator('.fy-go').innerText()).trim() : '';
     const world = () => page.evaluate(() => { const w = __AGER__.snapshot(); return { day: w.day, orders: w.journal.length, types: [...new Set(w.journal.map(j => j.command?.type))] }; });
     const shut = async () => { for (let i = 0; i < 4 && await page.locator('#modal-backdrop').isVisible(); i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(250); } };

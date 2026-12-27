@@ -20,6 +20,7 @@ This version stops at the gate of its brief: a year at Cosa, played by a person,
 * Three times: when they are seen, when they are there, when it is over.
 * **Everybody has a part.** The chief magistrate arms the men, with the council’s yes, and leads them. A quaestor feeds them and guards the chest, an aedile sees to gates and water. Without an office you have people, a purse and a place in the line. Only the magistrate’s part has a source, the charter of Urso; the others are marked as invented.
 * Pirates choose the beach, and only part of the town is there in time.
+* Raids come less often, at most every nine months. Before, Cosa could see twelve in five years.
 
 **Something is at stake**
 

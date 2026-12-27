@@ -11,7 +11,7 @@ const title = () => page.locator('#modal-title').textContent(), body = () => pag
 try {
   await openOffline(page, new URL('../dist/Ager Romanus.html', import.meta.url).href); await page.waitForSelector('#welcome:not([hidden])', { timeout: 120000 }); await page.waitForTimeout(3000);
   await click('[data-action="new"]'); await page.waitForSelector('dialog.campaign-briefing', { timeout: 120000 });
-  assert.match(await page.locator('dialog.campaign-briefing').textContent(), /quaestor in his first year.*Money moves only when the council agrees/s);
+  assert.match(await page.locator('dialog.campaign-briefing').textContent(), /quaestor in his first year.*You may bring before the council: public money/s);
   await click('dialog.campaign-briefing .cta'); await page.waitForTimeout(1500);
   await open('desk'); assert.match(await body(), /at your door/); await click('.pl-ways [data-order]');
   await open('government'); assert.match(await body(), /Bring a proposal/); await page.evaluate(() => document.querySelector('[data-order-form="polity.propose"]').requestSubmit()); await page.waitForTimeout(400);

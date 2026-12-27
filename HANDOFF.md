@@ -6,7 +6,7 @@
 
 * **Answers:** `polity/said.js` holds the words, keyed `kind[/step]/option`; `voices.js` those of votes, favours and canvassing; `answers.js` puts them together (`record`, `reckoned` for cost and name, `constitution.answers`, at most 24). A new option needs a line in `said.js`: `tests/answers-and-visits.test.js` fails without one. `answer-ui.js` and `face-picture.js` draw them.
 * **Visits:** `polity/sights.js` holds what is seen, by kind and step. `desk.js` (`toSee`, `worthGoing`) refuses a visit that would show nothing. `visit-ui.js` chooses the place; people stand before a door, in the atrium where the machine can draw it, or where the matter lies.
-* **Raids:** `polity/raids.js` (`partOf`, `mayLead`, `raidsDay`, `raidOver`), page in `raid-ui.js`. `raidStage` gives the three stops, `seeRaid` in `main.js` opens the page. Each part carries its label and source.
+* **Raids:** `polity/raids.js` (`partOf`, `mayLead`, `raidsDay`, `raidOver`), page in `raid-ui.js`. `raidStage` gives the three stops, `seeRaid` in `main.js` opens the page. Each part carries its label and source. `watched` in `settlement-world.js` keeps raids on a governed town nine months apart in a war or beside a hostile people, eighteen otherwise: twelve in five years, as before, were too many for a coast in 197, and each now stops the clock.
 * **Stakes:** `rivals.js` (the round of the candidates), `absence.js` (`suffers`, `thanked`, `fades`, `closeYear`), `standBy` in `people.js` (a promise is asked for before it can be broken), `paysFor` in `desk.js` (every gain has a payer). `appeal` in `government.js` knows no bonus for the player’s house.
 * **Pages:** `fold` and `foldRest` in `polity-ui-kit.js`; `OPEN` in `polity-ui.js` says what a page opens with.
 * **Entries:** the new things are `thing:…` in `polity/entries.js`.
@@ -19,9 +19,9 @@
 | --- | --- | --- |
 | Does nothing: chief magistrate at the first vote | 1 of 24 at most | 0 of 24 |
 | Always takes the first answer, never canvasses | 4 to 8 of 24 | 7 of 24 |
-| Follows the steward and canvasses | 14 to 18 of 24 | 15 of 24 |
+| Follows the steward and canvasses | 14 to 18 of 24 | 14 of 24 |
 | Months with bread for the poorer half, doing nothing | 75 to 85 of 100 | **88** (worst run 83) |
-| The same, following the steward | 92 or more | 95 (worst run 85) |
+| The same, following the steward | 92 or more | 95 (worst run 88) |
 
 The fourth figure is missed by three. Whoever does nothing is quaestor for one year of the seven, and after that other men hold the chest and buy grain. To press it lower the council would have to stay blind to an empty store, which makes no sense in a town of farmers, and the brief itself asks not to make the town helpless.
 
