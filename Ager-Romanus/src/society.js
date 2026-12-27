@@ -1,3 +1,4 @@
+import {householdCore} from './residents.js';
 import {sicilian} from './founding.js';
 import {districtSize} from './district.js';
 import {legalPopulations,populationRights} from './legal-population.js';
@@ -102,42 +103,59 @@ export function createSociety(w,scenario={}){
  return s;
 }
 export function allocate(total,weights){
- if(!integer(total))throw new Error('Invalid allocation');
- const divisor=weights.reduce((a,b)=>a+b,0)||weights.length;
- const ws=weights.some(x=>x>0)?weights:weights.map(()=>1);
- const shares=ws.map(n=>Number(BigInt(total)*BigInt(n)/BigInt(divisor)));
- let left=total-shares.reduce((a,b)=>a+b,0);
- const order=ws.map((n,i)=>({i,remainder:BigInt(total)*BigInt(n)%BigInt(divisor)})).sort((a,b)=>a.remainder===b.remainder?a.i-b.i:a.remainder>b.remainder?-1:1);
- for(let i=0;i<left;i++)shares[order[i].i]++;
- return shares;
+ if(total===0&&!weights.length)return [];
+ if(!integer(total)||!weights.length||weights.some(v=>!Number.isSafeInteger(v)||v<0))throw new Error('Invalid allocation');
+ const x=householdCore(),ptr=x.ledger_data(weights.length);
+ new Float64Array(x.memory.buffer,ptr,weights.length).set(weights);
+ x.apportion(total);
+ return Array.from(new Float64Array(x.memory.buffer,ptr,weights.length));
 }
-/** A cohort's totals and averages by its groups. */
-function tally(w,c){
- const gs=w.society.groups.filter(g=>g.cohort===c.id),out=Object.fromEntries(EXTENSIVE.map(k=>[k,sum(gs,k)]));
- for(const k of ['food','health'])out[k]=out.count?Math.floor(gs.reduce((n,g)=>n+g[k]*g.count,0)/out.count):0;
- return out;
+// The ledger owns all four cohort totals and the order in which changes
+// are applied. Keep the serialized records detached from its scratch space.
+function ledger(w,apply){
+ const s=w.society,groups=s.groups,legal=legalPopulations(w);
+ const x=householdCore(),size=24+groups.length*8,ptr=x.ledger_data(size);
+ let a=new Float64Array(x.memory.buffer,ptr,size);
+ if(apply)for(const c of w.cohorts){
+  const old=s.aggregate[c.id]?.id===c.id?s.aggregate[c.id]:s.aggregate.find(v=>v.id===c.id);
+  if(!old)throw new Error('Missing society aggregate');
+  const i=c.id*6;
+  a[i]=c.count-old.count;a[i+1]=c.wealth-old.wealth;
+  a[i+2]=c.debt-old.debt;a[i+3]=c.inventory-old.inventory;
+  a[i+4]=c.food-old.food;a[i+5]=c.health-old.health;
+ }
+ let i=24;
+ for(const g of groups){
+  a[i++]=g.count;a[i++]=g.wealth;a[i++]=g.debt;a[i++]=g.inventory;
+  a[i++]=g.food;a[i++]=g.health;a[i++]=g.cohort;a[i++]=legal&&g.legalCondition==='enslaved'?1:0;
+ }
+ if(!x.reconcile_groups(apply))throw new Error('Missing society aggregate or invalid allocation');
+ if(a.buffer!==x.memory.buffer)a=new Float64Array(x.memory.buffer,ptr,size);
+ if(apply){
+  i=24;
+  for(const g of groups){
+   g.count=a[i++];g.wealth=a[i++];g.debt=a[i++];g.inventory=a[i++];g.food=a[i++];g.health=a[i++];i+=2;
+  }
+ }
+ return a;
 }
-export function publishSociety(w){
- for(const c of w.cohorts)Object.assign(c,tally(w,c));
- w.population=sum(w.cohorts,'count');
- w.society.aggregate=clone(w.cohorts.map(c=>Object.fromEntries(['id',...EXTENSIVE,'food','health'].map(k=>[k,c[k]]))));
+function publish(w,a){
+ const snapshot=[];
+ let population=0;
+ for(const c of w.cohorts){
+  const id=c.id,i=6*id;
+  c.count=a[i];c.wealth=a[i+1];c.debt=a[i+2];c.inventory=a[i+3];c.food=a[i+4];c.health=a[i+5];
+  population+=c.count;
+  snapshot.push({id,count:c.count,wealth:c.wealth,debt:c.debt,inventory:c.inventory,food:c.food,health:c.health});
+ }
+ w.population=population;
+ w.society.aggregate=snapshot;
 }
+export function publishSociety(w){publish(w,ledger(w,false));}
 export function reconcileSociety(w){
  const s=w.society;
  if(newContracts(w))for(const g of s.groups){if(!legalPopulations(w))g.legalStatus??=sicilian(w)?'resident':'citizen';g.hungryMonths??=0;}
- for(const c of w.cohorts){
-  const gs=s.groups.filter(g=>g.cohort===c.id),old=s.aggregate.find(x=>x.id===c.id);
-  if(!old||!gs.length)throw new Error('Missing society aggregate');
-  // Apply only changes made by the legacy economy since our last publication.
-  // Positive flows follow headcount; losses follow owned stock (never overdraft).
-  for(const k of ['wealth','debt','inventory','count']){
-   const delta=c[k]-old[k];if(!delta)continue;
-   const shares=allocate(Math.abs(delta),gs.map(g=>delta<0?g[k]:legalPopulations(w)&&k==='debt'&&g.legalCondition==='enslaved'?0:g.count));
-   for(let i=0;i<gs.length;i++)gs[i][k]+=delta<0?-shares[i]:shares[i];
-  }
-  for(const k of ['food','health'])if(c[k]!==old[k])for(const g of gs)g[k]=clamp(g[k]+c[k]-old[k],0,100);
- }
- publishSociety(w);
+ publish(w,ledger(w,true));
 }
 const reconcile=reconcileSociety;
 // Flush pending aggregate flows before changing a named owner's money.
@@ -151,9 +169,10 @@ export function changeGroupWealth(w,id,delta){
 function settled(w){
  const s=w.society,held=powers(w);
  if(newContracts(w)&&s.groups.some(g=>g.hungryMonths==null||!legalPopulations(w)&&g.legalStatus==null))return false;
+ const totals=ledger(w,false);
  return w.population===sum(w.cohorts,'count')&&ROOT_POWERS.every(cap=>w.authority[cap]===held[cap])&&w.cohorts.every(c=>{
-  const old=s.aggregate.find(x=>x.id===c.id),now=tally(w,c);
-  return old&&s.groups.some(g=>g.cohort===c.id)&&Object.keys(now).every(k=>c[k]===now[k]&&old[k]===now[k]);
+  const old=s.aggregate.find(x=>x.id===c.id),i=6*c.id;
+  return old&&s.groups.some(g=>g.cohort===c.id)&&['count','wealth','debt','inventory','food','health'].every((k,j)=>c[k]===totals[i+j]&&old[k]===totals[i+j]);
  });
 }
 function projection(w){

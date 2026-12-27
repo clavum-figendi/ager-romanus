@@ -1,27 +1,7 @@
 import {economy} from './economy-engine.js';
-// Browser-independent deterministic primitives. No mutable random stream.
-export function compareEvents(a,b) {
-  return a.day-b.day || a.phase-b.phase || a.priority-b.priority || a.seq-b.seq;
-}
-export function pushEvent(heap,event) {
-  let i=heap.length; heap.push(event);
-  while(i>0) { const p=(i-1)>>1; if(compareEvents(heap[p],event)<=0) break; heap[i]=heap[p]; i=p; }
-  heap[i]=event;
-}
-export function popEvent(heap) {
-  if(!heap.length) return null;
-  const first=heap[0], last=heap.pop();
-  if(heap.length) {
-    let i=0;
-    while(i*2+1<heap.length) {
-      let c=i*2+1;
-      if(c+1<heap.length && compareEvents(heap[c+1],heap[c])<0) c++;
-      if(compareEvents(last,heap[c])<=0) break;
-      heap[i]=heap[c]; i=c;
-    }
-    heap[i]=last;
-  }
-  return first;
+export {pushEvent,popEvent} from './economy-engine.js';
+export function compareEvents(a,b){
+  return economy.compare_event(a.day,a.phase,a.priority,a.seq,b.day,b.phase,b.priority,b.seq);
 }
 export function canonical(value) {
   if(value===null || typeof value==='boolean' || typeof value==='string') return JSON.stringify(value);
@@ -36,6 +16,13 @@ export function canonical(value) {
 // Keep one recent layout per width. Verify every key before reusing its
 // canonical order. Never retain records, values or arbitrary long key names.
 const layouts=[];
+// Common map layouts share fixed key text. Verify the complete sorted
+// field list before selecting the writer, including on imported maps.
+const parcelKeys=['building','elevation','fertility','id','owner','road','terrain','x','y'];
+const groundKeys=['building','elevation','fertility','ground','id','owner','road','terrain','x','y'];
+const parcelHeaders=new Map([parcelKeys,groundKeys].map(keys=>[keys,
+  keys.map((k,i)=>Uint16Array.from((i?',':'{')+JSON.stringify(k)+':',c=>c.charCodeAt(0)))
+]));
 function orderedKeys(value){
   const keys=Object.keys(value), n=keys.length;
   if(n<2)return keys;
@@ -47,7 +34,9 @@ function orderedKeys(value){
     if(i===n)return prior.sorted;
   }
   for(let i=0;i<n;i++)if(keys[i].length>64)return keys.sort();
-  const sorted=keys.slice().sort();
+  let sorted=keys.slice().sort();
+  const parcel=n===9?parcelKeys:n===10?groundKeys:null;
+  if(parcel&&parcel.every((k,i)=>sorted[i]===k))sorted=parcel;
   layouts[n]={keys,sorted};
   return sorted;
 }
@@ -75,6 +64,21 @@ export function canonicalHash(value) {
       if(n===4096)flush();
     }
   };
+  const copy=units=>{
+    const room=block.length-n;
+    if(units.length<=room){
+      block.set(units,n);
+      n+=units.length;
+      if(n===block.length)flush();
+    }else{
+      // Keep exactly the same block boundaries at the Wasm interface.
+      block.set(units.subarray(0,room),n);
+      n=block.length;
+      flush();
+      block.set(units.subarray(room));
+      n=units.length-room;
+    }
+  };
   const quoted=text=>{
     if(text.length+2>4096-n)return feed(JSON.stringify(text));
     const start=n;
@@ -97,7 +101,15 @@ export function canonicalHash(value) {
       case 'number': if(!Number.isSafeInteger(v)) throw new Error('Authority numbers must be safe integers'); if(v>=0&&v<10)return put(48+v); return feed(String(v));
       case 'object': {
         if(Array.isArray(v)) { put(91); for(let i=0;i<v.length;i++){ if(i) put(44); walk(v[i]); } return put(93); }
-        const keys=orderedKeys(v); put(123);
+        const keys=orderedKeys(v);
+        if(keys===parcelKeys||keys===groundKeys){
+          // Keep the generic value checks, getter order, escaping and
+          // bounded Wasm buffer. Only the repeated key text is constant.
+          const headers=parcelHeaders.get(keys);
+          for(let i=0;i<keys.length;i++){copy(headers[i]);walk(v[keys[i]]);}
+          return put(125);
+        }
+        put(123);
         for(let i=0;i<keys.length;i++){ if(i) put(44); quoted(keys[i]); put(58); walk(v[keys[i]]); }
         return put(125);
       }

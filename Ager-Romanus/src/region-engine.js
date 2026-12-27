@@ -14,9 +14,10 @@ export function runRegion(s,days,host){
   return authority.run_region(s.day,days,s.administrations.length,count,s.journal.length);
  }finally{active=previous;}
 }
-const path=new Uint8Array(authority.memory.buffer,authority.path_buffer(),32);
+let path;
 const methods=[null,'hello','view','save','exportReplay','join','reconnect','heartbeat','disconnect','routine','routePolicy','command','propose','accept','cancel','advance','clock','load'];
 export function endpoint(method,pathname){
+ if(path?.buffer!==authority.memory.buffer)path=new Uint8Array(authority.memory.buffer,authority.path_buffer(),32);
  if((method!=='GET'&&method!=='POST')||pathname.length>path.length)return null;
  for(let i=0;i<pathname.length;i++){
   const code=pathname.charCodeAt(i);

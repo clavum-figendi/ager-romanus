@@ -1,3 +1,4 @@
+import {economy} from './economy-engine.js';
 // Sailing distances by the sea lanes of the ancient Mediterranean. A coarse graph of open-water
 // waypoints stands for the routes ships actually took round capes and through straits; a port joins
 // the graph at the waypoints named for it (a town on an isthmus may have two). Used once, at load, to tabulate days at sea from each town to
@@ -26,17 +27,14 @@ export function kilometres([lon1, lat1], [lon2, lat2]) {
   return 12742 * Math.asin(Math.sqrt(a));
 }
 const NAMES = Object.keys(WAYPOINTS);
-// Floyd–Warshall over three dozen waypoints: all pairs, once.
-const LEGS = (() => {
-  const d = Object.fromEntries(NAMES.map(a => [a, Object.fromEntries(NAMES.map(b => [b, a === b ? 0 : Infinity]))]));
-  for (const [a, b] of LANES) d[a][b] = d[b][a] = kilometres(WAYPOINTS[a], WAYPOINTS[b]);
-  for (const k of NAMES) for (const a of NAMES) for (const b of NAMES) if (d[a][k] + d[k][b] < d[a][b]) d[a][b] = d[a][k] + d[k][b];
-  return d;
-})();
+const ids=new Map(NAMES.map((name,i)=>[name,i]));
+economy.sea_init(NAMES.length);
+for(const [a,b] of LANES)economy.sea_lane(ids.get(a),ids.get(b),kilometres(WAYPOINTS[a],WAYPOINTS[b]));
+economy.sea_solve(NAMES.length);
 /** Kilometres by sea between two ports, each joined to the lanes at its named waypoints (`{ at: [lon, lat], via: [waypoint…] }`). */
 function passage(from, to) {
   let best = { km: Infinity };
-  for (const m of from.via) for (const n of to.via) { const km = m === n ? kilometres(from.at, to.at) : kilometres(from.at, WAYPOINTS[m]) + LEGS[m][n] + kilometres(WAYPOINTS[n], to.at); if (km < best.km) best = { km, m, n }; }
+  for (const m of from.via) for (const n of to.via) { const km = m === n ? kilometres(from.at, to.at) : kilometres(from.at, WAYPOINTS[m]) + economy.sea_km(ids.get(m),ids.get(n)) + kilometres(WAYPOINTS[n], to.at); if (km < best.km) best = { km, m, n }; }
   return best;
 }
 const seaKilometres = (from, to) => passage(from, to).km;
@@ -45,12 +43,16 @@ export const portAt = at => ({ at, via: [NAMES.reduce((best, n) => kilometres(at
 /** A freighter made about a hundred and ten kilometres in a day and a night with ordinary winds, and lost a day in port at each end. */
 const SAILING_KM_PER_DAY = 110;
 export const sailingDays = (from, to) => Math.ceil(seaKilometres(from, to) / SAILING_KM_PER_DAY) + 2;
-/** The waypoints one lane away from each, in the order of `NAMES`, and the courses worked out so far. */
-const NEAR = Object.fromEntries(NAMES.map(a => { const joined = new Set(LANES.filter(l => l.includes(a)).flat()); return [a, NAMES.filter(k => k !== a && joined.has(k))]; })), COURSES = new Map();
+const COURSES=new Map();
 /** The waters a voyage between two ports crosses, by name, in order. */
 export function seaCourse(from, to) {
   const { m, n } = passage(from, to), key = `${m}|${n}`; if (COURSES.has(key)) return COURSES.get(key);
-  const course = [m]; for (let at = m; at !== n; course.push(at)) at = NEAR[at].find(k => Math.abs(LEGS[m][at] + LEGS[at][k] + LEGS[k][n] - LEGS[m][n]) < 1e-6);
+  const start=ids.get(m),end=ids.get(n),course=[m];
+  for(let at=start;at!==end;){
+    at=economy.sea_next(start,at,end);
+    if(at<0||course.length>=NAMES.length)throw Error('Disconnected sailing course');
+    course.push(NAMES[at]);
+  }
   COURSES.set(key, Object.freeze(course)); return course;
 }
 /** The [lon, lat] course between two ports, for drawing a voyage on the world map. */

@@ -1,3 +1,4 @@
+import {economy} from './economy-engine.js';
 // How much of a governed town has water: one measure for every page and for everything that follows from it. A home is
 // served by a public well or cistern when the way to its door is short enough by the streets there are (streets.js), or by
 // the carriers the town has hired. Of the others, as many have a spring or a well in the yard as the town began with.
@@ -17,8 +18,9 @@ export function waterOf(w) {
   const { served: reached, carried } = carriers.length ? supplyPlan(w, sites) : {
     served: new Set(reachedBy(w, sites.houses, sites.water).map(t => t.id)), carried: new Set(),
   };
-  const homes = sites.houses.length, fetched = reached.size - carried.size, own = Math.floor((homes - reached.size) * Math.min(w.population, w.constitution.springs) / Math.max(1, w.population));
-  const measure = { homes, reached, fetched, carried: carried.size, own, served: reached.size + own, share: homes ? Math.floor((reached.size + own) * 100 / homes) : 100, worst: homes && sites.water.length ? service(w, `water/${roadsMark(w)}/${sites.water.map(t => t.id)}`, sites.houses, sites.water, WATER_EFFORT).worst : null };
+  const homes = sites.houses.length, fetched = reached.size - carried.size, coverage = economy.water_coverage(homes,reached.size,w.population,w.constitution.springs);
+  const own=coverage&65535;
+  const measure = { homes, reached, fetched, carried: carried.size, own, served: reached.size + own, share: coverage>>>16, worst: homes && sites.water.length ? service(w, `water/${roadsMark(w)}/${sites.water.map(t => t.id)}`, sites.houses, sites.water, WATER_EFFORT).worst : null };
   kept.set(w.map, { mark, measure }); return measure;
 }
 /** The measure in words, the same on every page. */

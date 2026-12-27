@@ -21,7 +21,7 @@ import {PERENNIAL} from './settlement-catalog.js';
 const ROOT=['grain','timber','stone','iron','ore','tools'];
 const integer=(n,min=0,max=1000000000000)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
 const role=(w,t)=>getBuildings(w)[t?.building?.type]?.role;
-const complete=(w,r)=>w.map.tiles.some(t=>functioning(t)&&role(w,t)===r);
+const complete=(w,r)=>builtTiles(w).some(t=>functioning(t)&&role(w,t)===r);
 const goods=w=>Object.fromEntries(Object.keys(getContent(w).commodities).map(k=>[k,0]));
 const clone=x=>structuredClone(x);
 const title=(w,estate)=>w.society.tenures.find(t=>t.estate===estate).owner;
@@ -312,12 +312,20 @@ export function monthlyLogistics(w,ctx={}){
  l.monthAudits.push({day:w.day,balance:commodityBalance(w)});if(l.monthAudits.length>120)l.monthAudits.shift();
 }
 function animals(w){
- const l=w.logistics,pastures=w.map.tiles.filter(n=>functioning(n)&&role(w,n)==='pasture').length*40;
- for(const g of l.grazing){const h=w.herds[g.herd],t=w.map.tiles[g.tile],capacity=40+adj(w,t).filter(n=>n.terrain==='grass'||n.terrain==='field').length*20+pastures;
-  const pressure=h.count*(h.species==='cattle'?2:1),regionalPressure=w.herds[0].count*2+w.herds[1].count,regionalCapacity=100+w.map.tiles.filter(n=>functioning(n)&&role(w,n)==='pasture').length*40;g.grass=clamp(g.grass+(pressure>capacity||regionalPressure>regionalCapacity?-4:2)+(w.conserve?1:0),0,100);
-  g.disease=Math.max(0,g.disease-10);if(w.day>360&&keyedRandom(w.seed,'herd-disease',w.day,h.id)%100<(g.grass<30?25:2))g.disease=50;
-  if(w.day%180===0&&g.grass>50&&!g.disease)h.count+=Math.max(1,Math.floor(h.count/20));
-  if((g.grass<20||g.disease>0)&&h.count>5){h.count--;animalOutput(w,g.estate,'meat',6);}
+ const l=w.logistics;
+ let pastures=0;
+ for(const t of builtTiles(w))if(functioning(t)&&role(w,t)==='pasture')pastures+=40;
+ for(const g of l.grazing){
+  const h=w.herds[g.herd];
+  let nearby=0;
+  for(const n of adj(w,w.map.tiles[g.tile]))if(n.terrain==='grass'||n.terrain==='field')nearby++;
+  const draw=w.day>360?keyedRandom(w.seed,'herd-disease',w.day,h.id)%100:100;
+  const result=economy.graze(w.day,h.count,h.species==='cattle',w.herds[0].count*2+w.herds[1].count,
+    pastures,nearby,g.grass,g.disease,w.conserve,draw);
+  g.grass=result&255;
+  g.disease=(result>>>8)&255;
+  h.count=Math.floor(result/131072);
+  if(result&65536)animalOutput(w,g.estate,'meat',6);
   h.pasture=g.grass;
  }
  w.pasture=Math.floor(l.grazing.reduce((n,g)=>n+g.grass,0)/l.grazing.length);
@@ -377,7 +385,7 @@ function urban(w,labor,ctx){
  l.landValues=w.map.tiles.filter(t=>t.owner==='private'&&t.terrain==='grass').map(t=>({tile:t.id,value:120+(hasRoadAccess(w.map,t.id,reached)?100:0)+(market?30:0)}));
  // Private workshops buy actual public materials with existing owner capital.
  const definitions=Object.entries(getBuildings(w)).filter(([,d])=>d.role==='producer'&&integer(d.days,1,1000)&&Object.keys(d.production.inputs).length>0&&Object.keys(d.production.outputs).some(k=>l.privateInventory[3][k]<100));
- for(const t of w.map.tiles.filter(t=>t.owner==='private'&&functioning(t)&&role(w,t)==='producer'&&hasRoadAccess(w.map,t.id,reached))){
+ for(const t of builtTiles(w).filter(t=>t.owner==='private'&&functioning(t)&&role(w,t)==='producer'&&hasRoadAccess(w.map,t.id,reached))){
   const p=getBuildings(w)[t.building.type].production,owner=3;if(labor<p.labor)continue;
   const purchases=Object.entries(p.inputs).map(([k,q])=>({k,q:Math.max(0,q-l.privateInventory[owner][k])})),cost=purchases.reduce((n,a)=>n+a.q*(l.market.prices[a.k]??2),0);
   if(cost&&(w.peers||w.authority.trade&&w.authority.spend)&&w.cohorts[owner].wealth>=cost&&purchases.every(a=>publicStock(w,a.k)>=a.q)){

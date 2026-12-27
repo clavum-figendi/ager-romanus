@@ -199,3 +199,19 @@ mod trade_tests {
         assert_eq!(dispatch_funds(fee, 100., true, 10., 10.), -1.);
     }
 }
+
+#[path = "region_accounts.rs"]
+mod region_accounts;
+
+#[unsafe(no_mangle)]
+pub fn cancel_proposal(principal: bool, proposed: bool, room: bool) -> u32 {
+    if !principal {
+        1
+    } else if !proposed {
+        2
+    } else if !room {
+        3
+    } else {
+        0
+    }
+}

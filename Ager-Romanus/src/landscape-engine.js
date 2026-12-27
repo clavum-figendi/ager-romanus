@@ -159,7 +159,7 @@ export function countryScene(map,definitions){
     const t=tiles[i],b=t.building;
     flags[i]=t.road&&(t.x===0||t.y===0||t.x===width-1||t.y===height-1)?1:
       t.terrain==='field'&&!b&&!t.road?2:0;
-    if(t.road||b?.type==='road')roads.push(t);
+    if(t.road||b?.type==='road'){roads.push(t);flags[i]|=4;}
     if(t.terrain==='water')waterTiles.push(t);
     if(!b)continue;
     const type=b.type,def=definitions?.[type];
@@ -175,7 +175,10 @@ export function countryScene(map,definitions){
   const header=new Float64Array(x.memory.buffer,out,2);
   const gate=forum?tiles[header[0]]??null:null;
   const gangs=new Float64Array(x.memory.buffer,out+16,header[1]*3).slice();
-  return {roads,waterTiles,sites:forum?sites:[],temples,worksites,stores,forum,gate,gangs};
+  const ids=parameters(x,roads.length);
+  for(let i=0;i<roads.length;i++)ids[i]=roads[i].y*width+roads[i].x;
+  const walkers=parameters(x,x.road_plan(width,roads.length)).slice();
+  return {walkers,roads,waterTiles,sites:forum?sites:[],temples,worksites,stores,forum,gate,gangs};
 }
 
 // Stream one loop at a time to the drawing context. The spans refer to
@@ -202,4 +205,12 @@ export function drawShore(map,path){
     at+=n;
   }
   return path;
+}
+
+// Consume before another landscape operation reuses the buffer.
+export function roadFrame(plan,t){
+  const x=core(),frame=parameters(x,plan.length);
+  frame.set(plan);
+  x.road_frame(t);
+  return frame;
 }

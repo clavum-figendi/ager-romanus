@@ -48,7 +48,22 @@ export function table(w, affair, fund = 'public') {
 }
 
 // ── People in office ──
-export const personOf = (w, id) => w.people.find(p => p.id === id) ?? null;
+// The roster is small, but a day repeatedly asks about the same people.
+// A promotion, death or transfer may replace the list or reorder it in place.
+const positions=new WeakMap();
+export function personOf(w,id){
+  const people=w.people;
+  let slots=positions.get(people);
+  if(!slots)positions.set(people,slots=new Map());
+  const i=slots.get(id);
+  if(i!==undefined && people[i]?.id===id)return people[i];
+  for(let k=0;k<people.length;k++)if(people[k].id===id){
+    if(slots.size>2*people.length)slots.clear();
+    slots.set(id,k);
+    return people[k];
+  }
+  return null;
+}
 export const nameOf = (w, id) => personOf(w, id)?.name ?? (/^[a-z]\d+$/.test(id ?? '') ? 'a man who is dead' : id ? titleOf(w, id) : '');
 /** You are the head of your house, whoever that is today. */
 export const you = w => `h${w.settlement.realm.house.head}`;

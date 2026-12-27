@@ -49,6 +49,106 @@ node tests/governed-town.browser.mjs
 
 Use `npm run build:simulation` to rebuild the eleven standalone modules. Use `npm run build:civic` for the small clock. Run the full build before release.
 
+## Journal encoding after d410847
+
+The host now reuses the quoted UTF-16 field names and separators for the two common parcel layouts. It checks the complete key list, reads values in canonical order and sends the same blocks to the Rust fingerprint function. Imported records with other keys still use the general writer.
+
+In an isolated V8 test of five serializations of 9,216 synthetic parcels, median elapsed time over nine measured batches fell from 392 ms to 236 ms. This measures only the writer with a counting sink. It excludes Wasm fingerprint computation, storage, rendering and simulation. The journal timings below predate this change. A full Node journal benchmark and a new distribution build remain outstanding.
+
+## Parcel indexes and sea lanes at 42a30a8
+
+The recovered Rust engines described below were integrated at c88abea. This update adds Wasm sea-lane distances, course reconstruction, herd ecology and water coverage. Rust stores the 38-waypoint distance matrix and adjacency masks in the economy module's existing memory. JavaScript computes great-circle lengths once per edge. All 1,444 ordered port pairs matched the former voyage lengths in days, course names and map coordinates.
+
+The local game and server own their campaigns and route edits through commands. They can reuse the occupied parcel list and road stamp between days. Site categories and housing capacity are recomputed. Construction, demolition, road changes and failed operations invalidate the index. The editor and ordinary callers of advance can replace arbitrary records, so those calls always start fresh.
+
+### CPU time for a simulated year
+
+Node 24.22.3, seed 240, 360 separate one-day steps. Each version ran in three independent processes in rotating order. Medians use 15 timed samples per town after three warmups per process. Totals sum the three medians. Opening and final hashes matched. These are simulation times excluding rendering, journaling and disk access.
+
+| Version and caller | Cosa (ms) | Tarraco (ms) | Fregellae (ms) | Total (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| Main 9348867 | 336.81 | 275.91 | 294.95 | 907.67 |
+| Previous branch 2db3743 | 304.84 | 247.72 | 258.21 | 810.77 |
+| Current public API | 275.36 | 223.91 | 242.86 | 742.13 |
+| Current private game loop | 217.65 | 183.67 | 201.98 | 603.30 |
+
+The private loop took 25.6% less CPU time across the three towns than 2db3743, including 28.6% less in Cosa. The public API took 8.5% less across the three towns. Both paths use the same Rust rules.
+
+**Local play with crash recovery had a different result.** A separate benchmark of the Cosa year through LocalRecovery with in-memory storage took 614.48 ms on main, 679.82 ms on 2db3743 and 739.54 ms on 42a30a8. This is 8.8% slower than the previous branch. Each version ran two warmups and five measured years in rotating order in one process. The initial checkpoint and replay were outside the timed interval. All journals recovered to the same final state. The cause of the slowdown is unconfirmed. These measurements do not establish an improvement in interactive frame rates.
+
+### Multiplayer and memory
+
+| Version | Two seats, 90 days (ms) | Private view (ms) | Day 360 JS heap (bytes) | Simulation Wasm (KiB) |
+| --- | ---: | ---: | ---: | ---: |
+| Main 9348867 | 144.317 | 1.721 | 29,534,616 | 640 |
+| Previous branch 2db3743 | 129.474 | 1.750 | 29,498,608 | 640 |
+| Current private loop | 130.742 | 0.725 | 29,537,288 | 576 |
+
+The regional clock took 1.0% longer than 2db3743 and 9.4% less than main. Private views took 58.6% less than 2db3743. Multiplayer figures are medians of five runs. The memory columns measure a separate single-player Cosa campaign after GC, median of three fresh processes. Wasm saved 64 KiB while the JS heap grew by about 38 KiB over 2db3743. These figures exclude graphics, native engine allocations and checkpoint encoding. Timings on shared hardware vary between runs.
+
+The 40-opening audit drives one private tick per day against batched reference steps. The continuation test compares annual states for ten years in each benchmark town and checks save and replay bytes. Run from this project directory with MAIN and PREVIOUS set to project directories at 9348867 and 2db3743 respectively.
+
+```sh
+node tools/check-civic-wasm.mjs "$PREVIOUS" --owned
+node tools/check-continued-play.mjs "$PREVIOUS" --decade
+node tools/check-sea.mjs "$PREVIOUS"
+node tools/bench-isolated.mjs "$MAIN" "$PREVIOUS" --owned
+node tools/bench-region.mjs "$MAIN" "$PREVIOUS"
+node tools/bench-journal.mjs "$MAIN" "$PREVIOUS"
+node --expose-gc tools/measure-simulation.mjs "$MAIN" --daily
+node --expose-gc tools/measure-simulation.mjs "$PREVIOUS" --daily
+node --expose-gc tools/measure-simulation.mjs . --owned
+```
+
+## Cosa and regional accounts after 9348867
+
+A Cosa opening has 9,216 parcels. During a simulation tick, the host now collects occupied parcels once and computes road totals on demand. Outside the tick, commands and the editor still read the live map. The routing engine backs its search grid with 32-parcel strips as they are visited. The roster index checks a person's ID again before reusing a position.
+
+Rust now apportions pending household balances and publishes the four cohort aggregates. Monetary changes use the previous headcount. Stock losses follow ownership, with stable largest-remainder ordering. Rust also sifts the scheduled event queue, decides decree eligibility and costs, checks cancellation rights, audits regional stock and escrow, and selects the reports visible to each administration. The server detaches the view without a JSON round trip and omits duplicate city content before measuring the region size.
+
+Rust builds road animation plans and projects walkers, and renders the price and wetness charts. The host still owns the live world graph, parts of simulation and command execution, Canvas and Three.js drawing, much of the interface, and transport, session and persistence code. This is a mixed implementation.
+
+### Measurements
+
+Node 24.22.3 on a shared machine. Each version ran in three separate processes in rotating order. Each process discarded three warmups per town and timed five runs of 360 individual days from identical opening saves. The table gives median thread CPU milliseconds over 15 runs per town. The total is the sum of those medians. Opening and final hashes matched in all versions.
+
+| Version | Cosa | Tarraco | Fregellae | Total |
+| --- | ---: | ---: | ---: | ---: |
+| a6b4128 | 564.52 | 523.53 | 555.18 | 1643.23 |
+| 61b94d5 | 346.41 | 247.93 | 290.92 | 885.25 |
+| 9348867 | 298.44 | 250.68 | 291.92 | 841.04 |
+| This build | 286.31 | 254.90 | 228.68 | 769.89 |
+
+Cosa took 4.1% less time than 9348867 and 17.3% less than 61b94d5. The three-town total fell 8.5% and 13.0% respectively. Tarraco took 1.7% longer than 9348867 and 2.8% longer than 61b94d5. Runs varied considerably, including between warm processes. Compare builds within the same run.
+
+| Version | Two seats, 90 days (ms) | Private view (ms) | Cosa JS heap after GC (bytes) | Retained simulation Wasm (KiB) |
+| --- | ---: | ---: | ---: | ---: |
+| a6b4128 | 119.817 | 3.749 | 28,839,696 | 0 |
+| 61b94d5 | 111.699 | 1.250 | 29,365,784 | 768 |
+| 9348867 | 106.192 | 1.251 | 29,453,456 | 640 |
+| This build | 108.289 | 0.751 | 29,575,992 | 576 |
+
+The two-seat clock took 2.0% longer than 9348867. The private view took 40.0% less time. These medians cover five runs with two deliveries and two expired offers, checking both cities, contract states and balances. Memory is one snapshot at day 360 before checkpoint encoding. The JS heap increased by about 120 KiB over 9348867 while linear memory decreased by 64 KiB. These figures exclude GPU memory and do not establish lower whole-process memory.
+
+For 90 walkers in Cosa, route selection and projection took 24.80 µs per frame previously and 0.80 µs with a precomputed plan. The test compares coordinate checksums in seven measured batches of 5,000 frames. It excludes scene creation, occlusion and painting. This measures only one stage of a frame.
+
+The differential campaign audit compared 40 openings at days 1, 30, 180 and 360. Save continuation and replay matched byte for byte for the three benchmark towns. Routing comparisons covered 250 maps and 2,500 freight queries.
+
+With RELEASE, EARLIER and LAST pointing to project directories at a6b4128, 61b94d5 and 9348867, run
+
+```sh
+node tools/check-civic-wasm.mjs "$LAST"
+node tools/check-continued-play.mjs "$LAST"
+node tools/check-canvas.mjs "$LAST"
+node tools/check-routing.mjs "$RELEASE"
+node tools/bench-isolated.mjs "$RELEASE" "$EARLIER" "$LAST"
+node tools/bench-region.mjs "$RELEASE" "$EARLIER" "$LAST"
+node tools/bench-walkers.mjs
+for project in "$RELEASE" "$EARLIER" "$LAST" .; do
+  node --expose-gc tools/measure-simulation.mjs "$project"
+done
+```
+
 ## Municipal rules and rendering after 61b94d5
 
 The simulation reuses a housing count only inside an advance. Structural changes clear the parcel index. Completion, damage, repair and level changes clear the housing total. An editor or command between calls still gets a fresh count. Urban cells store flags and signed elevation in one 16-bit word alongside the cost, predecessor and generation. Service searches use signed bytes for packed elevations and 16-bit parcel IDs.

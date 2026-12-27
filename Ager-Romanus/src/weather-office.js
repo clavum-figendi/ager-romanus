@@ -1,3 +1,4 @@
+import {renderWater} from './panel-engine.js';
 import art from './sky-art.js';
 import {estimate,tendJobs,practices,term,wetColor,wetColors} from './furrows.js';
 import {profile,localDay,windNames} from './local-weather.js';
@@ -12,13 +13,7 @@ import {ico} from './icons.js';
 export const skyName=d=>d.snow?'Snow':d.frost?'Frost':({fair:'Fair',dry:'Dry',rain:'Rain',storm:'Storm'})[d.sky];
 const wind=d=>['Light','Steady','Brisk','Strong'][d.breeze]+' '+windNames[d.wind];
 function chart(q){
- const points=[q.water,...q.days.map(d=>d.water)].map((v,i)=>[i*36,68-v*.63]);
- return `<svg viewBox="0 0 288 74" role="img" aria-label="Wetness over eight days, from ${q.water} to ${q.days.at(-1).water}">
- <rect y="5" width="288" height="26" fill="#4898bb29"/><rect y="40" width="288" height="28" fill="#d7873829"/>
- <path d="M0 31H288M0 40H288" stroke="#67472d70" stroke-dasharray="3,4"/>
- <polygon points="0,68 ${points.join(' ')} 288,68" fill="#3c85884d"/>
- <polyline points="${points.join(' ')}" fill="none" stroke="#195866" stroke-width="2.6"/>
- ${points.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" stroke="#fff9db" fill="#154955"/>`).join('')}</svg>`;
+ return renderWater([q.water,...q.days.map(d=>d.water)]);
 }
 
 // The Romans cut every day into twelve hours, so an hour grew and shrank with the season.

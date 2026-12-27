@@ -121,7 +121,7 @@ function cartTrack(w, estate) {
   for (const n of step(start)) if (open(n)) { prev.set(n.id, -1); queue.push(n.id); }
   for (let i = 0; i < queue.length; i++) {
     const id = queue[i];
-    if (hasRoadAccess(map, id, reached)) { for (let at = id; at !== -1; at = prev.get(at)) map.tiles[at].road = true; return; }
+    if (hasRoadAccess(map, id, reached)) { for (let at = id; at !== -1; at = prev.get(at)) map.tiles[at].road = true; touchBuilt(w); return; }
     for (const n of step(map.tiles[id])) if (open(n) && !prev.has(n.id)) { prev.set(n.id, id); queue.push(n.id); }
   }
 }
@@ -403,7 +403,7 @@ export function monthlySettlement(w, ctx = {}) {
   // The assembly gives every order a hearing: the least contented gains first.
   if (s.comitium.length) { const low = w.factions.reduce((a, f) => f.support < a.support ? f : a); if (low.support < 70) low.support++; }
   // Court fees and stall rents.
-  const income = (s.basilica.length ? Math.floor(w.population / 40) : 0) + (s.macellum.length ? 3 * w.map.tiles.filter(t => functioning(t) && ['pasture', 'fishery'].includes(getBuildings(w)[t.building.type]?.role)).length : 0);
+  const income = (s.basilica.length ? Math.floor(w.population / 40) : 0) + (s.macellum.length ? 3 * builtTiles(w).filter(t => functioning(t) && ['pasture', 'fishery'].includes(getBuildings(w)[t.building.type]?.role)).length : 0);
   w.treasury += income; st.revenue += income;
   buyHarvests(w, s);
   exportMerchants(w);

@@ -17,13 +17,23 @@ export function because(w, cause, run, told = null) {
   if (!w.constitution) return run();
   const before = measure(w), frame = new Map(); open.push(frame);
   try { return run(); } finally {
-    open.pop(); const after = measure(w), outer = open.at(-1), moved = [], every = new Map();
-    for (const [k, v] of after.m) {
-      if (!before.m.has(k) || k === 'name' && before.me !== after.me) continue;
-      const all = v - before.m.get(k), own = all - (frame.get(k) ?? 0); if (all && outer) outer.set(k, (outer.get(k) ?? 0) + all);
-      if (own) every.set(k, own);
-      if (Math.abs(own) >= (SMALL[k] ?? TIE)) moved.push([k, own]);
+    open.pop();
+    const outer=open.at(-1),moved=[],every=told?new Map():null;
+    function observe(k,v){
+      const old=before.m.get(k);
+      if(old===undefined)return;
+      const all=v-old,own=all-(frame.get(k)??0);
+      if(all&&outer)outer.set(k,(outer.get(k)??0)+all);
+      if(own&&every)every.set(k,own);
+      if(Math.abs(own)>=(SMALL[k]??TIE))moved.push([k,own]);
     }
+    const rome=w.settlement.realm.rome;
+    observe('rome',rome.influence);
+    observe('patron',rome.friends[0].favour);
+    observe('service',w.constitution.service);
+    const p=before.me===you(w)&&personOf(w,before.me);
+    if(p)observe('name',p.standing);
+    for(const x of w.people)if(x.household!==HOUSE)observe(x.id,x.ties[HOUSE]??0);
     const why = moved.length ? typeof cause === 'function' ? cause() : cause : null;
     if (why) write(w, moved, why);
     told?.(every);

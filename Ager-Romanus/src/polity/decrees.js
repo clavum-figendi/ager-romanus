@@ -1,3 +1,4 @@
+import { economy } from '../economy-engine.js';
 import { civicEngine } from '../civic-engine.js';
 // How an affair runs: propose, decide, decree, carry out, block. The same steps serve you, your colleague and your rivals:
 // nothing here asks who the player is.
@@ -253,9 +254,8 @@ export function affairOf(w, c) {
   return EXACT[c.type] ?? null;
 }
 const purposeOf = (w, c) => c.type === 'errand' ? purposeOf(w, c.command) : c.type === 'realm.rome' ? 'embassy' : c.type === 'build' ? purposeOfWork(w, c.building) : c.type === 'release' || c.type === 'society.charity' ? 'store' : ['import', 'convoy', 'civic.contract', 'civic.bid'].includes(c.type) ? 'purchase' : null;
-const POWERS = ['construct', 'spend', 'tax', 'trade', 'ritual', 'levy'];
 /** Runs something with the powers of an office for its own affair and nothing beyond it. */
-function empowered(w, run) { const kept = w.authority; w.authority = Object.fromEntries(POWERS.map(k => [k, true])); try { return run(); } finally { w.authority = kept; } }
+function empowered(w, run) { const kept = w.authority; w.authority = {construct:true,spend:true,tax:true,trade:true,ritual:true,levy:true}; try { return run(); } finally { w.authority = kept; } }
 /** Runs something with only part of the public chest in sight, so that the ordinary checks of cost keep to the decree. */
 function within(w, coins, grain, run) {
   const chest = w.treasury, store = w.grain, held = { coins: Math.max(0, chest - coins), grain: Math.max(0, store - grain) };
@@ -269,10 +269,17 @@ export function byFamily(w, ctx, run) {
 }
 /** The decree an order may be charged to. */
 export function decreeFor(w, c, affair) {
-  const list = openDecrees(w, affair), want = purposeOf(w, c), exact = list.find(d => d.terms.purpose === want && (d.fund === 'public' || left(d).coins > 0 || !d.budget));
-  // Works and the store need a decree that names them; money for one purpose does not open the other.
-  if (want === 'store' || want === 'embassy' || want && affair === 'works') return exact ?? null;
-  return exact ?? list.find(d => d.fund === 'public') ?? (affair === 'market' || affair === 'alarm' || affair === 'rites' ? openDecrees(w, 'spend', 'running')[0] : null) ?? null;
+  const want=purposeOf(w,c);
+  let fallback=null,running=null;
+  for(const d of gov(w).decrees){
+    if(d.closed)continue;
+    if(d.affair==='spend'&&d.terms.purpose==='running')running??=d;
+    if(d.affair!==affair)continue;
+    if(d.terms.purpose===want&&(d.fund==='public'||d.budget>d.spent||!d.budget))return d;
+    if(d.fund==='public')fallback??=d;
+  }
+  if(want==='store'||want==='embassy'||want&&affair==='works')return null;
+  return fallback??(affair==='market'||affair==='alarm'||affair==='rites'?running:null);
 }
 const FREE = new Set(['construction.set', 'construction.cancel', 'civic.watch', 'conserve', 'settlement.exports', 'settlement.transhumance', 'society.resolveDispute', 'civic.answer', 'civic.case', 'realm.sacra', 'realm.dedicate', 'society.calendar', 'battle.fight', 'battle.pursue', 'settlement.sally']);
 /** A sale, a lease or a loan in which your house is a party. */
@@ -300,10 +307,12 @@ export function gate(w, person, c, core, ctx) {
     return issue ?? { ok: true, decree: null, family };
   }
   const r = rights(w, person, affair), a = affairs(w)[affair], d = decreeFor(w, c, affair), agent = ctx.proxy === OUTSIDE || d?.fund === 'family' && d.proposer === person && letFromRome(w, affair);
-  if (!r.carry && !r.alone && !agent) return no('NO_OFFICE', notYours(w, affair));
-  if (!here && c.type !== 'visit.act') return no('NOT_PRESENT', 'You are away from the town. A fellow holder may act for you.');
-  const funds = d?.fund === 'family' ? { coins: 0, grain: 0 } : d ? left(d) : { coins: 0, grain: 0 }, chest = r.alone && ['spend', 'works', 'market', 'rites'].includes(affair) && affairs(w).spend.decide.every(x => a.decide.includes(x));
-  if (!r.alone && !d && !FREE.has(c.type)) return no('NO_DECREE', `This needs a decree. ${upper(whoDecides(w, affair))} must agree to it first.`);
+  const shared=r.alone&&['spend','works','market','rites'].includes(affair)&&affairs(w).spend.decide.every(x=>a.decide.includes(x));
+  const ruling=economy.order_gate(!!r.carry,!!r.alone,!!agent,!!here,c.type==='visit.act',!!d,FREE.has(c.type),!!shared);
+  if(ruling===1)return no('NO_OFFICE',notYours(w,affair));
+  if(ruling===2)return no('NOT_PRESENT','You are away from the town. A fellow holder may act for you.');
+  if(ruling===3)return no('NO_DECREE',`This needs a decree. ${upper(whoDecides(w, affair))} must agree to it first.`);
+  const chest=ruling===4,funds=d?left(d):{coins:0,grain:0};
   if (d?.fund === 'family') { const issue = empowered(w, () => byFamily(w, { ...ctx, pay: () => {} }, core)); return issue ?? { ok: true, decree: d, family: true }; }
   const look = contractable(w, c, d) ? () => supplied(w, c.building, core) : core, issue = empowered(w, chest ? look : () => within(w, funds.coins, d?.terms.limit ? funds.grain : ['release', 'society.charity'].includes(c.type) ? 0 : w.grain, look));
   if (!issue) return { ok: true, decree: d, family: false };
@@ -320,7 +329,7 @@ export function carry(w, person, c, pass, apply, ctx) {
   if (r.ok && d && !pass.family) {
     let coins = Math.max(0, before - w.treasury);
     // Labour owed to the town stands in for hired hands: five days a year from each man, as at Urso.
-    if (d.affair === 'works' && c.type === 'build') { const saved = Math.min(Math.floor(coins / 3), Math.floor(gov(w).labourDays / 6)); if (saved) { gov(w).labourDays -= saved * 6; w.treasury += saved; coins -= saved; } }
+    if (d.affair === 'works' && c.type === 'build') { const saved = economy.decree_credit(before,w.treasury,gov(w).labourDays); if (saved) { gov(w).labourDays -= saved * 6; w.treasury += saved; coins -= saved; } }
     d.spent += coins; d.terms.used += Math.max(0, store - w.grain);
     if (d.budget) d.budget = Math.max(d.budget, d.spent);                      // only a man who decides alone can go past his own figure: he has just raised it
   }
@@ -329,7 +338,7 @@ export function carry(w, person, c, pass, apply, ctx) {
 }
 /** The six powers of the older modules, worked out from the record: true when the affair is yours alone, or yours to carry out under an open decree with money left. */
 export function bridge(w) {
-  const me = you(w), can = affair => { const r = rights(w, me, affair); return inTown(w, me) && (r.alone || r.carry && openDecrees(w, affair).some(d => d.budget === 0 || left(d).coins > 0 || left(d).grain > 0)); };
+  const me = you(w), can = affair => { const r = rights(w, me, affair); return inTown(w, me) && (r.alone || r.carry && gov(w).decrees.some(d => !d.closed && d.affair===affair && economy.decree_available(d.budget,d.spent,d.terms.limit,d.terms.used))); };
   return { construct: can('works'), spend: can('spend'), tax: can('tax'), trade: can('market'), ritual: can('rites'), levy: can('alarm') || can('levy') };
 }
 /** Whether any war or treaty is yours to decide. */

@@ -45,6 +45,16 @@ test('block fingerprints match canonical UTF-16 even across nested or interrupte
     }
     return [a,b].map(n=>(n>>>0).toString(16).padStart(8,'0')).join('');
   };
+  const tile={id:48,x:0,y:1,terrain:'grass',owner:'public',road:false,building:null,fertility:100,elevation:2};
+  const shore={...tile,ground:'shore'};
+  const custom={...tile,estateId:1};
+  const reversed=Object.fromEntries(Object.entries(shore).reverse());
+  for(const n of [3900,3950,4000,4040,4070,4080,4084,4087,4092,4095]){
+    const record=['x'.repeat(n),tile,shore,custom,reversed,{...tile,get owner(){return canonicalHash(shore);}}];
+    assert.equal(canonicalHash(record),reference(record));
+  }
+  assert.throws(()=>canonicalHash({...tile,building:undefined}));
+  assert.throws(()=>canonicalHash({...shore,elevation:NaN}));
   for(const n of [0,1,4091,4093,4094,4095,4096,8191,16000]){
     const long='x'.repeat(n);
     const record={a:long,get b(){return canonicalHash(long);},'λ🏛':'\u0000\ud800\\\n"',c:[-0,Number.MAX_SAFE_INTEGER,-1,true,false,null]};
@@ -53,4 +63,21 @@ test('block fingerprints match canonical UTF-16 even across nested or interrupte
     assert.throws(()=>canonicalHash([long,undefined]));
     for(const obj of [{a:1,b:2},{b:2,a:1},{z:2,a:1}])assert.equal(canonicalHash(obj),reference(obj));
   }
+});
+
+test('interleaved event insertions and removals preserve object identity and tie ordering',async()=>{
+ const {pushEvent,popEvent}=await import('../src/kernel.js');
+ const heap=[],reference=[];
+ function take(){
+  reference.sort((a,b)=>a.day-b.day||a.phase-b.phase||a.priority-b.priority||a.seq-b.seq);
+  assert.equal(popEvent(heap),reference.shift());
+ }
+ for(let seq=0;seq<700;seq++){
+  const event={day:seq*31%13,phase:seq%4,priority:seq%3-1,seq};
+  pushEvent(heap,event);
+  reference.push(event);
+  if(seq%3)take();
+ }
+ while(reference.length)take();
+ assert.equal(heap.length,0);
 });

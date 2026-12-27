@@ -95,3 +95,37 @@ mod tests {
         assert_eq!(decree_carrier(false, true, true, true), 2);
     }
 }
+
+// An office check takes precedence over absence or lack of a decree.
+// Codes 0 and 4 allow spending within the decree or from the full chest.
+#[unsafe(no_mangle)]
+pub fn order_gate(
+    carry: bool,
+    alone: bool,
+    agent: bool,
+    here: bool,
+    visit: bool,
+    decree: bool,
+    free: bool,
+    chest: bool,
+) -> u32 {
+    if !(carry || alone || agent) {
+        1
+    } else if !here && !visit {
+        2
+    } else if !(alone || decree || free) {
+        3
+    } else if alone && chest {
+        4
+    } else {
+        0
+    }
+}
+#[unsafe(no_mangle)]
+pub fn decree_credit(before: f64, after: f64, labour: f64) -> f64 {
+    (((before - after).max(0.) / 3.).floor()).min((labour / 6.).floor())
+}
+#[unsafe(no_mangle)]
+pub fn decree_available(budget: f64, spent: f64, limit: f64, used: f64) -> bool {
+    budget == 0. || budget > spent || limit > used
+}

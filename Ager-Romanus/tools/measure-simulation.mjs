@@ -1,4 +1,4 @@
-// node --expose-gc tools/measure-simulation.mjs [project directory]
+// node --expose-gc tools/measure-simulation.mjs [project directory] [--daily | --owned]
 // Count every retained Wasm linear memory, including the lazy battle instance.
 if (!global.gc) throw Error('Use node --expose-gc');
 import {resolve} from 'node:path';
@@ -19,9 +19,15 @@ try {
  const {startCampaign}=await load('new-campaign');
  const {advance,stateHash}=await load('sim');
  const {pack}=await load('pack-text');
+ const owned=process.argv.includes('--owned');
+ const {withOwnedParcels}=owned?await load('built'):{};
  const w=startCampaign('cosa-218',{seed:240,era:1});
  for(const stop of [0,30,180,360]){
-   if(stop>w.day)advance(w,stop-w.day);
+   if(owned){
+     while(w.day<stop)withOwnedParcels(w,()=>advance(w,1));
+   }else if(process.argv.includes('--daily')){
+     while(w.day<stop)advance(w,1);
+   }else if(stop>w.day)advance(w,stop-w.day);
    await new Promise(resolve=>setImmediate(resolve));
    global.gc();
    // The JS heap includes host records and loaded modules. Report it

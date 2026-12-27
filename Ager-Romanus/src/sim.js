@@ -1006,7 +1006,7 @@ function hazard(w) {
    for(const r of w.routes) if(r.type==='river') r.closedUntil=w.day+15;
    report(w,'environment','Flooded stores and swollen water',lost+' public grain spoiled. River departures pause for fifteen days.','significant');
   } else if(roll(w,'hazard-kind',w.day,2)===0) {
-   const homes=w.map.tiles.filter(t=>t.building?.type==='housing');
+   const homes=builtTiles(w).filter(t=>t.building.type==='housing');
    if(hasSpatialFire(w)){if(homes.length)ignite(w,homes[roll(w,'fire-home',w.day,homes.length)].id,fireCtx(w));schedule(w,w.day+90,5,'hazard');return;}
    if(homes.length) {touchHousing(w);const t=homes[roll(w,'fire-home',w.day,homes.length)];t.building.condition=Math.max(0,t.building.condition-(damage&255));}
    const lost=Math.min(w.grain,damage>>16);w.grain-=lost;w.stats.losses+=lost;w.stats.grainLedger.losses+=lost;

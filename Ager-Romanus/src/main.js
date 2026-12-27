@@ -1,3 +1,4 @@
+import {withOwnedParcels,touchBuilt} from './built.js';
 import { tally } from './number-words.js';
 import { beginTour } from './town-tour.js';
 import {STORY_LIMIT,storyClock,storyFor} from './embassies.js';
@@ -1916,7 +1917,11 @@ function resume(restored) {
 }
 /** Everything that changes a local campaign. A fault half way through leaves the town half changed: it is taken up again as the journal has it. */
 function journaled(w, op) {
-  try { return recovery.execute(w, op); } catch (err) {
+  try {
+    if(op.kind==='advance')return withOwnedParcels(w,()=>recovery.execute(w,op));
+    touchBuilt(w);
+    return recovery.execute(w,op);
+  } catch (err) {
     if (!err.recover) throw err;
     console.error(err); const { world: whole } = recovery.recover(); paused = true; quiet = false; budget = 0; drawn(() => resume(whole));
     throw new Error(`A fault stopped this halfway (${err.message}). The town stands again as it was before, on ${dateLabel(whole.day)}, and nothing else is lost.`, { cause: err });
