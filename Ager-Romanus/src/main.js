@@ -358,6 +358,8 @@ const modalNotice = document.createElement('div');
 modalNotice.className = 'modal-notice'; modalNotice.hidden = true; modalNotice.setAttribute('role', 'status');
 $('#modal-body').before(modalNotice);
 
+// The 400 ms district snapshots can miss a zoom that returns to the same span.
+$('#world').addEventListener('wheel', () => sound.cameraMoved(), { passive: true });
 const renderer = new Renderer($('#world'), { onSelect: selectTile, onHover: hoverTile, onUnit: showUnit, quality: settings.graphicsQuality || 'auto', graphics: settings.graphicsQuality === 'canvas' ? 'canvas' : 'webgl' });
 const atlas = new RegionalView($('#atlas'), { onPlace: showAtlasPlace, onEnter: enterAtlasPlace });
 let weatherState={},signalState={},watchState={},fairState={},waterState={};
