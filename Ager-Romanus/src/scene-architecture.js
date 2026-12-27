@@ -23,23 +23,33 @@ import {artModelFor,artScaleFor} from './scene-art.js';
 // indexed UV0/AO1 data and normals; no authored shell or foliage is removed.
 // Moving actors remain instanced. Generated buffers are landscape-owned.
 export function bakeStaticBatches(group){
- const ownedMaterials=[],windMaterials=new Map(),matrix=new THREE.Matrix4();
+ const ownedMaterials=[],windMaterials=new Map(),matrix=new THREE.Matrix4(),turned=new THREE.Matrix3();
  for(const mesh of [...group.children]){
   if(!mesh.isInstancedMesh)continue;
-  const source=mesh.geometry,count=source.attributes.position.count,g=new THREE.BufferGeometry();
-  for(const [key,a]of Object.entries(source.attributes))g.setAttribute(key,new THREE.BufferAttribute(new a.array.constructor(a.array.length*mesh.count),a.itemSize,a.normalized));
-  const perIndex=source.index?.count||count,indices=new Uint32Array(perIndex*mesh.count);
+  const source=mesh.geometry,{position,normal}=source.attributes,count=position.count,g=new THREE.BufferGeometry();
+  const out=Object.fromEntries(Object.entries(source.attributes).map(([key,a])=>[key,new a.array.constructor(a.array.length*mesh.count)]));
+  const p=position.array,v=normal?.array,at=out.position,nt=out.normal,rest=Object.entries(source.attributes).filter(([key])=>key!=='position'&&key!=='normal').map(([key,a])=>[out[key],a.array]);
+  const index=source.index?.array,perIndex=index?.length??count,indices=new Uint32Array(perIndex*mesh.count);
   const wind=mesh.material.uniforms?.effect?.value===1?new Float32Array(count*mesh.count*4):null;
+  // Written straight into the joined arrays: a copy of the shape for each of some thousand instances stood the town still.
   for(let i=0;i<mesh.count;i++){
-   mesh.getMatrixAt(i,matrix);const transformed=source.clone().applyMatrix4(matrix);
-   for(const [key,a]of Object.entries(transformed.attributes))g.attributes[key].array.set(a.array,i*count*a.itemSize);
-   for(let j=0;j<perIndex;j++)indices[i*perIndex+j]=i*count+(source.index?source.index.getX(j):j);
-   if(wind)for(let j=0;j<count;j++){
-    const y=source.attributes.position.getY(j),amount=.018*Math.max(y,0),at=(i*count+j)*4;
-    wind[at]=matrix.elements[0]*amount;wind[at+1]=matrix.elements[1]*amount;wind[at+2]=matrix.elements[2]*amount;wind[at+3]=y*3;
+   mesh.getMatrixAt(i,matrix);const m=matrix.elements,first=i*count,w=m[15]||1;
+   for(let j=0,k=first*3;j<p.length;j+=3,k+=3){
+    const x=p[j],y=p[j+1],z=p[j+2];
+    at[k]=(m[0]*x+m[4]*y+m[8]*z+m[12])/w;at[k+1]=(m[1]*x+m[5]*y+m[9]*z+m[13])/w;at[k+2]=(m[2]*x+m[6]*y+m[10]*z+m[14])/w;
    }
-   transformed.dispose();
+   if(v){
+    const n=turned.getNormalMatrix(matrix).elements;
+    for(let j=0,k=first*3;j<v.length;j+=3,k+=3){
+     const x=v[j],y=v[j+1],z=v[j+2],a=n[0]*x+n[3]*y+n[6]*z,b=n[1]*x+n[4]*y+n[7]*z,c=n[2]*x+n[5]*y+n[8]*z,l=Math.sqrt(a*a+b*b+c*c)||1;
+     nt[k]=a/l;nt[k+1]=b/l;nt[k+2]=c/l;
+    }
+   }
+   for(const [to,from]of rest)to.set(from,i*from.length);
+   for(let j=0,k=i*perIndex;j<perIndex;j++,k++)indices[k]=first+(index?index[j]:j);
+   if(wind)for(let j=0,k=first*4;j<count;j++,k+=4){const y=p[j*3+1],amount=.018*Math.max(y,0);wind[k]=m[0]*amount;wind[k+1]=m[1]*amount;wind[k+2]=m[2]*amount;wind[k+3]=y*3;}
   }
+  for(const [key,a]of Object.entries(source.attributes))g.setAttribute(key,new THREE.BufferAttribute(out[key],a.itemSize,a.normalized));
   g.setIndex(new THREE.BufferAttribute(indices,1));let material=mesh.material;
   if(wind){
    g.setAttribute('batchWind',new THREE.BufferAttribute(wind,4));

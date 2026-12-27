@@ -48,10 +48,9 @@ export function quickPurchase(w,neighbor,quantity){
 export function distribute(w,carriers,target,fast){
  return graphPass(w,()=>{
   const result=empty(w);
-  const choices=carriers.filter(r=>r.capacity).map(r=>{
-   const q=Math.min(100,r.capacity);
-   const p=charterPlan(w,r.id,q);
-   return {r,days:p.days,rate:p.cost/q};
+  const choices=carriers.flatMap(r=>{
+   const q=Math.min(100,r.capacity), p=q>0?charterPlan(w,r.id,q):null;
+   return p?[{r,days:p.days,rate:p.cost/q}]:[];
   });
   choices.sort((a,b)=>(fast?a.days-b.days||a.rate-b.rate:a.rate-b.rate||a.days-b.days)||a.r.id-b.r.id);
   for(const {r} of choices){

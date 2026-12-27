@@ -317,3 +317,9 @@ test('canvas pointer wiring recognizes touch and preserves placement during came
   assert.match(main, /addEventListener\('pointerup', workPointerUp/);
   assert.match(main, /case 'confirm-work': confirmWorkPlacement\(\)/);
 });
+test('the first site for a work is the one a search of every parcel finds, and a refusal for the whole town ends the search', () => {
+  const w = town(), defs = getBuildings(w);
+  for (const key of Object.keys(defs).filter(k => defs[k].placeable)) assert.equal(api.firstSite(w, key), w.map.tiles.find(t => api.siteCheck(w, key, t.id).ok) ?? null, key);
+  let asked = 0; const open = w.map.tiles.filter(t => t.owner === 'public' && !t.building && !t.road && t.terrain === 'grass'), counted = { *[Symbol.iterator]() { for (const t of open) { asked++; yield t; } } };
+  w.treasury = 0; assert.ok(open.length > 1); assert.equal(api.firstSite(w, 'market', counted), null); assert.equal(asked, 1);
+});

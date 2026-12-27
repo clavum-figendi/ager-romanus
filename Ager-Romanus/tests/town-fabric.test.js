@@ -5,7 +5,7 @@ import { fabricOf, fencesOf, keptLot } from '../src/town-fabric.js';
 import { annexe, BUILDING_WAYS, waysOf } from '../src/building-ways.js';
 import { houseOf } from '../src/domus.js';
 import { walkGround } from '../src/walk-path.js';
-import { HEADS, standsOut, wholeHead } from '../src/stage/heads.js';
+import { HEADS, tress, wholeHead } from '../src/stage/heads.js';
 import { sculpt } from '../src/stage/sculpt.js';
 import { headFor, mannersOf } from '../src/local-life.js';
 
@@ -31,6 +31,6 @@ test('every place can draw every piece, within its parcel', () => {
 });
 test('fourteen heads, all closed shapes; children have children’s heads and only men wear beards', () => {
   assert.equal(Object.keys(HEADS).length, 14);
-  for (const name of Object.keys(HEADS)) { assert.ok(sculpt(wholeHead(name), .03).attributes.position.count > 100, name); if (HEADS[name].stands.length) assert.ok(sculpt(standsOut(name), .014).attributes.position.count > 20, name); }
+  for (const name of Object.keys(HEADS)) { assert.ok(sculpt(wholeHead(name), .03).attributes.position.count > 100, name); if (HEADS[name].stands.length) assert.ok(tress(name, .014).attributes.position.count > 20, name); }
   const m = mannersOf(null); for (let i = 0; i < 200; i++) { assert.match(headFor(m, 'tunica', 'child', i, false), /^(boy|girl)$/); assert.doesNotMatch(headFor(m, 'tunica', 'woman', i, i % 2 === 0), /beard|crop|lean|curls|heavy|fringe/); assert.match(headFor(m, 'senex', 'man', i, true), /^(greybeard|lean)$/); }
 });

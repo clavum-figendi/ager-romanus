@@ -9,7 +9,7 @@ import {frontierContent} from './frontier-cities.js';
 import {expandedContent} from './expansion.js';
 import {enlargedContent} from './enlarged-content.js';
 import {openingContent} from './opening-content.js';
-import {mandates} from './mandates.js';
+import {magistrates} from './mandates.js';
 import {campaignGoals} from './lessons.js';
 import {fregellaeContent,SETTLEMENT_REVISION} from './settlement.js';
 import {newCampaignRuleOptions} from './contracts.js';
@@ -42,7 +42,7 @@ export function startCampaign(scenario,{difficulty = 'normal',seed = 240,era = 0
     content = options.content = surveyContent(content,suggestedLandscape(seed));
   }
   if (difficulty !== 'normal') options.difficulty = difficulty;
-  if (scenario === 'generated-colony' || Object.hasOwn(mandates,scenario)) options.civicRevision = CIVIC_REVISION;
+  if (magistrates(scenario,content)) options.civicRevision = CIVIC_REVISION;
   if (constitution && options.civicRevision) options.constitutionRevision = CONSTITUTION_REVISION;
   return createWorld(seed,{...options,content:openingContent(content,createWorld(seed,options))});
 }

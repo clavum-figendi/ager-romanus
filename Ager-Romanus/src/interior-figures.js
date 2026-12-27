@@ -9,8 +9,8 @@
 // Presentation only. The figures read a plan and never touch the world.
 import * as THREE from 'three';
 import { headGeometry, faceMap, blink } from './portrait-mesh.js';
-import { Poses, bodyMaterial, sculpt, troop, part } from './stage/sculpt.js';
-import { HEADS, PAINTED_HAIR, standsOut } from './stage/heads.js';
+import { Poses, bodyMaterial, troop, part } from './stage/sculpt.js';
+import { HEADS, PAINTED_HAIR, tress } from './stage/heads.js';
 import { bodyRig, person, CLIPS } from './stage/creatures.js';
 import { mannersOf, dressFor, headFor } from './local-life.js';
 
@@ -47,7 +47,7 @@ export function createFigures(scene, seed = 0, world = null, fine = true) {
     const kind = young ? 'tunica' : woman ? p.act === 'pray' || p.dress === 'palla' && h % 3 ? 'palla' : 'chiton' : p.dress === 'toga' ? manner.culture === 'hellenic' && h % 2 ? 'himation' : 'toga' : MEN[manner.culture] ?? 'tunica';
     const [tunic, mantle, , skin] = dressFor(manner, kind, h % 8192), root = new THREE.Group(), body = silent(troop(shapeOf(kind, () => person(kind, fine ? .024 : .042, true)), cloth, 1));
     const name = young ? p.girl ? 'girl' : 'boy' : headFor(manner, kind, woman ? 'woman' : 'man', h % 8192, p.grey ?? (h >>> 13) % 5 === 0), { look, build: bones, size = 1, stands } = HEADS[name];
-    const g = headGeometry(look, fine, bones), worn = keep(part(g, 2, ['#ffffff', 4], new THREE.Matrix4().makeTranslation(0, 1.53 + .023 * size, .005).scale(new THREE.Vector3(size, size, size)))), hair = stands.length && kind !== 'palla' && kind !== 'punicus' ? silent(troop(sculpt(standsOut(name), fine ? .008 : .014), cloth, 1)) : null; worn.setAttribute('uv', g.attributes.uv); worn.userData.eyelids = g.userData.eyelids; g.dispose();
+    const g = headGeometry(look, fine, bones), worn = keep(part(g, 2, ['#ffffff', 4], new THREE.Matrix4().makeTranslation(0, 1.53 + .023 * size, .005).scale(new THREE.Vector3(size, size, size)))), hair = stands.length && kind !== 'palla' && kind !== 'punicus' ? silent(troop(tress(name, fine ? .008 : .014), cloth, 1)) : null; worn.setAttribute('uv', g.attributes.uv); worn.userData.eyelids = g.userData.eyelids; g.dispose();
     const head = silent(troop(worn, face, 1)), row = free.pop() ?? 0, still = new THREE.Matrix4();
     for (const o of hair ? [body, head, hair] : [body, head]) { keep(o.geometry); o.setMatrixAt(0, still); o.userData.rows.setX(0, row); root.add(o); }
     body.userData.dress(0, p.dress === 'work' || p.dress === 'workwoman' ? WORK[(h >>> 5) % 4] : tunic, mantle, PAINTED_HAIR[look], skin); hair?.userData.dress(0, tunic, mantle, PAINTED_HAIR[look], skin); head.userData.dress(0, '#ffffff', '#ffffff', '#ffffff', skin);

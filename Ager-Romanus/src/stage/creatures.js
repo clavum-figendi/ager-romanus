@@ -147,8 +147,13 @@ const legs = [1, -1].flatMap(s => {
 const trunk = dye => [mass([0, 1.29, -.004], [.178, .215, .116], 1, dye, { k: .06 }), mass([0, 1.06, 0], [.156, .17, .112], 0, dye, { k: .08 })];
 const portrait = (bare, hooded) => bare ? neck : [...neck, ...head(hooded)];
 
-/** Shapes of dress: a belted tunic, the narrow Republican toga over it, a woman's long dress and mantle, the driver's laced body. */
+/** Bodies already sculpted, by dress and fineness. Whoever draws one takes a copy (`troop`, `cast`), so one of each serves every street, room and portrait. */
+const BODIES = new Map();
 export function person(kind, cell, bare = false) {
+  const key = `${kind}/${cell}/${bare}`; if (!BODIES.has(key)) BODIES.set(key, sculpted(kind, cell, bare)); return BODIES.get(key);
+}
+/** Shapes of dress: a belted tunic, the narrow Republican toga over it, a woman's long dress and mantle, the driver's laced body. */
+function sculpted(kind, cell, bare) {
   if (kind === 'tunica') return weld(sculpt([...portrait(bare), ...trunk(TUNIC), limb([0, 1.04, 0], [0, .42, .005], .146, .235, 0, TUNIC, { k: .05, flat: 1.1, hem: .52, fold: pleat(13, .012, 1) }), ...arms(), ...legs], cell),
     part(new THREE.TorusGeometry(.152, .012, 5, 22), 0, [LEATHER], placed(0, 1.05, 0, Math.PI / 2, 0, 0, 1.2, 1.03, 1.5)));
   if (kind === 'toga') return sculpt([...portrait(bare), ...trunk(TUNIC), ...arms(), ...legs,

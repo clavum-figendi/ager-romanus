@@ -13,7 +13,7 @@ try{
  await page.route('**/favicon.ico',route=>route.fulfill({status:204,body:''}));
  await page.goto('http://127.0.0.1:4173/scene-harness');
  page.setDefaultTimeout(20000);
- await page.setContent('<html><head><script type="importmap">{"imports":{"three":"/vendor/three.module.js"}}</script></head><body style="margin:0;background:#b9c8bf"><canvas id="world" tabindex="0" style="position:absolute;left:32px;top:24px;width:1376px;height:952px;display:block"></canvas></body></html>');
+ await page.setContent('<html><head><script type="importmap">{"imports":{"fflate":"/vendor/fflate.js","three":"/vendor/three.module.js"}}</script></head><body style="margin:0;background:#b9c8bf"><canvas id="world" tabindex="0" style="position:absolute;left:32px;top:24px;width:1376px;height:952px;display:block"></canvas></body></html>');
  const initial=await page.evaluate(async()=>{
   const {Renderer}=await import('/src/scene-renderer.js');const {createWorld,getBuildings,command}=await import('/src/sim.js');
   const world=createWorld(240);const before=JSON.stringify(world);window.world=world;window.original=before;window.selects=[];

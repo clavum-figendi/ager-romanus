@@ -10,7 +10,7 @@ const browser=await chromium.launch({headless:true,args:['--enable-webgl','--use
 try{
  const page=await browser.newPage({viewport:{width:1100,height:850}});page.setDefaultTimeout(60000);
  page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error'||/GL_INVALID_|Shader Error/.test(m.text()))errors.push(m.text());});
- await page.route('**/batch-equivalence',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><script type="importmap">{"imports":{"three":"/vendor/three.module.js"}}</script><canvas style="width:1080px;height:820px"></canvas>'}));
+ await page.route('**/batch-equivalence',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><script type="importmap">{"imports":{"fflate":"/vendor/fflate.js","three":"/vendor/three.module.js"}}</script><canvas style="width:1080px;height:820px"></canvas>'}));
  await page.goto('http://127.0.0.1:4173/batch-equivalence');
  const setup=await page.evaluate(async()=>{
   const {Renderer}=await import('/src/scene-renderer.js'),{buildLandscape}=await import('/src/scene-architecture.js'),{noise}=await import('/src/scene-model.js');
@@ -29,14 +29,15 @@ try{
   window.batchDraw=async(which,time)=>{while(!r.gpuReady())await new Promise(requestAnimationFrame);r.scene.remove(reference.group,production.group);r.scene.add(which==='reference'?reference.group:production.group);r.materialSet.time.value=time;r.draw();const gl=r.webgl.getContext(),pixels=new Uint8Array(r.canvas.width*r.canvas.height*4);gl.readPixels(0,0,r.canvas.width,r.canvas.height,gl.RGBA,gl.UNSIGNED_BYTE,pixels);if(gl.getError()!==gl.NO_ERROR)throw Error('WebGL error');return pixels;};
   return {models:production.artCounts,stats:r.diagnostics()};
  });
- assert.equal(Object.keys(setup.models).length,7);
+ // The granary is built in code: a storehouse on stone piers.
+ assert.deepEqual(Object.keys(setup.models).sort(),['rome_fc','rome_workshop','roman_house_a','roman_house_b','roman_house_c','roman_house_d'].sort());
  const results=[];
  for(const time of [0,1.7]){
   const diff=await page.evaluate(async time=>{const expected=await batchDraw('reference',time),actual=await batchDraw('production',time);let total=0,changed=0,max=0;for(let p=0;p<actual.length;p+=4){let any=false;for(let c=0;c<3;c++){const d=Math.abs(expected[p+c]-actual[p+c]);total+=d;max=Math.max(max,d);if(d>3)any=true;}if(any)changed++;}return {time,meanAbsoluteRGB:total/(actual.length/4*3),changedPixelsAbove3:changed,fractionAbove3:changed/(actual.length/4),max};},time);
   results.push(diff);assert.ok(diff.meanAbsoluteRGB<.5,'static baking must preserve textured appearance');assert.ok(diff.fractionAbove3<.01,'less than 1% of pixels may differ beyond rounding');
  }
- await page.evaluate(()=>batchDraw('reference',0));await page.screenshot({path:out+'/seven-models-before.png'});
- await page.evaluate(()=>batchDraw('production',0));await page.screenshot({path:out+'/seven-models-after.png'});
+ await page.evaluate(()=>batchDraw('reference',0));await page.screenshot({path:out+'/models-before.png'});
+ await page.evaluate(()=>batchDraw('production',0));await page.screenshot({path:out+'/models-after.png'});
  const lifecycle=await page.evaluate(async()=>{const {r,reference,world,before}=batchCheck;const unchanged=JSON.stringify(world)===before;reference.dispose();r.destroy();const frames=r.frames;await new Promise(resolve=>setTimeout(resolve,100));return{unchanged,destroyed:r.destroyed,art:r.art.diagnostics(),listeners:r.listeners.length,raf:r.raf,noLateFrames:r.frames===frames};});
  assert.equal(lifecycle.unchanged,true);assert.equal(lifecycle.destroyed,true);assert.equal(lifecycle.art.disposed,true);assert.equal(lifecycle.noLateFrames,true);assert.equal(lifecycle.listeners,0);assert.equal(lifecycle.raf,null);assert.deepEqual(errors,[]);
  for(const f of files)assert.equal(createHash('sha256').update(await readFile(f)).digest('hex'),hashes[f],`source changed during visual verification: ${f}`);

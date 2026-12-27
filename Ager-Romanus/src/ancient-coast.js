@@ -49,6 +49,10 @@ export function inRing(lon, lat, ring) {
   return inside;
 }
 export const ancientSeaRing = s => [...s.shore, ...s.offshore];
+/** A ring with the box round it: nearly every point asked about lies outside the box, and so outside the ring. */
+const fenced = ring => { const xs = ring.map(p => p[0]), ys = ring.map(p => p[1]); return { ring, west: Math.min(...xs), east: Math.max(...xs), south: Math.min(...ys), north: Math.max(...ys) }; };
+const within = (lon, lat, f) => lon >= f.west && lon <= f.east && lat >= f.south && lat <= f.north && inRing(lon, lat, f.ring);
+const SEA_FENCES = ANCIENT_SEA.map(s => fenced(ancientSeaRing(s))), MARSH_FENCES = MARSHES.map(m => fenced(m.ring));
 /** True where the sea or a lagoon stood c. 200 BCE on what is land today. */
-export const ancientWater = (lon, lat) => ANCIENT_SEA.some(s => inRing(lon, lat, ancientSeaRing(s)));
-export const marshAt = (lon, lat) => MARSHES.find(m => inRing(lon, lat, m.ring)) ?? null;
+export const ancientWater = (lon, lat) => SEA_FENCES.some(f => within(lon, lat, f));
+export const marshAt = (lon, lat) => MARSHES.find((_, i) => within(lon, lat, MARSH_FENCES[i])) ?? null;

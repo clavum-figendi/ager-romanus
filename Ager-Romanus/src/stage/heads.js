@@ -1,7 +1,7 @@
 // Fourteen heads by age, sex and custom. From a few steps off a head is modelled whole; near by, a painted face takes its
 // place and only what stands out from it is modelled: a beard, a knot of hair, a plait, a cloth. Nothing about a head says
 // who was free and who was not. Which customs these are, and how sure they are, is set out in PERIOD-AUDIT.md.
-import { limb, mass } from './sculpt.js';
+import { limb, mass, sculpt } from './sculpt.js';
 
 const SKIN = ['#c58f68', 4], HAIR = ['#ffffff', 3], CLOTH = ['#ffffff', 2], EYE = ['#4c3226', 0], BAND = ['#a33d2a', 0];
 const curl = (depth, n) => (x, y, z) => depth * Math.sin(x * n) * Math.sin(y * n * .85 + z * n * .95), strands = (x, y, z) => .003 * Math.sin(Math.atan2(x, z) * 34 + y * 30);
@@ -41,4 +41,6 @@ export const HEADS = Object.freeze({
 /** What the hair of each painted face looks like in the sun. */
 export const PAINTED_HAIR = Object.freeze(['#4a3324', '#2a1f19', '#625950', '#2b201b', '#3f2d21', '#6c6359']);
 export const wholeHead = name => { const h = HEADS[name]; return grown([...face(h.build), ...h.hair, ...h.stands], h.size ?? 1); };
-export const standsOut = name => { const h = HEADS[name]; return grown(h.stands, h.size ?? 1); };
+const TRESSES = new Map();
+/** What stands out from a painted face, sculpted once for each fineness; whoever draws it takes a copy. */
+export const tress = (name, cell) => { const key = `${name}/${cell}`; if (!TRESSES.has(key)) { const h = HEADS[name]; TRESSES.set(key, sculpt(grown(h.stands, h.size ?? 1), cell)); } return TRESSES.get(key); };

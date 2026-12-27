@@ -1,6 +1,6 @@
 {
   "name": "ager-romanus",
-  "version": "4.7.0",
+  "version": "4.7.1",
   "private": true,
   "type": "module",
   "description": "An offline historical Roman settlement game with a deterministic simulation",
@@ -17,6 +17,7 @@
     "test:browser:all": "node tools/browser-suite.mjs",
     "test:browser:report": "node tools/browser-suite.mjs --keep-going",
     "validate": "node tools/validate.mjs",
+    "measure": "node tools/measure-speed.mjs",
     "package": "python3 tools/package.py",
     "server": "node src/server.js",
     "build:rust": "node tools/build-wasm.mjs",

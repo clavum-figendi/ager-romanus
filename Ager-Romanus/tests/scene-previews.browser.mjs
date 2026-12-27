@@ -4,7 +4,7 @@ import {writeFile,mkdir} from 'node:fs/promises';
 const browser=await chromium.launch({headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 try{
  const page=await browser.newPage();await page.route('**/scene-previews',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><title>Local building models</title>'}));await page.goto('http://127.0.0.1:4173/scene-previews');
- await page.setContent('<script type="importmap">{"imports":{"three":"/vendor/three.module.js"}}</script>');
+ await page.setContent('<script type="importmap">{"imports":{"fflate":"/vendor/fflate.js","three":"/vendor/three.module.js"}}</script>');
  const result=await page.evaluate(async()=>{const module=await import('/src/scene-renderer.js');if(typeof module.createBuildingPreview!=='function')return{available:false};await module.createBuildingPreviewAsync('well');
   const types=['housing','temple','market','granary','well','clinic','firewatch','smithy','quarry','mine','landing','pasture','forester','workshop','forum','farm','road'];const start=performance.now(),timings=[];const urls=types.map(t=>{const a=performance.now(),url=module.createBuildingPreview(t);timings.push({type:t,ms:performance.now()-a});return url;});const elapsed=performance.now()-start;
   const cached=urls[4]===module.createBuildingPreview('well'),alias=urls[4]===module.createBuildingPreview('custom',144,{custom:{visual:'well'}});

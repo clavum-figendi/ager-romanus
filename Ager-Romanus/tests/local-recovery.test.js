@@ -94,3 +94,13 @@ test('the inspector sees one day at a time while joining is off',()=>{
  const s=new Storage(),r=new LocalRecovery(s,key),w=createWorld(240);r.joining=false;for(let i=0;i<3;i++)r.execute(w,{kind:'advance',days:1});
  assert.equal(r.active.entries.length,3);const m=r.lastMutation;assert.deepEqual(m.changes.find(c=>c.path==='day'),{path:'day',before:2,after:3});assert.equal(m.to,stateHash(w));
 });
+test('a first snapshot made ready elsewhere is stored with the first deed, and only if nothing changed since',async()=>{
+ const prepare=async w=>({text:saveWorld(w),stored:null,base:stateHash(w)}),fresh=()=>{const s=new Storage();return {s,r:new LocalRecovery(s,key),w:createWorld(240)};};
+ const a=fresh();await a.r.ready(a.w,prepare);assert.equal(a.s.data.size,0,'looking round leaves nothing behind');
+ assert.ok(a.r.execute(a.w,{kind:'command',command:{type:'tax',rate:12}}).ok);assert.equal(stateHash(new LocalRecovery(a.s,key).recover().world),stateHash(a.w));
+ // The world moved on after the snapshot was made: it is not used.
+ const b=fresh();await b.r.ready(b.w,prepare);advance(b.w,3);b.r.checkpoint(b.w);assert.equal(new LocalRecovery(b.s,key).recover().world.day,b.w.day);
+ // It moved on while the snapshot was being made, or the making failed.
+ const c=fresh();await c.r.ready(c.w,async w=>{const made=await prepare(w);advance(w,2);return made;});c.r.checkpoint(c.w);assert.equal(stateHash(new LocalRecovery(c.s,key).recover().world),stateHash(c.w));
+ const d=fresh();await d.r.ready(d.w,async()=>{throw new Error('no worker');});d.r.checkpoint(d.w);assert.equal(stateHash(new LocalRecovery(d.s,key).recover().world),stateHash(d.w));
+});

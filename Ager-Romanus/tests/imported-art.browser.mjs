@@ -15,7 +15,7 @@ try{
  await page.screenshot({path:out+'/desktop-64-play.png',timeout:60000});
  // A separate isolated renderer exercises true 28/custom compatibility and close
  // geometry framing, without modifying the live application or simulation.
- await page.route('**/reference-art-harness',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><script type="importmap">{"imports":{"three":"/vendor/three.module.js"}}</script><canvas style="width:1400px;height:950px"></canvas>'}));await page.goto('http://127.0.0.1:4173/reference-art-harness');
+ await page.route('**/reference-art-harness',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><script type="importmap">{"imports":{"fflate":"/vendor/fflate.js","three":"/vendor/three.module.js"}}</script><canvas style="width:1400px;height:950px"></canvas>'}));await page.goto('http://127.0.0.1:4173/reference-art-harness');
  results.close=await page.evaluate(async()=>{
   const {Renderer}=await import('/src/scene-renderer.js'),{createWorld}=await import('/src/sim.js');
   const r=window.artRenderer=new Renderer(document.querySelector('canvas'));r.setReducedMotion(true);r.setActivity({paused:true});const world=createWorld(240);r.setWorld(world);await r.artReady;

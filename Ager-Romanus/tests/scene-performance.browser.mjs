@@ -14,7 +14,7 @@ try{
  page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error'||/GL_INVALID_|Shader Error/.test(m.text()))errors.push(m.text());});
  await page.route('**/scene-perf-harness',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><title>GPU probe</title>'}));
  await page.goto('http://127.0.0.1:4173/scene-perf-harness');
- await page.setContent('<script type="importmap">{"imports":{"three":"/vendor/three.module.js"}}</script><canvas style="width:1376px;height:952px"></canvas>');
+ await page.setContent('<script type="importmap">{"imports":{"fflate":"/vendor/fflate.js","three":"/vendor/three.module.js"}}</script><canvas style="width:1376px;height:952px"></canvas>');
  const stats=await page.evaluate(async mode=>{
   const {Renderer}=await import('/src/scene-renderer.js');
   const w=64,h=64,world={seed:240,day:50,weather:'rain',herds:[{species:'sheep',count:60},{species:'cattle',count:24}],cohorts:[{count:480,food:86}]};world.map={width:w,height:h,tiles:Array.from({length:w*h},(_,id)=>{const x=id%w,y=Math.floor(id/w);return{id,x,y,terrain:x>46&&x<51?'water':x<7?'forest':y>44&&x<44?'field':x<18&&y<14?'hill':'grass',owner:'public',road:x===30||y===30,building:null};})};

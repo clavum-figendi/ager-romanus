@@ -84,24 +84,33 @@ export function reliefImage({bounds,features,width,elevation,shade=1,water=null,
  return {image:mask,bounds,heights,width:W,height:H,sample(lon,lat){const x=Math.floor((lon-w)/lonPx),y=Math.floor((n-lat)/latPx);return x<0||y<0||x>=W||y>=H?null:heights[y*W+x];}};
 }
 
-const segmentDistance=(px,py,[ax,ay],[bx,by],cos)=>{ax*=cos;bx*=cos;px*=cos;const dx=bx-ax,dy=by-ay,t=clamp(((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy||1),0,1);return Math.hypot(px-ax-t*dx,py-ay-t*dy);};
+/** The pieces of a course, measured once: every pixel of a map asks how far it is from them. */
+const pieces=(course,cos)=>course.slice(1).map(([bx,by],i)=>{const [ax,ay]=course[i],dx=(bx-ax)*cos,dy=by-ay;return {ax:ax*cos,ay,dx,dy,per:1/(dx*dx+dy*dy||1)};});
+/** Distance from a point, its longitude shortened by the cosine, to the nearest piece. */
+const distanceTo=(list,px,py)=>{
+ let least=Infinity;
+ for(let i=0;i<list.length;i++){const s=list[i],x=px-s.ax,y=py-s.ay,t=clamp((x*s.dx+y*s.dy)*s.per,0,1),u=x-t*s.dx,v=y-t*s.dy,d=u*u+v*v;if(d<least)least=d;}
+ return Math.sqrt(least);
+};
 /** Elevation for a frontier window: coastal rise, rolling noise, named peaks and river valleys. */
 export function profileElevation(profile){
- const [,s,,n]=profile.bounds,cos=Math.cos((s+n)*Math.PI/360),rivers=profile.rivers.flatMap(r=>r.slice(1).map((p,i)=>[r[i],p]));
+ const [,s,,n]=profile.bounds,cos=Math.cos((s+n)*Math.PI/360),rivers=profile.rivers.flatMap(r=>pieces(r,cos));
  return (lon,lat,coastKm)=>{
   const coast=Math.min(1,coastKm/9),ridge=1-Math.abs(fbm(lon*9,lat*9,19)*2-1);
   let h=coast*(50+520*fbm(lon*4.5,lat*4.5,7)**1.7+300*ridge*ridge*fbm(lon*2.5,lat*2.5,3));
   for(const [,plon,plat,size] of profile.peaks){const d=Math.hypot((lon-plon)*cos,lat-plat),sig=.04+.035*size;h+=size*640*Math.exp(-(((d/sig))**2))*(.7+.6*ridge);}
-  let river=Infinity;for(const seg of rivers)river=Math.min(river,segmentDistance(lon,lat,...seg,cos));
+  const river=distanceTo(rivers,lon*cos,lat);
   return h*(1-.72*Math.exp(-(((river/.028))**2)));
  };
 }
 /** Elevation for the Mediterranean overview: chains as ridges over rolling lowland. */
 export function worldElevation(){
- const cos=Math.cos(37.5*Math.PI/180),chains=RANGES.map(([height,width,course])=>({height,width,segments:course.slice(1).map((p,i)=>[course[i],p])}));
+ const cos=Math.cos(37.5*Math.PI/180),// A range is felt within three times its width: most pixels lie outside the frame of most ranges.
+  chains=RANGES.map(([height,width,course])=>{const xs=course.map(p=>p[0]*cos),ys=course.map(p=>p[1]),reach=width*3;return {height,width,list:pieces(course,cos),w:Math.min(...xs)-reach,e:Math.max(...xs)+reach,s:Math.min(...ys)-reach,n:Math.max(...ys)+reach};});
  return (lon,lat,coastKm)=>{
   let h=Math.min(1,coastKm/45)*(60+380*fbm(lon*.7,lat*.7,5)**1.5);
-  for(const c of chains){let d=Infinity;for(const seg of c.segments)d=Math.min(d,segmentDistance(lon,lat,...seg,cos));if(d<c.width*3){const ridge=1-Math.abs(fbm(lon*5,lat*5,13)*2-1);h=Math.max(h,c.height*Math.exp(-(((d/c.width))**2))*(.25+.75*fbm(lon*2.6,lat*2.6,11))*(.45+.7*ridge));}}
+  const px=lon*cos;
+  for(const c of chains){if(px<c.w||px>c.e||lat<c.s||lat>c.n)continue;const d=distanceTo(c.list,px,lat);if(d<c.width*3){const ridge=1-Math.abs(fbm(lon*5,lat*5,13)*2-1);h=Math.max(h,c.height*Math.exp(-(((d/c.width))**2))*(.25+.75*fbm(lon*2.6,lat*2.6,11))*(.45+.7*ridge));}}
   return h;
  };
 }

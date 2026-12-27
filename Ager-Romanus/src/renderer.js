@@ -815,7 +815,9 @@ const biomeOf=world=>{
 const J=(x,y,z=0)=>P(x+(noise(x*2,y*2,71)-.5)*.46,y+(noise(x*2,y*2,72)-.5)*.46,z);
 /** A parcel's outline through its wandering corners and mid-edges: where two kinds of country meet, the line between them wavers. */
 const outline=t=>[J(t.x,t.y),J(t.x+.5,t.y),J(t.x+1,t.y),J(t.x+1,t.y+.5),J(t.x+1,t.y+1),J(t.x+.5,t.y+1),J(t.x,t.y+1),J(t.x,t.y+.5)];
-function ground(ctx,map,day,near,world) {
+/** Parcels or things painted between two looks at the clock, and the milliseconds of a frame that go to a new painting of the whole map. */
+const SLICE=24,FRAME_SHARE=8;
+function* ground(ctx,map,day,near,world) {
   const {width:w,height:h,tiles}=map,biome=biomeOf(world);
   parcel(ctx,0,0,w,h,biome.base);
   const kind=(x,y)=>x>=0&&y>=0&&x<w&&y<h?tiles[y*w+x].terrain:null,forum=tiles.find(t=>t.building?.type==='forum'&&t.building.progress===100);
@@ -833,8 +835,10 @@ function ground(ctx,map,day,near,world) {
   };
   const wet=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&tiles[y*w+x].terrain==='water';
   const ores=new Map((world?.logistics?.deposits??[]).filter(d=>d.commodity==='ore').map(d=>[d.tile,d.capacity])),oreMean=ores.size?[...ores.values()].reduce((n,x)=>n+x,0)/ores.size:Infinity;
+  let painted=0;
   for(const t of tiles) {
     if(t.terrain==='water'||!near(t))continue;
+    if(++painted%SLICE===0)yield;
     if(t.terrain==='field'||t.building?.type==='farm'){field(ctx,t,season,cropOf(t));continue;}
     if(t.ground==='marsh'){parcel(ctx,t.x,t.y,1,1,'rgba(112,128,80,.5)');const m=P(t.x+.5,t.y+.5);ellipse(ctx,m.x,m.y,9,3,'rgba(95,140,150,.35)');ellipse(ctx,m.x-10,m.y+3,5,1.6,'rgba(95,140,150,.28)');for(let i=0;i<8;i++){const q=P(t.x+.1+noise(t.id,i+50)*.8,t.y+.1+noise(t.id,i+60)*.8);line(ctx,[q,{x:q.x+1,y:q.y-6}],'#6d7b45',1);line(ctx,[q,{x:q.x-1.5,y:q.y-5}],'#87945a',.8);if(i%3===0)ellipse(ctx,q.x+1,q.y-6.5,.8,1.6,'#6b4f30');}continue;}
     if(t.ground==='shore'){
@@ -1071,7 +1075,7 @@ export class Renderer {
     if(!this.ctx)throw new Error('Canvas 2D is required.');
     this.onSelect=onSelect;this.onHover=onHover;this.world=null;this.overlay='none';this.tool=null;
     this.selected=null;this.hovered=null;this.camera={x:0,y:0,zoom:1};this.reducedMotion=false;
-    this.width=0;this.height=0;this.dpr=1;this.scene=null;this.waterPath=null;this.destroyed=false;
+    this.width=0;this.height=0;this.dpr=1;this.scene=null;this.overviewVersion=null;this.painting=null;this.unfinished=false;this.restUntil=0;this.waterPath=null;this.destroyed=false;
     this.dirty=true;this.pointer=null;this.wasDragged=false;this.listeners=[];
     this.greek=new Set();this.roads=[];this.waterTiles=[];this.worksites=[];this.gangs=[];this.sites=[];this.forum=null;this.gate=null;this.startTime=null;
     this.originalTouchAction=canvas.style.touchAction;canvas.style.touchAction='none';
@@ -1131,6 +1135,8 @@ export class Renderer {
   }
   setWorld(world) {
     const first=!this.world||this.world.map.width!==world?.map?.width||this.world.map.height!==world?.map?.height;
+    // Another campaign shares nothing with the pictures kept of the last one.
+    if(this.world!==world){this.overviewVersion=null;this.painting=null;this.detailKey=null;this.restUntil=0;}
     this.world=world;
     this.relay=signals(world).length?network(world):null;
     if(!world?.map){this.scene=null;this.dirty=true;return;}
@@ -1183,13 +1189,13 @@ export class Renderer {
   }
   rebuildScene() {
     const map=this.world.map;
-    this.scene=document.createElement('canvas');
+    this.scene??=document.createElement('canvas');
     this.sceneOffset={x:-map.height*36-90,y:-100};
     // Browsers refuse canvases wider than 8192 px or much over 24 megapixels: large maps paint at a lower scale,
     // and the view in front of the camera is repainted sharp once it comes to rest (see paintDetail).
     const sceneWidth=(map.width+map.height)*36+180,sceneHeight=(map.width+map.height)*18+210;
     this.sceneScale=Math.min(2,this.dpr||1,8192/sceneWidth,Math.sqrt(24e6/(sceneWidth*sceneHeight)));
-    this.scene.width=Math.ceil(sceneWidth*this.sceneScale);this.scene.height=Math.ceil(sceneHeight*this.sceneScale);
+    this.sceneSize=[Math.ceil(sceneWidth*this.sceneScale),Math.ceil(sceneHeight*this.sceneScale)];
     this.waterPath=waterContours(map);
     this.roads=map.tiles.filter(t=>t.road||t.building?.type==='road');
     this.waterTiles=map.tiles.filter(t=>t.terrain==='water');
@@ -1212,20 +1218,23 @@ export class Renderer {
     // map raster until a pan or zoom actually requests that backing image.
     this.sceneVersion=(this.sceneVersion??0)+1;
   }
-  /** Paints the static landscape and its buildings; `seen` limits the work to the parcels in front of the camera. */
-  paintScene(ctx,seen=null) {
+  /** Paints the static landscape and its buildings, a slice at a time; `seen` limits the work to the parcels in front of the camera. */
+  *scenery(ctx,seen=null) {
     const map=this.world.map,near=seen??(()=>true);
     ctx.lineJoin='round';ctx.lineCap='round';
     // A soft landscape edge dissolves the map into the parchment surround.
     ctx.save();ctx.shadowColor='rgba(88,92,55,.14)';ctx.shadowBlur=30;ctx.shadowOffsetY=8;
     parcel(ctx,0,0,map.width,map.height,'#a5ad77');ctx.restore();
-    ground(ctx,map,this.world.day,near,this.world);
-    water(ctx,map,this.waterPath,near);drawRoads(ctx,map,near,pavedStreets(this.world));
+    yield* ground(ctx,map,this.world.day,near,this.world);
+    water(ctx,map,this.waterPath,near);yield;drawRoads(ctx,map,near,pavedStreets(this.world));yield;
     // Winter snow on a mountain town: drifts on open ground, thinner on streets and yards.
     const snow=snowDepth(this.world);
     if(snow)for(const t of map.tiles)if(t.terrain!=='water'&&near(t)){const k=snow*(.45+.5*noise(t.id,77))*(t.road?.4:1);if(k>.2)parcel(ctx,t.x,t.y,1,1,`rgba(244,246,250,${Math.min(.85,k).toFixed(2)})`);}
+    let painted=0;
     for(const item of this.items) {
-      if(!near(item.kind==='building'?item.tile:item))continue;
+      // A house may burn down between two slices.
+      if(!near(item.kind==='building'?item.tile:item)||item.kind==='building'&&!item.tile.building)continue;
+      if(++painted%SLICE===0)yield;
       if(item.kind==='building'){
         const t=item.tile,visual=this.definitions?.[t.building.type]?.visual;
         if(visual==='annex')continue;
@@ -1254,26 +1263,40 @@ export class Renderer {
     if(canvas.width!==this.canvas.width||canvas.height!==this.canvas.height){canvas.width=this.canvas.width;canvas.height=this.canvas.height;}
     const ctx=canvas.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);
     ctx.setTransform(dpr*c.zoom,0,0,dpr*c.zoom,dpr*c.x,dpr*c.y);
-    this.paintScene(ctx,t=>{const q=P(t.x+.5,t.y+.5);return q.x>x0&&q.x<x1&&q.y>y0&&q.y<y1;});
+    for(const _ of this.scenery(ctx,t=>{const q=P(t.x+.5,t.y+.5);return q.x>x0&&q.x<x1&&q.y>y0&&q.y<y1;}));
     this.detailKey=this.viewKey();this.detailVersion=this.sceneVersion;
+  }
+  /** Paints the whole map, as large as browsers allow, beside the last painting of it, for at most `budget` ms; the finished one takes its place. */
+  paintOverview(budget=Infinity) {
+    // One that was begun is finished even when the town has changed again: a busy town would never see the end of it otherwise.
+    if(this.painting?.scale!==this.sceneScale){
+      const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d'),scale=this.sceneScale;
+      [canvas.width,canvas.height]=this.sceneSize;ctx.scale(scale,scale);ctx.translate(-this.sceneOffset.x,-this.sceneOffset.y);
+      this.painting={canvas,scale,version:this.sceneVersion,work:this.scenery(ctx)};
+    }
+    const p=this.painting,end=performance.now()+budget;
+    while(!p.work.next().done)if(performance.now()>=end)return;
+    // The old one gives its memory back at once: on a large map it holds almost a hundred megabytes.
+    this.scene.width=this.scene.height=0;this.painting=null;this.scene=p.canvas;this.overviewScale=p.scale;this.overviewVersion=p.version;
+  }
+  /** While time runs, painting takes at most a ninth of it: what changes meanwhile is shown together, a moment later. */
+  repaint(paint) {
+    const start=performance.now();if(!this.reducedMotion&&start<this.restUntil)return;
+    paint.call(this);const now=performance.now();this.restUntil=now+(now-start)*8;
   }
   viewKey() {const c=this.camera;return `${c.x}|${c.y}|${c.zoom}|${this.width}|${this.height}|${this.dpr}`;}
   /** Draws the landscape: the sharp view when it matches the camera, otherwise the whole-map canvas while a sharp one is prepared. */
   drawLandscape(ctx) {
-    const c=this.camera,key=this.viewKey();
-    if(c.zoom*this.dpr>this.sceneScale*1.12) {
-      if(this.detailKey===key&&this.detailVersion!==this.sceneVersion)this.paintDetail();
+    this.unfinished=false;
+    const c=this.camera,key=this.viewKey(),close=c.zoom*this.dpr>this.sceneScale*1.12;
+    if(close) {
+      if(this.detailKey===key&&this.detailVersion!==this.sceneVersion)this.repaint(this.paintDetail);
       if(this.detailKey===key){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(this.detail,0,0);ctx.restore();return;}
       if(this.detailPending!==key){this.detailPending=key;clearTimeout(this.detailTimer);this.detailTimer=setTimeout(()=>{if(this.destroyed||!this.world?.map||this.viewKey()!==key)return;this.paintDetail();this.dirty=true;},110);}
     }
-    if(this.overviewVersion!==this.sceneVersion){
-      const backing=this.scene.getContext('2d');
-      backing.scale(this.sceneScale,this.sceneScale);
-      backing.translate(-this.sceneOffset.x,-this.sceneOffset.y);
-      this.paintScene(backing);
-      this.overviewVersion=this.sceneVersion;
-    }
-    ctx.drawImage(this.scene,this.sceneOffset.x,this.sceneOffset.y,this.scene.width/this.sceneScale,this.scene.height/this.sceneScale);
+    // Close by, it only stands in while the view moves: the last painting will do.
+    if(this.overviewVersion===null)this.paintOverview();else if(!close&&this.overviewVersion!==this.sceneVersion){this.paintOverview(FRAME_SHARE);this.unfinished=this.overviewVersion!==this.sceneVersion;}
+    ctx.drawImage(this.scene,this.sceneOffset.x,this.sceneOffset.y,this.scene.width/this.overviewScale,this.scene.height/this.overviewScale);
   }
   draw(time=0) {
     const ctx=this.ctx,{width:w,height:h,dpr}=this;
@@ -1291,7 +1314,7 @@ export class Renderer {
     // Restrained warm paper grain, generated once in screen space; no assets.
     ctx.globalAlpha=.045;
     for(let i=0;i<120;i++){ctx.fillStyle=i%2?'#766d46':'#fff9d8';ctx.fillRect(noise(i,88)*w,noise(i,93)*h,1,1);}
-    ctx.globalAlpha=1;this.dirty=false;
+    ctx.globalAlpha=1;this.dirty=this.unfinished;
   }
   drawAmbient(ctx,time) {
     const animated=!this.reducedMotion,t=animated?time:0;

@@ -3,6 +3,8 @@ import { escapeHTML as e, dateLabel } from './view.js';
 import { ico } from './icons.js';
 import { mandateOf, mandates, pledgeStatus, promiseReward, promisePenalty } from './public-promise.js';
 export { mandates, pledgeStatus };
+/** Whether a start has a year of magistrates, and with it the households and offices that a government stands on: every built-in town, an imagined colony, and a town of a content pack that brings its own constitution. */
+export const magistrates = (scenario, content) => scenario === 'generated-colony' || Object.hasOwn(mandates, scenario) || !!content?.government?.constitutions.some(c => c.scenario === scenario);
 
 // Campaign bargaining blocs, not claims about historical party membership.
 const platforms = {

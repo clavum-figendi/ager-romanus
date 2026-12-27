@@ -55,3 +55,21 @@ test('zoom preserves the ground coordinate under its anchor and rejects invalid 
   renderer.zoomAt(9999,anchor);assert.equal(renderer.camera.zoom,2.8);
   renderer.zoomAt(.0001,anchor);assert.equal(renderer.camera.zoom,.2);
 });
+
+test('a new picture of the whole map is painted in slices beside the old one, and finished even while the town changes', () => {
+  const made=[],canvas=()=>{const c={width:0,height:0,getContext:()=>({scale(){},translate(){}})};made.push(c);return c;},kept=globalThis.document;globalThis.document={createElement:canvas};
+  try {
+    const r=Object.create(Renderer.prototype);let steps=0;
+    Object.assign(r,{scene:canvas(),sceneScale:1,sceneSize:[40,20],sceneOffset:{x:0,y:0},sceneVersion:1,overviewVersion:null,painting:null,*scenery(){for(let i=0;i<5;i++){steps++;yield;}}});
+    r.paintOverview();assert.equal(steps,5);assert.equal(r.overviewVersion,1);assert.equal(r.scene.width,40);
+    const old=r.scene;r.sceneVersion=2;r.paintOverview(0);assert.equal(r.overviewVersion,1);assert.equal(r.scene,old,'the old picture stays until the new one is done');assert.equal(old.width,40);
+    r.sceneVersion=3;for(let i=0;i<5;i++)r.paintOverview(0);
+    assert.equal(r.overviewVersion,2,'a change halfway does not start the work anew');assert.notEqual(r.scene,old);assert.equal(old.width,0,'and the old picture gives its memory back');assert.equal(made.length,3);
+  } finally { globalThis.document=kept; }
+});
+
+test('while time runs a repainting is followed by a rest; at a standstill it follows every change at once', () => {
+  const r=Object.create(Renderer.prototype);let painted=0;const paint=()=>{painted++;const end=performance.now()+4;while(performance.now()<end);};
+  Object.assign(r,{restUntil:0,reducedMotion:false});r.repaint(paint);r.repaint(paint);assert.equal(painted,1);
+  r.reducedMotion=true;r.repaint(paint);r.repaint(paint);assert.equal(painted,3);
+});

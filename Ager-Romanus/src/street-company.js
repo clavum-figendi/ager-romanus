@@ -3,7 +3,7 @@
 // shown as sculpted bodies (stage/creatures.js). Presentation only.
 import * as THREE from 'three';
 import { Poses, bodyMaterial, troop, part, sculpt } from './stage/sculpt.js';
-import { HEADS, PAINTED_HAIR, standsOut, wholeHead } from './stage/heads.js';
+import { HEADS, PAINTED_HAIR, tress, wholeHead } from './stage/heads.js';
 import { bodyRig, person, horseRig, horseShape, oxShape, sheepShape, goatShape, dogShape, choreography, amble } from './stage/creatures.js';
 import { headGeometry, faceMap } from './portrait-mesh.js';
 import { ADULT_HEIGHT } from './scene-scale.js';
@@ -40,7 +40,7 @@ export function createCompany(scene, fine, crowd = 120, { world = null, art = nu
   for (const [name, { look, build, size = 1, stands }] of Object.entries(HEADS)) {
     makers[`whole ${name}`] = () => [sculpt(wholeHead(name), fine ? .017 : .026), cloth, crowd];
     makers[`face ${name}`] = () => { const g = headGeometry(look, fine, build), { uv } = g.attributes, head = part(g, 2, ['#ffffff', 4], new THREE.Matrix4().makeTranslation(0, 1.53 + .023 * size, .005).scale(new THREE.Vector3(size, size, size))); head.setAttribute('uv', uv); return [head, face, 16]; };
-    if (stands.length) makers[`hair ${name}`] = () => [sculpt(standsOut(name), fine ? .0075 : .012), cloth, 16];
+    if (stands.length) makers[`hair ${name}`] = () => [tress(name, fine ? .0075 : .012), cloth, 16];
   }
   const pool = key => { if (!pools[key]) { const [shape, skin, count] = makers[key](), mesh = pools[key] = troop(shape, skin, count); mesh.count = 0; mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); group.add(mesh); shape.dispose(); } return pools[key]; };
   scene.add(group);

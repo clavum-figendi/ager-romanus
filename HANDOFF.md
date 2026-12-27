@@ -1,5 +1,49 @@
 # Ager Romanus handoff
 
+## 4.7.1 · Regression check from 1.54 on, pauses, one town that would not start
+
+### The fault that mattered
+
+`harbor` (Ostia 240, the harbour office) could not be begun from the title page since 4.0: `beginPolity` threw, and the page showed the engine’s message. `main.js` kept its own list of scenarios with legal households and had left this one out; `startCampaign` had not, so every unit test, audit and random game passed. The browser check of all campaigns starts them with `ungoverned` and passed as well. **`magistrates(scenario, content)` in `mandates.js` is now the one rule for both.** `tests/every-opening.browser.mjs` begins all 40 openings as a player does and compares the hash of each real town with the world of `startCampaign`. Run it before every release.
+
+### What was compared
+
+Orders, pages, settings and data attributes of every release from 1.54.0 to 4.6.0 against 4.7.0, and a walk through seven of them in a browser. Gone, and on purpose: `guide-time`, `hide-guide`, `outer-atlas`, the wall siege of 2.4 (battles replaced it in 2.5), the setting “Expanded evidence”, and in governed towns the council, civic stories, accounts and provisions pages (matters, the day, the desk and the books replaced them). `contact-sound.js` went in 3.0; why was not looked into. Saves of 3.5, 4.0 and 4.4 load and run on; older ones are refused with a clear message.
+
+`npm run measure` had lost its line in `package.json` when 4.7.0 was joined. It is back.
+
+### Speed
+
+Software drawing, two processors; “before” is 4.7.0 on the same machine.
+
+| | 4.7.0 | 4.7.1 |
+| --- | --- | --- |
+| Drawing the town anew, 40 s of fast play at Cosa | 17.1 s | 7.0 s |
+| The panels round the map, same run | 20.4 s | 10.5 s |
+| Sixteen bodies modelled | 2,115 ms | 492 ms |
+| Relief of the Mediterranean | 1,683 ms | 130 ms |
+| 400,000 questions where the ancient sea lay | 375 ms | 24 ms |
+| Searching a site for every work, all openings | 15.2 s | 1.7 s |
+| Plain picture: longest pause while playing | 1.5 to 2 s after each change | about 0.7 s, seldom |
+
+* **Resting:** `setWorld` in `scene-renderer.js` (`stale`, `restUntil`) and `repaint` in `renderer.js`. Paused, or with another world, nothing waits.
+* **Slices:** `scenery` in `renderer.js` is a generator; `paintOverview(budget)` paints it on a second canvas and exchanges the two.
+* **Modelled once:** `person` in `creatures.js`, `tress` in `heads.js`. Whoever draws one takes a copy; do not change what they return.
+* **Before the first deed:** `LocalRecovery.ready`. The snapshot is made in the worker and stored only with the first deed.
+* **`publish` in `extensions.js`** reads the world only when somebody has subscribed.
+* **`firstSite` in `works-impact.js`** stops at a refusal that holds for the whole town (`TOWNWIDE`). A new refusal of that kind belongs in the set.
+
+### Hunting
+
+All 40 openings were played for 900 days by a random player, two towns for 15 and 18 years, and about 5,000 random clicks went through eleven towns in the browser, in 3D, in the plain picture and at phone size. Memory stays flat over eight campaigns, and over the 18 years. No crash is left that these found.
+
+### Checks
+
+* Unit: 1,425 pass, 0 fail, 1 skipped (the native Rust build).
+* Browser: 27 of 101 were run on this release and pass. Eight of them had to be repaired first, none for a fault of the game: six harnesses of the 3D view lacked the path to `fflate` since 4.7.0 and could not load; `walk` held a key for half a second and passed by luck where a frame takes longer; `quiet-town` could switch time on again in place of off; `scene-static-batches` still expected a model for the granary, which is drawn in code.
+
+**Not measured: a phone, an ordinary laptop, a real graphics card.** In the plain picture the start of a campaign still stands still for about 1.5 s here.
+
 ## 4.7.0 · Speed, and the faults found in 4.3.1
 
 Two briefs were built whole: “speed and memory” (P1 to P14) and “faults to fix” (B, H, U, G, and of section 5 only “Also to settle”). No page was merged or removed. The work was begun on 4.4.0 and joined with 4.6.0, which another session had published meanwhile.

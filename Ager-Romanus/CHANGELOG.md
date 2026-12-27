@@ -1,5 +1,22 @@
 # Ager Romanus · Changelog
 
+## 4.7.1 · The harbour office opens again, and fewer pauses
+
+**Repaired**
+
+* **Ostia’s harbour office can be begun again.** Since 4.0 the title page answered with an error in place of a town. The start page and the tests now follow one rule, and a check begins all 40 openings the way a player does.
+* Sharing a load among the carriers no longer fails when a road has closed since the page was drawn.
+* Several releases’ features were compared from 1.54 on. Nothing is missing that was not taken out on purpose.
+
+**Fewer pauses** (measured in a browser without a graphics card)
+
+* The town is drawn anew at most for a ninth of the time while the clock runs; what changes meanwhile appears together. At a standstill every change shows at once.
+* Bodies and heads are modelled once and four times faster: the first picture of a raid or an audience comes sooner.
+* The first deed of a campaign no longer stops the page for 400 ms.
+* The Mediterranean opens in a thirteenth of the time spent on its relief; region, weather and view maps find the ancient sea sixteen times faster.
+* The building menu opened on monuments in about a second. It asks once now where it asked for each of 9,216 parcels.
+* The plain picture for devices without 3D paints the whole map in small slices beside the old one. It used to stand still for a second and a half after every change.
+
 ## 4.7.0 · Lighter, and of one mind
 
 **Speed and memory**

@@ -28,7 +28,8 @@ try {
   assert.equal(await page.evaluate(() => document.querySelector('.scales [data-action="walk"]').getAttribute('aria-pressed')), 'true');
 
   // Keys walk and turn; the registers' shortcuts are asleep.
-  await page.keyboard.down('ArrowLeft'); await page.waitForTimeout(500); await page.keyboard.up('ArrowLeft');
+  // Held until it shows: without a graphics card the first pictures of a walk take most of a second each, and one step turns little.
+  await page.keyboard.down('ArrowLeft'); await page.waitForFunction(from => Math.abs(__AGER__.walk().heading - from) > .05, start.heading); await page.keyboard.up('ArrowLeft');
   const turned = await page.evaluate(() => __AGER__.walk());
   assert.ok(Math.abs(turned.heading - start.heading) > .05, 'the walker turned');
   await page.keyboard.down('w'); await page.waitForTimeout(1600); await page.keyboard.up('w');

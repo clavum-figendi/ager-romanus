@@ -8,40 +8,47 @@ export const limb = (a, b, ra, rb, bone, dye, more) => ({ a, b: [b[0] - a[0], b[
 /** A mass: an egg of half-axes r about c. */
 export const mass = (c, r, bone, dye, more) => ({ c, r, bone, dye, k: .05, ...more });
 
+/**
+ * A mass as the grid asks for it, some hundred thousand times for each body: every number in a field of its own, the same
+ * fields for an egg and a limb, and nothing worked out twice.
+ */
+const measured = m => {
+  const egg = !!m.r, [ax, ay, az] = egg ? m.c : m.a, [bx, by, bz] = egg ? m.r.map(v => 1 / v) : [m.b[0] / (m.flat ?? 1), m.b[1], m.b[2]];
+  return { egg, ax, ay, az, bx, by, bz, flat: egg ? 1 : 1 / (m.flat ?? 1), long: egg ? 0 : 1 / (bx * bx + by * by + bz * bz), ra: egg ? 0 : m.ra, taper: egg ? 0 : m.rb - m.ra, core: egg ? -Math.min(...m.r) : 0, fold: m.fold ?? null, hem: m.hem ?? -1e9, k: m.k, bone: m.bone, dye: m.dye };
+};
 function distance(m, x, y, z) {
-  let d;
-  if (m.r) {
-    const px = (x - m.c[0]) / m.r[0], py = (y - m.c[1]) / m.r[1], pz = (z - m.c[2]) / m.r[2];
-    const n = Math.hypot(px, py, pz), g = Math.hypot(px / m.r[0], py / m.r[1], pz / m.r[2]);
-    d = g < 1e-9 ? -Math.min(...m.r) : n * (n - 1) / g;
+  const px = x - m.ax, py = y - m.ay, pz = z - m.az; let d;
+  if (m.egg) {
+    const nx = px * m.bx, ny = py * m.by, nz = pz * m.bz, gx = nx * m.bx, gy = ny * m.by, gz = nz * m.bz, n = Math.sqrt(nx * nx + ny * ny + nz * nz), g = Math.sqrt(gx * gx + gy * gy + gz * gz);
+    d = g < 1e-9 ? m.core : n * (n - 1) / g;
   } else {
-    const [bx, by, bz] = m.b, sx = m.flat ?? 1, px = (x - m.a[0]) / sx, py = y - m.a[1], pz = z - m.a[2], qx = bx / sx;
-    const t = Math.max(0, Math.min(1, (px * qx + py * by + pz * bz) / (qx * qx + by * by + bz * bz)));
-    d = Math.hypot(px - qx * t, py - by * t, pz - bz * t) - (m.ra + (m.rb - m.ra) * t);
+    const qx = px * m.flat; let t = (qx * m.bx + py * m.by + pz * m.bz) * m.long; t = t < 0 ? 0 : t > 1 ? 1 : t;
+    const dx = qx - m.bx * t, dy = py - m.by * t, dz = pz - m.bz * t; d = Math.sqrt(dx * dx + dy * dy + dz * dz) - (m.ra + m.taper * t);
   }
-  if (m.fold) d += m.fold(x, y, z);
+  if (m.fold !== null) d += m.fold(x, y, z);
   // A hem is cut straight.
-  return m.hem === undefined ? d : Math.max(d, m.hem - y);
+  const cut = m.hem - y; return d > cut ? d : cut;
 }
 /** Two masses run into each other over a width k. */
 function field(masses, x, y, z) {
   let d = 1e3;
-  for (const m of masses) {
-    const e = distance(m, x, y, z), h = Math.max(m.k - Math.abs(d - e), 0) / m.k;
-    d = Math.min(d, e) - h * h * m.k * .25;
+  for (let i = 0; i < masses.length; i++) {
+    const m = masses[i], e = distance(m, x, y, z), k = m.k, h = k - Math.abs(d - e);
+    if (e < d) d = e;
+    if (h > 0) d -= h * h / k * .25;
   }
   return d;
 }
 
 const colour = new THREE.Color();
 /** The skin of the masses, on a grid of the given cell. */
-export function sculpt(masses, cell) {
+export function sculpt(clay, cell) {
   const low = [1e9, 1e9, 1e9], high = [-1e9, -1e9, -1e9], pad = cell * 2.5;
-  for (const m of masses) for (let i = 0; i < 3; i++) {
+  for (const m of clay) for (let i = 0; i < 3; i++) {
     const ends = m.r ? [m.c[i] - m.r[i], m.c[i] + m.r[i]] : [Math.min(m.a[i] - m.ra, m.a[i] + m.b[i] - m.rb), Math.max(m.a[i] + m.ra, m.a[i] + m.b[i] + m.rb)];
     low[i] = Math.min(low[i], ends[0] - pad); high[i] = Math.max(high[i], ends[1] + pad);
   }
-  const [nx, ny, nz] = low.map((l, i) => Math.ceil((high[i] - l) / cell) + 1), layer = nx * ny, values = new Float32Array(layer * nz);
+  const masses = clay.map(measured), [nx, ny, nz] = low.map((l, i) => Math.ceil((high[i] - l) / cell) + 1), layer = nx * ny, values = new Float32Array(layer * nz);
   // Far from every mass the distance itself says how many samples may be skipped.
   for (let z = 0, i = 0; z < nz; z++) for (let y = 0; y < ny; y++) for (let x = 0; x < nx;) {
     const d = field(masses, low[0] + x * cell, low[1] + y * cell, low[2] + z * cell), run = Math.min(nx - x, Math.max(1, Math.floor((Math.abs(d) - .06) / cell * .6)));
@@ -77,8 +84,8 @@ export function sculpt(masses, cell) {
   for (let i = 0; i < count; i++) {
     const [x, y, z] = [points[i * 3], points[i * 3 + 1], points[i * 3 + 2]], e = cell * .6;
     let gx = field(masses, x + e, y, z) - field(masses, x - e, y, z), gy = field(masses, x, y + e, z) - field(masses, x, y - e, z), gz = field(masses, x, y, z + e) - field(masses, x, y, z - e);
-    const g = Math.hypot(gx, gy, gz) || 1;
-    normals.set([gx /= g, gy /= g, gz /= g], i * 3);
+    const g = Math.sqrt(gx * gx + gy * gy + gz * gz) || 1;
+    normals[i * 3] = gx /= g; normals[i * 3 + 1] = gy /= g; normals[i * 3 + 2] = gz /= g;
     const hollow = Math.max(.35, Math.min(1, .35 + .65 * field(masses, x + gx * .09, y + gy * .09, z + gz * .09) / .09));
     let near = 1e9, of = null;
     const pull = new Map();

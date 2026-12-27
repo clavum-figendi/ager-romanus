@@ -51,6 +51,14 @@ export function siteCheck(w, key, tile) {
   return role(w, key) === 'ask' ? siteFor(w, key, tile) : validateCommand(w, { type: 'build', building: key, tile });
 }
 
+/** Refusals that hold for the whole town: another parcel would get the same answer. */
+const TOWNWIDE = new Set(['AUTHORITY', 'BUILDING', 'ERA', 'LIMIT', 'FUNDS', 'RESOURCES', 'LABOR']);
+/** The first of these parcels where the work may stand, or null. */
+export function firstSite(w, key, tiles = w.map.tiles) {
+  for (const t of tiles) { const check = siteCheck(w, key, t.id); if (check.ok) return t; if (TOWNWIDE.has(check.code)) return null; }
+  return null;
+}
+
 export function isServiceWork(w, key) {
   const d = getBuildings(w)[key];
   return !!d?.placeable && (!!serviceGroup(d.role) || ['clinic', 'firewatch'].includes(d.role));

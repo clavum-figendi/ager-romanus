@@ -49,7 +49,7 @@ try {
   // Pause the simulation at the first notice, not after a slow software-rendered frame.
   await page.evaluate(()=>{
     const watch=new MutationObserver(()=>{
-      if(document.querySelector('#feast-card')){watch.disconnect();document.querySelector('#pause').click();}
+      if(document.querySelector('#feast-card')){watch.disconnect();const pause=document.querySelector('#pause');if(pause.getAttribute('aria-label')!=='Resume')pause.click();}
     });watch.observe(document.querySelector('#toasts'),{childList:true});
   });
   await page.locator('[data-speed="20"]').click();

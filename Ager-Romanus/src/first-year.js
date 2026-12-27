@@ -5,7 +5,7 @@
 // player has finished is kept beside the save (progress.guides in lessons-ui.js).
 import { getBuildings } from './sim.js';
 import { functioning } from './built.js';
-import { siteCheck } from './works-impact.js';
+import { siteCheck, firstSite } from './works-impact.js';
 import { enceinte } from './town-circuit.js';
 import { RADIUS } from './settlement-catalog.js';
 import { harvestDay } from './polity/fields.js';
@@ -46,7 +46,7 @@ function serviceSites(w, key, radius, rivals) {
   const covered = reachCounts(w.map, served, radius), count = reachCounts(w.map, homes.filter(h => !covered(h.x, h.y)), radius);
   // The most homes first; only the few leading parcels need the full rules.
   const ranked = tiles.filter(t => t.owner === 'public' && !t.road && !t.building && t.terrain !== 'water' && clear(t) && count(t.x, t.y)).sort((a, b) => count(b.x, b.y) - count(a.x, a.y) || a.id - b.id);
-  const best = ranked.find(t => siteCheck(w, key, t.id).ok);
+  const best = firstSite(w, key, ranked);
   if (!best) return null;
   const homesServed = count(best.x, best.y);
   const cells = tiles.filter(t => Math.max(Math.abs(t.x - best.x), Math.abs(t.y - best.y)) <= SITE_SPREAD && clear(t) && count(t.x, t.y) >= homesServed * SITE_SHARE && siteCheck(w, key, t.id).ok).map(t => t.id);

@@ -34,8 +34,10 @@ function changes(a,b,path='',out=[]){
  }else out.push({path,before:typeof a==='object'?'[object]':a??null,after:typeof b==='object'?'[object]':b??null});
  return out;
 }
+/** What tells a world from itself after a deed: nothing changes it but what the journal has written down first. */
+const mark=w=>`${w.day}|${w.nextSeq}|${w.nextEvent}|${w.journal.length}`;
 export class LocalRecovery{
- constructor(storage,key){this.storage=storage;this.key=key;this.errors=[];this.active=null;this.last=null;this.world=null;this.stamp=null;this.saving=false;this.joining=true;}
+ constructor(storage,key){this.made=null;this.storage=storage;this.key=key;this.errors=[];this.active=null;this.last=null;this.world=null;this.stamp=null;this.saving=false;this.joining=true;}
  // What the last accepted operation changed, worked out only when asked (the developer inspector): replaying the journal
  // to just before and just after it costs nothing on the ordinary path, where a copy of the whole world per day did.
  get lastMutation(){const m=this.last;if(!m)return null;if(!m.changes){const from=this.replay(m.text,m.entries.slice(0,-1)),to=this.replay(m.text,m.entries);Object.assign(m,{from:hash(from),to:hash(to),changes:changes(from,to)});}return {action:m.action,from:m.from,to:m.to,changes:m.changes,limit:200};}
@@ -88,8 +90,15 @@ export class LocalRecovery{
  }
  /** True when nothing has been journaled since the last checkpoint, so it still holds this world. */
  unchanged(w){return !!this.active&&this.world===w&&this.active.entries.length===0&&this.active.baseDay===w.day;}
+ /** Has the first snapshot of a campaign proved, hashed and packed elsewhere while the player looks round. It is stored with the first deed, not before. */
+ async ready(w,prepare){
+  const now=mark(w);
+  try{const made=await prepare(w);if(mark(w)===now)this.made={w,now,...made};}catch{this.made=null;}
+ }
  checkpoint(w){
+  const {made}=this;this.made=null;
   try{
+   if(made?.w===w&&made.now===mark(w)){this.store(made.text,made.stored,{text:made.text,base:made.base,baseDay:w.day,entries:[]});this.world=w;return true;}
    const text=saveWorld(w);loadWorld(text);
    this.store(text,this.storage.place&&parcel(text,w),{text,base:hash(w),baseDay:w.day,entries:[]});this.world=w;return true;
   }catch(e){this.error('checkpoint',e);throw e;}

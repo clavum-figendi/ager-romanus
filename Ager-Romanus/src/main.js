@@ -49,7 +49,7 @@ import {SICILY_ID,SICILY_PACK,provincialContent,provincialDuty} from './provinci
 import {canonicalHash,upper} from './kernel.js';
 import {showCampaignBriefing} from './campaign-briefing.js';
 import {campaignPainting} from './campaign-art.js';
-import {frontierCity,frontierContent} from './frontier-cities.js';
+import {frontierContent} from './frontier-cities.js';
 import { BUCKET_CHAIN, HAZARD_REVISION, fireRisk, guardSites } from './fire.js';
 import {ECONOMY_REVISION, ECONOMY_FUND} from './frontier-economy.js';
 import { removalWarning } from './town-supply-ui.js';
@@ -90,7 +90,7 @@ import { constructionGroups, parcelStatus, cityDiagnostics, CityMinimap } from '
 import { canUndoRoad, planRoad } from './construction-planner.js';
 import { RoadInput } from './road-input.js';
 import { thanks } from './plans-ui.js';
-import { worksImpact, isServiceWork, roadBenefit, siteCheck, WorksPlacement, WORKS_COLORS } from './works-impact.js';
+import { worksImpact, isServiceWork, roadBenefit, siteCheck, firstSite, WorksPlacement, WORKS_COLORS } from './works-impact.js';
 import { newGuide, currentStep, recordSteps, holds, markedGround, sight } from './first-year.js';
 import { guideCard, guideStrip, yearPanel, yearVerdict, stakesLines } from './first-year-ui.js';
 import { pickTile as canvasPick } from './renderer.js';
@@ -128,7 +128,7 @@ import { RegionalView } from './regional-view.js';
 import { atlasPlace, placeForWorld, ATLAS_NEIGHBOR_LINKS } from './atlas-data.js';
 import { civilopediaPanel, CivilopediaHints } from './civilopedia-ui.js';
 import { ico, ALIAS } from './icons.js';
-import { mandates, pledgeOrder, pledgeStatus } from './mandates.js';
+import { magistrates, mandates, pledgeOrder, pledgeStatus } from './mandates.js';
 import { fregellaeContent, SETTLEMENT_REVISION } from './settlement.js';
 import { GENERATED_SCENARIO } from './settlement-catalog.js';
 import { storyPanel } from './settlement-story-ui.js';
@@ -595,7 +595,7 @@ function renderBuildTray() {
   const own = benefaction(world);
   $('#build-tray').innerHTML = (governed(world) ? worksNote(group) : world.authority.construct && world.authority.spend ? '' : own ? `<p class="tray-note">${ico('domus', 18)} Out of office you build as a benefactor: the cost comes from your family’s purse (${tally(n(familyOf(world).wealth), 'coins')}), the town sells you its timber and stone, and your name goes on the work. ${appointed(world)?'The next command review decides your return.':'Each gift is remembered at the next vote.'}</p>` : `<p class="tray-note">${ico('laurel', 18)} You hold no office with works and spending powers, so nothing can be commissioned until ${appointed(world)?'the commander restores your commission':'you win the next vote'}.</p>`) + (group?.items || []).map(key => {
     const d = BUILDINGS[key];
-    const eligible = world.map.tiles.some(t => siteCheck(world, key, t.id).ok);
+    const eligible = !!firstSite(world, key);
     return `<button class="card ${eligible ? '' : 'blocked'} ${tool === key ? 'active' : ''}${key === next ? ' asked' : ''}" data-tool="${e(key)}" aria-label="Build ${e(d.name)}" data-tip="${e(eraNote(world,d)?d.history??d.description:d.description)}"><span class="card-art">${catalogueArt(key)}</span><span class="card-name">${e(nameOf(key))}</span>${eraNote(world, d) || costChips(own ? { ...d, cost: benefactionCost(d) } : d, { own }) + (eligible ? '' : `<span class="card-why">${e(whyBlocked(d, own))}</span>`)}</button>`;
   }).join('');
   const many = (group?.items?.length ?? 0) > 5; $('#build-tray').classList.toggle('many', many); $('#build-tray').style.setProperty('--cols', many ? Math.ceil(group.items.length / 2) : '');
@@ -1837,6 +1837,7 @@ function startGame(candidate, generation) {
   lastSave = performance.now();
   guideAt.key = guideShownAt = null;
   for (const show of [() => setViewLevel('city'), () => renderer.focusCivic?.(), advanceGuide, paintGuide, warmPreviews]) drawn(show);
+  if (!remote.view && backgroundReady()) recovery.ready(world, w => inBackground('save', w));
   if (settings.audio) sound.setEnabled(true).catch(() => notify('Sound could not start. Enable it in Settings.', true));
   watched = ruled() ? marksOf(world) : null; quiet = false; Object.assign(polityState, { open: null, all: false, find: '', kind: 'near', face: null, purpose: null, place: null, budget: 0 });
   if (!lessonOf(world) && !world.day) notify(governed(world) ? 'The first morning.' : 'Your year of office begins.', false, 'laurel');
@@ -2847,7 +2848,7 @@ async function action(name, el = null) {
       const rules = newCampaignRuleOptions($('#rules-mode').value, $('#evidence-profile').value, $('#contract-revision').value);
       let content = contentUI.baseCatalog;
       const scenario = $('#scenario').value;
-      if (rules.contractRevision === 'contracts-v1' && (['colony','wartime-218',SICILY_ID,GENERATED_SCENARIO.id].includes(scenario)||frontierCity(scenario))) {
+      if (rules.contractRevision === 'contracts-v1' && magistrates(scenario, content)) {
         rules.populationRevision = POPULATION_REVISION;
         rules.governanceRevision = GOVERNANCE_REVISION;
       }
@@ -2884,7 +2885,7 @@ async function action(name, el = null) {
       if (rules.settlementRevision) content = enlargedContent(content);
       if (surveySite) content=surveyContent(content,surveySite);
       if (scenario === 'fregellae-209' && rules.settlementRevision && content.scenarios[scenario].office === 'fregellae-magistracy') content = fregellaeContent(content);
-      if(rules.settlementRevision&&!coverageGap&&$('#civic-year').checked&&(scenario===GENERATED_SCENARIO.id||Object.hasOwn(mandates,scenario)||content.government?.constitutions.some(c=>c.scenario===scenario))) { rules.civicRevision='civic-v7'; if (!$('#civic-year').dataset.free&&(scenario===GENERATED_SCENARIO.id||polity.recordFor({ scenario, founding: rules.founding }, TOWNS[scenario]?.eras?.[chosenEra - 1]?.start ?? content.scenarios[scenario].startYearBCE, content))) rules.constitutionRevision=CONSTITUTION_REVISION; }
+      if(rules.settlementRevision&&!coverageGap&&$('#civic-year').checked&&magistrates(scenario, content)) { rules.civicRevision='civic-v7'; if (!$('#civic-year').dataset.free&&(scenario===GENERATED_SCENARIO.id||polity.recordFor({ scenario, founding: rules.founding }, TOWNS[scenario]?.eras?.[chosenEra - 1]?.start ?? content.scenarios[scenario].startYearBCE, content))) rules.constitutionRevision=CONSTITUTION_REVISION; }
       const options = { historyMode: $('#history-mode').value, scenario, content, ...rules, ...(chosenEra && rules.settlementRevision && TOWNS[scenario]?.eras?.[chosenEra - 1] ? { era: chosenEra } : {}) };
       let candidate=createWorld(seed,options);
       // The town redrawn on its real ground, with its lots and its stone, written into the campaign's content.

@@ -29,3 +29,9 @@ test('extension panel HTML escapes labels and values instead of executing markup
  const html=ui.renderExtensionPanels({panels:()=>[{title:'<script>bad</script>',description:'<img src=x>',metrics:[{label:'<b>',value:'<svg onload=x>'}],table:null,chart:null}],list:()=>[],overlays:()=>[]});
  assert.ok(!html.includes('<script>'));assert.ok(!html.includes('<img'));assert.ok(html.includes('&lt;script&gt;'));
 });
+test('publishing with nobody subscribed does not even read the view',()=>{
+ let reads=0,calls=0;const host=new m.ExtensionHost({read:()=>(reads++,{day:1}),dispatch:()=>({ok:true})});
+ assert.deepEqual(host.publish(),[]);assert.equal(reads,0);
+ host.registerTrusted({id:'test.listener',version:'1.0.0',apiVersion:1,name:'Listener',setup:api=>{api.subscribe(()=>calls++);}});reads=0;calls=0;
+ assert.deepEqual(host.publish(),[]);assert.equal(reads,1);assert.equal(calls,1);
+});
