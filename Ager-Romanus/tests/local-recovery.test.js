@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createWorld,advance,command,stateHash,saveWorld,loadWorld,inspectQueue,stepOneEvent,inspectionPending} from '../src/sim.js';
 import {LocalRecovery} from '../src/local-recovery.js';
+import {canonicalHash} from '../src/kernel.js';
 const key='test';
 class Storage{constructor(){this.data=new Map();this.fail=null;}getItem(k){return this.data.get(k)??null;}setItem(k,v){if(this.fail?.(k))throw Object.assign(new Error('full'),{name:'QuotaExceededError'});this.data.set(k,v);}removeItem(k){this.data.delete(k);}}
 test('sorted detached queue is read only; stepping shares daily and phase hooks',()=>{
@@ -45,4 +46,43 @@ test('batch roads and blueprints are persisted through their authoritative APIs'
  let next;for(let i=0;i<w.map.tiles.length&&!next;i++){const p=planRoad(w,i,i+1,'road');if(p.ok)next=p;}assert.ok(next);
  assert.ok(r.execute(w,{kind:'blueprint',object:next.object,tile:next.anchor}).ok);
  assert.equal(stateHash(new LocalRecovery(s,key).recover().world),stateHash(w));
+});
+
+/** A world whose next look at `field` fails, `after` that many looks: a fault in the middle of a day. */
+const broken=(w,field,after)=>{let value=w[field],looks=0;Object.defineProperty(w,field,{configurable:true,enumerable:true,get(){if(looks++>=after)throw new Error('fault made on purpose');return value;},set(v){value=v;}});};
+test('a fault in the middle of a day strikes the entry out and the campaign is taken up again whole',()=>{
+ const s=new Storage(),r=new LocalRecovery(s,key),w=createWorld(240);r.checkpoint(w);r.execute(w,{kind:'advance',days:3});r.execute(w,{kind:'command',command:{type:'tax',rate:12}});
+ const whole=stateHash(w),day=w.day;broken(w,'neighbors',2);let fault;try{r.execute(w,{kind:'advance',days:1});}catch(e){fault=e;}
+ assert.ok(fault?.recover);assert.equal(w.day,day+1);assert.match(fault.message,/on purpose/);
+ const found=r.recover();assert.equal(found.world.day,day);assert.equal(stateHash(found.world),whole);assert.equal(found.entries,2);
+ r.execute(found.world,{kind:'advance',days:2});assert.equal(stateHash(new LocalRecovery(s,key).recover().world),stateHash(found.world));
+});
+test('an unsealed journal is recovered, days joined; an altered entry is refused and the snapshot stands',()=>{
+ const s=new Storage(),r=new LocalRecovery(s,key),w=createWorld(240);r.checkpoint(w);for(let i=0;i<7;i++)r.execute(w,{kind:'advance',days:1});r.execute(w,{kind:'command',command:{type:'tax',rate:12}});for(let i=0;i<4;i++)r.execute(w,{kind:'advance',days:1});
+ const j=JSON.parse(s.getItem(key+'.journal'));assert.deepEqual(j.entries.map(x=>x.op.days??x.op.kind),[7,'command',4]);assert.ok(j.entries.every(x=>x.after===undefined));
+ assert.equal(stateHash(new LocalRecovery(s,key).recover().world),stateHash(w));
+ for(const alter of [x=>{x.entries[0].op.days=6;},x=>{x.entries[1].op.command.rate=13;},x=>{x.entries.pop();},x=>{delete x.checksum;}]){
+  const bad=structuredClone(j);alter(bad);const t=new Storage();t.setItem(key,s.getItem(key));t.setItem(key+'.journal',JSON.stringify(bad));
+  const found=new LocalRecovery(t,key).recover();assert.equal(found.world.day,0);assert.match(found.errors.at(-1).message,/checksum/);
+ }
+});
+test('thirty days are sealed with a hash, and a journal that no longer leads there is refused',()=>{
+ const s=new Storage(),r=new LocalRecovery(s,key),w=createWorld(240);r.checkpoint(w);for(let i=0;i<31;i++)r.execute(w,{kind:'advance',days:1});
+ assert.deepEqual(r.active.entries.map(x=>[x.op.days,typeof x.after]),[[30,'string'],[1,'undefined']]);assert.equal(stateHash(new LocalRecovery(s,key).recover().world),stateHash(w));
+ r.active.entries[0].after='0'.repeat(r.active.entries[0].after.length);r.write(r.active,r.active.entries);const found=new LocalRecovery(s,key).recover();assert.equal(found.world.day,0);assert.match(found.errors.at(-1).message,/diverged/);
+});
+test('a journal of 4.4 and before still opens, and goes on in the new form',()=>{
+ const s=new Storage(),w=createWorld(240),r=new LocalRecovery(s,key);r.checkpoint(w);const entries=[];
+ for(const op of [{kind:'advance',days:2},{kind:'command',command:{type:'tax',rate:12}}]){const entry={seq:entries.length,before:stateHash(w),op};if(op.kind==='advance')advance(w,op.days);else command(w,op.command);entry.after=stateHash(w);entry.checksum=canonicalHash(entry);entries.push(entry);}
+ s.setItem(key+'.journal',JSON.stringify({version:1,base:r.active.base,entries}));const next=new LocalRecovery(s,key),found=next.recover();assert.equal(found.errors.length,0);assert.equal(stateHash(found.world),stateHash(w));
+ next.execute(found.world,{kind:'advance',days:3});const last=new LocalRecovery(s,key).recover();assert.equal(last.entries,3);assert.equal(stateHash(last.world),stateHash(found.world));
+ s.setItem(key+'.journal',JSON.stringify({version:1,base:r.active.base,entries:entries.map(({checksum,...x})=>x)}));assert.equal(new LocalRecovery(s,key).recover().world.day,0);
+});
+test('another campaign, begun in the same session, is not written into the journal of the first',()=>{
+ const s=new Storage(),r=new LocalRecovery(s,key),first=createWorld(240),second=createWorld(241);r.execute(first,{kind:'advance',days:5});r.execute(second,{kind:'advance',days:2});
+ const found=new LocalRecovery(s,key).recover();assert.equal(found.errors.length,0);assert.equal(stateHash(found.world),stateHash(second));
+});
+test('the inspector sees one day at a time while joining is off',()=>{
+ const s=new Storage(),r=new LocalRecovery(s,key),w=createWorld(240);r.joining=false;for(let i=0;i<3;i++)r.execute(w,{kind:'advance',days:1});
+ assert.equal(r.active.entries.length,3);const m=r.lastMutation;assert.deepEqual(m.changes.find(c=>c.path==='day'),{path:'day',before:2,after:3});assert.equal(m.to,stateHash(w));
 });

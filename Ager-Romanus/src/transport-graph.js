@@ -45,14 +45,14 @@ export function missingStreet(map,targets,reached=connectedRoads(map)){
  return [];
 }
 // Validated origin buckets in stable id order (the order a per-node filter would give).
-function bucket(graph){
- validateGraph(graph);const outgoing=new Map(graph.nodes.map(n=>[n.id,[]]));
+function bucket(graph,trusted=false){
+ if(!trusted)validateGraph(graph);const outgoing=new Map(graph.nodes.map(n=>[n.id,[]]));
  for(const e of graph.edges)outgoing.get(e.from).push(e);for(const list of outgoing.values())list.sort((a,b)=>order(a.id,b.id));
  return outgoing;
 }
 const indexed=new WeakMap();
 /** Indexes a graph that will not change again, so every plan on it shares one validation and one bucketing. */
-export function indexGraph(graph){indexed.set(graph,bucket(graph));return graph;}
+export function indexGraph(graph){indexed.set(graph,bucket(graph,true));return graph;}
 export function planRoute(graph,from,to,options,used={}){
  const outgoing=indexed.get(graph)??bucket(graph),opts={waterLevel:100,minSecurity:0,allowedTypes:['road','river','sea'],...options};
  if(!integer(opts.day,0,1000000000)||!integer(opts.quantity,1,1000000)||!integer(opts.waterLevel,0,200)||!integer(opts.minSecurity,0,10000)||!Array.isArray(opts.allowedTypes)||opts.allowedTypes.some(t=>!['road','river','sea'].includes(t))||Object.values(used).some(n=>!integer(n,0,1000000000)))throw new Error('Invalid route request');

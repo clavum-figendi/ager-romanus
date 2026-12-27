@@ -1,6 +1,7 @@
 // Who holds office: how each seat is filled, what its holder means to do with it, and how one form of government gives
 // way to another. Everybody is chosen by the same rules, you among them.
 import { roll } from '../kernel.js';
+import { graphPass } from '../logistics.js';
 import { civilYearDays, dayText } from '../civil-calendar.js';
 import { comitial, mayStand } from '../house.js';
 import { YEAR, HOUSE, affairs, bodyDef, councillors, fit, holdersOf, holds, inTown, isOffice, namedHolders, nameOf, officeDef, officesOf, personOf, phaseOf, recordOf, rights, titleIn, titleOf, voters, yearNow, you } from './state.js';
@@ -353,7 +354,7 @@ export function execute(w, d, person, ctx) {
     case 'purchase': {
       const coins = Math.min(left(d).coins, w.treasury), ship = gov(w).afar.length < 4 ? overseas(w, coins) : null, cheap = Math.min(...w.neighbors.map(n => n.grain >= 200 ? n.price + 13 : Infinity));
       if (ship && ship.unit <= cheap) { pay(w, d, ship.coins); sendShip(w, ship, ctx); log(w, person, d.affair, 'purchase'); if (left(d).coins < 100) close(d); return; }
-      const i = [...w.neighbors.keys()].sort((a, b) => w.neighbors[a].price - w.neighbors[b].price || a - b).find(i => ctx.may(w, person, { type: 'import', neighbor: i, quantity: 200 }).ok); if (i !== undefined) act({ type: 'import', neighbor: i, quantity: 200 }); if (left(d).coins < 100) close(d); return; }
+      const i = graphPass(w, () => [...w.neighbors.keys()].sort((a, b) => w.neighbors[a].price - w.neighbors[b].price || a - b).find(i => ctx.may(w, person, { type: 'import', neighbor: i, quantity: 200 }).ok)); if (i !== undefined) act({ type: 'import', neighbor: i, quantity: 200 }); if (left(d).coins < 100) close(d); return; }
     case 'measures': case 'rents': case 'running': case 'suits': case 'roll': case 'plots': case 'yards': case 'dealers': return;                // these work by being in force (revenue.js, country.js)
     case 'levy': { let sum = 0; for (const c of w.cohorts) { const q = Math.floor(c.wealth * (c.id === 3 ? 3 : 2) / 100); c.wealth -= q; sum += q; } w.treasury += sum; w.stats.taxCollected += sum; ctx.report('economy', 'The special levy is collected', `${sum} coins, by property.`, 'significant'); return close(d); }
     // In danger somebody speaks the words before the people: what is vowed, by whom, and before which witness.

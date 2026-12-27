@@ -56,21 +56,24 @@ export function createFight({ ground, foe, town, sites, forum, muster: gather = 
 export function near(g, x, y, fit = () => true) { let cx = Math.floor(x / CELL), cy = Math.floor(y / CELL); for (let r = 0; r < 12; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue; const X = cx + dx, Y = cy + dy; if (X >= 0 && Y >= 0 && X < g.W && Y < g.H && g.kind[Y * g.W + X] === FREE && fit(Y * g.W + X)) return [X * CELL + 25, Y * CELL + 25]; } return [x, y]; }
 
 /** Steps from every half parcel to the nearest goal, for one side: attackers pay to break a gate or climb a wall, defenders use their own gates and walk, and men in flight (`away`) do neither, but lift the bar from within. */
+const RING = 256, rings = Array.from({ length: RING }, () => []), DX = Int8Array.from(NEAR, n => n[0]), DY = Int8Array.from(NEAR, n => n[1]);
 export function field(s, side, goals, ladders = false) {
-  const { W, H, kind, inside, gateAt, gates } = s.ground, dist = new Int32Array(W * H).fill(FAR), heap = [[]], put = (c, d) => { if (d < dist[c]) { dist[c] = d; (heap[d] ??= []).push(c); } };
-  for (const c of goals) put(c, 0);
-  for (let d = 0; d < heap.length; d++) for (const c of heap[d] ?? []) {
-    if (dist[c] !== d) continue; const x = c % W, y = (c - x) / W;
-    for (let k = 0; k < 8; k++) {
-      const X = x + NEAR[k][0], Y = y + NEAR[k][1]; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const n = Y * W + X, was = kind[n]; if (was === SOLID) continue;
-      if (k > 3 && (kind[y * W + X] === SOLID || kind[Y * W + x] === SOLID || was === WALL || kind[c] === WALL)) continue;
-      // From n he will step to c: the townsmen neither jump off their wall outwards nor climb it from without.
-      let toll = k > 3 ? 3 : 2;
-      if (side === 'town') { if (was === WALL && kind[c] === FREE && !inside[c] || kind[c] === WALL && was === FREE && !inside[n]) continue; }
-      else if (side === 'away') { if ((kind[c] === WALL || kind[c] === GATE && !gates[gateAt[c]].open) && was === FREE && !inside[n]) continue; }
-      else if (kind[c] === WALL && was !== WALL) toll += inside[n] ? 6 : ladders ? 24 : 150; else if (kind[c] === GATE && was !== GATE && !gates[gateAt[c]].open) toll += ladders ? 170 : 34;
-      put(n, d + toll);
+  const { W, H, kind, inside, gateAt, gates } = s.ground, dist = new Int32Array(W * H).fill(FAR), town = side === 'town', away = side === 'away'; let waiting = 0;
+  for (const c of goals) if (dist[c]) { dist[c] = 0; rings[0].push(c); waiting++; }
+  for (let d = 0; waiting; d++) {
+    const ring = rings[d & RING - 1];
+    for (let i = 0; i < ring.length; i++) {
+      const c = ring[i]; waiting--; if (dist[c] !== d) continue; const x = c % W, y = (c - x) / W, here = kind[c], shut = here === GATE && !gates[gateAt[c]].open;
+      for (let k = 0; k < 8; k++) {
+        const X = x + DX[k], Y = y + DY[k]; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const n = Y * W + X; let toll = k > 3 ? 3 : 2; if (dist[n] <= d + toll) continue; const was = kind[n]; if (was === SOLID) continue;
+        if (k > 3 && (was === WALL || here === WALL || kind[y * W + X] === SOLID || kind[Y * W + x] === SOLID)) continue;
+        if (town) { if (was === WALL && here === FREE && !inside[c] || here === WALL && was === FREE && !inside[n]) continue; }
+        else if (away) { if ((here === WALL || shut) && was === FREE && !inside[n]) continue; }
+        else if (here === WALL && was !== WALL) toll += inside[n] ? 6 : ladders ? 24 : 150; else if (shut && was !== GATE) toll += ladders ? 170 : 34;
+        const t = d + toll; if (t < dist[n]) { dist[n] = t; rings[t & RING - 1].push(n); waiting++; }
+      }
     }
+    ring.length = 0;
   }
   return dist;
 }

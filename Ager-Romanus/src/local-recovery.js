@@ -4,7 +4,7 @@ import {placeObject} from './portable.js';
 import {planRoad,commissionRoad} from './construction-planner.js';
 import {canonicalHash} from './kernel.js';
 import {rustAdvance,rustHash,invalidate} from './wasm-core.js';
-const MAX=1000;
+const MAX=1000,SEAL=30,LIMIT=4000000;
 let rust=null;
 /** Routes clock advances and state hashes through a Rust/WebAssembly core; null restores JavaScript. */
 export function useRustCore(core){rust=core;}
@@ -33,19 +33,26 @@ function changes(a,b,path='',out=[]){
  return out;
 }
 export class LocalRecovery{
- constructor(storage,key){this.storage=storage;this.key=key;this.errors=[];this.active=null;this.last=null;}
+ constructor(storage,key){this.storage=storage;this.key=key;this.errors=[];this.active=null;this.last=null;this.world=null;this.joining=true;}
  // What the last accepted operation changed, worked out only when asked (the developer inspector): replaying the journal
  // to just before and just after it costs nothing on the ordinary path, where a copy of the whole world per day did.
- get lastMutation(){const m=this.last;if(!m)return null;m.changes??=changes(this.replay(m.text,m.entries.slice(0,-1)),this.replay(m.text,m.entries));return {action:m.action,from:m.from,to:m.to,changes:m.changes,limit:200};}
+ get lastMutation(){const m=this.last;if(!m)return null;if(!m.changes){const from=this.replay(m.text,m.entries.slice(0,-1)),to=this.replay(m.text,m.entries);Object.assign(m,{from:hash(from),to:hash(to),changes:changes(from,to)});}return {action:m.action,from:m.from,to:m.to,changes:m.changes,limit:200};}
  error(stage,e){const x={stage,code:e?.name==='QuotaExceededError'?'quota':'corrupt-or-unavailable',message:String(e?.message||e).slice(0,300)};this.errors.push(x);this.errors=this.errors.slice(-20);return x;}
  read(key){try{return this.storage.getItem(key);}catch(e){this.error('read',e);return null;}}
+ /** The entries of a stored journal, once its own checksum (version 2) or that of every entry (version 1) has been proved. */
+ entriesOf(raw){
+  if(raw.length>LIMIT)throw new Error('Journal size limit');
+  const j=JSON.parse(raw);if(j.version!==1&&j.version!==2||!Array.isArray(j.entries))throw new Error('Journal format');
+  if(j.version===2?j.checksum!==canonicalHash({base:j.base,entries:j.entries}):j.entries.some(r=>r.checksum===undefined))throw new Error('Journal checksum mismatch');
+  return j;
+ }
  replay(text,entries){
   if(!Array.isArray(entries)||entries.length>MAX)throw new Error('Journal count limit');
   const w=loadWorld(text);let work=0;
   for(const [i,r] of entries.entries()){
-   if(r.seq!==i||r.before!==hash(w)||r.checksum!==canonicalHash({seq:r.seq,before:r.before,after:r.after,op:r.op}))throw new Error('Journal binding/checksum mismatch');
+   if(r.seq!==i||r.checksum!==undefined&&(r.before!==hash(w)||r.checksum!==canonicalHash({seq:r.seq,before:r.before,after:r.after,op:r.op})))throw new Error('Journal binding/checksum mismatch');
    work+=r.op.kind==='advance'?r.op.days:r.op.kind==='event'?Math.max(0,(w.queue[0]?.day??w.day+36000)-w.day):0;if(work>36000)throw new Error('Journal replay work limit');
-   const result=applyOperation(w,r.op);if(!result.ok||r.after!==hash(w))throw new Error('Journal replay diverged');
+   const result=applyOperation(w,r.op);if(!result.ok||r.after!==undefined&&r.after!==hash(w))throw new Error('Journal replay diverged');
   }
   return w;
  }
@@ -56,7 +63,7 @@ export class LocalRecovery{
    try{const w=loadWorld(text);candidates.push({text,w,suffix});}catch(e){this.error('snapshot'+suffix,e);}
   }
   const raw=this.read(this.key+'.journal');let j=null;
-  if(raw)try{if(raw.length>4000000)throw new Error('Journal size limit');j=JSON.parse(raw);if(j.version!==1||!Array.isArray(j.entries))throw new Error('Journal format');}catch(e){this.error('journal',e);}
+  if(raw)try{j=this.entriesOf(raw);}catch(e){this.error('journal',e);}
   if(j&&!candidates.some(c=>hash(c.w)===j.base))this.error('journal',new Error('Journal has no matching snapshot'));
   const recovered=[];
   for(const c of candidates){
@@ -67,38 +74,47 @@ export class LocalRecovery{
   // Journal-bound progress wins over an unbound staged snapshot at an equal day.
   recovered.sort((a,b)=>b.w.day-a.w.day||b.entries.length-a.entries.length||['.pending','','.backup'].indexOf(a.suffix)-['.pending','','.backup'].indexOf(b.suffix));
   const best=recovered[0];if(!best)throw new Error('No valid local snapshot; download diagnostics or import a save.');
-  this.active={text:best.text,base:hash(loadWorld(best.text)),baseDay:loadWorld(best.text).day,entries:best.entries};this.mirror=null;
+  const start=loadWorld(best.text);this.active={text:best.text,base:hash(start),baseDay:start.day,entries:best.entries};this.world=best.w;this.last=null;
   return {world:best.w,source:best.suffix||'current',entries:best.entries.length,errors:structuredClone(this.errors)};
  }
  /** True when nothing has been journaled since the last checkpoint, so it still holds this world. */
- unchanged(w){return !!this.active&&this.active.entries.length===0&&this.active.baseDay===w.day;}
+ unchanged(w){return !!this.active&&this.world===w&&this.active.entries.length===0&&this.active.baseDay===w.day;}
  checkpoint(w){
   try{
    const text=saveWorld(w);loadWorld(text);
    this.storage.setItem(this.key+'.pending',text);
-   const old=this.read(this.key);if(old)try{loadWorld(old);this.storage.setItem(this.key+'.backup',old);}catch(e){if(e.name==='QuotaExceededError')throw e;this.error('previous snapshot',e);}
+   // What this session wrote was proved when it was written; only a save from elsewhere is proved again.
+   const old=this.read(this.key);if(old)try{if(old!==this.active?.text)loadWorld(old);this.storage.setItem(this.key+'.backup',old);}catch(e){if(e.name==='QuotaExceededError')throw e;this.error('previous snapshot',e);}
    this.storage.setItem(this.key,text);
    const active={text,base:hash(w),baseDay:w.day,entries:[]};
-   this.storage.setItem(this.key+'.journal',JSON.stringify({version:1,base:active.base,entries:[]}));
-   this.storage.removeItem(this.key+'.pending');this.active=active;this.mirror=null;return true;
+   this.write(active,[]);
+   this.storage.removeItem(this.key+'.pending');this.active=active;this.world=w;return true;
   }catch(e){this.error('checkpoint',e);throw e;}
  }
+ /** Stores the journal of a snapshot under one checksum: an entry carries none of its own. */
+ write({base},entries){
+  const encoded=JSON.stringify({version:2,base,entries,checksum:canonicalHash({base,entries})});if(encoded.length>LIMIT)throw new Error('Journal size limit; save a snapshot before continuing');
+  this.storage.setItem(this.key+'.journal',encoded);
+ }
+ /** Writes the operation down, then does it. A replay does the same from the same snapshot; every SEAL days or entries a hash proves it. */
  execute(w,op){
   try{
-   const from=hash(w);if(!this.active||(this.active.entries.at(-1)?.after??this.active.base)!==from)this.checkpoint(w);
-   if(op.kind==='event'&&this.active.entries.length>=MAX-1){if(inspectionPending(w))throw new Error('Finish current day before journal rollover');this.checkpoint(w);}
-   if(this.active.entries.length>=MAX){if(inspectionPending(w))throw new Error('Finish inspected day before journal rollover');this.checkpoint(w);}
-   const candidate=this.mirror||this.replay(this.active.text,this.active.entries),result=applyOperation(candidate,op);
-   if(!result.ok){this.mirror=null;return result;}
-   if(candidate.day-this.active.baseDay>36000)throw new Error('Journal day limit; save a snapshot before continuing');
-   const r={seq:this.active.entries.length,before:from,after:hash(candidate),op:structuredClone(op)};r.checksum=canonicalHash(r);
-   const entries=[...this.active.entries,r];
-   // Write ahead of publication: a failed quota write never accepts the action.
-   const encoded=JSON.stringify({version:1,base:this.active.base,entries});if(encoded.length>4000000)throw new Error('Journal size limit; save a snapshot before continuing');
-   this.storage.setItem(this.key+'.journal',encoded);
-   const applied=applyOperation(w,op);if(!applied.ok||hash(w)!==r.after)throw new Error('Publication diverged');
-   this.active.entries=entries;this.mirror=candidate;this.last={action:r.op,from:r.before,to:r.after,text:this.active.text,entries};return applied;
-  }catch(e){this.mirror=null;this.error('operation',e);throw e;}
+   // The journal continues one campaign only: another one, just begun, loaded or undone, starts from a snapshot of its own.
+   if(!this.active||this.world!==w)this.checkpoint(w);
+   if(this.active.entries.length>=(op.kind==='event'?MAX-1:MAX)){if(inspectionPending(w))throw new Error('Finish current day before journal rollover');this.checkpoint(w);}
+   if(w.day+(op.days||0)-this.active.baseDay>36000)throw new Error('Journal day limit; save a snapshot before continuing');
+   const {active}=this,kept=active.entries,run=kept.at(-1),sum=op.kind==='advance'&&run?.op.kind==='advance'&&run.after===undefined?run.op.days+op.days:0;
+   const days=this.joining&&sum&&sum<=SEAL&&!inspectionPending(w)?sum:0;
+   const entry=days?{...run,op:{kind:'advance',days}}:{seq:kept.length,op:structuredClone(op)},entries=[...(days?kept.slice(0,-1):kept),entry];
+   this.write(active,entries);let result;
+   // A fault half way leaves this copy of the world unfit: the entry is struck out, and the caller takes the world up again from the journal.
+   try{result=applyOperation(w,op);}catch(e){this.write(active,kept);this.world=null;e.recover=true;throw e;}
+   if(!result.ok){this.write(active,kept);return result;}
+   active.entries=entries;
+   // The action is written down and done: a seal that finds no room is no reason to refuse it.
+   if(entry.op.days>=SEAL||!days&&entries.length%SEAL===0){entry.after=hash(w);try{this.write(active,entries);}catch(e){this.error('seal',e);}}
+   this.last={action:entry.op,text:active.text,entries};return result;
+  }catch(e){this.error('operation',e);throw e;}
  }
  diagnostic(w){
   // Deliberate allowlist, not a dump of storage/settings/session/error stacks.

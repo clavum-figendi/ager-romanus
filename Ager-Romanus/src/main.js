@@ -1841,14 +1841,31 @@ const PACK_FROM = 65536;
 const recovery = new LocalRecovery({ getItem: k => unpack(localStorage.getItem(k)), setItem: (k,v) => { const plain = latin1(v), text = plain.length < PACK_FROM ? plain : pack(plain); localStorage.setItem(k, text); mirror(k, text); }, removeItem: k => { localStorage.removeItem(k); mirror(k, null); } }, STORAGE);
 if (settings.rustCore) setRustCore(true, true);
 const developmentInspection = new URLSearchParams(location.search).get('dev') === '1';
-function placeObject(w,object,tile){if(remote.view)throw new Error('Local blueprints disabled in multiplayer');return recovery.execute(w,{kind:'blueprint',object,tile});}
+// The inspector shows what the last action changed; days joined into one entry would show it a month at once.
+recovery.joining = !developmentInspection;
+/** Puts another state of the same campaign in the place of the one on screen: after an undo, or after a fault. */
+function resume(restored) {
+  beginCampaignIntent(); world = restored; selected = null;
+  news.reset(world); renderer.distribution = null; lastEvent = world.events[0]?.id ?? -1; comitiaSeen = lastPoll(world)?.day ?? 0;
+  $('#toasts').replaceChildren(); guideAt.key = null;
+  renderer.setSelected(null); renderer.setWorld(world); updateHUD(); paintGuide();
+}
+/** Everything that changes a local campaign. A fault half way through leaves the town half changed: it is taken up again as the journal has it. */
+function journaled(w, op) {
+  try { return recovery.execute(w, op); } catch (err) {
+    if (!err.recover) throw err;
+    console.error(err); const { world: whole } = recovery.recover(); paused = true; quiet = false; budget = 0; drawn(() => resume(whole));
+    throw new Error(`A fault stopped this halfway (${err.message}). The town stands again as it was before, on ${dateLabel(whole.day)}, and nothing else is lost.`, { cause: err });
+  }
+}
+function placeObject(w,object,tile){if(remote.view)throw new Error('Local blueprints disabled in multiplayer');return journaled(w,{kind:'blueprint',object,tile});}
 function commissionRoad(w,plan,context){
  if(remote.view||context.connected)return {ok:false,message:'Local road batches disabled in multiplayer'};
  if(!plan?.ok||plan.hash!==stateHash(w))return {ok:false,message:'Review a fresh road plan'};
- return recovery.execute(w,{kind:'road',start:plan.start,end:plan.end,type:plan.type,context});
+ return journaled(w,{kind:'road',start:plan.start,end:plan.end,type:plan.type,context});
 }
-function command(w,cmd) { if(remote.view)throw new Error('Local commands disabled in multiplayer');return recovery.execute(w,{kind:'command',command:cmd}); }
-function advance(w,days) { if(remote.view)throw new Error('Local clock disabled in multiplayer');return recovery.execute(w,{kind:'advance',days}); }
+function command(w,cmd) { if(remote.view)throw new Error('Local commands disabled in multiplayer');return journaled(w,{kind:'command',command:cmd}); }
+function advance(w,days) { if(remote.view)throw new Error('Local clock disabled in multiplayer');return journaled(w,{kind:'advance',days}); }
 function saveLocal(silent = false) {
  if(remote.view){if(!silent)notify('Use the host’s server snapshot for multiplayer.',true);return false;}
  if(!started)return false;
@@ -2897,10 +2914,7 @@ async function action(name, el = null) {
       if (undo.kind === 'cancel') { const tile = lastProject.tile; lastProject = null; if (issue({ type: 'construction.cancel', tile }).ok) notify('Project cancelled; the unspent share returns.', false, 'undo'); break; }
       const restored = loadWorld(roadUndo.before), label = roadUndo.label;
       try { recovery.checkpoint(restored); } catch (err) { notify('Undo rejected: ' + err.message, true); break; }
-      beginCampaignIntent(); world = restored; selected = null;
-      news.reset(world); renderer.distribution = null; lastEvent = world.events[0]?.id ?? -1; comitiaSeen = lastPoll(world)?.day ?? 0;
-      $('#toasts').replaceChildren(); guideAt.key = null;
-      renderer.setSelected(null); renderer.setWorld(world); updateHUD(); paintGuide();
+      resume(restored);
       notify(`${label[0].toUpperCase()}${label.slice(1)} undone.`, false, 'undo');
       break;
     }
@@ -2999,7 +3013,7 @@ async function action(name, el = null) {
     case 'inspect-finish':
       if(!developmentInspection||remote.view||!started)throw new Error('Local development campaign required.');
       paused=true;
-      recovery.execute(world,name==='inspect-event'?{kind:'event'}:{kind:'advance',days:0});
+      journaled(world,name==='inspect-event'?{kind:'event'}:{kind:'advance',days:0});
       updateHUD(true);renderPanel();break;
     case 'inspect-explain': {
       if(!developmentInspection||remote.view)throw new Error('Local development campaign required.');
@@ -3531,7 +3545,7 @@ function frame(time) {
     const days = contactStep(threat,world.day,Math.min(visit-world.day, quiet || guideNow()?.step.kind === 'time' ? 1 : 32, Math.floor(budget), term > world.day ? term - world.day : Infinity));
     if (days) {
       budget -= days; let passed = false;
-      try { advance(world, days); passed = true; } catch (err) { paused = true; notify('Simulation paused: ' + err.message, true); }
+      try { advance(world, days); passed = true; } catch (err) { paused = true; notify(err.cause ? err.message : 'Simulation paused: ' + err.message, true); }
       if (passed) {
         watchPolity();
         if (world.day === visit) {
