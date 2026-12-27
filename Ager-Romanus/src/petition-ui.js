@@ -1,3 +1,5 @@
+import { caseOfDecision, orders, firstFree } from './polity/desk.js';
+import { you } from './polity/state.js';
 import {testimony} from './residents.js';
 import {expiryTerms,targetedRelief} from './civic-costs.js';
 // Run only the immediate answer on a disposable town. No future turns,
@@ -42,11 +44,21 @@ export function answerEffects(w,cmd) {
   return changes;
 }
 
+// Petitions in the atrium and the street are the very same matters as
+// those filed at the desk. In particular a paid visit includes the reply.
+export function petitionOrder(w, id, choice) {
+  const c = w.constitution && caseOfDecision(w, id);
+  return c ? {type:'polity.case', case:c.id, way:'decide', option:choice, person:''} : {type:'decide', id, choice};
+}
+
 export function petitionChoices(w,d) {
   const buttons = d.choices.map(c => {
-    const cmd = {type:'decide',id:d.id,choice:c.id};
+    const cmd = petitionOrder(w, d.id, c.id);
     const check = validateCommand(w,cmd);
-    const effects = check.ok ? answerEffects(w,cmd) : [];
+    const parts = cmd.type === 'polity.case' ? orders[cmd.type].parts(w, cmd) : 2;
+    const day = w.constitution && parts ? firstFree(w, you(w), parts) : w.day;
+    const effects = check.ok && day === w.day ? answerEffects(w,cmd) : [];
+    if (check.ok && w.constitution) effects.unshift(day > w.day ? 'Appointment in ' + (day-w.day) + ' d' : parts ? parts + (parts === 1 ? ' part' : ' parts') : 'Time already paid');
     const description = targetedRelief(w) && d.kind==='harvest' && c.id==='ration'
       ? 'After each market, use public grain only for meals that households still lack.' : c.description;
     const detail = effects.length ? `<small class="answer-effects">${e(effects.join(' · '))}</small>` : '';

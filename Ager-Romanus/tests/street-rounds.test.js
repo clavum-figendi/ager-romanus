@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import * as THREE from 'three';
 import { scenarios, startCampaign } from '../tools/start-campaign.mjs';
 import { advance, command, loadWorld, saveWorld, stateHash, validateCommand } from '../src/sim.js';
 import { CHARTERS } from '../src/founding.js';
@@ -10,17 +11,48 @@ import { mannersOf } from '../src/local-life.js';
 import { figureStyle } from '../src/interior-figures.js';
 import { portraitSubject } from '../src/face-picture.js';
 import { you } from '../src/polity/state.js';
-import { happenings, meetAt } from '../src/happenings.js';
-import { roundStops, gathering, arrangeMeeting } from '../src/street-rounds.js';
-import { walkGround, arrival } from '../src/walk-path.js';
+import { happenings, meetAt, venueTile } from '../src/happenings.js';
+import { roundStops, gathering, arrangeMeeting, parcelApproach, atVenue } from '../src/street-rounds.js';
+import { ownHouse } from '../src/interior-plan.js';
+import { createWalk } from '../src/scene-walk.js';
+import { createRounds } from '../src/rounds-ui.js';
 
-test('each opening has an audience on the ground, at no cost until a player acts', () => {
+test('every opening can be walked, step by step, with no change to the record', t => {
+  let time = 0;
+  t.mock.method(performance, 'now', () => time);
   for (const id of scenarios) {
     const versions = id === 'generated-colony' ? Object.keys(CHARTERS).map(charter => ({ charter })) :
       [{}, ...(TOWNS[id]?.eras ?? []).map((_, i) => ({ era: i + 1 }))];
     for (const opts of versions) {
       const w = startCampaign(id, opts), defs = getBuildings(w), before = stateHash(w);
-      const stops = roundStops(w), ground = walkGround(w.map, defs), start = arrival(w.map, defs, ground);
+      const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0, 1, 100);
+      const primed = [];
+      const webgl = { getRenderTarget: () => null, setRenderTarget() {}, compileAsync(pass) { primed.push(pass); } };
+      const walker = createWalk({ world: w, definitions: defs, scene, lighting: { frame: {} },
+        webgl, linked() {},
+        width: 1280, height: 800, materials: {}, ground: () => 0 });
+      assert.ok(walker.enter());
+      assert.equal(primed.length,2,'link the street sky and the stars on entry');
+      const ground = walker.ground, stops = roundStops(w);
+      assert.ok(stops.some(s => s.private && s.named.length === 2), id);
+      function walkTo({ x, z }, label) {
+        let at = walker.info();
+        assert.ok(walker.routeTo(x, z, true), label);
+        assert.deepEqual(walker.info(), at, 'planning a route does not move anyone');
+        walker.stopGuide();
+        time += 100; walker.update();
+        assert.deepEqual([walker.info().x, walker.info().z], [at.x, at.z], 'cancelling a leg leaves the walker in place');
+        assert.ok(walker.routeTo(x, z, true), label);
+        walker.hurry(true);
+        for (let frame = 0; walker.guided && frame < 1000; frame++) {
+          time += 100; walker.update();
+          const next = walker.info();
+          assert.ok(Math.hypot(next.x - at.x, next.z - at.z) <= .381, label);
+          assert.ok(!ground.blocked(next.x, next.z), label);
+          at = next;
+        }
+        assert.ok(Math.hypot(at.x - x, at.z - z) < .09, label + ' reached');
+      }
       assert.ok(stops.some(s => s.choices.some(c => validateCommand(w, c.command).ok)), id);
       for (const s of stops) {
         assert.ok(s.title && s.place && s.choices.length, id);
@@ -34,12 +66,55 @@ test('each opening has an audience on the ground, at no cost until a player acts
             'the first speaker uses the campaign seed and the portrait model');
           const { x, z, faceX, faceZ } = target;
           assert.ok(Math.abs(Math.hypot(x - faceX, z - faceZ) - .24) < .001);
-          assert.ok(ground.route([start.x, start.z], [x, z]), id);
+          walkTo(target, id + ' ' + s.id);
         } finally { meetAt(null); }
       }
+      for (const tile of [ownHouse(w, defs), w.map.tiles.find(t => t.building?.type === 'granary')?.id]) {
+        if (tile == null) continue;
+        const to = parcelApproach(w, defs, tile, ground, walker.info());
+        assert.ok(to, id + ' entrance'); walkTo(to, id + ' door ' + tile);
+      }
+      walker.dispose();
       assert.equal(stateHash(w), before, id);
     }
   }
+});
+
+test('only the right house, public venue or current stop counts as being present', () => {
+  const w = startCampaign('cosa-218', { era: 1 }), defs = getBuildings(w);
+  const caller = roundStops(w)[0], home = ownHouse(w, defs), store = venueTile(w, defs, 'granary');
+  assert.ok(home != null && store != null);
+  const inside = (id, tile, type) => atVenue(w, defs, id, { indoors: { tile, type } });
+  const rounds = createRounds({ world: () => w, definitions: () => defs });
+  assert.ok(rounds.interiorLinks({ tile: home, type: 'domus' }).includes(`data-action="on-site" data-case="${caller.id}"`));
+  assert.equal(rounds.interiorLinks({ tile: home + 1, type: 'domus' }), '');
+  assert.ok(inside(caller.id, home, 'domus'));
+  assert.ok(!inside(caller.id, home + 1, 'domus'));
+  const hearing = roundStops(w).find(s => s.private);
+  const last = { ...hearing, target: { x: 8, z: 6 } };
+  assert.ok(atVenue(w, defs, hearing.id, last.target, last));
+  assert.ok(!atVenue(w, defs, hearing.id, { x: 9, z: 6 }, last));
+  assert.ok(!atVenue(w, defs, hearing.id, last.target, { ...last, step: 'different' }));
+  assert.ok(!atVenue(w, defs, hearing.id, { ...last.target, raised: true }, last));
+  advance(w, 1);
+  const chest = roundStops(w).find(s => s.where === 'granary' && s.id.startsWith('case-'));
+  assert.ok(inside(chest.id, store, 'horreum'));
+  assert.ok(!inside(chest.id, store + 1, 'horreum'));
+});
+
+test('a change of day leaves the waiting party in the same doorway', () => {
+  const w = startCampaign('cosa-218', { era: 1 }), defs = getBuildings(w), s = roundStops(w)[0];
+  const party = () => {
+    const { x, z, turn, tile } = happenings(w, defs).find(a => a.scene === 'meeting');
+    return { x, z, turn, tile };
+  };
+  try {
+    assert.ok(arrangeMeeting(w, defs, s, { blocked: () => false, clear: () => true }));
+    const start = party();
+    assert.equal(start.tile, ownHouse(w, defs));
+    advance(w, 1);
+    assert.deepEqual(party(), start);
+  } finally { meetAt(null); }
 });
 
 test('one visit reveals testimony and permits an answer in person even after a reload', () => {

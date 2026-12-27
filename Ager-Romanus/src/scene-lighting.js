@@ -221,6 +221,30 @@ export function createLighting(renderer) {
  const sum=(a,b)=>Object.fromEntries(Object.keys(b).map(k=>[k,(a?.[k]??0)+b[k]]));
  return {
   get size(){return sun.width;},sunView,sunMap:sun.depthTexture,moverMap:movers.depthTexture,get moverTexel(){return uniforms.moverTexel.value;},frame,castShadows,castMovers,
+  // The town is drawn into a linear offscreen target. Compiling it for the
+  // display instead would make Three link a second set of programs at draw time.
+  // There are also passes which never appear in the visible scene graph.
+  prime(scene,camera){
+   const previous=renderer.getRenderTarget(),jobs=[];
+   try{
+    renderer.setRenderTarget(null);
+    jobs.push(renderer.compileAsync(quad,camera));
+    if(level.kept){
+     renderer.setRenderTarget(lit);
+     jobs.push(renderer.compileAsync(new THREE.Mesh(quad.geometry,measuring),camera));
+    }
+    renderer.setRenderTarget(sun);
+    const plain=new THREE.Mesh(quad.geometry,depth);
+    plain.add(new THREE.InstancedMesh(quad.geometry,depth,1));
+    jobs.push(renderer.compileAsync(plain,sunView,scene));
+   }finally{renderer.setRenderTarget(previous);}
+   return Promise.all(jobs);
+  },
+  compile(objects,scene,camera){
+   const previous=renderer.getRenderTarget();
+   try{renderer.setRenderTarget(frame);return renderer.compileAsync(objects,camera,scene);}
+   finally{renderer.setRenderTarget(previous);}
+  },
   /** Whether the next picture of the map will need the town drawn again for the view. */
   stale(camera){return !valid||!view.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).equals(seen);},
   /** How often the whole town has been drawn. */

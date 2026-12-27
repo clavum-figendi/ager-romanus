@@ -10,19 +10,25 @@ import { known } from './tale-kit.js';
 import { judged } from './regard.js';
 import { freeParts } from './desk.js';
 import { no } from './decrees.js';
-import { firstHearing, localTestimony } from './local-testimony.js';
+import { firstHearing, localTestimony, ORIGINAL_HEARINGS, hearingList } from './local-testimony.js';
 import { HEARINGS } from './hearing-stories.js';
 
 const KINDS = Object.keys(HEARINGS);
 const DELAY = 8;
 export const HEARING_INTERVAL = 30;
 const WITNESS = ['first', 'second', 'brief'], INQUIRY = ['inspect', 'hire', 'enough'];
-const PLEA = ['left', 'right', 'split'], REPLY = ['support', 'repay', 'benefit', 'release'];
+const PLEA = ['left', 'right', 'split', 'accord'], REPLY = ['support', 'repay', 'benefit', 'release'];
 const ACTS = [...WITNESS, ...INQUIRY, ...PLEA, ...REPLY];
+// The three-key orders in the old journal used a different calendar.
 const takes = id => Number(id === 'first' || id === 'second' || id === 'inspect');
+export const hearingParts = (w, c) => c.revision === 2 ? Number(!['brief', 'enough'].includes(c.act)) : takes(c.act);
+export function hearingVenue(w) {
+  const c = current(w);
+  return c ? HEARINGS[c.kind].venue : null;
+}
 const cost = (s, id) => ({ hire: 12, split: s.cost, benefit: 24, repay: s.cost })[id] ?? 0;
 const truth = (w, c) => dice(w, 'hearing-' + c.kind, 0, 2);
-const verdict = (w, c) => c.plea === 'split' ? 0 : PLEA.indexOf(c.plea) === truth(w, c) ? 1 : -1;
+const verdict = (w, c) => c.plea === 'split' || c.plea === 'accord' ? 0 : PLEA.indexOf(c.plea) === truth(w, c) ? 1 : -1;
 const last = w => w?.constitution?.hearings?.at(-1);
 export const hearingDue = w => {
   const c = last(w);
@@ -31,23 +37,34 @@ export const hearingDue = w => {
 
 function party(w, kind, i) {
   const interests = HEARINGS[kind].parties[i];
-  const sex = kind === 'measure' && i === 0 ? 'f' : 'm';
+  const sex = HEARINGS[kind].female === i ? 'f' : 'm';
   const list = w.people.filter(p => p.household !== HOUSE && p.sex === sex && p.roles.includes('broker')
     && p.where === 'town' && interests.includes(p.interest) && p.condition !== 'enslaved');
   const p = list[dice(w, 'hearing-party-' + kind, i, list.length || 1)];
   return p && { id: p.id, name: p.name };
 }
 
+// Unversioned replays must still see the same four requests, in the same order,
+// on the same days. A player resuming a save can hear all remaining matters.
+function sequence(w, revision, previous) {
+  // Honour the request already announced by an old save before changing the order.
+  if (revision === 2 && (!previous || previous.revision === 2)) return hearingList(w);
+  const i = ORIGINAL_HEARINGS.indexOf(firstHearing(w));
+  const old = ORIGINAL_HEARINGS.slice(i).concat(ORIGINAL_HEARINGS.slice(0, i));
+  return revision === 2 ? [...old, ...hearingList(w).filter(k => !old.includes(k))] : old;
+}
+
 // The first visit is an ordinary read. Only an answer writes a record to the campaign.
-function current(w) {
+function current(w, revision = 2) {
   if (!w?.constitution || lessonOf(w)) return null;
-  const prev = last(w), count = w.constitution.hearings?.length ?? 0;
-  if (prev && (!prev.reply || count === KINDS.length || w.day < prev.closed + HEARING_INTERVAL)) return prev;
-  const kind = KINDS[(KINDS.indexOf(firstHearing(w)) + count) % KINDS.length];
+  const prev = last(w), chain = w.constitution.hearings ?? [];
+  if (prev && (!prev.reply || w.day < prev.closed + HEARING_INTERVAL)) return prev;
+  const kind = sequence(w, revision, prev).find(k => !chain.some(c => c.kind === k));
+  if (!kind) return prev;
   const parties = [party(w, kind, 0), party(w, kind, 1)];
   if (parties.some(p => !p) || !w.country.length) return null;
-  const district = dice(w, 'hearing-country', count, w.country.length);
-  return { kind, parties, district, witness: null, inquiry: null, plea: null, due: null, reply: null, closed: null };
+  const district = dice(w, 'hearing-country', chain.length, w.country.length);
+  return { kind, ...(revision === 2 ? { revision } : {}), parties, district, witness: null, inquiry: null, plea: null, due: null, reply: null, closed: null };
 }
 
 const stageOf = (w, c) => !c.witness ? 'witness' : !c.inquiry ? 'inquiry' : !c.plea ? 'plea'
@@ -65,10 +82,10 @@ function evidence(w, c, s) {
   return clues;
 }
 
-function refusal(w, c, act) {
+function refusal(w, c, act, revision = 2) {
   if (w.fate.over || w.fate.town || w.fate.house) return no('BLOCKED', 'The fate of your house must be settled first.');
   if (!inTown(w, you(w))) return no('NOT_PRESENT', 'You must be in town to hear this.');
-  if (takes(act) && !freeParts(w)) return no('NO_TIME', 'Today is spent. Come back tomorrow.');
+  if (hearingParts(w, { act, revision }) && !freeParts(w)) return no('NO_TIME', 'Today is spent. Come back tomorrow.');
   const coins = cost(HEARINGS[c.kind], act);
   if (coins && purse(w).wealth < coins) return no('OVER_BUDGET', `Your family needs ${coins} coins for this.`);
   if (act === 'support' && !personOf(w, c.parties[truth(w, c)].id)) return no('NOT_ASKED', 'That promise can no longer be made.');
@@ -84,14 +101,15 @@ function options(w, c, s, stage) {
       ['brief', 'Take the short account', 'Save the time. Neither gets a private hearing.'],
     ];
     case 'inquiry': return [
-      ['inspect', s.inspect, 'See the evidence for yourself.'],
-      ['hire', s.hire, 'Pay for another account and keep your time.'],
+      ['inspect', s.inspect, s.accord?.[0] === 'inspect' ? 'The evidence may offer a way to reconcile them.' : 'See the evidence for yourself.'],
+      ['hire', s.hire, s.accord?.[0] === 'hire' ? 'A witness may help the families agree.' : 'Both sides trust an independent witness.'],
       ['enough', 'I have heard enough', 'Rely on what you know.'],
     ];
     case 'plea': return [
       ['left', s.terms[0], `Stand by ${a.name}. Risk the other household’s anger.`],
       ['right', s.terms[1], `Stand by ${b.name}. Risk the other household’s anger.`],
       ['split', s.terms[2], s.split],
+      ...(s.accord?.[0] === c.inquiry ? [['accord', s.accord[1], s.accord[2]]] : []),
     ];
     case 'return': return [
       verdict(w, c) < 0
@@ -120,15 +138,19 @@ function scene(w, c, s, stage) {
   const decision = PLEA.indexOf(c.plea);
   switch (stage) {
     case 'witness': return [1, s.heading, s.opening(...c.parties.map(p => p.name)), c.parties[0]];
-    case 'inquiry': return [2, 'Whose word is enough?', me ? s.brief : 'The two accounts differ. You can spend time or money to check them.', me];
-    case 'plea': return [3, s.question, 'Both households agree to abide by your word. In eight days they will bring you what they learn.', me];
-    case 'wait': return [4, s.terms[decision], `${s.result[decision]} They will be back on ${dayText(w, c.due)}.`, c.parties[decision]];
+    case 'inquiry': return [2, 'Whose word is enough?', me ? s.brief : 'The two accounts differ. Take time to check them or decide now.', me];
+    case 'plea': return [3, s.question, `Both households agree to abide by your word. They will bring what they learn on ${dayText(w, w.day + (s.delay ?? DELAY))}.`, me];
+    case 'wait': {
+      if (c.plea === 'accord') return [4, s.accord[1], `${s.accord[3]} They will be back on ${dayText(w, c.due)}.`, null];
+      return [4, s.terms[decision], `${s.result[decision]} They will be back on ${dayText(w, c.due)}.`, c.parties[decision]];
+    }
     case 'return': {
-      const result = ['The wrong household bore the loss. People think less of your judgement.', 'Your compromise kept the peace.', 'Your word has held up. Your standing has risen.'][verdict(w, c) + 1];
+      const result = c.plea === 'accord' ? 'The neighbours praise the agreement. Other families want to follow it.'
+        : ['The wrong household bore the loss. People think less of your judgement.', 'Your compromise kept the peace.', 'Your word has held up. Your standing has risen.'][verdict(w, c) + 1];
       return [4, `${c.parties[i].name} was right`, `${s.reveal[i]} ${result}`, c.parties[i]];
     }
     case 'end': {
-      const next = w.constitution.hearings.length < KINDS.length ? ` Another matter will reach you on ${dayText(w, c.closed + HEARING_INTERVAL)}.` : '';
+      const next = w.constitution.hearings.length < hearingList(w).length ? ` Another matter will reach you on ${dayText(w, c.closed + HEARING_INTERVAL)}.` : '';
       return [4, 'What they remember', ending(w, c, s) + next, c.parties[i]];
     }
   }
@@ -140,8 +162,8 @@ export function settledHearings(w) {
     const s = HEARINGS[c.kind];
     return {
       title: s.title, day: dayText(w, c.closed), kind: c.kind,
-      parties: c.parties.map(p => p.name).join(' · '), terms: s.terms[PLEA.indexOf(c.plea)],
-      finding: ['Mistaken', 'Compromise', 'Upheld'][verdict(w, c) + 1],
+      parties: c.parties.map(p => p.name).join(' · '), terms: c.plea === 'accord' ? s.accord[1] : s.terms[PLEA.indexOf(c.plea)],
+      finding: c.plea === 'accord' ? 'Agreement' : ['Mistaken', 'Compromise', 'Upheld'][verdict(w, c) + 1],
       evidence: s.reveal[truth(w, c)], outcome: ending(w, c, s),
       coins: cost(s, c.inquiry) + cost(s, c.plea) + cost(s, c.reply),
     };
@@ -157,13 +179,14 @@ export function hearingView(w) {
   const number = (w.constitution.hearings?.length ?? 0) + Number(!c.witness);
   const clues = evidence(w, c, s);
   const choices = options(w, c, s, stage).map(([id, label, hint]) => {
-    const coins = cost(s, id);
-    return { id, label, hint: coins ? `${coins} family coins · ${hint}` : hint, parts: takes(id),
-      reason: refusal(w, c, id)?.message ?? null, command: { type: 'polity.hearing', kind, act: id } };
+    const coins = cost(s, id), command = { type: 'polity.hearing', kind, act: id, revision: 2 };
+    return { id, label, hint: coins ? `${coins} family coins · ${hint}` : hint, parts: hearingParts(w, command), coins,
+      reason: refusal(w, c, id)?.message ?? null, command };
   });
   return {
-    kind, number, total: KINDS.length, title: s.title, stage, step, due: c.reply ? null : c.due,
-    place: `${s.place} · ${w.country[c.district].name}`, heading, text, context: stage === 'witness' ? local.text : '',
+    kind, number, total: hearingList(w).length, title: s.title, stage, step, due: c.reply ? null : c.due,
+    art: s.art, venue: s.venue, venueLabel: s.place, delay: s.delay ?? DELAY, parties: c.parties.map(p => ({ ...p })),
+    place: s.place, heading, text, context: stage === 'witness' ? local.text : '',
     source: `${local.source} Compare ${s.source}`,
     speaker: actor && personOf(w, actor.id) ? actor.id : null, clues, choices,
   };
@@ -177,11 +200,14 @@ function answer(w, c, act, ctx) {
     (w.constitution.hearings ??= []).push(c);
     c.witness = act;
     if (act !== 'brief') lean(WITNESS.indexOf(act), 6);
-  } else if (!c.inquiry) c.inquiry = act;
-  else if (!c.plea) {
-    c.plea = act; c.due = w.day + DELAY;
+  } else if (!c.inquiry) {
+    c.inquiry = act;
+    if (act === 'hire' && c.revision === 2) { lean(0, 3); lean(1, 3); }
+  } else if (!c.plea) {
+    c.plea = act; c.due = w.day + (s.delay ?? DELAY);
     const i = PLEA.indexOf(act);
-    if (act === 'split') { lean(0, 5); lean(1, 5); }
+    if (act === 'accord') { lean(0, 3); lean(1, 3); }
+    else if (act === 'split') { lean(0, 5); lean(1, 5); }
     else { lean(i, 12); lean(1 - i, -10); }
     ctx.report('politics', s.title, scene(w, c, s, 'wait')[2]);
   } else {
@@ -196,15 +222,22 @@ function answer(w, c, act, ctx) {
 }
 
 export const HEARING_ORDER = {
-  syntax: c => Object.keys(c).length === 3 && KINDS.includes(c.kind) && ACTS.includes(c.act),
-  parts: (w, c) => takes(c.act),
+  syntax: c => ACTS.includes(c.act) && (c.revision === 2
+    ? Object.keys(c).length === 4 && KINDS.includes(c.kind)
+    : Object.keys(c).length === 3 && ORIGINAL_HEARINGS.includes(c.kind) && c.act !== 'accord'),
+  parts: hearingParts,
   issue(w, cmd) {
-    const c = current(w);
+    const c = current(w, cmd.revision ?? 1);
+    if (cmd.revision !== 2 && last(w)?.revision === 2) return no('NOT_ASKED', 'That account has been superseded.');
     if (!c || c.kind !== cmd.kind || !options(w, c, HEARINGS[c.kind], stageOf(w, c)).some(([id]) => cmd.act === id))
       return no('NOT_ASKED', 'That question is no longer before you.');
-    return refusal(w, c, cmd.act);
+    return refusal(w, c, cmd.act, cmd.revision ?? 1);
   },
-  run(w, cmd, ctx) { answer(w, current(w), cmd.act, ctx); },
+  run(w, cmd, ctx) {
+    const c = current(w, cmd.revision ?? 1);
+    if (cmd.revision === 2) c.revision = 2;
+    answer(w, c, cmd.act, ctx);
+  },
 };
 
 /** Both clocks call this on the very same day. The reckoning happens even if you are away. */
@@ -214,25 +247,37 @@ export function hearingDay(w, ctx) {
   if (c.due === w.day) {
     const result = verdict(w, c);
     known(w, result * 3);
-    judged(w, result, c.inquiry === 'inspect');
-    mood(w, c.district, result * 4);
+    if (c.plea === 'accord') {
+      judged(w, 1, false);
+      mood(w, c.district, 8);
+    } else {
+      judged(w, result, c.inquiry === 'inspect');
+      mood(w, c.district, result * 4);
+    }
     const s = HEARINGS[c.kind];
     ctx.report('politics', s.title, scene(w, c, s, 'return')[2], 'significant');
   }
-  if (c.reply && w.day === c.closed + HEARING_INTERVAL && w.constitution.hearings.length < KINDS.length) {
-    const next = current(w);
-    if (next) ctx.report('politics', HEARINGS[next.kind].title, 'Two households ask to be heard. Their account is on your desk.', 'significant');
+  if (c.reply && w.day === c.closed + HEARING_INTERVAL && w.constitution.hearings.length < sequence(w, c.revision).length) {
+    const next = current(w, c.revision ?? 1);
+    if (next) {
+      const story = HEARINGS[next.kind];
+      const message = c.revision === 2 ? `${story.place} · Two households ask you to hear their dispute.` : 'Two households ask to be heard. Their account is on your desk.';
+      ctx.report('politics', story.title, message, 'significant');
+    }
   }
 }
 
 export function validateHearings(w, must, record, int) {
   const chain = w.constitution.hearings;
   if (chain === undefined) return;
-  must(Array.isArray(chain) && chain.length > 0 && chain.length <= KINDS.length, 'private hearings');
-  const offset = KINDS.indexOf(firstHearing(w));
+  must(Array.isArray(chain) && chain.length > 0 && chain.length <= hearingList(w).length, 'private hearings');
+  const seen = new Set();
   for (const [i, c] of chain.entries()) {
-    record(c, 'kind parties district witness inquiry plea due reply closed');
-    must(c.kind === KINDS[(offset + i) % KINDS.length] && int(c.district, 0, w.country.length - 1), 'hearing place');
+    record(c, 'kind parties district witness inquiry plea due reply closed', 'revision');
+    must(c.revision === 2 || (c.revision === undefined && !chain[i - 1]?.revision), 'hearing revision');
+    const next = sequence(w, c.revision, chain[i - 1]).find(k => !seen.has(k));
+    must(next && c.kind === next && int(c.district, 0, w.country.length - 1), 'hearing place');
+    seen.add(c.kind);
     must(Array.isArray(c.parties) && c.parties.length === 2 && c.parties[0].id !== c.parties[1].id, 'two households');
     for (const p of c.parties) {
       record(p, 'id name');
@@ -240,7 +285,9 @@ export function validateHearings(w, must, record, int) {
     }
     must(WITNESS.includes(c.witness) && (c.inquiry === null || INQUIRY.includes(c.inquiry)), 'hearing evidence');
     const start = i === 0 ? 0 : chain[i - 1].closed + HEARING_INTERVAL;
-    must(start <= w.day && (c.plea === null ? c.due === null : c.inquiry && PLEA.includes(c.plea) && int(c.due, start + DELAY, w.day + DELAY)), 'hearing settlement');
+    const s = HEARINGS[c.kind], delay = s.delay ?? DELAY;
+    must(c.plea !== 'accord' || s.accord?.[0] === c.inquiry, 'hearing agreement');
+    must(start <= w.day && (c.plea === null ? c.due === null : c.inquiry && PLEA.includes(c.plea) && int(c.due, start + delay, w.day + delay)), 'hearing settlement');
     must(c.reply === null ? i === chain.length - 1 && c.closed === null : c.plea && REPLY.includes(c.reply) && int(c.closed, c.due, w.day)
       && !(c.reply === 'support' && verdict(w, c) < 0 || c.reply === 'repay' && verdict(w, c) >= 0), 'hearing return');
   }

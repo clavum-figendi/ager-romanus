@@ -44,12 +44,15 @@ try {
   assert.equal(await page.locator('#walk-door').isVisible(), false);
   // Keys walk; furniture stops the walker.
   const before = await page.evaluate(() => __AGER__.interior());
-  await page.keyboard.down('w'); await page.waitForTimeout(1300); await page.keyboard.up('w'); await page.waitForTimeout(200);
+  await page.keyboard.down('w');
+  await page.waitForFunction(z => __AGER__.interior().z > z + .2, before.z);
+  await page.keyboard.up('w');
   const after = await page.evaluate(() => __AGER__.interior());
   assert.ok(after.z > before.z + .2, 'walked into the hall'); assert.ok(after.z < 2.4, 'and stopped at the scales');
   // Pointing at a thing names it.
-  await page.evaluate(() => __AGER__.walk({ x: 0, z: 1, heading: 0, pitch: .12 }));
-  await page.waitForTimeout(400); await page.mouse.move(640, 430); await page.mouse.move(642, 432);
+  const frame = await page.evaluate(() => { __AGER__.walk({ x: 0, z: 1, heading: 0, pitch: .12 }); return __AGER__.graphics().frames; });
+  await page.waitForFunction(f => __AGER__.graphics().frames > f, frame);
+  await page.mouse.move(640, 430); await page.mouse.move(642, 432);
   await page.waitForFunction(() => /Trutina/.test(document.querySelector('#walk-seen')?.textContent ?? ''), null, { timeout: 8000 });
   await page.screenshot({ path: 'artifacts/interior-horreum.png' });
   // Enter comes out again, turned to face the street.
@@ -94,7 +97,8 @@ try {
   const spot = await page.evaluate(d => { __AGER__.focus(d.x + .5, d.y + .5, 24); return __AGER__.screenForTile(d.id); }, casa);
   await page.waitForTimeout(400); await page.mouse.click(spot.x, spot.y);
   await page.locator('[data-action="walk-inside"]').click();
-  await page.waitForFunction(() => __AGER__.interior()?.type === 'casa', null, { timeout: 15000 });
+  await page.locator('#rounds [data-round="pace"]').evaluateAll(bs => bs[0]?.click());
+  await page.waitForFunction(() => __AGER__.interior()?.type === 'casa', null, { timeout: 90000 });
   await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
   await page.waitForFunction(() => __AGER__.walk() === null);
 
@@ -109,7 +113,8 @@ try {
   const petition = await page.evaluate(() => __AGER__.snapshot().decisions[0]);
   await page.keyboard.press('c');
   await page.locator('#modal-body [data-action="audience"], .panel [data-action="audience"]').first().click();
-  await page.waitForFunction(() => __AGER__.interior()?.type === 'domus', null, { timeout: 20000 });
+  await page.locator('#rounds [data-round="pace"]').evaluateAll(bs => bs[0]?.click());
+  await page.waitForFunction(() => __AGER__.interior()?.type === 'domus', null, { timeout: 90000 });
   const inside = await page.evaluate(() => __AGER__.interior()), waits = inside.people.find(p => p.petition === petition.id);
   assert.ok(waits, 'the petitioner is in the atrium'); assert.equal(inside.figures, inside.people.length, 'everyone listed is drawn');
   assert.match(await page.locator('#walk-house').textContent(), /petitioner.* wait/i);

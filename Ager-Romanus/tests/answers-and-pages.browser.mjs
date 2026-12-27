@@ -23,9 +23,11 @@ try {
       await open(key); const seen = await page.evaluate(() => { const m = document.querySelector('#modal-body'), f = m.querySelector('.pl-fold'); return { today: f ? (f.getBoundingClientRect().top - m.getBoundingClientRect().top) / m.clientHeight : m.scrollHeight / m.clientHeight, wide: m.scrollWidth > m.clientWidth + 1, text: m.innerText }; });
       assert.ok(seen.today <= TODAY, `${key} at ${width}: ${seen.today.toFixed(2)} screens before the first fold`); assert.ok(!seen.wide, `${key} at ${width} is too wide`); assert.doesNotMatch(seen.text, /\bin 1 days\b/);
     }
-    // Going there: the page closes, somebody stands there, and what you saw is written down as seen.
+    // The guide uses the report path. Unguided trips from the desk are checked in street-rounds.browser.mjs.
     await open('desk'); await click('#modal-body [data-order*=\'"way":"go"\']:not([aria-disabled])'); await page.waitForSelector('#visit-card'); await page.waitForTimeout(1600); await shot('visit');
-    assert.ok(await page.evaluate(() => document.querySelector('#modal-backdrop').hidden), 'the page is closed'); assert.match(await text('#visit-card'), /You saw it:/); await click('[data-action="visit-leave"]'); await page.waitForTimeout(400);
+    assert.ok(await page.evaluate(() => document.querySelector('#modal-backdrop').hidden), 'the page is closed');
+    assert.equal(await page.evaluate(() => __AGER__.walk()), null, 'the report keeps the map view');
+    assert.match(await text('#visit-card'), /You saw it:/); await click('[data-action="visit-leave"]'); await page.waitForTimeout(400);
     assert.ok(!await page.evaluate(() => document.querySelector('#modal-backdrop').hidden), 'the page is there again'); assert.doesNotMatch(await page.evaluate(() => document.querySelector('#modal-body').textContent), /Nobody has looked into it/); assert.match(await page.evaluate(() => document.querySelector('#modal-body').textContent), /You saw it/);
     // An answer: a name, a face, a sentence, and the page stays where it was.
     await page.evaluate(() => { document.querySelector('#modal-body').scrollTop = 60; }); const line = await page.evaluate(() => document.querySelector('#modal-body').scrollTop); await click('#modal-body [data-order*=\'"way":"decide"\']:not([aria-disabled])'); await page.waitForSelector('#answer-card');
@@ -35,5 +37,5 @@ try {
     await open('faces'); await click('#modal-body .pl-people [data-face]'); await page.waitForTimeout(300); const words = await text('.pl-face'); assert.match(words, /One part of the day, 40 coins/); await click('.pl-face [data-order*="greet"]:not([aria-disabled])'); await page.waitForSelector('#answer-card'); assert.ok((await text('#answer-card .said p')).length > 12); await shot('greet');
     assert.deepEqual(faults, []); await page.close();
   }
-  console.log('PASS: pages open on today, visits are scenes, answers have a face');
+  console.log('PASS: pages open on today, guided field reports stay in place, answers have a face');
 } finally { await browser.close(); }

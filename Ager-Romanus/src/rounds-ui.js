@@ -1,5 +1,5 @@
 // A round has three views: the day's itinerary, the way to a meeting, and the
-// people there. The calendar waits, but the walker and the street are live.
+// people there. Walking and the calendar continue independently.
 import { escapeHTML as e } from './view.js';
 import { ico } from './icons.js';
 import { inDays, order } from './polity-ui-kit.js';
@@ -8,7 +8,7 @@ import { freeParts, firstFree, orders } from './polity/desk.js';
 import { faceHTML, paintFaces } from './face-picture.js';
 import { standing } from './answer-ui.js';
 import { meetAt } from './happenings.js';
-import { roundStops, arrangeMeeting } from './street-rounds.js';
+import { roundStops, arrangeMeeting, parcelApproach, atVenue } from './street-rounds.js';
 import { installRoundsStyles } from './rounds-styles.js';
 
 const action = (act, label, attrs = '') => `<button type="button" data-round="${act}" ${attrs}>${label}</button>`;
@@ -20,13 +20,14 @@ function timeLeft(w) {
 }
 
 function itinerary(w, stops) {
-  return `<h2>Make the rounds</h2><p>Choose a meeting. Only giving an order or hearing someone takes time.</p>
+  return `<h2>Make the rounds</h2><p>Choose a stop to walk there. You can stop or take over at any bend.</p>
     <div class="round-stops">${stops.map((s, i) => action('choose', `
       ${s.named[0] ? faceHTML(s.named[0].id, s.named[0].name, 'small') : ico(s.debate ? 'council' : 'forum', 32)}
-      <span><small>${e(timing(w, s))}</small><b>${e(s.title)}</b><span>${e(s.place)}</span></span>${ico('walk', 24)}`, `data-index="${i}"`)).join('') || '<p>Nobody is waiting for you in town today.</p>'}</div>`;
+      <span><small>${e(timing(w, s))}</small><b>${e(s.title)}</b><span>${e(s.place)}</span></span>${ico('walk', 24)}`, `data-index="${i}" data-stop="${e(s.id)}"`)).join('') || '<p>Nobody is waiting for you in town today.</p>'}</div>`;
 }
 
 function hearing(w, stop, against) {
+  if (stop.private) return `<h2>${e(stop.title)}</h2><small>${e(stop.place)}</small><div class="round-side">${action('hear', 'Hear both sides')}</div>`;
   const who = stop.named.map(p => `<div class="round-who">${faceHTML(p.id, p.name, 'small')}<span>${e(p.name)}<small>${e(standing(w, p.id))}</small></span></div>`).join('');
   const debate = stop.debate ? `<div class="round-side" role="group" aria-label="Which way will you argue?">${[false, true].map(side => action(side ? 'against' : 'for', side ? 'Argue against' : 'Argue for', `aria-pressed="${side === against}"`)).join('')}</div><small>Each appeal takes one part of your day.</small>` : '';
   return `<h2>${e(stop.title)}</h2><small>${e(stop.place)} · ${e(timing(w, stop))}</small>
@@ -54,18 +55,41 @@ const compass = `<svg width="48" height="48" viewBox="-25 -25 50 50" fill="none"
   <circle r="23"/><circle r="19" stroke-dasharray="1 4.969"/><path d="M0 -21 0 -25M0 21 0 25M-21 0H-25M21 0H25"/>
   <g data-bearing><path d="M0 -16 7 11 0 6 -7 11Z" fill="#edce90"/><path d="M0 -16 0 6 -7 11Z" fill="#9e6124"/></g>
 </svg>`;
-function enRoute(stop, guiding) {
+function enRoute(stop, guiding, hurry) {
   return `<div class="round-road">${compass}<div><small>${e(stop.place)} · <span data-distance></span></small><b>${e(stop.title)}</b></div></div>
-    <div class="round-side">${guiding ? action('stop', 'Stop walking') : action('walk', 'Walk there')}${action('arrive', 'Meet now')}</div>`;
+    <div class="round-side">${guiding ? action('stop', 'Stop walking') + action('pace', hurry ? 'Normal pace' : 'Walk faster') : action('walk', 'Walk there')}</div>`;
 }
 
-export function createRounds({ renderer, world, definitions, reduced, notify, cue }) {
-  let card, stops, stop, target, showing, against, guided, revision, frameWidth, frameHeight;
+const distance = (at, to) => Math.hypot(to.x - at.x, to.z - at.z);
+
+export function createRounds({ renderer, world, definitions, reduced, notify, cue, privateHearing, clock }) {
+  let card, stops, stop, target, showing, against, guided, hurry, revision, day, frameWidth, frameHeight, onArrival;
+  const places = new WeakMap();
   const repaint = () => renderer.setWorld(world());
+  // An open card is never proof of presence. Remember the rendezvous across
+  // closing a panel, then measure from the current position when an order is made.
+  function here(id) {
+    return atVenue(world(), definitions(), id, renderer.walkInfo?.(), places.get(world()));
+  }
+  function meetingPlace(id) {
+    if (!here(id)) return null;
+    const at = renderer.walkInfo();
+    return at.indoors ? at.place : places.get(world()).place;
+  }
+  // The door and the desk open the same case. Show only meetings that
+  // belong to this house or public building and are still actionable.
+  function interiorLinks(indoors) {
+    const w = world();
+    if (!w.constitution) return '';
+    return roundStops(w).filter(s => (s.private || s.id.startsWith('case-')) &&
+      atVenue(w, definitions(), s.id, { indoors })).map(s =>
+      `<p class="walk-quiet"><button type="button" class="secondary" data-action="${s.private ? 'private-hearing' : 'on-site'}" data-case="${e(s.id)}">${s.private ? 'Private hearing' : 'Open case'} · ${e(s.title)}</button></p>`).join('');
+  }
   function clearMeeting() {
     renderer.walker?.stopGuide();
-    if (stop) { stop = null; meetAt(null); repaint(); }
-    target = null; guided = false; against = false;
+    const staged = stop && !stop.parcel;
+    stop = target = onArrival = null; guided = hurry = against = false;
+    if (staged) { meetAt(null); repaint(); }
   }
   function close() {
     if (!card) return;
@@ -73,62 +97,83 @@ export function createRounds({ renderer, world, definitions, reduced, notify, cu
     document.body.classList.remove('on-rounds');
     renderer.canvas.focus({ preventScroll: true });
   }
-  function render(screen) {
+  function render(screen, keep = false) {
     showing = card.dataset.screen = screen;
     const w = world();
-    card.innerHTML = `<header>${stop ? action('list', '‹ All stops') : '<b>In the streets</b>'}
+    const top = keep ? card.scrollTop : 0;
+    const focus = card.contains(document.activeElement) && document.activeElement.dataset;
+    const details = keep && card.querySelector('details')?.open;
+    card.innerHTML = `<header>${stop && !stop.parcel ? action('list', '‹ All stops') : `<b>${stop ? 'On foot' : 'In the streets'}</b>`}
       ${timeLeft(w)}${action('close', '×', 'aria-label="End the rounds"')}</header>
-      <section>${screen === 'list' ? itinerary(w, stops) : screen === 'road' ? enRoute(stop, guided) : hearing(w, stop, against)}</section>`;
+      <div data-business-clock></div>
+      <section>${screen === 'list' ? itinerary(w, stops) : screen === 'road' ? enRoute(stop, guided, hurry) : hearing(w, stop, against)}</section>`;
+    clock();
+    if (details) card.querySelector('details')?.setAttribute('open', '');
+    if (focus && document.activeElement === document.body) {
+      const previous = [...card.querySelectorAll('button')].find(({ dataset: d }) =>
+        focus.clock && d.clock === focus.clock ||
+        keep && (focus.stop ? d.stop === focus.stop : focus.round && d.round === focus.round || focus.order && d.order === focus.order));
+      previous?.focus({ preventScroll: true });
+    }
     if (screen !== 'road') paintFaces(card, w);
-    card.scrollTop = 0;
+    card.scrollTop = top;
   }
   function list() {
     clearMeeting(); stops = roundStops(world()); render('list');
   }
-  // Keep the speaker in the open part of the frame. Only turn the head at arrival
-  // or when the screen rotates. The player can look around throughout a hearing.
   function faceGuests(at) {
     frameWidth = innerWidth; frameHeight = innerHeight;
+    if (reduced()) return;
     const narrow = frameWidth <= 760 && frameHeight >= frameWidth;
     const short = frameHeight <= 520;
-    const offset = narrow ? 0 : short ? .41 : .21;
+    const offset = narrow || stop.parcel ? 0 : short ? .41 : .21;
     renderer.walkPose({
       heading: Math.atan2(target.faceX - at.x, target.faceZ - at.z) - offset,
-      pitch: narrow ? .17 : short ? -.23 : -.17
+      pitch: stop.parcel ? .03 : narrow ? .17 : short ? -.23 : -.17
     });
   }
-  function arrive() {
+  // The walker is already there. Only turn the head, never set the feet.
+  function receive(at) {
     guided = false;
-    renderer.selectUnit(null);
-    const at = renderer.walkPose({ x: target.x, z: target.z, height: 0 });
-    if (!at) return;
+    const callback = onArrival ?? (stop.private ? privateHearing : null);
+    onArrival = null;
     faceGuests(at);
-    render('hearing'); cue();
+    if (stop.parcel) {
+      close(); callback?.(); return;
+    }
+    places.set(world(), { id: stop.id, step: stop.step, where: stop.where, place: stop.place, target });
+    render('hearing'); cue(); callback?.();
   }
   function walk() {
     renderer.selectUnit(null);
-    renderer.walkPose({ height: 0, pitch: -.06 });
+    const at = renderer.walkInfo();
+    if (!at.raised && distance(at, target) < .09) { receive(at); return true; }
     guided = renderer.walk.routeTo(target.x, target.z, true);
-    render('road'); updateRoad(renderer.walkInfo());
-    if (!guided) notify('That way is blocked. Choose Meet now to join them.');
+    if (!guided) return false;
+    hurry = false;
+    render('road'); updateRoad(at); return true;
   }
-  function choose(s) {
-    if (!s) return;
+  function choose(s, after) {
+    if (!s) return false;
     clearMeeting();
-    stop = s;
-    target = arrangeMeeting(world(), definitions(), s, renderer.walk.ground);
-    if (!target) { list(); notify('There is no room in the square today.'); return; }
-    repaint();
-    if (reduced()) arrive(); else walk();
+    stop = s; onArrival = after;
+    const w = world(), defs = definitions(), g = renderer.walk.ground;
+    target = s.parcel ? parcelApproach(w, defs, s.tile, g, renderer.walkInfo()) : arrangeMeeting(w, defs, s, g);
+    if (target?.place) stop = { ...s, place: target.place };
+    if (target && walk()) { if (!s.parcel && stop) repaint(); return true; }
+    if (s.parcel) close(); else list();
+    notify('No clear path. Use the records or try a different approach.');
+    return false;
   }
   function updateRoad(at) {
-    const dx = target.x - at.x, dz = target.z - at.z, distance = Math.hypot(dx, dz);
+    const dx = target.x - at.x, dz = target.z - at.z, d = Math.hypot(dx, dz);
     if (guided && !renderer.walk.guided) {
-      if (distance < .12) { arrive(); return; }
-      guided = false; render('road');
+      guided = false;
+      if (!at.raised && d < .09) { receive(at); return; }
+      render('road');
     }
-    if (!guided && !at.raised && distance < .22) { frameWidth = innerWidth; frameHeight = innerHeight; render('hearing'); return; }
-    const paces = Math.max(1, Math.round(distance * 10 / 1.48)), range = card.querySelector('[data-distance]');
+    if (!guided && !at.raised && d < .12) { receive(at); return; }
+    const paces = Math.max(1, Math.round((guided ? renderer.walk.remaining : d) * 10 / 1.48)), range = card.querySelector('[data-distance]');
     const words = paces === 1 ? 'One pace' : `About ${paces} paces`;
     if (range.textContent !== words) range.textContent = words;
     const arrow = card.querySelector('[data-bearing]'), rotation = `rotate(${Math.round((at.heading - Math.atan2(dx, dz)) * 180 / Math.PI)})`;
@@ -140,9 +185,12 @@ export function createRounds({ renderer, world, definitions, reduced, notify, cu
       case 'close': close(); break;
       case 'list': list(); break;
       case 'choose': choose(stops[+b.dataset.index]); break;
-      case 'walk': walk(); break;
-      case 'stop': renderer.walk.stopGuide(); break;
-      case 'arrive': arrive(); break;
+      case 'hear': if (here(stop.id)) privateHearing(); break;
+      case 'walk': if (!walk()) notify('The route is blocked. Try another approach.'); break;
+      case 'stop': renderer.walk.stopGuide(); updateRoad(renderer.walkInfo()); break;
+      case 'pace':
+        hurry = !hurry; renderer.walk.hurry(hurry);
+        b.textContent = hurry ? 'Normal pace' : 'Walk faster'; break;
       case 'for': case 'against': {
         const top = card.scrollTop;
         against = b.dataset.round === 'against'; render('hearing'); card.scrollTop = top;
@@ -151,28 +199,35 @@ export function createRounds({ renderer, world, definitions, reduced, notify, cu
       }
     }
   }
-  function begin(id, current) {
+  function begin(id, current, after) {
     close(); installRoundsStyles();
-    revision = current;
+    revision = current; day = world().day;
     document.body.classList.add('on-rounds');
-    card = document.createElement('aside'); card.id = 'rounds'; card.setAttribute('aria-label', 'Make the rounds');
+    card = document.createElement('aside'); card.id = 'rounds'; card.setAttribute('aria-label', 'On foot');
     card.addEventListener('click', click); document.body.append(card);
-    list(); if (id) choose(stops.find(s => s.id === id));
+    if (!id) { list(); return true; }
+    const s = id.parcel ? id : roundStops(world()).find(s => s.id === id);
+    if (s && choose(s, after)) return true;
+    close(); return false;
   }
   function track(at, current) {
     if (!card) return;
     if (!at || at.indoors) { close(); return; }
-    if (revision !== current) {
-      revision = current;
-      if (!stop) { list(); return; }
+    if (!stop?.parcel && (revision !== current || day !== world().day)) {
+      const wasDay = day;
+      revision = current; day = world().day;
+      if (!stop) { stops = roundStops(world()); render('list', true); return; }
       const updated = roundStops(world()).find(s => s.id === stop.id && s.step === stop.step);
-      if (!updated) { list(); return; }
-      stop = updated;
-      if (showing === 'hearing') render('hearing');
+      if (!updated || updated.where !== stop.where) {
+        if (day !== wasDay) notify('The business has changed. Check who is still waiting.');
+        list(); return;
+      }
+      stop = target.place ? { ...updated, place: target.place } : updated;
+      render(showing, true);
     }
-    if (showing === 'hearing' && (at.raised || Math.hypot(target.x - at.x, target.z - at.z) > .85)) render('road');
+    if (showing === 'hearing' && (at.raised || distance(at, target) > .45)) render('road');
     if (showing === 'hearing' && (frameWidth !== innerWidth || frameHeight !== innerHeight)) faceGuests(at);
     if (showing === 'road') updateRoad(at);
   }
-  return { begin, close, track, get active() { return !!card; }, get hearing() { return stop?.id; } };
+  return { begin, close, track, here, meetingPlace, interiorLinks, get active() { return !!card; }, get hearing() { return showing === 'hearing' ? stop.id : null; } };
 }

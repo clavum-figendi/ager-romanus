@@ -82,6 +82,8 @@ try {
   await page.mouse.click(house.x, house.y);
   await page.locator('[data-action="walk-here"]').click();
   await page.waitForFunction(() => __AGER__.walk() !== null);
+  await page.locator('#rounds [data-round="pace"]').evaluateAll(bs => bs[0]?.click());
+  await page.waitForSelector('#rounds', { state: 'detached', timeout: 90000 });
   const near = await page.evaluate(() => __AGER__.walk());
   assert.ok(Math.hypot(near.x - house.x0 - .5, near.z - house.y0 - .5) < 2.5, 'set down beside the parcel, not inside the house');
   // Leaving the town view ends the walk.

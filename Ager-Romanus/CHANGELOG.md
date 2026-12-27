@@ -1,5 +1,13 @@
 # Ager Romanus · Changelog
 
+## 4.11.0 · A day in town
+
+* Choose a campaign and its survey begins in a worker. The city builds in small steps and the arrival page, desk and private hearings can be used before the first 3D picture finishes. An interactive town plan follows your first steps while the streets come into view. Town, shadow and lighting passes prepare for the actual render targets. Portraits wait for the GPU and use asynchronous encoding.
+* A common clock connects the day, the desk, a visit, a walk, an audience, the grain investigation and the hearing. Orders advance the light and use the same agenda. One button passes a day. Ordinary business no longer takes over the calendar. Guided teaching, urgent changes of government and explicitly requested waits still have stopping points.
+* The 3D walker follows the streets to a meeting or doorway. Faster walking follows the same path. Interruption and cancellation preserve the walker's actual position. A paid visit includes the answer at the desk or in person.
+* Eight new disputes cover wine, sheep, tiles, water, jettisoned cargo, army clothing, grain dues and a sanctuary offering. Local conditions determine the selection. Each adds an agreement that depends on evidence. Earlier orders retain their recorded rules.
+* The four short-measure files now belong to campaign households. Each new clue and verdict takes one part of the day. Evidence, standing and results survive saving and replay.
+
 ## 4.10.0 · First Light
 
 * Browse historical offices and imagined towns by year. Draw lots within any search. The painted arrival page opens straight into a hearing, a walk, the guide, or free play.

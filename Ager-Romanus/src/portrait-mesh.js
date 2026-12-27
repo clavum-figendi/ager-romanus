@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { textureImage } from './texture-image.js';
 import { faces, surfaces, shields } from './material-images.js';
 
 // The two source sheets are decoded once. Individual scenes own the GPU textures.
@@ -8,12 +9,30 @@ function decode(src) {
   img.src = src;
   return img;
 }
+// The company, household, street and portraits can all see the same sheet.
+// Three shares the allocation within a WebGL context and counts its users.
+function sheet(url) {
+  const img = decode(url);
+  const source = new THREE.TextureSource();
+  const loaded = new Promise(resolve => {
+    const ready = async () => {
+      source.data = await textureImage(img);
+      resolve();
+    };
+    if (img.naturalWidth) ready();
+    else img.addEventListener('load', ready, {once:true});
+  });
+  return {source, loaded};
+}
 export function faceMap(shield = false) {
   const t = new THREE.Texture();
   if (typeof Image === 'undefined') return t;
-  const img = shield ? (devices ??= decode(shields)) : (portraits ??= decode(faces));
-  const ready = () => { t.image = img; t.needsUpdate = true; };
-  if (img.naturalWidth) ready(); else img.addEventListener('load', ready, {once:true});
+  const shared = shield ? (devices ??= sheet(shields)) : (portraits ??= sheet(faces));
+  // A second portrait can be built AND drawn in the same task. Even
+  // a resolved promise would leave its texture empty until after the draw.
+  t.source = shared.source;
+  if (t.image) t.needsUpdate = true;
+  else shared.loaded.then(() => { t.needsUpdate = true; });
   t.anisotropy = 4;
   t.colorSpace = THREE.SRGBColorSpace;
   return t;

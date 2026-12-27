@@ -30,7 +30,7 @@ function history(w,page) {
   return page.past.length?`<details><summary>Orders so far · ${page.past.length}</summary>
     <ol>${page.past.map(order=>`<li>${e(dateLabel(order.day,w.startYearBCE))} · <strong>${e(order.name)}</strong><br>${e(order.result)}</li>`).join('')}</ol></details>`:'';
 }
-function pageHTML(w,page) {
+function pageHTML(w,page,canWalk) {
   const {story,stage,ready,due,done,expired,past,act}=page;
   const last=past.at(-1), current=act??last;
   const art=sceneArtURL(current.art);
@@ -56,12 +56,13 @@ function pageHTML(w,page) {
   <div class="story-page">
     <button class="story-back" data-return aria-label="Close story">${ico('close',24)}</button>
     <div class="story-kicker">${status} · ${e(dateLabel(w.day,w.startYearBCE))}</div>
+    <div data-business-clock></div>
     <h3 id="story-heading">${e(headline)}</h3>
     ${petitioner && act?`<div class="story-voice">Speaking for the households · ${e(petitioner.name.replace(/ · [0-9]+$/,''))} · House ${petitioner.home}</div>`:''}
     <p>${e(text)}</p>
     ${page.comparison?`<p class="story-record">${e(page.comparison)}</p>`:''}
     ${supplies}${actions}
-    ${w.map.tiles[house?.tile]?.building?.condition >= 25 ? `<button class="story-visit" data-visit="${house.tile}">${ico('housing',20)} Visit house ${house.id} on the town tour</button>` : ''}
+    ${w.map.tiles[house?.tile]?.building?.condition >= 25 ? `<button class="story-visit" data-visit="${house.tile}">${ico('housing',20)} ${canWalk ? 'Walk to house' : 'View on the town plan · House'} ${house.id}</button>` : ''}
     ${history(w,page)}
     <details><summary>Historical evidence · ${e(story.source)}</summary><p>${e(story.evidence)}</p></details>
   </div>`;
@@ -69,7 +70,7 @@ function pageHTML(w,page) {
 
 // The modal owns no campaign state. On every seal, even after an unsuccessful
 // order, rebuild it from the authoritative world and the accepted journal.
-export function showStory(w, issue, tour, resume) {
+export function showStory(w, issue, walk, resume, clock, canWalk) {
   const dialog=document.createElement('dialog');
   dialog.className='civic-story';
   dialog.setAttribute('aria-labelledby','story-heading');
@@ -77,7 +78,8 @@ export function showStory(w, issue, tour, resume) {
   function render() {
     const page=storyPage(w);
     if (!page) { dialog.remove(); return; }
-    dialog.innerHTML=pageHTML(w,page);
+    dialog.innerHTML=pageHTML(w,page,canWalk);
+    clock?.();
     if (!dialog.open) dialog.showModal();
     dialog.scrollTop=0;
     dialog.querySelector('.story-back').focus({preventScroll:true});
@@ -93,10 +95,15 @@ export function showStory(w, issue, tour, resume) {
       }
     });
     const visit=dialog.querySelector('[data-visit]');
-    if(visit)visit.onclick=()=>{ dialog.close(); tour(Number(visit.dataset.visit)); };
+    if(visit)visit.onclick=()=>{ dialog.close(); walk(Number(visit.dataset.visit)); };
     const play=dialog.querySelector('[data-resume]');
     if (play) play.onclick=()=>{ dialog.close(); resume(); };
   }
+  dialog.addEventListener('civic-time', () => {
+    const top = dialog.scrollTop;
+    render();
+    dialog.scrollTop = top;
+  });
   dialog.onclose=()=>{
     dialog.remove();
     if (!document.body.classList.contains('photo')) document.querySelector('#world')?.focus({preventScroll:true});

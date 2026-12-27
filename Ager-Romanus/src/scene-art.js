@@ -12,6 +12,8 @@ import {workShape} from './works.js';
 import {waysideDraw} from './wayside.js';
 import {thingShape,plainWork} from './scene-happenings.js';
 import {colourHouses,waysOf} from './building-ways.js';
+import {textureImage} from './texture-image.js';
+import {inTurns} from './scene-preparation.js';
 
 // Original actor shells fit .88 parcels. Keep roofs inside .96 after scaling;
 // height distinguishes the public storehouse without inventing occupied land.
@@ -60,11 +62,25 @@ void main(){vec3 color=texture2D(atlasMap,atlasUV).rgb*tint;float tile=smoothste
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
 }`;
-/** Pictures are fetched after whatever the page itself needs, so that beginning a campaign does not wait for them. */
-const quietLoader={load(url,done,_,failed){const image=new Image();image.fetchPriority='low';image.onload=()=>done(image);image.onerror=failed;image.src=url;}};
+// Reuse the decoded image when a different town or a preview needs it.
+// The GPU textures and the live uniforms remain private to each renderer.
+// Weak references let the browser reclaim the atlas after the last user.
+const decoded=new Map();
+const quietLoader={load(url,done,_,failed,key){
+ const cached=decoded.get(key)?.deref();
+ if(cached){done(cached);return;}
+ const image=new Image();image.fetchPriority='low';
+ image.onload=async()=>{
+  image.onload=image.onerror=null;
+  const pixels=await textureImage(image);
+  if(typeof WeakRef==='function')decoded.set(key,new WeakRef(pixels));
+  done(pixels);
+ };
+ image.onerror=failed;image.src=url;
+}};
 export function createArtResources(quality,{onChange=()=>{},loadTextures=true,loader=null,culture='italic',ground=null,forge=null}={}){
  const geometries={},materials={},maps={},aoTextures={},errors=[];let disposed=false,loaded=0,pending=0;const jobs=[];
- const imageLoader=loader||(loadTextures?quietLoader:null);
+ const imageLoader=loader||(loadTextures?quietLoader:null),starts=[];
  // ImageLoader, rather than TextureLoader.load, keeps late completion from ever
  // mutating a disposed texture. No callback captures a world or a landscape.
  // A placeholder may already be uploaded when an image decodes. WebGL2 uses
@@ -75,7 +91,23 @@ export function createArtResources(quality,{onChange=()=>{},loadTextures=true,lo
  const load=(key,colorSpace=THREE.NoColorSpace,repeat=false)=>{
   const id=`${key}|${colorSpace}|${repeat}`;if(textures.has(id))return textures.get(id);
   const t=new THREE.Texture();textures.set(id,t);if(typeof document!=='undefined'){const c=document.createElement('canvas');c.width=c.height=2;const ctx=c.getContext('2d');ctx.fillStyle=key==='atlas'?'#cbb59a':key.startsWith('rome_')?'#ffffff':key==='common-land'?'#8d9166':'#b6a27b';ctx.fillRect(0,0,2,2);t.image=c;t.needsUpdate=true;}t.colorSpace=colorSpace;t.wrapS=t.wrapT=repeat?THREE.RepeatWrapping:THREE.ClampToEdgeWrapping;t.anisotropy=quality==='economy'?4:12;t.generateMipmaps=true;t.minFilter=THREE.LinearMipmapLinearFilter;maps[key]=t;
-  if(loadTextures){pending++;jobs.push(new Promise(resolve=>{const finish=(image,error)=>{pending--;if(disposed){resolve(false);return;}if(error)errors.push(key);else{t.dispose();t.image=image;t.needsUpdate=true;loaded++;}onChange();resolve(!error);};try{imageLoader.load(CITY_MEDIA[key]??encodedTextures[key],image=>finish(image,false),undefined,()=>finish(null,true));}catch{finish(null,true);}}));}
+  if(loadTextures){
+   pending++;
+   jobs.push(new Promise(resolve=>{
+    const finish=(image,error)=>{
+     pending--;
+     if(disposed){resolve(false);return;}
+     if(error)errors.push(key);else{t.dispose();t.image=image;t.needsUpdate=true;loaded++;}
+     onChange();resolve(!error);
+    };
+    const start=()=>{
+     if(disposed){finish(null,true);return;}
+     try{imageLoader.load(CITY_MEDIA[key]??encodedTextures[key],image=>finish(image,false),undefined,()=>finish(null,true),key);}
+     catch{finish(null,true);}
+    };
+    if(imageLoader===quietLoader)starts.push(start);else start();
+   }));
+  }
   return t;
  };
  const lime=sampleMap(3),oak=sampleMap(4);
@@ -290,6 +322,10 @@ ${terrainGLSL}void main(){tAlt=worldPoint.y;gl_FragColor=vec4(terrainColor(world
   groundUniforms.paved.value=Number(paved);
   if(!shadeCanvas)return;groundUniforms.townSize.value.set(map.width,map.height);const {width,height}=shadeCanvas;townGroundMap(shadeCanvas,map,definitions,batches,ground);// A resized canvas cannot be uploaded into the old allocation.
   if(shadeCanvas.width!==width||shadeCanvas.height!==height)groundShade.dispose();groundShade.needsUpdate=true;};
+ // Assigning a multi-megabyte data URL itself costs time in offline builds.
+ // Share that work over turns, without waiting to construct the landscape.
+ function* requestImages(){for(const start of starts){start();yield;}}
+ if(starts.length)jobs.push(inTurns(requestImages(),()=>true));
  const ready=Promise.all(jobs).then(()=>!disposed&&!errors.length);
  const api={cityArt,forge,ground:{...groundUniforms,season,snow,yearDay},geometries,materials,maps,aoTextures,ready,season,culture,country:ground,
   /** The colours of the place (place-look.js): soil, rock, water and leaf. */

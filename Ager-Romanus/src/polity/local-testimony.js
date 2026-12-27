@@ -46,6 +46,14 @@ const openings = {
 
 // Historical parallels, never a claim that Roman private law bound every community.
 const parallels = {
+  wine: ['A fair tasting needs both an open cellar and someone the two men trust.', 'This private bargain follows a model from an Italian farm.'],
+  flock: ['A single live lamb can change the price of a whole season’s yield. A milking tally may tell you when it was born.', 'This is a private agreement about the produce of a flock.'],
+  tiles: ['A roof can be priced by the tile. The number of corners on the ground tells you little about the amount of work overhead.', 'The parties have borrowed a rule from an Italian building contract.'],
+  water: ['A rope can leave as clear a mark as bad mortar. Who was allowed to draw from the tank?', 'The construction method is inferred.'],
+  cargo: ['Only the goods sacrificed for the common safety come under the bargain these two men made.', 'This is a private agreement. Local practice at the time is uncertain.'],
+  cloaks: ['A soldier can draw clothing from the army and also buy it privately. One charge does not necessarily explain the other.', 'The soldier in the story is a Roman citizen.'],
+  tithe: ['Sicilian growers must reckon with the men who bought the right to collect the tenth. Only the private bargain is yours to settle.', 'The clerk and his receipt are imagined.'],
+  offering: ['The family decides how to honour its vow. The two of them only ask who should pay for the second casting.', 'Local dedications and customs varied.'],
   boundary: ['A footpath and a cart road are different claims. Ask how wide a passage the witnesses actually remember.', 'The reconstructed Twelve Tables, table VII, give widths for a road.'],
   measure: ['A vessel can be filled level or heaped. Ask who saw the grain struck level at the sale.', 'Cato, On Agriculture 146, specifies whose weights and measures to use in an olive sale.'],
   cart: ['The oxen, wagon and driver can all come from different farms. Who took the risk on this journey?', 'Cato, On Agriculture 10–11, lists teams and carts among the equipment of a farm.'],
@@ -57,5 +65,47 @@ export const firstHearing = w => openings[w.constitution?.id]?.[0] ?? 'measure';
 export function localTestimony(w, kind) {
   const opening = openings[w.constitution?.id];
   const [text, source] = opening?.[0] === kind ? opening.slice(1) : parallels[kind];
-  return { text, source };
+  return { text: w.historyMode === 'counterfactual' && opening?.[0] === kind ? 'Historical background · ' + text : text, source };
+}
+
+// A second matter grows out of the local occupation or pressure of the opening.
+// Later the same people can be involved in other sorts of private business.
+const second = {
+  'cosa-197': 'water', 'cosa-218': 'cloaks',
+  'fregellae-209': 'cloaks', 'fregellae-177': 'offering',
+  'alba-303': 'flock', 'alba-209': 'cloaks', 'alba-167': 'tiles', 'alba-91': 'flock',
+  'paestum-273': 'offering', 'paestum-216': 'cloaks',
+  'brundisium-244': 'cargo', 'brundisium-200': 'cloaks',
+  'placentia-218': 'cloaks', 'placentia-190': 'tiles',
+  'aquileia-181': 'tiles', 'aquileia-169': 'cargo',
+  'carteia-171': 'cargo', 'ostia-240': 'cargo', 'ostia-240-harbour': 'cargo', 'ostia-218': 'cloaks',
+  'puteoli-194': 'cargo', 'puteoli-105': 'tiles', 'narbo-118': 'wine', 'narbo-45': 'tiles',
+  'carthage-122': 'water', 'carthage-44': 'tiles', 'corinth-44': 'cargo', 'sinope-45': 'cargo',
+  'lugdunum-43': 'tiles', 'tarraco-218': 'cloaks', 'tarraco-197': 'cargo',
+  'palma-123': 'cargo', 'agyrium-73': 'tithe',
+  'generated-greek': 'tithe', 'generated-post': 'cloaks', 'generated-guard': 'cargo',
+  'generated-caesarian': 'tiles', 'generated-mature': 'wine',
+  'generated-citizen': 'water', 'generated-latin': 'flock',
+};
+const shipping = /^(brundisium|aquileia|carteia|ostia|puteoli|narbo|carthage|corinth|sinope|tarraco|palma|generated-guard)-/;
+const votives = /^(cosa|fregellae|paestum|alba|puteoli|ostia|generated-(citizen|latin|mature))-/;
+export const ORIGINAL_HEARINGS = ['boundary', 'measure', 'cart', 'surety'];
+
+/** Use opening data only. Leaving a matter unanswered through a new year or
+ * a change of government must never give it a different answer. */
+export function hearingList(w) {
+  const id = w.constitution.id, year = w.startYearBCE;
+  const rural = year > 200 ? ['flock', 'water', 'wine', 'tiles'] : ['tiles', 'wine', 'water', 'flock'];
+  const first = firstHearing(w);
+  const local = [first, second[id] ?? rural[0]];
+  if (shipping.test(id + '-')) local.push('cargo');
+  if (votives.test(id + '-')) local.push('offering');
+  if (year <= 218 && year >= 190 && !id.startsWith('generated-greek')) local.push('cloaks');
+  if (id === 'generated-greek' || id === 'agyrium-73') local.push('tithe');
+  // Interleave rural trades with old creditors, neighbours and carriers.
+  const shift = (ORIGINAL_HEARINGS.indexOf(first) + 1) % ORIGINAL_HEARINGS.length;
+  for (let i = 0; i < rural.length; i++) {
+    local.push(ORIGINAL_HEARINGS[(shift + i) % ORIGINAL_HEARINGS.length], rural[i]);
+  }
+  return [...new Set(local)];
 }

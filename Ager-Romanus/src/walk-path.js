@@ -81,6 +81,7 @@ export function walkGround(map, definitions = null, options = {}) {
     return [x, z];
   }
   function nearest(x, z) {
+    if (!blocked(x, z)) return [x, z];
     x = Math.max(.3, Math.min(W - .3, x)); z = Math.max(.3, Math.min(H - .3, z));
     if (!blocked(x, z)) return [x, z];
     for (let r = .15; r < Math.max(W, H); r += .15)for (let k = 0, n = Math.ceil(r * 24); k < n; k++) {
@@ -99,8 +100,16 @@ export function walkGround(map, definitions = null, options = {}) {
     if (clear(from, goal)) return [from, goal];
     if (!free) { free = new Uint8Array(GW * GH); for (let i = 0; i < free.length; i++) { const c = centre(i); free[i] = blocked(c[0], c[1], BODY * 1.5) ? 0 : 1; } }
     let a = node(from), b = node(goal);
-    const open = g => { if (free[g]) return g; for (let r = 1; r < 6; r++)for (let dz = -r; dz <= r; dz++)for (let dx = -r; dx <= r; dx++) { const x = g % GW + dx, z = Math.floor(g / GW) + dz; if (x >= 0 && z >= 0 && x < GW && z < GH && free[z * GW + x]) return z * GW + x; } return -1; };
-    a = open(a); b = open(b); if (a < 0 || b < 0) return null;
+    // At a threshold the nearest free node may be on the far side of the wall.
+    const open = (g, end) => {
+      for (let r = 0; r < 6; r++) for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dz)) !== r) continue;
+        const x = g % GW + dx, z = Math.floor(g / GW) + dz, i = z * GW + x;
+        if (x >= 0 && z >= 0 && x < GW && z < GH && free[i] && clear(end, centre(i), BODY)) return i;
+      }
+      return -1;
+    };
+    a = open(a, from); b = open(b, goal); if (a < 0 || b < 0) return null;
     // A* over eight neighbours with a binary heap; corners are not cut.
     const cost = new Float32Array(GW * GH).fill(Infinity), came = new Int32Array(GW * GH).fill(-1), heap = [], bx = b % GW, bz = Math.floor(b / GW);
     const h = i => { const dx = Math.abs(i % GW - bx), dz = Math.abs(Math.floor(i / GW) - bz); return Math.max(dx, dz) + .4142 * Math.min(dx, dz); };
@@ -113,11 +122,14 @@ export function walkGround(map, definitions = null, options = {}) {
       for (let dz = -1; dz <= 1; dz++)for (let dx = -1; dx <= 1; dx++) {
         if (!dx && !dz) continue; const u = x + dx, v = z + dz; if (u < 0 || v < 0 || u >= GW || v >= GH) continue;
         const j = v * GW + u; if (!free[j] || (dx && dz && (!free[z * GW + u] || !free[v * GW + x]))) continue;
-        const c = cost[i] + (dx && dz ? 1.4142 : 1); if (c < cost[j]) { cost[j] = c; came[j] = i; push(j, c + h(j)); }
+        // A post or fence can stand between two free nodes. Validate each
+        // improving edge before relying on it, including adjacent grid cells.
+        const c = Math.fround(cost[i] + (dx && dz ? 1.4142 : 1));
+        if (c < cost[j] && clear(centre(i), centre(j), BODY)) { cost[j] = c; came[j] = i; push(j, c + h(j)); }
       }
     }
     if (!found) return null;
-    const raw = [goal]; for (let i = b; i !== a && i >= 0; i = came[i])raw.push(centre(i)); raw.push(from); raw.reverse();
+    const raw = [goal]; for (let i = b; i >= 0; i = came[i]) raw.push(centre(i)); raw.push(from); raw.reverse();
     const path = [raw[0]]; let at = 0;
     while (at < raw.length - 1) { let next = raw.length - 1; while (next > at + 1 && !clear(raw[at], raw[next])) next--; path.push(raw[next]); at = next; }
     return path;

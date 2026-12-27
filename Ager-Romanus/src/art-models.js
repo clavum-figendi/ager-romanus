@@ -5,9 +5,20 @@ import { looseBytes } from './loose-data.js';
 export const { models, textures } = pack;
 const at = pack.packed; let bytes = null, coming = null;
 export const modelsReady = () => at === undefined || bytes !== null;
+// The pack uses raw DEFLATE. Prefer native asynchronous expansion over
+// spending a frame inflating the entire model catalogue on the UI thread.
+async function unpack(data) {
+  if (typeof DecompressionStream === 'function') {
+    try {
+      const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+      return new Uint8Array(await new Response(stream).arrayBuffer());
+    } catch { /* Older engines support only the zlib container. */ }
+  }
+  return inflateSync(data);
+}
 export function loadModels(priority) {
   if (modelsReady()) return Promise.resolve();
-  return coming ??= looseBytes(at, priority).then(b => { bytes = inflateSync(b); }).finally(() => { coming = null; });
+  return coming ??= looseBytes(at, priority).then(unpack).then(b => { bytes = b; }).finally(() => { coming = null; });
 }
 /** One list of numbers of a model: base64 text in the sources, `[offset, length]` in the file. */
 export function numbers(ref, Type) {

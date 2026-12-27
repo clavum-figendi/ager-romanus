@@ -89,9 +89,19 @@ function ranges(map,list){
    const colour=range.tone.map((c,i)=>{const lit=(c*(1-wood)+[.2,.27,.13][i]*wood)*shade*(1-snowy)+SNOW[i]*snowy*(back?.8:1);return lit*(1-haze)+FAIR[i]*haze;});
    return [x,y+.05,z,...colour,row?1:0];
   };
-  for(const back of [false,true])for(let s=0;s<STEPS;s++)for(let row=0;row<ROWS.length-1;row++){
-   const quad=[vertex(s/STEPS,row,back),vertex((s+1)/STEPS,row,back),vertex(s/STEPS,row+1,back),vertex((s+1)/STEPS,row+1,back)];
-   for(const k of [0,2,1,1,2,3]){positions.push(...quad[k].slice(0,3));colors.push(...quad[k].slice(3));}
+  // Neighbouring facets share corners. Keep the two columns at the current
+  // step so the same ridge and colour are sampled once per vertex.
+  for(const back of [false,true]){
+   let left=ROWS.map((_,row)=>vertex(0,row,back));
+   for(let s=0;s<STEPS;s++){
+    const right=ROWS.map((_,row)=>vertex((s+1)/STEPS,row,back));
+    for(let row=0;row<ROWS.length-1;row++){
+     for(const v of [left[row],left[row+1],right[row],right[row],left[row+1],right[row+1]]){
+      positions.push(v[0],v[1],v[2]);colors.push(v[3],v[4],v[5],v[6]);
+     }
+    }
+    left=right;
+   }
   }
  });
  if(!positions.length)return null;

@@ -6,8 +6,9 @@ import { forecast, opinion } from './polity/decrees.js';
 import { PURPOSES } from './polity/purposes.js';
 import { VIEWS } from './polity/voices.js';
 import { suggested } from './polity-ui.js';
-import { meetingPlace, people, company, houseWithRoom } from './visit-ui.js';
-import { happenings, meetAt } from './happenings.js';
+import { meetingPlace, people, company } from './visit-ui.js';
+import { hearingView } from './polity/hearing.js';
+import { doorOf, happenings, meetAt, venueTile } from './happenings.js';
 import { ownHouse } from './interior-plan.js';
 import { figureStyle } from './interior-figures.js';
 import { portraitSubject } from './face-picture.js';
@@ -15,7 +16,7 @@ import { mannersOf } from './local-life.js';
 import { shown } from './settlement-world-ui.js';
 
 const places = {
-  gate: 'The road out', forum: 'The square', home: 'The houses', field: 'The fields',
+  gate: 'The road out', forum: 'The square', home: 'The houses', own: 'Your door', field: 'The fields',
   temple: 'The sanctuary', market: 'The stalls', workshop: 'The workshops', granary: 'The store',
   country: 'Beyond the town', quay: 'The landing', bank: 'The bank'
 };
@@ -39,10 +40,21 @@ function hearing(w, c) {
     v.options.map(o => choice(matterOrder(c, mine ? 'decide' : 'write', o.id), o.label,
       [o.present && 'Only in person', o.text, !c.seen && 'One part of the day'].filter(Boolean).join(' · ')));
   return [{
-    id: c.id, step: c.step, title: v.title, where: meetingPlace(c, v), place: v.place ?? c.place,
+    id: c.id, step: c.step, title: v.title, where: atHome(c) ? 'own' : meetingPlace(c, v), place: c.kind === 'petition' ? null : v.place ?? c.place,
     kind: mine ? 'A hearing' : 'A word in favour', due: c.due, named: people(w, c),
     text: v.text, source: v.source, notes, choices, fallback: mine && v.fallback, warning: !mine &&
       `${ownerName(w, c.owner)} will decide. ${look ? 'A word in person carries more weight.' : c.seen ? 'Speak for a course.' : 'Send word for a course.'}`
+  }];
+}
+
+// This stop calls the same hearing scene as the desk, with the same parties.
+function privateHearing(w) {
+  const page = hearingView(w);
+  if (!page || ['wait', 'end'].includes(page.stage)) return [];
+  const named = (page.parties ?? []).map(p => personOf(w, p.id)).filter(p => p?.where === 'town');
+  return [{
+    id: 'private-hearing', step: page.kind, where: page.venue ?? 'own', place: page.venueLabel ?? page.place,
+    kind: 'A private hearing', title: page.title, named, private: true, choices: page.choices
   }];
 }
 
@@ -102,17 +114,37 @@ function governed(w) {
   const votes = w.constitution.motions.flatMap(m => lobby(w, m));
   const proposals = suggested(w).map(offer => proposal(w, offer));
   const booked = w.agenda.filter(a => a.person === you(w) && a.day > w.day && a.order);
-  return [...cases, ...votes, ...proposals].filter(s => s.choices.length && !booked.some(a => sameBusiness(a.order, s.choices[0].command)));
+  return [...cases, ...privateHearing(w), ...votes, ...proposals].filter(s => s.choices.length && !booked.some(a => sameBusiness(a.order, s.choices[0].command)));
 }
 
 export function roundStops(w) {
   return (w.constitution ? governed(w) : legacy(w)).map(s => ({ ...s, place: s.place ?? places[s.where] ?? 'The square' }));
 }
 
+/** Entering the right building is as good as reaching the party outside it.
+ * The next private matter can have a different venue despite sharing a UI. */
+export function atVenue(w, defs, id, at, last) {
+  if (!at || at.raised || !id) return false;
+  const inside = at.indoors;
+  const current = id === 'private-hearing' ? hearingView(w) : null;
+  if (id === 'private-hearing' && (!current || ['wait', 'end'].includes(current.stage))) return false;
+  if (inside) {
+    const c = !current && w.desk?.cases.find(c => c.id === id && c.state !== 'settled');
+    const room = current?.venue ?? (c && (atHome(c) ? 'own' : meetingPlace(c, view(w, c))));
+    if (room === 'own') return inside.tile === ownHouse(w, defs);
+    return !!inside.type && ({ temple: 'templum', granary: 'horreum' })[room] === inside.type &&
+      inside.tile === venueTile(w, defs, room);
+  }
+  if (last?.id !== id) return false;
+  if (current && (current.kind !== last.step || current.venue !== last.where)) return false;
+  if (w.desk?.cases.some(c => c.id === id && (c.step !== last.step || c.state === 'settled'))) return false;
+  return Math.hypot(last.target.x - at.x, last.target.z - at.z) <= .45;
+}
+
 /** A meeting on foot has to be in this town. Where the destination is missing,
  * meet its people in the square. A caller waits at our own door. */
 export function gathering(w, definitions, stop) {
-  const home = stop.where === 'own' && w.constitution ? houseWithRoom(w, definitions, ownHouse(w, definitions)) : null;
+  const home = stop.where === 'own' ? ownHouse(w, definitions) : null;
   const where = stop.where === 'own' ? home === null ? 'forum' : 'home' : stop.where;
   const people = company(w, stop.named), manner = mannersOf(w);
   const guests = stop.named.map(p => figureStyle(w.seed, manner, portraitSubject(w, p)));
@@ -129,16 +161,43 @@ export function approach(h) {
   return { x: h.x + x * (out + .24), z: h.z + z * (out + .24), faceX: h.x + x * out, faceZ: h.z + z * out };
 }
 
+/** Keep a front door at the correct address even in a dense block.
+ * The side or rear yard sometimes has more room than the street. */
+const sides = [0, 1, -1, 2, .5, -.5, 1.5, -1.5];
+export function parcelApproach(w, defs, tile, g, start) {
+  const lot = w.map.tiles[tile]; if (!lot) return null;
+  const half = defs[lot.building?.type]?.footprint === 2 ? 1 : .5;
+  const faceX = lot.x + half, faceZ = lot.y + half;
+  const side = lot.building ? doorOf(w.map, lot).turn : Math.atan2(start.x - faceX, start.z - faceZ);
+  for (const distance of [half + .32, half + .11, half + .53]) for (const turn of sides) {
+    const angle = side + turn * Math.PI / 2;
+    const x = faceX + Math.sin(angle) * distance, z = faceZ + Math.cos(angle) * distance;
+    if (!g.blocked(x, z, .065) && g.route([start.x, start.z], [x, z])) return { x, z, faceX, faceZ };
+  }
+  return null;
+}
+
 /** When the gate is obstructed, or there is no quay or field, receive
- * the delegation on open ground in the square. No actor belongs in a wall. */
+ * the delegation on open ground in the square. Mark the actual rendezvous.
+ * Pin it while the walker is en route so a new day cannot move the party. */
 export function arrangeMeeting(w, defs, stop, ground) {
   const scene = gathering(w, defs, stop);
-  for (const setting of [scene, { ...scene, where: 'forum', tile: null }]) {
+  const square = { ...scene, where: 'forum', tile: null };
+  const missing = scene.where === 'quay' && venueTile(w, defs, 'quay') === null;
+  for (const setting of missing ? [square] : [scene, square]) {
     meetAt(setting);
     const h = happenings(w, defs).find(a => a.scene === 'meeting');
     if (!h) continue;
-    const target = approach(h), { x, z, faceX, faceZ } = target;
-    if (!ground.blocked(x, z) && !ground.blocked(faceX, faceZ, .13) && ground.clear([x, z], [faceX, faceZ])) return target;
+    for (const side of h.where === 'home' ? sides : [0]) {
+      const fixed = { x: h.x, z: h.z, turn: h.turn + side * Math.PI / 2, tile: h.tile };
+      const target = approach({ ...fixed, where: h.where }), { x, z, faceX, faceZ } = target;
+      if (ground.blocked(x, z) || ground.blocked(faceX, faceZ, .13) || !ground.clear([x, z], [faceX, faceZ])) continue;
+      meetAt({ ...setting, fixed });
+      if (stop.where !== 'forum' && (h.where === 'forum' ||
+          ['market', 'workshop', 'temple', 'granary'].includes(h.where) && h.tile === venueTile(w, defs, 'forum')))
+        target.place = 'Delegation at the square';
+      return target;
+    }
   }
   meetAt(null);
   return null;

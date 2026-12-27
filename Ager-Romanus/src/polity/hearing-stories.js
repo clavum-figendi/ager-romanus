@@ -1,11 +1,14 @@
+import { TRADES } from './hearing-trades.js';
+
 // Each pair of findings is ordered like the two parties. The facts are fixed at campaign creation.
 // A witness may be self-serving. The physical evidence and the independent account agree.
 export const HEARINGS = Object.freeze({
   boundary: {
+    venue: 'field', art: ['lesson-4', 'farm', 'generated-colony'],
     title: 'The path under the fig tree', heading: 'A hedge across the road', place: 'The farm track',
     source: 'Cato, On Agriculture 149, on stating the bounds of pasture.',
     parties: [['new', 'tenants', 'smallholders'], ['earlier']],
-    opening: (a, b) => `${a} brings a cut length of thorn hedge to your door. “He’s closed the lower path. How do I get my cart out?” ${b} says the old way was always uphill, through the gate. Both will take your word on it.`,
+    opening: (a, b) => `${a} meets you by the track with a cut length of thorn hedge. “He’s closed the lower path. How do I get my cart out?” ${b} says the old way was always uphill, through the gate. Both will take your word on it.`,
     witness: ['“I followed the ruts last week. A low branch caught my load. Feel what it did to my cheek.”', '“Go and look at the holes for the gateposts. I’ll show you where my grandfather set the stones.”'],
     tell: ['He scratches the curve of the wheel ruts in the dust with his stick.', 'He gets up to show you the width of the gate with his hands.'],
     doubt: ['He has described the turn twice now, each time in a different direction.', 'Asked if he has seen a cart go through that gate, he talks about donkeys.'],
@@ -23,6 +26,7 @@ export const HEARINGS = Object.freeze({
     epilogue: 'The first cart back brings the men their bread. There is a place to pass on the bend now.',
   },
   measure: {
+    venue: 'market', female: 0, art: ['granary', 'threshingfloor', 'market'],
     title: 'Seven measures for eight', heading: 'The dealer or the sack?', place: 'The grain stall',
     source: 'Cato, On Agriculture 136, on dividing grain by measure.',
     parties: [['women'], ['traders']],
@@ -44,10 +48,11 @@ export const HEARINGS = Object.freeze({
     epilogue: 'A child can now tell a short measure at a glance. Children crowd round the stalls.',
   },
   cart: {
+    venue: 'gate', art: ['office', 'road', 'market'],
     title: 'A wheel in the dust', heading: 'Two pieces of an axle', place: 'The carriers’ yard',
     source: 'Cato, On Agriculture 144, on assessing damage under a contract.',
     parties: [['labourers'], ['traders']],
-    opening: (a, b) => `The axle snapped at a bend in the road. ${a}, the driver, says ${b} put six extra sacks on top of the agreed load. The contractor says the axle was already cracked. Both have put the broken ends on your table.`,
+    opening: (a, b) => `The axle snapped at a bend in the road. ${a}, the driver, says ${b} put six extra sacks on top of the agreed load. The contractor says the axle was already cracked. They lay the broken ends on a bench by the gate.`,
     witness: ['“Ask the man who tied the ropes. He stood on my shoulders to reach the top.”', '“Listen to the sound when I tap it. My boy heard that rattle before the first sack went on.”'],
     tell: ['He knows who tied the ropes and offers to take you there.', 'He shows you an old splinter he pulled from the axle at the yard.'],
     doubt: ['He cannot remember who tied the ropes.', 'When you ask to see the boy, he says the boy was away.'],
@@ -65,6 +70,7 @@ export const HEARINGS = Object.freeze({
     epilogue: 'Next time a wheel comes off, the team is back on the road by noon. Your mark is on the wood.',
   },
   surety: {
+    venue: 'own', art: ['census', 'households', 'patron-heir'],
     title: 'One seal, two debts', heading: 'A name rubbed out', place: 'Your doorway',
     source: 'Cato, On Agriculture 146, on giving security for payment.',
     parties: [['freed'], ['traders']],
@@ -85,4 +91,5 @@ export const HEARINGS = Object.freeze({
     benefit: 'Pay a scribe to copy agreements',
     epilogue: 'Both sides go home with a copy. For the first time the scribe has more work than the lender.',
   },
+  ...TRADES,
 });

@@ -1,3 +1,4 @@
+import { INQUEST_ORDER } from './inquest.js';
 import { civicEngine } from '../civic-engine.js';
 // The government of a town as the simulation sees it: one place to begin it, one step a day, one gate for every order.
 import { tally } from '../number-words.js';
@@ -241,7 +242,23 @@ function siteIssue(w, c) {
 export const siteFree = (w, place) => whole(w, () => { const issue = core.validate(w, { type: 'build', ...place }); return issue && !['FUNDS', 'RESOURCES', 'LABOR'].includes(issue.code) ? issue : null; });
 export const ORDERS = {
   ...deskOrders,
+  // Passage of an hour is an explicit journal entry. It cannot reserve a
+  // future appointment, undo a commitment or change somebody else's day.
+  'polity.elapsed': {
+    syntax: c => keys(c, 2) && int(c.through, 1, 4),
+    parts: () => 0,
+    issue: (w, c) => {
+      const me = you(w), next = slot(w, me, w.day, 1);
+      return !inTown(w, me) || next < 0 || next >= c.through ? no('NO_TIME', 'Those hours have already passed.') : null;
+    },
+    run(w, c) {
+      const me = you(w);
+      for (let next; (next = slot(w, me, w.day, 1)) >= 0 && next < c.through; )
+        book(w, me, w.day, 1, c.type);
+    },
+  },
   'polity.hearing': HEARING_ORDER,
+  'polity.inquest': INQUEST_ORDER,
   'polity.propose': { syntax: c => terms(c, 5), parts: () => 1, issue: (w, c) => proposalIssue(w, you(w), motionTerms(c)) ?? siteIssue(w, c), run: (w, c, ctx) => propose(w, you(w), motionTerms(c), ctx) },
   // Somebody with the right to propose may be asked to bring it.
   'polity.ask': {

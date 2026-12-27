@@ -4,7 +4,7 @@
 
 Two neighbours voluntarily accept a household’s word in a dispute. The player’s standing and personal ties matter even without office. Public power over land, prosecutions and the treasury stays with the bodies named in the town’s constitution.
 
-The following passages were checked in the [Latin text of Cato’s *On Agriculture*](https://www.thelatinlibrary.com/cato/cato.agri.html). They describe Italian estate practice in the second century BCE. Their use in other periods and communities is by analogy.
+Section numbers alone refer to the [Latin text of Cato’s *On Agriculture*](https://www.thelatinlibrary.com/cato/cato.agri.html), checked for these contracts. Cato describes Italian estate practice in the second century BCE. The stories use his examples by analogy in other periods and communities.
 
 | Dispute | Ancient parallel | Invented for play |
 | --- | --- | --- |
@@ -12,8 +12,22 @@ The following passages were checked in the [Latin text of Cato’s *On Agricultu
 | Seven measures for eight | §136 specifies how to divide a crop using a grain measure. | A short sale, a false bottom and a torn sack. |
 | A wheel in the dust | §144 allows a fair assessment of damage under a harvesting contract. | The carter, the load limit and the broken axle. |
 | One seal, two debts | §146 provides for security in a sale of standing olives. | A freed trader’s guarantee and the disputed second loan. |
+| The third tasting | §148 lets a buyer taste wine within three days and gives extra time for the seller’s delay. | A locked cellar and a marked cup. |
+| A night in the fold | §150 counts a lamb after a day and a night of life. | A disputed birth, a milking tally and a payment in cheese. |
+| Half a roof | §14 counts two tiles each missing a quarter as one when pricing a roof. | A rejected load and corners set aside for a drain. |
+| The falling waterline | Vitruvius, *On Architecture* 8.6.14–15, describes cistern construction much later than most openings. | The private warranty, the night watch and the neighbours’ jars. |
+| What went overboard | *Digest* 14.2.1 gives a much later Roman formulation of sharing losses from jettison. | The owners agree in advance to share certain risks. Local rules at the time are uncertain. |
+| The cloak on the roll | Polybius 6.39 describes deductions for clothing from a Roman soldier’s pay. | A private seller’s second bill. The family has no authority over the army account. |
+| The tenth behind the door | Cicero, *Against Verres* 2.3.67–74, alleges abuses in collecting the Sicilian tithe at Agyrium. | A duplicate credit, a carrier and a label on a potsherd. The collector’s demand stands. |
+| Two feet of clay | The sanctuary of Aesculapius at Fregellae has yielded anatomical terracotta votives. | The order placed by a family, its vow and the faulty firing. The local sanctuary and rite can differ. |
 
-The historical note in each opening gives the local context and its source. In the seven generated settings it gives a comparison. The speakers, clues, outcomes, costs and eight-day return are fictional. No surviving record is claimed for any of the four disputes. The interval is a game rule even where a Roman market cycle would be inappropriate.
+The historical note in each opening gives the local context and its source. In the seven generated settings it gives a comparison. Each town has eight to eleven of the twelve disputes. The landing, cloak, offering and tithe stories depend on trade routes, recruitment, Italian votive practice and Sicilian taxation respectively. The other households can trade goods of the same kinds across the Mediterranean.
+
+The speakers, clues, private agreements and outcomes are fictional. In eight disputes a specific observation or witness can bring the families to an agreement. None of the sources prescribes such a procedure. Time costs, fees, the three to twelve days before a return and the thirty days between matters are game rules. They imply no uniform market cycle or court calendar.
+
+## Household grain accounts
+
+The four consignments use a common unit so a player can compare quantities even at a Greek city or a Spanish supply base. Sixteen *sextarii* to a *modius* follows Roman metrology, described later by Volusius Maecianus in the *Distributio*. Varro, *On Agriculture* 1.57, discusses ways to store grain. The vessels, amounts, storage problems, suppliers and dispatch records in this investigation are invented. The clerk uses the local district name as a reference. A household gives its finding about a private purchase. No public grain is recovered and the player acquires no public office.
 
 ## Added in 4.6.0
 

@@ -349,8 +349,29 @@ export function createWalk(host) {
     camera.updateProjectionMatrix();
   }
 
+  // Street sky, moon and stars are a separate display pass. Issue the
+  // links at street entry so keys and route following need not wait for
+  // the first frame to compile the entire sky synchronously.
+  let preparing, started = false;
+  function prepareStreet() {
+    if (started) return;
+    started = true;
+    setStars(campaignYear(host.world));
+    const previous = webgl.getRenderTarget();
+    try {
+      webgl.setRenderTarget(null);
+      const ready = preparing = Promise.all([webgl.compileAsync(quad, camera),
+        webgl.compileAsync(heavens, camera), host.linked()]);
+      const done = () => {
+        if (preparing === ready) preparing = null;
+        if (active && !host.destroyed) host.dirty = true;
+      };
+      ready.then(done, done);
+    } finally { webgl.setRenderTarget(previous); }
+  }
   const api = {
     camera, survey,
+    get preparing() { return !!preparing; },
     get active() { return active; },
     /** Sets the walker down: at a point of the map if one is given and can be stood on, else in the street by the forum. */
     enter(at = null) {
@@ -359,10 +380,10 @@ export function createWalk(host) {
       if (!spot) { const a = arrival(host.world.map, host.definitions, g); if (!a) { disposeOutland(); return false; } spot = [a.x, a.z]; heading ??= a.heading; }
       // Set down beside a parcel, the walker faces it.
       else if (heading === undefined && Math.hypot(at.x - spot[0], at.z - spot[1]) > .05) heading = Math.atan2(at.x - spot[0], at.z - spot[1]);
-      Object.assign(state, { x: spot[0], z: spot[1], heading: heading ?? 0, pitch: 0, height: EYE, path: null, stride: 0, clock: undefined }); keys.clear();
+      Object.assign(state, { x: spot[0], z: spot[1], heading: heading ?? 0, pitch: at?.pitch ?? 0, height: at?.height ?? EYE, path: null, stride: 0, clock: undefined }); keys.clear();
       active = true; fog = { near: host.scene.fog.near, far: host.scene.fog.far }; host.scene.fog.near = 1e5; host.scene.fog.far = 2e5;
       hidden = (host.horizon?.group.children ?? []).filter(c => c.name === 'mist'); for (const c of hidden) c.visible = false;
-      buildOutland(); resize(); place(); return true;
+      buildOutland(); resize(); place(); prepareStreet(); return true;
     },
     leave() {
       if (!active) return; active = false; keys.clear(); state.path = null;
@@ -390,10 +411,17 @@ export function createWalk(host) {
     /** A local guide uses the same ground as a click. A movement key or a fresh click takes over. */
     routeTo(x, z, guided = false) {
       const path = footing().route([state.x, state.z], [x, z]); if (!path || path.length < 2) return false;
-      state.path = path.slice(1); state.guided = guided; host.dirty = true; return true;
+      state.path = path.slice(1); state.guided = guided; state.hurry = false; state.clock = performance.now(); host.dirty = true; return true;
     },
     get guided() { return !!(state.path && state.guided); },
     get ground() { return footing(); },
+    hurry(on) { state.hurry = on; },
+    get remaining() {
+      if (!state.path) return 0;
+      let x = state.x, z = state.z, distance = 0;
+      for (const [u, v] of state.path) { distance += Math.hypot(u - x, v - z); x = u; z = v; }
+      return distance;
+    },
     stopGuide() { if (state.guided) state.path = null; },
     /** Moves the walker for a frame of `dt` seconds; true while there is motion to draw. */
     update() {
@@ -420,8 +448,19 @@ export function createWalk(host) {
           state.path = null;
         }
       } else if (state.path?.length) {
-        const [tx, tz] = state.path[0], d = Math.hypot(tx - state.x, tz - state.z), stepLength = (state.guided ? Math.max(pace, .95) : pace) * dt;
-        if (d <= stepLength) { dx = tx - state.x; dz = tz - state.z; state.path.shift(); if (!state.path.length) state.path = null; }
+        if (state.guided && state.height > EYE) {
+          state.height = Math.max(EYE, state.height - 3 * dt);
+          moved = true;
+        }
+        // The faster view follows every bend, with the same collision checks.
+        // A short cap keeps even a slow machine from skipping over a street.
+        const [tx, tz] = state.path[0], d = Math.hypot(tx - state.x, tz - state.z);
+        const stepLength = state.guided ? Math.min(.38, (state.hurry ? 3.8 : Math.max(.95, keys.has('run') ? RUN : 0)) * dt) : pace * dt;
+        if (d <= stepLength) {
+          dx = tx - state.x; dz = tz - state.z;
+          if (!state.guided || state.path.length > 1 || state.height === EYE) state.path.shift();
+          if (!state.path.length) state.path = null;
+        }
         else { dx = (tx - state.x) / d * stepLength; dz = (tz - state.z) / d * stepLength; }
         // The head comes round to the way being walked.
         const want = Math.atan2(tx - state.x, tz - state.z), delta = Math.atan2(Math.sin(want - state.heading), Math.cos(want - state.heading));
@@ -448,7 +487,7 @@ export function createWalk(host) {
     sight(reach) { return { x: state.x, z: state.z, dx: Math.sin(state.heading), dz: Math.cos(state.heading), reach }; },
     /** Where the walker stands, for the header, the sound and anything that wants to follow. */
     info() {
-      return { x: state.x, z: state.z, heading: state.heading, height: state.height, raised: state.height > EYE * 1.5, facing: facing(state.heading), place: host.world ? standingAt(host.world, host.definitions, state.x, state.z) : '', walking: state.moving };
+      return { x: state.x, z: state.z, heading: state.heading, pitch: state.pitch, height: state.height, raised: state.height > EYE * 1.5, facing: facing(state.heading), place: host.world ? standingAt(host.world, host.definitions, state.x, state.z) : '', walking: state.moving };
     },
     /** One frame: shadows, the scene through the walker's eyes, the lighting and sky, then stars, moon and lamps. */
     draw() {

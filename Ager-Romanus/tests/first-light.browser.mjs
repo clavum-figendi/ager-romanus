@@ -73,6 +73,27 @@ try {
     await click('.hearing-book summary');
     assert.match(await page.locator('.hearing-book').innerText(), /Seven measures for eight/);
     await fits('dialog.hearing');
+    // Let the next family arrive without leaving the hearing. The archive
+    // survives the change, and an independent witness can open a fourth offer.
+    const tomorrow = page.locator('.hearing [data-clock=next]');
+    for (let day = 0; day < 29; day++) await tomorrow.evaluate(b => b.click());
+    assert.equal(await page.locator('#hearing-title').textContent(), 'Seven measures for eight');
+    await tomorrow.click();
+    assert.equal(await page.locator('#hearing-title').textContent(), 'The tenth behind the door');
+    await click('[data-hear="0"]');
+    await click('[data-hear="1"]');
+    assert.equal(await page.locator('[data-hear]').count(), 4);
+    await fits('dialog.hearing');
+    await click('[data-hear="3"]');
+    const cases = await page.evaluate(() => __AGER__.snapshot().constitution.hearings);
+    assert.equal(cases[0].closed, 8);
+    assert.equal(cases[1].plea, 'accord');
+    assert.equal(cases[1].kind, 'tithe');
+    for (let day = 38; day < cases[1].due; day++) await tomorrow.evaluate(b => b.click());
+    await click('[data-hear="2"]');
+    assert.equal(await page.locator('.hearing-book summary').count(), 2);
+    assert.match(await page.locator('.hearing-book').innerText(), /Agreement/);
+    assert.match(await page.locator('.hearing-book').innerText(), /Seven measures for eight/);
     await page.keyboard.press('Escape');
     await page.waitForSelector('dialog.hearing', {state:'detached'});
     await page.close();

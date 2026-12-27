@@ -23,6 +23,9 @@ body.on-rounds .walk-bar { background:#102823ed; box-shadow:0 6px 20px #0007,ins
 #rounds .round-hours { display:flex; align-items:center; gap:8px; margin-left:auto; color:var(--soft); font-size:max(.88em,var(--least)) }
 #rounds .round-hours i { display:inline-block; width:6px; height:12px; margin-right:2px; background:#fff6dc27; transform:skew(-12deg) }
 #rounds .round-hours .free { background:var(--gold) }
+#rounds [data-business-clock] { margin:0; border:0; border-radius:0; border-bottom:1px solid var(--line); padding:5px 10px 5px 16px; background:#0b211d70; color:var(--soft) }
+#rounds [data-clock] { background:#ffedd60a; border:1px solid var(--line); color:#ffedc8 }
+#rounds [data-clock]:hover { background:#ffedd621; border-color:var(--gold) }
 #rounds section { padding:16px 18px 18px }
 #rounds h2 { font:600 1.65em/1.14 var(--display); margin:0 0 6px; color:#fff3d4 }
 #rounds p { margin:10px 0 }
@@ -41,8 +44,8 @@ body.on-rounds .walk-bar { background:#102823ed; box-shadow:0 6px 20px #0007,ins
 #rounds .pl-do { display:grid; gap:3px }
 #rounds .pl-do button.secondary, #rounds .round-side button { color:#ffedc8; background:#ffedd60a; border:1px solid var(--line); width:100%; white-space:normal; height:auto; padding:10px 12px; box-shadow:none }
 #rounds .pl-do button.secondary:hover, #rounds .round-side button:hover { background:#ffedd621; border-color:var(--gold) }
-#rounds .pl-do:only-child button.secondary:not([aria-disabled]), #rounds .round-side button[aria-pressed="true"], #rounds .round-side [data-round="arrive"] { background:var(--gold); color:#132720 }
-#rounds .pl-do:only-child button.secondary:hover, #rounds .round-side [data-round="arrive"]:hover { background:#ffdd9e; color:#142a25 }
+#rounds .pl-do:only-child button.secondary:not([aria-disabled]), #rounds .round-side button[aria-pressed="true"], #rounds .round-side [data-round="pace"] { background:var(--gold); color:#132720 }
+#rounds .pl-do:only-child button.secondary:hover, #rounds .round-side [data-round="pace"]:hover { background:#ffdd9e; color:#142a25 }
 #rounds .pl-do .why-line { font-size:1em; padding:0; min-height:0; color:#ebc89a }
 #rounds .round-side { display:flex; gap:6px; margin:12px 0 6px }
 #rounds .round-side button { text-align:center }
