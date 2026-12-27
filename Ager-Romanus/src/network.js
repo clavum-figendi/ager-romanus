@@ -7,10 +7,26 @@ import {randomBytes,createHash,timingSafeEqual} from 'node:crypto';
 import {createWorld,advance,command,stateHash,validateWorld,loadWorld,saveWorld} from './sim.js';
 import {VERSION,CONTENT_HASH,getContent} from './content.js';
 import {planRoute,edgeAvailable} from './transport-graph.js';
-import {readObservations} from './society-information.js';
 
 export const NETWORK_COMPATIBILITY = Object.freeze({protocol:1,version:VERSION,contentHash:CONTENT_HASH});
 const copy=x=>JSON.parse(JSON.stringify(x));
+// Only the most recently received estimate for each subject is visible.
+function redactNeighbors(city){
+ for(const n of city.neighbors){
+  const latest={grain:null,price:null,population:null};
+  for(const o of city.society.observations){
+   if(o.neighbor!==n.id||!Object.hasOwn(latest,o.subject))continue;
+   const prev=latest[o.subject];
+   if(!prev||o.receivedDay>prev.receivedDay||o.receivedDay===prev.receivedDay&&o.id>prev.id)latest[o.subject]=o;
+  }
+  n.grain=latest.grain?.estimate??0;
+  n.price=Math.max(1,latest.price?.estimate??100);
+  n.population=latest.population?.estimate??0;
+  n.trust=city.society.relations.find(r=>r.neighbor===n.id)?.trust??0;
+  n.wealth=0;
+  n.memories=[];
+ }
+}
 const integer=(v,min=0,max=1000000000)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
 const failure=(code,message)=>({ok:false,code,message});
 const digest=x=>createHash('sha256').update(x).digest('hex');
@@ -101,7 +117,7 @@ export class CampaignServer{
   const routes=[];for(let a=0;a<slots;a++)for(let b=a+1;b<slots;b++)routes.push({id:routes.length,owner:'region',endpoints:[a,b],capacity:1000,travelDays:6,type:'road',closedUntil:0,seasonStart:0,seasonEnd:359});
   const city=administrations[0].city;
   this.#state={...NETWORK_COMPATIBILITY,contentHash:getContent(city).hash,format:'ager-romanus-region',regionVersion:2,day:0,paused:true,speed:1,host:0,administrations,routes,contracts:[],nextContract:0,sharedNeighbors,initialSharedGrain:sharedNeighbors.reduce((n,x)=>n+x.grain,0),freightSpent:0,conditions:conditionsFor(city),origin:{seed,slots,options:copy(city.options),content:getContent(city)},journal:[],checkpoints:[]};
-  const encoded=copy(this.#state);for(const a of encoded.administrations)delete a.city.content;
+  const encoded={...this.#state,administrations:administrations.map(a=>({...a,city:{...a.city,content:undefined}}))};
   if(Buffer.byteLength(JSON.stringify(encoded))>8000000)throw new Error('Initial region exceeds the 8 MB content/state budget; use fewer slots or a smaller local profile');
  }
  compatibility(){const s=this.#state,rules=s.administrations[0].city.options.rules;return {protocol:s.protocol,version:s.version,contentHash:s.contentHash,...(rules?{rules}:{})};}
@@ -127,7 +143,7 @@ export class CampaignServer{
   const city=result.own.city;
   // Own administrative state is available; true NPC stocks/finances are not.
   // Observations are already delayed/noisy in the society information model.
-  if(city.society){const observations=readObservations(city);for(const n of city.neighbors){for(const key of ['grain','price','population']){const o=observations.filter(o=>o.neighbor===n.id&&o.subject===key).sort((a,b)=>b.receivedDay-a.receivedDay||b.id-a.id)[0];n[key]=o?.estimate??(key==='price'?100:0);}n.price=Math.max(1,n.price);n.trust=city.society.relations.find(r=>r.neighbor===n.id)?.trust??0;n.wealth=0;n.memories=[];}}
+  if(city.society)redactNeighbors(city);
   return result;
  }
  command(token,cmd){

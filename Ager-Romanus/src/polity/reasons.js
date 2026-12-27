@@ -7,23 +7,31 @@ import { HOUSE, holds, officesOf, personOf, recordOf, rights, AFFAIRS, you } fro
 const SMALL = Object.freeze({ name: 1, rome: 1, patron: 1, service: 1 }), TIE = 5, KEPT = 6, TIES = 48, PER_EVENT = 4;
 /** What is being measured now, innermost last: a cause inside a cause takes its share first. */
 const open = [];
-function measure(w) {
-  const me = you(w), { influence, friends } = w.settlement.realm.rome, m = new Map([['rome', influence], ['patron', friends[0].favour], ['service', w.constitution.service]]), p = personOf(w, me);
-  if (p) m.set('name', p.standing); for (const x of w.people) if (x.household !== HOUSE) m.set(x.id, x.ties[HOUSE] ?? 0);
-  return { me, m };
+function visit(w,me,emit) {
+  const {influence,friends}=w.settlement.realm.rome;
+  emit('rome',influence);
+  emit('patron',friends[0].favour);
+  emit('service',w.constitution.service);
+  const p=personOf(w,me);
+  if(p)emit('name',p.standing);
+  for(const x of w.people)if(x.household!==HOUSE)emit(x.id,x.ties[HOUSE]??0);
 }
 /** Runs something and notes what it did to your figures. `cause` ends a sentence that begins “since”; a function is asked only if there is something to explain. `told` hears everything that moved, however little. */
 export function because(w, cause, run, told = null) {
   if (!w.constitution) return run();
-  const before = measure(w), frame = new Map(); open.push(frame);
+  const me=you(w),before=new Map(),frame=new Map();
+  visit(w,me,(k,v)=>before.set(k,v));
+  open.push(frame);
   try { return run(); } finally {
-    open.pop(); const after = measure(w), outer = open.at(-1), moved = [], every = new Map();
-    for (const [k, v] of after.m) {
-      if (!before.m.has(k) || k === 'name' && before.me !== after.me) continue;
-      const all = v - before.m.get(k), own = all - (frame.get(k) ?? 0); if (all && outer) outer.set(k, (outer.get(k) ?? 0) + all);
-      if (own) every.set(k, own);
-      if (Math.abs(own) >= (SMALL[k] ?? TIE)) moved.push([k, own]);
-    }
+    open.pop();
+    const current=you(w),outer=open.at(-1),moved=[],every=told?new Map():null;
+    visit(w,current,(k,v)=>{
+      if(!before.has(k)||k==='name'&&me!==current)return;
+      const all=v-before.get(k),own=all-(frame.get(k)??0);
+      if(all&&outer)outer.set(k,(outer.get(k)??0)+all);
+      if(own&&every)every.set(k,own);
+      if(Math.abs(own)>=(SMALL[k]??TIE))moved.push([k,own]);
+    });
     const why = moved.length ? typeof cause === 'function' ? cause() : cause : null;
     if (why) write(w, moved, why);
     told?.(every);

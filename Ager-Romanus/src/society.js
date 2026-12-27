@@ -91,7 +91,7 @@ export function createSociety(w,scenario={}){
  const groups=w.cohorts.map(c=>({id:'g'+c.id,cohort:c.id,name:c.name,count:c.count,wealth:c.wealth,debt:c.debt,inventory:c.inventory,food:c.food,health:c.health,tenure:c.id===1?'tenant':w.estates.some(e=>e.owner===c.id)?'owner':'landless',networks:['domestic',c.id===2?'association':'civic'],patron:null}));
  const s={version:1,player:'aelia',primaryOffice:primary,lastDay:w.day,nextGroup:4,nextMemory:0,actors,groups,
   offices:defs.map(d=>({...d,holder:d.id===primary?'aelia':d.id==='priest'?'valeria':'terentia',termStart:w.day,nextElection:w.day+termOf(w,d,w.day)})),
-  aggregate:clone(w.cohorts.map(c=>Object.fromEntries(['id',...EXTENSIVE,'food','health'].map(k=>[k,c[k]])))),
+  aggregate:snapshotCohorts(w),
   memories:[],elections:[],loans:[],nextLoan:0,tenures:w.estates.map(e=>({estate:e.id,owner:'g'+e.owner,tenant:null,rent:0,arrears:0,expires:0,nextRent:0})),disputes:[],nextDispute:0,observations:initialObservations(w),nextObservation:w.neighbors.length,enquiries:[],nextEnquiry:0,
   relations:(w.neighbors??[]).map(n=>({neighbor:n.id,trust:n.trust,commerce:50,ritual:40,boundary:50,memories:[]})),
   religion:createReligion(groups,w.day),dailyLaborDelta:0,
@@ -111,16 +111,29 @@ export function allocate(total,weights){
  for(let i=0;i<left;i++)shares[order[i].i]++;
  return shares;
 }
-/** A cohort's totals and averages by its groups. */
+// All seven fields are numeric. Copy scalars so later changes to live
+// cohorts cannot affect the baseline for the next reconciliation.
+function snapshotCohorts(w){
+ return w.cohorts.map(({id,count,wealth,debt,inventory,food,health})=>
+  ({id,count,wealth,debt,inventory,food,health}));
+}
 function tally(w,c){
- const gs=w.society.groups.filter(g=>g.cohort===c.id),out=Object.fromEntries(EXTENSIVE.map(k=>[k,sum(gs,k)]));
- for(const k of ['food','health'])out[k]=out.count?Math.floor(gs.reduce((n,g)=>n+g[k]*g.count,0)/out.count):0;
- return out;
+ let count=0,wealth=0,debt=0,inventory=0,food=0,health=0;
+ for(const g of w.society.groups){
+  if(g.cohort!==c.id)continue;
+  count+=g.count;
+  wealth+=g.wealth;
+  debt+=g.debt;
+  inventory+=g.inventory;
+  food+=g.food*g.count;
+  health+=g.health*g.count;
+ }
+ return {count,wealth,debt,inventory,food:count?Math.floor(food/count):0,health:count?Math.floor(health/count):0};
 }
 export function publishSociety(w){
  for(const c of w.cohorts)Object.assign(c,tally(w,c));
  w.population=sum(w.cohorts,'count');
- w.society.aggregate=clone(w.cohorts.map(c=>Object.fromEntries(['id',...EXTENSIVE,'food','health'].map(k=>[k,c[k]]))));
+ w.society.aggregate=snapshotCohorts(w);
 }
 export function reconcileSociety(w){
  const s=w.society;

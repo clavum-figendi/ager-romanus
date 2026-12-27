@@ -3,38 +3,28 @@
 const live = new WeakMap();
 export const trackBuilt = (w, on) => { if (on) live.set(w.map, null); else live.delete(w.map); };
 export const touchBuilt = w => { if (live.has(w.map)) live.set(w.map, null); };
-export function builtTiles(w,roles=null) {
-  let list = live.get(w.map)?.list;
-  if (!list) {
-    list = [];
-    const tiles = w.map.tiles;
-    const housing=roles?[]:null, projects=roles?[]:null;
-    let roads = 0;
-    for (let i=0; i<tiles.length; i++) {
-      const tile = tiles[i];
-      const b=tile.building;
-      if (b) {
-        list.push(tile);
-        if(roles){
-          if(roles.get(b.type)==='housing')housing.push(tile);
-          if(b.progress<100)projects.push(tile);
-        }
-      }
-      if (tile.road) roads += tile.id + 1;
-    }
-    if (live.has(w.map)) live.set(w.map, { list, roads, housing, projects, capacity:undefined });
+// Keep the full-map loop free of road and building-type lookups. Most
+// rural parcels are empty. Only inspect the occupied list for roles.
+export function builtTiles(w) {
+  const map=w.map,index=live.get(map);
+  if(index)return index.list;
+  const list=[],tiles=map.tiles;
+  for(let i=0;i<tiles.length;i++){
+    const t=tiles[i];
+    if(t.building)list.push(t);
   }
+  if(index===null)live.set(map,{list,roads:undefined,capacity:undefined,housing:null,projects:null});
   return list;
 }
-// During a tick, road construction and demolition call touchBuilt too.
-// Outside a tick editors and tests can change the map directly.
-export function roadStamp(w) {
-  if (live.has(w.map)) {
-    builtTiles(w);
-    return live.get(w.map).roads;
-  }
-  let roads = 0;
-  for (const t of w.map.tiles) if (t.road) roads += t.id + 1;
+// Only reuse an existing tick index. Editors can change any parcel directly.
+export const occupiedOrAll=map=>live.get(map)?.list??map.tiles;
+export function roadStamp(w){
+  const index=live.get(w.map);
+  if(index?.roads!==undefined)return index.roads;
+  let roads=0;
+  const tiles=w.map.tiles;
+  for(let i=0;i<tiles.length;i++)if(tiles[i].road)roads+=tiles[i].id+1;
+  if(index)index.roads=roads;
   return roads;
 }
 // Only valid while advancing. Structural edits drop the whole index.
@@ -44,12 +34,17 @@ export function touchHousing(w){
   const index=live.get(w.map);
   if(index)index.capacity=undefined;
 }
-// A normal tick starts by asking for houses. Collect work sites in the
-// same walk. Outside a tick compute just the requested list from live data.
 export function housingSites(w,roles){
-  if(!live.has(w.map))return builtTiles(w).filter(t=>roles.get(t.building.type)==='housing');
-  const all=builtTiles(w,roles),index=live.get(w.map);
-  return index.housing??=all.filter(t=>roles.get(t.building.type)==='housing');
+  const all=builtTiles(w),index=live.get(w.map);
+  if(index?.housing)return index.housing;
+  const housing=[],projects=[];
+  for(const t of all){
+    const b=t.building;
+    if(roles.get(b.type)==='housing')housing.push(t);
+    if(b.progress<100)projects.push(t);
+  }
+  if(index){index.housing=housing;index.projects=projects;}
+  return housing;
 }
 export function unfinished(w){
   const all=builtTiles(w),index=live.get(w.map);
