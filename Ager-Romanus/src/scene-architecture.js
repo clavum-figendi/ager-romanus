@@ -772,7 +772,7 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
  // wandering diagonals, not stairs. Built parcels, streets and shores keep their lines. Texture coordinates stay on the grid.
  const tileAt=(x,z)=>x>=0&&z>=0&&x<map.width&&z<map.height?map.tiles[z*map.width+x]:null;
  const cropOf=new Map((world.logistics?.crops??[]).map(c=>[c.estate,c.crop]));
- const seaSet=seaParcels(map),cover=t=>seaSet.has(t.id)?'sea':t.terrain==='water'?'water':t.ground==='marsh'?'marsh':t.ground==='shore'?'sand':t.terrain==='field'||visualFor(t.building?.type,definitions)==='farm'?'wheat':t.terrain==='hill'?'rock':'grass';
+ const seaSet=seaParcels(map),cover=t=>seaSet.has(t.id)?'sea':t.terrain==='water'?'water':t.ground==='marsh'?cityArt?'grass':'marsh':t.ground==='shore'?'sand':t.terrain==='field'||visualFor(t.building?.type,definitions)==='farm'?'wheat':t.terrain==='hill'?'rock':'grass';
  const loose=t=>!!t&&!t.building&&!t.road&&t.terrain!=='water';
  const corner=(x,z)=>loose(tileAt(x-1,z-1))&&loose(tileAt(x,z-1))&&loose(tileAt(x-1,z))&&loose(tileAt(x,z))?[x+(noise(z*map.width+x,840)-.5)*.42,z+(noise(z*map.width+x,841)-.5)*.42]:[x,z];
  const QUADS=[[[0,0],[0,1],[1,0]],[[1,0],[0,1],[1,1]],[[0,0],[1,1],[1,0]],[[0,0],[0,1],[1,1]]];
@@ -786,9 +786,11 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
  // Only surfaces with analytical normals can share vertices across triangle boundaries.
  // Keep field borders and smoothed beach samples separate, even at matching UVs.
  const smoothSurface=name=>['rock','grass','wheat','sand'].includes(name);
+ // The meadow carries, corner by corner, how much of the ground about it is marsh: 2 for none, 3 for all.
+ const wetAt=(x,z)=>{let n=0;for(const dz of [-.5,.5])for(const dx of [-.5,.5])n+=tileAt(Math.floor(x+dx),Math.floor(z+dz))?.ground==='marsh';return 2+n/4;};
  const stride=map.width*4+1;
  const surface=(name,t,level,cut=-1,whole=true)=>{if(!surfaces.has(name))surfaces.set(name,{positions:[],uvs:[],edges:[],vertices:smoothSurface(name)?new Map():null,indices:[]});const a=surfaces.get(name),{x,y:z}=t;const same=(xx,zz)=>{const n=tileAt(xx,zz);return !!n&&(n.terrain==='field'||visualFor(n.building?.type,definitions)==='farm');};const edges=cut<0?[same(x-1,z)?0:1,same(x+1,z)?0:1,same(x,z-1)?0:1,same(x,z+1)?0:1]:[0,0,0,0];
-  const mask=edges[0]+2*edges[1]+4*edges[2]+8*edges[3];
+  const meadow=cityArt&&name==='grass',mask=meadow?15:edges[0]+2*edges[1]+4*edges[2]+8*edges[3];
   const reuse=(u,v,coastal=false)=>{
    if(!a.vertices)return false;
    const key=(v*4*stride+u*4)*32+mask+(coastal?16:0);
@@ -816,13 +818,13 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
     const smooth=(ground(sx-.42,sz)+ground(sx+.42,sz)+ground(sx,sz-.42)+ground(sx,sz+.42))*.25;
     const weight=Math.max(0,1-Math.abs(bed+.01)/.045);
     a.positions.push(sx,bed+weight*(smooth-bed),sz);
-    a.uvs.push(px*(name==='wheat'?1:2),pz*(name==='wheat'?1:2));a.edges.push(...edges);
+    a.uvs.push(px*(name==='wheat'?1:2),pz*(name==='wheat'?1:2));if(meadow)a.edges.push(wetAt(px,pz),1,1,1);else a.edges.push(...edges);
    }
    return;
   }
   for(const [dx,dz]of points){
    if(reuse(x+dx,z+dz))continue;
-   const [px,pz]=level===undefined&&dx!==.5?corner(x+dx,z+dz):[x+dx,z+dz];a.positions.push(px,level??(name==='water'?-.012:ground(px,pz)),pz);a.uvs.push((x+dx)*(name==='wheat'?1:2),(z+dz)*(name==='wheat'?1:2));a.edges.push(...edges);}};
+   const [px,pz]=level===undefined&&dx!==.5?corner(x+dx,z+dz):[x+dx,z+dz];a.positions.push(px,level??(name==='water'?-.012:ground(px,pz)),pz);a.uvs.push((x+dx)*(name==='wheat'?1:2),(z+dz)*(name==='wheat'?1:2));if(meadow)a.edges.push(wetAt(x+dx,z+dz),1,1,1);else a.edges.push(...edges);}};
  // The corner a parcel yields, as an index into QUADS (0 north-west, 1 south-east, 2 north-east, 3 south-west), and the ground that takes it.
  const yielded=t=>{if(!loose(t))return null;const own=cover(t),at=(dx,dz)=>{const n=tileAt(t.x+dx,t.y+dz);return n&&n.terrain!=='water'?cover(n):null;},w=at(-1,0),e=at(1,0),n=at(0,-1),s=at(0,1);
   for(const [a,b,c,d,index]of[[w,n,e,s,0],[e,s,w,n,1],[e,n,w,s,2],[w,s,e,n,3]])if(a&&a===b&&a!==own&&c===own&&d===own)return {index,name:a};return null;};
@@ -1107,7 +1109,7 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
   group.add(mesh);
  }
  // The forged ground shows its own soil, litter and stones; the painted one has drifts laid over it.
- const drifts=art?.forge?.value?null:naturalGroundMesh(map,world.geography,ground,{compact:economy||large});if(drifts)group.add(drifts);
+ const drifts=cityArt||art?.forge?.value?null:naturalGroundMesh(map,world.geography,ground,{compact:economy||large});if(drifts)group.add(drifts);
  cityArt?.updateGround(map,definitions,b,ground,pavedStreets(world));
  const instances=b.build(group),ownedMaterials=bake?bakeStaticBatches(group):[];
  if(drifts)ownedMaterials.push(drifts.material);

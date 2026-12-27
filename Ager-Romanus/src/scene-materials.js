@@ -131,16 +131,20 @@ export function createMaterials(quality,renderer=null){
  const economyFragment=`uniform sampler2D surfaceMap;uniform vec3 tint;uniform float opacity;varying vec2 vUV;varying float vLight;varying vec3 vLeaf;varying float vFace;
  void main(){vec2 uv=vUV;vec3 color=tint;
   #ifdef LEAFY
-   // Leaves: small patches of light and dark, and an outline that breaks up instead of a disc.
+   // Leaves, and weathered stone: small patches of light and dark, and an outline that breaks up instead of a disc.
    vec3 at=floor(vLeaf*46.);float leaf=fract(sin(dot(at,vec3(12.9898,78.233,37.719)))*43758.5453);
-   if(vFace<.16+leaf*.42)discard;color*=.62+leaf*.62;
+   #if LEAFY==1
+    if(vFace<.16+leaf*.42)discard;color*=.62+leaf*.62;
+   #else
+    if(vFace<.1+leaf*.16)discard;color*=.46+leaf*.3;
+   #endif
   #endif
   vec4 texel=texture2D(surfaceMap,uv);vec3 c=texel.rgb*color*vLight;
   gl_FragColor=vec4(c,opacity*texel.a);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
  }`;
- const LEAVES=new Set(['leaf','leafLight','olive','shrub','ivy']);
+ const ROUGH={leaf:1,leafLight:1,olive:1,shrub:1,ivy:1,rock:2};
  const make=(name,color,kind,extra={})=>{
   const base=name.split('~')[0],surface=base in FORGED?FORGED[base]:kind;
   // The forged tile and timber carry their own colour: a tint over them only ages or varies them.
@@ -154,7 +158,7 @@ export function createMaterials(quality,renderer=null){
   if(quality==='economy'){
    if(map)map.anisotropy=2;
    if(!maps.white){maps.white=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1);maps.white.needsUpdate=true;}
-   return materials[name]=new THREE.ShaderMaterial({uniforms:{sunDirection:{value:new THREE.Vector3(-.93,1.25,.32).normalize()},surfaceMap:{value:map||maps.white},tint:{value:new THREE.Color(color)},opacity:{value:extra.opacity??1},presentationTime:time,effect:{value:name==='water'?2:['leaf','leafLight','cypress','crop','reed','olive','shrub'].includes(name)?1:0}},vertexShader:economyVertex,fragmentShader:economyFragment,transparent:!!extra.transparent,...(LEAVES.has(name)&&{defines:{LEAFY:1}})});
+   return materials[name]=new THREE.ShaderMaterial({uniforms:{sunDirection:{value:new THREE.Vector3(-.93,1.25,.32).normalize()},surfaceMap:{value:map||maps.white},tint:{value:new THREE.Color(color)},opacity:{value:extra.opacity??1},presentationTime:time,effect:{value:name==='water'?2:['leaf','leafLight','cypress','crop','reed','olive','shrub'].includes(name)?1:0}},vertexShader:economyVertex,fragmentShader:economyFragment,transparent:!!extra.transparent,...(ROUGH[name]&&{defines:{LEAFY:ROUGH[name]}})});
   }
   return materials[name]=new THREE.MeshStandardMaterial({color,map,bumpMap:map,bumpScale:kind==='roof'?.028:kind==='stone'?.022:.012,roughness:.91,metalness:0,...extra});
  };
@@ -244,10 +248,10 @@ function leafyBush(plain){
  bush.normalizeNormals();bush.userData.plain=plain;return bush;
 }
 /** A tussock: narrow blades leaning out of one root, a unit high and centred on its middle like the cone it replaces. */
-function tussock(plain){
+function tussock(plain,blades){
  const position=[],normal=[],uv=[];
- for(let i=0;i<13;i++){
-  const a=i*2.399963,dx=Math.cos(a),dz=Math.sin(a),root=.9*Math.sqrt(i/13),h=.62+.38*noise(i,2),lean=(.9+1.5*noise(i,3))*h,w=.17+.08*noise(i,4),x=dx*root,z=dz*root;
+ for(let i=0;i<blades;i++){
+  const a=i*2.399963,dx=Math.cos(a),dz=Math.sin(a),root=.9*Math.sqrt(i/blades),h=.62+.38*noise(i,2),lean=(.9+1.5*noise(i,3))*h,w=.17+.08*noise(i,4),x=dx*root,z=dz*root;
   const low=[[x-dz*w,-.5,z+dx*w],[x+dz*w,-.5,z-dx*w]],mid=[[x+dx*lean*.35-dz*w*.7,-.5+h*.62,z+dz*lean*.35+dx*w*.7],[x+dx*lean*.35+dz*w*.7,-.5+h*.62,z+dz*lean*.35-dx*w*.7]],tip=[x+dx*lean,-.5+h,z+dz*lean];
   for(const p of [low[0],low[1],mid[0],low[1],mid[1],mid[0],mid[0],mid[1],tip]){position.push(...p);normal.push(dx*.4,.9,dz*.4);uv.push(.5,.5);}
  }
@@ -342,7 +346,7 @@ export function createGeometries(detail='economy'){
   // Beyond a street's length the plain twins stand in for the turned and leafy shapes (tiers.js).
   sphere.userData.plain=new THREE.IcosahedronGeometry(1,1);column.userData.plain=new THREE.CylinderGeometry(1,1,1,8,1,false);jar.userData.plain=new THREE.LatheGeometry([[.02,0],[.074,.055],[.088,.13],[.034,.2],[.045,.24]].map(([r,y])=>new THREE.Vector2(r,y)),7);
  }
- return {...heads,bush:hi?leafyBush(foliage):foliage,boulder:hi?fieldstone():sphere,tuft:hi?tussock(cone):cone,forumPot,jar,effigy:headGeometry(1),amphora,handle,awning,sail,scutum:scutum(hi),round:new THREE.SphereGeometry(1,9,6),solid:new THREE.CylinderGeometry(1,1,1,10),robe:drapedTunic(true),box:squared(new THREE.BoxGeometry(1,1,1)),drum:new THREE.CylinderGeometry(1,1,1,hi?28:8),sphere,foliage,cone,cylinder,capsule,ring,pot,prism,column,tunic:drapedTunic(hi)};
+ return {...heads,bush:hi?leafyBush(foliage):foliage,boulder:hi?fieldstone():sphere,tuft:tussock(tussock(null,4),13),forumPot,jar,effigy:headGeometry(1),amphora,handle,awning,sail,scutum:scutum(hi),round:new THREE.SphereGeometry(1,9,6),solid:new THREE.CylinderGeometry(1,1,1,10),robe:drapedTunic(true),box:squared(new THREE.BoxGeometry(1,1,1)),drum:new THREE.CylinderGeometry(1,1,1,hi?28:8),sphere,foliage,cone,cylinder,capsule,ring,pot,prism,column,tunic:drapedTunic(hi)};
 }
 export class Batches{
  constructor(geometries,materials){this.geometries=geometries;this.materials=materials;this.entries=new Map();this.dummy=new THREE.Object3D();this.frame=null;this.tiers=new Tiers();}

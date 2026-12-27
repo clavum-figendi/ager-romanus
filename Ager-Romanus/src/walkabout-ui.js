@@ -21,8 +21,8 @@ export function createWalkabout({ renderer, world, definitions, issue, paint, st
   const slave = w => { const own = w.people.filter(p => p.household === HOUSE && p.roles.includes('household')); return (own.find(p => !p.roles.includes('steward') && p.sex === 'm') ?? own[0])?.name ?? 'Your slave'; };
   function open() {
     const w = world(), poll = nextPoll(w); if (now || !poll) return false; const people = passersBy(w); if (!people.length) return false;
-    now = { office: poll.office, day: poll.day, people, at: -1, met: [], glances: GLANCES, was: renderer.rig ? { ...renderer.rig.state } : null }; busy(true);
-    const to = stageForum(w, definitions()); if (to) renderer.fly?.({ ...to, sx: 0, sy: innerWidth >= 900 ? .2 : .3 }, 1.6);
+    now = { office: poll.office, day: poll.day, people, at: -1, met: [], glances: GLANCES, was: renderer.rig ? { ...renderer.rig.state } : null };
+    const to = stageForum(w, definitions(), people); busy(true); if (to) renderer.fly?.({ ...to, sx: 0, sy: innerWidth >= 900 ? .2 : .3 }, 1.6);
     document.body.appendChild(Object.assign(document.createElement('div'), { id: 'walkabout' })).setAttribute('role', 'dialog'); home(); return true;
   }
   /** At home, before light: all the names, for as long as you like. */

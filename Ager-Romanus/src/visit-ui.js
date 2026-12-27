@@ -42,10 +42,10 @@ export function stage(w, definitions, c, span = 2.3, pitch = .27) {
   const spot = { x: at.x + Math.sin(at.turn) * front, z: at.z + Math.cos(at.turn) * front }; return inSight(w, spot, { yaw: at.turn + .4, span, pitch });
 }
 export const clearStage = () => meetAt(null);
-/** The forum of a morning with people about, and a view into it. */
-export function stageForum(w, definitions) {
-  meetAt({ id: `forum/${w.day}`, where: 'forum', tile: null, title: 'The forum', people: ['citizen', 'man', 'woman', 'man', 'citizen'] });
-  const at = happenings(w, definitions).find(h => h.scene === 'meeting'); return at ? inSight(w, { x: at.x + Math.sin(at.turn) * .12, z: at.z + Math.cos(at.turn) * .12 }, { yaw: at.turn + .5, span: 2.6, pitch: .24 }) : null;
+/** The forum of a morning with you in your toga and those about you who want a word, and a view into it. */
+export function stageForum(w, definitions, around) {
+  meetAt({ id: `forum/${w.day}`, where: 'forum', tile: null, title: 'The forum', people: ['citizen', ...around.map(p => guise(w, p))].slice(0, MOST) });
+  const at = happenings(w, definitions).find(h => h.scene === 'meeting'); return at ? inSight(w, { x: at.x + Math.sin(at.turn) * .12, z: at.z + Math.cos(at.turn) * .12 }, { yaw: at.turn + .4, span: 1.15, pitch: .15 }) : null;
 }
 /** The kind of place a matter is about, and your own house where it comes to your door. */
 const whereOf = (w, definitions, c) => { const where = c.kind === 'petition' ? ABOUT[c.data.kind] ?? 'forum' : placeOf(view(w, c)?.place ?? c.place); return { where, own: where === 'own' ? ownHouse(w, definitions) : null }; };

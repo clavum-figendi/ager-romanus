@@ -188,11 +188,18 @@ vec3 terrainColor(vec2 p,vec4 edgeMask){
  float waterline=tAlt+.026*(tNoise(p*8.)-.5)+.018*(micro-.5);
  vec3 bank=mix(vec3(.27,.233,.155),earthTone*1.25,smoothstep(-.015,.026,waterline));
  ground=mix(bank*(.74+.45*micro+.24*lum),ground,smoothstep(.021,.061,waterline));
+ // Marsh: sedge and rushes over black mud, and water standing where the ground dips.
+ float wet=clamp(edgeMask.x-2.,0.,1.);
+ if(wet>0.){
+  float reed=.35*tNoise(p*vec2(9.,4.))+.65*tNoise(p*vec2(47.,19.)),pool=smoothstep(.53,.6,tFbm(p*.8+11.)+.2*(wet-.8));
+  vec3 sedge=mix(vec3(.27,.33,.17),vec3(.5,.51,.27),reed)*(.8+.4*micro)*mix(vec3(1.),vec3(1.22,1.06,.8),parched*.6);
+  ground=mix(ground,mix(sedge,vec3(.2,.27,.29),pool),smoothstep(.2,.65,wet+.45*(micro-.5)));
+ }
  // Thin damp fringe and mineral fragments at the high-water mark.
  float strand=(1.-smoothstep(.006,.028,abs(waterline-.018)))*(1.-local.g);
  ground*=mix(vec3(1.),vec3(.73,.8,.83),strand);
  float chips=GRAIN*smoothstep(.69,.91,fl)*(1.-smoothstep(.12,.33,length(fract(p*9.)-.5)));
- ground=mix(ground,rockTone, strand*chips*(1.-smoothstep(.15,.6,fwidth(p.x)*9.)));
+ ground=mix(ground,rockTone,(1.-wet)*strand*chips*(1.-smoothstep(.15,.6,fwidth(p.x)*9.)));
  // Winter snow on a mountain town, lying in drifts and thinning on trodden ground.
  ground=mix(ground,vec3(.93,.94,.96)*(.92+.1*micro),snow*(1.-cliff*.7)*smoothstep(.25,.6,macro+.35*micro)*(1.-.75*local.g));
  vec3 c=pow(texture2D(surfaceMap,p*.48).rgb,vec3(1./2.1))*vec3(1.02,.94,.8)*(.86+.28*macro);
@@ -234,7 +241,7 @@ vec3 terrainColor(vec2 p,vec4 edgeMask){
   float radius=.07+.14*seed;
   float amount=GRAIN*(1.-smoothstep(.12,.52,footprint*2.))*smoothstep(.43,.88,seed)*(1.-tracks);
   road*=1.-.42*amount*(1.-smoothstep(.06,.32,length(pebble+vec2(.06,.07))));
-  vec3 chip=mix(road*.75,rockTone*rockTone*1.6,smoothstep(-radius,radius,pebble.y+.4*pebble.x));
+  vec3 chip=mix(road*.75,mix(road*1.45,rockTone*rockTone,.4),smoothstep(-radius,radius,pebble.y+.4*pebble.x));
   road=mix(road,chip,amount*(1.-smoothstep(radius-.04,radius+.04+footprint,length(pebble))));
 
  }
