@@ -11,6 +11,8 @@ const OPENS = Object.freeze({ alarm: 'watch', market: 'running', spend: 'running
 const BY_OFFICE = new Set(['NO_OFFICE', 'NO_DECREE', 'OVER_BUDGET', 'ENVOYS']);
 /** Why the town would refuse an order today, or nothing. */
 export const refusal = (w, command) => { const r = validateCommand(w, command); return r.ok ? '' : r.message ?? r.code; };
+/** The attributes of a button that gives this order: none when the town would take it, else shut, with the reason for whoever presses it. */
+export const shut = (w, command, sooner = '') => { const why = sooner || refusal(w, command); return why ? `disabled title="${e(why)}"` : ''; };
 /** The way there is when the office is what is lacking: a button to ask somebody, or to bring it yourself. */
 export function askInstead(w, command) {
   if (!w.constitution) return ''; const r = validateCommand(w, command); if (r.ok || !BY_OFFICE.has(r.code)) return '';

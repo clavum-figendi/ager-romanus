@@ -8,10 +8,13 @@ export const TREE_ATLAS_COLUMNS=4;
 let canvasArt=null;const grove={image:null,sprites:[]},civicSprites={};
 const CIVIC_SPRITES=Object.freeze(['forum','temple','well','market']);
 /** Decodes the grove atlas and civic sprites once; calls `repaint` when they are ready. */
+let artIn=false;
+/** Whether the pictures are in already, and what has just been drawn needs no second drawing. */
+export const canvasArtReady=()=>artIn;
 export function loadCanvasArt(repaint){
  if(typeof Image==='undefined')return;
  if(!canvasArt){const read=key=>{const image=new Image();image.src=CITY_MEDIA[key];return image;};grove.image=read('grove');for(const type of CIVIC_SPRITES)civicSprites[type]=read('civic-'+type);
-  canvasArt=Promise.allSettled([grove.image,...Object.values(civicSprites)].map(image=>image.decode()));}
+  canvasArt=Promise.allSettled([grove.image,...Object.values(civicSprites)].map(image=>image.decode()));canvasArt.then(()=>{artIn=true;});}
  canvasArt.then(repaint);
 }
 /** A painted card picture for a work, where one exists (works tray and inspector only). */

@@ -5,7 +5,7 @@ import {watchModel} from './watch-model.js';
 import {paintWatch} from './watch-map.js';
 import {canPost,crews,duties} from './quarter.js';
 import {fightIssue,BUCKET_CHAIN} from './fire.js';
-import {loadCanvasArt} from './city-sprites.js';
+import {canvasArtReady,loadCanvasArt} from './city-sprites.js';
 import {dayLabel,escapeHTML as e,whereabouts,forumOf} from './view.js';
 
 export const localBrief=Object.freeze({
@@ -90,7 +90,7 @@ export function openWatch(body,w,state,issue,name){
    <p>${q.detail}</p>
    ${duty!=='fire'?`<small>Reviews · ${model.dates.map(d=>e(dayLabel(w,d))).join(' and ')}</small>`:''}
    <button class="fo-job" data-hire-watch ${shut?'disabled':''}><b>Post crew</b><span>${tally(task.fee, 'coins')}</span><small>${e(shut||['Through '+dayLabel(w,w.day+model.term),paidFrom(w,post)].filter(Boolean).join(' · '))}</small></button>${askInstead(w,post)}
-   <button class="secondary" data-best ${model.best===null?'disabled':''}>Find strongest coverage</button>
+   <button class="secondary" data-best ${model.best===null||model.best===id?`disabled title="${model.best===null?'Nothing is exposed now.':'This is the place that covers most.'}"`:''}>Find strongest coverage</button>
    <button class="secondary" data-tile="${id}">Show on the map →</button>
    <p class="fine-print">Use the arrows to cycle through exposed buildings. A new assignment lasts two monthly reviews.</p>`;
  }
@@ -119,5 +119,5 @@ export function openWatch(body,w,state,issue,name){
   if(d.next){const list=model.hot,i=list.indexOf(state.id);focus(list[(i<0?(+d.next<0?list.length-1:0):i+Number(d.next)+list.length)%list.length]);}
  };
  change();
- loadCanvasArt(()=>{if(canvas.isConnected)redraw();});
+ if(!canvasArtReady())loadCanvasArt(()=>{if(canvas.isConnected)redraw();});
 }

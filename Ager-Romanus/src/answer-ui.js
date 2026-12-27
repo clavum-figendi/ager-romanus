@@ -15,7 +15,7 @@ const speech = (w, id, name, text, note = '', mark = '') => `<div class="said ${
 /** One answer. A vote gives the count and a voice from each side. */
 export function answerHTML(w, a, heading = 'h4') {
   const v = a.vote, counted = v && v.for + v.against > 0;
-  return `<${heading} class="said-title">${e(a.title)}</${heading}><p class="said-did">${e(a.did)}${/[.?!”]$/.test(a.did) ? '' : '.'}${counted ? ` <b>${v.for} for, ${v.against} against.</b>` : ''}</p>
+  return `<${heading} class="said-title">${e(a.title)}</${heading}>${a.did || counted ? `<p class="said-did">${e(a.did)}${!a.did || /[.?!”]$/.test(a.did) ? '' : '.'}${counted ? ` <b>${v.for} for, ${v.against} against.</b>` : ''}</p>` : ''}
     ${a.said ? a.name ? speech(w, a.who, a.name, a.said, a.teller ? 'who was there' : '') : `<p>${e(a.said)}</p>` : ''}${v ? v.voices.map(x => speech(w, x.person, x.name, x.said, counted ? `spoke ${x.side > 0 ? 'for' : 'against'} it` : x.side > 0 ? 'is glad of it' : 'is not', x.side > 0 ? 'pro' : 'con')).join('') : ''}
     ${a.heard ? `<p class="said-heard">${e(a.heard)}</p>` : ''}${a.price ? `<p class="said-price">${e(a.price)}</p>` : ''}`;
 }

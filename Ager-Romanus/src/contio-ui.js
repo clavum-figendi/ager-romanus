@@ -63,7 +63,7 @@ export async function runContio(w, { issue, settings, sound, onDone, host = null
     page(`<div class="contio-head"><p class="stage-kicker">${e(p.name)}</p><h2>${e(p.gloss)}</h2><p>${e(p.rule)}</p></div>
      ${charge ? `<blockquote class="charge"><b>${e(facts.rival)}</b>“${e(charge.text)}”</blockquote>` : ''}
      <div class="contio-lines" role="radiogroup" aria-label="What to say">${lines.map((l, i) => `<button role="radio" aria-checked="${i === line}" data-line="${i}"><b>${e(l.title)}</b><span>${e(l.say)}</span><small>${GROUPS.map((g, k) => l.effect[k] ? `${g} ${signed(l.effect[k])}` : '').filter(Boolean).join(' · ')}${l.boast ? strict ? ' · <em>Your clerk would not swear to it</em>' : ' · <em>The tallies do not bear this out</em>' : ''}${l.pledge ? ' · a promise for 180 days' : ''}</small></button>`).join('')}</div>
-     <div class="contio-voices">${VOICES.map((v, i) => `<button data-voice="${i}" ${throat - v.cost < -30 ? 'disabled' : ''}><b>${e(v.name)}</b><span>${e(v.gloss)}</span><small>${e(v.text)}</small></button>`).join('')}</div>
+     <div class="contio-voices">${VOICES.map((v, i) => `<button data-voice="${i}" ${throat - v.cost < -30 ? 'disabled title="Your voice will not carry that any more today."' : ''}><b>${e(v.name)}</b><span>${e(v.gloss)}</span><small>${e(v.text)}</small></button>`).join('')}</div>
      ${part ? '' : `<label class="check"><input type="checkbox" data-plain ${plain ? 'checked' : ''}> Speak without timing the pauses</label><button class="contio-leave" data-leave>Send them home</button>`}`);
   }
   function speak(voice) {

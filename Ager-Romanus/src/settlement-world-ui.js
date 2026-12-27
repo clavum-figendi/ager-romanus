@@ -1,6 +1,7 @@
 // Neighbours, animals and obligations (settlement-v4) for Trade, Neighbours & supply; the news of the roads and the
 // town watch's standing orders for Council, Defence.
 import { tally } from './number-words.js';
+import { shut } from './ask-instead.js';
 import { ahead } from './civil-calendar.js';
 import {watchPanel} from './civic-ui.js';
 import {responseStrength} from './settlement-world.js';
@@ -83,8 +84,8 @@ export function animalsPanel(w) {
    <h3 class="with-ico">${ico('pasture', 22)}Animals</h3>
    <div class="supply">${['pigs', 'goats', 'poultry'].map(k => `<span>${ico(k, 22)}${k[0].toUpperCase() + k.slice(1)} ${bar(Math.floor(s.livestock[k] * 100 / LIVESTOCK_CAPS[k]))}<small>${shown(w, s.livestock[k], 10)}</small></span>`).join('')}</div>
    <p>Private herds earn their owners a little each month. Public mules: <b>${s.mules}</b> of ${MAX_MULES}.</p>
-   <div class="button-row"><button class="secondary with-ico" data-action="buy-mules" ${s.mules + 5 > MAX_MULES ? 'disabled' : ''}>${ico('cart', 20)}Buy 5 mules · ${tally(5 * MULE_PRICE, 'coins')}</button>
-    <button class="secondary with-ico" data-action="transhumance" data-enabled="${!s.transhumance}" aria-pressed="${s.transhumance}">${ico(s.transhumance ? 'check' : 'cross', 20)}Summer pastures for the sheep: ${s.transhumance ? 'on' : 'off'}</button></div>
+   <div class="button-row"><button class="secondary with-ico" data-action="buy-mules" ${shut(w, { type: 'settlement.mules', count: 5 }, s.mules + 5 > MAX_MULES ? `The town can feed no more than ${MAX_MULES} mules.` : '')}>${ico('cart', 20)}Buy 5 mules · ${tally(5 * MULE_PRICE, 'coins')}</button>
+    <button class="secondary with-ico" data-action="transhumance" data-enabled="${!s.transhumance}" aria-pressed="${s.transhumance}" ${shut(w, { type: 'settlement.transhumance', enabled: !s.transhumance })}>${ico(s.transhumance ? 'check' : 'cross', 20)}Summer pastures for the sheep: ${s.transhumance ? 'on' : 'off'}</button></div>
    <p class="fine-print">Without a farm track, mules bring harvests from the estates: 40 units a month, plus 10 for each public mule. With summer pastures on, the sheep go up to the mountains from early summer to autumn along the drove roads: the home pasture rests and the flock grows, but rustlers take some on the way.</p>
   </section>`;
 }

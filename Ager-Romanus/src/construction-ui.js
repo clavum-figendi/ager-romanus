@@ -14,7 +14,7 @@ function project(w,t,allocations){
  <form class="governance-form" data-construction-project="${t.id}">
  <label>Priority (10 is highest)<input name="priority" type="number" min="0" max="10" step="1" required value="${b.priority??0}" ${disabled}></label>
  <label>Maximum workers (0 to pause)<input name="crew" type="number" min="0" max="24" step="1" required value="${b.crew??6}" ${disabled}></label>
- <button class="secondary" type="submit" data-construction-apply="${t.id}" ${disabled}>Apply project allocation</button></form>
+ <button class="secondary" type="submit" data-construction-apply="${t.id}" ${disabled&&`disabled title="${e(verdict?.message??'Your office may not order public works.')}"`}>Apply project allocation</button></form>
  ${allowed?'':`<p class="danger">${verdict?e(verdict.message):'Your current office cannot direct public works. Previously funded commissions may continue.'}</p>`}
  <button class="text-button" data-tile="${t.id}">Inspect parcel</button></section>`;
 }

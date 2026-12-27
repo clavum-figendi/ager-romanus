@@ -1,9 +1,10 @@
 import { tally } from './number-words.js';
-import {askInstead,paidFrom,refusal} from './ask-instead.js';
+import {askInstead,paidFrom,refusal,shut} from './ask-instead.js';
 import {testimony} from './residents.js';
 import {appraisal,hearing,epilogue,objection,effectText} from './civic-year.js';
 import {formations} from './encounter.js';
 import {brokerQuote,contractQuote} from './sim.js';
+import {graphPass} from './logistics.js';
 import {ico} from './icons.js';
 import {escapeHTML as e,dayLabel,dateLabel,whereabouts} from './view.js';
 
@@ -24,7 +25,7 @@ export function hearingPanel(w){
  return `<section class="petition civic-case"><h3>${ico('council',22)} ${e(h.title)}</h3><p>${e(testimony(w,{kind:'local-hearing'}))}</p><p>Hearing ${h.stage}/2 · ${tally(h.due-w.day, 'days')} left · Silence costs 3 goodwill with both groups.</p>
  <div class="pledges">${h.choices.map((k,i)=>{
   const reason=objection(w,{stage:h.stage,choice:i+1});
-  return `<article><button class="secondary" data-hearing="${h.stage}" data-choice="${i+1}" ${reason?'disabled':''}>${e(k.name)}</button><p>${effectText(k)}</p>${reason?`<small>${reason}</small>`:''}</article>`;
+  return `<article><button class="secondary" data-hearing="${h.stage}" data-choice="${i+1}" ${reason?`disabled title="${e(reason)}"`:''}>${e(k.name)}</button><p>${effectText(k)}</p>${reason?`<small>${reason}</small>`:''}</article>`;
  }).join('')}</div><small>Reconstructed local dispute · not a recorded event.</small></section>`;
 }
 export function watchPanel(w){
@@ -50,16 +51,18 @@ export function docketPanel(w){
  <small>Reconstructed local dispute · ${tally((h.wait?'Returns in '+h.wait:'Closes in '+(h.due-w.day)), 'days')}</small>
  ${h.wait?'':`<p>${e(testimony(w,{kind:h.kind??'street-'+h.site}))}</p><p>${e(h.text)}</p><div class="pledges">${h.options.map((option,i)=>{
   const reason=caseIssue(w,{site:h.site,stage:h.stage,choice:i+1});
-  return `<article><button class="secondary" data-action="case-order" data-site="${h.site}" data-stage="${h.stage}" data-choice="${i+1}" ${reason?'disabled':''}>${e(option.name)}</button><p>${effectText(option)}</p><small>${reason}</small></article>`;
+  return `<article><button class="secondary" data-action="case-order" data-site="${h.site}" data-stage="${h.stage}" data-choice="${i+1}" ${reason?`disabled title="${e(reason)}"`:''}>${e(option.name)}</button><p>${effectText(option)}</p><small>${reason}</small></article>`;
  }).join('')}</div>`}</section>`;
 }
 function gatePanel(w){
  const barred=streetOrder(w,'civic.gates'),active=barred?.command.barred,route=patrol(w);
  const order={type:'civic.gates',barred:!active},why=gateIssue(w,order)||refusal(w,order);
- return `<p><button class="secondary" data-action="gate-watch" data-watch="${!active}" ${why?'disabled':''}>${active?'Stand down the extra watch':'Double the gate watch'}</button> ${active?barred.day+60-w.day+' days left':'60 coins · 60 days'} · +10 defence</p>
- ${why?askInstead(w,order):''}<small>${[why,why?'':paidFrom(w,order)].filter(Boolean).join(' · ')} ${route.length?'Patrol from the street '+whereabouts(w.map,w.map.tiles[route[0]])+' to the one '+whereabouts(w.map,w.map.tiles[route.at(-1)])+' · '+((walkers(w)?.day??streetOrder(w,'civic.patrol').day+60)-w.day)+' days left. ':''}Select two streets on the town map to post a fire patrol.</small>`;
+ return `<p><button class="secondary" data-action="gate-watch" data-watch="${!active}" ${shut(w,order,why)}>${active?'Stand down the extra watch':'Double the gate watch'}</button> ${active?barred.day+60-w.day+' days left':'60 coins · 60 days'} · +10 defence</p>
+ ${why?askInstead(w,order):''}<small>${why?'':paidFrom(w,order)??''} ${route.length?'Patrol from the street '+whereabouts(w.map,w.map.tiles[route[0]])+' to the one '+whereabouts(w.map,w.map.tiles[route.at(-1)])+' · '+((walkers(w)?.day??streetOrder(w,'civic.patrol').day+60)-w.day)+' days left. ':''}Select two streets on the town map to post a fire patrol.</small>`;
 }
-export function brokerPanel(w){
+/** Eight prices ask eight ways over the same roads: the roads are drawn up once for all of them. */
+export const brokerPanel=w=>graphPass(w,()=>bargains(w));
+function bargains(w){
  if(!w.civic)return '';
  return `<details class="street-bid"><summary>Bargain for grain</summary>
  ${w.civic.roll?'<p>Firm offers reflect trust, surplus and load size. Credit adds 8% to the goods. Freight and a third are paid now. Even lost loads fall due. Prompt payment earns 4 trust. Arrears cost 15 trust and take future receipts.</p>':''}
@@ -68,12 +71,12 @@ export function brokerPanel(w){
  ${w.neighbors.map((n,i)=>{
   const q=brokerQuote(w,i);
   const trust=w.options.information==='strict'?'':' · '+n.trust+' trust';
-  const offers=q?[5,10].map(d=>`<button class="secondary" data-action="bid" data-seller="${i}" data-off="${d}">−${d}% · ${tally(Math.ceil(q.cost*(100-d)/100), 'coins')}</button>`).join(' '):'No route available';
+  const offers=q?[5,10].map(d=>`<button class="secondary" data-action="bid" data-seller="${i}" data-off="${d}" ${shut(w,{type:'civic.bid',neighbor:i,discount:d})}>−${d}% · ${tally(Math.ceil(q.cost*(100-d)/100), 'coins')}</button>`).join(' '):'No route available';
   const terms=w.civic.roll?[200,400].map(size=>{
    const buttons=['cash','credit'].map(term=>{
     const {now,balance,days,reason}=contractQuote(w,i,size,term);
     const label=now?now+' now'+(balance?' + '+balance+' in 60 days':'')+' · '+days+'d':'';
-    return `<button class="secondary" data-action="contract" data-size="${size}" data-term="${term}" data-seller="${i}" ${reason?'disabled':''}>${term} · ${label} ${reason}</button>`;
+    return `<button class="secondary" data-action="contract" data-size="${size}" data-term="${term}" data-seller="${i}" ${shut(w,{type:'civic.contract',neighbor:i,quantity:size,terms:term},reason)}>${term} · ${label} ${reason}</button>`;
    });
    return `<p>${size} grain · ${buttons.join(' ')}</p>`;
   }).join(''):'';

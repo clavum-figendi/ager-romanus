@@ -78,7 +78,7 @@ function illustration(w,rows,active,cargo){
  }).join('')}</svg>
  ${w.neighbors.map(({id,name})=>{
   const [x,y]=towns[id];
-  return `<button data-stop="${id}" aria-pressed="${active===id}" style="left:${x}%;top:${y<50?10:89}%">${e(name)}<small></small></button>`;
+  return `<button data-stop="${id}" aria-pressed="${active===id}" style="--x:${x}%;top:${y<50?10:89}%">${e(name)}<small></small></button>`;
  }).join('')}
  <strong>${ico('grain',17)} ${cargo.length?n(cargo.reduce((a,s)=>a+s.quantity,0))+' inbound':'Your town'}</strong>
  ${rows.map(r=>{
@@ -115,7 +115,7 @@ function offer(w,local){
  <small>Choose one for the town. New inbound first legs only. Closures still apply. Sign before filling the manifest.</small>
  ${local.map(r=>{
   const {advance,rebate,saved}=retainerTerms(w.routes[r.id]),reason=retainerIssue(w,r.id)||r.reason;
-  return `<button class="secondary" data-retain="${r.id}" ${reason?'disabled':''}>Reserve ${wayName(w,r)} · ${advance} coins</button>
+  return `<button class="secondary" data-retain="${r.id}" ${reason?`disabled title="${e(reason)}"`:''}>Reserve ${wayName(w,r)} · ${advance} coins</button>
   <small>${e(reason||`Save ${rebate} per 100 grain${saved?' and one day':''}.`)}</small>`;
  }).join('')}</details>`;
 }
@@ -156,9 +156,11 @@ export function mountDispatch(root,w,issue,initial=0){
      (unknown?' + unquoted grain':' · ≈ '+n(grain+freight)+' coins total');
    for(const btn of root.querySelectorAll('[data-retain]')){
     const r=rows[+btn.dataset.retain];
-    btn.disabled=invalid||qty>0||!!retainerIssue(w,r.id)||!r.capacity;
+    const shut=retainerIssue(w,r.id)||(!r.capacity?r.reason||'No room left.':qty>0||invalid?'Clear the manifest first: a carrier is retained before anything is loaded.':'');
+    btn.disabled=!!shut;btn.title=shut;
    }
-   find('[data-hire]').disabled=invalid||!qty||!w.authority.spend||!w.authority.trade;
+   const hire=find('[data-hire]'),shut=invalid||!qty?find('output').textContent:!w.authority.spend||!w.authority.trade?'Your office may not spend public money on grain.':'';
+   hire.disabled=!!shut;hire.title=shut;
   });
  }
  function draw(){

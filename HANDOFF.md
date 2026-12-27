@@ -1,5 +1,27 @@
 # Ager Romanus handoff
 
+## 4.8.0 · Every press is answered
+
+The owner had found that some actions seemed to do nothing. Every control on every page was pressed by a script in six towns (Cosa 197, Ostia’s harbour office, Tarraco, Corinth, an imagined colony, and a town without a government), at 1280 and 390 pixels, and what could be seen afterwards was compared with what had been there. Every page, map, menu and scene was then looked at, at both sizes.
+
+### Why it was silent
+
+* CSS hid `#toasts` in four states: an open sheet on a phone, a page, a visit, a fight. **Do not hide it again.** News of the town waits in those states; whatever answers the player carries the class `over`. `raiseToasts` makes the box a popover, so that it lies over the browser’s own dialogs too.
+* `notify` wrote on the page, and the page closed in the same breath: `closePanel` now hands a fresh message on.
+* An order without report and without a figure said nothing: `issue` asks after all others have spoken whether anybody did (`spoken`), and if not says `doneWords` (`done-words.js`). A new order needs an entry there only if “Done: ” and the words on its button will not do.
+
+### Rules for new pages
+
+* A button for an order: `order` in `polity-ui-kit.js`, or on the older pages `${shut(w, command)}` from `ask-instead.js`. Never a bare `disabled`: give it a `title`. `whyShut` in `main.js` reads it out when it is pressed.
+* Forms with `data-society-command` or `data-logistics-command` are weighed by `weighForm` as they are filled in.
+* `sayOnce` removes a second identical offer or refusal from a page.
+* `tests/every-answer.browser.mjs` fails on a button shut without a word and on a page that runs over the side, on 38 pages at both sizes.
+
+### Speed
+
+* `saveNow` saves in the worker. `brokerPanel` draws the roads up once (`graphPass`). The watch map and the countryside were drawn two and three times over at each opening.
+* Still slow the first time, without a graphics card: faces (up to 0.8 s for the first), the editor (about 1 s), weather (0.6 s).
+
 ## 4.7.1 · Regression check from 1.54 on, pauses, one town that would not start
 
 ### The fault that mattered
