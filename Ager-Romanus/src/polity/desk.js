@@ -60,7 +60,7 @@ const paid = o => { const leans = paysFor(o.leans); return leans === o.leans ? o
 const untold = o => o.closed ? o : { ...o, text: '', after: o.text };
 export function view(w, c) {
   if (c.kind === 'petition') { const d = petitionOf(w, c); const [said, source] = d ? sources(d.text) : []; return d && { title: d.title, text: said, place: 'The council house', source: source || null, fallback: 'It is settled without you.', options: d.choices.map(x => ({ id: x.id, label: x.label, text: x.description })) }; }
-  const m = matter(c), s = stepOf(c); return { title: s.title(w, c), text: s.text(w, c), place: s.place ?? m.place, source: partSource(c) ?? m.source, fallback: ending(w, c, s), grave: !!m.grave, options: optionsOf(w, c, s).map(m.tale ? x => paid(untold(x)) : paid) };
+  const m = matter(c), s = stepOf(c); return { title: s.title(w, c), text: s.text(w, c), place: s.place ?? m.place, source: partSource(c) ?? m.source, fallback: ending(w, c, s), grave: !!m.grave, options: optionsOf(w, c, s).map(m.tale || m.afterwards ? x => paid(untold(x)) : paid) };
 }
 /** Somebody who has come to you: you need not go anywhere to hear him. */
 export const atHome = c => !!matter(c)?.home;

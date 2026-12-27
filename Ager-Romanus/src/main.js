@@ -110,6 +110,7 @@ import { flowSnapshot, flowReport } from './flows.js';
 import { sampleSeries, sparkline, trendStrip, needsNow, needsHTML, chapterHTML, timelineHTML, moveSnapshot, moved, standingHTML, standingAnswers, rivalsHTML, inscriptionsHTML } from './town-glance.js';
 import { colleagueOf, comitial, feriaOn } from './house.js';
 import { entryCard } from './position-ui.js';
+import * as asks from './polity/asking.js';
 import { POLITY_PANELS, fatePanel, rememberedPanel, leavingPanel, morning, officeLine, phasePanel, pollPanel, pollSteps, polityPanel, polityTitle } from './polity-ui.js';
 import { governed, decrees, state as polity, CONSTITUTION_REVISION, PURPOSES } from './polity/index.js';
 import { placesToGo } from './visit.js';
@@ -548,8 +549,9 @@ const nameOf = key => shortNames[key] || BUILDINGS[key]?.name || key;
 const roleIcon = key => { const r = BUILDINGS[key]?.role || BUILDINGS[key]?.visual || key; return ALIAS[r] || r; };
 
 /** What may be built today, and by whose leave: the open works decrees, or who has to agree first. */
-function worksNote() {
+function worksNote(group) {
   const open = decrees.openDecrees(world, 'works').filter(d => PURPOSES[d.terms.purpose].works), mine = polity.rights(world, polity.you(world), 'works').carry;
+  if (!mine && !group?.items.some(k => asks.role(world, k) === 'build')) return `<p class="tray-note">${ico('laurel', 18)} <strong>Ask for this.</strong> Choose a work and a place. It becomes a proposal: ${e(polity.settles(world, 'works'))}. ${polity.rights(world, polity.you(world), 'works').propose ? 'You may bring it yourself.' : 'Somebody with the right must bring it for you.'}</p>`;
   return `<p class="tray-note">${ico('laurel', 18)} ${open.length ? `Decreed: ${open.map(d => `${e(PURPOSES[d.terms.purpose].name.toLowerCase())}, ${n(decrees.left(d).coins)} coins left`).join('; ')}. ${mine ? '' : 'Others carry it out.'}` : `Public works need a decree. ${e(upper(polity.whoDecides(world, 'works')))} must agree first.`} <button type="button" class="text-button" data-panel="government" data-purpose-go="water">Bring a proposal</button></p>`;
 }
 function costChips(def, { compact = false, own = false } = {}) {
@@ -571,7 +573,7 @@ function whyBlocked(def, own) {
 const CATEGORY_ICON = { routes: 'road', sea: 'harbor', water: 'well', food: 'granary', industry: 'tools', trades: 'amphora', military: 'tower', civic: 'temple', other: 'workshop' };
 const CATEGORY_LABEL = { routes: 'Roads', sea: 'Harbour', water: 'Water', food: 'Food', industry: 'Industry', trades: 'Trades', military: 'Defence', civic: 'Civic', other: 'Other' };
 function availableWorks(lesson) {
-  return constructionGroups(BUILDINGS).map(g => lesson ? { ...g, items: g.items.filter(k => lesson.tools.includes(k)) } : g).filter(g => g.items.length);
+  return constructionGroups(BUILDINGS).map(g => ({ ...g, items: g.items.filter(k => (!lesson || lesson.tools.includes(k)) && (!started || asks.role(world, k) !== '')) })).filter(g => g.items.length);
 }
 function renderBuildTray() {
   const lesson = started ? lessonOf(world) : null;
@@ -585,7 +587,7 @@ function renderBuildTray() {
   $('#build-flyout').hidden = !group;
   $('#category-title').textContent = readable(group?.label || 'Public works');
   const own = benefaction(world);
-  $('#build-tray').innerHTML = (governed(world) ? worksNote() : world.authority.construct && world.authority.spend ? '' : own ? `<p class="tray-note">${ico('domus', 18)} Out of office you build as a benefactor: the cost comes from your family’s purse (${n(familyOf(world).wealth)} coins), the town sells you its timber and stone, and your name goes on the work. ${appointed(world)?'The next command review decides your return.':'Each gift is remembered at the next vote.'}</p>` : `<p class="tray-note">${ico('laurel', 18)} You hold no office with works and spending powers, so nothing can be commissioned until ${appointed(world)?'the commander restores your commission':'you win the next vote'}.</p>`) + (group?.items || []).map(key => {
+  $('#build-tray').innerHTML = (governed(world) ? worksNote(group) : world.authority.construct && world.authority.spend ? '' : own ? `<p class="tray-note">${ico('domus', 18)} Out of office you build as a benefactor: the cost comes from your family’s purse (${n(familyOf(world).wealth)} coins), the town sells you its timber and stone, and your name goes on the work. ${appointed(world)?'The next command review decides your return.':'Each gift is remembered at the next vote.'}</p>` : `<p class="tray-note">${ico('laurel', 18)} You hold no office with works and spending powers, so nothing can be commissioned until ${appointed(world)?'the commander restores your commission':'you win the next vote'}.</p>`) + (group?.items || []).map(key => {
     const d = BUILDINGS[key];
     const eligible = world.map.tiles.some(t => siteCheck(world, key, t.id).ok);
     return `<button class="card ${eligible ? '' : 'blocked'} ${tool === key ? 'active' : ''}${key === next ? ' asked' : ''}" data-tool="${e(key)}" aria-label="Build ${e(d.name)}" data-tip="${e(eraNote(world,d)?d.history??d.description:d.description)}"><span class="card-art">${catalogueArt(key)}</span><span class="card-name">${e(nameOf(key))}</span>${eraNote(world, d) || costChips(own ? { ...d, cost: benefactionCost(d) } : d, { own }) + (eligible ? '' : `<span class="card-why">${e(whyBlocked(d, own))}</span>`)}</button>`;
@@ -1045,7 +1047,7 @@ const TOWN_HUBS = {
   town: ['The day', [['day', 'Today', 'clepsydra'], ['position', 'Your position', 'laurel'], ['advisors', 'At a glance', 'advisors'], ['water', 'Water supply', 'water']]],
   council: ['The desk', [['desk', 'Matters', 'petition'], ['government', 'Who decides', 'council'], ['stage', 'Forum & games', 'rostra'], ['posts', 'Posts', 'shield'], ['realm:arms', 'Garrison & walls', 'military'], ['quarter', 'Night watch', 'firewatch'], ['signals', 'Signal fires', 'tower'], ['feasts', 'Feasts', 'festival'], ['realm:gods', 'Gods & vows', 'temple'], ['realm:rome', 'Rome', 'rome']]],
   people: ['People', [['faces', 'Faces', 'people'], ['familia', 'Your household', 'domus'], ['realm:house', 'Your kin', 'laurel'], ['people', 'Households', 'people'], ['society', 'Civic registers', 'sella'], ['estate', 'Your estate', 'estate'], ['weather', 'Weather & soil', 'rain'], ['almanac', 'Farmer’s year', 'spring'], ['tenants', 'Land & tenants', 'people'], ['land', 'Land register', 'land']]],
-  trade: ['Trade & neighbours', [['region', 'Neighbours & supply', 'region'], ['realm:trade', 'Markets & carriers', 'ship'], ['fair', 'Market day', 'market'], ['realm:peoples', 'Border peoples', 'peoples'], ['journeys', 'Leave town', 'route']]],
+  trade: ['Trade & neighbours', [['business', 'Your business', 'amphora'], ['region', 'Neighbours & supply', 'region'], ['realm:trade', 'Markets & carriers', 'ship'], ['fair', 'Market day', 'market'], ['realm:peoples', 'Border peoples', 'peoples'], ['journeys', 'Leave town', 'route']]],
   records: ['Books', [['books', 'Accounts & stores', 'coin'], ['country', 'The country', 'estate'], ['resources', 'Works & trades', 'resources'], ['annals', 'Annals', 'chronicle'], ['chronicle', 'Every report', 'petition'], ['timeline', 'Timeline', 'clepsydra'], ['history', 'Compendium', 'history'], ['howto', 'How to play', 'howto']]],
 };
 /** Tabs that share one place in the strip: the first page opens, and a second row switches between them. */
@@ -1056,7 +1058,7 @@ const RAIL_TIPS = { town: 'The day: what is left of it, who is waiting, what the
 const REPLACED = { economy: 'books', council: 'desk', provisions: 'estate' };
 const ruled = () => started && !remote.view && governed(world);
 const hubs = () => ruled() ? TOWN_HUBS : CIVIC_HUBS;
-const polityState = { open: null, all: false, find: '', kind: 'near', face: null, purpose: null };
+const polityState = { open: null, all: false, find: '', kind: 'near', face: null, purpose: null, place: null, budget: 0 };
 const lastTab = {};
 function applyLessonGates() {
   const lesson = started ? lessonOf(world) : null;
@@ -1518,11 +1520,14 @@ function selectTile(id) { if (id != null && battleLive()) { const t = world.map.
 function worksContext() {
   return `${campaignGeneration}/${remote.generation}`;
 }
+/** The same click, for somebody who does not build: the place goes into a proposal, and the page opens on it. */
+function askForWork(building, tile) { const t = asks.terms(world, building, tile); clearTool(); Object.assign(polityState, { purpose: t.purpose, place: t.place ?? null, budget: t.budget }); openPanel('government'); $('#modal-body [data-order-form^="polity."]')?.scrollIntoView({ block: 'center' }); }
 function commissionWork(id) {
   if (!tool || !started || viewLevel !== 'city') return { ok: false };
   if (remote.joining || remote.token && !remote.view) { notify('Wait for the shared city to reconnect before commissioning.', true); return { ok: false }; }
   const built = tool, check = siteCheck(world, built, id);
   if (!check.ok) { hoverTile(id); notify(check.message, true); return check; }
+  if (asks.role(world, built) === 'ask') { askForWork(built, id); return { ok: true }; }
   const result = undoable(nameOf(built), () => issue({ type: 'build', building: built, tile: id }));
   if (result.ok) {
     lastProject = { tile: id, campaign: campaignGeneration };
@@ -1584,7 +1589,7 @@ function hoverTile(id) {
   const site = id === null ? null : world.map.tiles[id];
   const refusal = check && !check.ok ? siteRefusal(check, site) : '';
   showVerdict(id, check, check?.ok ? `${nameOf(tool)} may stand here` : refusal);
-  const hint = check ? check.ok ? pending ? 'Site selected — confirm below, or tap another parcel.' : 'Click to build' : refusal : 'Choose public land';
+  const asking = asks.role(world, tool) === 'ask', hint = asking && check?.ok ? pending ? 'Ask for it here, or tap another parcel.' : 'Click to ask for it here' : check ? check.ok ? pending ? 'Site selected — confirm below, or tap another parcel.' : 'Click to build' : refusal : 'Choose public land';
   const box = $('#placement');
   const route = def.role === 'road' || def.role === 'bridge';
   const benefit = check && !check.ok ? '' : route && check ? roadBenefit(world, [id])
@@ -1593,7 +1598,7 @@ function hoverTile(id) {
   box.classList.toggle('works-preview', true);
   // Authored names, validation messages and notes are escaped; color tokens and
   // numeric counts come only from the read-only model, never raw content HTML.
-  const markup = `<span class="pl-ico"><img src="${paintingURL(tool)}" alt=""></span><span class="pl-main"><strong>${e(nameOf(tool))}${pending ? ` · ${whereabouts(world.map, world.map.tiles[id])}` : ''}</strong>${chips}${benefit ? `<small class="pl-benefit">${e(benefit)}</small>` : ''}<small>${p.cost.purse === 'family' ? 'Paid from the family purse' : 'Paid from the treasury'} · upkeep ${p.monthlyUpkeep} a month · about ${def.days} days for six men</small>${governed(world) ? `<small>${e(thanks(world, tool))}</small>` : ''}${route || p.roadAccess === null ? '' : p.roadAccess ? '' : '<small class="warn">No street joins this parcel to the forum yet</small>'}<small class="${check ? check.ok ? 'ok' : 'bad' : ''}">${e(hint)}</small>${id === null ? '' : workDetails(p)}${def.role === 'road' && remote.view ? '<small>Shared city: one tile at a time.</small>' : ''}</span><span class="works-actions">${pending ? `<button class="pl-go works-confirm" data-action="confirm-work" ${check?.ok ? '' : 'disabled'}>Confirm</button>` : ''}<button class="pl-x works-cancel" data-action="cancel-tool" aria-label="Cancel placement">${ico('close', 22)}<span>Cancel</span></button></span>`;
+  const markup = `<span class="pl-ico"><img src="${paintingURL(tool)}" alt=""></span><span class="pl-main"><strong>${e(nameOf(tool))}${pending ? ` · ${whereabouts(world.map, world.map.tiles[id])}` : ''}</strong>${chips}${benefit ? `<small class="pl-benefit">${e(benefit)}</small>` : ''}<small>${asking ? 'Paid by the town, if it is decreed, or by you' : p.cost.purse === 'family' ? 'Paid from the family purse' : 'Paid from the treasury'} · upkeep ${p.monthlyUpkeep} a month · about ${def.days} days for six men</small>${governed(world) ? `<small>${e(thanks(world, tool))}</small>` : ''}${route || p.roadAccess === null ? '' : p.roadAccess ? '' : '<small class="warn">No street joins this parcel to the forum yet</small>'}<small class="${check ? check.ok ? 'ok' : 'bad' : ''}">${e(hint)}</small>${id === null ? '' : workDetails(p)}${def.role === 'road' && remote.view ? '<small>Shared city: one tile at a time.</small>' : ''}</span><span class="works-actions">${pending ? `<button class="pl-go works-confirm" data-action="confirm-work" ${check?.ok ? '' : 'disabled'}>${asking ? 'Ask for it' : 'Confirm'}</button>` : ''}<button class="pl-x works-cancel" data-action="cancel-tool" aria-label="Cancel placement">${ico('close', 22)}<span>Cancel</span></button></span>`;
   // A HUD refresh between pointer-down and pointer-up must not detach Confirm.
   if (box.workMarkup === markup) return;
   const scroll = box.querySelector?.('.pl-main')?.scrollTop || 0;
@@ -1811,7 +1816,7 @@ function startGame(candidate, generation) {
   guideAt.key = guideShownAt = null;
   for (const show of [() => setViewLevel('city'), () => renderer.focusCivic?.(), advanceGuide, paintGuide, warmPreviews]) drawn(show);
   if (settings.audio) sound.setEnabled(true).catch(() => notify('Sound could not start. Enable it in Settings.', true));
-  watched = ruled() ? marksOf(world) : null; quiet = false; Object.assign(polityState, { open: null, all: false, find: '', kind: 'near', face: null, purpose: null });
+  watched = ruled() ? marksOf(world) : null; quiet = false; Object.assign(polityState, { open: null, all: false, find: '', kind: 'near', face: null, purpose: null, place: null, budget: 0 });
   if (!lessonOf(world) && !world.day) notify(governed(world) ? 'The first morning.' : 'Your year of office begins.', false, 'laurel');
 }
 
@@ -3124,7 +3129,8 @@ document.addEventListener('submit', ev => {
   const form = ev.target.closest?.('[data-order-form],[data-face-find]'); if (!form) return;
   ev.preventDefault(); if (form.hasAttribute('data-face-find')) return;
   const c = { type: form.dataset.orderForm, ...Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, form.elements[k].type === 'number' ? Math.trunc(Number(v)) : v])) };
-  if (form.dataset.decree) c.decree = Number(form.dataset.decree);
+  for (const k of ['decree', 'contract']) if (form.dataset[k]) c[k] = Number(form.dataset[k]);
+  if (form.dataset.place) c.place = JSON.parse(form.dataset.place);
   if (form.dataset.case) Object.assign(c, { case: form.dataset.case, way: form.dataset.way });
   issue(c);
 });
@@ -3140,7 +3146,7 @@ document.addEventListener('click', ev => {
     else if (b.dataset.face) { polityState.face = b.dataset.face; openPanel('faces'); }
     else if (b.hasAttribute('data-annal')) { polityState.annal = b.dataset.annal || null; renderPanel(); }
     else if (b.hasAttribute('data-desk-all')) { polityState.all = true; renderPanel(); }
-    else if (b.dataset.purposeGo) { polityState.purpose = b.dataset.purposeGo; openPanel('government'); }
+    else if (b.dataset.purposeGo) { polityState.purpose = b.dataset.purposeGo; polityState.place = null; openPanel('government'); }
     else if (b.dataset.rebind) {
       rebinding = b.dataset.rebind;
       $('#key-status').textContent = `Press a key for ${KEY_COMMANDS[rebinding][0]}; Escape cancels.`;
@@ -3263,7 +3269,7 @@ document.addEventListener('change', ev => {
   else if (el.id === 'atlas-location') {
     const place = atlasPlace(el.value);
     if (place) { atlas.selected = place.id; atlas.dirty = true; showAtlasPlace(place); }
-  } else if (el.hasAttribute('data-purpose')) { polityState.purpose = el.value; renderPanel(); }
+  } else if (el.hasAttribute('data-purpose')) { polityState.purpose = el.value; polityState.place = null; renderPanel(); }
   else if (el.hasAttribute('data-face-kind')) { polityState.kind = el.value; polityState.find = ''; renderPanel(); }
   else if (el.dataset.policy) issue({ type: el.dataset.policy, enabled: el.checked });
   else if (el.id === 'day-seconds') { settings.daySeconds=Number(el.value); persistSettings(); updateHUD(); }

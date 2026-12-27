@@ -27488,7 +27488,7 @@
      "name": "The leading colonists",
      "kind": "council",
      "size": 12,
-     "filledBy": "own-custom",
+     "filledBy": "notables",
      "quorum": null,
      "evidence": {
       "label": "inferred",
@@ -27501,7 +27501,7 @@
        "status": "roman-colony",
        "yearBCE": 207
       },
-      "note": "In 207 spokesmen of Ostia pleaded its exemption before the senate. Livy does not say who they were. The number is invented."
+      "note": "In 207 spokesmen of Ostia pleaded its exemption before the senate. Livy does not say who they were. The number is invented, and so is the seat of a house like yours among them."
      }
     },
     "colonists": {
@@ -28076,7 +28076,7 @@
      "name": "The leading colonists",
      "kind": "council",
      "size": 12,
-     "filledBy": "own-custom",
+     "filledBy": "notables",
      "quorum": null,
      "evidence": {
       "label": "inferred",
@@ -28089,7 +28089,7 @@
        "status": "roman-colony",
        "yearBCE": 207
       },
-      "note": "In 207 spokesmen of Ostia pleaded its exemption before the senate. Livy does not say who they were. The number is invented."
+      "note": "In 207 spokesmen of Ostia pleaded its exemption before the senate. Livy does not say who they were. The number is invented, and so is the seat of a house like yours among them."
      }
     },
     "colonists": {
@@ -28683,7 +28683,7 @@
      "name": "The leading colonists",
      "kind": "council",
      "size": 12,
-     "filledBy": "own-custom",
+     "filledBy": "notables",
      "quorum": null,
      "evidence": {
       "label": "inferred",
@@ -28696,7 +28696,7 @@
        "status": "roman-colony",
        "yearBCE": 207
       },
-      "note": "In 207 spokesmen of Ostia pleaded its exemption before the senate. Livy does not say who they were. The number is invented."
+      "note": "In 207 spokesmen of Ostia pleaded its exemption before the senate. Livy does not say who they were. The number is invented, and so is the seat of a house like yours among them."
      }
     },
     "colonists": {

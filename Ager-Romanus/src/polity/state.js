@@ -40,6 +40,12 @@ export const titleIn = (w, id) => titleOf(w, id).replace(isOffice(w, id) ? /^./ 
 export const withArticle = t => /^(the|an?) /i.test(t) ? t : `${/^[aeiou]/i.test(t) ? 'an' : 'a'} ${t}`;
 export const yearNow = w => w.startYearBCE - Math.floor(w.day / YEAR);
 
+/** Those whose yes a proposal needs, in their order. Where leading men without office bring a thing forward, their own table comes first; what somebody pays for himself needs nobody else. */
+export function table(w, affair, fund = 'public') {
+  const { propose, decide } = affairs(w)[affair], own = propose.filter(id => bodyDef(w, id)?.filledBy === 'notables' && !decide.includes(id));
+  return own.length ? fund === 'family' ? own : [...own, ...decide] : decide;
+}
+
 // ── People in office ──
 export const personOf = (w, id) => w.people.find(p => p.id === id) ?? null;
 export const nameOf = (w, id) => personOf(w, id)?.name ?? (/^[a-z]\d+$/.test(id ?? '') ? 'a man who is dead' : id ? titleOf(w, id) : '');
@@ -62,9 +68,9 @@ export function rights(w, person, affair) {
   const sits = x => bodyDef(w, x)?.kind === 'council' && bodyDef(w, x).filledBy !== 'own-custom' ? !!personOf(w, person)?.roles.includes('council') : ['assembly', 'meeting'].includes(bodyDef(w, x)?.kind) && personOf(w, person)?.citizenship !== 'none';
   return {
     propose: has(a.propose) || a.propose.some(sits), carry: has(a.carryOut) || a.carryOut.some(x => ['meeting', 'assembly'].includes(bodyDef(w, x)?.kind) && sits(x)),
-    alone: a.decide.length === 1 && held.includes(a.decide[0]), decides: has(a.decide), votes: a.decide.some(sits),
+    alone: a.decide.length === 1 && held.includes(a.decide[0]), decides: has(a.decide), votes: table(w, affair).some(sits),
     // An office named in its own affair's `block` means a fellow holder, not the man himself.
-    block: a.block.some(x => held.includes(x) ? !a.carryOut.includes(x) || holdersOf(w, x).length > 1 : sits(x)),
+    block: a.block.some(x => held.includes(x) ? !a.carryOut.includes(x) || holdersOf(w, x).length > 1 : bodyDef(w, x)?.filledBy !== 'notables' && sits(x)),
   };
 }
 /** The first person who can act in one step of an affair, other than `not`. */
