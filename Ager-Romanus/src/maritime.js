@@ -1,4 +1,4 @@
-import { functioning } from './built.js';
+import { builtTiles, functioning } from './built.js';
 // Waterfront and military works of the expanded campaigns. Pure functions over
 // the world: none of these roles exist in released content, so classic and
 // Living saves never reach a branch that changes their state.
@@ -6,7 +6,7 @@ export const WORKS_ROLES = Object.freeze(['harbor', 'shipyard', 'fishery', 'towe
 
 /** Counts of functioning works by role, in one pass over the map. */
 export function worksCount(w, roleOf) {
-  const out = { harbor: 0, shipyard: 0, fishery: 0, tower: 0, barracks: 0, landing: 0 }, tiles = w.map.tiles;
+  const out = { harbor: 0, shipyard: 0, fishery: 0, tower: 0, barracks: 0, landing: 0 }, tiles = builtTiles(w);
   for (let i = 0; i < tiles.length; i++) { const t = tiles[i]; if (functioning(t)) { const r = roleOf(t.building.type); if (r in out) out[r]++; } }
   return out;
 }

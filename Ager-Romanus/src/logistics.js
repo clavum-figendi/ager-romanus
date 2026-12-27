@@ -1,6 +1,7 @@
 import {cropQuantity} from './labor-engine.js';
 import { waterState } from './river.js';
-import {retained,retainerTerms} from './retainer.js';
+import {economy} from './economy-engine.js';
+import {retained} from './retainer.js';
 import {tenantHarvest} from './realm.js';
 import {newContracts} from './contracts.js';
 import {validateRequiredMarkets} from './scenario-contracts.js';
@@ -12,7 +13,7 @@ import {getContent,getBuildings} from './content.js';
 import {scheduleTimeline} from './chronology.js';
 import {harvestDayOf} from './living.js';
 import {clamp,keyedRandom,roll} from './kernel.js';
-import {worksCount,hasWaterAccess,harborCapacityBp,stormFactor,securityBonusBp} from './maritime.js';
+import {worksCount,hasWaterAccess} from './maritime.js';
 import {changeGroupWealth,reconcileSociety,allocate} from './society.js';
 import {SEASON_DAYS,monthOf} from './seaways.js';
 import {bearing,cropChanged,storesFull,canPlant} from './settlement.js';
@@ -68,40 +69,61 @@ export function logisticsGraph(w){return pass?.w===w?pass.graph??=indexGraph(bui
 /** Under a constitution ships keep to the sailing year, 10 March to 10 November (Vegetius 4.39), and coasters are slow in winter. */
 const openSea=w=>w.constitution?{seasonStart:9,seasonEnd:249}:{seasonStart:30,seasonEnd:330};
 const atSea=(w,days)=>w.constitution?Math.ceil(days*SEASON_DAYS[monthOf(w.day)]/100):days;
-function buildGraph(w){
+// Stores and estates have only outbound haul edges. A regional trip
+// can never visit one, even on a detour. Keep full graphs for local
+// origins, public inspection, scenario validation and arbitrary endpoints.
+export function regionalGraph(w){
+ if(pass?.w===w)return pass.graph??(pass.trunk??=indexGraph(buildGraph(w,true)));
+ return buildGraph(w,true);
+}
+const regional=id=>typeof id==='string'&&/^(?:city|external|n[0-9]+|port[0-9]+)$/.test(id);
+const legSuffix=[':a',':b',':up-a',':up-b'];
+function buildGraph(w,regionalOnly=false){
  const ostia=w.geography?.atlasId==='ostia-castrum';
- const forum=w.geography?builtTiles(w).find(t=>functioning(t)&&role(w,t)==='forum'):null,cx=forum?.x??12,cy=forum?.y??13;
- const l=w.logistics,reached=access(w),nodes=[{id:'city'},{id:'external'},...w.neighbors.map(n=>({id:'n'+n.id})),...w.neighbors.map(n=>({id:'port'+n.id})),...l.stores.map(s=>({id:s.node})),...w.estates.map(e=>({id:'estate'+e.id}))],edges=[];
- const risk=l.strategic,works=worksCount(w,k=>getBuildings(w)[k]?.role),landing=hasWaterAccess(works),guard=securityBonusBp(works);
- const contract=retained(w);
+ const forum=!regionalOnly&&w.geography?builtTiles(w).find(t=>functioning(t)&&role(w,t)==='forum'):null,cx=forum?.x??12,cy=forum?.y??13;
+ const l=w.logistics,nodes=[{id:'city'},{id:'external'},...w.neighbors.map(n=>({id:'n'+n.id})),...w.neighbors.map(n=>({id:'port'+n.id}))],edges=[];
+ const risk=l.strategic,works=worksCount(w,k=>getBuildings(w)[k]?.role),landing=hasWaterAccess(works);
+ const contract=retained(w),sky=waterState(w),level=sky==='dry'?45:sky==='storm'?140:100;
+ const season=w.constitution?SEASON_DAYS[monthOf(w.day)]:100;
+ let legs;
  for(const r of w.routes){
-  const water=r.type==='river'?(waterState(w)==='dry'?45:waterState(w)==='storm'?stormFactor(works):100):100;
-  const cap=Math.max(1,Math.floor(r.capacity*water*r.condition*(r.type==='road'?10000:harborCapacityBp(works))/100000000)),open=r.open&&r.closedUntil<=w.day&&r.condition>=20&&(r.type==='road'||landing);
-  const security=clamp(10000+(r.type==='road'?risk.roadSecurityDelta:r.type==='sea'?risk.seaSecurityDelta:0)+(r.type==='river'?0:guard),0,10000);
-  const days=r.type==='sea'?atSea(w,r.travelDays):r.travelDays,first=Math.max(1,Math.floor(days/2)),second=Math.max(1,days-first),cost=r.type==='road'?18:r.type==='river'?8:6;
+  const river=r.type==='river';
+  const ptr=economy.legs(r.type==='road'?1:river?2:4,r.capacity,r.condition,r.travelDays,
+   r.open&&r.closedUntil<=w.day,landing,works.harbor,works.tower,level,
+   risk.roadSecurityDelta,risk.seaSecurityDelta,season,contract?.data.route===r.id);
+  legs??=new Float64Array(economy.memory.buffer,ptr,14);
   const a='n'+r.from,b=ostia&&r.id>=4&&r.id<=6?'n3':'port'+r.from;
-  const {rebate,saved}=contract?.data.route===r.id?retainerTerms(r):{rebate:0,saved:0};
-  for(const [id,from,to,d,c] of [[`r${r.id}:a`,a,b,first-saved,Math.floor(cost/2)-rebate+Math.ceil((10000-security)/1000)],[`r${r.id}:b`,b,'city',second,Math.ceil(cost/2)],[`r${r.id}:up-a`,'city',b,second+(r.type==='river'?2:0),Math.ceil(cost/2)+(r.type==='river'?4:0)],[`r${r.id}:up-b`,b,a,first+(r.type==='river'?1:0),Math.floor(cost/2)+(r.type==='river'?3:0)]])edges.push({id,from,to,type:r.type,days:d,cost:c,capacity:r.type==='river'&&id.includes(':up')?Math.max(1,Math.floor(cap*65/100)):cap,open,security,...(r.type==='river'?{waterMin:50,waterMax:130}:{})});
+  for(let i=0;i<4;i++){
+   const k=2+3*i;
+   const edge={id:'r'+r.id+legSuffix[i],from:i===0?a:i===2?'city':b,to:i===1?'city':i===3?a:b,
+    type:r.type,days:legs[k],cost:legs[k+1],capacity:legs[k+2],open:!!legs[1],security:legs[0]};
+   if(river){edge.waterMin=50;edge.waterMax=130;}
+   edges.push(edge);
+  }
  }
  const sea=landing,supply=l.strategic.externalSupplyBp,open=openSea(w);
  edges.push({id:'external:in',from:'external',to:ostia?'city':'n3',type:'sea',days:atSea(w,5),cost:6,capacity:Math.max(1,Math.floor(800*supply/10000)),open:sea&&waterState(w)!=='storm',security:clamp(9500+risk.seaSecurityDelta,0,10000),...open},{id:'external:out',from:ostia?'city':'n3',to:'external',type:'sea',days:atSea(w,4),cost:5,capacity:800,open:sea&&waterState(w)!=='storm',security:clamp(9500+risk.seaSecurityDelta,0,10000),...open});
+ if(regionalOnly)return {nodes,edges};
+ const reached=access(w);
+ for(const s of l.stores)nodes.push({id:s.node});
+ for(const e of w.estates)nodes.push({id:'estate'+e.id});
  for(const s of l.stores){const t=w.map.tiles[s.tile],open=hasRoadAccess(w.map,t.id,reached);edges.push({id:s.node+':haul',from:s.node,to:'city',type:'road',days:Math.max(1,Math.ceil((Math.abs(t.x-cx)+Math.abs(t.y-cy))/5)),cost:2,capacity:150,open,security:10000});}
  const estateTile=new Map();for(const t of w.map.tiles)if(t.estateId!==undefined&&!estateTile.has(t.estateId))estateTile.set(t.estateId,t);
  for(const e of w.estates){const t=estateTile.get(e.id);edges.push({id:'estate'+e.id+':haul',from:'estate'+e.id,to:'city',type:'road',days:Math.max(1,Math.ceil((Math.abs(t.x-cx)+Math.abs(t.y-cy))/5)),cost:2,capacity:150,open:hasRoadAccess(w.map,t.id,reached),security:10000});}
  return {nodes,edges};
 }
 const routeOptions=(w,q)=>({day:w.day,quantity:q,waterLevel:waterState(w)==='dry'?45:waterState(w)==='storm'?140:100});
-export function regionalPlan(w,neighbor,q){return planRoute(logisticsGraph(w),'n'+neighbor,'city',routeOptions(w,q),usedEdges(w));}
+export function regionalPlan(w,neighbor,q){return planRoute(regionalGraph(w),'n'+neighbor,'city',routeOptions(w,q),usedEdges(w));}
 export function regionalAidPlan(w,neighbor){return route(w,'city','n'+neighbor,200);}
 export function launchRegionalAid(w,neighbor,plan){
  w.grain-=200;w.stats.grainLedger.aid+=200;w.treasury-=plan.cost;w.logistics.freight+=plan.cost;
  const cargo=ship(w,{from:'city',to:'n'+neighbor,commodity:'grain',quantity:200,plan});cargo.purpose='aid';
 }
-export function route(w,from,to,q){return planRoute(logisticsGraph(w),from,to,routeOptions(w,q),usedEdges(w));}
+export function route(w,from,to,q){return planRoute(regional(from)&&regional(to)?regionalGraph(w):logisticsGraph(w),from,to,routeOptions(w,q),usedEdges(w));}
 function launch(w,p,from,to,q,plan){Object.assign(p,{node:from,to,edge:null,due:0,path:plan.edges,reroutes:0,freightRemaining:plan.cost});graphPass(w,()=>startLeg(w,p,q,plan));}
 function startLeg(w,p,q,plan=null){
  plan??=route(w,p.node,p.to,q);if(!plan){p.edge=null;p.due=0;p.status='held';return false;}
- const edge=logisticsGraph(w).edges.find(e=>e.id===plan.edges[0]);
+ const edge=(regional(p.node)?regionalGraph(w):logisticsGraph(w)).edges.find(e=>e.id===plan.edges[0]);
  if(!edge)return false;
  const cost=Math.ceil(q*edge.cost/100),extra=Math.max(0,cost-p.freightRemaining),legacy=p.shipment!==undefined?w.shipments[Number(p.shipment)]:null,privatePayer=legacy?.to==='market';
  const payer=privatePayer?w.society.groups.find(g=>g.id===title(w,legacy.estate??0)):null,cash=payer?payer.wealth:w.treasury;
@@ -113,7 +135,7 @@ function startLeg(w,p,q,plan=null){
 }
 const step=(w,p,q)=>graphPass(w,()=>advanceLeg(w,p,q));
 function advanceLeg(w,p,q){
- if(p.edge&&w.day>=p.due){const edge=logisticsGraph(w).edges.find(e=>e.id===p.edge);p.node=edge.to;p.path=p.path.slice(1);p.edge=null;p.due=0;}
+ if(p.edge&&w.day>=p.due){const edge=(p.edge.endsWith(":haul")?logisticsGraph(w):regionalGraph(w)).edges.find(e=>e.id===p.edge);p.node=edge.to;p.path=p.path.slice(1);p.edge=null;p.due=0;}
  if(p.node===p.to){p.status='arrived';return true;}
  if(!p.edge)startLeg(w,p,q);return false;
 }
@@ -382,7 +404,7 @@ export function validateLogistics(w){
 // A carrier contracts the first leg. At a junction the factors can change
 // carriers, exactly as they do for a shipment already under way.
 export function charterPlan(w,id,quantity) {
- const graph=logisticsGraph(w), edge=graph.edges.find(x=>x.id==='r'+id+':a');
+ const graph=regionalGraph(w), edge=graph.edges.find(x=>x.id==='r'+id+':a');
  const used=usedEdges(w), opts=routeOptions(w,quantity);
  if(!edge||!edgeAvailable(edge,opts,used))return null;
  const onward=planRoute(graph,edge.to,'city',opts,used);
@@ -393,7 +415,7 @@ export function charterPlan(w,id,quantity) {
 
 export function carrierList(w) {
  return graphPass(w,()=>{
-  const graph=logisticsGraph(w), used=usedEdges(w);
+  const graph=regionalGraph(w), used=usedEdges(w);
   return w.routes.map(r=>{
    const edge=graph.edges.find(x=>x.id==='r'+r.id+':a');
    const free=Math.max(0,edge.capacity-(used[edge.id]||0));

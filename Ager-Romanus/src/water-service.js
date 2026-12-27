@@ -12,7 +12,8 @@ export const waterTerm=90;
 export const nearWater=(t,sources,defs)=>sources.some(o=>Math.max(Math.abs(o.x-t.x),Math.abs(o.y-t.y))<=(defs[o.building.type].reach??RADIUS.water));
 
 /** Which parcels are streets, as one number: enough to know that the ways have changed. */
-export const roadsMark=w=>w.map.tiles.reduce((n,t)=>t.road?n+t.id+1:n,0);
+import {roadStamp as roadsMark} from './built.js';
+export {roadsMark};
 /** The homes that a public source serves: in a governed town by the way there really is, elsewhere by distance on the map. */
 export function reachedBy(w,houses,water){
  const defs=getBuildings(w);if(!w.constitution)return houses.filter(h=>nearWater(h,water,defs));

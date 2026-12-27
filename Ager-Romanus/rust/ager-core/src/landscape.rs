@@ -1,5 +1,7 @@
 //! Parcel relief and regional map layout. Quantize at the same points as the
 //! Float32 terrain buffers used for scenery, foundations and picking.
+#[path = "ground.rs"]
+mod ground;
 use std::cell::RefCell;
 const PRESENT: u8 = 1;
 const WATER: u8 = 2;

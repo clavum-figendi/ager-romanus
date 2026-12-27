@@ -1,13 +1,15 @@
 import bytes from './wasm/landscape.js';
 import {lookFor} from './place-look.js';
 let engine,compiled;
-function core(){
-  if(!engine){
+function instance(){
+  if(!compiled){
     const data=Uint8Array.fromBase64?Uint8Array.fromBase64(bytes):Uint8Array.from(atob(bytes),c=>c.charCodeAt(0));
     compiled=new WebAssembly.Module(data);
-    engine=new WebAssembly.Instance(compiled).exports;
   }
-  return engine;
+  return new WebAssembly.Instance(compiled).exports;
+}
+function core(){
+  return engine??=instance();
 }
 function parameters(x,n){
   const ptr=x.params(n);
@@ -45,7 +47,7 @@ export function labelSpot(m,w,taken,width,height,priority){
 let grid;
 export function traceCourse(ok,cols,goals,starts,at,from,cell,km,cos,height){
   let x=grid?.deref();
-  if(!x){core();x=new WebAssembly.Instance(compiled).exports;grid=new WeakRef(x);}
+  if(!x){x=instance();grid=new WeakRef(x);}
   const ptr=x.tiles(ok.length),flags=new Uint8Array(x.memory.buffer,ptr,ok.length);
   flags.set(ok);
   for(const id of goals)flags[id]|=2;
@@ -117,4 +119,33 @@ export function foodShare(world){
   let count=0,food=0;
   for(const c of world.cohorts??[]){count+=c.count;food+=c.count*c.food;}
   return count?Math.min(1,Math.max(0,food/count/100)):null;
+}
+
+// Ground generation does not retain a rendering instance in a worker or server.
+// Only the input bytes and the final packed elevation and ground codes cross.
+let survey;
+const kinds=[null,'sea','marsh','shore'];
+export function surveyGround(w,pooled){
+  let x=survey?.deref();
+  if(!x){x=instance();survey=new WeakRef(x);}
+  const {width,tiles}=w.map,n=tiles.length,ptr=x.tiles(n);
+  const a=new Uint8Array(x.memory.buffer,ptr,n);
+  let forum=n;
+  for(let i=0;i<n;i++){
+    const t=tiles[i],k=t.terrain;
+    if(forum===n&&t.building?.type==='forum')forum=i;
+    a[i]=(k==='water'?1:0)|(k==='hill'?2:4)|(k==='forest'?8:0)
+      |(t.owner==='public'&&k==='grass'?16:0)
+      |(!t.building&&!t.road&&t.estateId===undefined?32:0)|(t.ground==='sea'?64:0);
+  }
+  const prefix=JSON.stringify([w.seed,pooled?'wetland':'marsh',0]);
+  let h=2166136261;
+  for(let i=0;i<prefix.length-2;i++)h=Math.imul(h^prefix.charCodeAt(i),16777619);
+  x.prepare_ground(width,forum,pooled,h);
+  const result=new Uint8Array(x.memory.buffer,ptr,n);
+  for(let i=0;i<n;i++){
+    const value=result[i],t=tiles[i];
+    t.elevation=value&15;
+    if(value>>4)t.ground=kinds[value>>4];
+  }
 }

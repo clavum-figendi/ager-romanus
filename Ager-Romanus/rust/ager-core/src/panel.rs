@@ -1,5 +1,7 @@
 //! Multiplayer panel. The adapter supplies display strings escaped by the
 //! game's prose formatter. No session credential or private city is passed.
+#[path = "trade_panel.rs"]
+mod trade_panel;
 use std::cell::RefCell;
 use std::fmt::Write;
 struct Fields<'a>(&'a [u8]);
@@ -180,15 +182,20 @@ pub fn fields(size: usize) -> *mut u8 {
     })
 }
 #[unsafe(no_mangle)]
-pub fn render(online: bool, n: usize) -> *const u8 {
+pub fn render(mode: u32, n: usize) -> *const u8 {
     INPUT.with_borrow(|b| {
         HTML.with_borrow_mut(|out| {
             let mut f = Fields(&b[..n]);
-            *out = if online {
-                connected(&mut f)
+            if mode == 2 {
+                out.clear();
+                trade_panel::render(out, &mut f);
             } else {
-                welcome(&mut f)
-            };
+                *out = if mode == 1 {
+                    connected(&mut f)
+                } else {
+                    welcome(&mut f)
+                };
+            }
             out.as_ptr()
         })
     })

@@ -4,14 +4,30 @@ const live = new WeakMap();
 export const trackBuilt = (w, on) => { if (on) live.set(w.map, null); else live.delete(w.map); };
 export const touchBuilt = w => { if (live.has(w.map)) live.set(w.map, null); };
 export function builtTiles(w) {
-  let list = live.get(w.map);
+  let list = live.get(w.map)?.list;
   if (!list) {
     list = [];
     const tiles = w.map.tiles;
-    for (let i=0; i<tiles.length; i++) if (tiles[i].building) list.push(tiles[i]);
-    if (live.has(w.map)) live.set(w.map, list);
+    let roads = 0;
+    for (let i=0; i<tiles.length; i++) {
+      const tile = tiles[i];
+      if (tile.building) list.push(tile);
+      if (tile.road) roads += tile.id + 1;
+    }
+    if (live.has(w.map)) live.set(w.map, { list, roads });
   }
   return list;
+}
+// During a tick, road construction and demolition call touchBuilt too.
+// Outside a tick editors and tests can change the map directly.
+export function roadStamp(w) {
+  if (live.has(w.map)) {
+    builtTiles(w);
+    return live.get(w.map).roads;
+  }
+  let roads = 0;
+  for (const t of w.map.tiles) if (t.road) roads += t.id + 1;
+  return roads;
 }
 /** A finished building in fair repair. */
 export const functioning = t => t?.building?.progress === 100 && (t.building.condition ?? 100) >= 25;

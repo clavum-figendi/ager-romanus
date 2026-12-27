@@ -30,8 +30,8 @@ struct Tile {
 pub struct City {
     cells: Vec<Tile>,
     generation: u16,
-    order: Vec<usize>,
-    buckets: Vec<Vec<usize>>,
+    order: Vec<u16>,
+    buckets: Vec<Vec<u16>>,
 }
 fn adjacent(id: usize, w: usize, n: usize, mode: i32) -> [usize; 4] {
     let west = if id % w != 0 { id - 1 } else { NONE };
@@ -76,6 +76,7 @@ impl City {
             self.generation = 1
         }
         if self.cells.len() < n {
+            self.cells.reserve_exact(n - self.cells.len());
             self.cells.resize(n, Tile::default())
         }
         self.order.clear();
@@ -98,8 +99,8 @@ impl City {
                 continue;
             }
             t.cost = 0;
-            self.order.push(k);
-            self.buckets[0].push(k);
+            self.order.push(k as u16);
+            self.buckets[0].push(k as u16);
         }
         if mode == PAVE {
             let mut any = false;
@@ -132,7 +133,7 @@ impl City {
         for d in 0..=last {
             let mut j = 0;
             while j < self.buckets[d].len() {
-                let id = self.buckets[d][j];
+                let id = self.buckets[d][j] as usize;
                 j += 1;
                 let here = self.cells[id];
                 if weighted && here.cost != d as i32 {
@@ -193,9 +194,9 @@ impl City {
                         return;
                     }
                     if first {
-                        self.order.push(k)
+                        self.order.push(k as u16)
                     }
-                    self.buckets[if weighted { cost as usize } else { 0 }].push(k);
+                    self.buckets[if weighted { cost as usize } else { 0 }].push(k as u16);
                 }
             }
         }
@@ -203,8 +204,9 @@ impl City {
             out.extend(self.order.iter().map(|&k| k as i32))
         }
         if weighted {
+            out.reserve_exact(self.order.len() * 3);
             for &k in &self.order {
-                let t = self.cells[k];
+                let t = self.cells[k as usize];
                 out.extend([k as i32, t.cost, t.prev as i32])
             }
         }

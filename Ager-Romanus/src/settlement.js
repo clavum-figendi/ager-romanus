@@ -174,8 +174,10 @@ export function houseCapacity(w, level) {
 }
 
 export function housingCapacity(w) {
-  const roles = getBuildings(w); let n = 0;
-  for (const t of builtTiles(w)) if (functioning(t) && roles[t.building.type]?.role === 'housing') n += houseCapacity(w, t.building.level);
+  const roles = getBuildings(w), size = districtSize(w) || 28;
+  let n = 0;
+  for (const t of builtTiles(w)) if (functioning(t) && roles[t.building.type]?.role === 'housing')
+    n += Math.floor(size * HOUSE_LEVELS[t.building.level].capacity / 28);
   return n;
 }
 

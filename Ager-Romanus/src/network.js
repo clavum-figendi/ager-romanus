@@ -123,18 +123,19 @@ export class CampaignServer{
   return {ok:true,token,slot:slot.id,host:slot.id===0,...this.compatibility()};
  }
  view(token){
-  const id=this.#identity(token);if(id<0)return failure('UNAUTHORIZED','A valid session token is required');const s=this.#state,city=copy(s.administrations[id].city);
+  const id=this.#identity(token);if(id<0)return failure('UNAUTHORIZED','A valid session token is required');const s=this.#state,result=copy({ok:true,...this.compatibility(),own:{slot:id,host:id===s.host,city:s.administrations[id].city,routine:s.administrations[id].routine},region:{day:s.day,paused:s.paused,speed:s.speed,host:s.host,conditions:s.conditions,administrations:s.administrations.map(a=>({id:a.id,name:a.name,occupied:!!a.tokenHash,connected:a.connected})),routes:s.routes,contracts:s.contracts}});
+  const city=result.own.city;
   // Own administrative state is available; true NPC stocks/finances are not.
   // Observations are already delayed/noisy in the society information model.
   if(city.society){const observations=readObservations(city);for(const n of city.neighbors){for(const key of ['grain','price','population']){const o=observations.filter(o=>o.neighbor===n.id&&o.subject===key).sort((a,b)=>b.receivedDay-a.receivedDay||b.id-a.id)[0];n[key]=o?.estimate??(key==='price'?100:0);}n.price=Math.max(1,n.price);n.trust=city.society.relations.find(r=>r.neighbor===n.id)?.trust??0;n.wealth=0;n.memories=[];}}
-  return copy({ok:true,...this.compatibility(),own:{slot:id,host:id===s.host,city,routine:s.administrations[id].routine},region:{day:s.day,paused:s.paused,speed:s.speed,host:s.host,conditions:s.conditions,administrations:s.administrations.map(a=>({id:a.id,name:a.name,occupied:!!a.tokenHash,connected:a.connected})),routes:s.routes,contracts:s.contracts}});
+  return result;
  }
  command(token,cmd){
   const id=this.#identity(token);if(id<0)return failure('UNAUTHORIZED','A valid session token is required');if(!safe(cmd))return failure('MALFORMED','Unsafe command');const w=this.#state.administrations[id].city;
   if(w.journal.length>=10000||!this.#room())return failure('LIMIT','Command history is full');const unchanged=cmd?.type==='tax'&&cmd.rate===w.taxRate||cmd?.type==='conserve'&&cmd.enabled===w.conserve,previousHash=unchanged?this.#state.journal.at(-1)?.hash:undefined;const result=command(w,cmd);if(result.ok){if(!['tax','ration','conserve'].includes(cmd.type))mapHashes.delete(w.map);this.#record('command',id,cmd,previousHash);}return result;
  }
  #graph(){const s=this.#state;return {nodes:s.administrations.map(a=>({id:`city-${a.id}`})),edges:s.routes.flatMap(r=>r.endpoints.map((from,i)=>({id:`r${r.id}-${i}`,from:`city-${from}`,to:`city-${r.endpoints[1-i]}`,type:r.type,days:r.travelDays,cost:10,capacity:r.capacity,open:r.closedUntil<=s.day,security:Math.max(0,10000+s.conditions.strategic.roadSecurityDelta),seasonStart:r.seasonStart,seasonEnd:r.seasonEnd}))) };}
- #used(exclude=null){const used={};for(const c of this.#state.contracts)if(c!==exclude&&c.status==='transit')for(const r of c.path.slice(c.leg)){used[`r${r}-0`]=(used[`r${r}-0`]||0)+c.quantity;used[`r${r}-1`]=(used[`r${r}-1`]||0)+c.quantity;}return used;}
+ #used(exclude=null){const used={};for(const c of this.#state.contracts)if(c!==exclude&&c.status==='transit')for(let i=c.leg;i<c.path.length;i++){const r=c.path[i];used[`r${r}-0`]=(used[`r${r}-0`]||0)+c.quantity;used[`r${r}-1`]=(used[`r${r}-1`]||0)+c.quantity;}return used;}
  #plan(from,to,q,exclude=null){return planRoute(this.#graph(),`city-${from}`,`city-${to}`,{day:this.#state.day,quantity:q},this.#used(exclude));}
  propose(token,request){
   const seller=this.#identity(token),s=this.#state;if(seller<0)return failure('UNAUTHORIZED','A valid session token is required');
@@ -142,22 +143,35 @@ export class CampaignServer{
   if(!shape(request,old)&&!shape(request,full))return failure('MALFORMED','Expected exact contract terms');
   const r={commodity:'grain',window:30,transport:'seller',...request};
   if(!integer(r.buyer,0,s.administrations.length-1)||r.buyer===seller||!s.administrations[r.buyer].tokenHash||!integer(r.quantity,1,10000)||!integer(r.unitPrice,1,10000)||!integer(r.transitDays,1,360)||!integer(r.route,0,s.routes.length-1)||!integer(r.window,1,360)||!['seller','buyer'].includes(r.transport)||!Object.hasOwn(getContent(s.administrations[seller].city).commodities,r.commodity))return failure('MALFORMED','Invalid contract terms');
-  const route=s.routes[r.route],w=s.administrations[seller].city;if(!route.endpoints.includes(seller)||!route.endpoints.includes(r.buyer)||r.transitDays<route.travelDays||r.quantity>route.capacity)return failure('ROUTE','Route cannot carry this contract');
-  if(!w.authority.spend||!w.authority.trade)return failure('AUTHORITY','Office cannot commit goods');if(s.contracts.length>=4096||!this.#room())return failure('LIMIT','Regional history is full');if(stock(w,r.commodity)<r.quantity)return failure('STOCK','Seller lacks unreserved goods');
+  const route=s.routes[r.route],w=s.administrations[seller].city;
+  const issue=authority.proposal(route.endpoints.includes(seller)&&route.endpoints.includes(r.buyer),
+   r.transitDays,route.travelDays,r.quantity,route.capacity,w.authority.spend&&w.authority.trade,
+   s.contracts.length,this.#room(),stock(w,r.commodity));
+  if(issue===1)return failure('ROUTE','Route cannot carry this contract');
+  if(issue===2)return failure('AUTHORITY','Office cannot commit goods');
+  if(issue===3)return failure('LIMIT','Regional history is full');
+  if(issue)return failure('STOCK','Seller lacks unreserved goods');
   const c={id:`contract-${s.nextContract++}`,seller,...copy(r),cost:authority.quote(r.quantity,r.unitPrice),created:s.day,expires:s.day+r.window,status:'proposed',grainEscrow:r.commodity==='grain'?r.quantity:0,goodsEscrow:r.quantity,coinEscrow:0,depart:null,arrival:null,path:[],node:seller,leg:0,legArrival:null,remaining:0,reroutes:0,freightRate:shape(request,full)?10:0,freightCost:0};
   move(w,r.commodity,-r.quantity);s.contracts.push(c);this.#record('propose',seller,request);return {ok:true,contract:copy(c)};
  }
  accept(token,request){
   const buyer=this.#identity(token),s=this.#state;if(buyer<0)return failure('UNAUTHORIZED','A valid session token is required');if(!shape(request,['id'])||typeof request.id!=='string')return failure('MALFORMED','Expected contract id');const c=s.contracts.find(c=>c.id===request.id);
-  if(!c||c.buyer!==buyer)return failure('AUTHORITY','Only named buyer may accept');if(c.status!=='proposed'||c.expires<=s.day)return failure('STATUS','Contract is not open');const w=s.administrations[buyer].city;
-  if(!w.authority.spend||!w.authority.trade)return failure('AUTHORITY','Office cannot commit funds');if(w.treasury<c.cost)return failure('FUNDS','Buyer lacks agreed price');if(!this.#room())return failure('LIMIT','Regional journal is full');
+  if(!c||c.buyer!==buyer)return failure('AUTHORITY','Only named buyer may accept');
+  const w=s.administrations[buyer].city;
+  const issue=authority.purchase(c.status==='proposed',c.expires,s.day,w.authority.spend&&w.authority.trade,
+   w.treasury,c.cost,this.#room());
+  if(issue===1)return failure('STATUS','Contract is not open');
+  if(issue===2)return failure('AUTHORITY','Office cannot commit funds');
+  if(issue===3)return failure('FUNDS','Buyer lacks agreed price');
+  if(issue)return failure('LIMIT','Regional journal is full');
   // The nominated road is preferred. Automatic detours are allowed only when
   // it is unavailable, never to evade its occupied shared capacity.
   const edge=this.#graph().edges.find(e=>e.from===`city-${c.seller}`&&e.id.startsWith(`r${c.route}-`));
   if(edge.open&&edgeAvailable(edge,{day:s.day,quantity:c.quantity},{} )&&!edgeAvailable(edge,{day:s.day,quantity:c.quantity},this.#used()))return failure('CAPACITY','Shared route is committed');
   const path=this.#plan(c.seller,c.buyer,c.quantity);if(!path)return failure('ROUTE','No currently navigable path');if(path.days>c.transitDays)return failure('ROUTE','Available path misses agreed transit time');
-  const freight=authority.freight(path.cost,c.freightRate),payer=s.administrations[c.transport==='seller'?c.seller:c.buyer].city;
-  if(payer.treasury<freight+(c.transport==='buyer'?c.cost:0))return failure('FUNDS','The responsible principal lacks the quoted freight');
+  const payer=s.administrations[c.transport==='seller'?c.seller:c.buyer].city;
+  const freight=authority.dispatch_funds(payer.treasury,c.cost,c.transport==='buyer',path.cost,c.freightRate);
+  if(freight<0)return failure('FUNDS','The responsible principal lacks the quoted freight');
   w.treasury-=c.cost;payer.treasury-=freight;c.freightCost=freight;s.freightSpent+=freight;c.coinEscrow=c.cost;c.status='transit';c.depart=s.day;c.arrival=s.day+c.transitDays;c.path=path.edges.map(e=>Number(/^r(\d+)-/.exec(e)[1]));c.remaining=c.transitDays-path.days;c.legArrival=s.day+s.routes[c.path[0]].travelDays;
   this.#record('accept',buyer,request);return {ok:true,contract:copy(c)};
  }

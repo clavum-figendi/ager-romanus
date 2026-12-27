@@ -125,3 +125,77 @@ mod tests {
         assert_eq!(arrival(8., 9., -1., 0.), 10.);
     }
 }
+
+// The server authenticates principals before calling these rules. Preserve
+// the order of failures during replay, even if several conditions fail.
+#[unsafe(no_mangle)]
+pub fn proposal(
+    endpoints: bool,
+    transit: u32,
+    days: u32,
+    quantity: u32,
+    capacity: f64,
+    authorized: bool,
+    contracts: u32,
+    room: bool,
+    stock: f64,
+) -> u32 {
+    if !endpoints || transit < days || quantity as f64 > capacity {
+        1
+    } else if !authorized {
+        2
+    } else if contracts >= 4096 || !room {
+        3
+    } else if stock < quantity as f64 {
+        4
+    } else {
+        0
+    }
+}
+
+#[unsafe(no_mangle)]
+pub fn purchase(
+    proposed: bool,
+    expires: u32,
+    day: u32,
+    authorized: bool,
+    cash: f64,
+    price: f64,
+    room: bool,
+) -> u32 {
+    if !proposed || expires <= day {
+        1
+    } else if !authorized {
+        2
+    } else if cash < price {
+        3
+    } else if !room {
+        4
+    } else {
+        0
+    }
+}
+
+#[unsafe(no_mangle)]
+pub fn dispatch_funds(cash: f64, price: f64, buyer_pays: bool, cost: f64, rate: f64) -> f64 {
+    let fee = freight(cost, rate);
+    if cash < fee + if buyer_pays { price } else { 0. } {
+        -1.
+    } else {
+        fee
+    }
+}
+
+#[cfg(test)]
+mod trade_tests {
+    use super::*;
+    #[test]
+    fn funds_and_expiry() {
+        assert_eq!(proposal(true, 2, 3, 5, 10., true, 0, true, 5.), 1);
+        assert_eq!(proposal(true, 3, 3, 5, 10., true, 0, true, 5.), 0);
+        assert_eq!(purchase(true, 30, 30, true, 200., 100., true), 1);
+        let fee = freight(10., 10.);
+        assert_eq!(dispatch_funds(fee, 100., false, 10., 10.), fee);
+        assert_eq!(dispatch_funds(fee, 100., true, 10., 10.), -1.);
+    }
+}

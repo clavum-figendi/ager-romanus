@@ -168,3 +168,97 @@ pub fn navigable(
             !dry
         }
 }
+
+// Outward and return legs share one set of conditions. Four triples
+// (duration, price per hundred, capacity) follow security and openness.
+// The caller consumes this scratch record before preparing the next route.
+thread_local! {
+    static LEGS:std::cell::RefCell<[f64;14]>=const{std::cell::RefCell::new([0.;14])};
+}
+#[unsafe(no_mangle)]
+pub fn legs(
+    kind: u32,
+    capacity: f64,
+    condition: f64,
+    days: f64,
+    available: bool,
+    landing: bool,
+    harbors: u32,
+    towers: u32,
+    water: u32,
+    road_delta: f64,
+    sea_delta: f64,
+    season: f64,
+    retained: bool,
+) -> *const f64 {
+    let river = kind == 2;
+    let road = kind == 1;
+    let flow = match (river, water) {
+        (true, 45) => 45.,
+        (true, 140) if harbors == 0 => 35.,
+        (true, 140) => 70.,
+        _ => 100.,
+    };
+    let quay = if road {
+        10000.
+    } else {
+        10000. + 3000. * harbors.min(2) as f64
+    };
+    let cap = (capacity * flow * condition * quay / 100000000.)
+        .floor()
+        .max(1.);
+    let open = available && condition >= 20. && (road || landing);
+    let security = if river {
+        10000.
+    } else {
+        (10000. + if road { road_delta } else { sea_delta } + 600. * towers.min(3) as f64)
+            .clamp(0., 10000.)
+    };
+    let travel = if kind == 4 {
+        (days * season / 100.).ceil()
+    } else {
+        days
+    };
+    let first = (travel / 2.).floor().max(1.);
+    let second = (travel - first).max(1.);
+    let price = if road {
+        9.
+    } else if river {
+        4.
+    } else {
+        3.
+    };
+    let rebate = if !retained {
+        0.
+    } else if road {
+        4.
+    } else {
+        2.
+    };
+    let saved = (retained && days >= 4.) as u8 as f64;
+    let upstream = if river {
+        (cap * 65. / 100.).floor().max(1.)
+    } else {
+        cap
+    };
+    let r = river as u8 as f64;
+    LEGS.with_borrow_mut(|p| {
+        *p = [
+            security,
+            open as u8 as f64,
+            first - saved,
+            price - rebate + ((10000. - security) / 1000.).ceil(),
+            cap,
+            second,
+            price,
+            cap,
+            second + 2. * r,
+            price + 4. * r,
+            upstream,
+            first + r,
+            price + 3. * r,
+            upstream,
+        ];
+        p.as_ptr()
+    })
+}

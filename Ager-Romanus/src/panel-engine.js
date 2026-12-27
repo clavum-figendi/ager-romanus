@@ -3,7 +3,9 @@
 import bytes from './wasm/panel.js';
 let module, last;
 const encoder=new TextEncoder(),decoder=new TextDecoder('utf-8',{ignoreBOM:true});
-export function renderNetwork(online,values){
+export const renderNetwork=(online,values)=>render(+online,values);
+export const renderTrade=values=>render(2,values);
+function render(mode,values){
  module??=new WebAssembly.Module(Uint8Array.fromBase64?Uint8Array.fromBase64(bytes):Uint8Array.from(atob(bytes),c=>c.charCodeAt(0)));
  let x=last?.deref();
  if(!x){x=new WebAssembly.Instance(module).exports;last=new WeakRef(x);}
@@ -17,6 +19,6 @@ export function renderNetwork(online,values){
   lengths.setUint32(offset,written,true);
   offset+=4+written;
  }
- const output=x.render(online,offset);
+ const output=x.render(mode,offset);
  return decoder.decode(new Uint8Array(x.memory.buffer,output,x.html_size()));
 }

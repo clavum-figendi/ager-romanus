@@ -1,7 +1,8 @@
+import {renderTrade} from './panel-engine.js';
 import {escapeHTML as e,number as n,dayLabel,reportLine,whereabouts} from './view.js';
 import {getBuildings,getContent} from './content.js';
 import {readSociety} from './society.js';
-import {logisticsGraph,publicStock,commodityBalance} from './logistics.js';
+import {regionalGraph,publicStock,commodityBalance} from './logistics.js';
 import {edgeAvailable} from './transport-graph.js';
 import {harvestDayOf} from './living.js';
 import {footnote} from './icons.js';
@@ -13,19 +14,43 @@ const select=(name,label,rows,value)=>`<label>${e(label)}<select name="${name}">
 const quantity=(name,label,value,max=1000000)=>`<label>${label}<input name="${name}" type="number" min="1" max="${max}" value="${value}" required></label>`;
 const form=(type,body,label)=>`<form class="governance-form" data-logistics-command="${type}">${body}<button class="secondary" type="submit">${e(label)}</button></form>`;
 const hidden=(name,value)=>`<input type="hidden" name="${name}" value="${e(value)}">`;
-const PLACE={city:'town store',market:'market'};
-function cargo(w){
- const rows=[...w.logistics.shipments.map(s=>({q:s.quantity,what:s.commodity,from:'',to:s.to,due:s.due,status:s.status,extra:s.reroutes?` · ${s.reroutes} reroutes`:''})),...w.shipments.map(s=>{const p=w.logistics.legacy[s.id];return {q:s.quantity,what:'grain',from:w.neighbors.find(a=>a.id===s.from)?.name||s.from,to:s.to,due:p?.due,status:p?.status||s.status,extra:''};})],moving=rows.filter(r=>r.status!=='arrived'),done=rows.length-moving.length;
- return `<h3>Goods in motion</h3>${moving.length?`<div class="table-scroll"><table><thead><tr><th>Cargo</th><th>Route</th><th>Next leg</th></tr></thead><tbody>${moving.map(r=>`<tr><td>${n(r.q)} ${e(r.what)}</td><td>${r.from?e(r.from)+' → ':''}${e(PLACE[r.to]??r.to)}</td><td>${r.status==='transit'&&r.due?e(dayLabel(w,r.due)):e(r.status)}${r.extra}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Nothing on the road or the water.</p>'}<p class="fine-print">${done?`${n(done)} earlier ${done===1?'cargo has':'cargoes have'} arrived. `:''}Cargo on the way is still physical stock; each leg is rechecked against routes, water and capacity, and arrival credits a store once.</p>`;
+function cargo(w,values){
+ let done=0,moving=0;
+ const start=values.length;
+ values.push(0,0);
+ function add(s,legacy){
+  const p=legacy?w.logistics.legacy[s.id]:s,status=p?.status||s.status;
+  if(status==='arrived'){done++;return;}
+  const from=legacy?(w.neighbors.find(a=>a.id===s.from)?.name||s.from):'';
+  values.push(n(s.quantity),legacy?'grain':e(s.commodity),from?e(from):'',e(s.to),
+    e(status==='transit'&&p?.due?dayLabel(w,p.due):status),legacy?0:s.reroutes||0);
+  moving++;
+ }
+ for(const s of w.logistics.shipments)add(s,false);
+ for(const s of w.shipments)add(s,true);
+ values[start]=done;values[start+1]=moving;
 }
 /** Whose business an order is, and how he is asked; nothing where it is the player's own. */
 const whose=(w,cmd)=>{const way=askInstead(w,cmd),why=way&&refusal(w,cmd);return why?`<p class="small refused">${e(why)}</p>${way}`:'';};
 export function regionPanel(w){
- const s=readSociety(w,{strict:true}),db=getContent(w),g=logisticsGraph(w),positions={city:[340,210],external:[340,35]},labels={city:db.scenarios[w.options.scenario||'colony'].name,external:'External market'};w.neighbors.forEach((a,i)=>{const p=[[85,100],[595,100],[85,330],[595,330]][i];positions['n'+a.id]=p;positions['port'+a.id]=[(p[0]+340)/2,(p[1]+210)/2];labels['n'+a.id]=a.name;labels['port'+a.id]='';});
- const edges=g.edges.filter(x=>positions[x.from]&&positions[x.to]),nav=x=>edgeAvailable(x,{day:w.day,quantity:1,waterLevel:w.weather==='dry'?45:w.weather==='storm'?140:100}),routes=Object.values(edges.reduce((m,x)=>{(m[x.id.split(':')[0]]??=[]).push(x);return m;},{}));
- const map=`<svg class="region-map" viewBox="0 0 680 390" role="img" aria-label="Trade routes and their current state"><defs><marker id="trade-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="#756e51"/></marker></defs>${edges.filter(x=>!x.id.includes('up-')).map(x=>{const a=positions[x.from],b=positions[x.to];return `<path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}" fill="none" stroke="${x.type==='road'?'#9b825b':'#6b929b'}" stroke-width="2" ${nav(x)?'':'stroke-dasharray="5 4"'} marker-end="url(#trade-arrow)"/>`;}).join('')}${Object.entries(positions).map(([id,p])=>`<circle cx="${p[0]}" cy="${p[1]}" r="${id==='city'?9:5}" fill="${id==='city'?'#9a593d':'#66764e'}"/><text x="${p[0]}" y="${p[1]-14}" text-anchor="middle" font-size="12">${e(labels[id])}</text>`).join('')}</svg>`;
- const observed=(id,key)=>s.observations.filter(o=>o.neighbor===id&&o.subject===key).at(-1),unknown=w.neighbors.some(a=>!observed(a.id,'grain'));
- return `<details><summary>All connections · external market and transfers</summary>${map}</details><p class="fine-print">Dashed links are closed for now; directions, costs and capacity can differ.${unknown?' Ask by letter (Civic registers) for the stores of towns that have sent no report.':''}</p><h3>Buy, give and ask</h3>${whose(w,{type:'diplomacy',neighbor:0,action:'gift'})}${whose(w,quickPurchase(w,0,10))}<div class="neighbor-grid">${w.neighbors.map(a=>{const known=[observed(a.id,'grain'),observed(a.id,'price')].filter(Boolean);return `<section class="neighbor"><div><h3>${e(a.name)}</h3>${known.map(o=>`<p class="small">${o.subject==='price'?'Price':'Stores'}: ${e(reportLine(o))} (${e(o.source)})</p>`).join('')}<div class="buy-line"><input id="buy-${a.id}" type="number" min="1" max="10000" value="200" aria-label="Grain quantity from ${e(a.name)}"><button class="primary" data-import="${a.id}" ${shut(w,quickPurchase(w,a.id,10))}>Purchase grain</button>${[['gift','Gift'],['road','Joint road'],['aid','Grain aid']].map(([action,label])=>`<button class="secondary" data-diplomacy="${action}" data-neighbor="${a.id}" ${shut(w,{type:'diplomacy',neighbor:a.id,action})}>${label}</button>`).join('')}</div></div></section>`;}).join('')}</div><details><summary>Routes · time, cost & capacity</summary><div class="table-scroll"><table><thead><tr><th>Route</th><th>By</th><th class="num">Days in / out</th><th class="num">Coins per 100</th><th class="num">Load</th><th>Now</th></tr></thead><tbody>${Object.values(routes.reduce((m,r)=>{const away=r.flatMap(x=>[x.from,x.to]).find(id=>/^(n\d|external)/.test(id)),inn=r.filter(x=>!/up-|:out/.test(x.id)),out=r.filter(x=>/up-|:out/.test(x.id)),days=xs=>xs.reduce((a,x)=>a+x.days,0),row=m[away+r[0].type]??={away,type:r[0].type,inn:days(inn),out:days(out),cost:inn.reduce((a,x)=>a+x.cost,0),load:0,ways:0,open:false};row.load+=Math.min(...r.map(x=>x.capacity));row.ways++;row.open||=r.every(nav);return m;},{})).map(r=>`<tr><td>${e(labels[r.away]??r.away)}</td><td>${e(r.type)}${r.ways>1?` · ${r.ways} ways`:''}</td><td class="num">${r.inn} / ${r.out}</td><td class="num">${r.cost}</td><td class="num">${n(r.load)}</td><td>${r.open?'Open':'Closed or out of season'}</td></tr>`).join('')}</tbody></table></div></details>${cargo(w)}`;
+ const s=readSociety(w,{strict:true}),db=getContent(w),g=regionalGraph(w);
+ const values=[e(db.scenarios[w.options.scenario||'colony'].name),
+  whose(w,{type:'diplomacy',neighbor:0,action:'gift'}),whose(w,quickPurchase(w,0,10)),w.neighbors.length];
+ for(const a of w.neighbors){
+  values.push(e(a.id),e(a.name));
+  for(const key of ['grain','price']){
+   const o=s.observations.findLast(o=>o.neighbor===a.id&&o.subject===key);
+   values.push(!!o);
+   if(o)values.push(e(reportLine(o)),e(o.source));
+  }
+  values.push(shut(w,quickPurchase(w,a.id,10)));
+  for(const action of ['gift','road','aid'])values.push(shut(w,{type:'diplomacy',neighbor:a.id,action}));
+ }
+ const options={day:w.day,quantity:1,waterLevel:w.weather==='dry'?45:w.weather==='storm'?140:100};
+ values.push(g.edges.length);
+ for(const x of g.edges)values.push(x.id,x.from,x.to,e(x.type),x.days,x.cost,x.capacity,edgeAvailable(x,options));
+ cargo(w,values);
+ return renderTrade(values);
 }
 /** The next day a crop is cut: its harvest day in this solar year, or the next. */
 const nextHarvest=(w,crop)=>{const d=Math.floor((w.day-1)/360)*360+harvestDayOf(w,crop);return d>w.day?d:d+360;};

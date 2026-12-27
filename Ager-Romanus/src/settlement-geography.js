@@ -1,3 +1,4 @@
+import {surveyGround} from './landscape-engine.js';
 import {protectedSites} from './quarter.js';
 // Ground and footprints (settlementRevision 'settlement-v2'). Every parcel gets an elevation, and
 // open water, marsh and shore are told apart. Marsh must be drained before building and breeds fever
@@ -12,43 +13,9 @@ export { insideCircuit };
 const near4 = (map, t) => [[0, -1], [-1, 0], [1, 0], [0, 1]].map(([dx, dy]) => map.tiles[(t.y + dy) * map.width + t.x + dx]).filter(n => n && Math.abs(n.x - t.x) + Math.abs(n.y - t.y) === 1);
 const at = (map, x, y) => x >= 0 && y >= 0 && x < map.width && y < map.height ? map.tiles[y * map.width + x] : null;
 
-/** Breadth-first distance (4-neighbour steps, capped) from every parcel to the nearest parcel passing `test`. */
-function distances(map, test, cap) {
-  const d = new Uint8Array(map.tiles.length).fill(cap), queue = [];
-  for (const t of map.tiles) if (test(t)) { d[t.id] = 0; queue.push(t); }
-  for (let i = 0; i < queue.length; i++) { const t = queue[i]; if (d[t.id] >= cap) continue; for (const n of near4(map, t)) if (d[n.id] > d[t.id] + 1) { d[n.id] = d[t.id] + 1; queue.push(n); } }
-  return d;
-}
-
-/** Elevation 0–9 from water and hills; open water (wide, reaching the map edge) is sea; marsh on
- *  low public grass beside the water (more beside sea and lagoons); dry land by the sea is shore. */
+/** Settlement elevations, connected coastal waters and marshes. */
 export function prepareGround(w) {
-  const map = w.map, water = t => t.terrain === 'water';
-  const fromWater = distances(map, water, 12), intoHill = distances(map, t => t.terrain !== 'hill', 6);
-  for (const t of map.tiles) t.elevation = water(t) ? 0 : t.terrain === 'hill' ? Math.min(9, 4 + intoHill[t.id]) : Math.min(5, (fromWater[t.id] >> 1) + (t.terrain === 'forest' ? 1 : 0));
-  // Open water: at least 20 of the 25 parcels around it are water, in a body touching the edge.
-  // Beyond the map edge counts as water, so the open sea reaches the border.
-  const open = t => { let n = 0; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const o = at(map, t.x + dx, t.y + dy); n += !o || o.terrain === 'water' ? 1 : 0; } return n >= 20; };
-  const seed = map.tiles.filter(t => water(t) && open(t)), body = new Set(), queue = [];
-  for (const t of seed) if (t.x === 0 || t.y === 0 || t.x === map.width - 1 || t.y === map.height - 1) { body.add(t.id); queue.push(t); }
-  for (let i = 0; i < queue.length; i++) for (const n of near4(map, queue[i])) if (water(n) && open(n) && !body.has(n.id)) { body.add(n.id); queue.push(n); }
-  // The narrow fringe of water along the coast belongs to the sea too (two steps, so rivers stay rivers).
-  for (let step = 0; step < 2; step++) for (const id of [...body]) for (const n of near4(map, map.tiles[id])) if (water(n)) body.add(n.id);
-  for (const id of body) map.tiles[id].ground = 'sea';
-  const sea = distances(map, t => t.ground === 'sea', 3), broad = distances(map, t => water(t) && open(t), 3);
-  // The settled core has long been drained: no marsh within 12 parcels of the forum.
-  const forum = map.tiles.find(t => t.building?.type === 'forum'), urban = t => forum && Math.max(Math.abs(t.x - forum.x), Math.abs(t.y - forum.y)) < 12;
-  const low = t => t.owner === 'public' && t.terrain === 'grass' && t.elevation <= 1 && !urban(t), wet = t => roll(w, 'marsh', t.id, 100) < (broad[t.id] <= 2 ? 55 : 25);
-  // Wet ground gathers. In campaigns with the town's supply whole hollows about five parcels wide are wet or dry, and
-  // never at the foot of rock; before, wet parcels lay scattered one by one, on capes as in lagoons.
-  const gathers = hasTownSupply(w), rock = gathers && distances(map, t => t.terrain === 'hill', 3);
-  const pooled = t => { const row = Math.floor(t.y / 4); return rock[t.id] > 2 && roll(w, 'wetland', row * 64 + Math.floor((t.x + row % 2 * 2) / 5), 100) < (broad[t.id] <= 2 ? 45 : 15); };
-  let marsh = 0;
-  for (const t of map.tiles) {
-    if (water(t) || t.building || t.road || t.estateId !== undefined) continue;
-    if (low(t) && marsh < 160 && (gathers ? pooled(t) : wet(t))) { t.ground = 'marsh'; marsh++; }
-    else if (sea[t.id] === 1) t.ground = 'shore';
-  }
+  surveyGround(w,hasTownSupply(w));
 }
 
 /** Build restrictions from the ground; null when the parcel will do. */
