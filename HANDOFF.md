@@ -68,8 +68,20 @@ Review the staged paths and add resolved files, including deleted and new hashed
 ### Evidence and next playtests
 
 * In a like-for-like comparison with `e962097`, the initial compressed `ager-js` block fell from 8,658,780 to 2,587,327 bytes. The entire offline HTML is still about 64 MB. A two-parcel road preview on one 96 × 96 map took about 98 ms before, 31 ms initially now and 6 ms for subsequent drag previews (local Node medians over 13 runs). Profile other map sizes and devices before extrapolating.
-* The simulation tests exercise a purchase and settlement in all 53 openings, all 35 charter and site combinations, saves, replay and the civic Wasm bridge. Playwright drove the full transaction in Tarraco in 197 BCE at 1366 × 800 and a Greek town in 60 BCE at 390 × 844. Direct file navigation was restricted here, so the packaged runs used the offline fixture. The map and street were exercised in software WebGL. Check integrated GPUs, direct file launch and mobile Safari before release.
-* Run a full year from an early colony, an established allied town, a province, a late veteran settlement and an imagined inland post. Compare family profit against the value of time and political favours. Watch whether experienced players always protect against a prior claim. Tune from those results.
+* The simulation tests exercise a purchase and settlement in all 53 openings, all 35 charter and site combinations, saves, replay and the civic Wasm bridge. The packaged browser check launched all 33 historical starts and the seven default charter years. Playwright drove the full transaction in Tarraco in 197 BCE at 1366 × 800 and a Greek town in 60 BCE at 390 × 844. Direct file navigation was restricted here, so the packaged runs used the offline fixture. The map and street were exercised in software WebGL. A public commission opened from the map, and a seller and live quote were selected on foot. Retest the final on-foot commission button, integrated GPUs, direct file launch and mobile Safari before release. The native CLI conformance test skipped here because Cargo was unavailable. The checked-in WebAssembly conformance vectors passed.
+* Test coverage came from multiple runs. Of the original 262 test files, 248 passed in the sandbox. The 14 files needing browser, server or subprocess access passed on rerun together with the three new files added while the suite ran (58 checks). For the browser-backed Node tests, set `CHROMIUM_PATH=/usr/bin/chromium` if Playwright's own Chromium is unavailable. The project preload for browser journeys uses `CHROME_PATH` instead.
+* Reproduce the first year with `node tools/compare-bargains.mjs 240`. The table below reports the net coins from the bargains alone over 45 markets. Four policies use the ordinary commands, without the weighing bonus or interventions in public business. Each run validates every market and checks the year-end save against the live state.
+
+| Opening | Trust every seller | Inspect goods, protect against debts or pass | Check both risks, protect the one found or pass | As with one inspection, cover a bad lot’s deposit when possible |
+| --- | ---: | ---: | ---: | ---: |
+| Alba Fucens, 303 BCE | −1,258 | +142 | +343 | −138 |
+| Fregellae, 177 BCE | −1,666 | +169 | +320 | −131 |
+| Agyrium, 73 BCE | −1,196 | +184 | +368 | +4 |
+| Corinth, 44 BCE | −1,220 | +144 | +336 | −116 |
+| Imagined Spanish post, 180 BCE | −1,492 | +163 | +315 | −117 |
+
+The cost of checking both risks fell quickly as the houses gained a merchant’s reputation. A year of two inquiries took only 48 or 49 parts of a day in total, against 45 for the single check. Buying support earned 9 to 15 promises per town, with no attempt to call them in. These figures come from one seed. Vary that seed and play against actual civic deadlines before tuning the value of a free inquiry or the cost of a favour.
+
 * Audit return visits of the same neighbour, including death and succession. Future lots could respond to a closed route or a local shortage. Freeze terms when offered so a later change in the weather cannot rewrite an old receipt.
 
 
