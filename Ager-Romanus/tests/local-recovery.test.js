@@ -76,7 +76,7 @@ test('a journal of 4.4 and before still opens, and goes on in the new form',()=>
  for(const op of [{kind:'advance',days:2},{kind:'command',command:{type:'tax',rate:12}}]){const entry={seq:entries.length,before:stateHash(w),op};if(op.kind==='advance')advance(w,op.days);else command(w,op.command);entry.after=stateHash(w);entry.checksum=canonicalHash(entry);entries.push(entry);}
  s.setItem(key+'.journal',JSON.stringify({version:1,base:r.active.base,entries}));const next=new LocalRecovery(s,key),found=next.recover();assert.equal(found.errors.length,0);assert.equal(stateHash(found.world),stateHash(w));
  next.execute(found.world,{kind:'advance',days:3});const last=new LocalRecovery(s,key).recover();assert.equal(last.entries,1,'from a snapshot of its own');assert.equal(stateHash(last.world),stateHash(found.world));
- s.setItem(key+'.journal',JSON.stringify({version:1,base:r.active.base,entries:entries.map(({checksum,...x})=>x)}));assert.equal(new LocalRecovery(s,key).recover().world.day,0);
+ s.setItem(key+'.journal',JSON.stringify({version:1,base:r.active.base,entries:entries.map(({checksum,...x})=>x)}));assert.equal(new LocalRecovery(s,key).recover().entries,0);
 });
 test('a journal written under the rules of an earlier release is played on under those of today',()=>{
  const s=new Storage(),w=createWorld(240),r=new LocalRecovery(s,key);r.checkpoint(w);const entries=[];let before=stateHash(w);
