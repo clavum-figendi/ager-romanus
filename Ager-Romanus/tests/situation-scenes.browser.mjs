@@ -30,7 +30,8 @@ const SCENES={
    await page.evaluate(()=>{const {plan,scene}=__AGER_ABROAD__,s=plan.sights.find(s=>s.id==='curia');Object.assign(scene.me,{x:s.x,z:s.z});});await click(page,'.abroad-sight [data-act="senate"]');},page=>click(page,'.abroad [data-do="leave"]')],
  haggle:[()=>until(free('colony',{seed:31}),w=>callers(w).some(c=>!c.done)),async page=>{await open('region')(page);await click(page,'.peers [data-caller]');await page.locator('dialog.bargain').waitFor();},page=>click(page,'dialog.bargain [data-x]')],
  canvass:[()=>until(startCampaign('cosa-218',{seed:31}),w=>nextPoll(w)?.day-w.day<=30),
-  async page=>{await open('faces')(page);await page.locator('[data-face-kind]').selectOption('broker');await click(page,'#modal-body .pl-people [data-face]');},page=>page.keyboard.press('Escape')],
+  async page=>{await open('faces')(page);await page.locator('[data-face-kind]').selectOption('broker');// Whoever has given his word to somebody else is not asked again: the first who still listens will do.
+   const faces=page.locator('#modal-body .pl-people [data-face]');for(let i=0;i<await faces.count();i++){await faces.nth(i).click(wait);await page.waitForTimeout(200);if(await page.locator('#modal-body [data-order*="polity.canvass"]:not([aria-disabled])').count())break;}},page=>page.keyboard.press('Escape')],
  election:[()=>until(free('colony',{seed:31}),w=>w.society.elections.some(e=>e.office===w.society.primaryOffice)),open('comitia'),page=>page.keyboard.press('Escape')],
  voyage:[()=>town(0,w=>{order(w,{type:'visit.go',to:4});assert.ok(atSea(w));},()=>free('puteoli-194',{seed:31})),run,null],
  plague:[()=>town(200,w=>{w.settlement.world.epidemic={until:w.day+90,severity:2,source:null};}),run,null],

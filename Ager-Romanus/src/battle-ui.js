@@ -54,9 +54,9 @@ export function runBattle(w, kind, { renderer, issue, settings, sound, walking, 
     q('.foe b').textContent = foe; q('.own b').textContent = own; q('header i b').style.width = `${100 * foe / Math.max(1, foe + own)}%`;
     const html = counts(fight).map(([g, n]) => `<button data-group="${g}" aria-pressed="${g === chosen}"><b>${NAMES[g]}</b><small>${n} · ${ORDERS[fight.orders[g][0]].toLowerCase()}</small></button>`).join(''); if (box && box.dataset.html !== html) { box.dataset.html = html; box.innerHTML = html; }
   }
-  function give(kind, x, y) {
-    if (kind === 'stand' || !fight || fight.over || orders.length >= 80) return; const order = kind === 'stand' ? [fight.tick, chosen, kind, x, y] : [fight.tick, chosen, kind];
-    if (command(fight, ...order.slice(1))) { orders.push(order); sound.cue('tick'); say(`${NAMES[chosen]}: ${ORDERS[kind].toLowerCase()}`); show(); }
+  function give(what, x, y) {
+    if (kind === 'stand' || !fight || fight.over || orders.length >= 80) return; const order = what === 'stand' ? [fight.tick, chosen, what, x, y] : [fight.tick, chosen, what];
+    if (command(fight, ...order.slice(1))) { orders.push(order); sound.cue('tick'); say(`${NAMES[chosen]}: ${ORDERS[what].toLowerCase()}`); show(); }
   }
   const place = on => { placing = on; document.body.classList.toggle('placing', on); if (on) say('Tap the ground where they are to stand'); };
   const heard = { gate: () => { say('The gate is down!'); noise.nodes && noise.crash?.(); }, ladder: () => say('Ladders against the wall!'), top: () => noise.nodes && noise.thud(.4, 200, .2), thrown: () => { say('A ladder thrown down'); noise.nodes && noise.thud(.6, 140, .3); }, hack: () => noise.nodes && noise.thud(.5, 95, .25), fire: () => say('They have set fire to a house!'), loot: ev => ev.what === 'captives' && say('They are carrying people off!'), rout: ev => say(ev.side === 'foe' ? 'They break and run!' : 'Our men give way!'), throw: () => noise.nodes && Math.random() < .2 && noise.thud(.12, 700, .1) };

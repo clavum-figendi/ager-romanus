@@ -40,6 +40,7 @@ This version stops at the gate of its brief: a year at Cosa, played by a person,
 
 * The family at Cosa no longer lives in a ruin, and no scene is set in one.
 * The guide covers neither the building tray nor the page it speaks of.
+* Opening a page during a visit ends the visit.
 
 ## 4.3.1 · The clock goes on
 

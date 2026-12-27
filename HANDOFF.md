@@ -27,6 +27,20 @@
 
 The fourth figure is missed by three. Whoever does nothing is quaestor for one year of the seven, and after that other men hold the chest and buy grain. To press it lower the council would have to stay blind to an empty store, which makes no sense in a town of farmers, and the brief itself asks not to make the town helpless.
 
+### Checks
+
+* Unit: 1363 pass, 0 fail, 1 skipped (the native Rust build) on the release build, the pinned vectors of the older worlds among them.
+* Browser: 38 of 100 were run one after another and pass, `answers-and-pages`, `raid-days`, `position`, `governed-town`, `first-year`, `guided-year`, `lessons`, `journeys` and `multiplayer` among them. The others were not run on 4.4.0. Six older ones were changed, because an answer card and folded sections now stand where they clicked.
+* `journeys` found a fault of this version before release: in a fight “stand here” was refused. It is repaired.
+* Campaigns saved by 4.1 and 4.3.1 in six towns were loaded and run on for 300 days.
+
+### Not done, or guessed
+
+* Nobody has played it. How often candidates go round, what a dinner is worth and how fast a name fades are set by the table, not by a source.
+* On a slow machine a caller is met in the street before a house, not in the atrium.
+* Matters that belong to one town exist for Cosa, Tarraco and Ostia only, as in 4.3. The general matters and petitions are answered everywhere.
+* Not asked for and not begun: contracts, private trade, the other towns.
+
 ## 4.3.1 · The freeze
 
 * **Cause:** `cityEncounter` counts a raid as near from eight days before, `militaryPicture` draws a band from four, and `updateHUD` read `field.aftermath.outcome` in between, where both were empty. The error was caught as “Simulation paused”, and every later repaint met it again.
