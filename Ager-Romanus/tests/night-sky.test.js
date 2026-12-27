@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {STARS,precession,starOfDate,poleDistance,campaignYear,siderealTime,skyMatrix,starField,starSky,starSigns,galacticPole} from '../src/night-sky.js';
+import {STARS,precession,starOfDate,poleDistance,campaignYear,siderealTime,skyMatrix,starField,starSigns,galacticPole} from '../src/night-sky.js';
 
 const DEG = 180 / Math.PI;
 test('the catalogue is sound', () => {
@@ -37,10 +37,11 @@ test('the Southern Cross cleared the horizon of Carthage', () => {
   assert.ok(starOfDate('Acrux', 2000).dec * DEG < -(90 - 36.85), 'and it no longer rises there');
 });
 test('a star culminates on the meridian at its right ascension', () => {
-  const year = -200, sirius = starOfDate('Sirius', year), high = starSky('Sirius', year, 41.9, sirius.ra);
+  const year = -200, sirius = starOfDate('Sirius', year), fixed = starField(year).find(s => s.name === 'Sirius').direction;
+  const seen = sidereal => { const m = skyMatrix(year, 41.9, sidereal), direction = [0, 3, 6].map(i => m[i] * fixed[0] + m[i + 1] * fixed[1] + m[i + 2] * fixed[2]); return { direction, elevation: Math.asin(direction[1]) * DEG }; }, high = seen(sirius.ra);
   assert.ok(Math.abs(high.direction[0]) < 1e-6 && high.direction[2] > 0, 'due south');
   assert.ok(Math.abs(high.elevation - (90 - 41.9 + sirius.dec * DEG)) < 1e-6);
-  const rising = starSky('Sirius', year, 41.9, sirius.ra - Math.PI / 3);
+  const rising = seen(sirius.ra - Math.PI / 3);
   assert.ok(rising.direction[0] > 0, 'it comes up from the east');
   // The sidereal clock: at the spring equinox the equinoctial point is on the meridian at noon.
   assert.ok(Math.abs(siderealTime(20, 0)) < 1e-9);

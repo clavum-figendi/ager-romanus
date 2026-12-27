@@ -83,7 +83,6 @@ const ORDER = Object.freeze({
   'battle.fight': ['Hold the wall', 'Whoever has the command says where they stand. Anybody else may stand in the line, and sees it from there.', 'realm:arms'], 'battle.pursue': ['Go after them', 'It is dark, and they know the country.', 'realm:arms'], 'battle.ransom': ['Buy captives back', 'At so much a head.', 'realm:arms'], 'battle.mend': ['Mend a gate', 'Before anybody else sees it.', 'realm:arms'],
 });
 const order = type => { const t = ORDER[type]; return t ? e(t[0], t[1], '', '', t[2], t[2] ? 'Go there' : null) : null; };
-export const ORDERS_KNOWN = Object.freeze(Object.keys(ORDER));
 
 // ── Figures ──
 const BAR = Object.freeze({

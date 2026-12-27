@@ -136,13 +136,6 @@ export function starField(year, faint = 900, seed = 7) {
   return out;
 }
 
-/** Where a named star stands in the local sky: unit vector and elevation in degrees. */
-export function starSky(name, year, latitude, sidereal) {
-  const star = STARS.find(s => s[0] === name); if (!star) return null;
-  const direction = rotate(skyMatrix(year, latitude, sidereal), j2000(star, year));
-  return { direction, elevation: Math.asin(clamp(direction[1], -1, 1)) / RAD };
-}
-
 // The risings that ordered the farmer's year. A star's first morning rising is the first dawn on which it
 // clears the horizon before the sun drowns it: the sun must still be some way below the horizon, the fainter
 // the star the deeper (the arcus visionis; about 11 degrees for Sirius, 16 for the Pleiades). Dates are

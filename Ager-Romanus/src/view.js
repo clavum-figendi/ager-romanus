@@ -21,7 +21,7 @@ export function civilMonths(w, first = w.day - w.day % 360) {
 }
 /** The short name of a month of the calendar, put-in months too. */
 export const civilShort = month => monthShort()[month] ?? 'Int.';
-export const monthShort = () => monthNames().map(m => m.slice(0, /^(Quin|Sext)/.test(m) ? 4 : 3));
+const monthShort = () => monthNames().map(m => m.slice(0, /^(Quin|Sext)/.test(m) ? 4 : 3));
 const WINDS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
 /** The forum parcel of a map, from which a place is reckoned. */
 export const forumOf = map => map.tiles.find(t => t.building?.type === 'forum') ?? null;

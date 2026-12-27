@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import {createWorld,getBuildings,stateHash} from '../src/sim.js';
 import {immersiveContent} from '../src/immersive-campaign.js';
 import {townJourneys,sampleJourney,localCargo} from '../src/town-journeys.js';
-import * as journeys from '../src/town-journeys.js';
 
 test('town journeys follow connected multi-edge roads between real building anchors without authority mutation',()=>{
  const w=createWorld(240,{content:immersiveContent()}),hash=stateHash(w),a=townJourneys(w,getBuildings(w),24);
@@ -24,11 +23,4 @@ test('unfinished roads do not connect visual commuters; empty or disconnected ma
  assert.deepEqual(townJourneys({map:{width:5,height:1,tiles}},null,1000),[]);
  assert.deepEqual(townJourneys({map:{width:1,height:1,tiles:[{id:0,x:0,y:0,road:false}]}},null),[]);
  assert.deepEqual(localCargo({map:{width:1,height:1,tiles:[]}}),[]);
-});
-test('river traffic follows complete connected water paths, not one-cell oscillations',()=>{
- assert.equal(typeof journeys.waterJourneys,'function');
- const w=createWorld(240,{content:immersiveContent()}),before=stateHash(w),routes=journeys.waterJourneys(w,2);
- assert.equal(routes.length,2);
- for(const route of routes){assert.ok(route.path.length>=4);for(let i=0;i<route.path.length;i++){const t=w.map.tiles[route.path[i]];assert.equal(t.terrain,'water');if(i){const p=w.map.tiles[route.path[i-1]];assert.equal(Math.abs(p.x-t.x)+Math.abs(p.y-t.y),1);}}assert.ok(Number.isFinite(sampleJourney(route,30).x));}
- assert.equal(stateHash(w),before);
 });

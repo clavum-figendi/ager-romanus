@@ -65,15 +65,6 @@ export function roadOut(world,definitions=null){
  const best=pathTo(tree,(edge.length?edge:reached).at(-1));
  return best.length>=3?points(map,best):[];
 }
-export function waterJourneys(world,limit=2){
- const map=world?.map;if(!map?.tiles?.length)return [];
- const water=map.tiles.filter(t=>t.terrain==='water');if(water.length<4)return [];
- const ids=new Set(water.map(t=>t.id)),links=new Map(water.map(t=>[t.id,neighbors(t,map).filter(n=>ids.has(n.id)).map(n=>n.id)])),unvisited=new Set(ids),out=[];let largest=[];
- while(unvisited.size){const component=[...pathsFrom(links,unvisited.values().next().value).keys()];for(const id of component)unvisited.delete(id);if(component.length>largest.length)largest=component;}
- limit=Number.isFinite(limit)?clamp(Math.floor(limit),0,6):2;
- for(let i=0;i<limit;i++){const from=[...pathsFrom(links,largest[i%largest.length]).keys()].at(-1),tree=pathsFrom(links,from),to=[...tree.keys()].at(-1),path=pathTo(tree,to);if(path.length<4)continue;const speed=.12,dwell=4,cycle=2*(path.length-1)/speed+2*dwell;out.push({kind:'boat',path,points:points(map,path),speed,dwell,phase:noise(i,99)*cycle});}
- return out;
-}
 export function pathPosition(points,progress){
  if(!points?.length)return {x:0,z:0,heading:0};
  if(points.length===1)return {...points[0],heading:0};

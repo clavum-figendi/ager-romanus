@@ -38,6 +38,7 @@ for (const script of ['tools/build-credits.mjs','tools/build.mjs','tools/hosted.
 }
 for (const [source,targets] of [
   ['dist/Ager Romanus.html',['Ager Romanus.html','../Ager-Romanus-server/client/index.html',`dist/Ager-Romanus-${version}.html`]],
+  ['dist/Ager Romanus sounds.js',['Ager Romanus sounds.js','../Ager-Romanus-server/client/Ager Romanus sounds.js']],
   ['CREDITS.md',['../Ager-Romanus-server/CREDITS.md']],
   ['dist/Ager-Romanus-server.mjs',['../Ager-Romanus-server/server.mjs']]
 ]) {

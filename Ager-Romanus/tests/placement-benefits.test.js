@@ -57,13 +57,3 @@ test('inspection agrees with placement for extended reach and publicly accessibl
   assert.match(facts(30), /0 timber left within reach/);
 });
 
-test('the campaign guide locates finished houses off the forum network, not construction sites', () => {
-  const { world, put } = town();
-  put(0, 'forum'); put(16, 'housing'); put(18, 'housing'); put(22, 'housing');
-  put(23, 'housing'); world.map.tiles[23].building.progress = 50;
-  world.map.tiles[1].road = true;
-  world.map.tiles[3].road = true;
-  assert.deepEqual(impact.isolatedHomes(world), [18, 22]);
-  world.map.tiles[2].road = true;
-  assert.deepEqual(impact.isolatedHomes(world), [22]);
-});

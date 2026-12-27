@@ -11,7 +11,7 @@ test('imported art remains separately licensed in application metadata and offli
  const build=await readFile(new URL('../tools/build.mjs',import.meta.url),'utf8');assert.ok(build.includes('docs/licenses/0ad-art.txt'));assert.ok(build.includes('docs/licenses/0ad-audio.txt'));
 });
 test('operator distribution preserves original editable assets and source/license manifests',()=>{
- const names=JSON.parse(execFileSync('python3',['-c','import json; from tools.package import operator_sources,ROOT; print(json.dumps(list(operator_sources(ROOT/"dist/Ager Romanus.html",ROOT/"dist/Ager-Romanus-server.mjs"))))'],{encoding:'utf8'}));
+ const names=JSON.parse(execFileSync('python3',['-c','import json; from tools.package import operator_sources,ROOT; print(json.dumps(list(operator_sources(ROOT/"dist/Ager Romanus.html",ROOT/"dist/Ager Romanus sounds.js",ROOT/"dist/Ager-Romanus-server.mjs"))))'],{encoding:'utf8'}));
  for(const path of ['0ad-art-LICENSE.txt','0ad-audio-LICENSE.txt','assets/0ad/source-manifest.json','assets/0ad/conversion.json','assets/0ad/originals/binaries/data/mods/public/art/meshes/structural/roman_house_a.dae','assets/audio-0ad/music/The_Governor.ogg'])assert.ok(names.includes(path),path);
  assert.ok(names.every(n=>!n.includes('research/')&&!n.endsWith('.rsave')&&!n.includes('node_modules')));
 });

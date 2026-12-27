@@ -1,13 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {bundledContent} from '../src/bundled-content.js';
-import {frontierContent,FRONTIER_CITIES} from '../src/frontier-cities.js';
+import {frontierContent} from '../src/frontier-cities.js';
+import {TOWNS} from '../src/towns.js';
 import {expandedContent} from '../src/expansion.js';
 import {createWorld,saveWorld,loadWorld,stateHash,advance,exportReplay,playReplay} from '../src/sim.js';
 import {civilopediaPanel} from '../src/civilopedia-ui.js';
 test('new towns have distinct parcels and trade geography while leaving released catalogue intact',()=>{
  const old=bundledContent(),db=frontierContent(old);assert.notEqual(db.hash,old.hash);
- assert.ok(Object.keys(FRONTIER_CITIES).every(k=>!old.scenarios[k]));
+ assert.ok(Object.keys(TOWNS).every(k=>!old.scenarios[k]));
  const w=['cosa-218','fregellae-209'].map(scenario=>createWorld(240,{scenario,content:db,rules:'living',contractRevision:'contracts-v1'}));
  assert.notDeepEqual(w[0].map.tiles.map(t=>t.terrain),w[1].map.tiles.map(t=>t.terrain));
  assert.ok(w[0].map.tiles.some(t=>t.building?.type==='landing'));assert.ok(w[0].routes.some(r=>r.type==='sea'));assert.ok(w[1].routes.every(r=>r.type==='road'));
@@ -19,7 +20,7 @@ test('visible ancient passage presents exact quotation, author, period and direc
 });
 
 test('registry towns join the expanded catalogue on their own sites and round-trip through save and replay',()=>{
- const db=expandedContent(frontierContent(bundledContent())),sites=Object.entries(FRONTIER_CITIES).filter(([,t])=>t.map);
+ const db=expandedContent(frontierContent(bundledContent())),sites=Object.entries(TOWNS).filter(([,t])=>t.map);
  assert.equal(sites.length,14);assert.ok(sites.every(([id])=>!frontierContent(bundledContent()).scenarios[id]&&db.scenarios[id]));
  for(const [scenario,t] of sites){
   const w=createWorld(t.start,{scenario,content:db,rules:'living',contractRevision:'contracts-v1'});

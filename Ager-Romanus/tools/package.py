@@ -36,8 +36,9 @@ def source_files():
 def package():
     DIST.mkdir(exist_ok=True)
     game = DIST / 'Ager Romanus.html'
+    sounds = DIST / 'Ager Romanus sounds.js'
     server = DIST / 'Ager-Romanus-server.mjs'
-    if not game.is_file() or not server.is_file():
+    if not all(p.is_file() for p in (game, sounds, server)):
         raise RuntimeError('Run npm run build first')
     files = source_files()
     target = DIST / 'Ager-Romanus-source.zip'
@@ -45,6 +46,7 @@ def package():
         for path in sorted(set(files)):
             archive.write(path, 'Ager-Romanus/' + path.relative_to(ROOT).as_posix())
         archive.write(game, 'Ager-Romanus/Ager Romanus.html')
+        archive.write(sounds, 'Ager-Romanus/Ager Romanus sounds.js')
         archive.write(server, 'Ager-Romanus/Ager-Romanus-server.mjs')
     with zipfile.ZipFile(target) as archive:
         bad = archive.testzip()
@@ -54,7 +56,7 @@ def package():
         if any('node_modules/' in n or 'userdata/' in n or n.endswith(('.rsave', '.rregion')) for n in members):
             raise RuntimeError('Non-distributable private/cache material in release')
     server_archive = DIST / 'Ager-Romanus-server.zip'
-    operator_files = operator_sources(game, server)
+    operator_files = operator_sources(game, sounds, server)
     with zipfile.ZipFile(server_archive, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
         for name, path in sorted(operator_files.items()):
             archive.write(path, 'Ager-Romanus-server/' + name)
@@ -83,9 +85,9 @@ def package():
          'sha256': hashlib.sha256(p.read_bytes()).hexdigest()} for p in outputs]}, indent=2))
 
 
-def operator_sources(game, server):
+def operator_sources(game, sounds, server):
     files = {
-        'server.mjs': server, 'client/index.html': game,
+        'server.mjs': server, 'client/index.html': game, 'client/Ager Romanus sounds.js': sounds,
         'serve-client.mjs': ROOT / 'tools/serve.mjs',
         'README.md': ROOT / 'docs/SERVER-PACKAGE.md',
         'NETWORK.md': ROOT / 'docs/NETWORK.md',

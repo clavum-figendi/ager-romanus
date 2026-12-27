@@ -4,9 +4,21 @@ import {mkdtemp,writeFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {build} from 'esbuild';
-import {findDataUrls,leanMedia,mediaBlocks,mediaManifest} from '../tools/lean-media.mjs';
+import {findDataUrls,leanMedia,mediaBlocks,mediaManifest,soundsBeside} from '../tools/lean-media.mjs';
 import {assembleHTML} from '../tools/build.mjs';
 const payload=Buffer.alloc(2048,7).toString('base64');
+test('the recordings of towns and occasions lie beside the page and are fetched when one is asked for',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'ager-apart-')),entry=join(root,'situation-recordings.js');
+ try{
+  await writeFile(entry,`export const R={"ar-town-ostia":"data:audio/ogg;base64,${payload}","ar-select-wax":"data:audio/ogg;base64,${Buffer.alloc(2048,9).toString('base64')}"};`);
+  const lean=leanMedia({root,full:true}),out=await build({entryPoints:[entry],bundle:true,format:'esm',write:false,plugins:[lean.plugin]});
+  assert.deepEqual([[...lean.media.values()],[...lean.apart.values()]].map(l=>l.map(m=>m.uses[0].split('#')[1])),[['ar-select-wax'],['ar-town-ostia']]);
+  assert.ok(!mediaBlocks(lean.media,true,lean.apart).includes(payload)&&mediaBlocks(lean.media,true,lean.apart).includes('"file":"Ager Romanus sounds.js"'));
+  const asked=[];globalThis.document={createElement:()=>({}),head:{append(s){asked.push(s.src);(0,eval)(soundsBeside(lean.apart));s.onload();}}};
+  const {R}=await import('data:text/javascript;base64,'+Buffer.from(out.outputFiles[0].text).toString('base64'));
+  assert.deepEqual(asked,[],'nothing is fetched at the start');assert.equal(await R['ar-town-ostia'],'data:audio/ogg;base64,'+payload);await R['ar-town-ostia'];assert.deepEqual(asked,['Ager%20Romanus%20sounds.js'],'and once for all of them');
+ }finally{delete globalThis.document;delete globalThis.agerSounds;await rm(root,{recursive:true,force:true});}
+});
 test('data URL scanner finds only large base64 payloads with their keys',()=>{
  const text=`export const X={"big":"data:audio/ogg;base64,${payload}","small":"data:image/png;base64,AAAA"};`;
  const [f,...rest]=findDataUrls(text);

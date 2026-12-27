@@ -361,6 +361,8 @@ export function validateSocietyCommand(w,c,ctx={}){
   if(w.society.disputes.some(d=>d.estate===e.id&&d.status==='open'))return failure('DISPUTE','Resolve the title dispute first.');
   return {ok:true};
  }
+ // No page gives this order: a governed town buys land by a decree on public land. It stays because journals and saves of
+ // earlier campaigns hold it, and the shared-server and Rust conformance runs replay it.
  if(c.type==='society.purchaseLand'){
   const t=integer(c.tile)?w.map.tiles[c.tile]:undefined;
   if(!w.authority.spend||!w.authority.construct)return failure('AUTHORITY','Public land acquisition needs spending and works powers.');

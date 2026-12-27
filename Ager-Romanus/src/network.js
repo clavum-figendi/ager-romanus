@@ -1,4 +1,5 @@
-// Node-only regional authority. Content is declarative; clients never submit state.
+// Node-only regional authority, run by server.js (npm run server): the game itself never loads either file.
+//  Content is declarative; clients never submit state.
 import {deflateRawSync} from 'node:zlib';
 import {commodityBalance} from './logistics.js';
 import {randomBytes,createHash,timingSafeEqual} from 'node:crypto';

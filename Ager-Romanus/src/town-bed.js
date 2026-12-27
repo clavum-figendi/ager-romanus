@@ -3,6 +3,8 @@ import { TOWN } from './sound-routing.js';
 
 export class TownBed {
   constructor({ load, drop, random }) { this.load = load; this.drop = drop; this.random = random; this.beds = new Map(); this.key = null; this.bus = null; this.aim = null; }
+  /** Whether the town's own bed is heard, or on its way: a recording that cannot be had leaves the street to the older ones. */
+  get sounding() { return this.beds.has(this.key); }
   /** Brings bed `key` (or none) before the player at `level`; the one before it fades over the same three seconds. */
   play(ctx, out, key, level) {
     const now = ctx.currentTime;

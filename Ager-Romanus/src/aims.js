@@ -38,5 +38,5 @@ export const AIMS = Object.freeze({
   'agyrium-73': ['After the tithe collectors', aim('Keep something back', 'grain', 4500, 'coins', 5000), aim('Let nobody leave his farm', 'distributed', 1000, 'people', 65)],
 });
 /** A town that nobody planned has the aims of any new colony. */
-export const ANY_TOWN = Object.freeze(['A town that is still being drawn', aim('Bring in families', 'homes', 4, 'fed', 93), aim('Build what will last', 'works', 10, 'grain', 3000)]);
+const ANY_TOWN = Object.freeze(['A town that is still being drawn', aim('Bring in families', 'homes', 4, 'fed', 93), aim('Build what will last', 'works', 10, 'grain', 3000)]);
 export const aimsOf = id => AIMS[id] ?? ANY_TOWN;

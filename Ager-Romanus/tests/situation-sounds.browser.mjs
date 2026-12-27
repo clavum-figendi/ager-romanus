@@ -20,10 +20,12 @@ try{
  });
  await openOffline(page,pathToFileURL(resolve(process.env.AR_GAME||'dist/Ager Romanus.html')).href);
  const audio=()=>page.evaluate(()=>__AGER__.audio()),until=(fn,arg)=>page.waitForFunction(fn,arg,{timeout:60000}),beds=()=>page.evaluate(()=>begun.filter(b=>b.loop&&b.seconds>40));
- // ── All 59 are in the file, in one format, and decode to their full length ──
+ // ── All 59 are in the file or beside it, in one format, and decode to their full length ──
+ assert.equal(await page.evaluate(()=>typeof agerSounds),'undefined','no town is heard yet, and nothing of theirs is loaded');
  const decoded=await page.evaluate(async()=>{
+  await new Promise((done,fail)=>document.head.append(Object.assign(document.createElement('script'),{src:'Ager%20Romanus%20sounds.js',onload:done,onerror:fail})));
   const list=JSON.parse(document.querySelector('#ager-media-manifest').textContent).filter(m=>m.uses.some(u=>u.includes('situation-recordings.js#'))),ctx=new OfflineAudioContext(2,48000,48000),out={};
-  for(const m of list){const block=document.getElementById('ager-media-'+m.id),raw=atob(block.readBase64?block.readBase64():block.textContent),bytes=Uint8Array.from(raw,c=>c.charCodeAt(0)),b=await ctx.decodeAudioData(bytes.buffer);out[m.uses[0].split('#')[1]]={frames:b.length,mime:m.mime};}
+  for(const m of list){const block=document.getElementById('ager-media-'+m.id),raw=atob(block?block.readBase64():agerSounds[m.id].split(',')[1]),bytes=Uint8Array.from(raw,c=>c.charCodeAt(0)),b=await ctx.decodeAudioData(bytes.buffer);out[m.uses[0].split('#')[1]]={frames:b.length,mime:m.mime};}
   return out;
  });
  assert.deepEqual(Object.keys(decoded).sort(),Object.keys(clips).sort());

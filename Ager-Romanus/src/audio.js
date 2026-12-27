@@ -141,7 +141,7 @@ export class Soundscape {
  /** Decodes a clip once; null when it cannot be had. */
  clip(key){
   if(!this.ctx||!Object.hasOwn(CLIPS,key))return Promise.resolve(null);
-  if(!this.clips.has(key))this.clips.set(key,(async()=>{try{const url=CLIPS[key]();if(!url.startsWith('data:'))return await this.ctx.decodeAudioData(await (await fetch(url)).arrayBuffer());const raw=atob(url.slice(url.indexOf(',')+1)),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);return await this.ctx.decodeAudioData(bytes.buffer);}catch{return null;}})());
+  if(!this.clips.has(key))this.clips.set(key,(async()=>{try{const url=await CLIPS[key]();if(!url.startsWith('data:'))return await this.ctx.decodeAudioData(await (await fetch(url)).arrayBuffer());const raw=atob(url.slice(url.indexOf(',')+1)),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);return await this.ctx.decodeAudioData(bytes.buffer);}catch{return null;}})());
   // Long recordings are let go again, the oldest first: what is playing holds its own.
   const promise=this.clips.get(key),kind=Object.keys(KEPT).find(k=>key.startsWith(k));
   if(kind){const others=[...this.clips.keys()].filter(k=>k!==key&&k.startsWith(kind));for(const old of others.slice(0,Math.max(0,others.length-KEPT[kind]+1)))this.clips.delete(old);}
@@ -323,7 +323,7 @@ export class Soundscape {
   if(now<this.nextStreet||!['city','hinterland'].includes(this.view)||!this.district.length)return;
   this.nextStreet=now+(this.view==='hinterland'?13:9)+this.random()*12;this.lastStreetTurn=now;
   // Let the rain fill the distance. Leave space between calls from a solitary source.
-  const audible=hourly(this.district,this.hour,this.view).filter(d=>d.near>0&&!(this.town.key&&IN_TOWN_BED.has(d.clip))&&(this.lastCue.get('street:'+d.clip)??-Infinity)<=now-24&&(!this.beds.size||!BEDS.has(d.clip))&&
+  const audible=hourly(this.district,this.hour,this.view).filter(d=>d.near>0&&!(this.town.sounding&&IN_TOWN_BED.has(d.clip))&&(this.lastCue.get('street:'+d.clip)??-Infinity)<=now-24&&(!this.beds.size||!BEDS.has(d.clip))&&
    (this.weather!=='rain'||(!BEDS.has(d.clip)&&d.near>.55)));
   if(!audible.length)return;
   const others=audible.filter(d=>d.clip!==this.lastStreet);

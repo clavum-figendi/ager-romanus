@@ -101,7 +101,7 @@ export function own(w) {
 // ── 5. How to come to more ──
 const met = (ok, yes, no) => ({ ok: !!ok, text: ok ? yes : no });
 /** The next office you could hold: the first you may stand for, or failing that the first whose conditions you can still meet. */
-export function nextOffice(w) {
+function nextOffice(w) {
   // Whoever has been chief magistrate does not go back to keeping the money.
   const p = me(w), below = new Set([...(p?.past ?? []), ...officesOf(w, you(w))].filter(id => isOffice(w, id)).flatMap(id => officeDef(w, id).requires)), offices = elective(w).filter(id => officeDef(w, id).playable && !holdersOf(w, id).some(h => h.holder === you(w)) && !below.has(id)); if (!p || !offices.length) return null;
   const poll = id => holdersOf(w, id).map(h => h.until).filter(Boolean).sort((a, b) => a - b)[0] ?? (officeDef(w, id).term.kind === 'every' ? w.constitution.censusDue : null);
@@ -110,7 +110,7 @@ export function nextOffice(w) {
 }
 const interests = Object.freeze({ landed: 'large landowners', old: 'older families', new: 'new settlers', smallholders: 'smallholders', tenants: 'tenants', labourers: 'day labourers', traders: 'traders', freed: 'freed people', veterans: 'veterans', soldiers: 'soldiers', women: 'matrons', foreigners: 'foreigners', earlier: 'people who were here before' });
 /** Those who bring others to a vote, the undecided first, with what they care for. */
-export function swayers(w) {
+function swayers(w) {
   const next = nextPoll(w), p = next && prospects(w, next.office), hinge = new Set(p?.close.map(g => g.speaker).filter(Boolean));
   return w.people.filter(x => x.roles.includes('broker') && x.household !== HOUSE && inTown(w, x.id) && !w.constitution.agreements[x.id]).map(x => ({ x, t: tie(x, HOUSE) + (hinge.has(x.id) ? 60 : 0) })).filter(q => tie(q.x, HOUSE) > -40).sort((a, b) => b.t - a.t || a.x.id.localeCompare(b.x.id)).map(({ x }) => ({ id: x.id, name: x.name, speaksFor: interests[x.interest] ?? 'some', hinge: hinge.has(x.id) }));
 }

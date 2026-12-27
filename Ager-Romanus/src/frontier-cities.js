@@ -2,7 +2,6 @@ import {deepFreeze,validateContent} from './content.js';
 import {canonicalHash} from './kernel.js';
 
 import {TOWNS,townOf} from './towns.js';
-export const FRONTIER_CITIES=TOWNS;
 export const frontierCity=townOf;
 const cache=new WeakMap();
 function parcels(coastal){

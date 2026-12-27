@@ -16,12 +16,6 @@ function forumStarts(w) {
   return w.map.tiles.filter(t => functioning(t) && defs[t.building.type]?.role === 'forum').flatMap(t => [t.id, ...w.map.tiles.filter(o => Math.abs(o.x - t.x) + Math.abs(o.y - t.y) === 1).map(o => o.id)]);
 }
 
-export function isolatedHomes(w) {
-  const defs = getBuildings(w), reached = connectedRoads(w.map, forumStarts(w));
-  return w.map.tiles.filter(t => functioning(t) && defs[t.building.type]?.role === 'housing' &&
-    !hasRoadAccess(w.map, t.id, reached)).map(t => t.id);
-}
-
 /** Project finished streets without commissioning them, including any branches they reconnect. */
 export function roadBenefit(world, ids) {
   const { map } = world, defs = getBuildings(world);

@@ -374,7 +374,7 @@ export function fatePanel(w) {
 }
 /** The page before the first day: who you are, what is yours to decide, and whose word you need for the rest. */
 /** What an office lets you decide, what you may put to others, and what you must ask somebody else for. */
-export function inYourHands(w) {
+function inYourHands(w) {
   const me = you(w), names_ = list => { const l = list.slice(0, 4).map(a => AFFAIR_NAMES[a].toLowerCase().replace(/\brome\b/, 'Rome')); return l.join('; '); }, alone = AFFAIRS.filter(a => rights(w, me, a).alone), brings = AFFAIRS.filter(a => !alone.includes(a) && rights(w, me, a).propose), sees = AFFAIRS.filter(a => !alone.includes(a) && !brings.includes(a) && rights(w, me, a).carry), asks = AFFAIRS.filter(a => ![...alone, ...brings, ...sees].includes(a) && affairs(w)[a].propose.some(id => isOffice(w, id)));
   return [alone.length && `You decide alone: ${names_(alone)}.`, brings.length && `You may bring before the council: ${names_(brings)}.`, sees.length && `You can only ask for these, and carry them out once they are decided: ${names_(sees)}.`, asks.length && `Somebody else brings and settles: ${names_(asks)}.`].filter(Boolean).join(' ');
 }

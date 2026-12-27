@@ -12,7 +12,7 @@ import { functioning } from './built.js';
 import { lastGames } from './games.js';
 
 export const SPEECH_ORDER = 'civic.speech';
-export const SPEECH_EVERY = 120, PLEDGE_DAYS = 180;
+const SPEECH_EVERY = 120, PLEDGE_DAYS = 180;
 
 export const PARTS = Object.freeze([
   { id: 'exordium', name: 'Exordium', gloss: 'Win their ears', rule: 'Begin calmly. A shout at the start tires the voice and the listener.' },

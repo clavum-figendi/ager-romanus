@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { FRONTIER_PLACES } from '../content/geography/frontier-places.js';
-import { ATLAS_PLACES, COAST_DATA, ATLAS_SCENARIOS, ATLAS_NEIGHBOR_LINKS, OSTIA_CITY_MAP, visiblePlaces, atlasPlace, placeForWorld, cityTileToLonLat, projectLonLat } from '../src/atlas-data.js';
+import { ATLAS_PLACES, COAST_DATA, ATLAS_NEIGHBOR_LINKS, OSTIA_CITY_MAP, visiblePlaces, atlasPlace, placeForWorld } from '../src/atlas-data.js';
 function points(coordinates){return typeof coordinates[0]==='number'?[coordinates]:coordinates.flatMap(points);}
 function insideRing([x,y],ring){let inside=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const [xi,yi]=ring[i],[xj,yj]=ring[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)inside=!inside;}return inside;}
 function landAt(point){return COAST_DATA.world.land.features.some(f=>{const polys=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;return polys.some(poly=>insideRing(point,poly[0])&&!poly.slice(1).some(h=>insideRing(point,h)));});}
@@ -27,7 +27,6 @@ test('new-world entity links are explicit and legacy worlds never silently relab
  assert.equal(placeForWorld(w).name,'Ostia');assert.equal(placeForWorld(w,3).name,'Roma');
  assert.equal(placeForWorld(w,{kind:'neighbor',id:0}).name,'Laurentum');assert.equal(placeForWorld(w,99),null);
  assert.equal(placeForWorld('tibur').name,'Tibur');assert.equal(ATLAS_NEIGHBOR_LINKS.length,4);
- for(const s of Object.values(ATLAS_SCENARIOS)){assert.ok(visiblePlaces(s.startYearBCE).some(p=>p.id===s.placeId));assert.equal(s.cityMapId,OSTIA_CITY_MAP.id);}
 });
 test('offline land is closed GeoJSON, detailed real geography, lon-lat order and clipped bounds',()=>{
  let total=0;
@@ -51,12 +50,9 @@ test('offline land is closed GeoJSON, detailed real geography, lon-lat order and
  const rivers=COAST_DATA.world.rivers.features;assert.deepEqual(rivers.map(r=>r.id),['tiber','anio']);assert.equal(rivers[1].properties.rights,'ODbL-1.0');assert.match(rivers[1].properties.sourceUrl,/2069637/);
 });
 test('city anchors preserve north-up river and castrum relationships without parcel claims',()=>{
- const center=cityTileToLonLat(32,32);assert.deepEqual(center,[OSTIA_CITY_MAP.center.lon,OSTIA_CITY_MAP.center.lat]);
- assert.ok(cityTileToLonLat(32,0)[1]>center[1]);assert.ok(cityTileToLonLat(64,32)[0]>center[0]);
  assert.equal(OSTIA_CITY_MAP.grid.width,64);assert.equal(OSTIA_CITY_MAP.grid.metersPerTile,20);
  assert.ok(OSTIA_CITY_MAP.anchors.find(a=>a.id==='tiberis').tile[1]<32);
  assert.ok(/private parcels/.test(OSTIA_CITY_MAP.provenance.scale));
- const p=projectLonLat(-8,46);assert.deepEqual(p,{x:0,y:0});
 });
 const evidenceUrl=new URL('./fixtures/immersion-atlas-evidence.json',import.meta.url);
 test('all labels and coordinates reconcile with retained Pleiades retrieval evidence',()=>{

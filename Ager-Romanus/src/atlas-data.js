@@ -33,11 +33,6 @@ export const OSTIA_CITY_MAP = Object.freeze({
  landscape:{riverSide:'north / northwest',downstream:'west / southwest',seaDirection:'west / southwest, beyond the castrum; do not use the modern delta mouth for the city map',terrain:['low alluvial plain','wetlands and salt-working landscape toward the delta lagoons','agricultural hinterland inland, especially east and south'],relief:'Low delta relief: flat ground between the dunes and the river.'},
  provenance:{classification:'Strong reconstruction',layout:'193 × 120 m follows Salomon et al. 2018. Other syntheses give approximately 194 × 126 m. The approximate 62° axis and center are cartographic choices consistent with the orientation of the archaeological plan.',water:'The river shifted north between the fourth and first centuries BCE. The study places the castrum away from the river mouth but near the river; it does not fix one exact 240 BCE bank or shoreline.',scale:'1280 m square is an authored playable envelope. No precise ancient private parcels, farms, ownership boundaries, city population or landing structure are claimed.',period:'Use the early fortified nucleus. Leave out the Hadrianic Capitolium, theatre, Claudian/Trajanic Portus, Imperial apartment blocks or the 63–58 BCE outer city wall as existing in 240/218 BCE.',office:'Ostia’s own magistrates are first named in the first century BCE (P. Lucilius Gamala, CIL XIV 375; C. Cartilius Poplicola, eight times duovir), and the town’s list of magistrates begins in 49 BCE. Rome’s quaestor for the fleet sat here, by tradition from 267 BCE. How the colony of the third century governed itself is not recorded: the office you hold is modelled on the two magistrates of later citizen colonies.'}
 });
-export const ATLAS_SCENARIOS = Object.freeze({
- colony:{id:'colony',name:'Ostia · 240 BCE',placeId:'ostia',startYearBCE:240,cityMapId:'ostia-castrum',officeLabel:'Civic works',historyIds:['scenario','property','road','agriculture']},
- harbor:{id:'harbor',name:'Ostia · River and sea',placeId:'ostia',startYearBCE:240,cityMapId:'ostia-castrum',officeLabel:'Harbor works',historyIds:['landing','market','granary']},
- 'wartime-218':{id:'wartime-218',name:'Ostia · 218 BCE',placeId:'ostia',startYearBCE:218,cityMapId:'ostia-castrum',officeLabel:'Emergency supply',historyIds:['levy','granary','neighbors']}
-});
 // Explicitly for newly created atlas campaigns only. Never rename old saves.
 export const ATLAS_NEIGHBOR_LINKS = Object.freeze([
  {neighborId:0,placeId:'laurentum',historyId:'neighbors'},
@@ -60,15 +55,6 @@ export function placeForWorld(world,entity=null){
  const neighborId=typeof entity==='number'?entity:entity?.neighborId??(entity?.kind==='neighbor'?entity.id:null);
  const link=ATLAS_NEIGHBOR_LINKS.find(l=>l.neighborId===neighborId);
  return link?atlasPlace(link.placeId):null;
-}
-export function cityTileToLonLat(x,y,map=OSTIA_CITY_MAP){
- const {grid,center}=map;
- const east=(x-grid.width/2)*grid.metersPerTile,north=(grid.height/2-y)*grid.metersPerTile;
- return [center.lon+east/(111320*Math.cos(center.lat*Math.PI/180)),center.lat+north/111320];
-}
-export function projectLonLat(lon,lat,bounds=COAST_DATA.world.bounds,width=1000,height=600){
- const [west,south,east,north]=bounds;
- return {x:(lon-west)/(east-west)*width,y:(north-lat)/(north-south)*height};
 }
 
 // The continental simplification cuts straight across the promontory of

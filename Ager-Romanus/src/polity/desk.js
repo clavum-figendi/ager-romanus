@@ -165,7 +165,7 @@ function choice(w, c, ctx) {
 /** Who minds when a group gets something: whoever lives from the same land, the same bread or the same coin. */
 const MINDS = Object.freeze({ landed: 'tenants', old: 'new', new: 'old', traders: 'smallholders', smallholders: 'traders', labourers: 'landed', tenants: 'landed', freed: 'veterans', veterans: 'freed', women: 'traders', foreigners: 'labourers', earlier: 'smallholders', soldiers: 'labourers' });
 /** Nobody can please everybody: where an answer names only those who gain by it, those who pay for it are found here. */
-export function paysFor(leans) {
+function paysFor(leans) {
   const gains = Object.entries(leans).filter(([, n]) => n >= 4).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); if (!gains.length || Object.values(leans).some(n => n < 0)) return leans;
   const who = gains.map(([k]) => MINDS[k]).find(k => k && !(k in leans)); return who ? { ...leans, [who]: -Math.ceil(gains[0][1] / 2) } : leans;
 }

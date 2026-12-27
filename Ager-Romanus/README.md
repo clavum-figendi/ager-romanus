@@ -36,7 +36,7 @@ The [changelog](CHANGELOG.md) has the rest, and the news of every earlier versio
 
 ## Play
 
-Open **`Ager Romanus.html`** in a current Chrome, Edge, Firefox or Safari, or play [online](https://clavum-figendi.github.io/ager-romanus/). The file holds everything: no installation, no account, no network requests.
+Open **`Ager Romanus.html`** in a current Chrome, Edge, Firefox or Safari, or play [online](https://clavum-figendi.github.io/ager-romanus/). The file holds the whole game: no installation, no account, no network requests. Keep **`Ager Romanus sounds.js`** beside it for the sound of each town and the music of its occasions; without it the game plays its other sounds and music.
 
 1. **New here?** Choose Cosa, 197 BCE, press **Begin**, then **Begin your guided first year**. Nine short chapters walk through a year, one page at a time, and lock nothing. Or open **Learn to govern** for eight lessons of a few minutes each.
 2. **Open The day each morning.** It says what your steward thinks, what is waiting and what still fits before dark. A day has four parts; reading costs none of them.

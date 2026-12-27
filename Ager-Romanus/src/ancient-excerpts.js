@@ -513,7 +513,3 @@ export const ANCIENT_EXCERPTS = [
 ];
 const TOPIC_ALIASES = Object.freeze({farm:'agriculture',quarry:'resources',mine:'resources',forester:'resources',smithy:'resources',clinic:'health',firewatch:'health',housing:'people',forum:'property',workshop:'market',animals:'pasture',grain:'granary',roads:'road',water:'well',publicoffice:'office'});
 export function quotesFor(topic){const key=TOPIC_ALIASES[topic]||topic;return ANCIENT_EXCERPTS.filter(q=>q.topics.includes(key));}
-export function excerptById(id){return ANCIENT_EXCERPTS.find(q=>q.id===id)||null;}
-// Default visible text: quote and ancient author/work/passage only.
-// Translator, chronology, method and context are an expanded source panel.
-export function excerptCredit(excerpt){return `${excerpt.author}, ${excerpt.work} ${excerpt.passage}`;}

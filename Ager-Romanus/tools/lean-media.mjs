@@ -31,18 +31,23 @@ export function findDataUrls(text){
  }
  return out;
 }
-const RUNTIME='const cache=new Map();export function media(id){let v=cache.get(id);if(v===undefined){const e=document.getElementById("ager-media-"+id);v="data:"+e.dataset.mime+";base64,"+(e.readBase64?e.readBase64():e.textContent);cache.set(id,v);}return v;}';
+const RUNTIME='const cache=new Map();export function media(id){let v=cache.get(id);if(v===undefined){const e=document.getElementById("ager-media-"+id);v="data:"+e.dataset.mime+";base64,"+(e.readBase64?e.readBase64():e.textContent);cache.set(id,v);}return v;}let sounds;export const apart=id=>(sounds??=new Promise((done,fail)=>{const s=document.createElement("script");s.src="Ager%20Romanus%20sounds.js";s.onload=()=>done(globalThis.agerSounds);s.onerror=fail;document.head.append(s);})).then(all=>all[id]);';
+// The beds of the towns, the music of a situation and the close-ups are a quarter of the single file. They lie beside it in
+// a file of their own, fetched when the first of them is to be heard; without that file the older sounds go on alone.
+const APART=/^ar-(?:town|score|detail)-/;
+/** The file beside the single page: every recording kept apart, by its id. */
+export const soundsBeside=apart=>`globalThis.agerSounds={${[...apart.values()].sort((a,b)=>a.id<b.id?-1:1).map(m=>`"${m.id}":"data:${m.mime};base64,${m.base64}"`).join(',\n')}};\n`;
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const run=promisify(execFile),ffmpegReady=()=>spawnSync('ffmpeg',['-hide_banner','-version'],{stdio:'ignore'}).status===0;
 export function mediaManifest(media){return [...media.values()].sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0).map(({base64,uses,...m})=>({...m,uses:[...uses].sort()}));}
-export function mediaBlocks(media,compact=false){
- const manifest=mediaManifest(media);
+export function mediaBlocks(media,compact=false,apart=new Map()){
+ const manifest=mediaManifest(media),beside=mediaManifest(apart).map(m=>({...m,file:'Ager Romanus sounds.js'}));
  return manifest.map(m=>{
   const data=media.get(m.id).base64;
   const size=compact?` data-bytes="${m.bytes}"`:'';
   const body=compact?pack(Buffer.from(data,'base64')):data;
   return `<script type="application/octet-stream" id="ager-media-${m.id}"${size} data-mime="${m.mime}">${body}</script>`;
- }).join('\n')+`<script type="application/json" id="ager-media-manifest">${JSON.stringify(manifest)}</script>`;
+ }).join('\n')+`<script type="application/json" id="ager-media-manifest">${JSON.stringify([...manifest,...beside])}</script>`;
 }
 /** The background script (src/background.js), complete in itself. */
 export async function backgroundScript(root){
@@ -65,7 +70,7 @@ export function takeRelief(grids,place){
 }
 /** `external`, given a medium, names the file it will be served from: the hosted build keeps media out of the script. */
 export function leanMedia({root,full=false,external=null,cacheDir=resolve(root,'.cache/lean-media')}={}){
- const media=new Map(),pending=new Map(),canTranscode=!full&&ffmpegReady();
+ const media=new Map(),apart=new Map(),pending=new Map(),canTranscode=!full&&ffmpegReady();
  function transcode(bytes,profile,source){
   const key=sha(`${source}|${profile.settings}`);
   if(!pending.has(key))pending.set(key,transcodeOnce(bytes,profile,key));
@@ -93,7 +98,7 @@ export function leanMedia({root,full=false,external=null,cacheDir=resolve(root,'
   if(external)return JSON.stringify(external(m));
   media.set(m.id,m);return JSON.stringify({block:`ager-media-${m.id}`});
  };
- return {media,plugin:{name:'lean-media',setup(b){
+ return {media,apart,plugin:{name:'lean-media',setup(b){
   b.onLoad({filter:/[\\/]content[\\/]geography[\\/]colony-relief\.js$/},async({path})=>({contents:takeRelief((await import(pathToFileURL(path))).default,place('content/geography/colony-relief.js')),loader:'js'}));
   b.onResolve({filter:/^ager:media$/},()=>({path:'media',namespace:'ager'}));
   b.onLoad({filter:/^media$/,namespace:'ager'},()=>({contents:RUNTIME,loader:'js'}));
@@ -116,10 +121,10 @@ export function leanMedia({root,full=false,external=null,cacheDir=resolve(root,'
    const found=findDataUrls(text);
    if(!found.length)return {contents:text,loader:'js'};
    const encoded=await Promise.all(found.map(f=>encode(f.mime,f.base64,path.endsWith('field-recordings.js'))));
-   const origin=path.slice(root.length+1).replaceAll('\\','/'),parts=external?[]:['import {media as __agerMedia} from "ager:media";'];let last=0;
+   const origin=path.slice(root.length+1).replaceAll('\\','/'),parts=external?[]:['import {media as __agerMedia,apart as __agerApart} from "ager:media";'];let last=0;
    found.forEach((f,i)=>{
-    const m=encoded[i];if(!media.has(m.id))media.set(m.id,{...m,uses:[]});media.get(m.id).uses.push(`${origin}#${f.key}`);
-    parts.push(text.slice(last,f.start),`get ${JSON.stringify(f.key)}(){return ${external?JSON.stringify(external(m)):`__agerMedia(${JSON.stringify(m.id)})`}}`);last=f.end;
+    const m=encoded[i],aside=!external&&APART.test(f.key),kept=aside?apart:media;if(!kept.has(m.id))kept.set(m.id,{...m,uses:[]});kept.get(m.id).uses.push(`${origin}#${f.key}`);
+    parts.push(text.slice(last,f.start),`get ${JSON.stringify(f.key)}(){return ${external?JSON.stringify(external(m)):`${aside?'__agerApart':'__agerMedia'}(${JSON.stringify(m.id)})`}}`);last=f.end;
    });
    parts.push(text.slice(last));
    return {contents:parts.join(''),loader:'js'};
