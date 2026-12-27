@@ -167,3 +167,30 @@ mod tests {
         }
     }
 }
+
+// A solar year intersects at most 17 civil months, including the short
+// intercalary months. Keep the original day-one test for skipped Julian dates.
+thread_local! {
+    static MARKS:RefCell<[u16;35]>=const{RefCell::new([0;35])};
+}
+#[unsafe(no_mangle)]
+pub fn month_marks(first: i32, start: i32, even: bool) -> *const u16 {
+    MARKS.with_borrow_mut(|out| {
+        let mut y = Year::locate(first, start, even);
+        let mut n = 0;
+        for offset in 0..360 {
+            let day = first + offset;
+            if day >= y.first + 355 + y.extra {
+                y = Year::locate(day, start, even);
+            }
+            let (month, d, _) = y.month(day - y.first, even);
+            if offset == 0 || d == 1 {
+                out[1 + n * 2] = offset as u16;
+                out[2 + n * 2] = month as u16;
+                n += 1;
+            }
+        }
+        out[0] = n as u16;
+        out.as_ptr()
+    })
+}

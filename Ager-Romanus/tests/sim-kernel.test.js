@@ -33,3 +33,24 @@ test('Rust draws preserve JSON keys, UTF-16 chunks, unsigned IDs and seed change
     for(let i=0;i<200;i++)assert.equal(roll({seed},'x'+i,i,99),reference(seed,'x'+i,i)%99);
   }
 });
+
+test('block fingerprints match canonical UTF-16 even across nested or interrupted walks',async()=>{
+  const {canonical,canonicalHash}=await import('../src/kernel.js');
+  const reference=value=>{
+    const text=canonical(value);
+    let a=2166136261,b=2246822519;
+    for(let i=0;i<text.length;i++){
+      a=Math.imul(a^text.charCodeAt(i),16777619);
+      b=Math.imul(b^text.charCodeAt(i),3266489917);
+    }
+    return [a,b].map(n=>(n>>>0).toString(16).padStart(8,'0')).join('');
+  };
+  for(const n of [0,1,4091,4093,4094,4095,4096,8191,16000]){
+    const long='x'.repeat(n);
+    const record={a:long,get b(){return canonicalHash(long);},'λ🏛':'\u0000\ud800\\\n"',c:[-0,Number.MAX_SAFE_INTEGER,-1,true,false,null]};
+    assert.equal(canonicalHash(record),reference(record));
+    assert.equal(canonicalHash(long),reference(long));
+    assert.throws(()=>canonicalHash([long,undefined]));
+    for(const obj of [{a:1,b:2},{b:2,a:1},{z:2,a:1}])assert.equal(canonicalHash(obj),reference(obj));
+  }
+});

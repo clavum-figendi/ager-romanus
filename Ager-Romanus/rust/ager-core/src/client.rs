@@ -156,3 +156,90 @@ mod tests {
         assert!(!s.joining());
     }
 }
+
+// Keep numbers as f64 until validation. Direct i32 arguments would truncate
+// fractions and wrap oversized untrusted values before they can be rejected.
+fn whole(value: f64, limit: f64) -> bool {
+    value >= 0. && value <= limit && value.trunc() == value
+}
+#[unsafe(no_mangle)]
+pub fn route_record(
+    id: f64,
+    a: f64,
+    b: f64,
+    seats: f64,
+    capacity: f64,
+    days: f64,
+    until: f64,
+    start: f64,
+    end: f64,
+) -> bool {
+    whole(id, 27.)
+        && whole(a, seats - 1.)
+        && whole(b, seats - 1.)
+        && [capacity, days, until, start, end]
+            .into_iter()
+            .all(|v| whole(v, 1e9))
+}
+#[unsafe(no_mangle)]
+pub fn contract_record(
+    seats: f64,
+    seller: f64,
+    buyer: f64,
+    quantity: f64,
+    cost: f64,
+    days: f64,
+    price: f64,
+    route: f64,
+    window: f64,
+    goods: f64,
+    grain: f64,
+    coins: f64,
+    freight: f64,
+    rate: f64,
+    created: f64,
+    expires: f64,
+    reroutes: f64,
+    arrival: f64,
+    path_len: f64,
+) -> bool {
+    whole(seller, seats - 1.)
+        && whole(buyer, seats - 1.)
+        && seller != buyer
+        && whole(path_len, 8.)
+        && [
+            quantity, cost, days, price, route, window, goods, grain, coins, freight, rate,
+            created, expires, reroutes, arrival,
+        ]
+        .into_iter()
+        .all(|v| whole(v, 1e9))
+}
+#[unsafe(no_mangle)]
+pub fn conditions_record(
+    harvest: f64,
+    disruption: f64,
+    road: f64,
+    sea: f64,
+    demand: f64,
+    supply: f64,
+    until: f64,
+) -> bool {
+    whole(harvest, 200.)
+        && whole(-road, 10000.)
+        && whole(-sea, 10000.)
+        && [disruption, demand, supply, until]
+            .into_iter()
+            .all(|v| whole(v, 1e9))
+}
+#[cfg(test)]
+mod validation {
+    use super::*;
+    #[test]
+    fn invalid_wire_numbers() {
+        for v in [f64::NAN, f64::INFINITY, 1.25, 4294967296., -1.] {
+            assert!(!route_record(0., 0., 1., 2., v, 0., 0., 0., 0.));
+        }
+        assert!(conditions_record(200., 0., -10000., 0., 0., 0., 1e9));
+        assert!(!conditions_record(200., 0., 1., 0., 0., 0., 1e9));
+    }
+}

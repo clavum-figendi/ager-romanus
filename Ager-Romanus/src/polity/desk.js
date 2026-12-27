@@ -1,3 +1,4 @@
+import { economy } from '../economy-engine.js';
 import { civicEngine } from '../civic-engine.js';
 // The desk: matters with one owner each, the people you leave them to, and the hours of a day. Whatever is not yours
 // belongs to somebody, and he settles it whether you look at it or not.
@@ -120,7 +121,7 @@ export const isYours = (w, c) => c.owner === you(w);
 /** Matters another settles and you may speak to. */
 export const mayspeak = (w, c) => { const a = affairNow(w, c); return a !== 'house' && !isYours(w, c) && (personOf(w, you(w))?.roles.includes('council') || rights(w, you(w), a).propose || gov(w).phase === 'roman-rule'); };
 export function open(w, kind, data, ctx, scene = null) {
-  const m = MATTERS[kind], cause = `${kind}:${w.day}`; if (openCases(w).some(c => c.kind === kind)) return null;
+  const m = MATTERS[kind], cause = `${kind}:${w.day}`; if (w.desk.cases.some(c => c.state !== 'settled' && c.kind === kind)) return null;
   const c = { id: `case-${gov(w).nextCase++}`, kind, affair: m.steps ? m.affair : m.affair, cause, petitioner: null, owner: '', place: m.place, opened: w.day, due: w.day + (m.steps?.[0].days ?? m.days ?? 12), fallback: '', households: [], witnesses: [], facts: [], state: 'open', outcome: null, step: 0, seen: false, word: null, data: { ...(m.data?.(w) ?? {}), ...data, ...scene } };
   note(w, kind, scene?.stage);
   c.petitioner = Object.values(c.data).find(v => typeof v === 'string' && personOf(w, v)) ?? null; c.witnesses = Object.values(c.data).filter(v => typeof v === 'string' && personOf(w, v)).slice(0, 4);
@@ -246,18 +247,19 @@ export function deskDay(w, ctx) {
           : w.day > c.opened && !(grave && m.report !== 'after') && !(m.report === 'ask' && w.day < c.due - 1))) {
         const id = delegated(w, c, m, delegate, ctx); if (id) { settleCase(w, c, id, you(w), { ...ctx, delegated: true, hand: delegate.id }); m.log.push({ caseId: c.id, option: id, day: w.day }); if (m.log.length > 12) m.log.shift(); continue; }
       }
-      if (w.day < c.due && inTown(w, you(w))) continue;
-      if (w.day < c.due - 1) continue;
+      if (!economy.case_lapses(w.day,c.due,w.day<c.due && inTown(w,you(w)))) continue;
       const title = petitionOf(w, c)?.title ?? stepOf(c).title(w, c); because(w, `“${title}” was left lying`, () => lapse(w, c, affair, ctx));
     } else if (w.day >= c.due) { const id = choice(w, c, ctx); if (id) { const by = c.owner; settleCase(w, c, id, by, ctx); if (c.word || w.day - c.opened > 0 && isYours(w, c)) told(w, c, by, id, ctx); } else drop(w, c); }
   }
-  tell(w, TALES, (kind, scene) => open(w, kind, {}, ctx, scene), openCases(w).filter(c => isYours(w, c)).length, DATED);
+  let busy=0;
+  for(const c of w.desk.cases)if(c.state!=='settled' && isYours(w,c))busy++;
+  tell(w, TALES, (kind, scene) => open(w, kind, {}, ctx, scene), busy, DATED);
   for (const m of w.desk.mandates) if (!personOf(w, m.to) && m.successor && personOf(w, m.successor)) { m.to = m.successor; m.successor = null; }
   w.desk.mandates = w.desk.mandates.filter(m => personOf(w, m.to));
   // Open decrees are carried out by whoever holds the office; yours wait for you, or for the one you named.
   for (const d of w.constitution.decrees) if (!d.closed) {
     const by = carrier(w, d), m = by === you(w) ? mandateFor(w, d.affair) : null; if (!by || by === you(w) && !m) continue;
-    if (m && left(d).coins + d.spent > m.ceiling && m.report !== 'after' && d.budget > m.ceiling) continue;
+    if (m && !economy.can_execute(left(d).coins,d.spent,d.budget,m.ceiling,m.report==='after')) continue;
     execute(w, d, by, m ? { ...ctx, act: (x, p, c) => ctx.act(x, p, c, m.to), may: (x, p, c) => ctx.may(x, p, c, m.to) } : ctx);
   }
   sales(w, ctx);
@@ -266,8 +268,13 @@ const isPerson = id => /^[hrp]\d/.test(id);
 const drop = (w, c) => { c.state = 'settled'; c.outcome = { decidedBy: c.owner, option: '', day: w.day }; if (c.kind === 'petition') w.decisions = w.decisions.filter(d => d.id !== c.data.decision); };
 /** A delegate keeps to his terms: he takes the sound course he can pay for. A greedy one takes the other. */
 function delegated(w, c, m, delegate, ctx) {
-  const plead = c.kind === 'petition' && !wanting(w, c, ctx) ? DEMANDS[c.data.kind]?.plead : null, list = view(w, c).options.filter(o => o.id !== plead && !o.present && !o.yours && (o.family ?? 0) <= m.ceiling && (o.coins ?? 0) <= m.ceiling && w.treasury - (o.coins ?? 0) >= 0 && !optionIssue(w, c, o.id, ctx)); if (!list.length) return null;
-  const able = Math.trunc((delegate.skills.law + delegate.skills.trade) / 12); return list.map(o => ({ o, v: weigh(w, c, o, delegate.id, ctx) + (o.fair ?? 0) * able })).sort((a, b) => b.v - a.v || a.o.id.localeCompare(b.o.id))[0].o.id;
+  const plead = c.kind === 'petition' && !wanting(w, c, ctx) ? DEMANDS[c.data.kind]?.plead : null, list = view(w, c).options.filter(o => o.id !== plead && !o.present && !o.yours && economy.delegate_option(o.family??0,o.coins??0,m.ceiling,w.treasury) && !optionIssue(w, c, o.id, ctx)); if (!list.length) return null;
+  let best=null, score;
+  for(const o of list){
+    const value=economy.delegate_score(weigh(w,c,o,delegate.id,ctx),o.fair??0,delegate.skills.law,delegate.skills.trade);
+    if(best===null || value>score || (value===score && o.id.localeCompare(best)<0)){best=o.id;score=value;}
+  }
+  return best;
 }
 /** Whether you have left somebody without an answer in the last months already. */
 const aloof = w => w.desk.cases.some(c => c.outcome?.option === '' && c.outcome.decidedBy === you(w) && w.day - c.outcome.day < 120);
@@ -278,7 +285,7 @@ function lapse(w, c, affair, ctx) {
   if (c.kind === 'charge') { settleCase(w, c, 'plead', you(w), ctx); return; }
   if (!matter(c)?.tale && affair !== 'house') suffers(w, affair, view(w, c).title, c.petitioner);
   // Nobody but the caller minds that a man had no time for him once. Whoever never has time is talked about.
-  fades(p, matter(c)?.tale && !aloof(w) ? 0 : affair === 'house' ? 1 : 2);
+  fades(p, economy.neglect(!!matter(c)?.tale,!!matter(c)?.tale && aloof(w),affair==='house'));
   const m = matter(c); if (m?.steps && c.step + 1 < m.steps.length) { c.step++; c.due = w.day + m.steps[c.step].days; c.seen = false; place(w, c); announce(w, c, ctx); return; }
   if (m?.close) { c.state = 'settled'; m.close(w, c, ctx); } else drop(w, c);
   if (c.petitioner) changeTie(personOf(w, c.petitioner), HOUSE, -4);
@@ -288,7 +295,7 @@ function told(w, c, by, id, ctx) { const o = view(w, c)?.options.find(x => x.id 
 function sales(w, ctx) {
   if (w.day % 8) return; const m = mandateFor(w, 'spend') ?? mandateFor(w, 'market'); if (!m) return;
   const d = openDecrees(w, 'spend', 'store')[0], poor = w.society.groups.filter(g => g.cohort < 2 && g.food < 80); if (!d || !poor.length) return;
-  const q = Math.min(left(d).grain, w.grain - m.reserve, 60); if (q > 0 && ctx.act(w, you(w), { type: 'release', quantity: q }, m.to).ok) { m.log.push({ caseId: 'market', option: `${q} grain`, day: w.day }); if (m.log.length > 12) m.log.shift(); }
+  const q = economy.release_amount(left(d).grain,w.grain,m.reserve); if (q > 0 && ctx.act(w, you(w), { type: 'release', quantity: q }, m.to).ok) { m.log.push({ caseId: 'market', option: `${q} grain`, day: w.day }); if (m.log.length > 12) m.log.shift(); }
 }
 
 // ── Your own orders ──

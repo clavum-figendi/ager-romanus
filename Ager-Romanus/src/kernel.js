@@ -33,32 +33,84 @@ export function canonical(value) {
   if(typeof value==='object') return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+canonical(value[k])).join(',')+'}';
   throw new Error('Unsupported state value');
 }
-// Two independent 32-bit FNV-like lanes over the canonical text: stable integrity fingerprint, not authentication.
-// The text is never built: the value is walked and each character fed to both lanes, which gives the same
-// fingerprint as hashing `canonical(value)` at a fraction of the time and memory.
+// Keep one recent layout per width. Verify every key before reusing its
+// canonical order. Never retain records, values or arbitrary long key names.
+const layouts=[];
+function orderedKeys(value){
+  const keys=Object.keys(value), n=keys.length;
+  if(n<2)return keys;
+  if(n>48)return keys.sort();
+  const prior=layouts[n];
+  if(prior){
+    let i=0;
+    while(i<n&&prior.keys[i]===keys[i])i++;
+    if(i===n)return prior.sorted;
+  }
+  for(let i=0;i<n;i++)if(keys[i].length>64)return keys.sort();
+  const sorted=keys.slice().sort();
+  layouts[n]={keys,sorted};
+  return sorted;
+}
+
+// Keep the canonical stream bounded even for full multiplayer snapshots.
+// A getter may itself request a fingerprint. Preserve any pending outer block.
+const block=new Uint16Array(economy.memory.buffer,economy.text_input(),4096);
+let hashing=false;
 export function canonicalHash(value) {
-  let a=2166136261,b=2246822519;
-  const feed=text=>{for(let i=0;i<text.length;i++){const c=text.charCodeAt(i);a=Math.imul(a^c,16777619);b=Math.imul(b^c,3266489917);}};
-  const put=c=>{a=Math.imul(a^c,16777619);b=Math.imul(b^c,3266489917);};
-  // JSON.stringify only differs from the bare text between quotes when a character needs escaping.
-  const quoted=text=>{for(let i=0;i<text.length;i++){const c=text.charCodeAt(i);if(c<32||c>126||c===34||c===92)return feed(JSON.stringify(text));}put(34);feed(text);put(34);};
+  const saved=hashing?block.slice():null;
+  hashing=true;
+  let a=2166136261,b=2246822519,n=0;
+  const flush=()=>{
+    const result=economy.fingerprint(a,b,n);
+    a=Number(result>>32n);b=Number(result&0xffffffffn);n=0;
+  };
+  const put=c=>{
+    block[n++]=c;
+    if(n===4096)flush();
+  };
+  const feed=text=>{
+    for(let i=0;i<text.length;){
+      const end=Math.min(text.length,i+4096-n);
+      while(i<end)block[n++]=text.charCodeAt(i++);
+      if(n===4096)flush();
+    }
+  };
+  const quoted=text=>{
+    if(text.length+2>4096-n)return feed(JSON.stringify(text));
+    const start=n;
+    block[n++]=34;
+    for(let i=0;i<text.length;i++){
+      const c=text.charCodeAt(i);
+      if(c<32||c===34||c===92||(c>=0xd800&&c<=0xdfff)){
+        n=start;
+        return feed(JSON.stringify(text));
+      }
+      block[n++]=c;
+    }
+    put(34);
+  };
   const walk=v=>{
     if(v===null) return feed('null');
     switch(typeof v) {
       case 'boolean': return feed(v?'true':'false');
       case 'string': return quoted(v);
-      case 'number': if(!Number.isSafeInteger(v)) throw new Error('Authority numbers must be safe integers'); return feed(String(v));
+      case 'number': if(!Number.isSafeInteger(v)) throw new Error('Authority numbers must be safe integers'); if(v>=0&&v<10)return put(48+v); return feed(String(v));
       case 'object': {
         if(Array.isArray(v)) { put(91); for(let i=0;i<v.length;i++){ if(i) put(44); walk(v[i]); } return put(93); }
-        const keys=Object.keys(v).sort(); put(123);
+        const keys=orderedKeys(v); put(123);
         for(let i=0;i<keys.length;i++){ if(i) put(44); quoted(keys[i]); put(58); walk(v[keys[i]]); }
         return put(125);
       }
       default: throw new Error('Unsupported state value');
     }
   };
-  walk(value);
-  return (a>>>0).toString(16).padStart(8,'0')+(b>>>0).toString(16).padStart(8,'0');
+  try{
+    walk(value);
+    return BigInt.asUintN(64,economy.fingerprint(a,b,n)).toString(16).padStart(16,'0');
+  }finally{
+    if(saved)block.set(saved);
+    else hashing=false;
+  }
 }
 const input=new Uint16Array(economy.memory.buffer,economy.key_input(),256);
 function hashKey(text,length,finish){

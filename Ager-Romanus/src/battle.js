@@ -1,3 +1,4 @@
+import {touchHousing} from './built.js';
 // The day the raiders come (civicRevision 'civic-v7'). Who stands against them, on what ground, and what is left afterwards. The fight itself
 // is combat.js, man by man; the magistrate may lead it (his orders are entered in the journal and it is fought again from them) or
 // leave it to his captains, and it is the same fight either way.
@@ -154,6 +155,7 @@ export function settle(w, t, ctx, orders = []) {
   const heads = Math.min(q.captives, Math.floor(w.cohorts[0].count / 10)), cattle = Math.min(q.cattle, w.herds[0].count), store = field ? w.estates[t.site] : w, grain = Math.min(store.grain, q.grain * 4), coins = Math.min(w.cohorts[1].wealth, q.coins);
   store.grain -= grain; w.stats.losses += grain; if (!field) w.stats.grainLedger.losses += grain; w.cohorts[1].wealth -= coins; w.herds[0].count -= cattle; w.cohorts[0].count -= heads;
   const chest = chestLoss(w, t, r, field); w.treasury -= chest;
+  if(r.burnt.length)touchHousing(w);
   for (const id of r.burnt) { const b = w.map.tiles[id].building; if (!b) continue; b.condition = Math.max(0, b.condition - (field ? 60 : 25)); if (!field) ignite(w, id); }
   for (const gate of r.gates) if (!w.battles.gates.some(g => g.gate === gate)) w.battles.gates.push({ gate, day: w.day });
   if (r.foeLeft >= 5 && (heads || coins + grain + cattle > 0) && t.kind !== 'pirates') { const [x, y] = s.foe.from; w.battles.camp = { kind: t.kind, from: t.from, men: r.foeLeft, coins, grain, cattle, captives: heads, day: w.day, until: w.day + CAMP_DAYS, x, y }; }

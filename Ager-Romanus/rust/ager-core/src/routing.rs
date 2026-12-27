@@ -20,8 +20,10 @@ const CARRY: i32 = 4;
 #[derive(Default, Clone, Copy)]
 struct Tile {
     generation: u16,
-    terrain: i32,
-    cost: i32,
+    // Eight flags and elevation 0..9. Unweighted paths visit each
+    // parcel at most once, weighted service walks have small budgets.
+    terrain: i16,
+    cost: u16,
     // Urban maps have at most 128 × 128 parcels. -1 marks roots and
     // -2 marks an undiscovered paving destination.
     prev: i16,
@@ -50,8 +52,8 @@ impl City {
         if t.generation != self.generation {
             *t = Tile {
                 generation: self.generation,
-                terrain: read(k),
-                cost: i32::MAX,
+                terrain: read(k) as i16,
+                cost: u16::MAX,
                 prev: -1,
             }
         }
@@ -95,7 +97,7 @@ impl City {
                 continue;
             }
             let t = self.get(k, read);
-            if t.cost == 0 || (mode == ROADS || mode == PATROL) && t.terrain & ROAD == 0 {
+            if t.cost == 0 || (mode == ROADS || mode == PATROL) && t.terrain as i32 & ROAD == 0 {
                 continue;
             }
             t.cost = 0;
@@ -119,7 +121,7 @@ impl City {
                 for k in near {
                     if k != NONE {
                         let t = self.get(k, read);
-                        if t.terrain & (ROAD | BUILDING | WATER | PUBLIC | ESTATE) == PUBLIC {
+                        if t.terrain as i32 & (ROAD | BUILDING | WATER | PUBLIC | ESTATE) == PUBLIC {
                             t.prev = -2;
                             any = true
                         }
@@ -136,7 +138,7 @@ impl City {
                 let id = self.buckets[d][j] as usize;
                 j += 1;
                 let here = self.cells[id];
-                if weighted && here.cost != d as i32 {
+                if weighted && here.cost as usize != d {
                     continue;
                 }
                 if mode == PATROL && here.cost >= 24 {
@@ -147,7 +149,7 @@ impl City {
                         continue;
                     }
                     let t = self.get(k, read);
-                    let bits = t.terrain;
+                    let bits = t.terrain as i32;
                     if t.cost <= here.cost + 1 {
                         continue;
                     }
@@ -159,7 +161,7 @@ impl City {
                             if !road && bits & (WATER | MARSH) != 0 {
                                 continue;
                             }
-                            let rise = ((bits >> 8) - (here.terrain >> 8)).max(0);
+                            let rise = ((bits >> 8) - (here.terrain as i32 >> 8)).max(0);
                             if mode == BEAT {
                                 1 + (!road) as i32 + (rise > 0) as i32
                             } else {
@@ -173,12 +175,12 @@ impl City {
                         }
                         _ => continue,
                     };
-                    let cost = here.cost + step;
-                    if cost >= t.cost || weighted && cost as usize > limit {
+                    let cost = here.cost as i32 + step;
+                    if cost >= t.cost as i32 || weighted && cost as usize > limit {
                         continue;
                     }
-                    let first = t.cost == i32::MAX;
-                    t.cost = cost;
+                    let first = t.cost == u16::MAX;
+                    t.cost = cost as u16;
                     let goal = t.prev == -2;
                     t.prev = id as i16;
                     if goal || mode == PATROL && targets.first() == Some(&(k as i32)) {
@@ -207,7 +209,7 @@ impl City {
             out.reserve_exact(self.order.len() * 3);
             for &k in &self.order {
                 let t = self.cells[k as usize];
-                out.extend([k as i32, t.cost, t.prev as i32])
+                out.extend([k as i32, t.cost as i32, t.prev as i32])
             }
         }
     }

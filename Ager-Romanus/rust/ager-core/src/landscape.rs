@@ -507,3 +507,9 @@ mod tests {
         assert!(plateau(&map, 3)[4]);
     }
 }
+
+#[path = "country_scene.rs"]
+mod country_scene;
+
+#[path = "shoreline.rs"]
+mod shoreline;

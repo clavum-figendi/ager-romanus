@@ -296,11 +296,12 @@ use std::cell::RefCell;
 #[derive(Default)]
 struct Streets {
     costs: Vec<u8>,
-    cells: Vec<i32>,
-    buckets: Vec<Vec<usize>>,
+    // Elevations 0..9 plus two cost bits. Parcel IDs fit in 14 bits.
+    cells: Vec<i8>,
+    buckets: Vec<Vec<u16>>,
 }
 thread_local! { static FIELD: RefCell<Streets> = RefCell::default(); }
-const UNKNOWN: i32 = i32::MIN;
+const UNKNOWN: i8 = i8::MIN;
 #[unsafe(no_mangle)]
 pub extern "C" fn civic_sources(count: usize, limit: usize) {
     FIELD.with_borrow_mut(|f| {
@@ -318,15 +319,15 @@ pub extern "C" fn civic_sources(count: usize, limit: usize) {
 pub extern "C" fn civic_source(id: usize) {
     FIELD.with_borrow_mut(|f| {
         f.costs[id] = 0;
-        f.buckets[0].push(id);
+        f.buckets[0].push(id as u16);
     });
 }
 impl Streets {
     fn cell(&mut self, id: usize) -> i32 {
         if self.cells[id] == UNKNOWN {
-            self.cells[id] = unsafe { terrain(id) };
+            self.cells[id] = unsafe { terrain(id) } as i8;
         }
-        self.cells[id]
+        self.cells[id] as i32
     }
     fn visit(&mut self, id: usize, height: i32, cost: usize) {
         if self.costs[id] as usize <= cost + 1 {
@@ -340,7 +341,7 @@ impl Streets {
         let next = cost + (step + 2 * ((cell >> 2) - height).max(0)) as usize;
         if next < self.buckets.len() && next < self.costs[id] as usize {
             self.costs[id] = next as u8;
-            self.buckets[next].push(id);
+            self.buckets[next].push(id as u16);
         }
     }
 }
@@ -349,7 +350,7 @@ pub extern "C" fn civic_distances(width: usize) -> *const u8 {
     FIELD.with_borrow_mut(|f| {
         for cost in 0..f.buckets.len() {
             for j in 0..f.buckets[cost].len() {
-                let id = f.buckets[cost][j];
+                let id = f.buckets[cost][j] as usize;
                 if f.costs[id] as usize != cost {
                     continue;
                 }

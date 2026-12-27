@@ -11,8 +11,9 @@ export function newClient(){
  previous=new WeakRef(x);
  return x;
 }
+export const validationRules=()=>previous?.deref()??newClient();
 export function validRegion(slot,r){
- const x=previous?.deref()??newClient();
+ const x=validationRules();
  return typeof slot==='number'&&typeof r.day==='number'&&typeof r.speed==='number'&&typeof r.host==='number'
    &&Array.isArray(r.administrations)&&Array.isArray(r.routes)&&Array.isArray(r.contracts)
    &&x.region_header(slot,r.day,r.speed,r.host,r.administrations.length,r.routes.length,r.contracts.length);

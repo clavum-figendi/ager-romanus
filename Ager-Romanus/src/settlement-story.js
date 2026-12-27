@@ -4,7 +4,7 @@
 // measure the magistrate. Every change goes through journaled petitions or the monthly step.
 import { charterOf, sicilian } from './founding.js';
 import { clamp, roll } from './kernel.js';
-import { builtTiles, functioning } from './built.js';
+import {touchHousing, builtTiles, functioning } from './built.js';
 import { getBuildings } from './content.js';
 import { consumeCommodity } from './logistics.js';
 import { dignitas, resolveLivingDecision, livingDecisionIssue } from './living.js';
@@ -147,7 +147,7 @@ const c = (id, label, description, o = {}) => ({ id, label, description, ...o })
 function restoreWorst(w) {
   let worst = null;
   for (const t of w.map.tiles) { const b = t.building; if (b && b.progress === 100 && !b.private && b.type !== 'annex' && (b.condition ?? 100) < (worst?.condition ?? 100)) worst = b; }
-  if (worst) worst.condition = 100;
+  if (worst) { worst.condition = 100; touchHousing(w); }
 }
 const LIRIS = 'Frusino';
 const lirisRoute = w => { const i = w.neighbors.findIndex(n => n.name === LIRIS); return w.routes[i < 0 ? 0 : i]; };
@@ -162,6 +162,7 @@ export const PETITIONS = Object.freeze({
   'latin-revolt': { title: () => 'Fregellae weighs revolt', text: () => 'Rome has again refused the Latins citizenship. Leading men talk of arms; one of them, Q. Numitorius Pullus, may betray any plot (Cicero, De finibus 5.62; Livy, Periochae 60).', choices: [
     c('loyal', 'Stay loyal to Rome', 'The town is spared (unlike history). Common households are bitter; Rome is grateful.', { support: [-8, 5, 0], favour: { patron: 15 }, points: 2 }),
     c('revolt', 'Rise against Rome', 'As in 125 BCE: the praetor Opimius takes and razes the town.', { effect: (w, ctx) => {
+      touchHousing(w);
       for (const t of w.map.tiles) if (t.building && t.building.type !== 'annex') t.building.condition = Math.max(0, (t.building.condition ?? 100) - 60);
       w.treasury = 0; for (const f of w.factions) f.support = Math.min(f.support, 20); person(w, 'patron').favour = 0; w.settlement.story.career.points -= 10;
       ctx.report?.('politics', 'Fregellae is razed', 'Betrayed from within, the town falls to Opimius. Walls and houses are pulled down; Rome founds Fabrateria Nova nearby the next year.', 'urgent');

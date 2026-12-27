@@ -55,7 +55,7 @@ import {initializeEconomy,validateEconomyOptions,economySyntax,validateEconomyCo
 import {initializeProvince,SICILY_ID} from './provincial-scenario.js';
 import {eraOf} from './towns.js';
 import {pushEvent,popEvent,compareEvents,canonicalHash,roll,clamp} from './kernel.js';
-import {builtTiles,touchBuilt,trackBuilt} from './built.js';
+import {touchHousing,builtTiles,touchBuilt,trackBuilt} from './built.js';
 import {BUILDINGS,VERSION,COMMAND_FIELDS,DEFAULT_CONTENT,getContent,getBuildings,validateContent,deepFreeze,roleTable} from './content.js';
 import {evidenceProfileOf,EVIDENCE_PROFILE} from './crop-calendars.js';
 import {validateChronicleProvenance} from './chronicle-evidence.js';
@@ -230,7 +230,12 @@ function dailySociety(w){
  const s=w.society,r=s.religion,day=w.day;
  // Exact daily publication without cloning unchanged aggregate ownership.
  // Deadlines still execute after this day's core events, never backfilled.
- const changed=w.cohorts.some((c,i)=>['count','wealth','debt','inventory','food','health'].some(k=>c[k]!==s.aggregate[i][k]));
+ let changed=false;
+ for(let i=0;i<w.cohorts.length;i++){
+  const c=w.cohorts[i],a=s.aggregate[i];
+  if(c.count!==a.count||c.wealth!==a.wealth||c.debt!==a.debt||
+     c.inventory!==a.inventory||c.food!==a.food||c.health!==a.health){changed=true;break;}
+ }
  const due=changed||day%120===0||s.offices.some(o=>o.nextElection<=day)||s.tenures.some(t=>t.tenant&&t.nextRent<=day)||s.loans.some(l=>l.status==='active'&&l.nextDue<=day)||s.enquiries.some(e=>e.due<=day)||r.visitors.some(v=>v.depart<=day)||r.workUntil===day||r.calendar.some(e=>e.enabled&&e.day===(day-1)%360+1&&e.lastYear!==Math.floor((day-1)/360))||s.relations.some(rel=>rel.trust!==w.neighbors[rel.neighbor].trust);
  if(due){advanceSociety(w,societyContext(w));syncProducts(w);}else s.lastDay=day;
 }
@@ -249,12 +254,20 @@ function shape(cmd) {
  return Object.keys(cmd).length===fields.length+1&&fields.every(k=>Object.hasOwn(cmd,k))&&Object.keys(cmd).every(k=>k==='type'||fields.includes(k));
 }
 function safeCommandType(c){
- if(!c||typeof c!=='object'||Array.isArray(c)||![Object.prototype,null].includes(Object.getPrototypeOf(c))||Object.getOwnPropertySymbols(c).length)return null;
- const ds=Object.getOwnPropertyDescriptors(c);if(Object.values(ds).some(d=>d.get||d.set||!d.enumerable))return null;
- return typeof ds.type?.value==='string'?ds.type.value:null;
+ if(!c||typeof c!=='object'||Array.isArray(c))return null;
+ const proto=Object.getPrototypeOf(c);
+ if(proto!==Object.prototype&&proto!==null)return null;
+ let type=null;
+ for(const key of Reflect.ownKeys(c)){
+  if(typeof key!=='string')return null;
+  const field=Object.getOwnPropertyDescriptor(c,key);
+  if(!field?.enumerable||!Object.hasOwn(field,'value'))return null;
+  if(key==='type'&&typeof field.value==='string')type=field.value;
+ }
+ return type;
 }
-function syntax(c,w) {
- const type=safeCommandType(c);if(type===null)return false;
+function syntax(c,w,type=safeCommandType(c)) {
+ if(type===null)return false;
  if(type==='furrow')return canTend(w)&&Object.keys(c).length===4&&['task','estate','delay'].every(k=>Object.hasOwn(c,k))&&typeof c.task==='string'&&Object.hasOwn(practices,c.task)&&int(c.estate,0,w.estates.length-1)&&int(c.delay,0,6);
  if(type==='signal')return canSignal(w)&&Object.keys(c).length===2&&Object.hasOwn(c,'tile')&&int(c.tile,0,w.map.tiles.length-1);
  if(type==='water')return waterAvailable(w)&&Object.keys(c).length===2&&Object.hasOwn(c,'tile')&&int(c.tile,0,w.map.tiles.length-1);
@@ -306,8 +319,8 @@ function syntax(c,w) {
 export const benefaction=w=>!governed(w)&&Boolean(!governed(w)&&w.settlement&&w.society&&!(w.authority.construct&&w.authority.spend));
 const family=w=>w.society.groups.find(g=>g.id===w.society.actors.find(a=>a.id===w.society.player).group);
 /** Coins a benefactor pays: the work itself and the town's price for its timber and stone. */
-export const benefactionCost=d=>d.cost+MATERIAL_PRICE*(d.timber+d.stone);
-const MATERIAL_PRICE=2,BENEFACTION_CREDIT=3;
+export const benefactionCost=d=>economy.benefaction(d.cost,d.timber,d.stone);
+const BENEFACTION_CREDIT=3;
 // A water parcel can carry a span where, along one axis, the water through it is at most three parcels wide with land at both ends.
 function crossing(w,t) {
  const {tiles,width,height}=w.map,at=(x,y)=>x>=0&&y>=0&&x<width&&y<height?tiles[y*width+x]:null;
@@ -340,9 +353,10 @@ function buildIssue(w,c) {
  if((d.terrain&&t.terrain!==d.terrain)||(d.adjacentTerrain&&!adjacent(w,t).some(n=>n.terrain===d.adjacentTerrain)))return fail('TERRAIN','This work requires its declared terrain.');
  {const era=settlementBuildIssue(w,d,t);if(era)return fail(era.code,era.message);}
  for(const [key,q] of Object.entries(d.materials??{}))if(stock(w,key)<q+(key==='timber'?d.timber:key==='stone'?d.stone:0))return fail('RESOURCES','Additional commodity stores cannot cover this work.');
- if(own&&family(w).wealth<benefactionCost(d)) return fail('FUNDS',`Out of office you build at your own cost: ${benefactionCost(d)} coins from the family purse, materials bought from the town.`);
- if((!own&&w.treasury<d.cost)||w.timber<d.timber||w.stone<d.stone) return fail('RESOURCES',own?'The town’s yards do not hold the timber and stone to sell you.':'The treasury or material stores cannot cover this work.');
- if(w.labor<12) return fail('LABOR','Not enough available labor for another work crew.');
+ const issue=economy.commission(own,own?family(w).wealth:0,w.treasury,w.timber,w.stone,w.labor,d.cost,d.timber,d.stone);
+ if(issue===1) return fail('FUNDS',`Out of office you build at your own cost: ${benefactionCost(d)} coins from the family purse, materials bought from the town.`);
+ if(issue===2) return fail('RESOURCES',own?'The town’s yards do not hold the timber and stone to sell you.':'The treasury or material stores cannot cover this work.');
+ if(issue===3) return fail('LABOR','Not enough available labor for another work crew.');
  return null;
 }
 const polityBase=w=>({report:(...a)=>report(w,...a),refresh:()=>refresh(w)});
@@ -351,25 +365,25 @@ function validate(w,order) {
  const c=located(w,order);
  if(!governed(w))return validateOrder(w,c);
  const type=safeCommandType(c);if(type===null)return fail('MALFORMED','Commands must be plain data records.');
- if(!type.startsWith('economy.')&&!syntax(c,w))return fail('MALFORMED','The command contains an invalid value, is incomplete, or has unexpected fields.');
+ if(!type.startsWith('economy.')&&!syntax(c,w,type))return fail('MALFORMED','The command contains an invalid value, is incomplete, or has unexpected fields.');
  return polityCheck(w,c,()=>validateOrder(w,c),polityBase(w));
 }
 function validateOrder(w,c) {
  const type=safeCommandType(c);if(type===null)return fail('MALFORMED','Commands must be plain data records.');
  if(type.startsWith('economy.')){if(!economySyntax(c))return fail('MALFORMED','Invalid frontier economy command.');const r=validateEconomyCommand(w,c);return r.ok?null:r;}
- if(type==='fire.fight'){if(!syntax(c,w))return fail('MALFORMED','Choose a burning parcel.');const issue=fightIssue(w,c);return issue?fail('FIRE',issue):null;}
+ if(type==='fire.fight'){if(!syntax(c,w,type))return fail('MALFORMED','Choose a burning parcel.');const issue=fightIssue(w,c);return issue?fail('FIRE',issue):null;}
  if(type.startsWith('governance.')){const r=validateGovernanceCommand(w,c);return r.ok?null:r;}
  if(type.startsWith('logistics.')){const r=validateLogisticsCommand(w,c);return r.ok?null:r;}
  if(type.startsWith('settlement.')||type.startsWith('realm.'))return settlementIssue(w,c);
  if(type.startsWith('society.')){const r=validateSocietyCommand(w,c);return r.ok?null:r;}
  if(type==='errand'){
-  if(!syntax(c,w))return fail('MALFORMED','Only envoys, heralds and messengers carry an errand.');
+  if(!syntax(c,w,type))return fail('MALFORMED','Only envoys, heralds and messengers carry an errand.');
   const sent=w.queue.filter(e=>e.type==='errand');
   if(sent.length>=MAX_ERRANDS)return fail('ERRANDS',`${MAX_ERRANDS} messengers are already on the road.`);
   if(sent.some(e=>canonicalHash(e.data.command)===canonicalHash(c.command)))return fail('ERRANDS','A messenger is already on the road with that errand.');
   return validateOrder(w,c.command);
  }
- if(!syntax(c,w)) return fail('MALFORMED','The command contains an invalid value, is incomplete, or has unexpected fields.');
+ if(!syntax(c,w,type)) return fail('MALFORMED','The command contains an invalid value, is incomplete, or has unexpected fields.');
  if(type==='furrow'){
   const q=estimate(w,c.estate,c.task,c.delay);
   return q.issue?fail('FURROW',q.issue):null;
@@ -576,7 +590,7 @@ function apply(w,c) {
  }
  case 'construction.cancel': {
   // Work already done is paid for and lost; the unspent share of coin and materials returns.
-  const t=w.map.tiles[c.tile],d=getBuildings(w)[t.building.type],share=(100-t.building.progress)/100,back=q=>Math.floor((q??0)*share);
+  const t=w.map.tiles[c.tile],d=getBuildings(w)[t.building.type],progress=t.building.progress,back=q=>economy.refund(progress,q??0);
   w.treasury+=back(d.cost);w.timber+=back(d.timber);w.stone+=back(d.stone);consumeCommodity(w,'timber',-back(d.timber));consumeCommodity(w,'stone',-back(d.stone));
   for(const [key,q] of Object.entries(d.materials??{})){addStock(w,key,back(q));consumeCommodity(w,key,-back(q));}
   for(const o of builtTiles(w))if(o.building.type==='annex'&&o.building.of===t.id)o.building=null;
@@ -623,15 +637,13 @@ function errand(w,e) {
  const c=e.data.command,issue=validate(w,c);
  if(issue)report(w,'region','An errand comes to nothing',issue.message,'significant');else if(governed(w))polityPerform(w,c,()=>apply(w,c),()=>validateOrder(w,c),polityBase(w));else apply(w,c);
 }
+let shares;
 function release(w,q,key) {
  w.grain-=q;w.stats.grainLedger[key]+=q;
- const recipients=key==='rations'?w.cohorts.filter(c=>c.wealth<c.count*20):w.cohorts;
- const eligible=recipients.length?recipients:w.cohorts,total=eligible.reduce((n,c)=>n+c.count,0);
- let left=q;
- for(let i=0;i<eligible.length;i++) {
-  const c=eligible[i],share=i===eligible.length-1?left:Math.floor(q*c.count/Math.max(1,total));
-  c.inventory+=share;left-=share;
- }
+ const [a,b,c,d]=w.cohorts;
+ const ptr=economy.distribute(q,key==='rations',a.count,b.count,c.count,d.count,a.wealth,b.wealth,c.wealth,d.wealth);
+ shares??=new Float64Array(economy.memory.buffer,ptr,4);
+ for(let i=0;i<4;i++)w.cohorts[i].inventory+=shares[i];
  report(w,'economy','Grain reaches households',q+' units transferred from the public reserve.');
 }
 function festival(w) {
@@ -648,6 +660,7 @@ function construction(w,e,allocation) {
  b.work+=work;w.stats.constructionLabor+=work;b.progress=Math.min(100,Math.floor(b.work*100/b.required));
  if(b.progress<100) schedule(w,w.day+1,2,'construction',e.data);
  else {
+  touchHousing(w);
   if(['road','bridge'].includes(role(w,b.type))) {t.road=true;t.building=null;touchBuilt(w);}
   if(!b.private)inscribe(w,b.type,role(w,b.type),t.id);
   if(b.private) w.stats.privateBuildings++;else w.stats.publicBuildings++;
@@ -667,7 +680,7 @@ function chooseRoute(w,neighbor,q) {
  const plan=regionalPlan(w,neighbor,q);if(!plan)return null;
  const id=Number(plan.edges[0].match(/^r(\d+):/)[1]);return {...w.routes[id],travelDays:plan.days,freight:plan.cost,plan};
 }
-const tradeCost=(n,r,q)=>Math.ceil(q*n.price/100)+(r.freight??Math.ceil(q*(r.type==='road'?18:8)/100));
+const tradeCost=(n,r,q)=>economy.grain_price(q,n.price,r.freight??NaN,r.type==='road');
 export function contractQuote(w,i,quantity,terms){
  const n=w.neighbors[i],route=chooseRoute(w,i,quantity),credit=terms==='credit';
  if(!route)return {reason:'No room on the route'};
@@ -839,6 +852,7 @@ function settlerHouse(w,t,crowded){
 }
 function resources(w) {monthlyLogistics(w,societyContext(w));}
 function maintenance(w) {
+ touchHousing(w);
  const upkeep=monthlyUpkeep(w);
  const paid=w.treasury>=upkeep;
  if(paid) {w.treasury-=upkeep;w.stats.maintenancePaid+=upkeep;}
@@ -955,8 +969,8 @@ function levyIssue(w,accept) {
 function levy(w,accept) {
  if(accept&&republicanGovernance(w))departDilectus(w,societyContext(w));
  else if(accept) {
-  const works=worksCount(w,k=>role(w,k));let men=Math.floor(w.baseLabor/5*(w.logistics?.strategic.militaryDemandBp??10000)/10000);if(works.barracks)men=Math.floor(men*levyShareBp(works)/10000);
-  w.activeLevy=Math.min(w.baseLabor,Math.max(12,men));w.stats.levied+=w.activeLevy;w.grain-=200;w.stats.grainLedger.aid+=200;w.stats.grainExported+=200;
+  const works=worksCount(w,k=>role(w,k));
+  w.activeLevy=economy.levy_strength(w.baseLabor,w.logistics?.strategic.militaryDemandBp??10000,!!works.barracks,works.barracks?levyShareBp(works):0);w.stats.levied+=w.activeLevy;w.grain-=200;w.stats.grainLedger.aid+=200;w.stats.grainExported+=200;
   schedule(w,w.day+180,0,'returnLevy');report(w,'politics','Men called away',w.activeLevy+' workers leave for 180 days with 200 grain. Harvest and construction must share the remaining labor.','urgent');
  } else {
   const contribution=Math.min(w.treasury,200);w.treasury-=contribution;w.factions[1].support=clamp(w.factions[1].support-12,0,100);
@@ -994,7 +1008,7 @@ function hazard(w) {
   } else if(roll(w,'hazard-kind',w.day,2)===0) {
    const homes=w.map.tiles.filter(t=>t.building?.type==='housing');
    if(hasSpatialFire(w)){if(homes.length)ignite(w,homes[roll(w,'fire-home',w.day,homes.length)].id,fireCtx(w));schedule(w,w.day+90,5,'hazard');return;}
-   if(homes.length) {const t=homes[roll(w,'fire-home',w.day,homes.length)];t.building.condition=Math.max(0,t.building.condition-(damage&255));}
+   if(homes.length) {touchHousing(w);const t=homes[roll(w,'fire-home',w.day,homes.length)];t.building.condition=Math.max(0,t.building.condition-(damage&255));}
    const lost=Math.min(w.grain,damage>>16);w.grain-=lost;w.stats.losses+=lost;w.stats.grainLedger.losses+=lost;
    report(w,'environment','Fire in a courtyard',water?'A nearby well limits the damage, but repairs will be needed.':'Dry timber and distant water allow flames to damage a home.','significant');
   } else {
@@ -1061,9 +1075,9 @@ const fireCtx=w=>({report:(...a)=>report(w,...a)});
 // stall-holders, the town's artisans and traders, pay the town a fee for each working market (at most two).
 export {NUNDINAE};
 function nundinae(w){
- const markets=Math.min(2,complete(w,'market'));if(!markets)return;
+ const markets=complete(w,'market');if(!markets)return;
  reconcileSociety(w);const g=w.society.groups.find(x=>x.cohort===2);if(!g)return;
- const fee=Math.min(g.wealth,markets*Math.floor(g.count/10));if(!fee)return;
+ const fee=economy.market_fee(g.wealth,markets,g.count);if(!fee)return;
  changeGroupWealth(w,g.id,-fee);w.treasury+=fee;w.settlement.fees+=fee;
 }
 // Older worlds count days in their reports; a town under a constitution writes the date.

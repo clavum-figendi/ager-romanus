@@ -1,3 +1,5 @@
+import { economy } from '../economy-engine.js';
+import {touchHousing} from '../built.js';
 import { civicEngine } from '../civic-engine.js';
 // Who holds office: how each seat is filled, what its holder means to do with it, and how one form of government gives
 // way to another. Everybody is chosen by the same rules, you among them.
@@ -369,7 +371,7 @@ export function mend(w, d, t) { d.mend = { tile: t.id, until: w.day + mendDays(t
 /** The mason has finished, whatever has become of the decree that paid him. */
 function mended(w, d, ctx) {
   const t = w.map.tiles[d.mend.tile]; d.mend = null; if (!t.building) return;
-  t.building.condition = 100; ctx.report('construction', `Mended: ${ctx.buildings(w)[t.building.type].name.toLowerCase()}`, 'The mason has gone over it with a mallet, and his boy has swept up.');
+  touchHousing(w); t.building.condition = 100; ctx.report('construction', `Mended: ${ctx.buildings(w)[t.building.type].name.toLowerCase()}`, 'The mason has gone over it with a mallet, and his boy has swept up.');
 }
 /** Whoever is charged with a decree gets on with it, unless it is you: then it waits, or your delegate sees to it. */
 export function execute(w, d, person, ctx) {
@@ -422,9 +424,21 @@ export const ROME = 'roman-magistrates';
 /** The man who carries a decree out: another holder first, for he has nothing better to do; you only when there is nobody else and you have named a delegate. */
 export function carrier(w, d) {
   if (letFromRome(w, d.affair) && d.fund === 'public') return ROME;
-  const list = affairs(w)[d.affair].carryOut.filter(id => isOffice(w, id)).flatMap(id => holdersOf(w, id)).map(h => h.holder);
-  const yours = d.proposer === you(w) && list.includes(you(w));
-  return yours ? you(w) : list.find(x => x !== you(w) && inTown(w, x)) ?? list.find(x => x === you(w)) ?? (affairs(w)[d.affair].carryOut.some(id => !isOffice(w, id)) ? d.proposer : null);
+  const player=you(w);
+  let holds=false, other=null, alternative=false;
+  for(const office of affairs(w)[d.affair].carryOut){
+    if(!isOffice(w,office)){alternative=true;continue;}
+    for(const {holder} of holdersOf(w,office)){
+      if(holder===player)holds=true;
+      else if(other===null && inTown(w,holder))other=holder;
+    }
+  }
+  switch(economy.decree_carrier(d.proposer===player,holds,other!==null,alternative)){
+    case 1:return player;
+    case 2:return other;
+    case 3:return d.proposer;
+    default:return null;
+  }
 }
 /** What people make of you follows from what you do and fail to do; it settles slowly towards the ordinary. */
 export function standingMonth(w) {
