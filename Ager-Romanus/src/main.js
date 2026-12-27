@@ -61,7 +61,7 @@ import {FISCAL_REVISION,budgetLine,fiscalOutlook,deadlineCost} from './civic-cos
 import {newCampaignRuleOptions,newContracts} from './contracts.js';
 import { createWorld, inspectQueue, inspectionPending, validateCommand, stateHash, saveWorld, loadWorld, exportReplay, playReplay, getBuildings, getContent, NUNDINAE, ERRANDS, benefaction, benefactionCost } from './sim.js';
 import { LocalRecovery, useRustCore, nativeClock } from './local-recovery.js';
-import { loadRustCore } from './wasm-core.js';
+import { loadRustCore, loadCivicCore } from './wasm-core.js';
 import { Renderer, createBuildingPreview, createBuildingPreviewAsync } from './scene-renderer.js';
 import { bundledContent } from './bundled-content.js';
 import { expandedContent } from './expansion.js';
@@ -1821,6 +1821,8 @@ function startGame(candidate, generation) {
   editor.draft = null; editor.undo = []; blueprint = null;
   inquest.reset();
   world = candidate; contactSeen=null; renderer.military=null;
+  // Defer Wasm until a town actually needs it. Explicit opt-outs survive a reload.
+  setRustCore(!remote.view && (settings.rustCore ?? !!world.civic), true);
   news.reset(world); renderer.distribution = null; renderer.dayFraction = 0;
   $('#toasts').replaceChildren();
   $$('[data-view-level]').forEach(b=>{b.disabled=false;});
@@ -1846,20 +1848,33 @@ function startGame(candidate, generation) {
 }
 
 // Persistence/dev-tool boundary. All local client command/time publication is journaled.
-let rustCore = null, rustStatus = '';
-/** Switches the local authority between sim.js and the Rust/WebAssembly core, which must first reproduce the live world's hash. */
+let rustCore = null, rustStatus = '', rustRequest = 0;
+/** Keep one engine in memory. An outstanding compile cannot override a newer choice. */
 async function setRustCore(on, quiet = false) {
+  const request = ++rustRequest;
   try {
     if (on) {
-      rustCore ??= await loadRustCore();
-      const twin = rustCore.adopt(world), agree = twin.stateHash() === stateHash(world); twin.release();
-      if (!agree) throw new Error('its state hash disagrees with the JavaScript core');
+      const current = !!world.civic;
+      if (!rustCore || current !== !!rustCore.civicOnly) {
+        useRustCore(null);
+        const next = await (current ? loadCivicCore() : loadRustCore());
+        if (request !== rustRequest) return;
+        rustCore = next;
+      }
+      if (!current) {
+        const twin = rustCore.adopt(world);
+        try {
+          if (twin.stateHash() !== stateHash(world)) throw new Error('its state hash disagrees with the JavaScript core');
+        } finally { twin.release(); }
+      }
       rustStatus = `Rust core ${rustCore.version} is ready.`;
-    } else rustStatus = '';
+    } else { rustCore = null; rustStatus = ''; }
     useRustCore(on ? rustCore : null);
     if (!quiet) notify(on ? rustStatus : 'JavaScript core restored.', false, 'key');
   } catch (err) {
-    useRustCore(null); settings.rustCore = false; persistSettings(); rustStatus = `Rust core unavailable: ${err.message}`;
+    if (request !== rustRequest) return;
+    rustCore = null; useRustCore(null);
+    rustStatus = `Rust core unavailable: ${err.message}. JavaScript is running.`;
     if (!quiet) notify(rustStatus, true);
   }
   if (panel === 'advanced') renderPanel();
@@ -1867,7 +1882,6 @@ async function setRustCore(on, quiet = false) {
 // A browser may refuse its storage altogether: then nothing is kept, and every save says so.
 const browserStorage = (() => { try { return localStorage; } catch (err) { return { getItem: () => null, removeItem() {}, setItem() { throw err; } }; } })();
 const recovery = new LocalRecovery(shelf(browserStorage, STORAGE, mirror), STORAGE);
-if (settings.rustCore) setRustCore(true, true);
 const developmentInspection = new URLSearchParams(location.search).get('dev') === '1';
 // The inspector shows what the last action changed; days joined into one entry would show it a month at once.
 recovery.joining = !developmentInspection;
@@ -2004,7 +2018,7 @@ function advancedSettings() {
    <button class="tile-btn" data-panel="editor" ${remote.view ? 'disabled' : ''}>${ico('brush', 40)}<span>Author a world</span></button>
    <button class="tile-btn" data-panel="land">${ico('land', 40)}<span>Land register</span></button>
   </div>
-  <div class="opts">${toggle('rust-core-setting', 'Rust core', 'settings', settings.rustCore === true, 'Legacy campaigns only · new civic rules and surveys use JavaScript')}</div>${rustStatus ? `<p role="status">${e(rustStatus)} ${settings.rustCore ? (remote.view ? 'The shared server runs this town.' : nativeClock(world) ? 'Rust runs this town’s clock.' : 'JavaScript runs this town’s clock for civic years, new surveys or election promises.') : ''}</p>` : ''}
+  <div class="opts">${toggle('rust-core-setting', 'Rust core', 'settings', !!rustCore, 'Use WebAssembly for the civic calendar, votes and street access')}</div>${rustStatus ? `<p role="status">${e(rustStatus)} ${rustCore ? (remote.view ? 'The shared server runs this town.' : nativeClock(world) ? 'Rust runs this town’s clock.' : 'JavaScript runs this town’s clock.') : ''}</p>` : ''}
   <details class="legacy"><summary>${ico('settings', 20)} Diagnostics</summary>${panelContent(world, 'diagnostics', { hash: stateHash(world) })}${recoveryControls()}</details>`;
 }
 

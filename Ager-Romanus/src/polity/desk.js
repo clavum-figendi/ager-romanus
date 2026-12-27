@@ -1,3 +1,4 @@
+import { civicEngine } from '../civic-engine.js';
 // The desk: matters with one owner each, the people you leave them to, and the hours of a day. Whatever is not yours
 // belongs to somebody, and he settles it whether you look at it or not.
 import { tally } from '../number-words.js';
@@ -28,13 +29,25 @@ const gov = w => w.constitution;
 // ── The day ── four parts: dawn, morning, afternoon, evening. Costs are whole parts, taken when something begins.
 export const PARTS = Object.freeze(['Dawn', 'Morning', 'Afternoon', 'Evening']);
 const DAY = PARTS.length;
-const taken = (w, person, day) => w.agenda.filter(a => a.person === person && a.day === day).reduce((s, a) => { for (let i = 0; i < a.parts; i++) s.add(a.part + i); return s; }, new Set());
-/** Where an act of so many parts first fits on a day, or -1. Nobody can be in two places. More than four parts are whole days, one after another. */
-export function slot(w, person, day, parts) {
-  if (parts > DAY) { for (let left = parts, d = day; left > 0; left -= DAY, d++) if (taken(w, person, d).size) return -1; return 0; }
-  const s = taken(w, person, day); for (let p = 0; p + parts <= DAY; p++) if (Array.from({ length: parts }, (_, i) => p + i).every(i => !s.has(i))) return p; return -1;
+function occupied(w, person, day) {
+  let mask = 0;
+  for (const a of w.agenda) if (a.person === person && a.day === day) mask |= ((1 << a.parts) - 1) << a.part;
+  return mask;
 }
-export const freeParts = (w, person = you(w), day = w.day) => DAY - taken(w, person, day).size;
+/** Four bits for the four parts of the day. Longer acts need consecutive whole days. */
+export function slot(w, person, day, parts) {
+  if (parts > DAY) { for (let left = parts, d = day; left > 0; left -= DAY, d++) if (occupied(w, person, d)) return -1; return 0; }
+  const busy = occupied(w,person,day), rules = civicEngine(w)?.rules;
+  if (rules) return rules.civic_slot(busy,parts);
+  const mask = (1 << parts) - 1;
+  for (let p = 0; p + parts <= DAY; p++) if (!(busy & (mask << p))) return p;
+  return -1;
+}
+export function freeParts(w, person = you(w), day = w.day) {
+  let n = DAY;
+  for (let bits = occupied(w,person,day); bits; bits &= bits-1) n--;
+  return n;
+}
 /** Sets an act down. What is to be done then (`order`) goes with the first day of it. */
 export function book(w, person, day, parts, act, caseId = null, order = null) {
   for (let left = parts, d = day; left > 0; left -= DAY, d++) w.agenda.push({ person, where: 'town', day: d, part: slot(w, person, d, Math.min(left, DAY)), parts: Math.min(left, DAY), act, caseId, order: d === day ? order : null });
@@ -51,6 +64,9 @@ export function hoursOf(w, c) { const n = c.type === 'battle.fight' && w.constit
 
 // ── Matters ──
 const TALES = Object.entries({ ...CALLERS, ...TOWN_MATTERS });
+// Tales are scheduled by tell(), and their opens() always returns false.
+const DATED = TALES.filter(([, m]) => m.dated);
+const DAILY = Object.entries(MATTERS).filter(([, m]) => !m.tale);
 export const matter = c => c.kind === 'petition' ? null : MATTERS[c.kind];
 const stepOf = c => matter(c)?.steps?.[c.step] ?? matter(c);
 const petitionOf = (w, c) => c.kind === 'petition' ? w.decisions.find(d => d.id === c.data.decision) ?? null : null;
@@ -139,7 +155,9 @@ function weigh(w, c, o, person, ctx) {
   const p = personOf(w, person), word = c.word?.option === o.id ? c.word.force : 0, body = !p, judges = body ? councillors(w).slice(0, 12) : [p]; let sum = 0;
   for (const j of judges) sum += c.kind === 'petition' ? petitionLean(w, petitionOf(w, c), o.id, j.interest, ctx) * 2 : (o.leans[j.interest] ?? 0) + (o.fair ?? 0) * (j.traits.includes('greedy') ? -8 : j.traits.includes('honest') ? 10 : 4);
   const price = o.weight ?? o.coins ?? 0, cost = price > 0 ? Math.trunc(price * 10 / Math.max(120, w.treasury)) : 0, trust = body ? 8 : Math.trunc(tie(p, HOUSE) / 8);
-  return Math.trunc(sum / judges.length) - cost + (word ? word + trust : 0) + roll(w, `lean-${c.id}-${c.step}`, o.id, 9);
+  const draw = roll(w, `lean-${c.id}-${c.step}`, o.id, 9);
+  return civicEngine(w)?.rules.civic_case_weight(sum, judges.length, price, w.treasury, word, trust, draw)
+    ?? (Math.trunc(sum / judges.length) - cost + (word ? word + trust : 0) + draw);
 }
 function optionIssue(w, c, id, ctx) {
   if (c.kind === 'petition') { const d = petitionOf(w, c); return !d ? no('NOT_ASKED', 'That matter is closed.') : !d.choices.some(x => x.id === id) ? no('MALFORMED', 'Nobody proposed that.') : ctx.petition(w, d, id); }
@@ -210,27 +228,30 @@ const mandateFor = (w, affair) => w.desk.mandates.find(m => m.scope.includes(aff
 const presets = Object.freeze({ 'after': 'reports after', 'above-loss': 'asks you above the ceiling', ask: 'asks you first' });
 
 export function deskDay(w, ctx) {
+  const rules = civicEngine(w)?.rules;
   // Appointments made for today.
   for (const a of w.agenda.filter(a => a.day === w.day && a.order && a.person === you(w))) { const order = a.order; a.order = null; if (inTown(w, you(w))) ctx.appointment(w, order); }
   w.agenda = w.agenda.filter(a => a.day >= w.day - 8);
-  for (const [kind, m] of Object.entries(MATTERS)) if (m.opens(w) && (m.yearly || !stale(w, kind))) open(w, kind, {}, ctx);
+  for (const [kind, m] of DAILY) if (m.opens(w) && (m.yearly || !stale(w, kind))) open(w, kind, {}, ctx);
   for (const d of w.decisions) if (!caseOfDecision(w, d.id)) openPetition(w, d, ctx);
-  for (const c of [...openCases(w)]) {
+  for (const c of openCases(w)) {
     if (c.kind === 'petition' && !petitionOf(w, c)) { c.state = 'settled'; c.outcome ??= { decidedBy: c.owner, option: '', day: w.day }; continue; }
-    const affair = affairNow(w, c), grave = view(w, c).grave;
+    const affair = affairNow(w, c), grave = !!matter(c)?.grave;
     if (!isYours(w, c) && isPerson(c.owner) && !personOf(w, c.owner)) c.owner = ownerOf(w, affair);
     if (isYours(w, c)) {
       if (w.day > c.opened && inTown(w, you(w)) && byCustom(w, c, ctx)) continue;
       const m = collides(w, c) ? null : mandateFor(w, affair), delegate = m && personOf(w, m.to);
-      if (delegate && inTown(w, delegate.id) && w.day > c.opened && !(grave && m.report !== 'after') && !(m.report === 'ask' && w.day < c.due - 1)) {
+      if (delegate && inTown(w, delegate.id) && (rules
+          ? rules.civic_delegate(w.day, c.opened, c.due, grave, m.report === 'after', m.report === 'ask')
+          : w.day > c.opened && !(grave && m.report !== 'after') && !(m.report === 'ask' && w.day < c.due - 1))) {
         const id = delegated(w, c, m, delegate, ctx); if (id) { settleCase(w, c, id, you(w), { ...ctx, delegated: true, hand: delegate.id }); m.log.push({ caseId: c.id, option: id, day: w.day }); if (m.log.length > 12) m.log.shift(); continue; }
       }
       if (w.day < c.due && inTown(w, you(w))) continue;
       if (w.day < c.due - 1) continue;
-      const title = view(w, c).title; because(w, `“${title}” was left lying`, () => lapse(w, c, affair, ctx));
+      const title = petitionOf(w, c)?.title ?? stepOf(c).title(w, c); because(w, `“${title}” was left lying`, () => lapse(w, c, affair, ctx));
     } else if (w.day >= c.due) { const id = choice(w, c, ctx); if (id) { const by = c.owner; settleCase(w, c, id, by, ctx); if (c.word || w.day - c.opened > 0 && isYours(w, c)) told(w, c, by, id, ctx); } else drop(w, c); }
   }
-  tell(w, TALES, (kind, scene) => open(w, kind, {}, ctx, scene), openCases(w).filter(c => isYours(w, c)).length);
+  tell(w, TALES, (kind, scene) => open(w, kind, {}, ctx, scene), openCases(w).filter(c => isYours(w, c)).length, DATED);
   for (const m of w.desk.mandates) if (!personOf(w, m.to) && m.successor && personOf(w, m.successor)) { m.to = m.successor; m.successor = null; }
   w.desk.mandates = w.desk.mandates.filter(m => personOf(w, m.to));
   // Open decrees are carried out by whoever holds the office; yours wait for you, or for the one you named.

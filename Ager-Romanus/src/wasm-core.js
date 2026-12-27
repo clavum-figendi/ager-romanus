@@ -1,28 +1,40 @@
-// Optional Rust/WebAssembly simulation core (rust/ager-wasm). Worlds live in wasm memory behind
-// handles and cross the boundary as JSON text only when the host reads or replaces them; results
-// are byte-identical with sim.js (conformance vectors), so either core may be the authority.
+import civicBytes from './wasm/civic.js';
+import {civicHost} from './civic-engine.js';
+import * as sim from './sim.js';
+// Civic v7 towns use Rust over the live object graph. The original engine
+// continues to keep older worlds in linear memory behind opaque handles.
 const enc=new TextEncoder(),dec=new TextDecoder();
 const EMBEDDED='ager-wasm-core';
 
 /** Bytes of the bundled core: embedded bytes by the single-file build, else served beside index.html. */
-async function instantiateCore(){
+async function instantiateCore(imports){
  const block=document.getElementById(EMBEDDED);
- if(block?.readCore)return WebAssembly.instantiate(block.readCore(),{});
- if(block)return WebAssembly.instantiate(Uint8Array.from(atob(block.textContent.trim()),c=>c.charCodeAt(0)),{});
+ if(block?.readCore)return WebAssembly.instantiate(block.readCore(),imports);
+ if(block)return WebAssembly.instantiate(Uint8Array.from(atob(block.textContent.trim()),c=>c.charCodeAt(0)),imports);
  const response=await fetch(new URL(document.documentElement.dataset.core??'src/wasm/ager_core.wasm',document.baseURI));
  if(!response.ok)throw new Error(`Rust core unavailable (${response.status})`);
  // Compile as the module arrives. Generic file servers may send an octet stream.
  if(WebAssembly.instantiateStreaming&&response.headers.get('Content-Type')==='application/wasm')
-  return WebAssembly.instantiateStreaming(response,{});
- return WebAssembly.instantiate(await response.arrayBuffer(),{});
+  return WebAssembly.instantiateStreaming(response,imports);
+ return WebAssembly.instantiate(await response.arrayBuffer(),imports);
+}
+/** Standalone civic-v7 build, compiled without legacy catalogues. */
+export async function loadCivicCore(){
+ const {imports,bind}=civicHost();
+ const bytes=Uint8Array.fromBase64?Uint8Array.fromBase64(civicBytes):Uint8Array.from(atob(civicBytes),c=>c.charCodeAt(0));
+ const {instance}=await WebAssembly.instantiate(bytes,imports);
+ const civic=bind(instance.exports);
+ if(!civic)throw new Error('Missing civic-v7 exports');
+ return {civic,version:'civic-v7',civicOnly:true};
 }
 export async function loadRustCore(bytes){
- const {instance}=await (bytes==null?instantiateCore():WebAssembly.instantiate(bytes,{}));
- return new RustCore(instance.exports);
+ const {imports,bind}=civicHost();
+ const {instance}=await (bytes==null?instantiateCore(imports):WebAssembly.instantiate(bytes,imports));
+ return new RustCore(instance.exports,bind(instance.exports));
 }
 class RustCore{
  #x;#registry;
- constructor(exports){this.#x=exports;this.#registry=new FinalizationRegistry(h=>exports.ager_release(h));this.version=this.#call('ager_version');}
+ constructor(exports,civic){this.civic=civic;this.#x=exports;this.#registry=new FinalizationRegistry(h=>exports.ager_release(h));this.version=this.#call('ager_version');}
  #text(){const x=this.#x;return dec.decode(new Uint8Array(x.memory.buffer,x.ager_out_ptr(),x.ager_out_len()));}
  /** Calls an export; string arguments are copied into wasm memory for the call's duration. */
  #raw(name,args){
@@ -38,11 +50,46 @@ class RustCore{
  #world(h){const w=new RustWorld(this,h);this.#registry.register(w,h,w);return w;}
  _invoke(name,...args){return this.#call(name,...args);}
  _release(w){this.#registry.unregister(w);this.#x.ager_release(w.handle);}
- createWorld(seed=240,options={}){return this.#world(this.#raw('ager_create',[JSON.stringify({seed,options})]));}
+ createWorld(seed=240,options={}){
+  if(options.civicRevision)return new CivicWorld(this.civic,sim.createWorld(seed,options));
+  return this.#world(this.#raw('ager_create',[JSON.stringify({seed,options})]));}
  /** Takes over a live sim.js world (state is not revalidated; compare hashes when that matters). */
- adopt(world){return this.#world(this.#raw('ager_adopt',[typeof world==='string'?world:JSON.stringify(world)]));}
- loadWorld(text){return this.#world(this.#raw('ager_load',[text]));}
- playReplay(text){return this.#world(this.#raw('ager_replay',[text]));}
+ adopt(world){
+  if(typeof world==='string' && world.includes('"civicRevision"'))world=JSON.parse(world);
+  if(world?.civic)return new CivicWorld(this.civic,structuredClone(world));
+  return this.#world(this.#raw('ager_adopt',[typeof world==='string'?world:JSON.stringify(world)]));}
+ loadWorld(text){
+  if(text.includes('"civicRevision"'))return new CivicWorld(this.civic,sim.loadWorld(text));
+  return this.#world(this.#raw('ager_load',[text]));}
+ playReplay(text){
+  if(text.includes('"civicRevision"'))return new CivicWorld(this.civic,sim.replayCivic(text,this.civic));
+  return this.#world(this.#raw('ager_replay',[text]));}
+}
+
+// Detached handles are useful for tools and replay. Normal local play calls
+// rustAdvance directly, so it never needs this copy or a delta round trip.
+class CivicWorld {
+ #engine; #world; #dirty=false;
+ constructor(engine,world){
+  if(!engine)throw new Error('Rebuild the Wasm module for civic-v7');
+  this.#engine=engine; this.#world=world;
+ }
+ command(c){
+  const result=this.#engine.withWorld(this.#world,{},()=>sim.command(this.#world,c));
+  if(result.ok)this.#dirty=true;
+  return result;
+ }
+ validateCommand(c){return this.#engine.withWorld(this.#world,{},()=>sim.validateCommand(this.#world,c));}
+ advance(days=1,options={}){sim.advanceCivic(this.#world,days,options,this.#engine);this.#dirty=true;}
+ stepOneEvent(){this.#dirty=true;return sim.stepOneEvent(this.#world);}
+ stateText(){return JSON.stringify(this.#world);}
+ state(){return structuredClone(this.#world);}
+ delta(){if(!this.#dirty)return [];this.#dirty=false;return [[[],this.state()]];}
+ stateHash(){return sim.stateHash(this.#world);}
+ validate(){sim.validateWorld(this.#world);return true;}
+ saveWorld(){return sim.saveWorld(this.#world);}
+ exportReplay(){return sim.exportReplay(this.#world);}
+ release(){this.#world=null;this.#engine=null;}
 }
 export class RustWorld{
  #core;
@@ -79,7 +126,11 @@ function publish(w,t){
  }
  bound.get(w).print=fingerprint(w);
 }
-export function rustAdvance(core,w,days,options){const t=twin(core,w);t.advance(days,options);publish(w,t);}
-export function rustCommand(core,w,c){const t=twin(core,w),r=t.command(c);if(r.ok)publish(w,t);return r;}
+export function rustAdvance(core,w,days=1,options){
+ if(w.civic){invalidate(w);return sim.advanceCivic(w,days,options,core.civic);}
+ const t=twin(core,w);t.advance(days,options);publish(w,t);}
+export function rustCommand(core,w,c){
+ if(w.civic){invalidate(w);return core.civic.withWorld(w,{},()=>sim.command(w,c));}
+ const t=twin(core,w),r=t.command(c);if(r.ok)publish(w,t);return r;}
 /** Hash of a bound, unmodified world from its twin; null when the world is not bound. */
 export function rustHash(w){const b=bound.get(w);return b&&b.print===fingerprint(w)?b.twin.stateHash():null;}

@@ -1,3 +1,4 @@
+import { civicEngine } from '../civic-engine.js';
 // How an affair runs: propose, decide, decree, carry out, block. The same steps serve you, your colleague and your rivals:
 // nothing here asks who the player is.
 import { tally } from '../number-words.js';
@@ -138,6 +139,10 @@ const crowd = Object.freeze({ landed: ['landowners'], old: ['landowners'], trade
 export function opinion(w, person, m) {
   if (!person) return 0;
   const p = PURPOSES[m.terms.purpose], proposer = personOf(w, m.proposer), pledge = m.pledges[person.id] ?? 0;
+  const rules = civicEngine(w)?.rules;
+  if (rules) return rules.civic_opinion(p.wanted[person.interest] ?? 0, tie(person, proposer?.household),
+    p.need(w), m.fund === 'family', m.budget, w.treasury, pledge, proposer?.skills.speech ?? 30,
+    person.traits.includes('stubborn'), gov(w).agreements[person.id] === m.proposer, roll(w, `opinion-${m.id}`, person.id, 21));
   const chest = m.fund === 'family' ? 18 : m.budget > w.treasury ? -40 : m.budget * 3 > w.treasury ? -10 : 6;
   return (p.wanted[person.interest] ?? 0) + Math.trunc(tie(person, proposer?.household) / 3) + p.need(w) + chest + pledge + Math.trunc(((proposer?.skills.speech ?? 30) - 45) / 4) + (person.traits.includes('stubborn') && !pledge ? -6 : 0) + (gov(w).agreements[`${person.id}`] === m.proposer ? 20 : 0) + roll(w, `opinion-${m.id}`, person.id, 21) - 10;
 }
@@ -152,7 +157,7 @@ export function vote(w, m, body) {
       if (v > 0) yes++; else nay++; if (p.id !== m.proposer) names.push({ person: p.id, side: Math.sign(v), weight: v });
     }
     // The benches nobody has named follow the mood of the room.
-    const rest = Math.max(0, (def.size ?? 0) - yes - nay), share = yes + nay ? Math.round(rest * yes / (yes + nay)) : 0; yes += share; nay += rest - share;
+    const rest = Math.max(0, (def.size ?? 0) - yes - nay), share = civicEngine(w)?.rules.civic_benches(def.size ?? 0, yes, nay) ?? (yes + nay ? Math.round(rest * yes / (yes + nay)) : 0); yes += share; nay += rest - share;
   } else {
     const units = Array.from({ length: 10 }, () => ({ score: roll(w, `unit-${m.id}`, yes, 11) - 5, n: 0 }));
     for (const p of w.people) if (p.roles.includes('broker') || p.roles.includes('council')) {
@@ -191,7 +196,10 @@ export function decreesDay(w, ctx) {
     if (m && q.answer === 'yes') gov(w).grants[q.to] = w.day;
   }
   for (const m of [...gov(w).motions]) { if (!personOf(w, m.proposer)) motionOver(w, m); else step(w, m, ctx); if (w.day - m.day > 400) motionOver(w, m); }
-  for (const d of gov(w).decrees) if (!d.closed && (w.day > d.until || d.budget > 0 && d.spent >= d.budget && !d.terms.limit)) d.closed = true;
+  const rules = civicEngine(w)?.rules;
+  for (const d of gov(w).decrees) if (!d.closed && (rules
+    ? rules.civic_close_decree(w.day, d.until, d.budget, d.spent, d.terms.limit ?? 0)
+    : w.day > d.until || d.budget > 0 && d.spent >= d.budget && !d.terms.limit)) d.closed = true;
 }
 /**
  * At Bantia nobody could forbid an assembly before he had sworn that he did it for the public good and not from favour or

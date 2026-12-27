@@ -1,3 +1,4 @@
+import { civicEngine } from './civic-engine.js';
 // The magistrate addresses the town. A contio is called by a man in office, decides nothing and is heard standing
 // (Cicero, For Flaccus 15-16). The five parts and the three voices follow the oldest Latin handbook of speaking
 // (Rhetorica ad Herennium 1.4 and 3.19-27, written in the 80s BCE): begin quietly, tell what was done, prove, answer the other man,
@@ -113,7 +114,7 @@ export function weighSpeech(w, { lines, voices, heard }) {
   for (let i = 0; i < heard.length; i++) {
     const voice = +voices[i], chosen = linesFor(w, i, lines)[lines[i]];
     throat = Math.min(100, throat - VOICES[voice].cost);
-    const hoarse = throat < 0, quality = Math.floor((25 + Math.floor(+heard[i] * 75 / 9)) * FIT[i][voice] * (hoarse ? 55 : 100) / 1e4);
+    const hoarse = throat < 0, quality = civicEngine(w)?.rules.civic_speech(i,voice,+heard[i],throat) ?? Math.floor((25 + Math.floor(+heard[i] * 75 / 9)) * FIT[i][voice] * (hoarse ? 55 : 100) / 1e4);
     // Words half heard do little good; an ugly line does its harm all the same.
     const moved = chosen.effect.map(n => n < 0 ? n : Math.round(n * quality / 100));
     moved.forEach((n, k) => { sum[k] += n; });
@@ -151,11 +152,12 @@ export function pledgeRunning(w) {
   return { ...promised(w, key), key, due: last.day + PLEDGE_DAYS, holds: PLEDGES[key].kept(w, last.day) };
 }
 /** Half a year later the town holds the speaker to his word, in office or out of it. */
-export function contioDay(w, ctx) {
-  for (const { day, command } of spoken(w)) {
-    if (day + PLEDGE_DAYS !== w.day) continue;
+export function contioDay(w, ctx, since = w.day - PLEDGE_DAYS) {
+  if (since < 0) return;
+  for (const { day, command } of w.journal) {
+    if (day !== since || command.type !== SPEECH_ORDER) continue;
     const pledge = promised(w, linesFor(w, 2)[command.lines[2]].pledge), kept = pledge.kept(w, day);
-    move(w, [0, 1, 2].map(i => i === pledge.group ? kept ? 4 : -7 : kept ? 0 : -1));
+    move(w, [0, 1, 2].map(i => civicEngine(w)?.rules.civic_pledge(pledge.group,i,kept) ?? (i === pledge.group ? kept ? 4 : -7 : kept ? 0 : -1)));
     ctx.report('politics', kept ? 'You kept your word' : 'He promised us in the forum', `Half a year ago you promised ${pledge.promise}. ${kept ? 'It was done, and it is remembered.' : 'It was not done. They say your own words back to you in the street.'}`, 'significant');
   }
 }

@@ -1,3 +1,4 @@
+import { civicEngine } from '../civic-engine.js';
 // The government of a town as the simulation sees it: one place to begin it, one step a day, one gate for every order.
 import { tally } from '../number-words.js';
 import { clamp, roll, upper } from '../kernel.js';
@@ -167,18 +168,19 @@ function syncName(w) { const p = personOf(w, you(w)); if (p) { p.name = player(w
 export function polityDay(w, base) { const mark = w.nextEvent; because(w, () => headline(w, mark), () => dayOf(w, base)); placeDay(w); }
 function dayOf(w, base) {
   const ctx = context(w, base), g = w.constitution, doy = w.day % YEAR; if (w.fate.over) { publish(w); return; }
-  mourn(w, syncHouse(w), ctx); if (w.day % 30 === 1) syncRivals(w);
+  const engine = civicEngine(w), tasks = engine?.rules.civic_calendar(w.day, harvestDay(w));
+  mourn(w, syncHouse(w), ctx); if (engine ? tasks & 1 : w.day % 30 === 1) syncRivals(w);
   if (g.auditDue !== null && w.day > g.auditDue) g.auditDue = null;
   patronDies(w, ctx, 1); raidsDay(w, ctx); deskDay(w, ctx); rivalsDay(w, ctx); decreesDay(w, ctx); officesDay(w, ctx); obligationsDay(w, ctx);
-  if (w.day === 1) contractInHand(w, ctx); contractsDay(w, ctx); supplyDay(w, ctx); venturesDay(w, ctx); billetsDay(w, ctx); receiptsDay(w, ctx); audienceDay(w, ctx); referredDay(w, ctx); merchantsDay(w, ctx); estateDay(w, ctx); musterDay(w, ctx); sidesDay(w, ctx); sacredDay(w, ctx);
-  shipsDay(w, ctx); if (w.day % 8 === 0) { marketDay(w); dealersDay(w); }
-  if (doy === harvestDay(w)) countryHarvest(w, ctx);
-  if (doy === SOWING) sowing(w, ctx);
-  if (w.day % 30 === 0) {
+  if (engine ? tasks & 2 : w.day === 1) contractInHand(w, ctx); contractsDay(w, ctx); supplyDay(w, ctx); venturesDay(w, ctx); billetsDay(w, ctx); receiptsDay(w, ctx); audienceDay(w, ctx); referredDay(w, ctx); merchantsDay(w, ctx); estateDay(w, ctx); musterDay(w, ctx); sidesDay(w, ctx); sacredDay(w, ctx);
+  shipsDay(w, ctx); if (engine ? tasks & 4 : w.day % 8 === 0) { marketDay(w); dealersDay(w); }
+  if (engine ? tasks & 8 : doy === harvestDay(w)) countryHarvest(w, ctx);
+  if (engine ? tasks & 16 : doy === SOWING) sowing(w, ctx);
+  if (engine ? tasks & 32 : w.day % 30 === 0) {
     reckon(w); programme(w, ctx); tableMonth(w, ctx, (who, purpose) => { const terms = { purpose, ...cost(w, PURPOSES[purpose]) }; return !proposalIssue(w, who, terms) && !!propose(w, who, terms, ctx); }); countryMonth(w, ctx); revenueMonth(w); armyRations(w, ctx); familiaMonth(w); because(w, null, () => standingMonth(w)); famineMonth(w, ctx); fateMonth(w, ctx, standing); estateMonth(w); unrestMonth(w, ctx); merchantsMonth(w, ctx); yardsMonth(w); regardMonth(w, ctx); neighboursMonth(w, ctx); letter(w, ctx);
     const mine = yourOffices(w).map(o => holdersOf(w, o).find(h => h.holder === you(w)).until).filter(Boolean); if (mine.length && officeAnswers(w)) g.auditDue = Math.min(...mine) - 6;
   }
-  if (doy === 0) { closeYear(w); regardYear(w, ctx); peopleYear(w, ctx); familiaYear(w, ctx); dutiesYear(w, ctx); renownYear(w); }
+  if (engine ? tasks & 64 : doy === 0) { closeYear(w); regardYear(w, ctx); peopleYear(w, ctx); familiaYear(w, ctx); dutiesYear(w, ctx); renownYear(w); }
   const counters = affairs(w).census.carryOut.filter(id => isOffice(w, id)).flatMap(id => holdersOf(w, id)); if (counters[0] && w.day === counters[0].from + 60 && ['censor', 'commissioners'].some(id => affairs(w).census.carryOut.includes(id))) enrol(w, counters[0].holder, ctx);
   if (recordOf(w).id === 'placentia-218' && yearNow(w) === 200 && doy === 90) sack(w, ctx, standing);
   heirsDay(w);

@@ -4,22 +4,25 @@ import {placeObject} from './portable.js';
 import {planRoad,commissionRoad} from './construction-planner.js';
 import {canonicalHash} from './kernel.js';
 import {RELEASE} from './credits.js';
-import {rustAdvance,rustHash,invalidate} from './wasm-core.js';
+import {rustAdvance,rustCommand,rustHash,invalidate} from './wasm-core.js';
 import {parcel} from './save-shelf.js';
 const MAX=1000,SEAL=30,LIMIT=4000000;
 let rust=null;
 /** Routes clock advances and state hashes through a Rust/WebAssembly core; null restores JavaScript. */
 export function useRustCore(core){rust=core;}
-export const nativeClock=w=>!!rust&&!w.promise&&!w.civic&&!w.geography?.atlasId?.startsWith('survey-');
+export const nativeClock=w=>!!rust&&(w.civic
+ ? !!rust.civic&&w.options.civicRevision==='civic-v7'
+ : !rust.civicOnly&&!w.promise&&!w.geography?.atlasId?.startsWith('survey-'));
 const hash=w=>(nativeClock(w)&&rustHash(w))||stateHash(w);
 function applyOperation(w,op){
  if(inspectionPending(w)&&!['advance','event'].includes(op.kind))return {ok:false,message:'Finish the inspected day first'};
- // The optional WASM engine predates campaign judgments.
+ // A partially inspected day must finish with its captured allocation.
  if(op.kind==='advance'&&nativeClock(w)&&!inspectionPending(w)&&Number.isInteger(op.days)&&op.days>=0&&op.days<=36000){rustAdvance(rust,w,op.days);return {ok:true};}
  invalidate(w);
  if(op.kind==='blueprint')return placeObject(w,op.object,op.tile);
  if(op.kind==='road')return commissionRoad(w,planRoad(w,op.start,op.end,op.type),op.context);
- if(op.kind==='command')return command(w,op.command);
+ if(op.kind==='command')return w.civic&&nativeClock(w)
+  ? rustCommand(rust,w,op.command) : command(w,op.command);
  if(op.kind==='advance'&&Number.isInteger(op.days)&&op.days>=0&&op.days<=36000){advance(w,op.days);return {ok:true};}
  if(op.kind==='event'){return {ok:true,...stepOneEvent(w)};}
  throw new Error('Unsupported recovery operation');

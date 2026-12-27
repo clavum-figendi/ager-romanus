@@ -1,3 +1,4 @@
+import { civicEngine } from '../civic-engine.js';
 // Who holds office: how each seat is filled, what its holder means to do with it, and how one form of government gives
 // way to another. Everybody is chosen by the same rules, you among them.
 import { tally } from '../number-words.js';
@@ -134,22 +135,25 @@ export function units(w, day = w.day) {
   return Array.from({ length: 10 }, (_, i) => {
     const d = i < 4 ? null : country[(i - 4) % Math.max(1, country.length)], men = d ? d.households.voters + d.households.settlers : Math.floor(votersIn / 16);
     const serving = d && w.constitution.muster && day - w.constitution.muster.day < 180 ? w.constitution.muster.away[d.id] : 0, turnout = d ? fit(85 - d.daysFromTown * 18 - (harvest ? 30 : 0), 5, 85) : 75;
-    return { id: i, name: d ? d.name : ['By the forum', 'By the gate', 'The upper streets', 'The lower streets'][i], men, come: Math.floor(Math.max(0, men - serving) * turnout / 100), mood: d?.mood ?? 50 };
+    return { id: i, name: d ? d.name : ['By the forum', 'By the gate', 'The upper streets', 'The lower streets'][i], men, come: civicEngine(w)?.rules.civic_turnout(men, serving, d ? d.daysFromTown : -1, harvest) ?? Math.floor(Math.max(0, men - serving) * turnout / 100), mood: d?.mood ?? 50 };
   });
 }
 /** The most that friends can do for one man in one group: beyond that the group thinks for itself. */
 const SWAY = 14;
 /** What a group's men make of a candidate, and whose word moved them. */
 export function appeal(w, u, c, office, swayed, friends, guess = false) {
-  let score = Math.floor(c.standing * 2 / 3) + Math.floor(c.skills.speech / 5) + (c.past.includes(office) ? 6 : 0) + (guess ? PRIOR + TALK >> 1 : roll(w, `poll-${office}-${w.day}-${u.id}`, c.id, PRIOR) + roll(w, `talk-${office}-${w.day}`, c.id, TALK)), sway = 0;
+  const draw = (guess ? PRIOR + TALK >> 1 : roll(w, `poll-${office}-${w.day}-${u.id}`, c.id, PRIOR) + roll(w, `talk-${office}-${w.day}`, c.id, TALK)); let sway = 0;
   const mate = mateOf(w, office), other = !mate ? null : c.household === HOUSE ? mate.household : c === mate ? HOUSE : null, named = c.id === you(w);
-  if (other) score += 4;
-  // Whoever governed is judged by how the group fares.
-  if (officesOf(w, c.id).length) score += Math.trunc((w.factions[0].support - 50) / 6);
+  const governs = officesOf(w, c.id).length > 0;
   for (const b of w.people) if (b.unit % 10 === u.id && b.id !== c.id && (b.roles.includes('broker') || b.roles.includes('council'))) {
     const weight = b.roles.includes('broker') ? 3 : 1, favour = Math.trunc(tie(b, c.household) / 4) + (b.interest === c.interest ? 5 : 0) + (gov(w).agreements[b.id] === c.id ? 16 : 0) + (c.household === HOUSE && friends.has(b.id) ? 16 : 0) + (other ? Math.trunc(tie(b, other) / 8) : 0) + (named ? warmth(w, b.interest) : repute(c, b.interest)), v = Math.trunc(favour * weight / 2);
     sway += v; if (v) swayed.push({ person: b.id, for: c.id, weight: v });
   }
+  const rules = civicEngine(w)?.rules;
+  if (rules) return rules.civic_appeal(c.standing, c.skills.speech, c.past.includes(office), draw, !!other, governs, w.factions[0].support, sway, u.come, u.men);
+  let score = Math.floor(c.standing * 2 / 3) + Math.floor(c.skills.speech / 5) + (c.past.includes(office) ? 6 : 0) + draw;
+  if (other) score += 4;
+  if (governs) score += Math.trunc((w.factions[0].support - 50) / 6);
   // Where few of a group have come to town, the few who speak for it count for more.
   const cap = u.come * 2 < u.men ? SWAY + 6 : SWAY; return score + fit(sway, -cap, cap);
 }
@@ -157,12 +161,37 @@ export function appeal(w, u, c, office, swayed, friends, guess = false) {
 export function poll(w, office, ctx) {
   const def = officeDef(w, office), given = runners(w, office), list = given.length ? given : candidates(w, office), seats = def.seats; if (!list.length) return false;
   const { kin, bound } = joined(w), friends = new Set([...kin, ...bound]), swayed = [], read = [], tally = Object.fromEntries(list.map(c => [c.id, { units: 0, score: 0 }])), groups = units(w).filter(u => u.come > 0 || u.id < 4);
-  for (const u of groups) {
-    const ranked = list.map(c => ({ c, s: appeal(w, u, c, office, swayed, friends) })).sort((a, b) => b.s - a.s || a.c.id.localeCompare(b.c.id));
-    ranked.forEach(({ c, s }, i) => { tally[c.id].score += s; if (i < seats) tally[c.id].units++; });
-    read.push([u.name, ...ranked.slice(0, seats).map(x => x.c.id)]);
+  const engine = civicEngine(w);
+  let order;
+  if (engine) {
+    const n = list.length, results = (1 + groups.length)*n;
+    let data = engine.ledger(results + 3*n);
+    const byName = list.map((c,i) => i).sort((a,b) => list[a].id.localeCompare(list[b].id));
+    byName.forEach((candidate,rank) => { data[candidate] = rank; });
+    let at = n;
+    for (const u of groups) for (const c of list) data[at++] = appeal(w,u,c,office,swayed,friends);
+    engine.rules.civic_poll(n,groups.length,seats);
+    // A large candidate list can grow Wasm memory and detach the input view.
+    if (!data.length) data = engine.ledger(results + 3*n);
+    for (let i=0; i<groups.length; i++) {
+      const winners = [groups[i].name];
+      for (let j=0; j<Math.min(n,seats); j++) winners.push(list[data[n*(1+i)+j]].id);
+      read.push(winners);
+    }
+    order = [];
+    for (let i=0; i<n; i++) {
+      tally[list[i].id] = {units:data[results+i], score:data[results+n+i]};
+      order.push(list[data[results+2*n+i]]);
+    }
+  } else {
+    for (const u of groups) {
+      const ranked = list.map(c => ({ c, s: appeal(w, u, c, office, swayed, friends) })).sort((a, b) => b.s - a.s || a.c.id.localeCompare(b.c.id));
+      ranked.forEach(({ c, s }, i) => { tally[c.id].score += s; if (i < seats) tally[c.id].units++; });
+      read.push([u.name, ...ranked.slice(0, seats).map(x => x.c.id)]);
+    }
+    order = [...list].sort((a, b) => tally[b.id].units - tally[a.id].units || tally[b.id].score - tally[a.id].score || a.id.localeCompare(b.id));
   }
-  const order = [...list].sort((a, b) => tally[b.id].units - tally[a.id].units || tally[b.id].score - tally[a.id].score || a.id.localeCompare(b.id)), won = order.slice(0, seats);
+  const won = order.slice(0,seats);
   const ours = list.find(c => c.household === HOUSE), about = ours ? swayed.filter(s => s.for === ours.id || won.some(x => x.id === s.for)) : swayed;
   const result = { office, day: w.day, groups: groups.length, seats, read: read.sort((a, b) => roll(w, 'lot', groups.findIndex(u => u.name === a[0]), 1000) - roll(w, 'lot', groups.findIndex(u => u.name === b[0]), 1000) || a[0].localeCompare(b[0])), order: order.map(c => ({ person: c.id, name: c.name, units: tally[c.id].units })), names: about.sort((a, b) => Math.abs(b.weight) - Math.abs(a.weight) || a.person.localeCompare(b.person)).filter((s, i, all) => all.findIndex(x => x.person === s.person) === i).slice(0, 5).map(s => ({ person: s.person, name: nameOf(w, s.person), for: s.for, side: Math.sign(s.weight) })) };
   gov(w).polls.push(result); if (gov(w).polls.length > 12) gov(w).polls.shift();
@@ -228,11 +257,16 @@ export function officesDay(w, ctx) {
       continue;
     }
     const due = holdersOf(w, id).some(h => h.until !== null && w.day >= h.until), vacant = def.seats > holdersOf(w, id).length;
-    if (!due && !vacant) continue;
-    if (def.filledBy === 'election' || def.filledBy === 'meeting') {
-      if (due || !holdersOf(w, id).length) { if (comitial(w, w.day)) poll(w, id, ctx); }
-      else if (vacant && w.day % 30 === 0) choose(w, id, ctx);                // a man chosen to fill out a dead colleague's year
-    } else { for (const h of [...holdersOf(w, id)]) if (h.until !== null && w.day >= h.until) layDown(w, id, h); choose(w, id, ctx); }
+    const count = holdersOf(w, id).length;
+    // 0 wait, 1 replace an appointee, 2 hold a poll, 3 fill a partial vacancy.
+    const action = civicEngine(w)?.rules.civic_office(w.day, votes, due, count, def.seats)
+      ?? (!due && !vacant ? 0 : !votes ? 1 : due || !count ? 2 : w.day % 30 === 0 ? 3 : 0);
+    if (action === 2) { if (comitial(w, w.day)) poll(w, id, ctx); }
+    else if (action === 3) choose(w, id, ctx);
+    else if (action === 1) {
+      for (const h of [...holdersOf(w, id)]) if (h.until !== null && w.day >= h.until) layDown(w, id, h);
+      choose(w, id, ctx);
+    }
   }
 }
 

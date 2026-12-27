@@ -1,3 +1,4 @@
+import { civicEngine } from '../civic-engine.js';
 // What a harvest is made of. Every district has four fields of different ground; their soil, drainage, slope and
 // distance, the year's rain and what was done with them explain the crop. Some are yours: walk them, ask why one failed,
 // leave written instructions, and see next year whether they were followed. Figures are game values.
@@ -32,11 +33,22 @@ export function seedFields(w) {
 }
 /** How wet the growing season was: below nought is dry. One roll for each year, leaning with the climate of the campaign. */
 export const rain = (w, year = Math.floor(w.day / YEAR)) => roll(w, 'season-rain', year, 61) - 30 + ({ dry: -12, wet: 12 }[w.options.climate] ?? 0);
+const REASONS = ['Nothing went badly wrong.', 'The low end stood under water.', 'The slope dried out before the ears filled.',
+  'It is far and steep, and the carts came late.', 'There were not enough hands in the dry week.', 'The ground is tired.', 'It was resting.'];
 /** What a field bears, in the hundred of an ordinary one, and why it bore no more. Pure: the panel and the reaping both read it. */
 export function bearing(w, f, { wet = rain(w), hands = 100 } = {}) {
-  const plan = PLANS[f.plan], young = f.planted !== null && w.day - f.planted < PLANTED[f.plan] * YEAR, drowned = wet > 0 ? Math.trunc(wet * (100 - f.drain) / 60) : 0, parched = wet < 0 ? Math.trunc(-wet * (f.slope + 14) / 58) : 0, carting = f.far * 4 + (f.slope >> 3), idle = Math.trunc((100 - hands) / 2), tired = Math.max(0, 100 - f.soil);
-  const lost = [[drowned, 'The low end stood under water.'], [parched, 'The slope dried out before the ears filled.'], [carting, 'It is far and steep, and the carts came late.'], [idle, 'There were not enough hands in the dry week.'], [tired, 'The ground is tired.'], [-Math.min(0, f.kept ? plan.now : 0), 'It was resting.']].sort((a, b) => b[0] - a[0])[0];
-  return { yield: young ? 0 : fit(f.soil + (f.kept ? plan.now : 0) - drowned - parched - carting - idle, 5, 160), why: young ? `The ${f.plan} are still young.` : lost[0] > 7 ? lost[1] : 'Nothing went badly wrong.' };
+  const plan = PLANS[f.plan], young = f.planted !== null && w.day - f.planted < PLANTED[f.plan] * YEAR;
+  if (young) return { yield: 0, why: `The ${f.plan} are still young.` };
+  const rules = civicEngine(w)?.rules;
+  if (rules) {
+    const result = rules.civic_field(f.soil, f.drain, f.slope, f.far, f.kept ? plan.now : 0, wet, hands);
+    return { yield: result & 255, why: REASONS[result >> 8] };
+  }
+  const drowned = wet > 0 ? Math.trunc(wet * (100 - f.drain) / 60) : 0, parched = wet < 0 ? Math.trunc(-wet * (f.slope + 14) / 58) : 0, carting = f.far * 4 + (f.slope >> 3), idle = Math.trunc((100 - hands) / 2), tired = Math.max(0, 100 - f.soil);
+  const losses = [drowned, parched, carting, idle, tired, -Math.min(0, f.kept ? plan.now : 0)];
+  const worst = Math.max(...losses);
+  return { yield: fit(f.soil + (f.kept ? plan.now : 0) - drowned - parched - carting - idle, 5, 160),
+    why: REASONS[worst > 7 ? losses.indexOf(worst) + 1 : 0] };
 }
 /** A district's crop in the hundred of an ordinary one: its four fields together. */
 export const districtYield = (w, d, hands) => Math.floor(d.fields.reduce((n, f) => n + bearing(w, f, { hands }).yield, 0) / d.fields.length);

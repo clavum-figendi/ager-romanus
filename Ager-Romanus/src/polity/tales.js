@@ -45,10 +45,10 @@ export function tale({ scenes, who = null, when = () => true, affair = 'house', 
   });
 }
 /** Opens a scene when the town has been quiet long enough: what comes back first, then what belongs to this year, then anything else. */
-export function tell(w, matters, open, busy) {
+export function tell(w, matters, open, busy, datedOnly = matters) {
   if (!inTown(w, you(w))) return; const since = w.constitution.lastCall, quiet = w.day - since, dated = [], back = [], town = [], callers = [];
   const due = quiet >= QUIET + roll(w, 'quiet', since, SPREAD) + (winter(w) ? WINTER : 0) && busy < 2;
-  for (const [kind, m] of matters) if (m.dated || due) { const s = m.ready(w, kind); if (s) (s.stage ? back : m.dated ? dated : m.home ? callers : town).push([kind, s]); }
+  for (const [kind, m] of due ? matters : datedOnly) if (m.dated || due) { const s = m.ready(w, kind); if (s) (s.stage ? back : m.dated ? dated : m.home ? callers : town).push([kind, s]); }
   if (dated.length) { open(...dated[0]); return; } if (!due) return;
   const turnOf = roll(w, 'teller', w.day, 5), lists = turnOf < 2 ? [back, town, callers] : turnOf < 4 ? [town, callers, back] : [callers, back, town], list = lists.find(l => l.length); if (!list) return;
   open(...list[roll(w, 'tale', w.day, list.length)]);

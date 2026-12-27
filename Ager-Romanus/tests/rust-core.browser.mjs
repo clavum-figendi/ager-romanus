@@ -13,7 +13,7 @@ try{
  page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(()=>{if(!sessionStorage.getItem('rust-seeded')){sessionStorage.setItem('rust-seeded','1');localStorage.setItem('ager-romanus.settings.v1',JSON.stringify({rustCore:true,guide:false,graphicsQuality:"canvas"}));}});
  await openOffline(page,pathToFileURL(resolve('dist/Ager Romanus.html')).href);
- // Use a supported v6 campaign. A civic year delegates advances to JavaScript.
+ // Use a supported v6 campaign. The governed-town test covers the small civic module.
  await openCompat(page);
  await page.locator('#civic-year').setChecked(false);
  await page.locator('[data-action="new"]').click();await page.getByRole('button',{name:/^Enter /,exact:true}).click();

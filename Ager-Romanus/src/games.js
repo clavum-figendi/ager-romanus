@@ -27,10 +27,10 @@ export const SHOWS = Object.freeze({
 const PALM = Object.freeze([1, 4, 2, 1, 0]);
 
 const orders = (w, type) => w.journal.filter(e => e.command.type === type);
-const purse = w => w.society.groups.find(g => g.id === w.society.actors.find(a => a.id === w.society.player).group);
+export const gamesPurse = w => w.society.groups.find(g => g.id === w.society.actors.find(a => a.id === w.society.player).group);
 const seat = w => w.society.offices.find(o => o.id === w.society.primaryOffice);
 export const hasGames = w => latest(w.options?.civicRevision);
-export const lastGames = w => orders(w, GAMES_ORDER).at(-1) ?? null;
+export const lastGames = w => w.journal.findLast(e => e.command.type === GAMES_ORDER) ?? null;
 /** The race that has been paid for today and not yet run. */
 export function pendingRace(w) {
   const open = lastGames(w), close = orders(w, PALM_ORDER).at(-1);
@@ -63,7 +63,7 @@ export function gamesIssue(w, c) {
   // Cicero, Brutus 72: Livius Andronicus, in the consulship of 240.
   if (w.startYearBCE - Math.floor(w.day / 360) > (q.show.since ?? 999)) return `Nobody has yet put a play in Latin on a stage. The first is remembered in ${q.show.since} BCE.`;
   if (wait > 0) return `The town has just had its games. Wait ${wait} days.`;
-  if (purse(w).wealth < q.own) return 'Your family purse cannot carry it.';
+  if (gamesPurse(w).wealth < q.own) return 'Your family purse cannot carry it.';
   if (w.treasury < q.grant) return 'The treasury cannot add its share.';
   if (w.timber < q.timber) return `The benches take ${q.timber} timber.`;
   if (w.grain < q.grain) return 'The public store lacks the grain.';
@@ -82,7 +82,7 @@ export function holdGames(w, c, ctx, release) {
     return;
   }
   const q = gamesQuote(w, c);
-  changeGroupWealth(w, purse(w).id, -q.own);
+  changeGroupWealth(w, gamesPurse(w).id, -q.own);
   w.treasury -= q.grant;
   w.timber -= q.timber;
   consumeCommodity(w, 'timber', q.timber);
@@ -97,11 +97,17 @@ export function holdGames(w, c, ctx, release) {
 export function gamesDay(w, ctx) {
   const duty = gamesDuty(w);
   if (!duty || duty.given) return;
-  if (w.day === duty.due - 60) ctx.report('politics', 'The games are owed', 'Sixty days remain to give the show your office owes to Jupiter, Juno and Minerva.', 'significant');
+  if (w.day === duty.due - 60) warnGames(ctx);
   if (w.day !== duty.due) return;
-  const own = purse(w), fine = Math.min(FINE, own.wealth);
+  fineGames(w,ctx,Math.min(FINE,gamesPurse(w).wealth),-6,-2,-8);
+}
+export function warnGames(ctx) {
+  ctx.report('politics', 'The games are owed', 'Sixty days remain to give the show your office owes to Jupiter, Juno and Minerva.', 'significant');
+}
+export function fineGames(w,ctx,fine,people,council,gods) {
+  const own = gamesPurse(w);
   changeGroupWealth(w, own.id, -fine);
   w.treasury += fine;
-  favour(w, -6, -2, -8);
+  favour(w, people, council, gods);
   ctx.report('politics', 'A year without games', `The council takes ${fine} coins from your family for the show you did not give, and the voters have noticed.`, 'urgent');
 }

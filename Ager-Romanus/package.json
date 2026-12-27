@@ -20,6 +20,9 @@
     "measure": "node tools/measure-speed.mjs",
     "package": "python3 tools/package.py",
     "server": "node src/server.js",
+    "build:civic": "node tools/build-civic.mjs",
+    "bench:civic": "node tools/bench-civic.mjs",
+    "check:civic": "node tools/check-civic-wasm.mjs",
     "build:rust": "node tools/build-wasm.mjs",
     "conformance:rust": "node tools/conformance.mjs --out dist/conformance && rust/target/release/ager conformance dist/conformance"
   },

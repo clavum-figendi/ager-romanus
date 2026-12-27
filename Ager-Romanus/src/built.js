@@ -5,7 +5,12 @@ export const trackBuilt = (w, on) => { if (on) live.set(w.map, null); else live.
 export const touchBuilt = w => { if (live.has(w.map)) live.set(w.map, null); };
 export function builtTiles(w) {
   let list = live.get(w.map);
-  if (!list) { list = w.map.tiles.filter(t => t.building); if (live.has(w.map)) live.set(w.map, list); }
+  if (!list) {
+    list = [];
+    const tiles = w.map.tiles;
+    for (let i=0; i<tiles.length; i++) if (tiles[i].building) list.push(tiles[i]);
+    if (live.has(w.map)) live.set(w.map, list);
+  }
   return list;
 }
 /** A finished building in fair repair. */

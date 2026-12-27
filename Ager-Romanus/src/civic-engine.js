@@ -1,0 +1,53 @@
+// One synchronous host per Wasm instance. Never put a clock, pointer or typed
+// buffer into the serializable town. Background workers can still replay in JS.
+const active = new WeakMap();
+export const civicEngine = w => active.get(w);
+
+export function civicHost() {
+  let host = null;
+  const imports = {};
+  for (const name of [
+    'begin', 'finish', 'plea_count', 'plea_day', 'plea_mood', 'household', 'reversed', 'recall',
+    'note_count', 'balance', 'due', 'treasury', 'settle', 'games_due', 'family_wealth',
+    'games_warning', 'games_fine', 'speech', 'watch', 'morale', 'has_case', 'hearing',
+    'unanswered', 'lapse', 'deadline', 'legacy',
+  ]) imports[name] = (...args) => host[name](...args);
+
+  // This is the hot import during a street search. Avoid an argument array per tile.
+  imports.terrain = id => terrainCell(host.world.map.tiles[id]);
+  function bind(x) {
+    if (!x.civic_advance) return null;
+    const engine = {
+      rules: x,
+      run(w, days, bindings) {
+        engine.withWorld(w, bindings, () => x.civic_advance(w.day, days));
+      },
+      withWorld(w, bindings, apply) {
+        if (host || active.has(w)) throw new Error('Already advancing a civic town');
+        host = bindings; host.world = w;
+        active.set(w, engine);
+        try { return apply(); }
+        finally { active.delete(w); host = null; }
+      },
+      ledger(length) {
+        const ptr = x.civic_ledger(length);
+        return new Float64Array(x.memory.buffer, ptr, length);
+      },
+      distances(map, sources, limit) {
+        x.civic_sources(map.tiles.length, limit);
+        for (const t of sources) x.civic_source(t.id);
+        const ptr = x.civic_distances(map.width);
+        // The next service reuses Wasm's scratch field. Keep a compact owned copy.
+        return new Uint8Array(x.memory.buffer, ptr, map.tiles.length).slice();
+      },
+    };
+    return engine;
+  }
+  return { imports: { civic: imports }, bind };
+}
+
+export function terrainCell(t) {
+  const type = t.building?.type;
+  const blocked = type === 'wall' || !t.road && (t.terrain === 'water' || t.ground === 'marsh' || t.building && type !== 'housing');
+  return (t.elevation << 2) | (blocked ? 0 : t.road ? 1 : 3);
+}

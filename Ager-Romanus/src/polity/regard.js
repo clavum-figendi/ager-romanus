@@ -1,3 +1,4 @@
+import { civicEngine } from '../civic-engine.js';
 // What is said of a town elsewhere, and what follows from it. Families came to a place that fed, watered and judged them
 // fairly, and left one that did not: in 187 the Latin towns complained that 12,000 of their people had moved to Rome
 // (Livy 39.3), in 177 that their towns and fields would soon be empty (41.8); Cosa had to ask for new settlers twice.
@@ -34,7 +35,7 @@ const WEIGHT = TALK.reduce((n, t) => n + t.weight, 0);
 /** Everything said today, worst first. */
 export const talk = w => TALK.map(t => ({ id: t.id, name: t.name, weight: t.weight, purpose: t.purpose, value: t.value(w), text: t.text(w) })).sort((a, b) => a.value - b.value || b.weight - a.weight);
 /** Two parts the whole, one part the worst of the things nobody can do without: a town with bread and no water is a town without water. */
-export function regardOf(w) { let sum = 0, worst = 100; for (const t of TALK) { const v = t.value(w); sum += v * t.weight; if (t.weight > 1) worst = Math.min(worst, v); } return Math.floor((sum * 2 / WEIGHT + worst) / 3); }
+export function regardOf(w) { let sum = 0, worst = 100; for (const t of TALK) { const v = t.value(w); sum += v * t.weight; if (t.weight > 1) worst = Math.min(worst, v); } return civicEngine(w)?.rules.civic_regard(sum, WEIGHT, worst) ?? Math.floor((sum * 2 / WEIGHT + worst) / 3); }
 export const WORDS = Object.freeze([[84, 'People speak of it as far as Rome'], [73, 'A good place to live'], [62, 'A town like others'], [50, 'Some think of leaving'], [0, 'Whoever can leave does']]);
 export const regardWord = v => WORDS.find(([least]) => v >= least)[1];
 

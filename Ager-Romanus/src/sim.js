@@ -22,7 +22,7 @@ import {retainerIssue,hireCarrier,term as carrierTerm} from './retainer.js';
 import {fieldQuote,fieldJobs,startFieldWork,finishFieldWork} from './field-work.js';
 import {formations,watchIssue} from './encounter.js';
 import {remember,syncHomes} from './residents.js';
-import {answerHearing,objection,civicDay,beginCivic,validateCivic,appointed,appraisal} from './civic-year.js';
+import {answerHearing,objection,civicDay,beginCivic,validateCivic,appointed,appraisalScore,civicBindings,latest} from './civic-year.js';
 import {pledgeStatus,promiseDeadline,promiseReward,promisePenalty} from './public-promise.js';
 import {validateFounding,applyFounding,charterOf,foundingYear} from './founding.js';
 import {initializeLegalPopulation,validatePopulationOptions} from './legal-population.js';
@@ -1052,7 +1052,7 @@ function openDay(w,options){
  const reserved=newContracts(w)?constructionAllocation(w):null;
  if(reserved)constructionReservations.set(w,reserved.remaining);
  advanceAgriculturalWork(w);
- const c={day,options,allocation:reserved?.allocations,cropsRun:!w.logistics.crops.some(a=>harvestDayOf(w,w.content.crops[a.crop])===(day-1)%360+1)};
+ const c={day,options,allocation:reserved?.allocations,cropsRun:!w.logistics.crops.some(a=>harvestDayOf(w,w.content.crops[a.crop],a.crop)===(day-1)%360+1)};
  inspectionDays.set(w,c);return c;
 }
 function runCrops(w,c){if(!c.cropsRun){harvestCrops(w);c.cropsRun=true;}}
@@ -1081,13 +1081,36 @@ function judgePromise(w){
  if(w.constitution)changes.push(wordKept(w,status.kept));
  report(w,'politics','Public promise '+(status.kept?'kept':'broken'),status.name+' · '+changes.join(', ')+'.','significant');
 }
-function closeDay(w,c){runCrops(w,c);w.day=c.day;advanceLogistics(w,societyContext(w));if(appointed(w))w.civic.marks+=appraisal(w).score;dailySociety(w);advanceGovernance(w,societyContext(w));advanceEconomy(w);if(w.settlement?.realm)dailyRealm(w,{report:(...a)=>report(w,...a),refresh:()=>refresh(w)});if(w.settlement?.world?.threats.length){dailyWorld(w,{report:(...a)=>report(w,...a),refresh:()=>refresh(w)});refresh(w);}if(w.settlement&&w.day%NUNDINAE===0)nundinae(w);if(w.fires){dailyFire(w,k=>role(w,k),fireCtx(w));refresh(w);}if(w.promise&&!w.promise.values&&w.day===promiseDeadline(w))judgePromise(w);if(w.civic){civicDay(w,societyContext(w));syncHomes(w);}if(w.peers){peersDay(w,{...societyContext(w),addDecision:(...a)=>addDecision(w,...a)});refresh(w);}constructionReservations.delete(w);inspectionDays.delete(w);if(governed(w)){if(w.living)chronicle(w,{report:(...a)=>report(w,...a),refresh:()=>refresh(w),addDecision:(...a)=>addDecision(w,...a),choice});polityDay(w,polityBase(w));syncHomes(w);}}
-function runEvent(w,c){const e=popEvent(w.queue);w.day=e.day;if(e.phase>2)runCrops(w,c);dispatchEvent(w,e,c.allocation,c.options);return structuredClone(e);}
+function beforeCivic(w,c,rules){
+ runCrops(w,c);w.day=c.day;advanceLogistics(w,societyContext(w));
+ if(appointed(w))w.civic.marks+=appraisalScore(w,rules);
+ dailySociety(w);advanceGovernance(w,societyContext(w));advanceEconomy(w);
+ if(w.settlement?.realm)dailyRealm(w,{report:(...a)=>report(w,...a),refresh:()=>refresh(w)});
+ if(w.settlement?.world?.threats.length){dailyWorld(w,{report:(...a)=>report(w,...a),refresh:()=>refresh(w)});refresh(w);}
+ if(w.settlement&&w.day%NUNDINAE===0)nundinae(w);
+ if(w.fires){dailyFire(w,k=>role(w,k),fireCtx(w));refresh(w);}
+ if(w.promise&&!w.promise.values&&w.day===promiseDeadline(w))judgePromise(w);
+}
+function afterCivic(w){
+ if(w.civic)syncHomes(w);
+ if(w.peers){peersDay(w,{...societyContext(w),addDecision:(...a)=>addDecision(w,...a)});refresh(w);}
+ constructionReservations.delete(w);inspectionDays.delete(w);
+ if(governed(w)){if(w.living)chronicle(w,{report:(...a)=>report(w,...a),refresh:()=>refresh(w),addDecision:(...a)=>addDecision(w,...a),choice});polityDay(w,polityBase(w));syncHomes(w);}}
+function closeDay(w,c){
+ beforeCivic(w,c,null);
+ if(w.civic)civicDay(w,societyContext(w));
+ afterCivic(w);
+}
+function runEvent(w,c,inspect=false){
+ const e=popEvent(w.queue);w.day=e.day;if(e.phase>2)runCrops(w,c);
+ dispatchEvent(w,e,c.allocation,c.options);
+ if(inspect)return structuredClone(e);
+}
 export function stepOneEvent(w){
  for(let n=0;n<36000;n++){
   const c=inspectionDays.get(w)||openDay(w,{});
   if(w.queue.length&&w.queue[0].day<=c.day){
-   const event=runEvent(w,c),dayComplete=!(w.queue.length&&w.queue[0].day<=c.day);
+   const event=runEvent(w,c,true),dayComplete=!(w.queue.length&&w.queue[0].day<=c.day);
    if(dayComplete){closeDay(w,c);refresh(w);}
    return {event,dayComplete};
   }
@@ -1096,12 +1119,25 @@ export function stepOneEvent(w){
  throw new Error('No event within inspection horizon');
 }
 export function advance(w,days=1,options={}) {
+ return advanceCivic(w,days,options,null);
+}
+export function advanceCivic(w,days=1,options={},engine=null) {
  if(!int(days,0,360000)||!int(w.day+days,0,1000000000))throw new Error('Advance requires a nonnegative whole number of days, at most 360000');
  if(!options||typeof options!=='object'||Object.keys(options).some(k=>k!=='regionalEconomy')||(options.regionalEconomy!==undefined&&typeof options.regionalEconomy!=='boolean'))throw new Error('Invalid advance options');
  const target=w.day+days;trackBuilt(w,true);
  try{
   if(inspectionDays.has(w)){const c=inspectionDays.get(w);while(w.queue.length&&w.queue[0].day<=c.day)runEvent(w,c);closeDay(w,c);}
-  while(w.day<target){const c=openDay(w,options);while(w.queue.length&&w.queue[0].day<=c.day)runEvent(w,c);closeDay(w,c);}
+  if(engine&&latest(w.options.civicRevision)&&w.day<target){
+   engine.run(w,target-w.day,{
+    ...civicBindings(w,societyContext(w)),
+    begin(day){
+     const c=openDay(w,options);
+     while(w.queue.length&&w.queue[0].day<=day)runEvent(w,c);
+     beforeCivic(w,c,engine.rules);
+    },
+    finish:()=>afterCivic(w),
+   });
+  }else while(w.day<target){const c=openDay(w,options);while(w.queue.length&&w.queue[0].day<=c.day)runEvent(w,c);closeDay(w,c);}
   w.day=target;refresh(w);return w;
  }finally{trackBuilt(w,false);}
 }
@@ -1366,7 +1402,8 @@ export function exportReplay(w) {
  const data={format:'ager-romanus-replay',version:VERSION,contentHash:w.contentHash,content:w.content,seed:w.seed,options:w.options,day:w.day,journal:w.journal,origin:w.origin??null,finalHash:stateHash(w)};
  return JSON.stringify({...data,checksum:canonicalHash(data)});
 }
-export function playReplay(text) {
+export function playReplay(text) {return replayCivic(text,null);}
+export function replayCivic(text,engine) {
  const e=parsePortable(text),{checksum,...data}=e;
  record(e,'format version contentHash content seed options day journal origin finalHash checksum');
  record(e.options,'historyMode climate scenario','rules evidenceProfile contractRevision populationRevision governanceRevision economyRevision chronicleRevision hazardRevision settlementRevision difficulty information founding era civicRevision fiscalRevision constitutionRevision');validateFounding(e.options);validateFiscalOptions(e.options);validateContractRevision(e.options);validatePopulationOptions(e.options);validateGovernanceOptions(e.options);validateNativeEconomyOptions(e.options);validateChronicleOptions(e.options);replayBudget(e.day,e.journal);
@@ -1376,8 +1413,8 @@ export function playReplay(text) {
  if(e.origin){record(e.origin,'state');requireState(!e.origin.state.origin&&e.origin.state.journal?.length===0,'recursive/nonempty replay origin');validateAuthored(e.origin.state);w=structuredClone(e.origin.state);requireState(w.seed===e.seed&&w.contentHash===e.contentHash&&canonicalHash(w.options)===canonicalHash(e.options)&&w.day<=e.day,'replay origin mismatch');w.origin=structuredClone(e.origin);deepFreeze(w.content);}
  else w=createWorld(e.seed,{...e.options,content:e.content});
  validateJournal(e.journal,e.day,w);
- const until=day=>{requireState(day>=w.day,'replay before authored origin');while(w.day<day)advance(w,Math.min(360000,day-w.day));};
- for(const entry of e.journal){until(entry.day);const r=command(w,entry.command);requireState(r.ok,'replayed command rejected: '+r.message);}
+ const until=day=>{requireState(day>=w.day,'replay before authored origin');while(w.day<day)advanceCivic(w,Math.min(360000,day-w.day),{},engine);};
+ for(const entry of e.journal){until(entry.day);const r=engine?engine.withWorld(w,{},()=>command(w,entry.command)):command(w,entry.command);requireState(r.ok,'replayed command rejected: '+r.message);}
  until(e.day);requireState(stateHash(w)===e.finalHash,'replay final state mismatch');return w;
 }
 function replayBudget(day,journal) {

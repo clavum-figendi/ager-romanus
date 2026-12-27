@@ -4,8 +4,8 @@ import {formations} from './encounter.js';
 import {cases} from './local-cases.js';
 import {promiseDeadline,pledgeStatus} from './public-promise.js';
 import {foodSummary} from './food-summary.js';
-import {beginRoll,validateRoll,anniversaries,rememberHearing} from './residents.js';
-import {hasGames,gamesDay} from './games.js';
+import {beginRoll,validateRoll,anniversaries,rememberHearing,recallPlea,settleNote} from './residents.js';
+import {hasGames,gamesDay,gamesDuty,gamesPurse,warnGames,fineGames} from './games.js';
 import {contioDay} from './contio.js';
 /** The rule sets that hold everything since the games came in. */
 export const CIVIC_REVISION='civic-v7';
@@ -18,6 +18,11 @@ export function beginCivic(w,options){
  w.options.civicRevision=options.civicRevision;
  w.civic={marks:0,review:null,answers:[null,null],legacy:null,watch:{formation:'line',morale:60,last:null,day:null}};
  beginRoll(w);
+}
+export function appraisalScore(w,rules){
+ if(!rules)return appraisal(w).score;
+ const trust=w.neighbors.reduce((sum,n)=>sum+n.trust,0)/w.neighbors.length;
+ return rules.civic_appraisal(w.grain,foodSummary(w),trust,w.treasury,!!w.settlement.world.arrears);
 }
 export function appraisal(w){
  const trust=w.neighbors.reduce((sum,n)=>sum+n.trust,0)/w.neighbors.length;
@@ -99,15 +104,52 @@ export function civicDay(w,ctx){
  for(const [i,[start,end]] of dates.entries()){
   if(start===w.day)ctx.report('politics',hearing(w).title,'Open Goals to give judgment within 30 days.','significant');
   if(end===w.day&&w.civic.answers[i]===null){
-   rememberHearing(w,'local-hearing',localCase(w)[0],null);
-   w.civic.answers[i]=0;support(w,-3,-3);ctx.report('politics','The petition lapses','Households and council each lose 3 goodwill.','significant');
+   lapseHearing(w,ctx,i,-3);
   }
  }
- if(w.day===promiseDeadline(w)){
+ if(w.day===promiseDeadline(w))recordLegacy(w,ctx);
+}
+function recordLegacy(w,ctx){
   const o=w.society.offices[0];
   w.civic.legacy={day:w.day,fed:foodSummary(w),coins:w.treasury,population:w.population,held:o.holder===w.society.player||(!appointed(w)&&w.society.elections.filter(e=>e.office===o.id).at(-1)?.ballots[1]?.actor===w.society.player)};
   ctx.report('politics',localCase(w)[0],epilogue(w),'significant');
- }
+}
+
+// Live state and presentation effects for the Rust clock. Read the roll after
+// the day's events: births, deaths and orders can change it during a batch.
+export function civicBindings(w,ctx){
+ const plea=i=>w.civic.roll.pleas[i],note=i=>w.civic.roll.notes[i];
+ return {
+  plea_count:()=>w.civic.roll.pleas.length,
+  plea_day:i=>plea(i).day,
+  plea_mood:i=>plea(i).mood,
+  household:i=>plea(i).kind.startsWith('household-'),
+  reversed:i=>plea(i).kind==='harvest'&&!w.ration||plea(i).kind==='woodland'&&!w.conserve,
+  recall:(i,delta,reversed)=>recallPlea(w,ctx,plea(i),delta,reversed),
+  note_count:()=>w.civic.roll.notes.length,
+  balance:i=>note(i).balance,
+  due:i=>note(i).due,
+  treasury:()=>w.treasury,
+  settle:(i,paid,trust,report)=>settleNote(w,ctx,note(i),paid,trust,report),
+  games_due:()=>{const duty=gamesDuty(w);return duty&&!duty.given?duty.due:-1;},
+  family_wealth:()=>gamesPurse(w).wealth,
+  games_warning:()=>warnGames(ctx),
+  games_fine:(...args)=>fineGames(w,ctx,...args),
+  speech:since=>contioDay(w,ctx,since),
+  watch:()=>w.civic.watch.day===w.day||w.settlement.world.threats.length?-1:w.civic.watch.morale,
+  morale:value=>{w.civic.watch.morale=value;},
+  has_case:()=>!!localCase(w),
+  hearing:()=>ctx.report('politics',hearing(w).title,'Open Goals to give judgment within 30 days.','significant'),
+  unanswered:i=>w.civic.answers[i]===null,
+  lapse:(i,penalty)=>lapseHearing(w,ctx,i,penalty),
+  deadline:()=>promiseDeadline(w),
+  legacy:()=>recordLegacy(w,ctx),
+ };
+}
+function lapseHearing(w,ctx,i,penalty){
+ rememberHearing(w,'local-hearing',localCase(w)[0],null);
+ w.civic.answers[i]=0;support(w,penalty,penalty);
+ ctx.report('politics','The petition lapses','Households and council each lose 3 goodwill.','significant');
 }
 export function epilogue(w){
  const l=w.civic?.legacy;if(!l)return '';

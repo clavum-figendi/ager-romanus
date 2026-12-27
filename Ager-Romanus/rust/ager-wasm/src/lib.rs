@@ -6,6 +6,8 @@
 //!
 //! `ager_delta` publishes only what changed since the host last saw a world, as `[[path, value]…]`,
 //! so a JavaScript mirror stays exact without re-parsing the whole state every simulated day.
+#[cfg(target_arch = "wasm32")]
+mod civic;
 use ager_core::json::{parse, quote, stringify};
 use ager_core::{R, V, sim};
 use std::cell::RefCell;

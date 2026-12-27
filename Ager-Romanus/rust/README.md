@@ -1,10 +1,14 @@
 # Ager Romanus — Rust core
 
+Current civic v7 campaigns use a Rust clock and calculations over a JavaScript host. See [Civic v7 in WebAssembly](../docs/CIVIC-WASM.md) for scope, builds and performance.
+
+## Earlier rulesets
+
 A byte-identical Rust port of the deterministic simulation (`src/sim.js`, its dependencies including the Towns & trades rulesets, and the frozen simulation-2 rules).
 
 - `ager-core` is the library.
 - `ager-cli` is the native `ager` command line.
-- `ager-wasm` is the WebAssembly module the browser can use (*Settings → Tabularium → Rust core*).
+- `ager-wasm` is the WebAssembly module the browser can use (*Settings → Advanced → Rust core*).
 
 ```
 npm run build:rust                    # from the repository root

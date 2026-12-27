@@ -1,3 +1,4 @@
+import { civicEngine } from '../civic-engine.js';
 // The country: farms and estates beyond the map, kept as districts with real numbers. Market days bring its people and
 // its food to town; levies, raids and hunger are felt there first. A visit shows a district as it is; without one you
 // have the bailiff's word.
@@ -75,7 +76,23 @@ export const MARKET_DAYS = 4;
 export const spareOf = (d, grain = d.grain, homes = sumHouseholds(d)) => Math.max(0, Math.floor((grain - homes * 12) / (12 + d.daysFromTown * 6)));
 /** Every eighth day the near districts bring what they can spare. Households buy it in the open market, and what they pay goes first to what the farms owe. */
 export function marketDay(w) {
-  const shut = w.routes.every(r => r.closedUntil > w.day), hungry = wanted(w); let sold = 0;
+  const shut = w.routes.every(r => r.closedUntil > w.day);
+  const engine = civicEngine(w);
+  if (engine) {
+    const data = engine.ledger(2 + 3*w.cohorts.length + 4*w.country.length);
+    let at = 2;
+    for (const c of w.cohorts) { data[at++] = c.count; data[at++] = c.wealth; data[at++] = c.inventory; }
+    for (const d of w.country) {
+      data[at++] = d.grain; data[at++] = d.debt; data[at++] = sumHouseholds(d); data[at++] = d.daysFromTown;
+    }
+    engine.rules.civic_market(w.price, shut, w.cohorts.length);
+    at = 2;
+    for (const c of w.cohorts) { at++; c.wealth = data[at++]; c.inventory = data[at++]; }
+    for (const d of w.country) { d.grain = data[at++]; d.debt = data[at++]; at += 2; }
+    w.constitution.dealt = { day: w.day, country: data[0], dealers: 0, short: data[1] };
+    return data[0];
+  }
+  const hungry = wanted(w); let sold = 0;
   for (const d of w.country) {
     if (shut && d.daysFromTown > 1) continue;
     let spare = spareOf(d);
@@ -88,8 +105,29 @@ export function marketDay(w) {
   w.constitution.dealt = { day: w.day, country: sold, dealers: 0, short: hungry.reduce((a, b) => a + b, 0) };
   return sold;
 }
+function rustDistricts(w, engine) {
+  const data = engine.ledger(11*w.country.length);
+  for (let i=0; i<w.country.length; i++) {
+    const d = w.country[i], h = d.households, at = i*11, id = w.day*16 + d.id;
+    data[at] = d.grain; data[at+1] = d.debt; data[at+2] = d.mood; data[at+3] = sumHouseholds(d);
+    data[at+4] = h.settlers; data[at+5] = h.tenants; data[at+6] = h.voters;
+    // Rolls are keyed by district and date. Their order never advances a random stream.
+    data[at+7] = roll(w, 'district-leave', id, 100);
+    data[at+8] = roll(w, 'district-foreclose', id, 6);
+  }
+  engine.rules.civic_districts(!!w.activeLevy && w.day % 60 === 0);
+  for (let i=0; i<w.country.length; i++) {
+    const d = w.country[i], h = d.households, at = i*11;
+    d.grain = data[at]; d.debt = data[at+1]; d.mood = data[at+2];
+    h.settlers = data[at+4]; h.tenants = data[at+5]; h.voters = data[at+6];
+    w.constitution.left += data[at+9]; w.constitution.foreclosed += data[at+10];
+    count(d);
+  }
+}
 export function countryMonth(w, ctx) {
-  for (const d of w.country) {
+  const engine = civicEngine(w);
+  if (engine) rustDistricts(w,engine);
+  else for (const d of w.country) {
     const homes = sumHouseholds(d), need = homes * 3, ate = Math.min(d.grain, need); d.grain -= ate;
     const short = need ? Math.floor((need - ate) * 100 / need) : 0;
     d.mood = fit(d.mood + (short > 40 ? -6 : short > 10 ? -2 : d.mood < 55 ? 1 : 0) - (d.debt > homes * 30 ? 2 : 0) - (w.activeLevy && w.day % 60 === 0 ? 1 : 0), 0, 100);

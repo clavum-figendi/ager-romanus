@@ -151,20 +151,28 @@ export function anniversaries(w,ctx){
  for(const p of r.pleas){
   const elapsed=w.day-p.day;
   if(!recalls(w,p.kind).includes(elapsed))continue;
-  const f=w.factions[p.faction],change=Math.sign(p.mood)*(elapsed===360?Math.abs(p.mood):1);
+  const change=Math.sign(p.mood)*(elapsed===360?Math.abs(p.mood):1);
   // An endorsed policy can be withdrawn before its anniversary.
   const reversed=p.mood>0&&((p.kind==='harvest'&&!w.ration)||(p.kind==='woodland'&&!w.conserve));
-  const before=f.support;
-  f.support=Math.max(0,Math.min(100,before+(reversed?-1:change)));
-  ctx.report('politics',(reformed(w)?p.name.replace(/ · \d+$/,'')+' of house '+p.home:p.name)+' remembers the hearing',p.title+' · '+p.answer+'. '+(reversed?'You reversed the order. ':'')+f.name+' support '+before+' → '+f.support+'.');
+  recallPlea(w,ctx,p,reversed?-1:change,reversed);
  }
  for(const note of r.notes){
   if(note.balance===0||note.due>w.day)continue;
-  const n=w.neighbors[note.neighbor],paid=Math.min(note.balance,w.treasury);
-  w.treasury-=paid;n.wealth+=paid;note.balance-=paid;w.stats.tradePaid+=paid;
-  if(w.day===note.due)n.trust=Math.max(0,Math.min(100,n.trust+(note.balance?-15:4)));
-  if(w.day===note.due||!note.balance)ctx.report('economy',note.balance?'Grain debt in arrears':'Grain debt settled',n.name+' received '+paid+' coins. Balance '+note.balance+'. Trust '+n.trust+'.','significant');
+  const paid=Math.min(note.balance,w.treasury);
+  settleNote(w,ctx,note,paid,w.day===note.due?(note.balance>paid?-15:4):0,w.day===note.due||note.balance===paid);
  }
+}
+export function recallPlea(w,ctx,p,delta,reversed){
+  const f=w.factions[p.faction];
+  const before=f.support;
+  f.support=Math.max(0,Math.min(100,before+delta));
+  ctx.report('politics',(reformed(w)?p.name.replace(/ · \d+$/,'')+' of house '+p.home:p.name)+' remembers the hearing',p.title+' · '+p.answer+'. '+(reversed?'You reversed the order. ':'')+f.name+' support '+before+' → '+f.support+'.');
+}
+export function settleNote(w,ctx,note,paid,trust,report){
+  const n=w.neighbors[note.neighbor];
+  w.treasury-=paid;n.wealth+=paid;note.balance-=paid;w.stats.tradePaid+=paid;
+  if(trust)n.trust=Math.max(0,Math.min(100,n.trust+trust));
+  if(report)ctx.report('economy',note.balance?'Grain debt in arrears':'Grain debt settled',n.name+' received '+paid+' coins. Balance '+note.balance+'. Trust '+n.trust+'.','significant');
 }
 export function validateRoll(w,check,int,record){
  const r=w.civic.roll;
