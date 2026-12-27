@@ -43,17 +43,17 @@ export class HinterlandView{
  }
  loadArt(region){if(typeof Image==='undefined'||this.artRegion===region)return;this.artRegion=region;for(const key of ['estate','cottage','villa','hamlet','sanctuary','cart']){const image=new Image();this.images[key]=image;image.onload=()=>{if(!this.destroyed)this.draw();};image.src=ruralAsset(key,region);}}
  setWorld(w){if(this.destroyed)return;if(this.clockDay!==w.day){this.dayFraction=0;this.clockDay=w.day;}this.world=w;this.model=hinterlandModel(w);this.loadArt(this.model.region.id);const key=this.model.geo?.place.id??null;if(key!==this.cameraKey){this.cameraKey=key;this.resetCamera();}else this.draw();}
- setVisible(v){this.visible=!!v;if(v)this.draw();}
+ setVisible(v){this.visible=!!v;this.relief?.show(this);if(v)this.draw();}
  setReducedMotion(v){this.reducedMotion=!!v;this.draw();}
  // The host supplies its simulation-day budget. No wall clock or private RAF.
  setPresentationTime({dayFraction=0,paused=false,reducedMotion=this.reducedMotion}={}){
   const old=this.presentationDay;this.paused=!!paused;this.reducedMotion=!!reducedMotion;
   if(!this.paused&&!this.reducedMotion)this.dayFraction=Number.isFinite(dayFraction)?Math.max(0,Math.min(.999999,dayFraction)):0;
-  if(this.presentationDay!==old)this.draw();
+  if(this.presentationDay!==old)this.draw(true);
  }
  get presentationDay(){return (this.world?.day??0)+(this.reducedMotion?0:this.dayFraction??0);}
  hitEntity(p){const h=this.model?.hamlets.find(h=>Math.hypot(p.x-h.x,(p.y-h.y)*.72)<36/this.scale);if(h)return {kind:'hamlet',id:h.id};const e=this.model?.estates.find(e=>inside(p.x,p.y,e.polygon));return e?{kind:'estate',id:e.id}:null;}
- resize(width=this.canvas.clientWidth||1100,height=this.canvas.clientHeight||760){if(this.destroyed)return;this.width=Math.max(1,width);this.height=Math.max(1,height);const dpr=pixelDensity(this.width,this.height,globalThis.devicePixelRatio,'map');this.dpr=dpr;this.canvas.width=Math.round(width*dpr);this.canvas.height=Math.round(height*dpr);this.draw();}
+ resize(width=this.canvas.clientWidth||1100,height=this.canvas.clientHeight||760){if(this.destroyed)return;this.width=Math.max(1,width);this.height=Math.max(1,height);const dpr=pixelDensity(this.width,this.height,globalThis.devicePixelRatio,this.density?.()??'map');this.dpr=dpr;this.canvas.width=Math.round(width*dpr);this.canvas.height=Math.round(height*dpr);this.draw();}
  get originY(){return this.width<600?this.height*.38:this.height/2+65;}
  // A tall screen shows the sheet from edge to edge of its height, not a strip of it with nothing above and below.
  get tall(){return this.height>this.width;}
@@ -268,17 +268,35 @@ export class HinterlandView{
   // In a year of war in this country a Roman column is on the road past the town.
   else if(w.living?.war){const [x,plain]=at(bearing(0)+.3,.5),y=up(x,plain);turned=false;spearmen(x,y,12,'#a5483a','#b8893a');if(!kit){c.fillStyle='#a5483a';c.fillRect(x-24,y-40,2,30);c.fillRect(x-22,y-40,14,9);}tag(x,y+12,'A Roman column on the march','#f0d9a0');}
  }
- draw(){
+ /**
+  * Asks for the country to be drawn. Under a host that calls `present` (`paced`) it waits for the next turn, so that ten
+  * movements of a hand make one picture; by itself the view draws at once. `clock`: nothing but the time has moved on.
+  */
+ draw(clock=false){if(!this.paced){this.paint();return;}if(!clock)this.asked=true;this.due=true;}
+ /** The host's turn, at `time` ms: thirty pictures a second for a hand, twelve for the clock, and none while the chip is still at the last. */
+ present(time){
+  if(!this.due||!this.visible||time-(this.presented??-1e3)<(this.asked?30:80)||this.relief&&!this.relief.ready())return;
+  this.presented=time;this.due=this.asked=false;this.paint();
+ }
+ /** The whole view on one canvas, for a picture to keep: the relief lies under the drawing on a sheet of its own. */
+ picture(){
+  if(!this.relief)return this.canvas;
+  const sheet=document.createElement('canvas');sheet.width=this.canvas.width;sheet.height=this.canvas.height;
+  const c=sheet.getContext('2d');for(const layer of [this.relief.sheet,this.canvas])c.drawImage(layer,0,0,sheet.width,sheet.height);
+  return sheet;
+ }
+ paint(){
   if(this.destroyed||!this.visible||!this.ctx)return;if(this.model&&(this.relief||this.tall&&this.model.geo))this.hold();const c=this.ctx,s=this.scale;c.setTransform(this.dpr,0,0,this.dpr,0,0);
-  const sky=c.createLinearGradient?.(0,0,0,this.height);if(sky?.addColorStop){sky.addColorStop(0,'#c3d4bd');sky.addColorStop(.22,'#a7b78b');sky.addColorStop(1,'#6b8152');c.fillStyle=sky;}else c.fillStyle='#96aa79';c.fillRect(0,0,this.width,this.height);
-  if(!this.model)return;
-  if(this.relief){
+  if(this.model&&this.relief){
+   c.clearRect(0,0,this.width,this.height);
    this.relief.draw(this,c);
    if(this.photoMode)return;
    // Whoever is on the roads goes over the landscape on the same slant as over the drawn sheet.
    this.inked=[];c.save();c.translate(this.width/2-this.center.x*s,this.originY-this.center.y*s*.72);c.scale(s,s*.72);
-   this.drawTraffic(c,this.model.city);c.restore();return;
+   this.drawTraffic(c,this.model.city);c.restore();this.relief.restore(this);return;
   }
+  const sky=c.createLinearGradient?.(0,0,0,this.height);if(sky?.addColorStop){sky.addColorStop(0,'#c3d4bd');sky.addColorStop(.22,'#a7b78b');sky.addColorStop(1,'#6b8152');c.fillStyle=sky;}else c.fillStyle='#96aa79';c.fillRect(0,0,this.width,this.height);
+  if(!this.model)return;
   c.fillStyle=this.model.region.palette.land;c.fillRect(0,0,this.width,this.height);
   c.save();c.translate(this.width/2-this.center.x*s,this.originY-this.center.y*s*.72);c.scale(s,s*.72);
   const poly=(p,fill,stroke='#536546',line=2)=>{c.beginPath();p.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=fill;c.fill();c.strokeStyle=stroke;c.lineWidth=line;c.stroke();};

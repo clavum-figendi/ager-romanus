@@ -119,11 +119,13 @@ export class StreetNews {
 
   // Pin a single label to the lead figure of each party. Reuse nodes while the camera moves.
   draw(w, renderer, defs, time, placing, stopped, reduced) {
-    const seen = new Set(), occupied = [];
+    const seen = new Set(), occupied = [], narrow = innerWidth < 700;
+    // Beside the rail of buttons and at the edge a label has no room for its words: its mark alone stands there.
+    const rail = narrow ? 22 : 92, words = 120;
     const pin = (key, p, text, icon, action, tone = '') => {
-      if (!p || !Number.isFinite(p.x + p.y) || p.x < 22 || p.x > innerWidth - 22 || p.y < 105 || p.y > innerHeight - 45) return;
+      if (!p || !Number.isFinite(p.x + p.y) || p.x < rail || p.x > innerWidth - 22 || p.y < 105 || p.y > innerHeight - 45) return;
       if (seen.has(key) || occupied.length >= 14) return;
-      const compact = tone === 'lost' || tone === 'scene' || innerWidth < 700 || occupied.some(q => Math.abs(q.x - p.x) < 150 && Math.abs(q.y - p.y) < 40);
+      const compact = tone === 'lost' || tone === 'scene' || narrow || p.x < rail + words || p.x > innerWidth - words || occupied.some(q => Math.abs(q.x - p.x) < 150 && Math.abs(q.y - p.y) < 40);
       if (tone !== 'lost' && occupied.some(q => Math.abs(q.x - p.x) < 31 && Math.abs(q.y - p.y) < 31)) return;
       occupied.push(p); seen.add(key);
       let node = this.pins.get(key);
@@ -157,7 +159,7 @@ export class StreetNews {
         (renderer.activity && renderer.activity.distribution.order !== renderer.distribution)) {
       renderer.distribution = cart;
       if (renderer.activity) renderer.activity.distribution.order = cart;
-      renderer.dirty = true;
+      renderer.touch();
     }
     for (const fire of w.fires ?? []) if (!placing) pin('fire'+fire.tile, renderer.screenForTile(fire.tile), 'Fire', 'warning', {tile:fire.tile}, 'danger');
     for (const [id, f] of this.flashes) {

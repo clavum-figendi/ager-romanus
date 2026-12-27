@@ -31,11 +31,11 @@ export class Tiers {
       fine.count = near; far.count = rest; fine.visible = near > 0; far.visible = rest > 0; fine.instanceMatrix.needsUpdate = far.instanceMatrix.needsUpdate = true; if (tones) fine.instanceColor.needsUpdate = far.instanceColor.needsUpdate = true;
     }
   }
-  /** Follows the map's camera, or the walker's place. The whole town at once is drawn plain. */
-  view(camera, walker = null) {
+  /** Follows the map's camera, or the walker's place. The town is drawn plain from a view higher than `shapes`, and on foot beyond `street`. */
+  view(camera, walker, { shapes, street }) {
     if (!this.pairs.length) return;
-    if (walker) { this.sort(walker.x, walker.z, walker.fineReach ?? 11); return; }
+    if (walker) { this.sort(walker.x, walker.z, street); return; }
     camera.getWorldDirection(look); const t = -camera.position.y / look.y;
-    this.sort(camera.position.x + look.x * t, camera.position.z + look.z * t, camera.top < 11 ? Math.hypot(camera.right, camera.top / Math.max(.3, -look.y)) + 1.5 : 0);
+    this.sort(camera.position.x + look.x * t, camera.position.z + look.z * t, camera.top * 2 < shapes ? Math.hypot(camera.right, camera.top / Math.max(.3, -look.y)) + 1.5 : 0);
   }
 }

@@ -1,8 +1,8 @@
 // The full-window layer a great scene plays on: a canvas, a place for its controls, one clock, keys and touch, and a way out.
 export const cannotStage = 'This browser cannot draw the scene. The games go on without it.';
-/** 0 for phones and software drawing, 1 as a rule, 2 when the player asked for the most. */
-export function stageQuality(setting) {
-  if (setting === 'low' || setting === 'canvas') return 0;
+/** 0 for phones, software drawing and chips that were slow with the town (pace.js), 1 as a rule, 2 when the player asked for the most. */
+export function stageQuality({ graphicsQuality: setting, graphicsLevel } = {}) {
+  if (setting === 'low' || setting === 'canvas' || setting !== 'ultra' && graphicsLevel?.at > 1) return 0;
   const probe = document.createElement('canvas').getContext('webgl2'), info = probe?.getExtension('WEBGL_debug_renderer_info'), name = info ? probe.getParameter(info.UNMASKED_RENDERER_WEBGL) : '';
   probe?.getExtension('WEBGL_lose_context')?.loseContext();
   if (/swiftshader|llvmpipe|software/i.test(name) || matchMedia('(pointer: coarse)').matches) return setting === 'ultra' ? 1 : 0;

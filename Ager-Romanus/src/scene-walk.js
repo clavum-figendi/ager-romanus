@@ -13,6 +13,7 @@ import { starField, skyMatrix, siderealTime, campaignYear, galacticPole } from '
 import { fencesOf } from './town-fabric.js';
 import { walkGround, arrival, standingAt } from './walk-path.js';
 import { skyOf, clamp } from './scene-model.js';
+import { STILL } from './scene-lighting.js';
 
 /** Eye height of a standing adult, and the highest vantage the view can be raised to (about a tower's top). */
 export const EYE = ADULT_HEIGHT * .93, VANTAGE = 3.2;
@@ -36,7 +37,8 @@ float cloudAt(vec3 d){
 
 const compositeShader = `
 varying vec2 st;
-uniform sampler2D imageMap, depthMap, sunMap;
+uniform sampler2D imageMap, depthMap, sunMap, moverMap;
+uniform float moverTexel, moverBias;
 uniform mat4 toWorld, toSun;
 uniform vec3 eye, sunDir, moonDir, zenith, horizon, glow, cloudLit, cloudShade, grade, discColor, galaxy;
 uniform vec2 pixel;
@@ -61,7 +63,14 @@ float shadow(vec3 p){
   float d=texture2D(sunMap,q.xy+vec2(float(i),float(j))*texel*1.4).r;
   s+=smoothstep(bias,bias*2.2,q.z-d);
  }
- return s/9.*inside;
+ s/=9.;
+ // Where the town's shadows are kept, those of people and carts come from a map of their own.
+ if(moverBias>0.){
+  float m=0.;
+  for(int i=0;i<2;i++)for(int j=0;j<2;j++)m+=smoothstep(moverBias,moverBias*2.2,q.z-texture2D(moverMap,q.xy+(vec2(float(i),float(j))-.5)*moverTexel).r);
+  s=max(s,m*.25);
+ }
+ return s*inside;
 }
 // The sky in a direction: a wash from horizon to zenith, the glow round the sun and the moon, the sun's disc, cloud.
 vec3 sky(vec3 d){
@@ -276,15 +285,15 @@ export function createWalk(host) {
   // Resolve the shadows of people and posts where the player stands.
   const REACH = host.budget === 'economy' ? 6 : 10;
   let detail = null;
-  const camera = new THREE.PerspectiveCamera(64, 1, .02, FAR); camera.rotation.order = 'YXZ';
+  const camera = new THREE.PerspectiveCamera(64, 1, .02, FAR); camera.rotation.order = 'YXZ'; camera.layers.enable(STILL);
   // Looking straight down on the walker: decides which figures are alive (scene-activity.js culls by an orthographic view).
   const survey = new THREE.OrthographicCamera(-44, 44, 44, -44, .1, 400); survey.rotation.set(-Math.PI / 2, 0, 0);
   const uniforms = {
-    imageMap: { value: lighting.frame.texture }, depthMap: { value: lighting.frame.depthTexture }, sunMap: { value: lighting.sunMap },
+    imageMap: { value: lighting.frame.texture }, depthMap: { value: lighting.frame.depthTexture }, sunMap: { value: lighting.sunMap }, moverMap: { value: lighting.moverMap }, moverTexel: { value: 0 }, moverBias: { value: 0 },
     toWorld: { value: new THREE.Matrix4() }, toSun: { value: new THREE.Matrix4() }, eye: { value: new THREE.Vector3() }, pixel: { value: new THREE.Vector2() },
     sunDir: { value: new THREE.Vector3(0, 1, 0) }, moonDir: { value: new THREE.Vector3(0, -1, 0) }, zenith: { value: new THREE.Vector3() }, horizon: { value: new THREE.Vector3() }, glow: { value: new THREE.Vector3() },
     cloudLit: { value: new THREE.Vector3() }, cloudShade: { value: new THREE.Vector3() }, grade: { value: new THREE.Vector3(1, 1, 1) }, discColor: { value: new THREE.Vector3() }, galaxy: { value: new THREE.Vector3(0, 1, 0) },
-    texel: { value: 1 / lighting.size }, bias: { value: 0 }, sunlight: { value: 1 }, night: { value: 0 }, warmth: { value: 1 }, haze: { value: .004 }, fires: { value: Array.from({ length: 6 }, () => new THREE.Vector3()) }, low: { value: 0 }, moonGlow: { value: 0 }, shadowReach: { value: REACH }, groundClouds: { value: 0 }, nightGround: { value: .5 },
+    texel: { value: 0 }, bias: { value: 0 }, sunlight: { value: 1 }, night: { value: 0 }, warmth: { value: 1 }, haze: { value: .004 }, fires: { value: Array.from({ length: 6 }, () => new THREE.Vector3()) }, low: { value: 0 }, moonGlow: { value: 0 }, shadowReach: { value: REACH }, groundClouds: { value: 0 }, nightGround: { value: .5 },
     footingMap: { value: host.materialSet.forge?.value ? null : footingTexture() }, wet: { value: 0 },
     cloudCover: { value: .4 }, time: { value: 0 }, ground: { value: 0 }, forged: { value: 0 }, blocks: { value: 0 }
   };
@@ -326,6 +335,7 @@ export function createWalk(host) {
   const state = { x: 0, z: 0, heading: 0, pitch: 0, height: EYE, stride: 0, path: null, moving: false, film: null };
   const keys = new Set(); let ground = null, groundKey = null, fog = null, hidden = [], active = false;
   const dimensions = new THREE.Vector2(), focus = new THREE.Vector3(), forward = new THREE.Vector3(), raycaster = new THREE.Raycaster();
+  raycaster.layers.enable(STILL);
   function footing() {
     const key = host.signature + '/' + (host.world?.map.tiles.length ?? 0) + '/' + host.rebuilds;
     if (key !== groundKey || !ground) { groundKey = key; const w = host.world, castrum = w.geography?.placeId === 'ostia' && (w.startYearBCE ?? 240) - Math.floor((w.day ?? 0) / 360) > 63; ground = walkGround(w.map, host.definitions, { towers: !castrum,place:w.geography?.placeId,fences:fencesOf(host.landscape?.lots??[]) }); buildOutland(); }
@@ -432,6 +442,8 @@ export function createWalk(host) {
       if (Number.isFinite(to.heading)) state.heading = to.heading; if (Number.isFinite(to.pitch)) state.pitch = clamp(to.pitch, -.75, 1.25); if (Number.isFinite(to.height)) state.height = clamp(to.height, EYE, VANTAGE);
       place(); return api.info();
     },
+    /** What of the town's people is in sight, out to `reach` parcels. */
+    sight(reach) { return { x: state.x, z: state.z, dx: Math.sin(state.heading), dz: Math.cos(state.heading), reach }; },
     /** Where the walker stands, for the header, the sound and anything that wants to follow. */
     info() {
       return { x: state.x, z: state.z, heading: state.heading, height: state.height, raised: state.height > EYE * 1.5, facing: facing(state.heading), place: host.world ? standingAt(host.world, host.definitions, state.x, state.z) : '', walking: state.moving };
@@ -446,11 +458,12 @@ export function createWalk(host) {
       camera.getWorldDirection(forward); forward.y = 0; forward.normalize();
       focus.set(state.x + forward.x * REACH * .45, host.ground(state.x, state.z), state.z + forward.z * REACH * .45);
       detail?.follow(state.x, state.z);
-      host.landscape?.updateView?.(survey, { x: state.x, z: state.z, reach: FLORA, fineReach: 6 });
+      host.landscape?.updateView?.(survey, { x: state.x, z: state.z, reach: FLORA }, host.pace.at);
       host.standGrass(state.x + forward.x * 1.1, state.z + forward.z * 1.1);
-      lighting.castShadows(host.scene, light, focus, REACH);
+      lighting.castShadows(host.scene, light, focus, REACH, host.pace.at.kept ? { lag: host.pace.lag, spare: 1.12, layer: STILL } : {});
+      uniforms.moverBias.value = host.pace.at.kept ? lighting.castMovers(host.scene) : 0; uniforms.moverTexel.value = lighting.moverTexel;
+      uniforms.texel.value = 1 / lighting.size; uniforms.bias.value = lighting.sunView.right * 3.2 / (lighting.size * lighting.sunView.far);
       uniforms.wet.value = weather === 'storm' ? 1 : weather === 'rain' ? .74 : 0;
-      uniforms.bias.value = REACH * 3.2 / (lighting.size * lighting.sunView.far);
       uniforms.toSun.value.multiplyMatrices(lighting.sunView.projectionMatrix, lighting.sunView.matrixWorldInverse);
       uniforms.toWorld.value.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse);
       uniforms.eye.value.copy(camera.position); uniforms.ground.value = host.ground(state.x, state.z);
