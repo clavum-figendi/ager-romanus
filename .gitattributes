@@ -4,3 +4,7 @@
 /index.html binary linguist-generated=true
 "/Ager-Romanus/Ager Romanus.html" binary linguist-generated=true
 /Ager-Romanus-server/client/index.html binary linguist-generated=true
+# Built by npm run stage. Review the modules and regenerate the bundles together.
+/play/*.js -diff -merge linguist-generated=true
+/Ager-Romanus/Ager-Romanus-server.mjs -diff -merge linguist-generated=true
+/Ager-Romanus-server/server.mjs -diff -merge linguist-generated=true
