@@ -102,6 +102,12 @@ export const TENANT_FAMILIES = Object.freeze({
 });
 export const GOD_IDS = Object.freeze(Object.keys(GODS));
 export const ROMANS = Object.freeze(['Marcus Claudius', 'Lucius Aemilius', 'Publius Sempronius', 'Gnaeus Fulvius', 'Titus Quinctius', 'Gaius Valerius', 'Aulus Postumius', 'Quintus Caecilius']);
+/** Friends at Rome in a governed town: invented men of houses that were heard in the senate about that time, none of them one whom the sources know. */
+const SENATORS = Object.freeze([[219, ['Marcus Atilius', 'Numerius Fabius', 'Spurius Postumius', 'Lucius Lutatius', 'Publius Manlius', 'Aulus Atilius', 'Quintus Aurelius', 'Gaius Otacilius']], [181, ['Aulus Furius', 'Quintus Quinctius', 'Publius Porcius', 'Gaius Villius', 'Lucius Sulpicius', 'Numerius Aelius', 'Marcus Baebius', 'Aulus Livius']], [131, ['Publius Popillius', 'Aulus Aemilius', 'Marcus Mummius', 'Numerius Annius', 'Lucius Laelius', 'Publius Octavius', 'Spurius Fulvius', 'Quintus Hostilius']], [91, ['Aulus Caecilius', 'Numerius Opimius', 'Quintus Rutilius', 'Publius Domitius', 'Marcus Mucius', 'Aulus Papirius', 'Spurius Cassius', 'Publius Livius']], [0, ['Aulus Calpurnius', 'Publius Scribonius', 'Marcus Hortensius', 'Numerius Marcius', 'Quintus Asinius', 'Aulus Servilius', 'Lucius Perperna', 'Publius Volcacius']]]);
+/** Three of them, chosen by the town, the year and the seed. */
+function strangers(w, year) { const list = SENATORS.find(([until]) => year >= until)[1], k = roll(w, `realm-friend-${w.options.scenario}-${year}`, 0, list.length); return [k, k + 3, k + 6].map(i => list[i % list.length]); }
+/** Patrons who are not at Rome as the campaign opens: Scipio in Spain, Metellus on Palma, Plancus in Gaul. */
+const AFIELD = Object.freeze({ 'tarraco-218': year => year > 211, 'palma-123': () => true, 'lugdunum-43': () => true });
 export const REQUESTS = Object.freeze({
   relief: { cost: 25, label: 'Send troops', text: 'A praetor’s cohort guards the town for 60 days: defence +40.' },
   grain: { cost: 15, label: 'Send grain', text: '600 grain from the public stores at Rome.' },
@@ -127,8 +133,10 @@ const DAMAGE = 40;
 
 // ── State ─────────────────────────────────────────────────────────────────
 export function initializeRealm(w) {
-  const town = townOf(w.options.scenario), patron = nameOf(w, 'patron'), friends = [{ name: patron, favour: 40 }];
-  for (let i = 0, k = roll(w, 'realm-friend', 0, ROMANS.length); friends.length < 3; i++) { const name = ROMANS[(k + i * 3) % ROMANS.length]; if (!friends.some(f => f.name === name)) friends.push({ name, favour: friends.length === 1 ? 20 : 10 }); }
+  const town = townOf(w.options.scenario), patron = nameOf(w, 'patron'), year = w.startYearBCE, governed = Object.hasOwn(w.options, 'constitutionRevision');
+  // Your patron is your first friend at Rome, unless he is with the army or the colony he leads.
+  const friends = [{ name: governed && AFIELD[w.options.scenario]?.(year) ? strangers(w, year)[2] : patron, favour: 40 }], pool = governed ? strangers(w, year) : ROMANS;
+  for (let i = 0, k = governed ? 0 : roll(w, 'realm-friend', 0, pool.length); friends.length < 3; i++) { const name = pool[(k + i * (governed ? 1 : 3)) % pool.length]; if (!friends.some(f => f.name === name)) friends.push({ name, favour: friends.length === 1 ? 20 : 10 }); }
   w.settlement.realm = {
     fleet: { fishing: landing(w) ? 2 : 0, barge: 0, merchant: 0, warship: 0 },
     yard: [], voyages: [], nextVoyage: 0, routes: [], glut: Array(w.neighbors.length + EMPORIA.length).fill(0),

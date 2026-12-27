@@ -1,7 +1,7 @@
 import {appointed} from './civic-year.js';
 import { escapeHTML as e, dateLabel } from './view.js';
 import { ico } from './icons.js';
-import { mandates, pledgeStatus, promiseReward, promisePenalty } from './public-promise.js';
+import { mandateOf, mandates, pledgeStatus, promiseReward, promisePenalty } from './public-promise.js';
 export { mandates, pledgeStatus };
 
 // Campaign bargaining blocs, not claims about historical party membership.
@@ -28,7 +28,7 @@ export function pledgeOrder(w,choice) {
 }
 
 export function pledgePanel(w, deadline) {
-  const mandate = mandates[w.options.scenario];
+  const mandate = mandateOf(w), aims = !!w.constitution && !w.promise?.pledge;
   if (!mandate || !w.settlement || w.options.information === 'strict') return '';
   const ended = w.day >= deadline, chosen = w.promise?.pledge;
   if (!chosen && ended) return '';
@@ -41,9 +41,11 @@ export function pledgePanel(w, deadline) {
       const value = t.value.toLocaleString('en') + unit, target = t.target.toLocaleString('en') + unit, met = t.value >= t.target;
       return `<li>${ico(met ? 'check' : 'target',18)} ${met || share ? `${value} ${label} · needs ${target}` : `${value} of ${target} ${label}`}</li>`;
     }).join('');
+    if (aims) return `<article><strong>${status.kept ? ico('check',18) + ' ' : ''}${e(status.name)}</strong><ul>${targets}</ul></article>`;
     const policy=platforms[w.options.scenario][choice-1];
     const backing=!chosen||ended||appointed(w)||w.constitution?'':`<p class="small">${appeal[policy]}<br>${incumbent(w).platform===policy?'Already adopted':`<button class="secondary" data-back-pledge>Adopt this platform${incumbent(w).platform?' · replaces current appeal, −2 legitimacy':''}</button>`}</p>`;
     return `<article><strong>${e(status.name)}</strong><ul>${targets}</ul>${chosen ? '<b>' + (ended ? status.kept ? 'Promise kept' : 'Promise broken' : status.kept ? 'On course' : 'Still to do') + '</b>' : '<button class="secondary" data-pledge="' + choice + '">Make this promise</button>'}${backing}</article>`;
   });
+  if (aims) return `<h3>${e(mandate[0])}</h3><p>Two things that the town might set itself in these years. You need not choose: whoever works for the one does not give up the other.</p><div class="pledges">${paths.join('')}</div>`;
   return `<h3>${e(mandate[0])}</h3><p>${chosen ? 'Both targets are judged on ' + dateLabel(deadline, w.startYearBCE) + '.' : 'Choose one additional objective for this campaign. Both targets must hold at the end. The choice is final.'} ${w.constitution ? 'Keep it, and your name and the men who sway votes go with you; break it, and you lose more than you would have won.' : `Each constituency gains up to ${promiseReward} support for success or loses up to ${promisePenalty} for failure.`}</p><div class="pledges">${paths.join('')}</div>`;
 }

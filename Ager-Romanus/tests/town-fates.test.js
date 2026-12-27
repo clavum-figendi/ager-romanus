@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {FATES,fateOf,remembrance,titulus,titulusMeaning,stoneName,careerOf} from '../src/town-fates.js';
+import {FATES,fateOf,remembrance,titulus,titulusMeaning,careerOf} from '../src/town-fates.js';
+import {stoneName} from '../src/stones.js';
 import {finale} from '../src/lessons-ui.js';
 import {TOWNS} from '../src/towns.js';
 

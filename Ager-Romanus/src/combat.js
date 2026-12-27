@@ -234,7 +234,7 @@ export function fought(plan, orders) {
   const key = bare(plan, orders), known = rehearsed; rehearsed = null;
   if (known?.key === key && FIELDS.every(f => known.ground[f].length === plan.ground[f].length && known.ground[f].every((v, i) => v === plan.ground[f][i]))) return known;
   const s = createFight(plan), result = resolve(s, orders);
-  return last = { key, ground: Object.fromEntries(FIELDS.map(f => [f, plan.ground[f]])), men: s.men, outcome: result };
+  return last = { key, ground: Object.fromEntries(FIELDS.map(f => [f, plan.ground[f]])), foe: s.foe, men: s.men, outcome: result };
 }
 /** What was fought last here, for the page to keep. */
 export const lastFought = () => last;

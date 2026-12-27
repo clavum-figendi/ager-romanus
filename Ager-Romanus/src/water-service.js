@@ -3,12 +3,21 @@ import {newContracts} from './contracts.js';
 import {getBuildings} from './content.js';
 import {RADIUS} from './settlement-catalog.js';
 import { notYours } from './polity/state.js';
+import {WATER_EFFORT,service} from './streets.js';
 
 export const waterAvailable=w=>!!w?.settlement&&newContracts(w)&&w.options.settlementRevision==='settlement-v6';
 export const rounds=w=>(w.queue??[]).filter(e=>e.type==='water'&&e.day>=w.day).sort((a,b)=>a.seq-b.seq);
 export const waterTerm=90;
 export const nearWater=(t,sources,defs)=>sources.some(o=>Math.max(Math.abs(o.x-t.x),Math.abs(o.y-t.y))<=(defs[o.building.type].reach??RADIUS.water));
 
+/** Which parcels are streets, as one number: enough to know that the ways have changed. */
+export const roadsMark=w=>w.map.tiles.reduce((n,t)=>t.road?n+t.id+1:n,0);
+/** The homes that a public source serves: in a governed town by the way there really is, elsewhere by distance on the map. */
+export function reachedBy(w,houses,water){
+ const defs=getBuildings(w);if(!w.constitution)return houses.filter(h=>nearWater(h,water,defs));
+ const {far}=service(w,`water/${roadsMark(w)}/${water.map(t=>t.id)}`,houses,water,WATER_EFFORT),piped=water.filter(t=>defs[t.building.type].reach>RADIUS.water);
+ return houses.filter(h=>far.get(h.id)<=WATER_EFFORT||nearWater(h,piped,defs));
+}
 // Multi-source, bounded shortest paths. Uphill costs more with full jars.
 // Sources and the four compass directions break equal-cost ties stably.
 export function paths(map,sources,budget){
@@ -44,8 +53,8 @@ function doorstep(w,plan,t){
  return {tile:t.id,path,homes,limit,distance,fee:36+2*distance};
 }
 export function supplyPlan(w,sites){
- const {cost,prev}=paths(w.map,sites.water,24),defs=getBuildings(w);
- const served=new Set(sites.houses.filter(h=>nearWater(h,sites.water,defs)).map(t=>t.id));
+ const {cost,prev}=paths(w.map,sites.water,24);
+ const served=new Set(reachedBy(w,sites.houses,sites.water).map(t=>t.id));
  const plan={sites,served,cost,prev,active:[],carried:new Set()};
  for(const e of rounds(w)){
   const t=w.map.tiles[e.data.tile];

@@ -5,6 +5,8 @@
 // whatever the player did, with the ancient passages it rests on. The remembrance and the inscription are
 // drawn from the campaign's own record and are the game's judgement.
 import {TOWNS} from './towns.js';
+import {HOUSE,officeDef,officesOf,personOf,you} from './polity/state.js';
+import {inGreek,plainName,stoneName,stoneOf,titleCut,worksCut} from './stones.js';
 
 const OSTIA = {
   town: 'Ostia',
@@ -163,21 +165,6 @@ export function fateOf(w) {
   return FATES[place] ?? null;
 }
 
-const PRAENOMEN = { Aulus: 'A', Appius: 'AP', Gaius: 'C', Gnaeus: 'CN', Decimus: 'D', Lucius: 'L', Marcus: 'M', Manius: 'M’', Mamercus: 'MAM', Numerius: 'N', Publius: 'P', Quintus: 'Q', Servius: 'SER', Sextus: 'SEX', Spurius: 'SP', Titus: 'T', Tiberius: 'TI' };
-const NUMERAL = ['', '', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
-// What each work was called on stone, with its grammatical gender (for the gerundive of a single work).
-const WORKS = {
-  well: ['PVTEVM', 'm'], granary: ['HORREVM', 'n'], market: ['PORTICVM', 'f'], temple: ['AEDEM', 'f'], forum: ['FORVM', 'n'], road: ['VIAM', 'f'],
-  wall: ['MVRVM', 'm'], tower: ['TVRRIM', 'f'], cistern: ['CISTERNAM', 'f'], baths: ['BALNEVM', 'n'], theatre: ['THEATRVM', 'n'], shrine: ['SACELLVM', 'n'],
-  basilica: ['BASILICAM', 'f'], curia: ['CVRIAM', 'f'], bridge: ['PONTEM', 'm'], harbor: ['PORTVM', 'm'], warehouse: ['HORREVM', 'n'], emporium: ['EMPORIVM', 'n'],
-  macellum: ['MACELLVM', 'n'], comitium: ['COMITIVM', 'n'], fountain: ['LACVM', 'm'], aqueduct: ['AQVAM', 'f'], porticus: ['PORTICVM', 'f']
-};
-const stone = s => s.toUpperCase().replaceAll('U', 'V').replaceAll('J', 'I');
-/** A name as it was cut: the praenomen abbreviated, V for U. */
-export function stoneName(name) {
-  const parts = String(name).trim().split(/\s+/);
-  return [PRAENOMEN[parts[0]] ?? stone(parts[0]), ...parts.slice(1).map(stone)].join(' · ');
-}
 /** The family part of a Roman name (everything after the praenomen). */
 const family = name => String(name).trim().split(/\s+/).slice(1).join(' ');
 
@@ -186,12 +173,14 @@ export function careerOf(w) {
   const s = w.society, house = w.settlement?.realm?.house, years = w.living?.years ?? [], me = s?.actors.find(a => a.id === s.player);
   const mine = me ? family(me.name) : '', polls = (s?.elections ?? []).filter(x => x.office === s.primaryOffice);
   const seats = house ? 2 : 1, placings = polls.map(p => [...p.ballots].sort((a, b) => b.votes - a.votes).findIndex(b => b.actor === s.player) + 1);
-  const terms = house ? house.members.reduce((n, m) => n + (m.terms ?? 0), 0) : placings.filter(p => p === 1).length;
+  // A governed town keeps every man's past offices with him; the elections of the older rules are not held there.
+  const kin = w.constitution ? w.people.filter(p => p.household === HOUSE) : [], own = w.constitution && personOf(w, you(w)), offices = own ? [...own.past, ...officesOf(w, own.id)] : [], last = offices.findLast(id => officeDef(w, id)), title = w.constitution ? last ? officeDef(w, last).title.text ?? null : null : house ? 'Duovir' : null;
+  const terms = w.constitution ? kin.reduce((n, p) => n + p.past.length + officesOf(w, p.id).length, 0) : house ? house.members.reduce((n, m) => n + (m.terms ?? 0), 0) : placings.filter(p => p === 1).length;
   const built = (w.settlement?.realm?.inscriptions ?? []).filter(x => mine && x.names.some(n => family(n) === mine));
   const startPopulation = years[0]?.startPopulation ?? w.population, startTreasury = years[0]?.startTreasury ?? w.treasury;
   const support = Object.fromEntries((w.factions ?? []).map(f => [f.id, f.support]));
   return {
-    name: me?.name ?? '', years: years.length, polls: polls.length, seated: placings.filter(p => p >= 1 && p <= seats).length, first: placings.filter(p => p === 1).length, terms,
+    name: me?.name ?? '', years: years.length, polls: polls.length, seated: placings.filter(p => p >= 1 && p <= seats).length, first: placings.filter(p => p === 1).length, terms, title, titled: w.constitution ? offices.filter(id => id === last).length : terms,
     works: built.map(x => x.type), population: w.population, startPopulation, treasury: w.treasury, startTreasury,
     worstFood: years.length ? Math.min(...years.map(y => y.minFood ?? 100)) : 100, wars: years.filter(y => y.war).length, support
   };
@@ -223,25 +212,20 @@ export function remembrance(w) {
  * Null when the house never held office. Lines are plain strings for the stone.
  */
 export function titulus(w) {
-  const c = careerOf(w); if (!c.name || !c.terms) return null;
-  const twoMen = !!w.settlement?.realm?.house, lines = [stoneName(c.name)];
-  if (twoMen) lines.push(`IIVIR${c.terms > 1 ? ' · ' + (NUMERAL[c.terms] ?? String(c.terms)) : ''}`);
-  const works = [...new Set(c.works.map(t => WORKS[t]).filter(Boolean).map(x => x[0]))].slice(0, 6);
-  if (works.length) {
-    for (let i = 0; i < works.length; i += 3) lines.push(works.slice(i, i + 3).join(' · '));
-    const gender = c.works.map(t => WORKS[t]).find(x => x && x[0] === works[0])[1];
-    lines.push('DE · SENATVS · SENTENTIA');
-    lines.push(`${works.length > 1 ? 'FACIVNDA' : gender === 'f' ? 'FACIVNDAM' : 'FACIVNDVM'} · COERAVIT`);
-    lines.push('IDEMQVE · PROBAVIT');
+  const c = careerOf(w); if (!c.name || !c.terms) return null; if (inGreek(w)) return ['Ο ΔΑΜΟΣ'];
+  const cut = titleCut(c.title, 1, c.titled), lines = [stoneName(c.name), ...(cut ? [cut] : [])], { nouns, faciunda } = worksCut(c.works);
+  if (nouns.length) {
+    for (let i = 0; i < nouns.length; i += 3) lines.push(nouns.slice(i, i + 3).join(' · '));
+    lines.push('DE · SENATVS · SENTENTIA', `${faciunda} · COERAVIT`, 'IDEMQVE · PROBAVIT');
   }
   return lines;
 }
 /** The plain meaning of the inscription, for the caption under it. */
 export function titulusMeaning(w) {
-  const c = careerOf(w); if (!titulus(w)) return '';
-  const twoMen = !!w.settlement?.realm?.house, n = new Set(c.works.filter(t => WORKS[t]).map(t => WORKS[t][0])).size;
-  const office = twoMen ? `, one of the two magistrates${c.terms > 1 ? ` ${c.terms} times` : ''}` : '';
-  return n ? `${c.name}${office}, by decree of the council saw to the building of ${n === 1 ? 'this work' : 'these works'} and approved ${n === 1 ? 'it' : 'them'}.` : `${c.name}${office}.`;
+  const c = careerOf(w), cut = titulus(w); if (!cut) return '';
+  const { nouns: { length: n } } = worksCut(c.works), times = c.titled > 1 ? ` ${c.titled} times` : '', office = !titleCut(c.title) ? '' : c.title === 'Duovir' ? `, one of the two magistrates${times}` : `, ${c.title.toLowerCase()}${times}`;
+  if (inGreek(w)) return `“The people.” A short Greek form, invented for ${plainName(c.name)}, who served his city.`;
+  return n ? `${plainName(c.name)}${office}, by decree of the council saw to the building of ${n === 1 ? 'this work' : 'these works'} and approved ${n === 1 ? 'it' : 'them'}.` : `${plainName(c.name)}${office}.`;
 }
 
 /**
@@ -250,21 +234,14 @@ export function titulusMeaning(w) {
  * S(ententia), FAC(iundum) COER(averunt), and EIDEMQ(ue) PROB(averunt) as the duoviri of Pompeii wrote it on their
  * covered theatre (CIL I² 1633). Null when the town keeps no such record or the work is not one it inscribed.
  */
-/** The words cut for one recorded work: three lines of stone and their sense. */
-function cutFor(x) {
-  const work = WORKS[x.type]?.[0], two = x.names.length > 1;
-  return {
-    latin: [x.names.map(stoneName).join(' · '), `${two ? 'IIVIRI' : 'IIVIR'} · D · S · S${work ? ' · ' + work : ''}`, `FAC · COER · ${two ? 'EIDEMQ' : 'IDEMQ'} · PROB`],
-    meaning: `${x.names.join(' and ')}, ${two ? 'the two magistrates' : 'magistrate'}, by decree of the council saw to its building and approved it.`
-  };
-}
+const cutFor = (w, x) => { const { lines, meaning } = stoneOf(w, x, { short: true }); return { latin: lines, meaning }; };
 export function dedication(w, type) {
   const x = (w.settlement?.realm?.inscriptions ?? []).findLast(i => i.type === type && w.day - i.day <= 3);
-  return x?.names?.length ? cutFor(x) : null;
+  return x?.names?.length ? cutFor(w, x) : null;
 }
 /** The inscription on the work that stands on a parcel, if the town recorded one for it and the work still stands. */
 export function dedicationAt(w, tile) {
   const b = w?.map?.tiles[tile]?.building; if (!b || (b.progress ?? 100) < 100) return null;
   const x = (w.settlement?.realm?.inscriptions ?? []).findLast(i => i.tile === tile && i.type === b.type);
-  return x?.names?.length ? { ...cutFor(x), day: x.day } : null;
+  return x?.names?.length ? { ...cutFor(w, x), day: x.day } : null;
 }

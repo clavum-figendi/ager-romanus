@@ -1,3 +1,4 @@
+import { waterText } from './water-measure.js';
 import { MARKET_WALK, FARMS_NEEDED, supplyFault, townSupply, worstWord } from './town-supply.js';
 import { escapeHTML as e } from './view.js';
 import { ico } from './icons.js';
@@ -13,7 +14,7 @@ export function supplyPanel(w) {
  ${fault ? `<p class="why">${ico('cross', 18)}${e(fault)} Homes get ${s.share}% of the usual bread.</p>` : ''}
  ${row('road', 'Carts from the farms', s.haul, `${s.farms} farms stand on a road to the forum. ${FARMS_NEEDED} are enough.`)}
  ${row('market', 'Homes supplied by a market', s.market, s.worst ? `${s.served} of ${s.homes} homes can reach a market by the streets. Slopes and open ground count more than paving.${worstWord(s.worst.bread, 'bread')}` : `${s.served} of ${s.homes} homes have a street and a market within ${MARKET_WALK} parcels. Half are enough: the rest rely on their neighbours.`)}
- ${row('well', 'Homes supplied with water', s.water, `${s.watered} of ${s.homes} are near a well or cistern.${worstWord(s.worst?.water, 'water')}`)}
+ ${row('well', 'Homes supplied with water', s.water, `${s.drink ? waterText(s.drink) : `${s.watered} of ${s.homes} are near a well or cistern.`}${worstWord(s.worst?.water, 'water')}`)}
  <p class="with-ico">${ico('granary', 20)} Dry room for ${s.room.toLocaleString('en')} grain. ${w.grain > s.room ? `<strong>${(w.grain - s.room).toLocaleString('en')} lies in the open and loses a tenth each month.</strong>` : `${w.grain.toLocaleString('en')} in store.`}</p></section>`;
 }
 

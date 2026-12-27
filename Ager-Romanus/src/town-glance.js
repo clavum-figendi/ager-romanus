@@ -2,13 +2,14 @@ import {deadlineCost} from './civic-costs.js';
 // The town at a glance: monthly trend lines, what wants the magistrate now, the years of the town on one strip, the
 // chapters of its history with a verdict on the house and the colony, and which numbers a decision moved.
 // Presentation only: everything is read from the world record.
+import { stoneOf } from './stones.js';
 import {outOfOffice, foodSummary, escapeHTML as e, number as n, familyOf} from './view.js';
 import {ico} from './icons.js';
 import {personPortrait} from './city-sprites.js';
 import {townOf} from './towns.js';
 import {standing} from './lessons.js';
 import {civil, civilYear, yearLabel} from './civil-calendar.js';
-import {holdersOf, phaseOf, officeDef, titleIn, titleOf, personOf, HOUSE} from './polity/state.js';
+import {holdersOf, phaseOf, officeDef, officesOf, titleIn, titleOf, personOf, HOUSE} from './polity/state.js';
 import {nextPoll} from './polity/government.js';
 
 const MONTH = 30, KEEP = 48;
@@ -79,7 +80,7 @@ const grade = (score, w) => w.day < EARLY ? 'too early to tell' : GRADES.find(([
 export function verdict(w) {
   const house = w.settlement?.realm?.house, fam = familyOf(w), wins = (w.society?.elections ?? []).filter(x => x.winner === w.society.player).length;
   const men = house?.members.filter(m => m.sex === 'm').length ?? 0, served = house?.members.filter(m => m.served).length ?? 0, terms = house?.members.reduce((s, m) => s + (m.terms ?? 0), 0) ?? 0;
-  const years = w.constitution ? w.people.reduce((t, p) => t + (p.household === HOUSE ? p.past.length : 0), 0) : Math.max(wins, terms), houseScore = Math.min(100, years * 7 + served * 6 + Math.min(15, men * 3) + Math.min(20, Math.floor((fam?.wealth ?? 0) / 2500)));
+  const years = w.constitution ? w.people.reduce((t, p) => t + (p.household === HOUSE ? p.past.length + officesOf(w, p.id).length : 0), 0) : Math.max(wins, terms), houseScore = Math.min(100, years * 7 + served * 6 + Math.min(15, men * 3) + Math.min(20, Math.floor((fam?.wealth ?? 0) / 2500)));
   const start = w.living?.years?.[0]?.startPopulation ?? w.stats?.populationHistory?.[0]?.count ?? w.population, st = standing(w).score, repelled = w.settlement?.world?.repelled ?? 0;
   const colonyScore = Math.min(100, Math.round(st * .6 + Math.max(0, Math.min(25, (w.population - start) / Math.max(1, start) * 100)) + Math.min(15, repelled * 5)));
   return {
@@ -164,17 +165,12 @@ export function rivalsHTML(w, colleague) {
 // The record of each public work, cut as the towns cut theirs: the magistrates' names, their office, by decree of the
 // council, the work, "faciundum coeravere eidemque probavere". Before the Social War the decree is "de senatu sententia"
 // (Aletrium, CIL I² 1529); later "decurionum decreto", as on the small theatre of Pompeii (CIL I² 1633).
-const PRAE = { Marcus: 'M', Lucius: 'L', Gaius: 'C', Quintus: 'Q', Publius: 'P', Titus: 'T', Gnaeus: 'CN', Aulus: 'A', Sextus: 'SEX', Decimus: 'D', Numerius: 'N', Tiberius: 'TI', Spurius: 'SP', Servius: 'SER' };
-const OPUS = { well: 'PVTEVM', granary: 'HORREVM', market: 'MERCATVM', temple: 'AEDEM', capitolium: 'CAPITOLIVM', forum: 'FORVM', harbor: 'PORTVM', tower: 'TVRRIM', cistern: 'LACVM', fountain: 'LACVM·SALIENTEM', aqueduct: 'AQVAM', baths: 'BALNEVM', theatre: 'THEATRVM', amphitheatre: 'SPECTACVLA', monument: 'STATVAM', arch: 'FORNICEM', ludus: 'LVDVM', porticus: 'PORTICVM', compitum: 'COMPITVM', comitium: 'COMITIVM', basilica: 'BASILICAM', macellum: 'MACELLVM', bridge: 'PONTEM', curia: 'CVRIAM', wall: 'MVRVM', emporium: 'EMPORIVM', warehouse: 'HORREA' };
 // Words are parted by the interpunct, with a hidden break after it so a long line wraps on the stone.
-const DOT = '·\u200b', cut = text => text.replaceAll('·', DOT);
-const latin = name => name.split(' ').map((p, i) => i === 0 ? PRAE[p] ?? p[0] : p.toUpperCase().replaceAll('U', 'V')).join(DOT);
+const cut = text => text.replaceAll(' · ', '·\u200b');
 export function inscriptionsHTML(w, buildings) {
-  const list = w.settlement?.realm?.inscriptions ?? []; if (!list.length) return '';
-  const office = w.society.offices.find(o => o.id === w.society.primaryOffice)?.name ?? '';
-  const title = n => /raetor/i.test(office) ? 'PR' : n > 1 ? 'IIVIRI' : 'IIVIR';
+  const list = (w.settlement?.realm?.inscriptions ?? []).filter(x => x.names.length); if (!list.length) return '';
   return `<h4 class="glance-h">${ico('chronicle', 18)}Inscriptions</h4><div class="inscriptions">${list.slice().reverse().map(x => {
-    const year = w.startYearBCE - Math.floor(x.day / 360), decree = year > 89 ? 'DE·SENATVS·SENTENTIA' : 'DECVRIONVM·DECRETO', work = buildings[x.type]?.name ?? x.type;
-    return `<figure class="inscription"><blockquote lang="la">${x.names.map(latin).join(' ')} ${title(x.names.length)} ${cut(`${decree} ${OPUS[x.type] ?? 'OPVS'} FACIVNDVM·${x.names.length > 1 ? 'COERAVERE·EIDEMQVE·PROBAVERE' : 'COERAVIT·IDEMQVE·PROBAVIT'}`)}</blockquote><figcaption>${e(x.names.join(' and '))}, ${x.names.length > 1 ? 'the two magistrates' : 'magistrate'}, by decree of the council, saw to the building of the ${e(work.toLowerCase())} and approved it. ${year} BCE.</figcaption></figure>`;
+    const year = w.startYearBCE - Math.floor(x.day / 360), made = stoneOf(w, x, { work: (buildings[x.type]?.name ?? x.type).toLowerCase() });
+    return `<figure class="inscription"><blockquote lang="${made.lang}">${made.lines.map(cut).join(' ')}</blockquote><figcaption>${e(made.meaning)} ${year} BCE.${made.note ? ` <span class="fine-print">${e(made.note)}</span>` : ''}</figcaption></figure>`;
   }).join('')}</div>`;
 }

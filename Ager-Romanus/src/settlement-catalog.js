@@ -191,6 +191,12 @@ export const HOUSE_LEVELS = Object.freeze([
 export const HOUSE_GOODS = Object.freeze([null, {}, {}, { salt: 1, oil: 1 }, { salt: 1, oil: 1, wine: 2, cloth: 1 }]);
 /** Works that serve the houses round them in the same way: either of a pair will do. */
 const SERVICE_GROUPS = Object.freeze([['well', 'cistern'], ['market', 'macellum'], ['temple', 'shrine'], ['granary', 'bakery'], ['baths', 'tavern'], ['theatre', 'monument']]);
+/** Works of which a town has one. */
+export const ONCE = Object.freeze(['comitium', 'curia', 'capitolium']);
+/** Towns whose forum was laid out round a stepped comitium with the council house behind it (excavated at Cosa, Alba Fucens and Fregellae): they have theirs. */
+export const COMITIUM_FORUM = Object.freeze(['cosa', 'alba-fucens', 'fregellae']);
+/** Whether the town has its one comitium, council house or capitol, built or begun, or laid out with its forum. */
+export const hasOne = (w, building) => w.map.tiles.some(t => t.building?.type === building) || ['comitium', 'curia'].includes(building) && COMITIUM_FORUM.includes(w.geography?.placeId);
 export const serviceGroup = role => SERVICE_GROUPS.find(g => g.includes(role));
 /** How far a work serves the houses round it, in parcels. */
 export const reachOf = d => d.reach ?? RADIUS[['well', 'cistern'].includes(d.role) ? 'water' : d.role] ?? 0;

@@ -1,5 +1,6 @@
 // What a decree may be for. `wanted` says how each interest looks on it before anyone has spoken; `need` how much the town
 // needs it today, 0 to 25; `works` the kinds of building a works decree covers. All amounts are game values.
+import { waterOf } from '../water-measure.js';
 import { builtTiles, functioning } from '../built.js';
 import { roleTable } from '../content.js';
 import { yearNow } from './state.js';
@@ -9,13 +10,12 @@ const poorFood = w => { const gs = w.society.groups.filter(g => g.cohort < 2 && 
 /** How many people one public well or cistern serves: a game value. */
 export const WELL_SERVES = 160;
 export const sources = w => standing(w, ['well', 'cistern']);
-/** People who can drink: from the public wells, and from the springs and courtyard wells the town began with. */
-export const drinkers = w => w.constitution.springs + sources(w) * WELL_SERVES;
 /** Within how many days of it a town notices by itself that bread will run short, and how long it remembers having been shown. */
 const NOTICED = 20, REMEMBERED = 240;
 /** How the coming gap in the bread presses on the council, 0 to 25: early if somebody has laid the reckoning before it, and otherwise when everybody can see the bottom of the jars. */
 const pressing = w => { const { gap, shown } = w.constitution; return gap && (gap.day - w.day <= NOTICED || shown !== null && w.day - shown <= REMEMBERED) ? gap.press : 0; };
-const thirst = w => Math.max(0, Math.ceil((w.population - drinkers(w)) / WELL_SERVES)) * 8;
+/** Another well for so many people who have no water near. */
+const thirst = w => Math.ceil(w.population * (100 - waterOf(w).share) / 100 / WELL_SERVES) * 8;
 const p = (affair, name, text, budget, days, wanted, more = {}) => Object.freeze({ affair, name, text, budget, grain: 0, days, wanted, need: () => 0, works: null, ...more });
 export const PURPOSES = Object.freeze({
   running: p('spend', 'Running costs', 'Repairs, clerks, carriers and messengers for the year.', 300, 360, { landed: 4, traders: 4 }, { need: () => 12 }),

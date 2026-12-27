@@ -1,6 +1,6 @@
 import { charterOf, sicilian } from './founding.js';
 import {districtSize} from './district.js';
-import {supplyPlan,nearWater} from './water-service.js';
+import {supplyPlan,nearWater,reachedBy} from './water-service.js';
 // Towns & trades (opt-in settlementRevision 'settlement-v1'; new Living + Contracts v1 campaigns).
 // Estates grow vines and olives; the town buys the harvest, which travels by road like any cargo;
 // kilns, presses and weavers turn it into amphorae, wine, oil and cloth; households buy those goods
@@ -15,7 +15,7 @@ import { connectedRoads, hasRoadAccess } from './transport-graph.js';
 import { harvestDayOf } from './living.js';
 import { newContracts } from './contracts.js';
 import { changeGroupWealth } from './society.js';
-import { BUILDINGS_V2, BUILDINGS_V5, BUILDINGS_V6, REALM_COMMODITIES, REALM_PRICES, LARGE_WORKS, GENERATED_SCENARIO, GENERATED_NEIGHBORS, PLACE_COORDINATES, CROPS, PRICES, PERENNIAL, TRADE_GOODS, HOUSE_LEVELS, HOUSE_GOODS, RADIUS, BUILDINGS, COMMODITIES } from './settlement-catalog.js';
+import { ONCE, hasOne, BUILDINGS_V2, BUILDINGS_V5, BUILDINGS_V6, REALM_COMMODITIES, REALM_PRICES, LARGE_WORKS, GENERATED_SCENARIO, GENERATED_NEIGHBORS, PLACE_COORDINATES, CROPS, PRICES, PERENNIAL, TRADE_GOODS, HOUSE_LEVELS, HOUSE_GOODS, RADIUS, BUILDINGS, COMMODITIES } from './settlement-catalog.js';
 import { prepareGround, groundIssue, footprint, footprintIssue, groundMonth, validateGround } from './settlement-geography.js';
 import { initializeStory, monthlyStory, validateStory } from './settlement-story.js';
 import { initializeWorld, monthlyWorld, validateWorldState, validateWorldOptions, worldSyntax, worldIssue, executeWorldCommand, muleLoad, raiseRaid } from './settlement-world.js';
@@ -70,6 +70,7 @@ export function settlementContent(base, rulesetLevel = 1) {
 export function settlementBuildIssue(w, d, t) {
   if (Object.hasOwn(d, 'fromYearBCE') && yearBCE(w) > d.fromYearBCE) return { code: 'ERA', message: `${d.name} becomes available in ${d.fromYearBCE} BCE (it is now ${yearBCE(w)} BCE).` };
   if (w.constitution && d.role === 'comitium' && sicilian(w)) return { code: 'ERA', message: 'A Greek city meets in its theatre. It has no use for a Roman comitium.' };
+  const one = w.constitution && ONCE.find(k => getBuildings(w)[k]?.name === d.name); if (one && hasOne(w, one)) return { code: 'LIMIT', message: `The town has its ${d.name.toLowerCase()}. It needs no second one.` };
   if (settlementLevel(w) >= 2) { const issue = groundIssue(w, d, t) ?? footprintIssue(w, d, t); return issue ? { code: 'TERRAIN', message: issue } : null; }
   if (d.visual === 'saltworks' && !coastal(w)) return { code: 'TERRAIN', message: 'Salt pans need the sea. Inland towns buy salt from traders.' };
   return null;
@@ -191,6 +192,7 @@ export function serviceSites(w) {
     else if (Object.hasOwn(s, r) && Array.isArray(s[r])) s[r].push(t);
   }
   if(w.queue?.some(e=>e.type==='water'))s.carried=supplyPlan(w,s).carried;
+  if(w.constitution)s.reached=new Set(reachedBy(w,s.houses,s.water).map(t=>t.id));
   return s;
 }
 
@@ -198,7 +200,7 @@ export function serviceSites(w) {
 export function houseOutlook(w, t, s = serviceSites(w)) {
   const defs = getBuildings(w), supply = w.settlement.supply, bakeries = yearBCE(w) <= defs.bakery.fromYearBCE;
   const steps = [
-    [s.carried?.has(t.id) || nearWater(t, s.water, defs), 'water within 4 parcels (well or cistern), an aqueduct within 12 or a carrier'], [near(t, s.market, RADIUS.market, defs) || near(t, s.macellum, RADIUS.macellum, defs), 'a market within 6'],
+    [s.carried?.has(t.id) || (s.reached ? s.reached.has(t.id) : nearWater(t, s.water, defs)), s.reached ? 'water: a well or cistern near by the streets there are, or a carrier' : 'water within 4 parcels (well or cistern), an aqueduct within 12 or a carrier'], [near(t, s.market, RADIUS.market, defs) || near(t, s.macellum, RADIUS.macellum, defs), 'a market within 6'],
     [near(t, s.temple, RADIUS.temple, defs) || near(t, s.shrine, RADIUS.shrine, defs), 'a sanctuary within 8'], [supply.salt >= 50, 'salt on sale'], [near(t, s.bakery, RADIUS.bakery, defs) || near(t, s.granary, RADIUS.granary, defs), 'bread: a granary within 8 or a mill-bakery within 6'],
     [near(t, s.baths, RADIUS.baths, defs) || near(t, s.tavern, RADIUS.tavern, defs), 'baths or a stocked tavern within 6'], [supply.oil >= 50, 'olive oil on sale'],
     [near(t, s.theatre, RADIUS.theatre, defs) || near(t, s.monument, RADIUS.monument, defs), 'a theatre within 10 or a statue, arch, porticus or schoolroom within 8'], [!bakeries || near(t, s.bakery, RADIUS.bakery, defs), 'a mill-bakery within 6'],

@@ -1,3 +1,4 @@
+import {COMITIUM_FORUM} from './settlement-catalog.js';
 // Local dimensions are in parcels, with the front facing positive z.
 // put applies the same footprint, stature and weathering as the rest of town.
 // A colonnade retained in the Greek east, with displaced drums at refounded
@@ -58,7 +59,7 @@ export function forumPlan(place,{camp=false,years=0,phase=null}={}){
  if(['corinth','agyrium','sinope','paestum'].includes(place))return 'stoa';
  if(place==='carthage'||place==='carteia')return 'port';
  if(camp||(phase?UNSETTLED.has(phase):['placentia','palma','lugdunum','narbo'].includes(place)&&years<10))return 'camp';
- if(['cosa','alba-fucens','fregellae'].includes(place))return 'comitium';
+ if(COMITIUM_FORUM.includes(place))return 'comitium';
  return ['aquileia','puteoli','ostia','tarraco','brundisium'].includes(place)?'landing':'shops';
 }
 /** The assembly place: a ring of steps sunk before the council house, which has one door and a porch. */

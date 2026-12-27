@@ -6,7 +6,8 @@
 import { connectedRoads, hasRoadAccess } from './transport-graph.js';
 import { builtTiles, functioning } from './built.js';
 import { getBuildings } from './content.js';
-import { BREAD_EFFORT, WATER_EFFORT, service } from './streets.js';
+import { BREAD_EFFORT, service } from './streets.js';
+import { waterOf } from './water-measure.js';
 
 /** Parcels a household goes for its bread and for its water. */
 export const MARKET_WALK = 12, WATER_WALK = 10;
@@ -37,14 +38,15 @@ export function townSupply(w) {
   }
   const onRoad = t => hasRoadAccess(w.map, t.id, roads), markets = sites.market.filter(onRoad), homes = sites.housing.length;
   // Under a constitution the way counts, not the distance on the map.
-  const bread = w.constitution && service(w, 'bread', sites.housing, markets.length ? markets : builtTiles(w).filter(t => roles[t.building.type]?.role === 'forum'), BREAD_EFFORT), drink = w.constitution && service(w, 'water', sites.housing, sites.water, WATER_EFFORT);
+  const bread = w.constitution && service(w, 'bread', sites.housing, markets.length ? markets : builtTiles(w).filter(t => roles[t.building.type]?.role === 'forum'), BREAD_EFFORT), drink = w.constitution && waterOf(w);
   const cutHomes = bread ? bread.cut : sites.housing.filter(t => !onRoad(t) || !near(t, markets, MARKET_WALK)), cutFarms = sites.farm.filter(t => !onRoad(t)), served = homes - cutHomes.length;
   const watered = drink ? drink.served : sites.housing.filter(t => near(t, sites.water, WATER_WALK)).length, farms = sites.farm.length - cutFarms.length;
   const market = bread && !markets.length ? roads.size ? FORUM : 0 : Math.max(scaled(served * 100, homes * ENOUGH), roads.size ? FORUM : 0), haul = scaled(farms, FARMS_NEEDED);
   return {
     homes, served, watered, farms, cutHomes, cutFarms, granaries: sites.granary.length, market, haul,
-    water: scaled(watered * 100, homes * ENOUGH), room: SHEDS + GRANARY * sites.granary.length,
-    ...(bread ? { stalls: markets.length, worst: { bread: bread.worst, water: drink.worst } } : {}),
+    // Half of the homes keep a town in health, because neighbours share; the page shows what there is.
+    water: drink ? drink.share : scaled(watered * 100, homes * ENOUGH), healthy: scaled(watered * 100, homes * ENOUGH) === 100, room: SHEDS + GRANARY * sites.granary.length,
+    ...(bread ? { stalls: markets.length, worst: { bread: bread.worst, water: drink.worst }, drink } : {}),
     share: CARRIED + Math.floor((100 - CARRIED) * Math.min(market, haul) / 100),
   };
 }

@@ -233,6 +233,8 @@ export const LOCAL_CHRONICLE = Object.freeze([
 const SUN = Object.freeze({
   trebia: { at: 292 }, fabius: { at: 124 }, pydna: { at: 112 }, aegates: { at: 12 }, arausio: { at: 216 }, rubicon: { yearBCE: 50, at: 265 }, pharsalus: { at: 98 }, actium: { at: 182 }, 'sextus-defeated': { at: 183 }, naulochus: { at: 183 },
   'colline-gate': { at: 241 }, 'boii-rise': { at: 104 }, 'junonia-omens': { at: 104 }, 'rubria-repealed': { at: 136 }, philippi: { at: 234 },
+  // The colony was still Caesar’s own work: the news of it comes before that of his death, a fortnight into the campaign.
+  'corinth-refounded': { at: 1 },
 });
 /** What a town now settles for itself, and may settle otherwise than the record, is not also told as news. */
 const OWN_STORY = Object.freeze({ 'placentia-218': ['placentia-sacked'], 'fregellae-209': ['fregellae-razed'], 'paestum-273': ['paestum-paterae', 'paestum-ships'], 'alba-fucens-303': ['alba-refuses', 'alba-punished'], 'sicily-agyrium': ['verres-trial'] });

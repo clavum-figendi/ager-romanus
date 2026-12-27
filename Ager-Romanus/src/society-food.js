@@ -20,7 +20,7 @@ import {weigh} from './residents.js';
 export function householdFoodMarket(w,{markets,well,buyFood,report,context}){
  reconcileSociety(w);
  const groups=w.society.groups,settlements=[],creditor=groups.find(g=>g.cohort===3);
- const supply=townSupply(w),share=supply?.share??100,water=supply?supply.water===100:well;
+ const supply=townSupply(w),share=supply?.share??100,water=supply?supply.healthy:well;
  if(share<100&&!w.events.some(e=>e.title===CUT&&w.day-e.day<90))report('economy',CUT,supplyFault(supply)+' Homes get '+share+'% of the usual bread.','urgent');
  const priorShare=provincialShare(w),lean=leanSeason(w);
  // Preserve root wage/tax rounding, allocate the actual cash by population.

@@ -31,9 +31,10 @@ const aimsOf = (w, p, office) => {
   return open.sort((a, b) => (PURPOSES[b].wanted[p.interest] ?? 0) - (PURPOSES[a].wanted[p.interest] ?? 0) || roll(w, `aim-${p.id}`, a, 97) - roll(w, `aim-${p.id}`, b, 97) || a.localeCompare(b)).slice(0, 3);
 };
 /** An office of the yearly round, or a censor's. Nobody held two at once (at Rome a law of 342 said so: Livy 7.42); priesthoods and commissions do not count. */
+const afield = (w, office) => office === 'contingent-commander';
 const yearly = (w, office) => office !== 'priest' && ['election', 'meeting'].includes(officeDef(w, office).filledBy) && ['years', 'every'].includes(officeDef(w, office).term.kind);
 export function install(w, office, person, from = w.day, ctx = null) {
-  if (yearly(w, office)) for (const id of officesOf(w, person)) if (id !== office && yearly(w, id)) for (const h of holdersOf(w, id).filter(x => x.holder === person)) layDown(w, id, h);
+  if (yearly(w, office)) for (const id of officesOf(w, person)) if (id !== office && (yearly(w, id) || officeDef(w, id).filledBy === 'appointment' && officeDef(w, id).term.kind === 'years')) for (const h of holdersOf(w, id).filter(x => x.holder === person)) layDown(w, id, h);
   const p = personOf(w, person), list = gov(w).offices[office] ??= [];
   list.push({ holder: person, from, until: termEnd(w, office, from), aims: aimsOf(w, p, office), acts: [] });
   if (officeDef(w, office).decides && !p.roles.includes('roman') && !p.roles.includes('council') && p.id !== you(w) && p.condition !== 'enslaved' && officeDef(w, office).filledBy !== 'hire') p.roles.push('council');
@@ -59,6 +60,8 @@ export function eligible(w, p, office) {
   if (p.sex !== 'm' || p.condition === 'enslaved' || p.roles.includes('roman') || ageOf(w, p) < 25 || holdersOf(w, office).some(h => h.holder === p.id && h.until === null)) return false;
   // Whoever has just been chosen for one yearly office is not asked again for another on the same day.
   if (yearly(w, office) && officesOf(w, p.id).some(o => o !== office && yearly(w, o) && holdersOf(w, o).some(h => h.holder === p.id && w.day - h.from < 60 && w.day > 60))) return false;
+  // Whoever leads the contingent is with the army, and nobody leads it while he has an office at home.
+  if (officesOf(w, p.id).some(o => o !== office && (afield(w, office) ? o !== 'priest' : yearly(w, office) && afield(w, o)))) return false;
   if (p.condition === 'freed' && !(FREED[recordOf(w).id]?.(office))) return false;
   if (p.citizenship === 'local' && recordOf(w).status !== 'provincial-city') return false;
   if (p.id.startsWith('h')) { const m = w.settlement.realm.house.members.find(x => `h${x.id}` === p.id); if (!m || m.service || !mayStand(w, m)) return false; }
@@ -185,7 +188,7 @@ function choose(w, office, ctx, open = () => true) {
 }
 /** A man sent from Rome. His name is the one the sources give, when they give one. */
 function roman(w, office, i) {
-  const names = namedHolders(recordOf(w).id, gov(w).phase, office), known = w.people.find(p => p.roles.includes('roman') && p.name === names[i]);
+  const names = namedHolders(recordOf(w).id, gov(w).phase, office, w.startYearBCE - Math.floor((w.day + 30) / YEAR)), known = w.people.find(p => p.roles.includes('roman') && p.name === names[i]);
   if (known) return known;
   return makePerson(w, { ...(names[i] && !gov(w).sent.includes(names[i]) ? (gov(w).sent.push(names[i]), { name: names[i] }) : {}), roles: ['roman'], citizenship: 'roman', interest: 'landed', standing: 60, native: false, where: office === 'commander' || office === 'metellus' || office === 'praetor' ? 'province' : 'town', household: `house:roman-${office}-${i}` });
 }
@@ -199,7 +202,7 @@ export function seedOffices(w) {
   if (rec.player.office) { const p = personOf(w, you(w)); p.past.push(...rec.offices[rec.player.office].requires.filter(r => !p.past.includes(r))); install(w, rec.player.office, p.id, 0); }
   for (const id of order) {
     const def = rec.offices[id]; if (def.term.kind === 'every') continue;   // censors come with the next count
-    namedHolders(rec.id, g.phase, id).slice(0, def.seats - g.offices[id].length).forEach(name => { if (def.playable) { const p = w.people.find(x => x.name === name) ?? makePerson(w, { name, roles: ['council'], interest: 'landed', standing: 58 }); p.past.push(...def.requires); install(w, id, p.id, 0); } });
+    namedHolders(rec.id, g.phase, id, yearNow(w)).slice(0, def.seats - g.offices[id].length).forEach(name => { if (def.playable) { const p = w.people.find(x => x.name === name) ?? makePerson(w, { name, roles: ['council'], interest: 'landed', standing: 58 }); p.past.push(...def.requires); install(w, id, p.id, 0); } });
     for (const p of w.people) if (def.requires.length && p.roles.includes('council') && p.id !== you(w) && !p.id.startsWith('h') && roll(w, `past-${id}`, p.id, 3) === 0) p.past.push(...def.requires.filter(r => !p.past.includes(r)));
     // Whoever the record leaves without an office begins without one, and may stand at the first vote.
     choose(w, id, null, p => rec.player.office !== null || p.id !== you(w));

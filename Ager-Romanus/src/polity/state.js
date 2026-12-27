@@ -22,7 +22,8 @@ export const recordOf = w => BY_ID.get(w.constitution.id) ?? w.content.governmen
 export const sourceOf = (w, id) => SOURCES[id] ?? w.content.government?.sources[id] ?? null;
 export const phaseOf = w => recordOf(w).phases[w.constitution.phase];
 /** Names the sources give for the first holders of an office in a phase. */
-export const namedHolders = (id, phase, office) => NAMED[id]?.[phase]?.[office] ?? [];
+/** The holders whom the sources name: a list, or for a yearly command one man for each year BCE. The praetors of Hither Spain follow Livy from 32.28 to 41.1. */
+export const namedHolders = (id, phase, office, year) => { const named = NAMED[id]?.[phase]?.[office] ?? []; return Array.isArray(named) ? named : named[year] ? [named[year]] : []; };
 const IN_FORCE = new WeakMap();
 /** The fifteen affairs as they are settled today. */
 export function affairs(w) {

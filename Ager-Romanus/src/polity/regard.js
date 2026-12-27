@@ -4,7 +4,8 @@
 // The eight things looked at come from the campaign as it stands. Their weights are game values.
 import { fit, holdersOf, isOffice, affairs, personOf, you } from './state.js';
 import { mandateHolder } from './mandate-holder.js';
-import { drinkers, poorFood, sources, standing, WELL_SERVES } from './purposes.js';
+import { poorFood, sources, standing, WELL_SERVES } from './purposes.js';
+import { waterOf, waterText } from '../water-measure.js';
 import { holdsAgainst } from './fates.js';
 import { openDecrees } from './decrees.js';
 import { produceCommodity } from '../logistics.js';
@@ -13,14 +14,14 @@ import { reconcileSociety } from '../society.js';
 const YEAR = 360;
 const share = (part, whole) => whole > 0 ? Math.min(100, Math.floor(part * 100 / whole)) : 100;
 /** How much of the town has water within reach, in the hundred. */
-export const watered = w => share(drinkers(w), w.population);
+export const watered = w => waterOf(w).share;
 const poor = w => w.cohorts.slice(0, 2);
 const threatened = w => !!w.living.war || w.settlement.world.threats.length > 0;
 /** Each thing said, with its weight, how it stands (0 to 100), and the decree that would mend it. */
 export const TALK = Object.freeze([
   { id: 'bread', name: 'Bread', weight: 3, purpose: 'store', value: w => fit(poorFood(w), 0, 100), text: w => `The poorer half eats ${Math.min(100, poorFood(w))}% of what it needs.` },
   { id: 'justice', name: 'Fair dealing', weight: 3, purpose: null, value: w => w.constitution.justice, text: w => w.constitution.justice >= 65 ? 'A poor man gets a hearing here.' : w.constitution.justice >= 40 ? 'Judgements are like those anywhere.' : 'It is said that everything here has a price.' },
-  { id: 'water', name: 'Water', weight: 2, purpose: 'water', value: watered, text: w => `${sources(w)} public ${sources(w) === 1 ? 'well or cistern' : 'wells and cisterns'} at ${WELL_SERVES} people each${w.constitution.springs ? `, and older springs and courtyard wells for ${w.constitution.springs}` : ''}. ${w.population.toLocaleString('en-GB')} live here.` },
+  { id: 'water', name: 'Water', weight: 2, purpose: 'water', value: watered, text: w => waterText(waterOf(w)) },
   { id: 'debt', name: 'Debts', weight: 2, purpose: 'relief', value: w => { const owed = poor(w).reduce((n, c) => n + c.debt, 0); return 100 - share(owed, owed + poor(w).reduce((n, c) => n + c.wealth, 0) || 1); }, text: w => { const owed = poor(w).reduce((n, c) => n + c.debt, 0); return owed ? `The poorer half owes ${owed} coins.` : 'The poorer half owes nothing.'; } },
   { id: 'quiet', name: 'Quiet streets', weight: 2, purpose: null, value: w => 100 - w.constitution.unrest.stage * 16, text: w => w.constitution.unrest.stage ? 'There is talk against those who govern.' : 'Nobody gathers at night.' },
   { id: 'safety', name: 'Safety', weight: 2, purpose: 'walls', value: w => { const held = fit(holdsAgainst(w, standing), 0, 100); return threatened(w) ? held : Math.max(70, held); }, text: w => threatened(w) ? 'There is war about, and people look at the walls.' : 'No enemy is near.' },

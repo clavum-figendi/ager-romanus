@@ -35,6 +35,9 @@ export const PATRONS = { colony: 'Quintus Marcius', harbor: 'Quintus Marcius', '
 // nothing is recorded the house passes it on about once a generation, to a son of another praenomen (a composite).
 const FOUNDED = { colony: 240, harbor: 240, 'wartime-218': 218, 'cosa-218': 273, 'fregellae-209': 328, 'generated-colony': 194 };
 const MURDER = 'Caesar was murdered on the Ides of March. His heir, the young Caesar, takes up his colonies.', AUGUSTUS = [27, 'Imperator Caesar Augustus', 'The senate has voted the young Caesar the name Augustus. His colonies are his still.'];
+/** Days from the first of March to the Ides, when the news is a day old. */
+const IDES = 15;
+/** Each heir may carry the day of his year on which he follows, where the sources give one. */
 const HEIRS = {
   // Cn. Scipio fell in 211 (Livy 25.36); his nephew took the Spanish command in 210 (Livy 26.18–19) and died in 183 (Livy 39.52).
   'tarraco-218': [[210, 'Publius Cornelius Scipio', 'Gnaeus Cornelius Scipio has fallen in Spain with his army. His nephew Publius, sent out to command, takes up the patronage of the town.'], [183, null]],
@@ -46,25 +49,29 @@ const HEIRS = {
   'palma-123': [[100, 'Quintus Caecilius Metellus Nepos']],
   // Caesar ordered both colonies and was killed on the Ides of March 44; his heir took up his clients and colonies.
   // He was named Augustus in January 27 and outlived the Republic; the line is not carried past him.
-  'corinth-44': [[43, 'Gaius Julius Caesar Octavianus', MURDER], AUGUSTUS],
-  'carthage-122': [[44, 'Gaius Julius Caesar', 'Caesar has ordered Carthage founded again. The colony is his.'], [43, 'Gaius Julius Caesar Octavianus', MURDER], AUGUSTUS],
+  'corinth-44': [[44, 'Gaius Julius Caesar Octavianus', MURDER, IDES], AUGUSTUS],
+  'carthage-122': [[44, 'Gaius Julius Caesar', 'Caesar has ordered Carthage founded again. The colony is his.'], [44, 'Gaius Julius Caesar Octavianus', MURDER, IDES], AUGUSTUS],
 };
 const PRAENOMINA = ['Gaius', 'Lucius', 'Marcus', 'Publius', 'Quintus', 'Gnaeus', 'Titus', 'Aulus'];
 const hash = text => { let h = 2166136261; for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619) >>> 0; return h; };
-/** A son’s name: the father’s, with another praenomen. A name without a praenomen is a house, and does not die. */
+/** Praenomina that a great house did not give its sons: the Claudii had given up Lucius (Suetonius, Tiberius 1), and no Titus or Aulus is known among them. */
+const UNUSED = { Claudius: ['Lucius', 'Titus', 'Aulus', 'Gnaeus'] };
+/** A son’s name: the father’s, with another praenomen that his house used. A name without a praenomen is a house, and does not die. */
 function sonOf(name, salt) {
-  const cut = name.indexOf(' '), at = PRAENOMINA.indexOf(name.slice(0, cut));
-  return at < 0 ? null : `${PRAENOMINA[(at + 1 + hash(name + salt) % (PRAENOMINA.length - 1)) % PRAENOMINA.length]}${name.slice(cut)}`;
+  const cut = name.indexOf(' '), at = PRAENOMINA.indexOf(name.slice(0, cut)), not = UNUSED[name.slice(cut + 1).split(' ')[0]] ?? [];
+  if (at < 0) return null; let i = at + 1 + hash(name + salt) % (PRAENOMINA.length - 1);
+  while (i % PRAENOMINA.length === at || not.includes(PRAENOMINA[i % PRAENOMINA.length])) i++;
+  return `${PRAENOMINA[i % PRAENOMINA.length]}${name.slice(cut)}`;
 }
 function patronLine(id, founder) {
   const line = [[FOUNDED[id] ?? Number(id.slice(id.lastIndexOf('-') + 1)), founder, '']], known = [...(HEIRS[id] ?? [])];
   if (!Number.isFinite(line[0][0])) return line;
   // Down to the end of the Republic and a lifetime beyond it.
   for (let [year, name] = line[0], n = 0; year > -60; n++) {
-    const natural = year - 21 - hash(id + n) % 10, [at, heir, how] = known[0] && known[0][0] > natural - 12 ? known.shift() : [natural, null, ''];
+    const natural = year - 21 - hash(id + n) % 10, [at, heir, how, on = 0] = known[0] && known[0][0] > natural - 12 ? known.shift() : [natural, null, ''];
     const next = heir ?? sonOf(name, id + n);
     if (!next) break;
-    line.push([at, next, how || `${name} has died at Rome. ${next}, of his house, takes up the patronage of the town.`]);
+    line.push([at, next, how || `${name} has died at Rome. ${next}, of his house, takes up the patronage of the town.`, on]);
     [year, name] = [at, next];
   }
   return line;
@@ -75,7 +82,7 @@ export const PATRON_LINES = Object.freeze(Object.fromEntries(Object.entries(PATR
 export function patronIndex(w, day = w.day) {
   const line = PATRON_LINES[w.options.scenario], year = w.startYearBCE - Math.floor(day / YEAR);
   let at = 0;
-  if (line) while (at + 1 < line.length && line[at + 1][0] >= year) at++;
+  if (line) while (at + 1 < line.length && (line[at + 1][0] > year || line[at + 1][0] === year && day % YEAR >= (line[at + 1][3] ?? 0))) at++;
   return at;
 }
 export const ROLES = Object.freeze({
@@ -357,6 +364,16 @@ function addPetition(w, kind, ctx) {
   return w.decisions.some(d => d.kind === kind);
 }
 /** Monthly step. ctx: {report, refresh, addDecision}. */
+/** A patron dies: his heir inherits the town, but not all of the regard its magistrate had earned. `since` is how many days ago this was last asked: a month, and in a governed town a day. */
+export function patronDies(w, ctx, since) {
+  const heir = patronIndex(w); if (w.day < since || heir === patronIndex(w, w.day - since)) return;
+  const p = person(w, 'patron'), [, name, how] = PATRON_LINES[w.options.scenario][heir], old = PATRON_LINES[w.options.scenario][heir - 1][1];
+  p.favour = Math.round((p.favour + ROLES.patron.start) / 2);
+  setAgenda(w, p, ROLES.patron.agendas[0]);
+  const friend = w.settlement.realm?.rome.friends.find(f => f.name === old);
+  if (friend) Object.assign(friend, { name, favour: Math.round(friend.favour / 2) });
+  ctx.report?.('politics', `${name} is the town’s patron`, how, 'significant');
+}
 export function monthlyStory(w, ctx) {
   const st = w.settlement.story;
   // An unanswered arc petition counts as its second answer; a lapsed offer is withdrawn.
@@ -372,16 +389,7 @@ export function monthlyStory(w, ctx) {
       else break;
     }
   }
-  // A patron dies: his heir inherits the town, but not all of the regard its magistrate had earned.
-  const heir = patronIndex(w);
-  if (w.day >= 30 && heir !== patronIndex(w, w.day - 30)) {
-    const p = person(w, 'patron'), [, name, how] = PATRON_LINES[w.options.scenario][heir], old = PATRON_LINES[w.options.scenario][heir - 1][1];
-    p.favour = Math.round((p.favour + ROLES.patron.start) / 2);
-    setAgenda(w, p, ROLES.patron.agendas[0]);
-    const friend = w.settlement.realm?.rome.friends.find(f => f.name === old);
-    if (friend) Object.assign(friend, { name, favour: Math.round(friend.favour / 2) });
-    ctx.report?.('politics', `${name} is the town’s patron`, how, 'significant');
-  }
+  if (!w.constitution) patronDies(w, ctx, 30);
   // Under a constitution people have lives and wishes of their own, troubles reach the desk by its own rules and nobody
   // hands out goals or ranks: of all this only the recorded history of the town and its line of patrons goes on.
   if (w.constitution) return;

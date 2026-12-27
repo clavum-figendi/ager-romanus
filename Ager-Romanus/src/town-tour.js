@@ -30,7 +30,7 @@ export function tourStops(w) {
     'Varro · On Agriculture 1.52',.175,5.5,1.05);
   stop(byRole('well','cistern'),'Water by hand',
     'A courtyard could collect rainwater in a cistern. Water carried from a well cost a family time even when it cost no coin.'+
-    (supply&&!strict?' Here '+supply.watered+' of '+supply.homes+' homes lie within carrying distance in the game.':''),
+    (supply&&!strict?' Here '+supply.watered+' of '+supply.homes+(supply.drink?' homes have water.':' homes lie within carrying distance in the game.'):''),
     'Vitruvius · On Architecture 8.6.12–15',.27,4.4,.95,.67);
   stop(byRole('market','macellum'),'A place at the stalls',
     'The eight-day market cycle brought country people into town. In Rome the day could also be used to hear legal business.'+

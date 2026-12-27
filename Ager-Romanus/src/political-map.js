@@ -56,6 +56,33 @@ export const POWER_STYLE = Object.freeze({
 });
 const P = (name, kind, at, ...polys) => Object.freeze({ name, kind, at, polys });
 
+/** The powers of an era as those of the one before, with what changed: a new power, or null for one that is gone. */
+const after = (realms, changes) => [...realms.filter(p => !Object.hasOwn(changes, p.name)), ...Object.entries(changes).flatMap(([name, p]) => p ? [P(name, ...p)] : [])];
+/** Rome and what it holds is always the first of the list. */
+const roman = (name, ...polys) => P(name, 'rome', [14.6, 41.4], ...polys);
+const WAR_WITH_HANNIBAL = [
+    roman('Rome and its allies', ITALY, SICILY_ROMAN, SARD_CORS, SPAIN_NE), P('Syracuse', 'greek', [15.0, 37.1], HIERO), P('Gauls', 'peoples', [10.0, 45.3], CISALPINE), P('Carthage', 'carthage', [9.6, 34.8], AFRICA, SPAIN_CARTHAGE),
+    P('Macedon', 'macedon', [22.4, 40.9], MACEDON), P('Greek leagues', 'greek', [22.2, 37.7], GREECE), P('Epirus', 'greek', [20.4, 39.6], EPIRUS), P('Illyrians', 'peoples', [18.0, 43.2], ILLYRIA),
+    P('Thracians', 'peoples', [26.0, 42.6], THRACE), P('Seleucid kingdom', 'seleucid', [31.0, 38.3], ASIA, CILICIA, SYRIA), P('Pergamon', 'kingdom', [27.2, 39.25], PERGAMON),
+    P('Bithynia', 'kingdom', [30.6, 40.8], BITHYNIA), P('Pontus', 'kingdom', [35.2, 40.7], PONTUS), P('Ptolemaic Egypt', 'ptolemaic', [29.5, 30.3], EGYPT, CYRENAICA, CYPRUS, LEVANT),
+    P('Numidians', 'peoples', [3.0, 34.8], NUMIDIA), P('Moors', 'peoples', [-5.0, 34.3], MAURETANIA)];
+// Until the peace of Apamea (188) the west of Asia Minor was the Seleucid king's or its cities' own; the Boii were beaten in 191.
+const AFTER_ZAMA = [
+    roman('Rome and its allies', ITALY, SICILY, SARD_CORS, HISPANIA_1), P('Gauls of the Po', 'peoples', [10.0, 45.3], CISALPINE), P('Carthage', 'carthage', [10.0, 36.3], AFRICA_SMALL), P('Numidia', 'kingdom', [4.0, 34.6], NUMIDIA_BIG),
+    P('Mauretania', 'kingdom', [-5.0, 34.3], MAURETANIA), P('Macedon', 'macedon', [22.4, 40.9], MACEDON), P('Achaean & Aetolian leagues', 'greek', [22.2, 37.7], GREECE), P('Epirus', 'greek', [20.4, 39.6], EPIRUS),
+    P('Illyrians', 'peoples', [18.0, 43.2], ILLYRIA), P('Thracians', 'peoples', [26.0, 42.6], THRACE), P('Pergamon', 'kingdom', [27.2, 39.25], PERGAMON), P('Bithynia', 'kingdom', [30.6, 40.8], BITHYNIA),
+    P('Pontus', 'kingdom', [35.2, 40.7], PONTUS), P('Galatians', 'peoples', [33.1, 39.5], GALATIA), P('Cappadocia', 'kingdom', [35.6, 38.7], CAPPADOCIA),
+    P('Seleucid kingdom', 'seleucid', [35.4, 35.6], ASIA, CILICIA, SYRIA, LEVANT), P('Ptolemaic Egypt', 'ptolemaic', [29.5, 30.3], EGYPT, CYRENAICA, CYPRUS), P('Gauls', 'peoples', [2.0, 45.5], GAUL_ALL)];
+const BOII_BEATEN = [roman('Rome and its allies', ITALY, CISALPINE, SICILY, SARD_CORS, HISPANIA_1), ...after(AFTER_ZAMA.slice(1), { 'Gauls of the Po': null })];
+const APAMEA = after(BOII_BEATEN, { Pergamon: ['kingdom', [28.4, 38.8], ASIA], 'Seleucid kingdom': ['seleucid', [35.4, 35.6], CILICIA, SYRIA, LEVANT] });
+const PROVINCES = [ITALY, CISALPINE, SICILY, SARD_CORS, HISPANIA_2, AFRICA_SMALL, MACEDON, EPIRUS, GREECE, ILLYRIA];
+const AFTER_CORINTH = [roman('Roman Republic', ...PROVINCES), ...after(APAMEA.slice(1), { Carthage: null, Macedon: null, 'Achaean & Aetolian leagues': null, Epirus: null, Illyrians: null })];
+const ASIA_ROMAN = [roman('Roman Republic', ...PROVINCES, ASIA), ...after(AFTER_CORINTH.slice(1), { Pergamon: null })];
+const MARIUS = [roman('Roman Republic', ...PROVINCES, ASIA, NARBONENSIS, CILICIA), P('Numidia', 'kingdom', [4.0, 34.6], NUMIDIA_BIG), P('Mauretania', 'kingdom', [-5.0, 34.3], MAURETANIA), P('Thracians', 'peoples', [26.0, 42.6], THRACE), P('Bithynia', 'kingdom', [30.6, 40.8], BITHYNIA), P('Pontus', 'kingdom', [35.0, 40.6], PONTUS, CAPPADOCIA),
+    P('Galatians', 'peoples', [33.1, 39.5], GALATIA), P('Seleucid kingdom', 'seleucid', [36.3, 35.4], SYRIA, LEVANT), P('Ptolemaic Egypt', 'ptolemaic', [29.5, 30.3], EGYPT, CYPRUS), P('Cyrene', 'ptolemaic', [22.3, 31.3], CYRENAICA), P('Gauls', 'peoples', [1.0, 45.6], GAUL)];
+const CAESAR = [roman('Roman Republic', ...PROVINCES, ASIA, GAUL_ALL, CILICIA, CYRENAICA, BITHYNIA, PONTUS, SYRIA, LEVANT, CRETE, CYPRUS), P('Numidia', 'kingdom', [4.0, 34.6], NUMIDIA_BIG),
+    P('Mauretania', 'kingdom', [-5.0, 34.3], MAURETANIA), P('Thracians', 'peoples', [26.0, 42.6], THRACE), P('Galatia', 'kingdom', [33.1, 39.5], GALATIA), P('Cappadocia', 'kingdom', [35.6, 38.7], CAPPADOCIA), P('Ptolemaic Egypt', 'ptolemaic', [29.5, 30.3], EGYPT)];
+
 /** Eras, newest last; an era applies from its `from` year BCE down to the next era's start. */
 export const POLITICAL_ERAS = Object.freeze([
   { from: Infinity, label: 'The Mediterranean c. 300 BCE', realms: [
@@ -81,35 +108,26 @@ export const POLITICAL_ERAS = Object.freeze([
     P('Illyrians', 'peoples', [18.0, 43.2], ILLYRIA), P('Thracians', 'peoples', [26.0, 42.6], THRACE), P('Seleucid kingdom', 'seleucid', [31.0, 38.3], ASIA, CILICIA, SYRIA), P('Pergamon', 'kingdom', [27.2, 39.25], PERGAMON),
     P('Bithynia', 'kingdom', [30.6, 40.8], BITHYNIA), P('Pontus', 'kingdom', [35.2, 40.7], PONTUS), P('Ptolemaic Egypt', 'ptolemaic', [29.5, 30.3], EGYPT, CYRENAICA, CYPRUS, LEVANT),
     P('Numidians', 'peoples', [3.0, 34.8], NUMIDIA), P('Moors', 'peoples', [-5.0, 34.3], MAURETANIA), P('Iberians & Celtiberians', 'peoples', [-3.5, 41.6], [[-1.5, 40.6], [0.2, 41.3], [1.0, 42.0], [-0.5, 42.6], [-1.8, 43.0], [-6.0, 41.8], [-5.5, 38.6], [-3.8, 40.0]])] },
-  { from: 218, label: 'Hannibal’s War, 218–201 BCE', realms: [
-    P('Rome and its allies', 'rome', [14.6, 41.4], ITALY, SICILY, SARD_CORS, SPAIN_NE), P('Gauls', 'peoples', [10.0, 45.3], CISALPINE), P('Carthage', 'carthage', [9.6, 34.8], AFRICA, SPAIN_CARTHAGE),
-    P('Macedon', 'macedon', [22.4, 40.9], MACEDON), P('Greek leagues', 'greek', [22.2, 37.7], GREECE), P('Epirus', 'greek', [20.4, 39.6], EPIRUS), P('Illyrians', 'peoples', [18.0, 43.2], ILLYRIA),
-    P('Thracians', 'peoples', [26.0, 42.6], THRACE), P('Seleucid kingdom', 'seleucid', [31.0, 38.3], ASIA, CILICIA, SYRIA), P('Pergamon', 'kingdom', [27.2, 39.25], PERGAMON),
-    P('Bithynia', 'kingdom', [30.6, 40.8], BITHYNIA), P('Pontus', 'kingdom', [35.2, 40.7], PONTUS), P('Ptolemaic Egypt', 'ptolemaic', [29.5, 30.3], EGYPT, CYRENAICA, CYPRUS, LEVANT),
-    P('Numidians', 'peoples', [3.0, 34.8], NUMIDIA), P('Moors', 'peoples', [-5.0, 34.3], MAURETANIA)] },
-  { from: 200, label: 'Rome and the kingdoms, 200–147 BCE', realms: [
-    P('Rome and its allies', 'rome', [14.6, 41.4], ITALY, CISALPINE, SICILY, SARD_CORS, HISPANIA_1), P('Carthage', 'carthage', [10.0, 36.3], AFRICA_SMALL), P('Numidia', 'kingdom', [4.0, 34.6], NUMIDIA_BIG),
-    P('Mauretania', 'kingdom', [-5.0, 34.3], MAURETANIA), P('Macedon', 'macedon', [22.4, 40.9], MACEDON), P('Achaean & Aetolian leagues', 'greek', [22.2, 37.7], GREECE), P('Epirus', 'greek', [20.4, 39.6], EPIRUS),
-    P('Illyrians', 'peoples', [18.0, 43.2], ILLYRIA), P('Thracians', 'peoples', [26.0, 42.6], THRACE), P('Pergamon', 'kingdom', [28.4, 38.8], ASIA), P('Bithynia', 'kingdom', [30.6, 40.8], BITHYNIA),
-    P('Pontus', 'kingdom', [35.2, 40.7], PONTUS), P('Galatians', 'peoples', [33.1, 39.5], GALATIA), P('Cappadocia', 'kingdom', [35.6, 38.7], CAPPADOCIA),
-    P('Seleucid kingdom', 'seleucid', [35.4, 35.6], CILICIA, SYRIA, LEVANT), P('Ptolemaic Egypt', 'ptolemaic', [29.5, 30.3], EGYPT, CYRENAICA, CYPRUS), P('Gauls', 'peoples', [2.0, 45.5], GAUL_ALL)] },
-  { from: 146, label: 'The provinces after 146 BCE', realms: [
-    P('Roman Republic', 'rome', [14.6, 41.4], ITALY, CISALPINE, SICILY, SARD_CORS, HISPANIA_2, AFRICA_SMALL, MACEDON, EPIRUS, GREECE, ILLYRIA, ASIA), P('Numidia', 'kingdom', [4.0, 34.6], NUMIDIA_BIG),
-    P('Mauretania', 'kingdom', [-5.0, 34.3], MAURETANIA), P('Thracians', 'peoples', [26.0, 42.6], THRACE), P('Bithynia', 'kingdom', [30.6, 40.8], BITHYNIA), P('Pontus', 'kingdom', [35.2, 40.7], PONTUS),
-    P('Galatians', 'peoples', [33.1, 39.5], GALATIA), P('Cappadocia', 'kingdom', [35.6, 38.7], CAPPADOCIA), P('Seleucid kingdom', 'seleucid', [35.4, 35.6], CILICIA, SYRIA, LEVANT),
-    P('Ptolemaic Egypt', 'ptolemaic', [29.5, 30.3], EGYPT, CYRENAICA, CYPRUS), P('Gauls', 'peoples', [2.0, 45.5], GAUL_ALL)] },
-  { from: 121, label: 'The age of Marius and Sulla, 121–67 BCE', realms: [
-    P('Roman Republic', 'rome', [14.6, 41.4], ITALY, CISALPINE, SICILY, SARD_CORS, HISPANIA_2, AFRICA_SMALL, MACEDON, EPIRUS, GREECE, ILLYRIA, ASIA, NARBONENSIS, CILICIA, CYRENAICA, BITHYNIA),
-    P('Numidia', 'kingdom', [4.0, 34.6], NUMIDIA_BIG), P('Mauretania', 'kingdom', [-5.0, 34.3], MAURETANIA), P('Thracians', 'peoples', [26.0, 42.6], THRACE), P('Pontus', 'kingdom', [35.0, 40.6], PONTUS, CAPPADOCIA),
-    P('Galatians', 'peoples', [33.1, 39.5], GALATIA), P('Seleucid kingdom', 'seleucid', [36.3, 35.4], SYRIA, LEVANT), P('Ptolemaic Egypt', 'ptolemaic', [29.5, 30.3], EGYPT, CYPRUS), P('Gauls', 'peoples', [1.0, 45.6], GAUL)] },
+  { from: 218, label: 'Hannibal’s War, 218–212 BCE', realms: WAR_WITH_HANNIBAL },
+  // Marcellus took Syracuse in 212 (Livy 25.23–31).
+  { from: 211, label: 'Hannibal’s War, 211–201 BCE', realms: [roman('Rome and its allies', ITALY, SICILY, SARD_CORS, SPAIN_NE), ...after(WAR_WITH_HANNIBAL.slice(1), { Syracuse: null })] },
+  { from: 200, label: 'Rome and the kingdoms, 200–191 BCE', realms: AFTER_ZAMA },
+  { from: 190, label: 'The war with Antiochus, 190–189 BCE', realms: BOII_BEATEN },
+  { from: 188, label: 'After the peace of Apamea, 188–168 BCE', realms: APAMEA },
+  // Pydna and the settlement of 167: Macedon in four republics, seventy towns of Epirus plundered (Livy 45.29, 45.34).
+  { from: 167, label: 'After Pydna, 167–147 BCE', realms: after(APAMEA, { Macedon: null, 'The four Macedonian republics': ['greek', [22.4, 40.9], MACEDON], Epirus: null, 'What is left of Epirus': ['peoples', [20.4, 39.6], EPIRUS] }) },
+  { from: 146, label: 'The provinces after 146 BCE', realms: AFTER_CORINTH },
+  // Attalus III left his kingdom to Rome in 133; the province was in order by 129.
+  { from: 133, label: 'Asia is Rome’s, 133–122 BCE', realms: ASIA_ROMAN },
+  { from: 121, label: 'The age of Marius and Sulla, 121–75 BCE', realms: MARIUS },
+  { from: 74, label: 'Bithynia and Cyrene are Rome’s, 74–67 BCE', realms: [roman('Roman Republic', ...PROVINCES, ASIA, NARBONENSIS, CILICIA, CYRENAICA, BITHYNIA), ...after(MARIUS.slice(1), { Bithynia: null, Cyrene: null })] },
   { from: 66, label: 'Pompey’s settlement, 66–51 BCE', realms: [
     P('Roman Republic', 'rome', [14.6, 41.4], ITALY, CISALPINE, SICILY, SARD_CORS, HISPANIA_2, AFRICA_SMALL, MACEDON, EPIRUS, GREECE, ILLYRIA, ASIA, NARBONENSIS, CILICIA, CYRENAICA, BITHYNIA, PONTUS, SYRIA, LEVANT, CRETE, CYPRUS),
     P('Numidia', 'kingdom', [4.0, 34.6], NUMIDIA_BIG), P('Mauretania', 'kingdom', [-5.0, 34.3], MAURETANIA), P('Thracians', 'peoples', [26.0, 42.6], THRACE), P('Galatia', 'kingdom', [33.1, 39.5], GALATIA),
     P('Cappadocia', 'kingdom', [35.6, 38.7], CAPPADOCIA), P('Ptolemaic Egypt', 'ptolemaic', [29.5, 30.3], EGYPT), P('Gauls', 'peoples', [1.0, 45.6], GAUL)] },
-  { from: 50, label: 'Caesar’s Mediterranean, 50–44 BCE', realms: [
-    P('Roman Republic', 'rome', [14.6, 41.4], ITALY, CISALPINE, SICILY, SARD_CORS, HISPANIA_2, AFRICA_SMALL, NUMIDIA_BIG, MACEDON, EPIRUS, GREECE, ILLYRIA, ASIA, GAUL_ALL, CILICIA, CYRENAICA, BITHYNIA, PONTUS, SYRIA, LEVANT, CRETE, CYPRUS),
-    P('Mauretania', 'kingdom', [-5.0, 34.3], MAURETANIA), P('Thracians', 'peoples', [26.0, 42.6], THRACE), P('Galatia', 'kingdom', [33.1, 39.5], GALATIA), P('Cappadocia', 'kingdom', [35.6, 38.7], CAPPADOCIA),
-    P('Ptolemaic Egypt', 'ptolemaic', [29.5, 30.3], EGYPT)] },
+  { from: 50, label: 'Caesar’s Mediterranean, 50–47 BCE', realms: CAESAR },
+  // After Thapsus Caesar made Numidia a province (Bell. Afr. 97).
+  { from: 46, label: 'Caesar’s Mediterranean, from 46 BCE', realms: [roman('Roman Republic', ...CAESAR[0].polys, NUMIDIA_BIG), ...after(CAESAR.slice(1), { Numidia: null })] },
 ]);
 
 /** The political era for a year BCE. */

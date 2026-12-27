@@ -6,7 +6,8 @@ import { dayText } from '../civil-calendar.js';
 import { changeGroupWealth, reconcileSociety, splitTenantFamily, publishSociety } from '../society.js';
 import { REALM_PETITIONS } from '../realm.js';
 import { WORLD_PETITIONS } from '../settlement-world.js';
-import { AFFAIRS, CONSTITUTION_REVISION, HOUSE, YEAR, affairs, councilId, dutiesNow, fit, governed, holdersOf, inTown, isOffice, many, nameOf, officeDef, officesOf, ownerName, personOf, phaseOf, recordFor, recordOf, rights, settles, theTitle, titleIn, titleOf, voters, whoDecides, withArticle, yearNow, you, yourOffices } from './state.js';
+import { patronDies } from '../settlement-story.js';
+import { AFFAIRS, CONSTITUTION_REVISION, HOUSE, YEAR, affairs, bodyDef, councilId, dutiesNow, fit, governed, holdersOf, inTown, isOffice, many, nameOf, officeDef, officesOf, ownerName, personOf, phaseOf, recordFor, recordOf, rights, settles, theTitle, titleIn, titleOf, voters, whoDecides, withArticle, yearNow, you, yourOffices } from './state.js';
 import { changeTie, nameFarms, obligationsDay, owe, peopleYear, seedPeople, syncHouse, syncRivals, tie } from './people.js';
 import { PURPOSES, poorFood, standing } from './purposes.js';
 import { affairOf, ask, oathIssue, block, bridge, byFamily, carry, decreesDay, gate, left, no, openDecrees, proposalIssue, propose } from './decrees.js';
@@ -123,9 +124,14 @@ export function beginPolity(w, options, base) {
 const welcome = (w, ctx) => { const kind = 'caller-boy', scene = MATTERS[kind].ready(w, kind); if (scene) open(w, kind, {}, ctx, scene); };
 /** What last year's magistrates left in force: somebody already pays the clerks and collects the rents. */
 function openingDecrees(w) {
-  for (const id of ['running', 'rents', 'measures']) { const p = PURPOSES[id], a = affairs(w)[p.affair]; if (!a.decide.length || !a.carryOut.length) continue; w.constitution.decrees.push({ id: w.constitution.nextDecree++, caseId: null, affair: p.affair, proposer: actor(w, a.propose) ?? you(w), decidedBy: [...a.decide], terms: { purpose: id, place: null, limit: 0, used: 0 }, budget: Math.floor(p.budget / 2), spent: 0, until: 120 + 30 * w.constitution.nextDecree, closed: false, fund: 'public', rebate: 0 }); }
+  for (const id of ['running', 'rents', 'measures']) { const p = PURPOSES[id], a = affairs(w)[p.affair]; if (!a.decide.length || !a.carryOut.length) continue; w.constitution.decrees.push({ id: w.constitution.nextDecree++, caseId: null, affair: p.affair, proposer: lastYear(w, a), decidedBy: [...a.decide], terms: { purpose: id, place: null, limit: 0, used: 0 }, budget: Math.floor(p.budget / 2), spent: 0, until: 120 + 30 * w.constitution.nextDecree, closed: false, fund: 'public', rebate: 0 }); }
 }
-const actor = (w, ids) => ids.filter(id => isOffice(w, id)).flatMap(id => holdersOf(w, id)).map(h => h.holder)[0] ?? null;
+/** Who brought them: not you, who have just come in, but another holder of the right, or the best known man of the body that has it. */
+function lastYear(w, { propose, decide, carryOut }) {
+  const others = w.people.filter(p => p.household !== HOUSE && p.sex === 'm' && !p.roles.includes('household')).sort((a, b) => b.standing - a.standing || a.id.localeCompare(b.id)), of = role => others.find(p => p.roles.includes(role))?.id;
+  for (const id of [...propose, ...decide, ...carryOut]) { const who = isOffice(w, id) ? holdersOf(w, id).find(h => h.holder !== you(w))?.holder : of({ council: 'council', assembly: 'broker', meeting: 'broker' }[bodyDef(w, id).kind]); if (who) return who; }
+  return others[0].id;
+}
 /** Townspeople for the first day, by the record, spread over the four strata as they stand. */
 export function scaleTown(w, options, content) {
   if (!Object.hasOwn(options, 'constitutionRevision')) return; const rec = recordFor(options, w.startYearBCE, content); if (!rec) return;
@@ -155,7 +161,7 @@ function dayOf(w, base) {
   const ctx = context(w, base), g = w.constitution, doy = w.day % YEAR; if (w.fate.over) { publish(w); return; }
   mourn(w, syncHouse(w), ctx); if (w.day % 30 === 1) syncRivals(w);
   if (g.auditDue !== null && w.day > g.auditDue) g.auditDue = null;
-  raidsDay(w, ctx); deskDay(w, ctx); rivalsDay(w, ctx); decreesDay(w, ctx); officesDay(w, ctx); obligationsDay(w, ctx);
+  patronDies(w, ctx, 1); raidsDay(w, ctx); deskDay(w, ctx); rivalsDay(w, ctx); decreesDay(w, ctx); officesDay(w, ctx); obligationsDay(w, ctx);
   contractsDay(w, ctx); billetsDay(w, ctx); receiptsDay(w, ctx); audienceDay(w, ctx); referredDay(w, ctx); merchantsDay(w, ctx); estateDay(w, ctx); musterDay(w, ctx); sidesDay(w, ctx); sacredDay(w, ctx);
   shipsDay(w, ctx); if (w.day % 8 === 0) { marketDay(w); dealersDay(w); }
   if (doy === harvestDay(w)) countryHarvest(w, ctx);

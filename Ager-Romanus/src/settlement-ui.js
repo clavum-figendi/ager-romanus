@@ -18,7 +18,7 @@ export function housingLens(w,kind) {
   const sites=serviceSites(w),defs=getBuildings(w);
   return sites.houses.map(t=>{
     const level=t.building.level;
-    if(kind==='thirsty')return {id:t.id,color:sites.carried?.has(t.id)?'#d2ac47':nearWater(t,sites.water,defs)?'#227f93':'#c03927'};
+    if(kind==='thirsty')return {id:t.id,color:sites.carried?.has(t.id)?'#d2ac47':(sites.reached?sites.reached.has(t.id):nearWater(t,sites.water,defs))?'#227f93':'#c03927'};
     const next=houseOutlook(w,t,sites).level;
     return {id:t.id,color:next<level?'#c03927':level===4?'#2f6f9a':next>level?'#4f9f62':'#d2ac47'};
   });

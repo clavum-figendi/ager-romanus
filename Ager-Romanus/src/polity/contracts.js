@@ -1,6 +1,7 @@
 // Public works are let, not run. The town calls for bids, two or three known men name a price and a time, half is paid
 // when the work begins and half when it is approved. The form follows the wall contract of Puteoli, 105 BCE; the men and
 // their figures are invented. The same steps serve every magistrate.
+import { approve } from '../inscriptions.js';
 import { roll } from '../kernel.js';
 import { dayText } from '../civil-calendar.js';
 import { getBuildings } from '../content.js';
@@ -75,7 +76,7 @@ export function settle(w, x, share, ctx) {
   const d = decreeOf(w, x), rest = x.price - x.paid, due = Math.floor(rest * share / 100), paid = Math.min(w.treasury, due); w.treasury -= paid; x.paid += paid; w.cohorts[2].wealth += Math.floor(paid / 2);
   if (d) put(d, paid - rest);
   const man = personOf(w, x.man); if (paid < due && man) { changeTie(man, personOf(w, x.by)?.household, -15); ctx.report('economy', `${man.name} is not paid in full`, `The chest is ${due - paid} coins short of what was promised him.`, 'significant'); }
-  x.state = 'done'; if (x.flaw) x.cracks = w.day + 200 + roll(w, 'cracks', x.id, 300);
+  x.state = 'done'; approve(w, x); if (x.flaw) x.cracks = w.day + 200 + roll(w, 'cracks', x.id, 300);
 }
 /** He mends it at his own cost, and shows it again. */
 export function sendBack(w, x) { const t = w.map.tiles[x.tile], sound = !x.flaw; x.flaw = false; x.state = 'mending'; x.due = w.day + 24; if (t.building) t.building.condition = 100; return sound; }

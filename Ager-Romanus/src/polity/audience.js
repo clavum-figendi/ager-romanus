@@ -35,6 +35,8 @@ const GRANT = Object.freeze({
   settlers(w) { w.constitution.arrivals.country += 60; w.constitution.arrivals.town += 20; return 'Eighty families may be enrolled. Three men will be named to bring them.'; },
   men(w) { halveService(w); w.constitution.service = fit(w.constitution.service + 6, 0, 100); return 'Half the men may go home for this year.'; },
   grain(w) { const q = 600; w.grain += q; w.stats.grainLedger.imports += q; return `${q} measures of Sicilian grain are assigned to you from the ships at Puteoli.`; },
+  funds(w) { w.treasury += 500; return '500 coins are paid out from the treasury in the temple of Saturn, for the town’s public works, and written down there twice.'; },
+  guard(w) { w.settlement.realm.reliefUntil = w.day + 60; return 'A praetor is to send you a cohort for sixty days.'; },
   honour(w) { w.settlement.realm.rome.influence = fit(w.settlement.realm.rome.influence + 8, 0, 100); return 'It is decreed that the town has acted well, and the words are to be cut in bronze.'; },
 });
 /** Does what the senate decreed, and counts the hands of the town again. */

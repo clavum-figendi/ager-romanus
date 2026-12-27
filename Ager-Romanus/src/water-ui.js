@@ -1,5 +1,6 @@
 import scene from './water-art.js';
 import {waterPlan} from './water-plan.js';
+import {waterOf,waterText} from './water-measure.js';
 import {waterMap} from './water-map.js';
 import {waterNotes} from './water-notes.js';
 import {getBuildings} from './content.js';
@@ -30,7 +31,7 @@ export function openWater(body,w,state,issue,town){
  body.innerHTML=`<section class="fo ws">
  <header style="background-image:linear-gradient(90deg,#08272cea,transparent 65%),url(${scene})">
  <small>${e(town)} · ${e(w.weather)} season</small>
- <b>${region}</b><span>${n} of ${count} homes supplied · ${p.dry.length} beyond reach</span>
+ <b>${region}</b><span>${w.constitution ? e(waterText(waterOf(w))) : `${n} of ${count} homes supplied · ${p.dry.length} beyond reach`}</span>
  </header>
  <div class="fo-layout">
  <div class="fo-desk">

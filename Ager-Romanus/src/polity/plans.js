@@ -2,28 +2,35 @@
 // already and only wants mending; and where a street is missing. The magistrates follow him, and he lays it before you.
 import { getBuildings } from '../content.js';
 import { functioning } from '../built.js';
-import { reachOf, serviceGroup } from '../settlement-catalog.js';
+import { ONCE, hasOne, reachOf, serviceGroup } from '../settlement-catalog.js';
 import { missingStreet } from '../transport-graph.js';
+import { openContracts } from './contracts.js';
 import { yearNow } from './state.js';
 
 const away = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
 const NEVER = new Set(['road', 'bridge', 'arch', 'ludus', 'necropolis']);         // these are for somebody to place by hand
+/** A crossroads shrine belongs to a neighbourhood, not to a house. */
+const NEIGHBOURS = 3;
 const houses = w => { const defs = getBuildings(w); return w.map.tiles.filter(t => functioning(t) && defs[t.building.type]?.role === 'housing'); };
 /**
  * Up to three kinds of building for the wanted roles, what the town has not got first and the cheapest first, each with the
  * public plots near the forum: those from which most houses gain what they lack, and the nearest where that makes no difference.
  */
 export function sites(w, roles, coins, promised = new Set()) {
-  const defs = getBuildings(w), standing = Map.groupBy(w.map.tiles.filter(t => t.building), t => t.building.type), homes = houses(w), centre = w.map.tiles.find(t => t.building?.type === 'forum') ?? w.map.tiles[Math.floor(w.map.tiles.length / 2)];
+  const defs = getBuildings(w), tendered = new Map(openContracts(w).map(x => [x.tile, x.building])), kindOn = t => t.building?.type ?? tendered.get(t.id), standing = Map.groupBy(w.map.tiles.filter(kindOn), kindOn), homes = houses(w), centre = w.map.tiles.find(t => t.building?.type === 'forum') ?? w.map.tiles[Math.floor(w.map.tiles.length / 2)];
   /** The houses that have no work of this kind within reach, or null where houses are not what it is for. */
   const without = building => {
     const group = reachOf(defs[building]) && serviceGroup(defs[building].role); if (!group) return null;
-    const there = w.map.tiles.filter(t => functioning(t) && group.includes(defs[t.building.type]?.role)); return homes.filter(h => !there.some(t => away(t, h) <= reachOf(defs[t.building.type])));
+    const there = w.map.tiles.filter(t => group.includes(defs[kindOn(t)]?.role)); return homes.filter(h => !there.some(t => away(t, h) <= reachOf(defs[kindOn(t)])));
   };
   const types = Object.keys(defs).filter(k => defs[k].placeable && !NEVER.has(k) && roles.includes(defs[k].role) && defs[k].cost <= coins && !(yearNow(w) > defs[k].fromYearBCE)).map(building => ({ building, bare: without(building), have: standing.get(building)?.length ?? 0 }))
-    .filter(x => x.have <= w.population / 400 || x.bare?.length).sort((a, b) => !!a.have - !!b.have || defs[a.building].cost - defs[b.building].cost || a.building.localeCompare(b.building)).slice(0, 3);
+    .filter(x => ONCE.includes(x.building) ? !x.have && !hasOne(w, x.building) : x.bare ? x.bare.length : x.have <= w.population / 400).sort((a, b) => !!a.have - !!b.have || defs[a.building].cost - defs[b.building].cost || a.building.localeCompare(b.building));
   const plots = w.map.tiles.filter(t => t.owner === 'public' && !t.building && !t.road && !promised.has(t.id) && away(t, centre) < 14).sort((a, b) => Math.hypot(a.x - centre.x, a.y - centre.y) - Math.hypot(b.x - centre.x, b.y - centre.y) || a.id - b.id).slice(0, 120);
-  return types.map(({ building, bare }) => ({ building, plots: plots.map(t => ({ tile: t.id, served: bare ? bare.filter(h => away(t, h) <= reachOf(defs[building])).length : 0 })).sort((a, b) => b.served - a.served) }));
+  // One need, one building: a work for the houses goes where some lack it, and never within reach of another of its kind.
+  return types.map(({ building, bare }) => {
+    const reach = reachOf(defs[building]), least = defs[building].role === 'shrine' ? NEIGHBOURS : 1, same = standing.get(building) ?? [];
+    return { building, plots: plots.map(t => ({ tile: t.id, served: bare ? bare.filter(h => away(t, h) <= reach).length : 0 })).filter(p => !bare || p.served >= least && !same.some(t => away(t, w.map.tiles[p.tile]) <= reach)).sort((a, b) => b.served - a.served) };
+  }).filter(x => x.plots.length).slice(0, 3);
 }
 /** The public building of these roles that is in the worst repair, if it is worth sending for a mason. */
 export const mendable = (w, roles, below = 85) => { const defs = getBuildings(w); return w.map.tiles.filter(t => t.building && t.owner === 'public' && !t.building.private && t.building.progress === 100 && t.building.condition < below && defs[t.building.type]?.placeable && roles.includes(defs[t.building.type].role)).sort((a, b) => a.building.condition - b.building.condition || a.id - b.id)[0] ?? null; };

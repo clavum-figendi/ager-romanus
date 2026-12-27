@@ -208,8 +208,10 @@ export function furnishYard(put,tile,role,x,y,z,shopfront=false,detailed=true){
 // Red stores building shade, green trampled earth. One map shades grass, fields and streets, so a
 // gate's shadow crosses the edge of the road continuously.
 const SHADOW_SHAPES=/^(roman_house_|rome_|box$|pediment$|tuscanColumn$|column$)/,NO_SHADOW=/^(earth|artRoad|artRoadPaved|forum-court|flame|ghost)$/;
+/** Pixels for each parcel of the ground's shading: at 2048 across nobody could tell it from 4096. */
+export const groundPixels=map=>Math.min(24,2048/Math.max(map.width,map.height));
 export function townGroundMap(canvas,map,definitions,batches,ground){
- const pixels=Math.min(24,2048/Math.max(map.width,map.height));
+ const pixels=groundPixels(map);
  canvas.width=Math.ceil(map.width*pixels);canvas.height=Math.ceil(map.height*pixels);
  const ctx=canvas.getContext('2d',{willReadFrequently:true});
  ctx.fillStyle='#000';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.scale(pixels,pixels);ctx.globalCompositeOperation='lighter';

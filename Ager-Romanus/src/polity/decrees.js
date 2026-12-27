@@ -209,17 +209,18 @@ const EXACT = Object.freeze({
 const PRIVATE = new Set(['visit.go', 'visit.act', 'furrow', 'field']);
 /** On a journey: what you do for your house, and what you do for the town. */
 const ABROAD = Object.freeze({ cargo: 'market', gift: 'spend', capitol: 'spend' });
-const paidByFamily = c => PRIVATE.has(c.type) && !(c.type === 'visit.act' && ABROAD[c.act]) || c.type === 'realm.rome' && ['gift', 'envoy'].includes(c.act) || c.type === 'governance.comitia' && c.fund === 'family';
+const paidByFamily = c => PRIVATE.has(c.type) && !(c.type === 'visit.act' && ABROAD[c.act]) || c.type === 'realm.rome' && c.act === 'gift' || c.type === 'governance.comitia' && c.fund === 'family';
 /** What a town may do with its neighbours without the senate: a present, a road, a loan of grain, terms for the market, a common festival. Boundaries between towns were settled by Rome (Livy 45.13; the judgment of the Minucii at Genua, 117, ILLRP 517). */
 const NEIGHBOURLY = Object.freeze({ gift: 'spend', road: 'works', aid: 'market', commerce: 'market', sanctuary: 'rites', boundary: 'foreign' });
-const WARLIKE = new Set(['war', 'peace', 'alliance', 'raid', 'demand']);
+/** What another people owes, and every treaty with it, belongs to war, peace and envoys. */
+const WARLIKE = new Set(['war', 'peace', 'alliance', 'raid', 'demand', 'dues-light', 'dues-custom', 'dues-heavy', 'works']);
 export function affairOf(w, c) {
   // Whoever stands in the line commands nobody, and needs no right to be there.
   if (c.type === 'battle.fight' && fromTheLine(w)) return null;
   if (c.type === 'errand') return affairOf(w, c.command);
   if (c.type === 'realm.people') return WARLIKE.has(c.act) ? 'foreign' : 'market';
   if (c.type === 'visit.act') return ABROAD[c.act] ?? null;
-  if (c.type === 'realm.rome') return c.act === 'sanction' ? 'foreign' : null;
+  if (c.type === 'realm.rome') return c.act === 'envoy' ? 'spend' : null;
   if (c.type === 'diplomacy') return NEIGHBOURLY[c.action];
   if (c.type === 'society.negotiate') return NEIGHBOURLY[c.policy];
   // A household, a burial club and a country shrine keep their own days at their own cost; the town’s gathering is the town’s.
@@ -229,7 +230,7 @@ export function affairOf(w, c) {
   if (c.type === 'governance.comitia') return c.fund === 'family' ? null : 'spend';
   return EXACT[c.type] ?? null;
 }
-const purposeOf = (w, c) => c.type === 'build' ? purposeOfWork(w, c.building) : c.type === 'release' || c.type === 'society.charity' ? 'store' : ['import', 'convoy', 'civic.contract', 'civic.bid'].includes(c.type) ? 'purchase' : null;
+const purposeOf = (w, c) => c.type === 'errand' ? purposeOf(w, c.command) : c.type === 'realm.rome' ? 'embassy' : c.type === 'build' ? purposeOfWork(w, c.building) : c.type === 'release' || c.type === 'society.charity' ? 'store' : ['import', 'convoy', 'civic.contract', 'civic.bid'].includes(c.type) ? 'purchase' : null;
 const POWERS = ['construct', 'spend', 'tax', 'trade', 'ritual', 'levy'];
 /** Runs something with the powers of an office for its own affair and nothing beyond it. */
 function empowered(w, run) { const kept = w.authority; w.authority = Object.fromEntries(POWERS.map(k => [k, true])); try { return run(); } finally { w.authority = kept; } }
@@ -248,7 +249,7 @@ export function byFamily(w, ctx, run) {
 export function decreeFor(w, c, affair) {
   const list = openDecrees(w, affair), want = purposeOf(w, c), exact = list.find(d => d.terms.purpose === want && (d.fund === 'public' || left(d).coins > 0 || !d.budget));
   // Works and the store need a decree that names them; money for one purpose does not open the other.
-  if (want === 'store' || want && affair === 'works') return exact ?? null;
+  if (want === 'store' || want === 'embassy' || want && affair === 'works') return exact ?? null;
   return exact ?? list.find(d => d.fund === 'public') ?? (affair === 'market' || affair === 'alarm' || affair === 'rites' ? openDecrees(w, 'spend', 'running')[0] : null) ?? null;
 }
 const FREE = new Set(['construction.set', 'construction.cancel', 'civic.watch', 'conserve', 'settlement.exports', 'settlement.transhumance', 'society.resolveDispute', 'civic.answer', 'civic.case', 'realm.sacra', 'realm.dedicate', 'society.calendar', 'battle.fight', 'battle.pursue', 'settlement.sally']);
@@ -264,6 +265,8 @@ function ownBargain(w, c) {
 export function gate(w, person, c, core, ctx) {
   if (c.type === 'tax') return no('TAX', 'There is no standing tax. Money comes from rents, dues, fines and contracts; a special levy needs a decree.');
   if (c.type === 'ration') return no('NO_DECREE', 'There is no standing ration. A decree can open the store for a stated amount and time.');
+  // Nobody draws men, money or grain from Rome by a letter of his own: the senate hears envoys who bring the town's words.
+  const sent = c.type === 'errand' ? c.command : c; if (sent.type === 'realm.rome' && !['gift', 'envoy'].includes(sent.act)) return no('ENVOYS', `Only the senate gives that, and it hears envoys who carry the town’s letters. ${upper(whoDecides(w, 'spend'))} must agree to send them first.`);
   // The right is the principal's; whoever acts for him must be on the spot.
   const affair = affairOf(w, c), family = paidByFamily(c), here = inTown(w, ctx.proxy ?? person);
   if (affair === null) {

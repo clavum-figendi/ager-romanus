@@ -1,5 +1,7 @@
 import { foodSummary } from './food-summary.js';
+import { aimsOf } from './aims.js';
 import { campaignGoals } from './lessons.js';
+import { recordOf } from './polity/state.js';
 
 export const promiseDeadline = w => (campaignGoals(w)?.years ?? 0) * 360;
 export const promiseReward = 6, promisePenalty = 9;
@@ -42,9 +44,11 @@ export const mandates = {
   'lugdunum-43': ['A city at the confluence', ['Settle both banks','homes',4,'works',15], ['Broker river trade','sold',300,'received',1800]],
 };
 
+/** The question of a town and its two ways: a governed town’s are those of its own year (aims.js), unless its house once gave its word on the older ones. */
+export const mandateOf = w => w.constitution && !w.promise?.pledge ? aimsOf(recordOf(w).id) : mandates[w.options.scenario];
 export function pledgeStatus(w, choice) {
   const values = w.promise?.pledge === choice ? w.promise.values : null;
-  const path = mandates[w.options.scenario]?.[choice];
+  const path = mandateOf(w)?.[choice];
   if (!path || ![1,2].includes(choice)) return null;
   const [name, a, x, b, y] = path;
   const targets = [[a,x],[b,y]].map(([key,target], i) => {
