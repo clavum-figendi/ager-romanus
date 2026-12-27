@@ -48,17 +48,8 @@ export function travelPoint(points,fraction){
  }
  return points.at(-1);
 }
-export function labelSpot(m,w,taken,width,height,priority) {
- const dy=m.hitHeight/2+3,s=m.hitWidth/2+4;
- for(let row=0;row<=(priority?7:0);row++){
-  for(const [x,y] of [[m.x-w/2,m.y+dy+row*24],[m.x-w/2,m.y-dy-23-row*24],[m.x+s,m.y-11+row*24],[m.x-s-w,m.y-11-row*24]]){
-   const box=[x,y,x+w,y+23];
-   if(x<3||x+w>width-3||y<50||y+23>height-30||taken.some(b=>overlaps(b,box)))continue;
-   taken.push(box);return {x,y,w,h:23};
-  }
- }
- return null;
-}
+import {labelSpot,traceCourse} from './landscape-engine.js';
+export {labelSpot};
 // A hand-drawn river course that stops short of the shore is carried on to it when the sea lies within a few miles.
 function toSea(course){
  const [ax,ay]=course.at(-2),[bx,by]=course.at(-1),length=Math.hypot(bx-ax,by-ay)||1,land=landBetween(by-.2,by+.2);
@@ -81,21 +72,9 @@ function gridCourse(from,to,{land,lakes,sea,bounds,relief}){
  // The costs here only shape the ink. Carrier tariffs are authoritative.
  const height=!sea&&relief?Float32Array.from(ok,(valid,i)=>valid?relief.sample(...at(i)):0):null;
  const km=cell*111.32,cos=Math.cos((s+n)*Math.PI/360);
- const cost=new Float64Array(N).fill(Infinity),prev=new Int32Array(N).fill(-1),heap=[];
- const push=(i,c)=>{heap.push([c,i]);let k=heap.length-1;while(k){const u=(k-1)>>1;if(heap[u][0]<=heap[k][0])break;[heap[u],heap[k]]=[heap[k],heap[u]];k=u;}};
- const pop=()=>{const top=heap[0],last=heap.pop();if(heap.length){heap[0]=last;let k=0;for(;;){const l=2*k+1,r=l+1;let m=k;if(l<heap.length&&heap[l][0]<heap[m][0])m=l;if(r<heap.length&&heap[r][0]<heap[m][0])m=r;if(m===k)break;[heap[m],heap[k]]=[heap[k],heap[m]];k=m;}}return top;};
- for(const i of starts){const [x,y]=at(i),c=Math.hypot(x-from[0],y-from[1])/cell;cost[i]=c;push(i,c);}
- let end=-1;
- while(heap.length){const [c,i]=pop();if(c>cost[i])continue;if(goals.has(i)){end=i;break;}const x=i%cols,y=Math.floor(i/cols);
-  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=cols||ny>=rows)continue;const j=ny*cols+nx;
-   if(!ok[j])continue;
-   const distance=Math.hypot(dx*cos,dy);
-   const grade=height?Math.abs(height[j]-height[i])/(1000*distance*km):0;
-   const d=c+distance*(1+140*grade*grade);
-   if(d<cost[j]){cost[j]=d;prev[j]=i;push(j,d);}}}
- if(end<0)return null;
- const cells=[];for(let i=end;i>=0;i=prev[i])cells.push(at(i));cells.reverse();
- const step=Math.max(1,Math.round(cells.length/14));return [from,...cells.filter((_,k)=>k%step===0),cells.at(-1),to];
+ const path=traceCourse(ok,cols,goals,starts,at,from,cell,km,cos,height);
+ if(path)path.push(to);
+ return path;
 }
 export class RegionalView extends AtlasView{
  constructor(canvas,options={}){

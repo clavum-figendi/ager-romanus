@@ -1,3 +1,4 @@
+import {endpoint} from './region-engine.js';
 // Trusted-LAN prototype only. Default listener is loopback, never public.
 import {createServer} from 'node:http';
 import {open} from 'node:fs/promises';
@@ -67,25 +68,20 @@ export function createCampaignHttpServer({campaign=new CampaignServer(), allowed
       const url = new URL(req.url,'http://127.0.0.1');
       if (url.search) return send(res,400,fail('URL','Query parameters, including query-string credentials, are not accepted'),true);
       const token = /^Bearer ([a-f0-9]{64})$/.exec(req.headers.authorization ?? '')?.[1];
-      if (req.method === 'GET' && url.pathname === '/hello') return send(res,200,{ok:true,...campaign.compatibility(),minAdministrations:2,maxAdministrations:8,scope:'trusted-lan-regional'});
-      if (req.method === 'GET' && url.pathname === '/state') {
-        const result = campaign.view(token); return send(res,statusFor(result),result);
+      const route=endpoint(req.method,url.pathname);
+      if(!route)return send(res,404,fail('NOT_FOUND','Unknown API route'),true);
+      const {method}=route;
+      if(method==='hello')return send(res,200,{ok:true,...campaign.compatibility(),minAdministrations:2,maxAdministrations:8,scope:'trusted-lan-regional'});
+      if(req.method==='GET'){
+        const result=campaign[method](token);
+        return send(res,statusFor(result),result);
       }
-      if (req.method === 'GET' && url.pathname === '/save') {
-        const result = campaign.save(token); return send(res,statusFor(result),result);
+      if(route.authenticated){
+        const auth=campaign.authorization(token);
+        if(!auth.ok)return send(res,401,auth,true);
+        if(route.host&&!auth.own.host)return send(res,403,fail('HOST_ONLY','Only the host may perform this operation'),true);
       }
-      if (req.method === 'GET' && url.pathname === '/replay') {
-        const result = campaign.exportReplay(token); return send(res,statusFor(result),result);
-      }
-      const methods = new Map([['/join','join'],['/reconnect','reconnect'],['/heartbeat','heartbeat'],['/disconnect','disconnect'],['/routine','routine'],['/route-policy','routePolicy'],['/command','command'],['/trade/propose','propose'],['/trade/accept','accept'],['/trade/cancel','cancel'],['/advance','advance'],['/clock','clock'],['/load','load']]);
-      if (req.method !== 'POST' || !methods.has(url.pathname)) return send(res,404,fail('NOT_FOUND','Unknown API route'),true);
-      if (url.pathname !== '/join') {
-        const auth = campaign.authorization(token);
-        if (!auth.ok) return send(res,401,auth,true);
-        if (['/advance','/clock','/load'].includes(url.pathname) && !auth.own.host) return send(res,403,fail('HOST_ONLY','Only the host may perform this operation'),true);
-      }
-      const body = await readBody(req,url.pathname === '/load' ? 20000000 : 16384);
-      const method = methods.get(url.pathname);
+      const body=await readBody(req,route.limit);
       const result = method === 'join' ? campaign.join(body) : campaign[method](token,body);
       send(res,statusFor(result),result);
     } catch (error) {

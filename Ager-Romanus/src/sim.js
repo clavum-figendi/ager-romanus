@@ -1,3 +1,4 @@
+import {economy} from './economy-engine.js';
 import {civicCore,civicEngine} from './civic-engine.js';
 import {agree} from './number-words.js';
 import { roofState, waterState } from './river.js';
@@ -735,19 +736,10 @@ function arrival(w,e) {
 }
 function weather(w) {
  const year=Math.floor(w.day/360),anomaly=roll(w,'climate',year,61)-30;
- w.climateMemory=clamp(Math.trunc((w.climateMemory*2+anomaly)/3),-25,25);
- const bias=climateBias(w);
- // A drought or a wet year is a departure from what the country is used to: dry country has them oftener, not every year.
- // Rules before settlement-v6 keep their reckoning, where a dry climate was a drought every year.
- if(settlementLevel(w)>=6){
-  const lean=Math.sign(bias)*-4;
-  w.weather=w.climateMemory<=lean-10?'dry':w.climateMemory>=lean+10?'rain':'fair';
-  w.harvestForecast=clamp(100+w.climateMemory+bias-(w.weather==='dry'?12:0),40,125);
- }else{
-  w.harvestForecast=clamp(100+w.climateMemory+bias,40,125);
-  w.weather=w.harvestForecast<82?'dry':w.harvestForecast>112?'rain':'fair';
- }
- if(roll(w,'storm',year,11)===0&&w.weather!=='dry') w.weather='storm';
+ w.climateMemory=economy.climate_memory(w.climateMemory,anomaly);
+ const result=economy.season_weather(w.climateMemory,climateBias(w),settlementLevel(w)>=6,roll(w,'storm',year,11)===0);
+ w.harvestForecast=result&255;
+ w.weather=['fair','dry','rain','storm'][result>>8];
  report(w,'agriculture',w.weather==='dry'?'A dry growing season':'The growing season', 'Farmers estimate a '+w.harvestForecast+'% harvest. This is a regional outlook and may change.',w.weather==='dry'?'significant':'info');
  schedule(w,(year+1)*360+1,1,'weather');
 }
@@ -755,7 +747,7 @@ function harvest(w,regionalEconomy=true) {
  const {total,tax,labor}=harvestCrops(w);
  w.stats.harvestHistory.push({day:w.day,quantity:total,forecast:w.harvestForecast,labor});if(w.stats.harvestHistory.length>120) w.stats.harvestHistory.shift();
  for(const n of regionalEconomy?w.neighbors:[]) {
-  const q=Math.floor(n.population*9*w.harvestForecast/100);n.grain+=q;w.stats.regionalProduced+=q;n.price=clamp(180-Math.floor(n.grain/150),75,240);
+  const q=economy.harvest(n.population,w.harvestForecast);n.grain+=q;w.stats.regionalProduced+=q;n.price=economy.neighbor_price(n.grain);
  }
  const larder=larderNote(w);
  report(w,'agriculture','Harvest gathered',total+' grain from twenty estates; '+tax+' paid into the civic reserve. Labor available: '+labor+'%.'+larder.text,larder.short?'urgent':total<15000?'significant':'info');
@@ -851,9 +843,9 @@ function maintenance(w) {
  const paid=w.treasury>=upkeep;
  if(paid) {w.treasury-=upkeep;w.stats.maintenancePaid+=upkeep;}
  for(const t of builtTiles(w)) if(t.building.progress===100) {
-  const b=t.building;b.condition=clamp(b.condition+(t.owner==='private'?1:paid?2:-2),0,100);
+  const b=t.building;b.condition=economy.condition(b.condition,t.owner==='private',paid,false);
  }
- for(const r of w.routes) r.condition=clamp(r.condition+(paid?1:-1),10,100);
+ for(const r of w.routes) r.condition=economy.condition(r.condition,false,paid,true);
  if(!paid&&w.day%90===0) report(w,'construction','Maintenance deferred','Without coin for repairs public structures and trade roads are deteriorating.','significant');
 }
 /** Under a constitution a raid is always put to those who must decide, however much else is waiting. */
@@ -992,8 +984,8 @@ function boundary(w) {
 }
 function hazard(w) {
  const water=complete(w,'well'),care=complete(w,'clinic'),watch=complete(w,'firewatch');
- const risk=(w.weather==='dry'?35:18)+(water?0:30)+(w.population>w.housing?15:0);
- if(roll(w,'hazard',w.day,100)<risk) {
+ if(economy.hazard(w.weather==='dry',!!water,w.population>w.housing,roll(w,'hazard',w.day,100))) {
+  const damage=economy.damage(!!water,!!watch,!!care);
   w.stats.hazards++;
   if(roofState(w)==='rain'||roofState(w)==='storm') {
    const lost=Math.min(w.grain,Math.floor(w.grain/30));w.grain-=lost;w.stats.losses+=lost;w.stats.grainLedger.losses+=lost;
@@ -1002,29 +994,27 @@ function hazard(w) {
   } else if(roll(w,'hazard-kind',w.day,2)===0) {
    const homes=w.map.tiles.filter(t=>t.building?.type==='housing');
    if(hasSpatialFire(w)){if(homes.length)ignite(w,homes[roll(w,'fire-home',w.day,homes.length)].id,fireCtx(w));schedule(w,w.day+90,5,'hazard');return;}
-   if(homes.length) {const t=homes[roll(w,'fire-home',w.day,homes.length)];t.building.condition=Math.max(0,t.building.condition-(watch?8:water?20:40));}
-   const lost=Math.min(w.grain,watch?5:25);w.grain-=lost;w.stats.losses+=lost;w.stats.grainLedger.losses+=lost;
+   if(homes.length) {const t=homes[roll(w,'fire-home',w.day,homes.length)];t.building.condition=Math.max(0,t.building.condition-(damage&255));}
+   const lost=Math.min(w.grain,damage>>16);w.grain-=lost;w.stats.losses+=lost;w.stats.grainLedger.losses+=lost;
    report(w,'environment','Fire in a courtyard',water?'A nearby well limits the damage, but repairs will be needed.':'Dry timber and distant water allow flames to damage a home.','significant');
   } else {
-   for(const c of w.cohorts) c.health=Math.max(10,c.health-(care?3:water?7:14));
+   for(const c of w.cohorts) c.health=Math.max(10,c.health-((damage>>8)&255));
    report(w,'population','Fever among households',care?'Charitable care limits illness.':'Food stress, crowding and water access shape recovery; a care house could limit harm.','significant');
   }
  }
  schedule(w,w.day+90,5,'hazard');
 }
 function month(w,regionalEconomy=true) {
- const stock=privateStock(w),demand=w.population*36;
- const target=clamp(70+Math.floor(demand*65/Math.max(2000,stock+3500)),85,400);
- const old=w.price;w.price=Math.floor((w.price+target)/2);
+ const old=w.price;w.price=economy.market_price(w.population,privateStock(w),old);
  if(w.price>180&&old<=180) report(w,'economy','Grain is becoming dear','Stocks and purchasing power are driving prices upward.','significant');
  households(w);
- for(const n of regionalEconomy?w.neighbors:[]) {const meals=Math.min(n.grain,Math.floor(n.population/3));n.grain-=meals;w.stats.regionalConsumed+=meals;n.price=clamp(180-Math.floor(n.grain/150),75,240);}
+ for(const n of regionalEconomy?w.neighbors:[]) {const meals=economy.meals(n.population,n.grain);n.grain-=meals;w.stats.regionalConsumed+=meals;n.price=economy.neighbor_price(n.grain);}
  // Private merchants use their own capital and the same finite stock and routes.
  if(privateStock(w)<w.population*12) for(const n of w.neighbors) {
   const q=Math.min(350,n.grain),r=chooseRoute(w,n.id,q);
   if(q>0&&r&&w.cohorts[3].wealth>tradeCost(n,r,q)+1000) {depart(w,n.id,q,'market');break;}
  }
- const crowded=Math.max(0,w.grain-(townSupply(w)?.room??Infinity)),loss=Math.floor(w.grain/(complete(w,'granary')?1000:100))+Math.floor(crowded/10);
+ const crowded=Math.max(0,w.grain-(townSupply(w)?.room??Infinity)),loss=economy.spoilage(w.grain,!!complete(w,'granary'),crowded);
  if(crowded>=10&&w.day%90===0)report(w,'economy','Grain spoils outside the granary',Math.floor(crowded/10)+' units a month rot under awnings. A granary keeps 6,500 dry.','significant');
 w.grain-=loss;w.stats.losses+=loss;w.stats.grainLedger.losses+=loss;
  w.stats.priceHistory.push({day:w.day,price:w.price});w.stats.populationHistory.push({day:w.day,count:w.population});

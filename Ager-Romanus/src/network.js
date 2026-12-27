@@ -1,3 +1,4 @@
+import {authority,runRegion} from './region-engine.js';
 // Node-only regional authority, run by server.js (npm run server): the game itself never loads either file.
 //  Content is declarative; clients never submit state.
 import {deflateRawSync} from 'node:zlib';
@@ -143,7 +144,7 @@ export class CampaignServer{
   if(!integer(r.buyer,0,s.administrations.length-1)||r.buyer===seller||!s.administrations[r.buyer].tokenHash||!integer(r.quantity,1,10000)||!integer(r.unitPrice,1,10000)||!integer(r.transitDays,1,360)||!integer(r.route,0,s.routes.length-1)||!integer(r.window,1,360)||!['seller','buyer'].includes(r.transport)||!Object.hasOwn(getContent(s.administrations[seller].city).commodities,r.commodity))return failure('MALFORMED','Invalid contract terms');
   const route=s.routes[r.route],w=s.administrations[seller].city;if(!route.endpoints.includes(seller)||!route.endpoints.includes(r.buyer)||r.transitDays<route.travelDays||r.quantity>route.capacity)return failure('ROUTE','Route cannot carry this contract');
   if(!w.authority.spend||!w.authority.trade)return failure('AUTHORITY','Office cannot commit goods');if(s.contracts.length>=4096||!this.#room())return failure('LIMIT','Regional history is full');if(stock(w,r.commodity)<r.quantity)return failure('STOCK','Seller lacks unreserved goods');
-  const c={id:`contract-${s.nextContract++}`,seller,...copy(r),cost:Math.ceil(r.quantity*r.unitPrice/100),created:s.day,expires:s.day+r.window,status:'proposed',grainEscrow:r.commodity==='grain'?r.quantity:0,goodsEscrow:r.quantity,coinEscrow:0,depart:null,arrival:null,path:[],node:seller,leg:0,legArrival:null,remaining:0,reroutes:0,freightRate:shape(request,full)?10:0,freightCost:0};
+  const c={id:`contract-${s.nextContract++}`,seller,...copy(r),cost:authority.quote(r.quantity,r.unitPrice),created:s.day,expires:s.day+r.window,status:'proposed',grainEscrow:r.commodity==='grain'?r.quantity:0,goodsEscrow:r.quantity,coinEscrow:0,depart:null,arrival:null,path:[],node:seller,leg:0,legArrival:null,remaining:0,reroutes:0,freightRate:shape(request,full)?10:0,freightCost:0};
   move(w,r.commodity,-r.quantity);s.contracts.push(c);this.#record('propose',seller,request);return {ok:true,contract:copy(c)};
  }
  accept(token,request){
@@ -155,7 +156,7 @@ export class CampaignServer{
   const edge=this.#graph().edges.find(e=>e.from===`city-${c.seller}`&&e.id.startsWith(`r${c.route}-`));
   if(edge.open&&edgeAvailable(edge,{day:s.day,quantity:c.quantity},{} )&&!edgeAvailable(edge,{day:s.day,quantity:c.quantity},this.#used()))return failure('CAPACITY','Shared route is committed');
   const path=this.#plan(c.seller,c.buyer,c.quantity);if(!path)return failure('ROUTE','No currently navigable path');if(path.days>c.transitDays)return failure('ROUTE','Available path misses agreed transit time');
-  const freight=Math.ceil(path.cost*c.freightRate/10),payer=s.administrations[c.transport==='seller'?c.seller:c.buyer].city;
+  const freight=authority.freight(path.cost,c.freightRate),payer=s.administrations[c.transport==='seller'?c.seller:c.buyer].city;
   if(payer.treasury<freight+(c.transport==='buyer'?c.cost:0))return failure('FUNDS','The responsible principal lacks the quoted freight');
   w.treasury-=c.cost;payer.treasury-=freight;c.freightCost=freight;s.freightSpent+=freight;c.coinEscrow=c.cost;c.status='transit';c.depart=s.day;c.arrival=s.day+c.transitDays;c.path=path.edges.map(e=>Number(/^r(\d+)-/.exec(e)[1]));c.remaining=c.transitDays-path.days;c.legArrival=s.day+s.routes[c.path[0]].travelDays;
   this.#record('accept',buyer,request);return {ok:true,contract:copy(c)};
@@ -183,22 +184,45 @@ export class CampaignServer{
  advance(token,request){const id=this.#identity(token);if(id<0)return failure('UNAUTHORIZED','A valid session token is required');if(id!==0)return failure('HOST_ONLY','Only host controls clock');if(!shape(request,['days'])||!integer(request.days,1,360))return failure('MALFORMED','Advance requires 1..360 whole days');return this.#run(request.days);}
  #shipment(c){
   const s=this.#state;
-  if(c.legArrival!==null&&c.leg<c.path.length&&s.day>=c.legArrival){const r=s.routes[c.path[c.leg]];c.node=r.endpoints.find(n=>n!==c.node);c.path=c.path.slice(c.leg+1);c.leg=0;c.legArrival=null;}
-  if(c.node!==c.buyer&&c.legArrival===null){
+  const next=()=>authority.transit(s.day,c.arrival,c.legArrival??-1,c.leg<c.path.length,c.node===c.buyer);
+  let action=next();
+  if(action===1){const r=s.routes[c.path[c.leg]];c.node=r.endpoints.find(n=>n!==c.node);c.path=c.path.slice(c.leg+1);c.leg=0;c.legArrival=null;action=next();}
+  if(action===2){
    const path=this.#plan(c.node,c.buyer,c.quantity,c);
-   if(path){const ids=path.edges.map(e=>Number(/^r(\d+)-/.exec(e)[1]));if(stateHash(ids)!==stateHash(c.path.slice(c.leg)))c.reroutes++;c.path=[...c.path.slice(0,c.leg),...ids];c.legArrival=s.day+s.routes[c.path[c.leg]].travelDays;c.arrival=Math.max(c.arrival,s.day+path.days+c.remaining);}
-   else{c.arrival=Math.max(c.arrival,s.day+2);return;}
+   if(path){const ids=path.edges.map(e=>Number(/^r(\d+)-/.exec(e)[1]));if(ids.length!==c.path.length-c.leg||ids.some((id,i)=>id!==c.path[c.leg+i]))c.reroutes++;c.path=[...c.path.slice(0,c.leg),...ids];c.legArrival=s.day+s.routes[c.path[c.leg]].travelDays;c.arrival=authority.arrival(s.day,c.arrival,path.days,c.remaining);}
+   else{c.arrival=authority.arrival(s.day,c.arrival,-1,0);return;}
   }
-  if(c.node===c.buyer&&s.day>=c.arrival){move(s.administrations[c.buyer].city,c.commodity,c.goodsEscrow);s.administrations[c.seller].city.treasury+=c.coinEscrow;c.goodsEscrow=0;c.grainEscrow=0;c.coinEscrow=0;c.status='delivered';c.arrival=s.day;}
+  if(action===3){move(s.administrations[c.buyer].city,c.commodity,c.goodsEscrow);s.administrations[c.seller].city.treasury+=c.coinEscrow;c.goodsEscrow=0;c.grainEscrow=0;c.coinEscrow=0;c.status='delivered';c.arrival=s.day;}
  }
  #run(days){
-  const s=this.#state;if(s.administrations.filter(a=>a.tokenHash).length<2)return failure('WAITING','At least two administrations must join');if(s.day+days>36000||s.journal.length+days>50000)return failure('LIMIT','Campaign history/day limit');
-  for(let i=0;i<days;i++){
-   for(const a of s.administrations){if(a.tokenHash&&!a.connected)for(const type of ['ration','conserve'])if(a.city[type]!==a.routine[type]&&a.city.journal.length<10000)command(a.city,{type,enabled:a.routine[type]});advance(a.city,1,{regionalEconomy:a.id===0});mapHashes.delete(a.city.map);}
-   s.day++;const first=s.administrations[0].city;s.conditions=conditionsFor(first);for(const a of s.administrations){a.city.weather=s.conditions.weather;a.city.harvestForecast=s.conditions.harvestForecast;a.city.disruptionUntil=Math.max(a.city.disruptionUntil,s.conditions.disruptionUntil);}
-   for(const c of s.contracts){if(c.status==='proposed'&&c.expires<=s.day)this.#refund(c,'expired');if(c.status==='transit')this.#shipment(c);}
-   this.#record('advance',0,{days:1});
-  }
+  const s=this.#state;
+  const result=runRegion(s,days,{
+   city(i,regional){
+    const a=s.administrations[i];
+    if(a.tokenHash&&!a.connected)for(const type of ['ration','conserve']){
+     if(a.city[type]!==a.routine[type]&&a.city.journal.length<10000)command(a.city,{type,enabled:a.routine[type]});
+    }
+    advance(a.city,1,{regionalEconomy:!!regional});
+    mapHashes.delete(a.city.map);
+   },
+   synchronize(day){
+    s.day=day;s.conditions=conditionsFor(s.administrations[0].city);
+    for(const {city} of s.administrations){
+     city.weather=s.conditions.weather;city.harvestForecast=s.conditions.harvestForecast;
+     city.disruptionUntil=Math.max(city.disruptionUntil,s.conditions.disruptionUntil);
+    }
+   },
+   contract_count:()=>s.contracts.length,
+   contract(i){
+    const c=s.contracts[i];
+    return c.status==='transit'?-1:c.status==='proposed'?c.expires:0;
+   },
+   refund:i=>this.#refund(s.contracts[i],'expired'),
+   shipment:i=>this.#shipment(s.contracts[i]),
+   record_day:()=>this.#record('advance',0,{days:1}),
+  });
+  if(result===1)return failure('WAITING','At least two administrations must join');
+  if(result===2)return failure('LIMIT','Campaign history/day limit');
   return {ok:true,day:s.day};
  }
  reconnect(token,request){if(request&&Object.hasOwn(request,'evidenceProfile'))return failure('INCOMPATIBLE','Network evidence profiles are unsupported');if((!shape(request,['protocol','version','contentHash'])&&!shape(request,['protocol','version','contentHash','rules']))||!this.#compatible(request))return failure('INCOMPATIBLE','Protocol, rules or active content does not match');const id=this.#identity(token);if(id<0)return failure('UNAUTHORIZED','A valid session token is required');if(!this.#state.administrations[id].connected){if(!this.#room())return failure('LIMIT','Regional journal is full');this.#state.administrations[id].connected=true;this.#record('reconnect',id,{});}this.#heartbeats.set(id,Date.now());return this.view(token);}

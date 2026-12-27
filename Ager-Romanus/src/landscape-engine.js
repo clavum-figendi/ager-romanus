@@ -1,0 +1,80 @@
+import bytes from './wasm/landscape.js';
+import {lookFor} from './place-look.js';
+let engine,compiled;
+function core(){
+  if(!engine){
+    const data=Uint8Array.fromBase64?Uint8Array.fromBase64(bytes):Uint8Array.from(atob(bytes),c=>c.charCodeAt(0));
+    compiled=new WebAssembly.Module(data);
+    engine=new WebAssembly.Instance(compiled).exports;
+  }
+  return engine;
+}
+function parameters(x,n){
+  const ptr=x.params(n);
+  return new Float64Array(x.memory.buffer,ptr,n);
+}
+export function terrainHeights({width,height,tiles},geography={}){
+  const x=core(),n=width*height,ptr=x.tiles(n);
+  const flags=new Uint8Array(x.memory.buffer,ptr,n);
+  for(let i=0;i<n;i++){
+    const t=tiles[i];
+    flags[i]=t?1|(t.terrain==='water'?2:t.terrain==='hill'?4:t.terrain==='forest'?8:0)
+      |(t.terrain==='field'||t.road||t.building||t.owner!=='public'?16:0):0;
+  }
+  const {lift,wood,inland,roll,ramps}=lookFor(geography).relief;
+  const p=parameters(x,4+3*ramps.length);
+  p.set([lift,wood,inland,roll]);
+  let i=4;
+  for(const [side,h,reach] of ramps){p[i++]=side.charCodeAt(0);p[i++]=h;p[i++]=reach;}
+  const out=x.heights(width,height);
+  // Meshes and previews can outlive the next terrain build.
+  return new Float32Array(x.memory.buffer,out,(width+1)*(height+1)).slice();
+}
+export function labelSpot(m,w,taken,width,height,priority){
+  const engine=core(),p=parameters(engine,2+taken.length*4);
+  let i=2;
+  for(const b of taken){p[i++]=b[0];p[i++]=b[1];p[i++]=b[2];p[i++]=b[3];}
+  if(!engine.label(m.x,m.y,m.hitWidth,m.hitHeight,w,width,height,!!priority))return null;
+  const x=p[0],y=p[1];
+  taken.push([x,y,x+w,y+23]);
+  return {x,y,w,h:23};
+}
+
+// Large regional grids are occasional. Use a collectible instance to keep
+// their high-water mark out of the town's permanent memory.
+let grid;
+export function traceCourse(ok,cols,goals,starts,at,from,cell,km,cos,height){
+  let x=grid?.deref();
+  if(!x){core();x=new WebAssembly.Instance(compiled).exports;grid=new WeakRef(x);}
+  const ptr=x.tiles(ok.length),flags=new Uint8Array(x.memory.buffer,ptr,ok.length);
+  flags.set(ok);
+  for(const id of goals)flags[id]|=2;
+  if(height){
+    const h=x.elevations(height.length);
+    new Float32Array(x.memory.buffer,h,height.length).set(height);
+  }
+  const p=parameters(x,Math.max(ok.length,starts.length*2));
+  let k=0;
+  for(const id of starts){
+    const [u,v]=at(id);
+    p[k++]=id;p[k++]=Math.hypot(u-from[0],v-from[1])/cell;
+  }
+  const offset=p.byteOffset;
+  const n=x.course(cols,starts.length,km,Math.abs(cos),Math.hypot(cos,1),!!height);
+  if(!n)return null;
+  const result=[from],step=Math.max(1,Math.round(n/14));
+  const path=new Float64Array(x.memory.buffer,offset,n);
+  for(let i=0;i<n;i+=step)result.push(at(path[n-1-i]));
+  result.push(at(path[0]));
+  return result;
+}
+
+const circle=Array.from({length:16},(_,j)=>(j%2?Math.sin:Math.cos)((j>>1)*Math.PI/4));
+export function patchBuilder(){
+  const x=core(),p=parameters(x,48);
+  p.set(circle);
+  return (t,angle)=>{
+    x.patches(t.id,t.x,t.y,Math.cos(angle),Math.sin(angle));
+    return p;
+  };
+}

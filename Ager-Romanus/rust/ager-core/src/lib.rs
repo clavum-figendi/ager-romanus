@@ -10,6 +10,14 @@ pub mod checkpoint;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod labor;
 #[cfg(not(target_arch = "wasm32"))]
+pub mod landscape;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod region;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod economy;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod panel;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod households;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod provisions;
