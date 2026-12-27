@@ -7,31 +7,33 @@ import { HOUSE, holds, officesOf, personOf, recordOf, rights, AFFAIRS, you } fro
 const SMALL = Object.freeze({ name: 1, rome: 1, patron: 1, service: 1 }), TIE = 5, KEPT = 6, TIES = 48, PER_EVENT = 4;
 /** What is being measured now, innermost last: a cause inside a cause takes its share first. */
 const open = [];
-function visit(w,me,emit) {
-  const {influence,friends}=w.settlement.realm.rome;
-  emit('rome',influence);
-  emit('patron',friends[0].favour);
-  emit('service',w.constitution.service);
-  const p=personOf(w,me);
-  if(p)emit('name',p.standing);
-  for(const x of w.people)if(x.household!==HOUSE)emit(x.id,x.ties[HOUSE]??0);
+function measure(w) {
+  const me = you(w), { influence, friends } = w.settlement.realm.rome, m = new Map([['rome', influence], ['patron', friends[0].favour], ['service', w.constitution.service]]), p = personOf(w, me);
+  if (p) m.set('name', p.standing); for (const x of w.people) if (x.household !== HOUSE) m.set(x.id, x.ties[HOUSE] ?? 0);
+  return { me, m };
 }
 /** Runs something and notes what it did to your figures. `cause` ends a sentence that begins “since”; a function is asked only if there is something to explain. `told` hears everything that moved, however little. */
 export function because(w, cause, run, told = null) {
   if (!w.constitution) return run();
-  const me=you(w),before=new Map(),frame=new Map();
-  visit(w,me,(k,v)=>before.set(k,v));
-  open.push(frame);
+  const before = measure(w), frame = new Map(); open.push(frame);
   try { return run(); } finally {
     open.pop();
-    const current=you(w),outer=open.at(-1),moved=[],every=told?new Map():null;
-    visit(w,current,(k,v)=>{
-      if(!before.has(k)||k==='name'&&me!==current)return;
-      const all=v-before.get(k),own=all-(frame.get(k)??0);
+    const outer=open.at(-1),moved=[],every=told?new Map():null;
+    function observe(k,v){
+      const old=before.m.get(k);
+      if(old===undefined)return;
+      const all=v-old,own=all-(frame.get(k)??0);
       if(all&&outer)outer.set(k,(outer.get(k)??0)+all);
       if(own&&every)every.set(k,own);
       if(Math.abs(own)>=(SMALL[k]??TIE))moved.push([k,own]);
-    });
+    }
+    const rome=w.settlement.realm.rome;
+    observe('rome',rome.influence);
+    observe('patron',rome.friends[0].favour);
+    observe('service',w.constitution.service);
+    const p=before.me===you(w)&&personOf(w,before.me);
+    if(p)observe('name',p.standing);
+    for(const x of w.people)if(x.household!==HOUSE)observe(x.id,x.ties[HOUSE]??0);
     const why = moved.length ? typeof cause === 'function' ? cause() : cause : null;
     if (why) write(w, moved, why);
     told?.(every);

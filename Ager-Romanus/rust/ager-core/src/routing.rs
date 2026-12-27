@@ -28,9 +28,12 @@ struct Tile {
     // -2 marks an undiscovered paving destination.
     prev: i16,
 }
+// Short service walks visit a small fraction of a rural map. Back only
+// the 32-parcel strips actually touched, reusing them across searches.
+const STRIP: usize = 32;
 #[derive(Default)]
 pub struct City {
-    cells: Vec<Tile>,
+    cells: Vec<Option<Box<[Tile; STRIP]>>>,
     generation: u16,
     order: Vec<u16>,
     buckets: Vec<Vec<u16>>,
@@ -47,8 +50,13 @@ fn adjacent(id: usize, w: usize, n: usize, mode: i32) -> [usize; 4] {
     }
 }
 impl City {
+    #[inline]
+    fn visited(&self, k: usize) -> Tile {
+        self.cells[k / STRIP].as_ref().unwrap()[k % STRIP]
+    }
     fn get(&mut self, k: usize, read: impl Fn(usize) -> i32) -> &mut Tile {
-        let t = &mut self.cells[k];
+        let strip = self.cells[k / STRIP].get_or_insert_with(|| Box::new([Tile::default(); STRIP]));
+        let t = &mut strip[k % STRIP];
         if t.generation != self.generation {
             *t = Tile {
                 generation: self.generation,
@@ -77,9 +85,9 @@ impl City {
             self.cells.clear();
             self.generation = 1
         }
-        if self.cells.len() < n {
-            self.cells.reserve_exact(n - self.cells.len());
-            self.cells.resize(n, Tile::default())
+        let strips = n.div_ceil(STRIP);
+        if self.cells.len() < strips {
+            self.cells.resize_with(strips, || None)
         }
         self.order.clear();
         out.clear();
@@ -137,7 +145,7 @@ impl City {
             while j < self.buckets[d].len() {
                 let id = self.buckets[d][j] as usize;
                 j += 1;
-                let here = self.cells[id];
+                let here = self.visited(id);
                 if weighted && here.cost as usize != d {
                     continue;
                 }
@@ -185,9 +193,9 @@ impl City {
                     t.prev = id as i16;
                     if goal || mode == PATROL && targets.first() == Some(&(k as i32)) {
                         let mut p = k;
-                        while self.cells[p].prev >= 0 {
+                        while self.visited(p).prev >= 0 {
                             out.push(p as i32);
-                            p = self.cells[p].prev as usize
+                            p = self.visited(p).prev as usize
                         }
                         if mode == PATROL {
                             out.push(p as i32)
@@ -208,7 +216,7 @@ impl City {
         if weighted {
             out.reserve_exact(self.order.len() * 3);
             for &k in &self.order {
-                let t = self.cells[k as usize];
+                let t = self.visited(k as usize);
                 out.extend([k as i32, t.cost as i32, t.prev as i32])
             }
         }
@@ -394,6 +402,19 @@ mod bridge {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn short_walk_is_sparse_and_wrap_drops_old_parcels() {
+        let mut city = City::default();
+        let mut out = Vec::new();
+        city.search(ROADS, 128, 16384, 0, &[31], &[], |i| {
+            if i == 31 || i == 32 { ROAD } else { WALL }
+        }, &mut out);
+        assert_eq!(out, [31, 32]);
+        assert!(city.cells.iter().flatten().count() <= 4);
+        city.generation = u16::MAX;
+        city.search(ROADS, 128, 16384, 0, &[31], &[], |_| WALL, &mut out);
+        assert!(out.is_empty());
+    }
     #[test]
     fn first_source_wins_and_scratch_state_is_cleared() {
         let mut city = City::default();

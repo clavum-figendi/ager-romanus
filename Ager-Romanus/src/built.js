@@ -1,35 +1,34 @@
-// Parcels that carry a building, in parcel order. While a world advances, the list is kept per map and
-// dropped whenever a building is placed or cleared; at any other time every call scans the map afresh.
-const live = new WeakMap();
-export const trackBuilt = (w, on) => { if (on) live.set(w.map, null); else live.delete(w.map); };
-export const touchBuilt = w => { if (live.has(w.map)) live.set(w.map, null); };
-// Keep the full-map loop free of road and building-type lookups. Most
-// rural parcels are empty. Only inspect the occupied list for roles.
-export function builtTiles(w) {
+// A tick has one ordered parcel index. Outside a tick the editor, tests and
+// commands may replace individual tile records, so always consult the map.
+const live=new WeakMap();
+export const trackBuilt=(w,on)=>{if(on)live.set(w.map,null);else live.delete(w.map);};
+export function touchBuilt(w){if(live.has(w.map))live.set(w.map,null);}
+export function buildingIndex(w){return live.get(w.map);}
+export const occupiedOrAll=map=>live.get(map)?.list??map.tiles;
+
+// Keep this scan small. Only read the properties of occupied parcels in the
+// second pass. In particular, do not visit every road to count houses.
+function collect(tiles){
+  const list=[];
+  for(let i=0;i<tiles.length;i++)if(tiles[i].building)list.push(tiles[i]);
+  return list;
+}
+export function builtTiles(w){
   const map=w.map,index=live.get(map);
   if(index)return index.list;
-  const list=[],tiles=map.tiles;
-  for(let i=0;i<tiles.length;i++){
-    const t=tiles[i];
-    if(t.building)list.push(t);
-  }
+  const list=collect(map.tiles);
   if(index===null)live.set(map,{list,roads:undefined,capacity:undefined,housing:null,projects:null});
   return list;
 }
-// Only reuse an existing tick index. Editors can change any parcel directly.
-export const occupiedOrAll=map=>live.get(map)?.list??map.tiles;
 export function roadStamp(w){
   const index=live.get(w.map);
   if(index?.roads!==undefined)return index.roads;
-  let roads=0;
   const tiles=w.map.tiles;
+  let roads=0;
   for(let i=0;i<tiles.length;i++)if(tiles[i].road)roads+=tiles[i].id+1;
   if(index)index.roads=roads;
   return roads;
 }
-// Only valid while advancing. Structural edits drop the whole index.
-// Damage, repairs, completion and level changes invalidate just this total.
-export const buildingIndex = w => live.get(w.map);
 export function touchHousing(w){
   const index=live.get(w.map);
   if(index)index.capacity=undefined;
@@ -38,8 +37,8 @@ export function housingSites(w,roles){
   const all=builtTiles(w),index=live.get(w.map);
   if(index?.housing)return index.housing;
   const housing=[],projects=[];
-  for(const t of all){
-    const b=t.building;
+  for(let i=0;i<all.length;i++){
+    const t=all[i],b=t.building;
     if(roles.get(b.type)==='housing')housing.push(t);
     if(b.progress<100)projects.push(t);
   }
@@ -48,11 +47,9 @@ export function housingSites(w,roles){
 }
 export function unfinished(w){
   const all=builtTiles(w),index=live.get(w.map);
-  // Existing projects can finish. New starts invalidate the entire index.
   if(index?.projects)return !index.projects.length?index.projects:index.projects.filter(t=>t.building.progress<100);
   const projects=all.filter(t=>t.building.progress<100);
   if(index)index.projects=projects;
   return projects;
 }
-/** A finished building in fair repair. */
-export const functioning = t => t?.building?.progress === 100 && (t.building.condition ?? 100) >= 25;
+export const functioning=t=>t?.building?.progress===100&&(t.building.condition??100)>=25;

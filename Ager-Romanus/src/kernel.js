@@ -1,27 +1,7 @@
 import {economy} from './economy-engine.js';
-// Browser-independent deterministic primitives. No mutable random stream.
-export function compareEvents(a,b) {
-  return a.day-b.day || a.phase-b.phase || a.priority-b.priority || a.seq-b.seq;
-}
-export function pushEvent(heap,event) {
-  let i=heap.length; heap.push(event);
-  while(i>0) { const p=(i-1)>>1; if(compareEvents(heap[p],event)<=0) break; heap[i]=heap[p]; i=p; }
-  heap[i]=event;
-}
-export function popEvent(heap) {
-  if(!heap.length) return null;
-  const first=heap[0], last=heap.pop();
-  if(heap.length) {
-    let i=0;
-    while(i*2+1<heap.length) {
-      let c=i*2+1;
-      if(c+1<heap.length && compareEvents(heap[c+1],heap[c])<0) c++;
-      if(compareEvents(last,heap[c])<=0) break;
-      heap[i]=heap[c]; i=c;
-    }
-    heap[i]=last;
-  }
-  return first;
+export {pushEvent,popEvent} from './economy-engine.js';
+export function compareEvents(a,b){
+  return economy.compare_event(a.day,a.phase,a.priority,a.seq,b.day,b.phase,b.priority,b.seq);
 }
 export function canonical(value) {
   if(value===null || typeof value==='boolean' || typeof value==='string') return JSON.stringify(value);

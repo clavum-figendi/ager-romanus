@@ -1,4 +1,4 @@
-import {drawShore,countryScene,layerClasses,foodShare,canvasPick,initialCamera,zoomCamera} from './landscape-engine.js';
+import {drawShore,roadFrame,countryScene,layerClasses,foodShare,canvasPick,initialCamera,zoomCamera} from './landscape-engine.js';
 import {signals,network} from './signals.js';
 import {paintNaturalGround} from './natural-terrain.js';
 import {battleScene} from './encounter.js';
@@ -41,32 +41,6 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function noise(a,b=0,c=0) {
   let n=Math.imul((a*491+113)|0,374761393)^Math.imul((b*719+53)|0,668265263)^Math.imul(c|0,1274126177);
   n=Math.imul(n^(n>>>13),1274126177);return ((n^(n>>>16))>>>0)/4294967296;
-}
-// Route choices and speeds depend only on the scene. Retain the original
-// actor index so an isolated road never changes the next actor's costume.
-export function walkerPlan({tiles,width},roads){
-  const count=Math.min(90,Math.floor(roads.length/2));
-  const plan=new Float64Array(count*7),neighbors=[];
-  const steps=[1,width,-1,-width];
-  let at=0;
-  for(let i=0;i<count;i++){
-    const tile=roads[Math.floor(noise(i,4)*roads.length)];
-    neighbors.length=0;
-    for(const step of steps){
-      const n=tiles[tile.y*width+tile.x+step];
-      if(n&&Math.abs(n.x-tile.x)+Math.abs(n.y-tile.y)===1&&(n.road||n.building?.type==='road'))neighbors.push(n);
-    }
-    if(!neighbors.length)continue;
-    const next=neighbors[i%neighbors.length];
-    plan[at++]=i;
-    plan[at++]=tile.x+.5;
-    plan[at++]=tile.y+.5;
-    plan[at++]=next.x-tile.x;
-    plan[at++]=next.y-tile.y;
-    plan[at++]=.045+noise(i,7)*.025;
-    plan[at++]=noise(i,17);
-  }
-  return plan.subarray(0,at);
 }
 const P=(x,y,z=0)=>({x:(x-y)*36,y:(x+y)*18-z});
 const mix=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
@@ -1191,7 +1165,6 @@ export class Renderer {
     this.sceneSize=[Math.ceil(sceneWidth*this.sceneScale),Math.ceil(sceneHeight*this.sceneScale)];
     this.waterPath=waterContours(map);
     Object.assign(this,countryScene(map,this.definitions));
-    this.walkers=walkerPlan(map,this.roads);
     this.standing=housingStanding(map,this.definitions);
     this.items=decorations(map,biomeOf(this.world),Math.floor((this.world.day||0)/90)%4,townMask(map));this.greek=greekTemples(this.world);
     for(const t of map.tiles)if(t.building)this.items.push({depth:t.x+t.y+(this.definitions?.[t.building.type]?.footprint===2?3.05:1.05),kind:'building',tile:t,x:t.x,y:t.y});
@@ -1312,14 +1285,12 @@ export class Renderer {
     }
     ctx.restore();
     // Road-bound inhabitants are interpolated only between connected road tiles.
-    const plan=this.walkers,{tiles,width}=this.world.map;
+    const frame=roadFrame(this.walkers,t),{tiles,width}=this.world.map;
     const built=(x,y)=>x<width&&!!tiles[y*width+x]?.building;
-    for(let k=0;k<plan.length;k+=7){
-      const i=plan[k],phase=(t*plan[k+5]+plan[k+6])%2,f=phase<=1?phase:2-phase;
-      const x=plan[k+1]+plan[k+3]*f,y=plan[k+2]+plan[k+4]*f;
-      const u=Math.floor(x),v=Math.floor(y);
-      if(built(u+1,v+1)||(built(u+1,v)&&built(u,v+1)))continue;
-      const p=P(x,y),bob=animated?Math.sin(t*5+i)*.35:0;
+    for(let k=0;k<frame.length;k+=7) {
+      const i=frame[k],x=frame[k+1],y=frame[k+2];
+      if(built(x+1,y+1)||(built(x+1,y)&&built(x,y+1)))continue;
+      const p={x:frame[k+3],y:frame[k+4]},bob=animated?Math.sin(t*5+i)*.35:0;
       if(i%9===0){this.drawCart(ctx,p,i);continue;}
       person(ctx,{x:p.x,y:p.y+bob*.3},{tunic:TUNICS[i%TUNICS.length],step:animated?t*6+i:i,long:i%3===1,hat:i%4===0,carry:i%5===2?'jar':i%7===3?'basket':null});
     }

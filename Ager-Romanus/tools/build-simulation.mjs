@@ -10,7 +10,12 @@ for(const name of ['combat','households','routing','checkpoint','labor','landsca
     '-Copt-level=3','-Cpanic=abort','-Cstrip=symbols','-Clto=fat','-Clink-arg=-zstack-size='+(['households','routing','labor','checkpoint','economy','region','client','picking'].includes(name)?32768:65536),
     source,'-o',file],{cwd:root,stdio:'inherit'});
   const data=readFileSync(file);
-  if(WebAssembly.Module.imports(new WebAssembly.Module(data)).some(i=>name==='region'?i.module!=='region':name!=='routing'||i.module!=='map'||i.name!=='parcel'))throw Error(name+' requires a host');
+  for(const i of WebAssembly.Module.imports(new WebAssembly.Module(data))){
+    if(name==='region'&&i.module==='region')continue;
+    if(name==='routing'&&i.module==='map'&&i.name==='parcel')continue;
+    if(name==='economy'&&i.module==='timeline'&&['read_key','copy_event'].includes(i.name))continue;
+    throw Error(name+' unexpected import '+i.module+'.'+i.name);
+  }
   writeFileSync(root+'src/wasm/'+name+'.js',`// Generated from ${source} by tools/build-simulation.mjs.\nexport default '${data.toString('base64')}';\n`);
   console.log(name,'built:',data.length,'bytes');
 }

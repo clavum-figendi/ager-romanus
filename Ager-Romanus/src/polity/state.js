@@ -48,15 +48,15 @@ export function table(w, affair, fund = 'public') {
 }
 
 // ── People in office ──
-// A roster can be reordered or replaced in place. Validate the slot
-// every time and never hold a strong reference to an old roster.
+// The roster is small, but a day repeatedly asks about the same people.
+// A promotion, death or transfer may replace the list or reorder it in place.
 const positions=new WeakMap();
 export function personOf(w,id){
   const people=w.people;
   let slots=positions.get(people);
   if(!slots)positions.set(people,slots=new Map());
   const i=slots.get(id);
-  if(i!==undefined && i<people.length && people[i].id===id)return people[i];
+  if(i!==undefined && people[i]?.id===id)return people[i];
   for(let k=0;k<people.length;k++)if(people[k].id===id){
     if(slots.size>2*people.length)slots.clear();
     slots.set(id,k);

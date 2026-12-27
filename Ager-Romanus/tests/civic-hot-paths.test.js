@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {trackBuilt,touchBuilt,occupiedOrAll,housingSites,unfinished,roadStamp} from '../src/built.js';
 import {personOf} from '../src/polity/state.js';
 import {publishSociety} from '../src/society.js';
-import {walkerPlan} from '../src/renderer.js';
+import {countryScene} from '../src/landscape-engine.js';
 
 test('completed work, demolition and map edits invalidate tick data',()=>{
  const tiles=Array.from({length:10},(_,id)=>({id,building:null,road:false}));
@@ -40,7 +40,7 @@ test('roster lookup follows transfers, reorderings and replacement records',()=>
 
 test('cohort publication weights by headcount and keeps snapshots detached',()=>{
  const group={cohort:0,count:1,wealth:10,debt:2,inventory:3,food:4,health:90};
- const w={cohorts:[{id:0},{id:1}],society:{groups:[group,{...group,count:2,food:8,health:70}]}};
+ const w={options:{},cohorts:[{id:0},{id:1},{id:2},{id:3}],society:{groups:[group,{...group,count:2,food:8,health:70}]}};
  publishSociety(w);
  assert.equal(w.population,3);
  w.cohorts[0].wealth=0;
@@ -50,11 +50,11 @@ test('cohort publication weights by headcount and keeps snapshots detached',()=>
 
 test('walkers cannot wrap between rows and can walk onto construction roads',()=>{
  const tiles=Array.from({length:12},(_,id)=>({id,x:id%4,y:Math.floor(id/4),road:id===3||id===4}));
- const map={width:4,tiles};
- assert.equal(walkerPlan(map,[tiles[3],tiles[4]]).length,0);
+ const map={width:4,height:3,tiles};
+ assert.equal(countryScene(map).walkers.length,0);
  tiles[3].road=false;
  tiles[5].building={type:'road'};
- const plan=walkerPlan(map,[tiles[4],tiles[5]]);
+ const plan=countryScene(map).walkers;
  assert.equal(plan.length,7);
  assert.equal(Math.abs(plan[3]),1);
  assert.equal(plan[4],0);

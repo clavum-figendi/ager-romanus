@@ -54,3 +54,20 @@ test('block fingerprints match canonical UTF-16 even across nested or interrupte
     for(const obj of [{a:1,b:2},{b:2,a:1},{z:2,a:1}])assert.equal(canonicalHash(obj),reference(obj));
   }
 });
+
+test('interleaved event insertions and removals preserve object identity and tie ordering',async()=>{
+ const {pushEvent,popEvent}=await import('../src/kernel.js');
+ const heap=[],reference=[];
+ function take(){
+  reference.sort((a,b)=>a.day-b.day||a.phase-b.phase||a.priority-b.priority||a.seq-b.seq);
+  assert.equal(popEvent(heap),reference.shift());
+ }
+ for(let seq=0;seq<700;seq++){
+  const event={day:seq*31%13,phase:seq%4,priority:seq%3-1,seq};
+  pushEvent(heap,event);
+  reference.push(event);
+  if(seq%3)take();
+ }
+ while(reference.length)take();
+ assert.equal(heap.length,0);
+});
