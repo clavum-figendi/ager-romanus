@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-core="play/9466e37dc22bdc9b.wasm" data-background="play/502d3803d051d775.js" lang="en">
+<html data-core="play/9466e37dc22bdc9b.wasm" data-background="play/1973939d08f8099c.js" lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Ager Romanus: govern a town of the Roman Republic. Feed it, build it, keep your office. A historical city-builder that runs in the browser.">
@@ -7,7 +7,7 @@
 <meta property="og:description" content="Govern a town of the Roman Republic. Feed it, build it, keep your office.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2329352c'/%3E%3Ccircle cx='32' cy='32' r='26' stroke='%23cfb17e' fill='none'/%3E%3Ctext x='32' y='43' font-family='serif' font-size='32' text-anchor='middle' fill='%23f4dfb1'%3EAR%3C/text%3E%3C/svg%3E">
 <meta name="theme-color" content="#1f1813"><title>Ager Romanus</title>
-<script>((d,l)=>{const o=new URL(location.href),a=o.searchParams.get("v");a&&(o.searchParams.delete("v"),history.replaceState(history.state,"",o));let c=null;const s=n=>{o.searchParams.set("v",n),location.replace(o)},m=n=>{if(c===n||document.getElementById("newer-version"))return;const e=document.createElement("div"),t=document.createElement("button"),r=document.createElement("button");e.id="newer-version",e.setAttribute("role","status"),e.append("A newer version of the game is out. "),t.textContent="Load it",r.textContent="Later",t.onclick=()=>s(n),r.onclick=()=>{c=n,e.remove()},e.append(t," ",r),document.body.append(e)},i=async n=>{try{const e=await fetch("play/version.json",{cache:"no-store"});if(!e.ok)return;const{build:t}=await e.json();if(t===d)return;n&&performance.now()<l?a!==t&&s(t):m(t)}catch{}};i(!0),document.addEventListener("visibilitychange",()=>{document.hidden||i(!1)})})("4bab742908313d05",5e3);</script>
+<script>((d,l)=>{const o=new URL(location.href),a=o.searchParams.get("v");a&&(o.searchParams.delete("v"),history.replaceState(history.state,"",o));let c=null;const s=n=>{o.searchParams.set("v",n),location.replace(o)},m=n=>{if(c===n||document.getElementById("newer-version"))return;const e=document.createElement("div"),t=document.createElement("button"),r=document.createElement("button");e.id="newer-version",e.setAttribute("role","status"),e.append("A newer version of the game is out. "),t.textContent="Load it",r.textContent="Later",t.onclick=()=>s(n),r.onclick=()=>{c=n,e.remove()},e.append(t," ",r),document.body.append(e)},i=async n=>{try{const e=await fetch("play/version.json",{cache:"no-store"});if(!e.ok)return;const{build:t}=await e.json();if(t===d)return;n&&performance.now()<l?a!==t&&s(t):m(t)}catch{}};i(!0),document.addEventListener("visibilitychange",()=>{document.hidden||i(!1)})})("1414419920ee7af4",5e3);</script>
 <style>
 /* The first paint: a still title card that covers the page until every panel behind it is drawn. */
 .boot{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;background:#1c1712;color:#f1e4c3;font-family:"Ager Serif","Palatino Linotype",Palatino,Georgia,serif;transition:opacity .4s ease}
@@ -70,8 +70,8 @@
   --attested: #2c5f48; --inferred: #74490f; --invented: #5c4e3d;
   --display: "Ager Serif", "Palatino Linotype", Palatino, Georgia, serif;
   --sans: "Ager Sans", "Gill Sans", "Segoe UI", system-ui, sans-serif;
-  --plate-bg: linear-gradient(180deg, #33281f 0%, #251d16 100%);
-  --plate-edge: 0 0 0 1px #0d0a07, inset 0 1px 0 #ffffff14, inset 0 0 0 1px #c99a4533, 0 10px 28px #0007;
+  --plate-bg: linear-gradient(155deg, #223832 0%, #172625 74%, #14211f 100%);
+  --plate-edge: 0 0 0 1px #0b1717, inset 0 1px 0 #ffffff14, inset 0 0 0 1px #e6c78677, 0 6px 18px #24180866;
   --radius: 14px;
   color-scheme: light;
   scrollbar-color: #98703a transparent; /* inherited: readable on travertine and on the dark plates */
@@ -2927,6 +2927,23 @@ body:not(.playing) .toasts { z-index: 1200; top: 24px; }
   box-shadow:inset 0 0 0 1px #f5cb81,inset 0 0 0 4px #892a1e,inset 0 0 0 5px #edbc796b,0 4px 15px #0005;
 }
 #welcome .welcome-actions :is(button,summary):hover { filter:brightness(1.22); }
+/* The title button keeps its footprint while the survey is drawn. */
+#welcome .welcome-actions button[aria-busy="true"] {
+  position:relative; cursor:progress; opacity:1; filter:none; color:transparent; text-shadow:none;
+}
+#welcome .welcome-actions button[aria-busy="true"] > * { visibility:hidden; }
+#welcome .welcome-actions button[aria-busy="true"]::before {
+  content:attr(aria-label); position:absolute; inset:0; display:grid; place-items:center;
+  color:#fff1cd; font:500 16px var(--display);
+}
+#welcome .welcome-actions button[aria-busy="true"]::after {
+  content:""; position:absolute; inset:auto 12% 8px; height:2px;
+  background:linear-gradient(90deg,transparent,#f4c679 25%,#fff5cd 50%,#f4c679 75%,transparent);
+}
+@keyframes opening-town { from { transform:scaleX(.28); opacity:.65; } to { transform:scaleX(1); opacity:1; } }
+@media (prefers-reduced-motion:no-preference) {
+  body:not(.reduced-motion) #welcome .welcome-actions button[aria-busy="true"]::after { animation:opening-town .7s ease-in-out infinite alternate; }
+}
 #welcome .welcome-options[open] { flex:1 0 100%; }
 #welcome .start-options { margin-top:10px; }
 .gallery-heading { display:flex; align-items:center; gap:12px; margin:0 0 10px; }
@@ -3612,6 +3629,213 @@ button:disabled, button[aria-disabled="true"] { cursor: help; }
 @media (max-width: 560px) { .rl-pair:not(:has(select + select)) { grid-template-columns: minmax(0, 1.9fr) minmax(74px, 1fr); } .rl-pair select { text-overflow: ellipsis; } }
 @media (max-width: 380px) { .hub-pick small { display: none; } .wf-days { grid-template-columns: repeat(3, 1fr); } .fair .fo-layers { grid-template-columns: 1fr; } .vyear-months { letter-spacing: -.06em; } }
 
+/* Private hearings. A painted frontispiece and one leaf for each decision. */
+dialog.hearing {
+  --inked:#142b2b; --rubric:#873722; --paper:#f6edd7;
+  width:min(1090px,96vw); max-width:none; padding:0; max-height:94dvh;
+  color:#342619; background:var(--paper); border:1px solid #e6c27b; border-radius:5px;
+  box-shadow:0 0 0 4px #18201d,0 0 0 5px #bf995b,0 22px 110px #000b;
+  overflow:auto; font:calc(15px * var(--ts,1))/1.4 var(--sans);
+}
+dialog.hearing[open] { display:grid; grid-template-columns:39% minmax(0,1fr); }
+.hearing::backdrop { background:#0b1417bf; }
+.hearing-scene { position:relative; isolation:isolate; display:grid; align-items:end; min-height:min(600px,80dvh);
+  background:var(--inked); color:#ffefd2; text-shadow:0 2px 6px #0009; }
+.hearing-scene img,.hearing-link img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-2; }
+.hearing-scene::before,.hearing-link::before { content:""; position:absolute; inset:0; z-index:-1;
+  background:linear-gradient(transparent 27%,#131c1c55 48%,#101d1cfa 99%); }
+.hearing-scene::after { content:""; position:absolute; inset:10px; border:1px solid #ffdc988c; pointer-events:none; }
+.hearing-scene > div { padding:clamp(28px,3vw,48px); }
+.hearing-scene small,.hearing-voice small,.hearing-prompt,.hearing-link small { text-transform:uppercase; letter-spacing:.13em; color:#f6d794; font:600 calc(12px * var(--ts,1))/1.4 var(--sans); }
+.hearing-scene h2 { color:inherit; font:500 calc(clamp(36px,4vw,56px) * var(--ts,1))/1 var(--display); margin:14px 0; text-wrap:balance; }
+.hearing-scene p { margin:0; font:italic calc(19px * var(--ts,1))/1.3 var(--display); }
+.hearing-leaf { padding:14px clamp(22px,3vw,42px) 18px; background:radial-gradient(ellipse at top left,#fffcf0,transparent 90%); }
+.hearing-leaf header,.hearing-leaf footer,.hearing-prompt,.hearing-voice,.hearing-parts,.hearing-link span span { display:flex; align-items:center; gap:12px; }
+.hearing-leaf :is(header,footer),.hearing-prompt { justify-content:space-between; }
+.hearing-leaf header button { margin-right:-9px; display:grid; place-items:center; width:44px; height:44px; }
+.hearing-leaf ol { padding:0; margin:0; list-style:none; display:flex; flex:1; gap:4px; font-size:calc(13px * var(--ts,1)); }
+.hearing-leaf li { flex:1; color:#726854; padding:6px 0; border-top:2px solid #d5c9ab; }
+.hearing-leaf .reached { border-color:#bb9655; }
+.hearing-leaf [aria-current] { border-color:var(--rubric); font-weight:700; color:var(--rubric); }
+.hearing-voice { margin:20px 0 10px; }
+.hearing-voice small,.hearing-prompt { color:var(--rubric); }
+.hearing-voice h3 { margin:0; font:600 calc(31px * var(--ts,1))/1.1 var(--display); color:var(--inked); outline:0; }
+.hearing-story { font:calc(19px * var(--ts,1))/1.35 var(--display); margin:10px 0; text-wrap:pretty; }
+.hearing-note,.hearing-leaf dl { font-size:calc(14px * var(--ts,1)); margin:12px 0; color:#5f503a; }
+.hearing-note { padding-left:13px; border-left:2px solid #c69e54; }
+.hearing-leaf dl { display:grid; gap:8px; }
+.hearing-leaf dl div { border-left:2px solid #bb9655; padding-left:12px; }
+.hearing-leaf dt,.hearing-leaf dd { display:inline; margin:0; }
+.hearing-leaf dt { font-weight:700; color:#274741; margin-right:6px; }
+.hearing-prompt { padding:10px 0; margin-top:10px; }
+.hearing-parts { gap:3px; text-transform:none; letter-spacing:0; font-size:calc(13px * var(--ts,1)); color:#685638; }
+.hearing-parts i { background:#d9ccae; height:9px; width:13px; }
+.hearing-parts i:first-child { margin-left:6px; }
+.hearing-parts i.free { background:#48736a; }
+.hearing-options { display:grid; gap:8px; }
+.hearing-options button { display:grid; grid-template-columns:28px 1fr auto; text-align:left; align-items:center; gap:12px;
+  padding:12px 15px; border-radius:3px; border:1px solid #cebc97; background:#fffaf0; color:#2e2317; }
+.hearing-options button:is(:hover,:focus-visible):not([aria-disabled=true]) { background:#ffefd2; border-color:#9b4a2d; box-shadow:inset 3px 0 #9b4a2d; }
+.hearing-options b { font:600 16px var(--display); color:#984225; text-align:center; }
+.hearing-options strong { display:block; font:600 calc(18px * var(--ts,1))/1.16 var(--display); }
+.hearing-options small,.hearing-options em { display:block; margin-top:3px; color:#604f39; font:calc(14px * var(--ts,1))/1.28 var(--sans); }
+.hearing-options [aria-disabled=true] { background:#e9dfca; cursor:help; }
+.hearing-options em,.hearing-leaf [role=alert] { color:#8d311f; }
+.hearing-cost { display:flex; gap:4px; align-items:center; font-size:calc(13px * var(--ts,1)); color:#694628; }
+.hearing-leaf footer { align-items:start; border-top:1px solid #cebc97; margin-top:18px; font-size:calc(14px * var(--ts,1)); color:#64543c; }
+.hearing-leaf footer :is(summary,button) { padding:13px 0; min-height:44px; cursor:pointer; }
+.hearing-leaf footer button { color:var(--rubric); font-weight:600; flex-shrink:0; }
+.hearing-leaf footer :is(button,summary):hover { text-decoration:underline; }
+.hearing-leaf details p { margin:0; }
+.hearing-link { isolation:isolate; position:relative; min-height:132px; border-radius:5px; background:#152625; display:grid;
+  align-items:center; width:100%; overflow:hidden; padding:18px 22px; text-align:left; color:#fff2db; }
+.hearing-link::before { background:linear-gradient(90deg,#0c2122f7,#0c2122cd 37%,#0c212222 95%); }
+.hearing-link img { object-position:60% 41%; }
+.hearing-link small { color:#efce86; }
+.hearing-link strong { display:block; margin:4px 0 8px; font:500 calc(26px * var(--ts,1))/1.12 var(--display); text-wrap:balance; }
+.hearing-link span span { color:#fae3af; gap:6px; font-weight:600; }
+.hearing-link:is(:hover,:focus-visible) { box-shadow:inset 0 0 0 2px #eec275; }
+.hearing-link:hover span span { color:white; }
+@media (max-width:760px) {
+  dialog.hearing[open] { display:block; width:calc(100vw - 18px); max-height:calc(100dvh - 26px); }
+  .hearing-scene { min-height:150px; }
+  .hearing-scene::before { background:linear-gradient(90deg,#10201fe6,#10201f44); }
+  .hearing-scene > div { padding:22px; }
+  .hearing-scene h2 { font-size:calc(31px * var(--ts,1)); margin:5px 0; }
+  .hearing-scene p { font-size:calc(16px * var(--ts,1)); }
+  .hearing-leaf { padding:8px 14px; }
+  .hearing-leaf ol { font-size:calc(12px * var(--ts,1)); }
+  .hearing-voice { margin:8px 0; }
+  .hearing-voice h3 { font-size:calc(25px * var(--ts,1)); }
+  .hearing-story { font-size:calc(17px * var(--ts,1)); }
+  .hearing-options button { grid-template-columns:17px 1fr auto; padding:10px; gap:9px; }
+  .hearing-cost { display:grid; justify-items:center; }
+  .hearing-leaf footer { gap:4px; }
+}
+
+.day-scenes { display:flex; gap:12px; margin-bottom:18px; }
+.day-scenes .hearing-link { min-height:106px; padding:14px 20px; flex:2; }
+.day-scenes .rounds-link { display:flex; flex:1; justify-content:center; align-items:center; gap:14px; min-height:70px;
+  background:linear-gradient(120deg,#19312f,#374d3c); color:#fff2db; padding:12px 20px; border-radius:5px; text-align:left; }
+.day-scenes .rounds-link:hover { box-shadow:inset 0 0 0 2px #c0995c; }
+.day-scenes .rounds-link strong { display:block; font:600 calc(20px * var(--ts,1))/1.15 var(--display); }
+.day-scenes :is(.rounds-link,.hearing-link) small { font-size:calc(13px * var(--ts,1)); color:#edcf8f; }
+.day-scenes .ico g,.arrival-rounds .ico g,.hearing-link .ico g { stroke:#ffe4a8; }
+.pl:not(.pl-day) .day-scenes .hearing-link { display:flex; align-items:center; min-height:68px; padding:10px 18px; }
+.pl:not(.pl-day) .day-scenes .hearing-link small { display:none; }
+.pl:not(.pl-day) .day-scenes .hearing-link strong { margin:0; font-size:calc(21px * var(--ts,1)); }
+@media(max-width:760px) {
+  .day-scenes { flex-direction:column; gap:6px; }
+  .day-scenes .rounds-link { min-height:48px; justify-content:flex-start; padding:8px 12px; }
+  .day-scenes .rounds-link small { display:none; }
+  .day-scenes .rounds-link > svg:last-child { margin-left:auto; }
+}
+
+/* The location of the opening. The engraved chart carries the same selection
+   as the large atlas and uses the same coastline, without another download. */
+#title-locator { display:none; }
+@media (min-width:1080px) and (min-height:630px) {
+  #welcome .campaign-hero { position:relative; }
+  #welcome .campaign-hero:not(:has(details[open])) #title-locator:not([hidden]) {
+    position:absolute; display:block; right:6px; bottom:clamp(22px,3vh,44px);
+    width:clamp(208px,19vw,365px); padding:0; border-radius:50%;
+    background:radial-gradient(#142627e6,#111614be); border:1px solid #e8c270cc;
+    box-shadow:0 0 0 3px #14211f99,0 0 0 4px #d5b66fc2,0 6px 24px #0e120fc4;
+    overflow:hidden;
+  }
+  #title-locator .title-map { display:block; width:100%; height:auto; filter:none; transform:scale(.94); }
+  #title-locator .land { fill:#d2af71; }
+  #title-locator .land-hatch { fill:url(#locator-hatch); }
+  #title-locator .land-edge { stroke:#fae3b2; }
+  #title-locator .river { stroke:#675f4b; }
+  #title-locator svg > rect,#title-locator .waves,#title-locator .pin:not(.on) { display:none; }
+  #title-locator .on .pin-disc { fill:#b23120; stroke:#fff5cb; stroke-width:3px; r:11px; }
+  #title-locator .on .pin-dot { fill:#fff8cf; r:4px; }
+  #title-locator:hover { filter:brightness(1.22); }
+}
+#welcome .gallery-heading #show-years { font:500 calc(16px * var(--ts,1)) var(--display); min-height:40px;
+  color:#fff1d2; display:inline-flex; align-items:center; gap:7px; padding:0 10px; white-space:nowrap; }
+#welcome .gallery-heading #show-years svg { width:21px; }
+#welcome .gallery-heading #show-years:hover { color:var(--gold); background:#ebc88416; }
+#campaign-years { width:min(940px,94vw); height:min(850px,93dvh); padding:0; color:#f7ecd5; background:#142725;
+  border:1px solid #d5ad6a; border-radius:5px; box-shadow:0 0 0 4px #14211f,0 0 0 5px #bf995b,0 24px 80px #000b; }
+#campaign-years::backdrop { background:#091515c9; }
+#campaign-years[open] { display:grid; grid-template-rows:auto auto 1fr; }
+#campaign-years header,#campaign-years .year-tools { display:flex; gap:12px; align-items:center; justify-content:space-between; padding:18px 26px; }
+#campaign-years header button { width:44px; height:44px; }
+#campaign-years small { font:600 12px var(--sans); text-transform:uppercase; letter-spacing:.14em; color:#e4bf79; }
+#campaign-years h2 { font:500 36px/1.1 var(--display); color:#ffefd2; margin:4px 0 0; }
+#campaign-years .year-tools { padding-top:0; }
+#campaign-years :is(input,select,[data-lots]) { border:1px solid #bca26c8c; background:#101f1d; color:#ffefd2; min-width:0;
+  padding:0 12px; height:44px; border-radius:3px; font:500 15px var(--sans); }
+#campaign-years input { flex:1; }
+#campaign-years input::placeholder { color:#b6b29f; }
+#campaign-years [data-lots] { display:flex; align-items:center; gap:8px; background:#31473b; }
+#campaign-years .year-results { overflow:auto; background:#f3ebd7; color:#25251e; }
+.year-results button { display:grid; align-items:center; grid-template-columns:132px 29% 1fr 24px; text-align:left; width:100%;
+  gap:20px; padding:14px 26px; border-bottom:1px solid #b299693f; color:inherit; }
+.year-results button:hover,.year-results button:focus-visible { background:#fff7e6; box-shadow:inset 4px 0 #9e4025; }
+.year-results img { width:100%; height:86px; object-fit:cover; border-radius:3px; background:#d8c49c; }
+#campaign-years .year-name small { color:#8d3e21; }
+.year-name strong { display:block; font:600 22px/1.1 var(--display); margin-top:5px; }
+.year-name strong::first-letter { text-transform:uppercase; }
+.year-description { font:400 15px/1.38 var(--sans); color:#5f503a; }
+.year-description b { display:block; margin-bottom:4px; color:#1e3832; }
+.year-results p { padding:18px 26px; }
+@media (max-width:760px) {
+  #welcome .gallery-heading #show-years { font-size:14px; padding:0 3px; }
+  #show-years span,.gallery-heading i::before { display:none; }
+  #campaign-years header,#campaign-years .year-tools { padding:12px; gap:6px; flex-wrap:wrap; }
+  #campaign-years .year-tools { padding-top:0; }
+  #campaign-years input { flex-basis:100%; }
+  #campaign-years select { flex:1; }
+  #campaign-years [data-lots] { padding:0 8px; }
+  .year-results button { grid-template-columns:80px minmax(0,1fr); gap:8px 14px; padding:12px; }
+  .year-results img { height:60px; }
+  .year-results button > svg { display:none; }
+  .year-description { grid-column:1 / -1; font-size:14px; }
+  .year-name strong { font-size:19px; }
+}
+@media (max-width:430px) {
+  #welcome .gallery-heading { gap:8px; }
+  #welcome .gallery-heading h2 { font-size:12px; letter-spacing:.04em; }
+  #welcome .gallery-heading i { margin:0; }
+}
+@media (max-width:360px) {
+  #welcome .gallery-heading h2 { font-size:11px; }
+  #welcome .gallery-heading { gap:5px; }
+}
+
+/* The steward and the two places a visitor can go on foot. */
+.guide > .face { width:56px; height:56px; margin:4px; background-color:#dbc89c; }
+.guide:has(.guide-meet) .guide-go { bottom:auto; top:40px; }
+.guide-meet { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:4px; padding-top:6px; margin-right:-28px; }
+.guide-meet button { flex:auto; display:flex; justify-content:center; align-items:center; gap:5px; background:#fff3cb0a;
+  color:#ffe4ae; min-height:36px; border:1px solid #eace904d; border-radius:4px; font-size:calc(13px * var(--ts,1)); }
+.guide-meet button:hover { background:#fff3cb26; }
+@media (max-width:1190px), (max-height:660px) { .guide-meet { display:none; } }
+.guide:has(.face) .guide-text small { color:#e7d8bb; }
+.pl-day .rounds-link { position:relative; isolation:isolate; overflow:hidden; }
+.pl-day .rounds-link img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-2; }
+.pl-day .rounds-link::before { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(95deg,#0d2324fc 5%,#152725ce 48%,#11232122); }
+@media (min-width:900px) {
+  .pl.pl-day.two:has(.day-scenes) { display:grid; grid-template-columns:minmax(0,1.12fr) minmax(0,1fr); align-items:start;
+    columns:auto; gap:18px 30px; }
+  .pl.pl-day.two:has(.day-scenes) > * { grid-column:1; margin:0; min-width:0; }
+  .pl.pl-day.two:has(.day-scenes) > :is(.pl-lead,.pl-parts,.pl-row ~ .pl-block) { grid-column:1/-1; }
+  .pl.pl-day.two:has(.day-scenes) > .day-scenes { grid-column:2; grid-row:3 / span 3; flex-direction:column; }
+  .pl-day .day-scenes :is(.hearing-link,.rounds-link) { min-height:148px; padding:24px; justify-content:start; }
+  .pl-day .rounds-link strong { font-size:calc(24px * var(--ts,1)); }
+  .pl-day .rounds-link small { display:block; margin-top:5px; color:#ffe7bd; }
+}
+.hearing-book { margin-top:18px; }
+.hearing-book h4 { font:600 calc(21px * var(--ts,1)) var(--display); margin:0 0 6px; }
+.hearing-book details { border-top:1px solid #d5c9ab; font-size:calc(15px * var(--ts,1)); }
+.hearing-book details[open] { padding-bottom:12px; }
+.hearing-book summary { padding:12px 0; cursor:pointer; color:#274741; }
+.hearing-book summary b { float:right; color:#8d311f; }
+.hearing-book small { font-size:calc(13px * var(--ts,1)); color:#685833; }
+
 #newer-version{position:fixed;inset:auto 0 0;z-index:9999;padding:.6rem 1rem calc(.6rem + env(safe-area-inset-bottom));background:#1f1813;color:#e9dcc3;text-align:center;border-top:1px solid #a5793f}#newer-version button{min-height:44px;margin-left:.5rem;padding:0 1rem}
 </style>
 
@@ -3780,6 +4004,7 @@ addEventListener('error',function(){var b=document.getElementById('boot');if(!b|
 
    </header>
    <main class="campaign-hero">
+    <button id="title-locator" type="button" aria-label="Locate this town on the map" aria-haspopup="dialog" hidden></button>
     <div id="place-card" class="place-card" aria-live="polite"></div>
     <div id="scenario-cards" hidden></div>
     <div class="welcome-actions">
@@ -3820,6 +4045,7 @@ addEventListener('error',function(){var b=document.getElementById('boot');if(!b|
    <section class="town-gallery" aria-label="Campaigns">
     <div class="gallery-heading">
      <h2>Choose a town</h2><i></i>
+     <button id="show-years" aria-haspopup="dialog"><span data-ico-inline="clepsydra"></span>By year</button>
      <button id="show-map" aria-haspopup="dialog"><span data-ico-inline="world"></span>View map</button>
      <button class="turn" data-turn="-1" aria-label="Previous towns"></button>
      <button class="turn" data-turn="1" aria-label="Next towns"></button>
@@ -3844,6 +4070,6 @@ addEventListener('error',function(){var b=document.getElementById('boot');if(!b|
  <div id="palette" class="palette" hidden><div class="palette-card"><input id="palette-input" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" type="search" placeholder="Find a register, a view or a work…" aria-label="Find anything" autocomplete="off"><ul id="palette-list" role="listbox"></ul></div></div>
  <input id="import-file" type="file" accept=".rsave,.rreplay,.rworld,.robject,.json" hidden>
 </div>
-<script defer src="play/4bab742908313d05.js"></script>
+<script defer src="play/1414419920ee7af4.js"></script>
 </body>
 </html>
