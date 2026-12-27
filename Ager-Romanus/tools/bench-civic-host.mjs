@@ -12,6 +12,7 @@ for(const dir of [process.argv[2],'.']){
 }
 const roles=new Map([['house','housing']]);
 const world={
+ options:{},
  map:{tiles:Array.from({length:9216},(_,id)=>({
   id,x:id%96,y:Math.floor(id/96),road:id%12===0,
   building:id%288===0?{type:id%576?'house':'forum',progress:id%864?100:75}:null

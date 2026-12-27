@@ -59,3 +59,41 @@ test('walkers cannot wrap between rows and can walk onto construction roads',()=
  assert.equal(Math.abs(plan[3]),1);
  assert.equal(plan[4],0);
 });
+
+test('private ticks reuse parcel membership and discard it after edits, errors or public access',async()=>{
+ const {builtTiles,withOwnedParcels}=await import('../src/built.js');
+ const w={map:{tiles:[{id:0,building:{}},{id:1,building:null}]}};
+ function tick(){
+  trackBuilt(w,true);
+  try{return builtTiles(w);}
+  finally{trackBuilt(w,false);}
+ }
+ const run=()=>withOwnedParcels(w,tick);
+ const initial=run();
+ assert.equal(initial,run());
+ assert.notEqual(initial,builtTiles(w));
+ w.map.tiles[1].building={};
+ touchBuilt(w);
+ const added=run();
+ assert.equal(added.length,2);
+ assert.throws(()=>withOwnedParcels(w,()=>{tick();throw Error('aborted');}));
+ assert.notEqual(added,run());
+ w.map.tiles[0].building=null;
+ assert.deepEqual(tick(),[w.map.tiles[1]]);
+ w.map.tiles=w.map.tiles.map(t=>({...t,building:{}}));
+ assert.equal(run().length,2);
+});
+
+test('grazing keeps large headcounts and threshold decisions exact',async()=>{
+ const {economy}=await import('../src/economy-engine.js');
+ for(const day of [180,360,540,570])for(const count of [5,6,40,41,999999999]){
+  for(const grass of [0,20,29,30,50,51,100])for(const draw of [0,2,24,25,99]){
+   const green=Math.max(0,Math.min(100,grass+(count>40?-4:2)+1));
+   const disease=day>360&&draw<(green<30?25:2)?50:0;
+   const born=day%180===0&&green>50&&!disease?Math.max(1,Math.floor(count/20)):0;
+   const lost=+(!!(green<20||disease)&&count>5);
+   const v=economy.graze(day,count,false,count,0,0,grass,0,true,draw);
+   assert.deepEqual([Math.floor(v/131072),(v>>>16)&1,(v>>>8)&255,v&255],[count+born-lost,lost,disease,green]);
+  }
+ }
+});

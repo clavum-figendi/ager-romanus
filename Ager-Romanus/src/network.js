@@ -1,3 +1,4 @@
+import {withOwnedParcels} from './built.js';
 import {authority,runRegion} from './region-engine.js';
 // Node-only regional authority, run by server.js (npm run server): the game itself never loads either file.
 //  Content is declarative; clients never submit state.
@@ -269,7 +270,7 @@ export class CampaignServer{
     if(a.tokenHash&&!a.connected)for(const type of ['ration','conserve']){
      if(a.city[type]!==a.routine[type]&&a.city.journal.length<10000)command(a.city,{type,enabled:a.routine[type]});
     }
-    advance(a.city,1,{regionalEconomy:!!regional});
+    withOwnedParcels(a.city,()=>advance(a.city,1,{regionalEconomy:!!regional}));
     mapHashes.delete(a.city.map);
    },
    synchronize(day){

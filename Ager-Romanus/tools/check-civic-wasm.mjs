@@ -1,3 +1,4 @@
+import {withOwnedParcels} from '../src/built.js';
 // Differential audit of every constitutional opening, including generated towns.
 // Optionally pass an earlier Ager-Romanus directory to check the original JS too.
 import assert from 'node:assert/strict';
@@ -9,7 +10,7 @@ import {advanceCivic as advance,stateHash} from '../src/sim.js';
 import {loadRustCore,rustAdvance} from '../src/wasm-core.js';
 
 const core=await loadRustCore(readFileSync(new URL('../src/wasm/ager_core.wasm',import.meta.url)));
-const original=process.argv[2] && await import(pathToFileURL(resolve(process.argv[2],'src/sim.js')));
+const original=process.argv[2] && process.argv[2]!=='--owned' && await import(pathToFileURL(resolve(process.argv[2],'src/sim.js')));
 const previous=original&&await import(pathToFileURL(resolve(process.argv[2],'src/new-campaign.js')));
 const openings=[...OPENINGS,...IMAGINED];
 let passed=0;
@@ -21,7 +22,9 @@ for(const opening of openings){
   for(const stop of [1,30,180,360]){
    const days=stop-w.day;
    advance(js,days);
-   rustAdvance(core,w,days);
+   if(process.argv.includes('--owned')){
+    for(let i=0;i<days;i++)withOwnedParcels(w,()=>rustAdvance(core,w,1));
+   }else rustAdvance(core,w,days);
    const hash=stateHash(js);
    assert.equal(stateHash(w),hash,'Wasm on day '+stop);
    if(old){original.advance(old,days);assert.equal(original.stateHash(old),hash,'previous release on day '+stop);}
