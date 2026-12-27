@@ -46,7 +46,7 @@ test('an answer becomes a custom, is given again without you, and comes back whe
   const [rule] = w.desk.rules; assert.equal(rule.option, option);
   for (let i = 0; i < 900 && !rule.used; i++) advance(w, 1);
   assert.ok(rule.used > 0, 'the next dry week had the same answer'); assert.match(w.desk.cases.filter(c => c.kind === 'dry-week').at(-1).outcome.decidedBy, /^h/);
-  rule.grounds.dear = 2; const again = ask(); advance(w, 1); assert.match(again.data.changed, /Bread is/, 'it says what is different now'); validateWorld(w);
+  rule.grounds.dear = 9; const again = ask(); advance(w, 1); assert.match(again.data.changed, /Bread is/, 'it says what is different now'); validateWorld(w);
   give(w, { type: 'polity.custom', case: '', end: rule.id }); assert.equal(w.desk.rules.length, 0);
 });
 

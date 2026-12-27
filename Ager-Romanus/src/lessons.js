@@ -125,7 +125,7 @@ export const LESSONS = deepFreeze([
     tools: ['tower', 'wall'], panels: ['day', 'desk', 'posts', 'realm:arms', 'quarter', 'region'], views: ['city'],
     goals: [
       look('posts', 'posts', 'See who stands where', 'The desk, then Posts and watches.'),
-      { id: 'garrison', text: 'Put twenty men under arms', hint: 'Posts and watches, then Garrison and walls.', done: w => w.settlement.realm.garrison >= 20 },
+      { id: 'garrison', text: 'Put twenty men under arms', hint: 'Posts and watches, then Garrison and walls.', done: w => orders(w, 'realm.garrison', c => c.size >= 20) > 0 },
       { id: 'night', text: 'Send out a night crew', hint: 'Posts and watches, then Night watch.', done: w => orders(w, 'quarter') > 0 },
       { id: 'raid', text: 'See the raid out', hint: 'Let the days pass until they come, and take command at the wall if you wish.', done: w => w.day > 20 && !w.settlement.world.threats.length },
     ],

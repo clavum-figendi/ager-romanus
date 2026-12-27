@@ -94,7 +94,7 @@ test('each of the three towns has eight matters of its own that can come back ch
 
 test('what another settles neither thanks nor blames you', () => {
   const w = start('colony@240', 2), c = { ...openCases(w)[0] }; assert.ok(c); const before = personOf(w, you(w)).standing, ties = JSON.stringify(w.people.map(p => p.ties['house:you']));
-  const other = w.people.find(p => p.roles.includes('council') && p.id !== you(w)), v = view(w, openCases(w)[0]); settleCase(w, openCases(w)[0], v.options[0].id, other.id, { report() {}, pay() {}, purse: () => ({ wealth: 0 }), delegated: false, open: () => null });
+  const other = w.people.find(p => p.roles.includes('council') && p.id !== you(w)), v = view(w, openCases(w)[0]); settleCase(w, openCases(w)[0], v.options[0].id, other.id, { report() {}, pay() {}, purse: () => ({ wealth: 0 }), account: () => ({ wealth: 0, debt: 0 }), delegated: false, open: () => null });
   assert.equal(personOf(w, you(w)).standing, before); assert.equal(JSON.stringify(w.people.map(p => p.ties['house:you'])), ties);
 });
 

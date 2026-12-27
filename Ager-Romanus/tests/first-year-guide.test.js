@@ -87,7 +87,7 @@ test('every step names what the player should do, and every chapter says what it
 });
 
 test('the briefing says who you are and who decides; what brings settlers follows the rules', () => {
-  assert.match(stakesLines(startCampaign('cosa-218', { era: 1 })).join(' '), /quaestor in his first year.*Money moves only when the council agrees/s);
+  assert.match(stakesLines(startCampaign('cosa-218', { era: 1 })).join(' '), /quaestor in his first year.*You may bring before the council: public money.*You can only ask for these.*special levies/s);
   assert.match(stakesLines(startCampaign('tarraco-218')).join(' '), /Gnaeus|commander|general/i); assert.match(stakesLines(startCampaign('colony')).join(' '), /no office|Rome/i);
   const w = startCampaign('cosa-218', { era: 1 }); assert.ok(settlerConditions(w).some(c => c.id === 'harvest' && !c.met)); assert.ok(ownerPlots(w).length > 0);
   assert.match(settlersHTML(w), /of 5 still missing.*What is said of the town decides how many come/s); assert.doesNotMatch(settlersHTML(w), /ration|goodwill/i);

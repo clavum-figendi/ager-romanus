@@ -171,8 +171,11 @@ export function targetOf(w, t) {
   return t.target === 'coast' ? 'the coast' : 'the town';
 }
 export const coastalRisk=w=>w.geography?.atlasId?.startsWith('survey-')?w.geography.atlasId==='survey-headland':COASTAL.includes(w.options.scenario)||w.routes.some(r=>r.type==='sea');
+/** After a raid the coast and the hills are watched, and a band looks for a place that is not awake: a year and a half in peace, nine months where there is a war or a hostile people. */
+const AWAKE = 540, AT_WAR = 270;
+const watched = (w, days) => { const last = w.constitution?.raid; return !!last && w.day - last.arrives < days; };
 function raiseThreat(w, ctx) {
-  const s = w.settlement.world, war = w.living.war, year = yearOf(w);
+  const s = w.settlement.world, war = w.living.war, year = yearOf(w); if (watched(w, war ? AT_WAR : AWAKE)) return;
   // A band that has heard of the town's soldiers, or seen its towers, looks for easier prey.
   if (roll(w, 'world-deterred', w.day, 100) < Math.floor(s.repute * 3 / 5)) return;
   const kinds = ['brigands', ...(war ? ['foragers'] : []), ...(coastalRisk(w) && (year > 67 || (year <= 42 && year >= 36)) ? ['pirates'] : [])];
@@ -190,6 +193,7 @@ export const defenceOf = (w, t) => 10 + working(w, ['tower']) * 15 + working(w, 
 export const friend = w => w.settlement.world.relations.reduce((best, r) => r.trust >= 60 && r.neighbor !== threat(w).from && (!best || r.trust > best.trust) ? r : best, null);
 /** A raid by a people on the town's borders (the realm): a threat from their direction, answered by petition. */
 export function raiseRaid(w, kind, from, strength, ctx) {
+  if (watched(w, AT_WAR)) return;
   newThreat(w, kind, from, strength, w.day + 30);
   if (!addPetition(w, 'threat', ctx)) ctx.report?.('region', THREAT_NAMES[kind], 'Scouts report raiders, but the council is too busy to answer.', 'significant');
 }

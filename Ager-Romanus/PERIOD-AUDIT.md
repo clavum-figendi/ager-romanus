@@ -125,6 +125,10 @@ Strabo on Massalia, Rhodes, Alexandria, Tyre and Gades, Appian on Carthage, Cice
 | Raids on the player's town | Brigands, pirates and border peoples are well attested; these raids are not particular events. | Simulated. Numbers run from twenty to eighty. |
 | How a raid is fought | Livy and Polybius on ladders, gates and javelins; plunderers who scatter to loot. | Skill, armour, morale and pace are the game's. One man in three struck down dies. |
 | Captives and ransom | Common in every raid narrative. | The price and the sixty days are the game's. |
+| Who commands when the town is attacked | Charter of Urso (44 BCE) 103: a duumvir, or a prefect in charge, may arm colonists and residents to defend the territory, if a majority of the councillors present approve. | Attested for Urso; inferred for every other town and for earlier years. |
+| What a quaestor, an aedile, a councillor or a private man does in a raid | None. | Invented, from what each office looks after on other days. The page says so beside each part. |
+| Canvassing in a small town | For Rome: Plautus, Trinummus 1033; Livy 40.19 on the law against bribery of 181. The painted notices of Pompeii are much later. | That men went round before a vote is inferred. How often, with what success, and the dinners are the game's. |
+| Three things named at the end of the year | None. | A device of the game. |
 | Harvests, hunger, quarrels of neighbours | *Sententia Minuciorum* (117 BCE) and the boundary stones of Ateste for the quarrels. | Simulated. No source is claimed for any one of them. |
 | Plans of the great cities | The authors named at the head of each city in `src/cities.js`, and excavated buildings. | What stood is attested. Distances are drawn together, slopes simplified, and ordinary houses are the maker's. |
 | Numbers of people | Diodorus 17.52 for Alexandria. | The others are modern estimates and are marked as such. |

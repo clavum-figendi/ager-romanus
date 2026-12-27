@@ -9,6 +9,7 @@ import { because } from './reasons.js';
 import { PURPOSES } from './purposes.js';
 import { vote } from './decrees.js';
 import { deed, fades } from './absence.js';
+import { turn } from './tales.js';
 
 const gov = w => w.constitution, band = w => w.settlement.world.threats[0] ?? null;
 /** What an empty stomach or a full one is worth in a line, and how many men somebody can bring of his own. */
@@ -83,11 +84,19 @@ const days = (w, day) => day - w.day <= 1 ? 'tomorrow' : `in ${day - w.day} days
 const whither = (w, r) => r.target === 'coast' ? 'the harbour' : r.target === 'estate' ? w.estates[r.site]?.name.replace(/ \(schematic\)$/, '') ?? 'a farm' : 'the town';
 const settled = Object.freeze({ none: 'Nobody has given an order yet.', muster: 'The men have been called to arms.', shelter: 'The country people are being brought inside.', allies: 'A neighbour has been asked for men.', tribute: 'They are to be bought off.' });
 export const ordered = w => settled[band(w)?.prepared ?? 'none'];
+/** Who saw them first, and how they are seen from the wall: another way each time. */
+const SEEN = Object.freeze({
+  pirates: [['Sails behind the headland', 'A fisherman has left his nets out there.'], ['A boat that shows no light', 'The watch on the hill counted oars, and then counted again.'], ['Nobody sells fish today', 'All the boats came home before noon.']],
+  brigands: [['Fires in the hills', 'A shepherd saw them, and did not wait to be seen.'], ['The road is empty', 'A carter is two days late, and his mule has come without him.'], ['Dogs, and then no dogs', 'It began at the farthest farm.']],
+  foragers: [['Horsemen on the road', 'They asked a boy where the barns are. He pointed the wrong way.'], ['Wagons without a load', 'They are empty, and they are coming here.'], ['Dust beyond the fields', 'Those who were out there have come in with the tools in their hands.']],
+  raiders: [['A spear in the boundary stone', 'Nobody has pulled it out.'], ['Smoke on the far side', 'Their women and cattle have been sent up the valley.'], ['The market people have not come', 'They know something, and nobody told us.']],
+});
+const ARRIVED = Object.freeze([['They are here', ''], ['Before the walls', 'One can hear them.'], ['Tomorrow', 'Few will sleep.']]);
 /** The two moments in which everybody has a part. They are matters like any other, on nobody’s desk but yours. */
 export const RAID_MATTERS = {
-  raid: { affair: 'house', opens: () => false, days: 20, grave: true, place: 'The gate', source: PART.quaestor.source, title: (w, c) => `${{ pirates: 'Sails behind the headland', brigands: 'Fires in the hills', foragers: 'Horsemen on the road', raiders: 'A spear in the boundary stone' }[c.data.foe]}`,
-    text: (w, c) => { const r = gov(w).raid; return r ? `About ${r.strength} ${FOE[r.kind]}, making for ${whither(w, r)}, and here ${days(w, r.arrives)}. ${ordered(w)} ${PART[c.data.role].does}` : 'It is over.'; }, fallback: 'You were asked, and had no answer.', options: optionsFor },
-  'raid-gate': { affair: 'house', opens: () => false, days: 1, grave: true, place: 'The gate', source: PART.quaestor.source, title: () => 'They are here', text: (w, c) => { const r = gov(w).raid; return r ? `${r.strength} ${FOE[r.kind]}, by tomorrow morning. ${ordered(w)} ${c.data.pay ? 'The bag is on your table.' : PART[c.data.role].does}` : 'It is over.'; }, fallback: 'You are seen where you always are at this hour.', options: optionsFor },
+  raid: { affair: 'house', opens: () => false, days: 20, grave: true, place: 'The gate', source: PART.quaestor.source, title: (w, c) => turn(w, 'raid', SEEN[c.data.foe])[0],
+    text: (w, c) => { const r = gov(w).raid; return r ? `${turn(w, 'raid', SEEN[c.data.foe])[1]} About ${r.strength} ${FOE[r.kind]}, making for ${whither(w, r)}, and here ${days(w, r.arrives)}. ${ordered(w)} ${PART[c.data.role].does}` : 'It is over.'; }, fallback: 'You were asked, and had no answer.', options: optionsFor },
+  'raid-gate': { affair: 'house', opens: () => false, days: 1, grave: true, place: 'The gate', source: PART.quaestor.source, title: w => turn(w, 'raid-gate', ARRIVED)[0], text: (w, c) => { const r = gov(w).raid, [, how] = turn(w, 'raid-gate', ARRIVED); return r ? `${how && `${how} `}${r.strength} ${FOE[r.kind]}, by tomorrow morning. ${ordered(w)} ${c.data.pay ? 'The bag is on your table.' : PART[c.data.role].does}` : 'It is over.'; }, fallback: 'You are seen where you always are at this hour.', options: optionsFor },
 };
 /** Under what evidence somebody’s part in a raid stands. */
 export const partSource = c => ['raid', 'raid-gate'].includes(c.kind) ? PART[c.data.role].source : null;

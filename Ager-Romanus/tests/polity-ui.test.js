@@ -18,7 +18,7 @@ for (const [scenario, era] of TOWNS) test(`${scenario}: every screen reads the c
     assert.doesNotMatch(html, /undefined|NaN|\[object/, name);
     for (const [, json] of html.matchAll(/data-order="([^"]*)"/g)) { const c = JSON.parse(decode(json)), r = validateCommand(w, c); assert.notEqual(r.code, 'MALFORMED', `${name}: ${json}`); if (!r.ok) assert.ok(r.message, `${name}: a refusal says why`); }
   }
-  const offices = /<ul class="pl-offices">(.*?)<\/ul><\/section>/s.exec(pages.find(([k]) => k === 'government')[1])[1]; for (const title of absent) assert.equal(offices.includes(`<strong>${title}</strong>`), false, `${title} is not there in this phase`);
+  const offices = /<ul class="pl-offices">(.*?)<\/ul><\/(?:section|details|div)>/s.exec(pages.find(([k]) => k === 'government')[1])[1]; for (const title of absent) assert.equal(offices.includes(`<strong>${title}</strong>`), false, `${title} is not there in this phase`);
   assert.ok(morning(w).length > 10); assert.equal(firstLines(w).length, 3); assert.equal(stateHash(w), hash);
 });
 test('no screen of a governed town offers a tax rate or a standing ration', () => { const w = startCampaign('cosa-218', { era: 1 }); for (const k of POLITY_PANELS) assert.doesNotMatch(polityPanel(w, k, {}), /"type":"(tax|ration)"|Tax rate/); assert.doesNotMatch(goalsPanel(w, { seen: new Set() }, { campaigns: {}, lessons: {} }), /care house|Election every year/); });

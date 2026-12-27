@@ -1,5 +1,45 @@
 # Ager Romanus · Changelog
 
+## 4.4.0 · Somebody answers
+
+This version stops at the gate of its brief: a year at Cosa, played by a person, comes before anything further is built.
+
+**A human answer to every choice**
+
+* Whatever you decide, say, promise or give, **somebody answers**: whoever it was about, or somebody who stood by and tells you. He has a face, a name and a reason, and what it cost stands beneath in small print.
+* The council explains its votes by name, and a refusal says what would have changed it.
+* A promise falls due when the other man has something of his own before the council. Speak for it, and you are quits; keep silent, and he remembers.
+
+**Going to see is a scene**
+
+* The page closes and you stand there, with the people of the matter in front of you, and see one thing that nobody had told you.
+* Where there is nothing new to see, no visit is offered and nothing is charged.
+
+**Raids stop the clock**
+
+* Three times: when they are seen, when they are there, when it is over.
+* **Everybody has a part.** The chief magistrate arms the men, with the council’s yes, and leads them. A quaestor feeds them and guards the chest, an aedile sees to gates and water. Without an office you have people, a purse and a place in the line. Only the magistrate’s part has a source, the charter of Urso; the others are marked as invented.
+* Pirates choose the beach, and only part of the town is there in time.
+
+**Something is at stake**
+
+* **Rivals work.** They go round for months, collect words, give dinners and speak against whoever is in front. A man whom nobody has seen all year loses.
+* **What you leave lying is paid for** by whoever relied on you, and whoever sees to it has the thanks. Neglect makes you forgotten, not hated.
+* **At the end of the year three things are named** that went as they did because of you, or because you were not there.
+* Nearly every gain has somebody who pays for it. Your house has lost its small advantage at the vote, and the rules are the same for all.
+
+**Pages open on today**
+
+* What needs you comes first and fits one screen, or little more; the rest is folded under headings. A page stays where it was after you have done something.
+* “Who decides” begins with what is under discussion and what you may bring. What somebody else must bring says who.
+* The first briefing says what you decide, what you bring forward and what you can only ask for.
+* “Tomorrow” is called tomorrow.
+
+**Repairs**
+
+* The family at Cosa no longer lives in a ruin, and no scene is set in one.
+* The guide covers neither the building tray nor the page it speaks of.
+
 ## 4.3.1 · The clock goes on
 
 * **The game no longer stops in the days before a raid.** From eight to four days before a band reaches the town it is known to be near and cannot be seen yet, and the page had no words for that. In the default campaign, Cosa in 197, time ended on 16 September. It now says “Pirates offshore · 7 d”.

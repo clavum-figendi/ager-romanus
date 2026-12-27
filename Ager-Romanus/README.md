@@ -8,6 +8,14 @@ Eighteen real towns, thirty-four openings between 303 and 43 BCE, and seven kind
 
 ![A raid fought in the fields](../previews/battle-street.jpg)
 
+### New in 4.4 · Somebody answers
+
+* **Every choice has a human answer,** from somebody with a face, a name and a reason.
+* **Going to see is a short scene,** and always shows something that nobody had told you.
+* **Raids stop the clock,** and everybody has a part in them, by what he is.
+* **Votes can be lost.** Others canvass too, and what you leave lying is paid for by somebody.
+* **Pages open on what needs you today.** The rest is folded.
+
 ### New in 4.3 · Where you stand
 
 * **Your position:** one page that says what you are here, who can stop you, what you may do, whom to ask, and the three things most worth doing next. A “?” beside anything explains it on the spot.
@@ -33,7 +41,7 @@ Open **`Ager Romanus.html`** in a current Chrome, Edge, Firefox or Safari, or pl
 1. **New here?** Choose Cosa, 197 BCE, press **Begin**, then **Begin your guided first year**. Nine short chapters walk through a year, one page at a time, and lock nothing. Or open **Learn to govern** for eight lessons of a few minutes each.
 2. **Open The day each morning.** It says what your steward thinks, what is waiting and what still fits before dark. A day has four parts; reading costs none of them.
 3. **Let the days pass.** Time stops by itself when somebody needs you.
-4. **Go yourself where it matters.** Those who go see what nobody reported, and have an answer that nobody else has.
+4. **Go yourself where it matters.** Those who go see something that nobody reported, and sometimes have an answer that nobody else has.
 5. **How to play** and the **Compendium** are under Books. The Compendium says what is known, what is guessed and what is made up.
 
 | Register | What is in it |

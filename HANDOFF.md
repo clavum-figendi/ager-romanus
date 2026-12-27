@@ -1,5 +1,30 @@
 # Ager Romanus handoff
 
+## 4.4.0 · Feedback and stakes: Release 2 up to the gate
+
+**Here is the gate.** The owner plays a year at Cosa. Contracts, private trade and the other towns wait until he says go on. Write down here where he skipped, where he was lost and what he remembered.
+
+* **Answers:** `polity/said.js` holds the words, keyed `kind[/step]/option`; `voices.js` those of votes, favours and canvassing; `answers.js` puts them together (`record`, `reckoned` for cost and name, `constitution.answers`, at most 24). A new option needs a line in `said.js`: `tests/answers-and-visits.test.js` fails without one. `answer-ui.js` and `face-picture.js` draw them.
+* **Visits:** `polity/sights.js` holds what is seen, by kind and step. `desk.js` (`toSee`, `worthGoing`) refuses a visit that would show nothing. `visit-ui.js` chooses the place; people stand before a door, in the atrium where the machine can draw it, or where the matter lies.
+* **Raids:** `polity/raids.js` (`partOf`, `mayLead`, `raidsDay`, `raidOver`), page in `raid-ui.js`. `raidStage` gives the three stops, `seeRaid` in `main.js` opens the page. Each part carries its label and source.
+* **Stakes:** `rivals.js` (the round of the candidates), `absence.js` (`suffers`, `thanked`, `fades`, `closeYear`), `standBy` in `people.js` (a promise is asked for before it can be broken), `paysFor` in `desk.js` (every gain has a payer). `appeal` in `government.js` knows no bonus for the player’s house.
+* **Pages:** `fold` and `foldRest` in `polity-ui-kit.js`; `OPEN` in `polity-ui.js` says what a page opens with.
+* **Entries:** the new things are `thing:…` in `polity/entries.js`.
+
+### The table of the brief
+
+`node tools/measure-stakes.mjs 24 2520`: Cosa 197, Standard, seeds 1 to 24, seven years.
+
+| | Target | Reached |
+| --- | --- | --- |
+| Does nothing: chief magistrate at the first vote | 1 of 24 at most | 0 of 24 |
+| Always takes the first answer, never canvasses | 4 to 8 of 24 | 7 of 24 |
+| Follows the steward and canvasses | 14 to 18 of 24 | 15 of 24 |
+| Months with bread for the poorer half, doing nothing | 75 to 85 of 100 | **88** (worst run 83) |
+| The same, following the steward | 92 or more | 95 (worst run 85) |
+
+The fourth figure is missed by three. Whoever does nothing is quaestor for one year of the seven, and after that other men hold the chest and buy grain. To press it lower the council would have to stay blind to an empty store, which makes no sense in a town of farmers, and the brief itself asks not to make the town helpless.
+
 ## 4.3.1 · The freeze
 
 * **Cause:** `cityEncounter` counts a raid as near from eight days before, `militaryPicture` draws a band from four, and `updateHUD` read `field.aftermath.outcome` in between, where both were empty. The error was caught as “Simulation paused”, and every later repaint met it again.
