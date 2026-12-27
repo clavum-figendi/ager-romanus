@@ -49,6 +49,33 @@ node tests/governed-town.browser.mjs
 
 Use `npm run build:simulation` to rebuild the eleven standalone modules. Use `npm run build:civic` for the small clock. Run the full build before release.
 
+## 4.8.0 calendar, weather and regional pass
+
+The following measurements refer to d569665. Use the release at f9c4aad and the prior port at de53dcd, each in a separate directory.
+
+```sh
+node tools/check-almanac.mjs /path/to/prior/Ager-Romanus
+node tools/check-panel.mjs /path/to/prior/Ager-Romanus
+node tools/bench-civic.mjs /path/to/release/Ager-Romanus /path/to/prior/Ager-Romanus
+node tools/bench-region.mjs /path/to/prior/Ager-Romanus
+node --expose-gc tools/measure-simulation.mjs
+```
+
+The campaign audit matched all 40 openings at days 1, 30, 180 and 360 against the release. Separate comparisons matched 52,702 civil dates, 54,796 daily weather, river and moisture records and 25 multiplayer panel variants against the prior port.
+
+The table gives the last run with browser tests stopped, on Node 24.22.3. Each cell is median main-thread CPU milliseconds for 360 single-day advances across five timed samples after warm-up. The benchmark rotates engine order, excludes setup and hashing and checks the final hash every time.
+
+| Town | Release | Prior port | d569665 |
+| --- | ---: | ---: | ---: |
+| Cosa | 913.63 | 739.93 | 677.16 |
+| Tarraco | 690.78 | 536.94 | 559.75 |
+| Fregellae | 857.48 | 578.58 | 712.33 |
+| Sum of medians | 2461.89 | 1855.45 | 1949.24 |
+
+The sum fell 20.8% against the release and rose 5.1% against the prior port. Fregellae accounts for the largest regression. The two-seat shared campaign took 205.89 ms compared with 194.17 ms previously for 90 days with two deliveries and two expirations. All regional hashes matched. Timings varied on the shared host. Earlier regional runs ranged from 2% faster to 6% slower without browser load. Treat small differences cautiously.
+
+At day 360 in Cosa the retained simulation linear memories totaled 1,024 KiB, up from 960 KiB. The economy module accounts for 64 KiB. Routing used 512 KiB, households and the civic clock each used 192 KiB and labor used 64 KiB. Loading the checkpoint codec adds 448 KiB. These measurements exclude JS heap, graphics, browser memory and compiled code. See [renderer measurements](RENDERING-PERFORMANCE.md) for the separate graphics results.
+
 ## Earlier 4.8.0 labor and checkpoint measurements
 
 The day opens with one construction allocation. Field work and the construction dispatcher use the same reservation. A differential test compares 10,000 seasonal forecasts and 500 construction queues against 4.8.0. The queue uses inline storage for up to 128 sites and grows on demand.
