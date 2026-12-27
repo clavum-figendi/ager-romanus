@@ -1,5 +1,71 @@
 # Ager Romanus handoff
 
+## 4.10.0 · First Light
+
+Branch `codex/first-light` starts at `e962097d71d0aae300a179e17d1ba184a8c51619` on `main`. The source and tests are in `f47d87d`. The generated copies are in `2d0e0ba`. This is a candidate build. The branch includes playable copies. No release, tag or Pages deployment is needed for review.
+
+### Pick up the game
+
+* In a checkout, open `Ager-Romanus/Ager Romanus.html`, with the existing sounds file beside it. To test the hosted build locally, run `node Ager-Romanus/tools/serve.mjs` **at repository root** and open the loopback address it prints.
+* Start with **By year**. Try Agyrium 73 for the dispute over grain, Alba Fucens 303 for contested access to land, Brundisium 244 for a guarantee, and Lugdunum 43 for cartage. Search for **Sicily 60** to take an imagined charter through the founding page. The 33 historical choices cover 18 towns, including separate offices in the same year at Ostia. Seven additional governments yield 20 imagined charter and date combinations. The complete year list has 53 rows.
+* Give a witness time, inspect something, and make a judgement. The parties return eight game days later. The town keeps living and urgent matters can stop the clock. Resume from **The day** or **The desk**. Try another world seed before relying on the same witness twice. Read past judgements after settling the matter. The next dispute comes thirty days later, up to four.
+* In a 3D campaign, **Make the rounds** from the arrival page, the street, The day or The desk. Walk or skip to a stop. Hear a caller, make a proposal, then try persuading someone on either side of the vote. Who can put a proposal and who votes depend on the government. Compare a garrison in Spain with a colony in Italy. Use the guided first year separately. Putting it away restores the new free-play actions.
+
+### Integration for the next agent
+
+Keep the source and generated copies together on integration. Work from a clean checkout. Review the diff, fetch current branches, and make a disposable integration branch.
+
+```sh
+git fetch origin main codex/first-light
+git switch -c integrate/first-light origin/main
+git merge --no-ff --no-commit origin/codex/first-light
+```
+
+If `main` has advanced, resolve the source first. The main overlap points are `src/main.js` (new game, scene visibility, keys, day advancement), `src/polity/index.js` (orders and day events), `styles.css`, and the browser suite list. Preserve newer entries in both READMEs and this handoff. Keep the same starting version in both README headings, package metadata, lockfile root and `src/credits.js`, then pass the intended candidate version to the staging script. If 4.10.0 has already been used, agree the next version before packaging.
+
+Treat root `index.html`, `play/`, the offline HTML, operator client and bundled server as build outputs. Resolve conflicts in those files by regenerating from the integrated source. Do not hand-merge compressed data or publish the branch over Pages. Leave previous versioned downloads alone.
+
+```sh
+cd Ager-Romanus
+npm ci
+npm run stage -- 4.10.0
+node --test --test-concurrency=2 tests/*.test.js
+npm run test:browser:report
+cmp 'dist/Ager Romanus.html' 'Ager Romanus.html'
+cmp 'dist/Ager Romanus.html' ../Ager-Romanus-server/client/index.html
+cmp dist/Ager-Romanus-server.mjs ../Ager-Romanus-server/server.mjs
+cd ..
+git status --short
+git diff --check -- Ager-Romanus/src Ager-Romanus/tests Ager-Romanus/tools
+```
+
+Use Node 22+ and the project’s Playwright Chromium. The browser suite builds again and starts its own server on port 4173. Keep the port free. Only stage reviewed changes, including the new hash-named client and background scripts and removal of the old client under `play/`. Commit the integration, compare it against `origin/main`, and use the repository's normal review and merge process. A change to source after staging requires another stage run. The older standalone file `Ager-Romanus/Ager-Romanus-server.mjs` is outside the staging script. The operator package uses `Ager-Romanus-server/server.mjs`.
+
+### Quick checks on this branch
+
+Run in `Ager-Romanus/` after staging. With Playwright's own Chromium, run each script directly. On a managed Linux host that blocks local file navigation, the existing fixture intercepts the requested document with networking offline. For example, with system Chromium and a development server in another terminal running `PORT=4267 node tools/serve.mjs`, use the following.
+
+```sh
+node --test tests/campaign-years.test.js tests/private-hearings.test.js tests/street-rounds.test.js tests/pace.test.js
+export CHROME_PATH=/usr/bin/chromium AGER_OFFLINE_FIXTURE=1
+node --import ./tools/playwright-system-chrome.mjs tests/first-light.browser.mjs
+node --import ./tools/playwright-system-chrome.mjs tests/every-opening.browser.mjs
+export GAME_URL=http://127.0.0.1:4267
+node --import ./tools/playwright-system-chrome.mjs tests/street-rounds.browser.mjs
+node --import ./tools/playwright-system-chrome.mjs tests/walk.browser.mjs
+node --import ./tools/playwright-system-chrome.mjs tests/guided-year.browser.mjs
+```
+
+### How to extend it
+
+* `src/campaign-years.js` derives the timeline from the records already used by the game. `src/founding-ui.js` accepts a suggested charter and year. `src/campaign-briefing.js` builds the arrival screen. Campaign art uses the existing credited collection. The illustrated scenes and street staging are reconstructions.
+* `src/polity/local-testimony.js` selects the first matter and gives its local context and citations for each constitution. The other three use comparative sources. See `PERIOD-AUDIT.md`. A private settlement by consent gives a character with no public office a meaningful choice. It spends family resources and never grants public powers.
+* `src/polity/hearing.js` owns the command, evidence, costs, state validation, return and record. `hearing-stories.js` provides paired testimony and findings. One side is right for this seed. `src/hearing-ui.js` renders only what the player knows. The simulation resolves the return even if the player is away. There is no save field until a choice is made. Keep an older backup for use with earlier versions, which cannot replay `polity.hearing`.
+* Treat the order of the four case keys and the per-opening first case as persisted data. If adding another story, version the sequence and update validation, intervals, artwork and numbering together. A good next step is a second set of **local evidence** for each case, keyed to the actual district and year. Keep reconstructed actions and attested claims separate.
+* `src/street-rounds.js` reads cases, available proposals and votes. `rounds-ui.js` handles encounters, and `scene-walk.js` shares paths with manual walking. The same desk commands handle costs, schedules and outcomes. Named people use their own portrait model. Check the frontage of every new venue for clearance, including fences. Test sides of a motion, an absent voter and a day already booked.
+* The 3D encounters need WebGL. Canvas players can hear private cases and use the desk. Lessons, remote viewing and the active guided year keep their existing controls. The private cases need a government. Deliberately older rule sets without one retain their own powers and street options.
+* Keep the opening responsive. Avoid building a second title scene before somebody starts playing. Recheck hidden maps and render cost with the same viewport and seed. Prioritise a physical phone and an integrated GPU. Software-rendered Chromium can still stall while the first 3D scene finishes.
+
 ## 4.9.0 · Weak graphics chips, and Firefox
 
 * **The town that stands still is drawn once and kept.** Only people, carts, boats and water are drawn into each picture. Until now every picture drew the whole town, about 2.5 million triangles at twice the dots of the screen, on every device.
