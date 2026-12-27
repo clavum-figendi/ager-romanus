@@ -68,6 +68,12 @@ The switch at the top moves between the street, the town, its countryside, the r
 | Drag · wheel · right-drag | Pan · zoom · turn (also arrows, + and −, Q and E) |
 | Home · Escape · ? | Reset the camera · close or cancel · all keys (they can be changed) |
 
+### Language
+
+Choose **Settings → Language** on the title screen or during a campaign. The game remembers your choice in this browser. You can switch between English, French, Spanish, Italian, German, Latin and Modern Greek without changing a save or replay.
+
+The translations are in progress. Latin covers the main controls, the opening at Cosa and the first-year guide. Many later events and reference entries still appear in English. In other languages you can turn on **Latin names** separately for buildings, goods, crops and Roman dates.
+
 ### Saves
 
 The game saves in the browser every 30 seconds and when you leave the page. Browser storage can be cleared, so use **Settings → Download** for a copy you keep. A `.rsave` file holds the whole campaign; **Load** reads it back on any machine. Campaigns begun in 3.3 or later load; older ones open in the release that made them.

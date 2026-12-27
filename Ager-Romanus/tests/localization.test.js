@@ -1,0 +1,49 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { languages, languageOptions } from '../src/languages.js';
+import { translator } from '../src/localization.js';
+
+const slots = text => (text.match(/\{\d+\}/g) ?? []).sort();
+const core = ['Settings', 'Language', 'Begin', 'Continue', 'Campaign setup', 'Choose a town',
+  'Learn to govern', 'How to play', 'Save', 'Load', 'The day', 'The desk', 'Your position',
+  'Trade & neighbours', 'People', 'Books', 'Sound & music', 'Play & display', 'Text size',
+  'Latin names', 'Find anything', 'Close panel', 'Enter {0}', '{0} BCE', '{0} s per day'];
+
+test('the language picker keeps native names and stable values', () => {
+  const options = languageOptions('el');
+  assert.equal((options.match(/ selected/g) || []).length, 1);
+  for (const [code, [name]] of Object.entries(languages)) {
+    assert.ok(options.includes(`value="${code}" lang="${code}" translate="no"`));
+    assert.ok(options.includes(`>${name}</option>`));
+  }
+});
+
+for (const [code, [name, load]] of Object.entries(languages)) {
+  if (code === 'en') continue;
+  test(`${name} has the common controls and preserves message arguments`, async () => {
+    const { default: messages } = await load();
+    for (const key of core) assert.ok(messages[key], key);
+    for (const [key, value] of Object.entries(messages)) {
+      assert.ok(value.trim(), key);
+      assert.deepEqual(slots(value), slots(key), key);
+    }
+    const t = translator(code, messages);
+    assert.equal(t('  Settings '), '  ' + messages.Settings + ' ');
+    assert.equal(t('Enter Cosa'), messages['Enter {0}'].replace('{0}', 'Cosa'));
+    assert.equal(t('Ostia · 240 BCE'), 'Ostia · ' + messages['{0} BCE'].replace('{0}', '240'));
+    assert.equal(t('Marcus Aelius Secundus'), 'Marcus Aelius Secundus');
+    assert.equal(t('Ager Romanus'), 'Ager Romanus');
+    assert.equal(t('Livy 31.49, 32.2'), 'Livy 31.49, 32.2');
+  });
+}
+
+test('nested messages, reordered parameters, and independent Latin terminology', async () => {
+  const t = translator('fr', { 'Ask {0} for {1}': '{1} (demander à {0})', 'Water': 'Eau' });
+  assert.equal(t('Ask Marcus for Water'), 'Eau (demander à Marcus)');
+  assert.equal(t('Unknown mod title'), 'Unknown mod title');
+  const { default: fr } = await languages.fr[1]();
+  assert.equal(translator('fr', fr)('Public well'), 'Puits public');
+  assert.equal(translator('fr', fr, true)('Public well'), 'Puteus publicus');
+  assert.equal(translator('en', {}, true)('Public well'), 'Puteus publicus');
+  assert.equal(translator('en', {})('Public well'), 'Public well');
+});

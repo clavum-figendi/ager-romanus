@@ -204,6 +204,8 @@ async function switchLanguage(code, save = false) {
   if (request !== languageRequest) return;
   settings.language = code;
   setLanguage(code, messages, settings.latin);
+  $('#latin-names').checked = latinNames();
+  $('#latin-names').disabled = code === 'la';
   if (save) persistSettings();
   updateHUD(true);
   if (started) updateInspector();
@@ -2019,7 +2021,7 @@ function setHeader(name, title, kicker = '') {
   $('#modal-title').textContent = readable(title);
   $('#modal-kicker').textContent = readable(kicker);
 }
-const toggle = (id, label, icon, checked, tipText = '') => `<label class="opt" ${tipText ? `data-tip="${e(tipText)}"` : ''}>${ico(icon, 30)}<span>${label}</span><input type="checkbox" id="${id}" ${checked ? 'checked' : ''}><i class="switch"></i></label>`;
+const toggle = (id, label, icon, checked, tipText = '', disabled = false) => `<label class="opt" ${tipText ? `data-tip="${e(tipText)}"` : ''}>${ico(icon, 30)}<span>${label}</span><input type="checkbox" id="${id}" ${checked ? 'checked' : ''} ${disabled ? 'disabled' : ''}><i class="switch"></i></label>`;
 
 /** Soundtrack menu: pick a piece; the shuffle continues from there. */
 function soundtrackChoice() {
@@ -2055,7 +2057,7 @@ function simpleSettings() {
    ${toggle('guide-setting', 'Guide & advice', 'howto', settings.guide !== false, 'First-year steps and advice as conditions change. Turn on to restore skipped steps.')}
    ${toggle('hover-setting', 'Hover cards', 'info', settings.hoverCards !== false, 'A small card naming whatever the pointer rests on')}
    ${toggle('sources-setting', 'Sources', 'history', !!settings.sources, 'Show where names and rules come from')}
-   ${toggle('latin-setting', 'Latin names', 'rome', !!settings.latin, 'Works, goods, crops and dates in Latin')}
+   ${toggle('latin-setting', 'Latin names', 'rome', latinNames(), 'Works, goods, crops and dates in Latin', currentLanguage() === 'la')}
    <label class="opt">${ico('chronicle', 30)}<span>Text size</span><select id="text-setting" aria-label="Text size"><option value="15" ${settings.fontSize !== 17 ? 'selected' : ''}>Standard</option><option value="17" ${settings.fontSize === 17 ? 'selected' : ''}>Larger</option></select></label>
   </div>
   <div class="tiles">

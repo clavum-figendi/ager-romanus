@@ -15,7 +15,8 @@ function indexTemplates(messages) {
     const parts = source.split(/\{\d+\}/);
 
     if (!index.has(anchor)) index.set(anchor, []);
-    index.get(anchor).push({ parts, target, weight: parts.join('').length });
+    const numeric = source === '{0} of {1}' || /^\{0\} (?:d|days|days\/s|s per day|pages|coins|waiting|grain|BCE|CE|people|points|hands|men|years|votes|fires|months)$/.test(source);
+    index.get(anchor).push({ parts, target, numeric, weight: parts.join('').length });
   }
   return index;
 }
@@ -44,9 +45,9 @@ export function translator(code, messages, useLatin = false) {
   const lookup = s => Object.hasOwn(messages, s) ? messages[s] : undefined;
 
   function phrase(s, depth) {
-    if (!s || depth > 7) return s;
+    if (!s || depth > 7 || /^(?:https?:\/\/|(?:Livy|Cicero|Polybius|Pliny|Varro|Cato|Strabo|CIL) \d)/.test(s)) return s;
     if (useLatin && Object.hasOwn(LATIN_NAMES, s)) return LATIN_NAMES[s];
-    if (names.has(s)) return s;
+    if (useLatin && names.has(s)) return s;
     const exact = lookup(s);
     if (exact !== undefined) return exact;
     // The dot separates independent fields of a ledger, date or tooltip.
@@ -66,6 +67,8 @@ export function translator(code, messages, useLatin = false) {
     let best, args;
     for (const token of new Set(s.match(word))) {
       for (const entry of patterns.get(token) ?? []) {
+        if (entry.numeric && !/^[+±−-]?[\d.,]+ /.test(s)) continue;
+        if (entry.numeric && entry.parts.length === 3 && !/^[\d,.]+ of [\d,.]+$/.test(s)) continue;
         if (best && entry.weight <= best.weight) continue;
         const match = argumentsOf(s, entry.parts, messages);
         if (match) { best = entry; args = match; }
@@ -106,7 +109,7 @@ export function translator(code, messages, useLatin = false) {
   };
 }
 
-let language = 'en', catalog = {}, latin = false, observer;
+let language = 'en', catalog = {}, latin = false, observer, revision = 0;
 export const latinNames = () => latin || language === 'la';
 export const currentLanguage = () => language;
 export let translate = s => s;
@@ -121,11 +124,11 @@ function update(node, key, value) {
   const known = originals.get(node);
   const old = known?.get(key);
   const source = old?.rendered === value ? old.source : value;
-  if (old?.rendered === value && old.translate === translate) return;
+  if (old?.rendered === value && old.revision === revision) return;
   const rendered = translate(source);
   if (source !== rendered) {
     if (!known) originals.set(node, new Map());
-    originals.get(node).set(key, { source, rendered, translate });
+    originals.get(node).set(key, { source, rendered, revision });
   } else known?.delete(key);
   if (rendered === value) return;
   if (key) node.setAttribute(key, rendered);
@@ -154,6 +157,7 @@ function subtree(root) {
 
 export function setLanguage(code, messages, latinPreference, root = document.body) {
   observer?.disconnect();
+  revision++;
   const restore = language !== 'en' || latin;
   language = code;
   catalog = messages;
