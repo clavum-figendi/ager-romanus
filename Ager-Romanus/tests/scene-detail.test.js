@@ -82,7 +82,7 @@ test('town lighting follows latitude and the March-based calendar',()=>{
 
 test('supersampling respects pixel budgets and maximum texture dimensions',()=>{
  const density=mode=>pixelDensity(1440,900,1,mode);
- assert.ok(density('software')>1&&density('high')>density('software'));
+ assert.ok(density('near')>1&&density('high')>density('near')&&density('near')>density('plain')&&density('plain')>=density('lean')&&density('lean')>density('spare'));
  assert.ok(density('ultra')>density('high'));
  assert.ok(pixelDensity(6400,3600,3,'ultra')**2*6400*3600<=9600001);
  assert.ok(pixelDensity(4096,256,3,'map',2048)<=.5);

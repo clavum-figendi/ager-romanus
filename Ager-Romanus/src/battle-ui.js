@@ -65,7 +65,7 @@ export function runBattle(w, kind, { renderer, issue, settings, sound, walking, 
     raf = requestAnimationFrame(tick); const dt = Math.min(.1, (now - last) / 1000); last = now; if (document.hidden) return;
     spare += dt * speed; let n = 0; while (spare >= STEP_SECONDS && n++ < 12 && !fight.over) { step(fight); spare -= STEP_SECONDS; if (fight.events.length > 200) fight.events.length = 200; }
     session.between = Math.min(1, spare / STEP_SECONDS); if (now > shoutUntil) root.querySelector('.battle-shout')?.classList.remove('on');
-    const struck = fight.men.reduce((k, m) => k + (m.hit ? 1 : 0), 0); noise.crowd(Math.min(1, .15 + struck * .06), Math.min(1, struck * .08)); if (fight.tick % 2 === 0) show(); renderer.dirty = true;
+    const struck = fight.men.reduce((k, m) => k + (m.hit ? 1 : 0), 0); noise.crowd(Math.min(1, .15 + struck * .06), Math.min(1, struck * .08)); if (fight.tick % 2 === 0) show(); renderer.touch();
     if (fight.over && !ended) after();
   }
   function after() {

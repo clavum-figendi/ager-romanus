@@ -17,7 +17,7 @@ function unseen(options) { const race = createRace(options); while (!race.over) 
  * Runs a race and resolves with the player's place, 1 to 4 (0 for a wreck). `ride` false leaves the team to its driver and
  * puts the player on the tribunal. Leaving early counts as coming in last.
  */
-export async function runRace({ seed, laps = 3, team = 'rosea', colour = 1, ride = true, place, eggs = true, pace = 1, quality, reduced = false, sound, title = 'The games' }) {
+export async function runRace({ seed, laps = 3, team = 'rosea', colour = 1, ride = true, place, eggs = true, pace = 1, settings = {}, reduced = false, sound, title = 'The games' }) {
   const options = { seed, laps, team, pace, player: 0 }, race = createRace(options), { COLOURS, createRaceScene } = await import('./stage/race-scene.js');
   const layer = openLayer('ludi', title), own = race.cars[0], { ui, held } = layer;
   let scene;
@@ -25,7 +25,7 @@ export async function runRace({ seed, laps = 3, team = 'rosea', colour = 1, ride
     // One frame for the words, before the field is built.
     ui.innerHTML = `<p class="stage-wait">${e(title)}<small>The field is being harrowed</small></p>`;
     await new Promise(done => requestAnimationFrame(() => setTimeout(done, 30)));
-    scene = createRaceScene(layer.canvas, race, { quality: stageQuality(quality), place, eggs, own: colour, reduced });
+    scene = createRaceScene(layer.canvas, race, { quality: stageQuality(settings), place, eggs, own: colour, reduced });
   } catch (err) { console.warn(cannotStage, err); layer.close(); return { place: unseen(options), unseen: true }; }
   const noise = new StageSound(sound), livery = race.cars.map((_, i) => scene.livery(i));
   const map = onMap();

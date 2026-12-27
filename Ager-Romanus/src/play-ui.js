@@ -25,7 +25,7 @@ export async function runPlay(w, show, { settings, sound, host = null }) {
   ui.innerHTML = '<p class="stage-wait">The pipe is tuning<small>Carpenters are still on the stage</small></p>';
   await new Promise(done => requestAnimationFrame(() => setTimeout(done, 30)));
   let scene;
-  try { scene = (await import('./stage/contio-scene.js')).createContioScene(layer.canvas, { seed: w.seed + w.day, quality: stageQuality(settings.graphicsQuality), place: landscapeOf(w), reduced: settings.reducedMotion, play: show, host, ...assembly(w) }); layer.root.classList.toggle('live', scene.real); }
+  try { scene = (await import('./stage/contio-scene.js')).createContioScene(layer.canvas, { seed: w.seed + w.day, quality: stageQuality(settings), place: landscapeOf(w), reduced: settings.reducedMotion, play: show, host, ...assembly(w) }); layer.root.classList.toggle('live', scene.real); }
   catch (err) { console.warn(cannotStage, err); layer.close(); return; }
   layer.onSize(scene.size); layer.onSlow(scene.ease); scene.lift(.09); noise.open(); const music = sound?.enterScene?.('festival');
   await new Promise(done => {

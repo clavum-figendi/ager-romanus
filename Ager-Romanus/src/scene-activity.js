@@ -582,6 +582,9 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
     projected.set(x,y,z).applyMatrix4(camera.matrixWorldInverse);
     a.culled=!a.plume&&(Math.abs(projected.x)>camera.right+3 || Math.abs(projected.y)>camera.top+3);
    }
+   // On foot nobody is made out beyond the reach of sight, nor behind the walker, save those whose shadow falls past him.
+   const eye=activity.sight;
+   if(eye&&!a.plume&&!a.culled){const dx=x-eye.x,dz=z-eye.z;a.culled=dx*dx+dz*dz>eye.reach*eye.reach||dx*eye.dx+dz*eye.dz<-3;}
    // After dark the streets and fields empty: people are indoors, carts are stabled, hens roost. The watch, fires and ships remain.
    a.asleep=dark&&ABED.has(a.kind)&&!a.wakes;
    const from=activity.afoot;
@@ -623,8 +626,8 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
    dummy.scale.set(p.sx*s,p.sy*s,p.sz*s);dummy.updateMatrix();result.multiplyMatrices(a.matrix,dummy.matrix);mesh.setMatrixAt(count++,result);
   }
    mesh.count=count;
-   if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
-   mesh.instanceMatrix.needsUpdate=true;}
+   // Only what is in use is sent to the chip: most figures of a town are out of view at any time.
+   for(const sent of [mesh.instanceMatrix,mesh.instanceColor]){if(!sent||!count)continue;sent.clearUpdateRanges();sent.addUpdateRange(0,count*sent.itemSize);sent.needsUpdate=true;}}
  }
  function setWorld(next,nextPicture=picture){current=next;picture=nextPicture;setCargo(next);setBoats(next);setErrands(next);const mode=crowdMode(next);for(const a of shoppers){a.mode=mode;a.visible=!!mode;}const rain=wet(next);for(const a of drops)a.visible=rain;}
  /** The selectable figure nearest a screen point, with its facts. */

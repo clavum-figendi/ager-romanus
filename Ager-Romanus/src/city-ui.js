@@ -66,5 +66,15 @@ export class CityMinimap{
   const at=event=>{const r=canvas.getBoundingClientRect();return minimapTile(getWorld().map,(event.clientX-r.left)/r.width,(event.clientY-r.top)/r.height);};
   canvas.addEventListener('pointerdown',event=>{if(event.button!==0)return;event.preventDefault();canvas.setPointerCapture?.(event.pointerId);this.cursor=at(event);focus(this.cursor);canvas.focus({preventScroll:true});});
   canvas.addEventListener('pointermove',event=>{if(!canvas.hasPointerCapture?.(event.pointerId))return;const tile=at(event);if(tile!==this.cursor){this.cursor=tile;pan(tile);}});canvas.addEventListener('keydown',event=>{const m=getWorld().map,steps={ArrowLeft:-1,ArrowRight:1,ArrowUp:-m.width,ArrowDown:m.width};if(event.key in steps){event.preventDefault();this.cursor=Math.max(0,Math.min(m.tiles.length-1,this.cursor+steps[event.key]));focus(this.cursor);}else if(event.key==='Enter'||event.code==='Space'){event.preventDefault();focus(this.cursor);}});}
- draw(view,selected){const c=this.canvas,ctx=c.getContext('2d'),m=this.getWorld().map,sx=c.width/m.width,sy=c.height/m.height;ctx.clearRect(0,0,c.width,c.height);for(const t of m.tiles){ctx.fillStyle=t.building?'#b46a43':t.road?'#e0c99a':({water:'#4e8795',forest:'#445b36',hill:'#9b9274',field:'#af9c5e'}[t.terrain]||'#7c8857');ctx.fillRect(t.x*sx,t.y*sy,Math.ceil(sx),Math.ceil(sy));}if(view){ctx.strokeStyle='#fff0bc';ctx.lineWidth=2;const width=view.span??20;ctx.strokeRect((view.center.x-width/2)*sx,(view.center.z-width/2)*sy,width*sx,width*sy);}if(selected!==null&&m.tiles[selected]){const t=m.tiles[selected];ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.strokeRect(t.x*sx-2,t.y*sy-2,sx+4,sy+4);}}
+ /** The parcels are painted when one has changed; the frame of the view and the chosen parcel are laid over that picture. */
+ draw(view,selected){
+  const c=this.canvas;if(!c.getClientRects().length)return;
+  const ctx=c.getContext('2d'),m=this.getWorld().map,sx=c.width/m.width,sy=c.height/m.height;let key=m.width;
+  for(const t of m.tiles)key=(Math.imul(key,31)+(t.building?1:t.road?2:t.terrain?.length??0)+(t.terrain?.charCodeAt(0)??0))|0;
+  if(this.ground?.key!==key||this.ground.width!==c.width){
+   const ground=this.ground=Object.assign(document.createElement('canvas'),{width:c.width,height:c.height,key}),g=ground.getContext('2d');
+   for(const t of m.tiles){g.fillStyle=t.building?'#b46a43':t.road?'#e0c99a':({water:'#4e8795',forest:'#445b36',hill:'#9b9274',field:'#af9c5e'}[t.terrain]||'#7c8857');g.fillRect(t.x*sx,t.y*sy,Math.ceil(sx),Math.ceil(sy));}
+  }
+  ctx.clearRect(0,0,c.width,c.height);ctx.drawImage(this.ground,0,0);
+  if(view){ctx.strokeStyle='#fff0bc';ctx.lineWidth=2;const width=view.span??20;ctx.strokeRect((view.center.x-width/2)*sx,(view.center.z-width/2)*sy,width*sx,width*sy);}if(selected!==null&&m.tiles[selected]){const t=m.tiles[selected];ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.strokeRect(t.x*sx-2,t.y*sy-2,sx+4,sy+4);}}
 }

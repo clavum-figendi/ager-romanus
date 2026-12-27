@@ -1,5 +1,24 @@
 # Ager Romanus handoff
 
+## 4.9.0 · Weak graphics chips, and Firefox
+
+* **The town that stands still is drawn once and kept.** Only people, carts, boats and water are drawn into each picture. Until now every picture drew the whole town, about 2.5 million triangles at twice the dots of the screen, on every device.
+* **"Adaptive" now adapts.** The game measures how long the graphics chip needs for a picture, picks one of five levels, remembers it, and always leaves the chip time for the page and the browser. Settings show the level in use.
+* While the map is dragged or zoomed it is drawn more coarsely, and finely again when it rests.
+* **The country view held up the whole page in Firefox** by copying its ground from one canvas to another in every picture. The ground now lies under the drawing.
+* On foot, people far off or behind you are no longer drawn, and shadows of houses are kept.
+* In fast play the town is rebuilt less often on slow chips, and shaders are no longer compiled again at each rebuild.
+* The small map is painted again only when a parcel changes. Labels in the town no longer hide behind the buttons at the edge.
+
+### How it works
+
+* `pace.js` holds the levels and decides between them by the time from sending a picture to its fence. A level found too heavy is not tried again in the session. `firstLevel` only guesses where to begin.
+* `scene-lighting.js`: everything of `landscape.group` except the water is on layer `STILL`. `frame` keeps the still town, `lit` its corner shade and shadow, `live` a copy with what moves drawn into it. A dot whose depth is still that of `frame` uses `lit`; all others are measured afresh.
+* `renderer.dirty = true` means **the town has changed** and draws all of it again. For figures, marks and labels call `renderer.touch()`; for light and season `touch(1)`. One wrong `dirty` a frame undoes the whole gain.
+* Never read or copy a WebGL canvas in a loop (`drawImage`, `readPixels`): Firefox stops the page until the chip is done.
+* Give every render target its storage at once (`sized`). Otherwise the town vanished after a change of level; `tests/kept-town.browser.mjs` guards this.
+* Retired parts of the scene are disposed of after their successors are drawn (`retire`), or their shaders go with them.
+
 ## 4.8.1 · Scrollbars
 
 * **On a computer every page had a white scrollbar of the browser's own.** They are now thin and bronze, on light pages and dark plates alike. The rule stands once, for everything that scrolls.

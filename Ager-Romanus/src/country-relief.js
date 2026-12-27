@@ -67,30 +67,54 @@ export class CountryRelief{
   Object.assign(this,mapStudio());
   this.camera=new T.OrthographicCamera(-1,1,1,-1,1,12000);
  }
- dispose(){this.country?.dispose();this.country=null;}
+ get sheet(){return this.renderer.domElement;}
+ dispose(){this.sheet.remove();this.country?.dispose();this.country=null;}
+ /**
+  * Lays the relief under the view's own canvas, or takes it away. It is never copied into that canvas: a browser that keeps
+  * WebGL in a process of its own (Firefox) would hold the whole page until the graphics chip had finished each picture.
+  */
+ show(v){
+  const {sheet}=this;sheet.className='map-sheet';sheet.hidden=!v.visible;
+  if(v.visible&&sheet.nextSibling!==v.canvas){v.canvas.before(sheet);this.frame=null;}
+ }
+ /** Whether the chip is done with the last picture; the first to find it so notes how long it took. */
+ ready(){
+  if(!this.fence)return true;
+  const gl=this.renderer.getContext();if(gl.clientWaitSync(this.fence,0,0)===gl.TIMEOUT_EXPIRED)return false;
+  gl.deleteSync(this.fence);this.fence=null;this.took=performance.now()-this.drawn;return true;
+ }
+ /** Little pictures made while the view was drawn borrowed the sheet: puts the country back on it. */
+ restore(v){if(this.minted!==this.minis.size){this.minted=this.minis.size;this.frame=null;this.scene(v);}}
  build(v){
   this.country?.dispose();
   const surface=surfaceOf(v.model,v.world);this.at=surface.at;
-  this.country=buildCountry(v.model,v.world,surface,{forge:this.forge,fine:this.fine,definitions:getBuildings(v.world)});
+  this.country=buildCountry(v.model,v.world,surface,{forge:this.forge,fine:this.fine&&!v.plain?.(),definitions:getBuildings(v.world)});
   this.fresh=true;
  }
  draw(v,c){
-  const {width:w,height:h,originY:oy,scale:s,center:{x,y},model,world}=v;
+  const {scale:s,model,world}=v;
   const key=[model.geo?.place.id??model.region.id,model.region.season,world.options.scenario,model.geo?.roads.length,...model.estates.map(e=>e.crop+e.connected+e.grove+e.grazing.length),...world.map.tiles.filter(t=>t.road||t.building).map(t=>t.id+(t.building?.type??'street')+(t.building?.progress===100))].join('/');
   if(key!==this.key){this.build(v);this.key=key;this.frame=null;}
-  const frame=[x,y,s,w,h,v.dpr].join('/'),now=performance.now();
   // Little pictures borrow the renderer: ask for them before the scene is drawn.
   const wagon=miniature('wagon');
-  // The water moves a dozen times a second; everything else waits for the view to move.
-  if(frame!==this.frame||!v.reducedMotion&&!v.paused&&now-this.drawn>80){
+  this.show(v);this.minted=this.minis.size;this.scene(v);
+  this.annotate(v,c,{s,model,wagon});
+ }
+ /** The landscape itself. The water moves a dozen times a second where that costs the chip little; everything else waits for the view to move. */
+ scene(v){
+  const {width:w,height:h,originY:oy,scale:s,center:{x,y}}=v,frame=[x,y,s,w,h,v.dpr].join('/'),now=performance.now();
+  if(frame!==this.frame||!v.reducedMotion&&!v.paused&&now-this.drawn>Math.max(80,8*(this.took??0))){
    const camera=this.camera;
    Object.assign(camera,{left:-w/(2*s),right:w/(2*s),top:oy/s,bottom:(oy-h)/s});
    camera.position.set(x,tilt*5000,y+cos*5000);camera.lookAt(x,0,y);camera.updateProjectionMatrix();
    const gl=this.renderer;
    if(gl.domElement.width!==v.canvas.width||gl.domElement.height!==v.canvas.height)gl.setSize(v.canvas.width,v.canvas.height,false);
    this.country.time.value=v.reducedMotion?0:now/1000;this.renderer.shadowMap.needsUpdate||=this.fresh;this.fresh=false;gl.render(this.country.scene,camera);this.frame=frame;this.drawn=now;
+   const context=gl.getContext();if(this.fence)context.deleteSync(this.fence);this.fence=context.fenceSync(context.SYNC_GPU_COMMANDS_COMPLETE,0);context.flush();
   }
-  c.drawImage(this.renderer.domElement,0,0,w,h);
+ }
+ /** Boundaries, names and carts, on the view's own canvas over the landscape. */
+ annotate(v,c,{s,model,wagon}){
   if(v.photoMode)return;
   const labels=[];
   c.save();c.font='bold 15px Ager Serif, Palatino, Georgia';c.textAlign='center';c.lineJoin='round';

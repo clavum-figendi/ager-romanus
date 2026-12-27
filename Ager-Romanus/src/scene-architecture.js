@@ -18,6 +18,7 @@ import {coastGrid,addTuscanTemple,furnishYard} from './city-art.js';
 import {TREE} from './city-sprites.js';
 import {Batches,agedMaterial} from './scene-materials.js';
 import {artModelFor,artScaleFor} from './scene-art.js';
+import {LEVELS} from './pace.js';
 
 // SwiftShader pays disproportionately for many tiny instanced primitives. Bake
 // only static landscape transforms on that backend: same triangles/materials,
@@ -1117,6 +1118,6 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
  // Do not retain the construction matrices and colours through the view callback.
  const tiers=b.tiers;
  b.entries.clear();
- const updateView=(camera,walker=null)=>{flora?.(camera,walker);tiers.view(camera,walker);};
+ const updateView=(camera,walker=null,at=LEVELS[0])=>{flora?.(camera,walker);tiers.view(camera,walker,at);};
  return {group,lots,updateView,visualCounts,artCounts,landmarkBounds,instances:bake?[]:instances,dispose(){group.traverse(o=>{if(o.isInstancedMesh)o.dispose();else if(o.isMesh)o.geometry.dispose();});for(const m of ownedMaterials)m.dispose();}};
 }

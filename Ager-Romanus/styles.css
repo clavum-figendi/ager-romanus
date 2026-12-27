@@ -68,7 +68,9 @@ button:disabled { opacity: .42; cursor: not-allowed; }
 a { color: var(--link); text-underline-offset: 3px; }
 svg.ico { display: block; flex: none; overflow: visible; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-canvas#world, #hinterland, #atlas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+/* The country's relief lies under its drawing, on the maps' shared sheet. */
+.map-sheet { pointer-events: none; }
+canvas#world, #hinterland, #atlas, .map-sheet { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
 
 /* atmosphere over the map */
 .vignette { position: absolute; inset: 0; pointer-events: none; z-index: 1; background: radial-gradient(ellipse 75% 70% at 50% 52%, transparent 55%, #1a120b55 100%); }

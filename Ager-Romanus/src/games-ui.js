@@ -61,7 +61,7 @@ export function showGames(w, { issue, settings, sound, onDone, host = null }) {
     if (!issue({ ...c }).ok) return paint();
     d.close();
     if (go === 'play') { await runPlay(w, c.show, { settings, sound, host }); return afterPlay(w, c.show, onDone); }
-    const { place } = await runRace({ seed: keyedRandom(w.seed, 'games', w.day), ...race, ride: go === 'ride', place: { ...landscapeOf(w), town: townSeen(w, getBuildings(w)) }, eggs: year(w) <= 174, pace: PACE[w.options.difficulty] ?? PACE.normal, quality: settings.graphicsQuality, reduced: settings.reducedMotion, sound, title: `Games at ${w.content.scenarios[w.options.scenario]?.name ?? 'the town'}` });
+    const { place } = await runRace({ seed: keyedRandom(w.seed, 'games', w.day), ...race, ride: go === 'ride', place: { ...landscapeOf(w), town: townSeen(w, getBuildings(w)) }, eggs: year(w) <= 174, pace: PACE[w.options.difficulty] ?? PACE.normal, settings, reduced: settings.reducedMotion, sound, title: `Games at ${w.content.scenarios[w.options.scenario]?.name ?? 'the town'}` });
     issue({ type: PALM_ORDER, place });
     onDone?.();
   });
@@ -95,7 +95,7 @@ export function showFreeRace({ settings, sound }) {
     if (ev.target.closest('[data-x]')) return d.close();
     if (!ev.target.closest('[data-go]')) return;
     d.close();
-    await runRace({ seed: Math.floor(Math.random() * 1e9), ...race, pace: PACE[level], place: anyField(), quality: settings.graphicsQuality, reduced: settings.reducedMotion, sound, title: 'A day at the races' });
+    await runRace({ seed: Math.floor(Math.random() * 1e9), ...race, pace: PACE[level], place: anyField(), settings, reduced: settings.reducedMotion, sound, title: 'A day at the races' });
     showFreeRace({ settings, sound });
   });
   paint(); d.showModal();

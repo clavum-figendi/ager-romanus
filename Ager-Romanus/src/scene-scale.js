@@ -33,7 +33,7 @@ export function solarDirection(world){
 // Keep CSS coordinates intact for picking and landmark labels.
 export function pixelDensity(width,height,dpr,mode,maxSize=8192){
  const [minimum,maximum,pixels]={
-  low:[1,1,1250000],software:[1.25,2,2500000],
+  poor:[.5,1,560000],spare:[.6,1,800000],lean:[.75,1.25,1300000],plain:[1,1.5,2100000],near:[1.25,2,2900000],
   high:[1.45,2.5,6000000],ultra:[1.8,3,9600000],map:[1.5,3,9000000]
  }[mode];
  return Math.min(Math.max(minimum,dpr||1),maximum,Math.sqrt(pixels/(width*height)),maxSize/Math.max(width,height));

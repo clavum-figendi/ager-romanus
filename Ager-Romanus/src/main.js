@@ -365,7 +365,7 @@ $('#modal-body').before(modalNotice);
 
 // The 400 ms district snapshots can miss a zoom that returns to the same span.
 $('#world').addEventListener('wheel', () => sound.cameraMoved(), { passive: true });
-const renderer = new Renderer($('#world'), { onSelect: selectTile, onHover: hoverTile, onUnit: showUnit, quality: settings.graphicsQuality || 'auto', graphics: settings.graphicsQuality === 'canvas' ? 'canvas' : 'webgl' });
+const renderer = new Renderer($('#world'), { onSelect: selectTile, onHover: hoverTile, onUnit: showUnit, quality: settings.graphicsQuality || 'auto', graphics: settings.graphicsQuality === 'canvas' ? 'canvas' : 'webgl', level: settings.graphicsLevel, onLevel: found => { settings.graphicsLevel = found; persistSettings(); } });
 const atlas = new RegionalView($('#atlas'), { onPlace: showAtlasPlace, onEnter: enterAtlasPlace });
 let weatherState={},signalState={},watchState={},fairState={},waterState={};
 let ruralSelection = null, fieldState={layer:'soil'};
@@ -373,6 +373,9 @@ let wasOut = false, officeCampaign = -1;
 // The country and the maps are painted on the graphics card wherever the town is drawn in full; otherwise by hand.
 const paintedMaps = renderer.budget === 'high';
 const rural = new HinterlandView($('#hinterland'), { onSelect: selectRural, onCommand: issue });
+// The country is drawn at the turns of the main loop, and both maps as finely as the chip was found to manage in the town.
+rural.paced = true; rural.plain = () => (renderer.pace?.level ?? 0) > 1;
+rural.density = atlas.density = () => ['map', 'near', 'plain', 'plain', 'lean'][renderer.pace?.level ?? 0];
 bindHinterlandInspector($('#rural-inspector'), { getWorld: () => world, getSelection: () => ruralSelection, onSelect: s => { selectRural(s); rural.focusEntity(s); }, onCommand: issue });
 function activeMap() { return viewLevel === 'city' ? renderer : viewLevel === 'hinterland' ? rural : atlas; }
 
@@ -2012,7 +2015,7 @@ function simpleSettings() {
    ${toggle('feast-cards','Festival cards','festival',settings.feastCards!==false,'A picture card for each rite, once a year. The whole calendar is under Feasts and in the Farmer’s year.')}
    ${toggle('comitia-setting','Election day','sella',settings.comitia!==false,'Stop on the day of the vote and hear the count read out')}
    <label class="opt" data-tip="On foot, with a mouse button or a finger held">${ico('walk', 30)}<span>Looking on foot</span><select id="look-setting"><option value="turn">Turn the head</option><option value="drag" ${settings.look === 'drag' ? 'selected' : ''}>Drag the scene</option></select></label>
-   <label class="opt">${ico('landscape', 30)}<span>Detail</span><select id="graphics-setting" aria-label="Landscape detail"><option value="auto" ${q === 'auto' ? 'selected' : ''}>Adaptive</option><option value="ultra" ${q === 'ultra' ? 'selected' : ''}>Full (any GPU)</option><option value="low" ${q === 'low' ? 'selected' : ''}>Light</option><option value="canvas" ${q === 'canvas' ? 'selected' : ''}>Illustrated 2D</option></select></label>
+   <label class="opt" data-tip="Adaptive measures how long this device needs for a picture and draws as finely as it can keep up with. Full asks for everything, whatever it costs.">${ico('landscape', 30)}<span>Detail</span><select id="graphics-setting" aria-label="Landscape detail"><option value="auto" ${q === 'auto' ? 'selected' : ''}>Adaptive${q === 'auto' && renderer.pace ? ` · now ${['full', 'high', 'medium', 'light', 'lightest'][renderer.pace.level]}` : ''}</option><option value="ultra" ${q === 'ultra' ? 'selected' : ''}>Full (any GPU)</option><option value="low" ${q === 'low' ? 'selected' : ''}>Light</option><option value="canvas" ${q === 'canvas' ? 'selected' : ''}>Illustrated 2D</option></select></label>
    ${toggle('light-setting', 'The Roman day', 'fair', settings.livingLight !== false, 'The sun crosses the sky through the twelve hours; lamps are lit at night. Off keeps a fixed afternoon')}
    ${toggle('motion-setting', 'Calm motion', 'eye', settings.reducedMotion, 'Still water and fewer moving figures')}
    ${toggle('guide-setting', 'Guide & advice', 'howto', settings.guide !== false, 'First-year steps and advice as conditions change. Turn on to restore skipped steps.')}
@@ -2528,7 +2531,7 @@ async function savePicture() {
   try {
     // WebGL discards its buffer after presentation. Copy in the same task as the draw.
     if (map === renderer) renderer.drawPicture();
-    const blob = await new Promise(resolve => map.canvas.toBlob(resolve, 'image/png'));
+    const blob = await new Promise(resolve => (map.picture?.() ?? map.canvas).toBlob(resolve, 'image/png'));
     if (!blob) throw new Error('Empty picture');
     downloadBlob(blob, name);
     status.textContent = 'PNG download started';
@@ -3394,7 +3397,7 @@ document.addEventListener('change', ev => {
   else if (el.id === 'menu-effects-setting') { setMenuEffects(el.checked); persistSettings(); }
   else if (el.id === 'audio-setting') { settings.audio = el.checked; persistSettings(); sound.setEnabled(el.checked).then(titleState).catch(() => notify('Audio is unavailable in this browser.', true)); }
   else if (el.id === 'score-choice') sound.chooseScore(el.value);
-  else if (el.id === 'graphics-setting') { settings.graphicsQuality = el.value; persistSettings(); notify('Detail applies the next time the game opens.', false, 'landscape'); }
+  else if (el.id === 'graphics-setting') { settings.graphicsQuality = el.value; delete settings.graphicsLevel; persistSettings(); notify('Detail applies the next time the game opens.', false, 'landscape'); }
   else if (el.dataset.audioMix) { sound.setMix({ [el.dataset.audioMix]: Number(el.value) }); titleState(); settings.audioMix = { ...sound.mix }; persistSettings(); }
   else if (el.id === 'look-setting') { settings.look = el.value; renderer.lookSense = el.value === 'drag' ? 1 : -1; persistSettings(); }
   else if (el.id === 'comitia-setting') { settings.comitia = el.checked; persistSettings(); }
@@ -3676,6 +3679,7 @@ function frame(time) {
     if(atlas.dayFraction!==fraction){atlas.dayFraction=fraction;atlas.dirty=true;}
   }
   if(started&&viewLevel==='hinterland')rural.setPresentationTime({dayFraction:budget,paused:paused||document.hidden||!!remote.view,reducedMotion:settings.reducedMotion});
+  if (viewLevel === 'hinterland' && !document.hidden) rural.present(time);
   updateHour(); updateWalk(); placePins();
   weatherVeil($('#precipitation'),world,time,settings.reducedMotion||paused,started&&canTend(world)&&viewLevel==='city'&&!document.hidden);
   const signalsVisible = started && !remote.view && viewLevel === 'city' && !document.hidden && !document.body.classList.contains('photo') && !walking();

@@ -44,7 +44,7 @@ export async function runContio(w, { issue, settings, sound, onDone, host = null
   ui.innerHTML = '<p class="stage-wait">The herald calls the people together<small>They come by the streets, and stand</small></p>';
   await new Promise(done => requestAnimationFrame(() => setTimeout(done, 30)));
   let scene = null;
-  try { scene = (await import('./stage/contio-scene.js')).createContioScene(layer.canvas, { seed: w.seed + w.day, quality: stageQuality(settings.graphicsQuality), place: landscapeOf(w), reduced: settings.reducedMotion, host, ...assembly(w) }); layer.root.classList.toggle('live', scene.real); layer.onSize(scene.size); layer.onSlow(scene.ease); scene.lift(innerWidth < 700 ? .24 : .2); }
+  try { scene = (await import('./stage/contio-scene.js')).createContioScene(layer.canvas, { seed: w.seed + w.day, quality: stageQuality(settings), place: landscapeOf(w), reduced: settings.reducedMotion, host, ...assembly(w) }); layer.root.classList.toggle('live', scene.real); layer.onSize(scene.size); layer.onSlow(scene.ease); scene.lift(innerWidth < 700 ? .24 : .2); }
   catch (err) { console.warn(cannotStage, err); layer.root.style.backgroundImage = `url(${POSTERS.forum})`; }
   noise.open();
   const said = { lines: '', voices: '', heard: '' }, facts = tallies(w), strict = w.options.information === 'strict';
