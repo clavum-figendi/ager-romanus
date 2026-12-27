@@ -1,5 +1,33 @@
 # Ager Romanus · Changelog
 
+## 5.0.0 · One country
+
+**The land**
+
+* Each of the eighteen towns lies in its measured country, out to the horizon. Hills, coasts, islands and lakes are the real ones, at their true bearing. A parcel stands for 26 to 110 metres of country, whichever lets the real coast meet the coast of the town’s own map; farther off the land is drawn closer together, so that what is seen from the walls on a clear day stands on the horizon. Heights are drawn 1.75 times what they are. Towns that never existed borrow the country of a like one.
+* Beyond the map lie the plots of the surveyors, vineyards, olive groves, woods, farms, roads that go on from your own streets, and the neighbouring towns.
+* **One view from the doorstep to the province.** "Country" at the top now only takes you higher. The old sheet of the farms is under **Plan** there.
+* Names of peaks, seas, rivers, farms and towns stand on the land, each in its true direction. The nearer towns can be pressed.
+* Snow lies on mountains as high as they are and as the month allows. Fields, meadows and woods beyond the map keep the same year as yours.
+* Marsh is painted into the meadow, with its reeds and standing water. Rock comes through where the slope is steep, not one stone to each parcel.
+
+**The view**
+
+* A true perspective, the same for the map, the street and every scene. The wheel zooms towards the pointer, a thrown map glides to rest, two fingers turn and tilt.
+* New air: clouds with shadows, haze that grows with distance, mist in low ground at dawn, reflections in water, stars and the moon in their places, lamplight at night.
+* The hour follows the parts of the day you have used, also while the clock stands.
+
+**What there is to do**
+
+* **Matters stand in the world.** A face over the place where somebody waits. Press it: the view goes there, he says what he wants, and you can answer, go and see for yourself, or let him wait.
+* **The round of the forum.** Within 150 days of a vote for an office you may stand for, you may go down and take people by the hand. Your nomenclator tells you six names and what is on their minds. You have eleven seconds for each. The right name, and the right question, win people; a wrong name is talked of in the baths. You may look at your slave twice, but it is seen. (Cicero, *For Murena* 77; *Handbook on Electioneering* 41–42.)
+* The plan of a building stands at the side of a wide screen, so that the town stays in sight while you choose a place.
+
+**Smaller**
+
+* On weak chips stones, bushes and tufts are no longer flat discs.
+* The script is a tenth smaller: the relief of each town is fetched when the town is opened.
+
 ## 4.9.0 · Weak graphics chips, and Firefox
 
 * **The town that stands still is drawn once and kept.** Only people, carts, boats and water are drawn into each picture. Until now every picture drew the whole town, about 2.5 million triangles at twice the dots of the screen, on every device.

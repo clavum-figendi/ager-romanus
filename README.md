@@ -6,7 +6,15 @@ You are one person in a town, not the town: a quaestor at Cosa, an officer at Ta
 
 Eighteen real towns, thirty-four openings between 303 and 43 BCE, and seven kinds of imagined town, each with its own government. Every rule of it carries a mark: attested, inferred or invented, with the source.
 
-![A raid fought in the fields](previews/battle-street.jpg)
+![Cosa on its headland](previews/one-country-town.jpg)
+
+### New in 5.0 · One country
+
+* **The town stands in its real landscape.** Hills, coasts and islands round each of the eighteen towns are measured ones, out to the horizon: Monte Argentario off Cosa, both gulfs at Corinth, the lake below Alba. Turn the wheel from a doorstep up over the whole country round the town without a break.
+* **Names on the land.** Peaks, seas, rivers, farms and the neighbouring towns, each in its true direction and with its miles.
+* **Matters come to you as people.** Whoever waits for an answer stands where the matter is. Press the face, hear it, and answer there.
+* **Walk the forum before a vote.** Your nomenclator tells you six names at dawn. Then they come up to you, and you have to know them.
+* **Another sun.** Dawn, noon and dusk follow the parts of your day; clouds throw shadows on the fields, mist lies in the hollows, water mirrors the shore.
 
 ### New in 4.7 · Lighter, and of one mind
 

@@ -212,7 +212,7 @@ vec3 terrainColor(vec2 p,vec4 edgeMask){
   // and sown in October and November, and show thin green over dark earth in winter (Varro 1.29-34; Columella 2.8).
   // Neighbouring strips run a few days apart, as different hands and soils did.
   float d=mod(yearDay_+13.*(tNoise(floor(p*.5)*1.7+2.3)-.5)+360.,360.);
-  vec3 shoots=vec3(.64,.83,.47),green=vec3(.60,.84,.46),ripe=vec3(1.,.89,.64),stubble=vec3(1.03,.96,.78),plough=vec3(.68,.56,.45);
+  vec3 shoots=vec3(.64,.83,.47),green=vec3(.60,.84,.46),ripe=vec3(1.,.89,.64),stubble=vec3(1.03,.96,.78),plough=vec3(.61,.585,.52);
   vec3 tone=mix(shoots,green,smoothstep(0.,34.,d));
   tone=mix(tone,ripe,smoothstep(72.,108.,d));
   tone=mix(tone,stubble,smoothstep(122.,146.,d));

@@ -1,5 +1,74 @@
 # Ager Romanus handoff
 
+## 5.0.0 · One country (branch `one-country`, not yet in `main`)
+
+Written for whoever takes this branch over. It begins at `main` as it stood on 27 December 2026 (`e962097`, 4.9.0). The rules of the simulation are the old ones but for one new order, so 4.x campaigns load.
+
+### What is new
+
+| | Where |
+| --- | --- |
+| The measured country round each town, one surface with the town's own ground | `src/landform.js` (shape), `src/country-land.js` (meshes), `content/geography/landforms.js` (data), `tools/build-landforms.mjs` (makes it) |
+| One perspective camera for map, country and scenes | `src/camera-rig.js`, `src/scene-renderer.js` |
+| One compositor for map and street: sky, clouds, haze, mist, shadows, reflections, lamps, and the kept town of 4.9 | `src/scene-air.js` (takes the place of `scene-lighting.js`, `scene-horizon.js` and the drawing half of `scene-walk.js`) |
+| Names on the land | `src/land-names.js` |
+| Matters that stand in the world as people, with a talk card | `src/world-matters.js`, `talkBody` in `src/polity-ui.js`, `stage` and `spotOf` in `src/visit-ui.js` |
+| The round of the forum before a vote | rule `src/polity/walkabout.js` (order `polity.walk`), play `src/walkabout-ui.js` |
+| The hour follows the parts of the day used | `sunOfTheDay` in `src/main.js` |
+
+"Country" at the top now flies the same camera higher (`goScale`, `overCountry`). The old countryside sheet is still there, whole, under **Plan** (`data-action="farm-plan"`).
+
+### How the land works
+
+* One unit is one parcel. The rules still know only their 96×96 map. **Nothing in the simulation may read `landform.js`.**
+* `shapeLand(world)` gives heights for the corners of the map and `at(x, z)` for everywhere. It is kept until terrain or forum change, takes 16 to 80 ms, and must not depend on houses or roads, or the ground would move under them.
+* Inside the map, slopes are limited (`STEEP`): .012 in the forum, .12 in the town, .26 in fields, .45 in the wild. Outside, `raw` passes over 14 parcels from the map's edge to the measured sheet. Rivers go on from their mouths by the lowest way.
+* Near the town a parcel stands for `k` metres (26 to 110, chosen so that the real sea covers the map's sea); at a distance `r` for `k·(1+(r/330)²)`. Heights are 1.75 times natural. `project(lon, lat)` gives the place of anything on earth; use it for whatever is to be put on the horizon.
+* The woods, fields and meadows outside begin with what the map has along its edge (`coverOf`) and pass into the country within some 50 parcels. If you see a square, look there.
+* Ground colour is one shader (`terrainGLSL` in `scene-art.js`); the country adds `landGLSL`. The first number of the `edges` attribute of the meadow carries marsh (2 none, 3 all).
+* After a change to `tools/colony-relief.py`, a map or a coast: `node tools/build-landforms.mjs --preview /tmp/x` and look at the pictures.
+
+### Rules for new code
+
+* The rules of 4.9 for `renderer.dirty`, `touch()` and layer `STILL` hold unchanged; see below.
+* Move the view only through `renderer.fly({x, z, span, yaw, pitch, sx, sy}, seconds)` or `rig.set`. `span` is the parcels from the top of the screen to the bottom; `sx`, `sy` push the middle of the picture aside, as a part of the screen, for cards. Never move the target to make room for a card.
+* A point of the ground under the pointer is `landHit(p)`; there is no raycast against meshes any more.
+* The mist and haze integrals in `scene-air.js` need bounded exponents: an overflow blanks the far view on some chips.
+* New orders need an entry in `src/polity/entries.js`; `npm run validate` says so.
+* For checks in the page a source build has `window.__RENDERER__` and `window.__PLAY__`. Releases do not.
+
+### Checks
+
+@@CHECKS@@
+
+### Not done, not known
+
+* **No real graphics card and no real phone has drawn this.** Everything was seen with Chrome's software drawing on two processors. The five levels of `pace.js` were set for 4.9; the ground shader is the dearest part of a whole picture. First thing to do: open it on a weak laptop and on a phone, and read `__AGER__.graphics()`.
+* Firefox and Safari have not been tried. `scene-air.js` uses `textureLod`, depth textures and half-float targets, all WebGL 2.
+* Thin lines can show in marsh along the shore where finely and coarsely cut parcels meet.
+* Neighbouring towns in the country are little groups of houses, the same for all.
+* The canvas drawing for machines without WebGL (`renderer.js`) is as it was in 4.9: no country, no names, no faces on the map.
+* Ideas, in the order I would take them: ships on the sea roads and carts on the outer roads, from the real trade of the day; fires and smoke of neighbours at war on the horizon; the round of the forum for the other candidates, seen by you; walking out through the gate into the country.
+
+### How to bring this into `main`
+
+Built files are in the repository (`index.html`, `play/`, `Ager-Romanus/Ager Romanus.html`, `Ager Romanus sounds.js`, `Ager-Romanus-server/`). **Never merge them by hand: take either side and build them again.**
+
+1. `git fetch origin && git switch one-country && git merge origin/main`
+2. If only built files are in conflict: `git checkout --ours -- index.html play Ager-Romanus-server "Ager-Romanus/Ager Romanus.html" "Ager-Romanus/Ager Romanus sounds.js"`, then step 4.
+3. Conflicts in source. Where `main` has changed
+   * `scene-lighting.js` or `scene-horizon.js`: they are gone. Bring the change into `scene-air.js` or `country-land.js`.
+   * `scene-walk.js` (sky, shaders, targets): into `scene-air.js`. Only walking is left in `scene-walk.js`.
+   * the camera in `scene-renderer.js` (`target`, `orthographic`, `setFromCamera`, `raycaster`): into `camera-rig.js` or `landHit`.
+   * the terrain mesh or `terrain-picking.js`: heights come from `landform.js` now.
+   * `styles.css`: the new rules are at the end; keep both.
+4. `cd Ager-Romanus && npm ci && npm run validate && npm test && npm run stage` (needs `ffmpeg`; `stage -- x.y.z` sets a new version everywhere). Commit what it changes.
+5. `npm run test:browser:report`. With an installed Chrome: `CHROME_PATH=/usr/bin/google-chrome NODE_OPTIONS="--import $PWD/tools/playwright-system-chrome.mjs"`.
+6. Look at the built game yourself (`node tools/serve.mjs ..`): Cosa, Corinth, Alba Fucens, one imagined colony; town, country, street, night; at 1366×768 and 390×844.
+7. Merge the branch into `main` with a merge commit. GitHub Pages serves `main`, so it is public from that moment.
+
+To go back, revert the merge commit. No save made in 5.0 fails to load in 4.9 except one in which the forum has been walked (`constitution.walked`).
+
 ## 4.9.0 · Weak graphics chips, and Firefox
 
 * **The town that stands still is drawn once and kept.** Only people, carts, boats and water are drawn into each picture. Until now every picture drew the whole town, about 2.5 million triangles at twice the dots of the screen, on every device.

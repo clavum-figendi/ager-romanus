@@ -8,17 +8,17 @@ import { localTrees, treeFor } from './place-look.js';
 
 /** Parcels from the middle of the map to the last ring of land; how far trees and farms are planted. */
 export const LAND_REACH = 1050;
-const WOODS = 190, FARMS = 175, WATER = -.012;
+const HORIZON = 2600, WOODS = 190, FARMS = 175, WATER = -.012;
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const value = (x, z, seed) => { const i = Math.floor(x), j = Math.floor(z), a = x - i, b = z - j, u = a * a * (3 - 2 * a), v = b * b * (3 - 2 * b), s = seed * 57; return (noise(i + s, j) * (1 - u) + noise(i + 1 + s, j) * u) * (1 - v) + (noise(i + s, j + 1) * (1 - u) + noise(i + 1 + s, j + 1) * u) * v; };
 
 /** Rings round the square of the map, each a little farther out than the last and as finely cut along its length as it is deep. */
 function rings(map, fine) {
   const half = map.width / 2, around = map.width * (fine ? 4 : 2), step = 1 + 2 * 4 / around, sizes = [half - 3, half - 2, half - 1, half];
-  for (let s = half * step; s < LAND_REACH; s *= step) sizes.push(s); return { half, around, sizes };
+  for (let s = half * step; s < LAND_REACH; s *= step) sizes.push(s); sizes.push(HORIZON); return { half, around, sizes };
 }
-/** A point `u` (0–1) of the way round a square of half-side `s`, from its north-west corner by the east. */
-const onSquare = (u, s, cx, cz) => { const t = (u % 1) * 4, side = Math.floor(t), f = (t - side) * 2 - 1; return side === 0 ? [cx + f * s, cz - s] : side === 1 ? [cx + s, cz + f * s] : side === 2 ? [cx - f * s, cz + s] : [cx - s, cz - f * s]; };
+/** A point `u` (0–1) of the way round a square of half-side `s`, from its north-west corner by the east; the horizon is round. */
+const onSquare = (u, s, cx, cz) => { if (s >= HORIZON) { const [x, z] = onSquare(u, 1, 0, 0), k = s / Math.hypot(x, z); return [cx + x * k, cz + z * k]; } const t = (u % 1) * 4, side = Math.floor(t), f = (t - side) * 2 - 1; return side === 0 ? [cx + f * s, cz - s] : side === 1 ? [cx + s, cz + f * s] : side === 2 ? [cx - f * s, cz + s] : [cx - s, cz - f * s]; };
 
 /** How far a place is worked, and how far it is wooded: level open ground near the town first, slopes and hollows left to
  *  trees. What the town's own map has along its edge runs on beyond it and thins out, so that no edge can be seen. */
@@ -35,10 +35,13 @@ function coverOf({ map: { width: W, height: H, tiles } }, land, look) {
   };
 }
 
+/** The last ring carries on what lies at the edge of the measured country, level: sea as sea, land as a plain. */
+const edgeOf = (land, u, sizes, r, cx, cz) => clamp(land.at(...onSquare(u, sizes[r - 1], cx, cz)), -2, .1);
+
 function terrain(world, land, cover, material, fine) {
   const { map } = world, { half, around, sizes } = rings(map, fine), cx = half, cz = map.height / 2, rows = sizes.length, n = rows * around;
   const position = new Float32Array(n * 3), normal = new Float32Array(n * 3), covering = new Float32Array(n * 2), heights = new Float32Array(n);
-  for (let r = 0, i = 0; r < rows; r++) for (let k = 0; k < around; k++, i++) { const [x, z] = onSquare(k / around, sizes[r], cx, cz), h = land.at(x, z); heights[i] = h; position[i * 3] = x; position[i * 3 + 1] = r < 3 ? h - .03 : h; position[i * 3 + 2] = z; }
+  for (let r = 0, i = 0; r < rows; r++) for (let k = 0; k < around; k++, i++) { const [x, z] = onSquare(k / around, sizes[r], cx, cz), h = r === rows - 1 ? edgeOf(land, k / around, sizes, r, cx, cz) : land.at(x, z); heights[i] = h; position[i * 3] = x; position[i * 3 + 1] = r < 3 ? h - .03 : h; position[i * 3 + 2] = z; }
   const a = new THREE.Vector3(), b = new THREE.Vector3(), at = (r, k) => clamp(r, 0, rows - 1) * around + (k + around) % around;
   const between = (out, i, j) => out.set(position[j * 3] - position[i * 3], heights[j] - heights[i], position[j * 3 + 2] - position[i * 3 + 2]);
   for (let r = 0, i = 0; r < rows; r++) for (let k = 0; k < around; k++, i++) {
@@ -62,8 +65,8 @@ function waters(world, land, material, fine) {
   const { map } = world, { half, around, sizes } = rings(map, fine), cx = half, cz = map.height / 2, use = sizes.slice(3), rows = use.length, n = rows * around, wet = new Uint8Array(n);
   const position = new Float32Array(n * 3), uv = new Float32Array(n * 2), shore = new Float32Array(n), bank = new Float32Array(n), salt = new Float32Array(n);
   for (let r = 0, i = 0; r < rows; r++) for (let k = 0; k < around; k++, i++) {
-    const [x, z] = onSquare(k / around, use[r], cx, cz), h = land.at(x + (x - cx) * 1e-4, z + (z - cz) * 1e-4), stream = land.riverAt(x, z), fresh = stream < 2 && h > -.2; position.set([x, WATER, z], i * 3); uv.set([x * 2, z * 2], i * 2);
-    wet[i] = h < .16 || stream < 1.4 ? 1 : 0; shore[i] = fresh ? clamp(-stream, -1, 3) : h < 0 ? clamp((-h - .05) / .06, 0, 50) : -h * 6; bank[i] = h - WATER; salt[i] = fresh ? 0 : 1;
+    const [x, z] = onSquare(k / around, use[r], cx, cz), h = r === rows - 1 ? edgeOf(land, k / around, use, r, cx, cz) : land.at(x + (x - cx) * 1e-4, z + (z - cz) * 1e-4), stream = land.riverAt(x, z), fresh = stream < 2 && h > -.2; position.set([x, WATER, z], i * 3); uv.set([x * 2, z * 2], i * 2);
+    wet[i] = h < .16 || stream < 1.4 ? 1 : 0; shore[i] = r > rows - 3 ? 50 : fresh ? clamp(-stream, -1, 3) : h < 0 ? clamp((-h - .05) / .06, 0, 50) : -h * 6; bank[i] = r > rows - 3 ? -2 : h - WATER; salt[i] = fresh ? 0 : 1;
   }
   const index = [], at = (r, k) => r * around + (k + around) % around;
   for (let r = 0; r < rows - 1; r++) for (let k = 0; k < around; k++) { const p = at(r, k), q = at(r, k + 1), t = at(r + 1, k), u = at(r + 1, k + 1); if (wet[p] || wet[q] || wet[t] || wet[u]) index.push(p, q, t, q, u, t); }

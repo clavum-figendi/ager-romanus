@@ -1,4 +1,4 @@
-// The town that stands still is drawn once and kept (scene-lighting.js). Run a source server on :4173, then
+// The town that stands still is drawn once and kept (scene-air.js). Run a source server on :4173, then
 // node tests/kept-town.browser.mjs. It must look as it does when drawn whole, stay through every change of level and size,
 // and not be drawn again for people who walk.
 import assert from 'node:assert/strict';
