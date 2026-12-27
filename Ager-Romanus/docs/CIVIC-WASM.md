@@ -1,47 +1,69 @@
 # Civic v7 in WebAssembly
 
-Local civic campaigns start the Rust clock by default. Settings → Advanced → Rust core changes engines during play and persists an explicit choice. If compilation fails, the JavaScript simulation stays active. Shared towns still advance on the server.
+Local play, background rehearsal, the shared server and replay use the Rust civic clock by default. Settings → Advanced → Rust clock lets a local player select the JavaScript clock. Combat, household accounting and routing require WebAssembly even with that switch off.
 
 ## What runs where
 
-The civic module is a hybrid engine. Rust runs the day loop and civic calendar, including hearings, recalls, debts, games deadlines and morale. It computes election turnout and ballot rankings, council support, delegation, scheduling, appraisal, speech and pledge effects, district migration, grain trades, upkeep, harvest, unrest and street distances. See `rust/ager-wasm/src/civic.rs` for the exports.
+| Module | Rust responsibilities | Host boundary |
+| --- | --- | --- |
+| Civic | Day loop, calendar, hearings, recalls, debts, games deadlines, morale, elections, council support, delegation, scheduling, appraisal, speech and pledge effects, districts, grain trade, upkeep, harvest, unrest and service distances | The host supplies records and applies effects in order. |
+| Combat | Deployment, pathfinding, movement, combat, ladders, breaches, looting, flight and scoring | The host provides ground, sites, orders and equipment. Watched fights publish a frame per step. Automatic fights cross the boundary at orders and at the end. |
+| Households | Census balancing, births, deaths, family splits, wages, taxes, food bids, loans, relief, estate payments, health, migration, spending and per-household distribution | The host supplies society data, handles rents and secured installments between income and bidding, records reports and displays names. |
+| Routing | Urban connectivity, paving, patrols, watch coverage, uphill delivery paths and freight prices, capacity, seasons and route selection | The host supplies terrain parcels as visited, validates graph inputs and builds the winning itinerary. |
 
-JavaScript owns the town and supplies the host callbacks. It handles event dispatch, the command interface, case scripts and other government rules, applies effects and builds reports. Inspection, persistence, validation and hashing use the shared JavaScript code. The native CLI does not simulate civic v7 independently.
+This is a partial migration. JavaScript still owns the town, creation and content, event dispatch, command handling, case scripts, parts of government, logistics and society, validation, persistence, hashing, rendering, sound, user interface and networking. The native CLI does not run civic v7 independently.
 
-The browser loads a 28,741-byte module embedded in the script. It avoids fetching or instantiating the 2,305,275-byte combined core for current campaigns. The offline HTML still includes that core for other campaigns. No second town or per-day JSON exchange is needed in local civic play. Rust reuses a numeric ledger and street search buffers. Each cached distance field takes one byte per parcel, with 255 for unreachable. Views into the ledger last only until its next use or memory growth. A host runs one synchronous operation at a time and releases its reference to the town even on error.
+The new simulations are in `rust/ager-core/src`. The standalone modules are compiled from the same Rust sources that native tests exercise. The original civic clock lives in `rust/ager-wasm/src/civic.rs`. The page and its worker bundle the modules for offline play. Each realm compiles them on demand. A running fight owns its own linear memory. A weak reference allows reuse between fights until collection. The routing graph caches only the latest index. Its urban search uses generation stamps, so a five-step delivery does not require clearing an entire town. Costs and predecessors use the original directional tie ordering.
 
-## Build and verify
+## Reproduce the checks
 
-Run from the Ager-Romanus directory with Node 24, dependencies installed and a Rust toolchain supporting edition 2024.
+Run in the Ager-Romanus directory with Node 24, dependencies installed and Rust edition 2024 available. The comparison paths below refer to separate project directories with dependencies installed. Use e2ee267 for the release and fcf5a71 for the previous civic port.
 
 ```sh
 rustup target add wasm32-unknown-unknown
 npm run build:rust -- --wasm-only
-node --test tests/civic-wasm.test.js
-npm run check:civic -- /path/to/old/Ager-Romanus
-npm run bench:civic -- /path/to/old/Ager-Romanus
+(cd rust && cargo test --locked -p ager-core --lib)
+node --test tests/civic-wasm.test.js tests/transport-graph.test.js
+node tools/check-combat.mjs /path/to/previous/Ager-Romanus
+node tools/check-combat.mjs /path/to/previous/Ager-Romanus --bench
+node tools/check-routing.mjs /path/to/previous/Ager-Romanus
+npm run check:civic -- /path/to/release/Ager-Romanus
+npm run bench:civic -- /path/to/release/Ager-Romanus /path/to/previous/Ager-Romanus
+node --expose-gc tools/measure-simulation.mjs
 npm run build
 node tests/governed-town.browser.mjs
 ```
 
-Use `npm run build:civic` for just the small module during development. Rebuild both before release. The comparison path is optional and should point to a separate checkout with its dependencies installed. The audit compares state hashes at days 1, 30, 180 and 360 in all historical and generated openings at seed 240. The tests also exercise commands, campaign recovery, saves and replay across engines. These cover specific campaigns and orders, not every possible playthrough.
+Use `npm run build:simulation` to rebuild just combat, households and routing. Use `npm run build:civic` for the small clock. Run the full build before release.
 
-## Benchmark
+## Measurements
 
-The baseline is e2ee267. Each engine starts from a clone of the same campaign at seed 240 and advances one day per call for 360 days. Cosa uses era 1, Tarraco and Fregellae use era 0. The script rotates the order, warms each engine for one year and takes the median of five further years. It checks final hashes outside the timed section. Measurements are main-thread CPU milliseconds on Node 24.22.3 and exclude loading, cloning, rendering and hashing.
+The six combat comparisons check 8,278 ticks including positions, random state, orders, attacks, ladder and gate states, events, loot, casualties and outcomes. Route comparisons cover 250 generated maps and 2,500 freight requests. The campaign audit checks the starting state and days 1, 30, 180 and 360 for 40 openings at seed 240. These are regression samples. They do not exhaust every combination of orders.
 
-For a fresh Cosa campaign the dedicated module's linear memory grew from 128 KiB to 192 KiB in one year. The combined module started and finished at 1,664 KiB using the same civic code. These are WebAssembly memory buffer sizes. They exclude JavaScript, the browser, code, graphics and native allocations. See [renderer measurements](RENDERING-PERFORMANCE.md) for geometry sizes and picking times.
+For Cosa at seed 240, era 1, day 360 after forced garbage collection, the simulation instances retained 896 KiB of linear memory. Routing accounted for 512 KiB, households 192 KiB and the clock 192 KiB. Before compacting urban search records, reducing stack reservations and allowing battle memory to be reclaimed, the same measurement was 2,752 KiB. This is a comparison within this migration. It excludes the JavaScript heap, compiled code, graphics, workers and browser overhead. Peak usage during a battle is higher. See [renderer measurements](RENDERING-PERFORMANCE.md) for geometry sizes and picking times.
 
-### Measurements
+### Campaign CPU time
 
-Each entry is the median of three separate benchmark runs, each reporting its own five-year median. Lower is better.
+One sample covers 360 individual days in a fresh clone of the same opening. The benchmark rotates the order, warms each engine for one year and measures five more years. The table gives the median of three separate runs of that benchmark, in main-thread CPU milliseconds on Node 24.22.3. It excludes startup, cloning, rendering and hashing. Seed 240, Cosa era 1, Tarraco and Fregellae era 0. All three engines returned the same final state in every run.
 
-| Town | Release JS (ms) | Updated JS (ms) | Updated Wasm + JS (ms) | Change from release |
+| Town | Release e2ee267 | Previous fcf5a71 | New | Change from previous |
 | --- | ---: | ---: | ---: | ---: |
-| Cosa | 759.11 | 569.36 | 624.39 | −17.7% |
-| Tarraco | 727.65 | 730.28 | 742.29 | +2.0% |
-| Fregellae | 633.45 | 518.73 | 475.58 | −24.9% |
+| Cosa | 1,045.97 | 783.06 | 814.62 | +4.0% |
+| Tarraco | 874.15 | 738.28 | 557.50 | −24.5% |
+| Fregellae | 718.65 | 637.46 | 650.91 | +2.1% |
+| Sum of medians | 2,638.77 | 2,158.80 | 2,023.03 | −6.3% |
 
-The sum of the three median times fell from 2,120.21 ms to 1,842.26 ms (13.1%). The updated JavaScript path took 1,818.37 ms. Most of the gain comes from shared work such as filtering eligible building plots, avoiding unnecessary route plans, and skipping event copies outside inspection. Wasm adds about 10% to the updated JavaScript time in Cosa and saves about 8% in Fregellae. Tarraco varied considerably between runs, with Wasm medians from 565 to 763 ms. A 2% difference there is inconclusive. These measurements do not predict frame rates.
+The total fell by 23.3% against the original release. Tarraco accounted for the improvement against the previous branch. Cosa and Fregellae had higher median times than that branch. Run-to-run variability is appreciable. For example, the new Cosa results ranged from 678 to 886 ms. A small difference here should be treated cautiously. These timings cannot predict frame rate.
 
-The three runs ended with identical hashes across all engines. The separate campaign audit matched all four checkpoints in 40 of 40 openings. The governed town browser test exercised the engine switch, proposals and votes in both the hosted game and an offline document fixture.
+### Automatic combat CPU time
+
+The combat benchmark measures setup from a prepared plan and resolution, including crossing the Wasm boundary. It uses one warm-up and the median of nine runs per scenario, alternating the order. The comparison uses the previous branch's JavaScript combat implementation.
+
+| Scenario | Previous ms | New ms | Speedup |
+| --- | ---: | ---: | ---: |
+| Cosa, defended wall | 491.33 | 179.99 | 2.73× |
+| Tarraco, sea raid | 495.32 | 127.99 | 3.87× |
+| Fregellae, camp | 267.45 | 56.00 | 4.78× |
+| Generated colony, field | 495.81 | 129.43 | 3.83× |
+| Cosa, ladders allowed | 291.93 | 127.99 | 2.28× |
+| Cosa, gates open | 279.84 | 115.34 | 2.43× |

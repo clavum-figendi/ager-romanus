@@ -1,4 +1,4 @@
-// node tools/bench-civic.mjs [path to an earlier Ager-Romanus directory]
+// node tools/bench-civic.mjs [release directory] [previous civic port directory]
 // Each engine receives a fresh clone of the same town. Exclude loading and
 // hashing, include all per-day boundary work, alternate order to limit JIT bias.
 import {pathToFileURL} from 'node:url';
@@ -51,7 +51,7 @@ const small=await loadCivicCore();
 for(const [name,engine] of Object.entries({small,combined})){
  const w=startCampaign('cosa-218',{seed:240,era:1});
  const bytes=()=>engine.civic.rules.memory.buffer.byteLength;
- const initial=bytes();
+ const beforeYear=bytes();
  rustAdvance(engine,w,360);
- console.log(name,'linear memory bytes',{initial,day360:bytes()});
+ console.log(name,'linear memory bytes',{beforeYear,day360:bytes()});
 }
