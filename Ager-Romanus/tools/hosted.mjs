@@ -27,9 +27,18 @@ export function lift(text, put) {
 /** Writes `index.html` into `into` and everything else into `into/play`. Returns the bytes of page, script and media. */
 export async function buildHosted(into = resolve(ROOT, '..')) {
   const play = resolve(into, 'play'), files = new Map(), put = (mime, base64) => { const bytes = Buffer.from(base64, 'base64'), file = name(bytes, mime); files.set(file, bytes); return `play/${file}`; };
+  // The hosted game loads only one encoding per clip on browsers without Vorbis.
+  const { clips } = JSON.parse(await readFile(resolve(ROOT, 'assets/situations/intake.json'), 'utf8'));
+  const alternatives = {};
+  for (const [key, { file }] of Object.entries(clips)) {
+    const bytes = await readFile(resolve(ROOT, 'assets/situations/mp3', file.replace(/\.ogg$/, '.mp3')));
+    const mp3 = name(bytes, 'audio/mpeg');
+    files.set(mp3, bytes);
+    alternatives[key] = 'play/' + mp3;
+  }
   const lean = leanMedia({ root: ROOT.replace(/\/$/, ''), external: m => put(m.mime, m.base64) });
   const loose = { name: 'loose-media', setup(b) { b.onLoad({ filter: /\.js$/ }, async ({ path }) => MEDIA_SOURCES.test(path) ? undefined : { contents: lift(await readFile(path, 'utf8'), put), loader: 'js' }); } };
-  const result = await build({ entryPoints: [resolve(ROOT, 'src/main.js')], bundle: true, format: 'iife', target: 'es2022', write: false, minify: true, legalComments: 'none', define: { AGER_RELEASE: 'true' }, plugins: [loose, lean.plugin] });
+  const result = await build({ entryPoints: [resolve(ROOT, 'src/main.js')], bundle: true, format: 'iife', target: 'es2022', write: false, minify: true, legalComments: 'none', define: { AGER_RELEASE: 'true', AGER_AUDIO_ALTERNATIVES: JSON.stringify(alternatives) }, plugins: [loose, lean.plugin] });
   const script = Buffer.from(result.outputFiles[0].contents), app = name(script, 'js').replace(/bin$/, 'js'); files.set(app, script);
   const [html, sheet, core, newest, { version }] = await Promise.all([readFile(resolve(ROOT, 'index.html'), 'utf8'), readFile(resolve(ROOT, 'styles.css'), 'utf8'), readFile(resolve(ROOT, 'src/wasm/ager_core.wasm')), readFile(resolve(ROOT, 'tools/hosted-page.js'), 'utf8'), readFile(resolve(ROOT, 'package.json'), 'utf8').then(JSON.parse)]);
   const wasm = `${createHash('sha256').update(core).digest('hex').slice(0, 16)}.wasm`; files.set(wasm, core);

@@ -4,7 +4,7 @@
  "mappedAgainst": "73da11e",
  "received": "2026-12-26",
  "origin": "58 generated recordings edited for this game. Corinth's town bed is a separate mix of the Italia and Paestum recordings with courtyard, market, pottery, linen and fountain details from the same pack.",
- "encoding": "Ogg Vorbis, 48 kHz stereo, as supplied. The pack's MP3 and WAV copies are not kept here.",
+ "encoding": "Ogg Vorbis, 48 kHz stereo, as supplied. The original MP3 alternatives under mp3/ are for the hosted build. WAV masters are omitted.",
  "clips": {
   "ar-town-ostia": {
    "title": "The Tiber Quay",

@@ -235,3 +235,34 @@ test('switching the sound off and on leaves nothing behind', async () => {
   await s.sound.setEnabled(true); clearInterval(s.sound.timer); await s.run(2); assert.equal(s.of('town').length, 2); assert.equal(s.of('score').length, 1, 'the race is not begun again'); leave(); s.sound.town.stop();
 });
 test('a background tab starts nothing', async () => { const s = stage(); s.sound.setPlace('ostia'); s.ctx.state = 'suspended'; s.sound.setAmbience(running); s.sound.enterScene('race'); await s.run(5); assert.equal(s.started.length, 0); });
+
+test('wheel input between identical district snapshots postpones the close-up', async () => {
+  const s = stage(), map = town([1, 10, 10, 'smithy']);
+  await s.run(3, () => { look(s, map, view()); s.sound.cameraMoved(); });
+  assert.equal(s.of('detail').length, 0);
+  await s.run(1, () => look(s, map, view()));
+  assert.equal(s.of('detail').length, 1);
+});
+
+test('a town retries a failed download after a quiet interval', async () => {
+  const s = stage(), load = s.sound.clip;
+  let calls = 0;
+  s.sound.clip = key => ++calls === 1 ? Promise.resolve(null) : load(key);
+  s.sound.setPlace('ostia'); s.sound.setAmbience(running);
+  await s.run(25); assert.equal(calls, 1);
+  await s.run(7); assert.equal(s.of('town').length, 1);
+});
+
+test('Pages fetches only the primary clip unless the request or decoding fails', async t => {
+  const { loadClip } = await import('../src/audio.js');
+  const requested = [];
+  t.mock.method(globalThis, 'fetch', async path => {
+    requested.push(path);
+    return { ok: path !== 'missing', arrayBuffer: async () => path };
+  });
+  const ctx = { async decodeAudioData(data) { if (data === 'broken') throw Error(); return data; } };
+  for (const name of ['good', 'broken', 'missing']) {
+    assert.equal(await loadClip(ctx, () => name, 'alternate'), name === 'good' ? name : 'alternate');
+  }
+  assert.deepEqual(requested, ['good', 'broken', 'alternate', 'missing', 'alternate']);
+});

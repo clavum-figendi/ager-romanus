@@ -22,6 +22,12 @@ The owner had found that some actions seemed to do nothing. Every control on eve
 * `saveNow` saves in the worker. `brokerPanel` draws the roads up once (`graphPass`). The watch map and the countryside were drawn two and three times over at each opening.
 * Still slow the first time, without a graphics card: faces (up to 0.8 s for the first), the editor (about 1 s), weather (0.6 s).
 
+### Checks
+
+* Unit: 1,428 pass, 0 fail, 1 skipped (the native Rust build). They ran before the MP3 sounds of another session were merged; the files that merge touches were run again after it.
+* Browser: 33 of 102 on the merged release, all pass. Layout measured on every page at 320, 390, 820 and 1366 pixels, in four towns.
+* The crawl (`every control of every page, before and after`) is not kept as a test: it takes ten minutes a town. Two towns of the last round were cut short. **Not measured: a real phone, a real graphics card.**
+
 ## 4.7.1 · Regression check from 1.54 on, pauses, one town that would not start
 
 ### The fault that mattered

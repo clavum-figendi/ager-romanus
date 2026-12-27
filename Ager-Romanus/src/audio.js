@@ -7,6 +7,29 @@ import {CLIPS,CUES,BEDS} from './city-sounds.js';
 import {DETAIL,IN_TOWN_BED,KEPT,SELECT,TOWN,CloseLook,detailKey,selectKey,townKey} from './sound-routing.js';
 import {SituationScore} from './situation-score.js';
 import {TownBed} from './town-bed.js';
+const alternatives=typeof AGER_AUDIO_ALTERNATIVES==='undefined'?{}:AGER_AUDIO_ALTERNATIVES;
+
+// The Pages build serves individual files. Keep the offline data URI path independent of fetch.
+export async function loadClip(ctx,primary,mp3){
+ let url;
+ try{url=await primary();}catch{return null;}
+ if(url.startsWith('data:')){
+  try{
+   const raw=atob(url.slice(url.indexOf(',')+1)),bytes=new Uint8Array(raw.length);
+   for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+   return await ctx.decodeAudioData(bytes.buffer);
+  }catch{return null;}
+ }
+ const preferMp3=mp3&&globalThis.document?.createElement('audio').canPlayType('audio/ogg; codecs="vorbis"')==='';
+ for(const path of preferMp3?[mp3,url]:[url,mp3]){
+  if(!path)continue;
+  try{
+   const response=await fetch(path);
+   if(response.ok)return await ctx.decodeAudioData(await response.arrayBuffer());
+  }catch{ /* Try the other format if a request or decoder failed. */ }
+ }
+ return null;
+}
 const RAIN={rain:.27,storm:.43};
 const SCORES={
  title:{beat:.88,notes:[0,7,12,15,12,7,5,3],bass:[0,-5,-7,-2]},
@@ -141,7 +164,11 @@ export class Soundscape {
  /** Decodes a clip once; null when it cannot be had. */
  clip(key){
   if(!this.ctx||!Object.hasOwn(CLIPS,key))return Promise.resolve(null);
-  if(!this.clips.has(key))this.clips.set(key,(async()=>{try{const url=await CLIPS[key]();if(!url.startsWith('data:'))return await this.ctx.decodeAudioData(await (await fetch(url)).arrayBuffer());const raw=atob(url.slice(url.indexOf(',')+1)),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);return await this.ctx.decodeAudioData(bytes.buffer);}catch{return null;}})());
+  if(!this.clips.has(key)){
+   const pending=loadClip(this.ctx,CLIPS[key],alternatives[key]);
+   this.clips.set(key,pending);
+   pending.then(buffer=>{if(!buffer&&this.clips.get(key)===pending)this.clips.delete(key);});
+  }
   // Long recordings are let go again, the oldest first: what is playing holds its own.
   const promise=this.clips.get(key),kind=Object.keys(KEPT).find(k=>key.startsWith(k));
   if(kind){const others=[...this.clips.keys()].filter(k=>k!==key&&k.startsWith(kind));for(const old of others.slice(0,Math.max(0,others.length-KEPT[kind]+1)))this.clips.delete(old);}
@@ -289,6 +316,9 @@ export class Soundscape {
   try{source.stop(now+DETAIL.fadeOut+.05);}catch{}
  }
  /** The work the camera has settled on takes the street's turn: one short glimpse, and nothing again until it is approached afresh. */
+ cameraMoved(){
+  if(this.ctx)this.closeLook.since=this.ctx.currentTime;
+ }
  lookClosely(now){
   const at=this.view==='city'&&!this.roofed&&now>=this.detailAfter&&now>=this.lastStreetTurn+DETAIL.interval[0]&&!this.detail?this.closeLook.settled(now):null;
   if(!at||this.night&&!DETAIL.night.includes(at.clip)||BEDS.has(at.clip)&&this.beds.size||(this.lastCue.get('street:'+at.clip)??-Infinity)>now-DETAIL.cooldown)return false;

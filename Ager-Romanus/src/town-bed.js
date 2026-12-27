@@ -2,7 +2,7 @@
 import { TOWN } from './sound-routing.js';
 
 export class TownBed {
-  constructor({ load, drop, random }) { this.load = load; this.drop = drop; this.random = random; this.beds = new Map(); this.key = null; this.bus = null; this.aim = null; }
+  constructor({ load, drop, random }) { this.load = load; this.drop = drop; this.random = random; this.beds = new Map(); this.key = null; this.retryAt = 0; this.bus = null; this.aim = null; }
   /** Whether the town's own bed is heard, or on its way: a recording that cannot be had leaves the street to the older ones. */
   get sounding() { return this.beds.has(this.key); }
   /** Brings bed `key` (or none) before the player at `level`; the one before it fades over the same three seconds. */
@@ -10,7 +10,8 @@ export class TownBed {
     const now = ctx.currentTime;
     if (!this.bus) { this.bus = ctx.createGain(); this.bus.gain.value = 0; this.bus.connect(out); }
     if (this.aim !== level) { this.aim = level; this.bus.gain.setTargetAtTime(level * TOWN.gain, now, TOWN.ease / 2); }
-    if (key === this.key) return;
+    if (key === this.key && (!key || this.sounding || now < this.retryAt)) return;
+    this.retryAt = 0;
     if (this.key) this.fade(this.key, now);
     this.key = key; if (!key) return;
     // Back again before it had gone: the same bed swells where it is.
@@ -19,7 +20,11 @@ export class TownBed {
     const bed = { source: null, gain: null, ending: null }; this.beds.set(key, bed);
     this.load(key).then(buffer => {
       if (this.beds.get(key) !== bed) return;
-      if (!buffer || this.key !== key) { this.beds.delete(key); return; }
+      if (!buffer || this.key !== key) {
+        this.beds.delete(key);
+        this.retryAt = ctx.currentTime + 30;
+        return;
+      }
       const source = bed.source = ctx.createBufferSource(), gain = bed.gain = ctx.createGain(), at = ctx.currentTime;
       // The overlap is in the recording: the whole of it is looped, from another place at every visit.
       source.buffer = buffer; source.loop = true; gain.gain.setValueAtTime(0, at); gain.gain.linearRampToValueAtTime(1, at + TOWN.crossfade);
