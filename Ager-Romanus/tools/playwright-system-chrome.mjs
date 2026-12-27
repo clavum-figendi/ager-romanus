@@ -3,4 +3,5 @@
 import pw from 'playwright';
 const executablePath = process.env.CHROME_PATH || '/usr/bin/google-chrome';
 const launch = pw.chromium.launch.bind(pw.chromium);
-pw.chromium.launch = (options = {}) => launch({ ...options, executablePath, args: [...(options.args || []), '--no-sandbox'] });
+pw.chromium.launch = (options = {}) => launch({ ...options, executablePath, args: [...(options.args || []), '--no-sandbox'],
+  ignoreDefaultArgs: ['--hide-scrollbars'] }); // a desktop shows its scrollbars, and they take room

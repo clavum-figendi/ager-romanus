@@ -3729,6 +3729,11 @@ syncLenses();
   const markAll = () => bars().forEach(mark);
   for (const bar of bars()) {
     bar.addEventListener('scroll', () => mark(bar), { passive: true });
+    bar.addEventListener('wheel', ev => { // a plain mouse wheel moves a strip that only runs sideways
+      if (ev.shiftKey || Math.abs(ev.deltaX) >= Math.abs(ev.deltaY) || bar.scrollHeight > bar.clientHeight || bar.scrollWidth <= bar.clientWidth) return;
+      ev.preventDefault();
+      bar.scrollLeft += ev.deltaY * (ev.deltaMode === 1 ? 16 : 1);
+    }, { passive: false });
     new MutationObserver(() => { mark(bar); bar.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }).observe(bar, { childList: true });
   }
   addEventListener('resize', markAll, { passive: true });

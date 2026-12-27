@@ -53,7 +53,10 @@
   --plate-edge: 0 0 0 1px #0d0a07, inset 0 1px 0 #ffffff14, inset 0 0 0 1px #c99a4533, 0 10px 28px #0007;
   --radius: 14px;
   color-scheme: light;
+  scrollbar-color: #98703a transparent; /* inherited: readable on travertine and on the dark plates */
 }
+* { scrollbar-width: thin; }
+.rail, .ledger, #construction-categories, .hub-tabs { scrollbar-width: none; } /* these fade at the edge where more follows, and the wheel moves them */
 * { box-sizing: border-box; }
 html, body, #app { width: 100%; height: 100%; margin: 0; overflow: hidden; }
 body { font: var(--font)/1.45 var(--sans); color: var(--ink); background: #6f7a55; -webkit-font-smoothing: antialiased; }
@@ -165,7 +168,7 @@ body.photo [data-ui], body.photo #city-landmarks, body.photo .vignette, body.pho
 @keyframes drop { from { transform: translateY(-16px); opacity: 0; } }
 
 /* ── Inspector ───────────────────────────────────────────────────────── */
-.inspector { position: absolute; right: 12px; top: 148px; width: 300px; max-height: calc(100% - 300px); overflow: auto; padding: 14px; scrollbar-width: thin; scrollbar-color: #c99a4555 transparent; }
+.inspector { position: absolute; right: 12px; top: 148px; width: 300px; max-height: calc(100% - 300px); overflow: auto; padding: 14px; }
 .inspector .x, .guide .x, .keys-card .x { position: absolute; right: 8px; top: 8px; width: 34px; height: 34px; display: grid; place-items: center; color: #cdbb98; z-index: 2; }
 .inspector .x svg, .guide .x svg, .keys-card .x svg { width: 18px; height: 18px; }
 .inspector .x:hover { background: #ffffff14; color: #fff; }
@@ -234,7 +237,7 @@ body[data-view="hinterland"] #city-minimap, body[data-view="world"] #city-minima
 .tray-head strong { font: 600 calc(18px * var(--ts, 1)) var(--display); color: var(--gilt-l); }
 .tray-head button { width: 32px; height: 32px; display: grid; place-items: center; color: #cdbb98; }
 .tray-head svg { width: 18px; height: 18px; }
-.build-tray { display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 6px; scrollbar-width: thin; scrollbar-color: #c99a4555 transparent; }
+.build-tray { display: flex; gap: 10px; overflow-x: auto; padding: 2px 2px 6px; }
 .card { flex: none; width: 176px; padding: 0 0 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; border-radius: 12px; background: linear-gradient(#3b2f24, #2a2119); box-shadow: inset 0 0 0 1px #ffffff14; position: relative; transition: transform .18s, box-shadow .18s; overflow: hidden; }
 .card:hover { transform: translateY(-4px); box-shadow: inset 0 0 0 1px #c99a4599, 0 12px 22px #0006; }
 .card.active { box-shadow: inset 0 0 0 2px var(--gilt-l), 0 0 22px #f0d38c44; }
@@ -406,7 +409,7 @@ kbd { font: 600 calc(max(12px, var(--least)) * var(--ts, 1)) var(--sans); paddin
 .modal-close { width: 40px; height: 40px; display: grid; place-items: center; color: #fbf1d8; border-radius: 50%; }
 .modal-close:hover { background: #ffffff22; }
 .modal-close svg { width: 20px; height: 20px; }
-.modal-body { overflow: auto; padding: 18px 26px 26px; scrollbar-width: thin; }
+.modal-body { overflow: auto; padding: 18px 26px 26px; }
 /* Said on a page: a plate at its foot, over the text and not in it, so that nothing under the finger moves away. */
 .modal-notice { position: absolute; z-index: 6; left: 50%; bottom: 16px; transform: translateX(-50%); box-sizing: border-box; width: max-content; max-width: min(560px, calc(100% - 28px)); display: flex; align-items: center; gap: 9px; padding: 11px 16px 11px 12px; border-radius: 12px; background: #2b1f16; color: #f6ead0; box-shadow: 0 0 0 1px #c99a4577, 0 10px 28px #0007; font: 500 calc(15px * var(--ts, 1))/1.35 var(--sans); }
 .modal-notice[hidden] { display: none; }
@@ -1343,6 +1346,7 @@ body.photo #hover-card {display:none;}
 .hub-tabs button[aria-selected="true"] { background: var(--parch); color: var(--ink); box-shadow: inset 0 3px 0 var(--cinnabar), 0 0 0 1px var(--border); }
 .hub-tabs button:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
 .hub-tabs .badge { position: static; margin-left: 2px; }
+@media (max-width: 1100px) { .hub-tabs button { padding-inline: 10px; } }
 .palette { position: fixed; inset: 0; z-index: 90; background: #1f181399; display: grid; place-items: start center; padding-top: 14vh; }
 .palette-card { width: min(520px, 92vw); border-radius: 16px; background: var(--parch); box-shadow: 0 0 0 1px var(--gilt), 0 24px 60px #000a; overflow: hidden; }
 .palette input { width: 100%; box-sizing: border-box; padding: 16px 18px; border: 0; border-bottom: 1px solid var(--border); background: #fffaf0; font: 1.1rem var(--display); color: var(--ink); outline: none; }
@@ -1907,7 +1911,7 @@ button.town-pin { pointer-events:auto; }
 }
 #placement.works-preview[hidden] {display:none;}
 #placement.works-preview .pl-ico {width:58px;height:58px;}
-#placement.works-preview .pl-main {min-width:0;max-height:calc(52dvh - 26px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;gap:6px;}
+#placement.works-preview .pl-main {min-width:0;max-height:calc(52dvh - 26px);overflow:auto;overscroll-behavior:contain;gap:6px;}
 /* Do not let the expanded details row cover the central teaching parcels. */
 @media (min-width:761px) {
   #placement.works-preview { padding:8px 12px; }
@@ -2022,7 +2026,7 @@ body.photo .picture-tools { display: grid; grid-template-columns: auto auto; }
 /* ── 1.64 interface pass ──────────────────────────────────────────────────────────────────────────────────────────
    Four map scales in one switch, a lens menu that names its lenses, title actions that say what they do, and a
    campaign setup laid out in three short groups in place of a column of small print. */
-.lens-list { min-width: 236px; max-height: calc(100dvh - 154px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.lens-list { min-width: 236px; max-height: calc(100dvh - 154px); overflow-y: auto; overscroll-behavior: contain; }
 .lens-list button { flex: none; }
 @media (max-width: 1100px) { .lens-list { max-height: calc(100dvh - 218px); } }
 .lens-list button[data-label] { width: 100%; height: 48px; grid-template-columns: 42px 1fr; grid-template-rows: 1fr 1fr; column-gap: 6px; place-items: center start; padding: 0 12px 0 2px; border-radius: 9px; text-align: left; }
@@ -2636,7 +2640,7 @@ body.local-sky[data-weather="storm"] .weather-veil {background-color:#19233b25}
 }
 
 /* ── The guided first year ───────────────────────────────────────────── */
-.guide.first-year { display: grid; grid-template-columns: 1fr; gap: 10px; width: 336px; top: 86px; padding: 12px 14px; max-height: calc(100% - 320px); overflow: auto; scrollbar-width: thin; scrollbar-color: #c99a4555 transparent; animation: none; z-index: 13; }
+.guide.first-year { display: grid; grid-template-columns: 1fr; gap: 10px; width: 336px; top: 86px; padding: 12px 14px; max-height: calc(100% - 320px); overflow: auto; animation: none; z-index: 13; }
 .guide.first-year.compact { gap: 7px; }
 .fy-head { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; }
 .fy-head small { display: block; font: 600 calc(max(12px, var(--least)) * var(--ts, 1))/1.3 var(--sans); color: #cdbb98; }
