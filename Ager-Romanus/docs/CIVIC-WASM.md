@@ -49,6 +49,12 @@ node tests/governed-town.browser.mjs
 
 Use `npm run build:simulation` to rebuild the eleven standalone modules. Use `npm run build:civic` for the small clock. Run the full build before release.
 
+## Journal encoding after d410847
+
+The host now reuses the quoted UTF-16 field names and separators for the two common parcel layouts. It checks the complete key list, reads values in canonical order and sends the same blocks to the Rust fingerprint function. Imported records with other keys still use the general writer.
+
+In an isolated V8 test of five serializations of 9,216 synthetic parcels, median elapsed time over nine measured batches fell from 392 ms to 236 ms. This measures only the writer with a counting sink. It excludes Wasm fingerprint computation, storage, rendering and simulation. The journal timings below predate this change. A full Node journal benchmark and a new distribution build remain outstanding.
+
 ## Parcel indexes and sea lanes at 42a30a8
 
 The recovered Rust engines described below were integrated at c88abea. This update adds Wasm sea-lane distances, course reconstruction, herd ecology and water coverage. Rust stores the 38-waypoint distance matrix and adjacency masks in the economy module's existing memory. JavaScript computes great-circle lengths once per edge. All 1,444 ordered port pairs matched the former voyage lengths in days, course names and map coordinates.
