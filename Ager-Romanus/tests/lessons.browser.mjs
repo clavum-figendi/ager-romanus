@@ -27,10 +27,12 @@ try {
   const open = key => page.locator(`.rail [data-panel="${key}"]`).click(), close = () => page.locator('#modal [data-action="close"]').first().click();
   await open('day'); assert.match(await page.locator('#modal-body').textContent(), /Dawn.*Morning.*Afternoon.*Evening/s); await close();
   // The matter of the chest: go and look, then settle it with what was seen.
-  await open('desk'); const chest = page.locator('.pl-card', { hasText: 'The chest does not balance' }); await chest.locator('.pl-ways [data-order]').first().click(); await page.waitForTimeout(400);
-  await page.evaluate(() => __AGER__.advance?.(1)); await page.waitForTimeout(400); await open('desk').catch(() => {});
+  // Only the most urgent matter lies open; the others are a line each.
+  const unfold = async () => { const line = page.locator('#modal-body details:not([open]) > summary', { hasText: 'The chest does not balance' }); if (await line.count()) await line.click(); };
+  await open('desk'); await unfold(); const chest = page.locator('.pl-card', { hasText: 'The chest does not balance' }); await chest.locator('.pl-ways [data-order]').first().click(); await page.waitForTimeout(400);
+  await page.evaluate(() => __AGER__.advance?.(1)); await page.waitForTimeout(400); await open('desk').catch(() => {}); await unfold();
   await page.locator('.pl-card', { hasText: 'The chest does not balance' }).locator('.pl-choices [data-order]:not([aria-disabled="true"])').first().click(); await page.waitForTimeout(400);
-  for (let i = 0; i < 3 && await page.locator('#modal-backdrop').isVisible(); i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(300); }
+  for (let i = 0; i < 5 && (await page.locator('#modal-backdrop').isVisible() || await page.locator('#answer-card').count()); i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(300); }
   assert.match(await page.locator('#goals-card').textContent(), /3\/4/);
   await page.locator('[data-speed="5"]').click(); if ((await page.locator('#pause').getAttribute('aria-label')) === 'Resume') await page.locator('#pause').click();
   await page.locator('#modal .lesson-done').waitFor({ timeout: 90000 }); assert.match(await page.locator('#goals-card').textContent(), /4\/4/);

@@ -11,6 +11,8 @@
 * **Pages:** `fold` and `foldRest` in `polity-ui-kit.js`; `OPEN` in `polity-ui.js` says what a page opens with.
 * **Entries:** the new things are `thing:…` in `polity/entries.js`.
 
+**Placentia:** the threshold of 200 (`NEEDED` in `fates.js`) is 105 on Standard, no longer 90, because fewer raids leave a neglected town stronger. It holds by itself in one seed of twelve, and buys itself free in three.
+
 ### The table of the brief
 
 `node tools/measure-stakes.mjs 24 2520`: Cosa 197, Standard, seeds 1 to 24, seven years.

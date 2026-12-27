@@ -19,7 +19,7 @@ try {
     await page.locator('.briefing-stakes').getByText(/You may bring before the council/).waitFor(); await page.getByRole('button', { name: 'Begin your guided first year' }).click(); await page.waitForTimeout(1500);
     const guide = page.locator('#guide'), title = () => guide.locator('.fy-head strong').textContent(), label = async () => (await guide.locator('.fy-go').count()) ? (await guide.locator('.fy-go').innerText()).trim() : '';
     const world = () => page.evaluate(() => { const w = __AGER__.snapshot(); return { day: w.day, orders: w.journal.length, types: [...new Set(w.journal.map(j => j.command?.type))] }; });
-    const shut = async () => { for (let i = 0; i < 4 && await page.locator('#modal-backdrop').isVisible(); i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(250); } };
+    const shut = async () => { for (let i = 0; i < 6 && (await page.locator('#modal-backdrop').isVisible() || await page.locator('#visit-card, #answer-card').count()); i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(250); } };
     if (name === 'phone' && !(await guide.isVisible())) await page.locator('[data-mobile-tray] [data-sheet="guide"]').click();
     assert.equal(await title(), 'The day'); assert.match(await guide.textContent(), /1 of 9/);
     if (name === 'desktop') {

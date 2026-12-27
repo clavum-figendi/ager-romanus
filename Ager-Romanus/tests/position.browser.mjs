@@ -17,7 +17,7 @@ try {
   for (const part of ['Your next three steps', 'Ways to more', 'How you stand', 'What you can do', 'What can cost you', 'If you fall', 'How this town is governed', 'Everything explained']) assert.ok((await body()).includes(part), part);
   assert.equal(await page.locator('.pl-steps > li').count(), 3);
   // By keyboard: the first mark is reached, opened with Enter and closed with Enter, and the focus stays on it.
-  await page.locator('.pl-position .why-mark').first().focus(); await page.keyboard.press('Enter'); assert.equal(await page.locator('#why-entry').count(), 1); assert.match(await page.locator('#why-entry').textContent(), /What moves it/);
+  await page.locator('.pl-position .why-mark:visible').first().focus(); await page.keyboard.press('Enter'); assert.equal(await page.locator('#why-entry').count(), 1); assert.match(await page.locator('#why-entry').textContent(), /What moves it/);
   assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-expanded')), 'true'); await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); assert.equal(await page.locator('#why-entry').count(), 1);
   await page.keyboard.press('Enter'); assert.equal(await page.locator('#why-entry').count(), 0);
   // Every section opens without the page growing wider than the phone, and every entry of the index has something to say.

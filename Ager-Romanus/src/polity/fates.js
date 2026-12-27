@@ -49,8 +49,8 @@ export function end(w) { w.fate.over = true; }
 
 /** What the town can set against an army: its ditch or walls, its men, and what others think of it. */
 export const holdsAgainst = (w, standing) => 12 * Math.min(6, standing(w, ['wall'])) + 14 * Math.min(3, standing(w, ['tower'])) + 12 * Math.min(2, standing(w, ['barracks'])) + Math.trunc(w.settlement.realm.garrison / 3) + 6 * w.constitution.ditch + Math.trunc(w.settlement.world.repute / 4) + 5 * w.settlement.realm.peoples.filter(p => p.stance === 'ally').length + (w.settlement.realm.reliefUntil > w.day ? 30 : 0);
-/** A town where nobody has done anything has three towers and a sleepy guard by then: between 60 and 80. One that has been made ready has twice that. */
-const NEEDED = Object.freeze({ easy: 60, normal: 90, hard: 120 });
+/** A town where nobody has done anything has three towers, a sleepy guard and at best a ditch dug in the last month by then: between 40 and 92 in eleven seeds of twelve. One that has been made ready has 123 and more. */
+const NEEDED = Object.freeze({ easy: 60, normal: 105, hard: 120 });
 /** Placentia, 200 BCE (Livy 31.10): plundered and mostly burned, barely two thousand people left in the ruins. A town made ready may keep the Gauls out; the record is then diverged from, and the chronicle says so. */
 export function sack(w, ctx, standing) {
   const need = NEEDED[w.options.difficulty ?? 'normal'], ready = w.constitution.readied, have = holdsAgainst(w, standing), foe = 'Hamilcar and the Gauls'; w.constitution.readied = null;

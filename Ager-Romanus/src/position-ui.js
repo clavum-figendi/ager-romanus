@@ -44,7 +44,7 @@ const SIGN = new Map([[true, ['✓', 'met']], [false, ['✗', 'missing']], [null
 const path = (w, p) => `<details class="pl-path" id="path-${p.id}"><summary>${e(p.title)}</summary><ul class="pl-list">${p.lines.filter(l => l.text).map(l => { const [sign, word] = SIGN.get(l.ok); return `<li class="${word}"><span aria-hidden="true">${sign}</span>${word ? `<span class="sr-only">${word}: </span>` : ''} ${e(l.text)}</li>`; }).join('')}</ul>${acts(w, [...p.acts, ...(p.face ? [{ face: p.face }] : []), ...(p.panel ? [{ panel: p.panel, label: 'Go there' }] : [])])}<p>${why(p.ref, p.title)} <small>How it works</small></p></details>`;
 const nextSteps = w => section('Your next three steps', `<ol class="pl-steps">${steps(w).map(s => `<li><p>${e(s.text)}</p>${act(w, s)}</li>`).join('')}</ol>`), folded = (title, body, note = '') => fold(title, body, note);
 /** Who you are, in two lines. */
-const lead = w => { const x = who(w); return `<p class="pl-lead"><strong>${e(x.name)}.</strong> ${x.offices.length ? x.offices.map(o => `You are ${e(o.title.toLowerCase())}${o.until ? ` until ${date(w, o.until)}` : ''}.`).join(' ') : 'You hold no office.'}</p>`; };
+const lead = w => { const x = who(w); return `<p class="pl-lead"><strong>${e(x.name)}.</strong> ${x.offices.length ? x.offices.map(o => `You are ${e(o.title.toLowerCase())}${o.until ? ` until ${date(w, o.until)}` : ''}. ${why(`office:${o.id}`, o.title)}`).join(' ') : `You hold no office. ${why('badge:office', 'What an office is')}`}</p>`; };
 
 /** The government of the town in one picture: who chooses whom, from the top down. */
 function picture(w) {

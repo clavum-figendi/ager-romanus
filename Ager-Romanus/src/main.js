@@ -2311,6 +2311,7 @@ function togglePalette(open = $('#palette').hidden) {
 function runPalette(i) { const e = paletteHits[i]; if (!e) return; togglePalette(false); if (panel) closePanel(); e.run(); }
 let dispatchTown=0;
 function openPanel(name) {
+  if (visit.at) visit.leave(true); // a page opened from the keyboard ends the visit under it
   if (ruled()) name = REPLACED[name] ?? name;
   if (name === 'realm') name = `realm:${realmTab()}`;
   if(panel==='settings')sound.stopAudition();

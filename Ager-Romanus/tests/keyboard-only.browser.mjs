@@ -22,9 +22,10 @@ try {
   await press('c'); await page.waitForTimeout(400); await reach(a => /"way":"go"/.test(a.order)); await press('Enter'); await page.waitForTimeout(400); assert.ok((await world()).way.includes('go'));
   // The defence is left to somebody in one sentence.
   if (!(await page.locator('#modal-backdrop').isVisible())) { await press('c'); await page.waitForTimeout(300); }
-  if (await page.evaluate(() => document.querySelector('[name="scope"]')?.closest('details')?.open === false)) { await reach(a => a.tag === 'SUMMARY' && /Leave something/.test(a.text)); await press('Enter'); }
+  if (await page.evaluate(() => document.querySelector('[name="scope"]')?.closest('details:not([open])') !== null)) { await reach(a => a.tag === 'SUMMARY' && /People who act for you/.test(a.text)); await press('Enter'); await reach(a => a.tag === 'SUMMARY' && /Leave something/.test(a.text)); await press('Enter'); }
   await reach(a => a.name === 'scope'); await page.keyboard.type('Defence'); assert.match(await page.evaluate(() => document.activeElement.selectedOptions[0].textContent), /Defence of the town/);
   await reach(a => /Give the instruction/.test(a.text)); await press('Enter'); await page.waitForTimeout(400); assert.equal((await world()).mandates, 1); assert.ok((await world()).types.includes('polity.mandate'));
-  await press('Escape'); assert.equal(await page.locator('#modal-backdrop').isVisible(), false); await press('d'); await page.waitForTimeout(300); assert.match(await page.locator('#modal-title').textContent(), /The day/);
+  // One Escape for what is said to it, one for the page.
+  await press('Escape', 'Escape'); assert.equal(await page.locator('#modal-backdrop').isVisible(), false); await press('d'); await page.waitForTimeout(300); assert.match(await page.locator('#modal-title').textContent(), /The day/);
   assert.deepEqual(faults, []); console.log('Keyboard only: a plot, two routes, a hearing and a mandate for the defence: OK');
 } finally { await browser.close(); }

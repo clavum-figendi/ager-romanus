@@ -61701,7 +61701,7 @@ function end(w2) {
   w2.fate.over = true;
 }
 var holdsAgainst = (w2, standing4) => 12 * Math.min(6, standing4(w2, ["wall"])) + 14 * Math.min(3, standing4(w2, ["tower"])) + 12 * Math.min(2, standing4(w2, ["barracks"])) + Math.trunc(w2.settlement.realm.garrison / 3) + 6 * w2.constitution.ditch + Math.trunc(w2.settlement.world.repute / 4) + 5 * w2.settlement.realm.peoples.filter((p2) => p2.stance === "ally").length + (w2.settlement.realm.reliefUntil > w2.day ? 30 : 0);
-var NEEDED = Object.freeze({ easy: 60, normal: 90, hard: 120 });
+var NEEDED = Object.freeze({ easy: 60, normal: 105, hard: 120 });
 function sack(w2, ctx, standing4) {
   const need = NEEDED[w2.options.difficulty ?? "normal"], ready = w2.constitution.readied, have = holdsAgainst(w2, standing4), foe = "Hamilcar and the Gauls";
   w2.constitution.readied = null;
