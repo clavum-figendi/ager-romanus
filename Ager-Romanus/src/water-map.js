@@ -1,3 +1,4 @@
+import { translate } from './localization.js';
 import {townSheet} from './market-map.js';
 import {compassRose} from './cartography.js';
 import {waterNames} from './watch-waters.js';
@@ -35,7 +36,7 @@ export function waterMap(canvas,w,plan,q,wide){
  }
  if(wide)for(const [name,x,y,angle] of waterNames(w)){
   c.save();c.translate(...xy({x,y}));c.rotate(angle);c.font='italic 18px Ager Serif, Palatino, Georgia';c.textAlign='center';
-  c.strokeStyle='#154c56';c.lineWidth=3;c.strokeText(name,0,0);c.fillStyle='#f6ffff';c.fillText(name,0,0);c.restore();
+  c.strokeStyle='#154c56';c.lineWidth=3;c.strokeText(translate(name),0,0);c.fillStyle='#f6ffff';c.fillText(translate(name),0,0);c.restore();
  }
  const route=(path,ink)=>{
   if(!path?.length)return;
@@ -68,15 +69,15 @@ export function waterMap(canvas,w,plan,q,wide){
   c.textAlign='center';
   for(const [x,rows] of [[125,[['SOURCES',plan.sites.water.length],['SUPPLIED',plan.served.size],['UNSERVED',plan.dry.length]]],[995,[['HEIGHT',9],['',5],['',0]]]]){
    for(const [i,[name,value]] of rows.entries()){
-    const y=197+125*i;c.fillStyle='#563319';c.font='bold 19px Ager Serif, Palatino, Georgia';c.fillText(name,x,y);
-    c.font='bold 37px Ager Serif, Palatino, Georgia';c.fillText(value,x,y+44);
+    const y=197+125*i;c.fillStyle='#563319';c.font='bold 19px Ager Serif, Palatino, Georgia';c.fillText(translate(name),x,y);
+    c.font='bold 37px Ager Serif, Palatino, Georgia';c.fillText(translate(value),x,y+44);
    }
   }
-  c.font='italic 20px Ager Serif, Palatino, Georgia';c.fillText('Relative bands',995,550);
+  c.font='italic 20px Ager Serif, Palatino, Georgia';c.fillText(translate('Relative bands'),995,550);
   const shade=c.createLinearGradient(0,215,0,490);
   shade.addColorStop(0,'#805332');shade.addColorStop(.48,'#d7c489');shade.addColorStop(1,'#528e93');
   c.fillStyle=shade;c.fillRect(945,214,11,282);
-  c.fillStyle='#563319';c.fillText('High',1048,237);c.fillText('Low',1048,486);
+  c.fillStyle='#563319';c.fillText(translate('High'),1048,237);c.fillText(translate('Low'),1048,486);
  }
  compassRose(c,wide?125:57,wide?90:58,wide?58:39);
  return at;

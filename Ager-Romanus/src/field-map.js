@@ -1,3 +1,4 @@
+import { translate } from './localization.js';
 import {TERRITORY_LAND} from './atlas-data.js';
 import {ANCIENT_SEA,ancientWater,inRing,marshAt} from './ancient-coast.js';
 import {reliefImage,compassRose,agePaper,woodGlyph,fbm,engraveCoast,engraveSea,mapName} from './cartography.js';
@@ -143,11 +144,11 @@ export function paintSurvey(canvas,model,culture,layer,selected,work,jobs){
  for(const h of model.hamlets)drawRuralBuilding(c,h.x,h.y,{culture,rank:0,scale:.46});
  const {x,y,name}=model.city;
  for(const [dx,dy] of [[-45,-30],[35,-24],[0,0]])drawRuralBuilding(c,x+dx,y+dy,{culture,rank:3,scale:.72});
- c.textAlign='center';c.font='bold 36px Ager Serif, Palatino, Georgia';c.lineWidth=9;c.strokeStyle='#f8ebc6';c.strokeText(name,x,y+36);c.fillStyle='#512d1b';c.fillText(name,x,y+36);
+ c.textAlign='center';c.font='bold 36px Ager Serif, Palatino, Georgia';c.lineWidth=9;c.strokeStyle='#f8ebc6';c.strokeText(translate(name),x,y+36);c.fillStyle='#512d1b';c.fillText(translate(name),x,y+36);
  if(model.geo){
   compassRose(c,86,118,66);
   c.fillStyle='#fff1ccdf';c.fillRect(25,H-100,346,75);
-  c.font='bold 28px Ager Serif, Palatino, Georgia';c.fillStyle='#3c2616';c.fillText('1 Roman mile · 1.48 km',198,H-63);
+  c.font='bold 28px Ager Serif, Palatino, Georgia';c.fillStyle='#3c2616';c.fillText(translate('1 Roman mile · 1.48 km'),198,H-63);
   line(c,[[50,H-44],[346,H-44]],'#382717',7);
   for(const u of [50,198,346])line(c,[[u,H-55],[u,H-35]],'#382717',5);
  }

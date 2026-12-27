@@ -25,9 +25,9 @@ const placeNote=town=>town?`<p>${e([town.title?.blurb,town.interpretation].filte
 export function civilopediaPanel(key=null,w=null){
  const town=townOf(w?.options?.scenario),titleOf=h=>h.id==='scenario'?town?.town??'Your town':h.title;
  const picture=(id,wide)=>{const src=id==='scenario'&&w?.options?settingPicture(w):entryArt(id,town,wide);return src?`<img class="${wide?'codex-plate':'card-plate'}" src="${src}" alt="" loading="lazy">`:'';};
- if(!key)return `<p class="intro">What is known, what is guessed and what is made up, side by side with the words of ancient writers.</p>${PARTS.map(([part,name])=>`<h3 class="codex-part">${name}</h3><div class="codex-index">${HISTORY.filter(h=>h.part===part).map(h=>`<button data-history="${h.id}" translate="no">${picture(h.id,false)||ico(h.id,64)}<span>${e(titleOf(h))}</span></button>`).join('')}</div>`).join('')}<details class="source-details"><summary>Sources & evidence register</summary>${claimRegister(HISTORICAL_CLAIMS)}</details>`;
+ if(!key)return `<p class="intro">What is known, what is guessed and what is made up, side by side with the words of ancient writers.</p>${PARTS.map(([part,name])=>`<h3 class="codex-part">${name}</h3><div class="codex-index">${HISTORY.filter(h=>h.part===part).map(h=>`<button data-history="${h.id}">${picture(h.id,false)||ico(h.id,64)}<span>${e(titleOf(h))}</span></button>`).join('')}</div>`).join('')}<details class="source-details"><summary>Sources & evidence register</summary>${claimRegister(HISTORICAL_CLAIMS)}</details>`;
  const h=historyFor(key),id=h.id,claims=claimsFor(id);
- return `<button class="text-button" data-action="all-history">← Compendium</button><div class="codex-cover">${picture(id,true)||ico(id,112)}<div><h3 translate="no">${e(titleOf(h))}</h3><p>${e(h.text)}</p></div></div>
+ return `<button class="text-button" data-action="all-history">← Compendium</button><div class="codex-cover">${picture(id,true)||ico(id,112)}<div><h3>${e(titleOf(h))}</h3><p>${e(h.text)}</p></div></div>
  ${id==='scenario'?placeNote(town):''}<p class="codex-rule"><strong>In the game.</strong> ${e(h.mechanic)}</p>
  ${h.panel&&w?.constitution?`<button class="secondary" data-panel="${h.panel}">Open the page →</button>`:''}
  ${id==='scenario'&&town?'':passagesFor(id).map(passage).join('')}${id==='art'?creditsHTML():''}

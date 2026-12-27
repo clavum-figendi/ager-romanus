@@ -3,7 +3,7 @@
 // (panels.js, society-ui.js, logistics-ui.js) remain the authoritative views.
 import { tally } from './number-words.js';
 import { ico } from './icons.js';
-import { latinNames } from './latin-names.js';
+import { latinNames } from './localization.js';
 import { escapeHTML as e, number as n, foodSummary, civilMonths, civilShort, dayLabel, monthNames } from './view.js';
 import { advisorNotes } from './advisor-notes.js';
 import { publicStock } from './logistics.js';

@@ -29,62 +29,6 @@ export const LATIN_NAMES = Object.freeze({
   Bread: 'Panis', Manure: 'Stercus',
 });
 
-const ATTRS = ['title', 'data-tip', 'data-label', 'aria-label', 'placeholder'];
-const SKIP = 'script,style,textarea,code,pre,[translate="no"]';
 const NAME = new RegExp(`(?<![\\p{L}’-])(?:${Object.keys(LATIN_NAMES).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\p{L}’-])`, 'gu');
 /** A string with every English name replaced by its Latin one. */
 export const latinize = text => text.replace(NAME, m => LATIN_NAMES[m]);
-
-let on = false, observer = null;
-export const latinNames = () => on;
-
-// Each changed text node or attribute keeps its English in an expando, so switching back restores it exactly;
-// text the interface rewrites afterwards is English again and simply translated anew.
-const ORIGINAL = Symbol('english');
-function text(node) {
-  if (node.parentElement?.closest(SKIP)) return;
-  const latin = latinize(node.data);
-  if (latin !== node.data) { node[ORIGINAL] = node.data; node.data = latin; }
-}
-function attrs(el) {
-  for (const a of ATTRS) {
-    const v = el.getAttribute(a);
-    if (!v) continue;
-    const latin = latinize(v);
-    if (latin !== v) { (el[ORIGINAL] ??= {})[a] = v; el.setAttribute(a, latin); }
-  }
-}
-function subtree(root) {
-  if (root.nodeType === Node.TEXT_NODE) return text(root);
-  if (root.nodeType !== Node.ELEMENT_NODE || root.closest(SKIP)) return;
-  attrs(root);
-  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
-  for (let n = walk.nextNode(); n; n = walk.nextNode()) n.nodeType === Node.TEXT_NODE ? text(n) : attrs(n);
-}
-function restore(root) {
-  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
-  for (let n = root; n; n = walk.nextNode()) {
-    const en = n[ORIGINAL];
-    if (!en) continue;
-    if (n.nodeType === Node.TEXT_NODE) { if (n.data === latinize(en)) n.data = en; }
-    else for (const [a, v] of Object.entries(en)) if (n.getAttribute(a) === latinize(v)) n.setAttribute(a, v);
-    delete n[ORIGINAL];
-  }
-}
-
-/** Switch the interface's names between English and Latin, now and for everything drawn afterwards. */
-export function setLatinNames(value, root = document.body) {
-  if (on === Boolean(value)) return;
-  on = Boolean(value);
-  observer?.disconnect();
-  if (!on) { observer = null; restore(root); return; }
-  subtree(root);
-  observer = new MutationObserver(records => {
-    for (const r of records) {
-      if (r.type === 'childList') r.addedNodes.forEach(subtree);
-      else if (r.type === 'characterData') text(r.target);
-      else attrs(r.target);
-    }
-  });
-  observer.observe(root, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
-}
