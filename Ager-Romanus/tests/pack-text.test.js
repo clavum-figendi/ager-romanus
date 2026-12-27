@@ -22,3 +22,17 @@ test('three packed copies of a 96 by 96 save fit well inside local storage', () 
   assert.equal(unpack(packed), text);
   assert.ok(packed.length * 2 * 3 < 2_500_000, `three copies take ${packed.length * 6} bytes`);
 });
+
+test('Wasm codes preserve the published dictionary, resets and split phrases', () => {
+  const mark = '\u0001lzw\u0001';
+  assert.equal(pack('ABABABA'), mark + String.fromCharCode(65+32,66+32,256+32,258+32));
+  let seed = 240;
+  const noisy = Array.from({length:200000}, () => {
+    seed = (Math.imul(1664525,seed)+1013904223)>>>0;
+    return String.fromCharCode(seed>>>24);
+  }).join('');
+  const text = noisy + 'a'.repeat(500000);
+  assert.equal(unpack(pack(text)), text);
+  assert.throws(()=>unpack(mark + 'A' + String.fromCharCode(400)), /Invalid packed/);
+  assert.equal(unpack(pack('after corruption')), 'after corruption');
+});

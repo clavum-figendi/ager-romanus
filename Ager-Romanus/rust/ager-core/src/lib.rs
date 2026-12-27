@@ -6,6 +6,10 @@
 #[cfg(not(target_arch = "wasm32"))]
 pub mod combat;
 #[cfg(not(target_arch = "wasm32"))]
+pub mod checkpoint;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod labor;
+#[cfg(not(target_arch = "wasm32"))]
 pub mod households;
 #[cfg(not(target_arch = "wasm32"))]
 pub mod provisions;

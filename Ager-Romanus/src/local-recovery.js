@@ -1,5 +1,5 @@
 // Local-only crash recovery. No network APIs or credentials enter this module.
-import {saveWorld,loadWorld,stateHash,applyCommand as command,advanceCivic as advance,inspectionPending,stepOneEvent} from './sim.js';
+import {snapshot,loadWorld,stateHash,applyCommand as command,advanceCivic as advance,inspectionPending,stepOneEvent} from './sim.js';
 import {placeObject} from './portable.js';
 import {planRoad,commissionRoad} from './construction-planner.js';
 import {canonicalHash} from './kernel.js';
@@ -58,9 +58,9 @@ export class LocalRecovery{
   * later release may give the same day another ending, so a journal of an earlier one is proved by its own chain of hashes
   * and played on by the rules of today, as far as they allow it.
   */
- replay(text,entries,strict=true){
+ replay(text,entries,strict=true,initial){
   if(!Array.isArray(entries)||entries.length>MAX)throw new Error('Journal count limit');
-  const w=loadWorld(text);let work=0,state=hash(w);
+  const w=initial??loadWorld(text);let work=0,state=!strict?hash(w):undefined;
   for(const [i,r] of entries.entries()){
    if(r.seq!==i||r.checksum!==undefined&&(r.before!==(strict?hash(w):state)||r.checksum!==canonicalHash({seq:r.seq,before:r.before,after:r.after,op:r.op})))throw new Error('Journal binding/checksum mismatch');
    work+=r.op.kind==='advance'?r.op.days:r.op.kind==='event'?Math.max(0,(w.queue[0]?.day??w.day+36000)-w.day):0;if(work>36000)throw new Error('Journal replay work limit');
@@ -69,26 +69,31 @@ export class LocalRecovery{
   return w;
  }
  recover(){
-  const candidates=[];
-  for(const suffix of ['.pending','','.backup']){
-   const text=this.read(this.key+suffix);if(!text)continue;
-   try{const w=loadWorld(text);candidates.push({text,w,suffix});}catch(e){this.error('snapshot'+suffix,e);}
-  }
   const raw=this.read(this.key+'.journal');let j=null;
   if(raw)try{j=this.entriesOf(raw);}catch(e){this.error('journal',e);}
-  if(j&&!candidates.some(c=>hash(c.w)===j.base))this.error('journal',new Error('Journal has no matching snapshot'));
-  const recovered=[],strict=j?.release===RELEASE;
-  for(const c of candidates){
-   let entries=[];
-   if(j&&j.base===hash(c.w))try{c.w=this.replay(c.text,j.entries,strict);entries=j.entries;}catch(e){this.error('journal replay',e);c.w=loadWorld(c.text);}
-   recovered.push({...c,entries});
+  const strict=j?.release===RELEASE;
+  let best=null,matched=false;
+  // Consider one snapshot at a time in tie-break order. Replay in place on
+  // the validated candidate. A failed operation may have mutated it.
+  for(const suffix of ['.pending','','.backup']){
+   const text=this.read(this.key+suffix);if(!text)continue;
+   try{
+    let w=loadWorld(text),entries=[];
+    const baseDay=w.day,base=j?hash(w):null;
+    if(j&&j.base===base){
+     matched=true;
+     try{this.replay(text,j.entries,strict,w);entries=j.entries;}
+     catch(e){this.error('journal replay',e);w=loadWorld(text);}
+    }
+    if(!best||w.day>best.w.day||w.day===best.w.day&&entries.length>best.entries.length)
+     best={w,text,base,baseDay,suffix,entries};
+   }catch(e){this.error('snapshot'+suffix,e);}
   }
-  // Journal-bound progress wins over an unbound staged snapshot at an equal day.
-  recovered.sort((a,b)=>b.w.day-a.w.day||b.entries.length-a.entries.length||['.pending','','.backup'].indexOf(a.suffix)-['.pending','','.backup'].indexOf(b.suffix));
-  const best=recovered[0];if(!best)throw new Error('No valid local snapshot; download diagnostics or import a save.');
+  if(j&&!matched)this.error('journal',new Error('Journal has no matching snapshot'));
+  if(!best)throw new Error('No valid local snapshot; download diagnostics or import a save.');
   // What an earlier release wrote is not continued: the next action starts from a snapshot of its own.
   if(best.entries.length&&!strict){this.active=null;this.world=null;this.last=null;return {world:best.w,source:best.suffix||'current',entries:best.entries.length,errors:structuredClone(this.errors)};}
-  const start=loadWorld(best.text);this.active={text:best.text,base:hash(start),baseDay:start.day,entries:best.entries};this.world=best.w;this.last=null;
+  this.active={text:best.text,base:best.base??hash(best.w),baseDay:best.baseDay,entries:best.entries};this.world=best.w;this.last=null;
   return {world:best.w,source:best.suffix||'current',entries:best.entries.length,errors:structuredClone(this.errors)};
  }
  /** True when nothing has been journaled since the last checkpoint, so it still holds this world. */
@@ -102,8 +107,8 @@ export class LocalRecovery{
   const {made}=this;this.made=null;
   try{
    if(made?.w===w&&made.now===mark(w)){this.store(made.text,made.stored,{text:made.text,base:made.base,baseDay:w.day,entries:[]});this.world=w;return true;}
-   const text=saveWorld(w);loadWorld(text);
-   this.store(text,this.storage.place&&parcel(text,w),{text,base:hash(w),baseDay:w.day,entries:[]});this.world=w;return true;
+   const {text,base}=snapshot(w);loadWorld(text);
+   this.store(text,this.storage.place&&parcel(text,w),{text,base,baseDay:w.day,entries:[]});this.world=w;return true;
   }catch(e){this.error('checkpoint',e);throw e;}
  }
  /** The checkpoint of the clock: `prepare` takes a plain copy of the world and proves, hashes and packs it elsewhere, while play goes on. Only the writing is done here. */

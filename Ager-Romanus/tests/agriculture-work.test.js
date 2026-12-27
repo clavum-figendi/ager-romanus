@@ -105,3 +105,15 @@ test('contracts-v1 staple cycles conserve full regional grain and commodity stoc
  }
  assert.equal(stateHash(playReplay(exportReplay(w))),stateHash(w));
 });
+
+test('crew reservations spill to larger maps and return to a small queue without stale records', async()=>{
+ const {allocate,season}=await import('../src/labor-engine.js');
+ const sites=Array.from({length:4096},(_,id)=>({id,building:{priority:id%2,crew:6,required:10,work:6}})).reverse();
+ const before=season(0,120,-1);
+ const {allocations,remaining}=allocate(sites,7,false);
+ assert.equal(remaining,0);
+ assert.deepEqual([allocations[0],allocations[1],allocations[3],allocations[5]],[0,4,3,0]);
+ assert.deepEqual(allocate(sites.slice(-1),20,true),{allocations:{0:0},remaining:8});
+ assert.deepEqual(allocate([],20,false),{allocations:{},remaining:20});
+ assert.deepEqual(season(0,120,-1),before);
+});

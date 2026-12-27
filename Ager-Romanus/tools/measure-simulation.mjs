@@ -2,13 +2,14 @@
 // Count every retained Wasm linear memory, including the lazy battle instance.
 import {startCampaign} from '../src/new-campaign.js';
 import {advance,stateHash} from '../src/sim.js';
+import {pack} from '../src/pack-text.js';
 if (!global.gc) throw Error('Use node --expose-gc');
 const memories=[];
 const Original=WebAssembly.Instance;
 WebAssembly.Instance=new Proxy(Original,{
  construct(target,args){
   const instance=new target(...args), x=instance.exports;
-  const name=x.census?'households':x.snapshot?'combat':x.route?'routing':'civic';
+  const name=x.census?'households':x.snapshot?'combat':x.route?'routing':x.grain_work?'labor':x.begin_pack?'checkpoint':'civic';
   memories.push([name,new WeakRef(x.memory)]);
   return instance;
  }
@@ -26,4 +27,6 @@ try {
    }
    console.log(stop,stateHash(w),retained);
  }
+ pack("checkpoint");
+ console.log("Additional codec bytes",memories.find(([name])=>name==="checkpoint")[1].deref().buffer.byteLength);
 }finally{WebAssembly.Instance=Original;}

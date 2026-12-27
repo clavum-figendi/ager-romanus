@@ -1,3 +1,4 @@
+import {cropQuantity} from './labor-engine.js';
 import { waterState } from './river.js';
 import {retained,retainerTerms} from './retainer.js';
 import {tenantHarvest} from './realm.js';
@@ -188,13 +189,14 @@ export function executeLogisticsCommand(w,c){
 // A colony's land fed its people with something to spare in an ordinary year: Cato and Varro reckon on four to ten
 // times the seed. Estates bring in about two-fifths more grain than the town eats when it is founded, so it can grow
 // until its land is full, and a run of bad years or worn-out soil bites.
-const GRAIN_YIELD=140;
 export function harvestCrops(w){
  let total=0,tax=0,harvested=false;const labor=clamp(Math.floor(w.labor*100/Math.max(1,w.baseLabor)),20,100),traction=w.herds[0].count>=20&&w.logistics.grazing[0].disease===0?105:90,tools=w.tools>=20?105:95;
  for(const a of w.logistics.crops){const crop=w.content.crops[a.crop];if((w.day-1)%360+1!==harvestDayOf(w,crop)||a.lastHarvest===w.day||w.day-a.planted<30||!bearing(w,a.estate))continue;
   const e=w.estates[a.estate],variation=90+keyedRandom(w.seed,'yield',e.id+':'+w.day)%21;
-  const worked=newContracts(w)&&a.crop==='grain',effectiveLabor=worked?100:labor;
-  const base=Math.floor(e.area*crop.yield*e.soil*w.harvestForecast*effectiveLabor*traction*tools*variation*(crop.commodity==='grain'&&newContracts(w)?GRAIN_YIELD:100)/100000000000000),q=worked?Math.floor(base*stapleYieldFactor(w,a)/10000):base;a.lastHarvest=w.day;harvested=true;
+  const contracted=newContracts(w);
+  const worked=contracted&&a.crop==='grain'?stapleYieldFactor(w,a):-1;
+  const q=cropQuantity(e,crop,w.harvestForecast,labor,traction,tools,variation,contracted&&crop.commodity==='grain',worked);
+  a.lastHarvest=w.day;harvested=true;
   if(crop.commodity==='grain'){const share=Math.floor(q*w.taxRate/100);e.grain+=q-share;tenantHarvest(w,e,q,q-share);total+=q;tax+=share;}
   else{w.logistics.privateInventory[e.owner][crop.commodity]+=q;produceCommodity(w,crop.commodity,q);w.stats.commodityProduced[crop.commodity]=(w.stats.commodityProduced[crop.commodity]??0)+q;}
   e.soil=clamp(e.soil+(w.conserve?1:-1),55,100);

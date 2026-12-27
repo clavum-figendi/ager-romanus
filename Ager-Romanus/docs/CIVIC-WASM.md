@@ -1,6 +1,6 @@
 # Civic v7 in WebAssembly
 
-Local play, background rehearsal, the shared server and replay use the Rust civic clock by default. Settings → Advanced → Rust clock lets a local player select the JavaScript clock. Combat, household accounting and routing require WebAssembly even with that switch off.
+Local play, background rehearsal, the shared server and replay use the Rust civic clock by default. Settings → Advanced → Rust clock lets a local player select the JavaScript clock. Combat, household accounting, routing, field work, construction allocation and checkpoint compression require WebAssembly even with that switch off.
 
 ## What runs where
 
@@ -10,6 +10,8 @@ Local play, background rehearsal, the shared server and replay use the Rust civi
 | Combat | Deployment, pathfinding, movement, combat, ladders, breaches, looting, flight and scoring | The host provides ground, sites, orders and equipment. Watched fights publish a frame per step. Automatic fights cross the boundary at orders and at the end. |
 | Households | Census balancing, births, deaths, family splits, wages, taxes, food bids, loans, relief, estate payments, health, migration, spending and per-household distribution | The host supplies society data, handles rents and secured installments between income and bidding, records reports and displays names. |
 | Routing | Urban connectivity, paving, patrols, watch coverage, uphill delivery paths and freight prices, capacity, seasons and route selection | The host supplies terrain parcels as visited, validates graph inputs and builds the winning itinerary. |
+| Labor | Crew priority, tie breaking, festival reservations, sowing calendar, physical seed use, field work, forecasts and harvest quantities | The host supplies projects and estate records, tracks crop changes and books produce and taxes. |
+| Checkpoint | Streaming 15-bit LZW compression and decompression, including dictionary resets | The host escapes non-Latin characters, transfers text in blocks and manages storage and journal recovery. |
 
 This is a partial migration. JavaScript still owns the town, creation and content, event dispatch, command handling, case scripts, parts of government, logistics and society, validation, persistence, hashing, rendering, sound, user interface and networking. The native CLI does not run civic v7 independently.
 
@@ -17,13 +19,15 @@ The new simulations are in `rust/ager-core/src`. The standalone modules are comp
 
 ## Reproduce the checks
 
-Run in the Ager-Romanus directory with Node 24, dependencies installed and Rust edition 2024 available. The comparison paths below refer to separate project directories with dependencies installed. Use e2ee267 for the release and fcf5a71 for the previous civic port.
+Run in the Ager-Romanus directory with Node 24, dependencies installed and Rust edition 2024 available. The comparison paths below refer to separate project directories with dependencies installed. For the 4.8 measurements use f9c4aad for the release and eb3b50b for the previous port. For the earlier measurements use e2ee267 and fcf5a71 respectively.
 
 ```sh
 rustup target add wasm32-unknown-unknown
 npm run build:rust -- --wasm-only
 (cd rust && cargo test --locked -p ager-core --lib)
-node --test tests/civic-wasm.test.js tests/transport-graph.test.js
+node --test tests/civic-wasm.test.js tests/transport-graph.test.js tests/agriculture-work.test.js tests/pack-text.test.js tests/local-recovery.test.js
+node tools/check-labor.mjs /path/to/release/Ager-Romanus
+node tools/bench-checkpoint.mjs /path/to/release/Ager-Romanus
 node tools/check-combat.mjs /path/to/previous/Ager-Romanus
 node tools/check-combat.mjs /path/to/previous/Ager-Romanus --bench
 node tools/check-routing.mjs /path/to/previous/Ager-Romanus
@@ -34,9 +38,39 @@ npm run build
 node tests/governed-town.browser.mjs
 ```
 
-Use `npm run build:simulation` to rebuild just combat, households and routing. Use `npm run build:civic` for the small clock. Run the full build before release.
+Use `npm run build:simulation` to rebuild combat, households, routing, labor and compression. Use `npm run build:civic` for the small clock. Run the full build before release.
 
-## Measurements
+## Version 4.8.0
+
+The day opens with one construction allocation. Field work and the construction dispatcher use the same reservation. A differential test compares 10,000 seasonal forecasts and 500 construction queues against 4.8.0. The queue uses inline storage for up to 128 sites and grows on demand.
+
+Cosa at day 360 retained 960 KiB of simulation linear memory, including 64 KiB for the new labor module. The previous build used 896 KiB without that module. Each context that packs or unpacks a snapshot allocates another 448 KiB for the codec. Its dictionary and transfer buffers have fixed capacity regardless of save size. These figures exclude JavaScript strings and objects, compiled code, graphics and browser overhead.
+
+The checkpoint benchmark uses a day-30 Cosa campaign, seed 240, era 1, with a current and a backup snapshot in an in-memory storage adapter. It checks packed text equality and verifies the recovered world hash. A 1,870,878-character Latin-1 snapshot compressed to 119,112 characters with both implementations. A checkpoint still validates its round trip. Recovery considers one candidate at a time and reuses its validated world for journal replay. If replay fails, it reloads the unmodified snapshot.
+
+### Checkpoint CPU time
+
+Results are main-thread CPU milliseconds on Node 24.22.3. Each comparison alternates engine order and takes the median of five timed samples after warm-up. Tables show the median across three runs on a shared machine. Browser storage I/O and rendering are excluded.
+
+| Operation | 4.8.0 | This branch | Time saved |
+| --- | ---: | ---: | ---: |
+| Pack | 83.93 | 31.99 | 61.9% |
+| Unpack | 25.23 | 15.99 | 36.6% |
+| Checkpoint | 550.18 | 358.28 | 34.9% |
+| Recover | 1,155.53 | 510.45 | 55.8% |
+
+### Campaign CPU time on 4.8.0
+
+Each sample advances a cloned town by 360 one-day calls. The comparison rotates the order of all three engines, warms up for a year, and takes five samples per engine. Times are medians across three runs in main-thread CPU milliseconds. Seed 240, Cosa era 1, the other towns era 0. All engines finished with matching hashes. Timings varied across runs, so small differences are inconclusive. These measurements exclude rendering, initialization, cloning and checksums.
+
+| Campaign | 4.8.0 | eb3b50b | This branch | Change vs 4.8.0 |
+| --- | ---: | ---: | ---: | ---: |
+| Cosa | 1,078.67 | 966.64 | 774.59 | -28.2% |
+| Tarraco | 1,071.93 | 773.30 | 706.99 | -34.0% |
+| Fregellae | 847.55 | 800.49 | 796.99 | -6.0% |
+| Sum of medians | 2,998.15 | 2,540.43 | 2,278.57 | -24.0% |
+
+## Earlier measurements through eb3b50b
 
 The six combat comparisons check 8,278 ticks including positions, random state, orders, attacks, ladder and gate states, events, loot, casualties and outcomes. Route comparisons cover 250 generated maps and 2,500 freight requests. The campaign audit checks the starting state and days 1, 30, 180 and 360 for 40 openings at seed 240. These are regression samples. They do not exhaust every combination of orders.
 

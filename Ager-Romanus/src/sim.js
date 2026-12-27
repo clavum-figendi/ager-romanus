@@ -101,9 +101,14 @@ function refresh(w) {
  w.population=w.cohorts.reduce((n,c)=>n+c.count,0);
  w.housing=w.settlement?housingCapacity(w):complete(w,'housing')*28;
  syncLiving(w);w.baseLabor=w.living?livingLabor(w):Math.floor(w.population*55/100);
+ if(newContracts(w)){
+  const reserved=constructionAllocation(w);
+  w.labor=Math.min(reserved.remaining,constructionReservations.get(w)??Infinity);
+  return reserved;
+ }
  let sites=0;for(const t of builtTiles(w))if(t.building.progress<100)sites++;const builders=sites*6;
  w.labor=Math.max(0,w.baseLabor-builders-w.activeLevy-civicDutyLabor(w)-comitiaLabor(w)-realmLabor(w)-(w.festivalUntil>w.day?12:0)+(w.society?.dailyLaborDelta??0));
- if(newContracts(w))w.labor=Math.min(constructionAllocation(w).remaining,constructionReservations.get(w)??Infinity);
+
 }
 const ESTATE_NAMES=Object.freeze(["Aelianus", "Fabianus", "Junianus", "Valerianus", "Terentianus", "Caecilianus", "Cornelianus", "Sempronianus", "Claudianus", "Licinianus", "Mucianus", "Popillianus", "Atilianus", "Manlianus", "Sulpicianus", "Hostilianus", "Furianus", "Marcianus", "Postumianus", "Servilianus"]);
 function makeMap(w) {
@@ -1053,10 +1058,10 @@ function dispatchEvent(w,e,allocation,options){
   else if(e.type==='returnLevy') {if(republicanGovernance(w))returnDilectus(w,societyContext(w));else {w.activeLevy=0;refresh(w);report(w,'politics','The men return','Returning workers restore the town’s labor supply.');}}
 }
 function openDay(w,options){
- const day=++w.day;if(newContracts(w))refresh(w);
- const reserved=newContracts(w)?constructionAllocation(w):null;
+ const day=++w.day;
+ const reserved=newContracts(w)?refresh(w):null;
  if(reserved)constructionReservations.set(w,reserved.remaining);
- advanceAgriculturalWork(w);
+ advanceAgriculturalWork(w,reserved?.remaining);
  const c={day,options,allocation:reserved?.allocations,cropsRun:!w.logistics.crops.some(a=>harvestDayOf(w,w.content.crops[a.crop],a.crop)===(day-1)%360+1)};
  inspectionDays.set(w,c);return c;
 }
@@ -1376,10 +1381,12 @@ function parsePortable(text) {
  if(typeof text!=='string'||text.length>16000000) throw new Error('Save/replay exceeds the portable format size limit');
  const data=JSON.parse(text);safeTree(data);return data;
 }
-export function saveWorld(w) {
+export function saveWorld(w) {return snapshot(w).text;}
+export function snapshot(w) {
  if(inspectionPending(w))throw new Error('Finish the inspected day before saving a snapshot');
  validateWorld(w);
- return JSON.stringify({format:'ager-romanus-save',version:VERSION,checksum:stateHash(w),state:w});
+ const base=stateHash(w);
+ return {base,text:JSON.stringify({format:'ager-romanus-save',version:VERSION,checksum:base,state:w})};
 }
 /** Brings a governed campaign of 3.3 to 4.0 up to the present rules: the parts it did not have yet, and the days on which the news and the wars fall. */
 function renew(w) {

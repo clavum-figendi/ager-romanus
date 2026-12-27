@@ -1,5 +1,32 @@
 # Ager Romanus · Changelog
 
+## 4.8.0 · Every press is answered
+
+**What you press answers**
+
+* **On a phone no message could be seen while a building card, the building menu or the guide was open.** The same held while you went to see something for yourself, and under a talk or a dialog. Messages now lie over whatever is open.
+* What was said in the moment a page closed is shown again on the map.
+* Every accepted order is confirmed. It was silent where no figure moved: exports, summer pastures, conserving the land, and others.
+* A grey button says why it is shut when you press it, on every device. Those that had no reason have one now.
+* Buttons that the town would refuse are grey from the start: gifts, roads and grain among the neighbours, bargains for grain, mules, exports, pastures.
+* Forms in the registers say, while you fill them in, what still stands in the way.
+* A switch that was refused goes back to where it stood.
+* The same message a second time gives a start, so that it is seen to be new.
+* Downloads, saving and the reset of a draft say that they are done. Scenes that cannot open now say why.
+
+**Repaired**
+
+* “Forecast three markets” works. It failed in every town.
+* On a phone two of Corinth’s neighbours lay on top of each other on the convoy map, and two could not be chosen.
+* Phone: figures and outlooks in the top bar no longer lie over one another. The advisors’ buttons have their width back. Pages, fields and tables that ran over the side stay inside. The list of pages looks like the rest of the game. The street shows the town again, and not seven boxes.
+* Desk: “What Rome thinks of the town” is no column of single words any more, the twelfth month stands in its row, and the books and your estate fill both columns.
+* One page offers the same way round only once. Answers without a deed show no lone full stop.
+
+**Faster** (measured in a browser without a graphics card)
+
+* Saving by hand no longer stops the page for 0.6 to 1.3 seconds.
+* “Neighbours & supply” opens about four times faster, the night watch and the countryside about twice.
+
 ## 4.7.1 · The harbour office opens again, and fewer pauses
 
 **Repaired**

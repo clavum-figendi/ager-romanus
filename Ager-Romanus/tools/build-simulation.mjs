@@ -4,10 +4,10 @@ import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../',import.meta.url));
 mkdirSync(root+'rust/target',{recursive:true});
-for(const name of ['combat','households','routing']){
+for(const name of ['combat','households','routing','checkpoint','labor']){
   const file=root+'rust/target/'+name+'.wasm', source='rust/ager-core/src/'+name+'.rs';
   execFileSync('rustc',['--edition','2024','--target','wasm32-unknown-unknown','--crate-type=cdylib',
-    '-Copt-level=3','-Cpanic=abort','-Cstrip=symbols','-Clto=fat','-Clink-arg=-zstack-size=65536',
+    '-Copt-level=3','-Cpanic=abort','-Cstrip=symbols','-Clto=fat','-Clink-arg=-zstack-size='+(name==='labor'||name==='checkpoint'?32768:65536),
     source,'-o',file],{cwd:root,stdio:'inherit'});
   const data=readFileSync(file);
   if(WebAssembly.Module.imports(new WebAssembly.Module(data)).some(i=>name!=='routing'||i.module!=='map'||i.name!=='parcel'))throw Error(name+' requires a host');
