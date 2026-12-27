@@ -10,6 +10,7 @@ import { alreadyPut, journeyDays, proposalIssue, wayToPut } from './decrees.js';
 import { eligible, nextPoll, prospects, runners, transitions, waitsForYou, yourCandidate } from './government.js';
 import { KNOWN, knownFor } from './renown.js';
 import { isYours, openCases, view } from './desk.js';
+import { offered } from './alone.js';
 import { powers, reasonsFor, rightsIn } from './reasons.js';
 import { ageOf as ageInHouse, houseOf } from '../house.js';
 
@@ -89,10 +90,12 @@ function routes(w, affair, seat, asked) {
 export function own(w) {
   const mine = openCases(w).filter(c => isYours(w, c)), decrees = w.constitution.decrees.filter(d => waitsForYou(w, d)), far = [...w.country].sort((a, b) => a.lastSeen - b.lastSeen || b.daysFromTown - a.daysFromTown)[0];
   return [
+    ...offered(w).map(x => ({ text: `${x.title}. ${x.text}`, choices: x.choices.map(c => ({ command: { type: 'polity.alone', act: x.act, which: c.which }, label: c.label, hint: c.hint })), ref: 'order:polity.alone' })),
     ...mine.slice(0, 3).map(c => ({ text: `“${view(w, c).title}” waits for your answer.`, panel: 'desk', label: 'Answer it', ref: `matter:${c.kind}` })),
     ...decrees.slice(0, 3).map(d => ({ text: `${PURPOSES[d.terms.purpose].name} has been decreed, and is yours to carry out.`, panel: 'desk', label: 'See to it', ref: `decree:${d.terms.purpose}` })),
     { text: 'Your fields, your cellar and your flock.', panel: 'estate', label: 'Your estate', ref: 'order:polity.field' }, { text: 'How the people under your roof live, and who looks after what.', panel: 'familia', label: 'Your household', ref: 'order:polity.household' },
     ...(far ? [{ text: `Ride out to ${placeIn(far.name)} and see it for yourself.`, command: { type: 'polity.inspect', district: far.id }, label: 'Ride out', ref: 'order:polity.inspect' }] : []),
+    { text: 'Contracts, shares in cargoes, and what your house does for money.', panel: 'business', label: 'Your business', ref: 'thing:trade' },
     { text: 'Leave town: to Rome, to a neighbour, or to your farms.', panel: 'journeys', label: 'Leave town', ref: 'order:visit.go' },
   ];
 }

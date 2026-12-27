@@ -1,5 +1,23 @@
 # Ager Romanus handoff
 
+## 4.5.0 · Steps 4 and 5 of the 4.2 brief
+
+The owner said go on after 4.4.0. He has written down nothing about his year at Cosa yet.
+
+* **Whose table it is:** `filledBy: 'notables'` in the constitutions is a council of leading men in which your house sits (the three records of Ostia). `own-custom` stays closed: Kese, Sinope’s Greek council, Agyrium. `table(w, affair, fund)` in `state.js` gives everybody whose yes is needed, in order.
+* **Petitions:** `polity/petitions.js`. `hear` weighs, `plead` and `named` move a motion past a Roman (`motion.plea`), `tableMonth` brings what the town needs without you, `PATRON_ORDER` is the friend at Rome. Works that Rome lets are carried by the proxy `OUTSIDE` (`decrees.js`).
+* **Contracts:** `contracts.js` lets, `jobs.js` is the contractor’s side (`mayBid`, `BID_ORDER`, `JOB_MATTERS`, `contractInHand`). A contract has `offer` (your sealed bid) and `job` (your building site). `supplies.js` is the army contract of 218 (`constitution.supply`).
+* **Private trade:** `ventures.js`: `share: true` on a stake, `constitution.carrier`. `mixing` says when an office and your goods meet.
+* **Alone:** `alone.js`. A new act is one entry in `ACTS`. `tests/alone-and-trade.test.js` fails if a position settles nothing in its first days.
+* **Map:** `asking.js`: `role` is `build`, `ask` or empty. `siteCheck` in `works-impact.js` follows it. A proposal may carry `place: { tile, building }`.
+* **Pages:** `business-ui.js`. A matter whose option texts are told after the answer has `afterwards: true`.
+
+**Older faults found on the way:** answers may not touch `w.stone` or `w.timber` by themselves; `stock` in `kit.js` books them, and a test answers every caller in every way. `makePerson` copies what it is given: before, it wrote into a shared table, so that one campaign changed the next in the same page. The random player found three more: `f.deputy` outlived its man, `monthlyLines` knew no word for `blocked`, and `ctx.act` carried out what the gate had allowed only as a contract.
+
+**Checks:** 1,379 unit tests pass, those of the native core skipped. 26 of 100 browser checks were run, those that touch the pages, the map and the lessons; all pass. A random player gave every new order in fifteen openings for two years and a half, and campaigns saved in 4.1 and 4.4.0 load and go on.
+
+**Not done:** contracts for supply exist only at Ostia in 218. The sums are small beside a family’s purse in small towns: a well leaves about twenty coins.
+
 ## 4.4.0 · Feedback and stakes: Release 2 up to the gate
 
 **Here is the gate.** The owner plays a year at Cosa. Contracts, private trade and the other towns wait until he says go on. Write down here where he skipped, where he was lost and what he remembered.

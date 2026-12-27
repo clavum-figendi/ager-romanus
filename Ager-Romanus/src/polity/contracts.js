@@ -70,7 +70,7 @@ export function award(w, x, i, ctx) {
   const bring = lacking(w, x.building); for (const [good, q] of bring) changePublic(w, good, q);
   // Whoever ordered the work may be out of office by the time the bids are in: his successor signs.
   const rome = letFromRome(w, 'works'); if (!rome && !rights(w, x.by, 'works').carry && !rights(w, x.by, 'works').alone) x.by = actorFor(w, affairs(w).works.carryOut) ?? x.by;
-  const done = d && !d.closed && man && !site.building ? ctx.act(w, x.by, { type: 'build', tile: x.tile, building: x.building }, rome ? OUTSIDE : undefined) : { ok: false };
+  const done = d && !d.closed && man && !site.building ? ctx.act(w, x.by, { type: 'build', tile: x.tile, building: x.building }, rome ? OUTSIDE : undefined, true) : { ok: false };
   if (!done.ok) { for (const [good, q] of bring) changePublic(w, good, -q); x.state = 'void'; ctx.report('construction', `No contract for the ${thing(w, x)}`, `${done.message ?? 'The site or the money is gone.'} The bidders go home.`); return; }
   for (const [good, q] of bring) produceCommodity(w, good, q);
   // The ordinary order has charged its own price; the contract puts the agreed one in its place.

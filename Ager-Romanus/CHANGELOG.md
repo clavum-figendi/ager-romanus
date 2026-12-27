@@ -1,5 +1,44 @@
 # Ager Romanus · Changelog
 
+## 4.5.0 · Something to do in every place
+
+**Ostia, and wherever Rome decides**
+
+* You sit among the leading colonists, and may bring a matter to them. What they agree goes as a petition to the quaestor or to the magistrates at Rome.
+* The Roman **grants it, says nothing, or lets it be known what he would like**: a cup, six boats, some patience, work for a friend. Next year another man sits there, who has promised nothing.
+* A well can be won in three ways: by petition, through a friend at Rome, or out of your own purse.
+* Public works are really let there now, also when you do nothing.
+
+**Contracts for your house**
+
+* Your house may bid, in your name or a freedman’s, with a price, a day and a surety. Half is paid in advance.
+* Then you find stone, lime and hands, something goes wrong, and somebody comes with a plumb line. What is left over is yours; what is badly done comes back.
+* Whoever lets a work, approves it or pays for it cannot bid.
+* The contractor of the harbour begins with a contract in his hand, the one who supplies the army with a first offer in his first week.
+
+**Private trade**
+
+* A share in a cargo, up to a third, with a merchant you know: profit, loss, delay and quarrel are shared.
+* One small ship or a string of mules, run by one of your people, on routes that existed and in months when one sailed.
+* “Your business” keeps it apart from the town’s trade, and warns you when you hold an office over the market as well.
+
+**What you settle alone**
+
+* A quaestor decides whom to pay first, whom to press and when to open his books. A settler in a new town speaks for a group, swaps plots and stands witness. A man without office calls people to his table and writes to Rome. After the law for Carthage is repealed, somebody still keeps the common chest.
+* Somebody gains by it, somebody waits, and they remember it.
+
+**The map fits your place**
+
+* If you do not build, the trays say “Ask for this”. Choose a work and a place, and it becomes a proposal with that site in it.
+* Trays that nobody here could ask for are not shown.
+
+**Repairs**
+
+* A campaign with a very good bailiff could no longer be saved once a field was better than the best. It can.
+* At Ostia a campaign could no longer be saved after the boat was wrecked and the planks were left to whoever had the hook, or replaced for the sailor. The stores add up again.
+* Whoever began a second campaign without reloading the page found leading men in the council who did not belong there. Each campaign begins afresh.
+* Three rare faults that stopped a campaign: a runaway who was the steward’s deputy, an officeholder who had forbidden a decree, and a work begun with stone that was not there.
+
 ## 4.4.0 · Somebody answers
 
 This version stops at the gate of its brief: a year at Cosa, played by a person, comes before anything further is built.

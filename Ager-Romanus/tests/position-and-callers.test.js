@@ -7,6 +7,7 @@ import { startCampaign } from '../tools/start-campaign.mjs';
 import { POLICIES, STANDARD_TOWNS, opening } from '../tools/compare-policies.mjs';
 import { faults, people, phases } from '../tools/check-position.mjs';
 import { polityPanel } from '../src/polity-ui.js';
+import { commodityBalance } from '../src/logistics.js';
 import { WARN, foresight } from '../src/polity/foresight.js';
 import { whyHungry } from '../src/polity/bread.js';
 import { atHome, isYours, openCases, settleCase, view } from '../src/polity/desk.js';
@@ -90,6 +91,19 @@ test('each of the three towns has eight matters of its own that can come back ch
     assert.ok([...told.keys()].filter(k => k.startsWith(prefix)).length >= 4, `${town}: ${[...told.keys()]}`); assert.ok([...told.values()].some(s => s.size > 1), 'something came back'); for (const s of told.values()) assert.equal(new Set(s.values()).size, s.size, 'and was not the same'); validateWorld(w);
   }
   assert.ok(FRESH >= 720);
+});
+
+test('whatever is answered to whoever comes, the stores still add up and the town can be saved', () => {
+  const w = start('colony@240', 2), man = w.people.find(p => p.roles.includes('council') && p.id !== you(w)).id;
+  for (const [kind, m] of Object.entries({ ...CALLERS, ...TOWN_MATTERS })) for (let stage = 0; stage < 4; stage++) for (const good of [0, 1]) {
+    const c = { id: 1, kind, data: { stage, man, was: null, good } }; let options; try { options = m.options(w, c); } catch { break; }
+    for (const o of options) { o.effect?.(w, c, {}); for (const [k, b] of Object.entries(commodityBalance(w))) assert.equal(b.error, 0, `${kind}, ${o.id}: ${k}`); w.treasury = 500; }
+  }
+  validateWorld(w); assert.equal(saveWorld(loadWorld(saveWorld(w))), saveWorld(w));
+});
+
+test('a campaign is the same whatever has been played before it', () => {
+  const alba = () => saveWorld(startCampaign('alba-fucens-303', { seed: 2 })), first = alba(); play(startCampaign('cosa-218', { seed: 1, era: 1 }), 'follows the steward', 60, () => {}); assert.equal(alba(), first);
 });
 
 test('what another settles neither thanks nor blames you', () => {

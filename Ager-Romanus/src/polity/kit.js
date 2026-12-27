@@ -14,6 +14,8 @@ export const recent = (w, kind, days) => w.desk.cases.some(c => c.kind === kind 
 /** Like `often`, but never twice within `gap` days. */
 export const seldom = (kind, odds, gap, test = any) => w => often(kind, odds, test)(w) && !recent(w, kind, gap);
 export const give = (w, n) => { const q = Math.min(w.grain, n); w.grain -= q; w.stats.grainLedger.aid += q; };
+/** Stone or timber that comes from outside the works of the town, or goes out of its store: booked, so that the stores add up. */
+export const stock = (w, kind, n) => { const q = Math.max(-w[kind], n), book = w.logistics.ledger[kind]; w[kind] += q; if (q > 0) book.boundaryIn += q; else book.boundaryOut -= q; };
 export const rome = (w, n) => { const r = w.settlement.realm.rome; r.influence = fit(r.influence + n, 0, 100); };
 export const patron = (w, n) => { const f = w.settlement.realm.rome.friends[0]; f.favour = fit(f.favour + n, 0, 100); };
 export const mood = (w, i, n) => { w.country[i].mood = fit(w.country[i].mood + n, 0, 100); };

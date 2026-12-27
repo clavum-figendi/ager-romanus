@@ -7,6 +7,7 @@ import { danger, harbourOf, mishap, sailing } from '../seaways.js';
 import { produceCommodity } from '../logistics.js';
 import { HOUSE, nameOf, personOf, yearNow } from './state.js';
 import { changeTie, makePerson, tie } from './people.js';
+import { shared } from './ventures.js';
 
 const KEPT = 40, LOAN = 30, MARGIN = 22;
 export const seedMerchants = w => {
@@ -34,7 +35,7 @@ export function merchantsMonth(w, ctx) {
     const v = venture(w, m); if (!v || roll(w, 'stay', w.day * 8 + m.trips, 3) === 0) continue;
     const coins = Math.min(260, Math.floor(m.capital * 3 / 4)), stakes = c.stakes.filter(s => s.merchant === m.person && s.cargo === null); m.capital -= coins;
     const cargo = { id: c.nextCargo++, owner: m.person, good: v.good, quantity: 10 + Math.floor(coins / 8), coins, from: v.name, port: v.port, left: w.day, due: w.day + v.days * 2 + 6, risk: v.risk, state: 'under way', note: '' };
-    for (const s of stakes) s.cargo = cargo.id;
+    for (const s of stakes) { s.cargo = cargo.id; if (s.share) cargo.coins += s.coins; }
     c.cargoes.push(cargo); while (c.cargoes.length > KEPT) c.cargoes.shift();
   }
 }
@@ -52,10 +53,10 @@ export function merchantsDay(w, ctx) {
     if (!share) { x.state = 'lost'; m.lost++; if (told || roll(w, 'news-loss', x.id, 2) === 0) ctx.report('region', `${p.name} has lost a cargo`, `${x.quantity} ${x.good} from ${x.from}. ${x.note}.${told ? ` Your ${staked.reduce((n, s) => n + s.coins, 0)} coins went down with it: that is the bargain in a sea loan.` : ''}`, told ? 'significant' : 'info'); }
     else {
       const offended = tie(p, HOUSE) < -30, skip = offended || w.price < 80 && roll(w, 'pass-by', x.id, 2) === 0;
-      m.capital += Math.floor(x.coins * share * (100 + MARGIN + roll(w, 'margin', x.id, 16)) / 10000);
+      m.capital += Math.floor((x.coins - staked.reduce((n, s) => n + (s.share ? s.coins : 0), 0)) * share * (100 + MARGIN + roll(w, 'margin', x.id, 16)) / 10000);
       if (skip) { x.state = 'sold elsewhere'; m.skips++; if (offended) ctx.report('economy', `${p.name} sold to somebody else`, `His ${x.good} went ashore at the next harbour. He says that he is not welcome here.`); }
       else { x.state = 'sold here'; const q = Math.floor(x.quantity * share / 100); if (Object.hasOwn(w.logistics.market.goods, x.good)) { produceCommodity(w, x.good, q); w.logistics.market.goods[x.good] += q; } }
-      for (const s of staked) { const back = Math.min(m.capital, Math.floor(s.coins * (100 + LOAN) * (share === 100 ? 100 : 60) / 10000)); m.capital -= back; ctx.pay(w, -back); ctx.report('economy', `Your money is back from ${x.from}`, `${back} coins for the ${s.coins} that ${p.name} had of your house.${share < 100 ? ' Part of the cargo was thrown over the side.' : ''}`); changeTie(p, HOUSE, 4); }
+      for (const s of staked) { if (s.share) { shared(w, s, x, m, p, share, ctx); continue; } const back = Math.min(m.capital, Math.floor(s.coins * (100 + LOAN) * (share === 100 ? 100 : 60) / 10000)); m.capital -= back; ctx.pay(w, -back); ctx.report('economy', `Your money is back from ${x.from}`, `${back} coins for the ${s.coins} that ${p.name} had of your house.${share < 100 ? ' Part of the cargo was thrown over the side.' : ''}`); changeTie(p, HOUSE, 4); }
     }
     c.stakes = c.stakes.filter(s => s.cargo !== x.id);
   }
@@ -64,7 +65,7 @@ export function merchantsDay(w, ctx) {
 export const STAKE = {
   syntax: (c, keys, int, text) => keys(c, 3) && text(c.merchant) && int(c.coins, 10, 400), parts: () => 0,
   issue: (w, c, no, purse) => { const m = merchantOf(w, c.merchant); return !m ? no('NOT_ASKED', 'He is no merchant.') : purse.wealth < c.coins ? no('OVER_BUDGET', `The family has not the ${c.coins} coins.`) : w.constitution.stakes.some(s => s.merchant === c.merchant && s.cargo === null) ? no('BLOCKED', 'He has your money for his next voyage already.') : tie(personOf(w, c.merchant), HOUSE) < -30 ? no('NOT_ASKED', 'He will not take your money.') : atSea(w, c.merchant) ? no('NOT_PRESENT', 'He is on a voyage. Wait until he is back.') : null; },
-  run(w, c, ctx) { ctx.known('merchant', 2); ctx.pay(w, c.coins); w.constitution.stakes.push({ merchant: c.merchant, coins: c.coins, cargo: null, day: w.day }); merchantOf(w, c.merchant).capital += c.coins; const agent = w.people.find(p => p.household === HOUSE && p.condition === 'freed'); ctx.report('economy', `A loan at sea to ${nameOf(w, c.merchant)}`, `${agent ? `${agent.name} counts out` : 'You count out'} ${c.coins} coins. If the ship comes home you have ${Math.floor(c.coins * (100 + LOAN) / 100)}; if it does not, you have nothing.`); },
+  run(w, c, ctx) { ctx.known('merchant', 2); ctx.pay(w, c.coins); w.constitution.stakes.push({ merchant: c.merchant, coins: c.coins, cargo: null, day: w.day, share: false }); merchantOf(w, c.merchant).capital += c.coins; const agent = w.people.find(p => p.household === HOUSE && p.condition === 'freed'); ctx.report('economy', `A loan at sea to ${nameOf(w, c.merchant)}`, `${agent ? `${agent.name} counts out` : 'You count out'} ${c.coins} coins. If the ship comes home you have ${Math.floor(c.coins * (100 + LOAN) / 100)}; if it does not, you have nothing.`); },
 };
 /** Everything on its way to or from the town, whoever owns it, in one form. */
 export function consignments(w) {
@@ -83,5 +84,5 @@ export function validateMerchants(w, must, record, int) {
   const c = w.constitution; must(c.merchants.length <= 6 && c.cargoes.length <= KEPT && c.stakes.length <= 12, 'merchants');
   for (const m of c.merchants) { record(m, 'person ship capital debt partners trips lost skips'); must(int(m.capital, 0, 1e7) && int(m.debt, 0, 1e7), 'merchant'); }
   for (const x of c.cargoes) { record(x, 'id owner good quantity coins from port left due risk state note'); must(int(x.quantity, 0, 1e6) && int(x.due, x.left, 1e9) && (x.port === null || int(x.port, 0, EMPORIA.length - 1)) && ['under way', 'sold here', 'sold elsewhere', 'lost'].includes(x.state), 'cargo'); }
-  for (const s of c.stakes) { record(s, 'merchant coins cargo day'); must(int(s.coins, 10, 400), 'stake'); }
+  for (const s of c.stakes) { record(s, 'merchant coins cargo day share'); must(typeof s.share === 'boolean' && int(s.coins, 10, 400), 'stake'); }
 }

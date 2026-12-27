@@ -159,7 +159,7 @@ export function houseIssue(w, c) {
       return coins < SERVICE_COST ? fail('FUNDS', `A horse and arms cost ${SERVICE_COST} coins from the family purse.`) : null;
     case 'wed': {
       const rival = w.society.actors.find(a => a.id === c.house && a.id !== w.society.player && ['candidate', 'elite'].includes(a.kind));
-      if (!rival) return fail('HOUSE', 'Choose one of the town’s other leading houses.');
+      if (!rival || w.constitution && !houseOfActor(w, rival.id)) return fail('HOUSE', 'Choose one of the town’s other leading houses.');
       if (!m || m.wed || !['son', 'daughter', 'brother'].includes(m.tie) || m.service || age < (m.sex === 'f' ? BRIDE_AGE : MAJORITY)) return fail('ELIGIBILITY', `Only an unmarried daughter of ${BRIDE_AGE} or more, or an unmarried man of the house who is at home, can be given in marriage.`);
       if (houseAllied(w, rival.id)) return fail('ALLIED', `Your house is already allied to the house of ${rival.name}.`);
       return m.sex === 'f' && coins < DOWRY ? fail('FUNDS', `Her dowry is ${DOWRY} coins from the family purse.`) : null;

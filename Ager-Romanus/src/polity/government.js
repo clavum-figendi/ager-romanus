@@ -15,6 +15,7 @@ import { repute, warmth } from './renown.js';
 import { countRead } from './matters-house.js';
 import { OUTSIDE, decreeFor, left, log, openDecrees, proposalIssue, propose } from './decrees.js';
 import { letFromRome } from './petitions.js';
+import { mixed } from './ventures.js';
 
 const gov = w => w.constitution;
 const outsider = (w, office) => !officeDef(w, office).playable && officeDef(w, office).chosenBy.every(x => bodyDef(w, x)?.kind === 'outside');
@@ -237,7 +238,7 @@ function succession(w, ctx) {
   if (d && feeling < -10) { d.closed = true; ctx.report('politics', `${winner.name} stops your plan`, `${PURPOSES[d.terms.purpose].name}: it was decreed on your motion, and is not going to happen. The money stays in the chest, he says, and lets that sound like a virtue.`, 'significant'); }
   else if (d && feeling < 25) { d.proposer = winner.id; ctx.report('politics', `${winner.name} takes over your plan`, `${PURPOSES[d.terms.purpose].name} will be done, and his name will be on it. He has thanked you in passing.`, 'significant'); }
   else if (d) ctx.report('politics', `${winner.name} carries your plan on`, `${PURPOSES[d.terms.purpose].name}. When he speaks of it he says whose idea it was.`);
-  if (feeling < -20 && (gov(w).gifts > 0 || gov(w).episodes.some(e => e.conflict))) ctx.open('accusation', { rival: winner.id });
+  if (feeling < -20 && (gov(w).gifts > 0 || mixed(w) || gov(w).episodes.some(e => e.conflict))) ctx.open('accusation', { rival: winner.id });
 }
 // ── From one form of government to another ──
 const mules = w => w.settlement.realm;

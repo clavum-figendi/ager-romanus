@@ -29,7 +29,7 @@ function* told() {
 }
 test('no choice in any matter is without an answer of its own', () => {
   const missing = [], check = (where, words) => { if (!words) missing.push(where); };
-  for (const [kind, m] of Object.entries(MATTERS)) if (!m.tale) for (const [i, s] of (m.steps ?? [m]).entries()) if (Array.isArray(s.options)) for (const o of s.options) check(`${kind}/${i}/${o.id}`, wordsFor(kind, i, o.id));
+  for (const [kind, m] of Object.entries(MATTERS)) if (!m.tale) for (const [i, s] of (m.steps ?? [m]).entries()) if (Array.isArray(s.options)) for (const o of s.options) check(`${kind}/${i}/${o.id}`, wordsFor(kind, i, o.id, { text: m.afterwards ? o.text : '' }));
   for (const [kind, stage, o] of told()) check(`${kind}/${stage}/${o.id}`, wordsFor(kind, stage, o.id, { text: o.text }));
   for (const T of [REALM_PETITIONS, WORLD_PETITIONS, PEER_PETITIONS]) for (const [kind, p] of Object.entries(T)) for (const o of p.choices) check(`petition/${kind}/${o.id}`, wordsFor('petition', 0, o.id, { petition: kind }));
   for (const T of [LIVING_PETITIONS, STORY_PETITIONS]) for (const [kind, ids] of Object.entries(T)) for (const id of ids) check(`petition/${kind}/${id}`, wordsFor('petition', 0, id, { petition: kind }));

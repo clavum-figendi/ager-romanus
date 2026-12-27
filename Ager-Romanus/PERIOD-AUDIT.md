@@ -129,6 +129,12 @@ Strabo on Massalia, Rhodes, Alexandria, Tyre and Gades, Appian on Carthage, Cice
 | What a quaestor, an aedile, a councillor or a private man does in a raid | None. | Invented, from what each office looks after on other days. The page says so beside each part. |
 | Canvassing in a small town | For Rome: Plautus, Trinummus 1033; Livy 40.19 on the law against bribery of 181. The painted notices of Pompeii are much later. | That men went round before a vote is inferred. How often, with what success, and the dinners are the game's. |
 | Three things named at the end of the year | None. | A device of the game. |
+| Petitions of a citizen colony to Rome | Livy 9.20 (Antium asks for laws, 317), 27.38 (Ostia’s spokesmen, 207). | That a petition could be ignored or have a price is invented; complaints of presents to Romans in office are known from the provinces (Livy 43.2). |
+| Bidding for public works | Wall contract of Puteoli, 105 BCE (CIL X 1781): sureties, half in advance, half on approval by former magistrates. | Inferred for earlier towns. Prices, stone and mishaps are the game’s. |
+| Whoever lets a work cannot bid | Charter of Urso 93: a magistrate takes nothing from a contractor, lessee or surety. | Inferred for other towns and years. |
+| Supply of the army in Spain by contract | Livy 23.48–49: three companies in 215, on credit, the state bearing the risk of the sea. | For 218 inferred; that the contractor bears the risk then is a guess from what they asked for in 215. |
+| Private ships of families in the towns | Livy 21.63 restricts Roman senators and their sons from 218. Plutarch, Cato 21.6, on trade through a freedman. | That local families were free to trade is inferred. |
+| What a quaestor, a settler or a man without office settles alone | The keeping of money: Firmum, Rome. | The forms are invented. |
 | Harvests, hunger, quarrels of neighbours | *Sententia Minuciorum* (117 BCE) and the boundary stones of Ateste for the quarrels. | Simulated. No source is claimed for any one of them. |
 | Plans of the great cities | The authors named at the head of each city in `src/cities.js`, and excavated buildings. | What stood is attested. Distances are drawn together, slopes simplified, and ordinary houses are the maker's. |
 | Numbers of people | Diodorus 17.52 for Alexandria. | The others are modern estimates and are marked as such. |
