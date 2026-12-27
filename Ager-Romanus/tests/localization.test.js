@@ -2,6 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { languages, languageOptions } from '../src/languages.js';
 import { CHAPTERS } from '../src/first-year.js';
+import { BUILDINGS as base } from '../src/content.js';
+import { BUILDINGS, BUILDINGS_V2, BUILDINGS_V5, BUILDINGS_V6 } from '../src/settlement-catalog.js';
+import { LATIN_NAMES } from '../src/latin-names.js';
 import { translator } from '../src/localization.js';
 
 const slots = text => (text.match(/\{\d+\}/g) ?? []).sort();
@@ -23,7 +26,12 @@ for (const [code, [name, load]] of Object.entries(languages)) {
   if (code === 'en') continue;
   test(`${name} has the common controls and preserves message arguments`, async () => {
     const { default: messages } = await load();
-    for (const key of core) assert.ok(messages[key], key);
+    for (const key of [...core, ...Object.keys(LATIN_NAMES)]) assert.ok(messages[key], key);
+    for (const works of [base, BUILDINGS, BUILDINGS_V2, BUILDINGS_V5, BUILDINGS_V6]) {
+      for (const { name, description, history } of Object.values(works)) {
+        for (const key of [name, description, history]) assert.ok(messages[key], key);
+      }
+    }
     for (const { lesson, source } of CHAPTERS) {
       assert.ok(messages[lesson], lesson);
       assert.ok(messages[source], source);
@@ -62,4 +70,37 @@ test('nested messages, reordered parameters, and independent Latin terminology',
   assert.equal(translator('fr', fr, true)('Public well'), 'Puteus publicus');
   assert.equal(translator('en', {}, true)('Public well'), 'Puteus publicus');
   assert.equal(translator('en', {})('Public well'), 'Public well');
+});
+
+test('all six catalogs support the same source messages', async () => {
+  const { default: reference } = await languages.fr[1]();
+  const sources = Object.keys(reference).sort();
+  for (const [code, [, load]] of Object.entries(languages)) {
+    if (code === 'en') continue;
+    const { default: catalog } = await load();
+    const keys = new Set(Object.keys(catalog));
+    assert.deepEqual(sources.filter(key => !keys.has(key)), [], code);
+    assert.deepEqual([...keys].filter(key => !Object.hasOwn(reference, key)), [], code);
+  }
+});
+
+test('composed reports preserve names, numbers and references while translating each clause', async () => {
+  for (const [code, [, load]] of Object.entries(languages)) {
+    if (code === 'en') continue;
+    const { default: catalog } = await load();
+    const t = translator(code, catalog);
+    const title = 'Highest fire risk score among newly covered buildings';
+    assert.equal(t(title + ' · 22 → 12'), catalog[title] + ' · 22 → 12');
+    assert.ok(t('Enslaved workers on the estates:').startsWith(catalog['Enslaved workers on the estates']));
+    const results = t('Undecided: By the gate (they listen to Gaius Allius), The upper streets (they listen to Gaius Carvilius) and The lower streets (they listen to Gaius Orbius).');
+    for (const name of ['Gaius Allius', 'Gaius Carvilius', 'Gaius Orbius']) assert.ok(results.includes(name), results);
+    assert.doesNotMatch(results, /listen to|streets|By the gate|Undecided/);
+    const decree = t('This is for the chief magistrate; the chief magistrate Publius Sestius and the council decide. Ask Publius Sestius to bring it.');
+    assert.ok(decree.includes('Publius Sestius'), decree);
+    assert.doesNotMatch(decree, /the chief|the council|to bring it/);
+    const note = t('Worked out from other towns or later sources. From Venusia, 200 BCE A consul named three men for Narnia in 199. Livy names none for Cosa. The three-year command is recorded for the colonies of 194.');
+    assert.doesNotMatch(note, /three men|From Venusia|BCE|three-year/);
+    for (const year of ['200', '199', '194']) assert.ok(note.includes(year), note);
+    assert.equal(t('Livy, History of Rome 21.17, 21.63; 22.35; 27.7'), 'Livy, History of Rome 21.17, 21.63; 22.35; 27.7');
+  }
 });

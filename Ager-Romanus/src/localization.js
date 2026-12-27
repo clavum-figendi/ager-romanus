@@ -4,6 +4,7 @@ import { LATIN_NAMES, latinize } from './latin-names.js';
 // Translate only at the point of display. Templates can reorder their arguments.
 const slot = /\{(\d+)\}/g;
 const word = /[a-zA-Z]+/g;
+const sentenceEnd = /[.!?] [A-Z“]/;
 const names = new Set(Object.values(LATIN_NAMES));
 
 function indexTemplates(messages) {
@@ -30,7 +31,7 @@ function argumentsOf(text, parts, messages) {
     const end = i === parts.length - 1 ? text.length - parts[i].length : text.indexOf(parts[i], start + 1);
     if (end <= start) return;
     const value = text.slice(start, end);
-    if (/[.!?] [A-Z]/.test(value) && !Object.hasOwn(messages, value)) return;
+    if (sentenceEnd.test(value) && !Object.hasOwn(messages, value.trim())) return;
     values.push(value);
     start = end + parts[i].length;
   }
@@ -45,13 +46,17 @@ export function translator(code, messages, useLatin = false) {
   const lookup = s => Object.hasOwn(messages, s) ? messages[s] : undefined;
 
   function phrase(s, depth) {
-    if (!s || depth > 7 || /^https?:\/\//.test(s)) return s;
+    if (!s || depth > 9 || /^https?:\/\//.test(s)) return s;
+    // Rendered fragments often include a leading space in their last argument.
+    // Keep that space outside the lookup, including in nested messages.
+    if (/^\s|\s$/.test(s)) return s.replace(/\S[\s\S]*\S|\S/, part => phrase(part, depth));
     if (useLatin && Object.hasOwn(LATIN_NAMES, s)) return LATIN_NAMES[s];
     if (useLatin && names.has(s)) return s;
     const exact = lookup(s);
     if (exact !== undefined) return exact;
     // A reference alone is a title and section number. Never localize the
     // dots or commas as decimal separators. Full source notes can be translated.
+    if (/^Livy, History of Rome [\d., –—;-]+$/.test(s)) return s;
     if (/^(?:Livy|Cicero|Polybius|Pliny|Varro|Cato|Strabo|CIL) [IVXLC\d., –—-]+$/.test(s)) return s;
     // The dot separates independent fields of a ledger, date or tooltip.
     if (s.includes(' · ')) return s.split(' · ').map(part => phrase(part, depth + 1)).join(' · ');
@@ -59,6 +64,17 @@ export function translator(code, messages, useLatin = false) {
       return number.format(Number(s.replaceAll(',', '')));
     if (!/[a-zA-Z]/.test(s)) return s;
     const inner = x => phrase(x, depth + 1);
+    // Sources can have a numbered prefix or attribution ahead of their text.
+    const reference = s.match(/^(\[\d+\] )(.+)$/);
+    if (reference) return reference[1] + inner(reference[2]);
+    const evidence = s.match(/^(From [^:]+?, \d+ BCE)(:? )(.+)$/);
+    if (evidence) return inner(evidence[1]) + evidence[2] + inner(evidence[3]);
+    const note = s.indexOf('. From ');
+    if (note >= 0 && s.includes(' BCE', note)) return inner(s.slice(0, note + 1)) + ' ' + inner(s.slice(note + 2));
+    if (s.endsWith(':')) {
+      const label = inner(s.slice(0, -1));
+      if (label !== s.slice(0, -1)) return label + (code === 'fr' ? '\u00a0:' : ':');
+    }
     if (/[.!?,:;]$/.test(s)) {
       const label = lookup(s.slice(0, -1));
       if (label) return label + s.at(-1);
@@ -75,11 +91,15 @@ export function translator(code, messages, useLatin = false) {
         if (match) { best = entry; args = match; }
       }
     }
-    if (best) return best.target.replace(slot, (_, i) => inner(args[i]));
+    // A general prefix such as “Ask {0}” must not consume the first
+    // sentence of a longer note or override a more specific standalone message.
+    if (best && (!sentenceEnd.test(s) || best.parts.some(part => sentenceEnd.test(part)) ||
+      args.some(arg => sentenceEnd.test(arg))))
+      return best.target.replace(slot, (_, i) => inner(args[i]));
     // Quotation marks and parentheses can belong to a template. Only strip
     // punctuation if no complete template, such as “{0}” waits …, matched.
     const lead = s.match(/^[,.:;!?()“”•✓✕→+−]+\s*/);
-    if (lead) return lead[0] + inner(s.slice(lead[0].length));
+    if (lead && !s.startsWith('(')) return lead[0] + inner(s.slice(lead[0].length));
     // Keep multi-sentence summaries together when embedded in a longer report.
     const sentences = s.split(/(?<=[.!?]) (?=[A-Z“])/);
     if (sentences.length > 1) {
@@ -92,6 +112,15 @@ export function translator(code, messages, useLatin = false) {
       }
       return blocks.join(' ');
     }
+    // Election tallies use a final conjunction between names or voting groups.
+    const last = s.lastIndexOf(' and ');
+    if (last > 0 && (s.includes('(they listen to ') || /^[A-Z][a-z]+ [A-Z][a-z]+(?:, | and )/.test(s))) {
+      return inner(s.slice(0, last)) + ' ' + (lookup('and') || 'and') + ' ' + inner(s.slice(last + 5));
+    }
+    if (s.includes(' (they listen to ') && s.includes('), '))
+      return s.split(/(?<=\)), /).map(inner).join(', ');
+    const attribution = s.match(/^(.+?) (\(they listen to .+\))$/);
+    if (attribution && !attribution[1].includes(' (they listen to ') && !attribution[2].includes('),')) return inner(attribution[1]) + ' ' + inner(attribution[2]);
     const aside = s.match(/^(.+?) (\([\d/]+\))$/);
     if (aside) return inner(aside[1]) + ' ' + aside[2];
     // Break ledger fields before an initial number can swallow the unit of

@@ -92,7 +92,9 @@ The switch at the top moves between the street, the town, its countryside, the r
 
 Choose **Settings → Language** on the title screen or during a campaign. The game remembers your choice in this browser. You can switch between English, French, Spanish, Italian, German, Latin and Modern Greek without changing a save or replay.
 
-The translations are in progress. Latin covers the main controls, the opening at Cosa and the first-year guide. Many later events and reference entries still appear in English. In other languages you can turn on **Latin names** separately for buildings, goods, crops and Roman dates.
+All six translations cover the controls, the first-year guide, campaign events and historical notes. The modern-language translations started as machine-assisted drafts. Editorial review is ongoing, and some passages may still read awkwardly.
+
+In other languages you can turn on **Latin names** separately for buildings, goods, crops and Roman dates.
 
 ### Saves
 
