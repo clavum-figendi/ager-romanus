@@ -60,3 +60,26 @@ test('shoreline contours consume every exposed edge once, including diagonal con
   assert.equal(edges.size,0);
  }
 });
+
+test('road walkers retain projected coordinates at map edges, isolated roads and junctions',async()=>{
+ const {roadFrame}=await import('../src/landscape-engine.js');
+ for(const width of [3,20,96]){
+  const tiles=Array.from({length:width**2},(_,id)=>({
+   id,x:id%width,y:Math.floor(id/width),road:id%7<3,building:id%13===0?{type:'road'}:null
+  }));
+  const {roads,walkers}=countryScene({tiles,width,height:width});
+  for(const t of [0,.5,45,1443.79]){
+   const expected=[];
+   for(let i=0;i<Math.min(90,Math.floor(roads.length/2));i++){
+    const tile=roads[Math.floor(draw(i,4)*roads.length)];
+    const neighbors=[1,width,-1,-width].map(d=>tiles[tile.id+d]).filter(n=>n&&Math.abs(n.x-tile.x)+Math.abs(n.y-tile.y)===1&&(n.road||n.building?.type==='road'));
+    if(!neighbors.length)continue;
+    const next=neighbors[i%neighbors.length],speed=.045+draw(i,7)*.025,offset=draw(i,17);
+    const phase=(t*speed+offset)%2,f=phase<=1?phase:2-phase;
+    const x=tile.x+.5+(next.x-tile.x)*f,y=tile.y+.5+(next.y-tile.y)*f;
+    expected.push(i,Math.floor(x),Math.floor(y),(x-y)*36,(x+y)*18,speed,offset);
+   }
+   assert.deepEqual([...roadFrame(walkers,t)],expected);
+  }
+ }
+});

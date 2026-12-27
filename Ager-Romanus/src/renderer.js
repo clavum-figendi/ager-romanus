@@ -1,4 +1,4 @@
-import {drawShore,countryScene,layerClasses,foodShare,canvasPick,initialCamera,zoomCamera} from './landscape-engine.js';
+import {drawShore,roadFrame,countryScene,layerClasses,foodShare,canvasPick,initialCamera,zoomCamera} from './landscape-engine.js';
 import {signals,network} from './signals.js';
 import {paintNaturalGround} from './natural-terrain.js';
 import {battleScene} from './encounter.js';
@@ -1048,7 +1048,7 @@ export class Renderer {
     this.selected=null;this.hovered=null;this.camera={x:0,y:0,zoom:1};this.reducedMotion=false;
     this.width=0;this.height=0;this.dpr=1;this.scene=null;this.overviewVersion=null;this.painting=null;this.unfinished=false;this.restUntil=0;this.waterPath=null;this.destroyed=false;
     this.dirty=true;this.pointer=null;this.wasDragged=false;this.listeners=[];
-    this.greek=new Set();this.roads=[];this.waterTiles=[];this.worksites=[];this.gangs=[];this.sites=[];this.forum=null;this.gate=null;this.startTime=null;
+    this.greek=new Set();this.roads=[];this.walkers=new Float64Array();this.waterTiles=[];this.worksites=[];this.gangs=[];this.sites=[];this.forum=null;this.gate=null;this.startTime=null;
     this.originalTouchAction=canvas.style.touchAction;canvas.style.touchAction='none';
     loadCanvasArt(()=>{if(!this.destroyed&&this.world?.map){this.rebuildScene();this.dirty=true;}});
     const listen=(type,fn,options)=>{canvas.addEventListener(type,fn,options);this.listeners.push([type,fn,options]);};
@@ -1285,15 +1285,12 @@ export class Renderer {
     }
     ctx.restore();
     // Road-bound inhabitants are interpolated only between connected road tiles.
-    const count=Math.min(90,Math.floor(this.roads.length*.5)),built=(x,y)=>!!this.world.map.tiles[y*this.world.map.width+x]?.building&&x<this.world.map.width;
-    for(let i=0;i<count;i++) {
-      const tile=this.roads[Math.floor(noise(i,4)*this.roads.length)];
-      const neighbors=[[1,0],[0,1],[-1,0],[0,-1]].map(([dx,dy])=>this.world.map.tiles[(tile.y+dy)*this.world.map.width+tile.x+dx]).filter(n=>n&&(Math.abs(n.x-tile.x)+Math.abs(n.y-tile.y)===1)&&(n.road||n.building?.type==='road'));
-      if(!neighbors.length)continue;
-      const next=neighbors[i%neighbors.length],phase=(t*(.045+noise(i,7)*.025)+noise(i,17))%2,f=phase<=1?phase:2-phase;
-      const x=tile.x+.5+(next.x-tile.x)*f,y=tile.y+.5+(next.y-tile.y)*f,p=P(x,y),bob=animated?Math.sin(t*5+i)*.35:0;
-      // A walker behind a house front is hidden by it, not painted over its roof.
-      if(built(Math.floor(x)+1,Math.floor(y)+1)||(built(Math.floor(x)+1,Math.floor(y))&&built(Math.floor(x),Math.floor(y)+1)))continue;
+    const frame=roadFrame(this.walkers,t),{tiles,width}=this.world.map;
+    const built=(x,y)=>x<width&&!!tiles[y*width+x]?.building;
+    for(let k=0;k<frame.length;k+=7) {
+      const i=frame[k],x=frame[k+1],y=frame[k+2];
+      if(built(x+1,y+1)||(built(x+1,y)&&built(x,y+1)))continue;
+      const p={x:frame[k+3],y:frame[k+4]},bob=animated?Math.sin(t*5+i)*.35:0;
       if(i%9===0){this.drawCart(ctx,p,i);continue;}
       person(ctx,{x:p.x,y:p.y+bob*.3},{tunic:TUNICS[i%TUNICS.length],step:animated?t*6+i:i,long:i%3===1,hat:i%4===0,carry:i%5===2?'jar':i%7===3?'basket':null});
     }

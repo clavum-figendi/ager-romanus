@@ -5,6 +5,8 @@ let module, last;
 const encoder=new TextEncoder(),decoder=new TextDecoder('utf-8',{ignoreBOM:true});
 export const renderNetwork=(online,values)=>render(+online,values);
 export const renderTrade=values=>render(2,values);
+export const renderPrices=values=>render(3,values);
+export const renderWater=values=>render(4,values);
 function render(mode,values){
  module??=new WebAssembly.Module(Uint8Array.fromBase64?Uint8Array.fromBase64(bytes):Uint8Array.from(atob(bytes),c=>c.charCodeAt(0)));
  let x=last?.deref();

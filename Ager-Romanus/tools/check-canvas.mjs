@@ -26,6 +26,6 @@ for(const [town,era] of [['cosa-218',1],['tarraco-218',0],['fregellae-209',0]]){
  for(const key of ['roads','waterTiles','sites','temples','worksites','stores','forum','gate','waterPath','standing','sceneSize']){
   assert.deepEqual(b[key],a[key],key);
  }
- assert.deepEqual(Array.from(b.gangs),a.gangs.flatMap(g=>[g.x,g.y,+g.along]));
- console.log(town,a.waterPath.commands.length,'shore commands and',a.gangs.length,'workers matched');
+ assert.deepEqual(Array.from(b.gangs),ArrayBuffer.isView(a.gangs)?Array.from(a.gangs):a.gangs.flatMap(g=>[g.x,g.y,+g.along]));
+ console.log(town,a.waterPath.commands.length,'shore commands and',b.gangs.length/3,'workers matched');
 }

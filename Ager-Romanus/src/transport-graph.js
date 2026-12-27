@@ -1,3 +1,4 @@
+import {occupiedOrAll} from './built.js';
 import {search,ROADS,PAVE,graphIndex,freight} from './routing.js';
 // Deterministic directed transport graph. Costs are whole coins per 100 cargo units.
 const integer=(n,min,max)=>Number.isSafeInteger(n)&&n>=min&&n<=max;
@@ -23,7 +24,7 @@ export function connectedRoads(map,starts=null){
  if(!map||!integer(map.width,1,128)||!integer(map.height,1,128)||!Array.isArray(map.tiles)||map.tiles.length!==map.width*map.height)throw new Error('Invalid urban map');
  const W=map.width,H=map.height,tiles=map.tiles;
  const neighbors=id=>{const x=id%W,y=(id-x)/W,out=[];if(x>0)out.push(id-1);if(x<W-1)out.push(id+1);if(y>0)out.push(id-W);if(y<H-1)out.push(id+W);return out;};
- const origins=starts||tiles.filter(t=>t.building?.type==='forum'||t.building?.role==='forum').flatMap(t=>[t.id,...neighbors(t.id)]);
+ const origins=starts||occupiedOrAll(map).filter(t=>t.building?.type==='forum'||t.building?.role==='forum').flatMap(t=>[t.id,...neighbors(t.id)]);
  return search(map,ROADS,Array.from(origins).filter(id=>integer(id,0,tiles.length-1)));
 }
 export function hasRoadAccess(map,tileId,reached=connectedRoads(map)){

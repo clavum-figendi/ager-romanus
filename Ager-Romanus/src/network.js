@@ -7,10 +7,27 @@ import {randomBytes,createHash,timingSafeEqual} from 'node:crypto';
 import {createWorld,advance,command,stateHash,validateWorld,loadWorld,saveWorld} from './sim.js';
 import {VERSION,CONTENT_HASH,getContent} from './content.js';
 import {planRoute,edgeAvailable} from './transport-graph.js';
-import {readObservations} from './society-information.js';
+
 
 export const NETWORK_COMPATIBILITY = Object.freeze({protocol:1,version:VERSION,contentHash:CONTENT_HASH});
 const copy=x=>JSON.parse(JSON.stringify(x));
+// Authority records are validated JSON. Detach every object, including
+// repeated references, without retaining a serialized copy per seat.
+function detached(value){
+ if(value===null||typeof value!=='object')return value===0?0:value;
+ if(Array.isArray(value)){
+  const out=new Array(value.length);
+  for(let i=0;i<out.length;i++)out[i]=detached(value[i]??null);
+  return out;
+ }
+ const out={};
+ for(const k in value){
+  if(!Object.hasOwn(value,k)||value[k]===undefined)continue;
+  if(k==='__proto__')return copy(value);
+  out[k]=detached(value[k]);
+ }
+ return out;
+}
 const integer=(v,min=0,max=1000000000)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
 const failure=(code,message)=>({ok:false,code,message});
 const digest=x=>createHash('sha256').update(x).digest('hex');
@@ -101,7 +118,7 @@ export class CampaignServer{
   const routes=[];for(let a=0;a<slots;a++)for(let b=a+1;b<slots;b++)routes.push({id:routes.length,owner:'region',endpoints:[a,b],capacity:1000,travelDays:6,type:'road',closedUntil:0,seasonStart:0,seasonEnd:359});
   const city=administrations[0].city;
   this.#state={...NETWORK_COMPATIBILITY,contentHash:getContent(city).hash,format:'ager-romanus-region',regionVersion:2,day:0,paused:true,speed:1,host:0,administrations,routes,contracts:[],nextContract:0,sharedNeighbors,initialSharedGrain:sharedNeighbors.reduce((n,x)=>n+x.grain,0),freightSpent:0,conditions:conditionsFor(city),origin:{seed,slots,options:copy(city.options),content:getContent(city)},journal:[],checkpoints:[]};
-  const encoded=copy(this.#state);for(const a of encoded.administrations)delete a.city.content;
+  const encoded={...this.#state,administrations:administrations.map(a=>({...a,city:{...a.city,content:undefined}}))};
   if(Buffer.byteLength(JSON.stringify(encoded))>8000000)throw new Error('Initial region exceeds the 8 MB content/state budget; use fewer slots or a smaller local profile');
  }
  compatibility(){const s=this.#state,rules=s.administrations[0].city.options.rules;return {protocol:s.protocol,version:s.version,contentHash:s.contentHash,...(rules?{rules}:{})};}
@@ -123,11 +140,24 @@ export class CampaignServer{
   return {ok:true,token,slot:slot.id,host:slot.id===0,...this.compatibility()};
  }
  view(token){
-  const id=this.#identity(token);if(id<0)return failure('UNAUTHORIZED','A valid session token is required');const s=this.#state,result=copy({ok:true,...this.compatibility(),own:{slot:id,host:id===s.host,city:s.administrations[id].city,routine:s.administrations[id].routine},region:{day:s.day,paused:s.paused,speed:s.speed,host:s.host,conditions:s.conditions,administrations:s.administrations.map(a=>({id:a.id,name:a.name,occupied:!!a.tokenHash,connected:a.connected})),routes:s.routes,contracts:s.contracts}});
+  const id=this.#identity(token);if(id<0)return failure('UNAUTHORIZED','A valid session token is required');const s=this.#state,result=detached({ok:true,...this.compatibility(),own:{slot:id,host:id===s.host,city:s.administrations[id].city,routine:s.administrations[id].routine},region:{day:s.day,paused:s.paused,speed:s.speed,host:s.host,conditions:s.conditions,administrations:s.administrations.map(a=>({id:a.id,name:a.name,occupied:!!a.tokenHash,connected:a.connected})),routes:s.routes,contracts:s.contracts}});
   const city=result.own.city;
   // Own administrative state is available; true NPC stocks/finances are not.
   // Observations are already delayed/noisy in the society information model.
-  if(city.society){const observations=readObservations(city);for(const n of city.neighbors){for(const key of ['grain','price','population']){const o=observations.filter(o=>o.neighbor===n.id&&o.subject===key).sort((a,b)=>b.receivedDay-a.receivedDay||b.id-a.id)[0];n[key]=o?.estimate??(key==='price'?100:0);}n.price=Math.max(1,n.price);n.trust=city.society.relations.find(r=>r.neighbor===n.id)?.trust??0;n.wealth=0;n.memories=[];}}
+  if(city.society)for(const n of city.neighbors){
+   authority.clear_reports();
+   for(const o of city.society.observations){
+    if(o.neighbor!==n.id)continue;
+    const field=o.subject==='grain'?0:o.subject==='price'?1:o.subject==='population'?2:-1;
+    if(field>=0)authority.report(field,o.receivedDay,o.id,o.estimate);
+   }
+   n.grain=authority.known(0);
+   n.price=authority.known(1);
+   n.population=authority.known(2);
+   n.trust=city.society.relations.find(r=>r.neighbor===n.id)?.trust??0;
+   n.wealth=0;
+   n.memories=[];
+  }
   return result;
  }
  command(token,cmd){
@@ -178,22 +208,45 @@ export class CampaignServer{
  #refund(c,status){move(this.#state.administrations[c.seller].city,c.commodity,c.goodsEscrow);c.goodsEscrow=0;c.grainEscrow=0;c.status=status;}
  cancel(token,request){
   const id=this.#identity(token);if(id<0)return failure('UNAUTHORIZED','A valid session token is required');if(!shape(request,['id'])||typeof request.id!=='string')return failure('MALFORMED','Expected contract id');const c=this.#state.contracts.find(c=>c.id===request.id);
-  if(!c||![c.seller,c.buyer].includes(id))return failure('AUTHORITY','Only principals may cancel');if(c.status!=='proposed')return failure('STATUS','Only proposals may be cancelled');if(!this.#room())return failure('LIMIT','Regional journal is full');this.#refund(c,'cancelled');this.#record('cancel',id,request);return {ok:true,contract:copy(c)};
+  const issue=authority.cancel_proposal(!!c&&(id===c.seller||id===c.buyer),c?.status==='proposed',this.#room());
+  if(issue===1)return failure('AUTHORITY','Only principals may cancel');
+  if(issue===2)return failure('STATUS','Only proposals may be cancelled');
+  if(issue===3)return failure('LIMIT','Regional journal is full');
+  this.#refund(c,'cancelled');this.#record('cancel',id,request);return {ok:true,contract:copy(c)};
  }
  routine(token,request){const id=this.#identity(token);if(id<0)return failure('UNAUTHORIZED','A valid session token is required');if(!shape(request,['ration','conserve'])||Object.values(request).some(v=>typeof v!=='boolean'))return failure('MALFORMED','Routine requires ration and conserve booleans');if(!this.#room())return failure('LIMIT','Regional journal is full');this.#state.administrations[id].routine=copy(request);this.#record('routine',id,request);return {ok:true};}
  disconnect(token,request={}){const id=this.#identity(token);if(id<0)return failure('UNAUTHORIZED','A valid session token is required');if(!shape(request,[]))return failure('MALFORMED','Expected empty presence payload');if(this.#state.administrations[id].connected){if(!this.#room())return failure('LIMIT','Regional journal is full');this.#state.administrations[id].connected=false;this.#record('disconnect',id,{});}this.#heartbeats.delete(id);return {ok:true};}
  heartbeat(token,request={}){const id=this.#identity(token);if(id<0)return failure('UNAUTHORIZED','A valid session token is required');if(!shape(request,[]))return failure('MALFORMED','Expected empty presence payload');if(!this.#state.administrations[id].connected)return failure('DISCONNECTED','Reconnect before sending heartbeat');this.#heartbeats.set(id,Date.now());return {ok:true,day:this.#state.day};}
  routePolicy(token,request){const id=this.#identity(token),s=this.#state;if(id<0)return failure('UNAUTHORIZED','A valid session token is required');if(id!==s.host)return failure('HOST_ONLY','Only host controls regional route restrictions');if(!shape(request,['route','closedUntil','seasonStart','seasonEnd'])||!integer(request.route,0,s.routes.length-1)||!integer(request.closedUntil,s.day,s.day+360)||!integer(request.seasonStart,0,359)||!integer(request.seasonEnd,0,359))return failure('MALFORMED','Invalid route policy');if(!this.#room())return failure('LIMIT','Regional journal is full');Object.assign(s.routes[request.route],{closedUntil:request.closedUntil,seasonStart:request.seasonStart,seasonEnd:request.seasonEnd});this.#record('routePolicy',id,request);return {ok:true};}
  audit(){
-  const s=this.#state;let actual=BigInt(s.contracts.reduce((n,c)=>n+c.grainEscrow,0)),expected=BigInt(s.contracts.filter(c=>c.commodity==='grain').reduce((n,c)=>n+c.quantity,0));
-  for(const {city:w}of s.administrations){for(const q of [w.grain,...w.estates.map(e=>e.grain),...w.cohorts.map(e=>e.inventory),...w.shipments.filter(e=>e.status==='transit').map(e=>e.quantity)])actual+=BigInt(q);for(const k of ['initialGrain','produced','regionalProduced'])expected+=BigInt(w.stats[k]);for(const k of ['consumed','regionalConsumed','losses','grainExported'])expected-=BigInt(w.stats[k]);}
-  for(const n of s.sharedNeighbors)actual+=BigInt(n.grain);expected-=BigInt(s.initialSharedGrain)*BigInt(s.administrations.length-1);
-  const bounded=actual<=BigInt(Number.MAX_SAFE_INTEGER)&&expected<=BigInt(Number.MAX_SAFE_INTEGER)&&actual>=0&&expected>=0;
-  const commodities={},balances=s.administrations.map(a=>commodityBalance(a.city));for(const k of Object.keys(getContent(s.administrations[0].city).commodities).filter(k=>k!=='grain')){
-   let a=0,e=0;for(const balance of balances){const b=balance[k];a+=b.actual;e+=b.expected;}
-   const contracts=s.contracts.filter(c=>c.commodity===k),escrow=contracts.reduce((n,c)=>n+c.goodsEscrow,0),out=contracts.reduce((n,c)=>n+c.quantity,0),incoming=contracts.filter(c=>['delivered','cancelled','expired'].includes(c.status)).reduce((n,c)=>n+c.quantity,0);a+=escrow;e+=out-incoming;commodities[k]={actual:a,expected:e,escrow,balanced:Number.isSafeInteger(a)&&Number.isSafeInteger(e)&&a===e};
+  const s=this.#state,keys=Object.keys(getContent(s.administrations[0].city).commodities).filter(k=>k!=='grain');
+  const indices=new Map(keys.map((k,i)=>[k,i+1]));
+  authority.audit_start(keys.length,s.initialSharedGrain,s.administrations.length);
+  for(const {city:w} of s.administrations){
+   authority.audit_balance(0,w.grain,0);
+   for(const e of w.estates)authority.audit_balance(0,e.grain,0);
+   for(const c of w.cohorts)authority.audit_balance(0,c.inventory,0);
+   for(const t of w.shipments)if(t.status==='transit')authority.audit_balance(0,t.quantity,0);
+   const v=w.stats;
+   authority.audit_production(v.initialGrain,v.produced,v.regionalProduced,v.consumed,v.regionalConsumed,v.losses,v.grainExported);
+   const balances=commodityBalance(w);
+   for(const [k,id] of indices)authority.audit_balance(id,balances[k].actual,balances[k].expected);
   }
-  return {balanced:bounded&&actual===expected&&Object.values(commodities).every(b=>b.balanced),grain:Number(actual),expected:Number(expected),grainEscrow:s.contracts.reduce((n,c)=>n+c.grainEscrow,0),coinEscrow:s.contracts.reduce((n,c)=>n+c.coinEscrow,0),freightSpent:s.freightSpent,commodities};
+  for(const n of s.sharedNeighbors)authority.audit_balance(0,n.grain,0);
+  for(const c of s.contracts){
+   const grain=c.commodity==='grain';
+   authority.audit_contract(grain?0:indices.get(c.commodity),c.quantity,grain?c.grainEscrow:c.goodsEscrow,
+    c.coinEscrow,c.status==='proposed'||c.status==='transit');
+  }
+  const commodities={},out=new Float64Array(authority.memory.buffer,authority.audit_totals(0),5);
+  const [grain,expected,grainEscrow,ok,coinEscrow]=out;
+  let balanced=!!ok;
+  for(const [k,id] of indices){
+   authority.audit_totals(id);
+   commodities[k]={actual:out[0],expected:out[1],escrow:out[2],balanced:!!out[3]};
+   if(!out[3])balanced=false;
+  }
+  return {balanced,grain,expected,grainEscrow,coinEscrow,freightSpent:s.freightSpent,commodities};
  }
  advance(token,request){const id=this.#identity(token);if(id<0)return failure('UNAUTHORIZED','A valid session token is required');if(id!==0)return failure('HOST_ONLY','Only host controls clock');if(!shape(request,['days'])||!integer(request.days,1,360))return failure('MALFORMED','Advance requires 1..360 whole days');return this.#run(request.days);}
  #shipment(c){

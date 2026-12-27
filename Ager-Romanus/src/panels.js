@@ -1,3 +1,4 @@
+import {renderPrices} from './panel-engine.js';
 import { tally } from './number-words.js';
 import {dot,why} from './polity-ui-kit.js';
 import {districtNote, districtSize} from './district.js';
@@ -65,9 +66,7 @@ export const accountsToDate=w=>[...(provincialAccounts(w)?[['Gross tax receipts'
 export function chart(history){
  const data=history.slice(-36).map(x=>typeof x==='number'?x:Number(x.price??x.value??0));
  if(data.length<2)return '';
- const max=Math.max(...data,1),min=Math.min(...data),range=Math.max(1,max-min);
- const points=data.map((v,i)=>`${(i*680/(data.length-1)).toFixed(1)},${(82-(v-min)*64/range).toFixed(1)}`).join(' ');
- return `<figure class="chart-frame priced"><figcaption>Grain price, month by month</figcaption><svg class="chart" viewBox="0 0 680 100" preserveAspectRatio="none" role="img" aria-label="Grain price, lowest ${min/100}, highest ${max/100}"><polyline points="${points}" fill="none" stroke="#77835b" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><span class="hi">${(max/100).toFixed(2)}</span><span class="lo">${(min/100).toFixed(2)}</span></figure>`;
+ return renderPrices(data);
 }
 function people(w){
  return `${districtNote(w)?`<p class="intro">${e(districtNote(w))}</p>`:''}${w.living?settlersHTML(w):`<h3>How the town grows</h3><p>Private owners decide where to build. ${roomAdvice(w)} You cannot place houses as public works.</p>`}<div class="button-row">${w.constitution?`<button data-panel="books">${ico('bread',18)} Who eats</button><button data-panel="government">${ico('council',18)} What is said of the town</button>`:`<button data-panel="economy">${ico('economy',18)} Distributions & taxes</button>`}<button data-overlay="ownership">${ico('ownership',18)} Map: ownership</button><button data-panel="land">${ico('land',18)} Land register</button></div>${historyButton('people')}`;

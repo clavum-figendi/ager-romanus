@@ -28,6 +28,7 @@ pub fn country_scene(width: usize, centre: usize) -> *const f64 {
         let mut fields = [(0., 0usize); FIELDS];
         let mut n = 0;
         for (id, &kind) in scene.tiles.iter().enumerate() {
+            let kind = kind & 3;
             if kind == 0 {
                 continue;
             }
@@ -72,5 +73,60 @@ pub fn country_scene(width: usize, centre: usize) -> *const f64 {
             }
         }
         out.as_ptr()
+    })
+}
+
+// Freeze road connectivity for the lifetime of the static map. Preserve
+// actor indices across gaps so clothing, phase and carts stay in sync.
+#[unsafe(no_mangle)]
+pub fn road_plan(width: usize, roads: usize) -> usize {
+    SCENE.with_borrow_mut(|s| {
+        let mut plan = [[0.; 7]; 90];
+        let mut count = 0;
+        for i in 0..(roads / 2).min(90) {
+            let id = s.params[(draw(i as u32, 4) * roads as f64) as usize] as usize;
+            let (x, y) = (id % width, id / width);
+            let mut steps = [(0., 0.); 4];
+            let mut n = 0;
+            for (dx, dy) in [(1, 0), (0, 1), (-1, 0), (0, -1)] {
+                let (u, v) = (x.wrapping_add_signed(dx), y.wrapping_add_signed(dy));
+                if u < width && v < s.tiles.len() / width && s.tiles[v * width + u] & 4 != 0 {
+                    steps[n] = (dx as f64, dy as f64);
+                    n += 1;
+                }
+            }
+            if n == 0 {
+                continue;
+            }
+            let (dx, dy) = steps[i % n];
+            plan[count] = [
+                i as f64,
+                x as f64 + 0.5,
+                y as f64 + 0.5,
+                dx,
+                dy,
+                0.045 + draw(i as u32, 7) * 0.025,
+                draw(i as u32, 17),
+            ];
+            count += 1;
+        }
+        s.params.clear();
+        s.params.extend_from_slice(plan[..count].as_flattened());
+        count * 7
+    })
+}
+
+#[unsafe(no_mangle)]
+pub fn road_frame(t: f64) {
+    SCENE.with_borrow_mut(|s| {
+        for a in s.params.chunks_exact_mut(7) {
+            let phase = (t * a[5] + a[6]) % 2.;
+            let f = if phase <= 1. { phase } else { 2. - phase };
+            let (x, y) = (a[1] + a[3] * f, a[2] + a[4] * f);
+            a[1] = x.floor();
+            a[2] = y.floor();
+            a[3] = (x - y) * 36.;
+            a[4] = (x + y) * 18.;
+        }
     })
 }
