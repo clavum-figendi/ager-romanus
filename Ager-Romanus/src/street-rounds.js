@@ -115,10 +115,10 @@ export function gathering(w, definitions, stop) {
   const home = stop.where === 'own' && w.constitution ? houseWithRoom(w, definitions, ownHouse(w, definitions)) : null;
   const where = stop.where === 'own' ? home === null ? 'forum' : 'home' : stop.where;
   const people = company(w, stop.named), manner = mannersOf(w);
-  const guests = stop.named.map(p => figureStyle(w.options.seed, manner, portraitSubject(w, p)));
+  const guests = stop.named.map(p => figureStyle(w.seed, manner, portraitSubject(w, p)));
   if (w.desk?.cases.some(c => c.id === stop.id && c.kind === 'caller-boy' && !c.data.stage)) {
     people[1] = 'child';
-    guests[1] = figureStyle(w.options.seed, manner, { id: stop.id, role: 'child', age: 12, dress: 'work' });
+    guests[1] = figureStyle(w.seed, manner, { id: stop.id, role: 'child', age: 12, dress: 'work' });
   }
   return { id: `rounds/${stop.id}/${stop.step ?? 0}`, where, tile: home, title: stop.title, people, guests, prop: props[where] };
 }
