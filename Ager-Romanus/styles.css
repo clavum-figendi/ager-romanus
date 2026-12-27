@@ -373,6 +373,8 @@ body.shows-panel #land-names, body.photo #land-names { visibility: hidden; }
 @media (max-width: 560px) { .wa-choices { grid-template-columns: 1fr; } .wa-choices > * { grid-column: 1 !important; } #walkabout .face.huge { width: 104px; height: 104px; } .wa-says { font-size: 18px; } #walkabout { padding: 14px; } }
 body:has(#answer-card) #talk-card { visibility: hidden; }
 body.talking :is(#guide, .goals-card, footer.works, .rural-finder, #feed, .chart-room, #inspector, #city-landmarks, #land-names) { display: none !important; }
+body.talking :is(.scales, .lenses, #dispatch) { display: none !important; }
+@media (max-width: 760px) { body.over-country .goals-pill, body.over-country .goals-card { display: none !important; } }
 body.talking::before { content: ""; position: fixed; inset: 0; z-index: 4; pointer-events: none; background: radial-gradient(120% 90% at 38% 55%, #0000 45%, #120b0699); }
 #city-landmarks { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 2; }
 #city-landmarks button { position: absolute; transform: translate(-50%, -100%); width: 42px; height: 42px; display: grid; place-items: center; pointer-events: auto; border-radius: 50%; background: radial-gradient(circle at 40% 30%, #3b2f24, #1f1813); box-shadow: 0 0 0 2px var(--gilt), 0 6px 12px #0006; transition: transform .15s; }

@@ -95,7 +95,7 @@ void main(){
  float channel=smoothstep(-.09,mix(.38,1.9,sea),shore),abyss=smoothstep(1.4,9.,shore)*sea;
  vec3 edge=mix(vec3(.076,.203,.184),vec3(.085,.36,.34),sea);
  vec3 deep=mix(mix(vec3(.017,.102,.137),vec3(.012,.1,.165),sea),vec3(.006,.036,.094),abyss);
- vec3 c=mix(edge,deep,channel)*mix(freshTone,tone,sea)*(.76+.3*pool+.2*light);c=mix(c,silt.rgb*mix(1.25,.8,channel)*(.7+.42*pool+.3*light),silt.a*(1.-sea));
+ vec3 c=mix(edge,deep,channel)*mix(freshTone,tone,sea)*(.76+.3*pool+.2*light);c=mix(c,silt.rgb*mix(1.25,.8,channel)*(.7+.42*pool+.3*light),silt.a*.7*(1.-sea));
  // Intersect refracted ridges on the bed. Fade in deep water and at distance.
  vec2 rays=q*19.+vec2(chop,ripple)*1.9;
  float lens=abs(sin(rays.x+t*.7)+cos(rays.y-.4*t)+sin(dot(rays,vec2(.61,.76))-t));

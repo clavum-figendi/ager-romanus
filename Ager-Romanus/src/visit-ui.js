@@ -58,8 +58,8 @@ export function spotOf(w, definitions, c) {
 
 /** The view of a spot with room left for the card: beside it on a wide screen, below it on a narrow one. */
 function framed(x, z, yaw, span = NEAR, pitch = LOW) {
-  const beside = innerWidth >= WIDE ? .17 * span * innerWidth / innerHeight : 0, below = (innerWidth >= WIDE ? .02 : .13) * span / Math.sin(pitch);
-  return { x: x + Math.cos(yaw) * beside + Math.sin(yaw) * below, z: z - Math.sin(yaw) * beside + Math.cos(yaw) * below, span, yaw, pitch };
+  // The card lies beside the people on a wide screen and below them on a narrow one: the lens is shifted, not turned.
+  return { x, z, span, yaw, pitch, ...(innerWidth >= WIDE ? { sx: .17, sy: -.02 } : { sx: 0, sy: .27 }) };
 }
 /** Your own house where there is room before its door, and otherwise the first house of the town that has some. */
 function houseWithRoom(w, definitions, own) {
@@ -74,7 +74,7 @@ export function createVisit(tools) {
   function glide(to) {
     const r = tools.renderer; cancelAnimationFrame(gliding); if (!r.setView) return; if (tools.still()) { r.setView(to); return; }
     const from = r.view(), start = performance.now(), turn = Math.atan2(Math.sin(to.yaw - from.yaw), Math.cos(to.yaw - from.yaw)), at = (a, b, k) => a + (b - a) * k;
-    const step = t => { const k = Math.min(1, (t - start) / GLIDE), s = k * k * (3 - 2 * k); r.setView({ x: at(from.x, to.x, s), z: at(from.z, to.z, s), span: from.span * (to.span / from.span) ** s, yaw: from.yaw + turn * s, pitch: at(from.pitch, to.pitch, s) }); if (k < 1) gliding = requestAnimationFrame(step); };
+    const step = t => { const k = Math.min(1, (t - start) / GLIDE), s = k * k * (3 - 2 * k); r.setView({ x: at(from.x, to.x, s), z: at(from.z, to.z, s), span: from.span * (to.span / from.span) ** s, yaw: from.yaw + turn * s, pitch: at(from.pitch, to.pitch, s), sx: at(from.sx ?? 0, to.sx ?? 0, s), sy: at(from.sy ?? 0, to.sy ?? 0, s) }); if (k < 1) gliding = requestAnimationFrame(step); };
     gliding = requestAnimationFrame(step);
   }
   function show() {

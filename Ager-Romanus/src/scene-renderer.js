@@ -194,7 +194,7 @@ export class Renderer{
   camera.position.set(r.x+Math.sin(r.yaw)*Math.cos(r.pitch)*distance,this.target.y+Math.sin(r.pitch)*distance,r.z+Math.cos(r.yaw)*Math.cos(r.pitch)*distance);
   // A hill between the eye and the town lifts the eye over it.
   const floor=Math.max(0,this.ground(camera.position.x,camera.position.z))+Math.min(1.2,.12+distance*.05);if(camera.position.y<floor)camera.position.y=floor;
-  camera.lookAt(this.target);camera.aspect=this.width/this.height;camera.near=clamp(distance*.05,.025,3);camera.top=r.span/2;camera.right=camera.top*camera.aspect;camera.updateProjectionMatrix();camera.updateMatrixWorld();this.touch();
+  camera.lookAt(this.target);camera.aspect=this.width/this.height;camera.near=clamp(distance*.05,.025,3);camera.top=r.span/2;camera.right=camera.top*camera.aspect;if(r.sx||r.sy)camera.setViewOffset(this.width,this.height,r.sx*this.width,r.sy*this.height,this.width,this.height);else if(camera.view?.enabled)camera.clearViewOffset();camera.updateProjectionMatrix();camera.updateMatrixWorld();this.touch();
  }
  /** Where the ray under a point of the canvas meets the land or the water: {x, y, z}, or null in the sky. */
  landHit(p,limit=1600){
@@ -430,7 +430,7 @@ export class Renderer{
  screenForPoint(x,z){if(!this.world?.map)return null;const v=new THREE.Vector3(x,this.ground(x,z),z).project(this.eye);return{x:(v.x+1)/2*this.width,y:(1-v.y)/2*this.height};}
  screenForTile(id){const t=this.world?.map.tiles[id];return t?this.screenForPoint(t.x+.5,t.y+.5):null;}
  /** The view from the map as four numbers and a point, to go somewhere and come back. */
- view(){return{x:this.target.x,z:this.target.z,span:this.span,yaw:this.yaw,pitch:this.pitch};}
+ view(){return this.rig.state;}
  setView(to){if(!this.world?.map)return false;this.rig.set(to);this.updateCamera();return true;}
  focusPoint(x,z,span=24){if(!this.world?.map)return false;const near=Math.min(this.span,span);this.rig.set({x,z,span:near,pitch:near===this.span?this.pitch:clamp(this.pitch+naturalPitch(near)-naturalPitch(this.span),.1,1.38)});this.updateCamera();return true;}
  /** Goes to a parcel: by a short flight where it can be seen, at once for callers who need to know where it now is on the screen. */
