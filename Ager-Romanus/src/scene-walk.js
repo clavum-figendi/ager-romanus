@@ -32,7 +32,7 @@ export function createWalk(host) {
 
   const state = { x: 0, z: 0, heading: 0, pitch: 0, height: EYE, stride: 0, path: null, moving: false, film: null };
   const keys = new Set(); let ground = null, groundKey = null, active = false;
-  const focus = new THREE.Vector3(), forward = new THREE.Vector3(), raycaster = new THREE.Raycaster();
+  const focus = new THREE.Vector3(), forward = new THREE.Vector3();
   function footing() {
     const key = host.signature + '/' + (host.world?.map.tiles.length ?? 0) + '/' + host.rebuilds;
     if (key !== groundKey || !ground) { groundKey = key; const w = host.world, castrum = w.geography?.placeId === 'ostia' && (w.startYearBCE ?? 240) - Math.floor((w.day ?? 0) / 360) > 63; ground = walkGround(w.map, host.definitions, { towers: !castrum,place:w.geography?.placeId,fences:fencesOf(host.landscape?.lots??[]) }); }
@@ -80,9 +80,8 @@ export function createWalk(host) {
     key(name, down) { if (down) { keys.add(name); if (/^(forward|back|left|right)$/.test(name)) { state.path = null; if (host.unit) host.selectUnit(null); } } else keys.delete(name); host.dirty = true; },
     /** Walks to the place under a point of the canvas, round whatever stands in the way. */
     walkTo(p) {
-      raycaster.setFromCamera(new THREE.Vector2(p.x / host.width * 2 - 1, 1 - p.y / host.height * 2), camera);
-      const hit = raycaster.intersectObjects(host.terrainMeshes ?? [], false)[0]; if (!hit) return false;
-      const path = footing().route([state.x, state.z], [hit.point.x, hit.point.z]); if (!path || path.length < 2) return false;
+      const hit = host.landHit(p, 40); if (!hit) return false;
+      const path = footing().route([state.x, state.z], [hit.x, hit.z]); if (!path || path.length < 2) return false;
       state.path = path.slice(1); host.dirty = true; return true;
     },
     /** Moves the walker for a frame of `dt` seconds; true while there is motion to draw. */

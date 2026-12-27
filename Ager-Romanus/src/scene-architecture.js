@@ -1,4 +1,3 @@
-import {accelerateTerrain} from './terrain-picking.js';
 import {streetMarks} from './street-business.js';
 import {townMask} from './town-circuit.js';
 import {streetPlan,frontage} from './town-streets.js';
@@ -1103,7 +1102,6 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
   }else geo.computeVertexNormals();
   const mesh=new THREE.Mesh(geo,art?.materials[name]||materials[name]);
   mesh.name=`terrain/${name}`;
-  accelerateTerrain(mesh);
   mesh.receiveShadow=true;
   group.add(mesh);
  }

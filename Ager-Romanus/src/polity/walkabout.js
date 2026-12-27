@@ -20,8 +20,7 @@ export const CONCERNS = Object.freeze({
   earlier: ['after the old fields', 'My father ploughed where your forum stands. He would have liked to be asked.'],
   veterans: ['about the old wound', 'It tells me the weather. That is more than the general ever did.'],
   women: ['after the wool, and the wedding', 'In the spring, if his uncle comes round. You will be asked to it.'],
-  priests: ['whether the birds were good', 'They ate. A bird that eats is a bird that votes, as you might say.'],
-  garrison: ['when they were last paid', 'In the consulship of somebody else.'],
+  soldiers: ['when they were last paid', 'In the consulship of somebody else.'],
   new: ['whether the roof is on yet', 'Half of it. We sleep under that half.'],
   old: ['how the first winter was', 'There were wolves, and no wall. You would not have liked it.']
 });
@@ -38,7 +37,7 @@ export function passersBy(w) {
 /** What you may say to one of them: four names, of which one is his, and three things to ask after. The order is the day's. */
 export function choicesFor(w, p) {
   const shuffled = (list, key) => list.map(x => [x, draw(w, key, p.id, typeof x === 'string' ? x : x.id)]).sort((a, b) => a[1] - b[1]).map(([x]) => x);
-  const others = shuffled(w.people.filter(o => abroad(w, o) && o.id !== p.id && o.sex === p.sex && o.name !== p.name), 'name').slice(0, 3), own = Object.hasOwn(CONCERNS, p.interest) ? p.interest : 'landed';
+  const others = [...new Map(shuffled(w.people.filter(o => o.id !== you(w) && o.id !== p.id && o.sex === p.sex && o.name !== p.name), 'name').sort((a, b) => (a.household === HOUSE) - (b.household === HOUSE)).map(o => [o.name, o])).values()].slice(0, 3), own = Object.hasOwn(CONCERNS, p.interest) ? p.interest : 'landed';
   return { names: shuffled([p, ...others], 'place'), words: shuffled([own, ...shuffled(Object.keys(CONCERNS).filter(k => k !== own && CONCERNS[k] !== CONCERNS[own]), 'word').slice(0, 2)], 'order') };
 }
 /** How one meeting goes: `named` is the id you called him by, `word` what you asked after, `whispered` that others saw your slave lean over. */

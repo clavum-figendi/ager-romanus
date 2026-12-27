@@ -57,7 +57,7 @@ function folds(x, z) { let s = 0, a = .5; x *= .11; z *= .11; for (let o = 0; o 
 /** The eight ways a borrowed country can be laid round a town that is not on any map. */
 const TURNS = [[1, 0, 0, 1], [0, -1, 1, 0], [-1, 0, 0, -1], [0, 1, -1, 0], [-1, 0, 0, 1], [1, 0, 0, -1], [0, 1, 1, 0], [0, -1, -1, 0]];
 /** How steep the ground may be, in parcels of height to a parcel: on the forum, in and about the town, on worked land, elsewhere. */
-const STEEP = { forum: .012, built: .12, field: .26, wild: .6 };
+const STEEP = { forum: .012, built: .12, field: .26, wild: .45 };
 /** Parcels beyond the edge of the map over which its land passes into the measured country. */
 const SEAM = 34;
 
@@ -108,15 +108,17 @@ function layOut(world) {
     for (let y = 0; y <= H; y++) for (let x = 0; x <= W; x++) { const i = y * w1 + x, s = limit[i]; let h = heights[i]; if (x) h = Math.min(h, heights[i - 1] + s); if (y) { h = Math.min(h, heights[i - w1] + s); if (x) h = Math.min(h, heights[i - w1 - 1] + s * D); if (x < W) h = Math.min(h, heights[i - w1 + 1] + s * D); } heights[i] = h; }
     for (let y = H; y >= 0; y--) for (let x = W; x >= 0; x--) { const i = y * w1 + x, s = limit[i]; let h = heights[i]; if (x < W) h = Math.min(h, heights[i + 1] + s); if (y < H) { h = Math.min(h, heights[i + w1] + s); if (x) h = Math.min(h, heights[i + w1 - 1] + s * D); if (x < W) h = Math.min(h, heights[i + w1 + 1] + s * D); } heights[i] = h; }
   }
-  // Round off the creases, most of all under the town.
-  const spare = new Float32Array(n);
-  for (let pass = 0; pass < 5; pass++) {
-    for (let y = 0; y <= H; y++) for (let x = 0; x <= W; x++) { const i = y * w1 + x, l = x ? i - 1 : i, r = x < W ? i + 1 : i, u = y ? i - w1 : i, d = y < H ? i + w1 : i, mean = (heights[l] + heights[r] + heights[u] + heights[d]) / 4, k = shore[i] <= 1.01 ? 0 : limit[i] <= STEEP.built + .02 ? .8 : limit[i] <= STEEP.field ? .6 : .35; spare[i] = heights[i] + (mean - heights[i]) * k; }
-    heights.set(spare);
-  }
-  let rise = 0; for (let i = 0; i < n; i++) rise = Math.max(rise, heights[i]);
+  /** Round off the creases: each corner goes the share `soft(i)` of the way to the mean of its neighbours, `passes` times. */
+  const spare = new Float32Array(n), soften = (field, passes, soft) => {
+    for (let pass = 0; pass < passes; pass++) {
+      for (let y = 0; y <= H; y++) for (let x = 0; x <= W; x++) { const i = y * w1 + x, mean = (field[x ? i - 1 : i] + field[x < W ? i + 1 : i] + field[y ? i - w1 : i] + field[y < H ? i + w1 : i]) / 4; spare[i] = field[i] + (mean - field[i]) * soft(i); }
+      field.set(spare);
+    }
+  };
+  soften(heights, 5, i => shore[i] <= 1.01 ? 0 : limit[i] <= STEEP.built + .02 ? .8 : limit[i] <= STEEP.field ? .6 : .35);
   // What the map itself knows of hills is laid on top where the country is too flat to show it.
-  const keep = clamp(1.15 - rise / 4, .35, 1); for (let i = 0; i < n; i++) heights[i] += base[i] > 0 ? base[i] * keep : base[i];
+  const keep = clamp(1.15 - heights.reduce((a, h) => Math.max(a, h), 0) / 4, .35, 1), hills = Float32Array.from(base, h => Math.max(0, h)); soften(hills, 3, () => .6);
+  for (let i = 0; i < n; i++) heights[i] += base[i] < 0 ? base[i] : hills[i] * keep * smooth(.99, 3, shore[i]);
 
   // The bed falls away from the bank.
   for (let y = 0; y <= H; y++) for (let x = 0; x <= W; x++) { const deep = corner(x, y, (v, i) => Math.min(v ?? Infinity, toLand[i])); if (deep >= 1) heights[y * w1 + x] = Math.min(heights[y * w1 + x], -.05 - .035 * Math.min(6, deep - 1)); }
@@ -145,7 +147,8 @@ function layOut(world) {
   const outer = (x, z) => {
     let h = raw(x, z); const e = Math.max(-x, x - W, -z, z - H, 0), far = Math.hypot(x - centre.x, z - centre.z);
     if (h > .12) h += folds(x, z) * clamp(h * .5, 0, 3) * .36 * smooth(0, 14, e) * smooth(.3, 1.4, h) * (1 + far / 500);
-    const d = riverAt(x, z); if (d < 13) { const bank = smooth(-.1, 9, d); h = h < 0 ? h : Math.max(-.12, -.12 * (1 - smooth(-.6, .35, d)) + h * bank * bank + (d > .3 ? .03 : 0)); }
+    // The valley opens as it leaves the map, whose own ground keeps its banks.
+    const d = riverAt(x, z); if (d < 13) { const bank = smooth(-.1, 9, d), valley = Math.max(smooth(0, 10, e), 1 - smooth(.3, 2, d)); h = h < 0 ? h : Math.max(-.12, -.12 * (1 - smooth(-.6, .35, d)) + h * (1 - valley + valley * bank * bank) + (d > .3 ? .03 : 0)); }
     return h;
   };
   return { heights, centre, own, broad, rivers, riverAt, project(lon, lat, from) {
