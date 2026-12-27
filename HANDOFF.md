@@ -2,7 +2,7 @@
 
 ## 4.10.0 · First Light
 
-Branch `codex/first-light` starts at `e962097d71d0aae300a179e17d1ba184a8c51619` on `main`. The source and tests are in `f47d87d`. The generated copies are in `2d0e0ba`. This is a candidate build. The branch includes playable copies. No release, tag or Pages deployment is needed for review.
+Branch `codex/first-light` starts at `e962097d71d0aae300a179e17d1ba184a8c51619` on `main`. Source changes are in `f47d87d` and `0a92a50`. Use the latest copies at the branch tip when testing. This is a candidate build. The branch includes playable copies. No release, tag or Pages deployment is needed for review.
 
 ### Pick up the game
 
@@ -16,7 +16,7 @@ Branch `codex/first-light` starts at `e962097d71d0aae300a179e17d1ba184a8c51619` 
 Keep the source and generated copies together on integration. Work from a clean checkout. Review the diff, fetch current branches, and make a disposable integration branch.
 
 ```sh
-git fetch origin main codex/first-light
+git fetch origin refs/heads/main:refs/remotes/origin/main refs/heads/codex/first-light:refs/remotes/origin/codex/first-light
 git switch -c integrate/first-light origin/main
 git merge --no-ff --no-commit origin/codex/first-light
 ```
@@ -47,6 +47,8 @@ Run in `Ager-Romanus/` after staging. With Playwright's own Chromium, run each s
 
 ```sh
 node --test tests/campaign-years.test.js tests/private-hearings.test.js tests/street-rounds.test.js tests/pace.test.js
+node tools/check-hearings.mjs 240
+node tools/check-hearings.mjs 241
 export CHROME_PATH=/usr/bin/chromium AGER_OFFLINE_FIXTURE=1
 node --import ./tools/playwright-system-chrome.mjs tests/first-light.browser.mjs
 node --import ./tools/playwright-system-chrome.mjs tests/every-opening.browser.mjs
@@ -54,6 +56,29 @@ export GAME_URL=http://127.0.0.1:4267
 node --import ./tools/playwright-system-chrome.mjs tests/street-rounds.browser.mjs
 node --import ./tools/playwright-system-chrome.mjs tests/walk.browser.mjs
 node --import ./tools/playwright-system-chrome.mjs tests/guided-year.browser.mjs
+```
+
+### Checks on the candidate
+
+* All 263 Node test files passed across the full run and targeted reruns. This includes the JavaScript and checked-in WebAssembly simulation checks. The native Rust executable was absent. The initial sandbox run blocked child processes and loopback access. The affected files passed with those available and system Chromium selected.
+* A Chromium journey started each of the 40 government records through the offline UI and compared historical starts with simulation hashes. A separate browser check used an imagined non-default year, then played a hearing from the first witness through the household record on desktop and phone layouts. The offline checks used the managed-browser fixture. Double-click launch still needs a local desktop check.
+* The hearing audit played all four cases for all 53 date and charter choices at two seeds. All 424 settlements upheld the rulings made from the evidence. The unit tests also cover mistakes, compromise, an empty purse, a full day, absence, conflicting orders, loading and replay.
+* The hosted build passed the WebGL caller, proposal and lobbying journey. Targeted browser checks also covered the guided year, town gallery, tour, embassies, interiors, walking and touch controls. Run the full browser report on integration.
+
+### Opening measurements
+
+Seconds after pressing Begin, one paired run per town, seed 240, default graphics and a fresh Chromium 156 at 1366 × 768 with SwiftShader. The baseline was `e962097`, the candidate `0a92a50`. Both ran from source on loopback. A build was running on the same machine and this benchmark is sensitive to competing CPU work. These are observations on a software renderer. Repeat on idle hardware before setting a performance budget.
+
+| Town | First timer in play, main | First Light | First completed frame, main | First Light |
+| --- | ---: | ---: | ---: | ---: |
+| Agyrium 73 | 16.24 | 3.96 | 21.85 | 16.59 |
+| Sinope 45 | 10.46 | 5.57 | 14.76 | 12.67 |
+| Tarraco 218 | 10.95 | 2.43 | 15.00 | 9.92 |
+
+The first timer is the first 16 ms polling callback that sees the playing state. The second measure waits for a rendered frame and no outstanding graphics fence. The first figure can hide a later long stall. To repeat, serve the baseline and candidate project directories separately, then run the following in the candidate project. Omit `SWIFTSHADER` for the default renderer and adapt the browser path to the host.
+
+```sh
+BASE_URL=http://127.0.0.1:4269 GAME_URL=http://127.0.0.1:4267 SWIFTSHADER=1 CHROME_PATH=/usr/bin/chromium node --import ./tools/playwright-system-chrome.mjs tools/bench-opening.mjs
 ```
 
 ### How to extend it
@@ -64,7 +89,7 @@ node --import ./tools/playwright-system-chrome.mjs tests/guided-year.browser.mjs
 * Treat the order of the four case keys and the per-opening first case as persisted data. If adding another story, version the sequence and update validation, intervals, artwork and numbering together. A good next step is a second set of **local evidence** for each case, keyed to the actual district and year. Keep reconstructed actions and attested claims separate.
 * `src/street-rounds.js` reads cases, available proposals and votes. `rounds-ui.js` handles encounters, and `scene-walk.js` shares paths with manual walking. The same desk commands handle costs, schedules and outcomes. Named people use their own portrait model. Check the frontage of every new venue for clearance, including fences. Test sides of a motion, an absent voter and a day already booked.
 * The 3D encounters need WebGL. Canvas players can hear private cases and use the desk. Lessons, remote viewing and the active guided year keep their existing controls. The private cases need a government. Deliberately older rule sets without one retain their own powers and street options.
-* Keep the opening responsive. Avoid building a second title scene before somebody starts playing. Recheck hidden maps and render cost with the same viewport and seed. Prioritise a physical phone and an integrated GPU. Software-rendered Chromium can still stall while the first 3D scene finishes.
+* Keep the opening responsive. Keep 3D catalogue previews off the title page. Recheck hidden maps and render cost with the same viewport and seed. Prioritise a physical phone and an integrated GPU. Software-rendered Chromium can still stall while the first 3D scene finishes.
 
 ## 4.9.0 · Weak graphics chips, and Firefox
 
