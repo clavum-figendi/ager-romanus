@@ -861,7 +861,7 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
    const crop=cropOf.get(t.estateId);
    if(crop==='grapes'){for(let i=0;i<(large?4:9);i++){const n=large?2:3,xx=t.x+.5+((i%n)-(n-1)/2)*.6/n*1.4,zz=t.y+.5+(Math.floor(i/n)-(n-1)/2)*.6/n*1.4;post(xx,y,zz,.16,.008);sphere(i%2?'leaf':'leafLight',xx,y+.13,zz,.09,.06,.07);}}
    else if(crop==='olives'){for(const [ox,oz] of large?[[-.2,-.18],[.22,.2]]:[[-.24,-.24],[.24,-.2],[-.2,.24],[.24,.24]])olive(x+ox,z+oz,.34+noise(t.id,ox>0?41:42)*.1);}
-   else if(!botanical)for(let i=0;i<(large?1:6);i++){const xx=t.x+.1+(i%4)*.24,zz=t.y+.1+Math.floor(i/4)*.33;b.add('cone','crop',xx,y+.11,zz,.025,.23,.025,0,0,.08);}
+   else if(!botanical&&!cityArt)for(let i=0;i<(large?1:6);i++){const xx=t.x+.1+(i%4)*.24,zz=t.y+.1+Math.floor(i/4)*.33;b.add('cone','crop',xx,y+.11,zz,.025,.23,.025,0,0,.08);}
   }else if(t.terrain==='grass'&&forumTile&&Math.max(Math.abs(t.x-forumTile.x),Math.abs(t.y-forumTile.y))<=1){
    // The open lots on the forum are its square: benches, and awnings on market day.
    if(art)b.add('artFoundation',pavedStreets(world)?'artRoadPaved':'artRoad',x,y+.012,z,1,1,1);else box('stone',x,y+.01,z,1,.02,1);

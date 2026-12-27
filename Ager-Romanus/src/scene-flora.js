@@ -1,15 +1,16 @@
 import * as THREE from 'three';
 import {TREE} from './city-sprites.js';
 import {noise} from './scene-model.js';
+import {airLight} from './scene-air.js';
 
 // A single indexed mesh per patch. Each ring has an independent radius and
 // centre, allowing crooked trunks, spreading boughs and irregular crowns.
 export function floraMaterial(time,season,leafTone){
  return new THREE.ShaderMaterial({
-  uniforms:{time,season,leafTone,clearing:{value:new THREE.Vector3()}},side:THREE.DoubleSide,vertexColors:true,
+  uniforms:{time,season,leafTone,clearing:{value:new THREE.Vector3()},airBeam:airLight.airBeam},side:THREE.DoubleSide,vertexColors:true,
   vertexShader:`
    uniform float time,season;
-   uniform vec3 leafTone,clearing;
+   uniform vec3 leafTone,clearing,airBeam;
    attribute vec2 growth;
    varying vec3 pigment,localPoint;
    void main(){
@@ -21,6 +22,9 @@ export function floraMaterial(time,season,leafTone){
     // Grain greens up in spring and dries before the summer harvest.
     vec3 grain=season<.5?vec3(.49,.93,.43):season<1.5?vec3(1.):vec3(.61,.54,.56);
     pigment=color*(growth.y>1.5?grain:mix(vec3(1.),leafTone*tint,min(growth.y,1.)));
+    // Mediterranean leaves are dull and leathery: less mint, more olive; and no brighter than the sun of the hour makes them.
+    if(growth.y>0.&&growth.y<=1.)pigment=mix(vec3(dot(pigment,vec3(.3,.59,.11))),pigment,.82)*vec3(1.,.86,.66);
+    pigment*=mix(vec3(.5),vec3(1.),clamp(airBeam/1.35,0.,1.));
     // Round the eye finer grass and corn stand in the place of these tufts (turf.js).
     if(growth.y>1.1&&distance(p.xz,clearing.xy)<clearing.z)p.y-=.6;
     gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);

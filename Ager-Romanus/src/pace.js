@@ -35,8 +35,8 @@ export class Pace {
   /** How long the kept town may lag behind the sun: long enough that drawing it anew takes no more than a thirtieth of the time. */
   get lag() { return Math.min(LONGEST, Math.max(SHORTEST, 30 * (middle(this.towns) ?? 0))); }
   reset() { this.pictures = []; this.towns = []; this.latency = 0; }
-  /** How long to leave the chip alone after a picture: the page and the browser draw with it too. */
-  rest(moving) { return Math.max(moving ? FRAME : HAND, this.latency * 1.25); }
+  /** How long to leave the chip alone after a picture: the page and the browser draw with it too. Under the player's own hand a quick chip draws every picture the screen can show. */
+  rest(moving, hand = false) { return hand && this.latency < HAND ? 0 : Math.max(moving && !hand ? this.level < 2 && this.latency < 10 ? HAND : FRAME : HAND, this.latency * 1.25); }
   /** A picture was finished `ms` after it was sent; `town`: the whole town was drawn for it. */
   done(ms, town = false) {
     const kept = town ? this.towns : this.pictures, size = town ? 5 : 9; kept.push(ms); if (kept.length > size) kept.shift();
