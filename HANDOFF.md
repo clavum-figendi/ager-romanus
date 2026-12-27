@@ -19,6 +19,25 @@
 * Give every render target its storage at once (`sized`). Otherwise the town vanished after a change of level; `tests/kept-town.browser.mjs` guards this.
 * Retired parts of the scene are disposed of after their successors are drawn (`retire`), or their shaders go with them.
 
+### Measured
+
+Firefox 162 on two processors with Mesa's software drawing (no graphics chip), Tarraco at 1366×680, the page posing as "Intel(R) HD Graphics". Turns of the page per second, which is what a hand on a button feels:
+
+| | 4.8.1 | 4.9.0 |
+| --- | --- | --- |
+| Town, time running | 0.5 | 37 |
+| Dragging the map | 0.3 | 20 to 33 |
+| Country | 0.2 | 50 to 58 |
+| Street | 0.3 | 33 to 52 |
+| Ten days a second (a town without government) | 0.3 | 8 to 28 |
+
+Pictures of the town itself: 0.2 a second before, 5 to 10 now. **Not measured: a real Intel chip.** The five levels were set by reasoning and by these figures. If one is wrong for a chip, `__AGER__.graphics()` in the console gives `level` and `latency` (last picture and last whole town, in ms).
+
+### Checks
+
+* Unit: 1,428 pass, 0 fail, 1 skipped, on the merged release.
+* Browser: 32 pass. `lessons` and `quiet-town` ran out of time once in the long run and passed in five repeats; the cause of the slow moment was not found. `scene-static-batches` swapped the town by hand and now asks for a whole picture.
+
 ## 4.8.1 · Scrollbars
 
 * **On a computer every page had a white scrollbar of the browser's own.** They are now thin and bronze, on light pages and dark plates alike. The rule stands once, for everything that scrolls.

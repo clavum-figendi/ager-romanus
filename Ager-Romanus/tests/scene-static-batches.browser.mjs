@@ -26,7 +26,7 @@ try{
   const reference=buildLandscape(world,null,r.heights,r.geometries,r.materials,r.quality,r.art,{softwareBatching:true,bake:false}),production=r.landscape;
   if(!reference.instances.length||production.instances.length)throw Error('Expected an instanced reference and baked production geometry');
   window.batchCheck={r,reference,production,world,before};
-  window.batchDraw=async(which,time)=>{while(!r.gpuReady())await new Promise(requestAnimationFrame);r.scene.remove(reference.group,production.group);r.scene.add(which==='reference'?reference.group:production.group);r.materialSet.time.value=time;r.draw();const gl=r.webgl.getContext(),pixels=new Uint8Array(r.canvas.width*r.canvas.height*4);gl.readPixels(0,0,r.canvas.width,r.canvas.height,gl.RGBA,gl.UNSIGNED_BYTE,pixels);if(gl.getError()!==gl.NO_ERROR)throw Error('WebGL error');return pixels;};
+  window.batchDraw=async(which,time)=>{while(!r.gpuReady())await new Promise(requestAnimationFrame);r.scene.remove(reference.group,production.group);r.scene.add(which==='reference'?reference.group:production.group);r.materialSet.time.value=time;r.drawPicture();const gl=r.webgl.getContext(),pixels=new Uint8Array(r.canvas.width*r.canvas.height*4);gl.readPixels(0,0,r.canvas.width,r.canvas.height,gl.RGBA,gl.UNSIGNED_BYTE,pixels);if(gl.getError()!==gl.NO_ERROR)throw Error('WebGL error');return pixels;};
   return {models:production.artCounts,stats:r.diagnostics()};
  });
  // The granary is built in code: a storehouse on stone piers.
