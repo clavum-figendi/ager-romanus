@@ -3647,3 +3647,12 @@ button:disabled, button[aria-disabled="true"] { cursor: help; }
 .only-here { font-size: max(.8em, var(--least)); }
 @media (max-width: 560px) { .rl-pair:not(:has(select + select)) { grid-template-columns: minmax(0, 1.9fr) minmax(74px, 1fr); } .rl-pair select { text-overflow: ellipsis; } }
 @media (max-width: 380px) { .hub-pick small { display: none; } .wf-days { grid-template-columns: repeat(3, 1fr); } .fair .fo-layers { grid-template-columns: 1fr; } .vyear-months { letter-spacing: -.06em; } }
+/* On a wide screen the plan of what is to be built stands at the side, so that the town stays in sight while a place is chosen. */
+@media (min-width: 1100px) and (min-height: 640px) {
+  body.playing #placement, body.playing #placement.works-preview { left: auto; right: 12px; top: 196px; bottom: auto; transform: none; width: 318px; max-width: 318px; min-width: 0; max-height: calc(100dvh - 350px); grid-template-columns: 58px minmax(0, 1fr); padding: 12px; animation-name: none; }
+  body.playing #placement .pl-ico { display: block; width: 58px; height: 58px; } body.playing #placement .pl-ico img { width: 58px; height: 58px; }
+  body.playing #placement .pl-main { grid-column: auto; } body.playing #placement.works-preview .pl-main:nth-child(n) { max-height: calc(100dvh - 440px); }
+  body.playing #placement:not(.works-preview) { flex-wrap: wrap; justify-content: flex-end; } body.playing #placement:not(.works-preview) .pl-main { flex: 1 1 200px; }
+  body.playing:has(#placement:not([hidden])) .inspector { visibility: hidden; }
+  body.playing #placement .works-actions, body.playing #placement .pl-x { grid-column: 1 / -1; justify-self: end; } body.playing #placement .works-actions { display: flex; }
+}
