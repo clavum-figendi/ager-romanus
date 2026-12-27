@@ -1,5 +1,15 @@
 # Ager Romanus handoff
 
+## 4.8.1 · Scrollbars
+
+* **On a computer every page had a white scrollbar of the browser's own.** They are now thin and bronze, on light pages and dark plates alike. The rule stands once, for everything that scrolls.
+* The tabs of "Trade & neighbours" fit a window 1024 pixels wide.
+* The mouse wheel moves the tabs, the accounts and the building menu where they run on sideways.
+
+The faults were missed because Playwright starts Chrome with `--hide-scrollbars`. `tools/playwright-system-chrome.mjs` no longer lets it: checks now see what a desktop shows.
+
+Checks on 4.8.1: 16 browser checks and the 37 unit tests that read styles, versions or the hosted build, all pass. The full suites ran on 4.8.0.
+
 ## 4.8.0 · Every press is answered
 
 The owner had found that some actions seemed to do nothing. Every control on every page was pressed by a script in six towns (Cosa 197, Ostia’s harbour office, Tarraco, Corinth, an imagined colony, and a town without a government), at 1280 and 390 pixels, and what could be seen afterwards was compared with what had been there. Every page, map, menu and scene was then looked at, at both sizes.

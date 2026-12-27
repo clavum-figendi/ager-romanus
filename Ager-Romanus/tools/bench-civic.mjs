@@ -1,4 +1,4 @@
-// node tools/bench-civic.mjs [release directory] [previous civic port directory]
+// node tools/bench-civic.mjs [release directory] [prior port directory] [last port directory]
 // Each engine receives a fresh clone of the same town. Exclude loading and
 // hashing, include all per-day boundary work, alternate order to limit JIT bias.
 import {pathToFileURL} from 'node:url';
@@ -10,12 +10,13 @@ import {loadCivicCore,rustAdvance} from '../src/wasm-core.js';
 const core=await loadCivicCore();
 const engines={};
 if(process.argv[2])engines.original=(await import(pathToFileURL(resolve(process.argv[2],'src/sim.js')))).advance;
-if(process.argv[3]){
- const dir=resolve(process.argv[3],'src');
+if(!process.argv[3])engines.jsClock=advance;
+for(const [i,path] of process.argv.slice(3).entries()){
+ const dir=resolve(path,'src');
  const old=await import(pathToFileURL(resolve(dir,'wasm-core.js')));
  const previous=await old.loadCivicCore();
- engines.previous=(w,n)=>old.rustAdvance(previous,w,n);
-}else engines.jsClock=advance;
+ engines[i?'previous'+(i+1):'previous']=(w,n)=>old.rustAdvance(previous,w,n);
+}
 engines.wasm=(w,n)=>rustAdvance(core,w,n);
 const clock=()=>{
  if(!process.threadCpuUsage)return performance.now();

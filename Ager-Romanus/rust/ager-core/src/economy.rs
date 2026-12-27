@@ -262,3 +262,26 @@ pub fn legs(
         p.as_ptr()
     })
 }
+
+#[path = "random_key.rs"]
+mod random_key;
+thread_local! {
+ static KEY:std::cell::RefCell<[u16;256]>=const{std::cell::RefCell::new([0;256])};
+}
+#[unsafe(no_mangle)]
+pub fn key_input() -> *mut u16 {
+    KEY.with_borrow_mut(|key| key.as_mut_ptr())
+}
+#[unsafe(no_mangle)]
+pub fn key_chunk(mut h: u32, len: usize, end: bool) -> u32 {
+    KEY.with_borrow(|key| {
+        for &c in &key[..len] {
+            h = (h ^ c as u32).wrapping_mul(16777619);
+        }
+        if end { random_key::finish(h) } else { h }
+    })
+}
+#[unsafe(no_mangle)]
+pub fn numbered_key(prefix: u32, id: u32) -> u32 {
+    random_key::numbered(prefix, id)
+}

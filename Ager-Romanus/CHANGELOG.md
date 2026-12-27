@@ -1,5 +1,11 @@
 # Ager Romanus · Changelog
 
+## 4.8.1 · Scrollbars
+
+* **On a computer every page had a white scrollbar of the browser's own.** They are now thin and bronze, on light pages and dark plates alike. The rule stands once, for everything that scrolls.
+* The tabs of "Trade & neighbours" fit a window 1024 pixels wide.
+* The mouse wheel moves the tabs, the accounts and the building menu where they run on sideways.
+
 ## 4.8.0 · Every press is answered
 
 **What you press answers**

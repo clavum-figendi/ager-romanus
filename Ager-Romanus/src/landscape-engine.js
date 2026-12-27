@@ -1,3 +1,4 @@
+import {randomPrefix} from './kernel.js';
 import bytes from './wasm/landscape.js';
 import {lookFor} from './place-look.js';
 let engine,compiled;
@@ -138,10 +139,7 @@ export function surveyGround(w,pooled){
       |(t.owner==='public'&&k==='grass'?16:0)
       |(!t.building&&!t.road&&t.estateId===undefined?32:0)|(t.ground==='sea'?64:0);
   }
-  const prefix=JSON.stringify([w.seed,pooled?'wetland':'marsh',0]);
-  let h=2166136261;
-  for(let i=0;i<prefix.length-2;i++)h=Math.imul(h^prefix.charCodeAt(i),16777619);
-  x.prepare_ground(width,forum,pooled,h);
+  x.prepare_ground(width,forum,pooled,randomPrefix(w.seed,pooled?'wetland':'marsh'));
   const result=new Uint8Array(x.memory.buffer,ptr,n);
   for(let i=0;i<n;i++){
     const value=result[i],t=tiles[i];

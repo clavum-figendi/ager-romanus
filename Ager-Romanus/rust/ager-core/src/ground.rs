@@ -10,20 +10,10 @@ const FREE: u8 = 32;
 const SEA: u8 = 64;
 const OPEN: u8 = 128;
 
-// Continue the host's JSON prefix hash with the decimal parcel or basin ID.
-fn draw(mut h: u32, id: usize) -> u32 {
-    let mut divisor = 1;
-    while divisor <= id / 10 {
-        divisor *= 10
-    }
-    while divisor != 0 {
-        h = (h ^ (48 + ((id / divisor) % 10) as u32)).wrapping_mul(16777619);
-        divisor /= 10;
-    }
-    h = (h ^ 93).wrapping_mul(16777619);
-    h = (h ^ (h >> 16)).wrapping_mul(0x7feb352d);
-    h = (h ^ (h >> 15)).wrapping_mul(0x846ca68b);
-    (h ^ (h >> 16)) % 100
+#[path = "random_key.rs"]
+mod random_key;
+fn draw(h: u32, id: usize) -> u32 {
+    random_key::numbered(h, id as u32) % 100
 }
 
 fn classify(a: &mut [u8], w: usize, forum: usize, pooled: bool, seed: u32) {

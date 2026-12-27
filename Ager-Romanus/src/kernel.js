@@ -1,3 +1,4 @@
+import {economy} from './economy-engine.js';
 // Browser-independent deterministic primitives. No mutable random stream.
 export function compareEvents(a,b) {
   return a.day-b.day || a.phase-b.phase || a.priority-b.priority || a.seq-b.seq;
@@ -59,14 +60,42 @@ export function canonicalHash(value) {
   walk(value);
   return (a>>>0).toString(16).padStart(8,'0')+(b>>>0).toString(16).padStart(8,'0');
 }
-export function keyedRandom(seed,...keys) {
-  const text=JSON.stringify([seed,...keys]); let h=2166136261;
-  for(let i=0;i<text.length;i++) h=Math.imul(h^text.charCodeAt(i),16777619)>>>0;
-  h^=h>>>16; h=Math.imul(h,0x7feb352d); h^=h>>>15; h=Math.imul(h,0x846ca68b); h^=h>>>16;
+const input=new Uint16Array(economy.memory.buffer,economy.key_input(),256);
+function hashKey(text,length,finish){
+  let h=2166136261;
+  for(let i=0;i<length;){
+    const n=Math.min(input.length,length-i);
+    for(let j=0;j<n;j++)input[j]=text.charCodeAt(i++);
+    h=economy.key_chunk(h,n,finish&&i===length);
+  }
   return h>>>0;
 }
+export function keyedRandom(seed,...keys) {
+  const text=JSON.stringify([seed,...keys]);
+  return hashKey(text,text.length,true);
+}
+// Keep only short, reusable system names and one seed. Hit or miss, a
+// draw is a pure function of its key and has no mutable stream position.
+const prefixes=new Map();
+let currentSeed;
+export function randomPrefix(seed,system){
+  if(seed!==currentSeed){prefixes.clear();currentSeed=seed;}
+  let h=prefixes.get(system);
+  if(h===undefined){
+    const text=JSON.stringify([seed,system,0]);
+    h=hashKey(text,text.length-2,false);
+    if(prefixes.size>=128)prefixes.clear();
+    prefixes.set(system,h);
+  }
+  return h;
+}
 export const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
-export const roll=(world,system,id,limit)=>keyedRandom(world.seed,system,id)%limit;
+export function roll(world,system,id,limit){
+  const seed=world.seed;
+  if(typeof id==='number'&&(id>>>0)===id&&typeof seed==='number'&&typeof system==='string'&&system.length<=96)
+    return (economy.numbered_key(randomPrefix(seed,system),id)>>>0)%limit;
+  return keyedRandom(seed,system,id)%limit;
+}
 /** The same, but another town with the same seed throws another number. */
 export const dice=(world,system,id,limit)=>roll(world,system+'/'+world.options.scenario,id,limit);
 /** The same words with a capital at the head. */
