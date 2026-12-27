@@ -3,13 +3,13 @@
 // nothing like it is told again for two years. One teller sees to it that no long silence falls while you are in town.
 import { roll } from '../kernel.js';
 import { YEAR, inTown, personOf, you } from './state.js';
-import { doy, pick } from './kit.js';
+import { economy } from '../economy-engine.js';
+import { pick } from './kit.js';
 
 /** Within how many days nothing is told twice. */
 export const FRESH = 2 * YEAR + 60;
 /** The shortest quiet after a matter of yours, and how much longer it may last. In winter people stay at home. */
-const QUIET = 16, SPREAD = 26, WINTER = 24;
-const winter = w => doy(w) >= 265 && doy(w) < 350;
+const SPREAD = 26;
 /** Notes that something of a kind has been told. `stage` is the scene, `was` the answer to it, `who` the person it was about. */
 export function note(w, kind, stage = 0) { const t = w.constitution.told[kind]; w.constitution.told[kind] = { day: w.day, n: (t?.n ?? 0) + 1, stage, was: null, who: null }; }
 export const toldOf = (w, kind) => w.constitution.told[kind] ?? null;
@@ -36,8 +36,9 @@ export function tale({ scenes, who = null, when = () => true, affair = 'house', 
       const t = toldOf(w, kind), next = t ? scenes[t.stage + 1] : null;
       if (next && t.was !== null && (next.after?.(t, w) ?? true)) return w.day - t.day < (next.wait ?? 240) || t.who && !personOf(w, t.who) ? null : { stage: t.stage + 1, man: t.who, was: t.was, good: roll(w, `turns-out-${kind}`, t.day, 2) };
       if (t && (once || w.day - t.day < FRESH) || !when(w)) return null;
-      const fits = p => p.where === 'town' && who(p, w), lately = new Set(who ? w.desk.cases.map(c => c.data.man) : []);
-      const man = who ? pick(w, kind, p => fits(p) && !lately.has(p.id)) ?? pick(w, kind, fits) : null; return who && !man ? null : { stage: 0, man, was: null, good: 0 };
+      if(!who)return { stage: 0, man: null, was: null, good: 0 };
+      const fits = p => p.where === 'town' && who(p, w), lately = new Set(w.desk.cases.map(c => c.data.man));
+      const man = pick(w, kind, p => fits(p) && !lately.has(p.id)) ?? pick(w, kind, fits); return !man ? null : { stage: 0, man, was: null, good: 0 };
     },
     title: (w, c) => say(now(c).title, w, c), text: (w, c) => { const s = now(c), t = say(s.text, w, c); return typeof t === 'string' ? t : t[c.data.was] ?? Object.values(t)[0]; },
     facts: (w, c) => say(now(c).facts ?? [], w, c), fallback: (w, c) => now(c).fallback ?? (c.data.stage ? 'It is left as it is.' : 'Somebody else hears about it.'),
@@ -46,12 +47,26 @@ export function tale({ scenes, who = null, when = () => true, affair = 'house', 
 }
 /** Opens a scene when the town has been quiet long enough: what comes back first, then what belongs to this year, then anything else. */
 export function tell(w, matters, open, busy, datedOnly = matters) {
-  if (!inTown(w, you(w))) return; const since = w.constitution.lastCall, quiet = w.day - since, dated = [], back = [], town = [], callers = [];
-  const due = quiet >= QUIET + roll(w, 'quiet', since, SPREAD) + (winter(w) ? WINTER : 0) && busy < 2;
-  for (const [kind, m] of due ? matters : datedOnly) if (m.dated || due) { const s = m.ready(w, kind); if (s) (s.stage ? back : m.dated ? dated : m.home ? callers : town).push([kind, s]); }
-  if (dated.length) { open(...dated[0]); return; } if (!due) return;
-  const turnOf = roll(w, 'teller', w.day, 5), lists = turnOf < 2 ? [back, town, callers] : turnOf < 4 ? [town, callers, back] : [callers, back, town], list = lists.find(l => l.length); if (!list) return;
-  open(...list[roll(w, 'tale', w.day, list.length)]);
+  if (!inTown(w, you(w))) return;
+  const since=w.constitution.lastCall;
+  const due=economy.tale_due(w.day,since,roll(w,'quiet',since,SPREAD),busy);
+  // Most days have no eligible scene. Allocate a list only when one is ready.
+  let dated,back,town,callers;
+  for(const [kind,m] of due ? matters : datedOnly){
+    if(!m.dated&&!due)continue;
+    const s=m.ready(w,kind);
+    if(!s)continue;
+    if(s.stage)(back??=[]).push([kind,s]);
+    else if(m.dated)dated??=[kind,s];
+    else if(m.home)(callers??=[]).push([kind,s]);
+    else (town??=[]).push([kind,s]);
+  }
+  if(!dated&&!back&&!town&&!callers)return;
+  const choice=economy.scene(due,due?roll(w,'teller',w.day,5):0,!!dated,back?.length??0,town?.length??0,callers?.length??0);
+  if(!choice)return;
+  if(choice===1){open(...dated);return;}
+  const list=choice===2?back:choice===3?town:callers;
+  open(...list[roll(w,'tale',w.day,list.length)]);
 }
 export function validateTales(w, must, record, int) {
   const { told, lastCall } = w.constitution; must(told && typeof told === 'object' && !Array.isArray(told) && Object.keys(told).length <= 400 && int(lastCall, 0, w.day), 'tales');

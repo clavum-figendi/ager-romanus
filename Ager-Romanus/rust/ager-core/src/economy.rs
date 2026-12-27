@@ -336,3 +336,52 @@ mod totals {
         assert_eq!(habitat(true, 30., 60., 5, true), 6 | (6 << 4) | (1 << 12));
     }
 }
+
+// Save, replay and network fingerprints consume canonical UTF-16 in bounded
+// blocks. The caller owns both lanes between calls, including nested hashes.
+thread_local! {
+    static TEXT: std::cell::RefCell<[u16;4096]> = const { std::cell::RefCell::new([0;4096]) };
+    static AGES: std::cell::RefCell<[f64;3]> = const { std::cell::RefCell::new([0.;3]) };
+}
+
+#[unsafe(no_mangle)]
+pub fn text_input() -> *mut u16 {
+    TEXT.with_borrow_mut(|text| text.as_mut_ptr())
+}
+
+#[unsafe(no_mangle)]
+pub fn fingerprint(mut a: u32, mut b: u32, length: usize) -> u64 {
+    TEXT.with_borrow(|text| {
+        for &unit in &text[..length] {
+            a = (a ^ unit as u32).wrapping_mul(16777619);
+            b = (b ^ unit as u32).wrapping_mul(3266489917);
+        }
+        ((a as u64) << 32) | b as u64
+    })
+}
+
+// New arrivals are adults. On a decline, remove adults first, then
+// children and finally elders. Do not redistribute an unchanged population.
+#[unsafe(no_mangle)]
+pub fn reconcile_ages(population: f64, children: f64, adults: f64, elders: f64) -> *const f64 {
+    let delta = population - (children + adults + elders);
+    if delta == 0. {
+        return std::ptr::null();
+    }
+    AGES.with_borrow_mut(|ages| {
+        let adult_balance = adults + delta;
+        let child_balance = children + adult_balance.min(0.);
+        *ages = [
+            child_balance.max(0.),
+            adult_balance.max(0.),
+            (elders + child_balance.min(0.)).max(0.),
+        ];
+        ages.as_ptr()
+    })
+}
+
+#[path = "public_life.rs"]
+mod public_life;
+
+#[path = "municipal.rs"]
+mod municipal;

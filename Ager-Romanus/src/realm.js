@@ -7,7 +7,7 @@
 // and treaties belonged to the senate. A prefect in the field (Tarraco) could treat with the peoples
 // round him; elsewhere a punitive raid answers only a recent raid unless Rome has sanctioned war.
 import { clamp, roll } from './kernel.js';
-import { functioning } from './built.js';
+import {touchHousing, functioning } from './built.js';
 import { getBuildings } from './content.js';
 import { changePublic, consumeCommodity, produceCommodity, publicStock } from './logistics.js';
 import { TOWNS, townOf, eraOf } from './towns.js';
@@ -705,6 +705,7 @@ export function resolveRealmDecision(w, d, choice, ctx) {
   if (rel && x.resentment) rel.resentment = clamp(rel.resentment + x.resentment, 0, 100);
   if (x.damage) {
     const built = w.map.tiles.filter(t => t.building?.progress === 100 && t.building.type !== 'annex');
+    touchHousing(w);
     for (let i = 0; i < x.damage && built.length; i++) { const b = built[roll(w, 'realm-damage', w.day * 8 + i, built.length)].building; b.condition = Math.max(0, b.condition - DAMAGE); }
     ctx.refresh?.();
   }

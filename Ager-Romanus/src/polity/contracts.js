@@ -6,7 +6,7 @@ import { approve } from '../inscriptions.js';
 import { roll } from '../kernel.js';
 import { dayText } from '../civil-calendar.js';
 import { getBuildings } from '../content.js';
-import { touchBuilt } from '../built.js';
+import {touchHousing, touchBuilt } from '../built.js';
 import { HOUSE, actorFor, affairs, fit, nameOf, personOf, recordOf, rights, you } from './state.js';
 import { changeTie, tie } from './people.js';
 import { OUTSIDE } from './decrees.js';
@@ -92,7 +92,7 @@ export function settle(w, x, share, ctx) {
   x.state = 'done'; approve(w, x); if (x.flaw) x.cracks = w.day + 200 + roll(w, 'cracks', x.id, 300);
 }
 /** He mends it at his own cost, and shows it again. */
-export function sendBack(w, x) { const t = w.map.tiles[x.tile], sound = !x.flaw; x.flaw = false; x.state = 'mending'; x.due = w.day + 24; if (t.building) t.building.condition = 100; return sound; }
+export function sendBack(w, x) { const t = w.map.tiles[x.tile], sound = !x.flaw; x.flaw = false; x.state = 'mending'; x.due = w.day + 24; if (t.building) { t.building.condition = 100; touchHousing(w); } return sound; }
 /** At Rome the lowest price has it, unless a magistrate has a friend. */
 function awardedAtRome(w, x, ctx) {
   const d = decreeOf(w, x), base = worth(w, x); if (d?.friend) x.bids = x.bids.slice(0, 1).map(b => ({ ...b, price: Math.max(b.price, Math.min(room(w, x), Math.ceil(base * 118 / 100))), flaw: roll(w, 'friend-flaw', x.id, 100) < 60 }));

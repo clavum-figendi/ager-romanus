@@ -147,3 +147,59 @@ export function surveyGround(w,pooled){
     if(value>>4)t.ground=kinds[value>>4];
   }
 }
+
+// Build all static activity lists in parcel order. Flags are scratch space,
+// so only the small actor buffer is copied to the lifetime of the scene.
+export function countryScene(map,definitions){
+  const x=core(),{width,height,tiles}=map;
+  const ptr=x.tiles(tiles.length), flags=new Uint8Array(x.memory.buffer,ptr,tiles.length);
+  const roads=[],waterTiles=[],sites=[],temples=[],worksites=[],stores={granary:null,winepress:null};
+  let forum=null;
+  for(let i=0;i<tiles.length;i++){
+    const t=tiles[i],b=t.building;
+    flags[i]=t.road&&(t.x===0||t.y===0||t.x===width-1||t.y===height-1)?1:
+      t.terrain==='field'&&!b&&!t.road?2:0;
+    if(t.road||b?.type==='road')roads.push(t);
+    if(t.terrain==='water')waterTiles.push(t);
+    if(!b)continue;
+    const type=b.type,def=definitions?.[type];
+    if(b.progress<100&&def?.visual!=='annex'&&sites.length<8)sites.push(t);
+    if(b.progress===100){
+      if(type==='forum')forum??=t;
+      if(type==='granary'||type==='winepress')stores[type]??=t;
+      if(def?.role==='temple'&&temples.length<4)temples.push(t);
+    }
+    if(b.progress>=100&&(type==='smithy'||type==='workshop'||type==='housing'||type==='forester'))worksites.push(t);
+  }
+  const out=x.country_scene(width,forum?.id??((height>>1)*width+(width>>1)));
+  const header=new Float64Array(x.memory.buffer,out,2);
+  const gate=forum?tiles[header[0]]??null:null;
+  const gangs=new Float64Array(x.memory.buffer,out+16,header[1]*3).slice();
+  return {roads,waterTiles,sites:forum?sites:[],temples,worksites,stores,forum,gate,gangs};
+}
+
+// Stream one loop at a time to the drawing context. The spans refer to
+// instance scratch memory and are consumed before the next scene build.
+export function drawShore(map,path){
+  const x=core(),ptr=x.tiles(map.tiles.length);
+  const wet=new Uint8Array(x.memory.buffer,ptr,map.tiles.length);
+  for(let i=0;i<wet.length;i++)wet[i]=map.tiles[i].terrain==='water';
+  const base=x.shoreline(map.width),stride=map.width+1;
+  const vertices=new Uint16Array(x.memory.buffer,base);
+  for(let at=0;vertices[at];){
+    const n=vertices[at++];
+    let prev=vertices[at+n-1],v=vertices[at];
+    for(let i=0;i<n;i++){
+      const next=vertices[at+(i+1)%n],vx=v%stride,vy=Math.floor(v/stride);
+      const ax=vx+(prev%stride-vx)*.27,ay=vy+(Math.floor(prev/stride)-vy)*.27;
+      const cx=vx+(next%stride-vx)*.27,cy=vy+(Math.floor(next/stride)-vy)*.27;
+      if(i)path.lineTo((ax-ay)*36,(ax+ay)*18);
+      else path.moveTo((ax-ay)*36,(ax+ay)*18);
+      path.quadraticCurveTo((vx-vy)*36,(vx+vy)*18,(cx-cy)*36,(cx+cy)*18);
+      prev=v;v=next;
+    }
+    path.closePath();
+    at+=n;
+  }
+  return path;
+}

@@ -1,3 +1,4 @@
+import {touchHousing} from './built.js';
 import {surveyGround} from './landscape-engine.js';
 import {protectedSites} from './quarter.js';
 // Ground and footprints (settlementRevision 'settlement-v2'). Every parcel gets an elevation, and
@@ -85,7 +86,7 @@ export function groundMonth(w, ctx, publishHealth, homes, damage) {
       const draw=roll(w,'flood',w.day*4096+t.id,100);
       if(draw>=floodChance(w.weather,false))continue;
       if(guards.has(t.id)&&draw>=floodChance(w.weather,true)){spared++;continue;}
-      b.condition = Math.max(0, b.condition - 6); flooded++; damage(t);
+      touchHousing(w); b.condition = Math.max(0, b.condition - 6); flooded++; damage(t);
     }
     if(spared)ctx.report?.('environment','The bank holds',`Repairs kept the water out of ${spared} building${spared===1?'':'s'} this month.`);
     if (flooded && doy % 90 === 0) ctx.report?.('environment', 'Low ground floods', `High water damaged ${flooded} building${flooded > 1 ? 's' : ''} on the riverbank and shore.`, 'significant');

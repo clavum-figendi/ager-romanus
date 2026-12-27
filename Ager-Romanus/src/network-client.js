@@ -1,10 +1,13 @@
-import {newClient,validRegion} from './client-engine.js';
+import {newClient,validRegion,validationRules} from './client-engine.js';
 import {renderNetwork} from './panel-engine.js';
 import {VERSION,CONTENT_HASH,getContent} from './content.js';
 import {escapeHTML as e,number as n} from './view.js';
 import {validateWorld} from './sim.js';
 const compatibility={protocol:1,version:VERSION,contentHash:CONTENT_HASH};
 const SESSION='ager-romanus.remote-session';
+// Do not let the Wasm ABI coerce null, booleans or numeric strings.
+const numeric=v=>typeof v==='number'?v:NaN;
+const optional=v=>v===undefined?0:numeric(v);
 export function validateClientView(view,expected=null){
  const invalid=()=>{throw new Error('Invalid server view');},int=(v,max=1000000000)=>Number.isSafeInteger(v)&&v>=0&&v<=max;
  const r=view?.region,o=view?.own;
@@ -16,14 +19,32 @@ export function validateClientView(view,expected=null){
  if(view.rules!==o.city.options.rules)invalid();
  if(expected&&(Object.keys(expected).some(k=>view[k]!==expected[k])||view.rules!==expected.rules||o.city.contentHash!==expected.contentHash||o.city.version!==expected.version))invalid();
  for(const [i,a]of r.administrations.entries())if(a.id!==i||typeof a.name!=='string'||a.name.length>80||typeof a.occupied!=='boolean'||a.connected!==undefined&&typeof a.connected!=='boolean')invalid();
- for(const route of r.routes){if(!int(route.id,27)||!Array.isArray(route.endpoints)||route.endpoints.length!==2||!route.endpoints.every(v=>int(v,r.administrations.length-1)))invalid();for(const k of ['capacity','travelDays','closedUntil','seasonStart','seasonEnd'])if(route[k]!==undefined&&!int(route[k]))invalid();}
+ const rules=validationRules(),seats=r.administrations.length;
+ for(const route of r.routes){
+  const ends=route.endpoints;
+  if(!Array.isArray(ends)||ends.length!==2||!rules.route_record(
+    numeric(route.id),numeric(ends[0]),numeric(ends[1]),seats,optional(route.capacity),
+    optional(route.travelDays),optional(route.closedUntil),optional(route.seasonStart),optional(route.seasonEnd)))invalid();
+ }
  for(const c of r.contracts){
   if(typeof c.id!=='string'||!/^contract-\d+$/.test(c.id)||!['proposed','transit','delivered','cancelled','expired'].includes(c.status))invalid();
-  for(const k of ['seller','buyer','quantity','cost','transitDays'])if(!int(c[k]))invalid();if(c.seller>=r.administrations.length||c.buyer>=r.administrations.length||c.seller===c.buyer)invalid();
-  for(const k of ['unitPrice','route','window','goodsEscrow','grainEscrow','coinEscrow','freightCost','freightRate','created','expires','reroutes'])if(c[k]!==undefined&&!int(c[k]))invalid();
-  if(c.arrival!==null&&!int(c.arrival))invalid();if(c.commodity!==undefined&&!Object.hasOwn(getContent(o.city).commodities,c.commodity))invalid();if(c.transport!==undefined&&!['seller','buyer'].includes(c.transport))invalid();if(c.path!==undefined&&(!Array.isArray(c.path)||c.path.length>8||!c.path.every(x=>int(x,27))))invalid();
+  if(c.path!==undefined&&!Array.isArray(c.path))invalid();
+  if(!rules.contract_record(seats,numeric(c.seller),numeric(c.buyer),numeric(c.quantity),
+    numeric(c.cost),numeric(c.transitDays),optional(c.unitPrice),optional(c.route),optional(c.window),
+    optional(c.goodsEscrow),optional(c.grainEscrow),optional(c.coinEscrow),optional(c.freightCost),
+    optional(c.freightRate),optional(c.created),optional(c.expires),optional(c.reroutes),
+    c.arrival===null?0:numeric(c.arrival),c.path?.length??0))invalid();
+  if(c.commodity!==undefined&&!Object.hasOwn(getContent(o.city).commodities,c.commodity))invalid();
+  if(c.transport!==undefined&&!['seller','buyer'].includes(c.transport))invalid();
+  if(c.path&&!c.path.every(x=>int(x,27)))invalid();
  }
- if(r.conditions){const c=r.conditions;if(!['fair','dry','rain','storm'].includes(c.weather)||!int(c.harvestForecast,200)||!int(c.disruptionUntil)||!c.strategic||!Array.isArray(c.strategic.applied)||c.strategic.applied.some(x=>typeof x!=='string'||x.length>80))invalid();for(const k of ['roadSecurityDelta','seaSecurityDelta'])if(!Number.isSafeInteger(c.strategic[k])||c.strategic[k]<-10000||c.strategic[k]>0)invalid();for(const k of ['militaryDemandBp','externalSupplyBp','until'])if(!int(c.strategic[k]))invalid();}
+ if(r.conditions){
+  const c=r.conditions,s=c.strategic;
+  if(!['fair','dry','rain','storm'].includes(c.weather)||!s||!Array.isArray(s.applied)||s.applied.some(x=>typeof x!=='string'||x.length>80))invalid();
+  if(!rules.conditions_record(numeric(c.harvestForecast),numeric(c.disruptionUntil),
+    numeric(s.roadSecurityDelta),numeric(s.seaSecurityDelta),numeric(s.militaryDemandBp),
+    numeric(s.externalSupplyBp),numeric(s.until)))invalid();
+ }
  return view;
 }
 export class RemoteSession{

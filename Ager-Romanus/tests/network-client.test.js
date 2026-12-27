@@ -22,3 +22,16 @@ test('remote client validates all rendered numeric region fields before acceptin
  view.region.administrations[0].id='\"><img src=x onerror=alert(1)>';
  assert.throws(()=>m.validateClientView(view),/Invalid/);
 });
+
+test('wire numbers are checked before narrowing and optional fields reject null',()=>{
+ const region={day:0,paused:true,speed:1,host:0,administrations:[{id:0,name:'A',occupied:true},{id:1,name:'B',occupied:true}],routes:[{id:0,endpoints:[0,1]}],contracts:[{id:'contract-1',status:'proposed',seller:0,buyer:1,quantity:10,cost:1,transitDays:1,arrival:null}]};
+ const view={own:{slot:0,host:true,city:createWorld(),routine:{ration:false,conserve:false}},region};
+ assert.equal(m.validateClientView(view),view);
+ for(const n of [null,false,'1',NaN,Infinity,-1,0.5,2**32]){
+   for(const [record,key] of [[region.routes[0],'travelDays'],[region.contracts[0],'coinEscrow']]){
+     record[key]=n;
+     assert.throws(()=>m.validateClientView(view),/Invalid/);
+     delete record[key];
+   }
+ }
+});

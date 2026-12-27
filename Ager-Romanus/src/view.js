@@ -1,3 +1,4 @@
+import { economy } from './economy-engine.js';
 import { agree } from './number-words.js';
 import {appointed,appraisal} from './civic-year.js';
 import { civil, civilYear, yearLabel, romanDay, CIVIL_MONTHS, LATIN_MONTHS } from './civil-calendar.js';
@@ -17,7 +18,10 @@ export const monthNames = () => latinNames() ? LATIN_MONTHS.slice(0, 12) : MONTH
  * ripens in the sun's June was cut in its September.
  */
 export function civilMonths(w, first = w.day - w.day % 360) {
-  const list = []; for (let d = 0; d < 360; d++) { const c = civil(first + d, w.startYearBCE, !w.options.constitutionRevision); if (!d || c.day === 1) list.push([d, c.month]); } return list;
+  const ptr=economy.month_marks(first,w.startYearBCE??240,!w.options.constitutionRevision);
+  const marks=new Uint16Array(economy.memory.buffer,ptr,35), list=[];
+  for(let i=1;i<=marks[0]*2;i+=2)list.push([marks[i],marks[i+1]]);
+  return list;
 }
 /** The short name of a month of the calendar, put-in months too. */
 export const civilShort = month => monthShort()[month] ?? 'Int.';

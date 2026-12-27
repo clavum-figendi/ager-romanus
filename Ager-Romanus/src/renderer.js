@@ -1,4 +1,4 @@
-import {layerClasses,foodShare,canvasPick,initialCamera,zoomCamera} from './landscape-engine.js';
+import {drawShore,countryScene,layerClasses,foodShare,canvasPick,initialCamera,zoomCamera} from './landscape-engine.js';
 import {signals,network} from './signals.js';
 import {paintNaturalGround} from './natural-terrain.js';
 import {battleScene} from './encounter.js';
@@ -680,36 +680,7 @@ function drawBuilding(ctx,tile) {
 // Trace the union of water parcels and round its contour corners. This avoids
 // the staircase river banks that make otherwise good isometric art look tiled.
 function waterContours(map) {
-  // Shore edges run clockwise round the water. Where two water parcels touch only at a corner, two edges leave the
-  // same vertex, so edges are kept in lists by their starting vertex and each is used once.
-  const edges=new Map(),water=(x,y)=>x>=0&&y>=0&&x<map.width&&y<map.height&&map.tiles[y*map.width+x]?.terrain==='water';
-  const add=(a,b)=>{const k=a.join(',');edges.has(k)?edges.get(k).push(b):edges.set(k,[b]);};
-  for(const t of map.tiles)if(t.terrain==='water') {
-    const {x,y}=t;
-    if(!water(x,y-1))add([x,y],[x+1,y]);
-    if(!water(x+1,y))add([x+1,y],[x+1,y+1]);
-    if(!water(x,y+1))add([x+1,y+1],[x,y+1]);
-    if(!water(x-1,y))add([x,y+1],[x,y]);
-  }
-  const take=k=>{const list=edges.get(k),b=list?.pop();if(list&&!list.length)edges.delete(k);return b;};
-  const loops=[];
-  while(edges.size) {
-    const start=edges.keys().next().value,points=[start.split(',').map(Number)];
-    for(let b=take(start);b;b=take(b.join(','))){if(b.join(',')===start)break;points.push(b);}
-    if(points.length>2)loops.push(points);
-  }
-  const path=new Path2D();
-  for(const points of loops) {
-    const n=points.length;
-    for(let i=0;i<n;i++) {
-      const prev=points[(i+n-1)%n],v=points[i],next=points[(i+1)%n];
-      const a=P(v[0]+(prev[0]-v[0])*.27,v[1]+(prev[1]-v[1])*.27),b=P(...v),c=P(v[0]+(next[0]-v[0])*.27,v[1]+(next[1]-v[1])*.27);
-      if(!i)path.moveTo(a.x,a.y);else path.lineTo(a.x,a.y);
-      path.quadraticCurveTo(b.x,b.y,c.x,c.y);
-    }
-    path.closePath();
-  }
-  return path;
+  return drawShore(map,new Path2D());
 }
 /** A hex colour moved toward white (f > 0) or black (f < 0). */
 const tone=(hex,f)=>`#${[1,3,5].map(i=>{const v=parseInt(hex.slice(i,i+2),16);return Math.round(f>0?v+(255-v)*f:v*(1+f)).toString(16).padStart(2,'0');}).join('')}`;
@@ -1193,18 +1164,8 @@ export class Renderer {
     this.sceneScale=Math.min(2,this.dpr||1,8192/sceneWidth,Math.sqrt(24e6/(sceneWidth*sceneHeight)));
     this.sceneSize=[Math.ceil(sceneWidth*this.sceneScale),Math.ceil(sceneHeight*this.sceneScale)];
     this.waterPath=waterContours(map);
-    this.roads=map.tiles.filter(t=>t.road||t.building?.type==='road');
-    this.waterTiles=map.tiles.filter(t=>t.terrain==='water');
+    Object.assign(this,countryScene(map,this.definitions));
     this.standing=housingStanding(map,this.definitions);
-    this.forum=map.tiles.find(t=>t.building?.type==='forum'&&t.building.progress===100)??null;
-    this.sites=this.forum?map.tiles.filter(t=>t.building&&t.building.progress<100&&this.definitions?.[t.building.type]?.visual!=='annex').slice(0,8):[];
-    this.temples=map.tiles.filter(t=>t.building?.progress===100&&this.definitions?.[t.building.type]?.role==='temple').slice(0,4);
-    const built=k=>map.tiles.find(t=>t.building?.type===k&&t.building.progress===100)??null;this.stores={granary:built('granary'),winepress:built('winepress')};
-    // Where the road out of town leaves the map: the edge road parcel farthest from the forum.
-    this.gate=this.forum?map.tiles.filter(t=>t.road&&(t.x===0||t.y===0||t.x===map.width-1||t.y===map.height-1)).sort((a,b)=>Math.hypot(b.x-this.forum.x,b.y-this.forum.y)-Math.hypot(a.x-this.forum.x,a.y-this.forum.y)||a.id-b.id)[0]??null:null;
-    const centre=this.forum??map.tiles[(map.height>>1)*map.width+(map.width>>1)],plough=map.tiles.filter(t=>t.terrain==='field'&&!t.building&&!t.road).sort((a,b)=>Math.hypot(a.x-centre.x,a.y-centre.y)-Math.hypot(b.x-centre.x,b.y-centre.y)||a.id-b.id).slice(0,360);
-    this.gangs=plough.length?Array.from({length:18*GANG},(_,i)=>{const gang=Math.floor(i/GANG),tile=plough[Math.floor(noise(gang,330)*plough.length)],along=noise(gang,333)<.5,off=(i%GANG-(GANG-1)/2)*.42;return {gang,along,x:tile.x+.5+(along?0:off)+(noise(i,331)-.5)*.2,y:tile.y+.5+(along?off:0)+(noise(i,332)-.5)*.2};}):[];
-    this.worksites=map.tiles.filter(t=>t.building&&['smithy','workshop','housing','forester'].includes(t.building.type)&&t.building.progress>=100);
     this.items=decorations(map,biomeOf(this.world),Math.floor((this.world.day||0)/90)%4,townMask(map));this.greek=greekTemples(this.world);
     for(const t of map.tiles)if(t.building)this.items.push({depth:t.x+t.y+(this.definitions?.[t.building.type]?.footprint===2?3.05:1.05),kind:'building',tile:t,x:t.x,y:t.y});
     const scenario=this.world.options?.scenario;
@@ -1377,8 +1338,11 @@ export class Renderer {
   drawCountry(ctx,t,animated) {
     this.travelPins ??= []; this.travelPins.length = 0;
     const season=Math.floor((this.world.day||0)/90)%4,carry=['hoe','sickle','basket','hoe'][season];
-    for(const [i,g] of this.gangs.entries()) {
-      const row=animated?Math.sin(t*.05+g.gang)*.3:0,x=g.x+(g.along?row:0),y=g.y+(g.along?0:row),p=P(x,y);
+    const actors=this.gangs;
+    let row=0;
+    for(let i=0,k=0;k<actors.length;i++,k+=3) {
+      if(animated&&i%GANG===0)row=Math.sin(t*.05+i/GANG)*.3;
+      const along=actors[k+2],x=actors[k]+(along?row:0),y=actors[k+1]+(along?0:row),p=P(x,y);
       if(season===2&&i%GANG===0){beast(ctx,{x:p.x+9,y:p.y-2},{ox:true,hide:'#c8b08a',step:animated?t*3+i:0});beast(ctx,{x:p.x+6,y:p.y+1},{ox:true,hide:'#a98a62',step:animated?t*3+i+1:0});line(ctx,[{x:p.x+1,y:p.y-4},{x:p.x+8,y:p.y-5}],'#7b6142',1.2);line(ctx,[{x:p.x+1,y:p.y-4},{x:p.x-1,y:p.y}],'#5c6266',1.4);person(ctx,{x:p.x-3,y:p.y},{tunic:'#d2bb84',step:animated?t*5+i:0,hat:true});}
       else person(ctx,p,{tunic:TUNICS[(i+2)%TUNICS.length],stoop:season===2?.1:animated?.45+Math.sin(t*2.4+i)*.4:.5,carry,hat:i%2===0,long:i%GANG===3});
     }

@@ -8,8 +8,8 @@ import {supplyPlan,nearWater,reachedBy} from './water-service.js';
 // and their houses grow more comfortable as services and goods reach them. Without the revision
 // nothing here runs, so released saves, replays and hashes are unchanged.
 import { canonicalHash, clamp } from './kernel.js';
-import { builtTiles, touchBuilt, functioning, housingSites } from './built.js';
-import { validateContent, deepFreeze, getBuildings } from './content.js';
+import { builtTiles, touchBuilt, functioning, housingSites, buildingIndex, touchHousing } from './built.js';
+import { validateContent, deepFreeze, getBuildings, roleTable } from './content.js';
 import { publicStock, changePublic, consumeCommodity, produceCommodity, route, ship, syncProducts, logisticsGraph, graphPass } from './logistics.js';
 import { canSwitchCrop } from './agriculture-work.js';
 import { connectedRoads, hasRoadAccess } from './transport-graph.js';
@@ -175,8 +175,11 @@ export function houseCapacity(w, level) {
 }
 
 export function housingCapacity(w) {
+  const known=buildingIndex(w)?.capacity;
+  if(known!==undefined)return known;
+  const sites=housingSites(w,roleTable(w)),index=buildingIndex(w);
   let a=0,b=0,c=0,d=0;
-  for(const t of housingSites(w,getBuildings(w))){
+  for(const t of sites){
     if(!functioning(t))continue;
     switch(t.building.level){
       case 1:a++;break;
@@ -186,8 +189,10 @@ export function housingCapacity(w) {
       default:throw new Error('Invalid house level');
     }
   }
-  return economy.housing(districtSize(w)||28,a,b,c,d,HOUSE_LEVELS[1].capacity,
+  const capacity=economy.housing(districtSize(w)||28,a,b,c,d,HOUSE_LEVELS[1].capacity,
     HOUSE_LEVELS[2].capacity,HOUSE_LEVELS[3].capacity,HOUSE_LEVELS[4].capacity);
+  if(index)index.capacity=capacity;
+  return capacity;
 }
 
 /** Working service sites by kind, gathered once per review. */
@@ -375,12 +380,12 @@ export function monthlySettlement(w, ctx = {}) {
     const b = t.building, target = houseOutlook(w, t, s).level;
     if (target > b.level) {
       if (b.level >= 2) { if (publicStock(w, 'tiles') < 4 || payable(w) < tilePrice) continue; sell(w, 'tiles', 4); st.sold.tiles += 4; }
-      b.level++;
+      b.level++; touchHousing(w);
       if (b.level > st.best) {
         st.best = b.level;
         ctx.report?.('population', `The first ${HOUSE_LEVELS[b.level].name.toLowerCase()}`, `Services and goods within reach let a household rebuild: room for ${houseCapacity(w, b.level)} people instead of ${houseCapacity(w, 1)}.`, 'significant');
       }
-    } else if (target < b.level) b.level--;
+    } else if (target < b.level) { b.level--; touchHousing(w); }
   }
   if (s.baths.length) publishHealth(w, 1);
   if (settlementLevel(w) >= 2) {

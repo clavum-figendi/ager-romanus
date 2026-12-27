@@ -7,7 +7,7 @@ const root=fileURLToPath(new URL('../',import.meta.url));
 const file=root+'rust/target/civic.wasm';
 mkdirSync(root+'rust/target',{recursive:true});
 execFileSync('rustc',['--edition','2024','--target','wasm32-unknown-unknown','--crate-type=cdylib',
-  '-Copt-level=3','-Cpanic=abort','-Cstrip=symbols','-Clto=fat','-Clink-arg=-zstack-size=65536',
+  '-Copt-level=3','-Cpanic=abort','-Cstrip=symbols','-Clto=fat','-Clink-arg=-zstack-size=32768',
   'rust/ager-wasm/src/civic.rs','-o',file],{cwd:root,stdio:'inherit'});
 const data=readFileSync(file);
 if(!WebAssembly.validate(data))throw new Error('Invalid civic Wasm');

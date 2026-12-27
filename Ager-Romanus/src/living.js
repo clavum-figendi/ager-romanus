@@ -373,14 +373,12 @@ export function livingLabor(w) {
   return economy.workforce(children,adults,nearby);
 }
 
+let reconciled;
 function reconcileAges(L, population) {
-  let diff = population - (L.ages[0] + L.ages[1] + L.ages[2]);
-  if (diff > 0) { L.ages[1] += diff; return; }
-  for (const i of [1, 0, 2]) {
-    const take = Math.min(L.ages[i], -diff);
-    L.ages[i] -= take; diff += take;
-    if (!diff) return;
-  }
+  const ages=L.ages, ptr=economy.reconcile_ages(population,ages[0],ages[1],ages[2]);
+  if(!ptr)return;
+  reconciled ??= new Float64Array(economy.memory.buffer,ptr,3);
+  ages[0]=reconciled[0];ages[1]=reconciled[1];ages[2]=reconciled[2];
 }
 
 import {familyChanges} from './residents.js';

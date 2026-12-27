@@ -5,7 +5,7 @@ import {protectedSites} from './quarter.js';
 // buildings feed it; wells and night watches check it; rain damps it. A bucket
 // chain is a paid public response. Without the revision nothing here runs.
 import { roll, clamp } from './kernel.js';
-import { functioning } from './built.js';
+import {touchHousing, functioning } from './built.js';
 
 export const HAZARD_REVISION = 'spatial-v1';
 export const hasSpatialFire = w => w.options?.hazardRevision === HAZARD_REVISION;
@@ -70,7 +70,7 @@ export function dailyFire(w, roleOf, ctx) {
   for (const f of w.fires) {
     const t = w.map.tiles[f.tile], b = t.building;
     if (!b) continue;
-    b.condition = Math.max(0, (b.condition ?? 100) - (sites.patrol.has(f.tile)?3:6) * f.intensity);
+    touchHousing(w); b.condition = Math.max(0, (b.condition ?? 100) - (sites.patrol.has(f.tile)?3:6) * f.intensity);
     if (roleOf(b.type) === 'granary' && w.grain > 0) { const lost = Math.min(w.grain, Math.ceil(w.grain * f.intensity / 40)); w.grain -= lost; w.stats.losses += lost; w.stats.grainLedger.losses += lost; }
     let intensity = f.intensity;
     if (roofState(w) === 'rain' || roofState(w) === 'storm') intensity -= 2;
