@@ -50,7 +50,7 @@ export function eraOf(world) {
 
 /** The kind of interior behind a parcel's door, or null when there is nothing to enter. */
 export function interiorKind(world, definitions, tileId) {
-  const t = world?.map?.tiles[tileId], b = t?.building; if (!b || (b.progress ?? 100) < 100) return null;
+  const t = world?.map?.tiles[tileId], b = t?.building; if (!b || (b.progress ?? 100) < 100 || b.condition === 0) return null;
   return KIND[visualOf(b.type, definitions)] ?? null;
 }
 

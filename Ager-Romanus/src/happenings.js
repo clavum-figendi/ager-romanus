@@ -88,12 +88,14 @@ export const ruleOf = title => RULES.find(([re]) => re.test(title)) ?? null;
 
 // ── Places ──
 let known = null;
+/** Finished, and not a ruin: nobody lives, meets or keeps anything in a house without a roof. */
+export const stands = t => t.building?.progress === 100 && t.building.condition !== 0;
 function placesOf(w, defs) {
   const { map } = w, { tiles, width: W, height: H } = map, place = w.geography?.placeId; let sign = W;
-  for (let i = 0; i < tiles.length; i++) { const t = tiles[i]; if (t.building || t.road) sign = Math.imul(sign ^ i, 16777619) + (t.building ? t.building.progress === 100 ? 2 : 1 : 3) | 0; }
+  for (let i = 0; i < tiles.length; i++) { const t = tiles[i]; if (t.building || t.road) sign = Math.imul(sign ^ i, 16777619) + (t.building ? stands(t) ? 2 : 1 : 3) | 0; }
   if (known?.map === map && known.sign === sign) return known;
   const mask = townMask(map), at = (x, y) => x >= 0 && y >= 0 && x < W && y < H ? tiles[y * W + x] : null, by = new Map();
-  for (const t of tiles) if (t.building?.progress === 100) { const v = visualFor(t.building.type, defs); if (!by.has(v)) by.set(v, []); by.get(v).push(t); }
+  for (const t of tiles) if (stands(t)) { const v = visualFor(t.building.type, defs); if (!by.has(v)) by.set(v, []); by.get(v).push(t); }
   const heart = by.get('forum')?.[0] ?? [...by.values()].flat()[0] ?? tiles[(H >> 1) * W + (W >> 1)], far = t => Math.hypot(t.x - heart.x, t.y - heart.y), nearest = list => list.reduce((a, b) => !a || far(b) < far(a) ? b : a, null);
   const role = Object.fromEntries(Object.entries(ROLES).map(([k, kinds]) => [k, nearest(by.get(kinds.find(v => by.has(v))) ?? []) ?? null]));
   const gates = wallPieces(map, { place }).filter(p => p.kind === 'gate').map(p => tiles[Math.min(H - 1, Math.max(0, Math.floor(p.y))) * W + Math.min(W - 1, Math.max(0, Math.floor(p.x)))]);

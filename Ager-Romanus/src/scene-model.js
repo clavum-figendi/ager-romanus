@@ -146,14 +146,14 @@ const PAVING_YEAR_BCE=174;
 const STATELY_HOUSES=12;
 /**
  * A house's standing by where it stands, apart from the comfort it has reached: the houses on the forum are the landed
- * families' (the nearest of all, 'family', is the player's own), and a dwelling off by itself in the country is a 'hut'.
+ * families' (the nearest of all, 'family', is the player's own; nobody lives in a ruin), and a dwelling off by itself in the country is a 'hut'.
  * Returns tile id → 'family' | 'stately' | 'hut'; other houses are ordinary street houses.
  */
 export function housingStanding(map,definitions){
  const home=t=>!!t?.building&&visualFor(t.building.type,definitions)==='housing',forum=map.tiles.find(t=>t.building?.type==='forum'),out=new Map();
  if(!forum)return out;
  const reach=t=>Math.max(Math.abs(t.x-forum.x),Math.abs(t.y-forum.y)),homes=map.tiles.filter(home);
- homes.filter(t=>reach(t)<=3).sort((a,b)=>reach(a)-reach(b)||a.id-b.id).slice(0,STATELY_HOUSES).forEach((t,i)=>out.set(t.id,i?'stately':'family'));
+ homes.filter(t=>t.building.condition!==0&&reach(t)<=3).sort((a,b)=>reach(a)-reach(b)||a.id-b.id).slice(0,STATELY_HOUSES).forEach((t,i)=>out.set(t.id,i?'stately':'family'));
  for(const t of homes){
   if(reach(t)<=9)continue;
   let near=0;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const x=t.x+dx,y=t.y+dy;if(x>=0&&y>=0&&x<map.width&&y<map.height&&home(map.tiles[y*map.width+x]))near++;}

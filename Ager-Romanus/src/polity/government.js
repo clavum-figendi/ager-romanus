@@ -133,7 +133,7 @@ export function units(w, day = w.day) {
 /** The most that friends can do for one man in one group: beyond that the group thinks for itself. */
 const SWAY = 14;
 /** What a group's men make of a candidate, and whose word moved them. */
-function appeal(w, u, c, office, swayed, friends, guess = false) {
+export function appeal(w, u, c, office, swayed, friends, guess = false) {
   let score = Math.floor(c.standing * 2 / 3) + Math.floor(c.skills.speech / 5) + (c.past.includes(office) ? 6 : 0) + (guess ? PRIOR + TALK >> 1 : roll(w, `poll-${office}-${w.day}-${u.id}`, c.id, PRIOR) + roll(w, `talk-${office}-${w.day}`, c.id, TALK)), sway = 0;
   const mate = mateOf(w, office), other = !mate ? null : c.household === HOUSE ? mate.household : c === mate ? HOUSE : null, named = c.id === you(w);
   if (other) score += 4;

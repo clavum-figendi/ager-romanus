@@ -2528,8 +2528,8 @@ body.local-sky[data-weather="storm"] .weather-veil {background-color:#19233b25}
 .toast.scene.lavish { width: min(400px, 92vw); }
 .toast.scene.lavish img { aspect-ratio: 2 / 1; object-fit: cover; }
 /* One shape for "do it" inside a panel: the long pill belongs to the title screen and the year's close. */
-.realm .cta, .rl-plan .cta, .rl-band .cta { padding: 9px 16px; border-radius: 10px; font-family: inherit; font-size: calc(15px * var(--ts, 1)); font-weight: 600; letter-spacing: 0; background: var(--do); box-shadow: var(--do-edge); }
-.realm .cta:hover, .rl-plan .cta:hover, .rl-band .cta:hover { transform: none; background: var(--do-h); }
+.realm .cta, .rl-plan .cta, .rl-band .cta, #visit-card .cta, #answer-card .cta { padding: 9px 16px; border-radius: 10px; font-family: inherit; font-size: calc(15px * var(--ts, 1)); font-weight: 600; letter-spacing: 0; background: var(--do); box-shadow: var(--do-edge); }
+.realm .cta:hover, .rl-plan .cta:hover, .rl-band .cta:hover, #visit-card .cta:hover, #answer-card .cta:hover { transform: none; background: var(--do-h); }
 .realm .cta:disabled { opacity: .55; }
 /* The leading houses: seal, face and name on one line, the note under the name. */
 .rl-houses td:first-child { padding-left: 8px; min-width: 230px; }
@@ -3447,12 +3447,12 @@ ol.pl-list, .pl-poll ol { list-style: decimal; padding-left: 22px; }
 .said { display: flex; gap: 14px; margin: 0 0 12px; } .said > div { min-width: 0; } .said small { display: block; color: var(--muted); } .said p { margin: 4px 0 0; font-size: calc(17px * var(--ts, 1)); line-height: 1.45; }
 .said.pro .face { box-shadow: 0 0 0 3px #6d8a4e; } .said.con .face { box-shadow: 0 0 0 3px var(--cinnabar); }
 .said-heard { margin: 0 0 6px; } .said-price { margin: 0; color: var(--muted); font-size: calc(13px * var(--ts, 1)); }
-#answer-card article + article { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); } #answer-card > .cta, #visit-card > .secondary { margin-top: 12px; width: 100%; min-height: 44px; }
+#answer-card article + article { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); } #answer-card > .cta, #visit-card > .secondary { margin-top: 12px; width: 100%; min-height: 44px; } #answer-card .cta, #visit-card .cta { justify-content: center; text-align: center; min-height: 44px; }
 #visit-card header small { color: var(--muted); } #visit-card h3 { margin: 0 0 8px; } .visit-people { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-bottom: 10px; } .visit-people > span { display: grid; grid-template-columns: 40px auto; column-gap: 10px; align-items: center; } .visit-people .face { grid-row: 1 / 3; }
 .visit-saw { margin: 0 0 12px; padding: 8px 12px; border-left: 3px solid var(--gilt); background: #f6ecd4; } .only-here { font-style: normal; font-size: .8em; padding: 1px 7px; border-radius: 9px; background: var(--gilt); color: #2f261c; }
 @media (min-width: 900px) { #visit-card, body.visiting #answer-card { left: auto; right: 24px; bottom: 50%; transform: translateY(50%); width: 440px; max-height: 80vh; } }
 body:has(#answer-card) #visit-card { visibility: hidden; }
-body.visiting footer.works, body.visiting #toasts, body.visiting #walk-bar, body.visiting #walk-house, body.visiting #walk-audience, body.visiting #street-business { display: none !important; }
+body.visiting #guide, body.visiting .goals-card, body.visiting footer.works, body.visiting #toasts, body.visiting #walk-bar, body.visiting #walk-house, body.visiting #walk-audience, body.visiting #street-business { display: none !important; }
 @media (max-width: 560px) { body.visiting .scales, body.visiting [data-open="goals"], body.visiting .goals-pill { display: none !important; } .face { width: 54px; height: 54px; } #answer-card, #visit-card { padding: 14px; } }
 .raid-said { list-style: none; padding: 0; } .raid-said .said { margin: 0 0 10px; } .battle-line { margin: 0; padding: 6px 10px; }
 .pl-fold { border-top: 1px solid var(--border); padding: 0; margin: 0; } .pl-fold > summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; list-style: none; } .pl-fold > summary::-webkit-details-marker { display: none; } .pl-fold > summary::before { content: '▸'; width: 20px; color: var(--muted); } .pl-fold[open] > summary::before { content: '▾'; } .pl-fold > summary h3 { margin: 0; font-size: calc(17px * var(--ts, 1)); } .pl-fold[open] { padding-bottom: 14px; }

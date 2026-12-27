@@ -2,7 +2,7 @@
 // stand there: in the street, in the fields, or before you in your own atrium. A short card says what you saw that nobody had
 // told you, and holds the answers. One may leave at any moment, and then the page is there again where it was.
 import { escapeHTML as e } from './view.js';
-import { doorOf, happenings, meetAt } from './happenings.js';
+import { doorOf, happenings, meetAt, stands } from './happenings.js';
 import { ownHouse } from './interior-plan.js';
 import { faceHTML } from './face-picture.js';
 import { standing } from './answer-ui.js';
@@ -31,10 +31,10 @@ function framed(x, z, yaw) {
   const beside = innerWidth >= WIDE ? .17 * NEAR * innerWidth / innerHeight : 0, below = (innerWidth >= WIDE ? .02 : .13) * NEAR / Math.sin(LOW);
   return { x: x + Math.cos(yaw) * beside + Math.sin(yaw) * below, z: z - Math.sin(yaw) * beside + Math.cos(yaw) * below, span: NEAR, yaw, pitch: LOW };
 }
-/** The first house of the town with room before its door. */
-function firstHouse(w, definitions) {
-  const { map } = w, homes = map.tiles.filter(t => t.building?.progress === 100 && visualFor(t.building.type, definitions) === 'housing'), open = t => { const { turn } = doorOf(map, t), at = map.tiles[(t.y + Math.round(Math.cos(turn))) * map.width + t.x + Math.round(Math.sin(turn))]; return !!at && !at.building && at.terrain !== 'water'; };
-  return (homes.find(open) ?? homes[0])?.id ?? null;
+/** Your own house where there is room before its door, and otherwise the first house of the town that has some. */
+function houseWithRoom(w, definitions, own) {
+  const { map } = w, homes = map.tiles.filter(t => stands(t) && visualFor(t.building.type, definitions) === 'housing'), open = t => { const { turn } = doorOf(map, t), at = map.tiles[(t.y + Math.round(Math.cos(turn))) * map.width + t.x + Math.round(Math.sin(turn))]; return !!at && !at.building && at.terrain !== 'water'; };
+  return own !== null && open(map.tiles[own]) ? own : (homes.find(open) ?? homes[0])?.id ?? null;
 }
 /** One visit at a time. `tools` lends the renderer, the way in and out of the atrium, and what is to happen when one leaves. */
 export function createVisit(tools) {
@@ -64,9 +64,8 @@ export function createVisit(tools) {
     now = { id: c.id, step: c.step, back, was: r.view?.() ?? null, inside: false };
     if (own !== null && !tools.still() && tools.enter(own, (named.length ? named : [{ id: 'caller', name: v.title, sex: 'm', roles: [] }]).map(p => ({ id: p.id, name: p.name, text: v.title, woman: p.sex === 'f', dress: p.roles.includes('council') ? 'toga' : 'tunic' })))) now.inside = true;
     else {
-      // A house of yours that nobody has built yet as such is the first house of the town, and always the same one.
-      const tile = where === 'own' ? own ?? firstHouse(w, tools.definitions()) : null; meetAt({ id: `${c.id}/${c.step}`, where: where === 'own' ? 'home' : where, tile, title: v.title, people: company(w, c, named) }); tools.refresh();
-      const at = happenings(w, tools.definitions()).find(h => h.scene === 'meeting'); if (at) { const front = tile === null ? .12 : 0; if (r.setView) glide(framed(at.x + Math.sin(at.turn) * front, at.z + Math.cos(at.turn) * front, at.turn + .4)); else r.focusTile?.(at.tile); }
+      const tile = where === 'own' ? houseWithRoom(w, tools.definitions(), own) : null; meetAt({ id: `${c.id}/${c.step}`, where: where === 'own' ? 'home' : where, tile, title: v.title, people: company(w, c, named) }); tools.refresh();
+      const at = happenings(w, tools.definitions()).find(h => h.scene === 'meeting'); if (at) { const front = where === 'own' || where === 'home' ? .69 : .12; if (r.setView) glide(framed(at.x + Math.sin(at.turn) * front, at.z + Math.cos(at.turn) * front, at.turn + .4)); else r.focusTile?.(at.tile); }
     }
     document.body.classList.add('visiting'); show();
   }

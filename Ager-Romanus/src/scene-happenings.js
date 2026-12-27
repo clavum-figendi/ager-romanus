@@ -92,6 +92,8 @@ const queue = (k, n, x, z) => { for (let i = 0; i < n; i++) k.man(x + Math.sin(i
 
 const WARES = { wine: 'packs', oil: 'packs', salt: 'sacks', cloth: 'wares', finecloth: 'wares', dye: 'wares', tin: 'wares', copper: 'wares', amber: 'wares' }, SAILCLOTH = { greek: ['#ffffff', '#6f93ad'], punic: ['#8c3f4a', '#d9a86a'], venetic: ['#c9b48e', '#a8906a'], italic: ['#ffffff', '#b4543c'] };
 /** Each scene in metres about its spot. `k` puts things and people there; `h` is the happening. */
+/** Where the ground before a house begins, counted from the middle of it. */
+const BEFORE_A_DOOR = 6.9;
 export const SCENES = {
   // Dealers from other towns sit behind what they have brought, each with his beast and a customer or two.
   pedlars(k, h) {
@@ -171,7 +173,7 @@ export const SCENES = {
   school(k) { k.put('awning', 0, -1.4, 0, { w: 4.6, d: 4 }); k.put('chair', 0, -3); k.man(0, -2.5, 0, { clip: 'sermo', of: 'master' }); k.put('seats', 0, -.6); for (let i = 0; i < 9; i++) k.man(-1 + (i % 3) * 1, -.3 + Math.floor(i / 3) * 1.1, Math.PI, { as: 'child', clip: i % 4 ? 'listen' : 'clap' }); k.man(2.6, 1.4, -2.2, { clip: 'listen' }); },
   survey(k) { k.put('groma', 0, 0); k.put('stakes', 0, -3.4); k.put('stakes', 4.6, 1, Math.PI / 2); k.man(.2, .8, Math.PI, { clip: 'listen', as: 'citizen' }); k.man(-3.4, -2.8, .6, { clip: 'haul' }); k.man(2.2, 2, -2.4, { clip: 'fist' }); k.man(3, 1.4, -1.2, { clip: 'scorn' }); k.walk(-4, -2.6, 4, -2.6, { holds: 'pole' }); },
   // Whoever you have come to see: they stand in a half circle and look at you. In a matter of the chest there is a table.
-  meeting(k, h) { h.people.forEach((as, i, all) => { const a = (i - (all.length - 1) / 2) * .62; k.man(a, -.35 + Math.abs(a) * .28, -a * .35, { of: 'guest', as, clip: i === 0 ? 'sermo' : 'listen' }); }); },
+  meeting(k, h) { const out = h.where === 'home' ? BEFORE_A_DOOR : 0; h.people.forEach((as, i, all) => { const a = (i - (all.length - 1) / 2) * .62; k.man(a, out - .35 + Math.abs(a) * .28, -a * .35, { of: 'guest', as, clip: i === 0 ? 'sermo' : 'listen' }); }); },
   envoys(k) { for (let i = 0; i < 3; i++) k.beast('mule', 3.4 + i * 1.1, 2, 3.4, true); for (const x of [-1, 0, 1]) k.man(x, -.6, Math.PI, { of: 'envoy', clip: x ? 'listen' : 'sermo' }); for (const x of [-.8, .8]) k.man(x, -3.2, 0, { as: 'citizen', clip: x < 0 ? 'listen' : 'stand' }); k.put('packs', -3, .4); k.man(3, .4, 2.8, { of: 'envoy' }); audience(k, 6, 0, -2, 4.2, 'listen', 1); },
   lenders(k) { k.put('table', 0, -3, 0, { cloth: 'green' }); k.man(-.4, -3.9, 0, { as: 'citizen', clip: 'scorn' }); k.man(.7, -3.9, 0, { clip: 'listen' }); for (let i = 0; i < 7; i++) k.man(-2.1 + i * .7, -1.7 + (i % 2) * .8, Math.PI, { clip: ['fist', 'listen', 'sermo'][i % 3], as: i % 4 === 2 ? 'woman' : 'man' }); },
   protest(k, h) { audience(k, Math.round(12 + 9 * h.size), 0, -5, 3.4, i => ['fist', 'scorn', 'contentio', 'fist', 'stand'][i % 5], 4); k.man(0, -2, Math.PI, { clip: 'fist' }); },

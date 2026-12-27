@@ -1,8 +1,8 @@
 // Those who want what you want. In the months before a vote everybody who means to stand goes round the forum: he greets
 // people by name, asks for their word, gives a dinner if he can pay for it, and says what he thinks of the man in front.
 // They do it by the same means as you, one conversation at a time, and nothing here asks who the player is. How such a
-// town was canvassed is not recorded; at Rome men went round and shook hands, and dinners were a scandal (Plautus,
-// Trinummus 1033; Livy 40.19 on the law against bribery in 181).
+// town was canvassed is not recorded. At Rome it was common enough for a joke on the stage (Plautus, Trinummus 1033) and
+// for a law against bribery in 181 (Livy 40.19).
 import { roll } from '../kernel.js';
 import { changeGroupWealth } from '../society.js';
 import { housesOf } from '../town-houses.js';

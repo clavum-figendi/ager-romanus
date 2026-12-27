@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { startCampaign, scenarios } from './helpers/free-town.mjs';
 import { advance, command, stateHash } from '../src/sim.js';
 import { getBuildings } from '../src/content.js';
-import { answerOf, happenings, eventPlace, bustle, ruleOf, squareOf, courseOf } from '../src/happenings.js';
+import { answerOf, happenings, meetAt, eventPlace, bustle, ruleOf, squareOf, courseOf } from '../src/happenings.js';
 import { SCENES, THING_NAMES, thingShape } from '../src/scene-happenings.js';
 import { createActivity } from '../src/scene-activity.js';
 import { terrainHeights } from '../src/scene-model.js';
@@ -47,7 +47,7 @@ test('an army camps outside the walls, and the people meet before the hall of th
   }
 });
 test('every scene can be put up, with people on dry land, and fewer of them on a plain machine', () => {
-  const titles = { crier: 'New consuls at Rome', camp: null, circus: null, play: null, assembly: null, poll: null }, named = new Set(Object.keys(titles)), pieces = new Set();
+  const titles = { crier: 'New consuls at Rome', camp: null, circus: null, play: null, assembly: null, poll: null, meeting: null }, named = new Set(Object.keys(titles)), pieces = new Set();
   const art = { house: true, materials: { edifice: skin }, thing: name => { pieces.add(name); return shape; } };
   const [w, defs] = campaign(); bare(w);
   for (const [i, scene] of Object.keys(SCENES).filter(s => !GATE.has(s)).entries()) {
@@ -55,13 +55,14 @@ test('every scene can be put up, with people on dry land, and fewer of them on a
     bare(w); w.journal = w.journal.filter(e => !['games.open', 'civic.speech'].includes(e.command.type)); w.day = 5 + i;
     if (scene === 'circus' || scene === 'play') w.journal.push({ day: w.day, seq: 1e6, command: { type: 'games.open', show: scene === 'circus' ? 'circus' : 'comedy', purse: 1, grant: true, bread: true } });
     else if (scene === 'assembly') w.journal.push({ day: w.day, seq: 1e6, command: { type: 'civic.speech', lines: '00000', voices: '00000', heard: '99999' } });
+    else if (scene === 'meeting') meetAt({ id: 'case-1/0', where: 'forum', tile: null, title: 'A matter', people: ['man', 'woman', 'child'] });
     else if (scene === 'poll') w.day = w.society.offices[0].nextElection;
     else if (scene === 'camp') { report(w, 'An army will winter here'); report(w, 'The council answers', 'An army will winter here: A camp outside the walls'); }
     else report(w, rule ?? titles[scene]);
     const found = happenings(w, defs).find(h => h.scene === scene); assert.ok(found, scene);
     const full = drawn(w, defs, 'high', art), plain = drawn(w, defs, 'low', art), folk = a => a.actors.filter(x => x.happening?.scene === scene);
     for (const a of folk(full)) { assert.ok(Number.isFinite(a.matrix.elements[12] + a.matrix.elements[13] + a.matrix.elements[14]), scene); if (a.kind === 'bystander' || a.kind === 'porter') assert.notEqual(w.map.tiles[Math.floor(a.z) * w.map.width + Math.floor(a.x)].terrain, 'water', scene); }
-    assert.ok(folk(full).length > 0, scene + ' has people'); assert.ok(folk(plain).length <= folk(full).length, scene); assert.equal(folk(drawn(w, defs, 'high', art, found.tile)).length, 0, scene + ' makes way for a stage');
+    assert.ok(folk(full).length > 0, scene + ' has people'); assert.ok(folk(plain).length <= folk(full).length, scene); assert.equal(folk(drawn(w, defs, 'high', art, found.tile)).length, 0, scene + ' makes way for a stage'); meetAt(null);
     assert.match(full.describe(folk(full)[0])?.title ?? '', /./, scene); full.dispose(); plain.dispose();
   }
   // Written ballots, and the baskets for them, come with the law of 139.
