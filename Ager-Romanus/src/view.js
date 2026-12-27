@@ -1,3 +1,4 @@
+import { agree } from './number-words.js';
 import {appointed,appraisal} from './civic-year.js';
 import { civil, civilYear, yearLabel, romanDay, CIVIL_MONTHS, LATIN_MONTHS } from './civil-calendar.js';
 import { latinNames } from './latin-names.js';
@@ -10,6 +11,16 @@ const MONTH_NAMES = ['March','April','May','June','Quinctilis','Sextilis','Septe
 /** The twelve months of the farmer's year by the sun, from the spring; in Latin, by their Republican names. */
 export const monthNames = () => latinNames() ? LATIN_MONTHS.slice(0, 12) : MONTH_NAMES;
 /** The same months cut short for the head of a chart: three letters, four for the two that would otherwise be Qui and Sex. */
+/**
+ * Where the months of the calendar stand in a farming year, which follows the sun: `[at, month]`, the day on which each
+ * begins, counted from the first of the twelve months of work. In 197 the calendar was a season ahead, and the corn that
+ * ripens in the sun's June was cut in its September.
+ */
+export function civilMonths(w, first = w.day - w.day % 360) {
+  const list = []; for (let d = 0; d < 360; d++) { const c = civil(first + d, w.startYearBCE, !w.options.constitutionRevision); if (!d || c.day === 1) list.push([d, c.month]); } return list;
+}
+/** The short name of a month of the calendar, put-in months too. */
+export const civilShort = month => monthShort()[month] ?? 'Int.';
 export const monthShort = () => monthNames().map(m => m.slice(0, /^(Quin|Sext)/.test(m) ? 4 : 3));
 const WINDS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
 /** The forum parcel of a map, from which a place is reckoned. */
@@ -68,7 +79,7 @@ const mended = text => text
   .replace(/^(.+) has expired; the petitioners remember\.$/, '“$1” went unanswered; the petitioners remember.')
   // A day is a day: the player has no other kind.
   .replace(/\b(\d+) game days\b/g, '$1 days');
-export const shown = value => respell(mended(String(value ?? '').replace(/ \((?:composite|inferred|schematic|gameplay office|fictional[^)]*)\)|; schematic Agyrium district, NOT surveyed ancient parcels/g, '')));
+export const shown = value => agree(respell(mended(String(value ?? '').replace(/ \((?:composite|inferred|schematic|gameplay office|fictional[^)]*)\)|; schematic Agyrium district, NOT surveyed ancient parcels/g, ''))));
 /** A report as the rules wrote it, set for reading: a capital to begin with and large figures in thousands. The saved text is left as it is. */
 export const prose = text => shown(text).replace(/^[a-z]/, c => c.toUpperCase()).replace(/(?<![\d.,])\d{4,}(?![\d.]| BCE| CE)/g, d => Number(d).toLocaleString('en'));
 /** Patrons and commissioners the sources name, by the short form of the name the game uses. */

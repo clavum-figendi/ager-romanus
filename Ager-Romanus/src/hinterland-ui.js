@@ -1,3 +1,4 @@
+import { tally } from './number-words.js';
 import {ico} from './icons.js';
 import {ruralAsset} from './hinterland-art.js';
 import {frontierPanorama} from './frontier-art.js';
@@ -17,7 +18,7 @@ function trackAction(w,e){
  const commands=path.map(tile=>({type:'build',building:'road',tile})),candidate=structuredClone(w);candidate.content=w.content;
  let reason='';for(const c of commands){const r=validateCommand(candidate,c);if(!r.ok){reason=r.message;break;}apply(candidate,c);}
  const d=w.content.buildings.road;
- return {id:`rural-track-${e.id}-${path.join('.')}`,estate:e.id,label:'Lay a farm track',picture:'road',command:commands[0],commands,enabled:!reason,reason,cost:`${path.length} parcels · ${path.length*d.cost} coins · ${path.length*d.stone} stone`};
+ return {id:`rural-track-${e.id}-${path.join('.')}`,estate:e.id,label:'Lay a farm track',picture:'road',command:commands[0],commands,enabled:!reason,reason,cost:`${tally(path.length, 'parcels')} · ${tally(path.length*d.cost, 'coins')} · ${path.length*d.stone} stone`};
 }
 export function hinterlandActions(w,selection){
  if(!w.map)return [];
@@ -30,7 +31,7 @@ export function hinterlandActions(w,selection){
  for(const e of estates){
   if(e.owner===family.id){
    for(const [crop,d] of Object.entries(w.content.crops))if(crop!==e.crop)add(e,`Plant ${d.name??crop}`,'crop',{type:'logistics.crop',estate:e.id,crop},`${newContracts(w)&&crop==='grain'?'Seed committed during field work':'20 estate grain'} + 5 family coins`);
-   if(!e.tenure.tenant){const tenant=w.society.groups.find(g=>g.id!==e.owner&&g.tenure==='tenant');if(tenant)add(e,`Lease · ${tenant.name}`,'lease',{type:'society.lease',estate:e.id,tenant:tenant.id,rent:e.area,days:360},`${e.area} coins / 30 days · 360 days`);}
+   if(!e.tenure.tenant){const tenant=w.society.groups.find(g=>g.id!==e.owner&&g.tenure==='tenant');if(tenant)add(e,`Lease · ${tenant.name}`,'lease',{type:'society.lease',estate:e.id,tenant:tenant.id,rent:e.area,days:360},`${tally(e.area, 'coins')} / 30 days · 360 days`);}
   }else{
    // Offer only acquisition by the player's family; never a forced third-party sale.
    const owner=w.society.groups.find(g=>g.id===e.owner),offer=Math.max(20,e.area*12+Math.floor(e.grain/20)-Math.min(e.area*6,Math.floor((owner?.debt??0)/10)));
@@ -53,7 +54,7 @@ export function inspectorHTML(w,selection){
  const button=a=>`<button class="rural-action" data-rural-action="${a.id}" ${a.enabled?'':'disabled'} title="${esc(a.reason||a.cost)}">${ico(a.picture==='crop'?'grain':a.picture==='haul'?'landing':a.picture==='crew'?'people':a.picture==='road'?'road':'property',44)}<span>${esc(a.label)}<small>${hamlet?`${short(a.estate)} · `:''}${esc(a.cost)}</small>${a.reason?`<small>${esc(a.reason)}</small>`:''}</span></button>`;
  const urgency=a=>a.picture==='road'?-1:a.picture==='haul'?0:a.picture==='lease'?1:a.picture==='crop'?2:3;
  const priority=actions.filter(a=>a.enabled).sort((a,b)=>urgency(a)-urgency(b)||a.estate-b.estate).slice(0,3),secondary=actions.filter(a=>!priority.includes(a));
- const facts=e=>`<dl class="rural-facts"><div><dt>Planting: ${esc(e.crop)}${e.grove?esc(e.grove==='grapes'?' with vines among it':' with olive trees among it'):''}</dt><dd>${esc(e.production.stage)} · ${esc(e.production.commodity)}</dd></div><div><dt>Next harvest</dt><dd>${esc(dayLabel(w,e.production.harvestDay))} · ${e.production.daysUntil} days</dd></div><div><dt>Soil / area</dt><dd>${e.soil} / 100 · ${e.area} units</dd></div><div><dt>Labour / access</dt><dd>${e.labor} · ${e.connected?'farm track':'no track'}${e.haul?` · ${e.haul.days} days’ haul`:''}</dd></div></dl><p class="rural-subtitle">${esc(e.ownerName)}</p>`;
+ const facts=e=>`<dl class="rural-facts"><div><dt>Planting: ${esc(e.crop)}${e.grove?esc(e.grove==='grapes'?' with vines among it':' with olive trees among it'):''}</dt><dd>${esc(e.production.stage)} · ${esc(e.production.commodity)}</dd></div><div><dt>Next harvest</dt><dd>${esc(dayLabel(w,e.production.harvestDay))} · ${tally(e.production.daysUntil, 'days')}</dd></div><div><dt>Soil / area</dt><dd>${e.soil} / 100 · ${tally(e.area, 'units')}</dd></div><div><dt>Labour / access</dt><dd>${e.labor} · ${e.connected?'farm track':'no track'}${e.haul?` · ${tally(e.haul.days, 'days')}’ haul`:''}</dd></div></dl><p class="rural-subtitle">${esc(e.ownerName)}</p>`;
  const summary=hamlet?hamletSummary(m,entity):null;
  const overview=hamlet?`<dl class="rural-facts"><div><dt>Grain held</dt><dd>${Number(summary.grain).toLocaleString('en')} · private</dd></div><div><dt>Roads to town</dt><dd>${summary.connected} of ${summary.holdings} holdings</dd></div><div><dt>Workers</dt><dd>${summary.labor}</dd></div><div><dt>On the road</dt><dd>${summary.shipments} ${summary.shipments===1?'shipment':'shipments'}</dd></div></dl><p class="rural-provenance">A hamlet is a group of holdings. Choose one below to manage its title, planting or road.</p>`:`<p class="rural-subtitle">${esc(estateScene(entity,w.day).activity)} · illustrative seasonal work</p>`;
  const comparison=hamlet?`${overview}<h4>Estate comparison</h4><div class="rural-comparison"><table><thead><tr><th>Estate</th><th>Grain</th><th>Soil</th><th>Hands</th><th>Next harvest</th><th>Track</th></tr></thead><tbody>${members.map(e=>`<tr><td><button data-rural-estate="${e.id}" aria-label="Inspect ${esc(e.name)}">${short(e.id)}</button></td><td>${Number(e.grain).toLocaleString('en')}</td><td>${e.soil}</td><td>${e.labor}</td><td>${e.production.daysUntil}d</td><td>${e.connected?'Yes':'No'}</td></tr>`).join('')}</tbody></table></div><div class="rural-members">${members.map(e=>`<button data-rural-estate="${e.id}">${picture('estate')}<span>${esc(e.name)}<small>${esc(e.crop)} · ${e.area} area · ${esc(e.ownerName)}</small></span></button>`).join('')}</div>`:overview+facts(entity);

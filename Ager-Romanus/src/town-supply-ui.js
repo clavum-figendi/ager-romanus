@@ -1,3 +1,4 @@
+import { tally } from './number-words.js';
 import { waterText } from './water-measure.js';
 import { MARKET_WALK, FARMS_NEEDED, supplyFault, townSupply, worstWord } from './town-supply.js';
 import { escapeHTML as e } from './view.js';
@@ -12,8 +13,8 @@ export function supplyPanel(w) {
   const fault = supplyFault(s);
   return `<section class="petition town-supply"><h3 class="with-ico">${ico('bread', 22)} From field to table</h3>
  ${fault ? `<p class="why">${ico('cross', 18)}${e(fault)} Homes get ${s.share}% of the usual bread.</p>` : ''}
- ${row('road', 'Carts from the farms', s.haul, `${s.farms} farms stand on a road to the forum. ${FARMS_NEEDED} are enough.`)}
- ${row('market', 'Homes supplied by a market', s.market, s.worst ? `${s.served} of ${s.homes} homes can reach a market by the streets. Slopes and open ground count more than paving.${worstWord(s.worst.bread, 'bread')}` : `${s.served} of ${s.homes} homes have a street and a market within ${MARKET_WALK} parcels. Half are enough: the rest rely on their neighbours.`)}
+ ${row('road', 'Carts from the farms', s.haul, `${tally(s.farms, 'farms')} stand on a road to the forum. ${FARMS_NEEDED} are enough.`)}
+ ${row('market', 'Homes supplied by a market', s.market, s.worst ? `${s.served} of ${tally(s.homes, 'homes')} can reach a market by the streets. Slopes and open ground count more than paving.${worstWord(s.worst.bread, 'bread')}` : `${s.served} of ${tally(s.homes, 'homes')} have a street and a market within ${tally(MARKET_WALK, 'parcels')}. Half are enough: the rest rely on their neighbours.`)}
  ${row('well', 'Homes supplied with water', s.water, `${s.drink ? waterText(s.drink) : `${s.watered} of ${s.homes} are near a well or cistern.`}${worstWord(s.worst?.water, 'water')}`)}
  <p class="with-ico">${ico('granary', 20)} Dry room for ${s.room.toLocaleString('en')} grain. ${w.grain > s.room ? `<strong>${(w.grain - s.room).toLocaleString('en')} lies in the open and loses a tenth each month.</strong>` : `${w.grain.toLocaleString('en')} in store.`}</p></section>`;
 }

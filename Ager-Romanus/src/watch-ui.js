@@ -1,4 +1,6 @@
+import { tally } from './number-words.js';
 import lamps from './lamps.js';
+import {askInstead,paidFrom,refusal} from './ask-instead.js';
 import {watchModel} from './watch-model.js';
 import {paintWatch} from './watch-map.js';
 import {canPost,crews,duties} from './quarter.js';
@@ -39,7 +41,7 @@ export function openWatch(body,w,state,issue,name){
  <header style="background-image:linear-gradient(90deg,#0b1826ef,transparent 58%),url(${lamps})">
  <small>${e(dayLabel(w,w.day))} · ${e(w.weather)}</small><b>${e(name)}</b>
  <span>${jobs.length} of 2 crews posted · ${w.fires?.length??0} fires</span></header>
- <div class="fo-orders">${jobs.map(({data,day})=>`<button data-post="${data.tile}" data-work="${data.duty}">✓ ${duties[data.duty].name} · ${day-w.day-1} days left</button>`).join('')}</div>
+ <div class="fo-orders">${jobs.map(({data,day})=>`<button data-post="${data.tile}" data-work="${data.duty}">✓ ${duties[data.duty].name} · ${tally(day-w.day-1, 'days')} left</button>`).join('')}</div>
  <div class="fo-layout"><div class="nw-map">
  <div class="fo-layers">${available.map(k=>`<button data-duty="${k}">${labels[k]}</button>`).join('')}<button data-wide></button><button data-zoom aria-label="Toggle street detail"></button></div>
  <canvas width="1150" height="820" aria-label="Town watch map. Pick a station or use the parcel list."></canvas>
@@ -78,15 +80,16 @@ export function openWatch(body,w,state,issue,name){
   const f=model.fires.get(id),fight=f&&fightIssue(w,{tile:id});
   const risk=!t.building?'Crew station':model.risk.has(id)?duty==='fire'?'Fire score '+model.risk.get(id)+'/40':'Exposed':'Outside current exposure';
   const blazing=[...model.fires.keys()];
+  const post={type:'quarter',duty,tile:id},shut=q.issue||refusal(w,post);
   find('.fo-detail').innerHTML=`
    ${blazing.length?`<button class="secondary" data-blaze>Find fire · ${blazing.length} burning</button>`:''}
    ${f?`<p class="fo-active">Flames · ${f.intensity}/5</p><button class="fo-job" data-fight ${fight?'disabled':''}>Send bucket chain<small>${e(fight||BUCKET_CHAIN.coins+' coins · needs '+BUCKET_CHAIN.labor+' hands')}</small></button>`:''}
    <small>${t.building?'Condition '+t.building.condition+'%':'Street'} ${whereabouts(map,t,forum)} · ${risk}</small>
-   <div class="fo-facts"><b>${task.name}</b><span>${model.term} days</span></div>
+   <div class="fo-facts"><b>${task.name}</b><span>${tally(model.term, 'days')}</span></div>
    <b class="nw-count">${q.count}</b> newly covered ${q.count===1?'building':'buildings'}
    <p>${q.detail}</p>
    ${duty!=='fire'?`<small>Reviews · ${model.dates.map(d=>e(dayLabel(w,d))).join(' and ')}</small>`:''}
-   <button class="fo-job" data-hire-watch ${q.issue?'disabled':''}><b>Post crew</b><span>${task.fee} coins</span><small>${e(q.issue||'Through '+dayLabel(w,w.day+model.term))}</small></button>
+   <button class="fo-job" data-hire-watch ${shut?'disabled':''}><b>Post crew</b><span>${tally(task.fee, 'coins')}</span><small>${e(shut||['Through '+dayLabel(w,w.day+model.term),paidFrom(w,post)].filter(Boolean).join(' · '))}</small></button>${askInstead(w,post)}
    <button class="secondary" data-best ${model.best===null?'disabled':''}>Find strongest coverage</button>
    <button class="secondary" data-tile="${id}">Show on the map →</button>
    <p class="fine-print">Use the arrows to cycle through exposed buildings. A new assignment lasts two monthly reviews.</p>`;

@@ -1,5 +1,6 @@
 // Read-only evidence disclosures. No campaign mutation or executable claims.
 // Every dynamic HTML value is escaped; link URLs come only from frozen registries.
+import { tally } from './number-words.js';
 import { escapeHTML as e } from './view.js';
 import { almanacForWorld } from './almanac.js';
 import { CHRONICLE, LOCAL_CHRONICLE } from './living.js';
@@ -10,7 +11,7 @@ const FACTIONS = ['common households', 'the landed council', 'the priesthood'];
 function consequences({ effects = {}, petition, war }) {
   const out = [];
   for (const [i, d] of (effects.support ?? []).entries()) if (d) out.push(`${FACTIONS[i]} ${d > 0 ? '+' : '−'}${Math.abs(d)}`);
-  if (effects.closeRoutes) out.push(`routes closed for ${effects.closeRoutes} days`);
+  if (effects.closeRoutes) out.push(`routes closed for ${tally(effects.closeRoutes, 'days')}`);
   if (effects.roads) out.push('roads carry more');
   if (effects.seas) out.push('sea and river routes carry more');
   if (effects.endTributum) out.push('the tributum ends');

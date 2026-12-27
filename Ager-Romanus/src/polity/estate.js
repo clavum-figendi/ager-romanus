@@ -2,6 +2,7 @@
 // worked up and kept, what is pledged on it, and the shops your freed people run with your money. The bargains are those of
 // Cato's manual: olives sold on the tree (146), grapes on the vine (147), wine in the jar (148), winter pasture let for a
 // season (149), the yield of a flock (150), and the working of oil (64-67). Quantities and prices are game values.
+import { tally } from '../number-words.js';
 import { roll } from '../kernel.js';
 import { HOUSE, YEAR, fit, nameOf, personOf, you } from './state.js';
 import { changeTie, feeling, owe, tie } from './people.js';
@@ -34,20 +35,20 @@ export function garner(w, measures, ctx) {
   const e = w.constitution.estate, use = e.uses.grain;
   if (use === 'hold') { e.store.grain += measures; receive(w, ctx, 0, 'Your grain goes into the barn', `${measures} measures, under your own seal, until the winter.`); return; }
   if (use === 'share') { dependants(w, 6); w.cohorts[0].inventory += measures; receive(w, ctx, 0, 'Your grain is given away', `${measures} measures go to tenants and labourers. They say your name when they eat it, and at the vote.`); return; }
-  const coins = Math.floor(measures * w.price * 9 / 1000); receive(w, ctx, coins, 'Your grain is sold', `${measures} measures from your own fields, for ${coins} coins. Everybody sells in the same week.`);
+  const coins = Math.floor(measures * w.price * 9 / 1000); receive(w, ctx, coins, 'Your grain is sold', `${measures} measures from your own fields, for ${tally(coins, 'coins')}. Everybody sells in the same week.`);
 }
 /** Whether the wine turned: one year in six, and rarer when somebody who knows farming looks after it. */
 const sour = w => roll(w, 'wine-sour', w.day, 100) < 17 - Math.floor(Math.max(0, ...w.people.filter(p => p.household === HOUSE).map(p => p.skills.farming)) / 10);
 export function estateDay(w, ctx) {
   const e = w.constitution.estate, day = w.day % YEAR;
-  if (day === DATES.shear && e.ewes) { const coins = Math.floor(e.ewes * 5 / 4), more = Math.min(6, Math.floor(e.ewes / 5)); e.ewes = Math.min(60, e.ewes + more); receive(w, ctx, coins, 'Shearing', `${coins} coins for wool and spring cheese. ${more} ewe lambs are kept.`); for (const f of own(w)) f.soil = fit(f.soil + 2, 45, 130); }
-  if (day === DATES.cellar && e.store.wine + e.store.oil) { const { wine, oil } = e.store, coins = wine * 3 + oil * 4; e.store.wine = e.store.oil = 0; receive(w, ctx, coins, 'The cellar is sold', `${[wine && `${wine} jars of wine`, oil && `${oil} jars of oil`].filter(Boolean).join(' and ')}, for ${coins} coins.`); }
+  if (day === DATES.shear && e.ewes) { const coins = Math.floor(e.ewes * 5 / 4), more = Math.min(6, Math.floor(e.ewes / 5)); e.ewes = Math.min(60, e.ewes + more); receive(w, ctx, coins, 'Shearing', `${tally(coins, 'coins')} for wool and spring cheese. ${more} ewe lambs are kept.`); for (const f of own(w)) f.soil = fit(f.soil + 2, 45, 130); }
+  if (day === DATES.cellar && e.store.wine + e.store.oil) { const { wine, oil } = e.store, coins = wine * 3 + oil * 4; e.store.wine = e.store.oil = 0; receive(w, ctx, coins, 'The cellar is sold', `${[wine && `${tally(wine, 'jars')} of wine`, oil && `${tally(oil, 'jars')} of oil`].filter(Boolean).join(' and ')}, for ${tally(coins, 'coins')}.`); }
   if (day === DATES.pasture && e.uses.flock === 'let') receive(w, ctx, 14, 'Winter pasture let', '14 coins until the spring. The dung stays where it falls.');
-  if (day === DATES.vintage) { const list = own(w, 'vines'); if (list.length) { const q = crop(list, 20); if (e.uses.vines === 'press' && e.press) { const good = sour(w) ? Math.floor(q / 2) : q; e.store.wine += good; receive(w, ctx, 0, 'The vintage is in', good < q ? `${good} jars. Half the vats turned, and the hands will drink it.` : `${good} jars stand sealed until the spring.`); } else { const coins = Math.floor(q * 3 / 2); receive(w, ctx, coins, 'Grapes sold on the vine', `${coins} coins. The buyer’s people pick them.`); } } }
-  if (day === DATES.olives) { const list = own(w, 'olives'), full = (Math.floor(w.day / YEAR) + w.seed) % 2 === 0; if (list.length) { const q = Math.floor(crop(list, 14) * (full ? 135 : 55) / 100), year = full ? 'It is a full year.' : 'It is the trees’ year of rest.'; if (e.uses.olives === 'press' && e.press) { e.store.oil += q; receive(w, ctx, 0, 'Your olives are pressed', `${q} jars of oil. ${year}`); } else { const coins = q * 2; receive(w, ctx, coins, 'Olives sold on the tree', `${coins} coins. ${year}`); } } }
+  if (day === DATES.vintage) { const list = own(w, 'vines'); if (list.length) { const q = crop(list, 20); if (e.uses.vines === 'press' && e.press) { const good = sour(w) ? Math.floor(q / 2) : q; e.store.wine += good; receive(w, ctx, 0, 'The vintage is in', good < q ? `${tally(good, 'jars')}. Half the vats turned, and the hands will drink it.` : `${tally(good, 'jars')} stand sealed until the spring.`); } else { const coins = Math.floor(q * 3 / 2); receive(w, ctx, coins, 'Grapes sold on the vine', `${tally(coins, 'coins')}. The buyer’s people pick them.`); } } }
+  if (day === DATES.olives) { const list = own(w, 'olives'), full = (Math.floor(w.day / YEAR) + w.seed) % 2 === 0; if (list.length) { const q = Math.floor(crop(list, 14) * (full ? 135 : 55) / 100), year = full ? 'It is a full year.' : 'It is the trees’ year of rest.'; if (e.uses.olives === 'press' && e.press) { e.store.oil += q; receive(w, ctx, 0, 'Your olives are pressed', `${tally(q, 'jars')} of oil. ${year}`); } else { const coins = q * 2; receive(w, ctx, coins, 'Olives sold on the tree', `${tally(coins, 'coins')}. ${year}`); } } }
   if (day === DATES.dear && e.store.grain) {
     const q = e.store.grain - Math.floor(e.store.grain * 6 / 100), coins = Math.floor(q * w.price / 100), hungry = w.price > 150; e.store.grain = 0; w.cohorts[0].inventory += q; if (hungry) dependants(w, -5);
-    receive(w, ctx, coins, 'Your barn is opened', `${q} measures sold for ${coins} coins.${hungry ? ' People have watched that door all winter, and the price is what it is.' : ''}`);
+    receive(w, ctx, coins, 'Your barn is opened', `${q} measures sold for ${tally(coins, 'coins')}.${hungry ? ' People have watched that door all winter, and the price is what it is.' : ''}`);
   }
   for (const l of [...e.loans]) if (w.day >= l.due) callIn(w, l, ctx);
   if (w.day % 30 === 0) shopsMonth(w);
@@ -60,9 +61,9 @@ function shopsMonth(w) {
 /** The lender wants his money: it is paid, or what was pledged goes to him. */
 function callIn(w, l, ctx) {
   const e = w.constitution.estate, sum = l.coins + Math.ceil(l.coins * INTEREST * Math.max(1, Math.floor((l.due - l.from) / YEAR)) / 100), who = personOf(w, l.person)?.name ?? 'the lender’s heirs'; e.loans = e.loans.filter(x => x !== l);
-  if (ctx.purse(w).wealth >= sum) { ctx.pay(w, sum); book(w, 'A loan repaid', -sum); ctx.report('economy', 'The loan is repaid', `${sum} coins to ${who}, counted before witnesses. The stones come off your boundary.`); return; }
+  if (ctx.purse(w).wealth >= sum) { ctx.pay(w, sum); book(w, 'A loan repaid', -sum); ctx.report('economy', 'The loan is repaid', `${tally(sum, 'coins')} to ${who}, counted before witnesses. The stones come off your boundary.`); return; }
   const f = w.country[l.district]?.fields[l.field]; if (f?.tenure === 'yours') { f.tenure = 'estate'; f.planted = null; f.plan = 'careful'; f.kept = true; }
-  book(w, 'A pledged field lost', 0); personOf(w, you(w)).standing = fit(personOf(w, you(w)).standing - 6, 0, 100); ctx.report('economy', 'The pledged field is taken', `The day has come and the purse has not ${sum} coins. ${who} walks the boundary with two witnesses. People talk about it.`, 'urgent');
+  book(w, 'A pledged field lost', 0); personOf(w, you(w)).standing = fit(personOf(w, you(w)).standing - 6, 0, 100); ctx.report('economy', 'The pledged field is taken', `The day has come and the purse has not ${tally(sum, 'coins')}. ${who} walks the boundary with two witnesses. People talk about it.`, 'urgent');
 }
 export const lenders = w => w.people.filter(p => p.household !== HOUSE && !p.roles.includes('roman') && ['landed', 'traders', 'old', 'freed'].includes(p.interest) && p.standing >= 35 && tie(p, HOUSE) > -30).sort((a, b) => tie(b, HOUSE) - tie(a, HOUSE) || a.id.localeCompare(b.id)).slice(0, 6);
 const pledged = (w, d, i) => w.constitution.estate.loans.some(l => l.district === d && l.field === i);
@@ -78,10 +79,10 @@ export const ESTATE_ORDER = {
     const e = w.constitution.estate;
     switch (c.act) {
       case 'use': { const [kind, use] = c.what.split(':'), u = USES[kind]; return !u || !Object.hasOwn(u.list, use ?? '') ? no('MALFORMED', 'Nobody does that with it.') : e.uses[kind] === use ? no('BLOCKED', 'That is the instruction already.') : use === 'press' && !e.press ? no('BLOCKED', 'You have no press.') : use === 'keep' && !e.ewes ? no('BLOCKED', 'You have no ewes.') : null; }
-      case 'press': return e.press ? no('BLOCKED', 'The press stands already.') : purse.wealth < PRESS ? no('OVER_BUDGET', `A press, vats and jars cost ${PRESS} coins.`) : null;
-      case 'ewes': return e.ewes ? no('BLOCKED', 'You have a flock.') : purse.wealth < FLOCK ? no('OVER_BUDGET', `${EWES} ewes and two dogs cost ${FLOCK} coins.`) : null;
+      case 'press': return e.press ? no('BLOCKED', 'The press stands already.') : purse.wealth < PRESS ? no('OVER_BUDGET', `A press, vats and jars cost ${tally(PRESS, 'coins')}.`) : null;
+      case 'ewes': return e.ewes ? no('BLOCKED', 'You have a flock.') : purse.wealth < FLOCK ? no('OVER_BUDGET', `${EWES} ewes and two dogs cost ${tally(FLOCK, 'coins')}.`) : null;
       case 'borrow': return !lenders(w).some(p => p.id === c.person) ? no('NOT_ASKED', 'He will not lend to you.') : !LOANS.includes(+c.what) ? no('MALFORMED', 'Nobody lends that sum.') : !freeField(w) ? no('BLOCKED', 'You have no field left to pledge.') : null;
-      case 'shop': return !keepers(w).some(p => p.id === c.person) ? no('NOT_ASKED', 'That person cannot take a shop for you.') : !Object.hasOwn(TRADES, c.what) ? no('MALFORMED', 'There is no such trade.') : e.shops.length > 3 ? no('BLOCKED', 'Four shops are as many as you can watch.') : purse.wealth < SHOP ? no('OVER_BUDGET', `The stock costs ${SHOP} coins.`) : null;
+      case 'shop': return !keepers(w).some(p => p.id === c.person) ? no('NOT_ASKED', 'That person cannot take a shop for you.') : !Object.hasOwn(TRADES, c.what) ? no('MALFORMED', 'There is no such trade.') : e.shops.length > 3 ? no('BLOCKED', 'Four shops are as many as you can watch.') : purse.wealth < SHOP ? no('OVER_BUDGET', `The stock costs ${tally(SHOP, 'coins')}.`) : null;
       default: return e.shops.some(s => s.person === c.person && s.due > 0) ? null : no('BLOCKED', 'Nothing is due.');
     }
   },
@@ -91,9 +92,9 @@ export const ESTATE_ORDER = {
       case 'use': { const [kind, use] = c.what.split(':'); e.uses[kind] = use; if (kind === 'flock' && use === 'let' && e.ewes) { ctx.pay(w, -e.ewes * 3); book(w, 'The flock sold', e.ewes * 3); e.ewes = 0; } ctx.report('agriculture', `Written to the steward: ${USES[kind].name.toLowerCase()}`, USES[kind].list[use][0] + '.'); break; }
       case 'press': ctx.pay(w, PRESS); e.press = true; book(w, 'A press and vats', -PRESS); ctx.report('agriculture', 'A press for the farm', 'Beam, stone, vats and jars. Say now which crop it is for.'); break;
       case 'ewes': ctx.pay(w, FLOCK); e.ewes = EWES; e.uses.flock = 'keep'; book(w, `${EWES} ewes bought`, -FLOCK); ctx.report('agriculture', 'A flock of your own', `${EWES} ewes, bought with the usual warranty that they are sound (Varro 2.2.6).`); break;
-      case 'borrow': { const { d, i } = freeField(w), coins = +c.what; ctx.pay(w, -coins); e.loans.push({ person: p.id, coins, from: w.day, due: w.day + 2 * YEAR, district: d.id, field: i }); book(w, `Borrowed from ${p.name}`, coins); ctx.report('economy', `${p.name} lends you ${coins} coins`, `For two years, at ${INTEREST} in the hundred. A field in ${d.name} is pledged for it, and witnesses have seen the stones.`, 'significant'); break; }
+      case 'borrow': { const { d, i } = freeField(w), coins = +c.what; ctx.pay(w, -coins); e.loans.push({ person: p.id, coins, from: w.day, due: w.day + 2 * YEAR, district: d.id, field: i }); book(w, `Borrowed from ${p.name}`, coins); ctx.report('economy', `${p.name} lends you ${tally(coins, 'coins')}`, `For two years, at ${INTEREST} in the hundred. A field in ${d.name} is pledged for it, and witnesses have seen the stones.`, 'significant'); break; }
       case 'shop': { ctx.pay(w, SHOP); e.shops.push({ person: p.id, trade: c.what, since: w.day, worth: SHOP, due: 0 }); if (!w.obligations.some(o => o.settled === null && o.debtor === p.id && o.creditor === you(w))) owe(w, p.id, you(w), 'support', { open: true }); changeTie(p, HOUSE, 10); book(w, `Stock for ${TRADES[c.what]}`, -SHOP); ctx.report('economy', `${p.name} opens ${TRADES[c.what]}`, 'Your money, and somebody else’s name over the door. A third of what it makes is yours.', 'significant'); break; }
-      default: { const s = e.shops.find(x => x.person === c.person), coins = s.due; s.due = 0; ctx.pay(w, -coins); book(w, `From ${p.name}’s shop`, coins); ctx.report('economy', `${p.name} pays in`, `${coins} coins from ${TRADES[s.trade]}. It is worth ${s.worth} now, and ${p.sex === 'f' ? 'she is' : 'he is'} ${feeling(tie(p, HOUSE))}.`); }
+      default: { const s = e.shops.find(x => x.person === c.person), coins = s.due; s.due = 0; ctx.pay(w, -coins); book(w, `From ${p.name}’s shop`, coins); ctx.report('economy', `${p.name} pays in`, `${tally(coins, 'coins')} from ${TRADES[s.trade]}. It is worth ${s.worth} now, and ${p.sex === 'f' ? 'she is' : 'he is'} ${feeling(tie(p, HOUSE))}.`); }
     }
   },
 };

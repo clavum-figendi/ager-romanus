@@ -13,7 +13,8 @@ import {reliefImage,fbm} from './cartography.js';
 import {ANCIENT_SEA,MARSHES,ancientWater,marshAt,inRing} from './ancient-coast.js';
 import {RURAL_WIDTH,RURAL_HEIGHT} from './hinterland-geo.js';
 import {roughRing} from './landscape-edges.js';
-import {townMask,townWalls,wallPieces} from './town-circuit.js';
+import {controlBoxes} from './map-chrome.js';
+import {townExtent,townMask,townWalls,wallPieces} from './town-circuit.js';
 import {estateScene,hamletSummary,ruralCulture} from './hinterland-detail.js';
 import {drawRuralBuilding} from './rural-architecture.js';
 import {drawRuralWorkers,drawRuralCart,upright,FORESHORTENED} from './rural-life.js';
@@ -130,9 +131,8 @@ export class HinterlandView{
  // the town map, so the country shows the same plan and circuit as the city view.
  drawTownPlan(c,town,cell){
   const map=this.world?.map;if(!map)return false;
-  const W=map.width,mask=townMask(map);let x0=W,y0=W,x1=0,y1=0;
-  for(let i=0;i<mask.length;i++)if(mask[i]){const x=i%W,y=(i-x)/W;x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);}
-  if(x1<x0)return false;
+  const W=map.width,mask=townMask(map),extent=townExtent(map,this.world.geography?.placeId);if(!extent)return false;
+  const [x0,y0,x1,y1]=extent;
   const span=Math.max(x1-x0,y1-y0)+3,k=cell*2.1/span,cx=(x0+x1+1)/2,cy=(y0+y1+1)/2,X=x=>town.x+(x-cx)*k,Y=y=>town.y+(y-cy)*k*.86;
   const inside=t=>t.x>=x0-1&&t.x<=x1+1&&t.y>=y0-1&&t.y<=y1+1;
   // The ground the town stands on, so a coastal town sits on its headland and never on the water.
@@ -181,7 +181,7 @@ export class HinterlandView{
   */
  drawTraffic(c,town){
   const w=this.world,geo=this.model.geo,reach=geo?geo.cell*4.6:430,bearing=i=>geo?.bearings?.[i]??i*Math.PI/2+Math.PI/4,at=(a,k)=>[town.x+Math.cos(a)*reach*k,town.y+Math.sin(a)*reach*k];
-  const tag=(x,y,text,fill='#f3e7c6',ink='#3c2d1c')=>{c.font='600 13px "Ager Serif", Palatino, Georgia, serif';c.textAlign='center';const tw=c.measureText(text).width+16;[x,y]=this.spot(c,text,[0,28,-34,56].map(dy=>[x,y+21+dy]));y-=21;c.fillStyle=fill;c.strokeStyle='#6b5a3a';c.lineWidth=1.2;c.beginPath();c.roundRect(x-tw/2,y+7,tw,28,11);c.fill();c.stroke();c.fillStyle=ink;lettering(c,'fillText',text,x,y+26);};
+  const tag=(x,y,text,fill='#f3e7c6',ink='#3c2d1c')=>{c.font='600 13px "Ager Serif", Palatino, Georgia, serif';c.textAlign='center';const tw=c.measureText(text).width+16;[x,y]=this.spot(c,text,[0,28,-34,56,84,-62,112,-90].map(dy=>[x,y+21+dy]));y-=21;c.fillStyle=fill;c.strokeStyle='#6b5a3a';c.lineWidth=1.2;c.beginPath();c.roundRect(x-tw/2,y+7,tw,28,11);c.fill();c.stroke();c.fillStyle=ink;lettering(c,'fillText',text,x,y+26);};
   // Over the landscape everybody is one of the maps' little pictures, at the height of the ground he stands on.
   let turned=false;const up=(x,y)=>this.relief?y-this.reliefHeight(x,y)/FORESHORTENED:y;
   const mini=(name,metre)=>(x,y)=>upright(c,x,y,()=>drawMiniature(c,miniature(name,name==='village'?ruralCulture(w):undefined),0,0,metre*Math.max(1.35,1.25/this.scale),turned));
@@ -297,7 +297,8 @@ export class HinterlandView{
   const belt=[];for(let i=0;i<260;i++){const x=-260+noise(i,13)*1760,y=-160+noise(i,17)*1260;if(y<70||x<20||x>1190||y>880)belt.push([x,y,i]);}
   belt.sort((a,b)=>a[1]-b[1]);for(const [x,y,i] of belt){const k=noise(i,19);k<.18?pine(x,y,11+k*20):k<.3?cypress(x,y,8+k*10):tree(x,y,9+k*7);}
   }
-  const town=this.model.city;this.inked=[];
+  // Names keep clear of the bars and buttons that lie over the map.
+  const town=this.model.city;this.inked=controlBoxes().map(([l,t,r,b])=>[(l-this.width/2)/s+this.center.x,(t-this.originY)/(FORESHORTENED*s)+this.center.y,(r-this.width/2)/s+this.center.x,(b-this.originY)/(FORESHORTENED*s)+this.center.y]);
   if(this.model.waterway){
    const {route,mode}=this.model.waterway;
    if(mode==='sea')poly([...route,[1650,-25],[1650,-600],[630,-600],[615,-50]],'#477d88','#649596');
@@ -409,7 +410,7 @@ export class HinterlandView{
   this.drawTraffic(c,town);
   for(const title of titles)title();
   // Hamlet names last, over every house and cart.
-  for(const h of this.model.hamlets){c.textAlign='center';const f=Math.min(Math.max(18,14/s),24/s);c.font=`bold ${f}px Ager Serif, Palatino, Georgia`;const summary=hamletSummary(this.model,h),status=`${summary.holdings} holdings · ${summary.connected} on a farm track`,at=this.spot(c,h.name,[65,105,-58].map(dy=>[h.x,h.y+dy])),font=Math.min(Math.max(12,11/s),14/s),expanded=[this.hover,this.selection].some(q=>q?.kind==='hamlet'&&q.id===h.id),w=Math.max(c.measureText(h.name).width,expanded?c.measureText(status).width:0)+20;c.fillStyle='#25382ce8';c.beginPath();c.roundRect(at[0]-w/2,at[1]-f*1.44,w,f*(expanded?3.5:2),f*.44);c.fill();c.fillStyle='#fff0c6';lettering(c,'fillText',h.name,...at);c.font=`${font}px Ager Serif, Palatino, Georgia`;c.fillStyle='#d5d9bb';if(expanded)lettering(c,'fillText',status,at[0],at[1]+f*1.4);}
+  for(const h of this.model.hamlets){c.textAlign='center';const f=Math.min(Math.max(18,14/s),24/s);c.font=`bold ${f}px Ager Serif, Palatino, Georgia`;const summary=hamletSummary(this.model,h),status=`${summary.holdings} holdings · ${summary.connected} on a farm track`,at=this.spot(c,h.name,[[0,65],[0,105],[0,-58],[-95,30],[95,30],[0,145],[0,-98],[-95,-30],[95,-30],[0,185],[0,-138],[-190,30],[190,30]].map(([dx,dy])=>[h.x+dx,h.y+dy])),font=Math.min(Math.max(12,11/s),14/s),expanded=[this.hover,this.selection].some(q=>q?.kind==='hamlet'&&q.id===h.id),w=Math.max(c.measureText(h.name).width,expanded?c.measureText(status).width:0)+20;c.fillStyle='#25382ce8';c.beginPath();c.roundRect(at[0]-w/2,at[1]-f*1.44,w,f*(expanded?3.5:2),f*.44);c.fill();c.fillStyle='#fff0c6';lettering(c,'fillText',h.name,...at);c.font=`${font}px Ager Serif, Palatino, Georgia`;c.fillStyle='#d5d9bb';if(expanded)lettering(c,'fillText',status,at[0],at[1]+f*1.4);}
   c.restore();
   c.textAlign='left';if(this.width>850&&!this.world.settlement?.world?.threats.length){c.font='600 19px "Ager Serif", Palatino, Georgia, serif';const room=this.width/2-190-92-28,full=`${this.model.region.name} · ${this.model.region.season}`,t=c.measureText(full).width<=room?full:this.model.region.name;const tw=c.measureText(t).width;if(tw<=room){c.fillStyle='#1f1813cc';c.beginPath();c.roundRect(92,96,tw+28,34,17);c.fill();c.fillStyle='#f0d38c';c.fillText(t,106,119);}}
  }

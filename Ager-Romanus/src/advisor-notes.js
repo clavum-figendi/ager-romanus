@@ -1,5 +1,6 @@
 // Advisors' reading of the town: each note interprets live figures with the rule behind
 // them and points at the screen where the player can act. Read-only presentation.
+import { tally } from './number-words.js';
 import { officeAdvice } from './office-advice.js';
 import { getBuildings } from './content.js';
 import { cropOutlook } from './climate.js';
@@ -12,7 +13,7 @@ import { talk } from './polity/regard.js';
 import { PURPOSES } from './polity/purposes.js';
 import { dayLabel } from './view.js';
 
-const months = n => (n >= 24 ? `${Math.floor(n / 12)} years` : `${n} month${n === 1 ? '' : 's'}`);
+const months = n => (n >= 24 ? `${tally(Math.floor(n / 12), 'years')}` : `${n} month${n === 1 ? '' : 's'}`);
 
 const TONES = { bad: 0, warn: 1, good: 2 }, ranked = notes => notes.sort((a, b) => TONES[a.tone] - TONES[b.tone]);
 /** Under a constitution nobody orders bread or money out alone: the notes say what is wrong and which decree would mend it. */
@@ -42,18 +43,18 @@ export function advisorNotes(w) {
   if (w.price > 180) add('bad', 'amphora', 'Grain is dear', `Market grain costs ${(w.price / 100).toFixed(2)} times its usual price. Poor households cannot afford a full ration and borrow; a public distribution or imports bring the price down.`, { panel: 'economy', label: 'Distribute' });
   else if (w.price > 130) add('warn', 'amphora', 'Grain prices are rising', `Grain sells at ${(w.price / 100).toFixed(2)} times the usual price, set by private stocks against the town’s demand. The poorest households feel it first.`, { panel: 'people', label: 'Households' });
   const crop = w.content.crops?.grain, untilHarvest = crop ? (harvestDayOf(w, crop, 'grain') - (w.day % 360) + 360) % 360 || 360 : null;
-  if (untilHarvest !== null && (w.weather === 'dry' || (!w.settlement && w.harvestForecast < 85))) add('warn', 'drought', 'A poor harvest is coming', `Farmers expect ${cropOutlook(w)}% of the crop this country usually gives, in ${untilHarvest} days. Prices will rise; import or conserve early while neighbours still have grain to sell.`, { panel: 'economy', label: 'Grain outlook' });
+  if (untilHarvest !== null && (w.weather === 'dry' || (!w.settlement && w.harvestForecast < 85))) add('warn', 'drought', 'A poor harvest is coming', `Farmers expect ${cropOutlook(w)}% of the crop this country usually gives, in ${tally(untilHarvest, 'days')}. Prices will rise; import or conserve early while neighbours still have grain to sell.`, { panel: 'economy', label: 'Grain outlook' });
 
   const covered = Math.floor(w.treasury / upkeep);
-  if (covered < 3) add('bad', 'coin', 'Upkeep will soon go unpaid', `Upkeep is ${upkeep} coins a month (8 base, 3 for each public work, 1 per 8 street parcels). The treasury covers ${months(covered)}; unpaid, every work loses 2% condition a month and closes at 25%.`, { panel: 'economy', label: 'Accounts' });
-  else if (covered < 12) add('warn', 'coin', 'Watch the treasury', `The treasury covers ${months(covered)} of upkeep at ${upkeep} coins a month. New works each add 3 coins; taxes and fees must keep pace.`, { panel: 'economy', label: 'Accounts' });
+  if (covered < 3) add('bad', 'coin', 'Upkeep will soon go unpaid', `Upkeep is ${tally(upkeep, 'coins')} a month (8 base, 3 for each public work, 1 per 8 street parcels). The treasury covers ${months(covered)}; unpaid, every work loses 2% condition a month and closes at 25%.`, { panel: 'economy', label: 'Accounts' });
+  else if (covered < 12) add('warn', 'coin', 'Watch the treasury', `The treasury covers ${months(covered)} of upkeep at ${tally(upkeep, 'coins')} a month. New works each add 3 coins; taxes and fees must keep pace.`, { panel: 'economy', label: 'Accounts' });
 
-  if (w.population > w.housing) add('warn', 'housing', 'The town is overcrowded', `${w.population.toLocaleString('en')} people share room for ${w.housing.toLocaleString('en')}. ${roomAdvice(w)}`, { overlay: 'access', label: 'Street access' });
+  if (w.population > w.housing) add('warn', 'housing', 'The town is overcrowded', `${tally(w.population.toLocaleString('en'), 'people')} share room for ${w.housing.toLocaleString('en')}. ${roomAdvice(w)}`, { overlay: 'access', label: 'Street access' });
   else if (w.housing - w.population < w.population / 20) add('warn', 'housing', 'Little room to grow', `Only ${(w.housing - w.population).toLocaleString('en')} places are free. ${roomAdvice(w)}`, { overlay: 'access', label: 'Street access' });
 
   // The comitia at Rome: an invitation to act while the voters have not yet left.
   const comitia = w.governance?.comitia;
-  if (comitia?.status === 'announced' && !comitia.funded) add('warn', 'laurel', 'Comitia called at Rome', `Roman citizens set out for the consular elections in ${comitia.depart - w.day} days. Paying the poorer voters' journey sends half as many again; if the town's voters carry enough weight, the new consuls lighten its dilectus.`, { command: 'comitia', label: `Pay the journey · ${COMITIA_COST} coins` });
+  if (comitia?.status === 'announced' && !comitia.funded) add('warn', 'laurel', 'Comitia called at Rome', `Roman citizens set out for the consular elections in ${tally(comitia.depart - w.day, 'days')}. Paying the poorer voters' journey sends half as many again; if the town's voters carry enough weight, the new consuls lighten its dilectus.`, { command: 'comitia', label: `Pay the journey · ${tally(COMITIA_COST, 'coins')}` });
 
   const health = Math.round(w.cohorts.reduce((s, c) => s + c.health * c.count, 0) / Math.max(1, w.cohorts.reduce((s, c) => s + c.count, 0)));
   const wells = publicWorks.filter(t => ['well', 'cistern'].includes(role(t)) && t.building.condition >= 25).length;

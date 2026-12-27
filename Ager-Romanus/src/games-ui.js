@@ -1,4 +1,5 @@
 // Giving the games: the programme, the purse, the benches, and then the race itself or an afternoon at the play.
+import { tally } from './number-words.js';
 import { GAMES_ORDER, PALM_ORDER, SHOWS, GRANT, BREAD, gamesQuote, gamesIssue, gamesDuty, palms, hasGames } from './games.js';
 import { runRace, teamCards } from './race-ui.js';
 import { runPlay } from './play-ui.js';
@@ -25,7 +26,7 @@ export function gamesLink(w) {
 export function gamesCard(w) {
   if (!hasGames(w)) return '';
   const duty = gamesDuty(w), won = palms(w);
-  return `<section class="stage-invite"><img src="${POSTERS.circus}" alt=""><div><h3>The games</h3><p>${duty ? duty.given ? 'You have given your games this term.' : `Your office owes the town a show for Jupiter, Juno and Minerva within ${Math.max(0, duty.due - w.day)} days.` : w.constitution && w.authority.spend ? 'Nobody requires them of you here. A magistrate who gives them pays most of it himself, and is remembered for it.' : 'Only the magistrate in office gives the games.'}${won ? ` Your colours have won ${won === 1 ? 'one palm' : won + ' palms'}.` : ''}</p>
+  return `<section class="stage-invite"><img src="${POSTERS.circus}" alt=""><div><h3>The games</h3><p>${duty ? duty.given ? 'You have given your games this term.' : `Your office owes the town a show for Jupiter, Juno and Minerva within ${tally(Math.max(0, duty.due - w.day), 'days')}.` : w.constitution && w.authority.spend ? 'Nobody requires them of you here. A magistrate who gives them pays most of it himself, and is remembered for it.' : 'Only the magistrate in office gives the games.'}${won ? ` Your colours have won ${won === 1 ? 'one palm' : won + ' palms'}.` : ''}</p>
    ${w.authority.spend ? `<button class="act primary" data-action="games">${ico('quadriga', 24)}<span>Plan the games</span></button>` : ''}</div></section>`;
 }
 function dialog(name) {
@@ -39,10 +40,10 @@ export function showGames(w, { issue, settings, sound, onDone, host = null }) {
   const paint = () => {
     const q = gamesQuote(w, c), why = gamesIssue(w, c), duty = gamesDuty(w);
     d.innerHTML = `<header><div><p class="stage-kicker">Ludi · ${year(w)} BCE</p><h2>Give the games</h2></div><button class="stage-close" data-x aria-label="Close">${ico('close', 24)}</button></header>
-     <p class="lead">${duty && !duty.given ? `You owe the town a show within ${duty.due - w.day} days, before the vote. ` : ''}The charter is plain: your own purse opens first, and the town adds no more than ${GRANT} coins.</p>
+     <p class="lead">${duty && !duty.given ? `You owe the town a show within ${tally(duty.due - w.day, 'days')}, before the vote. ` : ''}The charter is plain: your own purse opens first, and the town adds no more than ${tally(GRANT, 'coins')}.</p>
      <div class="shows">${Object.entries(SHOWS).map(([id, s]) => `<label class="show"><input type="radio" name="show" value="${id}" ${id === c.show ? 'checked' : ''}><img src="${POSTERS[id]}" alt=""><span><b>${e(s.name)}</b><i>${e(s.latin)}</i><small>${e(s.text)}</small></span></label>`).join('')}</div>
      <div class="terms"><fieldset><legend>From your family’s purse</legend><div class="colours">${q.show.purses.map((p, i) => `<label class="chip"><input type="radio" name="purse" value="${i}" ${i === c.purse ? 'checked' : ''}><span>${n(p)}<small>${['What the law asks', 'A handsome show', 'They will talk for years'][i]}</small></span></label>`).join('')}</div></fieldset>
-      <fieldset><legend>And besides</legend><label class="check"><input type="checkbox" name="grant" ${c.grant ? 'checked' : ''}> ${GRANT} coins from the town</label><label class="check"><input type="checkbox" name="bread" ${c.bread ? 'checked' : ''}> Bread for the benches · ${BREAD} grain</label><small>Benches: ${q.timber} timber</small></fieldset></div>
+      <fieldset><legend>And besides</legend><label class="check"><input type="checkbox" name="grant" ${c.grant ? 'checked' : ''}> ${tally(GRANT, 'coins')} from the town</label><label class="check"><input type="checkbox" name="bread" ${c.bread ? 'checked' : ''}> Bread for the benches · ${BREAD} grain</label><small>Benches: ${q.timber} timber</small></fieldset></div>
      ${c.show === 'circus' ? `<div class="stable"><fieldset><legend>Your horses</legend>${teamCards(race.team)}</fieldset><fieldset><legend>Your colour</legend><div class="colours">${COLOURS.map(([name, hue], i) => `<label class="colour"><input type="radio" name="colour" value="${i}" ${i === race.colour ? 'checked' : ''}><span style="--hue:${hue}">${name}</span></label>`).join('')}</div>
       <legend>The distance</legend><div class="colours">${[[3, 'Three circuits'], [7, 'Seven, as at Rome']].map(([l, t]) => `<label class="colour"><input type="radio" name="laps" value="${l}" ${l === race.laps ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div></fieldset></div>` : ''}
      <p class="worth">${[['Households', q.people], ['Council', q.council], ['Priests', q.gods]].map(([t, v]) => `<span>${t} <b>${signed(v)}</b></span>`).join('')}${c.show === 'circus' ? '<span>A win <b>+4</b> households</span>' : ''}</p>

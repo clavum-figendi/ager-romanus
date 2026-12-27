@@ -1,3 +1,4 @@
+import { tally } from './number-words.js';
 import {deadlineCost} from './civic-costs.js';
 // The town at a glance: monthly trend lines, what wants the magistrate now, the years of the town on one strip, the
 // chapters of its history with a verdict on the house and the colony, and which numbers a decision moved.
@@ -41,18 +42,18 @@ export const trendStrip = (series, governed) => `<div class="trend-strip">${TREN
 /** Items that need an answer, most urgent first: [icon, title, detail, button attributes, tone]. `tips` are the advisers' notes. */
 export function needsNow(w, tips = []) {
   const out = [], s = w.settlement, threat = s?.world?.threats?.[0], vote = w.governance?.comitia, realm = s?.realm;
-  if (threat) out.push(['shield', `${threat.kind[0].toUpperCase() + threat.kind.slice(1)}, ${threat.strength} strong`, `${Math.max(0, threat.arrives - w.day)} days away. Send men out, muster, shelter or pay.`, 'data-panel="realm:arms"', 'urgent']);
+  if (threat) out.push(['shield', `${threat.kind[0].toUpperCase() + threat.kind.slice(1)}, ${threat.strength} strong`, `${tally(Math.max(0, threat.arrives - w.day), 'days')} away. Send men out, muster, shelter or pay.`, 'data-panel="realm:arms"', 'urgent']);
   for (const d of w.decisions.slice(0,4)) {
     const cost = deadlineCost(w,d);
-    const deadline = d.expires ? `Answer within ${Math.max(0,d.expires-w.day)} days.` : 'Waiting for your answer.';
-    out.push(['petition', d.title, deadline+(cost ? ` Delay can cost up to ${cost} coins.` : ''), 'data-panel="council"', d.kind === 'threat' ? 'urgent' : '']);
+    const deadline = d.expires ? `Answer within ${tally(Math.max(0,d.expires-w.day), 'days')}.` : 'Waiting for your answer.';
+    out.push(['petition', d.title, deadline+(cost ? ` Delay can cost up to ${tally(cost, 'coins')}.` : ''), 'data-panel="council"', d.kind === 'threat' ? 'urgent' : '']);
   }
-  if (vote?.status === 'announced') out.push(['rome', 'Comitia at Rome', `Voters leave in ${Math.max(0, vote.depart - w.day)} days. Pay the journey of poorer citizens?`, 'data-panel="society"', '']);
+  if (vote?.status === 'announced') out.push(['rome', 'Comitia at Rome', `Voters leave in ${tally(Math.max(0, vote.depart - w.day), 'days')}. Pay the journey of poorer citizens?`, 'data-panel="society"', '']);
   const poll = w.constitution && nextPoll(w);
-  if (poll && poll.day - w.day <= 45) out.push(['laurel', 'The town votes', `For ${titleIn(w, poll.office)}, in ${Math.max(0, poll.day - w.day)} days. Friends bring men to the vote.`, 'data-panel="government"', '']);
+  if (poll && poll.day - w.day <= 45) out.push(['laurel', 'The town votes', `For ${titleIn(w, poll.office)}, in ${tally(Math.max(0, poll.day - w.day), 'days')}. Friends bring men to the vote.`, 'data-panel="government"', '']);
   const seat = !w.constitution && w.society?.offices?.find(o => o.id === w.society.primaryOffice), toVote = seat ? seat.nextElection - w.day : Infinity;
-  if (toVote <= 45) out.push(['laurel', 'The town votes', `Election in ${Math.max(0, toVote)} days. Platform and patronage win votes.`, 'data-panel="society"', '']);
-  if (realm?.vow && realm.vow.due - w.day <= 45) out.push(['vow', 'A vow falls due', `Pay it within ${Math.max(0, realm.vow.due - w.day)} days or the priests turn.`, 'data-panel="realm:gods"', 'urgent']);
+  if (toVote <= 45) out.push(['laurel', 'The town votes', `Election in ${tally(Math.max(0, toVote), 'days')}. Platform and patronage win votes.`, 'data-panel="society"', '']);
+  if (realm?.vow && realm.vow.due - w.day <= 45) out.push(['vow', 'A vow falls due', `Pay it within ${tally(Math.max(0, realm.vow.due - w.day), 'days')} or the priests turn.`, 'data-panel="realm:gods"', 'urgent']);
   const worn = w.map.tiles.filter(t => t.owner !== 'private' && t.building?.progress === 100 && (t.building.condition ?? 100) < 40).length;
   if (worn) out.push(['timber', `${worn} public work${worn > 1 ? 's' : ''} in disrepair`, 'Below 40% condition they work badly; repairs cost timber and stone.', 'data-panel="advisors"', '']);
   for (const t of tips) if (!out.some(o => o[1] === t.title) && t.key !== 'petitions') out.push([t.icon, t.title, t.text, t.tool ? `data-tool="${t.tool}"` : `data-panel="${t.panel}"`, '']);
@@ -84,15 +85,15 @@ export function verdict(w) {
   const start = w.living?.years?.[0]?.startPopulation ?? w.stats?.populationHistory?.[0]?.count ?? w.population, st = standing(w).score, repelled = w.settlement?.world?.repelled ?? 0;
   const colonyScore = Math.min(100, Math.round(st * .6 + Math.max(0, Math.min(25, (w.population - start) / Math.max(1, start) * 100)) + Math.min(15, repelled * 5)));
   return {
-    house: { score: houseScore, grade: grade(houseScore, w), lines: [w.constitution ? `${years} office${years === 1 ? '' : 's'} held by men of the family` : `${years} year${years === 1 ? '' : 's'} in the town’s magistracy`, `${served} ${served === 1 ? 'man' : 'men'} who served with the legions`, `${men} ${men === 1 ? 'man' : 'men'} of the name living`, `${n(fam?.wealth ?? 0)} coins in the family chest`] },
-    colony: { score: colonyScore, grade: grade(colonyScore, w), lines: [`${n(w.population)} residents (from ${n(start)})`, `Standing ${st} of 100`, `${repelled} raid${repelled === 1 ? '' : 's'} driven off`, `${foodSummary(w)}% of households fed`] },
+    house: { score: houseScore, grade: grade(houseScore, w), lines: [w.constitution ? `${years} office${years === 1 ? '' : 's'} held by men of the family` : `${years} year${years === 1 ? '' : 's'} in the town’s magistracy`, `${served} ${served === 1 ? 'man' : 'men'} who served with the legions`, `${men} ${men === 1 ? 'man' : 'men'} of the name living`, `${tally(n(fam?.wealth ?? 0), 'coins')} in the family chest`] },
+    colony: { score: colonyScore, grade: grade(colonyScore, w), lines: [`${tally(n(w.population), 'residents')} (from ${n(start)})`, `Standing ${st} of 100`, `${repelled} raid${repelled === 1 ? '' : 's'} driven off`, `${foodSummary(w)}% of households fed`] },
   };
 }
 export function chapterHTML(w) {
   const list = chapters(w), v = verdict(w), now = list.find(c => c.current);
   const bar = score => `<div class="verdict-bar"><span style="width:${score}%"></span><b>${score} / 100</b></div>`;
   return `<section class="chapters"><h4>${ico('chronicle', 20)}The story of the town</h4><ol class="chapter-line">${list.map(c => `<li class="${c.current ? 'now' : c.done ? 'done' : ''}"><b>${c.from} BCE</b><span>${e(c.name)}</span></li>`).join('')}</ol>
-   ${now ? `<p class="small">Now: <strong>${e(now.name)}</strong>${now.to ? `, until ${now.to} BCE (${yearOf(w) - now.to} years)` : ''}.</p>` : ''}
+   ${now ? `<p class="small">Now: <strong>${e(now.name)}</strong>${now.to ? `, until ${now.to} BCE (${tally(yearOf(w) - now.to, 'years')})` : ''}.</p>` : ''}
    <div class="town-verdict"><div><h5>${ico('domus', 18)}Your house: ${e(v.house.grade)}</h5>${bar(v.house.score)}<ul>${v.house.lines.map(l => `<li>${e(l)}</li>`).join('')}</ul></div><div><h5>${ico('city', 18)}The town: ${e(v.colony.grade)}</h5>${bar(v.colony.score)}<ul>${v.colony.lines.map(l => `<li>${e(l)}</li>`).join('')}</ul></div></div></section>`;
 }
 
@@ -157,7 +158,7 @@ export function rivalsHTML(w, colleague) {
   if (!rivals.length) return '';
   return `<section class="rivals"><h4>${ico('council', 20)}Who stands against you</h4>${colleague ? `<p class="small">The town elects two magistrates with the same powers. ${outOfOffice(w) ? `<strong>${e(colleague.name)}</strong> sits beside the holder` : `Your colleague is <strong>${e(colleague.name)}</strong>${colleague.appeal.people >= 60 && !allied.has(colleague.id) ? ', who will veto a steep rise in the assessment' : ''}`}.</p>` : ''}<div class="rival-cards">${rivals.map(a => {
     const [first, second] = Object.entries(a.appeal).sort((x, y) => y[1] - x[1]).map(([k]) => k), lean = first, [banner, programme] = PROGRAMMES[`${first}-${second}`], last = w.events.find(ev => ev.title.includes(a.name) || ev.text?.includes(a.name.split(' ').slice(0, 2).join(' ')));
-    return `<article class="rival ${lean}">${faceOf(w, a.id) || `<span class="medal" aria-hidden="true">${initials(a.name)}</span>`}<div><strong>${e(a.name)}</strong>${colleague?.id === a.id ? '<b class="tag">Colleague</b>' : ''}${allied.has(a.id) ? '<b class="tag ally">Allied by marriage</b>' : ''}<small>${e(banner)}: ${e(programme)}</small><small>${votes.has(a.id) ? `${n(votes.get(a.id))} votes at the last poll` : poll ? 'Did not stand at the last poll' : 'No poll held yet'}</small>${last ? `<small class="lately">Lately: ${e(last.title)}</small>` : ''}</div></article>`;
+    return `<article class="rival ${lean}">${faceOf(w, a.id) || `<span class="medal" aria-hidden="true">${initials(a.name)}</span>`}<div><strong>${e(a.name)}</strong>${colleague?.id === a.id ? '<b class="tag">Colleague</b>' : ''}${allied.has(a.id) ? '<b class="tag ally">Allied by marriage</b>' : ''}<small>${e(banner)}: ${e(programme)}</small><small>${votes.has(a.id) ? `${tally(n(votes.get(a.id)), 'votes')} at the last poll` : poll ? 'Did not stand at the last poll' : 'No poll held yet'}</small>${last ? `<small class="lately">Lately: ${e(last.title)}</small>` : ''}</div></article>`;
   }).join('')}</div></section>`;
 }
 

@@ -2,6 +2,7 @@
 // where to act. A reference is a kind and a key, “office:quaestor”, “bar:name”, “refusal:NO_TIME”. Whatever depends on
 // the town is read from its record; what is written here holds for every town. The “Why?” marks, “Your position”, the
 // guide and How to play all open the same entries, and a test asks that nothing on a page is without one.
+import { tally } from '../number-words.js';
 import { AFFAIRS, AFFAIR_NAMES, affairs, bodyDef, holdersOf, isOffice, nameOf, officeDef, phaseOf, recordOf, rights, theTitle, titleIn, titleOf, withArticle, you } from './state.js';
 import { upper } from '../kernel.js';
 import { PURPOSES } from './purposes.js';
@@ -22,7 +23,7 @@ const OFFICES = Object.freeze({
   prefect: 'Sent to judge or govern in somebody else’s place.', founders: 'Those who lead the colonists out and give the town its first law.', secretary: 'Keeps the city’s tablets.',
 });
 const FILLED = Object.freeze({ appointment: 'appointed', election: 'elected', 'co-option': 'taken in', hire: 'hired', meeting: 'chosen in a meeting', founder: 'named at the founding' });
-const lasts = t => ({ task: 'until the task is done', years: t.years === 1 ? 'for one year' : `for ${t.years} years`, every: 'every fifth year, for eighteen months', life: 'for life', pleasure: 'until whoever sent him calls him back' })[t.kind];
+const lasts = t => ({ task: 'until the task is done', years: t.years === 1 ? 'for one year' : `for ${tally(t.years, 'years')}`, every: 'every fifth year, for eighteen months', life: 'for life', pleasure: 'until whoever sent him calls him back' })[t.kind];
 const touching = (w, id, key) => AFFAIRS.filter(a => affairs(w)[a][key].includes(id)).map(a => AFFAIR_NAMES[a].toLowerCase());
 const deeds = (w, id) => [['brings forward', 'propose'], ['decides', 'decide'], ['carries out', 'carryOut'], ['may forbid', 'block']].map(([verb, key]) => [verb, touching(w, id, key)]).filter(([, xs]) => xs.length).map(([verb, xs]) => `${verb}: ${list(xs, 'and')}`).join('. ').replace(/(^|\. )(\w)/g, (_, a, b) => a + b.toUpperCase());
 function office(w, id) {
@@ -49,7 +50,7 @@ function affair(w, id) {
 const wants = p => { const fond = Object.entries(p.wanted).filter(([, n]) => n >= 10).map(([k]) => INTERESTS[k]), sour = Object.entries(p.wanted).filter(([, n]) => n <= -8).map(([k]) => INTERESTS[k]); return `${fond.length ? `${upper(list(fond, 'and'))} would thank you.` : 'Nobody would cheer.'}${sour.length ? ` ${upper(list(sour, 'and'))} would not.` : ''}`; };
 function decree(w, id) {
   const p = Object.hasOwn(PURPOSES, id) ? PURPOSES[id] : null; if (!p) return null; const a = affairs(w)[p.affair];
-  return e(p.name, `${p.text}${p.budget ? ` About ${p.budget} coins.` : ''}${p.grain ? ` About ${p.grain} grain.` : ''}`, wants(p), a.decide.length ? `${upper(said(w, a.propose))} may bring it, and ${list(a.decide.map(x => theTitle(w, x)), 'and')} must agree. It is in force until its day has come or its money is spent.` : 'Nobody in this town can decree it.', 'government', 'Who decides');
+  return e(p.name, `${p.text}${p.budget ? ` About ${tally(p.budget, 'coins')}.` : ''}${p.grain ? ` About ${p.grain} grain.` : ''}`, wants(p), a.decide.length ? `${upper(said(w, a.propose))} may bring it, and ${list(a.decide.map(x => theTitle(w, x)), 'and')} must agree. It is in force until its day has come or its money is spent.` : 'Nobody in this town can decree it.', 'government', 'Who decides');
 }
 /** Matters of the older modules, by what they are about. */
 const PETITION = 'Somebody has come with a request, and somebody has to answer it.';

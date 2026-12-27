@@ -1,4 +1,6 @@
+import { tally } from './number-words.js';
 import scene from './signal-art.js';
+import {askInstead,paidFrom,refusal} from './ask-instead.js';
 import {sight,signalIssue,network,rankedSites,signals,warned} from './signals.js';
 import {drawSignalMap} from './signal-map.js';
 import {loadCanvasArt} from './city-sprites.js';
@@ -14,7 +16,7 @@ export function openSignals(body,w,state,issue,town){
   const dist=r=>{const t=m.tiles[r.tile];return (t.x-focus.x)**2+(t.y-focus.y)**2;};
   rank.sort((a,b)=>Number(priority.has(b))-Number(priority.has(a))||(!priority.size?dist(a)-dist(b):0));
  }
- const site=m.tiles[state.tile??rank[0]?.tile],why=signalIssue(w,site,net);
+ const site=m.tiles[state.tile??rank[0]?.tile],post=site&&{type:'signal',tile:site.id},shut=signalIssue(w,site,net)||(post?refusal(w,post):'');
  const allowed=site&&!net.posts.includes(site)&&rank.some(r=>r.tile===site.id);
  const preview=allowed?network(w,site):net;
  const extra=preview.fields.filter(f=>preview.estates.has(f.estateId)&&!net.estates.has(f.estateId));
@@ -32,14 +34,14 @@ export function openSignals(body,w,state,issue,town){
  </div>
  <div class="fo-detail">
  <small>${site?'Post '+whereabouts(m,site)+' · height '+site.elevation:'Signal watch'} · ${net.posts.length}/3 posts</small>
- <h3>${net.estates.size} → ${preview.estates.size} estates</h3>
+ <h3>${net.estates.size} → ${tally(preview.estates.size, 'estates')}</h3>
  <label class="sf-choice">Priority<select data-focus><option value="">All estates</option>${net.fields.map(f=>`<option value="${f.estateId}" ${focus===f?'selected':''}>${e(w.estates[f.estateId].name)} · ${net.estates.has(f.estateId)?'linked':'exposed'}</option>`).join('')}</select></label>
  ${focus?`<small>${preview.estates.has(focus.estateId)?'In sight of the network.':'Beyond this view. Try a relay closer to the estate.'}</small>`:''}
  <div class="fo-facts"><span>Town · <b>${preview.town?'warned':'exposed'}</b></span>${net.ports.length?'<span>Landing · <b>'+(preview.coast?'warned':'exposed')+'</b></span>':''}</div>
  ${!full?`<p>${w.options.information==='strict'?'Newly covered · '+extra.length+' estates':'Newly covered stores · <b>'+num(grain)+' grain</b>'}</p>
  <div class="fo-orders"><button data-cycle="-1" aria-label="Previous post">‹</button><button data-best>Best site</button><button data-cycle="1" aria-label="Next post">›</button>${site?'<button data-tile="'+site.id+'">Show on the map</button>':''}</div>
- <button class="fo-job" data-light ${why?'disabled':''}><b>Post lookouts</b><strong>180 days</strong><small>${e(why||'72 coins · 6 timber')}</small></button>`:''}
- ${signals(w).map(p=>{const t=m.tiles[p.data.tile];return `<div class="fo-orders"><button data-tile="${t.id}">Post ${whereabouts(m,t)}</button> ${net.live.includes(t)?'Linked':'Cut off'} · ${p.day-w.day} days left</div>`;}).join('')}
+ <button class="fo-job" data-light ${shut?'disabled':''}><b>Post lookouts</b><strong>180 days</strong><small>${e(shut||['72 coins · 6 timber',paidFrom(w,post)].filter(Boolean).join(' · '))}</small></button>${post?askInstead(w,post):''}`:''}
+ ${signals(w).map(p=>{const t=m.tiles[p.data.tile];return `<div class="fo-orders"><button data-tile="${t.id}">Post ${whereabouts(m,t)}</button> ${net.live.includes(t)?'Linked':'Cut off'} · ${tally(p.day-w.day, 'days')} left</div>`;}).join('')}
  <p>A warning adds <b>12 strength</b> to a responding force before morale and formation. If an estate falls, workers hide half the exposed grain.</p>
  <details><summary>How to read the hills</summary><p>Post on vacant public land or a tower within 30 parcels of the forum or a linked fire. Ridges, trees and buildings can block the signal. Towers see higher. A broken relay cuts off stations beyond it.</p><p>Watch estates and landings within 18 parcels in sight. A linked fire at least six parcels from the forum warns the town. Off-map villages are beyond reach. Polybius describes fire signals in Histories 10.43–47. Ranges, posts and effects here are reconstructions.</p></details>
  </div></div></section>`;

@@ -29,7 +29,8 @@ export function artModelFor(visual,id=0,culture='italic'){
  if(visual==='housing'){const houses=local?.housing??ROMAN_HOUSES;return houses[Math.abs(id|0)%houses.length];}
  if(local&&visual==='smithy')return local.workshop;
  if(local?.[visual])return local[visual];
- switch(visual){case 'farm':return 'rome_fc';case 'workshop':case 'smithy':return 'rome_workshop';case 'granary':return 'rome_storehouse';default:return null;}
+ // The Roman storehouse of the set is a builder's yard, with a treadwheel crane, cut stone and timber: the granary is built of its own parts.
+ switch(visual){case 'farm':return 'rome_fc';case 'workshop':case 'smithy':return 'rome_workshop';default:return null;}
 }
 const vertex=`uniform vec3 sunDirection;varying vec2 atlasUV;varying vec2 contactUV;varying vec3 worldPoint;varying float daylight;
 attribute vec2 uv1;

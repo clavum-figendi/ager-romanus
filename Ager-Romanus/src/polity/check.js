@@ -1,3 +1,4 @@
+import { tally } from '../number-words.js';
 // What the constitution records mean, and the rules a JSON Schema cannot express. Pure: the engine, the build and
 // tools/check-constitutions.mjs all read them here, so there is one reading of a record.
 export const AFFAIRS = Object.freeze(['spend', 'works', 'lease', 'market', 'tax', 'coin', 'levy', 'alarm', 'foreign', 'justice', 'capital', 'elections', 'census', 'admission', 'rites']);
@@ -34,7 +35,7 @@ export function check({ sources, constitutions }) {
       const f = e.from; if (!f || f.basis !== 'sister') continue;
       const own = path.startsWith('/phases/municipium') || path === '/offices/board-of-four' ? 'municipium' : c.status, years = Math.abs(f.yearBCE - c.startBCE);
       if (f.status !== own) fault('sister-status', `${path} borrows from ${f.town}, a ${f.status}`);
-      if (years > SISTER_YEARS) fault('sister-date', `${path}: ${f.town} is ${years} years away`);
+      if (years > SISTER_YEARS) fault('sister-date', `${path}: ${f.town} is ${tally(years, 'years')} away`);
       if ((f.yearBCE > REFORM) !== (c.startBCE > REFORM)) fault('reform', `${path} borrows across ${REFORM} BCE`);
     }
     for (const [id, o] of Object.entries(c.offices)) {

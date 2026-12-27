@@ -1,5 +1,6 @@
 // How an affair runs: propose, decide, decree, carry out, block. The same steps serve you, your colleague and your rivals:
 // nothing here asks who the player is.
+import { tally } from '../number-words.js';
 import { roll, upper } from '../kernel.js';
 import { civil, dayText } from '../civil-calendar.js';
 import { comitial } from '../house.js';
@@ -40,7 +41,7 @@ export function proposalIssue(w, person, { purpose, budget, limit, fund }) {
 export function propose(w, person, { purpose, budget, limit, days, place = null, caseId = null, fund = 'public' }, ctx) {
   const p = PURPOSES[purpose], m = { id: gov(w).nextMotion++, affair: p.affair, proposer: person, terms: { purpose, place, limit, used: 0 }, fund, budget, days, at: 0, day: w.day + 1, caseId, pledges: {} };
   gov(w).motions.push(m); drop(gov(w).motions, 24, () => true);
-  if (person === you(w)) ctx.report('politics', `You propose: ${p.name.toLowerCase()}`, `${p.text} ${budget ? `${budget} coins. ` : ''}${limit ? `${limit} grain. ` : ''}It goes to ${whoDecides(w, p.affair)}.`);
+  if (person === you(w)) ctx.report('politics', `You propose: ${p.name.toLowerCase()}`, `${p.text} ${budget ? `${tally(budget, 'coins')}. ` : ''}${limit ? `${limit} grain. ` : ''}It goes to ${whoDecides(w, p.affair)}.`);
   step(w, m, ctx); if (person === you(w) && gov(w).motions.includes(m)) putForward(w, m, forecast(w, m)); return m;
 }
 /** Those who may bring an affair before the ones who decide it, and are in town: holders first, then the council where it has the right. */
@@ -109,7 +110,7 @@ function decree(w, m, ctx) {
   const who = affairs(w)[affair].carryOut.map(x => theTitle(w, x)).join(' or ');
   log(w, proposer, affair, terms.purpose);
   if (yours(w, m)) { deed(w, `${p.name}: it was decreed because you ${proposer === you(w) ? 'brought it' : 'had it brought'}.`, true, 6 + budget / 60); const last = affairs(w)[affair].decide.at(-1); voted(w, m, { passed: true, result: m.last ?? null, judge: isOffice(w, last) ? actorFor(w, [last]) ?? last : last, voices: m.last ? m.voices : inTheStreet(w, m) }); }
-  if (proposer === you(w) || rights(w, you(w), affair).carry) ctx.report('politics', `Decreed: ${p.name.toLowerCase()}`, `${budget ? `Up to ${budget} coins` : 'No money'}${terms.limit ? ` and ${terms.limit} grain` : ''}, until ${dayText(w, d.until)}.${who ? ` It is for ${who} to carry out.` : ''}${m.last ? ` ${m.last.for} for, ${m.last.against} against.` : ''}`, 'significant');
+  if (proposer === you(w) || rights(w, you(w), affair).carry) ctx.report('politics', `Decreed: ${p.name.toLowerCase()}`, `${budget ? `Up to ${tally(budget, 'coins')}` : 'No money'}${terms.limit ? ` and ${terms.limit} grain` : ''}, until ${dayText(w, d.until)}.${who ? ` It is for ${who} to carry out.` : ''}${m.last ? ` ${m.last.for} for, ${m.last.against} against.` : ''}`, 'significant');
   return d;
 }
 /** What a holder has done in office, newest last: his first three decisions are what a rival is judged by. */
@@ -284,7 +285,7 @@ export function gate(w, person, c, core, ctx) {
   const look = contractable(w, c, d) ? () => supplied(w, c.building, core) : core, issue = empowered(w, chest ? look : () => within(w, funds.coins, d?.terms.limit ? funds.grain : ['release', 'society.charity'].includes(c.type) ? 0 : w.grain, look));
   if (!issue) return { ok: true, decree: d, family: false };
   // The chest could pay, the decree does not allow it.
-  if (!chest && empowered(w, look) === null) return no(d ? 'OVER_BUDGET' : 'NO_DECREE', d ? `The decree has ${funds.coins} coins${d.terms.limit ? ` and ${funds.grain} grain` : ''} left. Ask ${whoDecides(w, affair)} for more.` : `Public money needs a decree. ${upper(whoDecides(w, 'spend'))} must agree to it first.`);
+  if (!chest && empowered(w, look) === null) return no(d ? 'OVER_BUDGET' : 'NO_DECREE', d ? `The decree has ${tally(funds.coins, 'coins')}${d.terms.limit ? ` and ${funds.grain} grain` : ''} left. Ask ${whoDecides(w, affair)} for more.` : `Public money needs a decree. ${upper(whoDecides(w, 'spend'))} must agree to it first.`);
   return issue;
 }
 /** Business that goes on while a man is on the road. */

@@ -1,6 +1,7 @@
 // The senate hears whom it likes, when it likes. An envoy needs letters from his town, a friend to name him, a
 // magistrate who puts him on the list, and a day when the fathers meet. He may be heard, sent on to a commander, or go
 // home unanswered. The waiting and the odds are invented; the steps are general knowledge.
+import { tally } from '../number-words.js';
 import { roll } from '../kernel.js';
 import { comitial } from '../house.js';
 import { halveService } from '../republican-governance.js';
@@ -17,7 +18,7 @@ export const askIssue = w => w.constitution.audience?.state === 'waiting' ? 'You
 export function ask(w) {
   const f = sponsor(w), wait = 2 + roll(w, 'convene', w.day, 14) + (yearNow(w) <= 218 && yearNow(w) >= 201 ? 5 : 0) - Math.trunc(f.favour / 25);
   w.constitution.audience = { asked: w.day, sponsor: f.name, meets: Math.min(w.day + LONGEST - 5, meeting(w, w.day + Math.max(2, wait))), state: 'waiting', want: null };
-  return `${f.name} has put your name before the praetor. The fathers next sit on business like yours in about ${w.constitution.audience.meets - w.day} days. You take a room near the Forum Holitorium.`;
+  return `${f.name} has put your name before the praetor. The fathers next sit on business like yours in about ${tally(w.constitution.audience.meets - w.day, 'days')}. You take a room near the Forum Holitorium.`;
 }
 export const waiting = w => w.constitution.audience?.state === 'waiting';
 /** On the day itself. Your question is put, if you are still there. */

@@ -1,3 +1,4 @@
+import { tally } from './number-words.js';
 import {houseCapacity} from './settlement.js';
 import {harvestNeeded} from './district.js';
 import {gateDays} from './travellers.js';
@@ -67,7 +68,7 @@ export const ownerPlots = w => w.map.tiles.filter(t => t.owner === 'private' && 
 /** How this town can make more room, which depends on whether any owner has a plot left to build on. */
 export const roomAdvice = w => ownerPlots(w).length
   ? `Owners build on their own vacant plots once a street reaches them${w.content.scenarios[w.options.scenario].initial.settling ? ', one house a season, and faster when the town is nearly full. They buy the timber and stone from your stores.' : ' and the town is nearly full.'} Lay streets to those plots.`
-  : `No owner has a vacant plot left here. Room grows as houses do: water within 4 parcels and a market within 6 let a house be rebuilt for ${houseCapacity(w,2)} people instead of ${houseCapacity(w,1)}.`;
+  : `No owner has a vacant plot left here. Room grows as houses do: water within 4 parcels and a market within 6 let a house be rebuilt for ${tally(houseCapacity(w,2), 'people')} instead of ${houseCapacity(w,1)}.`;
 
 export function seasonalOutlook(w) {
   if (w.options.information === 'strict') return {};
@@ -80,7 +81,7 @@ export function seasonalOutlook(w) {
     const days = daysToSettlers(w), missing = settlerConditions(w).find(c => !c.met);
     const [label, reason] = missing ? [missing.label, missing.reason] : [`Settlers in ${days}d`, 'Conditions favour new settlers at the next quarter day'];
     outlook.population = label;
-    outlook.migration = `Migration in ${days} days if conditions allow · ${reason}`;
+    outlook.migration = `Migration in ${tally(days, 'days')} if conditions allow · ${reason}`;
   }
   return outlook;
 }

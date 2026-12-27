@@ -1,3 +1,4 @@
+import { tally } from './number-words.js';
 import {escapeHTML as e,whereabouts} from './view.js';
 import {getBuildings} from './content.js';
 import {newContracts} from './contracts.js';
@@ -20,7 +21,7 @@ function project(w,t,allocations){
 export function publicProjectsPanel(w){
  if(!newContracts(w))return '';
  const {allocations,remaining}=constructionAllocation(w),projects=w.map.tiles.filter(t=>t.owner==='public'&&t.building&&!t.building.private&&t.building.progress<100).sort((a,b)=>(b.building.priority??0)-(a.building.priority??0)||a.id-b.id);
- return `<section id="public-projects"><h3>Public works in progress</h3><p>Builders come from the same hands as the fields, the trades and the dilectus. Raise a project's priority to staff it first; a crew size caps how many it takes, it does not add workers. ${remaining} hands remain for other work.</p><p class="fine-print">Priority 0–10, crew up to 24. Festivals halt building. Crews are assigned each morning, so freed or returning workers join the next day.</p><p id="public-project-status" data-construction-status role="status" aria-live="polite"></p>${projects.map(t=>project(w,t,allocations)).join('')||'<p>No unfinished municipal works. Commission a building on public land from the construction catalogue.</p>'}</section>`;
+ return `<section id="public-projects"><h3>Public works in progress</h3><p>Builders come from the same hands as the fields, the trades and the dilectus. Raise a project's priority to staff it first; a crew size caps how many it takes, it does not add workers. ${tally(remaining, 'hands')} remain for other work.</p><p class="fine-print">Priority 0–10, crew up to 24. Festivals halt building. Crews are assigned each morning, so freed or returning workers join the next day.</p><p id="public-project-status" data-construction-status role="status" aria-live="polite"></p>${projects.map(t=>project(w,t,allocations)).join('')||'<p>No unfinished municipal works. Commission a building on public land from the construction catalogue.</p>'}</section>`;
 }
 export function publicProjectInspector(w,tile){
  const t=w.map.tiles[tile];

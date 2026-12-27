@@ -1,5 +1,6 @@
 // Grain that comes from elsewhere without being sent for. Private dealers follow the price: they bring what hungry towns
 // will pay for, by sea while the sea is open, by mule at any time and in small lots. An army feeds its own post.
+import { tally } from '../number-words.js';
 import { roll } from '../kernel.js';
 import { dayText } from '../civil-calendar.js';
 import { danger, harbourOf, monthOf, SEASON_DAYS, sailing } from '../seaways.js';
@@ -35,7 +36,7 @@ export function overseas(w, coins) {
   const unit = PORT_PRICE + from.days * FREIGHT, q = Math.min(HOLD, Math.floor(coins * 100 / unit)); return q < 60 ? null : { q, coins: Math.ceil(q * unit / 100), unit, days: 2 * from.days + 6, from: from.name, risk: Math.trunc(danger(w, from.port).percent / 2) };
 }
 /** The ship leaves with the town's money. */
-export function sendShip(w, plan, ctx) { w.constitution.afar.push({ q: plan.q, from: plan.from, sent: w.day, due: w.day + plan.days, risk: plan.risk }); ctx.report('region', `A ship goes to ${plan.from} for grain`, `${plan.q} measures for ${plan.coins} coins, if the sea allows it. She should be back in ${plan.days} days.`, 'significant'); }
+export function sendShip(w, plan, ctx) { w.constitution.afar.push({ q: plan.q, from: plan.from, sent: w.day, due: w.day + plan.days, risk: plan.risk }); ctx.report('region', `A ship goes to ${plan.from} for grain`, `${plan.q} measures for ${tally(plan.coins, 'coins')}, if the sea allows it. She should be back in ${tally(plan.days, 'days')}.`, 'significant'); }
 export function shipsDay(w, ctx) {
   const list = w.constitution.afar; if (!list.some(s => s.due <= w.day)) return;
   for (const s of list) if (s.due <= w.day) {

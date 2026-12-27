@@ -1,4 +1,5 @@
 // The government of a town as the simulation sees it: one place to begin it, one step a day, one gate for every order.
+import { tally } from '../number-words.js';
 import { clamp, roll, upper } from '../kernel.js';
 import { getBuildings, getContent } from '../content.js';
 import { imagined } from '../founding.js';
@@ -231,9 +232,9 @@ export const ORDERS = {
       if (!inTown(w, you(w))) return no('NOT_PRESENT', 'You are away from the town.');
       if (d.mend) return no('BLOCKED', 'The mason is still at the last one.');
       if (!t?.building || t.owner !== 'public' || t.building.progress < 100 || t.building.condition >= 100 || !works.includes(getBuildings(w)[t.building.type]?.role)) return no('BUILDING', 'There is nothing there that this decree could mend.');
-      return mendCost(w, t) > Math.min(left(d).coins, w.treasury) ? no('OVER_BUDGET', `The mason asks ${mendCost(w, t)} coins.`) : null;
+      return mendCost(w, t) > Math.min(left(d).coins, w.treasury) ? no('OVER_BUDGET', `The mason asks ${tally(mendCost(w, t), 'coins')}.`) : null;
     },
-    run(w, c, ctx) { const d = w.constitution.decrees.find(x => x.id === c.decree), t = w.map.tiles[c.tile]; mend(w, d, t); ctx.report('construction', `The mason goes to the ${getBuildings(w)[t.building.type].name.toLowerCase()}`, `He has ${mendDays(t)} days’ work there, he says, and he has said so before.`); },
+    run(w, c, ctx) { const d = w.constitution.decrees.find(x => x.id === c.decree), t = w.map.tiles[c.tile]; mend(w, d, t); ctx.report('construction', `The mason goes to the ${getBuildings(w)[t.building.type].name.toLowerCase()}`, `He has ${tally(mendDays(t), 'days')}’ work there, he says, and he has said so before.`); },
   },
   // What was decreed on your motion, and is yours to carry out: you see to it in person. `quantity` is the grain handed out from an open store.
   'polity.carry': {
@@ -252,7 +253,7 @@ export const ORDERS = {
       execute(w, d, you(w), { ...ctx, now: c.quantity || true });
       if (before === `${d.spent}/${d.terms.used}/${d.closed}/${w.constitution.contracts.length}`) ctx.report('politics', `${PURPOSES[d.terms.purpose].name}: nothing could be done today`, d.terms.purpose === 'purchase' ? 'No seller within reach has grain at a price the decree can bear.' : 'The site, the men or the money were wanting.');
       else if (d.terms.purpose === 'store') ctx.report('economy', 'Grain is handed out', `${c.quantity} measures from the open store. ${left(d).grain} more may be given under the decree.`);
-      else if (['relief', 'purchase', 'embassy', 'watch', 'treaty', 'strike', 'contingent'].includes(d.terms.purpose)) ctx.report('politics', `${PURPOSES[d.terms.purpose].name}: it is done`, `${d.spent ? `${d.spent} coins paid out.` : 'It cost the chest nothing.'}`);
+      else if (['relief', 'purchase', 'embassy', 'watch', 'treaty', 'strike', 'contingent'].includes(d.terms.purpose)) ctx.report('politics', `${PURPOSES[d.terms.purpose].name}: it is done`, `${d.spent ? `${tally(d.spent, 'coins')} paid out.` : 'It cost the chest nothing.'}`);
     },
   },
   'polity.vote': { syntax: c => keys(c, 3) && int(c.motion, 0, 1e9) && typeof c.yes === 'boolean', parts: () => 0, issue: (w, c) => { const m = w.constitution.motions.find(x => x.id === c.motion); return !m ? no('NOT_ASKED', 'It has been settled.') : !inTown(w, you(w)) ? no('NOT_PRESENT', 'A voice counts only where it is heard.') : !rights(w, you(w), m.affair).votes && !rights(w, you(w), m.affair).decides ? no('NO_OFFICE', `${upper(whoDecides(w, m.affair))} will settle this.`) : null; }, run(w, c) { w.constitution.motions.find(x => x.id === c.motion).pledges[you(w)] = c.yes ? 30 : -30; } },
@@ -273,7 +274,7 @@ export const ORDERS = {
     },
   },
   // Going to see a district takes days for the far ones; you know it afterwards.
-  'polity.inspect': { syntax: c => keys(c, 2) && int(c.district, 0, 15), parts: (w, c) => w.country[c.district] ? visitParts(w, w.country[c.district]) : 0, issue: (w, c) => !w.country[c.district] ? no('NOT_ASKED', 'There is no such place.') : !inTown(w, you(w)) ? no('NOT_PRESENT', 'You are away.') : null, run(w, c, ctx) { const d = w.country[c.district], harvest = reaping(w); d.lastSeen = w.day; d.mood = fit(d.mood + 3, 0, 100); seen(w, 'farmer', harvest ? 8 : 3); personOf(w, you(w)).skills.farming = fit(personOf(w, you(w)).skills.farming + 1, 0, 100); for (const p of w.people) if (p.unit - 4 === d.id) changeTie(p, HOUSE, harvest ? 10 : 6); ctx.report('agriculture', harvest ? `You go to the harvest at ${d.name}` : `You ride out to ${d.name}`, `${harvest ? 'You sleep in a barn and are up before the reapers. Two days, and not much of the first is spent sitting down. ' : ''}The old corn will last ${breadMonths(d) === 1 ? 'a month' : `${breadMonths(d)} months`}. ${d.debt ? `They owe ${d.debt}.` : 'They owe nothing.'}`); } },
+  'polity.inspect': { syntax: c => keys(c, 2) && int(c.district, 0, 15), parts: (w, c) => w.country[c.district] ? visitParts(w, w.country[c.district]) : 0, issue: (w, c) => !w.country[c.district] ? no('NOT_ASKED', 'There is no such place.') : !inTown(w, you(w)) ? no('NOT_PRESENT', 'You are away.') : null, run(w, c, ctx) { const d = w.country[c.district], harvest = reaping(w); d.lastSeen = w.day; d.mood = fit(d.mood + 3, 0, 100); seen(w, 'farmer', harvest ? 8 : 3); personOf(w, you(w)).skills.farming = fit(personOf(w, you(w)).skills.farming + 1, 0, 100); for (const p of w.people) if (p.unit - 4 === d.id) changeTie(p, HOUSE, harvest ? 10 : 6); ctx.report('agriculture', harvest ? `You go to the harvest at ${d.name}` : `You ride out to ${d.name}`, `${harvest ? 'You sleep in a barn and are up before the reapers. Two days, and not much of the first is spent sitting down. ' : ''}The old corn will last ${breadMonths(d) === 1 ? 'a month' : `${tally(breadMonths(d), 'months')}`}. ${d.debt ? `They owe ${d.debt}.` : 'They owe nothing.'}`); } },
   'polity.field': { ...FIELD_ORDER, syntax: c => FIELD_ORDER.syntax(c, keys, int), issue: (w, c) => FIELD_ORDER.issue(w, c, no) },
   'polity.estate': { ...ESTATE_ORDER, syntax: c => ESTATE_ORDER.syntax(c, keys, text), issue: (w, c) => ESTATE_ORDER.issue(w, c, no, purse(w)) },
   'polity.neighbour': { ...NEIGHBOUR_ORDER, syntax: c => NEIGHBOUR_ORDER.syntax(c, keys, int), issue: (w, c) => NEIGHBOUR_ORDER.issue(w, c, no, purse(w)) },

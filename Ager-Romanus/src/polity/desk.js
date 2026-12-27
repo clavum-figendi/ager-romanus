@@ -1,5 +1,6 @@
 // The desk: matters with one owner each, the people you leave them to, and the hours of a day. Whatever is not yours
 // belongs to somebody, and he settles it whether you look at it or not.
+import { tally } from '../number-words.js';
 import { roll, upper } from '../kernel.js';
 import { HOUSE, affairs, bodyDef, councillors, fit, holdersOf, inTown, isOffice, nameOf, officesOf, many, ownerName, personOf, rights, titleOf, you } from './state.js';
 import { changeTie, owe, tie } from './people.js';
@@ -42,7 +43,7 @@ export function book(w, person, day, parts, act, caseId = null, order = null) {
 /** The first day from today on which an act fits. */
 export function firstFree(w, person, parts, within = 6) { for (let d = w.day; d <= w.day + within; d++) if (slot(w, person, d, parts) >= 0) return d; return -1; }
 /** So many parts, said in words. */
-export const partsWord = n => n > DAY ? `${n / DAY} whole days` : n === DAY ? 'the whole day' : n === 1 ? 'one part of the day' : `${n} parts of the day`;
+export const partsWord = n => n > DAY ? `${n / DAY} whole days` : n === DAY ? 'the whole day' : n === 1 ? 'one part of the day' : `${tally(n, 'parts')} of the day`;
 /** What the ordinary orders cost of your day. Anything else is done by a word in passing. */
 const HOURS = Object.freeze({ 'civic.speech': 4, 'games.open': 4, 'battle.fight': 4, 'battle.pursue': 4, 'caller.deal': 2, 'envoy.receive': 2, 'civic.answer': 2, 'civic.case': 2, build: 2, field: 2, furrow: 2, decide: 2, 'society.resolveDispute': 4, 'realm.dedicate': 2 });
 const ONCE = new Set(['build', 'field', 'furrow']);
@@ -57,10 +58,15 @@ const petitionOf = (w, c) => c.kind === 'petition' ? w.decisions.find(d => d.id 
 const optionsOf = (w, c, s = stepOf(c)) => typeof s.options === 'function' ? s.options(w, c) : s.options;
 /** What comes of an answer to a caller is told afterwards, by the one who came. Before it you see what it costs. */
 const paid = o => { const leans = paysFor(o.leans); return leans === o.leans ? o : { ...o, leans }; };
+/**
+ * Of the other matters, the answers whose sentence names a price, a risk or a term: these are known before one chooses. What
+ * every other sentence tells is what came of it, and is read afterwards.
+ */
+const KNOWN = new Set(('guardian/near guardian/far legacy/fight divorce/end divorce/keep own-count/less creditors/field creditors/patron temple-loan/borrow last-gate/leave last-gate/buy coinage/light river-moves/black cistern-contract/cheap audit/open approval/back spokesman/promise receipts/send billets/receipt hearing/settlers hearing/men hearing/guard dry-week/hire charge/exile command-gap/marcius command-gap/fonteius tithe/go tithe/write exemption/senate refuse-rome/speak consul-orders/slow members-or-tenants/enrol accusation/deny accusation/first false-wreck/rich serapis/let who-reads/self who-reads/haruspex who-reads/priest kiln-smoke/move muster/stand ships-owed/ships ships-owed/old empty-farm/buy rising/promise seed-ship/shed seed-ship/beach seed-ship/usual seed-ship/surety seed-ship/advance chest-short/favour taken/wait fevers/move plot/plough two-waters/plan last-gate/praetor dry-week/own audit/summary taken/pay seed-ship/decline').split(' '));
 const untold = o => o.closed ? o : { ...o, text: '', after: o.text };
 export function view(w, c) {
   if (c.kind === 'petition') { const d = petitionOf(w, c); const [said, source] = d ? sources(d.text) : []; return d && { title: d.title, text: said, place: 'The council house', source: source || null, fallback: 'It is settled without you.', options: d.choices.map(x => ({ id: x.id, label: x.label, text: x.description })) }; }
-  const m = matter(c), s = stepOf(c); return { title: s.title(w, c), text: s.text(w, c), place: s.place ?? m.place, source: partSource(c) ?? m.source, fallback: ending(w, c, s), grave: !!m.grave, options: optionsOf(w, c, s).map(m.tale ? x => paid(untold(x)) : paid) };
+  const m = matter(c), s = stepOf(c); return { title: s.title(w, c), text: s.text(w, c), place: s.place ?? m.place, source: partSource(c) ?? m.source, fallback: ending(w, c, s), grave: !!m.grave, options: optionsOf(w, c, s).map(x => paid(m.tale || Array.isArray(s.options) && !KNOWN.has(`${c.kind}/${x.id}`) ? { ...untold(x), narrated: !m.tale } : x)) };
 }
 /** Somebody who has come to you: you need not go anywhere to hear him. */
 export const atHome = c => !!matter(c)?.home;
@@ -139,7 +145,7 @@ function optionIssue(w, c, id, ctx) {
   if (c.kind === 'petition') { const d = petitionOf(w, c); return !d ? no('NOT_ASKED', 'That matter is closed.') : !d.choices.some(x => x.id === id) ? no('MALFORMED', 'Nobody proposed that.') : ctx.petition(w, d, id); }
   const o = optionsOf(w, c).find(x => x.id === id); if (!o) return no('MALFORMED', 'Nobody proposed that.');
   if (o.closed) return no('NO_OFFICE', o.text);
-  if ((o.coins ?? 0) > w.treasury) return no('OVER_BUDGET', `The chest has not the ${o.coins} coins.`);
+  if ((o.coins ?? 0) > w.treasury) return no('OVER_BUDGET', `The chest has not the ${tally(o.coins, 'coins')}.`);
   if ((o.grain ?? 0) > w.grain) return no('OVER_BUDGET', `The store has not the ${o.grain} grain.`);
   return null;
 }
@@ -150,7 +156,7 @@ const reserve = w => Math.max(150, monthlyUpkeep(w) * 3);
 /** What is really wanting, in words, when Rome's demand cannot be met; null when it can. */
 function wanting(w, c, ctx) {
   const d = c.kind === 'petition' && DEMANDS[c.data.kind]; if (!d) return null; const coins = d.coins(w);
-  return w.treasury - coins < reserve(w) && coins ? `The chest holds ${w.treasury} coins, and ${coins} are asked` : optionIssue(w, c, d.meet, ctx) ? 'There are not men enough of an age to go' : null;
+  return w.treasury - coins < reserve(w) && coins ? `The chest holds ${tally(w.treasury, 'coins')}, and ${coins} are asked` : optionIssue(w, c, d.meet, ctx) ? 'There are not men enough of an age to go' : null;
 }
 function choice(w, c, ctx) {
   const plead = c.kind === 'petition' && !wanting(w, c, ctx) ? DEMANDS[c.data.kind]?.plead : null, person = c.owner, list = view(w, c).options.filter(o => o.id !== plead).filter(o => !o.present && !o.yours && !((o.family ?? 0) > 0) && !optionIssue(w, c, o.id, ctx)); if (!list.length) return null;
@@ -285,7 +291,7 @@ export const orders = {
         if (!isYours(w, k)) return no('NOT_ASKED', `This is for ${ownerName(w, k.owner)}. Write, or go and speak.`);
         if (!inTown(w, you(w)) && affairNow(w, k) !== 'house') return no('NOT_PRESENT', 'You are away. Your fellow holder may act.');
         if (k.data.refused === w.day && c.option === 'muster') return no('BLOCKED', 'They have voted on that today.');
-        if ((o.family ?? 0) > ctx.purse(w).wealth) return no('OVER_BUDGET', `The family has not the ${o.family} coins.`); return optionIssue(w, k, c.option, ctx);
+        if ((o.family ?? 0) > ctx.purse(w).wealth) return no('OVER_BUDGET', `The family has not the ${tally(o.family, 'coins')}.`); return optionIssue(w, k, c.option, ctx);
       }
       return isYours(w, k) ? no('BLOCKED', 'It is yours to decide.') : null;
     },
@@ -347,7 +353,7 @@ export const orders = {
 };
 const DUTY = Object.freeze({ spend: 'pay out what has been decreed, and sell from the open store on market days', works: 'see the works through', lease: 'see to the public land', market: 'see to stalls, measures and purchases', levy: 'call the roll', alarm: 'keep the watch', justice: 'hear small suits', rites: 'see that the feasts are kept', census: 'keep the rolls', estate: 'run the land', house: 'answer the door' });
 /** A mandate in one plain sentence. */
-export const sentence = (w, m) => `Have ${nameOf(w, m.to)} ${m.scope.map(s => DUTY[s]).join(', and ')}. Spend up to ${m.ceiling} coins at a time.${m.reserve ? ` Leave ${m.reserve} grain untouched.` : ''} ${{ after: 'Show me the account afterwards.', 'above-loss': 'Bring me anything grave, and anything dearer.', ask: 'Ask me first, while there is time.' }[m.report]}`;
+export const sentence = (w, m) => `Have ${nameOf(w, m.to)} ${m.scope.map(s => DUTY[s]).join(', and ')}. Spend up to ${tally(m.ceiling, 'coins')} at a time.${m.reserve ? ` Leave ${m.reserve} grain untouched.` : ''} ${{ after: 'Show me the account afterwards.', 'above-loss': 'Bring me anything grave, and anything dearer.', ask: 'Ask me first, while there is time.' }[m.report]}`;
 /** What a delegate would most likely do next, for the page that shows his instructions. Null when nothing of his is open. */
 export function likely(w, m, ctx) {
   const c = openCases(w).find(x => isYours(w, x) && m.scope.includes(affairNow(w, x))), p = personOf(w, m.to); if (!c || !p) return null; const v = view(w, c);

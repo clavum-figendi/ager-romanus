@@ -1,5 +1,6 @@
 // Title-screen lesson ladder, the on-map goals card and the Goals panel. HTML only; progress is
 // a client preference store, never campaign state.
+import { tally } from './number-words.js';
 import {remembrance,titulus,titulusMeaning,fateOf} from './town-fates.js';
 import {appointed,hearing} from './civic-year.js';
 import {streetCase} from './street-business.js';
@@ -53,7 +54,7 @@ export function closeTerm(w, record) {
 function accounts(w,set,record) {
   const final = w.day >= set.deadline && record.closing;
   // The hearing's own card above already gives the day's residents, bread and coin: the seal adds the standing.
-  const seal = final ? `<div class="verdict-card">${ico('laurel',34)}<div><strong>${e(final.title)}</strong><p>Closing day · ${w.civic?.legacy ? '' : `${final.population.toLocaleString('en')} residents · ${final.fed}% fed · ${final.coins.toLocaleString('en')} coins · `}Standing ${final.score}/100</p></div></div>` : '';
+  const seal = final ? `<div class="verdict-card">${ico('laurel',34)}<div><strong>${e(final.title)}</strong><p>Closing day · ${w.civic?.legacy ? '' : `${tally(final.population.toLocaleString('en'), 'residents')} · ${final.fed}% fed · ${tally(final.coins.toLocaleString('en'), 'coins')} · `}Standing ${final.score}/100</p></div></div>` : '';
   const last = set.goals.filter(g=>closing(g.id));
   return `${seal}<h3>${last.length ? 'Milestones' : 'What you might aim at'}</h3>${checklist(set.goals.filter(g=>!closing(g.id)))}${last.length ? `<h3>Hold on closing day</h3>${checklist(last)}` : ''}`;
 }

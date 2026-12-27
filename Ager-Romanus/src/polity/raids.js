@@ -1,6 +1,7 @@
 // A raid as the people of a governed town live through it. It is seen, it comes, and it is over; each of the three is
 // told, and in each of the first two there is something for you to do, whatever you are. Who decides and leads is in the
 // record of the town; what a quaestor, an aedile, an officer or a man without an office does is invented and says so.
+import { tally } from '../number-words.js';
 import { roll } from '../kernel.js';
 import { HOUSE, affairs, actorFor, fit, inTown, isOffice, personOf, recordOf, you, yourOffices } from './state.js';
 import { changeTie, localName } from './people.js';
@@ -80,7 +81,7 @@ const bought = w => band(w)?.prepared === 'tribute';
 const listFor = (role, stage) => role === 'chief' ? LEADING[stage] ?? [] : CHOICES[role][stage];
 const stageOf = c => c.kind === 'raid' ? 0 : 1;
 const optionsFor = (w, c) => { const r = gov(w).raid; return !r ? [] : (c.data.pay ? COUNTING : listFor(c.data.role, stageOf(c))).map(([id, label, text, { run, name = 0, after = null, ...more }]) => o(id, label, text, { ...more, ...(after ? { after: after(w) } : {}), fair: name, effect: w => { const x = gov(w).raid; run(w, x); x.did.push(id); } })); };
-const days = (w, day) => day - w.day <= 1 ? 'tomorrow' : `in ${day - w.day} days`;
+const days = (w, day) => day - w.day <= 1 ? 'tomorrow' : `in ${tally(day - w.day, 'days')}`;
 const whither = (w, r) => r.target === 'coast' ? 'the harbour' : r.target === 'estate' ? w.estates[r.site]?.name.replace(/ \(schematic\)$/, '') ?? 'a farm' : 'the town';
 const settled = Object.freeze({ none: 'Nobody has given an order yet.', muster: 'The men have been called to arms.', shelter: 'The country people are being brought inside.', allies: 'A neighbour has been asked for men.', tribute: 'They are to be bought off.' });
 export const ordered = w => settled[band(w)?.prepared ?? 'none'];
@@ -150,7 +151,7 @@ export function raidOver(w, t, { r = null, lost, how = FOUGHT }) {
       say(lead ?? 'council', won, won ? dead > 8 ? 'held them, and has been to every house in which somebody is missing.' : ['held them, and did not shout once.', 'held them. The boys are playing it already, and quarrel about who is to be who.', 'held them, and has slept since then for a night and a day.'][roll(w, 'raid-praise', x.id, 3)] : byName(w, t, x), won ? 6 : -6);
       if (x.fed > 0 && !mine) say(me, true, x.role === 'quaestor' ? 'had the bread on the wall before anybody asked for it.' : x.role === 'notable' ? 'paid for bread that others ate.' : 'saw to it that they had eaten.', 2);
       if (x.fed < 0) say(me, false, 'counted out half. The men have told it everywhere: half.', -3);
-      if (x.role === 'quaestor' && lost.chest) say(me, false, `answers for the chest, and the chest stood open. ${lost.chest} coins.`, -4); if (x.role === 'quaestor' && x.hidden) say(me, true, 'gave back the chest with the seal on it.', won ? 1 : 3);
+      if (x.role === 'quaestor' && lost.chest) say(me, false, `answers for the chest, and the chest stood open. ${tally(lost.chest, 'coins')}.`, -4); if (x.role === 'quaestor' && x.hidden) say(me, true, 'gave back the chest with the seal on it.', won ? 1 : 3);
       if (x.water && r.burnt.length) say(me, true, 'had set the buckets out before anybody smelt smoke.', 2); if (x.gate === 'late') say(me, true, 'held the gate open until the last cart was through.', 2); if (x.gate === 'shut' && lost.captives) say(me, false, 'shut the gate at noon. Some were still on the road.', -3);
       if (x.line) say(me, true, won ? ['stood in the line like everybody else, and was as frightened.', 'stood in the line, and lost a sandal, and did not notice it until noon.', 'stood where the gap was. Somebody had to.'][roll(w, 'raid-line', x.id, 3)] : 'stood in the line, and was among the last to leave it.', 4); else if (x.men >= OWN && !mine) say(me, true, 'sent men of his own to the wall.', 2);
       if (x.shelter) say(me, true, 'had forty people sleeping in the hall.', 2); if (x.away && !x.line) say(me, false, 'was not seen.', -4); else if (!x.did.length && x.role !== 'chief' && inTown(w, me)) say(me, false, 'was asked twice what was to be done, and had no answer.', -3);

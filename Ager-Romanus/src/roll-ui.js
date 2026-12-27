@@ -1,3 +1,4 @@
+import { tally } from './number-words.js';
 import {advance} from './sim.js';
 import {identity,recalls} from './residents.js';
 import {escapeHTML as e,dayLabel,dateLabel} from './view.js';
@@ -12,7 +13,7 @@ function results(w,rows){
  const gaps=rows.filter(shortage),borrowers=rows.filter(m=>m.loan);
  const alert=rows.filter(m=>shortage(m)||m.loan);
  const total=gaps.reduce((n,m)=>n+m.need-m.fed,0);
- const summary=(total?`${gaps.length} of ${rows.length} homes short · ${total} grain needed`:'All '+rows.length+' households fed')+' · '+borrowers.length+' borrowing';
+ const summary=(total?`${gaps.length} of ${tally(rows.length, 'homes')} short · ${total} grain needed`:'All '+rows.length+' households fed')+' · '+borrowers.length+' borrowing';
  if(!alert.length)return '<p>All '+rows.length+' households fed without borrowing.</p>';
  return `<details><summary>${summary}</summary>${alert.map(m=>`<p><strong>House ${m.id} · ${e(m.name)}</strong><br>${meal(m)} ${w.civic.roll.homes.some(h=>h.id===m.id)?`<button class="secondary" data-action="open-home" data-home="${m.id}">View record</button>`:''}</p>`).join('')}</details>`;
 }
@@ -38,7 +39,7 @@ const since=(w,day)=>dateLabel(day,w.startYearBCE);
 export function householdPanel(w){
  const r=w.civic?.roll;
  if(!r)return '';
- const accounts=r.notes.filter(n=>n.balance).map(n=>`<p>${e(w.neighbors[n.neighbor].name)} · ${n.balance} coins ${n.due>w.day?'due on '+dayLabel(w,n.due):'overdue'}</p>`).join('');
+ const accounts=r.notes.filter(n=>n.balance).map(n=>`<p>${e(w.neighbors[n.neighbor].name)} · ${tally(n.balance, 'coins')} ${n.due>w.day?'due on '+dayLabel(w,n.due):'overdue'}</p>`).join('');
  const latest=r.market.length?`<h4>Market of ${dayLabel(w,r.market[0].day)}</h4>${results(w,r.market)}`:`<p>The first market is weighed on ${dayLabel(w,30)}.</p>`;
  return supplyPanel(w)+`<section class="petition grain-roll"><h3>Household grain</h3>${accounts}${latest}
  <div class="button-row">${w.options.information==='strict'?'':`<button class="secondary with-ico" data-action="forecast">${ico('eye',20)} Forecast three markets</button>`}
@@ -61,7 +62,7 @@ export function rollPanel(w){
  const family=r.vital.filter(v=>w.day-v.day<720).reverse().map(v=>`<p>${since(w,v.day)} · House ${v.home} · ${e(v.name)} ${v.born?'was born':'died'}</p>`).join('');
  const pleas=r.pleas.slice().reverse().map(p=>`<p>${since(w,p.day)} · ${e(p.name)}, house ${p.home}<br>${e(p.title)} — ${e(p.answer)}<br>${e(w.factions[p.faction].name)} · ${recalls(w,p.kind).map((d,i)=>`${since(w,p.day+d)} (${w.day>=p.day+d?'recalled':i?Math.sign(p.mood):p.mood})`).join(' · ')}</p>`).join('');
  return `<section class="petition grain-roll"><h3 class="with-ico">${ico('people',22)}The resident roll</h3>
- <details><summary>Residents · ${r.homes.length} homes</summary>${groups}</details>
+ <details><summary>Residents · ${tally(r.homes.length, 'homes')}</summary>${groups}</details>
  ${family?`<details><summary>Births and deaths · two years</summary>${family}</details>`:''}
  ${pleas?`<details><summary>Remembered hearings · ${r.pleas.length}</summary>${pleas}</details>`:''}
  <details><summary>How the rolls are estimated</summary><p><small>Modelled households share each group’s actual purchases and relief in rounds of one unit per person, up to three. The first family rotates each month. Loans are apportioned by size. Names and addresses are illustrative.</small></p></details></section>`;

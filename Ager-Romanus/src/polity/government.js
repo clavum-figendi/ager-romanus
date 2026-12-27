@@ -1,5 +1,6 @@
 // Who holds office: how each seat is filled, what its holder means to do with it, and how one form of government gives
 // way to another. Everybody is chosen by the same rules, you among them.
+import { tally } from '../number-words.js';
 import { roll } from '../kernel.js';
 import { graphPass } from '../logistics.js';
 import { civilYearDays, dayText } from '../civil-calendar.js';
@@ -96,7 +97,7 @@ export function runners(w, office) {
 }
 function profess(w, office, ctx) {
   const list = candidates(w, office); gov(w).field[office] = list.filter(p => p.household !== HOUSE).map(p => p.id); const own = list.find(p => p.household === HOUSE);
-  if (list.length) ctx.report('politics', `Names for ${titleIn(w, office)}`, `Given in before the magistrate: ${list.map(p => p.name).join(', ')}. ${own ? `${own.id === you(w) ? 'Yours is' : 'Your man is'} among them.` : 'Nobody of your house is among them.'} They vote in ${PROFESSED} days.`, own ? 'significant' : 'info');
+  if (list.length) ctx.report('politics', `Names for ${titleIn(w, office)}`, `Given in before the magistrate: ${list.map(p => p.name).join(', ')}. ${own ? `${own.id === you(w) ? 'Yours is' : 'Your man is'} among them.` : 'Nobody of your house is among them.'} They vote in ${tally(PROFESSED, 'days')}.`, own ? 'significant' : 'info');
 }
 /** Two men who ask for votes together. Each lends the other his friends, and answers for what the other does. */
 export const mateOf = (w, office) => personOf(w, gov(w).pairs[office]);
@@ -271,13 +272,13 @@ export const transitionDue = w => recordOf(w).transitions.find(t => t.from === g
 /** What people here say about each condition; what only a later reader could know has no words. */
 const SAID = Object.freeze({
   'accepted-citizenship': () => 'if Rome offers its citizenship, and the people accept it', 'scipios-killed': () => 'if anything should happen to the commanders', 'commissioners-fled': () => 'if the commissioners should be driven out',
-  'settler-households': (w, c) => `when ${c.atLeast} families have settled (there are ${FACTS['settler-households'](w)})`, 'market-founded': () => 'when there is a market place', 'common-chest': (w, c) => `when the chest holds ${c.atLeast} coins (it holds ${w.treasury})`,
+  'settler-households': (w, c) => `when ${tally(c.atLeast, 'families')} have settled (there are ${FACTS['settler-households'](w)})`, 'market-founded': () => 'when there is a market place', 'common-chest': (w, c) => `when the chest holds ${tally(c.atLeast, 'coins')} (it holds ${w.treasury})`,
   'patron-at-rome': () => 'when a friend at Rome speaks for the town', 'settlers-left': () => 'if the settlers go away again', 'rubrian-law-repealed': () => 'if the law that founded the colony is struck down at Rome',
 });
 /** The changes that may follow the present form, in words: `{ to, when, day }`. Years that only the record knows are left out. */
 export const transitions = w => recordOf(w).transitions.filter(t => t.from === gov(w).phase).map(t => {
   const elapsed = t.when.find(c => c.kind === 'elapsed'), facts = t.when.filter(c => c.kind === 'fact').map(c => SAID[c.fact](w, c)), grant = t.when.some(c => c.kind === 'grant') ? ['when the senate allows it'] : [];
-  return { to: recordOf(w).phases[t.to].name, day: elapsed ? gov(w).since + elapsed.years * YEAR : null, when: [...(elapsed ? [`after ${elapsed.years} years of the present order`] : []), ...facts, ...grant], evidence: t.evidence };
+  return { to: recordOf(w).phases[t.to].name, day: elapsed ? gov(w).since + elapsed.years * YEAR : null, when: [...(elapsed ? [`after ${tally(elapsed.years, 'years')} of the present order`] : []), ...facts, ...grant], evidence: t.evidence };
 }).filter(t => t.when.length);
 export function change(w, t, ctx) {
   const g = gov(w), rec = recordOf(w), before = phaseOf(w), old = g.offices, held = officesOf(w, you(w)), then = g.phase;
@@ -359,7 +360,7 @@ export function execute(w, d, person, ctx) {
       if (ship && ship.unit <= cheap) { pay(w, d, ship.coins); sendShip(w, ship, ctx); log(w, person, d.affair, 'purchase'); if (left(d).coins < 100) close(d); return; }
       const i = graphPass(w, () => [...w.neighbors.keys()].sort((a, b) => w.neighbors[a].price - w.neighbors[b].price || a - b).find(i => ctx.may(w, person, { type: 'import', neighbor: i, quantity: 200 }).ok)); if (i !== undefined) act({ type: 'import', neighbor: i, quantity: 200 }); if (left(d).coins < 100) close(d); return; }
     case 'measures': case 'rents': case 'running': case 'suits': case 'roll': case 'plots': case 'yards': case 'dealers': return;                // these work by being in force (revenue.js, country.js)
-    case 'levy': { let sum = 0; for (const c of w.cohorts) { const q = Math.floor(c.wealth * (c.id === 3 ? 3 : 2) / 100); c.wealth -= q; sum += q; } w.treasury += sum; w.stats.taxCollected += sum; ctx.report('economy', 'The special levy is collected', `${sum} coins, by property.`, 'significant'); return close(d); }
+    case 'levy': { let sum = 0; for (const c of w.cohorts) { const q = Math.floor(c.wealth * (c.id === 3 ? 3 : 2) / 100); c.wealth -= q; sum += q; } w.treasury += sum; w.stats.taxCollected += sum; ctx.report('economy', 'The special levy is collected', `${tally(sum, 'coins')}, by property.`, 'significant'); return close(d); }
     // In danger somebody speaks the words before the people: what is vowed, by whom, and before which witness.
     case 'vow': if (!w.settlement.realm.vow && act({ type: 'realm.vow', act: 'make' })) { const me = personOf(w, person), witness = w.people.filter(p => p.id !== person && p.roles.includes('council')).sort((a, b) => b.standing - a.standing || a.id.localeCompare(b.id))[0]; gov(w).vowed = { by: person, name: me?.name ?? titleOf(w, person), witness: witness?.name ?? 'the whole people', day: w.day }; } else if (w.settlement.realm.vow && w.settlement.realm.vow.due - w.day < 120 && left(d).coins >= 300 && act({ type: 'realm.vow', act: 'fulfil' })) { gov(w).vowed = null; close(d); } return;
     case 'strike': pay(w, d, Math.min(left(d).coins, 80)); w.treasury += 220; w.settlement.world.repute = fit(w.settlement.world.repute + 2, 0, 100); return close(d);

@@ -1,3 +1,4 @@
+import { tally } from './number-words.js';
 import { beginTour } from './town-tour.js';
 import {STORY_LIMIT,storyClock,storyFor} from './embassies.js';
 import {showStory,storyLink} from './embassy-ui.js';
@@ -34,7 +35,7 @@ import {openWatch,watchAvailable} from './watch-ui.js';
 import {openFields} from './field-office.js';
 import {mountDispatch,quickPurchase} from './dispatch.js';
 import { createInquest, inquestBanner } from './inquest.js';
-import {installMobileHUD} from './mobile-hud.js';
+import { LYING, SHEETS, installMobileHUD } from './mobile-hud.js';
 import {appointed,hearing} from './civic-year.js';
 import {DAY_SHARE,DAY_SECONDS} from './roman-day.js';
 import {moonOf,moonIcon} from './moon.js';
@@ -553,7 +554,7 @@ const roleIcon = key => { const r = BUILDINGS[key]?.role || BUILDINGS[key]?.visu
 /** What may be built today, and by whose leave: the open works decrees, or who has to agree first. */
 function worksNote() {
   const open = decrees.openDecrees(world, 'works').filter(d => PURPOSES[d.terms.purpose].works), mine = polity.rights(world, polity.you(world), 'works').carry;
-  return `<p class="tray-note">${ico('laurel', 18)} ${open.length ? `Decreed: ${open.map(d => `${e(PURPOSES[d.terms.purpose].name.toLowerCase())}, ${n(decrees.left(d).coins)} coins left`).join('; ')}. ${mine ? '' : 'Others carry it out.'}` : `Public works need a decree. ${e(upper(polity.whoDecides(world, 'works')))} must agree first.`} <button type="button" class="text-button" data-panel="government" data-purpose-go="water">Bring a proposal</button></p>`;
+  return `<p class="tray-note">${ico('laurel', 18)} ${open.length ? `Decreed: ${open.map(d => `${e(PURPOSES[d.terms.purpose].name.toLowerCase())}, ${tally(n(decrees.left(d).coins), 'coins')} left`).join('; ')}. ${mine ? '' : 'Others carry it out.'}` : `Public works need a decree. ${e(upper(polity.whoDecides(world, 'works')))} must agree first.`} <button type="button" class="text-button" data-panel="government" data-purpose-go="water">Bring a proposal</button></p>`;
 }
 function costChips(def, { compact = false, own = false } = {}) {
   const parts = [[own ? 'domus' : 'coin', def.cost, own ? 'From the family purse' : 'From the treasury', own ? familyOf(world)?.wealth : world.treasury], ['timber', def.timber, 'Timber', world.timber], ['stone', def.stone, 'Stone', world.stone]];
@@ -588,7 +589,7 @@ function renderBuildTray() {
   $('#build-flyout').hidden = !group;
   $('#category-title').textContent = readable(group?.label || 'Public works');
   const own = benefaction(world);
-  $('#build-tray').innerHTML = (governed(world) ? worksNote() : world.authority.construct && world.authority.spend ? '' : own ? `<p class="tray-note">${ico('domus', 18)} Out of office you build as a benefactor: the cost comes from your family’s purse (${n(familyOf(world).wealth)} coins), the town sells you its timber and stone, and your name goes on the work. ${appointed(world)?'The next command review decides your return.':'Each gift is remembered at the next vote.'}</p>` : `<p class="tray-note">${ico('laurel', 18)} You hold no office with works and spending powers, so nothing can be commissioned until ${appointed(world)?'the commander restores your commission':'you win the next vote'}.</p>`) + (group?.items || []).map(key => {
+  $('#build-tray').innerHTML = (governed(world) ? worksNote() : world.authority.construct && world.authority.spend ? '' : own ? `<p class="tray-note">${ico('domus', 18)} Out of office you build as a benefactor: the cost comes from your family’s purse (${tally(n(familyOf(world).wealth), 'coins')}), the town sells you its timber and stone, and your name goes on the work. ${appointed(world)?'The next command review decides your return.':'Each gift is remembered at the next vote.'}</p>` : `<p class="tray-note">${ico('laurel', 18)} You hold no office with works and spending powers, so nothing can be commissioned until ${appointed(world)?'the commander restores your commission':'you win the next vote'}.</p>`) + (group?.items || []).map(key => {
     const d = BUILDINGS[key];
     const eligible = world.map.tiles.some(t => siteCheck(world, key, t.id).ok);
     return `<button class="card ${eligible ? '' : 'blocked'} ${tool === key ? 'active' : ''}${key === next ? ' asked' : ''}" data-tool="${e(key)}" aria-label="Build ${e(d.name)}" data-tip="${e(eraNote(world,d)?d.history??d.description:d.description)}"><span class="card-art">${catalogueArt(key)}</span><span class="card-name">${e(nameOf(key))}</span>${eraNote(world, d) || costChips(own ? { ...d, cost: benefactionCost(d) } : d, { own }) + (eligible ? '' : `<span class="card-why">${e(whyBlocked(d, own))}</span>`)}</button>`;
@@ -888,7 +889,7 @@ function paintHUD(redraw, effects) {
   document.body.classList.toggle('local-sky',local);
   $('#date').dataset.panel=local&&!lessonOf(world)?'weather':'economy';
   if ($('#weather-ico').dataset.w !== sky) { $('#weather-ico').dataset.w = sky; $('#weather-ico').innerHTML = ico(sky === 'dry' ? 'drought' : sky, 26); }
-  $('#date').dataset.tip = `${latinNames() ? `${when.day} ${CIVIL_MONTHS[when.civil.month]}` : when.roman} · ${when.auc} AUC · ${s} by the sun${when.civil.julian ? '' : when.civil.ahead > 20 ? `: the calendar runs ${when.civil.ahead} days ahead` : ''}${when.civil.added && !when.civil.julian ? ` · a year of ${when.civil.days} days, with an intercalary month` : ''} · ${conditions?skyName(conditions)+' today · '+windNames[conditions.wind]+' wind':SKY_TIP[sky]} · ${WEATHER_TIP[world.weather] || world.weather}${nundinae ? ' · Market day: stall-holders pay fees at each working market' : ''}`;
+  $('#date').dataset.tip = `${latinNames() ? `${when.day} ${CIVIL_MONTHS[when.civil.month]}` : when.roman} · ${when.auc} AUC · ${s} by the sun${when.civil.julian ? '' : when.civil.ahead > 20 ? `: the calendar runs ${tally(when.civil.ahead, 'days')} ahead` : ''}${when.civil.added && !when.civil.julian ? ` · a year of ${tally(when.civil.days, 'days')}, with an intercalary month` : ''} · ${conditions?skyName(conditions)+' today · '+windNames[conditions.wind]+' wind':SKY_TIP[sky]} · ${WEATHER_TIP[world.weather] || world.weather}${nundinae ? ' · Market day: stall-holders pay fees at each working market' : ''}`;
   const L = world.living, ribbon = $('#war-ribbon');
   ribbon.hidden = !started || !L?.war;
   if (L?.war) { ribbon.querySelector('span').textContent = readable(L.war); ribbon.dataset.tip = `At war: ${readable(L.war)}`; }
@@ -907,7 +908,7 @@ function paintHUD(redraw, effects) {
   pauseBtn.dataset.tip = paused ? 'Resume' : 'Pause';
   pauseBtn.dataset.shortcut = 'pause';
   pauseBtn.classList.toggle('running', !paused);
-  $('#time-status').textContent = paused ? 'Paused' : speed === 1 ? `${1/dayRate(1,settings.daySeconds)} s/day` : `${dayRate(speed)} days/s`;
+  $('#time-status').textContent = paused ? 'Paused' : speed === 1 ? `${1/dayRate(1,settings.daySeconds)} s/day` : `${tally(dayRate(speed), 'days')}/s`;
   for (const b of $$('[data-speed]')) {
     const active = Number(b.dataset.speed) === speed;
     b.classList.toggle('active', active);
@@ -1017,7 +1018,7 @@ function renderFlow(kind) {
    <p class="flow-when">${days ? `Last ${days} day${days === 1 ? '' : 's'}, since ${e(dateLabel(base.day))}` : 'Let time pass to see what moves it.'}</p>
    ${projection ? `<p class="projection"><b>${signed(projection.monthly)} per 30 days</b>${projection.days !== null && kind !== 'population' ? projection.days > 360 ? ' · More than a year in hand' : ' · About ' + projection.days + ' days left' : ''}<br>At the recent pace, including one-off orders. Future deliveries and harvests may change this.</p>` : ''}
    ${(kind === 'treasury' || kind === 'grain') && series.filter(x => Number.isFinite(x[kind])).length > 2 ? `<div class="flow-spark">${sparkline(series.map(x => x[kind]), FLOW_TITLES[kind], 260, 44)}<small>Month by month</small></div>` : kind === 'population' && world.stats.populationHistory.length > 1 ? `<div class="flow-spark">${sparkline(world.stats.populationHistory.map(h => h.count), 'Residents', 260, 44)}<small>Month by month</small></div>` : ''}
-   ${now.context ? days ? `<p class="flow-net">${signed(now.net)} residents</p>` : '' : days || now.rows.length ? flowTable(now) : ''}
+   ${now.context ? days ? `<p class="flow-net">${tally(signed(now.net), 'residents')}</p>` : '' : days || now.rows.length ? flowTable(now) : ''}
    ${now.context ? `<ul class="flow-context">${now.context.map(([label, value, icon, tone]) => `<li class="${tone}">${ico(icon, 18)}<span>${e(label)}<b>${e(value)}</b></span>${ico(tone === 'warn' ? 'warning' : 'check', 18)}</li>`).join('')}</ul>` : ''}
    ${kind === 'timber' && world.logistics?.wildlife?.length ? `<p class="small">${world.conserve ? 'Conservative land use has stopped public hunting.' : 'Every 90 days hunters spend 1 timber per animal for 6 meat. Conservative land use stops these hunts.'}</p>` : ''}
    <button class="secondary" data-panel="${FLOW_PANEL[kind][0]}">${FLOW_PANEL[kind][1]} →</button>`;
@@ -1070,6 +1071,8 @@ function applyLessonGates() {
   for (const b of $$('.rail [data-panel]:not([data-hub])')) keep(b, panels(b.dataset.panel));
   // A hub shows while any of its tabs is open to the player, and names the first of them.
   for (const b of $$('.rail [data-hub]')) { const first = started ? hubTabs(b.dataset.hub)[0]?.[0] : hubs()[b.dataset.hub][1][0][0]; b.hidden = !first; if (first) b.dataset.panel = first; if (ruled()) { b.dataset.label = TOWN_HUBS[b.dataset.hub][0].split(' &')[0]; b.dataset.tip = RAIL_TIPS[b.dataset.hub]; b.setAttribute('aria-label', TOWN_HUBS[b.dataset.hub][0]); } }
+  // Under the icons of a phone there is room for one short word.
+  for (const b of $$('.rail button[data-label]')) b.dataset.short = b.dataset.label.replace(/^The (.)/, (_, x) => x.toUpperCase());
   for (const b of $$('.scales [data-view-level]')) keep(b, views(b.dataset.viewLevel));
   keep($('.scales [data-action="scale-world"]'), views('world'));
   keep($('.scales [data-action="walk"]'), !lesson);
@@ -1163,7 +1166,7 @@ function advanceGuide() {
   }
   $('#guide').dataset.step = ''; paintGuide();
   // A phone keeps the card in its own sheet: what is asked next is laid open there.
-  if (now && matchMedia('(max-width:760px)').matches && document.body.dataset.sheet !== 'guide') { updateGuide(); $('[data-mobile-tray] [data-sheet="guide"]').click(); }
+  if (now && matchMedia(SHEETS).matches && !matchMedia(LYING).matches && document.body.dataset.sheet !== 'guide') { updateGuide(); $('[data-mobile-tray] [data-sheet="guide"]').click(); }
 }
 function endGuide(complete = false) {
   const g = guideRecord(); if (!g) return;
@@ -1224,7 +1227,7 @@ function advice(live = officeAdvice(world)) {
   const tips = [], food = foodSummary(world), L = world.living, m = Math.floor((world.day % 360) / 30);
   const wells = world.map.tiles.filter(t => (BUILDINGS[t.building?.type]?.role || t.building?.type) === 'well' && t.building.progress === 100).length;
   const overdueCost = world.decisions.reduce((sum,d)=>sum+deadlineCost(world,d),0);
-  if (world.decisions.length) tips.push({ key: 'petitions', icon: 'petition', title: `${world.decisions.length} petition${world.decisions.length > 1 ? 's' : ''} at the council`, text: overdueCost ? `Miss these deadlines and the treasury could pay up to ${overdueCost} coins. Answer before the dates shown.` : 'Silence costs support. Hear the petitioners before the deadlines.', panel: 'council' });
+  if (world.decisions.length) tips.push({ key: 'petitions', icon: 'petition', title: `${world.decisions.length} petition${world.decisions.length > 1 ? 's' : ''} at the council`, text: overdueCost ? `Miss these deadlines and the treasury could pay up to ${tally(overdueCost, 'coins')}. Answer before the dates shown.` : 'Silence costs support. Hear the petitioners before the deadlines.', panel: 'council' });
   if (food < 80) tips.push({ key: 'hunger', icon: 'bread', title: 'Households go hungry', text: !world.authority.spend?'Check which households need food. Your office cannot release the public reserve.':
     !world.grain?'The granary is empty. Check neighbouring grain supplies and open routes.':
     world.ration?'The ration is already open. Distribute more now or arrange imports.':'Distribute grain now or open a standing ration.', panel: 'economy' });
@@ -1233,13 +1236,13 @@ function advice(live = officeAdvice(world)) {
   if (!wells) tips.push({ key: 'well', icon: 'well', title: 'No public well', text: 'Fire and fever spread where water is far.', tool: 'well' });
   if (world.treasury < 300) {
     const bill = world.options.fiscalRevision ? fiscalOutlook(world).upkeep : 0;
-    const warning = bill ? `Monthly upkeep costs ${bill} coins. ` : '';
+    const warning = bill ? `Monthly upkeep costs ${tally(bill, 'coins')}. ` : '';
     const remedy = world.authority.tax ? 'Check taxes and food access before starting new works.' : 'Only the sitting magistrate can adjust taxes.';
     tips.push({key:'coin',icon:'coin',title:'The chest is nearly empty',text:warning+remedy,panel:'economy'});
   } else if (world.options.fiscalRevision) {
     const {upkeep,assessed} = fiscalOutlook(world);
     if (upkeep > assessed) tips.push({key:'budget',icon:'coin',title:'Taxes fall short of upkeep',
-      text:`Allow at least ${upkeep-assessed} coins a month from trade or reserves to keep public works in repair.`,panel:'economy'});
+      text:`Allow at least ${tally(upkeep-assessed, 'coins')} a month from trade or reserves to keep public works in repair.`,panel:'economy'});
   }
   if (L?.war) tips.push({ key: 'war', icon: 'military', title: L.war, text: 'Expect requisitions, the tributum and levies. Keep grain in hand.', panel: 'chronicle' });
   tips.push(...live);
@@ -1436,7 +1439,7 @@ function updateInspector() {
       const homes=world.civic.roll.homes.filter(h=>h.tile===t.id);
       for(const h of homes){
         const meal=world.civic.roll.market.find(m=>m.id===h.id);
-        actions+=`<button class="act wide" data-action="open-home" data-home="${h.id}">${ico('domus',26)}<span>House ${h.id} · ${h.people.length} residents${meal?' · '+meal.fed+'/'+meal.need+' grain':''}</span></button>`;
+        actions+=`<button class="act wide" data-action="open-home" data-home="${h.id}">${ico('domus',26)}<span>House ${h.id} · ${tally(h.people.length, 'residents')}${meal?' · '+meal.fed+'/'+meal.need+' grain':''}</span></button>`;
       }
     }
     if (t.building?.type==='market') actions+=brokerPanel(world);
@@ -1559,7 +1562,7 @@ function workDetails(p) {
   if (!p) return '';
   const label = p.basis === 'inactive' ? 'Inactive work — no service' : p.basis === 'nominal' ? 'Reach while supplied' : p.basis === 'fire' ? 'Protects from fire' : 'Reach';
   const swatch = (kind, text) => `<span><i style="background:${WORKS_COLORS[kind]}" aria-hidden="true"></i>${text}</span>`;
-  const summary = p.radius ? `<span class="works-legend"><span data-works-home-counts>${e(label)} · ${p.radius} parcels</span>${swatch('new', `${p.newHomes.length} homes newly reached`)}${swatch('covered', `${p.coveredHomes.length} already served`)}${p.overlaps.length ? swatch('overlap', `${p.overlaps.length} overlapping`) : ''}${swatch('edge', 'edge of reach')}</span>` : '';
+  const summary = p.radius ? `<span class="works-legend"><span data-works-home-counts>${e(label)} · ${tally(p.radius, 'parcels')}</span>${swatch('new', `${tally(p.newHomes.length, 'homes')} newly reached`)}${swatch('covered', `${p.coveredHomes.length} already served`)}${p.overlaps.length ? swatch('overlap', `${p.overlaps.length} overlapping`) : ''}${swatch('edge', 'edge of reach')}</span>` : '';
   const overlap = p.overlaps.length ? `<small>Overlap with: ${[...new Set(p.overlaps.map(o => nameOf(o.type)))].map(e).join(' · ')}.</small>` : '';
   const limits = p.radius ? `${!p.cells.length && p.basis !== 'inactive' ? '<small class="works-limit">Active map overlay: reach colours are hidden.</small>' : ''}` : '';
   const caveat = p.radius ? '<small class="works-limit">Reach after completion, not a health or growth forecast.</small>' : '';
@@ -1595,7 +1598,7 @@ function hoverTile(id) {
   box.classList.toggle('works-preview', true);
   // Authored names, validation messages and notes are escaped; color tokens and
   // numeric counts come only from the read-only model, never raw content HTML.
-  const markup = `<span class="pl-ico"><img src="${paintingURL(tool)}" alt=""></span><span class="pl-main"><strong>${e(nameOf(tool))}${pending ? ` · ${whereabouts(world.map, world.map.tiles[id])}` : ''}</strong>${chips}${benefit ? `<small class="pl-benefit">${e(benefit)}</small>` : ''}<small>${p.cost.purse === 'family' ? 'Paid from the family purse' : 'Paid from the treasury'} · upkeep ${p.monthlyUpkeep} a month · about ${def.days} days for six men</small>${governed(world) ? `<small>${e(thanks(world, tool))}</small>` : ''}${route || p.roadAccess === null ? '' : p.roadAccess ? '' : '<small class="warn">No street joins this parcel to the forum yet</small>'}<small class="${check ? check.ok ? 'ok' : 'bad' : ''}">${e(hint)}</small>${id === null ? '' : workDetails(p)}${def.role === 'road' && remote.view ? '<small>Shared city: one tile at a time.</small>' : ''}</span><span class="works-actions">${pending ? `<button class="pl-go works-confirm" data-action="confirm-work" ${check?.ok ? '' : 'disabled'}>Confirm</button>` : ''}<button class="pl-x works-cancel" data-action="cancel-tool" aria-label="Cancel placement">${ico('close', 22)}<span>Cancel</span></button></span>`;
+  const markup = `<span class="pl-ico"><img src="${paintingURL(tool)}" alt=""></span><span class="pl-main"><strong>${e(nameOf(tool))}${pending ? ` · ${whereabouts(world.map, world.map.tiles[id])}` : ''}</strong>${chips}${benefit ? `<small class="pl-benefit">${e(benefit)}</small>` : ''}<small>${p.cost.purse === 'family' ? 'Paid from the family purse' : 'Paid from the treasury'} · upkeep ${p.monthlyUpkeep} a month · about ${tally(def.days, 'days')} for six men</small>${governed(world) ? `<small>${e(thanks(world, tool))}</small>` : ''}${route || p.roadAccess === null ? '' : p.roadAccess ? '' : '<small class="warn">No street joins this parcel to the forum yet</small>'}<small class="${check ? check.ok ? 'ok' : 'bad' : ''}">${e(hint)}</small>${id === null ? '' : workDetails(p)}${def.role === 'road' && remote.view ? '<small>Shared city: one tile at a time.</small>' : ''}</span><span class="works-actions">${pending ? `<button class="pl-go works-confirm" data-action="confirm-work" ${check?.ok ? '' : 'disabled'}>Confirm</button>` : ''}<button class="pl-x works-cancel" data-action="cancel-tool" aria-label="Cancel placement">${ico('close', 22)}<span>Cancel</span></button></span>`;
   // A HUD refresh between pointer-down and pointer-up must not detach Confirm.
   if (box.workMarkup === markup) return;
   const scroll = box.querySelector?.('.pl-main')?.scrollTop || 0;
@@ -1735,7 +1738,10 @@ function issue(cmd) {
       closePanel();
     }
     else if (panel) renderPanel();
-    if (!answer(cmd, before.event)) showMoves(cmd, moves);
+    // In a governed town the report of what was done says who does it; the figures follow.
+    const told = ruled() && !QUIET.has(cmd.type) && world.events[0]?.id > before.event ? world.events[0] : null;
+    if (told) result.said = `${told.title}. ${told.text}`;
+    if (!answer(cmd, before.event)) showMoves(cmd, moves, result.said);
     if (panel && ['import','convoy'].includes(cmd.type) && news.trips.length) {
       const trip = news.trips.find(t => t.id === 'grain-' + world.shipments.at(-1)?.id);
       if (trip) {
@@ -1753,9 +1759,9 @@ const ORDER_CUES = { build: 'build', road: 'build', demolish: 'build', purchase:
 // After an answer or an order, say which numbers it moved and flash them where they live in the header.
 const QUIET = new Set(['build', 'road', 'demolish', 'construction.set', 'construction.cancel', 'purchase', 'tax', 'ration', 'conserve']);
 const STAT_OF = { treasury: '[data-flow="treasury"]', grain: '[data-flow="grain"]', population: '[data-flow="population"]', family: '#purse' };
-function showMoves(cmd, moves) {
-  if (!moves.length || QUIET.has(cmd.type)) return;
-  notify(moves.slice(0, 4).map(([label, d]) => `${label} ${d > 0 ? '+' : '−'}${n(Math.abs(d))}`).join(' · '), false, cmd.type === 'decide' ? 'petition' : 'check', 'moves');
+function showMoves(cmd, moves, said) {
+  if (!moves.length && !said || QUIET.has(cmd.type)) return;
+  notify([said, moves.slice(0, 4).map(([label, d]) => `${label} ${d > 0 ? '+' : '−'}${n(Math.abs(d))}`).join(' · ')].filter(Boolean).join(' '), false, cmd.type === 'decide' ? 'petition' : 'check', 'moves');
   for (const [, d, key] of moves) { const el = STAT_OF[key] && $(STAT_OF[key]); if (!el) continue; el.classList.remove('moved-up', 'moved-down'); void el.offsetWidth; el.classList.add(d > 0 ? 'moved-up' : 'moved-down'); }
 }
 
@@ -2022,9 +2028,9 @@ function renderOfficeNote() {
   if (note.dataset.key === key) return;
   note.dataset.key = key;
   if(appointed(world)){
-    note.innerHTML=`<div class="office-copy"><strong>Recalled</strong><span>${e(holder)} holds command. Review in ${days} days.</span></div><button class="office-cta" data-panel="society">Accounts</button>`;return;
+    note.innerHTML=`<div class="office-copy"><strong>Recalled</strong><span>${e(holder)} holds command. Review in ${tally(days, 'days')}.</span></div><button class="office-cta" data-panel="society">Accounts</button>`;return;
   }
-  note.innerHTML = `<span class="office-seal">${ico('laurel', 30)}</span><div class="office-copy"><strong>Out of office</strong><span>${e(holder)}${colleague ? ` and ${e(colleague)}` : ''} hold the magistracy. The town votes again on ${e(calendarDate(seat.nextElection, world.startYearBCE))}, in ${days} days.</span><details${open}><summary>What your house keeps</summary><p>Your seat in the council, your estates and clients, your vote on petitions that cost the town nothing, and the right to build for the town from your own purse. Any man of your house may stand at the vote (People, then Your house); coming first or second puts him in office.</p></details></div><button class="office-cta" data-panel="society" aria-label="Campaign">${ico('council', 20)}<span>Campaign</span></button>`;
+  note.innerHTML = `<span class="office-seal">${ico('laurel', 30)}</span><div class="office-copy"><strong>Out of office</strong><span>${e(holder)}${colleague ? ` and ${e(colleague)}` : ''} hold the magistracy. The town votes again on ${e(calendarDate(seat.nextElection, world.startYearBCE))}, in ${tally(days, 'days')}.</span><details${open}><summary>What your house keeps</summary><p>Your seat in the council, your estates and clients, your vote on petitions that cost the town nothing, and the right to build for the town from your own purse. Any man of your house may stand at the vote (People, then Your house); coming first or second puts him in office.</p></details></div><button class="office-cta" data-panel="society" aria-label="Campaign">${ico('council', 20)}<span>Campaign</span></button>`;
 }
 function renderPanelBody() {
   sourceHints.hide();
@@ -2299,7 +2305,7 @@ function paletteEntries() {
   if (!walking()) for (const g of availableWorks(lessonOf(world))) {
     out.push({ label: `Build: ${g.label}`, hint: 'Construction', icon: CATEGORY_ICON[g.id] || 'works', run: () => {
       setViewLevel('city');
-      if (matchMedia('(max-width:760px)').matches && document.body.dataset.sheet !== 'build') {
+      if (matchMedia(SHEETS).matches && document.body.dataset.sheet !== 'build') {
         $('[data-mobile-tray] [data-sheet="build"]').click();
       }
       category = null; showCategory(g.id);
@@ -2692,7 +2698,7 @@ function syncScenarioCards() {
   const picker = variants.length > 1 || eraChips;
   const setup = $('#opening-stores');
   const modern = newCampaignRuleOptions($('#rules-mode').value, $('#evidence-profile').value, $('#contract-revision').value).contractRevision === 'contracts-v1';
-  setup.innerHTML = s?.initial ? `${ico('coin',20)} ${n((s.initial.treasury ?? 3200)-(modern?ECONOMY_FUND:0))} coins ${ico('grain',20)} ${n(s.initial.grain ?? 4800)} grain · before difficulty adjustments` : '';
+  setup.innerHTML = s?.initial ? `${ico('coin',20)} ${tally(n((s.initial.treasury ?? 3200)-(modern?ECONOMY_FUND:0)), 'coins')} ${ico('grain',20)} ${n(s.initial.grain ?? 4800)} grain · before difficulty adjustments` : '';
   const welcome = $('#welcome');
   welcome.classList.toggle('dawn', current === 'colony');
   welcome.style.setProperty('--harbour', `url("${painting ?? CITY_MEDIA['ostia-harbour']}")`);

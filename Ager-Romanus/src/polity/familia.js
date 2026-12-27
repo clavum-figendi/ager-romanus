@@ -1,6 +1,7 @@
 // Your household: six to twelve people with names, some of them enslaved. You decide the terms they live under and whether
 // they go free. Nobody is bought or sold here, nobody counts in anyone's wealth, and the game does not praise you for it.
 // A value appears only to work out the tax on freedom or a promised price.
+import { tally } from '../number-words.js';
 import { roll } from '../kernel.js';
 import { stale } from './tales.js';
 import { YEAR, HOUSE, affairs, fit, holdersOf, inTown, isOffice, personOf, recordOf, yearNow, you } from './state.js';
@@ -55,10 +56,10 @@ export function runFamilia(w, c, ctx) {
     case 'terms': f.terms = c.value; ctx.report('population', 'The household', TERMS[c.value] + '.'); break;
     case 'savings': m.savings = 1; ctx.report('population', `${p.name} may keep what is put by`, 'Yours in law, theirs in practice.'); break;
     case 'take': ctx.pay(w, -m.savings); m.savings = 0; m.resentment = fit(m.resentment + 30, 0, 100); all(w, 6); ctx.report('population', `You take back what ${p.name} had saved`, 'The law allows it. Nobody in the kitchen speaks when you come in.', 'significant'); break;
-    case 'promise': { const year = c.value === 'year', o = owe(w, you(w), p.id, 'freedom', { open: true, due: year ? w.day + 4 * YEAR : null }); m.promise = { kind: year ? 'year' : 'price', amount: year ? w.day + 4 * YEAR : valueOf(w, p), debt: o.id }; if (!year && !m.savings) m.savings = 1; ctx.report('population', `A promise to ${p.name}`, year ? 'Freedom in four years. You said it before the household gods.' : `Freedom when ${m.promise.amount} coins are put by.`, 'significant'); break; }
+    case 'promise': { const year = c.value === 'year', o = owe(w, you(w), p.id, 'freedom', { open: true, due: year ? w.day + 4 * YEAR : null }); m.promise = { kind: year ? 'year' : 'price', amount: year ? w.day + 4 * YEAR : valueOf(w, p), debt: o.id }; if (!year && !m.savings) m.savings = 1; ctx.report('population', `A promise to ${p.name}`, year ? 'Freedom in four years. You said it before the household gods.' : `Freedom when ${tally(m.promise.amount, 'coins')} are put by.`, 'significant'); break; }
     case 'free': free(w, p, m, ctx, 'rod'); break;
     case 'count': free(w, p, m, ctx, 'count'); break;
-    case 'deputy': f.deputy = p.id; m.resentment = fit(m.resentment - 8, 0, 100); ctx.report('population', `${p.name} works under ${stewardOf(w).name}`, 'A deputy, whom others would have had to buy. He keeps the second set of keys, and learns what they are for.'.replace(/He/, p.sex === 'f' ? 'She' : 'He')); break;
+    case 'deputy': f.deputy = p.id; m.resentment = fit(m.resentment - 8, 0, 100); ctx.report('population', `${tally(p.name, 'works')} under ${stewardOf(w).name}`, 'A deputy, whom others would have had to buy. He keeps the second set of keys, and learns what they are for.'.replace(/He/, p.sex === 'f' ? 'She' : 'He')); break;
     case 'will': m.willed = !m.willed; m.resentment = fit(m.resentment + (m.willed ? -6 : 14), 0, 100); ctx.report('population', m.willed ? `${p.name} is in your will` : `${p.name} is no longer in your will`, m.willed ? '“Let him be free.” Seven witnesses have pressed their rings into the wax, and by evening the kitchen knows.'.replace('him', p.sex === 'f' ? 'her' : 'him') : 'One line has been smoothed out. The kitchen knows that too.'); break;
   }
 }
@@ -72,7 +73,7 @@ function free(w, p, m, ctx, how) {
   // They owe respect and some agreed days, and have a memory and aims of their own.
   if (w.familia.deputy === p.id) w.familia.deputy = null;
   p.ties = { [HOUSE]: fit(70 - m.resentment, -20, 70) }; owe(w, p.id, you(w), 'support', { open: true });
-  ctx.report('population', `${p.name} is free`, `${HOW[how](w)}${tax ? ` The tax is ${tax} coins.` : ''}${latin && yearNow(w) <= 177 ? ' A Roman magistrate would ask you to swear that it was not done to change citizenship (Livy 41.9).' : ''} ${p.sex === 'f' ? 'She' : 'He'} will come on the agreed days, and otherwise has a door of ${p.sex === 'f' ? 'her' : 'his'} own.`, 'significant');
+  ctx.report('population', `${p.name} is free`, `${HOW[how](w)}${tax ? ` The tax is ${tally(tax, 'coins')}.` : ''}${latin && yearNow(w) <= 177 ? ' A Roman magistrate would ask you to swear that it was not done to change citizenship (Livy 41.9).' : ''} ${p.sex === 'f' ? 'She' : 'He'} will come on the agreed days, and otherwise has a door of ${p.sex === 'f' ? 'her' : 'his'} own.`, 'significant');
 }
 export function familiaMonth(w) {
   for (const m of w.familia.members) if (m.savings > 0) { const p = personOf(w, m.person); m.savings += p ? 1 + Math.floor(Math.max(...Object.values(p.skills)) / 40) : 1; }

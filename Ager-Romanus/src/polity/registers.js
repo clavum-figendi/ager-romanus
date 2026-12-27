@@ -1,5 +1,6 @@
 // Three registers that used to be kept in several places: who stands where at night, which feasts are kept and who pays,
 // and what has happened, by date. They are read from the campaign and store nothing of their own.
+import { tally } from '../number-words.js';
 import { menAgainst } from '../battle.js';
 import { feriaeAhead, feriaOn } from '../house.js';
 import { gamesDuty, lastGames, SHOWS } from '../games.js';
@@ -27,7 +28,7 @@ const priest = w => { const ids = affairs(w).rites.carryOut, id = ids.find(x => 
 export function feasts(w) {
   const who = priest(w), duty = gamesDuty(w), open = openDecrees(w, 'rites'), greek = recordOf(w).status === 'provincial-city';
   const list = greek ? [] : feriaeAhead(w).map(([day, name]) => ({ day, name: name.replace(/^the /, 'The '), payer: feriaOn(w, day) ? 'The sacred budget' : null, scale: feriaOn(w, day) ? 'Kept at public cost' : 'Kept at home', president: feriaOn(w, day) ? who.person : null }));
-  for (const d of open) list.push({ day: d.until, name: PURPOSES[d.terms.purpose].name, payer: d.fund === 'family' ? nameOf(w, d.proposer) : 'The town, by decree', scale: `Up to ${d.budget} coins`, president: d.proposer });
+  for (const d of open) list.push({ day: d.until, name: PURPOSES[d.terms.purpose].name, payer: d.fund === 'family' ? nameOf(w, d.proposer) : 'The town, by decree', scale: `Up to ${tally(d.budget, 'coins')}`, president: d.proposer });
   if (duty) list.push({ day: duty.due ?? w.day, name: 'The games of the year', payer: 'The magistrate and the town together', scale: 'Four days at Urso; here one', president: null });
   const held = lastGames(w); return { ahead: list.sort((a, b) => a.day - b.day || a.name.localeCompare(b.name)), last: held ? { day: held.day, name: SHOWS[held.command.show]?.name ?? 'Games' } : null, office: who };
 }
@@ -38,7 +39,7 @@ export function annals(w) {
   for (const p of g.polls) add(p.day, 'office', `${titleOf(w, p.office)}: ${p.order.slice(0, p.seats).map(o => o.name).join(' and ')}`, `${p.order[0]?.units ?? 0} of ${p.groups} groups.`);
   for (const c of g.changes) add(c.day, 'office', phaseNameOf(w, c.to), c.ahead ? 'Ahead of the record.' : '');
   for (const d of g.diverged) add(d.day, 'departs', 'This departs from the record', d.text);
-  for (const x of g.contracts) if (x.state === 'done') add(Math.min(w.day, x.due ?? x.called), 'works', `${thing(w, x).replace(/^./, c => c.toUpperCase())}, by contract`, `${nameOf(w, x.man)}, for ${x.price} coins; let by ${nameOf(w, x.by)}.`);
+  for (const x of g.contracts) if (x.state === 'done') add(Math.min(w.day, x.due ?? x.called), 'works', `${thing(w, x).replace(/^./, c => c.toUpperCase())}, by contract`, `${nameOf(w, x.man)}, for ${tally(x.price, 'coins')}; let by ${nameOf(w, x.by)}.`);
   for (const x of w.fate.warnings) add(x.day, 'failure', x.text);
   const seen = new Set(); return out.sort((a, b) => b.day - a.day || a.title.localeCompare(b.title)).filter(e => { const k = `${e.day}/${e.title}`; return !seen.has(k) && seen.add(k); });
 }

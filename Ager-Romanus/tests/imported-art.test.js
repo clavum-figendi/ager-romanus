@@ -39,7 +39,7 @@ test('both view adapters return detached context and bounded independent plan ce
 test('imported static shells preserve UV0 / AO UV1 and bounded honest role selection',async()=>{
  const {createArtResources,artModelFor}=await import('../src/scene-art.js');
  assert.equal(artModelFor('housing',0),'roman_house_a');assert.equal(artModelFor('housing',1),'roman_house_b');assert.equal(artModelFor('housing',2),'roman_house_c');assert.equal(artModelFor('housing',3),'roman_house_d');
- assert.equal(artModelFor('farm',0),'rome_fc');assert.equal(artModelFor('workshop',0),'rome_workshop');assert.equal(artModelFor('granary',0),'rome_storehouse');assert.equal(artModelFor('custom-unmapped',0),null);
+ assert.equal(artModelFor('farm',0),'rome_fc');assert.equal(artModelFor('workshop',0),'rome_workshop');assert.equal(artModelFor('granary',0),null,'the Roman granary is no builder’s yard');assert.equal(artModelFor('granary',0,'punic'),'kart_storehouse');assert.equal(artModelFor('custom-unmapped',0),null);
  const art=createArtResources('economy',{loadTextures:false});assert.equal(art.geometries.roman_house_a.attributes.uv1.count,art.geometries.roman_house_a.attributes.uv.count);
  for(const [key,g] of Object.entries(art.geometries).filter(([key])=>/^(roman_|rome_)/.test(key))){g.computeBoundingBox();const b=g.boundingBox;assert.ok(b.max.x-b.min.x<=.881);assert.ok(b.max.z-b.min.z<=.881);assert.ok(b.min.y<=1e-5);assert.ok(b.max.y>.25&&b.max.y<1.3);assert.notDeepEqual([...g.attributes.uv.array],[...g.attributes.uv1.array]);}
  assert.equal(art.materials.roman_house_a.transparent,false);assert.equal(art.materials.roman_house_a.uniforms.aoMap.value,art.aoTextures.rome_house_a);art.dispose();assert.equal(art.diagnostics().disposed,true);

@@ -1,4 +1,5 @@
 // Walking about a town one has travelled to, and doing there what one came for.
+import { tally } from './number-words.js';
 import { ACTS, actIssue, actWords, arrived, cargoPrice } from './visit.js';
 import { abroadPlan, landOf, sightAt } from './abroad.js';
 import { PEOPLE } from './cities.js';
@@ -24,7 +25,7 @@ export async function runAbroad(w, { issue, settings, sound, onDone }) {
     const paint = (said = '') => { ui.innerHTML = `<div class="stage-card"><p class="stage-kicker">You are at</p><h2>${e(plan.name)}</h2>${said ? `<p>${e(said)}</p>` : ''}${acts.map(button).join('')}<div class="stage-choices"><button data-do="leave">Back to your lodging</button></div></div>`; }; paint();
     layer.listen(ui, 'click', ev => { const b = ev.target.closest('button'); if (b?.dataset.act) paint(deed(b.dataset.act)); else if (b?.dataset.do) leave(); }); return;
   }
-  ui.innerHTML = `<header class="abroad-top"><p class="stage-kicker">${plan.kind === 'rome' ? 'Roma' : e(plan.name)}</p><h2>${plan.kind === 'rome' ? 'The Roman Forum' : plan.quay !== undefined ? 'The harbour' : 'The square'}</h2>${people ? `<p class="abroad-people">About ${people[0].toLocaleString('en-US')} people <small>${e(people[1])}</small></p>` : ''}</header>
+  ui.innerHTML = `<header class="abroad-top"><p class="stage-kicker">${plan.kind === 'rome' ? 'Roma' : e(plan.name)}</p><h2>${plan.kind === 'rome' ? 'The Roman Forum' : plan.quay !== undefined ? 'The harbour' : 'The square'}</h2>${people ? `<p class="abroad-people">About ${tally(people[0].toLocaleString('en-US'), 'people')} <small>${e(people[1])}</small></p>` : ''}</header>
    <ul class="abroad-list${people ? ' lower' : ''}">${acts.map(([id, a]) => `<li data-aim="${id}">${e(a.name)}</li>`).join('')}</ul>
    <section class="abroad-sight" hidden aria-live="polite"></section>
    <div class="race-pad"><button class="pad turn-left" aria-label="Turn left">${ico('chevron', 34)}</button><button class="pad go" aria-label="Walk on">${ico('chevron', 34)}</button><button class="pad turn-right" aria-label="Turn right">${ico('chevron', 34)}</button></div>

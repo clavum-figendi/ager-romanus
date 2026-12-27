@@ -1,21 +1,22 @@
 // Icon-first summaries shown at the top of administrative panels.
 // They read existing world state only; the detailed registers below them
 // (panels.js, society-ui.js, logistics-ui.js) remain the authoritative views.
+import { tally } from './number-words.js';
 import { ico } from './icons.js';
 import { latinNames } from './latin-names.js';
-import { escapeHTML as e, number as n, foodSummary, dayLabel, monthNames, monthShort } from './view.js';
+import { escapeHTML as e, number as n, foodSummary, civilMonths, civilShort, dayLabel, monthNames } from './view.js';
 import { advisorNotes } from './advisor-notes.js';
 import { publicStock } from './logistics.js';
 import { HONOURS, dignitas, CHRONICLE, harvestDayOf, deedsFor, deedProgress, honourOf } from './living.js';
 import { personOf, titleIn } from './polity/state.js';
 import { regardWord } from './polity/regard.js';
 import { MONTHS, almanacForWorld } from './almanac.js';
-import { feria } from './house.js';
+import { feria, feriaeAhead } from './house.js';
 import { calendarDisclosure } from './evidence-ui.js';
 import { moonOf, moonIcon } from './moon.js';
 import { starSigns, campaignYear } from './night-sky.js';
 import { latitudeOf } from './scene-scale.js';
-import { yearLabel } from './civil-calendar.js';
+import { civil, yearLabel } from './civil-calendar.js';
 import { titleMapCrop, placeOf } from './title-map.js';
 import { hinterlandModel } from './hinterland-model.js';
 import { worksCount, harborCapacityBp, securityBonusBp, levyShareBp } from './maritime.js';
@@ -52,8 +53,8 @@ function lands(w) {
   const rural = hinterlandModel(w), linked = rural.estates.filter(e => e.connected).length, next = Math.min(...rural.estates.map(e => e.production.daysUntil));
   const place = w.geography?.placeId || placeOf(w.options.scenario)?.id;
   return `<div class="vlands">
-  <button class="vland" data-view-level="city">${townThumb(w)}<span>${ico('city', 30)}<strong>Town</strong><small>${n(w.population)} residents</small></span></button>
-  <button class="vland rural" data-view-level="hinterland">${linked ? `<i style="--p:${Math.round(linked * 100 / Math.max(1, rural.estates.length))}%" title="${linked} of ${rural.estates.length} estates on a farm track"></i>` : ''}<span>${ico('hinterland', 30)}<strong>Countryside</strong><small>${linked ? `${linked} of ${rural.estates.length} estates on a farm track` : `${rural.estates.length} estates, none on a farm track`} · harvest in ${Number.isFinite(next) ? next : '–'} days</small></span></button>
+  <button class="vland" data-view-level="city">${townThumb(w)}<span>${ico('city', 30)}<strong>Town</strong><small>${tally(n(w.population), 'residents')}</small></span></button>
+  <button class="vland rural" data-view-level="hinterland">${linked ? `<i style="--p:${Math.round(linked * 100 / Math.max(1, rural.estates.length))}%" title="${linked} of ${tally(rural.estates.length, 'estates')} on a farm track"></i>` : ''}<span>${ico('hinterland', 30)}<strong>Countryside</strong><small>${linked ? `${linked} of ${tally(rural.estates.length, 'estates')} on a farm track` : `${tally(rural.estates.length, 'estates')}, none on a farm track`} · harvest in ${tally((Number.isFinite(next) ? next : '–'), 'days')}</small></span></button>
   <button class="vland world" data-view-level="world">${titleMapCrop(place)}<span>${ico('region', 30)}<strong>Region</strong><small>${e(rural.region.name.split(' · ')[0])}</small></span></button></div>`;
 }
 
@@ -125,9 +126,10 @@ function honours(w) {
 // One row per crop across the March-to-February year: sowing and harvest windows, the day the crop comes in, and today.
 function cropYear(w, crops) {
   const pct = day => `${((day - 1) * 100 / 360).toFixed(2)}%`, today = w.day % 360 + 1;
+  const first = w.day - w.day % 360, on = day => dayLabel(w, first + day), months = civilMonths(w), now = months.findLastIndex(([at]) => at <= today - 1);
   const span = ([from, to], kind, label) => (from <= to ? [[from, to]] : [[from, 360], [1, to]]).map(([a, b]) => `<i class="${kind}" style="left:${pct(a)};width:${((b - a + 1) * 100 / 360).toFixed(2)}%" title="${e(label)}"></i>`).join('');
-  return `<figure class="vyear"><figcaption>Crop production through the year</figcaption><div class="vyear-months"><span></span><div>${monthShort().map((m, i) => `<b class="${i === Math.floor((today - 1) / 30) ? 'now' : ''}">${m[0]}<span>${m.slice(1)}</span></b>`).join('')}</div></div>
-  ${crops.map(c => `<div class="vyear-row"><span>${ico(c.id, 20)}${e(c.label)}</span><div>${c.sowing.map(x => span(x, 'sow', `Sowing: ${dayLabel(w, x[0] - 1)} to ${dayLabel(w, x[1] - 1)}`)).join('')}${c.harvestWindow ? span(c.harvestWindow, 'reap', `Harvest: ${dayLabel(w, c.harvestWindow[0] - 1)} to ${dayLabel(w, c.harvestWindow[1] - 1)}`) : ''}<u style="left:${pct(c.harvestDay % 360 + 1)}" title="Comes in on ${e(dayLabel(w, c.harvestDay))}"></u><s style="left:${pct(today)}"></s></div><small>${e(c.harvestNow ? 'Harvest' : c.sowingNow ? 'Sowing' : `In on ${dayLabel(w, c.harvestDay)}`)}</small></div>`).join('')}
+  return `<figure class="vyear"><figcaption>Crop production through the year</figcaption><div class="vyear-months"><span></span><div>${months.map(([at, month], i) => { const m = civilShort(month), to = months[i + 1]?.[0] ?? 360; return `<b class="${i === now ? 'now' : ''}" style="flex:${to - at} 1 0;min-width:0;overflow:hidden">${to - at < 12 ? '' : `${m[0]}<span>${m.slice(1)}</span>`}</b>`; }).join('')}</div></div>
+  ${crops.map(c => `<div class="vyear-row"><span>${ico(c.id, 20)}${e(c.label)}</span><div>${c.sowing.map(x => span(x, 'sow', `Sowing: ${on(x[0] - 1)} to ${on(x[1] - 1)}`)).join('')}${c.harvestWindow ? span(c.harvestWindow, 'reap', `Harvest: ${on(c.harvestWindow[0] - 1)} to ${on(c.harvestWindow[1] - 1)}`) : ''}<u style="left:${pct(c.harvestDay % 360 + 1)}" title="Comes in on ${e(on(c.harvestDay % 360))}"></u><s style="left:${pct(today)}"></s></div><small>${e(c.harvestNow ? 'Harvest' : c.sowingNow ? 'Sowing' : `In on ${on(c.harvestDay % 360)}`)}</small></div>`).join('')}
   <div class="vkey"><span><i class="sow"></i>Sowing</span><span><i class="reap"></i>Harvest</span><span><i class="in"></i>Crop comes in</span><span><i class="today"></i>Today</span></div></figure>`;
 }
 
@@ -138,7 +140,7 @@ function skyCard(w) {
   const moon = moonOf(w), first = w.day - w.day % 360, today = w.day - first, signs = starSigns(campaignYear(w), latitudeOf(w));
   const next = signs.find(s => s.day >= today) ?? signs[0];
   return `<figure class="vsky"><figcaption>The sky</figcaption>
-   <div class="vmoon">${moonIcon(moon.elongation, 44)}<span><strong>${e(moon.latin)}</strong><small>${e(moon.english)} · ${moon.key === 'silens' ? 'no moon tonight' : `${Math.round(moon.age)} days old`}</small><em>${e(moon.lore)}</em></span></div>
+   <div class="vmoon">${moonIcon(moon.elongation, 44)}<span><strong>${e(moon.latin)}</strong><small>${e(moon.english)} · ${moon.key === 'silens' ? 'no moon tonight' : `${tally(Math.round(moon.age), 'days')} old`}</small><em>${e(moon.lore)}</em></span></div>
    <ol class="vsigns">${signs.map(s => { const away = (s.day - today + 360) % 360; return `<li class="${s === next ? 'next' : ''}"><strong>${e(s.latin)}</strong><small>${e(dayLabel(w, first + s.day))}${s === next ? ` · ${away === 0 ? 'this dawn' : `in ${away} day${away === 1 ? '' : 's'}`}` : ''}</small><p>${e(s.meaning)}</p></li>`; }).join('')}</ol>
    <p class="vnote">The moon’s phase is the real one for this season of ${e(yearLabel((w.startYearBCE ?? 240) - Math.floor(w.day / 360)))}. The star signs are worked out for this town’s latitude, with the stars where the precession of the equinoxes had them then; the farm calendars give rounder dates, taken from Greek and Egyptian observers. See both from the street: <b>Street</b> in the map switch, after dark.</p></figure>`;
 }
@@ -149,12 +151,13 @@ function almanac(w) {
   // Feasts fall on their civil dates; the work of the fields follows the sun. Each month of the farmer's year shows the feasts that land in it this year.
   const first = w.day - w.day % 360, feasts = MONTHS.map(() => []);
   for (let d = first; d < first + 360; d++) { const f = feria(w, d); if (f) feasts[Math.floor((d - first) / 30)].push(f[2].replace(/^the /, '')); }
+  const soon = feriaeAhead(w, 30), midway = MONTHS.map((_, i) => civilShort(civil(first + i * 30 + 15, w.startYearBCE, !w.options.constitutionRevision).month));
   const c = now.civil, feast = i => feasts[i].length ? feasts[i].join(', ') : 'No public feast';
   return `<div class="valm-now">${ico(seasonal.month.icon, 56)}<span><strong>${latinNames() ? '' : `${e(dayLabel(w, w.day))} · `}${e(now.roman)}</strong><small>${e(now.yearLabel)} · the ${ordinal(now.auc)} year of the city</small></span></div>
-  <p class="intro">${e(seasonal.month.work)}</p><p class="vfeast">${ico('festival', 18)}${e(feast(now.month))} this month</p>
+  <p class="intro">${e(seasonal.month.work)}</p><p class="vfeast">${ico('festival', 18)}In the next 30 days: ${e(soon.length ? soon.map(([day, name]) => `${name.replace(/^the /, '')}, ${dayLabel(w, day)}`).join('; ') : 'no public feast')}.</p>
   ${evidenced ? cropYear(w, seasonal.calendar.crops) : ''}${skyCard(w)}
-  <div class="valm">${MONTHS.map((m, i) => `<div class="vmon ${i === now.month ? 'now' : ''} ${harvestMonths.has(i) ? 'reap' : ''}">${ico(m.icon, 34)}<strong>${monthNames()[i]}</strong><p>${e(m.work)}</p><small>${ico('festival', 14)}${e(feast(i))}</small>${harvestMonths.has(i) ? `<b class="vreap">${ico('grain', 14)}Your estates reap</b>` : ''}</div>`).join('')}</div>
-  <p class="vnote">The months above are the sun’s: the farmer’s year after Cato, Varro and Columella, in twelve even months from the spring. The town’s calendar is the Roman civil one, of 355 days with a month put in when the pontifices choose. ${c.julian ? 'Since Caesar’s reform it keeps step with the sun.' : c.ahead > 20 ? `It stands ${c.ahead} days ahead of the sun this year, so each feast falls that much early in the season.` : 'This year it stands close to the sun.'}</p>${calendarDisclosure(w)}`;
+  <div class="valm">${MONTHS.map((m, i) => `<div class="vmon ${i === now.month ? 'now' : ''} ${harvestMonths.has(i) ? 'reap' : ''}">${ico(m.icon, 34)}<strong>${monthNames()[i].startsWith(midway[i].replace('.', '')) ? monthNames()[i] : `${midway[i]} <small>by the sun, ${monthNames()[i]}</small>`}</strong><p>${e(m.work)}</p><small>${ico('festival', 14)}${e(feast(i))}</small>${harvestMonths.has(i) ? `<b class="vreap">${ico('grain', 14)}Your estates reap</b>` : ''}</div>`).join('')}</div>
+  <p class="vnote">The months above are the sun’s: the farmer’s year after Cato, Varro and Columella, in twelve even months from the spring. The town’s calendar is the Roman civil one, of 355 days with a month put in when the pontifices choose. ${c.julian ? 'Since Caesar’s reform it keeps step with the sun.' : c.ahead > 20 ? `It stands ${tally(c.ahead, 'days')} ahead of the sun this year, so each feast falls that much early in the season.` : 'This year it stands close to the sun.'}</p>${calendarDisclosure(w)}`;
 }
 
 function chronicleHero(w) {
@@ -184,7 +187,7 @@ export function yearReport(w, y) {
   const polls = w.constitution?.polls.filter(p => p.day > (y.year - 1) * 360 && p.day <= y.year * 360) ?? [];
   const chosen = polls.length ? `<p class="yr-vote">${ico('laurel', 22)}${polls.map(p => `${e(p.order.slice(0, p.seats).map(o => personOf(w, o.person)?.name ?? 'somebody since dead').join(' and '))} ${p.seats > 1 ? 'were' : 'was'} chosen ${e(titleIn(w, p.office))}`).join('; ')}.</p><p>What is said of the town: ${e(regardWord(w.constitution.regard.now).toLowerCase())}.</p>` : '';
   const three = w.constitution?.closed?.three ?? [], because = three.length ? `<section class="yr-three"><h3>Because of you, or because you were not there</h3><ul>${three.map(d => `<li class="${d.good ? 'pro' : 'con'}">${e(d.text)}</li>`).join('')}</ul></section>` : '';
-  const verdict = !vote ? chosen : `<p class="yr-vote ${vote.winner === soc.player ? 'won' : 'lost'}">${ico('laurel', 22)}${vote.winner === soc.player ? `The town returned you as ${e(seat.name.replace(/^(?!Latin|Roman|Sicilian)[A-Z]/, c => c.toLowerCase()))}, with ${n(mine.votes)} votes${best ? `; ${e(soc.actors.find(a => a.id === best.actor)?.name ?? 'your rival')} had ${n(best.votes)}` : ''}.` : `${e(soc.actors.find(a => a.id === vote.winner)?.name ?? 'Another household')} won the vote for ${e(seat.name.replace(/^(?!Latin|Roman|Sicilian)[A-Z]/, c => c.toLowerCase()))}${mine ? `, ${n(vote.ballots[0].votes)} to your ${n(mine.votes)}` : ''}. Works, spending and taxes are theirs until the next vote.`}</p>`;
+  const verdict = !vote ? chosen : `<p class="yr-vote ${vote.winner === soc.player ? 'won' : 'lost'}">${ico('laurel', 22)}${vote.winner === soc.player ? `The town returned you as ${e(seat.name.replace(/^(?!Latin|Roman|Sicilian)[A-Z]/, c => c.toLowerCase()))}, with ${tally(n(mine.votes), 'votes')}${best ? `; ${e(soc.actors.find(a => a.id === best.actor)?.name ?? 'your rival')} had ${n(best.votes)}` : ''}.` : `${e(soc.actors.find(a => a.id === vote.winner)?.name ?? 'Another household')} won the vote for ${e(seat.name.replace(/^(?!Latin|Roman|Sicilian)[A-Z]/, c => c.toLowerCase()))}${mine ? `, ${n(vote.ballots[0].votes)} to your ${n(mine.votes)}` : ''}. Works, spending and taxes are theirs until the next vote.`}</p>`;
   return `<div class="yr-head">${ico('laurel', 54)}<div><small>Year ${y.year}${y.war ? ` · ${e(y.war)}` : ''}</small><strong>The year’s reckoning</strong></div></div>
   <div class="vstrip">${tile('people', sign(dPop), 'Residents')}${tile('spring', n(y.births), 'Born')}${tile('urn', n(y.deaths), 'Died')}${tile('landing', n(y.arrivals), 'Settled')}${tile('road', n(y.departures || 0), 'Left')}${tile('grain', n(y.harvest), 'Harvest')}${tile('coin', sign(dCoin), 'Treasury')}${gauge(y.minFood, 'Leanest month', 'bread')}</div>
   ${because}${verdict}

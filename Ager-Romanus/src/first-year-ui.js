@@ -1,7 +1,7 @@
 // The card of the first-year guide, which stays on the map, the guide on the Goals page, and the settlers' conditions on the
 // People page. HTML only.
 import { firstLines } from './polity-ui.js';
-import { why } from './polity-ui-kit.js';
+import { line } from './polity-ui-kit.js';
 import { entry } from './polity/entries.js';
 import { ico } from './icons.js';
 import { escapeHTML as e } from './view.js';
@@ -9,7 +9,7 @@ import { CHAPTERS } from './first-year.js';
 import { settlerConditions, daysToSettlers } from './town-feedback.js';
 
 /** The entries behind a chapter: the guide points to them and does not say them again. */
-const asks = (w, chapter) => `<ul class="fy-asks">${chapter.refs.map(ref => `<li>${why(ref, entry(w, ref).title)} ${e(entry(w, ref).title)}</li>`).join('')}</ul>`;
+const asks = (w, chapter) => `<ul class="fy-asks">${chapter.refs.map(ref => `<li>${line(ref, e(entry(w, ref).title))}</li>`).join('')}</ul>`;
 const days = n => `${n} day${n === 1 ? '' : 's'}`;
 /** One chapter as a row of pictures: what comes from where, and what it does. */
 const flowHTML = flow => `<ol class="fy-flow">${flow.map(([icon, label]) => `<li>${ico(icon, 24)}<span>${e(label)}</span></li>`).join('')}</ol>`;

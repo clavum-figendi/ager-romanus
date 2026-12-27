@@ -58,3 +58,9 @@ test('B9: water has one measure on every page', () => {
     assert.ok(supplyPanel(w).includes(waterText(m)), where); if (m.served < m.homes) assert.ok(m.share < 100, where);
   }
 });
+
+test('a campaign begins alike whatever was played before it in the same session', () => {
+  const opening = () => saveWorld(startCampaign('placentia-218', { seed: 1 })), first = opening(), w = startCampaign('cosa-218', { seed: 11, era: 1 });
+  for (const p of w.people) p.roles.push('council');
+  assert.equal(opening(), first);
+});

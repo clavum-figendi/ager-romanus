@@ -1,0 +1,12 @@
+// One place where a number meets a noun, so that nobody has "1 coins". `tally` writes them together; `agree` puts right a
+// sentence that was written by the older rules or saved by an earlier version, and leaves every other word alone.
+const ONE = { families: 'family', people: 'person', men: 'man', women: 'woman', children: 'child', wives: 'wife', loaves: 'loaf', oxen: 'ox', matches: 'match', watches: 'watch', bodies: 'body', colonies: 'colony', copies: 'copy', enemies: 'enemy', cities: 'city', armies: 'army', parties: 'party', branches: 'branch', boxes: 'box', losses: 'loss', hillmen: 'hillman', duties: 'duty', iugera: 'iugerum', sheep: 'sheep', cattle: 'head of cattle' };
+// The first word that is counted is put right, and what follows it stays: “1 family without a plot”.
+const singular = noun => { const [, head, tail] = noun.match(/^(.*?)( (?:of|without|with|in|on|to|for|from) .*)?$/), at = head.lastIndexOf(' ') + 1, last = head.slice(at); return head.slice(0, at) + (ONE[last] ?? last.replace(/s$/, '')) + (tail ?? ''); };
+/** "1 coin", "2 coins", "1,200 coins": the number may already be written out as it is to be read. */
+export const tally = (value, plural) => `${value} ${String(value) === '1' ? singular(plural) : plural}`;
+const NOUNS = 'coins|days|years|months|weeks|hours|tenants|families|houses|homes|households|people|residents|men|women|children|parcels|plots|votes|friends|estates|farms|loads|measures|settlers|jars|carts|works|matters|letters|parts|raids|ships|mules|citizens|soldiers|colonists|captives|offices|iugera|miles|towns|villages|wells|cisterns|reports|orders|gifts|debts|slaves|workers|hands|boats|barrels|sacks|temples|towers|gates|fires|herds|animals|horses|fields|holdings|crews|posts|contracts|bids|neighbours|warships|merchantmen|colonies|enemies|officers|clients|members|sons|daughters|steps|points|units|batches|goods|cohorts|bands|legions|councillors|prisoners|bodies|storeys|proposals|decrees|promises|entries|sources';
+const WRONG = new RegExp(`(?<![\\d.,–:/%-]|\\w)1((?:[ \\u00a0]|</?\\w[^>]*>)+)((?:(?:more|new|public|private|free|working|other|armed|leading|Roman|poor|good|fit|young|old) )?)(${NOUNS})\\b( (?:are|have|were|live|eat|stand|lie|wait|go|come))?`, 'g');
+const VERB = { are: 'is', have: 'has', were: 'was', go: 'goes' };
+/** The same sentence with one of a thing in the singular. */
+export const agree = text => text.includes('1') ? text.replace(WRONG, (_, gap, adjective, noun, verb = '') => `1${gap}${adjective}${singular(noun)}${verb && ` ${VERB[verb.slice(1)] ?? `${verb.slice(1)}s`}`}`) : text;

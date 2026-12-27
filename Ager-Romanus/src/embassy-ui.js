@@ -1,3 +1,4 @@
+import { tally } from './number-words.js';
 import { STORY_ORDER, STORY_LIMIT, storyClock, storyPage } from './embassies.js';
 import { sceneArtURL } from './city-sprites.js';
 import { ico } from './icons.js';
@@ -40,12 +41,12 @@ function pageHTML(w,page) {
   const status=expired?'Hearing lapsed':done?'The outcome':act?'Chapter '+numerals[stage]+' of IV':'Order sealed';
   const headline=expired?'The delegation has gone':done?last.name:current.title;
   const text=expired?'Sixteen days passed without a reply. Earlier orders stand.':act?act.text:last.result;
-  const actions=act ? `<div class="story-timing">Decide within ${due-w.day} days</div>
+  const actions=act ? `<div class="story-timing">Decide within ${tally(due-w.day, 'days')}</div>
     <div class="story-choices">${act.options.map((o,i)=>`<button data-sign="${i+1}" ${o.issue?'disabled':''}>
       <b>${numerals[i]}</b><span><strong>${e(o.name)}</strong><small>${terms(o)}</small>${o.issue?`<em>${e(o.issue)}</em>`:''}</span>
     </button>`).join('')}</div>` : done||expired ?
     '<button class="cta" data-return>Return to town</button>' :
-    `<button class="cta" data-resume>${ico('play',22)} Play to the next chapter · ${ready-w.day} days</button>
+    `<button class="cta" data-resume>${ico('play',22)} Play to the next chapter · ${tally(ready-w.day, 'days')}</button>
       <small>Town life continues. Time will pause when the delegation returns.</small>`;
   return `<div class="story-scene">
     ${art?`<img src="${art}" alt="">`:''}

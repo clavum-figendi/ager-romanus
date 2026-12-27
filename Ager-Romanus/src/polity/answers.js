@@ -2,6 +2,7 @@
 // something you brought. The words for a matter are in said.js; here they get a speaker, and with him his mood, what you
 // did before, who else has heard of it and what it did to your name. The record is read by the pages and by no rule.
 import { roll, upper } from '../kernel.js';
+import { agree } from '../number-words.js';
 import { HOUSE, YEAR, many, nameOf, officesOf, ownerName, personOf, recordOf, titleIn, you } from './state.js';
 import { INTERESTS, tie } from './people.js';
 import { PURPOSES } from './purposes.js';
@@ -17,7 +18,7 @@ export const newAnswers = () => [];
 /** Writes an answer down. `who` is the one whose face is shown; the page asks for `mine` to know what you have not seen yet. */
 export function record(w, a) {
   const g = gov(w), who = personOf(w, a.who), x = { id: g.nextAnswer++, day: w.day, title: '', did: '', by: you(w), mine: true, teller: false, said: '', heard: '', price: '', vote: null, ...a, who: who?.id ?? null, name: who?.name ?? '' };
-  for (const [k, n] of [['title', 160], ['did', 200], ['said', 700], ['heard', 500]]) x[k] = String(x[k]).slice(0, n);
+  for (const [k, n] of [['title', 160], ['did', 200], ['said', 700], ['heard', 500]]) x[k] = agree(String(x[k])).slice(0, n);
   g.answers.push(x); if (g.answers.length > KEPT) g.answers.splice(0, g.answers.length - KEPT); return x;
 }
 /** Answers of yours given since a mark, oldest first. */
@@ -75,7 +76,8 @@ export function hearing(w, c, { title, option, by, delegated, hand = null, suppo
   const bid = c.kind === 'letting' && gov(w).contracts.find(x => x.id === c.data.contract)?.bids?.[+option.id.slice(4)];
   if (bid) { const man = personOf(w, bid.person); if (man) return moved => record(w, { title, did: option.label.split(' · ')[0], by, mine: mine && !delegated, who: man.id, said: fresh(w, man, HIRED, null, words(w, man.id)), heard: mine && !delegated ? heard(w, moved, man.id) : taken(option.leans, support) }); }
   const step = c.data.stage ?? c.step ?? 0, text = wordsFor(c.kind, step, option.id, { petition, site: street ? c.data.site : null, side: street ? option.id === 'first' ? 'people' : 'council' : null, text: option.after ?? '' }), did = option.label.split(' · ')[0];
-  const said = text ?? PLAIN[roll(w, 'plain-answer', c.opened + step, PLAIN.length)], judge = ownerName(w, by), crowd = taken(option.leans, support), own = mine && !delegated;
+  // What came of it is told first, then what was said.
+  const told = option.narrated && option.after && text !== option.after ? `${option.after} ` : '', said = told + (text ?? PLAIN[roll(w, 'plain-answer', c.opened + step, PLAIN.length)]), judge = ownerName(w, by), crowd = taken(option.leans, support), own = mine && !delegated;
   const past = own && who && !teller ? remembers(w, who) : '';
   return moved => record(w, own ? { title, did, who, teller, said: fill(said, { ...p, answer: did.toLowerCase().replace(/^./, x => upper(x)) }) + past, heard: heard(w, moved, who) }
     : { title, did, by, mine: false, who: hand ?? (mine ? who : personOf(w, by)?.id ?? who), said: `${mine ? 'It was settled for you' : `${upper(judge)} ${many(judge) ? 'have' : 'has'} settled it`}: “${did}”.${text && !/\byou(r|rs|rself)?\b/i.test(text) ? ` ${fill(text, p)}` : ''}`, heard: crowd });

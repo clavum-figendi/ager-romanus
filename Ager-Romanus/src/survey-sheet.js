@@ -1,3 +1,4 @@
+import { tally } from './number-words.js';
 // The drawing board for the surveyed town plans (surveyed-towns.js): a 96×96 sheet of parcels with the tools to lay
 // out a coast, rivers, lagoons, hills, woods, centuriated fields, a gridded town, roads and the works of a colony.
 // Pure and deterministic: all irregularity comes from an integer hash, never from Math.random or the clock.
@@ -74,7 +75,7 @@ export function sheet(seed) {
     allot(test = () => true, reach = 40) {
       const t = s.towns[0], cx = t ? t.cx : 48, cy = t ? t.cy : 48, open = [];
       each((x, y, i) => { if (land[i] === FIELD && !road[i] && !work[i] && !urban[i] && x > 3 && y > 3 && x < SIZE - 4 && y < SIZE - 4 && test(x, y) && Math.hypot(x - cx, y - cy) <= reach) open.push([x, y]); });
-      if (open.length < 20) { warnings.push(`only ${open.length} parcels of ploughland for the estates`); return s; }
+      if (open.length < 20) { warnings.push(`only ${tally(open.length, 'parcels')} of ploughland for the estates`); return s; }
       // Farthest-point choice: each estate goes where it is farthest from those already set, starting nearest the town.
       const chosen = [open.reduce((a, b) => Math.hypot(a[0] - cx, a[1] - cy) <= Math.hypot(b[0] - cx, b[1] - cy) ? a : b)], gap = open.map(p => Math.hypot(p[0] - chosen[0][0], p[1] - chosen[0][1]));
       while (chosen.length < 20) { let best = 0; for (let k = 1; k < open.length; k++) if (gap[k] > gap[best]) best = k; chosen.push(open[best]); open.forEach((p, k) => { gap[k] = Math.min(gap[k], Math.hypot(p[0] - open[best][0], p[1] - open[best][1])); }); }

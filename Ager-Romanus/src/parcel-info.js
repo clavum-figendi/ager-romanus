@@ -1,3 +1,4 @@
+import { tally } from './number-words.js';
 import { MARKET_WALK, townSupply } from './town-supply.js';
 // Plain-language fact sheets for the inspector: what a work does, how it is doing right now,
 // and what the ground under it means. Read-only: every figure comes from the world state or
@@ -103,15 +104,15 @@ export function parcelFacts(world, id) {
       // Only a worksite depends on its street. Everything else serves by distance, so a well in a courtyard is not at fault.
       else if (needsStreet(d) && t.owner !== 'private') add('road', road ? 'A street joins it to the forum: its materials are hauled to the public store.' : forumCut ? 'No street touches the forum yet, so nothing can be hauled from here.' : 'No street to the forum: what it cuts cannot be hauled to the public store. Draw a road to it.', road ? 'ok' : 'bad');
       if (t.owner !== 'private') add('coin', `Upkeep 3 coins a month${b.condition < 100 ? ', which mends it by 2%' : ''}. Unpaid, it decays.`, b.condition < 25 ? 'bad' : b.condition < 60 ? 'warn' : '');
-      if (world.settlement && serviceRadius(d)) { const radius = serviceRadius(d), n = houses(radius); add('housing', `Serves ${plural(n, 'house')} within ${radius} parcels.`, n ? 'ok' : 'warn'); }
+      if (world.settlement && serviceRadius(d)) { const radius = serviceRadius(d), n = houses(radius); add('housing', `Serves ${plural(n, 'house')} within ${tally(radius, 'parcels')}.`, n ? 'ok' : 'warn'); }
       if (role === 'granary') add('grain', `Keeps ${world.grain.toLocaleString('en')} grain. About ${Math.floor(world.grain / 1000)} spoils each month, instead of ${Math.floor(world.grain / 100)} without it.`);
       if (supply && role === 'granary') add('granary', `The town has dry room for ${supply.room.toLocaleString('en')}. What lies beyond that loses a tenth each month.`, world.grain > supply.room ? 'bad' : 'ok');
-      if (supply && ['market', 'macellum'].includes(role)) add('bread', road ? `${supply.served} of ${plural(supply.homes, 'home')} are within ${MARKET_WALK} parcels of a market and on a street.` : 'No street joins it to the forum, so no bread is sold here.', !road ? 'bad' : supply.market < 100 ? 'warn' : 'ok');
+      if (supply && ['market', 'macellum'].includes(role)) add('bread', road ? `${supply.served} of ${plural(supply.homes, 'home')} are within ${tally(MARKET_WALK, 'parcels')} of a market and on a street.` : 'No street joins it to the forum, so no bread is sold here.', !road ? 'bad' : supply.market < 100 ? 'warn' : 'ok');
       if (supply && role === 'farm') add('road', road ? 'Its grain goes to town by cart.' : 'No road to the forum. Its grain goes on men’s backs.', road ? 'ok' : 'warn');
       if (role === 'housing') {
         const capacity = world.settlement ? houseCapacity(world, b.level) : 28;
         // The comfort card below gives the house's own room where houses grow; the sheet gives the town's.
-        add('people', `${world.settlement ? '' : `Room for ${capacity} residents. `}The town has ${world.population.toLocaleString('en')} people and room for ${world.housing.toLocaleString('en')}.`, world.population > world.housing ? 'warn' : '');
+        add('people', `${world.settlement ? '' : `Room for ${tally(capacity, 'residents')}. `}The town has ${tally(world.population.toLocaleString('en'), 'people')} and room for ${world.housing.toLocaleString('en')}.`, world.population > world.housing ? 'warn' : '');
       }
       if (d?.production) {
         const p = d.production, inputs = Object.entries(p.inputs ?? {}), outputs = Object.entries(p.outputs ?? {});
@@ -142,7 +143,7 @@ export function parcelFacts(world, id) {
     if (t.terrain !== 'water' && !t.road) add('farm', `Soil fertility ${t.fertility}%.`);
     const road = map.tiles.reduce((m, o) => (o.road ? Math.min(m, Math.abs(o.x - t.x) + Math.abs(o.y - t.y)) : m), 99);
     if (t.owner === 'private' && t.terrain === 'grass' && !t.road) add('road', ...hasRoadAccess(map, id, connectedRoads(map)) ? ['A street reaches it: its owner can build.', 'ok'] : ['No street from the forum reaches it yet. Lay one beside it and its owner can build.', 'warn']);
-    else if (!t.road && t.terrain !== 'water') add('road', road <= 1 ? 'Beside a street.' : road < 99 ? `${road} parcels from the nearest street.` : 'No street anywhere near.', road <= 1 ? 'ok' : road <= 3 ? '' : 'warn');
+    else if (!t.road && t.terrain !== 'water') add('road', road <= 1 ? 'Beside a street.' : road < 99 ? `${tally(road, 'parcels')} from the nearest street.` : 'No street anywhere near.', road <= 1 ? 'ok' : road <= 3 ? '' : 'warn');
   }
   if (world.settlement && t.terrain !== 'water' && b?.type !== 'annex' && !t.road && t.terrain !== 'field' && (!b || role === 'housing')) {
     const near = (r, roles) => map.tiles.some(o => functioning(o) && roles.includes(defs[o.building.type]?.role) && Math.max(Math.abs(o.x - t.x), Math.abs(o.y - t.y)) <= (defs[o.building.type].reach ?? r));

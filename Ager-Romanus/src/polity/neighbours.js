@@ -1,6 +1,7 @@
 // The towns around as people deal with them: each has a man who speaks for it and another who would like to, a need of its
 // own, and a list of what was promised. The names are invented. What the towns wanted of each other is general: seed,
 // roads, pasture, a judge from outside, men for a wall. Nothing here lets a town make war or peace; that was for Rome.
+import { tally } from '../number-words.js';
 import { charterOf } from '../founding.js';
 import { roll, upper } from '../kernel.js';
 import { YEAR, fit, inTown, personOf, you } from './state.js';
@@ -58,7 +59,7 @@ export const NEIGHBOUR_ORDER = {
     if (c.act === 'learn') return knows(w, c.neighbor) ? no('BLOCKED', 'You have asked this year.') : null;
     if (!knows(w, c.neighbor)) return no('NOT_ASKED', 'First find out who speaks for them.');
     if (c.act === 'promise') return l.owed ? no('BLOCKED', 'You have promised that already.') : null;
-    if (c.act === 'deliver') return !l.owed ? no('BLOCKED', 'Nothing is promised.') : purse.wealth < cost(w, need) ? no('OVER_BUDGET', `It costs your family ${cost(w, need)} coins.`) : null;
+    if (c.act === 'deliver') return !l.owed ? no('BLOCKED', 'Nothing is promised.') : purse.wealth < cost(w, need) ? no('OVER_BUDGET', `It costs your family ${tally(cost(w, need), 'coins')}.`) : null;
     return purse.wealth < 30 ? no('OVER_BUDGET', 'Such a favour costs 30 coins.') : l.owed ? no('BLOCKED', 'First keep the promise that is open.') : null;
   },
   run(w, c, ctx) {

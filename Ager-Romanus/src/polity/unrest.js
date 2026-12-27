@@ -1,5 +1,6 @@
 // How a town turns against those who govern it. Never at once: talk, a meeting by night, a refusal, a crowd, a seized
 // store, and only then a rising. Each step has a cause and a spokesman, and each can be answered.
+import { tally } from '../number-words.js';
 import { roll } from '../kernel.js';
 import { HOUSE, fit, personOf } from './state.js';
 import { changeTie, makePerson, tie } from './people.js';
@@ -40,7 +41,7 @@ export function unrestMonth(w, ctx) {
   if (u.stage === 5) { const q = Math.min(w.grain, Math.floor(w.population * 2)); w.grain -= q; w.stats.grainLedger.releases += q; w.cohorts[0].inventory += Math.ceil(q / 2); w.cohorts[1].inventory += Math.floor(q / 2); ctx.report('politics', 'The store is broken open', `${p.name} stood at the door with a tablet and wrote down who took what: ${q} measures. Nobody was hurt.`, 'urgent'); }
   else if (u.stage === 6) {
     u.risings++; const q = Math.floor(w.treasury / 4); w.treasury -= q; w.settlement.realm.rome.influence = fit(w.settlement.realm.rome.influence - 15, 0, 100); for (const x of w.people) if (['landed', 'traders'].includes(x.interest)) x.standing = fit(x.standing - 3, 0, 100);
-    warn(w, 'rising', 'The town has risen', `The gates are held by ${p.name}’s people, two of the large houses have burned, and ${q} coins are gone from the chest. They ask for terms about ${why}.`, ctx, p.id); u.stage = 4;
+    warn(w, 'rising', 'The town has risen', `The gates are held by ${p.name}’s people, two of the large houses have burned, and ${tally(q, 'coins')} are gone from the chest. They ask for terms about ${why}.`, ctx, p.id); u.stage = 4;
     if (w.fate.warnings.filter(x => x.kind === 'rising').length >= 3 && u.risings >= 3) fall(w, 'town', 'rising', 'The third rising was not about bread any more. Rome sent soldiers, and after them a man with a list.', ctx);
   } else ctx.report('politics', STAGES[u.stage], TEXT[u.stage], u.stage >= 4 ? 'urgent' : 'significant');
   if (u.stage >= 3 && !w.fate.town && w.day - (toldOf(w, 'spokesman')?.day ?? -PATIENCE) >= PATIENCE) ctx.open('spokesman', { man: p.id });

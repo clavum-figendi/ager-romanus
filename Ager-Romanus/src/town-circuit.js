@@ -202,6 +202,14 @@ function hillCircuit(map,place,points) {
 }
 // Roman Carthage had no walls before 425 CE, so neither Junonia nor Caesar's colony is given any.
 const UNWALLED = new Set(['carthage']);
+/** The first and last parcels [x0, y0, x1, y1] of the town with its walls, or null before there is a town. */
+export function townExtent(map, place) {
+  const W = map.width, mask = townMask(map), out = [Infinity, Infinity, -Infinity, -Infinity], reach = (x, y, u = x, v = y) => { out[0] = Math.min(out[0], x); out[1] = Math.min(out[1], y); out[2] = Math.max(out[2], u); out[3] = Math.max(out[3], v); };
+  mask.forEach((within, i) => { if (within) reach(i % W, Math.floor(i / W)); }); if (out[2] < 0) return null;
+  // The corners of a wall lie on the lines between parcels: the last parcel inside is the one before the line.
+  for (const { points } of townWalls(map, place)) for (const [x, y] of points) reach(Math.floor(x), Math.floor(y), Math.ceil(x) - 1, Math.ceil(y) - 1);
+  return out;
+}
 /** Wall runs as { points, closed }: none where the town had no walls. */
 export function townWalls(map,place) {
   if (UNWALLED.has(place)) return [];

@@ -1,5 +1,6 @@
 // The fight as it is played: over the live map or in the street, with three bodies of men to command. Every order is noted with the
 // step it was given at; when it is over the orders are entered in the journal and the rules fight the same fight again from them.
+import { tally } from './number-words.js';
 import { BATTLE_ORDER, byNight, CAMP_DAYS, GATE, MEND_ORDER, PURSUE_ORDER, RANSOM_ORDER, atTheWall, fightOf, fromTheLine, mend, priceOf, pursue, pursuers, pursuitOf, ransom } from './battle.js';
 import { GROUPS, ORDERS, STEP_SECONDS, command, outcome, resolve, standing, step } from './combat.js';
 import { THREAT_NAMES, targetOf } from './settlement-world.js';
@@ -14,7 +15,7 @@ export const battleLive = () => session;
 /** The lines on the goals card: an enemy in sight, his camp, a broken gate, people held for ransom. */
 export function battleLinks(w) {
   if (!w.battles) return ''; const t = atTheWall(w), { camp, gates, captives } = w.battles, link = (action, icon, text, call, more = '') => `<button class="story-link${more}" data-action="${action}">${ico(icon, 20)}${text} <b>${call}</b></button>`;
-  return (t ? link('battle', 'military', `${t.strength} ${KINDS[t.kind]} are in sight`, 'Take command', ' alarm') : '') + (camp ? link('pursue', 'military', `${camp.men} raiders camped with their plunder`, `${camp.until - w.day} d`, ' alarm') : '') + (captives ? link('ransom', 'peoples', `${captives.heads} of our people held for ransom`, `${priceOf(w)} coins`) : '') + gates.map(g => `<button class="story-link" data-action="mend-gate" data-gate="${g.gate}">${ico('wall', 20)}A gate lies broken <b>Mend: ${GATE.timber} timber, ${GATE.coins} coins</b></button>`).join('');
+  return (t ? link('battle', 'military', `${t.strength} ${KINDS[t.kind]} are in sight`, 'Take command', ' alarm') : '') + (camp ? link('pursue', 'military', `${camp.men} raiders camped with their plunder`, `${camp.until - w.day} d`, ' alarm') : '') + (captives ? link('ransom', 'peoples', `${captives.heads} of our people held for ransom`, `${tally(priceOf(w), 'coins')}`) : '') + gates.map(g => `<button class="story-link" data-action="mend-gate" data-gate="${g.gate}">${ico('wall', 20)}A gate lies broken <b>Mend: ${GATE.timber} timber, ${tally(GATE.coins, 'coins')}</b></button>`).join('');
 }
 /** Orders given at a press, with their refusals. */
 export function battleOrder(w, action, el, { issue, notify }) {
@@ -34,8 +35,8 @@ export function runBattle(w, kind, { renderer, issue, settings, sound, walking, 
   if (dark) renderer.setHour?.(.004);
   function before() {
     fight = make(); chosen = counts(fight)[0]?.[0] ?? 'garrison'; const own = counts(fight), can = !!renderer.battlefield;
-    root.innerHTML = `<div class="battle-card"><p class="stage-kicker">${camp ? 'The camp in the fields' : THREAT_NAMES[t.kind]}</p><h2>${camp ? `${camp.men} raiders, asleep round their fires` : `${t.strength} men, making for ${e(targetOf(w, t))}`}</h2>
-     <p>${camp ? `They have ${[camp.coins && `${camp.coins} coins`, camp.grain && `${camp.grain} grain`, camp.cattle && `${camp.cattle} cattle`, camp.captives && `${camp.captives} of our people`].filter(Boolean).join(', ')} with them, and will be gone in ${camp.until - w.day} days.` : `${dark ? 'They come before first light, when the town is asleep. ' : ''}${w.constitution ? 'They have no ladders: they will make for a gate. ' : ''}Against them: ${own.map(([g, n]) => `${NAMES[g].toLowerCase()} ${n}`).join(', ') || 'nobody'}. Every man on the map is a man of the town, and the fight decides who comes home.`}</p>
+    root.innerHTML = `<div class="battle-card"><p class="stage-kicker">${camp ? 'The camp in the fields' : THREAT_NAMES[t.kind]}</p><h2>${camp ? `${camp.men} raiders, asleep round their fires` : `${tally(t.strength, 'men')}, making for ${e(targetOf(w, t))}`}</h2>
+     <p>${camp ? `They have ${[camp.coins && `${tally(camp.coins, 'coins')}`, camp.grain && `${camp.grain} grain`, camp.cattle && `${camp.cattle} cattle`, camp.captives && `${camp.captives} of our people`].filter(Boolean).join(', ')} with them, and will be gone in ${tally(camp.until - w.day, 'days')}.` : `${dark ? 'They come before first light, when the town is asleep. ' : ''}${w.constitution ? 'They have no ladders: they will make for a gate. ' : ''}Against them: ${own.map(([g, n]) => `${NAMES[g].toLowerCase()} ${n}`).join(', ') || 'nobody'}. Every man on the map is a man of the town, and the fight decides who comes home.`}</p>
      ${camp ? `<label>Men to take <b>${men}</b><input type="range" min="5" max="${Math.max(5, pursuers(w))}" value="${men}"></label>` : ''}
      <div class="stage-choices">${can ? `<button class="cta" data-do="lead">${ico('military', 22)} Lead them yourself</button>` : ''}<button data-do="captains">Leave it to the captains</button><button data-do="wait">${camp ? 'Let them go' : 'Not yet'}</button></div></div>`;
     const range = root.querySelector('input'); range?.addEventListener('input', () => { men = Number(range.value); root.querySelector('label b').textContent = men; });
@@ -68,8 +69,8 @@ export function runBattle(w, kind, { renderer, issue, settings, sound, walking, 
     if (fight.over && !ended) after();
   }
   function after() {
-    ended = true; music?.(); place(false); const r = outcome(fight), good = r.won, q = r.taken, what = [q.coins && `${q.coins} coins`, q.grain && `${q.grain} sacks`, q.cattle && `${q.cattle} cattle`, q.captives && `${q.captives} people`].filter(Boolean); sound.cue(good ? 'feast' : 'alarm');
-    root.innerHTML = `<div class="battle-card"><p class="stage-kicker">${r.foeDead} of theirs down · ${r.dead} of ours dead</p><h2>${camp ? good ? 'The camp is ours' : 'We are thrown back' : good ? 'They are driven off' : 'They got away with it'}</h2><p>${camp ? '' : what.length ? `They carried off ${what.join(', ')}. ` : 'They took nothing. '}${r.gates.length ? 'A gate is broken. ' : ''}${r.burnt.length ? `${r.burnt.length} on fire. ` : ''}${!good && !camp && r.foeLeft >= 5 && what.length && t.kind !== 'pirates' ? `They will camp in sight for ${CAMP_DAYS} days: there is time to go after them.` : ''}</p><div class="stage-choices"><button class="cta" data-do="done">${ico('laurel', 22)} Go on</button></div></div>`; root.querySelector('button').focus({ preventScroll: true });
+    ended = true; music?.(); place(false); const r = outcome(fight), good = r.won, q = r.taken, what = [q.coins && `${tally(q.coins, 'coins')}`, q.grain && `${q.grain} sacks`, q.cattle && `${q.cattle} cattle`, q.captives && `${tally(q.captives, 'people')}`].filter(Boolean); sound.cue(good ? 'feast' : 'alarm');
+    root.innerHTML = `<div class="battle-card"><p class="stage-kicker">${r.foeDead} of theirs down · ${r.dead} of ours dead</p><h2>${camp ? good ? 'The camp is ours' : 'We are thrown back' : good ? 'They are driven off' : 'They got away with it'}</h2><p>${camp ? '' : what.length ? `They carried off ${what.join(', ')}. ` : 'They took nothing. '}${r.gates.length ? 'A gate is broken. ' : ''}${r.burnt.length ? `${r.burnt.length} on fire. ` : ''}${!good && !camp && r.foeLeft >= 5 && what.length && t.kind !== 'pirates' ? `They will camp in sight for ${tally(CAMP_DAYS, 'days')}: there is time to go after them.` : ''}</p><div class="stage-choices"><button class="cta" data-do="done">${ico('laurel', 22)} Go on</button></div></div>`; root.querySelector('button').focus({ preventScroll: true });
   }
   root.addEventListener('click', ev => {
     const b = ev.target.closest('button'); if (!b) return; const { order, group, do: act } = b.dataset;

@@ -5,7 +5,7 @@ import {mapStudio,miniature,drawMiniature} from './map-studio.js';
 import {buildCountry} from './country-scene.js';
 import {getBuildings} from './content.js';
 import {fbm} from './cartography.js';
-import {townMask} from './town-circuit.js';
+import {townExtent,townMask} from './town-circuit.js';
 import {localFreight} from './hinterland-model.js';
 import {RURAL_WIDTH as W,RURAL_HEIGHT as H} from './hinterland-geo.js';
 
@@ -41,8 +41,7 @@ export function countrySurface(geo){
 }
 export function townCoordinates(model,world){
  const geo=model.geo,town=geo.town,map=world.map,mask=townMask(map);
- const core=map.tiles.filter(t=>mask[t.id]),extent=axis=>[Math.min(...core.map(t=>t[axis])),Math.max(...core.map(t=>t[axis]))];
- const [l,r]=extent('x'),[u,d]=extent('y'),cell=geo.cell*2.05/(Math.max(r-l,d-u)+3);
+ const core=map.tiles.filter(t=>mask[t.id]),[l,u,r,d]=townExtent(map,world.geography?.placeId),cell=geo.cell*2.05/(Math.max(r-l,d-u)+3);
  const X=i=>town.x+(i-(l+r+1)/2)*cell,Z=i=>town.y+(i-(u+d+1)/2)*cell*.86;
  return {cell,X,Z,core,toTown:(x,y)=>({x:(x-town.x)/cell+(l+r+1)/2,z:(y-town.y)/(cell*.86)+(u+d+1)/2})};
 }

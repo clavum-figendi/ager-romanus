@@ -1,6 +1,7 @@
 // Men who trade on their own account. They have a ship or a string of mules, partners, debts and a memory. They go where
 // the profit is; they may pass your harbour by, and they may be lost. Your house may put money into a voyage through a
 // freedman, as Cato did (Plutarch, Cato 21.6), who spread it over many ships. Names and sums are invented.
+import { tally } from '../number-words.js';
 import { roll } from '../kernel.js';
 import { EMPORIA } from '../emporia.js';
 import { danger, harbourOf, mishap, sailing } from '../seaways.js';
@@ -55,7 +56,7 @@ export function merchantsDay(w, ctx) {
       m.capital += Math.floor(x.coins * share * (100 + MARGIN + roll(w, 'margin', x.id, 16)) / 10000);
       if (skip) { x.state = 'sold elsewhere'; m.skips++; if (offended) ctx.report('economy', `${p.name} sold to somebody else`, `His ${x.good} went ashore at the next harbour. He says that he is not welcome here.`); }
       else { x.state = 'sold here'; const q = Math.floor(x.quantity * share / 100); if (Object.hasOwn(w.logistics.market.goods, x.good)) { produceCommodity(w, x.good, q); w.logistics.market.goods[x.good] += q; } }
-      for (const s of staked) { const back = Math.min(m.capital, Math.floor(s.coins * (100 + LOAN) * (share === 100 ? 100 : 60) / 10000)); m.capital -= back; ctx.pay(w, -back); ctx.report('economy', `Your money is back from ${x.from}`, `${back} coins for the ${s.coins} that ${p.name} had of your house.${share < 100 ? ' Part of the cargo was thrown over the side.' : ''}`); changeTie(p, HOUSE, 4); }
+      for (const s of staked) { const back = Math.min(m.capital, Math.floor(s.coins * (100 + LOAN) * (share === 100 ? 100 : 60) / 10000)); m.capital -= back; ctx.pay(w, -back); ctx.report('economy', `Your money is back from ${x.from}`, `${tally(back, 'coins')} for the ${s.coins} that ${p.name} had of your house.${share < 100 ? ' Part of the cargo was thrown over the side.' : ''}`); changeTie(p, HOUSE, 4); }
     }
     c.stakes = c.stakes.filter(s => s.cargo !== x.id);
   }
@@ -63,14 +64,14 @@ export function merchantsDay(w, ctx) {
 /** Money put into a man's next voyage, by a freedman's hand. */
 export const STAKE = {
   syntax: (c, keys, int, text) => keys(c, 3) && text(c.merchant) && int(c.coins, 10, 400), parts: () => 0,
-  issue: (w, c, no, purse) => { const m = merchantOf(w, c.merchant); return !m ? no('NOT_ASKED', 'He is no merchant.') : purse.wealth < c.coins ? no('OVER_BUDGET', `The family has not the ${c.coins} coins.`) : w.constitution.stakes.some(s => s.merchant === c.merchant && s.cargo === null) ? no('BLOCKED', 'He has your money for his next voyage already.') : tie(personOf(w, c.merchant), HOUSE) < -30 ? no('NOT_ASKED', 'He will not take your money.') : atSea(w, c.merchant) ? no('NOT_PRESENT', 'He is on a voyage. Wait until he is back.') : null; },
-  run(w, c, ctx) { ctx.known('merchant', 2); ctx.pay(w, c.coins); w.constitution.stakes.push({ merchant: c.merchant, coins: c.coins, cargo: null, day: w.day }); merchantOf(w, c.merchant).capital += c.coins; const agent = w.people.find(p => p.household === HOUSE && p.condition === 'freed'); ctx.report('economy', `A loan at sea to ${nameOf(w, c.merchant)}`, `${agent ? `${agent.name} counts out` : 'You count out'} ${c.coins} coins. If the ship comes home you have ${Math.floor(c.coins * (100 + LOAN) / 100)}; if it does not, you have nothing.`); },
+  issue: (w, c, no, purse) => { const m = merchantOf(w, c.merchant); return !m ? no('NOT_ASKED', 'He is no merchant.') : purse.wealth < c.coins ? no('OVER_BUDGET', `The family has not the ${tally(c.coins, 'coins')}.`) : w.constitution.stakes.some(s => s.merchant === c.merchant && s.cargo === null) ? no('BLOCKED', 'He has your money for his next voyage already.') : tie(personOf(w, c.merchant), HOUSE) < -30 ? no('NOT_ASKED', 'He will not take your money.') : atSea(w, c.merchant) ? no('NOT_PRESENT', 'He is on a voyage. Wait until he is back.') : null; },
+  run(w, c, ctx) { ctx.known('merchant', 2); ctx.pay(w, c.coins); w.constitution.stakes.push({ merchant: c.merchant, coins: c.coins, cargo: null, day: w.day }); merchantOf(w, c.merchant).capital += c.coins; const agent = w.people.find(p => p.household === HOUSE && p.condition === 'freed'); ctx.report('economy', `A loan at sea to ${nameOf(w, c.merchant)}`, `${agent ? `${agent.name} counts out` : 'You count out'} ${tally(c.coins, 'coins')}. If the ship comes home you have ${Math.floor(c.coins * (100 + LOAN) / 100)}; if it does not, you have nothing.`); },
 };
 /** Everything on its way to or from the town, whoever owns it, in one form. */
 export function consignments(w) {
   const { logistics: l, settlement: { realm: r } } = w, V = EMPORIA, at = i => i < w.neighbors.length ? w.neighbors[i].name : V[i - w.neighbors.length]?.name ?? '';
   return [
-    ...w.constitution.cargoes.filter(x => x.state === 'under way').map(x => ({ id: `cargo-${x.id}`, owner: nameOf(w, x.owner), kind: 'private', what: x.good, quantity: x.quantity, from: x.from, due: x.due, risk: x.risk, claims: w.constitution.stakes.filter(s => s.cargo === x.id).map(s => `${s.coins} coins of your house`) })),
+    ...w.constitution.cargoes.filter(x => x.state === 'under way').map(x => ({ id: `cargo-${x.id}`, owner: nameOf(w, x.owner), kind: 'private', what: x.good, quantity: x.quantity, from: x.from, due: x.due, risk: x.risk, claims: w.constitution.stakes.filter(s => s.cargo === x.id).map(s => `${tally(s.coins, 'coins')} of your house`) })),
     ...w.constitution.afar.map((s, i) => ({ id: `ship-${i}`, owner: 'The town', kind: 'public', what: 'grain', quantity: s.q, from: s.from, due: s.due, risk: s.risk, claims: [] })),
     ...r.voyages.map(v => ({ id: `voyage-${v.id}`, owner: 'The town', kind: 'public', what: v.back || 'silver', quantity: v.backQuantity || v.value, from: at(v.market), due: v.returns, risk: v.mode === 'sea' && V[v.market - w.neighbors.length] ? danger(w, V[v.market - w.neighbors.length], r.fleet.warship > 0)?.percent ?? 0 : 3, claims: v.good ? [`paid for with ${v.quantity} ${v.good}`] : [] })),
     ...w.shipments.filter(s => s.status === 'transit').map((s, i) => ({ id: `shipment-${i}`, owner: s.to === 'city' ? 'The town' : 'Dealers', kind: s.to === 'city' ? 'public' : 'private', what: s.commodity ?? 'grain', quantity: s.quantity, from: w.neighbors[s.from]?.name ?? 'the next town', due: s.arrival ?? s.due ?? w.day + 1, risk: 3, claims: [] })),

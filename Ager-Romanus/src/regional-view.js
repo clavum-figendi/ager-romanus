@@ -21,6 +21,7 @@ import {seaRoute} from './sea-lanes.js';
 import {townOf} from './towns.js';
 import {travellers} from './travellers.js';
 import {ANCIENT_SEA,ANCIENT_RIVERS,MARSHES,ancientSeaRing,ancientWater} from './ancient-coast.js';
+import {controlBoxes} from './map-chrome.js';
 import {POWER_STYLE,politicalEra} from './political-map.js';
 import {reliefImage,profileElevation,worldElevation,engraveCoast,engraveSea,agePaper,woodGlyph,mapName,compassRose,scaleBar,cartouche,fbm,WORLD_SEAS,WORLD_RIVERS} from './cartography.js';
 
@@ -314,7 +315,7 @@ export class RegionalView extends AtlasView{
     c.save();c.fillStyle='#40503a33';c.beginPath();c.ellipse(to.x,to.y+6,16,7,0,0,Math.PI*2);c.fill();
     if(this.painter)drawMiniature(c,miniature('city1',this.cultureAt(n.name)),to.x,to.y+4,46/62);
     else for(const [ox,oy] of [[-7,0],[2,-4],[7,2],[-1,4]]){c.fillStyle='#e2d3ad';c.fillRect(to.x+ox-4,to.y+oy-4,8,6);c.fillStyle='#a6604a';c.beginPath();c.moveTo(to.x+ox-5,to.y+oy-4);c.lineTo(to.x+ox,to.y+oy-8);c.lineTo(to.x+ox+5,to.y+oy-4);c.closePath();c.fill();}
-    c.restore();mapName(c,n.name,...this.towns.at.get(n.name),{size:13,spacing:1,color:'#303c2a',alpha:.95});
+    c.restore();this.townNames.push(n.name);
    }
   }
  }
@@ -345,10 +346,15 @@ export class RegionalView extends AtlasView{
   const scale=Math.max(.73,Math.min(1.45,Math.sqrt(this.camera.zoom/1.65))),h=this.project(home.lon,home.lat),atlas=new Set(this.places().map(p=>p.name));
   c.save();c.font='bold 15px Ager Serif, Palatino, Georgia';const hw=c.measureText(home.name).width/2+6;out.boxes.push([h.x-hw,h.y+23*scale,h.x+hw,h.y+23*scale+23],[h.x-46*scale,h.y-34*scale,h.x+46*scale,h.y+23*scale]);
   c.font='italic 13px Ager Serif, Palatino, Georgia, "Times New Roman", serif';
-  for(const n of w.neighbors){
-   const at=PLACE_COORDINATES[n.name];if(!at||atlas.has(n.name)||out.at.has(n.name))continue;
+  // The little pictures of all the towns first: no name is laid over one, its own or another's.
+  const shown=w.neighbors.filter((n,i)=>PLACE_COORDINATES[n.name]&&!atlas.has(n.name)&&w.neighbors.findIndex(m=>m.name===n.name)===i);
+  for(const n of shown){const p=this.project(...PLACE_COORDINATES[n.name]);out.boxes.push([p.x-17,p.y-16,p.x+17,p.y+13]);}
+  out.boxes.push(...controlBoxes());
+  for(const p of this.places().filter(p=>p.id!==home.id).map(p=>this.project(p.lon,p.lat)))out.boxes.push([p.x-36*scale,p.y-29*scale,p.x+36*scale,p.y+29*scale]);
+  for(const n of shown){
+   const at=PLACE_COORDINATES[n.name];
    const p=this.project(at[0],at[1]),half=(c.measureText(n.name).width+n.name.length)/2+5;
-   const spots=[[0,20],[0,-24],[half+16,2],[-half-16,2],[half+60,2],[-half-60,2],[0,48],[0,-54]].map(([dx,dy])=>[p.x+dx,p.y+dy]),box=([x,y])=>[x-half,y-9,x+half,y+9];
+   const spots=[[0,24],[0,-27],[half+20,0],[-half-20,0],[half+60,2],[-half-60,2],[0,48],[0,-54]].map(([dx,dy])=>[p.x+dx,p.y+dy]),box=([x,y])=>[x-half,y-9,x+half,y+9];
    const spot=spots.find(s=>!out.boxes.some(b=>overlaps(b,box(s))))??spots[0];out.at.set(n.name,spot);out.boxes.push(box(spot));
   }
   c.restore();return out;
@@ -427,7 +433,7 @@ export class RegionalView extends AtlasView{
   // Important places paint last, with labels reserved first below.
   const places=this.places().sort((a,b)=>Number(a.id==='roma')-Number(b.id==='roma'));
   this.towns=this.layoutTowns(c);
-  this.routesDrawn=new Map();this.routeLabels=[];
+  this.routesDrawn=new Map();this.routeLabels=[];this.townNames=[];
   if(this.level==='region'&&this.profile)this.neighbourRoutes(c,new Set(places.map(p=>p.name)));
   for(const place of places){
    const p=this.project(place.lon,place.lat);if(p.x<-70||p.x>this.width+70||p.y<-50||p.y>this.height+50)continue;
@@ -438,15 +444,13 @@ export class RegionalView extends AtlasView{
    else if(this.imagesReady)c.drawImage(this.sprite(place.id),p.x-90*scale,p.y-65*scale,180*scale,132*scale);
    this.markers.push(marker);
   }
+  for(const name of this.townNames)mapName(c,name,...this.towns.at.get(name),{size:13,spacing:1,color:'#303c2a',alpha:.95});
   // One collision table for towns, armies, territorial names and seas.
   const score=m=>(m.place.id===this.selected?16:0)+(m.place.id===home?.id?8:0)+(m.place.id==='roma'?4:m.place.id==='ostia'?3:0);
   this.taken=[...this.routeLabels,...(this.landNames??[]),...this.towns.boxes.slice(2)];
   // Read the responsive HUD at draw time. At small widths the picker can
   // cover most of the north coast, even with all settlement names separated.
-  for(const el of document.querySelectorAll?.('.scales,.atlas-finder,.almanac,.chart-room')??[]){
-   const r=el.getBoundingClientRect();
-   if(r.width&&r.height)this.taken.push([r.left-3,r.top-3,r.right+3,r.bottom+3]);
-  }
+  this.taken.push(...controlBoxes());
   if(this.width>=560)this.taken.push([86,90,435,155]);
   this.taken.push([this.width-97,170,this.width-30,240]);
   for(const m of this.markers)this.taken.push([m.x-m.hitWidth/2,m.y-m.hitHeight/2,m.x+m.hitWidth/2,m.y+m.hitHeight/2]);

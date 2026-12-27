@@ -681,8 +681,23 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
    house(x,z,y,.4,.4,.72,1);for(const dx of [-.25,.25])for(const dz of [-.25,.25])post(x+dx,y+.7,z+dz,.39,.025);box('wood',x,y+.77,z,.6,.06,.6);roof(x,z,y+1.1,.64,.64,.18);post(x+.22,y+1.2,z,.4,.012);box('red',x+.34,y+1.5,z,.22,.12,.012);return;
   }
   if(type==='granary'){
-   for(const dx of [-.3,.3])for(const dz of [-.3,.3])box('stone',x+dx,y+.08,z+dz,.13,.16,.13);
-   house(x,z,y+.12,.76,.68,.56,t.id);for(let i=0;i<5;i++){box('stone',x-.32+i*.16,y+.4,z+.36,.035,.56,.06);box('dark',x-.26+i*.13,y+.57,z+.35,.05,.065,.013);}for(let i=0;i<3;i++)sphere('linen',x-.23+i*.2,y+.1,z+.45,.08,.1,.06);return;
+   // A horreum: the floor stands on stone piers clear of the damp and the mice, the walls are buttressed against the
+   // weight of the corn and pierced with slits for air, and a ramp leads up to the one door.
+   const w=.78,d=.56,floor=.17,h=.46,cz=z-.1,front=cz+d/2;
+   box('dark',x,y+.08,cz,w-.06,.14,d-.06);
+   for(const dx of [-.36,-.12,.12,.36])for(const dz of [-d/2+.03,d/2-.03])box('stone',x+dx,y+floor/2,cz+dz,.1,floor,.1);
+   box('timber',x,y+floor+.015,cz,w+.05,.035,d+.05);
+   box('plaster',x,y+floor+h/2,cz,w,h,d);box('stone',x,y+floor+.06,cz,w+.012,.08,d+.012);
+   for(const dx of [-.36,-.19,.19,.36])box('stone',x+dx,y+floor+h*.42,front+.02,.05,h*.84,.05);
+   for(const s of [-1,1])for(const dz of [-.17,.17])box('stone',x+s*(w/2+.02),y+floor+h*.42,cz+dz,.05,h*.84,.05);
+   for(const dx of [-.275,.275])for(const up of [.16,.33])box('dark',x+dx,y+floor+up,front+.006,.07,.028,.014);
+   for(const s of [-1,1])box('dark',x+s*(w/2+.006),y+floor+.31,cz,.014,.03,.12);
+   box('door',x,y+floor+.17,front+.01,.2,.3,.02);for(const s of [-1,1])box('timber',x+s*.115,y+floor+.17,front+.018,.025,.34,.03);box('timber',x,y+floor+.345,front+.018,.27,.03,.035);
+   roof(x,cz,y+floor+h,w+.06,d+.06,.17,'roof');
+   beam('wood',[x,y+floor+.01,front+.02],[x,y+.02,front+.3],.022);for(const s of [-1,1])beam('wood',[x+s*.07,y+floor+.01,front+.02],[x+s*.07,y+.02,front+.3],.022);
+   for(let i=1;i<5;i++)box('timber',x,y+floor+.03-i*.036,front+.02+i*.056,.18,.014,.02);
+   for(const [dx,dy,dz] of [[-.35,.055,.31],[-.23,.055,.33],[-.29,.055,.41],[-.29,.14,.35]])sphere('linen',x+dx,y+dy,z+dz,.075,.055,.055);
+   pot(x+.23,z+.31,y,.62);pot(x+.35,z+.3,y,.7);pot(x+.3,z+.41,y,.55);return;
   }
   if(type==='housing'&&t.id%3===0){house(x,z-.2,y,.73,.32,.45,t.id);house(x-.23,z+.19,y,.27,.42,.35,t.id+1);box('stone',x+.16,y+.025,z+.21,.4,.025,.38);pot(x+.2,z+.25,y,.6);tree(x+.35,z+.35,.37);return;}
   house(x-.04,z-.06,y,type==='forester'?.56:.69,.61,type==='smithy'?.43:type==='housing'?.5+.08*((t.building.level??1)-1):.5,t.id);

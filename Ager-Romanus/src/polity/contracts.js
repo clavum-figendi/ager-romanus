@@ -1,6 +1,7 @@
 // Public works are let, not run. The town calls for bids, two or three known men name a price and a time, half is paid
 // when the work begins and half when it is approved. The form follows the wall contract of Puteoli, 105 BCE; the men and
 // their figures are invented. The same steps serve every magistrate.
+import { tally } from '../number-words.js';
 import { approve } from '../inscriptions.js';
 import { roll } from '../kernel.js';
 import { dayText } from '../civil-calendar.js';
@@ -56,7 +57,7 @@ const decreeOf = (w, x) => w.constitution.decrees.find(d => d.id === x.decree) ?
 const room = (w, x) => { const d = decreeOf(w, x); return d ? Math.max(0, d.budget - d.spent) : 0; };
 const put = (d, coins) => { d.spent = Math.max(0, d.spent + coins); d.budget = Math.max(d.budget, d.spent); };
 /** The bids that the decree can pay for, as choices. */
-export const bidOptions = (w, c) => { const x = contractOf(w, c.data.contract); return !x ? [] : x.bids.map((b, i) => ({ b, i })).filter(({ b }) => b.price <= room(w, x)).map(({ b, i }) => ({ id: `bid-${i}`, label: `${nameOf(w, b.person)} · ${b.price} coins`, text: `Ready in ${b.days} days${x.brings ? `, and he brings ${x.brings} loads of timber and stone himself` : ''}. ${b.surety ? `${nameOf(w, b.surety)} stands surety.` : 'He pledges his own land.'}`, weight: b.price, leans: { [personOf(w, b.person)?.interest ?? 'traders']: 4 }, fair: 0, effect: (v, k, ctx) => award(v, x, i, ctx) })); };
+export const bidOptions = (w, c) => { const x = contractOf(w, c.data.contract); return !x ? [] : x.bids.map((b, i) => ({ b, i })).filter(({ b }) => b.price <= room(w, x)).map(({ b, i }) => ({ id: `bid-${i}`, label: `${nameOf(w, b.person)} · ${tally(b.price, 'coins')}`, text: `Ready in ${tally(b.days, 'days')}${x.brings ? `, and he brings ${tally(x.brings, 'loads')} of timber and stone himself` : ''}. ${b.surety ? `${nameOf(w, b.surety)} stands surety.` : 'He pledges his own land.'}`, weight: b.price, leans: { [personOf(w, b.person)?.interest ?? 'traders']: 4 }, fair: 0, effect: (v, k, ctx) => award(v, x, i, ctx) })); };
 export function award(w, x, i, ctx) {
   const b = x.bids[i], d = decreeOf(w, x), man = personOf(w, b.person), site = w.map.tiles[x.tile], chest = w.treasury, spent = d?.spent ?? 0;
   const bring = lacking(w, x.building); for (const [good, q] of bring) changePublic(w, good, q);
@@ -69,13 +70,13 @@ export function award(w, x, i, ctx) {
   w.treasury = chest; d.spent = spent; const first = Math.min(w.treasury, Math.ceil(b.price / 2)); w.treasury -= first; put(d, b.price);
   w.cohorts[2].wealth += Math.floor(first / 2);
   Object.assign(x, { state: 'running', man: b.person, price: b.price, paid: first, due: w.day + b.days, flaw: b.flaw });
-  changeTie(man, personOf(w, x.by)?.household, 6); ctx.report('construction', `${man.name} has the contract`, `The ${thing(w, x)}, for ${b.price} coins, by ${dayText(w, x.due)}. ${first} are paid over today.`);
+  changeTie(man, personOf(w, x.by)?.household, 6); ctx.report('construction', `${man.name} has the contract`, `The ${thing(w, x)}, for ${tally(b.price, 'coins')}, by ${dayText(w, x.due)}. ${first} are paid over today.`);
 }
 /** Pays what is still owed and closes the account. `share` in the hundred of the second half. */
 export function settle(w, x, share, ctx) {
   const d = decreeOf(w, x), rest = x.price - x.paid, due = Math.floor(rest * share / 100), paid = Math.min(w.treasury, due); w.treasury -= paid; x.paid += paid; w.cohorts[2].wealth += Math.floor(paid / 2);
   if (d) put(d, paid - rest);
-  const man = personOf(w, x.man); if (paid < due && man) { changeTie(man, personOf(w, x.by)?.household, -15); ctx.report('economy', `${man.name} is not paid in full`, `The chest is ${due - paid} coins short of what was promised him.`, 'significant'); }
+  const man = personOf(w, x.man); if (paid < due && man) { changeTie(man, personOf(w, x.by)?.household, -15); ctx.report('economy', `${man.name} is not paid in full`, `The chest is ${tally(due - paid, 'coins')} short of what was promised him.`, 'significant'); }
   x.state = 'done'; approve(w, x); if (x.flaw) x.cracks = w.day + 200 + roll(w, 'cracks', x.id, 300);
 }
 /** He mends it at his own cost, and shows it again. */

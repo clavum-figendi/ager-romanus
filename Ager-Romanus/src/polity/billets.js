@@ -1,5 +1,6 @@
 // An army in winter quarters. It sleeps in somebody's house, eats somebody's hay, and leaves receipts. What is lent to
 // it, taken by it and caught from it is counted; whether Rome honours the receipts is another matter.
+import { tally } from '../number-words.js';
 import { roll } from '../kernel.js';
 import { fit } from './state.js';
 import { journeyDays } from './decrees.js';
@@ -21,14 +22,14 @@ export function billetsDay(w, ctx) {
     return;
   }
   g.billet = null; g.receipts.push({ day: w.day, coins: b.receipts, sent: null, due: null }); if (g.receipts.length > 8) g.receipts.shift();
-  ctx.report('administration', 'What the army left', `${b.receipts} coins in receipts, ${b.fodder} measures of fodder gone${b.stolen ? `, ${b.stolen} coins’ worth missing from poor houses` : ''}${b.sick ? `, and coughing in ${b.sick * 4} houses` : ''}.`, 'significant');
+  ctx.report('administration', 'What the army left', `${tally(b.receipts, 'coins')} in receipts, ${b.fodder} measures of fodder gone${b.stolen ? `, ${tally(b.stolen, 'coins')}’ worth missing from poor houses` : ''}${b.sick ? `, and coughing in ${tally(b.sick * 4, 'houses')}` : ''}.`, 'significant');
   ctx.open('receipts', { coins: b.receipts });
 }
 /** Letters about old receipts come back in their own time, with money or with thanks. */
 export function receiptsDay(w, ctx) {
   for (const r of w.constitution.receipts) if (r.due !== null && w.day >= r.due) {
     r.due = null; const rome = w.settlement.realm.rome, share = roll(w, 'receipt', r.sent, 100) + rome.influence + Math.trunc(Math.max(...rome.friends.map(f => f.favour)) / 3) >= 95 ? 100 : roll(w, 'receipt-part', r.sent, 2) ? 40 : 0, paid = Math.floor(r.coins * share / 100);
-    w.treasury += paid; ctx.report('economy', share === 100 ? 'Rome pays its receipts' : share ? 'Rome pays part of its receipts' : 'Rome thanks the town', share ? `${paid} of ${r.coins} coins, in new silver.` : `The quaestor who signed for ${r.coins} coins is dead, and nobody knows his hand.`, 'significant');
+    w.treasury += paid; ctx.report('economy', share === 100 ? 'Rome pays its receipts' : share ? 'Rome pays part of its receipts' : 'Rome thanks the town', share ? `${paid} of ${tally(r.coins, 'coins')}, in new silver.` : `The quaestor who signed for ${tally(r.coins, 'coins')} is dead, and nobody knows his hand.`, 'significant');
   }
 }
 export const sendReceipts = w => { const r = w.constitution.receipts.at(-1); if (r) { r.sent = w.day; r.due = w.day + 2 * journeyDays(w, 'roman-senate') + 40 + roll(w, 'receipt-wait', w.day, 60); } };

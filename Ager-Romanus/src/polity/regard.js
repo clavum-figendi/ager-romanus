@@ -2,6 +2,7 @@
 // fairly, and left one that did not: in 187 the Latin towns complained that 12,000 of their people had moved to Rome
 // (Livy 39.3), in 177 that their towns and fields would soon be empty (41.8); Cosa had to ask for new settlers twice.
 // The eight things looked at come from the campaign as it stands. Their weights are game values.
+import { tally } from '../number-words.js';
 import { fit, holdersOf, isOffice, affairs, personOf, you } from './state.js';
 import { mandateHolder } from './mandate-holder.js';
 import { poorFood, sources, standing, WELL_SERVES } from './purposes.js';
@@ -22,7 +23,7 @@ export const TALK = Object.freeze([
   { id: 'bread', name: 'Bread', weight: 3, purpose: 'store', value: w => fit(poorFood(w), 0, 100), text: w => `The poorer half eats ${Math.min(100, poorFood(w))}% of what it needs.` },
   { id: 'justice', name: 'Fair dealing', weight: 3, purpose: null, value: w => w.constitution.justice, text: w => w.constitution.justice >= 65 ? 'A poor man gets a hearing here.' : w.constitution.justice >= 40 ? 'Judgements are like those anywhere.' : 'It is said that everything here has a price.' },
   { id: 'water', name: 'Water', weight: 2, purpose: 'water', value: watered, text: w => waterText(waterOf(w)) },
-  { id: 'debt', name: 'Debts', weight: 2, purpose: 'relief', value: w => { const owed = poor(w).reduce((n, c) => n + c.debt, 0); return 100 - share(owed, owed + poor(w).reduce((n, c) => n + c.wealth, 0) || 1); }, text: w => { const owed = poor(w).reduce((n, c) => n + c.debt, 0); return owed ? `The poorer half owes ${owed} coins.` : 'The poorer half owes nothing.'; } },
+  { id: 'debt', name: 'Debts', weight: 2, purpose: 'relief', value: w => { const owed = poor(w).reduce((n, c) => n + c.debt, 0); return 100 - share(owed, owed + poor(w).reduce((n, c) => n + c.wealth, 0) || 1); }, text: w => { const owed = poor(w).reduce((n, c) => n + c.debt, 0); return owed ? `The poorer half owes ${tally(owed, 'coins')}.` : 'The poorer half owes nothing.'; } },
   { id: 'quiet', name: 'Quiet streets', weight: 2, purpose: null, value: w => 100 - w.constitution.unrest.stage * 16, text: w => w.constitution.unrest.stage ? 'There is talk against those who govern.' : 'Nobody gathers at night.' },
   { id: 'safety', name: 'Safety', weight: 2, purpose: 'walls', value: w => { const held = fit(holdsAgainst(w, standing), 0, 100); return threatened(w) ? held : Math.max(70, held); }, text: w => threatened(w) ? 'There is war about, and people look at the walls.' : 'No enemy is near.' },
   { id: 'market', name: 'Market and stores', weight: 1, purpose: 'trade', value: w => 30 + (standing(w, ['market', 'macellum']) ? 40 : 0) + (standing(w, ['granary']) ? 30 : 0), text: w => `${standing(w, ['market', 'macellum']) ? 'There is a market place' : 'There is no market place'}, and ${standing(w, ['granary']) ? 'a public granary' : 'no public granary'}.` },
@@ -72,12 +73,12 @@ export function regardMonth(w, ctx) {
     const purse = Math.floor(g.wealth * n / g.count); for (const x of [g, c, w.society.aggregate.find(a => a.id === c.id)]) { x.count -= n; x.wealth -= purse; } left += n;
   }
   if (!left) return; r.went += left; g.left += Math.ceil(left / 4);
-  ctx.refresh(); if (w.day % 90 === 0) { const worst = talk(w)[0]; ctx.report('population', 'Families leave the town', `${r.went} people have gone since the new year, to Rome or to their kin. ${worst.name}: ${worst.text}`, 'significant'); }
+  ctx.refresh(); if (w.day % 90 === 0) { const worst = talk(w)[0]; ctx.report('population', 'Families leave the town', `${tally(r.went, 'people')} have gone since the new year, to Rome or to their kin. ${worst.name}: ${worst.text}`, 'significant'); }
 }
 /** The year in a few lines, on the first of March. */
 export function regardYear(w, ctx) {
   const r = w.constitution.regard, list = talk(w), best = list.at(-1), worst = list[0], more = w.population - r.people, trend = r.now - r.was;
-  if (w.day) ctx.report('population', `The year: ${regardWord(r.now).toLowerCase()}`, `${w.population} people live in the town, ${more ? `${Math.abs(more)} ${more > 0 ? 'more' : 'fewer'} than a year ago` : 'as many as a year ago'}. ${r.went ? `${r.went} went away for good. ` : ''}${Math.abs(trend) < 3 ? 'Little has changed in what is said of it.' : trend > 0 ? 'More good is said of it than last year.' : 'Less good is said of it than last year.'} Best: ${best.name.toLowerCase()}. Worst: ${worst.name.toLowerCase()}. ${worst.text}`, 'significant');
+  if (w.day) ctx.report('population', `The year: ${regardWord(r.now).toLowerCase()}`, `${tally(w.population, 'people')} live in the town, ${more ? `${Math.abs(more)} ${more > 0 ? 'more' : 'fewer'} than a year ago` : 'as many as a year ago'}. ${r.went ? `${r.went} went away for good. ` : ''}${Math.abs(trend) < 3 ? 'Little has changed in what is said of it.' : trend > 0 ? 'More good is said of it than last year.' : 'Less good is said of it than last year.'} Best: ${best.name.toLowerCase()}. Worst: ${worst.name.toLowerCase()}. ${worst.text}`, 'significant');
   w.constitution.regard = { now: r.now, was: r.now, went: 0, people: w.population };
 }
 /** Every town that was lived in had some water: three people in five are served on the first day, however few wells the map shows. */

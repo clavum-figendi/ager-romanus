@@ -1,3 +1,4 @@
+import {agree} from './number-words.js';
 import { roofState, waterState } from './river.js';
 import {governed,connect,completePolity,wordKept,beginPolity,polityDay,scaleTown,publish,isPolityOrder,politySyntax,check as polityCheck,perform as polityPerform,validatePolity} from './polity/index.js';
 import {romeTravelDays} from './republican-governance.js';
@@ -82,7 +83,7 @@ function schedule(w,day,phase,type,data={},priority=0) {
 }
 function report(w,category,title,text,severity='info',provenance) {
  // The people of a governed town have their own words for what the older engine reports. A passage of the chronicle is quoted as it stands.
- if(w.constitution&&!provenance){const said=told(w,title,text);if(!said)return;[title,text]=said;}
+ if(w.constitution&&!provenance){const said=told(w,title,text);if(!said)return;[title,text]=said.map(agree);}
  w.events.unshift({id:w.nextEvent++,day:w.day,category,severity,title,text,...(provenance===undefined?{}:{provenance:structuredClone(provenance)})});
  if(w.events.length>150) w.events.length=150;
 }
@@ -849,7 +850,7 @@ function maintenance(w) {
 const raidIn=(w,kind)=>!!w.constitution&&kind==='threat';
 export function addDecision(w,kind,title,text,choices,days=90) {
  if(w.decisions.some(d=>d.kind===kind)||(kind!=='levy'&&w.decisions.length>=4&&!raidIn(w,kind))||(w.petitionHistory[kind]??-1000)>w.day-(w.constitution?between(kind):180)&&!raidIn(w,kind)) return;
- if(w.constitution)[title,text,choices]=asked(w,kind,title,text,choices);
+ if(w.constitution){[title,text,choices]=asked(w,kind,title,text,choices);[title,text]=[title,text].map(agree);}
  const d={id:'petition-'+w.nextDecision++,kind,title,text,choices,expires:w.day+days};w.decisions.push(d);w.petitionHistory[kind]=w.day;
  schedule(w,d.expires,6,'decisionExpire',{id:d.id});
  report(w,'politics',title,text,'significant');

@@ -1,5 +1,6 @@
 // Neighbours, animals and obligations (settlement-v4) for Trade, Neighbours & supply; the news of the roads and the
 // town watch's standing orders for Council, Defence.
+import { tally } from './number-words.js';
 import { ahead } from './civil-calendar.js';
 import {watchPanel} from './civic-ui.js';
 import {responseStrength} from './settlement-world.js';
@@ -22,7 +23,7 @@ const word = v => v < 20 ? 'none' : v < 40 ? 'slight' : v < 60 ? 'some' : v < 80
 function newsOfTheRoads(w){
  const world=w.settlement?.world,realm=w.settlement?.realm;if(!world)return '';
  const year=w.startYearBCE-Math.floor(w.day/360),lines=[],say=(icon,text)=>lines.push(`<li>${ico(icon,18)}<span>${esc(text)}</span></li>`),open=i=>w.routes.some(r=>r.from===i&&r.open&&r.closedUntil<=w.day);
- for(const t of world.threats)say('tower',`${t.from==='sea'?'Fishermen report':`Carters from ${w.neighbors[t.from].name} report`} ${t.kind==='pirates'?'pirate ships':t.kind==='raiders'?'a war band':t.kind==='brigands'?'an armed band':'enemy foragers'}, some ${t.strength} strong, perhaps ${Math.max(0,t.arrives-w.day)} days off.`);
+ for(const t of world.threats)say('tower',`${t.from==='sea'?'Fishermen report':`Carters from ${w.neighbors[t.from].name} report`} ${t.kind==='pirates'?'pirate ships':t.kind==='raiders'?'a war band':t.kind==='brigands'?'an armed band':'enemy foragers'}, some ${t.strength} strong, perhaps ${tally(Math.max(0,t.arrives-w.day), 'days')} off.`);
  if(!world.threats.length)say('road','The roads are quiet: no band is reported within a month’s march.');
  for(const r of world.relations){const name=w.neighbors[r.neighbor].name;
   if(!open(r.neighbor))say('road',`No one has come in from ${name} lately; the road there is closed or unsafe.`);
@@ -48,7 +49,7 @@ export function worldPanel(w) {
   const level = v => strict ? `<td>${word(v)}</td>` : `<td>${bar(v)}<small>${v}</small></td>`;
   const threat = t ? `<div class="world-threat">${ico('warning', 22)}<div><strong>${KIND[t.kind]} ${t.from === 'sea' ? 'at sea' : `on the road from ${esc(w.neighbors[t.from].name)}`}</strong>
      <small>${strict ? 'Strength unknown' : `About ${t.strength} strong`} · ${w.peers ? `${menOf(w, t)} of ours would meet them` : `our defence ${responseStrength(w,t)}`} · expected ${ahead(t.arrives - w.day)} · ${t.prepared === 'muster' ? 'militia mustered' : t.prepared === 'tribute' ? 'paid off' : t.prepared === 'shelter' ? 'country brought inside' : 'no preparations'}</small></div></div>`
-    : `<p>${ico('check', 18)}No raiders reported. Towers and barracks strengthen the town’s defence (now ${w.peers ? `${menOf(w)} men` : defenceOf(w)} before mustering).</p>`;
+    : `<p>${ico('check', 18)}No raiders reported. Towers and barracks strengthen the town’s defence (now ${w.peers ? `${tally(menOf(w), 'men')}` : defenceOf(w)} before mustering).</p>`;
   // Rome is the mother city, not a rival to fear or resent the colony.
   const rows = s.relations.map(r => w.neighbors[r.neighbor].name === 'Roma' ? `<tr><th>Roma</th><td colspan="3"><small>The mother city: it sets the dilectus and buys the grain, but is no rival.</small></td></tr>` : `<tr><th>${esc(w.neighbors[r.neighbor].name)}</th>${level(r.fear)}${level(r.dependence)}${level(r.resentment)}</tr>`).join('');
   // Where the Council has a Defence page, raiders and the watch are read and ordered there, with the rest of the town's arms.
@@ -68,7 +69,7 @@ export function healthPanel(w) {
   // The recorded pestilences still ahead of a campaign that opens this late are none: say nothing of them then.
   const plagues = PESTILENCES.map(p => p.yearBCE).filter(y => y <= w.startYearBCE);
   return `<section class="world">
-   <h3 class="with-ico">${ico('health', 22)}Health</h3><p>${e ? `${ico('health', 18)}Pestilence: health falls by ${e.severity} a month for another ${Math.max(0, e.until - w.day)} days${e.source ? ` (${esc(e.source)})` : ''}.` : `${ico('check', 18)}No epidemic. Crowding and poor health invite one; baths, cisterns and a healer’s house soften it.${plagues.length ? ` The annals record pestilences in ${plagues.join(', ')} BCE.` : ''}`}</p>
+   <h3 class="with-ico">${ico('health', 22)}Health</h3><p>${e ? `${ico('health', 18)}Pestilence: health falls by ${e.severity} a month for another ${tally(Math.max(0, e.until - w.day), 'days')}${e.source ? ` (${esc(e.source)})` : ''}.` : `${ico('check', 18)}No epidemic. Crowding and poor health invite one; baths, cisterns and a healer’s house soften it.${plagues.length ? ` The annals record pestilences in ${plagues.join(', ')} BCE.` : ''}`}</p>
    <h3 class="with-ico">${ico('people', 22)}Labour and obligations</h3>
    <p>Enslaved workers on the estates: <b>${shown(w, s.enslaved, 10)}</b>${strict ? '' : ` (${ratio}% of residents)`}. They enrich their owners; beyond about one in eight they undercut free labourers, and harsh treatment means runaways.</p>
    ${s.arrears ? `<p>${ico('warning', 18)}The colony owes Rome ${s.arrears} year${s.arrears > 1 ? 's' : ''} of its contingent; the next call will be multiplied.</p>` : ''}
@@ -82,7 +83,7 @@ export function animalsPanel(w) {
    <h3 class="with-ico">${ico('pasture', 22)}Animals</h3>
    <div class="supply">${['pigs', 'goats', 'poultry'].map(k => `<span>${ico(k, 22)}${k[0].toUpperCase() + k.slice(1)} ${bar(Math.floor(s.livestock[k] * 100 / LIVESTOCK_CAPS[k]))}<small>${shown(w, s.livestock[k], 10)}</small></span>`).join('')}</div>
    <p>Private herds earn their owners a little each month. Public mules: <b>${s.mules}</b> of ${MAX_MULES}.</p>
-   <div class="button-row"><button class="secondary with-ico" data-action="buy-mules" ${s.mules + 5 > MAX_MULES ? 'disabled' : ''}>${ico('cart', 20)}Buy 5 mules · ${5 * MULE_PRICE} coins</button>
+   <div class="button-row"><button class="secondary with-ico" data-action="buy-mules" ${s.mules + 5 > MAX_MULES ? 'disabled' : ''}>${ico('cart', 20)}Buy 5 mules · ${tally(5 * MULE_PRICE, 'coins')}</button>
     <button class="secondary with-ico" data-action="transhumance" data-enabled="${!s.transhumance}" aria-pressed="${s.transhumance}">${ico(s.transhumance ? 'check' : 'cross', 20)}Summer pastures for the sheep: ${s.transhumance ? 'on' : 'off'}</button></div>
    <p class="fine-print">Without a farm track, mules bring harvests from the estates: 40 units a month, plus 10 for each public mule. With summer pastures on, the sheep go up to the mountains from early summer to autumn along the drove roads: the home pasture rests and the flock grows, but rustlers take some on the way.</p>
   </section>`;

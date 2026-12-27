@@ -46,7 +46,7 @@ test('software 64² city stays below 150k submitted triangles including moving a
  try{
   const count=triangles(landscape.group)+triangles(activity.group);console.log({softwareSubmittedTriangles:count,batches:landscape.group.children.map(m=>[m.name,triangles(m)]).sort((a,b)=>b[1]-a[1]).slice(0,15)});
   assert.ok(count<150000,`${count} submitted triangles exceeds software budget`);
-  assert.deepEqual(landscape.artCounts,{rome_storehouse:20,roman_house_a:6,roman_house_b:6,roman_house_c:4,roman_house_d:4});
+  assert.deepEqual(landscape.artCounts,{roman_house_a:6,roman_house_b:6,roman_house_c:4,roman_house_d:4});
   assert.equal(landscape.visualCounts.temple,20);assert.equal(landscape.visualCounts.market,20);assert.equal(landscape.visualCounts.well,20);
   // Shells of every weathering stage (name~stage materials) share the model's geometry.
   for(const [name,count]of Object.entries(landscape.artCounts)){const g=art.geometries[name],meshes=landscape.group.children.filter(m=>m.name.startsWith(`${name}/`));assert.equal(meshes.reduce((n,m)=>n+m.geometry.index.count,0),g.index.count*count);}
