@@ -103,8 +103,10 @@ import { StreetNews } from './street-news.js';
 import { happeningNear } from './happenings.js';
 import { answersHTML } from './answer-ui.js';
 import { answersSince } from './polity/answers.js';
-import { paintFaces } from './face-picture.js';
+import { faceHTML, paintFaces } from './face-picture.js';
 import { createVisit } from './visit-ui.js';
+import { coramLive, runCoram } from './coram-ui.js';
+import { sceneOf as coramScene, waiting as callersWaiting } from './coram.js';
 import { raidStage } from './polity/raids.js';
 import { newsSince, headline, forecast, seasonalOutlook, feedReports, priority, priorityLabels, roomAdvice, ownerPlots } from './town-feedback.js';
 import { flowSnapshot, flowReport } from './flows.js';
@@ -821,7 +823,7 @@ function drawn(show) {
     return undefined;
   }
 }
-function updateHUD(redraw = false, effects = []) { drawn(() => paintHUD(redraw, effects)); rehearseRaid(); }
+function updateHUD(redraw = false, effects = []) { drawn(() => paintHUD(redraw, effects)); paintKnock(); rehearseRaid(); }
 function paintHUD(redraw, effects) {
   if (roadPlan && (roadPlan.day !== world.day || roadPlan.revision !== commandRevision || roadPlan.campaign !== campaignGeneration || roadPlan.remote !== remote.generation || remote.view || remote.joining || remote.token)) cancelRoadPlan();
   if (started) { atlas.setWorld(world); rural.setWorld(world); } updateRuralInspector();
@@ -1802,6 +1804,7 @@ let answered = 0;
 /** Shows whatever has been said to you since the last time, over the page or the street you are in; `cmd` is the order that led to it, `event` the last report before it. */
 function answer(cmd = null, event = 0) {
   if (!ruled()) return false;
+  if (coramLive()) { answered = world.constitution.nextAnswer; return true; }
   if (cmd?.type === 'polity.case' && cmd.way === 'go') { const c = world.desk.cases.find(x => x.id === cmd.case); if (c?.seen) { goAndSee(c); return true; } }
   let list = answersSince(world, answered); answered = world.constitution.nextAnswer;
   // An order that nobody has answered is still told in the words of its report, and not in figures.
@@ -1818,8 +1821,33 @@ const visit = createVisit({
 });
 /** Closes the page, and opens it again at the same line when one has seen enough. */
 function goAndSee(c) {
+  if (faceToFace(c.id)) return;
   const from = panel, line = $('#modal-body').scrollTop; if (panel) closePanel(); if (viewLevel !== 'city') setViewLevel('city'); paused = true; budget = 0; updateHUD();
   visit.go(c, () => { if (!from) return; openPanel(from); $('#modal-body').scrollTop = line; });
+}
+
+/** Whether matters are heard as scenes here: in a governed town of one's own, where the player has not chosen the page instead. */
+const inPerson = () => ruled() && settings.coram !== false && !remote.view && !lessonOf(world);
+/**
+ * Has somebody before you. The calendar waits; when the last of them has gone, the days run on if they were running, and a page that was open opens again.
+ */
+function faceToFace(id, resume = null) {
+  const c = started && inPerson() ? world.desk.cases.find(x => x.id === id && x.state !== 'settled') : null;
+  if (!c || !coramScene(world, c) || coramLive() || battleLive() || remote.view) return false;
+  const from = panel, line = $('#modal-body').scrollTop; if (panel) closePanel(); $('#answer-card')?.remove(); paused = true; budget = 0; renderer.setVisible?.(false); updateHUD();
+  runCoram({ world: () => world, first: id, issue, settings, sound, onDone({ reason, heard }) {
+    renderer.setVisible?.(viewLevel === 'city'); watched = marksOf(world); updateHUD(true);
+    if (from) { openPanel(from); $('#modal-body').scrollTop = line; } else if (resume && reason === 'done' && heard && !world.fate.town && !world.fate.house) { quiet = resume.quiet; paused = false; budget = 0; updateHUD(); }
+    else $('#world')?.focus({ preventScroll: true });
+  } }).catch(err => { recovery.error('coram', err); renderer.setVisible?.(viewLevel === 'city'); });
+  return true;
+}
+/** Somebody at the door, seen from the map: his face, his name and what he comes about. */
+let knocked = '';
+function paintKnock() {
+  const el = $('#knock'), list = started && inPerson() && !coramLive() ? callersWaiting(world) : [], s = list[0] && coramScene(world, list[0]), key = s ? `${s.id}/${s.step}/${list.length}/${s.due - world.day}` : '';
+  el.hidden = !s; if (key === knocked) return; knocked = key; if (!s) { el.replaceChildren(); return; }
+  const left = s.due - world.day; el.dataset.case = s.id; el.classList.toggle('pressing', left <= 3 || s.grave); el.innerHTML = `${faceHTML(s.speaker.id, s.plate.name, 'small')}<span><b>${e(s.title)}</b><small>${e(s.place)} · ${left <= 0 ? 'today' : left === 1 ? 'until tomorrow' : `${left} days`}${list.length > 1 ? ` · ${list.length - 1} more` : ''}</small></span>`; paintFaces(el, world);
 }
 
 /** What a campaign needs before its town can be drawn: the materials and models, and the measured country round it. */
@@ -2018,6 +2046,7 @@ function simpleSettings() {
   <div class="opts play-opts">
    <label class="opt">${ico('clepsydra',30)}<span>Slowest speed</span><select id="day-seconds">${paces.map(v=>`<option value="${v}" ${v===1/dayRate(1,settings.daySeconds)?'selected':''}>${v} s per day</option>`).join('')}</select></label>
    ${toggle('feast-cards','Festival cards','festival',settings.feastCards!==false,'A picture card for each rite, once a year. The whole calendar is under Feasts and in the Farmer’s year.')}
+   ${toggle('coram-setting','People come to you','petition',settings.coram!==false,'Those with something to ask stand before you. Off: their matters lie on the page of the desk')}
    ${toggle('comitia-setting','Election day','sella',settings.comitia!==false,'Stop on the day of the vote and hear the count read out')}
    <label class="opt" data-tip="On foot, with a mouse button or a finger held">${ico('walk', 30)}<span>Looking on foot</span><select id="look-setting"><option value="turn">Turn the head</option><option value="drag" ${settings.look === 'drag' ? 'selected' : ''}>Drag the scene</option></select></label>
    <label class="opt" data-tip="Adaptive measures how long this device needs for a picture and draws as finely as it can keep up with. Full asks for everything, whatever it costs.">${ico('landscape', 30)}<span>Detail</span><select id="graphics-setting" aria-label="Landscape detail"><option value="auto" ${q === 'auto' ? 'selected' : ''}>Adaptive${q === 'auto' && renderer.pace ? ` · now ${['full', 'high', 'medium', 'light', 'lightest'][renderer.pace.level]}` : ''}</option><option value="ultra" ${q === 'ultra' ? 'selected' : ''}>Full (any GPU)</option><option value="low" ${q === 'low' ? 'selected' : ''}>Light</option><option value="canvas" ${q === 'canvas' ? 'selected' : ''}>Illustrated 2D</option></select></label>
@@ -2311,7 +2340,7 @@ function watchPolity() {
   if (now.polls > before.polls && poll.order.some(o => polity.personOf(world, o.person)?.household === polity.HOUSE)) { halt(); if (settings.comitia === false || !poll.read?.length) openPanel('government'); else { comitiaStep = 0; openPanel('comitia'); } return; }
   if (seeRaid()) return;
   if (now.turned > before.turned) { halt(); openPanel('position'); return; }
-  if (fresh.length) { const c = world.desk.cases.find(x => fresh[0].startsWith(x.id + ':')); if (quiet || c.due - world.day <= 5) { halt(); polityState.open = c.id; openPanel('desk'); } }
+  if (fresh.length) { const c = world.desk.cases.find(x => fresh[0].startsWith(x.id + ':')); if (quiet || c.due - world.day <= 5) { const ran = { quiet }; halt(); if (!panel && !tool && !walking() && faceToFace(c.id, ran)) return; polityState.open = c.id; openPanel('desk'); } }
 }
 let quiet = false;
 const panelKey = () => panel === 'realm' ? `realm:${realmTab()}` : panel;
@@ -3107,6 +3136,7 @@ async function action(name, el = null) {
     case 'guide-skip': { const now = guideNow(); if (now) { guideRecord().skipped.push(`${now.chapter.id}/${now.step.id}`); saveProgress(); clearTool(); updateHUD(); } break; }
     case 'answer-close': closeAnswer(); break;
     case 'visit-leave': visit.leave(); break;
+    case 'coram': { const id = el?.dataset.case; if (!faceToFace(id)) { polityState.open = id; openPanel('desk'); } break; }
     case 'fault-close': $('#fault-note')?.remove(); break;
     case 'guide-end': clearTool(); endGuide(); break;
     case 'dismiss-tip': dismissedTips.add(el?.dataset.key); $('#guide').dataset.step = ''; updateGuide(); break;
@@ -3405,6 +3435,7 @@ document.addEventListener('change', ev => {
   else if (el.id === 'graphics-setting') { settings.graphicsQuality = el.value; delete settings.graphicsLevel; persistSettings(); notify('Detail applies the next time the game opens.', false, 'landscape'); }
   else if (el.dataset.audioMix) { sound.setMix({ [el.dataset.audioMix]: Number(el.value) }); titleState(); settings.audioMix = { ...sound.mix }; persistSettings(); }
   else if (el.id === 'look-setting') { settings.look = el.value; renderer.lookSense = el.value === 'drag' ? 1 : -1; persistSettings(); }
+  else if (el.id === 'coram-setting') { settings.coram = el.checked; persistSettings(); updateHUD(); }
   else if (el.id === 'comitia-setting') { settings.comitia = el.checked; persistSettings(); }
   else if (el.id === 'light-setting') { settings.livingLight = el.checked; renderer.setLivingLight?.(el.checked); persistSettings(); updateHour(true); }
   else if (el.id === 'motion-setting') {

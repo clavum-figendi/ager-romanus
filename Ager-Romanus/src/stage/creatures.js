@@ -134,10 +134,18 @@ const head = hooded => [
 const neck = [limb([0, 1.42, -.012], [0, 1.57, .012], .066, .056, 1, SKIN, { k: .04 })];
 /** Along the arm as it is modelled, t metres from the shoulder, held away from the ribs. */
 const onArm = (s, t, z = 0) => [s * (.19 + Math.sin(.67) * t), 1.43 - Math.cos(.67) * t, z];
+/** Near the eye a hand has fingers: four a little bent, and a thumb on the side of the body. Modelled on a finer grid than the rest and welded to it. */
+const FINGERED = .031; let fingered = false;
+const hands = cell => sculpt([1, -1].flatMap(s => {
+  const bone = s > 0 ? 4 : 6, c = Math.cos(.67), n = Math.sin(.67), on = (along, across, z = 0) => { const [x, y] = onArm(s, along); return [x - s * c * across, y - n * across, z + .012]; }, dye = SKIN;
+  return [limb(on(.47, 0), on(.525, 0), .029, .027, bone, dye, { k: .02 }), mass(on(.555, 0), [.034, .034, .0165], bone, dye, { k: .022 }), mass(on(.535, .012, -.008), [.022, .026, .014], bone, dye, { k: .02 }),
+    ...[[-.026, .062, .0083], [-.009, .074, .0092], [.009, .078, .0095], [.026, .07, .0092]].flatMap(([across, long, r]) => { const knuckle = on(.578, across, .002), mid = on(.578 + long * .52, across * 1.08, -.004), tip = on(.578 + long * .97, across * 1.05, -.02); return [limb(knuckle, mid, r * 1.06, r, bone, dye, { k: .006 }), limb(mid, tip, r, r * .82, bone, dye, { k: .006 })]; }),
+    limb(on(.525, .026, -.004), on(.562, .05, -.01), .0125, .011, bone, dye, { k: .012 }), limb(on(.562, .05, -.01), on(.598, .056, -.014), .0108, .0088, bone, dye, { k: .006 })];
+}), cell);
 const arms = (sleeve = TUNIC, long = .3, shoulder = TUNIC) => [1, -1].flatMap(s => {
   const a = s > 0 ? 3 : 5;
   return [mass([s * .172, 1.42, 0], [.075, .055, .068], a, shoulder, { k: .07 }), limb(onArm(s, .02), onArm(s, .27), .055, .043, a, SKIN, { k: .03 }), ...(sleeve ? [limb(onArm(s, 0), onArm(s, long * .72), .06, .064, a, sleeve, { k: .03 })] : []),
-    limb(onArm(s, .27), onArm(s, .5, .012), .043, .029, a + 1, SKIN, { k: .03 }), mass(onArm(s, .575, .015), [.036, .05, .024], a + 1, SKIN, { k: .03 }), limb(onArm(s, .53, .035), onArm(s, .59, .055), .013, .01, a + 1, SKIN, { k: .015 })];
+    limb(onArm(s, .27), onArm(s, .5, .012), .043, .029, a + 1, SKIN, { k: .03 }), ...(fingered ? [] : [mass(onArm(s, .575, .015), [.036, .05, .024], a + 1, SKIN, { k: .03 }), limb(onArm(s, .53, .035), onArm(s, .59, .055), .013, .01, a + 1, SKIN, { k: .015 })])];
 });
 const legs = [1, -1].flatMap(s => {
   const l = s > 0 ? 7 : 9;
@@ -150,12 +158,12 @@ const portrait = (bare, hooded) => bare ? neck : [...neck, ...head(hooded)];
 /** Bodies already sculpted, by dress and fineness. Whoever draws one takes a copy (`troop`, `cast`), so one of each serves every street, room and portrait. */
 const BODIES = new Map();
 export function person(kind, cell, bare = false) {
-  const key = `${kind}/${cell}/${bare}`; if (!BODIES.has(key)) BODIES.set(key, sculpted(kind, cell, bare)); return BODIES.get(key);
+  const key = `${kind}/${cell}/${bare}`; if (!BODIES.has(key)) { fingered = bare && cell < FINGERED; const body = sculpted(kind, cell, bare); BODIES.set(key, fingered ? weld(body, hands(Math.max(.0062, cell * .3))) : body); fingered = false; } return BODIES.get(key);
 }
 /** Shapes of dress: a belted tunic, the narrow Republican toga over it, a woman's long dress and mantle, the driver's laced body. */
 function sculpted(kind, cell, bare) {
   if (kind === 'tunica') return weld(sculpt([...portrait(bare), ...trunk(TUNIC), limb([0, 1.04, 0], [0, .42, .005], .146, .235, 0, TUNIC, { k: .05, flat: 1.1, hem: .52, fold: pleat(13, .012, 1) }), ...arms(), ...legs], cell),
-    part(new THREE.TorusGeometry(.152, .012, 5, 22), 0, [LEATHER], placed(0, 1.05, 0, Math.PI / 2, 0, 0, 1.2, 1.03, 1.5)));
+    part(new THREE.TorusGeometry(.152, .011, 6, 26), 0, [LEATHER], placed(0, 1.05, 0, Math.PI / 2, 0, 0, 1.1, .985, 1.7)));
   if (kind === 'toga') return sculpt([...portrait(bare), ...trunk(TUNIC), ...arms(), ...legs,
     limb([0, 1.12, 0], [0, .1, .01], .16, .26, 0, CLOAK, { k: .05, flat: 1.08, hem: .24, fold: pleat(9, .014, 1.2) }),
     // The roll of cloth from under the right arm over the left shoulder, and the end thrown behind.
@@ -200,7 +208,7 @@ function armed(kind, cell, bare) {
   return weld(sculpt([...portrait(bare, false), ...body], cell), ...extra);
 }
 const skirt = (from, to, r0, r1, dye, n = 13, hem = to + .08) => limb([0, from, 0], [0, to, .005], r0, r1, 0, dye, { k: .05, flat: 1.1, hem, fold: pleat(n, .012, 1) });
-const belt = (dye = [LEATHER]) => part(new THREE.TorusGeometry(.152, .012, 5, 22), 0, dye, placed(0, 1.05, 0, Math.PI / 2, 0, 0, 1.2, 1.03, 1.5));
+const belt = (dye = [LEATHER]) => part(new THREE.TorusGeometry(.152, .011, 6, 26), 0, dye, placed(0, 1.05, 0, Math.PI / 2, 0, 0, 1.1, .985, 1.7));
 const brim = (y, wide, high, dye) => part(new THREE.LatheGeometry([[wide, -.02], [wide * .98, -.012], [.112, .01], [.105, .05], [.085, high], [.04, high + .02], [0, high + .025]].map(p => new THREE.Vector2(...p)), 22), 2, dye, placed(0, y, -.008, -.06));
 const disc = (r, bend, bone, at, dye = ['#ffffff', 2]) => [part(new THREE.SphereGeometry(1, 22, 12), bone, dye, at.clone().multiply(placed(0, 0, 0, 0, 0, 0, r, r, bend))), part(new THREE.TorusGeometry(r, .012, 5, 30), bone, [BRONZE], at), part(new THREE.SphereGeometry(.05, 10, 7), bone, [IRON], at.clone().multiply(placed(0, 0, bend * .8)))];
 const blade = (bent = 0) => [part(new THREE.BoxGeometry(.045, .52, .016), 0, [LEATHER], placed(-.2, .78, .0, .22, 0, bent)), part(new THREE.CylinderGeometry(.013, .013, .12, 6), 0, ['#d6c6a2'], placed(-.2, 1.09, -.07, .22, 0, 0))];
@@ -220,7 +228,7 @@ const FOLK = {
   paenula: (cell, bare) => sculpt([...portrait(bare, true), ...trunk(TUNIC), ...arms(CLOAK, .4), ...legs, skirt(1.04, .5, .146, .22, TUNIC), limb([0, 1.42, 0], [0, .62, 0], .2, .3, 1, CLOAK, { k: .05, flat: 1.12, hem: .72, fold: pleat(11, .012, 1.5) }), mass([0, 1.69, -.03], [.103, .125, .118], 2, CLOAK, { k: .02, fold: (x, y, z) => Math.max(0, z - .03) * 1.1 }), limb([0, 1.6, -.05], [0, 1.43, -.03], .1, .15, 1, CLOAK, { k: .06 })], cell),
   // The Greek mantle, over one shoulder and close about the body; a woman's girt dress with the hair bound up.
   himation: (cell, bare) => sculpt([...portrait(bare), ...trunk(TUNIC), ...arms(), ...legs, limb([0, 1.16, 0], [0, .16, .01], .165, .215, 0, CLOAK, { k: .05, flat: 1.08, hem: .28, fold: (x, y, z) => .006 * Math.sin((x * .7 + y) * 34) + pleat(9, .008, 1.2)(x, y, z) }), limb([-.15, 1.02, .05], [.15, 1.45, .03], .09, .07, 1, CLOAK, { k: .06, fold: (x, y) => .008 * Math.sin((x - y) * 88) }), limb([.15, 1.46, .01], [.13, .78, -.1], .07, .1, 1, CLOAK, { k: .05, hem: .8 }), limb(onArm(1, 0), onArm(1, .32), .068, .078, 3, CLOAK, { k: .04 })], cell),
-  chiton: (cell, bare) => weld(sculpt([...portrait(bare), ...trunk(TUNIC), ...arms(TUNIC, .2), limb([0, 1.1, 0], [0, -.05, .01], .148, .235, 0, TUNIC, { k: .05, flat: 1.06, hem: .04, fold: pleat(19, .014, 1.1) }), limb([0, 1.24, 0], [0, 1.02, .005], .178, .19, 0, TUNIC, { k: .04, flat: 1.06, hem: 1.04, fold: pleat(17, .01, 1.4) }), mass([0, 1.7, -.115], [.05, .05, .05], 2, HAIR, { k: .03 })], cell), part(new THREE.TorusGeometry(.105, .008, 5, 20), 2, ['#a33d2a'], placed(0, 1.72, -.02, Math.PI / 2 - .35, 0, 0, .98, 1.12, 1))),
+  chiton: (cell, bare) => weld(sculpt([...portrait(bare), ...trunk(TUNIC), ...arms(TUNIC, .2), limb([0, 1.1, 0], [0, -.05, .01], .148, .235, 0, TUNIC, { k: .05, flat: 1.06, hem: .04, fold: pleat(19, .014, 1.1) }), limb([0, 1.24, 0], [0, 1.02, .005], .178, .19, 0, TUNIC, { k: .04, flat: 1.06, hem: 1.04, fold: pleat(17, .01, 1.4) }), mass([0, 1.7, -.115], [.05, .05, .05], 2, HAIR, { k: .03 })], cell), ...(bare ? [] : [part(new THREE.TorusGeometry(.105, .008, 5, 20), 2, ['#a33d2a'], placed(0, 1.72, -.02, Math.PI / 2 - .35, 0, 0, .98, 1.12, 1))])),
   // Carthage and her daughters: a long ungirt tunic with sleeves, a close cap, a short beard.
   punicus: (cell, bare) => weld(sculpt([...portrait(bare, true), ...trunk(TUNIC), ...arms(TUNIC, .58), ...legs, limb([0, 1.2, 0], [0, .1, .005], .172, .225, 0, TUNIC, { k: .06, flat: 1.08, hem: .2, fold: pleat(10, .009, 1.1) }), mass([0, 1.585, .055], [.055, .05, .05], 2, HAIR, { k: .02 })], cell), pileus(1.7, .13, ['#ffffff', 2])),
   // Gaul: coat, breeches, a checked cloak pinned at the shoulder, moustache and long hair.

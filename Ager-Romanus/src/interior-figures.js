@@ -15,7 +15,7 @@ import { bodyRig, person, CLIPS } from './stage/creatures.js';
 import { mannersOf, dressFor, headFor } from './local-life.js';
 
 // Wool as it came: greys and browns for those who work; the rest is dressed from the palette of the place.
-const WORK = ['#6e5a44', '#5b5347', '#75644e', '#4f4a40'], ROOM = 24, SEAT = CLIPS.sit(0);
+const WORK = ['#6e5a44', '#5b5347', '#75644e', '#4f4a40'], ROOM = 24, HEAD = 1.06, SEAT = CLIPS.sit(0);
 const MEN = { punic: 'punicus', gallic: 'bracatus', iberian: 'sagatus' };
 const hash = text => { let h = 2166136261; for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 const ease = (from, to, k) => from + (to - from) * k, { sin, cos, max, PI } = Math;
@@ -30,8 +30,18 @@ const ACTS = {
   pray: u => ({ 1: [-.05, 0, 0], 2: [-.26, 0, 0], 3: [-1.75 + .03 * sin(u * .8), 0, .5], 4: [-.75, 0, 0], 5: [-1.75 + .03 * sin(u * .8), 0, -.5], 6: [-.75, 0, 0] }),
   // On his heels over the nuts, one hand on a knee, the other rolling.
   play: u => { const roll = max(0, sin(u * 1.4)) ** 3; return { move: [0, -.6, -.06], 0: [.12, 0, 0], 1: [.42, .05 * sin(u * .7), 0], 2: [.12, 0, 0], 3: [-.75, 0, -.1], 4: [-.7, 0, 0], 5: [-1.0 - .3 * roll, 0, .05], 6: [-.25 - .25 * roll, 0, 0], 7: [-2.05, 0, .28], 8: [2.35, 0, 0], 9: [-2.05, 0, -.28], 10: [2.35, 0, 0] }; },
+  // Before a magistrate: explaining, asking, pressing, counting on the fingers, waiting with the hands folded; and how an answer is taken.
+  speak: u => { const k = sin(u * 2.3), j = sin(u * 1.1 + 1); return { 1: [.05 + .03 * k, .05 * j, 0], 2: [.02 + .05 * k, .07 * j, .02 * k], 3: [-.42 + .06 * j, 0, -.04], 4: [-1.15 + .16 * k, .28, 0], 5: [-.72 - .14 * k, 0, -.1 + .08 * j], 6: [-1.12 + .3 * sin(u * 2.3 + .9), .12, 0] }; },
+  plead: u => { const k = sin(u * 1.7); return { 1: [.17 + .03 * k, 0, 0], 2: [-.09 + .04 * k, .05 * sin(u * .9), .06], 3: [-.72 + .06 * k, 0, -.1], 4: [-.92 + .1 * k, -.12, 0], 5: [-.72 + .06 * sin(u * 1.7 + .4), 0, .1], 6: [-.92 + .1 * sin(u * 1.7 + .4), .12, 0] }; },
+  press: u => { const k = max(0, sin(u * 3)), j = sin(u * 1.3); return { 1: [.13 + .05 * k, -.08 + .05 * j, 0], 2: [.05 * k, .06 * j, 0], 3: [-.2, 0, .1], 4: [-.75, 0, 0], 5: [-1.18 - .2 * k, .1, -.12], 6: [-.62 + .42 * k, 0, 0] }; },
+  count: u => { const k = max(0, sin(u * 2.6)); return { 1: [.09, 0, 0], 2: [.24 - .1 * max(0, sin(u * .7)), .04, 0], 3: [-.66, 0, -.08], 4: [-1.18, .42, 0], 5: [-.7 - .06 * k, 0, .12], 6: [-1.2 - .13 * k, -.34, 0] }; },
+  fold: u => ({ 1: [.06 + .012 * sin(u * 1.2), .02 * sin(u * .5), 0], 2: [.08 + .03 * sin(u * .6), 0, 0], 3: [-.44, 0, -.16], 4: [-1.02, .62, 0], 5: [-.44, 0, .16], 6: [-1.02, -.62, 0] }),
+  thank: u => { const k = .5 + .5 * sin(u * 1.5); return { 1: [.24 + .12 * k, 0, 0], 2: [.2 + .1 * k, 0, 0], 3: [-.3, 0, -.05], 4: [-.9, .3, 0], 5: [-.62, 0, .2], 6: [-1.72, -.35, 0] }; },
+  sour: u => ({ 0: [0, .16, 0], 1: [-.05, .14 + .03 * sin(u * .8), 0], 2: [.1, .22 + .16 * max(0, sin(u * .7)), .05], 3: [-.62, 0, -.22], 4: [-1.72, .8, 0], 5: [-.62, 0, .2], 6: [-1.66, -.8, 0] }),
   dice: u => { const shake = max(0, sin(u * 1.1)) ** 6; return { 1: [.14, 0, 0], 2: [.2, 0, 0], 3: [-.45, 0, .1], 4: [-1.2, 0, 0], 5: [-.85 - .25 * shake, 0, 0], 6: [-.95 + .3 * sin(u * 22) * shake, 0, 0] }; }
 };
+/** Gestures of talk, in which the head keeps its own nodding. */
+const MANNERS = Object.freeze({ speak: 1, plead: 1, press: 1, count: 1, fold: 1, thank: 1, sour: 1 });
 /** What the right hand holds: length, radius, colour, and whether it is an extension of the arm or lies across the palm. */
 const TOOLS = { stir: [.5, .012, '#8a6a44', true], write: [.13, .004, '#a8823a', false], work: [.34, .014, '#7d5c3a', false] };
 
@@ -49,6 +59,8 @@ export function createFigures(scene, seed = 0, world = null, fine = true) {
     const name = young ? p.girl ? 'girl' : 'boy' : headFor(manner, kind, woman ? 'woman' : 'man', h % 8192, p.grey ?? (h >>> 13) % 5 === 0), { look, build: bones, size = 1, stands } = HEADS[name];
     const g = headGeometry(look, fine, bones), worn = keep(part(g, 2, ['#ffffff', 4], new THREE.Matrix4().makeTranslation(0, 1.53 + .023 * size, .005).scale(new THREE.Vector3(size, size, size)))), hair = stands.length && kind !== 'palla' && kind !== 'punicus' ? silent(troop(tress(name, fine ? .008 : .014), cloth, 1)) : null; worn.setAttribute('uv', g.attributes.uv); worn.userData.eyelids = g.userData.eyelids; g.dispose();
     const head = silent(troop(worn, face, 1)), row = free.pop() ?? 0, still = new THREE.Matrix4();
+    // The painted heads are a little small for the modelled shoulders.
+    if (!young) { body.scale.set(woman ? .95 : .92, 1, .97); for (const o of hair ? [head, hair] : [head]) o.scale.setScalar(HEAD), o.position.y = 1.53 * (1 - HEAD); }
     for (const o of hair ? [body, head, hair] : [body, head]) { keep(o.geometry); o.setMatrixAt(0, still); o.userData.rows.setX(0, row); root.add(o); }
     body.userData.dress(0, p.dress === 'work' || p.dress === 'workwoman' ? WORK[(h >>> 5) % 4] : tunic, mantle, PAINTED_HAIR[look], skin); hair?.userData.dress(0, tunic, mantle, PAINTED_HAIR[look], skin); head.userData.dress(0, '#ffffff', '#ffffff', '#ffffff', skin);
     // A plain post stands for the figure where the pointer looks for it.
@@ -74,7 +86,7 @@ export function createFigures(scene, seed = 0, world = null, fine = true) {
     if (eye && !walking) {
       const dx = eye.x - f.root.position.x, dz = eye.z - f.root.position.z, d = Math.hypot(dx, dz);
       let a = Math.atan2(dx, dz) - f.root.rotation.y; a = Math.atan2(sin(a), cos(a));
-      if (d < 4.5 && Math.abs(a) < 1.35 && (d < 2.4 || idle)) { want = a * .85; tilt *= .3; }
+      if (d < 4.5 && Math.abs(a) < 1.35 && (d < 2.4 || idle)) { want = a * .85; tilt *= Object.hasOwn(MANNERS, p.act) ? .8 : .3; }
     }
     f.look = ease(f.look, want, .08); f.tilt = ease(f.tilt, tilt, .08); drawn[2] = [f.tilt, f.look, 0]; poses.set(f.row, drawn);
     if (f.tool) { f.tool.visible = !walking; f.tool.matrix.copy(poses.rig.at[6]); f.tool.matrixWorldNeedsUpdate = true; }
