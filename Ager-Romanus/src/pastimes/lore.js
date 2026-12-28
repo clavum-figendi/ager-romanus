@@ -12,7 +12,7 @@ export const PASTIMES = Object.freeze({
       attested('Four different sides are Venus, the best throw of all. Four ones are the vultures. A one is also called a dog.', 'Plautus, Asinaria 905 and Curculio 357–359; Cicero, On Divination 1.23.'),
       attested('For every dog and every six a coin goes into the middle, and whoever throws Venus takes all that lies there.', 'Augustus in a letter (Suetonius, Augustus 71.2): the only rules for money that survive, and a generation later than the Republic.'),
       invented('Whoever has the bones may throw up to three times before he hands them on.', 'So that there is something to decide.'),
-      invented('The evening ends when Venus has come three times, or when somebody has nothing left. The fullest purse has won.', 'An evening has to end somewhere.'),
+      invented('The evening ends when Venus has come three times, or when you have nothing left, or nobody else has. The fullest purse has won.', 'An evening has to end somewhere.'),
       inferred('Playing dice for money was against the law, except at the Saturnalia. Whoever was convicted paid four times what he had staked.', 'Plautus, Miles 164, may already joke about such a law; Cicero, Philippics 2.56, names a man condemned under it. The fine is in an ancient note on Cicero (Pseudo-Asconius on Against Caecilius 24).'),
       invented('In the back room there may be a knock at the door. Sweep up the bones, and everybody takes back what he put in. Play on, and one knock in three is the aedile’s man.', 'How often anybody was caught, nobody says.')
     ],
