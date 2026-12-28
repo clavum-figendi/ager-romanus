@@ -2,7 +2,15 @@ import { LATIN_NAMES, latinize } from './latin-names.js';
 
 // The simulation, saves and replays use the same source messages in every language.
 // Translate only at the point of display. Templates can reorder their arguments.
-const slot = /\{(\d+)\}/g;
+const slot = /(?:(?<!\p{L})(à|a|de|di) )?\{(\d+)\}(\.(?!\.))?/gu;
+const articles = {
+  fr: { 'à': { le: 'au', les: 'aux' }, de: { le: 'du', les: 'des' } },
+  es: { a: { el: 'al' }, de: { el: 'del' } },
+  it: {
+    a: { il: 'al', lo: 'allo', la: 'alla', i: 'ai', gli: 'agli', le: 'alle', l: 'all' },
+    di: { il: 'del', lo: 'dello', la: 'della', i: 'dei', gli: 'degli', le: 'delle', l: 'dell' }
+  }
+};
 const word = /[a-zA-Z]+/g;
 const sentenceEnd = /[.!?] [A-Z“]/;
 const names = new Set(Object.values(LATIN_NAMES));
@@ -16,7 +24,7 @@ function indexTemplates(messages) {
     const parts = source.split(/\{\d+\}/);
 
     if (!index.has(anchor)) index.set(anchor, []);
-    const numeric = source === '{0} of {1}' || source === '{0} from {1}' || /^\{0\} (?:d|days|days\/s|s per day|pages|coins|waiting|grain|BCE|CE|people|points|hands|men|years|votes|fires|months)$/.test(source);
+    const numeric = source === '{0} of {1}' || source === '{0} from {1}' || /^\{0\} (?:d|days?|days\/s|s per day|pages|coins?|waiting|grain|BCE|CE|people|points|hands|men|years|votes|fires|months)$/.test(source);
     index.get(anchor).push({ parts, target, numeric, weight: parts.join('').length });
   }
   return index;
@@ -45,6 +53,23 @@ export function translator(code, messages, useLatin = false) {
   const cache = new Map();
   const lookup = s => Object.hasOwn(messages, s) ? messages[s] : undefined;
 
+  function interpolate(pattern, values, inner) {
+    return pattern.replace(slot, (_, preposition, i, stop) => {
+      let value = inner(values[i]);
+      // Contract only at a slot boundary. Names or quotes inside an
+      // argument must survive verbatim.
+      if (preposition) {
+        const article = value.match(/^(?:(?:le|les|el|il|lo|la|i|gli)(?= )|l(?=[’']))/)?.[0];
+        const contraction = articles[code]?.[preposition]?.[article];
+        if (contraction) value = contraction + value.slice(article.length);
+        else if (code === 'fr' && preposition === 'de' && /^[aeiouyàâéèêëîïôœùû]/iu.test(value)) value = 'd’' + value;
+        else value = preposition + ' ' + value;
+      }
+      // An era abbreviation can already supply the sentence's full stop.
+      return stop && !value.endsWith('.') ? value + stop : value;
+    });
+  }
+
   function phrase(s, depth) {
     if (!s || depth > 9 || /^https?:\/\//.test(s)) return s;
     // Rendered fragments often include a leading space in their last argument.
@@ -58,15 +83,26 @@ export function translator(code, messages, useLatin = false) {
     // dots or commas as decimal separators. Full source notes can be translated.
     if (/^Livy, History of Rome [\d., –—;-]+$/.test(s)) return s;
     if (/^(?:Livy|Cicero|Polybius|Pliny|Varro|Cato|Strabo|CIL) [IVXLC\d., –—-]+$/.test(s)) return s;
+    // A numbered citation has an author and work followed by a passage.
+    // A reference such as 3.10 must keep both its dot and its trailing zero.
+    const citation = s.match(/^(\[\d+\] )(.+?) · (.+)$/);
+    if (citation) {
+      const [, prefix, title, passage] = citation;
+      const section = /^[\d., –—;-]+$/.test(passage) ? passage : phrase(passage, depth + 1);
+      return prefix + phrase(title, depth + 1) + ' · ' + section;
+    }
     // The dot separates independent fields of a ledger, date or tooltip.
     if (s.includes(' · ')) return s.split(' · ').map(part => phrase(part, depth + 1)).join(' · ');
     if (/^[+-]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s) || /^\d+\.\d+$/.test(s))
       return number.format(Number(s.replaceAll(',', '')));
     if (!/[a-zA-Z]/.test(s)) return s;
     const inner = x => phrase(x, depth + 1);
-    // Sources can have a numbered prefix or attribution ahead of their text.
-    const reference = s.match(/^(\[\d+\] )(.+)$/);
-    if (reference) return reference[1] + inner(reference[2]);
+    // In a full date, the day and month form one phrase. The year takes
+    // the era suffix. Let each use the same forms as the calendar.
+    const date = s.match(/^(\d{1,2} [A-Z][a-z]+) (\d+ (?:BCE|CE))$/);
+    if (date && lookup('{0} ' + date[1].split(' ')[1]))
+      return inner(date[1]) + (code === 'es' ? ' de ' : ' ') + inner(date[2]);
+    // Sources can have an attribution ahead of their text.
     const evidence = s.match(/^(From [^:]+?, \d+ BCE)(:? )(.+)$/);
     if (evidence) return inner(evidence[1]) + evidence[2] + inner(evidence[3]);
     const note = s.indexOf('. From ');
@@ -93,9 +129,15 @@ export function translator(code, messages, useLatin = false) {
     }
     // A general prefix such as “Ask {0}” must not consume the first
     // sentence of a longer note or override a more specific standalone message.
-    if (best && (!sentenceEnd.test(s) || best.parts.some(part => sentenceEnd.test(part)) ||
+    // At a sentence boundary the capital letter may be inside the next
+    // argument, as in a farm report ending in "in its barn. {3}".
+    if (best && (!sentenceEnd.test(s) || best.parts.some(part => sentenceEnd.test(part) || /[.!?] $/.test(part)) ||
       args.some(arg => sentenceEnd.test(arg))))
-      return best.target.replace(slot, (_, i) => inner(args[i]));
+      return interpolate(best.target, args, inner);
+    // A book number can be a translated argument in the title itself.
+    // Only strip the citation number if no complete title matched.
+    const reference = s.match(/^(\[\d+\] )(.+)$/);
+    if (reference) return reference[1] + inner(reference[2]);
     // Quotation marks and parentheses can belong to a template. Only strip
     // punctuation if no complete template, such as “{0}” waits …, matched.
     const lead = s.match(/^[,.:;!?()“”•✓✕→+−]+\s*/);

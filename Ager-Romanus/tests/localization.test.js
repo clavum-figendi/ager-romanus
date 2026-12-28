@@ -6,12 +6,18 @@ import { BUILDINGS as base } from '../src/content.js';
 import { BUILDINGS, BUILDINGS_V2, BUILDINGS_V5, BUILDINGS_V6 } from '../src/settlement-catalog.js';
 import { LATIN_NAMES } from '../src/latin-names.js';
 import { translator } from '../src/localization.js';
+import { DAY_SHARE, hourNote, romanHour } from '../src/roman-day.js';
+import { HISTORICAL_CLAIMS, SOURCE_RECORDS } from '../src/knowledge.js';
+import { windNames } from '../src/local-weather.js';
+import sicily from '../content/sicily-coverage-v1.json' with { type: 'json' };
+import constitutions from '../content/constitutions/constitutions.json' with { type: 'json' };
 
 const slots = text => (text.match(/\{\d+\}/g) ?? []).sort();
 const core = ['Settings', 'Language', 'Begin', 'Continue', 'Campaign setup', 'Choose a town',
   'Learn to govern', 'How to play', 'Save', 'Load', 'The day', 'The desk', 'Your position',
   'Trade & neighbours', 'People', 'Books', 'Sound & music', 'Play & display', 'Text size',
-  'Latin names', 'Find anything', 'Close panel', 'Enter {0}', '{0} BCE', '{0} s per day'];
+  'Latin names', 'Find anything', 'Close panel', 'Enter {0}', '{0} BCE', '{0} s per day',
+  'Head', 'Head of the house', 'Number of animals'];
 
 test('the language picker keeps native names and stable values', () => {
   const options = languageOptions('el');
@@ -27,6 +33,7 @@ for (const [code, [name, load]] of Object.entries(languages)) {
   test(`${name} has the common controls and preserves message arguments`, async () => {
     const { default: messages } = await load();
     for (const key of [...core, ...Object.keys(LATIN_NAMES)]) assert.ok(messages[key], key);
+    assert.notEqual(messages.Head, messages['Number of animals']);
     for (const works of [base, BUILDINGS, BUILDINGS_V2, BUILDINGS_V5, BUILDINGS_V6]) {
       for (const { name, description, history } of Object.values(works)) {
         for (const key of [name, description, history]) assert.ok(messages[key], key);
@@ -36,14 +43,18 @@ for (const [code, [name, load]] of Object.entries(languages)) {
       assert.ok(messages[lesson], lesson);
       assert.ok(messages[source], source);
     }
+    const t = translator(code, messages);
+    // Use distinct numbers for every slot so reordering is visible and
+    // quantity-only patterns can be exercised alongside ordinary ones.
+    const sample = s => s.replace(/\{(\d+)\}/g, (_, i) => '7' + i + '5');
     for (const [key, value] of Object.entries(messages)) {
       assert.ok(value.trim(), key);
       assert.deepEqual(slots(value), slots(key), key);
+      if (key.includes('{0}')) assert.equal(t(sample(key)), sample(value), key);
     }
-    const t = translator(code, messages);
     assert.equal(t('  Settings '), '  ' + messages.Settings + ' ');
-    assert.equal(t('Enter Cosa'), messages['Enter {0}'].replace('{0}', 'Cosa'));
-    assert.equal(t('Ostia · 240 BCE'), 'Ostia · ' + messages['{0} BCE'].replace('{0}', '240'));
+    assert.equal(t('Enter Cosa'), messages['Enter {0}'].replace('{0}', messages.Cosa));
+    assert.equal(t('Ostia · 240 BCE'), messages.Ostia + ' · ' + messages['{0} BCE'].replace('{0}', '240'));
     assert.equal(t('2 of 9'), messages['{0} of {1}'].replace('{0}', 2).replace('{1}', 9));
     const election = t('The next vote is for chief magistrate, in 90 days. Say who of your house is to stand, or that nobody is.');
     assert.ok(election.includes('90') && !/chief magistrate|90 days|\{\d\}/.test(election), election);
@@ -72,6 +83,23 @@ test('nested messages, reordered parameters, and independent Latin terminology',
   assert.equal(translator('en', {})('Public well'), 'Public well');
 });
 
+test('all twelve hours and four night watches use their own ordinal forms', async () => {
+  for (const [code, [, load]] of Object.entries(languages)) {
+    if (code === 'en') continue;
+    const { default: messages } = await load();
+    const t = translator(code, messages);
+    for (let i = 0; i < 16; i++) {
+      const phase = i < 12 ? DAY_SHARE * (i + 0.5) / 12 : DAY_SHARE + (1 - DAY_SHARE) * (i - 11.5) / 4;
+      const hour = romanHour(42, 90, phase);
+      const description = t(hourNote(42, 90, phase));
+      assert.ok(messages[hour.english], code + ' ' + hour.english);
+      assert.ok(description.includes(messages[hour.english]), description);
+      assert.ok(description.includes(hour.minutes), description);
+      assert.doesNotMatch(description, /the (?:night|\w+ (?:watch|hour))|midday|towards sunset|at this season/);
+    }
+  }
+});
+
 test('the catalogs support the same source messages; Greek and Latin may still leave long prose in English', async () => {
   const { default: reference } = await languages.fr[1]();
   const sources = Object.keys(reference).sort();
@@ -82,6 +110,78 @@ test('the catalogs support the same source messages; Greek and Latin may still l
     assert.deepEqual(Object.keys(catalog).filter(key => !Object.hasOwn(reference, key)), [], code);
     if (code === 'el' || code === 'la') assert.ok(missing.length < sources.length / 20, `${code} lacks ${missing.length}`);
     else assert.deepEqual(missing, [], code);
+  }
+});
+
+test('historical citations translate the title without rounding section numbers', async () => {
+  for (const [code, [, load]] of Object.entries(languages)) {
+    if (code === 'en') continue;
+    const { default: messages } = await load();
+    const t = translator(code, messages);
+    for (const { cite, edition } of Object.values(constitutions.sources)) {
+      assert.ok(messages[cite], code + ' ' + cite);
+      if (edition) assert.ok(messages[edition], code + ' ' + edition);
+    }
+    for (const { id, passage } of HISTORICAL_CLAIMS.flatMap(c => c.sources)) {
+      const { author, work, ledger } = SOURCE_RECORDS[id];
+      const title = author + ', ' + work;
+      assert.ok(messages[title], code + ' ' + title);
+      if (/[a-z]/i.test(passage)) assert.ok(messages[passage], code + ' ' + passage);
+      const prefix = '[' + ledger + '] ';
+      assert.equal(t(prefix + title + ' · ' + passage),
+        prefix + messages[title] + ' · ' + (messages[passage] ?? passage));
+    }
+  }
+});
+
+test('the Sicilian evidence panel translates its notes as complete passages', async () => {
+  for (const [code, [, load]] of Object.entries(languages)) {
+    if (code === 'en') continue;
+    const { default: messages } = await load();
+    const t = translator(code, messages);
+    assert.ok(messages[sicily.chronology.absence]);
+    for (const row of sicily.coverage) {
+      for (const key of [row.id, row.classification, ...row.targets.map(target => target.id)])
+        assert.ok(messages[key], code + ' ' + key);
+      for (const [label, passage] of [['Bias', row.bias], ['Abstraction', row.abstraction], ['Missing evidence', row.gap]]) {
+        if (!passage) continue;
+        const note = t(label + ': ' + passage);
+        assert.ok(messages[passage] && note.includes(messages[passage]), code + ' ' + note);
+      }
+    }
+  }
+});
+
+test('campaign panels translate assembled dates, directions, moods and estate reports', async () => {
+  for (const [code, [, load]] of Object.entries(languages)) {
+    if (code === 'en') continue;
+    const { default: messages } = await load();
+    const t = translator(code, messages);
+    const position = t('You are quaestor until 25 May 196 BCE.');
+    assert.ok(position.includes('25') && position.includes('196'), position);
+    assert.doesNotMatch(position, /until|May |BCE|\.\./);
+    for (const wind of windNames) {
+      for (const speed of ['Light', 'Steady', 'Brisk', 'Strong']) {
+        const label = speed + ' ' + wind;
+        assert.ok(messages[label], code + ' ' + label);
+        assert.equal(t(label + ' wind'), messages[label]);
+      }
+    }
+    for (const mood of ['content', 'grumbling', 'bitter']) {
+      const report = t('Bread for about 6 months; ' + mood + '.');
+      assert.ok(report.includes(messages[mood]), report);
+    }
+    const farm = t(': 10 iugera, soil 82 of 100, 700 measures in its barn. Worked by your own people.');
+    for (const n of ['10', '82', '100', '700']) assert.ok(farm.includes(n), farm);
+    assert.doesNotMatch(farm, /soil|measures in its barn|Worked by/);
+    const water = t('The worst off fetch their water from 13 parcels’ walk, north-east of the forum.');
+    assert.ok(water.includes('13') && water.includes(messages['north-east of the forum']), water);
+    assert.equal(t('1 of 5 still missing'), messages['1 of 5 still missing']);
+    const decree = t('The decree has 30 coins left. Ask the chief magistrate Publius Sestius for more.');
+    assert.ok(decree.includes('Publius Sestius'), decree);
+    if (code === 'fr') assert.match(decree, /au premier magistrat/);
+    if (code === 'es') assert.match(decree, /al magistrado supremo/);
+    if (code === 'it') assert.match(decree, /al magistrato supremo/);
   }
 });
 
@@ -103,5 +203,48 @@ test('composed reports preserve names, numbers and references while translating 
     assert.doesNotMatch(note, /three men|From Venusia|BCE|three-year/);
     for (const year of ['200', '199', '194']) assert.ok(note.includes(year), note);
     assert.equal(t('Livy, History of Rome 21.17, 21.63; 22.35; 27.7'), 'Livy, History of Rome 21.17, 21.63; 22.35; 27.7');
+  }
+});
+
+test('reports agree with the speakers and keep the sign of a penalty', async () => {
+  for (const [code, [, load]] of Object.entries(languages)) {
+    if (code === 'en') continue;
+    const { default: messages } = await load();
+    const t = translator(code, messages);
+    for (const n of [2, 3, 5, 10, 15]) {
+      const penalty = t('Trust −' + n + '.');
+      assert.ok(penalty.includes('−' + n) || penalty.includes('-' + n), penalty);
+    }
+    const pair = 'Marcus Allius and Gaius Valerius';
+    for (const [subject, clause] of [
+      ['Marcus Allius', 'has heard of it and is pleased.'],
+      [pair, 'have heard of it, and are displeased.'],
+      [pair, 'have heard of it too, and are not.'],
+      ['Marcus Allius', 'owes you a good turn.'],
+      [pair, 'owe you a good turn.']
+    ]) {
+      const form = messages['{0} ' + clause];
+      assert.ok(form, code + ' ' + clause);
+      assert.equal(t(subject + ' ' + clause), form.replace('{0}', subject.replace(' and ', ' ' + messages.and + ' ')));
+    }
+    for (const subject of ['He has given his', 'She has given her']) {
+      const clause = subject + ' word for {0}.';
+      assert.equal(t(clause.replace('{0}', 'Gaius Valerius')), messages[clause].replace('{0}', 'Gaius Valerius'));
+    }
+    for (const [name, subject, object] of [['Gaius Valerius', 'He', 'him'], ['Valeria', 'She', 'her']]) {
+      const deputy = `A deputy, whom others would have had to buy. ${subject} keeps the second set of keys, and learns what they are for.`;
+      assert.equal(t(deputy), messages[deputy]);
+      const will = `“Let ${object} be free.” Seven witnesses have pressed their rings into the wax, and by evening the kitchen knows.`;
+      assert.equal(t(will), messages[will]);
+      assert.equal(t('Reason with ' + object), messages['Reason with ' + object]);
+      for (const guest of ['a neighbour’s boy', 'a cousin']) {
+        const opening = `{0} has ${guest} with ${object},`;
+        const scene = Object.keys(messages).find(key => key.startsWith(opening) && !key.includes('{1}'));
+        assert.ok(scene, code + ' ' + opening);
+        assert.equal(t(scene.replace('{0}', name)), messages[scene].replace('{0}', name));
+      }
+    }
+    const captives = 'Nobody paid for the {0} people who had been carried off. They have been sold.';
+    assert.equal(t(captives.replace('{0}', 7)), messages[captives].replace('{0}', 7));
   }
 });

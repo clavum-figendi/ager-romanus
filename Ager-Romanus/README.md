@@ -133,7 +133,7 @@ The switch at the top moves between the street, the town, its countryside, the r
 
 Choose **Settings → Language** on the title screen or during a campaign. The game remembers your choice in this browser. You can switch between English, French, Spanish, Italian, German, Latin and Modern Greek without changing a save or replay.
 
-All six translations cover the controls, the first-year guide, campaign events and historical notes. The modern-language translations started as machine-assisted drafts. Editorial review is ongoing, and some passages may still read awkwardly.
+All six translations cover the controls, first-year guide, campaign events and historical notes. The modern-language versions began as machine-assisted drafts and have since been revised. Some combinations of names, titles and numbers may still need grammatical adjustments. Original greetings and quotations in ancient languages are preserved.
 
 In other languages you can turn on **Latin names** separately for buildings, goods, crops and Roman dates.
 
