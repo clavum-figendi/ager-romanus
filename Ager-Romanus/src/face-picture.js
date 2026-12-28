@@ -23,9 +23,12 @@ function open() {
 /** The painted heads are one picture, read once: nothing is drawn before it is there. */
 const painted = map => map.image ? Promise.resolve() : new Promise(done => { const look = () => map.image ? done() : setTimeout(look, 60); look(); });
 const keyOf = (w, p) => `${w.constitution.id}/${w.options.seed}/${p.id}/${p.name}/${Math.floor(ageOf(w, p) / 10)}`;
-function likeness(w, p) {
-  const { canvas, renderer, scene, camera } = studio, age = ageOf(w, p), child = age < GROWN, high = p.id === you(w) || p.roles.includes('council'), figures = createFigures(scene, w.options.seed, w, true);
-  figures.set([{ id: p.id, role: child ? 'child' : p.sex === 'f' ? 'woman' : 'man', girl: p.sex === 'f', age, grey: age >= 52, dress: p.sex === 'f' ? WORKING.has(p.interest) ? 'workwoman' : 'palla' : high ? 'toga' : 'work', pose: 'stand', act: 'idle', x: 0, z: 0, turn: .22, label: '', text: '' }]);
+/** What somebody looks like, as interior-figures.js wants to be told. */
+export const guise = ({ id, sex, age, high = false, works = false }) => ({ id, role: age < GROWN ? 'child' : sex === 'f' ? 'woman' : 'man', girl: sex === 'f', age, grey: age >= 52, dress: sex === 'f' ? works ? 'workwoman' : 'palla' : high ? 'toga' : 'work' });
+export const guiseOf = (w, p) => guise({ id: p.id, sex: p.sex, age: ageOf(w, p), high: p.id === you(w) || p.roles.includes('council'), works: WORKING.has(p.interest) });
+function likeness(seed, world, looks) {
+  const { canvas, renderer, scene, camera } = studio, figures = createFigures(scene, seed, world, true);
+  figures.set([{ ...looks, pose: 'stand', act: 'idle', x: 0, z: 0, turn: .22, label: '', text: '' }]);
   figures.update(1.1, .01, null); const tall = scene.children.at(-1).scale.y;
   camera.position.set(.05, 1.62 * tall, 1.42 * tall); camera.lookAt(0, 1.585 * tall, 0); renderer.render(scene, camera);
   const url = canvas.toDataURL('image/jpeg', .86); figures.dispose(); return url;
@@ -35,14 +38,17 @@ async function work() {
   try {
     studio ??= open(); await painted(studio.map);
     while (queue.length) {
-      const { el, w, p, key } = queue.shift(); if (!el.isConnected) continue;
-      if (!kept.has(key)) kept.set(key, likeness(w, p)); show(el, kept.get(key)); await new Promise(next => setTimeout(next));
+      const { el, key, draw } = queue.shift(); if (!el.isConnected) continue;
+      if (!kept.has(key)) kept.set(key, draw()); show(el, kept.get(key)); await new Promise(next => setTimeout(next));
     }
   } catch { queue.length = 0; } finally { drawing = false; }
 }
 function show(el, url) { el.style.backgroundImage = `url(${url})`; el.classList.add('drawn'); }
+const want = (el, key, draw) => { if (kept.has(key)) show(el, kept.get(key)); else queue.push({ el, key, draw }); };
 /** Fills every place for a likeness under an element. */
 export function paintFaces(root, w) {
-  for (const el of root.querySelectorAll('[data-portrait]:not(.drawn)')) { const p = personOf(w, el.dataset.portrait); if (!p) continue; const key = keyOf(w, p); if (kept.has(key)) show(el, kept.get(key)); else queue.push({ el, w, p, key }); }
+  for (const el of root.querySelectorAll('[data-portrait]:not(.drawn)')) { const p = personOf(w, el.dataset.portrait); if (p) want(el, keyOf(w, p), () => likeness(w.options.seed, w, guiseOf(w, p))); }
   if (queue.length) work();
 }
+/** The likeness of somebody who is in nobody's register. */
+export function paintStranger(el, looks, seed, world = null) { want(el, `${seed}/${looks.id}`, () => likeness(seed, world, looks)); if (queue.length) work(); }

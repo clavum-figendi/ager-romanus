@@ -264,6 +264,17 @@ The towns differ by what is known of each or, where little is, by what is known 
 | The speech | *Rhetorica ad Herennium* 1.4 (parts), 3.19–27 (voice and gesture). Cicero, *For Flaccus* 15–16: Romans listened standing. | Division is folded into the narrative. The handbook is of the 80s BCE and written for Rome. That a colony's magistrate held a contio in this form is a reconstruction. The crowd includes women, whose presence at such meetings is debated. |
 | Paved streets | Livy 41.27: contracts of 174 BCE for flint paving in the city and gravel outside it. | Used as one date for all towns. |
 
+## 4.10 · Board games
+
+| Feature | Evidence | Interpretation in play |
+|---|---|---|
+| Little soldiers, *ludus latrunculorum* | Varro, *On the Latin Language* 10.22 (a squared board); Ovid, *Art of Love* 3.357–358 and *Tristia* 2.477–480; Martial 14.17; Seneca, *Letters* 117.30 (a tied stone that may get out) and *On Tranquillity* 14.7; *Praise of Piso* 192–208. Boards from 7 by 8 to 11 by 12. | The rules are Ulrich Schädler's (1994, 2001): stones set out in turn on an open board, steps and leaps, a stone tied before it is taken. Eight by eight squares and sixteen stones are one choice among several. Counting the stones after twenty quiet turns each is ours. Varro is the first to name the game; its use before him is a guess, helped by the Greek game of the City (Pollux 9.98). |
+| Twelve points, *ludus duodecim scriptorum* | Cicero, *On the Orator* 1.217; Quintilian 11.2.38; the lettered board from Ostia, CIL XIV 5317; Zeno's lost game, *Palatine Anthology* 9.482. | Schädler's reconstruction (1995) with two dice, as the name suggests; later boards took three. Doubles that count four times come from backgammon, and the short game of five stones is ours. Boards with six words of six letters are imperial and are not shown. |
+| Not used | A mirror from Praeneste, third or second century BCE (British Museum 1898,0716.4), often printed as a picture of the twelve points. | The museum now follows those who see the Greek game of five lines. The game says so. |
+| Three pebbles, *terni lapilli* | Ovid, *Art of Love* 3.365–366 and *Tristia* 2.481–482; squares with crossing lines scratched into pavements. | Pushing the stones follows Alfonso X (1284). Whoever begins in the middle wins by force, which was worked out for all 3,870 positions; the ban on it is ours. The wheel-shaped boards are left out (Heimann and Schädler 2014). |
+| Stones, dice, table | Turned counters of bone with rings, glass counters, bone dice with ringed dots, dice cups, black-gloss cups of Campania. | Glass counters are common only from the first century BCE. The table and its place in the court are a stage. |
+| A visit to a friend | That friends played with one another is attested; what it is worth is not. | One part of the day, a friend at most once in thirty days, two points of friendship for a win and one otherwise. |
+
 The town, temple, porticoes and houses in both scenes are types, not portraits of the town being governed.
 
 ## 1.87 · Speakers, bakers and shores

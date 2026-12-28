@@ -14,7 +14,7 @@ try {
   // ── A race for its own sake ──
   {
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 } }), errors = []; page.on('pageerror', e => errors.push(e.message));
-    await page.goto(url); await page.locator('#free-race').click(); await page.locator('.stage-plan input[value="apulia"]').check({ force: true }); await page.locator('.stage-plan [data-go]').click();
+    await page.goto(url); await page.locator('#pastimes').click(); await page.locator('[data-pastime="race"]').click(); await page.locator('.stage-plan input[value="apulia"]').check({ force: true }); await page.locator('.stage-plan [data-go]').click();
     await page.waitForFunction(() => window.__AGER_RACE__?.race.time > .5, null, wait);
     assert.equal(await page.evaluate(() => __AGER_RACE__.race.cars[0].breed), 'apulia');
     assert.ok(await page.evaluate(() => __AGER_RACE__.scene.stats().triangles > 5e4), 'the field is drawn');

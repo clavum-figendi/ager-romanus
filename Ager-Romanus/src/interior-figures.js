@@ -30,6 +30,10 @@ const ACTS = {
   pray: u => ({ 1: [-.05, 0, 0], 2: [-.26, 0, 0], 3: [-1.75 + .03 * sin(u * .8), 0, .5], 4: [-.75, 0, 0], 5: [-1.75 + .03 * sin(u * .8), 0, -.5], 6: [-.75, 0, 0] }),
   // On his heels over the nuts, one hand on a knee, the other rolling.
   play: u => { const roll = max(0, sin(u * 1.4)) ** 3; return { move: [0, -.6, -.06], 0: [.12, 0, 0], 1: [.42, .05 * sin(u * .7), 0], 2: [.12, 0, 0], 3: [-.75, 0, -.1], 4: [-.7, 0, 0], 5: [-1.0 - .3 * roll, 0, .05], 6: [-.25 - .25 * roll, 0, 0], 7: [-2.05, 0, .28], 8: [2.35, 0, 0], 9: [-2.05, 0, -.28], 10: [2.35, 0, 0] }; },
+  // Over a board: the chin on a hand, a hand stretched out to a stone, and hands thrown up when it is over.
+  ponder: u => ({ 1: [.14 + .02 * sin(u * .7), .05, 0], 2: [.24 + .05 * sin(u * .5), -.06, 0], 3: [-.42, 0, .06], 4: [-1.2, .5, 0], 5: [-.78, .62, .12], 6: [-2.2 + .02 * sin(u * .7), 0, 0] }),
+  reach: u => ({ 1: [.34, .16, 0], 2: [.2, -.1, 0], 3: [-.72, 0, -.12], 4: [-1.0, .3, 0], 5: [-1.32 + .03 * sin(u * 2), 0, .06], 6: [-.22, 0, 0] }),
+  rejoice: u => ({ 1: [-.06, .06 * sin(u * 2), 0], 2: [-.16, 0, 0], 3: [-1.5 + .12 * sin(u * 3), 0, .25], 4: [-1.1, 0, 0], 5: [-1.5 - .12 * sin(u * 3), 0, -.25], 6: [-1.1, 0, 0] }),
   dice: u => { const shake = max(0, sin(u * 1.1)) ** 6; return { 1: [.14, 0, 0], 2: [.2, 0, 0], 3: [-.45, 0, .1], 4: [-1.2, 0, 0], 5: [-.85 - .25 * shake, 0, 0], 6: [-.95 + .3 * sin(u * 22) * shake, 0, 0] }; }
 };
 /** What the right hand holds: length, radius, colour, and whether it is an extension of the arm or lies across the palm. */

@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-core="play/9466e37dc22bdc9b.wasm" data-background="play/502d3803d051d775.js" lang="en">
+<html data-core="play/9466e37dc22bdc9b.wasm" data-background="play/30f604478654769e.js" lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Ager Romanus: govern a town of the Roman Republic. Feed it, build it, keep your office. A historical city-builder that runs in the browser.">
@@ -7,7 +7,7 @@
 <meta property="og:description" content="Govern a town of the Roman Republic. Feed it, build it, keep your office.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2329352c'/%3E%3Ccircle cx='32' cy='32' r='26' stroke='%23cfb17e' fill='none'/%3E%3Ctext x='32' y='43' font-family='serif' font-size='32' text-anchor='middle' fill='%23f4dfb1'%3EAR%3C/text%3E%3C/svg%3E">
 <meta name="theme-color" content="#1f1813"><title>Ager Romanus</title>
-<script>((d,l)=>{const o=new URL(location.href),a=o.searchParams.get("v");a&&(o.searchParams.delete("v"),history.replaceState(history.state,"",o));let c=null;const s=n=>{o.searchParams.set("v",n),location.replace(o)},m=n=>{if(c===n||document.getElementById("newer-version"))return;const e=document.createElement("div"),t=document.createElement("button"),r=document.createElement("button");e.id="newer-version",e.setAttribute("role","status"),e.append("A newer version of the game is out. "),t.textContent="Load it",r.textContent="Later",t.onclick=()=>s(n),r.onclick=()=>{c=n,e.remove()},e.append(t," ",r),document.body.append(e)},i=async n=>{try{const e=await fetch("play/version.json",{cache:"no-store"});if(!e.ok)return;const{build:t}=await e.json();if(t===d)return;n&&performance.now()<l?a!==t&&s(t):m(t)}catch{}};i(!0),document.addEventListener("visibilitychange",()=>{document.hidden||i(!1)})})("4bab742908313d05",5e3);</script>
+<script>((d,l)=>{const o=new URL(location.href),r=o.searchParams.get("v");r&&(o.searchParams.delete("v"),history.replaceState(history.state,"",o));let c=null;const s=n=>{o.searchParams.set("v",n),location.replace(o)},m=n=>{if(c===n||document.getElementById("newer-version"))return;const e=document.createElement("div"),t=document.createElement("button"),a=document.createElement("button");e.id="newer-version",e.setAttribute("role","status"),e.append("A newer version of the game is out. "),t.textContent="Load it",a.textContent="Later",t.onclick=()=>s(n),a.onclick=()=>{c=n,e.remove()},e.append(t," ",a),document.body.append(e)},i=async n=>{try{const e=await fetch("play/version.json",{cache:"no-store"});if(!e.ok)return;const{build:t}=await e.json();if(t===d)return;n&&performance.now()<l?r!==t&&s(t):m(t)}catch{}};i(!0),document.addEventListener("visibilitychange",()=>{document.hidden||i(!1)})})("afb344c0bc77526a",5e3);</script>
 <style>
 /* The first paint: a still title card that covers the page until every panel behind it is drawn. */
 .boot{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;background:#1c1712;color:#f1e4c3;font-family:"Ager Serif","Palatino Linotype",Palatino,Georgia,serif;transition:opacity .4s ease}
@@ -3293,6 +3293,31 @@ div:has(> #release-quantity) { display: flex; flex-wrap: wrap; justify-content: 
 .stage-invite { display: grid; grid-template-columns: 210px 1fr; gap: 18px; align-items: center; margin: 0 0 14px; background: #fffaf0; box-shadow: 0 0 0 1px var(--border); border-radius: 8px; overflow: hidden; } .stage-invite img { width: 100%; height: 100%; min-height: 128px; object-fit: cover; } .stage-invite div { padding: 12px 16px 14px 0; } .stage-invite h3 { margin: 0 0 4px; } .stage-invite p { margin: 0 0 9px; } .stage-invite .fine { color: var(--muted); font-size: calc(13.5px * var(--ts, 1)); }
 body.staged #app > * { visibility: hidden; }
 /* A scene played in the town itself is drawn on the map's own canvas, under the controls. */
+/* The title page's pastimes, and a game at a board: who sits opposite above, your own words and buttons below, the table between. */
+.pastimes { width: min(1080px, calc(100vw - 20px)); } .pastime-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 12px; }
+.stage-plan .pastime { display: grid; grid-template-rows: auto 1fr; padding: 0; border-radius: 4px; overflow: hidden; text-align: left; background: #2b2018; color: inherit; box-shadow: inset 0 0 0 1px #c9a45a55; } .stage-plan .pastime:hover { background: #3a2b1f; box-shadow: inset 0 0 0 1px #d9b568; }
+.pastime img { display: block; width: 100%; aspect-ratio: 16/10; object-fit: cover; } .pastime > span { display: grid; align-content: start; gap: 4px; padding: 12px 14px 14px; } .pastime b { font: 500 calc(21px * var(--ts, 1))/1.15 var(--display); color: #f9e6b4; } .pastime i { color: #cdbb94; font: italic 400 calc(16px * var(--ts, 1))/1.2 var(--display); }
+.pastime small { font-size: calc(14px * var(--ts, 1)); line-height: 1.4; } .pastime em { margin-top: 4px; font: 600 calc(max(12px, var(--least)) * var(--ts, 1))/1.3 var(--sans); color: #d9b568; }
+.board-plan { width: min(880px, calc(100vw - 20px)); } .board-plan h3 { margin: 22px 0 8px; font: 500 calc(22px * var(--ts, 1))/1.2 var(--display); color: #f0d38c; } .board-host { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; margin: 12px 0 16px; } .stage-plan .board-host .lead { margin: 0; }
+.stage-plan button.show { display: grid; grid-template-rows: auto 1fr; padding: 0; text-align: left; color: inherit; } .stage-plan button.show:disabled { opacity: .5; cursor: default; } .challenge .skill { color: #d9b568; font-weight: 600; }
+.board-rules { display: grid; gap: 9px; margin: 14px 0 0; padding: 0 0 0 1.5em; } .board-rules li::marker { color: #d9b568; font-family: var(--display); } .stage .board-rules p, .board-rules p { margin: 0; font: 400 calc(16px * var(--ts, 1))/1.4 var(--sans); } .board-rules small { display: block; margin-top: 2px; font-size: calc(max(12.5px, var(--least)) * var(--ts, 1)); line-height: 1.4; color: #bfae88; }
+.board-rules small b { margin-right: 5px; font-weight: 700; } .board-rules .attested { color: #9fd0a0; } .board-rules .inferred { color: #e6c873; } .board-rules .invented { color: #e9a58c; }
+.tabula .board-side { display: flex; align-items: center; gap: 10px; text-shadow: 0 1px 5px #000; } .tabula .board-side b { display: block; font: 500 calc(20px * var(--ts, 1))/1.15 var(--display); color: #f9e6b4; } .tabula .board-side small { font-size: calc(max(13px, var(--least)) * var(--ts, 1)); color: #e2d2a8; }
+.tabula .board-side.rival { position: absolute; left: max(16px, env(safe-area-inset-left)); top: max(14px, env(safe-area-inset-top)); max-width: min(420px, 60vw); padding: 7px 16px 7px 7px; background: #17110cc4; border-left: 2px solid #c9a45a; } .tabula .rival .face { flex: none; }
+.board-talk { position: absolute; left: 8px; top: calc(100% + 8px); margin: 0; width: max-content; max-width: min(300px, 70vw); padding: 7px 12px; background: #f4e8cbf2; color: #2b1d14; font: italic 500 calc(17px * var(--ts, 1))/1.3 var(--display); text-shadow: none; opacity: 0; pointer-events: none; } .board-talk:empty { display: none; } .board-talk::before { content: ""; position: absolute; left: 14px; bottom: 100%; border: 7px solid transparent; border-bottom-color: #f4e8cbf2; } .board-talk.on { animation: board-talk 4.2s ease both; } @keyframes board-talk { 0% { opacity: 0; transform: translateY(-5px); } 7%, 84% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+.tabula .race-tools { top: max(14px, env(safe-area-inset-top)); } .tabula .race-tools button:disabled { opacity: .5; }
+.board-foot { position: absolute; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 6px 18px; width: min(900px, calc(100vw - 28px)); min-height: 76px; padding: 10px 18px; background: #17110cd6; box-shadow: inset 0 0 0 1px #c9a45a55, 0 10px 40px #0008; }
+.board-ask { margin: 0; font: 500 calc(23px * var(--ts, 1))/1.2 var(--display); color: #fff2cd; } .board-hint { display: block; min-height: 1.35em; font-size: calc(14.5px * var(--ts, 1)); line-height: 1.35; color: #dccba0; } .board-foot .mine { flex-direction: column; align-items: flex-end; gap: 0; text-align: right; } .board-do button { pointer-events: auto; }
+.board-dice { display: flex; gap: 6px; } .board-dice:empty { display: none; } .board-dice svg { width: 40px; height: 40px; fill: #f0e4c6; stroke: #2a1a10; stroke-width: 1.4; transition: opacity .3s, transform .3s; } .board-dice circle { fill: none; stroke-width: 2; } .board-dice .dot { fill: #2a1a10; stroke: none; } .board-dice .spent { opacity: .3; transform: scale(.86); } .board-dice:has(svg:nth-child(3)) svg { width: 32px; height: 32px; }
+.board-card { max-height: min(calc(100dvh - 28px), 820px); } .tabula:has(.board-card.low:not([hidden])) :is(.board-foot, .race-tools) { visibility: hidden; } .board-card.low { top: auto; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); } .tabula > canvas { cursor: default; }
+@media (max-width: 760px) {
+  .pastime-list { gap: 9px; } .stage-plan .pastime { grid-template-columns: 116px 1fr; grid-template-rows: none; } .pastime img { height: 100%; aspect-ratio: auto; } .pastime > span { padding: 9px 12px 11px; } .pastime b { font-size: calc(19px * var(--ts, 1)); }
+  .board-plan .shows { gap: 9px; } .tabula .board-side.rival { left: 10px; top: max(8px, env(safe-area-inset-top)); max-width: calc(100vw - 20px); padding: 5px 12px 5px 5px; } .tabula .rival .face { width: 38px; height: 38px; font-size: 15px; }
+  .tabula .race-tools { top: calc(max(8px, env(safe-area-inset-top)) + 58px); left: 10px; right: 10px; justify-content: flex-end; flex-wrap: wrap; gap: 6px; } .tabula .race-tools button { padding: 6px 11px; } .board-talk { top: calc(100% + 60px); left: 0; } .board-talk::before { display: none; }
+  .board-foot { bottom: 0; width: 100%; box-sizing: border-box; min-height: 118px; padding: 10px 14px max(12px, env(safe-area-inset-bottom)); grid-template-columns: auto minmax(0, 1fr) auto; } .board-foot .board-line { grid-column: 2 / 4; } .board-dice:empty + .board-line { grid-column: 1 / 4; } .board-do { grid-column: 1 / 3; grid-row: 2; } .board-foot .mine { grid-column: 3; grid-row: 2; } .board-ask { font-size: calc(20px * var(--ts, 1)); }
+}
+@media (max-height: 520px) { .board-foot { left: auto; right: 10px; bottom: 8px; transform: none; width: min(330px, 44vw); grid-template-columns: auto 1fr; } .board-foot .board-line { grid-column: 1 / -1; } .board-foot .mine { grid-column: 2; } .board-do { grid-column: 1; } }
+@media (prefers-reduced-motion: reduce) { .board-talk.on { animation-name: board-talk-still; } @keyframes board-talk-still { 0%, 90% { opacity: 1; } 100% { opacity: 0; } } }
 body.staged:has(> .stage.live) #world { visibility: visible; }
 .stage.live { background: none !important; }
 .stage.live > canvas { display: none; }
@@ -3814,7 +3839,7 @@ addEventListener('error',function(){var b=document.getElementById('boot');if(!b|
       </details>
      </div>
     </details>
-     <button id="free-race" class="cta-quiet" data-action="free-race" data-tip="Race a team of four, without a campaign"><span data-ico-inline="quadriga"></span>Chariot race</button>
+     <button id="pastimes" class="cta-quiet" data-action="pastimes" aria-haspopup="dialog" data-tip="A chariot race and three board games, without a campaign"><span data-ico-inline="tabula"></span>Games &amp; pastimes</button>
     </div>
    </main>
    <section class="town-gallery" aria-label="Campaigns">
@@ -3844,6 +3869,6 @@ addEventListener('error',function(){var b=document.getElementById('boot');if(!b|
  <div id="palette" class="palette" hidden><div class="palette-card"><input id="palette-input" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" type="search" placeholder="Find a register, a view or a work…" aria-label="Find anything" autocomplete="off"><ul id="palette-list" role="listbox"></ul></div></div>
  <input id="import-file" type="file" accept=".rsave,.rreplay,.rworld,.robject,.json" hidden>
 </div>
-<script defer src="play/4bab742908313d05.js"></script>
+<script defer src="play/afb344c0bc77526a.js"></script>
 </body>
 </html>

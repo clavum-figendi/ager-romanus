@@ -1,5 +1,38 @@
 # Ager Romanus handoff
 
+## 4.10.0 · Three board games
+
+Little soldiers (*latrunculi*), twelve points (*duodecim scripta*) and three pebbles (*terni lapilli*), on the title page beside the chariot race and at a friend's table in a campaign. On the branch `board-games`.
+
+### Where things are
+
+* `src/boards/`: one file of rules and one opponent for each game, pure and without a page. All three have `begin`, `moves`, `play`, `outcome`, `think`. `lore.js` has the words, the evidence for every rule, and the settings of the three strengths; it is all of this that the simulation may import (`tests/core-purity.test.js`). `opponents.js` brings rules and settings together.
+* `src/board-ui.js`: `playBoard` keeps a game (turns, marks, talk, keys, dragging); `showBoard` is the title page's plan, `showChallenge` the campaign's, `boardButton` the button on somebody's page. `KEEPERS` says for each game which stone lies where.
+* `src/stage/board-scene.js`: court, table, boards, stones, opponent. `stage/dice.js`: two cubes with mass; what they show is decided before, and the marks are turned to fit.
+* `src/board-games.js`: the orders `board.open` and `board.close`, in `ventures.js` with the others that are given in person. No state of their own: rest and pending games are read from the journal, as for the public games.
+* `src/pastimes-ui.js`: the submenu. `stage-plan.js`: the dialog that games, plays and boards share.
+* The opponent thinks in the background worker (`JOBS.board`). From the unbundled sources there is none, and he thinks in the page for up to 0.8 s.
+
+### Decisions
+
+* Which three: one like chess, one with dice, one short. Ulrich Schädler's reconstructions for the first two. The mirror from Praeneste is **not** cited for the twelve points: the British Museum now follows those who see the game of five lines.
+* Three pebbles was worked out to the end (3,870 positions): whoever begins in the middle wins. The first stone may therefore not go there, and two perfect players draw.
+* The weights of the two larger opponents were found by letting them play themselves. The scripts are not kept.
+* "Friend" means well disposed or better (a tie of 15), or nobody could be visited in the first year.
+
+### Rules for changes
+
+* `scene.show(list)` moves whatever lies elsewhere than before. Never move a stone behind its back.
+* Shadows of small things need a narrow box of light (`start`). `stage.cover` alone gives none.
+* `stage.ease` resets the camera; use the scene's own `ease`.
+
+### Checks
+
+* Unit tests: 1486, of which 1483 pass and 1 is skipped. The other 2 (`packs-offline`, `spatial-ambience-pcm`) want Playwright's own Chromium, which was not installed; both pass with system Chrome (`CHROME_PATH=… node --import ./tools/playwright-system-chrome.mjs --test …`), and failed the same way before this work.
+* Browser checks, all with system Chrome and all passing: `board-games`, `stage`, `journeys`, `title-effects`, `situation-sounds`, `situation-scenes`, `layout`, `typography`, `ui-smoke`, `shared-ui`, `every-answer`, `answers-and-pages`, `content-security`, `offline`, `newest-version`, `society`, `interior`, `embassies`, `evidence-ui`, `mobile-hud`, `keyboard-only`, `presentation-regressions`. The other 83 of the 105 were not run for this version.
+* Both packaged builds were opened and the opponent thinks in the background thread in each.
+* **Not tried:** a real phone, a real graphics chip, Firefox or Safari. Everything was drawn in software, so nothing is known yet about frames per second at the table.
+
 ## 4.9.0 · Weak graphics chips, and Firefox
 
 * **The town that stands still is drawn once and kept.** Only people, carts, boats and water are drawn into each picture. Until now every picture drew the whole town, about 2.5 million triangles at twice the dots of the screen, on every device.

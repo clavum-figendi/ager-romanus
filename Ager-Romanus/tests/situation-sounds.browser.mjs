@@ -33,7 +33,7 @@ try{
  for(const [key,{seconds,loop}] of Object.entries(clips)){assert.equal(decoded[key].mime,'audio/ogg');assert.ok(Math.abs(decoded[key].frames/48000-seconds)<(loop?1/48000:.005),`${key}: ${decoded[key].frames/48000} for ${seconds}`);}
  // ── A race from the title page has its music, and gives it back ──
  await until(()=>window.__AGER__?.audio().status==='playing');const title=(await audio()).track;
- await page.locator('#free-race').click();await page.locator('.stage-plan [data-go]').click();await until(()=>__AGER__.audio().situation==='race');
+ await page.locator('#pastimes').click();await page.locator('[data-pastime="race"]').click();await page.locator('.stage-plan [data-go]').click();await until(()=>__AGER__.audio().situation==='race');
  assert.equal((await audio()).status,'paused','the title music has given way');
  await until(()=>begun.some(b=>!b.loop&&b.seconds>40));
  await page.keyboard.press('Escape');await page.getByRole('button',{name:'Give up the race'}).click();await page.locator('.stage-plan').waitFor();await until(()=>__AGER__.audio().situation===null);
