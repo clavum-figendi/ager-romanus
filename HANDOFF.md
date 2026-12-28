@@ -48,7 +48,7 @@ Written for whoever takes this branch over. It begins at `main` as it stood on 2
   * `all-campaigns-offline` failed once in the long run (another hash after loading) and passed when repeated. The cause was not found.
   * **`water-service` and `imported-art.offline` fail, and fail on 4.9.0 as well.** Not looked into.
 * New: `tests/one-country.browser.mjs` plays everything new at 1366×768 and 390×844; `landform`, `camera-rig`, `country-life` and `walkabout` are unit tests.
-* On the final code 7 browser checks were repeated and pass: `one-country`, `stage`, `contracts-keyboard`, `country-clock`, `field-office`, `scene-fallback-motion`, `office-navigation`. A longer list was cut short because the merge was to begin. **Run the whole browser suite after merging.** Checks that most deserve it: `office-navigation`, `mobile-hud`, `situation-sounds`, `build-planner`, `works-impact`, `shared-ui`, `kept-town`, `layout`.
+* On the final code, before any merge, 12 browser checks were repeated and pass: `one-country`, `stage`, `contracts-keyboard`, `country-clock`, `field-office`, `scene-fallback-motion`, `office-navigation`, `mobile-hud`, `situation-sounds`, `encounter`, `house-calendar`, `walk`. A longer list was cut short because the merge was to begin. **Run the whole browser suite after merging**, and of it above all `build-planner`, `works-impact`, `shared-ui`, `kept-town` and `layout`, which have not run since the panel of a building moved to the side.
 * `npm run measure`: a day, the journal and a save cost what they did.
 
 ### Not done, not known
@@ -62,20 +62,28 @@ Written for whoever takes this branch over. It begins at `main` as it stood on 2
 
 ### How to bring this into `main`
 
-Built files are in the repository (`index.html`, `play/`, `Ager-Romanus/Ager Romanus.html`, `Ager Romanus sounds.js`, `Ager-Romanus-server/`). **Never merge them by hand: take either side and build them again.**
+**`main` has moved since this branch was cut: it is at 4.10.0 (`8b2900a`), which rewrote the same compositor.** A dry run (`git merge-tree`, 28 December, 03:20) shows what follows. No merge has been made or tested.
+
+Built files are in the repository (`index.html`, `play/`, `Ager-Romanus/Ager Romanus.html`, `Ager Romanus sounds.js`, `Ager-Romanus-server/`). **Never merge them by hand: take either side and build them again** (step 5).
+
+**The one decision.** 4.10 makes dragging quick by laying the picture that is already there under the moved view, scaled and shifted (`layShader`, `still`, `wide`, `keptAt` in `scene-lighting.js`). That is exact only for the flat (orthographic) camera of 4.x. This branch has a perspective camera, for which near and far move differently. So the 4.10 compositor cannot be carried over as it is. My advice: keep `scene-air.js`, and take from 4.10 what does not depend on the camera, listed below. The price: a view that is dragged or zoomed is drawn afresh at the share `glide`, as in 4.9, and 4.10's gain in dragging is lost until somebody reprojects the kept picture by its depth (`stillDepth` and `toWorld` are at hand). Weigh that against weak chips before `main` goes public.
 
 1. `git fetch origin && git switch one-country && git merge origin/main`
-2. If only built files are in conflict: `git checkout --ours -- index.html play Ager-Romanus-server "Ager-Romanus/Ager Romanus.html" "Ager-Romanus/Ager Romanus sounds.js"`, then step 4.
-3. Conflicts in source. Where `main` has changed
-   * `scene-lighting.js` or `scene-horizon.js`: they are gone. Bring the change into `scene-air.js` or `country-land.js`.
-   * `scene-walk.js` (sky, shaders, targets): into `scene-air.js`. Only walking is left in `scene-walk.js`.
-   * the camera in `scene-renderer.js` (`target`, `orthographic`, `setFromCamera`, `raycaster`): into `camera-rig.js` or `landHit`.
-   * the terrain mesh or `terrain-picking.js`: heights come from `landform.js` now.
-   * `styles.css`: the new rules are at the end; keep both.
-4. `cd Ager-Romanus && npm ci && npm run validate && npm test && npm run stage` (needs `ffmpeg`; `stage -- x.y.z` sets a new version everywhere). Commit what it changes.
-5. `npm run test:browser:report`. With an installed Chrome: `CHROME_PATH=/usr/bin/google-chrome NODE_OPTIONS="--import $PWD/tools/playwright-system-chrome.mjs"`.
-6. Look at the built game yourself (`node tools/serve.mjs ..`): Cosa, Corinth, Alba Fucens, one imagined colony; town, country, street, night; at 1366×768 and 390×844.
-7. Merge the branch into `main` with a merge commit. GitHub Pages serves `main`, so it is public from that moment.
+2. Conflicts in source, six files:
+   * **`src/scene-lighting.js`** (deleted here, changed there): keep it deleted.
+   * **`src/scene-renderer.js`** (nine places): this branch's side, with these from 4.10: `chipName`, `available()` with `unaided` and `this.software`; `farGeometries` and the argument `near` of `createActivity`; `this.onPicture?.()` in `draw` after `this.frames++`. Leave out `lighting.tag`, `prepareView`, `busy`, `paced`, `sliced`, `handAt`: they belong to the other compositor. `draw` here also returns early without a world; keep that.
+   * **`src/pace.js`**: keep this branch's `Pace` (`done(ms, town)`, `rest(moving, hand)`) and add `chipName`. 4.10's `Pace` counts the town in shares through `sliced`. Under this renderer nobody calls that, and whole towns would be judged as single pictures, so every chip would fall to the sparest level. From its `LEVELS` the smaller `bodies` and `figures` may be taken, and `frame` if `rest` is made to use it. Of `tests/pace.test.js` keep what fits.
+   * **`src/scene-activity.js`**: this branch's line for `a.culled` (it knows perspective), with `a.room` of 4.10 in place of the `3`.
+   * **`src/main.js`** (two places): badges by `translate`, as in 4.10, with this branch's `far` in the condition for `b.hidden`; in `frame` both sides one after the other.
+   * `tests/scene-renderer.browser.mjs`: this branch's side.
+3. **What breaks without a conflict.** 4.10 takes rain, snow, the tint of the weather and the dark rim off the page and paints them in `scene-lighting.js`, which is gone. `main.js` then removes `.vignette` and passes `!mapped` to `weatherVeil`, so **no rain would fall on the map.** Bring `rim`, `veil`, `fall` and the function `weather()` into the last lines of the shader in `scene-air.js`, for the map only (`afoot` 0), and set them from `renderer.weatherSeen` as 4.10 does. Or, for the time being, put `mapped = false` and leave the vignette in the page; `tests/quiet-page.test.js` then fails on its second check.
+   * `tests/kept-town.browser.mjs` was changed there for the shares of the town; hold it against `scene-air.js` by hand.
+   * 4.10's rule for the page holds here too: nothing without end may change shadows or sizes. This branch adds one endless animation, `matter-beat`: it changes only `transform`, but runs smoothly; give it `steps(5)` and a count, as 4.10 did with its own.
+4. Texts: in `CHANGELOG.md`, `HANDOFF.md` and both `README.md` keep both sides, 5.0.0 above 4.10.0. `package.json`, `package-lock.json`, `src/credits.js`: this branch's (5.0.0).
+5. `cd Ager-Romanus && npm ci && npm run validate && npm test && npm run stage` (needs `ffmpeg`; `stage -- x.y.z` sets a new version everywhere). Commit what it changes.
+6. `npm run test:browser:report`. With an installed Chrome: `CHROME_PATH=/usr/bin/google-chrome NODE_OPTIONS="--import $PWD/tools/playwright-system-chrome.mjs"`.
+7. Look at the built game yourself (`node tools/serve.mjs ..`): Cosa, Corinth, Alba Fucens, one imagined colony; town, country, street, night, a rainy day; at 1366×768 and 390×844. Then drag the map on a weak chip and compare with 4.10.0.
+8. Merge the branch into `main` with a merge commit. GitHub Pages serves `main`, so it is public from that moment.
 
 To go back, revert the merge commit. No save made in 5.0 fails to load in 4.9 except one in which the forum has been walked (`constitution.walked`).
 
