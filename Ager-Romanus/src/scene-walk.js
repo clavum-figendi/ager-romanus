@@ -32,7 +32,7 @@ export function createWalk(host) {
   const REACH = host.budget === 'economy' ? 6 : 10;
   const visibility = streetVisibility(), visible = (eye, render) => visibility.draw(eye, [host.landscape?.group, host.activity?.group, detail], render);
   let detail = null;
-  const camera = new THREE.PerspectiveCamera(64, 1, .025, FAR); camera.rotation.order = 'YXZ'; camera.layers.enable(STILL);
+  const camera = new THREE.PerspectiveCamera(64, 1, .025, FAR); camera.rotation.order = 'YXZ';
   // Looking straight down on the walker: decides which figures are alive (scene-activity.js culls by an orthographic view).
   const survey = new THREE.OrthographicCamera(-44, 44, 44, -44, .1, 400); survey.rotation.set(-Math.PI / 2, 0, 0);
 
@@ -67,7 +67,7 @@ export function createWalk(host) {
       // Set down beside a parcel, the walker faces it.
       else if (heading === undefined && Math.hypot(at.x - spot[0], at.z - spot[1]) > .05) heading = Math.atan2(at.x - spot[0], at.z - spot[1]);
       Object.assign(state, { x: spot[0], z: spot[1], heading: heading ?? 0, pitch: at?.pitch ?? 0, height: at?.height ?? EYE, path: null, guided: false, stride: 0, clock: undefined }); keys.clear();
-      active = true; if (host.quality !== 'low') detail ??= createStreetDetail(host); resize(); place(); return true;
+      active = true; if (host.quality !== 'low' && !detail) { detail = createStreetDetail(host); detail.mesh.layers.set(STILL); } resize(); place(); return true;
     },
     leave() {
       if (!active) return; active = false; keys.clear(); state.path = null; detail?.dispose(); detail = null; host.dirty = true;

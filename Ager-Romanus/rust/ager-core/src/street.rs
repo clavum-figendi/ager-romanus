@@ -526,6 +526,62 @@ pub fn surface() -> *const u8 {
     })
 }
 
+// A sheet of cloud that repeats: red holds the three sizes of drift that shade
+// the ground, green the six that are seen in the sky. Reckoned here once and
+// not for every dot of every picture.
+const SHEET: usize = 512;
+const SHADE: [(usize, f32); 3] = [(8, 0.56), (16, 0.29), (40, 0.15)];
+const SKY: [(usize, f32); 6] = [
+    (8, 0.46),
+    (16, 0.26),
+    (32, 0.15),
+    (64, 0.08),
+    (128, 0.04),
+    (256, 0.02),
+];
+fn drifts(seed: u32, sizes: &[(usize, f32)]) -> Vec<f32> {
+    let mut sheet = vec![0.; SHEET * SHEET];
+    for &(n, weight) in sizes {
+        let mut rng = Dice(seed.wrapping_mul(977) ^ n as u32);
+        let lattice: Vec<f32> = (0..n * n).map(|_| rng.unit()).collect();
+        let steps: Vec<(usize, usize, f32)> = (0..SHEET)
+            .map(|i| {
+                let u = (i as f32 + 0.5) * n as f32 / SHEET as f32;
+                let k = u as usize;
+                let t = u - k as f32;
+                (k, (k + 1) % n, t * t * (3. - 2. * t))
+            })
+            .collect();
+        for (row, &(above, below, v)) in sheet.chunks_exact_mut(SHEET).zip(&steps) {
+            let (above, below) = (&lattice[above * n..][..n], &lattice[below * n..][..n]);
+            for (value, &(left, right, u)) in row.iter_mut().zip(&steps) {
+                let top = above[left] + (above[right] - above[left]) * u;
+                let low = below[left] + (below[right] - below[left]) * u;
+                *value += weight * (top + (low - top) * v);
+            }
+        }
+    }
+    sheet
+}
+#[unsafe(no_mangle)]
+pub fn clouds() -> *const u8 {
+    thread_local! { static CLOUDS: RefCell<Vec<u8>> = const { RefCell::new(Vec::new()) }; }
+    CLOUDS.with_borrow_mut(|data| {
+        if data.is_empty() {
+            let (shade, sky) = (drifts(3, &SHADE), drifts(5, &SKY));
+            data.reserve_exact(SHEET * SHEET * 2);
+            data.extend(
+                shade
+                    .iter()
+                    .zip(&sky)
+                    .flat_map(|(a, b)| [a, b])
+                    .map(|v| (v * 255. + 0.5) as u8),
+            );
+        }
+        data.as_ptr()
+    })
+}
+
 // The turf vertex shader grows seven blades at every slot. Reject a slot
 // only when all its blades are outside the view or necessarily have size
 // zero. Leave the shader in charge of jitter, filtering, sowing and wind.
@@ -686,6 +742,23 @@ mod tests {
                 s.build(fine, season);
                 assert_eq!(s.vertices, old);
             }
+        }
+    }
+    #[test]
+    fn clouds_repeat_and_keep_their_range() {
+        for sizes in [&SHADE[..], &SKY[..]] {
+            let sheet = drifts(3, sizes);
+            assert!(sheet.iter().all(|v| (0. ..=1.).contains(v)));
+            // Across the seam a dot differs from its neighbour no more than elsewhere.
+            let gap = |a: usize, b: usize| {
+                (0..SHEET)
+                    .map(|y| (sheet[y * SHEET + a] - sheet[y * SHEET + b]).abs())
+                    .fold(0., f32::max)
+            };
+            let inside = (1..SHEET).map(|x| gap(x - 1, x)).fold(0., f32::max);
+            assert!(gap(SHEET - 1, 0) <= inside);
+            let mean = sheet.iter().sum::<f32>() / sheet.len() as f32;
+            assert!((0.4..0.6).contains(&mean));
         }
     }
     #[test]

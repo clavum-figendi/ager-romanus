@@ -21,7 +21,7 @@ const LIGHTS={
 export function lampSites(world,definitions,heights){
  const map=world?.map,out=[];if(!map)return out;
  for(const t of map.tiles){
-  const b=t.building;if(!b||b.type==='road'||(b.progress??100)<100||b.burned||b.ruined)continue;
+  const b=t.building;if(!b||b.type==='road'||(b.progress??100)<100||b.condition===0)continue;
   const kind=visualFor(b.type,definitions),spec=LIGHTS[kind]??LIGHTS[definitions?.[b.type]?.role];if(!spec?.n)continue;
   if(noise(t.id*7+3,world.seed|0)>spec.share)continue;
   for(let i=0;i<spec.n;i++){
