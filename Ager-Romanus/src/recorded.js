@@ -8,7 +8,7 @@ const HOLDERS = new Map(Object.entries(NAMED).map(([id, phases]) => [id, new Set
 /** Families named in a town, with the source. The man of the game is invented all the same. */
 const HOUSES = Object.freeze({
   cosa: { Sestius: 'The Sestii are known at Cosa by the stamps on its wine jars, from the second century BCE on.' }, fregellae: { Sextilius: 'Marcus Sextilius of Fregellae spoke for the loyal colonies in 209 BCE (Livy 27.10.3).' },
-  puteoli: { Granius: 'The Granii were magistrates at Puteoli (Plutarch, Sulla 37).', Vestorius: 'Vestorius was a banker at Puteoli (Cicero, Letters to Atticus 4.6).', Cluvius: 'Marcus Cluvius of Puteoli lent money in Asia (Cicero, Letters to Friends 13.56).' },
+  puteoli: { Granius: 'The Granii were magistrates at Puteoli (Plutarch, Sulla 37).', Vestorius: 'Vestorius was a banker at Puteoli (Cicero, Letters to Atticus 14.12).', Cluvius: 'Cluvius of Puteoli lent money in Asia (Cicero, Letters to Friends 13.56).' },
   aquileia: { Barbius: 'The Barbii are known at Aquileia from inscriptions.', Caesernius: 'The Caesernii are known at Aquileia from inscriptions.' }, brundisium: { Laenius: 'Laenius Flaccus of Brundisium sheltered Cicero in 58 BCE (For Plancius 97).' },
   corinth: { Babbius: 'Gnaeus Babbius Philinus built at Corinth under Augustus and Tiberius.' }, ostia: { Lucilius: 'The Lucilii are known at Ostia from the first century BCE (CIL XIV 375).', Cartilius: 'The Cartilii are known at Ostia from the first century BCE.' }
 });

@@ -12,7 +12,7 @@ const card = (id, poster, { name, latin, kind, text }) => `<button class="pastim
 /** `said` is a word about why the last one could not be opened. */
 export function showPastimes({ settings, sound }, said = '') {
   const d = stagePlan('pastimes'), back = why => showPastimes({ settings, sound }, why);
-  d.innerHTML = `<header><div><p class="stage-kicker" lang="la">Otium</p><h2>Games and pastimes</h2></div><button class="stage-close" data-x aria-label="Close">${ico('close', 24)}</button></header><p class="lead">No town to govern. In a campaign you give the races yourself, and play the board games with your friends.</p>${said ? `<p class="refusal" role="alert">${e(said)}</p>` : ''}
+  d.innerHTML = `<header><div><p class="stage-kicker" lang="la">Otium</p><h2>Games and pastimes</h2></div><button class="stage-close" data-x aria-label="Close">${ico('close', 24)}</button></header><p class="lead">Play the races and the board games here at any time. In a campaign you give the races yourself, and play against your friends.</p>${said ? `<p class="refusal" role="alert">${e(said)}</p>` : ''}
     <div class="pastime-list">${card('race', 'circus', RACE)}${Object.entries(BOARD_GAMES).map(([id, g]) => card(id, id, g)).join('')}</div>`;
   d.addEventListener('click', ev => {
     if (ev.target.closest('[data-x]')) return d.close(); const id = ev.target.closest('[data-pastime]')?.dataset.pastime; if (!id) return;

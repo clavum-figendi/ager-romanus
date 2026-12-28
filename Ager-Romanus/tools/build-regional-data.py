@@ -22,7 +22,8 @@ roads = []
 for record in subset['records']:
     properties = record['properties']
     lines = read_gpkg_lines(bytes.fromhex(record['gpkgGeometryHex']))
-    coordinates = [[[round(value, 7) for value in lonlat3395(x, y)]
+    # Five decimals are a metre on the ground.
+    coordinates = [[[round(value, 5) for value in lonlat3395(x, y)]
                     for x, y in line] for line in lines]
     roads.append({'id': properties['fid'], 'name': properties['Name'],
                   'startYearCE': None if properties['Lower_Date'] == 9999 else properties['Lower_Date'],

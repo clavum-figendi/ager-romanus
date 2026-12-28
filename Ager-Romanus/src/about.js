@@ -44,7 +44,7 @@ const TRAIT_SIGN = Object.freeze({ careful: 'modius', greedy: 'coin', honest: 'c
 const canBring = (w, id) => AFFAIRS.filter(a => affairs(w)[a].propose.some(o => isOffice(w, o) && holdersOf(w, o).some(h => h.holder === id)));
 const roleOf = (w, p) => { const held = officesOf(w, p.id).map(o => titleIn(w, o)); return held.length ? held.join(', ') : p.household === HOUSE ? p.roles.includes('household') ? jobOf(p) || 'of your household' : 'of your family' : p.roles.includes('council') ? 'councillor' : p.roles.find(r => !['broker', 'freed'].includes(r)) ?? 'known in the town'; };
 function person(w, id) {
-  const p = personOf(w, id); if (!p) return ''; const own = p.household === HOUSE, t = tie(p, HOUSE), why = own ? [] : reasonsFor(w, id).slice(0, 2), debts = debtsOf(w, id).filter(o => o.debtor === you(w) || o.creditor === you(w)), brings = canBring(w, id), word = w.constitution.agreements[id], his = p.sex === 'f' ? 'Her' : 'His', best = Object.entries(p.skills).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 2);
+  const p = personOf(w, id); if (!p) return ''; const own = p.household === HOUSE, t = tie(p, HOUSE), why = own ? [] : reasonsFor(w, id).slice(0, 2), debts = debtsOf(w, id).filter(o => o.debtor === you(w) || o.creditor === you(w)), brings = canBring(w, id), word = w.constitution.agreements[id], best = Object.entries(p.skills).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 2);
   return `${head(faceHTML(id, p.name, 'large'), p.name, `${e(roleOf(w, p))} · ${tally(ageOf(w, p), 'years')} old`, personMark(w, p), true)}
     ${own ? '' : `<div class="about-tie">${scale(t, -100, 100, feeling(t))}<p><b>${upper(feeling(t))}</b>${why[0] ? ` <span class="${why[0].n > 0 ? 'up' : 'down'}">since ${e(why[0].why)}</span>` : ''}</p></div>`}
     ${lines([
@@ -53,7 +53,7 @@ function person(w, id) {
       !brings.length && p.roles.includes('council') && line('council', '<span>Has a voice in the council</span>'),
       p.roles.includes('broker') && line('uti', '<span>Brings others to the vote</span>'),
       ...debts.map(o => line('clasp', o.debtor === you(w) ? `<span>${o.kind === 'support' ? 'You owe a good turn' : `You promised: ${e(KINDS[o.kind] ?? o.kind)}`}</span>${o.due ? ` <small>${date(w, o.due)}</small>` : ''} ${link('turn:owe', '<span>What is that?</span>')}` : `<span>${o.kind === 'support' ? 'Owes you a good turn' : `Promised you: ${e(KINDS[o.kind] ?? o.kind)}`}</span> ${link('turn:owed', '<span>What is that?</span>')}`)),
-      word && line('uti', `<span>${his} word is given to</span> ${personTag(w, word)}`),
+      word && line('uti', `<span>${p.sex === 'f' ? 'Her word is given to' : 'His word is given to'}</span> ${personTag(w, word)}`),
       ...p.traits.map(t => line(TRAIT_SIGN[t] ?? 'ring', link(`trait:${t}`, `<span>${upper(t)}</span>`))),
       best.length && line(SKILLS[best[0][0]][0], best.map(([k, v]) => `<span class="about-skill">${SKILLS[k][1]} <meter min="0" max="100" value="${v}"></meter></span>`).join(' ')),
       p.condition !== 'freeborn' && line('pileus', `<span>${upper(p.condition)}</span>`),

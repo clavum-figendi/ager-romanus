@@ -135,13 +135,13 @@ export const CHAPTERS = Object.freeze([
     source: 'The wall contract of Puteoli, 105 BCE (CIL X 1781): sureties, half in advance, half on approval by twenty former magistrates on oath.',
     steps: [
       { id: 'site', kind: 'order', tool: 'well', site: wellSite, label: 'Show me where', skip: w => !rights(w, you(w), 'works').carry || !openDecrees(w, 'works', 'water').length, text: (w, site) => site ? `Water has been voted. On the marked ground a well would serve ${plural(site.homes, 'house')} that none reaches today.` : 'Water has been voted. Choose public ground near houses for a well.', done: w => orders(w, 'build') > 0 || w.constitution.contracts.some(x => x.by === you(w)) },
-      { id: 'bids', kind: 'order', act: 'coram', label: 'See the bids', skip: w => !w.constitution.contracts.some(x => x.by === you(w)) && !bids(w), text: w => bids(w) ? 'The bids are in. A low price, a friend and sound work are seldom the same man.' : 'A crier calls for bids. They are opened on a market day.', idle: w => !bids(w), done: w => w.constitution.contracts.some(x => x.man) },
+      { id: 'bids', kind: 'order', act: 'coram', label: 'See the bids', skip: w => !w.constitution.contracts.some(x => x.by === you(w)) && !bids(w), text: w => bids(w) ? 'The bids are in. Compare the prices and the builders, and choose one.' : 'A crier calls for bids. They are opened on a market day.', idle: w => !bids(w), done: w => w.constitution.contracts.some(x => x.man) },
       look('works', 'overlay', 'thirsty', 'A lens over the town shows what you cannot see from above. This one shows who lacks water.', 'Look through the lens', ['#lens-list:not([hidden]) [data-overlay="thirsty"]', '#lens-toggle']),
     ],
   },
   {
     id: 'beyond', opens: ['scales', 'hub:trade', 'map', 'rounds'], practice: 'lesson-8', refs: ['order:polity.neighbour', 'order:visit.go'], title: 'Street, country, neighbours', icon: 'walk', flow: [['walk', 'Street'], ['city', 'Town'], ['hinterland', 'Country'], ['region', 'Neighbours']],
-    lesson: 'It is one world on four scales. What you decide at the desk is met again in the street, on the farms and next door.',
+    lesson: 'Street, town, country and region are one world. What you decide at the desk can be seen in all of them.',
     source: 'Rome settled boundaries between towns: the judgment of the Minucii at Genua, 117 BCE (ILLRP 517).',
     steps: [
       look('beyond', 'view', 'walk', 'Go down into the street. Whoever has business with you stands where he lives.', 'Walk the town', ['.scales [data-action="walk"]']),

@@ -80,7 +80,7 @@ export function showFreeRace({ settings, sound, back }) {
   let level = 'normal';
   const paint = () => {
     d.innerHTML = `<header><div><p class="stage-kicker">Ludi circenses</p><h2>A day at the races</h2></div><button class="stage-close" data-x aria-label="Close">${ico('close', 24)}</button></header>
-    <img class="played-art" src="${POSTERS.circus}" alt=""><p class="lead">Four teams, a bank of earth, three posts at either end. No town to govern: only the next turn.</p>
+    <img class="played-art" src="${POSTERS.circus}" alt=""><p class="lead">Four teams race round a bank of earth with three posts at either end.</p>
     <div class="stable"><fieldset><legend>Your horses</legend>${teamCards(race.team)}</fieldset><fieldset><legend>Your colour</legend><div class="colours">${COLOURS.map(([name, hue], i) => `<label class="colour"><input type="radio" name="colour" value="${i}" ${i === race.colour ? 'checked' : ''}><span style="--hue:${hue}">${name}</span></label>`).join('')}</div>
     <legend>The distance</legend><div class="colours">${[[3, 'Three circuits'], [7, 'Seven, as at Rome']].map(([l, t]) => `<label class="colour"><input type="radio" name="laps" value="${l}" ${l === race.laps ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div>
     <legend>The other drivers</legend><div class="colours">${[['easy', 'Town boys'], ['normal', 'Hired men'], ['hard', 'Men from Rome']].map(([l, t]) => `<label class="colour"><input type="radio" name="level" value="${l}" ${l === level ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div></fieldset></div>
