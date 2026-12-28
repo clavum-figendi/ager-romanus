@@ -1,3 +1,4 @@
+import { farmPlan } from './helpers/free-page.mjs';
 import {openOffline} from './helpers/offline.mjs';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
@@ -14,7 +15,7 @@ try {
   await page.waitForFunction(() => window.__AGER__?.snapshot().day === 0);
   if (await page.locator('#modal').isVisible()) await page.keyboard.press('Escape');
   const snap = () => page.evaluate(() => __AGER__.snapshot());
-  await page.locator('[data-view-level="hinterland"]').click();
+  await farmPlan(page);
   const rural=()=>page.evaluate(()=>__AGER__.countryside?.());
   const before=await rural();assert.ok(before?.visible,'countryside clock unavailable');
   assert.equal(before.georeferenced,true,'Ostia uses its atlas coastline');

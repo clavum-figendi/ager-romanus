@@ -1,4 +1,4 @@
-import { oldTown } from './helpers/free-page.mjs';
+import { oldTown, farmPlan } from './helpers/free-page.mjs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -18,7 +18,7 @@ try{
  await page.click('.scales [data-action="scale-world"]');assert.equal(await page.evaluate(()=>__AGER__.regional().level),'world');
  assert.ok(await page.locator('#atlas-location option').count()>20,'finder must refresh for Mediterranean places');
  await page.click('.scales [data-view-level="world"]');assert.deepEqual(await page.evaluate(()=>__AGER__.regional().camera),regionCamera);
- await page.click('[data-view-level="hinterland"]');assert.ok(await page.locator('#hinterland').isVisible());await page.click('[data-view-level="city"]');assert.ok(await page.locator('#world').isVisible());await page.click('[data-view-level="world"]');assert.equal(await page.evaluate(()=>__AGER__.hash()),hash);
+ await farmPlan(page);assert.ok(await page.locator('#hinterland').isVisible());await page.click('[data-view-level="city"]');assert.ok(await page.locator('#world').isVisible());await page.click('[data-view-level="world"]');assert.equal(await page.evaluate(()=>__AGER__.hash()),hash);
  await page.setViewportSize({width:390,height:844});await page.locator('#atlas-location').selectOption('ostia');await page.click('[data-action="close-atlas-place"]');await page.screenshot({path:new URL('mobile-region.png',out).pathname});
  await page.locator('#atlas-location').selectOption('ostia');await page.click('[data-action="atlas-city"]');assert.equal(await page.evaluate(()=>__AGER__.view()),'city');
  assert.deepEqual(errors,[]);await writeFile(new URL('result.json',out),JSON.stringify({passed:true,hash,errors,regionCamera},null,2));console.log('Integrated regional navigation, selection, outward finder and purity passed.');

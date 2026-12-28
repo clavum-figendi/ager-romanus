@@ -401,18 +401,28 @@ function passBoundary(move){
 // the farthest of them lies the painted map of the region. The plain picture keeps its plan of the farms.
 const oneWorld = () => renderer.mode === 'webgl', COUNTRY_SPAN = 58;
 const overCountry = () => viewLevel === 'city' && oneWorld() && (renderer.rig.flight?.goal.span ?? renderer.rig.wish?.span ?? renderer.span) > COUNTRY_SPAN;
+/** The scale the player is looking at, whichever of the views draws it. */
+const scaleNow = () => overCountry() ? 'hinterland' : viewLevel;
+/** The fields and hamlets of the plan at their places in the country, for the ear. */
+function countryHeard() {
+ const { model } = rural, at = e => world.map.tiles[e.tile]; if (!model) return [];
+ const estates = model.estates.filter(at).map(e => ({ ...e, x: at(e).x + .5, y: at(e).y + .5 })), hamlets = model.hamlets.map(h => { const own = estates.filter(e => e.hamlet === h.id); return own.length ? { x: own.reduce((n, e) => n + e.x, 0) / own.length, y: own.reduce((n, e) => n + e.y, 0) / own.length } : null; }).filter(Boolean);
+ return ruralSounds({ model: { ...model, estates, hamlets }, width: renderer.width, height: renderer.height, project: (x, y) => renderer.screenForPoint(x, y) ?? { x: -1, y: -1 } });
+}
 const landNames = new LandNames($('#land-names'), renderer, item => {
  if (item.select) showRural(item.select);
  else if (item.neighbour !== undefined) openPanel('region');
  else if (item.kind === 'town' || item.kind === 'peak') notify(`${item.name}: ${item.note}.`, false, 'region');
 });
+/** Where the player stood over the town before going up over the country: "Town" leads back there. */
+let stoodAt = null;
 /** Goes to one of the heights the country is seen from. */
 function goScale(level) {
  if (!oneWorld() || !['city', 'hinterland'].includes(level) || !started) { setViewLevel(level); return; }
  const away = viewLevel !== 'city' || walking(), high = overCountry(); if (away) setViewLevel('city');
- noteSight('view', level);
- if (level === 'hinterland' && (!high || away)) renderer.fly(renderer.countryView(), away ? .01 : 1.7);
- else if (level === 'city' && (high || away)) { ruralSelection = null; updateRuralInspector(); renderer.fly(renderer.civicView(), away ? .01 : 1.7); }
+ const up = overCountry(); noteSight('view', level);
+ if (level === 'hinterland' && (!high || away)) { if (!up) stoodAt = { ...renderer.rig.state }; renderer.fly(renderer.countryView(), away ? .01 : 1.7); }
+ else if (level === 'city' && up) { ruralSelection = null; updateRuralInspector(); renderer.fly(stoodAt ?? renderer.civicView(), away ? .01 : 1.7); stoodAt = null; }
  markScale();
 }
 /** A farm or a hamlet, wherever the player asked for it: in the country itself, or on the plan. */
@@ -459,7 +469,7 @@ function setAtlasLevel(level) {
 let viewSeen = '';
 function markScale() {
   const outer = viewLevel === 'world' && atlas.level === 'world';
-  const at = overCountry() ? 'hinterland' : viewLevel;
+  const at = scaleNow();
   for (const b of $$('.scales [data-view-level]')) b.setAttribute('aria-pressed', String(b.dataset.viewLevel === at && !outer));
   document.body.classList.toggle('over-country', at === 'hinterland' && viewLevel === 'city');
   $('.scales [data-action="scale-world"]').setAttribute('aria-pressed', String(outer));
@@ -862,7 +872,7 @@ function updateHUD(redraw = false, effects = []) { drawn(() => paintHUD(redraw, 
 function paintHUD(redraw, effects) {
   if (roadPlan && (roadPlan.day !== world.day || roadPlan.revision !== commandRevision || roadPlan.campaign !== campaignGeneration || roadPlan.remote !== remote.generation || remote.view || remote.joining || remote.token)) cancelRoadPlan();
   if (started) { atlas.setWorld(world); rural.setWorld(world); } updateRuralInspector();
-  sound.setScene(started ? viewLevel : 'title');
+  sound.setScene(started ? scaleNow() : 'title');
   // A town with no place of its own (a lesson, a seeded colony) hears the pieces common to every country.
   sound.setPlace(started ? world.geography?.placeId ?? 'italia' : null);
   renderer.setActivity?.({ paused, speed });
@@ -2587,7 +2597,7 @@ function togglePhoto(on = !document.body.classList.contains('photo')) {
 }
 async function savePicture() {
   const map = activeMap(), button = $('#photo-save'), status = $('#photo-status');
-  const name = `${fileStem()}-${viewLevel}-day-${world.day}.png`;
+  const name = `${fileStem()}-${scaleNow()}-day-${world.day}.png`;
   button.disabled = true;
   status.textContent = 'Preparing picture…';
   try {
@@ -3753,7 +3763,7 @@ function frame(time) {
   if (started && viewLevel === 'city' && oneWorld() && !document.hidden) {
     // Whatever is written over the country moves with it, in the same picture.
     const { rig } = renderer, at = `${rig.x.toFixed(3)}/${rig.z.toFixed(3)}/${rig.span.toFixed(3)}/${rig.yaw.toFixed(4)}/${rig.pitch.toFixed(4)}`;
-    if (at !== viewSeen) { viewSeen = at; updateLandmarks(true); const wide = overCountry(); if (wide !== document.body.classList.contains('over-country')) { markScale(); $('.rural-finder').hidden = !wide; $('.works').hidden = wide; $('[data-action="country-relief"]').hidden = true; if (wide) fillRuralFinder(); updateHUD(); } }
+    if (at !== viewSeen) { viewSeen = at; updateLandmarks(true); const wide = overCountry(); if (wide !== document.body.classList.contains('over-country')) { markScale(); $('.rural-finder').hidden = !wide; $('.works').hidden = wide; $('[data-action="country-relief"]').hidden = true; if (wide) fillRuralFinder(); updateHUD(); lastDistrict = 0; } }
     landNames.setWorld(world); landNames.place({ show: !panel && !tool && !indoors() && !document.body.classList.contains('photo') && (!walking() || !!renderer.walkInfo?.()?.raised), keep: landmarkBars });
     matters.place(!panel && !tool && !walking() && !visit.at && !walkabout.active && !document.body.classList.contains('photo'), viewSeen);
   }
@@ -3765,7 +3775,7 @@ function frame(time) {
     signalFrame = time;
   }
   if (started && !document.hidden && time - lastDistrict > 400) {
-    const context = renderer.getViewContext?.(), roofed = !!indoors()?.roofed, inCity = viewLevel === 'city', { district, works } = inCity ? districtSounds(context) : { district: viewLevel === 'hinterland' ? ruralSounds(rural) : [], works: [] };
+    const context = renderer.getViewContext?.(), roofed = !!indoors()?.roofed, scale = scaleNow(), inCity = scale === 'city', { district, works } = inCity ? districtSounds(context) : { district: overCountry() ? countryHeard() : scale === 'hinterland' ? ruralSounds(rural) : [], works: [] };
     minimap.draw(context, selected);
     updateLandmarks(); matters.refresh(!!visit.at || walkabout.active || viewLevel !== 'city'); matters.check();
     sound.setAmbience({ paused: paused || !!panel || !!remote.view?.region.paused, weather: skyOf(world), district: roofed ? district.map(d => ({ ...d, near: d.near * .4 })) : district, hour: hourOfSound(), inTown: inCity && !remote.view, fighting: !!battleLive(), roofed, camera: indoors() ? null : context, works });
@@ -3803,7 +3813,7 @@ window.addEventListener('pagehide', compactJournal);
 renderLadder();
 // For checks and for whoever is at work on the game: only from the sources, never in a build.
 if (typeof AGER_RELEASE === 'undefined') Object.assign(window, { __RENDERER__: renderer, __PLAY__: { start: startGame, issue, get world() { return world; }, talk: id => matters.open(id), walkabout } });
-Object.defineProperty(window, '__AGER__', { value: Object.freeze({ open: name => openPanel(name), audio: () => ({ enabled: sound.enabled, state: sound.ctx?.state || 'idle', track: sound.score?.key, status: sound.score?.status, cues: [...sound.lastCue.keys()], weather: sound.weather, raining: !!sound.rain, street: sound.district.map(d => d.clip), town: sound.town.key, townLevel: sound.town.aim, situation: sound.situations.playing, closeLook: sound.closeLook.at?.clip ?? null }), snapshot: () => JSON.parse(JSON.stringify(world)), hash: () => stateHash(world), screenForTile: id => renderer.screenForTile(id), show: w => renderer.setWorld(w), focus: (x, z, span) => renderer.focusPoint?.(x, z, span), orbit: (yaw, pitch) => renderer.orbitTo?.(yaw, pitch), military: () => renderer.military, unitScreens: kind => renderer.unitScreens?.(kind) || [], landmarkExtents: () => renderer.landmarkExtents?.() || [], view: () => viewLevel, countryside:()=>rural.getViewContext(), graphics: () => renderer.diagnostics?.(), screenForPlace: id => atlas.screenForPlace(id), regional: () => atlas.getViewContext(), walk: pose => pose ? renderer.walkPose?.(pose) ?? null : renderer.walkInfo?.() ?? null, interior: () => { const i = indoors(); return i ? { tile: i.tile, type: i.type, room: i.room, x: i.x, z: i.z, near: i.near, people: housePlan?.people.map(p => ({ id: p.id, x: p.x, z: p.z, petition: p.petition ?? null, speaks: !!p.speaks })) ?? [], figures: i.people, title: housePlan?.title ?? '', facts: housePlan?.facts ?? [], voice: housePlan?.voice ?? null, props: i.plan.props.length, rooms: i.plan.rooms.map(r => r.id) } : null; }, enterDoor: tile => { toggleIndoors(tile); return !!indoors(); }, interiorOf: id => { const p = interiorPlan(world, BUILDINGS, id); return p ? { type: p.type, title: p.title, facts: p.facts, voice: p.voice, rooms: p.rooms.length, props: p.props.length } : null; }, rural: () => rural.getViewContext(), screenForRural: s => rural.screenForEntity(s) }), writable: false });
+Object.defineProperty(window, '__AGER__', { value: Object.freeze({ open: name => openPanel(name), audio: () => ({ enabled: sound.enabled, state: sound.ctx?.state || 'idle', track: sound.score?.key, status: sound.score?.status, cues: [...sound.lastCue.keys()], weather: sound.weather, raining: !!sound.rain, street: sound.district.map(d => d.clip), town: sound.town.key, townLevel: sound.town.aim, situation: sound.situations.playing, closeLook: sound.closeLook.at?.clip ?? null }), snapshot: () => JSON.parse(JSON.stringify(world)), hash: () => stateHash(world), screenForTile: id => renderer.screenForTile(id), show: w => renderer.setWorld(w), focus: (x, z, span) => renderer.focusPoint?.(x, z, span), orbit: (yaw, pitch) => renderer.orbitTo?.(yaw, pitch), military: () => renderer.military, unitScreens: kind => renderer.unitScreens?.(kind) || [], landmarkExtents: () => renderer.landmarkExtents?.() || [], view: scaleNow, countryside:()=>rural.getViewContext(), graphics: () => renderer.diagnostics?.(), screenForPlace: id => atlas.screenForPlace(id), regional: () => atlas.getViewContext(), walk: pose => pose ? renderer.walkPose?.(pose) ?? null : renderer.walkInfo?.() ?? null, interior: () => { const i = indoors(); return i ? { tile: i.tile, type: i.type, room: i.room, x: i.x, z: i.z, near: i.near, people: housePlan?.people.map(p => ({ id: p.id, x: p.x, z: p.z, petition: p.petition ?? null, speaks: !!p.speaks })) ?? [], figures: i.people, title: housePlan?.title ?? '', facts: housePlan?.facts ?? [], voice: housePlan?.voice ?? null, props: i.plan.props.length, rooms: i.plan.rooms.map(r => r.id) } : null; }, enterDoor: tile => { toggleIndoors(tile); return !!indoors(); }, interiorOf: id => { const p = interiorPlan(world, BUILDINGS, id); return p ? { type: p.type, title: p.title, facts: p.facts, voice: p.voice, rooms: p.rooms.length, props: p.props.length } : null; }, rural: () => rural.getViewContext(), screenForRural: s => rural.screenForEntity(s) }), writable: false });
 updateHUD();
 syncLenses();
 // Everything behind the title card is drawn: let it go.

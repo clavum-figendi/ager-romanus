@@ -1,4 +1,4 @@
-import { ungoverned } from './helpers/free-page.mjs';
+import { ungoverned, farmPlan } from './helpers/free-page.mjs';
 import {openOffline} from './helpers/offline.mjs';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
@@ -50,7 +50,7 @@ try{
  for(let y=Math.floor(origin/width);y!==validTile.y;y+=Math.sign(validTile.y-y))await page.keyboard.press(validTile.y>y?'ArrowDown':'ArrowUp');
  await page.keyboard.press('Enter');assert.equal(await page.evaluate(({id,building})=>{const tile=__AGER__.snapshot().map.tiles[id];return tile.building?.type===building || (building==='road'&&tile.road);},{id:validTile.id,building}),true,'keyboard placement reaches the real command journal');
  await page.keyboard.press('Escape');await page.keyboard.press('Escape');
- await page.locator('[data-view-level="hinterland"]').focus();await page.keyboard.press('Enter');
+ await farmPlan(page);
  assert.equal(await page.evaluate(()=>__AGER__.view()),'hinterland');await page.locator('#hinterland').focus();
  const ruralBefore=await page.evaluate(()=>__AGER__.rural().center);await page.keyboard.press('ArrowRight');
  assert.notDeepEqual(await page.evaluate(()=>__AGER__.rural().center),ruralBefore);

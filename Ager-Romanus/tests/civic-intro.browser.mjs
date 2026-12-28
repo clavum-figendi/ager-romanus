@@ -1,4 +1,4 @@
-import { ungoverned } from './helpers/free-page.mjs';
+import { ungoverned, farmPlan } from './helpers/free-page.mjs';
 import {openOffline,fixtureNavigation} from './helpers/offline.mjs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
@@ -33,8 +33,7 @@ try{
    }else await population.locator('#provincial-mandate').waitFor();
    for(const term of ['Peregrine working households','Enslaved people','Freedmen and freedwomen'])assert.ok((await population.textContent()).includes(term),term);
    await page.keyboard.press('Escape');
-   const rural=page.locator('[data-view-level="hinterland"]').first();
-   await rural.click();await page.locator('canvas#hinterland').waitFor();
+   await farmPlan(page);
    assert.equal(await page.locator('[data-view-level="world"]').first().isDisabled(),false);
    await page.screenshot({path:`${out}/${scenario}-hinterland.png`});
   }

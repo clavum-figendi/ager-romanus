@@ -456,7 +456,7 @@ export class Renderer{
   const focus=this.target,radius=clamp(this.span*Math.max(.8,.62*this.width/this.height)*(1+.5*Math.max(0,.7-this.pitch)),6,74);
   return this.lighting.draw(this,this.camera,{focus,radius,reach:radius*3.2,...options});
  }
- draw(time=performance.now()){if(this.destroyed||this.contextLost||!this.gpuReady())return;const start=performance.now();if(!this.walk){this.landscape?.updateView?.(this.camera,null,this.pace.at);const close=this.span<3.6;this.standGrass(close?this.target.x:null,this.target.z);}
+ draw(time=performance.now()){if(this.destroyed||this.contextLost||!this.gpuReady())return;if(!this.world?.map){this.webgl.clear();this._dirty=false;return;}const start=performance.now();if(!this.walk){this.landscape?.updateView?.(this.camera,null,this.pace.at);const close=this.span<3.6;this.standGrass(close?this.target.x:null,this.target.z);}
   if(this.activity&&this.closeFigures()!==this.detailedFigures){
    // The population and its order are independent of mesh detail. Retain
    // the selected actor across the switch without dispatching a deselection.
