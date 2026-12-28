@@ -2,20 +2,25 @@ import * as THREE from 'three';
 import {growFlora} from './landscape-engine.js';
 import {airLight} from './scene-air.js';
 
+/** How high the corn stands by the day of the year, as a share of a full crop: sown in November, green in spring, gold for the June harvest, stubble till the plough. */
+export const CORN=`float cornHigh(float yearDay){float day=mod(yearDay+120.,360.);return step(18.,day)*(day<250.?.162+.838*smoothstep(20.,205.,day):.296);}
+`;
 /** One material for all that grows. Its dye is kept as a square root, for most leaves are dark. */
-export function floraMaterial(time,season,leafTone){
+export function floraMaterial(time,season,yearDay,leafTone){
  return new THREE.ShaderMaterial({
-  uniforms:{time,season,leafTone,clearing:{value:new THREE.Vector3()},airBeam:airLight.airBeam},side:THREE.DoubleSide,
-  vertexShader:`
-   uniform float time,season;
+  uniforms:{time,season,yearDay,leafTone,clearing:{value:new THREE.Vector3()},airBeam:airLight.airBeam},side:THREE.DoubleSide,
+  vertexShader:`${CORN}
+   uniform float time,season,yearDay;
    uniform vec3 leafTone,clearing,airBeam;
    attribute vec2 growth;
    attribute vec4 dye;
    varying vec3 pigment,localPoint;
    void main(){
-    float sway=growth.x*.0625,green=growth.y*2.5;
+    float sway=growth.x*.0625,green=growth.y*2.5,corn=green>1.5?cornHigh(yearDay):1.;
     vec3 color=dye.rgb*dye.rgb;
     vec3 p=position; localPoint=p;
+    // The tip of a stalk sways by .13 of its height (rust/src/flora.rs).
+    p.y-=(1.-corn)*sway/.13; sway*=corn;
     float wind=sin(time*1.7+p.z*3.+p.x)+.37*sin(3.7*time+7.*p.x);
     p.x+=sway*wind;
     vec3 tint=season<.5?vec3(1.):season<1.5?vec3(1.25,1.,.76):
@@ -27,7 +32,7 @@ export function floraMaterial(time,season,leafTone){
     if(green>0.&&green<=1.001)pigment=mix(vec3(dot(pigment,vec3(.3,.59,.11))),pigment,.82)*vec3(1.,.86,.66);
     pigment*=mix(vec3(.5),vec3(1.),clamp(airBeam/1.35,0.,1.));
     // Round the eye finer grass and corn stand in the place of these tufts (turf.js).
-    if(green>1.1&&distance(p.xz,clearing.xy)<clearing.z)p.y-=.6;
+    if(corn==0.||green>1.1&&distance(p.xz,clearing.xy)<clearing.z)p.y-=.6;
     gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
    }`,
   fragmentShader:`

@@ -47,7 +47,7 @@ Eight lines of work become one game: the measured country, scenes with people, a
 
 **Quicker and lighter**
 
-* The rules exist once, in Rust. So do routes, battles, households, the ground, trees and corn, houses, bodies, heads and animals. Their JavaScript twins and the switch between them are gone.
+* Whatever is counted or searched many times over exists once, in Rust: the clock of a governed town, households, crews, routes, battles, the ground, trees and corn, houses, bodies, heads and animals. Their JavaScript twins and the switch between them are gone.
 * Against 4.10, with a software renderer on two cores: the first picture of a town after 1.7 seconds instead of 9.2, the page held up for 1.2 seconds in all instead of 6.2, and three times as many days in the same time at top speed.
 * A town that changes is built beside the one that is shown, in turns of 8 ms, and takes its place when it is ready. Pictures are decoded off the page. Town walls are surveyed once.
 * The page holds a dictionary only when its language is chosen.
@@ -56,6 +56,8 @@ Eight lines of work become one game: the measured country, scenes with people, a
 
 * A charge in towns where an assembly judges lay unanswered and vanished. It is yours to answer.
 * The caller’s face no longer hangs twice over the town.
+* Whoever wants to meet you on foot waits where you can walk to. The ground before the forum’s hall is kept free; stalls stand beside and behind it.
+* Houses no longer run into the town wall, small coves belong to the sea, and nobody ploughs the beach.
 * Weather, shade and light are the same on the map and in the street; the town no longer jumps between two looks when you go down into it.
 
 **Gone**

@@ -54,7 +54,7 @@ On a phone it is the same game, upright or on its side.
 
 ## How it is made
 
-The rules and everything that counts, searches or builds shapes run in Rust, compiled to WebAssembly. The browser’s own language draws the pages, keeps the records and tells the stories; three.js talks to the graphics chip. There is no server, no account and no tracking.
+Whatever is counted, searched, fought or shaped many times over runs in Rust, compiled to WebAssembly. JavaScript draws the pages, keeps the records and tells the stories; three.js talks to the graphics chip. There is no server, no account and no tracking.
 
 * [Working on the game](Ager-Romanus/docs/DEVELOPING.md) · [The engines in Rust](Ager-Romanus/docs/RUST.md) · [How the town is drawn](Ager-Romanus/docs/RENDERING.md)
 * [What is attested, inferred and invented](Ager-Romanus/PERIOD-AUDIT.md)

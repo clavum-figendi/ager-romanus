@@ -389,7 +389,7 @@ ${terrainGLSL}void main(){tAlt=worldPoint.y;vec2 terrainAt=worldPoint.xz;{vec2 e
  materials.artFoundation=decal(dirt);
  materials.artRoad=decal(gravel,true);
  materials.artRoadPaved=decal(setts,true,true);
- const cityArt=createCityArt(materials,geometries,load,quality,season,forge?.value&&forge);
+ const cityArt=createCityArt(materials,geometries,load,quality,season,yearDay,forge?.value&&forge);
 
  {
   const uniforms={...groundUniforms,surfaceMap:{value:farmland},grassMap:{value:grass},regionalGrass:{value:regionalGrass},regionalBlend:{value:ground?.67:0},season,snow,yearDay,...farGround,leafTone:materials.paintedTrees?.uniforms.leafTone??{value:new THREE.Vector3(1,1,1)}};

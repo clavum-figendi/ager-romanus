@@ -28,7 +28,7 @@ void main(){gl_FragColor=vec4(texture2D(surface,surfaceUV).rgb*tint*daylight,1.)
  :new THREE.MeshStandardMaterial({map,roughness:.88,color:tint});
 
 /** Adds the painted materials and geometries to an art resource set. `load(key,colorSpace,repeat)` returns a texture. */
-export function createCityArt(materials,geometries,load,budget,season,forge=null){
+export function createCityArt(materials,geometries,load,budget,season,yearDay,forge=null){
  const time={value:0},srgb=THREE.SRGBColorSpace;
  materials['painted-palmettes']=surfaceMaterial(budget,load('painted-palmettes',srgb,true));
  // Fired-clay tegulae and imbrices on every roof, weathering with the building.
@@ -65,7 +65,7 @@ vec3 seasonal=season>2.5?vec3(.91,.95,.97):season>1.5?vec3(1.06,.98,.89):vec3(1.
   fragmentShader:`varying vec2 st;void main(){vec2 p=st*2.-1.;gl_FragColor=vec4(.071,.082,.032,.24*(1.-smoothstep(.05,1.,dot(p,p))));
 #include <colorspace_fragment>
 }`});
- materials.flora=underHour(floraMaterial(time,season,materials.paintedTrees.uniforms.leafTone));
+ materials.flora=underHour(floraMaterial(time,season,yearDay,materials.paintedTrees.uniforms.leafTone));
  // River and sea: depth from the shore grid deepens the colour, foam and caustics lie along the bank, and the surface mirrors
  // the sky of the hour the more the flatter it is looked over. One water: `salt` runs from the river's (0) to the sea's (1),
  // and a river carries the soil of its country (`silt`, and how much).
