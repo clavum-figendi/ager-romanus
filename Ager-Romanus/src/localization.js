@@ -12,8 +12,23 @@ const articles = {
   }
 };
 const word = /[a-zA-Z]+/g;
-const sentenceEnd = /[.!?] [A-Z“]/;
+const sentenceEnd = /[.!?] [A-Z“\d]/;
 const names = new Set(Object.values(LATIN_NAMES));
+// “The council” opens a sentence and “the council” stands inside one. German nouns keep their capital, articles do not.
+const turned = s => (/^\p{Lu}/u.test(s) ? s[0].toLowerCase() : s[0].toUpperCase()) + s.slice(1);
+const GERMAN_SMALL = /^(?:Der|Die|Das|Den|Dem|Des|Eine?|Eine[mnrs]|Kein|Keine) /;
+const cased = (text, like, code) => /^\p{Lu}/u.test(like) ? text[0].toUpperCase() + text.slice(1) : code === 'de' && !GERMAN_SMALL.test(text) ? text : text[0].toLowerCase() + text.slice(1);
+
+/** The fields of a label, such as “Hire guards · 40 coins”, by themselves. */
+function fieldsOf(messages) {
+  const fields = new Map();
+  for (const [source, target] of Object.entries(messages)) {
+    if (!source.includes(' · ') || source.includes('{0}')) continue;
+    const from = source.split(' · '), to = target.split(' · ');
+    if (from.length === to.length) for (const [i, part] of from.entries()) if (!fields.has(part)) fields.set(part, to[i]);
+  }
+  return fields;
+}
 
 function indexTemplates(messages) {
   const index = new Map();
@@ -25,7 +40,9 @@ function indexTemplates(messages) {
 
     if (!index.has(anchor)) index.set(anchor, []);
     const numeric = source === '{0} of {1}' || source === '{0} from {1}' || /^\{0\} (?:d|days?|days\/s|s per day|pages|coins?|waiting|grain|BCE|CE|people|points|hands|men|years|votes|fires|months)$/.test(source);
-    index.get(anchor).push({ parts, target, numeric, weight: parts.join('').length });
+    // “Bread: 3 of 8” counts; “Stay out of it” does not.
+    const counts = parts.indexOf(' of ', 1);
+    index.get(anchor).push({ parts, target, numeric, counts, weight: parts.join('').length });
   }
   return index;
 }
@@ -48,10 +65,36 @@ function argumentsOf(text, parts, messages) {
 
 export function translator(code, messages, useLatin = false) {
   if (code === 'en') return useLatin ? latinize : s => s;
-  const patterns = indexTemplates(messages);
+  const patterns = indexTemplates(messages), labels = fieldsOf(messages);
   const number = new Intl.NumberFormat(code === 'la' ? 'fr' : code, { maximumFractionDigits: 4 });
   const cache = new Map();
   const lookup = s => Object.hasOwn(messages, s) ? messages[s] : undefined;
+  const known = s => {
+    const exact = lookup(s) ?? labels.get(s);
+    if (exact !== undefined || !s) return exact;
+    const twin = lookup(turned(s));
+    if (twin) return cased(twin, s, code);
+    // “You are an aedile”: an office that somebody holds takes no article.
+    const held = s.match(/^an? (.+)$/);
+    if (held && lookup(`the ${held[1]}`)) return lookup(held[1]);
+    // “the quaestor Marcus Orbius”: an office and whoever holds it.
+    const bearer = /^the /i.test(s) && s.match(/(?: \p{Lu}[\p{L}’]*)+$/u);
+    if (bearer) for (let at = bearer.index; at > 0; at = s.indexOf(' ', at + 1)) {
+      const office = known(s.slice(0, at));
+      if (office) return office + s.slice(at);
+    }
+  };
+
+  // “The council and the people”, “gravel road, streets and bridges”: every item has a message of its own.
+  const noun = s => {
+    const exact = known(s);
+    if (exact !== undefined) return exact;
+    for (const cut of [/(, (?:and |or )?)/, /(, (?:and |or )?| and | or )/]) {
+      const items = s.split(cut);
+      if (items.length > 1 && items.every((x, i) => i % 2 || known(x) !== undefined))
+        return items.map((x, i) => i % 2 ? x.replace(/and|or/, w => lookup(w) ?? w) : known(x)).join('');
+    }
+  };
 
   function interpolate(pattern, values, inner) {
     return pattern.replace(slot, (_, preposition, i, stop) => {
@@ -77,7 +120,7 @@ export function translator(code, messages, useLatin = false) {
     if (/^\s|\s$/.test(s)) return s.replace(/\S[\s\S]*\S|\S/, part => phrase(part, depth));
     if (useLatin && Object.hasOwn(LATIN_NAMES, s)) return LATIN_NAMES[s];
     if (useLatin && names.has(s)) return s;
-    const exact = lookup(s);
+    const exact = noun(s);
     if (exact !== undefined) return exact;
     // A reference alone is a title and section number. Never localize the
     // dots or commas as decimal separators. Full source notes can be translated.
@@ -112,9 +155,10 @@ export function translator(code, messages, useLatin = false) {
       if (label !== s.slice(0, -1)) return label + (code === 'fr' ? '\u00a0:' : ':');
     }
     if (/[.!?,:;]$/.test(s)) {
-      const label = lookup(s.slice(0, -1));
+      const label = noun(s.slice(0, -1));
       if (label) return label + s.at(-1);
     }
+
     // Inspect only templates indexed by a word present in this message. Prefer the
     // most specific match, e.g. "Enter {0} with everything open" over "Enter {0}".
     let best, args;
@@ -124,8 +168,15 @@ export function translator(code, messages, useLatin = false) {
         if (entry.numeric && entry.parts[1] === ' of ' && !/^[\d,.]+ of [\d,.]+$/.test(s)) continue;
         if (best && entry.weight <= best.weight) continue;
         const match = argumentsOf(s, entry.parts, messages);
-        if (match) { best = entry; args = match; }
+        if (match && (entry.counts < 1 || [match[entry.counts - 1], match[entry.counts]].every(x => /^[+±−-]?\d/.test(x)))) { best = entry; args = match; }
       }
+    }
+    // “Ask Titus Hirrius: streets and bridges”: what stands after the colon is a message of its own,
+    // unless a template has the words on both sides.
+    const answer = s.match(/^([^:]+): (.+?)([.!?]?)$/), said = answer && !(best?.weight > answer[2].length) && noun(answer[2]);
+    if (said) {
+      const label = inner(answer[1]);
+      if (label !== answer[1]) return `${label}${code === 'fr' ? '\u00a0' : ''}: ${said}${answer[3]}`;
     }
     // A general prefix such as “Ask {0}” must not consume the first
     // sentence of a longer note or override a more specific standalone message.
@@ -134,16 +185,19 @@ export function translator(code, messages, useLatin = false) {
     if (best && (!sentenceEnd.test(s) || best.parts.some(part => sentenceEnd.test(part) || /[.!?] $/.test(part)) ||
       args.some(arg => sentenceEnd.test(arg))))
       return interpolate(best.target, args, inner);
+    if (s.includes(' → ')) return s.split(' → ').map(inner).join(' → ');
+    const times = s.match(/^(.+)( ×[\d,]+)$/);
+    if (times) return inner(times[1]) + times[2];
     // A book number can be a translated argument in the title itself.
     // Only strip the citation number if no complete title matched.
     const reference = s.match(/^(\[\d+\] )(.+)$/);
     if (reference) return reference[1] + inner(reference[2]);
     // Quotation marks and parentheses can belong to a template. Only strip
     // punctuation if no complete template, such as “{0}” waits …, matched.
-    const lead = s.match(/^[,.:;!?()“”•✓✕→+−]+\s*/);
+    const lead = s.match(/^[,.:;!?()“”•·✓✕→+−]+\s*/);
     if (lead && !s.startsWith('(')) return lead[0] + inner(s.slice(lead[0].length));
     // Keep multi-sentence summaries together when embedded in a longer report.
-    const sentences = s.split(/(?<=[.!?]) (?=[A-Z“])/);
+    const sentences = s.split(/(?<=[.!?]) (?=[A-Z“\d])/);
     if (sentences.length > 1) {
       const blocks = [];
       for (let i = 0; i < sentences.length;) {
