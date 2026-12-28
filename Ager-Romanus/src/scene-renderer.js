@@ -8,7 +8,7 @@ import {skyAt,romanHour,hourNote,DAY_SECONDS} from './roman-day.js';
 import {createLamps,lampSites} from './scene-lamps.js';
 import {createAir} from './scene-air.js';
 import {Rig,FOV,FARTHEST,distanceFor,naturalPitch} from './camera-rig.js';
-import {shapeLand} from './landform.js';
+import {loadLandform,shapeLand} from './landform.js';
 import {buildCountry} from './country-land.js';
 import {countryLife} from './country-life.js';
 import {namesOf} from './land-names.js';
@@ -27,6 +27,7 @@ import {clamp,renderBudget,sceneSignature,terrainHeights,placementHint,visualFor
 import {localCulture,localGround,lookFor} from './place-look.js';
 import {createMaterials,createGeometries,farGeometries,paintGrain} from './scene-materials.js';
 import {buildLandscape,landscapeSteps} from './scene-architecture.js';
+import {surfacesDrawn} from './portrait-mesh.js';
 import {complete,inTurns} from './scene-preparation.js';
 import {createActivity} from './scene-activity.js';
 import {createBattlefield} from './scene-battle.js';
@@ -63,7 +64,7 @@ export function createBuildingPreview(type,size=144,definitions=null){
   previewState={canvas,renderer,scene,camera,geometries:createGeometries('high'),materialSet:createMaterials('economy'),cache:new Map()};
   const state=previewState;state.art=createArtResources('economy',{onChange:()=>{if(previewState===state)state.cache.clear();}});
  }
- const p=previewState;if(!p.art.diagnostics().ready)return null;const key=previewKey(type,size,definitions);if(p.cache.has(key))return p.cache.get(key);
+ const p=previewState;if(!p.drawn||!p.art.diagnostics().ready)return null;const key=previewKey(type,size,definitions);if(p.cache.has(key))return p.cache.get(key);
  const map={width:1,height:1,tiles:[{id:0,x:0,y:0,terrain:visual==='farm'?'field':visual==='mine'||visual==='quarry'?'hill':'grass',owner:'public',road:visual==='road',building:{type,progress:100,level:1}}]},world={map,day:0};
  // The preview has one parcel. Keep the model centred on it even for two-by-two works.
  const previewDefinitions=definitions?.[type]?.footprint===2?{...definitions,[type]:{...definitions[type],footprint:1}}:definitions;
@@ -72,7 +73,7 @@ export function createBuildingPreview(type,size=144,definitions=null){
  let url;try{p.renderer.render(p.scene,p.camera);url=p.canvas.toDataURL('image/png');}finally{p.scene.remove(landscape.group);landscape.dispose();}
  p.cache.set(key,url);if(p.cache.size>128)p.cache.delete(p.cache.keys().next().value);return url;
 }
-export async function createBuildingPreviewAsync(type,size=144,definitions=null){await loadModels();createBuildingPreview(type,size,definitions);const p=previewState;if(!p)return null;await p.art.ready;if(previewState!==p)return null;return createBuildingPreview(type,size,definitions);}
+export async function createBuildingPreviewAsync(type,size=144,definitions=null){await loadModels();createBuildingPreview(type,size,definitions);const p=previewState;if(!p)return null;await Promise.all([p.art.ready,surfacesDrawn()]);if(previewState!==p)return null;p.drawn=true;return createBuildingPreview(type,size,definitions);}
 export function disposeBuildingPreviews(){if(!previewState)return;const p=previewState;previewState=null;p.cache.clear();for(const g of Object.values(p.geometries))g.dispose();p.materialSet.dispose();p.art.dispose();p.renderer.dispose();p.renderer.forceContextLoss();}
 
 function fallback(canvas,options,reason){
@@ -371,7 +372,8 @@ export class Renderer{
   this.cancelStage();
   const job=this.staging={world,definitions,day:world.day};
   const current=()=>this.staging===job;
-  job.promise=this.prepare().then(()=>{
+  // The builds keep the measured country of each town in a file of its own.
+  job.promise=Promise.all([this.prepare(),loadLandform(world.geography)]).then(()=>{
    if(!current())return;
    job.signature=sceneSignature(world,definitions);
    return inTurns(this.buildTown(job,true),current);

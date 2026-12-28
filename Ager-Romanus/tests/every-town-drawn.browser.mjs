@@ -1,7 +1,10 @@
 // Every opening as it is drawn: the town from above, from the street and from within a house, on the lightest and on a full level
 // of detail, in fair weather and in the rains, without a fault on the page. AGER_TOWNS=cosa-218,colony looks at those alone.
 import assert from 'node:assert/strict';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
+import { openOffline } from './helpers/offline.mjs';
 import { scenarios, startCampaign } from '../tools/start-campaign.mjs';
 
 const names = process.env.AGER_TOWNS?.split(',') ?? scenarios, browser = await chromium.launch(), wait = { timeout: 180000 }, faults = [];
@@ -26,6 +29,14 @@ try {
       if (process.env.AGER_VERBOSE) console.log(where, faults.length);
     }
     await page.close();
+  }
+  // The packaged page fetches what the sources have at hand: begun as a player begins, its first town comes into view.
+  {
+    const page = await browser.newPage({ viewport: { width: 640, height: 400 } }); page.on('pageerror', e => faults.push(`packaged: ${e.message}`));
+    await page.addInitScript(() => localStorage.setItem('ager-romanus.settings.v1', JSON.stringify({ audio: false, guide: false, graphicsQuality: 'low' })));
+    await openOffline(page, pathToFileURL(resolve('dist/Ager Romanus.html')).href); await page.waitForFunction(() => window.__AGER__ && !document.querySelector('#boot'), null, wait);
+    await page.locator('[data-action="new"]').first().click(); await page.getByRole('button', { name: /^Enter / }).click();
+    await page.waitForFunction(() => !document.querySelector('#opening-vista') && __AGER__.graphics()?.frames > 0, null, wait).catch(async () => faults.push(`packaged: no picture, ${await page.locator('#opening-vista button').textContent().catch(() => 'and no word')}`));
   }
   assert.deepEqual([...new Set(faults)], []); console.log(`PASS every town is drawn: ${names.length} towns`);
 } finally { await browser.close(); }

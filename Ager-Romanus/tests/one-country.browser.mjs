@@ -15,7 +15,7 @@ const press = async (page, target) => { const box = await target.boundingBox(); 
 try {
   for (const size of [{ width: 1366, height: 768 }, { width: 390, height: 844 }]) {
     const page = await browser.newPage({ viewport: size }), faults = []; page.on('pageerror', e => faults.push(e.message)); page.setDefaultTimeout(60000);
-    await page.addInitScript(() => localStorage.setItem('ager-romanus.settings.v1', JSON.stringify({ guide: false, audio: false })));
+    await page.addInitScript(() => localStorage.setItem('ager-romanus.settings.v1', JSON.stringify({ guide: false, audio: false, coram: false })));
     await page.goto(url); await page.waitForFunction(() => window.__PLAY__); await begin(page); await page.waitForTimeout(2500);
     const span = () => page.evaluate(() => __RENDERER__.span), low = await span(), view = () => page.evaluate(() => __AGER__.view());
 

@@ -48,8 +48,8 @@ try{
  assert.equal(stats.stats.artReady,true);assert.equal(stats.stats.art.loaded,16);assert.equal(stats.stats.art.pending,0);assert.equal(stats.worldUnchanged,true);assert.deepEqual(stats.textureVersions,stats.versionsAfter);
  assert.ok(stats.loadMs<30000,'art loading must settle within 30s');
  assert.ok(stats.stats.drawCalls<160);
- // The country to the horizon is some 45,000 of them.
- assert.ok(stats.stats.triangles<200000);
+ // The country to the horizon is some 45,000 of them, the goods and plants in the streets some 10,000.
+ assert.ok(stats.stats.triangles<215000);
  assert.ok(stats.secondMs<1000,'cached 64² GPU frame must complete within 1s');
  assert.ok(Math.max(...stats.cachedMs)<1000,'every cached 64² GPU frame must complete within 1s');
  await page.waitForFunction(()=>renderer.gpuReady()&&!renderer.dirty);

@@ -1472,6 +1472,7 @@ body.photo #hover-card {display:none;}
 @media (min-width:1180px) and (min-height:780px) {
   .finder { top: 166px; }
   .rail button[data-label], .scales button[data-label], .work-tabs button[data-label] { height: 62px; grid-template-rows: 1fr auto; padding: 4px 0 6px; }
+  .rail button[data-label] { width: auto; min-width: 50px; } /* grows with the longest word when the text is set larger */
   .scales button[data-label], .work-tabs button[data-label] { width: 66px; }
   .rail button[data-label]::before, .scales button[data-label]::before, .work-tabs button[data-label]::before { content: attr(data-label); grid-row: 2; font: 600 calc(max(10.5px, var(--least)) * var(--ts, 1))/1 var(--sans); letter-spacing: .02em; color: #e9dcbb; white-space: nowrap; }
   .hud .stat[data-label] { padding-bottom: 11px; }
@@ -4110,12 +4111,12 @@ dialog.hearing[open] { display:grid; grid-template-columns:39% minmax(0,1fr); }
 
 /* The steward and the two places a visitor can go on foot. */
 .guide > .face { width:56px; height:56px; margin:4px; background-color:#dbc89c; }
-.guide:has(.guide-meet) .guide-go { bottom:auto; top:40px; }
+.guide:has(.guide-meet) .guide-go { bottom:auto; top:46px; }
 .guide-meet { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:4px; padding-top:6px; margin-right:-28px; }
 .guide-meet button { flex:auto; display:flex; justify-content:center; align-items:center; gap:5px; background:#fff3cb0a;
   color:#ffe4ae; min-height:36px; border:1px solid #eace904d; border-radius:4px; font-size:calc(13px * var(--ts,1)); }
 .guide-meet button:hover { background:#fff3cb26; }
-@media (max-width:1190px), (max-height:660px) { .guide-meet { display:none; } }
+@media (max-width:1190px), (max-height:660px) { .guide-meet { display:none; } .guide:has(.guide-meet) .guide-go { top:auto; bottom:10px; } }
 .guide:has(.face) .guide-text small { color:#e7d8bb; }
 .pl-day .rounds-link { position:relative; isolation:isolate; overflow:hidden; }
 .pl-day .rounds-link img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-2; }

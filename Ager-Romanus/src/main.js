@@ -2240,7 +2240,7 @@ function startGame(candidate, generation, earlyScene) {
       try { await renderer.stage(candidate, BUILDINGS); }
       catch (err) {
         if (!current()) return;
-        recovery.error('scene', err);
+        recovery.error('scene', err); console.error(err);
         // A dropped request must never send an empty model pack into a
         // synchronous rebuild or discard orders made during the download.
         const retry = document.createElement('button');

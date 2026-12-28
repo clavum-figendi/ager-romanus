@@ -45,14 +45,14 @@ try {
       assert.match(await $('.survey-climate').textContent(),/headland · Sicily/i);
       await click('[data-found=found]');
     }
-    await $('.homecoming').waitFor();
+    await $('dialog.arrival').waitFor();
     assert.equal(await page.evaluate(() => __AGER__.snapshot().startYearBCE),year);
     if (mobile) {
       assert.equal(await page.evaluate(() => __AGER__.snapshot().options.founding.local),'land-v1');
-      assert.match(await $('.brief-trade').textContent(), /shipmasters/);
+      assert.match(await $('.arrival-trade').textContent(), /shipmasters/);
     }
     assert.ok(await $('.briefing-art').evaluate(el => el.scrollWidth <= el.clientWidth + 1 &&
-      [...el.querySelectorAll('.brief-year svg, .brief-trade svg')].every(svg => svg.clientHeight <= 38 && svg.clientWidth <= 38)));
+      [...document.querySelectorAll('.arrival-trade svg')].every(svg => svg.clientHeight <= 38 && svg.clientWidth <= 38)));
     await shot('door');
     await click('[data-invite]');
     await shot('offer');
@@ -60,7 +60,7 @@ try {
     const confirm = $('.witness');
     assert.equal(await confirm.isDisabled(),true);
     const weights = (await $('.weight-rack strong').allTextContents()).map(Number);
-    const target = Number(await $('.scale-orders b').first().textContent());
+    const target = Number((await $('.scale-orders').textContent()).match(/weighs (\d+) local units/)[1]);
     function solve(i,left) {
       if (i === weights.length) return left === 0 ? '' : null;
       for (const [side,sign] of [['-',0],['L',-1],['R',1]]) {

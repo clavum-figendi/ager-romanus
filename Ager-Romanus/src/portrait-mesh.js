@@ -29,6 +29,8 @@ export function sheetMap(url, onReady) {
 }
 export const faceMap = onReady => sheetMap(faces, onReady), shieldMap = onReady => sheetMap(shields, onReady);
 
+/** Settles once the sheet of surfaces has come. Pictures taken before that show bare colour. */
+export const surfacesDrawn = () => samples?.ready.then(() => new Promise(resolve => setTimeout(resolve)), () => {});
 export function sampleMap(cell, repeat = 1) {
   if (typeof Image === 'undefined' || typeof document === 'undefined') return new THREE.Texture();
   if (!samples) { samples = new Image(); samples.src = surfaces; samples.ready = samples.decode(); }
