@@ -29,7 +29,10 @@ test('every house the town deals out has a design with a plain twin of its size'
 });
 test('public works and ships are sound',()=>{for(const name of ['temple','hall','curtain','bastion','gatehouse','stack','well','drystone','tent','bridge','merchantman','galley','wagon'])sound(workShape(name),name);});
 test('trees and scatter are sound, and finer near the eye than far off',()=>{
- for(const fine of [true,false])for(const [name,parts] of Object.entries(treeShapes(fine)))for(const g of [parts].flat().flatMap(p=>p.isBufferGeometry?[p]:Object.values(p).filter(x=>x?.isBufferGeometry)))sound(g,name);
+ for(const fine of [true,false,9])for(const [name,g] of Object.entries(treeShapes(fine))){
+  sound(g,name);const uv=g.attributes.uv;assert.equal(!!uv,fine===9,`${name}: only a tree one stands beside shows sprays`);
+  if(uv){assert.equal(uv.count,g.attributes.position.count);assert.ok(uv.array.every(v=>v>=0&&v<=1));}
+ }
  const high=createGeometries('high');
  for(const name of ['bush','boulder','tuft']){sound(high[name],name);assert.ok(faces(high[name])>faces(high[name].userData.plain),name);}
 });
