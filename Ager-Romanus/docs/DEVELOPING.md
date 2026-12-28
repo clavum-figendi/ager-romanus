@@ -33,6 +33,8 @@ For whoever changes the game next. What the player sees is in the [README](../RE
 * Everything can be read and pressed on a phone, upright or on its side: 44 pixels to press, no page wider than the screen.
 * Keep a sentence in one piece of text. Dictionaries are looked up by whole sentences, with `{0}` for what changes, at the moment of display (`localization.js`).
 
+* Nothing disappears without a word. What somebody may not do stays in its place, shut, with the reason; a slider or a list goes together with its button. `tests/nothing-vanishes.test.js` compares the pages with `tests/fixtures/controls.json`: write that list anew when something is added or taken away on purpose, and read the diff.
+
 **The picture**
 
 * `renderer.dirty` only when the town itself has changed; `renderer.touch()` for everything else. The other rules are in [RENDERING.md](RENDERING.md).

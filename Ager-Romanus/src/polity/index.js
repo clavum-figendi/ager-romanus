@@ -12,9 +12,9 @@ import { WORLD_PETITIONS } from '../settlement-world.js';
 import { patronDies } from '../settlement-story.js';
 import { AFFAIRS, affairIn, CONSTITUTION_REVISION, HOUSE, YEAR, affairs, bodyDef, dutiesNow, fit, governed, holdersOf, inTown, isOffice, many, nameOf, officeDef, officesOf, ownerName, personOf, player, purse, phaseOf, recordFor, recordOf, rights, settles, table, theTitle, titleIn, titleOf, voters, whoDecides, withArticle, yearNow, you, yourOffices } from './state.js';
 import { changeTie, nameFarms, obligationsDay, owe, peopleYear, seedPeople, syncHouse, syncRivals, tie } from './people.js';
-import { PURPOSES, poorFood, standing } from './purposes.js';
+import { PURPOSES, poorFood, standing, worksOf } from './purposes.js';
 import { affairOf, alreadyPut, ask, oathIssue, block, bridge, byFamily, carry, decreesDay, gate, left, no, openDecrees, proposalIssue, propose } from './decrees.js';
-import { candidates, carrier, change, cost, eligible, execute, mend, STANDING, enrol, officesDay, pairIssue, programme, seedOffices, standingMonth, transitionDue } from './government.js';
+import { candidates, carrier, change, cost, eligible, execute, mend, inForce, enrol, officesDay, pairIssue, programme, seedOffices, standingMonth, transitionDue } from './government.js';
 import { breadMonths, countryHarvest, countryMonth, marketDay, reaping, seedCountry, visitParts } from './country.js';
 import { reckon, validateGap } from './foresight.js';
 import { SEAL_ORDER, sealDay, validateSeals } from './seal.js';
@@ -233,13 +233,13 @@ function dutiesYear(w, ctx) {
 // ── Orders of your own ──
 const text = (s, n = 40) => typeof s === 'string' && s.length > 0 && s.length <= n, int = (v, a, b) => Number.isSafeInteger(v) && v >= a && v <= b, keys = (c, n) => Object.keys(c).length === n;
 const motionTerms = c => ({ purpose: c.purpose, budget: c.budget, limit: c.limit, days: PURPOSES[c.purpose].days, fund: c.fund, ...(c.place ? { place: { tile: c.place.tile, building: c.place.building } } : {}) });
-const termsSyntax = c => typeof c.purpose === 'string' && Object.hasOwn(PURPOSES, c.purpose) && int(c.budget, 0, 5000) && int(c.limit, 0, 5000) && ['public', 'family'].includes(c.fund) && (!Object.hasOwn(c, 'place') || !!c.place && keys(c.place, 2) && int(c.place.tile, 0, 1e6) && typeof c.place.building === 'string' && !!PURPOSES[c.purpose].works);
+const termsSyntax = c => typeof c.purpose === 'string' && Object.hasOwn(PURPOSES, c.purpose) && int(c.budget, 0, 5000) && int(c.limit, 0, 5000) && ['public', 'family'].includes(c.fund) && (!Object.hasOwn(c, 'place') || !!c.place && keys(c.place, 2) && int(c.place.tile, 0, 1e6) && typeof c.place.building === 'string' && PURPOSES[c.purpose].affair === 'works');
 /** So many fields, and perhaps a site that has been chosen. */
 const terms = (c, n) => keys(c, Object.hasOwn(c, 'place') ? n + 1 : n) && termsSyntax(c);
 /** Whether what you ask for can stand where you ask for it. */
 function siteIssue(w, c) {
   if (!c.place) return null; const d = getBuildings(w)[c.place.building], t = w.map.tiles[c.place.tile];
-  if (!d || !t || !PURPOSES[c.purpose].works.includes(d.role)) return no('BUILDING', 'That is not what this proposal is for.');
+  if (!d || !t || !worksOf(w, c.purpose).includes(d.role)) return no('BUILDING', 'That is not what this proposal is for.');
   if (d.cost > c.budget) return no('OVER_BUDGET', `It costs ${d.cost} coins, and you ask for ${c.budget}.`);
   return siteFree(w, c.place);
 }
@@ -272,7 +272,7 @@ export const ORDERS = {
     run: (w, c, ctx) => ask(w, personOf(w, c.person), motionTerms(c), ctx),
   },
   // Where a Roman decides, a friend at Rome can take it to him.
-  'polity.patron': { syntax: c => terms(c, 6) && int(c.friend, 0, 2), parts: () => 1, issue: (w, c) => PATRON_ORDER.issue(w, c, no, () => alreadyPut(w, c.purpose) ? no('BLOCKED', 'This has been put already.') : siteIssue(w, c)), run: (w, c, ctx) => PATRON_ORDER.run(w, c, ctx, more => propose(w, you(w), motionTerms(c), ctx, { ...more, at: table(w, PURPOSES[c.purpose].affair).findIndex(id => outside(w, id)) })) },
+  'polity.patron': { syntax: c => terms(c, 6) && int(c.friend, 0, 2), parts: () => 1, issue: (w, c) => PATRON_ORDER.issue(w, c, no, () => alreadyPut(w, c.purpose, false, c.place) ? no('BLOCKED', 'This has been put already.') : siteIssue(w, c)), run: (w, c, ctx) => PATRON_ORDER.run(w, c, ctx, more => propose(w, you(w), motionTerms(c), ctx, { ...more, at: table(w, PURPOSES[c.purpose].affair).findIndex(id => outside(w, id)) })) },
   'polity.alone': { ...ALONE_ORDER, syntax: c => ALONE_ORDER.syntax(c, keys), issue: (w, c) => ALONE_ORDER.issue(w, c, no, purse(w)) },
   // What nobody voted, and what comes of it.
   'polity.overstep': BOLD_ORDER,
@@ -284,7 +284,7 @@ export const ORDERS = {
   'polity.mend': {
     syntax: c => keys(c, 3) && int(c.decree, 0, 1e9) && int(c.tile, 0, 1e5), parts: () => 1,
     issue(w, c) {
-      const d = w.constitution.decrees.find(x => x.id === c.decree && !x.closed), works = d && PURPOSES[d.terms.purpose].works, t = w.map.tiles[c.tile]; if (!works) return no('NO_DECREE', 'There is no such decree for public works.');
+      const d = w.constitution.decrees.find(x => x.id === c.decree && !x.closed), works = d && worksOf(w, d.terms.purpose), t = w.map.tiles[c.tile]; if (!works) return no('NO_DECREE', 'There is no such decree for public works.');
       if (carrier(w, d) !== you(w)) return no('NO_OFFICE', 'Somebody else carries this out.');
       if (!inTown(w, you(w))) return no('NOT_PRESENT', 'You are away from the town.');
       if (d.mend) return no('BLOCKED', 'The mason is still at the last one.');
@@ -298,7 +298,7 @@ export const ORDERS = {
     syntax: c => keys(c, 3) && int(c.decree, 0, 1e9) && int(c.quantity, 0, 5000), parts: () => 1,
     issue(w, c) {
       const d = w.constitution.decrees.find(x => x.id === c.decree && !x.closed), p = d && PURPOSES[d.terms.purpose]; if (!d) return no('NO_DECREE', 'There is no such decree.');
-      if (STANDING.has(d.terms.purpose)) return no('BLOCKED', 'It works by being in force.');
+      if (inForce(d)) return no('BLOCKED', 'It works by being in force.');
       if (carrier(w, d) !== you(w)) return no('NO_OFFICE', 'Somebody else carries this out.');
       if (!inTown(w, you(w))) return no('NOT_PRESENT', 'You are away from the town.');
       if (d.terms.purpose === 'store') return !left(d).grain ? no('OVER_BUDGET', 'All that was voted has been handed out.') : c.quantity < 1 || c.quantity > left(d).grain ? no('OVER_BUDGET', `The decree has ${left(d).grain} grain left.`) : c.quantity > w.grain ? no('OVER_BUDGET', `The store holds ${w.grain} grain.`) : null;

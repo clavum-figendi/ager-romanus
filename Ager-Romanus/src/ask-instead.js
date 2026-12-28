@@ -9,6 +9,10 @@ import { PURPOSES } from './polity/purposes.js';
 
 /** What to propose so that such an order may be given. */
 const OPENS = Object.freeze({ alarm: 'watch', market: 'running', spend: 'running', works: 'yards', rites: 'feast', lease: 'plots', foreign: 'treaty', levy: 'contingent' });
+/** Orders for which the first decree of their affair would be an odd thing to ask. */
+const SPECIAL = Object.freeze({ 'realm.rome': 'embassy', 'realm.dedicate': 'vow', 'realm.vow': 'vow', 'realm.vessel': 'trade' });
+/** What one would propose so that this order may be given. */
+export const purposeFor = (w, command) => SPECIAL[command.type] ?? OPENS[affairOf(w, command)];
 const BY_OFFICE = new Set(['NO_OFFICE', 'NO_DECREE', 'OVER_BUDGET', 'ENVOYS']);
 /** Why the town would refuse an order today, or nothing. */
 export const refusal = (w, command) => { const r = validateCommand(w, command); return r.ok ? '' : r.message ?? r.code; };
@@ -17,7 +21,7 @@ export const shut = (w, command, sooner = '') => { const why = sooner || refusal
 /** The way there is when the office is what is lacking: a button to ask somebody, or to bring it yourself. */
 export function askInstead(w, command) {
   if (!w.constitution) return ''; const r = validateCommand(w, command); if (r.ok || !BY_OFFICE.has(r.code)) return '';
-  const purpose = command.type === 'realm.rome' ? 'embassy' : OPENS[affairOf(w, command)], p = PURPOSES[purpose]; if (!p) return '';
+  const purpose = purposeFor(w, command), p = PURPOSES[purpose]; if (!p) return '';
   const terms = { purpose, budget: p.budget, limit: p.grain, fund: 'public' }, way = wayToPut(w, { ...terms, days: p.days }); if (!way.self && !way.through) return '';
   const order = way.self ? { type: 'polity.propose', ...terms } : { type: 'polity.ask', ...terms, person: way.through.id }; if (!validateCommand(w, order).ok) return '';
   return `<button type="button" class="secondary ask-instead" data-order="${e(JSON.stringify(order))}">${way.self ? 'Bring it yourself' : `Ask ${e(way.through.name)}`}: ${e(lower(p.name))}</button>`;

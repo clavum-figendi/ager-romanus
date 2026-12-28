@@ -60,7 +60,7 @@ export const drawn = w => w.constitution ? fit((w.constitution.regard.now - 52) 
 const FULL = 240, WAGES = 20;
 /** The town's woodcutters and quarrymen, while a decree pays them: more where wood and stone are near, and under a man who knows the work. */
 export function yardsMonth(w) {
-  const d = openDecrees(w, 'works', 'yards')[0]; if (!d) return; const paid = Math.min(WAGES, d.budget - d.spent, w.treasury); if (paid < WAGES) return;
+  const d = openDecrees(w, 'works', 'yards').find(d => !d.terms.place); if (!d) return; const paid = Math.min(WAGES, d.budget - d.spent, w.treasury); if (paid < WAGES) return;
   const near = { timber: 'forest', stone: 'hill' }, found = new Set(w.map.tiles.map(t => t.terrain)); w.treasury -= paid; d.spent += paid; w.cohorts[0].wealth += paid;
   for (const [good, land] of Object.entries(near)) { const q = Math.min(Math.max(0, FULL - w[good]), Math.floor((found.has(land) ? 26 : 14) * yieldOf(w, 'works') / 100)); w[good] += q; produceCommodity(w, good, q); }
 }

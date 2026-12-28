@@ -72,6 +72,8 @@ export function settlementBuildIssue(w, d, t) {
   if (Object.hasOwn(d, 'fromYearBCE') && yearBCE(w) > d.fromYearBCE) return { code: 'ERA', message: `${d.name} becomes available in ${d.fromYearBCE} BCE (it is now ${yearBCE(w)} BCE).` };
   if (w.constitution && d.role === 'comitium' && sicilian(w)) return { code: 'ERA', message: 'A Greek city meets in its theatre. It has no use for a Roman comitium.' };
   const one = w.constitution && ONCE.find(k => getBuildings(w)[k]?.name === d.name); if (one && hasOne(w, one)) return { code: 'LIMIT', message: `The town has its ${d.name.toLowerCase()}. It needs no second one.` };
+  // The Fucine lake, the Po and the Rhône are broad on the map, but there is no salt in them.
+  if (d.visual === 'saltworks' && townOf(w.options.scenario)?.coastal === false) return { code: 'TERRAIN', message: 'Salt pans need the sea. Inland towns buy salt from traders.' };
   if (settlementLevel(w) >= 2) { const issue = groundIssue(w, d, t) ?? footprintIssue(w, d, t); return issue ? { code: 'TERRAIN', message: issue } : null; }
   if (d.visual === 'saltworks' && !coastal(w)) return { code: 'TERRAIN', message: 'Salt pans need the sea. Inland towns buy salt from traders.' };
   return null;

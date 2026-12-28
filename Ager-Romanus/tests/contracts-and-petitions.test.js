@@ -7,11 +7,12 @@ import { advance, command, getBuildings, loadWorld, saveWorld, validateCommand, 
 import { PURPOSES, purse } from '../src/polity/index.js';
 import { HOUSE, holdersOf, personOf, rights, table, you } from '../src/polity/state.js';
 import { isYours, openCases, view } from '../src/polity/desk.js';
-import { openDecrees } from '../src/polity/decrees.js';
+import { alreadyPut, bringers, openDecrees } from '../src/polity/decrees.js';
+import { inForce } from '../src/polity/government.js';
 import { hear, pleads } from '../src/polity/petitions.js';
 import { fronts, mayBid, sureties } from '../src/polity/jobs.js';
 import { role, siteFor, terms } from '../src/polity/asking.js';
-import { siteCheck } from '../src/works-impact.js';
+import { firstSite, siteCheck } from '../src/works-impact.js';
 import { polityPanel } from '../src/polity-ui.js';
 import { changeTie, tie } from '../src/polity/people.js';
 
@@ -64,10 +65,19 @@ test('a surety who has to pay remembers it', () => {
   x.due = w.day - 90; advance(w, 2); assert.equal(x.state, 'void'); assert.ok(tie(s, HOUSE) <= was - 30); changeTie(s, HOUSE, 5); validateWorld(w);
 });
 test('the map builds for whoever builds, and asks for everybody else', () => {
-  const w = startCampaign('cosa-218', { era: 1, seed: 1 }); assert.equal(role(w, 'well'), 'ask'); assert.equal(role(w, 'quarry'), ''); const at = w.map.tiles.find(t => siteFor(w, 'well', t.id).ok), wet = w.map.tiles.find(t => t.terrain === 'water'); assert.ok(at); assert.equal(siteFor(w, 'well', wet.id).ok, false); assert.equal(siteCheck(w, 'well', at.id).ok, true);
+  const w = startCampaign('cosa-218', { era: 1, seed: 1 }); assert.equal(role(w, 'well'), 'ask'); assert.equal(role(w, 'quarry'), 'ask'); assert.equal(terms(w, 'quarry', 0).purpose, 'yards'); const at = w.map.tiles.find(t => siteFor(w, 'well', t.id).ok), wet = w.map.tiles.find(t => t.terrain === 'water'); assert.ok(at); assert.equal(siteFor(w, 'well', wet.id).ok, false); assert.equal(siteCheck(w, 'well', at.id).ok, true);
   assert.equal(validateCommand(w, { type: 'build', building: 'well', tile: at.id }).ok, false, 'asking is not building');
   const t = terms(w, 'well', at.id), to = holdersOf(w, 'chief-magistrate')[0].holder; for (const p of w.people) changeTie(p, HOUSE, 60); give(w, { type: 'polity.ask', ...t, limit: 0, fund: 'public', person: to });
   assert.ok(until(w, () => at.building?.type === 'well', 200), 'it stands where it was asked for');
   assert.equal(validateCommand(w, { type: 'polity.ask', ...t, limit: 0, fund: 'public', person: to, place: { tile: wet.id, building: 'well' } }).ok, false); assert.equal(validateCommand(w, { type: 'polity.ask', ...t, limit: 0, fund: 'public', person: to, place: { tile: at.id, building: 'temple' } }).ok, false);
   const free = startCampaign('generated-colony', { seed: 1 }); if (!free.constitution) assert.equal(role(free, 'well'), 'build'); assert.ok(getBuildings(w).well && PURPOSES.water);
+});
+test('a workshop is asked for under the public yards, goes up where it was voted, and the woodcutters are paid as before', () => {
+  const w = startCampaign('cosa-218', { era: 1, seed: 1 }), site = firstSite(w, 'smithy'), t = terms(w, 'smithy', site.id); assert.deepEqual([t.purpose, t.place], ['yards', { tile: site.id, building: 'smithy' }]);
+  const decree = place => { const d = { id: w.constitution.nextDecree++, caseId: null, affair: 'works', proposer: you(w), decidedBy: ['council'], terms: { purpose: 'yards', place, limit: 0, used: 0 }, budget: t.budget, spent: 0, until: w.day + 360, closed: false, fund: 'public', rebate: 0 }; w.constitution.decrees.push(d); return d; };
+  // Men on wages stand in nobody's way: the workshop can still be asked for.
+  const wages = decree(null), asker = bringers(w, 'works')[0], order = { type: 'polity.ask', ...t, limit: 0, fund: 'public', person: asker }; assert.ok(alreadyPut(w, 'yards')); assert.equal(alreadyPut(w, 'yards', false, t.place), false); assert.equal(validateCommand(w, order).ok, true, validateCommand(w, order).message);
+  const other = decree(t.place); assert.ok(alreadyPut(w, 'yards', false, t.place)); assert.deepEqual([inForce(wages), inForce(other)], [true, false]);
+  until(w, () => !!w.map.tiles[site.id].building, 120); assert.equal(w.map.tiles[site.id].building?.type, 'smithy'); assert.doesNotThrow(() => validateWorld(w)); assert.equal(loadWorld(saveWorld(w)).day, w.day);
+  assert.deepEqual([wages.spent % 20, other.spent > 0], [0, true], `the wages come out of their own decree: ${wages.spent}, ${other.spent}`);
 });

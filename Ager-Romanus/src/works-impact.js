@@ -52,12 +52,16 @@ export function siteCheck(w, key, tile) {
 }
 
 /** Refusals that hold for the whole town: another parcel would get the same answer. */
-const TOWNWIDE = new Set(['AUTHORITY', 'BUILDING', 'ERA', 'LIMIT', 'FUNDS', 'RESOURCES', 'LABOR']);
-/** The first of these parcels where the work may stand, or null. */
-export function firstSite(w, key, tiles = w.map.tiles) {
-  for (const t of tiles) { const check = siteCheck(w, key, t.id); if (check.ok) return t; if (TOWNWIDE.has(check.code)) return null; }
-  return null;
+const TOWNWIDE = new Set(['AUTHORITY', 'BUILDING', 'ERA', 'LIMIT', 'FUNDS', 'RESOURCES', 'LABOR', 'NO_DECREE', 'NO_OFFICE', 'NOT_PRESENT', 'NO_TIME']);
+/** Refusals that say something about one parcel and nothing about the work. */
+const ELSEWHERE = new Set(['OWNERSHIP', 'OCCUPIED', 'STREET']);
+/** The first of these parcels where the work may stand, or what stands in its way: a code, or an empty string where every parcel is only taken. */
+export function siteSearch(w, key, tiles = w.map.tiles) {
+  let refusal = '';
+  for (const t of tiles) { const check = siteCheck(w, key, t.id); if (check.ok) return { tile: t, refusal: '' }; if (TOWNWIDE.has(check.code)) return { tile: null, refusal: check.code }; if (!ELSEWHERE.has(check.code)) refusal = check.code; }
+  return { tile: null, refusal };
 }
+export const firstSite = (w, key, tiles) => siteSearch(w, key, tiles).tile;
 
 export function isServiceWork(w, key) {
   const d = getBuildings(w)[key];

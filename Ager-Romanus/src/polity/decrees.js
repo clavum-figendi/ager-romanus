@@ -27,16 +27,20 @@ export function journeyDays(w, body) { const def = bodyDef(w, body); return def 
 // ── Proposing ──
 /** Why a man may not bring a proposal; null when he may. */
 /** Whether the same thing lies before somebody already, or has been voted and has most of its money left. */
-export const alreadyPut = (w, purpose, gift = false) => gov(w).motions.some(m => m.terms.purpose === purpose) || !gift && openDecrees(w, PURPOSES[purpose].affair, purpose).some(d => d.until - w.day > 60 && left(d).coins * 3 > d.budget);
+export function alreadyPut(w, purpose, gift = false, place = null) {
+  // Men paid by the month are one thing, and a workshop on a plot that somebody has chosen is another.
+  const same = x => x.terms.purpose === purpose && (purpose !== 'yards' || !x.terms.place === !place);
+  return gov(w).motions.some(same) || !gift && openDecrees(w, PURPOSES[purpose].affair).some(d => same(d) && d.until - w.day > 60 && left(d).coins * 3 > d.budget);
+}
 /** What a family may offer to pay for although it has no right to bring it forward. */
 const GIVEN = new Set(['spend', 'works', 'market', 'alarm', 'rites']);
-export function proposalIssue(w, person, { purpose, budget, limit, fund }) {
+export function proposalIssue(w, person, { purpose, budget, limit, fund, place }) {
   const p = PURPOSES[purpose]; if (!p) return no('MALFORMED', 'Nobody has heard of such a proposal.');
   const r = rights(w, person, p.affair), gift = fund === 'family' && GIVEN.has(p.affair);
   if (!r.propose && !(gift && personOf(w, person)?.roles.includes('council'))) return no('NO_OFFICE', `${affairs(w)[p.affair].propose.length ? `Only ${affairs(w)[p.affair].propose.map(x => withArticle(titleIn(w, x))).join(' or ')} may propose this.${instead(w, p.affair)}` : 'Nobody in this town may propose this.'}`);
   if (!affairs(w)[p.affair].decide.length) return no('NO_OFFICE', 'Nobody settles this affair here.');
   if (!inTown(w, person)) return no('NOT_PRESENT', 'A proposal is made in person.');
-  if (alreadyPut(w, purpose, gift)) return no('BLOCKED', 'This has been put already.');
+  if (alreadyPut(w, purpose, gift, place)) return no('BLOCKED', 'This has been put already.');
   if (budget > p.budget * 4 || limit > Math.max(1, p.grain) * 4) return no('OVER_BUDGET', 'No council would hear such a sum.');
   return null;
 }
@@ -262,6 +266,8 @@ export function byFamily(w, ctx, run) {
   const chest = w.treasury, purse = ctx.purse(w).wealth; w.treasury = purse;
   try { return run(); } finally { const change = w.treasury - purse; w.treasury = chest; if (change) ctx.pay(w, -change); }
 }
+/** Whether a decree of its own waits for this workshop on this plot. */
+const ownPlot=(w,c)=>gov(w).decrees.some(d=>!d.closed&&d.terms.purpose==='yards'&&d.terms.place?.tile===c.tile&&d.terms.place.building===c.building);
 /** The decree an order may be charged to. */
 export function decreeFor(w, c, affair) {
   const want=purposeOf(w,c);
@@ -270,6 +276,8 @@ export function decreeFor(w, c, affair) {
     if(d.closed)continue;
     if(d.affair==='spend'&&d.terms.purpose==='running')running??=d;
     if(d.affair!==affair)continue;
+    // A workshop voted for a plot is paid by that decree, which pays for nothing else.
+    if(want==='yards'&&c.type==='build'&&(d.terms.place?d.terms.place.tile!==c.tile||d.terms.place.building!==c.building:ownPlot(w,c)))continue;
     if(d.terms.purpose===want&&(d.fund==='public'||d.budget>d.spent||!d.budget))return d;
     if(d.fund==='public')fallback??=d;
   }

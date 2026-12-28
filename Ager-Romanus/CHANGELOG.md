@@ -1,5 +1,16 @@
 # Ager Romanus · Changelog
 
+## 5.0.3 · Twenty buildings return
+
+* **Twenty buildings are back in the building menu and in Find**: quarry, woodcutters, mine, smithy, pasture, healer’s house, clay pit, potter’s kiln, wine press, olive press, weavers, salt pans, mill-bakery, tavern, tannery, armourer, garum vats, bronze foundry, dyers and inn. Since 4.5.0 the menu had left them out in every town, although a decree for public yards and pits still covered them.
+* You can also ask for one of them on a plot of your choice. It is then put up there by whoever sees to public works, or waits for you if that is your office. Men paid by the month under the same heading do not stand in the way, and each decree pays for its own work.
+* A building that cannot stand anywhere says why: “The town has one”, “No shore for it”, “Nothing to bridge here”. It said “Needs a decree”, whatever the reason.
+* A mason can be sent to a smithy or a quarry under the decree for public yards.
+* There are no salt pans on the Fucine lake, the Po or the Rhône.
+* “Gods & vows” no longer shows a list of temples that nobody can use, nor the page of arms a slider without its button. What you may ask for instead fits the matter: a vow or a dedication, not a festival; stores and landing places for a ship, not quarries.
+* What you ask for on the map stands in full at the top of the page.
+* The pages, map cards, lenses and Find of 2.5, 3.5, 4.4 and 4.10 were compared with today’s in four towns. A new check keeps a list of everything that can be pressed, and fails when something goes missing.
+
 ## 5.0.2 · Leaves on the trees
 
 * Trees that you stand beside, in a scene, in the square of another town, at the races and round the platform, bear sprays of broad leaves, narrow ones, needles or scales by their kind. They were plain cards.

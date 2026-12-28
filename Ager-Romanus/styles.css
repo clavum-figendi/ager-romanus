@@ -3492,7 +3492,7 @@ ol.pl-list, .pl-poll ol { list-style: decimal; padding-left: 22px; }
 .pl-other > summary span { color: var(--muted); }
 .pl-other > .pl-card { margin-top: 6px; }
 .pl-form { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
-.pl-form.stacked { display: grid; gap: 10px; justify-items: start; margin-top: 8px; }
+.pl-form.stacked {scroll-margin-top:84px; display: grid; gap: 10px; justify-items: start; margin-top: 8px; }
 .pl-form label { display: inline-flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
 .pl-form select, .pl-form input, .pl-find select, .pl-find input { min-height: 44px; }
 .pl-form select, .pl-form label { min-width: 0; max-width: 100%; } .pl-form.stacked { grid-template-columns: minmax(0, 1fr); }
