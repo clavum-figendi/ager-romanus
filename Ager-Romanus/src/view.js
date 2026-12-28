@@ -70,7 +70,8 @@ export const reportLine = o => `${o.subject === 'price' ? (o.estimate / 100).toF
 // One spelling on screen. The rules' own texts (and content packs) keep whatever spelling they were written in, because
 // they are part of saved state; prose is respelled where it is shown. Identifiers (one lower-case word), citations, command lines and code are left alone.
 const BRITISH = { labor: 'labour', laborer: 'labourer', laborers: 'labourers', laboring: 'labouring', harbor: 'harbour', harbors: 'harbours', defense: 'defence', defenses: 'defences', neighbor: 'neighbour', neighbors: 'neighbours', neighboring: 'neighbouring', favor: 'favour', favors: 'favours', favorable: 'favourable', honor: 'honour', honors: 'honours', honoring: 'honouring', honored: 'honoured', favored: 'favoured', favoring: 'favouring', neighborhood: 'neighbourhood', plow: 'plough', plowing: 'ploughing', traveler: 'traveller', travelers: 'travellers', theater: 'theatre' };
-const AMERICAN = new RegExp(`\\b(${Object.keys(BRITISH).join('|')})\\b`, 'gi');
+// The title of a piece of music keeps the spelling its composer gave it.
+const AMERICAN = new RegExp(`\\b(${Object.keys(BRITISH).join('|')})\\b(?! Bound\\b)`, 'gi');
 const respell = text => (/ /.test(text) || /^[A-Z]/.test(text)) && !/et al\.|\b(1[89]|20)\d\d\b|--|[{}=]|;(?! )|\.m?js\b/.test(text) ? text.replace(AMERICAN, w => { const r = BRITISH[w.toLowerCase()]; return w === w.toLowerCase() ? r : w === w.toUpperCase() ? w : r[0].toUpperCase() + r.slice(1); }) : text;
 // Two sentences the rules write (and saved campaigns keep) are put right where they are shown: an office is taken, not
 // "held" like a thing ("holds Prefect of the garrison"), and a lapsed petition's title is set off from the sentence about it.
