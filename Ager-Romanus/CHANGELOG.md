@@ -1,5 +1,10 @@
 # Ager Romanus · Changelog
 
+## Next · Whole sentences in every language
+
+* Names of offices, groups, buildings and places, dates, lists and sums are put into a sentence as that language would have them. Where a piece of a sentence has no words yet, the whole sentence stays in English instead of half of it.
+* French, German, Spanish and Italian have about 420 messages that were missing. The private hearings, the bargains, the board games and the round of the forum are written anew in French and German, and the hearings and the board games in Spanish.
+
 ## 5.0.1 · Clear maps
 
 **On the map**
