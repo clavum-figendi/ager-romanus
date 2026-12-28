@@ -57,7 +57,7 @@ test('a kiln waits for clay, a bakery for its time, and no olive is pressed on t
   const north = startCampaign('placentia-218', { seed: 240 }); assert.equal(grows(north, 'olives'), false); assert.equal(at(north, 'oilpress'), 'goods'); assert.ok(north.settlement.groves.every(g => g.crop !== 'olives')); assert.ok(grows(north, 'grapes')); assert.equal(grows(startCampaign('lugdunum-43'), 'grapes'), false); assert.ok(grows(cosa, 'olives'));
 });
 test('a tavern without wine is found out, and a shop that brings nothing is shut and its plot goes back to the town', () => {
-  const w = until(startCampaign('colony', { seed: 240 }), 200), s = w.constitution.shops.find(x => x.type === 'tavern'); assert.ok(s); assert.ok(shopCard(w, s.tile).includes('keeps it'));
+  const w = until(startCampaign('colony', { seed: 240 }), 200), s = w.constitution.shops.find(x => x.type === 'tavern'); assert.ok(s); assert.ok(shopCard(w, s.tile).includes('Kept by'));
   s.lean = 13; s.net = -3; s.lacks = 'wine'; w.cohorts[TRADERS].wealth = 0; w.logistics.privateInventory[TRADERS].wine > 0 && (w.logistics.ledger.wine.consumed += w.logistics.privateInventory[TRADERS].wine, w.logistics.privateInventory[TRADERS].wine = 0);
   for (const g of w.society.groups) if (g.cohort === TRADERS) { w.society.aggregate[TRADERS].wealth -= g.wealth; g.wealth = 0; }
   until(w, 240); assert.equal(shopAt(w, s.tile), null); assert.deepEqual([w.map.tiles[s.tile].owner, w.map.tiles[s.tile].building], ['public', null]); assert.ok(w.events.some(e => / shuts a tavern$/.test(e.title))); validateWorld(w);

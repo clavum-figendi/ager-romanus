@@ -19,8 +19,8 @@ const own = (w, s) => w.constitution.estate.shops.some(x => x.tile === s.tile);
 /** On the map: whose shop it is, and how it goes. */
 export function shopCard(w, id) {
   const s = w.constitution ? shopAt(w, id) : null; if (!s) return '';
-  return `<div class="comfort"><p>${ico('people', 16)}${keeper(w, s)} keeps it, since ${date(w, s.since)}. ${own(w, s) ? 'The money is your family’s, and a third of what it makes.' : standsWords(s)}</p>
-    <p>${ico(s.lacks ? 'warning' : 'coin', 16)}${upper(state(w, s))}${s.lacks ? '' : '.'}</p><p>${ico('ownership', 16)}${s.rent ? `The plot is the town’s, for ${tally(s.rent, 'coins')} a month.` : 'The town asks no rent for the plot.'}</p></div>`;
+  return `<div class="comfort"><p>${ico('people', 16)}Kept by ${keeper(w, s)} · since ${date(w, s.since)}</p><p>${ico('coin', 16)}${own(w, s) ? 'The money is your family’s, and a third of what it makes.' : standsWords(s)}</p>
+    <p>${ico(s.lacks ? 'warning' : 'market', 16)}${upper(state(w, s))}${s.lacks ? '' : '.'}</p><p>${ico('ownership', 16)}${s.rent ? `The plot is the town’s, for ${tally(s.rent, 'coins')} a month.` : 'The town asks no rent for the plot.'}</p></div>`;
 }
 /** Every shop that somebody keeps for himself, and what nobody has opened yet, with the reason. */
 export function shopsPanel(w) {

@@ -40,7 +40,7 @@ import { NEIGHBOUR_ORDER, neighboursMonth, seedNeighbours, validateNeighbours } 
 import { musterDay, validateMuster } from './muster.js';
 import { closeYear, newDeeds, validateDeeds } from './absence.js';
 import { rivalsDay } from './rivals.js';
-import { adoptShops, shopsMonth, validateShops } from './shops.js';
+import { adoptShops, lendSites, shopsMonth, validateShops } from './shops.js';
 import { raidsDay, validateRaid } from './raids.js';
 import { PATRON_ORDER, outside, tableMonth } from './petitions.js';
 import { BID_ORDER, contractInHand } from './jobs.js';
@@ -72,7 +72,7 @@ export { PURPOSES };
 const PURSE_SHARE = 5, HOUSE_HEADS = 8;
 let core = null;
 /** The simulation lends its own checks and its own hands: one implementation of every order. */
-export function connect(functions) { core = functions; }
+export function connect(functions) { core = functions; lendSites(siteFree); }
 export { purse };
 /** The purse as it stands once every house has settled with its kin: the figure a price is reckoned from. */
 const account = w => { reconcileSociety(w); return purse(w); };

@@ -1,5 +1,19 @@
 # Ager Romanus · Changelog
 
+## 5.1.0 · Open for business
+
+Until now nobody in the town opened a shop unless you or the council built it, and without wine, oil and tiles on sale no house grew beyond the second of its four steps.
+
+* **Townspeople open shops with their own money**: taverns, mill-bakeries (from 171 BCE), clay pits, potters’ kilns, wine and olive presses, weavers and schoolrooms. Somebody does it where houses go without, where a plot of the town’s on a street is free, and where the money is there: his own, or that of a landed family behind its freedman or its slave. A shop that brings nothing for more than a year is shut, and the plot goes back to the town.
+* **Traders bring what sells**: salt, wine, oil, cloth and roof tiles, first from the farms round about and then by road and ship, on real carts and at their own cost. What they have over goes abroad. The town’s chest no longer buys everybody’s salt.
+* **Houses grow, and not all of them.** The better houses have to be paid for, builders manage one or two a month, and the houses by the forum come first. About one house in four can be a fine one. A house is no longer given up because the wine was late for a month.
+* **The town has the rent** of two coins a month for each plot. If the letting of public land is your business, somebody comes to you now and then: let it, give it away, send him further out, or refuse.
+* **Your freed people can keep a real shop.** “Your estate” shows what the town goes without, the plot and the price. The shop then stands on the map, and a third of what it really earns is yours. The front room of a house is still to be had for 100 coins.
+* “Works & trades” lists every shop, its keeper, its customers and what keeps it idle, and says why nobody opens what is still missing. The card of a shop on the map says the same.
+* Olives no longer grow at Placentia, Aquileia and Lugdunum, nor vines at Lugdunum: there oil and wine come by road and river. Before 171 BCE there is a flour mill, not a bakery, among the trades for your freed people.
+* Campaigns that you have begun take all this up when they are loaded.
+* Several notices, such as “Tavern completed”, are now translated in all languages.
+
 ## 5.0.3 · Twenty buildings return
 
 * **Twenty buildings are back in the building menu and in Find**: quarry, woodcutters, mine, smithy, pasture, healer’s house, clay pit, potter’s kiln, wine press, olive press, weavers, salt pans, mill-bakery, tavern, tannery, armourer, garum vats, bronze foundry, dyers and inn. Since 4.5.0 the menu had left them out in every town, although a decree for public yards and pits still covered them.

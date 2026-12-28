@@ -15,7 +15,6 @@ import { connectedRoads, hasRoadAccess } from '../transport-graph.js';
 import { HOUSE, YEAR, personOf, recordOf, rights, inTown, yearNow, you } from './state.js';
 import { changeTie, strangerName } from './people.js';
 import { openContracts } from './contracts.js';
-import { siteFree } from './index.js';
 
 /** What townspeople open, in the order in which they think of it. `least`: houses that must go without before anybody tries; `out`: away from the houses. */
 export const SHOPS = Object.freeze({
@@ -23,6 +22,9 @@ export const SHOPS = Object.freeze({
   ludus: { a: 'a schoolroom', least: 3 }, winepress: { a: 'a wine press' }, oilpress: { a: 'an olive press' }, weaver: { a: 'a weaver’s and fuller’s shop' },
 });
 const TYPES = Object.keys(SHOPS);
+let siteFree = null;
+/** Whether a work could stand on a plot: the town's own check, lent by index.js. */
+export function lendSites(check) { siteFree = check; }
 /** Coins a month for a plot of the town's; months without profit before the shutters stay down; years in which a shop must earn what it cost. */
 export const PLOT_RENT = 2; const PATIENCE = 14, PAYS_BACK = 4;
 /** How far from the forum shops are looked for, and how far off a kiln must stand from it and from the next house. */

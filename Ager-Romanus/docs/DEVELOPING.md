@@ -8,6 +8,7 @@ For whoever changes the game next. What the player sees is in the [README](../RE
 |---|---|
 | `src/sim.js` | The rules’ front door: `createWorld`, `command`, `advance`, `saveWorld`, `stateHash` |
 | `src/polity/` | Government and people. `matters*.js` what comes before you, `desk.js` how it is answered, `government.js` and `decrees.js` who decides, `boldness.js` and `iudicium.js` acting alone and answering for it, `hearing*.js` private disputes, `seal*.js` bargains, `walkabout.js` the forum before a vote |
+| `src/polity/shops.js`, `src/private-trade.js` | Shops of the townspeople: who opens one, where and why, and what the traders buy, make and sell with their own purse (`TRADE`) beside the town’s (`TOWN`) |
 | `src/boards/` | Three board games: rules and opponents, without a page |
 | `src/coram.js`, `src/stage/` | Scenes face to face: sets, people, bodies, light |
 | `src/scene-*.js`, `src/land*.js` | The town and its country |
