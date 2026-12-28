@@ -7,7 +7,7 @@
 <meta property="og:description" content="Govern a town of the Roman Republic. Feed it, build it, keep your office.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2329352c'/%3E%3Ccircle cx='32' cy='32' r='26' stroke='%23cfb17e' fill='none'/%3E%3Ctext x='32' y='43' font-family='serif' font-size='32' text-anchor='middle' fill='%23f4dfb1'%3EAR%3C/text%3E%3C/svg%3E">
 <meta name="theme-color" content="#1f1813"><title>Ager Romanus</title>
-<script>((d,l)=>{const o=new URL(location.href),a=o.searchParams.get("v");a&&(o.searchParams.delete("v"),history.replaceState(history.state,"",o));let c=null;const s=n=>{o.searchParams.set("v",n),location.replace(o)},m=n=>{if(c===n||document.getElementById("newer-version"))return;const e=document.createElement("div"),t=document.createElement("button"),r=document.createElement("button");e.id="newer-version",e.setAttribute("role","status"),e.append("A newer version of the game is out. "),t.textContent="Load it",r.textContent="Later",t.onclick=()=>s(n),r.onclick=()=>{c=n,e.remove()},e.append(t," ",r),document.body.append(e)},i=async n=>{try{const e=await fetch("play/version.json",{cache:"no-store"});if(!e.ok)return;const{build:t}=await e.json();if(t===d)return;n&&performance.now()<l?a!==t&&s(t):m(t)}catch{}};i(!0),document.addEventListener("visibilitychange",()=>{document.hidden||i(!1)})})("4bab742908313d05",5e3);</script>
+<script>((d,l)=>{const o=new URL(location.href),a=o.searchParams.get("v");a&&(o.searchParams.delete("v"),history.replaceState(history.state,"",o));let c=null;const s=n=>{o.searchParams.set("v",n),location.replace(o)},m=n=>{if(c===n||document.getElementById("newer-version"))return;const e=document.createElement("div"),t=document.createElement("button"),r=document.createElement("button");e.id="newer-version",e.setAttribute("role","status"),e.append("A newer version of the game is out. "),t.textContent="Load it",r.textContent="Later",t.onclick=()=>s(n),r.onclick=()=>{c=n,e.remove()},e.append(t," ",r),document.body.append(e)},i=async n=>{try{const e=await fetch("play/version.json",{cache:"no-store"});if(!e.ok)return;const{build:t}=await e.json();if(t===d)return;n&&performance.now()<l?a!==t&&s(t):m(t)}catch{}};i(!0),document.addEventListener("visibilitychange",()=>{document.hidden||i(!1)})})("39382252c7df5195",5e3);</script>
 <style>
 /* The first paint: a still title card that covers the page until every panel behind it is drawn. */
 .boot{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;background:#1c1712;color:#f1e4c3;font-family:"Ager Serif","Palatino Linotype",Palatino,Georgia,serif;transition:opacity .4s ease}
@@ -103,7 +103,7 @@ body[data-weather="rain"] .weather-veil, body[data-weather="storm"] .weather-vei
     repeating-linear-gradient(98deg, transparent 0 37px, #dfe8ee18 37px 38px, transparent 38px 90px),
     linear-gradient(#55657033, #2b353c44);
   background-size: 300px 300px, 420px 420px, 100% 100%;
-  animation: rain .55s linear infinite;
+  animation: rain .55s steps(8) infinite;
 }
 body[data-weather="storm"] .weather-veil { background-color: #20262c33; }
 body[data-weather="dry"] .weather-veil { opacity: 1; background: linear-gradient(#f3c77a1f, #d9a4410f); }
@@ -111,6 +111,7 @@ body[data-season="winter"] .vignette { background: radial-gradient(ellipse 75% 7
 body[data-season="autumn"] .vignette { background: radial-gradient(ellipse 75% 70% at 50% 52%, #f0a24008 40%, #2a160955 100%); }
 @keyframes rain { to { background-position: -60px 300px, -50px 420px, 0 0; } }
 .reduced-motion .weather-veil { animation: none; }
+body.gl:not(.walk) .weather-veil { display: none; }
 
 /* shared plate */
 .hud, .rail, .scales, .lenses .lens-toggle, .lens-list, .chart-room, .work-tabs, .work-tray, .clock, .placement, .guide, .feed-item, .toast, .finder, .overlay-legend, .hover-card, .tip, .inspector, .keys-card {
@@ -143,7 +144,7 @@ body.photo [data-ui], body.photo #city-landmarks, body.photo .vignette, body.pho
 .ring-fill { fill: none; stroke: var(--good); stroke-width: 3.4; stroke-linecap: round; stroke-dasharray: 0 94.25; transition: stroke-dasharray .6s, stroke .6s; }
 .ring-stat[data-level="fair"] .ring-fill { stroke: var(--fair); }
 .ring-stat[data-level="poor"] .ring-fill { stroke: var(--poor); }
-.ring-stat[data-level="poor"] { animation: pulse 2.2s ease-in-out infinite; }
+.ring-stat[data-level="poor"] { animation: pulse 2.2s steps(4) 6; }
 @keyframes pulse { 50% { box-shadow: inset 0 0 0 2px #c0503a99; } }
 .almanac { display: flex; align-items: center; gap: 10px; height: 50px; padding: 0 10px 0 6px; }
 .almanac:hover { background: #ffffff10; }
@@ -317,8 +318,17 @@ body[data-view="hinterland"] #city-minimap, body[data-view="world"] #city-minima
 .sundial { width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 40% 30%, #4a8acb, #24558a 70%); box-shadow: inset 0 0 0 2px #0004, 0 0 0 3px #c99a4566, 0 6px 16px #0006; transition: transform .15s; }
 .sundial:hover { transform: scale(1.05); }
 .sundial.running { background: radial-gradient(circle at 40% 30%, #5a5146, #2d261f 70%); }
-.sundial:not(.running) { animation: beckon 2.6s ease-in-out infinite; }
-@keyframes beckon { 50% { box-shadow: inset 0 0 0 2px #0004, 0 0 0 6px #6fa3db55, 0 6px 16px #0006; } }
+/* What asks for attention glows by a ring of its own that only fades, in a few steps. A shadow that changes is painted anew sixty
+   times a second: the play button of a paused game kept Chromium's graphics process at work without a pause. */
+.sundial, .fire-alert { position: relative; }
+.sundial::after, .fire-alert::after, #city-landmarks button.enemy::before { content: ""; position: absolute; inset: 0; border-radius: inherit; opacity: 0; pointer-events: none; }
+.sundial::after { box-shadow: 0 0 0 6px #6fa3db55; }
+.fire-alert::after, #city-landmarks button.enemy::before { box-shadow: 0 0 0 4px #ffb15a99, 0 0 28px #ff6a2acc; }
+.sundial:not(.running)::after { animation: glow 2.6s steps(5) 4; }
+.fire-alert::after { animation: glow 1.1s steps(3) infinite; }
+#city-landmarks button.enemy::before { animation: glow 2.2s steps(4) infinite; }
+@keyframes glow { 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sundial::after, .fire-alert::after, #city-landmarks button.enemy::before { animation: none !important; } }
 .speeds { display: flex; gap: 2px; }
 .speeds button { height: 40px; min-width: 30px; padding: 0 6px; display: flex; align-items: center; justify-content: center; gap: 2px; border-radius: 8px; }
 .speeds button i { width: 4px; height: 14px; border-radius: 2px; background: #6c5d4a; }
@@ -341,8 +351,13 @@ body[data-view="hinterland"] #city-minimap, body[data-view="world"] #city-minima
 
 /* ── Map labels ──────────────────────────────────────────────────────── */
 #city-landmarks { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 2; }
-#city-landmarks button { position: absolute; transform: translate(-50%, -100%); width: 42px; height: 42px; display: grid; place-items: center; pointer-events: auto; border-radius: 50%; background: radial-gradient(circle at 40% 30%, #3b2f24, #1f1813); box-shadow: 0 0 0 2px var(--gilt), 0 6px 12px #0006; transition: transform .15s; }
-#city-landmarks button.enemy { background: radial-gradient(circle at 40% 30%, #8e2a1e, #4f1712); box-shadow: 0 0 0 2px #e0b25a, 0 0 14px #8e2a1ecc; animation: fire-pulse 2.2s ease-in-out infinite; }
+/* What moves with the town has a layer of its own: moved on the page's, it had the strip of page beneath it painted anew each time. */
+#city-landmarks button, .town-pin { will-change: transform, translate; }
+/* Each part of the interface over the map has a small layer of its own. Together they were one sheet of the size of the window, and
+   that sheet was blended over every picture of the town. */
+.hud, .rail, .scales, .lenses, #dispatch, #feed, .chart-room, #guide, #goals-card, .works, .clock, #hour-chip { will-change: opacity; }
+#city-landmarks button { position: absolute; left: 0; top: 0; transform: translate(-50%, -100%); width: 42px; height: 42px; display: grid; place-items: center; pointer-events: auto; border-radius: 50%; background: radial-gradient(circle at 40% 30%, #3b2f24, #1f1813); box-shadow: 0 0 0 2px var(--gilt), 0 6px 12px #0006; transition: transform .15s; }
+#city-landmarks button.enemy { background: radial-gradient(circle at 40% 30%, #8e2a1e, #4f1712); box-shadow: 0 0 0 2px #e0b25a, 0 0 14px #8e2a1ecc; }
 #city-landmarks button::after { content: ""; position: absolute; bottom: -9px; left: 50%; width: 2px; height: 9px; margin-left: -1px; background: var(--gilt); }
 #city-landmarks button:hover { transform: translate(-50%, -100%) scale(1.14); }
 .hover-card { position: fixed; z-index: 7; display: flex; align-items: center; gap: 8px; padding: 6px 10px 6px 6px; pointer-events: none; font-size: calc(14px * var(--ts, 1)); }
@@ -983,14 +998,12 @@ dialog.campaign-briefing .briefing-caption { font-size: calc(max(12px, var(--lea
 .province-rules span { margin-right: 10px; }
 .ancient-passage cite .cite-ref { display: block; margin-top: 2px; font-size: .92em; opacity: .8; }
 /* Fire alert: pulses until every blaze is out */
-.fire-alert { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; flex: none; margin-left: 10px; padding: 6px 14px 6px 8px; border-radius: 999px; border: 0; background: linear-gradient(#d2461f, #9b2a12); color: #fff3df; font: 600 calc(15px * var(--ts, 1)) var(--display); box-shadow: 0 0 0 2px #ffb15a66, 0 0 18px #ff6a2a88; cursor: pointer; animation: fire-pulse 1.1s ease-in-out infinite; }
+.fire-alert { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; flex: none; margin-left: 10px; padding: 6px 14px 6px 8px; border-radius: 999px; border: 0; background: linear-gradient(#d2461f, #9b2a12); color: #fff3df; font: 600 calc(15px * var(--ts, 1)) var(--display); box-shadow: 0 0 0 2px #ffb15a66, 0 0 18px #ff6a2a88; cursor: pointer; }
 .fire-alert .ico g { stroke: #fff3df; }
-.office-alert { background: linear-gradient(#5d5a66, #3c3945); animation: none; }
+.office-alert { background: linear-gradient(#5d5a66, #3c3945); } .office-alert::after { animation: none; }
 .office-alert.held { background: linear-gradient(#6b5a2e, #4a3c1c); }
 .tray-note { flex: 0 0 150px; align-self: center; margin: 0; padding: 10px 12px; border-radius: 10px; background: #f4e9cd; color: #6e2219; font-size: .85rem; line-height: 1.35; }
-.war-alert { background: linear-gradient(#7c2a22, #4f1712); box-shadow: 0 0 0 2px #e0b25a66, 0 0 14px #8e2a1e88; animation-duration: 2.2s; }
-@keyframes fire-pulse { 50% { box-shadow: 0 0 0 4px #ffb15a99, 0 0 28px #ff6a2acc; } }
-@media (prefers-reduced-motion: reduce) { .fire-alert { animation: none; } }
+.war-alert { background: linear-gradient(#7c2a22, #4f1712); box-shadow: 0 0 0 2px #e0b25a66, 0 0 14px #8e2a1e88; } .war-alert::after { animation-duration: 2.2s; }
 /* Next deed: icon, name, and a gilt progress line */
 .deed-chip { display: grid; grid-template-columns: 30px auto; grid-template-rows: auto 3px; column-gap: 8px; align-items: center; margin-left: 10px; padding: 5px 12px 5px 8px; border-radius: 12px; border: 0; background: #ffffff10; color: var(--ink-on-dark, #f3e7c9); text-align: left; cursor: pointer; max-width: 230px; }
 .deed-chip i { grid-row: span 2; display: grid; place-items: center; }
@@ -1250,6 +1263,7 @@ dialog.campaign-briefing.founding { padding-bottom: 0; }
 .mix-listen .sample-key { display:inline-flex; align-items:center; justify-content:center; gap:4px; background:#fffaf0; color:var(--ink); border:1px solid #d5c6a5; border-radius:10px; min-height:44px; padding:6px 12px; font-weight:600; }
 .mix-listen .sample-key:enabled:hover { border-color:var(--gilt); background:#fff3d6; }
 .mix-listen .sample-key:disabled { background:#e2d5bb; color:#64543c; border-color:#c3b294; opacity:1; }
+.slow-hint { display:flex; gap:10px; align-items:center; margin:10px 4px; color:#7a2f1c; font-size: calc(14px * var(--ts, 1)); }
 .mix-section .mix-hint { margin:6px 4px 0; color:#604c30; font-size: calc(13px * var(--ts, 1)); }
 @media (max-width:480px) {
  .mix-section { padding:9px; }
@@ -3844,6 +3858,6 @@ addEventListener('error',function(){var b=document.getElementById('boot');if(!b|
  <div id="palette" class="palette" hidden><div class="palette-card"><input id="palette-input" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" type="search" placeholder="Find a register, a view or a work…" aria-label="Find anything" autocomplete="off"><ul id="palette-list" role="listbox"></ul></div></div>
  <input id="import-file" type="file" accept=".rsave,.rreplay,.rworld,.robject,.json" hidden>
 </div>
-<script defer src="play/4bab742908313d05.js"></script>
+<script defer src="play/39382252c7df5195.js"></script>
 </body>
 </html>
