@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { countryLife, sailsOut } from '../src/country-life.js';
 import { outerRoads } from '../src/country-land.js';
-import { shapeLand } from '../src/landform.js';
+import { loadLandform, shapeLand } from '../src/landform.js';
 import { startCampaign } from '../tools/start-campaign.mjs';
 
 const places = mesh => Array.from({ length: mesh.count }, (_, i) => mesh.instanceMatrix.array.slice(i * 16, i * 16 + 16)).filter(m => Math.hypot(m[0], m[1], m[2]) > .01).map(m => [m[12], m[13], m[14]]);
@@ -13,4 +13,7 @@ test('ships are out in the sailing year and in no storm, and never on land; the 
   const heads = d => { w.day = d; life.update(1, w); return life.counts().abroad; }; assert.ok(heads(8 * 14) > heads(8 * 14 + 1));
   life.update(1, w, 1); assert.equal(places(carts).length + places(walkers).length, 0); life.dispose();
 });
-test('a town without a sea has no ships', () => { const w = startCampaign('alba-fucens-303', { seed: 240 }), land = shapeLand(w); if (!land.coastal) assert.equal(countryLife(w, land, outerRoads(w, land)).counts().sailing, 0); });
+test('a lake has fishermen, one to a stretch of deep water, and no merchantmen, on every level of detail', async () => {
+  const w = startCampaign('alba-fucens-303', { seed: 240 }); await loadLandform(w.geography); const land = shapeLand(w); w.day = 107;
+  for (const rich of [true, false]) { const life = countryLife(w, land, outerRoads(w, land), { rich }), [boats] = life.group.children; life.update(40, w); const { sailing, fishing } = life.counts(); assert.equal(sailing, 0); assert.ok(fishing > 0 && fishing <= 4 && boats.count === fishing); life.dispose(); }
+});

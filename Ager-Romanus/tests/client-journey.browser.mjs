@@ -60,7 +60,7 @@ try{
  });
  await check('integrated editor outer parcel pointer painting export and Play this world',async()=>{
   await (await advancedControl(page,'[data-panel="editor"]')).click();assert.equal(await page.locator('[data-editor-tile]').count(),9216);await page.locator('[data-editor-brush="terrain"]').selectOption('forest');await page.locator('[data-editor-tile="9215"]').click();assert.equal(await page.evaluate(()=>__AGER__.hash()),original);
-  const download=page.waitForEvent('download');await page.locator('[data-editor-action="export"]').click();const d=await download;await d.saveAs(out+'/authored.rworld');await page.locator('[data-editor-action="play"]').click();const w=await page.evaluate(()=>__AGER__.snapshot());assert.equal(w.map.width,96);assert.equal(w.map.tiles[9215].terrain,'forest');return {width:w.map.width,outer:w.map.tiles[9215],download:d.suggestedFilename()};
+  const download=page.waitForEvent('download');await page.locator('[data-editor-action="export"]').click();const d=await download;await d.saveAs(out+'/authored.rworld');await page.locator('[data-editor-action="play"]').click();await page.waitForFunction(()=>__AGER__.snapshot().map.tiles[9215].terrain==='forest');const w=await page.evaluate(()=>__AGER__.snapshot());assert.equal(w.map.width,96);assert.equal(w.map.tiles[9215].terrain,'forest');return {width:w.map.width,outer:w.map.tiles[9215],download:d.suggestedFilename()};
  });
  await check('legacy 28 save imported through real controller unchanged',async()=>{
   const fixture=await page.evaluate(async()=>{const {createWorld,saveWorld,stateHash}=await import('/src/sim.js');const w=createWorld(240);return {text:saveWorld(w),hash:stateHash(w)};});

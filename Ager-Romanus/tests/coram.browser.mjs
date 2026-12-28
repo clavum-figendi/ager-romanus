@@ -1,5 +1,5 @@
 // Months of a town in person: the days run, whoever has something to ask stands before you, is answered, and the days run on.
-// Also: the knock on the map opens the same scene, Escape leaves it with nothing changed, and no canvas is left behind.
+// Also: his face on the map, or the knock where he is out of sight, opens the same scene, Escape leaves it with nothing changed, and no canvas is left behind.
 import assert from 'node:assert/strict'; import { chromium } from 'playwright';
 const towns = (process.env.CORAM_TOWNS || 'cosa-218,tarraco-218,colony').split(','), days = Number(process.env.CORAM_DAYS || 60), browser = await chromium.launch();
 try {
@@ -10,7 +10,7 @@ try {
     await page.evaluate(id => { const s = document.querySelector('#scenario'); s.value = id; s.dispatchEvent(new Event('change', { bubbles: true })); document.querySelector('[data-action="new"]').click(); }, town);
     await page.waitForFunction(() => document.querySelector('#welcome').hidden && __AGER__.snapshot(), null, { timeout: 90000 }); await page.waitForTimeout(1500); await page.keyboard.press('Escape');
     const settled = () => page.waitForFunction(() => window.__AGER_CORAM__ && !['enter'].includes(__AGER_CORAM__.stage), null, { timeout: 60000 });
-    assert.ok(await page.locator('#knock').isVisible(), `${town}: somebody knocks`); const hash = await page.evaluate(() => __AGER__.hash()); await page.locator('#knock').click(); await settled(); await page.keyboard.press('Escape'); await page.waitForFunction(() => !window.__AGER_CORAM__); assert.equal(await page.evaluate(() => __AGER__.hash()), hash, 'nothing was changed by listening'); assert.equal(await page.locator('.coram').count(), 0);
+    const face = page.locator('#knock:not([hidden]), #matter-marks [data-matter]:not([hidden])').first(); await face.waitFor({ timeout: 90000 }); const hash = await page.evaluate(() => __AGER__.hash()); await face.evaluate(b => b.click()); await settled(); await page.keyboard.press('Escape'); await page.waitForFunction(() => !window.__AGER_CORAM__); assert.equal(await page.evaluate(() => __AGER__.hash()), hash, 'nothing was changed by listening'); assert.equal(await page.locator('.coram').count(), 0);
     const seen = new Set(); let answers = 0; const start = Date.now();
     while (Date.now() - start < 200000) {
       const now = await page.evaluate(() => {

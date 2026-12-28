@@ -42,7 +42,10 @@ export async function selectOverlay(page, overlay) {
  await page.locator(`[data-overlay="${overlay}"]`).click();
 }
 
+/** Until the first picture of the town, a plan of its lots lies over the map. */
+export const townDrawn = page => page.waitForFunction(() => !document.querySelector('#opening-vista'), null, { timeout: 180000 });
 export async function visiblePublicLot(page){
+ await townDrawn(page);
  return page.evaluate(()=>{
   // Surveyed towns do not sit at the middle of their sheet: look round the forum, nearest lot first, and bring one
   // into view if the opening camera shows none.

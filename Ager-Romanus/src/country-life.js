@@ -1,11 +1,13 @@
 // What moves in the country beyond the map: people and ox carts on the roads, fishing boats, and in the sailing year the
 // ships that go by. Ships keep to the season of the rules (10 March to 10 November, Vegetius 4.39), few at its beginning and
-// its end; on market days the roads fill towards the town. Presentation only: none of them carries anything that is counted.
+// its end; an inland lake has only its fishermen. On market days the roads fill towards the town. Presentation only: none of
+// them carries anything that is counted.
 import * as THREE from 'three';
 import { NUNDINAE } from './civil-calendar.js';
 import { painted } from './country-land.js';
 import { openSea } from './logistics.js';
 import { clamp, noise, skyOf } from './scene-model.js';
+import { townOf } from './towns.js';
 
 const DEEP = -.2, FISHERS = 4, WAY = 170, TAU = Math.PI * 2;
 const PITCH = [.075, .05, .03], WALE = [.42, .2, .08], DECK = [.42, .3, .18], WOOD = [.2, .12, .06], LINEN = [.82, .76, .6], SEAM = [.7, .63, .47], HIDE = [.42, .24, .12], PALE = [.6, .52, .4], WOOL = [[.62, .5, .36], [.7, .66, .56], [.36, .16, .09]], SKIN = [.5, .27, .16];
@@ -66,21 +68,21 @@ export function sailsOut(world) {
 }
 
 export function countryLife(world, land, roads, { rich = true } = {}) {
-  const ways = roads.map(line => paced(line, land)).filter(w => w.length > 12), loops = lanes(land, rich ? 16 : 9), crowd = ways.length ? rich ? 44 : 22 : 0;
+  const ways = roads.map(line => paced(line, land)).filter(w => w.length > 12), loops = lanes(land, rich ? 16 : 9), boats = Math.min(FISHERS, loops.length), tall = townOf(world.options.scenario)?.coastal === false ? 0 : loops.length, crowd = ways.length ? rich ? 44 : 22 : 0;
   // Drawn after the roads, whose soft edges are laid over the ground and would else be laid over the carts as well.
   const material = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true }), group = new THREE.Group(), d = new THREE.Object3D(); group.name = 'country/life';
   const many = (shape, count) => { if (!count) return null; const mesh = new THREE.InstancedMesh(shape(), material, count); mesh.name = 'country/life'; mesh.frustumCulled = false; mesh.renderOrder = 2; mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); group.add(mesh); return mesh; };
-  const ships = many(shipShape, loops.length && loops.length + FISHERS), carts = many(cartShape, Math.ceil(crowd / 3)), walkers = many(walkerShape, crowd - Math.ceil(crowd / 3));
+  const ships = many(shipShape, tall + boats), carts = many(cartShape, Math.ceil(crowd / 3)), walkers = many(walkerShape, crowd - Math.ceil(crowd / 3));
   let day = null, sailing = 0, fishing = 0, abroad = 0, inbound = .5;
   const put = (mesh, i, size) => { d.scale.setScalar(size); d.updateMatrix(); mesh.setMatrixAt(i, d.matrix); };
   return {
     group,
     /** `time` is the clock of the figures, `night` how dark it is (0 to 1). */
     update(time, world, night = 0) {
-      if (world.day !== day) { day = world.day; const market = day % NUNDINAE === 0, sky = skyOf(world); sailing = Math.round(sailsOut(world) * loops.length); fishing = sky === 'storm' ? 0 : Math.min(FISHERS, loops.length); abroad = crowd * (market ? 1 : .45) * (sky === 'storm' ? .2 : sky === 'rain' ? .6 : 1); inbound = market ? .78 : .5; }
+      if (world.day !== day) { day = world.day; const market = day % NUNDINAE === 0, sky = skyOf(world); sailing = Math.round(sailsOut(world) * tall); fishing = sky === 'storm' ? 0 : boats; abroad = crowd * (market ? 1 : .45) * (sky === 'storm' ? .2 : sky === 'rain' ? .6 : 1); inbound = market ? .78 : .5; }
       if (ships) {
         for (let i = 0; i < ships.count; i++) {
-          const fisher = i >= loops.length, lane = loops[fisher ? i - loops.length : i], out = fisher ? i - loops.length < fishing : i < sailing, share = fisher ? .3 : 1, long = lane.long * share, p = noise(i, 411) * TAU + lane.way * time * (fisher ? .1 : .5) / long;
+          const fisher = i >= tall, lane = loops[fisher ? i - tall : i], out = fisher ? i - tall < fishing : i < sailing, share = fisher ? .3 : 1, long = lane.long * share, p = noise(i, 411) * TAU + lane.way * time * (fisher ? .1 : .5) / long;
           const along = Math.cos(p) * long, aside = Math.sin(p) * lane.broad, x = lane.x + lane.u[0] * along - lane.u[1] * aside, z = lane.z + lane.u[1] * along + lane.u[0] * aside, da = -Math.sin(p) * long * lane.way, db = Math.cos(p) * lane.broad * lane.way;
           d.position.set(x, -.02 + .012 * Math.sin(time * 1.3 + i), z); d.rotation.set(.02 * Math.sin(time * 1.1 + i), Math.atan2(lane.u[0] * da - lane.u[1] * db, lane.u[1] * da + lane.u[0] * db), .03 * Math.sin(time * .9 + i * 2)); put(ships, i, out ? fisher ? .42 : .85 + .4 * noise(i, 412) : 0);
         }
