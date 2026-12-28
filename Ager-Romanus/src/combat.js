@@ -33,6 +33,7 @@ export function groundOf(map, place, roleOf, open = []) {
 
 export function near(g, x, y, fit = () => true) { let cx = Math.floor(x / CELL), cy = Math.floor(y / CELL); for (let r = 0; r < 12; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue; const X = cx + dx, Y = cy + dy; if (X >= 0 && Y >= 0 && X < g.W && Y < g.H && g.kind[Y * g.W + X] === FREE && fit(Y * g.W + X)) return [X * CELL + 25, Y * CELL + 25]; } return [x, y]; }
 
+import {moduleOf} from './engine.js';
 import bytes from './wasm/combat.js';
 // The worker, the page and a second simultaneous battle each get independent
 // linear memory. Compile once, lazily, and allow reuse until the next collection.
@@ -48,7 +49,7 @@ function acquire() {
   const cached = spare?.deref();
   spare = null;
   if (cached) return cached;
-  module ??= new WebAssembly.Module(Uint8Array.fromBase64 ? Uint8Array.fromBase64(bytes) : Uint8Array.from(atob(bytes), c => c.charCodeAt(0)));
+  module ??= moduleOf(bytes);
   return new WebAssembly.Instance(module).exports;
 }
 // Words: dimensions, gate count, plane offset, gates, then plan or goals.

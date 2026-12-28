@@ -1,7 +1,8 @@
 // Server only. Tokens stay on the host. The Wasm clock calls into the current
 // authority synchronously, including during a replay on a different server.
+import {moduleOf} from './engine.js';
 import bytes from './wasm/region.js';
-const module=new WebAssembly.Module(Buffer.from(bytes,'base64'));
+const module=moduleOf(bytes);
 let active;
 const region={};
 for(const {name} of WebAssembly.Module.imports(module))region[name]=(...args)=>active[name](...args);

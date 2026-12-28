@@ -1,12 +1,7 @@
+import {engineOf} from './engine.js';
 import bytes from './wasm/labor.js';
 let engine, field;
-function core(){
- if(!engine){
-  const data=Uint8Array.fromBase64?Uint8Array.fromBase64(bytes):Uint8Array.from(atob(bytes),c=>c.charCodeAt(0));
-  engine=new WebAssembly.Instance(new WebAssembly.Module(data)).exports;
- }
- return engine;
-}
+const core=()=>engine??=engineOf(bytes);
 function scratch(x){
  if(field?.buffer!==x.memory.buffer)field=new Float64Array(x.memory.buffer,x.field(),10);
  return field;

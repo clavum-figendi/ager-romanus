@@ -6,7 +6,7 @@ import {provincialAccounts,provincialShare,targetedRelief,budgetLine,fiscalOutlo
 import { priority, priorityLabels, roomAdvice } from './town-feedback.js';
 import { headline } from './street-news.js';
 import { settlersHTML } from './first-year-ui.js';
-import {escapeHTML as e,number as n,dateLabel as calendarDate,dayLabel,foodSummary,CATEGORY_LABELS,prose,whereabouts} from './view.js';
+import {escapeHTML as e,number as n,dateLabel as calendarDate,dayLabel,CATEGORY_LABELS,prose,whereabouts} from './view.js';
 import {regionPanel,resourcePanel} from './logistics-ui.js';
 import {getContent} from './content.js';
 import {shut} from './ask-instead.js';

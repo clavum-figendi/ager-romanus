@@ -4,7 +4,7 @@
 // season (149), the yield of a flock (150), and the working of oil (64-67). Quantities and prices are game values.
 import { tally } from '../number-words.js';
 import { roll } from '../kernel.js';
-import { HOUSE, YEAR, fit, nameOf, personOf, you } from './state.js';
+import { HOUSE, YEAR, fit, personOf, you } from './state.js';
 import { changeTie, feeling, owe, tie } from './people.js';
 
 /** Days of the farmer's year, counted from 1 March: shearing, the sale of last year's wine and oil, the vintage, the pasture let, the olives, the dear months. */

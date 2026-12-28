@@ -1,8 +1,7 @@
 import {occupiedOrAll} from './built.js';
-import { civicEngine } from './civic-engine.js';
+import { bound } from './civic-engine.js';
 // How far a house is from bread and water by the streets it really has: slopes, crossings and gates counted, blocks and
 // marsh walked round. One bounded search from all the sources at once, kept until a day passes or an order is given.
-import { paths } from './water-service.js';
 import { neighbours } from './quarter.js';
 import { getBuildings } from './content.js';
 
@@ -15,11 +14,8 @@ function reach(w, key, sources) {
   const stamp = mark(w), known = kept.get(w.map);
   const table = known?.stamp === stamp ? known : { stamp, at: new Map() }; if (table !== known) kept.set(w.map, table);
   if (!table.at.has(key)) {
-    const engine = civicEngine(w);
-    if (engine) {
-      const field = engine.distances(w.map, sources, LIMIT);
-      table.at.set(key, { get: id => field[id] === 255 ? undefined : field[id] });
-    } else table.at.set(key, paths(w.map, sources, LIMIT).cost);
+    const field = bound(w, engine => engine.distances(w.map, sources, LIMIT));
+    table.at.set(key, { get: id => field[id] === 255 ? undefined : field[id] });
   }
   return table.at.get(key);
 }

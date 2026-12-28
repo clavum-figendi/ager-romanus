@@ -1,8 +1,8 @@
 // What belongs to one town and to nobody else: Cosa on its hill without a spring, the base at Tarraco beside the people of
 // Kese, the river mouth at Ostia. Each can come back, changed by what was done about it the first time. The source line
 // says what is recorded and what is made up. The other towns have theirs in matters-elsewhere.js and matters-provinces.js.
-import { fit, you } from './state.js';
-import { give, mood, o, patron, rome, service, stock, town } from './kit.js';
+import { fit } from './state.js';
+import { give, mood, o, patron, rome, service, stock } from './kit.js';
 import { seen } from './renown.js';
 import { tale } from './tales.js';
 import { ELSEWHERE } from './matters-elsewhere.js';

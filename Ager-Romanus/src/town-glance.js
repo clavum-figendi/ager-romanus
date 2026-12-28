@@ -10,7 +10,7 @@ import {personPortrait} from './city-sprites.js';
 import {townOf} from './towns.js';
 import {standing} from './lessons.js';
 import {civil, civilYear, yearLabel} from './civil-calendar.js';
-import {holdersOf, phaseOf, officeDef, officesOf, titleIn, titleOf, personOf, HOUSE} from './polity/state.js';
+import {holdersOf,phaseOf,officeDef,officesOf,titleIn,personOf,HOUSE} from './polity/state.js';
 import {nextPoll} from './polity/government.js';
 
 const MONTH = 30, KEEP = 48;

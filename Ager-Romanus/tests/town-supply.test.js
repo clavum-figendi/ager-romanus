@@ -9,7 +9,6 @@ import { cityDiagnostics } from '../src/city-ui.js';
 import { foodSummary } from '../src/food-summary.js';
 import { townSupply, supplyFault } from '../src/town-supply.js';
 import { removalWarning, supplyPanel } from '../src/town-supply-ui.js';
-import { loadRustCore } from '../src/wasm-core.js';
 import { scenarios, startCampaign } from './helpers/free-town.mjs';
 
 const raze = (w, wanted, order = c => command(w, c)) => { for (const t of w.map.tiles) for (let i = 0; i < 2; i++) { const kind = removableWork(w, t); if (kind && wanted(kind)) order({ type: 'demolish', tile: t.id }); } return w; };
@@ -80,20 +79,6 @@ test('the council hears a new dispute every four months for the whole term', () 
   assert.ok(homes.length >= 9 && new Set(homes).size <= 6, `the same households return: ${homes.length} times, ${new Set(homes).size} homes`);
   assert.equal(docketCase({ ...w, day: 60 }, []), null);
   assert.equal(new Set(DOCKET_SITES).size, DOCKET_SITES.length);
-});
-
-test('both engines agree on a town cut off from its fields', async () => {
-  const core = await loadRustCore(readFileSync(new URL('../src/wasm/ager_core.wasm', import.meta.url)));
-  for (const scenario of ['colony', 'cosa-218', 'sicily-agyrium']) {
-    const { civicRevision: _civic, ...options } = startCampaign(scenario).options, content = startCampaign(scenario).content;
-    const js = createWorld(240, { ...options, content }), rust = core.createWorld(240, { ...options, content });
-    assert.equal(rust.stateHash(), stateHash(js), `${scenario}: opening`);
-    for (const kinds of [['market'], ['granary', 'road'], ['well']]) {
-      raze(js, k => kinds.includes(k), c => { if (command(js, c).ok) assert.ok(rust.command(c).ok); });
-      for (let m = 0; m < 5; m++) { advance(js, 30); rust.advance(30); }
-      assert.equal(rust.stateHash(), stateHash(js), `${scenario}: without ${kinds}`);
-    }
-  }
 });
 
 test('the quarterly disputes are painted, announced on the goals card and answered for by grown men', async () => {

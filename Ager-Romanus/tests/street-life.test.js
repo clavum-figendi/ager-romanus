@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {streetSites, streetMesh, footingTexture} from '../src/street-detail.js';
 import {streetPlan} from '../src/town-streets.js';
-import {headGeometry} from '../src/portrait-mesh.js';
+import {headGeometry} from '../src/stage/face-mesh.js';
 import {streetHair} from '../src/stage/heads.js';
 import {STREET_MEDIA} from '../src/street-media.js';
 import {CLIPS} from '../src/city-sounds.js';

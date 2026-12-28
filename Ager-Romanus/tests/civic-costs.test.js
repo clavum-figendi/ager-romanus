@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {VECTORS,runVector} from '../tools/conformance.mjs';
+import {plainTown} from './helpers/plain-town.mjs';
 import {createWorld,command,advance,saveWorld,loadWorld,validateWorld,stateHash,exportReplay,playReplay} from '../src/sim.js';
 import {exportWorld,loadWorldPackage} from '../src/portable.js';
 import {flowSnapshot,flowReport} from '../src/flows.js';
@@ -8,8 +8,7 @@ import {petitionChoices} from '../src/petition-ui.js';
 import {panelContent} from '../src/panels.js';
 import {residentUpkeep,monthlyUpkeep,expiryTerms} from '../src/civic-costs.js';
 
-const vector=VECTORS.find(v=>v.id==='upkeep-ostia');
-function start() { return runVector(vector,{months:0}).world; }
+const start=()=>plainTown('colony','upkeep-v1');
 
 test('released v6 towns retain their ledger, monthly bill and independent replay',()=>{
   const w=start(), options={...w.options,content:w.content};

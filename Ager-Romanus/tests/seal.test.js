@@ -1,8 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { startCampaign, scenarios } from '../tools/start-campaign.mjs';
-import { advance, advanceCivic, applyCommand, command, exportReplay, loadWorld, playReplay, saveWorld, stateHash, validateCommand, validateWorld } from '../src/sim.js';
-import { loadCivicCore, rustAdvance, rustCommand } from '../src/wasm-core.js';
+import { advance, command, exportReplay, loadWorld, playReplay, saveWorld, stateHash, validateCommand, validateWorld } from '../src/sim.js';
 import { CHARTERS, yearsOf } from '../src/founding.js';
 import { TOWNS } from '../src/towns.js';
 import { freeParts, book } from '../src/polity/desk.js';
@@ -134,33 +133,26 @@ test('malformed, repeat, out of time, stale, away and over-budget orders cannot 
   assert.equal(validateCommand(broke, order('pass')).ok, true);
 });
 
-test('save, reload, replay and both civic clocks agree, even on the last day of a market', async () => {
-  const js = town(1), wasm = structuredClone(js), core = await loadCivicCore();
-  function run(days) { advanceCivic(js, days); rustAdvance(core, wasm, days); }
-  function both(c) {
-    const r = applyCommand(js, c);
-    assert.ok(r.ok);
-    assert.deepEqual(rustCommand(core, wasm, c), r);
-  }
+test('save, reload and replay agree, even on the last day of a market', () => {
+  const w = town(1), run = days => advance(w, days), give = c => assert.ok(command(w, c).ok);
   run(7);
-  both(order('ask'));
-  assert.deepEqual(sealView(saved(js)), sealView(js));
-  both(order('trust'));
-  const pending = saved(js);
+  give(order('ask'));
+  assert.deepEqual(sealView(saved(w)), sealView(w));
+  give(order('trust'));
+  const pending = saved(w);
   run(1); advance(pending);
-  assert.equal(stateHash(pending), stateHash(js));
-  const result = sealView(js);
-  assert.deepEqual(sealPhase(js), { id: 1, phase: 'offer', due: 15 });
+  assert.equal(stateHash(pending), stateHash(w));
+  const result = sealView(w);
+  assert.deepEqual(sealPhase(w), { id: 1, phase: 'offer', due: 15 });
   assert.equal(result.record[0].id, 0);
   assert.equal(result.record[0].day, 8);
   assert.equal(result.record[0].net, 10);
-  both(order('test', 1));
-  assert.deepEqual(sealView(js).record, result.record);
+  give(order('test', 1));
+  assert.deepEqual(sealView(w).record, result.record);
   run(1);
-  assert.deepEqual(sealView(js).record.map(r => r.id), [1, 0]);
-  assert.equal(stateHash(wasm), stateHash(js));
-  assert.equal(stateHash(saved(js)), stateHash(js));
-  assert.equal(stateHash(playReplay(exportReplay(js))), stateHash(js));
+  assert.deepEqual(sealView(w).record.map(r => r.id), [1, 0]);
+  assert.equal(stateHash(saved(w)), stateHash(w));
+  assert.equal(stateHash(playReplay(exportReplay(w))), stateHash(w));
 });
 
 test('twelve distinct goods in a circuit, a bounded book, and a merchant’s edge', () => {

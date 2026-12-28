@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
 import {openOffline} from './helpers/offline.mjs';
-import {VECTORS,runVector} from '../tools/conformance.mjs';
-import {saveWorld,stateHash,command,playReplay,exportReplay} from '../src/sim.js';
+import {plainTown} from './helpers/plain-town.mjs';
+import {advance,saveWorld,stateHash,command,playReplay,exportReplay} from '../src/sim.js';
 import {budgetLine} from '../src/civic-costs.js';
 
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});
@@ -15,7 +15,7 @@ try {
   await page.addInitScript(()=>localStorage.setItem('ager-romanus.settings.v1',
     JSON.stringify({guide:false,audio:false,graphicsQuality:'canvas'})));
   await openOffline(page,pathToFileURL(resolve('dist/Ager Romanus.html')).href);
-  const {world}=runVector(VECTORS.find(v=>v.id==='upkeep-ostia'),{months:4});
+  const world=advance(plainTown('colony','upkeep-v1'),120);
   const initial=stateHash(world);
   await page.locator('#import-file').setInputFiles({
     name:'town.rsave',mimeType:'application/json',buffer:Buffer.from(saveWorld(world))

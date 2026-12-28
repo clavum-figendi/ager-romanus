@@ -10,7 +10,8 @@ import { temple, life } from '../building-ways.js';
 import { CLOTHS, bodyFor, dressFor } from '../local-life.js';
 import { Poses, bodyMaterial, troop, part } from './sculpt.js';
 import { bodyRig, person, choreography, CLIPS } from './creatures.js';
-import { headGeometry, faceMap } from '../portrait-mesh.js';
+import { faceMap } from '../portrait-mesh.js';
+import { headGeometry } from './face-mesh.js';
 
 const MOVES = ['stand', 'listen', 'clap', 'cheer', 'acclaim', 'fist', 'scorn', 'walk', 'sermo', 'contentio', 'amplificatio'];
 const seeded = seed => () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };

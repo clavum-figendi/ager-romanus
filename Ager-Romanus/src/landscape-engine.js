@@ -1,13 +1,10 @@
 import {randomPrefix} from './kernel.js';
+import {moduleOf} from './engine.js';
 import bytes from './wasm/landscape.js';
 import {lookFor} from './place-look.js';
 let engine,compiled;
 function instance(){
-  if(!compiled){
-    const data=Uint8Array.fromBase64?Uint8Array.fromBase64(bytes):Uint8Array.from(atob(bytes),c=>c.charCodeAt(0));
-    compiled=new WebAssembly.Module(data);
-  }
-  return new WebAssembly.Instance(compiled).exports;
+  return new WebAssembly.Instance(compiled??=moduleOf(bytes)).exports;
 }
 function core(){
   return engine??=instance();

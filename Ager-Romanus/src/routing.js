@@ -1,5 +1,6 @@
-// Packed host boundary for rust/ager-core/src/routing.rs. Only read parcels
+// Packed host boundary for rust/src/routing.rs. Only read parcels
 // actually visited by a search, especially when examining delivery addresses.
+import {engineOf} from './engine.js';
 import bytes from './wasm/routing.js';
 let engine, tiles, loaded;
 const types = {road:1, river:2, sea:4};
@@ -9,13 +10,7 @@ function parcel(id) {
     | (t.building?8:0) | (kind==='housing'?16:0) | (kind==='wall'?32:0)
     | (t.owner==='public'?64:0) | (t.estateId!==undefined?128:0);
 }
-function core() {
-  if(!engine){
-    const code=Uint8Array.fromBase64 ? Uint8Array.fromBase64(bytes) : Uint8Array.from(atob(bytes),c=>c.charCodeAt(0));
-    engine=new WebAssembly.Instance(new WebAssembly.Module(code),{map:{parcel}}).exports;
-  }
-  return engine;
-}
+const core=()=>engine??=engineOf(bytes,{map:{parcel}});
 export const ROADS=0, PAVE=1, PATROL=2, BEAT=3, CARRY=4;
 export function search(map,mode,starts,targets=[],limit=0){
   const x=core(), n=starts.length+targets.length;

@@ -84,6 +84,8 @@ export function sceneOf(w, c) {
 }
 /** Those who wait for your answer, the most pressing first. */
 export const waiting = w => openCases(w).filter(c => isYours(w, c)).sort((a, b) => (view(w, b)?.grave ? 1 : 0) - (view(w, a)?.grave ? 1 : 0) || a.due - b.due || a.id.localeCompare(b.id));
+/** Those who wait in your atrium when you are within doors there, each with the matter he comes about. */
+export const atDoor = (w, n = 4) => waiting(w).flatMap(c => { const who = placeOf(w, c) === 'atrium' && speaker(w, c); return who ? [{ ...guiseOf(w, who.p), matter: c.id, text: view(w, c).title }] : []; }).slice(0, n);
 /** The rest of the morning's callers, who sit on the bench by the door until they are called: at most `n` faces. */
 export const bench = (w, but, n = 4) => waiting(w).filter(c => c.id !== but).map(c => speaker(w, c)?.p).filter((p, i, all) => p && all.indexOf(p) === i).slice(0, n).map(p => guiseOf(w, p));
 /** Townspeople who happen to stand about a public place. Chosen by the matter, so that they are the same when it is opened again. */

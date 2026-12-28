@@ -22,7 +22,7 @@ import { harbourOf } from '../seaways.js';
 import { PURPOSES } from './purposes.js';
 import { dispute, disputeToday } from '../street-business.js';
 import { rememberHearing, testimony } from '../residents.js';
-import { any, doy, give, inYear, mood, o, often, on, patron, pick, rome, seldom, service, town, who, year } from './kit.js';
+import { doy, give, inYear, mood, o, often, on, patron, pick, rome, seldom, service, town, who, year } from './kit.js';
 import { HOUSE_MATTERS } from './matters-house.js';
 import { WORLD_MATTERS } from './matters-world.js';
 import { RAID_MATTERS } from './raids.js';

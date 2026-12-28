@@ -1,5 +1,5 @@
 import { economy } from '../economy-engine.js';
-import { civicEngine } from '../civic-engine.js';
+import { rulesOf } from '../civic-engine.js';
 // The desk: matters with one owner each, the people you leave them to, and the hours of a day. Whatever is not yours
 // belongs to somebody, and he settles it whether you look at it or not.
 import { tally } from '../number-words.js';
@@ -38,11 +38,7 @@ function occupied(w, person, day) {
 /** Four bits for the four parts of the day. Longer acts need consecutive whole days. */
 export function slot(w, person, day, parts) {
   if (parts > DAY) { for (let left = parts, d = day; left > 0; left -= DAY, d++) if (occupied(w, person, d)) return -1; return 0; }
-  const busy = occupied(w,person,day), rules = civicEngine(w)?.rules;
-  if (rules) return rules.civic_slot(busy,parts);
-  const mask = (1 << parts) - 1;
-  for (let p = 0; p + parts <= DAY; p++) if (!(busy & (mask << p))) return p;
-  return -1;
+  return rulesOf(w).civic_slot(occupied(w, person, day), parts);
 }
 export function freeParts(w, person = you(w), day = w.day) {
   let n = DAY;
@@ -156,10 +152,9 @@ const petitionLean = (w, d, id, interest, ctx) => { const x = ctx.choice(d.kind,
 function weigh(w, c, o, person, ctx) {
   const p = personOf(w, person), word = c.word?.option === o.id ? c.word.force : 0, body = !p, judges = body ? councillors(w).slice(0, 12) : [p]; let sum = 0;
   for (const j of judges) sum += c.kind === 'petition' ? petitionLean(w, petitionOf(w, c), o.id, j.interest, ctx) * 2 : (o.leans[j.interest] ?? 0) + (o.fair ?? 0) * (j.traits.includes('greedy') ? -8 : j.traits.includes('honest') ? 10 : 4);
-  const price = o.weight ?? o.coins ?? 0, cost = price > 0 ? Math.trunc(price * 10 / Math.max(120, w.treasury)) : 0, trust = body ? 8 : Math.trunc(tie(p, HOUSE) / 8);
+  const price = o.weight ?? o.coins ?? 0, trust = body ? 8 : Math.trunc(tie(p, HOUSE) / 8);
   const draw = roll(w, `lean-${c.id}-${c.step}`, o.id, 9);
-  return civicEngine(w)?.rules.civic_case_weight(sum, judges.length, price, w.treasury, word, trust, draw)
-    ?? (Math.trunc(sum / judges.length) - cost + (word ? word + trust : 0) + draw);
+  return rulesOf(w).civic_case_weight(sum, judges.length, price, w.treasury, word, trust, draw);
 }
 function optionIssue(w, c, id, ctx) {
   if (c.kind === 'petition') { const d = petitionOf(w, c); return !d ? no('NOT_ASKED', 'That matter is closed.') : !d.choices.some(x => x.id === id) ? no('MALFORMED', 'Nobody proposed that.') : ctx.petition(w, d, id); }
@@ -230,7 +225,7 @@ const mandateFor = (w, affair) => w.desk.mandates.find(m => m.scope.includes(aff
 const presets = Object.freeze({ 'after': 'reports after', 'above-loss': 'asks you above the ceiling', ask: 'asks you first' });
 
 export function deskDay(w, ctx) {
-  const rules = civicEngine(w)?.rules;
+  const rules = rulesOf(w);
   // Appointments made for today.
   for (const a of w.agenda.filter(a => a.day === w.day && a.order && a.person === you(w))) { const order = a.order; a.order = null; if (inTown(w, you(w))) ctx.appointment(w, order); }
   w.agenda = w.agenda.filter(a => a.day >= w.day - 8);
@@ -243,9 +238,7 @@ export function deskDay(w, ctx) {
     if (isYours(w, c)) {
       if (w.day > c.opened && inTown(w, you(w)) && byCustom(w, c, ctx)) continue;
       const m = collides(w, c) ? null : mandateFor(w, affair), delegate = m && personOf(w, m.to);
-      if (delegate && inTown(w, delegate.id) && (rules
-          ? rules.civic_delegate(w.day, c.opened, c.due, grave, m.report === 'after', m.report === 'ask')
-          : w.day > c.opened && !(grave && m.report !== 'after') && !(m.report === 'ask' && w.day < c.due - 1))) {
+      if (delegate && inTown(w, delegate.id) && rules.civic_delegate(w.day, c.opened, c.due, grave, m.report === 'after', m.report === 'ask')) {
         const id = delegated(w, c, m, delegate, ctx); if (id) { settleCase(w, c, id, you(w), { ...ctx, delegated: true, hand: delegate.id }); m.log.push({ caseId: c.id, option: id, day: w.day }); if (m.log.length > 12) m.log.shift(); continue; }
       }
       if (!economy.case_lapses(w.day,c.due,w.day<c.due && inTown(w,you(w)))) continue;

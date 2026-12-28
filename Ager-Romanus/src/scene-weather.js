@@ -27,7 +27,7 @@ export function setWeather(uniforms, camera, air, drift) {
 /** Side of the sheet of cloud in dots, and of it in units of its drifts. */
 const SHEET = 512;
 /**
- * Cloud painted once on a sheet that repeats (rust/ager-core/src/street.rs): red holds the three sizes of drift that shade the
+ * Cloud painted once on a sheet that repeats (rust/src/street.rs): red holds the three sizes of drift that shade the
  * ground, green the six that are seen in the sky. Reckoned for every dot of every picture, it was the dearest part of a fine day.
  */
 export function cloudSheet() {

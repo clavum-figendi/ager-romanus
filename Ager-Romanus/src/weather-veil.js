@@ -1,17 +1,7 @@
 import {localDay} from './local-weather.js';
-import {skyOf} from './scene-model.js';
 
-const VEILS={rain:[.27,.32,.36,.22],storm:[.21,.25,.3,.36],dry:[.95,.78,.5,.09],fair:[0,0,0,0]};
-/**
- * The weather of the day for the 3D town, which lets it fall in its own last pass (scene-lighting.js): the tint of the air, and
- * how much falls, how far the wind carries it and whether it is snow. `local` tells whether the place keeps weather of its own.
- */
-export function weatherOver(w,local){
- const d=local?localDay(w):null,sky=d?.sky??skyOf(w),wet=d?!!d.rain:sky==='rain'||sky==='storm';
- return {veil:VEILS[sky]??VEILS.fair,fall:wet?[d?.snow?.42:sky==='storm'?.6:.34,d?-Math.sin(d.wind*Math.PI/4)*(.06+d.breeze*.1):-.1,d?.snow?1:0]:[0,0,0]};
-}
-// A near layer of precipitation in screen space, independent of the scene
-// renderer. Draw only wet frames and hold the pattern under calm motion.
+// Rain and snow over the painted town, which has no weather of its own (the town in 3D: scene-weather.js).
+// Only wet days are drawn, and the pattern stands still under calm motion.
 let last=-Infinity,previous='',clock=0;
 /** How many depths of rain are told apart. */
 const BANDS=6;

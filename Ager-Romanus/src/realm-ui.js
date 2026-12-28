@@ -13,14 +13,14 @@ import { FASTI } from './fasti.js';
 import { validateCommand, getBuildings, ERRANDS } from './sim.js';
 import { menAgainst } from './battle.js';
 import { defenceOf, targetOf, sallyCap, visibleDefence } from './settlement-world.js';
-import { errandDays, SETTLE_COST, SETTLERS, HOSPITIUM, VESSELS, vesselOf, CARRIERS, CARAVAN_HOLD, HIRED_HOLD, CARGO, godOf, GOD_IDS, REQUESTS, PEOPLE_ACTS, MAX_GARRISON, MAX_VOYAGES, defenceParts, peopleDef, treatyAuthority, cargoValue, importCost, carrierFee, marketOf, marketCount, passage, idle, markets, muleBusy, HAMLET_ACTS, DUES, yearOf } from './realm.js';
+import { errandDays, SETTLE_COST, SETTLERS, HOSPITIUM, VESSELS, vesselOf, CARRIERS, CARAVAN_HOLD, HIRED_HOLD, CARGO, godOf, GOD_IDS, REQUESTS, PEOPLE_ACTS, MAX_GARRISON, MAX_VOYAGES, defenceParts, peopleDef, treatyAuthority, cargoValue, importCost, carrierFee, marketOf, marketCount, passage, idle, muleBusy, HAMLET_ACTS, DUES, yearOf } from './realm.js';
 import { COMMODITIES, REALM_COMMODITIES } from './settlement-catalog.js';
 import { publicStock } from './logistics.js';
 
 import { escapeHTML as esc, personHTML, dayLabel, familyOf, number as n, whereabouts } from './view.js';
 import { greekCity, sitsIn, houseRunner, mayStand, standing, ageOf, incolae, enrolLeave, ENROL_FEE, civicStatus, feriaeAhead, termStart, SACRA, SACRA_COST, SACRA_DAYS, FERIAE, MAJORITY, OFFICE_AGE, SERVICE_YEARS, SERVICE_COST, DOWRY, BRIDE_AGE, ADOPTION, ALLIANCE_YEARS, PER_MAGISTRATUM, successorOrder, SERVED_AGE } from './house.js';
 import { appointed } from './civic-year.js';
-import { notYours, HOUSE, officeDef, personOf, phaseOf, recordOf, settles, titleIn, titleOf } from './polity/state.js';
+import { HOUSE, officeDef, personOf, phaseOf, recordOf, settles, titleIn, titleOf } from './polity/state.js';
 import { askInstead } from './ask-instead.js';
 import { eligible, nextPoll, yourCandidate } from './polity/government.js';
 import { feeling, standingWord, tie } from './polity/people.js';

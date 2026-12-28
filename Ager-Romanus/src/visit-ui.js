@@ -48,12 +48,18 @@ export function stageForum(w, definitions, around) {
   const at = happenings(w, definitions).find(h => h.scene === 'meeting'); return at ? inSight(w, { x: at.x + Math.sin(at.turn) * .12, z: at.z + Math.cos(at.turn) * .12 }, { yaw: at.turn + .4, span: 1.15, pitch: .15 }) : null;
 }
 /** The kind of place a matter is about, and your own house where it comes to your door. */
-const whereOf = (w, definitions, c) => { const where = c.kind === 'petition' ? ABOUT[c.data.kind] ?? 'forum' : placeOf(view(w, c)?.place ?? c.place); return { where, own: where === 'own' ? ownHouse(w, definitions) : null }; };
-/** Where on the ground a matter is to be found: {x, z, turn}, the same spot at which a visit to it takes place. */
+const whereOf = (w, definitions, c) => { const where = c.where ?? meetingPlace(c, view(w, c) ?? {}); return { where, own: where === 'own' ? ownHouse(w, definitions) : null }; };
+/** Where on the ground a matter, or anything else with a `where`, is to be found: {x, z, turn}, the same spot at which a visit to it takes place. */
 export function spotOf(w, definitions, c) {
   const { where, own } = whereOf(w, definitions, c), tile = where === 'own' ? houseWithRoom(w, definitions, own) : null;
-  meetAt({ id: `${c.id}/${c.step}`, where: where === 'own' ? 'home' : where, tile, title: '', people: [] });
-  try { const at = happenings(w, definitions).find(h => h.scene === 'meeting'); return at ? { x: at.x, z: at.z, turn: at.turn, tile: at.tile } : null; } finally { meetAt(null); }
+  // What has no place of its own in this town is brought to the square.
+  try {
+    for (const [place, lot] of [[where === 'own' ? 'home' : where, tile], ['forum', null]]) {
+      meetAt({ id: `${c.id}/${c.step ?? 0}`, where: place, tile: lot, title: '', people: [] });
+      const at = happenings(w, definitions).find(h => h.scene === 'meeting'); if (at) return { x: at.x, z: at.z, turn: at.turn, tile: at.tile };
+    }
+    return null;
+  } finally { meetAt(null); }
 }
 
 /** The view of a spot with room left for the card: beside it on a wide screen, below it on a narrow one. */

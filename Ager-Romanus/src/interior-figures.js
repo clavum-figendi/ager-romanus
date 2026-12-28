@@ -8,26 +8,29 @@
 //  - clean-shaven faces follow an urban fashion, not a universal rule (Varro, Rust. 2.11.10).
 // Presentation only. The figures read a plan and never touch the world.
 import * as THREE from 'three';
-import { headGeometry, faceMap, blink } from './portrait-mesh.js';
-import { Poses, bodyMaterial, troop, part } from './stage/sculpt.js';
-import { HEADS, PAINTED_HAIR, tress } from './stage/heads.js';
-import { bodyRig, person, CLIPS } from './stage/creatures.js';
+import { faceMap, sheetMap } from './portrait-mesh.js';
+import { STREET_MEDIA } from './street-media.js';
+import { blink } from './stage/face-mesh.js';
+import { Poses, bodyMaterial, troop } from './stage/sculpt.js';
+import { HEADS, PAINTED_HAIR, complexion, faceDyes, hairDyes, onStreetSheet } from './stage/heads.js';
+import { COVERED, streetShape } from './stage/street-shapes.js';
+import { bodyRig, CLIPS } from './stage/creatures.js';
 import { mannersOf, dressFor, headFor } from './local-life.js';
 
 // Wool as it came: greys and browns for those who work; the rest is dressed from the palette of the place.
-const WORK = ['#6e5a44', '#5b5347', '#75644e', '#4f4a40'], ROOM = 24, HEAD = 1.06, SEAT = CLIPS.sit(0);
+const WORK = ['#6e5a44', '#5b5347', '#75644e', '#4f4a40'], ROOM = 24, SEAT = CLIPS.sit(0);
 const MEN = { punic: 'punicus', gallic: 'bracatus', iberian: 'sagatus' };
 const hash = text => { let h = 2166136261; for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 /** Keep a named person's face, clothes and stature when they leave their house. */
 export function figureStyle(seed, manner, p) {
-  const h = hash(`${seed}/${p.id}`), woman = p.role === 'woman' || p.dress === 'palla' || p.dress === 'workwoman', young = p.role === 'child';
+  const h = hash(`${p.seed ?? seed}/${p.id}`), woman = p.role === 'woman' || p.dress === 'palla' || p.dress === 'workwoman', young = p.role === 'child';
   const kind = young ? 'tunica' : woman ? p.act === 'pray' || p.dress === 'palla' && h % 3 ? 'palla' : 'chiton' : p.dress === 'toga' ? manner.culture === 'hellenic' && h % 2 ? 'himation' : 'toga' : MEN[manner.culture] ?? 'tunica';
   const head = young ? p.girl ? 'girl' : 'boy' : headFor(manner, kind, woman ? 'woman' : 'man', h % 8192, p.grey ?? (h >>> 13) % 5 === 0);
   const wear = dressFor(manner, kind, h % 8192);
   if (p.dress === 'work' || p.dress === 'workwoman') wear[0] = WORK[(h >>> 5) % 4];
   wear[2] = PAINTED_HAIR[HEADS[head].look];
   const height = young ? .47 + p.age * .034 : (woman ? .92 : .98) + (h >>> 9) % 7 / 100;
-  return { kind, head, wear, height, phase: h % 628 / 100, young, woman };
+  return { kind, head, ...complexion(head, wear), height, phase: h % 628 / 100, young, woman };
 }
 const ease = (from, to, k) => from + (to - from) * k, { sin, cos, max, PI } = Math;
 /** The middle of the right hand and the way the arm points, on the body as it is modelled. */
@@ -63,20 +66,18 @@ const TOOLS = { stir: [.5, .012, '#8a6a44', true], write: [.13, .004, '#a8823a',
 /** Builds and animates the people of one interior. `scene` receives them; everything made is released by dispose. */
 export function createFigures(scene, seed = 0, world = null, fine = true) {
   const owned = [], figures = new Map(), shapes = new Map(), manner = mannersOf(world), keep = x => { owned.push(x); return x; };
-  const poses = new Poses(bodyRig(), ROOM), cloth = bodyMaterial(poses), face = bodyMaterial(poses, { map: faceMap(), roughness: .74, cloth: false }), free = Array.from({ length: ROOM }, (_, i) => i);
-  face.material.color.setScalar(1.4); keep(poses.texture); keep(face.material.map); for (const { material, depth } of [cloth, face]) { keep(material); keep(depth); }
+  const poses = new Poses(bodyRig(), ROOM), cloth = bodyMaterial(poses, { street: true }), free = Array.from({ length: ROOM }, (_, i) => i);
+  const [face, streetFace] = [faceMap(), sheetMap(STREET_MEDIA.portraits)].map(map => bodyMaterial(poses, { map: keep(map), roughness: .74, cloth: false, street: true }));
+  keep(poses.texture); for (const { material, depth } of [cloth, face, streetFace]) { keep(material); keep(depth); }
   const shapeOf = (key, make) => { if (!shapes.has(key)) shapes.set(key, keep(make())); return shapes.get(key); }, silent = o => { o.raycast = () => {}; return o; };
 
   function build(p) {
-    const { kind, wear, head: name, height, phase, young, woman } = figureStyle(seed, manner, p), seated = p.pose === 'sit';
-    const root = new THREE.Group(), body = silent(troop(shapeOf(kind, () => person(kind, fine ? .024 : .042, true)), cloth, 1));
-    const { look, build: bones, size = 1, stands } = HEADS[name];
-    const g = headGeometry(look, fine, bones), worn = keep(part(g, 2, ['#ffffff', 4], new THREE.Matrix4().makeTranslation(0, 1.53 + .023 * size, .005).scale(new THREE.Vector3(size, size, size)))), hair = stands.length && kind !== 'palla' && kind !== 'punicus' ? silent(troop(tress(name, fine ? .008 : .014), cloth, 1)) : null; worn.setAttribute('uv', g.attributes.uv); worn.userData.eyelids = g.userData.eyelids; g.dispose();
-    const head = silent(troop(worn, face, 1)), row = free.pop() ?? 0, still = new THREE.Matrix4();
-    // The painted heads are a little small for the modelled shoulders.
-    if (!young) { body.scale.set(woman ? .95 : .92, 1, .97); for (const o of hair ? [head, hair] : [head]) o.scale.setScalar(HEAD), o.position.y = 1.53 * (1 - HEAD); }
+    const { kind, wear, faceTone, head: name, height, phase } = figureStyle(seed, manner, p), seated = p.pose === 'sit', dressed = `${kind}+`;
+    const root = new THREE.Group(), row = free.pop() ?? 0, still = new THREE.Matrix4(), body = silent(troop(shapeOf(dressed, () => streetShape(dressed, fine)), cloth, 1));
+    // Each has a head of his own, for his eyes close when they will.
+    const head = silent(troop(streetShape(`face ${name}`, fine), onStreetSheet(name) ? streetFace : face, 1)), hair = COVERED.has(kind) ? null : silent(troop(streetShape(`hair ${name}`, fine), cloth, 1));
     for (const o of hair ? [body, head, hair] : [body, head]) { keep(o.geometry); o.setMatrixAt(0, still); o.userData.rows.setX(0, row); root.add(o); }
-    body.userData.dress(0, ...wear); hair?.userData.dress(0, ...wear); head.userData.dress(0, '#ffffff', '#ffffff', '#ffffff', wear[3]);
+    body.userData.dress(0, ...wear); head.userData.dress(0, ...faceDyes(name, wear, faceTone)); hair?.userData.dress(0, ...hairDyes(name, wear));
     // A plain post stands for the figure where the pointer looks for it.
     const mark = new THREE.Mesh(shapeOf('mark' + seated, () => new THREE.CylinderGeometry(.24, .27, seated ? 1.3 : 1.72, 8).translate(0, seated ? .65 : .86, 0)), cloth.material); mark.visible = false; root.add(mark);
     let tool = null;

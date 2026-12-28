@@ -1,6 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { magistrates } from '../src/mandates.js'; import { scenarios } from '../tools/start-campaign.mjs'; import { distribute } from '../src/dispatch.js'; import { carrierList, charterPlan } from '../src/logistics.js'; import { startCampaign } from '../tools/start-campaign.mjs';
-import { ANCIENT_SEA, MARSHES, ancientSeaRing, ancientWater, inRing, marshAt } from '../src/ancient-coast.js'; import { person } from '../src/stage/creatures.js'; import { tress } from '../src/stage/heads.js';
+import { ANCIENT_SEA, MARSHES, ancientSeaRing, ancientWater, inRing, marshAt } from '../src/ancient-coast.js'; import { person } from '../src/stage/creatures.js'; import { streetHair } from '../src/stage/heads.js';
 
 test('every town of the title screen starts with magistrates, and so does a pack town with a constitution of its own', () => {
   for (const id of scenarios) assert.ok(magistrates(id, null), id);
@@ -20,5 +20,5 @@ test('the ancient sea and the marshes are where their rings say, tested point by
   assert.ok(wet > 0 && wet < points.length);
 });
 test('a body or a head of hair is modelled once', () => {
-  assert.equal(person('citizen', .05), person('citizen', .05)); assert.equal(tress('knot', .02), tress('knot', .02));
+  assert.equal(person('citizen', .05), person('citizen', .05)); assert.equal(streetHair('knot', .02), streetHair('knot', .02));
 });

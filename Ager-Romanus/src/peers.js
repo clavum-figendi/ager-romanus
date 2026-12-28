@@ -5,7 +5,7 @@
 // Armies (wars.js) and sieges are history. Harvests, hunger and quarrels in small towns are a model: no historian troubled to record them.
 import { clamp, dice } from './kernel.js';
 import { PLACE_COORDINATES } from './settlement-catalog.js';
-import { armiesOf, miles, named } from './wars.js';
+import { armiesOf, miles } from './wars.js';
 import { SIEGES, siegeOn } from './sieges.js';
 import { raiseRaid, targetOf, HOME } from './settlement-world.js';
 import { bump } from './settlement-story.js';

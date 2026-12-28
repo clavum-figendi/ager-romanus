@@ -22,7 +22,6 @@ def source_files():
                      if p.is_file() and not p.is_symlink()
                      and (p.suffix in ALLOWED or directory == 'tests' and p.suffix == '.html')
                      and '__pycache__' not in p.parts)
-    files.append(ROOT / 'src/wasm/ager_core.wasm')
     files.extend(p for p in (ROOT / 'rust').rglob('*')
                  if p.is_file() and 'target' not in p.relative_to(ROOT / 'rust').parts
                  and (p.suffix in {'.rs', '.toml', '.json', '.md'} or p.name == 'Cargo.lock'))

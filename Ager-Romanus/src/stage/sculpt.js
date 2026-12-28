@@ -1,105 +1,38 @@
 // Bodies modelled as clay is: round masses pressed into one another, then given a skin. A list of masses becomes one
-// closed mesh (naive surface nets), each vertex tied to the two bones nearest it, coloured by the mass it came from and
-// shaded where masses meet. A few straight-edged parts (straps, wheels, poles) are added as they are.
+// closed mesh (rust/src/street/clay.rs), each vertex tied to the two bones nearest it, coloured by the mass it
+// came from and shaded where masses meet. A few straight-edged parts (straps, wheels, poles) are added as they are.
 import * as THREE from 'three';
+import { streetCore } from '../street-core.js';
 
 /** A limb: from a to b, thick ra to rb. `dye` is [colour, slot]; slots 1 to 3 take the colours of the person wearing them. */
 export const limb = (a, b, ra, rb, bone, dye, more) => ({ a, b: [b[0] - a[0], b[1] - a[1], b[2] - a[2]], ra, rb, bone, dye, k: .05, ...more });
 /** A mass: an egg of half-axes r about c. */
 export const mass = (c, r, bone, dye, more) => ({ c, r, bone, dye, k: .05, ...more });
-
 /**
- * A mass as the grid asks for it, some hundred thousand times for each body: every number in a field of its own, the same
- * fields for an egg and a limb, and nothing worked out twice.
+ * Folds and curls over a mass: a product of waves, `deep` at most, that fades out below the height `from`. Each wave is
+ * [along x, along y, along z, round the upright axis, phase] in radians.
  */
-const measured = m => {
-  const egg = !!m.r, [ax, ay, az] = egg ? m.c : m.a, [bx, by, bz] = egg ? m.r.map(v => 1 / v) : [m.b[0] / (m.flat ?? 1), m.b[1], m.b[2]];
-  return { egg, ax, ay, az, bx, by, bz, flat: egg ? 1 : 1 / (m.flat ?? 1), long: egg ? 0 : 1 / (bx * bx + by * by + bz * bz), ra: egg ? 0 : m.ra, taper: egg ? 0 : m.rb - m.ra, core: egg ? -Math.min(...m.r) : 0, fold: m.fold ?? null, hem: m.hem ?? -1e9, k: m.k, bone: m.bone, dye: m.dye };
-};
-function distance(m, x, y, z) {
-  const px = x - m.ax, py = y - m.ay, pz = z - m.az; let d;
-  if (m.egg) {
-    const nx = px * m.bx, ny = py * m.by, nz = pz * m.bz, gx = nx * m.bx, gy = ny * m.by, gz = nz * m.bz, n = Math.sqrt(nx * nx + ny * ny + nz * nz), g = Math.sqrt(gx * gx + gy * gy + gz * gz);
-    d = g < 1e-9 ? m.core : n * (n - 1) / g;
-  } else {
-    const qx = px * m.flat; let t = (qx * m.bx + py * m.by + pz * m.bz) * m.long; t = t < 0 ? 0 : t > 1 ? 1 : t;
-    const dx = qx - m.bx * t, dy = py - m.by * t, dz = pz - m.bz * t; d = Math.sqrt(dx * dx + dy * dy + dz * dz) - (m.ra + m.taper * t);
-  }
-  if (m.fold !== null) d += m.fold(x, y, z);
-  // A hem is cut straight.
-  const cut = m.hem - y; return d > cut ? d : cut;
-}
-/** Two masses run into each other over a width k. */
-function field(masses, x, y, z) {
-  let d = 1e3;
-  for (let i = 0; i < masses.length; i++) {
-    const m = masses[i], e = distance(m, x, y, z), k = m.k, h = k - Math.abs(d - e);
-    if (e < d) d = e;
-    if (h > 0) d -= h * h / k * .25;
-  }
-  return d;
-}
+export const ripple = (deep, waves, from = 1e9) => ({ ripples: [{ deep, from, waves: waves.map(w => [0, 1, 2, 3, 4].map(i => w[i] ?? 0)) }] });
+/** Cloth cut away before the face: forward of `from` it lies deeper by `gain` for each step. */
+export const cutaway = (from, gain) => ({ ripples: [], lean: [gain, from] });
+export const folds = (...list) => ({ ripples: list.flatMap(f => f.ripples), lean: list.find(f => f.lean)?.lean });
 
-const colour = new THREE.Color();
+const colour = new THREE.Color(), PLAIN = { ripples: [] }, MASS = 21, RIPPLE = 3, WAVE = 5;
+/** Indices in the smallest numbers that hold them. */
+const indexed = (list, vertices) => new THREE.BufferAttribute(vertices > 65535 ? Uint32Array.from(list) : Uint16Array.from(list), 1);
 /** The skin of the masses, on a grid of the given cell. */
 export function sculpt(clay, cell) {
-  const low = [1e9, 1e9, 1e9], high = [-1e9, -1e9, -1e9], pad = cell * 2.5;
-  for (const m of clay) for (let i = 0; i < 3; i++) {
-    const ends = m.r ? [m.c[i] - m.r[i], m.c[i] + m.r[i]] : [Math.min(m.a[i] - m.ra, m.a[i] + m.b[i] - m.rb), Math.max(m.a[i] + m.ra, m.a[i] + m.b[i] + m.rb)];
-    low[i] = Math.min(low[i], ends[0] - pad); high[i] = Math.max(high[i], ends[1] + pad);
+  const core = streetCore(), words = clay.reduce((n, { fold = PLAIN }) => fold.ripples.reduce((n, r) => n + RIPPLE + WAVE * r.waves.length, n + MASS), 0);
+  // Making room may move the memory: ask for the place first.
+  const place = core.clay_input(words), input = new Float32Array(core.memory.buffer, place, words); let at = 0;
+  for (const m of clay) {
+    const { ripples, lean = [0, 0] } = m.fold ?? PLAIN; colour.set(m.dye[0]);
+    input.set(m.r ? [1, ...m.c, ...m.r, 0, 0] : [0, ...m.a, ...m.b, m.ra, m.rb], at);
+    input.set([m.r ? 1 : m.flat ?? 1, m.hem ?? -1e9, m.k, ...lean, m.bone, colour.r, colour.g, colour.b, m.dye[1] ?? 0, .2, ripples.length], at + 9); at += MASS;
+    for (const { deep, from, waves } of ripples) { input.set([deep, from, waves.length], at); at += RIPPLE; for (const w of waves) { input.set(w, at); at += WAVE; } }
   }
-  const masses = clay.map(measured), [nx, ny, nz] = low.map((l, i) => Math.ceil((high[i] - l) / cell) + 1), layer = nx * ny, values = new Float32Array(layer * nz);
-  // Far from every mass the distance itself says how many samples may be skipped.
-  for (let z = 0, i = 0; z < nz; z++) for (let y = 0; y < ny; y++) for (let x = 0; x < nx;) {
-    const d = field(masses, low[0] + x * cell, low[1] + y * cell, low[2] + z * cell), run = Math.min(nx - x, Math.max(1, Math.floor((Math.abs(d) - .06) / cell * .6)));
-    values.fill(d, i, i + run); i += run; x += run;
-  }
-  const slots = new Int32Array(values.length).fill(-1), points = [], faces = [];
-  const step = [1, nx, layer], corners = [0, 1, nx, nx + 1, layer, layer + 1, layer + nx, layer + nx + 1];
-  const edges = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
-  for (let z = 0; z < nz - 1; z++) for (let y = 0; y < ny - 1; y++) for (let x = 0; x < nx - 1; x++) {
-    const i = x + y * nx + z * layer;
-    let inside = 0;
-    for (let c = 0; c < 8; c++) if (values[i + corners[c]] < 0) inside++;
-    if (!inside || inside === 8) continue;
-    let sx = 0, sy = 0, sz = 0, n = 0;
-    for (const [a, b] of edges) {
-      const va = values[i + corners[a]], vb = values[i + corners[b]];
-      if (va < 0 === vb < 0) continue;
-      const t = va / (va - vb);
-      sx += (a & 1) + ((b & 1) - (a & 1)) * t; sy += (a >> 1 & 1) + ((b >> 1 & 1) - (a >> 1 & 1)) * t; sz += (a >> 2) + ((b >> 2) - (a >> 2)) * t; n++;
-    }
-    slots[i] = points.length / 3;
-    points.push(low[0] + (x + sx / n) * cell, low[1] + (y + sy / n) * cell, low[2] + (z + sz / n) * cell);
-  }
-  for (let z = 1; z < nz - 1; z++) for (let y = 1; y < ny - 1; y++) for (let x = 1; x < nx - 1; x++) {
-    const i = x + y * nx + z * layer, here = values[i] < 0;
-    for (let axis = 0; axis < 3; axis++) {
-      if (here === values[i + step[axis]] < 0) continue;
-      const u = step[(axis + 1) % 3], v = step[(axis + 2) % 3], a = slots[i], b = slots[i - u], c = slots[i - u - v], d = slots[i - v];
-      here ? faces.push(a, b, c, a, c, d) : faces.push(a, c, b, a, d, c);
-    }
-  }
-  const count = points.length / 3, normals = new Float32Array(points.length), dye = new Float32Array(count * 4), tie = new Float32Array(count * 3);
-  for (let i = 0; i < count; i++) {
-    const [x, y, z] = [points[i * 3], points[i * 3 + 1], points[i * 3 + 2]], e = cell * .6;
-    let gx = field(masses, x + e, y, z) - field(masses, x - e, y, z), gy = field(masses, x, y + e, z) - field(masses, x, y - e, z), gz = field(masses, x, y, z + e) - field(masses, x, y, z - e);
-    const g = Math.sqrt(gx * gx + gy * gy + gz * gz) || 1;
-    normals[i * 3] = gx /= g; normals[i * 3 + 1] = gy /= g; normals[i * 3 + 2] = gz /= g;
-    const hollow = Math.max(.35, Math.min(1, .35 + .65 * field(masses, x + gx * .09, y + gy * .09, z + gz * .09) / .09));
-    let near = 1e9, of = null;
-    const pull = new Map();
-    for (const m of masses) {
-      const d = distance(m, x, y, z);
-      if (d < near) { near = d; of = m; }
-      pull.set(m.bone, Math.min(pull.get(m.bone) ?? 1e9, d));
-    }
-    const [first, second = [first[0], 1e9]] = [...pull].sort((a, b) => a[1] - b[1]);
-    tie.set([first[0], second[0], .5 * Math.exp(-(second[1] - first[1]) * 22)], i * 3);
-    colour.set(of.dye[0]);
-    dye.set([colour.r * hollow, colour.g * hollow, colour.b * hollow, of.dye[1] ?? 0], i * 4);
-  }
-  return geometry(new Float32Array(points), normals, dye, tie, faces);
+  const count = core.clay(clay.length, cell), read = (part, size) => new Float32Array(core.memory.buffer, core.clay_part(part), count * size).slice();
+  return geometry(read(0, 3), read(1, 3), read(2, 4), read(3, 3), indexed(new Uint32Array(core.memory.buffer, core.clay_faces(), core.clay_corners()), count));
 }
 function geometry(position, normal, dye, tie, index) {
   const g = new THREE.BufferGeometry();
@@ -111,21 +44,20 @@ function geometry(position, normal, dye, tie, index) {
 /** An ordinary geometry tied to one bone and dyed one colour. */
 export function part(shape, bone, dye, matrix) {
   if (matrix) shape.applyMatrix4(matrix);
-  const n = shape.attributes.position.count, c = colour.set(dye[0]);
-  return geometry(shape.attributes.position.array, shape.attributes.normal.array, new Float32Array(Array.from({ length: n }, () => [c.r, c.g, c.b, dye[1] ?? 0]).flat()),
-    new Float32Array(Array.from({ length: n }, () => [bone, bone, 0]).flat()), shape.index ? [...shape.index.array] : Array.from({ length: n }, (_, i) => i));
+  const { position, normal } = shape.attributes, n = position.count, { r, g, b } = colour.set(dye[0]), one = [r, g, b, dye[1] ?? 0], dyes = new Float32Array(n * 4), ties = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { dyes.set(one, i * 4); ties[i * 3] = ties[i * 3 + 1] = bone; }
+  return geometry(position.array, normal.array, dyes, ties, shape.index?.clone() ?? indexed({ length: n, [Symbol.iterator]: () => Array(n).keys() }, n));
 }
 export function weld(...pieces) {
   const join = (name, size) => {
-    const out = new Float32Array(pieces.reduce((n, g) => n + g.attributes[name].array.length, 0));
-    let at = 0;
+    const out = new Float32Array(pieces.reduce((n, g) => n + g.attributes[name].count, 0) * size); let at = 0;
     for (const g of pieces) { out.set(g.attributes[name].array, at); at += g.attributes[name].array.length; }
-    return [out, size];
+    return out;
   };
-  const index = [];
-  let base = 0;
-  for (const g of pieces) { for (const i of g.index.array) index.push(i + base); base += g.attributes.position.count; }
-  const g = geometry(join('position')[0], join('normal')[0], join('dye')[0], join('tie')[0], index);
+  const vertices = pieces.reduce((n, g) => n + g.attributes.position.count, 0), index = new (vertices > 65535 ? Uint32Array : Uint16Array)(pieces.reduce((n, g) => n + g.index.count, 0));
+  let base = 0, at = 0;
+  for (const g of pieces) { for (const i of g.index.array) index[at++] = i + base; base += g.attributes.position.count; }
+  const g = geometry(join('position', 3), join('normal', 3), join('dye', 4), join('tie', 3), new THREE.BufferAttribute(index, 1));
   for (const p of pieces) p.dispose();
   return g;
 }

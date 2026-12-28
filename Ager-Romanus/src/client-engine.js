@@ -1,12 +1,10 @@
 // Compile on the first connection. A session has its own epoch and phase.
 // A view may also be validated independently, before a session exists.
+import {moduleOf} from './engine.js';
 import bytes from './wasm/client.js';
 let compiled,previous;
 export function newClient(){
- if(!compiled){
-  const data=Uint8Array.fromBase64?Uint8Array.fromBase64(bytes):Uint8Array.from(atob(bytes),c=>c.charCodeAt(0));
-  compiled=new WebAssembly.Module(data);
- }
+ compiled??=moduleOf(bytes);
  const x=new WebAssembly.Instance(compiled).exports;
  previous=new WeakRef(x);
  return x;

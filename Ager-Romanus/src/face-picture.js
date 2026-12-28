@@ -2,7 +2,8 @@
 // once for each person and decade of life, kept as a small picture, and set wherever a page has left room for it.
 import * as THREE from 'three';
 import { createFigures } from './interior-figures.js';
-import { faceMap } from './portrait-mesh.js';
+import { faceMap, sheetMap } from './portrait-mesh.js';
+import { STREET_MEDIA } from './street-media.js';
 import { guiseOf } from './guise.js';
 import { personOf } from './polity/state.js';
 import { ageOf } from './polity/people.js';
@@ -18,12 +19,12 @@ export const faceHTML = (id, name, size = '') => `<span class="face ${size}" dat
 function open() {
   const canvas = document.createElement('canvas'); canvas.width = canvas.height = SIZE;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true }), scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(20, 1, .05, 6);
-  renderer.setPixelRatio(1); renderer.setSize(SIZE, SIZE, false); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  renderer.setPixelRatio(1); renderer.setSize(SIZE, SIZE, false); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.3;
   scene.background = new THREE.Color('#b9a988'); const sun = new THREE.DirectionalLight('#fff0d8', 2.6); sun.position.set(-1.4, 2.6, 2.2); scene.add(sun, new THREE.HemisphereLight('#e8e2d2', '#6d5a44', 1.5));
-  return { canvas, renderer, scene, camera, map: faceMap() };
+  return { canvas, renderer, scene, camera, sheets: [faceMap(), sheetMap(STREET_MEDIA.portraits)] };
 }
-/** The painted heads are one picture, read once: nothing is drawn before it is there. */
-const painted = map => map.image ? Promise.resolve() : new Promise(done => { const look = () => map.image ? done() : setTimeout(look, 60); look(); });
+/** The painted heads are read once: nothing is drawn before they are there. */
+const painted = map => map.image ? null : new Promise(done => { const look = () => map.image ? done() : setTimeout(look, 60); look(); });
 const keyOf = (w, p) => `${w.constitution.id}/${w.seed}/${p.id}/${p.name}/${Math.floor(ageOf(w, p) / 10)}`;
 // Do not drain the town's shader and drawing queue to read a portrait. Poll
 // the fence from later tasks, then let the browser encode the full-size JPEG.
@@ -40,7 +41,7 @@ async function likeness(seed, world, looks) {
   const { canvas, renderer, scene, camera } = studio, figures = createFigures(scene, seed, world, true);
   figures.set([{ ...looks, pose: 'stand', act: 'idle', x: 0, z: 0, turn: .22, label: '', text: '' }]);
   figures.update(1.1, .01, null); const tall = scene.children.at(-1).scale.y;
-  camera.position.set(.05, 1.62 * tall, 1.42 * tall); camera.lookAt(0, 1.585 * tall, 0);
+  camera.position.set(.05, 1.655 * tall, 1.15 * tall); camera.lookAt(0, 1.628 * tall, 0);
   try {
     if (!studio.linked) {
       await renderer.compileAsync(scene, camera);
@@ -58,7 +59,7 @@ async function work() {
   if (drawing) return; drawing = true;
   try {
     while (!available()) await new Promise(resolve => setTimeout(resolve, 48));
-    studio ??= open(); await painted(studio.map);
+    studio ??= open(); await Promise.all(studio.sheets.map(painted));
     while (queue.length) {
       const { el, key, draw } = queue.shift(); if (!el.isConnected) continue;
       if (!kept.has(key)) {

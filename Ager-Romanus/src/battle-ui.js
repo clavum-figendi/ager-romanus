@@ -1,7 +1,7 @@
 // The fight as it is played: over the live map or in the street, with three bodies of men to command. Every order is noted with the
 // step it was given at; when it is over the orders are entered in the journal and the rules fight the same fight again from them.
 import { tally } from './number-words.js';
-import { BATTLE_ORDER, byNight, CAMP_DAYS, GATE, MEND_ORDER, PURSUE_ORDER, RANSOM_ORDER, atTheWall, fightOf, fromTheLine, mend, priceOf, pursue, pursuers, pursuitOf, ransom } from './battle.js';
+import { BATTLE_ORDER, byNight, CAMP_DAYS, GATE, MEND_ORDER, PURSUE_ORDER, RANSOM_ORDER, atTheWall, fightOf, fromTheLine, mend, priceOf, pursuers, pursuitOf, ransom } from './battle.js';
 import { GROUPS, ORDERS, STEP_SECONDS, command, outcome, resolve, standing, step } from './combat.js';
 import { THREAT_NAMES, targetOf } from './settlement-world.js';
 import { StageSound } from './stage/stage-sound.js';

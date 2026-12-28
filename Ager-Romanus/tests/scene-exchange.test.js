@@ -82,11 +82,12 @@ test('weather drives downwind movement in world and camera coordinates, snow and
   const west = weatherVector({sky: 'rain', wind: 6, breeze: 2, rain: 10, snow: true});
   assert.ok(north.z > 0 && !north.x && north.wet && !north.snow);
   assert.ok(west.x > 0 && west.snow && !west.wet);
-  const uniforms = {wet: {}, snow: {}, crosswind: {}};
+  const wind = [], uniforms = {wet: {}, snow: {}, crosswind: {}, wind: {value: {set: (...at) => wind.push(at)}}};
   const view = {matrixWorldInverse: {elements: [1]}};
   view.matrixWorldInverse.elements[8] = 0;
   setWeather(uniforms, view, west);
   assert.ok(uniforms.crosswind.value > 0);
+  assert.deepEqual(wind.at(-1), [west.x, west.z]);
   view.matrixWorldInverse.elements[0] = -1;
   setWeather(uniforms, view, west);
   assert.ok(uniforms.crosswind.value < 0);

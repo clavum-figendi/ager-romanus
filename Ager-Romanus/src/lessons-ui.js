@@ -7,7 +7,7 @@ import {streetCase} from './street-business.js';
 import {hearingPanel} from './civic-ui.js';
 import { mandates, pledgePanel, pledgeStatus } from './mandates.js';
 import { ico } from './icons.js';
-import { foodSummary, escapeHTML as e, outOfOffice, passedOver, whereabouts } from './view.js';
+import { foodSummary, escapeHTML as e, outOfOffice, passedOver } from './view.js';
 import { LESSONS, lessonOf, nextLesson, goalStatus, campaignGoals, standing } from './lessons.js';
 import { sceneArtURL } from './city-sprites.js';
 import { readGuide } from './first-year.js';

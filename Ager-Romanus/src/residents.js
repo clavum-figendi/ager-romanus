@@ -7,19 +7,14 @@ export function beginRoll(w){
  w.civic.roll={next:1,homes:[],pleas:[],notes:[],market:[],vital:[]};
  syncHomes(w);
 }
+import {engineOf} from './engine.js';
 import bytes from './wasm/households.js';
 import {builtTiles} from './built.js';
 // Only transfer households on changes to the population or a distribution.
 // A snapshot is invalidated by turnover and never retained by saves or clones.
 const balanced = new WeakMap();
 let engine;
-export function householdCore() {
-  if (!engine) {
-    const binary = Uint8Array.fromBase64 ? Uint8Array.fromBase64(bytes) : Uint8Array.from(atob(bytes), c=>c.charCodeAt(0));
-    engine = new WebAssembly.Instance(new WebAssembly.Module(binary)).exports;
-  }
-  return engine;
-}
+export const householdCore = () => engine ??= engineOf(bytes);
 function census(w, mode, extra, stratum=0, births=0, deaths=0) {
   householdCore();
   const r=w.civic.roll, groups=w.society.groups.slice(), ids=new Map(groups.map((g,i)=>[g.id,i]));

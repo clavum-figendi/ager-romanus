@@ -26,13 +26,9 @@ test('every opening can be walked, step by step, with no change to the record', 
     for (const opts of versions) {
       const w = startCampaign(id, opts), defs = getBuildings(w), before = stateHash(w);
       const scene = new THREE.Scene(); scene.fog = new THREE.Fog(0, 1, 100);
-      const primed = [];
-      const webgl = { getRenderTarget: () => null, setRenderTarget() {}, compileAsync(pass) { primed.push(pass); } };
-      const walker = createWalk({ world: w, definitions: defs, scene, lighting: { frame: {} },
-        webgl, linked() {},
+      const walker = createWalk({ world: w, definitions: defs, scene, materialSet: { time: { value: 0 } },
         width: 1280, height: 800, materials: {}, ground: () => 0 });
       assert.ok(walker.enter());
-      assert.equal(primed.length,2,'link the street sky and the stars on entry');
       const ground = walker.ground, stops = roundStops(w);
       assert.ok(stops.some(s => s.private && s.named.length === 2), id);
       function walkTo({ x, z }, label) {

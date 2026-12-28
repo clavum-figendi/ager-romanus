@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { advance, command, exportReplay, playReplay, replayCivic, loadWorld, saveWorld, stateHash, validateWorld } from '../src/sim.js';
+import { advance, command, exportReplay, playReplay, loadWorld, saveWorld, stateHash, validateWorld } from '../src/sim.js';
 import { startCampaign, openingList } from '../tools/start-campaign.mjs';
 import { OPENINGS, open } from '../tools/check-position.mjs';
 import { LESSONS } from '../src/lessons.js';
@@ -66,7 +66,6 @@ test('each examination and verdict uses the common day, survives reload and earn
   assert.equal(inquestView(w, 0).score, 3);
   assert.equal(validateWorld(w), true);
   assert.equal(stateHash(playReplay(exportReplay(w))), stateHash(w));
-  assert.equal(stateHash(replayCivic(exportReplay(w), null)), stateHash(w));
 });
 
 test('no future bookings, forged amounts, repeated evidence, skipped files or absences', () => {

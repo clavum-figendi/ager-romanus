@@ -1,28 +1,16 @@
 // Local-only crash recovery. No network APIs or credentials enter this module.
-import {snapshot,loadWorld,stateHash,applyCommand as command,advanceCivic as advance,inspectionPending,stepOneEvent} from './sim.js';
+import {snapshot,loadWorld,stateHash,command,advance,inspectionPending,stepOneEvent} from './sim.js';
 import {placeObject} from './portable.js';
 import {commissionRoute} from './construction-planner.js';
 import {canonicalHash} from './kernel.js';
 import {RELEASE} from './credits.js';
-import {rustAdvance,rustCommand,rustHash,invalidate} from './wasm-core.js';
 import {parcel} from './save-shelf.js';
 const MAX=1000,SEAL=30,LIMIT=4000000;
-let rust=null;
-/** Routes clock advances and state hashes through a Rust/WebAssembly core; null restores JavaScript. */
-export function useRustCore(core){rust=core;}
-export const nativeClock=w=>!!rust&&(w.civic
- ? !!rust.civic&&w.options.civicRevision==='civic-v7'
- : !rust.civicOnly&&!w.promise&&!w.geography?.atlasId?.startsWith('survey-'));
-const hash=w=>(nativeClock(w)&&rustHash(w))||stateHash(w);
 function applyOperation(w,op){
  if(inspectionPending(w)&&!['advance','event'].includes(op.kind))return {ok:false,message:'Finish the inspected day first'};
- // A partially inspected day must finish with its captured allocation.
- if(op.kind==='advance'&&nativeClock(w)&&!inspectionPending(w)&&Number.isInteger(op.days)&&op.days>=0&&op.days<=36000){rustAdvance(rust,w,op.days);return {ok:true};}
- invalidate(w);
  if(op.kind==='blueprint')return placeObject(w,op.object,op.tile);
  if(op.kind==='road')return commissionRoute(w,op.start,op.end,op.type,op.context);
- if(op.kind==='command')return w.civic&&nativeClock(w)
-  ? rustCommand(rust,w,op.command) : command(w,op.command);
+ if(op.kind==='command')return command(w,op.command);
  if(op.kind==='advance'&&Number.isInteger(op.days)&&op.days>=0&&op.days<=36000){advance(w,op.days);return {ok:true};}
  if(op.kind==='event'){return {ok:true,...stepOneEvent(w)};}
  throw new Error('Unsupported recovery operation');
@@ -43,7 +31,7 @@ export class LocalRecovery{
  constructor(storage,key){this.made=null;this.storage=storage;this.key=key;this.errors=[];this.active=null;this.last=null;this.world=null;this.stamp=null;this.saving=false;this.joining=true;}
  // What the last accepted operation changed, worked out only when asked (the developer inspector): replaying the journal
  // to just before and just after it costs nothing on the ordinary path, where a copy of the whole world per day did.
- get lastMutation(){const m=this.last;if(!m)return null;if(!m.changes){const from=this.replay(m.text,m.entries.slice(0,-1)),to=this.replay(m.text,m.entries);Object.assign(m,{from:hash(from),to:hash(to),changes:changes(from,to)});}return {action:m.action,from:m.from,to:m.to,changes:m.changes,limit:200};}
+ get lastMutation(){const m=this.last;if(!m)return null;if(!m.changes){const from=this.replay(m.text,m.entries.slice(0,-1)),to=this.replay(m.text,m.entries);Object.assign(m,{from:stateHash(from),to:stateHash(to),changes:changes(from,to)});}return {action:m.action,from:m.from,to:m.to,changes:m.changes,limit:200};}
  error(stage,e){const x={stage,code:e?.name==='QuotaExceededError'?'quota':'corrupt-or-unavailable',message:String(e?.message||e).slice(0,300)};this.errors.push(x);this.errors=this.errors.slice(-20);return x;}
  read(key){try{return this.storage.getItem(key);}catch(e){this.error('read',e);return null;}}
  /** The entries of a stored journal, once its own checksum (version 2) or that of every entry (version 1) has been proved. */
@@ -60,11 +48,11 @@ export class LocalRecovery{
   */
  replay(text,entries,strict=true,initial){
   if(!Array.isArray(entries)||entries.length>MAX)throw new Error('Journal count limit');
-  const w=initial??loadWorld(text);let work=0,state=!strict?hash(w):undefined;
+  const w=initial??loadWorld(text);let work=0,state=!strict?stateHash(w):undefined;
   for(const [i,r] of entries.entries()){
-   if(r.seq!==i||r.checksum!==undefined&&(r.before!==(strict?hash(w):state)||r.checksum!==canonicalHash({seq:r.seq,before:r.before,after:r.after,op:r.op})))throw new Error('Journal binding/checksum mismatch');
+   if(r.seq!==i||r.checksum!==undefined&&(r.before!==(strict?stateHash(w):state)||r.checksum!==canonicalHash({seq:r.seq,before:r.before,after:r.after,op:r.op})))throw new Error('Journal binding/checksum mismatch');
    work+=r.op.kind==='advance'?r.op.days:r.op.kind==='event'?Math.max(0,(w.queue[0]?.day??w.day+36000)-w.day):0;if(work>36000)throw new Error('Journal replay work limit');
-   const result=applyOperation(w,r.op);if(!strict&&!result.ok)break;if(!result.ok||strict&&r.after!==undefined&&r.after!==hash(w))throw new Error('Journal replay diverged');state=r.after??state;
+   const result=applyOperation(w,r.op);if(!strict&&!result.ok)break;if(!result.ok||strict&&r.after!==undefined&&r.after!==stateHash(w))throw new Error('Journal replay diverged');state=r.after??state;
   }
   return w;
  }
@@ -79,7 +67,7 @@ export class LocalRecovery{
    const text=this.read(this.key+suffix);if(!text)continue;
    try{
     let w=loadWorld(text),entries=[];
-    const baseDay=w.day,base=j?hash(w):null;
+    const baseDay=w.day,base=j?stateHash(w):null;
     if(j&&j.base===base){
      matched=true;
      try{this.replay(text,j.entries,strict,w);entries=j.entries;}
@@ -93,7 +81,7 @@ export class LocalRecovery{
   if(!best)throw new Error('No valid local snapshot; download diagnostics or import a save.');
   // What an earlier release wrote is not continued: the next action starts from a snapshot of its own.
   if(best.entries.length&&!strict){this.active=null;this.world=null;this.last=null;return {world:best.w,source:best.suffix||'current',entries:best.entries.length,errors:structuredClone(this.errors)};}
-  this.active={text:best.text,base:best.base??hash(best.w),baseDay:best.baseDay,entries:best.entries};this.world=best.w;this.last=null;
+  this.active={text:best.text,base:best.base??stateHash(best.w),baseDay:best.baseDay,entries:best.entries};this.world=best.w;this.last=null;
   return {world:best.w,source:best.suffix||'current',entries:best.entries.length,errors:structuredClone(this.errors)};
  }
  /** True when nothing has been journaled since the last checkpoint, so it still holds this world. */
@@ -154,12 +142,12 @@ export class LocalRecovery{
    if(!result.ok){this.write(active,kept);return result;}
    active.entries=entries;
    // The action is written down and done: a seal that finds no room is no reason to refuse it.
-   if(entry.op.days>=SEAL||!days&&entries.length%SEAL===0){entry.after=hash(w);try{this.write(active,entries);}catch(e){this.error('seal',e);}}
+   if(entry.op.days>=SEAL||!days&&entries.length%SEAL===0){entry.after=stateHash(w);try{this.write(active,entries);}catch(e){this.error('seal',e);}}
    this.last={action:entry.op,text:active.text,entries};return result;
   }catch(e){this.error('operation',e);throw e;}
  }
  diagnostic(w){
   // Deliberate allowlist, not a dump of storage/settings/session/error stacks.
-  return {format:'ager-local-diagnostic',version:w.version,scenario:w.options.scenario,contentManifest:{hash:w.contentHash,packs:(w.content?.packs||[]).map(p=>({id:p.id,version:p.version,contentHash:p.contentHash}))},date:{day:w.day,startYearBCE:w.startYearBCE},hash:hash(w),recentCommands:(this.active?.entries||[]).slice(-20).map(r=>({kind:r.op.kind,type:r.op.command?.type,days:r.op.days})),errors:this.errors.map(e=>({stage:e.stage,code:e.code})),notice:'Local opt-in export. No automatic submission; excludes tokens, raw commands and arbitrary error text.'};
+  return {format:'ager-local-diagnostic',version:w.version,scenario:w.options.scenario,contentManifest:{hash:w.contentHash,packs:(w.content?.packs||[]).map(p=>({id:p.id,version:p.version,contentHash:p.contentHash}))},date:{day:w.day,startYearBCE:w.startYearBCE},hash:stateHash(w),recentCommands:(this.active?.entries||[]).slice(-20).map(r=>({kind:r.op.kind,type:r.op.command?.type,days:r.op.days})),errors:this.errors.map(e=>({stage:e.stage,code:e.code})),notice:'Local opt-in export. No automatic submission; excludes tokens, raw commands and arbitrary error text.'};
  }
 }

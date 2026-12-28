@@ -1,4 +1,4 @@
-import { civicEngine } from './civic-engine.js';
+import { rulesOf } from './civic-engine.js';
 import {builtTiles} from './built.js';
 // The revision is part of the hashed options. Absence preserves released games.
 // Rust reads this same table from core-data.json. Amounts are gameplay values.
@@ -40,7 +40,7 @@ export function monthlyUpkeep(w) {
   for (const t of builtTiles(w)) if (t.owner !== 'private' && t.building.progress === 100) structures++;
   for (const t of w.map.tiles) if (t.road) roads++;
   const residents = residentUpkeep(w);
-  return civicEngine(w)?.rules.civic_upkeep(structures, roads, residents) ?? (8 + structures * 3 + Math.floor(roads / 8) + residents);
+  return rulesOf(w).civic_upkeep(structures, roads, residents);
 }
 
 export function fiscalOutlook(w,rate=w.taxRate) {

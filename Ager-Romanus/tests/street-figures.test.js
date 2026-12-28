@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { streetShape } from '../src/stage/street-shapes.js';
 import { cuts } from '../src/stage/tailor.js';
 import { HEADS } from '../src/stage/heads.js';
-import { headGeometry } from '../src/portrait-mesh.js';
+import { headGeometry } from '../src/stage/face-mesh.js';
 import { createCompany } from '../src/street-company.js';
 import { bodyRig, CLIPS } from '../src/stage/creatures.js';
 
@@ -84,14 +84,16 @@ test('a dressed crowd fits the previous draw and triangle budgets and uploads on
     company.update(actors,eye,1.2);
     const bodies=company.group.children;
     for(const kind of ['tunica','toga','chiton','rusticus','palla'])assert.equal(company.counts[kind+'+'],1);
-    assert.equal(bodies.length,13);
+    // Thirteen draws of bodies, heads and hair, and one for the shade at all feet.
+    assert.equal(bodies.length,14);
     const triangles=bodies.reduce((sum,m)=>sum+m.geometry.index.count*m.count/3,0);
     assert.ok(triangles<=(fine?111252:36540),String(triangles));
     const geometries=bodies.map(m=>m.geometry);
     company.update(actors,eye,2.4);
     for(const [i,m] of bodies.entries()){
       assert.equal(m.geometry,geometries[i]);
-      for(const a of [m.instanceMatrix,m.userData.rows,...m.userData.wardrobe])
+      // The shade has no pose and no dress of its own.
+      if(m.userData.rows)for(const a of [m.instanceMatrix,m.userData.rows,...m.userData.wardrobe])
         assert.deepEqual(a.updateRanges,[{start:0,count:a.itemSize*m.count}]);
     }
     company.dispose();

@@ -77,36 +77,20 @@ export const spareOf = (d, grain = d.grain, homes = sumHouseholds(d)) => Math.ma
 /** Every eighth day the near districts bring what they can spare. Households buy it in the open market, and what they pay goes first to what the farms owe. */
 export function marketDay(w) {
   const shut = w.routes.every(r => r.closedUntil > w.day);
-  const engine = civicEngine(w);
-  if (engine) {
-    const data = engine.ledger(2 + 3*w.cohorts.length + 4*w.country.length);
-    let at = 2;
-    for (const c of w.cohorts) { data[at++] = c.count; data[at++] = c.wealth; data[at++] = c.inventory; }
-    for (const d of w.country) {
-      data[at++] = d.grain; data[at++] = d.debt; data[at++] = sumHouseholds(d); data[at++] = d.daysFromTown;
-    }
-    engine.rules.civic_market(w.price, shut, w.cohorts.length);
-    at = 2;
-    for (const c of w.cohorts) { at++; c.wealth = data[at++]; c.inventory = data[at++]; }
-    for (const d of w.country) { d.grain = data[at++]; d.debt = data[at++]; at += 2; }
-    w.constitution.dealt = { day: w.day, country: data[0], dealers: 0, short: data[1] };
-    return data[0];
-  }
-  const hungry = wanted(w); let sold = 0;
-  for (const d of w.country) {
-    if (shut && d.daysFromTown > 1) continue;
-    let spare = spareOf(d);
-    for (const c of w.cohorts) {
-      const { q, cost } = buy(w, c, spare, hungry[c.id]); if (!q) continue;
-      d.grain -= q; spare -= q; hungry[c.id] -= q; sold += q;
-      const debt = Math.min(d.debt, cost); d.debt -= debt; w.cohorts[3].wealth += debt; w.cohorts[2].wealth += cost - debt;     // the rest is spent on tools and cloth before they go home
-    }
-  }
-  w.constitution.dealt = { day: w.day, country: sold, dealers: 0, short: hungry.reduce((a, b) => a + b, 0) };
-  return sold;
+  const engine = civicEngine(w), data = engine.ledger(2 + 3 * w.cohorts.length + 4 * w.country.length);
+  let at = 2;
+  for (const c of w.cohorts) { data[at++] = c.count; data[at++] = c.wealth; data[at++] = c.inventory; }
+  for (const d of w.country) { data[at++] = d.grain; data[at++] = d.debt; data[at++] = sumHouseholds(d); data[at++] = d.daysFromTown; }
+  engine.rules.civic_market(w.price, shut, w.cohorts.length);
+  at = 2;
+  for (const c of w.cohorts) { at++; c.wealth = data[at++]; c.inventory = data[at++]; }
+  for (const d of w.country) { d.grain = data[at++]; d.debt = data[at++]; at += 2; }
+  w.constitution.dealt = { day: w.day, country: data[0], dealers: 0, short: data[1] };
+  return data[0];
 }
-function rustDistricts(w, engine) {
-  const data = engine.ledger(11*w.country.length);
+/** What the month does to the districts: bread, temper, debts, and who leaves the land. */
+function districtsMonth(w) {
+  const engine = civicEngine(w), data = engine.ledger(11*w.country.length);
   for (let i=0; i<w.country.length; i++) {
     const d = w.country[i], h = d.households, at = i*11, id = w.day*16 + d.id;
     data[at] = d.grain; data[at+1] = d.debt; data[at+2] = d.mood; data[at+3] = sumHouseholds(d);
@@ -125,17 +109,7 @@ function rustDistricts(w, engine) {
   }
 }
 export function countryMonth(w, ctx) {
-  const engine = civicEngine(w);
-  if (engine) rustDistricts(w,engine);
-  else for (const d of w.country) {
-    const homes = sumHouseholds(d), need = homes * 3, ate = Math.min(d.grain, need); d.grain -= ate;
-    const short = need ? Math.floor((need - ate) * 100 / need) : 0;
-    d.mood = fit(d.mood + (short > 40 ? -6 : short > 10 ? -2 : d.mood < 55 ? 1 : 0) - (d.debt > homes * 30 ? 2 : 0) - (w.activeLevy && w.day % 60 === 0 ? 1 : 0), 0, 100);
-    if (short > 40) { d.debt += homes * 2; if (homes > 12 && roll(w, 'district-leave', w.day * 16 + d.id, 100) < short / 4) { const kind = d.households.settlers ? 'settlers' : d.households.tenants ? 'tenants' : 'voters', n = Math.min(d.households[kind], 1 + Math.floor(homes / 40)); d.households[kind] -= n; w.constitution.left += n; } }
-    // Debt moves land from small farms to large ones.
-    if (d.debt > homes * 40 && d.households.voters + d.households.settlers > 4 && roll(w, 'district-foreclose', w.day * 16 + d.id, 6) === 0) { const kind = d.households.settlers ? 'settlers' : 'voters'; if (d.households[kind]) { d.households[kind]--; d.households.tenants++; d.debt = Math.floor(d.debt * 9 / 10); w.constitution.foreclosed++; } }
-    count(d);
-  }
+  districtsMonth(w);
   arrivals(w, ctx);
   const homes = w.country.reduce((n, d) => n + d.households.voters + d.households.settlers, 0);
   w.constitution.thinSince = homes < 40 ? w.constitution.thinSince ?? w.day : null;

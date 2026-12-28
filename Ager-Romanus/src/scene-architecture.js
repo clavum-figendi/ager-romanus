@@ -251,11 +251,17 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
  const drawBuilding=(t,type)=>{
   const x=t.x+.5,z=t.y+.5,y=ground(x,z),p=scaffoldStage(t.building.progress);visualCounts[type]=(visualCounts[type]||0)+1;
   if(type==='road')return;
-  // Burned out: blackened wall stubs, fallen beams and ash until rebuilt.
+  // Burned out: ragged stubs of the four walls, charred beams and fallen tiles in the ash until it is rebuilt.
   if(p===100&&t.building.condition===0&&type!=='well'){
-   box('earth',x,y+.012,z,.86,.024,.86);box('dark',x,y+.02,z,.62,.02,.6);
-   for(const [dx,dz,w,d] of [[-.28,0,.06,.56],[.28,0,.06,.56],[0,-.28,.56,.06]])box('stone',x+dx,y+.06+noise(t.id,dx*9)*.05,z+dz,w,.12+noise(t.id,dz*7)*.1,d);
-   for(let i=0;i<3;i++)b.add('cylinder','dark',x-.15+i*.15,y+.05,z+(noise(t.id,i)-.5)*.3,.025,.5,.025,0,noise(t.id,i+5)*3,Math.PI/2);
+   box('earth',x,y+.012,z,.86,.024,.86);box('ash',x,y+.02,z,.64,.026,.64);
+   for(let i=0;i<16;i++){
+    // The doorway is open to the south.
+    if(i===5||i===6)continue;
+    const u=(i%4-1.5)*.16,h=.06+noise(t.id,30+i)**2*.3,long=i<8,at=i>>2&1?.3:-.3;
+    box('stone',x+(long?u:at),y+h/2,z+(long?at:u),long?.16:.06,h,long?.06:.16);
+   }
+   for(let i=0;i<4;i++)b.add('cylinder','dark',x-.2+i*.13,y+.05+i*.014,z+(noise(t.id,i)-.5)*.3,.02,.42,.02,0,noise(t.id,i+5)*3,Math.PI/2);
+   for(let i=0;i<7;i++)box('roofDark',x+(noise(t.id,50+i)-.5)*.5,y+.042,z+(noise(t.id,60+i)-.5)*.46,.05+noise(t.id,70+i)*.05,.016,.09);
    return;
   }
   if(p<100){

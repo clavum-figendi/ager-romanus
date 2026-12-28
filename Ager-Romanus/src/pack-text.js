@@ -1,9 +1,10 @@
 // The Wasm dictionary and transfer buffers stay the same size for every map.
+import {engineOf} from './engine.js';
 import bytes from './wasm/checkpoint.js';
 const MARK = '\u0001lzw\u0001', CHUNK = 8192;
 let codec;
 function convert(text, encode) {
-  const x = codec ??= new WebAssembly.Instance(new WebAssembly.Module(Uint8Array.fromBase64 ? Uint8Array.fromBase64(bytes) : Uint8Array.from(atob(bytes), c => c.charCodeAt(0)))).exports;
+  const x = codec ??= engineOf(bytes);
   const input = new Uint16Array(x.memory.buffer, x.begin_pack(encode), CHUNK);
   const output = new Uint16Array(x.memory.buffer, x.output(), CHUNK + 32768);
   const decoder = new TextDecoder('utf-16le', {ignoreBOM:true});

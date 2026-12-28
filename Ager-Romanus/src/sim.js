@@ -1,8 +1,8 @@
 import {economy} from './economy-engine.js';
-import {civicCore,civicEngine} from './civic-engine.js';
+import {atWork,civicCore} from './civic-engine.js';
 import {agree} from './number-words.js';
 import { roofState, waterState } from './river.js';
-import {governed,connect,completePolity,wordKept,beginPolity,polityDay,scaleTown,publish,isPolityOrder,politySyntax,check as polityCheck,perform as polityPerform,validatePolity} from './polity/index.js';
+import {governed,connect,completePolity,wordKept,beginPolity,polityDay,scaleTown,isPolityOrder,politySyntax,check as polityCheck,perform as polityPerform,validatePolity} from './polity/index.js';
 import {romeTravelDays} from './republican-governance.js';
 import {prepareGround} from './polity/ground.js';
 import {lotsOpen,watered} from './polity/regard.js';
@@ -494,7 +494,7 @@ function validateOrder(w,c) {
 }
 export function validateCommand(w,c) {return validate(w,c)??{ok:true}; }
 export function command(w,c) {
- if(w.civic&&!civicEngine(w))return civicCore().civic.withWorld(w,{},()=>applyCommand(w,c));
+ if(w.civic&&!atWork(w))return civicCore().civic.withWorld(w,{},()=>applyCommand(w,c));
  return applyCommand(w,c);
 }
 export function applyCommand(w,c) {
@@ -667,13 +667,6 @@ function construction(w,e,allocation) {
   report(w,'construction',getBuildings(w)[b.type].name+' completed','This improvement now serves the community.');refresh(w);
   if(role(w,b.type)==='road') privateInvestment(w);
  }
-}
-function routeCapacity(w,r) {
- if(!r.open||r.closedUntil>w.day||r.condition<20) return 0;
- const n=worksCount(w,k=>role(w,k));
- if(r.type==='river'&&!hasWaterAccess(n)) return 0;
- const weather=r.type==='river'?(waterState(w)==='dry'?45:waterState(w)==='storm'?stormFactor(n):100):100;
- return Math.floor(r.capacity*weather*r.condition*(r.type==='road'?10000:harborCapacityBp(n))/100000000);
 }
 function chooseRoute(w,neighbor,q) {
  if(q<1)return null;
@@ -1133,15 +1126,13 @@ export function stepOneEvent(w){
  throw new Error('No event within inspection horizon');
 }
 export function advance(w,days=1,options={}) {
- return advanceCivic(w,days,options,w.civic?civicCore().civic:null);
-}
-export function advanceCivic(w,days=1,options={},engine=null) {
  if(!int(days,0,360000)||!int(w.day+days,0,1000000000))throw new Error('Advance requires a nonnegative whole number of days, at most 360000');
  if(!options||typeof options!=='object'||Object.keys(options).some(k=>k!=='regionalEconomy')||(options.regionalEconomy!==undefined&&typeof options.regionalEconomy!=='boolean'))throw new Error('Invalid advance options');
  const target=w.day+days;trackBuilt(w,true);
  try{
   if(inspectionDays.has(w)){const c=inspectionDays.get(w);while(w.queue.length&&w.queue[0].day<=c.day)runEvent(w,c);closeDay(w,c);}
-  if(engine&&latest(w.options.civicRevision)&&w.day<target){
+  if(w.civic&&w.day<target){
+   const engine=civicCore().civic;
    let current;
    const phase=()=>w.queue.length&&w.queue[0].day<=current.day?w.queue[0].phase:-1;
    const ctx=societyContext(w);
@@ -1452,8 +1443,7 @@ export function exportReplay(w) {
  const data={format:'ager-romanus-replay',version:VERSION,contentHash:w.contentHash,content:w.content,seed:w.seed,options:w.options,day:w.day,journal:w.journal,origin:w.origin??null,finalHash:stateHash(w)};
  return JSON.stringify({...data,checksum:canonicalHash(data)});
 }
-export function playReplay(text) {return replayCivic(text,undefined);}
-export function replayCivic(text,engine) {
+export function playReplay(text) {
  const e=parsePortable(text),{checksum,...data}=e;
  record(e,'format version contentHash content seed options day journal origin finalHash checksum');
  record(e.options,'historyMode climate scenario','rules evidenceProfile contractRevision populationRevision governanceRevision economyRevision chronicleRevision hazardRevision settlementRevision difficulty information founding era civicRevision fiscalRevision constitutionRevision');validateFounding(e.options);validateFiscalOptions(e.options);validateContractRevision(e.options);validatePopulationOptions(e.options);validateGovernanceOptions(e.options);validateNativeEconomyOptions(e.options);validateChronicleOptions(e.options);replayBudget(e.day,e.journal);
@@ -1463,9 +1453,8 @@ export function replayCivic(text,engine) {
  if(e.origin){record(e.origin,'state');requireState(!e.origin.state.origin&&e.origin.state.journal?.length===0,'recursive/nonempty replay origin');validateAuthored(e.origin.state);w=structuredClone(e.origin.state);requireState(w.seed===e.seed&&w.contentHash===e.contentHash&&canonicalHash(w.options)===canonicalHash(e.options)&&w.day<=e.day,'replay origin mismatch');w.origin=structuredClone(e.origin);deepFreeze(w.content);}
  else w=createWorld(e.seed,{...e.options,content:e.content});
  validateJournal(e.journal,e.day,w);
- if(engine===undefined&&w.civic)engine=civicCore().civic;
- const until=day=>{requireState(day>=w.day,'replay before authored origin');while(w.day<day)advanceCivic(w,Math.min(360000,day-w.day),{},engine);};
- for(const entry of e.journal){until(entry.day);const r=engine?engine.withWorld(w,{},()=>command(w,entry.command)):applyCommand(w,entry.command);requireState(r.ok,'replayed command rejected: '+r.message);}
+ const until=day=>{requireState(day>=w.day,'replay before authored origin');while(w.day<day)advance(w,Math.min(360000,day-w.day));};
+ for(const entry of e.journal){until(entry.day);const r=command(w,entry.command);requireState(r.ok,'replayed command rejected: '+r.message);}
  until(e.day);requireState(stateHash(w)===e.finalHash,'replay final state mismatch');return w;
 }
 function replayBudget(day,journal) {

@@ -10,7 +10,6 @@ import {expandedContent} from './expansion.js';
 import {enlargedContent} from './enlarged-content.js';
 import {openingContent} from './opening-content.js';
 import {magistrates} from './mandates.js';
-import {campaignGoals} from './lessons.js';
 import {fregellaeContent,SETTLEMENT_REVISION} from './settlement.js';
 import {newCampaignRuleOptions} from './contracts.js';
 import {SICILY_ID,provincialContent} from './provincial-scenario.js';

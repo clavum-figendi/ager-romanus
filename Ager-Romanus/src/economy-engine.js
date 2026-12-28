@@ -1,5 +1,5 @@
+import {engineOf} from './engine.js';
 import bytes from './wasm/economy.js';
-const data=Uint8Array.fromBase64?Uint8Array.fromBase64(bytes):Uint8Array.from(atob(bytes),c=>c.charCodeAt(0));
 // Synchronous binding for the queue currently being sifted. The ordering
 // key lives on the Wasm stack. Payloads stay attached to their JS records.
 let queue;
@@ -10,7 +10,7 @@ const timeline={
  },
  copy_event(from,to){queue[to]=queue[from];}
 };
-export const economy=new WebAssembly.Instance(new WebAssembly.Module(data),{timeline}).exports;
+export const economy=engineOf(bytes,{timeline});
 const words=new Float64Array(economy.memory.buffer);
 function sift(heap,insert){
  const outer=queue,n=heap.length-1,last=heap[n];

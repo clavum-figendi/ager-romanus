@@ -1,4 +1,4 @@
-import { civicEngine } from '../civic-engine.js';
+import { rulesOf } from '../civic-engine.js';
 // How a town turns against those who govern it. Never at once: talk, a meeting by night, a refusal, a crowd, a seized
 // store, and only then a rising. Each step has a cause and a spokesman, and each can be answered.
 import { tally } from '../number-words.js';
@@ -34,7 +34,7 @@ export function unrestMonth(w, ctx) {
   if (!u.stage) u.cause = a.cause;
   if (broken) u.promised = null;
   // A promise buys a season; one that is not kept is worse than none.
-  const step = u.promised !== null ? 0 : broken && a.force > 20 ? 2 : angry ? 1 : a.force < 18 ? -2 : -1, before = u.stage; u.stage = civicEngine(w)?.rules.civic_unrest(before, a.force, u.promised !== null, broken) ?? fit(before + step, 0, Math.min(6, before + 2)); if (u.stage === before) return; u.since = w.day;
+  const before = u.stage; u.stage = rulesOf(w).civic_unrest(before, a.force, u.promised !== null, broken); if (u.stage === before) return; u.since = w.day;
   if (!u.stage) { ctx.report('politics', 'The streets are quiet again', 'People have gone back to complaining about the weather.'); u.spokesman = null; return; }
   if (u.stage < before) return;
   const p = spokesman(w, u), why = causeWord(u);

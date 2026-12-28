@@ -1,7 +1,7 @@
 import {inflateSync} from '../vendor/fflate.js';
 import {unpack} from './compact-blocks.mjs';
 
-// Keep media and the optional simulation core lazy. Only the game code
+// Keep media lazy. Only the game code
 // needs to be expanded at startup. Preserve synchronous script ordering.
 function bytes(block){
  return unpack(block.textContent,Number(block.dataset.bytes));
@@ -23,8 +23,6 @@ for(const block of document.querySelectorAll('script[data-bytes][data-mime]')){
   return btoa(binary);
  };
 }
-const core=document.getElementById('ager-wasm-core');
-if(core)core.readCore=()=>expand(core);
 for(const id of ['ager-background','ager-sculpt']){
  const worker=document.getElementById(id);
  if(worker)worker.readText=()=>new TextDecoder().decode(expand(worker));

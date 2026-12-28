@@ -1,5 +1,6 @@
 // Transfer only visible, already escaped fields. A length prefix keeps custom
 // content independent of separators. No credentials cross this boundary.
+import {moduleOf} from './engine.js';
 import bytes from './wasm/panel.js';
 let module, last;
 const encoder=new TextEncoder(),decoder=new TextDecoder('utf-8',{ignoreBOM:true});
@@ -8,7 +9,7 @@ export const renderTrade=values=>render(2,values);
 export const renderPrices=values=>render(3,values);
 export const renderWater=values=>render(4,values);
 function render(mode,values){
- module??=new WebAssembly.Module(Uint8Array.fromBase64?Uint8Array.fromBase64(bytes):Uint8Array.from(atob(bytes),c=>c.charCodeAt(0)));
+ module??=moduleOf(bytes);
  let x=last?.deref();
  if(!x){x=new WebAssembly.Instance(module).exports;last=new WeakRef(x);}
  const fields=values.map(v=>typeof v==='boolean'?String(+v):String(v));

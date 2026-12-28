@@ -1,24 +1,28 @@
 // One synchronous host per Wasm instance. Never put a clock, pointer or typed
 // buffer into the serializable town. Workers and servers use the same clock.
-import civicBytes from './wasm/civic.js';
+import {moduleOf} from './engine.js';
+import bytes from './wasm/civic.js';
 let compiled, shared;
 export function civicCore() {
   if (shared && !shared.civic.busy) return shared;
-  if (!compiled) {
-    const data = Uint8Array.fromBase64 ? Uint8Array.fromBase64(civicBytes) : Uint8Array.from(atob(civicBytes), c=>c.charCodeAt(0));
-    compiled = new WebAssembly.Module(data);
-  }
+  compiled ??= moduleOf(bytes);
   const {imports,bind} = civicHost();
   const civic = bind(new WebAssembly.Instance(compiled, imports).exports);
-  if (!civic) throw Error('Missing civic-v7 exports');
-  const core = {civic,version:'civic-v7',civicOnly:true};
+  const core = {civic};
   // A nested forecast gets its own scratch space without displacing the active instance.
   shared ??= core;
   return core;
 }
 
 const active = new WeakMap();
-export const civicEngine = w => active.get(w);
+/** The engine at work on a town, or one that is free. */
+export const civicEngine = w => active.get(w) ?? civicCore().civic;
+/** The rules themselves: numbers in, numbers out. */
+export const rulesOf = w => civicEngine(w).rules;
+/** Whether a town's day or order is being carried out just now. */
+export const atWork = w => active.has(w);
+/** Work that asks the town for its ground: done at once inside a day or an order, else with the town bound for as long as it takes. */
+export const bound = (w, apply) => { const engine = civicEngine(w); return active.has(w) ? apply(engine) : engine.withWorld(w, {}, () => apply(engine)); };
 
 export function civicHost() {
   let host = null;
@@ -41,7 +45,6 @@ export function civicHost() {
   // This is the hot import during a street search. Avoid an argument array per tile.
   imports.terrain = id => terrainCell(host.town.map.tiles[id]);
   function bind(x) {
-    if (!x.civic_advance) return null;
     const engine = {
       rules: x,
       get busy() { return !!host; },

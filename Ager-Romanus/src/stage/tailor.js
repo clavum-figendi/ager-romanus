@@ -2,7 +2,7 @@
 // body proportions and poses are supplied separately for every wearer.
 import * as THREE from 'three';
 import { streetCore } from '../street-core.js';
-import { part, placed, weld, sculpt, mass, limb } from './sculpt.js';
+import { part, placed, weld, sculpt, mass, limb, ripple, cutaway, folds } from './sculpt.js';
 import { streetFittings } from './creatures.js';
 
 const ROBE=1, ARMOUR=2, BARE=4, CLOAK=8, DRESS=16, BELT=32, GRIP=64, BOOTS=128, BREECHES=256;
@@ -57,12 +57,12 @@ export function tailoredBody(kind, fine) {
       part(new THREE.SphereGeometry(.008,8,5),1,['#efc581'],placed(.122,1.421,z+.009)));
   }
   if(kind==='rusticus')pieces.push(part(new THREE.TorusGeometry(.105,.007,5,22),2,['#7b542c'],placed(0,1.761,-.009,Math.PI/2-.06)));
-  if(kind==='saccarius')pieces.push(sculpt([mass([0,1.5,-.2],[.3,.17,.17],1,['#b9a67e'],{fold:(x,y)=>.008*Math.sin(x*40+y*13)})],.038));
+  if(kind==='saccarius')pieces.push(sculpt([mass([0,1.5,-.2],[.3,.17,.17],1,['#b9a67e'],{fold:ripple(.008,[[40,13]])})],.038));
   if(kind==='veles')pieces.push(sculpt([mass([0,1.74,-.01],[.098,.075,.12],2,['#6e6252']),
     mass([0,1.727,.084],[.045,.035,.05],2,['#6e6252']),limb([0,1.62,-.09],[0,1.2,-.13],.09,.1,1,['#6e6252'],{flat:.6}),
     ...[1,-1].map(s=>mass([s*.06,1.79,-.02],[.018,.035,.014],2,['#5a4f42']))],.021));
   if(['paenula','palla','corbularia'].includes(kind)){
-    const cut=(x,y,z)=>Math.max(0,z-.009)*1.5+.003*Math.cos(x*95+y*7);
+    const cut=folds(cutaway(.009,1.5),ripple(.003,[[95,7,0,0,Math.PI/2]]));
     pieces.push(sculpt([mass([0,1.676,-.027],[.101,.125,.119],2,['#ffffff',2],{fold:cut}),
       limb([0,1.61,-.062],[0,1.415,-.073],.103,.13,1,['#ffffff',2],{fold:cut})],fine?.016:.024));
   }

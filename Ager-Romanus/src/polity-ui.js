@@ -15,11 +15,11 @@ import { monthlyUpkeep } from './civic-costs.js';
 import { accountsToDate, chart } from './panels.js';
 import { ROME } from './visit.js';
 import { placeId } from './places.js';
-import { danger, monthOf, harbourOf, WEATHER_RISK } from './seaways.js';
+import { monthOf, harbourOf, WEATHER_RISK } from './seaways.js';
 import { source, supply } from './polity/dealers.js';
 import { getContent } from './content.js';
 import { whereabouts } from './view.js';
-import { AFFAIRS, AFFAIR_NAMES, HOUSE, affairIn, affairs, bodyDef, councilId, dutiesNow, holdersOf, inTown, isOffice, nameOf, officeDef, officesOf, personOf, phaseOf, placeIn, recordOf, rights, settles, table, theTitle, titleIn, titleOf, voters, yearNow, you, yourOffices } from './polity/state.js';
+import { AFFAIRS, AFFAIR_NAMES, HOUSE, affairIn, affairs, bodyDef, councilId, dutiesNow, holdersOf, inTown, isOffice, nameOf, officeDef, officesOf, personOf, phaseOf, placeIn, recordOf, rights, table, theTitle, titleIn, titleOf, voters, yearNow, you, yourOffices } from './polity/state.js';
 import { INTERESTS, KINDS, ageOf, debtsOf, feeling, hasYourWord, standingWord, tie } from './polity/people.js';
 import { PURPOSES } from './polity/purposes.js';
 import { alreadyPut, forecast, left, opinion, wayToPut } from './polity/decrees.js';
@@ -56,7 +56,7 @@ const TITLES = Object.freeze({ day: ['clepsydra', 'The day', 'Where you are, who
 export const POLITY_PANELS = Object.freeze(Object.keys(TITLES));
 export const polityTitle = key => TITLES[key];
 // ── The day ──
-const NAMED = Object.freeze({ 'polity.elapsed': 'Passed', 'polity.inquest': 'The short measure', 'polity.hearing': 'A private hearing', 'polity.seal': 'At the market', 'civic.speech': 'A speech', 'games.open': 'The games', 'board.open': 'A game with a friend', 'battle.fight': 'The wall', 'polity.propose': 'You bring a proposal', 'polity.ask': 'A favour asked', 'polity.persuade': 'A word before the vote', 'polity.canvass': 'A round among the voters', 'polity.inspect': 'A district', 'polity.case': 'A matter', 'polity.mandate': 'Instructions', 'polity.block': 'A veto', build: 'A contractor', decide: 'A hearing', field: 'Your fields', furrow: 'Your fields', 'society.resolveDispute': 'A lawsuit', 'caller.deal': 'A dealer', 'envoy.receive': 'Envoys', 'civic.answer': 'A hearing', 'civic.case': 'A hearing' });
+const NAMED = Object.freeze({ 'polity.elapsed': 'Passed', 'polity.custom': 'A custom', 'polity.revoke': 'An order withdrawn', 'battle.pursue': 'The pursuit', 'realm.dedicate': 'A dedication', 'polity.inquest': 'The short measure', 'polity.hearing': 'A private hearing', 'polity.seal': 'At the market', 'civic.speech': 'A speech', 'games.open': 'The games', 'board.open': 'A game with a friend', 'battle.fight': 'The wall', 'polity.propose': 'You bring a proposal', 'polity.ask': 'A favour asked', 'polity.persuade': 'A word before the vote', 'polity.canvass': 'A round among the voters', 'polity.inspect': 'A district', 'polity.case': 'A matter', 'polity.mandate': 'Instructions', 'polity.block': 'A veto', build: 'A contractor', decide: 'A hearing', field: 'Your fields', furrow: 'Your fields', 'society.resolveDispute': 'A lawsuit', 'caller.deal': 'A dealer', 'envoy.receive': 'Envoys', 'civic.answer': 'A hearing', 'civic.case': 'A hearing' });
 const daysAhead = (w, day) => { const mine = w.agenda.filter(a => a.person === you(w) && a.day === day); return PARTS.map((name, i) => { const a = mine.find(x => x.part <= i && i < x.part + x.parts); return `<li class="${a ? 'taken' : 'free'}"><span>${name}</span><b>${a ? e(a.caseId ? w.desk.cases.find(c => c.id === a.caseId) ? view(w, w.desk.cases.find(c => c.id === a.caseId))?.title ?? NAMED[a.act] : NAMED[a.act] ?? 'Business' : NAMED[a.act] ?? 'Business') : 'Free'}</b></li>`; }).join(''); };
 const goingTakes = c => atHome(c) ? 'One part of the day: the caller is at your door' : 'Two parts of the day';
 export const steward = w => w.people.find(p => p.roles.includes('steward')) ?? null;

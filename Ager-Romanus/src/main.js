@@ -73,8 +73,7 @@ import {provincialBriefing} from './provincial-ui.js';
 import {FISCAL_REVISION,budgetLine,fiscalOutlook,deadlineCost} from './civic-costs.js';
 import {newCampaignRuleOptions,newContracts} from './contracts.js';
 import { createWorld, inspectQueue, inspectionPending, validateCommand, stateHash, saveWorld, loadWorld, exportReplay, playReplay, getBuildings, getContent, NUNDINAE, ERRANDS, benefaction, benefactionCost } from './sim.js';
-import { LocalRecovery, useRustCore, nativeClock } from './local-recovery.js';
-import { loadRustCore, loadCivicCore } from './wasm-core.js';
+import { LocalRecovery } from './local-recovery.js';
 import { Renderer, cachedBuildingPreview, createBuildingPreviewAsync } from './scene-renderer.js';
 import { bundledContent } from './bundled-content.js';
 import { expandedContent } from './expansion.js';
@@ -122,7 +121,7 @@ import { WorldMatters } from './world-matters.js';
 import { createWalkabout } from './walkabout-ui.js';
 import { createRounds } from './rounds-ui.js';
 import { coramLive, runCoram } from './coram-ui.js';
-import { sceneOf as coramScene, waiting as callersWaiting } from './coram.js';
+import { atDoor, sceneOf as coramScene, waiting as callersWaiting } from './coram.js';
 import { raidStage } from './polity/raids.js';
 import { newsSince, headline, forecast, seasonalOutlook, feedReports, priority, priorityLabels, roomAdvice, ownerPlots } from './town-feedback.js';
 import { flowSnapshot, flowReport } from './flows.js';
@@ -318,7 +317,7 @@ document.addEventListener('pointerup', ev => { if (ev.button) return; const b = 
 
 // ── Session state ───────────────────────────────────────────────────────────
 import {docketPanel,brokerPanel,hearingPanel} from './civic-ui.js';
-import {gateIssue,patrolPath,canvasser,streetCase} from './street-business.js';
+import {patrolPath,canvasser,streetCase} from './street-business.js';
 let patrolStart=null;
 /** A fire patrol between two posts: in a governed town a night crew like the others, elsewhere the older order. */
 const patrolOrder=to=>world.constitution?{type:'quarter',duty:'fire',tile:patrolStart.tile,to}:{type:'civic.patrol',tile:patrolStart.tile,to};
@@ -777,7 +776,11 @@ function cancelRoadPlan() {
 }
 renderBuildTray();
 // Advice and messages stand below the goals card, however tall it is.
-new ResizeObserver(([entry]) => document.documentElement.style.setProperty('--goals-h', `${Math.ceil(entry.target.offsetHeight)}px`)).observe($('#goals-card'));
+{
+  const goals = $('#goals-card'), knock = $('#knock'), root = document.documentElement.style;
+  const hang = new ResizeObserver(() => { const own = goals.offsetHeight; root.setProperty('--goals-own', `${Math.ceil(own)}px`); root.setProperty('--goals-h', `${Math.ceil(own + (knock.offsetHeight && knock.offsetHeight + 10))}px`); });
+  hang.observe(goals); hang.observe(knock);
+}
 const minimap = new CityMinimap($('#city-minimap'), { getWorld: () => world, focus: id => { if (!started) return; clearTool(); setViewLevel('city'); renderer.focusTile?.(id); selectTile(id); }, pan: id => { if (started) renderer.focusTile?.(id); } });
 roadInput = new RoadInput(renderer.canvas, {
   active: () => started && viewLevel === 'city' && !panel && roadMode && !remote.view && !remote.joining && !remote.token,
@@ -1152,8 +1155,8 @@ function paintHUD(redraw, effects) {
   const batch = started ? newsSince(world.events, lastEvent) : [];
   // A private bargain shows its own findings, terms, and receipt. Preserve
   // the event log and other headlines without repeating the tablet as a toast.
-  const reading = batch.length && (sealDawn === world.day || $('dialog.seal-scene[open]'));
-  const deal = reading && sealView(world);
+  const dealing = batch.length && (sealDawn === world.day || $('dialog.seal-scene[open]'));
+  const deal = dealing && sealView(world);
   const event = headline(deal ? batch.filter(ev => ev.title !== (sealDawn === world.day ? deal.record[0]?.title : deal.title)) : batch, occasionOf, world);
   if (deal) lastEvent = batch[0].id;
   news.button.hidden = !started || !!remote.view || viewLevel !== 'city' || !!lessonOf(world);
@@ -2118,7 +2121,7 @@ function makeRoom(open) {
 }
 const outdoors = { renderer, world: () => world, definitions: () => BUILDINGS, still: () => settings.reducedMotion, paint: el => { paintIcons(el); paintFaces(el, world); updateBusinessClock(); } };
 /** What waits for you, over the places it is about. */
-const matters = new WorldMatters($('#matter-marks'), { ...outdoors, say: makeRoom });
+const matters = new WorldMatters($('#matter-marks'), { ...outdoors, hear, say: makeRoom });
 const walkabout = createWalkabout({ ...outdoors, issue: cmd => issue(cmd), busy(open) { if (open) { matters.close(true); halt(); } makeRoom(open); } });
 /** A completed appointment brings a report to the player wherever they are. The page it was asked from opens again afterwards. */
 function goAndSee(c) {
@@ -2150,10 +2153,10 @@ function hear(id) {
   if (faceToFace(id) || oneWorld() && matters.open(id)) return;
   polityState.open = id; openPanel('desk');
 }
-/** Somebody at the door, seen from the map: his face, his name and what he comes about. */
+/** Somebody at the door while his face cannot be seen in the town: who it is and what he comes about. */
 let knocked = '';
 function paintKnock() {
-  const el = $('#knock'), list = started && inPerson() && !coramLive() ? callersWaiting(world) : [], s = list[0] && coramScene(world, list[0]), key = s ? `${s.id}/${s.step}/${list.length}/${s.due - world.day}` : '';
+  const el = $('#knock'), list = started && ruled() && !remote.view && !coramLive() && !matters.talking ? callersWaiting(world) : [], s = list[0] && !matters.inSight(list[0].id) && coramScene(world, list[0]), key = s ? `${s.id}/${s.step}/${list.length}/${s.due - world.day}` : '';
   el.hidden = !s; if (key === knocked) return; knocked = key; if (!s) { el.replaceChildren(); return; }
   const left = s.due - world.day; el.dataset.case = s.id; el.classList.toggle('pressing', left <= 3 || s.grave); el.innerHTML = `${faceHTML(s.speaker.id, s.plate.name, 'small')}<span><b>${e(s.title)}</b><small>${e(s.place)} · ${left <= 0 ? 'today' : left === 1 ? 'until tomorrow' : `${left} days`}${list.length > 1 ? ` · ${list.length - 1} more` : ''}</small></span>`; paintFaces(el, world);
 }
@@ -2203,8 +2206,6 @@ function startGame(candidate, generation, earlyScene) {
   editor.draft = null; editor.undo = []; blueprint = null;
   world = candidate; sealDawn = null; contactSeen=null; renderer.military=null;
   inquest.reset();
-  // Defer Wasm until a town actually needs it. Explicit opt-outs survive a reload.
-  setRustCore(!remote.view && (settings.rustCore ?? !!world.civic), true);
   news.reset(world); renderer.distribution = null; renderer.dayFraction = 0;
   $('#toasts').replaceChildren();
   $$('[data-view-level]').forEach(b=>{b.disabled=false;});
@@ -2269,37 +2270,6 @@ function startGame(candidate, generation, earlyScene) {
 }
 
 // Persistence/dev-tool boundary. All local client command/time publication is journaled.
-let rustCore = null, rustStatus = '', rustRequest = 0;
-/** Keep one engine in memory. An outstanding compile cannot override a newer choice. */
-async function setRustCore(on, quiet = false) {
-  const request = ++rustRequest;
-  try {
-    if (on) {
-      const current = !!world.civic;
-      if (!rustCore || current !== !!rustCore.civicOnly) {
-        useRustCore(null);
-        const next = await (current ? loadCivicCore() : loadRustCore());
-        if (request !== rustRequest) return;
-        rustCore = next;
-      }
-      if (!current) {
-        const twin = rustCore.adopt(world);
-        try {
-          if (twin.stateHash() !== stateHash(world)) throw new Error('its state hash disagrees with the JavaScript core');
-        } finally { twin.release(); }
-      }
-      rustStatus = `Rust core ${rustCore.version} is ready.`;
-    } else { rustCore = null; rustStatus = ''; }
-    useRustCore(on ? rustCore : null);
-    if (!quiet) notify(on ? rustStatus : 'JavaScript clock restored.', false, 'key');
-  } catch (err) {
-    if (request !== rustRequest) return;
-    rustCore = null; useRustCore(null);
-    rustStatus = `Rust core unavailable: ${err.message}. JavaScript clock is running.`;
-    if (!quiet) notify(rustStatus, true);
-  }
-  if (panel === 'advanced') renderPanel();
-}
 // A browser may refuse its storage altogether: then nothing is kept, and every save says so.
 const browserStorage = (() => { try { return localStorage; } catch (err) { return { getItem: () => null, removeItem() {}, setItem() { throw err; } }; } })();
 const recovery = new LocalRecovery(shelf(browserStorage, STORAGE, mirror), STORAGE);
@@ -2453,7 +2423,6 @@ function advancedSettings() {
    <button class="tile-btn" data-panel="editor" ${remote.view ? 'disabled' : ''}>${ico('brush', 40)}<span>Author a world</span></button>
    <button class="tile-btn" data-panel="land">${ico('land', 40)}<span>Land register</span></button>
   </div>
-  <div class="opts">${toggle('rust-core-setting', 'Rust clock', 'settings', !!rustCore, 'Use WebAssembly for the civic calendar, votes and street access')}</div>${rustStatus ? `<p role="status">${e(rustStatus)} ${rustCore ? (remote.view ? 'The shared server runs this town.' : nativeClock(world) ? 'Rust runs this town’s clock.' : 'JavaScript runs this town’s clock.') : ''}</p>` : ''}
   <details class="legacy"><summary>${ico('settings', 20)} Diagnostics</summary>${panelContent(world, 'diagnostics', { hash: stateHash(world) })}${recoveryControls()}</details>`;
 }
 
@@ -3070,7 +3039,7 @@ let houseShown = '', housePlan = null, audienceShown = '', houseFolded = null;
 /** The interior of a parcel as it stands at this hour: who is at home follows the Roman day. */
 // Motion preferences and the photo dial change the picture alone.
 const householdHour = () => romanHour(latitudeOf(world), world.day, solarPhase(Math.min(.99999, budget)));
-const planOf = tile => interiorPlan(world, BUILDINGS, tile, { hour: householdHour() });
+const planOf = tile => interiorPlan(world, BUILDINGS, tile, { hour: householdHour(), visitors: ruled() && !remote.view ? atDoor(world) : [] });
 const indoors = () => walking() ? renderer.interiorInfo?.() ?? null : null;
 function toggleIndoors(tile = null) {
   if (!walking()) return;
@@ -3096,7 +3065,7 @@ function updateHouse(inside) {
   const now = planOf(inside.tile);
   if (!now) { renderer.leaveInterior(); document.body.classList.remove('indoors'); card.hidden = true; walkShown = ''; return; }
   housePlan = now; renderer.interiorPeople?.(now.people, now.wayOut);
-  const waiting = now.people.filter(p => p.petition).length, also = [now.quiet, waiting ? `${waiting === 1 ? 'One petitioner waits' : `${waiting} petitioners wait`} in the atrium for your answer.` : '', now.household?.own && !waiting && world.decisions.length && !now.people.length ? 'Those with petitions will be back at first light.' : ''].filter(Boolean);
+  const waiting = now.people.filter(p => p.petition !== undefined || p.matter).length, also = [now.quiet, waiting ? `${waiting === 1 ? 'Somebody waits' : `${waiting} people wait`} in the atrium for your answer.` : '', now.household?.own && !waiting && world.decisions.length && !now.people.length ? 'Those with petitions will be back at first light.' : ''].filter(Boolean);
   const says = now.voice ? `<blockquote><i lang="la">${e(now.voice.latin)}</i> ${e(now.voice.text)}</blockquote>` : '';
   // The card folds to its heading so that it does not stand between the player and the room: folded at first on a
   // narrow screen, open on a wide one, and after that as the player last left it.
@@ -3112,14 +3081,15 @@ function updateHouse(inside) {
  */
 function updateAudience(inside) {
   const card = $('#walk-audience'), who = inside?.near ? housePlan?.people.find(p => p.id === inside.near) : null;
-  const d = who?.petition !== undefined ? world.decisions.find(x => x.id === who.petition) : null, voice = who?.speaks ? housePlan.voice : null;
-  const key = d ? `p/${d.id}/${world.day}/${commandRevision}` : voice ? `v/${who.id}/${voice.text}` : '';
+  const d = who?.petition !== undefined ? world.decisions.find(x => x.id === who.petition) : null, voice = who?.speaks ? housePlan.voice : null, caller = who?.matter ? coramScene(world, world.desk.cases.find(c => c.id === who.matter)) : null;
+  const key = d ? `p/${d.id}/${world.day}/${commandRevision}` : caller ? `c/${caller.id}/${caller.step}/${world.day}` : voice ? `v/${who.id}/${voice.text}` : '';
   if (key === audienceShown) return;
   const same = d && audienceShown.startsWith(`p/${d.id}/`), top = same ? card.scrollTop : 0;
   const focus = same && card.contains(document.activeElement) && document.activeElement.dataset.clock;
   audienceShown = key;
   if (!key) { card.hidden = true; card.innerHTML = ''; return; }
   if (d) card.innerHTML = `<div data-business-clock></div><header><small>${daysOf(Math.max(0, d.expires - world.day))} to reply</small><b>${e(d.title)}</b></header><p>${e(d.text)}</p>${petitionChoices(world,d)}<p class="walk-quiet">Your answer here is your answer in council.</p>`;
+  else if (caller) card.innerHTML = `<header><small>${e(caller.plate.name)} · ${e(caller.plate.role)}</small><b>${e(caller.title)}</b></header><button type="button" class="cta" data-action="coram" data-case="${e(caller.id)}">Hear ${caller.speaker.girl ? 'her' : 'him'}</button>`;
   else card.innerHTML = `<header><small lang="la">${e(who.label)}</small><b>${e(housePlan.title)}</b></header><blockquote><i lang="la">${e(voice.latin)}</i> ${e(voice.text)}</blockquote>${voice.also.map(x => `<p>${e(x)}</p>`).join('')}`;
   card.hidden = false;
   if (d) updateBusinessClock();
@@ -4091,7 +4061,6 @@ document.addEventListener('change', ev => {
   } else if (el.id === 'guide-setting') { settings.guide = el.checked; if (el.checked) dismissedTips.clear(); persistSettings(); $('#guide').dataset.step = ''; applyLessonGates(); renderBuildTray(); paintGuide(); updateHUD(); }
   else if (el.id === 'year-setting') { settings.yearCards = el.checked; persistSettings(); }
   else if (el.id === 'hover-setting') { settings.hoverCards = el.checked; persistSettings(); hideHoverCard(); }
-  else if (el.id === 'rust-core-setting') { settings.rustCore = el.checked; persistSettings(); setRustCore(el.checked); }
   else if (el.id === 'text-setting') { settings.fontSize = Number(el.value); document.documentElement.style.setProperty('--font', `${settings.fontSize}px`); document.documentElement.style.setProperty('--ts', settings.fontSize === 17 ? String(17 / 15) : '1'); persistSettings(); }
   else if (el.id === 'log-filter') { logFilter = el.value; renderPanel(); }
   else if (el.id === 'land-filter') { landFilter = el.value; renderPanel(); }
@@ -4416,7 +4385,7 @@ function frame(time) {
   if (started && !document.hidden && time - lastDistrict > 400) {
     const context = renderer.getViewContext?.(), roofed = !!indoors()?.roofed, scale = scaleNow(), inCity = scale === 'city', { district, works } = inCity ? districtSounds(context) : { district: overCountry() ? countryHeard() : scale === 'hinterland' ? ruralSounds(rural) : [], works: [] };
     minimap.draw(context, selected);
-    updateLandmarks(); matters.refresh(!!visit.at || walkabout.active || viewLevel !== 'city'); matters.check();
+    updateLandmarks(); matters.refresh(commandRevision, !!visit.at || walkabout.active || viewLevel !== 'city'); matters.check(); paintKnock();
     const nearby = inCity && !indoors() && !remote.view ? streetSources(world.map, context, renderer.activity?.actors) : [];
     sound.setAmbience({ nearby, paused: paused || !!panel || !!remote.view?.region.paused, weather: skyOf(world), district: roofed ? district.map(d => ({ ...d, near: d.near * .4 })) : district, hour: hourOfSound(), inTown: inCity && !remote.view, fighting: !!battleLive(), roofed, camera: indoors() ? null : context, works });
     sound.setSituations(soundSituations());

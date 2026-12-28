@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { advance, command, exportReplay, playReplay, replayCivic, loadWorld, saveWorld, stateHash, validateWorld } from '../src/sim.js';
+import { advance, command, exportReplay, playReplay, loadWorld, saveWorld, stateHash, validateWorld } from '../src/sim.js';
 import { startCampaign } from '../tools/start-campaign.mjs';
 import { OPENINGS, IMAGINED, open } from '../tools/check-position.mjs';
 import { LESSONS } from '../src/lessons.js';
@@ -132,7 +132,6 @@ test('inspect and trust the evidence, or buy peace with your own money. Both clo
   for (const v of [w, wrong, split]) {
     const replay = exportReplay(v);
     assert.equal(stateHash(playReplay(replay)), stateHash(v));
-    assert.equal(stateHash(replayCivic(replay, null)), stateHash(v));
   }
 });
 
@@ -205,7 +204,6 @@ test('an agreement needs the right witness and a part of the day, then follows t
   assert.equal(closing.terms, offer.label);
   assert.equal(closing.coins, 12);
   assert.equal(stateHash(playReplay(exportReplay(w))), stateHash(w));
-  assert.equal(stateHash(replayCivic(exportReplay(w), null)), stateHash(w));
 });
 
 test('legacy orders preserve the original calendar and order and saves can take up the new cases', () => {

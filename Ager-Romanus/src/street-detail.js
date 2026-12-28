@@ -1,5 +1,6 @@
 // The town supplies the same parcel frames used for walking and building.
 // Rust turns nearby sites into a single mesh. No art is placed in the save.
+import { sheetMap } from './portrait-mesh.js';
 import * as THREE from 'three';
 import {streetCore} from './street-core.js';
 import {STREET_MEDIA} from './street-media.js';
@@ -7,7 +8,7 @@ import {frontage,streetPlan} from './town-streets.js';
 import {isRoad,neighbors,noise,snowDepth,visualFor} from './scene-model.js';
 import {hourTint} from './hour-tint.js';
 
-// ABI in rust/ager-core/src/street.rs. Each row is kind, seed, xyz, cos, sin.
+// ABI in rust/src/street.rs. Each row is kind, seed, xyz, cos, sin.
 const HOUSE=1, SHOP=2, MARKET=3, TEMPLE=4, JARS=5, GRASS=6, REEDS=7, STONES=8, BENCH=9;
 const TRADES=new Set(['smithy','workshop','tavern','bakery','pottery','weaver','winepress','oilpress','emporium','warehouse','granary','dyeworks']);
 const CARDINALS=[[0,1],[1,0],[0,-1],[-1,0]];
@@ -121,11 +122,9 @@ export function createStreetDetail(host){
         #include <colorspace_fragment>
       }`
   });
-  const texture=new THREE.TextureLoader().load(STREET_MEDIA.emblems,()=>{
-    if(!disposed){uniforms.sheet.value=texture;uniforms.ready.value=1;host.dirty=true;}
-  });
-  texture.colorSpace=THREE.SRGBColorSpace;
-  texture.anisotropy=4;
+  const show=()=>{if(!disposed){uniforms.sheet.value=texture;uniforms.ready.value=1;host.dirty=true;}};
+  const texture=sheetMap(STREET_MEDIA.emblems,()=>show());
+  if(texture.image)show();
   const mesh=new THREE.Mesh(geometry,material);
   mesh.name='Street goods and verges';mesh.castShadow=true;mesh.frustumCulled=false;
   host.scene.add(mesh);

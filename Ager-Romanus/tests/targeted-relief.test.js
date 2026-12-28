@@ -3,14 +3,12 @@ import assert from 'node:assert/strict';
 import {advance,createWorld,stateHash,loadWorld,saveWorld,playReplay,exportReplay,command} from '../src/sim.js';
 import {householdFoodMarket} from '../src/society-food.js';
 import {publishSociety} from '../src/society.js';
-import {VECTORS,runVector} from '../tools/conformance.mjs';
+import {plainTown} from './helpers/plain-town.mjs';
 import {flowReport,flowSnapshot} from '../src/flows.js';
 import {fiscalOutlook,provincialShare} from '../src/civic-costs.js';
 import {panelContent} from '../src/panels.js';
 
-function fresh(id='relief-wartime') {
-  return runVector(VECTORS.find(v=>v.id===id),{months:0}).world;
-}
+const fresh=(scenario='wartime-218')=>plainTown(scenario,'upkeep-v2',{ration:scenario==='wartime-218'});
 
 // Remove the private supply to isolate transfers from the public reserve.
 function meals(stock, shortfall, revision='upkeep-v2'){
@@ -54,7 +52,7 @@ test('scarcity shares grain in proportion to unmet meals and respects both limit
 });
 
 test('the provincial share reconciles across months, including odd receipts and replay',()=>{
-  const w=fresh('province-agyrium');
+  const w=fresh('sicily-agyrium');
   const previous=createWorld(w.seed,{...w.options,content:w.content,fiscalRevision:'upkeep-v1'});
   const before=flowSnapshot(w);
   assert.equal(provincialShare(w,101),50);

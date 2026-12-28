@@ -10,7 +10,7 @@ import { clamp, roll } from './kernel.js';
 import {touchHousing, functioning } from './built.js';
 import { getBuildings } from './content.js';
 import { changePublic, consumeCommodity, produceCommodity, publicStock } from './logistics.js';
-import { TOWNS, townOf, eraOf } from './towns.js';
+import { townOf, eraOf } from './towns.js';
 import { EMPORIA } from './emporia.js';
 import { harbourOf, mishap, sailing } from './seaways.js';
 import { isNeighbour } from './neighbourhood.js';

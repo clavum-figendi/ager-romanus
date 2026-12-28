@@ -1,4 +1,5 @@
-import encoded from './relief-bytes.js';
+import {engineOf} from './engine.js';
+import bytes from './wasm/relief.js';
 import {terrainColor} from './regional-rendering.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 let raster;
@@ -6,8 +7,7 @@ let raster;
 // back to the original JS rasterizer; no per-pixel messages or asset requests.
 function prepare(input,planes){
  if(raster===undefined){
-  const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
-  raster=new WebAssembly.Instance(new WebAssembly.Module(bytes),{env:{sin:Math.sin,cos:Math.cos}}).exports;
+  raster=engineOf(bytes,{env:{sin:Math.sin,cos:Math.cos}});
  }
  const base=raster.__heap_base.value,mem=raster.memory;
  const extra=base+input.byteLength*planes-mem.buffer.byteLength;

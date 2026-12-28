@@ -1,6 +1,5 @@
 import {syncHinterlandStyles} from './hinterland-styles.mjs';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
-import {existsSync} from 'node:fs';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {resolve,dirname} from 'node:path';
 import {createHash} from 'node:crypto';
@@ -35,9 +34,7 @@ export async function buildGame({candidateOnly=false,full=process.argv.includes(
   const data=deflateRawSync(bytes,{level:9});
   return `<script type="application/octet-stream" id="${id}" data-bytes="${data.length}" data-expanded="${bytes.length}">${pack(data)}</script>`;
  }
- const wasm=resolve(root,'src/wasm/ager_core.wasm');
- const core=existsSync(wasm)?block('ager-wasm-core',await readFile(wasm)):'';
- const blocks=mediaBlocks(lean.media,true,lean.apart)+core+block('ager-background',await backgroundScript(root))+block('ager-sculpt',await backgroundScript(root,'stage/shape-worker'))+block('ager-js',result.outputFiles[0].contents);
+ const blocks=mediaBlocks(lean.media,true,lean.apart)+block('ager-background',await backgroundScript(root))+block('ager-sculpt',await backgroundScript(root,'stage/shape-worker'))+block('ager-js',result.outputFiles[0].contents);
  // Keep the large raw-text blocks in a single-byte HTML document.
  // Only convert markup and CSS, never scan the packed payloads.
  const ascii=markup=>markup.replace(/[^\x00-\x7f]/gu,c=>'&#'+c.codePointAt(0)+';');

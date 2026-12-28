@@ -754,7 +754,7 @@ export function createInterior(host) {
       const roofed = state.room ? state.room.roof !== 'open' : true, want = roofed ? mix(1.9, 1.25, clamp(sunlight + day * .3, 0, 1)) * (hour.night > .5 ? 1.9 : 1) : mix(2.2, .82, day);
       exposure += (want - exposure) * .06; postUniforms.exposure.value = exposure;
       const shadows = webgl.shadowMap.enabled, kind = webgl.shadowMap.type, clearColor = webgl.autoClear;
-      webgl.shadowMap.enabled = true; webgl.shadowMap.type = THREE.PCFSoftShadowMap; webgl.autoClear = true;
+      webgl.shadowMap.enabled = true; webgl.shadowMap.type = THREE.PCFShadowMap; webgl.autoClear = true;
       try { webgl.setRenderTarget(target); webgl.render(scene, camera); const stats = { ...webgl.info.render }; webgl.setRenderTarget(null); webgl.render(post, camera); return stats; }
       finally { webgl.shadowMap.enabled = shadows; webgl.shadowMap.type = kind; webgl.autoClear = clearColor; }
     },

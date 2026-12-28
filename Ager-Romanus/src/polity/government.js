@@ -1,6 +1,6 @@
 import { economy } from '../economy-engine.js';
 import {touchHousing} from '../built.js';
-import { civicEngine } from '../civic-engine.js';
+import { civicEngine, rulesOf } from '../civic-engine.js';
 // Who holds office: how each seat is filled, what its holder means to do with it, and how one form of government gives
 // way to another. Everybody is chosen by the same rules, you among them.
 import { tally } from '../number-words.js';
@@ -136,12 +136,10 @@ export function units(w, day = w.day) {
   const country = w.country, votersIn = w.society.groups.filter(g => g.legalCondition !== 'enslaved' && ['roman', 'latin'].concat(recordOf(w).status === 'provincial-city' ? 'local' : []).includes(g.citizenship)).reduce((n, g) => n + g.count, 0), doy = day % YEAR, ripe = harvestDay(w), harvest = doy >= ripe - 50 && doy <= ripe;
   return Array.from({ length: 10 }, (_, i) => {
     const d = i < 4 ? null : country[(i - 4) % Math.max(1, country.length)], men = d ? d.households.voters + d.households.settlers : Math.floor(votersIn / 16);
-    const serving = d && w.constitution.muster && day - w.constitution.muster.day < 180 ? w.constitution.muster.away[d.id] : 0, turnout = d ? fit(85 - d.daysFromTown * 18 - (harvest ? 30 : 0), 5, 85) : 75;
-    return { id: i, name: d ? d.name : ['By the forum', 'By the gate', 'The upper streets', 'The lower streets'][i], men, come: civicEngine(w)?.rules.civic_turnout(men, serving, d ? d.daysFromTown : -1, harvest) ?? Math.floor(Math.max(0, men - serving) * turnout / 100), mood: d?.mood ?? 50 };
+    const serving = d && w.constitution.muster && day - w.constitution.muster.day < 180 ? w.constitution.muster.away[d.id] : 0;
+    return { id: i, name: d ? d.name : ['By the forum', 'By the gate', 'The upper streets', 'The lower streets'][i], men, come: rulesOf(w).civic_turnout(men, serving, d ? d.daysFromTown : -1, harvest), mood: d?.mood ?? 50 };
   });
 }
-/** The most that friends can do for one man in one group: beyond that the group thinks for itself. */
-const SWAY = 14;
 /** What a group's men make of a candidate, and whose word moved them. */
 export function appeal(w, u, c, office, swayed, friends, guess = false) {
   const draw = (guess ? PRIOR + TALK >> 1 : roll(w, `poll-${office}-${w.day}-${u.id}`, c.id, PRIOR) + roll(w, `talk-${office}-${w.day}`, c.id, TALK)); let sway = 0;
@@ -151,13 +149,8 @@ export function appeal(w, u, c, office, swayed, friends, guess = false) {
     const weight = b.roles.includes('broker') ? 3 : 1, favour = Math.trunc(tie(b, c.household) / 4) + (b.interest === c.interest ? 5 : 0) + (gov(w).agreements[b.id] === c.id ? 16 : 0) + (c.household === HOUSE && friends.has(b.id) ? 16 : 0) + (other ? Math.trunc(tie(b, other) / 8) : 0) + (named ? warmth(w, b.interest) : repute(c, b.interest)), v = Math.trunc(favour * weight / 2);
     sway += v; if (v) swayed.push({ person: b.id, for: c.id, weight: v });
   }
-  const rules = civicEngine(w)?.rules;
-  if (rules) return rules.civic_appeal(c.standing, c.skills.speech, c.past.includes(office), draw, !!other, governs, w.factions[0].support, sway, u.come, u.men);
-  let score = Math.floor(c.standing * 2 / 3) + Math.floor(c.skills.speech / 5) + (c.past.includes(office) ? 6 : 0) + draw;
-  if (other) score += 4;
-  if (governs) score += Math.trunc((w.factions[0].support - 50) / 6);
   // Where few of a group have come to town, the few who speak for it count for more.
-  const cap = u.come * 2 < u.men ? SWAY + 6 : SWAY; return score + fit(sway, -cap, cap);
+  return rulesOf(w).civic_appeal(c.standing, c.skills.speech, c.past.includes(office), draw, !!other, governs, w.factions[0].support, sway, u.come, u.men);
 }
 /** The vote for an office. Each group has one vote for each seat; the groups are invented, since no source says how these towns voted. */
 export function poll(w, office, ctx) {
@@ -258,11 +251,10 @@ export function officesDay(w, ctx) {
       if (g.censusDue !== null && w.day >= g.censusDue && comitial(w, w.day)) g.censusDue = w.day + YEAR * (poll(w, id, ctx) ? def.term.years : 1);
       continue;
     }
-    const due = holdersOf(w, id).some(h => h.until !== null && w.day >= h.until), vacant = def.seats > holdersOf(w, id).length;
+    const due = holdersOf(w, id).some(h => h.until !== null && w.day >= h.until);
     const count = holdersOf(w, id).length;
     // 0 wait, 1 replace an appointee, 2 hold a poll, 3 fill a partial vacancy.
-    const action = civicEngine(w)?.rules.civic_office(w.day, votes, due, count, def.seats)
-      ?? (!due && !vacant ? 0 : !votes ? 1 : due || !count ? 2 : w.day % 30 === 0 ? 3 : 0);
+    const action = rulesOf(w).civic_office(w.day, votes, due, count, def.seats);
     if (action === 2) { if (comitial(w, w.day)) poll(w, id, ctx); }
     else if (action === 3) choose(w, id, ctx);
     else if (action === 1) {

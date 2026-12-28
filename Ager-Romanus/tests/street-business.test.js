@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {startCampaign} from './helpers/free-town.mjs';
 import {command,validateCommand,advance,removableWork,stateHash,playReplay,exportReplay,saveWorld,loadWorld,createWorld,getBuildings} from '../src/sim.js';
-import {loadRustCore} from '../src/wasm-core.js';
 import {streetCase,streetMarks,patrol,patrolPath} from '../src/street-business.js';
 import {watchStrength} from '../src/encounter.js';
 import {protectedSites} from '../src/quarter.js';
@@ -18,24 +17,20 @@ function roundTrip(w){
  assert.equal(stateHash(loadWorld(saveWorld(w))),stateHash(w));
  assert.equal(stateHash(playReplay(exportReplay(w))),stateHash(w));
 }
-test('public clearance is atomic and relocation agrees with the compiled core',async()=>{
+test('public clearance is atomic, and a well can be moved',()=>{
  const w=startCampaign('colony'),options={...w.options,content:w.content};delete options.civicRevision;
- const wasm=await loadRustCore(readFileSync(new URL('../src/wasm/ager_core.wasm',import.meta.url)));
- const a=createWorld(240,options),b=wasm.createWorld(240,options);
+ const a=createWorld(240,options);
  const parcel=type=>a.map.tiles.find(t=>removableWork(a,t)===type).id;
  const well=parcel('well'),road=parcel('road'),hash=stateHash(a);
  for(const c of [{type:'relocate',tile:well,to:well},{type:'demolish',tile:a.map.tiles.find(t=>t.building?.type==='housing').id}]){
-  assert.equal(command(a,c).ok,false);assert.equal(b.command(c).ok,false);
-  assert.equal(stateHash(a),hash);assert.equal(b.stateHash(),hash);
+  assert.equal(command(a,c).ok,false);assert.equal(stateHash(a),hash);
  }
  const move={type:'relocate',tile:well};
  move.to=a.map.tiles.find(k=>validateCommand(a,{...move,to:k.id}).ok).id;
- for(const c of [move,{type:'demolish',tile:road}]){
-  assert.ok(command(a,c).ok);assert.ok(b.command(c).ok);assert.equal(stateHash(a),b.stateHash());
- }
+ for(const c of [move,{type:'demolish',tile:road}])assert.ok(command(a,c).ok);
  assert.equal(a.map.tiles[well].building,null);assert.equal(a.map.tiles[road].road,false);
  assert.equal(a.map.tiles[move.to].building.type,'well');
- advance(a,30);b.advance(30);b.validate();assert.equal(stateHash(a),b.stateHash());roundTrip(a);
+ advance(a,30);roundTrip(a);
 });
 test('patrol, watch, contract, shortages and return hearing survive replay',()=>{
  const w=startCampaign('colony'),roads=w.map.tiles.filter(t=>t.road);

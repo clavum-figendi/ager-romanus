@@ -10,7 +10,6 @@
     "stage": "node tools/release.mjs",
     "build:hosted": "node tools/hosted.mjs",
     "build:full": "node tools/build.mjs --full-media",
-    "conformance": "node tools/conformance.mjs",
     "start": "node tools/serve.mjs",
     "headless": "node tools/headless.mjs",
     "test:browser": "node tests/browser.mjs",
@@ -20,12 +19,8 @@
     "measure": "node tools/measure-speed.mjs",
     "package": "python3 tools/package.py",
     "server": "node src/server.js",
-    "build:simulation": "node tools/build-simulation.mjs",
-    "build:civic": "node tools/build-civic.mjs",
-    "bench:civic": "node tools/bench-civic.mjs",
-    "check:civic": "node tools/check-civic-wasm.mjs",
-    "build:rust": "node tools/build-wasm.mjs",
-    "conformance:rust": "node tools/conformance.mjs --out dist/conformance && rust/target/release/ager conformance dist/conformance"
+    "build:rust": "node tools/build-rust.mjs",
+    "test:rust": "cargo test --locked --manifest-path rust/Cargo.toml"
   },
   "devDependencies": {
     "ajv": "^8.20.0",

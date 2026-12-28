@@ -7,8 +7,7 @@ import { district, offers, quote } from '../src/market-day.js';
 import { waterState } from '../src/river.js';
 import { localDay, profile, riverSky } from '../src/local-weather.js';
 import { latitudeOf, solarDirection } from '../src/scene-scale.js';
-import { loadCivicCore, rustAdvance } from '../src/wasm-core.js';
-import { advanceCivic, createWorld, exportReplay, loadWorld, playReplay, saveWorld, stateHash } from '../src/sim.js';
+import { advance, createWorld, exportReplay, loadWorld, playReplay, saveWorld, stateHash } from '../src/sim.js';
 
 const scenario = 'generated-colony';
 const sites = ['ridge', 'vale', 'headland', 'plain', 'classic'];
@@ -41,8 +40,7 @@ test('all seven charters use the chosen ground for the fair, weather and sun', (
   }
 });
 
-test('the same ridge seed in Sicily and Spain keeps two markets and skies, even across a reload', async () => {
-  const core = await loadCivicCore();
+test('the same ridge seed in Sicily and Spain keeps two markets and skies, even across a reload', () => {
   const seed = 4;
   const greek = startCampaign(scenario, { charter: 'greek', seed });
   const post = startCampaign(scenario, { charter: 'post', seed });
@@ -72,10 +70,7 @@ test('the same ridge seed in Sicily and Spain keeps two markets and skies, even 
   }
   assert.equal(found,true);
   for (const [w] of openings) {
-    const js = structuredClone(w);
-    advanceCivic(js, 9);
-    rustAdvance(core, w, 9);
-    assert.equal(stateHash(w), stateHash(js), 'Wasm and JS cross the same market day');
+    advance(w, 9);
     for (const copy of [loadWorld(saveWorld(w)), playReplay(exportReplay(w))]) {
       assert.equal(stateHash(copy), stateHash(w));
       assert.deepEqual(local(copy), local(w));

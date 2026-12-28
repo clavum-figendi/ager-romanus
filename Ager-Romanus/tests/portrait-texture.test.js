@@ -15,11 +15,7 @@ test('a cached portrait is ready in the same turn as a new face or shield', asyn
     assert.notEqual(first,second);
     first.dispose();
     assert.ok(second.image);
-    const device = faceMap(true);
-    assert.notEqual(first.source,device.source);
-    await new Promise(resolve => setImmediate(resolve));
-    assert.equal(faceMap(true).image,device.image);
-    second.dispose(); device.dispose();
+    second.dispose();
   } finally {
     if (Image) globalThis.Image = Image;
     else delete globalThis.Image;

@@ -1,5 +1,6 @@
-import {underHour,hourTint} from './hour-tint.js';
-import {faceMap,shieldMap,headGeometry,sampleMap} from './portrait-mesh.js';
+import {hourTint} from './hour-tint.js';
+import { faceMap, shieldMap, sampleMap } from './portrait-mesh.js';
+import { headGeometry } from './stage/face-mesh.js';
 import {figureMaterial} from './scene-figures.js';
 import * as THREE from 'three';
 import {noise} from './scene-model.js';
@@ -196,7 +197,7 @@ export function createMaterials(quality,renderer=null){
  };
  make('grass','#d0d5a1','grass');make('earth','#ddc8a1','earth');make('wheat','#e6d18f','wheat');make('rock','#d4c7a6','stone');make('crag','#efe6d2','stone');make('hewn','#e6dcc4','hewn');make('bank','#d0bc8e','earth');make('marsh','#8e9b62','grass');make('sand','#e4d4a6','earth');
  for(const [name,kind]of Object.entries(AGEING)){make(name,PALETTE[name],kind);for(const stage of [0,2,3,4])make(agedMaterial(name,stage),weathered(PALETTE[name],stage,kind==='roof'),kind);}
- make('ivy','#4f6b34');make('dark','#343b30');
+ make('ivy','#4f6b34');make('dark','#343b30');make('ash','#8b8174','earth');
  make('leaf','#5b7638');make('leafLight','#86a05a');make('cypress','#2f4d34');make('olive','#8e9d72');make('shrub','#55703a');make('flowerR','#c8553f');make('flowerY','#e3c457');make('flowerW','#efe9d8');make('trunk','#756047','wood');make('crop','#dbc47c');make('reed','#7f8c4b');
  make('linen','#f4e7c4','linen');make('red','#a9553c','linen');make('purple','#765170','linen');make('sage','#6c8b7b','linen');make('skin','#bb9069');make('hair','#2b2018');make('hairBrown','#5d3d24');make('hairGrey','#9b958a');make('toga','#f3eee0','linen');make('tunicBlue','#557693','linen');make('leather','#5c3b22');make('bronze','#b08544',null,{roughness:.45,metalness:.55});make('marble','#efe9dc','plaster');make('gold','#d9b25a',null,{roughness:.35,metalness:.7});make('wool','#eee3c9');make('cattle','#81593b');make('pot','#bd7953');make('iron','#53605a',null,{roughness:.7});
  maps.slipware=slipware();

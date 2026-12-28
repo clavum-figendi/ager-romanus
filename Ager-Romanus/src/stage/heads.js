@@ -1,10 +1,12 @@
 // Fourteen heads by age, sex and custom. From a few steps off a head is modelled whole; near by, a painted face takes its
 // place and only what stands out from it is modelled: a beard, a knot of hair, a plait, a cloth. Nothing about a head says
 // who was free and who was not. Which customs these are, and how sure they are, is set out in PERIOD-AUDIT.md.
-import { limb, mass, sculpt } from './sculpt.js';
+import { Matrix4, Vector3 } from 'three';
+import { cutaway, folds, limb, mass, part, ripple, sculpt } from './sculpt.js';
+import { headGeometry } from './face-mesh.js';
 
 const SKIN = ['#c58f68', 4], HAIR = ['#ffffff', 3], CLOTH = ['#ffffff', 2], EYE = ['#4c3226', 0], BAND = ['#a33d2a', 0];
-const curl = (depth, n) => (x, y, z) => depth * Math.sin(x * n) * Math.sin(y * n * .85 + z * n * .95), strands = (x, y, z) => .003 * Math.sin(Math.atan2(x, z) * 34 + y * 30);
+const curl = (depth, n) => ripple(depth, [[n], [0, n * .85, n * .95]]), strands = ripple(.003, [[0, 30, 0, 34]]);
 const both = f => [f(1), f(-1)];
 /** Skull, nose, eyes and ears. `wide`, `jaw` and `nose` make one man’s face unlike the next. */
 const face = ({ wide = 1, jaw = 1, nose = 1 }) => [
@@ -18,7 +20,7 @@ const knot = [mass([0, 1.632, -.118], [.046, .04, .038], 2, HAIR, { k: .015, fol
 const plait = Array.from({ length: 7 }, (_, i) => mass([(i % 2 ? 1 : -1) * .006, 1.6 - i * .042, -.105 - .012 * Math.min(i, 3)], [.025 - i * .0015, .026, .02], i > 2 ? 1 : 2, HAIR, { k: .012 }));
 /** The matron’s hair, wound up high with bands (tutulus: Varro, On the Latin Language 7.44). */
 const tower = [limb([0, 1.74, -.04], [0, 1.8, -.05], .054, .036, 2, HAIR, { k: .015, fold: strands }), ...[[1.765, .056], [1.792, .048]].map(([y, r]) => mass([0, y, -.045], [r, .0065, r], 2, BAND, { k: .003 }))];
-const kerchief = [mass([0, 1.706, -.026], [.094, .087, .108], 2, CLOTH, { k: .01, fold: (x, y, z) => .004 * Math.sin(x * 60 + z * 34) + Math.max(0, z - .055) * .9 }), mass([0, 1.628, -.095], [.05, .062, .036], 2, CLOTH, { k: .03 })];
+const kerchief = [mass([0, 1.706, -.026], [.094, .087, .108], 2, CLOTH, { k: .01, fold: folds(ripple(.004, [[60, 0, 34]]), cutaway(.055, .9)) }), mass([0, 1.628, -.095], [.05, .062, .036], 2, CLOTH, { k: .03 })];
 /** A child’s head is large for the body: made greater about the neck. */
 const CHILD = 1.2, grown = (list, k) => k === 1 ? list : list.map(m => { const at = p => [p[0] * k, 1.53 + (p[1] - 1.53) * k, p[2] * k]; return m.r ? { ...m, c: at(m.c), r: m.r.map(v => v * k) } : { ...m, a: at(m.a), b: m.b.map(v => v * k), ra: m.ra * k, rb: m.rb * k }; });
 /** `look` is the painted face used near by (portrait-mesh.js), `build` its bones, `hair` the cap of hair, `stands` what stands out from the face. */
@@ -26,7 +28,7 @@ export const HEADS = Object.freeze({
   crop: { look: 0, build: {}, hair: cap(.086, curl(.004, 95)), stands: [] },
   curls: { look: 1, build: { wide: .98 }, hair: cap(.098, curl(.009, 78), .2), stands: [] },
   fringe: { look: 0, build: { wide: .93, nose: 1.7, jaw: .92 }, hair: [...cap(.084, strands), mass([0, 1.728, .058], [.062, .018, .04], 2, HAIR, { k: .012, fold: strands })], stands: [] },
-  heavy: { look: 1, build: { wide: 1.09, jaw: 1.2, nose: .8 }, hair: cap(.088, curl(.005, 88)), stands: [] },
+  heavy: { look: 1, build: { wide: 1.05, jaw: 1.09, nose: .85 }, hair: cap(.088, curl(.005, 88)), stands: [] },
   lean: { look: 2, build: { wide: .92, jaw: .86, nose: 1.8 }, hair: [mass([0, 1.66, -.05], [.081, .055, .068], 2, HAIR, { k: .015, fold: strands }), mass([0, 1.738, -.03], [.055, .03, .06], 2, HAIR, { k: .012 })], stands: [] },
   beard: { look: 1, build: { nose: 1.2 }, hair: cap(.092, curl(.007, 84), .2), stands: beard(.012, curl(.005, 100)) },
   greybeard: { look: 2, build: { wide: .96, nose: 1.4 }, hair: cap(.084, strands), stands: beard(.03, strands) },
@@ -42,8 +44,23 @@ export const HEADS = Object.freeze({
 export const PAINTED_HAIR = Object.freeze(['#4a3324', '#2a1f19', '#625950', '#2b201b', '#3f2d21', '#6c6359']);
 export const wholeHead = name => { const h = HEADS[name]; return grown([...face(h.build), ...h.hair, ...h.stands], h.size ?? 1); };
 const TRESSES = new Map();
-/** What stands out from a painted face, sculpted once for each fineness; whoever draws it takes a copy. */
-export const tress = (name, cell) => { const key = `${name}/${cell}`; if (!TRESSES.has(key)) { const h = HEADS[name]; TRESSES.set(key, sculpt(grown(h.stands, h.size ?? 1), cell)); } return TRESSES.get(key); };
+/** The heads whose faces are painted on the street's own sheet (street-media.js); the others are on the first (material-images.js). */
+const NEIGHBOURS = Object.freeze({ fringe: 0, curls: 1, boy: 2, kerchief: 3, plait: 4, girl: 5 });
+export const onStreetSheet = name => Object.hasOwn(NEIGHBOURS, name);
+/**
+ * The head of somebody near by, ears and all, tied to the neck. The painted front fades into the colour of the throat: how
+ * far is kept in the fraction of the dye's slot, where the material for portraits (sculpt.js) looks for it.
+ */
+export function faceShape(name, fine) {
+  const { look, build, size = 1 } = HEADS[name], street = onStreetSheet(name), g = headGeometry(NEIGHBOURS[name] ?? look, fine, { ...build, street, walker: true });
+  const head = part(g, 2, ['#ffffff', 4], new Matrix4().makeTranslation(0, 1.53 + .023 * size, .005).scale(new Vector3(size, size, size))), { dye } = head.attributes;
+  head.setAttribute('uv', g.attributes.uv); for (let i = 0; i < dye.count; i++) dye.setW(i, 4 + g.userData.skin[i]);
+  head.userData.lids = g.userData.lids; return head;
+}
+/** The curly head is painted in a deeper tone than the rest, and neck and hands go with it. Answers the dress and the tone of the face. */
+export const complexion = (head, wear) => ({ faceTone: wear[3], wear: head === 'curls' ? [...wear.slice(0, 3), wear[3].map((n, i) => n * [.55, .47, .42][i])] : wear });
+/** The dyes of a near head and of the hair that stands round it. */
+export const faceDyes = (head, wear, faceTone) => [wear[3], PAINTED_HAIR[HEADS[head].look], '#ffffff', faceTone], hairDyes = (head, wear) => [wear[0], wear[1], PAINTED_HAIR[HEADS[head].look], wear[3]];
 
 // A painted face alone has no silhouette behind the temples. Keep the hair
 // clear of the brow and carry the same ears and locks through a turn.
