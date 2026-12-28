@@ -32,7 +32,7 @@ try{
   await page.locator('#import-file').setInputFiles({name:'watch.rsave',mimeType:'application/json',buffer:Buffer.from(save)});
   await page.waitForFunction(left=>window.__AGER__?.snapshot()?.settlement?.world?.threats[0]?.arrives===left,left);
  }
- await load(13);assert.equal(await page.evaluate(()=>__AGER__.military().band),null);
+ await load(13);await page.waitForFunction(()=>__AGER__.military());assert.equal(await page.evaluate(()=>__AGER__.military().band),null);
  await page.locator('#war-alert').click();assert.equal(await page.evaluate(()=>__AGER__.view()),'hinterland');
  if(process.env.AR_SHOTS)await page.screenshot({path:process.env.AR_SHOTS+'/rural.png'});
  await load(4);await page.locator('#war-alert').click();assert.equal(await page.evaluate(()=>__AGER__.view()),'city');

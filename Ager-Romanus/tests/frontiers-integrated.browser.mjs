@@ -56,7 +56,7 @@ try{
   if(id==='cosa-218')assert.match(briefing,/Cosa/);if(id==='fregellae-209')assert.match(briefing,/Fregellae/);
   await page.keyboard.press('Shift+Tab');const reverseFocusContained=await page.evaluate(()=>!!document.activeElement.closest('dialog.campaign-briefing'));
   assert.equal(reverseFocusContained,true,'reverse focus stays in introduction immediately after opening');
-  const disclosure=intro.locator('details');
+  const disclosure=intro.locator('details.briefing-provenance');
   for(const open of await disclosure.count()?[false,true,false]:[false]){
    if(await disclosure.count()&&await disclosure.evaluate(e=>e.open)!==open)await disclosure.locator('summary').click();
    for(const key of ['Tab','Shift+Tab'])for(let step=0;step<6;step++){

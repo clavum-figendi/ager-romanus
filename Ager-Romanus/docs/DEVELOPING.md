@@ -53,7 +53,7 @@ npx playwright install chromium
 npm run test:browser:report   # every page and scene, to the end, failures listed
 ```
 
-* `tests/every-opening.browser.mjs` starts all openings and must pass before a release.
+* `tests/every-opening.browser.mjs` begins all openings and compares each with the rules, `tests/every-town-drawn.browser.mjs` draws them all, from above, on foot and within doors. Both must pass before a release.
 * `AGER_BROWSER_JOBS=2` runs independent browser checks together. `AGER_OFFLINE_FIXTURE=1` lets Playwright hand over the packaged page where a browser may not open files from disk.
 * `node tools/check-constitutions.mjs` goes through the towns rule by rule, `node tools/first-year-audit.mjs` plays years without a player, and `--manage`, `--answers`, `--term normal` make it play better or longer.
 

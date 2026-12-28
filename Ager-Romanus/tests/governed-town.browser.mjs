@@ -15,7 +15,7 @@ try {
   await click('dialog.campaign-briefing .cta'); await page.waitForTimeout(1500);
   await open('desk'); assert.match(await body(), /at your door/); await click('.pl-ways [data-order]');
   await open('government'); assert.match(await body(), /What you may bring/); await page.evaluate(() => document.querySelector('[data-order-form="polity.propose"]').requestSubmit()); await page.waitForTimeout(400);
-  await open('day'); const parts = await page.locator('.pl-parts li.taken').count(); assert.ok(parts >= 2, `${parts} parts of the day are taken`);
+  await open('day'); const parts = await page.locator('.pl-parts li.taken').count(); assert.ok(parts >= 1, `${parts} parts of the day are taken`); // a visit on foot takes its part on arrival
   // The vote on what you brought stops the days first, with somebody who says how it went.
   const passing = async () => { await open('day'); await click('[data-action="quiet-days"]'); await page.waitForFunction(() => !document.querySelector('#modal-backdrop').hidden || document.querySelector('#answer-card'), null, { timeout: 120000 }); return page.locator('#answer-card').count(); };
   assert.ok(await passing()); assert.match(await page.locator('#answer-card').textContent(), /for, \d+ against/); await click('[data-action="answer-close"]'); for (let i = 0; i < 8 && await passing(); i++) await click('[data-action="answer-close"]');

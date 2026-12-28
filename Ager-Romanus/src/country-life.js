@@ -68,7 +68,7 @@ export function sailsOut(world) {
 }
 
 export function countryLife(world, land, roads, { rich = true } = {}) {
-  const ways = roads.map(line => paced(line, land)).filter(w => w.length > 12), loops = lanes(land, rich ? 16 : 9), boats = Math.min(FISHERS, loops.length), tall = townOf(world.options.scenario)?.coastal === false ? 0 : loops.length, crowd = ways.length ? rich ? 44 : 22 : 0;
+  const ways = roads.map(line => paced(line, land)).filter(w => w.length > 12), loops = lanes(land, rich ? 16 : 9), boats = Math.min(FISHERS, loops.length), tall = townOf(world.options?.scenario)?.coastal === false ? 0 : loops.length, crowd = ways.length ? rich ? 44 : 22 : 0;
   // Drawn after the roads, whose soft edges are laid over the ground and would else be laid over the carts as well.
   const material = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true }), group = new THREE.Group(), d = new THREE.Object3D(); group.name = 'country/life';
   const many = (shape, count) => { if (!count) return null; const mesh = new THREE.InstancedMesh(shape(), material, count); mesh.name = 'country/life'; mesh.frustumCulled = false; mesh.renderOrder = 2; mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); group.add(mesh); return mesh; };

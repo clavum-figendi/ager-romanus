@@ -117,7 +117,7 @@ try {
   await page.waitForFunction(() => __AGER__.interior()?.type === 'domus', null, { timeout: 90000 });
   const inside = await page.evaluate(() => __AGER__.interior()), waits = inside.people.find(p => p.petition === petition.id);
   assert.ok(waits, 'the petitioner is in the atrium'); assert.equal(inside.figures, inside.people.length, 'everyone listed is drawn');
-  assert.match(await page.locator('#walk-house').textContent(), /petitioner.* wait/i);
+  assert.match(await page.locator('#walk-house').textContent(), /waits? in the atrium/i);
   assert.equal(await page.locator('#walk-audience').isVisible(), false, 'nothing is said across the room');
   await page.evaluate(p => __AGER__.walk({ x: p.x, z: p.z - 1.15, heading: 0, pitch: 0 }), waits);
   await page.waitForFunction(id => __AGER__.interior()?.near === id, waits.id, { timeout: 5000 });

@@ -46,6 +46,7 @@ try{
  assert.equal(await button.evaluate(b=>{b.click();return b.disabled&&b.getAttribute('aria-busy')==='true';}),true,'Begin answers in the same event');
  await page.locator('dialog.campaign-briefing').waitFor();
  assert.equal(await button.isDisabled(),false,'the button is available for another campaign');
+ await page.waitForFunction(n=>__AGER__.graphics().rebuilds>n&&!document.querySelector('#opening-vista'),builds,{timeout:180000});
  assert.equal(await page.evaluate(()=>__AGER__.graphics().rebuilds),builds+1,'only the incoming town was built');
  assert.deepEqual(errors,[]);console.log('Immersive city PASS: real WebGL,4096parcels,actualpaidconstruction,17localillustrations,three-view return,save/reloadidentity.');
 }finally{await browser.close();}

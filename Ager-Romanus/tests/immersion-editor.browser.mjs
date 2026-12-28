@@ -6,7 +6,7 @@ import {resolve,extname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright';
 const root=resolve(fileURLToPath(new URL('..',import.meta.url)));
-const harness=`<!doctype html><html><head><style>body{margin:16px}#world-editor-map{display:block;width:640px;height:640px}</style></head><body><main id="editor"></main><script type="module">
+const harness=`<!doctype html><html><head><style>body{margin:16px}#world-editor-map{display:block;width:640px;height:640px}</style><script type="importmap">{"imports":{"fflate":"/vendor/fflate.js","three":"/vendor/three.module.js"}}</script></head><body><main id="editor"></main><script type="module">
 import {EditorController} from '/src/world-editor-ui.js';
 import {createWorld,stateHash,validateWorld} from '/src/sim.js';
 import {immersiveContent} from '/src/immersive-campaign.js';
@@ -17,7 +17,7 @@ let ui;const render=()=>{root.innerHTML=ui.html();};
 ui=new EditorController({getWorld:()=>world,refresh:render,notify:(...args)=>errors.push(args),download:(text,name)=>exports.push({text,name}),start:w=>starts.push(w)});render();
 window.probe={ui,world,original,errors,exports,starts,render,stateHash,validateWorld,loadWorldPackage};
 </script></body></html>`;
-const server=createServer(async(req,res)=>{try{const path=new URL(req.url,'http://localhost').pathname;if(path==='/'){res.setHeader('content-type','text/html');res.end(harness);return;}const file=resolve(root,'.'+decodeURIComponent(path));if(!file.startsWith(root+'/src/')&&!file.startsWith(root+'/content/')){res.writeHead(404).end();return;}res.setHeader('content-type',extname(file)==='.js'?'text/javascript':extname(file)==='.json'?'application/json':'text/plain');res.end(await readFile(file));}catch{res.writeHead(404).end();}});
+const server=createServer(async(req,res)=>{try{const path=new URL(req.url,'http://localhost').pathname;if(path==='/'){res.setHeader('content-type','text/html');res.end(harness);return;}const file=resolve(root,'.'+decodeURIComponent(path));if(!['/src/','/content/','/vendor/'].some(d=>file.startsWith(root+d))){res.writeHead(404).end();return;}res.setHeader('content-type',extname(file)==='.js'?'text/javascript':extname(file)==='.json'?'application/json':'text/plain');res.end(await readFile(file));}catch{res.writeHead(404).end();}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 let browser;
 try{

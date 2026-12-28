@@ -600,8 +600,9 @@ export function createInterior(host) {
       // Over the threshold, the walker is in the street again.
       if (state.z < -.3) state.left = true;
       state.moving = moved; if (moved) place();
-      // Flames, dust and rain keep the picture alive even when the walker stands still.
-      host.dirty = true; return true;
+      // Flames, dust and rain keep the picture alive even when the walker stands still, unless motion is not wanted.
+      if (host.reducedMotion && !moved) return false;
+      host.touch(); return true;
     },
     pose(to = {}) {
       if (!active) return null;
