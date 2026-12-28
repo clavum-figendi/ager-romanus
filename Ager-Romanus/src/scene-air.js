@@ -39,7 +39,7 @@ uniform mat4 toWorld, toSun, toClip;
 uniform vec3 eye, sunDir, moonDir, zenith, horizon, glow, cloudLit, cloudShade, grade, discColor, galaxy;
 uniform vec2 pixel;
 uniform vec3 fires[6], thin, mist;
-uniform float texel, bias, sunlight, night, warmth, haze, low, moonGlow, shadowReach, groundClouds, nightGround, afoot, wide;
+uniform float stretched, texel, bias, sunlight, night, warmth, haze, low, moonGlow, shadowReach, groundClouds, nightGround, afoot, wide;
 ${cloudGLSL}
 float cloudShadow(vec3 p){
  vec2 q=p.xz*.043+vec2(time*.021,time*.008);
@@ -157,6 +157,8 @@ void main(){
   float distance=length(p-eye);bool water=painted.a>.15&&painted.a<.46;
   // Contact shade from the depth of the neighbourhood, measured in parcels so it holds at any distance.
   vec3 n=normalize(cross(dFdx(p),dFdy(p)));
+  // A coarse picture drawn out over a finer one repeats its depths: the slope is then taken between its own dots.
+  if(stretched>0.){vec2 o=(floor(st/pixel)+.5)*pixel,e=o+vec2(pixel.x,0.),u=o+vec2(0.,pixel.y);vec3 at=worldAt(o,d);n=normalize(cross(worldAt(e,texture2D(depthMap,e).r)-at,worldAt(u,texture2D(depthMap,u).r)-at));}
   if(dot(n,ray)>0.)n=-n;
   if(water&&distance<mirror)c=reflection(c,p,ray,distance,(painted.a-.3)*2.);
   // The ground textures are made to be seen from a rooftop. Near the walker the ground is given what a foot would find there:
@@ -323,7 +325,7 @@ export function createAir(renderer) {
   const vector = (x = 0, y = 0, z = 0) => ({ value: new THREE.Vector3(x, y, z) }), number = (value = 0) => ({ value }), matrix = () => ({ value: new THREE.Matrix4() });
   const uniforms = {
     imageMap: { value: frame.texture }, depthMap: { value: frame.depthTexture }, sunMap: { value: sun.depthTexture }, moverMap: { value: movers.depthTexture }, litMap: { value: lit.texture }, stillDepth: { value: frame.depthTexture },
-    kept: number(), moverTexel: number(), moverBias: number(), mirror: number(30), toWorld: matrix(), toSun: matrix(), toClip: matrix(), pixel: { value: new THREE.Vector2() },
+    kept: number(), stretched: number(), moverTexel: number(), moverBias: number(), mirror: number(30), toWorld: matrix(), toSun: matrix(), toClip: matrix(), pixel: { value: new THREE.Vector2() },
     eye: vector(), sunDir: vector(0, 1, 0), moonDir: vector(0, -1, 0), zenith: vector(), horizon: vector(), glow: vector(), cloudLit: vector(), cloudShade: vector(), grade: vector(1, 1, 1), discColor: vector(), galaxy: vector(0, 1, 0), thin: vector(.0004, .00062, .00112), mist: vector(0, 1, 0),
     fires: { value: Array.from({ length: 6 }, () => new THREE.Vector3()) }, texel: number(), bias: number(), sunlight: number(1), night: number(), warmth: number(1), haze: number(.0006), low: number(), moonGlow: number(), shadowReach: number(26), groundClouds: number(), nightGround: number(.5), afoot: number(), wide: number(1),
     cloudCover: number(.4), time: number(), ground: number(), forged: number(), blocks: number()
@@ -442,7 +444,7 @@ export function createAir(renderer) {
       const gliding = kept && now - movedAt < SETTLE, town = !kept || gliding || resized || moved || change === 2 || !valid || (change === 1 && now - keptAt > pace.lag);
       if (town) { towns++; castShadows(scene, light, focus, radius, kept ? { lag: change === 2 && !moved ? 0 : SERVES, spare: 1.3, layer: STILL } : {}); }
       uniforms.bias.value = cast.radius * 3.2 / (sun.width * sunView.far); uniforms.toSun.value.multiplyMatrices(sunView.projectionMatrix, sunView.matrixWorldInverse);
-      uniforms.pixel.value.set(1 / w, 1 / h); uniforms.kept.value = kept && !gliding ? 1 : 0;
+      uniforms.pixel.value.set(1 / w, 1 / h); uniforms.kept.value = kept && !gliding ? 1 : 0; uniforms.stretched.value = 0;
       let from = frame;
       if (!kept) { uniforms.moverBias.value = 0; uniforms.imageMap.value = frame.texture; uniforms.depthMap.value = frame.depthTexture; stats = layer(host, camera, frame, null); if (whole) { valid = false; cast.at = -Infinity; } }
       else {
@@ -455,7 +457,7 @@ export function createAir(renderer) {
           renderer.copyTextureToTexture(frame.texture, live.texture); renderer.copyTextureToTexture(frame.depthTexture, live.depthTexture);
         }
         const moving = layer(host, camera, from, 0); if (ground) stats = ground; stats = { ...stats, moving };
-        uniforms.imageMap.value = from.texture; uniforms.depthMap.value = from.depthTexture; uniforms.pixel.value.set(1 / from.width, 1 / from.height);
+        uniforms.imageMap.value = from.texture; uniforms.depthMap.value = from.depthTexture; uniforms.pixel.value.set(1 / from.width, 1 / from.height); uniforms.stretched.value = from.width < w ? 1 : 0;
       }
       fullScreen(material, camera); uniforms.pixel.value.set(1 / w, 1 / h);
       const clear = renderer.autoClear; renderer.autoClear = false;

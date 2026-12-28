@@ -12,6 +12,7 @@ const LATIUM = { seas: [['Mare Tyrrhenum', 12.12, 41.68]], peaks: [['Mons Albanu
 const miles = (a, b) => { const k = Math.cos((a.lat + b[1]) / 2 * Math.PI / 180); return Math.hypot((b[0] - a.lon) * 111.32 * k, (b[1] - a.lat) * 111.32) / 1.48; };
 const winds = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
 const bearing = (land, x, z) => winds[(Math.round(Math.atan2(x - land.centre.x, land.centre.z - z) / (Math.PI / 4)) + 8) % 8];
+const away = (place, to, land, x, z) => { const n = Math.round(miles(place, to)); return `${n < 1 ? 'less than a mile' : n === 1 ? 'a mile' : `${n} miles`} to the ${bearing(land, x, z)}`; };
 
 /**
  * Every name of a world's country, each `{ key, kind, name, note, x, y, z, near, far, rank }`: `near` and `far` are the
@@ -26,13 +27,13 @@ export function namesOf(world, land) {
       // The surveyors' point is moved to the top of the hill it stands on.
       let [x, z] = land.project(lon, lat, place); if (Math.hypot(x - land.centre.x, z - land.centre.z) > 900) continue;
       for (let step = 9, i = 0; i < 40; i++) { let best = land.at(x, z), to = null; for (const [u, v] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) { const h = land.at(x + u * step, z + v * step); if (h > best) { best = h; to = [x + u * step, z + v * step]; } } if (to) [x, z] = to; else if ((step /= 2) < 1) break; }
-      add('peak', name, x, z, 1 + land.at(x, z) * .06, 6, 400, 5 - size, `${Math.round(miles(place, [lon, lat]))} miles to the ${bearing(land, x, z)}`);
+      add('peak', name, x, z, 1 + land.at(x, z) * .06, 6, 400, 5 - size, away(place, [lon, lat], land, x, z));
     }
     for (const [name, lon, lat] of region.seas ?? []) { let [x, z] = land.project(lon, lat, place); const d = Math.hypot(x - land.centre.x, z - land.centre.z), k = Math.min(1, 150 / d); x = land.centre.x + (x - land.centre.x) * k; z = land.centre.z + (z - land.centre.z) * k; if (land.at(x, z) < 0) add('sea', name, x, z, 0, 40, 400, 2); }
     for (const [name, lon, lat] of region.riverNames ?? []) { const [x, z] = land.project(lon, lat, place); if (Math.hypot(x - land.centre.x, z - land.centre.z) < 420) add('stream', name, x, z, .6, 90, 400, 7); }
     for (const p of [...visiblePlaces(year), ...(world.neighbors ?? []).filter(n => PLACE_COORDINATES[n.name]).map(n => ({ id: n.name, name: n.name, lon: PLACE_COORDINATES[n.name][0], lat: PLACE_COORDINATES[n.name][1], neighbour: n.id }))].sort((a, b) => (b.neighbour !== undefined) - (a.neighbour !== undefined))) {
       if (taken.has(p.name) || !Number.isFinite(p.lon)) continue; const [x, z] = land.project(p.lon, p.lat, place), d = Math.hypot(x - land.centre.x, z - land.centre.z); if (d < 62 || d > 620 || land.at(x, z) < -.4) continue; taken.add(p.name);
-      add('town', p.name, x, z, 1.4, 12, 400, p.neighbour !== undefined ? 3 : 6, `${Math.round(miles(place, [p.lon, p.lat]))} miles to the ${bearing(land, x, z)}`, { place: p.id, neighbour: p.neighbour });
+      add('town', p.name, x, z, 1.4, 12, 400, p.neighbour !== undefined ? 3 : 6, away(place, [p.lon, p.lat], land, x, z), { place: p.id, neighbour: p.neighbour });
     }
   }
   const m = hinterlandModel(world), { width } = world.map, spot = id => [id % width + .5, Math.floor(id / width) + .5];
