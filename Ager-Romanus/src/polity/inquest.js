@@ -1,9 +1,10 @@
-// Four private consignments. These are household accounts, independent of the
-// town's stock and its officers. Only a new examination or a seal uses time.
+// Four private sales between people of the town, in which you are asked to find out where a sack went. They are kept apart from
+// the town's stock and its officers; what you rule stays with those whom it concerns. Only a new examination or a ruling uses time.
 import { dice } from '../kernel.js';
-import { grainCase, verdictPoints, findings } from '../grain-case.js';
+import { grainCase, priceOf, rulings, verdictPoints, findings } from '../grain-case.js';
 import { lessonOf } from '../lessons.js';
-import { inTown, you } from './state.js';
+import { HOUSE, fit, inTown, nameOf, personOf, you } from './state.js';
+import { changeTie, owe } from './people.js';
 import { known } from './tale-kit.js';
 import { freeParts } from './desk.js';
 import { no } from './decrees.js';
@@ -13,8 +14,22 @@ const index = n => Number.isInteger(n) && n >= 0 && n < 4;
 const quantities = [14, 16, 18];
 const syntax = c => index(c.file) && index(c.index) && (
   c.act === 'read' && Object.keys(c).length === 4 ||
-  c.act === 'judge' && Object.keys(c).length === 5 && Number.isInteger(c.amount) && c.amount >= 28 && c.amount <= 162
+  // An order of an older save names no ruling, and moves nothing but your name.
+  c.act === 'judge' && (Object.keys(c).length === 5 || Object.keys(c).length === 6 && Object.hasOwn(rulings[c.index], c.ruling)) && Number.isInteger(c.amount) && c.amount >= 28 && c.amount <= 162
 );
+/** Who sold, who bought and who wrote it down: people of this town, the same as long as they live here. */
+export function parties(w, round) {
+  const from = groups => w.people.filter(p => p.household !== HOUSE && p.where !== 'army' && !p.roles.includes('roman') && groups.includes(p.interest)), taken = new Set();
+  const pick = (part, ...choices) => { for (const groups of choices) { const list = from(groups).filter(p => !taken.has(p.id)).map(p => [dice(w, `grain-${part}-${p.id}`, round, 1e6), p.id]).sort((a, b) => a[0] - b[0] || a[1].localeCompare(b[1])); if (list.length) { taken.add(list[0][1]); return list[0][1]; } } return null; };
+  return { seller: pick('seller', ['traders'], ['landed', 'old']), buyer: pick('buyer', ['smallholders', 'new', 'veterans'], ['old', 'tenants', 'earlier'], ['landed']), clerk: pick('clerk', ['freed', 'labourers'], ['foreigners', 'women', 'tenants', 'earlier']) };
+}
+/** Whom a wrong finding wrongs: he is blamed for what he has not done, or waits for what will not come. */
+const wronged = Object.freeze(['seller', 'clerk', 'buyer', 'buyer']);
+/** What a ruling does, whether or not it holds, as changes to the people and the town. */
+export function effects(w, round, file, index, ruling, holds) {
+  const who = parties(w, round); if (!holds) return { ties: [[who[wronged[index]], -10]], name: 0, justice: -2, pays: 0, owes: null };
+  const [, , x] = rulings[index][ruling]; return { ties: ['seller', 'buyer', 'clerk'].filter(k => x[k] && who[k]).map(k => [who[k], x[k]]), name: x.name ?? 0, justice: x.justice ?? 0, pays: x.pays ? priceOf(file) : 0, owes: x.owes ? who[x.owes] : null };
+}
 
 function consignment(w, round) {
   const id = w.constitution.id;
@@ -54,7 +69,7 @@ const change = score => score || -2;
 export function inquestView(w, requested) {
   if (!w?.constitution || lessonOf(w)) return null;
   const records = Array.from({ length: 4 }, (_, round) => ({
-    round, file: consignment(w, round), clues: new Set(), verdict: null, amount: null, score: 0,
+    round, file: consignment(w, round), clues: new Set(), verdict: null, amount: null, ruling: null, score: 0,
   }));
   let next = 0, latest = 0, total = 0;
   for (const { command: c } of w.journal) {
@@ -64,7 +79,7 @@ export function inquestView(w, requested) {
     if (c.act === 'read') r.clues.add(c.index);
     else if (r.clues.size && quantities.includes(c.amount / r.file.size)) {
       r.verdict = c.index;
-      r.amount = c.amount;
+      r.amount = c.amount; r.ruling = c.ruling ?? null;
       r.score = points(r.file, c, r.clues);
       total += r.score;
       next++;
@@ -73,19 +88,20 @@ export function inquestView(w, requested) {
   const round = index(requested) && requested <= next ? requested : latest;
   const r = records[round], blocked = obstruction(w);
   const district = w.country[dice(w, 'grain-account', round, w.country.length || 1)]?.name;
-  return { ...r, next, total, district, context: context(w, round), reason: blocked?.message ?? null,
+  return { ...r, next, total, scores: records.map(x => x.score), district, parties: parties(w, round), context: context(w, round), reason: blocked?.message ?? null,
     standing: r.verdict === null ? 0 : change(r.score) };
 }
 
 export const INQUEST_ORDER = {
   syntax,
   parts: () => 1,
-  issue(w, cmd) {
+  issue(w, cmd, ctx) {
     const page = inquestView(w, cmd.file);
     if (!page || page.next !== cmd.file) return no('NOT_ASKED', 'This consignment is not open for investigation.');
     if (cmd.act === 'read' && page.clues.has(cmd.index)) return no('NOT_ASKED', 'This evidence is already in your file.');
     if (cmd.act === 'judge' && (!page.clues.size || !quantities.includes(cmd.amount / page.file.size)))
-      return no('NOT_ASKED', 'Inspect the evidence and select a quantity first.');
+      return no('NOT_ASKED', 'Look at the evidence and say how much is missing first.');
+    if (cmd.ruling === 'pay' && ctx.purse(w).wealth < priceOf(page.file)) return no('OVER_BUDGET', 'Your family has not the money.');
     return obstruction(w);
   },
   run(w, cmd, ctx) {
@@ -94,7 +110,11 @@ export const INQUEST_ORDER = {
     const { file, clues } = inquestView(w, cmd.file);
     const score = points(file, cmd, clues), delta = change(score);
     known(w, delta);
-    ctx.report('politics', 'The short measure · ' + findings[file.cause][1],
-      `Your household’s finding was ${score ? 'upheld' : 'overturned'}. Standing ${delta > 0 ? '+' : ''}${delta}.`, 'significant');
+    if (cmd.ruling) {
+      const x = effects(w, cmd.file, file, cmd.index, cmd.ruling, score > 0); for (const [id, n] of x.ties) changeTie(personOf(w, id), HOUSE, n);
+      if (x.name) known(w, x.name); w.constitution.justice = fit(w.constitution.justice + x.justice, 0, 100); if (x.pays) ctx.pay(w, x.pays); if (x.owes) owe(w, x.owes, you(w), 'support');
+    }
+    const { seller, buyer } = parties(w, cmd.file), named = seller && buyer ? ` ${nameOf(w, seller)} had sold eight sacks to ${nameOf(w, buyer)}.` : '';
+    ctx.report('politics', 'The short measure', `${findings[file.cause][1]}.${named} ${score ? `You ruled: ${cmd.ruling ? rulings[cmd.index][cmd.ruling][0] : findings[cmd.index][1]}.` : 'You had found otherwise, and were wrong.'}`, 'significant');
   },
 };

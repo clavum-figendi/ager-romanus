@@ -1,6 +1,7 @@
 // Whether a player can always find out where he stands: every phase of an opening is entered, every page of the governed
 // town is drawn, and whatever stands on it must have an entry that explains it. Every button on “Your position” is pressed:
 // what the page says you can do is done, and what it says you cannot do is refused for the reason that it gives.
+import { about } from '../src/about.js';
 import { command as execute, validateCommand } from '../src/sim.js';
 import { trialWorld } from '../src/trial-world.js';
 import { POLITY_PANELS, polityPanel } from '../src/polity-ui.js';
@@ -46,8 +47,9 @@ export function faults(w, press = true) {
   for (const id of phaseOf(w).offices) need(`office:${id}`); for (const id of phaseOf(w).bodies) need(`body:${id}`); for (const id of AFFAIRS) need(`affair:${id}`); need(`phase:${w.constitution.phase}`); need(`status:${rec.status}`);
   for (const [, refs] of index(w)) refs.forEach(need);
   for (const key of POLITY_PANELS) {
-    const html = polityPanel(w, key, {});
+    const html = polityPanel(w, key, {}).replace(/<svg[\s\S]*?<\/svg>/g, '');
     for (const [, ref] of html.matchAll(/data-why="([^"]*)"/g)) need(decode(ref));
+    for (const [, ref] of html.matchAll(/data-about="([^"]*)"/g)) if (ref !== 'outcome' && !about(w, decode(ref))) out.add(`${key}: no card for ${ref}`);
     for (const m of html.matchAll(/<meter/g)) if (!/data-(?:why|about|face)=|title=/.test(html.slice(Math.max(0, m.index - 700), m.index))) out.add(`${key}: a bar without an explanation`);
     for (const [, text, rest] of html.matchAll(ORDER)) {
       const c = JSON.parse(decode(text)), r = validateCommand(w, c), grey = rest.includes('aria-disabled="true"'); need(`order:${c.type}`);

@@ -85,11 +85,11 @@ export function stockHTML(w) {
   return `${['chest', 'store', 'purse'].map(k => `<button type="button" class="stock" data-about="res:${k}" data-stock="${k}" aria-label="${e(SIGNS[k].name)}: ${n(at.get(k))}">${ico(SIGNS[k].icon, 22)}<b>${n(at.get(k))}</b></button>`).join('')}<button type="button" class="stock" data-about="time:day" aria-label="${tally([0, 1, 2, 3].filter(i => !taken(i)).length, 'parts')} of the day left">${ico('clepsydra', 22)}<span class="stock-day">${[0, 1, 2, 3].map(i => `<i${taken(i) ? ' class="taken"' : ''}></i>`).join('')}</span></button>`;
 }
 /** The signs under a button, in one row: what it takes, whom it moves, what it changes. */
-export function signsHTML(w, c, o = outcome(w, c)) {
+export function signsHTML(w, c, o = outcome(w, c), all = true) {
   if (!o.ok && !o.locked) return ''; const s = sorted(w, o), put = PUTS[c.type] && PURPOSES[c.purpose], alone = c.type === 'polity.overstep' && PURPOSES[c.purpose];
   const row = [time(w, o), ...s.price.map(figure), put ? costSigns(c) : alone ? costSigns({ budget: alone.budget, limit: alone.grain }) : '', ...s.gain.map(figure), ...s.people.map(m => face(w, m)), ...o.events.filter(x => !x.purpose).map(x => happening(w, x)), ...s.groups.map(crowd), ...s.figures.filter(m => m.odds > 20).map(figure), put ? purposeSigns(w, c.purpose) : ''].filter(Boolean);
   const asked = c.type === 'polity.ask' ? o.events.find(x => x.purpose) : null;
-  return `<span class="sig-row">${row.join('')}<button type="button" class="sig all" data-about="outcome" aria-label="All that comes of it">${ico('info', 16)}</button></span>${put ? roadHTML(w, c, PUTS[c.type](c)(w)) : ''}${c.type === 'polity.ask' && (asked?.odds ?? 0) < 95 ? `<span class="sig-note">${personTag(w, c.person)} <span>${asked ? `${asked.odds > 60 ? 'will probably agree to bring it' : 'may agree to bring it'}` : 'will hardly agree to bring it'}</span></span>` : ''}`;
+  return `<span class="sig-row">${row.join('')}${all ? `<button type="button" class="sig all" data-about="outcome" aria-label="All that comes of it">${ico('info', 16)}</button>` : ''}</span>${put ? roadHTML(w, c, PUTS[c.type](c)(w)) : ''}${c.type === 'polity.ask' && (asked?.odds ?? 0) < 95 ? `<span class="sig-note">${personTag(w, c.person)} <span>${asked ? `${asked.odds > 60 ? 'will probably agree to bring it' : 'may agree to bring it'}` : 'will hardly agree to bring it'}</span></span>` : ''}`;
 }
 
 // ── All of it, in words ──

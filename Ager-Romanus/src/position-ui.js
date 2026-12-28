@@ -4,9 +4,13 @@ import { lower } from './kernel.js';
 import { tally } from './number-words.js';
 import { escapeHTML as e, number as n } from './view.js';
 import { date, fold, inDays, mark, none, order, line, person, section, why } from './polity-ui-kit.js';
-import { nameOf, officeDef, personOf, theTitle, titleOf } from './polity/state.js';
+import { nameOf, officeDef, personOf, theTitle, titleOf, you } from './polity/state.js';
 import { among, changed, dangers, falling, mandate, own, paths, standing, steps, town, who } from './polity/position.js';
 import { entry, index } from './polity/entries.js';
+import { ico } from './icons.js';
+import { faceHTML } from './face-picture.js';
+import { personTag } from './about.js';
+import { PURPOSE_SIGNS } from './signs.js';
 
 const link = (panel, label) => `<button type="button" class="secondary" data-panel="${panel}">${e(label)}</button>`;
 /** An act on the page: an order, a page to open or a person to see. */
@@ -24,6 +28,9 @@ const SENTENCE = Object.freeze({
   subject: 'Here the men from Rome decide. You are the one who stays when they go, and they know it.',
 });
 const cause = (w, r) => `<li><b class="${r.n > 0 ? 'up' : 'down'}">${r.n > 0 ? '▲' : '▼'}</b> since ${e(r.why)} <small>${date(w, r.day)}</small></li>`;
+/** Each thing by which people and Rome measure you, on a plate: its sign, how it stands, and the faces in it. */
+const PLATE = Object.freeze({ name: 'ring', known: 'laurel', friends: 'people', enemies: 'antiquo', debts: 'clasp', service: 'military', rome: 'rome', patron: 'chronicle', purse: 'domus' });
+const plates = w => `<ul class="plates">${standing(w).map(x => `<li><button type="button" class="plate" data-about="${e(x.id === 'purse' ? 'res:purse' : x.ref)}">${ico(PLATE[x.id], 30)}<span><b>${e(x.name)}</b>${x.value === null ? '' : `<meter min="0" max="100" low="40" high="60" optimum="100" value="${x.value}" aria-label="${e(x.name)}: ${x.value} of 100"></meter>`}<small>${e(x.word)}</small></span></button>${x.people?.length ? `<div class="tags">${x.people.map(p => personTag(w, p.id)).join('')}</div>` : ''}</li>`).join('')}</ul>`;
 const stand = (w, x) => `<li><div class="pl-stand-row">${line(x.ref, `<strong>${e(x.name)}</strong>`)}${x.value === null ? '' : `<meter min="0" max="100" low="40" high="60" optimum="100" value="${x.value}" aria-label="${e(x.name)}: ${x.value} of 100"></meter>`}</div><p>${e(x.word)}. <small>${e(x.good)}</small></p>
   ${x.people?.length ? `<p class="pl-row">${x.people.map(p => `<span>${person(w, p.id)} <small>${e(p.word)}${p.why[0] ? `, since ${e(p.why[0].why)}` : ''}</small></span>`).join('')}</p>` : ''}${x.why.length ? `<ul class="pl-causes">${x.why.map(r => cause(w, r)).join('')}</ul>` : ''}</li>`;
 
@@ -39,9 +46,9 @@ function whatYouCan(w) {
 }
 const SIGN = new Map([[true, ['✓', 'met']], [false, ['✗', 'missing']], [null, ['·', '']]]);
 const path = (w, p) => `<details class="pl-path" id="path-${p.id}"><summary>${e(p.title)}</summary><ul class="pl-list">${p.lines.filter(l => l.text).map(l => { const [sign, word] = SIGN.get(l.ok); return `<li class="${word}"><span aria-hidden="true">${sign}</span>${word ? `<span class="sr-only">${word}: </span>` : ''} ${e(l.text)}</li>`; }).join('')}</ul>${acts(w, [...p.acts, ...(p.face ? [{ face: p.face }] : []), ...(p.panel ? [{ panel: p.panel, label: 'Go there' }] : [])])}<p>${line(p.ref, 'How it works')}</p></details>`;
-const nextSteps = w => section('Your next three steps', `<ol class="pl-steps">${steps(w).map(s => `<li><p>${e(s.text)}</p>${act(w, s)}</li>`).join('')}</ol>`), folded = (title, body, note = '') => fold(title, body, note);
+const nextSteps = w => section('Your next three steps', `<ol class="pl-steps">${steps(w).map(s => `<li>${ico(s.icon ?? PURPOSE_SIGNS[s.command?.purpose]?.[0] ?? 'laurel', 36)}<p>${e(s.text)}</p>${act(w, s)}</li>`).join('')}</ol>`), folded = (title, body, note = '') => fold(title, body, note);
 /** Who you are, in two lines. */
-const lead = w => { const x = who(w); return `<p class="pl-lead"><strong>${e(x.name)}.</strong> ${x.offices.length ? x.offices.map(o => `You are ${e(lower(o.title))}${o.until ? ` until ${date(w, o.until)}` : ''}. ${why(`office:${o.id}`, o.title)}`).join(' ') : `You hold no office. ${why('badge:office', 'What an office is')}`}</p>`; };
+const lead = w => { const x = who(w); return `<div class="pl-me">${faceHTML(you(w), x.name, 'large')}<p class="pl-lead"><strong translate="no">${e(x.name)}</strong><br>${x.offices.length ? x.offices.map(o => `You are ${e(lower(o.title))}${o.until ? ` until ${date(w, o.until)}` : ''}. ${why(`office:${o.id}`, o.title)}`).join(' ') : `You hold no office. ${why('badge:office', 'What an office is')}`}</p></div>`; };
 
 /** The government of the town in one picture: who chooses whom, from the top down. */
 function picture(w) {
@@ -60,7 +67,7 @@ export function positionPanel(w) {
   const cost = dangers(w);
   const soon = cost.filter(x => x.day !== null && x.day - w.day <= 30)[0], first = changed(w) && w.day - changed(w).day < 30;
   return `<div class="pl pl-position">${lead(w)}${soon ? `<p class="pl-soon"><b>Soon.</b> ${e(soon.text)} <small>${inDays(w, soon.day)}</small>${soon.panel ? ` ${link(soon.panel, 'See to it')}` : ''}</p>` : ''}${first ? changedBlock(w, false) : ''}${nextSteps(w)}
-    ${folded('How you stand', `<ul class="pl-list pl-standing">${standing(w).map(x => stand(w, x)).join('')}</ul>`)}${whatYouCan(w)}
+    ${section('How you stand', plates(w))}${folded('What moved it', `<ul class="pl-list pl-standing">${standing(w).filter(x => x.why.length || x.people?.length).map(x => stand(w, x)).join('')}</ul>`)}${whatYouCan(w)}
     ${folded('Ways to more', paths(w).map(p => path(w, p)).join(''), 'Only those that exist in this town. ✓ is met, ✗ is missing.')}
     ${folded(`What can cost you: ${cost.length}`, cost.length ? `<ul class="pl-list">${cost.map(x => `<li>${line(x.ref, e(x.text))}${x.day !== null ? ` <small>${date(w, x.day)}, ${inDays(w, x.day)}</small>` : ''}${x.panel ? ` ${link(x.panel, 'See to it')}` : ''}</li>`).join('')}</ul>` : none('Nothing that you know of.'))}
     ${first ? '' : changedBlock(w, false, folded)}${folded('Your offices', whoYouAre(w))}${folded('If you fall', falling(w).map(t => `<p>${e(t)}</p>`).join(''))}${folded('How this town is governed', picture(w))}${everything(w)}</div>`;

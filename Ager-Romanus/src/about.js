@@ -12,6 +12,7 @@ import { INTERESTS, KINDS, ageOf, debtsOf, feeling, standingWord, tie } from './
 import { PURPOSES } from './polity/purposes.js';
 import { jobOf } from './polity/familia.js';
 import { reasonsFor } from './polity/reasons.js';
+import { talk } from './polity/regard.js';
 import { income } from './polity/revenue.js';
 import { monthlyUpkeep } from './civic-costs.js';
 import { PARTS } from './polity/desk.js';
@@ -127,13 +128,24 @@ const sure = id => { const s = SURE[id]; return s ? `${head(`<i class="pl-dot bi
 const ENTRY_SIGN = Object.freeze({ office: () => 'laurel', body: () => 'curia', affair: k => ({ spend: 'coin', works: 'tools', lease: 'land', market: 'market', tax: 'coin', coin: 'coin', levy: 'military', alarm: 'shield', foreign: 'region', justice: 'council', capital: 'sella', elections: 'uti', census: 'petition', admission: 'wagon', rites: 'temple' })[k], decree: k => PURPOSE_SIGNS[k]?.[0], bar: k => ({ name: 'ring', known: 'laurel', tie: 'people', debts: 'clasp', service: 'military', rome: 'rome', patron: 'chronicle', purse: 'domus', regard: 'city', health: 'health', mood: 'hinterland', resentment: 'door', temper: 'realm', price: 'market', unrest: 'warning', support: 'people', skill: 'history', 'talk-bread': 'bread', 'talk-justice': 'council', 'talk-water': 'water', 'talk-debt': 'debt', 'talk-quiet': 'warning', 'talk-safety': 'shield', 'talk-market': 'market', 'talk-gods': 'temple' })[k], matter: () => 'petition', order: () => 'petition', refusal: () => 'cross', latin: () => 'history', status: () => 'city', phase: () => 'curia', thing: () => 'info', badge: () => 'info', defeat: () => 'cypress', path: () => 'milestone' });
 /** Who is for a decree and who is against it, as signs. */
 const sides = (w, id) => { const here = new Set(groupsOf(w).map(g => g.id)), side = s => Object.entries(PURPOSES[id].wanted).filter(([k, v]) => v * s >= 4 && here.has(k)).sort((a, b) => (b[1] - a[1]) * s).slice(0, 5).map(([k]) => groupTag(k, s > 0 ? 'up' : 'down')); return lines([line('uti', tags(side(1)) || '<small>Nobody in particular</small>'), side(-1).length && line('antiquo', tags(side(-1)))]); };
+/** How a figure stands at present and what last moved it. */
+function measured(w, key) {
+  const g = w.constitution, need = key.startsWith('talk-') ? talk(w).find(t => `talk-${t.id}` === key) : null, value = need?.value ?? { name: personOf(w, you(w))?.standing, rome: w.settlement.realm.rome.influence, patron: w.settlement.realm.rome.friends[0].favour, service: g.service, regard: g.regard.now }[key], causes = ['name', 'rome', 'patron', 'service'].includes(key) ? reasonsFor(w, key).slice(0, 4) : [];
+  if (key === 'price') return `<p><b class="about-value">${(w.price / 100).toFixed(2).replace(/0$/, '')} ×</b> the usual price</p>`; if (value === undefined) return '';
+  return `<meter class="about-meter" min="0" max="100" low="40" high="60" optimum="100" value="${value}" aria-label="${value} of 100"></meter>${need ? `<p>${e(need.text)}</p>` : ''}${causes.length ? `<ul class="about-causes">${causes.map(r => `<li><i class="arrows ${r.n > 0 ? 'up' : 'down'}">${r.n > 0 ? '▲' : '▼'}</i> <span>${e(upper(r.why))}</span> <small>${date(w, r.day)}</small></li>`).join('')}</ul>` : ''}`;
+}
 function told(w, ref) {
   const x = entry(w, ref); if (!x) return ''; const [kind, key] = [ref.slice(0, ref.indexOf(':')), ref.slice(ref.indexOf(':') + 1)], holders = kind === 'office' ? holdersOf(w, key) : [], a = kind === 'affair' ? affairs(w)[key] : null, step = (icon, label, ids) => ids.length ? line(icon, `<span>${label}</span> ${tags(ids.map(id => link(`${isOffice(w, id) ? 'office' : 'body'}:${id}`, `<span>${e(titleIn(w, id))}</span>`)))}`) : '';
-  return `${head(ico(ENTRY_SIGN[kind]?.(key) ?? 'info', 44), x.title, '', x.evidence ? mark(x.evidence, w) : '')}<p>${e(x.what)}</p>${kind === 'decree' ? sides(w, key) : a?.decide.length ? lines([step('petition', 'Brings it', a.propose), step('uti', 'Must agree', a.decide), step('tools', 'Carries it out', a.carryOut), step('antiquo', 'May forbid it', a.block)]) : x.why ? `<p><b>For you.</b> ${e(x.why)}</p>` : ''}
+  return `${head(ico(ENTRY_SIGN[kind]?.(key) ?? 'info', 44), x.title, '', x.evidence ? mark(x.evidence, w) : '')}${kind === 'bar' ? measured(w, key) : ''}<p>${e(x.what)}</p>${kind === 'decree' ? sides(w, key) : a?.decide.length ? lines([step('petition', 'Brings it', a.propose), step('uti', 'Must agree', a.decide), step('tools', 'Carries it out', a.carryOut), step('antiquo', 'May forbid it', a.block)]) : x.why ? `<p><b>For you.</b> ${e(x.why)}</p>` : ''}
     ${holders.length ? tags(holders.map(h => personTag(w, h.holder))) : ''}${x.moves && !a ? `<p><b>What moves it.</b> ${e(x.moves)}</p>` : ''}${x.source ? `<p class="fine-print">${e(x.source)}</p>` : ''}${x.go ? `<footer>${go(x.go, x.label)}</footer>` : ''}`;
 }
 
-const MADE = { person, group, res, turn, unit, time, sure: (w, id) => sure(id), trait: (w, id) => TRAIT[id] ? `${head(ico(TRAIT_SIGN[id], 44), upper(id), 'a character')}<p>${TRAIT[id]}</p>` : '' };
+/** What a scene of its own rests on: how firmly, and on which sources. */
+const CASE = Object.freeze({
+  measure: ['modius', 'The short measure', 'partly', ['The measures are Roman: a modius holds sixteen sextarii.', 'Whoever sold by a false measure could be sued for the rest. Trebatius, in Cicero’s time, also gave an action for fraud against a man who lent false weights.', 'Aediles broke false measures in the market.', 'The four sales are made up, between people of this town.'], 'Digest 4.3.18.3; 19.1.32. Persius 1.129–130; Juvenal 10.100–102. Volusius Maecianus, Distributio. Varro, On Agriculture 1.57, on storage.'],
+});
+const rests = (w, id) => { const c = CASE[id]; return c ? `${head(ico(c[0], 44), c[1], SURE[c[2]][0], disc(c[2]))}${lines(c[3].map(t => line(c[0], `<span>${t}</span>`)))}<p class="fine-print">${c[4]}</p>` : ''; };
+const MADE = { case: rests, person, group, res, turn, unit, time, sure: (w, id) => sure(id), trait: (w, id) => TRAIT[id] ? `${head(ico(TRAIT_SIGN[id], 44), upper(id), 'a character')}<p>${TRAIT[id]}</p>` : '' };
 /** The card behind a reference as HTML, or an empty string where there is nothing to say. */
 export function about(w, ref) { const i = ref.indexOf(':'), kind = ref.slice(0, i), key = ref.slice(i + 1); return MADE[kind]?.(w, key) ?? told(w, ref); }
 /** What a card is for, in a few words, for whoever cannot see it. */

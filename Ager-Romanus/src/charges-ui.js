@@ -23,11 +23,13 @@ export const chargeName = scope => scope === 'estate' ? 'Your land' : scope === 
 export const chargesOf = w => SCOPES.filter(s => ['estate', 'house'].includes(s) || rights(w, you(w), s).carry || rights(w, you(w), s).decides);
 const mayTake = (w, p, scope) => ['estate', 'house'].includes(scope) || p.condition !== 'enslaved';
 const share = (scope, p) => { const x = YIELD[scope]; if (!x) return ''; const n = x[1](p); return `<span class="share ${n >= 85 ? 'good' : n < 60 ? 'bad' : ''}"><b>${n}%</b> <small>${x[0]}</small></span>`; };
+/** How well somebody would do it. */
+const worth = (scope, p) => YIELD[scope]?.[1](p) ?? p.skills[NEEDS[scope]];
 const able = (scope, p) => { const [icon, name] = SKILLS[NEEDS[scope]]; return `<span class="about-skill" title="${name}">${ico(icon, 18)}<meter min="0" max="100" value="${p.skills[NEEDS[scope]]}" aria-label="${name}"></meter></span>`; };
 
 /** One charge: who has it and how it goes, or whom you could give it to. `open`: the faces stand open. */
 export function chargeCard(w, scope, open = false) {
-  const m = w.desk.mandates.find(x => x.scope.includes(scope)), has = m && personOf(w, m.to), next = m && likelyNext(w, m), can = agents(w).filter(p => mayTake(w, p, scope) && p.id !== m?.to).map(p => ({ p, busy: taken(w, p.id) })).sort((a, b) => !!a.busy - !!b.busy || b.p.skills[NEEDS[scope]] - a.p.skills[NEEDS[scope]] || a.p.id.localeCompare(b.p.id)).slice(0, 6), first = can.find(x => !x.busy);
+  const m = w.desk.mandates.find(x => x.scope.includes(scope)), has = m && personOf(w, m.to), next = m && likelyNext(w, m), can = agents(w).filter(p => mayTake(w, p, scope) && p.id !== m?.to).map(p => ({ p, busy: taken(w, p.id) })).sort((a, b) => !!a.busy - !!b.busy || worth(scope, b.p) - worth(scope, a.p) || a.p.id.localeCompare(b.p.id)).slice(0, 6), first = can.find(x => !x.busy);
   return `<article class="pl-card duty" id="charge-${scope}"><header>${ico(SIGN[scope], 36)}<div><h4>${e(chargeName(scope))}</h4><p>${e(upper(DUTY[scope]))}</p></div></header>
     <div class="charge-holder">${has ? `${faceHTML(has.id, has.name, 'small')}<div>${person(w, has.id)} ${able(scope, has)}${share(scope, has)}<small>since ${date(w, m.review - 90)}${m.log.length ? ` · has settled ${m.log.length}` : ''}</small></div>${order(w, { type: 'polity.revoke', id: m.id }, has.sex === 'f' ? 'Relieve her' : 'Relieve him')}` : `<span class="face small empty">${ico('plus', 20)}</span><div><b>Nobody</b> ${share(scope, scope === 'estate' ? w.people.find(p => p.roles.includes('steward')) ?? null : ['market', 'lease', 'justice'].includes(scope) ? personOf(w, you(w)) : null)}</div>`}</div>
     ${next ? `<p><small>Next: “${e(next.title)}”. ${next.answer ? `Probably: ${e(next.answer)}.` : `This will come to you, because ${next.why}.`}</small></p>` : ''}
@@ -38,6 +40,6 @@ export function chargeCard(w, scope, open = false) {
 /** Every charge that is yours to give, those that somebody holds first, and who is free. */
 export function chargesPanel(w) {
   const free = agents(w).filter(p => !taken(w, p.id)), out = agents(w).filter(p => taken(w, p.id) === 'errand'), held = s => w.desk.mandates.some(m => m.scope.includes(s));
-  return `<div class="pl pl-charges"><div class="charge-people">${[...free.map(p => [p, 'free']), ...out.map(p => [p, 'sent out today'])].map(([p, word]) => `<button type="button" class="charge-face ${word === 'free' ? '' : 'busy'}" data-about="person:${e(p.id)}">${faceHTML(p.id, p.name, 'small')}<span><b translate="no">${e(p.name)}</b><small>${word}</small></span></button>`).join('') || '<p class="pl-none">Everybody has something in hand.</p>'}</div>
+  return `<div class="pl pl-charges"><div class="charge-people">${[...free.map(p => [p, 'has time']), ...out.map(p => [p, 'sent out today'])].map(([p, word]) => `<button type="button" class="charge-face ${word === 'has time' ? '' : 'busy'}" data-about="person:${e(p.id)}">${faceHTML(p.id, p.name, 'small')}<span><b translate="no">${e(p.name)}</b><small>${word}</small></span></button>`).join('') || '<p class="pl-none">Everybody has something in hand.</p>'}</div>
     <div class="charge-list">${chargesOf(w).sort((a, b) => held(b) - held(a)).map(s => chargeCard(w, s)).join('')}</div></div>`;
 }

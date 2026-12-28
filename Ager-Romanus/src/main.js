@@ -3155,7 +3155,7 @@ function footsteps(at) {
 }
 /** The strip of the street view: where one stands, which way one faces, the hour and the moon. */
 const inquest = createInquest({
-  world: () => world, issue,
+  world: () => world, issue, paint: el => { paintIcons(el); if (told()) paintPeople(el); },
   clock: updateBusinessClock,
   cue: (action, n) => action === 'pour' ? sound.pour(n) : sound.cue(action === 'judge' ? 'build' : 'order'),
   visit() {

@@ -4,9 +4,11 @@ import { advance, command, exportReplay, playReplay, loadWorld, saveWorld, state
 import { startCampaign, openingList } from '../tools/start-campaign.mjs';
 import { OPENINGS, open } from '../tools/check-position.mjs';
 import { LESSONS } from '../src/lessons.js';
-import { inquestView } from '../src/polity/inquest.js';
+import { effects, inquestView, parties } from '../src/polity/inquest.js';
+import { grainCase, priceOf, rulings } from '../src/grain-case.js';
+import { tie } from '../src/polity/people.js';
 import { hearingView } from '../src/polity/hearing.js';
-import { personOf, you } from '../src/polity/state.js';
+import { HOUSE, personOf, you } from '../src/polity/state.js';
 import { freeParts } from '../src/polity/desk.js';
 
 const read = (file, index) => ({ type: 'polity.inquest', file, act: 'read', index });
@@ -93,4 +95,20 @@ test('no future bookings, forged amounts, repeated evidence, skipped files or ab
   assert.equal(inquestView(w).score, 0);
   assert.equal(standing(w), start - 2);
   assert.equal(hearingView(w).stage, 'inquiry');
+});
+
+test('a ruling is remembered by whoever sold and whoever bought, and a wrong finding by whoever was wronged', () => {
+  for (const holds of [true, false]) {
+    const seen = new Set();
+    for (const cause of [0, 1, 2, 3]) for (const ruling of Object.keys(rulings[cause])) {
+      const w = startCampaign('cosa-218', { seed: 240, era: 1 }), file = grainCase(cause, 5), x = effects(w, 0, file, cause, ruling, holds), ids = Object.values(parties(w, 0));
+      assert.equal(new Set(ids).size, 3, 'three different people'); assert.ok(x.ties.length && x.ties.every(([id, n]) => ids.includes(id) && n)); assert.equal(x.pays > 0, holds && ruling === 'pay'); assert.equal(!!x.owes, holds && !!rulings[cause][ruling][2].owes);
+      seen.add(JSON.stringify([x.ties, x.name, x.justice, x.pays, x.owes]));
+    }
+    assert.ok(seen.size >= (holds ? 9 : 3), 'the rulings differ');
+  }
+  const w = startCampaign('cosa-218', { seed: 240, era: 1 }), { file } = inquestView(w), who = parties(w, 0), ties = id => tie(personOf(w, id), HOUSE), before = Object.fromEntries(Object.values(who).map(id => [id, ties(id)])), purse = w.society.groups.find(g => g.id === w.society.actors.find(a => a.id === w.society.player).group).wealth;
+  submit(w, read(0, file.cause)); submit(w, { ...judge(0, file.cause, file.size * 16), ruling: 'pay' });
+  assert.equal(ties(who.buyer), before[who.buyer] + 12); assert.equal(w.society.groups.find(g => g.id === w.society.actors.find(a => a.id === w.society.player).group).wealth, purse - priceOf(file)); assert.ok(w.obligations.some(o => o.debtor === who.buyer && o.creditor === you(w) && o.settled === null)); assert.equal(inquestView(w, 0).ruling, 'pay');
+  assert.equal(validateWorld(w), true); assert.equal(stateHash(playReplay(exportReplay(w))), stateHash(w)); assert.equal(command(w, { ...judge(1, 0, 32), ruling: 'nothing' }).ok, false);
 });

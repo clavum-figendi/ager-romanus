@@ -47,9 +47,10 @@ try {
   await click('pour-8');
   await click('pour-8');
   await shot('measure');
-  assert.match(await page.locator('.grain-test').innerText(),/Fourteen|Sixteen/);
+  assert.match(await page.locator('.grain-test').innerText(),/fourteen|sixteen/i);
+  await click('find-0');
   await click('amount-16');
-  await click('judge-0');
+  await page.locator('[data-inquest^="judge-"]').first().click();
   await shot('judgment');
   await click('next');
   await page.setViewportSize({width:390,height:844});
