@@ -29,7 +29,8 @@ The town, its country and the street are one scene, in parcels, seen through one
 
 ## Streets, walls and rooms
 
-* `town-streets.js` finds straight streets in the staircases of parcels, `town-circuit.js` draws walls with gates and towers along them. Both read the map and change nothing.
+* `town-streets.js` finds straight streets in the staircases of parcels, `town-circuit.js` draws walls with gates and towers along them. Both read the map and change nothing. `stances` there is the one answer to where a work stands on its parcel and which way it looks: ask it whether you draw, walk or put somebody before a door.
+* Open ground in the town has one plan too: gardens (`gardensOf` in `town-fabric.js`), the traders’ stalls (`exchangePlan` in `scene-exchange.js`) and the front of the forum, kept free for what the whole town comes to. `happenings.js` puts scenes on what is left.
 * `walk-path.js` is where a walker can go: turned boxes for buildings, walls with open gates, bridges over water, and A* between them.
 * `interior-plan.js` gives the plan behind a door in metres, `scene-interior.js` draws it at full scale: sun through the roof opening, the grey of the sky, fires and lamps. Plans are types from Vitruvius 6.3 and from houses at Fregellae, Cosa and Pompeii.
 
