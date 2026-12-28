@@ -5,7 +5,7 @@
 
 /** Pushes in one round after which nobody expects a line any more. */
 export const ENOUGH = 40;
-const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]], ALL = 511, MIDDLE = 4;
+const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]], MIDDLE = 4;
 /** Points joined by a line, as [point, point] steps: along the edge, and every point with the middle. */
 export const NEXT = Array.from({ length: 9 }, (_, i) => Array.from({ length: 9 }, (_, j) => j).filter(j => { const dx = Math.abs(i % 3 - j % 3), dy = Math.abs((i / 3 | 0) - (j / 3 | 0)); return i !== j && Math.max(dx, dy) === 1 && (dx + dy === 1 || i === MIDDLE || j === MIDDLE); }));
 const ROWS = LINES.map(l => l.reduce((m, i) => m | 1 << i, 0)), bits = m => { let n = 0; for (; m; m &= m - 1) n++; return n; };

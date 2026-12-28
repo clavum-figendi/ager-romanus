@@ -1,6 +1,5 @@
 // The people round a show, on benches and on their feet: each has his own temper, watches in his own rhythm, and changes what he does when a
 // movement has come to its end. Shared by the races and the gladiators.
-import * as THREE from 'three';
 import { at } from './set.js';
 import { Poses, bodyMaterial, troop } from './sculpt.js';
 import { bodyRig, person, choreography, HAIR_COLOURS } from './creatures.js';

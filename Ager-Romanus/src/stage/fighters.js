@@ -7,11 +7,11 @@ import { BODY, onArm, pleat } from './creatures.js';
 import { headGeometry, faceMap } from '../portrait-mesh.js';
 import { HEADS, PAINTED_HAIR, tress } from './heads.js';
 
-const { min, max, sin, cos, abs, acos, sqrt, PI } = Math, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => max(a, min(b, v));
+const { min, max, sin, cos, abs, sqrt, PI } = Math, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => max(a, min(b, v));
 // Besides the bones of any body: 11 the sword, 12 the shield, 13 and 14 the feet, 15 the outer half of the blade, 16 the forefinger of the left hand.
 const GRIP = onArm(-1, .575, .015), FIST = onArm(1, .575, .015), ANKLE = [[.1, .085, -.018], [-.1, .085, -.018]], HALF = .42;
 const BONES = [...BODY, [6, GRIP], [4, FIST], [8, ANKLE[0]], [10, ANKLE[1]], [11, [GRIP[0], GRIP[1], GRIP[2] + HALF]], [4, FIST, .62]];
-export const fighterRig = () => new Rig(BONES);
+const fighterRig = () => new Rig(BONES);
 
 const SKIN = ['#c58f68', 4], CLOTH = ['#ffffff', 1], LEATHER = ['#5a3420', 0], BRONZE = ['#c08a45', 5], IRON = ['#a9adb2', 5], DARK = ['#6d5a3a', 5], WOOD = ['#8a6238', 0], BONE = ['#ded0ac', 0], both = f => [f(1), f(-1)], flat = f => both(f).flat();
 /** A man who has been fed on barley and beans and trained with a sword heavier than his own. */
@@ -98,7 +98,7 @@ function shapeOf(kind, cell) {
 }
 
 // ── The puppet ──
-const Q = () => new THREE.Quaternion(), UP = V(0, 1, 0), basis = new THREE.Matrix4(), bx = V(), by = V(), bz = V();
+const Q = () => new THREE.Quaternion(), basis = new THREE.Matrix4(), bx = V(), by = V(), bz = V();
 /** The turn that brings a bone lying along `rest`, its hinge along x, to lie along `way` with its hinge along `hinge`. */
 function laid(rest, way, hinge) { const frame = (d, h) => { by.copy(d).negate().normalize(); bx.copy(h).addScaledVector(by, -h.dot(by)).normalize(); bz.crossVectors(bx, by); return Q().setFromRotationMatrix(basis.makeBasis(bx, by, bz)); }; const a = frame(rest, V(1, 0, 0)), b = frame(way, hinge); return b.multiply(a.invert()); }
 /** Two bones of length `a` and `b` from `s` towards `t`, the joint between them leaning towards `pole`: the ways of both, and the hinge. */

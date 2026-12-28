@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { openTable, TOP, V, clamp, smooth } from './table.js';
 import { tumble, fly, boneShape, BONE } from './dice.js';
 
-const { min, max, sin, cos, abs, sqrt, floor, PI } = Math, TAU = PI * 2, UP = V(0, 1, 0), COIN = .0165, THICK = .0031, SIZE = .0255;
+const { min, sin, cos, abs, sqrt, floor, PI } = Math, TAU = PI * 2, UP = V(0, 1, 0), COIN = .0165, THICK = .0031, SIZE = .0255;
 const WIDE = 1.06, DEEP = .84, NUMERALS = { 1: 'I', 3: 'III', 4: 'IV', 6: 'VI' };
 /** For every seat: where its coins lie, which way their rows run, where its bones fall and its cup stands; on a wide window and on a tall one. The first is the player. */
 const SEATS = Object.freeze([false, true].map(tall => [

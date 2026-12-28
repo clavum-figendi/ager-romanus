@@ -10,7 +10,7 @@ import { escapeHTML as e } from './view.js';
 
 const MARKED = { attested: 'Attested', inferred: 'Inferred', invented: 'Invented' };
 /** The rules, each with what it rests on. */
-export const rulesHTML = lore => `<ol class="board-rules">${lore.how.map(r => `<li><p>${e(r.text)}</p><small><b class="${r.mark}">${MARKED[r.mark]}</b> ${e(r.from)}</small></li>`).join('')}</ol><details class="stage-source"><summary>What this rests on</summary><p>${e(lore.source)}</p></details>`;
+const rulesHTML = lore => `<ol class="board-rules">${lore.how.map(r => `<li><p>${e(r.text)}</p><small><b class="${r.mark}">${MARKED[r.mark]}</b> ${e(r.from)}</small></li>`).join('')}</ol><details class="stage-source"><summary>What this rests on</summary><p>${e(lore.source)}</p></details>`;
 export const pause = ms => new Promise(done => setTimeout(done, ms));
 export const pick = list => list[Math.floor(Math.random() * list.length)];
 /** Those who will always play, for a game that belongs to no campaign. */

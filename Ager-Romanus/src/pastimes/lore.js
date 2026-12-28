@@ -32,7 +32,7 @@ export const PASTIMES = Object.freeze({
     source: 'Latin has only the verb, micare; the noun micatio, which many books give as the name of the game, is modern. Cicero has two men in the water with one plank between them, both of them wise and good, who settle in this way which of them shall live.'
   },
   munus: {
-    name: 'Three pairs', latin: 'Munus gladiatorium', kind: 'Sword, shield and breath',
+    name: 'Gladiators', latin: 'Munus gladiatorium', kind: 'Sword, shield and breath',
     text: 'Sand is strewn in the forum, and armed men fight at a great man’s funeral. Fight yourself, or give the show and judge.',
     levels: { easy: { skill: .15, tempo: 1.5 }, normal: { skill: .45, tempo: 1.25 }, hard: { skill: .85, tempo: 1.08 } },
     how: [

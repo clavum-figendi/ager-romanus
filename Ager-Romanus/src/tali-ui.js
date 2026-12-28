@@ -9,7 +9,7 @@ import { anyField } from './stage/landscape.js';
 import { tally } from './number-words.js';
 import { ico } from './icons.js';
 
-const LORE = PASTIMES.tali, PURSE = 30, THIRD = Object.freeze({ id: 'cousin', name: 'Aulus Pontius', sex: 'm', age: 31 });
+const LORE = PASTIMES.tali, PURSE = 30, THIRD = Object.freeze({ id: 'cousin', name: 'Aulus Pontius', sex: 'm', age: 58 });
 /** What the others say. Never more than a few words, and not every time. */
 const TALK = Object.freeze({
   greet: ['Sit down. Coins on the table.', 'You begin. Good luck to you.', 'Four bones, and no loaded ones.'], paid: ['Dogs again.', 'That is my supper gone.', 'Into the middle with it.'], clean: ['Nothing. I can live with that.', 'It costs me nothing.'], again: ['Once more.', 'Give me the cup.', 'She must come some time.'], pass: ['Your turn.', 'I know when to stop.'],

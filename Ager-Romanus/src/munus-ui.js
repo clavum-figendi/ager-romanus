@@ -95,7 +95,7 @@ export async function playMunus({ pairs, own = -1, place, seed = 240, settings =
 const KEYS = '<dl class="stage-keys"><dt><kbd>◀</kbd><kbd>▶</kbd></dt><dd>Give ground, or close in.</dd><dt><kbd>▲</kbd> or <kbd>Space</kbd></dt><dd>Strike. Hold it for a heavy blow. With a mouse, the left button.</dd><dt><kbd>▼</kbd></dt><dd>Raise the shield. At the last moment it throws his blade aside. With a mouse, the right button.</dd><dt><kbd>C</kbd></dt><dd>Shove. It opens a man who hides behind his shield.</dd></dl>';
 
 const armsCards = (name, chosen) => KINDS.map(k => `<label class="pick"><input type="radio" name="${name}" value="${k}" ${k === chosen ? 'checked' : ''}><span><b>${e(ARMS[k].name)}</b><small>${e(ARMS[k].text)}</small></span></label>`).join('');
-const manCard = (m, i, held_) => `<button type="button" class="man" data-man="${i}" aria-pressed="${held_ === i}"><b>${e(m.name)}</b><small>${e(ARMS[m.arms].name)}</small><small>${m.fights ? tally(m.fights, 'fights') : 'His first fight'} · worth ${m.worth}</small></button>`;
+const manCard = (m, i, held_) => `<button type="button" class="man" data-man="${i}" aria-pressed="${held_ === i}"><b>${e(m.name)}</b><small>${e(ARMS[m.arms].name)}</small><small>${m.fights ? tally(m.fights, 'fights') : 'His first fight'} · worth\u00a0${m.worth}</small></button>`;
 /** From the title page. */
 export function showMunus({ settings, sound, back }) {
   const seed = Math.floor(Math.random() * 1e6), troop = D.troopOf(seed);
