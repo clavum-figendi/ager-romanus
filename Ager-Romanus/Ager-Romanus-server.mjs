@@ -1,4 +1,4 @@
-// ../../integ/Ager-Romanus/node_modules/fflate/esm/index.mjs
+// node_modules/fflate/esm/index.mjs
 import { createRequire } from "module";
 var require2 = createRequire("/");
 var _a;
@@ -54402,7 +54402,7 @@ var PURPOSES = Object.freeze({
   trade: p("works", "Market and stores", "Stalls, store-houses and landing places.", 380, 300, { traders: 16, landed: 8, freed: 8, labourers: 4 }, { works: ["market", "macellum", "granary", "landing", "harbor", "emporium", "shipyard", "warehouse", "fishery"], need: (w2) => !standing(w2, ["market", "macellum"]) || !standing(w2, ["granary"]) ? 22 : 0 }),
   walls: p("works", "Walls and towers", "Stone or earth, and a place to stand on it.", 420, 300, { veterans: 14, old: 8, landed: 4, soldiers: 14, labourers: -2 }, { works: ["wall", "tower", "barracks", "firewatch"], need: (w2) => w2.settlement.world.threats.length ? 24 : w2.living.war && !standing(w2, ["wall", "tower"]) ? 16 : 0 }),
   temple: p("works", "Temples and public halls", "A house for a god or for the town\u2019s business.", 520, 360, { women: 12, landed: 8, veterans: 4, labourers: 4, traders: -4 }, { works: ["temple", "forum", "basilica", "curia", "comitium", "theatre", "shrine", "monument", "necropolis"], need: (w2) => standing(w2, ["temple"]) ? 0 : 14 }),
-  yards: p("works", "Public yards and pits", "Woodcutters and quarrymen paid by the month, so that the town and those who build houses have timber and stone.", 240, 360, { landed: 6, labourers: 10, traders: 8, new: 8, tenants: 4 }, { works: null, need: (w2) => w2.timber < 40 || w2.stone < 40 ? 16 : 0 }),
+  yards: p("works", "Public yards and pits", "Woodcutters and quarrymen paid by the month, so that the town and those who build houses have timber and stone. Or one pit, workshop or shop that the town builds.", 240, 360, { landed: 6, labourers: 10, traders: 8, new: 8, tenants: 4 }, { works: null, need: (w2) => w2.timber < 40 || w2.stone < 40 ? 16 : 0 }),
   plots: p("lease", "Mark out plots", "Surveyors, stones and a list of names.", 120, 180, { new: 24, veterans: 14, tenants: 10, labourers: 10, old: -18, landed: -12 }, { need: (w2) => w2.country.some((d) => d.households.waiting > 0) ? 14 : 0 }),
   rents: p("lease", "Let the public land", "Pasture and lots at a yearly rent, five years at most.", 20, 360, { landed: 10, old: 6, traders: 6, tenants: -4 }, { need: () => 12 }),
   measures: p("market", "Stalls and measures", "One set of measures, a fee for each stall, and somebody to look at the scales.", 60, 360, { labourers: 8, smallholders: 8, traders: -4 }, { need: () => 8 }),
@@ -54428,6 +54428,7 @@ function purposeOfWork(w2, type2) {
   const role4 = roleTable(w2).get(type2) ?? type2;
   return Object.keys(PURPOSES).find((id2) => PURPOSES[id2].works?.includes(role4)) ?? "yards";
 }
+var worksOf = (w2, purpose) => PURPOSES[purpose].affair !== "works" ? null : PURPOSES[purpose].works ?? [...new Set(Object.values(getBuildings(w2)).filter((d) => d.placeable && purposeOfWork(w2, d.role) === purpose).map((d) => d.role))];
 
 // src/climate.js
 var BIAS = Object.freeze({ dry: -38, wet: 12 });
@@ -56228,6 +56229,7 @@ function settlementBuildIssue(w2, d, t) {
   if (w2.constitution && d.role === "comitium" && sicilian(w2)) return { code: "ERA", message: "A Greek city meets in its theatre. It has no use for a Roman comitium." };
   const one = w2.constitution && ONCE.find((k) => getBuildings(w2)[k]?.name === d.name);
   if (one && hasOne(w2, one)) return { code: "LIMIT", message: `The town has its ${d.name.toLowerCase()}. It needs no second one.` };
+  if (d.visual === "saltworks" && townOf(w2.options.scenario)?.coastal === false) return { code: "TERRAIN", message: "Salt pans need the sea. Inland towns buy salt from traders." };
   if (settlementLevel(w2) >= 2) {
     const issue2 = groundIssue(w2, d, t) ?? footprintIssue(w2, d, t);
     return issue2 ? { code: "TERRAIN", message: issue2 } : null;
@@ -60184,16 +60186,19 @@ function journeyDays(w2, body) {
   const def2 = bodyDef(w2, body);
   return def2 && body !== "roman-senate" && recordOf(w2).status !== "latin-colony" && recordOf(w2).status !== "roman-colony" ? 6 : Math.max(1, gov3(w2).romeDays);
 }
-var alreadyPut = (w2, purpose, gift = false) => gov3(w2).motions.some((m) => m.terms.purpose === purpose) || !gift && openDecrees(w2, PURPOSES[purpose].affair, purpose).some((d) => d.until - w2.day > 60 && left2(d).coins * 3 > d.budget);
+function alreadyPut(w2, purpose, gift = false, place5 = null) {
+  const same = (x) => x.terms.purpose === purpose && (purpose !== "yards" || !x.terms.place === !place5);
+  return gov3(w2).motions.some(same) || !gift && openDecrees(w2, PURPOSES[purpose].affair).some((d) => same(d) && d.until - w2.day > 60 && left2(d).coins * 3 > d.budget);
+}
 var GIVEN = /* @__PURE__ */ new Set(["spend", "works", "market", "alarm", "rites"]);
-function proposalIssue(w2, person2, { purpose, budget, limit, fund }) {
+function proposalIssue(w2, person2, { purpose, budget, limit, fund, place: place5 }) {
   const p2 = PURPOSES[purpose];
   if (!p2) return no("MALFORMED", "Nobody has heard of such a proposal.");
   const r = rights(w2, person2, p2.affair), gift = fund === "family" && GIVEN.has(p2.affair);
   if (!r.propose && !(gift && personOf(w2, person2)?.roles.includes("council"))) return no("NO_OFFICE", `${affairs(w2)[p2.affair].propose.length ? `Only ${affairs(w2)[p2.affair].propose.map((x) => withArticle(titleIn(w2, x))).join(" or ")} may propose this.${instead(w2, p2.affair)}` : "Nobody in this town may propose this."}`);
   if (!affairs(w2)[p2.affair].decide.length) return no("NO_OFFICE", "Nobody settles this affair here.");
   if (!inTown(w2, person2)) return no("NOT_PRESENT", "A proposal is made in person.");
-  if (alreadyPut(w2, purpose, gift)) return no("BLOCKED", "This has been put already.");
+  if (alreadyPut(w2, purpose, gift, place5)) return no("BLOCKED", "This has been put already.");
   if (budget > p2.budget * 4 || limit > Math.max(1, p2.grain) * 4) return no("OVER_BUDGET", "No council would hear such a sum.");
   return null;
 }
@@ -60561,6 +60566,7 @@ function byFamily(w2, ctx, run) {
     if (change3) ctx.pay(w2, -change3);
   }
 }
+var ownPlot = (w2, c3) => gov3(w2).decrees.some((d) => !d.closed && d.terms.purpose === "yards" && d.terms.place?.tile === c3.tile && d.terms.place.building === c3.building);
 function decreeFor(w2, c3, affair) {
   const want = purposeOf(w2, c3);
   let fallback2 = null, running2 = null;
@@ -60568,6 +60574,7 @@ function decreeFor(w2, c3, affair) {
     if (d.closed) continue;
     if (d.affair === "spend" && d.terms.purpose === "running") running2 ??= d;
     if (d.affair !== affair) continue;
+    if (want === "yards" && c3.type === "build" && (d.terms.place ? d.terms.place.tile !== c3.tile || d.terms.place.building !== c3.building : ownPlot(w2, c3))) continue;
     if (d.terms.purpose === want && (d.fund === "public" || d.budget > d.spent || !d.budget)) return d;
     if (d.fund === "public") fallback2 ??= d;
   }
@@ -62814,7 +62821,7 @@ function succession(w2, ctx) {
   if (!b || w2.day !== b.day + 10) return;
   const winner = b.by.map((id2) => personOf(w2, id2)).find(Boolean);
   if (!winner) return;
-  const feeling2 = tie(winner, HOUSE), yours2 = gov4(w2).decrees.filter((d2) => !d2.closed && d2.proposer === you(w2) && !STANDING.has(d2.terms.purpose) && (d2.budget === 0 || d2.spent * 2 < d2.budget)), d = yours2[0];
+  const feeling2 = tie(winner, HOUSE), yours2 = gov4(w2).decrees.filter((d2) => !d2.closed && d2.proposer === you(w2) && !inForce(d2) && (d2.budget === 0 || d2.spent * 2 < d2.budget)), d = yours2[0];
   if (d && feeling2 < -10) {
     d.closed = true;
     ctx.report("politics", `${winner.name} stops your plan`, `${PURPOSES[d.terms.purpose].name}: it was decreed on your motion, and is not going to happen. The money stays in the chest, he says, and lets that sound like a virtue.`, "significant");
@@ -62944,7 +62951,7 @@ function mended(w2, d, ctx) {
   ctx.report("construction", `Mended: ${lower(ctx.buildings(w2)[t.building.type].name)}`, "The mason has gone over it with a mallet, and his boy has swept up.");
 }
 function execute(w2, d, person2, ctx) {
-  const p2 = PURPOSES[d.terms.purpose], proxy = letFromRome(w2, d.affair) && d.fund === "public" ? OUTSIDE : void 0, act2 = (c3) => {
+  const works4 = d.terms.purpose === "yards" ? d.terms.place && [] : worksOf(w2, d.terms.purpose), proxy = letFromRome(w2, d.affair) && d.fund === "public" ? OUTSIDE : void 0, act2 = (c3) => {
     const r = ctx.act(w2, person2, c3, proxy);
     if (r.ok) log(w2, person2, d.affair, d.terms.purpose);
     return r.ok;
@@ -63030,7 +63037,6 @@ function execute(w2, d, person2, ctx) {
     case "suits":
     case "roll":
     case "plots":
-    case "yards":
     case "dealers":
       return;
     // these work by being in force (revenue.js, country.js)
@@ -63049,7 +63055,7 @@ function execute(w2, d, person2, ctx) {
     // In danger somebody speaks the words before the people: what is vowed, by whom, and before which witness.
     case "vow":
       if (!w2.settlement.realm.vow && act2({ type: "realm.vow", act: "make" })) {
-        const me3 = personOf(w2, person2), witness = w2.people.filter((p3) => p3.id !== person2 && p3.roles.includes("council")).sort((a, b) => b.standing - a.standing || a.id.localeCompare(b.id))[0];
+        const me3 = personOf(w2, person2), witness = w2.people.filter((p2) => p2.id !== person2 && p2.roles.includes("council")).sort((a, b) => b.standing - a.standing || a.id.localeCompare(b.id))[0];
         gov4(w2).vowed = { by: person2, name: me3?.name ?? titleOf(w2, person2), witness: witness?.name ?? "the whole people", day: w2.day };
       } else if (w2.settlement.realm.vow && w2.settlement.realm.vow.due - w2.day < 120 && left2(d).coins >= 300 && act2({ type: "realm.vow", act: "fulfil" })) {
         gov4(w2).vowed = null;
@@ -63091,15 +63097,15 @@ function execute(w2, d, person2, ctx) {
       return;
     }
     default:
-      if (p2.works && (w2.day % 10 === 0 || ctx.now)) {
+      if (works4 && (w2.day % 10 === 0 || ctx.now)) {
         if (d.terms.place && w2.map.tiles[d.terms.place.tile].building) return close(d);
-        const worn2 = d.mend || d.terms.place ? null : mendable(w2, p2.works, 50);
+        const worn2 = d.mend || d.terms.place ? null : mendable(w2, works4, 50);
         if (d.mend) return;
         if (worn2 && mendCost(w2, worn2) <= left2(d).coins && !ctx.now) return mend3(w2, d, worn2);
-        if (w2.map.tiles.some((t) => t.building && !t.building.private && t.building.progress < 100 && ctx.buildings(w2)[t.building.type] && p2.works.includes(ctx.buildings(w2)[t.building.type].role))) return;
+        if (w2.map.tiles.some((t) => t.building && !t.building.private && t.building.progress < 100 && ctx.buildings(w2)[t.building.type] && works4.includes(ctx.buildings(w2)[t.building.type].role))) return;
         if (tendering(w2, d)) return;
         if (hopeless(w2, d)) return close(d);
-        const c3 = siteFor(w2, person2, p2.works, left2(d).coins, ctx, d.terms.place, proxy);
+        const c3 = siteFor(w2, person2, works4, left2(d).coins, ctx, d.terms.place, proxy);
         if (!c3 || !(contractable(w2, c3, d) ? tender(w2, person2, c3, d, ctx).ok : act2(c3))) {
           if (left2(d).coins < 60 || d.until - w2.day < 60) close(d);
         }
@@ -63109,7 +63115,8 @@ function execute(w2, d, person2, ctx) {
 var close = (d) => {
   d.closed = true;
 };
-var STANDING = Object.freeze(/* @__PURE__ */ new Set(["measures", "rents", "running", "suits", "roll", "plots", "yards", "dealers"]));
+var STANDING = /* @__PURE__ */ new Set(["measures", "rents", "running", "suits", "roll", "plots", "yards", "dealers"]);
+var inForce = (d) => STANDING.has(d.terms.purpose) && !d.terms.place;
 function pay3(w2, d, coins) {
   const q = Math.min(coins, w2.treasury);
   w2.treasury -= q;
@@ -64562,7 +64569,7 @@ var drawn = (w2) => w2.constitution ? fit((w2.constitution.regard.now - 52) * 4,
 var FULL = 240;
 var WAGES = 20;
 function yardsMonth(w2) {
-  const d = openDecrees(w2, "works", "yards")[0];
+  const d = openDecrees(w2, "works", "yards").find((d2) => !d2.terms.place);
   if (!d) return;
   const paid2 = Math.min(WAGES, d.budget - d.spent, w2.treasury);
   if (paid2 < WAGES) return;
@@ -75620,12 +75627,12 @@ var text5 = (s, n2 = 40) => typeof s === "string" && s.length > 0 && s.length <=
 var int6 = (v2, a, b) => Number.isSafeInteger(v2) && v2 >= a && v2 <= b;
 var keys2 = (c3, n2) => Object.keys(c3).length === n2;
 var motionTerms = (c3) => ({ purpose: c3.purpose, budget: c3.budget, limit: c3.limit, days: PURPOSES[c3.purpose].days, fund: c3.fund, ...c3.place ? { place: { tile: c3.place.tile, building: c3.place.building } } : {} });
-var termsSyntax = (c3) => typeof c3.purpose === "string" && Object.hasOwn(PURPOSES, c3.purpose) && int6(c3.budget, 0, 5e3) && int6(c3.limit, 0, 5e3) && ["public", "family"].includes(c3.fund) && (!Object.hasOwn(c3, "place") || !!c3.place && keys2(c3.place, 2) && int6(c3.place.tile, 0, 1e6) && typeof c3.place.building === "string" && !!PURPOSES[c3.purpose].works);
+var termsSyntax = (c3) => typeof c3.purpose === "string" && Object.hasOwn(PURPOSES, c3.purpose) && int6(c3.budget, 0, 5e3) && int6(c3.limit, 0, 5e3) && ["public", "family"].includes(c3.fund) && (!Object.hasOwn(c3, "place") || !!c3.place && keys2(c3.place, 2) && int6(c3.place.tile, 0, 1e6) && typeof c3.place.building === "string" && PURPOSES[c3.purpose].affair === "works");
 var terms = (c3, n2) => keys2(c3, Object.hasOwn(c3, "place") ? n2 + 1 : n2) && termsSyntax(c3);
 function siteIssue(w2, c3) {
   if (!c3.place) return null;
   const d = getBuildings(w2)[c3.place.building], t = w2.map.tiles[c3.place.tile];
-  if (!d || !t || !PURPOSES[c3.purpose].works.includes(d.role)) return no("BUILDING", "That is not what this proposal is for.");
+  if (!d || !t || !worksOf(w2, c3.purpose).includes(d.role)) return no("BUILDING", "That is not what this proposal is for.");
   if (d.cost > c3.budget) return no("OVER_BUDGET", `It costs ${d.cost} coins, and you ask for ${c3.budget}.`);
   return siteFree(w2, c3.place);
 }
@@ -75664,7 +75671,7 @@ var ORDERS2 = {
     run: (w2, c3, ctx) => ask(w2, personOf(w2, c3.person), motionTerms(c3), ctx)
   },
   // Where a Roman decides, a friend at Rome can take it to him.
-  "polity.patron": { syntax: (c3) => terms(c3, 6) && int6(c3.friend, 0, 2), parts: () => 1, issue: (w2, c3) => PATRON_ORDER.issue(w2, c3, no, () => alreadyPut(w2, c3.purpose) ? no("BLOCKED", "This has been put already.") : siteIssue(w2, c3)), run: (w2, c3, ctx) => PATRON_ORDER.run(w2, c3, ctx, (more) => propose(w2, you(w2), motionTerms(c3), ctx, { ...more, at: table(w2, PURPOSES[c3.purpose].affair).findIndex((id2) => outside(w2, id2)) })) },
+  "polity.patron": { syntax: (c3) => terms(c3, 6) && int6(c3.friend, 0, 2), parts: () => 1, issue: (w2, c3) => PATRON_ORDER.issue(w2, c3, no, () => alreadyPut(w2, c3.purpose, false, c3.place) ? no("BLOCKED", "This has been put already.") : siteIssue(w2, c3)), run: (w2, c3, ctx) => PATRON_ORDER.run(w2, c3, ctx, (more) => propose(w2, you(w2), motionTerms(c3), ctx, { ...more, at: table(w2, PURPOSES[c3.purpose].affair).findIndex((id2) => outside(w2, id2)) })) },
   "polity.alone": { ...ALONE_ORDER, syntax: (c3) => ALONE_ORDER.syntax(c3, keys2), issue: (w2, c3) => ALONE_ORDER.issue(w2, c3, no, purse(w2)) },
   // What nobody voted, and what comes of it.
   "polity.overstep": BOLD_ORDER,
@@ -75677,7 +75684,7 @@ var ORDERS2 = {
     syntax: (c3) => keys2(c3, 3) && int6(c3.decree, 0, 1e9) && int6(c3.tile, 0, 1e5),
     parts: () => 1,
     issue(w2, c3) {
-      const d = w2.constitution.decrees.find((x) => x.id === c3.decree && !x.closed), works4 = d && PURPOSES[d.terms.purpose].works, t = w2.map.tiles[c3.tile];
+      const d = w2.constitution.decrees.find((x) => x.id === c3.decree && !x.closed), works4 = d && worksOf(w2, d.terms.purpose), t = w2.map.tiles[c3.tile];
       if (!works4) return no("NO_DECREE", "There is no such decree for public works.");
       if (carrier(w2, d) !== you(w2)) return no("NO_OFFICE", "Somebody else carries this out.");
       if (!inTown(w2, you(w2))) return no("NOT_PRESENT", "You are away from the town.");
@@ -75698,7 +75705,7 @@ var ORDERS2 = {
     issue(w2, c3) {
       const d = w2.constitution.decrees.find((x) => x.id === c3.decree && !x.closed), p2 = d && PURPOSES[d.terms.purpose];
       if (!d) return no("NO_DECREE", "There is no such decree.");
-      if (STANDING.has(d.terms.purpose)) return no("BLOCKED", "It works by being in force.");
+      if (inForce(d)) return no("BLOCKED", "It works by being in force.");
       if (carrier(w2, d) !== you(w2)) return no("NO_OFFICE", "Somebody else carries this out.");
       if (!inTown(w2, you(w2))) return no("NOT_PRESENT", "You are away from the town.");
       if (d.terms.purpose === "store") return !left2(d).grain ? no("OVER_BUDGET", "All that was voted has been handed out.") : c3.quantity < 1 || c3.quantity > left2(d).grain ? no("OVER_BUDGET", `The decree has ${left2(d).grain} grain left.`) : c3.quantity > w2.grain ? no("OVER_BUDGET", `The store holds ${w2.grain} grain.`) : null;
