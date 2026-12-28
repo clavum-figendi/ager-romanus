@@ -1,4 +1,4 @@
-// node_modules/fflate/esm/index.mjs
+// ../../integ/Ager-Romanus/node_modules/fflate/esm/index.mjs
 import { createRequire } from "module";
 var require2 = createRequire("/");
 var _a;
@@ -47336,6 +47336,7 @@ function roll(world, system, id2, limit) {
 }
 var dice = (world, system, id2, limit) => roll(world, system + "/" + world.options.scenario, id2, limit);
 var upper = (s) => s.replace(/^./, (x) => x.toUpperCase());
+var lower = (s) => s.replace(/^./, (x) => x.toLowerCase());
 var listed = (xs, or = "and") => xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} ${or} ${xs.at(-1)}`;
 var counted = (q, one, many2) => `${q.toLocaleString("en-GB")} ${q === 1 ? one : many2}`;
 
@@ -58682,7 +58683,7 @@ var PRICE_OPTIONS = Object.freeze({
 var PETITION_MATTERS = {
   "roman-price": { affair: "house", afterwards: true, opens: () => false, days: 14, place: "Your desk", source: "Invented. That Romans in office took presents from those they governed was complained of in the senate in 171, from the provinces (Livy 43.2).", title: (w2, c3) => PRICE_WORDS[c3.data.kind].title(w2, c3), text: (w2, c3) => {
     const m = motionOf(w2, c3);
-    return `${PRICE_WORDS[c3.data.kind].text(w2, c3)}${m ? ` It is about this: ${PURPOSES[m.terms.purpose].name.toLowerCase()}.` : ""}`;
+    return `${PRICE_WORDS[c3.data.kind].text(w2, c3)}${m ? ` It is about this: ${lower(PURPOSES[m.terms.purpose].name)}.` : ""}`;
   }, fallback: "He hears nothing from you, and you hear nothing from him.", close: (w2, c3) => {
     if (!c3.outcome) left(w2, c3);
   }, options: (w2, c3) => PRICE_OPTIONS[c3.data.kind] }
@@ -58965,7 +58966,7 @@ var works = (w2) => w2.constitution.contracts;
 var contractOf = (w2, id2) => works(w2).find((x) => x.id === id2) ?? null;
 var running = (x) => !["done", "void"].includes(x.state);
 var openContracts = (w2) => works(w2).filter(running);
-var thing = (w2, x) => getBuildings(w2)[x.building].name.toLowerCase();
+var thing = (w2, x) => lower(getBuildings(w2)[x.building].name);
 function contractable(w2, c3, decree2) {
   const d = c3.type === "build" && getBuildings(w2)[c3.building];
   return !!d && !!decree2 && decree2.fund === "public" && d.cost >= LEAST && !ALONE.has(d.role) && recordOf(w2).status !== "command-post";
@@ -60091,7 +60092,7 @@ function hearing(w2, c3, { title: title2, option: option3, by, delegated: delega
   const step3 = c3.data.stage ?? c3.step ?? 0, text6 = wordsFor(c3.kind, step3, option3.id, { petition: petition2, site: street2 ? c3.data.site : null, side: street2 ? option3.id === "first" ? "people" : "council" : null, text: option3.after ?? "" }), did = option3.label.split(" \xB7 ")[0];
   const told3 = option3.narrated && option3.after && text6 !== option3.after ? `${option3.after} ` : "", said = told3 + (text6 ?? PLAIN[roll(w2, "plain-answer", c3.opened + step3, PLAIN.length)]), judge2 = ownerName(w2, by), crowd4 = taken(option3.leans, support2), own3 = mine && !delegated2;
   const past = own3 && who2 && !teller ? remembers(w2, who2) : "";
-  return (moved) => record4(w2, own3 ? { title: title2, did, who: who2, teller, said: fill(said, { ...p2, answer: did.toLowerCase().replace(/^./, (x) => upper(x)) }) + past, heard: heard(w2, moved, who2) } : { title: title2, did, by, mine: false, who: hand ?? (mine ? who2 : personOf(w2, by)?.id ?? who2), said: `${mine ? "It was settled for you" : `${upper(judge2)} ${many(judge2) ? "have" : "has"} settled it`}: \u201C${did}\u201D.${text6 && !/\byou(r|rs|rself)?\b/i.test(text6) ? ` ${fill(text6, p2)}` : ""}`, heard: crowd4 });
+  return (moved) => record4(w2, own3 ? { title: title2, did, who: who2, teller, said: fill(said, { ...p2, answer: lower(did).replace(/^./, (x) => upper(x)) }) + past, heard: heard(w2, moved, who2) } : { title: title2, did, by, mine: false, who: hand ?? (mine ? who2 : personOf(w2, by)?.id ?? who2), said: `${mine ? "It was settled for you" : `${upper(judge2)} ${many(judge2) ? "have" : "has"} settled it`}: \u201C${did}\u201D.${text6 && !/\byou(r|rs|rself)?\b/i.test(text6) ? ` ${fill(text6, p2)}` : ""}`, heard: crowd4 });
 }
 var temper = (p2) => p2.traits[0] in WON ? p2.traits[0] : "careful";
 var TEMPERS = Object.keys(WON);
@@ -60204,7 +60205,7 @@ function propose(w2, person2, { purpose, budget, limit, days: days2, place: plac
   const p2 = PURPOSES[purpose], m = { id: gov3(w2).nextMotion++, affair: p2.affair, proposer: person2, terms: { purpose, place: place5, limit, used: 0 }, fund, budget, days: days2, at: 0, day: w2.day + 1, caseId, pledges: {}, ...more };
   gov3(w2).motions.push(m);
   drop(gov3(w2).motions, 24, () => true);
-  if (person2 === you(w2)) ctx.report("politics", `You propose: ${p2.name.toLowerCase()}`, `${p2.text} ${budget ? `${tally(budget, "coins")}. ` : ""}${limit ? `${limit} grain. ` : ""}It goes to ${upTo(w2, p2.affair, fund)}.`);
+  if (person2 === you(w2)) ctx.report("politics", `You propose: ${lower(p2.name)}`, `${p2.text} ${budget ? `${tally(budget, "coins")}. ` : ""}${limit ? `${limit} grain. ` : ""}It goes to ${upTo(w2, p2.affair, fund)}.`);
   step(w2, m, ctx);
   if (person2 === you(w2) && gov3(w2).motions.includes(m)) putForward(w2, m, forecast(w2, m));
   return m;
@@ -60320,8 +60321,8 @@ function refuse(w2, m, id2, ctx, result = null, silent = false) {
   motionOver(w2, m);
   const p2 = PURPOSES[m.terms.purpose];
   if (yours(w2, m)) voted(w2, m, { passed: false, result, judge: isOffice(w2, id2) ? actorFor(w2, [id2]) ?? id2 : id2, voices: result ? m.voices : inTheStreet(w2, m) });
-  if (yours(w2, m) && silent) ctx.report("politics", `No answer: ${p2.name.toLowerCase()}`, `${upper(isOffice(w2, id2) ? nameOf(w2, actorFor(w2, [id2]) ?? id2) : theTitle(w2, id2))} ${isOffice(w2, id2) ? "says" : "say"} nothing about it, and the messenger has stopped asking. Another man will sit there next year. A friend at Rome might be heard sooner, and what you pay for yourself needs no answer.`, "significant");
-  else if (yours(w2, m)) ctx.report("politics", `Refused: ${p2.name.toLowerCase()}`, `${upper(theTitle(w2, id2))} will not have it.${result ? ` ${result.against} against, ${result.for} for. ${voices(w2, result, -1)}`.trimEnd() : ""}`, "significant");
+  if (yours(w2, m) && silent) ctx.report("politics", `No answer: ${lower(p2.name)}`, `${upper(isOffice(w2, id2) ? nameOf(w2, actorFor(w2, [id2]) ?? id2) : theTitle(w2, id2))} ${isOffice(w2, id2) ? "says" : "say"} nothing about it, and the messenger has stopped asking. Another man will sit there next year. A friend at Rome might be heard sooner, and what you pay for yourself needs no answer.`, "significant");
+  else if (yours(w2, m)) ctx.report("politics", `Refused: ${lower(p2.name)}`, `${upper(theTitle(w2, id2))} will not have it.${result ? ` ${result.against} against, ${result.for} for. ${voices(w2, result, -1)}`.trimEnd() : ""}`, "significant");
 }
 function voices(w2, result, side2) {
   const names2 = result.names.filter((n2) => n2.side === side2).slice(0, 3).map((n2) => personOf(w2, n2.person)?.name).filter(Boolean);
@@ -60340,7 +60341,7 @@ function decree(w2, m, ctx) {
     const last7 = table(w2, affair, fund).at(-1);
     voted(w2, m, { passed: true, result: m.last ?? null, judge: isOffice(w2, last7) ? actorFor(w2, [last7]) ?? last7 : last7, voices: m.last ? m.voices : inTheStreet(w2, m) });
   }
-  if (proposer === you(w2) || rights(w2, you(w2), affair).carry) ctx.report("politics", `Decreed: ${p2.name.toLowerCase()}`, `${budget ? `Up to ${tally(budget, "coins")}` : "No money"}${terms2.limit ? ` and ${terms2.limit} grain` : ""}, until ${dayText(w2, d.until)}.${who2 ? ` It is for ${who2} to carry out.` : ""}${m.last ? ` ${m.last.for} for, ${m.last.against} against.` : ""}`, "significant");
+  if (proposer === you(w2) || rights(w2, you(w2), affair).carry) ctx.report("politics", `Decreed: ${lower(p2.name)}`, `${budget ? `Up to ${tally(budget, "coins")}` : "No money"}${terms2.limit ? ` and ${terms2.limit} grain` : ""}, until ${dayText(w2, d.until)}.${who2 ? ` It is for ${who2} to carry out.` : ""}${m.last ? ` ${m.last.for} for, ${m.last.against} against.` : ""}`, "significant");
   return d;
 }
 function log(w2, person2, affair, act2) {
@@ -62940,7 +62941,7 @@ function mended(w2, d, ctx) {
   if (!t.building) return;
   touchHousing(w2);
   t.building.condition = 100;
-  ctx.report("construction", `Mended: ${ctx.buildings(w2)[t.building.type].name.toLowerCase()}`, "The mason has gone over it with a mallet, and his boy has swept up.");
+  ctx.report("construction", `Mended: ${lower(ctx.buildings(w2)[t.building.type].name)}`, "The mason has gone over it with a mallet, and his boy has swept up.");
 }
 function execute(w2, d, person2, ctx) {
   const p2 = PURPOSES[d.terms.purpose], proxy = letFromRome(w2, d.affair) && d.fund === "public" ? OUTSIDE : void 0, act2 = (c3) => {
@@ -63262,7 +63263,7 @@ function reckoning(w2) {
   return `By ${dayText(w2, g.day)} there will be ${count2(g.mouths)} mouths in the town and ${tally(count2(g.homes), "families")} on the land. The estates and the jars hold ${count2(held)} measures, the farms ${count2(farms2)}, and the town\u2019s store ${count2(w2.grain)}. The farms eat first. With an ordinary crop, and no ship that nobody sent for, bread runs short about ${dayText(w2, g.day)}, and ${count2(g.lacking)} measures are lacking before the harvest after that.`;
 }
 function whyHungry(w2) {
-  const told3 = w2.desk.cases.findLast((c3) => c3.kind === "bread-ahead" && w2.day - c3.opened < 540), did = [...new Set(w2.constitution.decrees.filter((d) => Object.hasOwn(ANSWERS, d.terms.purpose) && d.until > w2.day - 360 && (d.spent > 0 || d.terms.purpose === "dealers")).map((d) => PURPOSES[d.terms.purpose].name.toLowerCase()))];
+  const told3 = w2.desk.cases.findLast((c3) => c3.kind === "bread-ahead" && w2.day - c3.opened < 540), did = [...new Set(w2.constitution.decrees.filter((d) => Object.hasOwn(ANSWERS, d.terms.purpose) && d.until > w2.day - 360 && (d.spent > 0 || d.terms.purpose === "dealers")).map((d) => lower(PURPOSES[d.terms.purpose].name)))];
   return `${told3 ? `It was reckoned out for you on ${dayText(w2, told3.opened)}. ` : ""}${did.length ? `What was done: ${did.join(", ")}. It was not enough.` : "Nothing was bought or laid in, and nobody was asked to wait."}`;
 }
 var ownBarn = (w2, ctx) => {
@@ -72584,7 +72585,7 @@ function judge(w2, c3, ctx, help) {
   w2.treasury += fine;
   p2.standing = fit(p2.standing - 18, 0, 100);
   w2.constitution.convictions++;
-  ctx.report("politics", "Condemned", `The fine is ${tally(fine, "coins")}${fine < half ? ": what was spent, and not a coin less" : ": half of what the house has"}.${w2.constitution.convictions > 1 ? " It is the second time." : ""}`, "urgent");
+  ctx.report("politics", "Condemned", `The fine is ${tally(fine, "coins")}: ${fine < half ? "what was spent, and not a coin less" : "half of what the house has"}.${w2.constitution.convictions > 1 ? " It is the second time." : ""}`, "urgent");
   if (w2.constitution.convictions > 1) ctx.fall("house", "condemned", `You were condemned twice, the second time for ${c3.data.cause ?? "theft of public money"}.`);
 }
 var PETITION = Object.freeze({ levy: "levy", debt: "spend", harvest: "spend", festival: "rites", woodland: "lease", crowding: "works", requisition: "spend", tributum: "tax", colonists: "admission", frumentum: "market", threat: "alarm", contingent: "spend", veterans: "lease", pestilence: "works", prodigy: "rites", omen: "rites", portent: "rites", bacchanalia: "rites", "lex-fannia": "rites", earthquake: "works", flood: "works", tempest: "works", censors: "census", "grain-dealers": "market", "foreign-ship": "market", "caravan-arrives": "market", "merchant-offer": "market", "gracchan-133": "lease", "sullan-veterans": "lease", "citizenship-90": "elections", "rival-feast": "house", "rival-suit": "house", "rival-bid": "house", marriage: "house", "army-winter": "levy", "army-march": "levy", sanctuary: "rites", "ritual-dispute": "rites", "store-damage": "works", collegium: "market", players: "rites", schoolmaster: "spend", wreck: "market" });
@@ -74135,7 +74136,10 @@ var WALKABOUT = {
     const me3 = personOf(w2, you(w2));
     me3.skills.speech = Math.min(100, me3.skills.speech + 1);
     if (good.length >= 5) me3.standing = Math.min(100, me3.standing + 1);
-    ctx.report("politics", `A round of the forum before the vote for ${titleIn(w2, c3.office)}`, `${good.length ? `${tally(good.length, "people")} went away having been called by ${good.length === 1 ? "the" : "their"} right name${good.length === 1 ? "" : "s"}.` : "Nobody was called by the right name."}${won.length ? ` ${listed(won.map((o2) => o2.p.name))} ${won.length === 1 ? "will speak" : "will speak"} for ${man3 === you(w2) ? "you" : personOf(w2, man3)?.name ?? "your man"}.` : ""}${wrong.length ? ` ${listed(wrong.map((o2) => o2.p.name))} ${wrong.length === 1 ? "was" : "were"} called something else, and it is being told in the baths.` : ""}`, won.length ? "significant" : void 0);
+    const names2 = (list4) => listed(list4.map((o2) => o2.p.name)), told3 = [good.length === 1 ? `${names2(good)} went away having been called by the right name.` : good.length ? `${good.length} people went away having been called by their right names.` : "Nobody was called by the right name."];
+    if (won.length) told3.push(`${names2(won)} will speak for ${man3 === you(w2) ? "you" : personOf(w2, man3)?.name ?? "your man"}.`);
+    if (wrong.length) told3.push(`${names2(wrong)} ${wrong.length === 1 ? "was" : "were"} called something else, and it is being told in the baths.`);
+    ctx.report("politics", `A round of the forum before the vote for ${titleIn(w2, c3.office)}`, told3.join(" "), won.length ? "significant" : void 0);
   }
 };
 
@@ -74373,7 +74377,7 @@ var ALONE_ORDER = Object.freeze({
     const a = ACTS[c3.act], x = people2(c3.act) || !c3.which ? c3.which || null : personOf(w2, c3.which), label = a.label(typeof x === "string" ? null : x, w2, x).split(" \xB7 ")[0];
     w2.constitution.alone[a.group ?? c3.act] = w2.day;
     if (a.coins) ctx.pay(w2, a.coins);
-    const [p2, said] = because(w2, `you settled it by yourself: ${a.title.toLowerCase()}`, () => a.run(w2, x, ctx));
+    const [p2, said] = because(w2, `you settled it by yourself: ${lower(a.title)}`, () => a.run(w2, x, ctx));
     record4(w2, { title: a.title, did: label, who: p2?.id ?? null, said });
     ctx.report("politics", a.title, `${label}. ${p2 && !said.includes(p2.name) ? `${nameOf(w2, p2.id)}: ` : ""}${said}`);
   }
@@ -75096,7 +75100,7 @@ var BOLD_ORDER = Object.freeze({
   run(w2, c3, ctx) {
     const g = w2.constitution, p2 = PURPOSES[c3.purpose], me3 = personOf(w2, you(w2)), veto = vetoer(w2, c3.purpose), needed = p2.need(w2) >= 12;
     if (veto) {
-      because(w2, `you tried to act alone: ${p2.name.toLowerCase()}`, () => {
+      because(w2, `you tried to act alone: ${lower(p2.name)}`, () => {
         changeTie(veto, HOUSE, -8);
         me3.standing = fit(me3.standing - 4, 0, 100);
       });
@@ -75114,7 +75118,7 @@ var BOLD_ORDER = Object.freeze({
     }
     (g.bold ??= []).push({ day: w2.day, purpose: c3.purpose, budget: p2.budget, decree: d.id, answered: false });
     trim2(g);
-    because(w2, `you did it without asking the council: ${p2.name.toLowerCase()}`, () => {
+    because(w2, `you did it without asking the council: ${lower(p2.name)}`, () => {
       me3.standing = fit(me3.standing + (needed ? 4 : -2), 0, 100);
       for (const x of w2.people) if (x.household !== HOUSE) {
         const wants = p2.wanted[x.interest] ?? 0, n2 = Math.trunc(wants / 3) - (x.roles.includes("council") ? wants > 8 ? 3 : 7 : 0);
@@ -75124,7 +75128,7 @@ var BOLD_ORDER = Object.freeze({
     deed(w2, `${p2.name}: you did it on your own word, and asked nobody.`, needed, 6 + p2.budget / 60);
     const loud = councillors(w2).filter((x) => x.id !== me3.id && x.household !== HOUSE && inTown(w2, x.id)).sort((a, b) => (p2.wanted[a.interest] ?? 0) - (p2.wanted[b.interest] ?? 0) || a.id.localeCompare(b.id))[0];
     record4(w2, { title: p2.name, did: "You act on your own word", who: loud?.id ?? null, teller: !loud, said: `${needed ? "By evening the men are at work, and people stop to watch." : "The clerk counts out the money and asks twice whose name he should write."} ${loud ? `\u201CA good thing, perhaps,\u201D says ${loud.name}. \u201CI look forward to the day when he explains to us who voted for it.\u201D` : ""}` });
-    ctx.report("politics", `On your own word: ${p2.name.toLowerCase()}`, `${tally(p2.budget, "coins")} may be drawn from the chest. Nobody has voted it. ${shielded(w2) ? "Nobody summons a man with your powers. Afterwards somebody will." : "A man in your place can be summoned any day."}`, "significant");
+    ctx.report("politics", `On your own word: ${lower(p2.name)}`, `${tally(p2.budget, "coins")} may be drawn from the chest. Nobody has voted it. ${shielded(w2) ? "Nobody summons a man with your powers. Afterwards somebody will." : "A man in your place can be summoned any day."}`, "significant");
   }
 });
 var trim2 = (g) => {
@@ -75135,7 +75139,7 @@ function boldDay(w2, ctx) {
   if (!due.length || w2.desk.cases.some((c3) => c3.kind === "charge" && c3.state !== "settled")) return;
   const age = w2.day - due[0].day, free7 = !shielded(w2);
   if (age < SOONEST || !free7 && age < LATEST) return;
-  const sum3 = due.reduce((n2, b) => n2 + b.budget, 0), what = due.map((b) => PURPOSES[b.purpose].name.toLowerCase()), accuser = councillors(w2).filter((p2) => p2.id !== you(w2) && p2.household !== HOUSE && inTown(w2, p2.id)).sort((a, b) => tie(a, HOUSE) - tie(b, HOUSE) || a.id.localeCompare(b.id))[0];
+  const sum3 = due.reduce((n2, b) => n2 + b.budget, 0), what = due.map((b) => lower(PURPOSES[b.purpose].name)), accuser = councillors(w2).filter((p2) => p2.id !== you(w2) && p2.household !== HOUSE && inTown(w2, p2.id)).sort((a, b) => tie(a, HOUSE) - tie(b, HOUSE) || a.id.localeCompare(b.id))[0];
   for (const b of due) b.answered = true;
   if (!accuser || tie(accuser, HOUSE) > FORGIVES) {
     ctx.report("politics", "Nobody asks", `The tablets for ${what[0]} were read out in the council. There was a silence. Then somebody asked about the weather.`, "significant");
@@ -75581,7 +75585,7 @@ function estateMonth(w2) {
   }
 }
 var DEEDS2 = Object.freeze({ import: "purchase", release: "store", festival: "feast", levy: "contingent", "realm.garrison": "watch", "realm.vow": "vow" });
-var deedName = (w2, a) => a.act === "blocked" ? "a decree forbidden" : (PURPOSES[DEEDS2[a.act] ?? a.act] ?? getBuildings(w2)[a.act])?.name.toLowerCase() ?? affairIn(a.affair);
+var deedName = (w2, a) => a.act === "blocked" ? "a decree forbidden" : lower((PURPOSES[DEEDS2[a.act] ?? a.act] ?? getBuildings(w2)[a.act])?.name ?? affairIn(a.affair));
 var deedsIn = (w2, acts) => [...new Set(acts.map((a) => deedName(w2, a)))].slice(0, 3);
 function monthlyLines(w2) {
   const since = w2.day - 30, lines2 = [];
@@ -75684,7 +75688,7 @@ var ORDERS2 = {
     run(w2, c3, ctx) {
       const d = w2.constitution.decrees.find((x) => x.id === c3.decree), t = w2.map.tiles[c3.tile];
       mend3(w2, d, t);
-      ctx.report("construction", `The mason goes to the ${getBuildings(w2)[t.building.type].name.toLowerCase()}`, `He has ${tally(mendDays(t), "days")}\u2019 work there, he says, and he has said so before.`);
+      ctx.report("construction", `The mason goes to the ${lower(getBuildings(w2)[t.building.type].name)}`, `He has ${tally(mendDays(t), "days")}\u2019 work there, he says, and he has said so before.`);
     }
   },
   // What was decreed on your motion, and is yours to carry out: you see to it in person. `quantity` is the grain handed out from an open store.
@@ -76170,7 +76174,7 @@ var act = Object.freeze({
     const v2 = w2.peers.visit, a = ACTS3[c3.act];
     if (a.coins) w2.treasury -= a.coins;
     v2.done.push(c3.act);
-    ctx.report("politics", `At ${homeOf(w2, v2.to)}: ${actWords(w2, c3.act).name.toLowerCase()}`, a.run(w2, v2.to));
+    ctx.report("politics", `At ${homeOf(w2, v2.to)}: ${lower(actWords(w2, c3.act).name)}`, a.run(w2, v2.to));
   }
 });
 var turnBack = (w2, v2) => {

@@ -2202,7 +2202,7 @@ function whenCityReady(run) {
 }
 function mountScene() {
   renderer.setWorld(world);
-  if (renderer.arrive) renderer.arrive(); else renderer.resetCamera();
+  renderer.arrive();
 }
 function startGame(candidate, generation, earlyScene) {
   visit.leave(true); walkabout.close(); matters.close(true); matters.key = ''; $('#answer-card')?.remove(); raidSeen = candidate.constitution ? raidStage(candidate) : ''; answered = candidate.constitution?.nextAnswer ?? 0;
@@ -3662,7 +3662,7 @@ async function action(name, el = null) {
     case 'zoom-out': activeMap().zoomBy(1 / 1.2); break;
     case 'home': activeMap().resetCamera(); break;
     case 'works': if (viewLevel !== 'city') { if (panel) closePanel(); setViewLevel('city'); } showCategory(category || constructionGroups(BUILDINGS)[0]?.id); break;
-    case 'civic': if (viewLevel === 'city') renderer.focusCivic?.(); else activeMap().resetCamera(); updateLandmarks(); break;
+    case 'civic': if (viewLevel === 'city') renderer.focusCivic(); else activeMap().resetCamera(); updateLandmarks(); break;
     case 'close-catalogue': category = null; renderBuildTray(); $('#construction-categories button')?.focus(); break;
     case 'single-road': cancelRoadPlan(); roadMode = false; hoverTile(null); break;
     case 'commission-road': {

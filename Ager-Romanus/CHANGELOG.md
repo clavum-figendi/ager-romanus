@@ -13,6 +13,7 @@
 * On a phone on its side the works lie in rows, and the card of a parcel stands beside the map.
 * Whoever waits also stands in the drawn town, for machines without a graphics chip, and a painting of the place stands behind him when he speaks. A face keeps its place under the pointer.
 * Faces and field names of the town no longer stay over the map of the region.
+* The drawn town opens on its forum, near enough to see roofs and people. Since the maps grew it had opened on the whole of its land, with the houses a few pixels tall, and on a phone the town stood at the edge. The button that goes back to the forum now works there too.
 
 **Put right**
 
