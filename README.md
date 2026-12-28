@@ -2,7 +2,7 @@
 
 **A small town of the Roman Republic, and your life in it.** [Play it in the browser.](https://clavum-figendi.github.io/ager-romanus/)
 
-![Cosa on its headland](previews/cosa.jpg)
+![Sinope on its isthmus, between the harbour and the open sea](previews/sinope.jpg)
 
 You are one person in a town, not the town. You are quaestor at Cosa, an officer at Tarraco, a man without any office at Ostia. Public money moves when somebody has voted for it. People want things from you, remember what you said, and die. Eighteen real towns and seven kinds of imagined ones, between 303 and 43 BCE, each with its own government.
 
@@ -18,14 +18,14 @@ You are one person in a town, not the town. You are quaestor at Cosa, an officer
 
 | | |
 |---|---|
-| ![A petitioner in the atrium](previews/face-to-face.jpg) | ![In the streets of Cosa](previews/street.jpg) |
+| ![A petitioner in the atrium](previews/face-to-face.jpg) | ![A street in Puteoli on market day](previews/street.jpg) |
 | **Hear people out,** look closer, answer, and see how it is taken. Make the rounds of the town, judge between two households, act on your own word and answer for it. | **Walk the town** by day and by night. Stalls, workshops, houses and rooms are there to be entered; whoever you know greets you. |
-| ![The country round the town](previews/country.jpg) | ![The desk](previews/desk.jpg) |
+| ![Corinth between its two gulfs](previews/country.jpg) | ![A day and what waits in it](previews/desk.jpg) |
 | **Mind the land.** Your fields, the harvest, the roads to the neighbours, ships and prices. Bread runs short in a town long before the granary is empty. | **Govern with others.** Bring a proposal, win votes, let contracts, write to Rome, or stand for office and shake hands in the forum. |
-| ![Three pebbles in a court](previews/board.jpg) | ![A raid on the fields](previews/battle.jpg) |
+| ![Little soldiers on a table in the court](previews/board.jpg) | ![The militia meets raiders under the walls of Puteoli](previews/battle.jpg) |
 | **Take your ease.** Three board games against somebody who thinks, a chariot race, a speech to the crowd. | **Stand your ground.** Raids, levies, sieges and civil wars come on their dates, and you have a part in them by what you are. |
 
-![Evening in the town](previews/evening.jpg)
+![Evening at Corinth, among the walls of the city that Mummius burnt](previews/evening.jpg)
 
 On a phone it is the same game, upright or on its side.
 
