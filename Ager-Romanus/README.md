@@ -129,6 +129,14 @@ The switch at the top moves between the street, the town, its countryside, the r
 | Drag · wheel · right-drag | Pan · zoom · turn (also arrows, + and −, Q and E) |
 | Home · Escape · ? | Reset the camera · close or cancel · all keys (they can be changed) |
 
+### Language
+
+Choose **Settings → Language** on the title screen or during a campaign. The game remembers your choice in this browser. You can switch between English, French, Spanish, Italian, German, Latin and Modern Greek without changing a save or replay.
+
+All six translations cover the controls, the first-year guide, campaign events and historical notes. The modern-language translations started as machine-assisted drafts. Editorial review is ongoing, and some passages may still read awkwardly.
+
+In other languages you can turn on **Latin names** separately for buildings, goods, crops and Roman dates.
+
 ### Saves
 
 Use 4.11 or later for campaigns played with the shared clock, grain investigations or new hearings. Earlier hearing orders keep their original costs on replay. Keep a copy of any save you want to use in an older version.

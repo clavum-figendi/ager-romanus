@@ -37,8 +37,18 @@ export async function buildHosted(into = resolve(ROOT, '..')) {
     alternatives[key] = 'play/' + mp3;
   }
   const lean = leanMedia({ root: ROOT.replace(/\/$/, ''), external: m => put(m.mime, m.base64) });
+  // A player only downloads the dictionary they choose. A dynamic import from
+  // the bundled script is relative to that script's own directory (play/).
+  const languages = { name: 'languages', setup(b) {
+    b.onResolve({ filter: /^\.\/locales\/[a-z]{2}\.js$/ }, async ({ path, resolveDir }) => {
+      const bytes = await readFile(resolve(resolveDir, path));
+      const file = name(bytes, 'js').replace(/bin$/, 'js');
+      files.set(file, bytes);
+      return { path: './' + file, external: true };
+    });
+  } };
   const loose = { name: 'loose-media', setup(b) { b.onLoad({ filter: /\.js$/ }, async ({ path }) => MEDIA_SOURCES.test(path) ? undefined : { contents: lift(await readFile(path, 'utf8'), put), loader: 'js' }); } };
-  const result = await build({ entryPoints: [resolve(ROOT, 'src/main.js')], bundle: true, format: 'iife', target: 'es2022', write: false, minify: true, legalComments: 'none', define: { AGER_RELEASE: 'true', AGER_AUDIO_ALTERNATIVES: JSON.stringify(alternatives) }, plugins: [loose, lean.plugin] });
+  const result = await build({ entryPoints: [resolve(ROOT, 'src/main.js')], bundle: true, format: 'iife', target: 'es2022', write: false, minify: true, legalComments: 'none', define: { AGER_RELEASE: 'true', AGER_AUDIO_ALTERNATIVES: JSON.stringify(alternatives) }, plugins: [languages, loose, lean.plugin] });
   const script = Buffer.from(result.outputFiles[0].contents), app = name(script, 'js').replace(/bin$/, 'js'); files.set(app, script);
   const [html, sheet, core, newest, { version }] = await Promise.all([readFile(resolve(ROOT, 'index.html'), 'utf8'), readFile(resolve(ROOT, 'styles.css'), 'utf8'), readFile(resolve(ROOT, 'src/wasm/ager_core.wasm')), readFile(resolve(ROOT, 'tools/hosted-page.js'), 'utf8'), readFile(resolve(ROOT, 'package.json'), 'utf8').then(JSON.parse)]);
   const wasm = `${createHash('sha256').update(core).digest('hex').slice(0, 16)}.wasm`; files.set(wasm, core);

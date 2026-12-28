@@ -1,3 +1,4 @@
+import { translate } from './localization.js';
 import {townSheet} from './market-map.js';
 import {compassRose,mapName} from './cartography.js';
 import {waterNames} from './watch-waters.js';
@@ -30,10 +31,10 @@ export function drawSignalMap(canvas,w,net,preview,site,wide,focus){
  }
  if(wide){
   for(const [name,x,y,angle] of waterNames(w))mapName(c,name,...xy({x,y}),{size:18,color:'#d0edfa',halo:'#133548',spacing:1,angle});
-  c.textAlign='center';c.fillStyle='#ffe2a5';c.font='bold 22px Ager Serif, Palatino, Georgia';c.fillText('ESTATES',110,269);
+  c.textAlign='center';c.fillStyle='#ffe2a5';c.font='bold 22px Ager Serif, Palatino, Georgia';c.fillText(translate('ESTATES'),110,269);
   c.font='bold 54px Ager Serif, Palatino, Georgia';c.fillText(String(preview.estates.size),110,329);
-  c.font='italic 20px Ager Serif, Palatino, Georgia';c.fillText('in sight',110,362);
-  c.fillText('Posts linked',W-110,269);c.font='bold 44px Ager Serif, Palatino, Georgia';c.fillText(preview.live.length+' / 3',W-110,329);
+  c.font='italic 20px Ager Serif, Palatino, Georgia';c.fillText(translate('in sight'),110,362);
+  c.fillText(translate('Posts linked'),W-110,269);c.font='bold 44px Ager Serif, Palatino, Georgia';c.fillText(preview.live.length+' / 3',W-110,329);
  }
  for(const [a,b] of preview.edges){
   line(xy(a),xy(b),'#322033',7);line(xy(a),xy(b),b===site?'#ffcd5c':'#67ffe6',3);

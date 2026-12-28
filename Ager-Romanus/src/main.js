@@ -87,7 +87,8 @@ import { situationsOf } from './situations.js';
 import { nextPoll } from './polity/government.js';
 import { skyOf, pavedStreets } from './scene-model.js';
 import { Soundscape } from './audio.js';
-import { setLatinNames, latinNames } from './latin-names.js';
+import { currentLanguage, latinNames, setLanguage, setLatinNames, translate } from './localization.js';
+import { languages, languageOptions } from './languages.js';
 import { ahead, CIVIL_MONTHS } from './civil-calendar.js';
 import { dateLabel as calendarDate, season, number as n, escapeHTML as e, shown as readable, prose, whereabouts, foodSummary, dayLabel, passedOver, seatOf, outOfOffice, votePrognosis, familyOf, errandsOf, errandName } from './view.js';
 import { PANEL_TITLES, panelContent } from './panels.js';
@@ -207,6 +208,35 @@ const settings = { audio: true, reducedMotion: matchMedia('(prefers-reduced-moti
 document.body.classList.toggle('hud-folded', !!settings.hudFolded);
 document.body.classList.toggle('sources', !!settings.sources);
 document.documentElement.style.setProperty('--inscription-stone', `url("${CITY_MEDIA['inscription-stone']}")`);
+let languageRequest = 0;
+async function switchLanguage(code, save = false) {
+  const request = ++languageRequest;
+  if (!Object.hasOwn(languages, code)) code = 'en';
+  let messages;
+  try {
+    messages = (await languages[code][1]()).default;
+  } catch {
+    if (request !== languageRequest) return;
+    const select = $('#language-setting');
+    if (select) select.value = currentLanguage();
+    notify('Could not load this language. Please try again.', true);
+    return;
+  }
+  if (request !== languageRequest) return;
+  settings.language = code;
+  setLanguage(code, messages, settings.latin);
+  $('#latin-names').checked = latinNames();
+  $('#latin-names').disabled = code === 'la';
+  if (save) persistSettings();
+  updateHUD(true);
+  if (started) updateInspector();
+  atlas.dirty = true;
+  rural.draw?.();
+  if (panel === 'settings') {
+    renderPanel();
+    $('#language-setting')?.focus({ preventScroll: true });
+  }
+}
 setLatinNames(settings.latin);
 $('#latin-names').checked = !!settings.latin;
 function persistSettings() { try { localStorage.setItem(SETTINGS, JSON.stringify(settings)); } catch { /* storage unavailable */ } }
@@ -2359,19 +2389,20 @@ function setHeader(name, title, kicker = '') {
   $('#modal-title').textContent = readable(title);
   $('#modal-kicker').textContent = readable(kicker);
 }
-const toggle = (id, label, icon, checked, tipText = '') => `<label class="opt" ${tipText ? `data-tip="${e(tipText)}"` : ''}>${ico(icon, 30)}<span>${label}</span><input type="checkbox" id="${id}" ${checked ? 'checked' : ''}><i class="switch"></i></label>`;
+const toggle = (id, label, icon, checked, tipText = '', disabled = false) => `<label class="opt" ${tipText ? `data-tip="${e(tipText)}"` : ''}>${ico(icon, 30)}<span>${label}</span><input type="checkbox" id="${id}" ${checked ? 'checked' : ''} ${disabled ? 'disabled' : ''}><i class="switch"></i></label>`;
 
 /** Soundtrack menu: pick a piece; the shuffle continues from there. */
 function soundtrackChoice() {
   const key = sound.score?.key;
-  return `<label class="opt soundtrack-choice">${ico('music', 30)}<span>Soundtrack</span><select id="score-choice" translate="no" aria-label="Play a soundtrack piece" ${sound.enabled ? '' : 'disabled'}>${MUSIC.map(k => `<option value="${k}" ${k === key ? 'selected' : ''}>${e(SOUNDS[k].title)}</option>`).join('')}</select></label>`;
+  return `<label class="opt soundtrack-choice">${ico('music', 30)}<span>Soundtrack</span><select id="score-choice" aria-label="Play a soundtrack piece" ${sound.enabled ? '' : 'disabled'}>${MUSIC.map(k => `<option translate="no" value="${k}" ${k === key ? 'selected' : ''}>${e(SOUNDS[k].title)}</option>`).join('')}</select></label>`;
 }
 function simpleSettings() {
   const q = ['ultra', 'low', 'canvas'].includes(settings.graphicsQuality) ? settings.graphicsQuality : 'auto';
   const mix = Object.entries({ master: ['sound', 'Volume'], music: ['music', 'Music'], effects: ['tools', 'Effects'], ambience: ['rain', 'Ambience'] })
     .map(([k, [i, l]]) => `<label class="opt slider">${ico(i, 30)}<span>${l}</span><input type="range" min="0" max="1" step="0.01" value="${sound.mix[k]}" data-audio-mix="${k}" aria-label="${l}"><output>${Math.round(sound.mix[k] * 100)}</output></label>`).join('');
   const listen = (bus,label) => `<button type="button" class="sample-key" data-action="audition" data-listen="${bus}" ${sound.canAudition(bus)?'':'disabled'} title="Turn on sound and raise the volume to listen.">${ico('play',18)}${label}</button>`;
-  return `<section class="mix-section" aria-labelledby="mix-name">
+  return `<div class="opts play-opts"><label class="opt">${ico('world', 30)}<span>Language</span><select id="language-setting">${languageOptions(currentLanguage())}</select></label></div>
+  <section class="mix-section" aria-labelledby="mix-name">
    <h3 id="mix-name">Sound &amp; music</h3>
    <div class="opts">
    ${toggle('audio-setting', 'Sound', 'sound', settings.audio)}
@@ -2395,7 +2426,7 @@ function simpleSettings() {
    ${toggle('guide-setting', 'Guide & advice', 'howto', settings.guide !== false, 'First-year steps and advice as conditions change. Turn on to restore skipped steps.')}
    ${toggle('hover-setting', 'Hover cards', 'info', settings.hoverCards !== false, 'A small card naming whatever the pointer rests on')}
    ${toggle('sources-setting', 'Sources', 'history', !!settings.sources, 'Show where names and rules come from')}
-   ${toggle('latin-setting', 'Latin names', 'rome', !!settings.latin, 'Works, goods, crops and dates in Latin')}
+   ${toggle('latin-setting', 'Latin names', 'rome', latinNames(), 'Works, goods, crops and dates in Latin', currentLanguage() === 'la')}
    <label class="opt">${ico('chronicle', 30)}<span>Text size</span><select id="text-setting" aria-label="Text size"><option value="15" ${settings.fontSize !== 17 ? 'selected' : ''}>Standard</option><option value="17" ${settings.fontSize === 17 ? 'selected' : ''}>Larger</option></select></label>
   </div>
   ${renderer.software ? `<p class="slow-hint">${ico('info', 22)}<span>${UNAIDED}</span></p>` : ''}
@@ -2834,11 +2865,14 @@ function renderPalette() {
   const q = $('#palette-input').value.trim().toLowerCase();
   const words = q.split(/\s+/);
   const matches = paletteEntries().filter(item => {
-    const text = `${item.label} ${item.hint} ${item.alias || ''}`.toLowerCase();
+    const text = `${item.label} ${item.hint} ${item.alias || ''} ${translate(item.label)} ${translate(item.hint)}`.toLowerCase();
     return words.every(word => text.includes(word));
   });
   // Put the named work ahead of groups with the same word in their descriptions.
-  const rank = item => item.label.toLowerCase() === q ? 0 : item.label.toLowerCase().startsWith(q) ? 1 : 2;
+  const rank = item => {
+    const label = translate(item.label).toLowerCase();
+    return label === q ? 0 : label.startsWith(q) ? 1 : 2;
+  };
   paletteHits = matches.sort((a,b) => rank(a) - rank(b));
   $('#palette-list').innerHTML = paletteHits.map((item, i) => `<li role="option" id="result-${i}" data-palette="${i}">${ico(item.icon, 22)}<span>${e(item.label)}</span><small>${e(item.hint)}</small></li>`).join('') || '<li class="none">Nothing by that name.</li>';
   selectResult(0);
@@ -4019,7 +4053,8 @@ document.addEventListener('input', ev => {
 });
 document.addEventListener('change', ev => {
   const el = ev.target;
-  if (el.id === 'rules-mode') {
+  if (el.id === 'language-setting') { switchLanguage(el.value, true); }
+  else if (el.id === 'rules-mode') {
     // New-campaign controls never write to the running world.
     $('#evidence-profile').disabled = el.value === 'classic';
     $('#contract-revision').disabled = el.value === 'classic';
@@ -4422,7 +4457,13 @@ Object.defineProperty(window, '__AGER__', { value: Object.freeze({ open: name =>
 updateHUD();
 syncLenses();
 // Everything behind the title card is drawn: let it go.
-{ const boot = $('#boot'); boot.classList.add('done'); setTimeout(() => boot.remove(), 450); }
+function revealTitle() {
+  const boot = $('#boot');
+  boot.classList.add('done');
+  setTimeout(() => boot.remove(), 450);
+}
+if (settings.language && settings.language !== 'en') switchLanguage(settings.language).finally(revealTitle);
+else revealTitle();
 // The town is made ready while the title page is idle and its own pictures are in. “Begin” finds it done, or waits for the rest.
 {
   const idle = globalThis.requestIdleCallback ?? (run => setTimeout(run, 200)), ahead = () => idle(() => { if (!started) furnished(null, 'low').catch(() => {}); }, { timeout: 3000 });

@@ -2,7 +2,7 @@ import { economy } from './economy-engine.js';
 import { agree } from './number-words.js';
 import {appointed,appraisal} from './civic-year.js';
 import { civil, civilYear, yearLabel, romanDay, CIVIL_MONTHS, LATIN_MONTHS } from './civil-calendar.js';
-import { latinNames } from './latin-names.js';
+import { latinNames } from './localization.js';
 import { townOf } from './towns.js';
 import { electionForecast } from './society.js';
 import { sitsIn } from './house.js';

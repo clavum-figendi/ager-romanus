@@ -1,3 +1,4 @@
+import { translate } from './localization.js';
 // The screens of a governed town: the day, the desk, the people, the books, and who decides what. They read the
 // campaign and hand back orders; nothing here changes it, and no rule is repeated here: a button is grey because the
 // same check that would refuse the order has refused it, and it says why.
@@ -284,7 +285,7 @@ function beforeTheVote(w) {
 const waitsForVote = (w, office) => !!yourCandidate(w, office);
 function facesPanel(w, state) {
   const q = (state.find ?? '').toLowerCase(), kind = state.kind ?? 'near', tests = { near: p => p.id !== you(w) && (Math.abs(tie(p, HOUSE)) >= 15 || debtsOf(w, p.id).some(o => o.debtor === you(w) || o.creditor === you(w))) && p.household !== HOUSE, council: p => p.roles.includes('council'), office: p => Object.values(w.constitution.offices).some(l => l.some(h => h.holder === p.id)), broker: p => p.roles.includes('broker'), house: p => p.household === HOUSE, all: () => true };
-  const list = w.people.filter(p => q ? `${p.name} ${role(w, p)} ${INTERESTS[p.interest] ?? ''}`.toLowerCase().includes(q) : tests[kind](p)).sort((a, b) => Math.abs(tie(b, HOUSE)) - Math.abs(tie(a, HOUSE)) || a.name.localeCompare(b.name)), chosen = state.face ? personOf(w, state.face) : null;
+  const list = w.people.filter(p => q ? `${p.name} ${role(w, p)} ${INTERESTS[p.interest] ?? ''} ${translate(role(w, p))} ${translate(INTERESTS[p.interest] ?? '')}`.toLowerCase().includes(q) : tests[kind](p)).sort((a, b) => Math.abs(tie(b, HOUSE)) - Math.abs(tie(a, HOUSE)) || a.name.localeCompare(b.name)), chosen = state.face ? personOf(w, state.face) : null;
   return `<div class="pl"><form class="pl-find" data-face-find><label>Find <input type="search" name="find" value="${e(state.find ?? '')}" placeholder="A name, an office, a trade"></label><label>Show <select data-face-kind>${[['near', 'Friends, enemies, debts'], ['office', 'In office'], ['council', 'The council'], ['broker', 'Those who sway votes'], ['house', 'Your house'], ['all', 'Everybody you know']].map(([k, t]) => `<option value="${k}"${k === kind ? ' selected' : ''}>${t} (${w.people.filter(tests[k]).length})</option>`).join('')}</select></label></form>
     ${chosen ? facePanel(w, chosen) : beforeTheVote(w)}${list.length ? `<ul class="pl-people">${list.map(p => `<li>${person(w, p.id)}<small>${e(role(w, p))}${p.household === HOUSE ? '' : ` · ${feeling(tie(p, HOUSE))}`}</small></li>`).join('')}</ul>` : none('Nobody.')}<p class="fine-print">Names are invented unless a card or a mark says otherwise.</p></div>`;
 }

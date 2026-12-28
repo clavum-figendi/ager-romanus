@@ -22,10 +22,19 @@
 <script type="importmap">{"imports":{"fflate":"./vendor/fflate.js","three":"./vendor/three.module.js"}}</script>
 </head>
 <body>
-<div id="boot" class="boot" role="status"><div class="boot-inner"><p class="boot-title">Ager Romanus</p><i class="boot-rule"></i><p class="boot-line">Unrolling the maps</p><noscript><p class="boot-line">The game needs JavaScript to run.</p></noscript></div></div>
+<div id="boot" class="boot" role="status" data-fr="Impossible de démarrer le jeu. Utilisez une version récente de Chrome, Edge, Firefox ou Safari." data-es="No se ha podido iniciar el juego. Usa una versión reciente de Chrome, Edge, Firefox o Safari." data-it="Impossibile avviare il gioco. Usa una versione recente di Chrome, Edge, Firefox o Safari." data-de="Das Spiel konnte nicht starten. Verwende eine aktuelle Version von Chrome, Edge, Firefox oder Safari." data-la="Ludus incipi non potuit. Utere recentiore editione navigatri Chrome, Edge, Firefox aut Safari." data-el="Το παιχνίδι δεν μπόρεσε να ξεκινήσει. Χρησιμοποίησε πρόσφατη έκδοση του Chrome, του Edge, του Firefox ή του Safari."><div class="boot-inner"><p class="boot-title">Ager Romanus</p><i class="boot-rule"></i><p class="boot-line" data-fr="On déroule les cartes…" data-es="Desplegando los mapas…" data-it="Apertura delle mappe…" data-de="Die Karten werden ausgerollt…" data-la="Tabulae explicantur…" data-el="Ξεδιπλώνονται οι χάρτες…">Unrolling the maps</p><noscript><p class="boot-line">The game needs JavaScript to run.</p></noscript></div></div>
 <script>
+// The loading card appears before the game and its dictionaries are available.
+try {
+  const language = JSON.parse(localStorage.getItem('ager-romanus.settings.v1'))?.language;
+  const line = document.querySelector('#boot .boot-line');
+  if (Object.hasOwn(line.dataset, language)) {
+    document.getElementById('boot').lang = language;
+    line.textContent = line.dataset[language];
+  }
+} catch { /* No stored preference. */ }
 // If the game's script fails before the title appears, say so instead of leaving the card up for ever.
-addEventListener('error',function(){var b=document.getElementById('boot');if(!b||b.classList.contains('done'))return;b.querySelector('.boot-line').textContent='The game could not start in this browser. It needs a current Chrome, Edge, Firefox or Safari.';b.querySelector('.boot-rule').style.animation='none';});
+addEventListener('error',function(){var b=document.getElementById('boot');if(!b||b.classList.contains('done'))return;b.querySelector('.boot-line').textContent=b.dataset[b.lang]||'The game could not start in this browser. It needs a current Chrome, Edge, Firefox or Safari.';b.querySelector('.boot-rule').style.animation='none';});
 </script>
 <div id="app">
  <canvas id="world" tabindex="0" aria-label="Settlement map. Drag to pan, scroll to zoom, right-drag to turn. Click a parcel to inspect it."></canvas>

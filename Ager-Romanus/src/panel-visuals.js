@@ -3,7 +3,7 @@
 // (panels.js, society-ui.js, logistics-ui.js) remain the authoritative views.
 import { tally } from './number-words.js';
 import { ico } from './icons.js';
-import { latinNames } from './latin-names.js';
+import { latinNames } from './localization.js';
 import { escapeHTML as e, number as n, foodSummary, civilMonths, civilShort, dayLabel, monthNames } from './view.js';
 import { advisorNotes } from './advisor-notes.js';
 import { publicStock } from './logistics.js';
@@ -128,7 +128,7 @@ function cropYear(w, crops) {
   const pct = day => `${((day - 1) * 100 / 360).toFixed(2)}%`, today = w.day % 360 + 1;
   const first = w.day - w.day % 360, on = day => dayLabel(w, first + day), months = civilMonths(w), now = months.findLastIndex(([at]) => at <= today - 1);
   const span = ([from, to], kind, label) => (from <= to ? [[from, to]] : [[from, 360], [1, to]]).map(([a, b]) => `<i class="${kind}" style="left:${pct(a)};width:${((b - a + 1) * 100 / 360).toFixed(2)}%" title="${e(label)}"></i>`).join('');
-  return `<figure class="vyear"><figcaption>Crop production through the year</figcaption><div class="vyear-months"><span></span><div>${months.map(([at, month], i) => { const m = civilShort(month), to = months[i + 1]?.[0] ?? 360; return `<b class="${i === now ? 'now' : ''}" style="flex:${to - at} 1 0;min-width:0;overflow:hidden">${to - at < 12 ? '' : `${m[0]}<span>${m.slice(1)}</span>`}</b>`; }).join('')}</div></div>
+  return `<figure class="vyear"><figcaption>Crop production through the year</figcaption><div class="vyear-months"><span></span><div>${months.map(([at, month], i) => { const m = civilShort(month), to = months[i + 1]?.[0] ?? 360; return `<b class="${i === now ? 'now' : ''}" style="flex:${to - at} 1 0;min-width:0;overflow:hidden">${to - at < 12 ? '' : m}</b>`; }).join('')}</div></div>
   ${crops.map(c => `<div class="vyear-row"><span>${ico(c.id, 20)}${e(c.label)}</span><div>${c.sowing.map(x => span(x, 'sow', `Sowing: ${on(x[0] - 1)} to ${on(x[1] - 1)}`)).join('')}${c.harvestWindow ? span(c.harvestWindow, 'reap', `Harvest: ${on(c.harvestWindow[0] - 1)} to ${on(c.harvestWindow[1] - 1)}`) : ''}<u style="left:${pct(c.harvestDay % 360 + 1)}" title="Comes in on ${e(on(c.harvestDay % 360))}"></u><s style="left:${pct(today)}"></s></div><small>${e(c.harvestNow ? 'Harvest' : c.sowingNow ? 'Sowing' : `In on ${on(c.harvestDay % 360)}`)}</small></div>`).join('')}
   <div class="vkey"><span><i class="sow"></i>Sowing</span><span><i class="reap"></i>Harvest</span><span><i class="in"></i>Crop comes in</span><span><i class="today"></i>Today</span></div></figure>`;
 }

@@ -9,7 +9,7 @@ import { getBuildings } from '../src/content.js';
 import { book, freeParts } from '../src/polity/desk.js';
 import { mannersOf } from '../src/local-life.js';
 import { figureStyle } from '../src/interior-figures.js';
-import { portraitSubject } from '../src/face-picture.js';
+import { guiseOf } from '../src/guise.js';
 import { you } from '../src/polity/state.js';
 import { happenings, meetAt, venueTile } from '../src/happenings.js';
 import { roundStops, gathering, arrangeMeeting, parcelApproach, atVenue } from '../src/street-rounds.js';
@@ -62,7 +62,7 @@ test('every opening can be walked, step by step, with no change to the record', 
           const h = happenings(w, defs).find(a => a.scene === 'meeting');
           assert.ok(h, id + ' ' + s.place);
           assert.ok(h.guests.length >= s.named.length, 'the people of the matter come with their likenesses');
-          if (s.named[0]) assert.deepEqual(h.guests[0], figureStyle(w.seed, mannersOf(w), portraitSubject(w, s.named[0])),
+          if (s.named[0]) assert.deepEqual(h.guests[0], figureStyle(w.seed, mannersOf(w), guiseOf(w, s.named[0])),
             'the first speaker uses the campaign seed and the portrait model');
           const { x, z, faceX, faceZ } = target;
           assert.ok(Math.abs(Math.hypot(x - faceX, z - faceZ) - .24) < .001);

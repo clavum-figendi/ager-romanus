@@ -1,3 +1,4 @@
+import { translate } from './localization.js';
 import {CountryRelief} from './country-relief.js';
 import {miniature,drawMiniature} from './map-studio.js';
 import {TERRITORY_LAND} from './atlas-data.js';
@@ -20,7 +21,7 @@ import {drawRuralBuilding} from './rural-architecture.js';
 import {drawRuralWorkers,drawRuralCart,upright,FORESHORTENED} from './rural-life.js';
 import {ruralTravellers,ruralFreight,ruralRoadRoute,ruralRoutePoint} from './rural-journeys.js';
 // The ground is drawn foreshortened. What stands on it, and every name, is drawn upright at its own foot.
-const lettering=(c,method,text,x,y)=>upright(c,x,y,()=>c[method](text,0,0));
+const lettering=(c,method,text,x,y)=>upright(c,x,y,()=>c[method](translate(text),0,0));
 const standing=(c,draw)=>(x,y,...rest)=>upright(c,x,y,()=>draw(0,0,...rest));
 const ORCHARD=/olive|fruit|vine|grape/;
 
@@ -171,7 +172,7 @@ export class HinterlandView{
  // Names share the sheet: a name takes the first of its spots (x, y, in map units) that no earlier name covers and
  // claims it; with nowhere free it keeps its first spot, or is left out when it can be spared.
  spot(c,text,spots,pad=10,spare=false){
-  const half=c.measureText(text).width/2+pad,box=([x,y])=>[x-half,y-12,x+half,y+12],free=spots.find(s=>!this.inked.some(b=>b[0]<box(s)[2]&&b[2]>box(s)[0]&&b[1]<box(s)[3]&&b[3]>box(s)[1]))??(spare?null:spots[0]);
+  const half=c.measureText(translate(text)).width/2+pad,box=([x,y])=>[x-half,y-12,x+half,y+12],free=spots.find(s=>!this.inked.some(b=>b[0]<box(s)[2]&&b[2]>box(s)[0]&&b[1]<box(s)[3]&&b[3]>box(s)[1]))??(spare?null:spots[0]);
   if(free)this.inked.push(box(free));return free;
  }
  /**
@@ -181,7 +182,7 @@ export class HinterlandView{
   */
  drawTraffic(c,town){
   const w=this.world,geo=this.model.geo,reach=geo?geo.cell*4.6:430,bearing=i=>geo?.bearings?.[i]??i*Math.PI/2+Math.PI/4,at=(a,k)=>[town.x+Math.cos(a)*reach*k,town.y+Math.sin(a)*reach*k];
-  const tag=(x,y,text,fill='#f3e7c6',ink='#3c2d1c')=>{c.font='600 13px "Ager Serif", Palatino, Georgia, serif';c.textAlign='center';const tw=c.measureText(text).width+16;[x,y]=this.spot(c,text,[0,28,-34,56,84,-62,112,-90].map(dy=>[x,y+21+dy]));y-=21;c.fillStyle=fill;c.strokeStyle='#6b5a3a';c.lineWidth=1.2;c.beginPath();c.roundRect(x-tw/2,y+7,tw,28,11);c.fill();c.stroke();c.fillStyle=ink;lettering(c,'fillText',text,x,y+26);};
+  const tag=(x,y,text,fill='#f3e7c6',ink='#3c2d1c')=>{c.font='600 13px "Ager Serif", Palatino, Georgia, serif';c.textAlign='center';const tw=c.measureText(translate(text)).width+16;[x,y]=this.spot(c,text,[0,28,-34,56,84,-62,112,-90].map(dy=>[x,y+21+dy]));y-=21;c.fillStyle=fill;c.strokeStyle='#6b5a3a';c.lineWidth=1.2;c.beginPath();c.roundRect(x-tw/2,y+7,tw,28,11);c.fill();c.stroke();c.fillStyle=ink;lettering(c,'fillText',text,x,y+26);};
   // Over the landscape everybody is one of the maps' little pictures, at the height of the ground he stands on.
   let turned=false;const up=(x,y)=>this.relief?y-this.reliefHeight(x,y)/FORESHORTENED:y;
   const mini=(name,metre)=>(x,y)=>upright(c,x,y,()=>drawMiniature(c,miniature(name,name==='village'?ruralCulture(w):undefined),0,0,metre*Math.max(1.35,1.25/this.scale),turned));
@@ -412,7 +413,7 @@ export class HinterlandView{
    if(selected||this.hover?.kind==='estate'&&this.hover.id===e.id){this.inked.push([e.x-80,e.y+34,e.x+80,e.y+88]);titles.push(()=>{
     // Estate plaque: crop name on a parchment pill and a road-access seal (green = joined to the road network).
     const label=String(this.world?.content?.crops?.[e.crop]?.name??e.crop)+(e.grove&&!ORCHARD.test(e.crop)?e.grove==='grapes'?' & vines':' & olives':''),y=e.y+49;c.font='600 13px "Ager Serif", Palatino, Georgia, serif';c.textAlign='center';c.textBaseline='middle';
-    const w2=c.measureText(label).width+34;c.fillStyle='#f4e9cdee';c.strokeStyle='#6b5332aa';c.lineWidth=1;c.beginPath();c.roundRect(e.x-w2/2,y-14,w2,28,10);c.fill();c.stroke();
+    const w2=c.measureText(translate(label)).width+34;c.fillStyle='#f4e9cdee';c.strokeStyle='#6b5332aa';c.lineWidth=1;c.beginPath();c.roundRect(e.x-w2/2,y-14,w2,28,10);c.fill();c.stroke();
     c.fillStyle='#2b2118';lettering(c,'fillText',label,e.x-8,y+1);const sx=e.x+w2/2-12;c.fillStyle=e.connected?'#5b9a5a':'#c0503a';c.beginPath();c.ellipse(sx,y,7,7/FORESHORTENED,0,0,7);c.fill();c.strokeStyle='#fff';c.lineWidth=1.8;c.beginPath();
     if(e.connected){c.moveTo(sx-3.2,y);c.lineTo(sx-.8,y+2.6);c.lineTo(sx+3.4,y-2.6);}else{c.moveTo(sx-2.6,y-2.6);c.lineTo(sx+2.6,y+2.6);c.moveTo(sx+2.6,y-2.6);c.lineTo(sx-2.6,y+2.6);}c.stroke();c.textBaseline='alphabetic';
    });}
@@ -430,9 +431,9 @@ export class HinterlandView{
   this.drawTraffic(c,town);
   for(const title of titles)title();
   // Hamlet names last, over every house and cart.
-  for(const h of this.model.hamlets){c.textAlign='center';const f=Math.min(Math.max(18,14/s),24/s);c.font=`bold ${f}px Ager Serif, Palatino, Georgia`;const summary=hamletSummary(this.model,h),status=`${summary.holdings} holdings · ${summary.connected} on a farm track`,at=this.spot(c,h.name,[[0,65],[0,105],[0,-58],[-95,30],[95,30],[0,145],[0,-98],[-95,-30],[95,-30],[0,185],[0,-138],[-190,30],[190,30]].map(([dx,dy])=>[h.x+dx,h.y+dy])),font=Math.min(Math.max(12,11/s),14/s),expanded=[this.hover,this.selection].some(q=>q?.kind==='hamlet'&&q.id===h.id),w=Math.max(c.measureText(h.name).width,expanded?c.measureText(status).width:0)+20;c.fillStyle='#25382ce8';c.beginPath();c.roundRect(at[0]-w/2,at[1]-f*1.44,w,f*(expanded?3.5:2),f*.44);c.fill();c.fillStyle='#fff0c6';lettering(c,'fillText',h.name,...at);c.font=`${font}px Ager Serif, Palatino, Georgia`;c.fillStyle='#d5d9bb';if(expanded)lettering(c,'fillText',status,at[0],at[1]+f*1.4);}
+  for(const h of this.model.hamlets){c.textAlign='center';const f=Math.min(Math.max(18,14/s),24/s);c.font=`bold ${f}px Ager Serif, Palatino, Georgia`;const summary=hamletSummary(this.model,h),status=`${summary.holdings} holdings · ${summary.connected} on a farm track`,at=this.spot(c,h.name,[[0,65],[0,105],[0,-58],[-95,30],[95,30],[0,145],[0,-98],[-95,-30],[95,-30],[0,185],[0,-138],[-190,30],[190,30]].map(([dx,dy])=>[h.x+dx,h.y+dy])),font=Math.min(Math.max(12,11/s),14/s),expanded=[this.hover,this.selection].some(q=>q?.kind==='hamlet'&&q.id===h.id),w=Math.max(c.measureText(translate(h.name)).width,expanded?c.measureText(status).width:0)+20;c.fillStyle='#25382ce8';c.beginPath();c.roundRect(at[0]-w/2,at[1]-f*1.44,w,f*(expanded?3.5:2),f*.44);c.fill();c.fillStyle='#fff0c6';lettering(c,'fillText',h.name,...at);c.font=`${font}px Ager Serif, Palatino, Georgia`;c.fillStyle='#d5d9bb';if(expanded)lettering(c,'fillText',status,at[0],at[1]+f*1.4);}
   c.restore();
-  c.textAlign='left';if(this.width>850&&!this.world.settlement?.world?.threats.length){c.font='600 19px "Ager Serif", Palatino, Georgia, serif';const room=this.width/2-190-92-28,full=`${this.model.region.name} · ${this.model.region.season}`,t=c.measureText(full).width<=room?full:this.model.region.name;const tw=c.measureText(t).width;if(tw<=room){c.fillStyle='#1f1813cc';c.beginPath();c.roundRect(92,96,tw+28,34,17);c.fill();c.fillStyle='#f0d38c';c.fillText(t,106,119);}}
+  c.textAlign='left';if(this.width>850&&!this.world.settlement?.world?.threats.length){c.font='600 19px "Ager Serif", Palatino, Georgia, serif';const room=this.width/2-190-92-28,full=`${this.model.region.name} · ${this.model.region.season}`,t=c.measureText(translate(full)).width<=room?full:this.model.region.name;const tw=c.measureText(translate(t)).width;if(tw<=room){c.fillStyle='#1f1813cc';c.beginPath();c.roundRect(92,96,tw+28,34,17);c.fill();c.fillStyle='#f0d38c';c.fillText(t,106,119);}}
  }
 }
 export default HinterlandView;
