@@ -1,4 +1,4 @@
-# Ager Romanus 4.10.0 · Credits and licences
+# Ager Romanus 5.0.0 · Credits and licences
 
 ## The game
 
@@ -6,6 +6,7 @@
 
 ## Illustrations
 
+- **Six street portraits, shop emblems and woven borders.** Ager Romanus contributors · [MIT](https://opensource.org/license/mit). Original AI-generated artwork made with OpenAI image generation.
 - **Ostia at dawn, painted towns, field weather, signal fires, water carriers, market day, night watch, harvest scene for the field survey, grain itinerary and map travellers, granary casebook, facial and material textures, painted shields, campaign openings, lessons, works, occasions, Compendium scenes and portraits; family seals; trees and meadow.** Ager Romanus contributors · [MIT](https://opensource.org/license/mit). AI generated for this game, then cut, scaled and encoded for it.
 - **Roman, Greek, Punic, Gallic and Iberian civilian buildings and regional ground textures.** [Wildfire Games and contributors, from 0 A.D.](https://www.wildfiregames.com/) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Adapted: models converted and fitted to the game’s parcels, textures recompressed, previews rendered from them. The adapted art stays under CC BY-SA 3.0.
 
@@ -16,6 +17,7 @@
 
 ## Music and sound
 
+- **Passing cart, courtyard doves and handling pottery.** Ager Romanus contributors · [MIT](https://opensource.org/license/mit). Original AI-generated sound effects made with OpenAI Sound.
 - **“The Governor”, “Roman Ingenuity”, “Harvest Festival”, “Juno Protect You”, “Helen Leaves Sparta”, “Celtica”, “The Hellespont” and “Peaks of Atlas”; harbour, market, farmyard, shore, river, birdsong, wind and thunder; a forge, a gate, a ship and a falling building.** [Wildfire Games, from 0 A.D.](https://www.wildfiregames.com/) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). © 2009 Wildfire Games. The soundtrack’s main composer is Omri Lahav (play0ad.com/media/music). Re-encoded at a lower bitrate for the single-file game; the source archive keeps the original recordings.
 - **“Alba Longa Burns”, “Mountain Idyll”, rain, outdoor crowd and town alarm.** [Wildfire Games and contributors, from 0 A.D.](https://www.wildfiregames.com/) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Resampled and re-encoded for the game.
 - **Epitaph of Seikilos, sung.** [Marcus Harvey (User:Byz)](https://commons.wikimedia.org/wiki/File:%CE%9F_%CE%95%CF%80%CE%B9%CF%84%CE%AC%CF%86%CE%B9%CE%BF%CF%82_%CF%84%CE%BF%CF%85_%CE%A3%CE%B5%E1%BF%96%CE%BA%CE%B9%CE%BB%CE%BF%CF%85_-_Epitaph_of_Seikilos.ogg) · [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/). Re-encoded as Ogg Vorbis.
