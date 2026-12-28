@@ -12,6 +12,7 @@
 * The country and world maps open sooner: their little figures share one set of shaders.
 * If a browser draws without the graphics chip, the game says so once, and under Settings, with what to do about it.
 * Ships in the country view keep to the water.
+* A right click puts the tool away on its card too, which can come to lie under the pointer.
 
 ## 4.9.0 · Weak graphics chips, and Firefox
 

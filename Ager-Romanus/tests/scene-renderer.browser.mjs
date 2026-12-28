@@ -46,7 +46,7 @@ try{
   await new Promise(r=>setTimeout(r,700));const overview=renderer.diagnostics();window.big=big;
   renderer.setReducedMotion(true);const time=renderer.diagnostics().animationTime;await new Promise(r=>setTimeout(r,80));const reduced=renderer.diagnostics().animationTime===time;
   return {overview,immutable:before===JSON.stringify(big),reduced,far:renderer.screenForTile(63*w+63)};
- });assert.equal(large.immutable,true);assert.equal(large.reduced,true);assert.ok(large.overview.drawCalls<160);assert.ok(Number.isFinite(large.far.x));assert.ok(large.far.x>=0&&large.far.x<=1376&&large.far.y>=0&&large.far.y<=952,'reset camera frames the whole map');
+ });assert.equal(large.immutable,true);assert.equal(large.reduced,true);assert.ok(large.overview.drawCalls<160,`${large.overview.drawCalls} draws`);assert.ok(Number.isFinite(large.far.x));assert.ok(large.far.x>=0&&large.far.x<=1376&&large.far.y>=0&&large.far.y<=952,'reset camera frames the whole map');
  const captureStart=Date.now();await settled();await page.screenshot({path:'artifacts/scene-64-overview.png',timeout:20000});large.screenshotMs=Date.now()-captureStart;assert.ok(large.screenshotMs<10000);
  const previews=await page.evaluate(async()=>{
   const {createBuildingPreview,createBuildingPreviewAsync,disposeBuildingPreviews}=await import('/src/scene-renderer.js');await createBuildingPreviewAsync('well',144);

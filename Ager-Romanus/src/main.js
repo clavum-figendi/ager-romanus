@@ -3495,6 +3495,9 @@ renderer.canvas.addEventListener('pointermove', workPointerMove, true);
 renderer.canvas.addEventListener('pointerup', workPointerUp);
 renderer.canvas.addEventListener('pointercancel', () => { workRightStart = null; });
 renderer.canvas.addEventListener('contextmenu', ev => { ev.preventDefault(); });
+// The card of the work in hand grows upwards while parcels are pointed at, and may come to lie under the pointer.
+$('#placement').addEventListener('pointerdown', ev => { if (ev.button === 2) clearTool(); });
+$('#placement').addEventListener('contextmenu', ev => ev.preventDefault());
 $('#modal-backdrop').addEventListener('click', ev => { if (ev.target === $('#modal-backdrop')) closePanel(); });
 
 document.addEventListener('keydown', ev => {

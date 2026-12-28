@@ -12,6 +12,7 @@
 * The country and world maps open sooner: their little figures share one set of shaders.
 * If a browser draws without the graphics chip, the game says so once, and under Settings, with what to do about it.
 * Ships in the country view keep to the water.
+* A right click puts the tool away on its card too, which can come to lie under the pointer.
 
 ### Why Chromium was slower than Firefox
 
@@ -47,6 +48,11 @@ Two processors, Mesa's software drawing (no graphics chip), Tarraco at 1366×680
 | Firefox 162: time running, close | 13.6 · 51 | 13.7 · 53 |
 
 Two runs of the same build differ by a tenth to a fifth. **Not measured: a real Intel chip, or Brave itself.** The first opening of the country view still stops Chromium for as long as its shaders take to make (6 s in software drawing); the browser keeps them for later visits.
+
+### Checks
+
+* Unit: the full suite passes on the release (`credits` needs the built `CREDITS.md`).
+* Browser: kept-town, every-answer, ui-smoke, mobile-hud, walk, interior, geography, country-clock, city-picture, scene-renderer, scene-performance, scene-static-batches, scene-fallback-motion, situation-scenes, encounter, raid-days, stage, journeys, presentation-details, presentation-regressions, client-journey, regional, map-ui, first-year, answers-and-pages, newest-version, lessons, immersion-atlas, territory-region-integration, editor, quiet-town, hinterland, hinterland-rich, title-effects.
 
 ## 4.9.0 · Weak graphics chips, and Firefox
 

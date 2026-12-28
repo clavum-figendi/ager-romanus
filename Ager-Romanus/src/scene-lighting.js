@@ -336,7 +336,7 @@ export function createLighting(renderer) {
   steps.push(()=>castShadows(host.scene,host.sun,focus,radius,{lag:change===0?SERVES:0,spare:1.15,layer:STILL}));
   for(let g=0;g<groups;g++)steps.push(()=>add(layer(part,frame,SHARES+g,{first:!g,last:false})));
   bands(H,strips).forEach((band,i)=>steps.push(()=>{
-   add(layer(part,frame,SHARES+groups,{last:strips<2,band:strips>1?band:null}));
+   const ground=layer(part,frame,SHARES+groups,{last:strips<2,band:strips>1?band:null});if(!i)add(ground);
    // A strip limits the smoothing of the whole as well: the last is followed by an empty share without one.
    if(strips>1&&i===strips-1)layer(part,frame,NOTHING);
   }));
