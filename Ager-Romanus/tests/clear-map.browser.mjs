@@ -20,7 +20,9 @@ try {
     await look('town'); await press('#lens-toggle'); await press('[data-overlay="thirsty"]'); if (await page.locator('#lens-list').isVisible()) await press('#lens-toggle'); await look('lens');
     for (const level of ['hinterland', 'world', 'city']) { await press(`[data-view-level="${level}"]`); await look(level); }
     await press('[data-sheet="build"]'); await press('[data-category="water"]'); await press('.card:not(.blocked)'); await page.locator('#placement').waitFor(); await look('placing');
-    await press('#placement .pl-x'); await press('[data-sheet][aria-expanded="true"]'); await page.locator('#city-landmarks [data-landmark]:visible').first().waitFor(); await press('#city-landmarks [data-landmark]'); await page.locator('#inspector').waitFor(); await look('parcel'); await page.close();
+    await press('#placement .pl-x'); await press('[data-sheet][aria-expanded="true"]'); await page.locator('#city-landmarks [data-landmark]:visible').first().waitFor(); await press('#city-landmarks [data-landmark]'); await page.locator('#inspector').waitFor(); await look('parcel');
+    // On a desk a work can be chosen while the card of a parcel is open.
+    if (width > 1000) { await press('[data-category="civic"]'); await press('.card:not(.blocked)'); await page.locator('#placement').waitFor(); await look('placing beside a parcel'); } await page.close();
   }
   assert.deepEqual(faults, []); console.log('PASS clear-map');
 } finally { await browser.close(); }
