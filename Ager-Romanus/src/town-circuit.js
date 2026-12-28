@@ -11,13 +11,22 @@ const BOX2 = [-2, -1, 0, 1, 2].flatMap(dy => [-2, -1, 0, 1, 2].map(dx => [dx, dy
 const built = t => t.building?.progress === 100;
 const open = t => t.terrain !== 'water' && t.terrain !== 'field' && t.ground !== 'marsh' && t.estateId === undefined && !(t.building && RURAL.has(t.building.type));
 const kind = t => built(t) && CORE.has(t.building.type) ? 1 : built(t) && DOCKS.has(t.building.type) ? 2 : open(t) ? 3 : 0;
-const masks = new WeakMap();
-/** The parcels inside the town circuit, as a byte per parcel (empty when the town has no forum or too few works). */
-export function townMask(map) {
+const isStreet = t => t.road || t.building?.type === 'road';
+const surveys = new WeakMap();
+/** What is known of a town's circuit as its works and streets stand now: the mask, and what has been made of it since. */
+function survey(map) {
   const { width: W, height: H, tiles } = map, kinds = new Uint8Array(W * H);
   let sig = 0;
-  for (let i = 0; i < W * H; i++) { kinds[i] = kind(tiles[i]); sig = Math.imul(sig ^ kinds[i], 16777619) + i | 0; }
-  const cached = masks.get(map); if (cached?.sig === sig) return cached.mask;
+  for (let i = 0; i < W * H; i++) { const t = tiles[i]; kinds[i] = kind(t); sig = Math.imul(sig ^ kinds[i] ^ (isStreet(t) ? 8 : 0) ^ (t.terrain === 'water' ? 16 : 0), 16777619) + i | 0; }
+  let known = surveys.get(map); if (known?.sig !== sig) surveys.set(map, known = { sig, mask: maskOf(map, kinds), made: new Map() });
+  return known;
+}
+/** One answer for each question about the circuit until the town changes. Callers share it and leave it as it is. */
+function once(map, key, make) { const { made, mask } = survey(map); if (!made.has(key)) made.set(key, make(mask)); return made.get(key); }
+/** The parcels inside the town circuit, as a byte per parcel (empty when the town has no forum or too few works). */
+export const townMask = map => survey(map).mask;
+function maskOf(map, kinds) {
+  const { width: W, height: H, tiles } = map;
   const mask = new Uint8Array(W * H), near = (i, steps, f) => { const x = i % W, y = (i - x) / W; for (const [dx, dy] of steps) { const u = x + dx, v = y + dy; if (u >= 0 && v >= 0 && u < W && v < H) f(v * W + u); } };
   const forum = tiles.findIndex(t => built(t) && t.building.type === 'forum');
   if (forum >= 0 && kinds.filter(k => k === 1).length >= 3) {
@@ -46,7 +55,6 @@ export function townMask(map) {
     while (edge.length) near(edge.pop(), STEPS4, j => { if (!mask[j] && !outside[j]) { outside[j] = 1; edge.push(j); } });
     for (let i = 0; i < W * H; i++) if (!outside[i]) mask[i] = 1;
   }
-  masks.set(map, { sig, mask });
   return mask;
 }
 /** True when a parcel lies inside the circuit or within `margin` parcels of it. */
@@ -65,10 +73,10 @@ export function insideCircuit(map, t, margin = 0) {
 import {streetPlan} from './town-streets.js';
 
 const TOLERANCE = 1.3, STAND_OFF = .14;
-/** The enclosed ground: the town mask with notches up to four parcels wide filled, never over water. */
 /** The ground the walls enclose, one byte a parcel: the town inside its ring street where it has one, else the built town closed up. Render-only. */
-export function enceinte(map) {
-  const { width: W, height: H, tiles } = map, mask = townMask(map), R = 2;
+export const enceinte = map => once(map, 'ground', mask => enclosed(map, mask));
+function enclosed(map, mask) {
+  const { width: W, height: H, tiles } = map, R = 2;
   const dry = i => tiles[i].terrain !== 'water';
   const grown = new Uint8Array(W * H), out = new Uint8Array(W * H);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -85,7 +93,7 @@ export function enceinte(map) {
   }
   // A planned town has a street running round inside its walls. Where the streets close a ring about the forum,
   // the ground inside the ring is the town, built on or not: the wall stands outside that street, as it did.
-  const street = i => tiles[i].road || tiles[i].building?.type === 'road', forum = tiles.findIndex(t => t.building?.progress === 100 && t.building.type === 'forum');
+  const street = i => isStreet(tiles[i]), forum = tiles.findIndex(t => t.building?.progress === 100 && t.building.type === 'forum');
   if (forum >= 0 && mask[forum]) {
     const outside = new Uint8Array(W * H), queue = [], enter = i => { if (!outside[i] && !street(i)) { outside[i] = 1; queue.push(i); } };
     for (let x = 0; x < W; x++) { enter(x); enter((H - 1) * W + x); } for (let y = 0; y < H; y++) { enter(y * W); enter(y * W + W - 1); }
@@ -211,8 +219,8 @@ export function townExtent(map, place) {
   return out;
 }
 /** Wall runs as { points, closed }: none where the town had no walls. */
-export function townWalls(map,place) {
-  if (UNWALLED.has(place)) return [];
+export const townWalls = (map, place) => UNWALLED.has(place) ? [] : once(map, `walls ${place}`, () => traced(map, place));
+function traced(map, place) {
   const { width: W, height: H, tiles } = map, mask = enceinte(map), out = new Map(), into = new Map(), key = (x, y) => y * (W + 1) + x;
   const edge = (x0, y0, x1, y1) => { const k = key(x0, y0); if (!out.has(k)) out.set(k, []); out.get(k).push([x1, y1]); into.set(key(x1, y1), (into.get(key(x1, y1)) ?? 0) + 1); };
   const wall = (x, y) => !(x >= 0 && y >= 0 && x < W && y < H) ? false : !mask[y * W + x] && tiles[y * W + x].terrain !== 'water';
@@ -258,7 +266,8 @@ function crossings(a, b, lines) {
  * on its two exposed sides). `towers: false` leaves them out, for a circuit known to have had none.
  * Every piece carries `turn`, the bearing of its face, so that gates and towers stand square to the wall.
  */
-export function wallPieces(map, { towers = true,place } = {}) {
+export const wallPieces = (map, { towers = true, place } = {}) => once(map, `pieces ${towers} ${place}`, () => pieced(map, towers, place));
+function pieced(map, towers, place) {
   const { width: W, height: H, tiles } = map, pieces = [], tile = (x, y) => x >= 0 && y >= 0 && x < W && y < H ? tiles[Math.floor(y) * W + Math.floor(x)] : null;
   const wet = (x, y) => (tile(x, y)?.terrain ?? 'water') === 'water', lines = streetPlan(map).lines;
   const tower = (x, y, turn) => { if (towers && !wet(x, y) && !pieces.some(p => p.kind !== 'wall' && Math.hypot(p.x - x, p.y - y) < 1.4)) pieces.push({ kind: 'tower', x, y, turn }); };

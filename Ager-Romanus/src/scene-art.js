@@ -75,14 +75,7 @@ const decoded=new Map();
 const quietLoader={load(url,done,_,failed,key){
  const cached=decoded.get(key)?.deref();
  if(cached){done(cached);return;}
- const image=new Image();image.fetchPriority='low';
- image.onload=async()=>{
-  image.onload=image.onerror=null;
-  const pixels=await textureImage(image);
-  if(typeof WeakRef==='function')decoded.set(key,new WeakRef(pixels));
-  done(pixels);
- };
- image.onerror=failed;image.src=url;
+ textureImage(url,'low').then(pixels=>{decoded.set(key,new WeakRef(pixels));done(pixels);},failed);
 }};
 export function createArtResources(quality,{onChange=()=>{},loadTextures=true,loader=null,culture='italic',ground=null,forge=null}={}){
  const geometries={},materials={},maps={},aoTextures={},errors=[];let disposed=false,loaded=0,pending=0;const jobs=[];

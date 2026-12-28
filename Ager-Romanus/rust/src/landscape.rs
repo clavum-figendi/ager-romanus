@@ -508,6 +508,8 @@ mod tests {
     }
 }
 
+#[path = "flora.rs"]
+mod flora;
 #[path = "country_scene.rs"]
 mod country_scene;
 

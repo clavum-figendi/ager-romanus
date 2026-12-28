@@ -3137,6 +3137,7 @@ const inquest = createInquest({
 });
 renderer.onInspect = inquest.inspect;
 
+let walkRead = 0;
 function updateWalk() {
   const at = walking() ? renderer.walkInfo?.() : null; inquest.track(at); if (!at) { stepAt = null; return; }
   if (rounds.active) {
@@ -3157,6 +3158,8 @@ function updateWalk() {
     return;
   }
   updateHouse(null); updateAudience(null);
+  // What stands about is looked for a few times a second, not for every picture.
+  const now = performance.now(); if (walkShown && now - walkRead < 120) return; walkRead = now;
   const door = at.raised ? null : doorBefore(world, BUILDINGS, at.x, at.z, at.heading);
   const hour = renderer.hourInfo?.(), moon = moonOf(world), night = !!hour?.night;
   // Standing before a public work built in this campaign, its inscription can be read, as on the stone.

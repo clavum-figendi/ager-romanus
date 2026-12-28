@@ -22,8 +22,8 @@ test('near vegetation replaces the atlas, releases buffers and regenerates the s
  update(camera);
  assert.equal(atlas.visible,false);
  const geometry=group.children[1].geometry;
- const {position,color,growth}=geometry.attributes;
- assert.equal(position.count,color.count);
+ const {position,dye,growth}=geometry.attributes;
+ assert.equal(position.count,dye.count);
  assert.equal(position.count,growth.count);
  assert.ok(position.array.every(Number.isFinite));
  assert.ok(geometry.index.array.every(i=>i<position.count));

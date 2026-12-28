@@ -211,3 +211,14 @@ export function roadFrame(plan,t){
   x.road_frame(t);
   return frame;
 }
+/**
+ * The trees, grasses, reeds and corn of a neighbourhood as the arrays of one mesh (rust/src/flora.rs), or null where nothing
+ * grows. `parcels` are rows of [id, x, z, kind], `trees` of [x, z, height, species, seed], `heights` those of the parcels' corners.
+ */
+export function growFlora({x,z,w,h},heights,parcels,trees,compact){
+ const c=core(),words=[x,z,w,h,parcels.length,trees.length,+compact,...heights,...parcels.flat(),...trees.flat()];
+ const place=c.flora_input(words.length);new Float32Array(c.memory.buffer,place,words.length).set(words);
+ const n=c.flora(),corners=c.flora_corners();if(!corners)return null;
+ const read=(part,Type,size)=>new Type(c.memory.buffer,c.flora_part(part),n*size).slice(),index=new Uint32Array(c.memory.buffer,c.flora_part(3),corners);
+ return {position:read(0,Float32Array,3),dye:read(1,Uint8Array,4),growth:read(2,Uint16Array,2),index:n>65535?index.slice():Uint16Array.from(index)};
+}

@@ -56,6 +56,14 @@ export function createWalk(host) {
     camera.updateProjectionMatrix();
   }
 
+  // Told anew for every few steps, day and order: the walker is asked for it with every picture.
+  const stood = { world: null, key: '', text: '' };
+  const standing = () => {
+    const w = host.world; if (!w) return '';
+    const key = `${w.day}/${w.journal?.length}/${Math.round(state.x * 5)}/${Math.round(state.z * 5)}`;
+    if (stood.world !== w || stood.key !== key) Object.assign(stood, { world: w, key, text: standingAt(w, host.definitions, state.x, state.z) });
+    return stood.text;
+  };
   const api = {
     camera, survey,
     get active() { return active; },
@@ -168,7 +176,7 @@ export function createWalk(host) {
     sight(reach) { return { x: state.x, z: state.z, dx: Math.sin(state.heading), dz: Math.cos(state.heading), reach }; },
     /** Where the walker stands, for the header, the sound and anything that wants to follow. */
     info() {
-      return { x: state.x, z: state.z, heading: state.heading, pitch: state.pitch, height: state.height, raised: state.height > EYE * 1.5, facing: facing(state.heading), place: host.world ? standingAt(host.world, host.definitions, state.x, state.z) : '', walking: state.moving };
+      return { x: state.x, z: state.z, heading: state.heading, pitch: state.pitch, height: state.height, raised: state.height > EYE * 1.5, facing: facing(state.heading), place: standing(), walking: state.moving };
     },
     /** One picture through the walker's eyes. Shadows are kept round the ground in front of him. */
     draw(options) {

@@ -289,10 +289,16 @@ export class Renderer{
   if(world?.battles)this.battlefield??=createBattlefield(this);
   const signature=sceneSignature(world,this.definitions),changed=signature!==this.signature||this.forceRebuild,start=performance.now();
   // While time runs, the town is drawn anew at most for a ninth of it: what changes meanwhile is shown together, a moment later.
-  this.stale=changed&&same&&!this.forceRebuild&&!this.paused&&!!this.landscape&&start<this.restUntil;
-  const rebuilding=changed&&!this.stale;
+  // And it is built beside the one on show, a little with every picture, and takes its place when all of it is there.
+  const live=same&&!this.forceRebuild&&!!this.landscape;
+  this.stale=changed&&live&&(!!this.renewing||!this.paused&&start<this.restUntil);
+  const rebuilding=changed&&!this.stale&&!live;
   let staged=false;
-  if(rebuilding){this.signature=signature;this.forceRebuild=false;staged=this.rebuild();const now=performance.now();this.restUntil=now+Math.min(2500,(now-start)*8);}else{this.activity?.setWorld?.(world,this.military);this.activity?.update(this.animationTime);this.life?.update(this.animationTime,world,this.hourLight?.night);}
+  if(changed&&!this.stale){this.signature=signature;this.forceRebuild=false;}
+  if(rebuilding){staged=this.rebuild();const now=performance.now();this.restUntil=now+Math.min(2500,(now-start)*8);}
+  else{
+   if(changed&&!this.stale)this.renew();
+   this.activity?.setWorld?.(world,this.military);this.activity?.update(this.animationTime);this.life?.update(this.animationTime,world,this.hourLight?.night);}
   const posts=signals(world);
   const relay=posts.length?posts.map(e=>e.data.tile).join(',')+':'+network(world).live.map(t=>t.id).join(','):'';
   const activityKey=`${patrol(world).join(",")}/${(world?.herds||[]).map(h=>`${h.species}:${Math.min(88,h.count)}`).join(',')}/${(world?.fires||[]).map(f=>f.tile+':'+f.intensity).join(',')}/${(world?.festivalUntil??0)>(world?.day??0)}/${this.military.key}/${relay}/${this.world?.map?happeningsKey(world,this.definitions):''}`;
@@ -391,7 +397,7 @@ export class Renderer{
   for(const part of [job.landscape,job.activity,job.country,job.life,job.lamps])part?.dispose();
  }
  /** Everything a town is drawn from, in small steps. Nothing of it touches the town on show until `rebuild` takes it over. */
- *buildTown(job,opening=false){
+ *buildTown(job,opening=false,beside=false){
   const {world,definitions}=job,culture=localCulture(world.geography),soil=localGround(world.geography);
   // A second campaign gets its own shade map, palette and model set.
   // Never paint on, or dispose, the town still visible behind the menu.
@@ -427,20 +433,47 @@ export class Renderer{
    job.activity=this.makeActivity(world,definitions,heights,cityPicture(world,definitions),job.detailedFigures,art,null,job.landscape.stalls);
    yield;
   }
+  if(beside){
+   yield;
+   job.landscape.updateView(this.eye,this.walk?.sight(this.pace.at.street),this.pace.at);
+   yield;
+   job.detailedFigures=this.closeFigures();
+   job.activity=this.makeActivity(world,definitions,heights,this.military,job.detailedFigures,art,this.held??null,job.landscape.stalls);
+   yield;
+  }
   return job;
  }
 
+ /** A running town that has changed is built anew in turns with play. What changes meanwhile is taken up by the next one. */
+ renew(){
+  const job=this.renewing={world:this.world,definitions:this.definitions,day:this.world.day},start=performance.now();
+  const current=()=>this.renewing===job&&this.world===job.world&&!this.destroyed&&!this.contextLost;
+  inTurns(this.buildTown(job,false,true),current).then(town=>{
+   if(!town||!current()){for(const part of [job.landscape,job.activity,job.lamps])part?.dispose();return;}
+   this.renewing=null;this.adopt(town);const now=performance.now();this.restUntil=now+Math.min(2500,(now-start)*2);
+   this.updateOverlay();this.updateMarkers();this.dirty=true;this.scheduleFrame();
+  },()=>{
+   // The town was changed under the builder's hands: once more, at one go.
+   if(current()){this.renewing=null;this.rebuild();this.dirty=true;this.scheduleFrame();}
+  });
+ }
+
  rebuild(){
-  if(this.landscape){this.scene.remove(this.landscape.group);this.retire(this.landscape);this.landscape=null;}
-  const {world,definitions,staging}=this;
+  const {world,definitions,staging}=this;this.renewing=null;
   const staged=!!(staging?.done&&staging.world===world&&staging.definitions===definitions&&staging.signature===this.signature);
   if(staged)this.staging=null;else if(staging?.world===world)this.cancelStage();
-  if(!world?.map){this.clearActivity();return false;}
-  const town=staged?staging:complete(this.buildTown({world,definitions}));
+  if(!world?.map){if(this.landscape){this.scene.remove(this.landscape.group);this.retire(this.landscape);this.landscape=null;}this.clearActivity();return false;}
+  this.adopt(staged?staging:complete(this.buildTown({world,definitions})));
+  return staged;
+ }
+ /** Puts a finished town in the place of the one on show. */
+ adopt(town){
+  const {world}=this;
+  if(this.landscape){this.scene.remove(this.landscape.group);this.retire(this.landscape);}
   // Tomorrow during the opening can change the people in the street
   // without changing a single building. The signature covers the terrain,
   // season and structures. Only the activity needs today's appointments.
-  if(staged&&town.day!==world.day){town.activity.dispose();town.activity=null;}
+  if(town.activity&&town.day!==world.day){town.activity.dispose();town.activity=null;}
   if(town.art!==this.art){this.art?.dispose();this.art=town.art;this.artReady=this.art.ready;}
   const {land,look}=town;this.land=land;this.heights=land.heights;this.look=look;this.landscape=town.landscape;
   // The place's own colours: soil, rock, water and leaf, and what its houses are built of.
@@ -458,7 +491,6 @@ export class Renderer{
    ({country:this.country,life:this.life,countryKey:this.countryKey}=town);this.countryArt=this.art;this.scene.add(this.country.group);
   }
   this.rebuildActivity(town);
-  return staged;
  }
  /** Sun and sky follow the season and the day's weather: a high white summer sun, a low pale winter one, grey light under rain. */
  applyLight(){

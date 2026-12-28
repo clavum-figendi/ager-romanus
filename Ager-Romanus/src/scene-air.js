@@ -401,7 +401,9 @@ export function createAir(renderer) {
   // measurements and `wide` the neighbourhood in little; `live` one picture with everything that moves, `coarse` one of a
   // view that is swung round too fast to be laid out of the kept one.
   const sun = target(1), movers = target(1), frame = target(1, { type }), still = target(1, { type }), wide = target(1, { type }), live = target(1, { type }), coarse = target(1, { type });
-  let lit = flat(), nextLit = flat(), shownMap = new THREE.FramebufferTexture(1, 1);
+  // The canvas has no alpha, and WebGL copies it only into a picture that has none either.
+  const screenMap = (w, h) => Object.assign(new THREE.FramebufferTexture(w, h), { format: THREE.RGBFormat, internalFormat: 'RGB8' });
+  let lit = flat(), nextLit = flat(), shownMap = screenMap(1, 1);
   /**
    * Gives a target its size and its storage at once. A depth texture that a shader reads before its target exists gets storage
    * of its own, of the old size, and the target is then never complete: the town is missing from the picture.
@@ -701,7 +703,7 @@ export function createAir(renderer) {
       const calm = type === THREE.HalfFloatType && paced && resting && served && lively && !(uniforms.wet.value > 0 && host.span < 30); if (!calm || done) shownAt = -Infinity;
       if (calm) {
         if (now - shownAt > FRESH) {
-          if (shownMap.image.width !== w || shownMap.image.height !== h) { shownMap.dispose(); shownMap = new THREE.FramebufferTexture(w, h); uniforms.shownMap.value = shownMap; }
+          if (shownMap.image.width !== w || shownMap.image.height !== h) { shownMap.dispose(); shownMap = screenMap(w, h); uniforms.shownMap.value = shownMap; }
           uniforms.moverBias.value = 0; uniforms.shown.value = -1; uniforms.toKept.value.copy(kept.to); present(); from(camera, live); uniforms.stretched.value = 0; fullScreen(material, camera); renderer.copyFramebufferToTexture(shownMap); shownAt = now;
         }
         uniforms.shown.value = 1;
