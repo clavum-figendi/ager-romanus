@@ -1,8 +1,8 @@
 // The page “Your position”, and the small “?” that explains one thing where it stands. Both only read: what may be done is
 // asked of the same checks that would refuse it.
 import { lower } from './kernel.js';
-import { tally } from './number-words.js';
-import { escapeHTML as e, number as n } from './view.js';
+
+import { escapeHTML as e } from './view.js';
 import { date, fold, inDays, mark, none, order, line, person, section, why } from './polity-ui-kit.js';
 import { nameOf, officeDef, personOf, theTitle, titleOf, you } from './polity/state.js';
 import { among, changed, dangers, falling, mandate, own, paths, standing, steps, town, who } from './polity/position.js';

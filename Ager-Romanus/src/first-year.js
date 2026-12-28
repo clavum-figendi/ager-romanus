@@ -13,8 +13,10 @@ import { RADIUS } from './settlement-catalog.js';
 import { harvestDay } from './polity/fields.js';
 import { openDecrees } from './polity/decrees.js';
 import { eligible, nextPoll, runners } from './polity/government.js';
+import { suggested } from './polity/position.js';
+import { PURPOSES } from './polity/purposes.js';
 import { isYours, openCases, view } from './polity/desk.js';
-import { HOUSE, affairs, personOf, rights, titleIn, you } from './polity/state.js';
+import { HOUSE, affairs, nameOf, personOf, rights, titleIn, you } from './polity/state.js';
 
 const orders = (w, type, test = () => true) => w.journal.filter(j => j.command?.type === type && test(j.command)).length;
 const plural = (n, one, many = `${one}s`) => `${n.toLocaleString('en')} ${n === 1 ? one : many}`;
@@ -61,16 +63,21 @@ const wellSite = w => serviceSites(w, 'well', RADIUS.water, ['well', 'cistern'])
 /** The mark left when a page or a view is opened during a chapter: a look given earlier, unprompted, is not the lesson. */
 export const sight = (chapter, kind, key) => `${chapter}/${kind}:${key}`;
 // A step is something to be read where it stands (`see`), a page to open and read (`page`), a view to open (`look`), an order to
-// give (`order`) or time to let pass (`time`). `target`: where on the page it is to be pressed, the nearest first.
+// give (`order`) or time to let pass (`time`). `target`: where on the page it is to be pressed, the nearest first, or a function of
+// the world that says so.
 const see = (id, text, target) => ({ id, kind: 'see', target, text: () => text, done: (w, seen) => seen.has(`step:${id}`) });
 const look = (chapter, kind, key, text, label, target = []) => ({ id: `look-${key.replace(':', '-')}`, kind: 'look', [kind]: key, label, target, text: () => text, done: (w, seen) => seen.has(sight(chapter, kind, key)) });
 /** A page to open and to read: `text` leads there, `here` says on the page what is to be seen on it, and the player goes on when he has seen it. */
 const page = (key, text, here, label, target = []) => ({ id: `page-${key}`, kind: 'page', panel: key, label, target, text: () => text, here, done: (w, seen) => seen.has(`step:page-${key}`) });
-const motionOf = w => w.constitution.motions.find(m => m.proposer === you(w) || m.asked === you(w)) ?? null;
+/** Where the light of a step may lie, the nearest first. */
+export const targetsOf = (w, { target = [] }) => typeof target === 'function' ? target(w) : target;
+const motionOf = (w, test = () => true) => w.constitution.motions.find(m => (m.proposer === you(w) || m.asked === you(w)) && test(m.terms)) ?? null;
 /** What you ordered on a full day is set down for the next free one: it is not done before that day has come. */
 const setDown = (w, ...types) => w.agenda.some(a => a.person === you(w) && a.order && (!types.length || types.includes(a.order.type)));
 const done = (w, type, test) => orders(w, type, test) > 0 && !setDown(w, type);
 const brought = w => !!motionOf(w) || setDown(w, 'polity.propose', 'polity.ask');
+/** A work that the council is to pay for: whether a proposal is one, and the one that the town needs most among those you may bring or ask for. */
+const isWork = c => PURPOSES[c.purpose]?.affair === 'works', workWanted = w => suggested(w).find(o => isWork(o.command)) ?? null;
 const maySpeakUp = w => personOf(w, you(w))?.roles.includes('council') || Object.keys(affairs(w)).some(a => rights(w, you(w), a).propose);
 const votes = w => !!nextPoll(w), mine = w => votes(w) && runners(w, nextPoll(w).office).some(p => p.household === HOUSE);
 const yours = w => openCases(w).filter(c => isYours(w, c)).sort((a, b) => a.due - b.due)[0] ?? null;
@@ -82,7 +89,7 @@ export const CHAPTERS = Object.freeze([
     source: 'Handbook on Electioneering, ascribed to Quintus Cicero, 34–35, on morning callers.',
     steps: [
       see('signs', 'The chest and the store belong to the town, the purse to your family. Point at any sign, or press it, and it explains itself.', ['.ledger']),
-      { id: 'answer', kind: 'order', act: 'coram', label: 'Let him in', target: ['.coram-answers', '#talk-card .pl-choices', '#modal[data-panel="desk"] .pl-card .pl-choices', '#knock:not([hidden])', '.matter.mine'], text: w => { const c = yours(w); return c ? `“${view(w, c).title}”. The signs beside each answer say what it costs, whom it pleases and whom it angers. Choose one.` : 'Nobody is waiting. Let the days pass until somebody knocks.'; }, idle: w => !yours(w), done: w => orders(w, 'polity.case', c => c.way !== 'go') + orders(w, 'decide') > 0 },
+      { id: 'answer', kind: 'order', act: 'coram', label: 'Let him in', target: w => ['.coram-answers', '#talk-card .pl-choices', '#modal[data-panel="desk"] .pl-card .pl-choices', `#knock:not([hidden])[data-case="${yours(w)?.id}"]`, `.matter[data-matter="${yours(w)?.id}"]`], text: w => { const c = yours(w); return c ? `“${view(w, c).title}”. The signs beside each answer say what it costs, whom it pleases and whom it angers. Choose one.` : 'Nobody is waiting. Let the days pass until somebody knocks.'; }, idle: w => !yours(w), done: w => orders(w, 'polity.case', c => c.way !== 'go') + orders(w, 'decide') > 0 },
     ],
   },
   {
@@ -105,7 +112,7 @@ export const CHAPTERS = Object.freeze([
     lesson: 'Nobody decides here alone. Every proposal shows who brings it, who is for it and who against it. Whoever brings yours for you has a good turn to ask.',
     source: 'Charter of Urso, chapters 97 to 100 and 129–130, on decrees and quorums; the contract of Puteoli of 105. How Cosa voted is not recorded.',
     steps: [
-      page('groups', 'What pleases one part of the town angers another. See who there is.', 'Green lines join those who want the same, red ones those who want the opposite. Point at a group to see what it wants and whom it listens to.', 'See the groups', ['.group-ring']),
+      page('groups', 'What pleases one part of the town angers another. See who there is.', 'Green lines join those who want the same, red ones those who want the opposite. Point at a group, or press it, to see what it wants and whom it listens to.', 'See the groups', ['.group-ring']),
       { id: 'propose', kind: 'order', panel: 'government', types: ['polity.propose', 'polity.ask'], label: 'Bring what the town needs', target: ['#modal[data-panel="government"] .pl-choices'], skip: w => !maySpeakUp(w), text: w => setDown(w, 'polity.propose', 'polity.ask') ? 'Today is full. It is brought tomorrow.' : 'Bring something that the town needs. The bar shows who is for it and who against it.', done: w => done(w, 'polity.propose') || done(w, 'polity.ask') },
       { id: 'talk', kind: 'order', panel: 'government', types: ['polity.persuade'], label: 'Speak with somebody', follows: true, target: ['#modal[data-panel="government"] .motion details[open] .pl-people', '#modal[data-panel="government"] .motion details > summary'], skip: w => !maySpeakUp(w) || !brought(w), text: () => 'Before they vote, speak with somebody who is undecided.', done: w => done(w, 'polity.persuade') },
       { id: 'vote', kind: 'time', follows: true, skip: w => !maySpeakUp(w), text: w => brought(w) ? 'They vote on the next day fit for business. Let the days pass.' : 'It is settled.', done: w => !brought(w) },
@@ -134,6 +141,8 @@ export const CHAPTERS = Object.freeze([
     lesson: 'The town has no builders. It lets its works by contract: half the price at once, half when the work is approved.',
     source: 'The wall contract of Puteoli, 105 BCE (CIL X 1781): sureties, half in advance, half on approval by twenty former magistrates on oath.',
     steps: [
+      { id: 'work', kind: 'order', panel: 'government', types: ['polity.propose', 'polity.ask'], label: 'See what is needed', target: w => [`#modal[data-panel="government"] .pl-choices [data-order*='"purpose":"${workWanted(w)?.command.purpose}"']`], skip: w => !maySpeakUp(w) || !workWanted(w) || rights(w, you(w), 'works').carry && !!openDecrees(w, 'works', 'water').length, text: w => { const by = workWanted(w)?.command.person; return setDown(w, 'polity.propose', 'polity.ask') ? 'Today is full. It is brought tomorrow.' : by ? `You do not let works yourself. Ask ${nameOf(w, by)} for what the town needs.` : 'The council must first vote the money. Bring the work that the town needs.'; }, done: w => done(w, 'polity.propose', isWork) || done(w, 'polity.ask', isWork) },
+      { id: 'work-vote', kind: 'time', follows: true, text: () => 'They vote on the next day fit for business. Let the days pass.', done: w => !motionOf(w, isWork) && !setDown(w, 'polity.propose', 'polity.ask') },
       { id: 'site', kind: 'order', tool: 'well', site: wellSite, label: 'Show me where', skip: w => !rights(w, you(w), 'works').carry || !openDecrees(w, 'works', 'water').length, text: (w, site) => site ? `Water has been voted. On the marked ground a well would serve ${plural(site.homes, 'house')} that none reaches today.` : 'Water has been voted. Choose public ground near houses for a well.', done: w => orders(w, 'build') > 0 || w.constitution.contracts.some(x => x.by === you(w)) },
       { id: 'bids', kind: 'order', act: 'coram', label: 'See the bids', skip: w => !w.constitution.contracts.some(x => x.by === you(w)) && !bids(w), text: w => bids(w) ? 'The bids are in. Compare the prices and the builders, and choose one.' : 'A crier calls for bids. They are opened on a market day.', idle: w => !bids(w), done: w => w.constitution.contracts.some(x => x.man) },
       look('works', 'overlay', 'thirsty', 'A lens over the town shows what you cannot see from above. This one shows who lacks water.', 'Look through the lens', ['#lens-list:not([hidden]) [data-overlay="thirsty"]', '#lens-toggle']),

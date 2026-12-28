@@ -106,7 +106,7 @@ import { canUndoRoad, planRoad } from './construction-planner.js';
 import { RoadInput } from './road-input.js';
 import { thanks } from './plans-ui.js';
 import { worksImpact, isServiceWork, roadBenefit, siteCheck, firstSite, WorksPlacement, WORKS_COLORS } from './works-impact.js';
-import { PARTS_OF_PAGE, newGuide, currentStep, markedGround, opened, recordSteps, sight, tomorrow } from './first-year.js';
+import { PARTS_OF_PAGE, newGuide, currentStep, markedGround, opened, recordSteps, sight, targetsOf, tomorrow } from './first-year.js';
 import { Spotlight } from './spotlight.js';
 import { guideCard, guideStrip, yearPanel, yearVerdict, stakesLines } from './first-year-ui.js';
 import { pickTile as canvasPick } from './renderer.js';
@@ -792,9 +792,9 @@ function cancelRoadPlan() {
 renderBuildTray();
 // Advice and messages stand below the goals card, however tall it is, and beside the rail, however long its words are.
 {
-  const goals = $('#goals-card'), knock = $('#knock'), rail = $('.rail'), root = document.documentElement.style;
-  const hang = new ResizeObserver(() => { const own = goals.offsetHeight; root.setProperty('--goals-own', `${Math.ceil(own)}px`); root.setProperty('--goals-h', `${Math.ceil(own + (knock.offsetHeight && knock.offsetHeight + 10))}px`); if (rail.offsetHeight > rail.offsetWidth) root.setProperty('--rail', `${rail.offsetWidth}px`); });
-  hang.observe(goals); hang.observe(knock); hang.observe(rail);
+  const goals = $('#goals-card'), knock = $('#knock'), rail = $('.rail'), guide = $('#guide'), root = document.documentElement.style;
+  const hang = new ResizeObserver(() => { const own = goals.offsetHeight; root.setProperty('--guide-h', `${guide.offsetHeight}px`); root.setProperty('--goals-own', `${Math.ceil(own)}px`); root.setProperty('--goals-h', `${Math.ceil(own + (knock.offsetHeight && knock.offsetHeight + 10))}px`); if (rail.offsetHeight > rail.offsetWidth) root.setProperty('--rail', `${rail.offsetWidth}px`); });
+  for (const el of [goals, knock, rail, guide]) hang.observe(el);
 }
 const minimap = new CityMinimap($('#city-minimap'), { getWorld: () => world, focus: id => { if (!started) return; clearTool(); setViewLevel('city'); renderer.focusTile?.(id); selectTile(id); }, pan: id => { if (started) renderer.focusTile?.(id); } });
 roadInput = new RoadInput(renderer.canvas, {
@@ -1401,7 +1401,7 @@ const guidePicture = (tool, panel, glyph) => tool && BUILDINGS[tool] && tool !==
 function guideRecord() { return started && !remote.view && !lessonOf(world) ? progress.guides[campaignKey(world)] ?? null : null; }
 function guided() { const g = guideRecord(); return !!g && !g.ended && settings.guide !== false; }
 let guideAt = { key: null, now: null };
-const spotlight = new Spotlight();
+const spotlight = new Spotlight(() => !!guideRecord()?.folded || !!$('#answer-card') || battleLive() || walking() && guideNow()?.step.view === 'walk');
 /** The open step. Read once for each state of the campaign: every gate asks for it. */
 function guideNow() {
   if (!guided()) return null;
@@ -1480,9 +1480,8 @@ function followGuide() {
 const guideState = ({ step }) => ({ ground: markedGround(world, step), speaker: steward(world), paused, sleep: tomorrow(world, step, freeParts), idle: !!step.idle?.(world) });
 /** The way to a step from wherever one is: what it asks for if it is on the page, else the tab, the rail, or the guide's own button. */
 function lightStep(now) {
-  const { step } = now, sleep = tomorrow(world, step, freeParts), waits = sleep || step.kind === 'time' || step.idle?.(world), hub = step.panel && Object.keys(hubs()).find(h => hubs()[h][1].some(([k]) => k === step.panel)), g = guideRecord();
-  if (g.folded || walking() && step.view === 'walk' || $('#answer-card') || battleLive()) { spotlight.point([]); return; }
-  spotlight.point(waits ? [sleep ? '#guide-strip [data-clock="next"]' : '#guide-strip .fy-go', '#guide .fy-go'] : [...step.target ?? [], ...(step.panel ? [`#modal:not([data-panel="${step.panel}"]) #hub-tabs [data-panel="${step.panel}"]`, `#modal:not([data-panel="${step.panel}"]) #guide-strip .fy-go`, ...(panel ? [] : [`.rail [data-hub="${hub}"]`, `.rail [data-panel="${step.panel}"]`])] : ['#guide-strip .fy-go']), '#guide .fy-go'], `${campaignGeneration}/${now.chapter.id}/${step.id}/${panel}/${!!waits}`);
+  const { step } = now, sleep = tomorrow(world, step, freeParts), waits = sleep || step.kind === 'time' || step.idle?.(world), hub = step.panel && Object.keys(hubs()).find(h => hubs()[h][1].some(([k]) => k === step.panel));
+  spotlight.point(waits ? [sleep ? '#guide-strip [data-clock="next"]' : '#guide-strip .fy-go', '#guide .fy-go'] : [...targetsOf(world, step), ...(step.panel ? [`#modal:not([data-panel="${step.panel}"]) #hub-tabs [data-panel="${step.panel}"]`, `#modal:not([data-panel="${step.panel}"]) #guide-strip .fy-go`, ...(panel ? [] : [`.rail [data-hub="${hub}"]`, `.rail [data-panel="${step.panel}"]`])] : ['#guide-strip .fy-go']), '#guide .fy-go'], `${campaignGeneration}/${now.chapter.id}/${step.id}/${panel}/${!!waits}`);
 }
 /** Which parts of the page the course has opened. Everything, where nobody is being taught. */
 const partOpen = key => { const set = guided() ? opened(guideRecord(), guideNow()) : null; return !set || !PARTS_OF_PAGE.includes(key) || set.has(key); };
@@ -2568,13 +2567,13 @@ function renderGuideStrip() {
 let unfolded = '';
 /** What a step asks for may lie far down the page, or in a fold of it: the page opens on it, once. */
 function unfoldStep(step) {
-  const find = () => step.panel === panel && (step.target ?? []).map(s => $(s)).find(Boolean), el = unfolded !== step.id && find(); if (!el) return;
+  const find = () => step.panel === panel && targetsOf(world, step).map(s => $(s)).find(Boolean), el = unfolded !== step.id && find(); if (!el) return;
   unfolded = step.id; for (let d = el.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
   // The signs beside the answers come in a moment later and make the page longer: it is looked at again, unless the reader has moved it himself.
   const began = performance.now(); let looks = 4;
   requestAnimationFrame(function bring() {
     const it = find(), box = it?.getBoundingClientRect(), page = $('#modal-body').getBoundingClientRect(); if (!box || movedPage > began) return;
-    if (box.top < page.top || box.bottom > page.bottom - 24) it.scrollIntoView({ block: 'center' });
+    if (box.top < page.top || box.bottom > page.bottom - 24) it.scrollIntoView({ block: box.height > page.height ? 'start' : 'center' });
     if (--looks) setTimeout(bring, 400);
   });
 }

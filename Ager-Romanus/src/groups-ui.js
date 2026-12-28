@@ -3,7 +3,7 @@
 import { escapeHTML as e } from './view.js';
 import { ico } from './icons.js';
 import { tally } from './number-words.js';
-import { agreement, groupsOf, groupTag, link, personTag, purposeTag, wishes } from './about.js';
+import { agreement, groupsOf, link, personTag, purposeTag, wishes } from './about.js';
 import { GROUPS } from './signs.js';
 import { feeling } from './polity/people.js';
 

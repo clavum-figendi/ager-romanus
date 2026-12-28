@@ -15,6 +15,7 @@ import { PURPOSES } from '../src/polity/purposes.js';
 import { eligible, nextPoll } from '../src/polity/government.js';
 import { agents, freeParts, isYours, openCases, view } from '../src/polity/desk.js';
 import { inquestView } from '../src/polity/inquest.js';
+import { suggested } from '../src/polity/position.js';
 import { rulings } from '../src/grain-case.js';
 import { HOUSE, personOf, you } from '../src/polity/state.js';
 
@@ -28,6 +29,7 @@ const DO = {
   talk: w => w.constitution.motions.flatMap(m => w.people.map(p => ({ type: 'polity.persuade', motion: m.id, person: p.id, how: 'reason', against: false }))),
   write: w => [{ type: 'polity.estate', act: 'use', what: 'grain:hold', person: '' }],
   measure: w => { const { round, file, clues } = inquestView(w); return clues.size ? [{ type: 'polity.inquest', file: round, act: 'judge', index: file.cause, amount: file.size * 16, ruling: Object.keys(rulings[file.cause])[0] }] : [{ type: 'polity.inquest', file: round, act: 'read', index: file.cause }]; },
+  work: w => suggested(w).map(o => o.command).filter(c => PURPOSES[c.purpose].affair === 'works'),
   bids: w => openCases(w).filter(c => c.kind === 'letting' && isYours(w, c)).flatMap(c => view(w, c).options.map(o => ({ type: 'polity.case', case: c.id, way: 'decide', option: o.id, person: '' }))),
   learn: w => w.neighbors.map((_, i) => ({ type: 'polity.neighbour', neighbor: i, act: 'learn' })).concat(w.neighbors.map((_, i) => ({ type: 'polity.neighbour', neighbor: i, act: 'back' }))),
   stand: w => Object.keys(w.constitution.offices).filter(o => eligible(w, personOf(w, you(w)), o)).concat(nextPoll(w)?.office ?? []).flatMap(office => [you(w), ''].map(person => ({ type: 'polity.stand', office, person: person || 'nobody' }))),

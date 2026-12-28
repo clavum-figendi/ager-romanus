@@ -8,6 +8,12 @@ For whoever changes the game next. What the player sees is in the [README](../RE
 |---|---|
 | `src/sim.js` | The rules’ front door: `createWorld`, `command`, `advance`, `saveWorld`, `stateHash` |
 | `src/polity/` | Government and people. `matters*.js` what comes before you, `desk.js` how it is answered, `government.js` and `decrees.js` who decides, `boldness.js` and `iudicium.js` acting alone and answering for it, `hearing*.js` private disputes, `seal*.js` bargains, `walkabout.js` the forum before a vote |
+| `src/outcome.js`, `src/prospect.js` | What an order would do, tried in copies of the town; who would vote how. Nothing is moved, and nothing told that the player cannot know |
+| `src/signs.js`, `src/outcome-ui.js`, `src/about.js`, `src/about-ui.js` | One sign for each thing that an answer can move, the row of signs beside an answer, and the card behind every sign, name and measure |
+| `src/first-year.js`, `src/first-year-ui.js`, `src/spotlight.js` | The one course through the game: eleven chapters, what is lit in each step, and when it counts as done |
+| `src/traces.js`, `src/traces-ui.js` | What the player has left behind: one list for map, street, pages and the end of the year |
+| `src/surety.js`, `src/recorded.js` | How firmly a thing is known, as a disc; which people and families are on record |
+| `src/music-plan.js`, `src/recorded-score.js` | Which pieces belong to which town and kind of place; two players that fade into each other |
 | `src/boards/` | Three board games: rules and opponents, without a page |
 | `src/coram.js`, `src/stage/` | Scenes face to face: sets, people, bodies, light |
 | `src/scene-*.js`, `src/land*.js` | The town and its country |
@@ -29,9 +35,12 @@ For whoever changes the game next. What the player sees is in the [README](../RE
 **The pages**
 
 * A button that cannot be pressed says why and whom to ask: `order` in `polity-ui-kit.js`, or `${shut(w, command)}` from `ask-instead.js`. Never a bare `disabled`.
+* An answer shows its price and what comes of it before it is pressed. `order` puts the signs there by itself: a new figure needs a line in `figures` (`outcome.js`) and a sign in `signs.js`, and is then told everywhere. Draw a thing with its own sign and no other.
+* Whatever can be asked about carries `data-about="kind:id"`, and `about.js` answers. A card may hold further signs.
+* A step of the course points at something real (`target`) and is done when the town shows it (`done`), never by a press alone. A target in a folded part is unfolded by the course.
 * A matter is answered in one way, wherever you meet it: on the map, face to face, at the desk or on foot, the same order goes to the rules (`tools.hear`, `polity.case`).
 * Everything can be read and pressed on a phone, upright or on its side: 44 pixels to press, no page wider than the screen.
-* Keep a sentence in one piece of text. Dictionaries are looked up by whole sentences, with `{0}` for what changes, at the moment of display (`localization.js`).
+* Keep a sentence in one piece of text. Dictionaries are looked up by whole sentences, with `{0}` for what changes, at the moment of display (`localization.js`). An office, a group or a list of names is found in either case and with its holder’s name behind it, so that “the quaestor” needs one message.
 
 **The picture**
 
@@ -39,8 +48,12 @@ For whoever changes the game next. What the player sees is in the [README](../RE
 
 **Texts**
 
-* Say plainly what is known, what is guessed and what is invented. Sources are ancient authors in public-domain translations or works named in the audit.
-* Plain sentences, no scores in people’s mouths, dates that a traveller could have carried.
+* What is known, guessed or invented is told by the disc (`basis(note)`, `disc(kind)`), never by a sentence on the page. The note stands in the card behind it. Sources are ancient authors in public-domain translations or works named in the audit.
+* Plain sentences that can be understood where they stand, no scores in people’s mouths, dates that a traveller could have carried.
+
+**The music**
+
+* A place asks for a kind (`street`, `house`, `forum` …), never for a piece: `sound.setMusic(scene, town)`. A new town needs its people and four pieces of its own in `TOWNS`; a new kind of place a list in `PLACES`. A piece goes on where it was left when the player comes back.
 
 ## Checks
 

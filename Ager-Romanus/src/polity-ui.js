@@ -24,11 +24,12 @@ import { whereabouts } from './view.js';
 import { AFFAIRS, AFFAIR_NAMES, HOUSE, affairIn, affairs, bodyDef, councilId, dutiesNow, holdersOf, inTown, isOffice, nameIn, nameOf, officeDef, officesOf, personOf, phaseOf, placeIn, recordOf, rights, table, theTitle, titleIn, titleOf, voters, yearNow, you, yourOffices } from './polity/state.js';
 import { INTERESTS, KINDS, ageOf, debtsOf, feeling, hasYourWord, standingWord, tie } from './polity/people.js';
 import { PURPOSES } from './polity/purposes.js';
-import { alreadyPut, left, opinion, wayToPut } from './polity/decrees.js';
+import { alreadyPut, left, opinion } from './polity/decrees.js';
 import { PROFESSED, eligible, yourCandidate, mateOf, nextPoll, outlook, prospects, units, waitsForYou, why } from './polity/government.js';
+import { suggested } from './polity/position.js';
 import { plans } from './plans-ui.js';
-import { atHome, worthGoing, PARTS, agents, isYours, mayspeak, openCases, partsWord, taken, view } from './polity/desk.js';
-import { KINDS as FARMS, reaping, reportOn, visitParts, wanted } from './polity/country.js';
+import { atHome, worthGoing, PARTS, agents, isYours, mayspeak, openCases, taken, view } from './polity/desk.js';
+import { KINDS as FARMS, reaping, reportOn, wanted } from './polity/country.js';
 import { untilHarvest } from './polity/fields.js';
 import { openContracts, thing } from './polity/contracts.js';
 import { STAGES, causeWord } from './polity/unrest.js';
@@ -39,7 +40,7 @@ import { income } from './polity/revenue.js';
 import { overseer, regardWord, talk, yieldOf } from './polity/regard.js';
 import { MOOD, TERMS, countOpen, jobOf, rodHolder, taxOf, valueOf } from './polity/familia.js';
 import { FAMINE, FATES, mayGoOn } from './polity/fates.js';
-import { deedsIn, knownFor, leaving, likelyNext, monthlyLines, purse } from './polity/index.js';
+import { deedsIn, knownFor, leaving, monthlyLines, purse } from './polity/index.js';
 import { KNOWN } from './polity/renown.js';
 import { breadAnswers, reckoning } from './polity/bread.js';
 import { reasonsFor } from './polity/reasons.js';
@@ -214,7 +215,7 @@ function officeRow(w, id) {
   return `<li><div>${line(`office:${id}`, `<strong>${e(titleOf(w, id))}</strong>`)}${other} ${mark(o.evidence, w)}</div>${list.length ? list.map(h => `<p>${person(w, h.holder)}${h.until ? ` <small>until ${date(w, h.until)}</small>` : ''}${h.acts.length ? ` <small>· has done: ${e(deedsIn(w, h.acts).join(', '))}</small>` : h.aims.length && h.holder !== you(w) ? ` <small>· plans: ${e(h.aims.map(a => lower(PURPOSES[a].name)).join(', '))}</small>` : ''}</p>`).join('') : '<p><i>Empty</i></p>'}<small>${{ election: 'Elected', meeting: 'Chosen at the meeting', appointment: 'Appointed', commission: 'Sent by commission', hire: 'Hired' }[o.filledBy] ?? 'Chosen'}${o.term.kind === 'years' ? `, for ${o.term.years === 1 ? 'a year' : `${tally(o.term.years, 'years')}`}` : o.term.kind === 'every' ? `, every ${tally(o.term.years, 'years')}` : ''}.${o.requires.length ? ` Only after ${o.requires.map(r => e(titleIn(w, r))).join(' and ')}.` : ''}</small></li>`;
 }
 /** What the count in ten groups rests on. */
-const VOTING = basis('No source says how these towns voted under the Republic. Ten groups are assumed. Malaca, a later town, voted by groups in an order drawn by lot (chapters 52 to 57).', 'inferred');
+const VOTING = basis('No source says how these towns voted under the Republic. Ten groups are assumed. At Malaca, a later town, the groups voted at once and were read out in an order drawn by lot (charter, chapters 55 to 57).', 'inferred');
 /** The last vote in which your house stood, or the last of any: the one the herald reads. */
 const pollToRead = w => { const all = w.constitution.polls.filter(r => r.read?.length); return all.findLast(r => r.order.some(o => personOf(w, o.person)?.household === HOUSE)) ?? all.at(-1) ?? null; };
 /** Steps of the reading: one for each group, then the declaration. */
@@ -253,13 +254,6 @@ function repute(w) {
   const { now, was, went } = w.constitution.regard, list = talk(w);
   return section('What is said of the town', `<p><strong>${regardWord(now)}.</strong> ${ask('bar:regard', 'what is said of the town')} ${Math.abs(now - was) < 3 ? 'It is as it was at the new year.' : now > was ? 'More good is said than at the new year.' : 'Less good is said than at the new year.'}${went ? ` ${counted(went, 'person has', 'people have')} left since.` : ''}</p>
     <ul class="pl-list pl-talk">${list.map((t, i) => `<li><span class="pl-meter"><strong>${line(`bar:talk-${t.id}`, e(t.name))}</strong><meter min="0" max="100" low="45" high="70" optimum="100" value="${t.value}" aria-label="${e(t.name)}: ${t.value} of 100"></meter></span><small>${e(t.text)}</small>${t.purpose && t.value < 75 && i < 4 ? `<button type="button" class="secondary" data-panel="government" data-purpose-go="${t.purpose}">${e(PURPOSES[t.purpose].name)}</button>` : ''}</li>`).join('')}</ul>`, 'Families come to a town of good name and leave a bad one. The worst of the great needs counts for a third of it.');
-}
-/** Up to three things that the town needs most, each with one button: you bring it, or you ask somebody who may. */
-export function suggested(w) {
-  return Object.entries(PURPOSES).filter(([id, p]) => affairs(w)[p.affair].decide.length && !alreadyPut(w, id) && p.need(w) > 0).map(([id, p]) => ({ id, p, own: !!rights(w, you(w), p.affair).propose, need: p.need(w) })).sort((a, b) => b.own - a.own || b.need - a.need || a.id.localeCompare(b.id)).flatMap(({ id, p, own }) => {
-    const terms = { purpose: id, budget: p.budget, limit: p.grain, fund: 'public' }, way = wayToPut(w, { ...terms, days: p.days });
-    return way.self ? [{ command: { type: 'polity.propose', ...terms }, label: `Bring it: ${lower(p.name)}` }] : way.through ? [{ command: { type: 'polity.ask', ...terms, person: way.through.id }, label: `Ask ${way.through.name}: ${lower(p.name)}` }] : [];
-  }).slice(0, 3);
 }
 function governmentPanel(w, state) {
   const rec = recordOf(w), g = w.constitution, phase = phaseOf(w), open = g.decrees.filter(d => !d.closed), waiting = g.requests.filter(r => r.answer === null), last = g.changes.at(-1);

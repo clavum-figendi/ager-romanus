@@ -29,12 +29,12 @@ export function marketLink(w) {
   return `<button class="market-call" data-action="under-seal">${ico('amphora',22)}${phaseLabel[v.phase]} <span>›</span></button>`;
 }
 
-/** The Day and the opening page share a way in. */
-export function invitation(w, brief = false) {
+/** The way in from the page of the day. */
+export function invitation(w) {
   if (lessonOf(w)) return '';
   const v = sealView(w);
   if (!v) return '';
-  return `<button type="button" class="seal-invite" ${brief ? 'data-invite' : 'data-action="under-seal"'}>
+  return `<button type="button" class="seal-invite" data-action="under-seal">
     ${seal(v.good)}<span><small>${phaseLabel[v.phase]} · ${e(v.name)}</small>
     <strong>${e(v.title)}</strong></span><i aria-hidden="true">›</i></button>`;
 }

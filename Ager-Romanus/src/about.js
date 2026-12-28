@@ -2,13 +2,13 @@
 // one card, wherever it is met, and what a card names can be opened from it in turn. It reads the town and changes nothing.
 // What holds for every town is in polity/entries.js; what is counted here is counted from the campaign.
 import { tally } from './number-words.js';
-import { lower, upper } from './kernel.js';
+import { upper } from './kernel.js';
 import { escapeHTML as e, number as n } from './view.js';
 import { ico } from './icons.js';
 import { date, mark } from './polity-ui-kit.js';
 import { faceHTML } from './face-picture.js';
-import { AFFAIRS, HOUSE, affairIn, affairs, holdersOf, inTown, isOffice, nameOf, officesOf, personOf, purse, rights, titleIn, you } from './polity/state.js';
-import { INTERESTS, KINDS, ageOf, debtsOf, feeling, standingWord, tie } from './polity/people.js';
+import { AFFAIRS, HOUSE, affairIn, affairs, holdersOf, isOffice, officesOf, personOf, purse, titleIn, you } from './polity/state.js';
+import { KINDS, ageOf, debtsOf, feeling, standingWord, tie } from './polity/people.js';
 import { PURPOSES } from './polity/purposes.js';
 import { jobOf } from './polity/familia.js';
 import { reasonsFor } from './polity/reasons.js';
@@ -17,7 +17,7 @@ import { income } from './polity/revenue.js';
 import { monthlyUpkeep } from './civic-costs.js';
 import { PARTS } from './polity/desk.js';
 import { entry } from './polity/entries.js';
-import { AIMS, GROUPS, KIND, PURPOSE_SIGNS, SIGNS, SKILLS } from './signs.js';
+import { AIMS, GROUPS, PURPOSE_SIGNS, SIGNS, SKILLS } from './signs.js';
 import { aimsFor } from './polity/aims.js';
 import { traceOf } from './traces.js';
 import { SURE, basis, disc, dot } from './surety.js';

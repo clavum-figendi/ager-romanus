@@ -19,6 +19,11 @@ const LATELY = 200, list = (xs, or = 'or') => listed(xs, or);
 const spanOf = n => n === 1 ? 'a day' : `${tally(n, 'days')}`;
 const me = w => personOf(w, you(w)), termsOf = (w, purpose, fund = 'public') => { const p = PURPOSES[purpose]; return { purpose, budget: p.budget, limit: p.grain, days: p.days, fund }; };
 const asOrder = (type, { days: _days, ...terms }, more = {}) => ({ type, ...terms, ...more });
+/** The order by which you put a purpose, or by which you ask somebody who may, and the words of it. `way` as wayToPut gives it. */
+const offer = (w, id, way) => { const name = lower(PURPOSES[id].name); return way.self ? { command: asOrder('polity.propose', termsOf(w, id)), label: `Bring it: ${name}` } : { command: asOrder('polity.ask', termsOf(w, id), { person: way.through.id }), label: `Ask ${way.through.name}: ${name}` }; };
+/** Up to three things that the town needs most, each with one button: you bring it, or you ask somebody who may. */
+export const suggested = w => Object.entries(PURPOSES).filter(([id, p]) => affairs(w)[p.affair].decide.length && !alreadyPut(w, id) && p.need(w) > 0).map(([id, p]) => ({ id, own: !!rights(w, you(w), p.affair).propose, need: p.need(w) }))
+  .sort((a, b) => b.own - a.own || b.need - a.need || a.id.localeCompare(b.id)).flatMap(({ id }) => { const way = wayToPut(w, termsOf(w, id)); return way.issue ? [] : [offer(w, id, way)]; }).slice(0, 3);
 const purse = w => w.society.groups.find(g => g.id === w.society.actors.find(a => a.id === w.society.player).group);
 
 /** The kind of place you are in: it chooses the sentences, never the rules. */
@@ -148,12 +153,11 @@ const COUNCIL = Object.freeze({ censors: 'the censors draw up the list every fif
 /** The three things most worth doing now, for a person in exactly your place: `icon` and one line for the reason, and what to do about it. */
 export function steps(w) {
   const g = w.constitution, kind = kindOf(w), out = [], add = (weight, id, icon, text, more) => out.push({ weight, id, icon, text, ...more }), mine = openCases(w).filter(c => isYours(w, c)).sort((a, b) => a.due - b.due), brokers = swayers(w), poll = nextPoll(w), office = nextOffice(w), hungry = poorFood(w) < 70, gap = g.gap, first = mine[0], friend = w.settlement.realm.rome.friends[0];
-  const asked = (id, way) => ({ command: way.self ? asOrder('polity.propose', termsOf(w, id)) : asOrder('polity.ask', termsOf(w, id), { person: way.through.id }), label: way.self ? `Bring it: ${lower(PURPOSES[id].name)}` : `Ask ${way.through.name}: ${lower(PURPOSES[id].name)}` });
   if (first && first.due - w.day <= 6) add(95, 'due', 'warning', `“${view(w, first).title}” is settled without you ${ahead(Math.max(0, first.due - w.day))}.`, { panel: 'desk', label: 'Answer it' });
   if (g.auditDue !== null && g.auditDue - w.day <= 45) add(92, 'audit', 'coin', `Your accounts are read ${ahead(g.auditDue - w.day)}.`, { panel: 'books', label: 'The books' });
   const debt = debtsOf(w, you(w)).filter(o => o.debtor === you(w) && o.due !== null && o.due - w.day <= 60).sort((a, b) => a.due - b.due)[0];
   if (debt) add(84, 'debt', 'clasp', `You owe ${nameOf(w, debt.creditor)}: ${KINDS[debt.kind] ?? debt.kind}. ${upper(tally(Math.max(0, debt.due - w.day), 'days'))} left.`, { face: debt.creditor, label: nameOf(w, debt.creditor) });
-  if (gap || hungry) { const way = ['store', 'purchase', 'stock'].map(id => ({ id, way: wayToPut(w, termsOf(w, id)) })).find(x => !x.way.issue); add(gap && gap.day - w.day > 120 ? 66 : 88, 'bread', 'bread', gap ? `Bread runs short in about ${tally(Math.max(1, gap.day - w.day), 'days')}.` : 'People are hungry.', way ? asked(way.id, way.way) : { panel: 'books', label: 'The books' }); }
+  if (gap || hungry) { const way = ['store', 'purchase', 'stock'].map(id => ({ id, way: wayToPut(w, termsOf(w, id)) })).find(x => !x.way.issue); add(gap && gap.day - w.day > 120 ? 66 : 88, 'bread', 'bread', gap ? `Bread runs short in about ${tally(Math.max(1, gap.day - w.day), 'days')}.` : 'People are hungry.', way ? offer(w, way.id, way.way) : { panel: 'books', label: 'The books' }); }
   if (kind === 'beaten') {
     const by = g.beaten.by.map(id => personOf(w, id)).filter(Boolean)[0], last = g.polls.findLast(r => r.office === g.beaten.office), against = last?.names.filter(x => x.for === you(w) && x.side < 0 || x.for !== you(w) && x.side > 0).map(x => personOf(w, x.person)).find(x => x && inTown(w, x.id));
     add(90, 'mend', 'antiquo', against ? `${against.name} brought men to the other side.` : 'Speak with those who did not vote for you.', { face: against?.id ?? brokers[0]?.id, label: against?.name ?? brokers[0]?.name ?? 'Faces', panel: 'faces' });
@@ -163,7 +167,7 @@ export function steps(w) {
   const wants = Object.keys(PURPOSES).filter(id => PURPOSES[id].budget && !['running', 'rents', 'measures', 'contingent', 'store', 'purchase', 'stock'].includes(id) && !alreadyPut(w, id)).map(id => ({ id, n: PURPOSES[id].need(w), way: wayToPut(w, termsOf(w, id)) })).filter(x => !x.way.issue && x.n >= 8).sort((a, b) => (kind === 'magistrate') * (!!b.way.self - !!a.way.self) || b.n - a.n || a.id.localeCompare(b.id))[0];
   if (kind === 'magistrate') add(70, 'year', 'laurel', 'Choose what your year in office is remembered for.', { panel: 'government', label: 'What can be decreed' });
   if (kind === 'notable') add(65, 'seen', 'walk', 'Voters choose names that they know. Be seen in the country.', { panel: 'country', label: 'The country' });
-  if (wants) add(kind === 'magistrate' || kind === 'officer' ? 74 : 60, 'need', null, `The town needs it: ${lower(PURPOSES[wants.id].name)}.`, asked(wants.id, wants.way));
+  if (wants) add(kind === 'magistrate' || kind === 'officer' ? 74 : 60, 'need', null, `The town needs it: ${lower(PURPOSES[wants.id].name)}.`, offer(w, wants.id, wants.way));
   if (kind === 'officer') add(w.grain < 900 ? 82 : 50, 'stores', 'grain', w.grain < 900 ? `The commander wants 900 measures in the store at the end of the year. There are ${w.grain}.` : 'The store is full enough for the commander.', { panel: 'books', label: 'The books' });
   if (kind === 'recalled') add(80, 'patron', 'chronicle', 'You have no post. A friend at Rome can find you one.', { command: { type: 'realm.rome', act: 'gift', friend: 0 }, label: `A gift for ${friend.name}` });
   if (['notable', 'subject', 'servant'].includes(kind)) { const holder = openCases(w).filter(c => !isYours(w, c) && c.affair !== 'house').sort((a, b) => a.due - b.due)[0]; if (holder) add(68, 'speak', 'rostra', `“${view(w, holder).title}” is before ${nameIn(w, holder.owner) || 'others'}. You may speak.`, { command: { type: 'polity.case', case: holder.id, way: 'go', option: '', person: '' }, label: 'Go and speak' }); }

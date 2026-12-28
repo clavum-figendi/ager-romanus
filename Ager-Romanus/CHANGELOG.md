@@ -1,5 +1,54 @@
 # Ager Romanus · Changelog
 
+## 6.0.0 · Seen before you press
+
+Every answer now shows its price, who is pleased and who is not before you give it, every sign and name explains itself where it stands, and one course leads through the first year.
+
+**Answers one can judge**
+
+* Beside each answer stand signs: parts of the day, coins, grain, your name, faces, groups of the town, good turns owed and owing. Three arrows are more than one. What is not certain is told with its odds. Nothing is shown that you could not know.
+* A proposal shows who brings it, how many voices are for it and against it, who they are, and how likely it is to pass.
+* An answer with an eye is open only to somebody who has gone to see. It stands there all the same, with what it would do.
+* **Rest on any sign, name or underlined word, or press it on a phone, and a card explains it:** who somebody is, what he can bring before the council, why he likes or dislikes you, what a group wants, what a good turn is, how much a modius holds, where a thing comes from and what it is spent on. Cards open further cards.
+* The chest, the store, your purse and your day stand at the head of every page, and move when you spend.
+* **The groups of the town** have a page: who sides with whom, what they want, whom they listen to.
+* A verdict, an answer and a day’s work say afterwards what they have moved, with the same signs.
+
+**One course**
+
+* The six lessons, the guide of the first year and the first cases are one course in eleven chapters, played in your own town: somebody at your door, your day, your people, what the town needs, bread and money, your land, right and wrong, works, the wider world, a watch, an office. Each opens the parts of the game that it is about. The control to press next is lit.
+* A full day no longer blocks a step: it is set down for tomorrow, and the course says so.
+* The prepared mornings remain, to practise one thing.
+
+**What you do leaves its mark**
+
+* **What you have left behind:** matters settled, works, decrees, rides and promises stand in one list, on the map under “Your mark”, in the street before the house or work, on the page of your position, in the annals and at the end of the year.
+* Aims have a bar that moves, on the map and in the answers that bring you nearer.
+* **A charge occupies whoever has it.** One to each. You see beforehand how much of your instructions somebody will follow, and he is not free to be sent elsewhere.
+* “Leave the land to somebody” and “Write to the steward” lead to the page where it is done, and so does everything the steward advises.
+* **Bread at a glance:** who eats, where the grain lies, and the months ahead up to the harvest.
+
+**The short measure**
+
+* Who sold what to whom, with the measures drawn and explained: 16 sextarii to a modius, eight sacks to a delivery. Fill the seller’s vessel yourself and see where it stops.
+* You first say what happened and how much is missing, then rule. Each ruling says who pays, and the seller can be made to deliver and lose his false measure. A wrong finding says which evidence spoke against it.
+
+**Marks in place of words**
+
+* One small disc tells everywhere whether a thing is attested, attested in part, inferred or invented. The words and sources stand in the card behind it and in the Compendium. Every person has one too.
+* Lines that said nothing, or could not be understood where they stood, are gone.
+
+**Music**
+
+* Forty pieces instead of nineteen: fourteen more from 0 A.D. and seven written for the game. Every town has its own, and the title page plays them as you turn the towns over.
+* The music changes with the place: town, street, house, forum, temple, tavern, granary, country, sea and world, and goes on where it was when you come back.
+
+**Put right**
+
+* At Malaca the voting groups voted at once and were read out by lot. The note had said that they voted one after another.
+* On a phone no page is wider than the screen, and a group is shown by its sign.
+* In the other languages offices, groups and lists of names keep their words inside a sentence, and a hundred and fifty sentences that stayed in English are translated.
+
 ## 5.0.2 · Leaves on the trees
 
 * Trees that you stand beside, in a scene, in the square of another town, at the races and round the platform, bear sprays of broad leaves, narrow ones, needles or scales by their kind. They were plain cards.

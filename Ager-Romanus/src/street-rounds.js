@@ -5,7 +5,7 @@ import { atHome, isYours, mayspeak, openCases, seenByYou, view, worthGoing } fro
 import { forecast, opinion } from './polity/decrees.js';
 import { PURPOSES } from './polity/purposes.js';
 import { VIEWS } from './polity/voices.js';
-import { suggested } from './polity-ui.js';
+import { suggested } from './polity/position.js';
 import { meetingPlace, people, company } from './visit-ui.js';
 import { hearingView } from './polity/hearing.js';
 import { doorsOf, happenings, meetAt, venueTile } from './happenings.js';

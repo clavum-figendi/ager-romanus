@@ -1,7 +1,7 @@
 import {renderPrices} from './panel-engine.js';
 import { tally } from './number-words.js';
 import {why} from './polity-ui-kit.js';
-import {dot} from './surety.js';
+
 import {districtNote, districtSize} from './district.js';
 import {provincialAccounts,provincialShare,targetedRelief,budgetLine,fiscalOutlook,residentUpkeep} from './civic-costs.js';
 import { priority, priorityLabels, roomAdvice } from './town-feedback.js';

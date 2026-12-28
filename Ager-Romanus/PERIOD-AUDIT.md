@@ -52,18 +52,18 @@ The four consignments use a common unit so a player can compare quantities even 
 
 | In the game | Standing | Basis |
 | --- | --- | --- |
-| Samnites and Paelignians at Fregellae, 177 | General | Livy 41.8 |
+| Samnites and Paelignians at Fregellae, 177 | Opened for 6.0.0: four thousand families | Livy 41.8 |
 | The bridges over the Liris broken down, 211 | General | Livy 26.9 |
 | Clay limbs in the sanctuary of Aesculapius; battle reliefs in a house at Fregellae | General | Excavation reports |
 | The speech of Lucius Papirius of Fregellae | General | Cicero, Brutus 170 |
 | The Aequi try to storm Alba, 302 | Opened earlier | Livy 10.1 |
 | Perseus and his son at Alba | Read in extracts | Livy 45.42; Diodorus 31.9; Plutarch, Aemilius 37 |
-| Two thousand men of Alba march to Rome, 211 | General | Appian, Hannibal 39 |
+| Two thousand men of Alba march to Rome, 211 | Opened for 6.0.0 | Appian, Hannibal 39 |
 | The Greeks of Paestum weep once a year | Read in extracts | Aristoxenus, in Athenaeus 14.632 |
 | Golden bowls from Paestum, 216 | Opened earlier | Livy 22.36 |
 | Pacuvius from Brundisium; its oysters; the fleet of 229 | General | Pliny 35.19, 9.169; Polybius 2.11 |
-| Placentia: the winter of 218, the trading post, the runaways of 206 | General | Livy 21.56–57, 28.11 |
-| Cheap inns on the plain of the Po | General | Polybius 2.15 |
+| Placentia: the winter of 218, the trading post, the runaways of 206 | 21.56–57 opened for 6.0.0; 28.11 general | Livy 21.56–57, 28.11 |
+| Cheap inns on the plain of the Po | Opened for 6.0.0 | Polybius 2.15 |
 | Gold of the Taurisci; its price falls by a third | Read in extracts. Told a little before Polybius’ own time | Strabo 4.6.12 |
 | The consul Cassius marches off to Macedonia, 171 | General | Livy 43.1 |
 | Gauls build a town near Aquileia and are sent home, 186–183 | General | Livy 39.22, 39.54–55 |
@@ -542,3 +542,36 @@ No head, garment or load marks anyone as free or enslaved.
 | The kinds of question, the proofs and the close | Rhetorica ad Herennium 1.18-25, 2.47-50 | attested, 80s BCE; the lines are written for the game |
 | Nine judges from the council, their tempers and what moves them | none | invented |
 | Spending first and asking later, and how often one is charged for it | none for these towns | invented |
+
+## 6.0.0
+
+This version explains the rules on the page, joins the lessons into one course and puts a mark in place of the notes. New statements about the past, and older ones that the course now rests on, were looked up again. “Opened” means that the passage itself was read, in the edition named. “By quotation” means that another page quotes or summarises it. “Memory” means that it was not opened, and is the first thing to check.
+
+| In the game | Standing | Basis |
+| --- | --- | --- |
+| Magistrates give games of four days, with at least 2,000 of their own and at most 2,000 of the town’s; aediles 2,000 and 1,000 | Opened, in the Avalon Project | Charter of Urso 70, 71 |
+| No tile works for more than 300 tiles a day | Opened | Charter of Urso 76 |
+| Fifty councillors for a patron, forty for a contract, a majority to arm the town | Opened | Charter of Urso 97, 100, 103 |
+| Five days’ labour a year, three for a yoke, from those between 14 and 60 | Opened | Charter of Urso 98 |
+| Colonists, those who live with them and the “attributed” bear arms for the town | Opened | Charter of Urso 103 |
+| Three quarters of the council for a senator as patron; fines of 10,000 and 100,000 | Opened | Charter of Urso 129, 130 |
+| Placentia after the Trebia: the survivors, supplies by boat, the trading post, 8,000 foot and 1,000 horse | Opened, in Wikisource | Livy 21.56–57, 61 |
+| Whoever sold by a false measure could be sued for the rest; Trebatius gave an action for fraud against a man who lent false weights | Opened in Latin | Digest 19.1.32, 4.3.18.3 |
+| Aediles broke false measures | One of three passages by quotation, two from memory | Persius 1.129–130; Juvenal 10.100–102; ILS 5607 and the like |
+| Sixteen sextarii to a modius, a little under nine litres | Checked again in 4.x | Volusius Maecianus; see “Household grain accounts” |
+| A soldier’s grain, about four modii a month | By quotation | Polybius 6.39: two thirds of an Attic medimnus |
+| Three sesterces a day for a labourer | Memory | Cicero, For Roscius the Comedian 28: twelve asses |
+| A iugerum is a day’s ploughing for a yoke of oxen, about a quarter of a hectare | Memory | Pliny, Natural History 18.9; Varro 1.10 |
+| The Twelve Tables named only sunrise and sunset; noon was cried out later | By quotation | Pliny, Natural History 7.212 |
+| Callers in the morning, and who comes | Memory | Handbook on Electioneering 34–35 |
+| The steward’s duties; rations, wine, relish and clothing of the household | Memory | Cato, On Agriculture 5, 56–59 |
+| A man of standing pleads for his neighbours in the towns nearby | Memory | Plutarch, Cato the Elder 1 |
+| Dear years, grain bought abroad, dealers fined at Rome | Memory | Livy 2.34, 4.12, 38.35 |
+| Rome settles a boundary between towns | Memory | Judgment of the Minucii, ILLRP 517 |
+| Groups vote at once and are read out in an order drawn by lot | Memory. The note said before that they voted in that order, which was wrong | Charter of Malaca 55, 57, Flavian |
+
+**Families on record.** The card of a person now says whether his family is known in that town. The Sestii of Cosa rest on amphora stamps, Marcus Sextilius of Fregellae on Livy 27.10.3, the Granii of Puteoli on Plutarch, Sulla 37, Vestorius and Cluvius on Cicero’s letters (to Atticus 14.12, to friends 13.56), Laenius Flaccus of Brundisium on For Plancius 97, the Lucilii and Cartilii of Ostia and the Barbii and Caesernii of Aquileia on inscriptions, Babbius of Corinth on his own building inscriptions. All of these are from memory. Every individual in the game who bears such a name is invented and is marked “attested in part”. Holders of office whom a source names, and Apollodorus Pyragrus, are marked “attested”.
+
+**The marks.** A full disc: a source says it for this town and this time. A disc three quarters full: a source says part of it. Half full: inferred from other towns or later sources. Empty: invented. Where a note says of itself how firm it is, the mark follows the note (`src/surety.js`); the words of the note stand in the card behind the mark, and in the Compendium.
+
+**Music.** Which piece is heard in which town is a choice made for the mood. None of the pieces is ancient except the Epitaph of Seikilos and the First Delphic Hymn, both later than most openings. The credits name every composer.

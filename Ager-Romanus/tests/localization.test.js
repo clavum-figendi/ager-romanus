@@ -61,8 +61,8 @@ for (const [code, [name, load]] of Object.entries(languages)) {
     const title = messages['{0} has a son'].replace('{0}', 'Quintus Carvilius');
     for (const prompt of [
       '“{0}” waits for your answer.',
-      '“{0}” is waiting. Look at it yourself before you answer.',
-      '“{0}” is for you. Choose an answer, or go and look first.'
+      '“{0}” is waiting.',
+      '“{0}”. The signs beside each answer say what it costs, whom it pleases and whom it angers. Choose one.'
     ]) {
       assert.equal(t(prompt.replace('{0}', 'Quintus Carvilius has a son')), messages[prompt].replace('{0}', title));
     }
@@ -81,6 +81,21 @@ test('nested messages, reordered parameters, and independent Latin terminology',
   assert.equal(translator('fr', fr, true)('Public well'), 'Puteus publicus');
   assert.equal(translator('en', {}, true)('Public well'), 'Puteus publicus');
   assert.equal(translator('en', {})('Public well'), 'Public well');
+});
+
+test('composed lines: a name in either case, a list, an office with its holder, arrows, a count, and what is asked after a colon', async () => {
+  const [{ default: fr }, { default: de }] = await Promise.all([languages.fr[1](), languages.de[1]()]);
+  const t = translator('fr', fr);
+  for (const [said, heard] of [
+    ['Smallholders, Traders and Freed people', 'Petits propriétaires, Commerçants et Affranchis'],
+    ['smallholders', 'petits propriétaires'],
+    ['the quaestor Titus Hirrius', 'le questeur Titus Hirrius'],
+    ['Decree → Site → Bids', 'Décret → Emplacement → Offres'],
+    ['Public well ×3', 'Puits public ×3'],
+    ['Your door · in 12 days', 'Votre porte · dans 12 jours'],
+    ['Ask Sextus Ligustius: a public festival', 'S’adresser à Sextus Ligustius\u00a0: une fête publique']
+  ]) assert.equal(t(said), heard);
+  assert.equal(translator('de', de)('traders'), 'Händler', 'a German noun keeps its capital');
 });
 
 test('all twelve hours and four night watches use their own ordinal forms', async () => {

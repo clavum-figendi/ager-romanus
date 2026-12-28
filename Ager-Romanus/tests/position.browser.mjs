@@ -16,17 +16,16 @@ try {
   await click('#office-chip'); await page.waitForTimeout(300); assert.match(await title(), /Your position/);
   for (const part of ['Your next three steps', 'Ways to more', 'How you stand', 'What you can do', 'What can cost you', 'If you fall', 'How this town is governed', 'Everything explained']) assert.ok((await body()).includes(part), part);
   assert.equal(await page.locator('.pl-steps > li').count(), 3);
-  // By keyboard: the first mark is reached, opened with Enter and closed with Enter, and the focus stays on it.
-  await page.locator('.pl-position .why-mark:visible').first().focus(); await page.keyboard.press('Enter'); assert.equal(await page.locator('#why-entry').count(), 1); assert.match(await page.locator('#why-entry').textContent(), /What moves it/);
-  assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-expanded')), 'true'); await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); assert.equal(await page.locator('#why-entry').count(), 1);
-  await page.keyboard.press('Enter'); assert.equal(await page.locator('#why-entry').count(), 0);
+  // By keyboard: the first mark is reached, its card opened with Enter and closed with Escape, and the focus is back on it.
+  const card = page.locator('.about-card'), mark = page.locator('.pl-position .why-mark:visible').first(); await mark.focus(); await page.keyboard.press('Enter'); assert.equal(await card.count(), 1); assert.match(await card.textContent(), /What moves it/); assert.equal(await mark.getAttribute('aria-expanded'), 'true');
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); assert.equal(await card.count(), 1); await page.keyboard.press('Escape'); assert.equal(await card.count(), 0); assert.equal(await mark.getAttribute('aria-expanded'), 'false'); assert.equal(await mark.evaluate(el => el === document.activeElement), true);
   // Every section opens without the page growing wider than the phone, and every entry of the index has something to say.
   await page.evaluate(() => document.querySelectorAll('.pl-position details').forEach(d => { d.open = true; })); const [inner, outer] = await page.evaluate(() => { const m = document.querySelector('#modal-body'); return [m.scrollWidth, m.clientWidth]; }); assert.ok(inner <= outer + 1, `${inner} in ${outer}`);
-  const silent = await page.evaluate(() => [...document.querySelectorAll('.pl-index [data-why]')].filter(b => { b.click(); const text = document.querySelector('#why-entry')?.textContent ?? ''; b.click(); return text.length < 24; }).map(b => b.dataset.why)); assert.deepEqual(silent, []);
+  const silent = await page.evaluate(() => [...document.querySelectorAll('.pl-index [data-why]')].filter(b => { b.click(); const text = document.querySelector('.about-card')?.textContent ?? ''; b.click(); return text.length < 24; }).map(b => b.dataset.why)); assert.deepEqual(silent, []);
   await open('day'); assert.equal(await parts(), before, 'reading takes no time');
   // A refusal explains itself, a caller at the door takes one part, and How to play points here.
-  await open('desk'); assert.match(await page.locator('.pl-ways').first().textContent(), /Have a word.*One part of the day/s); await open('howto'); assert.match(await body(), /Where you stand/); await click('#modal-body [data-why="badge:office"]'); assert.equal(await page.locator('#why-entry').count(), 1);
-  await open('position'); const refused = await page.locator('.pl-why [data-why^="refusal:"]').count(); assert.ok(refused > 0); await click('.pl-why [data-why^="refusal:"]'); assert.equal(await page.locator('#why-entry').count(), 1);
+  await open('desk'); const way = page.locator('.pl-ways').first(); assert.match(await way.textContent(), /Have a word/); assert.equal((await way.locator('[data-about="time:day"]').first().textContent()).trim(), '1', 'a word takes one part of the day'); await open('howto'); assert.match(await body(), /Learning the game[\s\S]*The signs[\s\S]*Everything explained/); await click('#modal-body .signs-key [data-about="time:day"]'); assert.equal(await card.count(), 1);
+  await open('position'); const refused = await page.locator('.pl-why [data-why^="refusal:"]').count(); assert.ok(refused > 0); await click('.pl-why [data-why^="refusal:"]'); assert.equal(await card.count(), 1);
   // An order given from the page is carried out like any other.
   await click('.pl-own [data-order*="polity.inspect"]'); await page.waitForTimeout(400); await open('day'); assert.ok(await parts() > before, 'the ride has taken part of the day');
   assert.deepEqual(faults, []); console.log('Your position PASS');

@@ -25,9 +25,11 @@ export function createCards({ world, paint, heard }) {
     if (ref !== 'outcome') { const body = about(w, ref), own = el.dataset.move ? moveHTML(w, el.dataset.move) : el.querySelector(':scope > template')?.innerHTML; return body && own ? body.replace('</header>', `</header>${el.dataset.move ? own : `<div class="about-note">${own}</div>`}`) : body; }
     const button = orderNear(el); return button ? outcomeCard(w, JSON.parse(button.dataset.order ?? button.dataset.command), button.querySelector('b')?.textContent ?? button.textContent.trim()) : '';
   }
+  /** What is being explained is seen and heard to be so. */
+  const mark = (el, on) => { el.classList.toggle('explained', on); if (el.ariaExpanded !== null) el.ariaExpanded = String(on); };
   const levelOf = node => stack.findIndex(c => c.box.contains(node));
   function drop(level = 0, focus = false) {
-    clearTimeout(opening); for (const c of stack.splice(level)) { c.box.remove(); c.el.classList.remove('explained'); if (focus && c.el.isConnected) c.el.focus({ preventScroll: true }); }
+    clearTimeout(opening); for (const c of stack.splice(level)) { c.box.remove(); mark(c.el, false); if (focus && c.el.isConnected) c.el.focus({ preventScroll: true }); }
     const top = stack.at(-1); if (top) top.box.classList.remove('under');
   }
   /** Beside what it is about: below it if there is room, else above, and within the window. */
@@ -43,7 +45,7 @@ export function createCards({ world, paint, heard }) {
     if (el.matches('.trace-mark')) box.querySelector('[data-trace]')?.remove(); // it is on the map already
     // Beneath a native dialog the rest of the page is shut: the card belongs to the dialog then.
     (el.closest('dialog[open]') ?? el.closest('.stage') ?? document.body).append(box); if (sheet.matches) stack.at(-1)?.box.classList.add('under');
-    box.setAttribute('aria-label', box.querySelector('strong')?.textContent ?? ''); box.showPopover?.(); paint(box); const card = { box, el, pinned }; stack.push(card); el.classList.add('explained'); place(card); heard?.(refOf(el)); return true;
+    box.setAttribute('aria-label', box.querySelector('strong')?.textContent ?? ''); box.showPopover?.(); paint(box); const card = { box, el, pinned }; stack.push(card); mark(el, true); place(card); heard?.(refOf(el)); return true;
   }
   // The page may move beneath a mouse that lies still: nobody is pointing at anything then.
   let x = -1, y = -1; document.addEventListener('pointermove', ev => { x = ev.clientX; y = ev.clientY; }, { capture: true, passive: true });
