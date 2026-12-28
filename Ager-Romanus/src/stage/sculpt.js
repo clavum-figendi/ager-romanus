@@ -41,8 +41,8 @@ function field(masses, x, y, z) {
 }
 
 const colour = new THREE.Color();
-/** The skin of the masses, on a grid of the given cell. */
-export function sculpt(clay, cell) {
+/** The skin of the masses, on a grid of the given cell. What others stand within `reach` of is shaded. */
+export function sculpt(clay, cell, reach = .09) {
   const low = [1e9, 1e9, 1e9], high = [-1e9, -1e9, -1e9], pad = cell * 2.5;
   for (const m of clay) for (let i = 0; i < 3; i++) {
     const ends = m.r ? [m.c[i] - m.r[i], m.c[i] + m.r[i]] : [Math.min(m.a[i] - m.ra, m.a[i] + m.b[i] - m.rb), Math.max(m.a[i] + m.ra, m.a[i] + m.b[i] + m.rb)];
@@ -86,7 +86,7 @@ export function sculpt(clay, cell) {
     let gx = field(masses, x + e, y, z) - field(masses, x - e, y, z), gy = field(masses, x, y + e, z) - field(masses, x, y - e, z), gz = field(masses, x, y, z + e) - field(masses, x, y, z - e);
     const g = Math.sqrt(gx * gx + gy * gy + gz * gz) || 1;
     normals[i * 3] = gx /= g; normals[i * 3 + 1] = gy /= g; normals[i * 3 + 2] = gz /= g;
-    const hollow = Math.max(.35, Math.min(1, .35 + .65 * field(masses, x + gx * .09, y + gy * .09, z + gz * .09) / .09));
+    const hollow = Math.max(.35, Math.min(1, .35 + .65 * field(masses, x + gx * reach, y + gy * reach, z + gz * reach) / reach));
     let near = 1e9, of = null;
     const pull = new Map();
     for (const m of masses) {
@@ -128,6 +128,11 @@ export function weld(...pieces) {
   const g = geometry(join('position')[0], join('normal')[0], join('dye')[0], join('tie')[0], index);
   for (const p of pieces) p.dispose();
   return g;
+}
+/** The same shape without what hangs on one bone, for something finer to take its place. */
+export function without(shape, bone) {
+  const g = new THREE.BufferGeometry(), { array } = shape.index, tie = shape.attributes.tie, index = []; for (const [name, a] of Object.entries(shape.attributes)) g.setAttribute(name, a);
+  for (let i = 0; i < array.length; i += 3) if (tie.getX(array[i]) !== bone || tie.getX(array[i + 1]) !== bone || tie.getX(array[i + 2]) !== bone) index.push(array[i], array[i + 1], array[i + 2]); g.setIndex(index); return g;
 }
 export const placed = (x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) =>
   new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(sx, sy, sz));

@@ -24,7 +24,7 @@ export function openLayer(kind, label) {
     if (++frames >= 12 && spent > 1.5) { if (spent / frames > .034) slow?.(); frames = spent = 0; }
   };
   // The game's own shortcuts sleep while a scene is on.
-  const names = { ArrowLeft: 'left', a: 'left', ArrowRight: 'right', d: 'right', ArrowUp: 'up', w: 'up', ArrowDown: 'down', s: 'down', ' ': 'space', Escape: 'escape', c: 'c', Enter: 'enter' };
+  const names = { ArrowLeft: 'left', a: 'left', ArrowRight: 'right', d: 'right', ArrowUp: 'up', w: 'up', ArrowDown: 'down', s: 'down', ' ': 'space', Escape: 'escape', c: 'c', Enter: 'enter', 1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five' };
   listen(window, 'keydown', ev => {
     const k = names[ev.key.length === 1 ? ev.key.toLowerCase() : ev.key];
     ev.stopPropagation();

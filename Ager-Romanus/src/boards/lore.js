@@ -1,7 +1,8 @@
 // The three board games in words: what they are called, how they are played, and which of their rules somebody wrote down. The simulation
 // reads this and nothing else of them: who plays whom matters to a campaign, and not how (opponents.js).
 
-const attested = (text, from) => ({ mark: 'attested', text, from }), inferred = (text, from) => ({ mark: 'inferred', text, from }), invented = (text, from) => ({ mark: 'invented', text, from });
+/** A rule, and what it rests on. */
+export const attested = (text, from) => ({ mark: 'attested', text, from }), inferred = (text, from) => ({ mark: 'inferred', text, from }), invented = (text, from) => ({ mark: 'invented', text, from });
 /** `stones` are the lengths on offer, the first the usual one; `skill` names two talents of a person that make a good player; `levels` is what each of the three opponents is told. */
 export const BOARD_GAMES = Object.freeze({
   latrunculi: {
@@ -45,7 +46,7 @@ export const BOARD_GAMES = Object.freeze({
       invented('The first stone may not go to the middle.', 'Whoever may begin there wins against any defence: the game is small enough to be reckoned to the end.'),
       invented('A position that comes a third time ends the round, and so do forty pushes without a line. Nobody has won it then.', 'Without this, two careful players never get up.')
     ],
-    source: 'Ovid gives the game no name; this one is made of his words. Squares crossed by lines are scratched into pavements and steps in many Roman towns. The wheels with eight spokes that are found beside them were long taken for boards of the same game, which is now doubted (Heimann and Schädler 2014).'
+    source: 'Our only witness is Ovid, who wrote about 1 BCE, a generation after the Republic: for the years of these campaigns the game is a guess. He gives it no name; this one is made of his words. Squares crossed by lines are scratched into pavements and steps in many Roman towns. The wheels with eight spokes that are found beside them were long taken for boards of the same game, which is now doubted (Heimann and Schädler 2014).'
   }
 });
 export const LEVELS = Object.freeze(['easy', 'normal', 'hard']);
