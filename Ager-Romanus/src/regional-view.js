@@ -22,7 +22,7 @@ import {seaRoute} from './sea-lanes.js';
 import {townOf} from './towns.js';
 import {travellers} from './travellers.js';
 import {ANCIENT_SEA,ANCIENT_RIVERS,MARSHES,ancientSeaRing,ancientWater} from './ancient-coast.js';
-import {controlBoxes,overlaps} from './map-chrome.js';
+import {controlBoxes,overlaps,railEnd} from './map-chrome.js';
 import {LYING,PHONE} from './mobile-hud.js';
 import {POWER_STYLE,politicalEra} from './political-map.js';
 import {reliefImage,profileElevation,worldElevation,engraveCoast,engraveSea,agePaper,woodGlyph,mapName,compassRose,scaleBar,cartouche,cartoucheBox,fbm,WORLD_SEAS,WORLD_RIVERS} from './cartography.js';
@@ -434,9 +434,9 @@ export class RegionalView extends AtlasView{
   this.taken=[...this.routeLabels,...(this.landNames??[]),...this.towns.boxes.slice(2)];
   // Read the responsive HUD at draw time. At small widths the picker can
   // cover most of the north coast, even with all settlement names separated.
-  const controls=controlBoxes(),plate=cartoucheBox(c,96,96,...this.sheetTitle());this.taken.push(...controls);
+  const controls=controlBoxes(),plate=cartoucheBox(c,railEnd()+22,96,...this.sheetTitle());this.taken.push(...controls);
   // Where the map switch or the place picker would lie over it, the sheet goes without its title: the picker names it already.
-  const clear=box=>!controls.some(b=>overlaps(b,box))&&!!this.taken.push(box);this.titled=clear(plate);
+  const clear=box=>!controls.some(b=>overlaps(b,box))&&!!this.taken.push(box);this.plate=clear(plate)?plate:null;
   const media=q=>!!globalThis.matchMedia?.(q).matches;this.room=media(PHONE)?UPRIGHT:media(LYING)?SIDEWAYS:DESK;
   const rose=this.room.rose(this.height);this.rose=clear([this.width-97,rose-44,this.width-30,rose+34])?rose:0;
   for(const m of this.markers)this.taken.push([m.x-m.hitWidth/2,m.y-m.hitHeight/2,m.x+m.hitWidth/2,m.y+m.hitHeight/2]);
@@ -582,7 +582,7 @@ export class RegionalView extends AtlasView{
   }
   for(const [name,lon,lat,size,angle] of seas){const p=this.project(lon,lat);if(p.x>90&&p.x<this.width-90&&p.y>80&&p.y<this.height-80)this.name(c,name,p.x,p.y,{size:Math.round(size*z),spacing:5*z,angle,color:'#e9f0e0',halo:'#2a4b5600',alpha:.72});}
   if(!world&&this.profile){for(const [name,lon,lat] of this.profile.riverNames){const p=this.project(lon,lat);this.name(c,name,p.x,p.y,{size:12,spacing:1.5,color:'#24566a',alpha:.95});}}
-  if(this.titled)cartouche(c,96,96,...this.sheetTitle());
+  if(this.plate)cartouche(c,this.plate[0],this.plate[1],...this.sheetTitle());
   if(this.rose)compassRose(c,this.width-64,this.rose,32);
   const a=this.project(12,42),b=this.project(12,42+10/111.32),{scale,credits}=this.room,[x,up,align,wide]=credits(this.width);scaleBar(c,scale[0],this.height-scale[1],Math.abs(a.y-b.y)/10);
   c.save();c.font='10px Ager Serif, Palatino, Georgia';c.fillStyle='#fff0cb';c.textAlign=align;c.fillText(world?'Pleiades · Natural Earth · NASA · Mapzen · © OpenStreetMap':'Pleiades · Natural Earth · © OSM · Mapzen / Copernicus · Itiner-e',x,this.height-up,wide);c.restore();

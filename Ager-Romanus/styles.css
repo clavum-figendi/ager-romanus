@@ -254,20 +254,21 @@ body[data-view="hinterland"] #city-minimap, body[data-view="world"] #city-minima
 .chip { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px 2px 3px; border-radius: 12px; background: #ffffff10; font-size: calc(max(12px, var(--least)) * var(--ts, 1)); font-variant-numeric: tabular-nums; color: #f3e6c8; }
 .chip.short { color: #ffb8a3; box-shadow: inset 0 0 0 1px #ff8a6a77; }
 
-/* Keep the outlook inside the account and ballot controls, not over the town. */
-.hud .ledger .stat:has(.outlook) { padding-bottom:13px; min-width:94px; }
+/* Keep the outlook inside the account and ballot controls, not over the town. The words under an account make room for themselves, in every language. */
+.hud .ledger .stat:has(.outlook) { display:grid; grid-template:26px 15px / auto auto; place-content:center; place-items:center; column-gap:7px; }
+.hud .ledger .stat > :is(i, svg) { justify-self:end; } .hud .ledger .stat > strong { justify-self:start; }
 .hud .ledger .stat:has(.outlook)::before { display:none; }
-.stat .outlook { position:absolute; inset:auto 0 3px; font:600 calc(max(11px, var(--least)) * var(--ts, 1))/1.1 var(--sans); white-space:nowrap; color:#ecd7aa; text-align:center; }
+.stat .outlook { grid-area:2 / 1 / 3 / -1; font:600 calc(max(11px, var(--least)) * var(--ts, 1))/1.1 var(--sans); white-space:nowrap; color:#ecd7aa; text-align:center; }
 #office-chip .vote-outlook { display:block; font:500 calc(max(11px, var(--least)) * var(--ts, 1))/1.25 var(--sans); color:#f6e7c7; }
 @media (max-width: 599px), (max-width: 760px) and (min-height: 501px) {
  /* Reserve room for the grain and population outlooks without pushing stone off screen. */
  .playing .hud .ledger { --forecast-width: max(20%, 81px); }
  .playing .hud .ledger .stat:is([data-flow="grain"], [data-flow="population"]) { flex-basis: var(--forecast-width); }
- .playing .hud .ledger .stat:has(.outlook) { min-width:44px; padding-bottom:12px; }
+ .playing .hud .ledger .stat:has(.outlook) { min-width:44px; }
  .playing .hud .ledger .stat:is([data-flow="treasury"], [data-flow="timber"], [data-flow="stone"]) { flex-basis: calc((100% - 2 * var(--forecast-width)) / 3); }
  .playing .hud .ledger .stat .outlook { overflow:hidden; text-overflow:ellipsis; }
  .playing .hud .ledger .stat:has(.outlook) .ico { width:16px; height:16px; }
- .stat .outlook { font-size: calc(max(10.5px, var(--least)) * var(--ts, 1)); bottom:1px; }
+ .stat .outlook { font-size: calc(max(10.5px, var(--least)) * var(--ts, 1)); }
 }
 /* placement plate */
 .placement { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 10px; min-width: 360px; animation: rise .25s; }
@@ -316,7 +317,7 @@ body[data-view="hinterland"] #city-minimap, body[data-view="world"] #city-minima
 .undo-chip { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 10px; background: #ffffff10; }
 
 /* ── Guide ───────────────────────────────────────────────────────────── */
-.guide { position: absolute; left: 86px; top: 148px; width: 330px; padding: 12px 40px 12px 12px; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: center; animation: drop .5s; }
+.guide { position: absolute; left: calc(var(--rail, 62px) + 24px); top: 148px; width: 330px; padding: 12px 40px 12px 12px; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: center; animation: drop .5s; }
 .guide-ico { grid-row: span 2; width: 58px; height: 58px; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(#ffffff14, transparent 70%); box-shadow: inset 0 0 0 1px #c99a4566; }
 .guide-picture { width: 72px; height: 72px; border-radius: 12px; overflow: hidden; background: radial-gradient(#f3e6c422, transparent 75%); }
 .guide-picture img { width: 72px; height: 72px; object-fit: contain; }
@@ -584,7 +585,7 @@ kbd { font: 600 calc(max(12px, var(--least)) * var(--ts, 1)) var(--sans); paddin
 }
 /* A short desktop must not put the minimap over the lower administration buttons. */
 @media (min-width: 761px) and (max-height: 800px), (min-width: 600px) and (max-height: 500px) {
-  .chart-room { left: 86px; }
+  .chart-room { left: calc(var(--rail, 62px) + 24px); }
   .rail { max-height: calc(100vh - 110px); overflow-y: auto; }
 }
 @media (max-width: 599px), (max-width: 760px) and (min-height: 501px) {
@@ -1131,7 +1132,7 @@ dialog.campaign-briefing .briefing-caption { font-size: calc(max(12px, var(--lea
 .lesson-step.done b { background: #5b8a4f; color: #fff; }
 .lesson-step:hover, .lesson-step:focus-visible { background: #2c2219; outline: 2px solid var(--gilt-l); outline-offset: 2px; }
 @media (max-width: 599px), (max-width: 760px) and (min-height: 501px) { .lesson-ladder ol { grid-template-columns: repeat(4, 1fr); } }
-.goals-card { position: absolute; top: 92px; left: 92px; z-index: 12; width: min(320px, calc(100vw - 110px)); padding: 10px 12px; border-radius: 12px; background: #1f1813e6; color: var(--parch); box-shadow: 0 6px 20px #0006, inset 0 0 0 1px #c99a4555; }
+.goals-card { position: absolute; top: 92px; left: calc(var(--rail, 62px) + 30px); z-index: 12; width: min(320px, calc(100vw - 110px)); padding: 10px 12px; border-radius: 12px; background: #1f1813e6; color: var(--parch); box-shadow: 0 6px 20px #0006, inset 0 0 0 1px #c99a4555; }
 .goals-head { display: flex; align-items: center; gap: 8px; width: 100%; padding: 0; border: 0; background: none; color: var(--gilt-l); font: 600 calc(14px * var(--ts, 1)) var(--display); text-align: left; cursor: pointer; }
 .goals-head span { flex: 1; }
 .goals-head b { color: #fff; }
@@ -1473,10 +1474,11 @@ body.photo #hover-card {display:none;}
   .finder { top: 166px; }
   .rail button[data-label], .scales button[data-label], .work-tabs button[data-label] { height: 62px; grid-template-rows: 1fr auto; padding: 4px 0 6px; }
   .rail button[data-label] { width: auto; min-width: 50px; } /* grows with the longest word when the text is set larger */
-  .scales button[data-label], .work-tabs button[data-label] { width: 66px; }
+  .scales button[data-label], .work-tabs button[data-label] { width: auto; min-width: 66px; padding-inline: 6px; }
   .rail button[data-label]::before, .scales button[data-label]::before, .work-tabs button[data-label]::before { content: attr(data-label); grid-row: 2; font: 600 calc(max(10.5px, var(--least)) * var(--ts, 1))/1 var(--sans); letter-spacing: .02em; color: #e9dcbb; white-space: nowrap; }
-  .hud .stat[data-label] { padding-bottom: 11px; }
-  .hud .stat[data-label]::before { content: attr(data-label); position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; font: 600 calc(max(9.5px, var(--least)) * var(--ts, 1))/1 var(--sans); letter-spacing: .04em; color: #cdbf9d; pointer-events: none; }
+  .hud .ledger .stat[data-label] { display: grid; grid-template: 26px 15px / auto auto; place-content: center; place-items: center; column-gap: 7px; }
+  .hud .ring-stat .ring, .hud .ring-stat .ring-ico { grid-area: 1 / 1; position: static; width: 30px; height: 30px; } .hud .ring-stat .ring-ico { display: grid; place-items: center; } .ring-ico svg { width: 18px; height: 18px; }
+  .hud .stat[data-label]::before { content: attr(data-label); grid-area: 2 / 1 / 3 / -1; white-space: nowrap; font: 600 calc(max(9.5px, var(--least)) * var(--ts, 1))/1.15 var(--sans); letter-spacing: .04em; color: #cdbf9d; pointer-events: none; }
 }
 /* The start button stays in reach however tall the place card grows; short windows drop the plate to save height. */
 .welcome .welcome-actions { position: sticky; bottom: 10px; z-index: 2; width: fit-content; padding: 6px; margin-left: -6px; border-radius: 6px; background: #1a221ccc; backdrop-filter: blur(3px); }
@@ -3258,7 +3260,7 @@ div:has(> #release-quantity) { display: flex; flex-wrap: wrap; justify-content: 
 #welcome .cta .ico, dialog.campaign-briefing .cta .ico { filter: none; }
 #welcome .cta .ico g, dialog.campaign-briefing .cta .ico g { stroke: #2b1d14; }
 /* With a card open the reports button stands beside it, under the news, not among them. */
-@media (min-width: 1101px) { body:has(#inspector:not([hidden])) #dispatch { top: 146px; right: 326px; } }
+@media (min-width: 1101px) { body:has(#inspector:not([hidden])) #dispatch { top: 146px; right: 326px; } body:has(#inspector:not([hidden])):has(#overlay-legend:not([hidden])) #dispatch { top: 214px; } }
 
 /* ── The great scenes: the race and the forum (2.0) ───────────────────────────────────────────────────────────── */
 .stage { position: fixed; inset: 0; z-index: 900; background: #14100c center/cover; color: #f4e8cb; font-family: var(--sans); outline: 0; user-select: none; -webkit-user-select: none; overflow: hidden; }
@@ -4223,7 +4225,7 @@ body.walk.on-rounds #opening-vista > div { margin-right:30vw }
 @media (prefers-reduced-motion: reduce) { .coram-beat span, .coram-page, .coram-answers, .coram-title p { animation: none; opacity: 1; } }
 body.reduced-motion .coram-beat span, body.reduced-motion .coram-page, body.reduced-motion .coram-answers { animation: none; opacity: 1; }
 /* Somebody knocks: the first of those who wait, over the map. */
-.knock { position: absolute; z-index: 13; left: 92px; top: calc(102px + var(--goals-own, 0px)); display: flex; align-items: center; gap: 12px; max-width: 330px; padding: 8px 18px 8px 9px; border-radius: 34px; text-align: left; color: #f4e8cb; background: linear-gradient(#33271dee, #1f1813f2); box-shadow: 0 8px 26px #0008, inset 0 0 0 1px #c9a45a80; animation: knock-in .5s cubic-bezier(.2, 1.2, .4, 1) both; transition: transform .15s ease; }
+.knock { position: absolute; z-index: 13; left: calc(var(--rail, 62px) + 30px); top: calc(102px + var(--goals-own, 0px)); display: flex; align-items: center; gap: 12px; max-width: 330px; padding: 8px 18px 8px 9px; border-radius: 34px; text-align: left; color: #f4e8cb; background: linear-gradient(#33271dee, #1f1813f2); box-shadow: 0 8px 26px #0008, inset 0 0 0 1px #c9a45a80; animation: knock-in .5s cubic-bezier(.2, 1.2, .4, 1) both; transition: transform .15s ease; }
 .knock[hidden] { display: none; } .knock:hover { transform: translateX(4px); background: linear-gradient(#6c2a1df2, #3a1a12f2); } .knock .face { width: 46px; height: 46px; flex: none; box-shadow: 0 0 0 2px #c9a45a; } .knock b { display: block; font: 600 calc(16.5px * var(--ts, 1))/1.2 var(--display); color: #fbe7b6; } .knock small { font: 400 max(12.5px, var(--least))/1.35 var(--sans); color: #cdbb94; }
 .knock.pressing { box-shadow: 0 8px 26px #0008, inset 0 0 0 1px #e2795c; } .knock.pressing .face { box-shadow: 0 0 0 2px #e2795c; } @keyframes knock-in { from { opacity: 0; transform: translateX(-30px); } }
 body.photo .knock, body.visiting .knock, body.talking .knock, body:has(#walk-bar:not([hidden])) .knock, body:has(.placement:not([hidden])) .knock { display: none; }
@@ -4234,7 +4236,7 @@ body:is([data-view="world"], [data-view="hinterland"]) .knock { top: 162px; } @m
 /* A phone on its side: one row under the map switch for whoever knocks and for the finder, the key of a lens at the foot. The goals have their page on the rail. */
 @media (min-width: 600px) and (max-height: 500px) {
   body.playing .goals-card { display: none; } body.playing .rural-finder > span { display: none; }
-  .knock, body[data-view] .knock { left: 86px; top: 154px; margin-top: 0; max-width: 312px; padding: 5px 14px 5px 6px; gap: 9px; } body.over-country .knock { max-width: 246px; } .knock b, .knock small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .knock > span:last-child { min-width: 0; }
+  .knock, body[data-view] .knock { left: 86px; top: 154px; margin-top: 0; max-width: 312px; padding: 5px 14px 5px 6px; gap: 9px; } body.over-country .knock, body[data-view="hinterland"] .knock { max-width: 246px; } .knock b, .knock small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .knock > span:last-child { min-width: 0; }
   body.playing .finder { left: auto; right: 72px; top: 154px; transform: none; max-width: calc(100vw - 416px); } body.playing .finder select { flex: 1; }
   #office-chip span { display: none; } body.playing #dispatch { top: 89px; right: 72px; width: 44px; height: 44px; justify-content: center; } #dispatch span { display: none; }
   body.playing .toasts { top: 222px; margin-top: 0; } body.playing .lens-list { max-height: calc(100dvh - 244px); }

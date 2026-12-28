@@ -31,6 +31,19 @@ try{
   return {shift,horizontal,vertical,scroll:el.scrollLeft};
  });
  assert.deepEqual(wheel,{shift:true,horizontal:true,vertical:false,scroll:64});
+ // A figure half typed while another part of the plan is chosen: the page is drawn anew around it, once and whole.
+ await page.evaluate(()=>{const b=document.createElement('button');b.dataset.panel='realm:markets';document.body.append(b);b.click();b.remove();});
+ const markets=page.locator('[data-action="realm-market"]'),field=page.locator('#realm-plan input[type="number"]:not([disabled])').first();
+ search:for(let i=0;i<await markets.count();i++){
+  await markets.nth(i).evaluate(b=>b.click());
+  for(const name of await page.locator('#realm-plan select').evaluateAll(all=>all.map(s=>s.name)))for(let o=0;o<9;o++){
+   if(await field.count())break search;
+   await page.evaluate(([name,o])=>{const s=document.querySelector(`#realm-plan select[name="${name}"]`);if(s?.options[o]&&!s.options[o].disabled){s.selectedIndex=o;s.dispatchEvent(new Event('change',{bubbles:true}));}},[name,o]);
+  }
+ }
+ await field.click();await page.keyboard.type('5');
+ await page.evaluate(()=>document.querySelector('#realm-plan select').dispatchEvent(new Event('change',{bubbles:true})));
+ assert.equal(await page.locator('#fault-note').count(),0,'the page could be drawn');assert.equal(await page.locator('#realm-plan').count(),1);
  assert.deepEqual(errors,[]);
  console.log('Trade tabs and wheel PASS');
 }finally{await browser.close();}

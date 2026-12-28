@@ -9,6 +9,8 @@ export const unchanged = (was, now) => was.length === now.length && was.every((b
 
 /** Everything of the page that keeps still over a map; the layers of names, faces and marks move with it. */
 const BARS = '[data-ui]:not(#town-signals, #land-names, #matter-marks), .chart-tools, .zoom, #lens-list, [data-mobile-tray]';
+/** Where the rail of buttons at the left of a map ends, however long its words are; on a phone it lies at the foot. */
+export function railEnd() { const r = globalThis.document?.querySelector?.('.rail')?.getBoundingClientRect?.(); return r && r.height > r.width ? r.right : 74; }
 /** The boxes of the controls now to be seen, with `edge` pixels round each. */
 export function controlBoxes(edge = 3) {
   const boxes = [];

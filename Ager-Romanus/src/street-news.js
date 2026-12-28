@@ -134,7 +134,7 @@ export class StreetNews {
       const p = spot && aside !== undefined ? { x: spot.x + aside, y: spot.y } : null;
       if (!p || !Number.isFinite(p.x + p.y) || p.x < rail || p.x > innerWidth - 22 || p.y < 105 || p.y > innerHeight - 45) return;
       if (seen.has(key) || occupied.length >= 14) return;
-      const compact = tone === 'lost' || tone === 'scene' || narrow || p.x < rail + words || p.x > innerWidth - words || occupied.some(q => Math.abs(q.x - p.x) < 150 && Math.abs(q.y - p.y) < 40);
+      const compact = tone === 'lost' || tone === 'scene' || narrow || p.x < rail + words || p.x > innerWidth - words || occupied.some(q => Math.abs(q.x - p.x) < 150 && Math.abs(q.y - p.y) < 40) || taken.some(b => overlaps(b, footed(p.x, p.y - 12, 2 * words, 36)));
       if (tone !== 'lost' && occupied.some(q => Math.abs(q.x - p.x) < 31 && Math.abs(q.y - p.y) < 31)) return;
       occupied.push(p); seen.add(key); if (tone !== 'in-transit') boxes.push(footed(p.x, p.y - 12, 36, 38));
       let node = this.pins.get(key);

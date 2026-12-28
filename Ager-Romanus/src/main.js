@@ -781,11 +781,11 @@ function cancelRoadPlan() {
   if (roadMode || hadPlan) renderRoadPlacement();
 }
 renderBuildTray();
-// Advice and messages stand below the goals card, however tall it is.
+// Advice and messages stand below the goals card, however tall it is, and beside the rail, however long its words are.
 {
-  const goals = $('#goals-card'), knock = $('#knock'), root = document.documentElement.style;
-  const hang = new ResizeObserver(() => { const own = goals.offsetHeight; root.setProperty('--goals-own', `${Math.ceil(own)}px`); root.setProperty('--goals-h', `${Math.ceil(own + (knock.offsetHeight && knock.offsetHeight + 10))}px`); });
-  hang.observe(goals); hang.observe(knock);
+  const goals = $('#goals-card'), knock = $('#knock'), rail = $('.rail'), root = document.documentElement.style;
+  const hang = new ResizeObserver(() => { const own = goals.offsetHeight; root.setProperty('--goals-own', `${Math.ceil(own)}px`); root.setProperty('--goals-h', `${Math.ceil(own + (knock.offsetHeight && knock.offsetHeight + 10))}px`); if (rail.offsetHeight > rail.offsetWidth) root.setProperty('--rail', `${rail.offsetWidth}px`); });
+  hang.observe(goals); hang.observe(knock); hang.observe(rail);
 }
 const minimap = new CityMinimap($('#city-minimap'), { getWorld: () => world, focus: id => { if (!started) return; clearTool(); setViewLevel('city'); renderer.focusTile?.(id); selectTile(id); }, pan: id => { if (started) renderer.focusTile?.(id); } });
 roadInput = new RoadInput(renderer.canvas, {
@@ -2463,7 +2463,18 @@ function weighForm(form) {
 }
 const weighForms = () => { if (started && !remote.view) $$('#modal-body form:is([data-society-command], [data-logistics-command])').forEach(weighForm); };
 document.addEventListener('input', ev => { const form = ev.target.closest?.('#modal-body form:is([data-society-command], [data-logistics-command])'); if (form && started && !remote.view) weighForm(form); });
+let redrawing = false, redrawn = false;
+/**
+ * Draws the open page anew. A field that is being filled in tells of its change when the page around it is taken away, and
+ * that may ask for the page once more: it is then drawn again after this time, not in the middle of it.
+ */
 function renderPanel() {
+  if (redrawing) { redrawn = true; return; }
+  redrawing = true; redrawn = false;
+  try { paintPanel(); } finally { redrawing = false; }
+  if (redrawn) renderPanel();
+}
+function paintPanel() {
   drawn(renderPanelBody);
   const body = $('#modal-body'), top = body.scrollTop;
   for (const part of [weighForms, sayOnce, renderHubTabs, renderOfficeNote, renderGuideStrip]) drawn(part);
