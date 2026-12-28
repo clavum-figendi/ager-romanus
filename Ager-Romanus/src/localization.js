@@ -94,6 +94,9 @@ export function translator(code, dictionary, useLatin = false) {
     // “You are an aedile”: an office that somebody holds takes no article.
     const held = s.match(/^an? (.+)$/);
     if (held && lookup(`the ${held[1]}`)) return lookup(held[1]);
+    // “in the {0}” with “hill slopes”: the dictionary has the name with its article.
+    const place = /^\p{Ll}\S* /u.test(s) && lookup(`The ${s}`);
+    if (place) return cased(place, s, code);
     // “the quaestor Marcus Orbius”: an office and whoever holds it.
     const bearer = /^the /i.test(s) && s.match(/(?: \p{Lu}[\p{L}’]*)+$/u);
     if (bearer) for (let at = bearer.index; at > 0; at = s.indexOf(' ', at + 1)) {

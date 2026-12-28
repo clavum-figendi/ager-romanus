@@ -3,7 +3,7 @@
 import { tally } from '../number-words.js';
 import { abroad } from '../founding.js';
 import { roll } from '../kernel.js';
-import { HOUSE, YEAR, fit, personOf, recordOf, yearNow, you } from './state.js';
+import { HOUSE, YEAR, fit, personOf, placeIn, recordOf, yearNow, you } from './state.js';
 import { changeTie, owe, tie } from './people.js';
 import { doy, shipIn, o, pick, rome, seldom, who, year } from './kit.js';
 import { divorce, heirOf } from '../house.js';
@@ -122,6 +122,6 @@ export function countRead(w, censor, ctx) {
   if (roll(w, 'hidden-field', w.day, 100) >= 35 - Math.trunc(tie(c, HOUSE) / 2)) return;
   const d = w.country.find(x => x.fields.some(f => f.tenure === 'yours')), f = d?.fields.find(x => x.tenure === 'yours'); if (!f) return;
   f.tenure = 'farms'; f.planted = null; f.plan = 'careful'; f.kept = true; g.estate.loans = g.estate.loans.filter(l => l.district !== d.id || d.fields[l.field] !== f); name(w, -14);
-  ctx.report('politics', 'A field that nobody had declared', `${c.name} reads out the boundary stones one by one. The field in ${d.name} is public now, and the whole forum has counted it with him.`, 'urgent');
+  ctx.report('politics', 'A field that nobody had declared', `${c.name} reads out the boundary stones one by one. The field in ${placeIn(d.name)} is public now, and the whole forum has counted it with him.`, 'urgent');
 }
 export { SIDES, RISINGS };

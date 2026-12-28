@@ -6,7 +6,7 @@ import { tally } from '../number-words.js';
 import { counted, roll } from '../kernel.js';
 import { cropOutlook } from '../climate.js';
 import { TOWNS } from '../towns.js';
-import { YEAR, affairs, fit, recordOf, yearNow, you } from './state.js';
+import { YEAR, affairs, fit, placeIn, recordOf, yearNow, you } from './state.js';
 import { sumHouseholds } from './purposes.js';
 import { divided } from './people.js';
 import { openDecrees } from './decrees.js';
@@ -56,7 +56,7 @@ export function countryHarvest(w, ctx) {
     const h = d.households, luck = 90 + roll(w, 'district-harvest', w.day * 16 + d.id, 21), hands = Math.min(110, Math.max(30, 100 - Math.floor((away?.[d.id] ?? 0) * 100 / Math.max(1, d.men))) + help.all + (watched(d) ? 8 : 0)), ground = districtYield(w, d, hands);
     d.grain += Math.floor(worked(d) * outlook * luck * ground / 1000000);
     own += Math.floor(reap(w, d, hands) * (100 + help.own) / 100);
-    if (watched(d)) { d.mood = fit(d.mood + 5, 0, 100); ctx.report('agriculture', `The floor is swept at ${d.name}`, `You were there when they carried the last sheaves in. There was one threshing floor and nobody quarrelled about the turns, and little was left lying in the fields. Bread for ${tally(breadMonths(d), 'months')}, and you have seen it with your own eyes.`, 'significant'); }
+    if (watched(d)) { d.mood = fit(d.mood + 5, 0, 100); ctx.report('agriculture', `The floor is swept at ${placeIn(d.name)}`, `You were there when they carried the last sheaves in. There was one threshing floor and nobody quarrelled about the turns, and little was left lying in the fields. Bread for ${tally(breadMonths(d), 'months')}, and you have seen it with your own eyes.`, 'significant'); }
     // Ground that has been cleared and ploughed for two years bears like any other.
     if (w.day > 2 * YEAR && h.settlers) { const n = Math.ceil(h.settlers / 5); h.settlers -= n; h.voters += n; }
     if (d.debt && d.grain > sumHouseholds(d) * 30) { const q = Math.min(d.debt, Math.floor(d.grain / 8)); d.debt -= q; d.grain -= q; owed += q; }
