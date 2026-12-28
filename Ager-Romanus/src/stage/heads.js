@@ -52,8 +52,23 @@ export function streetHair(name, cell) {
   if (!TRESSES.has(key)) {
     const h = HEADS[name], wide = h.build.wide ?? 1;
     const hair = h.hair.map(m => ({...m, r:[m.r[0]*wide, m.r[1], m.r[2]*.94]}));
-    const ears = both(s => mass([s*.079*wide,1.645,.002],[.012,.027,.017],2,SKIN,{k:.005}));
-    TRESSES.set(key, sculpt(grown([...hair,...h.stands,...ears], h.size ?? 1), cell));
+    // Ears are part of the near head itself. Tuck the fringe back,
+    // taper the locks above the ear and connect the braid to its crown.
+    if(name==='fringe')hair[hair.length-1]=mass([0,1.726,.05],[.06,.023,.039],2,HAIR,{k:.012,fold:strands});
+    if(name==='plait'||name==='girl')hair.push(mass([0,1.647,-.094],[.04,.049,.033],2,HAIR,{k:.018,fold:curl(.002,125)}));
+    if(h.hair===parted)for(const m of hair.slice(2,4)){
+      m.c=[m.c[0],1.69,.035];m.r=[.017,.041,.039];
+    }
+    // Grow beards from the jaw below the mouth. The whole-head beard
+    // covers the lips of the closer, more forward-projecting portraits.
+    let stands=h.stands;
+    if(name==='beard'||name==='greybeard'){
+      const long=name==='greybeard'?.024:.008, fold=curl(.0027,170);
+      stands=[mass([0,1.54-long,.058],[.057,.029+long,.047],2,HAIR,{k:.01,fold}),
+        ...both(s=>limb([s*.066,1.629,.024],[s*.049,1.553,.067],.009,.022,2,HAIR,{k:.013,fold})),
+        ...both(s=>limb([s*.004,1.595,.102],[s*.032,1.582,.092],.007,.008,2,HAIR,{k:.006,fold}))];
+    }
+    TRESSES.set(key, sculpt(grown([...hair,...stands], h.size ?? 1), cell));
   }
   return TRESSES.get(key);
 }

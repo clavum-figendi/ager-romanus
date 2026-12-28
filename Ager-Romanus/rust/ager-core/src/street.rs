@@ -1,6 +1,9 @@
 //! Street-scale scenery. Each stand uses its own seed and a local frame whose
 //! +Z points into the street. All distances are in parcels (about ten metres).
 //! The entire neighbourhood shares one indexed draw, including painted cloth.
+#[path = "street/atelier.rs"]
+mod atelier;
+
 use std::cell::RefCell;
 use std::f32::consts::TAU;
 

@@ -1,7 +1,7 @@
 // Standing grass round the eye: a square of tufts that goes with the walker, each planted at its own spot of ground, so
 // that the meadow stays where it is while only the near part of it is drawn. Trodden yards, streets and tilth stay bare.
 import * as THREE from 'three';
-import {streetCore} from './street-detail.js';
+import {streetCore} from './street-core.js';
 
 const CELL = .031;
 function tuft() {

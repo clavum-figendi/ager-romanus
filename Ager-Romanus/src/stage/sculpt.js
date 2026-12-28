@@ -165,48 +165,104 @@ attribute vec4 dye; attribute vec3 tie; attribute float row; attribute vec3 wear
 uniform highp sampler2D poses;
 varying vec4 vDye; varying vec3 vRest;
 mat4 boneAt(float b, int r){int c=int(b+.5)*3;return transpose(mat4(texelFetch(poses,ivec2(c,r),0),texelFetch(poses,ivec2(c+1,r),0),texelFetch(poses,ivec2(c+2,r),0),vec4(0.,0.,0.,1.)));}
-mat4 posed(){int r=int(floor(row));float f=fract(row);mat4 a=boneAt(tie.x,r)*(1.-tie.z)+boneAt(tie.y,r)*tie.z;
- if(f<.02)return a;return a*(1.-f)+(boneAt(tie.x,r+1)*(1.-tie.z)+boneAt(tie.y,r+1)*tie.z)*f;}
+mat4 posed(){
+ int r=int(floor(row));float f=fract(row);
+ mat4 a=boneAt(tie.x,r);
+ if(tie.z>0.&&tie.x!=tie.y)a=a*(1.-tie.z)+boneAt(tie.y,r)*tie.z;
+ if(f<.02)return a;
+ mat4 b=boneAt(tie.x,r+1);
+ if(tie.z>0.&&tie.x!=tie.y)b=b*(1.-tie.z)+boneAt(tie.y,r+1)*tie.z;
+ return a*(1.-f)+b*f;
+}
 `;
 /** A standard material whose vertices follow the poses, and its twin for shadows. */
 export function bodyMaterial(poses, { map = null, roughness = .82, cloth = true, street = false } = {}) {
   const uniforms = { poses: { value: poses.texture } };
+  const portrait=street&&!!map;
+  const extra=portrait ? 'varying vec3 vThroat, vScalp;\n' : street && cloth ? 'varying float vStyle;\n' : '';
+  // Pick a stable motif from the wearer's palette once per vertex.
+  const detail=portrait ? 'vThroat=wearA;vScalp=wearB;' : street && cloth ?
+    'vStyle=floor(4.*fract(dot(wearA,vec3(3.,7.,13.))+dot(wearB,vec3(11.,5.,17.))));' : '';
   const pose = (shader, limbs) => {
     Object.assign(shader.uniforms, uniforms);
-    shader.vertexShader = skinning + shader.vertexShader
+    shader.vertexShader = extra + skinning + shader.vertexShader
       .replace('#include <beginnormal_vertex>', 'mat4 limbs=posed();vec3 objectNormal=mat3(limbs)*normal;')
       .replace('#include <begin_vertex>', `vec3 transformed=(${limbs}*vec4(position,1.)).xyz;
-       vRest=position;vec3 wear=dye.a<.5?vec3(1.):dye.a<1.5?wearA:dye.a<2.5?wearB:dye.a<3.5?wearC:wearD;vDye=vec4(dye.rgb*wear,dye.a);`);
+       vRest=position;${detail}vec3 wear=dye.a<.5?vec3(1.):dye.a<1.5?wearA:dye.a<2.5?wearB:dye.a<3.5?wearC:wearD;vDye=vec4(dye.rgb*wear,dye.a);`);
   };
   const material = new THREE.MeshStandardMaterial({ map, roughness, metalness: 0 });
   material.onBeforeCompile = shader => {
     pose(shader, 'limbs');
-    shader.fragmentShader = 'varying vec4 vDye; varying vec3 vRest;\n' + shader.fragmentShader
+    shader.fragmentShader = extra + 'varying vec4 vDye; varying vec3 vRest;\n' + shader.fragmentShader
       .replace('#include <map_fragment>', `#include <map_fragment>
-       diffuseColor.rgb*=vDye.rgb;`)
+       diffuseColor.rgb*=vDye.rgb;
+       ${portrait ? `
+        float skinMask=clamp(vDye.a-4.,0.,1.);
+        float nape=smoothstep(1.59,1.655,vRest.y)*smoothstep(.012,.068,-vRest.z);
+        vec3 bare=mix(vec3(.347,.163,.098)*vThroat,vScalp,nape);
+        float chin=1.-smoothstep(1.523,1.567,vRest.y);
+        float ear=smoothstep(.072,.086,abs(vRest.x))*(1.-smoothstep(.013,.029,abs(vRest.z)));
+        bare*=mix(vec3(1.),vec3(1.09,.87,.79),ear);
+        diffuseColor.rgb=mix(diffuseColor.rgb,bare,skinMask)*(1.-.17*chin);
+       ` : ''}`)
       .replace('#include <normal_fragment_maps>', cloth ? `#include <normal_fragment_maps>
        if(vDye.a>.5&&vDye.a<2.5){
         // Folds hang from the shoulder and the belt; near the eye the weave shows.
         float near=1.-smoothstep(9.,30.,length(vViewPosition)),turn=atan(vRest.x,vRest.z);
         float hang=cos(turn*17.+sin(vRest.y*5.)*1.3)*.5+cos(turn*29.+vRest.y*7.)*.3;
-        normal=normalize(normal+normalize(cross(normal,vec3(0.,1.,0.))+1e-4)*hang*.34*near);
+        normal=normalize(normal+normalize(cross(normal,vec3(0.,1.,0.))+1e-4)*hang*${street ? .19 : .34}*near);
         diffuseColor.rgb*=1.-.13*near*(.5-.5*hang);
         ${street ? `
-        // Twin woven borders, with a diamond repeat between the guards.
-        float y=vRest.y, dy=max(fwidth(y),.001), x=abs(vRest.x);
-        float hem=min(abs(y-.595),abs(y-.32));
-        float clavus=abs(x-.092);
-        float edge=y>1.09 && vDye.a<1.5 ? clavus : hem;
-        float bands=1.-smoothstep(.012,.012+dy,edge);
-        float guard=1.-smoothstep(.002,.002+dy,abs(edge-.021));
-        float knot=abs(fract((y>1.09?y*20.:turn*6.366))-.5)*2.+edge*90.;
-        vec3 trim=mix(vec3(.72,.44,.17),vec3(.21,.036,.022),smoothstep(.18,.42,vDye.g));
-        vec3 thread=mix(trim,vec3(.81,.59,.28),1.-smoothstep(.46,.79,knot));
-        diffuseColor.rgb=mix(diffuseColor.rgb,thread,.78*max(bands,guard)*(1.-smoothstep(.013,.06,dy)));
-        float weave=sin(y*500.)*sin(turn*95.);
-        diffuseColor.rgb*=1.+.055*weave*(1.-smoothstep(.002,.009,dy));
+        // Softly dyed wool with yarn laid in warp and weft. The fractional
+        // dye component marks real selvedges on cuffs, collar and hem.
+        float y=vRest.y, dy=max(fwidth(y),.0001), x=abs(vRest.x);
+        float textile=1.-smoothstep(.009,.058,dy);
+
+        float selvedge=smoothstep(.04,.22,fract(vDye.a+.01));
+        float body=1.-smoothstep(.138,.18,x);
+        float axis=x+.0035*sin(46.*y+turn*3.);
+        float width=.004+.004*vStyle;
+        float edge=abs(axis-.093);
+        float aa=clamp(fwidth(axis),.00055,.025);
+        float braid=1.-smoothstep(width-aa,width+aa,edge);
+        float piping=1.-smoothstep(.0012,.0018+aa,abs(edge-width-.005));
+        float repeatAt=y*24.+.15*sin(8.*turn);
+        float medallion=abs(fract(repeatAt)-.5)*2.+edge/width;
+        float clavus=smoothstep(1.07,1.11,y)*body*(1.-step(1.5,vDye.a));
+        vec3 dye=mix(vec3(.65,.374,.108),vec3(.195,.029,.022),smoothstep(.14,.45,vDye.g));
+        vec3 thread=mix(vec3(.7,.47,.23),vec3(.955,.788,.49),smoothstep(.15,.55,vDye.r));
+        float ribbon=1.-smoothstep(.52,.63+dy*22.,medallion);
+        float key=step(1.5,vStyle)*(1.-step(2.5,vStyle));
+        float meander=abs((axis-.093)/width-.48*clamp(3.*sin(6.283*repeatAt),-1.,1.));
+        ribbon=mix(ribbon,1.-smoothstep(.12,.2+aa/width,meander),key);
+        ribbon*=step(.5,vStyle)*(1.-smoothstep(.005,.021,dy));
+        dye=mix(dye,vec3(.049,.119,.122),.69*key);
+        vec3 stitches=mix(dye,thread,ribbon);
+        float horizontal=turn*(7.63944+vStyle*1.27324);
+        float bars=abs(fract(horizontal)-.5);
+        float dash=mix(.14,smoothstep(.23,.36,bars),step(.5,vStyle));
+        dash=mix(dash,1.-smoothstep(.045,.15,abs(.31-bars)),key);
+        vec3 border=mix(dye,thread,dash*.82*(1.-smoothstep(.026,.34,fwidth(horizontal))));
+        vec3 pattern=mix(stitches,border,selvedge);
+        float ink=max(selvedge,clavus*max(braid,piping*step(.5,vStyle)));
+        diffuseColor.rgb=mix(diffuseColor.rgb,pattern,ink*.86*textile);
+        float weave=sin(y*920.)*sin(turn*153.)+.42*sin(turn*250.+.4*sin(y*13.));
+        diffuseColor.rgb*=1.+.072*weave*(1.-smoothstep(.0014,.006,dy));
         ` : `float weave=sin(vRest.y*900.)*sin(turn*420.);diffuseColor.rgb*=1.+.035*weave*(1.-smoothstep(1.5,5.,length(vViewPosition)));`}
-       }` : '#include <normal_fragment_maps>');
+       }
+       ${street ? `else if(vDye.a<-.5){
+         // Alternating rows of iron rings, fading to grey below a pixel.
+         float row=vRest.y*117.;
+         vec2 link=vec2(atan(vRest.x,vRest.z)*12.7324+.5*mod(floor(row),2.),row);
+         vec2 cell=fract(link)-.5;
+         float ring=1.-smoothstep(.06,.17,abs(length(cell)-.35));
+         float detail=mix(.47,1.13+.84*cell.y,ring);
+         diffuseColor.rgb*=mix(detail,1.,smoothstep(.1,.75,fwidth(row)));
+       }else if(vDye.a>2.65&&vDye.a<3.35){
+         float strand=atan(vRest.x,vRest.z+.008)*75.+22.*vRest.y+sin(vRest.y*145.)*.55;
+         float curl=sin(strand)*.16+sin(strand*2.7)*.095;
+         diffuseColor.rgb*=.79+curl*(1.-smoothstep(.25,2.,fwidth(strand)));
+       }` : ''}` : '#include <normal_fragment_maps>');
   };
   // Skins with and without cloth differ only by what this function closes over: tell their programs apart.
   material.customProgramCacheKey = () => `body/${cloth}/${street}`;
@@ -221,7 +277,7 @@ export function troop(shape, skin, count, { shadow = true } = {}) {
   const rows = new THREE.InstancedBufferAttribute(new Float32Array(count), 1);
   rows.setUsage(THREE.DynamicDrawUsage); g.setAttribute('row', rows);
   mesh.customDepthMaterial = skin.depth; mesh.castShadow = shadow; mesh.receiveShadow = true; mesh.frustumCulled = false;
-  mesh.userData = { rows, dress: (i, ...hues) => hues.forEach((hue, k) => { if (Array.isArray(hue)) colour.fromArray(hue); else colour.set(hue); colours[k].setXYZ(i, colour.r, colour.g, colour.b); }) };
+  mesh.userData = { rows, wardrobe:colours, dress: (i, ...hues) => hues.forEach((hue, k) => { if (Array.isArray(hue)) colour.fromArray(hue); else colour.set(hue); colours[k].setXYZ(i, colour.r, colour.g, colour.b); }) };
   return mesh;
 }
 

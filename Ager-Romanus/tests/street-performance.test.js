@@ -117,7 +117,7 @@ test('the packaged worker prepares the nearest neighbour first and produces the 
   let stopped=false;
   const worker={postMessage:job=>sent.push(job),terminate(){stopped=true;}};
   const self={postMessage:data=>worker.onmessage({data:structuredClone(data)})};
-  runInNewContext(script.toString(),{self,console});
+  runInNewContext(script.toString(),{self,console,atob});
   const queue=shapeQueue(false,pools,()=>worker);
   queue.begin();
   queue.offer('whole crop',4);

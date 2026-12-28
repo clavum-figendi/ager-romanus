@@ -1,20 +1,11 @@
 // The town supplies the same parcel frames used for walking and building.
 // Rust turns nearby sites into a single mesh. No art is placed in the save.
 import * as THREE from 'three';
-import bytes from './wasm/street.js';
+import {streetCore} from './street-core.js';
 import {STREET_MEDIA} from './street-media.js';
 import {frontage,streetPlan} from './town-streets.js';
 import {isRoad,neighbors,noise,snowDepth,visualFor} from './scene-model.js';
 import {hourTint} from './hour-tint.js';
-
-let wasm;
-export function streetCore(){
-  if(!wasm){
-    const data=Uint8Array.fromBase64?Uint8Array.fromBase64(bytes):Uint8Array.from(atob(bytes),c=>c.charCodeAt(0));
-    wasm=new WebAssembly.Instance(new WebAssembly.Module(data)).exports;
-  }
-  return wasm;
-}
 
 // ABI in rust/ager-core/src/street.rs. Each row is kind, seed, xyz, cos, sin.
 const HOUSE=1, SHOP=2, MARKET=3, TEMPLE=4, JARS=5, GRASS=6, REEDS=7, STONES=8, BENCH=9;

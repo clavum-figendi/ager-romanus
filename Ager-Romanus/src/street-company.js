@@ -37,7 +37,7 @@ function neighbourMap(redraw) {
 export function createCompany(scene, fine, crowd = 120, { world = null, art = null, redraw } = {}) {
   const manners = mannersOf(world), fleet = new Map(), known = new WeakMap();
   const moves = choreography(GRACES), poses = new Poses(bodyRig(), moves.rows); moves.fill(poses);
-  const cloth = bodyMaterial(poses, { street: true }), face = bodyMaterial(poses, { map: faceMap(false, redraw), roughness: .72, cloth: false }), localFace = bodyMaterial(poses, { map: neighbourMap(redraw), roughness: .72, cloth: false }),
+  const cloth = bodyMaterial(poses, { street: true }), face = bodyMaterial(poses, { map: faceMap(false, redraw), roughness: .71, cloth: false, street: true }), localFace = bodyMaterial(poses, { map: neighbourMap(redraw), roughness: .71, cloth: false, street: true }),
     group = new THREE.Group(), pools = {}, HERD = 48;
   const gait = new Poses(horseRig(), HERD), hide = bodyMaterial(gait, { roughness: .78, cloth: false });
   // The street's own pass draws the shadows from depth alone: the bodies keep their poses in it.
@@ -47,9 +47,13 @@ export function createCompany(scene, fine, crowd = 120, { world = null, art = nu
     if (key.startsWith('face ')) {
       const name = key.slice(5), { look, build, size = 1 } = HEADS[name];
       const index = NEIGHBOURS[name], street = index !== undefined;
-      const g = headGeometry(index ?? look, fine, {...build, street}), { uv } = g.attributes;
+      const g = headGeometry(index ?? look, fine, {...build, street, walker:true}), { uv } = g.attributes;
       const head = part(g, 2, ['#ffffff', 4], new THREE.Matrix4().makeTranslation(0, 1.53 + .023 * size, .005).scale(new THREE.Vector3(size, size, size)));
       head.setAttribute('uv', uv);
+      // The textured front fades into the same tint used for the neck.
+      // Keep that mask in the unused fraction of the facial dye channel.
+      const dye=head.attributes.dye;
+      for(let i=0;i<dye.count;i++)dye.setW(i,4+g.userData.skin[i]);
       return [head, street ? localFace : face, 16];
     }
     const shape = pending.take(key) ?? streetShape(key, fine);
@@ -120,7 +124,7 @@ export function createCompany(scene, fine, crowd = 120, { world = null, art = nu
         const own = n => ((s * 7 + k * 13) * n % 17) / 17, pace = (clip === 'walk' || clip === 'march' ? 1.05 : GAIT[kind] && walking ? 1.05 * GAIT[kind][1] : clip === 'strike' ? .62 : clip === 'hoe' ? .5 : .34) * (.9 + .2 * own(3)), row = moves.row(clip, time * pace + s * .37 + k * .21), tall = adult * big * (b.v === 'child' ? .56 + .2 * own(5) : b.v === 'woman' ? .89 + .09 * own(5) : .94 + .13 * own(5)), girth = .92 + .22 * own(11);
         if (crew) place(b[0] * adult * stock.size, b[1] * adult * stock.size, b[2] * adult * stock.size, tall, girth); else place(b.x, seated ? b.y - .02 : b.y, b.z, tall, girth);
         if (far < CLOSE && (counts[`face ${head}`]??0)<16 && put(`${kind}+`, row, wear)) {
-          put(`face ${head}`, row, ['#ffffff', '#ffffff', '#ffffff', faceTone ?? wear[3]]);
+          put(`face ${head}`, row, [wear[3], PAINTED_HAIR[HEADS[head].look], '#ffffff', faceTone ?? wear[3]]);
           if (!COVERED.has(kind)) put(`hair ${head}`, row, [wear[0], wear[1], PAINTED_HAIR[HEADS[head].look], wear[3]]);
         } else if (put(kind, row, wear) && !COVERED.has(kind)) put(`whole ${head}`, row, wear);
       }
@@ -138,7 +142,9 @@ export function createCompany(scene, fine, crowd = 120, { world = null, art = nu
     for (const mesh of fleet.values()) { mesh.visible = mesh.count > 0; if (mesh.visible) { mesh.instanceMatrix.needsUpdate = true; mesh.instanceColor.needsUpdate = true; } }
     for (const [key, mesh] of Object.entries(pools)) {
       mesh.count = counts[key] ?? 0; mesh.visible = mesh.count > 0;
-      if (mesh.visible) { mesh.instanceMatrix.needsUpdate = mesh.userData.rows.needsUpdate = true; for (const n of ['wearA', 'wearB', 'wearC', 'wearD']) mesh.geometry.attributes[n].needsUpdate = true; }
+      if (mesh.visible) { for(const a of [mesh.instanceMatrix,mesh.userData.rows,...mesh.userData.wardrobe]) {
+        a.clearUpdateRanges();a.addUpdateRange(0,mesh.count*a.itemSize);a.needsUpdate=true;
+      } }
     }
   }
   return {
