@@ -21,14 +21,15 @@ try {
   if (await page.locator('#modal').isVisible()) await page.keyboard.press('Escape');
   assert.equal((await page.evaluate(() => __AGER__.graphics())).mode, 'webgl');
 
-  // Pan until the moored boat is on screen, then click it.
+  // Go up until the moored boat is on screen, pan to it, then click it. A thrown map glides on for a moment.
+  await page.locator('.scales [data-view-level="hinterland"]').click(); await page.waitForTimeout(3000);
   const boat = () => page.evaluate(() => __AGER__.unitScreens('boat')[0]);
   assert.ok(await boat(), 'the river landing has a moored boat');
   for (let i = 0; i < 8; i++) {
     const u = await boat(); if (u.x > 300 && u.x < 1050 && u.y > 150 && u.y < 780) break;
     await page.mouse.move(720, 600); await page.mouse.down();
     await page.mouse.move(720 + Math.max(-300, Math.min(300, 720 - u.x)) * .8, 600 + Math.max(-300, Math.min(300, 450 - u.y)) * .8, { steps: 8 }); await page.mouse.up();
-    await page.waitForTimeout(300);
+    await page.waitForTimeout(1500);
   }
   const u = await boat(); await page.mouse.click(u.x, u.y);
   const card = page.locator('#inspector');

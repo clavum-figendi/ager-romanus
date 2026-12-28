@@ -419,7 +419,7 @@ let stoodAt = null;
 /** Goes to one of the heights the country is seen from. */
 function goScale(level) {
  if (!oneWorld() || !['city', 'hinterland'].includes(level) || !started) { setViewLevel(level); return; }
- const away = viewLevel !== 'city' || walking(), high = overCountry(); if (away) setViewLevel('city');
+ const away = viewLevel !== 'city' || walking(), high = overCountry(); if (walking()) toggleWalk(false); if (viewLevel !== 'city') setViewLevel('city');
  const up = overCountry(); noteSight('view', level);
  if (level === 'hinterland' && (!high || away)) { if (!up) stoodAt = { ...renderer.rig.state }; renderer.fly(renderer.countryView(), away ? .01 : 1.7); }
  else if (level === 'city' && up) { ruralSelection = null; updateRuralInspector(); renderer.fly(stoodAt ?? renderer.civicView(), away ? .01 : 1.7); stoodAt = null; }
@@ -427,8 +427,8 @@ function goScale(level) {
 }
 /** A farm or a hamlet, wherever the player asked for it: in the country itself, or on the plan. */
 function showRural(site) {
- if (!oneWorld()) { setViewLevel('hinterland'); selectRural(site); rural.focusEntity(site); return; }
- if (viewLevel !== 'city' || walking()) setViewLevel('city');
+ if (!oneWorld() || viewLevel === 'hinterland') { setViewLevel('hinterland'); selectRural(site); rural.focusEntity(site); return; }
+ if (walking()) toggleWalk(false); if (viewLevel !== 'city') setViewLevel('city');
  selectRural(site); const m = hinterlandModel(world), tiles = (site.kind === 'hamlet' ? m.estates.filter(e => e.hamlet === site.id) : m.estates.filter(e => e.id === site.id)).map(e => world.map.tiles[e.tile]).filter(Boolean); if (!tiles.length) return;
  const mean = k => tiles.reduce((n, t) => n + t[k], 0) / tiles.length + .5; renderer.fly({ x: mean('x'), z: mean('y'), span: site.kind === 'hamlet' ? 26 : 13 }, 1.5);
 }
@@ -471,8 +471,11 @@ function markScale() {
   const outer = viewLevel === 'world' && atlas.level === 'world';
   const at = scaleNow();
   for (const b of $$('.scales [data-view-level]')) b.setAttribute('aria-pressed', String(b.dataset.viewLevel === at && !outer));
-  document.body.classList.toggle('over-country', at === 'hinterland' && viewLevel === 'city');
   $('.scales [data-action="scale-world"]').setAttribute('aria-pressed', String(outer));
+  // High over the country the works of the town give way to the finder of the farms and the way to their plan.
+  const { classList } = document.body, wide = overCountry(); if (classList.contains('over-country') === wide) return;
+  classList.toggle('over-country', wide); if (viewLevel !== 'city') return;
+  $('.rural-finder').hidden = !wide; $('.works').hidden = wide; $('[data-action="country-relief"]').hidden = true; if (wide) fillRuralFinder(); updateHUD(); lastDistrict = 0;
 }
 function selectRural(s) {
   if (!started || viewLevel !== 'hinterland' && !(oneWorld() && viewLevel === 'city')) return;
@@ -2935,7 +2938,7 @@ async function action(name, el = null) {
     case 'province-ritual': if(world.options.scenario===SICILY_ID)issue({type:'society.ritual',network:'civic',source:'public'});break;
     case 'atlas-city': setViewLevel('city'); break;
     case 'atlas-hinterland': goScale('hinterland'); break;
-    case 'farm-plan': setViewLevel('hinterland'); break;
+    case 'farm-plan': ruralSelection ??= rural.selection; setViewLevel('hinterland'); updateRuralInspector(); break;
     case 'atlas-locate': enterAtlasPlace(atlasPlace(atlas.selected)); break;
     case 'signal-site':
       signalState={tile:Number(el.dataset.station)};
@@ -3763,7 +3766,7 @@ function frame(time) {
   if (started && viewLevel === 'city' && oneWorld() && !document.hidden) {
     // Whatever is written over the country moves with it, in the same picture.
     const { rig } = renderer, at = `${rig.x.toFixed(3)}/${rig.z.toFixed(3)}/${rig.span.toFixed(3)}/${rig.yaw.toFixed(4)}/${rig.pitch.toFixed(4)}`;
-    if (at !== viewSeen) { viewSeen = at; updateLandmarks(true); const wide = overCountry(); if (wide !== document.body.classList.contains('over-country')) { markScale(); $('.rural-finder').hidden = !wide; $('.works').hidden = wide; $('[data-action="country-relief"]').hidden = true; if (wide) fillRuralFinder(); updateHUD(); lastDistrict = 0; } }
+    if (at !== viewSeen) { viewSeen = at; updateLandmarks(true); if (overCountry() !== document.body.classList.contains('over-country')) markScale(); }
     landNames.setWorld(world); landNames.place({ show: !panel && !tool && !indoors() && !document.body.classList.contains('photo') && (!walking() || !!renderer.walkInfo?.()?.raised), keep: landmarkBars });
     matters.place(!panel && !tool && !walking() && !visit.at && !walkabout.active && !document.body.classList.contains('photo'), viewSeen);
   }

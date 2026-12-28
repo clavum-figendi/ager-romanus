@@ -20,7 +20,7 @@ scripts.push('works-impact.browser.mjs','build-planner.browser.mjs','input-prese
 scripts.push('scene-static-batches.browser.mjs','walk.browser.mjs','interior.browser.mjs','inquest.browser.mjs','convoy.browser.mjs','lookout.browser.mjs','weather-fields.browser.mjs','signals.browser.mjs','water-service.browser.mjs','market-day.browser.mjs','night-watch.browser.mjs','field-office.browser.mjs');
 scripts.push('territory-targets.browser.mjs','office-navigation.browser.mjs','campaign-close.browser.mjs','walk-stick.browser.mjs','civic-costs.browser.mjs');
 scripts.push('city-picture.browser.mjs','hinterland-browser.mjs','territory-integration-browser.mjs','regional.browser.mjs','territory-region-integration.browser.mjs');
-scripts.push('living-offline.browser.mjs','layout.browser.mjs');
+scripts.push('living-offline.browser.mjs','layout.browser.mjs','one-country.browser.mjs');
 scripts.push('sicily-browser.mjs','evidence-ui.browser.mjs');
 scripts.push('contracts-keyboard.browser.mjs','public-projects.browser.mjs','forced-recovery.browser.mjs','all-campaigns-offline.browser.mjs');
 scripts.push('civic-intro.browser.mjs','hinterland-rich-browser.mjs','frontiers-integrated.browser.mjs');

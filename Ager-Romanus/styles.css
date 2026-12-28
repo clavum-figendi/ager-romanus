@@ -3656,3 +3656,4 @@ button:disabled, button[aria-disabled="true"] { cursor: help; }
   body.playing:has(#placement:not([hidden])) .inspector { visibility: hidden; }
   body.playing #placement .works-actions, body.playing #placement .pl-x { grid-column: 1 / -1; justify-self: end; } body.playing #placement .works-actions { display: flex; }
 }
+@media (max-width: 760px) { body.playing .rural-finder { left: 6px; right: 58px; max-width: none; transform: none; } .rural-finder > span { display: none; } }

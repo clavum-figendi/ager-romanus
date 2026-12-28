@@ -66,7 +66,7 @@ function waters(world, land, material, fine) {
   const position = new Float32Array(n * 3), uv = new Float32Array(n * 2), shore = new Float32Array(n), bank = new Float32Array(n), salt = new Float32Array(n);
   for (let r = 0, i = 0; r < rows; r++) for (let k = 0; k < around; k++, i++) {
     const [x, z] = onSquare(k / around, use[r], cx, cz), h = r === rows - 1 ? edgeOf(land, k / around, use, r, cx, cz) : land.at(x + (x - cx) * 1e-4, z + (z - cz) * 1e-4), stream = land.riverAt(x, z), fresh = stream < 2 && h > -.2; position.set([x, WATER, z], i * 3); uv.set([x * 2, z * 2], i * 2);
-    wet[i] = h < .16 || stream < 1.4 ? 1 : 0; shore[i] = r > rows - 3 ? 50 : fresh ? clamp(-stream, -1, 3) : h < 0 ? clamp((-h - .05) / .06, 0, 50) : -h * 6; bank[i] = r > rows - 3 ? -2 : h - WATER; salt[i] = fresh ? 0 : 1;
+    wet[i] = h < .16 || stream < 1.4 ? 1 : 0; shore[i] = r > rows - 3 ? 50 : fresh ? clamp(-stream, -1, 3) : h < 0 ? clamp((-h - .05) / .06, 0, 50) : -h * 6; bank[i] = r > rows - 3 ? -2 : h - WATER; salt[i] = stream < 9 && h > -.5 ? 0 : 1;
   }
   const index = [], at = (r, k) => r * around + (k + around) % around;
   for (let r = 0; r < rows - 1; r++) for (let k = 0; k < around; k++) { const p = at(r, k), q = at(r, k + 1), t = at(r + 1, k), u = at(r + 1, k + 1); if (wet[p] || wet[q] || wet[t] || wet[u]) index.push(p, q, t, q, u, t); }
