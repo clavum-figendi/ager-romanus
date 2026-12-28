@@ -342,21 +342,21 @@ button.land-name:hover { color: #ffd98a; }
 .land-name.hamlet { padding: 4px 11px; border-radius: 999px; background: #2a1d14c9; box-shadow: 0 0 0 1px #c99a4566; text-shadow: none; }
 .land-name.farm { font-size: 13.5px; }
 body.shows-panel #land-names, body.photo #land-names { visibility: hidden; }
-#matter-marks { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 3; }
-.matter { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 0; padding: 0; border: 0; background: none; pointer-events: auto; cursor: pointer; will-change: transform; color: #fff6df; }
+#matter-marks { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 3; } body[data-view]:not([data-view="city"]) :is(#land-names, #matter-marks) { display: none; }
+.matter { --size: 48px; position: absolute; left: 0; top: 0; padding: 0; border: 0; background: none; pointer-events: auto; cursor: pointer; will-change: transform; color: #fff6df; } .matter.other { --size: 38px; }
 .matter[hidden] { display: none; }
-.matter .face { width: 50px; height: 50px; flex: none; border-radius: 50%; box-shadow: 0 0 0 2.5px #e6c06c, 0 0 0 5px #2a1d14d9, 0 6px 16px #0008; transition: transform .16s; }
-.matter::after { content: ""; position: absolute; left: 24px; top: 54px; width: 2px; height: 14px; background: linear-gradient(#e6c06c, #e6c06c00); }
-.matter.other .face { width: 38px; height: 38px; box-shadow: 0 0 0 2px #b9ab8f, 0 0 0 4px #2a1d14c9; opacity: .92; }
-.matter.other::after { left: 18px; top: 42px; }
+.matter .face.small { width: var(--size); height: var(--size); border-radius: 50%; box-shadow: 0 0 0 2.5px #e6c06c, 0 0 0 5px #2a1d14d9, 0 6px 16px #0008; transition: transform .16s; }
+.matter::after { content: ""; position: absolute; left: calc(50% - 1px); top: calc(100% + 4px); width: 2px; height: 14px; background: linear-gradient(#e6c06c, #e6c06c00); }
+.matter.other .face { box-shadow: 0 0 0 2px #b9ab8f, 0 0 0 4px #2a1d14c9; opacity: .92; }
 .matter.grave .face { box-shadow: 0 0 0 3px #c8402c, 0 0 0 5.5px #2a1d14d9, 0 6px 16px #0008; }
 .matter.soon .face { animation: matter-beat 1.7s ease-in-out infinite; }
 @keyframes matter-beat { 50% { transform: translateY(-5px) scale(1.05); } }
 .matter .glyph { display: grid; place-items: center; background: radial-gradient(circle at 40% 30%, #5a4230, #2a1d14); }
-.matter-line { max-width: 0; overflow: hidden; opacity: 0; text-align: left; white-space: nowrap; background: #2a1d14e8; border-radius: 0 12px 12px 0; margin-left: -10px; transition: max-width .2s, opacity .15s; pointer-events: none; }
+.matter-line { position: absolute; z-index: -1; left: calc(100% - 10px); top: 50%; width: max-content; max-width: 330px; overflow: hidden; opacity: 0; clip-path: inset(0 100% 0 0); translate: 0 -50%; text-align: left; white-space: nowrap; background: #2a1d14e8; border-radius: 0 12px 12px 0; transition: clip-path .2s, opacity .15s; pointer-events: none; }
+.matter.leftward .matter-line { left: auto; right: calc(100% - 10px); clip-path: inset(0 0 0 100%); border-radius: 12px 0 0 12px; } .matter.leftward .matter-line :is(b, small) { padding-inline: 14px 20px; }
 .matter-line b { display: block; padding: 6px 14px 0 20px; font: 600 15px/1.2 var(--display); } .matter-line small { display: block; padding: 1px 14px 6px 20px; font: 500 12px/1.2 var(--sans); opacity: .82; }
 .matter:hover, .matter:focus-visible { z-index: 5; } .matter:hover .face, .matter:focus-visible .face { transform: scale(1.1); }
-.matter:hover .matter-line, .matter:focus-visible .matter-line { max-width: 330px; opacity: 1; }
+.matter:is(:hover, :focus-visible) .matter-line { clip-path: inset(0); opacity: 1; }
 #talk-card { position: fixed; z-index: 40; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); transform: translateX(-50%); box-sizing: border-box; width: min(560px, calc(100vw - 16px)); max-height: 64vh; overflow: auto; overscroll-behavior: contain; padding: 18px 20px 14px; border-radius: 16px; background: linear-gradient(#fffbf2, #f8efdb); color: var(--ink, #2f261c); box-shadow: 0 0 0 1px var(--border), 0 0 0 5px #2a1d1466, 0 18px 60px #1f1813b3; animation: rise .28s ease-out; }
 @keyframes rise { from { opacity: 0; transform: translate(-50%, 22px); } }
 .talk-people { display: flex; flex-wrap: wrap; gap: 10px 20px; margin-bottom: 10px; align-items: center; } .talk-people > span { display: flex; align-items: center; gap: 12px; } .talk-people > span > span:last-child { display: grid; } .talk-people b { font: 600 18px/1.2 var(--display); } .talk-people small, .talk-place { color: var(--muted); }
@@ -4190,7 +4190,7 @@ body.walk.on-rounds #opening-vista > div { margin-right:30vw }
 .coram::before, .coram::after { content: ''; position: absolute; left: 0; right: 0; height: clamp(0px, 5.2dvh, 52px); background: #0a0705; z-index: 1; pointer-events: none; } .coram::before { top: 0; } .coram::after { bottom: 0; }
 .coram .stage-shade { background: radial-gradient(ellipse at 50% 38%, transparent 46%, #0d08047a 100%), linear-gradient(#0d080466, transparent 20%, transparent 40%, #0d0804d9 86%); }
 .coram > canvas, .coram .stage-shade { transition: opacity .42s ease; } .coram.veiled > canvas { opacity: 0; }
-.coram.plain { background: #1b140e radial-gradient(ellipse at 50% 30%, #4a3524, #120c08 75%); }
+.coram.plain { background: #1b140e var(--painting) center 30% / cover; } .coram.plain > canvas { display: none; }
 .coram .stage-ui { z-index: 2; padding: 0; } .coram .stage-ui, .coram .coram-page { pointer-events: none; } .coram .coram-page > * { pointer-events: auto; }
 .coram-top { position: absolute; top: max(12px, env(safe-area-inset-top)); left: max(22px, env(safe-area-inset-left)); right: max(22px, env(safe-area-inset-right)); display: flex; justify-content: space-between; align-items: center; gap: 16px; text-shadow: 0 1px 8px #000; }
 .coram-top p { margin: 0; display: flex; align-items: baseline; gap: 12px; font: italic 400 calc(17px * var(--ts, 1))/1.2 var(--display); color: #d8c69a; } .coram-top b { font: 500 calc(20px * var(--ts, 1))/1.2 var(--display); color: #f9e6b4; } .coram-rest { align-items: center !important; gap: 7px !important; }

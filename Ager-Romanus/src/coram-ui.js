@@ -15,8 +15,11 @@ import { HOUSE } from './polity/state.js';
 import { plead } from './iudicium-ui.js';
 import { tally } from './number-words.js';
 import { ico } from './icons.js';
+import { sceneArtURL } from './city-sprites.js';
 import { dateLabel, escapeHTML as e } from './view.js';
 
+/** Where nothing can be drawn in the round, a painting of the place stands behind the words. */
+const PAINTING = { atrium: 'housing', curia: 'curia', forum: 'forum', temple: 'temple', shore: 'landing', gate: 'tower', field: 'farm' };
 const OPEN_AIR = new Set(['forum', 'temple', 'shore', 'gate', 'field']), PACE = 32, FADE = 420;
 let live = null;
 /** Whether somebody stands before you now: what is said to you then is said there, and on no card. */
@@ -38,9 +41,10 @@ export async function runCoram({ world, first, issue, settings, sound, onDone })
 
   const castOf = () => { const w = world(), about = OPEN_AIR.has(s.set) || s.set === 'curia' ? bystanders(w, c, s.set === 'curia' ? 10 : 7, s.set === 'curia' ? 'council' : null) : []; return { you: guiseOf(w, personOf(w, you(w))), speaker: s.speaker, others: s.others, bench: s.set === 'atrium' ? bench(w, c.id) : [], about }; };
   const veil = on => layer.root.classList.toggle('veiled', on);
+  const paint = () => { layer.root.classList.add('plain'); layer.root.style.setProperty('--painting', `url(${sceneArtURL(PAINTING[s.set])})`); };
   /** Puts up the place where it is heard. The veil is down while it is built, for that takes a moment. */
   async function build() {
-    const mine = ++building; veil(true); if (!drawn) { layer.root.classList.add('plain'); veil(false); return; }
+    const mine = ++building; veil(true); if (!drawn) { paint(); veil(false); return; }
     await new Promise(done => setTimeout(done, scene ? FADE : 40)); if (mine !== building || !open) return;
     try {
       const { createCoramScene } = await import('./stage/coram-scene.js'); if (mine !== building || !open) return; scene?.close(); scene = null; const w = world();
@@ -48,7 +52,7 @@ export async function runCoram({ world, first, issue, settings, sound, onDone })
       const fresh = layer.canvas.cloneNode(false); (layer.root.querySelector('canvas') ?? layer.canvas).replaceWith(fresh);
       scene = createCoramScene(fresh, { world: w, seed: w.seed, set: s.set, cast: castOf(), quality: stageQuality(settings, 1), place: landscapeOf(w), season: Math.floor(w.day % 360 / 90), office: yourOffices(w).length > 0, reduced: settings.reducedMotion });
       layer.onSize(scene.size); layer.onSlow(scene.ease); raise(); scene.update(.01);
-    } catch (err) { console.warn(cannotStage, err); layer.root.classList.add('plain'); }
+    } catch (err) { console.warn(cannotStage, err); paint(); }
     veil(false);
   }
   /** Leaves room for the words below the picture. */

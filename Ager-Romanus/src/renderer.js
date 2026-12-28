@@ -1125,7 +1125,9 @@ export class Renderer {
     if(!Array.isArray(cells)||cells.length>16384||cells.some(c=>!Number.isSafeInteger(c.id)||!/^#[a-fA-F0-9]{6}$/.test(c.color)))throw new Error('Invalid extension overlay');
     this.customOverlay=cells.map(c=>({id:c.id,color:c.color}));this.dirty=true;
   }
-  getViewContext() {const p=unproject(this.width/2,this.height/2,this.camera);return {center:{x:p.x,z:p.y},span:this.height/(36*this.camera.zoom),right:{x:Math.SQRT1_2,z:-Math.SQRT1_2},mapWidth:this.world?.map.width||0,mapHeight:this.world?.map.height||0};}
+  /** Parcels from the top of the picture to the bottom, as the other renderer counts them. */
+  get span() {return this.height/(36*this.camera.zoom);}
+  getViewContext() {const p=unproject(this.width/2,this.height/2,this.camera);return {center:{x:p.x,z:p.y},span:this.span,right:{x:Math.SQRT1_2,z:-Math.SQRT1_2},mapWidth:this.world?.map.width||0,mapHeight:this.world?.map.height||0};}
   setPlanPreview(cells) {if(cells!==null&&(!Array.isArray(cells)||cells.length>256||cells.some(c=>!Number.isSafeInteger(c.id)||c.id<0||typeof c.valid!=='boolean')))throw new Error('Invalid plan preview');this.planPreview=cells===null?null:cells.map(({id,valid})=>({id,valid}));this.dirty=true;}
   /** The client's own ruling on a parcel for the work in hand. */
   setPlacementTest(test) {this.placementTest=test;}

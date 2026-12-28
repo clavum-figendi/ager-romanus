@@ -1,0 +1,21 @@
+// The town drawn without WebGL: whoever waits stands over his place there too, moves with the map, and is heard before a
+// painting of the place.
+import assert from 'node:assert/strict'; import { chromium } from 'playwright';
+const browser = await chromium.launch();
+try {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } }), errors = []; page.on('pageerror', e => errors.push(e.message));
+  await page.addInitScript(() => localStorage.setItem('ager-romanus.settings.v1', JSON.stringify({ audio: false, guide: false, reducedMotion: true, graphicsQuality: 'canvas' })));
+  await page.goto(process.env.GAME_URL || 'http://127.0.0.1:4173'); await page.waitForFunction(() => !!window.__AGER__);
+  await page.evaluate(() => { const s = document.querySelector('#scenario'); s.value = 'cosa-218'; s.dispatchEvent(new Event('change', { bubbles: true })); document.querySelector('[data-action="new"]').click(); });
+  await page.waitForFunction(() => document.querySelector('#welcome').hidden && __AGER__.snapshot()); await page.keyboard.press('Escape');
+  assert.equal(await page.evaluate(() => __AGER__.graphics().mode), 'canvas');
+  const face = page.locator('#matter-marks [data-matter]:not([hidden])').first(); await face.waitFor();
+  const corners = () => page.evaluate(() => ['#matter-marks [data-matter]:not([hidden])', '#city-landmarks [data-landmark]'].map(q => { const r = document.querySelector(q).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }));
+  await page.waitForFunction(() => { const r = document.querySelector('#matter-marks [data-matter]:not([hidden])').getBoundingClientRect(); return r.x > 60 && r.y > 60; }); const [a, forum] = await corners();
+  await page.mouse.move(860, 600); await page.mouse.down(); await page.mouse.move(800, 570, { steps: 4 }); await page.mouse.move(760, 550, { steps: 4 }); await page.mouse.up(); await page.waitForTimeout(400); const [b, moved] = await corners();
+  assert.ok(Math.hypot(moved[0] - forum[0], moved[1] - forum[1]) > 60, 'the map was dragged'); assert.ok(Math.hypot(b[0] - a[0] - moved[0] + forum[0], b[1] - a[1] - moved[1] + forum[1]) < 3, 'his mark went along with the map');
+  const still = await face.locator('.face').boundingBox(); await face.locator('.face').hover(); await page.waitForTimeout(350); const pointed = await face.locator('.face').boundingBox(); assert.ok(Math.abs(pointed.x + pointed.width / 2 - still.x - still.width / 2) < 2, 'he keeps his place under the pointer');
+  await page.locator('[data-view-level="world"]').first().click(); await page.locator('#atlas').waitFor(); assert.equal(await page.locator('.matter:visible').count(), 0, 'no face of the town over the map of the region'); await page.locator('[data-view-level="city"]').first().click(); await face.waitFor();
+  await face.evaluate(e => e.click()); await page.waitForFunction(() => window.__AGER_CORAM__?.stage === 'choose'); const plain = page.locator('.coram.plain'); assert.match(await plain.evaluate(e => getComputedStyle(e).backgroundImage), /^url\("data:image/, 'a painting of the place');
+  await page.keyboard.press('Escape'); await page.waitForFunction(() => !window.__AGER_CORAM__); await plain.waitFor({ state: 'detached' }); assert.deepEqual(errors, []); console.log('PASS drawn-town');
+} finally { await browser.close(); }

@@ -16,6 +16,8 @@ import { inTown, personOf, titleIn, you } from './polity/state.js';
 
 /** How many matters of the desk are shown at once, and how near a vote must be to walk the forum for it, in days. */
 const MOST = 9, CANVASS = 150;
+/** Half the width and the height of a face with its rim, and the width its words need beside it, in pixels. */
+const HALF = 26, TALL = 54, LINE = 360, NONE = [];
 
 /** All that waits for you in person: your matters, the few of others' in which you may have a word and that press, and what is no business of the desk. */
 export function onTheMap(w) {
@@ -34,33 +36,38 @@ export function onTheMap(w) {
 export class WorldMatters {
   /** `tools`: `renderer`, `world()`, `definitions()`, `paint(el)`, `hear(id)` to have a matter heard, and `say(open)` when the card opens or closes. */
   constructor(layer, tools) {
-    this.layer = layer; this.tools = tools; this.marks = []; this.key = ''; this.now = null; this.was = null;
+    this.layer = layer; this.tools = tools; this.marks = []; this.boxes = NONE; this.key = ''; this.now = null; this.was = null;
     layer.addEventListener('click', ev => { const b = ev.target.closest('[data-matter]'); if (b) tools.hear(b.dataset.matter); });
   }
   /** Reads what waits anew; `revision` changes with every order that is given. */
   refresh(revision, busy = false) {
     const w = this.tools.world(), key = w?.constitution ? `${w.day}/${revision}` : ''; if (busy || this.now || key === this.key) return; this.key = key;
-    const taken = [], marks = key ? onTheMap(w) : [], kept = new Map(this.marks.map(m => [m.id, m])); this.marks = [];
+    const marks = key ? onTheMap(w) : [], kept = new Map(this.marks.map(m => [m.id, m])); this.marks = [];
     for (const mark of marks) {
       const at = spotOf(w, this.tools.definitions(), mark.at); if (!at) continue;
-      // Several who wait at one door stand beside one another.
-      const shared = taken.filter(t => Math.hypot(t.x - at.x, t.z - at.z) < .9).length, left = mark.due === null ? Infinity : mark.due - w.day, when = mark.due === null ? '' : inDays(w, mark.due); taken.push(at);
+      const left = mark.due === null ? Infinity : mark.due - w.day, when = mark.due === null ? '' : inDays(w, mark.due);
       const html = `${mark.person ? faceHTML(mark.person.id, mark.person.name, 'small') : `<span class="face small glyph">${ico(mark.icon, 26)}</span>`}<span class="matter-line"><b>${e(mark.title)}</b><small>${e([mark.place, when].filter(Boolean).join(' · '))}</small></span>`;
       // A face that is still waiting keeps its place on the page, and its picture.
       const old = kept.get(mark.id), el = old?.html === html ? old.el : document.createElement('button'); kept.delete(mark.id);
       if (el !== old?.el) { old?.el.remove(); el.type = 'button'; el.innerHTML = html; if (mark.action) el.dataset.action = mark.action; else el.dataset.matter = mark.id; this.layer.append(el); }
       el.className = `matter ${mark.mine ? 'mine' : 'other'}${mark.grave ? ' grave' : ''}${left <= 4 ? ' soon' : ''}`; el.setAttribute('aria-label', [mark.title, mark.place, when && `settled ${when}`].filter(Boolean).join(', '));
-      this.marks.push({ id: mark.id, html, el, x: at.x, z: at.z, shared, matter: !mark.action });
+      this.marks.push({ id: mark.id, html, el, x: at.x, z: at.z, matter: !mark.action });
     }
     for (const { el } of kept.values()) el.remove(); this.tools.paint(this.layer); this.seen = '';
   }
-  /** Keeps the faces over their places as the view moves. */
+  /** Keeps the faces over their places as the view moves. `boxes`: the room they take, which badges and names leave them. */
   place(show, seen) {
-    const on = show && this.marks.length > 0; if (this.layer.hidden === on) this.layer.hidden = !on; if (!on || seen === this.seen) return; this.seen = seen; const r = this.tools.renderer;
+    const on = show && this.marks.length > 0; if (this.layer.hidden === on) this.layer.hidden = !on; if (!on) { this.boxes = NONE; this.seen = ''; return; } if (seen === this.seen) return; this.seen = seen;
+    const r = this.tools.renderer, lift = Math.min(70, 260 / r.span), boxes = [];
     for (const m of this.marks) {
-      const p = r.screenForPoint(m.x, m.z), out = !p || p.z > 1 || p.x < 20 || p.x > r.width - 20 || p.y < 96 || p.y > r.height - 60, hide = out || m.id === this.now; if (m.el.hidden !== hide) m.el.hidden = hide;
-      if (!hide) m.el.style.transform = `translate(${(p.x + m.shared * 46).toFixed(1)}px,${(p.y - Math.min(70, 260 / r.span)).toFixed(1)}px) translate(-50%,-100%)`;
+      const p = r.screenForPoint(m.x, m.z), hide = !p || p.z > 1 || p.x < 20 || p.x > r.width - 20 || p.y < 96 || p.y > r.height - 60 || m.id === this.now; if (m.el.hidden !== hide) m.el.hidden = hide; if (hide) continue;
+      const y = p.y - lift; let x = p.x, before;
+      // Whoever would stand in front of another stands beside him.
+      while (before = boxes.find(b => x - HALF < b[2] && x + HALF > b[0] && y - TALL < b[3] && y > b[1])) x = before[2] + HALF;
+      boxes.push([x - HALF, y - TALL, x + HALF, y]); m.el.classList.toggle('leftward', x > r.width - LINE);
+      m.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%)`;
     }
+    this.boxes = boxes;
   }
   /** Whether the face of a matter can be seen in the town as it is shown. */
   inSight(id) { const m = !this.layer.hidden && this.marks.find(m => m.id === id); return !!m && !m.el.hidden; }

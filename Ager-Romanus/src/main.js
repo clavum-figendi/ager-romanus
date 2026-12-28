@@ -1565,7 +1565,7 @@ function updateLandmarks(quick = false) {
   const across = tiles[0] && [0, 1].map(n => renderer.screenForTile(tiles[0].id + (tiles[0].x + 1 < world.map.width ? n : -n)));
   const rise = across?.[0] && across[1] ? Math.min(70, 14 + Math.hypot(across[1].x - across[0].x, across[1].y - across[0].y)) : 70;
   if (!quick) landmarkBars = [$('.scales'), $('#overlay-legend'), $('.lenses'), $('#feed'), $('#dispatch'), $('#goals-card'), $('.rural-finder')].filter(Boolean).map(el => el.getBoundingClientRect()).filter(r => r.width && r.top < innerHeight / 2);
-  const placed = [], far = overCountry(), under = p => landmarkBars.some(bar => p.x > bar.left - 24 && p.x < bar.right + 24 && p.y - rise < bar.bottom + 24);
+  const placed = [], far = overCountry(), under = p => landmarkBars.some(bar => p.x > bar.left - 24 && p.x < bar.right + 24 && p.y - rise < bar.bottom + 24) || matters.boxes.some(([left, top, right, bottom]) => p.x > left - 18 && p.x < right + 18 && p.y - rise > top && p.y - rise - 42 < bottom);
   for (const b of nav.children) {
     const p = b === foe ? renderer.screenForPoint(at.x, at.z) : renderer.screenForTile(Number(b.dataset.landmark));
     const other = b !== foe && BUILDINGS[world.map.tiles[Number(b.dataset.landmark)]?.building?.type]?.role !== 'forum';
@@ -4386,12 +4386,13 @@ function frame(time) {
     updateLandmarks();
   } else if (vista && started && !panel && !$('dialog[open]')) vista.update();
   updateHour(); updateWalk(); placePins();
-  if (started && viewLevel === 'city' && oneWorld() && !document.hidden) {
-    // Whatever is written over the country moves with it, in the same picture.
-    const { rig } = renderer, at = `${rig.x.toFixed(3)}/${rig.z.toFixed(3)}/${rig.span.toFixed(3)}/${rig.yaw.toFixed(4)}/${rig.pitch.toFixed(4)}`;
+  if (started && viewLevel === 'city' && !document.hidden) {
+    // Whatever is written over the country moves with it, in the same picture: first the faces, then the badges and names that leave them room.
+    const one = oneWorld(), { rig, camera } = renderer, plain = !panel && !tool && !document.body.classList.contains('photo');
+    const at = `${one ? `${rig.x.toFixed(3)}/${rig.z.toFixed(3)}/${rig.span.toFixed(3)}/${rig.yaw.toFixed(4)}/${rig.pitch.toFixed(4)}` : `${camera.x.toFixed(1)}/${camera.y.toFixed(1)}/${camera.zoom.toFixed(3)}`}/${renderer.width}/${renderer.height}`;
+    matters.place(plain && !walking() && !visit.at && !walkabout.active, at);
     if (at !== viewSeen) { viewSeen = at; updateLandmarks(true); if (overCountry() !== document.body.classList.contains('over-country')) markScale(); }
-    landNames.setWorld(world); landNames.place({ show: !panel && !tool && !indoors() && !document.body.classList.contains('photo') && (!walking() || !!renderer.walkInfo?.()?.raised), keep: landmarkBars });
-    matters.place(!panel && !tool && !walking() && !visit.at && !walkabout.active && !document.body.classList.contains('photo'), viewSeen);
+    if (one) { landNames.setWorld(world); landNames.place({ show: plain && !indoors() && (!walking() || !!renderer.walkInfo?.()?.raised), bars: landmarkBars, faces: matters.boxes }); }
   }
   // In the 3D town rain falls in the picture itself; over the drawn town, on a sheet of its own.
   weatherVeil($('#precipitation'), world, time, settings.reducedMotion || paused, renderer.mode !== 'webgl' && started && canTend(world) && viewLevel === 'city' && !document.hidden);

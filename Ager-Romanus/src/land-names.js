@@ -45,6 +45,9 @@ export function namesOf(world, land) {
   return out;
 }
 
+/** A hamlet is its farms and not one point: where something stands already, its name goes a little to the side, in its own widths and heights. */
+const HERE = [[0, 0]], ABOUT = [...HERE, [0, -1.1], [0, 1.1], [.6, -1.1], [-.6, -1.1], [.6, 1.1], [-.6, 1.1], [1.05, 0], [-1.05, 0]];
+
 export class LandNames {
   /** `layer` is the element the names are written into; `onPick` hears of a name that was pressed. */
   constructor(layer, renderer, onPick) {
@@ -52,22 +55,27 @@ export class LandNames {
   }
   setWorld(world) {
     const land = this.renderer.land, key = land && world?.map ? `${world.geography?.placeId}/${world.startYearBCE - Math.floor(world.day / 360)}/${world.estates?.length}/${land.scale}` : null; if (key === this.key && land === this.land) return;
-    this.key = key; this.land = land; this.seen = ''; this.layer.replaceChildren(); this.items = key ? namesOf(world, land) : [];
+    this.key = key; this.land = land; this.seen = ''; this.layer.replaceChildren(); this.items = key ? namesOf(world, land).sort((a, b) => a.rank - b.rank) : [];
     for (const i of this.items) { const b = document.createElement(i.kind === 'sea' || i.kind === 'stream' ? 'span' : 'button'); if (b.type) b.type = 'button'; b.className = `land-name ${i.kind}`; b.dataset.name = i.key; b.tabIndex = -1; b.append(i.name); if (i.note) { const s = document.createElement('small'); s.append(i.note); b.append(s); } b.hidden = true; i.element = b; this.layer.append(b); }
   }
   /** Whether a hill stands between the eye and a point. */
   hidden(eye, i) { for (let k = 1; k < 14; k++) { const t = k / 14, x = eye.x + (i.x - eye.x) * t, z = eye.z + (i.z - eye.z) * t; if (this.land.at(x, z) > eye.y + (i.y - eye.y) * t + .05) return true; } return false; }
-  /** Puts every name in its place for the view as it is; cheap when nothing has moved. */
-  place({ show = true, keep = [] } = {}) {
+  /** Puts every name in its place for the view as it is, clear of the `bars` of the page and the `faces` over the town; cheap when nothing has moved. */
+  place({ show = true, bars = [], faces = [] } = {}) {
     const r = this.renderer, eye = r.eye?.position; if (!eye || !this.items.length) return;
-    const span = r.walk ? 10 : r.span, seen = show ? `${eye.x.toFixed(2)}/${eye.y.toFixed(2)}/${eye.z.toFixed(2)}/${(r.walk ? r.walk.info().heading : r.yaw).toFixed(3)}/${r.width}/${r.height}/${keep.length}` : 'off';
-    if (seen === this.seen) return; this.seen = seen; this.layer.hidden = !show; if (!show) return;
-    const placed = keep.map(b => [b.left - 6, b.top - 6, b.right + 6, b.bottom + 6]);
-    for (const i of [...this.items].sort((a, b) => a.rank - b.rank)) {
-      const b = i.element; let on = span >= i.near && span <= i.far;
+    const span = r.walk ? 10 : r.span, seen = show ? `${eye.x.toFixed(2)}/${eye.y.toFixed(2)}/${eye.z.toFixed(2)}/${(r.walk ? r.walk.info().heading : r.yaw).toFixed(3)}/${r.width}/${r.height}/${bars.length}` : 'off';
+    if (seen === this.seen && faces === this.faces) return; this.seen = seen; this.faces = faces; this.layer.hidden = !show; if (!show) return;
+    const placed = [...bars.map(b => [b.left - 6, b.top - 6, b.right + 6, b.bottom + 6]), ...faces];
+    for (const i of this.items) {
+      const b = i.element, hamlet = i.kind === 'hamlet'; let on = span >= i.near && span <= i.far;
       if (on) {
-        const p = r.screenFor(i.x, i.y, i.z), wide = i.wide ??= 9 + i.name.length * (i.kind === 'sea' ? 13 : 8), tall = i.note ? 30 : 18; on = p.z < 1 && p.x > wide / 2 && p.x < r.width - wide / 2 && p.y > 74 && p.y < r.height - 20;
-        if (on) { const box = [p.x - wide / 2, p.y - tall, p.x + wide / 2, p.y]; on = !placed.some(q => box[0] < q[2] && box[2] > q[0] && box[1] < q[3] && box[3] > q[1]) && !(i.kind !== 'sea' && this.hidden(eye, i)); if (on) { placed.push(box); b.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(-50%,-100%)`; b.style.opacity = String(clamp(Math.min((span / i.near - .9) * 6, (1.08 - span / i.far) * 8), .2, 1)); } }
+        const p = r.screenFor(i.x, i.y, i.z), wide = i.wide ??= 9 + i.name.length * (i.kind === 'sea' ? 13 : 8), half = wide / 2, tall = hamlet ? 40 : i.note ? 30 : 18; let box = null;
+        if (p.z < 1) for (const [u, v] of hamlet ? ABOUT : HERE) {
+          const x = p.x + u * wide, y = p.y + v * tall; if (x < half || x > r.width - half || y < 74 || y > r.height - 20 || placed.some(q => x - half < q[2] && x + half > q[0] && y - tall < q[3] && y > q[1])) continue;
+          box = [x - half, y - tall, x + half, y]; break;
+        }
+        on = !!box && (i.kind === 'sea' || !this.hidden(eye, i));
+        if (on) { placed.push(box); b.style.transform = `translate(${(box[0] + half).toFixed(1)}px,${box[3].toFixed(1)}px) translate(-50%,-100%)`; b.style.opacity = String(clamp(Math.min((span / i.near - .9) * 6, (1.08 - span / i.far) * 8), .2, 1)); }
       }
       if (b.hidden === on) b.hidden = !on;
     }
