@@ -81,6 +81,7 @@ import { buildingPreview } from './building-previews.js';
 import { civicSpriteURL, cardArtURL, sceneArtURL } from './city-sprites.js';
 import { CITY_MEDIA } from './city-media.js';
 import { SOUNDS, MUSIC, eventCue, districtClip, countryClip, ruralSounds } from './city-sounds.js';
+import { streetMusic } from './music-plan.js';
 import { earshot, streetSources } from './sound-routing.js';
 import { situationsOf } from './situations.js';
 import { nextPoll } from './polity/government.js';
@@ -338,7 +339,7 @@ let world = createWorld(240, { content: bundledContent() }), started = false, pa
 let BUILDINGS = getBuildings(world);
 const dateLabel = day => calendarDate(day, world.startYearBCE ?? 240);
 const contentUI = new ContentController({ notify, refreshPanel: () => { if (panel === 'content') renderPanel(); } });
-const sound = new Soundscape({onScoreStatus:titleState});
+const sound = new Soundscape({ onScoreStatus: titleState, heard: Array.isArray(settings.heard) ? settings.heard : [], onHeard(list) { settings.heard = list; persistSettings(); } });
 try { sound.setMix(settings.audioMix || {}); } catch { delete settings.audioMix; }
 const scoreButton=$('#title-score'), effectsButton=$('#title-effects');
 function setMenuEffects(enabled){
@@ -372,12 +373,12 @@ function titleState(){
   scoreButton.setAttribute('aria-pressed',String(!!active));
   if(tipFor===scoreButton&&tip.textContent!==scoreButton.dataset.tip)showTip(scoreButton);
   const menu=$('#score-choice');
-  if(menu){menu.disabled=!sound.enabled;if(sound.score)menu.value=sound.score.key;}
+  if(menu){menu.disabled=!sound.enabled;menu.value=sound.score?.asked?sound.score.key:'';menu.options[0].textContent=byPlace();}
 }
 titleState();
 function startTitle(ev){
   if(started || !settings.audio || ev?.target?.closest?.('.title-audio'))return;
-  sound.setScene('title');
+  sound.setScene('title');tuneMusic();
   if(sound.ready() && sound.score?.status!=='failed'){titleState();return;}
   if(sound.score?.status==='failed')sound.score.play();
   sound.setEnabled(true).then(()=>sound.score?.pending).then(titleState).catch(titleState);
@@ -1030,6 +1031,19 @@ document.addEventListener('click', event => {
   event.preventDefault(); event.stopPropagation();
   clockControl(b.dataset.clock);
 }, true);
+const ROOM_MUSIC = Object.freeze({ templum: 'temple', caupona: 'tavern', horreum: 'granary' });
+/** The kind of place the player is at (music-plan.js SCENES). */
+function musicScene() {
+  if (!started) return 'title';
+  const scale = scaleNow();
+  if (scale !== 'city') return scale === 'world' ? 'world' : 'country';
+  if (!walking()) return 'town';
+  if (indoors()) return ROOM_MUSIC[housePlan?.type] ?? 'house';
+  const at = renderer.walkInfo?.();
+  return at && !at.raised ? streetMusic(world.map, at.x, at.z) : 'street';
+}
+/** The music goes with the player. A town with no place of its own (a lesson, a seeded colony) hears what is common to Italy. */
+function tuneMusic() { sound.setMusic(musicScene(), (started ? world.geography?.placeId : placeOf($('#scenario')?.value)?.id) ?? 'italia'); }
 function updateHUD(redraw = false, effects = []) { drawn(() => paintHUD(redraw, effects)); paintKnock(); rehearseRaid(); }
 function paintHUD(redraw, effects) {
   if (roadPlan && (roadPlan.day !== world.day || roadPlan.revision !== commandRevision || roadPlan.campaign !== campaignGeneration || roadPlan.remote !== remote.generation || remote.view || remote.joining || remote.token)) cancelRoadPlan();
@@ -1037,8 +1051,7 @@ function paintHUD(redraw, effects) {
   if (started && viewLevel === 'hinterland') rural.setWorld(world);
   updateRuralInspector();
   sound.setScene(started ? scaleNow() : 'title');
-  // A town with no place of its own (a lesson, a seeded colony) hears the pieces common to every country.
-  sound.setPlace(started ? world.geography?.placeId ?? 'italia' : null);
+  sound.setPlace(started ? world.geography?.placeId ?? 'italia' : null); tuneMusic();
   if (started && !remote.view) honourAgenda();
   renderer.setActivity?.({ paused, speed });
   const scenario = getContent(world).scenarios[world.options.scenario || 'colony'];
@@ -2410,10 +2423,11 @@ function setHeader(name, title, kicker = '') {
 }
 const toggle = (id, label, icon, checked, tipText = '', disabled = false) => `<label class="opt" ${tipText ? `data-tip="${e(tipText)}"` : ''}>${ico(icon, 30)}<span>${label}</span><input type="checkbox" id="${id}" ${checked ? 'checked' : ''} ${disabled ? 'disabled' : ''}><i class="switch"></i></label>`;
 
-/** Soundtrack menu: pick a piece; the shuffle continues from there. */
+/** Soundtrack menu: the music goes with the place, or a piece is chosen and played to its end. */
+const byPlace = () => { const key = sound.score?.key; return key && !sound.score.asked ? `By the place · ${SOUNDS[key].title}` : 'By the place'; };
 function soundtrackChoice() {
-  const key = sound.score?.key;
-  return `<label class="opt soundtrack-choice">${ico('music', 30)}<span>Soundtrack</span><select id="score-choice" aria-label="Play a soundtrack piece" ${sound.enabled ? '' : 'disabled'}>${MUSIC.map(k => `<option translate="no" value="${k}" ${k === key ? 'selected' : ''}>${e(SOUNDS[k].title)}</option>`).join('')}</select></label>`;
+  const key = sound.score?.asked ? sound.score.key : '';
+  return `<label class="opt soundtrack-choice">${ico('music', 30)}<span>Soundtrack</span><select id="score-choice" aria-label="Play a soundtrack piece" ${sound.enabled ? '' : 'disabled'}><option value="">${e(byPlace())}</option>${MUSIC.map(k => `<option translate="no" value="${k}" ${k === key ? 'selected' : ''}>${e(SOUNDS[k].title)}</option>`).join('')}</select></label>`;
 }
 function simpleSettings() {
   const q = ['ultra', 'low', 'canvas'].includes(settings.graphicsQuality) ? settings.graphicsQuality : 'auto';
@@ -3342,6 +3356,7 @@ function syncScenarioCards() {
   welcome.style.setProperty('--harbour', `url("${painting ?? CITY_MEDIA['ostia-harbour']}")`);
   const region = (preset?.region || place?.region || s?.geography || '').split(' · ')[0];
   const office = `${ico(SCENARIO_ICON[current] || place?.icon || 'city', 26)}${e(role)}`;
+  if (!started) tuneMusic();
   $('#place-card').innerHTML = `
    <div class="province">${e(region)}<i></i>${e(date)}</div>
    <h2 class="${title.length > 10 ? 'long' : ''}">${e(title)}</h2>
@@ -4475,7 +4490,7 @@ function frame(time) {
     updateLandmarks(); matters.refresh(commandRevision, !!visit.at || walkabout.active || viewLevel !== 'city'); matters.check(); traceMarks.refresh(commandRevision); paintKnock();
     const nearby = inCity && !indoors() && !remote.view ? streetSources(world.map, context, renderer.activity?.actors) : [];
     sound.setAmbience({ nearby, paused: paused || !!panel || !!remote.view?.region.paused, weather: skyOf(world), district: roofed ? district.map(d => ({ ...d, near: d.near * .4 })) : district, hour: hourOfSound(), inTown: inCity && !remote.view, fighting: !!battleLive(), roofed, camera: indoors() ? null : context, works });
-    sound.setSituations(soundSituations());
+    sound.setSituations(soundSituations()); tuneMusic();
     lastDistrict = time;
   }
   if (started && time - lastSave > 3e4) { autosave(); lastSave = time; }
@@ -4509,7 +4524,7 @@ window.addEventListener('pagehide', compactJournal);
 renderLadder();
 // For checks and for whoever is at work on the game: only from the sources, never in a build.
 if (typeof AGER_RELEASE === 'undefined') Object.assign(window, { __RENDERER__: renderer, __PLAY__: { start: startGame, issue, get world() { return world; }, talk: id => matters.open(id), walkabout } });
-Object.defineProperty(window, '__AGER__', { value: Object.freeze({ open: name => openPanel(name), audio: () => ({ enabled: sound.enabled, state: sound.ctx?.state || 'idle', track: sound.score?.key, status: sound.score?.status, cues: [...sound.lastCue.keys()], weather: sound.weather, raining: !!sound.rain, street: sound.district.map(d => d.clip), town: sound.town.key, townLevel: sound.town.aim, situation: sound.situations.playing, closeLook: sound.closeLook.at?.clip ?? null }), clock: () => ({ day: world.day, fraction: budget, part: partName(budget), phase: renderer.civicPhase, paused, rate: paused ? 0 : calendarRate() }), snapshot: () => JSON.parse(JSON.stringify(world)), hash: () => stateHash(world), screenForTile: id => renderer.screenForTile(id), show: w => renderer.setWorld(w), focus: (x, z, span) => renderer.focusPoint?.(x, z, span), orbit: (yaw, pitch) => renderer.orbitTo?.(yaw, pitch), military: () => renderer.military, unitScreens: kind => renderer.unitScreens?.(kind) || [], landmarkExtents: () => renderer.landmarkExtents?.() || [], view: scaleNow, countryside:()=>rural.getViewContext(), graphics: () => renderer.diagnostics?.(), screenForPlace: id => atlas.screenForPlace(id), regional: () => atlas.getViewContext(), walk: pose => pose ? renderer.walkPose?.(pose) ?? null : renderer.walkInfo?.() ?? null, interior: () => { const i = indoors(); return i ? { tile: i.tile, type: i.type, room: i.room, x: i.x, z: i.z, near: i.near, people: housePlan?.people.map(p => ({ id: p.id, x: p.x, z: p.z, petition: p.petition ?? null, speaks: !!p.speaks })) ?? [], figures: i.people, title: housePlan?.title ?? '', facts: housePlan?.facts ?? [], voice: housePlan?.voice ?? null, props: i.plan.props.length, rooms: i.plan.rooms.map(r => r.id) } : null; }, enterDoor: tile => { toggleIndoors(tile); return !!indoors(); }, interiorOf: id => { const p = interiorPlan(world, BUILDINGS, id); return p ? { type: p.type, title: p.title, facts: p.facts, voice: p.voice, rooms: p.rooms.length, props: p.props.length } : null; }, rural: () => rural.getViewContext(), screenForRural: s => rural.screenForEntity(s) }), writable: false });
+Object.defineProperty(window, '__AGER__', { value: Object.freeze({ open: name => openPanel(name), audio: () => ({ enabled: sound.enabled, state: sound.ctx?.state || 'idle', track: sound.score?.key, scene: sound.score?.scene, theme: sound.score?.town, status: sound.score?.status, cues: [...sound.lastCue.keys()], weather: sound.weather, raining: !!sound.rain, street: sound.district.map(d => d.clip), town: sound.town.key, townLevel: sound.town.aim, situation: sound.situations.playing, closeLook: sound.closeLook.at?.clip ?? null }), clock: () => ({ day: world.day, fraction: budget, part: partName(budget), phase: renderer.civicPhase, paused, rate: paused ? 0 : calendarRate() }), snapshot: () => JSON.parse(JSON.stringify(world)), hash: () => stateHash(world), screenForTile: id => renderer.screenForTile(id), show: w => renderer.setWorld(w), focus: (x, z, span) => renderer.focusPoint?.(x, z, span), orbit: (yaw, pitch) => renderer.orbitTo?.(yaw, pitch), military: () => renderer.military, unitScreens: kind => renderer.unitScreens?.(kind) || [], landmarkExtents: () => renderer.landmarkExtents?.() || [], view: scaleNow, countryside:()=>rural.getViewContext(), graphics: () => renderer.diagnostics?.(), screenForPlace: id => atlas.screenForPlace(id), regional: () => atlas.getViewContext(), walk: pose => pose ? renderer.walkPose?.(pose) ?? null : renderer.walkInfo?.() ?? null, interior: () => { const i = indoors(); return i ? { tile: i.tile, type: i.type, room: i.room, x: i.x, z: i.z, near: i.near, people: housePlan?.people.map(p => ({ id: p.id, x: p.x, z: p.z, petition: p.petition ?? null, speaks: !!p.speaks })) ?? [], figures: i.people, title: housePlan?.title ?? '', facts: housePlan?.facts ?? [], voice: housePlan?.voice ?? null, props: i.plan.props.length, rooms: i.plan.rooms.map(r => r.id) } : null; }, enterDoor: tile => { toggleIndoors(tile); return !!indoors(); }, interiorOf: id => { const p = interiorPlan(world, BUILDINGS, id); return p ? { type: p.type, title: p.title, facts: p.facts, voice: p.voice, rooms: p.rooms.length, props: p.props.length } : null; }, rural: () => rural.getViewContext(), screenForRural: s => rural.screenForEntity(s) }), writable: false });
 updateHUD();
 syncLenses();
 // Everything behind the title card is drawn: let it go.

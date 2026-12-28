@@ -18,7 +18,7 @@ try {
     }
   }
   await page.waitForFunction(()=>window.__AGER__?.audio().status==='playing');
-  assert.equal(await page.evaluate(()=>__AGER__.audio().track),'salt-road');
+  assert.ok(['etruscan-hills','salt-road','mediterranean','juno'].includes(await page.evaluate(()=>__AGER__.audio().track)),'a piece of Cosa');
   await page.locator('#title-score').click();
   await page.waitForFunction(()=>!__AGER__.audio().enabled);
   await page.locator('#title-score').click();

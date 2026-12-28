@@ -24,6 +24,8 @@ import { partsOf } from './about-words.js';
 
 /** Where nothing can be drawn in the round, a painting of the place stands behind the words. */
 const PAINTING = { atrium: 'housing', curia: 'curia', forum: 'forum', temple: 'temple', shore: 'landing', gate: 'tower', field: 'farm' };
+/** The kind of place each setting is, for the music (music-plan.js). */
+const SET_MUSIC = Object.freeze({ atrium: 'house', curia: 'forum', forum: 'forum', temple: 'temple', shore: 'sea', gate: 'street', field: 'country' });
 const OPEN_AIR = new Set(['forum', 'temple', 'shore', 'gate', 'field']), PACE = 32, FADE = 420;
 let live = null;
 /** Whether somebody stands before you now: what is said to you then is said there, and on no card. */
@@ -42,7 +44,7 @@ const caseOf = (w, id) => w.desk.cases.find(c => c.id === id && c.state !== 'set
  */
 export async function runCoram({ world, first, issue, settings, sound, onDone }) {
   if (live) return false; let c = caseOf(world(), first), s = c && sceneOf(world(), c, translate); if (!s) return false;
-  const layer = openLayer('coram', 'Somebody is before you'), { ui } = layer, noise = new StageSound(sound), drawn = settings.graphicsQuality !== 'canvas'; live = layer;
+  const layer = openLayer('coram', 'Somebody is before you'), { ui } = layer, noise = new StageSound(sound, SET_MUSIC[s.set]), drawn = settings.graphicsQuality !== 'canvas'; live = layer;
   let scene = null, beat = 0, stage = 'enter', open = true, building = 0, wait = null, trial = null;
   const heardToday = { count: 0 }, still = () => !!settings.reducedMotion || !drawn;
 
@@ -51,6 +53,7 @@ export async function runCoram({ world, first, issue, settings, sound, onDone })
   const paint = () => { layer.root.classList.add('plain'); layer.root.style.setProperty('--painting', `url(${sceneArtURL(PAINTING[s.set])})`); };
   /** Puts up the place where it is heard. The veil is down while it is built, for that takes a moment. */
   async function build() {
+    noise.at(SET_MUSIC[s.set]);
     const mine = ++building; veil(true); if (!drawn) { paint(); veil(false); return; }
     await new Promise(done => setTimeout(done, scene ? FADE : 40)); if (mine !== building || !open) return;
     try {

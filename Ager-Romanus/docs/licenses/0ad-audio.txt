@@ -13,17 +13,34 @@ Source repository: https://gitea.wildfiregames.com/0ad/0ad (fetched from its mir
 Pinned commit: 61a3b9507d974084e6badb88a0826bd89a6d5b8b
 Source directory: binaries/data/mods/public/audio/
 
-Recordings included (original, unmodified Ogg bytes):
+Music included (encoded again as Opus; the original file's address, size and
+SHA-256 stand beside those of the file used, in assets/audio-0ad/intake.json):
 - music/The_Governor.ogg — The Governor
 - music/Roman_Ingenuity.ogg — Roman Ingenuity
 - music/Harvest_Festival.ogg — Harvest Festival
-- ambient/building/amb_port_21.ogg — port ambience
-- interface/select/building/sel_forge.ogg — forge selection
 - music/Juno_Protect_You.ogg — Juno Protect You
 - music/Helen_Leaves_Sparta.ogg — Helen Leaves Sparta
 - music/Celtica.ogg — Celtica
 - music/The_Hellespont.ogg — The Hellespont
 - music/Peaks_of_Atlas.ogg — Peaks of Atlas
+- music/Honor_Bound.ogg — Honor Bound
+- music/Mediterranean_Waves.ogg — Mediterranean Waves
+- music/Elysian_Fields.ogg — Elysian Fields
+- music/Waters_Edge.ogg — Water's Edge
+- music/Sunrise.ogg — Sunrise
+- music/Cisalpine_Gaul.ogg — Cisalpine Gaul
+- music/The_Pillars_of_Hercules.ogg — The Pillars of Hercules
+- music/Harsh_Lands_Rugged_People.ogg — Harsh Lands, Rugged People
+- music/Forging_a_City-State.ogg — Forging a City-State
+- music/An_old_Warhorse_goes_to_Pasture.ogg — An old Warhorse goes to Pasture
+- music/From_Every_Corner.ogg — From Every Corner
+- music/Harvest_Moon.ogg — Harvest Moon
+- music/Expedition.ogg — Expedition
+- music/Northern_Frontier.ogg — Northern Frontier
+
+Other recordings included (original, unmodified Ogg bytes):
+- ambient/building/amb_port_21.ogg — port ambience
+- interface/select/building/sel_forge.ogg — forge selection
 - ambient/water/wave_21.ogg — waves on a beach
 - ambient/water/river_slow_21.ogg — slow river
 - ambient/building/amb_farm_10.ogg — farmyard ambience
@@ -35,22 +52,22 @@ Recordings included (original, unmodified Ogg bytes):
 - actor/gate/stonegate_open_21.ogg — stone gate
 - actor/ship/ship_move.ogg — ship under way
 
-Changes: selected and base64-embedded for an offline game. Playback gain,
-panning, scheduling and fades are applied by the independently authored
-application. No audio file was cut, synthesized or relabelled as original
-Ager Romanus composition. The source package and `--full-media` builds embed
-the original, unmodified Ogg bytes. The default (lean) single-file build
-re-encodes each recording to Ogg Vorbis quality 1 (ffmpeg libvorbis -q:a 1,
-metadata stripped) to reduce download size; its embedded
-`ager-media-manifest` lists, per recording, the original SHA-256 and the exact
+Changes: the music was encoded again as Opus at 48 to 60 kbit/s
+(tools/build-score.py); nothing was cut. All recordings are base64-embedded
+for an offline game. Playback gain, panning, scheduling and fades are applied
+by the independently authored application. No audio file was synthesized or
+relabelled as original Ager Romanus composition. The default (lean) builds
+encode the other recordings again as Ogg Vorbis quality 1 (ffmpeg libvorbis
+-q:a 1, metadata stripped) to reduce download size; the embedded
+`ager-media-manifest` lists, per recording, the SHA-256 before and the exact
 transcoding applied. Embedded audio data, original or transcoded, remains
 CC BY-SA 3.0.
 
-The source archive retains original bytes, directory notice, per-file pinned
-URLs and SHA-256 hashes (assets/audio-0ad/intake.json), and the deterministic
-embedding tool (tools/build-audio-pack.py). src/audio-pack-data.js contains
-the separately licensed data; src/audio.js and src/recorded-score.js contain
-original MIT playback code and synthesis fallback.
+The source archive retains the directory notice, per-file pinned URLs and
+SHA-256 hashes (assets/audio-0ad/intake.json) and the embedding tool
+(tools/build-audio-pack.py). src/audio-pack-data.js contains the separately
+licensed data; src/audio.js and src/recorded-score.js contain original MIT
+playback code and synthesis fallback.
 
 Soundtrack context and contributor information: https://play0ad.com/media/music/
 No third-party endorsement is implied.

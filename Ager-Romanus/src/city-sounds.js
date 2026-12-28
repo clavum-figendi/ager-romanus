@@ -9,23 +9,14 @@ const recording=key=>TOWN_RECORDINGS[key]??CITY_MEDIA[key];
 const CITY_SCORE={
  'salt-road':'Salt and Laurel','olive-courts':'The Potter’s Garden','lamps-on-the-tiber':'Night Ferries','seikilos':'Song of Seikilos',
  'seikilos-sung':'Epitaph of Seikilos · Marcus Harvey','seikilos-midi':'Epitaph of Seikilos · Chinasaur','delphic-hymn':'First Delphic Hymn','carnyx':'Carnyx',
- 'alba-longa':'Alba Longa Burns','etruscan-hills':'Travertine Steps','mountain-idyll':'Mountain Idyll'
+ 'alba-longa':'Alba Longa Burns','etruscan-hills':'Travertine Steps','mountain-idyll':'Mountain Idyll',
+ atrium:'The Open Court',via:'Stepping Stones',rostra:'The Speaker’s Step',ara:'Incense',caupona:'Dice and Must',ager:'Furrow and Fallow',mare:'The Coasting Ship'
 };
-/** Pieces that belong to one country: heard only in the towns named, and on the title screen. A piece not listed is heard everywhere. */
-const GREEK_TOWNS=['paestum','brundisium','agyrium','corinth','sinope','puteoli'];
-const GALLIC_TOWNS=['placentia','aquileia','narbo','lugdunum'];
-export const MUSIC_PLACES=Object.freeze({
- celtica:GALLIC_TOWNS,carnyx:GALLIC_TOWNS,helen:GREEK_TOWNS,seikilos:GREEK_TOWNS,'seikilos-sung':GREEK_TOWNS,'seikilos-midi':GREEK_TOWNS,'delphic-hymn':GREEK_TOWNS,
- hellespont:['corinth','sinope'],atlas:['carthage','carteia','palma','tarraco'],
- 'alba-longa':['ostia'],'etruscan-hills':['cosa'],'mountain-idyll':['fregellae','alba-fucens']
-});
-/** The pieces heard at a place (null or unknown: every piece). */
-export function musicFor(place){return place?MUSIC.filter(key=>!MUSIC_PLACES[key]||MUSIC_PLACES[key].includes(place)):MUSIC;}
 /** Every piece by key: {title, bus, url}. */
 export const SOUNDS=Object.freeze({...Object.fromEntries(Object.entries(AUDIO_PACK).filter(([,v])=>v.bus==='music')),...Object.fromEntries(Object.entries(CITY_SCORE).map(([key,title])=>[key,{title,bus:'music',get url(){return recording(key);}}]))});
 export const MUSIC=Object.freeze(Object.keys(SOUNDS));
 // Keep logical cue names stable. Only recorded material is used for effects;
-// the four original compositions still belong to the separate music player.
+// the original compositions belong to the separate music player.
 const civic=['alarm-recorded','assembly-recorded','rain-recorded'];
 const field=Object.fromEntries(Object.keys(FIELD_RECORDINGS).map(key=>[key,()=>FIELD_RECORDINGS[key]]));
 const imported=Object.fromEntries(Object.entries(AUDIO_PACK).filter(([,v])=>v.bus!=='music').map(([key,v])=>[key,()=>v.url]));

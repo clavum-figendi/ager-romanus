@@ -1,8 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Soundscape} from '../src/audio.js';
-import {SOUNDS,MUSIC,MUSIC_PLACES,BEDS,CLIPS,CUES,eventCue,districtClip,countryClip,musicFor} from '../src/city-sounds.js';
-import {RecordedScore} from '../src/recorded-score.js';
+import {SOUNDS,MUSIC,BEDS,CLIPS,CUES,eventCue,districtClip,countryClip} from '../src/city-sounds.js';
 
 test('the mix is four bounded levels, set without starting audio',()=>{
  const sound=new Soundscape();
@@ -16,7 +15,7 @@ test('the mix is four bounded levels, set without starting audio',()=>{
  assert.equal(sound.mix.music,.2);
 });
 
-test('the view on screen chooses the piece and unknown views are ignored',()=>{
+test('the view on screen is known and unknown views are ignored',()=>{
  const sound=new Soundscape();
  sound.setScene('hinterland');assert.equal(sound.view,'hinterland');
  sound.setScene('nowhere');assert.equal(sound.view,'hinterland');
@@ -24,21 +23,16 @@ test('the view on screen chooses the piece and unknown views are ignored',()=>{
 });
 
 test('every track and every event clip is shipped',()=>{
- assert.equal(MUSIC.length,19);
+ assert.equal(MUSIC.length,40);
  assert.ok(Object.values(SOUNDS).every(s=>s.bus==='music'&&typeof s.title==='string'));
  for(const [name,[clip,level,rest]] of Object.entries(CUES)){assert.ok(Object.hasOwn(CLIPS,clip),name);assert.match(CLIPS[clip](),/^data:audio\/ogg;base64,T2dnUw/,clip);assert.ok(level>0&&level<=1&&rest>0,name);}
  assert.ok(MUSIC.every(key=>!Object.hasOwn(CLIPS,key)),'the score is streamed, never decoded as a clip');
 });
 
-test('a country’s music is heard in its own towns and on the title screen, and nowhere else',()=>{
- for(const [key,places] of Object.entries(MUSIC_PLACES)){assert.ok(MUSIC.includes(key),key);assert.ok(places.length>0,key);}
- assert.deepEqual(musicFor(null),MUSIC);
- assert.ok(musicFor('lugdunum').includes('celtica'));assert.ok(!musicFor('ostia').includes('celtica'));assert.ok(!musicFor('lugdunum').includes('helen'));
- assert.ok(musicFor('corinth').includes('seikilos'));assert.ok(musicFor('carthage').includes('atlas'));assert.ok(musicFor('ostia').includes('juno'));
- assert.ok(musicFor('ostia').includes('alba-longa'));assert.ok(musicFor('cosa').includes('etruscan-hills'));assert.ok(musicFor('alba-fucens').includes('mountain-idyll'));
- for(const place of ['ostia','cosa','lugdunum','sinope','carthage'])assert.ok(musicFor(place).length>=6,place);
- const score=new RecordedScore(null,null,{Audio:null,random:()=>.5});score.setPlace('ostia');const heard=new Set();for(let i=0;i<40;i++)heard.add(score.nextTrack());
- assert.deepEqual([...heard].sort(),[...musicFor('ostia')].sort());
+test('a scene that fills the screen is a place of its own for the music, and gives the place back',()=>{
+ const sound=new Soundscape(),been=[];sound.score={enter:(scene,town)=>been.push(`${scene}/${town}`)};
+ sound.setMusic('street','ostia');const leave=sound.visit('forum'),out=sound.visit('house');sound.setMusic('town','ostia');out();leave();leave();
+ assert.deepEqual(been,['street/ostia','forum/ostia','house/ostia','house/ostia','forum/ostia','town/ostia']);
 });
 
 test('open country has its own beds of sound, one of each at a time',()=>{

@@ -54,14 +54,14 @@ def drum(low):
     return np.sin(2*np.pi*((66 if low else 112)*t+1.7*(1-np.exp(-t/.018))))*env(t,.002,.104)+.42*noise(t,190,2300)*env(t,.001,.045)
 
 
-def encode(key, samples, peak=.77):
+def encode(key, samples, peak=.77, codec=('libvorbis', '-q:a', '3')):
     for channel in range(2):
         samples[:,channel]=signal.sosfilt(signal.butter(2,35,btype='highpass',fs=SR,output='sos'),samples[:,channel])
     samples *= peak/max(.001,np.max(np.abs(samples)))
     n=min(SR//30,len(samples)//3)
     samples[:n]*=np.linspace(0,1,n)[:,None]
     samples[-n:]*=np.linspace(1,0,n)[:,None]
-    subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','2','-i','pipe:0','-map_metadata','-1','-c:a','libvorbis','-q:a','3',str(OUT/(key+'.ogg'))],input=samples.astype('<f4').tobytes(),check=True)
+    subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','2','-i','pipe:0','-map_metadata','-1','-c:a',*codec,str(OUT/(key+'.ogg'))],input=samples.astype('<f4').tobytes(),check=True)
 
 
 # Written in scale degrees. A negative degree is a rest. Each pair is (degree, beats).

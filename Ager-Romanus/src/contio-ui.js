@@ -41,7 +41,7 @@ export function assembly(w) {
 
 export async function runContio(w, { issue, settings, sound, onDone, host = null }) {
   if (speechIssue(w)) return;
-  const layer = openLayer('contio', 'Speaking in the forum'), { ui, held } = layer, noise = new StageSound(sound);
+  const layer = openLayer('contio', 'Speaking in the forum'), { ui, held } = layer, noise = new StageSound(sound, 'forum');
   ui.innerHTML = '<p class="stage-wait">The herald calls the people together<small>They come by the streets, and stand</small></p>';
   await new Promise(done => requestAnimationFrame(() => setTimeout(done, 30)));
   let scene = null;
