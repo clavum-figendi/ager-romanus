@@ -20,6 +20,7 @@ import { nextPoll } from './polity/government.js';
 import { entry } from './polity/entries.js';
 import { AIMS, GROUPS, KIND, PURPOSE_SIGNS, SIGNS, SKILLS } from './signs.js';
 import { aimsFor } from './polity/aims.js';
+import { traceOf } from './traces.js';
 
 // ── The pieces of a card ──
 /** A thing that can be opened: its sign and its short name. */
@@ -151,7 +152,16 @@ export const helpTag = (w, ref) => { const [kind, key] = [ref.slice(0, ref.index
 /** How far one has come with an aim: a bar with the figure and the goal. */
 export function aimBar(w, g) { const now = g.now(w), all = g.goal; return now === null ? '<span class="aim-bar later"></span>' : `<span class="aim-bar${now >= all ? ' full' : ''}" role="img" aria-label="${n(now)} of ${n(all)}"><i style="width:${Math.min(100, Math.round(now * 100 / all))}%"></i><b>${n(now)} / ${n(all)}</b></span>`; }
 function aim(w, id) { const g = aimsFor(w).goals.find(g => g.id === id), x = AIMS[id]; return g ? `${head(ico(x.icon, 44), x.title, 'one of your aims')}<p>${e(g.text)}.</p>${aimBar(w, g)}${lines([line('milestone', `<span>What brings you nearer</span> ${tags(x.helps.map(r => helpTag(w, r)))}`)])}<footer>${go('goals', 'All your aims')}</footer>` : ''; }
-const MADE = { aim, case: rests, person, group, res, turn, unit, time, sure: (w, id) => sure(id), trait: (w, id) => TRAIT[id] ? `${head(ico(TRAIT_SIGN[id], 44), upper(id), 'a character')}<p>${TRAIT[id]}</p>` : '' };
+/** The sign of whatever a reference names. */
+export const signOfRef = ref => { const i = ref.indexOf(':'); return ENTRY_SIGN[ref.slice(0, i)]?.(ref.slice(i + 1)); };
+/** The sign of something that you did (traces.js). */
+export const traceIcon = t => t.kind === 'work' ? 'tools' : t.kind === 'decree' ? PURPOSE_SIGNS[t.purpose][0] : t.kind === 'sale' ? 'modius' : t.kind === 'ride' ? 'hinterland' : t.kind === 'word' ? 'region' : t.affair === 'house' ? 'door' : signOfRef(`affair:${t.affair}`) ?? 'petition';
+/** What you did somewhere, and who has not forgotten it. */
+function trace(w, id) {
+  const t = traceOf(w, id); if (!t) return ''; const c = t.at.case && w.desk.cases.find(c => c.id === t.at.case);
+  return `${head(ico(traceIcon(t), 44), t.title, `${date(w, t.day)}`)}<p><b>${e(t.text)}.</b></p>${lines([...t.people.map(id => { const r = reasonsFor(w, id, t.day)[0], p = personOf(w, id); return line('people', `${personTag(w, id)} <small>${feeling(tie(p, HOUSE))}</small>${r ? ` <small class="${r.n > 0 ? 'up' : 'down'}">since ${e(r.why)}</small>` : ''}`); }), c && w.constitution.answers.filter(a => a.mine && a.title === t.title).slice(-1).map(a => a.heard ? line('ring', `<span>${e(a.heard)}</span>`) : '').join('')].filter(Boolean))}<footer>${t.at.neighbor === undefined ? `<button type="button" class="about-go" data-trace="${e(t.id)}">Show it on the map${ico('target', 16)}</button>` : ''}</footer>`;
+}
+const MADE = { aim, trace, case: rests, person, group, res, turn, unit, time, sure: (w, id) => sure(id), trait: (w, id) => TRAIT[id] ? `${head(ico(TRAIT_SIGN[id], 44), upper(id), 'a character')}<p>${TRAIT[id]}</p>` : '' };
 /** The card behind a reference as HTML, or an empty string where there is nothing to say. */
 export function about(w, ref) { const i = ref.indexOf(':'), kind = ref.slice(0, i), key = ref.slice(i + 1); return MADE[kind]?.(w, key) ?? told(w, ref); }
 /** What a card is for, in a few words, for whoever cannot see it. */

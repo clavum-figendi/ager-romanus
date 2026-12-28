@@ -133,6 +133,8 @@ import { createCards } from './about-ui.js';
 import { fillSigns, movedHTML, stockHTML } from './outcome-ui.js';
 import { since, snapshot } from './outcome.js';
 import { linkWords } from './about-words.js';
+import { TraceMarks, traceSpot } from './traces-ui.js';
+import { traceOf, traces } from './traces.js';
 import * as asks from './polity/asking.js';
 import { POLITY_PANELS, fatePanel, rememberedPanel, leavingPanel, morning, steward, officeLine, phasePanel, pollPanel, pollSteps, polityPanel, polityTitle } from './polity-ui.js';
 import { governed, decrees, state as polity, CONSTITUTION_REVISION, PURPOSES } from './polity/index.js';
@@ -1982,8 +1984,8 @@ function setOverlay(value) {
   if (value !== 'none') noteSight('overlay', value);
   reachShown = false;
   if (value.startsWith('extension:')) { extensions.selectOverlay(value.slice(10)); syncLenses(); return; }
-  extensions.clear();
-  renderer.setOverlay(value);
+  extensions.clear(); traceMarks.show(value === 'traces'); traceMarks.refresh(commandRevision);
+  renderer.setOverlay(value === 'traces' ? 'none' : value);
   $('#overlay').value = value;
   if (['risk', 'comfort', 'ground', 'signals','wetness','thirsty','needs'].includes(value)) refreshRiskOverlay(true);
   const legend = $('#overlay-legend');
@@ -2138,7 +2140,7 @@ function answer(cmd = null, event = 0, moved = '') {
   if (!list.length && cmd?.type.startsWith('polity.')) { const ev = world.events[0]; if (ev && ev.id > event) list = [{ title: ev.title, did: '', said: ev.text, name: '', heard: '', price: '', vote: null }]; }
   if (!list.length) return false;
   const card = $('#answer-card') ?? document.body.appendChild(Object.assign(document.createElement('div'), { id: 'answer-card' }));
-  card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'What was said'); card.innerHTML = '<div data-business-clock></div>' + answersHTML(world, list.slice(-4).reverse(), moved); updateBusinessClock(); paintPeople(card); card.querySelector('.cta').focus({ preventScroll: true }); return true;
+  card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'What was said'); card.innerHTML = '<div data-business-clock></div>' + answersHTML(world, list.slice(-4).reverse(), moved, moved && !walking() ? traces(world).find(t => t.day === world.day && (cmd?.case ? t.id === cmd.case : false))?.id : null); updateBusinessClock(); paintPeople(card); card.querySelector('.cta').focus({ preventScroll: true }); return true;
 }
 function closeAnswer() {
   $('#answer-card')?.remove(); matters.check();
@@ -2161,6 +2163,14 @@ function makeRoom(open) {
 const outdoors = { renderer, world: () => world, definitions: () => BUILDINGS, still: () => settings.reducedMotion, paint: el => { paintPeople(el); updateBusinessClock(); } };
 /** What waits for you, over the places it is about. */
 const matters = new WorldMatters($('#matter-marks'), { ...outdoors, hear, say: makeRoom });
+const traceMarks = new TraceMarks($('#trace-marks'), outdoors);
+/** Goes to where something was done: the town with its signs, or the country round it. */
+function showTrace(id) {
+  const t = traceOf(world, id); if (!t) return; if (panel) closePanel(); closeAnswer(); matters.close(true); if (walking()) toggleWalk(false);
+  if (t.at.district !== undefined) { goScale('hinterland'); return; }
+  const at = traceSpot(world, BUILDINGS, t); if (!at) return; if (viewLevel !== 'city') setViewLevel('city'); setOverlay('traces'); renderer.focusPoint?.(at.x, at.z, 16);
+  setTimeout(() => { const mark = document.querySelector(`#trace-marks [data-about="trace:${CSS.escape(id)}"]:not([hidden])`); if (mark && !panel) cards.show(mark); }, settings.reducedMotion ? 80 : 900);
+}
 const walkabout = createWalkabout({ ...outdoors, issue: cmd => issue(cmd), busy(open) { if (open) { matters.close(true); halt(); } makeRoom(open); } });
 /** A completed appointment brings a report to the player wherever they are. The page it was asked from opens again afterwards. */
 function goAndSee(c) {
@@ -3983,6 +3993,7 @@ document.addEventListener('click', ev => {
     else if (b.dataset.order) { if (b.getAttribute('aria-disabled') === 'true') notify(b.dataset.refused, true); else routeCase(JSON.parse(b.dataset.order)); }
     else if (b.hasAttribute('data-annal')) { polityState.annal = b.dataset.annal || null; renderPanel(); }
     else if (b.hasAttribute('data-desk-all')) { polityState.all = true; renderPanel(); }
+    else if (b.dataset.trace) showTrace(b.dataset.trace);
     else if (b.dataset.purposeGo) { polityState.purpose = b.dataset.purposeGo; polityState.place = null; openPanel('government'); }
     else if (b.dataset.rebind) {
       rebinding = b.dataset.rebind;
@@ -4448,7 +4459,7 @@ function frame(time) {
     // Whatever is written over the country moves with it, in the same picture: first the faces, then the badges and the names that leave them room.
     const town = viewLevel === 'city', one = oneWorld(), { rig, camera } = renderer, plain = town && !panel && !tool && !document.body.classList.contains('photo');
     const at = `${one ? `${rig.x.toFixed(3)}/${rig.z.toFixed(3)}/${rig.span.toFixed(3)}/${rig.yaw.toFixed(4)}/${rig.pitch.toFixed(4)}` : `${camera.x.toFixed(1)}/${camera.y.toFixed(1)}/${camera.zoom.toFixed(3)}`}/${renderer.width}/${renderer.height}`;
-    matters.place(plain && !walking() && !visit.at && !walkabout.active, at, bars);
+    matters.place(plain && !walking() && !visit.at && !walkabout.active, at, bars); traceMarks.place(plain && !walking() && !visit.at && !walkabout.active, at, bars);
     if (town && at !== viewSeen) { viewSeen = at; updateLandmarks(true); if (overCountry() !== document.body.classList.contains('over-country')) markScale(); }
     if (one) { landNames.setWorld(world); landNames.place(plain && !indoors() && (!walking() || !!renderer.walkInfo?.()?.raised), [bars, matters.boxes, badges, news.boxes]); }
   }
@@ -4461,7 +4472,7 @@ function frame(time) {
   if (started && !document.hidden && time - lastDistrict > 400) {
     const context = renderer.getViewContext?.(), roofed = !!indoors()?.roofed, scale = scaleNow(), inCity = scale === 'city', { district, works } = inCity ? districtSounds(context) : { district: overCountry() ? countryHeard() : scale === 'hinterland' ? ruralSounds(rural) : [], works: [] };
     minimap.draw(context, selected);
-    updateLandmarks(); matters.refresh(commandRevision, !!visit.at || walkabout.active || viewLevel !== 'city'); matters.check(); paintKnock();
+    updateLandmarks(); matters.refresh(commandRevision, !!visit.at || walkabout.active || viewLevel !== 'city'); matters.check(); traceMarks.refresh(commandRevision); paintKnock();
     const nearby = inCity && !indoors() && !remote.view ? streetSources(world.map, context, renderer.activity?.actors) : [];
     sound.setAmbience({ nearby, paused: paused || !!panel || !!remote.view?.region.paused, weather: skyOf(world), district: roofed ? district.map(d => ({ ...d, near: d.near * .4 })) : district, hour: hourOfSound(), inTown: inCity && !remote.view, fighting: !!battleLive(), roofed, camera: indoors() ? null : context, works });
     sound.setSituations(soundSituations());

@@ -18,6 +18,6 @@ test('an entry opens the page it speaks of, in a governed town only',()=>{
 });
 test('How to play speaks of the town at hand: offices and decrees in a governed one, and the older rules in an older campaign',()=>{
  const w=startCampaign('cosa-218',{era:1}),old=startCampaign('cosa-218',{era:1,constitution:false}),now=panelContent(w,'howto',{started:true}),then=panelContent(old,'howto',{started:true}),before=panelContent(w,'howto',{started:false});
- assert.match(now,/Money waits for a decree/);assert.match(now,/data-panel="estate"/);assert.doesNotMatch(now,/ration|taxes|goodwill/i);
- assert.match(then,/Keep your office/);assert.match(before,/eight short lessons/);assert.doesNotMatch(before,/data-panel/);
+ assert.match(now,/Who decides/);assert.match(now,/The signs/);assert.match(now,/data-about="decree:water"/);assert.match(now,/data-lesson="lesson-2"/);assert.doesNotMatch(now,/ration|taxes|goodwill/i);
+ assert.match(then,/Keep your office/);assert.match(before,/Somebody at your door/);assert.doesNotMatch(before,/data-panel/);
 });

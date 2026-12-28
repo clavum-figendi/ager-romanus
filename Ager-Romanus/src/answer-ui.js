@@ -20,6 +20,6 @@ export function answerHTML(w, a, heading = 'h4') {
     ${a.heard ? `<p class="said-heard">${e(a.heard)}</p>` : ''}${a.price ? `<p class="said-price">${e(a.price)}</p>` : ''}`;
 }
 /** Several answers on one card, the first on top. `moved`: what the order has changed, as signs, in place of the price in words. */
-export const answersHTML = (w, list, moved = '') => `${list.map((a, i) => `<article>${answerHTML(w, moved ? { ...a, price: '' } : a)}${moved && !i ? `<div class="said-moved">${moved}</div>` : ''}</article>`).join('')}<button type="button" class="cta" data-action="answer-close">Go on</button>`;
+export const answersHTML = (w, list, moved = '', trace = null) => `${list.map((a, i) => `<article>${answerHTML(w, moved ? { ...a, price: '' } : a)}${moved && !i ? `<div class="said-moved">${moved}</div>` : ''}</article>`).join('')}<div class="answer-ways">${trace ? `<button type="button" class="secondary" data-trace="${e(trace)}">Show it on the map</button>` : ''}<button type="button" class="cta" data-action="answer-close">Go on</button></div>`;
 /** The other way round: what others settled while you looked elsewhere. */
 export const settledByOthers = (w, most = 5) => w.constitution.answers.filter(a => !a.mine).slice(-most).reverse();
