@@ -329,6 +329,63 @@ body[data-view="hinterland"] #city-minimap, body[data-view="world"] #city-minima
 .guide-track i.done { background: var(--gilt); }
 
 /* ── Map labels ──────────────────────────────────────────────────────── */
+#land-names { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+.land-name { position: absolute; left: 0; top: 0; display: block; padding: 2px 6px; background: none; border: 0; color: #fff6df; font: 600 15px/1.1 var(--display); letter-spacing: .02em; white-space: nowrap; text-align: center; text-shadow: 0 1px 2px #1a120cdd, 0 0 9px #1a120c99; will-change: transform; transition: opacity .2s; }
+.land-name[hidden] { display: none; }
+.land-name small { display: block; font: 500 11.5px/1.2 var(--sans); letter-spacing: 0; opacity: .82; }
+button.land-name { pointer-events: auto; cursor: pointer; }
+button.land-name:hover { color: #ffd98a; }
+.land-name.peak { font-style: italic; font-weight: 500; }
+.land-name.peak::after, .land-name.town::after { content: ""; display: block; width: 1px; height: 12px; margin: 3px auto 0; background: linear-gradient(#fff6dfcc, #fff6df00); }
+.land-name.sea, .land-name.stream { font-style: italic; font-weight: 500; letter-spacing: .22em; color: #d9ecf4; font-size: 19px; }
+.land-name.stream { font-size: 14px; letter-spacing: .08em; }
+.land-name.hamlet { padding: 4px 11px; border-radius: 999px; background: #2a1d14c9; box-shadow: 0 0 0 1px #c99a4566; text-shadow: none; }
+.land-name.farm { font-size: 13.5px; }
+body.shows-panel #land-names, body.photo #land-names { visibility: hidden; }
+#matter-marks { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 3; }
+.matter { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 0; padding: 0; border: 0; background: none; pointer-events: auto; cursor: pointer; will-change: transform; color: #fff6df; }
+.matter[hidden] { display: none; }
+.matter .face { width: 50px; height: 50px; flex: none; border-radius: 50%; box-shadow: 0 0 0 2.5px #e6c06c, 0 0 0 5px #2a1d14d9, 0 6px 16px #0008; transition: transform .16s; }
+.matter::after { content: ""; position: absolute; left: 24px; top: 54px; width: 2px; height: 14px; background: linear-gradient(#e6c06c, #e6c06c00); }
+.matter.other .face { width: 38px; height: 38px; box-shadow: 0 0 0 2px #b9ab8f, 0 0 0 4px #2a1d14c9; opacity: .92; }
+.matter.other::after { left: 18px; top: 42px; }
+.matter.grave .face { box-shadow: 0 0 0 3px #c8402c, 0 0 0 5.5px #2a1d14d9, 0 6px 16px #0008; }
+.matter.soon .face { animation: matter-beat 1.7s ease-in-out infinite; }
+@keyframes matter-beat { 50% { transform: translateY(-5px) scale(1.05); } }
+.matter .glyph { display: grid; place-items: center; background: radial-gradient(circle at 40% 30%, #5a4230, #2a1d14); }
+.matter-line { max-width: 0; overflow: hidden; opacity: 0; text-align: left; white-space: nowrap; background: #2a1d14e8; border-radius: 0 12px 12px 0; margin-left: -10px; transition: max-width .2s, opacity .15s; pointer-events: none; }
+.matter-line b { display: block; padding: 6px 14px 0 20px; font: 600 15px/1.2 var(--display); } .matter-line small { display: block; padding: 1px 14px 6px 20px; font: 500 12px/1.2 var(--sans); opacity: .82; }
+.matter:hover, .matter:focus-visible { z-index: 5; } .matter:hover .face, .matter:focus-visible .face { transform: scale(1.1); }
+.matter:hover .matter-line, .matter:focus-visible .matter-line { max-width: 330px; opacity: 1; }
+#talk-card { position: fixed; z-index: 40; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); transform: translateX(-50%); box-sizing: border-box; width: min(560px, calc(100vw - 16px)); max-height: 64vh; overflow: auto; overscroll-behavior: contain; padding: 18px 20px 14px; border-radius: 16px; background: linear-gradient(#fffbf2, #f8efdb); color: var(--ink, #2f261c); box-shadow: 0 0 0 1px var(--border), 0 0 0 5px #2a1d1466, 0 18px 60px #1f1813b3; animation: rise .28s ease-out; }
+@keyframes rise { from { opacity: 0; transform: translate(-50%, 22px); } }
+.talk-people { display: flex; flex-wrap: wrap; gap: 10px 20px; margin-bottom: 10px; align-items: center; } .talk-people > span { display: flex; align-items: center; gap: 12px; } .talk-people > span > span:last-child { display: grid; } .talk-people b { font: 600 18px/1.2 var(--display); } .talk-people small, .talk-place { color: var(--muted); }
+#talk-card .face.large { width: 84px; height: 84px; border-radius: 14px; }
+#talk-card h3 { margin: 2px 0 6px; font: 600 24px/1.15 var(--display); }
+.talk-text > p:not(.visit-saw):not(.pl-changed) { margin: 0 0 12px; font: 500 calc(17.5px * var(--ts, 1))/1.5 var(--display); }
+#talk-card .pl-fall { margin: 10px 0 6px; font-size: calc(14px * var(--ts, 1)); color: var(--muted); }
+#talk-card .cta { justify-content: flex-start; text-align: left; min-height: 44px; padding: 9px 16px; border-radius: 10px; font-family: inherit; font-size: calc(15.5px * var(--ts, 1)); font-weight: 600; letter-spacing: 0; background: var(--do); box-shadow: var(--do-edge); } #talk-card .cta:hover { transform: none; background: var(--do-h); }
+#talk-card .pl-choices { display: grid; gap: 8px; } #talk-card .pl-choices > * { width: 100%; } #talk-card .pl-do > button { width: 100%; }
+.talk-ways { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 8px; }
+#talk-card footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+@media (min-width: 900px) { #talk-card { left: auto; right: 24px; bottom: 50%; transform: translateY(50%); width: 460px; max-height: 84vh; } @keyframes rise { from { opacity: 0; transform: translate(26px, 50%); } } body.talking #answer-card { left: auto; right: 24px; bottom: 50%; transform: translateY(50%); width: 460px; } }
+#walkabout { position: fixed; z-index: 45; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); transform: translateX(-50%); box-sizing: border-box; width: min(760px, calc(100vw - 16px)); max-height: 88vh; overflow: auto; padding: 18px 22px; border-radius: 18px; background: linear-gradient(#fffbf2, #f6ecd6); color: var(--ink, #2f261c); box-shadow: 0 0 0 1px var(--border), 0 0 0 5px #2a1d1466, 0 18px 60px #1f1813cc; }
+#walkabout h3 { margin: 2px 0 4px; font: 600 25px/1.15 var(--display); } #walkabout header p { margin: 0 0 12px; color: var(--muted); } #walkabout header small { color: var(--muted); }
+#walkabout ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px 18px; } #walkabout ul li { display: flex; gap: 14px; align-items: center; } #walkabout ul b { display: block; font: 600 19px/1.15 var(--display); } #walkabout ul small { color: var(--muted); } #walkabout ul q { display: block; quotes: none; margin-top: 3px; font: italic 500 16px/1.25 var(--display); }
+#walkabout .face.large { width: 74px; height: 74px; border-radius: 12px; flex: none; } #walkabout .face.huge { width: 168px; height: 168px; border-radius: 16px; flex: none; font-size: 40px; }
+#walkabout footer { display: flex; justify-content: space-between; gap: 12px; margin-top: 14px; } #walkabout footer[hidden] { display: none; }
+#walkabout .cta { justify-content: center; min-height: 48px; padding: 10px 16px; border-radius: 10px; font: 600 calc(18px * var(--ts, 1))/1.2 var(--display); letter-spacing: 0; background: var(--do); box-shadow: var(--do-edge); } #walkabout .cta:hover { transform: none; background: var(--do-h); } #walkabout .cta:disabled { opacity: .35; }
+#walkabout.in-forum header { display: flex; justify-content: space-between; align-items: center; } .wa-tally { list-style: none; display: flex; gap: 7px; margin: 0; padding: 0; } .wa-tally li { width: 13px; height: 13px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px #a08a63; } .wa-tally .now { box-shadow: inset 0 0 0 4px var(--gilt); } .wa-tally .good { background: #a9b46b; box-shadow: none; } .wa-tally .best { background: #5d7d3c; box-shadow: 0 0 0 2px #e6c06c; } .wa-tally .bad { background: var(--cinnabar); box-shadow: none; } .wa-tally .gone { background: #cbbd9f; box-shadow: none; }
+.wa-person { display: flex; gap: 20px; align-items: center; margin: 12px 0 14px; } .wa-person > div { flex: 1; } .wa-says { margin: 0 0 12px; font: 500 calc(23px * var(--ts, 1))/1.35 var(--display); min-height: 3.6em; display: grid; align-content: center; }
+.wa-time { display: block; height: 5px; border-radius: 3px; background: #d9c9a4; overflow: hidden; } .wa-time[hidden] { display: none; } .wa-time b { display: block; height: 100%; background: linear-gradient(90deg, var(--cinnabar), #d8a03c); transform-origin: left; }
+.wa-choices { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; } .wa-choices > :only-child, .wa-choices > :nth-child(3):last-child { grid-column: 1 / -1; }
+#walkabout.was-best .face.huge { box-shadow: 0 0 0 4px #6d8a4e; } #walkabout.was-bad .face.huge { box-shadow: 0 0 0 4px var(--cinnabar); filter: saturate(.7); }
+@media (max-width: 560px) { .wa-choices { grid-template-columns: 1fr; } .wa-choices > * { grid-column: 1 !important; } #walkabout .face.huge { width: 104px; height: 104px; } .wa-says { font-size: 18px; } #walkabout { padding: 14px; } }
+body:has(#answer-card) #talk-card { visibility: hidden; }
+body.talking :is(#guide, .goals-card, footer.works, .rural-finder, #feed, .chart-room, #inspector, #city-landmarks, #land-names) { display: none !important; }
+body.talking :is(.scales, .lenses, #dispatch) { display: none !important; }
+@media (max-width: 760px) { body.over-country .goals-pill, body.over-country .goals-card { display: none !important; } }
+body.talking::before { content: ""; position: fixed; inset: 0; z-index: 4; pointer-events: none; background: radial-gradient(120% 90% at 38% 55%, #0000 45%, #120b0699); }
 #city-landmarks { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 2; }
 /* What moves with the town has a layer of its own: moved on the page's, it had the strip of page beneath it painted anew each time. */
 #city-landmarks button, .town-pin { will-change: transform, translate; }
@@ -3604,3 +3661,13 @@ button:disabled, button[aria-disabled="true"] { cursor: help; }
 .only-here { font-size: max(.8em, var(--least)); }
 @media (max-width: 560px) { .rl-pair:not(:has(select + select)) { grid-template-columns: minmax(0, 1.9fr) minmax(74px, 1fr); } .rl-pair select { text-overflow: ellipsis; } }
 @media (max-width: 380px) { .hub-pick small { display: none; } .wf-days { grid-template-columns: repeat(3, 1fr); } .fair .fo-layers { grid-template-columns: 1fr; } .vyear-months { letter-spacing: -.06em; } }
+/* On a wide screen the plan of what is to be built stands at the side, so that the town stays in sight while a place is chosen. */
+@media (min-width: 1100px) and (min-height: 640px) {
+  body.playing #placement, body.playing #placement.works-preview { left: auto; right: 12px; top: 196px; bottom: auto; transform: none; width: 318px; max-width: 318px; min-width: 0; max-height: calc(100dvh - 350px); grid-template-columns: 58px minmax(0, 1fr); padding: 12px; animation-name: none; }
+  body.playing #placement .pl-ico { display: block; width: 58px; height: 58px; } body.playing #placement .pl-ico img { width: 58px; height: 58px; }
+  body.playing #placement .pl-main { grid-column: auto; } body.playing #placement.works-preview .pl-main:nth-child(n) { max-height: calc(100dvh - 440px); }
+  body.playing #placement:not(.works-preview) { flex-wrap: wrap; justify-content: flex-end; } body.playing #placement:not(.works-preview) .pl-main { flex: 1 1 200px; }
+  body.playing:has(#placement:not([hidden])) .inspector { visibility: hidden; }
+  body.playing #placement .works-actions, body.playing #placement .pl-x { grid-column: 1 / -1; justify-self: end; } body.playing #placement .works-actions { display: flex; }
+}
+@media (max-width: 760px) { body.playing .rural-finder { left: 6px; right: 58px; max-width: none; transform: none; } .rural-finder > span { display: none; } }

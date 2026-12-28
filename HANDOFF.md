@@ -1,5 +1,91 @@
 # Ager Romanus handoff
 
+## 5.0.0 · One country (branch `one-country`, not yet in `main`)
+
+Written for whoever takes this branch over. It begins at `main` as it stood on 27 December 2026 (`e962097`, 4.9.0). The rules of the simulation are the old ones but for one new order, so 4.x campaigns load.
+
+### What is new
+
+| | Where |
+| --- | --- |
+| The measured country round each town, one surface with the town's own ground | `src/landform.js` (shape), `src/country-land.js` (meshes), `content/geography/landforms.js` (data), `tools/build-landforms.mjs` (makes it) |
+| One perspective camera for map, country and scenes | `src/camera-rig.js`, `src/scene-renderer.js` |
+| One compositor for map and street: sky, clouds, haze, mist, shadows, reflections, lamps, and the kept town of 4.9 | `src/scene-air.js` (takes the place of `scene-lighting.js`, `scene-horizon.js` and the drawing half of `scene-walk.js`) |
+| Names on the land | `src/land-names.js` |
+| Ships, fishing boats, carts and people beyond the map | `src/country-life.js`; the season is `openSea` of the rules |
+| Matters that stand in the world as people, with a talk card | `src/world-matters.js`, `talkBody` in `src/polity-ui.js`, `stage` and `spotOf` in `src/visit-ui.js` |
+| The round of the forum before a vote | rule `src/polity/walkabout.js` (order `polity.walk`), play `src/walkabout-ui.js` |
+| The hour follows the parts of the day used | `sunOfTheDay` in `src/main.js` |
+
+"Country" at the top now flies the same camera higher (`goScale`, `overCountry`). The old countryside sheet is still there, whole, under **Plan** (`data-action="farm-plan"`).
+
+### How the land works
+
+* One unit is one parcel. The rules still know only their 96×96 map. **Nothing in the simulation may read `landform.js`.**
+* `shapeLand(world)` gives heights for the corners of the map and `at(x, z)` for everywhere. It is kept until terrain or forum change, takes 16 to 80 ms, and must not depend on houses or roads, or the ground would move under them.
+* Inside the map, slopes are limited (`STEEP`): .012 in the forum, .12 in the town, .26 in fields, .45 in the wild. Outside, `raw` passes over 14 parcels from the map's edge to the measured sheet. Rivers go on from their mouths by the lowest way.
+* Near the town a parcel stands for `k` metres (26 to 110, chosen so that the real sea covers the map's sea); at a distance `r` for `k·(1+(r/330)²)`. Heights are 1.75 times natural. `project(lon, lat)` gives the place of anything on earth; use it for whatever is to be put on the horizon.
+* The woods, fields and meadows outside begin with what the map has along its edge (`coverOf`) and pass into the country within some 50 parcels. If you see a square, look there.
+* Ground colour is one shader (`terrainGLSL` in `scene-art.js`); the country adds `landGLSL`. The first number of the `edges` attribute of the meadow carries marsh (2 none, 3 all).
+* After a change to `tools/colony-relief.py`, a map or a coast: `node tools/build-landforms.mjs --preview /tmp/x` and look at the pictures.
+
+### Rules for new code
+
+* The rules of 4.9 for `renderer.dirty`, `touch()` and layer `STILL` hold unchanged; see below.
+* Move the view only through `renderer.fly({x, z, span, yaw, pitch, sx, sy}, seconds)` or `rig.set`. `span` is the parcels from the top of the screen to the bottom; `sx`, `sy` push the middle of the picture aside, as a part of the screen, for cards. Never move the target to make room for a card.
+* A point of the ground under the pointer is `landHit(p)`; there is no raycast against meshes any more.
+* The mist and haze integrals in `scene-air.js` need bounded exponents: an overflow blanks the far view on some chips.
+* New orders need an entry in `src/polity/entries.js`; `npm run validate` says so.
+* For checks in the page a source build has `window.__RENDERER__` and `window.__PLAY__`. Releases do not.
+
+### Checks
+
+* **Unit:** the full suite ran on the code before the last three small changes (stripes on the move, miles, texts): 1,477 pass, 1 skipped (the native Rust build). Two need Playwright's own Chromium, which is not installed here, and pass with `NODE_OPTIONS="--import $PWD/tools/playwright-system-chrome.mjs"`.
+* **Rules unchanged:** `cosa-218` and `colony` played 60 days in 4.9.0 and in 5.0 give the same world but for `constitution.walked`. Campaigns of 4.9.0 load and go on the same. A 5.0 campaign loads in 4.9.0 until the forum has been walked in it.
+* **Browser:** all 103 checks ran on an early state of the branch, 85 passed. Of the 18 others:
+  * Real faults, repaired: the race on the title page threw an error behind its scene; the Plan button did not appear after the Country button and lay under another on phones; Country did not leave the street; Town did not lead back.
+  * Checks written for the old camera or the old Country button, brought up to date (`farmPlan` in `tests/helpers/free-page.mjs` opens the sheet of the farms). Two limits were raised: triangles of a whole picture from 150,000 to 200,000 and draw calls from 170 to 200, for the country.
+  * `all-campaigns-offline` failed once in the long run (another hash after loading) and passed when repeated. The cause was not found.
+  * **`water-service` and `imported-art.offline` fail, and fail on 4.9.0 as well.** Not looked into.
+* New: `tests/one-country.browser.mjs` plays everything new at 1366×768 and 390×844; `landform`, `camera-rig`, `country-life` and `walkabout` are unit tests.
+* On the final code, before any merge, 12 browser checks were repeated and pass: `one-country`, `stage`, `contracts-keyboard`, `country-clock`, `field-office`, `scene-fallback-motion`, `office-navigation`, `mobile-hud`, `situation-sounds`, `encounter`, `house-calendar`, `walk`. A longer list was cut short because the merge was to begin. **Run the whole browser suite after merging**, and of it above all `build-planner`, `works-impact`, `shared-ui`, `kept-town` and `layout`, which have not run since the panel of a building moved to the side.
+* `npm run measure`: a day, the journal and a save cost what they did.
+
+### Not done, not known
+
+* **No real graphics card and no real phone has drawn this.** Everything was seen with Chrome's software drawing on two processors. The five levels of `pace.js` were set for 4.9; the ground shader is the dearest part of a whole picture. First thing to do: open it on a weak laptop and on a phone, and read `__AGER__.graphics()`.
+* Firefox and Safari have not been tried. `scene-air.js` uses `textureLod`, depth textures and half-float targets, all WebGL 2.
+* Thin lines can show in marsh along the shore where finely and coarsely cut parcels meet.
+* Neighbouring towns in the country are little groups of houses, the same for all.
+* The canvas drawing for machines without WebGL (`renderer.js`) is as it was in 4.9: no country, no names, no faces on the map.
+* Ideas, in the order I would take them: cargoes of the trade of the day on the ships and carts of `country-life.js`, which now carry nothing that is counted; fires and smoke of neighbours at war on the horizon; the round of the forum for the other candidates, seen by you; walking out through the gate into the country.
+
+### How to bring this into `main`
+
+**`main` has moved since this branch was cut: it is at 4.10.0 (`8b2900a`), which rewrote the same compositor.** A dry run (`git merge-tree`, 28 December, 03:20) shows what follows. No merge has been made or tested.
+
+Built files are in the repository (`index.html`, `play/`, `Ager-Romanus/Ager Romanus.html`, `Ager Romanus sounds.js`, `Ager-Romanus-server/`). **Never merge them by hand: take either side and build them again** (step 5).
+
+**The one decision.** 4.10 makes dragging quick by laying the picture that is already there under the moved view, scaled and shifted (`layShader`, `still`, `wide`, `keptAt` in `scene-lighting.js`). That is exact only for the flat (orthographic) camera of 4.x. This branch has a perspective camera, for which near and far move differently. So the 4.10 compositor cannot be carried over as it is. My advice: keep `scene-air.js`, and take from 4.10 what does not depend on the camera, listed below. The price: a view that is dragged or zoomed is drawn afresh at the share `glide`, as in 4.9, and 4.10's gain in dragging is lost until somebody reprojects the kept picture by its depth (`stillDepth` and `toWorld` are at hand). Weigh that against weak chips before `main` goes public.
+
+1. `git fetch origin && git switch one-country && git merge origin/main`
+2. Conflicts in source, six files:
+   * **`src/scene-lighting.js`** (deleted here, changed there): keep it deleted.
+   * **`src/scene-renderer.js`** (nine places): this branch's side, with these from 4.10: `chipName`, `available()` with `unaided` and `this.software`; `farGeometries` and the argument `near` of `createActivity`; `this.onPicture?.()` in `draw` after `this.frames++`. Leave out `lighting.tag`, `prepareView`, `busy`, `paced`, `sliced`, `handAt`: they belong to the other compositor. `draw` here also returns early without a world; keep that.
+   * **`src/pace.js`**: keep this branch's `Pace` (`done(ms, town)`, `rest(moving, hand)`) and add `chipName`. 4.10's `Pace` counts the town in shares through `sliced`. Under this renderer nobody calls that, and whole towns would be judged as single pictures, so every chip would fall to the sparest level. From its `LEVELS` the smaller `bodies` and `figures` may be taken, and `frame` if `rest` is made to use it. Of `tests/pace.test.js` keep what fits.
+   * **`src/scene-activity.js`**: this branch's line for `a.culled` (it knows perspective), with `a.room` of 4.10 in place of the `3`.
+   * **`src/main.js`** (two places): badges by `translate`, as in 4.10, with this branch's `far` in the condition for `b.hidden`; in `frame` both sides one after the other.
+   * `tests/scene-renderer.browser.mjs`: this branch's side.
+3. **What breaks without a conflict.** 4.10 takes rain, snow, the tint of the weather and the dark rim off the page and paints them in `scene-lighting.js`, which is gone. `main.js` then removes `.vignette` and passes `!mapped` to `weatherVeil`, so **no rain would fall on the map.** Bring `rim`, `veil`, `fall` and the function `weather()` into the last lines of the shader in `scene-air.js`, for the map only (`afoot` 0), and set them from `renderer.weatherSeen` as 4.10 does. Or, for the time being, put `mapped = false` and leave the vignette in the page; `tests/quiet-page.test.js` then fails on its second check.
+   * `tests/kept-town.browser.mjs` was changed there for the shares of the town; hold it against `scene-air.js` by hand.
+   * 4.10's rule for the page holds here too: nothing without end may change shadows or sizes. This branch adds one endless animation, `matter-beat`: it changes only `transform`, but runs smoothly; give it `steps(5)` and a count, as 4.10 did with its own.
+4. Texts: in `CHANGELOG.md`, `HANDOFF.md` and both `README.md` keep both sides, 5.0.0 above 4.10.0. `package.json`, `package-lock.json`, `src/credits.js`: this branch's (5.0.0).
+5. `cd Ager-Romanus && npm ci && npm run validate && npm test && npm run stage` (needs `ffmpeg`; `stage -- x.y.z` sets a new version everywhere). Commit what it changes.
+6. `npm run test:browser:report`. With an installed Chrome: `CHROME_PATH=/usr/bin/google-chrome NODE_OPTIONS="--import $PWD/tools/playwright-system-chrome.mjs"`.
+7. Look at the built game yourself (`node tools/serve.mjs ..`): Cosa, Corinth, Alba Fucens, one imagined colony; town, country, street, night, a rainy day; at 1366×768 and 390×844. Then drag the map on a weak chip and compare with 4.10.0.
+8. Merge the branch into `main` with a merge commit. GitHub Pages serves `main`, so it is public from that moment.
+
+To go back, revert the merge commit. No save made in 5.0 fails to load in 4.9 except one in which the forum has been walked (`constitution.walked`).
 ## 4.10.0 · Chromium and Brave
 
 * **A glow round the clock's button kept the graphics chip busy without a pause.** In Chromium one pulsing shadow has the whole window drawn, blended and shown again sixty times a second, even while the game is paused. The glows now cost next to nothing.

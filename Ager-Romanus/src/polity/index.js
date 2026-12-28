@@ -31,6 +31,7 @@ import { ESTATE_ORDER, balance, estateDay, newEstate, validateEstate } from './e
 import { knownFor, newRenown, renownYear, seen, seenAt, validateRenown } from './renown.js';
 import { validateCustom } from './custom.js';
 import { validateTales } from './tales.js';
+import { WALKABOUT } from './walkabout.js';
 import { answersSince, canvassed, heard, newAnswers, paired, reckoned, record, validateAnswers } from './answers.js';
 import { because, headline, newPlace, placeDay, validateReasons } from './reasons.js';
 import { NEIGHBOUR_ORDER, neighboursMonth, seedNeighbours, validateNeighbours } from './neighbours.js';
@@ -101,7 +102,7 @@ function whole(w, run) { const kept = w.authority; w.authority = { ...FULL }; tr
 /** What later versions added to the record of a town. A new campaign and one from an older release are completed by the same lines. */
 export function completePolity(w) {
   const g = w.constitution; if (!g) return;
-  for (const [k, v] of Object.entries({ estate: newEstate, renown: newRenown, field: () => ({}), pairs: () => ({}), beaten: () => null, tokens: () => [], guardian: () => null, hidden: () => null, sided: () => null, sacred: () => null, vowed: () => null, muster: () => null, light: () => 0, held: () => 0, gap: () => null, afar: () => [], told: () => ({}), lastCall: () => 0, reasons: () => [], place: () => w.people ? newPlace(w) : null, turned: () => null, nextRule: () => 0, readied: () => null, raid: () => null, supply: () => null, carrier: () => null, alone: () => ({}), deeds: newDeeds, closed: () => null, shown: () => null, answers: newAnswers, nextAnswer: () => 0, leaders: () => w.neighbors && w.peers ? seedNeighbours(w) : [] })) g[k] ??= v();
+  for (const [k, v] of Object.entries({ estate: newEstate, renown: newRenown, field: () => ({}), pairs: () => ({}), beaten: () => null, tokens: () => [], guardian: () => null, hidden: () => null, sided: () => null, sacred: () => null, vowed: () => null, muster: () => null, light: () => 0, held: () => 0, walked: () => 0, gap: () => null, afar: () => [], told: () => ({}), lastCall: () => 0, reasons: () => [], place: () => w.people ? newPlace(w) : null, turned: () => null, nextRule: () => 0, readied: () => null, raid: () => null, supply: () => null, carrier: () => null, alone: () => ({}), deeds: newDeeds, closed: () => null, shown: () => null, answers: newAnswers, nextAnswer: () => 0, leaders: () => w.neighbors && w.peers ? seedNeighbours(w) : [] })) g[k] ??= v();
   for (const s of g.stakes) s.share ??= false; for (const x of g.contracts) { x.offer ??= null; x.job ??= null; }
   if (w.desk) { w.desk.rules ??= []; w.desk.cases = w.desk.cases.filter(c => c.kind === 'petition' || Object.hasOwn(MATTERS, c.kind)); }
   if (w.familia) { w.familia.deputy ??= null; for (const m of w.familia.members) m.willed ??= false; }
@@ -303,6 +304,8 @@ export const ORDERS = {
       w.constitution.agreements[p.id] = man; say(`${p.name} gives ${p.sex === 'f' ? 'her' : 'his'} word`, c.how, { won: true });
     },
   },
+  // A round of the whole forum, with the names whispered or remembered.
+  'polity.walk': { ...WALKABOUT, syntax: c => WALKABOUT.syntax(c, keys, text), issue: (w, c) => WALKABOUT.issue(w, c, no) },
   // Going to see a district takes days for the far ones; you know it afterwards.
   'polity.inspect': { syntax: c => keys(c, 2) && int(c.district, 0, 15), parts: (w, c) => w.country[c.district] ? visitParts(w, w.country[c.district]) : 0, issue: (w, c) => !w.country[c.district] ? no('NOT_ASKED', 'There is no such place.') : !inTown(w, you(w)) ? no('NOT_PRESENT', 'You are away.') : null, run(w, c, ctx) { const d = w.country[c.district], harvest = reaping(w); d.lastSeen = w.day; d.mood = fit(d.mood + 3, 0, 100); seen(w, 'farmer', harvest ? 8 : 3); personOf(w, you(w)).skills.farming = fit(personOf(w, you(w)).skills.farming + 1, 0, 100); for (const p of w.people) if (p.unit - 4 === d.id) changeTie(p, HOUSE, harvest ? 10 : 6); ctx.report('agriculture', harvest ? `You go to the harvest at ${d.name}` : `You ride out to ${d.name}`, `${harvest ? 'You sleep in a barn and are up before the reapers. Two days, and not much of the first is spent sitting down. ' : ''}The old corn will last ${breadMonths(d) === 1 ? 'a month' : `${tally(breadMonths(d), 'months')}`}. ${d.debt ? `They owe ${d.debt}.` : 'They owe nothing.'}`); } },
   'polity.field': { ...FIELD_ORDER, syntax: c => FIELD_ORDER.syntax(c, keys, int), issue: (w, c) => FIELD_ORDER.issue(w, c, no) },
@@ -365,7 +368,7 @@ export function validatePolity(w, must, record) {
   for (const p of w.people) { record(p, 'id household name sex born condition citizenship roles skills traits where since interest standing ties unit past'); must(typeof p.name === 'string' && p.name.length <= 60 && ['m', 'f'].includes(p.sex) && int(p.standing, 0, 100) && ['freeborn', 'freed', 'enslaved'].includes(p.condition) && Object.values(p.ties).every(v => int(v, -100, 100)) && Object.values(p.skills).every(v => int(v, 0, 100)), 'person'); }
   must(Object.keys(g.offices).every(id => rec.phases[g.phase].offices.includes(id)) && Object.keys(g.offices).length <= 32, 'an office that does not exist here');
   for (const [id, list] of Object.entries(g.offices)) { must(list.length <= Math.min(12, rec.offices[id].seats), 'seats'); for (const h of list) { record(h, 'holder from until aims acts'); must(int(h.from, 0, w.day) && (h.until === null || int(h.until, h.from, 1e9)), 'term'); } }
-  must(g.decrees.length <= 64 && g.requests.length <= 16 && g.motions.length <= 24, 'constitution bounds');
+  must(int(g.walked, 0, w.day + 1), 'the round of the forum'); must(g.decrees.length <= 64 && g.requests.length <= 16 && g.motions.length <= 24, 'constitution bounds');
   for (const d of g.decrees) must(AFFAIRS.includes(d.affair) && Object.hasOwn(PURPOSES, d.terms.purpose) && int(d.budget, 0, 1e6) && int(d.spent, 0, 1e6) && (d.budget === 0 || d.spent <= d.budget) && (!d.mend || int(d.mend.tile, 0, w.map.tiles.length - 1) && int(d.mend.until, 0, w.day + 60)), 'decree');
   must(w.desk.cases.length <= 64 && w.desk.mandates.length <= 32 && w.agenda.length <= 128 && w.obligations.length <= 256 && w.country.length >= 1 && w.country.length <= 12, 'desk bounds');
   for (const a of w.agenda) must(int(a.part, 0, 3) && int(a.parts, 1, 4) && a.part + a.parts <= 4, 'appointment'); 

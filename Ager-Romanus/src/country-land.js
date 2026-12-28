@@ -1,0 +1,186 @@
+// The country beyond the map of the rules, out to the horizon: measured hills and coasts (landform.js), woods, the plots of
+// the centuriated plain, farms, roads and rivers. It is one surface with the town's own ground and wears the same soil.
+// Presentation only: the rules never read it, and nothing here can be ordered about.
+import * as THREE from 'three';
+import { TREE, TREE_ATLAS_COLUMNS } from './city-sprites.js';
+import { noise, clamp, isRoad } from './scene-model.js';
+import { localTrees, treeFor } from './place-look.js';
+
+/** Parcels from the middle of the map to the last ring of land; how far trees and farms are planted. */
+export const LAND_REACH = 1050;
+const HORIZON = 2600, WOODS = 190, FARMS = 175, WATER = -.012;
+const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const value = (x, z, seed) => { const i = Math.floor(x), j = Math.floor(z), a = x - i, b = z - j, u = a * a * (3 - 2 * a), v = b * b * (3 - 2 * b), s = seed * 57; return (noise(i + s, j) * (1 - u) + noise(i + 1 + s, j) * u) * (1 - v) + (noise(i + s, j + 1) * (1 - u) + noise(i + 1 + s, j + 1) * u) * v; };
+
+/** Rings round the square of the map, each a little farther out than the last and as finely cut along its length as it is deep. */
+function rings(map, fine) {
+  const half = map.width / 2, around = map.width * (fine ? 4 : 2), step = 1 + 2 * 4 / around, sizes = [half - 3, half - 2, half - 1, half];
+  for (let s = half * step; s < LAND_REACH; s *= step) sizes.push(s); sizes.push(HORIZON); return { half, around, sizes };
+}
+/** A point `u` (0–1) of the way round a square of half-side `s`, from its north-west corner by the east; the horizon is round. */
+const onSquare = (u, s, cx, cz) => { if (s >= HORIZON) { const [x, z] = onSquare(u, 1, 0, 0), k = s / Math.hypot(x, z); return [cx + x * k, cz + z * k]; } const t = (u % 1) * 4, side = Math.floor(t), f = (t - side) * 2 - 1; return side === 0 ? [cx + f * s, cz - s] : side === 1 ? [cx + s, cz + f * s] : side === 2 ? [cx - f * s, cz + s] : [cx - s, cz - f * s]; };
+
+/** How far a place is worked, and how far it is wooded: level open ground near the town first, slopes and hollows left to
+ *  trees. What the town's own map has along its edge runs on beyond it and thins out, so that no edge can be seen. */
+function coverOf({ map: { width: W, height: H, tiles } }, land, look) {
+  const CELL = 8, cols = Math.ceil(W / CELL), rows = Math.ceil(H / CELL), field = new Float32Array(cols * rows), forest = new Float32Array(cols * rows), count = new Float32Array(cols * rows);
+  for (const t of tiles) { if (t.terrain === 'water') continue; const i = Math.floor(t.y / CELL) * cols + Math.floor(t.x / CELL); count[i]++; field[i] += t.terrain === 'field'; forest[i] += t.terrain === 'forest'; }
+  for (let i = 0; i < count.length; i++) if (count[i]) { field[i] /= count[i]; forest[i] /= count[i]; }
+  const within = (grid, x, z) => { const u = clamp(x / CELL - .5, 0, cols - 1), v = clamp(z / CELL - .5, 0, rows - 1), i = Math.min(cols - 2, Math.floor(u)), j = Math.min(rows - 2, Math.floor(v)), a = u - i, b = v - j, k = j * cols + i; return (grid[k] * (1 - a) + grid[k + 1] * a) * (1 - b) + (grid[k + cols] * (1 - a) + grid[k + cols + 1] * a) * b; };
+  return (x, z, h, slope) => {
+    const far = Math.hypot(x - land.centre.x, z - land.centre.z), out = Math.hypot(Math.max(-x, x - W, 0), Math.max(-z, z - H, 0)), patch = value(x * .035, z * .035, 3) * .65 + value(x * .11, z * .11, 4) * .35, own = 1 - smooth(4, 46, out + 26 * (value(x * .08, z * .08, 5) - .5)), dry = smooth(.04, .2, h);
+    const till = smooth(.11, .035, slope) * smooth(.05, .14, h) * smooth(.24, .4, patch + .3 * smooth(150, 40, far)) * (1 - smooth(260, 420, far)), mine = own && within(field, x, z) * smooth(1, 9, out);
+    const wood = smooth(.44, .7, patch + slope * 1.5 + smooth(1, 9, h) * .16 - (look.arid ?? 0) * .26) * (1 - till), planted = own && within(forest, x, z);
+    return [till + (mine - till) * own, (wood + (planted - wood) * own) * dry];
+  };
+}
+
+/** The last ring carries on what lies at the edge of the measured country, level: sea as sea, land as a plain. */
+const edgeOf = (land, u, sizes, r, cx, cz) => clamp(land.at(...onSquare(u, sizes[r - 1], cx, cz)), -2, .1);
+
+function terrain(world, land, cover, material, fine) {
+  const { map } = world, { half, around, sizes } = rings(map, fine), cx = half, cz = map.height / 2, rows = sizes.length, n = rows * around;
+  const position = new Float32Array(n * 3), normal = new Float32Array(n * 3), covering = new Float32Array(n * 2), heights = new Float32Array(n);
+  for (let r = 0, i = 0; r < rows; r++) for (let k = 0; k < around; k++, i++) { const [x, z] = onSquare(k / around, sizes[r], cx, cz), h = r === rows - 1 ? edgeOf(land, k / around, sizes, r, cx, cz) : land.at(x, z); heights[i] = h; position[i * 3] = x; position[i * 3 + 1] = r < 3 ? h - .03 : h; position[i * 3 + 2] = z; }
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), at = (r, k) => clamp(r, 0, rows - 1) * around + (k + around) % around;
+  const between = (out, i, j) => out.set(position[j * 3] - position[i * 3], heights[j] - heights[i], position[j * 3 + 2] - position[i * 3 + 2]);
+  for (let r = 0, i = 0; r < rows; r++) for (let k = 0; k < around; k++, i++) {
+    between(a, at(r, k - 1), at(r, k + 1)); between(b, at(r - 1, k), at(r + 1, k)); a.cross(b).normalize(); if (a.y < 0) a.negate(); normal.set([a.x, a.y, a.z], i * 3);
+    covering.set(cover(position[i * 3], position[i * 3 + 2], heights[i], Math.sqrt(1 - a.y * a.y) / Math.max(.2, a.y)), i * 2);
+  }
+  const group = new THREE.Group(), SECTORS = 8, shared = { position: new THREE.BufferAttribute(position, 3), normal: new THREE.BufferAttribute(normal, 3), cover: new THREE.BufferAttribute(covering, 2) };
+  for (let s = 0; s < SECTORS; s++) for (const [from, to] of [[0, Math.floor(rows * .45)], [Math.floor(rows * .45), rows - 1]]) {
+    const index = [], box = new THREE.Box3(); for (let r = from; r < to; r++) for (let k = Math.floor(s * around / SECTORS); k < (s + 1) * around / SECTORS; k++) {
+      const p = at(r, k), q = at(r, k + 1), t = at(r + 1, k), u = at(r + 1, k + 1); if (Math.max(heights[p], heights[q], heights[t], heights[u]) < -.35) continue;
+      index.push(p, q, t, q, u, t); for (const v of [p, u]) box.expandByPoint(a.fromArray(position, v * 3));
+    }
+    if (!index.length) continue; const geometry = new THREE.BufferGeometry(); for (const [name, attribute] of Object.entries(shared)) geometry.setAttribute(name, attribute);
+    geometry.setIndex(index); geometry.boundingBox = box; geometry.boundingSphere = box.getBoundingSphere(new THREE.Sphere()); const mesh = new THREE.Mesh(geometry, material); mesh.name = 'country/land'; mesh.receiveShadow = true; group.add(mesh);
+  }
+  return group;
+}
+
+/** The sea and the rivers beyond the map, in the same water as the map's own. */
+function waters(world, land, material, fine) {
+  const { map } = world, { half, around, sizes } = rings(map, fine), cx = half, cz = map.height / 2, use = sizes.slice(3), rows = use.length, n = rows * around, wet = new Uint8Array(n);
+  const position = new Float32Array(n * 3), uv = new Float32Array(n * 2), shore = new Float32Array(n), bank = new Float32Array(n), salt = new Float32Array(n);
+  for (let r = 0, i = 0; r < rows; r++) for (let k = 0; k < around; k++, i++) {
+    const [x, z] = onSquare(k / around, use[r], cx, cz), h = r === rows - 1 ? edgeOf(land, k / around, use, r, cx, cz) : land.at(x + (x - cx) * 1e-4, z + (z - cz) * 1e-4), stream = land.riverAt(x, z), fresh = stream < 2 && h > -.2; position.set([x, WATER, z], i * 3); uv.set([x * 2, z * 2], i * 2);
+    wet[i] = h < .16 || stream < 1.4 ? 1 : 0; shore[i] = r > rows - 3 ? 50 : fresh ? clamp(-stream, -1, 3) : h < 0 ? clamp((-h - .05) / .06, 0, 50) : -h * 6; bank[i] = r > rows - 3 ? -2 : h - WATER; salt[i] = stream < 9 && h > -.5 ? 0 : 1;
+  }
+  const index = [], at = (r, k) => r * around + (k + around) % around;
+  for (let r = 0; r < rows - 1; r++) for (let k = 0; k < around; k++) { const p = at(r, k), q = at(r, k + 1), t = at(r + 1, k), u = at(r + 1, k + 1); if (wet[p] || wet[q] || wet[t] || wet[u]) index.push(p, q, t, q, u, t); }
+  if (!index.length) return null;
+  const geometry = new THREE.BufferGeometry(); for (const [name, data, size] of [['position', position, 3], ['uv', uv, 2], ['uv1', uv, 2], ['shore', shore, 1], ['bankHeight', bank, 1], ['salt', salt, 1], ['edges', new Float32Array(n * 4), 4], ['normal', new Float32Array(n * 3).map((_, i) => i % 3 === 1 ? 1 : 0), 3]]) geometry.setAttribute(name, new THREE.BufferAttribute(data, size));
+  geometry.setIndex(index); const mesh = new THREE.Mesh(geometry, material); mesh.name = 'country/water'; mesh.frustumCulled = false; return mesh;
+}
+
+/** Rivers narrower than the rings are cut there need a ribbon of their own. */
+function streams(land, material) {
+  const position = [], shore = [], bank = [], index = [];
+  for (const { line, wide } of land.rivers) for (let i = 0; i < line.length; i++) {
+    const [x, z] = line[i], [px, pz] = line[Math.max(0, i - 1)], [qx, qz] = line[Math.min(line.length - 1, i + 1)], l = Math.hypot(qx - px, qz - pz) || 1, nx = -(qz - pz) / l, nz = (qx - px) / l, half = wide * .55 + .5;
+    for (const [side, deep] of [[-1, -.1], [0, wide * .5], [1, -.1]]) { position.push(x + nx * half * side, WATER + .004, z + nz * half * side); shore.push(deep); bank.push(side ? .03 : -.2); }
+    if (i) { const b = position.length / 3 - 6; index.push(b, b + 1, b + 3, b + 1, b + 4, b + 3, b + 1, b + 2, b + 4, b + 2, b + 5, b + 4); }
+  }
+  if (!index.length) return null; const n = position.length / 3, geometry = new THREE.BufferGeometry(), set = (name, data, size) => geometry.setAttribute(name, new THREE.Float32BufferAttribute(data, size));
+  set('position', position, 3); set('uv', new Float32Array(n * 2), 2); set('uv1', new Float32Array(n * 2), 2); set('shore', shore, 1); set('bankHeight', bank, 1); set('salt', new Float32Array(n), 1); set('edges', new Float32Array(n * 4), 4); set('normal', new Float32Array(n * 3).map((_, i) => i % 3 === 1 ? 1 : 0), 3); geometry.setIndex(index);
+  const mesh = new THREE.Mesh(geometry, material); mesh.name = 'country/river'; mesh.frustumCulled = false; return mesh;
+}
+
+/** The ways out of the map, carried on across the country by easy slopes. Each is a list of points. */
+export function outerRoads(world, land) {
+  const { map } = world, W = map.width, H = map.height, ends = [];
+  for (const t of map.tiles) if (isRoad(t) && t.terrain !== 'water' && (t.x === 0 || t.y === 0 || t.x === W - 1 || t.y === H - 1)) { const side = t.y === 0 ? 0 : t.x === W - 1 ? 1 : t.y === H - 1 ? 2 : 3; if (!ends.some(e => e.side === side && Math.hypot(e.x - t.x, e.z - t.y) < 6)) ends.push({ side, x: t.x + .5, z: t.y + .5 }); }
+  return ends.map(({ side, x, z }) => {
+    const out = [-Math.PI / 2, 0, Math.PI / 2, Math.PI][side], line = [[x, z]]; let heading = out;
+    for (let i = 0; i < 110; i++) {
+      const stride = 1.4 + i * .035, here = land.at(x, z); let best = null;
+      for (let t = -5; t <= 5; t++) { const a = heading + t * .13, off = a - out; if (Math.abs(off) > 1.2) continue; const u = x + Math.cos(a) * stride * 3, v = z + Math.sin(a) * stride * 3, h = land.at(u, v), cost = Math.abs(h - here) * 2.4 + (h < .04 ? 9 : 0) + Math.abs(t) * .05 + Math.abs(off) * .1; if (!best || cost < best.cost) best = { cost, a }; }
+      if (!best || best.cost > 8) break; heading = best.a; x += Math.cos(heading) * stride; z += Math.sin(heading) * stride; if (land.at(x, z) < .03) break; line.push([x, z]);
+    }
+    return line;
+  }).filter(l => l.length > 3);
+}
+function roadMesh(lines, land, tone) {
+  const position = [], along = [], index = [];
+  for (const line of lines) { let run = 0; for (let i = 0; i < line.length; i++) {
+    const [x, z] = line[i], [px, pz] = line[Math.max(0, i - 1)], [qx, qz] = line[Math.min(line.length - 1, i + 1)], l = Math.hypot(qx - px, qz - pz) || 1, nx = -(qz - pz) / l, nz = (qx - px) / l, half = .3 + i * .004; if (i) run += Math.hypot(x - px, z - pz);
+    for (const side of [-1, 1]) { const u = x + nx * half * side, v = z + nz * half * side; position.push(u, land.at(u, v) + .03 + i * .0022, v); along.push(side, run); }
+    if (i) { const b = position.length / 3 - 4; index.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); }
+  } }
+  if (!index.length) return null; const geometry = new THREE.BufferGeometry(); geometry.setAttribute('position', new THREE.Float32BufferAttribute(position, 3)); geometry.setAttribute('along', new THREE.Float32BufferAttribute(along, 2)); geometry.setIndex(index); geometry.computeVertexNormals();
+  const material = new THREE.MeshLambertMaterial({ color: new THREE.Color(...tone.map(c => (c * 1.12) ** 2.1)), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, side: THREE.DoubleSide });
+  material.onBeforeCompile = s => { s.vertexShader = `attribute vec2 along;varying vec2 vAlong;\n${s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvAlong=along;')}`; s.fragmentShader = `varying vec2 vAlong;\n${s.fragmentShader.replace('#include <map_fragment>', 'float across=abs(vAlong.x);diffuseColor.rgb*=1.-.22*smoothstep(.14,.0,abs(across-.45));diffuseColor.a*=1.-smoothstep(.62,1.,across+.12*sin(vAlong.y*5.3)*sin(vAlong.y*1.7));')}`; };
+  const mesh = new THREE.Mesh(geometry, material); mesh.name = 'country/roads'; mesh.renderOrder = 1; mesh.frustumCulled = false; mesh.receiveShadow = true; return mesh;
+}
+
+/** Trees of the place out to where one can no longer be told from the next; beyond that the ground itself is coloured as woodland. */
+function woods(world, land, look, cover, material, many, roads) {
+  const { map } = world, cx = map.width / 2, cz = map.height / 2, extra = localTrees(world.geography), rows = [], near = new Set(roads.flatMap(l => l.map(([x, z]) => `${Math.round(x)}/${Math.round(z)}`)));
+  const plant = (x, z, height, kind, seed) => rows.push([x, land.at(x, z), z, height, kind === 'cypress' ? TREE.cypress : TREE[kind] ?? TREE.oak, seed]);
+  for (let i = 0, tries = many * 5; i < tries && rows.length < many; i++) {
+    // Thick near the map, thinner outward, so that as many stand in each part of the picture.
+    const a = i * 2.399963, r = 49 + (WOODS - 49) * ((i + .5) / tries) ** 1.35, x = cx + Math.cos(a) * r * 1.12 + (noise(i, 5) - .5) * 3, z = cz + Math.sin(a) * r * 1.12 + (noise(i, 6) - .5) * 3;
+    if (x > -.5 && z > -.5 && x < map.width + .5 && z < map.height + .5) continue; const h = land.at(x, z); if (h < .05 || near.has(`${Math.round(x)}/${Math.round(z)}`)) continue;
+    const slope = Math.hypot(land.at(x + 1.5, z) - h, land.at(x, z + 1.5) - h) / 1.5, [till, wood] = cover(x, z, h, slope), draw = noise(i, 7), along = land.riverAt(x, z);
+    if (draw > Math.max(wood * 1.2, till > .5 ? .035 : .11, along < 3 && along > .4 ? .5 : 0)) continue;
+    const orchard = till > .5 && look.scrubOlive !== false && noise(i, 9) > .4;
+    plant(x, z, (.42 + .5 * noise(i, 8)) * (1 + r / 420), orchard ? 'olive' : treeFor(look, noise(i, 10), extra), noise(i, 11));
+  }
+  if (!rows.length) return null; const corners = [[0, 0], [1, 0], [1, 1], [0, 1]], n = rows.length * 4, position = new Float32Array(n * 3), offset = new Float32Array(n * 2), variation = new Float32Array(n * 2), uv = new Float32Array(n * 2), index = new Uint32Array(rows.length * 6);
+  rows.forEach(([x, y, z, height, species, seed], i) => {
+    corners.forEach(([u, v], k) => { const at = i * 4 + k; position.set([x, y - .01, z], at * 3); offset.set([(u - .5) * height, v * height], at * 2); variation.set([seed, seed > .5 ? -1 : 1], at * 2); uv.set([((species % TREE_ATLAS_COLUMNS) + u) / TREE_ATLAS_COLUMNS, 1 - (Math.floor(species / TREE_ATLAS_COLUMNS) + 1 - v) / 2], at * 2); });
+    index.set([0, 1, 2, 0, 2, 3].map(k => i * 4 + k), i * 6);
+  });
+  const geometry = new THREE.BufferGeometry(); for (const [name, data, size] of [['position', position, 3], ['offset', offset, 2], ['variation', variation, 2], ['uv', uv, 2]]) geometry.setAttribute(name, new THREE.BufferAttribute(data, size));
+  geometry.setIndex(new THREE.BufferAttribute(index, 1)); const mesh = new THREE.Mesh(geometry, material); mesh.name = 'country/woods'; mesh.frustumCulled = false; return mesh;
+}
+
+/** A thing seen from afar, made of flat painted faces: `build` is given `face(colour, a, b, c, d?)`, corners against the clock. */
+export function painted(build) {
+  const position = [], normal = [], color = [], up = new THREE.Vector3(), p = new THREE.Vector3(), q = new THREE.Vector3();
+  build((c, ...v) => { p.fromArray(v[1]).sub(up.fromArray(v[0])); q.fromArray(v[2]).sub(up); p.cross(q).normalize(); for (const k of v.length > 3 ? [0, 1, 2, 0, 2, 3] : [0, 1, 2]) { position.push(...v[k]); normal.push(p.x, p.y, p.z); color.push(...c); } });
+  const geometry = new THREE.BufferGeometry(); for (const [name, data] of [['position', position], ['normal', normal], ['color', color]]) geometry.setAttribute(name, new THREE.Float32BufferAttribute(data, 3)); return geometry;
+}
+const WALL = [.8, .72, .58], ROOF = [.55, .25, .15], STONE = [.6, .55, .44];
+/** A farm as it is seen from a mile off: a house with its yard, a barn or a tower, a wall round it. */
+const farmShape = kind => painted(face => {
+  const house = (x, z, w, d, h, rise, along) => {
+    const a = x - w / 2, b = x + w / 2, e = z - d / 2, f = z + d / 2, o = .035, t = h + rise;
+    face(WALL, [a, 0, f], [b, 0, f], [b, h, f], [a, h, f]); face(WALL, [b, 0, e], [a, 0, e], [a, h, e], [b, h, e]); face(WALL, [b, 0, f], [b, 0, e], [b, h, e], [b, h, f]); face(WALL, [a, 0, e], [a, 0, f], [a, h, f], [a, h, e]);
+    if (along) { face(ROOF, [a - o, h, f + o], [b + o, h, f + o], [b + o, t, z], [a - o, t, z]); face(ROOF, [b + o, h, e - o], [a - o, h, e - o], [a - o, t, z], [b + o, t, z]); face(WALL, [b, h, f], [b, h, e], [b, t - .01, z]); face(WALL, [a, h, e], [a, h, f], [a, t - .01, z]); }
+    else { face(ROOF, [b + o, h, f + o], [b + o, h, e - o], [x, t, e - o], [x, t, f + o]); face(ROOF, [a - o, h, e - o], [a - o, h, f + o], [x, t, f + o], [x, t, e - o]); face(WALL, [a, h, f], [b, h, f], [x, t - .01, f]); face(WALL, [b, h, e], [a, h, e], [x, t - .01, e]); }
+  };
+  const wall = (x, z, w, d) => { const a = x - w / 2, b = x + w / 2, e = z - d / 2, f = z + d / 2, h = .16; face(STONE, [a, 0, f], [b, 0, f], [b, h, f], [a, h, f]); face(STONE, [b, 0, e], [a, 0, e], [a, h, e], [b, h, e]); face(STONE, [b, 0, f], [b, 0, e], [b, h, e], [b, h, f]); face(STONE, [a, 0, e], [a, 0, f], [a, h, f], [a, h, e]); };
+  if (kind === 0) { house(0, 0, 1.5, .62, .42, .2, true); house(-.52, .72, .5, .9, .34, .16, false); wall(.2, .85, 1.5, .03); wall(.95, .45, .03, .85); }
+  else if (kind === 1) { house(0, 0, .9, .6, .36, .19, true); house(.75, .1, .42, .44, .26, .12, false); wall(.1, .75, 1.6, .03); }
+  else { house(0, 0, 1.8, .7, .5, .24, true); house(-.65, .95, .55, 1.3, .4, .19, false); house(.65, .95, .55, 1.3, .4, .19, false); house(.0, -.1, .5, .5, .95, .16, true); wall(0, 1.62, 1.9, .03); }
+});
+function farms(world, land, look, cover, many) {
+  const { map } = world, cx = map.width / 2, cz = map.height / 2, spots = [[], [], []], wealthy = (world.startYearBCE ?? 240) < 170;
+  for (let i = 0; i < many * 9; i++) {
+    const a = i * 2.399963 + .7, r = 52 + (FARMS - 52) * Math.sqrt((i + .5) / (many * 9)), x = cx + Math.cos(a) * r * 1.15, z = cz + Math.sin(a) * r * 1.15; if (x > -2 && z > -2 && x < map.width + 2 && z < map.height + 2) continue;
+    const h = land.at(x, z), slope = Math.hypot(land.at(x + 2, z) - h, land.at(x, z + 2) - h) / 2; if (h < .09 || slope > .12 || cover(x, z, h, slope)[0] < .45 || noise(i, 21) > .42 || land.riverAt(x, z) < 2.4) continue;
+    // Great houses with towers belong to the second century and later; before that the country is full of small holdings.
+    const kind = noise(i, 22) < (wealthy ? .2 : .05) ? 2 : noise(i, 22) < .55 ? 0 : 1; spots[kind].push([x, Math.min(h, land.at(x - .6, z), land.at(x + .6, z), land.at(x, z + .9)) - .02, z, Math.floor(noise(i, 23) * 4) * Math.PI / 2 + (noise(i, 24) - .5) * .3, .85 + .35 * noise(i, 25)]);
+  }
+  const material = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), tints = look.tints ?? {}, tint = new THREE.Color(...(tints.plaster ?? [1, 1, 1])), group = new THREE.Group(), d = new THREE.Object3D();
+  spots.forEach((list, kind) => { if (!list.length) return; const mesh = new THREE.InstancedMesh(farmShape(kind), material, list.length); list.forEach(([x, y, z, turn, size], i) => { d.position.set(x, y, z); d.rotation.set(0, turn, 0); d.scale.setScalar(size); d.updateMatrix(); mesh.setMatrixAt(i, d.matrix); mesh.setColorAt(i, tint.clone().multiplyScalar(.9 + .2 * noise(i, 31 + kind))); }); mesh.name = 'country/farms'; mesh.castShadow = mesh.receiveShadow = true; mesh.computeBoundingSphere(); group.add(mesh); });
+  group.userData.places = spots.flat().map(([x, y, z]) => ({ x, y, z })); return group;
+}
+
+/** The towns of the neighbours, a cluster of roofs inside a wall wherever one lies within sight. */
+function townships(land, look, places) {
+  const list = []; places.forEach(({ x, z, size = 1 }, t) => { for (let i = 0; i < 16 * size; i++) { const a = i * 2.4, r = .75 * Math.sqrt(i) * (1 + .2 * noise(i, t)), u = x + Math.cos(a) * r, v = z + Math.sin(a) * r, h = land.at(u, v); if (h > .06) list.push([u, h - .05, v, noise(i, t + 40) * 1.5, .7 + .6 * noise(i, t + 41)]); } }); if (!list.length) return null;
+  const material = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), mesh = new THREE.InstancedMesh(farmShape(1), material, list.length), d = new THREE.Object3D(); list.forEach(([x, y, z, turn, size], i) => { d.position.set(x, y, z); d.rotation.set(0, turn, 0); d.scale.set(size, size * 1.5, size); d.updateMatrix(); mesh.setMatrixAt(i, d.matrix); });
+  mesh.name = 'country/towns'; mesh.computeBoundingSphere(); return mesh;
+}
+
+/** Everything beyond the map. `materials` are those of the art: `land`, `sea`, `paintedTrees`. */
+export function buildCountry(world, land, look, materials, { rich = true, towns = [] } = {}) {
+  const group = new THREE.Group(); group.name = 'country'; const cover = coverOf(world, land, look), roads = outerRoads(world, land), holdings = farms(world, land, look, cover, rich ? 90 : 45);
+  const parts = [terrain(world, land, cover, materials.land, rich), materials.sea && waters(world, land, materials.sea, rich), materials.sea && streams(land, materials.sea), roadMesh(roads, land, look.earth), materials.paintedTrees && woods(world, land, look, cover, materials.paintedTrees, rich ? 9000 : 3200, roads), townships(land, look, towns), holdings].filter(Boolean);
+  group.add(...parts);
+  return { group, roads, farms: holdings.userData.places, dispose() { const own = new Set(); group.traverse(o => { o.geometry?.dispose(); o.isInstancedMesh && o.dispose(); if (o.name === 'country/roads' || o.name === 'country/farms' || o.name === 'country/towns') own.add(o.material); }); for (const m of own) m.dispose(); } };
+}

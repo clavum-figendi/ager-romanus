@@ -6,3 +6,8 @@ export const oldTown = (page, scenario = 'colony') => page.evaluate(id => { cons
 export const ungoverned = page => oldTown(page, null);
 /** Leaves out the civic year altogether, as a player may under the advanced rules. */
 export const withoutCivicYear = page => page.evaluate(() => { document.querySelector('#civic-year').checked = false; });
+/** The plan of the farms: the button for the country leads up over the land, and the plan opens from there. Without WebGL, and for towns drawn flat, the button opens the plan itself. */
+export async function farmPlan(page) {
+  await page.locator('.scales [data-view-level="hinterland"]').click(); const sheet = page.locator('canvas#hinterland');
+  if (!await sheet.isVisible()) { await page.waitForFunction(() => document.body.classList.contains('over-country')); await page.locator('[data-action="farm-plan"]').click(); await sheet.waitFor(); }
+}

@@ -4,7 +4,9 @@ import {mkdtemp,writeFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {build} from 'esbuild';
-import {findDataUrls,leanMedia,mediaBlocks,mediaManifest,soundsBeside} from '../tools/lean-media.mjs';
+import {findDataUrls,leanMedia,mediaBlocks,mediaManifest,soundsBeside,takeLandforms,takeRelief} from '../tools/lean-media.mjs';
+import * as landforms from '../content/geography/landforms.js';
+import reliefs from '../content/geography/colony-relief.js';
 import {assembleHTML} from '../tools/build.mjs';
 const payload=Buffer.alloc(2048,7).toString('base64');
 test('the recordings of towns and occasions lie beside the page and are fetched when one is asked for',async()=>{
@@ -38,4 +40,11 @@ test('lean media lifts payloads into deduplicated DOM blocks behind lazy getters
   assert.ok(html.indexOf(`id="ager-media-${m.id}"`)<html.indexOf('<script>'));
   assert.ok(html.includes(`data-mime="image/png">${payload}</script>`)&&html.includes('id="ager-media-manifest"'));
  }finally{await rm(root,{recursive:true,force:true});}
+});
+test('the land and the relief of each town leave the script as one file, and every sheet is found again in it',async()=>{
+ const files=[],place=bytes=>JSON.stringify(files.push(bytes)-1),read=async text=>import('data:text/javascript;base64,'+Buffer.from(text).toString('base64')),found=(file,[at,size])=>files[file].subarray(at,at+size).toString('base64');
+ const land=await read(takeLandforms(landforms,place)),{default:relief}=await read(takeRelief(reliefs,place));assert.deepEqual(land.SHEETS,landforms.SHEETS);
+ for(const [id,[scale,...sheets]] of Object.entries(landforms.default)){const {file,parts}=land.default[id];assert.deepEqual(parts[0],scale);assert.deepEqual(parts.slice(1).map(ref=>found(file,ref)),sheets,id);}
+ for(const [id,list] of Object.entries(reliefs)){const {file,grids}=relief[id];list.forEach((grid,i)=>grid?assert.equal(found(file,grids[i][3]),grid[3],id):assert.equal(grids[i],grid));}
+ assert.equal(files.length,Object.keys(landforms.default).length+Object.keys(reliefs).length);
 });

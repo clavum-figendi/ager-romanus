@@ -1,3 +1,4 @@
+import { farmPlan } from './helpers/free-page.mjs';
 import {setToggle} from './browser-fixture-navigation.mjs';
 import {selectOverlay} from './browser-fixture-navigation.mjs';
 // Canvas fallback lifecycle regression. Production module bytes are unmodified;
@@ -55,14 +56,14 @@ try{
    const before=paused?await page.evaluate(()=>__AGER__.hash()):null;
    for(let cycle=0;cycle<3;cycle++){
     for(const level of ['hinterland','world']){
-     await page.locator(`[data-view-level="${level}"]`).click();assert.equal(await page.locator('#world').isVisible(),false);assert.equal(await page.locator(level==='hinterland'?'#hinterland':'#atlas').isVisible(),true);
+     if(level==='hinterland')await farmPlan(page);else await page.locator(`[data-view-level="${level}"]`).click();assert.equal(await page.locator('#world').isVisible(),false);assert.equal(await page.locator(level==='hinterland'?'#hinterland':'#atlas').isVisible(),true);
      assert.equal(await page.evaluate(()=>__canvasMotion.renderer.visible),false);await expectMotion(true,level);
     }
     await page.locator('[data-view-level="city"]').click();assert.equal(await page.locator('#world').isVisible(),true);
     assert.equal(await page.evaluate(()=>__canvasMotion.renderer.visible),true);await expectMotion(initialPreference||paused,'Return to City');cycles++;
    }
    if(paused)assert.equal(await page.evaluate(()=>__AGER__.hash()),before,'Paused navigation preserves authority');
-   await page.locator('[data-view-level="hinterland"]').click();
+   await farmPlan(page);
    await setPreference(!initialPreference);await expectMotion(true,'Hidden changed preference');
    await page.locator('[data-view-level="city"]').click();await expectMotion(!initialPreference||paused,'Return with latest preference');
    await page.locator('[data-view-level="world"]').click();

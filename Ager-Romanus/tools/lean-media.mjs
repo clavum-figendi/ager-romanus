@@ -14,7 +14,7 @@ import {tmpdir} from 'node:os';
 import {deflateRawSync} from 'node:zlib';
 import {pathToFileURL} from 'node:url';
 import {resolve,join} from 'node:path';
-export const MEDIA_SOURCES=/[\\/](?:audio-pack-data|building-previews|previews|pack|town-recordings|field-recordings|situation-recordings|city-media|plates|colony-relief)\.js$/;
+export const MEDIA_SOURCES=/[\\/](?:audio-pack-data|building-previews|previews|pack|town-recordings|field-recordings|situation-recordings|city-media|plates|colony-relief|landforms)\.js$/;
 export const LEAN_PROFILE=Object.freeze({
  'audio/ogg':{mime:'audio/ogg',ext:'ogg',args:['-c:a','libvorbis','-q:a','1'],settings:'ffmpeg libvorbis -q:a 1'},
  'image/png':{mime:'image/webp',ext:'webp',args:['-c:v','libwebp','-quality','90','-compression_level','6'],settings:'ffmpeg libwebp -quality 90'}
@@ -61,13 +61,15 @@ export function takeModels(text,models,place){
  const start=text.indexOf('export const models='),end=text.indexOf(';',start);if(start<0)throw new Error('The model pack has changed its form');
  return text.slice(0,start)+`export const models=${JSON.stringify(lean)}`+text.slice(end)+`\nexport const packed=${place(deflateRawSync(Buffer.concat(parts),{level:9}))};`;
 }
+/** One file for each town: `lift(entry,put)` gives the entry with every packed string handed to `put`, which answers where it lies. */
+const eachTown=(entries,name,place,lift)=>`{${Object.entries(entries).map(([id,entry])=>{
+ const parts=[];let at=0;const lean=lift(entry,base64=>{const bytes=Buffer.from(base64,'base64'),ref=[at,bytes.length];parts.push(bytes);at+=bytes.length;return ref;});
+ return `${JSON.stringify(id)}:{file:${place(Buffer.concat(parts))},${name}:${JSON.stringify(lean)}}`;
+}).join(',')}}`;
 /** The measured relief as one file for each town. */
-export function takeRelief(grids,place){
- return `export default {${Object.entries(grids).map(([id,list])=>{
-  const parts=[];let at=0;const lean=list.map(grid=>{if(!grid)return grid;const bytes=Buffer.from(grid[3],'base64'),ref=[at,bytes.length];parts.push(bytes);at+=bytes.length;return [...grid.slice(0,3),ref];});
-  return `${JSON.stringify(id)}:{file:${place(Buffer.concat(parts))},grids:${JSON.stringify(lean)}}`;
- }).join(',')}};`;
-}
+export const takeRelief=(grids,place)=>`export default ${eachTown(grids,'grids',place,(list,put)=>list.map(grid=>grid&&[...grid.slice(0,3),put(grid[3])]))};`;
+/** The land from the forum to the horizon, likewise. */
+export const takeLandforms=({default:towns,SHEETS},place)=>`export const SHEETS=${JSON.stringify(SHEETS)};export default ${eachTown(towns,'parts',place,([scale,...sheets],put)=>[scale,...sheets.map(put)])};`;
 /** `external`, given a medium, names the file it will be served from: the hosted build keeps media out of the script. */
 export function leanMedia({root,full=false,external=null,cacheDir=resolve(root,'.cache/lean-media')}={}){
  const media=new Map(),apart=new Map(),pending=new Map(),canTranscode=!full&&ffmpegReady();
@@ -100,6 +102,7 @@ export function leanMedia({root,full=false,external=null,cacheDir=resolve(root,'
  };
  return {media,apart,plugin:{name:'lean-media',setup(b){
   b.onLoad({filter:/[\\/]content[\\/]geography[\\/]colony-relief\.js$/},async({path})=>({contents:takeRelief((await import(pathToFileURL(path))).default,place('content/geography/colony-relief.js')),loader:'js'}));
+  b.onLoad({filter:/[\\/]content[\\/]geography[\\/]landforms\.js$/},async({path})=>({contents:takeLandforms(await import(pathToFileURL(path)),place('content/geography/landforms.js')),loader:'js'}));
   b.onResolve({filter:/^ager:media$/},()=>({path:'media',namespace:'ager'}));
   b.onLoad({filter:/^media$/,namespace:'ager'},()=>({contents:RUNTIME,loader:'js'}));
   b.onLoad({filter:MEDIA_SOURCES},async({path})=>{

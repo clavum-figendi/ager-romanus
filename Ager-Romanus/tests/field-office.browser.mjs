@@ -1,4 +1,4 @@
-import { oldTown } from './helpers/free-page.mjs';
+import { oldTown, farmPlan } from './helpers/free-page.mjs';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 const browser = await chromium.launch({ headless: true, args: ['--enable-unsafe-swiftshader'] });
@@ -17,7 +17,7 @@ try {
   await page.getByRole('button', { name: /^Enter /, exact: true }).click();
   await page.waitForFunction(() => window.__AGER__?.snapshot().day === 0);
   const hash=await page.evaluate(()=>__AGER__.hash());
-  await page.locator('[data-view-level="hinterland"]').first().click();
+  await farmPlan(page);
   await page.locator('.rural-finder [data-action="survey-fields"]').click();
   const office=page.locator('.fo');
   await office.waitFor();

@@ -76,3 +76,10 @@ The lookout adds perspective, vegetation, lighting, illustrative structures
 and reconstructed waterways. The Cosa headland has been interpolated on the
 Natural Earth coast with reference to the relief. None of the adapted grids
 is a reconstruction of Republican ground levels.
+
+Land round the towns in 5.0 (derived from the windows above and Natural Earth)
+tools/build-landforms.mjs samples the 1.71 windows and the coasts onto two
+257 x 257 sheets for each town, draws distances together with distance from the
+town, multiplies heights by 1.75 and shifts each sheet by up to nine parcels so
+that its sea lies over the sea of the game's own map. Stored in
+content/geography/landforms.js. Not a map to measure on.

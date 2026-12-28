@@ -585,7 +585,9 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
    a.culled=false;
    if(camera){
     projected.set(x,y,z).applyMatrix4(camera.matrixWorldInverse);
-    a.culled=!a.plume&&(Math.abs(projected.x)>camera.right+a.room || Math.abs(projected.y)>camera.top+a.room);
+    // Through a lens the picture widens with distance; beyond some thirty score paces nobody is made out at all.
+    const lens=camera.isPerspectiveCamera,widen=lens?-projected.z*camera.projectionMatrixInverse.elements[5]:camera.top;
+    a.culled=!a.plume&&(Math.abs(projected.x)>widen*(camera.aspect??camera.right/camera.top)+a.room || Math.abs(projected.y)>widen+a.room || lens&&-projected.z>150);
    }
    // On foot nobody is made out beyond the reach of sight, nor behind the walker, save those whose shadow falls past him.
    const eye=activity.sight;

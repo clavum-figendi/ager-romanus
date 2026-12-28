@@ -121,6 +121,17 @@ function card(w, c, state, plain = false) {
     <details ${state?.open === c.id ? 'open' : ''}><summary>What is known, and from whom</summary>${c.facts.length ? `<ul class="pl-list">${c.facts.map(f => `<li>${e(f.claim)} <small>${f.seenBy ? `${f.seenBy === you(w) ? 'You saw it' : `Seen by ${e(nameOf(w, f.seenBy))}`}, ${date(w, f.day)}` : f.heardFrom ? `Heard from ${e(nameOf(w, f.heardFrom))}` : 'Hearsay'}</small></li>`).join('')}</ul>` : none(worthGoing(w, c) ? 'Nobody has looked into it.' : 'What you were told is all there is.')}
       ${c.witnesses.length ? `<p>Who is in it: ${c.witnesses.map(id => person(w, id)).join(', ')}.</p>` : ''}${c.log?.length ? `<p>So far: ${c.log.map(l => `${e(nameOf(w, l.by))}, ${date(w, l.day)}`).join('; ')}.</p>` : ''}${c.affair === 'house' ? '<p>It is your family’s own business.</p>' : fiveQuestions(w, AFFAIRS.includes(c.affair) ? c.affair : 'spend', { answers: mine ? 'you' : nameOf(w, c.owner) })}${v.source ? `<p class="fine-print">${e(v.source)}</p>` : ''}</details></article>`;
 }
+/** Whether a matter that is somebody else's is worth a look from you. */
+export const worthALook = (w, c) => mayspeak(w, c);
+/** A matter as it is spoken of on the spot (world-matters.js): what is said, what follows from silence, the answers, and going in to hear more. */
+export function talkBody(w, c) {
+  const v = view(w, c), mine = isYours(w, c), known = c.facts.filter(f => f.id.startsWith(`${c.step}.`));
+  return `<div class="talk-text">${c.data.changed ? `<p class="pl-changed">${e(c.data.changed)}</p>` : ''}<p>${e(v.text)}</p>${known.length ? `<p class="visit-saw">${known.map(f => `${e(f.claim)} <small>${f.seenBy === you(w) ? 'You saw it' : f.seenBy ? `Seen by ${e(nameOf(w, f.seenBy))}` : f.heardFrom ? `Says ${e(nameOf(w, f.heardFrom))}` : 'So they say'}</small>`).join('<br>')}</p>` : ''}</div>
+    ${mine ? '' : `<p class="pl-owner">It is for ${owner(w, c.owner)}.${c.word ? ` You have asked for: ${e(v.options.find(o => o.id === c.word.option)?.label ?? '')}.` : ' You may ask for one of these.'}</p>`}
+    <div class="pl-choices">${v.options.map(o => optionRow(w, c, o, mine ? 'decide' : 'write')).join('')}</div>
+    <p class="pl-fall"><strong>If you do nothing:</strong> ${e(v.fallback)}</p>
+    <div class="talk-ways">${worthGoing(w, c) ? order(w, { type: 'polity.case', case: c.id, way: 'go', option: '', person: '' }, atHome(c) ? 'Hear him out' : 'Look into it yourself', { hint: goingTakes(c) }) : ''}<button type="button" class="pl-link" data-panel="desk" data-open-case="${e(c.id)}">All that is known, and sending somebody</button></div>`;
+}
 /** What was chosen, in the words of the choice; a contract is told by the man who got it. */
 function outcomeText(w, c) {
   const id = c.outcome.option, x = id.startsWith('bid-') && w.constitution.contracts.find(q => q.id === c.data.contract), bid = x?.bids?.[+id.slice(4)];
@@ -263,7 +274,7 @@ function facePanel(w, p) {
 /** Before a vote in which your house stands: those who sway most men and have not given their word. */
 function beforeTheVote(w) {
   const next = nextPoll(w); if (!next || next.day - w.day > 150 || !waitsForVote(w, next.office)) return ''; const free = w.people.filter(p => p.roles.includes('broker') && p.where === 'town' && p.household !== HOUSE && !w.constitution.agreements[p.id]).sort((a, b) => tie(b, HOUSE) - tie(a, HOUSE) || a.id.localeCompare(b.id)).slice(0, 4), gone = Object.values(w.constitution.agreements).length;
-  return `<section class="pl-block"><h3>Before the vote for ${e(titleIn(w, next.office))}, ${inDays(w, next.day)} ${ask('thing:rivals', 'those who stand against you')}</h3><p>${free.length ? `These sway many, and have not given their word: ${free.map(p => person(w, p.id)).join(', ')}.` : 'All who sway many have given their word to somebody.'}${gone ? ` ${gone} have given theirs already.` : ''}</p></section>`;
+  return `<section class="pl-block"><h3>Before the vote for ${e(titleIn(w, next.office))}, ${inDays(w, next.day)} ${ask('thing:rivals', 'those who stand against you')}</h3><p>${free.length ? `These sway many, and have not given their word: ${free.map(p => person(w, p.id)).join(', ')}.` : 'All who sway many have given their word to somebody.'}${gone ? ` ${gone} have given theirs already.` : ''}</p><p class="pl-row"><button type="button" class="cta plain" data-action="walk-forum" ${w.constitution.walked > w.day || !inTown(w, you(w)) ? `disabled title="${inTown(w, you(w)) ? 'You have been round today.' : 'You are away.'}"` : ''}>Walk the forum</button><small>Your nomenclator has the names. One part of the day.</small></p></section>`;
 }
 const waitsForVote = (w, office) => !!yourCandidate(w, office);
 function facesPanel(w, state) {

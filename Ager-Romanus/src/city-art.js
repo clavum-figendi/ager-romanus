@@ -11,6 +11,7 @@ import {TREE,TREE_ATLAS_COLUMNS} from './city-sprites.js';
 import {AGEING,agedMaterial} from './scene-materials.js';
 import {weathered} from './art-palette.js';
 import {wearSurface} from './forge.js';
+import {airLight} from './scene-air.js';
 
 
 const daylitVertex=`uniform vec3 sunDirection;varying vec2 surfaceUV;varying float daylight;
@@ -48,13 +49,15 @@ export function createCityArt(materials,geometries,load,budget,season,forge=null
  pediment.setAttribute('uv',new THREE.Float32BufferAttribute(triangles.flatMap(([x,y])=>[x+.5,y]),2));
  pediment.computeVertexNormals();geometries.pediment=pediment;
  // Billboard trees are batched; their feet stay on the terrain as the camera turns.
- materials.paintedTrees=underHour(new THREE.ShaderMaterial({uniforms:{grove:{value:load('grove',srgb)},time,season,leafTone:{value:new THREE.Vector3(1,1,1)}},side:THREE.DoubleSide,
+ materials.paintedTrees=underHour(new THREE.ShaderMaterial({uniforms:{grove:{value:load('grove',srgb)},time,season,leafTone:{value:new THREE.Vector3(1,1,1)},airBeam:airLight.airBeam},side:THREE.DoubleSide,
   vertexShader:`attribute vec2 offset;attribute vec2 variation;varying vec2 treeUV;varying float shade;uniform float time;
 void main(){vec4 p=modelViewMatrix*vec4(position,1.);float sway=sin(time*1.1+variation.x*17.)*.009*offset.y*offset.y;
 p.xy+=vec2(offset.x*variation.y+sway,offset.y);treeUV=uv;shade=.89+.17*variation.x;gl_Position=projectionMatrix*p;}`,
-  fragmentShader:`uniform sampler2D grove;uniform float season;uniform vec3 leafTone;varying vec2 treeUV;varying float shade;
+  fragmentShader:`uniform sampler2D grove;uniform float season;uniform vec3 leafTone,airBeam;varying vec2 treeUV;varying float shade;
 void main(){vec4 leaf=texture2D(grove,treeUV);if(leaf.a<.38)discard;
-vec3 seasonal=season>2.5?vec3(.91,.95,.97):season>1.5?vec3(1.06,.98,.89):vec3(1.);gl_FragColor=vec4(leaf.rgb*shade*seasonal*leafTone,1.);
+// The painter's evening gold is taken out of the crowns: the sun of the hour puts its own colour back.
+float tone=dot(leaf.rgb,vec3(.32,.56,.12)),crown=smoothstep(.2,.42,fract(treeUV.y*2.))*smoothstep(-.02,.05,leaf.g-leaf.r*.62);leaf.rgb=mix(leaf.rgb,vec3(.8,1.06,.4)*tone*1.05,.72*crown);
+vec3 seasonal=season>2.5?vec3(.91,.95,.97):season>1.5?vec3(1.06,.98,.89):vec3(1.);gl_FragColor=vec4(leaf.rgb*shade*seasonal*leafTone*mix(vec3(.4),vec3(1.),clamp(airBeam/1.35,0.,1.)),1.);
 #include <colorspace_fragment>
 }`}));
  materials.treeShade=new THREE.ShaderMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,side:THREE.DoubleSide,
@@ -63,44 +66,52 @@ vec3 seasonal=season>2.5?vec3(.91,.95,.97):season>1.5?vec3(1.06,.98,.89):vec3(1.
 #include <colorspace_fragment>
 }`});
  materials.flora=underHour(floraMaterial(time,season,materials.paintedTrees.uniforms.leafTone));
- // River and sea: depth from the shore grid deepens the colour; glints and foam lines drift.
- // One water: `salt` runs from the river's (0) to the sea's (1), and a river carries the soil of its country (`silt`, and how much).
- const waters={time,tone:{value:new THREE.Vector3(1,1,1)},freshTone:{value:new THREE.Vector3(1,1,1)},silt:{value:new THREE.Vector4()}};
+ // River and sea: depth from the shore grid deepens the colour, foam and caustics lie along the bank, and the surface mirrors
+ // the sky of the hour the more the flatter it is looked over. One water: `salt` runs from the river's (0) to the sea's (1),
+ // and a river carries the soil of its country (`silt`, and how much).
+ const waters={time,tone:{value:new THREE.Vector3(1,1,1)},freshTone:{value:new THREE.Vector3(1,1,1)},silt:{value:new THREE.Vector4()},...airLight};
  for(const kind of ['water','sea'])materials[kind]=new THREE.ShaderMaterial({uniforms:waters,
-  vertexShader:'attribute float shore,bankHeight,salt;varying float depth,bed,sea;varying vec2 location;void main(){depth=shore;bed=bankHeight;sea=salt;location=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`varying float depth,bed,sea;varying vec2 location;uniform float time;uniform vec3 tone,freshTone;uniform vec4 silt;
-float hash(vec2 v){return fract(sin(dot(v,vec2(41.7,289.1)))*23421.37);}
+  vertexShader:'attribute float shore,bankHeight,salt;varying float depth,bed,sea;varying vec3 place;void main(){depth=shore;bed=bankHeight;sea=salt;place=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`varying float depth,bed,sea;varying vec3 place;uniform float time;uniform vec3 tone,freshTone,airSun,airZenith,airHorizon,airBeam;uniform vec4 silt;
+float hash(vec2 v){v=fract(v*vec2(.1031,.1030));v+=dot(v,v.yx+33.33);return fract((v.x+v.y)*v.x);}
 float flowNoise(vec2 p){vec2 c=floor(p),v=fract(p);v=v*v*(3.-2.*v);return mix(mix(hash(c),hash(c+vec2(1.,0.)),v.x),mix(hash(c+vec2(0.,1.)),hash(c+1.),v.x),v.y);}
+// Height and slope of the ripples: noise and its gradient, so that the mirror breaks where the light does.
+vec3 swell(vec2 p){vec2 c=floor(p),v=fract(p),u=v*v*(3.-2.*v),du=6.*v*(1.-v);float a=hash(c),b=hash(c+vec2(1.,0.)),d=hash(c+vec2(0.,1.)),e=hash(c+1.);
+ return vec3(mix(mix(a,b,u.x),mix(d,e,u.x),u.y),du.x*mix(b-a,e-d,u.y),du.y*mix(d-a,e-b,u.x));}
 void main(){
- vec2 p=location;
- float t=time*.28;
- // Slow currents distort three scales of wind ripples. The highlights are
- // broken by gusts so the two wave directions never form a regular lattice.
- float pool=flowNoise(p*.86+vec2(.02*t,0.));
- float gust=flowNoise(p*2.9-vec2(0.,t*.17));
+ vec2 p=place.xz;vec3 toEye=cameraPosition-place;float distance=length(toEye);toEye/=distance;
+ float t=time*.28,grain=length(fwidth(p));
+ float pool=flowNoise(p*.86+vec2(.02*t,0.)),gust=flowNoise(p*2.9-vec2(0.,t*.17)),wide=flowNoise(p*.071+vec2(t*.06,-t*.04));
  vec2 q=p+vec2(pool,gust)*.115;
- float sweep=flowNoise(q*vec2(3.,14.)+vec2(t*.23,-t));
- float chop=flowNoise(q*vec2(9.,28.)+vec2(-t*.73,t*1.4));
- float ripple=flowNoise(q*vec2(18.,64.)+vec2(t*.7,t*2.3));
- float lod=1.-smoothstep(.015,.07,length(fwidth(p)));
- float light=.52*sweep+.31*chop+.17*mix(.5,ripple,lod);
+ float lod=1.-smoothstep(.015,.07,grain),middle=1.-smoothstep(.06,.4,grain),large=1.-smoothstep(.5,3.4,grain);
+ vec3 s1=swell(q*vec2(9.,21.)+vec2(-t*.73,t*1.4)),s2=swell(q*vec2(22.,51.)+vec2(t*.7,t*2.3)),s3=swell(p*vec2(1.6,3.1)+vec2(t*.5,-t*.9)),s4=swell(p*vec2(.33,.62)-vec2(t*.21,t*.34));
+ float chop=mix(.5,s1.x,middle),ripple=mix(.5,s2.x,lod);
+ // Rivers are smoother than the open sea; the wind roughens both in patches.
+ float rough=mix(.35,1.,sea)*(.55+.9*wide)*smoothstep(-.1,1.2,depth+.4);
+ vec2 slope=(s1.yz*.05*middle+s2.yz*.045*lod+s3.yz*vec2(.055,.05)*large+s4.yz*vec2(.05,.045))*rough;
+ vec3 n=normalize(vec3(-slope.x,1.,-slope.y));
+ float light=.52*mix(.5,s3.x,large)+.31*chop+.17*ripple;
  float shore=depth+.16*(gust-.5)+.07*(chop-.5);
- float channel=smoothstep(-.09,mix(.38,1.54,sea),shore);
- vec3 edge=mix(vec3(.076,.203,.184),vec3(.078,.364,.35),sea);
- vec3 deep=mix(vec3(.017,.102,.137),vec3(.009,.059,.133),sea);
- vec3 c=mix(edge,deep,channel)*mix(freshTone,tone,sea)*(.73+.39*pool+.27*light);c=mix(c,silt.rgb*mix(1.25,.8,channel)*(.7+.42*pool+.3*light),silt.a*(1.-sea));
+ float channel=smoothstep(-.09,mix(.38,1.9,sea),shore),abyss=smoothstep(1.4,9.,shore)*sea;
+ vec3 edge=mix(vec3(.076,.203,.184),vec3(.085,.36,.34),sea);
+ vec3 deep=mix(mix(vec3(.017,.102,.137),vec3(.012,.1,.165),sea),vec3(.006,.036,.094),abyss);
+ vec3 c=mix(edge,deep,channel)*mix(freshTone,tone,sea)*(.76+.3*pool+.2*light);c=mix(c,silt.rgb*mix(1.25,.8,channel)*(.7+.42*pool+.3*light),silt.a*.7*(1.-sea));
  // Intersect refracted ridges on the bed. Fade in deep water and at distance.
  vec2 rays=q*19.+vec2(chop,ripple)*1.9;
  float lens=abs(sin(rays.x+t*.7)+cos(rays.y-.4*t)+sin(dot(rays,vec2(.61,.76))-t));
- float caustic=1.-smoothstep(.01,.19+fwidth(lens),lens);
- c+=vec3(.094,.122,.082)*caustic*lod*(1.-channel);
- float glint=smoothstep(.695,.88,light)*smoothstep(.28,.69,gust);
- float crest=smoothstep(.63,.78,ripple)*smoothstep(.53,.76,chop);
- c+=vec3(.056,.089,.116)*(sweep-.25)+vec3(.72,.73,.62)*(glint+.33*crest)*lod*mix(.3,1.,sea);
+ c+=vec3(.094,.122,.082)*(1.-smoothstep(.01,.19+fwidth(lens),lens))*lod*(1.-channel);
+ // The mirror: little of the sky from above, nearly all of it along the water. Far waves face the eye, so the horizon stays a line.
+ float face=max(dot(n,toEye),0.),fresnel=.02+.98*pow(1.-clamp(face+.055*rough*smoothstep(20.,300.,distance),0.,1.),5.);
+ vec3 r=reflect(-toEye,n);r.y=abs(r.y)+.02;
+ vec3 sky=mix(airHorizon,airZenith,pow(clamp(r.y,0.,1.),.42));
+ c=mix(c*mix(vec3(.24,.26,.32),vec3(1.),clamp(airBeam*.8+.02,0.,1.)),sky,clamp(fresnel,0.,.94));
+ float beam=max(dot(normalize(r),airSun),0.),sparkle=pow(beam,mix(420.,90.,smoothstep(5.,220.,distance)))*smoothstep(.0,.08,airSun.y+.05);
+ c+=airBeam*(sparkle*mix(2.6,1.15,smoothstep(5.,220.,distance))+.05*pow(beam,14.))*smoothstep(-.05,.35,shore);
+ float crest=smoothstep(.66,.84,s2.x)*smoothstep(.6,.8,s1.x)*lod*smoothstep(.5,.8,wide+.3*gust);
+ c+=vec3(.3,.32,.29)*crest*mix(.25,1.,sea)*airBeam.g*.6;
  float wash=shore+.037*sin(3.*t+pool*14.)+.051*(ripple-.5);
- float rim=1.-smoothstep(.006,.077,abs(wash+.018));
- float lace=1.-smoothstep(.002,.022,abs(wash-.073));
- c+=vec3(.37,.45,.42)*mix(.27,1.,sea)*(rim+.39*lace)*smoothstep(.28,.78,chop);
+ float rim=1.-smoothstep(.006,.077+grain,abs(wash+.018)),lace=1.-smoothstep(.002,.022+grain,abs(wash-.073)),breaker=(1.-smoothstep(.02,.16+grain,abs(wash-.32-.12*sin(t*1.7+wide*18.))))*smoothstep(.45,.7,gust);
+ c+=vec3(.37,.45,.42)*mix(.27,1.,sea)*(rim+.39*lace+.3*breaker*sea)*smoothstep(.28,.78,chop)*(.35+.65*clamp(airBeam.g,0.,1.));
  // Blend to the same silt as the dry bank just before the two surfaces meet.
  float shallows=smoothstep(.003,.023,bed+.016*(chop-.5)+.018*(gust-.5));
  c=mix(c,vec3(.068,.046,.021)*(.66+.76*ripple),shallows);

@@ -26,8 +26,8 @@ const LAST = LEVELS.length - 1;
 const SLOW = 42, HEAVY = 1200, EASY = 14, HAND = 15, SLICE = 9, SHORTEST = 2500, LONGEST = 30000, MOST = 32, PATIENCE = 160, AT_ONCE = 4;
 const middle = list => [...list].sort((a, b) => a - b)[list.length >> 1];
 
-/** Where to begin with a chip not yet measured: cards made for it at the finest, drawing without a chip near it, everything built into a processor or a phone below. */
-export const firstLevel = (gpu, quality, software) => quality === 'ultra' ? 0 : quality === 'low' ? 3 : software ? 1 : /nvidia|geforce|quadro|rtx|radeon (pro|rx)|apple m\d|\barc\b/i.test(gpu) ? 0 : 2;
+/** Where to begin with a chip not yet measured: cards made for it at the finest, everything built into a processor or a phone in the middle, drawing without a chip one step below. */
+export const firstLevel = (gpu, quality, software) => quality === 'ultra' ? 0 : quality === 'low' || software ? 3 : /nvidia|geforce|quadro|rtx|radeon (pro|rx)|apple m\d|\barc\b/i.test(gpu) ? 0 : 2;
 /** The name under which a chip's level is remembered. Some browsers (Brave) make one up anew for every visit: those share a name. */
 export const chipName = gpu => /intel|nvidia|geforce|amd|radeon|apple|mali|adreno|powervr|mesa|angle|direct3d|llvmpipe|swiftshader|software/i.test(gpu) ? gpu : 'a chip that does not give its name';
 
@@ -46,9 +46,10 @@ export class Pace {
   reset() { this.pictures = []; this.towns = []; this.latency = 0; this.slices = this.at.kept ? 8 : 1; this.sum = this.over = this.under = 0; this.fresh = true; }
   /**
    * How long to leave the chip alone after a picture: the page and the browser draw with it too. One late picture
-   * is no reason to stop; and while a `hand` moves the view, the picture is what it waits for.
+   * is no reason to stop; and while a `hand` moves the view or the walker walks, the picture is what it waits for: a quick
+   * chip then draws every one the screen can show, for its fence alone keeps two from being sent together.
    */
-  rest(moving, hand = false) { return Math.max(moving && !hand ? this.at.frame : HAND, hand ? this.latency * .2 : Math.min(PATIENCE, this.latency * 1.25)); }
+  rest(moving, hand = false) { return hand ? this.latency < HAND ? 0 : this.latency * .2 : Math.max(moving ? this.at.frame : HAND, Math.min(PATIENCE, this.latency * 1.25)); }
   /** A picture was finished `ms` after it was sent. Where the town is not kept, each is a whole town. */
   done(ms) {
     if (!this.at.kept) { this.judge(this.towns, 5, ms, SLOW, ms); return; }

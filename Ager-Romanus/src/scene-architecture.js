@@ -1,4 +1,3 @@
-import {accelerateTerrain} from './terrain-picking.js';
 import {streetMarks} from './street-business.js';
 import {townMask} from './town-circuit.js';
 import {streetPlan,frontage} from './town-streets.js';
@@ -10,6 +9,7 @@ import {JARS,CLOTHS,mannersOf} from './local-life.js';
 import {forumCourt,forumPlan,tower,gate,doricTemple} from './scene-civic.js';
 import {plantLandscape,streamFlora} from './scene-flora.js';
 import * as THREE from 'three';
+import {value} from './landform.js';
 import {localTrees,lookFor,treeFor} from './place-look.js';
 import {townWalls,wallPieces} from './town-circuit.js';
 import {seaParcels} from './water-bodies.js';
@@ -772,7 +772,7 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
  // wandering diagonals, not stairs. Built parcels, streets and shores keep their lines. Texture coordinates stay on the grid.
  const tileAt=(x,z)=>x>=0&&z>=0&&x<map.width&&z<map.height?map.tiles[z*map.width+x]:null;
  const cropOf=new Map((world.logistics?.crops??[]).map(c=>[c.estate,c.crop]));
- const seaSet=seaParcels(map),cover=t=>seaSet.has(t.id)?'sea':t.terrain==='water'?'water':t.ground==='marsh'?'marsh':t.ground==='shore'?'sand':t.terrain==='field'||visualFor(t.building?.type,definitions)==='farm'?'wheat':t.terrain==='hill'?'rock':'grass';
+ const seaSet=seaParcels(map),cover=t=>seaSet.has(t.id)?'sea':t.terrain==='water'?'water':t.ground==='marsh'?cityArt?'grass':'marsh':t.ground==='shore'?'sand':t.terrain==='field'||visualFor(t.building?.type,definitions)==='farm'?'wheat':t.terrain==='hill'?'rock':'grass';
  const loose=t=>!!t&&!t.building&&!t.road&&t.terrain!=='water';
  const corner=(x,z)=>loose(tileAt(x-1,z-1))&&loose(tileAt(x,z-1))&&loose(tileAt(x-1,z))&&loose(tileAt(x,z))?[x+(noise(z*map.width+x,840)-.5)*.42,z+(noise(z*map.width+x,841)-.5)*.42]:[x,z];
  const QUADS=[[[0,0],[0,1],[1,0]],[[1,0],[0,1],[1,1]],[[0,0],[1,1],[1,0]],[[0,0],[0,1],[1,1]]];
@@ -786,9 +786,11 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
  // Only surfaces with analytical normals can share vertices across triangle boundaries.
  // Keep field borders and smoothed beach samples separate, even at matching UVs.
  const smoothSurface=name=>['rock','grass','wheat','sand'].includes(name);
+ // The meadow carries, corner by corner, how much of the ground about it is marsh: 2 for none, 3 for all.
+ const wetAt=(x,z)=>{let n=0;for(const dz of [-.5,.5])for(const dx of [-.5,.5])n+=tileAt(Math.floor(x+dx),Math.floor(z+dz))?.ground==='marsh';return 2+n/4;};
  const stride=map.width*4+1;
  const surface=(name,t,level,cut=-1,whole=true)=>{if(!surfaces.has(name))surfaces.set(name,{positions:[],uvs:[],edges:[],vertices:smoothSurface(name)?new Map():null,indices:[]});const a=surfaces.get(name),{x,y:z}=t;const same=(xx,zz)=>{const n=tileAt(xx,zz);return !!n&&(n.terrain==='field'||visualFor(n.building?.type,definitions)==='farm');};const edges=cut<0?[same(x-1,z)?0:1,same(x+1,z)?0:1,same(x,z-1)?0:1,same(x,z+1)?0:1]:[0,0,0,0];
-  const mask=edges[0]+2*edges[1]+4*edges[2]+8*edges[3];
+  const meadow=cityArt&&name==='grass',mask=meadow?15:edges[0]+2*edges[1]+4*edges[2]+8*edges[3];
   const reuse=(u,v,coastal=false)=>{
    if(!a.vertices)return false;
    const key=(v*4*stride+u*4)*32+mask+(coastal?16:0);
@@ -816,13 +818,13 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
     const smooth=(ground(sx-.42,sz)+ground(sx+.42,sz)+ground(sx,sz-.42)+ground(sx,sz+.42))*.25;
     const weight=Math.max(0,1-Math.abs(bed+.01)/.045);
     a.positions.push(sx,bed+weight*(smooth-bed),sz);
-    a.uvs.push(px*(name==='wheat'?1:2),pz*(name==='wheat'?1:2));a.edges.push(...edges);
+    a.uvs.push(px*(name==='wheat'?1:2),pz*(name==='wheat'?1:2));if(meadow)a.edges.push(wetAt(px,pz),1,1,1);else a.edges.push(...edges);
    }
    return;
   }
   for(const [dx,dz]of points){
    if(reuse(x+dx,z+dz))continue;
-   const [px,pz]=level===undefined&&dx!==.5?corner(x+dx,z+dz):[x+dx,z+dz];a.positions.push(px,level??(name==='water'?-.012:ground(px,pz)),pz);a.uvs.push((x+dx)*(name==='wheat'?1:2),(z+dz)*(name==='wheat'?1:2));a.edges.push(...edges);}};
+   const [px,pz]=level===undefined&&dx!==.5?corner(x+dx,z+dz):[x+dx,z+dz];a.positions.push(px,level??(name==='water'?-.012:ground(px,pz)),pz);a.uvs.push((x+dx)*(name==='wheat'?1:2),(z+dz)*(name==='wheat'?1:2));if(meadow)a.edges.push(wetAt(x+dx,z+dz),1,1,1);else a.edges.push(...edges);}};
  // The corner a parcel yields, as an index into QUADS (0 north-west, 1 south-east, 2 north-east, 3 south-west), and the ground that takes it.
  const yielded=t=>{if(!loose(t))return null;const own=cover(t),at=(dx,dz)=>{const n=tileAt(t.x+dx,t.y+dz);return n&&n.terrain!=='water'?cover(n):null;},w=at(-1,0),e=at(1,0),n=at(0,-1),s=at(0,1);
   for(const [a,b,c,d,index]of[[w,n,e,s,0],[e,s,w,n,1],[e,n,w,s,2],[w,s,e,n,3]])if(a&&a===b&&a!==own&&c===own&&d===own)return {index,name:a};return null;};
@@ -848,10 +850,10 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
   if(t.ground==='marsh'){for(let i=0;i<(economy?2:5);i++)b.add('tuft','reed',t.x+.1+noise(t.id,i+50)*.8,y+.1,t.y+.1+noise(t.id,i+60)*.8,.035,.24,.035,0,0,(noise(t.id,i+70)-.5)*.4);continue;}
   if(t.terrain==='forest'){const count=quality==='low'||(large&&softwareBatching)?1:2;for(let i=0;i<count;i++){const px=t.x+.16+noise(t.id,i+2)*.65,pz=t.y+.16+noise(t.id,i+9)*.65,k=noise(t.id,i+4);const kind=treeFor(look,k,extraTrees);kind==='pine'&&!economy&&!cityArt?pine(px,pz,.8+noise(t.id,i+10)*.3):tree(px,pz,.67+noise(t.id,i+10)*.4,kind);}if(!economy)for(let i=0;i<2;i++)sphere('shrub',t.x+.15+noise(t.id,i+40)*.7,y+.05,t.y+.15+noise(t.id,i+41)*.7,.09+noise(t.id,i+42)*.06,.07,.1);}
   else if(t.terrain==='hill'){
-   for(let i=0;i<2;i++){
-    const xx=t.x+.2+noise(t.id,i)*.6,zz=t.y+.2+noise(t.id,i+8)*.6;
-    const s=.055+.22*noise(t.id,i+7);
-    sphere('rock',xx,ground(xx,zz)-.018,zz,s,s*.67,s*.82);
+   // The bones of the hill come through in places, many together, and the slope between them is grown over.
+   for(let i=0,n=Math.round(Math.min(1,Math.max(0,(value(t.x*.17+9.3,t.y*.17)-.56)*6))*(economy?2:4));i<n;i++){
+    const xx=t.x+noise(t.id,i),zz=t.y+noise(t.id,i+8),s=.04+.2*noise(t.id,i+17)**2.4;
+    sphere('rock',xx,ground(xx,zz)-s*.2,zz,s,s*.62,s*.8);
    }
    // Macchia: broom, lentisk and the odd olive on the slopes.
    if(!t.building&&!economy&&quality!=='low'){for(let i=0;i<3;i++){const u=t.x+.12+noise(t.id,i+30)*.76,v=t.y+.12+noise(t.id,i+33)*.76,k=.6+noise(t.id,i+39);sphere(i||!look.scrubOlive?'shrub':'olive',u,ground(u,v)+.05*k,v,(.08+noise(t.id,i+36)*.07)*k,.07*k,.09*k);}if(r>.82&&look.scrubOlive)olive(x+(noise(t.id,5)-.5)*.4,z+(noise(t.id,6)-.5)*.4,.5+noise(t.id,7)*.3);}
@@ -861,7 +863,7 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
    const crop=cropOf.get(t.estateId);
    if(crop==='grapes'){for(let i=0;i<(large?4:9);i++){const n=large?2:3,xx=t.x+.5+((i%n)-(n-1)/2)*.6/n*1.4,zz=t.y+.5+(Math.floor(i/n)-(n-1)/2)*.6/n*1.4;post(xx,y,zz,.16,.008);sphere(i%2?'leaf':'leafLight',xx,y+.13,zz,.09,.06,.07);}}
    else if(crop==='olives'){for(const [ox,oz] of large?[[-.2,-.18],[.22,.2]]:[[-.24,-.24],[.24,-.2],[-.2,.24],[.24,.24]])olive(x+ox,z+oz,.34+noise(t.id,ox>0?41:42)*.1);}
-   else if(!botanical)for(let i=0;i<(large?1:6);i++){const xx=t.x+.1+(i%4)*.24,zz=t.y+.1+Math.floor(i/4)*.33;b.add('cone','crop',xx,y+.11,zz,.025,.23,.025,0,0,.08);}
+   else if(!botanical&&!cityArt)for(let i=0;i<(large?1:6);i++){const xx=t.x+.1+(i%4)*.24,zz=t.y+.1+Math.floor(i/4)*.33;b.add('cone','crop',xx,y+.11,zz,.025,.23,.025,0,0,.08);}
   }else if(t.terrain==='grass'&&forumTile&&Math.max(Math.abs(t.x-forumTile.x),Math.abs(t.y-forumTile.y))<=1){
    // The open lots on the forum are its square: benches, and awnings on market day.
    if(art)b.add('artFoundation',pavedStreets(world)?'artRoadPaved':'artRoad',x,y+.012,z,1,1,1);else box('stone',x,y+.01,z,1,.02,1);
@@ -1103,12 +1105,11 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
   }else geo.computeVertexNormals();
   const mesh=new THREE.Mesh(geo,art?.materials[name]||materials[name]);
   mesh.name=`terrain/${name}`;
-  accelerateTerrain(mesh);
   mesh.receiveShadow=true;
   group.add(mesh);
  }
  // The forged ground shows its own soil, litter and stones; the painted one has drifts laid over it.
- const drifts=art?.forge?.value?null:naturalGroundMesh(map,world.geography,ground,{compact:economy||large});if(drifts)group.add(drifts);
+ const drifts=cityArt||art?.forge?.value?null:naturalGroundMesh(map,world.geography,ground,{compact:economy||large});if(drifts)group.add(drifts);
  cityArt?.updateGround(map,definitions,b,ground,pavedStreets(world));
  const instances=b.build(group),ownedMaterials=bake?bakeStaticBatches(group):[];
  if(drifts)ownedMaterials.push(drifts.material);

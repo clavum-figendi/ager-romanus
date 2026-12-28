@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {skyColours,facing,EYE,VANTAGE} from '../src/scene-walk.js';
+import {facing,EYE,VANTAGE} from '../src/scene-walk.js';
+import {skyColours} from '../src/scene-air.js';
 import {skyAt,DAY_SHARE} from '../src/roman-day.js';
 import {ADULT_HEIGHT} from '../src/scene-scale.js';
 

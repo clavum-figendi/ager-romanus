@@ -148,8 +148,7 @@ export function createInquest({ visit, cue }) {
   }
 
   function track(at) {
-    if (!field || at?.indoors?.type !== 'horreum') { trail.hidden = true; return; }
-    trail.hidden = false;
+    const away = !field || at?.indoors?.type !== 'horreum'; if (trail.hidden !== away) trail.hidden = away; if (away) return;
     const target = stations.findIndex(([title]) => title === at.seen?.title);
     const key = target + '/' + clues.size;
     if (previous === key) return;

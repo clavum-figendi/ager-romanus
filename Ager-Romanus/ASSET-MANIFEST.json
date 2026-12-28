@@ -69,7 +69,7 @@
       "acquisitionDate": "2026-11-17",
       "originalLocation": "assets/geography/terrain/",
       "manifest": "assets/geography/terrain-intake.json",
-      "modifications": "Nine verified Terrarium tiles decoded and bilinearly resampled at pixel centers to a257×257 measured height grid; rounded metres, retained bathymetry; artistic hillshade and colors. Additional Mapzen windows in content/geography/colony-relief.js from tools/colony-relief.py use Terrarium zoom 11 at 18 sites and zoom 8 in 17 regions, with bilinear resampling, zero-clamped bathymetry and metre rounding. Modern relief is not a surveyed ancient shoreline.",
+      "modifications": "Nine verified Terrarium tiles decoded and bilinearly resampled at pixel centers to a257×257 measured height grid; rounded metres, retained bathymetry; artistic hillshade and colors. Additional Mapzen windows in content/geography/colony-relief.js from tools/colony-relief.py use Terrarium zoom 11 at 18 sites and zoom 8 in 17 regions, with bilinear resampling, zero-clamped bathymetry and metre rounding. content/geography/landforms.js is derived from both and from the Natural Earth coasts by tools/build-landforms.mjs: drawn together with distance, heights times 1.75, shifted so that coasts meet those of the game's maps. Modern relief is not a surveyed ancient shoreline.",
       "redistributionPermission": true,
       "attributionRequired": true
     },

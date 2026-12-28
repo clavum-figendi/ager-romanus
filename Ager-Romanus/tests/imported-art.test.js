@@ -23,12 +23,13 @@ test('failed image loads settle readiness honestly and leave other resources own
 import assert from 'node:assert/strict';
 import {Renderer as CanvasRenderer} from '../src/renderer.js';
 import {Renderer as SceneRenderer} from '../src/scene-renderer.js';
+import {Rig} from '../src/camera-rig.js';
 
 test('both view adapters return detached context and bounded independent plan cells',()=>{
  for(const C of [CanvasRenderer,SceneRenderer]){
   assert.equal(typeof C.prototype.getViewContext,'function');
   assert.equal(typeof C.prototype.setPlanPreview,'function');
-  const r=Object.create(C.prototype);r.world={map:{width:28,height:28,tiles:[]}};r.width=900;r.height=600;r.camera={x:450,y:0,zoom:1};r.target={x:14,z:15};r.span=22;r.yaw=Math.PI/4;r.updatePlanPreview=()=>{};
+  const r=Object.create(C.prototype);r.world={map:{width:28,height:28,tiles:[]}};r.width=900;r.height=600;r.camera={x:450,y:0,zoom:1};r.target={x:14,z:15};r.rig=new Rig();r.span=22;r.yaw=Math.PI/4;r.updatePlanPreview=()=>{};
   const v=r.getViewContext();assert.equal(v.mapWidth,28);assert.ok(Number.isFinite(v.span));assert.ok(Math.abs(Math.hypot(v.right.x,v.right.z)-1)<1e-10);v.right.x=999;assert.notEqual(r.getViewContext().right.x,999);v.center.x=999;assert.notEqual(r.getViewContext().center.x,999);
   r.customOverlay=[{id:3,color:'#abcdef'}];const input=[{id:2,valid:false}];r.setPlanPreview(input);input[0].id=5;assert.equal(r.planPreview[0].id,2);assert.equal(r.customOverlay[0].id,3);
   assert.throws(()=>r.setPlanPreview([{id:NaN,valid:true}]));assert.throws(()=>r.setPlanPreview([{id:2,valid:1}]));assert.throws(()=>r.setPlanPreview(Array(257).fill({id:0,valid:true})));
