@@ -3,10 +3,11 @@
 import * as THREE from 'three';
 import { createFigures } from './interior-figures.js';
 import { faceMap } from './portrait-mesh.js';
-import { personOf, you } from './polity/state.js';
+import { guiseOf } from './guise.js';
+import { personOf } from './polity/state.js';
 import { ageOf } from './polity/people.js';
 
-const SIZE = 192, WORKING = new Set(['labourers', 'tenants', 'freed', 'new', 'smallholders']), GROWN = 14;
+const SIZE = 192;
 const kept = new Map(), queue = [];
 let studio = null, drawing = false, available = () => true;
 export function schedulePortraits(ready) { available = ready; }
@@ -24,10 +25,6 @@ function open() {
 /** The painted heads are one picture, read once: nothing is drawn before it is there. */
 const painted = map => map.image ? Promise.resolve() : new Promise(done => { const look = () => map.image ? done() : setTimeout(look, 60); look(); });
 const keyOf = (w, p) => `${w.constitution.id}/${w.seed}/${p.id}/${p.name}/${Math.floor(ageOf(w, p) / 10)}`;
-export function portraitSubject(w, p) {
-  const age = ageOf(w, p), child = age < GROWN, high = p.id === you(w) || p.roles.includes('council');
-  return { id: p.id, role: child ? 'child' : p.sex === 'f' ? 'woman' : 'man', girl: p.sex === 'f', age, grey: age >= 52, dress: p.sex === 'f' ? WORKING.has(p.interest) ? 'workwoman' : 'palla' : high ? 'toga' : 'work' };
-}
 // Do not drain the town's shader and drawing queue to read a portrait. Poll
 // the fence from later tasks, then let the browser encode the full-size JPEG.
 async function finish(renderer) {
@@ -39,9 +36,9 @@ async function finish(renderer) {
       await new Promise(resolve => setTimeout(resolve, 16));
   } finally { gl.deleteSync(fence); }
 }
-async function likeness(w, p) {
-  const { canvas, renderer, scene, camera } = studio, figures = createFigures(scene, w.seed, w, true);
-  figures.set([{ ...portraitSubject(w, p), pose: 'stand', act: 'idle', x: 0, z: 0, turn: .22, label: '', text: '' }]);
+async function likeness(seed, world, looks) {
+  const { canvas, renderer, scene, camera } = studio, figures = createFigures(scene, seed, world, true);
+  figures.set([{ ...looks, pose: 'stand', act: 'idle', x: 0, z: 0, turn: .22, label: '', text: '' }]);
   figures.update(1.1, .01, null); const tall = scene.children.at(-1).scale.y;
   camera.position.set(.05, 1.62 * tall, 1.42 * tall); camera.lookAt(0, 1.585 * tall, 0);
   try {
@@ -63,9 +60,9 @@ async function work() {
     while (!available()) await new Promise(resolve => setTimeout(resolve, 48));
     studio ??= open(); await painted(studio.map);
     while (queue.length) {
-      const { el, w, p, key } = queue.shift(); if (!el.isConnected) continue;
+      const { el, key, draw } = queue.shift(); if (!el.isConnected) continue;
       if (!kept.has(key)) {
-        const url = await likeness(w, p);
+        const url = await draw();
         if (kept.size >= 256) {
           const oldest = kept.keys().next().value;
           URL.revokeObjectURL(kept.get(oldest)); kept.delete(oldest);
@@ -78,8 +75,11 @@ async function work() {
   } catch { queue.length = 0; } finally { drawing = false; }
 }
 function show(el, url) { el.style.backgroundImage = `url(${url})`; el.classList.add('drawn'); }
+const want = (el, key, draw) => { if (kept.has(key)) show(el, kept.get(key)); else queue.push({ el, key, draw }); };
 /** Fills every place for a likeness under an element. */
 export function paintFaces(root, w) {
-  for (const el of root.querySelectorAll('[data-portrait]:not(.drawn)')) { const p = personOf(w, el.dataset.portrait); if (!p) continue; const key = keyOf(w, p); if (kept.has(key)) show(el, kept.get(key)); else queue.push({ el, w, p, key }); }
+  for (const el of root.querySelectorAll('[data-portrait]:not(.drawn)')) { const p = personOf(w, el.dataset.portrait); if (p) want(el, keyOf(w, p), () => likeness(w.seed, w, guiseOf(w, p))); }
   if (queue.length) work();
 }
+/** The likeness of somebody who is in nobody's register. */
+export function paintStranger(el, looks, seed, world = null) { want(el, `${seed}/${looks.id}`, () => likeness(seed, world, looks)); if (queue.length) work(); }

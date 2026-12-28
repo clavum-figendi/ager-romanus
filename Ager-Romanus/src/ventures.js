@@ -1,9 +1,10 @@
-// Orders the magistrate gives in person (civicRevision 'civic-v7'): in battle, at the gate, on the quay and abroad.
+// Orders the magistrate gives in person (civicRevision 'civic-v7'): in battle, at the gate, on the quay, at a friend's table and abroad.
 import { BATTLE_ORDER, MEND_ORDER, PURSUE_ORDER, RANSOM_ORDER, fight, mend, pursue, ransom } from './battle.js';
 import { DEAL_ORDER, AUDIENCE_ORDER, deal, audience } from './callers.js';
 import { go, act, home, away } from './visit.js';
+import { BOARD_OPEN, BOARD_CLOSE, open, close } from './board-games.js';
 
-const ORDERS = Object.freeze({ [BATTLE_ORDER]: fight, [PURSUE_ORDER]: pursue, [MEND_ORDER]: mend, [RANSOM_ORDER]: ransom, [DEAL_ORDER]: deal, [AUDIENCE_ORDER]: audience, 'visit.go': go, 'visit.act': act, 'visit.home': home });
+const ORDERS = Object.freeze({ [BATTLE_ORDER]: fight, [PURSUE_ORDER]: pursue, [MEND_ORDER]: mend, [RANSOM_ORDER]: ransom, [DEAL_ORDER]: deal, [AUDIENCE_ORDER]: audience, 'visit.go': go, 'visit.act': act, 'visit.home': home, [BOARD_OPEN]: open, [BOARD_CLOSE]: close });
 /** Nobody can be in two places. */
 const HERE = new Set([BATTLE_ORDER, PURSUE_ORDER, DEAL_ORDER, AUDIENCE_ORDER, 'games.open', 'games.close', 'civic.speech']);
 export const isVenture = type => Object.hasOwn(ORDERS, type);

@@ -6,6 +6,7 @@ import { runPlay } from './play-ui.js';
 import { POSTERS } from './stage-plates.js';
 import { landscapeOf, anyField } from './stage/landscape.js';
 import { townSeen } from './stage/town-seen.js';
+import { stagePlan } from './stage-plan.js';
 import { ico } from './icons.js';
 import { escapeHTML as e, number as n } from './view.js';
 import { keyedRandom } from './kernel.js';
@@ -29,14 +30,8 @@ export function gamesCard(w) {
   return `<section class="stage-invite"><img src="${POSTERS.circus}" alt=""><div><h3>The games</h3><p>${duty ? duty.given ? 'You have given your games this term.' : `Your office owes the town a show for Jupiter, Juno and Minerva within ${tally(Math.max(0, duty.due - w.day), 'days')}.` : w.constitution && w.authority.spend ? 'Nobody requires them of you here. A magistrate who gives them pays most of it himself, and is remembered for it.' : 'Only the magistrate in office gives the games.'}${won ? ` Your colours have won ${won === 1 ? 'one palm' : won + ' palms'}.` : ''}</p>
    ${w.authority.spend ? `<button class="act primary" data-action="games">${ico('quadriga', 24)}<span>Plan the games</span></button>` : ''}</div></section>`;
 }
-function dialog(name) {
-  const d = document.createElement('dialog');
-  d.className = 'stage-plan ' + name; document.body.append(d);
-  d.addEventListener('close', () => d.remove());
-  return d;
-}
 export function showGames(w, { issue, settings, sound, onDone, host = null }) {
-  const d = dialog('games'), c = { type: GAMES_ORDER, show: 'circus', purse: 0, grant: w.treasury > 900, bread: false }, race = { team: 'rosea', colour: 1, laps: 3 };
+  const d = stagePlan('games'), c = { type: GAMES_ORDER, show: 'circus', purse: 0, grant: w.treasury > 900, bread: false }, race = { team: 'rosea', colour: 1, laps: 3 };
   const paint = () => {
     const q = gamesQuote(w, c), why = gamesIssue(w, c), duty = gamesDuty(w);
     d.innerHTML = `<header><div><p class="stage-kicker">Ludi · ${year(w)} BCE</p><h2>Give the games</h2></div><button class="stage-close" data-x aria-label="Close">${ico('close', 24)}</button></header>
@@ -69,7 +64,7 @@ export function showGames(w, { issue, settings, sound, onDone, host = null }) {
 }
 /** An afternoon at the theatre, told by what the town laughed or wept at. */
 function afterPlay(w, show, onDone) {
-  const early = year(w) >= 205, d = dialog('played'), comic = show === 'comedy';
+  const early = year(w) >= 205, d = stagePlan('played'), comic = show === 'comedy';
   d.innerHTML = `<img class="played-art" src="${POSTERS[show]}" alt=""><p class="stage-kicker">${comic ? 'Fabula palliata' : 'Fabula cothurnata'}</p><h2>${comic ? 'The slave had the last word' : 'Troy fell at sunset'}</h2>
    <p>${comic ? 'A trestle stage against the temple steps, two doors and an alley between. The miser lost his purse, the young man got the girl, and the slave, beaten in the first act, was dining at the master’s table in the last. The back rows shouted advice throughout.' : 'The double pipe began, and a man in a high-soled boot walked out and was Priam. When the messenger came to the wooden horse there was no sound from the benches but a child asking what had happened, and being hushed.'}</p>
    <p class="fine">${early ? 'Livius Andronicus put the first Latin play on a stage at Rome in the games of 240 BCE (Cicero, <i>Brutus</i> 72). For years afterwards every play in Latin was new.' : comic ? 'Plautus and Terence worked for magistrates like you, who bought the play for the day.' : 'Ennius, Pacuvius and Accius gave the magistrates of the second century their tragedies.'}</p>
@@ -78,9 +73,9 @@ function afterPlay(w, show, onDone) {
   d.addEventListener('close', () => onDone?.());
   d.showModal();
 }
-/** A race for its own sake, from the title page. */
-export function showFreeRace({ settings, sound }) {
-  const d = dialog('games free'), race = { team: 'rosea', colour: 1, laps: 3 };
+/** A race for its own sake, from the title page. `back` returns to the other pastimes. */
+export function showFreeRace({ settings, sound, back }) {
+  const d = stagePlan('games free'), race = { team: 'rosea', colour: 1, laps: 3 };
   let level = 'normal';
   const paint = () => {
     d.innerHTML = `<header><div><p class="stage-kicker">Ludi circenses</p><h2>A day at the races</h2></div><button class="stage-close" data-x aria-label="Close">${ico('close', 24)}</button></header>
@@ -88,15 +83,16 @@ export function showFreeRace({ settings, sound }) {
     <div class="stable"><fieldset><legend>Your horses</legend>${teamCards(race.team)}</fieldset><fieldset><legend>Your colour</legend><div class="colours">${COLOURS.map(([name, hue], i) => `<label class="colour"><input type="radio" name="colour" value="${i}" ${i === race.colour ? 'checked' : ''}><span style="--hue:${hue}">${name}</span></label>`).join('')}</div>
     <legend>The distance</legend><div class="colours">${[[3, 'Three circuits'], [7, 'Seven, as at Rome']].map(([l, t]) => `<label class="colour"><input type="radio" name="laps" value="${l}" ${l === race.laps ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div>
     <legend>The other drivers</legend><div class="colours">${[['easy', 'Town boys'], ['normal', 'Hired men'], ['hard', 'Men from Rome']].map(([l, t]) => `<label class="colour"><input type="radio" name="level" value="${l}" ${l === level ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div></fieldset></div>
-    <div class="stage-choices"><button class="cta" data-go>${ico('quadriga', 24)} To the rope</button></div>${SOURCE}`;
+    <div class="stage-choices"><button class="cta" data-go>${ico('quadriga', 24)} To the rope</button><button data-back>Other pastimes</button></div>${SOURCE}`;
   };
   d.addEventListener('change', ({ target: t }) => { if (t.name === 'level') level = t.value; else race[t.name] = t.name === 'team' ? t.value : +t.value; });
   d.addEventListener('click', async ev => {
     if (ev.target.closest('[data-x]')) return d.close();
+    if (ev.target.closest('[data-back]')) { d.close(); return back(); }
     if (!ev.target.closest('[data-go]')) return;
     d.close();
     await runRace({ seed: Math.floor(Math.random() * 1e9), ...race, pace: PACE[level], place: anyField(), settings, reduced: settings.reducedMotion, sound, title: 'A day at the races' });
-    showFreeRace({ settings, sound });
+    showFreeRace({ settings, sound, back });
   });
   paint(); d.showModal();
 }

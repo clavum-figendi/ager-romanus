@@ -27,7 +27,7 @@ export function figureStyle(seed, manner, p) {
   if (p.dress === 'work' || p.dress === 'workwoman') wear[0] = WORK[(h >>> 5) % 4];
   wear[2] = PAINTED_HAIR[HEADS[head].look];
   const height = young ? .47 + p.age * .034 : (woman ? .92 : .98) + (h >>> 9) % 7 / 100;
-  return { kind, head, wear, height, phase: h % 628 / 100 };
+  return { kind, head, wear, height, phase: h % 628 / 100, young, woman };
 }
 const ease = (from, to, k) => from + (to - from) * k, { sin, cos, max, PI } = Math;
 /** The middle of the right hand and the way the arm points, on the body as it is modelled. */
@@ -49,6 +49,10 @@ const ACTS = {
   fold: u => ({ 1: [.06 + .012 * sin(u * 1.2), .02 * sin(u * .5), 0], 2: [.08 + .03 * sin(u * .6), 0, 0], 3: [-.44, 0, -.16], 4: [-1.02, .62, 0], 5: [-.44, 0, .16], 6: [-1.02, -.62, 0] }),
   thank: u => { const k = .5 + .5 * sin(u * 1.5); return { 1: [.24 + .12 * k, 0, 0], 2: [.2 + .1 * k, 0, 0], 3: [-.3, 0, -.05], 4: [-.9, .3, 0], 5: [-.62, 0, .2], 6: [-1.72, -.35, 0] }; },
   sour: u => ({ 0: [0, .16, 0], 1: [-.05, .14 + .03 * sin(u * .8), 0], 2: [.1, .22 + .16 * max(0, sin(u * .7)), .05], 3: [-.62, 0, -.22], 4: [-1.72, .8, 0], 5: [-.62, 0, .2], 6: [-1.66, -.8, 0] }),
+  // Over a board: the chin on a hand, a hand stretched out to a stone, and hands thrown up when it is over.
+  ponder: u => ({ 1: [.14 + .02 * sin(u * .7), .05, 0], 2: [.24 + .05 * sin(u * .5), -.06, 0], 3: [-.42, 0, .06], 4: [-1.2, .5, 0], 5: [-.78, .62, .12], 6: [-2.2 + .02 * sin(u * .7), 0, 0] }),
+  reach: u => ({ 1: [.34, .16, 0], 2: [.2, -.1, 0], 3: [-.72, 0, -.12], 4: [-1.0, .3, 0], 5: [-1.32 + .03 * sin(u * 2), 0, .06], 6: [-.22, 0, 0] }),
+  rejoice: u => ({ 1: [-.06, .06 * sin(u * 2), 0], 2: [-.16, 0, 0], 3: [-1.5 + .12 * sin(u * 3), 0, .25], 4: [-1.1, 0, 0], 5: [-1.5 - .12 * sin(u * 3), 0, -.25], 6: [-1.1, 0, 0] }),
   dice: u => { const shake = max(0, sin(u * 1.1)) ** 6; return { 1: [.14, 0, 0], 2: [.2, 0, 0], 3: [-.45, 0, .1], 4: [-1.2, 0, 0], 5: [-.85 - .25 * shake, 0, 0], 6: [-.95 + .3 * sin(u * 22) * shake, 0, 0] }; }
 };
 /** Gestures of talk, in which the head keeps its own nodding. */
@@ -64,7 +68,7 @@ export function createFigures(scene, seed = 0, world = null, fine = true) {
   const shapeOf = (key, make) => { if (!shapes.has(key)) shapes.set(key, keep(make())); return shapes.get(key); }, silent = o => { o.raycast = () => {}; return o; };
 
   function build(p) {
-    const { kind, wear, head: name, height, phase } = figureStyle(seed, manner, p), seated = p.pose === 'sit';
+    const { kind, wear, head: name, height, phase, young, woman } = figureStyle(seed, manner, p), seated = p.pose === 'sit';
     const root = new THREE.Group(), body = silent(troop(shapeOf(kind, () => person(kind, fine ? .024 : .042, true)), cloth, 1));
     const { look, build: bones, size = 1, stands } = HEADS[name];
     const g = headGeometry(look, fine, bones), worn = keep(part(g, 2, ['#ffffff', 4], new THREE.Matrix4().makeTranslation(0, 1.53 + .023 * size, .005).scale(new THREE.Vector3(size, size, size)))), hair = stands.length && kind !== 'palla' && kind !== 'punicus' ? silent(troop(tress(name, fine ? .008 : .014), cloth, 1)) : null; worn.setAttribute('uv', g.attributes.uv); worn.userData.eyelids = g.userData.eyelids; g.dispose();

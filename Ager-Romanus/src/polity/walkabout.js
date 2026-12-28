@@ -27,7 +27,7 @@ export const CONCERNS = Object.freeze({
 const OTHER = ['after the family', 'We are well. You have the wrong man, I think, but we are well.'], MOST = 6;
 export const concernOf = p => CONCERNS[p.interest] ?? OTHER;
 /** Chance that is the same for everybody who asks on the same day. */
-const draw = (w, ...keys) => { let h = Math.imul((w.options.seed | 0) ^ 0x51ed27, 16777619) ^ w.day; for (const k of keys) for (const c of String(k)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 13; h = Math.imul(h, 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+const draw = (w, ...keys) => { let h = Math.imul((w.seed | 0) ^ 0x51ed27, 16777619) ^ w.day; for (const k of keys) for (const c of String(k)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 13; h = Math.imul(h, 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 const abroad = (w, p) => p.household !== HOUSE && p.where === 'town' && p.id !== you(w) && !p.roles.includes('roman') && p.condition !== 'enslaved';
 
 /** Who comes up to you today: those who bring many men first, then whoever is about. */

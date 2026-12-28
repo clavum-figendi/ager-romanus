@@ -11,7 +11,7 @@ import { hearingView } from './polity/hearing.js';
 import { doorOf, happenings, meetAt, venueTile } from './happenings.js';
 import { ownHouse } from './interior-plan.js';
 import { figureStyle } from './interior-figures.js';
-import { portraitSubject } from './face-picture.js';
+import { guiseOf } from './guise.js';
 import { mannersOf } from './local-life.js';
 import { shown } from './settlement-world-ui.js';
 
@@ -147,7 +147,7 @@ export function gathering(w, definitions, stop) {
   const home = stop.where === 'own' ? ownHouse(w, definitions) : null;
   const where = stop.where === 'own' ? home === null ? 'forum' : 'home' : stop.where;
   const people = company(w, stop.named), manner = mannersOf(w);
-  const guests = stop.named.map(p => figureStyle(w.seed, manner, portraitSubject(w, p)));
+  const guests = stop.named.map(p => figureStyle(w.seed, manner, guiseOf(w, p)));
   if (w.desk?.cases.some(c => c.id === stop.id && c.kind === 'caller-boy' && !c.data.stage)) {
     people[1] = 'child';
     guests[1] = figureStyle(w.seed, manner, { id: stop.id, role: 'child', age: 12, dress: 'work' });

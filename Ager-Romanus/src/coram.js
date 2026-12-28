@@ -5,6 +5,7 @@ import { HOUSE, officesOf, personOf, titleIn, you } from './polity/state.js';
 import { ageOf, feeling, tie } from './polity/people.js';
 import { atHome, isYours, openCases, seenByYou, view, worthGoing } from './polity/desk.js';
 import { jobOf } from './polity/familia.js';
+import { guiseOf } from './guise.js';
 
 /** Where on the stage a place lies that a matter names. The first line that fits counts. */
 const PLACES = [
@@ -49,12 +50,6 @@ export function beatsOf(text) {
 }
 
 const hash = text => { let h = 2166136261; for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
-const WORKING = new Set(['labourers', 'tenants', 'freed', 'new', 'smallholders', 'women']);
-/** What somebody wears before a magistrate: the toga for those with a seat or an office, wool as it came for those who work. */
-export function guise(w, p) {
-  const age = ageOf(w, p), child = age < 14, council = p.id === you(w) || p.roles.includes('council') || officesOf(w, p.id).length > 0;
-  return { id: p.id, name: p.name, role: child ? 'child' : p.sex === 'f' ? 'woman' : 'man', girl: p.sex === 'f', age, grey: age >= 52, dress: p.sex === 'f' ? WORKING.has(p.interest) ? 'workwoman' : 'palla' : council ? 'toga' : 'work' };
-}
 const RANKS = [['council', 'councillor'], ['candidate', 'candidate'], ['priest', 'priest'], ['priestess', 'priestess'], ['boatman', 'boatman'], ['broker', 'known to everybody'], ['steward', 'steward']];
 /** Who he is, in the fewest words: his office, or his place, or his trade; and how he stands with you. */
 export function plate(w, p) {
@@ -68,7 +63,7 @@ function speaker(w, c) {
   const own = [c.data.man, c.petitioner, ...c.witnesses].map(id => id && personOf(w, id)).find(p => standsBy(w, p)); if (own) return { p: own, teller: false };
   const mine = w.people.filter(p => p.household === HOUSE && standsBy(w, p) && ageOf(w, p) >= 14), home = c.affair === 'house' || c.affair === 'social';
   const steward = mine.find(p => p.roles.includes('steward')) ?? mine[0], others = w.people.filter(p => p.household !== HOUSE && standsBy(w, p) && !p.roles.includes('roman') && ageOf(w, p) >= 18);
-  const p = home ? steward ?? others[0] : others.length ? others[hash(`${w.options.seed}/${c.id}`) % others.length] : steward; return p ? { p, teller: true } : null;
+  const p = home ? steward ?? others[0] : others.length ? others[hash(`${w.seed}/${c.id}`) % others.length] : steward; return p ? { p, teller: true } : null;
 }
 /** What an answer costs, in a word or two; the label may have said it already. */
 const cost = o => o.label.includes('·') ? '' : [o.coins > 0 && `${o.coins} from the chest`, o.coins < 0 && `brings the chest ${-o.coins}`, o.grain > 0 && `${o.grain} grain`, o.family > 0 && `${o.family} from your family`].filter(Boolean).join(', ');
@@ -80,7 +75,7 @@ export function sceneOf(w, c) {
   const told = c.facts.filter(f => !f.seenBy && f.id.startsWith(`${c.step}.`)).map(f => f.claim);
   return {
     id: c.id, step: c.step, set, place: v.place ?? c.place, title: v.title, grave: !!v.grave, mine, due: c.due, source: v.source ?? '', fallback: v.fallback ?? '', teller: who.teller,
-    speaker: guise(w, who.p), plate: plate(w, who.p), others: others.map(p => guise(w, p)),
+    speaker: guiseOf(w, who.p), plate: plate(w, who.p), others: others.map(p => guiseOf(w, p)),
     beats: [...beatsOf(v.text), ...told.map(t => ({ text: t, voice: false })), ...saw.map(t => ({ text: t, voice: false, seen: true }))],
     // Going there is an act of its own: it takes part of the day and shows what nobody tells.
     look: look ? { label: atHome(c) ? 'Have a word with him alone'.replace('him', who.p.sex === 'f' ? 'her' : 'him') : 'Go and see for yourself', parts: atHome(c) ? 1 : 2 } : null,
@@ -90,11 +85,11 @@ export function sceneOf(w, c) {
 /** Those who wait for your answer, the most pressing first. */
 export const waiting = w => openCases(w).filter(c => isYours(w, c)).sort((a, b) => (view(w, b)?.grave ? 1 : 0) - (view(w, a)?.grave ? 1 : 0) || a.due - b.due || a.id.localeCompare(b.id));
 /** The rest of the morning's callers, who sit on the bench by the door until they are called: at most `n` faces. */
-export const bench = (w, but, n = 4) => waiting(w).filter(c => c.id !== but).map(c => speaker(w, c)?.p).filter((p, i, all) => p && all.indexOf(p) === i).slice(0, n).map(p => guise(w, p));
+export const bench = (w, but, n = 4) => waiting(w).filter(c => c.id !== but).map(c => speaker(w, c)?.p).filter((p, i, all) => p && all.indexOf(p) === i).slice(0, n).map(p => guiseOf(w, p));
 /** Townspeople who happen to stand about a public place. Chosen by the matter, so that they are the same when it is opened again. */
 export function bystanders(w, c, n = 7, role = null) {
-  const list = w.people.filter(p => p.household !== HOUSE && standsBy(w, p) && !p.roles.includes('roman') && (!role || p.roles.includes(role))), start = hash(c.id + w.options.seed);
-  return Array.from({ length: Math.min(n, list.length) }, (_, i) => list[(start + i * 7) % list.length]).filter((p, i, all) => all.indexOf(p) === i).map(p => guise(w, p));
+  const list = w.people.filter(p => p.household !== HOUSE && standsBy(w, p) && !p.roles.includes('roman') && (!role || p.roles.includes(role))), start = hash(c.id + w.seed);
+  return Array.from({ length: Math.min(n, list.length) }, (_, i) => list[(start + i * 7) % list.length]).filter((p, i, all) => all.indexOf(p) === i).map(p => guiseOf(w, p));
 }
 /** How somebody takes an answer: what his tie to your house moved by, and his face for it. */
 export const moodOf = change => change >= 12 ? 'moved' : change >= 3 ? 'glad' : change <= -12 ? 'bitter' : change <= -3 ? 'sour' : 'calm';

@@ -321,7 +321,7 @@ export function gate(w, person, c, core, ctx) {
   return issue;
 }
 /** Business that goes on while a man is on the road. */
-const AWAY = new Set(['visit.go', 'visit.act', 'visit.home', 'promise', 'realm.house', 'decide']);
+const AWAY = new Set(['visit.go', 'visit.act', 'visit.home', 'board.open', 'board.close', 'promise', 'realm.house', 'decide']);
 /** Carries out an order that has passed the gate, and charges it where it belongs. */
 export function carry(w, person, c, pass, apply, ctx) {
   const before = w.treasury, store = w.grain, d = pass.decree;

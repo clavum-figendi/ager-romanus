@@ -8,7 +8,9 @@ import { battleLinks, battleLive, battleOrder, runBattle } from './battle-ui.js'
 import { atTheWall } from './battle.js';
 import { runAbroad } from './abroad-ui.js';
 import { bargain, receive, gateButtons, neighboursPanel, abroadLink } from './gate-ui.js';
-import {showGames,showFreeRace,gamesLink,gamesCard} from './games-ui.js';
+import {showGames,gamesLink,gamesCard} from './games-ui.js';
+import {showPastimes} from './pastimes-ui.js';
+import {showChallenge} from './board-ui.js';
 import {runContio,contioLink,contioCard} from './contio-ui.js';
 import {removableWork} from './sim.js';
 import {housingLens} from './settlement-ui.js';
@@ -2792,6 +2794,7 @@ function paletteEntries() {
         run: () => { setViewLevel('city'); lens.click(); } });
     }
   }
+  if (started && ruled()) out.push({ label: 'Play a board game with a friend', alias: 'latrunculi soldiers scripta dice lapilli pebbles tabula', hint: 'People', icon: 'tabula', run: () => openPanel('faces') });
   if (started && hubTabs('council').some(([k]) => k === 'stage')) out.push({ label: 'Give the games', alias: 'race chariot circus play ludi', hint: 'Council', icon: 'quadriga', run: () => action('games') }, { label: 'Speak in the forum', alias: 'contio speech rostra', hint: 'Council', icon: 'rostra', run: () => action('contio') });
   if (ruled() && !lessonOf(world) && sealPhase(world)) out.push({ label: 'Under your seal', hint: 'The day', alias: 'private offer bargain merchant market trade', icon: 'amphora', run: openSeal });
   if (ruled() && hubTabs('people').some(([k]) => k === 'faces')) for (const p of world.people) if (p.where !== 'dead') out.push({ label: p.name, hint: 'Faces', alias: 'person', icon: 'people', run: () => { polityState.face = p.id; openPanel('faces'); } });
@@ -3507,6 +3510,11 @@ async function openTown(button, proceed) {
   }
 }
 
+/** Round to a friend's for a game: the town rests meanwhile, as it does for every scene. */
+function openChallenge(person) {
+  if (!mayStage()) return; markElapsed(false); halt(); updateHUD(); sound.cue('open'); showChallenge(world, person, stageTools());
+}
+
 async function action(name, el = null) {
   switch (name) {
     case 'province-remit': if(world.options.scenario===SICILY_ID)issue({type:'logistics.remit',quantity:provincialDuty(world).remaining});break;
@@ -3668,7 +3676,8 @@ async function action(name, el = null) {
     case 'battle': case 'pursue': case 'stand-line': openBattle(name); break;
     case 'mend-gate': case 'ransom': battleOrder(world, name, el, { issue, notify }); updateHUD(true); break;
     case 'turn-home': issue({ type: 'visit.home' }); renderPanel(); break;
-    case 'free-race': showFreeRace({ settings, sound }); break;
+    case 'pastimes': showPastimes({ settings, sound }); break;
+    case 'board-with': openChallenge(el.dataset.person); break;
     case 'case-order': issue({type:'civic.case',site:el.dataset.site,stage:Number(el.dataset.stage),choice:Number(el.dataset.choice)});break;
     case 'gate-watch': issue({type:'civic.gates',barred:el.dataset.watch==='true'});break;
     case 'open-home': {

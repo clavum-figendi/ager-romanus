@@ -40,6 +40,12 @@ Eighteen historical towns offer 33 openings between 303 and 43 BCE. Seven kinds 
 * **Act on your own word,** without a vote, and answer for it afterwards.
 * **Plead for yourself** before nine judges. What you say to whom decides it, not dice.
 
+### New in 4.10 · Three board games
+
+* **Little soldiers, twelve points and three pebbles,** at a table in a court, against somebody who thinks. No ancient book of rules survives, so each rule says whether it is attested, inferred or invented.
+* **Go round to a friend for a game,** or sit down with your host when you travel. It takes a part of the day and is remembered kindly.
+* On the title page the chariot race and the boards share one button, **Games & pastimes**.
+
 ### New in 4.7 · Lighter, and of one mind
 
 * **Quicker to open, and a fraction of the download:** the title page fetches 0.6 MB of pictures instead of 8, a day costs 3 thousandths of a second instead of 60, and saving no longer stops the town.
@@ -116,7 +122,7 @@ The game saves in the browser every 30 seconds and when you leave the page. Brow
 - **Bread.** Farms sell on market days, dealers come when the price is worth the voyage, and a family without money goes hungry beside a full barn. The books say which of the two it is.
 - **Slavery, plainly.** Seven people in your house are held as slaves. You decide how they live and whether they go free. Nobody is bought or sold.
 - **Rome and the wars** on their dates: levies, sieges, pestilences, the civil wars in which it was dangerous to have had the wrong friend. Where the record is silent, the game says that it is guessing.
-- **Things to do in person.** A speech in five parts, a chariot race, a fight at the wall, a walk through your own streets and fields, a visit to Rome, Rhodes or Alexandria.
+- **Things to do in person.** A speech in five parts, a chariot race, a board game at a friend’s table, a fight at the wall, a walk through your own streets and fields, a visit to Rome, Rhodes or Alexandria.
 - **Ways to lose,** none of them by a single roll of the dice, and all with names attached.
 - **Options.** Latin names for works, goods and dates; history on its documented dates, slightly shifted, or left out; three difficulties; exact figures or estimates and late news.
 

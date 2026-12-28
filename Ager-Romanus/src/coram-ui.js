@@ -1,7 +1,8 @@
 // Coram: before you. Whoever has come to you is heard in the room, not read about on a page: he says his piece, you look
 // closer if it is worth part of your day, you answer, and you see how he takes it. Then the next one is called. Every
 // answer is the same order the page of the desk gives, with the same checks and the same price.
-import { bench, bystanders, guise, moodOf, sceneOf, waiting } from './coram.js';
+import { bench, bystanders, moodOf, sceneOf, waiting } from './coram.js';
+import { guiseOf } from './guise.js';
 import { openLayer, stageQuality, cannotStage } from './stage/layer.js';
 import { StageSound } from './stage/stage-sound.js';
 import { landscapeOf } from './stage/landscape.js';
@@ -35,7 +36,7 @@ export async function runCoram({ world, first, issue, settings, sound, onDone })
   let scene = null, beat = 0, stage = 'enter', open = true, building = 0, wait = null, trial = null;
   const heardToday = { count: 0 }, still = () => !!settings.reducedMotion || !drawn;
 
-  const castOf = () => { const w = world(), about = OPEN_AIR.has(s.set) || s.set === 'curia' ? bystanders(w, c, s.set === 'curia' ? 10 : 7, s.set === 'curia' ? 'council' : null) : []; return { you: guise(w, personOf(w, you(w))), speaker: s.speaker, others: s.others, bench: s.set === 'atrium' ? bench(w, c.id) : [], about }; };
+  const castOf = () => { const w = world(), about = OPEN_AIR.has(s.set) || s.set === 'curia' ? bystanders(w, c, s.set === 'curia' ? 10 : 7, s.set === 'curia' ? 'council' : null) : []; return { you: guiseOf(w, personOf(w, you(w))), speaker: s.speaker, others: s.others, bench: s.set === 'atrium' ? bench(w, c.id) : [], about }; };
   const veil = on => layer.root.classList.toggle('veiled', on);
   /** Puts up the place where it is heard. The veil is down while it is built, for that takes a moment. */
   async function build() {
@@ -45,7 +46,7 @@ export async function runCoram({ world, first, issue, settings, sound, onDone })
       const { createCoramScene } = await import('./stage/coram-scene.js'); if (mine !== building || !open) return; scene?.close(); scene = null; const w = world();
       // A canvas keeps the context it was first given: each place gets a fresh one.
       const fresh = layer.canvas.cloneNode(false); (layer.root.querySelector('canvas') ?? layer.canvas).replaceWith(fresh);
-      scene = createCoramScene(fresh, { world: w, seed: w.options.seed, set: s.set, cast: castOf(), quality: stageQuality(settings, 1), place: landscapeOf(w), season: Math.floor(w.day % 360 / 90), office: yourOffices(w).length > 0, reduced: settings.reducedMotion });
+      scene = createCoramScene(fresh, { world: w, seed: w.seed, set: s.set, cast: castOf(), quality: stageQuality(settings, 1), place: landscapeOf(w), season: Math.floor(w.day % 360 / 90), office: yourOffices(w).length > 0, reduced: settings.reducedMotion });
       layer.onSize(scene.size); layer.onSlow(scene.ease); raise(); scene.update(.01);
     } catch (err) { console.warn(cannotStage, err); layer.root.classList.add('plain'); }
     veil(false);

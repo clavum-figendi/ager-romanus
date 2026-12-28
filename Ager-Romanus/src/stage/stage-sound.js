@@ -51,6 +51,16 @@ export class StageSound {
     source.connect(filter).connect(gain).connect(all); source.start(now, Math.random() * 3, length + .02);
     source.onended = () => gain.disconnect();
   }
+  /** Something small and hard set down: a stone on a board, a die on a table. A short burst through two narrow bands, as the thing and the wood ring. */
+  knock(level, pitch, length = .05) {
+    if (!this.nodes) return;
+    const { ctx, all, noise } = this.nodes, now = ctx.currentTime, source = ctx.createBufferSource(); source.buffer = noise; source.playbackRate.value = 3.2;
+    for (const [rate, q, share, last] of [[1, 9, 1, 1], [.13, 3, .8, 1.6]]) {
+      const band = ctx.createBiquadFilter(), gain = ctx.createGain(); band.type = 'bandpass'; band.frequency.value = pitch * rate * (.94 + Math.random() * .12); band.Q.value = q;
+      gain.gain.setValueAtTime(level * share * 5, now); gain.gain.exponentialRampToValueAtTime(.001, now + length * last); source.connect(band).connect(gain).connect(all);
+    }
+    source.start(now, Math.random() * 3, length * 2); source.onended = () => source.disconnect();
+  }
   crash() { if (this.nodes) for (let i = 0; i < 9; i++) setTimeout(() => this.nodes && this.thud(.5 - i * .045, 300 + Math.random() * 900, .14), i * 45 + Math.random() * 30); }
   close() {
     this.closed = true;

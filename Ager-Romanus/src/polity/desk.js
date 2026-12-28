@@ -59,7 +59,7 @@ export function firstFree(w, person, parts, within = 6) { for (let d = w.day; d 
 /** So many parts, said in words. */
 export const partsWord = n => n > DAY ? `${n / DAY} whole days` : n === DAY ? 'the whole day' : n === 1 ? 'one part of the day' : `${tally(n, 'parts')} of the day`;
 /** What the ordinary orders cost of your day. Anything else is done by a word in passing. */
-const HOURS = Object.freeze({ 'civic.speech': 4, 'games.open': 4, 'battle.fight': 4, 'battle.pursue': 4, 'caller.deal': 2, 'envoy.receive': 2, 'civic.answer': 2, 'civic.case': 2, build: 2, field: 2, furrow: 2, decide: 2, 'society.resolveDispute': 4, 'realm.dedicate': 2 });
+const HOURS = Object.freeze({ 'civic.speech': 4, 'games.open': 4, 'battle.fight': 4, 'battle.pursue': 4, 'caller.deal': 2, 'envoy.receive': 2, 'civic.answer': 2, 'civic.case': 2, build: 2, field: 2, furrow: 2, decide: 2, 'society.resolveDispute': 4, 'realm.dedicate': 2, 'board.open': 1 });
 const ONCE = new Set(['build', 'field', 'furrow']);
 export function hoursOf(w, c) { const n = c.type === 'battle.fight' && w.constitution.raid?.line ? 0 : HOURS[c.type] ?? 0; return n && ONCE.has(c.type) && w.agenda.some(a => a.person === you(w) && a.day === w.day && a.act === c.type) ? 0 : n; }
 

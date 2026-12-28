@@ -212,7 +212,7 @@ export function createCoramScene(canvas, { world = null, seed = 240, set = 'atri
   if (indoors) { scene.fog.near = 60; stage.sun.shadow.normalBias = .02; stage.cover(16); } else stage.cover(26);
   // What the bright ground throws back on faces that are turned from the sun.
   if (!indoors) glow(stage, '#ffe8cf', 8, [-.7, 1.9, .5], 5);
-  const tick = SETS[set](stage, { seed, place, season, office }), figures = createFigures(scene, world?.options.seed ?? seed, world, quality > 0), seated = indoors;
+  const tick = SETS[set](stage, { seed, place, season, office }), figures = createFigures(scene, world?.seed ?? seed, world, quality > 0), seated = indoors;
   const you = { ...cast.you, id: cast.you.id, pose: seated ? 'sit' : 'stand', act: 'idle', x: 0, z: 0, turn: 0, label: '', text: '' }, busy = [];
   let speaker = null, people = [];
   function enter(next) {

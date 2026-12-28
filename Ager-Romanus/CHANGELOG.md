@@ -49,6 +49,17 @@
 * Eight new disputes cover wine, sheep, tiles, water, jettisoned cargo, army clothing, grain dues and a sanctuary offering. Local conditions determine the selection. Each adds an agreement that depends on evidence. Earlier orders retain their recorded rules.
 * The four short-measure files now belong to campaign households. Each new clue and verdict takes one part of the day. Evidence, standing and results survive saving and replay.
 
+## 4.10.0 · Three board games
+
+* **Little soldiers** (*ludus latrunculorum*): two armies on a board of squares, no dice. An enemy between two of yours is tied, and may still get out before he is taken.
+* **Twelve points** (*ludus duodecim scriptorum*): a race round three rows of twelve with two dice from a cup. Five stones for a short game, fifteen for a whole evening.
+* **Three pebbles** (*terni lapilli*): three stones each on a scratched tile, two rounds to win.
+* You sit at a table in a court, with somebody opposite who thinks, reaches out and has something to say. Three strengths of opponent, a mouse, a finger or the keys. “Take back” in the two games without dice.
+* **Every rule says what it rests on:** attested, inferred or invented, with the passage. The first two follow Ulrich Schädler’s reconstructions.
+* **At a friend’s:** whoever is well disposed to your house has “Go round for a game” on his page under People, Faces. It takes one part of the day and earns two points of friendship if you win, one if you do not. He plays again after thirty days, and as well as his talents let him. In a town that you visit, your host has a board too.
+* **One button on the title page,** “Games & pastimes”, holds the chariot race and the three boards.
+* The Compendium has a page on them, “Games at a table”.
+
 ## 4.10.0 · First Light
 
 * Browse historical offices and imagined towns by year. Draw lots within any search. The painted arrival page opens straight into a hearing, a walk, the guide, or free play.
