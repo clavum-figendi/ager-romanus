@@ -3,7 +3,7 @@
 // shaded where masses meet. A few straight-edged parts (straps, wheels, poles) are added as they are.
 import * as THREE from 'three';
 
-/** A limb: from a to b, thick ra to rb. `dye` is [colour, slot]; slots 1 to 3 take the colours of the person wearing them. */
+/** A limb: from a to b, thick ra to rb. `dye` is [colour, slot]; slots 1 to 4 take the colours of the person wearing them, 5 is metal where armour is drawn. */
 export const limb = (a, b, ra, rb, bone, dye, more) => ({ a, b: [b[0] - a[0], b[1] - a[1], b[2] - a[2]], ra, rb, bone, dye, k: .05, ...more });
 /** A mass: an egg of half-axes r about c. */
 export const mass = (c, r, bone, dye, more) => ({ c, r, bone, dye, k: .05, ...more });
@@ -137,19 +137,20 @@ export function without(shape, bone) {
 export const placed = (x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) =>
   new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(sx, sy, sz));
 
-/** Bones: [parent, pivot, spread]. Arms are modelled held away from the body by `spread` and let down again here. A pose is { move: [x, y, z], bone: [rx, ry, rz] ... } by bone number. */
+const STILL = [0, 0, 0];
+/** Bones: [parent, pivot, spread]. Arms are modelled held away from the body by `spread` and let down again here. A pose is { move: [x, y, z], bone: [rx, ry, rz] ... } by bone number; a turn may also be a quaternion, and `fixed` puts a bone somewhere whatever its parent does. */
 export class Rig {
   constructor(bones) { this.bones = bones; this.at = bones.map(() => new THREE.Matrix4()); this.turn = new THREE.Matrix4(); this.euler = new THREE.Euler(); this.back = new THREE.Matrix4(); }
   /** Writes a pose as three rows a bone into `out` from `offset`. */
   write(pose, out, offset) {
     this.bones.forEach(([parent, [x, y, z], spread = 0], i) => {
-      const m = this.at[i], r = pose[i] ?? [0, 0, 0], held = i ? this.bones[parent][2] ?? 0 : 0;
-      m.makeRotationFromEuler(this.euler.set(...r));
+      const m = this.at[i], r = pose[i] ?? STILL, held = i ? this.bones[parent][2] ?? 0 : 0;
+      if (r.isQuaternion) m.makeRotationFromQuaternion(r); else m.makeRotationFromEuler(this.euler.set(...r));
       if (spread) m.multiply(this.turn.makeRotationZ(-spread));
       if (held) m.premultiply(this.turn.makeRotationZ(held));
       m.setPosition(x + (i ? 0 : pose.move?.[0] ?? 0), y + (i ? 0 : pose.move?.[1] ?? 0), z + (i ? 0 : pose.move?.[2] ?? 0));
       m.multiply(this.back.makeTranslation(-x, -y, -z));
-      if (i) m.premultiply(this.at[parent]);
+      if (pose.fixed?.[i]) m.copy(pose.fixed[i]); else if (i) m.premultiply(this.at[parent]);
       const e = m.elements;
       for (let row = 0; row < 3; row++) for (let c = 0; c < 4; c++) out[offset + (i * 3 + row) * 4 + c] = e[c * 4 + row];
     });
@@ -174,14 +175,14 @@ mat4 posed(){int r=int(floor(row));float f=fract(row);mat4 a=boneAt(tie.x,r)*(1.
  if(f<.02)return a;return a*(1.-f)+(boneAt(tie.x,r+1)*(1.-tie.z)+boneAt(tie.y,r+1)*tie.z)*f;}
 `;
 /** A standard material whose vertices follow the poses, and its twin for shadows. */
-export function bodyMaterial(poses, { map = null, roughness = .82, cloth = true } = {}) {
+export function bodyMaterial(poses, { map = null, roughness = .82, cloth = true, armour = false } = {}) {
   const uniforms = { poses: { value: poses.texture } };
   const pose = (shader, limbs) => {
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = skinning + shader.vertexShader
       .replace('#include <beginnormal_vertex>', 'mat4 limbs=posed();vec3 objectNormal=mat3(limbs)*normal;')
       .replace('#include <begin_vertex>', `vec3 transformed=(${limbs}*vec4(position,1.)).xyz;
-       vRest=position;vec3 wear=dye.a<.5?vec3(1.):dye.a<1.5?wearA:dye.a<2.5?wearB:dye.a<3.5?wearC:wearD;vDye=vec4(dye.rgb*wear,dye.a);`);
+       vRest=position;vec3 wear=dye.a<.5?vec3(1.):dye.a<1.5?wearA:dye.a<2.5?wearB:dye.a<3.5?wearC:dye.a<4.5?wearD:vec3(1.);vDye=vec4(dye.rgb*wear,dye.a);`);
   };
   const material = new THREE.MeshStandardMaterial({ map, roughness, metalness: 0 });
   material.onBeforeCompile = shader => {
@@ -189,6 +190,8 @@ export function bodyMaterial(poses, { map = null, roughness = .82, cloth = true 
     shader.fragmentShader = 'varying vec4 vDye; varying vec3 vRest;\n' + shader.fragmentShader
       .replace('#include <map_fragment>', `#include <map_fragment>
        diffuseColor.rgb*=vDye.rgb;`)
+      // Whatever is dyed in the fifth slot is metal, and skin at work shines a little.
+      .replace('#include <roughnessmap_fragment>', armour ? 'float metal=step(4.5,vDye.a),roughnessFactor=mix(mix(roughness,.56,step(3.5,vDye.a)),.3,metal);' : '#include <roughnessmap_fragment>').replace('#include <metalnessmap_fragment>', armour ? 'float metalnessFactor=metal*.88;' : '#include <metalnessmap_fragment>')
       .replace('#include <normal_fragment_maps>', cloth ? `#include <normal_fragment_maps>
        if(vDye.a>.5&&vDye.a<2.5){
         // Folds hang from the shoulder and the belt; near the eye the weave shows.
@@ -200,7 +203,7 @@ export function bodyMaterial(poses, { map = null, roughness = .82, cloth = true 
        }` : '#include <normal_fragment_maps>');
   };
   // Skins with and without cloth differ only by what this function closes over: tell their programs apart.
-  material.customProgramCacheKey = () => `body/${cloth}`;
+  material.customProgramCacheKey = () => `body/${cloth}/${armour}`;
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   depth.onBeforeCompile = shader => pose(shader, 'posed()');
   return { material, depth };

@@ -16,7 +16,7 @@ export function openLayer(kind, label) {
   const canvas = root.firstChild, ui = root.lastChild, held = new Set(), taps = new Map(), stop = [];
   let raf = 0, last = 0, tick = null, size = null, slow = null, frames = 0, spent = 0;
   const listen = (target, type, fn, options) => { target.addEventListener(type, fn, options); stop.push(() => target.removeEventListener(type, fn, options)); };
-  const loop = now => { raf = requestAnimationFrame(loop); const dt = Math.min(.1, (now - last) / 1000); last = now;
+  const loop = now => { raf = requestAnimationFrame(loop); const dt = Math.min(.1, Math.max(0, (now - last) / 1000)); last = now; // a picture may have been asked for before the clock was set
     if (document.hidden) return;
     tick?.(dt);
     // Under some thirty pictures a second for a second and a half, the scene is asked to make less of itself.

@@ -62,15 +62,15 @@ export async function sitDown({ lore, rivals, faces = 0, w = null, settings = {}
 
 /**
  * The page on which such a game is chosen, from the title page. `fields(choice)` gives the fieldsets, `choice` what is chosen before anybody touches anything;
- * `play(choice)` resolves with how it ended. `back` returns to the other pastimes.
+ * `play(choice)` resolves with how it ended. `tap(element, choice)` may answer to a touch of its own fields, and says whether anything has changed. `back` returns to the other pastimes.
  */
-export function showPlan({ lore, poster, name = '', choice, fields, cta, play, back, help = '' }) {
-  const d = stagePlan(`board-plan ${name}`), again = () => showPlan({ lore, poster, name, choice, fields, cta, play, back, help });
+export function showPlan({ lore, poster, name = '', choice, fields, cta, play, back, tap = () => false }) {
+  const d = stagePlan(`board-plan ${name}`), again = () => showPlan({ lore, poster, name, choice, fields, cta, play, back, tap });
   const paint = () => { d.innerHTML = `<header><div><p class="stage-kicker" lang="la">${e(lore.latin)}</p><h2>${e(lore.name)}</h2></div><button class="stage-close" data-x aria-label="Close">${ico('close', 24)}</button></header><img class="played-art" src="${POSTERS[poster]}" alt=""><p class="lead">${e(lore.text)}</p>
-    <div class="terms">${fields(choice)}</div><div class="stage-choices"><button class="cta" data-go>${cta(choice)}</button><button data-back>Other pastimes</button></div>${help}<h3>How it is played</h3>${rulesHTML(lore)}`; };
+    <div class="terms">${fields(choice)}</div><div class="stage-choices"><button class="cta" data-go>${cta(choice)}</button><button data-back>Other pastimes</button></div><h3>How it is played</h3>${rulesHTML(lore)}`; };
   d.addEventListener('change', ({ target: t }) => { choice[t.name] = typeof choice[t.name] === 'number' ? +t.value : typeof choice[t.name] === 'boolean' ? t.value === 'true' : t.value; const at = d.scrollTop; paint(); d.scrollTop = at; d.querySelector(`[name="${t.name}"][value="${t.value}"]`)?.focus({ preventScroll: true }); });
   d.addEventListener('click', async ev => {
-    if (ev.target.closest('[data-x]')) return d.close(); if (ev.target.closest('[data-back]')) { d.close(); return back(); } if (!ev.target.closest('[data-go]')) return;
+    if (ev.target.closest('[data-x]')) return d.close(); if (ev.target.closest('[data-back]')) { d.close(); return back(); } if (tap(ev.target, choice)) { const at = d.scrollTop; paint(); d.scrollTop = at; return; } if (!ev.target.closest('[data-go]')) return;
     d.close(); const end = await play(choice); if (end === 'unseen') back('This browser cannot draw the scene.'); else again();
   });
   paint(); d.showModal(); d.querySelector('[data-go]').focus({ preventScroll: true }); d.scrollTop = 0; return d;

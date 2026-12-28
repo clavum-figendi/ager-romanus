@@ -21,7 +21,7 @@ export const chance = seed => { let s = seed >>> 0 || 1; return () => { s = Math
 /** `men` are two of { arms, skill, name, tempo }: `skill` 0 to 1 makes his own mind better, `tempo` above 1 slows his hands. */
 export function createDuel({ seed = 1, men }) {
   const fighter = (m, i) => ({ id: i, name: m.name, arms: m.arms, kit: ARMS[m.arms], skill: m.skill ?? .5, tempo: m.tempo ?? 1, x: i ? 2.1 : -2.1, z: 0, act: 'ready', t: 0, turn: 0, heavy: false, struck: false, hurt: 0, health: 100, breath: 100, favour: 42, bent: false, shield: false, raised: 9, still: 0, mind: { act: -1, saw: -1, plan: null, when: 0, wait: .5, step: 0, cover: false, holding: 0, blocked: .4 }, ask: null, stun: 0, pace: 0, was: {} });
-  return { time: 0, random: chance(seed * 7919 + 13), men: men.map(fighter), events: [], over: null, idle: 0, count: 1.6, drift: .1 };
+  return { time: 0, random: chance(seed * 7919 + 13), men: men.map(fighter), events: [], over: null, idle: 0, count: 1.6, drift: 0, sway: seed % 7 };
 }
 export const gap = d => hypot(d.men[1].x - d.men[0].x, d.men[1].z - d.men[0].z);
 /** How long he draws back before the blow falls: longer when he is out of breath. */
@@ -63,7 +63,7 @@ export function step(d, hands = [null, null]) {
   // Neither has the first word: they take it by turns.
   const lead = Math.round(d.time / STEP) & 1; for (const i of [lead, 1 - lead]) {
     const f = d.men[i], foe = d.men[1 - i], w = will[i], was = f.was, spent = f.breath < 18, g = gap(d) || 1, ux = (foe.x - f.x) / g, uz = (foe.z - f.z) / g; f.t += STEP; f.hurt = max(0, f.hurt - STEP); f.still += STEP;
-    if (f.act === 'yield' || f.act === 'won') { f.was = w; f.pace = 0; continue; }
+    if (f.act === 'yield' || f.act === 'won') { f.was = w; f.pace = f.act === 'won' && g < 2.3 && f.t > .3 ? -1.1 : 0; f.x += ux * f.pace * STEP; f.z += uz * f.pace * STEP; continue; }
     if (d.over && free(f)) begin(f, 'won');
     // A blow asked for a moment too soon is given as soon as the hands are free.
     if (w.strike && !was.strike) f.ask = ['strike', d.time]; if (w.shove && !was.shove) f.ask = ['shove', d.time];
@@ -79,7 +79,7 @@ export function step(d, hands = [null, null]) {
     if (free(f) || f.act === 'mend') f.breath = min(100, f.breath + STEP * (up ? 4 : abs(w.step) > .1 ? 10 : 16) * (f.still > .45 ? 1 : .35)); f.was = { ...w };
   }
   // They circle one another a little, as men do who look for an opening, and nobody leaves the sand.
-  const g = gap(d) || 1, mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2; d.drift += (.16 * sin(d.time * .37) + .05 - d.drift) * STEP; const turn = d.over ? 0 : d.drift * STEP * (g > 1 ? 1 : .4), c = cos(turn), s = sin(turn);
+  const g = gap(d) || 1, mx = (a.x + b.x) / 2, mz = (a.z + b.z) / 2; d.drift += (.2 * sin(d.time * .33 + d.sway) - d.drift) * STEP; const turn = d.over ? 0 : d.drift * STEP * (g > 1 ? 1 : .4), c = cos(turn), s = sin(turn);
   for (const f of d.men) { const x = f.x - mx, z = f.z - mz; f.x = mx + x * c - z * s; f.z = mz + x * s + z * c; const r = hypot(f.x, f.z); f.rope = r > RING - .05; if (r > RING) { f.x *= RING / r; f.z *= RING / r; } }
   const [p, q] = d.men, near = gap(d); if (near < CLOSE) { const o = (CLOSE - near) / 2 / (near || 1), x = (q.x - p.x) * o, z = (q.z - p.z) * o; p.x -= x; p.z -= z; q.x += x; q.z += z; }
   // A crowd that sees nothing for a while says so.
@@ -111,7 +111,26 @@ function mind(d, f, foe) {
   return out;
 }
 
+/** How well the crowd must think of a beaten man before it asks for him. */
+const MERCY = 52;
 /** Whether the giver lets a beaten man go: the crowd remembers how he stood. `mercy` is how the day has gone so far, −1 to 1. */
-export const released = (d, mercy = 0) => { const f = d.men[d.over.loser]; return f.favour + mercy * 12 + (d.random() - .5) * 16 > 44; };
+export const released = (d, mercy = 0) => { const f = d.men[d.over.loser]; return f.favour + mercy * 12 + (d.random() - .5) * 16 > MERCY; };
 /** The whole fight at once, each left to his own mind. */
 export function fightOut(d) { while (!d.over) step(d); return d.over; }
+
+// ── A show of three pairs ──
+const NAMES = { samnis: ['Herius', 'Statius', 'Trebius', 'Pacius', 'Ovius', 'Minatus'], gallus: ['Cintus', 'Vepo', 'Brennos', 'Matugenos', 'Suadurix', 'Litavis'], thraex: ['Bithus', 'Dizalas', 'Sitas', 'Cotys', 'Muca', 'Teres'] };
+/** Six men of a trainer's troop, two of each kind: { name, arms, fights, skill, worth }. The more fights, the better the man, and the dearer. */
+export function troopOf(seed) {
+  const r = chance(seed * 31 + 5), pick = list => list.splice(Math.floor(r() * list.length), 1)[0], fights = [0, 2, 5, 9, 14, 21].map(n => n + Math.floor(r() * 3)), kinds = [...KINDS, ...KINDS], names = Object.fromEntries(KINDS.map(k => [k, [...NAMES[k]]]));
+  return kinds.map(arms => { const n = pick(fights); return { name: pick(names[arms]), arms, fights: n, skill: min(.92, .12 + n * .036), worth: 40 + n * 14 }; });
+}
+/** What the benches want for a beaten man. */
+export const wantsMercy = d => d.men[d.over.loser].favour > MERCY;
+/** What people say afterwards of a pair and of the giver's word: they praise a fight that could have gone either way between men of equal practice, and grumble when the giver goes against the benches. `spared` is null where nobody was beaten. */
+export function talkOf(d, spared) {
+  const [a, b] = d.men, liked = (a.favour + b.favour) / 2 - 52, close = d.over.loser < 0 ? 3 : 5 - d.men[d.over.winner].health / 9, uneven = Math.abs(a.skill - b.skill) * 10;
+  return Math.round(liked / 4 + close - uneven + (spared === null ? 0 : spared === wantsMercy(d) ? 2 : -4));
+}
+/** How the day as a whole went down. */
+export const verdictOf = talk => talk >= 12 ? 'won' : talk >= 4 ? 'drawn' : 'lost';

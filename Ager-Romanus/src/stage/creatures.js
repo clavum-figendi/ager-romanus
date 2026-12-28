@@ -117,14 +117,14 @@ export function amble(p, going = 1) {
 
 // ── People ─────────────────────────────────────────────────────────────────
 // 0 hips, 1 chest, 2 head, 3-4 left arm, 5-6 right arm, 7-8 left leg, 9-10 right leg.
-const BODY = [
+export const BODY = [
   [0, [0, .95, 0]], [0, [0, 1.08, 0]], [1, [0, 1.5, 0]],
   [1, [.19, 1.43, 0], .62], [3, [.352, 1.227, 0], .62], [1, [-.19, 1.43, 0], -.62], [5, [-.352, 1.227, 0], -.62],
   [0, [.095, .92, 0]], [7, [.1, .5, .01]], [0, [-.095, .92, 0]], [9, [-.1, .5, .01]]
 ];
 export const bodyRig = () => new Rig(BODY);
 const SKIN = ['#c58f68', 4], TUNIC = ['#ffffff', 1], CLOAK = ['#ffffff', 2], HAIR = ['#ffffff', 3];
-const pleat = (n, depth, from) => (x, y, z) => depth * Math.min(1, Math.max(0, (from - y) * 3)) * Math.sin(Math.atan2(x, z) * n + y * 2.2);
+export const pleat = (n, depth, from) => (x, y, z) => depth * Math.min(1, Math.max(0, (from - y) * 3)) * Math.sin(Math.atan2(x, z) * n + y * 2.2);
 
 const head = hooded => [
   mass([0, 1.655, .012], [.077, .108, .095], 2, SKIN, { k: .04 }), limb([0, 1.585, .035], [0, 1.565, .066], .046, .03, 2, SKIN, { k: .04 }), limb([0, 1.67, .1], [0, 1.632, .114], .01, .016, 2, SKIN, { k: .03 }),
@@ -133,7 +133,7 @@ const head = hooded => [
 ];
 const neck = [limb([0, 1.42, -.012], [0, 1.57, .012], .066, .056, 1, SKIN, { k: .04 })];
 /** Along the arm as it is modelled, t metres from the shoulder, held away from the ribs. */
-const onArm = (s, t, z = 0) => [s * (.19 + Math.sin(.67) * t), 1.43 - Math.cos(.67) * t, z];
+export const onArm = (s, t, z = 0) => [s * (.19 + Math.sin(.67) * t), 1.43 - Math.cos(.67) * t, z];
 const arms = (sleeve = TUNIC, long = .3, shoulder = TUNIC) => [1, -1].flatMap(s => {
   const a = s > 0 ? 3 : 5;
   return [mass([s * .172, 1.42, 0], [.075, .055, .068], a, shoulder, { k: .07 }), limb(onArm(s, .02), onArm(s, .27), .055, .043, a, SKIN, { k: .03 }), ...(sleeve ? [limb(onArm(s, 0), onArm(s, long * .72), .06, .064, a, sleeve, { k: .03 })] : []),
