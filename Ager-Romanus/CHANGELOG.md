@@ -27,7 +27,8 @@
 **Smaller**
 
 * On weak chips stones, bushes and tufts are no longer flat discs.
-* The script is a tenth smaller: the relief of each town is fetched when the town is opened.
+* The download has hardly grown: the land round a town is some 60 KB and is fetched when the town is opened.
+* "Town" leads back to where you stood before you went up over the country.
 
 ## 4.9.0 · Weak graphics chips, and Firefox
 

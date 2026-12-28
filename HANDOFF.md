@@ -40,7 +40,16 @@ Written for whoever takes this branch over. It begins at `main` as it stood on 2
 
 ### Checks
 
-@@CHECKS@@
+* **Unit:** the full suite ran on the code before the last three small changes (stripes on the move, miles, texts): 1,477 pass, 1 skipped (the native Rust build). Two need Playwright's own Chromium, which is not installed here, and pass with `NODE_OPTIONS="--import $PWD/tools/playwright-system-chrome.mjs"`.
+* **Rules unchanged:** `cosa-218` and `colony` played 60 days in 4.9.0 and in 5.0 give the same world but for `constitution.walked`. Campaigns of 4.9.0 load and go on the same. A 5.0 campaign loads in 4.9.0 until the forum has been walked in it.
+* **Browser:** all 103 checks ran on an early state of the branch, 85 passed. Of the 18 others:
+  * Real faults, repaired: the race on the title page threw an error behind its scene; the Plan button did not appear after the Country button and lay under another on phones; Country did not leave the street; Town did not lead back.
+  * Checks written for the old camera or the old Country button, brought up to date (`farmPlan` in `tests/helpers/free-page.mjs` opens the sheet of the farms). Two limits were raised: triangles of a whole picture from 150,000 to 200,000 and draw calls from 170 to 200, for the country.
+  * `all-campaigns-offline` failed once in the long run (another hash after loading) and passed when repeated. The cause was not found.
+  * **`water-service` and `imported-art.offline` fail, and fail on 4.9.0 as well.** Not looked into.
+* New: `tests/one-country.browser.mjs` plays everything new at 1366×768 and 390×844; `landform`, `camera-rig`, `country-life` and `walkabout` are unit tests.
+@@FINAL@@
+* `npm run measure`: a day, the journal and a save cost what they did.
 
 ### Not done, not known
 
