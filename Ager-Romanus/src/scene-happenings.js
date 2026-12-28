@@ -3,7 +3,6 @@
 // the matter concerns. The same people are shown as figures from above and as bodies to a walker (scene-activity.js, street-company.js).
 import * as THREE from 'three';
 import { noise } from './scene-model.js';
-import { doorOf } from './happenings.js';
 import { madeOf } from './domus.js';
 import { workShape, spar } from './works.js';
 import { waysideDraw } from './wayside.js';
@@ -230,7 +229,7 @@ export function stageHappening(h, town) {
     low: (x, z) => { const t = tile(...at(x, z)); return !!t && t.terrain !== 'water' && !t.building && (t.elevation ?? 0) <= 1; },
     houses: n => homes(n, h.seed),
     /** Draws at the door of another house, or on open ground beyond the gate, and comes back. */
-    at(t, draw) { const keep = [x0, z0, turn0]; ({ x: x0, z: z0, turn: turn0 } = doorOf(town.map, t)); draw(); [x0, z0, turn0] = keep; },
+    at(t, draw) { const keep = [x0, z0, turn0]; ({ x: x0, z: z0, turn: turn0 } = town.door(t)); draw(); [x0, z0, turn0] = keep; },
     away(draw) { const t = away(); if (t) k.at(t, draw); }
   };
   SCENES[h.scene](k, h);

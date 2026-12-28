@@ -1,15 +1,14 @@
 import {stockExchange, merchantInfo} from './scene-exchange.js';
 import {identity,testimony,minor} from './residents.js';
-import {streetPlan,frontage} from './town-streets.js';
 import {weatherAt} from './scene-weather.js';
 import {buildSignals} from './signal-scene.js';
 import {battleScene} from './encounter.js';
 import {roadFraction} from './town-feedback.js';
 import {actorScale,ADULT_HEIGHT,humanScale} from './scene-scale.js';
-import {happenings,bustle} from './happenings.js';
+import {bustle,doorsOf,happenings} from './happenings.js';
 import {stageHappening} from './scene-happenings.js';
 import {mannersOf,CLOTHS} from './local-life.js';
-import {townMask} from './town-circuit.js';
+import {stances,townMask} from './town-circuit.js';
 import {dressFigure,quadruped} from './scene-figures.js';
 import {dateLabel,whereabouts} from './view.js';
 import * as THREE from 'three';
@@ -423,7 +422,7 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
    tile:(x,z)=>x>=0&&z>=0&&x<map.width&&z<map.height?map.tiles[Math.floor(z)*map.width+Math.floor(x)]:null,
    homes:(n,seed)=>[...new Set(Array.from({length:n},(_,i)=>dwellings[Math.floor(noise(seed+i,971)*dwellings.length)]))].filter(Boolean),
    away:()=>map.tiles.find((t,i)=>!mask[t.id]&&t.terrain==='grass'&&!t.building&&!t.road&&t.ground!=='marsh'&&[-1,1,-map.width,map.width].some(d=>map.tiles[i+d]?.road&&!mask[i+d])),
-   map,put(name,style,seed,x,y,z,turn,own,size=1){if(!art)return;const key=name+seed+JSON.stringify(style);if(!things.has(key))things.set(key,{shape:art.thing(name,seed,style),places:[]});dummy.position.set(x,y,z);dummy.rotation.set(0,turn,0);dummy.scale.set(size,1,size);dummy.updateMatrix();things.get(key).places.push([dummy.matrix.clone(),own]);}};
+   map,door:doorsOf(world,definitions),put(name,style,seed,x,y,z,turn,own,size=1){if(!art)return;const key=name+seed+JSON.stringify(style);if(!things.has(key))things.set(key,{shape:art.thing(name,seed,style),places:[]});dummy.position.set(x,y,z);dummy.rotation.set(0,turn,0);dummy.scale.set(size,1,size);dummy.updateMatrix();things.get(key).places.push([dummy.matrix.clone(),own]);}};
   for(const h of scenes)stageHappening(h,town);
   for(const [key,{shape,places}] of things){const mesh=new THREE.InstancedMesh(shape,art.materials.edifice,places.length);places.forEach(([m,own],i)=>{mesh.setMatrixAt(i,m);if(art.house)mesh.setColorAt(i,own);});mesh.name='happening/'+key;mesh.castShadow=mesh.receiveShadow=true;mesh.computeBoundingSphere();group.add(mesh);meshes.set('happening/'+key,mesh);}
  }
@@ -469,11 +468,11 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
  // Market-day crowds and voters travelling to Rome have separate instance pools.
  const marketDay=w=>(w.day??0)%NUNDINAE===0;
  const crowdMode=w=>marketDay(w)?'market':null;
- const shoppers=[],streets=world.civic?.roll?streetPlan(map):null;
+ const shoppers=[],streets=world.civic?.roll?stances(map,world.geography?.placeId):null;
  // Fixed slots at the first three markets keep the instance budget flat however many are built.
  for(const t of map.tiles.filter(t=>t.building?.progress===100&&visualFor(t.building.type,definitions)==='market').slice(0,quality==='low'?1:3)){
   if(streets){
-   const {turn,shift}=frontage(map,t,streets),c=Math.cos(turn),s=Math.sin(turn);
+   const {turn,shift}=streets(t,'market'),c=Math.cos(turn),s=Math.sin(turn);
    for(const [i,goods] of ['fruit','olives','grain'].entries()){
     const local=(kind,offset,role,color)=>{
      const u=(i-1)*.31,v=(i===1?.13:-.16)+offset;

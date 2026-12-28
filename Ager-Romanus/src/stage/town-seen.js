@@ -5,7 +5,7 @@ import { townMask, wallPieces } from '../town-circuit.js';
 import { dwelling, premises, temple, life } from '../building-ways.js';
 import { houseOf } from '../domus.js';
 import { workShape } from '../works.js';
-import { courseOf, doorOf } from '../happenings.js';
+import { courseOf, doorsOf } from '../happenings.js';
 import { at } from './set.js';
 
 const HALLS = new Set(['forum', 'basilica', 'curia', 'comitium']), PLAIN = new Set(['road', 'bridge', 'annex', 'well', 'market', 'pasture', 'landing', 'vineyard', 'olivegrove', 'orchard', 'threshingfloor', 'necropolis', 'claypit', 'saltworks', 'wall']);
@@ -15,11 +15,11 @@ const CLEAR = [118, 84];
 /** Null where the town has no field for a course, or no town to show. */
 export function townSeen(w, defs) {
   const course = courseOf(w, defs); if (!course?.wide) return null;
-  const { map } = w, c = Math.cos(course.turn), s = Math.sin(course.turn), rank = housingStanding(map, defs), mask = townMask(map), out = [];
+  const { map } = w, c = Math.cos(course.turn), s = Math.sin(course.turn), rank = housingStanding(map, defs), mask = townMask(map), door = doorsOf(w, defs), out = [];
   const add = (x, z, turn, more) => { const dx = (x - course.x) * 10, dz = (z - course.z) * 10; out.push({ x: dx * c - dz * s, z: dx * s + dz * c, turn: turn - course.turn, ...more }); };
   for (const t of map.tiles) {
     const b = t.building, v = b && visualFor(b.type, defs); if (!b || b.progress !== 100 || b.condition === 0 || PLAIN.has(v)) continue;
-    const { x, z, turn } = doorOf(map, t); add(x, z, turn, { rural: !mask[t.id], ...v === 'housing' ? { house: t.id, level: houseLevel(t, rank.get(t.id)), rank: rank.get(t.id) } : v === 'temple' ? { shrine: t.id } : HALLS.has(v) ? { hall: t.id } : { shop: t.id, type: v } });
+    const { x, z, turn } = door(t); add(x, z, turn, { rural: !mask[t.id], ...v === 'housing' ? { house: t.id, level: houseLevel(t, rank.get(t.id)), rank: rank.get(t.id) } : v === 'temple' ? { shrine: t.id } : HALLS.has(v) ? { hall: t.id } : { shop: t.id, type: v } });
   }
   const town = () => out.filter(o => !o.rural); if (!town().length) return null;
   for (const p of wallPieces(map, { place: w.geography?.placeId })) add(p.x, p.y, p.turn, { wall: p.kind, long: p.kind === 'wall' ? Math.hypot(p.b[0] - p.a[0], p.b[1] - p.a[1]) : 1 });

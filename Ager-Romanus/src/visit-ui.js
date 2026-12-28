@@ -1,7 +1,7 @@
 // An appointment may mature while the player is anywhere. Its report opens in place.
 // The only operation that moves the walker is following a route (rounds-ui.js).
 import { escapeHTML as e } from './view.js';
-import { doorOf, happenings, meetAt, stands } from './happenings.js';
+import { doorsOf, happenings, meetAt, stands } from './happenings.js';
 import { ownHouse } from './interior-plan.js';
 import { visualFor } from './scene-model.js';
 import { faceHTML } from './face-picture.js';
@@ -72,7 +72,7 @@ function framed(x, z, yaw, span, pitch) {
 }
 /** Your own house where there is room before its door, and otherwise the first house of the town that has some. */
 function houseWithRoom(w, definitions, own) {
-  const { map } = w, homes = map.tiles.filter(t => stands(t) && visualFor(t.building.type, definitions) === 'housing'), open = t => { const { turn } = doorOf(map, t), at = map.tiles[(t.y + Math.round(Math.cos(turn))) * map.width + t.x + Math.round(Math.sin(turn))]; return !!at && !at.building && at.terrain !== 'water'; };
+  const { map } = w, door = doorsOf(w, definitions), homes = map.tiles.filter(t => stands(t) && visualFor(t.building.type, definitions) === 'housing'), open = t => { const { turn } = door(t), at = map.tiles[(t.y + Math.round(Math.cos(turn))) * map.width + t.x + Math.round(Math.sin(turn))]; return !!at && !at.building && at.terrain !== 'water'; };
   return own !== null && open(map.tiles[own]) ? own : (homes.find(open) ?? homes[0])?.id ?? null;
 }
 /** One visit at a time. `tools` lends the renderer, the way in and out of the atrium, and what is to happen when one leaves. */

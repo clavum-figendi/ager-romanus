@@ -8,7 +8,7 @@ import { VIEWS } from './polity/voices.js';
 import { suggested } from './polity-ui.js';
 import { meetingPlace, people, company } from './visit-ui.js';
 import { hearingView } from './polity/hearing.js';
-import { doorOf, happenings, meetAt, venueTile } from './happenings.js';
+import { doorsOf, happenings, meetAt, venueTile } from './happenings.js';
 import { ownHouse } from './interior-plan.js';
 import { figureStyle } from './interior-figures.js';
 import { guiseOf } from './guise.js';
@@ -168,7 +168,7 @@ export function parcelApproach(w, defs, tile, g, start) {
   const lot = w.map.tiles[tile]; if (!lot) return null;
   const half = defs[lot.building?.type]?.footprint === 2 ? 1 : .5;
   const faceX = lot.x + half, faceZ = lot.y + half;
-  const side = lot.building ? doorOf(w.map, lot).turn : Math.atan2(start.x - faceX, start.z - faceZ);
+  const side = lot.building ? doorsOf(w, defs)(lot).turn : Math.atan2(start.x - faceX, start.z - faceZ);
   for (const distance of [half + .32, half + .11, half + .53]) for (const turn of sides) {
     const angle = side + turn * Math.PI / 2;
     const x = faceX + Math.sin(angle) * distance, z = faceZ + Math.cos(angle) * distance;

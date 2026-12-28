@@ -1,8 +1,9 @@
 // What a water parcel is, for names and pictures (no rule depends on it). The rules call the open water that reaches the
 // map edge "sea" (settlement-geography.js); harbour arms, lagoons and inlets joined to it are narrower and miss that test,
 // as at Brundisium, whose two harbour arms run deep into the town. Water joined to the sea counts as sea when it is broad:
-// at least a third of its parcels have seven or more of their nine neighbours in water. Narrow channels stay rivers.
-const cache = new WeakMap();
+// at least a third of its parcels have seven or more of their nine neighbours in water; and so does a cove of a few
+// parcels. Narrow channels stay rivers.
+const cache = new WeakMap(), COVE = 6;
 export function seaParcels(map) {
   if (cache.has(map)) return cache.get(map);
   const { width: W, height: H, tiles } = map, water = (x, y) => x < 0 || y < 0 || x >= W || y >= H || tiles[y * W + x].terrain === 'water';
@@ -20,7 +21,7 @@ export function seaParcels(map) {
         if (sea.has(o.id)) touches = true; else if (!seen.has(o.id)) { seen.add(o.id); body.push(o); }
       }
     }
-    if (touches && broad * 3 >= body.length) for (const t of body) sea.add(t.id);
+    if (touches && (body.length <= COVE || broad * 3 >= body.length)) for (const t of body) sea.add(t.id);
   }
   cache.set(map, sea); return sea;
 }

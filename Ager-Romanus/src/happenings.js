@@ -5,8 +5,7 @@ import { noise, townYears, visualFor } from './scene-model.js';
 import { functioning } from './built.js';
 import { exchangePlan } from './scene-exchange.js';
 import { forumFront, gardensOf } from './town-fabric.js';
-import { townMask, wallPieces } from './town-circuit.js';
-import { frontage } from './town-streets.js';
+import { stances, townMask, wallPieces } from './town-circuit.js';
 import { foodSummary } from './food-summary.js';
 import { lastGames } from './games.js';
 import { votingManner } from './election-day.js';
@@ -109,7 +108,7 @@ function placesOf(w, defs) {
   const forum = by.get('forum')?.[0], traders = exchangePlan(w, forum), gardens = gardensOf(w, defs);
   const counters = t => !!forum && t.id % 3 === 1 && Math.max(Math.abs(t.x - forum.x), Math.abs(t.y - forum.y)) <= 1;
   const open = t => !!t && !t.building && !t.road && t.terrain === 'grass' && t.ground !== 'marsh' && !counters(t) && !traders.has(t.id);
-  return known = { map, sign, mask, at, heart, far, role, homes: by.get('housing') ?? [], open, gardens, gate: nearest(gates) ?? nearest(verge) ?? heart,
+  return known = { map, sign, mask, at, heart, far, role, homes: by.get('housing') ?? [], open, gardens, door: doorsOf(w, defs), gate: nearest(gates) ?? nearest(verge) ?? heart,
     field: nearest(tiles.filter(t => t.terrain === 'field' && !t.building && !t.road)), bank: nearest(banks), shore: nearest(sea) ?? nearest(banks), rooms: new Map() };
 }
 /** The nearest free piece of open ground `wide` by `deep` to a parcel: from a table of sums, so that each trial costs four sums. */
@@ -130,14 +129,17 @@ function room(p, from, wide, deep, ground, taken, clear = 0) {
   }
   return best;
 }
-/** The middle of a house as it is drawn, turned so that +z runs out of its door. */
-export const doorOf = (map, t) => { const { turn, shift } = frontage(map, t); return { x: t.x + .5 + shift[0], z: t.y + .5 + shift[1], turn }; };
+/** The middle of a work as it is drawn, turned so that +z runs out of its door, as a function of its parcel. */
+export const doorsOf = (w, defs) => {
+  const stand = stances(w.map, w.geography?.placeId);
+  return t => { const type = t.building?.type, large = defs?.[type]?.footprint === 2, half = large ? 1 : .5, { turn, shift } = stand(t, visualFor(type, defs), large); return { x: t.x + half + shift[0], z: t.y + half + shift[1], turn }; };
+};
 /** Where a scene stands, and which way: -z of its own frame looks at the house it is about. */
 function stand(p, scene, where, seed, taken, ways = null, at = null) {
   const [wide, deep] = SPREAD[scene] ?? [1, 1], outside = where === 'gate' || where === 'country';
   const look = (x, z, t, sideways = false) => { let turn = Math.round(Math.atan2(-(t.x + .5 - x), -(t.y + .5 - z)) / (Math.PI / 2)) * Math.PI / 2; if (sideways && wide > deep !== Math.abs(Math.cos(turn)) > .5) turn += Math.PI / 2; return { x, z, turn }; };
-  if (Number.isInteger(at)) { const t = p.map.tiles[at]; return { ...doorOf(p.map, t), tile: t.id }; }
-  if (where === 'home') { const t = p.homes.length ? p.homes[Math.floor(noise(seed, 961) * p.homes.length)] : p.heart; return { ...doorOf(p.map, t), tile: t.id }; }
+  if (Number.isInteger(at)) { const t = p.map.tiles[at]; return { ...p.door(t), tile: t.id }; }
+  if (where === 'home') { const t = p.homes.length ? p.homes[Math.floor(noise(seed, 961) * p.homes.length)] : p.heart; return { ...p.door(t), tile: t.id }; }
   if (['field', 'bank', 'shore', 'water', 'pasture'].includes(where)) {
     const t = where === 'water' ? p.role.quay ?? p.shore : where === 'pasture' ? p.role.pasture ?? p.field : p[where]; if (!t) return null;
     // The side the water lies on is where a wreck or a ship is to be looked for.

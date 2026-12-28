@@ -4,7 +4,8 @@ import { sheetMap } from './portrait-mesh.js';
 import * as THREE from 'three';
 import {streetCore} from './street-core.js';
 import {STREET_MEDIA} from './street-media.js';
-import {frontage,streetPlan} from './town-streets.js';
+import {streetPlan} from './town-streets.js';
+import {stances} from './town-circuit.js';
 import {isRoad,neighbors,noise,snowDepth,visualFor} from './scene-model.js';
 import {hourTint} from './hour-tint.js';
 
@@ -13,7 +14,7 @@ const HOUSE=1, SHOP=2, MARKET=3, TEMPLE=4, JARS=5, GRASS=6, REEDS=7, STONES=8, B
 const TRADES=new Set(['smithy','workshop','tavern','bakery','pottery','weaver','winepress','oilpress','emporium','warehouse','granary','dyeworks']);
 const CARDINALS=[[0,1],[1,0],[0,-1],[-1,0]];
 
-export function streetSites(world,definitions,plan,ground,cx,cz,fine){
+export function streetSites(world,definitions,{plan,stand},ground,cx,cz,fine){
   const map=world.map, radius=fine?6:4, rows=[],snow=snowDepth(world);
   const at=(x,z)=>x<0||z<0||x>=map.width||z>=map.height?null:map.tiles[Math.floor(z)*map.width+Math.floor(x)];
   for(let j=cz-radius;j<=cz+radius;j++)for(let i=cx-radius;i<=cx+radius;i++){
@@ -30,7 +31,7 @@ export function streetSites(world,definitions,plan,ground,cx,cz,fine){
     const b=t.building,type=visualFor(b?.type,definitions);
     if(b&&type!=='road'){
       if((b.progress??100)<100||b.condition===0||definitions?.[b.type]?.footprint===2)continue;
-      const {turn,shift}=frontage(map,t,plan),x=i+.5+shift[0],z=j+.5+shift[1];
+      const {turn,shift}=stand(t,type),x=i+.5+shift[0],z=j+.5+shift[1];
       if(type==='housing'||TRADES.has(type)){
         const side=CARDINALS.findIndex(([u,v])=>{
           const tile=at(i+u,j+v);
@@ -90,7 +91,7 @@ export function footingTexture(){
 
 export function createStreetDetail(host){
   const fine=host.budget==='high',capacity=fine?60000:24000;
-  let disposed=false,landscape,plan,lastX,lastZ;
+  let disposed=false,landscape,streets,lastX,lastZ;
   const geometry=new THREE.BufferGeometry(),buffer=new THREE.InterleavedBuffer(new Float32Array(capacity*9),9);
   buffer.setUsage(THREE.DynamicDrawUsage);
   for(const [name,n,start] of [['position',3,0],['pigment',3,3],['uv',2,6],['wind',1,8]])
@@ -134,9 +135,9 @@ export function createStreetDetail(host){
       uniforms.sun.value.subVectors(host.sun.position,host.sun.target.position).normalize();
       const cx=Math.floor(x),cz=Math.floor(z);
       if(landscape===host.landscape&&cx===lastX&&cz===lastZ)return;
-      if(landscape!==host.landscape){landscape=host.landscape;plan=streetPlan(host.world.map);}
+      if(landscape!==host.landscape){landscape=host.landscape;streets={plan:streetPlan(host.world.map),stand:stances(host.world.map,host.world.geography?.placeId)};}
       lastX=cx;lastZ=cz;
-      const rows=streetSites(host.world,host.definitions,plan,(a,b)=>host.ground(a,b),cx,cz,fine);
+      const rows=streetSites(host.world,host.definitions,streets,(a,b)=>host.ground(a,b),cx,cz,fine);
       const data=streetMesh(rows,fine,Math.floor((host.world.day??0)%360/90));
       geometry.setDrawRange(0,data.indices.length);
       mesh.visible=data.indices.length>0;

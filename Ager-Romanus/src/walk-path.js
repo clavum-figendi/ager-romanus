@@ -5,30 +5,27 @@
 // walls are the long straight faces of town-circuit.js and can be passed only at a gate; water is crossed
 // only by a street or a bridge. Open works (the forum, a market, pasture, groves, a threshing floor, the
 // tombs along the road) can be walked across.
-import { streetPlan, frontage } from './town-streets.js';
-import { wallPieces, insideCircuit } from './town-circuit.js';
+import { streetPlan } from './town-streets.js';
+import { insideCircuit, stances, wallPieces } from './town-circuit.js';
 
 /** A walker's half-width in parcels: about a quarter of a pace either side. */
 export const BODY = .06;
 /** Works with no building to walk round: open ground, or a surface to walk on. */
 const OPEN = new Set(['road', 'bridge', 'forum', 'market', 'pasture', 'vineyard', 'olivegrove', 'orchard', 'threshingfloor', 'necropolis', 'common', 'grove', 'compitum']);
-/** Works the renderer never turns to a street (scene-architecture.js). */
-const SQUARE = new Set(['road', 'wall', 'farm', 'pasture', 'landing', 'fishery', 'shipyard', 'bridge']);
 const visualOf = (type, definitions) => definitions?.[type]?.visual || type;
 const street = t => !!t && (t.road || t.building?.type === 'road' || t.building?.type === 'bridge');
 
 /** The solid things of a town: turned boxes for buildings and wall faces, discs for towers. */
 export function obstacles(map, definitions = null, { towers = true,place, fences = [] } = {}) {
-  const out = [...fences], plan = streetPlan(map);
+  const out = [...fences], stand = stances(map, place);
   for (const t of map.tiles) {
     const b = t.building; if (!b) continue;
     const visual = visualOf(b.type, definitions);
     // The forum is an open square, but the hall at its middle is walked round.
-    if (visual === 'forum' && (b.progress ?? 100) >= 100) { const big = definitions?.[b.type]?.footprint === 2, turn = frontage(map, t, plan).turn; out.push({ x: t.x + (big ? 1 : .5), z: t.y + (big ? 1 : .5), hx: big ? .5 : .27, hz: big ? .5 : .27, turn, tile: t.id }); continue; }
+    const large = definitions?.[b.type]?.footprint === 2, half = large ? 1 : .5, { turn, shift } = stand(t, visual, large), at = { x: t.x + half + shift[0], z: t.y + half + shift[1], turn, tile: t.id };
+    if (visual === 'forum' && (b.progress ?? 100) >= 100) { out.push({ ...at, hx: large ? .5 : .27, hz: large ? .5 : .27 }); continue; }
     if (OPEN.has(visual)) continue;
-    const large = definitions?.[b.type]?.footprint === 2, stands = SQUARE.has(visual) ? null : frontage(map, t, plan);
-    if (large) out.push({ x: t.x + 1, z: t.y + 1, hx: .9, hz: .9, turn: stands?.turn ?? 0, tile: t.id });
-    else out.push({ x: t.x + .5 + (stands?.shift[0] ?? 0), z: t.y + .5 + (stands?.shift[1] ?? 0), hx: visual === 'well' || visual === 'shrine' ? .16 : .47, hz: visual === 'well' || visual === 'shrine' ? .16 : .47, turn: stands?.turn ?? 0, tile: t.id });
+    const reach = large ? .9 : visual === 'well' || visual === 'shrine' ? .16 : .47; out.push({ ...at, hx: reach, hz: reach });
   }
   for (const p of wallPieces(map, { towers,place })) {
     if (p.kind === 'tower') out.push({ x: p.x, z: p.y, r: .34 });

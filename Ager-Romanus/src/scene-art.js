@@ -200,8 +200,8 @@ vec3 terrainColor(vec2 p,vec4 edgeMask){
  float footprint=length(fwidth(p))*9.;
  if(season<.5 && fl>.963 && footprint<.58){
   vec2 bud=fract(p*9.)-.5+.29*(vec2(tHash(cell+7.),tHash(cell+11.))-.5);
-  // Underfoot a flower has its true size; the painted meadow shows it larger.
-  if(GRAIN<.5)bud*=2.8;float r=length(bud);
+  // Near the eye a flower has its true size; the painted meadow shows it larger.
+  bud*=mix(2.8,1.,smoothstep(.08,.25,footprint));float r=length(bud);
   float petals=fl>.989?5.:fl>.977?9.:4.;
   float edge=.19+.042*cos(petals*atan(bud.y,bud.x+.00001)+fl*147.);
   float aa=.018+footprint*.42;

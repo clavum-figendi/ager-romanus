@@ -54,7 +54,7 @@ export function floraMaterial(time,season,leafTone){
  });
 }
 
-const SIDE=8,SHORE=1,GRASS=2,CROP=4;
+const SIDE=8,SHORE=1,GRASS=2,CROP=4,SALT=8;
 /** The parcels and trees of a map by neighbourhoods of eight parcels a side. */
 function neighbourhoods(trees,map){
  const all=new Map(),of=(x,z)=>{
@@ -67,11 +67,11 @@ function neighbourhoods(trees,map){
  return [...all.values()];
 }
 /** What grows in a neighbourhood as one mesh, with its trees or without them; null where the ground is bare. */
-function plant(p,ground,material,crops,compact,bare=false){
+function plant(p,ground,material,crops,compact,salt,bare=false){
  const parcels=[];
  for(const t of p.tiles){
   if(t.road||t.building)continue;
-  const field=t.terrain==='field',grown=t.ground==='shore'?0:field?['olives','grapes'].includes(crops.get(t.estateId))?0:CROP:t.terrain==='grass'?GRASS:0,kind=grown|(t.terrain==='water'?0:SHORE);
+  const field=t.terrain==='field',grown=t.ground==='shore'?0:field?['olives','grapes'].includes(crops.get(t.estateId))?0:CROP:t.terrain==='grass'?GRASS:0,kind=grown|(t.terrain==='water'?0:salt&&t.ground==='shore'?SHORE|SALT:SHORE);
   if(kind)parcels.push([t.id,t.x,t.y,kind]);
  }
  const w=SIDE,h=SIDE,heights=[];for(let j=0;j<=h;j++)for(let i=0;i<=w;i++)heights.push(ground(p.x+i,p.z+j));
@@ -87,13 +87,13 @@ function plant(p,ground,material,crops,compact,bare=false){
  mesh.castShadow=true;
  return mesh;
 }
-export function plantLandscape(group,trees,map,ground,material,crops,compact){
- for(const p of neighbourhoods(trees,map)){const mesh=plant(p,ground,material,crops,compact);if(mesh)group.add(mesh);}
+export function plantLandscape(group,trees,map,ground,material,crops,compact,salt){
+ for(const p of neighbourhoods(trees,map)){const mesh=plant(p,ground,material,crops,compact,salt);if(mesh)group.add(mesh);}
 }
 
 // Keep only the visible patches resident on provincial maps. The overview
 // uses the painted atlas, while close views can orbit real branches.
-export function streamFlora(group,trees,map,ground,material,crops,compact){
+export function streamFlora(group,trees,map,ground,material,crops,compact,salt){
  const frustum=new THREE.Frustum(),matrix=new THREE.Matrix4(),patches=neighbourhoods(trees,map);
  for(const p of patches){
   const top=p.tiles.reduce((y,t)=>Math.max(y,ground(t.x+.5,t.y+.5)+3),2);
@@ -111,7 +111,7 @@ export function streamFlora(group,trees,map,ground,material,crops,compact){
    const wanted=walker?Math.hypot((p.bounds.min.x+p.bounds.max.x)/2-walker.x,(p.bounds.min.z+p.bounds.max.z)/2-walker.z)<walker.reach:close&&frustum.intersectsBox(p.bounds);
    if(p.mesh!==undefined&&(!wanted||p.afoot!==!!walker))clear(p);
    if(wanted&&p.mesh===undefined){
-    p.mesh=plant(p,ground,material,crops,compact,!!walker);p.afoot=!!walker;
+    p.mesh=plant(p,ground,material,crops,compact,salt,!!walker);p.afoot=!!walker;
     if(p.mesh)group.add(p.mesh);
    }
   }

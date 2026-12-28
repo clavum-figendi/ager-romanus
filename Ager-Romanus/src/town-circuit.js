@@ -70,7 +70,7 @@ export function insideCircuit(map, t, margin = 0) {
 // So the edge of the built town is first closed over its notches, then traced, and each stretch is replaced by the
 // straight line that lies closest to it, moved outward until nothing of the town is left outside. A shore needs no
 // wall, so a run ends where the circuit meets water. Points are in parcel units; the inside lies to the right of travel.
-import {streetPlan} from './town-streets.js';
+import {frontage, streetPlan} from './town-streets.js';
 
 const TOLERANCE = 1.3, STAND_OFF = .14;
 /** The ground the walls enclose, one byte a parcel: the town inside its ring street where it has one, else the built town closed up. Render-only. */
@@ -299,4 +299,37 @@ function pieced(map, towers, place) {
     if (!closed) { const a = points.at(-2), b = points.at(-1); tower(b[0], b[1], Math.atan2(b[0] - a[0], b[1] - a[1])); }
   }
   return pieces;
+}
+
+/** Works that belong to the water or the street stay where they are; farms and folds move, but never turn. */
+const FAST = new Set(['road', 'wall', 'bridge', 'landing', 'fishery', 'shipyard']), SQUARE = new Set(['farm', 'pasture']);
+const ALONG_GRID = Object.freeze({ turn: 0, shift: Object.freeze([0, 0]) }), CLEAR = .02;
+/** The lengths of wall and the towers beside each parcel. */
+const wallsBeside = (map, place) => once(map, `beside ${place}`, () => {
+  const beside = new Map();
+  for (const p of wallPieces(map, { place })) if (p.kind !== 'gate') for (const [dx, dy] of [[0, 0], ...STEPS8]) {
+    const id = (Math.floor(p.y) + dy) * map.width + Math.floor(p.x) + dx; if (beside.has(id)) beside.get(id).push(p); else beside.set(id, [p]);
+  }
+  return beside;
+});
+/**
+ * How the works of a town stand on their parcels, as a function of the parcel, what is drawn on it and whether it takes up
+ * four: `turn`, square to the street, and `shift`, back from the street and off the town wall, in parcels.
+ */
+export function stances(map, place) {
+  const plan = streetPlan(map), beside = wallsBeside(map, place), W = map.width;
+  return (tile, visual, large = false) => {
+    if (FAST.has(visual)) return ALONG_GRID;
+    const { turn, shift } = SQUARE.has(visual) ? ALONG_GRID : frontage(map, tile, plan), walls = (large ? [0, 1, W, W + 1] : [0]).flatMap(i => beside.get(tile.id + i) ?? []);
+    if (!walls.length) return large ? { turn, shift: ALONG_GRID.shift } : { turn, shift };
+    const half = large ? .9 : .47, own = large ? [0, 0] : [...shift], x = tile.x + (large ? 1 : .5), z = tile.y + (large ? 1 : .5);
+    for (const p of walls) {
+      const [thick, long] = p.kind === 'tower' ? [.34, .34] : [.15, .25], sx = Math.sin(p.turn), sz = Math.cos(p.turn), reach = half * (Math.abs(sx) + Math.abs(sz)) + CLEAR;
+      const dx = x + own[0] - p.x, dz = z + own[1] - p.y, off = dx * sz - dz * sx; if (Math.abs(dx * sx + dz * sz) >= half + long || Math.abs(off) >= reach + thick) continue;
+      const push = (reach + thick - Math.abs(off)) * (off < 0 ? -1 : 1); own[0] += sz * push; own[1] -= sx * push;
+    }
+    // Where a neighbour stands on the other side there is little room to give.
+    const far = Math.hypot(...own), next = far && map.tiles[tile.id + Math.round(own[0] / far) * (large && own[0] > 0 ? 2 : 1) + Math.round(own[1] / far) * (large && own[1] > 0 ? 2 : 1) * W], most = next?.building && !FAST.has(next.building.type) ? .12 : .5;
+    return { turn, shift: far > most ? own.map(v => v * most / far) : own };
+  };
 }

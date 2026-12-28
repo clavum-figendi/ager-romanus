@@ -12,6 +12,8 @@ const TREE: usize = 5;
 const SHORE: u32 = 1;
 const GRASS: u32 = 2;
 const CROP: u32 = 4;
+/// The water is the sea: no reeds stand in it.
+const SALT: u32 = 8;
 /// Lower than this over the water lie silt and gravel, on which nothing green stands (scene-art.js).
 const STRAND: f32 = 0.045;
 /// What the shader multiplies the packed sway and the packed green by.
@@ -173,7 +175,7 @@ impl Flora {
     }
 
     /// Reeds and pebbles where the ground is hardly above the water.
-    fn shore(&mut self, id: u32, x0: f32, z0: f32) {
+    fn shore(&mut self, id: u32, x0: f32, z0: f32, salt: bool) {
         let [root, blade, tip, stone, foot] = [0x445023, 0x596729, 0xb5b459, 0xb7a886, 0x857660].map(linear);
         for j in 0..32 {
             let seed = id.wrapping_mul(71).wrapping_add(j);
@@ -183,6 +185,9 @@ impl Flora {
                 continue;
             }
             if chance(seed, 52) > 0.68 {
+                if salt {
+                    continue;
+                }
                 for i in 0..7 {
                     let (u, v) = (x + 0.09 * (chance(seed, i) - 0.5), z + 0.09 * (chance(seed, 15 + i) - 0.5));
                     let (sn, cs) = (i as f32).sin_cos();
@@ -253,7 +258,7 @@ impl Flora {
             // A number of a parcel keeps all its digits in the bits of a float.
             let (id, x, z, kind) = (p[0] as u32, p[1], p[2], p[3] as u32);
             if kind & SHORE != 0 && self.ground(x + 0.5, z + 0.5) < 0.065 {
-                self.shore(id, x, z);
+                self.shore(id, x, z, kind & SALT != 0);
             }
             if kind & (GRASS | CROP) != 0 {
                 self.meadow(id, x, z, kind & CROP != 0, compact);
@@ -300,7 +305,7 @@ mod tests {
     use super::*;
     fn planted(species: f32, kind: f32, compact: f32) -> Flora {
         let mut input = vec![8., 16., 8., 8., 1., 1., compact];
-        input.extend((0..81).map(|i| if kind == 1. { 0.01 } else { 0.1 + 0.01 * (i % 9) as f32 }));
+        input.extend((0..81).map(|i| if kind as u32 & SHORE != 0 { 0.01 } else { 0.1 + 0.01 * (i % 9) as f32 }));
         input.extend([4021., 10., 18., kind]);
         input.extend([12.5, 20.25, 0.8, species, 0.731]);
         let mut f = Flora { input, ..Flora::default() };
@@ -323,7 +328,7 @@ mod tests {
     }
     #[test]
     fn meadows_corn_and_shores_stay_on_their_parcel() {
-        for (kind, least) in [(1., 40), (2., 60), (4., 400)] {
+        for (kind, least) in [(1., 40), (9., 20), (2., 60), (4., 400)] {
             let f = planted(0., kind, 0.);
             let bare = planted(0., 0., 0.).points.len();
             let own = &f.points[bare..];

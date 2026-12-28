@@ -296,7 +296,7 @@ flat varying vec2 fgSkin;flat varying vec3 fgLife;varying vec3 fgPlace,fgFace;fl
 
 const pick = (...names) => names.map(name => SURFACES[name]);
 /**
- * The ground underfoot: turf, ploughland, trodden earth, bedrock and street, each with its own relief, parted where the
+ * The ground underfoot: turf, ploughland, trodden earth and the strand, bedrock and street, each with its own relief, parted where the
  * stones of one stand up through the other. `tMix` holds how much street, trodden earth, rock and field there is; the
  * colours the country already has are kept, and the surface gives them their grain.
  */
@@ -310,7 +310,7 @@ Sod sod(int i,vec2 p,vec2 dx,vec2 dy){float k=groundScale[i],l=groundLayer[i];ve
 void lay(inout Sod under,Sod over,float amount){float k=smoothstep(.36,.64,amount+(over.h-under.h)*.42*(1.-abs(2.*amount-1.)));under.tone=mix(under.tone,over.tone,k);under.h=mix(under.h,over.h,k);under.slope=mix(under.slope,over.slope,k);}
 `,
   color: `{
- vec2 p=terrainWorld.xz,dx=dFdx(p),dy=dFdy(p);float trod=smoothstep(.12,.72,tMix.y);
+ vec2 p=terrainWorld.xz,dx=dFdx(p),dy=dFdy(p);float trod=max(smoothstep(.12,.72,tMix.y),1.-smoothstep(.02,.06,terrainWorld.y));
  Sod g=sod(tMix.w>.5?1:0,p,dx,dy);
  if(trod>.02)lay(g,sod(2,p,dx,dy),trod);if(tMix.z>.02)lay(g,sod(3,p,dx,dy),tMix.z*.86);if(tMix.x>.02)lay(g,sod(paved>.5?5:4,p,dx,dy),tMix.x);
  float dry=smoothstep(.0,.03,terrainWorld.y);diffuseColor.rgb*=mix(vec3(1.),g.tone,mix(.4,.92,dry));tSlope=g.slope;

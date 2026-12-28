@@ -1,7 +1,6 @@
+import {townOf} from './towns.js';
 import {exchangePlan, raiseCounter} from './scene-exchange.js';
 import {streetMarks} from './street-business.js';
-import {townMask} from './town-circuit.js';
-import {streetPlan,frontage} from './town-streets.js';
 import {naturalGroundMesh} from './natural-terrain.js';
 import {annexe,waysOf,dwelling,premises,temple,lesser,life} from './building-ways.js';
 import {fabricOf,gardensOf} from './town-fabric.js';
@@ -12,7 +11,7 @@ import {plantLandscape,streamFlora} from './scene-flora.js';
 import * as THREE from 'three';
 import {value} from './landform.js';
 import {localTrees,lookFor,treeFor} from './place-look.js';
-import {townWalls,wallPieces} from './town-circuit.js';
+import {stances,townMask,townWalls,wallPieces} from './town-circuit.js';
 import {seaParcels} from './water-bodies.js';
 import {scaffoldStage,houseTradition,noise,heightAt,visualFor,roadSegments,wearStage,townYears,pavedStreets,housingStanding,houseLevel,greekTemples,templeOrder,masonryOf,reliefTower} from './scene-model.js';
 import {coastGrid,addTuscanTemple,furnishYard} from './city-art.js';
@@ -81,7 +80,7 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
  const greek=greekTemples(world),marks=streetMarks(world);
  const junonia=world.geography?.placeId==='carthage'&&world.startYearBCE===122;
  const camp=(junonia||world.geography?.placeId==='carthage'&&world.startYearBCE===44)&&world.day<3600;
- const streets=streetPlan(world.map);
+ const stand=stances(world.map,world.geography?.placeId);
  yield;
  const map=world.map,group=new THREE.Group(),b=new Batches({...geometries,...art?.geometries},{...materials,...art?.materials}),visualCounts={},artCounts={},large=map.width*map.height>1600;
  // Software LOD is independent of requested quality: auto retains 'high' for
@@ -883,7 +882,7 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
   // Shore parcels carry a water sheet too, so the coast follows the sloping bank, not the parcel grid.
   if(t.terrain!=='water'){let wet=null;for(let dz=-1;dz<=1&&!wet;dz++)for(let dx=-1;dx<=1;dx++){const n=t.x+dx>=0&&t.x+dx<map.width?map.tiles[(t.y+dz)*map.width+t.x+dx]:null;if(n?.terrain==='water'){wet=n;break;}}if(wet)surface(coast(wet)?'sea':'water',t,-.012);}
   const x=t.x+.5,z=t.y+.5,y=ground(x,z),r=noise(t.id,71);
-  if(t.building){const visual=visualFor(t.building.type,definitions),civic=['forum','temple','granary','market','landing'].includes(visual),starts=civic?new Map([...b.entries].map(([k,v])=>[k,v.length])):null;if(visual==='annex')continue;{const large=definitions?.[t.building.type]?.footprint===2,stands=['road','wall','farm','pasture','landing','fishery','shipyard','bridge'].includes(visual)?null:frontage(map,t,streets),cx=large?t.x+1:t.x+.5,cz=large?t.y+1:t.y+.5;b.framed(cx,cz,stands?.turn??0,large?0:stands?.shift[0]??0,large?0:stands?.shift[1]??0,()=>{if(large)largeWork(t,visual);else if(t.building.progress===100&&t.building.condition!==0&&!['farm','pasture','road','wall','landing','fishery','shipyard'].includes(visual))sizedWork(t,visual);else building(t,visual);});}if(civic){const bounds=new THREE.Box3();for(const [key,entries]of b.entries){const g=b.geometries[key.split('/')[0]];if(!g.boundingBox)g.computeBoundingBox();for(const entry of entries.slice(starts.get(key)||0))bounds.union(g.boundingBox.clone().applyMatrix4(entry.matrix));}landmarkBounds.push({id:t.id,visual,bounds});}continue;}
+  if(t.building){const visual=visualFor(t.building.type,definitions),civic=['forum','temple','granary','market','landing'].includes(visual),starts=civic?new Map([...b.entries].map(([k,v])=>[k,v.length])):null;if(visual==='annex')continue;{const large=definitions?.[t.building.type]?.footprint===2,{turn,shift}=stand(t,visual,large),half=large?1:.5;b.framed(t.x+half,t.y+half,turn,shift[0],shift[1],()=>{if(large)largeWork(t,visual);else if(t.building.progress===100&&t.building.condition!==0&&!['farm','pasture','road','wall','landing','fishery','shipyard'].includes(visual))sizedWork(t,visual);else building(t,visual);});}if(civic){const bounds=new THREE.Box3();for(const [key,entries]of b.entries){const g=b.geometries[key.split('/')[0]];if(!g.boundingBox)g.computeBoundingBox();for(const entry of entries.slice(starts.get(key)||0))bounds.union(g.boundingBox.clone().applyMatrix4(entry.matrix));}landmarkBounds.push({id:t.id,visual,bounds});}continue;}
   if(t.road||strewn.has(t.id))continue;
   const stall=stalls.get(t.id);
   if(stall){
@@ -1168,9 +1167,10 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
  const instances=b.build(group),ownedMaterials=bake?yield* bakeSteps(group):[];
  yield;
  if(drifts)ownedMaterials.push(drifts.material);
- if(botanical)plantLandscape(group,trees,map,ground,art.materials.flora,cropOf,economy||large);
+ const salt=townOf(world.options?.scenario)?.coastal!==false;
+ if(botanical)plantLandscape(group,trees,map,ground,art.materials.flora,cropOf,economy||large,salt);
  else cityArt?.batchTrees(group,trees,ground);
- const flora=large&&cityArt&&quality!=='low'?streamFlora(group,trees,map,ground,art.materials.flora,cropOf,economy):null;
+ const flora=large&&cityArt&&quality!=='low'?streamFlora(group,trees,map,ground,art.materials.flora,cropOf,economy,salt):null;
  // Do not retain the construction matrices and colours through the view callback.
  const tiers=b.tiers;
  b.entries.clear();

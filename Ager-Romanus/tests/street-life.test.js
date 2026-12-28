@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {stances} from '../src/town-circuit.js';
 import {streetSites, streetMesh, footingTexture} from '../src/street-detail.js';
 import {streetPlan} from '../src/town-streets.js';
 import {headGeometry} from '../src/stage/face-mesh.js';
@@ -22,7 +23,7 @@ function town(){
 
 test('the street follows occupied parcels, keeps clear of building sites and leaves the save alone',()=>{
   const world=town(),before=structuredClone(world),plan=streetPlan(world.map);
-  const rows=streetSites(world,{},plan,()=>0,3,3,true);
+  const rows=streetSites(world,{},{plan,stand:stances(world.map)},()=>0,3,3,true);
   assert.ok(rows.some(([kind])=>kind===3));
   assert.ok(!rows.some(([kind])=>kind===4));
   const front=rows.find(([kind])=>kind===1);
