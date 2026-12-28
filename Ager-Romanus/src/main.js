@@ -3128,6 +3128,7 @@ function holdAudience() {
   const id = started && !remote.view && !lessonOf(world) ? ownHouse(world, BUILDINGS) : null, t = id === null ? null : world.map.tiles[id];
   if (!t || !renderer.enterInterior) { notify('Your house has no atrium to receive them in. Answer in council.', false, 'council'); return; }
   if (indoors()?.tile === id) return;
+  if (householdHour().night) { notify('It is night, and your door is shut. They come again at daybreak.', false, 'council'); return; }
   walkToParcel(id, true);
 }
 document.addEventListener('click', ev => { const b = ev.target.closest?.('[data-goto-ledger]'); if (b) requestAnimationFrame(() => $(`#modal-body .ledger-nav [data-ledger="${b.dataset.gotoLedger}"]`)?.click()); });

@@ -6,6 +6,8 @@
 * The page of your position no longer fails on a day when a petition has been withdrawn, nor the page of the leading houses on New Year’s day, when a new house has risen.
 * On the page of arms the people whom you brought to the wall are called so. They were “undefined”.
 * One petitioner always finds a place in your atrium, however many callers wait there.
+* At night your door is shut, and “Receive them in your atrium” says so. It led into an empty house.
+* In the square of another town you walk round people, not through them.
 
 ## 5.0.1 · Clear maps
 

@@ -111,8 +111,12 @@ try {
   await page.keyboard.press('Space'); await page.waitForTimeout(300);
   for (let i = 0; i < 3; i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(120); }
   const petition = await page.evaluate(() => __AGER__.snapshot().decisions[0]);
-  await page.keyboard.press('c');
-  await page.locator('#modal-body [data-action="audience"], .panel [data-action="audience"]').first().click();
+  // At night his door is shut, and he is told so. Let it grow light, then.
+  for (let i = 0; i < 40; i++) {
+    await page.keyboard.press('c'); await page.locator('#modal-body [data-action="audience"], .panel [data-action="audience"]').first().click(); await page.waitForTimeout(250);
+    if (!await page.locator('#modal').isVisible()) break;
+    assert.match(await page.locator('#modal').innerText(), /your door is shut/); await page.keyboard.press('Escape'); await page.keyboard.press('Space'); await page.waitForTimeout(300); await page.keyboard.press('Space');
+  }
   await page.locator('#rounds [data-round="pace"]').evaluateAll(bs => bs[0]?.click());
   await page.waitForFunction(() => __AGER__.interior()?.type === 'domus', null, { timeout: 90000 });
   const inside = await page.evaluate(() => __AGER__.interior()), waits = inside.people.find(p => p.petition === petition.id);
