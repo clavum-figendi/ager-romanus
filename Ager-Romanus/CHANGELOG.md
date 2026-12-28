@@ -1,5 +1,12 @@
 # Ager Romanus · Changelog
 
+## 5.0.2 · Leaves on the trees
+
+* Trees that you stand beside, in a scene, in the square of another town, at the races and round the platform, bear sprays of broad leaves, narrow ones, needles or scales by their kind. They were plain cards.
+* The page of your position no longer fails on a day when a petition has been withdrawn, nor the page of the leading houses on New Year’s day, when a new house has risen.
+* On the page of arms the people whom you brought to the wall are called so. They were “undefined”.
+* One petitioner always finds a place in your atrium, however many callers wait there.
+
 ## 5.0.1 · Clear maps
 
 **On the map**

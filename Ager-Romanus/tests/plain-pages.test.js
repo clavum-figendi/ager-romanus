@@ -10,7 +10,8 @@ import { civilMonths, civilShort } from '../src/view.js';
 import { gateIssue } from '../src/street-business.js';
 import { refusal } from '../src/ask-instead.js';
 import { watchPanel } from '../src/civic-ui.js';
-import { you } from '../src/polity/state.js';
+import { personOf, you } from '../src/polity/state.js';
+import { housesOf } from '../src/town-houses.js';
 import { openCases } from '../src/polity/desk.js';
 import { raidStage } from '../src/polity/raids.js';
 import { pages, words } from './helpers/pages.mjs';
@@ -63,4 +64,9 @@ test('whoever stands at the wall has a name, and a petition withdrawn during the
   w.constitution.raid.men = 8; const c = openCases(w)[0]; w.desk.cases.push({ ...structuredClone(c), id: 'case-withdrawn', kind: 'petition', affair: 'bread', owner: 'nobody', data: { kind: 'poor', decision: 'withdrawn' } });
   for (const [name, html] of pages(w)) assert.doesNotMatch(words(html), /\bundefined\b|\bNaN\b|\[object /, name);
   assert.ok(pages(w).some(([, html]) => html.includes('Those you brought'))); assert.ok(!openCases(w).some(x => x.id === 'case-withdrawn'));
+});
+
+test('on New Year’s day the head of every house is a person already, whoever has died and whoever has risen', () => {
+  const w = startCampaign('palma-123', { seed: 240, era: 0 });
+  for (let year = 1; year <= 6; year++) { advance(w, 360 - w.day % 360); for (const h of housesOf(w)) if (h.actor !== w.society.player) assert.equal(personOf(w, `r${h.id}`)?.name, h.name); }
 });
