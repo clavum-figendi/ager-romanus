@@ -53837,12 +53837,12 @@ function validateCredit(w2, c3) {
 function executeCredit(w2, c3, remember2) {
   const s = w2.society;
   if (c3.type === "society.patronage") {
-    const candidate = s.actors.find((a) => a.id === c3.candidate), payer = group(w2, s.actors.find((a) => a.id === s.player).group), recipient = s.groups.find((g) => g.cohort === (c3.faction === "people" ? 0 : 2));
+    const candidate2 = s.actors.find((a) => a.id === c3.candidate), payer = group(w2, s.actors.find((a) => a.id === s.player).group), recipient = s.groups.find((g) => g.cohort === (c3.faction === "people" ? 0 : 2));
     payer.wealth -= c3.amount;
     recipient.wealth += c3.amount;
-    candidate.patronage[c3.faction] = clamp(candidate.patronage[c3.faction] + Math.max(1, Math.floor(c3.amount / 10)), 0, 100);
-    recipient.patron = candidate.id;
-    remember2(w2, "patronage", c3.amount + " private coins bind " + candidate.name + " to " + c3.faction, [candidate.id, recipient.id]);
+    candidate2.patronage[c3.faction] = clamp(candidate2.patronage[c3.faction] + Math.max(1, Math.floor(c3.amount / 10)), 0, 100);
+    recipient.patron = candidate2.id;
+    remember2(w2, "patronage", c3.amount + " private coins bind " + candidate2.name + " to " + c3.faction, [candidate2.id, recipient.id]);
     return;
   }
   if (c3.type === "society.repay") {
@@ -56134,9 +56134,9 @@ function groundMonth(w2, ctx, publishHealth2, homes2, damage) {
     for (const t of map.tiles) {
       const b = t.building;
       if (!floodSite(map, t)) continue;
-      const draw = roll(w2, "flood", w2.day * 4096 + t.id, 100);
-      if (draw >= floodChance(w2.weather, false)) continue;
-      if (guards.has(t.id) && draw >= floodChance(w2.weather, true)) {
+      const draw2 = roll(w2, "flood", w2.day * 4096 + t.id, 100);
+      if (draw2 >= floodChance(w2.weather, false)) continue;
+      if (guards.has(t.id) && draw2 >= floodChance(w2.weather, true)) {
         spared++;
         continue;
       }
@@ -62613,6 +62613,9 @@ function yourCandidate(w2, office) {
   const next = Object.keys(gov4(w2).offices).filter((o2) => officeDef(w2, o2).filledBy === officeDef(w2, office).filledBy && officeDef(w2, o2).playable && eligible(w2, p2, o2) && !p2.past.includes(o2) && !holds(w2, p2.id, o2));
   return !next.length || next.includes(office) && !officeDef(w2, office).requires.some((r) => next.includes(r)) ? p2 : null;
 }
+function nextPoll(w2) {
+  return Object.entries(w2.constitution.offices).filter(([id2]) => ["election", "meeting"].includes(officeDef(w2, id2).filledBy)).flatMap(([office, list3]) => list3.filter((h) => h.until !== null).map((h) => ({ office, day: h.until }))).sort((a, b) => a.day - b.day)[0] ?? null;
+}
 function candidates(w2, office) {
   const own3 = yourCandidate(w2, office), seats = officeDef(w2, office).seats, kin = own3 ? joined(w2).kin : /* @__PURE__ */ new Set();
   const others = w2.people.filter((p2) => p2.household !== HOUSE && !kin.has(p2.id) && !p2.roles.includes("household") && (p2.roles.includes("candidate") || p2.roles.includes("council") && p2.standing >= 40) && eligible(w2, p2, office));
@@ -62648,7 +62651,7 @@ function units(w2, day = w2.day) {
 }
 var SWAY = 14;
 function appeal(w2, u, c3, office, swayed, friends, guess = false) {
-  const draw = guess ? PRIOR + TALK >> 1 : roll(w2, `poll-${office}-${w2.day}-${u.id}`, c3.id, PRIOR) + roll(w2, `talk-${office}-${w2.day}`, c3.id, TALK);
+  const draw2 = guess ? PRIOR + TALK >> 1 : roll(w2, `poll-${office}-${w2.day}-${u.id}`, c3.id, PRIOR) + roll(w2, `talk-${office}-${w2.day}`, c3.id, TALK);
   let sway = 0;
   const mate = mateOf(w2, office), other = !mate ? null : c3.household === HOUSE ? mate.household : c3 === mate ? HOUSE : null, named5 = c3.id === you(w2);
   const governs = officesOf(w2, c3.id).length > 0;
@@ -62658,8 +62661,8 @@ function appeal(w2, u, c3, office, swayed, friends, guess = false) {
     if (v2) swayed.push({ person: b.id, for: c3.id, weight: v2 });
   }
   const rules = civicEngine(w2)?.rules;
-  if (rules) return rules.civic_appeal(c3.standing, c3.skills.speech, c3.past.includes(office), draw, !!other, governs, w2.factions[0].support, sway, u.come, u.men);
-  let score = Math.floor(c3.standing * 2 / 3) + Math.floor(c3.skills.speech / 5) + (c3.past.includes(office) ? 6 : 0) + draw;
+  if (rules) return rules.civic_appeal(c3.standing, c3.skills.speech, c3.past.includes(office), draw2, !!other, governs, w2.factions[0].support, sway, u.come, u.men);
+  let score = Math.floor(c3.standing * 2 / 3) + Math.floor(c3.skills.speech / 5) + (c3.past.includes(office) ? 6 : 0) + draw2;
   if (other) score += 4;
   if (governs) score += Math.trunc((w2.factions[0].support - 50) / 6);
   const cap = u.come * 2 < u.men ? SWAY + 6 : SWAY;
@@ -62675,8 +62678,8 @@ function poll(w2, office, ctx) {
     const n2 = list3.length, results2 = (1 + groups2.length) * n2;
     let data2 = engine4.ledger(results2 + 3 * n2);
     const byName2 = list3.map((c3, i) => i).sort((a, b) => list3[a].id.localeCompare(list3[b].id));
-    byName2.forEach((candidate, rank) => {
-      data2[candidate] = rank;
+    byName2.forEach((candidate2, rank) => {
+      data2[candidate2] = rank;
     });
     let at4 = n2;
     for (const u of groups2) for (const c3 of list3) data2[at4++] = appeal(w2, u, c3, office, swayed, friends);
@@ -67920,7 +67923,7 @@ function animals(w2) {
     const h = w2.herds[g.herd];
     let nearby = 0;
     for (const n2 of adj(w2, w2.map.tiles[g.tile])) if (n2.terrain === "grass" || n2.terrain === "field") nearby++;
-    const draw = w2.day > 360 ? keyedRandom(w2.seed, "herd-disease", w2.day, h.id) % 100 : 100;
+    const draw2 = w2.day > 360 ? keyedRandom(w2.seed, "herd-disease", w2.day, h.id) % 100 : 100;
     const result = economy.graze(
       w2.day,
       h.count,
@@ -67931,7 +67934,7 @@ function animals(w2) {
       g.grass,
       g.disease,
       w2.conserve,
-      draw
+      draw2
     );
     g.grass = result & 255;
     g.disease = result >>> 8 & 255;
@@ -68761,6 +68764,64 @@ function validateCustom(w2, must, record7, int10) {
     must(int10(r.id, 0, 1e9) && int10(r.day, 0, w2.day) && int10(r.used, 0, 1e6) && typeof r.label === "string" && r.label.length <= 160, "custom");
   }
 }
+
+// src/polity/walkabout.js
+var CONCERNS = Object.freeze({
+  landed: ["how the boundary case stands", "You have heard about the stones, then. They were moved. Twice."],
+  smallholders: ["whether the seed corn lasted", "It lasted. We ate barley for a month so that it should."],
+  tenants: ["whether the lease was renewed", "For two years, not for five. You are the first who asked."],
+  labourers: ["whether there is work this month", "Three days in ten. Put that on your whitened board."],
+  traders: ["what the quay is charging now", "More than Ostia, and at Ostia they at least have a crane."],
+  freed: ["how the shop is going", "It has my name over the door. Mine. Yes, it goes."],
+  foreigners: ["whether they let them make their offering", "They let us have the corner behind the wall. It is a good corner."],
+  earlier: ["after the old fields", "My father ploughed where your forum stands. He would have liked to be asked."],
+  veterans: ["about the old wound", "It tells me the weather. That is more than the general ever did."],
+  women: ["after the wool, and the wedding", "In the spring, if his uncle comes round. You will be asked to it."],
+  soldiers: ["when they were last paid", "In the consulship of somebody else."],
+  new: ["whether the roof is on yet", "Half of it. We sleep under that half."],
+  old: ["how the first winter was", "There were wolves, and no wall. You would not have liked it."]
+});
+var MOST3 = 6;
+var draw = (w2, ...keys3) => {
+  let h = Math.imul((w2.options.seed | 0) ^ 5369127, 16777619) ^ w2.day;
+  for (const k of keys3) for (const c3 of String(k)) h = Math.imul(h ^ c3.charCodeAt(0), 16777619);
+  h ^= h >>> 13;
+  h = Math.imul(h, 1274126177);
+  return ((h ^ h >>> 16) >>> 0) / 4294967296;
+};
+var abroad2 = (w2, p2) => p2.household !== HOUSE && p2.where === "town" && p2.id !== you(w2) && !p2.roles.includes("roman") && p2.condition !== "enslaved";
+function passersBy(w2) {
+  return w2.people.filter((p2) => abroad2(w2, p2)).map((p2) => [p2, draw(w2, "who", p2.id) + (p2.roles.includes("broker") ? 0.55 : 0) + (p2.sex === "m" ? 0.25 : 0) - (w2.constitution.agreements[p2.id] ? 0.5 : 0)]).sort((a, b) => b[1] - a[1] || a[0].id.localeCompare(b[0].id)).slice(0, MOST3).map(([p2]) => p2);
+}
+function meeting2(w2, p2, { named: named5, word, whispered = false }) {
+  const right = named5 === p2.id, own3 = Object.hasOwn(CONCERNS, p2.interest) ? p2.interest : "landed", minded = word === own3, tact = Math.trunc((personOf(w2, you(w2))?.skills.speech ?? 0) / 25);
+  const gain = right ? (whispered ? 2 : 5) + (minded ? 4 + tact : 0) : -6 + (minded ? 2 : 0);
+  return { right, minded, gain, wins: right && minded && !w2.constitution.agreements[p2.id] && tie(p2, HOUSE) + gain >= 40 };
+}
+var candidate = (w2, office) => w2.constitution.standing[office] && w2.constitution.standing[office] !== "nobody" ? w2.constitution.standing[office] : you(w2);
+var WALKABOUT = {
+  syntax: (c3, keys3, text6) => keys3(c3, 3) && text6(c3.office) && Array.isArray(c3.met) && c3.met.length >= 1 && c3.met.length <= MOST3 && c3.met.every((m) => m && keys3(m, 4) && text6(m.person) && text6(m.named) && text6(m.word) && typeof m.whispered === "boolean") && new Set(c3.met.map((m) => m.person)).size === c3.met.length,
+  parts: () => 1,
+  issue(w2, c3, no2) {
+    const poll2 = nextPoll(w2), comers = new Set(passersBy(w2).map((p2) => p2.id));
+    return !["election", "meeting"].includes(officeDef(w2, c3.office)?.filledBy) || !phaseOf(w2).offices.includes(c3.office) ? no2("NO_OFFICE", "There is no vote for that here.") : !poll2 || poll2.day - w2.day > 150 ? no2("BLOCKED", "It is too early. People would ask what you want.") : !inTown(w2, you(w2)) ? no2("NOT_PRESENT", "You must be in the forum.") : w2.constitution.walked > w2.day ? no2("BLOCKED", "You have been round today.") : !c3.met.every((m) => comers.has(m.person)) ? no2("NOT_ASKED", "He is not in the forum today.") : null;
+  },
+  run(w2, c3, ctx) {
+    const man3 = candidate(w2, c3.office), out = c3.met.map((m) => {
+      const p2 = personOf(w2, m.person);
+      return { p: p2, ...meeting2(w2, p2, m) };
+    }), good = out.filter((o2) => o2.right), wrong = out.filter((o2) => !o2.right), won = out.filter((o2) => o2.wins);
+    w2.constitution.walked = w2.day + 1;
+    for (const { p: p2, gain, wins } of out) {
+      changeTie(p2, HOUSE, gain);
+      if (wins) w2.constitution.agreements[p2.id] = man3;
+    }
+    const me3 = personOf(w2, you(w2));
+    me3.skills.speech = Math.min(100, me3.skills.speech + 1);
+    if (good.length >= 5) me3.standing = Math.min(100, me3.standing + 1);
+    ctx.report("politics", `A round of the forum before the vote for ${titleIn(w2, c3.office)}`, `${good.length ? `${tally(good.length, "people")} went away having been called by ${good.length === 1 ? "the" : "their"} right name${good.length === 1 ? "" : "s"}.` : "Nobody was called by the right name."}${won.length ? ` ${listed(won.map((o2) => o2.p.name))} ${won.length === 1 ? "will speak" : "will speak"} for ${man3 === you(w2) ? "you" : personOf(w2, man3)?.name ?? "your man"}.` : ""}${wrong.length ? ` ${listed(wrong.map((o2) => o2.p.name))} ${wrong.length === 1 ? "was" : "were"} called something else, and it is being told in the baths.` : ""}`, won.length ? "significant" : void 0);
+  }
+};
 
 // src/polity/neighbours.js
 var NEEDS = Object.freeze({
@@ -73478,8 +73539,8 @@ function weigh2(w2, c3, o2, person2, ctx) {
   let sum3 = 0;
   for (const j of judges) sum3 += c3.kind === "petition" ? petitionLean(w2, petitionOf(w2, c3), o2.id, j.interest, ctx) * 2 : (o2.leans[j.interest] ?? 0) + (o2.fair ?? 0) * (j.traits.includes("greedy") ? -8 : j.traits.includes("honest") ? 10 : 4);
   const price = o2.weight ?? o2.coins ?? 0, cost4 = price > 0 ? Math.trunc(price * 10 / Math.max(120, w2.treasury)) : 0, trust = body ? 8 : Math.trunc(tie(p2, HOUSE) / 8);
-  const draw = roll(w2, `lean-${c3.id}-${c3.step}`, o2.id, 9);
-  return civicEngine(w2)?.rules.civic_case_weight(sum3, judges.length, price, w2.treasury, word, trust, draw) ?? Math.trunc(sum3 / judges.length) - cost4 + (word ? word + trust : 0) + draw;
+  const draw2 = roll(w2, `lean-${c3.id}-${c3.step}`, o2.id, 9);
+  return civicEngine(w2)?.rules.civic_case_weight(sum3, judges.length, price, w2.treasury, word, trust, draw2) ?? Math.trunc(sum3 / judges.length) - cost4 + (word ? word + trust : 0) + draw2;
 }
 function optionIssue(w2, c3, id2, ctx) {
   if (c3.kind === "petition") {
@@ -73930,7 +73991,7 @@ function whole(w2, run) {
 function completePolity(w2) {
   const g = w2.constitution;
   if (!g) return;
-  for (const [k, v2] of Object.entries({ estate: newEstate, renown: newRenown, field: () => ({}), pairs: () => ({}), beaten: () => null, tokens: () => [], guardian: () => null, hidden: () => null, sided: () => null, sacred: () => null, vowed: () => null, muster: () => null, light: () => 0, held: () => 0, gap: () => null, afar: () => [], told: () => ({}), lastCall: () => 0, reasons: () => [], place: () => w2.people ? newPlace(w2) : null, turned: () => null, nextRule: () => 0, readied: () => null, raid: () => null, supply: () => null, carrier: () => null, alone: () => ({}), deeds: newDeeds, closed: () => null, shown: () => null, answers: newAnswers, nextAnswer: () => 0, leaders: () => w2.neighbors && w2.peers ? seedNeighbours(w2) : [] })) g[k] ??= v2();
+  for (const [k, v2] of Object.entries({ estate: newEstate, renown: newRenown, field: () => ({}), pairs: () => ({}), beaten: () => null, tokens: () => [], guardian: () => null, hidden: () => null, sided: () => null, sacred: () => null, vowed: () => null, muster: () => null, light: () => 0, held: () => 0, walked: () => 0, gap: () => null, afar: () => [], told: () => ({}), lastCall: () => 0, reasons: () => [], place: () => w2.people ? newPlace(w2) : null, turned: () => null, nextRule: () => 0, readied: () => null, raid: () => null, supply: () => null, carrier: () => null, alone: () => ({}), deeds: newDeeds, closed: () => null, shown: () => null, answers: newAnswers, nextAnswer: () => 0, leaders: () => w2.neighbors && w2.peers ? seedNeighbours(w2) : [] })) g[k] ??= v2();
   for (const s of g.stakes) s.share ??= false;
   for (const x of g.contracts) {
     x.offer ??= null;
@@ -74379,6 +74440,8 @@ var ORDERS2 = {
       say2(`${p2.name} gives ${p2.sex === "f" ? "her" : "his"} word`, c3.how, { won: true });
     }
   },
+  // A round of the whole forum, with the names whispered or remembered.
+  "polity.walk": { ...WALKABOUT, syntax: (c3) => WALKABOUT.syntax(c3, keys2, text5), issue: (w2, c3) => WALKABOUT.issue(w2, c3, no) },
   // Going to see a district takes days for the far ones; you know it afterwards.
   "polity.inspect": { syntax: (c3) => keys2(c3, 2) && int6(c3.district, 0, 15), parts: (w2, c3) => w2.country[c3.district] ? visitParts(w2, w2.country[c3.district]) : 0, issue: (w2, c3) => !w2.country[c3.district] ? no("NOT_ASKED", "There is no such place.") : !inTown(w2, you(w2)) ? no("NOT_PRESENT", "You are away.") : null, run(w2, c3, ctx) {
     const d = w2.country[c3.district], harvest2 = reaping(w2);
@@ -74503,6 +74566,7 @@ function validatePolity(w2, must, record7) {
       must(int6(h.from, 0, w2.day) && (h.until === null || int6(h.until, h.from, 1e9)), "term");
     }
   }
+  must(int6(g.walked, 0, w2.day + 1), "the round of the forum");
   must(g.decrees.length <= 64 && g.requests.length <= 16 && g.motions.length <= 24, "constitution bounds");
   for (const d of g.decrees) must(AFFAIRS.includes(d.affair) && Object.hasOwn(PURPOSES, d.terms.purpose) && int6(d.budget, 0, 1e6) && int6(d.spent, 0, 1e6) && (d.budget === 0 || d.spent <= d.budget) && (!d.mend || int6(d.mend.tile, 0, w2.map.tiles.length - 1) && int6(d.mend.until, 0, w2.day + 60)), "decree");
   must(w2.desk.cases.length <= 64 && w2.desk.mandates.length <= 32 && w2.agenda.length <= 128 && w2.obligations.length <= 256 && w2.country.length >= 1 && w2.country.length <= 12, "desk bounds");
