@@ -1,3 +1,4 @@
+import {townDrawn} from './browser-fixture-navigation.mjs';
 import {openOffline} from './helpers/offline.mjs';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
@@ -50,6 +51,7 @@ for (const [width, height, graphicsQuality] of [[390, 844, 'canvas'], [1440, 900
     console.log('Renderer',width,mode);
     assert.equal(mode,graphicsQuality==='canvas'?'canvas':'webgl');
     assert.equal(await page.evaluate(()=>__AGER__.snapshot().options.settlementRevision),'settlement-v6');
+    if (graphicsQuality !== 'canvas') await townDrawn(page);
     await chooseWell(page);
     const lot = await openLot(page); assert.ok(lot, 'fixture has an unobstructed real map parcel');
     const before = await page.evaluate(() => ({ hash: __AGER__.hash(), w: __AGER__.snapshot() }));

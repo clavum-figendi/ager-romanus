@@ -5,6 +5,7 @@ import {NUNDINAE} from './civil-calendar.js';
 import {dayLabel} from './view.js';
 import {CLOTHS, mannersOf} from './local-life.js';
 import {functioning} from './built.js';
+import {forumFront} from './town-fabric.js';
 
 const SUMMARY = {
   tiles: 'Lay two courses together. The raised sides must fit under the curved tile.',
@@ -17,10 +18,13 @@ const SUMMARY = {
   fish: 'We pack the fish in salt. Put the lid back when you have looked.'
 };
 
-/** Leave the approaches free. Where a tight grid leaves no open court,
- * try the neighbours of the market. Never occupy a work site. A single
- * local trader can show samples in a town without a functioning market,
- * where the game allows no public orders yet. */
+const AROUND = [[1, 1], [-1, 1], [1, 0], [-1, 0], [1, -1], [-1, -1], [0, -1], [0, 1]];
+
+/** The stalls stand beside and behind the forum's hall: the ground before it is
+ * kept for what the whole town comes to. Where a tight grid leaves no open court,
+ * they stand round the market. Never on a work site. A single local trader can
+ * show samples in a town without a functioning market, where the game allows no
+ * public orders yet. */
 export function exchangePlan(world, forum) {
   const sites = new Map();
   if (!forum || !canFair(world)) return sites;
@@ -29,9 +33,12 @@ export function exchangePlan(world, forum) {
   const capacity = market ? 4 : 1;
   const {culture} = mannersOf(world);
   const stripes = CLOTHS[culture];
-  for (const center of [forum, market]) {
+  const [fx, fz] = forumFront(world.map, forum);
+  const before = ([dx, dz]) => dx * fx + dz * fz > 0;
+  const courts = [[forum, AROUND.filter(lot => !before(lot))], [market, AROUND], [forum, AROUND.filter(before)]];
+  for (const [center, lots] of courts) {
     if (!center) continue;
-    for (const [dx, dz] of [[1, 1], [-1, 1], [1, 0], [-1, 0], [1, -1], [-1, -1], [0, -1], [0, 1]]) {
+    for (const [dx, dz] of lots) {
       const t = tiles[center.id + dx + width * dz];
       if (!t || t.x !== center.x + dx || t.terrain !== 'grass' || t.ground === 'marsh' ||
           t.road || t.building || t.owner === 'sacred' || t.estateId !== undefined || sites.has(t.id)) continue;

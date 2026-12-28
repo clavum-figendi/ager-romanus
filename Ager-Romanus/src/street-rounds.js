@@ -177,10 +177,11 @@ export function parcelApproach(w, defs, tile, g, start) {
   return null;
 }
 
-/** When the gate is obstructed, or there is no quay or field, receive
- * the delegation on open ground in the square. Mark the actual rendezvous.
- * Pin it while the walker is en route so a new day cannot move the party. */
-export function arrangeMeeting(w, defs, stop, ground) {
+/** When the gate is obstructed, there is no quay or field, or no way leads there
+ * from `start`, receive the delegation on open ground in the square. Mark the
+ * actual rendezvous. Pin it while the walker is en route so a new day cannot
+ * move the party. */
+export function arrangeMeeting(w, defs, stop, ground, start) {
   const scene = gathering(w, defs, stop);
   const square = { ...scene, where: 'forum', tile: null };
   const missing = scene.where === 'quay' && venueTile(w, defs, 'quay') === null;
@@ -191,7 +192,8 @@ export function arrangeMeeting(w, defs, stop, ground) {
     for (const side of h.where === 'home' ? sides : [0]) {
       const fixed = { x: h.x, z: h.z, turn: h.turn + side * Math.PI / 2, tile: h.tile };
       const target = approach({ ...fixed, where: h.where }), { x, z, faceX, faceZ } = target;
-      if (ground.blocked(x, z) || ground.blocked(faceX, faceZ, .13) || !ground.clear([x, z], [faceX, faceZ])) continue;
+      if (ground.blocked(x, z) || ground.blocked(faceX, faceZ, .13) || !ground.clear([x, z], [faceX, faceZ]) ||
+          start && !ground.route([start.x, start.z], [x, z])) continue;
       meetAt({ ...setting, fixed });
       if (stop.where !== 'forum' && (h.where === 'forum' ||
           ['market', 'workshop', 'temple', 'granary'].includes(h.where) && h.tile === venueTile(w, defs, 'forum')))

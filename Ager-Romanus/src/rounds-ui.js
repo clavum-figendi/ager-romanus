@@ -159,7 +159,7 @@ export function createRounds({ renderer, world, definitions, reduced, notify, cu
     clearMeeting();
     stop = s; onArrival = after;
     const w = world(), defs = definitions(), g = renderer.walk.ground;
-    target = s.parcel ? parcelApproach(w, defs, s.tile, g, renderer.walkInfo()) : arrangeMeeting(w, defs, s, g);
+    target = s.parcel ? parcelApproach(w, defs, s.tile, g, renderer.walkInfo()) : arrangeMeeting(w, defs, s, g, renderer.walkInfo());
     if (target?.place) stop = { ...s, place: target.place };
     if (target && walk()) { if (!s.parcel && stop) repaint(); return true; }
     if (s.parcel) close(); else list();

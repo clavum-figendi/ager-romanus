@@ -283,7 +283,7 @@ paintIcons();
 const tip = document.createElement('div');
 tip.className = 'tip'; tip.hidden = true; tip.setAttribute('role', 'tooltip');
 document.body.append(tip);
-let tipFor = null, tipTouch = false, tipTimer = 0;
+let tipFor = null, tipTouch = false, tipTimer = 0, mouseX = -1, mouseY = -1;
 function showTip(el) {
   if (!el?.dataset.tip || document.body.classList.contains('photo')) return;
   // A finger has no hover to end: the label shows for a moment, without the key it cannot press.
@@ -300,12 +300,16 @@ function showTip(el) {
   tip.style.top = `${Math.max(6, Math.min(innerHeight - t.height - 6, y))}px`;
 }
 function hideTip(el) { if (!el || el === tipFor) { tip.hidden = true; tipFor = null; } }
-document.addEventListener('pointerover', ev => { tipTouch = ev.pointerType === 'touch'; const el = ev.target.closest?.('[data-tip]'); if (el) showTip(el); });
+document.addEventListener('pointermove', ev => { if (ev.pointerType !== 'touch') { mouseX = ev.clientX; mouseY = ev.clientY; } }, { capture: true, passive: true });
+document.addEventListener('pointerover', ev => {
+  // The page has moved beneath a mouse that lies still: nobody is pointing at anything.
+  if (ev.clientX === mouseX && ev.clientY === mouseY) return;
+  tipTouch = ev.pointerType === 'touch'; const el = ev.target.closest?.('[data-tip]'); if (el) showTip(el);
+});
 document.addEventListener('pointerout', ev => { const el = ev.target.closest?.('[data-tip]'); if (el && !el.contains(ev.relatedTarget)) hideTip(el); });
 // Focus moved by the game itself after a click is not a request for a label: only keyboard focus shows one.
 document.addEventListener('focusin', ev => { const el = ev.target.closest?.('[data-tip]'); if (el?.matches(':focus-visible')) showTip(el); });
 // A label has done its work once its button is pressed; left up, it sits over whatever the button opened beneath it.
-// What pressed it counts, not a mouse that lies still somewhere while the page moves beneath it.
 document.addEventListener('click', ev => { if (ev.pointerType) tipTouch = ev.pointerType === 'touch'; hideTip(); }, true);
 document.addEventListener('focusout', ev => hideTip(ev.target.closest?.('[data-tip]')));
 document.addEventListener('pointerdown', ev => { tipTouch = ev.pointerType === 'touch'; hideTip(); }, true);
@@ -448,7 +452,7 @@ function passBoundary(move){
 // Town and country are one scene where it can be drawn in 3D: the two buttons are two heights of the same view, and beyond
 // the farthest of them lies the painted map of the region. The plain picture keeps its plan of the farms.
 const oneWorld = () => renderer.mode === 'webgl', COUNTRY_SPAN = 58;
-const overCountry = () => viewLevel === 'city' && oneWorld() && (renderer.rig.flight?.goal.span ?? renderer.rig.wish?.span ?? renderer.span) > COUNTRY_SPAN;
+const overCountry = () => viewLevel === 'city' && !pendingScene && oneWorld() && (renderer.rig.flight?.goal.span ?? renderer.rig.wish?.span ?? renderer.span) > COUNTRY_SPAN;
 /** The scale the player is looking at, whichever of the views draws it. */
 const scaleNow = () => overCountry() ? 'hinterland' : viewLevel;
 /** The fields and hamlets of the plan at their places in the country, for the ear. */
@@ -580,13 +584,13 @@ function setViewLevel(level) { patrolStart=null; clearance=null;
   relief.hidden=!rural.model;
   relief.textContent=rural.relief?'Illustrated':'3D relief';
   relief.setAttribute('aria-pressed',String(!!rural.relief));
-  $('.rural-finder').hidden = level !== 'hinterland'; $('#rural-key').hidden = level !== 'hinterland';
-  $('.works').hidden = !city;
+  $('#rural-key').hidden = level !== 'hinterland';
   $('.chart-room').hidden = !started;
   $('.lenses').hidden = !city;
   $('#overlay-legend').hidden = !city || $('#overlay').value === 'none';
   $$('[data-view-level]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.viewLevel === level)));
   markScale();
+  const wide = overCountry(); $('.rural-finder').hidden = level !== 'hinterland' && !wide; $('.works').hidden = !city || wide;
   $('[data-action="farm-plan"]').hidden = level === 'hinterland'; viewSeen = '';
   if (level === 'hinterland') fillRuralFinder();
   hideHoverCard(); updateHUD(); updateLandmarks();
@@ -3390,6 +3394,7 @@ function openBattle(name = 'battle') {
   if (battleLive() || !mayStage()) return;
   if (panel) closePanel(); if (tool) clearTool(); if (viewLevel !== 'city') setViewLevel('city');
   halt(); updateHUD();
+  if (pendingScene) return whenCityReady(() => openBattle(name));
   runBattle(world, { pursue: 'pursue', 'stand-line': 'stand' }[name] ?? 'defend', { renderer, issue, settings, sound, walking, onDone: () => { updateHUD(true); if (!seeRaid()) $('#world')?.focus({ preventScroll: true }); } });
 }
 /** A raid stops the clock when it is seen, when it is there and when it is over, and opens its page each time. */
@@ -3410,6 +3415,7 @@ function openStage(name) {
   // A speech is given in the forum the walker is already standing in; the games are planned over the map.
   if (walking() && name === 'games') toggleWalk(false);
   halt(); updateHUD();
+  if (pendingScene && name === 'contio') return whenCityReady(() => openStage(name));
   sound.cue('open');
   ({ games: showGames, contio: runContio, abroad: runAbroad })[name](world, { ...stageTools(), onDone: () => { updateHUD(true); $('#world')?.focus({ preventScroll: true }); } });
 }

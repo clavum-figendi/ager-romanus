@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
+import { pickCampaign } from './helpers/welcome.mjs';
 const browser = await chromium.launch({ headless: true, args: ['--enable-unsafe-swiftshader'] });
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
@@ -12,6 +13,7 @@ try {
     if (m.type() === 'error' && m.text().includes('Shader Error')) errors.push(m.text().slice(0,500));
   });
   await page.goto(process.env.GAME_URL || 'http://127.0.0.1:4173');
+  await pickCampaign(page, 'cosa-218');
   await page.locator('[data-action="new"]').click();
   await page.getByRole('button', { name: /^Enter /, exact: true }).click();
   await page.waitForFunction(() => window.__AGER__?.snapshot().day === 0);

@@ -157,7 +157,7 @@ export function createWalk(host) {
       }
       if (dx || dz) {
         const [x, z] = g.step(state.x, state.z, dx, dz), gone = Math.hypot(x - state.x, z - state.z);
-        if (gone < 1e-5 && state.path && dt > 0) state.path = null;
+        if (gone < 1e-5 && Math.hypot(dx, dz) > 1e-5) state.path = null;
         state.x = x; state.z = z; state.stride += gone * 22; moved = true;
       }
       // If the town was rebuilt under the walker (a new house on the spot), step out of it.

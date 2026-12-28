@@ -91,10 +91,11 @@ export function walkGround(map, definitions = null, options = {}) {
     return null;
   }
   const clear = (a, b, body = BODY * 1.5) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / .08); for (let i = 1; i < n; i++)if (blocked(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n, body)) return false; return true; };
-  // Routes are found on a grid of four nodes to the parcel side, then pulled straight wherever the way is clear.
+  // Routes are found on a grid of four nodes to the parcel side, then pulled straight wherever the way is clear. The nodes lie
+  // on the middle lines of the parcels, where a garden has its way in and a gate its arch.
   const N = 4, GW = W * N, GH = H * N; let free = null;
-  const node = p => Math.min(GH - 1, Math.max(0, Math.floor(p[1] * N))) * GW + Math.min(GW - 1, Math.max(0, Math.floor(p[0] * N)));
-  const centre = i => [(i % GW + .5) / N, (Math.floor(i / GW) + .5) / N];
+  const node = p => Math.min(GH - 1, Math.max(0, Math.round(p[1] * N))) * GW + Math.min(GW - 1, Math.max(0, Math.round(p[0] * N)));
+  const centre = i => [i % GW / N, Math.floor(i / GW) / N];
   function route(from, to, limit = 60000) {
     const goal = nearest(to[0], to[1]); if (!goal || blocked(from[0], from[1], 0) && !nearest(from[0], from[1])) return null;
     if (clear(from, goal)) return [from, goal];

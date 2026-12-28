@@ -4,7 +4,7 @@ import {townMask} from './town-circuit.js';
 import {streetPlan,frontage} from './town-streets.js';
 import {naturalGroundMesh} from './natural-terrain.js';
 import {annexe,waysOf,dwelling,premises,temple,lesser,life} from './building-ways.js';
-import {fabricOf,keptLot} from './town-fabric.js';
+import {fabricOf,gardensOf} from './town-fabric.js';
 import {strew} from './wayside.js';
 import {JARS,CLOTHS,mannersOf} from './local-life.js';
 import {forumCourt,forumPlan,tower,gate,doricTemple} from './scene-civic.js';
@@ -214,10 +214,10 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
  };
  const fence=(x,z,y)=>{for(const a of [-.44,.44]){for(let i=0;i<5;i++)post(x-.44+i*.22,y,z+a,.22,.017);for(const yy of [.09,.18])box('wood',x,y+yy,z+a,.9,.018,.018);}for(const a of [-.44,.44])for(const yy of [.09,.18])box('wood',x+a,y+yy,z,.018,.018,.9);};
  const age=townYears(world),homeAt=(x,z)=>{const n=x>=0&&z>=0&&x<map.width&&z<map.height?map.tiles[z*map.width+x]:null;return n?.building?.progress===100&&n.building.condition>0&&visualFor(n.building.type,definitions)==='housing'?frontOf(n):null;};
- // Open lots inside the walls that somebody keeps: the walker is told of their fences.
- const lots=new Map(),kept=t=>{const front=keptLot(t,homeAt,(x,z)=>isStreet(tileAt(x,z)),age);if(front!==null)lots.set(t.id,{x:t.x,y:t.y,front});return front!==null;};
  const inside=ways||cityArt&&world.civic?townMask(map):null,standing=housingStanding(map,definitions),forumTile=map.tiles.find(t=>t.building?.progress===100&&visualFor(t.building.type,definitions)==='forum');
  const stalls=exchangePlan(world,forumTile);
+ // Of the gardens in the town those that are drawn: the walker is told of their fences.
+ const gardens=inside?gardensOf(world,definitions):new Map(),lots=new Map(),kept=t=>{const lot=gardens.get(t.id);if(lot)lots.set(t.id,lot);return !!lot;};
  // On smaller devices keep the kitchen plots close to the centre. Rails and
  // gaps use the same positions as the walker's barriers (town-fabric.js).
  const garden=(t,x,y,z,turn)=>{
@@ -920,10 +920,10 @@ export function* landscapeSteps(world,definitions,heights,geometries,materials,q
    }
    else if(t.id%3===1){counter(x-.18,z,y,t.id);counter(x+.22,z+.1,y,t.id+1);awning(x-.18,z,y+.36,.34,.28,true);awning(x+.22,z+.1,y+.36,.34,.28,false);pot(x-.33,z+.19,y,.42);pot(x+.37,z+.26,y,.36);}
    else box('hewn',x,y+.05,z+.3,.6,.07,.1);
-  }else if(ways&&t.terrain==='grass'&&quality!=='low'&&inside[t.id]&&t.owner!=='sacred'&&!t.building&&kept(t)){
+  }else if(ways&&quality!=='low'&&kept(t)){
    const turn=lots.get(t.id).front*Math.PI/2,made=annexe(ways,'plot',t.id);b.geometries[made.key]??=art.house(made);
    b.add(made.key,'edifice',x,y+.012,z,1,1,1,0,turn,0,life(t.id,1+Math.floor(noise(t.id,976)*3),100,.3));
-  }else if(inside&&inside[t.id]&&forumTile&&Math.hypot(t.x-forumTile.x,t.y-forumTile.y)<5&&t.terrain==='grass'&&t.owner!=='sacred'&&t.estateId===undefined&&kept(t)){
+  }else if(forumTile&&Math.hypot(t.x-forumTile.x,t.y-forumTile.y)<5&&t.estateId===undefined&&kept(t)){
    garden(t,x,y,z,lots.get(t.id).front*Math.PI/2);
   }else if(t.terrain==='grass'){
    if(inside?.[t.id]&&r>.74&&r<=.9)tree(x,z,.58+.23*noise(t.id,15),treeFor(look,noise(t.id,16),extraTrees));

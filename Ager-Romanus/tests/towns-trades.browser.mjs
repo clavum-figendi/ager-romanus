@@ -1,3 +1,4 @@
+import {townDrawn} from './browser-fixture-navigation.mjs';
 import { oldTown } from './helpers/free-page.mjs';
 import {openOffline} from './helpers/offline.mjs';
 // Towns & trades in the packaged game: a new campaign opts in, the trades group builds a kiln,
@@ -19,6 +20,7 @@ try {
   await page.waitForFunction(() => window.__AGER__?.snapshot().day === 0);
   let w = await page.evaluate(() => __AGER__.snapshot());
   assert.equal(w.options.settlementRevision, 'settlement-v6');
+  await townDrawn(page);
   // Build a potter's kiln through the Trades & crafts group, as a player would.
   await page.locator('[data-category="trades"]').click();
   assert.ok(await page.locator('#build-tray [data-tool="winepress"]').count(), 'trades group lists the presses');
