@@ -1,5 +1,17 @@
 # Ager Romanus · Changelog
 
+## 5.2.0 · Gladiators, knucklebones, flashing fingers
+
+Three more pastimes on the title page, under “Games and pastimes”. They have nothing to do with a campaign yet.
+
+* **Gladiators** (*munus gladiatorium*) at a funeral in the forum. Take a sword as Samnite, Gaul or Thracian: strike, hold for a heavy blow, raise the shield at the last moment, shove, and mind your breath. Or give the show: match six men in three pairs, and say what becomes of the beaten.
+* **Knucklebones** (*tali*) for coins, with the only money rules that survive: a dog or a six pays into the middle, Venus takes it all. At home at the Saturnalia, or in a back room, where there may be a knock at the door.
+* **Flashing fingers** (*digitis micare*): show a hand and call the sum of both. Better opponents read your habits. In the dark you have only each other’s word, and a lamp.
+* The page of pastimes now has two groups: before a crowd, and at a table. Everything is there in all seven languages.
+* Every rule says whether it is attested, inferred or invented. **Three pebbles** now says that Ovid, its only witness, wrote a generation after the Republic.
+* What somebody says across the table is translated as well; it was half in English.
+* On the web the code of the 3D scenes is fetched when one is opened, so the title page has less to load than in 5.1.
+
 ## 5.1.0 · Open for business
 
 Until now nobody in the town opened a shop unless you or the council built it, and without wine, oil and tiles on sale no house grew beyond the second of its four steps.

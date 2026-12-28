@@ -18,7 +18,7 @@ const seeded = seed => () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>
 const UP = 1.45;
 
 /** A square with its temple, colonnades and streets, for a town that has none to lend. */
-function paintedSquare(canvas, { seed, quality, place, play }) {
+export function paintedSquare(canvas, { seed, quality, place, play }) {
   const light = play ? { ...LIGHTS.forum, sun: [.55, .5, .66] } : LIGHTS.forum, stage = openStage(canvas, light, quality, place), { scene, ways, look, manner } = stage, cloths = CLOTHS[manner.culture], random = seeded(seed + 11);
   scene.fog.near = 60;
   // ── The square: laid slabs worn along the ways across it ──

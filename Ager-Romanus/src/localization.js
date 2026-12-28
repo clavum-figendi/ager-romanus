@@ -11,7 +11,7 @@ const articles = {
     di: { il: 'del', lo: 'dello', la: 'della', i: 'dei', gli: 'degli', le: 'delle', l: 'dell' }
   }
 };
-const word = /[a-zA-Z]+/g;
+const quotes = { fr: ['«\u00a0', '\u00a0»'], de: ['„', '“'] }, word = /[a-zA-Z]+/g;
 const sentenceEnd = /[.!?] [A-Z“]/;
 const names = new Set(Object.values(LATIN_NAMES));
 
@@ -140,6 +140,9 @@ export function translator(code, messages, useLatin = false) {
     if (reference) return reference[1] + inner(reference[2]);
     // Quotation marks and parentheses can belong to a template. Only strip
     // punctuation if no complete template, such as “{0}” waits …, matched.
+    // A remark standing alone is known without its quotation marks.
+    const said = s.match(/^“([^“”]+)”$/)?.[1], heard = said && inner(said);
+    if (said && heard !== said) { const [open, close] = quotes[code] ?? ['«', '»']; return open + heard + close; }
     const lead = s.match(/^[,.:;!?()“”•✓✕→+−]+\s*/);
     if (lead && !s.startsWith('(')) return lead[0] + inner(s.slice(lead[0].length));
     // Keep multi-sentence summaries together when embedded in a longer report.

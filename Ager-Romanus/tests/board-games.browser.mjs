@@ -27,10 +27,10 @@ const at = (page, q) => page.evaluate(q => { const { scene } = __AGER_BOARD__, r
 const steady = page => page.waitForFunction(() => { const c = __AGER_BOARD__.scene.camera.position, was = window.__eye; window.__eye = c.toArray(); return was && Math.hypot(...was.map((v, i) => v - window.__eye[i])) < 2e-4; }, null, { ...wait, polling: 400 });
 const inside = page => page.evaluate(() => [...document.querySelectorAll('.tabula button, .tabula .board-side, .stage-plan[open] button')].filter(b => b.offsetParent).map(b => b.getBoundingClientRect()).every(r => r.left >= -1 && r.right <= innerWidth + 1 && r.top >= -1));
 try {
-  // ── One submenu holds the race and the boards ──
+  // ── One submenu holds the race, the boards and the rest (pastimes.browser.mjs) ──
   {
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 } }), errors = listen(page); await page.goto(url); assert.equal(await page.locator('.welcome-actions #free-race').count(), 0); await page.locator('#pastimes').click();
-    assert.deepEqual(await page.locator('[data-pastime]').evaluateAll(bs => bs.map(b => b.dataset.pastime)), ['race', 'latrunculi', 'scripta', 'lapilli']); assert.ok(await page.locator('.pastime img').evaluateAll(is => is.every(i => i.naturalWidth > 600)), 'each with its picture');
+    assert.deepEqual(await page.locator('[data-pastime]').evaluateAll(bs => bs.map(b => b.dataset.pastime)), ['race', 'munus', 'latrunculi', 'scripta', 'lapilli', 'tali', 'micare']); assert.ok(await page.locator('.pastime img').evaluateAll(is => is.every(i => i.naturalWidth > 600)), 'each with its picture');
     for (const id of ['race', 'scripta']) { await page.locator(`[data-pastime="${id}"]`).click(); await page.locator('.stage-plan [data-back]').click(); await page.locator('.pastimes').waitFor(); } await page.locator('.pastimes [data-x]').click(); assert.equal(await page.locator('dialog[open]').count(), 0); assert.deepEqual(errors, []); await page.close();
   }
   // ── Three pebbles with the mouse, by touching and by dragging; then to the end, and again ──

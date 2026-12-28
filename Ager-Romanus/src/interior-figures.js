@@ -11,7 +11,7 @@ import * as THREE from 'three';
 import { faceMap, sheetMap } from './portrait-mesh.js';
 import { STREET_MEDIA } from './street-media.js';
 import { blink } from './stage/face-mesh.js';
-import { Poses, bodyMaterial, troop } from './stage/sculpt.js';
+import { Poses, bodyMaterial, troop, without } from './stage/sculpt.js';
 import { HEADS, PAINTED_HAIR, complexion, faceDyes, hairDyes, onStreetSheet } from './stage/heads.js';
 import { COVERED, streetShape } from './stage/street-shapes.js';
 import { bodyRig, CLIPS } from './stage/creatures.js';
@@ -72,15 +72,16 @@ export function createFigures(scene, seed = 0, world = null, fine = true) {
   const shapeOf = (key, make) => { if (!shapes.has(key)) shapes.set(key, keep(make())); return shapes.get(key); }, silent = o => { o.raycast = () => {}; return o; };
 
   function build(p) {
-    const { kind, wear, faceTone, head: name, height, phase } = figureStyle(seed, manner, p), seated = p.pose === 'sit', dressed = `${kind}+`;
-    const root = new THREE.Group(), row = free.pop() ?? 0, still = new THREE.Matrix4(), body = silent(troop(shapeOf(dressed, () => streetShape(dressed, fine)), cloth, 1));
+    const { kind, wear, faceTone, head: name, height, phase } = figureStyle(seed, manner, p), seated = p.pose === 'sit', dressed = `${kind}+`, whole = () => streetShape(dressed, fine);
+    const root = new THREE.Group(), row = free.pop() ?? 0, still = new THREE.Matrix4(), body = silent(troop(p.arm ? shapeOf(dressed + '/arm', () => without(whole(), 6)) : shapeOf(dressed, whole), cloth, 1));
     // Each has a head of his own, for his eyes close when they will.
     const head = silent(troop(streetShape(`face ${name}`, fine), onStreetSheet(name) ? streetFace : face, 1)), hair = COVERED.has(kind) ? null : silent(troop(streetShape(`hair ${name}`, fine), cloth, 1));
     for (const o of hair ? [body, head, hair] : [body, head]) { keep(o.geometry); o.setMatrixAt(0, still); o.userData.rows.setX(0, row); root.add(o); }
     body.userData.dress(0, ...wear); head.userData.dress(0, ...faceDyes(name, wear, faceTone)); hair?.userData.dress(0, ...hairDyes(name, wear));
     // A plain post stands for the figure where the pointer looks for it.
     const mark = new THREE.Mesh(shapeOf('mark' + seated, () => new THREE.CylinderGeometry(.24, .27, seated ? 1.3 : 1.72, 8).translate(0, seated ? .65 : .86, 0)), cloth.material); mark.visible = false; root.add(mark);
-    let tool = null;
+    // `arm` makes a finer right forearm and hand to put in the place of the plain one; `moves` are poses of the figure's own.
+    let tool = null; if (p.arm) { tool = silent(p.arm(wear[3])); tool.matrixAutoUpdate = false; root.add(tool); }
     if (Object.hasOwn(TOOLS, p.act)) {
       const [long, thick, hue, along] = TOOLS[p.act]; tool = new THREE.Mesh(keep(new THREE.CylinderGeometry(thick, thick * .8, long, 7)), keep(new THREE.MeshStandardMaterial({ color: hue, roughness: .8 }))); tool.matrixAutoUpdate = false; tool.castShadow = true;
       if (p.act === 'work') { const block = new THREE.Mesh(keep(new THREE.CylinderGeometry(.035, .035, .1, 9).rotateZ(PI / 2)), tool.material); block.position.y = .16; tool.add(block); }
@@ -92,9 +93,9 @@ export function createFigures(scene, seed = 0, world = null, fine = true) {
   }
 
   function pose(f, t, eye) {
-    const p = f.person, u = t + f.phase, walking = !!f.leaving, idle = walking || !Object.hasOwn(ACTS, p.act);
+    const p = f.person, u = t + f.phase, walking = !!f.leaving, act = p.moves ?? (Object.hasOwn(ACTS, p.act) ? ACTS[p.act] : null), idle = walking || !act;
     blink(f.head.geometry, max(0, 1 - Math.abs(u % 4.7 - 2.3) / .1));
-    const drawn = walking ? CLIPS.walk(u * 1.18 % 1) : { ...CLIPS[f.seated ? 'sit' : p.dress === 'toga' ? 'listen' : 'stand'](u * .11 % 1), ...(idle ? {} : ACTS[p.act](u)) };
+    const drawn = walking ? CLIPS.walk(u * 1.18 % 1) : { ...CLIPS[f.seated ? 'sit' : p.dress === 'toga' ? 'listen' : 'stand'](u * .11 % 1), ...(idle ? {} : act(u)) };
     if (f.seated && !walking) for (const k of ['move', 7, 8, 9, 10]) drawn[k] = SEAT[k];
     // The head: to the visitor when one is near and can be seen without turning round, else to the work.
     let want = .25 * sin(u * .31) * (idle ? 1 : .3), tilt = drawn[2]?.[0] ?? 0;

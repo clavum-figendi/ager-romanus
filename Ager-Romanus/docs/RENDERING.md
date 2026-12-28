@@ -23,7 +23,7 @@ The town, its country and the street are one scene, in parcels, seen through one
 
 ## People
 
-`guise.js` says how a person looks, `stage/heads.js` what that means for hair, skin and dress. Street, rooms, scenes and portraits all ask there, so that a man at your door is the man on the street. `stage/sculpt.js`, `stage/tailor.js` and `stage/face-mesh.js` give the shapes, in Rust; `stage/street-shapes.js` keeps them for all who draw them. Figures on the street share instanced draws (`scene-figures.js`).
+`guise.js` says how a person looks, `stage/heads.js` what that means for hair, skin and dress. Street, rooms, scenes and portraits all ask there, so that a man at your door is the man on the street. `stage/sculpt.js`, `stage/tailor.js` and `stage/face-mesh.js` give the shapes, in Rust; `stage/street-shapes.js` keeps them for all who draw them. What is small, a hand or a knucklebone, gives `sculpt` a shorter `reach` for its shading; `carve` takes off forms that are no waves. `stage/fighters.js` moves two armed men by where hands, feet and blade have to be, not joint by joint. Figures on the street share instanced draws (`scene-figures.js`).
 
 `world-matters.js` puts whoever waits for an answer where the matter is. `coram.js` and `stage/coram-scene.js` turn a matter into a scene: a set, a speaker, beats of text, answers with their price.
 

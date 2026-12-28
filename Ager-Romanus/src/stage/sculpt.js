@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { streetCore } from '../street-core.js';
 
-/** A limb: from a to b, thick ra to rb. `dye` is [colour, slot]; slots 1 to 3 take the colours of the person wearing them. */
+/** A limb: from a to b, thick ra to rb. `dye` is [colour, slot]; slots 1 to 4 take the colours of the person wearing them, 5 is metal where armour is drawn. */
 export const limb = (a, b, ra, rb, bone, dye, more) => ({ a, b: [b[0] - a[0], b[1] - a[1], b[2] - a[2]], ra, rb, bone, dye, k: .05, ...more });
 /** A mass: an egg of half-axes r about c. */
 export const mass = (c, r, bone, dye, more) => ({ c, r, bone, dye, k: .05, ...more });
@@ -17,22 +17,27 @@ export const ripple = (deep, waves, from = 1e9) => ({ ripples: [{ deep, from, wa
 export const cutaway = (from, gain) => ({ ripples: [], lean: [gain, from] });
 export const folds = (...list) => ({ ripples: list.flatMap(f => f.ripples), lean: list.find(f => f.lean)?.lean });
 
-const colour = new THREE.Color(), PLAIN = { ripples: [] }, MASS = 21, RIPPLE = 3, WAVE = 5;
+const colour = new THREE.Color(), PLAIN = { ripples: [] }, MASS = 21, RIPPLE = 3, WAVE = 5, HOLLOW = .09;
 /** Indices in the smallest numbers that hold them. */
 const indexed = (list, vertices) => new THREE.BufferAttribute(vertices > 65535 ? Uint32Array.from(list) : Uint16Array.from(list), 1);
-/** The skin of the masses, on a grid of the given cell. */
-export function sculpt(clay, cell) {
-  const core = streetCore(), words = clay.reduce((n, { fold = PLAIN }) => fold.ripples.reduce((n, r) => n + RIPPLE + WAVE * r.waves.length, n + MASS), 0);
+/**
+ * The skin of the masses, on a grid of the given cell, shaded where others stand within `reach`. The engine shades within HOLLOW: what is small,
+ * a hand or a bone, is modelled as much larger as its reach is shorter, and made small again.
+ */
+export function sculpt(clay, cell, reach = HOLLOW) {
+  const big = HOLLOW / reach, to = v => v.map(x => x * big), core = streetCore(), words = clay.reduce((n, { fold = PLAIN }) => fold.ripples.reduce((n, r) => n + RIPPLE + WAVE * r.waves.length, n + MASS), 0);
   // Making room may move the memory: ask for the place first.
   const place = core.clay_input(words), input = new Float32Array(core.memory.buffer, place, words); let at = 0;
   for (const m of clay) {
-    const { ripples, lean = [0, 0] } = m.fold ?? PLAIN; colour.set(m.dye[0]);
-    input.set(m.r ? [1, ...m.c, ...m.r, 0, 0] : [0, ...m.a, ...m.b, m.ra, m.rb], at);
-    input.set([m.r ? 1 : m.flat ?? 1, m.hem ?? -1e9, m.k, ...lean, m.bone, colour.r, colour.g, colour.b, m.dye[1] ?? 0, .2, ripples.length], at + 9); at += MASS;
-    for (const { deep, from, waves } of ripples) { input.set([deep, from, waves.length], at); at += RIPPLE; for (const w of waves) { input.set(w, at); at += WAVE; } }
+    const { ripples, lean: [gain, edge] = [0, 0] } = m.fold ?? PLAIN; colour.set(m.dye[0]);
+    input.set(m.r ? [1, ...to([...m.c, ...m.r]), 0, 0] : [0, ...to([...m.a, ...m.b, m.ra, m.rb])], at);
+    input.set([m.r ? 1 : m.flat ?? 1, (m.hem ?? -1e9) * big, m.k * big, gain, edge * big, m.bone, colour.r, colour.g, colour.b, m.dye[1] ?? 0, .2, ripples.length], at + 9); at += MASS;
+    for (const { deep, from, waves } of ripples) { input.set([deep * big, from * big, waves.length], at); at += RIPPLE; for (const [x, y, z, round, phase] of waves) { input.set([x / big, y / big, z / big, round, phase], at); at += WAVE; } }
   }
-  const count = core.clay(clay.length, cell), read = (part, size) => new Float32Array(core.memory.buffer, core.clay_part(part), count * size).slice();
-  return geometry(read(0, 3), read(1, 3), read(2, 4), read(3, 3), indexed(new Uint32Array(core.memory.buffer, core.clay_faces(), core.clay_corners()), count));
+  const count = core.clay(clay.length, cell * big), read = (part, size) => new Float32Array(core.memory.buffer, core.clay_part(part), count * size).slice();
+  // The pull of the second bone fades with the distance, and that was `big` times as long.
+  const skin = read(0, 3), tie = read(3, 3); if (big !== 1) { for (let i = 0; i < skin.length; i++) skin[i] /= big; for (let i = 2; i < tie.length; i += 3) tie[i] = .5 * (2 * tie[i]) ** (1 / big); }
+  return geometry(skin, read(1, 3), read(2, 4), tie, indexed(new Uint32Array(core.memory.buffer, core.clay_faces(), core.clay_corners()), count));
 }
 function geometry(position, normal, dye, tie, index) {
   const g = new THREE.BufferGeometry();
@@ -61,22 +66,38 @@ export function weld(...pieces) {
   for (const p of pieces) p.dispose();
   return g;
 }
+/** Takes off the skin what `cut` says at each place, inwards: fine forms that are no waves. */
+export function carve(shape, cut) {
+  const { position: p, normal: n } = shape.attributes;
+  for (let i = 0; i < p.count; i++) {
+    const at = [p.getX(i), p.getY(i), p.getZ(i)], out = [n.getX(i), n.getY(i), n.getZ(i)]; let d = 0;
+    for (let k = 0; k < 3; k++) d = cut(...at.map((v, j) => v - out[j] * d));
+    p.setXYZ(i, ...at.map((v, j) => v - out[j] * d));
+  }
+  shape.computeVertexNormals(); return shape;
+}
+/** The same shape without what hangs on one bone, for something finer to take its place. */
+export function without(shape, bone) {
+  const g = new THREE.BufferGeometry(), { array } = shape.index, tie = shape.attributes.tie, index = []; for (const [name, a] of Object.entries(shape.attributes)) g.setAttribute(name, a);
+  for (let i = 0; i < array.length; i += 3) if (tie.getX(array[i]) !== bone || tie.getX(array[i + 1]) !== bone || tie.getX(array[i + 2]) !== bone) index.push(array[i], array[i + 1], array[i + 2]); g.setIndex(index); return g;
+}
 export const placed = (x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) =>
   new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(sx, sy, sz));
 
-/** Bones: [parent, pivot, spread]. Arms are modelled held away from the body by `spread` and let down again here. A pose is { move: [x, y, z], bone: [rx, ry, rz] ... } by bone number. */
+const STILL = [0, 0, 0];
+/** Bones: [parent, pivot, spread]. Arms are modelled held away from the body by `spread` and let down again here. A pose is { move: [x, y, z], bone: [rx, ry, rz] ... } by bone number; a turn may also be a quaternion, and `fixed` puts a bone somewhere whatever its parent does. */
 export class Rig {
   constructor(bones) { this.bones = bones; this.at = bones.map(() => new THREE.Matrix4()); this.turn = new THREE.Matrix4(); this.euler = new THREE.Euler(); this.back = new THREE.Matrix4(); }
   /** Writes a pose as three rows a bone into `out` from `offset`. */
   write(pose, out, offset) {
     this.bones.forEach(([parent, [x, y, z], spread = 0], i) => {
-      const m = this.at[i], r = pose[i] ?? [0, 0, 0], held = i ? this.bones[parent][2] ?? 0 : 0;
-      m.makeRotationFromEuler(this.euler.set(...r));
+      const m = this.at[i], r = pose[i] ?? STILL, held = i ? this.bones[parent][2] ?? 0 : 0;
+      if (r.isQuaternion) m.makeRotationFromQuaternion(r); else m.makeRotationFromEuler(this.euler.set(...r));
       if (spread) m.multiply(this.turn.makeRotationZ(-spread));
       if (held) m.premultiply(this.turn.makeRotationZ(held));
       m.setPosition(x + (i ? 0 : pose.move?.[0] ?? 0), y + (i ? 0 : pose.move?.[1] ?? 0), z + (i ? 0 : pose.move?.[2] ?? 0));
       m.multiply(this.back.makeTranslation(-x, -y, -z));
-      if (i) m.premultiply(this.at[parent]);
+      if (pose.fixed?.[i]) m.copy(pose.fixed[i]); else if (i) m.premultiply(this.at[parent]);
       const e = m.elements;
       for (let row = 0; row < 3; row++) for (let c = 0; c < 4; c++) out[offset + (i * 3 + row) * 4 + c] = e[c * 4 + row];
     });
@@ -108,7 +129,7 @@ mat4 posed(){
 }
 `;
 /** A standard material whose vertices follow the poses, and its twin for shadows. */
-export function bodyMaterial(poses, { map = null, roughness = .82, cloth = true, street = false } = {}) {
+export function bodyMaterial(poses, { map = null, roughness = .82, cloth = true, street = false, armour = false } = {}) {
   const uniforms = { poses: { value: poses.texture } };
   const portrait=street&&!!map;
   const extra=portrait ? 'varying vec3 vThroat, vScalp;\n' : street && cloth ? 'varying float vStyle;\n' : '';
@@ -120,7 +141,7 @@ export function bodyMaterial(poses, { map = null, roughness = .82, cloth = true,
     shader.vertexShader = extra + skinning + shader.vertexShader
       .replace('#include <beginnormal_vertex>', 'mat4 limbs=posed();vec3 objectNormal=mat3(limbs)*normal;')
       .replace('#include <begin_vertex>', `vec3 transformed=(${limbs}*vec4(position,1.)).xyz;
-       vRest=position;${detail}vec3 wear=dye.a<.5?vec3(1.):dye.a<1.5?wearA:dye.a<2.5?wearB:dye.a<3.5?wearC:wearD;vDye=vec4(dye.rgb*wear,dye.a);`);
+       vRest=position;${detail}vec3 wear=dye.a<.5?vec3(1.):dye.a<1.5?wearA:dye.a<2.5?wearB:dye.a<3.5?wearC:${armour ? 'dye.a>4.5?vec3(1.):' : ''}wearD;vDye=vec4(dye.rgb*wear,dye.a);`);
   };
   const material = new THREE.MeshStandardMaterial({ map, roughness, metalness: 0 });
   material.onBeforeCompile = shader => {
@@ -137,6 +158,8 @@ export function bodyMaterial(poses, { map = null, roughness = .82, cloth = true,
         bare*=mix(vec3(1.),vec3(1.09,.87,.79),ear);
         diffuseColor.rgb=mix(diffuseColor.rgb,bare,skinMask)*(1.-.17*chin);
        ` : ''}`)
+      // Whatever is dyed in the fifth slot is metal, and skin at work shines a little.
+      .replace('#include <roughnessmap_fragment>', armour ? 'float metal=step(4.5,vDye.a),roughnessFactor=mix(mix(roughness,.56,step(3.5,vDye.a)),.3,metal);' : '#include <roughnessmap_fragment>').replace('#include <metalnessmap_fragment>', armour ? 'float metalnessFactor=metal*.88;' : '#include <metalnessmap_fragment>')
       .replace('#include <normal_fragment_maps>', cloth ? `#include <normal_fragment_maps>
        if(vDye.a>.5&&vDye.a<2.5){
         // Folds hang from the shoulder and the belt; near the eye the weave shows.
@@ -197,7 +220,7 @@ export function bodyMaterial(poses, { map = null, roughness = .82, cloth = true,
        }` : ''}` : '#include <normal_fragment_maps>');
   };
   // Skins with and without cloth differ only by what this function closes over: tell their programs apart.
-  material.customProgramCacheKey = () => `body/${cloth}/${street}`;
+  material.customProgramCacheKey = () => `body/${cloth}/${street}/${armour}`;
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   depth.onBeforeCompile = shader => pose(shader, 'posed()');
   return { material, depth };
