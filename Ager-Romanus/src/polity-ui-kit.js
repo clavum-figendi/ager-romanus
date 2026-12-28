@@ -3,7 +3,7 @@
 import { tally } from './number-words.js';
 import { escapeHTML as e, number as n, dateLabel } from './view.js';
 import { validateCommand } from './sim.js';
-import { personOf, sourceOf, titleOf } from './polity/state.js';
+import { personOf, sourceOf, theTitle, titleOf } from './polity/state.js';
 
 const LABEL = Object.freeze({ attested: ['Attested', 'A source says so for this town and time'], partly: ['Attested in part', 'A source says so for this town and time, but not all of it'], inferred: ['Inferred', 'Worked out from other towns or later sources'], invented: ['Invented', 'Made up for the game'] });
 /** The sign itself, a disc as full as the thing is certain. Drawn, because every machine has these characters in another size. */
@@ -29,7 +29,7 @@ export function order(w, command, label, { kind = 'secondary', hint = '' } = {})
   return `<span class="pl-do"><button type="button" class="${kind}" data-order="${e(JSON.stringify(command))}" ${r.ok ? '' : `aria-disabled="true" data-refused="${e(r.message ?? r.code)}"`}>${label}</button>${!r.ok ? `<small class="pl-why">${line(`refusal:${r.code}`, e(r.message ?? r.code))}</small>` : hint ? `<small>${hint}</small>` : ''}</span>`;
 }
 export const person = (w, id) => { const p = personOf(w, id); return p ? `<button type="button" class="pl-name" data-face="${e(id)}">${e(p.name)}</button>` : e(titleOf(w, id)); };
-export const owner = (w, id) => personOf(w, id) ? person(w, id) : e(titleOf(w, id));
+export const owner = (w, id) => personOf(w, id) ? person(w, id) : e(theTitle(w, id));
 export const section = (title, body, note = '') => `<section class="pl-block"><h3>${title}</h3>${note ? `<p class="fine-print">${note}</p>` : ''}${body}</section>`;
 /** A heading under which the rest of a page is folded away until it is wanted. */
 export const fold = (title, body, note = '', open = false) => `<details class="pl-block pl-fold"${open ? ' open' : ''}><summary><h3>${title}</h3></summary>${note ? `<p class="fine-print">${note}</p>` : ''}${body}</details>`;

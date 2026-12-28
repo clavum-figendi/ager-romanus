@@ -3,6 +3,7 @@
 // his office down, somebody can bring him before judges. That magistrates answered for public money after their year is
 // attested in the charters (Tarentum, Urso). A private man could summon an aedile or a quaestor in his very year, but nobody
 // who had imperium (Varro in Gellius 13.13); that this held in a town is inferred. The sums, days and odds are the game's.
+import { lower } from '../kernel.js';
 import { tally } from '../number-words.js';
 import { HOUSE, YEAR, affairs, councillors, fit, holdersOf, inTown, isOffice, personOf, rights, titleOf, you, yourOffices } from './state.js';
 import { changeTie, tie } from './people.js';
@@ -37,18 +38,18 @@ export const BOLD_ORDER = Object.freeze({
   run(w, c, ctx) {
     const g = w.constitution, p = PURPOSES[c.purpose], me = personOf(w, you(w)), veto = vetoer(w, c.purpose), needed = p.need(w) >= 12;
     if (veto) {
-      because(w, `you tried to act alone: ${p.name.toLowerCase()}`, () => { changeTie(veto, HOUSE, -8); me.standing = fit(me.standing - 4, 0, 100); });
+      because(w, `you tried to act alone: ${lower(p.name)}`, () => { changeTie(veto, HOUSE, -8); me.standing = fit(me.standing - 4, 0, 100); });
       (g.bold ??= []).push({ day: w.day, purpose: c.purpose, budget: 0, decree: null, answered: true }); trim(g);
       record(w, { title: p.name, did: 'You act without asking, and are stopped', who: veto.id, said: `${veto.name} has come into the forum with his toga pulled tight. “I forbid it,” he says, and gives no reason, because he need not.` }); ctx.report('politics', `${veto.name} forbids it`, `${p.name}: you had not asked anybody. The clerk puts the key back on its nail.`, 'significant'); return;
     }
     const d = { id: g.nextDecree++, caseId: null, affair: p.affair, proposer: me.id, decidedBy: [yourOffices(w)[0]], terms: { purpose: c.purpose, place: null, limit: p.grain, used: 0 }, budget: p.budget, spent: 0, until: w.day + p.days, closed: false, fund: 'public', rebate: p.affair === 'works' ? 1 : 0 };
     g.decrees.push(d); while (g.decrees.length > 64) { const i = g.decrees.findIndex(x => x.closed); g.decrees.splice(i < 0 ? 0 : i, 1); }
     (g.bold ??= []).push({ day: w.day, purpose: c.purpose, budget: p.budget, decree: d.id, answered: false }); trim(g);
-    because(w, `you did it without asking the council: ${p.name.toLowerCase()}`, () => { me.standing = fit(me.standing + (needed ? 4 : -2), 0, 100); for (const x of w.people) if (x.household !== HOUSE) { const wants = p.wanted[x.interest] ?? 0, n = Math.trunc(wants / 3) - (x.roles.includes('council') ? wants > 8 ? 3 : 7 : 0); if (n) changeTie(x, HOUSE, n); } });
+    because(w, `you did it without asking the council: ${lower(p.name)}`, () => { me.standing = fit(me.standing + (needed ? 4 : -2), 0, 100); for (const x of w.people) if (x.household !== HOUSE) { const wants = p.wanted[x.interest] ?? 0, n = Math.trunc(wants / 3) - (x.roles.includes('council') ? wants > 8 ? 3 : 7 : 0); if (n) changeTie(x, HOUSE, n); } });
     deed(w, `${p.name}: you did it on your own word, and asked nobody.`, needed, 6 + p.budget / 60);
     const loud = councillors(w).filter(x => x.id !== me.id && x.household !== HOUSE && inTown(w, x.id)).sort((a, b) => (p.wanted[a.interest] ?? 0) - (p.wanted[b.interest] ?? 0) || a.id.localeCompare(b.id))[0];
     record(w, { title: p.name, did: 'You act on your own word', who: loud?.id ?? null, teller: !loud, said: `${needed ? 'By evening the men are at work, and people stop to watch.' : 'The clerk counts out the money and asks twice whose name he should write.'} ${loud ? `“A good thing, perhaps,” says ${loud.name}. “I look forward to the day when he explains to us who voted for it.”` : ''}` });
-    ctx.report('politics', `On your own word: ${p.name.toLowerCase()}`, `${tally(p.budget, 'coins')} may be drawn from the chest. Nobody has voted it. ${shielded(w) ? 'Nobody summons a man with your powers. Afterwards somebody will.' : 'A man in your place can be summoned any day.'}`, 'significant');
+    ctx.report('politics', `On your own word: ${lower(p.name)}`, `${tally(p.budget, 'coins')} may be drawn from the chest. Nobody has voted it. ${shielded(w) ? 'Nobody summons a man with your powers. Afterwards somebody will.' : 'A man in your place can be summoned any day.'}`, 'significant');
   }
 });
 const trim = g => { while (g.bold.length > 12) g.bold.splice(0, 1); };
@@ -57,7 +58,7 @@ export const unanswered = open;
 /** When you can be summoned, or when they have waited long enough, whoever likes you least reads out the sums. */
 export function boldDay(w, ctx) {
   const due = open(w); if (!due.length || w.desk.cases.some(c => c.kind === 'charge' && c.state !== 'settled')) return; const age = w.day - due[0].day, free = !shielded(w); if (age < SOONEST || !free && age < LATEST) return;
-  const sum = due.reduce((n, b) => n + b.budget, 0), what = due.map(b => PURPOSES[b.purpose].name.toLowerCase()), accuser = councillors(w).filter(p => p.id !== you(w) && p.household !== HOUSE && inTown(w, p.id)).sort((a, b) => tie(a, HOUSE) - tie(b, HOUSE) || a.id.localeCompare(b.id))[0]; for (const b of due) b.answered = true;
+  const sum = due.reduce((n, b) => n + b.budget, 0), what = due.map(b => lower(PURPOSES[b.purpose].name)), accuser = councillors(w).filter(p => p.id !== you(w) && p.household !== HOUSE && inTown(w, p.id)).sort((a, b) => tie(a, HOUSE) - tie(b, HOUSE) || a.id.localeCompare(b.id))[0]; for (const b of due) b.answered = true;
   if (!accuser || tie(accuser, HOUSE) > FORGIVES) { ctx.report('politics', 'Nobody asks', `The tablets for ${what[0]} were read out in the council. There was a silence. Then somebody asked about the weather.`, 'significant'); return; }
   ctx.open('charge', { cause: `${tally(sum, 'coins')} spent on ${what.slice(0, 2).join(' and ')} that nobody had voted`, accuser: accuser.id, sum, served: due.some(b => PURPOSES[b.purpose].need(w) >= 8) || w.day - due[0].day < YEAR && due.length === 1 });
 }

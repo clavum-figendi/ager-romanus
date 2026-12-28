@@ -2,13 +2,16 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { startCampaign } from '../tools/start-campaign.mjs'; import { openings } from './helpers/openings.mjs';
 import { advance, command, loadWorld, saveWorld, stateHash, validateCommand } from '../src/sim.js';
-import { SETS, beatsOf, bench, bystanders, sceneOf, setFor, waiting } from '../src/coram.js';
+import { SETS, beatsOf, bench, bystanders, sceneOf, setFor } from '../src/coram.js';
 import { MATTERS } from '../src/polity/matters.js'; import { openCases } from '../src/polity/desk.js'; import { HOUSE, personOf, you, yourOffices } from '../src/polity/state.js'; import { tie } from '../src/polity/people.js';
 import { boldIssue, unanswered } from '../src/polity/boldness.js'; import { ROUNDS, SEATS, count, free, panel, weighed } from '../src/polity/iudicium.js';
 
 test('text falls into beats without losing a word', () => {
   for (const text of ['He has come before light. The boy is twelve.', '“You could have said it quietly,” says he, and goes. Nobody answers.', 'A gate. “I forbid it,” he says. “Go home.” They go.', 'One loaf in twelve has never come into this house']) assert.equal(beatsOf(text).map(b => b.text).join(' ').replace(/\s+/g, ' '), text);
   assert.ok(beatsOf('He waits. “Give me back the ox, or the price of the ox.” Nobody speaks.').some(b => b.voice)); assert.ok(beatsOf('The word “no” is one you know.').every(b => !b.voice));
+  // The same in the marks of other languages, and no sentence ends at a short form.
+  for (const [text, voices] of [['Il compte. « Rentrez chez vous ! » Ils partent. « Je l’interdis », dit-il.', 2], ['Er wartet. „Geh heim“, sagt er. „Und komm nicht wieder.“ Keiner spricht.', 2], ['Espera. «Devuélveme el buey.» Nadie habla.', 1], ['Fondée en 197 av. J.-C. par le consul. Elle tient.', 0]]) { const beats = beatsOf(text); assert.equal(beats.map(b => b.text).join(' '), text); assert.equal(beats.filter(b => b.voice).length, voices, text); }
+  const long = `${'Un mot après l’autre, et la ligne est pleine. '.repeat(4)}Fondée en 197 av. J.-C. par le consul, elle tient encore debout.`; assert.ok(beatsOf(long).length > 1 && beatsOf(long).every(b => !/av\.$/.test(b.text)));
 });
 test('every place a matter names has a set', () => { for (const [kind, m] of Object.entries(MATTERS)) for (const s of m.steps ?? [m]) assert.ok(SETS.includes(setFor(s.place ?? m.place ?? '')), kind); assert.equal(setFor('Your door'), 'atrium'); assert.equal(setFor('The landing'), 'shore'); assert.equal(setFor('The council house'), 'curia'); assert.equal(setFor('The river gate'), 'shore'); });
 test('every opening and its first season can be played as scenes, and looking changes nothing', () => {

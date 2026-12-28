@@ -3,7 +3,7 @@
 // swaps plots and stands witness. A man without office calls people to his table and writes letters. Each of these pleases
 // somebody and lets somebody else wait, and they remember it. The keeping of money is inferred from quaestors at Firmum and
 // Rome; the forms that it takes here, and all the rest, are invented.
-import { roll } from '../kernel.js';
+import { lower, roll } from '../kernel.js';
 import { HOUSE, affairs, councillors, fit, inTown, nameOf, personOf, phaseOf, recordOf, you, yourOffices } from './state.js';
 import { changeTie, feeling, tie } from './people.js';
 import { pleads } from './petitions.js';
@@ -66,7 +66,7 @@ export const ALONE_ORDER = Object.freeze({
   },
   run(w, c, ctx) {
     const a = ACTS[c.act], x = people(c.act) || !c.which ? c.which || null : personOf(w, c.which), label = a.label(typeof x === 'string' ? null : x, w, x).split(' · ')[0]; w.constitution.alone[a.group ?? c.act] = w.day; if (a.coins) ctx.pay(w, a.coins);
-    const [p, said] = because(w, `you settled it by yourself: ${a.title.toLowerCase()}`, () => a.run(w, x, ctx)); record(w, { title: a.title, did: label, who: p?.id ?? null, said }); ctx.report('politics', a.title, `${label}. ${p && !said.includes(p.name) ? `${nameOf(w, p.id)}: ` : ''}${said}`);
+    const [p, said] = because(w, `you settled it by yourself: ${lower(a.title)}`, () => a.run(w, x, ctx)); record(w, { title: a.title, did: label, who: p?.id ?? null, said }); ctx.report('politics', a.title, `${label}. ${p && !said.includes(p.name) ? `${nameOf(w, p.id)}: ` : ''}${said}`);
   },
 });
 export function validateAlone(w, must, record_, int) { const a = w.constitution.alone; must(!!a && Object.entries(a).every(([k, d]) => (Object.hasOwn(ACTS, k) || k === 'debt') && int(d, 0, w.day)) && phaseOf(w).name.length > 0, 'what you settled alone'); }

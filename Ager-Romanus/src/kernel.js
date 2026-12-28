@@ -164,6 +164,8 @@ export function roll(world,system,id,limit){
 export const dice=(world,system,id,limit)=>roll(world,system+'/'+world.options.scenario,id,limit);
 /** The same words with a capital at the head. */
 export const upper=s=>s.replace(/^./,x=>x.toUpperCase());
+/** Its first letter small, for a name inside a sentence: “ask Rome to send the next families”. */
+export const lower=s=>s.replace(/^./,x=>x.toLowerCase());
 /** Things in a row, in a sentence: one, two and three. */
 export const listed=(xs,or='and')=>xs.length<2?xs.join(''):`${xs.slice(0,-1).join(', ')} ${or} ${xs.at(-1)}`;
 /** A number with its noun, one or many. */

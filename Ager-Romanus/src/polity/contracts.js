@@ -3,7 +3,7 @@
 // their figures are invented. The same steps serve every magistrate.
 import { tally } from '../number-words.js';
 import { approve } from '../inscriptions.js';
-import { roll } from '../kernel.js';
+import { lower, roll } from '../kernel.js';
 import { dayText } from '../civil-calendar.js';
 import { getBuildings } from '../content.js';
 import {touchHousing, touchBuilt } from '../built.js';
@@ -19,7 +19,7 @@ const works = w => w.constitution.contracts;
 export const contractOf = (w, id) => works(w).find(x => x.id === id) ?? null;
 const running = x => !['done', 'void'].includes(x.state);
 export const openContracts = w => works(w).filter(running);
-const thing = (w, x) => getBuildings(w)[x.building].name.toLowerCase();
+const thing = (w, x) => lower(getBuildings(w)[x.building].name);
 /** An army builds with its own hands, and a street is laid by the men who owe the town their days. */
 export function contractable(w, c, decree) {
   const d = c.type === 'build' && getBuildings(w)[c.building];

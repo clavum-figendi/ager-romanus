@@ -1,5 +1,23 @@
 # Ager Romanus · Changelog
 
+## 5.0.1 · Clear maps
+
+**On the map**
+
+* Nothing lies over anything else, on a desk, on a tablet and on a phone either way up: field names, faces, reports, works and the key of a lens step aside for one another.
+* On a phone on its side the works lie in rows, and the card of a parcel stands beside the map.
+* Whoever waits also stands in the drawn town, for machines without a graphics chip, and a painting of the place stands behind him when he speaks. A face keeps its place under the pointer.
+* Faces and field names of the town no longer stay over the map of the region.
+
+**Put right**
+
+* What people say to you in a scene, and your speeches from the platform, came out word by word in every language but English. They are now translated as whole sentences.
+* The strip of accounts, the rail and the map switch are as wide as their words in every language.
+* A page could fail with “Something here could not be drawn” while a number was being typed in it.
+* “It is for the council”, “among the decurions”, “ask Rome to send settlers”, “priest of Vulcan”: titles and names keep their articles and capitals.
+* An entry of the chronicle says in words how firmly it is known.
+* The page on the web is an eighth smaller to load before its script.
+
 ## 5.0.0 · One country, face to face
 
 Eight lines of work become one game: the measured country, scenes with people, a day in town, private bargains, board games, life in the street, a new way to choose a life, and six more languages.

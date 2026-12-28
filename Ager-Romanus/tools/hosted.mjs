@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import { build, transform } from 'esbuild';
-import { assembleHTML } from './build.mjs';
+import { assembleHTML, leanStyles } from './build.mjs';
 import { backgroundScript, leanMedia, MEDIA_SOURCES } from './lean-media.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url)), LEAST = 6000;
@@ -56,7 +56,7 @@ export async function buildHosted(into = resolve(ROOT, '..')) {
   const shapes = await backgroundScript(ROOT, 'stage/shape-worker'), sculpt = name(shapes, 'js').replace(/bin$/, 'js'); files.set(sculpt, shapes);
   let css = sheet; for (const [, path] of sheet.matchAll(/url\(["']?(assets\/[\w./-]+)["']?\)/g)) { const bytes = await readFile(resolve(ROOT, path)), file = name(bytes, path.endsWith('.woff2') ? 'font/woff2' : `image/${path.split('.').at(-1)}`); files.set(file, bytes); css = css.replaceAll(path, `play/${file}`); }
   const head = (await transform(newest.replace('BUILD', app.slice(0, 16)), { minify: true, target: 'es2022' })).code.trim(); files.set('version.json', Buffer.from(JSON.stringify({ version, build: app.slice(0, 16) }) + '\n'));
-  const page = assembleHTML(html.replace(/<html/, `<html data-background="play/${background}" data-sculpt="play/${sculpt}"`).replace('</title>', () => `</title>\n<script>${head}</script>`), `${css}${BAR}`, '', '').replace(/<script><\/script>/, () => `<script defer src="play/${app}"></script>`);
+  const page = assembleHTML(html.replace(/<html/, `<html data-background="play/${background}" data-sculpt="play/${sculpt}"`).replace('</title>', () => `</title>\n<script>${head}</script>`), await leanStyles(css + BAR), '', '').replace(/<script><\/script>/, () => `<script defer src="play/${app}"></script>`);
   await mkdir(play, { recursive: true });
   await Promise.all((await readdir(play)).filter(f => !files.has(f) && f !== 'CREDITS.md').map(f => rm(resolve(play, f), { recursive: true })));
   await Promise.all([...files].map(([f, bytes]) => writeFile(resolve(play, f), bytes))); await writeFile(resolve(into, 'index.html'), page);

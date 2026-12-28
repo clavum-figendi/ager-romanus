@@ -4,7 +4,7 @@ import { civicEngine, rulesOf } from '../civic-engine.js';
 // Who holds office: how each seat is filled, what its holder means to do with it, and how one form of government gives
 // way to another. Everybody is chosen by the same rules, you among them.
 import { tally } from '../number-words.js';
-import { counted, roll } from '../kernel.js';
+import { counted, lower, roll } from '../kernel.js';
 import { graphPass } from '../logistics.js';
 import { civilYearDays, dayText } from '../civil-calendar.js';
 import { comitial, mayStand } from '../house.js';
@@ -363,7 +363,7 @@ export function mend(w, d, t) { d.mend = { tile: t.id, until: w.day + mendDays(t
 /** The mason has finished, whatever has become of the decree that paid him. */
 function mended(w, d, ctx) {
   const t = w.map.tiles[d.mend.tile]; d.mend = null; if (!t.building) return;
-  touchHousing(w); t.building.condition = 100; ctx.report('construction', `Mended: ${ctx.buildings(w)[t.building.type].name.toLowerCase()}`, 'The mason has gone over it with a mallet, and his boy has swept up.');
+  touchHousing(w); t.building.condition = 100; ctx.report('construction', `Mended: ${lower(ctx.buildings(w)[t.building.type].name)}`, 'The mason has gone over it with a mallet, and his boy has swept up.');
 }
 /** Whoever is charged with a decree gets on with it, unless it is you: then it waits, or your delegate sees to it. */
 export function execute(w, d, person, ctx) {

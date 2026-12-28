@@ -253,7 +253,7 @@ function judge(w, c, ctx, help) {
   const sat = c.data.verdict, p = personOf(w, you(w)), friends = w.people.filter(x => tie(x, HOUSE) >= 25).length, foes = w.people.filter(x => tie(x, HOUSE) <= -25).length, score = help + p.standing + p.skills.speech / 2 + friends * 3 - foes * 4 - w.constitution.fraud * 8 + roll(w, 'verdict', w.day, 41) - 20;
   if (sat ? sat.a >= sat.c : score >= 58) { p.standing = fit(p.standing + 3, 0, 100); ctx.report('politics', 'Acquitted', 'The groups vote one after another, and at the sixth people begin to go home.', 'urgent'); return; }
   const half = Math.floor(ctx.purse(w).wealth / 2), fine = c.data.sum ? Math.min(half, c.data.sum) : half; ctx.pay(w, fine); w.treasury += fine; p.standing = fit(p.standing - 18, 0, 100); w.constitution.convictions++;
-  ctx.report('politics', 'Condemned', `The fine is ${tally(fine, 'coins')}${fine < half ? ': what was spent, and not a coin less' : ': half of what the house has'}.${w.constitution.convictions > 1 ? ' It is the second time.' : ''}`, 'urgent');
+  ctx.report('politics', 'Condemned', `The fine is ${tally(fine, 'coins')}: ${fine < half ? 'what was spent, and not a coin less' : 'half of what the house has'}.${w.constitution.convictions > 1 ? ' It is the second time.' : ''}`, 'urgent');
   if (w.constitution.convictions > 1) ctx.fall('house', 'condemned', `You were condemned twice, the second time for ${c.data.cause ?? 'theft of public money'}.`);
 }
 /** The six petitions of the older modules, and the sixty others, each sent to the affair it belongs to. `house` is your own business. */

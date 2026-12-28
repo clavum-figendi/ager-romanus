@@ -2,7 +2,7 @@
 // and hands, what it eats every month, and who will thank you for it. Beside it the cheaper way: to mend what is there.
 import { tally } from './number-words.js';
 import { getBuildings } from './content.js';
-import { upper } from './kernel.js';
+import { lower, upper } from './kernel.js';
 import { validateCommand } from './sim.js';
 import { escapeHTML as e, number as n, whereabouts } from './view.js';
 import { worksImpact } from './works-impact.js';
@@ -38,7 +38,7 @@ function newWork(w, d, { building, plots }) {
 }
 function repair(w, d, t) {
   const def = getBuildings(w)[t.building.type], state = t.building.condition;
-  return card(`Mend the ${e(def.name.toLowerCase())} ${whereabouts(w.map, t)}`, [
+  return card(`Mend the ${e(lower(def.name))} ${whereabouts(w.map, t)}`, [
     ['State', state < 25 ? 'Nobody can use it' : state < 50 ? 'Cracked and leaking' : 'Worn, and still in use'], ['Price', `${tally(n(mendCost(w, t)), 'coins')}. A new one costs ${n(def.cost)}`],
     ['Hands', `A mason and his boy for ${days(mendDays(t))}`], ['Every month', 'No more than now'], ['Thanks', 'Few people notice a roof that does not leak.'],
   ], order(w, { type: 'polity.mend', decree: d.id, tile: t.id }, 'Send the mason', { hint: 'One part of the day' }));

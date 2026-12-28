@@ -6,6 +6,7 @@ import { landscapeOf } from './stage/landscape.js';
 import { bustle } from './happenings.js';
 import { POSTERS } from './stage-plates.js';
 import { ico } from './icons.js';
+import { translate } from './localization.js';
 import { dateLabel, escapeHTML as e } from './view.js';
 
 const GROUPS = ['Households', 'Council', 'Priests'], signed = v => v > 0 ? '+' + v : v < 0 ? '−' + -v : '0';
@@ -67,10 +68,10 @@ export async function runContio(w, { issue, settings, sound, onDone, host = null
      ${part ? '' : `<label class="check"><input type="checkbox" data-plain ${plain ? 'checked' : ''}> Speak without timing the pauses</label><button class="contio-leave" data-leave>Send them home</button>`}`);
   }
   function speak(voice) {
-    const chosen = linesFor(w, part, said.lines)[line], words = chosen.say.split(' '), force = VOICES[voice].force, limit = words.length / RATE * PATIENCE, sound_ = murmur(random, temper, limit + 4);
+    const chosen = linesFor(w, part, said.lines)[line], words = translate(chosen.say).split(/\s+/), force = VOICES[voice].force, limit = words.length / RATE * PATIENCE, sound_ = murmur(random, temper, limit + 4);
     stage = 'speak'; shoot(part === 4 ? 'face' : part % 2 ? 'crowd' : 'speaker');
     if (plain) return heard(voice, 6, chosen);
-    page(`<div class="contio-say"><p class="spoken">${words.map(t => `<span>${e(t)}</span>`).join(' ')}</p>
+    page(`<div class="contio-say"><p class="spoken" translate="no">${words.map(t => `<span>${e(t)}</span>`).join(' ')}</p>
       <canvas class="murmur" width="900" height="150" aria-hidden="true"></canvas><p class="hint">Hold to speak while the crowd is below your voice. Let go when it swells.</p>
       <button class="cta contio-hold">${ico('rostra', 24)} Hold to speak <kbd>Space</kbd></button></div>`);
     const spans = [...ui.querySelectorAll('.spoken span')], canvas = ui.querySelector('.murmur'), pen = canvas.getContext('2d'), button = ui.querySelector('.contio-hold');

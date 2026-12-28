@@ -4,7 +4,7 @@
 // guide and How to play all open the same entries, and a test asks that nothing on a page is without one.
 import { tally } from '../number-words.js';
 import { AFFAIRS, AFFAIR_NAMES, affairIn, affairs, bodyDef, holdersOf, isOffice, nameOf, officeDef, phaseOf, recordOf, rights, theTitle, titleIn, titleOf, withArticle, you } from './state.js';
-import { listed, upper } from '../kernel.js';
+import { listed, lower, upper } from '../kernel.js';
 import { PURPOSES } from './purposes.js';
 import { FATES } from './fates.js';
 import { MATTERS } from './matters.js';
@@ -109,7 +109,7 @@ const BAR = Object.freeze({
   price: e('The price of grain', 'What a measure costs, against its usual price.', 'Labourers and tenants buy their bread. When the price doubles they eat half.', 'It rises as less is for sale. Harvests, dealers and an open store bring it down.', 'books', 'The books'),
   unrest: e('Unrest', 'From talk at the fountain to people on the hill.', 'Left alone, it ends with somebody hurt.', 'It is always about something. An answer to that, given by somebody who goes there, ends it.', 'day', 'The day'),
   support: e('What the groups think', 'How the people, the owners of land and the priests look on whoever governs.', 'It counts at the vote for those in office.', 'Every answer to a petition pleases some and not others.', 'desk', 'The desk'),
-  ...Object.fromEntries(TALK.map(t => [`talk-${t.id}`, e(t.name, `One of the eight things people say of a town. ${t.weight > 2 ? 'It weighs most.' : t.weight > 1 ? 'It weighs a good deal.' : 'It weighs little by itself.'}`, 'Together they decide who comes here and who leaves.', t.purpose ? `A decree would help: ${PURPOSES[t.purpose].name.toLowerCase()}.` : 'No decree mends it. How matters are settled does.', 'government', 'Who decides')])),
+  ...Object.fromEntries(TALK.map(t => [`talk-${t.id}`, e(t.name, `One of the eight things people say of a town. ${t.weight > 2 ? 'It weighs most.' : t.weight > 1 ? 'It weighs a good deal.' : 'It weighs little by itself.'}`, 'Together they decide who comes here and who leaves.', t.purpose ? `A decree would help: ${lower(PURPOSES[t.purpose].name)}.` : 'No decree mends it. How matters are settled does.', 'government', 'Who decides')])),
 });
 const PATH = Object.freeze({ family: e('Your family', 'A marriage, a son in the army, a brother who stands for office.', 'A house joined to yours by marriage puts nobody up against you. A second man of your house can hold what you may not hold twice.', 'Age, a dowry, and somebody who is willing.', 'realm:house', 'Your kin') });
 

@@ -54,7 +54,7 @@ import {cityEncounter,contactStep} from './encounter.js';
 import {alarmText} from './military-picture.js';
 import {territoryTravellers} from './travellers.js';
 import {SICILY_ID,SICILY_PACK,provincialContent,provincialDuty} from './provincial-scenario.js';
-import {canonicalHash,upper} from './kernel.js';
+import {canonicalHash,lower,upper} from './kernel.js';
 import {hearOffer, marketLink} from './seal-ui.js';
 import {sealView, sealPhase} from './polity/seal.js';
 import { hearingDue, hearingView, HEARING_INTERVAL } from './polity/hearing.js';
@@ -701,7 +701,7 @@ const roleIcon = key => { const r = BUILDINGS[key]?.role || BUILDINGS[key]?.visu
 function worksNote(group) {
   const open = decrees.openDecrees(world, 'works').filter(d => PURPOSES[d.terms.purpose].works), mine = polity.rights(world, polity.you(world), 'works').carry;
   if (!mine && !group?.items.some(k => asks.role(world, k) === 'build')) return `<p class="tray-note">${ico('laurel', 18)} <strong>Ask for this.</strong> Choose a work and a place. It becomes a proposal: ${e(polity.settles(world, 'works'))}. ${polity.rights(world, polity.you(world), 'works').propose ? 'You may bring it yourself.' : 'Somebody with the right must bring it for you.'}</p>`;
-  return `<p class="tray-note">${ico('laurel', 18)} ${open.length ? `Decreed: ${open.map(d => `${e(PURPOSES[d.terms.purpose].name.toLowerCase())}, ${tally(n(decrees.left(d).coins), 'coins')} left`).join('; ')}. ${mine ? '' : 'Others carry it out.'}` : `Public works need a decree. ${e(upper(polity.whoDecides(world, 'works')))} must agree first.`} <button type="button" class="text-button" data-panel="government" data-purpose-go="water">Bring a proposal</button></p>`;
+  return `<p class="tray-note">${ico('laurel', 18)} ${open.length ? `Decreed: ${open.map(d => `${e(lower(PURPOSES[d.terms.purpose].name))}, ${tally(n(decrees.left(d).coins), 'coins')} left`).join('; ')}. ${mine ? '' : 'Others carry it out.'}` : `Public works need a decree. ${e(upper(polity.whoDecides(world, 'works')))} must agree first.`} <button type="button" class="text-button" data-panel="government" data-purpose-go="water">Bring a proposal</button></p>`;
 }
 function costChips(def, { compact = false, own = false } = {}) {
   const parts = [[own ? 'domus' : 'coin', def.cost, own ? 'From the family purse' : 'From the treasury', own ? familyOf(world)?.wealth : world.treasury], ['timber', def.timber, 'Timber', world.timber], ['stone', def.stone, 'Stone', world.stone]];

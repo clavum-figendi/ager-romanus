@@ -1,5 +1,6 @@
 // The older pages of the town ask the government before they draw a button. Where it would refuse, the button is shut and
 // says why; and where the town could be brought to it, the man to ask, or the proposal to make, stands beside it.
+import { lower } from './kernel.js';
 import { tally } from './number-words.js';
 import { validateCommand } from './sim.js';
 import { escapeHTML as e } from './view.js';
@@ -19,10 +20,10 @@ export function askInstead(w, command) {
   const purpose = command.type === 'realm.rome' ? 'embassy' : OPENS[affairOf(w, command)], p = PURPOSES[purpose]; if (!p) return '';
   const terms = { purpose, budget: p.budget, limit: p.grain, fund: 'public' }, way = wayToPut(w, { ...terms, days: p.days }); if (!way.self && !way.through) return '';
   const order = way.self ? { type: 'polity.propose', ...terms } : { type: 'polity.ask', ...terms, person: way.through.id }; if (!validateCommand(w, order).ok) return '';
-  return `<button type="button" class="secondary ask-instead" data-order="${e(JSON.stringify(order))}">${way.self ? 'Bring it yourself' : `Ask ${e(way.through.name)}`}: ${e(p.name.toLowerCase())}</button>`;
+  return `<button type="button" class="secondary ask-instead" data-order="${e(JSON.stringify(order))}">${way.self ? 'Bring it yourself' : `Ask ${e(way.through.name)}`}: ${e(lower(p.name))}</button>`;
 }
 /** Which decree pays for an order that the town would accept, and what is left in it: "From running costs, 98 left". */
 export function paidFrom(w, command) {
   if (!w.constitution || !validateCommand(w, command).ok) return ''; const affair = affairOf(w, command), d = affair && decreeFor(w, command, affair); if (!d || d.fund === 'family') return '';
-  return d.budget ? `From ${PURPOSES[d.terms.purpose].name.toLowerCase()}, ${tally(left(d).coins, 'coins')} left` : '';
+  return d.budget ? `From ${lower(PURPOSES[d.terms.purpose].name)}, ${tally(left(d).coins, 'coins')} left` : '';
 }

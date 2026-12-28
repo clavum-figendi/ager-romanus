@@ -17,6 +17,7 @@ import { tally } from './number-words.js';
 import { ico } from './icons.js';
 import { sceneArtURL } from './city-sprites.js';
 import { PHONE } from './mobile-hud.js';
+import { translate } from './localization.js';
 import { dateLabel, escapeHTML as e } from './view.js';
 
 /** Where nothing can be drawn in the round, a painting of the place stands behind the words. */
@@ -25,8 +26,8 @@ const OPEN_AIR = new Set(['forum', 'temple', 'shore', 'gate', 'field']), PACE = 
 let live = null;
 /** Whether somebody stands before you now: what is said to you then is said there, and on no card. */
 export const coramLive = () => !!live;
-/** The words as they come, one after another; a screen reader gets them whole. */
-const spoken = text => text.split(/\s+/).map((word, i) => `<span style="animation-delay:${i * PACE}ms">${e(word)}</span>`).join(' ');
+/** The words as they come, one after another; a screen reader gets them whole. They are in the player’s language already: a word by itself could not be put into it. */
+const spoken = text => `<span translate="no">${text.split(/\s+/).map((word, i) => `<span style="animation-delay:${i * PACE}ms">${e(word)}</span>`).join(' ')}</span>`;
 const inTime = (w, day) => { const n = day - w.day; return n <= 0 ? 'today' : n === 1 ? 'tomorrow' : `in ${tally(n, 'days')}`; };
 const caseOf = (w, id) => w.desk.cases.find(c => c.id === id && c.state !== 'settled') ?? null;
 
@@ -35,7 +36,7 @@ const caseOf = (w, id) => w.desk.cases.find(c => c.id === id && c.state !== 'set
  * gives an order, and `onDone(reason)` hears when you have had enough.
  */
 export async function runCoram({ world, first, issue, settings, sound, onDone }) {
-  if (live) return false; let c = caseOf(world(), first), s = c && sceneOf(world(), c); if (!s) return false;
+  if (live) return false; let c = caseOf(world(), first), s = c && sceneOf(world(), c, translate); if (!s) return false;
   const layer = openLayer('coram', 'Somebody is before you'), { ui } = layer, noise = new StageSound(sound), drawn = settings.graphicsQuality !== 'canvas'; live = layer;
   let scene = null, beat = 0, stage = 'enter', open = true, building = 0, wait = null, trial = null;
   const heardToday = { count: 0 }, still = () => !!settings.reducedMotion || !drawn;
@@ -95,7 +96,7 @@ export async function runCoram({ world, first, issue, settings, sound, onDone })
   /** What came of it, and who is next. */
   function close(did, said, kicker = '', a = null, mood = 'calm') {
     const w = world(), next = waiting(w).find(x => x.id !== s.id) ?? null, again = caseOf(w, s.id), then = next && sceneOf(w, next), who = a?.name && a.who !== s.speaker.id ? a.name : '';
-    page(`${plate()}<div class="coram-words after ${mood}"><p class="stage-kicker">${e(kicker || 'Your answer')}</p><h2>${e(did)}</h2>${said ? `<p class="coram-beat">${who ? `<i>${e(who)}</i> ` : ''}${spoken(said)}</p>` : ''}${a?.vote && kicker !== 'The verdict' && a.vote.for + a.vote.against ? `<p class="coram-vote"><b>${a.vote.for}</b> for · <b>${a.vote.against}</b> against</p>` : ''}${a?.heard ? `<p class="coram-heard">${e(a.heard)}</p>` : ''}${a?.price ? `<p class="coram-price">${e(a.price)}</p>` : ''}${again && again.step !== s.step ? '<p class="coram-heard">It is not over. You will hear more of it.</p>' : ''}</div>
+    page(`${plate()}<div class="coram-words after ${mood}"><p class="stage-kicker">${e(kicker || 'Your answer')}</p><h2>${e(did)}</h2>${said ? `<p class="coram-beat">${who ? `<i>${e(who)}</i> ` : ''}${spoken(translate(said))}</p>` : ''}${a?.vote && kicker !== 'The verdict' && a.vote.for + a.vote.against ? `<p class="coram-vote"><b>${a.vote.for}</b> for · <b>${a.vote.against}</b> against</p>` : ''}${a?.heard ? `<p class="coram-heard">${e(a.heard)}</p>` : ''}${a?.price ? `<p class="coram-price">${e(a.price)}</p>` : ''}${again && again.step !== s.step ? '<p class="coram-heard">It is not over. You will hear more of it.</p>' : ''}</div>
       <div class="coram-next">${then ? `<button class="cta" data-next="${e(next.id)}">${ico('petition', 22)} Next: ${e(then.plate.name)}</button>` : ''}<button class="${then ? '' : 'cta'}" data-end>${ico('laurel', 22)} ${then ? 'Enough for now' : 'Back to the town'}</button>${s.source ? `<details class="stage-source"><summary>What this rests on</summary><p>${e(s.source)}</p></details>` : ''}</div>`, 'after');
     ui.querySelector('.cta')?.focus({ preventScroll: true });
   }
@@ -103,11 +104,11 @@ export async function runCoram({ world, first, issue, settings, sound, onDone })
   async function look() {
     const r = issue({ type: 'polity.case', case: s.id, way: 'go', option: '', person: '' }); if (!r.ok) return; const w = world(); c = caseOf(w, s.id);
     if (!c?.seen) { heardToday.count++; close('You will go there yourself', w.events[0]?.text ?? '', 'Set down for another day'); return; }
-    const was = s.set, fresh = sceneOf(w, c); if (!fresh) { leave(); return; } const from = fresh.beats.findIndex(b => b.seen); s = fresh; beat = from < 0 ? s.beats.length - 1 : from;
+    const was = s.set, fresh = sceneOf(w, c, translate); if (!fresh) { leave(); return; } const from = fresh.beats.findIndex(b => b.seen); s = fresh; beat = from < 0 ? s.beats.length - 1 : from;
     if (s.set !== was) { ui.innerHTML = ''; await build(); if (!open) return; shoot('room', true); later(1500, tell); } else tell();
   }
   async function call(id) {
-    const w = world(); c = caseOf(w, id); const was = s, fresh = c && sceneOf(w, c); if (!fresh) { leave(); return; } s = fresh; beat = 0; ui.innerHTML = '';
+    const w = world(); c = caseOf(w, id); const was = s, fresh = c && sceneOf(w, c, translate); if (!fresh) { leave(); return; } s = fresh; beat = 0; ui.innerHTML = '';
     if (scene && s.set === was.set) scene.next(castOf(), () => {}); else await build(); if (!open) return; enter(scene && s.set === was.set ? 2400 : 1500);
   }
   function enter(ms) { stage = 'enter'; ui.innerHTML = `${crown()}<div class="coram-title"><p>${e(s.place)}</p></div>`; shoot('room'); later(ms, tell); }

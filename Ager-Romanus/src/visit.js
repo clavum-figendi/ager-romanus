@@ -1,11 +1,10 @@
 // The magistrate goes himself: to a neighbour, to a port across the sea, or to Rome. He is as long on the road as a messenger would
 // be, and while he is away nobody else holds the wall, the games or the forum for him. On the spot he can do what letters cannot.
-import { clamp, dice } from './kernel.js';
+import { clamp, dice, lower, roll } from './kernel.js';
 import { bump } from './settlement-story.js';
 import { errandDays, passage, EMPORIA, ridingDays } from './realm.js';
 import { daysToRome, isNeighbour, travellerDays, wayToRome } from './neighbourhood.js';
 import { danger, WEATHER_RISK, monthOf } from './seaways.js';
-import { roll } from './kernel.js';
 import { changePublic, produceCommodity } from './logistics.js';
 import { warm, hasPeers } from './peers.js';
 import { ask, askIssue, credentials, waiting } from './polity/audience.js';
@@ -80,7 +79,7 @@ export const go = Object.freeze({
 export const act = Object.freeze({
   syntax: c => Object.keys(c).length === 2 && typeof c.act === 'string' && Object.hasOwn(ACTS, c.act),
   issue: (w, c) => actIssue(w, c.act),
-  run(w, c, ctx) { const v = w.peers.visit, a = ACTS[c.act]; if (a.coins) w.treasury -= a.coins; v.done.push(c.act); ctx.report('politics', `At ${homeOf(w, v.to)}: ${actWords(w, c.act).name.toLowerCase()}`, a.run(w, v.to)); }
+  run(w, c, ctx) { const v = w.peers.visit, a = ACTS[c.act]; if (a.coins) w.treasury -= a.coins; v.done.push(c.act); ctx.report('politics', `At ${homeOf(w, v.to)}: ${lower(actWords(w, c.act).name)}`, a.run(w, v.to)); }
 });
 const turnBack = (w, v) => { v.home = Math.max(w.day + 1, w.day + Math.min(w.day - v.left, v.arrive - v.left)); };
 export const home = Object.freeze({

@@ -4,6 +4,7 @@
 // The afterwords are history, not game outcomes: each gives the documented later course of the real place,
 // whatever the player did, with the ancient passages it rests on. The remembrance and the inscription are
 // drawn from the campaign's own record and are the game's judgement.
+import { lower } from './kernel.js';
 import {TOWNS} from './towns.js';
 import {HOUSE,officeDef,officesOf,personOf,you} from './polity/state.js';
 import {inGreek,plainName,stoneName,stoneOf,titleCut,worksCut} from './stones.js';
@@ -223,7 +224,7 @@ export function titulus(w) {
 /** The plain meaning of the inscription, for the caption under it. */
 export function titulusMeaning(w) {
   const c = careerOf(w), cut = titulus(w); if (!cut) return '';
-  const { nouns: { length: n } } = worksCut(c.works), times = c.titled > 1 ? ` ${c.titled} times` : '', office = !titleCut(c.title) ? '' : c.title === 'Duovir' ? `, one of the two magistrates${times}` : `, ${c.title.toLowerCase()}${times}`;
+  const { nouns: { length: n } } = worksCut(c.works), times = c.titled > 1 ? ` ${c.titled} times` : '', office = !titleCut(c.title) ? '' : c.title === 'Duovir' ? `, one of the two magistrates${times}` : `, ${lower(c.title)}${times}`;
   if (inGreek(w)) return `“The people.” A short Greek form, invented for ${plainName(c.name)}, who served his city.`;
   return n ? `${plainName(c.name)}${office}, by decree of the council saw to the building of ${n === 1 ? 'this work' : 'these works'} and approved ${n === 1 ? 'it' : 'them'}.` : `${plainName(c.name)}${office}.`;
 }

@@ -30,8 +30,14 @@ export function placeOf(w, c) {
   return c.seen ? setFor(place) : ['curia', 'temple'].includes(setFor(place)) ? setFor(place) : 'atrium';
 }
 
-const LONGEST = 210, quoted = /“[^”]*”/g;
-const sentences = text => text.match(/[^.!?…]+(?:[.!?…]+[”’)]*|$)\s*/g)?.map(s => s.trim()).filter(Boolean) ?? [];
+/** Speech between the quotation marks of any of the seven languages: “ ”, « », „ “. */
+const LONGEST = 210, quoted = /„[^“]*“|“[^”]*”|«[^»]*»/g, ENDS = /[.!?…]\s*[”»“]?$/, SAID = /[.,!?…]\s*[”»“]$/;
+/** Sentence by sentence. A short form such as “av. J.-C.” ends none. */
+function sentences(text) {
+  const out = []; let whole = true;
+  for (const s of text.match(/[^.!?…]+(?:[.!?…]+(?:[”’“)]+|\s»)?|$)\s*/g) ?? []) { if (whole) out.push(s); else out[out.length - 1] += s; whole = /\s$/.test(s) && !/(?:^|[\s(])\p{L}{1,2}\.\s+$/u.test(s); }
+  return out.map(s => s.trim()).filter(Boolean);
+}
 /** A stretch of prose as beats of a length that can be read at a glance. */
 function chunks(text) {
   const out = []; for (const s of sentences(text)) if (out.length && out.at(-1).length + s.length < LONGEST) out[out.length - 1] += ` ${s}`; else out.push(s);
@@ -43,9 +49,9 @@ export function beatsOf(text) {
   for (const m of text.matchAll(quoted)) { push(text.slice(at, m.index), false); push(m[0], true); at = m.index + m[0].length; }
   push(text.slice(at), false);
   // A word in quotation marks inside a sentence is not a speech.
-  const said = parts.filter(p => p.voice).reduce((n, p) => n + p.text.length, 0), spoken = parts.some(p => p.voice && /[.,!?…]”$/.test(p.text));
+  const said = parts.filter(p => p.voice).reduce((n, p) => n + p.text.length, 0), spoken = parts.some((p, i) => p.voice && (SAID.test(p.text) || parts[i + 1]?.text.startsWith(',')));
   if (!spoken || said < 12) return chunks(text).map(t => ({ text: t, voice: false }));
-  const out = []; for (const p of parts) { const last = out.at(-1); if (last && (!p.voice || !last.voice) && last.text.length + p.text.length < LONGEST && (/^[a-z,]/.test(p.text) || last.open)) { last.text += ` ${p.text}`; last.voice ||= p.voice; last.open = !/[.!?…]”?$/.test(p.text); } else out.push({ ...p, open: !/[.!?…]”?$/.test(p.text) }); }
+  const out = []; for (const p of parts) { const last = out.at(-1); if (last && (!p.voice || !last.voice) && last.text.length + p.text.length < LONGEST && (/^[\p{Ll},]/u.test(p.text) || last.open)) { last.text += p.text.startsWith(',') ? p.text : ` ${p.text}`; last.voice ||= p.voice; last.open = !ENDS.test(p.text); } else out.push({ ...p, open: !ENDS.test(p.text) }); }
   return out.flatMap(p => p.voice ? [{ text: p.text, voice: true }] : chunks(p.text).map(t => ({ text: t, voice: false })));
 }
 
@@ -67,8 +73,8 @@ function speaker(w, c) {
 }
 /** What an answer costs, in a word or two; the label may have said it already. */
 const cost = o => o.label.includes('·') ? '' : [o.coins > 0 && `${o.coins} from the chest`, o.coins < 0 && `brings the chest ${-o.coins}`, o.grain > 0 && `${o.grain} grain`, o.family > 0 && `${o.family} from your family`].filter(Boolean).join(', ');
-/** The scene of a matter as it stands, or null when there is nothing to play. */
-export function sceneOf(w, c) {
+/** The scene of a matter as it stands, or null when there is nothing to play. `say` puts a text into the player’s language before it is cut into beats. */
+export function sceneOf(w, c, say = text => text) {
   const v = c && c.state !== 'settled' ? view(w, c) : null, who = v && speaker(w, c); if (!who) return null;
   const mine = isYours(w, c), saw = seenByYou(w, c).map(f => f.claim), look = worthGoing(w, c), set = placeOf(w, c);
   const others = [...new Set([c.petitioner, ...c.witnesses])].filter(id => id && id !== who.p.id).map(id => personOf(w, id)).filter(p => standsBy(w, p)).slice(0, 2);
@@ -76,7 +82,7 @@ export function sceneOf(w, c) {
   return {
     id: c.id, step: c.step, set, place: v.place ?? c.place, title: v.title, grave: !!v.grave, mine, due: c.due, source: v.source ?? '', fallback: v.fallback ?? '', teller: who.teller,
     speaker: guiseOf(w, who.p), plate: plate(w, who.p), others: others.map(p => guiseOf(w, p)),
-    beats: [...beatsOf(v.text), ...told.map(t => ({ text: t, voice: false })), ...saw.map(t => ({ text: t, voice: false, seen: true }))],
+    beats: [...beatsOf(say(v.text)), ...told.map(t => ({ text: say(t), voice: false })), ...saw.map(t => ({ text: say(t), voice: false, seen: true }))],
     // Going there is an act of its own: it takes part of the day and shows what nobody tells.
     look: look ? { label: atHome(c) ? 'Have a word with him alone'.replace('him', who.p.sex === 'f' ? 'her' : 'him') : 'Go and see for yourself', parts: atHome(c) ? 1 : 2 } : null,
     options: v.options.map(o => { const [label, price = ''] = o.label.split(' · '); return { id: o.id, label, price: price || cost(o), hint: o.text ?? '', here: !!o.present, closed: !!o.closed }; })

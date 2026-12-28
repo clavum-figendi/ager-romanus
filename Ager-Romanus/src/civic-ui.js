@@ -56,9 +56,9 @@ export function docketPanel(w){
 }
 function gatePanel(w){
  const barred=streetOrder(w,'civic.gates'),active=barred?.command.barred,route=patrol(w);
- const order={type:'civic.gates',barred:!active},why=gateIssue(w,order)||refusal(w,order);
+ const order={type:'civic.gates',barred:!active},why=gateIssue(w,order)||refusal(w,order),paid=!why&&paidFrom(w,order);
  return `<p><button class="secondary" data-action="gate-watch" data-watch="${!active}" ${shut(w,order,why)}>${active?'Stand down the extra watch':'Double the gate watch'}</button> ${active?barred.day+60-w.day+' days left':'60 coins · 60 days'} · +10 defence</p>
- ${why?askInstead(w,order):''}<small>${why?'':paidFrom(w,order)??''} ${route.length?'Patrol from the street '+whereabouts(w.map,w.map.tiles[route[0]])+' to the one '+whereabouts(w.map,w.map.tiles[route.at(-1)])+' · '+((walkers(w)?.day??streetOrder(w,'civic.patrol').day+60)-w.day)+' days left. ':''}Select two streets on the town map to post a fire patrol.</small>`;
+ ${why?askInstead(w,order):''}<small>${paid?paid+'. ':''}${route.length?'Patrol from the street '+whereabouts(w.map,w.map.tiles[route[0]])+' to the one '+whereabouts(w.map,w.map.tiles[route.at(-1)])+' · '+((walkers(w)?.day??streetOrder(w,'civic.patrol').day+60)-w.day)+' days left. ':''}Select two streets on the town map to post a fire patrol.</small>`;
 }
 /** Eight prices ask eight ways over the same roads: the roads are drawn up once for all of them. */
 export const brokerPanel=w=>graphPass(w,()=>bargains(w));

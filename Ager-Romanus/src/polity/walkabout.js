@@ -6,7 +6,6 @@ import { HOUSE, inTown, personOf, titleIn, officeDef, phaseOf, you } from './sta
 import { changeTie, tie } from './people.js';
 import { nextPoll } from './government.js';
 import { listed } from '../kernel.js';
-import { tally } from '../number-words.js';
 
 /** What lies on the mind of each part of the town: how you would ask after it, and what he says when it was the right thing. */
 export const CONCERNS = Object.freeze({
@@ -60,6 +59,9 @@ export const WALKABOUT = {
     // Nothing is stored but the day: the round is told once, in the town's own words.
     w.constitution.walked = w.day + 1; for (const { p, gain, wins } of out) { changeTie(p, HOUSE, gain); if (wins) w.constitution.agreements[p.id] = man; }
     const me = personOf(w, you(w)); me.skills.speech = Math.min(100, me.skills.speech + 1); if (good.length >= 5) me.standing = Math.min(100, me.standing + 1);
-    ctx.report('politics', `A round of the forum before the vote for ${titleIn(w, c.office)}`, `${good.length ? `${tally(good.length, 'people')} went away having been called by ${good.length === 1 ? 'the' : 'their'} right name${good.length === 1 ? '' : 's'}.` : 'Nobody was called by the right name.'}${won.length ? ` ${listed(won.map(o => o.p.name))} ${won.length === 1 ? 'will speak' : 'will speak'} for ${man === you(w) ? 'you' : personOf(w, man)?.name ?? 'your man'}.` : ''}${wrong.length ? ` ${listed(wrong.map(o => o.p.name))} ${wrong.length === 1 ? 'was' : 'were'} called something else, and it is being told in the baths.` : ''}`, won.length ? 'significant' : undefined);
+    const names = list => listed(list.map(o => o.p.name)), told = [good.length === 1 ? `${names(good)} went away having been called by the right name.` : good.length ? `${good.length} people went away having been called by their right names.` : 'Nobody was called by the right name.'];
+    if (won.length) told.push(`${names(won)} will speak for ${man === you(w) ? 'you' : personOf(w, man)?.name ?? 'your man'}.`);
+    if (wrong.length) told.push(`${names(wrong)} ${wrong.length === 1 ? 'was' : 'were'} called something else, and it is being told in the baths.`);
+    ctx.report('politics', `A round of the forum before the vote for ${titleIn(w, c.office)}`, told.join(' '), won.length ? 'significant' : undefined);
   }
 };

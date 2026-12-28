@@ -4,7 +4,7 @@
 // colony without magistrates went to Rome with its business is inferred from Antium (Livy 9.20) and from the spokesmen of
 // Ostia in 207 (Livy 27.38); that Romans in office took presents from those they governed was a complaint of the next
 // century, from the provinces (Livy 43.2).
-import { roll } from '../kernel.js';
+import { lower, roll } from '../kernel.js';
 import { HOUSE, YEAR, affairs, bodyDef, councillors, fit, holdersOf, inTown, isOffice, nameOf, personOf, phaseOf, rights, table, titleIn, you } from './state.js';
 import { changeTie, tie } from './people.js';
 import { PURPOSES } from './purposes.js';
@@ -75,7 +75,7 @@ const PRICE_OPTIONS = Object.freeze({
   friend: [o('take', 'Let the freedman have it', 'He has brought his drawings with him. They are of another town.', { leans: { traders: -8, smallholders: -2 }, effect: met }), o('watch', 'Take him, and have somebody look at his mortar · 25', 'He says that he has nothing against it, and looks as if he had.', { family: 25, leans: { traders: -4 }, effect: (w, c) => { met(w, c); const m = motionOf(w, c); if (m) m.friend = false; } }), o('not', 'Say that bids are taken in the open', 'The bidders of the town hear of it, and greet you for a week.', { fair: 1, leans: { traders: 10 }, effect: left })],
 });
 export const PETITION_MATTERS = {
-  'roman-price': { affair: 'house', afterwards: true, opens: () => false, days: 14, place: 'Your desk', source: 'Invented. That Romans in office took presents from those they governed was complained of in the senate in 171, from the provinces (Livy 43.2).', title: (w, c) => PRICE_WORDS[c.data.kind].title(w, c), text: (w, c) => { const m = motionOf(w, c); return `${PRICE_WORDS[c.data.kind].text(w, c)}${m ? ` It is about this: ${PURPOSES[m.terms.purpose].name.toLowerCase()}.` : ''}`; }, fallback: 'He hears nothing from you, and you hear nothing from him.', close: (w, c) => { if (!c.outcome) left(w, c); }, options: (w, c) => PRICE_OPTIONS[c.data.kind] },
+  'roman-price': { affair: 'house', afterwards: true, opens: () => false, days: 14, place: 'Your desk', source: 'Invented. That Romans in office took presents from those they governed was complained of in the senate in 171, from the provinces (Livy 43.2).', title: (w, c) => PRICE_WORDS[c.data.kind].title(w, c), text: (w, c) => { const m = motionOf(w, c); return `${PRICE_WORDS[c.data.kind].text(w, c)}${m ? ` It is about this: ${lower(PURPOSES[m.terms.purpose].name)}.` : ''}`; }, fallback: 'He hears nothing from you, and you hear nothing from him.', close: (w, c) => { if (!c.outcome) left(w, c); }, options: (w, c) => PRICE_OPTIONS[c.data.kind] },
 };
 
 // ── A friend at Rome puts in a word ──

@@ -1,6 +1,7 @@
 // Bread before it runs out: what the steward has reckoned (foresight.js), what can still be done about it, what each
 // thing costs and who will be against it, and afterwards why a town went hungry. The same list serves his warning, the
 // books, and the page that says where you stand.
+import { lower } from '../kernel.js';
 import { tally } from '../number-words.js';
 import { dayText } from '../civil-calendar.js';
 import { INTERESTS } from './people.js';
@@ -42,7 +43,7 @@ export function reckoning(w) {
 }
 /** Why bread is short, for whoever asks afterwards: what was known, and what was done or left undone in the year before. */
 export function whyHungry(w) {
-  const told = w.desk.cases.findLast(c => c.kind === 'bread-ahead' && w.day - c.opened < 540), did = [...new Set(w.constitution.decrees.filter(d => Object.hasOwn(ANSWERS, d.terms.purpose) && d.until > w.day - 360 && (d.spent > 0 || d.terms.purpose === 'dealers')).map(d => PURPOSES[d.terms.purpose].name.toLowerCase()))];
+  const told = w.desk.cases.findLast(c => c.kind === 'bread-ahead' && w.day - c.opened < 540), did = [...new Set(w.constitution.decrees.filter(d => Object.hasOwn(ANSWERS, d.terms.purpose) && d.until > w.day - 360 && (d.spent > 0 || d.terms.purpose === 'dealers')).map(d => lower(PURPOSES[d.terms.purpose].name)))];
   return `${told ? `It was reckoned out for you on ${dayText(w, told.opened)}. ` : ''}${did.length ? `What was done: ${did.join(', ')}. It was not enough.` : 'Nothing was bought or laid in, and nobody was asked to wait.'}`;
 }
 /** Bread for your own people, at today's price, out of the first barn that has it. */

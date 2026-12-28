@@ -12,7 +12,7 @@ test('public new-profile campaign evidence views are detached, escaped and stabl
  const event=w.events.find(e=>e.provenance?.eventId==='punic-war');assert.ok(event);
  const before=stateHash(w),html=chronicleDisclosure({...event,title:'Translated title'});
  assert.match(html,/chronicle:punic-war:v1/);assert.match(html,/Livy/);assert.match(html,/21.18/);
- assert.match(html,/In the game\./);assert.match(html,/day within the year is invented/);assert.match(html,/record provenance/);
+ assert.match(html,/In the game\./);assert.match(html,/day within the year is invented/);assert.match(html,/The event is on record; its day in the game is worked out/);assert.doesNotMatch(html,/attested-event|save hashes/);
  assert.match(panelContent(w,'chronicle'),/data-chronicle-claim/);
  assert.match(civilopediaPanel(null,w),/Claim register/);
  assert.match(panelHero(w,'almanac'),/Crop production/);

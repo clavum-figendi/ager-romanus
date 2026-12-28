@@ -2,7 +2,7 @@ import { INQUEST_ORDER } from './inquest.js';
 import { rulesOf } from '../civic-engine.js';
 // The government of a town as the simulation sees it: one place to begin it, one step a day, one gate for every order.
 import { tally } from '../number-words.js';
-import { clamp, upper } from '../kernel.js';
+import { clamp, lower, upper } from '../kernel.js';
 import { getBuildings, getContent } from '../content.js';
 import { imagined } from '../founding.js';
 import { dayText } from '../civil-calendar.js';
@@ -210,7 +210,7 @@ function estateMonth(w) {
 /** The decree that an officeholder carries out by each order. Buildings bring their own names. */
 const DEEDS = Object.freeze({ import: 'purchase', release: 'store', festival: 'feast', levy: 'contingent', 'realm.garrison': 'watch', 'realm.vow': 'vow' });
 /** A deed in words: the decree or the building it was for, a decree forbidden, or else the affair it belongs to. */
-const deedName = (w, a) => a.act === 'blocked' ? 'a decree forbidden' : (PURPOSES[DEEDS[a.act] ?? a.act] ?? getBuildings(w)[a.act])?.name.toLowerCase() ?? affairIn(a.affair);
+const deedName = (w, a) => a.act === 'blocked' ? 'a decree forbidden' : lower((PURPOSES[DEEDS[a.act] ?? a.act] ?? getBuildings(w)[a.act])?.name ?? affairIn(a.affair));
 /** What an officeholder has done, in words, the first of them first, each once. */
 export const deedsIn = (w, acts) => [...new Set(acts.map(a => deedName(w, a)))].slice(0, 3);
 /** One line for each affair and whoever carries it. The words are made when it is read; the record keeps the facts. */
@@ -291,7 +291,7 @@ export const ORDERS = {
       if (!t?.building || t.owner !== 'public' || t.building.progress < 100 || t.building.condition >= 100 || !works.includes(getBuildings(w)[t.building.type]?.role)) return no('BUILDING', 'There is nothing there that this decree could mend.');
       return mendCost(w, t) > Math.min(left(d).coins, w.treasury) ? no('OVER_BUDGET', `The mason asks ${tally(mendCost(w, t), 'coins')}.`) : null;
     },
-    run(w, c, ctx) { const d = w.constitution.decrees.find(x => x.id === c.decree), t = w.map.tiles[c.tile]; mend(w, d, t); ctx.report('construction', `The mason goes to the ${getBuildings(w)[t.building.type].name.toLowerCase()}`, `He has ${tally(mendDays(t), 'days')}’ work there, he says, and he has said so before.`); },
+    run(w, c, ctx) { const d = w.constitution.decrees.find(x => x.id === c.decree), t = w.map.tiles[c.tile]; mend(w, d, t); ctx.report('construction', `The mason goes to the ${lower(getBuildings(w)[t.building.type].name)}`, `He has ${tally(mendDays(t), 'days')}’ work there, he says, and he has said so before.`); },
   },
   // What was decreed on your motion, and is yours to carry out: you see to it in person. `quantity` is the grain handed out from an open store.
   'polity.carry': {

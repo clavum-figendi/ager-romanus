@@ -5,7 +5,7 @@ import {basename,resolve,dirname} from 'node:path';
 import {createHash} from 'node:crypto';
 import {deflateRawSync} from 'node:zlib';
 import {pack} from './compact-blocks.mjs';
-import {build} from 'esbuild';
+import {build,transform} from 'esbuild';
 import {validateContent} from './validate.mjs';
 import {backgroundScript,leanMedia,mediaBlocks,soundsBeside} from './lean-media.mjs';
 import {creditsMarkdown} from '../src/credits.js';
@@ -20,6 +20,8 @@ export async function embedFonts(css,root){
  const data=await Promise.all(files.map(f=>readFile(resolve(root,f),'base64')));
  return files.reduce((text,f,i)=>text.replaceAll(`"${f}"`,`"data:font/woff2;base64,${data[i]}"`),css);
 }
+/** A style sheet without comments and spare room, in plain ASCII. */
+export const leanStyles=async css=>(await transform(css,{loader:'css',minify:true,legalComments:'none'})).code.trimEnd();
 /** The dictionaries of the single page: a block for each, read when its language is chosen. */
 const dictionaries={name:'dictionaries',setup(b){
  b.onLoad({filter:/[\\/]locales[\\/][a-z]{2}\.js$/},({path})=>({contents:`export default JSON.parse(document.getElementById('ager-words-${basename(path,'.js')}').readText())`,loader:'js'}));
@@ -42,11 +44,10 @@ export async function buildGame({candidateOnly=false,full=process.argv.includes(
  const words=await Promise.all(Object.keys(languages).filter(l=>l!=='en').map(async l=>block('ager-words-'+l,Buffer.from(JSON.stringify((await languages[l][1]()).default)))));
  const blocks=words.join('')+mediaBlocks(lean.media,true,lean.apart)+block('ager-background',await backgroundScript(root))+block('ager-sculpt',await backgroundScript(root,'stage/shape-worker'))+block('ager-js',result.outputFiles[0].contents);
  // Keep the large raw-text blocks in a single-byte HTML document.
- // Only convert markup and CSS, never scan the packed payloads.
+ // Only convert the markup, never scan the packed payloads.
  const ascii=markup=>markup.replace(/[^\x00-\x7f]/gu,c=>'&#'+c.codePointAt(0)+';');
- const styles=css.replace(/[^\x00-\x7f]/gu,c=>'\\'+c.codePointAt(0).toString(16)+' ');
  const credits=ascii(licenses.join('\n\n').replaceAll('&','&amp;').replaceAll('<','&lt;'));
- const output=assembleHTML(ascii(html),styles,loader.outputFiles[0].text,blocks)
+ const output=assembleHTML(ascii(html),await leanStyles(css),loader.outputFiles[0].text,blocks)
   .replace('</body>',()=>'<pre hidden id="ager-licenses">Credits and licences of everything in this file\n'+credits+'</pre>\n</body>');
  if (candidateOnly) return output;
  await mkdir(resolve(root,'dist'),{recursive:true});
