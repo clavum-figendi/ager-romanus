@@ -40,6 +40,7 @@ import { NEIGHBOUR_ORDER, neighboursMonth, seedNeighbours, validateNeighbours } 
 import { musterDay, validateMuster } from './muster.js';
 import { closeYear, newDeeds, validateDeeds } from './absence.js';
 import { rivalsDay } from './rivals.js';
+import { adoptShops, shopsMonth, validateShops } from './shops.js';
 import { raidsDay, validateRaid } from './raids.js';
 import { PATRON_ORDER, outside, tableMonth } from './petitions.js';
 import { BID_ORDER, contractInHand } from './jobs.js';
@@ -84,6 +85,7 @@ function payFamily(w, coins) {
 const context = (w, base) => {
   const ctx = {
     report: base.report, refresh: base.refresh, account, known: (kind, n) => seen(w, kind, n), purse, pay: payFamily, buildings: getBuildings, syncHouse,
+    raise: core.raise,
     open: (kind, data) => open(w, kind, data, ctx), fall: (what, kind, text) => fall(w, what, kind, text, ctx),
     may: (x, person, c, proxy) => gate(x, person, c, () => core.validate(x, c), { ...ctx, proxy }), 
     // Whatever the gate allows only as a contract is let as one, unless it has been awarded already.
@@ -106,8 +108,8 @@ function whole(w, run) { const kept = w.authority; w.authority = { ...FULL }; tr
 /** What later versions added to the record of a town. A new campaign and one from an older release are completed by the same lines. */
 export function completePolity(w) {
   const g = w.constitution; if (!g) return;
-  for (const [k, v] of Object.entries({ estate: newEstate, renown: newRenown, field: () => ({}), pairs: () => ({}), beaten: () => null, tokens: () => [], guardian: () => null, hidden: () => null, sided: () => null, sacred: () => null, vowed: () => null, muster: () => null, light: () => 0, held: () => 0, walked: () => 0, gap: () => null, afar: () => [], told: () => ({}), lastCall: () => 0, reasons: () => [], place: () => w.people ? newPlace(w) : null, turned: () => null, nextRule: () => 0, readied: () => null, raid: () => null, supply: () => null, carrier: () => null, alone: () => ({}), deeds: newDeeds, closed: () => null, shown: () => null, answers: newAnswers, nextAnswer: () => 0, leaders: () => w.neighbors && w.peers ? seedNeighbours(w) : [] })) g[k] ??= v();
-  for (const s of g.stakes) s.share ??= false; for (const x of g.contracts) { x.offer ??= null; x.job ??= null; }
+  for (const [k, v] of Object.entries({ estate: newEstate, renown: newRenown, field: () => ({}), pairs: () => ({}), beaten: () => null, tokens: () => [], guardian: () => null, hidden: () => null, sided: () => null, sacred: () => null, vowed: () => null, muster: () => null, light: () => 0, held: () => 0, walked: () => 0, gap: () => null, afar: () => [], told: () => ({}), lastCall: () => 0, reasons: () => [], place: () => w.people ? newPlace(w) : null, turned: () => null, nextRule: () => 0, readied: () => null, raid: () => null, supply: () => null, carrier: () => null, alone: () => ({}), deeds: newDeeds, closed: () => null, shown: () => null, answers: newAnswers, nextAnswer: () => 0, shops: () => adoptShops(w), leaders: () => w.neighbors && w.peers ? seedNeighbours(w) : [] })) g[k] ??= v();
+  for (const s of g.stakes) s.share ??= false; for (const s of g.estate.shops) s.tile ??= null; for (const x of g.contracts) { x.offer ??= null; x.job ??= null; }
   if (w.desk) { w.desk.rules ??= []; w.desk.cases = w.desk.cases.filter(c => c.kind === 'petition' || Object.hasOwn(MATTERS, c.kind)); }
   if (w.familia) { w.familia.deputy ??= null; for (const m of w.familia.members) m.willed ??= false; }
 }
@@ -184,7 +186,7 @@ function dayOf(w, base) {
   if (tasks & 8) countryHarvest(w, ctx);
   if (tasks & 16) sowing(w, ctx);
   if (tasks & 32) {
-    reckon(w); programme(w, ctx); tableMonth(w, ctx, (who, purpose) => { const terms = { purpose, ...cost(w, PURPOSES[purpose]) }; return !proposalIssue(w, who, terms) && !!propose(w, who, terms, ctx); }); countryMonth(w, ctx); revenueMonth(w); armyRations(w, ctx); familiaMonth(w); because(w, null, () => standingMonth(w)); famineMonth(w, ctx); fateMonth(w, ctx, standing); estateMonth(w); unrestMonth(w, ctx); merchantsMonth(w, ctx); yardsMonth(w); regardMonth(w, ctx); neighboursMonth(w, ctx); letter(w, ctx);
+    reckon(w); programme(w, ctx); tableMonth(w, ctx, (who, purpose) => { const terms = { purpose, ...cost(w, PURPOSES[purpose]) }; return !proposalIssue(w, who, terms) && !!propose(w, who, terms, ctx); }); countryMonth(w, ctx); revenueMonth(w); armyRations(w, ctx); familiaMonth(w); because(w, null, () => standingMonth(w)); famineMonth(w, ctx); fateMonth(w, ctx, standing); estateMonth(w); unrestMonth(w, ctx); merchantsMonth(w, ctx); yardsMonth(w); shopsMonth(w, ctx); regardMonth(w, ctx); neighboursMonth(w, ctx); letter(w, ctx);
     const mine = yourOffices(w).map(o => holdersOf(w, o).find(h => h.holder === you(w)).until).filter(Boolean); if (mine.length && officeAnswers(w)) g.auditDue = Math.min(...mine) - 6;
   }
   if (tasks & 64) { closeYear(w); regardYear(w, ctx); peopleYear(w, ctx); familiaYear(w, ctx); dutiesYear(w, ctx); renownYear(w); }
@@ -404,7 +406,7 @@ export function validatePolity(w, must, record) {
   for (const d of w.country) { record(d, 'id name daysFromTown households grain men debt mood lastSeen fields'); must(int(d.grain, 0, 1e7) && int(d.debt, 0, 1e7) && int(d.mood, 0, 100) && Object.values(d.households).every(n => int(n, 0, 1e6)), 'district'); }
   must(Object.values(g.field).every(l => Array.isArray(l) && l.length <= 16) && g.tokens.length <= 4 && (g.sacred === null || int(g.sacred.coins, 0, 1e6)) && (g.hidden === null || int(g.hidden, 0, w.day)), 'candidates, tokens and debts');
   validateFamilia(w, must, record, int);
-  for (const v of [validateEstate, validateRenown, validateCustom, validateNeighbours, validateMuster, validateFields, validateContracts, validateUnrest, validateBillets, validateAudience, validateMerchants, validateRegard, validateGap, validateShips, validateTales, validateReasons, validateAnswers, validateRaid, validateDeeds, validateSupply, validateVentures, validateAlone, validateSeals, validateHearings]) v(w, must, record, int);
+  for (const v of [validateEstate, validateRenown, validateCustom, validateNeighbours, validateMuster, validateFields, validateContracts, validateUnrest, validateBillets, validateAudience, validateMerchants, validateRegard, validateGap, validateShips, validateTales, validateReasons, validateAnswers, validateRaid, validateDeeds, validateSupply, validateVentures, validateAlone, validateSeals, validateHearings, validateShops]) v(w, must, record, int);
   const b = bridge(w); must(Object.keys(b).every(k => b[k] === w.authority[k]), 'office authority');
 }
 /** What a delegate of yours would do with the next matter in his charge. */

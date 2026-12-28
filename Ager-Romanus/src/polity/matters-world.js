@@ -9,6 +9,7 @@ import { changeTie, owe, tie } from './people.js';
 import { divide } from './country.js';
 import { warmTo } from './neighbours.js';
 import { raze } from './fates.js';
+import { PLOT_RENT, SHOPS, further, letPlot, refuse, rentFor, standsWords } from './shops.js';
 import { builtTiles } from '../built.js';
 import { getBuildings } from '../content.js';
 import { doy, shipIn, inYear, mood, o, pick, rome, seldom, service, town, who, year } from './kit.js';
@@ -27,6 +28,15 @@ function smoky(w) {
   for (const t of builtTiles(w)) if (['pottery', 'foundry', 'smithy'].includes(t.building.type) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([x, y]) => homes.has(at(t.x + x, t.y + y))) && (!found || t.id < found.id)) found = t;
   return found;
 }
+/** What is said for a shop, and what the neighbours say about it, when somebody asks for a plot. */
+const PLOT_TEXT = Object.freeze({
+  tavern: 'A counter on the street, with jars let into it, a pot on the fire and a bench. The neighbours say: singing until midnight, and dice.', bakery: 'Two mills of black stone, each with a donkey, and an oven. The neighbours say: the donkeys begin before it is light.',
+  claypit: 'A pit in the bank, and a plank to wheel the clay out on. The neighbours say that children will fall into it.', pottery: 'A kiln for roof tiles and wine jars. It would burn for three days at a time. The neighbours have looked at their own roofs.',
+  ludus: 'One room, open to the street, with a bench and a chair. The neighbours say that they will soon know the alphabet by heart, and the cane too.', winepress: 'A beam, a stone and a row of vats. The neighbours say that every wasp for a mile will be there in September.',
+  oilpress: 'A mill for the olives, a beam and settling jars. The neighbours say that the black water has to run off somewhere.', weaver: 'Six looms, and behind them the vats in which cloth is trodden clean. The neighbours have asked what is in the vats, and have been told.',
+});
+/** Trades that live from whoever passes by, or that the houses could do without next door. */
+const NEAR = new Set(['tavern', 'bakery', 'ludus', 'weaver']);
 const KILN = Object.freeze({ pottery: 'potter’s kiln', foundry: 'foundry', smithy: 'smithy' });
 /** What a neighbour proposes, and what is behind it. */
 const OFFERS = Object.freeze([
@@ -85,6 +95,18 @@ export const WORLD_MATTERS = Object.freeze({
       o('agree', 'Agree to it', '', { fair: 1, leans: {}, effect: (w, c) => { const x = OFFERS[c.data.k]; x.yes(w); for (const p of w.people) if (x.leans[p.interest]) changeTie(p, HOUSE, x.leans[p.interest] >> 1); warmTo(w, c.data.i, 10); const l = w.constitution.leaders[c.data.i]; l.friend = true; l.hold = fit(l.hold + 8, 5, 95); } }),
       o('more', 'Ask for more', 'If he was bluffing, he will give way.', { effect: (w, c, ctx) => { if (c.data.bluff) { OFFERS[c.data.k].yes(w); w.treasury += 40; warmTo(w, c.data.i, 4); ctx.report('region', 'He gives way', 'He sighs, and adds forty coins, and does not mention the other offer again.'); } else { warmTo(w, c.data.i, -6); ctx.report('region', 'He gets on his mule', 'It was not a bluff.'); } } }),
       o('no', 'Thank him, and decline', '', { effect: (w, c) => warmTo(w, c.data.i, -4) })] },
+  // Somebody wants a plot of the town's for a shop (shops.js). Most are let by the clerk; a few come to you.
+  'plot-wanted': { affair: 'lease', opens: () => false, days: 12, place: 'A plot of the town’s', source: 'The shops round the forum of Rome were the state’s and were let (Livy 26.27, 27.11, 40.51); the charter of Urso kept large kilns out of the town (76). The case is invented.', title: (w, c) => `${c.data.name} wants to open ${SHOPS[c.data.type].a}`,
+    text: (w, c) => `${PLOT_TEXT[c.data.type]} ${standsWords(c.data)}`, fallback: 'The clerk lets the plot on the usual terms.', options: (w, c) => [
+      o('let', `Let it for the usual rent · ${PLOT_RENT} coins a month`, 'The clerk paces it out, and drives in four pegs.', { leans: { traders: 8, freed: 4 } }),
+      o('free', 'Let the plot go for nothing', 'It will be remembered, by whoever has it and by whoever pays rent next door.', { fair: -1, leans: { traders: 6, freed: 6, landed: -4 }, effect: (v, k) => { if (k.data.man) changeTie(personOf(v, k.data.man), HOUSE, 12); } }),
+      ...(NEAR.has(c.data.type) ? [o('out', 'Yes, but further out', 'Nobody next door will complain. Fewer people will come by, too.', { fair: 1, leans: { women: 6, old: 4, traders: -2 } })] : []),
+      o('no', 'No. The town keeps its ground', '', { leans: { old: 4, traders: -8 }, effect: (v, k) => refuse(v, k.data.type, k.data.man) })],
+    close(w, c, ctx) {
+      const did = c.outcome?.option || 'let'; if (did === 'no') return;
+      const wish = { type: c.data.type, stands: c.data.stands, person: c.data.man || null, name: c.data.name };
+      if (!letPlot(w, wish, did === 'free' ? 0 : rentFor(w), ctx, did === 'out' ? further(w, wish.type) : null)) ctx.report('economy', 'The plot is not taken up', `${wish.name} has thought better of it, or the money has gone elsewhere.`);
+    } },
   'own-pasture': { affair: 'lease', opens: w => w.day > 300 && doy(w) === 170 && roll(w, 'own-pasture', year(w), 3) === 0, days: 10, place: 'The hill road', data: w => ({ i: roll(w, 'drovers', w.day, w.neighbors.length) }), title: (w, c) => `Flocks from ${w.neighbors[c.data.i].name}`, source: 'Long-distance herding along fixed droves is described by Varro (2.1.16, 2.2.9) and by later law. The case is invented.', text: () => 'Eleven hundred sheep are coming down the drove-road, and the drove-road runs along your people’s beans. The shepherds say that it has always been twenty paces wider.', fallback: 'By evening there are no beans.', options: [
       o('escort', 'Walk them through · 8 coins', 'Boys with sticks on both sides.', { coins: 8, fair: 1, leans: { smallholders: 8, tenants: 6 }, effect: (w, c) => warmTo(w, c.data.i, 5) }), o('fee', 'So much a head · +45 coins', '', { coins: -45, leans: { landed: 6, smallholders: -2 }, effect: (w, c) => warmTo(w, c.data.i, -6) }), o('turn', 'Turn them back', '', { leans: { smallholders: 6, landed: -4 }, effect: (w, c) => warmTo(w, c.data.i, -14) })] },
   // ── The last way out ──

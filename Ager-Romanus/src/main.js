@@ -155,6 +155,8 @@ import { worldPanel, animalsPanel, healthPanel, defenceWatch, shown } from './se
 import { realmPanel, setRealmTab, realmTab, setRealmPlan, realmPlanCommand, REALM_TABS, FERIA_RITES } from './realm-ui.js';
 import { tenantsPanel } from './tenants-ui.js';
 import { PLATES, plateFor } from './plates.js';
+import { shopCard, shopsPanel } from './shops-ui.js';
+import { shopAt } from './polity/shops.js';
 import { comfortCells, COMFORT_LEGEND, houseComfort, houseTitle, eraNote, tradesPanel, groundTitle, waterTitle, groundCard, groundCells, GROUND_LEGEND } from './settlement-ui.js';
 import { panelHero, yearReport } from './panel-visuals.js';
 import { titleMapSVG, PLACES, PITCH, placeOf } from './title-map.js';
@@ -1614,7 +1616,7 @@ const OWNER_WORDS = { public: 'Public land: the town may build here', private: '
 function hoverLine(t, def, status) {
   if (t.building?.progress < 100) return 'Being built';
   if (status?.blocker) return status.blocker;
-  if (def) return t.owner === 'private' ? def.role === 'housing' ? 'Private home' : 'Private holding' : t.owner === 'sacred' ? 'Sacred ground' : 'Public work';
+  if (def) return t.owner === 'private' ? def.role === 'housing' ? 'Private home' : governed(world) && shopAt(world, t.id) ? `Kept by ${shopAt(world, t.id).name}` : 'Private holding' : t.owner === 'sacred' ? 'Sacred ground' : 'Public work';
   return t.road ? 'Open to all' : OWNER_WORDS[t.owner] ?? '';
 }
 /** At the pointer, while a work is being placed: whether it may stand here, and what is in the way. Nothing is ever pulled down. */
@@ -1769,7 +1771,7 @@ function updateInspector() {
    ${def ? `<div class="portrait">${catalogueArt(t.building.type, 224)}</div>` : ''}
    <div class="ins-head${def ? '' : ' bare'}">${def ? '' : `<span class="ins-glyph">${ico(t.road ? 'road' : t.terrain === 'field' ? 'farm' : t.terrain === 'water' ? 'water' : t.terrain === 'forest' ? 'forester' : t.terrain === 'hill' ? 'quarry' : 'landscape', 30)}</span>`}<h3>${e(title)}</h3><span class="owner" title="${e(ownTip)}">${ico(ownIco, 20)}</span></div>
    <div class="ins-state">${verdict}${ring}</div>
-   ${factsCard(t.id)}${houseComfort(world, t.id)}${groundCard(world, t.id)}
+   ${factsCard(t.id)}${houseComfort(world, t.id)}${shopCard(world, t.id)}${groundCard(world, t.id)}
    ${actions ? `<div class="ins-actions">${actions}</div>` : ''}${publicProjectInspector(world, t.id)}`;
 
   const more = document.createElement('details');
@@ -2670,7 +2672,7 @@ function renderPanelBody() {
   if (panel === 'people') { const r = body.querySelector('.register'); r.insertAdjacentHTML('afterbegin', householdPanel(world)); (r.querySelector('.settlers') ?? r.lastElementChild).insertAdjacentHTML('afterend', healthPanel(world)); }
   if(panel==='region'&&world.civic?.roll&&!remote.view)body.querySelector('.register').insertAdjacentHTML('afterbegin',brokerPanel(world));
   if (panel === (ruled() ? 'resources' : 'economy')) body.querySelector('.register').insertAdjacentHTML('afterbegin', publicProjectsPanel(world));
-  if (panel === 'resources') body.querySelector('.register').insertAdjacentHTML('afterbegin', tradesPanel(world) + animalsPanel(world));
+  if (panel === 'resources') body.querySelector('.register').insertAdjacentHTML('afterbegin', shopsPanel(world) + tradesPanel(world) + animalsPanel(world));
   if (panel === 'region') body.querySelector('.register').insertAdjacentHTML('afterbegin', worldPanel(world));
   if (panel === 'region' && !remote.view) body.querySelector('.register').insertAdjacentHTML('afterbegin', neighboursPanel(world));
   if (panel === 'council' && !remote.view) body.querySelector('.register').insertAdjacentHTML('afterbegin',(hearing(world)?hearingPanel(world):'')+docketPanel(world));

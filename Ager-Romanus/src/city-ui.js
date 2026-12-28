@@ -2,6 +2,8 @@ import {townSupply} from './town-supply.js';
 import {getBuildings} from './content.js';
 import {SETTLEMENT_VISUALS} from './settlement-catalog.js';
 import {publicStock} from './logistics.js';
+import {onSale,traded} from './private-trade.js';
+import {LACKS,shopAt} from './polity/shops.js';
 import {hasRoadAccess,connectedRoads} from './transport-graph.js';
 import {needsStreet} from './parcel-info.js';
 export function constructionGroups(definitions){
@@ -27,8 +29,13 @@ export function parcelStatus(world,id){
  }
  if(d.production){status.inputs=Object.entries(d.production.inputs).map(([k,q])=>[k,`${publicStock(world,k)} / ${q} needed`]);status.outputs=Object.entries(d.production.outputs);status.blocker=Object.entries(d.production.inputs).some(([k,q])=>publicStock(world,k)<q)?'A workshop is short of materials in the public store.':world.labor<d.production.labor?'Too few free hands for this workshop.':status.blocker;}
  if(d.role==='baths'){status.inputs=[['Timber fuel',`${world.timber} / 3 a month`]];if(world.timber<3)status.blocker='No timber to heat the baths.';}
- if(d.role==='tavern'){status.inputs=[['Wine',`${world.inventory.wine??0} / 2 a month`]];if((world.inventory.wine??0)<2)status.blocker='No wine to serve.';}
+ if(d.role==='tavern'){status.inputs=[['Wine',`${onSale(world,'wine')} / 2 a month`]];if(onSale(world,'wine')<2)status.blocker='No wine to serve.';}
  if(d.role==='smithy'){status.inputs=[['Ore',world.ore],['Timber',world.timber],['Iron',world.iron]];status.outputs=[['iron / tools','Monthly processing']];if(world.labor<1||world.iron<1&&(world.ore<1||world.timber<1))status.blocker='No usable input or labour for smithing.';}
+ }
+ const shop=world.constitution?shopAt(world,id):null;
+ if(shop){
+  if(d.production){status.inputs=Object.entries(d.production.inputs).map(([k,q])=>[k,`${traded(world,k)} / ${q} needed`]);status.outputs=Object.entries(d.production.outputs);}
+  status.blocker=LACKS[shop.lacks]??'';
  }
  if(status.blocker)status.state='Blocked';
  return status;

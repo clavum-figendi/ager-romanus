@@ -32,6 +32,11 @@ export function localName(w, tongue, key) {
   const r = (k, n) => roll(w, `${key}-${k}`, 0, n); if (tongue === 'latin') return `${LATIN.first[r('first', LATIN.first.length)]} ${LATIN.family[r('family', LATIN.family.length)]}`;
   const list = SINGLE[tongue][0]; return list[r('name', list.length)];
 }
+/** The name over a shop door: a free man of the place or of the settlers, a freedman with his master’s names before his own, or a slave with one. */
+export function strangerName(w, key, stands) {
+  const local = greek(w) || recordOf(w).status === 'command-post' || roll(w, `${key}-local`, 0, 4) === 0, one = () => FREED[roll(w, `${key}-one`, 0, FREED.length)];
+  return stands === 'slave' ? one() : local ? localName(w, greek(w) ? 'greek' : NATIVE[w.geography?.placeId] ?? 'oscan', key) : `${localName(w, 'latin', key)}${stands === 'freed' ? ` ${one()}` : ''}`;
+}
 /** Farms where no Roman has marked out land are called after those who work them. Twenty different names from any list of five or more. */
 const LIE = ['by the stream', 'on the terrace', 'at the ford', 'under the oaks'];
 export function nameFarms(w) { const list = nativePool(w)[0]; w.estates.forEach((e, i) => { e.name = `${list[i % list.length]}’s farm ${LIE[Math.floor(i / list.length)]}`; }); }

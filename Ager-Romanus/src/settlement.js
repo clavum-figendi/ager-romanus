@@ -7,7 +7,7 @@ import {supplyPlan,nearWater,reachedBy} from './water-service.js';
 // kilns, presses and weavers turn it into amphorae, wine, oil and cloth; households buy those goods
 // and their houses grow more comfortable as services and goods reach them. Without the revision
 // nothing here runs, so released saves, replays and hashes are unchanged.
-import { canonicalHash, clamp } from './kernel.js';
+import { canonicalHash, clamp, roll } from './kernel.js';
 import { builtTiles, touchBuilt, functioning, housingSites, buildingIndex, touchHousing } from './built.js';
 import { validateContent, deepFreeze, getBuildings, roleTable } from './content.js';
 import { publicStock, changePublic, consumeCommodity, produceCommodity, route, ship, syncProducts, logisticsGraph, graphPass } from './logistics.js';
@@ -15,6 +15,7 @@ import { canSwitchCrop } from './agriculture-work.js';
 import { connectedRoads, hasRoadAccess } from './transport-graph.js';
 import { harvestDayOf } from './living.js';
 import { newContracts } from './contracts.js';
+import { TOWN, TRADE, TRADERS, countersMonth, isShop, onSale, traded, wanted, wholesale } from './private-trade.js';
 import { changeGroupWealth } from './society.js';
 import { ONCE, hasOne, BUILDINGS_V2, BUILDINGS_V5, BUILDINGS_V6, REALM_COMMODITIES, REALM_PRICES, LARGE_WORKS, GENERATED_SCENARIO, GENERATED_NEIGHBORS, PLACE_COORDINATES, CROPS, PRICES, PERENNIAL, TRADE_GOODS, HOUSE_LEVELS, HOUSE_GOODS, RADIUS, BUILDINGS, COMMODITIES } from './settlement-catalog.js';
 import { prepareGround, groundIssue, footprint, footprintIssue, groundMonth, validateGround } from './settlement-geography.js';
@@ -96,7 +97,7 @@ export function initializeSettlement(w) {
     bought: zeros(['grapes', 'olives', 'wool']), sold: zeros([...COMFORTS, 'tiles']), exported: zeros(EXPORTS), spoiled: zeros(TRADE_GOODS), revenue: 0, spent: 0, fees: 0, best: 1, exports: true };
   // Owners plant cash crops where carts can reach town: road-linked estates first, then the nearest.
   for (const [i, estate] of byAccess(w, w.estates.map(e => e.id)).slice(0, INITIAL_GROVES.length).entries()) {
-    const crop = INITIAL_GROVES[i];
+    const crop = INITIAL_GROVES[i]; if (w.options.constitutionRevision && !grows(w, crop)) continue;
     cartTrack(w, estate);
     w.settlement.groves.push({ estate, crop, bearsFrom: w.day, mixed: true });
   }
@@ -199,13 +200,14 @@ export function housingCapacity(w) {
 
 /** Working service sites by kind, gathered once per review. */
 export function serviceSites(w) {
-  const roles = getBuildings(w), s = { water: [], market: [], temple: [], bakery: [], granary: [], baths: [], tavern: [], theatre: [], monument: [], necropolis: [], shrine: [], comitium: [], basilica: [], macellum: [], warehouse: 0, houses: [], producers: {} };
+  const roles = getBuildings(w), s = { water: [], market: [], temple: [], bakery: [], granary: [], baths: [], tavern: [], theatre: [], monument: [], necropolis: [], shrine: [], comitium: [], basilica: [], macellum: [], warehouse: 0, houses: [], producers: {}, workshops: [] };
   for (const t of builtTiles(w)) {
     if (!functioning(t)) continue;
     const d = roles[t.building.type], r = d?.role;
     if (r === 'well' || r === 'cistern') s.water.push(t);
     else if (r === 'housing') s.houses.push(t);
     else if (r === 'warehouse') s.warehouse++;
+    else if (r === 'producer' && w.constitution && isShop(t)) s.workshops.push(t);
     else if (r === 'producer') s.producers[t.building.type] = (s.producers[t.building.type] ?? 0) + 1;
     else if (Object.hasOwn(s, r) && Array.isArray(s[r])) s[r].push(t);
   }
@@ -214,6 +216,10 @@ export function serviceSites(w) {
   return s;
 }
 
+/** Under a constitution one house in so many can be a fine one: at Cosa the leading families had the few large plots by the forum, and everybody else a small one. The share is a game value. */
+const FINE_HOUSES = 4;
+/** What a family pays the builders for a prosperous and for an elegant house, and how many people it takes to keep one more gang of builders at work. */
+const REBUILD = Object.freeze({ 3: 40, 4: 120 }), GANG = 400;
 /** Highest comfort step a house could reach now, and the first thing it lacks. */
 export function houseOutlook(w, t, s = serviceSites(w)) {
   const defs = getBuildings(w), supply = w.settlement.supply, bakeries = yearBCE(w) <= defs.bakery.fromYearBCE;
@@ -224,21 +230,32 @@ export function houseOutlook(w, t, s = serviceSites(w)) {
     [near(t, s.theatre, RADIUS.theatre, defs) || near(t, s.monument, RADIUS.monument, defs), 'a theatre within 10 or a statue, arch, porticus or schoolroom within 8'], [!bakeries || near(t, s.bakery, RADIUS.bakery, defs), 'a mill-bakery within 6'],
     [supply.wine >= 50, 'wine on sale'], [supply.cloth >= 50, 'cloth on sale'],
   ];
-  const gates = [2, 7, 11];
+  if (w.constitution) steps.push([t.building.level === 4 || s.houses.reduce((n, h) => n + (h.building.level === 4), 0) < Math.ceil(s.houses.length / FINE_HOUSES), 'a family of such means: about one house in four belongs to one']);
+  const gates = [2, 7, steps.length];
   let level = 1;
   for (const [i, end] of gates.entries()) { if (steps.slice(i ? gates[i - 1] : 0, end).every(([ok]) => ok)) level = i + 2; else break; }
   return { level, lacking: level < 4 ? steps.slice(level > 1 ? gates[level - 2] : 0, gates[level - 1]).find(([ok]) => !ok)?.[1] ?? null : null };
 }
 
+/** The houses in the order of their distance from the forum. */
+function nearestForum(w, houses) {
+  const f = builtTiles(w).find(t => t.building.type === 'forum') ?? houses[0], span = t => (t.x - f.x) ** 2 + (t.y - f.y) ** 2;
+  return [...houses].sort((a, b) => span(a) - span(b) || a.id - b.id);
+}
 // Inhabitants pay for comforts from up to half their means, wealthiest first.
 const payable = w => w.cohorts.reduce((n, c) => n + Math.floor(c.wealth / 2), 0);
 function pay(w, cost) {
+  // Under a constitution everybody pays by his means, and the wealthiest only what is left over by the rounding.
+  if (w.constitution) { const means = w.cohorts.map(c => Math.floor(c.wealth / 2)), all = means.reduce((n, m) => n + m, 0), whole = cost; for (const [i, c] of w.cohorts.entries()) { const q = all ? Math.min(means[i], Math.floor(whole * means[i] / all)) : 0; c.wealth -= q; cost -= q; } }
   for (const i of [3, 2, 1, 0]) { const c = w.cohorts[i], q = Math.min(cost, Math.floor(c.wealth / 2)); c.wealth -= q; cost -= q; if (!cost) break; }
   if (cost) throw new Error('Settlement payment exceeds household means');
 }
+/** Over the counter: the town's own goods first, then those of the traders. Each is paid for what was his. */
 export function sell(w, k, q) {
-  const price = w.logistics.market.prices[k] * q;
-  pay(w, price); changePublic(w, k, -q); consumeCommodity(w, k, q); w.treasury += price; w.settlement.revenue += price;
+  const price = w.logistics.market.prices[k], theirs = Math.max(0, q - publicStock(w, k)), ours = q - theirs;
+  pay(w, price * q); consumeCommodity(w, k, q);
+  if (ours) { changePublic(w, k, -ours); w.treasury += price * ours; w.settlement.revenue += price * ours; }
+  if (theirs) { TRADE.put(w, k, -theirs); w.cohorts[TRADERS].wealth += price * theirs; }
 }
 /** Changes every household group's health and republishes cohort and town health. */
 export function publishHealth(w, delta) {
@@ -266,10 +283,42 @@ function saltTraders(w, s) {
 const cheapest = plans => plans.filter(([, p]) => p).sort((a, b) => a[1].cost - b[1].cost)[0] ?? [];
 const cheapestIn = (w, q) => graphPass(w, () => cheapest(w.neighbors.map(n => ['n' + n.id, route(w, 'n' + n.id, 'city', q)])));
 /** Merchant goods leave the external market, are paid for, and travel by road from a neighbour. */
-function cartIn(w, k, q, price, from, plan) {
+function cartIn(w, k, q, price, from, plan, buyer = TOWN) {
   const l = w.logistics;
-  l.market.goods[k] -= q; l.market.cash += price; l.market.received += price; w.treasury -= price + plan.cost; l.freight += plan.cost; w.settlement.spent += price + plan.cost;
-  ship(w, { from, to: 'city', commodity: k, quantity: q, owner: 'trade', plan });
+  l.market.goods[k] -= q; l.market.cash += price; l.market.received += price; l.freight += plan.cost; buyer.pay(w, price + plan.cost);
+  ship(w, { from, to: 'city', commodity: k, quantity: q, owner: buyer.cargo, plan });
+}
+/** The least a carter sets out for, and the most that one man buys at a time. */
+const LOAD = [10, 60];
+/** Goods that no carter brings: clay is dug where it is burned. */
+const HEAVY = new Set(['clay']);
+/** What does not grow at a place. The olive freezes on the plain of the Po and at Lugdunum; vines were hardly known there before the Empire, and wine came up the river in jars (Diodorus 5.26). */
+const NORTH = 44.3;
+export const grows = (w, crop) => { const place = PLACE_COORDINATES[TOWNS[w.options.scenario]]; return !place || (crop === 'olives' || crop === 'oil' ? place[1] < NORTH : crop !== 'grapes' && crop !== 'wine' || w.options.scenario !== 'lugdunum-43'); };
+/** Wine and oil that the farms of the territory press themselves and will sell in a month: the large ones a load, the small ones a jar here and there. Game values. */
+const pressedOnFarms = (w, k) => ['wine', 'oil'].includes(k) && grows(w, k) ? w.country.reduce((n, d) => n + d.households.estates * 2 + Math.floor(d.households.neighbours / 6), 0) : 0;
+/** Bought at a farm gate and carted in. The money stays with the families whose land it is. */
+function fromFarms(w, k, need) {
+  const q = Math.min(need, pressedOnFarms(w, k)), price = wholesale(w, k, q); if (q < LOAD[0] / 2 || TRADE.coins(w) < price + q) return 0;
+  const [from, plan] = graphPass(w, () => cheapest(w.estates.filter(e => e.owner === 3).map(e => ['estate' + e.id, route(w, 'estate' + e.id, 'city', q)]))), freight = plan ? plan.cost : q;
+  TRADE.pay(w, price + freight); w.logistics.freight += freight; w.cohorts[w.country.some(d => d.households.estates) ? 3 : 1].wealth += price; produceCommodity(w, k, q); w.stats.commodityProduced[k] = (w.stats.commodityProduced[k] ?? 0) + q;
+  if (plan) ship(w, { from, to: 'city', commodity: k, quantity: q, owner: TRADE.cargo, plan }); else TRADE.put(w, k, q);
+  return q;
+}
+/** The traders send for what they could sell, as long as the counter pays for the road. Nobody can do without salt: that they bring at a loss, and make it good on the rest. */
+function stockUp(w, s) {
+  const l = w.logistics, waiting = s.houses.filter(t => t.building.level >= 2 && t.building.level < houseOutlook(w, t, s).level).length;
+  for (const [k, want] of wanted(w, s, waiting)) {
+    if (HEAVY.has(k)) continue;
+    const raw = PROCESSORS.some(p => p[0] === k); let need = want - onSale(w, k) - inTransit(w, k);
+    if (raw) { if (need > 0) gather(w, k, need, TRADE); continue; }
+    if (need <= 0 || need * 3 < want) continue;
+    need = clamp(need, ...LOAD); need -= fromFarms(w, k, need); if (need < LOAD[0] / 2) continue; // nobody harnesses a mule for less than a load
+    const q = clamp(need, ...LOAD), price = wholesale(w, k, q), [from, plan] = cheapestIn(w, q);
+    if (!plan || price + plan.cost > Math.min(q * l.market.prices[k] * (k === 'salt' ? 2 : 1), TRADE.coins(w))) continue;
+    const restock = Math.max(0, q - l.market.goods[k]); l.market.goods[k] += restock; l.ledger[k].boundaryIn += restock;
+    cartIn(w, k, q, price, from, plan, TRADE);
+  }
 }
 /** Road and freight for a merchant's cargo offer, or null when no road is open or the treasury cannot pay both. */
 export function cargoPlan(w, { quantity, price }) { const [from, plan] = cheapestIn(w, quantity); return plan && w.treasury >= price + plan.cost ? { from, plan } : null; }
@@ -285,13 +334,15 @@ export function buyCargo(w, offer) {
 const EXPORTS = ['wine', 'oil', 'cloth', 'tiles', 'amphorae'];
 function exportMerchants(w) {
   const l = w.logistics, st = w.settlement; if (!st.exports) return;
-  for (const k of EXPORTS) {
-    const q = Math.min(publicStock(w, k) - 150, 80); if (q < 10) continue;
+  const out = (k, q, seller) => {
+    if (q < 10) return;
     const [to, plan] = graphPass(w, () => cheapest([['external', route(w, 'city', 'external', q)], ...w.neighbors.map(n => ['n' + n.id, route(w, 'city', 'n' + n.id, q)])]));
-    const price = Math.floor(q * l.market.prices[k] * 2 / 3); if (!plan || l.market.cash < price || w.treasury + price < plan.cost) continue;
-    changePublic(w, k, -q); l.market.cash -= price; l.market.spent += price; w.treasury += price - plan.cost; l.freight += plan.cost; st.exported[k] += q; st.revenue += price; st.spent += plan.cost;
-    ship(w, { from: 'city', to, commodity: k, quantity: q, owner: 'trade', plan });
-  }
+    const price = Math.floor(q * l.market.prices[k] * 2 / 3), town = seller === TOWN; if (!plan || l.market.cash < price || (town ? w.treasury + price : price) < plan.cost) return;
+    seller.put(w, k, -q); l.market.cash -= price; l.market.spent += price; l.freight += plan.cost; st.exported[k] += q;
+    if (town) { w.treasury += price - plan.cost; st.revenue += price; st.spent += plan.cost; } else seller.pay(w, plan.cost - price);
+    ship(w, { from: 'city', to, commodity: k, quantity: q, owner: seller.cargo, plan });
+  };
+  for (const k of EXPORTS) { out(k, Math.min(publicStock(w, k) - 150, 80), TOWN); if (w.constitution) out(k, Math.min(traded(w, k) - 40, 80), TRADE); }
 }
 
 export const DRAINAGE = Object.freeze({ coins: 80, timber: 10, labor: 12 });
@@ -320,24 +371,25 @@ export function executeSettlementCommand(w, c, ctx = {}) {
 
 /** The town buys enough vintage, olives and wool to keep its presses and looms busy. */
 function buyHarvests(w, s) {
-  const l = w.logistics, st = w.settlement;
-  for (const [k, type, batch] of PROCESSORS) {
-    let want = (s.producers[type] ?? 0) * batch * 2 - publicStock(w, k) - inTransit(w, k);
-    const sellers = k === 'wool' ? l.productStores.map(p => p.estate) : st.groves.filter(g => g.crop === k).map(g => g.estate);
-    for (const estate of sellers) {
-      if (want <= 0) break;
-      const cohort = w.estates[estate].owner, held = k === 'wool' ? l.productStores[estate].goods.wool : l.privateInventory[cohort][k];
-      const q = Math.min(held, want, 150); if (q <= 0) continue;
-      // Carts on a farm track carry 150 at road freight; without one, hired mules bring 40 at a coin each.
-      const plan = route(w, 'estate' + estate, 'city', q), n = plan ? q : Math.min(q, settlementLevel(w) >= 4 ? muleLoad(w) : 40), freight = plan ? plan.cost : n;
-      const price = n * l.market.prices[k]; if (w.treasury < price + freight) break;
-      if (k === 'wool') { l.productStores[estate].goods.wool -= n; changeGroupWealth(w, w.society.tenures.find(t => t.estate === estate).owner, price); }
-      else { l.privateInventory[cohort][k] -= n; w.cohorts[cohort].wealth += price; }
-      w.treasury -= price + freight; l.freight += freight; st.bought[k] += n; st.spent += price + freight; want -= n;
-      if (plan) ship(w, { from: 'estate' + estate, to: 'city', commodity: k, quantity: n, owner: 'trade', plan }); else changePublic(w, k, n);
-    }
-  }
+  for (const [k, type, batch] of PROCESSORS) gather(w, k, (s.producers[type] ?? 0) * batch * 2 - publicStock(w, k) - inTransit(w, k), TOWN);
   syncProducts(w);
+}
+/** Fruit and wool from the estates that have them, until there is enough or the money is gone. */
+function gather(w, k, want, buyer) {
+  const l = w.logistics, st = w.settlement, sellers = k === 'wool' ? l.productStores.map(p => p.estate) : st.groves.filter(g => g.crop === k).map(g => g.estate);
+  for (const estate of sellers) {
+    if (want <= 0) break;
+    const cohort = w.estates[estate].owner; if (buyer === TRADE && cohort === TRADERS && k !== 'wool') continue; // an artisan's own fruit is in the traders' hands already
+    const held = k === 'wool' ? l.productStores[estate].goods.wool : l.privateInventory[cohort][k];
+    const q = Math.min(held, want, 150); if (q <= 0) continue;
+    // Carts on a farm track carry 150 at road freight; without one, hired mules bring 40 at a coin each.
+    const plan = route(w, 'estate' + estate, 'city', q), n = plan ? q : Math.min(q, settlementLevel(w) >= 4 ? muleLoad(w) : 40), freight = plan ? plan.cost : n;
+    const price = n * l.market.prices[k]; if (buyer.coins(w) < price + freight) break;
+    if (k === 'wool') { l.productStores[estate].goods.wool -= n; changeGroupWealth(w, w.society.tenures.find(t => t.estate === estate).owner, price); }
+    else { l.privateInventory[cohort][k] -= n; w.cohorts[cohort].wealth += price; }
+    buyer.pay(w, price + freight); l.freight += freight; st.bought[k] += n; want -= n;
+    if (plan) ship(w, { from: 'estate' + estate, to: 'city', commodity: k, quantity: n, owner: buyer.cargo, plan }); else buyer.put(w, k, n);
+  }
 }
 
 /** At most one estate a year turns from grain to vines or olives while presses stand short. */
@@ -347,7 +399,7 @@ function shiftCrops(w, s, ctx) {
   const player = w.society.actors.find(a => a.id === w.society.player).group;
   for (const [crop, type, , product] of PROCESSORS.slice(0, 2)) {
     const presses = s.producers[type] ?? 0;
-    if (!presses || publicStock(w, product) >= 150 * presses || st.groves.filter(g => !g.mixed).length >= MAX_CONVERSIONS) continue;
+    if (!presses || w.constitution && !grows(w, crop) || publicStock(w, product) >= 150 * presses || st.groves.filter(g => !g.mixed).length >= MAX_CONVERSIONS) continue;
     const ids = l.crops.filter(a => a.crop === 'grain' && w.society.tenures.find(t => t.estate === a.estate).owner !== player && canPlant(w, a, crop)).map(a => a.estate);
     const a = ids.length ? l.crops[byAccess(w, ids)[0]] : null;
     if (!a) continue;
@@ -365,29 +417,36 @@ export function monthlySettlement(w, ctx = {}) {
   pickMixed(w);
   // Baths burn timber and taverns pour wine; an unsupplied one serves nobody this month.
   s.baths = s.baths.filter(() => { if (w.timber < 3) return false; w.timber -= 3; consumeCommodity(w, 'timber', 3); return true; });
-  s.tavern = s.tavern.filter(() => { if (publicStock(w, 'wine') < 2 || payable(w) < 2 * w.logistics.market.prices.wine) return false; sell(w, 'wine', 2); return true; });
-  saltTraders(w, s);
+  const taverns = s.tavern;
+  s.tavern = taverns.filter(() => { if (onSale(w, 'wine') < 2 || payable(w) < 2 * w.logistics.market.prices.wine) return false; sell(w, 'wine', 2); return true; });
+  if (!w.constitution) saltTraders(w, s);
   // Households buy the goods their comfort needs, as far as stock and means allow.
   const demand = zeros(COMFORTS);
   for (const t of s.houses) for (const [k, q] of Object.entries(HOUSE_GOODS[t.building.level])) demand[k] += q;
   for (const k of COMFORTS) {
-    if (!demand[k]) { st.supply[k] = publicStock(w, k) > 0 ? 100 : 0; continue; }
-    const q = Math.min(demand[k], publicStock(w, k), Math.floor(payable(w) / w.logistics.market.prices[k]));
+    if (!demand[k]) { st.supply[k] = onSale(w, k) > 0 ? 100 : 0; continue; }
+    const q = Math.min(demand[k], onSale(w, k), Math.floor(payable(w) / w.logistics.market.prices[k]));
     if (q) { sell(w, k, q); st.sold[k] += q; }
     st.supply[k] = Math.floor(q * 100 / demand[k]);
   }
   // Each house moves at most one comfort step a month; going up to 3 or 4 needs roof tiles.
   const tilePrice = w.logistics.market.prices.tiles * 4;
-  for (const t of s.houses) {
+  // Under a constitution the houses by the forum come first, a rebuilding is paid for, and there are only so many builders.
+  let gangs = w.constitution ? 1 + Math.floor(w.population / GANG) : Infinity;
+  for (const t of w.constitution ? nearestForum(w, s.houses) : s.houses) {
     const b = t.building, target = houseOutlook(w, t, s).level;
     if (target > b.level) {
-      if (b.level >= 2) { if (publicStock(w, 'tiles') < 4 || payable(w) < tilePrice) continue; sell(w, 'tiles', 4); st.sold.tiles += 4; }
+      if (b.level >= 2) {
+        const wages = w.constitution ? REBUILD[b.level + 1] : 0; if (!gangs || onSale(w, 'tiles') < 4 || payable(w) < tilePrice + wages) continue;
+        gangs--; sell(w, 'tiles', 4); st.sold.tiles += 4; pay(w, wages); w.cohorts[0].wealth += wages;
+      }
       b.level++; touchHousing(w);
       if (b.level > st.best) {
         st.best = b.level;
         ctx.report?.('population', `The first ${HOUSE_LEVELS[b.level].name.toLowerCase()}`, `Services and goods within reach let a household rebuild: room for ${houseCapacity(w, b.level)} people instead of ${houseCapacity(w, 1)}.`, 'significant');
       }
-    } else if (target < b.level) { b.level--; touchHousing(w); }
+      // A family does not give up its house because the wine is late: under a constitution it takes about half a year.
+    } else if (target < b.level && (!w.constitution || roll(w, 'house-given-up', w.day + t.id, 6) === 0)) { b.level--; touchHousing(w); }
   }
   if (s.baths.length) publishHealth(w, 1);
   if (settlementLevel(w) >= 2) {
@@ -408,10 +467,11 @@ export function monthlySettlement(w, ctx = {}) {
   const income = (s.basilica.length ? Math.floor(w.population / 40) : 0) + (s.macellum.length ? 3 * builtTiles(w).filter(t => functioning(t) && ['pasture', 'fishery'].includes(getBuildings(w)[t.building.type]?.role)).length : 0);
   w.treasury += income; st.revenue += income;
   buyHarvests(w, s);
+  if (w.constitution) { countersMonth(w, s); stockUp(w, { ...s, tavern: taverns }); syncProducts(w); }
   exportMerchants(w);
   shiftCrops(w, s, ctx);
   // Delivered trade cargo leaves the shipment register after a month, so saves stay small.
-  w.logistics.shipments = w.logistics.shipments.filter(p => !(p.owner === 'trade' && p.status === 'arrived' && w.day - p.depart > 30));
+  w.logistics.shipments = w.logistics.shipments.filter(p => !(p.owner !== 'public' && p.status === 'arrived' && w.day - p.depart > 30));
   // Stores beyond the warehouses' room spoil, break or are pilfered.
   const room = 300 + 600 * s.warehouse; let lost = 0;
   for (const k of TRADE_GOODS) { const over = publicStock(w, k) - room; if (over > 0) { changePublic(w, k, -over); consumeCommodity(w, k, over); st.spoiled[k] += over; lost += over; } }
