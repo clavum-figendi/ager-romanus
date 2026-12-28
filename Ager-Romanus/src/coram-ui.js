@@ -19,7 +19,7 @@ import { PHONE } from './mobile-hud.js';
 import { translate } from './localization.js';
 import { dateLabel, escapeHTML as e } from './view.js';
 import { fillSigns, movedHTML, stockHTML } from './outcome-ui.js';
-import { since, snapshot } from './outcome.js';
+import { outcome, since, snapshot } from './outcome.js';
 import { partsOf } from './about-words.js';
 
 /** Where nothing can be drawn in the round, a painting of the place stands behind the words. */
@@ -116,7 +116,9 @@ export async function runCoram({ world, first, issue, settings, sound, onDone })
     const w = world(); c = caseOf(w, id); const was = s, fresh = c && sceneOf(w, c, translate); if (!fresh) { leave(); return; } s = fresh; beat = 0; ui.innerHTML = '';
     if (scene && s.set === was.set) scene.next(castOf(), () => {}); else await build(); if (!open) return; enter(scene && s.set === was.set ? 2400 : 1500);
   }
-  function enter(ms) { stage = 'enter'; ui.innerHTML = `${crown()}<div class="coram-title"><p>${e(s.place)}</p></div>`; shoot('room'); later(ms, tell); }
+  /** What each answer would do is worked out while he comes in, one after the other, so that the signs are there when they are wanted. */
+  function weigh() { const w = world(), of = s, list = s.options.map(o => orderFor(o.id)), one = () => { const c = list.shift(); if (!open || of !== s || !c) return; outcome(w, c); setTimeout(one, 30); }; setTimeout(one, 60); }
+  function enter(ms) { weigh(); stage = 'enter'; ui.innerHTML = `${crown()}<div class="coram-title"><p>${e(s.place)}</p></div>`; shoot('room'); later(ms, tell); }
   function leave(reason = 'done') { if (!open) return; open = false; building++; clearTimeout(wait); trial?.stop(); noise.close(); scene?.close(); layer.close(); live = null; delete window.__AGER_CORAM__; onDone?.({ reason, heard: heardToday.count }); }
   /** One press shows the rest of a sentence, the next goes on. */
   function on() {

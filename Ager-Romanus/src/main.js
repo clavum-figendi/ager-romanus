@@ -46,7 +46,7 @@ import {moonOf,moonIcon} from './moon.js';
 import {workBefore} from './walk-path.js';
 import {doorBefore, interiorPlan, ownHouse, hourNumber} from './interior-plan.js';
 import { booked, clockHTML, completed, elapsedOrder, livePage, partName, phaseAt, readingRate, solarPhase } from './business-clock.js';
-import { firstFree, orders as deskOrders } from './polity/desk.js';
+import { firstFree, freeParts, orders as deskOrders } from './polity/desk.js';
 import { openingVista } from './opening-vista.js';
 import { makeOpening } from './opening-world.js';
 import { deepFreeze } from './content.js';
@@ -104,7 +104,8 @@ import { canUndoRoad, planRoad } from './construction-planner.js';
 import { RoadInput } from './road-input.js';
 import { thanks } from './plans-ui.js';
 import { worksImpact, isServiceWork, roadBenefit, siteCheck, firstSite, WorksPlacement, WORKS_COLORS } from './works-impact.js';
-import { newGuide, currentStep, recordSteps, holds, markedGround, sight } from './first-year.js';
+import { PARTS_OF_PAGE, newGuide, currentStep, markedGround, opened, recordSteps, sight, tomorrow } from './first-year.js';
+import { Spotlight } from './spotlight.js';
 import { guideCard, guideStrip, yearPanel, yearVerdict, stakesLines } from './first-year-ui.js';
 import { pickTile as canvasPick } from './renderer.js';
 import { bindLogisticsForms, logisticsCommandFromFields } from './logistics-ui.js';
@@ -955,7 +956,7 @@ function drawn(show) {
 // All views share the single calendar below. Slow it down to reading pace
 // while someone is speaking. A player pause survives entering and leaving.
 function livePanel() {
-  return started && !remote.view && !lessonOf(world) && !guided() && livePage(panel);
+  return started && !remote.view && !lessonOf(world) && livePage(panel);
 }
 const businessDialogs = 'dialog.hearing[open],dialog.civic-story[open],dialog.bargain[open],dialog.audience-plan[open],dialog.seal-scene[open],#inquest[open]';
 function reading() {
@@ -997,7 +998,7 @@ function refreshBusiness() {
   updateBusinessClock();
 }
 function markElapsed(refresh = true) {
-  if (!ruled() || remote.view || guided() || lessonOf(world)) return;
+  if (!ruled() || remote.view || lessonOf(world)) return;
   const order = elapsedOrder(world, budget);
   if (order && command(world, order).ok) {
     commandRevision++;
@@ -1325,6 +1326,7 @@ function applyLessonGates() {
   $('#lens-list [data-overlay="wetness"]').hidden=!started||!canTend(world);
   $('#lens-list [data-overlay="signals"]').hidden=!started||!canSignal(world);
   keep($('.lenses'), !lesson || !!lesson.overlays?.length);
+  applyGuideGates();
 }
 
 /** The goals card, goal records, the lesson-complete moment and the end-of-term review. */
@@ -1382,6 +1384,7 @@ const guidePicture = (tool, panel, glyph) => tool && BUILDINGS[tool] && tool !==
 function guideRecord() { return started && !remote.view && !lessonOf(world) ? progress.guides[campaignKey(world)] ?? null : null; }
 function guided() { const g = guideRecord(); return !!g && !g.ended && settings.guide !== false; }
 let guideAt = { key: null, now: null };
+const spotlight = new Spotlight();
 /** The open step. Read once for each state of the campaign: every gate asks for it. */
 function guideNow() {
   if (!guided()) return null;
@@ -1392,10 +1395,12 @@ function guideNow() {
 }
 function noteSight(kind, key) { uiSeen.add(`${kind}:${key}`); const now = guideNow(); if (now) uiSeen.add(sight(now.chapter.id, kind, key)); }
 let guideShownAt = null;
-/** Records what is finished and closes the guide when the year is out. An open page is read in peace. */
+/** Records what is finished and closes the guide when the year is out. */
 function advanceGuide() {
-  if (panel || !guided()) return;
-  const g = guideRecord(), fresh = recordSteps(world, g, uiSeen), now = currentStep(world, g, uiSeen);
+  if (!guided()) return;
+  const g = guideRecord(), fresh = recordSteps(world, g, uiSeen); let now = currentStep(world, g, uiSeen);
+  // Without the town in the round there is no street to go down into.
+  if (now?.step.view === 'walk' && !renderer.enterWalk) { g.skipped.push(`${now.chapter.id}/${now.step.id}`); fresh.push(now.step.id); guideAt.key = null; now = currentStep(world, g, uiSeen); }
   if (fresh.length) saveProgress();
   const at = now ? `${campaignGeneration}/${now.chapter.id}/${now.step.id}` : 'over', before = guideShownAt;
   if (at === before) return;
@@ -1404,7 +1409,7 @@ function advanceGuide() {
   if (underway && (now?.step.kind !== 'time' || chapter !== now.chapter.id)) { paused = true; sound.cue('news'); }
   if (!now) endGuide(true);
   else {
-    renderBuildTray(); if (underway && chapter !== now.chapter.id) notify(`Next: ${now.chapter.title}`, false, now.chapter.icon, 'honour');
+    renderBuildTray(); applyGuideGates(underway); if (underway && chapter !== now.chapter.id) notify(`Next: ${now.chapter.title}`, false, now.chapter.icon, 'honour');
   }
   $('#guide').dataset.step = ''; paintGuide();
   // A phone keeps the card in its own sheet: what is asked next is laid open there.
@@ -1412,7 +1417,7 @@ function advanceGuide() {
 }
 function endGuide(complete = false) {
   const g = guideRecord(); if (!g) return;
-  g.ended = true; g.judged = complete; saveProgress(); guideAt.key = null; paintGuide();
+  g.ended = true; g.judged = complete; saveProgress(); guideAt.key = null; paintGuide(); applyGuideGates(); spotlight.point([]); renderGuideStrip();
   renderBuildTray(); $('#guide').dataset.step = ''; updateGoals(); updateGuide(); updateLandmarks();
   if (complete) { paused = true; openPanel('goals'); }
   else notify('The guide is put away. Turn it on again under Settings; How to play is under Books.', false, 'laurel');
@@ -1436,7 +1441,11 @@ function placePins() {
 function followGuide() {
   const now = guideNow(); if (!now) return;
   const { step } = now;
-  if (step.view) { goScale(step.view); return; }
+  if (step.act === 'coram') { const c = world.desk.cases.filter(c => c.state !== 'settled' && c.owner === polity.you(world)).sort((a, b) => (now.chapter.id === 'works') * ((b.kind === 'letting') - (a.kind === 'letting')) || a.due - b.due)[0]; if (panel) closePanel(); if (c) hear(c.id); return; }
+  if (step.act) { action(step.act); return; }
+  if ((step.view || step.overlay || step.tool) && panel) closePanel();
+  if (step.view) { if (step.view === 'walk') toggleWalk(true); else goScale(step.view); return; }
+  if (step.overlay) { if (viewLevel !== 'city') setViewLevel('city'); if ($('#lens-list').hidden) action('lenses'); return; }
   if (!step.tool) { openPanel(step.panel); if (step.panel === 'people') $('.settlers')?.scrollIntoView({ block: 'start' }); return; }
   if (viewLevel !== 'city') setViewLevel('city');
   const ground = markedGround(world, step);
@@ -1445,19 +1454,36 @@ function followGuide() {
   chooseTool(step.tool);
   if (ground) renderer.focusTile?.(ground.tile);
 }
+/** What the card and the strip need to know of the moment: the ground marked, who speaks, and whether the step waits for tomorrow or for somebody. */
+const guideState = ({ step }) => ({ ground: markedGround(world, step), speaker: steward(world), paused, sleep: tomorrow(world, step, freeParts), idle: !!step.idle?.(world) });
+/** The way to a step from wherever one is: what it asks for if it is on the page, else the tab, the rail, or the guide's own button. */
+function lightStep(now) {
+  const { step } = now, sleep = tomorrow(world, step, freeParts), waits = sleep || step.kind === 'time' || step.idle?.(world), hub = step.panel && Object.keys(hubs()).find(h => hubs()[h][1].some(([k]) => k === step.panel)), g = guideRecord();
+  if (g.folded || walking() && step.view === 'walk' || $('#answer-card') || battleLive()) { spotlight.point([]); return; }
+  spotlight.point(waits ? [sleep ? '#guide-strip [data-clock="next"]' : '#guide-strip .fy-go', '#guide .fy-go'] : [...step.target ?? [], ...(step.panel ? [`#modal:not([data-panel="${step.panel}"]) #hub-tabs [data-panel="${step.panel}"]`, `#modal:not([data-panel="${step.panel}"]) #guide-strip .fy-go`, ...(panel ? [] : [`.rail [data-hub="${hub}"]`, `.rail [data-panel="${step.panel}"]`])] : ['#guide-strip .fy-go']), '#guide .fy-go'], `${campaignGeneration}/${now.chapter.id}/${step.id}/${panel}/${!!waits}`);
+}
+/** Which parts of the page the course has opened. Everything, where nobody is being taught. */
+const partOpen = key => { const set = guided() ? opened(guideRecord(), guideNow()) : null; return !set || !PARTS_OF_PAGE.includes(key) || set.has(key); };
+const PART = Object.freeze({ works: '.works', lenses: '.lenses', scales: '.scales', map: '.chart-room', goals: '.rail [data-panel="goals"]' });
+/** Shows as much of the page as has been explained; what has just been opened glows for a moment. */
+function applyGuideGates(fresh = false) {
+  for (const key of PARTS_OF_PAGE) { const el = $(PART[key] ?? (key.startsWith('hub:') ? `.rail [data-hub="${key.slice(4)}"]` : 'nothing')); if (!el) continue; const shut = !partOpen(key); if (el.classList.contains('not-yet') === shut) continue; el.classList.toggle('not-yet', shut); if (!shut && fresh) { el.classList.add('fresh'); setTimeout(() => el.classList.remove('fresh'), 5200); } }
+  document.body.classList.toggle('taught', guided() && !partOpen('works'));
+}
 function updateGuide() {
   const guide = $('#guide'), now = guideNow();
   guide.classList.toggle('first-year', !!now);
   if (now) {
     // The card never leaves: it draws in while a tool, a tray or another map needs the room.
     guide.hidden = false;
-    const g = guideRecord(), compact = !!tool || !!category || viewLevel !== 'city', html = guideCard(world, now, { ground: markedGround(world, now.step), paused, compact, folded: g.folded });
-    guide.classList.toggle('compact', compact || g.folded);
+    const g = guideRecord(), compact = !!tool || !!category, html = guideCard(world, now, { ...guideState(now), compact, folded: g.folded, all: g.all });
+    guide.classList.toggle('compact', compact || g.folded); lightStep(now);
     if (guide.dataset.step === html) return;
     const why = guide.querySelector('.fy-why')?.open; guide.dataset.step = html; guide.innerHTML = html;
     if (why && guide.querySelector('.fy-why')) guide.querySelector('.fy-why').open = true;
-    return;
+    paintFaces(guide, world); return;
   }
+  spotlight.point([]);
   guide.hidden = !started || !settings.guide || !!lessonOf(world) || viewLevel !== 'city' || selected !== null || !!tool || !!category;
   if (guide.hidden) return;
   const live = governed(world) ? [] : officeAdvice(world).filter(tip => !dismissedTips.has(tip.key));
@@ -1953,6 +1979,7 @@ let riskKey = '';
 // Fire risk and comfort share the renderers' custom-overlay channel.
 function refreshRiskOverlay(force = false) { const value = $('#overlay').value; if (!['risk', 'comfort', 'ground', 'signals','wetness','thirsty','needs'].includes(value)) return; const key = `${value}/${world.day}/${world.weather}/${commandRevision}/${(world.fires || []).map(f => f.tile).join(',')}`; if (!force && key === riskKey) return; riskKey = key; renderer.setCustomOverlay?.(['thirsty','needs'].includes(value)?housingLens(world,value):value === 'risk' ? riskCells() : value === 'comfort' ? comfortCells(world) : value==='signals'?signalCells(world):value==='wetness'?wetCells(world):groundCells(world)); }
 function setOverlay(value) {
+  if (value !== 'none') noteSight('overlay', value);
   reachShown = false;
   if (value.startsWith('extension:')) { extensions.selectOverlay(value.slice(10)); syncLenses(); return; }
   extensions.clear();
@@ -2444,7 +2471,7 @@ function gameMenu() {
    <button class="tile-btn" data-action="save">${ico('save', 48)}<span>Save</span></button>
    <button class="tile-btn" data-action="download-save">${ico('download', 48)}<span>Download</span></button>
    <button class="tile-btn" data-action="import">${ico('upload', 48)}<span>Load</span></button>
-   ${started && !remote.view && !lessonOf(world) && !guided() ? `<button class="tile-btn" data-action="tour">${ico('forum',48)}<span>Town tour</span></button>` : ''}
+   ${started && !remote.view && !lessonOf(world) ? `<button class="tile-btn" data-action="tour">${ico('forum',48)}<span>Town tour</span></button>` : ''}
    <button class="tile-btn" data-action="photo">${ico('camera', 48)}<span>Picture mode</span></button>
    ${document.fullscreenEnabled ? `<button class="tile-btn" data-action="fullscreen">${ico('fullscreen', 48)}<span>Full screen</span></button>` : ''}
    <button class="tile-btn" data-panel="settings">${ico('settings', 48)}<span>Settings</span></button>
@@ -2504,8 +2531,8 @@ function paintPanel() {
 }
 /** While a page is open the guide speaks at the head of it, and not from behind it. */
 function renderGuideStrip() {
-  const now = guideNow(), here = now && !lessonOf(world) && (now.step.panel === panel || now.step.panel === undefined && POLITY_PANELS.includes(panel)), strip = $('#guide-strip'); if (!here) { strip?.remove(); return; }
-  const el = strip ?? Object.assign(document.createElement('div'), { id: 'guide-strip' }); if (!strip) $('#modal-body').before(el); el.innerHTML = guideStrip(world, now, markedGround(world, now.step)); paintIcons(el);
+  const now = guideNow(), strip = $('#guide-strip'); if (!now || lessonOf(world) || panel === 'settings') { strip?.remove(); return; }
+  const el = strip ?? Object.assign(document.createElement('div'), { id: 'guide-strip' }); if (!strip) $('#modal-body').before(el); el.innerHTML = guideStrip(world, now, { ...guideState(now), here: now.step.panel === panel }); paintIcons(el); lightStep(now);
 }
 // Out of office: who holds the magistracy and when the town votes again, with what the house keeps folded beneath.
 function renderOfficeNote() {
@@ -2537,8 +2564,8 @@ function renderPanelBody() {
   if (panel === 'menu') { setHeader('menu', 'Ager Romanus', dateLabel(world.day)); body.innerHTML = gameMenu(); return; }
   if (panel === 'goals') {
     if (guided()) {
-      setHeader('goals', 'Your first year', upper(townName()));
-      body.innerHTML = yearPanel(world, guideNow());
+      setHeader('goals', 'Goals', 'What you learn, and what your life here may come to');
+      body.innerHTML = yearPanel(world, guideNow(), progress.lessons) + (partOpen('goals') ? goalsPanel(world, { seen: uiSeen, shared: false }, progress) : ''); paintIcons(body);
       return;
     }
     const lesson = lessonOf(world);
@@ -2656,7 +2683,7 @@ function renderPanelBody() {
   if (ruled() && (POLITY_PANELS.includes(panel) || ['journeys', 'phase', 'fate'].includes(panel))) { renderPolity(body); return; }
   const scroll = body.scrollTop;
   setHeader(panel, SHORT_TITLES[panel] || PANEL_TITLES[panel] || panel, PANEL_TITLES[panel] && SHORT_TITLES[panel] ? PANEL_TITLES[panel] : '');
-  body.innerHTML = panel === 'provisions' ? `<div class="register">${economyPanel(world)}</div>` : panelHero(world, panel) + `<div class="register">${panelContent(world, panel, { started, historyKey, logFilter, landFilter, settings, saveStatus})}</div>`;
+  body.innerHTML = panel === 'provisions' ? `<div class="register">${economyPanel(world)}</div>` : panelHero(world, panel) + `<div class="register">${panelContent(world, panel, { started, course: { now: guideNow(), practised: progress.lessons }, historyKey, logFilter, landFilter, settings, saveStatus})}</div>`;
   if (panel === 'people') { const r = body.querySelector('.register'); r.insertAdjacentHTML('afterbegin', householdPanel(world)); (r.querySelector('.settlers') ?? r.lastElementChild).insertAdjacentHTML('afterend', healthPanel(world)); }
   if(panel==='region'&&world.civic?.roll&&!remote.view)body.querySelector('.register').insertAdjacentHTML('afterbegin',brokerPanel(world));
   if (panel === (ruled() ? 'resources' : 'economy')) body.querySelector('.register').insertAdjacentHTML('afterbegin', publicProjectsPanel(world));
@@ -2692,10 +2719,10 @@ function renderPolity(body) {
   const [icon, title, kicker] = panel === 'journeys' ? ['route', 'Leaving town', 'Who holds what, and what falls due'] : panel === 'phase' ? ['council', 'The government changes', 'What ended and what began'] : panel === 'fate' ? ['laurel', 'An ending', 'How it came to this'] : polityTitle(panel);
   setHeader(icon, title, kicker); body.dataset.polity = panel;
   body.innerHTML = panel === 'journeys' ? leavingPanel(world, placesToGo(world)) : panel === 'phase' ? phasePanel(world) : panel === 'fate' ? fatePanel(world) : polityPanel(world, panel, polityState) + (['books','desk'].includes(panel) && !remote.view ? inquestBanner : '');
-  if (['day', 'desk'].includes(panel) && !remote.view && !guided() && !lessonOf(world)) {
+  if (['day', 'desk'].includes(panel) && !remote.view && !lessonOf(world)) {
     const street = panel === 'day' && sceneArtURL('market-day');
-    const rounds = renderer.enterWalk ? `<button type="button" class="rounds-link" data-action="rounds">${street ? `<img alt="" src="${street}">` : ''}${ico('walk', 28)}<span><strong>Make the rounds</strong><small>Meet people in the streets</small></span>${ico('forward', 18)}</button>` : '';
-    const hearing = hearingLink(world);
+    const rounds = renderer.enterWalk && partOpen('rounds') ? `<button type="button" class="rounds-link" data-action="rounds">${street ? `<img alt="" src="${street}">` : ''}${ico('walk', 28)}<span><strong>Make the rounds</strong><small>Meet people in the streets</small></span>${ico('forward', 18)}</button>` : '';
+    const hearing = partOpen('hearing') ? hearingLink(world) : '';
     if (rounds || hearing) {
       const row = `<div class="day-scenes">${hearing}${rounds}</div>`;
       if (panel === 'day') body.querySelector('.pl-parts').insertAdjacentHTML('afterend', row);
@@ -2914,7 +2941,7 @@ function openPanel(name) {
   $('#modal-body').scrollTop = 0;
   $('#modal').focus();
   noteSight('panel', panelKey());
-  updateHUD();
+  updateHUD(); renderGuideStrip();
 }
 function closePanel() {
   sound.stopAudition();
@@ -2958,7 +2985,7 @@ function updateHour(force = false) {
 let leaveTour;
 function openTour(start) {
   if (pendingScene) return whenCityReady(() => openTour(start));
-  if (!mayStage(occupied() || (guided() ? 'The guided first year shows you the town. You can end it in the guide.' : ''))) return;
+  if (!mayStage(occupied())) return;
   if (panel) closePanel();
   if (walking()) toggleWalk(false);
   const beforeTour = paused;
@@ -3017,7 +3044,6 @@ const rounds = createRounds({ renderer, world: () => world, definitions: () => B
   privateHearing: () => openHearing(), clock: () => updateBusinessClock() });
 function makeRounds(id, onArrival) {
   if (!started || remote.view || lessonOf(world) || visit.at) return false;
-  if (!id?.parcel && guided()) { notify('Finish the guided year or leave the guide before making the rounds.'); return false; }
   if (!renderer.enterWalk) { if (!id) openPanel(ruled() ? 'desk' : 'council'); return false; }
   if (indoors()) { notify('Step outside to start a walk.', false, 'walk'); return false; }
   if (panel) closePanel();
@@ -3046,6 +3072,7 @@ function toggleWalk(on = !walking()) {
   if (on === walking()) return;
   if (on) {
     if (!started || remote.view) return;
+    noteSight('view', 'walk');
     if (!renderer.enterWalk) { notify('The street view needs the 3D town. Choose a 3D quality under Settings → Detail.', true); return; }
     if (document.body.classList.contains('photo')) togglePhoto(false);
     if (panel) closePanel();
@@ -3102,7 +3129,7 @@ function updateHouse(inside) {
   // narrow screen, open on a wide one, and after that as the player last left it.
   houseFolded ??= innerWidth <= 560; card.classList.toggle('folded', houseFolded);
   card.innerHTML = `<header><button type="button" class="walk-fold" data-action="house-fold" aria-expanded="${!houseFolded}" aria-label="${houseFolded ? 'Show' : 'Hide'} the account of this house"><small lang="la">${e(now.latin)}</small><b>${e(now.title)}</b><span>${e(now.lead)}</span></button></header>${now.facts.length ? `<dl>${now.facts.map(([k, v]) => `<div><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join('')}</dl>` : ''}${says}${also.map(x => `<p class="walk-quiet">${e(x)}</p>`).join('')}${settings.sources ? `<p class="walk-source">${e(now.source)}</p>` : `<details><summary>What this is based on</summary><p class="walk-source">${e(now.source)}</p></details>`}`;
-  if (ruled() && !remote.view && !guided()) card.querySelector('header').insertAdjacentHTML('afterend', rounds.interiorLinks(inside, now.people.map(p => p.matter)));
+  if (ruled() && !remote.view && partOpen('rounds')) card.querySelector('header').insertAdjacentHTML('afterend', rounds.interiorLinks(inside, now.people.map(p => p.matter)));
   if (now.type === 'horreum') card.insertAdjacentHTML('beforeend', inquestBanner);
   card.hidden = false;
 }
@@ -3200,11 +3227,11 @@ function updateWalk() {
   const key = `${by?.id}/${site}/${world.day}/${told?.text}/${at.place}/${at.facing}/${hour?.label ?? ''}/${Math.round(moon.elongation / 6)}/${at.raised}/${paused}/${told?.title ?? ''}/${!!at.following}/${cut ? before : ''}/${door?.tile ?? ''}/${world.decisions.length}`; if (key === walkShown) return; walkShown = key;
   const business=$('#street-business'),kind=world.map.tiles[site]?.building?.type;
   const lines=[lessonOf(world) || remote.view ? '' : gateButtons(world, by)].filter(Boolean);
-  if (!lessonOf(world) && !remote.view && !guided()) lines.unshift('<button type="button" data-action="rounds">Make the rounds</button>');
+  if (!lessonOf(world) && !remote.view && partOpen('rounds')) lines.unshift('<button type="button" data-action="rounds">Make the rounds</button>');
   if (by?.petition && !lessonOf(world) && !remote.view) lines.push(`<button data-panel="council">Give them the council’s answer</button>`);
   if (at.following?.fairSlot!==undefined&&!remote.view&&!night&&!lessonOf(world)) lines.push(`<button data-action="counter-offer" data-slot="${at.following.fairSlot}">See public commission</button>`);
   if (!night && !lessonOf(world) && ruled() && (at.following?.fairSlot !== undefined || kind === 'market' || kind === 'macellum')) lines.push(privateTrade());
-  if (kind && !lessonOf(world) && !guided()) {
+  if (kind && !lessonOf(world) && partOpen('hearing')) {
     lines.push(`<button data-action="street-inspect" data-site="${site}">Inspect ${e(BUILDINGS[kind]?.name??kind)}</button>`);
     if (!night && kind==='market') lines.push(brokerPanel(world));
     if (!night && kind==='forum') {
@@ -3373,7 +3400,7 @@ function openSeal() {
   if (panel) closePanel();
   quiet = false; markElapsed(false); halt();
   updateHUD(); sound.cue('open');
-  const canWait = () => !holds(world, guideNow()) && !battleLive() && !raidStage(world) && !world.fate.house && !world.fate.town;
+  const canWait = () => !battleLive() && !raidStage(world) && !world.fate.house && !world.fate.town;
   hearOffer(world, {
     issue, canWait, sound,
     done(wait, person) {
@@ -3399,7 +3426,7 @@ function openHearing() {
   updateHUD();
 }
 function openStory() {
-  if (!mayStage(occupied() || (guided() ? 'The guided first year comes first. You can end it in the guide.' : storyClock(world) ? '' : 'There is no embassy to hear now.'))) return;
+  if (!mayStage(occupied() || (storyClock(world) ? '' : 'There is no embassy to hear now.'))) return;
   if (panel) closePanel();
   quiet = false;
   sound.cue('open');
@@ -3624,14 +3651,13 @@ async function action(name, el = null) {
       // Taking office anew forgets the guide of an earlier run on the same seed.
       delete progress.guides[campaignKey(world)]; saveProgress();
       showCampaignBriefing(world, {
-        stakes: stakesLines(world), onOffer: ruled() ? openSeal : undefined,
-        onHearing: ruled() ? openHearing : undefined,
-        onRounds: renderer.enterWalk ? () => makeRounds() : undefined,
+        stakes: stakesLines(world), paint: el => paintFaces(el, world),
         story: storyFor(world)?.title, onStory: openStory, onTour: () => openTour(),
         onEnter: world.options.scenario === SICILY_ID && !governed(world) ? () => openPanel('society') : undefined,
-        onGuide: settings.guide === false || !governed(world) ? undefined : () => { progress.guides[campaignKey(world)] = newGuide(); saveProgress(); advanceGuide(); updateHUD(); updateLandmarks(); }
+        onGuide: settings.guide === false || !governed(world) ? undefined : () => { progress.guides[campaignKey(world)] = newGuide(); saveProgress(); guideAt.key = null; applyGuideGates(); advanceGuide(); updateHUD(); updateLandmarks(); }
       });
     });
+    case 'learn': chosenEra = 1; chosenFounding = null; $('#scenario').value = 'cosa-218'; $('#scenario').dispatchEvent(new Event('change', { bubbles: true })); syncScenarioCards(); return action('new', el);
     case 'lesson': beginCampaignIntent(); remote.disconnect(); if (panel) closePanel(); startLesson(el?.dataset.lesson); break;
     case 'continue': {
       beginCampaignIntent(); remote.disconnect();
@@ -3778,8 +3804,10 @@ async function action(name, el = null) {
     }
     case 'cancel-project': { const tile = Number(el.dataset.tile); if (Date.now() - confirmedAt < 800) break; if (issue({ type: 'construction.cancel', tile }).ok) notify('Project cancelled; the unspent share returns.', false, 'undo'); break; }
     case 'guide-go': followGuide(); break;
+    case 'guide-seen': { const now = guideNow(); if (now) { uiSeen.add(`step:${now.step.id}`); guideAt.key = null; updateHUD(); if (panel) renderGuideStrip(); } break; }
+    case 'guide-all': { const g = guideRecord(); if (g) { g.all = true; saveProgress(); applyGuideGates(); $('#guide').dataset.step = ''; updateHUD(); } break; }
     case 'guide-fold': { const g = guideRecord(); if (g) { g.folded = !g.folded; saveProgress(); updateGuide(); $('#guide .fy-fold')?.focus(); } break; }
-    case 'guide-skip': { const now = guideNow(); if (now) { guideRecord().skipped.push(`${now.chapter.id}/${now.step.id}`); saveProgress(); clearTool(); updateHUD(); } break; }
+    case 'guide-skip': { const now = guideNow(); if (now) { guideRecord().skipped.push(`${now.chapter.id}/${now.step.id}`); saveProgress(); clearTool(); updateHUD(); if (panel) renderGuideStrip(); } break; }
     case 'answer-close': closeAnswer(); break;
     case 'visit-leave': visit.leave(); break;
     case 'talk-leave': matters.close(); break;
@@ -4388,13 +4416,12 @@ function passDays(time) {
   }
 }
 function frame(time) {
+  spotlight.update(time, settings.reducedMotion);
   // Nothing of the town is seen or heard while a great scene fills the window.
   if (document.body.classList.contains('staged')) { lastTime = time; if (!stageUp) { stageUp = true; renderer.setVisible(false); sound.setAmbience({ paused: true, fighting: false }); sound.setSituations({}); } return; }
   if (stageUp) { stageUp = false; renderer.setVisible(viewLevel === 'city' && !pendingScene); }
   const elapsed = Math.min(0.2, (time - lastTime) / 1e3);
   lastTime = time;
-  // In the opening chapters the calendar waits for an order the guide has asked for.
-  if (started && !paused && !panel && holds(world, guideNow())) { halt(); notify(`The calendar waits. ${guideNow().step.label}, or skip the step.`, false, 'clepsydra'); updateHUD(); }
   if (started && !remote.view && !paused && !document.hidden) {
     const previous = budget, rate = calendarRate();
     budget += elapsed * rate;

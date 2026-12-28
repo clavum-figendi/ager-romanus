@@ -33,5 +33,12 @@ export const SERVES = Object.freeze({
   works: sign('tools', 'Works kept in repair', 'decree:running'), country: sign('hinterland', 'The country', 'bar:mood'), homes: sign('housing', 'Land for families', 'affair:lease'), neighbours: sign('region', 'The neighbours', 'affair:foreign'), office: sign('uti', 'The vote', 'affair:elections'),
 });
 
+/** What a life in a governed town may come to (polity/aims.js): a sign, a title, and what brings one nearer to it. */
+export const AIMS = Object.freeze(Object.fromEntries(Object.entries({
+  bread: ['bread', 'Bread', 'decree:store decree:stock decree:purchase decree:dealers'], name: ['ring', 'A good name', 'order:polity.case order:polity.inquest thing:absence'], friends: ['clasp', 'Friends', 'turn:owed order:polity.case order:polity.inspect'], chosen: ['sella', 'Office', 'order:polity.stand order:polity.canvass bar:name'],
+  service: ['military', 'Trust', 'bar:service decree:contingent decree:stock'], settlers: ['estate', 'Land for the new families', 'decree:plots decree:settlers decree:water'], homes: ['estate', 'Land for the settlers', 'decree:plots decree:water bar:regard'], charter: ['council', 'A charter', 'decree:embassy bar:rome bar:regard'],
+  walls: ['wall', 'Walls', 'decree:walls decree:watch order:realm.garrison'], store: ['granary', 'The store', 'decree:stock decree:purchase decree:dealers'], tithe: ['grain', 'The tithe', 'decree:seed decree:relief order:polity.inspect'], trade: ['amphora', 'Trade', 'decree:dealers decree:trade decree:streets'],
+}).map(([id, [icon, title, helps]]) => [id, Object.freeze({ id, icon, title, helps: helps.split(' ') })])));
+
 /** How strongly something shifts: 1, 2 or 3, with the sign of whether one would like to hear it. */
 export function weight(sign, n) { const size = Math.abs(n), at = 1 + (size >= sign.steps[0]) + (size >= sign.steps[1]); return Math.sign(n) * sign.good * at; }

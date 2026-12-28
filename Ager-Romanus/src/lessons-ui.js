@@ -10,7 +10,10 @@ import { ico } from './icons.js';
 import { foodSummary, escapeHTML as e, outOfOffice, passedOver } from './view.js';
 import { LESSONS, lessonOf, nextLesson, goalStatus, campaignGoals, standing } from './lessons.js';
 import { sceneArtURL } from './city-sprites.js';
-import { readGuide } from './first-year.js';
+import { AIMS } from './signs.js';
+import { aimBar, helpTag } from './about.js';
+import { aimsFor } from './polity/aims.js';
+import { CHAPTERS, readGuide } from './first-year.js';
 
 export const PROGRESS_KEY = 'ager-romanus.progress.v1';
 /** Parses the stored progress, tolerating absence or damage. */
@@ -28,8 +31,8 @@ export const campaignKey = w => `${w.seed}:${w.options.scenario}` + (w.options.e
 export function ladderHTML(progress) {
   const next = LESSONS.find(l => !progress.lessons[l.id]);
   // The ladder opens over the campaign painting.
-  return `<details class="lesson-ladder"><summary>Learn to govern</summary>
-   <ol>${LESSONS.map((l, i) => `<li><button class="lesson-step ${progress.lessons[l.id] ? 'done' : ''} ${l === next ? 'next' : ''}" data-action="lesson" data-lesson="${l.id}" aria-label="Lesson ${i + 1}: ${e(l.title)}${progress.lessons[l.id] ? ', completed' : ''}" data-tip="${e(l.teaches)}"><b>${progress.lessons[l.id] ? ico('check', 18) : i + 1}</b><span>${e(l.title)}</span></button></li>`).join('')}</ol></details>`;
+  return `<details class="lesson-ladder"><summary>Learn to govern</summary><div class="ladder-body"><button class="cta" data-action="learn">${ico('laurel', 24)}Your first year at Cosa, step by step</button><p>Or practise one thing on a prepared morning:</p>
+   <ol>${LESSONS.map((l, i) => `<li><button class="lesson-step ${progress.lessons[l.id] ? 'done' : ''} ${l === next ? 'next' : ''}" data-action="lesson" data-lesson="${l.id}" aria-label="Lesson ${i + 1}: ${e(l.title)}${progress.lessons[l.id] ? ', completed' : ''}" data-tip="${e(l.teaches)}"><b>${ico(progress.lessons[l.id] ? 'check' : CHAPTERS.findLast(c => c.practice === l.id)?.icon ?? 'target', 30)}</b><span>${e(l.title)}</span></button></li>`).join('')}</ol></div></details>`;
 }
 
 const checklist = goals => `<ul class="goal-list">${goals.map(g => `<li class="${g.state}">${ico(g.state === 'done' || g.state === 'met' || g.state === 'holding' ? 'check' : g.state === 'missed' ? 'cross' : 'target', 18)}<span>${e(g.text)}${g.hint && g.state === 'open' ? `<small>${e(g.hint)}</small>` : ''}</span></li>`).join('')}</ul>`;
@@ -51,11 +54,15 @@ export function closeTerm(w, record) {
   return true;
 }
 
+/** The aims of a governed town: each with its sign, how far one has come, and what brings one nearer. */
+const aimCards = (w, set) => `<ul class="aims">${aimsFor(w).goals.map(g => { const x = AIMS[g.id], state = set.goals.find(q => q.id === g.id)?.state; return `<li class="aim ${state === 'done' || state === 'met' ? 'done' : state === 'missed' ? 'missed' : ''}"><span class="aim-ico">${ico(x.icon, 36)}</span><div><strong>${e(x.title)}</strong><small>${e(g.text)}</small>${aimBar(w, g)}<div class="tags">${x.helps.map(r => helpTag(w, r)).join('')}</div></div></li>`; }).join('')}</ul>`;
+/** The same on the map, as small rings that fill. */
+const aimRings = w => `<span class="aim-rings">${aimsFor(w).goals.map(g => { const now = g.now(w) ?? 0; return `<i style="--p:${Math.min(100, Math.round(now * 100 / g.goal))}%" class="${now >= g.goal ? 'full' : ''}">${ico(AIMS[g.id].icon, 20)}</i>`; }).join('')}</span>`;
 function accounts(w,set,record) {
   const final = w.day >= set.deadline && record.closing;
   // The hearing's own card above already gives the day's residents, bread and coin: the seal adds the standing.
   const seal = final ? `<div class="verdict-card">${ico('laurel',34)}<div><strong>${e(final.title)}</strong><p>Closing day · ${w.civic?.legacy ? '' : `${tally(final.population.toLocaleString('en'), 'residents')} · ${final.fed}% fed · ${tally(final.coins.toLocaleString('en'), 'coins')} · `}Standing ${final.score}/100</p></div></div>` : '';
-  const last = set.goals.filter(g=>closing(g.id));
+  const last = set.goals.filter(g=>closing(g.id)); if (w.constitution) return `${seal}<h3>What you might aim at</h3>${aimCards(w, set)}`;
   return `${seal}<h3>${last.length ? 'Milestones' : 'What you might aim at'}</h3>${checklist(set.goals.filter(g=>!closing(g.id)))}${last.length ? `<h3>Hold on closing day</h3>${checklist(last)}` : ''}`;
 }
 
@@ -90,7 +97,7 @@ export function goalsCard(w, ui, progress) {
   const dispute=w.authority.spend&&!w.constitution?hearing(w)??streetCase(w):null;
   const label = pledge ? (pledge.kept ? '✓ ' : '') + pledge.name : 'Choose a promise';
   const link = set && !w.constitution && mandates[w.options.scenario] && w.settlement && w.options.information !== 'strict' && (pledge || w.day < set.deadline) ? `<button class="promise" data-panel="goals">${ico('laurel',16)}${e(label)}</button>` : '';
-  return `<button class="goals-head compact" data-panel="goals">${ico('milestone', 22)}<span>${set ? `Goals ${done}/${set.goals.length} · ` : ''}${e(s.rank)} <b>${s.score}</b></span></button>${link}${dispute && !dispute.wait ? `<button class="story-link" data-panel="council">${ico('council', 20)}${e(dispute.title)} <b>${dispute.due - w.day} d</b></button>` : ''}`;
+  return `<button class="goals-head compact" data-panel="goals">${ico('milestone', 22)}<span>${set && !w.constitution ? `Goals ${done}/${set.goals.length} · ` : ''}${e(s.rank)} <b>${s.score}</b></span>${w.constitution && set ? aimRings(w) : ''}</button>${link}${dispute && !dispute.wait ? `<button class="story-link" data-panel="council">${ico('council', 20)}${e(dispute.title)} <b>${dispute.due - w.day} d</b></button>` : ''}`;
 }
 
 /** The close of a campaign: how the town remembers the house, its inscription, and what history did with the real town. */

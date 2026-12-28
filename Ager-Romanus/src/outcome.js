@@ -10,6 +10,7 @@ import { contractOf } from './polity/contracts.js';
 import { HOUSE, inTown, personOf, purse, you } from './polity/state.js';
 import { waterOf } from './water-measure.js';
 import { poorFood } from './polity/purposes.js';
+import { aimsFor } from './polity/aims.js';
 
 /** How often an order is tried, and how often once the tries have disagreed. */
 const TRIES = 3, MORE = 9, SEEDS = 2147483647;
@@ -29,6 +30,7 @@ export function figures(w) {
   w.neighbors.forEach((n, i) => out.set(`n:${i}`, n.trust)); w.settlement.realm.peoples.forEach((p, i) => out.set(`b:${i}`, p.temper));
   if (me) for (const [k, n] of Object.entries(me.skills)) out.set(`s:${k}`, n);
   for (const [k, n] of Object.entries(g.renown)) out.set(`k:${k}`, n);
+  for (const g of aimsFor(w).goals) { const n = g.now(w); if (n !== null) out.set(`g:${g.id}`, n); }
   if (w.familia?.members.length) out.set('roofs', -Math.round(w.familia.members.reduce((n, m) => n + m.resentment, 0) / w.familia.members.length));
   return out;
 }

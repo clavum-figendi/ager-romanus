@@ -9,7 +9,7 @@ import { faceHTML } from './face-picture.js';
 import { byGroup, figures, outcome, recall } from './outcome.js';
 import { chance, loudest, road } from './prospect.js';
 import { groupTag, link, personTag } from './about.js';
-import { GROUPS, KIND, PURPOSE_SIGNS, SERVES, SIGNS, SKILLS, weight } from './signs.js';
+import { AIMS, GROUPS, KIND, PURPOSE_SIGNS, SERVES, SIGNS, SKILLS, weight } from './signs.js';
 import { HOUSE, isOffice, nameOf, personOf, theTitle, you } from './polity/state.js';
 import { KINDS, feeling, tie } from './polity/people.js';
 import { KNOWN } from './polity/renown.js';
@@ -25,6 +25,7 @@ export function signOf(w, key) {
     case 'n': return { ...KIND.n, name: w.neighbors[+id]?.name ?? KIND.n.name };
     case 'b': return { ...KIND.b, name: w.settlement.realm.peoples[+id]?.name ?? KIND.b.name };
     case 's': return { ...KIND.s, icon: SKILLS[id][0], name: SKILLS[id][1] };
+    case 'g': return { icon: AIMS[id].icon, name: AIMS[id].title, ref: `aim:${id}`, good: 1, count: false, steps: [3, 12], aim: true };
     case 'k': return { ...KIND.k, name: upper(KNOWN[id].name) };
     default: return null;
   }
@@ -37,17 +38,19 @@ const sig = (ref, picture, body, tone, label, move = '') => `<button type="butto
 
 /** What moves, sorted into what a page shows: the price, the people named, the groups, and the figures. */
 export function sorted(w, o) {
-  const price = [], gain = [], figures_ = [], people = [], quiet = [], groups = byGroup(w, o.moves).filter(g => { const list = o.moves.filter(m => m.key.startsWith('p:') && personOf(w, m.key.slice(2))?.interest === g.id); return list.length >= HEARD; }), told = new Map(groups.map(g => [g.id, g.n]));
+  const list = new Set(o.moves.map(m => m.key)), price = [], gain = [], figures_ = [], people = [], quiet = [], groups = byGroup(w, o.moves).filter(g => { const list = o.moves.filter(m => m.key.startsWith('p:') && personOf(w, m.key.slice(2))?.interest === g.id); return list.length >= HEARD; }), told = new Map(groups.map(g => [g.id, g.n]));
   for (const m of o.moves) {
     if (m.key.startsWith('p:')) { const p = personOf(w, m.key.slice(2)); if (p && Math.abs(m.n) >= SMALL && Math.abs(m.n - (told.get(p.interest) ?? 0)) >= TOLD) people.push({ ...m, id: p.id }); else quiet.push(m); continue; }
     const s = signOf(w, m.key); if (!s) continue; if (/^[sk]:/.test(m.key) || m.key === 'roof') { quiet.push(m); continue; }
+    // An aim that is measured by a figure of its own is marked on that figure.
+    if (s.aim && list.has(m.key.slice(2))) continue; if (list.has(`g:${m.key}`)) { figures_.push({ ...m, sign: { ...s, aim: true } }); continue; }
     (s.count ? m.n * s.good < 0 ? price : gain : figures_).push({ ...m, sign: s });
   }
   people.sort((a, b) => Math.abs(b.n) * b.odds - Math.abs(a.n) * a.odds || a.id.localeCompare(b.id)); groups.sort((a, b) => Math.abs(b.sum) - Math.abs(a.sum));
   return { price, gain, figures: figures_, people: people.slice(0, PEOPLE), groups: [...groups.filter(g => g.n > 0).slice(0, SIDE), ...groups.filter(g => g.n < 0).slice(0, SIDE)], quiet };
 }
 const time = (w, o) => o.parts ? sig('time:day', ico('clepsydra', 18), `<b>${o.day > w.day ? inDays(w, o.day) : o.parts > 4 ? tally(o.parts / 4, 'days') : o.parts}</b>`, o.day > w.day ? 'cost later' : 'cost', o.parts > 4 ? tally(o.parts / 4, 'days') : `${tally(o.parts, 'parts')} of the day`) : '';
-const figure = m => sig(m.sign.ref, ico(m.sign.icon, 18), m.sign.count ? `<b>${signed(m.n)}</b>${odds(m.odds)}` : `${arrows(weight(m.sign, m.n) * m.sign.good)}${odds(m.odds)}`, m.n * m.sign.good > 0 ? 'up' : m.sign.count ? 'cost' : 'down', m.sign.name, `${m.key}:${m.n}`);
+const figure = m => sig(m.sign.ref, `${m.sign.aim ? `<i class="aimed">${ico('milestone', 16)}</i>` : ''}${ico(m.sign.icon, 18)}`, m.sign.count ? `<b>${signed(m.n)}</b>${odds(m.odds)}` : `${arrows(weight(m.sign, m.n) * m.sign.good)}${odds(m.odds)}`, m.n * m.sign.good > 0 ? 'up' : m.sign.count ? 'cost' : 'down', m.sign.name, `${m.key}:${m.n}`);
 const face = (w, m) => sig(`person:${m.id}`, faceHTML(m.id, nameOf(w, m.id), 'tiny'), `${arrows(weight({ good: 1, steps: [6, 14] }, m.n))}${odds(m.odds)}`, m.n > 0 ? 'up' : 'down', nameOf(w, m.id), `p:${m.id}:${m.n}`);
 const crowd = g => sig(`group:${g.id}`, ico(GROUPS[g.id].icon, 18), `<span>${GROUPS[g.id].short}</span>${arrows(weight({ good: 1, steps: [4, 9] }, g.n))}`, g.n > 0 ? 'up' : 'down', GROUPS[g.id].short);
 const TURNS = Object.freeze({ owe: ['turn:owe', 'you owe', 'down'], owed: ['turn:owed', 'owes you', 'up'], quit: ['turn:owe', 'you are quits', 'up'], spent: ['turn:owed', 'he is quits', 'down'] });

@@ -1,7 +1,7 @@
-import {hearingLink} from './hearing-ui.js';
 import {planNote} from './period-notes.js';
 import {campaignGoals} from './lessons.js';
-import {invitation} from './seal-ui.js';
+import {faceHTML} from './face-picture.js';
+import {personOf,you} from './polity/state.js';
 import {yearLabel} from './civil-calendar.js';
 import {roleOf} from './polity-ui.js';
 import {district} from './market-day.js';
@@ -11,6 +11,7 @@ import {getContent} from './sim.js';
 import {frontierLandscape,frontierPanorama,sicilyPanorama,FRONTIER_ART_LICENSE} from './frontier-art.js';
 import {installBriefingStyles} from './campaign-briefing-styles.js';
 import {ico} from './icons.js';
+import {AIMS} from './signs.js';
 import {charterOf,imagined} from './founding.js';
 import {deedsFor} from './living.js';
 import {TOWNS,eraOf,townOf} from './towns.js';
@@ -26,7 +27,7 @@ const GOALS={
  harbor:[['landing','Keep the port open','Keep Ostia’s landings working between inland estates and sea merchants.'],['water','Read the river','River levels and closures can turn a cheap journey into a costly detour.'],['granary','Fill the stores','Balance public reserves against private trade.']],
  'wartime-218':[['military','War with Carthage','Carthage is at war with Rome; the routes that feed Ostia are under strain.'],['granary','Stock up','Build reserves before demands arrive: levies take workers at harvest time.'],['council','Govern within the law','Spend, negotiate and adapt within the powers of your office.']],
 };
-const goalsFor=(w,key,s)=>{if(w.constitution)return campaignGoals(w).goals.map(g=>({icon:{bread:'bread',name:'laurel',friends:'people',chosen:'sella',service:'military',settlers:'estate',homes:'estate',charter:'council',walls:'shield',store:'granary',tithe:'grain',trade:'amphora'}[g.id]??'target',title:{bread:'Bread',name:'A good name',friends:'Friends',chosen:'Office',service:'Trust',settlers:'Land for the new families',homes:'Land for the settlers',charter:'A charter',walls:'Walls',store:'The store',tithe:'The tithe',trade:'Trade'}[g.id],text:g.text+'.'}));const deeds=deedsFor(w);return deeds.length?deeds.map(d=>({icon:d.icon,title:d.title,text:d.text,points:d.points})):(GOALS[key]||[['forum','Your office',`${s?.geography||'Latium'}. You control public works; households and farms decide for themselves.`],['grain','Feed the town','Watch grain, households and the harvest calendar.'],['road','Lay streets','Carts, carriers and watchmen follow the streets that lead to your forum.']]).map(([icon,title,text])=>({icon,title,text}));};
+const goalsFor=(w,key,s)=>{if(w.constitution)return campaignGoals(w).goals.map(g=>({icon:AIMS[g.id]?.icon??'target',title:AIMS[g.id]?.title,text:g.text+'.'}));const deeds=deedsFor(w);return deeds.length?deeds.map(d=>({icon:d.icon,title:d.title,text:d.text,points:d.points})):(GOALS[key]||[['forum','Your office',`${s?.geography||'Latium'}. You control public works; households and farms decide for themselves.`],['grain','Feed the town','Watch grain, households and the harvest calendar.'],['road','Lay streets','Carts, carriers and watchmen follow the streets that lead to your forum.']]).map(([icon,title,text])=>({icon,title,text}));};
 /** A later opening of a town has a name of its own: in 197 Tarraco is no longer the base of the Scipios. */
 const nameIn=(era,town,s)=>era?.name?`${town.town} · ${era.name}`:s?.name;
 export function campaignBriefing(w){
@@ -37,7 +38,7 @@ export function campaignBriefing(w){
  const own=imagined(w.options);return {title:own?`${own.title}, ${w.startYearBCE} BCE`:nameIn(era,town,s)||'Your administration begins',town:own?own.place:sicily?'Agyrium':s?.name?.split(' · ')[0]||'the town',office:(db.offices[s?.office]?.name||'Local administration').replace(/\s*\([^)]*\)/,''),illustration:sicily?sicilyPanorama():art,plate,goals,cards:goals.map(g=>g.text)};
 }
 /** The page before the first day. With `onGuide` the guided year is the main way in and plain entry the second. */
-export function showCampaignBriefing(w,{stakes=[],onEnter,onGuide,story,onStory,onTour,onHearing,onOffer,onRounds}={}){
+export function showCampaignBriefing(w,{stakes=[],onEnter,onGuide,story,onStory,onTour,paint}={}){
  installBriefingStyles();const brief=campaignBriefing(w),dialog=document.createElement('dialog');dialog.className='campaign-briefing arrival';dialog.setAttribute('aria-labelledby','campaign-briefing-title');
  const heading=document.createElement('h1');heading.id='campaign-briefing-title';heading.textContent=brief.title.replace(/,? *\d+ BCE$/, '');
  // SVG comes only from project-authored geometry, never content-pack HTML.
@@ -49,7 +50,8 @@ export function showCampaignBriefing(w,{stakes=[],onEnter,onGuide,story,onStory,
  button.addEventListener('click',()=>{leave();onEnter?.();});
  const guide=onGuide&&document.createElement('button');
  if(guide){guide.className='cta';guide.innerHTML=ico('laurel',24);guide.append('Begin your guided first year');guide.addEventListener('click',()=>{leave();onGuide();});}
- const risk=document.createElement('div');risk.className='briefing-stakes';for(const line of [...stakes,w.constitution?'':districtNote(w)].filter(Boolean)){const p=document.createElement('p');p.textContent=line;risk.append(p);}
+ const risk=document.createElement('div');risk.className='briefing-stakes';const [first,...rest]=[...stakes,w.constitution?'':districtNote(w)].filter(Boolean),told=(line,to)=>{const p=document.createElement('p');p.textContent=line;to.append(p);};if(first)told(first,risk);
+ if(rest.length){const more=document.createElement('details'),summary=document.createElement('summary');summary.textContent='What is yours to decide';more.append(summary);for(const line of rest)told(line,more);risk.append(more);}
  // Cycle only at the visible endpoints; closed source disclosures stay out of the tab order.
  dialog.addEventListener('keydown',event=>{
   if(event.key!=='Tab')return;
@@ -71,6 +73,7 @@ export function showCampaignBriefing(w,{stakes=[],onEnter,onGuide,story,onStory,
  const title=document.createElement('div');title.className='arrival-title';
  const year=document.createElement('span');year.textContent=yearLabel(w.startYearBCE);
  title.append(year,heading,office);figure.append(title);
+ if(w.constitution){const me=personOf(w,you(w));if(me){office.textContent='';office.insertAdjacentHTML('beforeend',`${faceHTML(me.id,me.name)}<span><b translate="no">${e(me.name)}</b><small>${e(roleOf(w))}</small></span>`);office.classList.add('arrival-you');}}
  if(w.constitution){
   const sky=localDay(w),[good,,trade]=district(w);
   const icon=sky.snow||sky.frost?'winter':sky.sky==='dry'?'drought':sky.sky;
@@ -80,18 +83,9 @@ export function showCampaignBriefing(w,{stakes=[],onEnter,onGuide,story,onStory,
  }
  const entry=document.createElement('div');entry.className='arrival-entry';
  dialog.append(figure,entry);
- // Leave the page before the document's delegated action opens the scene.
- const call=(html,selector,run)=>{
-  entry.insertAdjacentHTML('beforeend',html);
-  const link=entry.querySelector(selector);
-  if(link)link.onclick=event=>{event.stopPropagation();leave();run();};
- };
- if(onHearing)call(hearingLink(w),'.hearing-link',onHearing);
- if(onOffer)call(invitation(w,true),'[data-invite]',onOffer);
- if(onRounds)call(`<button type="button" class="arrival-rounds">${ico('walk',24)}Make the rounds${ico('forward',18)}</button>`,'.arrival-rounds',onRounds);
  const report=document.createElement('div');report.className='arrival-report';report.append(risk);
  const goals=document.createElement('details');goals.className='arrival-goals';
- goals.open=matchMedia('(min-width:761px) and (min-height:820px)').matches;
+ goals.open=matchMedia('(min-width:761px) and (min-height:700px)').matches;
  const summary=document.createElement('summary');summary.textContent='Campaign goals';goals.append(summary,cards);
  report.append(goals);dialog.append(report);
  if(brief.source){
@@ -119,5 +113,5 @@ export function showCampaignBriefing(w,{stakes=[],onEnter,onGuide,story,onStory,
   tale.append('Play story · '+story);
   tale.onclick=()=>{leave();onStory();};
  }
- const ways=document.createElement('div');ways.className='briefing-ways';ways.append(...[guide,tale,button].filter(Boolean));entry.append(ways);dialog.addEventListener('close',leave,{once:true});document.body.append(dialog);dialog.showModal();entry.querySelector('button').focus({preventScroll:true});dialog.scrollTop=0;
+ const ways=document.createElement('div');ways.className='briefing-ways';ways.append(...[guide,tale,button].filter(Boolean));entry.append(ways);dialog.addEventListener('close',leave,{once:true});document.body.append(dialog);paint?.(dialog);dialog.showModal();entry.querySelector('button').focus({preventScroll:true});dialog.scrollTop=0;
 }
