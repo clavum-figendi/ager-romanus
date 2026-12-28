@@ -16,9 +16,9 @@ try {
     const { createWorld } = await import('/src/sim.js'), world = startCampaign ? startCampaign('tarraco-218', { seed: 240, era: 0 }) : createWorld(240);
     const r = window.r = new Renderer(document.querySelector('canvas')); r.setDefinitions(getBuildings(world)); r.setWorld(world); await r.prepare(); r.setWorld(world); await r.artReady;
     // Only what is asked for here is drawn, and the level is changed by hand.
-    cancelAnimationFrame(r.raf); r.scheduleFrame = () => {}; r.raf = null; r.pace.done = () => {};
-    const sheet = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), idle = async () => { while (!r.gpuReady()) await new Promise(f => setTimeout(f, 5)); };
-    const read = () => { sheet.canvas.width = 300; sheet.canvas.height = 200; sheet.drawImage(r.canvas, 0, 0, 300, 200); return sheet.getImageData(0, 0, 300, 200).data; };
+    cancelAnimationFrame(r.raf); r.scheduleFrame = () => {}; r.raf = null; r.pace.done = r.pace.sliced = () => {};
+    const sheet = document.createElement('canvas').getContext('2d', { willReadFrequently: true }), idle = window.idle = async () => { while (!r.gpuReady()) await new Promise(f => setTimeout(f, 5)); };
+    const read = window.read = () => { sheet.canvas.width = 300; sheet.canvas.height = 200; sheet.drawImage(r.canvas, 0, 0, 300, 200); return sheet.getImageData(0, 0, 300, 200).data; };
     window.settle = () => new Promise(f => setTimeout(f, 180));
     window.drawn = async (whole = false) => { await idle(); if (whole) r.drawPicture(); else { r.dirty = true; r.draw(); } const seen = read(); await idle(); return seen; };
     window.figures = async () => { await idle(); r.touch(); r.draw(); const seen = read(); await idle(); return seen; };
@@ -37,6 +37,16 @@ try {
     assert.ok(seen.toItself < .5 && seen.still === 0, `level ${level}: a picture of the figures does not draw the town again`);
     assert.equal(seen.owed, true, 'a coarse picture is followed by a fine one'); assert.ok(seen.back < 1.5, `level ${level}: back where it was, the town is as it was (${seen.back.toFixed(2)})`);
   }
+  // A map that is moved a little shows the kept town at its new place; moved far or zoomed it is drawn anew, slice by slice, with a picture between them.
+  const moved = await page.evaluate(async () => {
+    const at = r.view(); r.pace.move(2); r.setView(at); await settle(); await drawn(); await settle(); const base = await drawn(), towns = r.diagnostics().towns;
+    r.setView({ ...at, x: at.x + .4 }); const near = await figures(), kept = r.diagnostics().towns - towns, whole = await drawn(true), shift = apart(base, near), off = apart(near, whole);
+    r.setView({ ...at, x: at.x + at.span * .5, span: at.span * .8 }); r.pace.slices = 9; let turns = 0, from = r.diagnostics().towns, least = Infinity;
+    while (r.diagnostics().towns === from && turns < 60) { await idle(); r.touch(); r.draw(performance.now(), true); least = Math.min(least, variety(read())); turns++; }
+    await settle(); await drawn(); r.setView(at); await settle(); await drawn(); await settle(); return { kept, shift, off, turns, least, back: apart(base, await drawn()) };
+  });
+  console.log(JSON.stringify(moved)); assert.equal(moved.kept, 0, 'a small move does not draw the town again'); assert.ok(moved.off < 7 && moved.shift > moved.off, `the moved town lies where it belongs (${moved.off.toFixed(2)}, a still one is ${moved.shift.toFixed(2)} off)`);
+  assert.ok(moved.turns > 3 && moved.turns < 60, `the town comes in slices (${moved.turns})`); assert.ok(moved.least > 8, 'and the screen is never empty meanwhile'); assert.ok(moved.back < 1.5);
   // Another size, then the street and back: the storage of every target follows.
   const after = await page.evaluate(async () => { r.canvas.style.width = '640px'; r.canvas.style.height = '420px'; r.resize(); await settle(); await drawn(); await settle(); const small = variety(await drawn()); const walked = r.enterWalk(), street = variety(await drawn()); r.leaveWalk(); await settle(); await drawn(); await settle(); return { small, walked, street, map: variety(await drawn()) }; });
   console.log(JSON.stringify(after)); assert.ok(after.small > 12 && after.walked && after.street > 12 && after.map > 12);

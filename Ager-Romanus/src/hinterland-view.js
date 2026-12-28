@@ -226,7 +226,9 @@ export class HinterlandView{
    const routeKey=`${town.x}/${town.y}/${reach}/${side}`;this.roadRoutes??=new Map();
    if(!ship&&!this.roadRoutes.has(routeKey))this.roadRoutes.set(routeKey,ruralRoadRoute(town,reach,side,water));
    const channel=ship&&this.model.waterway;
-   const point=channel?ruralRoutePoint(channel.route,t.k):ship?null:ruralRoutePoint(this.roadRoutes.get(routeKey),t.k),[x,plain]=point?[point.x,point.y]:at(side,k),y=up(x,plain);
+   // A ship keeps to the water: where the straight bearing lies over land it follows the coast at the same distance.
+   const course=ship&&geo&&!channel?[0,...Array.from({length:52},(_,i)=>(i%2?-1:1)*.06*((i>>1)+1))].map(turn=>side+turn).find(a=>[a-.07,a,a+.07].every(a=>water(...at(a,k))))??side:side;
+   const point=channel?ruralRoutePoint(channel.route,t.k):ship?null:ruralRoutePoint(this.roadRoutes.get(routeKey),t.k),[x,plain]=point?[point.x,point.y]:at(course,k),y=up(x,plain);
    turned=(Math.cos(side)<0)===t.out;
    this.partyPositions.set(t.id,{x,y:plain});
    if(t.kind==='envoy')rider(x,y,'#a5483a');

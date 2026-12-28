@@ -1119,5 +1119,5 @@ export function buildLandscape(world,definitions,heights,geometries,materials,qu
  const tiers=b.tiers;
  b.entries.clear();
  const updateView=(camera,walker=null,at=LEVELS[0])=>{flora?.(camera,walker);tiers.view(camera,walker,at);};
- return {group,lots,updateView,visualCounts,artCounts,landmarkBounds,instances:bake?[]:instances,dispose(){group.traverse(o=>{if(o.isInstancedMesh)o.dispose();else if(o.isMesh)o.geometry.dispose();});for(const m of ownedMaterials)m.dispose();}};
+ return {group,lots,updateView,overview:flora?.overview,visualCounts,artCounts,landmarkBounds,instances:bake?[]:instances,dispose(){group.traverse(o=>{if(o.isInstancedMesh)o.dispose();else if(o.isMesh)o.geometry.dispose();});for(const m of ownedMaterials)m.dispose();}};
 }

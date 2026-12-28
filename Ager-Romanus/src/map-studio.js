@@ -45,19 +45,27 @@ function scenery(name, culture) {
   }
   return out;
 }
+/** Light, ground and paints of all the little pictures. They last: paints thrown away after each would have their shaders made anew for the next. */
+function stage(forge) {
+  const scene = new THREE.Scene(), sun = new THREE.DirectionalLight('#ffe6bd', 3.6), floor = new THREE.Mesh(new THREE.PlaneGeometry(6, 6).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: .34, color: '#1c1a10' }));
+  sun.castShadow = floor.receiveShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.normalBias = .02; scene.add(floor, sun, sun.target, new THREE.HemisphereLight('#d7e4f0', '#7d7048', 1.9));
+  return { scene, sun, floor, cloth: new THREE.MeshLambertMaterial({ vertexColors: true }), sacks: new THREE.MeshLambertMaterial({ color: '#c9b48a' }), built: houseSurface(forge) };
+}
 /** A picture of `name`, `high` pixels tall a metre-fitting box, with where its feet stand: { canvas, x, y, metre }. */
 export function miniature(name, culture = 'italic') {
   const { renderer, forge, minis } = mapStudio(), key = `${name}/${culture}`; if (minis.has(key)) return minis.get(key);
-  const scene = new THREE.Scene(), cloth = new THREE.MeshLambertMaterial({ vertexColors: true }), sacks = new THREE.MeshLambertMaterial({ color: '#c9b48a' }), built = houseSurface(forge), box = new THREE.Box3(), made = scenery(name, culture);
-  for (const [shape, matrix, work] of made) { const m = new THREE.Mesh(shape, work ? built : shape.attributes.color ? cloth : sacks); m.applyMatrix4(matrix); m.updateMatrixWorld(); m.castShadow = m.receiveShadow = true; scene.add(m); box.expandByObject(m); }
-  const span = box.getSize(new THREE.Vector3()), reach = Math.max(span.x * 1.16, span.z * .72 + span.y * .69) * .56, middle = box.getCenter(new THREE.Vector3()), sun = new THREE.DirectionalLight('#ffe6bd', 3.6); sun.position.set(-6, 7, 3.2).multiplyScalar(reach).add(middle); sun.target.position.copy(middle); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -reach * 1.4, right: reach * 1.4, top: reach * 1.4, bottom: -reach * 1.4, near: .1, far: reach * 20 }); sun.shadow.normalBias = .02;
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(reach * 6, reach * 6).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: .34, color: '#1c1a10' })); floor.receiveShadow = true; if (!['merchantman', 'galley', 'fleet'].includes(name)) scene.add(floor); scene.add(sun, sun.target, new THREE.HemisphereLight('#d7e4f0', '#7d7048', 1.9));
+  const { scene, cloth, sacks, built, floor, sun } = mapStudio().stage ??= stage(forge), box = new THREE.Box3(), made = scenery(name, culture), pieces = [];
+  for (const [shape, matrix, work] of made) { const m = new THREE.Mesh(shape, work ? built : shape.attributes.color ? cloth : sacks); m.applyMatrix4(matrix); m.updateMatrixWorld(); m.castShadow = m.receiveShadow = true; scene.add(m); pieces.push(m); box.expandByObject(m); }
+  const span = box.getSize(new THREE.Vector3()), reach = Math.max(span.x * 1.16, span.z * .72 + span.y * .69) * .56, middle = box.getCenter(new THREE.Vector3()); sun.position.set(-6, 7, 3.2).multiplyScalar(reach).add(middle); sun.target.position.copy(middle); Object.assign(sun.shadow.camera, { left: -reach * 1.4, right: reach * 1.4, top: reach * 1.4, bottom: -reach * 1.4, near: .1, far: reach * 20 }); sun.shadow.camera.updateProjectionMatrix();
+  floor.scale.setScalar(reach); floor.visible = !['merchantman', 'galley', 'fleet'].includes(name);
   // The same slant as the country's own view, so that a cart stands on its road.
   const size = name.startsWith('city') ? 720 : 480, camera = new THREE.OrthographicCamera(-reach, reach, reach, -reach, .1, reach * 40); camera.position.copy(middle).add(new THREE.Vector3(0, .72, Math.sqrt(1 - .72 * .72)).multiplyScalar(reach * 15)); camera.lookAt(middle); camera.updateMatrixWorld();
-  const old = renderer.getSize(new THREE.Vector2()), ratio = renderer.getPixelRatio(); renderer.setSize(size, size, false); renderer.setClearColor(0, 0); renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera);
-  const canvas = document.createElement('canvas'); canvas.width = canvas.height = size; canvas.getContext('2d').drawImage(renderer.domElement, 0, 0); renderer.setPixelRatio(ratio); renderer.setSize(old.x, old.y, false); renderer.shadowMap.needsUpdate = true;
+  // It is drawn in a corner of the maps' own canvas: to give that another size makes a browser wait for all its drawing.
+  const old = renderer.getSize(new THREE.Vector2()), side = size / renderer.getPixelRatio(); if (old.x < side || old.y < side) { old.set(Math.max(old.x, side), Math.max(old.y, side)); renderer.setSize(old.x, old.y, false); }
+  renderer.setViewport(0, 0, side, side); renderer.setClearColor(0, 0); renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera);
+  const canvas = document.createElement('canvas'); canvas.width = canvas.height = size; canvas.getContext('2d').drawImage(renderer.domElement, 0, renderer.domElement.height - size, size, size, 0, 0, size, size); renderer.setViewport(0, 0, old.x, old.y); renderer.shadowMap.needsUpdate = true;
   const foot = new THREE.Vector3(middle.x, 0, middle.z).project(camera), mini = { canvas, x: (foot.x + 1) / 2, y: (1 - foot.y) / 2, metre: size / (2 * reach), size };
-  for (const [shape] of made) shape.dispose(); for (const m of [cloth, sacks, built, floor.material]) m.dispose(); floor.geometry.dispose(); sun.shadow.dispose(); minis.set(key, mini); return mini;
+  scene.remove(...pieces); for (const [shape] of made) shape.dispose(); minis.set(key, mini); return mini;
 }
 /** Draws a miniature with its feet at (x, y), `metre` units of the drawing to a metre, turned the other way if `left`. */
 export function drawMiniature(c, mini, x, y, metre, left = false) {

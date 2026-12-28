@@ -18,7 +18,7 @@ import {townCoordinates} from './country-relief.js';
 import {householdPanel,rollPanel,forecast as grainForecast} from './roll-ui.js';
 import {petitionChoices} from './petition-ui.js';
 import {openWeather,skyName} from './weather-office.js';
-import {weatherVeil} from './weather-veil.js';
+import {weatherVeil,weatherOver} from './weather-veil.js';
 import {officeAdvice} from './office-advice.js';
 import {canTend,wetCells,wetColors} from './furrows.js';
 import {localDay,windNames} from './local-weather.js';
@@ -340,7 +340,7 @@ const uiSeen = new Set();
 let goalsHTML = '', lessonCelebrated = false, termReviewed = false;
 // Daily ledger snapshots for the last 30 days, so the top-bar numbers can say why they moved.
 const news = new StreetNews($('#town-signals'), $('#dispatch'));
-let signalFrame = 0;
+let signalFrame = 0, weatherDay = -1;
 let flowHistory = [], flowOpen = null;
 function saveProgress() { const text = JSON.stringify(progress); try { localStorage.setItem(PROGRESS_KEY, text); } catch { /* storage unavailable */ } mirror(PROGRESS_KEY, text); }
 const remote = new RemoteSession();
@@ -366,7 +366,9 @@ $('#modal-body').before(modalNotice);
 
 // The 400 ms district snapshots can miss a zoom that returns to the same span.
 $('#world').addEventListener('wheel', () => sound.cameraMoved(), { passive: true });
-const renderer = new Renderer($('#world'), { onSelect: selectTile, onHover: hoverTile, onUnit: showUnit, quality: settings.graphicsQuality || 'auto', graphics: settings.graphicsQuality === 'canvas' ? 'canvas' : 'webgl', level: settings.graphicsLevel, onLevel: found => { settings.graphicsLevel = found; persistSettings(); } });
+/** Said once, and in the settings, where a browser leaves the graphics chip idle: nothing the game does makes up for that. */
+const UNAIDED = 'This browser draws without your graphics chip, which makes the game slow. Turn on graphics acceleration in the browser’s own settings (System or Performance) and start it again.';
+const renderer = new Renderer($('#world'), { onSelect: selectTile, onHover: hoverTile, onUnit: showUnit, quality: settings.graphicsQuality || 'auto', graphics: settings.graphicsQuality === 'canvas' ? 'canvas' : 'webgl', level: settings.graphicsLevel, onLevel: found => { settings.graphicsLevel = found; if (renderer.software && !settings.toldUnaided) { settings.toldUnaided = true; notify(UNAIDED); } persistSettings(); } });
 const atlas = new RegionalView($('#atlas'), { onPlace: showAtlasPlace, onEnter: enterAtlasPlace });
 let weatherState={},signalState={},watchState={},fairState={},waterState={};
 let ruralSelection = null, fieldState={layer:'soil'};
@@ -1337,10 +1339,25 @@ function updateLandmarks() {
   for (const b of nav.children) {
     const p = b === foe ? renderer.screenForPoint(at.x, at.z) : renderer.screenForTile(Number(b.dataset.landmark));
     b.hidden = !p || !!tool && b !== foe && BUILDINGS[world.map.tiles[Number(b.dataset.landmark)]?.building?.type]?.role !== 'forum' || b !== foe && under(p) || p.x < 90 || p.x > innerWidth - 24 || p.y < 110 || p.y > innerHeight - 170 || (b !== foe && placed.some(q => Math.hypot(q.x - p.x, q.y - p.y) < 44));
-    if (p) { b.style.left = `${p.x}px`; b.style.top = `${p.y - (b === foe ? 96 : rise)}px`; }
+    if (p) b.style.translate = `${Math.round(p.x)}px ${Math.round(p.y - (b === foe ? 96 : rise))}px`;
     if (!b.hidden && b !== foe) placed.push(p);
   }
+  landmarkRise = rise;
 }
+/** Moves the badges that are shown along with the picture. Which are shown, and how high they stand, is settled by `updateLandmarks` now and then. */
+let landmarkRise = 70;
+function moveLandmarks() {
+  for (const b of $('#city-landmarks').children) {
+    if (b.hidden || !b.dataset.landmark) continue;
+    const p = renderer.screenForTile(Number(b.dataset.landmark)); if (p) b.style.translate = `${Math.round(p.x)}px ${Math.round(p.y - landmarkRise)}px`;
+  }
+}
+/** Everything that is pinned to the town moves when the town does, in the same picture and no oftener. */
+function pinLabels() {
+  if (news.layer.hidden || panel) return;
+  news.draw(world, renderer, BUILDINGS, performance.now(), !!tool, paused, settings.reducedMotion); moveLandmarks(); signalFrame = performance.now();
+}
+if (renderer.mode === 'webgl') { renderer.onPicture = pinLabels; $('.vignette').remove(); document.body.classList.add('gl'); } // the 3D town draws its own rim
 
 // ── Hover card (map) ────────────────────────────────────────────────────────
 function hideHoverCard() { $('#hover-card').hidden = true; }
@@ -1846,7 +1863,7 @@ function startGame(candidate, generation) {
   world = candidate; contactSeen=null; renderer.military=null;
   // Defer Wasm until a town actually needs it. Explicit opt-outs survive a reload.
   setRustCore(!remote.view && (settings.rustCore ?? !!world.civic), true);
-  news.reset(world); renderer.distribution = null; renderer.dayFraction = 0;
+  weatherDay = -1; news.reset(world); renderer.distribution = null; renderer.dayFraction = 0;
   $('#toasts').replaceChildren();
   $$('[data-view-level]').forEach(b=>{b.disabled=false;});
   uiSeen.clear(); goalsHTML = ''; flowHistory = [flowSnapshot(candidate)]; flowOpen = null; $('#flow-pop').hidden = true; lessonCelebrated = !!lessonOf(candidate) && !!progress.lessons[lessonOf(candidate).id]; termReviewed = candidate.day >= campaignGoals(candidate)?.years * 360 && !!progress.campaigns[campaignKey(candidate)]?.reviewed;
@@ -2029,6 +2046,7 @@ function simpleSettings() {
    ${toggle('latin-setting', 'Latin names', 'rome', !!settings.latin, 'Works, goods, crops and dates in Latin')}
    <label class="opt">${ico('chronicle', 30)}<span>Text size</span><select id="text-setting" aria-label="Text size"><option value="15" ${settings.fontSize !== 17 ? 'selected' : ''}>Standard</option><option value="17" ${settings.fontSize === 17 ? 'selected' : ''}>Larger</option></select></label>
   </div>
+  ${renderer.software ? `<p class="slow-hint">${ico('info', 22)}<span>${UNAIDED}</span></p>` : ''}
   <div class="tiles">
    ${started ? `<button class="tile-btn" data-action="save" data-tip="Save in this browser">${ico('save', 40)}<span>Save</span></button>
    <button class="tile-btn" data-action="download-save" data-tip="Download the save as a file">${ico('download', 40)}<span>Download</span></button>` : ''}
@@ -3686,13 +3704,14 @@ function frame(time) {
   if(started&&viewLevel==='hinterland')rural.setPresentationTime({dayFraction:budget,paused:paused||document.hidden||!!remote.view,reducedMotion:settings.reducedMotion});
   if (viewLevel === 'hinterland' && !document.hidden) rural.present(time);
   updateHour(); updateWalk(); placePins();
-  weatherVeil($('#precipitation'),world,time,settings.reducedMotion||paused,started&&canTend(world)&&viewLevel==='city'&&!document.hidden);
+  // Over the 3D map rain falls in the picture itself; in the street and over the drawn town, on a sheet of its own.
+  const mapped = renderer.mode === 'webgl' && !walking();
+  if (mapped && started && weatherDay !== world.day) { weatherDay = world.day; renderer.weatherSeen = weatherOver(world, canTend(world)); }
+  weatherVeil($('#precipitation'),world,time,settings.reducedMotion||paused,!mapped&&started&&canTend(world)&&viewLevel==='city'&&!document.hidden);
   const signalsVisible = started && !remote.view && viewLevel === 'city' && !document.hidden && !document.body.classList.contains('photo') && !walking();
   if (news.layer.hidden === signalsVisible) news.layer.hidden = !signalsVisible;
-  if (signalsVisible && !panel && time - signalFrame > 48) {
-    news.draw(world, renderer, BUILDINGS, time, !!tool, paused, settings.reducedMotion);
-    signalFrame = time;
-  }
+  // A resting picture calls for no labels; a grain cart or a fresh report still wants its own.
+  if (signalsVisible && !panel && time - signalFrame > (renderer.onPicture ? 250 : 48)) pinLabels();
   if (started && !document.hidden && time - lastDistrict > 400) {
     const context = renderer.getViewContext?.(), roofed = !!indoors()?.roofed, inCity = viewLevel === 'city', { district, works } = inCity ? districtSounds(context) : { district: viewLevel === 'hinterland' ? ruralSounds(rural) : [], works: [] };
     minimap.draw(context, selected);

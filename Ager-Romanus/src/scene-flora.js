@@ -226,7 +226,7 @@ export function streamFlora(group,trees,map,ground,material,crops,compact){
  const clear=p=>{for(const m of p.meshes){group.remove(m);m.geometry.dispose();}p.meshes=null;};
  // On foot (`walker` is {x,z,reach}) the painted groves stand to the horizon and only the crops and grasses of the
  // patches round the walker are planted, so a tree is never drawn twice and a wood is never missing far off.
- return (camera,walker=null)=>{
+ const update=(camera,walker=null)=>{
   const close=!walker&&camera.top<11 && camera.right<23;
   for(const mesh of distant)mesh.visible=walker?mesh.name!=='cone/crop':!close;
   if(!walker)frustum.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
@@ -240,4 +240,7 @@ export function streamFlora(group,trees,map,ground,material,crops,compact){
    }
   }
  };
+ /** Shows the painted groves everywhere for a picture of the whole country, and puts them back as they were. */
+ let shown=null;update.overview=on=>{if(on)shown=distant.map(m=>m.visible);distant.forEach((m,i)=>{m.visible=on||shown[i];});};
+ return update;
 }

@@ -1,5 +1,18 @@
 # Ager Romanus · Changelog
 
+## 4.10.0 · Chromium and Brave
+
+* **A glow round the clock's button kept the graphics chip busy without a pause.** In Chromium one pulsing shadow has the whole window drawn, blended and shown again sixty times a second, even while the game is paused. The glows now cost next to nothing.
+* **Nothing the size of the window lies over the map any more.** The dark rim, rain, snow and the tint of the weather are part of the town's own picture.
+* Labels move with the picture and no longer have the page painted again.
+* **Dragging and zooming move the picture that is already there.** Until now the whole town was drawn again for every one. A blurred view of the whole town fills the edge until the sharp one is ready, and the town is drawn in many small shares between pictures.
+* With time running, only what moves is lit and shaded again.
+* People seen from high up have a fifth of the faces, and those outside the picture are left out. Before, a man thirty dots tall could be made of ten thousand triangles.
+* The game settles on the right level of detail within a few pictures.
+* The country and world maps open sooner: their little figures share one set of shaders.
+* If a browser draws without the graphics chip, the game says so once, and under Settings, with what to do about it.
+* Ships in the country view keep to the water.
+
 ## 4.9.0 · Weak graphics chips, and Firefox
 
 * **The town that stands still is drawn once and kept.** Only people, carts, boats and water are drawn into each picture. Until now every picture drew the whole town, about 2.5 million triangles at twice the dots of the screen, on every device.

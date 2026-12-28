@@ -103,7 +103,10 @@ function unitInfo(a,world,definitions,picture){
  if(m?.aftermath&&(a.kind==='looter'||a.kind==='trophy'||a.kind==='fighter')){const f=m.aftermath;return {kind:'enemy',icon:'tower',title:f.title,rows:[['Seen for',days(f.days),'clepsydra']],text:f.outcome==='repelled'?'The enemy found the town ready and turned away. A trophy of captured arms marks the place.':'The raiders carry off what they can. Farms burn and animals are driven away.'};}
  return null;
 }
-export function createActivity(world,definitions,heights,geometries,materials,quality,military=null,detailed=quality!=='low',art=null,held=null){
+/** The least size in parcels of what casts a shadow among figures seen from high up. */
+const SHADE=.03;
+/** `near`: the figures are looked at from close by or on foot, and every part of them counts. */
+export function createActivity(world,definitions,heights,geometries,materials,quality,military=null,detailed=quality!=='low',art=null,held=null,near=true){
  const group=new THREE.Group(),map=world.map,actors=[],parts=new Map(),meshes=new Map(),dummy=new THREE.Object3D(),parent=new THREE.Matrix4(),local=new THREE.Matrix4(),result=new THREE.Matrix4();
 
  const ground=(x,z)=>heightAt(x,z,map,heights);
@@ -491,11 +494,14 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
  }
  // A body stands where the feet of its figure were put, on the ground, in a saddle or behind a team.
  for(const a of actors)for(const b of a.bodies??[]){const left=a.parts[b.from],right=a.parts[b.from+2];b.x=(left.x+right.x)/2;b.z=left.z;b.y=left.y-left.sy*.512;}
+ // Room at the edge of the picture for sails, yokes and shadows: a low sun throws one some three times as long as its man.
+ for(const list of parts.values())for(const {a,p}of list)a.room=Math.min(3,Math.max(a.room??.3,3.5*actorScale(a)*(Math.max(Math.abs(p.x),Math.abs(p.y),Math.abs(p.z))+Math.max(p.sx,p.sy,p.sz))));
  for(const [key,list]of parts){const [shape,m]=key.split('/');const mesh=new THREE.InstancedMesh(geometries[shape],materials[m],list.length);if(m==='figure'||m==='cloth'){
    mesh.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(list.length*3),3);
    mesh.instanceColor.setUsage(THREE.DynamicDrawUsage);
   }
-  mesh.name=`activity/${key}`;mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);mesh.castShadow=m!=='smoke'&&m!=='plume';mesh.frustumCulled=false;group.add(mesh);meshes.set(key,mesh);}
+  mesh.name=`activity/${key}`;mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);// A buckle casts no shadow that the shadow map could hold.
+  mesh.castShadow=m!=='smoke'&&m!=='plume'&&(near||list.some(({a,p})=>Math.max(p.sx,p.sy,p.sz)*actorScale(a)>SHADE));mesh.frustumCulled=false;group.add(mesh);meshes.set(key,mesh);}
  const projected=new THREE.Vector3();
  const ABED=new Set(['seller','customer','candidate','petitioner','citizen','cart','shopper','builder','worker','fieldhand','ploughteam','bird','hen','cargo','distribution','drill','delegate','reveller','bystander','porter','racer']);
  function update(time,camera=null){
@@ -576,11 +582,10 @@ export function createActivity(world,definitions,heights,geometries,materials,qu
     if(tile?.road&&tile.terrain==='water')y+=.273;
     else if(tile?.building&&tile.building.type!=='road')y+=.035;
    }
-   // Include room for tall sails, long carts and shadows at the frame edge.
    a.culled=false;
    if(camera){
     projected.set(x,y,z).applyMatrix4(camera.matrixWorldInverse);
-    a.culled=!a.plume&&(Math.abs(projected.x)>camera.right+3 || Math.abs(projected.y)>camera.top+3);
+    a.culled=!a.plume&&(Math.abs(projected.x)>camera.right+a.room || Math.abs(projected.y)>camera.top+a.room);
    }
    // On foot nobody is made out beyond the reach of sight, nor behind the walker, save those whose shadow falls past him.
    const eye=activity.sight;

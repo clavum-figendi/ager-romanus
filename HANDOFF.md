@@ -1,5 +1,53 @@
 # Ager Romanus handoff
 
+## 4.10.0 · Chromium and Brave
+
+* **A glow round the clock's button kept the graphics chip busy without a pause.** In Chromium one pulsing shadow has the whole window drawn, blended and shown again sixty times a second, even while the game is paused. The glows now cost next to nothing.
+* **Nothing the size of the window lies over the map any more.** The dark rim, rain, snow and the tint of the weather are part of the town's own picture.
+* Labels move with the picture and no longer have the page painted again.
+* **Dragging and zooming move the picture that is already there.** Until now the whole town was drawn again for every one. A blurred view of the whole town fills the edge until the sharp one is ready, and the town is drawn in many small shares between pictures.
+* With time running, only what moves is lit and shaded again.
+* People seen from high up have a fifth of the faces, and those outside the picture are left out. Before, a man thirty dots tall could be made of ten thousand triangles.
+* The game settles on the right level of detail within a few pictures.
+* The country and world maps open sooner: their little figures share one set of shaders.
+* If a browser draws without the graphics chip, the game says so once, and under Settings, with what to do about it.
+* Ships in the country view keep to the water.
+
+### Why Chromium was slower than Firefox
+
+Chromium puts the page together on the same chip, in the same queue as the game. Whatever changes anywhere on the page costs a picture of the whole window: every layer over the map is blended again. With 4.9.0 paused, its graphics process was busy 99% of the time; without the glow, 3%.
+
+### Rules
+
+* An animation without end may change only `opacity`, `transform` and the like, in `steps()` where it can. Never `box-shadow`, `filter`, `background` or a size (`tests/quiet-page.test.js`).
+* No sheet of the page as large as the window over the 3D map. Tints and weather go into the last pass (`rim`, `veil`, `fall` in `scene-lighting.js`; the day's weather comes from `weatherOver`).
+* What moves over the map has a layer of its own (`will-change`) and is placed with `translate`, when the picture changes (`renderer.onPicture`), not at every turn of the page.
+
+### How it works
+
+* `scene-lighting.js`. `begin()` cuts the still town into steps: its shadow map, shares of the meshes (each on a layer of its own from `SHARES` on), strips of the ground, strips of the corner shade. One step goes with each picture, or takes turns with it while a hand is on the map. `finish()` copies the result into `still`, which reaches `MARGIN` beyond the view.
+* A view that was moved or scaled is laid out of `still` (dot for dot where the scale is the same), and from `wide`, the whole town in little, where `still` ends. Only a turned view must be drawn afresh; it goes to `coarse`.
+* `still` has the alpha `UNTOUCHED` (2). Whatever is drawn over it changes that, smoke and flames too, so one look tells the last pass whether the finished picture of the town (`shownMap`, no older than `FRESH`) still holds for a dot.
+* `pace.js`: `done(ms)` for a picture, `sliced(ms, last)` for shares of the town. Four pictures in a row at more than twice the limit cost two levels at once. The first town of a level is not counted, for its shaders are being made. Brave invents a chip's name at every visit; such names share one entry (`chipName`).
+* `map-studio.js`: one stage with its paints for all little pictures, drawn in a corner of the maps' canvas. Another size for a WebGL canvas makes Chromium wait for the chip.
+* `lighting.draw()` answers with `kind`, `shown`, `taken` and `owed`. Without `paced` everything is drawn at once, as the tests and saved pictures need.
+
+### Measured
+
+Two processors, Mesa's software drawing (no graphics chip), Tarraco at 1366×680, the page posing as an Intel chip. Pictures of the town per second, and turns of the page per second:
+
+| | 4.9.0 | 4.10.0 |
+| --- | --- | --- |
+| Chrome 159: dragging | 0.1 · 13 | 7.9 · 22 |
+| Chrome 159: zooming | 0.2 · 24 | 7.2 · 21 |
+| Chrome 159: time running, close | 5.8 · 29 | 7.8 · 31 |
+| Chrome 159: paused | – · 38 | – · 60 |
+| Firefox 162: dragging | 0.5 · 42 | 7.7 · 45 |
+| Firefox 162: zooming | 1.9 · 12 | 10.4 · 44 |
+| Firefox 162: time running, close | 13.6 · 51 | 13.7 · 53 |
+
+Two runs of the same build differ by a tenth to a fifth. **Not measured: a real Intel chip, or Brave itself.** The first opening of the country view still stops Chromium for as long as its shaders take to make (6 s in software drawing); the browser keeps them for later visits.
+
 ## 4.9.0 · Weak graphics chips, and Firefox
 
 * **The town that stands still is drawn once and kept.** Only people, carts, boats and water are drawn into each picture. Until now every picture drew the whole town, about 2.5 million triangles at twice the dots of the screen, on every device.

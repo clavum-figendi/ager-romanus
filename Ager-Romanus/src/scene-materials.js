@@ -333,6 +333,11 @@ export function createGeometries(detail='economy'){
  }
  return {...heads,bush:hi?leafyBush(foliage):foliage,boulder:hi?fieldstone():sphere,tuft:hi?tussock(cone):cone,forumPot,jar,effigy:headGeometry(1),amphora,handle,awning,sail,scutum:scutum(hi),round:new THREE.SphereGeometry(1,9,6),solid:new THREE.CylinderGeometry(1,1,1,10),robe:drapedTunic(true),box:squared(new THREE.BoxGeometry(1,1,1)),drum:new THREE.CylinderGeometry(1,1,1,hi?28:8),sphere,foliage,cone,cylinder,capsule,ring,pot,prism,column,tunic:drapedTunic(hi)};
 }
+/** The shapes of figures seen from high up, where a man is a dozen dots tall: rounded still, with a fifth of the faces. */
+export function farGeometries(){
+ const plain=createGeometries('economy');
+ return {...plain,sphere:new THREE.IcosahedronGeometry(1,1),capsule:new THREE.CylinderGeometry(1,1,1,5,1,false)};
+}
 export class Batches{
  constructor(geometries,materials){this.geometries=geometries;this.materials=materials;this.entries=new Map();this.dummy=new THREE.Object3D();this.frame=null;this.tiers=new Tiers();}
  /** Runs `draw` with everything it adds turned by `turn` about the vertical through (x, z) and moved by (dx, dz). */
