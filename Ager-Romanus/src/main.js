@@ -305,7 +305,8 @@ document.addEventListener('pointerout', ev => { const el = ev.target.closest?.('
 // Focus moved by the game itself after a click is not a request for a label: only keyboard focus shows one.
 document.addEventListener('focusin', ev => { const el = ev.target.closest?.('[data-tip]'); if (el?.matches(':focus-visible')) showTip(el); });
 // A label has done its work once its button is pressed; left up, it sits over whatever the button opened beneath it.
-document.addEventListener('click', () => hideTip(), true);
+// What pressed it counts, not a mouse that lies still somewhere while the page moves beneath it.
+document.addEventListener('click', ev => { if (ev.pointerType) tipTouch = ev.pointerType === 'touch'; hideTip(); }, true);
 document.addEventListener('focusout', ev => hideTip(ev.target.closest?.('[data-tip]')));
 document.addEventListener('pointerdown', ev => { tipTouch = ev.pointerType === 'touch'; hideTip(); }, true);
 // A greyed button says why when it is pressed: a finger has no hover to read its tooltip with. Browsers do not agree
@@ -466,6 +467,7 @@ let stoodAt = null;
 /** Goes to one of the heights the country is seen from. */
 function goScale(level) {
  if (!oneWorld() || !['city', 'hinterland'].includes(level) || !started) { setViewLevel(level); return; }
+ if (pendingScene) return whenCityReady(() => goScale(level));
  const away = viewLevel !== 'city' || walking(), high = overCountry(); if (walking()) toggleWalk(false); if (viewLevel !== 'city') setViewLevel('city');
  const up = overCountry(); noteSight('view', level);
  if (level === 'hinterland' && (!high || away)) { if (!up) stoodAt = { ...renderer.rig.state }; renderer.fly(renderer.countryView(), away ? .01 : 1.7); }
@@ -2708,7 +2710,11 @@ function watchPolity() {
     if (quiet === true && !reading()) { halt(); goAndSee(gone); return; }
     notify('Your appointment is over. The account is at your desk.', false, 'petition');
   }
-  if (world.constitution.nextAnswer > answered && !reading() && !walking() && !panel && !quiet) answer();
+  // The vote on what you brought stops the days, and somebody says how it went. Other answers wait for a quiet moment.
+  if (world.constitution.nextAnswer > answered && !reading() && !panel && (!walking() || quiet === true)) {
+    if (quiet !== 'hearing' && answersSince(world, answered).some(a => a.vote)) halt();
+    if (!quiet) answer();
+  }
   if (now.end && !before.end) { halt(); openPanel('fate'); return; }
   if (now.changes > before.changes) { halt(); openPanel('phase'); return; }
   const poll = world.constitution.polls.at(-1), fresh = [...now.cases].filter(k => !before.cases.has(k));

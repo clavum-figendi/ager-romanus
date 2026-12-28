@@ -87,7 +87,7 @@ test('mobile HUD install hook is present and wires a phone navigation surface', 
     for(const width of [390,320]){
       await page.setViewportSize({width,height:width===390?844:690});
       await clear('[data-mobile-tray] button, #pause, .ledger [data-flow], #hud-fold, .scales button, #lens-toggle');
-      await tap('[data-sheet="guide"]');await page.locator('#guide').waitFor({state:'visible'});await page.locator('#guide').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)));await clear('#guide button');await shot('guide-'+width);
+      await tap('[data-sheet="guide"]');await page.locator('#guide').waitFor({state:'visible'});await page.locator('#guide').evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished)));await clear('#guide > button');await shot('guide-'+width);
       await tap('[data-sheet="time"]');assert.ok(!await page.locator('#guide').isVisible());await clear('.speeds button');
       await tap('[data-sheet="build"]');assert.ok(!await page.locator('.speeds').isVisible());
       await tap('[data-category="water"]');await page.locator('#build-flyout').waitFor({state:'visible'});await shot('works-'+width);assert.equal(await page.locator('.tip:visible').count(),0,'automatic first-card tooltip covers the work title after touch');

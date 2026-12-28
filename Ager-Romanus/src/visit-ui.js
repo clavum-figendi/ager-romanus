@@ -5,6 +5,9 @@ import { doorOf, happenings, meetAt, stands } from './happenings.js';
 import { ownHouse } from './interior-plan.js';
 import { visualFor } from './scene-model.js';
 import { faceHTML } from './face-picture.js';
+import { guiseOf } from './guise.js';
+import { figureStyle } from './interior-figures.js';
+import { mannersOf } from './local-life.js';
 import { standing } from './answer-ui.js';
 import { order } from './polity-ui-kit.js';
 import { personOf, you } from './polity/state.js';
@@ -37,7 +40,7 @@ function inSight(w, at, to) {
 }
 /** Has the people of a matter stand where it is, and answers with a view of them that leaves room for a card; `clearStage` sends them home. */
 export function stage(w, definitions, c, span = 2.3, pitch = .27) {
-  const { where, own } = whereOf(w, definitions, c), v = view(w, c); meetAt({ id: `${c.id}/${c.step}`, where: where === 'own' ? 'home' : where, tile: where === 'own' ? houseWithRoom(w, definitions, own) : null, title: v?.title ?? '', people: company(w, c, people(w, c)) });
+  const { where, own } = whereOf(w, definitions, c), v = view(w, c), named = people(w, c); meetAt({ id: `${c.id}/${c.step}`, where: where === 'own' ? 'home' : where, tile: where === 'own' ? houseWithRoom(w, definitions, own) : null, title: v?.title ?? '', people: company(w, named), guests: named.map(p => figureStyle(w.seed, mannersOf(w), guiseOf(w, p))) });
   const at = happenings(w, definitions).find(h => h.scene === 'meeting'), front = where === 'own' || where === 'home' ? .69 : .12; if (!at) return null;
   const spot = { x: at.x + Math.sin(at.turn) * front, z: at.z + Math.cos(at.turn) * front }; return inSight(w, spot, { yaw: at.turn + .4, span, pitch });
 }

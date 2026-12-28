@@ -5,7 +5,7 @@ import { chromium } from 'playwright';
 import { openOffline } from './helpers/offline.mjs';
 import { pickCampaign } from './helpers/welcome.mjs';
 const browser = await chromium.launch(), page = await browser.newPage({ viewport: { width: 1280, height: 800 } }), faults = [];
-page.on('pageerror', e => faults.push(e.message)); await page.addInitScript(() => localStorage.setItem('ager-romanus.settings.v1', JSON.stringify({ guide: false, audio: false, graphicsQuality: 'canvas' })));
+page.on('pageerror', e => faults.push(e.message)); await page.addInitScript(() => localStorage.setItem('ager-romanus.settings.v1', JSON.stringify({ guide: false, audio: false, coram: false, graphicsQuality: 'canvas' })));
 const press = async (...keys) => { for (const k of keys) { await page.keyboard.press(k); await page.waitForTimeout(60); } }, focused = () => page.evaluate(() => { const a = document.activeElement; return { text: a?.textContent?.trim().slice(0, 80) ?? '', order: a?.dataset?.order ?? '', name: a?.getAttribute('name') ?? '', tag: a?.tagName ?? '', open: a?.closest('details')?.open ?? null }; });
 /** Tabs on until the focus rests on something that fits. */
 const reach = async (test, limit = 160) => { for (let i = 0; i < limit; i++) { await press('Tab'); const at = await focused(); if (test(at)) return at; } throw new Error('Tab never reaches it'); };

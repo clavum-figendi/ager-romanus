@@ -37,7 +37,7 @@ try{
   assert.equal(await page.evaluate(()=>__AGER__.hash()),original);return {text,quote};
  });
  await check('city keyboard orientation pan zoom and scale return context',async()=>{
-  const a=await point(well);await page.locator('#world').focus();await page.keyboard.press('e');await page.keyboard.press('ArrowRight');await page.locator('[data-action="zoom-in"]').click();const b=await point(well);assert.ok(Math.hypot(a.x-b.x,a.y-b.y)>5);
+  const a=await point(well);await page.locator('#world').focus();await page.keyboard.press('e');await page.keyboard.press('ArrowRight');await page.locator('[data-action="zoom-in"]').click();await page.waitForTimeout(1500);const b=await point(well);assert.ok(Math.hypot(a.x-b.x,a.y-b.y)>5);
   for(const level of ['hinterland','world']){await page.locator(`[data-view-level="${level}"]`).focus();await page.keyboard.press('Enter');assert.equal(await page.evaluate(()=>__AGER__.view()),level);}
   await page.locator('[data-view-level="city"]').focus();await page.keyboard.press('Space');await page.waitForFunction(()=>__AGER__.view()==='city');await page.waitForTimeout(2600);const c=await point(well);assert.ok(Math.hypot(b.x-c.x,b.y-c.y)<.01);assert.equal(await page.locator('#inspector').isVisible(),true);assert.equal(await page.evaluate(()=>__AGER__.hash()),original);await page.getByRole('button',{name:'Civic core',exact:true}).click();return {initial:a,changed:b,returned:c};
  });
