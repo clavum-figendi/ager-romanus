@@ -21,6 +21,7 @@ import { dateLabel, escapeHTML as e } from './view.js';
 import { fillSigns, movedHTML, stockHTML } from './outcome-ui.js';
 import { outcome, since, snapshot } from './outcome.js';
 import { partsOf } from './about-words.js';
+import { basis } from './surety.js';
 
 /** Where nothing can be drawn in the round, a painting of the place stands behind the words. */
 const PAINTING = { atrium: 'housing', curia: 'curia', forum: 'forum', temple: 'temple', shore: 'landing', gate: 'tower', field: 'farm' };
@@ -105,7 +106,7 @@ export async function runCoram({ world, first, issue, settings, sound, onDone })
   function close(did, said, kicker = '', a = null, mood = 'calm', moved = '') {
     const w = world(), next = waiting(w).find(x => x.id !== s.id) ?? null, again = caseOf(w, s.id), then = next && sceneOf(w, next), who = a?.name && a.who !== s.speaker.id ? a.name : '';
     page(`${plate()}<div class="coram-words after ${mood}"><p class="stage-kicker">${e(kicker || 'Your answer')}</p><h2>${e(did)}</h2>${said ? `<p class="coram-beat">${who ? `<i>${e(who)}</i> ` : ''}${spoken(w, translate(said))}</p>` : ''}${a?.vote && kicker !== 'The verdict' && a.vote.for + a.vote.against ? `<p class="coram-vote"><b>${a.vote.for}</b> for · <b>${a.vote.against}</b> against</p>` : ''}${a?.heard ? `<p class="coram-heard">${e(a.heard)}</p>` : ''}${moved ? `<div class="coram-moved">${moved}</div>` : a?.price ? `<p class="coram-price">${e(a.price)}</p>` : ''}${again && again.step !== s.step ? '<p class="coram-heard">It is not over. You will hear more of it.</p>' : ''}</div>
-      <div class="coram-next">${then ? `<button class="cta" data-next="${e(next.id)}">${ico('petition', 22)} Next: ${e(then.plate.name)}</button>` : ''}<button class="${then ? '' : 'cta'}" data-end>${ico('laurel', 22)} ${then ? 'Enough for now' : 'Back to the town'}</button>${s.source ? `<details class="stage-source"><summary>What this rests on</summary><p>${e(s.source)}</p></details>` : ''}</div>`, 'after');
+      <div class="coram-next">${then ? `<button class="cta" data-next="${e(next.id)}">${ico('petition', 22)} Next: ${e(then.plate.name)}</button>` : ''}<button class="${then ? '' : 'cta'}" data-end>${ico('laurel', 22)} ${then ? 'Enough for now' : 'Back to the town'}</button>${basis(s.source)}</div>`, 'after');
     ui.querySelector('.cta')?.focus({ preventScroll: true });
   }
   const shake = (id, text) => { const b = ui.querySelector(`[data-answer="${CSS.escape(id)}"]`); if (!b) return; let small = b.querySelector('small'); if (!small) { small = document.createElement('small'); b.querySelector('span').append(small); } small.className = 'shut'; small.textContent = text ?? 'Not now'; b.setAttribute('aria-disabled', 'true'); };

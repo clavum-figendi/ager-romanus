@@ -82,6 +82,7 @@ import { civicSpriteURL, cardArtURL, sceneArtURL } from './city-sprites.js';
 import { CITY_MEDIA } from './city-media.js';
 import { SOUNDS, MUSIC, eventCue, districtClip, countryClip, ruralSounds } from './city-sounds.js';
 import { streetMusic } from './music-plan.js';
+import { basis } from './surety.js';
 import { earshot, streetSources } from './sound-routing.js';
 import { situationsOf } from './situations.js';
 import { nextPoll } from './polity/government.js';
@@ -213,7 +214,7 @@ Promise.all(['600 16px "Ager Serif"', 'italic 16px "Ager Serif"', '16px "Ager Sa
 }).catch(() => {});
 const settings = { audio: true, reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches, guide: true, fontSize: 15, hoverCards: true, ...readSettings() };
 document.body.classList.toggle('hud-folded', !!settings.hudFolded);
-document.body.classList.toggle('sources', !!settings.sources);
+document.body.classList.toggle('unmarked', settings.sources === false);
 document.documentElement.style.setProperty('--inscription-stone', `url("${CITY_MEDIA['inscription-stone']}")`);
 let languageRequest = 0;
 async function switchLanguage(code, save = false) {
@@ -1408,7 +1409,12 @@ function guideNow() {
   if (guideAt.key !== key) guideAt = { key, now: currentStep(world, g, uiSeen) };
   return guideAt.now;
 }
-function noteSight(kind, key) { uiSeen.add(`${kind}:${key}`); const now = guideNow(); if (now) uiSeen.add(sight(now.chapter.id, kind, key)); }
+let sightTold = 0;
+/** Something was opened or looked at. If the course waited for it, the next step is there with the next picture. */
+function noteSight(kind, key) {
+  const known = uiSeen.size, now = guideNow(); uiSeen.add(`${kind}:${key}`); if (now) uiSeen.add(sight(now.chapter.id, kind, key));
+  if (now && uiSeen.size > known) sightTold ||= requestAnimationFrame(() => { sightTold = 0; updateHUD(); });
+}
 let guideShownAt = null;
 /** Records what is finished and closes the guide when the year is out. */
 function advanceGuide() {
@@ -2458,7 +2464,7 @@ function simpleSettings() {
    ${toggle('motion-setting', 'Calm motion', 'eye', settings.reducedMotion, 'Still water and fewer moving figures')}
    ${toggle('guide-setting', 'Guide & advice', 'howto', settings.guide !== false, 'First-year steps and advice as conditions change. Turn on to restore skipped steps.')}
    ${toggle('hover-setting', 'Hover cards', 'info', settings.hoverCards !== false, 'A small card naming whatever the pointer rests on')}
-   ${toggle('sources-setting', 'Sources', 'history', !!settings.sources, 'Show where names and rules come from')}
+   ${toggle('sources-setting', 'Marks of certainty', 'history', settings.sources !== false, 'The small discs that tell whether something is attested, inferred or invented')}
    ${toggle('latin-setting', 'Latin names', 'rome', latinNames(), 'Works, goods, crops and dates in Latin', currentLanguage() === 'la')}
    <label class="opt">${ico('chronicle', 30)}<span>Text size</span><select id="text-setting" aria-label="Text size"><option value="15" ${settings.fontSize !== 17 ? 'selected' : ''}>Standard</option><option value="17" ${settings.fontSize === 17 ? 'selected' : ''}>Larger</option></select></label>
   </div>
@@ -2556,8 +2562,23 @@ function paintPanel() {
 /** While a page is open the guide speaks at the head of it, and not from behind it. */
 function renderGuideStrip() {
   const now = guideNow(), strip = $('#guide-strip'); if (!now || lessonOf(world) || panel === 'settings') { strip?.remove(); return; }
-  const el = strip ?? Object.assign(document.createElement('div'), { id: 'guide-strip' }); if (!strip) $('#modal-body').before(el); el.innerHTML = guideStrip(world, now, { ...guideState(now), here: now.step.panel === panel }); paintIcons(el); lightStep(now);
+  const el = strip ?? Object.assign(document.createElement('div'), { id: 'guide-strip' }); if (!strip) $('#modal-body').before(el); el.innerHTML = guideStrip(world, now, { ...guideState(now), here: now.step.panel === panel }); paintIcons(el); unfoldStep(now.step); lightStep(now);
 }
+let unfolded = '';
+/** What a step asks for may lie far down the page, or in a fold of it: the page opens on it, once. */
+function unfoldStep(step) {
+  const find = () => step.panel === panel && (step.target ?? []).map(s => $(s)).find(Boolean), el = unfolded !== step.id && find(); if (!el) return;
+  unfolded = step.id; for (let d = el.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
+  // The signs beside the answers come in a moment later and make the page longer: it is looked at again, unless the reader has moved it himself.
+  const began = performance.now(); let looks = 4;
+  requestAnimationFrame(function bring() {
+    const it = find(), box = it?.getBoundingClientRect(), page = $('#modal-body').getBoundingClientRect(); if (!box || movedPage > began) return;
+    if (box.top < page.top || box.bottom > page.bottom - 24) it.scrollIntoView({ block: 'center' });
+    if (--looks) setTimeout(bring, 400);
+  });
+}
+let movedPage = 0;
+for (const kind of ['wheel', 'touchmove', 'pointerdown', 'keydown']) document.addEventListener(kind, () => { movedPage = performance.now(); }, { passive: true, capture: true });
 // Out of office: who holds the magistracy and when the town votes again, with what the house keeps folded beneath.
 function renderOfficeNote() {
   const note = $('#office-note'), seat = started && seatOf(world);
@@ -3152,7 +3173,7 @@ function updateHouse(inside) {
   // The card folds to its heading so that it does not stand between the player and the room: folded at first on a
   // narrow screen, open on a wide one, and after that as the player last left it.
   houseFolded ??= innerWidth <= 560; card.classList.toggle('folded', houseFolded);
-  card.innerHTML = `<header><button type="button" class="walk-fold" data-action="house-fold" aria-expanded="${!houseFolded}" aria-label="${houseFolded ? 'Show' : 'Hide'} the account of this house"><small lang="la">${e(now.latin)}</small><b>${e(now.title)}</b><span>${e(now.lead)}</span></button></header>${now.facts.length ? `<dl>${now.facts.map(([k, v]) => `<div><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join('')}</dl>` : ''}${says}${also.map(x => `<p class="walk-quiet">${e(x)}</p>`).join('')}${settings.sources ? `<p class="walk-source">${e(now.source)}</p>` : `<details><summary>What this is based on</summary><p class="walk-source">${e(now.source)}</p></details>`}`;
+  card.innerHTML = `<header><button type="button" class="walk-fold" data-action="house-fold" aria-expanded="${!houseFolded}" aria-label="${houseFolded ? 'Show' : 'Hide'} the account of this house"><small lang="la">${e(now.latin)}</small><b>${e(now.title)}</b><span>${e(now.lead)}</span></button>${basis(now.source)}</header>${now.facts.length ? `<dl>${now.facts.map(([k, v]) => `<div><dt>${e(k)}</dt><dd>${e(v)}</dd></div>`).join('')}</dl>` : ''}${says}${also.map(x => `<p class="walk-quiet">${e(x)}</p>`).join('')}`;
   if (ruled() && !remote.view && partOpen('rounds')) card.querySelector('header').insertAdjacentHTML('afterend', rounds.interiorLinks(inside, now.people.map(p => p.matter)));
   if (now.type === 'horreum') card.insertAdjacentHTML('beforeend', inquestBanner);
   card.hidden = false;
@@ -4159,7 +4180,7 @@ document.addEventListener('change', ev => {
     document.body.classList.toggle('reduced-motion', el.checked); persistSettings(); updateHour(true);
   } else if (el.id === 'latin-setting' || el.id === 'latin-names') {
     settings.latin = el.checked; $('#latin-names').checked = el.checked; persistSettings(); setLatinNames(el.checked); updateHUD(true); updateInspector(); if (panel) renderPanel();
-  } else if (el.id === 'sources-setting') { settings.sources = el.checked; persistSettings(); document.body.classList.toggle('sources', el.checked);
+  } else if (el.id === 'sources-setting') { settings.sources = el.checked; persistSettings(); document.body.classList.toggle('unmarked', !el.checked);
   } else if (el.id === 'guide-setting') { settings.guide = el.checked; if (el.checked) dismissedTips.clear(); persistSettings(); $('#guide').dataset.step = ''; applyLessonGates(); renderBuildTray(); paintGuide(); updateHUD(); }
   else if (el.id === 'year-setting') { settings.yearCards = el.checked; persistSettings(); }
   else if (el.id === 'hover-setting') { settings.hoverCards = el.checked; persistSettings(); hideHoverCard(); }

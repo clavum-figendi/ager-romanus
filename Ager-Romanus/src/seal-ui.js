@@ -10,6 +10,7 @@ import { CITY_MEDIA } from './city-media.js';
 import { escapeHTML as e, number as n, dateLabel } from './view.js';
 import { inDays } from './polity-ui-kit.js';
 import { ico } from './icons.js';
+import { basis } from './surety.js';
 
 const pictures = {
   fish: ['fishery','dolphin'], salt: ['saltworks','dolphin'], oil: ['oilpress','amphorae'],
@@ -87,7 +88,7 @@ function table(w, v, canWait) {
         ${!offer && v.person ? `<button data-meet>Speak to ${e(v.name)} →</button>` : ''}
         ${!offer ? '<button data-back>Back to town</button>' : ''}
         ${history(w, v.record.slice(settled ? 1 : 0))}
-        <details><summary>Historical note</summary>${e(v.source)}</details>
+        ${basis(v.source)}
       </div>
     </div>`;
 }

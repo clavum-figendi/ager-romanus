@@ -16,11 +16,12 @@ import { talk } from './polity/regard.js';
 import { income } from './polity/revenue.js';
 import { monthlyUpkeep } from './civic-costs.js';
 import { PARTS } from './polity/desk.js';
-import { nextPoll } from './polity/government.js';
 import { entry } from './polity/entries.js';
 import { AIMS, GROUPS, KIND, PURPOSE_SIGNS, SIGNS, SKILLS } from './signs.js';
 import { aimsFor } from './polity/aims.js';
 import { traceOf } from './traces.js';
+import { SURE, basis, disc, dot } from './surety.js';
+import { personMark } from './recorded.js';
 
 // ── The pieces of a card ──
 /** A thing that can be opened: its sign and its short name. */
@@ -44,7 +45,7 @@ const canBring = (w, id) => AFFAIRS.filter(a => affairs(w)[a].propose.some(o => 
 const roleOf = (w, p) => { const held = officesOf(w, p.id).map(o => titleIn(w, o)); return held.length ? held.join(', ') : p.household === HOUSE ? p.roles.includes('household') ? jobOf(p) || 'of your household' : 'of your family' : p.roles.includes('council') ? 'councillor' : p.roles.find(r => !['broker', 'freed'].includes(r)) ?? 'known in the town'; };
 function person(w, id) {
   const p = personOf(w, id); if (!p) return ''; const own = p.household === HOUSE, t = tie(p, HOUSE), why = own ? [] : reasonsFor(w, id).slice(0, 2), debts = debtsOf(w, id).filter(o => o.debtor === you(w) || o.creditor === you(w)), brings = canBring(w, id), word = w.constitution.agreements[id], his = p.sex === 'f' ? 'Her' : 'His', best = Object.entries(p.skills).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 2);
-  return `${head(faceHTML(id, p.name, 'large'), p.name, `${e(roleOf(w, p))} · ${tally(ageOf(w, p), 'years')} old`, '', true)}
+  return `${head(faceHTML(id, p.name, 'large'), p.name, `${e(roleOf(w, p))} · ${tally(ageOf(w, p), 'years')} old`, personMark(w, p), true)}
     ${own ? '' : `<div class="about-tie">${scale(t, -100, 100, feeling(t))}<p><b>${upper(feeling(t))}</b>${why[0] ? ` <span class="${why[0].n > 0 ? 'up' : 'down'}">since ${e(why[0].why)}</span>` : ''}</p></div>`}
     ${lines([
       GROUPS[p.interest] && line(GROUPS[p.interest].icon, `<span>Speaks for</span> ${groupTag(p.interest)}`),
@@ -121,9 +122,7 @@ function time(w) {
 }
 
 // ── How firmly something is known ──
-const SURE = Object.freeze({ attested: ['Attested', 'A source says so for this town and this time.'], partly: ['Attested in part', 'A source says part of it. The rest is worked out or made up.'], inferred: ['Inferred', 'Worked out from other towns, or from later sources.'], invented: ['Invented', 'Made up for the game, because no source says.'] });
-const disc = kind => `<button type="button" class="sure ${kind}" data-about="sure:${kind}" aria-label="${SURE[kind][0]}"><i class="pl-dot ${kind}" aria-hidden="true"></i></button>`;
-const sure = id => { const s = SURE[id]; return s ? `${head(`<i class="pl-dot big ${id}"></i>`, s[0], '')}<p>${s[1]}</p><ul class="sure-key">${Object.entries(SURE).map(([k, [name]]) => `<li class="${k === id ? 'now' : ''}"><i class="pl-dot ${k}"></i> ${name}</li>`).join('')}</ul><footer>${go('history', 'The Compendium')}</footer>` : ''; };
+const sure = id => { const s = SURE[id]; return s ? `${head(dot(id, 'big'), s[0], '')}<p>${s[1]}</p><ul class="sure-key">${Object.entries(SURE).map(([k, [name]]) => `<li class="${k === id ? 'now' : ''}">${dot(k)} ${name}</li>`).join('')}</ul><footer>${go('history', 'The Compendium')}</footer>` : ''; };
 
 // ── Everything else has an entry ──
 /** The sign at the head of a card that is told by an entry. */
@@ -138,8 +137,8 @@ function measured(w, key) {
 }
 function told(w, ref) {
   const x = entry(w, ref); if (!x) return ''; const [kind, key] = [ref.slice(0, ref.indexOf(':')), ref.slice(ref.indexOf(':') + 1)], holders = kind === 'office' ? holdersOf(w, key) : [], a = kind === 'affair' ? affairs(w)[key] : null, step = (icon, label, ids) => ids.length ? line(icon, `<span>${label}</span> ${tags(ids.map(id => link(`${isOffice(w, id) ? 'office' : 'body'}:${id}`, `<span>${e(titleIn(w, id))}</span>`)))}`) : '';
-  return `${head(ico(ENTRY_SIGN[kind]?.(key) ?? 'info', 44), x.title, '', x.evidence ? mark(x.evidence, w) : '')}${kind === 'bar' ? measured(w, key) : ''}<p>${e(x.what)}</p>${kind === 'decree' ? sides(w, key) : a?.decide.length ? lines([step('petition', 'Brings it', a.propose), step('uti', 'Must agree', a.decide), step('tools', 'Carries it out', a.carryOut), step('antiquo', 'May forbid it', a.block)]) : x.why ? `<p><b>For you.</b> ${e(x.why)}</p>` : ''}
-    ${holders.length ? tags(holders.map(h => personTag(w, h.holder))) : ''}${x.moves && !a ? `<p><b>What moves it.</b> ${e(x.moves)}</p>` : ''}${x.source ? `<p class="fine-print">${e(x.source)}</p>` : ''}${x.go ? `<footer>${go(x.go, x.label)}</footer>` : ''}`;
+  return `${head(ico(ENTRY_SIGN[kind]?.(key) ?? 'info', 44), x.title, '', x.evidence ? mark(x.evidence, w) : basis(x.source))}${kind === 'bar' ? measured(w, key) : ''}<p>${e(x.what)}</p>${kind === 'decree' ? sides(w, key) : a?.decide.length ? lines([step('petition', 'Brings it', a.propose), step('uti', 'Must agree', a.decide), step('tools', 'Carries it out', a.carryOut), step('antiquo', 'May forbid it', a.block)]) : x.why ? `<p><b>For you.</b> ${e(x.why)}</p>` : ''}
+    ${holders.length ? tags(holders.map(h => personTag(w, h.holder))) : ''}${x.moves && !a ? `<p><b>What moves it.</b> ${e(x.moves)}</p>` : ''}${x.evidence && x.source ? `<p class="fine-print">${e(x.source)}</p>` : ''}${x.go ? `<footer>${go(x.go, x.label)}</footer>` : ''}`;
 }
 
 /** What a scene of its own rests on: how firmly, and on which sources. */
@@ -164,6 +163,3 @@ function trace(w, id) {
 const MADE = { aim, trace, case: rests, person, group, res, turn, unit, time, sure: (w, id) => sure(id), trait: (w, id) => TRAIT[id] ? `${head(ico(TRAIT_SIGN[id], 44), upper(id), 'a character')}<p>${TRAIT[id]}</p>` : '' };
 /** The card behind a reference as HTML, or an empty string where there is nothing to say. */
 export function about(w, ref) { const i = ref.indexOf(':'), kind = ref.slice(0, i), key = ref.slice(i + 1); return MADE[kind]?.(w, key) ?? told(w, ref); }
-/** What a card is for, in a few words, for whoever cannot see it. */
-export const nextVote = w => nextPoll(w);
-export { disc, SURE, KIND, inTown, nameOf, rights, INTERESTS, lower };

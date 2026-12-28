@@ -25,7 +25,7 @@ export class Spotlight {
     // A dialog that has come up since lies above the ring: it is raised again.
     const over = document.querySelector('dialog[open], .stage'); if (!this.ring.showPopover) return; if (over !== this.over && this.ring.matches(':popover-open')) this.ring.hidePopover(); this.over = over; if (!this.ring.matches(':popover-open')) this.ring.showPopover();
     const box = { left: Math.round(Math.max(3, r.left - ROOM)), top: Math.round(Math.max(3, r.top - ROOM)), right: Math.round(Math.min(innerWidth - 3, r.right + ROOM)), bottom: Math.round(Math.min(innerHeight - 3, r.bottom + ROOM)) };
-    const says = [...document.querySelectorAll(SPEAKER)].filter(s => s !== el && !s.contains(el) && shown(s)).map(s => s.getBoundingClientRect()), at = [innerWidth, innerHeight, ...Object.values(box), ...says.flatMap(s => [s.left, s.top, s.right, s.bottom].map(Math.round))].join(); if (at === this.at) return; this.at = at;
+    const says = [...document.querySelectorAll(SPEAKER)].filter(s => s !== el && !s.contains(el) && shown(s)).map(s => [s, s.getBoundingClientRect()]).filter(([s, box]) => !covered(s, box)).map(([, box]) => box), at = [innerWidth, innerHeight, ...Object.values(box), ...says.flatMap(s => [s.left, s.top, s.right, s.bottom].map(Math.round))].join(); if (at === this.at) return; this.at = at;
     Object.assign(this.mark.style, { left: `${box.left}px`, top: `${box.top}px`, width: `${box.right - box.left}px`, height: `${box.bottom - box.top}px` }); this.veil.style.clipPath = `path(evenodd, "M0 0H${innerWidth}V${innerHeight}H0Z${hole(box)}${says.map(hole).join('')}")`; this.ring.classList.toggle('still', still);
   }
 }

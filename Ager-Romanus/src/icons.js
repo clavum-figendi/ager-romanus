@@ -265,4 +265,3 @@ export const ALIAS = {
 export const explainer = (rows, label = 'How it works') => `<details class="explainer-fold"><summary>${ico('info', 16)}${label}</summary><ul class="explainer" aria-label="${label}">${rows.map(([icon, title, text]) => `<li>${ico(icon, 22)}<div><strong>${title}</strong><span>${text}</span></div></li>`).join('')}</ul></details>`;
 
 /** Where a rule or a name comes from: a small fold, shown only when the player turns on sources in Settings. */
-export const footnote = html => `<details class="fn"><summary>${ico('info', 14)}<span>Sources</span></summary><div>${html}</div></details>`;

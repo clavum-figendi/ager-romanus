@@ -1,5 +1,6 @@
 // The election-day panel: the count of the last poll read out group by group. See election-day.js for what it rests on.
 import {comitiaCount,standingLine,declaration} from './election-day.js';
+import {disc} from './surety.js';
 const e = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const COLOURS = { people: '#b9783f', landowners: '#7a8f4e', priests: '#8a6aa8', own: '#c9a545' };
 
@@ -40,7 +41,7 @@ export function comitiaPanel(w, step, { dateLabel = d => `day ${d}`, town = 'the
   const controls = declared
     ? `<button class="primary" data-action="close">Leave the voting ground</button>`
     : `<button class="primary" data-action="comitia-next" autofocus>${read === count.steps.length ? 'Hear the declaration' : read ? 'Read the next group' : 'Begin the reading'}</button><button data-action="comitia-all">Skip to the declaration</button>`;
-  const note = `<details class="comitia-note"><summary>How Romans voted</summary><p>At Rome a citizen gave his vote aloud to a teller, who pricked a point (<i>punctum</i>) against the name, until the lex Gabinia of 139 BCE brought in the written ballot (Cicero, <i>On the Laws</i> 3.33–39; <i>For Plancius</i> 53). Citizens voted in groups and the results were read out group by group until the places were filled. The charter of the Flavian town of Malaca (chapters 55–57) shows a town doing this by its <i>curiae</i>, in an order drawn by lot. How a colony of the Republic voted is not recorded: the groups here are this town’s constituencies in the game, and the order of reading is chosen to keep the count open.</p></details>`;
+  const note = disc('partly', `<p>At Rome a citizen gave his vote aloud to a teller, who pricked a point (<i>punctum</i>) against the name, until the lex Gabinia of 139 BCE brought in the written ballot (Cicero, <i>On the Laws</i> 3.33–39; <i>For Plancius</i> 53). Citizens voted in groups and the results were read out group by group until the places were filled. The charter of the Flavian town of Malaca (chapters 55–57) shows a town doing this by its <i>curiae</i>, in an order drawn by lot. How a colony of the Republic voted is not recorded: the groups here are this town’s constituencies in the game, and the order of reading is chosen to keep the count open.</p>`);
   return `<div class="comitia" data-step="${step}" data-standing="${declared ? count.standing : ''}">
    <p class="comitia-date">${e(dateLabel(count.day))} · ${e(count.office)}</p>
    ${narration}

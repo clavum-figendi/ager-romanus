@@ -20,8 +20,9 @@ const orderNear = el => el.matches('[data-order],[data-command]') ? el : el.clos
 export function createCards({ world, paint, heard }) {
   const stack = []; let opening = 0, closing = 0, touched = false;
   function html(el) {
-    const w = world(), ref = refOf(el); if (!w || !ref) return '';
-    if (ref !== 'outcome') { const body = about(w, ref); return body && el.dataset.move ? body.replace('</header>', `</header>${moveHTML(w, el.dataset.move)}`) : body; }
+    const w = world(), ref = refOf(el); if (!ref || !w && !ref.startsWith('sure:')) return '';
+    // What a disc rests on, and what a change was, are told by the sign itself: they stand at the head of its card.
+    if (ref !== 'outcome') { const body = about(w, ref), own = el.dataset.move ? moveHTML(w, el.dataset.move) : el.querySelector(':scope > template')?.innerHTML; return body && own ? body.replace('</header>', `</header>${el.dataset.move ? own : `<div class="about-note">${own}</div>`}`) : body; }
     const button = orderNear(el); return button ? outcomeCard(w, JSON.parse(button.dataset.order ?? button.dataset.command), button.querySelector('b')?.textContent ?? button.textContent.trim()) : '';
   }
   const levelOf = node => stack.findIndex(c => c.box.contains(node));
@@ -58,7 +59,7 @@ export function createCards({ world, paint, heard }) {
     if ('aboutClose' in b.dataset) { ev.stopPropagation(); drop(sheet.matches ? 0 : at, true); return; }
     if ('aboutBack' in b.dataset) { ev.stopPropagation(); drop(at, true); return; }
     if (b.matches('[data-order],[data-command]')) { drop(); return; }
-    if (!b.matches(MARKED) || !world()) { if (at >= 0) queueMicrotask(() => drop()); return; }
+    if (!b.matches(MARKED) || !world() && !b.matches('.sure')) { if (at >= 0) queueMicrotask(() => drop()); return; }
     ev.stopPropagation(); ev.preventDefault(); clearTimeout(opening); const own = stack.findIndex(c => c.el === b);
     if (own >= 0 && !stack[own].pinned) { stack[own].pinned = true; stack[own].box.classList.add('pinned'); } else if (own >= 0) drop(own); else if (open(b, true) && !touched) stack.at(-1).box.focus({ preventScroll: true });
   }, true);

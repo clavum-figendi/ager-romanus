@@ -5,7 +5,6 @@ import {readSociety} from './society.js';
 import {regionalGraph,publicStock,commodityBalance} from './logistics.js';
 import {edgeAvailable} from './transport-graph.js';
 import {harvestDayOf} from './living.js';
-import {footnote} from './icons.js';
 import {askInstead,refusal,shut} from './ask-instead.js';
 import {quickPurchase} from './dispatch.js';
 const fields={extract:{tile:'n',workers:'n'},haul:{tile:'n',commodity:'s',quantity:'n'},crop:{estate:'n',crop:'s'},trade:{commodity:'s',quantity:'n',direction:'s'},purchaseProduct:{estate:'n',commodity:'s',quantity:'n'}};
@@ -56,7 +55,7 @@ export function regionPanel(w){
 const nextHarvest=(w,crop)=>{const d=Math.floor((w.day-1)/360)*360+harvestDayOf(w,crop);return d>w.day?d:d+360;};
 function audit(w){
  const off=Object.entries(commodityBalance(w)).filter(([,v])=>v.error);
- return footnote(`<p>Every commodity is reconciled each month: opening stock + production + inflow − consumption − outflow = physical stock.</p>${off.length?`<table><thead><tr><th>Commodity</th><th class="num">Actual</th><th class="num">Expected</th></tr></thead><tbody>${off.map(([k,v])=>`<tr><td>${e(k)}</td><td class="num">${n(v.actual)}</td><td class="num">${n(v.expected)}</td></tr>`).join('')}</tbody></table>`:'<p>All stocks reconcile.</p>'}`);
+ return `<details><summary>The month’s account</summary><p>Every commodity is reconciled each month: opening stock + production + inflow − consumption − outflow = physical stock.</p>${off.length?`<table><thead><tr><th>Commodity</th><th class="num">Actual</th><th class="num">Expected</th></tr></thead><tbody>${off.map(([k,v])=>`<tr><td>${e(k)}</td><td class="num">${n(v.actual)}</td><td class="num">${n(v.expected)}</td></tr>`).join('')}</tbody></table>`:'<p>All stocks reconcile.</p>'}</details>`;
 }
 export function resourcePanel(w){
  const l=w.logistics,db=getContent(w),b=getBuildings(w),s=readSociety(w),player=s.actors.find(a=>a.id===s.player),owned=s.tenures.filter(t=>t.owner===player.group),sites=w.map.tiles.filter(t=>t.owner==='public'&&['quarry','mine','forester'].includes(b[t.building?.type]?.role)),buffers=l.stores.filter(s=>Object.values(s.goods).some(q=>q>0)),commodities=Object.entries(db.commodities).filter(([k])=>k!=='grain'),held=commodities.filter(([id])=>publicStock(w,id)>0),rest=commodities.filter(([id])=>publicStock(w,id)<=0),groupName=id=>s.groups.find(g=>g.id===id)?.name??id;

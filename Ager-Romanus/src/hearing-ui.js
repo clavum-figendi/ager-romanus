@@ -9,6 +9,7 @@ import { settingPicture } from './campaign-art.js';
 import { ico } from './icons.js';
 import { inDays } from './polity-ui-kit.js';
 import { escapeHTML as e } from './view.js';
+import { basis } from './surety.js';
 
 const stages = ['Witness', 'Inquiry', 'Terms', 'Return'];
 const roman = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
@@ -81,8 +82,7 @@ export function hearingHTML(w, page, { here, walk } = {}) {
     <p role="alert" hidden></p>
     ${wait ? `<button type="button" class="cta" data-wait>${ico('play', 20)} Play until they return · ${page.due - w.day} days</button>
     <p class="hearing-note">Life in town continues. Urgent news may interrupt you.</p>` : ''}
-    <footer><details><summary>Historical note</summary>
-      <p>${e(page.source)} The people and the dispute are invented.</p></details>
+    <footer>${basis(`${page.source} The people and the dispute are invented.`, 'partly')}
       <button type="button" data-leave>${end || wait ? 'Return to town' : 'Leave for now'}</button>
     </footer>
   </div>`;

@@ -2,6 +2,7 @@
 // People page. HTML only.
 import { firstLines } from './polity-ui.js';
 import { link } from './about.js';
+import { basis } from './surety.js';
 import { faceHTML } from './face-picture.js';
 import { entry } from './polity/entries.js';
 import { ico } from './icons.js';
@@ -30,7 +31,7 @@ export function guideCard(w, now, { ground, speaker, paused, sleep, idle, compac
   const { chapter, index, step } = now, small = compact || folded;
   return `<header class="fy-head"><span class="fy-ico">${ico(chapter.icon, 30)}</span><span><small>${index + 1} of ${CHAPTERS.length}</small><strong>${e(chapter.title)}</strong></span><button class="fy-fold" data-action="guide-fold" aria-expanded="${!folded}" aria-label="${folded ? 'Open' : 'Fold'} the guide">${ico('chevron', 18)}</button></header>
    <div class="fy-say">${speaker && !small ? faceHTML(speaker.id, speaker.name, 'small') : ''}<p aria-live="polite">${e(step.text(w, ground))}</p></div>${button(step, { paused, sleep, idle })}
-   ${small ? '' : `${flowHTML(chapter.flow)}<p class="fy-lesson">${e(chapter.lesson)}</p><details class="fy-why"><summary>More about it</summary>${asks(w, chapter)}<p class="fy-source">${e(chapter.source)}</p></details>
+   ${small ? '' : `${flowHTML(chapter.flow)}<p class="fy-lesson">${e(chapter.lesson)} ${basis(chapter.source, 'inferred')}</p><details class="fy-why"><summary>More about it</summary>${asks(w, chapter)}</details>
    <footer><button data-action="guide-skip">Skip this step</button>${all ? '' : '<button data-action="guide-all">Show the whole page</button>'}<button data-action="guide-end">End the guide</button></footer>`}
    <span class="guide-track" aria-label="Chapter ${index + 1} of ${CHAPTERS.length}">${CHAPTERS.map((c, i) => `<i class="${i < index ? 'done' : i === index ? 'now' : ''}" title="${e(c.title)}"></i>`).join('')}</span>`;
 }

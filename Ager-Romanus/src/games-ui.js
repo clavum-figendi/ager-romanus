@@ -11,11 +11,12 @@ import { ico } from './icons.js';
 import { escapeHTML as e, number as n } from './view.js';
 import { keyedRandom } from './kernel.js';
 import { getBuildings } from './content.js';
+import { disc } from './surety.js';
 
 const year = w => w.startYearBCE - Math.floor(w.day / 360), signed = v => v > 0 ? '+' + v : v < 0 ? '−' + -v : '0';
 const PACE = { easy: .955, normal: .985, hard: 1.015 };
 const COLOURS = [['White', '#efe8d6'], ['Red', '#c4442f'], ['Ochre', '#d8a13d'], ['Umber', '#8a6a55']];
-const SOURCE = `<details class="stage-source"><summary>What this rests on</summary><p>The charter of Urso, a colony of 44 BCE, tells each of its two magistrates to give a show for Jupiter, Juno and Minerva, to spend at least 2,000 sesterces of his own on it, and not to take more than 2,000 from the town (chapter 70). It names the circus and the forum as places for games (71) and keeps seats for the town council (125–127). Livy dates the starting stalls at Rome to 329 BCE (8.20) and the eggs that count the circuits to 174 (41.27). White and red are the oldest colours (Tertullian, <i>On the Shows</i> 9).</p><p>One coin here stands for ten sesterces. That every town had this duty, two centuries early in some, and what it does to a vote, are rules of this game. The course outside the walls is a reconstruction.</p></details>`;
+const SOURCE = disc('partly', `<p>The charter of Urso, a colony of 44 BCE, tells each of its two magistrates to give a show for Jupiter, Juno and Minerva, to spend at least 2,000 sesterces of his own on it, and not to take more than 2,000 from the town (chapter 70). It names the circus and the forum as places for games (71) and keeps seats for the town council (125–127). Livy dates the starting stalls at Rome to 329 BCE (8.20) and the eggs that count the circuits to 174 (41.27). White and red are the oldest colours (Tertullian, <i>On the Shows</i> 9).</p><p>One coin here stands for ten sesterces. That every town had this duty, two centuries early in some, and what it does to a vote, are rules of this game. The course outside the walls is a reconstruction.</p>`);
 
 /** The line on the goals card, and the state of the duty. */
 export function gamesLink(w) {

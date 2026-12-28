@@ -17,6 +17,7 @@ import {deedsFor} from './living.js';
 import {TOWNS,eraOf,townOf} from './towns.js';
 import {campaignPainting,settingPicture} from './campaign-art.js';
 import {escapeHTML as e} from './view.js';
+import {disc} from './surety.js';
 const art=`<svg viewBox="0 0 960 260" role="img" aria-label="The Tiber, fields and a Roman town"><defs><linearGradient id="dawn" x2="0" y2="1"><stop stop-color="#263f53"/><stop offset="1" stop-color="#e4bc7a"/></linearGradient></defs><path fill="url(#dawn)" d="M0 0h960v260H0z"/><circle cx="750" cy="62" r="34" fill="#efc66a"/><path fill="#77846a" d="M0 160Q180 15 350 150T670 125T960 110V260H0"/><path fill="#b5a167" d="M0 205Q260 95 510 192T960 164V260H0"/><path fill="#657b67" d="M0 240l370-83 50 22-320 81zm190 20l300-66 50 20-200 46"/><path fill="#597f89" d="M580 260q-110-65 60-102-84 56 96 102"/><g fill="#e7d3a6" stroke="#8c6650" stroke-width="3"><path d="M125 147h130v63H125zM300 162h72v49h-72zM710 139h110v71H710z"/><path fill="#a75e40" d="M112 147l78-34 78 34zm176 15l47-27 47 27zm410-23l66-35 68 35z"/><path d="M148 174h18v36h-18zm38 0h18v36h-18zm38 0h18v36h-18z"/></g><g stroke="#384d42" stroke-width="8" stroke-linecap="round"><path d="M70 184v-35m795 45v-36m34 25v-35"/></g><g fill="#3f5f48"><ellipse cx="70" cy="143" rx="23" ry="17"/><ellipse cx="868" cy="154" rx="22" ry="18"/><ellipse cx="900" cy="144" rx="18" ry="17"/></g></svg>`;
 // Three goals per campaign: an icon, a two-word headline and one plain sentence.
 const GOALS={
@@ -88,24 +89,9 @@ export function showCampaignBriefing(w,{stakes=[],onEnter,onGuide,story,onStory,
  goals.open=matchMedia('(min-width:761px) and (min-height:700px)').matches;
  const summary=document.createElement('summary');summary.textContent='Campaign goals';goals.append(summary,cards);
  report.append(goals);dialog.append(report);
- if(brief.source){
-  const caption=document.createElement('p');caption.className='briefing-caption';caption.textContent=brief.caption;
-  const details=document.createElement('details');details.className='briefing-provenance';
-  const summary=document.createElement('summary');summary.textContent=brief.plate?'Landscape evidence':'Landscape evidence & original art';
-  const note=document.createElement('p');note.textContent=brief.plate?'The painting is an illustration of the setting. The source below describes the ancient landscape.':`${brief.provenance.license} · ${brief.provenance.creator}. ${brief.provenance.provenance} Source links are optional reading; all artwork works offline.`;
-  const link=document.createElement('a');link.href=brief.source.url;link.textContent=brief.source.title;link.target='_blank';link.rel='noopener noreferrer';details.append(summary,note,link);details.append(caption);report.append(details);
- }
- const reconstruction=planNote(w);
- if(reconstruction){
-  let details=dialog.querySelector('.briefing-provenance');
-  if(!details){
-   details=document.createElement('details');details.className='briefing-provenance';
-   const summary=document.createElement('summary');summary.textContent='About this reconstruction';
-   details.append(summary);report.append(details);
-  }
-  const text=document.createElement('p');text.textContent=reconstruction;
-  details.querySelector('summary').after(text);
- }
+ // What the place and its plan rest on, behind one mark beside the year.
+ const plan=planNote(w),rests=[plan&&`<p>${e(plan)}</p>`,brief.source&&`<p>${brief.plate?'The painting is an illustration of the setting.':`${e(brief.provenance.license)} · ${e(brief.provenance.creator)}. ${e(brief.provenance.provenance)}`}</p><p class="briefing-caption">${e(brief.caption)}</p><p><a href="${e(brief.source.url)}" target="_blank" rel="noopener noreferrer">${e(brief.source.title)}</a></p>`].filter(Boolean).join('');
+ if(rests)year.insertAdjacentHTML('beforeend',disc(imagined(w.options)?'invented':'partly',rests));
  const tale=story&&onStory&&document.createElement('button');
  if(tale){
   tale.className='cta tale';

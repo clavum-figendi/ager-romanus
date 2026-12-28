@@ -18,10 +18,10 @@ import { escapeHTML as e } from './view.js';
 import { stagePlan } from './stage-plan.js';
 import { POSTERS } from './stage-plates.js';
 import { PHONE } from './mobile-hud.js';
+import { basis } from './surety.js';
 
-const MARKED = { attested: 'Attested', inferred: 'Inferred', invented: 'Invented' };
 /** The rules, each with what it rests on. */
-export const rulesHTML = game => { const g = BOARD_GAMES[game]; return `<ol class="board-rules">${g.how.map(r => `<li><p>${e(r.text)}</p><small><b class="${r.mark}">${MARKED[r.mark]}</b> ${e(r.from)}</small></li>`).join('')}</ol><details class="stage-source"><summary>What this rests on</summary><p>${e(g.source)}</p></details>`; };
+export const rulesHTML = game => { const g = BOARD_GAMES[game]; return `<ol class="board-rules">${g.how.map(r => `<li><p>${e(r.text)} ${basis(r.from, r.mark)}</p></li>`).join('')}</ol>${basis(g.source)}`; };
 const die = (n, spent) => { const at = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] }[n]; return `<svg viewBox="0 0 40 40" class="${spent ? 'spent' : ''}" role="img" aria-label="${n}${spent ? ', played' : ''}"><rect x="1.5" y="1.5" width="37" height="37" rx="6"/>${at.map(([x, y]) => `<g transform="translate(${20 + x * 9.5} ${20 + y * 9.5})"><circle r="4.1"/><circle r="1.5" class="dot"/></g>`).join('')}</svg>`; };
 const pause = ms => new Promise(done => setTimeout(done, ms));
 /** What the other side says. Never more than a few words, and not every time. */

@@ -8,7 +8,7 @@ import {censusClass,censusRating,romanCitizens} from './census.js';
 import {SUFFECTS} from './fasti.js';
 import {townOf} from './towns.js';
 import {recordOf} from './polity/state.js';
-import {footnote} from './icons.js';
+import {footnote} from './surety.js';
 const cap=x=>String(x).replace(/^[a-z]/,c=>c.toUpperCase());
 /** A governed town is described by its own record, not by its kind. */
 const STATUS={'latin-colony':'A Latin colony','roman-colony':'A colony of Roman citizens','command-post':'A base of the army','provincial-city':'A city of the province'};

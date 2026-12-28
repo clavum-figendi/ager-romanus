@@ -1,6 +1,7 @@
 // The key to the signs: every one that stands beside an answer or at the head of a page, with its name, and its card behind it.
 import { ico } from './icons.js';
-import { SURE, disc, groupTag, link } from './about.js';
+import { groupTag, link } from './about.js';
+import { SURE, disc } from './surety.js';
 import { GROUPS, SIGNS } from './signs.js';
 
 const tag = (ref, icon, name) => link(ref, `${ico(icon, 24)}<span>${name}</span>`), of = keys => keys.map(k => tag(SIGNS[k].ref, SIGNS[k].icon, SIGNS[k].name)).join('');

@@ -1,6 +1,7 @@
 import {sceneArtURL} from './city-sprites.js';
 import {escapeHTML as esc,civilMonths,civilShort,dayLabel} from './view.js';
-import {ico,footnote} from './icons.js';
+import {ico} from './icons.js';
+import {footnote} from './surety.js';
 import {GOODS,CROPS,RECIPES,ECONOMY_SOURCES,economyNavigationProfile,validateEconomyCommand} from './frontier-economy.js';
 // The farming year as a strip of Roman months from March: green bands for sowing or tending, gold for harvest.
 const cropYear=w=>{const months=civilMonths(w),rows=[['Cereals',[[211,270]],[[100,120]]],['Beans',[[241,270],[331,359]],[[100,120]]],['Vines',[[0,60]],[[215,225]]],['Olives',[[0,60]],[[275,285]]]],x=d=>66+d*1.5,bar=(spans,y,fill)=>spans.map(([a,b])=>`<rect x="${x(a)}" y="${y}" width="${Math.max(4,(b-a)*1.5)}" height="10" rx="3" fill="${fill}"/>`).join('');
