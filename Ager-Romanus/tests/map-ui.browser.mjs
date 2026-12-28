@@ -8,6 +8,7 @@ import { chromium } from 'playwright';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import { pickCampaign } from './helpers/welcome.mjs';
+import { townDrawn } from './browser-fixture-navigation.mjs';
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } }), errors = [];
@@ -20,6 +21,7 @@ try {
   await page.waitForFunction(() => window.__AGER__?.snapshot().day === 0);
   if (await page.locator('#modal').isVisible()) await page.keyboard.press('Escape');
   assert.equal((await page.evaluate(() => __AGER__.graphics())).mode, 'webgl');
+  await townDrawn(page);
 
   // Go up until the moored boat is on screen, pan to it, then click it. A thrown map glides on for a moment.
   await page.locator('.scales [data-view-level="hinterland"]').click(); await page.waitForTimeout(3000);
