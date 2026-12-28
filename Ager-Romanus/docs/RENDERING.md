@@ -27,6 +27,10 @@ The town, its country and the street are one scene, in parcels, seen through one
 
 `world-matters.js` puts whoever waits for an answer where the matter is. `coram.js` and `stage/coram-scene.js` turn a matter into a scene: a set, a speaker, beats of text, answers with their price.
 
+## Trees
+
+`greenery.js` has the trees of the wide country and of the scenes. A wood far off is made of plain cards. On a tree that one stands beside each card shows a spray of leaves from one small sheet that is drawn at the start; its smaller pictures keep as much leaf as the first, so that a crown does not thin out with distance. The trees inside the town are models from 0 A.D. (`scene-flora.js`).
+
 ## Streets, walls and rooms
 
 * `town-streets.js` finds straight streets in the staircases of parcels, `town-circuit.js` draws walls with gates and towers along them. Both read the map and change nothing. `stances` there is the one answer to where a work stands on its parcel and which way it looks: ask it whether you draw, walk or put somebody before a door.
