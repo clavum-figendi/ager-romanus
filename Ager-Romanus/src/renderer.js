@@ -4,6 +4,7 @@ import {paintNaturalGround} from './natural-terrain.js';
 import {battleScene} from './encounter.js';
 import {roadFraction} from './town-feedback.js';
 import {pixelDensity} from './scene-scale.js';
+import {civicFrame} from './city-framing.js';
 /*
  * Ager Romanus — original procedural Canvas2D artwork, no runtime assets.
  * Geometry lives in ground coordinates; illustration primitives use pixels of
@@ -1141,11 +1142,17 @@ export class Renderer {
   resetCamera() {
     if(!this.world)return;
     const {width:w,height:h}=this.world.map;
-    // Start close enough to read roofs and people. The outer countryside can
-    // extend beyond the viewport; one wheel gesture reveals the whole estate.
+    // The whole of the town's land.
     this.camera=initialCamera(this.width,this.height,w,h);
     this.dirty=true;
   }
+  /** The forum in the middle, close enough to read roofs and people. */
+  focusCivic() {
+    if(!this.world)return;
+    const {center}=civicFrame(this.world.map,this.width,this.height,this.definitions),zoom=Math.max(.62,Math.min(1.05,Math.min(this.width,this.height)/900)),p=project(center.x,center.z,{x:0,y:0,zoom});
+    this.camera={zoom,x:this.width*.5-p.x,y:this.height*.5-p.y};this.dirty=true;
+  }
+  arrive() {this.focusCivic();}
   zoomAt(factor,anchor) {
     if(!Number.isFinite(factor)||factor<=0)return;
     if(factor<1&&this.camera.zoom<=.20001&&this.crossScale?.())return;
