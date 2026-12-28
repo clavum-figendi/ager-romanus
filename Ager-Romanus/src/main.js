@@ -702,7 +702,6 @@ function costChips(def, { compact = false, own = false } = {}) {
   if (!compact && def.days) parts.push(['clepsydra', `${def.days}d`, 'Days']);
   return `<span class="chips">${parts.filter(([, q]) => q).map(([i, q, label, have]) => { const short = typeof q === 'number' && have !== undefined && have < q; return `<span class="chip${short ? ' short' : ''}" title="${e(label || i)}${short ? ` · only ${n(have)} on hand` : ''}">${ico(i, 16)}${typeof q === 'number' ? n(q) : e(q)}</span>`; }).join('')}</span>`;
 }
-const affordable = def => world.treasury >= (def.cost || 0) && world.timber >= (def.timber || 0) && world.stone >= (def.stone || 0);
 /** Why a work cannot be commissioned anywhere today, in two or three words on its card. */
 function whyBlocked(def, own) {
   if (!world.authority.construct && !own) return governed(world) ? 'Needs a decree' : 'Out of office';

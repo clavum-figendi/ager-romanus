@@ -7,7 +7,6 @@ import { noise } from './scene-model.js';
 const span = (s, k, lo, hi) => lo + (hi - lo) * s.r(k), P = (x, y, z) => new THREE.Vector3(x, y, z);
 const rubble = (b, s, n, wide, k = 0) => { for (let i = 0; i < n; i++) b.within((s.r(k + i * 3) - .5) * wide, -.05, (s.r(k + i * 3 + 1) - .5) * wide, s.r(k + i * 3 + 2) * 6, w => w.box(0, 0, 0, .35 + .6 * s.r(k + i + 90), .2 + .35 * s.r(k + i + 95), .3 + .4 * s.r(k + i + 99), 'hewn', 'tufa')); };
 const pile = (b, x, z, r, h, stuff, paint, n = 14) => b.turned(x, 0, z, [[r, 0], [r * .98, h * .25], [r * .72, h * .68], [r * .25, h * .97], [0, h]], stuff, paint, b.fine ? n : 7);
-const slab = (b, x, z, w, h, d, stuff = 'hewn', paint = 'tufa', lean = 0) => b.within(x, 0, z, lean, v => v.box(0, 0, 0, w, h, d, stuff, paint));
 const pier = (b, x, z, r, h, broken) => { b.turned(x, 0, z, broken ? [[r * 1.3, 0], [r * 1.3, .16], [r, .24], [r * .95, h], [r * .5, h + .12], [0, h + .05]] : [[r * 1.3, 0], [r * 1.3, .16], [r, .24], [r * .85, h - .3], [r * 1.25, h - .12], [r * 1.25, h]], 'hewn', 'white', b.fine ? 14 : 6); };
 const DRAW = {
   // Tombs. An Etruscan or Latin tumulus on its drum; altars, stones and steps of Italy; the slabs and small temples of the Greeks;

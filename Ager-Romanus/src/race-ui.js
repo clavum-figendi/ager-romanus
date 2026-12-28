@@ -18,7 +18,7 @@ function unseen(options) { const race = createRace(options); while (!race.over) 
  * puts the player on the tribunal. Leaving early counts as coming in last.
  */
 export async function runRace({ seed, laps = 3, team = 'rosea', colour = 1, ride = true, place, eggs = true, pace = 1, settings = {}, reduced = false, sound, title = 'The games' }) {
-  const options = { seed, laps, team, pace, player: 0 }, race = createRace(options), { COLOURS, createRaceScene } = await import('./stage/race-scene.js');
+  const options = { seed, laps, team, pace, player: 0 }, race = createRace(options), { createRaceScene } = await import('./stage/race-scene.js');
   const layer = openLayer('ludi', title), own = race.cars[0], { ui, held } = layer;
   let scene;
   try {
@@ -71,7 +71,7 @@ export async function runRace({ seed, laps = 3, team = 'rosea', colour = 1, ride
   }
   const name = i => i === own.id ? 'You' : `${livery[i].name} · ${race.cars[i].driver.name}`;
   function show() {
-    const led = race.cars[race.order[0]], text = race.order.map(i => `<li class="${i === own.id ? 'own' : ''}${race.cars[i].wreck ? ' out' : ''}"><i style="background:${livery[i].css}"></i>${e(name(i))}</li>`).join('');
+    const text = race.order.map(i => `<li class="${i === own.id ? 'own' : ''}${race.cars[i].wreck ? ' out' : ''}"><i style="background:${livery[i].css}"></i>${e(name(i))}</li>`).join('');
     if (text !== shown) { shown = text; order.innerHTML = text; $('.race-place').textContent = own.wreck ? 'Wrecked' : PLACES[own.place]; }
     ui.querySelectorAll('.race-laps i').forEach((n, i) => n.classList.toggle('gone', i < own.lap));
     const next = race.cars[race.order[own.place === 1 ? 1 : own.place - 2]], gap = Math.round(Math.abs(next.run - own.run) / 2.4), lengths = gap === 1 ? 'one length' : gap + ' lengths';

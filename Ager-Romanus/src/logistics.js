@@ -23,7 +23,6 @@ const integer=(n,min=0,max=1000000000000)=>Number.isSafeInteger(n)&&n>=min&&n<=m
 const role=(w,t)=>getBuildings(w)[t?.building?.type]?.role;
 const complete=(w,r)=>builtTiles(w).some(t=>functioning(t)&&role(w,t)===r);
 const goods=w=>Object.fromEntries(Object.keys(getContent(w).commodities).map(k=>[k,0]));
-const clone=x=>structuredClone(x);
 const title=(w,estate)=>w.society.tenures.find(t=>t.estate===estate).owner;
 export const publicStock=(w,k)=>ROOT.includes(k)?w[k]:w.inventory[k];
 export function changePublic(w,k,q){if(ROOT.includes(k))w[k]+=q;else w.inventory[k]+=q;}
@@ -291,7 +290,7 @@ export function monthlyLogistics(w,ctx={}){
   labor-=workers;w.tools--;consumeCommodity(w,'tools',1);if(k==='ore'){const fuel=Math.ceil(q/2);w.timber-=fuel;consumeCommodity(w,'timber',fuel);}
   deposit.remaining-=q;l.stores.find(s=>s.tile===deposit.tile).goods[k]+=q;produceCommodity(w,k,q);if(k!=='ore')w.stats.resourceProduced[k]+=q;else w.stats.commodityProduced.ore=(w.stats.commodityProduced.ore??0)+q;
  }
- for(const t of builtTiles(w).filter(t=>functioning(t)&&role(w,t)==='smithy'&&t.owner==='public')){
+ for(let smithies=builtTiles(w).filter(t=>functioning(t)&&role(w,t)==='smithy'&&t.owner==='public').length;smithies>0;smithies--){
   const q=Math.min(w.ore,w.timber,Math.min(8,labor));if(q){labor-=q;w.ore-=q;w.timber-=q;w.iron+=q;consumeCommodity(w,'ore',q);consumeCommodity(w,'timber',q);produceCommodity(w,'iron',q);w.stats.resourceProduced.iron+=q;}
   const tools=Math.min(w.iron,4,Math.floor(labor/2));labor-=tools*2;w.iron-=tools;w.tools+=tools;consumeCommodity(w,'iron',tools);produceCommodity(w,'tools',tools);w.stats.resourceProduced.tools+=tools;
  }

@@ -1,7 +1,7 @@
 import {syncHinterlandStyles} from './hinterland-styles.mjs';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {fileURLToPath,pathToFileURL} from 'node:url';
-import {resolve,dirname} from 'node:path';
+import {basename,resolve,dirname} from 'node:path';
 import {createHash} from 'node:crypto';
 import {deflateRawSync} from 'node:zlib';
 import {pack} from './compact-blocks.mjs';
@@ -9,6 +9,7 @@ import {build} from 'esbuild';
 import {validateContent} from './validate.mjs';
 import {backgroundScript,leanMedia,mediaBlocks,soundsBeside} from './lean-media.mjs';
 import {creditsMarkdown} from '../src/credits.js';
+import {languages} from '../src/languages.js';
 export function assembleHTML(html,css,js,media=''){
  html=html.replace(/<script\s+type="importmap">[\s\S]*?<\/script>/g,'');
  return html.replace('<link rel="stylesheet" href="styles.css">',()=>`<style>${css}</style>`).replace('<script type="module" src="src/main.js"></script>',()=>`${media}<script>${js.replace(/<\/script/gi,'<\\/script')}</script>`);
@@ -19,11 +20,15 @@ export async function embedFonts(css,root){
  const data=await Promise.all(files.map(f=>readFile(resolve(root,f),'base64')));
  return files.reduce((text,f,i)=>text.replaceAll(`"${f}"`,`"data:font/woff2;base64,${data[i]}"`),css);
 }
+/** The dictionaries of the single page: a block for each, read when its language is chosen. */
+const dictionaries={name:'dictionaries',setup(b){
+ b.onLoad({filter:/[\\/]locales[\\/][a-z]{2}\.js$/},({path})=>({contents:`export default JSON.parse(document.getElementById('ager-words-${basename(path,'.js')}').readText())`,loader:'js'}));
+}};
 export async function buildGame({candidateOnly=false,full=process.argv.includes('--full-media')||process.env.AGER_FULL_MEDIA==='1'}={}){
  await validateContent();
  if (!candidateOnly) await syncHinterlandStyles();
  const root=resolve(dirname(fileURLToPath(import.meta.url)),'..'),lean=leanMedia({root,full});
- const result=await build({entryPoints:[resolve(root,'src/main.js')],bundle:true,format:'iife',target:'es2022',write:false,minify:true,legalComments:'inline',define:{AGER_RELEASE:'true'},plugins:[lean.plugin]});
+ const result=await build({entryPoints:[resolve(root,'src/main.js')],bundle:true,format:'iife',target:'es2022',write:false,minify:true,legalComments:'inline',define:{AGER_RELEASE:'true'},plugins:[dictionaries,lean.plugin]});
  const [html,sheet]=await Promise.all(['index.html','styles.css'].map(p=>readFile(resolve(root,p),'utf8')));
  const dawn='assets/plates/ostia-dawn.webp';
  const dawnBytes=await readFile(resolve(root,dawn),'base64');
@@ -34,7 +39,8 @@ export async function buildGame({candidateOnly=false,full=process.argv.includes(
   const data=deflateRawSync(bytes,{level:9});
   return `<script type="application/octet-stream" id="${id}" data-bytes="${data.length}" data-expanded="${bytes.length}">${pack(data)}</script>`;
  }
- const blocks=mediaBlocks(lean.media,true,lean.apart)+block('ager-background',await backgroundScript(root))+block('ager-sculpt',await backgroundScript(root,'stage/shape-worker'))+block('ager-js',result.outputFiles[0].contents);
+ const words=await Promise.all(Object.keys(languages).filter(l=>l!=='en').map(async l=>block('ager-words-'+l,Buffer.from(JSON.stringify((await languages[l][1]()).default)))));
+ const blocks=words.join('')+mediaBlocks(lean.media,true,lean.apart)+block('ager-background',await backgroundScript(root))+block('ager-sculpt',await backgroundScript(root,'stage/shape-worker'))+block('ager-js',result.outputFiles[0].contents);
  // Keep the large raw-text blocks in a single-byte HTML document.
  // Only convert markup and CSS, never scan the packed payloads.
  const ascii=markup=>markup.replace(/[^\x00-\x7f]/gu,c=>'&#'+c.codePointAt(0)+';');

@@ -31,7 +31,6 @@ const bar = (v, max, cls = '') => `<span class="rl-bar ${cls}"><i style="width:$
 /** Tabs of the realm, each shown inside its hub: id, icon, title, kicker. */
 export const REALM_TABS = [['trade', 'ship', 'Markets & carriers', 'Sell abroad, bring goods home, keep a fleet'], ['arms', 'shield', 'Defence', 'Garrison, dilectus, arms and walls'], ['peoples', 'peoples', 'Border peoples', 'Truce, trade, raid and treaty'], ['gods', 'temple', 'Gods & vows', 'Dedications and public vows'], ['rome', 'rome', 'Rome', 'Friends in the senate and what they can win you'],
   ['house', 'domus', 'Your house', 'Kin, candidates, marriages and the family’s standing']];
-const MODES = { road: ['road', 'Caravan by road'], river: ['barge', 'Barge by river'], sea: ['ship', 'Ship by sea'] };
 const STANCE = { hostile: 'At war', truce: 'Truce', friendly: 'Friendly', tributary: 'Pays tribute', ally: 'Allied' };
 // What each approach to a people does, as the realm rules carry it out (realm.js executePeople).
 const ACT_HELP = { gifts: 'Gifts and hostages buy two years of peace, at 100 coins and 3 more for each point of their strength.', parley: 'Envoys ask for a year’s truce. They accept if the town’s defence matches their strength; if not, they grow bolder.',

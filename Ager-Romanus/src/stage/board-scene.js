@@ -199,7 +199,7 @@ export function createBoardScene(canvas, { game, stones: count = 16, quality = 1
     views.board = { eye: V(0, TOP + sin(pitch) * away, goal.z + cos(pitch) * away), aim: goal }; views.rival = { eye: V(.16, TOP + .5, upright ? 1.5 : 1.02), aim: V(0, TOP + (upright ? .16 : .24), -.35) };
   }
   // ── What is moving ──
-  const running = new Set(); let think = 0;
+  const running = new Set();
   const animate = (seconds, step) => new Promise(done => { const job = { t: 0, seconds: reduced ? min(seconds, .12) : seconds, step, done }; running.add(job); });
   const wait = seconds => animate(seconds, () => {});
   let struck = () => {};
@@ -256,7 +256,7 @@ export function createBoardScene(canvas, { game, stones: count = 16, quality = 1
     clear(top, bottom) { clear = [top, bottom]; frame(); },
     async enter() { if (reduced) { eye.copy(views.board.eye); aim.copy(views.board.aim); return; } eye.copy(views.rival.eye).add(V(.35, .12, .3)); aim.copy(views.rival.aim); view = 'rival'; drift = .35; await wait(1.5); view = 'board'; drift = 1; await wait(1); },
     update(dt) {
-      time += dt; think += dt;
+      time += dt;
       for (const j of [...running]) { j.t += dt; const t = min(1, j.t / j.seconds); j.step(t); if (t === 1) { running.delete(j); j.done(); } } if (running.size) lay(); if (heads?.visible) follow();
       const goal = views[view], k = reduced ? 1 : 1 - Math.exp(-dt * 3.4 * drift); eye.lerp(goal.eye, k); aim.lerp(goal.aim, k); camera.position.copy(eye); if (!reduced && view === 'rival') camera.position.x += sin(time * .4) * .012; camera.lookAt(aim);
       figures.update(time, dt, null); const beat = .78 + .22 * sin(time * 4); marks.pick.material.opacity = .5 + .4 * beat * (reduced ? 0 : 1); marks.goal.material.opacity = .55 + .25 * beat; marks.take.material.opacity = .6 + .4 * beat;

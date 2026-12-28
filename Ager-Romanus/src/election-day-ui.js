@@ -13,7 +13,7 @@ export const comitiaSteps = w => (comitiaCount(w)?.steps.length ?? 0) + 1;
 export function comitiaPanel(w, step, { dateLabel = d => `day ${d}`, town = 'the town' } = {}) {
   const count = comitiaCount(w);
   if (!count) return '<p>No vote has been held yet. The town votes when the magistrates’ term ends.</p>';
-  const read = Math.max(0, Math.min(step, count.steps.length)), done = step >= count.steps.length + 1 || (step >= count.steps.length && count.steps.length === 0);
+  const read = Math.max(0, Math.min(step, count.steps.length));
   const declared = step > count.steps.length, shown = read ? count.steps[read - 1] : null;
   const top = Math.max(1, ...count.candidates.map(c => c.total));
   const order = declared ? count.final : shown ? shown.ranking : count.candidates.map(c => c.actor);

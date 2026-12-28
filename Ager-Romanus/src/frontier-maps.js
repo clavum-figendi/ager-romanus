@@ -119,7 +119,7 @@ function cosa(w) {
 }
 
 function fregellae(w) {
-  const m = canvas(w), { paint, wobble } = m, cx = 26, cy = 24;
+  const m = canvas(w), { paint } = m, cx = 26, cy = 24;
   // The Liris runs south past the plateau; the Sacco (Trerus) comes in from the
   // west and joins it below the town.
   const liris = y => 48 - Math.round(y * .2 + 2 * Math.sin(y / 6));

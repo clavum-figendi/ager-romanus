@@ -439,7 +439,7 @@ function wallPieces(u0, u1, height, cuts) {
 }
 
 function build(plan, kit, scene) {
-  const { M, box, mesh, geo, group } = kit, root = new THREE.Group(), labelled = [], lights = [], flames = [], smokes = [], shafts = [], waters = [], portals = [];
+  const { M, box, mesh, geo } = kit, root = new THREE.Group(), labelled = [], lights = [], flames = [], smokes = [], shafts = [], waters = [], portals = [];
   const quad = (a, b, c, d, material, uv, shadow = true) => {   // four corners in order, uv in metres
     const g = geo(new THREE.BufferGeometry()); g.setAttribute('position', new THREE.Float32BufferAttribute([...a, ...b, ...c, ...a, ...c, ...d], 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute([...uv[0], ...uv[1], ...uv[2], ...uv[0], ...uv[2], ...uv[3]], 2)); g.computeVertexNormals();
     const o = new THREE.Mesh(g, material); o.castShadow = shadow; o.receiveShadow = true; root.add(o); return o;

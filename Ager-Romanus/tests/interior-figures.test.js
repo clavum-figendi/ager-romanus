@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Scene } from 'three';
 import { createFigures } from '../src/interior-figures.js';
+import { headGeometry, blink } from '../src/stage/face-mesh.js';
 
 test('a petitioner follows the same route at low frame rates and can leave without animation', () => {
   const guest = {id:'guest', x:0, z:5, turn:0, dress:'toga', act:'wait'};
@@ -22,8 +23,7 @@ test('a petitioner follows the same route at low frame rates and can leave witho
   }
 });
 
-test('all six heads keep UVs in their own portrait cell and reverse the blink', async () => {
-  const {headGeometry,blink} = await import('../src/portrait-mesh.js');
+test('all six heads keep UVs in their own portrait cell and reverse the blink', () => {
   for (let n=0;n<6;n++) {
     for (const close of [false,true]) {
       const g = headGeometry(n,close);

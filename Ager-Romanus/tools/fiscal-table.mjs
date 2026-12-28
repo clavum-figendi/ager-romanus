@@ -1,5 +1,5 @@
 // Feed the JSON lines from one or more first-year-audit.mjs --term runs
-// into this script. Keep the same columns as docs/fiscal-comparison.csv.
+// into this script. One row for each campaign and year.
 import {createInterface} from 'node:readline';
 import assert from 'node:assert/strict';
 const rows = new Map(), revisions = new Set();

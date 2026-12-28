@@ -93,7 +93,7 @@ const deliveryLeg=v=>voyage(v)>>>16;
 const voyageNode=v=>ports[voyage(v)&15];
 export function executeEconomyCommand(w,c){
  const valid=validateEconomyCommand(w,c);if(!valid.ok)return valid;
- const e=w.economy,a=c.type.slice(8),p=e.plots[c.plot],h=e.stores.home;
+ const e=w.economy,a=c.type.slice(8),p=e.plots[c.plot];
  if(a==='sow'){const def=CROPS[p.crop];exchange(e,{[p.crop]:def.seed},{});Object.assign(p,{stage:'growing',sown:w.day,due:plotDue(w.day,p.crop),tended:false,lastYear:year(w)});}
  if(a==='tend'){exchange(e,{manure:1},{});p.tended=true;}
  if(a==='harvest'){put(e,{[p.crop]:CROPS[p.crop].yield+(p.tended?4:0),...(['emmer','barley'].includes(p.crop)?{hay:6}:{})});p.stage='fallow';}

@@ -76,7 +76,7 @@ export function weigh(dialog, { scale, id, name }, { certify, back, sound }) {
       <output aria-live="polite"></output>
     </div><div class="scale-orders">
       <h3>Match the bronze</h3>
-      <p>The piece on the left weighs <b>${target}</b> local units. Balance the pans to earn <b>${bonus} extra coins</b> if the sale makes a profit.</p>
+      <p>The piece on the left weighs ${target} local units. Balance the pans to earn ${bonus} extra coins if the sale makes a profit.</p>
       <p>Put each weight on either pan. Press the same arrow again to take it off.</p>
       <div class="weight-rack" aria-label="Weights">${controls}</div>
       <button class="witness" disabled>Confirm the weight</button>

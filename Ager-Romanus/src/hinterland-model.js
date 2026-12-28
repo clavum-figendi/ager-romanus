@@ -16,7 +16,7 @@ function ruralRegion(w){
  return {id:sicily?'sicily':'latium',name:sicily?'Agyrium · Sicilian interior':'Latium · lowland countryside',season:seasonName,day,sanctuary:sicily?'Shrine of Demeter and Kore':'Rural shrine',palette:sicily?{land:'#b8ad77',roof:'#ad674b',water:'#749c9c'}:{land:'#93a077',roof:'#a75f47',water:'#648f92'}};
 }
 function production(w,crop){
- const definition=w.content?.crops?.[crop]??{},harvestDay=calendarHarvestDay(w,definition,crop)??definition.harvestDay??120,day=(w.day-1+360)%360+1,seasonName=['Spring','Summer','Autumn','Winter'][Math.floor((((w.day%360)+360)%360)/90)];
+ const definition=w.content?.crops?.[crop]??{},harvestDay=calendarHarvestDay(w,definition,crop)??definition.harvestDay??120,day=(w.day-1+360)%360+1;
  return {harvestDay,daysUntil:(harvestDay-day+360)%360,commodity:definition.commodity??'grain',destination:(definition.commodity??'grain')==='grain'?'Private estate reserve; civic tax share':'Owner cohort inventory',baseYield:definition.yield??0,stage:(harvestDay-day+360)%360<35?'Ripening':(harvestDay-day+360)%360>290?'Stubble / recovery':'Growing'};
 }
 
@@ -112,7 +112,7 @@ export function estateLane(model,e){
 }
 export function localFreight(model,day){
  const out=[];
- for(const e of model.estates){const h=model.hamlets.find(h=>h.id===e.hamlet);
+ for(const e of model.estates){
   for(const cargo of e.shipments){if(cargo.status==='arrived'||cargo.edge!==`estate${e.id}:haul`)continue;
    // The final day of a longer estate haul belongs to the city access parcel.
    // A one-day haul stays rural throughout; never draw the same cargo twice.

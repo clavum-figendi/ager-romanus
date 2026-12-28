@@ -108,7 +108,7 @@ function unitInfo(a,world,definitions,picture){
 const SHADE=.03;
 /** `near`: the figures are looked at from close by or on foot, and every part of them counts. */
 export function createActivity(world,definitions,heights,geometries,materials,quality,military=null,detailed=quality!=='low',art=null,held=null,near=true,stalls=new Map()){
- const group=new THREE.Group(),map=world.map,actors=[],parts=new Map(),meshes=new Map(),dummy=new THREE.Object3D(),parent=new THREE.Matrix4(),local=new THREE.Matrix4(),result=new THREE.Matrix4();
+ const group=new THREE.Group(),map=world.map,actors=[],parts=new Map(),meshes=new Map(),dummy=new THREE.Object3D(),result=new THREE.Matrix4();
 
  const ground=(x,z)=>heightAt(x,z,map,heights);
  const beacons=buildSignals(world,group,ground,geometries,materials);

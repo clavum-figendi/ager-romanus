@@ -118,7 +118,7 @@ function swayers(w) {
   return w.people.filter(x => x.roles.includes('broker') && x.household !== HOUSE && inTown(w, x.id) && !w.constitution.agreements[x.id]).map(x => ({ x, t: tie(x, HOUSE) + (hinge.has(x.id) ? 60 : 0) })).filter(q => tie(q.x, HOUSE) > -40).sort((a, b) => b.t - a.t || a.x.id.localeCompare(b.x.id)).map(({ x }) => ({ id: x.id, name: x.name, speaksFor: interests[x.interest] ?? 'some', hinge: hinge.has(x.id) }));
 }
 export function paths(w) {
-  const p = me(w), out = [], office = nextOffice(w), poll = nextPoll(w), brokers = swayers(w), known = knownFor(w), house = houseOf(w), rome = w.settlement.realm.rome, seat = p?.roles.includes('council'), body = who(w).body, owing = debtsOf(w, you(w)).filter(o => o.creditor === you(w)), wealth = purse(w).wealth;
+  const p = me(w), out = [], office = nextOffice(w), brokers = swayers(w), known = knownFor(w), house = houseOf(w), rome = w.settlement.realm.rome, seat = p?.roles.includes('council'), body = who(w).body, owing = debtsOf(w, you(w)).filter(o => o.creditor === you(w)), wealth = purse(w).wealth;
   if (office) {
     const title = titleIn(w, office.id), day = office.day, need = officeDef(w, office.id).requires, stands = runners(w, office.id).filter(x => x.household !== HOUSE), look = prospects(w, office.id), ours = yourCandidate(w, office.id);
     out.push({ id: 'office', ref: `office:${office.id}`, title: `Become ${withArticle(title)}`, lines: [

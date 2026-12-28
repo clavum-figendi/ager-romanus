@@ -1220,7 +1220,7 @@ export class Renderer {
     if(canvas.width!==this.canvas.width||canvas.height!==this.canvas.height){canvas.width=this.canvas.width;canvas.height=this.canvas.height;}
     const ctx=canvas.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);
     ctx.setTransform(dpr*c.zoom,0,0,dpr*c.zoom,dpr*c.x,dpr*c.y);
-    for(const _ of this.scenery(ctx,t=>{const q=P(t.x+.5,t.y+.5);return q.x>x0&&q.x<x1&&q.y>y0&&q.y<y1;}));
+    const drawing=this.scenery(ctx,t=>{const q=P(t.x+.5,t.y+.5);return q.x>x0&&q.x<x1&&q.y>y0&&q.y<y1;});while(!drawing.next().done);
     this.detailKey=this.viewKey();this.detailVersion=this.sceneVersion;
   }
   /** Paints the whole map, as large as browsers allow, beside the last painting of it, for at most `budget` ms; the finished one takes its place. */

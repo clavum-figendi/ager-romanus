@@ -23,7 +23,7 @@ export function createBattlefield(host) {
   const boxes = (material, count, shape = plank) => { const mesh = new THREE.InstancedMesh(shape, material, count); mesh.count = 0; mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); group.add(mesh); return mesh; };
   const wood = boxes(timber, 900), burnt = boxes(char, 200), darts = boxes(timber, 160, shaft), tents = boxes(linen, 24, new THREE.ConeGeometry(.5, 1, 4, 1, true).rotateY(Math.PI / 4)), stains = boxes(gore, 120, new THREE.CircleGeometry(.5, 14).rotateX(-Math.PI / 2)); stains.castShadow = false;
   const dust = new Dust(260, '#a99572', .07); group.add(dust.mesh);
-  const shapes = new Map(), batches = new Map(), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), s = new THREE.Vector3(), local = new THREE.Matrix4();
+  const shapes = new Map(), batches = new Map(), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), s = new THREE.Vector3();
   let world = null, manner = null, live = null, cast = [], seen = new WeakMap(), gates = [], still = '', time = 0, flights = [], camp = null, wasTick = -1;
   const ground = (x, z) => host.ground(x, z), lay = (mesh, x, y, z, turn, sx, sy, sz, pitch = 0, roll = 0) => { if (mesh.count >= mesh.instanceMatrix.count) return; mesh.setMatrixAt(mesh.count++, m.compose(v.set(x, y, z), q.setFromEuler(e.set(pitch, turn, roll, 'YXZ')), s.set(sx, sy, sz))); mesh.instanceMatrix.needsUpdate = true; };
 

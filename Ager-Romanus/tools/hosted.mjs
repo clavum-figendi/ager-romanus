@@ -41,7 +41,8 @@ export async function buildHosted(into = resolve(ROOT, '..')) {
   // the bundled script is relative to that script's own directory (play/).
   const languages = { name: 'languages', setup(b) {
     b.onResolve({ filter: /^\.\/locales\/[a-z]{2}\.js$/ }, async ({ path, resolveDir }) => {
-      const bytes = await readFile(resolve(resolveDir, path));
+      const { default: words } = await import(pathToFileURL(resolve(resolveDir, path)));
+      const bytes = Buffer.from(`export default JSON.parse(${JSON.stringify(JSON.stringify(words))})`);
       const file = name(bytes, 'js').replace(/bin$/, 'js');
       files.set(file, bytes);
       return { path: './' + file, external: true };

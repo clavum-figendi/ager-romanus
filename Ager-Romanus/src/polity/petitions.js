@@ -102,7 +102,7 @@ export const PATRON_ORDER = Object.freeze({
 /** Once a month they look at what the town needs. Whoever cares most for it brings it, and he may ask for your word. */
 export function tableMonth(w, ctx, put) {
   const g = w.constitution, open = Object.keys(PURPOSES).filter(id => pleads(w, PURPOSES[id].affair)); if (!open.length) return;
-  for (const { id, need } of open.map(id => ({ id, need: PURPOSES[id].need(w) })).filter(x => x.need >= 6 && x.id !== 'running' && (x.id !== 'streets' || street(w).length) && w.day >= (g.tried[`table-${x.id}`] ?? -YEAR) + 200).sort((a, b) => b.need - a.need || a.id.localeCompare(b.id))) {
+  for (const { id } of open.map(id => ({ id, need: PURPOSES[id].need(w) })).filter(x => x.need >= 6 && x.id !== 'running' && (x.id !== 'streets' || street(w).length) && w.day >= (g.tried[`table-${x.id}`] ?? -YEAR) + 200).sort((a, b) => b.need - a.need || a.id.localeCompare(b.id))) {
     const p = PURPOSES[id], who = councillors(w).filter(x => x.id !== you(w) && inTown(w, x.id)).sort((a, b) => (p.wanted[b.interest] ?? 0) - (p.wanted[a.interest] ?? 0) || b.standing - a.standing || a.id.localeCompare(b.id))[0];
     if (!who || w.treasury < p.budget) continue; if (put(who.id, id)) { g.tried[`table-${id}`] = w.day; return; }
   }

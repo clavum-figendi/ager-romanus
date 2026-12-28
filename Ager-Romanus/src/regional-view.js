@@ -408,7 +408,7 @@ export class RegionalView extends AtlasView{
    const background=image.getContext('2d');background.setTransform(this.dpr,0,0,this.dpr,0,0);this.landscape(background);this.base=image;this.backgroundKey=key;
   }
   c.setTransform(1,0,0,1,0,0);c.drawImage(this.base,0,0);c.setTransform(this.dpr,0,0,this.dpr,0,0);
-  this.markers=[];const occupied=[],home=placeForWorld(this.world),world=this.level==='world';
+  this.markers=[];const home=placeForWorld(this.world),world=this.level==='world';
   const scale=world ? .48 : Math.max(.73,Math.min(1.45,Math.sqrt(this.camera.zoom/1.65)));
   // Important places paint last, with labels reserved first below.
   const places=this.places().sort((a,b)=>Number(a.id==='roma')-Number(b.id==='roma'));

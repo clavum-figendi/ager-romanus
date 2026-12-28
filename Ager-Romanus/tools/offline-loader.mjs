@@ -23,10 +23,9 @@ for(const block of document.querySelectorAll('script[data-bytes][data-mime]')){
   return btoa(binary);
  };
 }
-for(const id of ['ager-background','ager-sculpt']){
- const worker=document.getElementById(id);
- if(worker)worker.readText=()=>new TextDecoder().decode(expand(worker));
-}
+// The workers and the dictionaries: text that few sessions need.
+for(const block of document.querySelectorAll('script[data-expanded]:not(#ager-js)'))
+ block.readText=()=>new TextDecoder().decode(expand(block));
 const block=document.getElementById('ager-js');
 const script=document.createElement('script');
 script.textContent=new TextDecoder().decode(expand(block));

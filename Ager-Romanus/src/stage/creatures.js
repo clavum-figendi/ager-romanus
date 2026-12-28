@@ -17,7 +17,7 @@ const HORSE = [
 ];
 export const horseRig = () => new Rig(HORSE);
 export function horseShape(cell = .036) {
-  const coat = ['#ffffff', 1], hair = ['#ffffff', 2], dark = ['#7d7067', 1], hoof = ['#3a3029', 0], sock = ['#ffffff', 3], muzzle = ['#8a7a72', 1];
+  const coat = ['#ffffff', 1], hair = ['#ffffff', 2], hoof = ['#3a3029', 0], sock = ['#ffffff', 3], muzzle = ['#8a7a72', 1];
   const legs = [1, -1].flatMap(s => {
     const f = s > 0 ? 3 : 6, h = s > 0 ? 9 : 12, x = s * .13;
     return [

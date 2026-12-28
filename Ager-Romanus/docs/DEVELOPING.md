@@ -1,0 +1,68 @@
+# Working on Ager Romanus
+
+For whoever changes the game next. What the player sees is in the [README](../README.md); [RUST.md](RUST.md) and [RENDERING.md](RENDERING.md) go deeper into their halves. What is attested, inferred and invented is kept in the [period audit](../PERIOD-AUDIT.md): read it before you extend what people say.
+
+## Where things are
+
+| | |
+|---|---|
+| `src/sim.js` | The rules’ front door: `createWorld`, `command`, `advance`, `saveWorld`, `stateHash` |
+| `src/polity/` | Government and people. `matters*.js` what comes before you, `desk.js` how it is answered, `government.js` and `decrees.js` who decides, `boldness.js` and `iudicium.js` acting alone and answering for it, `hearing*.js` private disputes, `seal*.js` bargains, `walkabout.js` the forum before a vote |
+| `src/boards/` | Three board games: rules and opponents, without a page |
+| `src/coram.js`, `src/stage/` | Scenes face to face: sets, people, bodies, light |
+| `src/scene-*.js`, `src/land*.js` | The town and its country |
+| `src/*-ui.js`, `src/main.js` | Pages, map cards, input |
+| `rust/src/` | The engines |
+| `content/constitutions/` | One record for each town: offices, bodies, who may do what, and when that changed. The schema is compiled by `tools/build-schema.mjs` |
+| `src/locales/` | Six dictionaries |
+| `tools/`, `tests/` | Builds and measurements, unit tests (`*.test.js`) and browser checks (`*.browser.mjs`) |
+
+## Rules
+
+**The simulation**
+
+* Same seed, same orders, same history. No clocks, no `Math.random`, no page (`tests/core-purity.test.js`). A draw is named by what it is for, so looking at something never changes what follows.
+* One record for each fact. Pages, map, people and reports read it; none keeps its own.
+* A new order needs an entry in `src/polity/entries.js`, which is what every “?” and “Why?” opens. `npm run validate` asks for it.
+* Nothing here may read `landform.js` or anything that draws.
+
+**The pages**
+
+* A button that cannot be pressed says why and whom to ask: `order` in `polity-ui-kit.js`, or `${shut(w, command)}` from `ask-instead.js`. Never a bare `disabled`.
+* A matter is answered in one way, wherever you meet it: on the map, face to face, at the desk or on foot, the same order goes to the rules (`tools.hear`, `polity.case`).
+* Everything can be read and pressed on a phone, upright or on its side: 44 pixels to press, no page wider than the screen.
+* Keep a sentence in one piece of text. Dictionaries are looked up by whole sentences, with `{0}` for what changes, at the moment of display (`localization.js`).
+
+**The picture**
+
+* `renderer.dirty` only when the town itself has changed; `renderer.touch()` for everything else. The other rules are in [RENDERING.md](RENDERING.md).
+
+**Texts**
+
+* Say plainly what is known, what is guessed and what is invented. Sources are ancient authors in public-domain translations or works named in the audit.
+* Plain sentences, no scores in people’s mouths, dates that a traveller could have carried.
+
+## Checks
+
+```sh
+npm ci --no-audit --no-fund
+npm run validate              # content, constitutions, texts
+npm test                      # rules, builders, builds
+npm run test:rust             # the engines, natively
+npx playwright install chromium
+npm run test:browser:report   # every page and scene, to the end, failures listed
+```
+
+* `tests/every-opening.browser.mjs` starts all openings and must pass before a release.
+* `AGER_BROWSER_JOBS=2` runs independent browser checks together. `AGER_OFFLINE_FIXTURE=1` lets Playwright hand over the packaged page where a browser may not open files from disk.
+* `node tools/check-constitutions.mjs` goes through the towns rule by rule, `node tools/first-year-audit.mjs` plays years without a player, and `--manage`, `--answers`, `--term normal` make it play better or longer.
+
+## A release
+
+```sh
+npm run build:rust                    # only after a change in rust/
+npm run stage -- major.minor.patch    # numbers, credits, offline page, server, hosted page; every copy checked byte for byte
+npm run package                       # source, server and web archives in dist/
+```
+
+`stage` writes the hosted page to the repository’s root (`index.html`, `play/`), which GitHub Pages serves: a push to `main` publishes it. Built files are never merged by hand; build them again. `docs/old-builds.sha256` has the hashes of the 1.x downloads in the root.

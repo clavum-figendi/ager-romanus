@@ -59,7 +59,7 @@ function atrium(b) {
 function table(b) {
   for (const x of [-.52, .52]) { spar(b, [x, 0, -.24], [x * .9, .7, .2], .03, 'deep'); spar(b, [x, 0, .24], [x * .9, .7, -.2], .03, 'deep'); } b.box(0, .7, 0, 1.35, .06, .68, 'wood', 'oak', { grain: 1, under: true });
   for (let i = 0; i < 4; i++) b.box(-.36 + (i % 2) * .04, .76 + i * .03, -.04, .3, .026, .22, 'wood', i % 2 ? 'dark' : 'oak'); b.box(.1, .76, .1, .36, .02, .26, 'wood', 'dark'); b.box(.1, .782, .1, .3, .006, .2, 'plaster', '#5a4a32');
-  for (let i = 0; i < 3; i++) b.within(.42, .8 + (i > 1 ? .07 : 0), -.12 + (i % 2) * .09, 0, k => { for (const e of [-1, 1]) k.box(0, -.03, 0, .32, .06, .06, 'linen', 'cream', { grain: 1 }); }); b.turned(-.02, .76, -.2, [[.05, 0], [.06, .02], [.05, .05], [.02, .06]], 'clay', 'clay', 10);
+  for (let i = 0; i < 3; i++) b.within(.42, .8 + (i > 1 ? .07 : 0), -.12 + (i % 2) * .09, 0, k => k.box(0, -.03, 0, .32, .06, .06, 'linen', 'cream', { grain: 1 })); b.turned(-.02, .76, -.2, [[.05, 0], [.06, .02], [.05, .05], [.02, .06]], 'clay', 'clay', 10);
 }
 /** The folding chair of a magistrate, without a back, or the plain chair of a man without office. */
 const seat = office => b => { if (office) { for (const e of [-1, 1]) for (const s of [-1, 1]) { const p = [[-.3, 0], [-.23, .1], [-.02, .2], [.2, .32], [.28, .45]]; for (let i = 0; i < 4; i++) spar(b, [s * p[i][0], p[i][1], e * .19], [s * p[i + 1][0], p[i + 1][1], e * .19], .026, '#efe2c4'); } b.box(0, .44, 0, .62, .05, .46, 'linen', 'red'); b.box(0, .49, 0, .56, .05, .42, 'linen', 'oxblood'); } else { for (const x of [-.22, .22]) for (const z of [-.2, .2]) b.box(x, 0, z, .05, .46, .05, 'wood', 'oak'); b.box(0, .44, 0, .52, .05, .48, 'wood', 'oak', { under: true }); b.box(0, .46, -.23, .52, .5, .04, 'wood', 'oak'); } };

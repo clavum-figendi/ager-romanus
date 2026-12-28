@@ -45,7 +45,7 @@ const KEEPERS = {
     counts: (s, side) => rules.placing({ ...s, turn: side }) ? `${s.hand[side]} to put down` : `${rules.count(s.cells, side)} on the board`,
     ask(s, stones) {
       if (rules.placing(s)) return ['Put down a stone.', `Any free square will do. ${tally(s.hand[0], 'stones')} left.`]; const held = stones.some(p => p.side === 1 && p.tied), mine = stones.filter(p => p.side === 0 && p.tied).length;
-      return ['Your move.', held ? 'One of theirs is tied. Take it up now, or move another stone.' : mine ? `${mine === 1 ? 'One of yours is' : `${mine} of yours are`} tied. Tie one of the captors, and it is free.` : 'One step along a row or a column, or a leap over a stone.'];
+      return ['Your move.', held ? 'One of theirs is tied. Take it up now, or move another stone.' : mine ? `${mine === 1 ? 'One of yours is tied.' : `${mine} of yours are tied.`} Tie one of the captors, and it is free.` : 'One step along a row or a column, or a leap over a stone.'];
     },
     astray: () => 'It cannot stop there: between two enemies, or too far.', stuck: 'It is shut in on every side.',
     why: { alone: ['One stone is left to you.', 'One stone is left to them, and one alone can hold nobody.'], shut: ['You cannot move any more.', 'They cannot move any more.'], counted: ['The stones were counted, and theirs are more.', 'The stones were counted, and yours are more.'], even: 'The stones were counted. There are as many of one as of the other.' }

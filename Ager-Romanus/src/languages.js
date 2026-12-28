@@ -1,5 +1,5 @@
-// Literal imports let the offline build embed all six dictionaries. The hosted
-// build gives each dictionary its own content-addressed URL.
+// Read when a language is chosen: the hosted build gives each dictionary an
+// address of its own, the offline page a packed block.
 export const languages = {
   en: ['English', () => ({ default: {} })],
   fr: ['Français', () => import('./locales/fr.js')],

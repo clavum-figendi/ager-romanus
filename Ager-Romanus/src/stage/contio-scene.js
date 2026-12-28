@@ -53,7 +53,7 @@ function paintedSquare(canvas, { seed, quality, place, play }) {
  * `mood` what households, council and priests already think, from -1 to 1.
  */
 export function createContioScene(canvas, { seed = 240, quality = 1, place = {}, reduced = false, play = null, host = null, turnout = 1, mood = [0, 0, 0] } = {}) {
-  const real = host && realForum(host), stage = real || paintedSquare(canvas, { seed, quality, place, play }), { scene, camera, ways, manner } = stage, cloths = CLOTHS[manner.culture], random = seeded(seed + 5);
+  const real = host && realForum(host), stage = real || paintedSquare(canvas, { seed, quality, place, play }), { scene, camera, manner } = stage, cloths = CLOTHS[manner.culture], random = seeded(seed + 5);
   // ── The platform ──
   stage.make(platform(UP, !play));
   // A bronze tablet on its post; the folding chair of office behind the speaker; a table with a basin and a cup.
@@ -102,7 +102,7 @@ export function createContioScene(canvas, { seed = 240, quality = 1, place = {},
     scene.add(mesh);
   }
   const portraits = headed.map((list, i) => {
-    const g = headGeometry(i, quality > 1), n = g.attributes.position.count, matrix = new THREE.Matrix4().makeTranslation(0, 1.553, .005);
+    const g = headGeometry(i, quality > 1), matrix = new THREE.Matrix4().makeTranslation(0, 1.553, .005);
     const uv = g.attributes.uv, body = part(g, 2, ['#ffffff', 4], matrix); body.setAttribute('uv', uv);
     const mesh = troop(body, face, Math.max(1, list.length)); list.forEach(([m, skin], k) => { mesh.setMatrixAt(k, m); mesh.userData.dress(k, '#ffffff', '#ffffff', '#ffffff', skin); }); mesh.count = list.length; scene.add(mesh);
     return mesh;
