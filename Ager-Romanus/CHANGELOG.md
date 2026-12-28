@@ -9,6 +9,7 @@
 * There are no salt pans on the Fucine lake, the Po or the Rhône.
 * “Gods & vows” no longer shows a list of temples that nobody can use, nor the page of arms a slider without its button. What you may ask for instead fits the matter: a vow or a dedication, not a festival; stores and landing places for a ship, not quarries.
 * What you ask for on the map stands in full at the top of the page.
+* With “Industry” back, the bar of works fits between the small map and the clock on narrow desks and tablets.
 * The pages, map cards, lenses and Find of 2.5, 3.5, 4.4 and 4.10 were compared with today’s in four towns. A new check keeps a list of everything that can be pressed, and fails when something goes missing.
 
 ## 5.0.2 · Leaves on the trees
