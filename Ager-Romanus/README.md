@@ -34,6 +34,12 @@ Eighteen historical towns offer 33 openings between 303 and 43 BCE. Seven kinds 
 
 [Settle the wine dispute in Narbo](../previews/day-in-town-narbo.jpg) · [Hear the grain dispute in Agyrium](../previews/day-in-town-agyrium.jpg) · [Plan a morning in Tarraco](../previews/first-light-tarraco.jpg)
 
+### New in 5.0 · Face to face
+
+* **People stand before you.** Every matter is a scene in one of seven places: hear it, look closer, answer, and see how it is taken.
+* **Act on your own word,** without a vote, and answer for it afterwards.
+* **Plead for yourself** before nine judges. What you say to whom decides it, not dice.
+
 ### New in 4.7 · Lighter, and of one mind
 
 * **Quicker to open, and a fraction of the download:** the title page fetches 0.6 MB of pictures instead of 8, a day costs 3 thousandths of a second instead of 60, and saving no longer stops the town.

@@ -30,6 +30,17 @@
 * The download has hardly grown: the land round a town is some 60 KB and is fetched when the town is opened.
 * "Town" leads back to where you stood before you went up over the country.
 
+## 5.0.0 · Face to face
+
+* **Whoever has something to ask stands before you.** Every matter is played as a scene: in your atrium with the sun falling through the roof, in the council's hall, the forum, before a temple, at the landing, at the gate or in the fields, in the dress and houses of the place. He says his piece, you look closer, you answer, and you see how he takes it. Then the next one is called.
+* **Somebody knocks.** The first of those who wait is shown on the map with his face. When the last has gone, the days run on by themselves.
+* **Act on your own word.** An officeholder can spend public money that nobody voted. A colleague may forbid it, the council remembers it, and somebody may bring you before judges for it.
+* **A trial that is played.** Strike two names from the bench, plead three times to nine men of different temper, and watch the tablets fall. No dice decide it.
+* A charge against you could not be answered in towns where an assembly judges: it lay there and vanished. It is yours to answer now.
+* People seen from close by have hands with fingers, and shoulders that fit their heads. A headband no longer floats over a painted head.
+* The town has clearer shade and warmer sun.
+* Settings → "People come to you" turns the scenes off; the page of the desk works as before.
+
 ## 4.11.0 · A day in town
 
 * Choose a campaign and its survey begins in a worker. The city builds in small steps and the arrival page, desk and private hearings can be used before the first 3D picture finishes. An interactive town plan follows your first steps while the streets come into view. Town, shadow and lighting passes prepare for the actual render targets. Portraits wait for the GPU and use asynchronous encoding.

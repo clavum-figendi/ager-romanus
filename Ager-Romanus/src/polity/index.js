@@ -46,6 +46,8 @@ import { BID_ORDER, contractInHand } from './jobs.js';
 import { supplyDay, validateSupply } from './supplies.js';
 import { ALONE_ORDER, validateAlone } from './alone.js';
 import { HEARING_ORDER, hearingDay, validateHearings } from './hearing.js';
+import { BOLD_ORDER, boldDay, validateBold } from './boldness.js';
+import { TRIAL_ORDER } from './iudicium.js';
 import { CARRIER_ORDER, SHARE_ORDER, validateVentures, venturesDay } from './ventures.js';
 import { sidesDay } from './matters-house.js';
 import { MATTERS } from './matters.js';
@@ -175,7 +177,7 @@ function dayOf(w, base) {
   mourn(w, syncHouse(w), ctx); if (engine ? tasks & 1 : w.day % 30 === 1) syncRivals(w);
   if (g.auditDue !== null && w.day > g.auditDue) g.auditDue = null;
   sealDay(w, ctx);
-  patronDies(w, ctx, 1); raidsDay(w, ctx); deskDay(w, ctx); rivalsDay(w, ctx); decreesDay(w, ctx); officesDay(w, ctx); obligationsDay(w, ctx);
+  patronDies(w, ctx, 1); raidsDay(w, ctx); boldDay(w, ctx); deskDay(w, ctx); rivalsDay(w, ctx); decreesDay(w, ctx); officesDay(w, ctx); obligationsDay(w, ctx);
   if (engine ? tasks & 2 : w.day === 1) contractInHand(w, ctx); contractsDay(w, ctx); supplyDay(w, ctx); venturesDay(w, ctx); billetsDay(w, ctx); receiptsDay(w, ctx); audienceDay(w, ctx); referredDay(w, ctx); merchantsDay(w, ctx); estateDay(w, ctx); musterDay(w, ctx); sidesDay(w, ctx); sacredDay(w, ctx);
   if (g.hearings) hearingDay(w, ctx);
   shipsDay(w, ctx); if (engine ? tasks & 4 : w.day % 8 === 0) { marketDay(w); dealersDay(w); }
@@ -272,6 +274,9 @@ export const ORDERS = {
   // Where a Roman decides, a friend at Rome can take it to him.
   'polity.patron': { syntax: c => terms(c, 6) && int(c.friend, 0, 2), parts: () => 1, issue: (w, c) => PATRON_ORDER.issue(w, c, no, () => alreadyPut(w, c.purpose) ? no('BLOCKED', 'This has been put already.') : siteIssue(w, c)), run: (w, c, ctx) => PATRON_ORDER.run(w, c, ctx, more => propose(w, you(w), motionTerms(c), ctx, { ...more, at: table(w, PURPOSES[c.purpose].affair).findIndex(id => outside(w, id)) })) },
   'polity.alone': { ...ALONE_ORDER, syntax: c => ALONE_ORDER.syntax(c, keys), issue: (w, c) => ALONE_ORDER.issue(w, c, no, purse(w)) },
+  // What nobody voted, and what comes of it.
+  'polity.overstep': BOLD_ORDER,
+  'polity.trial': { ...TRIAL_ORDER, issue: (w, c, ctx) => TRIAL_ORDER.issue(w, c, ctx, order => deskOrders['polity.case'].issue(w, order, ctx)), run: (w, c, ctx) => TRIAL_ORDER.run(w, c, ctx, settleCase) },
   'polity.share': { ...SHARE_ORDER, syntax: c => SHARE_ORDER.syntax(c, keys, int, text), issue: (w, c) => SHARE_ORDER.issue(w, c, no, purse(w)) },
   'polity.carrier': { ...CARRIER_ORDER, syntax: c => CARRIER_ORDER.syntax(c, keys, int), issue: (w, c) => CARRIER_ORDER.issue(w, c, no, purse(w)) },
   'polity.bid': { ...BID_ORDER, syntax: c => BID_ORDER.syntax(c, keys, int), issue: (w, c) => BID_ORDER.issue(w, c, no) },
@@ -390,6 +395,7 @@ export function validatePolity(w, must, record) {
   for (const p of w.people) { record(p, 'id household name sex born condition citizenship roles skills traits where since interest standing ties unit past'); must(typeof p.name === 'string' && p.name.length <= 60 && ['m', 'f'].includes(p.sex) && int(p.standing, 0, 100) && ['freeborn', 'freed', 'enslaved'].includes(p.condition) && Object.values(p.ties).every(v => int(v, -100, 100)) && Object.values(p.skills).every(v => int(v, 0, 100)), 'person'); }
   must(Object.keys(g.offices).every(id => rec.phases[g.phase].offices.includes(id)) && Object.keys(g.offices).length <= 32, 'an office that does not exist here');
   for (const [id, list] of Object.entries(g.offices)) { must(list.length <= Math.min(12, rec.offices[id].seats), 'seats'); for (const h of list) { record(h, 'holder from until aims acts'); must(int(h.from, 0, w.day) && (h.until === null || int(h.until, h.from, 1e9)), 'term'); } }
+  validateBold(w, must, record, int);
   must(int(g.walked, 0, w.day + 1), 'the round of the forum'); must(g.decrees.length <= 64 && g.requests.length <= 16 && g.motions.length <= 24, 'constitution bounds');
   for (const d of g.decrees) must(AFFAIRS.includes(d.affair) && Object.hasOwn(PURPOSES, d.terms.purpose) && int(d.budget, 0, 1e6) && int(d.spent, 0, 1e6) && (d.budget === 0 || d.spent <= d.budget) && (!d.mend || int(d.mend.tile, 0, w.map.tiles.length - 1) && int(d.mend.until, 0, w.day + 60)), 'decree');
   must(w.desk.cases.length <= 64 && w.desk.mandates.length <= 32 && w.agenda.length <= 128 && w.obligations.length <= 256 && w.country.length >= 1 && w.country.length <= 12, 'desk bounds');

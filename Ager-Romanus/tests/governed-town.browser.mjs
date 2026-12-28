@@ -5,7 +5,7 @@ import { chromium } from 'playwright';
 import { openOffline } from './helpers/offline.mjs';
 
 const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] }), page = await browser.newPage({ viewport: { width: 1280, height: 800 } }), faults = [];
-page.on('pageerror', e => faults.push(e.message)); await page.addInitScript(() => localStorage.setItem('ager-romanus.settings.v1', JSON.stringify({ guide: false })));
+page.on('pageerror', e => faults.push(e.message)); await page.addInitScript(() => localStorage.setItem('ager-romanus.settings.v1', JSON.stringify({ guide: false, coram: false })));
 const click = selector => page.evaluate(s => { const el = document.querySelector(s); if (!el) throw Error('missing ' + s); el.click(); }, selector);
 const open = async key => { await page.evaluate(k => { const b = document.createElement('button'); b.dataset.panel = k; document.body.append(b); b.click(); b.remove(); }, key); await page.waitForTimeout(300); };
 const title = () => page.locator('#modal-title').textContent(), body = () => page.locator('#modal-body').textContent();

@@ -10,7 +10,7 @@ const TODAY = 1.15, PAGES = ['day', 'position', 'desk', 'government', 'books', '
 try {
   for (const [width, height] of [[390, 844], [1366, 800]]) {
     const phone = width < 600, page = await browser.newPage({ viewport: { width, height }, hasTouch: phone, isMobile: phone }), faults = []; page.on('pageerror', e => faults.push(e.message));
-    await page.addInitScript(() => localStorage.setItem('ager-romanus.settings.v1', JSON.stringify({ audio: false, graphicsQuality: 'low' })));
+    await page.addInitScript(() => localStorage.setItem('ager-romanus.settings.v1', JSON.stringify({ audio: false, coram: false, graphicsQuality: 'low' })));
     const click = s => page.evaluate(q => { const el = document.querySelector(q); if (!el) throw Error('missing ' + q); el.click(); }, s), text = s => page.evaluate(q => document.querySelector(q)?.innerText ?? '', s), shot = n => shots ? page.screenshot({ path: `${shots}/${width}-${n}.png` }) : null;
     const open = async key => { await page.evaluate(k => { const b = document.createElement('button'); b.dataset.panel = k; document.body.append(b); b.click(); b.remove(); }, key); await page.waitForTimeout(350); };
     await openOffline(page, new URL('../dist/Ager Romanus.html', import.meta.url).href); await page.waitForSelector('#welcome:not([hidden])', { timeout: 120000 }); await page.waitForTimeout(3000);

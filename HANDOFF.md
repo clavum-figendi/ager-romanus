@@ -401,6 +401,38 @@ BASE_URL=http://127.0.0.1:4269 GAME_URL=http://127.0.0.1:4267 SWIFTSHADER=1 CHRO
 * `src/street-rounds.js` reads cases, available proposals and votes. `rounds-ui.js` handles encounters, and `scene-walk.js` shares paths with manual walking. The same desk commands handle costs, schedules and outcomes. Named people use their own portrait model. Check the frontage of every new venue for clearance, including fences. Test sides of a motion, an absent voter and a day already booked.
 * The 3D encounters need WebGL. Canvas players can hear private cases and use the desk. Lessons, remote viewing and the active guided year keep their existing controls. The private cases need a government. Deliberately older rule sets without one retain their own powers and street options.
 * Keep the opening responsive. Keep 3D catalogue previews off the title page. Recheck hidden maps and render cost with the same viewport and seed. Prioritise a physical phone and an integrated GPU. Software-rendered Chromium can still stall while the first 3D scene finishes.
+## 5.0.0 · Face to face (branch `feature/coram`)
+
+**To merge, read [MERGE-5.0.md](MERGE-5.0.md).** What the player gets is in the changelog.
+
+### Where things are
+
+* `src/coram.js`: a matter as a scene (`sceneOf`): set, speaker, beats of text, answers with their price. Pure; it never writes to the world. A new place needs a line in `PLACES` only if the last resort, the fields, is wrong for it.
+* `src/stage/coram-scene.js`: the seven sets (`SETS`), their light (`LIGHT`), the shots of the camera (`SHOTS`) and where people stand (`ABOUT`, `BENCH`, `WITH`). You are at the origin and look along +z.
+* `src/coram-ui.js`: the course of a scene. It gives the same `polity.case` orders as the desk. While it runs, `coramLive()` keeps `answer()` in `main.js` from opening its card.
+* `faceToFace` in `main.js` opens a scene and decides what follows; `paintKnock` draws the caller on the map. `settings.coram === false` restores the page. **The older `visit-ui.js` stays as the way without scenes.**
+* `src/interior-figures.js`: gestures of talk (`speak`, `plead`, `press`, `count`, `fold`, `thank`, `sour`) beside the crafts in `ACTS`.
+* `src/polity/boldness.js` (`polity.overstep`) and `src/polity/iudicium.js` (`polity.trial`), with `iudicium-ui.js`. `constitution.bold` exists only once somebody has done it, so older saves and pinned hashes are unchanged.
+
+### Balance of the trial
+
+Over 102 benches (34 openings, three seeds) for each kind of case, after striking the two worst judges: with useful money spent, 44 of 100 random pleas win; with useless money or a private charge, 17 to 18. Every case could be won by some choice. The one number that sets this is the `- 10` in `opening()`.
+
+### Checks
+
+* Unit: 1,471 pass. Two more need a browser and pass with `node --import ./tools/playwright-system-chrome.mjs --test`. After that run the rule of who can be summoned was corrected; `coram.test.js` ran again, the whole suite did not.
+* Browser: the new `coram.browser.mjs` (sixty days in three towns), `guided-year` and `answers-and-pages` pass. `governed-town` fails here at “for, n against”, **and fails in the same way on untouched 4.9.0**: it reads a card that was already open. The other browser checks were **not** run.
+* Everything was looked at with a software renderer, at 1280 × 800 and 390 × 844. **Not measured: a real phone, a real graphics card.** Nobody has listened to the scenes.
+
+* Saves of 4.9.0 from three towns load with the same hash and run on for 200 days. A save in which somebody has acted unasked is refused by 4.9. The built game in `play/` was played for forty days.
+
+### What I would do next
+
+1. **Let them walk in.** The next caller appears in his place. `figures.set` can already walk people out; walking in needs the same path turned round.
+2. **Second set pieces on the same stage:** the dinner party, the funeral, the auction of contracts (`letting`), the hearing in the senate. Each is a set, a cast and an `-ui` file as small as `iudicium-ui.js`.
+3. **Voices of your household.** The steward could whisper one line about a caller, from `reasonsFor` in `polity/reasons.js`.
+4. **Rivals who overstep.** The rules ask whether it is you; `boldness.js` could serve everybody, and you could be the accuser or a judge.
+5. **The town is still sparse at its opening** and the country page is still made of repeated tiles without WebGL.
 
 ## 4.9.0 · Weak graphics chips, and Firefox
 

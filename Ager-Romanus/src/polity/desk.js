@@ -127,7 +127,8 @@ export function open(w, kind, data, ctx, scene = null) {
   c.petitioner = Object.values(c.data).find(v => typeof v === 'string' && personOf(w, v)) ?? null; c.witnesses = Object.values(c.data).filter(v => typeof v === 'string' && personOf(w, v)).slice(0, 4);
   place(w, c); trim(w); w.desk.cases.push(c); announce(w, c, ctx); return c;
 }
-function place(w, c) { const s = stepOf(c); c.owner = ownerOf(w, affairNow(w, c)); c.fallback = ending(w, c, s) ?? c.fallback; const facts = s?.facts?.(w, c) ?? []; for (const [i, f] of facts.entries()) if (!f.seen) c.facts.push({ id: `${c.step}.${i}`, claim: f.claim, heardFrom: f.from ? c.data[f.from] ?? null : null, seenBy: null, day: w.day }); }
+// Whoever is charged answers for himself, whoever may judge him.
+function place(w, c) { const s = stepOf(c); c.owner = c.kind === 'charge' ? you(w) : ownerOf(w, affairNow(w, c)); c.fallback = ending(w, c, s) ?? c.fallback; const facts = s?.facts?.(w, c) ?? []; for (const [i, f] of facts.entries()) if (!f.seen) c.facts.push({ id: `${c.step}.${i}`, claim: f.claim, heardFrom: f.from ? c.data[f.from] ?? null : null, seenBy: null, day: w.day }); }
 function announce(w, c, ctx) { if (isYours(w, c)) { w.constitution.lastCall = w.day; const v = view(w, c); ctx.report('politics', v.title, v.text, v.grave ? 'urgent' : 'significant'); } }
 const trim = w => { while (w.desk.cases.length > 63) { const i = w.desk.cases.findIndex(c => c.state === 'settled'); w.desk.cases.splice(i < 0 ? 0 : i, 1); } };
 /** A petition of the older modules becomes a matter with an owner. */
