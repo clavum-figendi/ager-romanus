@@ -82,7 +82,8 @@ import { civicSpriteURL, cardArtURL, sceneArtURL } from './city-sprites.js';
 import { CITY_MEDIA } from './city-media.js';
 import { SOUNDS, MUSIC, eventCue, districtClip, countryClip, ruralSounds } from './city-sounds.js';
 import { streetMusic } from './music-plan.js';
-import { basis } from './surety.js';
+import { basis, tuckPassages } from './surety.js';
+import { bare } from './citations.js';
 import { earshot, streetSources } from './sound-routing.js';
 import { situationsOf } from './situations.js';
 import { nextPoll } from './polity/government.js';
@@ -139,7 +140,7 @@ import { TraceMarks, traceSpot } from './traces-ui.js';
 import { traceIcon } from './about.js';
 import { traceOf, traces } from './traces.js';
 import * as asks from './polity/asking.js';
-import { POLITY_PANELS, fatePanel, rememberedPanel, leavingPanel, counsel, steward, officeLine, phasePanel, pollPanel, pollSteps, polityPanel, polityTitle } from './polity-ui.js';
+import { POLITY_PANELS, fatePanel, rememberedPanel, leavingPanel, counsel, steward, officeLine, phasePanel, pollPanel, pollSteps, polityPanel, polityTitle, districtHTML } from './polity-ui.js';
 import { governed, decrees, state as polity, CONSTITUTION_REVISION, PURPOSES } from './polity/index.js';
 import { placesToGo } from './visit.js';
 import { foundingCeremony } from './founding-ui.js';
@@ -149,7 +150,7 @@ import { lessonWorld } from './lesson-worlds.js';
 import { RELEASE } from './credits.js';
 import { closeTerm, PROGRESS_KEY, readProgress, campaignKey, ladderHTML, goalsFor, goalsCard, goalsPanel } from './lessons-ui.js';
 import { inspectorHTML, bindHinterlandInspector } from './hinterland-ui.js';
-import { hinterlandModel } from './hinterland-model.js';
+import { hamletSpot, hinterlandModel } from './hinterland-model.js';
 import { atlasBounds } from './atlas-view.js';
 import { RegionalView } from './regional-view.js';
 import { atlasPlace, placeForWorld, ATLAS_NEIGHBOR_LINKS } from './atlas-data.js';
@@ -468,7 +469,7 @@ const scaleNow = () => overCountry() ? 'hinterland' : viewLevel;
 /** The fields and hamlets of the plan at their places in the country, for the ear. */
 function countryHeard() {
  const { model } = rural, at = e => world.map.tiles[e.tile]; if (!model) return [];
- const estates = model.estates.filter(at).map(e => ({ ...e, x: at(e).x + .5, y: at(e).y + .5 })), hamlets = model.hamlets.map(h => { const own = estates.filter(e => e.hamlet === h.id); return own.length ? { x: own.reduce((n, e) => n + e.x, 0) / own.length, y: own.reduce((n, e) => n + e.y, 0) / own.length } : null; }).filter(Boolean);
+ const estates = model.estates.filter(at).map(e => ({ ...e, x: at(e).x + .5, y: at(e).y + .5 })), hamlets = model.hamlets.flatMap(h => { const s = hamletSpot(world, model, h); return s ? [{ x: s.x, y: s.z }] : []; });
  return ruralSounds({ model: { ...model, estates, hamlets }, width: renderer.width, height: renderer.height, project: (x, y) => renderer.screenForPoint(x, y) ?? { x: -1, y: -1 } });
 }
 const landNames = new LandNames($('#land-names'), renderer, item => {
@@ -492,8 +493,8 @@ function goScale(level) {
 function showRural(site) {
  if (!oneWorld() || viewLevel === 'hinterland') { setViewLevel('hinterland'); selectRural(site); rural.focusEntity(site); return; }
  if (walking()) toggleWalk(false); if (viewLevel !== 'city') setViewLevel('city');
- selectRural(site); const m = hinterlandModel(world), tiles = (site.kind === 'hamlet' ? m.estates.filter(e => e.hamlet === site.id) : m.estates.filter(e => e.id === site.id)).map(e => world.map.tiles[e.tile]).filter(Boolean); if (!tiles.length) return;
- const mean = k => tiles.reduce((n, t) => n + t[k], 0) / tiles.length + .5; renderer.fly({ x: mean('x'), z: mean('y'), span: site.kind === 'hamlet' ? 26 : 13 }, 1.5);
+ selectRural(site); const m = hinterlandModel(world), hamlet = site.kind === 'hamlet', tile = world.map.tiles[m.estates.find(e => !hamlet && e.id === site.id)?.tile], at = hamlet ? hamletSpot(world, m, m.hamlets.find(h => h.id === site.id)) : tile && { x: tile.x + .5, z: tile.y + .5 };
+ if (at) renderer.fly({ x: at.x, z: at.z, span: hamlet ? 26 : 13 }, 1.5);
 }
 renderer.crossScale=()=>{
  if(!started||viewLevel!=='city'||walking()||panel||!world?.geography)return false;
@@ -552,7 +553,7 @@ function updateRuralInspector() {
   box.hidden = !started || viewLevel === 'world' || walking() || !ruralSelection;
   if (box.hidden) return;
   const key = JSON.stringify(ruralSelection), open = box.dataset.selection === key && !!box.querySelector('details[open]'), focus = box.contains(document.activeElement) ? document.activeElement.dataset.ruralAction : null, scroll = box.scrollTop;
-  box.innerHTML = inspectorHTML(world, ruralSelection); paintIcons(box);
+  box.innerHTML = inspectorHTML(world, ruralSelection, id => districtHTML(world, world.country[id])); paintPeople(box);
   box.dataset.selection = key;
   if (open) box.querySelector('details').open = true;
   if (focus) box.querySelector(`[data-rural-action="${focus}"]`)?.focus({ preventScroll: true });
@@ -857,7 +858,7 @@ function festivalCard(title,text,scene,opens) {
 }
 function showScene(event, plate, scene, opens = 'chronicle') {
   if(plate==='festival-procession' && event.severity!=='urgent' && opens!=='council') {
-    festivalCard(event.title,event.text,scene,opens);return;
+    festivalCard(event.title,bare(event.text).text,scene,opens);return;
   }
   const box = $('#toasts'), t = document.createElement('button'), wide = sceneArtURL(scene), picture = wide ?? PLATES[plate] ?? plateFor(plate, BUILDINGS[plate]);
   t.className = `toast scene${wide ? ' lavish' : ''}`; t.dataset.panel = opens; t.dataset.day = world.day; t.dataset.shown = performance.now();
@@ -865,7 +866,7 @@ function showScene(event, plate, scene, opens = 'chronicle') {
   const text = event.category === 'construction' && BUILDINGS[plate] ? BUILDINGS[plate].description : event.text;
   // A public work carries the names of the magistrates who saw it built, as the towns of Italy cut theirs.
   const cut = event.category === 'construction' && BUILDINGS[plate] ? dedication(world, plate) : null;
-  t.innerHTML = `${picture ? `<img src="${picture}" alt="">` : `<i class="scene-ico">${ico(eventIcon(event), 44)}</i>`}<span><strong>${e(event.title)}</strong><small>${e(prose(text))}</small>${cut ? `<span class="dedication" title="${e(cut.meaning)}">${cut.latin.map(l => `<i>${e(l)}</i>`).join('')}</span>` : ''}</span>`;
+  t.innerHTML = `${picture ? `<img src="${picture}" alt="">` : `<i class="scene-ico">${ico(eventIcon(event), 44)}</i>`}<span><strong>${e(event.title)}</strong><small>${e(prose(bare(text).text))}</small>${cut ? `<span class="dedication" title="${e(cut.meaning)}">${cut.latin.map(l => `<i>${e(l)}</i>`).join('')}</span>` : ''}</span>`;
   const site = news.anchors?.get(event.id);
   if (site !== undefined && opens === 'chronicle' && !remote.view) {
     delete t.dataset.panel;
@@ -1254,8 +1255,8 @@ function updateFlows() {
     stat.dataset.tip = stat.dataset.baseTip + (projection ? ' · Recent pace ' + signed(projection.monthly) + ' per 30 days' + (projection.days !== null ? ' · At this pace, depleted in ' + projection.days + ' days' : '') : '');
     let outlook = stat.querySelector('.outlook');
     if (seasonal[key]) {
-      if (!outlook) { outlook = document.createElement('small'); outlook.className = 'outlook'; stat.append(outlook); }
-      outlook.textContent = seasonal[key];
+      if (!outlook) { outlook = document.createElement('small'); outlook.className = 'outlook'; outlook.innerHTML = `<span>${e(stat.dataset.label)}</span><span></span>`; stat.append(outlook); }
+      outlook.lastChild.textContent = seasonal[key];
       stat.dataset.tip += ' · ' + (key === 'grain' ? `${seasonal.grain} · Regional estimate ${world.harvestForecast}%, not a guaranteed delivery` : seasonal.migration);
     } else outlook?.remove();
     let cue = stat.querySelector('.runway');
@@ -2156,7 +2157,7 @@ function answer(cmd = null, event = 0, moved = '') {
   }
   let list = answersSince(world, answered); answered = world.constitution.nextAnswer;
   // An order that nobody has answered is still told in the words of its report, and not in figures.
-  if (!list.length && cmd?.type.startsWith('polity.')) { const ev = world.events[0]; if (ev && ev.id > event) list = [{ title: ev.title, did: '', said: ev.text, name: '', heard: '', price: '', vote: null }]; }
+  if (!list.length && cmd?.type.startsWith('polity.')) { const ev = world.events[0]; if (ev && ev.id > event) list = [{ title: ev.title, did: '', said: bare(ev.text).text, name: '', heard: '', price: '', vote: null }]; }
   if (!list.length) return false;
   const card = $('#answer-card') ?? document.body.appendChild(Object.assign(document.createElement('div'), { id: 'answer-card' }));
   card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'What was said'); card.innerHTML = '<div data-business-clock></div>' + answersHTML(world, list.slice(-4).reverse(), moved, moved && !walking() ? traces(world).find(t => t.day === world.day && (cmd?.case ? t.id === cmd.case : false))?.id : null); updateBusinessClock(); paintPeople(card); card.querySelector('.cta').focus({ preventScroll: true }); return true;
@@ -2183,10 +2184,12 @@ const outdoors = { renderer, world: () => world, definitions: () => BUILDINGS, s
 /** What waits for you, over the places it is about. */
 const matters = new WorldMatters($('#matter-marks'), { ...outdoors, hear, say: makeRoom });
 const traceMarks = new TraceMarks($('#trace-marks'), outdoors);
+/** A district of the books, on the land: its hamlet, or the whole country if it lies beyond the edge. */
+function showDistrict(id) { const h = hinterlandModel(world).hamlets.find(h => h.district === id); if (h) showRural({ kind: 'hamlet', id: h.id }); else goScale('hinterland'); }
 /** Goes to where something was done: the town with its signs, or the country round it. */
 function showTrace(id) {
   const t = traceOf(world, id); if (!t) return; if (panel) closePanel(); closeAnswer(); matters.close(true); if (walking()) toggleWalk(false);
-  if (t.at.district !== undefined) { goScale('hinterland'); return; }
+  if (t.at.district !== undefined) { showDistrict(t.at.district); return; }
   const at = traceSpot(world, BUILDINGS, t); if (!at) return; if (viewLevel !== 'city') setViewLevel('city'); setOverlay('traces'); renderer.focusPoint?.(at.x, at.z, 16);
   setTimeout(() => { const mark = document.querySelector(`#trace-marks [data-about="trace:${CSS.escape(id)}"]:not([hidden])`); if (mark && !panel) cards.show(mark); }, settings.reducedMotion ? 80 : 900);
 }
@@ -2539,6 +2542,8 @@ function renderPanel() {
 function paintPanel() {
   drawn(renderPanelBody);
   const body = $('#modal-body'), top = body.scrollTop;
+  // The compendium is the place to read of sources; everywhere else they stand behind the disc.
+  if (panel !== 'history') tuckPassages(body);
   for (const part of [weighForms, sayOnce, renderHubTabs, renderOfficeNote, renderGuideStrip]) drawn(part);
   $('#modal-clock').hidden = !livePanel();
   if (livePanel()) {
@@ -2610,7 +2615,7 @@ function renderPanelBody() {
   if (panel === 'goals') {
     if (guided()) {
       setHeader('goals', 'Goals', 'What you learn, and what your life here may come to');
-      body.innerHTML = yearPanel(world, guideNow(), progress.lessons) + (partOpen('goals') ? goalsPanel(world, { seen: uiSeen, shared: false }, progress) : ''); paintIcons(body);
+      body.innerHTML = yearPanel(guideRecord(), guideNow(), progress.lessons) + (partOpen('goals') ? goalsPanel(world, { seen: uiSeen, shared: false }, progress) : ''); paintIcons(body);
       return;
     }
     const lesson = lessonOf(world);
@@ -2728,7 +2733,7 @@ function renderPanelBody() {
   if (ruled() && (POLITY_PANELS.includes(panel) || ['journeys', 'phase', 'fate'].includes(panel))) { renderPolity(body); return; }
   const scroll = body.scrollTop;
   setHeader(panel, SHORT_TITLES[panel] || PANEL_TITLES[panel] || panel, PANEL_TITLES[panel] && SHORT_TITLES[panel] ? PANEL_TITLES[panel] : '');
-  body.innerHTML = panel === 'provisions' ? `<div class="register">${economyPanel(world)}</div>` : panelHero(world, panel) + `<div class="register">${panelContent(world, panel, { started, course: { now: guideNow(), practised: progress.lessons }, historyKey, logFilter, landFilter, settings, saveStatus})}</div>`;
+  body.innerHTML = panel === 'provisions' ? `<div class="register">${economyPanel(world)}</div>` : panelHero(world, panel) + `<div class="register">${panelContent(world, panel, { started, course: { guide: guideRecord(), now: guideNow(), practised: progress.lessons }, historyKey, logFilter, landFilter, settings, saveStatus})}</div>`;
   if (panel === 'people') { const r = body.querySelector('.register'); r.insertAdjacentHTML('afterbegin', householdPanel(world)); (r.querySelector('.settlers') ?? r.lastElementChild).insertAdjacentHTML('afterend', healthPanel(world)); }
   if(panel==='region'&&world.civic?.roll&&!remote.view)body.querySelector('.register').insertAdjacentHTML('afterbegin',brokerPanel(world));
   if (panel === (ruled() ? 'resources' : 'economy')) body.querySelector('.register').insertAdjacentHTML('afterbegin', publicProjectsPanel(world));
@@ -3194,7 +3199,7 @@ function updateAudience(inside) {
   if (d) card.innerHTML = `<div data-business-clock></div><header><small>${daysOf(Math.max(0, d.expires - world.day))} to reply</small><b>${e(d.title)}</b></header><p>${e(d.text)}</p>${petitionChoices(world,d)}<p class="walk-quiet">Your answer here is your answer in council.</p>`;
   else if (caller) card.innerHTML = `<header><small>${e(caller.plate.name)} · ${e(caller.plate.role)}</small><b>${e(caller.title)}</b></header><button type="button" class="cta" data-action="coram" data-case="${e(caller.id)}">Hear ${caller.speaker.girl ? 'her' : 'him'}</button>`;
   else card.innerHTML = `<header><small lang="la">${e(who.label)}</small><b>${e(housePlan.title)}</b></header><blockquote><i lang="la">${e(voice.latin)}</i> ${e(voice.text)}</blockquote>${voice.also.map(x => `<p>${e(x)}</p>`).join('')}`;
-  card.hidden = false;
+  tuckPassages(card); card.hidden = false;
   if (d) updateBusinessClock();
   if (focus) card.querySelector(`[data-clock="${focus}"]`)?.focus({ preventScroll: true });
   card.scrollTop = top;
@@ -4031,6 +4036,7 @@ document.addEventListener('click', ev => {
     else if (b.hasAttribute('data-annal')) { polityState.annal = b.dataset.annal || null; renderPanel(); }
     else if (b.hasAttribute('data-desk-all')) { polityState.all = true; renderPanel(); }
     else if (b.dataset.trace) showTrace(b.dataset.trace);
+    else if (b.dataset.district) { closePanel(); showDistrict(Number(b.dataset.district)); }
     else if (b.dataset.purposeGo) { polityState.purpose = b.dataset.purposeGo; polityState.place = null; openPanel('government'); }
     else if (b.dataset.rebind) {
       rebinding = b.dataset.rebind;

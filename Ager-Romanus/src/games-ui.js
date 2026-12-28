@@ -11,7 +11,7 @@ import { ico } from './icons.js';
 import { escapeHTML as e, number as n } from './view.js';
 import { keyedRandom } from './kernel.js';
 import { getBuildings } from './content.js';
-import { disc } from './surety.js';
+import { basis, disc } from './surety.js';
 
 const year = w => w.startYearBCE - Math.floor(w.day / 360), signed = v => v > 0 ? '+' + v : v < 0 ? '−' + -v : '0';
 const PACE = { easy: .955, normal: .985, hard: 1.015 };
@@ -68,7 +68,7 @@ function afterPlay(w, show, onDone) {
   const early = year(w) >= 205, d = stagePlan('played'), comic = show === 'comedy';
   d.innerHTML = `<img class="played-art" src="${POSTERS[show]}" alt=""><p class="stage-kicker">${comic ? 'Fabula palliata' : 'Fabula cothurnata'}</p><h2>${comic ? 'The slave had the last word' : 'Troy fell at sunset'}</h2>
    <p>${comic ? 'A trestle stage against the temple steps, two doors and an alley between. The miser lost his purse, the young man got the girl, and the slave, beaten in the first act, was dining at the master’s table in the last. The back rows shouted advice throughout.' : 'The double pipe began, and a man in a high-soled boot walked out and was Priam. When the messenger came to the wooden horse there was no sound from the benches but a child asking what had happened, and being hushed.'}</p>
-   <p class="fine">${early ? 'Livius Andronicus put the first Latin play on a stage at Rome in the games of 240 BCE (Cicero, <i>Brutus</i> 72). For years afterwards every play in Latin was new.' : comic ? 'Plautus and Terence worked for magistrates like you, who bought the play for the day.' : 'Ennius, Pacuvius and Accius gave the magistrates of the second century their tragedies.'}</p>
+   <p class="fine">${early ? 'Livius Andronicus put the first Latin play on a stage at Rome in the games of 240 BCE. For years afterwards every play in Latin was new.' + basis('Cicero, Brutus 72.') : comic ? 'Plautus and Terence worked for magistrates like you, who bought the play for the day.' : 'Ennius, Pacuvius and Accius gave the magistrates of the second century their tragedies.'}</p>
    <div class="stage-choices"><button class="cta" data-x>${ico('laurel', 22)} Thank the players</button></div>`;
   d.addEventListener('click', ev => { if (ev.target.closest('[data-x]')) d.close(); });
   d.addEventListener('close', () => onDone?.());

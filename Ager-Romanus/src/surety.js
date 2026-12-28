@@ -2,6 +2,7 @@
 // point, worked out from elsewhere; empty, made up for the game. What it rests on stands in the card behind the disc (about-ui.js opens it),
 // and in no other place on the page.
 import { escapeHTML as e } from './view.js';
+import { bare, vouches } from './citations.js';
 
 export const SURE = Object.freeze({
   attested: ['Attested', 'A source says so for this town and this time.'], partly: ['Attested in part', 'A source says part of it. The rest is worked out or made up.'],
@@ -18,3 +19,12 @@ export const disc = (kind, note = '', disputed = false) => `<button type="button
 export const footnote = html => disc('partly', html);
 /** The disc for a plain note, which says itself how firm it is unless `kind` does. */
 export const basis = (note, kind = note && suretyOf(note)) => note ? disc(kind, `<p>${e(note)}</p>`) : '';
+/** On a page as it stands: running text that names its sources in brackets keeps the sentence, and the passages go behind a disc after it. */
+export function tuckPassages(root) {
+  const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, n => n.data.includes('(') && !n.parentElement.closest('button, a, option, cite, textarea') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP), texts = [];
+  while (walk.nextNode()) texts.push(walk.currentNode);
+  for (const node of texts) {
+    const { text, found } = bare(node.data); if (!found.length) continue; node.data = text;
+    node.after(' ', document.createRange().createContextualFragment(disc(found.every(vouches) ? 'attested' : 'inferred', found.map(p => `<p>${e(p)}</p>`).join(''))));
+  }
+}

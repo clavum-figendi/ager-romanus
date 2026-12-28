@@ -123,7 +123,7 @@ const HOWTO={
    WALK]]]};
 function howto(w,{started,course}={}){
  const reaping=started?harvestDayOf(w,getContent(w).crops.grain,'grain'):-1,harvest=reaping>=w.day?` The first harvest comes in on ${e(dayLabel(w,reaping))}.`:'',row=LESSON(started,w),civic=started&&!w.constitution;
- return `${civic?'':`<h3>Learning the game</h3>${courseHTML(course?.now,course?.practised,{started:!!course?.now||started})}<h3>The signs</h3>${signsKey()}${started?`<h3>Everything explained</h3>${index(w).map(([title,refs])=>`<details class="howto-part"><summary>${title}</summary><div class="tags">${refs.map(ref=>link(ref,`<span>${e(entry(w,ref)?.title??ref)}</span>`)).join('')}</div></details>`).join('')}`:''}`}
+ return `${civic?'':`<h3>Learning the game</h3>${courseHTML(course?.guide,course?.now,course?.practised)}<h3>The signs</h3>${signsKey()}${started?`<h3>Everything explained</h3>${index(w).map(([title,refs])=>`<details class="howto-part"><summary>${title}</summary><div class="tags">${refs.map(ref=>link(ref,`<span>${e(entry(w,ref)?.title??ref)}</span>`)).join('')}</div></details>`).join('')}`:''}`}
  ${HOWTO[started&&!w.constitution?'civic':'ruled'](harvest).map(([title,rows],i)=>`<details class="howto-part" ${i<2?'open':''}><summary>${title}</summary><div class="howto-grid">${rows.map(row).join('')}</div></details>`).join('')}`;
 }
 // The register lists at most this many entries, nearest the forum first: the whole map is thousands of parcels.

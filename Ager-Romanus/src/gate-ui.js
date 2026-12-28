@@ -8,6 +8,7 @@ import { arrived, away, homeOf, placesToGo, go, LINGER } from './visit.js';
 import { standIn } from './polity/voice.js';
 import { PLATES } from './plates.js';
 import { ico } from './icons.js';
+import { tuckPassages } from './surety.js';
 import { leadersBlock } from './estate-ui.js';
 import { escapeHTML as e, number as n } from './view.js';
 
@@ -56,7 +57,7 @@ export function receive(w, id, { issue, onDone, council, clock }) {
     d.innerHTML = head(`Envoys of ${town.name}`, p.title) + `<img class="played-art" src="${PLATES.forum}" alt=""><p class="lead">${e(p.text)}</p><p class="fine">Their town trusts yours ${town.trust} in a hundred.${w.peers ? ` It is ${MOODS[w.peers.towns[from].mood]}, with bread for ${tally(breadOf(town), 'months')}.` : ''}</p>
      ${seen ? '<p class="fine">You have received them. They are waiting for the council’s answer.</p>' : `<fieldset><legend>How will you receive them?</legend><div class="manners">${MANNERS.map((m, i) => `<button data-manner="${i}"><b>${e(m.name)}</b><span>${e(m.text)}</span></button>`).join('')}</div></fieldset><p class="refusal" role="alert"></p>`}
      <div class="stage-choices"><button class="cta" data-council>${ico('council', 22)} Give the council’s answer</button><button data-x>Later</button></div>`;
-    clock?.();
+    tuckPassages(d); clock?.();
   };
   d.addEventListener('civic-time', () => {
     if (!w.decisions.some(x => x.id === id)) d.close();

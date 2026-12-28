@@ -49,7 +49,7 @@ try {
   // A campaign: every register, and what one might aim at.
   await pickCampaign(page, 'cosa-218'); await page.locator('[data-action="new"]').click(); await page.getByRole('button', { name: /^Enter / }).click();
   await page.waitForFunction(() => window.__AGER__?.snapshot().day === 0); if (await page.locator('#modal').isVisible()) await page.keyboard.press('Escape');
-  assert.ok((await visible('.rail [data-panel]')).length >= 7, 'a campaign shows every register'); assert.match(await page.locator('#goals-card').textContent(), /Goals 0\/\d/);
+  assert.ok((await visible('.rail [data-panel]')).length >= 7, 'a campaign shows every register'); assert.match(await page.locator('#goals-card').textContent(), /Of ordinary name 50/); assert.ok(await page.locator('#goals-card .aim-rings i').count() >= 2, 'how near each aim is stands beside the name');
   await page.locator('#goals-card .goals-head').click(); const goals = await page.locator('#modal-body').textContent();
   assert.match(goals, /What you might aim at[\s\S]*Your name in the town/); assert.doesNotMatch(goals, /Career|Dignitas|This year’s goals|faction/);
   assert.deepEqual(errors, []);

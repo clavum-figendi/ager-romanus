@@ -13,6 +13,7 @@ For whoever changes the game next. What the player sees is in the [README](../RE
 | `src/first-year.js`, `src/first-year-ui.js`, `src/spotlight.js` | The one course through the game: eleven chapters, what is lit in each step, and when it counts as done |
 | `src/traces.js`, `src/traces-ui.js` | What the player has left behind: one list for map, street, pages and the end of the year |
 | `src/surety.js`, `src/recorded.js` | How firmly a thing is known, as a disc; which people and families are on record |
+| `src/citations.js` | Passages named in brackets, “(Livy 27.10)”: pages show the text and put them behind a disc (`tuckPassages`), messages leave them out (`bare`), and the translator knows both forms |
 | `src/music-plan.js`, `src/recorded-score.js` | Which pieces belong to which town and kind of place; two players that fade into each other |
 | `src/boards/` | Three board games: rules and opponents, without a page |
 | `src/coram.js`, `src/stage/` | Scenes face to face: sets, people, bodies, light |
@@ -48,6 +49,7 @@ For whoever changes the game next. What the player sees is in the [README](../RE
 
 **Texts**
 
+* A text for the simulation may end with its passage in brackets; nothing more is needed for it to become a disc on every page.
 * What is known, guessed or invented is told by the disc (`basis(note)`, `disc(kind)`), never by a sentence on the page. The note stands in the card behind it. Sources are ancient authors in public-domain translations or works named in the audit.
 * Plain sentences that can be understood where they stand, no scores in people’s mouths, dates that a traveller could have carried.
 

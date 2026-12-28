@@ -9,10 +9,12 @@ import { traceIcon } from './about.js';
 import { spotOf } from './visit-ui.js';
 import { footed, overlaps, within } from './map-chrome.js';
 import { traces } from './traces.js';
+import { hamletSpot, hinterlandModel } from './hinterland-model.js';
 
 const WIDE = 46, TALL = 50, MOST = 24, LISTED = 10, STEPS = 2.6;
-/** Where a trace lies in the town as it is drawn, or null when it lies outside. */
+/** Where a trace lies in the town and the land round it as they are drawn, or null when it lies beyond. */
 export function traceSpot(w, definitions, t) {
+  if (t.at.district !== undefined) { const model = hinterlandModel(w), hamlet = model.hamlets.find(h => h.district === t.at.district); return hamlet ? hamletSpot(w, model, hamlet) : null; }
   if (t.at.tile !== undefined) { const { width } = w.map; return { x: t.at.tile % width + .5, z: Math.floor(t.at.tile / width) + .5 }; }
   return t.at.case ? spotOf(w, definitions, w.desk.cases.find(c => c.id === t.at.case)) : t.at.where ? spotOf(w, definitions, { id: `trace-${t.id}`, where: t.at.where }) : null;
 }

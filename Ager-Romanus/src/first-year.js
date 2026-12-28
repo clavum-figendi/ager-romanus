@@ -206,6 +206,8 @@ export function recordSteps(w, guide, seen) {
   }
   return fresh;
 }
+/** Whether everything in a chapter has been done, or passed over. */
+export const learnt = (guide, chapter) => !!guide && chapter.steps.every((_, i) => guide.done.includes(keyOf(chapter, i)));
 /** Whether what the open step asks for has been ordered and waits for tomorrow, or cannot be begun today: one sleeps on it. */
 export const tomorrow = (w, step, parts) => step.kind === 'order' && !!step.types && (setDown(w, ...step.types) || parts(w) === 0);
 /** What of the page is open so far. Null: all of it, because the player has asked for it or is through. */

@@ -135,7 +135,7 @@ function arrivals(w, ctx) {
 export const breadMonths = d => Math.floor(d.grain / Math.max(1, sumHouseholds(d) * 3));
 /** What you know of a district: as it was on the day you saw it, or as the bailiff tells it. */
 export function reportOn(w, d) {
-  const days = w.day - d.lastSeen, seen = d.lastSeen > 0 && days <= 45, bias = seen ? 0 : roll(w, 'bailiff', Math.floor(w.day / 30) * 16 + d.id, 31) - 8, months = breadMonths(d);
+  const days = Math.max(0, w.day - d.lastSeen), seen = d.lastSeen > 0 && days <= 45, bias = seen ? 0 : roll(w, 'bailiff', Math.floor(w.day / 30) * 16 + d.id, 31) - 8, months = breadMonths(d);
   return { seen, days, bread: seen ? months : Math.max(0, months + Math.trunc(bias / 8)), mood: fit(d.mood + bias, 0, 100), source: seen ? `Seen by you ${tally(days, 'days')} ago` : 'By the bailiff’s word' };
 }
 export const divide = (w, side, n, d) => { const h = w.country[d].households, from = side === 'old' ? 'settlers' : 'voters', to = side === 'old' ? 'voters' : 'settlers', q = Math.min(n, h[from]); h[from] -= q; h[to] += q; return q; };

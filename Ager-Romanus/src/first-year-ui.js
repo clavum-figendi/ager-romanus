@@ -8,7 +8,7 @@ import { faceHTML } from './face-picture.js';
 import { entry } from './polity/entries.js';
 import { ico } from './icons.js';
 import { escapeHTML as e } from './view.js';
-import { CHAPTERS } from './first-year.js';
+import { CHAPTERS, learnt } from './first-year.js';
 import { settlerConditions, daysToSettlers } from './town-feedback.js';
 
 /** The entries behind a chapter: the guide points to them and does not say them again. */
@@ -41,16 +41,16 @@ export function guideCard(w, now, { ground, speaker, paused, sleep, idle, compac
 export function guideStrip(world, { step, chapter }, { ground = null, here, paused, sleep, idle }) { return `<span class="fy-ico">${ico(chapter.icon, 26)}</span><p aria-live="polite">${e(here && step.here || step.text(world, ground))}</p>${here && step.kind === 'page' ? button({ ...step, kind: 'see' }, {}) : here && !sleep && !idle && step.kind === 'order' ? '' : button(step, { paused, sleep, idle })}<button type="button" class="fy-skip" data-action="guide-skip">Skip</button>`; }
 
 /** The course as a list: what is done, what is open, and what can be practised by itself on a prepared morning. `practised`: the mornings done already. */
-export function courseHTML(now, practised = {}, { started = true } = {}) {
-  const index = now?.index ?? (started ? CHAPTERS.length : -1), offered = new Set();
-  return `<ol class="fy-course">${CHAPTERS.map((c, i) => { const state = i < index ? 'done' : i === index ? 'now' : '', practice = c.practice && !offered.has(c.practice) ? (offered.add(c.practice), c.practice) : null; return `<li class="${state}"><span class="fy-ico">${ico(c.icon, 32)}${state === 'done' ? `<i class="fy-check">${ico('check', 16)}</i>` : ''}</span><div><strong>${e(c.title)}</strong><small>${e(c.lesson)}</small></div>${practice ? `<button type="button" class="fy-practise${practised[practice] ? ' done' : ''}" data-action="lesson" data-lesson="${practice}">${ico(practised[practice] ? 'check' : 'target', 18)}Practise</button>` : ''}</li>`; }).join('')}</ol>`;
+export function courseHTML(guide, now, practised = {}) {
+  const offered = new Set();
+  return `<ol class="fy-course">${CHAPTERS.map(c => { const state = c === now?.chapter ? 'now' : learnt(guide, c) ? 'done' : '', practice = c.practice && !offered.has(c.practice) ? (offered.add(c.practice), c.practice) : null; return `<li class="${state}"><span class="fy-ico">${ico(c.icon, 32)}${state === 'done' ? `<i class="fy-check">${ico('check', 16)}</i>` : ''}</span><div><strong>${e(c.title)}</strong><small>${e(c.lesson)}</small></div>${practice ? `<button type="button" class="fy-practise${practised[practice] ? ' done' : ''}" data-action="lesson" data-lesson="${practice}">${ico(practised[practice] ? 'check' : 'target', 18)}Practise</button>` : ''}</li>`; }).join('')}</ol>`;
 }
 
 /** Who you are and what is yours to decide, for the briefing before the first day. Plain text lines. */
 export const stakesLines = w => w.constitution ? firstLines(w) : [];
 
 /** The guide on the Goals page: what each chapter was about, and what is still to come. */
-export const yearPanel = (w, now, practised) => `<section class="fy-panel"><h3>Learning the game</h3>${courseHTML(now, practised)}</section>`;
+export const yearPanel = (guide, now, practised) => `<section class="fy-panel"><h3>Learning the game</h3>${courseHTML(guide, now, practised)}</section>`;
 /** The end of the guided year, above what one might aim at. */
 export const yearVerdict = w => `<section class="verdict-card fy-verdict kept">${ico('laurel', 34)}<div><strong>Your first year is over</strong><p>${w.constitution.polls.length ? 'The town has voted.' : 'Whoever gave you the post has looked at what you did with it.'} The guide ends here.</p></div></section><section class="pl-block"><h3>What you have left behind</h3>${tracesHTML(w, 6)}</section>`;
 

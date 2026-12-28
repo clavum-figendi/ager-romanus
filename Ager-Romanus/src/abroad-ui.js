@@ -9,6 +9,7 @@ import { mannersOf } from './local-life.js';
 import { showChallenge } from './board-ui.js';
 import { HOST, boardIssue } from './board-games.js';
 import { ico } from './icons.js';
+import { tuckPassages } from './surety.js';
 import { escapeHTML as e } from './view.js';
 
 const COMING = { rome: 'The Sacred Way comes in under the Palatine', town: 'They have opened the gate for you', port: 'The ship is tied up. Go ashore' };
@@ -41,7 +42,7 @@ export async function runAbroad(w, { issue, settings, sound, onDone }) {
   layer.listen(ui, 'click', ev => { const b = ev.target.closest('button'); if (!b) return; if (b.dataset.act === 'board') sit(() => { shown = ''; }); else if (b.dataset.act) { said = deed(b.dataset.act); sound?.cue?.('order'); shown = ''; } else if (b.dataset.do === 'height') { const up = !scene.me.high; scene.me.high = up ? 34 : 0; scene.me.pitch = up ? -.2 : .02; b.textContent = up ? 'Down to the street' : 'See it from above'; b.setAttribute('aria-pressed', up); } else if (b.dataset.do === 'leave') leave(); else if (b.dataset.do === 'home') { issue({ type: 'visit.home' }); leave(); } });
   function show() {
     const here = sightAt(plan, scene.me.x, scene.me.z); if (music && ![here?.id].flat().includes('curia')) { music(); music = null; } const key = (here?.latin ?? '') + '/' + v.done.length + said; if (key === shown) return; if (here?.latin !== shown.split('/')[0]) said = shown ? '' : said; shown = (here?.latin ?? '') + '/' + v.done.length + said;
-    box.hidden = !here; if (here) box.innerHTML = `<h3>${e(here.name)}</h3><p class="latin" lang="la">${e(here.latin)}</p><p>${e(said || here.text)}</p>${here.id ? acts.filter(([, a]) => [here.id].flat().includes(a.at)).map(button).join('') : ''}`;
+    box.hidden = !here; if (here) { box.innerHTML = `<h3>${e(here.name)}</h3><p class="latin" lang="la">${e(here.latin)}</p><p>${e(said || here.text)}</p>${here.id ? acts.filter(([, a]) => [here.id].flat().includes(a.at)).map(button).join('') : ''}`; tuckPassages(box); }
     for (const li of ui.querySelectorAll('[data-aim]')) { const [id, a] = acts.find(([k]) => k === li.dataset.aim); li.classList.toggle('done', v.done.includes(id) || id === 'board' && !!boardIssue(w, HOST)); li.classList.toggle('near', [here?.id].flat().includes(a.at)); }
   }
   noise.open(); window.__AGER_ABROAD__ = { scene, plan, held, leave };

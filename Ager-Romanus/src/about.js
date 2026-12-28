@@ -149,7 +149,7 @@ const rests = (w, id) => { const c = CASE[id]; return c ? `${head(ico(c[0], 44),
 /** What may help towards an aim, each a way to its card. */
 export const helpTag = (w, ref) => { const [kind, key] = [ref.slice(0, ref.indexOf(':')), ref.slice(ref.indexOf(':') + 1)]; return kind === 'decree' ? purposeTag(key) : link(ref, `${ico(kind === 'turn' ? 'clasp' : ENTRY_SIGN[kind]?.(key) ?? 'info', 22)}<span>${kind === 'turn' ? 'A good turn' : e(entry(w, ref)?.title ?? '')}</span>`); };
 /** How far one has come with an aim: a bar with the figure and the goal. */
-export function aimBar(w, g) { const now = g.now(w), all = g.goal; return now === null ? '<span class="aim-bar later"></span>' : `<span class="aim-bar${now >= all ? ' full' : ''}" role="img" aria-label="${n(now)} of ${n(all)}"><i style="width:${Math.min(100, Math.round(now * 100 / all))}%"></i><b>${n(now)} / ${n(all)}</b></span>`; }
+export function aimBar(w, g) { const now = g.today(w), all = g.goal, early = w.day < g.from; return `<span class="aim-bar${early ? ' later' : now >= all ? ' full' : ''}"><i style="width:${Math.min(100, Math.round(now * 100 / all))}%"></i><b>${n(now)} / ${n(all)}</b>${early ? `<small>counts from ${date(w, g.from)}</small>` : ''}</span>`; }
 function aim(w, id) { const g = aimsFor(w).goals.find(g => g.id === id), x = AIMS[id]; return g ? `${head(ico(x.icon, 44), x.title, 'one of your aims')}<p>${e(g.text)}.</p>${aimBar(w, g)}${lines([line('milestone', `<span>What brings you nearer</span> ${tags(x.helps.map(r => helpTag(w, r)))}`)])}<footer>${go('goals', 'All your aims')}</footer>` : ''; }
 /** The sign of whatever a reference names. */
 export const signOfRef = ref => { const i = ref.indexOf(':'); return ENTRY_SIGN[ref.slice(0, i)]?.(ref.slice(i + 1)); };

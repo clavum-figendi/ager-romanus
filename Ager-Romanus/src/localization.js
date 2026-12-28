@@ -1,4 +1,5 @@
 import { LATIN_NAMES, latinize } from './latin-names.js';
+import { bare } from './citations.js';
 
 // The simulation, saves and replays use the same source messages in every language.
 // Translate only at the point of display. Templates can reorder their arguments.
@@ -28,6 +29,21 @@ function fieldsOf(messages) {
     if (from.length === to.length) for (const [i, part] of from.entries()) if (!fields.has(part)) fields.set(part, to[i]);
   }
   return fields;
+}
+
+/** The dictionary and, for every message that names a passage in brackets, the same without it, as pages show it, and the passage by itself. */
+function withPassages(messages) {
+  const more = {}, brackets = /\s*\(([^()]*)\)/g;
+  for (const [source, target] of Object.entries(messages)) {
+    const { text, found } = bare(source);
+    // Whatever stands in brackets keeps its order in every language.
+    const from = found.length ? [...source.matchAll(brackets)] : [], to = found.length ? [...target.matchAll(brackets)] : [];
+    if (!from.length || from.length !== to.length) continue;
+    let rest = target;
+    for (const [i, [, passage]] of from.entries()) if (found.includes(passage)) { more[passage] ??= to[i][1]; rest = rest.replace(to[i][0], ''); }
+    more[text] ??= rest.trimStart();
+  }
+  return { ...more, ...messages };
 }
 
 function indexTemplates(messages) {
@@ -63,8 +79,9 @@ function argumentsOf(text, parts, messages) {
   return values;
 }
 
-export function translator(code, messages, useLatin = false) {
+export function translator(code, dictionary, useLatin = false) {
   if (code === 'en') return useLatin ? latinize : s => s;
+  const messages = withPassages(dictionary);
   const patterns = indexTemplates(messages), labels = fieldsOf(messages);
   const number = new Intl.NumberFormat(code === 'la' ? 'fr' : code, { maximumFractionDigits: 4 });
   const cache = new Map();

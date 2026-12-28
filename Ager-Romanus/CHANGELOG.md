@@ -11,19 +11,21 @@ Every answer now shows its price, who is pleased and who is not before you give 
 * An answer with an eye is open only to somebody who has gone to see. It stands there all the same, with what it would do.
 * **Rest on any sign, name or underlined word, or press it on a phone, and a card explains it:** who somebody is, what he can bring before the council, why he likes or dislikes you, what a group wants, what a good turn is, how much a modius holds, where a thing comes from and what it is spent on. Cards open further cards.
 * The chest, the store, your purse and your day stand at the head of every page, and move when you spend.
-* **The groups of the town** have a page: who sides with whom, what they want, whom they listen to.
+* **The groups of the town** have a page: who sides with whom, what they want, whom they listen to. The register of faces shows the faces, and who is well disposed to you.
 * A verdict, an answer and a day’s work say afterwards what they have moved, with the same signs.
 
 **One course**
 
 * The six lessons, the guide of the first year and the first cases are one course in eleven chapters, played in your own town: somebody at your door, your day, your people, what the town needs, bread and money, your land, right and wrong, works, the wider world, a watch, an office. Each opens the parts of the game that it is about. The control to press next is lit.
 * A full day no longer blocks a step: it is set down for tomorrow, and the course says so.
+* Every town has a public work to ask for or to bring, also where others let the contracts. What somebody builds because you asked for it counts as yours.
 * The prepared mornings remain, to practise one thing.
 
 **What you do leaves its mark**
 
 * **What you have left behind:** matters settled, works, decrees, rides and promises stand in one list, on the map under “Your mark”, in the street before the house or work, on the page of your position, in the annals and at the end of the year.
-* Aims have a bar that moves, on the map and in the answers that bring you nearer.
+* Aims have a bar that moves, on the map and in the answers that bring you nearer. One that counts only from a later day says so, and how it stands meanwhile.
+* **One country:** the hamlets on the map are the districts of the books, by the same names and with the same farms. Press one, and you read how its people live and ride out to them from there.
 * **A charge occupies whoever has it.** One to each. You see beforehand how much of your instructions somebody will follow, and he is not free to be sent elsewhere.
 * “Leave the land to somebody” and “Write to the steward” lead to the page where it is done, and so does everything the steward advises.
 * **Bread at a glance:** who eats, where the grain lies, and the months ahead up to the harvest.
@@ -35,7 +37,7 @@ Every answer now shows its price, who is pleased and who is not before you give 
 
 **Marks in place of words**
 
-* One small disc tells everywhere whether a thing is attested, attested in part, inferred or invented. The words and sources stand in the card behind it and in the Compendium. Every person has one too.
+* One small disc tells everywhere whether a thing is attested, attested in part, inferred or invented. The words and sources stand in the card behind it and in the Compendium. Every person has one too, and every report that used to name its authors in brackets.
 * Lines that said nothing, or could not be understood where they stood, are gone.
 
 **Music**
@@ -47,6 +49,7 @@ Every answer now shows its price, who is pleased and who is not before you give 
 
 * At Malaca the voting groups voted at once and were read out by lot. The note had said that they voted one after another.
 * On a phone no page is wider than the screen, and a group is shown by its sign.
+* A ride out on the very first day is remembered.
 * In the other languages offices, groups and lists of names keep their words inside a sentence, and a hundred and fifty sentences that stayed in English are translated.
 
 ## 5.0.2 · Leaves on the trees

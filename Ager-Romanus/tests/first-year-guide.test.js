@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { advance, command, getBuildings, loadWorld, saveWorld, stateHash, validateCommand, validateWorld } from '../src/sim.js';
 import { CHAPTERS, PARTS_OF_PAGE, currentStep, markedGround, newGuide, opened, readGuide, recordSteps, sight, tomorrow } from '../src/first-year.js';
-import { guideCard, settlersHTML, stakesLines, yearPanel, yearVerdict } from '../src/first-year-ui.js';
+import { courseHTML, guideCard, settlersHTML, stakesLines, yearPanel, yearVerdict } from '../src/first-year-ui.js';
 import { siteCheck } from '../src/works-impact.js';
 import { ownerPlots, settlerConditions } from '../src/town-feedback.js';
 import { readProgress } from '../src/lessons-ui.js';
@@ -89,9 +89,9 @@ test('a guide leaves the campaign as it was, keeps what is done and survives a d
   const w = startCampaign('cosa-218', { era: 1 }), hash = stateHash(w), guide = newGuide(), seen = new Set(), now = currentStep(w, guide, seen);
   assert.equal(now.chapter.id, 'door'); assert.match(guideCard(w, now, { ground: null, speaker: null, paused: true, compact: false, folded: false }), /1 of 11.*Somebody at your door.*Go on/s); assert.equal(stateHash(w), hash);
   seen.add('step:signs'); assert.deepEqual(recordSteps(w, guide, seen), ['door/signs']); assert.equal(currentStep(w, guide, seen).step.id, 'answer');
-  assert.match(yearPanel(w, now, {}), /Learning the game.*Practise/s); assert.match(yearVerdict(w), /Your first year is over/);
+  assert.match(yearPanel(guide, now, {}), /Learning the game.*Practise/s); assert.doesNotMatch(courseHTML(null, null), /class="done"/, 'nobody has learnt what he was not taught'); assert.match(yearVerdict(w), /Your first year is over/);
   for (let i = 0; i < 60; i++) { const next = currentStep(w, guide, seen); if (next) guide.skipped.push(`${next.chapter.id}/${next.step.id}`); }
-  assert.equal(currentStep(w, guide, seen), null, 'every step can be skipped');
+  assert.equal(currentStep(w, guide, seen), null, 'every step can be skipped'); recordSteps(w, guide, seen); assert.equal(courseHTML(guide, null).match(/class="done"/g).length, CHAPTERS.length);
   assert.deepEqual(readProgress(JSON.stringify({ guides: { a: { done: ['day/go', 3], ended: 1 }, b: null, c: { done: 'x' } } })).guides, { a: { done: ['day/go'], skipped: [], folded: false, all: false, ended: true, judged: false } });
   assert.equal(readGuide(undefined), null); assert.equal(stateHash(loadWorld(saveWorld(w))), hash);
 });

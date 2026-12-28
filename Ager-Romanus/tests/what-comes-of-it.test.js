@@ -10,6 +10,7 @@ import { chance, loudest, road } from '../src/prospect.js';
 import { about, agreement, groupsOf } from '../src/about.js';
 import { AIMS, GROUPS, KIND, PURPOSE_SIGNS, SERVES, SIGNS, SKILLS, weight } from '../src/signs.js';
 import { ico } from '../src/icons.js';
+import { hinterlandModel } from '../src/hinterland-model.js';
 import { traces } from '../src/traces.js';
 import { traceSpot, tracesHTML } from '../src/traces-ui.js';
 import { basis, disc, suretyOf } from '../src/surety.js';
@@ -103,4 +104,14 @@ test('people of a family that is on record in the town are marked so, and all ot
 
 test('bread at a glance adds up to what lies in the stores', () => {
   for (const town of TOWNS) { const w = start(town); advance(w, 30); const html = breadHTML(w), { held } = foresight(w); assert.doesNotMatch(html, /undefined|NaN/); for (const [k, q] of Object.entries(held)) if (q) assert.match(html, new RegExp(`class="${k}" style="flex-grow:${q}"`)); assert.equal(html.match(/<li class="(?:has|lacks)/g).length, 13); }
+});
+
+test('a district of the books is a hamlet of the map by the same name, and a ride there is found again on both', () => {
+  for (const town of TOWNS) {
+    const w = start(town), { hamlets } = hinterlandModel(w); assert.ok(hamlets.length >= 3);
+    for (const h of hamlets) assert.equal(h.name, w.country[h.district].name, town[0]); assert.equal(new Set(hamlets.map(h => h.district)).size, hamlets.length);
+    const [{ district }] = hamlets; assert.ok(command(w, { type: 'polity.inspect', district }).ok); advance(w, 1);
+    const t = traces(w).find(t => t.at.district === district); assert.ok(t, 'also on the very first day'); const at = traceSpot(w, getBuildings(w), t); assert.ok(at.x > 0 && at.z > 0 && at.x < w.map.width && at.z < w.map.height);
+    assert.equal(traceSpot(w, getBuildings(w), { at: { district: w.country.length - 1 } }), null, 'the far allotments lie beyond the map');
+  }
 });

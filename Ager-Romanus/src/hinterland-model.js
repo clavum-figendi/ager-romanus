@@ -20,11 +20,18 @@ function production(w,crop){
  return {harvestDay,daysUntil:(harvestDay-day+360)%360,commodity:definition.commodity??'grain',destination:(definition.commodity??'grain')==='grain'?'Private estate reserve; civic tax share':'Owner cohort inventory',baseYield:definition.yield??0,stage:(harvestDay-day+360)%360<35?'Ripening':(harvestDay-day+360)%360>290?'Stubble / recovery':'Growing'};
 }
 
+/** The middle of a hamlet on the map of the town, and how many of its farms stand there; null when none does. */
+export function hamletSpot(w,model,hamlet){
+ const {width}=w.map,own=model.estates.filter(e=>e.hamlet===hamlet.id&&Number.isInteger(e.tile)),mean=f=>own.reduce((n,e)=>n+f(e.tile),0)/own.length+.5;
+ return own.length?{x:mean(t=>t%width),z:mean(t=>Math.floor(t/width)),farms:own.length}:null;
+}
 // A deliberately authored local rural composition, NOT georeferenced parcels.
 // IDs/membership are presentation only; every store, title and person stays in core.
 export function hinterlandModel(w){
  const source=w.estates??[],tiles=w.map?.tiles??[],db=getBuildings(w),groups=w.society?.groups??[],region=ruralRegion(w);
- const hamlets=Array.from({length:Math.ceil(source.length/5)},(_,i)=>({kind:'hamlet',id:'rural-'+i,name:(region.clusters??(w.options?.scenario==='sicily-agyrium'?['Upland terraces','East grainlands','Valley farms','Lower orchards']:['Upper farms','East farms','Meadow end','Lower farms']))[i]??`Farm cluster ${i+1}`,x:240+(i%2)*650,y:240+Math.floor(i/2)*420,members:source.slice(i*5,i*5+5).map(e=>e.id)}));
+ const names=region.clusters??(w.options?.scenario==='sicily-agyrium'?['Upland terraces','East grainlands','Valley farms','Lower orchards']:['Upper farms','East farms','Meadow end','Lower farms']);
+ // Where the town keeps books of its country (polity/country.js), a hamlet is one of their districts, and bears its name.
+ const hamlets=Array.from({length:Math.ceil(source.length/5)},(_,i)=>{const own=w.country?.find(d=>d.name===names[i])??w.country?.[i];return {kind:'hamlet',id:'rural-'+i,name:own?.name??names[i]??`Farm cluster ${i+1}`,district:own?.id??null,x:240+(i%2)*650,y:240+Math.floor(i/2)*420,members:source.slice(i*5,i*5+5).map(e=>e.id)};});
  const graph=w.logistics?logisticsGraph(w):{edges:[]};
  const estates=source.map((e,i)=>{
   const h=hamlets[Math.floor(i/5)],j=i%5,angle=[-2.55,-1.3,-.08,1.13,2.4][j],x=h.x+Math.cos(angle)*168,y=h.y+Math.sin(angle)*145;

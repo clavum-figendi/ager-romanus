@@ -57,7 +57,7 @@ export function closeTerm(w, record) {
 /** The aims of a governed town: each with its sign, how far one has come, and what brings one nearer. */
 const aimCards = (w, set) => `<ul class="aims">${aimsFor(w).goals.map(g => { const x = AIMS[g.id], state = set.goals.find(q => q.id === g.id)?.state; return `<li class="aim ${state === 'done' || state === 'met' ? 'done' : state === 'missed' ? 'missed' : ''}"><span class="aim-ico">${ico(x.icon, 36)}</span><div><strong>${e(x.title)}</strong><small>${e(g.text)}</small>${aimBar(w, g)}<div class="tags">${x.helps.map(r => helpTag(w, r)).join('')}</div></div></li>`; }).join('')}</ul>`;
 /** The same on the map, as small rings that fill. */
-const aimRings = w => `<span class="aim-rings">${aimsFor(w).goals.map(g => { const now = g.now(w) ?? 0; return `<i style="--p:${Math.min(100, Math.round(now * 100 / g.goal))}%" class="${now >= g.goal ? 'full' : ''}">${ico(AIMS[g.id].icon, 20)}</i>`; }).join('')}</span>`;
+const aimRings = w => `<span class="aim-rings">${aimsFor(w).goals.map(g => { const now = g.today(w); return `<i style="--p:${Math.min(100, Math.round(now * 100 / g.goal))}%" class="${w.day < g.from ? 'later' : now >= g.goal ? 'full' : ''}">${ico(AIMS[g.id].icon, 20)}</i>`; }).join('')}</span>`;
 function accounts(w,set,record) {
   const final = w.day >= set.deadline && record.closing;
   // The hearing's own card above already gives the day's residents, bread and coin: the seal adds the standing.
