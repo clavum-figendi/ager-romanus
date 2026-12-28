@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-core="play/9466e37dc22bdc9b.wasm" data-background="play/1973939d08f8099c.js" lang="en">
+<html data-core="play/9466e37dc22bdc9b.wasm" data-background="play/814cb744e9653e61.js" lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Ager Romanus: govern a town of the Roman Republic. Feed it, build it, keep your office. A historical city-builder that runs in the browser.">
@@ -7,7 +7,7 @@
 <meta property="og:description" content="Govern a town of the Roman Republic. Feed it, build it, keep your office.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2329352c'/%3E%3Ccircle cx='32' cy='32' r='26' stroke='%23cfb17e' fill='none'/%3E%3Ctext x='32' y='43' font-family='serif' font-size='32' text-anchor='middle' fill='%23f4dfb1'%3EAR%3C/text%3E%3C/svg%3E">
 <meta name="theme-color" content="#1f1813"><title>Ager Romanus</title>
-<script>((d,l)=>{const o=new URL(location.href),a=o.searchParams.get("v");a&&(o.searchParams.delete("v"),history.replaceState(history.state,"",o));let c=null;const s=n=>{o.searchParams.set("v",n),location.replace(o)},m=n=>{if(c===n||document.getElementById("newer-version"))return;const e=document.createElement("div"),t=document.createElement("button"),r=document.createElement("button");e.id="newer-version",e.setAttribute("role","status"),e.append("A newer version of the game is out. "),t.textContent="Load it",r.textContent="Later",t.onclick=()=>s(n),r.onclick=()=>{c=n,e.remove()},e.append(t," ",r),document.body.append(e)},i=async n=>{try{const e=await fetch("play/version.json",{cache:"no-store"});if(!e.ok)return;const{build:t}=await e.json();if(t===d)return;n&&performance.now()<l?a!==t&&s(t):m(t)}catch{}};i(!0),document.addEventListener("visibilitychange",()=>{document.hidden||i(!1)})})("bc8900910c4e8be5",5e3);</script>
+<script>((d,l)=>{const o=new URL(location.href),a=o.searchParams.get("v");a&&(o.searchParams.delete("v"),history.replaceState(history.state,"",o));let c=null;const s=n=>{o.searchParams.set("v",n),location.replace(o)},m=n=>{if(c===n||document.getElementById("newer-version"))return;const e=document.createElement("div"),t=document.createElement("button"),r=document.createElement("button");e.id="newer-version",e.setAttribute("role","status"),e.append("A newer version of the game is out. "),t.textContent="Load it",r.textContent="Later",t.onclick=()=>s(n),r.onclick=()=>{c=n,e.remove()},e.append(t," ",r),document.body.append(e)},i=async n=>{try{const e=await fetch("play/version.json",{cache:"no-store"});if(!e.ok)return;const{build:t}=await e.json();if(t===d)return;n&&performance.now()<l?a!==t&&s(t):m(t)}catch{}};i(!0),document.addEventListener("visibilitychange",()=>{document.hidden||i(!1)})})("034db96dc3918f14",5e3);</script>
 <style>
 /* The first paint: a still title card that covers the page until every panel behind it is drawn. */
 .boot{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;background:#1c1712;color:#f1e4c3;font-family:"Ager Serif","Palatino Linotype",Palatino,Georgia,serif;transition:opacity .4s ease}
@@ -3836,6 +3836,52 @@ dialog.hearing[open] { display:grid; grid-template-columns:39% minmax(0,1fr); }
 .hearing-book summary b { float:right; color:#8d311f; }
 .hearing-book small { font-size:calc(13px * var(--ts,1)); color:#685833; }
 
+/* The calendar travels with a hearing, register or street party. */
+[data-business-clock] {
+  display:flex; flex-wrap:wrap; align-items:center; gap:4px;
+  padding:6px 8px 6px 13px; margin:4px 0 12px; color:#f7ecd5;
+  background:linear-gradient(110deg,#3b3024,#251f1b);
+  border-radius:6px; border:1px solid #aa8555;
+  font:500 calc(13px * var(--ts,1))/1.28 var(--sans);
+  font-variant-numeric:tabular-nums; text-align:left;
+}
+[data-business-clock]:empty { display:none }
+[data-business-clock] > span { flex:1 1 124px }
+[data-business-clock] > span b { color:#f7d28a; font-weight:700 }
+[data-business-clock] > span small { display:block; font-size:.88em; color:#dfcfb4; letter-spacing:.03em; text-transform:none }
+body [data-business-clock] button[data-clock] {
+  display:inline-flex; gap:4px; flex:none; align-items:center; justify-content:center;
+  padding:6px; width:auto; min-width:36px; min-height:36px; margin:0;
+  background:#ffedd60a; color:#ffedc8; border:1px solid #fde4b84f;
+  border-radius:5px; font:inherit; box-shadow:none; text-transform:none; letter-spacing:0;
+}
+body [data-business-clock] button[data-clock]:is(:focus-visible,:hover) { background:#fed89533; border-color:#efcd8d }
+#modal-body > [data-business-clock] { position:sticky; top:0; z-index:4 }
+.hearing-scene [data-hearing-walk], .hearing-scene p.hearing-here {
+  margin-top:14px; display:inline-flex; align-items:center; gap:6px;
+  font:600 14px/1.3 var(--sans); color:#ffe7b0;
+  padding:10px 12px; background:#251d14bb; border:1px solid #dec18d80; border-radius:5px;
+}
+.hearing-scene [data-hearing-walk]:hover { background:#5a3628 }
+@media (max-width:540px) {
+  [data-business-clock] { font-size:12px; padding:5px 5px 5px 9px }
+  [data-business-clock] > span { flex-basis:100px }
+}
+#opening-vista { position:absolute; inset:0; background:#26241c; display:grid; place-items:center }
+#opening-vista img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:.72 }
+#opening-vista > button { position:relative; max-width:80vw }
+#opening-vista > div { position:relative; text-align:center; color:#ffe0a2; font:600 14px/1.3 var(--sans) }
+#opening-vista canvas { display:block; margin:auto; width:min(340px,64vw,45vh); aspect-ratio:1; border-radius:50%;
+  box-shadow:0 0 0 3px #462f1c,0 0 0 5px #dbb573,0 0 0 8px #392519,0 10px 32px #1c100ac9; cursor:crosshair }
+#opening-vista > div::before { content:"N"; display:block; position:absolute; left:50%; transform:translateX(-50%);
+  top:12px; color:#ffdfa5; font:700 19px/32px var(--display); background:#34241b; border:1px solid #e8c684; border-radius:50%; width:32px }
+#opening-vista span { display:inline-block; margin:20px auto 0; max-width:min(330px,80vw); background:#241c16ed;
+  padding:7px 12px; border:1px solid #c2975d; border-radius:6px }
+body.walk #opening-vista { pointer-events:none }
+body.walk.on-rounds #opening-vista > div { margin-right:30vw }
+@media (max-width:760px) { body.walk.on-rounds #opening-vista > div { margin:0 0 28vh } }
+#world[hidden] + #opening-vista,body:not(.playing) #opening-vista { display:none }
+
 #newer-version{position:fixed;inset:auto 0 0;z-index:9999;padding:.6rem 1rem calc(.6rem + env(safe-area-inset-bottom));background:#1f1813;color:#e9dcc3;text-align:center;border-top:1px solid #a5793f}#newer-version button{min-height:44px;margin-left:.5rem;padding:0 1rem}
 </style>
 
@@ -4070,6 +4116,6 @@ addEventListener('error',function(){var b=document.getElementById('boot');if(!b|
  <div id="palette" class="palette" hidden><div class="palette-card"><input id="palette-input" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" type="search" placeholder="Find a register, a view or a work…" aria-label="Find anything" autocomplete="off"><ul id="palette-list" role="listbox"></ul></div></div>
  <input id="import-file" type="file" accept=".rsave,.rreplay,.rworld,.robject,.json" hidden>
 </div>
-<script defer src="play/bc8900910c4e8be5.js"></script>
+<script defer src="play/034db96dc3918f14.js"></script>
 </body>
 </html>
